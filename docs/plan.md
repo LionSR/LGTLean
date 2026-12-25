@@ -3337,11 +3337,13 @@ depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/
 moved to QICLean). **Under the same hypotheses the ground state is within `3/(2 L)` of a gauge-invariant
 projected entangled pair state of bond dimension at most `A L^w`**, with the heights of the links cut off at the order of `log L`
 (`Examples/CompactGroupPEPS.lean`, `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary` for `SU(N)`;
-`docs/conjectures/peps_without_cutoff.md`); left are smaller errors and tensors that are symmetric under the group. With heavy
+`docs/conjectures/peps_without_cutoff.md`); the tensors can be chosen symmetric under the group (`Examples/CompactGroupSymmetricPEPS.lean`, `States/PEPS/SymmetricTensors.lean`);
+left are smaller errors. With heavy
 commuting matter at strong coupling the gap, the area law and the gauge-invariant approximation are proved as well
-(`Examples/{CompactGroupMatter,CompactGroupMatterPEPS}.lean`), and the gap and the area law for fermions, if a central element of the
-group acts as the fermion parity (`Examples/{CompactGroupFermions,CompactGroupFermionAreaLaw}.lean`, `Gauge/SignDressing.lean`); left
-are an explicit instance for `SU(2N)`, light matter (`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`).
+(`Examples/{CompactGroupMatter,CompactGroupMatterPEPS}.lean`), and the gap on the gauge-invariant states and the area law for heavy
+fermions if the fermion parity is a gauge transformation, such as for `SU(N)` with `N` even
+(`Examples/{CompactGroupFermionAreaLaw,SpecialUnitaryFermions}.lean`). Fermions with odd `N`, in particular `SU(3)`,
+and light matter are open; see `docs/conjectures/{area_law_matter,physical_gap}.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group
