@@ -10,9 +10,7 @@ import LGTLean.Models.QuantumLink.SecondOrderAmplitude
 
 Reflections, the hopping and the occupation of the model of `LGTLean.Models.QuantumLink.Defs` on the
 ring with four sites, and the configurations that violate Gauss's law but have the total charge
-zero (`LGT.QuantumLink.isRest_cases`): either no assisted pair creation or annihilation acts on them,
-or they belong to a triple `u, c, c'`, where `u` has no particles, `c` and `c'` have two, the hopping
-connects `u` with `c` and `c'`, and a reflection fixes `u` and exchanges `c` and `c'`. This is used in
+zero (`LGT.QuantumLink.IsRest`). They are used in
 `LGTLean.Models.QuantumLink.IndefiniteProtection`.
 
 ## Main definitions
@@ -23,7 +21,7 @@ connects `u` with `c` and `c'`, and a reflection fixes `u` and exchanges `c` and
 ## Main results
 
 * `LGT.QuantumLink.hamiltonian_four` — the Hamiltonian in terms of the hopping and the occupation.
-* `LGT.QuantumLink.hopTotal_mulVec`, `LGT.QuantumLink.isRest_cases`.
+* `LGT.QuantumLink.hopTotal_mulVec` — the hopping as a sum over neighbours.
 -/
 
 open Finset ManyBody Matrix NormedSpace LGT.PeriodicAverage WithLp
@@ -109,7 +107,8 @@ def occupationMatrix : Matrix (Config 4) (Config 4) ℂ := diagonal fun c ↦ (o
 theorem commute_reflect_hopTotal (j : Fin 4) : Commute (reflectMatrix j) hopTotal := by
   rw [hopTotal, sum_add_distrib, sum_congr rfl fun j _ ↦ conjTranspose_pairHop j,
     sum_congr rfl fun j _ ↦ pairHop_eq j]
-  exact (commute_sum_moveMatrix (Equiv.subLeft (j + j - 1)) fun i c ↦ reflect_hopMove j i c).add_right
+  exact (commute_sum_moveMatrix (Equiv.subLeft (j + j - 1))
+    fun i c ↦ reflect_hopMove j i c).add_right
     (commute_sum_moveMatrix (Equiv.subLeft (j + j - 1)) fun i c ↦ reflect_hopBack j i c)
 
 theorem commute_reflect_occupation (j : Fin 4) :

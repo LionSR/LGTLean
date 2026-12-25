@@ -12,8 +12,8 @@ Let `H_V = H₀ + E + V N` be Hermitian matrices as in `LGTLean.Net.Leakage.Seco
 is diagonal and commutes with `H₀`, and `E` has no element between equal values of `N`. Let `K` be
 the space of the common eigenvectors, with given eigenvalues, of some symmetries of `H₀`, `E` and
 `N`. Suppose that inside `K` and the kernel of `N` the spectrum of `H₀` on a target sector is
-disjoint from the spectrum on the rest. Then the evolution leaves the target sector by `O(1 / V)` only, **for all
-times**: there is no resonance in any order.
+disjoint from the spectrum on the rest. Then the evolution leaves the target sector by `O(1 / V)`
+only, **for all times**: there is no resonance in any order.
 
 The condition is used in the form of a polynomial `b(x) = Π_l (x - c_l)` with real roots, such that
 `b(H₀)` maps the vectors of `K` with `N v = 0` into the kernel of a matrix `M`, which measures the

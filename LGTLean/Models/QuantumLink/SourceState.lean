@@ -432,9 +432,9 @@ theorem isGaugeInvariant_sourceConfig : IsGaugeInvariant (ket (some (sourceConfi
 `V`.** Let `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j` be the faulty gauge theory of arXiv:2104.07040v1
 with link spin `1/2` on the ring with ten sites, with `μ = 0`, and let the initial state be that of
 the source, without particles and with alternating links. There are absolute constants `s, c > 0`
-such that for all `g` and all `J, a, λ ≠ 0` there is a `V₀` such that for `V ≥ V₀` the gauge violation
-is at least `c` at all times between `s V / (2 λ²)` and `s V / λ²`, and the mean violation `ε(t)` of
-`eq:violation` is at least `c / 2` at `t = s V / λ²`.
+such that for all `g` and all `J, a, λ ≠ 0` there is a `V₀` such that for `V ≥ V₀` the gauge
+violation is at least `c` at all times between `s V / (2 λ²)` and `s V / λ²`, and the mean violation `ε(t)`
+of `eq:violation` is at least `c / 2` at `t = s V / λ²`.
 
 So the suppression of the violation by `λ² / V²` for all times, which the source finds numerically
 for `μ = 0.1 J` and which arXiv:2007.00668 finds for `μ = 0.5 J`, does not hold for `μ = 0`. -/

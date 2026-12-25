@@ -330,6 +330,7 @@ import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.FourSites
+import LGTLean.Models.QuantumLink.IndefiniteProtection
 import LGTLean.Models.QuantumLink.NoncompliantProtection
 import LGTLean.Models.QuantumLink.NoncompliantResonance
 import LGTLean.Models.QuantumLink.SecondOrderAmplitude
