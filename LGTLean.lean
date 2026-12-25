@@ -744,6 +744,7 @@ import LGTLean.Net.BasisL2
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
@@ -1333,6 +1334,7 @@ import LGTLean.Realization.SU2TorusCharge
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
+import LGTLean.Realization.SignExtension
 import LGTLean.Realization.SmallCouplingLoops
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.SpecialOrthogonalGap
