@@ -296,9 +296,10 @@ proof in between. The norms are used only through the constraints: a finite fami
 1. Prop. 4.5 (`latticeFiniteSetTruncation_of_locality`, `card_label_shell_le`) for a number of constraints that
    grows with the distance. **Done**, for sites of different dimensions: `LGT.ProductTerms.exists_truncation`.
 2. Lemma 3.1 for the Hamiltonian (`surprisalTail_regionState_le`), with the norms of the terms that cross the
-   cut only.
+   cut only. **Proved for one cut** (`LGT.CrossingTerms.surprisalTail_regionState_le`).
 3. The terms of the scanner (`Scanner/Statuses/ActualEnergyTerms.lean`) from a family of constraints in place of a
-   Hamiltonian, and their consumers.
+   Hamiltonian, and their consumers. **Done for the terms and their marginal tails**, with sites of different
+   dimensions (`LGTLean/States/PEPS/SiteDimensions/`, see `area_law_site_dimensions.md`).
 4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
    The proof counts no others.
 5. The omission estimate above. **Done** for one `q`, which does not enter the constants; its use in the

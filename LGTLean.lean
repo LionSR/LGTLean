@@ -671,6 +671,7 @@ import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
+import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
@@ -1510,6 +1511,8 @@ import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
+import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
+import LGTLean.States.PEPS.SiteDimensions.MarginalTails
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.StrongCouplingPEPS
