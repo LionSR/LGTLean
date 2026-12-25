@@ -3232,7 +3232,7 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `Models/YangMills/GapFromRegister.lean`, `exists_register_gap`)
 - [x] the mass in the channel of a local operator as the limit of these upper bounds, without an
   assumption on overlaps, and up to any accuracy from a finite register, with a cost that is not
-  controlled (`Net/ChannelMass.lean`, `Models/YangMills/ChannelMass.lean`)
+  controlled (`Net/ChannelMass.lean`, `Models/YangMills/{ChannelMass,PlaquetteVariance}.lean`)
 - [ ] whether a plaquette has the mass of the whole theory; its variance in the state without flux
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter

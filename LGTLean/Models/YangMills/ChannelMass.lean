@@ -31,8 +31,8 @@ the vacuum. For the averages `h_k` of the connected correlation function of `B`
 `B Ω` is not a multiple of `Ω` exactly if `ω(B† B) > |ω(B)|²`
 (`LGT.YangMills.IsLinkBasis.excitation_ne_zero_iff`). For a sufficiently strong coupling this
 follows from the variance of `B` in the state without electric flux
-(`LGT.YangMills.IsLinkBasis.excitation_ne_zero_of_bare`), up to `24 (√2 e^{1/4})^{|A|} ‖B‖² ρ`; the
-variance of a plaquette in this state is not computed here.
+(`LGT.YangMills.IsLinkBasis.excitation_ne_zero_of_bare`), up to `24 (√2 e^{1/4})^{|A|} ‖B‖² ρ`.
+For a plaquette this variance is one (`LGTLean/Models/YangMills/PlaquetteVariance.lean`).
 
 **What is not claimed.**
 
