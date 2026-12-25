@@ -44,8 +44,34 @@ These statements compare the two phases at the global minimum, so they contain t
 energies at a transition of first order.
 
 **Assumed.** What the source assumes to obtain `S_d`: the large-`N` form `F` of the one-link integral, and
-the evaluation of the integral over the eigenvalues by the minimum of `S_d`. Neither is proved here. The
-order of the transition is not treated.
+the evaluation of the integral over the eigenvalues by the minimum of `S_d`. Neither is proved here.
+
+## The order of the transition
+
+The source finds a transition of third order for `0 < d < 4` and of first order for `d > 4`, there with
+`r_c = a_c² ≠ 0` approached from strong coupling and the discontinuity `d a_c²/(4(d−1))` of the internal
+energy (hep-lat/9609003; for `d > 4` numerically).
+
+In Lean, `LGTLean/Examples/OneLink/SimplicialOrder.lean`, for every `N ≥ 1` and `d > 0`:
+
+| Statement | Declaration |
+|---|---|
+| **At `βd = 1` the phases coexist**: a strong-coupling minimizer `x` with an eigenvalue zero and `r > 0`, all `x + t`, `0 ≤ t ≤ r`, minimizers, `x + r` in the weak phase | `exists_coexistence` |
+| The minimum of `S_d` is not differentiable in `β` at `1/d` | `not_differentiableAt_scMin` |
+| Its left derivative exceeds the right one by at least `N² r d²/4`; for the internal energy this is `d r/(4(d−1))`, the source's value | `jump_ge` |
+| **For `0 < d ≤ 4` every minimizer at `βd = 1` has `min x_i + r ≤ 1/N`** | `IsMinimizer.critical_le` |
+
+So with `S_d` at finite `N` the transition is always of first order, and the order at `N → ∞` is decided by
+the limit of `r`. For `d ≤ 4` it is zero, at the rate `1/N` at least.
+
+**Not proved.** (a) `lim r > 0` for `d > 4`. Numerically `N r` grows for `d > 4`, and `r = 0.16` at `d = 30`,
+`N = 160`; close to `d = 4` the limit is too small to be seen at these `N`. (b) That the minimizers at `βd = 1`
+are unique up to translation, which would turn the bound of `jump_ge` into an equality. (c) That the
+transition for `d < 4` is of third order.
+
+**Proof of the bound.** At `βd = 1` the minimizer `w = x + r` has `J = 1`. For `z_i = √w_i` and the smallest
+`z_k`, with `τ_j = z_k/z_j`, moving all eigenvalues but `w_k` gives
+`d/2 ≤ N⁻¹ Σ_{j≠k} z_j⁻² [(d−4) − dτ_j]/(1−τ_j²) + d/(2N w_k)`. For `d ≤ 4` the sum is not positive.
 
 ## The proof
 
@@ -65,3 +91,4 @@ Translate all `x_i` by the same `t`. The differences do not change, and `F(x+t, 
 `scripts/check_simplicial_chiral.py`: direct minimization for `N = 5`, `d = 1.5, 3, 5, 8` and
 `βd = 0.7, 0.9, 0.97, 1.03, 1.1, 1.5`. The phase is as stated in all 24 cases, and `J` agrees with the
 formula within `10⁻⁵`.
+`scripts/check_simplicial_order.py`: the critical solutions by Newton's method for `N ≤ 160`.

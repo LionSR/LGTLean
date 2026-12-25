@@ -1656,7 +1656,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The Polyakov-loop models of `U(N)` and `SU(N)` on a finite lattice at `μ = 0`: the large-`N` free
   energy is the mean-field value (`LGT.OneLink.tendsto_log_polyakov_SU`); open at `μ ≠ 0`
 - [x] The critical coupling `1/d` of the simplicial chiral models (hep-th/9508015), from
-  the source's effective action (`LGT.OneLink.IsMinimizer.weak_iff`); record in
+  the source's effective action (`LGT.OneLink.IsMinimizer.weak_iff`), and
+  coexistence there at finite `N` (`exists_coexistence`); open: `lim r > 0` for `d > 4`; record in
   `docs/conjectures/simplicial_chiral_critical.md`
 
 Notes for whoever continues:
