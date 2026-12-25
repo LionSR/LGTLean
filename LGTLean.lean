@@ -142,6 +142,7 @@ import LGTLean.Models.PhysicalDimension.PowerOfTwo
 import LGTLean.Models.PhysicalDimension.SupportedFunctions
 import LGTLean.Models.PhysicalDimension.TruncatedU1Chain
 import LGTLean.Models.PhysicalDimension.WrappedBinomial
+import LGTLean.Models.PlaquetteCircuit.UniformControl
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
