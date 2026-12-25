@@ -401,8 +401,8 @@ end IsWeakPerturbationIn
 
 /-! ### Heights -/
 
-/-- **A total height bounds the order**: if every term raises the total height `Σ_e ht e (x e)` by at
-most `r`, the total height divided by `r`, rounded up, bounds the order. -/
+/-- **A total height bounds the order**: if every term raises the total height `Σ_e ht e (x e)` by
+at most `r`, the total height divided by `r`, rounded up, bounds the order. -/
 theorem isOrder_height {ht : ∀ e, X e → ℕ} (h0 : ∀ e, ht e (o e) = 0) {r : ℕ} (hr : 1 ≤ r)
     (hA : ∀ i x y, A i x y ≠ 0 → ∑ e, ht e (x e) ≤ ∑ e, ht e (y e) + r) :
     IsOrder o S A (fun x ↦ (∑ e, ht e (x e) + (r - 1)) / r)

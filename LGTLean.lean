@@ -97,6 +97,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.Defs
@@ -234,6 +235,7 @@ import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
+import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
@@ -326,6 +328,8 @@ import LGTLean.Gauge.Lattices.SquareTorusString
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
+import LGTLean.Gauge.Lattices.TorusFolding
+import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusSublattices
 import LGTLean.Gauge.Leafless
 import LGTLean.Gauge.Link
@@ -690,6 +694,8 @@ import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.MatterLattice
+import LGTLean.Models.YangMills.MatterLatticeMeanEnergy
 import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.MatterSitesGauss
 import LGTLean.Models.YangMills.MatterSitesSymmetry
@@ -1119,6 +1125,7 @@ import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.SiteContraction
 import LGTLean.Net.SiteGeneration
 import LGTLean.Net.SiteProducts
+import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
@@ -1510,6 +1517,7 @@ import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
+import LGTLean.Reduction.GroundStateInvariance
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
@@ -1534,6 +1542,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
+import LGTLean.Reduction.ProductState
 import LGTLean.Reduction.ProductVacuum.Analytic
 import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
