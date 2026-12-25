@@ -105,5 +105,7 @@ not a claim that there is none.
 3. Bounds of all thresholds by explicit powers of `log q`, `J` and `1/Δ`. The table is a reading of the
    definitions; one missed exponential would break the argument.
 
-The strict area law, without the logarithm, needs more: positive constraints that do not lose the
-norm of the on-site terms (`area_law_2d.md`).
+The strict area law, without the logarithm, needs in addition the later steps for a Hamiltonian that
+depends on the scale and for a number of constraints at a site that grows like a power of the logarithm of
+the scale. The positive constraints themselves no longer lose the norm of the on-site terms
+(`LGT.ProductTerms.exists_positiveConstraints_onsite`); see `area_law_2d.md`.
