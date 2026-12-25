@@ -42,7 +42,7 @@ def cell (N : ℕ) (y : UnitAddTorus L) (l : L) : ZMod N := (cellInt N y l : ZMo
 
 theorem measurable_cellInt (N : ℕ) : Measurable (cellInt (L := L) N) := by
   refine Measurable.of_eval fun l ↦ Int.measurable_floor.comp (measurable_const.mul ?_)
-  exact measurable_subtype_coe.comp
+  exact measurable_subtypeVal.comp
     ((AddCircle.measurableEquivIco 1 0).measurable.comp (measurable_pi_apply l))
 
 theorem measurable_comp_cell (f : (L → ZMod N) → ℝ) : Measurable fun y ↦ f (cell N y) :=

@@ -10,11 +10,27 @@ not exhaustive.
 | The spectrum of the vertex discretization of the `SU(2)` Laplacian converges, by an operator `Δ_P` on `L²(SU(2))` that is "a well-defined map" | Jakobs et al., arXiv:2304.02322v2, App. `app:gapconvergence` | **The argument has a gap**: no such operator exists, `LGT.Digitization.stiffness_eq_zero`. Whether the eigenvalues of the finite matrix converge is a separate question, open here |
 | "with sufficiently uniform partitionings the low lying eigenvalues of the discretised Laplace-Beltrami operator converge towards their continuum counterparts" | same, Conclusion; numerical | Open in Lean. Finite elements with a lumped mass matrix; to be compared with the literature on surface finite elements before any claim of novelty |
 | The same for the interacting Hamiltonian ("In the future we will investigate the SU(2) discretisation proposed in this paper beyond the free theory") | same; numerical study in arXiv:2503.03397 | Open. The natural statement is the convergence of the min-max values for a product of meshes with a continuous potential |
-| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | Folklore; no source with a precise statement was read | No proof was found by one web search. Simpler than the `SU(2)` mesh, and a test case for it |
+| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | Folklore; no source with a precise statement was read | **Proved in Lean** on a fixed finite lattice for every min-max level, with plaquette terms and Gauss's law, without a rate: `LGT.Digitization.tendsto_gridLevel_plaquette`. No earlier proof was found by one web search |
 
 Not taken: the convergence of electric cutoffs, which this library already has
 (`Models/YangMills/CutoffSpectrum.lean`), and `SU(2)_k → SU(2)`, which is in the register on another
 branch. No conjecture on monotonicity of the gap in the coupling was found.
+
+## `ℤ_N → U(1)`
+
+`H_N = (a N² / 2) ∑_l (2 - P_l - P_lᴴ) + S` on `(ℤ_N)^L` and `H = -(a / 2) ∑_l ∂_l² + S` on the torus, with
+angles in units of `2 π`, the same continuous gauge-invariant potential `S ≥ 0`, `a > 0`, and Gauss's
+law at the vertices of any set `W`. Every min-max level of `H_N` converges to that of `H`
+(`LGT.Digitization.tendsto_gridLevel`, `Models/Digitization/TorusLevels.lean`); with plaquette terms
+this is `tendsto_gridLevel_plaquette`, and without Gauss's law `tendsto_gridLevel_empty`. The lattice
+is fixed and there is no rate. The one hypothesis on the lattice is a nonzero integer combination of
+links without boundary in `W`; a plaquette is one.
+
+* Upper bound: `C¹` functions are sampled at the grid points, and the forms converge.
+* Lower bound: a function on the grid is replaced by the average of its step function over small
+  random shifts and over the gauge group. The derivatives of the average are averages of the
+  difference quotients, so by Jensen's inequality the electric energy does not grow; the error in
+  norm is `O(1 / N)` times the square root of the electric energy.
 
 ## The gap in the argument
 
@@ -49,3 +65,23 @@ lowest eight eigenvalues against the exact ones (Gegenbauer basis). Largest erro
 
 For the Linear points this is consistent with `N^(-2/3)`, also with the potential; for the Genz points
 it is slower. This supports the claim of convergence and proves nothing.
+
+## What `SU(2)` would need
+
+Not done in Lean. The abstract part is available: `LGT.Digitization.tendsto_minMax` reduces the
+convergence of every level to sampling and interpolation maps with stated estimates. The proof for
+`ℤ_N` does not carry over, since it uses that the grid is a subgroup of the torus with spacing `1 / N`,
+and `SU(2)` has no such finite subgroups: the cyclic and binary dihedral ones lie in the normalizer
+of a maximal torus, and the others are three up to conjugation, so none is `ε`-dense for small `ε`.
+
+For a mesh with piecewise linear functions `h_p` (nonnegative, of sum one, `h_p(q) = δ_pq`) and masses
+`v_p = ∫ h_p`, the interpolation `∑ u_p h_p` has norm at most the lumped norm, by convexity. Two
+estimates remain, both consequences of shape regularity:
+
+1. the lumped norm exceeds the norm of the interpolation by at most `C h²` times its Dirichlet form;
+2. for smooth functions the gradient of the interpolation converges in `L²`.
+
+They have not been formalized for any family of meshes of `SU(2)`. An explicit candidate is the grid on
+the boundary of the cube `[-1,1]⁴`, projected to the sphere; its verification needs charts, the Haar
+measure in them, and the passage from Lipschitz to `C¹` functions. A theorem with 1 and 2 as
+hypotheses and no example would not settle the claim and is not stated in the library.
