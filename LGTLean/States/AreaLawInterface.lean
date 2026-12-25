@@ -91,9 +91,10 @@ def IsClear (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)) (n : ℕ) : Prop :=
 /-- **The collar bound for a state** (Proposition 9.6): at every scale `n ≥ N`, for every template
 `T` that is separated from the boundary of `A`, contains a site of `A` and is clear at the scale
 `n`, the mutual information of the target and of the complement of the collar is at most
-`C n^(1-ε)`. -/ def CollarBound (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (D₀ Ctpl C : ℝ) (N
-: ℕ) : Prop := ∀ n s₀ : ℕ, N ≤ n → ∀ T : Template Ctpl n s₀, T.IsSeparated D₀ (boundaryEndpoints Λ
-A) → width n ≤ s₀ → (target A T.points).Nonempty → IsClear A T.points n →
+`C n^(1-ε)`. -/
+def CollarBound (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (D₀ Ctpl C : ℝ) (N : ℕ) : Prop :=
+  ∀ n s₀ : ℕ, N ≤ n → ∀ T : Template Ctpl n s₀, T.IsSeparated D₀ (boundaryEndpoints Λ A) →
+    width n ≤ s₀ → (target A T.points).Nonempty → IsClear A T.points n →
     regionMutualInformation Ω (target A T.points) (collar A T.points n)ᶜ ≤
       C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))
 

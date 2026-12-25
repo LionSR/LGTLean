@@ -325,8 +325,11 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 **What is left**, for compact QED at any coupling and with the gap as a hypothesis:
 
 1. the bootstrap round, statement (R) of `area_law_bootstrap.md`. With it the bound `E(r) ≤ C r^{1 + boxError}` follows
-   (`LGT.BootstrapScales.exists_le_rpow_of_round`);
-2. the collar bound. In the proof for spins it is derived from the bound in 1; this derivation is not repeated yet.
+   (`LGT.BootstrapScales.exists_le_rpow_of_round`). For a unit vector the round follows from
+   `LGT.AreaLawInterface.RoughScanBound`, the first use of the scan (`LGT.AreaLawInterface.exists_safeBoxBound`);
+2. the collar bound. For a unit vector it is derived in Lean from the bound in 1 and from
+   `LGT.AreaLawInterface.SharpScanBound`, the second use of the scan
+   (`LGT.AreaLawInterface.collarBound_of_sharpScanBound`).
    The statement, and the check on paper that it needs one lemma of the scan only, are in `area_law_collar.md`;
 3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
    is not applied yet. The statement, and the check on paper that the radius closes, are in

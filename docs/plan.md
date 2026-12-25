@@ -3289,7 +3289,9 @@ the area law itself: positive constraints whose gap does not see the on-site ter
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
 that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
 constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
-proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`). Two files of
+proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
+the bootstrap and the collar bound, with the two uses of the scan as hypotheses
+(`States/AreaLawScan.lean`). Two files of
 the later steps are generalized to sites of different dimensions as a pilot
 (`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The open part is
 reduced, on paper, to two statements about a state and local terms (`docs/conjectures/area_law_scan.md`). Left: the
