@@ -15,7 +15,8 @@ Lean files: `LGTLean/Net/PolygonCell.lean`, `ValenceBondIndependence.lean`, `Val
 | Every finite simple graph of degree at most three without `K₄` and `K₃,₃` | Lean, `ValenceBond.linearIndependent_ket_of_degree_le_three` |
 | The same for cycles of length at least five only | Lean, `ValenceBond.linearIndependent_ket_of_five_le_egirth` |
 | `K₄` and `K₃,₃` are exceptions | Lean, `not_linearIndependent_ket_top`, `not_linearIndependent_ket_bipartite` |
-| The checkerboard lattice, arXiv:2607.15813 | open, see below |
+| The coverings of the checkerboard lattice, arXiv:2607.15813, have at least `N_p + 2` independent relations | paper, below |
+| They have exactly `N_p + 2` relations, on every connected 4-regular graph | open; true in all computations |
 
 The sites of a cell are different, and so are the outer sites. On a finite graph this excludes tori that are too small.
 Links between outer sites are allowed.
@@ -63,15 +64,43 @@ Searched on 2026-12-25. The source proves the kagome cell in an earlier paper an
 proof for general `n` was found. The thesis of the first author (Washington University, "Physics of Resonating Valence
 Bond Spin Liquids") could not be opened from here; it may contain more on these cells.
 
-## A further candidate
+## The checkerboard lattice
 
-arXiv:2607.15813 (`combined_RVB.tex`). The checkerboard lattice has two dimers for each crossed plaquette.
+arXiv:2607.15813v1 (`combined_RVB.tex`) considers coverings with one singlet on every crossed plaquette. Their number is that of
+the six-vertex configurations. The source notes that the number of independent states scales "asymptotically as (if not outright equal to)
+`(4/3)^{3N_p/4}`" (line 284), and that "our numerical checks for small lattices resulted in a rank of `G` slightly smaller
+than the size of the Klein subspace" (line 417).
 
-* Two finite statements carry the proof there and are given as "Numerical Result" (lines 662–676): "Consider a `3×1` patch
-  made of three plaquettes […]. If the boundary condition defined by arrows through the bottom dashed rectangle is fixed so
-  that at least two arrows are incoming, then the corresponding configurations are linearly independent."; and "If the directions of
-  *two* arrows are fixed within a single plaquette, then the singlet configurations on that plaquette that are consistent with the
-  two fixed arrows are linearly independent."
-* The number of independent ground states scales "asymptotically as (if not outright equal to) `(4/3)^{3N_p/4}`" (line 284),
-  while "our numerical checks for small lattices resulted in a rank of `G` slightly smaller than the size of the Klein
-  subspace" (line 417). The exact rank is open.
+**Setting.** Let the spins be the edges of a 4-regular graph with `V` vertices, the plaquettes. A covering is an Eulerian
+orientation `S`, and its state is the product over the vertices of the singlet of the two incoming edges.
+
+**Numerics** (`numerics/checkerboard_relations.py`, modulo a prime). The number of coverings minus the rank is `V + 2` on all connected
+graphs that were tried: the tori below, `K₅`, `K₄,₄`, the octahedron, 14 random simple graphs with 6 to 9 vertices, and cycles
+of 2 to 5 vertices with double edges.
+
+| Torus | 2×2 | 2×3 | 2×4 | 3×3 | 2×5 | 3×4 | 2×6 | 3×5 | 2×7 | 4×4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Coverings | 18 | 44 | 114 | 148 | 308 | 548 | 858 | 2116 | 2444 | 2970 |
+| Rank | 12 | 36 | 104 | 137 | 296 | 534 | 844 | 2099 | 2428 | 2952 |
+| Relations | 6 | 8 | 10 | 11 | 12 | 14 | 14 | 17 | 16 | 18 |
+
+From `2 × 3` to `4 × 4`, except for `2 × 7`, the states in every single winding sector were also computed: they are independent there.
+
+**The relations, on paper.** Orient the edges once and for all, and let `y_e ∈ ℂ²` be the spinor of the edge `e`. Consider the square
+matrix with a row for every edge and two columns for every vertex; the row of `e` is `p_e y_e` at the head of `e`, `-q_e y_e` at its
+tail, and zero elsewhere. By the Laplace expansion along pairs of columns its determinant is `Σ_S ε_S Π_v [y y']_v Π_e (p_e or q_e)`,
+where `ε_S` is a sign and `p_e` is taken if `S` agrees with the fixed orientation at `e`. For `p = q = 1` every vector that is constant on the vertices
+is in the kernel. The kernel has dimension at least two, so the determinant vanishes there together with its first derivatives. Hence
+
+`Σ_S ε_S (α + Σ_e β_e S_e) |S⟩ = 0`, `S_e = ±1`, for all `α, β_e`.
+
+*They are `V + 2` on a connected graph.* If `α + Σ β_e S_e` vanishes for all `S`, the reversal of `S` gives `α = 0` and `Σ β_e S_e = 0`.
+Every cycle can be oriented as a cycle inside an Eulerian orientation, since the other edges have even degrees. Reversing the cycle
+shows that `β` vanishes on it. So the linear functions modulo these `β` are the dual of the cycle space, of dimension `2V - V + 1 = V + 1`,
+and the constants add one.
+
+**Open:** that there are no other relations. Then the number of independent coverings is that of the six-vertex configurations minus `N_p + 2`,
+and the entropy per site quoted in the source is not changed.
+
+The proof in the source that coverings with a few fixed singlets are independent uses two finite statements given as "Numerical Result"
+(lines 662–676). They are not proved here.
