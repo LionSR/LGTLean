@@ -105,6 +105,12 @@ the continuity of the mutual information. **Plan, on paper:** reduce sites of di
    distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
    from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
 
+*Proved in Lean* (`LGTLean/Net/PoissonWordOmissionSites.lean`): the maps of item 2 for the operators, in particular
+`ManyBody.regionExpectation_padOperator`, and with them the omission and the truncation of distant channels for
+sites of different dimensions (`ManyBody.domainConstraintWord_omission_of_growth_sites`,
+`ManyBody.domainConstraintWord_truncation_sites`). Open are the gap with the new constraints and item 3. One new
+constraint per site suffices if `g ≤ 1`, `μ ≥ 1` and `ν ≥ 1`; this is to be added to the hypotheses.
+
 `N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
 table below need no change.
 
