@@ -65,8 +65,8 @@ theorem MatterSites.isBoundedMatter_kogutSusskind {n : Type*} [Fintype n] [Linea
     {g t₀ m₁ : ℝ} {t : Link L → ℂ} {m : Vertex L → ℝ} (ht : ∀ e, ‖t e‖ ≤ t₀)
     (hm : ∀ v, |m v| ≤ m₁) : IsBoundedLatticeMatter (FermionFock.basis n)
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
-      (fun _ : Corner L ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2) (g ^ 2 / 2)
-      (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
+      (fun _ : Corner L ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2)
+      (g ^ 2 / 2) (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
   isBoundedMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm

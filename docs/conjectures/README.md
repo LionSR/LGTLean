@@ -83,6 +83,8 @@ PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any a
 
 Thermal states, at every coupling, mass and temperature, without a gap: `thermal_states.md`. The area law of the mutual information on all states is in Lean, without a cutoff (`LGT.YangMills.exists_thermalState_specialUnitary`), by the known argument; the gauge-invariant states and tensor networks are open in Lean.
 
+Gap, topological entanglement and confinement in the plane: `gap_and_confinement.md`. On paper: a deconfined static charge forces a topological term in the ground state, and without that term a charge is visible in every annulus around it. That the energy then grows needs a stability hypothesis beyond the gap.
+
 The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 
 ## Candidates
