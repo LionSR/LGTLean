@@ -1000,6 +1000,8 @@ import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
+import LGTLean.Reduction.ProductVacuum.CutNorm
+import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
