@@ -32,7 +32,8 @@ links. The empty and the full vertex are gauge invariant there, and their energi
 `N m`, `m` the mass of this corner. So the gap `Δ` on the gauge-invariant states implies
 `Δ ≤ N |m|`, and **the hypotheses cannot hold if all masses vanish**. The corner is not coupled to
 the other vertices. For zero or light masses at the other vertices the theorem applies with a mass
-`|m| ≥ Δ / N` at the corner only.
+`|m| ≥ Δ / N` at the corner only. For odd `N` the empty and the full corner lie in different parity
+sectors, so that the theorem for a gap on one sector does not need this mass.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -137,7 +138,9 @@ the `σ_v`, and the same holds for the last corner, which has no link
 (`LGT.YangMills.MatterSites.prod_eq_of_mem_paritySector`).
 
 For even `N` the Gauss law fixes the parity, and the two hypotheses on the gap are the same
-(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`). For odd `N` this one is weaker. -/
+(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`). For odd `N` this one is weaker, and
+the corner is no obstruction to it when all masses vanish: of the two gauge-invariant states of the
+corner, the empty and the full one, only one lies in the sector. -/
 theorem exists_lightFermions_areaLaw_specialUnitary_of_sector_gap {n : Type*} [Fintype n]
     [LinearOrder n] [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
