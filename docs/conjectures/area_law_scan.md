@@ -1,11 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** (Amp\*) is proved in Lean if all sites have the same dimension
-(`LGT.AreaLawInterface.amplificationAt_const`), and for sites of different dimensions under the additional hypotheses
-`g ≤ 1`, `1 ≤ μ`, `1 ≤ ν` (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is not proved for sites
-of different dimensions. They are formulated from the
-formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
-different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** (Amp\*) is proved in Lean (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is stated in Lean
+(`LGT.AreaLawInterface.ScanStatement`) and **not proved**. Both are formulated from the formalized proof for spins in TNLean,
+for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the gap (Scan\*) is the
+only open input that is known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -19,7 +17,7 @@ have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have th
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
 the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
-`LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification`). The end of the proof is
+`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
