@@ -3052,9 +3052,11 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   the Jordan–Wigner representation of any ordering of the vertices
   (`Models/FluxMatter/LocalNet.lean`, `commute_of_mem_matterRegion`), and `U(1)` theory with
   fermions on any finite lattice (`Models/FluxMatter/LocalObservable.lean`)
-- [ ] the light cone of a lattice of dimension `d`: `D = O(t + log(1/ε))` holds with a constant from
-  the degree of the lattice only; the polynomial growth of balls is not used, and the factor of the
-  errors `δ` is exponential in `t` where a power is expected
+- [x] the light cone of a lattice of dimension `d`: for the pure gauge theory of a compact group on
+  `ℤ^d` the errors `δ` of the simulator enter with the factor `T (2R+1)^d`, `R = O(T + log(1/ε))`
+  (`Models/YangMills/InfiniteLatticeRegister.lean`, `norm_inner_infiniteDynamics_sub_noisy_le`)
+- [ ] the same power of `t` for the errors `δ` in theories with matter; there the factor in
+  `Reduction/LocalTruncation.lean` is exponential in `t`
 - [x] the first-order product formula for local observables in a net, with one gate for each term in
   any order (`Net/LocalProductFormula.lean`, `norm_iterate_productStep_sub_le`): the on-site terms
   enter only through their commutators with the others (to QICLean)
@@ -3069,14 +3071,23 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `LGT.ZNLimit.norm_local_observable_sub_le`): with `λ = g²/δ²`, the order `N` of the group for a
   given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
 - [ ] the same with matter
-- [ ] the same for `SU(2)`
+- [x] a cutoff of the spin for local observables of `SU(2)` theory with fermions on finite lattices,
+  independent of the volume (`Models/SU2Lattice/LightConeSimulation.lean`)
 - [x] an infinite system on a finite register: for a potential of finite range that raises a height
   of every site by at most one, with arbitrary on-site energies, the dynamics of the infinite system
   on local observables exists (`Net/OnSiteDynamics.lean`) and its matrix elements are those of a
   finite matrix (`Net/InfiniteVolumeRegister.lean`, `Net/RegisterMatrix.lean`); the radius of the
   register is `O(χT + r + log(1/ε))` and its cutoff `O(χT + log(n/ε))`, `n` the number of sites of
   the ball (`Net/FiniteRangeRegister.lean`, `registerError_le`)
-- [ ] the limit of infinite volume of the untruncated dynamics on local observables
+- [x] the limit of infinite volume of the untruncated dynamics on local observables, for the pure
+  gauge theory of every compact group on `ℤ^d` at every coupling, and a circuit on a finite register
+  that reproduces it, with a size that depends on the time and the accuracy only
+  (`Models/YangMills/InfiniteLatticeRegister.lean`, `tendsto_infiniteDynamics`,
+  `exists_register_circuit`; the links as operators on the configurations of infinitely many links
+  in `Net/SiteAction.lean`, `Realization/LoopOperator.lean`, `Realization/LoopPotential.lean`,
+  `Realization/InfiniteLattice.lean`, `Realization/CompactUnitaryLink.lean`). What is proved, what
+  is open and what is known: `docs/infinite_lattice_simulation.md`
+- [ ] the same with matter
 
 Notes for whoever continues:
 

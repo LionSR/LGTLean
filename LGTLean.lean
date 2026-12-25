@@ -467,6 +467,7 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.YangMills.InfiniteLatticeRegister
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
@@ -501,6 +502,8 @@ import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.FiniteRangeRegister
+import LGTLean.Net.RegisterCircuit
+import LGTLean.Net.SiteAction
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.OrthonormalCoordinateBasis
@@ -743,6 +746,10 @@ import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Realization.CompactLatticeSymmetry
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.CasimirCutoff
+import LGTLean.Realization.LoopOperator
+import LGTLean.Realization.LoopPotential
+import LGTLean.Realization.InfiniteLattice
+import LGTLean.Realization.CompactUnitaryLink
 import LGTLean.Realization.ChargedScalarDensity
 import LGTLean.Realization.CompactLieAlgebra
 import LGTLean.Realization.CompactLinkAlgebra

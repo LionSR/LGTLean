@@ -86,6 +86,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2502.20257v2](https://arxiv.org/abs/2502.20257v2) | Symmetry defects and gauging for quantum states with matrix product unitary symmetries | Adrián Franco-Rubio, Arkadiusz Bochniak, J. Ignacio Cirac | `main.tex` | CC BY 4.0 |
 | [arXiv:2610.35286v1](https://arxiv.org/abs/2610.35286v1) | Log-Sobolev inequality for 2D $\mathrm{SU}(N)$ lattice gauge theory at all couplings | Jack Piazza, Hao Shen | `main.tex` | CC0 1.0 |
 | [arXiv:2611.39042v1](https://arxiv.org/abs/2611.39042v1) | Anisotropic lattice Yang-Mills: mass gap at semi-strong couplings | Hao Shen | `3d-one-beta.tex` | CC0 1.0 |
+| [arXiv:1410.8174v1](https://arxiv.org/abs/1410.8174v1) | On the dynamics of lattice systems with unbounded on-site terms in the Hamiltonian | B. Nachtergaele, R. Sims | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1512.06319v2](https://arxiv.org/abs/1512.06319v2) | Dynamics for QCD on an infinite lattice | H. Grundling, G. Rudolph | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2206.14736v3](https://arxiv.org/abs/2206.14736v3) | Effective light cone and digital quantum simulation of interacting bosons | T. Kuwahara, T. V. Vu, K. Saito | `boson_supple.tex` | CC BY 4.0 |
+| [arXiv:2611.41799v1](https://arxiv.org/abs/2611.41799v1) | On the Lattice φ⁴ Model: Lieb–Robinson Bounds and Digital Quantum Simulation | M. Lemm, O. Siebert | `phi4_main_onsite_bcd.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
