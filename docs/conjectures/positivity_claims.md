@@ -7,7 +7,7 @@ on this page is formalized.
 
 ## Two-flavor lattice QCD at strong coupling in continuous time
 
-**The claim.** W. Unger and P. Pattanaik, arXiv:2212.11328, abstract, lines 44–46: "We have extended this
+**The claim.** P. Pattanaik and W. Unger, arXiv:2212.11328, abstract, lines 44–46: "We have extended this
 formalism to two flavors, and after a resummation, there is no sign problem both for non-zero baryon and isospin
 chemical potential." Line 477: "The simulations are sign-problem free." The same authors, arXiv:2112.11875, line
 164: "We will argue that in the strong coupling limit, the Nf=2 formulation remains sign problem-free"; line
@@ -24,8 +24,8 @@ color singlets with `N_c k` fermions form the representation of `SU(4)` with a r
 `N_c` columns, and `B = k - 2` up to sign. For `N_c = 3` the dimensions are `1, 20, 50, 20, 1`, in sum the 92 states of the
 source. The eight operators are `J = E_{ab} / √N_c`, `E_{ab} = ∑_c ψ†_{ac} ψ_{bc}`, with one primed and one unprimed label.
 They have the matrix elements `1, 2/√3, 1` of the source for one pion charge. Independent check: the Haar and
-Grassmann integrals of a single site of staggered fermions with eight time slices and four insertions
-`χ̄_f χ_g(t)` agree with the traces of the `E_{ab}` in the sectors `B = -1, 0, 1`: for `SU(2)` in six sequences, for `SU(3)` in
+Grassmann integrals of a single site of staggered fermions with eight time slices and two or four
+insertions `χ̄_f χ_g(t)` agree with the traces of the `E_{ab}` in the sectors `B = -1, 0, 1`: for `SU(2)` in six sequences, for `SU(3)` in
 the two below, each at two placements in time.
 
 **A negative weight.** Take two neighboring sites, `x` with `B = 1` and `y` with `B = 0`, and four exchanges with the
@@ -38,7 +38,7 @@ the summed weight is negative for `μ_B/T = 0.1` and larger values. In random sa
 summed weight was negative in some configurations already for `μ_B = 0`.
 
 **Without baryons** no negative weight was found: about 350 000 random closed sequences for `SU(3)` on two, three and four
-sites, and about 240 000 for `SU(2)`, all had an even number of negative traces. A possible proof: reverse the sign of `E_{ud'}`
+sites, and about 240 000 for `SU(2)` on three, four and six sites. A possible proof: reverse the sign of `E_{ud'}`
 and `E_{d'u}`. This changes the trace at a site by a sign, and the product of these signs over the lattice is `1`. In the
 basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
 The upper half of the states has not been treated.
@@ -69,5 +69,5 @@ the claim appears to be true, and `N_f = 5` is close to the boundary.
 |---|---|---|
 | "for `2³`, `2²×4`, and `2⁴` lattices the product `Z_3` subsets always give positive weights (as was verified on samples of 200 configurations)" | arXiv:1310.6645, line 272 | Proved for `N_t = 2` in arXiv:1508.03522. For `2² × 4` the counterexample in `center_subsets.md` applies at small mass |
 | Dual weights of Polyakov loop models with static quarks "appear to be strictly positive" | Borisenko, Chelnokov, Voloshyn, arXiv:2005.11073, line 48 | The text gives the reason: products of Littlewood–Richardson coefficients and Schur functions of positive arguments |
-| Baryon bag determinants are positive | Orasch, Gattringer, Giuliani, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
+| Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
 | Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |
