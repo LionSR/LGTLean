@@ -37,8 +37,8 @@ second use give the collar bound (`LGT.AreaLawInterface.collarBound_of_sharpScan
 amplification the area law follows (`LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`).
 
 **This is an implication and not an area law**: the initial bound, the two uses of the scan and the
-amplification are hypotheses. The two uses of the scan and the amplification are open for a gauge
-theory without a cutoff.
+amplification are hypotheses. For compact QED without a cutoff they are proved, given the gap, in
+`LGTLean.Examples.CompactQEDScan`.
 
 The number of states of a site does not occur. TNLean has the entropy bounds of the input for sites
 with `q` states each (`TNLean.PEPS.AreaLaw.Scan.template_source_entropy_bounds`,

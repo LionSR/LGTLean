@@ -3297,26 +3297,24 @@ depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
 with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); the gap holds for
 `40 e ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDStrongCouplingGap.lean`). The law follows from a
-general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
-the area law itself: positive constraints whose gap does not see the on-site terms
-(`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
-that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
-constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
-proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
-the bootstrap and the collar bound, with the two uses of the scan as hypotheses
-(`States/AreaLawScan.lean`). For compact QED with a gap the area law is reduced in Lean to these two uses
-(`Examples/{CompactQEDAreaLawReduction,CompactQEDAmplification}.lean`), for the entropy of the ground state itself,
-without a cutoff (`Examples/CompactQEDEntropy.lean`, `Net/{EntanglementEntropy,SchmidtEntropy}.lean`). Four files of
-the later steps are generalized to sites of different dimensions as a pilot
-(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The thresholds of
-the proof for spins are met when the dimensions grow with a power of `log n`
-(`States/{BootstrapScales,CollarScales}.lean`). The amplification is proved,
-for a state with a family of local constraints on sites of different dimensions
-(`States/{AmplificationStatement,AmplificationPadding}.lean`). The scan is proved
-for such a state as well, with the gap as a hypothesis (`States/{ScanStatement,ScanProof}.lean`, record in
-`docs/conjectures/area_law_scan.md`), and so are its two uses, for terms whose data are powers of `log n`
-(`States/ScanBounds.lean`). Left: their application to the ground state of compact QED, hence the area law with a constant independent of the
-cutoff beyond strong coupling (summary and literature in `docs/conjectures/area_law_result.md`); `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
+general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean).
+
+**The strict area law for compact QED without a cutoff, given the gap, is proved**: for every `g ≠ 0` and `Δ > 0` there is
+`C` with `S(A) ≤ C |∂A|` for every size of the square lattice, every ground state with a gap `Δ` among the states
+without static charges and every set `A` of vertices (`Examples/CompactQEDScan.lean`, `LGT.CompactQED.exists_fluxEntropy_le`).
+For `40 e ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). The chain of the proof, the
+comparison with the proof for spins and the literature are in `docs/conjectures/area_law_result.md`. Its parts: positive
+constraints whose gap does not see the on-site terms (`Net/ProductTerms/PositiveConstraints.lean`); a cutoff of order
+`log n` near a region of size `n` that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
+constraints of its ground state (`Examples/CompactQEDConstraints.lean`); the later steps of the proof for spins, stated for
+a state on sites of different dimensions (`States/{AreaLawInterface,AreaLawScan}.lean`, `States/PEPS/SiteDimensions/`, to be
+moved to TNLean); the scan of a collar and its two uses
+(`States/{ScanStatement,ScanProof,ScanBounds}.lean`); the amplification (`States/AmplificationPadding.lean`); and the entropy of
+a vector on infinitely many configurations (`Net/EntanglementEntropy.lean`, `Examples/CompactQEDEntropy.lean`).
+
+Towards a compact gauge group (`docs/conjectures/area_law_compact_group.md`) the energy of a large colour charge is
+bounded below (`Models/YangMills/ChargeCost.lean`). Left: the gap of compact QED for `g⁴ < 40 e`; the area law for
+`SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
 Outside the scope and the stages, at the request of the repository owner:
 

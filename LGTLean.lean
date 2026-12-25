@@ -37,6 +37,7 @@ import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDScan
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDStrongCouplingGap
@@ -1577,6 +1578,7 @@ import LGTLean.States.ScanRough
 import LGTLean.States.ScanScales
 import LGTLean.States.ScanSharp
 import LGTLean.States.ScanStatement
+import LGTLean.States.ScanTail
 import LGTLean.States.ScanThresholds
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility

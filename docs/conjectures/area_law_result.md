@@ -1,10 +1,9 @@
 # A gap implies the area law for compact QED in 2+1 dimensions, without a cutoff
 
-**Status, 2026-12-25. The last implication is open in Lean** (step 12 of the chain below): the proved scan statement has to
-give the two scan bounds for compact QED. For a unit vector with local terms whose data are powers of `log n` it is
-proved (`LGT.AreaLawInterface.exists_regionEntropy_target_le`, `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`);
-open is the application to the ground state. Until then the theorem below is not proved. Every other step names
-its declaration. The gap is a hypothesis.
+**Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le`
+(`LGTLean/Examples/CompactQEDScan.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
+hypothesis.** Where the gap is proved, at `g⁴ ≥ 40 e`, there is no hypothesis left
+(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). Every step below names its declaration.
 
 ## The theorem
 
@@ -16,7 +15,7 @@ of all links, and
 
 with `U_p` the shift of the fluxes around the plaquette `p` by one. There is no matter and no bound on the fluxes.
 
-**Theorem (open until step 12 is proved).** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
+**Theorem** (`LGT.CompactQED.exists_fluxEntropy_le`)**.** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
 Let `L` be any size, and `Ω` a normalized eigenvector of `H` without static charges, with eigenvalue `E₀`, such that every
 finitely supported state without static charges that is orthogonal to `Ω` has energy at least `E₀ + Δ`. Then for every set `A` of
 vertices
@@ -30,12 +29,11 @@ The hypothesis is `LGT.FluxTail.HopData.IsGappedGroundStateOn` for `LGT.StrongCo
 `LGT.CompactQED.fluxEntropy`. Nothing is assumed about the states with static charges. `C` does not depend on `L`, `Ω` or `A`.
 
 **Where the hypothesis is proved.** For `g⁴ ≥ 40 e`, that is `g ≥ 3.23`, the gap is at least `g²/2 - 4 e / g²`, for every `L`
-(`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So with step 12 the area law has no hypothesis there. For
+(`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So the area law has no hypothesis there. For
 `g⁴ ≥ 640 e`, `g ≥ 6.46`, an area law is proved already, by an expansion, with an explicit constant, for the Rényi
 entropy of order `1/2` and for every set of links (`LGT.StrongCoupling.cutNorm_groundVector_hamiltonianKS_le`,
 `LGT.StrongCoupling.eventually_regionEntropy_hamiltonianKS_le`). The theorem adds the interval `40 e ≤ g⁴ < 640 e`, and the
-implication at every other coupling. Without step 12 the library has at `g⁴ ≥ 40 e` the bound
-`C r^(1 + e₀)`, `e₀ < 1`, for rectangles of size `r` (`LGT.CompactQED.exists_fluxEntropy_le_rpow_of_strong`).
+implication at every other coupling.
 
 ## What it does not say
 
@@ -68,7 +66,7 @@ September 24, 2026, as formalized in TNLean. *Adapted*: the argument is that of 
 | 9 | The transport of the scan with the terms near the region only, for sites of different dimensions | `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_sites` (in this repository) | adapted |
 | 10 | The scan of a collar, for one unit vector and a finite family of local terms with a gap | `LGT.AreaLawInterface.scanStatement` | adapted |
 | 11 | Two scan bounds imply the bootstrap to `r^(1 + 2·10⁻⁶)` and the collar bound | `LGT.AreaLawInterface.exists_safeBoxBound`, `LGT.AreaLawInterface.collarBound_of_sharpScanBound` | spins |
-| **12** | **Open:** the scan statement (10), with the data of 4–6, gives `RoughScanBound` and `SharpScanBound` for the restrictions of `Ω` to all large heights, with constants that depend on `g`, `Δ` only | none yet | adapted |
+| 12 | The scan statement (10), with the data of 4–6, gives `RoughScanBound` and `SharpScanBound` for the restrictions of `Ω` to all large heights, with constants that depend on `g`, `Δ` only | `LGT.AreaLawInterface.exists_regionEntropy_target_le`, `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`, `LGT.CompactQED.exists_scan_vector`, `LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound` | adapted |
 | 13 | Collar bound and amplification imply the area law, by the decomposition of the plane into two families of regions | `LGT.AreaLawInterface.exists_regionEntropy_le` | spins |
 | 14 | The entropy of `Ω`, a vector on infinitely many configurations, is the limit of the entropies with a cutoff; so the bound holds for `Ω` | `LGT.CompactQED.tendsto_regionEntropy_heightState`, `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` | here |
 

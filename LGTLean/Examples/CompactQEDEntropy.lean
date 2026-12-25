@@ -29,8 +29,9 @@ lattice; the gap is a hypothesis, and all constants are independent of `L`.
 * `LGT.CompactQED.exists_abs_fluxEntropy_logHeight_sub_le`: near a point `c`, the entropy of `Ω`
   differs from that of the ground state with the cutoffs `⌈log (n + d(e, c))⌉` by at most `n^{-s}`.
 * `LGT.CompactQED.exists_fluxEntropy_le_of_scan`: the two bounds of the scan and the amplification,
-  for all large cutoffs, imply `S_A(Ω) ≤ C |∂A|`. **This is an implication and not an area law**:
-  these three bounds are open for compact QED.
+  for all large cutoffs, imply `S_A(Ω) ≤ C |∂A|`. The three bounds
+  are proved, given the gap, in `LGTLean.Examples.CompactQEDScan` and
+  `LGTLean.Examples.CompactQEDAmplification`.
 
 ## Main definitions
 
@@ -248,8 +249,7 @@ vertices with their two outgoing links, **for all large heights `M`**; how large
 on `Ω` and on `A`. Then the entropy of `Ω` on the outgoing links of `A` is at most `C |∂A|`, and `C`
 does not depend on `L`, `Ω` or `A`.
 
-**The gap and the three bounds are hypotheses**, and the three bounds are not proved for compact
-QED: this is an implication and not an area law. -/
+**The gap and the three bounds are hypotheses.** -/
 theorem exists_fluxEntropy_le_of_scan {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ e₀ : ℝ, 0 < e₀ ∧ e₀ < 1 ∧ ∀ {ℓ θ a : ℝ}, 0 < ℓ → ℓ < 1 → 0 < θ → θ < 1 → 0 ≤ a →
       ∀ (N : ℝ → ℕ) (K : ℝ → ℝ) (N' : ℝ → ℕ) (C₂ : ℝ → ℝ) (N₂ : ℝ → ℕ),
