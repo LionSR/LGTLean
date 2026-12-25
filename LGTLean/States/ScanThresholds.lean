@@ -23,8 +23,8 @@ bounded by a power of `log n`.
 ## Main results
 
 * `LGT.AreaLawInterface.exists_scanScales` — **these inequalities hold for all large
-  `n`**, uniformly in `r₀`, `μ₀` and `q₀`, and the two coefficients in the bounds of the scan are at most
-  `C (log n)^k`.
+  `n`**, uniformly in `r₀`, `μ₀` and `q₀`, and the two coefficients in the bounds of the scan are
+  at most `C (log n)^k`.
 
 These are statements about numbers. The scales are those of OpenAI, *A two-dimensional area law
 from a global spectral gap*, September 24, 2026, Section 9, as formalized in TNLean. The manuscript
@@ -155,9 +155,9 @@ end PolyLog
 
 /-- **The scales of the scan for all large `n`.** For all bounds `B (log n)^b` there are `C ≥ 0`,
 `k` and `N` such that at every `n ≥ N`, for all `r₀, μ₀, q₀ ≥ 1` with
-`r₀, μ₀, log q₀ ≤ B (log n)^b`, the inequalities `ScanScales` hold, the coefficient of the energy of a charge is at most
-`C (log n)^k`, and so is the coefficient `|C_ent| ℓ^{e_ent}` of the entropy, where
-`ℓ = 1 + (2 r₀ + 1)² log q₀`. -/
+`r₀, μ₀, log q₀ ≤ B (log n)^b`, the inequalities `ScanScales` hold, the coefficient of the energy of
+a charge is at most `C (log n)^k`, and so is the coefficient `|C_ent| ℓ^{e_ent}` of the entropy,
+where `ℓ = 1 + (2 r₀ + 1)² log q₀`. -/
 theorem exists_scanScales (F : ScannerExponents) (C_T P Cent eent Cen een B : ℝ) (b : ℕ) :
     ∃ (C : ℝ) (k N : ℕ), 0 ≤ C ∧ ∀ n : ℕ, N ≤ n → ∀ r₀ μ₀ q₀ : ℕ, 1 ≤ r₀ → 1 ≤ μ₀ → 1 ≤ q₀ →
       (r₀ : ℝ) ≤ B * Real.log n ^ b → (μ₀ : ℝ) ≤ B * Real.log n ^ b →
