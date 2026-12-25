@@ -283,6 +283,8 @@ import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.ClusterAlgebra
+import LGTLean.Reduction.ClusterEquation
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
