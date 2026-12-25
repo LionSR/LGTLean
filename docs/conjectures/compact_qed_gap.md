@@ -1,13 +1,14 @@
-# The gap of compact QED in 2+1 dimensions below `g⁴ = 40 e`
+# The gap of compact QED in 2+1 dimensions at intermediate coupling
 
-**Status, 2026-12-25.** On paper only, by us and unrefereed; nothing in this file is in Lean unless a declaration is named.
+**Status, 2026-12-25.** The version of Theorem 1 for `g⁴ ≥ 21` (section 5) is proved in Lean, `LGTLean/Examples/CompactQEDClosedFluxGap.lean`. The rest is on
+paper only, by us and unrefereed; nothing in this file is in Lean unless a declaration is named.
 The proof of Theorem 1 was read a second time, independently and step by step, in both versions (`g⁴ ≥ 19`, and `g⁴ ≥ 21` in section 5),
 and the constants were recomputed in rational arithmetic; no error was found. (A) and (B) were also tested by enumeration for random `T` on
 2 to 4 plaquettes. Of Theorem 2 the argument with the FKG inequality was read, the limit to continuous time was not checked.
 
 | | Statement |
 |---|---|
-| **Proved on paper** | A gap uniform in `L` for `g⁴ ≥ 19` (`g ≥ 2.09`), without static charges, at least `1.5 g²` (Theorem 1). In Lean: `g⁴ ≥ 40 e ≈ 108.7`, `LGT.CompactQED.exists_isGappedGroundStateOn_square` |
+| **Proved on paper** | A gap uniform in `L` for `g⁴ ≥ 19` (`g ≥ 2.09`), without static charges, at least `1.5 g²` (Theorem 1). **In Lean: `g⁴ ≥ 21`, at least `(5/4) g²`**, `LGT.CompactQED.exists_isGappedGroundStateOn_square_of_le` |
 | **Proved on paper** | At every `g ≠ 0` and every `L`, the gap is the rate of decay in time of the two-point function of the dual heights (Theorem 2) |
 | **Proved on paper** | `H` is a limit of anisotropic Villain models, but the bare fugacity of the Göpfert–Mack expansion vanishes in this limit (section 3) |
 | **Known** | Euclidean isotropic Villain model at weak coupling: a lower bound of the mass is asserted by Göpfert and Mack, with the details left to the reader. Not at intermediate couplings, by their own words |
@@ -204,17 +205,17 @@ Let `τ > 0` be a time that depends on `g` only.
 ## 4. Consequences
 
 - With Theorem 1 the area law of `area_law_result.md` (`LGT.CompactQED.exists_fluxEntropy_le`) has no hypothesis for `g⁴ ≥ 19`. In Lean this
-  holds for `g⁴ ≥ 40 e` until Theorem 1 is formalized. The hypothesis of the theorems on compact QED is the gap **without static charges**, which is what
+  holds for `g⁴ ≥ 21` (`LGT.CompactQED.exists_fluxEntropy_le_of_le`). The hypothesis of the theorems on compact QED is the gap **without static charges**, which is what
   Theorem 1 gives.
 - The expansion for the area law itself, with an explicit constant, is still at `g⁴ ≥ 640 e`.
 - A gap at every coupling, and with it an area law without a hypothesis, is **open**. Item 3 is needed in any case.
 
-## 5. If Theorem 1 is formalized
+## 5. The formalization
 
-The new parts are the lemma (four corners), (A), (B), and the fixed point with two sums `a`, `b`. The rest is close to `LGTLean/Reduction/ProductVacuum/`, but with creators labelled by closed fluxes, and with the bound for one plaquette counted by
+For Theorem 1 itself, `g⁴ ≥ 19`, the parts to add are the lemma (four corners), (A), (B), and the fixed point with two sums `a`, `b`. The rest is close to `LGTLean/Reduction/ProductVacuum/`, but with creators labelled by closed fluxes, and with the bound for one plaquette counted by
 terms in place of norms of exponentials. A cutoff of the fluxes can be kept: the estimates do not see it, and the limit is that of `LGTLean/Examples/CompactQEDStrongCouplingGap.lean`.
 
-**A version with less work, `g⁴ ≥ 21`.** The counting lemma and the splitting into `a` and `b` are not needed. With at most `2n(y) ≤ 2 D(y)` plaquettes that meet `y`, the bound
+**The version in Lean, `g⁴ ≥ 21`** (`LGTLean/Reduction/ProductVacuum/{ShiftBound,ShiftGap}.lean`; there (A) and (B) are proved by a weight that is followed through `e^S` one link at a time, and the constants differ slightly). The counting lemma and the splitting into `a` and `b` are not needed. With at most `2n(y) ≤ 2 D(y)` plaquettes that meet `y`, the bound
 `∑_{y ∋ e} D(y)|T(y)| ≤ 4κ + R` alone reproduces itself if
 
 `4κ (q⁴ - 1) + 4κM (4κ + R) ≤ R`, `σ = κ + R/4`,

@@ -17,7 +17,8 @@ only.
 
 **The gap is a hypothesis.** It is proved at strong coupling, for `40 e ≤ g⁴` with `e = exp 1`
 (`LGT.CompactQED.exists_isGappedGroundStateOn_square`), and there the area law holds without a
-hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). For the other couplings
+hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). For `21 ≤ g⁴` both are proved in
+`LGTLean/Examples/CompactQEDClosedFluxAreaLaw.lean`. For the other couplings
 nothing is proved about the gap here. The theorem is about two space dimensions and the gauge group
 `U(1)`, and not about a continuum limit.
 
@@ -57,8 +58,8 @@ every set `A` of vertices the entropy of `Ω` on the outgoing links of `A` is at
 `|∂A|` the number of edges between `A` and its complement.
 
 `C` depends on `g` and `Δ` only: not on `L`, on `Ω` or on `A`. The electric fluxes are not cut off.
-**The gap `Δ` is a hypothesis.** It is proved for `40 e ≤ g⁴` only
-(`LGT.CompactQED.exists_isGappedGroundStateOn_square`). -/
+**The gap `Δ` is a hypothesis.** It is proved for `21 ≤ g⁴` only
+(`LGT.CompactQED.exists_isGappedGroundStateOn_square_of_le`). -/
 theorem exists_fluxEntropy_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
       (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn

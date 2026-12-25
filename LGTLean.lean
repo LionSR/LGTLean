@@ -7,6 +7,7 @@ import LGTLean.Euclidean.QuaternionLinearization
 import LGTLean.Euclidean.SignAverage
 import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
+import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
@@ -18,6 +19,8 @@ import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
+import LGTLean.Examples.CompactQEDClosedFluxAreaLaw
+import LGTLean.Examples.CompactQEDClosedFluxGap
 import LGTLean.Examples.CompactQEDCutoff
 import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDualMoments
@@ -1439,6 +1442,8 @@ import LGTLean.Reduction.ProductVacuum.LocalOperators
 import LGTLean.Reduction.ProductVacuum.Locality
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
+import LGTLean.Reduction.ProductVacuum.ShiftBound
+import LGTLean.Reduction.ProductVacuum.ShiftGap
 import LGTLean.Reduction.ProductVacuum.SiteBasisChange
 import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator

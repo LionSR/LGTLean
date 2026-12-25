@@ -109,15 +109,6 @@ theorem blockNorm_weigh_le_of_block {w' : Finset E → ℝ} (hw' : ∀ I, 0 ≤ 
 
 variable {o} (σ : ExchangeFactor o)
 
-theorem creation_zero : creation σ (0 : Config X → ℂ) = 0 := by
-  have h := creation_add σ (0 : Config X → ℂ) 0
-  rwa [add_zero, left_eq_add] at h
-
-theorem creation_neg (T : Config X → ℂ) : creation σ (-T) = -creation σ T := by
-  have h := creation_add σ T (-T)
-  rw [add_neg_cancel, creation_zero] at h
-  exact (neg_eq_of_add_eq_zero_right h.symm).symm
-
 /-- **A creation operator in weighted norms**: for `f` with the excited set `J`, only the parts of
 `T` with an excited set disjoint from `J` contribute. -/
 theorem blockNorm_weigh_creation_le {w : Finset E → ℝ} (hw : ∀ I, 0 ≤ w I) (T : Config X → ℂ)

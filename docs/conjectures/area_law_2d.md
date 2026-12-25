@@ -143,11 +143,10 @@ library (`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`). So `K
 `Δ` only.
 
 **Not proved.** The gap is a hypothesis. For compact QED in 2+1 dimensions a gap that is uniform in `L` is
-expected at every coupling and is proved in the library at strong coupling only: for `40 e ≤ g⁴`, on all integer
-fluxes, with the gap `g²/2 - 4 e/g²` for every `L` (`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So the
-hypothesis is not empty, and for these couplings the sub-volume law has no hypothesis
-(`LGT.CompactQED.exists_fluxEntropy_le_rpow_of_strong`). The area law itself is proved by (a) above for `640 e ≤ g⁴`; for
-`40 e ≤ g⁴ < 640 e` only the gap and the sub-volume law are. The entropy is that of the tensor product of the spaces of the links.
+expected at every coupling and is proved in the library at strong coupling only: for `21 ≤ g⁴`, on all integer
+fluxes, with the gap `(5/4) g²` for every `L` (`LGT.CompactQED.exists_isGappedGroundStateOn_square_of_le`). So the
+hypothesis is not empty, and for these couplings the area law has no hypothesis
+(`LGT.CompactQED.exists_fluxEntropy_le_of_le`). For `640 e ≤ g⁴` it is proved by (a) above as well. The entropy is that of the tensor product of the spaces of the links.
 
 ## The constant of the area law for spins
 
@@ -331,8 +330,8 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 (`LGT.CompactQED.exists_fluxEntropy_le`, `LGTLean/Examples/CompactQEDAreaLaw.lean`; see `area_law_result.md`): for
 every `g ≠ 0` and `Δ > 0` there is `C` with `S(A) ≤ C |∂A|` for every `L`, every ground state with a gap `Δ` among the
 states without static charges, and every set `A` of vertices with their outgoing links. **The gap is a hypothesis.** For
-`g⁴ ≥ 40 e` it is proved, and so is the area law without a hypothesis
-(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`).
+`g⁴ ≥ 21` it is proved, and so is the area law without a hypothesis
+(`LGT.CompactQED.exists_fluxEntropy_le_of_le`).
 
 Its inputs besides the gap, all proved:
 
@@ -404,7 +403,7 @@ link. Every edge of the lattice is used by one `P_v` only.
 
 ## Open
 
-* The gap of compact QED for `g⁴ < 40 e`, uniformly in the size of the lattice. It is the only hypothesis
+* The gap of compact QED for `g⁴ < 21`, uniformly in the size of the lattice. It is the only hypothesis
   of the area law above.
 * The area law from a gap for other gauge theories with infinite-dimensional links, and with matter.
 * Constants independent of the cutoff in (b). A cutoff growing with `L` in the

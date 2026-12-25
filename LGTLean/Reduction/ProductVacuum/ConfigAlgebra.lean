@@ -228,6 +228,15 @@ theorem creation_add (S T : Config X → ℂ) :
     creation σ (S + T) = creation σ S + creation σ T := by
   simp [creation, add_smul, Finset.sum_add_distrib]
 
+theorem creation_zero : creation σ (0 : Config X → ℂ) = 0 := by
+  have h := creation_add σ (0 : Config X → ℂ) 0
+  rwa [add_zero, left_eq_add] at h
+
+theorem creation_neg (T : Config X → ℂ) : creation σ (-T) = -creation σ T := by
+  have h := creation_add σ T (-T)
+  rw [add_neg_cancel, creation_zero] at h
+  exact (neg_eq_of_add_eq_zero_right h.symm).symm
+
 theorem continuous_creation : Continuous (creation σ) := by
   unfold creation
   fun_prop

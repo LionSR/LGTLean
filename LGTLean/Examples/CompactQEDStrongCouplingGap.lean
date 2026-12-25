@@ -25,6 +25,9 @@ constant depends on `M`. The ground state with a cutoff has no charges, since it
 state without flux is not zero, it is unique, and the Hamiltonian preserves the charges. The limit
 `M → ∞` is that of `ManyBody.IsGroundVector.gap_le_of_mem_closure`.
 
+*Smaller couplings.* Among the states without charges the gap is proved for `21 ≤ g⁴` in
+`LGTLean/Examples/CompactQEDClosedFluxGap.lean`, which uses the passage to the limit of this file.
+
 The min–max form of the gap is `LGT.StrongCoupling.mass_gap_hamiltonianKS`; there the gap among the
 states without charges is larger by the least number of links of a closed flux.
 
@@ -164,6 +167,122 @@ theorem exists_cutoff_groundVector (hg : g ≠ 0) {k d : ℕ} (hk : 1 ≤ k)
   · rw [PiLp.smul_apply, show (WithLp.toLp 2 ψ : EuclideanSpace ℂ _) x = ψ x from rfl,
       hneutral x hx, smul_zero]
 
+/-- **A ground vector is an eigenvector** of the Hamiltonian on the functions of the flux. -/
+theorem act_eq_of_isGroundVector {Ω : ℓ²(E → ℤ, ℂ)} {E₀ : ℝ}
+    (hΩ : IsGroundVector (fluxBasis ℤ E) (hamiltonianKS Λ plaq g) E₀ Ω) (l : E → ℤ) :
+    (hopData Λ plaq g).act Ω l = E₀ * Ω l := by
+  -- The operator is continuous on every configuration.
+  have hev (m : E → ℤ) : Continuous fun f : ℓ²(E → ℤ, ℂ) ↦ f m :=
+    (lp.evalCLM ℂ (fun _ : E → ℤ ↦ ℂ) 2 m).continuous
+  have hcl : IsClosed {p : ℓ²(E → ℤ, ℂ) × ℓ²(E → ℤ, ℂ) |
+      (hopData Λ plaq g).act p.1 l = p.2 l} := by
+    refine isClosed_eq ?_ ((hev l).comp continuous_snd)
+    refine (((hev l).comp continuous_fst).const_mul _).add
+      (continuous_finsetSum _ fun p _ ↦ ?_)
+    exact (((hev _).comp continuous_fst).const_mul _).add
+      (((hev _).comp continuous_fst).const_mul _)
+  exact closure_minimal (by
+    rintro _ ⟨x, rfl⟩
+    exact (hamiltonianKS_apply Λ plaq g x l).symm) hcl hΩ.mem_closure
+
+omit [DecidableEq E] in
+/-- The configurations below the cutoffs exhaust all configurations. -/
+theorem eventually_mem_range_windowEmb (l : E → ℤ) :
+    ∀ᶠ M : ℕ in atTop, l ∈ Set.range (windowEmb E (Finset.Icc (-(M : ℤ)) M)) := by
+  filter_upwards [eventually_ge_atTop (Finset.univ.sup fun e ↦ (l e).natAbs)] with M hM
+  refine ⟨fun e ↦ ⟨l e, ?_⟩, rfl⟩
+  have h1 : (l e).natAbs ≤ M :=
+    (Finset.le_sup (f := fun e ↦ (l e).natAbs) (Finset.mem_univ e)).trans hM
+  rw [Finset.mem_Icc]
+  omega
+
+theorem isHermitian_configMatrix_hamiltonianKS (K : Finset ℤ) :
+    (configMatrix (E := E) K (hamiltonianKS Λ plaq g)).IsHermitian := by
+  ext x y
+  rw [Matrix.conjTranspose_apply, configMatrix, Matrix.of_apply, Matrix.of_apply,
+    isHermitianKernel_hamiltonianKS Λ plaq g]
+  exact star_star _
+
+omit [Fintype E] [DecidableEq E] in
+/-- The orthogonality to the ground state, in the space of square-summable functions. -/
+theorem inner_toL2_eq_zero {Ω : ℓ²(E → ℤ, ℂ)} {y : (E → ℤ) →₀ ℂ}
+    (hy : ∑ x ∈ y.support, (starRingEnd ℂ) (Ω x) * y x = 0) :
+    ⟪Ω, toL2 (fluxBasis ℤ E) y⟫_ℂ = 0 := by
+  rw [lp.inner_eq_tsum, tsum_eq_sum (s := y.support) fun m hm ↦ by
+    rw [toL2_apply]
+    change ⟪Ω m, y m⟫_ℂ = 0
+    rw [Finsupp.notMem_support_iff.1 hm, inner_zero_right], ← hy]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  change y m * (starRingEnd ℂ) (Ω m) = _
+  ring
+
+omit [Fintype E] [DecidableEq E] in
+/-- The norm of a finitely supported function. -/
+theorem norm_toL2_sq_eq_tsum (y : (E → ℤ) →₀ ℂ) :
+    ‖toL2 (fluxBasis ℤ E) y‖ ^ 2 = ∑' m, ‖y m‖ ^ 2 := by
+  rw [norm_toL2_sq y y.support subset_rfl]
+  exact (tsum_eq_sum fun m hm ↦ by simp [Finsupp.notMem_support_iff.1 hm]).symm
+
+section Cutoff
+
+variable {Λ plaq} {Ω : ℓ²(E → ℤ, ℂ)} {E₀ δ : ℝ}
+  (hΩ : IsGroundVector (fluxBasis ℤ E) (hamiltonianKS Λ plaq g) E₀ Ω) (hδ : 0 < δ) {En : ℕ → ℝ}
+  {χ : ∀ M : ℕ, EuclideanSpace ℂ (Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M))}
+  (hχ1 : ∀ M, ‖χ M‖ = 1)
+  (hgap : ∀ M : ℕ, IsGapped (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g))
+    (En M) δ)
+  (hspan : ∀ M : ℕ, groundSpace (configMatrix (Finset.Icc (-(M : ℤ)) M) (hamiltonianKS Λ plaq g))
+    (En M) = Submodule.span ℂ {χ M})
+
+include hΩ hχ1 hspan in
+/-- The energies with a cutoff are at least the energy without. -/
+theorem le_cutoff_energy (M : ℕ) : E₀ ≤ En M :=
+  hΩ.le_truncated_energy (windowEmb E (Finset.Icc (-(M : ℤ)) M)) (hχ1 M)
+    (mulVec_eq_of_groundSpace_eq_span (hspan M))
+
+include hχ1 hgap hspan in
+/-- The gap of the Hamiltonians with a cutoff on the finite combinations of configurations. -/
+theorem eventually_gap_of_cutoff (x : (E → ℤ) →₀ ℂ) :
+    ∀ᶠ M : ℕ in atTop, En M * ‖toL2 (fluxBasis ℤ E) x‖ ^ 2 +
+      δ * (‖toL2 (fluxBasis ℤ E) x‖ ^ 2 - ‖⟪finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M))
+        (WithLp.ofLp (χ M)), toL2 (fluxBasis ℤ E) x⟫_ℂ‖ ^ 2) ≤
+        (basisInner (fluxBasis ℤ E) x (hamiltonianKS Λ plaq g x)).re :=
+  eventually_gap_of_truncation (b := fluxBasis ℤ E) (H := hamiltonianKS Λ plaq g)
+    (l := (atTop : Filter ℕ)) (fun M : ℕ ↦ windowEmb E (Finset.Icc (-(M : ℤ)) M))
+    eventually_mem_range_windowEmb (fun M φ ↦ le_re_dotProduct_of_isGapped
+      (isHermitian_configMatrix_hamiltonianKS Λ plaq _) (hχ1 M) (hgap M) (hspan M) φ) x
+
+include hΩ hδ hχ1 hgap hspan in
+/-- **The Gauss law passes to the limit**: if the ground states with a cutoff have no charges, the
+ground state without a cutoff has none. -/
+theorem eq_zero_of_cutoff
+    (hneutral : ∀ (M : ℕ) (x : Config fun _ : E ↦ ↥(Finset.Icc (-(M : ℤ)) M)),
+      windowEmb E (Finset.Icc (-(M : ℤ)) M) x ∉ fluxSector Λ 0 → χ M x = 0)
+    (l : E → ℤ) (hl : l ∉ fluxSector Λ 0) : Ω l = 0 := by
+  set χ' : ℕ → ℓ²(E → ℤ, ℂ) := fun M ↦
+    finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) (WithLp.ofLp (χ M)) with hχ'
+  have hχ'1 : ∀ M, ‖χ' M‖ = 1 := fun M ↦ (norm_finiteL2 _ _).trans (hχ1 M)
+  -- The component of `Ω` on a flux with charges is a limit of zeros.
+  have h1 := hΩ.tendsto_inner_apply hχ'1 (le_cutoff_energy hΩ hχ1 hspan) hδ
+    (eventually_gap_of_cutoff hχ1 hgap hspan) ((innerSL ℂ (ketL2 l)).smulRight (ketL2 l))
+  have h2 : ∀ f : ℓ²(E → ℤ, ℂ), ⟪f, ((innerSL ℂ (ketL2 l)).smulRight (ketL2 l) :
+      ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)) f⟫_ℂ = ((‖f l‖ ^ 2 : ℝ) : ℂ) := fun f ↦ by
+    rw [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_smul_right, inner_ketL2,
+      ← inner_conj_symm f, inner_ketL2, Complex.mul_conj', Complex.ofReal_pow]
+  have h3 : ∀ M, χ' M l = 0 := fun M ↦ by
+    by_cases hr : ∃ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x = l
+    · obtain ⟨x, rfl⟩ := hr
+      rw [hχ', finiteL2_apply]
+      exact hneutral M x hl
+    · push Not at hr
+      exact finiteL2_apply_of_notMem _ _ hr
+  simp only [h2, h3, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    Complex.ofReal_zero] at h1
+  have h4 := tendsto_nhds_unique h1 tendsto_const_nhds
+  simpa using h4
+
+end Cutoff
+
 /-- **The gap of compact QED without a cutoff at strong coupling.** Let every plaquette have at most
 `k` links, let every link lie in at most `d` plaquettes, and let `4 e d (k + 1) ≤ g⁴`. Then the
 Kogut–Susskind Hamiltonian on all integer fluxes has a normalized ground state `Ω` with the gap
@@ -176,82 +295,20 @@ theorem exists_isGappedGroundState (hg : g ≠ 0) {k d : ℕ} (hk : 1 ≤ k)
     ∃ (Ω : ℓ²(E → ℤ, ℂ)) (E₀ : ℝ),
       (hopData Λ plaq g).IsGappedGroundState Ω E₀ (g ^ 2 / 2 - 2 * Real.exp 1 * d / g ^ 2) ∧
       ∀ l ∉ fluxSector Λ 0, Ω l = 0 := by
-  classical
   obtain ⟨E₀, Ω, hΩ⟩ := exists_groundVector_hamiltonianKS Λ plaq hg
   have hδ := strongGap_pos hg hk hstrong
   choose En χ hχ1 hgap hspan hneutral using
     exists_cutoff_groundVector Λ plaq hg hk hplaq hlink hstrong
-  have hH : ∀ M : ℕ, (configMatrix (E := E) (Finset.Icc (-(M : ℤ)) M)
-      (hamiltonianKS Λ plaq g)).IsHermitian := fun M ↦ by
-    ext x y
-    rw [Matrix.conjTranspose_apply, configMatrix, Matrix.of_apply, Matrix.of_apply,
-      isHermitianKernel_hamiltonianKS Λ plaq g]
-    exact star_star _
-  have hev : ∀ k : E → ℤ, ∀ᶠ M : ℕ in atTop, k ∈ Set.range
-      (windowEmb E (Finset.Icc (-(M : ℤ)) M)) := fun l ↦ by
-    filter_upwards [eventually_ge_atTop (Finset.univ.sup fun e ↦ (l e).natAbs)] with M hM
-    refine ⟨fun e ↦ ⟨l e, ?_⟩, rfl⟩
-    have h1 : (l e).natAbs ≤ M :=
-      (Finset.le_sup (f := fun e ↦ (l e).natAbs) (Finset.mem_univ e)).trans hM
-    rw [Finset.mem_Icc]
-    omega
-  set χ' : ℕ → ℓ²(E → ℤ, ℂ) := fun M ↦
-    finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) (WithLp.ofLp (χ M)) with hχ'
-  have hχ'1 : ∀ M, ‖χ' M‖ = 1 := fun M ↦ (norm_finiteL2 _ _).trans (hχ1 M)
-  have hEn : ∀ M, E₀ ≤ En M := fun M ↦
-    hΩ.le_truncated_energy (windowEmb E (Finset.Icc (-(M : ℤ)) M)) (hχ1 M)
-      (mulVec_eq_of_groundSpace_eq_span (hspan M))
-  have hev' := eventually_gap_of_truncation (b := fluxBasis ℤ E) (H := hamiltonianKS Λ plaq g)
-    (l := (atTop : Filter ℕ)) (fun M : ℕ ↦ windowEmb E (Finset.Icc (-(M : ℤ)) M)) hev
-    fun M φ ↦ le_re_dotProduct_of_isGapped (hH M) (hχ1 M) (hgap M) (hspan M) φ
-  refine ⟨Ω, E₀, ⟨hΩ.norm_eq_one, fun l ↦ ?_, fun y hy ↦ ?_⟩, fun l hl ↦ ?_⟩
-  · -- `Ω` is an eigenvector: the operator is continuous on every configuration.
-    have hev (m : E → ℤ) : Continuous fun f : ℓ²(E → ℤ, ℂ) ↦ f m :=
-      (lp.evalCLM ℂ (fun _ : E → ℤ ↦ ℂ) 2 m).continuous
-    have hcl : IsClosed {p : ℓ²(E → ℤ, ℂ) × ℓ²(E → ℤ, ℂ) |
-        (hopData Λ plaq g).act p.1 l = p.2 l} := by
-      refine isClosed_eq ?_ ((hev l).comp continuous_snd)
-      refine (((hev l).comp continuous_fst).const_mul _).add
-        (continuous_finsetSum _ fun p _ ↦ ?_)
-      exact (((hev _).comp continuous_fst).const_mul _).add
-        (((hev _).comp continuous_fst).const_mul _)
-    exact closure_minimal (by
-      rintro _ ⟨x, rfl⟩
-      exact (hamiltonianKS_apply Λ plaq g x l).symm) hcl hΩ.mem_closure
-  · -- The gap of the truncations passes to the limit.
-    have h1 := hΩ.gap_le_of_mem_closure hχ'1 hEn hδ hev'
-      (subset_closure (Set.mem_range_self y))
-    have h2 : ⟪Ω, toL2 (fluxBasis ℤ E) y⟫_ℂ = 0 := by
-      rw [lp.inner_eq_tsum, tsum_eq_sum (s := y.support) fun m hm ↦ by
-        rw [toL2_apply]
-        change ⟪Ω m, y m⟫_ℂ = 0
-        rw [Finsupp.notMem_support_iff.1 hm, inner_zero_right], ← hy]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_
-      change y m * (starRingEnd ℂ) (Ω m) = _
-      ring
-    have h3 : ‖toL2 (fluxBasis ℤ E) y‖ ^ 2 = ∑' m, ‖y m‖ ^ 2 := by
-      rw [norm_toL2_sq y y.support subset_rfl]
-      exact (tsum_eq_sum fun m hm ↦ by simp [Finsupp.notMem_support_iff.1 hm]).symm
-    rw [inner_toL2, h2, norm_zero, h3] at h1
-    rw [form_eq]
-    refine le_trans (le_of_eq (by ring)) h1
-  · -- The component of `Ω` on a flux with charges is a limit of zeros.
-    have h1 := hΩ.tendsto_inner_apply hχ'1 hEn hδ hev' ((innerSL ℂ (ketL2 l)).smulRight (ketL2 l))
-    have h2 : ∀ f : ℓ²(E → ℤ, ℂ), ⟪f, ((innerSL ℂ (ketL2 l)).smulRight (ketL2 l) :
-        ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)) f⟫_ℂ = ((‖f l‖ ^ 2 : ℝ) : ℂ) := fun f ↦ by
-      rw [ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_smul_right, inner_ketL2,
-        ← inner_conj_symm f, inner_ketL2, Complex.mul_conj', Complex.ofReal_pow]
-    have h3 : ∀ M, χ' M l = 0 := fun M ↦ by
-      by_cases hr : ∃ x, windowEmb E (Finset.Icc (-(M : ℤ)) M) x = l
-      · obtain ⟨x, rfl⟩ := hr
-        rw [hχ', finiteL2_apply]
-        exact hneutral M x hl
-      · push Not at hr
-        exact finiteL2_apply_of_notMem _ _ hr
-    simp only [h2, h3, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      Complex.ofReal_zero] at h1
-    have h4 := tendsto_nhds_unique h1 tendsto_const_nhds
-    simpa using h4
+  refine ⟨Ω, E₀, ⟨hΩ.norm_eq_one, act_eq_of_isGroundVector Λ plaq hΩ, fun y hy ↦ ?_⟩,
+    eq_zero_of_cutoff hΩ hδ hχ1 hgap hspan hneutral⟩
+  -- The gap of the truncations passes to the limit.
+  have h1 := hΩ.gap_le_of_mem_closure
+    (fun M : ℕ ↦ (norm_finiteL2 (windowEmb E (Finset.Icc (-(M : ℤ)) M)) _).trans (hχ1 M))
+    (le_cutoff_energy hΩ hχ1 hspan) hδ (eventually_gap_of_cutoff hχ1 hgap hspan)
+    (subset_closure (Set.mem_range_self y))
+  rw [inner_toL2, inner_toL2_eq_zero hy, norm_zero, norm_toL2_sq_eq_tsum] at h1
+  rw [form_eq]
+  refine le_trans (le_of_eq (by ring)) h1
 
 end General
 
