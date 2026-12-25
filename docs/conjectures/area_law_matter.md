@@ -5,7 +5,9 @@
 electric energy of a link, `320 e N B < Δ₀ ≤ a₀ c` and a mass of at least `Δ₀`, the Hamiltonian with plaquettes and hopping terms has a ground
 state with a gap of at least `(4/5) Δ₀` on all states. It is gauge invariant, and its entropy on the sites in `A` is at most `C |∂A|`, for
 every size of the lattice and without a cutoff. No gap and no penalty is assumed. An example are hard-core bosons in the representation of the group
-(`isMassive_hardCore`). Everything else in this file is a plan; nothing is proved in Lean unless a declaration is named.
+(`isMassive_hardCore`). **The same with fermions is proved in Lean if the fermion parity is a gauge transformation**, for example for `SU(N)` with `N` even, with the gap
+on the gauge-invariant states: `LGT.YangMills.IsLinkBasis.exists_groundState_fermions` and `LGT.YangMills.exists_fermionEntropy_le_specialUnitary`, see the section on fermions.
+**For odd `N`, in particular `SU(3)`, the area law with fermions is open here.** Everything else in this file is a plan; nothing is proved in Lean unless a declaration is named.
 The pure theory is in `area_law_compact_group.md`, the general theory in `area_law_general.md`.
 
 **The Hamiltonian.** `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_v m_v + Σ_h t_h ψ†_x U_e ψ_y` on the square lattice, for a compact
@@ -71,7 +73,7 @@ cutoff. In the pure theory this does not arise, because `C = 0`.
 *Another way out, on paper only.* The proof of the area law needs the gap on the space on which the approximate ground-state projection
 acts. One could use `f(H)` together with the commuting projections `P_v` in place of penalties, so that a gap on the gauge-invariant
 states suffices and (S) is not needed. The cost is the operator rank of the `P_v` at the cut, which for a compact group is finite only with a cutoff
-and grows with it. This has not been worked out.
+and grows with it. This is worked out on paper in `physical_gap.md`: the rank is no obstacle, but the cutoff of the flux needs a bound of the mean electric energy of a link.
 
 ## Proposed order
 
@@ -90,8 +92,13 @@ and grows with it. This has not been worked out.
 
 ## Fermions
 
-**Status, 2026-12-25: a plan. The arguments of this section are paper arguments, unrefereed; the sign identities (F1), (F2), (F3) were also
-checked by a computer enumeration with random orders and sets on lattices of up to 4 × 4 vertices. None of it is in Lean.**
+**Status, 2026-12-25: proved in Lean under the condition of a parity element** (`Examples/CompactGroupFermionAreaLaw.lean`): a central `z` with `z² = 1`, `D(z) = -1` that
+acts on the fermions of a vertex as their parity, up to a constant sign (`LGT.YangMills.MatterSites.IsFermionic`). For `43264 e N B < Δ₀`, with `Δ₀` a lower bound of the mass
+and of `a₀ c`, the Hamiltonian with canonical fermions has a gauge-invariant ground state, unique up to a factor, with a gap of at least `(12/13) Δ₀` on the
+gauge-invariant states, and the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`, for every size of the lattice and without a
+cutoff. `Examples/SpecialUnitaryFermions.lean` states it for `SU(N)`, `N` even, with the fermions of the library in the defining representation and no other
+hypothesis than the bounds of the couplings. Not covered: odd `N`; masses of different signs on the two sublattices, since the general theorem asks for the same lowest state at all
+vertices (a relabelling of the states of a vertex should give it; not done); states with static charges.
 
 Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
 along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in
@@ -110,20 +117,24 @@ That is what the gap and the entropy need.
 
 ### A direct transformation without auxiliary modes
 
-On a gauge-invariant state the transformation by `z` at `v` gives `τ_v = ∏_{ℓ ∋ v} P_ℓ`, up to a constant sign at `v` that depends on the
-convention for the charge of the empty vertex (staggered charges). Let `p_ℓ ∈ {0, 1}` be the parity of `P_ℓ` on the
-basis states of the links. Fix an order of the vertices. For links `e ≠ e'` let `B(e, e') = 1` if exactly one end of `e'` lies strictly between
-the ends of `e`, and `0` otherwise, and let
+**In Lean**: `LGTLean/Gauge/Interlacing.lean` (the sets of links), `LGTLean/Net/PairSign.lean` (the signs) and `LGTLean/Gauge/SignDressing.lean`
+(the identities below, for every gauge system with a parity element).
 
-`M(e, e') = B(e, e')` if `e`, `e'` have no common vertex, and `B(e, e') + B(e', e)` mod 2 if they have one.
+The transformation by `z` at `v` is `𝒢_v = c_v τ_v ∏_{ℓ ∋ v} P_ℓ`, with a sign `c_v = ±1` that depends on the
+convention for the charge of the empty vertex (staggered charges). Let `p_ℓ ∈ {0, 1}` be the bit of `P_ℓ = (-1)^{p_ℓ}`.
+Fix an order of the vertices. The **interval** of a link `e` is `I(e) = {l | min e ≤ l < max e}`, the lower end included: the strings of
+`ψ†_x` and `ψ_y` multiply to `∏_{l ∈ I(e)} τ_l`. (An earlier version of this note had the vertices strictly between the ends. That is right for one fermion mode
+at a vertex only, where `ψ† τ = ± ψ†`; the enumeration mentioned there had one mode at a vertex.) A link **crosses** `I(e)` if exactly one end lies in it. Let `M(e, e') = 1`
+if `e'` crosses `I(e)` and has no common vertex with `e`, and `0` otherwise.
 
-* **(F1)** `M` is symmetric. For links without a common vertex this says that interleaving is a symmetric relation.
-* So `q(p) = Σ_{{e, e'}} M(e, e') p_e p_{e'}` is defined, and `W = (-1)^{q(p)}` is a diagonal unitary, a function of the representations on the links. It commutes with
-  the gauge transformations, the electric energies and the mass.
-* On gauge-invariant states `W (ψ†_x U_e ψ_y) W = ± ξ_e · (ψ†_x U_e ψ_y)_loc`, where `loc` means without strings and `ξ_e` is the product of the
-  `P_{e'}` over the links `e'` with a vertex in common with `e` and `B(e', e) = 1`.
-* **(F2)** `W tr U_p W = ± ξ_p tr U_p`, with `ξ_p` a product of `P_{e'}` over links that touch `p`: a closed path crosses any other vertex an even number of
-  times in the order.
+* **(F1)** `M` is symmetric: two links without a common vertex interlace or do not (`LGT.Lattice.mem_interlaced_comm`).
+* So `q(p) = Σ_{{e, e'}} M(e, e') p_e p_{e'}` is defined, and `W = (-1)^{q(p)}` is an involution, a function of the gauge field. It commutes with
+  the gauge transformations, the electric energies and the matter operators.
+* `W (ψ†_x U_e ψ_y) W = ± (ψ†_x U_e ψ_y)_loc ξ_e · 𝒢(I(e))`, where `loc` means without strings, `ξ_e` is the product of the
+  `P_{e'}` over the links `e'` that touch `e` (`e` included) and cross `I(e)`, and `𝒢(I)` is the gauge transformation by `z` at the vertices in `I`. This is an identity of
+  operators, not only on gauge-invariant states (`exists_interlacingSign_mul_fermionHopping`).
+* **(F2)** `W tr U_p W = ± tr U_p ξ_p`, with `ξ_p` a product of `P_{e'}` over links that touch `p`: a closed path that does not touch `e'` crosses `I(e')` an even number of
+  times (`exists_interlacingSign_mul_wilsonLoop`, `Path.exists_touches_of_mem_interlaced`).
 
 So on the gauge-invariant states `W H W = H̃`, a Hamiltonian with matter that commutes between vertices. No auxiliary mode is needed, and `W` is one explicit
 sign function.
@@ -132,41 +143,52 @@ sign function.
 
 `P_ℓ` is a unitary function of the representation on `ℓ`: a contraction that raises no height and acts on one site. So `ξ_e (ψ†_x U_e ψ_y)_loc` is a
 sum of `N²` products, has norm at most `N`, raises heights by at most one, and acts on at most 9 sites (2 vertices, `e`, at most 6 more links).
-The term of a plaquette acts on at most 12 links and is a sum of `N^5` products as before. These are terms in the sense of
-`LGT.LocalCutoff.IsSiteTerm`. At a link there are at most 13 terms. The fermions of one vertex (`IsCAR`) are contractions with a defect, so
-`IsUnitaryMatter` holds for them.
+The term of a plaquette acts on at most 12 links and is a sum of `N^5` products as before. **In Lean**: `isSiteTerm_dressedLoop`, `isSiteTerm_dressedHopping`
+(`Models/YangMills/FermionSites.lean`), and the numbers in `Examples/SquareLinkNeighbours.lean`; at a link there are at most 13 terms.
 
-The weak-coupling theorem applies to `H̃` with `k = 12`, `d = 13`: for `43264 e N B < Δ₀` the Hamiltonian `H̃` has a gap of at least `(12/13) Δ₀` on **all** states of the
-commuting theory, a gauge-invariant ground state `Ω̃`, and `H̃` satisfies the area law. The constant is poor and can be improved, since
-the signs are diagonal. Hence `Ψ = W Ω̃` is the ground state of `H` **among the gauge-invariant states**, with the same gap there. Nothing
+The theorem on the gap and the area law is stated for any terms that act on at most `k` sites close to each other, at most `d` at a site
+(`LGT.YangMills.IsLinkBasis.exists_groundState_closeTerms`): the condition is `4 e 2^{k/2} d (k + 1) N B < Δ₀` and the gap `k/(k+1) Δ₀`. Commuting matter is the case
+`k = d = 4`, fermions are `k = 12`, `d = 13`. The constant is poor and can be improved, since the signs are diagonal.
+It gives a gap of `H̃` on **all** states of the commuting theory, with a ground state `Ω̃`, and `Ψ = W Ω̃` is the ground state of `H` **among the gauge-invariant states**
+(`exists_dressed_groundState`, `LGT.FluxTail.IsGappedGroundState.transform`). Nothing
 follows in this way for the fermionic Hamiltonian on states with static charges; for these the gap is
-`LGT.GaugeSystem.KogutSusskind.IsWeak.add_gap_le_of_mem_minMaxBoundsOn`. The mass has to have one lowest state at every vertex; with a staggered mass this is the empty or the
-full vertex, and it is invariant for `SU(N)`; for `U(N)` the charges have to be counted from it.
+`LGT.GaugeSystem.KogutSusskind.IsWeak.add_gap_le_of_mem_minMaxBoundsOn`. The mass has to have one lowest state at every vertex.
+
+The proof uses a basis of the states of a link that diagonalizes the electric energy and `P`. It exists (`LGT.YangMills.exists_isLinkBasis_parity`).
 
 ### The entropy of a region with fermions
 
 **This is the point where a claim can be too strong.** The definition used here: for a set `A` of vertices let `𝔄(A)` be the algebra generated by the
 operators `ψ_v`, `ψ†_v` at `v ∈ A` and all operators of the links that begin in `A`. `S_f(A)` is the von Neumann entropy of the state restricted to `𝔄(A)`. If the
 Jordan–Wigner order has the vertices of `A` before all others, `𝔄(A)` is the algebra of the first tensor factor, and `S_f(A)` is the entropy of the
-coefficient matrix of the vector in this order. It does not depend on the order within `A` and within the complement. It is the entropy of the full
+coefficient matrix of the vector in this order. It is the entropy of the full
 algebra of `A`, with operators that are odd or not gauge invariant included, as in the theorem for commuting matter, not the entropy of the gauge-invariant operators.
 
-Use this order, which depends on `A`. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The constant of the area law does not, since it depends on the bounds of the
+**In Lean** (`Models/YangMills/FermionEntropy.lean`) `fermionEntropy` is defined for a vector in any order `r`: the entropy of the sites of `A` in `R Ψ`, with the sign `R` of the
+change to an order in which `A` comes first.
+
+* `R` conjugates the fermion operators, and the Hamiltonian, of one order to those of the other (`LGT.GaugeSystem.reorderSign_mul_string`, `reorderSign_mul_fermionHopping`).
+* The entropy does not depend on the new order, as long as `A` comes first (`fermionEntropy_eq`).
+* In such an order `ψ_v`, `ψ†_v` for `v ∈ A` act on the sites of `A` only (`isBoundedLocal_string`). So `R 𝔄(A) R` is contained in the algebra of the sites of `A`.
+  **Not in Lean**: that it is all of it, up to the idle factors and closure. For the Fock space of the vertices this is the irreducibility of the canonical anticommutation relations.
+
+For the proof use an order in which `A` comes first. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The ground states for two orders are related by `R`, since each is unique. The constant of the area law does not, since it depends on the bounds of the
 Hamiltonian only.
 
-* **(F3)** `M(e, e') = 0` if both ends of `e` lie in `A` and both ends of `e'` outside.
+* **(F3)** `M(e, e') = 0` if both ends of `e` lie in `A` and both ends of `e'` outside (`LGT.Lattice.notMem_interlaced`, in Lean).
 
 Let `J` be the links from `A` to its complement and `K` those from the complement to `A`. By (F3), `q` is a sum of a function of the
-parities of the links in `A` and in `K`, and a function of those outside `A` and in `J`. So `W` is a product of two unitaries: one acts on `A`, controlled by `|K|` bits
+parities of the links in `A`, in `J` and in `K`, and a function of those outside `A`, in `K` and in `J`. (The links in `J` begin in `A` and belong to its side.) So `W` is a product of two unitaries: one acts on `A`, controlled by `|K|` bits
 outside, the other acts outside, controlled by `|J|` bits in `A`. A unitary on one side that is controlled by `r` bits of the other side changes the entropy by at
 most `r log 2`: with `ρ_b` the states of `A` for the values `b` of the bits, with probabilities `w_b`, both entropies lie between `Σ w_b S(ρ_b)` and
-`Σ w_b S(ρ_b) + r log 2`. Hence
+`Σ w_b S(ρ_b) + r log 2`. The bits outside are traced out, which gives the lower bound of the new entropy. As a statement in `[0, ∞]`:
 
-`|S_f(A) - S_{Ω̃}(A)| ≤ (|J| + |K|) log 2 = |∂A| log 2`,
+`S_f(A) ≤ S_{Ω̃}(A) + (|J| + |K|) log 2 = S_{Ω̃}(A) + |∂A| log 2`
 
+(`LGT.SiteEntropy.entanglementEntropy_controlled_le`, `LGT.YangMills.MatterSites.configEntropy_signL2_le`),
 and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` and its complement.
 
-### Odd `N`
+### Odd `N`: open
 
 For `SU(3)` no element of the group acts as the fermion parity: `D(z) = -1` has determinant `-1`. The parity of a vertex is then not a function of the
 links around it. A gauge-invariant state can have three quarks, an odd number, at one vertex and no flux on its links, so the string `∏ τ_z` cannot be
@@ -175,16 +197,3 @@ written with link operators, and `W` does not exist. The `ℤ₂` extension of t
 qubits have no energy of their own, so the lowest state of a link is degenerate, and the constraint of no `ℤ₂` flux selects a superposition of all loop patterns, not a
 product state. One would need the stability of the gap of that commuting Hamiltonian, or an argument that uses the equivalence with the
 fermionic theory. The gap on all states is known for `SU(3)` by the theorem with the exchange factor quoted above; the area law is open in this plan.
-
-### Steps in Lean
-
-1. **The sign function**: `M`, `q`, (F1), (F2) for a plaquette, (F3). Finite combinatorics of an order and a lattice; no operators.
-2. **The equivalence on gauge-invariant vectors**: `W` times the fermionic hopping term equals the dressed local term times `W` on states fixed by the
-   transformations by `z`, in the system `siteSystem` with `LGT.GaugeSystem.fermionHopping`. **The first obstacle is here**: the fermionic Hamiltonian is not a term-by-term
-   local operator, and the identity holds on the gauge-invariant subspace only, so the ground state has to be characterized on this subspace of `ℓ²`.
-3. **The dressed terms** as `IsSiteTerm`, with the numbers above, and the theorem for `H̃`. This repeats `Examples/CompactGroupMatter.lean` with signs; that file should
-   become the case without signs.
-4. **The entropy**: the bound for controlled unitaries, and `S_f(A)`. The definition through the ordered coefficient matrix is easy to state; that it is the entropy
-   of `𝔄(A)` is a separate statement.
-
-Steps 1, 3 and 4 do not depend on step 2.

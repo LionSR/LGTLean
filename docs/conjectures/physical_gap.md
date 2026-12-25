@@ -1,0 +1,145 @@
+# Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
+
+**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Step 1 of the order is proved in Lean: `LGT.LocalCutoff.exists_norm_cut_height_sq_le`. The question: the area law and the
+PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
+physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
+
+## Verdict
+
+- **(S) is not needed for the gap in the argument.** Wherever a gap is applied to a vector, the vector can be chosen gauge invariant, or the Hamiltonian can be replaced by positive constraints to which `1 - P_v` is added.
+- **One step does not use a gap at all but the least energy on all states: the cutoff of the flux.** The tail of the flux on a link `e` is proved by replacing the state of `e` by the vacuum. The new vector violates the Gauss
+  law at both ends of `e`. There the argument needs that `E₀` is, up to a constant, a lower bound of the energy with such a pair of charges. This is (S) for the pair, with charges of any size, and we have no proof of it either.
+- **It can be replaced by a condition on `Ω` alone:**
+
+  **(M)** `⟨Ω, u_e Ω⟩ ≤ ε` for every site `e`: the mean electric energy of a link is bounded.
+
+  Given (M), the gap on the gauge-invariant states gives exponential tails of the flux, see "The cutoff". In the general theorem it is stated for the heights, `⟨f_e⟩ ≤ ε`, with heights that may depend on the site. It is a condition next to the gap and not a part of it.
+- **So, on paper: area law and PEPS from the gap on the gauge-invariant states and (M).** For both the argument is changed in several places, and the changes are not small.
+
+(M) holds in the pure theory (its least energy is that of a gauge-invariant state) and whenever (S) holds for pairs. If all links are equivalent under symmetries of the Hamiltonian, as on a torus, it holds with
+`ε` from `Σ_e ⟨u_e⟩ ≤ 2 Σ_p ‖T_p‖`, which follows from the trial state `|o⟩`, if this is gauge invariant. On an open square the same sum bounds the average over the links only. **We have neither a proof of (M) in general nor a counterexample.** A proof
+would have to exclude that flux is focused on a link by its surroundings; with couplings `a_e` that vary from link to link this is not obvious even for the classical energy `Σ a_e k_e²` with given charges.
+
+## What is assumed of the Gauss law
+
+A projection `P_v` that is strictly local and commutes with all terms is **not** enough. The transformations have to be **products of unitary operators of the single sites**, `Θ_v(g) = ⊗_e θ_{v,g,e}`, which commute with all terms, with the energies `u_e`
+and with the heights. Then, for every set `B` of sites, `Θ_v(g) = U_B(g) ⊗ U_{Bᶜ}(g)`. If `Θ_v(g) Ω = Ω`, the reduced state `ρ_B` commutes with `U_B(g)`. So **`F(ρ_B) Ω` is gauge invariant for every function `F`**. This is the reason why most trial states below are
+physical. It holds for links and commuting matter, and for the transformed fermions of `area_law_matter.md`, since the sign function `W` commutes with the gauge transformations.
+
+`H` is used in the form `H_λ = H + λ Σ_v (1 - P_v)`. In a finite region `H ≥ -‖T‖`, so for `λ ≥ ‖T‖ + E₀ + Δ` a gap `Δ` on the gauge-invariant states is one of `H_λ` on all states. This `λ` is of the order of the volume.
+**The point is that no constant may depend on `λ`.** It does not where the `λ`-terms vanish on the vectors that are used.
+
+## The table: area law
+
+"Physical gap" means: the gap on the gauge-invariant states is enough.
+
+| # | Step | File | How the gap on all states enters | Physical gap enough? |
+|---|---|---|---|---|
+| 1 | Tail of the flux | `Reduction/LocalTail.lean`, `le_form_rest`, `exists_norm_cut_height_le_of_gap` | not the gap: `E₀` is a lower bound of the energy of a state in which a link was set to the vacuum | **No.** With (M): yes, by another proof |
+| 2 | Gap of the Hamiltonian with cutoff | `Reduction/LocalCutoff.lean`, `exists_isGapped_boxMatrix_of_tails` | trial states with a cutoff of heights | Yes. The cutoff commutes with `Θ_v(g)`. The theorem has a further operator `R` that commutes with the cutoff: take `R = λ Σ (1 - P_v)` |
+| 3 | Entropy of a site | `Net/ProductTerms/SiteEntropy.lean` | as 1, the vacuum at a site | Follows from (M) and the partition function, without a gap |
+| 4 | Positive constraints | `Net/ProductTerms/PositiveConstraints.lean`, `States/PlanarConstraints.lean` | `H - E₀ ≥ Δ (1 - \|Ω⟩⟨Ω\|)` | Yes, see "The constraints". The proposal of points 1–3 is correct here |
+| 5 | Tail of the surprisal at a cut | `Net/CrossingTermTails.lean`, on QICLean `Entropy.gap_surprisalMoment` | the vector `ρ_B^{u/2} Ω` | Yes, it is gauge invariant. QICLean's statement has the gap on all states as its hypothesis, so three statements have to be proved again with the gap for these vectors only |
+| 6 | Initial bound `S ≤ C r^(1+e₀)` | `Net/ProductTerms/{BufferDiscount,SubvolumeLaw}.lean` | the vector `K_m ⋯ K_1 Ω` with filters `K_j` on nested regions that maximize its norm | Yes, after a change: maximize over gauge-invariant filters only. **The largest piece of work**, see "The filters" |
+| 7 | Scan, both uses | `States/{PlanarScan,AreaLawScan}.lean` | the constraints only | Yes, from 4 |
+| 8 | Amplification | `States/PlanarAmplification.lean` | the constraints and 5 | Yes |
+| 9 | From these bounds to the area law | `States/AreaLawInterface.lean` | no Hamiltonian | — |
+
+## The table: PEPS, in addition
+
+| # | Step | File | How the gap on all states enters | Physical gap enough? |
+|---|---|---|---|---|
+| 10 | One cutoff for all links | `States/UniformCutoff.lean` | as 1 and 2 | With (M) |
+| 11 | Patches | `Net/ProductTerms/PatchEnergy.lean`, `States/PEPS/PatchSupply.lean` | a product of filters `(x_j + b)^{-a/2}` on nested squares that minimizes a norm | Yes, after the same change as in 6 |
+| 12 | Information reset | `States/PEPS/InformationReset.lean`, on TNLean `reset_localized_filter_of_supported_gaussian` | gap of `K = H ⊗ 1 + 1 ⊗ H` and of `F_A K F_A` on `V (Ω ⊗ Ω)`, `V` any operator on the buffer | Yes, after a change, see "The reset". The swapped state indeed violates the Gauss law of the two copies at the boundary of `A`, but not the exchanged Gauss law |
+| 13 | Gauge invariance of the network | `States/PEPS/InvariantSites.lean` | no gap | — |
+
+## The cutoff
+
+**Proved in Lean** (`Reduction/HeightConcentration.lean`): `LGT.LocalCutoff.exists_norm_cut_height_sq_le`. The gap is assumed for the vectors `F Ω` only, `F` a real function of the heights (`HasHeightGap`). If `f_e` exceeds `m` with probability at most `1/4`, it exceeds `M` with
+probability at most `16 e^{-t (M - m)}`, `t > 0` a function of `n`, `τ` and `Δ`. The bound `m` follows from (M) by `norm_cut_height_sq_le_of_mean_energy`. The argument, with one step in place of the recursion:
+
+Let `f_e` be the height of the site `e`, `g` a bounded real function and `ψ = g(f_e) Ω`. **`ψ` is gauge invariant**, since the heights are. With `T_p` changing `f_e` by at most one and at most `n` terms at `e`,
+
+`⟨ψ, (H - E₀) ψ⟩ = ½ Σ_{p ∋ e} Σ_{x,y} (g(x) - g(y))² \overline{Ω(x)} T_p(x,y) Ω(y)`,
+
+so with the gap `Δ ‖ψ - ⟨Ω, ψ⟩ Ω‖² ≤ ⟨ψ, (H - E₀) ψ⟩`. For `g = e^{t f_e / 2}`, cut off at a large height, the right side is at most `C n τ t² ‖ψ‖²` for `t ≤ 1`, and with `M(t) = ⟨Ω, e^{t f_e} Ω⟩`
+
+`(1 - C n τ t² / Δ) M(t) ≤ M(t/2)²`.
+
+This is the inequality of the surprisal in step 5. If `f_e ≤ m` with probability at least `3/4`, then `M(t/2) ≤ e^{t m/2} + M(t)^{1/2}/2`, so that `M(t) ≤ 16 e^{t m}` for small `t`, and the tail follows. The bound `m` comes from (M) and the growth of `u_e`. Three remarks.
+
+- The rate `t` is fixed, while the proof uses `‖1_{f_e > M} Ω‖ ≤ e^{-A M}` for any `A`. This is harmless: `⌊f_e / k⌋` is also changed by at most one, grows, and its power bound is as before. So one replaces the height by it, and nothing else changes.
+- The gap alone cannot bound `m`: it says that the flux of a link is concentrated, not where.
+- For the PEPS on the `L × L` square alone, a bound of `m` by a power of `L` would be enough for the number of states, and it holds without (M). But the constants of the area law, which the PEPS theorem uses, need (M).
+
+## Abelian groups: does (M) follow from the gap?
+
+*The idea.* For `U(1)` a term changes the flux `l_e` itself, not only `|l_e|`, by at most one, and `F(l_e) Ω` is gauge invariant. So the gap gives `Δ Var(l_e) ≤ C n τ` and exponential moments of `l_e - m_e`, `m_e` an integer next to the mean. With the height `f_e(l) = |l - m_e|`
+one has `⟨f_e⟩ ≤ ε(Δ, n, τ)`, and `#{f_e ≤ M} = 2 M + 1` whatever `m_e` is. *This part is correct*, and so are the consequences for the cutoff, the number of states, and the entropy of a site, `S(e) ≤ ⟨f_e⟩ + log Σ_l e^{-f_e(l)}`, where the energy does not enter.
+
+*What is missing: the number of the constraints.* The on-site energy enters in one more place. In `exists_positiveConstraints_onsite` a term `K_x` on one site is divided into about `‖K_x‖ / J` copies, each with its own constraint, and the scan and the amplification need at most a power of `log n` constraints at a site
+(`PlanarBounds.countConst`, from `IsPlanarHamiltonian.energy_le`). In the window `|l - m_e| ≤ M` one may subtract `a m_e²`, and what is left is `a (l - m_e)² + 2 a m_e (l - m_e)`. The first part is bounded by `a M²`, but **the slope `2 a m_e` is not bounded** by the gap.
+
+*A partial way out; paper argument.* The slopes `λ_e = 2 a_e m_e` matter only up to the Gauss law.
+
+- For a closed path `C` the Wilson loop `W_C` is unitary and gauge invariant, so `W_C Ω` and `W_C† Ω` have at least the energy `E₀`. The energy changes by `± Σ_C λ_e` up to `C₁ |C|`. So `|Σ_C λ_e| ≤ C₁ |C|` for **every** closed path.
+- Then there is a function `φ` on the vertices with `|λ_e - (dφ)_e| ≤ C₁` for every link (a potential exists, since no closed path has a negative weight for the weights `C₁ ± λ_e`).
+- By the Gauss law `Σ_e (dφ)_e l_e` is a sum `Σ_v φ_v q_v` over the charges of the matter, up to a sign. So on the gauge-invariant states `H` equals a Hamiltonian with bounded slopes on the links and the additional on-site terms `φ_v q_v`.
+
+**Without matter this removes the slopes**, and the pure `U(1)` theory needs no (M). (There (M) is proved already.) **With matter the potentials `φ_v` remain**, and we have no bound of them. Where `φ_v` is large one expects `q_v` to be almost constant, so that the term should do no harm, but this is not worked out.
+So for `U(1)` with matter the hypothesis can be weakened, from a bound of the flux to one of the slopes `λ_e` up to a gradient and of `φ`, but not removed.
+
+*`ℤ_N`.* For fixed `N` the heights are bounded and (M) is empty; the constants depend on `N`.
+
+*Nonabelian groups.* There (M) is not an artefact. The entropy of a set of links contains `⟨log dim⟩` of the representations at the cut. If the mean height of the links at the cut is large, so is this part of the entropy in general.
+
+## The constraints
+
+`P_v` commutes with `H` and with every term `h`, so the evolution of `h` under `H_λ` is that under `H`. So are the filtered terms and their tails. By `SpectralFilter.positive_replacement` for `H_λ`, the constraints `k_i` made from the terms of `H` satisfy
+`Σ_i k_i ≥ (Δ/c) (1 - |Ω⟩⟨Ω|)` on the gauge-invariant states, with `c` independent of `λ`. All `k_i` are positive and commute with the `P_v`. On the orthogonal complement of the gauge-invariant states `Σ_v (1 - P_v) ≥ 1`. Therefore
+
+`Σ_i k_i + Σ_v (1 - P_v) ≥ min(Δ/c, 1) (1 - |Ω⟩⟨Ω|)` on all states.
+
+The new constraints are strictly local, one at every vertex. **Their operator rank plays no role** (point 4 of the proposal): the scan and the amplification use the number of states of a site, which with the cutoff is at most exponential in a power of `log n`, and not the number of products
+of a constraint. Finite averages over the group are not needed.
+
+## The filters
+
+The constraints cannot replace `H` in step 6. There the energy of a term that crosses a cut is bounded by `Σ ‖c‖ ‖d‖` over a decomposition into products, and no such bound is known for the evolved terms. And `H_λ` cannot be used on vectors that are not gauge invariant. We did not see a way around
+gauge-invariant filters. Let `𝒜_D` be the algebra of the operators on `D` that commute with `U_D(g)` for all vertices.
+
+- If all `K_j ∈ 𝒜_{D_j}`, then `φ = K_m ⋯ K_1 Ω` is gauge invariant and its reduced state on `D_j` is in `𝒜_{D_j}`.
+- *Stationarity in `𝒜_D`.* The condition is tested with skew-Hermitian `b ∈ 𝒜_D`. The operator `M = K⁻¹ ρ K` lies in `𝒜_D`, and so does `b = M - Mᴴ`, the only `b` that the proof needs. So `K` commutes with `ρ` as before. The condition on the eigenvalues is tested with projections in `𝒜_D`. Then the bound of the energy
+  (`re_inner_sub_le_of_chain`) applies as it is.
+- *The trial filters.* The lower bound of the optimum uses the projection on one Schmidt vector of `X`. It is not in `𝒜_X`; a minimal projection of `𝒜_X` has the dimension `d` of a representation of the transformations at the vertices on the boundary of `X`. This costs a term `⟨log d⟩` in
+  `2 (S(X ∪ T') - S(T')) ≤ S(X) + …`, zero for an abelian group. It is at most a constant times `|∂X|` by (M), and an error of the order `r` is harmless in a recursion for `r^(1+e₀)`, `e₀ > 0`.
+
+QICLean's proofs (`ManyBody/Entropy/Filter/{Optimizer,Stationarity,Maximizer,Chain,BufferDiscount}.lean`) are written for all filters and have to be repeated for `𝒜_D`. The same holds for `PatchStationarity.lean` in step 11, where no trial projection occurs.
+
+## The reset
+
+Let `F` be the exchange of the copies on `A`, and `V` the operator on the buffer that TNLean chooses, with `⟨F(Ω⊗Ω), V(Ω⊗Ω)⟩` not too small. Let `Q` be the product of the projections `F (P_v ⊗ P_v) F` over the vertices `v` near the buffer. Put `V' = Q V`. Then
+
+- `V'` acts on a slightly larger buffer, `‖V'‖ ≤ ‖V‖`, and the overlap is the same, since `Q F(Ω⊗Ω) = F(Ω⊗Ω)`;
+- `V'(Ω ⊗ Ω)` satisfies the exchanged Gauss law at every vertex: far from the buffer because `V` does not act there, near it by `Q`. So `F K F` has its gap there, given the physical gap of `H`;
+- with a projection also on the right, `V'' = Q V (P ⊗ P)_{near}`, the `λ`-terms cancel in `e^{i t F K_λ F} V'' e^{-i t K_λ}`. So this operator is the one for `λ = 0`, and it is local with constants independent of `λ`.
+
+TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so it has to be proved again with `Q`.
+
+## The general theorem
+
+*Data.* A planar Hamiltonian as in `LGT.LocalCutoff.IsPlanarHamiltonian`, `HasSiteProducts` for its terms, and unitary operators `Θ_v(g)`, products over sites near the position `v`, that commute for different `v`, are closed under the adjoint, and commute with the terms and with the heights.
+
+*Hypotheses.* `Ω` is normalized, `H Ω = E₀ Ω`, `Θ_v(g) Ω = Ω`; `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for the finitely supported `y ⟂ Ω` with `Θ_v(g) y = y`; and (M) with the constant `ε`. For a nonabelian group also a bound of the dimension of the representations of a site by the exponential of its height.
+
+*Conclusion.* `S(A) ≤ C |∂A|`, with `C` depending on the bounds, `Δ` and `ε` only. With one family `Θ` that is trivial this is the present theorem, since the gap on all states implies (M). The pure theory is an instance without penalties, so that `exists_finset_penalized_gap` is no longer needed for it.
+
+## Order
+
+1. The concentration of the height from the physical gap ("The cutoff"). **Done.**
+2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5).
+3. The filters in `𝒜_D` (step 6). The largest piece; the area law with a physical gap needs it.
+4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
+
+If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.

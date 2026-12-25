@@ -206,6 +206,60 @@ theorem hasSiteProducts_smul (h : IsProductSum S A N) (z : ℂ) :
   rw [extendL2_smul h1]
   simpa using h2.smul z
 
+/-- **Multiplication with an operator of one site** in `S` does not change the number of
+products. -/
+theorem mul_siteAction (h : IsProductSum S A N) {x : 𝔼} (hx : x ∈ S) {B B' : Module.End ℂ M}
+    (hB : HasDefect b B B') : IsProductSum S (A * siteAction b x B) N := by
+  classical
+  obtain ⟨⟨C, hC, h1⟩, ι, _, z, K, hN, hz, hK, hK', hO⟩ := h
+  have h2 := (hB.map (b' := configBasisL2 𝔼 κ) (siteAction b x)
+    (isFactorAction_siteAction b x).isAdjoint).isL2Bounded
+  refine ⟨⟨C * 1, by positivity, h1.mul hC h2⟩, ι, inferInstance, z,
+    fun a e ↦ if e = x then K a e * extendL2 b B else K a e, hN, hz, fun a e ↦ ?_, fun a e he ↦ ?_,
+    fun k y ↦ ?_⟩
+  · dsimp only
+    split_ifs
+    · refine (norm_mul_le _ _).trans ?_
+      exact (mul_le_mul (hK a e) (norm_extendL2_le zero_le_one hB.isL2Bounded) (norm_nonneg _)
+        zero_le_one).trans_eq (one_mul 1)
+    · exact hK a e
+  · dsimp only
+    rw [ite_eq_right (fun h : e = x ↦ he (h ▸ hx)), hK' a e he]
+  · -- both sides are linear in the vector `B (b (y x))` of the site
+    have key : ∀ v : M, extendL2 (configBasisL2 𝔼 κ) A (toL2 (configBasisL2 𝔼 κ)
+        (placeSite b x y v)) k = ∑ a, z a * (K a x (toL2 b v) (k x) *
+          ∏ e ∈ Finset.univ.erase x, K a e (ketL2 (y e)) (k e)) := by
+      intro v
+      refine Submodule.span_induction ?_ ?_ ?_ ?_ (b.mem_span v)
+      · rintro _ ⟨l, rfl⟩
+        rw [placeSite_basis, toL2_configBasisL2, hO]
+        refine Finset.sum_congr rfl fun a _ ↦ ?_
+        rw [toL2_basis_eq_ketL2, ← Finset.mul_prod_erase _ _ (Finset.mem_univ x),
+          Function.update_self, Finset.prod_congr rfl fun e he ↦ by
+            rw [Function.update_of_ne (Finset.ne_of_mem_erase he)]]
+      · simp
+      · intro v w _ _ hv hw
+        rw [map_add, map_add, map_add, lp.coeFn_add, Pi.add_apply, hv, hw,
+          ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun a _ ↦ ?_
+        rw [map_add, map_add, lp.coeFn_add, Pi.add_apply]
+        ring
+      · intro r v _ hv
+        rw [map_smul, map_smul, map_smul, lp.coeFn_smul, Pi.smul_apply, hv, smul_eq_mul,
+          Finset.mul_sum]
+        refine Finset.sum_congr rfl fun a _ ↦ ?_
+        rw [map_smul, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+        ring
+    rw [extendL2_mul hC h1 h2, mul_apply_eq_comp, ← toL2_configBasisL2, extendL2_toL2 h2,
+      siteAction_basis, key]
+    refine Finset.sum_congr rfl fun a _ ↦ congrArg (z a * ·) ?_
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ x)]
+    dsimp only
+    rw [ite_eq_left rfl, mul_apply_eq_comp, ← toL2_basis_eq_ketL2 (b := b),
+      extendL2_toL2 hB.isL2Bounded]
+    congr 1
+    exact Finset.prod_congr rfl fun e he ↦ by rw [ite_eq_right (Finset.ne_of_mem_erase he)]
+
 end IsProductSum
 
 end Sites

@@ -5,8 +5,7 @@
 strong coupling it is not needed: `LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le`, and for `SU(N)` with
 `20 N ≤ g⁴ C_F` `LGT.YangMills.exists_configEntropy_le_specialUnitary`. The file was written before the proof, as a plan, and later
 sections use the words of a plan. Nothing in it is proved in Lean unless a declaration is named. The arguments marked
-*paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
-about novelty.
+*paper argument* are ours, short and unrefereed. What is claimed as new and what is not is in `area_law_overview.md`.
 
 ## The statement
 

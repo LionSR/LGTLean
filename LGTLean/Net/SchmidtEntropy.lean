@@ -18,8 +18,8 @@ Here it is computed. Let `u_i` and `v_i` be orthonormal families of `ℓ²(X)` a
 
 (`LGT.SiteEntropy.entanglementEntropy_eq_tsum`), as numbers in `[0, ∞]`. The `p_i` are the nonzero
 eigenvalues of the reduced density operator `ρ`, so this is `-tr ρ log ρ`. In particular the entropy
-does not depend on the bases. That every unit vector has a Schmidt decomposition is not used here; it
-is proved in `LGTLean/Net/DensityOperator.lean` (`LGT.exists_isEigenfamily`).
+does not depend on the bases. That every unit vector has a Schmidt decomposition is not used here;
+it is proved in `LGTLean/Net/DensityOperator.lean` (`LGT.exists_isEigenfamily`).
 
 *Proof.* The function `G(N) = S(N Nᴴ) - η(tr N Nᴴ)` does not increase when `N` is multiplied by a
 contraction (`LGT.SiteEntropy.weightedEntropy_mul_le`). A finite section of a partial sum over a
