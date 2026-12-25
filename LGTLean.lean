@@ -19,6 +19,7 @@ import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.Defs
 import LGTLean.Examples.OneLink.DiscretePainleve
+import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
 import LGTLean.Examples.OneLink.GroupComparison
