@@ -214,6 +214,22 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:hep-lat/0012014v1](https://arxiv.org/abs/hep-lat/0012014v1) | Low-Energy Effective Theories of Quantum Link and Quantum Spin Models | B. Schlittgen, U.-J. Wiese | `principal.tex` | assumed 1991-2003 |
 | [arXiv:2607.15813v1](https://arxiv.org/abs/2607.15813v1) | Thermal Order by Disorder in Resonating-Valence Bond States on the Checkerboard Lattice | Giorgi Gogaberishvili, Nika Kurdadze, Kirill Shtengel | `combined_RVB.tex` | arXiv non-exclusive |
 | [arXiv:1101.1621v4](https://arxiv.org/abs/1101.1621v4) | Linear independence of nearest neighbor valence bond states in several two-dimensional lattices | Julia Wildeboer, Alexander Seidel | `lin_independence_Sep15.tex` | arXiv non-exclusive |
+| [arXiv:0705.2629v3](https://arxiv.org/abs/0705.2629v3) | Dual Computations of Non-abelian Yang-Mills on the Lattice | J. Wade Cherrington, J. Daniel Christensen, Igor Khavkine | `latticefoams-20070711.tex` | assumed 1991-2003 (arXiv) |
+| [arXiv:0910.1890v1](https://arxiv.org/abs/0910.1890v1) | Dual Non-Abelian Yang-Mills Simulations in Four Dimensions | J. Wade Cherrington | `d4comps.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1008.5146v1](https://arxiv.org/abs/1008.5146v1) | Fermion bag approach to the sign problem in strongly coupled lattice QED with Wilson fermions | Shailesh Chandrasekharan, Anyi Li | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1310.6645v2](https://arxiv.org/abs/1310.6645v2) | Sign problem and subsets in one-dimensional QCD | Jacques Bloch, Falk Bruckmann, Tilo Wettig | `Lattice2013.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1609.00124v2](https://arxiv.org/abs/1609.00124v2) | Abelian color cycles: a new approach to strong coupling expansion and dual representations for non-abelian lattice gauge theory | Christof Gattringer, Carlotta Marchis | `su2_revised.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1705.06542v1](https://arxiv.org/abs/1705.06542v1) | Wilson loops in unitary matrix models at finite $N$ | Kazumi Okuyama | `hep-th.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1802.09417v2](https://arxiv.org/abs/1802.09417v2) | Baryon bags in strong coupling QCD | Christof Gattringer | `baryonbags_2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1910.09249v1](https://arxiv.org/abs/1910.09249v1) | Baryon bag simulation of QCD in the strong coupling limit | Oliver Orasch, Shailesh Chandrasekharan, Christof Gattringer, Pascal Törek | `PoS_LAT2019_Orasch.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2005.11073v1](https://arxiv.org/abs/2005.11073v1) | Dual formulations of Polyakov loop lattice models | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2112.11875v1](https://arxiv.org/abs/2112.11875v1) | Hamiltonian Lattice QCD from Strong Coupling Expansion | Pratitee Pattanaik, Wolfgang Unger | `Multiflavor.tex` | CC BY 4.0 |
+| [arXiv:2212.11328v1](https://arxiv.org/abs/2212.11328v1) | Towards Quantum Monte Carlo Simulations at non-zero Baryon and Isospin Density in the Strong Coupling Regime | Pratitee Pattanaik, Wolfgang Unger | `ProcLattice22_Unger.tex` | CC BY-NC-ND 4.0 |
+| [arXiv:2404.16925v4](https://arxiv.org/abs/2404.16925v4) | Bootstrap for Finite N Lattice Yang-Mills Theory | Vladimir Kazakov, Zechuan Zheng | `Finite_N_bootstrap.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2601.15842v1](https://arxiv.org/abs/2601.15842v1) | Magic of discrete lattice gauge theories | Gianluca Esposito, Simone Cepollaro, Luigi Cappiello, Alioscia Hamma | `main.tex` | CC BY 4.0 |
+| [arXiv:2604.00095v2](https://arxiv.org/abs/2604.00095v2) | Instanton condensation and a new phase of BPS black holes | Jack Holden | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2605.15150v1](https://arxiv.org/abs/2605.15150v1) | Extensive long-range magic in non-Abelian topological orders | Yuzhen Zhang, Isaac H. Kim, Yimu Bao, Sagar Vijay | `arxiv_submission.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2605.22424v2](https://arxiv.org/abs/2605.22424v2) | Long-range nonstabilizerness of topologically encoded states from mutual information | David Aram Korbany, Tyler D. Ellison, David T. Stephen, Lorenzo Piroli | `draft_v8.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
