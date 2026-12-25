@@ -2980,3 +2980,10 @@ torus, its sublattice scars as states of a spin model, their charge conjugation,
 relation and an exponential number of anomalous zero modes. `Net/SpinFlipSum.lean`,
 `Net/DeterminantState.lean`, `Net/CellDegree.lean` and `Net/TorusCellDegree.lean` mention no gauge
 theory and are to be moved to QICLean once their interface is settled.
+
+Conjectures from the literature, outside the stages (register: `docs/conjectures/README.md`):
+
+- [x] `Models/PhysicalDimension/`: dimensions of physical spaces that are not powers of 2 or `d`,
+  and the need for non-Clifford stabilizers
+- [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
+  rotation is invertible; to move to QICLean

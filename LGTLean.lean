@@ -394,6 +394,13 @@ import LGTLean.Models.Orbifold.LinkDerivative
 import LGTLean.Models.Orbifold.LinkOrbit
 import LGTLean.Models.Orbifold.LinkPotential
 import LGTLean.Models.Orbifold.PolarEstimate
+import LGTLean.Models.PhysicalDimension.CliffordFixedSpace
+import LGTLean.Models.PhysicalDimension.NonCliffordStabilizers
+import LGTLean.Models.PhysicalDimension.PowerOfTwo
+import LGTLean.Models.PhysicalDimension.SupportedFunctions
+import LGTLean.Models.PhysicalDimension.TruncatedU1Chain
+import LGTLean.Models.PhysicalDimension.WrappedBinomial
+import LGTLean.Models.PlaquetteCircuit.UniformControl
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureFlux.FunctionPicture
 import LGTLean.Models.PureFlux.Leakage
