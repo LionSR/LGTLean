@@ -21,12 +21,16 @@ finite system on `ℓ²(Y → B)` (`LGT.FluxTail.IsFluxSystem`). This file prove
 ground state of the finite system, extended by zero to the configurations with a flux outside `Y`,
 is a normalized ground state of `H_F` on `ℓ²(E →₀ B)`
 (`LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState`): the links outside `Y` carry no flux, and
-fluxes there cost energy and lower nothing.
+fluxes there cost energy and lower nothing. If `φ(b) > 0` for `b ≠ 0`, every normalized ground state
+of `H_F` arises in this way (`LGT.FluxTail.IsFinsuppFluxSystem.exists_eq_extendZero`), so that the
+estimates for finite systems hold for all of them.
 
 *The argument.* That the extension is an eigenvector is a computation. For the lower bound of the
 energy of a state `y` of finite support the links outside `Y` are fixed: for every configuration of
 their fluxes `y` is a state of the finite system, up to the electric energy outside `Y`, which is
-not negative (`LGT.FluxTail.IsFluxSystem.groundEnergy_mul_le_block`).
+not negative (`LGT.FluxTail.IsFluxSystem.groundEnergy_mul_le_block`). For the converse, a ground
+state of `H_F` with fixed fluxes `r ≠ 0` outside `Y` would be an eigenvector of the finite system
+with an eigenvalue below its least energy.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -39,6 +43,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main results
 
 * `LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState` — **the ground state of a finite volume**.
+* `LGT.FluxTail.IsFinsuppFluxSystem.exists_eq_extendZero` — **every ground state of a finite volume**
+  is of this form.
 -/
 
 open scoped ComplexConjugate lp
@@ -159,6 +165,36 @@ theorem sum_extendLinks {Y : Finset E} (l : Y → B) {φ : B → ℝ} (hφ : φ 
   exact Finset.sum_congr rfl fun e _ ↦ by rw [extendLinks_coe]
 
 end Links
+
+/-! ### Eigenvectors -/
+
+section Eigenvector
+
+variable {X K : Type*} [Fintype K] (𝓗 : HopData X K) {ψ : ℓ²(X, ℂ)} {ε : ℝ}
+
+/-- An eigenvector of the Hamiltonian is in the domain of the diagonal term. -/
+theorem memℓp_diag_mul_of_act_eq (hψ : ∀ x, 𝓗.act ψ x = ε * ψ x) :
+    Memℓp (fun x ↦ (𝓗.diag x : ℂ) * ψ x) 2 := by
+  refine memℓp_diag_mul 𝓗 (lp.memℓp ψ) ?_
+  rw [show 𝓗.act ψ = fun l ↦ (ε : ℂ) * ψ l from funext hψ]
+  exact (lp.memℓp ψ).const_mul _
+
+/-- The energy of an eigenvector is the eigenvalue. -/
+theorem energy_of_act_eq (hψ : ∀ x, 𝓗.act ψ x = ε * ψ x) :
+    energy 𝓗.diag (hoppingPart 𝓗) ψ = ε * ‖ψ‖ ^ 2 := by
+  have h1 : ∀ x, 𝓗.diag x * ‖ψ x‖ ^ 2 =
+      ε * ‖ψ x‖ ^ 2 - (inner ℂ (ψ x) (hoppingPart 𝓗 ψ x)).re := fun x ↦ by
+    have h2 := congrArg (fun z ↦ (conj (ψ x) * z).re) (hψ x)
+    simp only [act_eq, mul_add, Complex.add_re, mul_left_comm (conj (ψ x)), Complex.conj_mul',
+      ← Complex.ofReal_pow, Complex.re_ofReal_mul, Complex.ofReal_re] at h2
+    rw [RCLike.inner_apply', ← h2]
+    exact (add_sub_cancel_right _ _).symm
+  rw [energy, tsum_congr h1, ((summable_norm_sq ψ).mul_left ε).tsum_sub
+    (Complex.hasSum_re (lp.hasSum_inner ψ (hoppingPart 𝓗 ψ))).summable, tsum_mul_left,
+    tsum_norm_sq, (Complex.hasSum_re (lp.hasSum_inner ψ (hoppingPart 𝓗 ψ))).tsum_eq,
+    sub_add_cancel]
+
+end Eigenvector
 
 /-! ### The Hamiltonian of a finite volume -/
 
@@ -311,6 +347,116 @@ theorem isVolumeGroundState {𝔄 : ManyBody.LocalNet ℂ E (ℓ²(E →₀ B, �
     rw [h2]
     exact ⟨_, h.act_extendZero h₁ hY hφ0 hψ, fun y hy ↦ h.groundEnergy_mul_norm_sq_le h₁ hY hφ hφ0
       hy⟩
+
+/-- The energy of the extension by zero. -/
+theorem energy_extendZero (hφ0 : φ 0 = 0) (y : ℓ²(Y → B, ℂ)) :
+    energy 𝓗.diag (∑ k ∈ F, hop 𝓗 k) (extendZero (injective_extendLinks Y) y) =
+      energy 𝓗₁.diag (hoppingPart 𝓗₁) y := by
+  rw [h₁.energy_eq, energy, _root_.sum_apply, inner_sum, Complex.re_sum]
+  simp only [h.re_inner_hop]
+  rw [sum_neg_distrib, ← mul_sum, ← Finset.sum_coe_sort F, ← sub_eq_add_neg,
+    tsum_mul_norm_extendZero_sq]
+  refine congrArg₂ _ (tsum_congr fun l ↦ by rw [h.diag, sum_extendLinks l hφ0])
+    (congrArg _ (Finset.sum_congr rfl fun k _ ↦ congrArg _ ?_))
+  have hj := injective_extendLinks (B := B) Y
+  rw [← hj.tsum_eq (f := fun x ↦ conj (extendZero hj y x) * extendZero hj y (x + w k))
+    fun x hx ↦ by
+      by_contra hr
+      exact hx (by simp [extendZero_of_notMem hj y hr])]
+  refine tsum_congr fun l ↦ ?_
+  rw [extendZero_apply, ← extendLinks_restrict (hY k k.2), ← map_add, extendZero_apply]
+  simp only [extendLinks_coe]
+
+/-- **Every ground state of a finite volume comes from the finite system**, if `φ(b) > 0` for
+`b ≠ 0`: a normalized ground state of `H_F` on the configurations of finite support vanishes on the
+configurations with a flux outside `Y`, and on the others it is a normalized ground state of the
+finite system on the links of `Y`. -/
+theorem exists_eq_extendZero {𝔄 : ManyBody.LocalNet ℂ E (ℓ²(E →₀ B, ℂ) →L[ℂ] ℓ²(E →₀ B, ℂ))}
+    {S : K → Finset E} {Φ : 𝔄.Interaction S} (hΦ : ∀ k, Φ.term k = hop 𝓗 k)
+    (hφ : ∀ b, b ≠ 0 → 0 < φ b) (hφ0 : φ 0 = 0) {ψ : ℓ²(E →₀ B, ℂ)}
+    (hψ : IsVolumeGroundState Φ 𝓗.diag F ψ) :
+    ∃ ψ₀ : ℓ²(Y → B, ℂ), ψ = extendZero (injective_extendLinks Y) ψ₀ ∧ ‖ψ₀‖ = 1 ∧
+      ∀ l, 𝓗₁.act ψ₀ l = 𝓗₁.groundEnergy Set.univ * ψ₀ l := by
+  have hj := injective_extendLinks (B := B) Y
+  have hφ' : ∀ b, 0 ≤ φ b := fun b ↦ by
+    by_cases hb : b = 0
+    · rw [hb, hφ0]
+    · exact (hφ b hb).le
+  obtain ⟨ε, hε, hlow⟩ := hψ.exists_energy
+  have hΦF : Φ.hamiltonianOn F = ∑ k ∈ F, hop 𝓗 k := Finset.sum_congr rfl fun k _ ↦ hΦ k
+  rw [hΦF] at hε hlow
+  -- the eigenvalue is at most the least energy of the finite system
+  have h1 : ε ≤ 𝓗₁.groundEnergy Set.univ := le_groundEnergy Set.univ_nonempty fun y hy ↦ by
+    rw [← h.energy_extendZero h₁ hY hφ0, ← norm_extendZero hj]
+    refine hlow _ ⟨(hy.1.image (extendLinks Y)).subset fun x hx ↦ ?_, Set.subset_univ _⟩
+    by_cases hr : x ∈ Set.range (extendLinks Y : (Y → B) → E →₀ B)
+    · obtain ⟨l, rfl⟩ := hr
+      exact ⟨l, by rwa [Function.mem_support, extendZero_apply] at hx, rfl⟩
+    · exact absurd (extendZero_of_notMem hj y hr) hx
+  -- the state for fixed fluxes `r` outside `Y`
+  have hr' : ∀ r : E →₀ B, Function.Injective fun l : Y → B ↦ r + extendLinks Y l :=
+    fun r l l' h ↦ hj (add_left_cancel h)
+  let s : (E →₀ B) → ℓ²(Y → B, ℂ) := fun r ↦ ⟨fun l ↦ ψ (r + extendLinks Y l),
+    memℓp_two_iff.2 ((summable_norm_sq ψ).comp_injective (hr' r))⟩
+  have hs : ∀ r l, s r l = ψ (r + extendLinks Y l) := fun _ _ ↦ rfl
+  -- it is an eigenvector of the finite system
+  have h2 : ∀ r : E →₀ B, (∀ e ∈ Y, r e = 0) → ∀ l,
+      𝓗₁.act (s r) l = ((ε - r.sum fun _ b ↦ φ b : ℝ) : ℂ) * s r l := by
+    intro r hr l
+    have h3 := hε (r + extendLinks Y l)
+    have h4 : 𝓗.diag (r + extendLinks Y l) = (r.sum fun _ b ↦ φ b) + ∑ e, φ (l e) := by
+      rw [h.diag, Finsupp.sum_add_index_of_disjoint, sum_extendLinks l hφ0]
+      rw [Finset.disjoint_left]
+      exact fun e he he' ↦ Finsupp.mem_support_iff.1 he
+        (hr e (mem_range_extendLinks.1 ⟨l, rfl⟩ he'))
+    rw [h4, _root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, ← Finset.sum_coe_sort F] at h3
+    rw [act_eq, hoppingPart_apply, h₁.diag]
+    have h5 : ∑ k, (𝓗₁.coeff k l * s r (𝓗₁.perm k l) +
+        conj (𝓗₁.coeff k ((𝓗₁.perm k).symm l)) * s r ((𝓗₁.perm k).symm l)) =
+        ∑ k : F, hop 𝓗 k ψ (r + extendLinks Y l) := Finset.sum_congr rfl fun k _ ↦ by
+      have h6 : (𝓗₁.perm k).symm l = l - fun e : Y ↦ w k e := by
+        rw [Equiv.symm_apply_eq, h₁.perm, sub_add_cancel]
+      rw [h₁.coeff, h₁.coeff, h₁.perm, h6, Complex.conj_ofReal, ← mul_add, h.hop_apply]
+      change _ * (ψ (r + extendLinks Y (l + _)) + ψ (r + extendLinks Y (l - _))) = _
+      rw [map_add, map_sub, extendLinks_restrict (hY k k.2), add_assoc, add_sub_assoc]
+    rw [h5, hs]
+    push_cast at h3 ⊢
+    linear_combination h3
+  -- so its energy is the eigenvalue, which is not below the least energy
+  have h3 : ∀ r : E →₀ B, (∀ e ∈ Y, r e = 0) → s r ≠ 0 →
+      𝓗₁.groundEnergy Set.univ ≤ ε - r.sum fun _ b ↦ φ b := by
+    intro r hr hne
+    have h4 := 𝓗₁.groundEnergy_mul_norm_sq_le (h₁.zero_le_diag hφ')
+      (memℓp_diag_mul_of_act_eq 𝓗₁ (h2 r hr))
+    rw [energy_of_act_eq 𝓗₁ (h2 r hr)] at h4
+    exact le_of_mul_le_mul_right h4 (by positivity)
+  -- the state vanishes if there is a flux outside `Y`
+  have h5 : ∀ x ∉ Set.range (extendLinks Y : (Y → B) → E →₀ B), ψ x = 0 := by
+    intro x hx
+    set r := x - extendLinks Y fun e : Y ↦ x e with hr
+    have hrY : ∀ e ∈ Y, r e = 0 := fun e he ↦ by
+      rw [hr, Finsupp.sub_apply, extendLinks_apply _ he, sub_self]
+    have hr0 : r ≠ 0 := fun h0 ↦ hx ⟨_, (sub_eq_zero.1 h0).symm⟩
+    have hpos : 0 < r.sum fun _ b ↦ φ b := Finset.sum_pos
+      (fun e he ↦ hφ _ (Finsupp.mem_support_iff.1 he)) (Finsupp.support_nonempty_iff.2 hr0)
+    have h6 : s r = 0 := by
+      by_contra hne
+      linarith [h3 r hrY hne]
+    have h7 := hs r fun e : Y ↦ x e
+    rw [h6, hr, sub_add_cancel] at h7
+    exact h7.symm
+  have h6 : ψ = extendZero hj (s 0) := lp.ext <| funext fun x ↦ by
+    by_cases hr : x ∈ Set.range (extendLinks Y : (Y → B) → E →₀ B)
+    · obtain ⟨l, rfl⟩ := hr
+      rw [extendZero_apply, hs, zero_add]
+    · rw [h5 x hr, extendZero_of_notMem hj _ hr]
+  have h7 : ‖s 0‖ = 1 := by rw [← norm_extendZero hj, ← h6, hψ.norm_eq_one]
+  have h8 := h3 0 (fun _ _ ↦ rfl) fun h0 ↦ by
+    rw [h0, norm_zero] at h7
+    exact zero_ne_one h7
+  rw [Finsupp.sum_zero_index, sub_zero] at h8
+  refine ⟨s 0, h6, h7, fun l ↦ ?_⟩
+  rw [h2 0 (fun _ _ ↦ rfl) l, Finsupp.sum_zero_index, sub_zero, le_antisymm h1 h8]
 
 end IsFinsuppFluxSystem
 
