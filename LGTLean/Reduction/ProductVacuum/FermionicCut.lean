@@ -142,6 +142,18 @@ theorem factorsAlong_fermionic (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r)
       rw [h5, mul_zero, mul_zero]
   rw [h1, h3, ← h2, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
 
+/-- The exchange factor of fermions between some of the states of every site factorizes along the
+same cuts. -/
+theorem exists_factorsAlong_restrict_fermionic (hp : ∀ e, p e (o e) = 0) (hr : IsOddOrder p r)
+    (hA : IsFirst p r A) (s : ∀ e, Finset (X e)) {o' : Config fun e ↦ s e}
+    (ho : incl s o' = o) : ∃ σA σB,
+      ((ExchangeFactor.fermionic p r hp).restrict s ho).FactorsAlong A σA σB := by
+  have hp' : ∀ e, p e (o' e) = 0 := fun e ↦ by
+    rw [← hp e, ← ho]
+    rfl
+  exact ⟨_, _, factorsAlong_fermionic (X := fun e ↦ s e) (p := fun e a ↦ p e a) hp'
+    (fun e e' a a' ↦ hr e e' a a') fun e he e' he' a a' ↦ hA e he e' he' a a'⟩
+
 end ProductVacuum
 
 end LGT

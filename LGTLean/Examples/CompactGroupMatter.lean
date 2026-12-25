@@ -76,17 +76,17 @@ abbrev Vertex (L : ℕ) : Type := Fin (L + 1) × Fin (L + 1)
 
 /-- The factor of the electric energy at a site: `a_e` on a link and `a₀` on the idle factor of a
 vertex. -/
-def electricWeight (a : Link L → ℝ) (a₀ : ℝ) : Link L ⊕ Vertex L → ℝ := Sum.elim a fun _ ↦ a₀
+def electricWeight {E V : Type*} (a : E → ℝ) (a₀ : ℝ) : E ⊕ V → ℝ := Sum.elim a fun _ ↦ a₀
 
 open Classical in
 /-- The energy of the matter factor of a site: the mass at a vertex, and `Δ₀` for the states other
 than `μ₀` of the idle factor of a link. -/
-def matterWeight (Δ₀ : ℝ) (μ₀ : m) (M : Vertex L → m → ℝ) : Link L ⊕ Vertex L → m → ℝ :=
+def matterWeight {E V : Type*} (Δ₀ : ℝ) (μ₀ : m) (M : V → m → ℝ) : E ⊕ V → m → ℝ :=
   Sum.elim (fun _ μ ↦ if μ = μ₀ then 0 else Δ₀) M
 
-/-- **The energies of the sites.** -/
-def siteWeight (ev : κ → ℝ) (a : Link L → ℝ) (a₀ Δ₀ : ℝ) (μ₀ : m) (M : Vertex L → m → ℝ)
-    (s : Link L ⊕ Vertex L) (x : κ × m) : ℝ :=
+/-- **The energies of the sites**, for the links `E` and the vertices `V` of any lattice. -/
+def siteWeight {E V : Type*} (ev : κ → ℝ) (a : E → ℝ) (a₀ Δ₀ : ℝ) (μ₀ : m) (M : V → m → ℝ)
+    (s : E ⊕ V) (x : κ × m) : ℝ :=
   electricWeight a a₀ s * ev x.1 + matterWeight Δ₀ μ₀ M s x.2
 
 /-- The bounded operators `z_p X_p + z̄_p X'_p` with the couplings `β` of the plaquettes and `t` of
@@ -557,8 +557,9 @@ theorem commute_idleSign_termEnd (o : κ) (μ₀ : m) (s : Link L ⊕ Vertex L) 
 /-- **The properties of the sign of an idle factor as a symmetry**: it is an isometry, commutes with
 every function of the configuration, and fixes the state with all factors in the states `o`,
 `μ₀`. -/
-theorem idleSign_symmetry (o : κ) (μ₀ : m) (s : Link L ⊕ Vertex L) :
-    let W := extendL2 (configBasisL2 (Link L ⊕ Vertex L) (κ × m)) (idleSign b bm o μ₀ s)
+theorem idleSign_symmetry {E V : Type*} [Fintype E] [DecidableEq E] [Fintype V] [DecidableEq V]
+    (o : κ) (μ₀ : m) (s : E ⊕ V) :
+    let W := extendL2 (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s)
     (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) ∧ (∀ (S : Set _) ψ, cut S (W ψ) = W (cut S ψ)) ∧
       W (ketL2 fun _ ↦ (o, μ₀)) = ketL2 fun _ ↦ (o, μ₀) := by
   classical
@@ -567,7 +568,7 @@ theorem idleSign_symmetry (o : κ) (μ₀ : m) (s : Link L ⊕ Vertex L) :
   have hmem := h1.mem_isometrySubmonoid h2
   have h3 := isL2Bounded_of_mem_isometrySubmonoid hmem
   refine ⟨fun ψ φ ↦ ?_, fun S ψ ↦ cut_extendL2 h3 (fun k k' h ↦ ?_) ψ, ?_⟩
-  · refine (denseRange_toL2 (configBasisL2 (Link L ⊕ Vertex L) (κ × m))).induction_on₂
+  · refine (denseRange_toL2 (configBasisL2 (E ⊕ V) (κ × m))).induction_on₂
       (p := fun ψ φ ↦ ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ)
       (isClosed_eq (by fun_prop) (by fun_prop)) (fun x y ↦ ?_) ψ φ
     rw [extendL2_toL2 h3, extendL2_toL2 h3, inner_toL2, inner_toL2]
