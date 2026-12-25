@@ -29,8 +29,9 @@ empty; whether its geometry and its range of couplings fit the statement above h
 ## What does not know the gauge group
 
 - (Amp\*), `LGT.AreaLawInterface.exists_amplificationAt`: proved.
-- (Scan\*), `LGT.AreaLawInterface.ScanStatement`: the parts are proved on the branches of the lanes, the assembly is in work. See
-  `area_law_scan.md`.
+- (Scan\*), `LGT.AreaLawInterface.scanStatement`: proved, and so are its two uses (`States/ScanBounds.lean`). See `area_law_scan.md`. With
+  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is stated, not proved, in
+  `area_law_general.md`.
 - The reduction to these bounds, `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`, and `States/ScanEntropies.lean`.
 - `Net/ProductTerms`: sub-volume law, entropy of a site, positive constraints with large on-site terms. They ask for on-site
   terms that are diagonal, and for other terms of bounded norm that are sums of few products. They do not ask for
@@ -109,7 +110,9 @@ The values `j (j + 1)` for `SU(2)` are in `Realization/SU2ElectricValues.lean`.
 Needed: `#{k | ev_k ≤ r} ≤ K (1 + r)^a` for some `K`, `a`. It gives `∑_k e^{-β ev_k} < ∞` and at most `C log (1 + M)` for the logarithm
 of the number of states with `√(E²)` at most of order `M`.
 
-- `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`; elementary.
+- `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`. **Proved** for every eigenbasis of `E²`, with
+  `∑_k e^{-β ev_k} ≤ ∑_J (J + 1)² e^{-β J (J + 2) / 4}` for `β > 0`: `LGT.SU2Irreps.exists_spin_of_eigenbasis`,
+  `LGT.SU2Irreps.sum_exp_neg_le`.
 - General `G`: `exists_finiteDimensional_casimir_le` gives a finite number and no rate. *Paper argument for a rate:* its proof uses
   a neighbourhood of the identity on which `Re ⟨f, L_h f⟩ ≥ 1/2` for normalized `f` with `E² f ≤ r f`. Since `‖f - L_h f‖ ≤ |X| √r ‖f‖`
   up to a constant for `h = exp X`, one can take the ball of radius `c / √r`, whose Haar measure is at least `c' r^{-dim G / 2}`.
