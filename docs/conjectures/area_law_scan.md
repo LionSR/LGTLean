@@ -13,16 +13,17 @@ two inputs that the strict area law of compact QED (`area_law_2d.md`) needed bes
 **The first derivation is in Lean for a vector with terms as in (Scan\*)** (`LGTLean/States/ScanBounds.lean`):
 `LGT.AreaLawInterface.exists_regionEntropy_target_le` (the use in the
 bootstrap) and `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le` (the use in the collar bound). So the
-numbers of (Scan\*) suffice for both uses, with data that are powers of `log n`. **Open** is the application of the
-two to the ground state of compact QED cut off near the region, and the way back to `Ω`.
+numbers of (Scan\*) suffice for both uses, with data that are powers of `log n`. The application
+to the ground state of compact QED cut off near the region, and the way back to `Ω`, are in
+`LGTLean/Examples/CompactQEDScan.lean` (`LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound`).
 
 The parts that do not look into the scan are in Lean as well:
 `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` derives the area law of a unit vector, on sites of arbitrary
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
-(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
-the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
+(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED they are proved as well, given the gap; so are the other hypotheses of
+the theorem, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
 `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds`,
 `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` for the entropy of `Ω` itself). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,

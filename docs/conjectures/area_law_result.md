@@ -1,10 +1,9 @@
 # A gap implies the area law for compact QED in 2+1 dimensions, without a cutoff
 
-**Status, 2026-12-25. The last implication is open in Lean** (step 12 of the chain below): the proved scan statement has to
-give the two scan bounds for compact QED. For a unit vector with local terms whose data are powers of `log n` it is
-proved (`LGT.AreaLawInterface.exists_regionEntropy_target_le`, `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`);
-open is the application to the ground state. Until then the theorem below is not proved. Every other step names
-its declaration. The gap is a hypothesis.
+**Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le`
+(`LGTLean/Examples/CompactQEDScan.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
+hypothesis.** Where the gap is proved, at `g⁴ ≥ 40 e`, there is no hypothesis left
+(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). Every step below names its declaration.
 
 ## The theorem
 
@@ -16,7 +15,7 @@ of all links, and
 
 with `U_p` the shift of the fluxes around the plaquette `p` by one. There is no matter and no bound on the fluxes.
 
-**Theorem (open until step 12 is proved).** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
+**Theorem** (`LGT.CompactQED.exists_fluxEntropy_le`)**.** For every `g ≠ 0` and `Δ > 0` there is a constant `C(g, Δ)` with the following property.
 Let `L` be any size, and `Ω` a normalized eigenvector of `H` without static charges, with eigenvalue `E₀`, such that every
 finitely supported state without static charges that is orthogonal to `Ω` has energy at least `E₀ + Δ`. Then for every set `A` of
 vertices
@@ -30,16 +29,15 @@ The hypothesis is `LGT.FluxTail.HopData.IsGappedGroundStateOn` for `LGT.StrongCo
 `LGT.CompactQED.fluxEntropy`. Nothing is assumed about the states with static charges. `C` does not depend on `L`, `Ω` or `A`.
 
 **Where the hypothesis is proved.** For `g⁴ ≥ 40 e`, that is `g ≥ 3.23`, the gap is at least `g²/2 - 4 e / g²`, for every `L`
-(`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So with step 12 the area law has no hypothesis there. For
+(`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So the area law has no hypothesis there. For
 `g⁴ ≥ 640 e`, `g ≥ 6.46`, an area law is proved already, by an expansion, with an explicit constant, for the Rényi
 entropy of order `1/2` and for every set of links (`LGT.StrongCoupling.cutNorm_groundVector_hamiltonianKS_le`,
 `LGT.StrongCoupling.eventually_regionEntropy_hamiltonianKS_le`). The theorem adds the interval `40 e ≤ g⁴ < 640 e`, and the
-implication at every other coupling. Without step 12 the library has at `g⁴ ≥ 40 e` the bound
-`C r^(1 + e₀)`, `e₀ < 1`, for rectangles of size `r` (`LGT.CompactQED.exists_fluxEntropy_le_rpow_of_strong`).
+implication at every other coupling.
 
 ## What it does not say
 
-- It does not say that there is a gap. Below `g⁴ = 40 e` a gap uniform in `L` is not proved here.
+- It does not say that there is a gap. Below `g⁴ = 40 e` a gap uniform in `L` is not proved in Lean; on paper it is for `g⁴ ≥ 19` (`compact_qed_gap.md`).
 - If the gap closes as `L` grows, `C(g, Δ_L)` is not controlled. `C` is not explicit in the statement, and nothing is said about
   `g → 0`, `Δ → 0` or the continuum limit. **It is not a statement about the mass gap or about Wilson's area law for loops.**
 - It is about the entropy of von Neumann. For Rényi orders below one a gap does not imply an area law for spins in two dimensions
@@ -68,7 +66,7 @@ September 24, 2026, as formalized in TNLean. *Adapted*: the argument is that of 
 | 9 | The transport of the scan with the terms near the region only, for sites of different dimensions | `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_sites` (in this repository) | adapted |
 | 10 | The scan of a collar, for one unit vector and a finite family of local terms with a gap | `LGT.AreaLawInterface.scanStatement` | adapted |
 | 11 | Two scan bounds imply the bootstrap to `r^(1 + 2·10⁻⁶)` and the collar bound | `LGT.AreaLawInterface.exists_safeBoxBound`, `LGT.AreaLawInterface.collarBound_of_sharpScanBound` | spins |
-| **12** | **Open:** the scan statement (10), with the data of 4–6, gives `RoughScanBound` and `SharpScanBound` for the restrictions of `Ω` to all large heights, with constants that depend on `g`, `Δ` only | none yet | adapted |
+| 12 | The scan statement (10), with the data of 4–6, gives `RoughScanBound` and `SharpScanBound` for the restrictions of `Ω` to all large heights, with constants that depend on `g`, `Δ` only | `LGT.AreaLawInterface.exists_regionEntropy_target_le`, `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`, `LGT.CompactQED.exists_scan_vector`, `LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound` | adapted |
 | 13 | Collar bound and amplification imply the area law, by the decomposition of the plane into two families of regions | `LGT.AreaLawInterface.exists_regionEntropy_le` | spins |
 | 14 | The entropy of `Ω`, a vector on infinitely many configurations, is the limit of the entropies with a cutoff; so the bound holds for `Ω` | `LGT.CompactQED.tendsto_regionEntropy_heightState`, `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` | here |
 
@@ -127,14 +125,15 @@ chains (abstract read), and the theorem in one space dimension above.
 
 **The gap of compact QED in 2+1 dimensions.** *Not known to us as a theorem for the Hamiltonian `H` at every coupling.*
 
-- Göpfert and Mack, Commun. Math. Phys. 82 (1982) 545. **The paper could not be opened**; the abstract was read at OSTI. It treats the
-  Euclidean theory in three dimensions with the *Villain* action. The string tension is positive at every coupling, and a continuum limit exists that is a
-  free scalar field of mass `m_D`. The abstract states no gap of a lattice Hamiltonian and none at every coupling. Whether the
-  text bounds the decay of correlations at every coupling was not checked.
-- Two later papers disagree on what is known. Nissim, arXiv:2510.22788v1, introduction (read), cites Göpfert and Mack for a mass gap of the three-dimensional `U(1)`
-  theory at every `β`. Tomar, arXiv:2611.38488v1, Section 1.2 (read), writes of the Wilson action, about the area law and
+- Göpfert and Mack, Commun. Math. Phys. 82 (1982) 545, read in part in the preprint DESY 81-036. It treats the Euclidean theory in three dimensions with
+  the *Villain* action. The string tension is positive at every coupling. A lower bound of the glueball mass is asserted for weak coupling only, with the
+  details left to the reader, and the authors write that intermediate couplings are not under control. No Hamiltonian is treated.
+- Later papers disagree on what is known. Nissim, arXiv:2510.22788v1, introduction (read), cites Göpfert and Mack for a mass gap of the three-dimensional `U(1)`
+  theory at every `β`; the pages that we read do not support this. Tomar, arXiv:2611.38488v1, Section 1.2 (read), writes of the Wilson action, about the area law and
   such a mass gap, that "no proof for the Wilson action has been given", and proves the area law for Wilson loops at every coupling
   (Theorem 1.2), not a gap.
+- On paper we have a gap for `g⁴ ≥ 19` in place of `40 e`, and a criterion for every coupling in terms of one two-point function; see
+  `compact_qed_gap.md`, also for the estimates that are missing at weaker coupling.
 - *Our remark, not from a source.* Such a result would not give the gap of `H` directly. `H` is the limit of actions with a Villain
   weight in time and a Wilson weight in space, with couplings that tend to infinity in time and to zero in space. One would need decay of
   correlations for these anisotropic actions, at a rate that is uniform per unit of continuous time, and uniform in `L` with the open boundary.
@@ -142,8 +141,8 @@ chains (abstract read), and the theorem in one space dimension above.
 
 ## Open questions, in order of interest
 
-1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. A first step: does the
-   expansion of Göpfert and Mack work for the anisotropic action, uniformly in the time step?
+1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. The missing
+   estimates are listed in `compact_qed_gap.md`, section 3.
 2. **Nonabelian groups**, first `SU(2)`. A plan is in `area_law_compact_group.md`. The later steps of the chain do not mention the group.
 3. **A general theorem**: on-site energies `f` with `∑_a exp(-β f(a)) ≤ Z` and interactions that change the on-site level by a bounded
    amount. Compact QED would be one case, and rotors another. Without the last condition the logarithmic cutoff is not

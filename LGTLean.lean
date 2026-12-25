@@ -37,6 +37,7 @@ import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDScan
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDStrongCouplingGap
@@ -577,6 +578,7 @@ import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.ChannelMass
+import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
@@ -673,6 +675,7 @@ import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
+import LGTLean.Net.ChargeCost
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnSum
@@ -1580,6 +1583,7 @@ import LGTLean.States.ScanRough
 import LGTLean.States.ScanScales
 import LGTLean.States.ScanSharp
 import LGTLean.States.ScanStatement
+import LGTLean.States.ScanTail
 import LGTLean.States.ScanThresholds
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility

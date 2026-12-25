@@ -33,8 +33,8 @@ parts of the proof, for the definitions of TNLean as they are.
 
 **The exponent 12 of the logarithm.** The budget of a cut is `C_B n D (log n)¹²` in TNLean, and
 `C_B` depends on `q` and `m`. The exponent does not have to be raised: `C_B` may itself be a power
-of `log n`. In the thresholds that take `C_B` as an argument this needs no change. Three thresholds of
-the collar bound contain a particular `C_B`, a function of `q` and of the range `R`, in which the
+of `log n`. In the thresholds that take `C_B` as an argument this needs no change. Three thresholds
+of the collar bound contain a particular `C_B`, a function of `q` and of the range `R`, in which the
 number of constraints at a site is that of a finite-range Hamiltonian. For them the statement with
 an arbitrary `C_B` is proved for the function that is applied to `C_B`
 (`LGT.CollarScales.exists_budgetThreshold_le`).
@@ -45,8 +45,9 @@ proof gives the exponent `62497/62500 < 1 - ε`, and the difference absorbs the 
 argument of `collarRadiusThreshold`.
 
 **What this does not say.** The statements are about numbers only. The theorems of TNLean that use
-these thresholds are for sites of equal dimension, and their versions for sites of different
-dimensions are not proved. `n₀` is not computed.
+these thresholds are for sites of equal dimension. Versions for sites of different dimensions are
+`LGT.AreaLawInterface.scanStatement` and `LGT.AreaLawInterface.amplificationAt`. `n₀` is not
+computed.
 
 ## Main results
 

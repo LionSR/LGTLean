@@ -21,9 +21,11 @@ and the constants of the three bounds only, not on `L`, `A` or the heights `M`
 (`LGT.CompactQED.exists_regionEntropy_le_of_scan`).
 
 **The gap and the three bounds are hypotheses.** The bounds, `LGT.AreaLawInterface.RoughScanBound`,
-`LGT.AreaLawInterface.SharpScanBound` and `LGT.AreaLawInterface.Amplification`, are open for compact
-QED. The general theorem `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` has three more
-hypotheses, which are proved here:
+`LGT.AreaLawInterface.SharpScanBound` and `LGT.AreaLawInterface.Amplification`, are proved for
+compact QED, given the gap, in `LGTLean.Examples.CompactQEDScan` and
+`LGTLean.Examples.CompactQEDAmplification`. The general theorem
+`LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` has three more hypotheses, which are proved
+here:
 
 * the entropy of a vertex is at most a constant (`LGT.CompactQED.exists_vertex_bounds`);
 * the entropy of `A ∩ Q`, for a rectangle `Q` far from the boundary of `A`, is at most
@@ -338,8 +340,7 @@ restriction of `Ω` to `|l_e| ≤ M_e`, on the vertices with their two outgoing 
 of vertices for which `Ψ` satisfies the two bounds of the scan and the amplification bound for every
 input constant. Then `S_Ψ(A) ≤ C |∂A|`.
 
-`C` does not depend on `L`, `Ω`, `M` or `A`. **The gap and the three bounds are hypotheses**, and
-the three bounds are not proved for compact QED: this is an implication and not an area law. -/
+`C` does not depend on `L`, `Ω`, `M` or `A`. **The gap and the three bounds are hypotheses.** -/
 theorem exists_regionEntropy_le_of_scan {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ e₀ : ℝ, 0 < e₀ ∧ e₀ < 1 ∧ ∀ {ℓ θ a : ℝ}, 0 < ℓ → ℓ < 1 → 0 < θ → θ < 1 → 0 ≤ a →
       ∀ (N : ℝ → ℕ) (K : ℝ → ℝ) (N' : ℝ → ℕ) (C₂ : ℝ → ℝ) (N₂ : ℝ → ℕ),

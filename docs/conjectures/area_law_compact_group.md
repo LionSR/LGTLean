@@ -1,6 +1,7 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25. Nothing in this file is proved in Lean unless a declaration is named.** The arguments marked
+**Status: a plan of 2026-12-25; the cost of a large charge (step 2, second part) is proved. Nothing in this file is proved in
+Lean unless a declaration is named.** The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
 
@@ -132,31 +133,30 @@ of `𝒥` no vector is fixed by all of `G`. A decreasing sequence of common fixe
 constant, so finitely many `h_i` have no common fixed vector, and `∑_i (1 - Re J(h_i)) ≥ c_* > 0` on every `J ∈ 𝒥`. No statement on
 dense subgroups is needed.
 
-**Large charges cost electric energy.** This replaces the shift of a flux. Let `E₀` be the least energy on all states, let `y` be
-a state that transforms at `v` in the irreducible representation `J`, chosen as a vector of the highest weight `λ_J`, and let `e` be a
-link at `v`. For a unit vector `a` of the space of `D` the operators `U_{ab}` of the link `e` commute with all plaquette terms, and
-`∑_b U_{ab}† U_{ab} = 1`. Summing `E₀ ‖U_{ab} y‖² ≤ ⟨U_{ab} y, H U_{ab} y⟩` over `b` gives
+**Large charges cost electric energy. Proved in Lean for every compact group**, `LGT.YangMills.charge_cost`
+(`Models/YangMills/ChargeCost.lean`). It replaces the shift of a flux. Let `E₀` be the least energy on all states,
+`H = ∑_e a_e E_e² + …` with `a_e > 0` and arbitrary plaquette coefficients, `𝒢_v(T_c)` the colour charge at `v`, and `y` a state with
+`∑_c 𝒢_v(T_c)² y = q y`. Let `d_v` be the number of link ends at `v` and `w_v` the sum of `1/a_e` over them. Then
 
-`E₀ ‖y‖² ≤ ⟨y, H y⟩ + (g²/2) (C ‖y‖² + 2 ∑_c ⟨a, T_c a⟩ ⟨y, E_c y⟩)`,
+`(2 √(K q) / (1 + 2 N K) - K d_v) ‖y‖² ≤ w_v (⟨y, H y⟩ - E₀ ‖y‖²)` for every `K > 0` with `∑_c T_c² ≤ K`.
 
-up to the sign convention for the end of the link, for which `D̄` takes the place of `D`. The sum over the links at `v` replaces
-`E_c` by the charge at `v`. With `a` a weight vector of `D` or `D̄` whose weight has the most negative product with `λ_J`,
+For `SU(2)` and spin `j > 0` at `v`, `q = j (j + 1)`, the bound is `(j + 1 - 3 d_v / 4) ‖y‖² ≤ w_v (⟨y, H y⟩ - E₀ ‖y‖²)`
+(`LGT.YangMills.spin_charge_cost`; with the least energy of the gauge-invariant states, `spin_charge_cost_physical`).
 
-`n_v (⟨y, H y⟩ - E₀ ‖y‖²) ≥ (g²/2) (2 c |λ_J| - n_v C) ‖y‖²`, `n_v ≤ 4` links at `v`,
+The idea: the matrix entries `U_{ab}` of the variable of a link at `v` commute with all plaquette terms, and `∑_b U_{ab}† U_{ab} = 1`.
+The states `∑_a U_{ab} Y_a` have energy at least `E₀` for every family `Y_a`. Summed over `b` and over the link ends at `v` this is an
+inequality for the form of `S = ∑_c T_cᵀ ⊗ 𝒢_v(T_c)` on the family; `U†` gives the same for `-∑_c T_c ⊗ 𝒢_v(T_c)`. The families are
+the columns of `S + √(K q)`, applied to `y`. The sum over the columns is a trace of a polynomial in `S`, which is known from
+`tr S² = q/2`. Neither highest weights nor the classification of the representations are used, and `y` can be any vector of its
+isotypic component. For `SU(2)` one uses `S² = q/4 + S/2`.
 
-`c > 0` because the weights of a faithful `D` and of `D̄` span and are symmetric. For `SU(2)` and spin `J` it reads `J - (3/4) n_v` in
-place of the bracket. So only a finite set `𝒥` of charges, which depends on `g`, `Δ` and `G`, `D`, is left to the penalty.
+So only the charges with `q` below a bound that depends on `g`, `Δ` and `D` are left to the penalty, a finite set `𝒥`.
 
 **Conclusion.** The transformations at different vertices commute, `H` and the penalty preserve the joint isotypic components, and
 the least energy on all states is `E₀` by `minMaxValue_physical_zero_eq_leastEnergy`. With `λ c_* ≥ Δ`, `Ω` is the ground state of the
 Hamiltonian with the penalty on **all** states, with the gap `Δ`.
 
-*To be checked with care in Lean:* the highest weight vectors. For `SU(2)` the third component of the charge is enough. For a general
-group it is better to avoid the classification: choose a direction `X` of the Lie algebra for which the largest eigenvalue of the
-charge `J(X)` is comparable with `√(E²)` of `J`, by the average of `J(X)²` over the directions, and a unit vector `a` for which
-`⟨a, D(X) a⟩` has the opposite sign. The conjugates of the other components have to vanish in the expectation value, which holds for
-`y` in an extreme eigenspace of `J(X)` only for the components orthogonal to its centralizer. This is the point of step 2 where
-a gap in the paper argument for general `G` is most likely.
+The finite set of the `h_i` and this conclusion are not yet in Lean.
 
 ## Order of the steps
 
@@ -164,7 +164,7 @@ a gap in the paper argument for general `G` is most likely.
 
 1. **The number of states** below an energy. `SU(2)`, then general `G`.
 2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
-   (iii) the ground state with the penalty on all states, for a gap on a subspace. Do (ii) first, it decides the step.
+   (iii) the ground state with the penalty on all states, for a gap on a subspace. (ii) is proved.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products, the penalty as `2 r + 1`; the sub-volume law
@@ -184,7 +184,7 @@ and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
 | Penalty with few products | expected to be the obstacle; the products `Θ_v(h_i)` remove it (paper argument) |
 | Tail of the electric energy | not an obstacle: proved for every compact group, `infDist_link_le`, uniformly in the volume |
 | Charges do not lower the energy | not an obstacle: proved, `minMaxValue_physical_zero_eq_leastEnergy`. Pure theory only |
-| **Cost of a large charge, general `G`** | **most likely to need a different argument**; for `SU(2)` the third component is enough |
+| Cost of a large charge, general `G` | not an obstacle: proved, `LGT.YangMills.charge_cost` |
 | Number of states, general `G` | needs a new quantitative lemma; for `SU(2)` elementary |
 | Amount of work | largest in the passage from `HopData` to a plaquette operator, steps 3, 5 and 6 |
 
