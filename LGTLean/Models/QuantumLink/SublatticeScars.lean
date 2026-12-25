@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLink.Defs
+import LGTLean.Net.CellLadder
 import LGTLean.Net.SpinFlipSum
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
@@ -382,15 +383,10 @@ def cells (M N : ℕ) [NeZero M] [NeZero N] (c : ZMod 2) :
 
 /-- **The sublattice scars of the spin model**: the functions `φ` of the orientations of the active
 plaquettes with `Σ_a σˣ_a φ = -z φ` that vanish on the configurations constant on the neighbours of
-an inactive plaquette. -/
+an inactive plaquette. They are the cell scars of `LGTLean/Net/CellLadder.lean`. -/
 def spinScars (M N : ℕ) [NeZero M] [NeZero N] (c : ZMod 2) (z : ℂ) :
-    Submodule ℂ (Finset (Active M N c) → ℂ) where
-  carrier := {φ | flipSum φ = (-z) • φ ∧ VanishesOnConstant (cells M N c) φ}
-  zero_mem' := ⟨by simp, fun _ _ _ ↦ rfl⟩
-  add_mem' h h' := ⟨by rw [map_add, h.1, h'.1, smul_add], fun b σ hσ ↦ by
-    rw [Pi.add_apply, h.2 b σ hσ, h'.2 b σ hσ, add_zero]⟩
-  smul_mem' a φ h := ⟨by rw [map_smul, h.1, smul_comm], fun b σ hσ ↦ by
-    rw [Pi.smul_apply, h.2 b σ hσ, smul_zero]⟩
+    Submodule ℂ (Finset (Active M N c) → ℂ) :=
+  cellScars (cells M N c) (-z)
 
 theorem mem_spinScars {c : ZMod 2} {z : ℂ} {φ : Finset (Active M N c) → ℂ} :
     φ ∈ spinScars M N c z ↔ flipSum φ = (-z) • φ ∧ VanishesOnConstant (cells M N c) φ :=

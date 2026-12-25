@@ -2708,4 +2708,12 @@ torus, its sublattice scars as states of a spin model, their charge conjugation,
 relation for all sublattice scars on tori with even dimensions at least four, and an exponential
 number of anomalous zero modes. `Net/SpinFlipSum.lean`, `Net/DeterminantState.lean`,
 `Net/DegreePart.lean`, `Net/CellDegree.lean`, `Net/TorusCellDegree.lean`, `Net/ColumnChain.lean` and
-`Net/ColumnChainDegree.lean` mention no gauge theory and are to be moved to QICLean once their interface is settled.
+`Net/ColumnChainDegree.lean` mention no gauge theory and are to be moved to QICLean once their
+interface is settled.
+
+The same scars on two-coloured cell complexes (`Models/QuantumLink/CellComplex.lean`, record in
+[`conjectures/cell_complex_scars.md`](conjectures/cell_complex_scars.md)): the ladder between the
+eigenvalues of `O_kin` on every complex, scars with `O_kin = -2g, …, 2g` for graphs on a surface of
+genus `g`, and the bound on `O_kin` for sparse graphs. `Net/CellLadder.lean`, `Net/SparseGraph.lean`
+and `Net/OrthogonalPair.lean` are to be moved to QICLean. Left: the uniqueness of the triplet, the
+square torus as an instance of the general construction, and a bound for genus at least two.
