@@ -675,7 +675,6 @@ import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
-import LGTLean.Net.FlowGenerator
 import LGTLean.Net.FormCompactness
 import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
@@ -703,6 +702,7 @@ import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
+import LGTLean.Net.LaplaceResolvent
 import LGTLean.Net.LaplaceZeroSet
 import LGTLean.Net.LatticePowerSum
 import LGTLean.Net.LatticeShell

@@ -43,18 +43,11 @@ namespace ManyBody
 variable {κ M ι : Type*} [Fintype ι] [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
   {H : Module.End ℂ M} {L : Submodule ℂ M} {k : ℕ}
 
-/-- A lower bound of an operator is a lower bound of its Rayleigh bounds. -/
-theorem le_of_mem_minMaxBoundsOn {E₀ : ℝ}
+/-- A lower bound of an operator on all vectors is a lower bound of its Rayleigh bounds. -/
+theorem le_of_mem_minMaxBoundsOn_of_forall {E₀ : ℝ}
     (hE₀ : ∀ x, E₀ * ‖toL2 b x‖ ^ 2 ≤ (basisInner b x (H x)).re) {e : ℝ}
-    (he : e ∈ minMaxBoundsOn b H L k) : E₀ ≤ e := by
-  obtain ⟨W, -, hW, he⟩ := he
-  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff W).1 (by
-    rintro rfl
-    simp at hW)
-  have h1 := (hE₀ x).trans (he x hx)
-  rw [re_basisInner_self] at h1
-  exact le_of_mul_le_mul_right h1
-    (pow_pos (norm_pos_iff.2 ((map_ne_zero_iff _ (toL2_injective b)).2 hx0)) 2)
+    (he : e ∈ minMaxBoundsOn b H L k) : E₀ ≤ e :=
+  le_of_mem_minMaxBoundsOn (fun x _ ↦ (re_basisInner_self (b := b) x).symm ▸ hE₀ x) he
 
 /-- The eigenvalue of a nonzero eigenvector is at least every lower bound of the operator. -/
 theorem le_of_mem_closure_graph {E₀ : ℝ}
@@ -409,7 +402,7 @@ theorem minMaxValueOn_cutoff_forall_le {m n : ℕ}
         (1 - Fintype.card ι * θ (n + 1) ^ 2) := by
   intro μ θ hN
   have hb : ∀ L' : Submodule ℂ M, BddBelow (minMaxBoundsOn b H L' k) := fun L' ↦
-    ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn hE₀⟩
+    ⟨E₀, fun _ ↦ le_of_mem_minMaxBoundsOn_of_forall hE₀⟩
   have hcont : ∀ n' ≤ n + 1,
       ContinuousAt (fun e : ℝ ↦ ∏ j ∈ Finset.Ico m n', χ / (Λ j - e)) μ := fun n' hn' ↦
     tendsto_finsetProd _ fun j hj ↦ continuousAt_const.div (by fun_prop)

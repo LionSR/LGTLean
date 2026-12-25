@@ -403,7 +403,7 @@ theorem leastEnergy_le_minMaxValue (hD : Continuous D)
     exists_basis_hasTailEnergy bM μ (hD := hD) hU matter β plaq hT hC0 hC ha₀ ha hplaq hw
   rw [minMaxValue]
   rw [rayleighBounds_eq bM μ hD hU hb] at hne ⊢
-  exact le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn hE he
+  exact le_csInf hne fun e he ↦ le_of_mem_minMaxBoundsOn_of_forall hE he
 
 end Bounds
 

@@ -225,6 +225,17 @@ theorem perturb_clip_eq_ofBounded (R : ℕ) (Λ : Finset 𝔼) :
     exact h2
   · exact UnitaryFlow.hasDerivAt_ofBounded _ _ f
 
+/-- The unitary groups of diagonal operators converge strongly if every entry is eventually
+constant. -/
+theorem tendsto_diagonalFlow {ν I : Type*} {l : Filter ν} {ω : I → ℝ} {ωn : ν → I → ℝ}
+    (hω : ∀ k, ∀ᶠ n in l, ωn n k = ω k) (t : ℝ) (f : ℓ²(I, ℂ)) :
+    Tendsto (fun n ↦ diagonalFlow (ωn n) t f) l (𝓝 (diagonalFlow ω t f)) :=
+  tendsto_phaseIsometry (c := fun k ↦ Complex.exp ((-(t * ω k) : ℝ) * Complex.I))
+    (fun k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (cn := fun n k ↦ Complex.exp ((-(t * ωn n k) : ℝ) * Complex.I))
+    (fun n k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (fun k ↦ tendsto_const_nhds.congr' ((hω k).mono fun n h ↦ by simp only [h])) f
+
 /-- **The clipping can be removed**: the unitary groups with the clipped energies converge
 strongly. -/
 theorem tendsto_onSiteFlow_clip (Λ : Finset 𝔼) (t : ℝ) (f : ConfigL2 𝔼 κ) :
@@ -233,7 +244,8 @@ theorem tendsto_onSiteFlow_clip (Λ : Finset 𝔼) (t : ℝ) (f : ConfigL2 𝔼 
   have h1 : ∀ t f, Tendsto (fun R : ℕ ↦
       diagonalFlow (fun k : 𝔼 → κ ↦ ∑ x ∈ Λ, clip R (E x (k x))) t f) atTop
       (𝓝 (diagonalFlow (fun k : 𝔼 → κ ↦ ∑ x ∈ Λ, E x (k x)) t f)) :=
-    tendsto_diagonalFlow_clip Λ fun x (k : 𝔼 → κ) ↦ E x (k x)
+    tendsto_diagonalFlow fun k ↦ (Λ.eventually_all.2 fun x _ ↦
+      eventually_clip_eq (E x (k x))).mono fun _ h ↦ Finset.sum_congr rfl h
   refine (UnitaryFlow.tendsto_perturb (isSymmetric_totalOn hΦs Λ) h1 t f).congr fun R ↦ ?_
   rw [perturb_clip_eq_ofBounded E hΦs]
 

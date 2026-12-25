@@ -2941,7 +2941,7 @@ from the covariance of the link variables:
   `r` the dimension of the link representation, for any gauge group with unitary link variables
   (`Gauge/Contraction.lean`, `Reduction/FluxTailGauge.lean`)
 - [x] exponential flux tails for `SU(2)` with fermions, untruncated, on any finite lattice
-  (`Models/SU2Lattice/FluxTail.lean`, `tsum_flux_tail_le`):
+  (`Models/SU2Lattice/LinkFluxTail.lean`, `tsum_flux_tail_le`):
   `Σ_{|2L_z| ≥ 2Λ₀} |ψ|² ≤ 8 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`, `v = 4(Σ_{p∋l}|β_p| + |t_l|)`
 - [x] symmetries map low-energy windows to low-energy windows, and a vector operator that is long
   has a long component, so that the tail of one component gives the tail of the length

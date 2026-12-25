@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Divergence
-import LGTLean.Gauge.Lattices.HypercubicTorus
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 import LGTLean.Models.PhysicalDimension.SupportedFunctions
 import LGTLean.Models.PhysicalDimension.WrappedBinomial
 import Mathlib.Algebra.Module.ZMod
@@ -236,24 +236,6 @@ end Physical
 section Torus
 
 variable {L d : ℕ} [NeZero L]
-
-/-- The hypercubic torus is connected. -/
-theorem hypercubicTorus_connected (x y : Fin d → ZMod L) :
-    Nonempty ((hypercubicTorus L d).Path x y) := by
-  let H : AddSubmonoid (Fin d → ZMod L) :=
-    { carrier := {z | ∀ x, Nonempty ((hypercubicTorus L d).Path x (x + z))}
-      zero_mem' := fun x ↦ by rw [add_zero]; exact ⟨.nil x⟩
-      add_mem' := fun {z w} hz hw x ↦ by
-        rw [← add_assoc]
-        exact ⟨(hz x).some.append (hw (x + z)).some⟩ }
-  have hH (μ : Fin d) : Pi.single μ (1 : ZMod L) ∈ H := fun x ↦
-    ⟨.forward (Λ := hypercubicTorus L d) (x, μ) (.nil _)⟩
-  have hy : y - x ∈ H := by
-    rw [← univ_sum_single (y - x)]
-    refine sum_mem fun μ _ ↦ ?_
-    have h := H.nsmul_mem (hH μ) ((y - x) μ).val
-    rwa [← Pi.single_smul, nsmul_eq_mul, mul_one, ZMod.natCast_zmod_val] at h
-  simpa using hy x
 
 /-- Half of the sites of the hypercubic torus of even size are odd. -/
 theorem card_hypercubicTorus_eq_two_mul (hL : 2 ∣ L) (hd : 0 < d) :
