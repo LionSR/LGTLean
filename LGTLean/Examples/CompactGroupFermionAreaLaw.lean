@@ -263,14 +263,14 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_fermions {G : Type*}
   refine ⟨C + Real.log 2, by positivity, fun {L matter a β t M τ cτ q} h hF hq r ↦ ?_⟩
   have hτ : ∀ v, τ v * τ v = 1 := fun v ↦ (hF.string v).mul_self
   have hτa := hF.isAdjoint_string
-  obtain ⟨Ω, E₀, h1, h2, h3, -, h5, -⟩ := H h hF r
+  obtain ⟨Ω, E₀, h1, h2, h3, -, -, h5, -⟩ := H h hF r
   refine ⟨orderSignL2 b bm matter z r Ω, E₀, h1, h2, fun k s hk ↦ ?_, fun A ↦ ?_⟩
   · let _ := rankOrder r
     change signL2 b bm (squareLinks L) matter z Ω k = 0
     rw [signL2_apply hF.mul_self hs hl, h5 k s hk, mul_zero]
   -- the order in which `A` comes first
   set r' := firstRank r (vertexSet A) with hr'
-  obtain ⟨Ω', E₀', h1', h2', h3', hΩ', -, hA'⟩ := H h hF r'
+  obtain ⟨Ω', E₀', h1', h2', h3', hΩ', -, -, hA'⟩ := H h hF r'
   set Ψ := orderSignL2 b bm matter z r Ω with hΨ
   set Ψ' := orderSignL2 b bm matter z r' Ω' with hΨ'
   have hcut := fun (r r' : Vertex L ↪ ℕ) (y : ℝ) ψ ↦ cut_reorderL2 (b := b) (Λ := squareLinks L)
@@ -315,7 +315,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_fermions {G : Type*}
   have hA1 : configEntropy Ψ' (sitesOver sitePos A) ≤ configEntropy Ω' (sitesOver sitePos A) +
       ENNReal.ofReal (((squareLinks L).crossing (vertexSet A)).card * Real.log 2) :=
     configEntropy_signL2_le (bm := bm) (Λ := squareLinks L) (matter := matter) hF.mul_self hs hl
-      (firstRank_lt r (vertexSet A)) (fun e ↦ by rw [mem_sitesOver, mem_vertexSet]; rfl) hΩ'
+      (firstRank_lt r (vertexSet A)) (fun e ↦ by rw [mem_sitesOver, mem_vertexSet]; rfl)
+      hΩ'.norm_eq_one
   have hA2 : fermionEntropy (squareLinks L) q r Ψ (vertexSet A) ≤
       configEntropy Ψ' (sitesOver sitePos A) := by
     rw [fermionEntropy, regionSites_vertexSet]
