@@ -648,3 +648,8 @@ Notes:
   printed angle fill opposite eigenvectors of the hopping matrix.
 - `bec23_heisenberg_exchange.tex` (local correction, resolved): the exchange terms of the electric
   energy at half filling in arXiv:2304.05916, lines 889–901, are to be summed over distinct sites.
+- `area_law_strong_coupling.tex` (scope restriction, open): the entanglement area
+  law conjectured for gapped ground states (arXiv:2203.16012, `TEXT_main.tex`
+  line 6) is proved for gauge theories at strong coupling, with a constant
+  independent of the volume and of the cutoff, and otherwise with the gap as a
+  hypothesis and a constant that depends on the cutoff.

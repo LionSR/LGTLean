@@ -153,6 +153,8 @@ import LGTLean.Examples.StatorMagneticAngle
 import LGTLean.Examples.StatorPulseSequence
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
+import LGTLean.Examples.StrongCouplingAreaLaw
+import LGTLean.Examples.StrongCouplingAreaLawUntruncated
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
@@ -404,6 +406,7 @@ import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DigitalLocalObservable
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.Driven
+import LGTLean.Models.SU2Lattice.EntropyAreaLaw
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxCutoff
 import LGTLean.Models.SU2Lattice.FluxTail
@@ -1179,7 +1182,9 @@ import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
+import LGTLean.Reduction.ProductVacuum.CutNorm
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
+import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
@@ -1284,6 +1289,7 @@ import LGTLean.States.PEPS.Fermionic.Transfer
 import LGTLean.States.PEPS.Fermionic.TransferGauge
 import LGTLean.States.PEPS.Fermionic.Unroll
 import LGTLean.States.PEPS.FinsumMatrix
+import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.GaugeNecessity
@@ -1294,6 +1300,7 @@ import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
+import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

@@ -86,6 +86,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2502.20257v2](https://arxiv.org/abs/2502.20257v2) | Symmetry defects and gauging for quantum states with matrix product unitary symmetries | Adrián Franco-Rubio, Arkadiusz Bochniak, J. Ignacio Cirac | `main.tex` | CC BY 4.0 |
 | [arXiv:2610.35286v1](https://arxiv.org/abs/2610.35286v1) | Log-Sobolev inequality for 2D $\mathrm{SU}(N)$ lattice gauge theory at all couplings | Jack Piazza, Hao Shen | `main.tex` | CC0 1.0 |
 | [arXiv:2611.39042v1](https://arxiv.org/abs/2611.39042v1) | Anisotropic lattice Yang-Mills: mass gap at semi-strong couplings | Hao Shen | `3d-one-beta.tex` | CC0 1.0 |
+| [arXiv:2203.16012v2](https://arxiv.org/abs/2203.16012v2) | Entanglement area law for 1D gauge theories and bosonic systems | N. Abrahamsen, Y. Tong, N. Bao, Y. Su, N. Wiebe | `TEXT_main.tex` | CC BY 4.0 |
+| [arXiv:1206.6900v2](https://arxiv.org/abs/1206.6900v2) | Stability of the Area Law for the Entropy of Entanglement | S. Michalakis | `adiabatic_area_law.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2612.04479v1](https://arxiv.org/abs/2612.04479v1) | 3+1D SU(2) Yang–Mills lattice gauge theory with tree tensor networks — gauge observables, entanglement, and magic | R. G. Jha, J. I. Taher, B. N. Bakalov, A. F. Kemper | `v1.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

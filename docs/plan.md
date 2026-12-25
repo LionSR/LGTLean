@@ -2933,5 +2933,16 @@ density as a trial state (`Net/ModulusTrial.lean`, to be moved to QICLean, and
 (`Gauge/Lattices/LevelCuts.lean`). Left: a linear bound in two space dimensions, which is known for
 the Euclidean theory; any bound at every coupling for `SU(N)`.
 
+The entanglement area law (`conjectures/area_law_2d.md`), an addition to Stages 8 and 16. At strong
+coupling the entropy of the ground state on a set of links is at most a constant times its boundary,
+on every finite lattice and with a constant independent of the cutoff: for a weakly perturbed product
+state (`Reduction/ProductVacuum/{CutNorm,EntropyBound}.lean`, to be moved to QICLean), for truncated
+`SU(2)` (`Models/SU2Lattice/EntropyAreaLaw.lean`), for compact QED and `ℤ_N`
+(`Examples/StrongCouplingAreaLaw.lean`), and for compact QED without a cutoff
+(`Examples/StrongCouplingAreaLawUntruncated.lean`). On the square lattice a gap implies an area law
+and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPlanarGauge.lean`),
+without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
+depend on the cutoff. Left: `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
