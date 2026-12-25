@@ -32,6 +32,11 @@ the links and with `χ_v` at the vertices is gauge invariant, so the ground stat
 `(M₁ + 2 N B c) |V|`; and the bounded terms and the mass contribute at least `-(M₁ + 2 N B c) |V|`
 to the energy of `Ω`.
 
+**A larger unit cell**
+(`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter.mean_electric_energy_le_of_cells`). If there is
+only one symmetry for `q` vertices, as for couplings with a period, the bound has the additional
+factor `q`. The theorem above is the case `q = 1`.
+
 **The hypothesis on the matter.** It holds for the theory without matter and if a vertex may be
 empty. It cannot be dropped in this argument: for `SU(2)` with one spin `1/2` at every vertex no
 state without flux is gauge invariant, and on a lattice with an odd number of vertices there is no
@@ -188,9 +193,12 @@ theorem trialState_mem_physicalSubspace (hl : ∀ g, IsAdjoint b (leftHom D g) (
 
 /-! ### The mean energy -/
 
-/-- **The mean electric energy of a link in a gauge theory with a symmetry for every vertex.** See
-the introduction of the file. The mean is finite, and at most `2 (M₁ + 2 N B c) / a₀`. -/
-theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
+/-- **The mean electric energy of a link in a gauge theory with a larger unit cell.** Let the
+lattice, the couplings and the matter have a finite family of symmetries `w ∈ W`, for example the
+translations by the multiples of a period, with `|V| ≤ q |W|` and such that the images of the link
+`e` are different. Then the mean electric energy of `e` is finite, and at most
+`2 q (M₁ + 2 N B c) / a₀`. The number `q` is the number of vertices of a unit cell. -/
+theorem IsBoundedLatticeMatter.mean_electric_energy_le_of_cells [Finite m] {W : Type*} [Fintype W]
     (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁) (hΛ : IsSquareLattice Λ pl)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
@@ -200,17 +208,17 @@ theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
     (ho : ∃ r, b o = algebraMap ℂ (Space D) r) (hev0 : ev o = 0) (hevn : ∀ k, 0 ≤ ev k)
     (hfin : ∀ r, {k | ev k ≤ r}.Finite) (ha₀ : 0 < a₀) (hB : 0 ≤ B) (hΔ : 0 < Δ)
     {χ : V → Mm} (hχ0 : ∀ v, χ v ≠ 0) (hχ : ∀ v g, ((matter v).charge g).val (χ v) = χ v)
-    {σV : V → Equiv.Perm V} {σE : V → Equiv.Perm E} {σP : V → Equiv.Perm Pq}
+    {σV : W → Equiv.Perm V} {σE : W → Equiv.Perm E} {σP : W → Equiv.Perm Pq}
     (hσ : ∀ w, IsLatticeSymmetry Λ pl (σV w) (σE w) (σP w))
     (hm : ∀ w v, matter (σV w v) = matter v) (ha : ∀ w e, a (σE w e) = a e)
     (hβ : ∀ w p, β (σP w p) = β p) (ht : ∀ w e, t (σE w e) = t e)
-    (hMσ : ∀ w v, M (σV w v) = M v) {c : ℝ}
+    (hMσ : ∀ w v, M (σV w v) = M v) {q c : ℝ} (hq : (Fintype.card V : ℝ) ≤ q * Fintype.card W)
     (hc : (Fintype.card (Pq ⊕ E) : ℝ) ≤ c * Fintype.card V)
     (hΩ : IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
       (∑ p, latticeTerm b bm Λ pl matter β t p) Ω E₀ Δ)
     (e : E) (he : Function.Injective fun w ↦ σE w e) :
     (Summable fun k ↦ ev (k (.inl e)).1 * ‖Ω k‖ ^ 2) ∧
-      ∑' k, ev (k (.inl e)).1 * ‖Ω k‖ ^ 2 ≤ 2 * (M₁ + 2 * Fintype.card n * B * c) / a₀ := by
+      ∑' k, ev (k (.inl e)).1 * ‖Ω k‖ ^ 2 ≤ 2 * q * (M₁ + 2 * Fintype.card n * B * c) / a₀ := by
   classical
   set K := physicalSubspace b bm Λ matter o μ₀ with hK
   set S := ∑ p, latticeTerm b bm Λ pl matter β t p with hS
@@ -306,7 +314,7 @@ theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
       simpa [hΩ.norm_eq_one] using S.le_opNorm Ω
     linarith
   -- all images of `e` have the same mean energy
-  have hinv (v : V) : w (σE v e) = w e := by
+  have hinv (v : W) : w (σE v e) = w e := by
     obtain ⟨z, hz, h1⟩ := hΩ.exists_map_eq_smul (U := relabelL2 (siteEquiv (σV v) (σE v))) hbox
       hmono hex hSs hcut hΔ (norm_relabelL2 _)
       (fun ψ hψ ↦ (hσ v).relabelL2_mem_physicalSubspace (hm v) hl hr hM hψ)
@@ -321,9 +329,9 @@ theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
       (fun k ↦ ev (k (.inl e)).1) Ω
     simp only [h2] at h3
     exact h3
-  have h1 : a₀ * w e * N ≤ ∑ e, a e * w e := by
-    calc a₀ * w e * N = ∑ v : V, a₀ * w (σE v e) := by
-          simp only [hinv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hN]
+  have h1 : a₀ * w e * Fintype.card W ≤ ∑ e, a e * w e := by
+    calc a₀ * w e * Fintype.card W = ∑ v : W, a₀ * w (σE v e) := by
+          simp only [hinv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
           ring
       _ = ∑ e' ∈ Finset.univ.map ⟨fun v ↦ σE v e, he⟩, a₀ * w e' := by
           rw [Finset.sum_map]; rfl
@@ -334,12 +342,51 @@ theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
   · have h2 := (hsum e).mul_left (a e)⁻¹
     refine h2.congr fun k ↦ ?_
     rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (ha₀.trans_le (h.le_electric e)).ne', one_mul]
-  · rw [le_div_iff₀ ha₀]
-    refine le_of_mul_le_mul_right ?_ hN0
-    calc w e * a₀ * N = a₀ * w e * N := by ring
+  · have hW : (0 : ℝ) < Fintype.card W := by
+      refine lt_of_le_of_ne (Nat.cast_nonneg _) fun h0 ↦ ?_
+      rw [← h0, mul_zero] at hq
+      exact hq.not_gt hN0
+    have hS : 0 ≤ M₁ + 2 * Fintype.card n * B * c := by
+      have h2 : 0 ≤ M₁ * N + 2 * Fintype.card n * B * c * N :=
+        add_nonneg ((abs_nonneg _).trans (hmass (fun _ ↦ (o, μ₀)))) ((norm_nonneg S).trans hSn)
+      rw [← add_mul] at h2
+      exact nonneg_of_mul_nonneg_left h2 hN0
+    rw [le_div_iff₀ ha₀]
+    refine le_of_mul_le_mul_right ?_ hW
+    calc w e * a₀ * Fintype.card W = a₀ * w e * Fintype.card W := by ring
       _ ≤ 2 * (M₁ * N + ‖S‖) := h1.trans htotal
       _ ≤ 2 * (M₁ * N + 2 * Fintype.card n * B * c * N) := by gcongr
+      _ = 2 * (M₁ + 2 * Fintype.card n * B * c) * N := by ring
+      _ ≤ 2 * (M₁ + 2 * Fintype.card n * B * c) * (q * Fintype.card W) :=
+          mul_le_mul_of_nonneg_left hq (by positivity)
       _ = _ := by ring
+
+/-- **The mean electric energy of a link in a gauge theory with a symmetry for every vertex.** See
+the introduction of the file. The mean is finite, and at most `2 (M₁ + 2 N B c) / a₀`. -/
+theorem IsBoundedLatticeMatter.mean_electric_energy_le [Finite m]
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁) (hΛ : IsSquareLattice Λ pl)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {T : ι → lieAlgebra D} (hT : IsColourBasis T)
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) {f : κ → ℕ}
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (ho : ∃ r, b o = algebraMap ℂ (Space D) r) (hev0 : ev o = 0) (hevn : ∀ k, 0 ≤ ev k)
+    (hfin : ∀ r, {k | ev k ≤ r}.Finite) (ha₀ : 0 < a₀) (hB : 0 ≤ B) (hΔ : 0 < Δ)
+    {χ : V → Mm} (hχ0 : ∀ v, χ v ≠ 0) (hχ : ∀ v g, ((matter v).charge g).val (χ v) = χ v)
+    {σV : V → Equiv.Perm V} {σE : V → Equiv.Perm E} {σP : V → Equiv.Perm Pq}
+    (hσ : ∀ w, IsLatticeSymmetry Λ pl (σV w) (σE w) (σP w))
+    (hm : ∀ w v, matter (σV w v) = matter v) (ha : ∀ w e, a (σE w e) = a e)
+    (hβ : ∀ w p, β (σP w p) = β p) (ht : ∀ w e, t (σE w e) = t e)
+    (hMσ : ∀ w v, M (σV w v) = M v) {c : ℝ}
+    (hc : (Fintype.card (Pq ⊕ E) : ℝ) ≤ c * Fintype.card V)
+    (hΩ : IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
+      (∑ p, latticeTerm b bm Λ pl matter β t p) Ω E₀ Δ)
+    (e : E) (he : Function.Injective fun w ↦ σE w e) :
+    (Summable fun k ↦ ev (k (.inl e)).1 * ‖Ω k‖ ^ 2) ∧
+      ∑' k, ev (k (.inl e)).1 * ‖Ω k‖ ^ 2 ≤ 2 * (M₁ + 2 * Fintype.card n * B * c) / a₀ := by
+  have h1 := h.mean_electric_energy_le_of_cells hΛ hl hr hT hev hf ho hev0 hevn hfin ha₀ hB hΔ hχ0
+    hχ hσ hm ha hβ ht hMσ (q := 1) (one_mul _).ge hc hΩ e he
+  rwa [mul_one] at h1
 
 end MatterLattice
 

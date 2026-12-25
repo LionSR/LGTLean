@@ -236,6 +236,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusMatterAreaLaw
+import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs

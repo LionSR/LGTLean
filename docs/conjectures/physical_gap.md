@@ -195,7 +195,9 @@ There is no condition of strong coupling or heavy fermions; the two properties o
 - **Without `χ` this trial state does not exist**: for one spin `1/2` of `SU(2)` at every vertex no state without flux is gauge invariant.
 - **The folding** (`Gauge/Lattices/{TorusFolding,TorusFoldingPlane}.lean`): `x ↦ min(x, L - r - x)`, `r = 0, 1`, in both directions, centred at the centre of the rectangle. At most twelve links and vertices have the same position, neighbours stay neighbours, and the rectangle is one at the corner of the folded square. The Hamiltonian need not be invariant under the reflections. The area law for lattices placed in the plane is `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_placed` (`Examples/MatterLatticePlanar.lean`).
 
-*Not covered.* Fermions; a larger unit cell, such as staggered masses. A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there.
+- **A larger unit cell** (`Examples/TorusUnitCell.lean`): `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeriodic`, for couplings, masses and matter with a period `ℓ` in both directions, `ℓ ∣ L`. The bound of the mean electric energy has the additional factor `ℓ²`, and `C` depends on `ℓ`.
+
+*Not covered.* Fermions. A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there.
 
 ## The general theorem
 
