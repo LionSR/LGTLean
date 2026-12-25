@@ -63,6 +63,13 @@ variable {f : κ → ℕ} {S : Finset 𝔼} {X X' : Module.End ℂ ((𝔼 → κ
 
 include h
 
+theorem mono {C' : ℝ} {N' : ℕ} (hC : C ≤ C') (hN : N ≤ N') : IsSiteTerm f S X X' C' N' :=
+  { h with
+    nonneg := h.nonneg.trans hC
+    isL2Bounded := h.isL2Bounded.mono hC
+    products := h.products.mono subset_rfl hN
+    products_adjoint := h.products_adjoint.mono subset_rfl hN }
+
 theorem isL2Bounded_adjoint : IsL2Bounded (configBasisL2 𝔼 κ) X' C :=
   h.isL2Bounded.adjoint h.nonneg h.isAdjoint
 

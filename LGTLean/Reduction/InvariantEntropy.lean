@@ -30,10 +30,8 @@ bound for `S_B(Ω)`, for example an area law, is a bound for `S(𝒜_B, Ω)`.
 projections onto the states of the sites of `B`
 (`ManyBody.algebraEntropy_invariantAlgebra_eq`), as for the gauge group `U(1)` in the flux basis.
 
-**What is not proved.** For an algebra `𝒜 = ⨁_k 1 ⊗ B(K_k)` with several summands of dimension
-greater than one the number `S(𝒜, Ω)` should be the entropy of the state on `𝒜`, the Shannon entropy
-of the sectors `k` included; see `docs/conjectures/area_law_gauge_algebra.md`. For these only the
-upper bound for the infimum is proved.
+**With several sectors**, `𝒜 = ⨁_k 1 ⊗ B(K_k)`, the number `S(𝒜, Ω)` is the entropy of the state on
+`𝒜`, the Shannon entropy of the sectors `k` included; see `LGTLean/Reduction/InvariantSectors.lean`.
 
 *Proof.* Let `ρ` be the density operator of `Ω` on `ℓ²(B → κ)`, and let `U = U₁ U₂` be an operator
 of `𝒰`, with `U₁` on `B`. For an operator `O` on `B`,
@@ -51,6 +49,7 @@ The statements mention no gauge theory and belong in QICLean.
 * `ManyBody.productUnitaries B` — the monoid of the products of a unitary operator on `B` and a
   unitary operator that commutes with the operators on `B`.
 * `ManyBody.invariantAlgebra B 𝒰` — the operators on `B` that commute with `𝒰`.
+* `ManyBody.regionFactors B 𝒰` — the factors on `B` of the operators of `𝒰`.
 -/
 
 open scoped InnerProductSpace lp ENNReal
@@ -106,7 +105,7 @@ def invariantAlgebra (B : Finset 𝔼) (𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] C
     Subalgebra ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :=
   (configNet 𝔼 κ).region B ⊓ Subalgebra.centralizer ℂ 𝒰
 
-private theorem nonempty_of_norm_eq_one {X : Type*} {Ω : ℓ²(X, ℂ)} (hΩ : ‖Ω‖ = 1) :
+theorem nonempty_of_norm_eq_one {X : Type*} {Ω : ℓ²(X, ℂ)} (hΩ : ‖Ω‖ = 1) :
     Nonempty X := by
   by_contra h
   rw [not_nonempty_iff] at h
@@ -159,25 +158,28 @@ theorem commute_densityOperator_of_norm {X Y Z : Type*} (e : Z ≃ Y × X) {Ω :
   conv_rhs => rw [h2]
   rw [mul_assoc, h3, mul_one]
 
-/-- **The entropy of the invariant operators of a set of sites is at most the entropy of the set of
-sites.** Let every operator of `𝒰` be a product of a unitary operator on `B` and one that commutes
-with the operators on `B`, and let the unit vector `Ω` be an eigenvector of all of them. Then
-`S(𝒜_B, Ω) ≤ S_B(Ω)` for the algebra `𝒜_B` of the operators on `B` that commute with `𝒰`. -/
-theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
-    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (h𝒰 : ∀ U ∈ 𝒰, U ∈ productUnitaries B)
-    {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) (hfix : ∀ U ∈ 𝒰, ∃ c : ℂ, U Ω = c • Ω) :
-    algebraEntropy (invariantAlgebra B 𝒰) Ω ≤ LGT.BoxEntropy.configEntropy Ω B := by
-  have hne : Nonempty (𝔼 → κ) := nonempty_of_norm_eq_one hΩ
-  have hY : Nonempty ({e // e ∉ B} → κ) := hne.map fun x e ↦ x e
+/-- **The factors on `B` of the operators of `𝒰`**: the unitary operators `θ` on `ℓ²(B → κ)` for
+which `(θ ⊗ 1) U₂` or `(θ⁻¹ ⊗ 1) U₂` is in `𝒰` for a unitary operator `U₂` that commutes with the
+operators on `B`. The factor of an operator of `𝒰` is determined up to a phase, and all choices are
+in the set. -/
+def regionFactors (B : Finset 𝔼) (𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) :
+    Set (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)) :=
+  {θ | θ ∈ unitary _ ∧ ∃ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
+    (∀ O ∈ (configNet 𝔼 κ).region B, Commute U₂ O) ∧
+      (ampliation (configSplit κ B) θ * U₂ ∈ 𝒰 ∨ ampliation (configSplit κ B) (star θ) * U₂ ∈ 𝒰)}
+
+theorem star_mem_regionFactors {B : Finset 𝔼} {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} :
+    ∀ θ ∈ regionFactors B 𝒰, star θ ∈ regionFactors B 𝒰 := by
+  rintro θ ⟨hθ, U₂, hU₂, hU₂', h⟩
+  exact ⟨Unitary.star_mem hθ, U₂, hU₂, hU₂', by rw [star_star]; exact h.symm⟩
+
+/-- **The density operator of a common eigenvector of `𝒰` commutes with the factors on `B`.** -/
+theorem commute_densityOperator_of_mem_regionFactors {B : Finset 𝔼}
+    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1)
+    (hfix : ∀ U ∈ 𝒰, ∃ c : ℂ, U Ω = c • Ω) :
+    ∀ θ ∈ regionFactors B 𝒰,
+      Commute θ (LGT.densityOperator fun y ↦ sliceL2 (configSplit κ B) y Ω) := by
   set e := configSplit κ B
-  -- the factors on `B`
-  let 𝒢 : Set (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)) :=
-    {θ | θ ∈ unitary _ ∧ ∃ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
-      (∀ O ∈ (configNet 𝔼 κ).region B, Commute U₂ O) ∧
-        (ampliation e θ * U₂ ∈ 𝒰 ∨ ampliation e (star θ) * U₂ ∈ 𝒰)}
-  have h𝒢 : ∀ θ ∈ 𝒢, star θ ∈ 𝒢 := by
-    rintro θ ⟨hθ, U₂, hU₂, hU₂', h⟩
-    exact ⟨Unitary.star_mem hθ, U₂, hU₂, hU₂', by rw [star_star]; exact h.symm⟩
   have hρ₀ : ∀ θ ∈ unitary (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)),
       ∀ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
       (∀ O ∈ (configNet 𝔼 κ).region B, Commute U₂ O) → ampliation e θ * U₂ ∈ 𝒰 →
@@ -199,29 +201,26 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
       _ = ‖(U₂ * (ampliation e T * ampliation e θ)) Ω‖ := by
           rw [← mul_assoc, ← map_mul, (hU₂' _ (ampliation_mem_region B _)).eq]
       _ = ‖ampliation e T (ampliation e θ Ω)‖ := hiso _ hU₂ _
-  have hρ : ∀ θ ∈ 𝒢, Commute θ (LGT.densityOperator fun y ↦ sliceL2 e y Ω) := by
-    rintro θ ⟨hθ, U₂, hU₂, hU₂', h | h⟩
-    · exact hρ₀ θ hθ U₂ hU₂ hU₂' h
-    · have h1 := hρ₀ _ (Unitary.star_mem hθ) U₂ hU₂ hU₂' h
-      have h2 : IsSelfAdjoint (LGT.densityOperator fun y ↦ sliceL2 e y Ω) :=
-        (LGT.isPositive_densityOperator (hasSum_norm_sliceL2_sq e Ω).summable).isSelfAdjoint
-      have h3 := h1.star_star
-      rwa [star_star, h2.star_eq] at h3
-  refine algebraEntropy_le_entanglementEntropy e hΩ h𝒢 hρ (fun T hT ↦ ?_) fun a ha ↦ ?_
-  · refine ⟨ampliation_mem_region B T, Subalgebra.mem_centralizer_iff ℂ |>.2 fun U hU ↦ ?_⟩
-    obtain ⟨U₁, hU₁, hU₁', U₂, hU₂, hU₂', rfl⟩ := h𝒰 U hU
-    obtain ⟨θ, rfl⟩ := exists_ampliation_eq hU₁
-    have hθ : θ ∈ unitary (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)) := by
-      rw [Unitary.mem_iff] at hU₁' ⊢
-      rw [← map_star, ← map_mul, ← map_mul] at hU₁'
-      exact ⟨ampliation_injective e (hU₁'.1.trans (map_one _).symm),
-        ampliation_injective e (hU₁'.2.trans (map_one _).symm)⟩
-    have h1 : Commute θ T := hT θ ⟨hθ, U₂, hU₂, hU₂', .inl hU⟩
-    exact ((h1.map (ampliation e)).mul_left (hU₂' _ (ampliation_mem_region B T))).eq
-  · obtain ⟨ha, ha'⟩ := ha
-    obtain ⟨T, rfl⟩ := exists_ampliation_eq ha
-    refine ⟨T, ?_, rfl⟩
-    have key : ∀ θ, ∀ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
+  rintro θ ⟨hθ, U₂, hU₂, hU₂', h | h⟩
+  · exact hρ₀ θ hθ U₂ hU₂ hU₂' h
+  · have h1 := hρ₀ _ (Unitary.star_mem hθ) U₂ hU₂ hU₂' h
+    have h2 : IsSelfAdjoint (LGT.densityOperator fun y ↦ sliceL2 e y Ω) :=
+      (LGT.isPositive_densityOperator (hasSum_norm_sliceL2_sq e Ω).summable).isSelfAdjoint
+    have h3 := h1.star_star
+    rwa [star_star, h2.star_eq] at h3
+
+/-- **The invariant operators on `B` are the operators `T ⊗ 1` for which `T` commutes with the
+factors on `B` of the operators of `𝒰`.** -/
+theorem ampliation_mem_invariantAlgebra_iff [Nonempty (𝔼 → κ)] {B : Finset 𝔼}
+    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (h𝒰 : ∀ U ∈ 𝒰, U ∈ productUnitaries B)
+    (T : ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)) :
+    ampliation (configSplit κ B) T ∈ invariantAlgebra B 𝒰 ↔
+      ∀ θ ∈ regionFactors B 𝒰, Commute θ T := by
+  have hY : Nonempty ({e // e ∉ B} → κ) := ‹Nonempty (𝔼 → κ)›.map fun x e ↦ x e
+  set e := configSplit κ B
+  refine ⟨fun ⟨ha, ha'⟩ ↦ ?_, fun hT ↦
+    ⟨ampliation_mem_region B T, Subalgebra.mem_centralizer_iff ℂ |>.2 fun U hU ↦ ?_⟩⟩
+  · have key : ∀ θ, ∀ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
         (∀ O ∈ (configNet 𝔼 κ).region B, Commute U₂ O) → ampliation e θ * U₂ ∈ 𝒰 →
           Commute θ T := by
       intro θ U₂ hU₂ hU₂' hU
@@ -238,6 +237,30 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
       simp only [← mul_assoc, Unitary.mul_star_self_of_mem hθ, one_mul] at h2
       rw [mul_assoc (θ * T), Unitary.star_mul_self_of_mem hθ, mul_one] at h2
       exact h2.symm
+  · obtain ⟨U₁, hU₁, hU₁', U₂, hU₂, hU₂', rfl⟩ := h𝒰 U hU
+    obtain ⟨θ, rfl⟩ := exists_ampliation_eq hU₁
+    have hθ : θ ∈ unitary (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)) := by
+      rw [Unitary.mem_iff] at hU₁' ⊢
+      rw [← map_star, ← map_mul, ← map_mul] at hU₁'
+      exact ⟨ampliation_injective e (hU₁'.1.trans (map_one _).symm),
+        ampliation_injective e (hU₁'.2.trans (map_one _).symm)⟩
+    have h1 : Commute θ T := hT θ ⟨hθ, U₂, hU₂, hU₂', .inl hU⟩
+    exact ((h1.map (ampliation e)).mul_left (hU₂' _ (ampliation_mem_region B T))).eq
+
+/-- **The entropy of the invariant operators of a set of sites is at most the entropy of the set of
+sites.** Let every operator of `𝒰` be a product of a unitary operator on `B` and one that commutes
+with the operators on `B`, and let the unit vector `Ω` be an eigenvector of all of them. Then
+`S(𝒜_B, Ω) ≤ S_B(Ω)` for the algebra `𝒜_B` of the operators on `B` that commute with `𝒰`. -/
+theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
+    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (h𝒰 : ∀ U ∈ 𝒰, U ∈ productUnitaries B)
+    {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) (hfix : ∀ U ∈ 𝒰, ∃ c : ℂ, U Ω = c • Ω) :
+    algebraEntropy (invariantAlgebra B 𝒰) Ω ≤ LGT.BoxEntropy.configEntropy Ω B := by
+  have hne : Nonempty (𝔼 → κ) := nonempty_of_norm_eq_one hΩ
+  refine algebraEntropy_le_entanglementEntropy (configSplit κ B) hΩ star_mem_regionFactors
+    (commute_densityOperator_of_mem_regionFactors hΩ hfix)
+    (fun T ↦ (ampliation_mem_invariantAlgebra_iff h𝒰 T).2) fun a ha ↦ ?_
+  obtain ⟨T, rfl⟩ := exists_ampliation_eq ha.1
+  exact ⟨T, (ampliation_mem_invariantAlgebra_iff h𝒰 T).1 ha, rfl⟩
 
 /-- **The entropy on the algebra of all operators on the sites of `B` is the entropy of `B`.** -/
 theorem algebraEntropy_region_eq (B : Finset 𝔼) {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) :

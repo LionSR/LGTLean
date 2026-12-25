@@ -31,11 +31,11 @@ are the same.
   the gap.
 
 **The infimum.** For compact QED `S(𝒜_B, Ω)` is the entropy of the links
-(`LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq`). For a nonabelian group a bound for the infimum
-`ManyBody.algebraEntropy` is proved; that this infimum is the entropy of the state on the algebra
-`𝒜_B`, with its electric centre, is a proof on paper, see
-`docs/conjectures/area_law_gauge_algebra.md`. All statements are about the square lattice at a fixed
-lattice spacing and not about a continuum limit.
+(`LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq`). For a compact group of matrices the infimum
+`ManyBody.algebraEntropy` is the entropy of the state on the algebra `𝒜_B`, with its electric
+centre (`LGT.YangMills.IsLinkBasis.algebraEntropy_gaugeAlgebra_eq_sectors` in
+`LGTLean/Models/YangMills/GaugeAlgebraSectors.lean`, for the theory without matter). All statements
+are about the square lattice at a fixed lattice spacing and not about a continuum limit.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks TNLean.PEPS

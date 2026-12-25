@@ -71,15 +71,17 @@ a plan of proof on paper: `area_law_log.md`.
 The gap at strong coupling, which is the only hypothesis of the area law: `compact_qed_gap.md` for compact QED and
 `compact_group_gap.md` for a compact gauge group, with the constants of the two proofs.
 
-The area law for the entropy of the gauge-invariant algebra of a region: `area_law_gauge_algebra.md`, in Lean, except for the formula with the sectors of a nonabelian group.
+The area law for the entropy of the gauge-invariant algebra of a region: `area_law_gauge_algebra.md`, in Lean, with the formula for the sectors of the electric centre of a nonabelian group (`LGT.YangMills.IsLinkBasis.algebraEntropy_gaugeAlgebra_eq_sectors`).
 
 The area law of `SU(N)` at strong coupling in any dimension, by the expansion: `area_law_expansion_nonabelian.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`).
 
 The area law of the Wilson loops of the pure gauge theory at strong coupling, for the ground state of the untruncated Hamiltonian: `wilson_loop_area_law.md`, in Lean (`LGT.YangMills.wilsonLoop_area_law_specialUnitary`). It is not the area law of the entropy.
 
+The `ℤ₂` gauge theory in `2 + 1` dimensions with a gap in both phases, an area law of the Wilson loops in one and a perimeter law in the other: `z2_perimeter_law.md`, in Lean (`LGT.Z2.gap_and_wilsonLoops`). A known phenomenon.
+
 PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), with symmetric tensors as a corollary.
 
-The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The search that led to it: `link_model_candidates.md`.
+The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 
 ## Candidates
 

@@ -12,7 +12,8 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|
 | `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
 | the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
-| the same from a gap on the functions invariant under a local symmetry, with exponentially small probabilities of large heights as a hypothesis | `LGT.LocalCutoff.exists_configEntropy_le_of_groundState` |
+| the same from a gap on the functions invariant under a local symmetry, with every height at most a constant with probability `3/4` as a hypothesis | `LGT.LocalCutoff.exists_configEntropy_le_of_height_le` |
+| a compact matrix group with commuting matter at every coupling, from a gap on the gauge-invariant states and a bound of the electric energy of every link with probability `3/4` | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` |
 | PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
 | the same with a tensor on every vertex and link and every tensor symmetric under the group | `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap` |
 | the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
@@ -68,7 +69,7 @@ specific heat see `area_law_result.md`.
   the constant function. So `Ω` is the ground state of the ordinary open `L × L` lattice with its `(L-1)²` plaquettes, times `2L` links without flux.
 - **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. The same bounds are proved for
   the algebra of the gauge-invariant operators of the region, as an infimum over complete measurements by its minimal projections (`LGTLean/Examples/GaugeAlgebraAreaLaw.lean`). For `U(1)` this is proved to be the
-  same number; for a nonabelian group its identification with the entropy of the state on the algebra is on paper (`area_law_gauge_algebra.md`).
+  same number. For the gauge field of a compact group of matrices the infimum is proved to be the entropy of the state on the algebra with its electric centre, and the difference to be `∑ p_k log d_k` (`area_law_gauge_algebra.md`).
 - **Fermions**: at strong coupling and with a large mass the gap on the gauge-invariant states and the area law are proved for a group with a central element that acts as the fermion parity
   (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `area_law_matter.md`), with `SU(N)`, `N` even, and `U(N)` as explicit cases (`LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary`). In the same cases the ground state is within `3/(2 (L + 1))` of a gauge-invariant **fermionic** projected entangled pair state with bond spaces of dimension at most `A (L + 1)^w` (`exists_hasFermionicPEPS_specialUnitary`, `exists_hasFermionicPEPS_unitary`). Fermions with odd `N` for `SU(N)`, such as `SU(3)`, are not covered.
 - **Not covered**: a proof of the gap at weak coupling, the continuum limit, the implication from a gap in three space dimensions, light matter.

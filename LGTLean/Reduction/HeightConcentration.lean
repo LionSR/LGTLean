@@ -492,24 +492,34 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
     _ = _ := by rw [mul_pow, ← Real.exp_natCast_mul]; push_cast; ring_nf
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
+/-- **Markov's inequality** for a function `w ≥ 0` of the state of the site `e`: if its mean is at
+most `ε`, the states with `w ≥ 4 ε` have a probability of at most `1/4`. -/
+theorem norm_cut_sq_le_of_mean_energy {w : κ → ℝ} {Ω : ConfigL2 𝔼 κ} {ε : ℝ}
+    (hε : 0 < ε) (hw : ∀ l, 0 ≤ w l) (e : 𝔼) (hsum : Summable fun k ↦ w (k e) * ‖Ω k‖ ^ 2)
+    (hmean : ∑' k, w (k e) * ‖Ω k‖ ^ 2 ≤ ε) {B : Set κ}
+    (hB : ∀ l ∈ B, 4 * ε ≤ w l) :
+    ‖cut {k : 𝔼 → κ | k e ∈ B} Ω‖ ^ 2 ≤ 1 / 4 := by
+  have h1 : 4 * ε * ‖cut {k : 𝔼 → κ | k e ∈ B} Ω‖ ^ 2 ≤ ε := by
+    refine le_trans ?_ hmean
+    rw [← tsum_norm_sq, ← tsum_mul_left]
+    refine Summable.tsum_le_tsum (fun k ↦ ?_) ((summable_norm_sq _).mul_left _) hsum
+    by_cases hk : k e ∈ B
+    · rw [cut_apply_of_mem (show k ∈ {k : 𝔼 → κ | k e ∈ B} from hk)]
+      exact mul_le_mul_of_nonneg_right (hB _ hk) (sq_nonneg _)
+    · rw [cut_apply_of_notMem (show k ∉ {k : 𝔼 → κ | k e ∈ B} from hk), norm_zero]
+      have := mul_nonneg (hw (k e)) (sq_nonneg ‖Ω k‖)
+      simpa using this
+  nlinarith
+
+omit [Fintype 𝔼] [DecidableEq 𝔼] in
 /-- **A bound of the mean energy of a site bounds where its height is concentrated**: if
 `⟨u_e⟩ ≤ ε` and `u_e ≥ 4 ε > 0` on the heights above `m`, then the height exceeds `m` with
 probability at most `1/4`. -/
 theorem norm_cut_height_sq_le_of_mean_energy {f : κ → ℕ} {w : κ → ℝ} {Ω : ConfigL2 𝔼 κ} {ε : ℝ}
     (hε : 0 < ε) (hw : ∀ l, 0 ≤ w l) (e : 𝔼) (hsum : Summable fun k ↦ w (k e) * ‖Ω k‖ ^ 2)
     (hmean : ∑' k, w (k e) * ‖Ω k‖ ^ 2 ≤ ε) {m : ℕ} (hm : ∀ l, m < f l → 4 * ε ≤ w l) :
-    ‖cut {k : 𝔼 → κ | m < f (k e)} Ω‖ ^ 2 ≤ 1 / 4 := by
-  have h1 : 4 * ε * ‖cut {k : 𝔼 → κ | m < f (k e)} Ω‖ ^ 2 ≤ ε := by
-    refine le_trans ?_ hmean
-    rw [← tsum_norm_sq, ← tsum_mul_left]
-    refine Summable.tsum_le_tsum (fun k ↦ ?_) ((summable_norm_sq _).mul_left _) hsum
-    by_cases hk : m < f (k e)
-    · rw [cut_apply_of_mem (show k ∈ {k : 𝔼 → κ | m < f (k e)} from hk)]
-      exact mul_le_mul_of_nonneg_right (hm _ hk) (sq_nonneg _)
-    · rw [cut_apply_of_notMem (show k ∉ {k : 𝔼 → κ | m < f (k e)} from hk), norm_zero]
-      have := mul_nonneg (hw (k e)) (sq_nonneg ‖Ω k‖)
-      simpa using this
-  nlinarith
+    ‖cut {k : 𝔼 → κ | m < f (k e)} Ω‖ ^ 2 ≤ 1 / 4 :=
+  norm_cut_sq_le_of_mean_energy hε hw e hsum hmean (B := {l | m < f l}) hm
 
 end Concentration
 

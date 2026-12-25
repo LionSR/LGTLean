@@ -157,8 +157,8 @@ structure IsMassive (bm : Module.Basis m ℂ Mm) (matter : Vertex L → Matter D
 the heights by at most one. A term acts on at most `k` sites, at most `d` terms act at a site, and
 the positions of the sites of a term are within distance `R`. The theorems of this file on the gap
 and the entropy use these properties of the plaquettes and the hopping terms only. -/
-structure IsCloseTerms (f : κ → ℕ) (S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L))
-    (X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
+structure IsCloseTerms {P : Type*} [Fintype P] (f : κ → ℕ) (S : P → Finset (Link L ⊕ Vertex L))
+    (X X' : P → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
     (N N' k d R : ℕ) : Prop where
   /-- The terms are made of operators on single sites. -/
   isSiteTerm : ∀ p, IsSiteTerm (fun x : κ × m ↦ f x.1) (S p) (X p) (X' p) N N'
@@ -301,19 +301,12 @@ theorem isSiteTerm_termEnd {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (l
     (hM : ∀ x, IsUnitaryMatter bm (matter x)) (p : Corner L ⊕ Link L) :
     IsSiteTerm (fun x : κ × m ↦ f x.1) (termSites p) (termEnd b bm matter p)
       (termEndAdjoint b bm matter p) (Fintype.card n) (termProducts (Fintype.card n)) := by
-  have hmono : ∀ {S : Finset (Link L ⊕ Vertex L)} {X X' : Module.End ℂ
-      ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {N N' : ℕ}, N ≤ N' →
-      IsSiteTerm (fun x : κ × m ↦ f x.1) S X X' (Fintype.card n) N →
-        IsSiteTerm (fun x : κ × m ↦ f x.1) S X X' (Fintype.card n) N' := fun hN h ↦
-    { h with
-      products := h.products.mono subset_rfl hN
-      products_adjoint := h.products_adjoint.mono subset_rfl hN }
   rcases p with p | e
   · have h1 := isSiteTerm_wilsonLoop (bm := bm) (matter := matter) hf (plaquette p)
       (nodup_map_fst_steps_plaquette p)
     rw [length_plaquette] at h1
-    exact hmono (le_max_left _ _) h1
-  · exact hmono (le_max_right _ _) (isSiteTerm_hopping hf hM e (src_ne_dst e))
+    exact h1.mono le_rfl (le_max_left _ _)
+  · exact (isSiteTerm_hopping hf hM e (src_ne_dst e)).mono le_rfl (le_max_right _ _)
 
 /-- The plaquettes and the hopping terms act on at most four sites within distance two, and at most
 four of them act at a site. -/
@@ -375,48 +368,55 @@ theorem IsMassive.electricWeight_mem (ha₁ : a₀ ≤ a₁) (s : Link L ⊕ Ver
   rcases s with e | x
   exacts [⟨h.le_electric e, h.electric_le e⟩, ⟨le_rfl, ha₁⟩]
 
-/-- **The gauge theory with massive matter is a planar Hamiltonian**, with bounds that do not depend
-on the size of the lattice. The terms are any terms that are close (`IsCloseTerms`). -/
-theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
-    (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ₀ : 0 ≤ Δ₀) (hM₁ : Δ₀ ≤ M₁)
-    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R)
+omit h [DecidableEq n] in
+/-- **A gauge theory with matter is a planar Hamiltonian**, with bounds that do not depend on the
+size of the lattice: the electric energy `w_s ev(k)` of a site with `a₀ ≤ w_s ≤ a₁`, an energy
+`0 ≤ r_s ≤ M₁` of the matter factor that vanishes at `μ₀`, and any terms that are close
+(`IsCloseTerms`), with coefficients of at most `B`. -/
+theorem isPlanarHamiltonian_of_isCloseTerms [Fintype m] {N₀ : ℕ} {P : Type*} [Fintype P]
+    {S : P → Finset (Link L ⊕ Vertex L)}
+    {X X' : P → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {z : P → ℂ}
+    {w : Link L ⊕ Vertex L → ℝ} {r : Link L ⊕ Vertex L → m → ℝ}
+    (hw : ∀ s, a₀ ≤ w s ∧ w s ≤ a₁) (hr : ∀ s ν, 0 ≤ r s ν ∧ r s ν ≤ M₁) (hr0 : ∀ s, r s μ₀ = 0)
+    (hz : ∀ p, ‖z p‖ ≤ B) (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
+    (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hM₁ : 0 ≤ M₁)
+    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' N₀ N' k d R)
     (hZ : ∀ s : Finset κ, ∑ k ∈ s, Real.exp (-(a₀ * ev k)) ≤ Z) :
-    IsPlanarHamiltonian (matterBounds (Fintype.card n) (Fintype.card m) d R hC ha₀ ha₁ hB
-        (hΔ₀.trans hM₁) Z) (sitePos (L := L)) (couplingTerm X X' β t) S
-      (fun x : κ × m ↦ casimirHeight C (ev x.1)) (siteWeight ev a a₀ Δ₀ μ₀ M) (o, μ₀) where
-  toIsLocalInteraction := isLocalInteraction_hermitianTerm hX.isSiteTerm h.norm_le hX.degree_le
+    IsPlanarHamiltonian (matterBounds N₀ (Fintype.card m) d R hC ha₀ ha₁ hB hM₁ Z)
+      (sitePos (L := L)) (fun p ↦ hermitianTerm (z p) (X p) (X' p)) S
+      (fun x : κ × m ↦ casimirHeight C (ev x.1)) (fun s x ↦ w s * ev x.1 + r s x.2) (o, μ₀) where
+  toIsLocalInteraction := isLocalInteraction_hermitianTerm hX.isSiteTerm hz hX.degree_le
   card_pos_le := card_sitePos_le
   edist_le := hX.edist_le
   energy_nonneg s x := add_nonneg
-    (mul_nonneg (ha₀.le.trans (h.electricWeight_mem ha₁ s).1) (hev _))
-      (h.matterWeight_mem hΔ₀ hM₁ s _).1
+    (mul_nonneg (ha₀.le.trans (hw s).1) (hev _))
+      (hr s _).1
   energy_vacuum s := by
-    rw [siteWeight, hev0, mul_zero, (h.matterWeight_mem hΔ₀ hM₁ s μ₀).2.2.2, add_zero]
-  growth_le s x := (mul_sq_le_of_casimirHeight hC ha₀.le (h.electricWeight_mem ha₁ s).1
-    (hev x.1)).trans (le_add_of_nonneg_right (h.matterWeight_mem hΔ₀ hM₁ s _).1)
+    rw [hev0, mul_zero, hr0 s, add_zero]
+  growth_le s x := (mul_sq_le_of_casimirHeight hC ha₀.le (hw s).1
+    (hev x.1)).trans (le_add_of_nonneg_right (hr s _).1)
   energy_le s x := by
     have h1 : ev x.1 ≤ C * (casimirHeight C (ev x.1) : ℝ) ^ 2 := (casimirHeight_le_iff hC).1 le_rfl
     have h2 : (0 : ℝ) ≤ casimirHeight C (ev x.1) := Nat.cast_nonneg _
     have h3 : 0 ≤ a₁ := ha₀.le.trans ha₁
-    have h4 := hΔ₀.trans hM₁
     have h5 : (1 : ℝ) ≤ (1 + (casimirHeight C (ev x.1) : ℝ)) ^ 2 := one_le_pow₀ (by linarith)
     have h6 : (casimirHeight C (ev x.1) : ℝ) ^ 2 ≤ (1 + (casimirHeight C (ev x.1) : ℝ)) ^ 2 :=
       pow_le_pow_left₀ h2 (by linarith) 2
-    calc siteWeight ev a a₀ Δ₀ μ₀ M s x ≤
+    calc w s * ev x.1 + r s x.2 ≤
           a₁ * (C * (casimirHeight C (ev x.1) : ℝ) ^ 2) + M₁ :=
-          add_le_add (mul_le_mul (h.electricWeight_mem ha₁ s).2 h1 (hev _) h3)
-            (h.matterWeight_mem hΔ₀ hM₁ s _).2.1
+          add_le_add (mul_le_mul (hw s).2 h1 (hev _) h3)
+            (hr s _).2
       _ ≤ a₁ * (C * (1 + (casimirHeight C (ev x.1) : ℝ)) ^ 2) +
           M₁ * (1 + (casimirHeight C (ev x.1) : ℝ)) ^ 2 :=
-          add_le_add (by gcongr) (le_mul_of_one_le_right h4 h5)
+          add_le_add (by gcongr) (le_mul_of_one_le_right hM₁ h5)
       _ = _ := by simp only [matterBounds]; ring
   sum_exp_le s S := by
     classical
-    have h1 : ∀ x ∈ S, Real.exp (-(1 * siteWeight ev a a₀ Δ₀ μ₀ M s x)) ≤
+    have h1 : ∀ x ∈ S, Real.exp (-(1 * (w s * ev x.1 + r s x.2))) ≤
         Real.exp (-(a₀ * ev x.1)) := fun x _ ↦ Real.exp_le_exp.2 (neg_le_neg (by
       rw [one_mul]
-      exact (mul_le_mul_of_nonneg_right (h.electricWeight_mem ha₁ s).1 (hev _)).trans
-        (le_add_of_nonneg_right (h.matterWeight_mem hΔ₀ hM₁ s _).1)))
+      exact (mul_le_mul_of_nonneg_right (hw s).1 (hev _)).trans
+        (le_add_of_nonneg_right (hr s _).1)))
     refine (Finset.sum_le_sum h1).trans ?_
     refine (Finset.sum_le_sum_of_subset_of_nonneg (t := S.image Prod.fst ×ˢ Finset.univ)
       (fun x hx ↦ Finset.mem_product.2 ⟨Finset.mem_image_of_mem _ hx, Finset.mem_univ _⟩)
@@ -425,6 +425,20 @@ theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     rw [← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (hZ _) (Nat.cast_nonneg _)
+
+/-- **The gauge theory with massive matter is a planar Hamiltonian**, with bounds that do not depend
+on the size of the lattice. The terms are any terms that are close (`IsCloseTerms`). -/
+theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
+    (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ₀ : 0 ≤ Δ₀) (hM₁ : Δ₀ ≤ M₁)
+    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R)
+    (hZ : ∀ s : Finset κ, ∑ k ∈ s, Real.exp (-(a₀ * ev k)) ≤ Z) :
+    IsPlanarHamiltonian (matterBounds (Fintype.card n) (Fintype.card m) d R hC ha₀ ha₁ hB
+        (hΔ₀.trans hM₁) Z) (sitePos (L := L)) (couplingTerm X X' β t) S
+      (fun x : κ × m ↦ casimirHeight C (ev x.1)) (siteWeight ev a a₀ Δ₀ μ₀ M) (o, μ₀) :=
+  isPlanarHamiltonian_of_isCloseTerms (h.electricWeight_mem ha₁)
+    (fun s ν ↦ ⟨(h.matterWeight_mem hΔ₀ hM₁ s ν).1, (h.matterWeight_mem hΔ₀ hM₁ s ν).2.1⟩)
+    (fun s ↦ (h.matterWeight_mem hΔ₀ hM₁ s μ₀).2.2.2) h.norm_le hev hev0 hC ha₀ ha₁ hB
+    (hΔ₀.trans hM₁) hX hZ
 
 /-- **The condition of weak coupling of the sites.** -/
 theorem IsMassive.isWeakCoupling {f : κ → ℕ} (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R)
