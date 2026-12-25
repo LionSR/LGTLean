@@ -32,16 +32,18 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
 
 /-- A solution of the cluster equation dresses the vacuum. -/
 theorem IsClusterSolution.isDressing {Ψ : Interaction X S} {T : Config X → ℂ}
-    (hT : IsClusterSolution o ε Ψ p T k) (h : IsWeakPerturbationIn o p ε Ψ Δ v k d) :
-    IsDressing o (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian)
+    (hT : IsClusterSolution o ε Ψ p T k)
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Ψ.term Δ v k d) :
+    IsDressing (.trivial o) (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian)
       (Δ - 2 * Real.exp 1 * v * d) T (dressedEnergy o Ψ T) :=
-  h.isDressing_of_cluster hT.apply_vacuum hT.siteNorm_le hT.eq
+  h.isDressing_of_cluster (ExchangeFactor.isCentralFun_trivial T) hT.apply_vacuum hT.siteNorm_le
+    hT.eq
 
 /-- The dressed vacuum of a dressing, without charges. -/
 theorem IsDressing.isDressedVacuum {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
-    {T : Config X → ℂ} {E₀ : ℂ} (hT : IsDressing o H δ T E₀) :
+    {T : Config X → ℂ} {E₀ : ℂ} (hT : IsDressing (.trivial o) H δ T E₀) :
     IsDressedVacuum o H δ (fun _ ↦ (0 : ℤ)) E₀
-      (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))) where
+      (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o))) where
   mulVec_eq := hT.mulVec_eq
   apply_vacuum := by rw [hT.apply_vacuum, ket_apply, ite_eq_left rfl]
   neutral _ hx := absurd rfl hx
@@ -56,7 +58,8 @@ theorem IsDressing.isDressedVacuum {H : Matrix (Config X) (Config X) ℂ} {δ : 
 /-- **The unit ground vector** `χ` of a weakly perturbed product vacuum with a Hermitian
 Hamiltonian: its expectation values are those of the dressing, and the Hamiltonian is at least
 `E + δ` on its orthogonal complement. -/
-theorem IsWeakPerturbationIn.exists_unit_groundVector (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.exists_unit_groundVector
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
     {c : ι → ℂ} (hc : ‖c‖ < 1)
     (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian).IsHermitian) :
     ∃ (E₀ : ℝ) (χ : Config X → ℂ), ‖WithLp.toLp 2 χ‖ = 1 ∧
@@ -73,7 +76,7 @@ theorem IsWeakPerturbationIn.exists_unit_groundVector (h : IsWeakPerturbationIn 
   have hO := hT.expectation_eq_of_isHermitian hw hH
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian with hHdef
   set δ := Δ - 2 * Real.exp 1 * v * d with hδ
-  set ψ := WithLp.ofLp (NormedSpace.exp (creation o (dressing o ε Φ c)) (ket o)) with hψ
+  set ψ := WithLp.ofLp (NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o)) with hψ
   set E₀ := dressedEnergy o (coupled Φ c) (dressing o ε Φ c) with hE₀
   have hE := hD.ofReal_re hH
   have hψ0 : ‖WithLp.toLp 2 ψ‖ ≠ 0 := norm_ne_zero_iff.2 fun h0 ↦
@@ -123,7 +126,8 @@ theorem IsWeakPerturbationIn.exists_unit_groundVector (h : IsWeakPerturbationIn 
 
 /-- **A symmetry that fixes the vacuum has expectation value one**: a matrix `W` that commutes with
 the Hamiltonian and has the matrix elements `⟨o|W|y⟩ = δ_{o y}`. -/
-theorem IsWeakPerturbationIn.vacuumExpectation_eq_one (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.vacuumExpectation_eq_one
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
     {c : ι → ℂ} (hc : ‖c‖ < 1)
     (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian).IsHermitian)
     {W : Matrix (Config X) (Config X) ℂ}
@@ -133,7 +137,7 @@ theorem IsWeakPerturbationIn.vacuumExpectation_eq_one (h : IsWeakPerturbationIn 
   have hw := h.withCouplings hc.le
   have hD := (hT.isDressing hw).isDressedVacuum
   have hO := hT.expectation_eq_of_isHermitian hw hH W
-  set ψ := WithLp.ofLp (NormedSpace.exp (creation o (dressing o ε Φ c)) (ket o)) with hψ
+  set ψ := WithLp.ofLp (NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o)) with hψ
   have h1 := hD.eq_smul (W *ᵥ ψ) (by
     rw [Matrix.mulVec_mulVec, ← hW.eq, ← Matrix.mulVec_mulVec, hD.mulVec_eq, Matrix.mulVec_smul])
   have h2 : (W *ᵥ ψ) o = 1 := by

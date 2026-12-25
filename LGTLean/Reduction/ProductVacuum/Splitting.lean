@@ -44,6 +44,8 @@ namespace LGT
 
 namespace ProductVacuum
 
+open ExchangeFactor
+
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] (o : Config X) {ι : Type*} [Fintype ι] {S : ι → Finset E}
   {ε : ∀ e, X e → ℝ} {Φ Ψ : Interaction X S} {Δ v : ℝ} {k d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -63,8 +65,8 @@ def excitedAt (e : E) : L1 (Config X) →L[ℂ] L1 (Config X) :=
   diag fun x ↦ if x e ≠ o e then 1 else 0
 
 theorem commute_creation_excitedAt {e : E} (hT : ∀ x, T x ≠ 0 → x e = o e) :
-    Commute (creation o T) (excitedAt o e) :=
-  commute_creation_diag o fun x hx y _ ↦ by simp [join, hT x hx]
+    Commute (creation (.trivial o) T) (excitedAt o e) :=
+  commute_creation_diag (.trivial o) fun x hx y _ ↦ by simp [join, hT x hx]
 
 theorem commute_ofMatrix_excitedAt {O : Matrix (Config X) (Config X) ℂ} {s : Finset E}
     (hO : O ∈ supportedOperators X s) {e : E} (he : e ∉ s) :
@@ -161,8 +163,8 @@ outside `A`, when `T` connects no site of `A` with a site outside. -/
 theorem commute_conjExp_excitedAt (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
     {O : Matrix (Config X) (Config X) ℂ} {s : Finset E} (hO : O ∈ supportedOperators X s)
     (hs : s ⊆ A) {e : E} (he : e ∉ A) :
-    Commute (conjExp (creation o T) (ofMatrix O)) (excitedAt o e) := by
-  rw [conjExp_creation_eq o hO]
+    Commute (conjExp (creation (.trivial o) T) (ofMatrix O)) (excitedAt o e) := by
+  rw [conjExp_creation_trivial_eq hO _]
   refine commute_conjExp (commute_creation_excitedAt o fun x hx ↦ ?_)
     (commute_ofMatrix_excitedAt o hO fun h ↦ he (hs h))
   rw [near_apply] at hx
@@ -178,8 +180,9 @@ theorem conjExp_eq_of_eqOn (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ exci
     (hT' : ∀ x, T' x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
     (h : ∀ x, excited o x ⊆ A → T x = T' x) {O : Matrix (Config X) (Config X) ℂ} {s : Finset E}
     (hO : O ∈ supportedOperators X s) (hs : s ⊆ A) :
-    conjExp (creation o T) (ofMatrix O) = conjExp (creation o T') (ofMatrix O) := by
-  rw [conjExp_creation_eq o hO, conjExp_creation_eq o hO T']
+    conjExp (creation (.trivial o) T) (ofMatrix O) =
+      conjExp (creation (.trivial o) T') (ofMatrix O) := by
+  rw [conjExp_creation_trivial_eq hO _, conjExp_creation_trivial_eq hO T']
   congr 2
   funext x
   rw [near_apply, near_apply]
@@ -195,7 +198,7 @@ theorem conjExp_eq_of_eqOn (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ exci
 /-- The image of the vacuum under the conjugate of an operator on `s ⊆ A` is excited in `A` only. -/
 theorem conjExp_vacuum_mem (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
     {O : Matrix (Config X) (Config X) ℂ} {s : Finset E} (hO : O ∈ supportedOperators X s)
-    (hs : s ⊆ A) : conjExp (creation o T) (ofMatrix O) (ket o) ∈ regionVectors o A :=
+    (hs : s ⊆ A) : conjExp (creation (.trivial o) T) (ofMatrix O) (ket o) ∈ regionVectors o A :=
   apply_mem_regionVectors (fun _ he ↦ commute_conjExp_excitedAt hT hO hs he) ket_mem_regionVectors
 
 /-- Couplings between `A` and its complement vanish. -/
@@ -227,9 +230,10 @@ private theorem clusterIterate_eqOn (hε : energy ε o = 0) {c c' : ι → ℂ} 
     rw [clusterIterate_succ, clusterIterate_succ, clusterStep_coupled, clusterStep_coupled]
     by_cases hxo : x = o
     · rw [hxo, hε, Complex.ofReal_zero, div_zero, div_zero]
-    suffices hsum : ∀ i, c i * conjExp (creation o (clusterIterate o ε Φ n c))
+    suffices hsum : ∀ i, c i * conjExp (creation (.trivial o) (clusterIterate o ε Φ n c))
         (ofMatrix (Φ.term i)) (ket o) x = c' i *
-          conjExp (creation o (clusterIterate o ε Φ n c')) (ofMatrix (Φ.term i)) (ket o) x by
+          conjExp (creation (.trivial o) (clusterIterate o ε Φ n c')) (ofMatrix (Φ.term i)) (ket o)
+            x by
       rw [Finset.sum_congr rfl fun i _ ↦ hsum i]
     intro i
     by_cases hi : S i ⊆ A
@@ -237,7 +241,8 @@ private theorem clusterIterate_eqOn (hε : energy ε o = 0) {c c' : ι → ℂ} 
         (Φ.mem i) hi]
     · -- A term outside `A` does not excite sites in `A` only.
       have key : ∀ {c : ι → ℂ}, SplitsAt S c A → c i *
-          conjExp (creation o (clusterIterate o ε Φ n c)) (ofMatrix (Φ.term i)) (ket o) x = 0 := by
+          conjExp (creation (.trivial o) (clusterIterate o ε Φ n c)) (ofMatrix (Φ.term i)) (ket o)
+            x = 0 := by
         intro c hc
         by_contra h0
         have h1 := conjExp_vacuum_mem (A := Aᶜ) (fun y hy ↦ by
@@ -250,7 +255,8 @@ private theorem clusterIterate_eqOn (hε : energy ε o = 0) {c c' : ι → ℂ} 
 namespace IsWeakPerturbationIn
 
 /-- **The dressing splits with the terms.** -/
-theorem isSplit_dressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc1 : ‖c‖ < 1)
+theorem isSplit_dressing (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
+    (hc1 : ‖c‖ < 1)
     (hc : SplitsAt S c A) : IsSplit o (coupled Φ c) (dressing o ε Φ c) A where
   term i hi := hc i fun h0 ↦ hi (by rw [coupled_term, h0, zero_smul])
   dressing x hx := by
@@ -260,7 +266,8 @@ theorem isSplit_dressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι �
       hx' (clusterIterate_split hc n x h0)).symm
 
 /-- The dressing in `A` depends on the terms in `A` only. -/
-theorem dressing_eqOn (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c c' : ι → ℂ} (hc1 : ‖c‖ < 1)
+theorem dressing_eqOn (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c c' : ι → ℂ}
+    (hc1 : ‖c‖ < 1)
     (hc1' : ‖c'‖ < 1) (hc : SplitsAt S c A) (hc' : SplitsAt S c' A)
     (hcc : ∀ i, S i ⊆ A → c i = c' i) (x : Config X) (hx : excited o x ⊆ A) :
     dressing o ε Φ c x = dressing o ε Φ c' x :=
@@ -320,26 +327,28 @@ theorem sub_regionHam_mem (h : ∀ i, Ψ.term i ≠ 0 → S i ⊆ A ∨ S i ⊆ 
 variable (o ε Ψ T A) in
 /-- The conjugate `K_A` of the Hamiltonian of the region `A`. -/
 def undressedRegion : L1 (Config X) →L[ℂ] L1 (Config X) :=
-  conjExp (creation o T) (ofMatrix (regionHam ε Ψ A))
+  conjExp (creation (.trivial o) T) (ofMatrix (regionHam ε Ψ A))
 
 section Split
 
 variable (hs : IsSplit o Ψ T A) (hT : IsClusterSolution o ε Ψ p T k)
-  (h : IsWeakPerturbationIn o p ε Ψ Δ v k d)
+  (h : IsWeakPerturbationIn (.trivial o) p ε S Ψ.term Δ v k d)
 
 omit [Fintype ι] in
 /-- The conjugate of an operator on `A` commutes with the creation of excitations outside `A`. -/
 theorem commute_conjExp_creation_compl {O : Matrix (Config X) (Config X) ℂ}
     (hO : O ∈ supportedOperators X A) {g : L1 (Config X)} (hg : g ∈ regionVectors o Aᶜ) :
-    Commute (conjExp (creation o T) (ofMatrix O)) (creation o (WithLp.ofLp g)) :=
-  commute_conjExp (commute_creation o _ _) (commute_creation_ofMatrix o hO fun x hx e he ↦ by
+    Commute (conjExp (creation (.trivial o) T) (ofMatrix O))
+      (creation (.trivial o) (WithLp.ofLp g)) :=
+  commute_conjExp (commute_creation (isCentralFun_trivial _) _)
+    ((isLocal_of_mem_supportedOperators hO).commute_creation fun x hx e he ↦ by
     by_contra h'
     exact Finset.mem_compl.1 (hg x hx ((mem_excited o).2 h')) he).symm
 
 theorem creation_vacuum (g : L1 (Config X)) :
-    creation o (WithLp.ofLp g) (ket o) = g := by
+    creation (.trivial o) (WithLp.ofLp g) (ket o) = g := by
   ext x
-  exact creation_vacuum_apply o _ x
+  exact creation_vacuum_apply (.trivial o) _ x
 
 include hs hT h in
 /-- On the functions excited in `A` only, `K - E₀ = K_A - e_A`, where `K_A |o⟩ = e_A |o⟩`. -/
@@ -347,7 +356,7 @@ theorem undressed_apply_of_mem {g : L1 (Config X)} (hg : g ∈ regionVectors o A
     undressedRegion o ε Ψ T A (ket o) = undressedRegion o ε Ψ T A (ket o) o • ket o ∧
     undressed o ε Ψ T g - dressedEnergy o Ψ T • g =
       undressedRegion o ε Ψ T A g - undressedRegion o ε Ψ T A (ket o) o • g := by
-  set K' := conjExp (creation o T) (ofMatrix
+  set K' := conjExp (creation (.trivial o) T) (ofMatrix
     (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian - regionHam ε Ψ A)) with hK'
   have hsum : undressed o ε Ψ T = undressedRegion o ε Ψ T A + K' := by
     rw [undressed, undressedRegion, hK', ← conjExp_add, ← ofMatrix_add, add_sub_cancel,
@@ -366,7 +375,7 @@ theorem undressed_apply_of_mem {g : L1 (Config X)} (hg : g ∈ regionVectors o A
   have h4 : K' (ket o) = (dressedEnergy o Ψ T - undressedRegion o ε Ψ T A (ket o) o) • ket o := by
     rw [sub_smul, ← h3, ← hvac, add_sub_cancel_left]
   have h5 : K' g = (dressedEnergy o Ψ T - undressedRegion o ε Ψ T A (ket o) o) • g := by
-    have h6 : Commute K' (creation o (WithLp.ofLp g)) :=
+    have h6 : Commute K' (creation (.trivial o) (WithLp.ofLp g)) :=
       commute_conjExp_creation_compl (sub_regionHam_mem hs.term) (by rwa [compl_compl])
     conv_lhs => rw [← creation_vacuum (o := o) g]
     rw [← mul_apply_eq_comp, h6.eq, mul_apply_eq_comp, h4, map_smul, creation_vacuum]
@@ -427,15 +436,16 @@ include hs hT h in
 `f` excited in `A` only and `g` excited outside `A` only. -/
 theorem vacuumFunctional_creation {f g : L1 (Config X)} (hf : f ∈ regionVectors o A)
     (hg : g ∈ regionVectors o Aᶜ) :
-    vacuumFunctional o ε Ψ T (creation o (WithLp.ofLp g) f) =
+    vacuumFunctional o ε Ψ T (creation (.trivial o) (WithLp.ofLp g) f) =
       vacuumFunctional o ε Ψ T g * vacuumFunctional o ε Ψ T f := by
-  have hcomm : Commute (undressedRegion o ε Ψ T A) (creation o (WithLp.ofLp g)) :=
+  have hcomm : Commute (undressedRegion o ε Ψ T A) (creation (.trivial o) (WithLp.ofLp g)) :=
     commute_conjExp_creation_compl regionHam_mem hg
   refine hT.eq_smul_vacuumFunctional h (L := regionVectors o A)
     (l := (vacuumFunctional o ε Ψ T : L1 (Config X) →ₗ[ℂ] ℂ) ∘ₗ
-      (creation o (WithLp.ofLp g) : L1 (Config X) →ₗ[ℂ] L1 (Config X)))
+      (creation (.trivial o) (WithLp.ofLp g) : L1 (Config X) →ₗ[ℂ] L1 (Config X)))
     (fun f hf ↦ (excitationOp_apply_of_mem hs hT h hf).2) (fun f hf ↦ ?_) hf
-  change vacuumFunctional o ε Ψ T (creation o (WithLp.ofLp g) (excitationOp o ε Ψ T f)) = _
+  change vacuumFunctional o ε Ψ T
+    (creation (.trivial o) (WithLp.ofLp g) (excitationOp o ε Ψ T f)) = _
   rw [(excitationOp_apply_of_mem hs hT h hf).1, map_add, map_sub, map_smul, map_smul, map_add,
     map_sub, map_smul, map_smul, ← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp,
     vacuumFunctional_undressedRegion hs hT h, creation_vacuum]
@@ -447,7 +457,8 @@ namespace IsWeakPerturbationIn
 
 /-- **The expectation values in `A` depend on the terms in `A` only**, when no term connects `A`
 with its complement. -/
-theorem expectation_eq_of_isSplit (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c c' : ι → ℂ}
+theorem expectation_eq_of_isSplit (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c c' : ι → ℂ}
     (hc1 : ‖c‖ < 1) (hc1' : ‖c'‖ < 1) (hc : SplitsAt S c A) (hc' : SplitsAt S c' A)
     (hcc : ∀ i, S i ⊆ A → c i = c' i) {O : Matrix (Config X) (Config X) ℂ}
     (hO : O ∈ supportedOperators X A) :
@@ -484,7 +495,8 @@ theorem expectation_eq_of_isSplit (h : IsWeakPerturbationIn o p ε Φ Δ v k d) 
 
 /-- **Regions without interaction are uncorrelated**: `⟨O₁ O₂⟩ = ⟨O₁⟩ ⟨O₂⟩` for `O₁` on `A` and `O₂`
 outside `A`, when no term connects `A` with its complement. -/
-theorem expectation_mul_of_isSplit (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ}
+theorem expectation_mul_of_isSplit (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c : ι → ℂ}
     (hc1 : ‖c‖ < 1) (hc : SplitsAt S c A) {O₁ O₂ : Matrix (Config X) (Config X) ℂ}
     (hO₁ : O₁ ∈ supportedOperators X A) (hO₂ : O₂ ∈ supportedOperators X Aᶜ) :
     expectation o ε (coupled Φ c) (dressing o ε Φ c) (O₁ * O₂) =
@@ -495,7 +507,8 @@ theorem expectation_mul_of_isSplit (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
   have h2 := conjExp_vacuum_mem hs.compl.dressing hO₂ subset_rfl
   have h3 := commute_conjExp_creation_compl (T := dressing o ε Φ c) hO₁ h2
   rw [expectation, ofMatrix_mul, conjExp_mul, mul_apply_eq_comp,
-    ← creation_vacuum (o := o) (conjExp (creation o (dressing o ε Φ c)) (ofMatrix O₂) (ket o)),
+    ← creation_vacuum (o := o)
+      (conjExp (creation (.trivial o) (dressing o ε Φ c)) (ofMatrix O₂) (ket o)),
     ← mul_apply_eq_comp, h3.eq, mul_apply_eq_comp,
     vacuumFunctional_creation hs (h.isClusterSolution_dressing hc1) (h.withCouplings hc1.le) h1 h2,
     mul_comm]

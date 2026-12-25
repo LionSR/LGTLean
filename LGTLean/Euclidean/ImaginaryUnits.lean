@@ -82,6 +82,13 @@ theorem integral_sum_im (β : ℝ) (S : Finset ({v // ¬ T.BdryVertex v} → Qua
     integral_finsetSum _ fun H _ => hi H]
   simp [cobdry]
 
+/-- A sum of nonnegative numbers over the elements with a property differs from the full sum if a
+term without the property is positive. -/
+theorem sum_filter_ne_sum {ι : Type*} [Fintype ι] {p : ι → Prop} [DecidablePred p] {f : ι → ℝ}
+    (i : ι) (hi : ¬ p i) (h0 : 0 < f i) (hf : ∀ j, 0 ≤ f j) : ∑ j with p j, f j ≠ ∑ j, f j :=
+  (sum_lt_sum_of_subset (filter_subset _ _) (mem_univ i) (fun h => hi (mem_filter.mp h).2) h0
+    fun j _ _ => hf j).ne
+
 /-- The value `1` at the centre of `polygon24`, and `i`, `j` alternating around it. -/
 def centreColouring : Fin 19 → QuatLabel :=
   ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (1, 0), (0, 1), (0, 1), 0, (1, 0), (1, 0), (0, 1)]
@@ -110,12 +117,10 @@ theorem s2_linearization_imaginary_fails {β : ℝ} (hβ : β ≠ 0) :
   rw [integral_sum_im, integral_sum_im]
   intro h
   have h' := mul_left_cancel₀ (pow_ne_zero _ hβ) (add_left_cancel h)
-  refine absurd h'.symm (ne_of_lt ?_)
   have hv15 : ¬ polygon24.BdryVertex 15 := by decide +kernel
-  refine sum_lt_sum_of_subset (filter_subset _ _)
-    (i := fun v => centreColouring v.1) (mem_univ _) ?_ ?_ fun H _ _ => ?_
+  refine sum_filter_ne_sum (fun v => centreColouring v.1) ?_ ?_ (fun H => ?_) h'.symm
   · intro hH
-    exact (mem_filter.mp hH).2 ⟨15, hv15⟩ rfl
+    exact hH ⟨15, hv15⟩ rfl
   · have hext : polygon24.extend 0 (fun v => centreColouring v.1) = centreColouring := by
       funext v
       by_cases hb : polygon24.BdryVertex v

@@ -51,6 +51,8 @@ namespace LGT
 
 namespace ProductVacuum
 
+open ExchangeFactor
+
 /-! ### The entropy and the sum of the Schmidt coefficients -/
 
 section Entropy
@@ -218,10 +220,10 @@ theorem apart_and_join_eq_iff {x y z : Config X} : (Apart o x y ∧ join o x y =
 
 /-- The values of the image of a function under a creation operator. -/
 theorem create_apply (x : Config X) (f : L1 (Config X)) (z : Config X) :
-    create o x f z = if ∀ e, x e = o e ∨ z e = x e then f (removeExc o x z) else 0 := by
+    create (.trivial o) x f z = if ∀ e, x e = o e ∨ z e = x e then f (removeExc o x z) else 0 := by
   rw [apply_eq_sum]
   simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-    create_ket]
+    create_trivial_ket]
   have h : ∀ y, f y * (if Apart o x y then ket (join o x y) else 0 : L1 (Config X)) z =
       if (∀ e, x e = o e ∨ z e = x e) ∧ y = removeExc o x z then f y else 0 := fun y ↦ by
     rw [← if_congr (apart_and_join_eq_iff (o := o)) rfl rfl]
@@ -238,7 +240,7 @@ def createMatrix (x : Config X) : Matrix (Config X) (Config X) ℂ :=
   .of fun z y ↦ if (∀ e, x e = o e ∨ z e = x e) ∧ y = removeExc o x z then 1 else 0
 
 theorem createMatrix_mulVec (x : Config X) (f : L1 (Config X)) :
-    createMatrix o x *ᵥ WithLp.ofLp f = WithLp.ofLp (create o x f) := by
+    createMatrix o x *ᵥ WithLp.ofLp f = WithLp.ofLp (create (.trivial o) x f) := by
   funext z
   rw [create_apply, mulVec, dotProduct]
   simp only [createMatrix, of_apply, ite_mul, one_mul, zero_mul]
@@ -284,8 +286,8 @@ theorem l2_opNorm_createMatrix_le (x : Config X) : ‖createMatrix o x‖ ≤ 1 
 
 /-- **A creation operator does not increase the sum of the Schmidt coefficients.** -/
 theorem cutNorm_create_le (x : Config X) (f : L1 (Config X)) :
-    cutNorm A (create o x f) ≤ cutNorm A f := by
-  have h : cutMatrix A (create o x f) =
+    cutNorm A (create (.trivial o) x f) ≤ cutNorm A f := by
+  have h : cutMatrix A (create (.trivial o) x f) =
       createMatrix (X := fun e : {e // e ∈ A} ↦ X e) (fun e ↦ o e) (fun e ↦ x e) *
         cutMatrix A f *
         (createMatrix (X := fun e : {e // e ∉ A} ↦ X e) (fun e ↦ o e) (fun e ↦ x e))ᴴ := by
@@ -327,7 +329,7 @@ theorem euclideanSeminorm_apply (f : L1 (Config X)) :
     euclideanSeminorm X f = ‖WithLp.toLp 2 (WithLp.ofLp f)‖ := rfl
 
 theorem euclideanSeminorm_create_le (x : Config X) (f : L1 (Config X)) :
-    euclideanSeminorm X (create o x f) ≤ euclideanSeminorm X f := by
+    euclideanSeminorm X (create (.trivial o) x f) ≤ euclideanSeminorm X f := by
   rw [euclideanSeminorm_apply, euclideanSeminorm_apply, ← createMatrix_mulVec]
   refine (l2_opNorm_mulVec _ (WithLp.toLp 2 (WithLp.ofLp f))).trans ?_
   exact mul_le_of_le_one_left (norm_nonneg _) (l2_opNorm_createMatrix_le x)
@@ -337,8 +339,8 @@ end L2
 /-- A seminorm that creation operators do not increase is increased by `e^{a†(T)}` at most by the
 factor `e^{Σ_x |T(x)|}`. -/
 theorem seminorm_exp_creation_le {N : Seminorm ℂ (L1 (Config X))}
-    (h : ∀ x f, N (create o x f) ≤ N f) (T : Config X → ℂ) (f : L1 (Config X)) :
-    N (NormedSpace.exp (creation o T) f) ≤ Real.exp (∑ x, ‖T x‖) * N f := by
+    (h : ∀ x f, N (create (.trivial o) x f) ≤ N f) (T : Config X → ℂ) (f : L1 (Config X)) :
+    N (NormedSpace.exp (creation (.trivial o) T) f) ≤ Real.exp (∑ x, ‖T x‖) * N f := by
   refine seminorm_exp_le ?_ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (fun f ↦ ?_) f
   · exact continuous_seminorm N
   · rw [creation, sum_apply, Finset.sum_mul]
@@ -349,7 +351,7 @@ theorem seminorm_exp_creation_le {N : Seminorm ℂ (L1 (Config X))}
 
 /-- **The growth of the sum of the Schmidt coefficients under `e^{a†(T)}`.** -/
 theorem cutNorm_exp_creation_le (T : Config X → ℂ) (f : L1 (Config X)) :
-    cutNorm A (NormedSpace.exp (creation o T) f) ≤ Real.exp (∑ x, ‖T x‖) * cutNorm A f :=
+    cutNorm A (NormedSpace.exp (creation (.trivial o) T) f) ≤ Real.exp (∑ x, ‖T x‖) * cutNorm A f :=
   seminorm_exp_creation_le (N := cutSeminorm X A) cutNorm_create_le T f
 
 /-! ### Product functions -/
@@ -401,7 +403,8 @@ theorem productMap_apply (g h : L1 (Config X)) (x : Config X) :
 
 /-- Creation operators outside `A` commute with the multiplication by a function in `A`. -/
 theorem productMap_create (g : L1 (Config X)) {x : Config X} (hx : excited o x ⊆ Aᶜ)
-    (f : L1 (Config X)) : productMap o A g (create o x f) = create o x (productMap o A g f) := by
+    (f : L1 (Config X)) :
+    productMap o A g (create (.trivial o) x f) = create (.trivial o) x (productMap o A g f) := by
   have hx' : ∀ e ∈ A, x e = o e := fun e he ↦ by
     by_contra h
     exact Finset.mem_compl.1 (hx ((mem_excited o).2 h)) he
@@ -424,7 +427,7 @@ theorem productMap_create (g : L1 (Config X)) {x : Config X} (hx : excited o x �
 
 /-- The vacuum dressed by excitations in `A` only is excited in `A` only. -/
 theorem exp_creation_mem_regionVectors {T : Config X → ℂ} (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A) :
-    NormedSpace.exp (creation o T) (ket o) ∈ regionVectors o A := by
+    NormedSpace.exp (creation (.trivial o) T) (ket o) ∈ regionVectors o A := by
   refine apply_mem_regionVectors (fun e he ↦ ?_) ket_mem_regionVectors
   refine (commute_creation_excitedAt o fun x hx ↦ ?_).exp_left
   by_contra h
@@ -434,16 +437,16 @@ theorem exp_creation_mem_regionVectors {T : Config X → ℂ} (hT : ∀ x, T x �
 Schmidt coefficients is its norm. -/
 theorem cutNorm_dressed_le_of_split {T : Config X → ℂ}
     (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ) :
-    cutNorm A (NormedSpace.exp (creation o T) (ket o)) ≤
-      ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)))‖ := by
+    cutNorm A (NormedSpace.exp (creation (.trivial o) T) (ket o)) ≤
+      ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o)))‖ := by
   set a : Config X → ℂ := fun x ↦ if excited o x ⊆ A then T x else 0 with ha
   set b : Config X → ℂ := fun x ↦ if excited o x ⊆ A then 0 else T x with hb
   have hab : T = b + a := by
     funext x
     simp only [ha, hb, Pi.add_apply]
     split_ifs <;> simp
-  set g := NormedSpace.exp (creation o a) (ket o) with hg
-  set h := NormedSpace.exp (creation o b) (ket o) with hh
+  set g := NormedSpace.exp (creation (.trivial o) a) (ket o) with hg
+  set h := NormedSpace.exp (creation (.trivial o) b) (ket o) with hh
   have hgA : g ∈ regionVectors o A := exp_creation_mem_regionVectors fun x hx ↦ by
     by_contra h'
     exact hx (ite_eq_right h')
@@ -467,9 +470,10 @@ theorem cutNorm_dressed_le_of_split {T : Config X → ℂ}
           by_contra h4
           exact he (hgA x (Ne.symm h2) ((mem_excited o).2 h4))
         simp [keep, h3]
-  have h2 : NormedSpace.exp (creation o T) (ket o) = productMap o A g h := by
-    rw [hh, exp_intertwine (J := productMap o A g) (B := creation o b) (fun f ↦ ?_), h1, hg,
-      ← mul_apply_eq_comp, ← exp_add_of_commute (commute_creation o b a), ← creation_add, ← hab]
+  have h2 : NormedSpace.exp (creation (.trivial o) T) (ket o) = productMap o A g h := by
+    rw [hh, exp_intertwine (J := productMap o A g) (B := creation (.trivial o) b) (fun f ↦ ?_), h1,
+      hg, ← mul_apply_eq_comp, ← exp_add_of_commute (commute_creation (isCentralFun_trivial b) a),
+      ← creation_add, ← hab]
     simp only [creation, sum_apply, smul_apply, map_sum, map_smul]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     by_cases hx : b x = 0
@@ -499,23 +503,25 @@ def crossing (T : Config X → ℂ) (x : Config X) : ℂ :=
 /-- **The sum of the Schmidt coefficients of a dressed vacuum** is at most its norm times
 `e^{2τ}`, with `τ` the sum of `|T(x)|` over the excitations across the cut. -/
 theorem cutNorm_dressed_le (T : Config X → ℂ) :
-    cutNorm A (NormedSpace.exp (creation o T) (ket o)) ≤
+    cutNorm A (NormedSpace.exp (creation (.trivial o) T) (ket o)) ≤
       Real.exp (2 * ∑ x, ‖crossing o A T x‖) *
-        ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)))‖ := by
+        ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o)))‖ := by
   set c := crossing o A T with hc
   set r : Config X → ℂ := T - c with hr
   have hT : T = c + r := by rw [hr]; abel
   have hsplit : ∀ x, r x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ := fun x hx ↦ by
     by_contra h
     exact hx (by rw [hr, Pi.sub_apply, hc, crossing, ite_eq_right h, sub_self])
-  set ψ := NormedSpace.exp (creation o T) (ket o) with hψ
-  set φ := NormedSpace.exp (creation o r) (ket o) with hφ
-  have h1 : ψ = NormedSpace.exp (creation o c) φ := by
-    rw [hψ, hφ, ← mul_apply_eq_comp, ← exp_add_of_commute (commute_creation o c r),
+  set ψ := NormedSpace.exp (creation (.trivial o) T) (ket o) with hψ
+  set φ := NormedSpace.exp (creation (.trivial o) r) (ket o) with hφ
+  have h1 : ψ = NormedSpace.exp (creation (.trivial o) c) φ := by
+    rw [hψ, hφ, ← mul_apply_eq_comp,
+      ← exp_add_of_commute (commute_creation (isCentralFun_trivial c) r),
       ← creation_add, ← hT]
-  have h2 : φ = NormedSpace.exp (creation o (-c)) ψ := by
+  have h2 : φ = NormedSpace.exp (creation (.trivial o) (-c)) ψ := by
     have h3 : r = -c + T := by rw [hr]; abel
-    rw [hψ, hφ, ← mul_apply_eq_comp, ← exp_add_of_commute (commute_creation o (-c) T),
+    rw [hψ, hφ, ← mul_apply_eq_comp,
+      ← exp_add_of_commute (commute_creation (isCentralFun_trivial (-c)) T),
       ← creation_add, ← h3]
   have h4 : ‖WithLp.toLp 2 (WithLp.ofLp φ)‖ ≤
       Real.exp (∑ x, ‖c x‖) * ‖WithLp.toLp 2 (WithLp.ofLp ψ)‖ := by
@@ -544,17 +550,18 @@ configurations `x` excited both in `A` and outside. The bound does not involve t
 the sites. The same holds for the Rényi entropy of order `1/2`, which is not smaller. -/
 theorem regionEntropy_dressed_le (T : Config X → ℂ) {χ : EuclideanSpace ℂ (Config X)}
     (hχ : ‖χ‖ = 1) {r : ℂ}
-    (h : ∀ x, χ x = r * NormedSpace.exp (creation o T) (ket o) x) :
+    (h : ∀ x, χ x = r * NormedSpace.exp (creation (.trivial o) T) (ket o) x) :
     regionEntropy χ A ≤ renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ∧
       renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ≤
         4 * ∑ x, ‖crossing o A T x‖ := by
   set f : L1 (Config X) := WithLp.toLp 1 (WithLp.ofLp χ) with hf
-  have h1 : f = r • NormedSpace.exp (creation o T) (ket o) := by
+  have h1 : f = r • NormedSpace.exp (creation (.trivial o) T) (ket o) := by
     ext x
     rw [PiLp.smul_apply, smul_eq_mul, ← h x]
   have h2 : cutNorm A f ≤ Real.exp (2 * ∑ x, ‖crossing o A T x‖) := by
     have h3 := mul_le_mul_of_nonneg_left (cutNorm_dressed_le (o := o) (A := A) T) (norm_nonneg r)
-    have h4 : ‖r‖ * ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)))‖ = 1 := by
+    have h4 : ‖r‖ *
+        ‖WithLp.toLp 2 (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o)))‖ = 1 := by
       rw [← norm_smul, ← hχ]
       congr 1
       ext x
