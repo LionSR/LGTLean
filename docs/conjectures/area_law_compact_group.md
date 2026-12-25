@@ -1,6 +1,6 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25; step 2, the charges, and step 3, the cutoffs, are proved. Nothing in this file is proved in
+**Status: a plan of 2026-12-25; steps 2 to 4, the charges, the cutoffs and the initial bound, are proved. Nothing in this file is proved in
 Lean unless a declaration is named.** The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
@@ -25,6 +25,44 @@ not the entropy of the algebra of gauge-invariant operators in `A`.
 The first case is `G = SU(2)`. A gap at all couplings is not known, and this plan does not address it. At strong coupling the
 library has a gap with constants uniform in the lattice (`LGT.YangMills.hasMassGap_of_hasLinkGap`), so that the hypothesis is not
 empty; whether its geometry and its range of couplings fit the statement above has to be checked when it is used.
+
+### The two statements in the terms of the library
+
+**Neither is proved yet**; both wait for the general theorem of `area_law_general.md`. The definitions they use exist.
+
+*Notation.* `hb : IsLinkBasis μ hD hU T b ev o c` is an orthonormal eigenbasis `b` of the electric energy of a link, with eigenvalues
+`ev`. A state `Ω : ConfigL2 (Link L) κ` is given by its coefficients in the product basis. `Ω` is a *gapped physical ground state* with the
+energy `E₀` and the gap `Δ` if
+
+- `‖Ω‖ = 1`, and `Θ_v(h) Ω = Ω` for all vertices `v` and `h ∈ G` (`vertexGaugeL2`);
+- `H Ω = E₀ Ω`, with `H = ∑_e a_e ev(k_e) + ∑_p hb.magneticOperator (β p)`;
+- `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for all algebraic gauge-invariant states `y` (`GaugeSystem.physical`).
+
+These are the hypotheses of `IsLinkBasis.exists_configEntropy_le_rpow`. `linksOf A` is the set of the links that leave from the vertices in
+`A`, and `|∂A| = (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card`.
+
+1. **Every compact matrix group, given the gap.** For `0 < a₀ ≤ a₁`, `B ≥ 0` and `Δ > 0` there is `C ≥ 0` such that for every `L`, all
+   `a₀ ≤ a_e ≤ a₁` and `|β_p| ≤ B`, every gapped physical ground state `Ω` with the gap `Δ` and every set `A` of vertices
+
+   `configEntropy Ω (linksOf A) ≤ C |∂A|`.
+
+   `C` depends on `G`, `D`, the colour basis, `a₀`, `a₁`, `B` and `Δ` only.
+2. **`SU(N)`, `N ≥ 2`, at strong coupling, without a hypothesis on the gap.** Let `a_e = g²/2`, `β_p = -1/(2 g²)` and
+   `160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, which depends on `N` and `g` only, such that for every `L` there is a gapped
+   physical ground state `Ω` with the gap `(2/5) g² C_F`; every normalized eigenvector of `H` with the energy `E₀`
+   is `z Ω` with `|z| = 1`; and `configEntropy Ω' (linksOf A) ≤ C |∂A|` for every such vector `Ω'` and every `A`.
+
+*Uniqueness in 2.* At strong coupling the gap inequality holds for **all** algebraic states `y`, not only for the gauge-invariant ones
+(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`). So `Ω` is a gapped ground state of `H` on all states, and every square-summable
+eigenvector with the energy `E₀` is a multiple of `Ω` (`LGT.FluxTail.IsGappedGroundState.eq_smul`); gauge invariance need not be assumed.
+In 1, where the gap is on the gauge-invariant states only, the same lemma applies to the Hamiltonian with the penalty, for which every
+gauge-invariant eigenvector of `H` with the energy `E₀` is an eigenvector. These two deductions are not written as theorems yet.
+
+**The entropy does not depend on the eigenbasis (proved).** `configEntropy Ω A` is defined through the coefficients in a product basis. If
+`Ω` and `Ω'` are the coefficients of one state for two link bases, then `configEntropy Ω' A = configEntropy Ω A` for every set `A` of links:
+`LGT.YangMills.IsLinkBasis.configEntropy_eq` (`Models/YangMills/EntropyBasis.lean`), from the general `ManyBody.configEntropy_le_of_change`
+(`Net/ConfigEntropyBasis.lean`). So it is the entropy in the tensor product of the spaces `L²(G)` of the links. It does
+depend on the tensor product structure: it is not the entropy of the algebra of gauge-invariant operators in `A`.
 
 ## What does not know the gauge group
 

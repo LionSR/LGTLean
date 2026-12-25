@@ -598,6 +598,7 @@ import LGTLean.Models.YangMills.DynamicalMatter
 import LGTLean.Models.YangMills.ElectricGap
 import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
+import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
@@ -695,6 +696,7 @@ import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigEntropy
+import LGTLean.Net.ConfigEntropyBasis
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
