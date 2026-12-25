@@ -395,6 +395,30 @@ theorem eq_of_translate_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {T : 
     Finsupp.smul_apply, smul_eq_mul] at h2
   exact_mod_cast (mul_right_cancel₀ h0 h2).symm
 
+/-- **A gauge transformation commutes with the restriction to a set of configurations** that is
+given by a function `ev` of the states of a link that the translations preserve. This is
+`LGT.YangMills.MatterSites.cut_box_gaugeL2` without the electric energy. -/
+theorem cut_gaugeL2_of_translate {Y : Type*} {ev : κ → Y}
+    (hev : ∀ g g' k l, b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0 → ev k = ev l)
+    (g : V → G) {B : Set (E ⊕ V → κ × m)}
+    (hB : ∀ k k' : E ⊕ V → κ × m, (∀ s, ev (k s).1 = ev (k' s).1) → (k ∈ B ↔ k' ∈ B))
+    (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
+    cut B (gaugeL2 b bm Λ matter g ψ) = gaugeL2 b bm Λ matter g (cut B ψ) := by
+  classical
+  refine cut_extendL2 (isL2Bounded_gauge hl hr hM g) (fun k k' h0 ↦ (hB k' k fun s ↦ ?_).symm) ψ
+  rw [isSiteProduct_gauge g, Finset.prod_ne_zero_iff] at h0
+  have h3 := h0 s (Finset.mem_univ s)
+  rcases s with e | v
+  · change (b.tensorProduct bm).repr ((leftHom D _ * rightHom D _).rTensor Mm _) _ ≠ 0 at h3
+    rw [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul,
+      Module.Basis.tensorProduct_repr_tmul_apply] at h3
+    exact hev _ _ _ _ (right_ne_zero_of_smul h3)
+  · change (b.tensorProduct bm).repr (((matter v).charge (g v)).val.lTensor _ _) _ ≠ 0 at h3
+    rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul,
+      Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self,
+      Finsupp.single_apply] at h3
+    rw [(ite_ne_right_iff.1 (right_ne_zero_of_smul h3)).1]
+
 /-- **The gauge transformations and the signs of the idle factors are a family of products of
 unitary operators**, if they commute with the terms and if the energies and the height are functions
 of the electric energy. -/

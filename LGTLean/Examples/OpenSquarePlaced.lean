@@ -81,6 +81,40 @@ theorem edist_openVertexPos_step_le (x : Fin 2 → Fin L) (μ : Fin 2) (h : (x �
       (openVertexPos (hypercubicOpenStep x μ h)) ≤ 1 :=
   (SimpleGraph.edist_eq_one_iff_adj.2 (adj_openVertexPos_step x μ h)).le
 
+/-- **The links of the open square are the edges of the plane domain**: two neighbouring positions
+are those of the two ends of a link, in one of the two orders. The converse is
+`LGT.YangMills.MatterLattice.adj_openVertexPos_step`. -/
+theorem exists_link_of_adj {x y : ↥(rectangularDomain L L)}
+    (h : (planeDomainGraph (rectangularDomain L L)).Adj x y) : ∃ e : HypercubicOpenLink L 2,
+      (openVertexPos ((hypercubicOpen L 2).src e) = x ∧
+        openVertexPos ((hypercubicOpen L 2).dst e) = y) ∨
+      (openVertexPos ((hypercubicOpen L 2).src e) = y ∧
+        openVertexPos ((hypercubicOpen L 2).dst e) = x) := by
+  -- the link from a position to the next one in the direction `μ`
+  have key (u w : SquareLatticeVertex L L) (μ : Fin 2)
+      (h0 : (w.1 : ℕ) = u.1 + if μ = 0 then 1 else 0)
+      (h1 : (w.2 : ℕ) = u.2 + if μ = 0 then 0 else 1) : ∃ e : HypercubicOpenLink L 2,
+      openVertexPos ((hypercubicOpen L 2).src e) = rectangleSiteEquiv L L u ∧
+        openVertexPos ((hypercubicOpen L 2).dst e) = rectangleSiteEquiv L L w := by
+    have hw1 := w.1.isLt
+    have hw2 := w.2.isLt
+    refine ⟨⟨(![u.1, u.2], μ), ?_⟩, rfl, congrArg _ (Prod.ext (Fin.ext ?_) (Fin.ext ?_))⟩
+    · fin_cases μ <;> simp_all
+    · fin_cases μ <;> simp_all [hypercubicOpenStep]
+    · fin_cases μ <;> simp_all [hypercubicOpenStep]
+  obtain ⟨u, rfl⟩ := (rectangleSiteEquiv L L).surjective x
+  obtain ⟨w, rfl⟩ := (rectangleSiteEquiv L L).surjective y
+  simp only [planeDomainGraph, rectangleSiteEquiv_val, rectangleEmbedding] at h
+  rcases h with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩
+  · obtain ⟨e, he⟩ := key u w 0 (by simp; omega) (by simp; omega)
+    exact ⟨e, .inl he⟩
+  · obtain ⟨e, he⟩ := key w u 0 (by simp; omega) (by simp; omega)
+    exact ⟨e, .inr he⟩
+  · obtain ⟨e, he⟩ := key u w 1 (by simp; omega) (by simp; omega)
+    exact ⟨e, .inl he⟩
+  · obtain ⟨e, he⟩ := key w u 1 (by simp; omega) (by simp; omega)
+    exact ⟨e, .inr he⟩
+
 /-- The plaquettes of the open hypercubic lattice have four different links. -/
 theorem isSquareLattice_hypercubicOpen (L d : ℕ) :
     IsSquareLattice (hypercubicOpen L d) (hypercubicOpenSquares L d) where

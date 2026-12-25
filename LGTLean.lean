@@ -1762,6 +1762,7 @@ import LGTLean.States.PEPS.Fermionic.RowTransferLimit
 import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
 import LGTLean.States.PEPS.Fermionic.Staggered
 import LGTLean.States.PEPS.Fermionic.StaggeredGaussian
+import LGTLean.States.PEPS.Fermionic.SumNetwork
 import LGTLean.States.PEPS.Fermionic.Symmetry
 import LGTLean.States.PEPS.Fermionic.SymmetryCompact
 import LGTLean.States.PEPS.Fermionic.TensorNetwork

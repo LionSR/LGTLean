@@ -198,51 +198,60 @@ theorem cut_mem_paritySector {σ : Vertex L → ℂ} {q : Vertex L → m → ℂ
     · rw [cut_apply_of_mem h1, hψ k hk]
     · exact cut_apply_of_notMem h1 _
 
-/-- **The area law for fermions coupled to a compact gauge group without a parity element, from a
-gap on the gauge-invariant states of one parity sector.** Let the sign be a representative function
-of `G × ℤ₂` (`LGT.RepFunctions.HasSign`), as for `SU(N)` with odd `N`, and let `b` be an orthonormal
-basis of eigenvectors of the electric energy of a link. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`,
-every gap `Δ > 0` and every `ε` there is `C ≥ 0` with the following property. Let `L` be any size,
-let the couplings and the matter satisfy the bounds
-(`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter`),
-let the matter be canonical fermions whose parity is diagonal in the basis `bm` with the eigenvalues
-`q` (`LGT.YangMills.MatterSites.IsFermionMatter`), let `σ_v = ±1` be signs that define a parity
-sector (`LGT.YangMills.MatterSites.paritySector`), and let `r` be any order of the vertices. Let `Ψ`
-be a normalized eigenvector, in the space of the physical states of the sector, of the Hamiltonian
-with the strings of the order `r`, with
-
-* a gap `Δ` **on the physical states of the sector**;
-* `P(ev(k_e) > ε) ≤ 1/4` for every link `e`.
-
-Then the entropy of the fermions at the vertices in `A` and of the links that begin there is at
-most `C |∂A|`, for every set `A` of vertices.
-
-**Both properties of `Ψ` are hypotheses**, and the second is not a part of the first. -/
-theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap {G : Type*}
+/-- **A gap on one parity sector is a gap on the invariant functions of a planar Hamiltonian.**
+There is a height of the states of a link, given by `C₁ > 0`, with the following property. For all
+bounds `0 < a₀ ≤ a₁`, `B`, `M₁` and every `ε` there are bounds `𝔅` of range six and a height `m₀` as
+follows. Let `Ψ` be a ground state with a gap `Δ` on the physical states of a parity sector, as in
+`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`, and let `r'` be any order of the
+vertices. The vector `Ω = W J Ψ`, after a change of the order from `r` to `r'`, is a physical state
+of the theory of `G × ℤ₂` and has the gap `Δ` on the functions invariant under a planar symmetry of
+a planar Hamiltonian with the bounds `𝔅`, and the height of every site of `Ω` is larger than `m₀`
+with probability at most `1/4`. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_planar_of_sector_gap {G : Type*}
     [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*}
-    {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] [Finite m]
+    {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] [Finite m] [DecidableEq κ] [DecidableEq m]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
     [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
     {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
     {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
     (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
-    (hTh : ∀ c, (T c).val.IsHermitian) (hsign : HasSign D) (bm : Module.Basis m ℂ Mm) (μ₀ : m)
-    {a₀ a₁ B M₁ Δ : ℝ} (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ : 0 < Δ) (ε : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ} {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ}
+    (hTh : ∀ c, (T c).val.IsHermitian) (hsign : HasSign D) (bm : Module.Basis m ℂ Mm) (μ₀ : m) :
+    ∃ C₁ : ℝ, 0 < C₁ ∧ IsUnitaryLink b (fun k ↦ casimirHeight C₁ (ev k)) (linkU D) (linkUrev D) ∧
+      ∀ {a₀ a₁ B M₁ : ℝ}, 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → ∀ ε : ℝ, ∃ (𝔅 : PlanarBounds) (m₀ : ℕ),
+      𝔅.R = 6 ∧ ∀ {L : ℕ} {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ}
       {β : Corner L → ℂ} {t : Link L → ℂ} {M : Vertex L → m → ℝ} {τ : Vertex L → Module.End ℂ Mm}
       {q : Vertex L → m → ℂ} {σ : Vertex L → ℂ} {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
-      {E₀ : ℝ},
-      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ → IsFermionMatter bm matter τ q →
-      (∀ v, σ v * σ v = 1) → ∀ r : Vertex L ↪ ℕ,
+      {E₀ Δ : ℝ},
+      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ →
+      ∀ (hF : IsFermionMatter bm matter τ q) (hσ : ∀ v, σ v * σ v = 1) (r r' : Vertex L ↪ ℕ),
       IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀ ⊓
           paritySector κ (squareLinks L) σ q) (latticeEnergy ev a M)
         (∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p)
         Ψ E₀ Δ →
       (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ψ‖ ^ 2 ≤ 1 / 4) →
-      ∀ A : Finset ↥(rectangularDomain (L + 1) (L + 1)),
-        fermionEntropy (squareLinks L) q r Ψ (vertexSet A) ≤ ENNReal.ofReal
-          (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
+      let Ω := orderSignL2 (signBasis hsign b) bm (squareLinks L) (signMatter hF.string hσ) (1, -1)
+        r'
+        (reorderL2 (signBasis hsign b) bm (squareLinks L) (signMatter hF.string hσ) τ r r'
+          (signIsometry κ (squareLinks L) σ q Ψ))
+      ∃ (Tm : (Corner L ⊕ Link L) ⊕ Vertex L → ConfigL2 (Link L ⊕ Vertex L) ((κ × Bool) × m) →L[ℂ]
+          ConfigL2 (Link L ⊕ Vertex L) ((κ × Bool) × m))
+        (S : (Corner L ⊕ Link L) ⊕ Vertex L → Finset (Link L ⊕ Vertex L))
+        (u : Link L ⊕ Vertex L → (κ × Bool) × m → ℝ)
+        (𝒰 : (Vertex L ⊕ (Link L ⊕ Vertex L)) ⊕ Corner L →
+          Set (Link L ⊕ Vertex L → Matrix ((κ × Bool) × m) ((κ × Bool) × m) ℂ))
+        (Sg : (Vertex L ⊕ (Link L ⊕ Vertex L)) ⊕ Corner L → Finset (Link L ⊕ Vertex L)),
+        IsPlanarHamiltonian 𝔅 sitePos Tm S (fun x ↦ casimirHeight C₁ (ev x.1.1)) u
+            ((o, false), μ₀) ∧
+          (∀ p, HasSiteProducts (S p) (Tm p) (max B M₁)
+            (2 * max (loopProducts (Fintype.card n)) 1)) ∧
+          IsPlanarSymmetry 𝔅 sitePos Tm (fun x ↦ casimirHeight C₁ (ev x.1.1)) u 𝒰 Sg ∧
+          IsGappedGroundStateOn (invariantSubspace (fun x ↦ casimirHeight C₁ (ev x.1.1)) 𝒰)
+            (fun k ↦ ∑ s, u s (k s)) (∑ p, Tm p) Ω E₀ Δ ∧
+          (∀ s, ‖cut {k : Link L ⊕ Vertex L → (κ × Bool) × m |
+            m₀ < casimirHeight C₁ (ev (k s).1.1)} Ω‖ ^ 2 ≤ 1 / 4) ∧
+          Ω ∈ physicalSubspace (signBasis hsign b) bm (squareLinks L) (signMatter hF.string hσ)
+            (o, false) μ₀ := by
   classical
   have _ := Fintype.ofFinite m
   have _ : Nonempty m := ⟨μ₀⟩
@@ -250,6 +259,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
     casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
   obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
   have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
+  refine ⟨C₁, hC₁, hf, fun {a₀ a₁ B M₁} ha₀ ha₁ hB ε ↦ ?_⟩
   obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
   have hZ' := hZ hb.haarInner_eq hb.casimir_eq
   have hB' : 0 ≤ max B M₁ := hB.trans (le_max_left _ _)
@@ -264,8 +274,6 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
     exact mul_le_mul_of_nonneg_left (hZ' _) (Nat.cast_nonneg _)
   set 𝔅 := matterBounds 3 (max (Fintype.card n) 1) (Fintype.card m) (2 * 4 * 4 + 2 * 4 + 1) 6 hC₁
     ha₀ ha₁ hB' (M₁ := 0) le_rfl (2 * Z) with h𝔅
-  obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_height_le 𝔅 (max B M₁)
-    (2 * max (loopProducts (Fintype.card n)) 1) hΔ (casimirHeight C₁ ε)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hl' := isAdjoint_leftHom_signBasis hsign hl
@@ -276,17 +284,14 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
     fun k ↦ leftHom_signBasis hsign b k.1 k.2
   have hPz : RaisesBy (signBasis hsign b) (fun x ↦ casimirHeight C₁ (ev x.1)) 0
       (leftHom (z2Rep D) (1, -1)) := raisesBy_zero_of_eigen hs
-  have hlog : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  refine ⟨C + Real.log 2, by positivity,
-    fun {L matter a β t M τ q σ Ψ E₀} h₀ hF hσ r hΨ hε A ↦ ?_⟩
+  refine ⟨𝔅, casimirHeight C₁ ε, rfl,
+    fun {L matter a β t M τ q σ Ψ E₀ Δ} h₀ hF hσ r r' hΨ hε ↦ ?_⟩
   have hq2 : ∀ v ν, q v ν * q v ν = 1 :=
     string_value_mul_self hF.string_apply fun v ↦ (hF.string v).mul_self
   have hF' := isFermionic_enlarged hF hσ
   have h₀' := h₀.enlarge hF hσ
   have hM' := h₀'.unitary
   set matter' := signMatter hF.string hσ with hmatter'
-  -- the order in which `A` comes first
-  set r' := firstRank r (vertexSet A) with hr₁
   -- the enlarged theory
   have h1 := isGappedGroundStateOn_signIsometry (h := hsign) hF.string hσ hF.string_apply
     hF.isAdjoint_string (star_eq_of_sign hσ) hl hr hF.unitary hq2 isFilledBy_squareLinks
@@ -369,9 +374,77 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
           rfl
       rw [h4]
       norm_num
-  have hA := H (preconnected_rectangularDomain (L + 1)) hP
-    (fun p ↦ ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h₀'.norm_coupling_le p) le_rfl)
-    (hfam.isPlanarSymmetry hP) h3 hcut A
+  exact ⟨_, _, _, _, _, hP,
+    fun p ↦ ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h₀'.norm_coupling_le p) le_rfl,
+    hfam.isPlanarSymmetry hP, h3, hcut, h2.mem.1⟩
+
+/-- **The area law for fermions coupled to a compact gauge group without a parity element, from a
+gap on the gauge-invariant states of one parity sector.** Let the sign be a representative function
+of `G × ℤ₂` (`LGT.RepFunctions.HasSign`), as for `SU(N)` with odd `N`, and let `b` be an orthonormal
+basis of eigenvectors of the electric energy of a link. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`,
+every gap `Δ > 0` and every `ε` there is `C ≥ 0` with the following property. Let `L` be any size,
+let the couplings and the matter satisfy the bounds
+(`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter`),
+let the matter be canonical fermions whose parity is diagonal in the basis `bm` with the eigenvalues
+`q` (`LGT.YangMills.MatterSites.IsFermionMatter`), let `σ_v = ±1` be signs that define a parity
+sector (`LGT.YangMills.MatterSites.paritySector`), and let `r` be any order of the vertices. Let `Ψ`
+be a normalized eigenvector, in the space of the physical states of the sector, of the Hamiltonian
+with the strings of the order `r`, with
+
+* a gap `Δ` **on the physical states of the sector**;
+* `P(ev(k_e) > ε) ≤ 1/4` for every link `e`.
+
+Then the entropy of the fermions at the vertices in `A` and of the links that begin there is at
+most `C |∂A|`, for every set `A` of vertices.
+
+**Both properties of `Ψ` are hypotheses**, and the second is not a part of the first. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap {G : Type*}
+    [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*}
+    {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] [Finite m]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (hsign : HasSign D) (bm : Module.Basis m ℂ Mm) (μ₀ : m)
+    {a₀ a₁ B M₁ Δ : ℝ} (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ : 0 < Δ) (ε : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ} {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ}
+      {β : Corner L → ℂ} {t : Link L → ℂ} {M : Vertex L → m → ℝ} {τ : Vertex L → Module.End ℂ Mm}
+      {q : Vertex L → m → ℂ} {σ : Vertex L → ℂ} {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
+      {E₀ : ℝ},
+      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ → IsFermionMatter bm matter τ q →
+      (∀ v, σ v * σ v = 1) → ∀ r : Vertex L ↪ ℕ,
+      IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀ ⊓
+          paritySector κ (squareLinks L) σ q) (latticeEnergy ev a M)
+        (∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p)
+        Ψ E₀ Δ →
+      (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ψ‖ ^ 2 ≤ 1 / 4) →
+      ∀ A : Finset ↥(rectangularDomain (L + 1) (L + 1)),
+        fermionEntropy (squareLinks L) q r Ψ (vertexSet A) ≤ ENNReal.ofReal
+          (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
+  classical
+  obtain ⟨C₁, hC₁, -, H₁⟩ := hb.exists_planar_of_sector_gap hT hTh hsign bm μ₀
+  obtain ⟨𝔅, m₀, -, H₁⟩ := H₁ (M₁ := M₁) ha₀ ha₁ hB ε
+  obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_height_le 𝔅 (max B M₁)
+    (2 * max (loopProducts (Fintype.card n)) 1) hΔ m₀
+  have hl' := isAdjoint_leftHom_signBasis hsign fun g ↦ (hb.isAdjoint_translations g).1
+  have hs : ∀ k : κ × Bool, leftHom (z2Rep D) (1, -1) (signBasis hsign b k) =
+      (if k.2 then (-1 : ℂ) else 1) • signBasis hsign b k :=
+    fun k ↦ leftHom_signBasis hsign b k.1 k.2
+  have hlog : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  refine ⟨C + Real.log 2, by positivity,
+    fun {L matter a β t M τ q σ Ψ E₀} h₀ hF hσ r hΨ hε A ↦ ?_⟩
+  have hq2 : ∀ v ν, q v ν * q v ν = 1 :=
+    string_value_mul_self hF.string_apply fun v ↦ (hF.string v).mul_self
+  have hF' := isFermionic_enlarged hF hσ
+  -- the order in which `A` comes first
+  set r' := firstRank r (vertexSet A) with hr₁
+  obtain ⟨Tm, S, u, 𝒰, Sg, hP, hprod, hU', h3, hcut, -⟩ := H₁ h₀ hF hσ r r' hΨ hε
+  have hA := H (preconnected_rectangularDomain (L + 1)) hP hprod hU' h3 hcut A
+  set matter' := signMatter hF.string hσ with hmatter'
+  set Φ := signIsometry κ (squareLinks L) σ q Ψ with hΦ
+  set Φ' := reorderL2 (signBasis hsign b) bm (squareLinks L) matter' τ r r' Φ with hΦ'
   -- the sign of the strings costs `log 2` for every link of the boundary
   let _ := rankOrder r'
   have h4 : signL2 (signBasis hsign b) bm (squareLinks L) matter' (1, -1)
@@ -379,7 +452,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
     signL2_signL2 hF'.mul_self hs hl' Φ'
   have hA1 := configEntropy_signL2_le (bm := bm) (Λ := squareLinks L) (matter := matter')
     hF'.mul_self hs hl' (firstRank_lt r (vertexSet A)) (S := sitesOver sitePos A)
-    (fun e ↦ by rw [mem_sitesOver, mem_vertexSet]; rfl) h2.norm_eq_one
+    (fun e ↦ by rw [mem_sitesOver, mem_vertexSet]; rfl) h3.norm_eq_one
   rw [h4] at hA1
   -- the auxiliary field does not decrease the entropy
   have hτ2 : ∀ v, τ v * τ v = 1 := fun v ↦ (hF.string v).mul_self
@@ -425,26 +498,9 @@ theorem cut_mem_physicalSubspace {matter : Vertex L → Matter D (Module.End ℂ
     (hψ : ψ ∈ physicalSubspace b bm (squareLinks L) matter o μ₀) :
     cut {k : Link L ⊕ Vertex L → κ × m | ∀ s, ev (k s).1 ≤ x} ψ ∈
       physicalSubspace b bm (squareLinks L) matter o μ₀ := by
-  classical
   refine ⟨fun g ↦ ?_, fun k s hk ↦ ?_⟩
-  · have h1 := cut_extendL2 (B := {k : Link L ⊕ Vertex L → κ × m | ∀ s, ev (k s).1 ≤ x})
-      (isL2Bounded_gauge (Λ := squareLinks L) hl hr hM g) (fun k k' h0 ↦ ?_) ψ
-    · rw [gaugeL2, ← h1]
-      exact congrArg _ (hψ.1 g)
-    · rw [isSiteProduct_gauge g, Finset.prod_ne_zero_iff] at h0
-      have h2 : ∀ s, ev (k' s).1 = ev (k s).1 := fun s ↦ by
-        have h3 := h0 s (Finset.mem_univ s)
-        rcases s with e | v
-        · change (b.tensorProduct bm).repr ((leftHom D _ * rightHom D _).rTensor Mm _) _ ≠ 0 at h3
-          rw [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul,
-            Module.Basis.tensorProduct_repr_tmul_apply] at h3
-          exact hev _ _ _ _ (right_ne_zero_of_smul h3)
-        · change (b.tensorProduct bm).repr (((matter v).charge (g v)).val.lTensor _ _) _ ≠ 0 at h3
-          rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul,
-            Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self,
-            Finsupp.single_apply] at h3
-          rw [(ite_ne_right_iff.1 (right_ne_zero_of_smul h3)).1]
-      simp only [Set.mem_ofPred_eq, h2]
+  · rw [← cut_gaugeL2_of_translate hl hr hM hev g (fun k k' h ↦ forall_congr' fun s ↦ by rw [h s]),
+      hψ.1 g]
   · by_cases h1 : k ∈ {k : Link L ⊕ Vertex L → κ × m | ∀ s, ev (k s).1 ≤ x}
     · rw [cut_apply_of_mem h1, hψ.2 k s hk]
     · exact cut_apply_of_notMem h1 _
