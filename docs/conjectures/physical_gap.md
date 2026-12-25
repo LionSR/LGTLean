@@ -136,7 +136,14 @@ QICLean's proofs (`ManyBody/Entropy/Filter/{Optimizer,Stationarity,Maximizer,Cha
 - `LGT.ProductTerms.two_mul_condEntropy_le`: the discount from a buffer with a gap **on the invariant vectors** and the cost `δ` of `X` as an additional term. The coefficient of `δ` is one.
 - `LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`: **the sub-volume law from a gap on the invariant vectors**, if the cost of a rectangle of side `r` is at most `L r`. The theorems for a gap on all vectors are now the case of the trivial symmetry, where the cost is zero (`Entropy.hasInvariantPins_trivial`).
 
-Not proved in Lean: that the cost is at most `L r` for a gauge theory, which needs the representation theory above and (M).
+**The cost, without representations.** The argument above for the cost uses the irreducible representations of the transformations at the boundary of `X`. There is an elementary one, proved in Lean (`Net/InvariantFilter/{PinCost,LocalSymmetry}.lean`).
+
+- `Entropy.hasInvariantPins_of_projections`: let `q_j` be projections on `X` with sum 1 and ranks `r_j`, and `Q` Hermitian with `Q ρ = ρ` and all `Q q_j Q ∈ 𝒜_X`. Then the cost is at most `Σ_j tr(ρ q_j) log r_j`. Take the `p_i` minimal in `𝒜_X`. If `λ_i ≠ 0`, then `p_i q_j p_i = c p_i`, and `c ≠ 0` implies `d_i ≤ r_j`.
+- `Entropy.hasInvariantPins_of_class`: for a *local* symmetry (`ManyBody.LocalSymmetry`: commuting sets of unitary matrices, one for every vertex, supported near the vertex), the vertices inside of `X` do not contribute. If the transformations at the other vertices do not change the class `c(σ)` of a configuration `σ` of `X`, the cost is at most the mean of `log #{τ : c(τ) = c(σ)}`.
+
+For a gauge theory `c(σ)` consists of the states of the links that only the vertices inside of `X` act on, and of the heights of the other links of `X`. So the cost is at most `Σ_e ⟨log N(f_e)⟩`, the sum over the links of `X` at its boundary, with `N(m)` the number of states of a link with height `m`. This is of the order of the boundary by (M).
+
+Not proved in Lean: this last step, for a gauge theory, with the cutoff.
 
 ## The reset
 
@@ -161,7 +168,7 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 1. The concentration of the height from the physical gap ("The cutoff"). **Done.**
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
-   Then the bound of this cost for a gauge theory.
+   The cost for a local symmetry: **done** at the abstract level.
 4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.
