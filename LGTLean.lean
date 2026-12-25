@@ -39,10 +39,10 @@ import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDSubvolumeLaw
-import LGTLean.Examples.CompactQEDVertexState
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CompactQEDTrotter
+import LGTLean.Examples.CompactQEDVertexState
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -574,6 +574,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
+import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
@@ -592,7 +593,6 @@ import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
-import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
@@ -667,6 +667,7 @@ import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
@@ -679,7 +680,6 @@ import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CorrelationFilter
-import LGTLean.Net.ChannelMass
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
@@ -852,6 +852,7 @@ import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
+import LGTLean.Net.PoissonWordOmissionSites
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators

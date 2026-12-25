@@ -45,7 +45,7 @@ Then there is `r` with `4 r ≤ n^β` such that `I^M''(X' : J) ≤ n^(-M)` for a
 |---|---|---|
 | decay of the excited part | `0 ≤ k_i ≤ 1`, `k_i Φ = 0`, the gap `γ` of `Σ k_i` | unchanged |
 | omission of distant constraints | the number of constraints at every site | `ManyBody.domainConstraintWord_omission_of_growth` |
-| truncation of the retained ones (`domainConstraintWord_truncation`) | the same | the proof counts only sites within `r` of `S₀`; to be restated |
+| truncation of the retained ones (`domainConstraintWord_truncation`) | the same | counts only sites within `r` of `S₀`: `domainConstraintWord_truncation_sites` |
 | typical projections of `X`, `S₀ ∖ X`, `S₀` | dimensions and terms near three cuts | powers of `log n`; `LGT.ProductTerms.cutLogBudget_le` |
 | continuity of the entropy | `log dim X` | `C n² log log n` against a power of `n` |
 
