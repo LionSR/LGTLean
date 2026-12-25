@@ -147,7 +147,7 @@ private theorem recurrences {q : ℕ} (hq : 0 < q) (n : ℕ) :
     apply mul_left_cancel₀ (hne n)
     apply mul_left_cancel₀ (X_ne_zero (R := ℝ))
     simp only [map_add, map_one] at hx ⊢
-    linear_combination -h1 + hy + X * (1 - vSeries (n + 1) q) * hx
+    linear_combination -h1 + X * (1 - vSeries (n + 1) q) * hx
   induction n with
   | zero =>
     have hy : X * ((1 - vSeries 0 q) * (1 - vSeries (0 + 1) q)) =
@@ -168,7 +168,7 @@ private theorem recurrences {q : ℕ} (hq : 0 < q) (n : ℕ) :
         exact zero_ne_one this
       rw [vSeries_zero] at h1 ⊢
       apply mul_left_cancel₀ h4
-      linear_combination -seriesHt 1 q * h1 + h2 - h3 + (betaSeries 0 q + C (q : ℝ)) * hb
+      linear_combination seriesHt 1 q * h1 - h2 - h3 - (betaSeries 0 q + C (q : ℝ)) * hb
     exact ⟨step 0 0 (betaSeries 0 q) (vSeries_zero q).symm (by simp) (by simp) hy, hy⟩
   | succ n ih =>
     obtain ⟨hx, hy⟩ := ih
