@@ -319,6 +319,62 @@ theorem isHermitian_levelPart_mul_levelPrimitive (hM : M.IsHermitian) :
     ring
   · rw [ite_eq_right h, ite_eq_right fun e ↦ h e.symm, star_zero]
 
+omit [Fintype ι] [DecidableEq ι] in
+theorem levelPrimitive_add (n : ι → ℝ) (M M' : Matrix ι ι ℂ) :
+    levelPrimitive n (M + M') = levelPrimitive n M + levelPrimitive n M' := by
+  ext a b
+  simp only [levelPrimitive, of_apply, Matrix.add_apply, add_div]
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem levelPrimitive_smul (n : ι → ℝ) (c : ℂ) (M : Matrix ι ι ℂ) :
+    levelPrimitive n (c • M) = c • levelPrimitive n M := by
+  ext a b
+  simp only [levelPrimitive, of_apply, Matrix.smul_apply, smul_eq_mul, mul_div_assoc]
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem levelPart_smul (n : ι → ℝ) (c : ℂ) (M : Matrix ι ι ℂ) :
+    levelPart n (c • M) = c • levelPart n M := by
+  ext a b
+  simp only [levelPart, of_apply, Matrix.smul_apply, smul_eq_mul]
+  split_ifs <;> simp
+
+private theorem apply_eq_zero_or_of_shift {r : ℝ}
+    (h : diagonalReal n * M - M * diagonalReal n = (r : ℂ) • M) (a b : ι) :
+    M a b = 0 ∨ n a - n b = r := by
+  have h1 := congrFun (congrFun h a) b
+  rw [Matrix.sub_apply, diagonalReal, diagonal_mul, mul_diagonal, Matrix.smul_apply,
+    smul_eq_mul] at h1
+  have h2 : ((n a - n b - r : ℝ) : ℂ) * M a b = 0 := by
+    push_cast
+    linear_combination h1
+  rcases mul_eq_zero.mp h2 with h3 | h3
+  · exact .inr (sub_eq_zero.mp (by exact_mod_cast h3))
+  · exact .inl h3
+
+/-- A matrix that changes `N` by `r ≠ 0` has no element between equal values of `N`. -/
+theorem levelPart_of_shift {r : ℝ} (hr : r ≠ 0)
+    (h : diagonalReal n * M - M * diagonalReal n = (r : ℂ) • M) : levelPart n M = 0 := by
+  ext a b
+  rw [levelPart, of_apply]
+  split_ifs with h'
+  · rcases apply_eq_zero_or_of_shift h a b with h1 | h1
+    · exact h1
+    · exact absurd (by rw [← h1, h', sub_self]) hr
+  · rfl
+
+/-- `𝒮(M) = -M / r` for a matrix that changes `N` by `r ≠ 0`. -/
+theorem levelPrimitive_of_shift {r : ℝ}
+    (h : diagonalReal n * M - M * diagonalReal n = (r : ℂ) • M) :
+    levelPrimitive n M = ((-r⁻¹ : ℝ) : ℂ) • M := by
+  ext a b
+  rw [levelPrimitive, of_apply, Matrix.smul_apply, smul_eq_mul]
+  rcases apply_eq_zero_or_of_shift h a b with h1 | h1
+  · simp [h1]
+  · rw [show n b - n a = -r by rw [← h1]; ring]
+    push_cast
+    rw [div_eq_mul_inv, inv_neg]
+    ring
+
 end Level
 
 /-! ### The average over the evolution of the leading operators -/

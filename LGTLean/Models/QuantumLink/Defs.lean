@@ -1,0 +1,555 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.Leakage.SecondOrderResonance
+
+/-!
+# The quantum link model with spin `1/2` on a ring, its gauge-breaking errors and the protection
+
+This file writes down the model of Van Damme, Lang, Hauke and Halimeh, arXiv:2104.07040v1, for the
+link spin `S = 1/2` and periodic boundary conditions, with the notation of the source: Pauli
+matrices `σ_j` for the matter at the site `j`, spin matrices `s_{j,j+1}` on the link from `j` to
+`j + 1`, and
+```
+H₀ = Σ_j [ -J / (2 a √(S(S+1))) (σ⁻_j s⁺_{j,j+1} σ⁻_{j+1} + h.c.)
+        + (μ/2) σᶻ_j + (g² a / 2) (sᶻ_{j,j+1})² ],
+G_j = ((-1)^j / 2) (2 (sᶻ_{j-1,j} + sᶻ_{j,j+1}) + σᶻ_j + 1),
+H₁ = Σ_j [ σ⁻_j σ⁻_{j+1} + σ⁺_j σ⁺_{j+1} + 2 sˣ_{j,j+1} / √(S(S+1)) ],
+H = H₀ + λ H₁ + V Σ_j c_j G_j,    c_j = (-1)^{j+1}.
+```
+These are the equations `eq:H0`, `eq:Gj`, `eq:error`, `eq:faulty` and `eq:LinearProtection` of
+`dynamics.tex`. The gauge violation is that of `eq:violation`, a mean over the sites and the time.
+
+The matrices are indexed by the configurations of the links and of the matter. The sites are
+`0, …, L - 1`, where `0` is the site `L` of the source; the sign `(-1)^j` is well defined for even
+`L`. The matter consists of spins, as in the source, and not of fermions. A particle–hole
+transformation of every second site turns the pair creation `σ⁻ s⁺ σ⁻` into a hopping assisted by
+the link; the model of `LGTLean.Models.TruncatedU1.Defs` is of this form, with fermions.
+
+With `q_j = [n_j] + [m_{j-1}] + [m_j] - 1` for the occupations `n`, `m ∈ {0, 1}` of the sites and
+links, `G_j = (-1)^j q_j`, so that the noncompliant protection is `Σ_j c_j G_j = -Σ_j q_j`: a
+uniform field on all spins. It fixes the total `Σ_j q_j` only.
+
+**Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`.
+
+## Main definitions
+
+* `LGT.QuantumLink.Config`, `LGT.QuantumLink.moveMatrix`.
+* `LGT.QuantumLink.hamiltonian`, `LGT.QuantumLink.gaussOp`, `LGT.QuantumLink.errorTerm`,
+  `LGT.QuantumLink.protection`, `LGT.QuantumLink.faultyHamiltonian`.
+* `LGT.QuantumLink.gaugeViolation`, `LGT.QuantumLink.meanGaugeViolation`.
+
+## Main results
+
+* `LGT.QuantumLink.gaussOp_eq`, `LGT.QuantumLink.protection_eq` — `G_j` and `Σ_j c_j G_j` as
+  diagonal matrices.
+* `LGT.QuantumLink.commute_hamiltonian_gaussOp` — the gauge invariance of `H₀`.
+-/
+
+open Finset ManyBody Matrix NormedSpace LGT.PeriodicAverage
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace LGT
+
+namespace QuantumLink
+
+/-- The configurations of the links and of the matter on a ring with `L` sites; `true` is spin up.
+The link `j` joins the sites `j` and `j + 1`. -/
+abbrev Config (L : ℕ) : Type := (Fin L → Bool) × (Fin L → Bool)
+
+/-! ### Matrices of partial maps -/
+
+section Moves
+
+variable {C : Type*} [Fintype C] [DecidableEq C]
+
+/-- The matrix that sends the basis vector of `b` to that of `f b`, or to zero if `f b = none`. -/
+def moveMatrix (f : C → Option C) : Matrix C C ℂ := of fun a b ↦ if f b = some a then 1 else 0
+
+/-- The basis vector of a configuration, zero for `none`. -/
+def ket : Option C → C → ℂ
+  | none => 0
+  | some c => Pi.single c 1
+
+omit [Fintype C] in
+theorem ket_apply (o : Option C) (a : C) : ket o a = if o = some a then 1 else 0 := by
+  cases o with
+  | none => simp [ket]
+  | some c => simp [ket, Pi.single_apply, eq_comm]
+
+theorem moveMatrix_mulVec_ket (f : C → Option C) (o : Option C) :
+    moveMatrix f *ᵥ ket o = ket (o.bind f) := by
+  cases o with
+  | none => simp [ket]
+  | some c =>
+    ext a
+    rw [ket, mulVec_single_one, Option.bind_some, ket_apply]
+    rfl
+
+theorem moveMatrix_mul (f g : C → Option C) :
+    moveMatrix f * moveMatrix g = moveMatrix fun c ↦ (g c).bind f := by
+  refine Matrix.ext_of_mulVec_single fun c ↦ ?_
+  have h : (Pi.single c 1 : C → ℂ) = ket (some c) := rfl
+  rw [h, ← mulVec_mulVec, moveMatrix_mulVec_ket, moveMatrix_mulVec_ket, moveMatrix_mulVec_ket]
+  rfl
+
+omit [Fintype C] in
+theorem conjTranspose_moveMatrix {f g : C → Option C} (h : ∀ a b, f b = some a ↔ g a = some b) :
+    (moveMatrix f)ᴴ = moveMatrix g := by
+  ext a b
+  rw [conjTranspose_apply, moveMatrix, moveMatrix, of_apply, of_apply]
+  by_cases h' : f a = some b
+  · rw [ite_eq_left h', ite_eq_left ((h b a).mp h'), star_one]
+  · rw [ite_eq_right h', ite_eq_right fun e ↦ h' ((h b a).mpr e), star_zero]
+
+/-- A diagonal matrix whose values change by `r` under the move has the commutator `r` times the
+matrix of the move. -/
+theorem diagonalReal_mul_moveMatrix_sub {f : C → Option C} {n : C → ℝ} {r : ℝ}
+    (h : ∀ a b, f b = some a → n a = n b + r) :
+    diagonalReal n * moveMatrix f - moveMatrix f * diagonalReal n = (r : ℂ) • moveMatrix f := by
+  ext a b
+  rw [Matrix.sub_apply, diagonalReal, diagonal_mul, mul_diagonal, Matrix.smul_apply, moveMatrix,
+    of_apply]
+  split_ifs with h'
+  · rw [h a b h']
+    push_cast
+    simp
+  · simp
+
+/-! ### Superpositions with integer coefficients -/
+
+/-- The superposition `Σ_k a_k |f k⟩` with integer coefficients. -/
+def superpose {κ : Type*} [Fintype κ] (a : κ → ℤ) (f : κ → Option C) : C → ℂ :=
+  ∑ k, (a k : ℂ) • ket (f k)
+
+variable {κ κ' J : Type*} [Fintype κ] [Fintype κ'] [Fintype J]
+
+theorem moveMatrix_mulVec_superpose (f : C → Option C) (a : κ → ℤ) (g : κ → Option C) :
+    moveMatrix f *ᵥ superpose a g = superpose a fun k ↦ (g k).bind f := by
+  simp only [superpose, mulVec_sum, mulVec_smul, moveMatrix_mulVec_ket]
+
+/-- The action of a sum of moves. -/
+theorem sum_moveMatrix_mulVec_superpose (f : J → C → Option C) (a : κ → ℤ) (g : κ → Option C) :
+    (∑ j, moveMatrix (f j)) *ᵥ superpose a g =
+      superpose (fun p : J × κ ↦ a p.2) fun p ↦ (g p.2).bind (f p.1) := by
+  rw [sum_mulVec, sum_congr rfl fun j _ ↦ moveMatrix_mulVec_superpose (f j) a g]
+  simp only [superpose, Fintype.sum_prod_type]
+
+omit [Fintype C] in
+/-- A superposition vanishes if the coefficients of every configuration add up to zero. -/
+theorem superpose_eq_zero {a : κ → ℤ} {f : κ → Option C}
+    (h : ∀ k, (f k).isSome → ∑ k', (if f k' = f k then a k' else 0) = 0) : superpose a f = 0 := by
+  ext c
+  have h1 : superpose a f c = ((∑ k, if f k = some c then a k else 0 : ℤ) : ℂ) := by
+    simp only [superpose, Finset.sum_apply, Pi.smul_apply, ket_apply, smul_eq_mul, mul_ite, mul_one,
+      mul_zero]
+    push_cast
+    rfl
+  rw [h1, Pi.zero_apply, Int.cast_eq_zero]
+  by_cases h2 : ∃ k, f k = some c
+  · obtain ⟨k, hk⟩ := h2
+    rw [← hk]
+    exact h k (by rw [hk]; rfl)
+  · push Not at h2
+    exact sum_eq_zero fun k _ ↦ ite_eq_right (h2 k)
+
+/-- The inner product of two superpositions is an integer that can be counted. -/
+theorem star_superpose_dotProduct (a : κ → ℤ) (f : κ → Option C) (b : κ' → ℤ)
+    (g : κ' → Option C) :
+    star (superpose a f) ⬝ᵥ superpose b g =
+      ((∑ k, ∑ l, if f k = g l ∧ (f k).isSome then a k * b l else 0 : ℤ) : ℂ) := by
+  have h : ∀ o o' : Option C, star (ket o) ⬝ᵥ ket o' = if o = o' ∧ o.isSome then 1 else 0 := by
+    intro o o'
+    cases o with
+    | none => simp [ket]
+    | some c =>
+      have h1 : star (ket (some c)) = Pi.single c 1 := by simp [ket]
+      rw [h1, single_one_dotProduct, ket_apply]
+      simp [eq_comm]
+  rw [superpose, star_sum, sum_dotProduct]
+  push_cast
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [superpose, dotProduct_sum]
+  refine sum_congr rfl fun l _ ↦ ?_
+  rw [star_smul, smul_dotProduct, dotProduct_smul, h]
+  split_ifs <;> simp
+
+/-- A diagonal matrix acts on a superposition of configurations with one value by that value. -/
+theorem diagonal_mulVec_superpose {d : C → ℂ} {a : κ → ℤ} {f : κ → C} {z : ℂ}
+    (h : ∀ k, d (f k) = z) :
+    diagonal d *ᵥ superpose a (fun k ↦ some (f k)) = z • superpose a fun k ↦ some (f k) := by
+  simp only [superpose, mulVec_sum, mulVec_smul, smul_sum]
+  refine sum_congr rfl fun k _ ↦ ?_
+  rw [smul_comm z]
+  congr 1
+  ext c
+  rw [mulVec_diagonal, Pi.smul_apply, ket_apply, smul_eq_mul]
+  split_ifs with h1
+  · rw [← Option.some.inj h1, h]
+  · simp
+
+end Moves
+
+/-! ### The spins -/
+
+variable {L : ℕ}
+
+/-- The spin of the matter at `j` is set to `v`, if it is the opposite: the raising operator `σ⁺_j`
+for `v = true` and the lowering operator `σ⁻_j` for `v = false`. -/
+def setMatter (j : Fin L) (v : Bool) (b : Config L) : Option (Config L) :=
+  if b.2 j = v then none else some (b.1, Function.update b.2 j v)
+
+/-- The spin of the link `j` is set to `v`, if it is the opposite: `s⁺` and `s⁻`. -/
+def setLink (j : Fin L) (v : Bool) (b : Config L) : Option (Config L) :=
+  if b.1 j = v then none else some (Function.update b.1 j v, b.2)
+
+private theorem update_not {f : Fin L → Bool} {j : Fin L} {v : Bool} (h : ¬f j = v) :
+    Function.update (Function.update f j v) j (!v) = f := by
+  rw [Function.update_idem]
+  have h1 : (!v) = f j := by cases v <;> cases h' : f j <;> simp_all
+  rw [h1, Function.update_eq_self]
+
+theorem setMatter_eq_some_iff (j : Fin L) (v : Bool) (a b : Config L) :
+    setMatter j v b = some a ↔ setMatter j (!v) a = some b := by
+  have h : ∀ (v : Bool) (a b : Config L), setMatter j v b = some a →
+      setMatter j (!v) a = some b := fun v a b h ↦ by
+    rw [setMatter] at h
+    split_ifs at h with h1
+    obtain rfl := Option.some.inj h
+    simp [setMatter, update_not h1]
+  exact ⟨h v a b, fun h' ↦ by simpa using h (!v) b a h'⟩
+
+theorem setLink_eq_some_iff (j : Fin L) (v : Bool) (a b : Config L) :
+    setLink j v b = some a ↔ setLink j (!v) a = some b := by
+  have h : ∀ (v : Bool) (a b : Config L), setLink j v b = some a →
+      setLink j (!v) a = some b := fun v a b h ↦ by
+    rw [setLink] at h
+    split_ifs at h with h1
+    obtain rfl := Option.some.inj h
+    simp [setLink, update_not h1]
+  exact ⟨h v a b, fun h' ↦ by simpa using h (!v) b a h'⟩
+
+/-- `σ⁺_j` and `σ⁻_j`. -/
+def matterMove (j : Fin L) (v : Bool) : Matrix (Config L) (Config L) ℂ := moveMatrix (setMatter j v)
+
+/-- `s⁺` and `s⁻` on the link `j`, for the spin `1/2`. -/
+def linkMove (j : Fin L) (v : Bool) : Matrix (Config L) (Config L) ℂ := moveMatrix (setLink j v)
+
+/-- `σᶻ_j`. -/
+def matterZ (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  diagonal fun b ↦ if b.2 j then 1 else -1
+
+/-- `sᶻ` on the link `j`, for the spin `1/2`. -/
+def linkZ (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  diagonal fun b ↦ if b.1 j then 1 / 2 else -1 / 2
+
+/-- `sˣ = (s⁺ + s⁻) / 2` on the link `j`. -/
+def linkX (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  (1 / 2 : ℂ) • (linkMove j true + linkMove j false)
+
+theorem conjTranspose_matterMove (j : Fin L) (v : Bool) :
+    (matterMove j v)ᴴ = matterMove j (!v) :=
+  conjTranspose_moveMatrix fun a b ↦ setMatter_eq_some_iff j v a b
+
+theorem conjTranspose_linkMove (j : Fin L) (v : Bool) : (linkMove j v)ᴴ = linkMove j (!v) :=
+  conjTranspose_moveMatrix fun a b ↦ setLink_eq_some_iff j v a b
+
+/-! ### The Hamiltonian, the generators, the error and the protection -/
+
+variable [NeZero L]
+
+/-- `√(S(S+1))` for `S = 1/2`. -/
+def spinNorm : ℝ := √(1 / 2 * (1 / 2 + 1))
+
+/-- **The assisted pair creation** `σ⁻_j s⁺_{j,j+1} σ⁻_{j+1}` of `eq:H0`. -/
+def pairHop (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  matterMove j false * linkMove j true * matterMove (j + 1) false
+
+/-- **The Hamiltonian `H₀`** of the quantum link model with spin `1/2`. Source:
+arXiv:2104.07040v1, `eq:H0`. -/
+def hamiltonian (L : ℕ) [NeZero L] (J a μ g : ℝ) : Matrix (Config L) (Config L) ℂ :=
+  ∑ j : Fin L, (((-J / (2 * a * spinNorm) : ℝ) : ℂ) • (pairHop j + (pairHop j)ᴴ) +
+    ((μ / 2 : ℝ) : ℂ) • matterZ j + ((g ^ 2 * a / 2 : ℝ) : ℂ) • linkZ j ^ 2)
+
+/-- **The generator `G_j` of Gauss's law.** Source: arXiv:2104.07040v1, `eq:Gj`. -/
+def gaussOp (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  ((-1) ^ (j : ℕ) / 2 : ℂ) • ((2 : ℂ) • (linkZ (j - 1) + linkZ j) + matterZ j + 1)
+
+/-- **The gauge-breaking error `H₁`**: unassisted creation and annihilation of pairs and flips of
+the links. Source: arXiv:2104.07040v1, `eq:error`. -/
+def errorTerm (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ :=
+  ∑ j : Fin L, (matterMove j false * matterMove (j + 1) false +
+    matterMove j true * matterMove (j + 1) true + ((2 / spinNorm : ℝ) : ℂ) • linkX j)
+
+/-- **The linear protection with the noncompliant sequence**, `Σ_j (-1)^{j+1} G_j`. Source:
+arXiv:2104.07040v1, `eq:LinearProtection` with `c_j = (-1)^{j+1}`. -/
+def protection (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ :=
+  ∑ j : Fin L, ((-1) ^ ((j : ℕ) + 1) : ℂ) • gaussOp j
+
+/-- **The faulty gauge theory** `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j`. Source:
+arXiv:2104.07040v1, `eq:faulty`. -/
+def faultyHamiltonian (L : ℕ) [NeZero L] (J a μ g lam V : ℝ) : Matrix (Config L) (Config L) ℂ :=
+  hamiltonian L J a μ g + (lam : ℂ) • errorTerm L + V • protection L
+
+/-- The gauge violation at the time `t`, `L⁻¹ Σ_j ⟨ψ| e^{iHt} G_j² e^{-iHt} |ψ⟩`. -/
+def gaugeViolation (H : Matrix (Config L) (Config L) ℂ) (ψ : Config L → ℂ) (t : ℝ) : ℝ :=
+  (1 / L) * ∑ j : Fin L, (star ψ ⬝ᵥ flow H t (gaussOp j * gaussOp j) *ᵥ ψ).re
+
+/-- **The gauge violation `ε(t)` of the source**, the mean over the times up to `t`. Source:
+arXiv:2104.07040v1, `eq:violation`. -/
+def meanGaugeViolation (H : Matrix (Config L) (Config L) ℂ) (ψ : Config L → ℂ) (t : ℝ) : ℝ :=
+  (1 / t) * ∫ s in (0 : ℝ)..t, gaugeViolation H ψ s
+
+/-! ### The charges -/
+
+/-- The integer `q_j = [n_j] + [m_{j-1}] + [m_j] - 1` with `G_j = (-1)^j q_j`. -/
+def charge (j : Fin L) (b : Config L) : ℤ :=
+  (b.2 j).toNat + (b.1 (j - 1)).toNat + (b.1 j).toNat - 1
+
+/-- `Σ_j q_j`. -/
+def totalCharge (b : Config L) : ℤ := ∑ j, charge j b
+
+theorem gaussOp_eq (j : Fin L) :
+    gaussOp j = diagonal fun b ↦ ((-1) ^ (j : ℕ) * charge j b : ℂ) := by
+  ext a b
+  by_cases h : a = b
+  · subst h
+    simp only [gaussOp, linkZ, matterZ, charge, Matrix.smul_apply, Matrix.add_apply,
+      diagonal_apply_eq, Matrix.one_apply_eq, smul_eq_mul]
+    cases a.2 j <;> cases a.1 (j - 1) <;> cases a.1 j <;> simp <;> ring
+  · simp [gaussOp, linkZ, matterZ, h]
+
+/-- **The noncompliant protection is minus the total charge**: it separates the values of `Σ_j q_j`
+only. -/
+theorem protection_eq (L : ℕ) [NeZero L] :
+    protection L = diagonalReal fun b ↦ -(totalCharge b : ℝ) := by
+  ext a b
+  rw [protection, Matrix.sum_apply]
+  simp only [gaussOp_eq, Matrix.smul_apply, smul_eq_mul, diagonalReal]
+  by_cases h : a = b
+  · subst h
+    simp only [diagonal_apply_eq, totalCharge]
+    push_cast
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun j _ ↦ ?_
+    rw [← mul_assoc, ← pow_add, Odd.neg_one_pow ⟨j, by ring⟩]
+    ring
+  · simp [h]
+
+theorem gaussOp_eq_smul (j : Fin L) :
+    gaussOp j = ((-1) ^ (j : ℕ) : ℂ) • diagonalReal fun b : Config L ↦ (charge j b : ℝ) := by
+  rw [gaussOp_eq, diagonalReal, ← diagonal_smul]
+  congr 1
+
+theorem isHermitian_gaussOp (j : Fin L) : (gaussOp j).IsHermitian := by
+  rw [Matrix.IsHermitian, gaussOp_eq_smul, conjTranspose_smul, (isHermitian_diagonalReal _).eq]
+  simp
+
+/-! ### Gauge invariance -/
+
+/-- The move of the assisted pair creation. -/
+def hopMove (j : Fin L) (b : Config L) : Option (Config L) :=
+  ((setMatter (j + 1) false b).bind (setLink j true)).bind (setMatter j false)
+
+theorem pairHop_eq (j : Fin L) : pairHop j = moveMatrix (hopMove j) := by
+  rw [pairHop, matterMove, linkMove, matterMove, mul_assoc, moveMatrix_mul, moveMatrix_mul]
+  rfl
+
+/-- The assisted pair creation does not change any charge `q_k`. -/
+theorem charge_hopMove {j : Fin L} {a b : Config L} (h : hopMove j b = some a) (k : Fin L) :
+    charge k a = charge k b := by
+  obtain ⟨d, h, h3⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨d', h1, h2⟩ := Option.bind_eq_some_iff.mp h
+  rw [setMatter] at h1 h3
+  rw [setLink] at h2
+  split_ifs at h1 h2 h3 with h1' h2' h3'
+  obtain rfl := Option.some.inj h1
+  obtain rfl := Option.some.inj h2
+  obtain rfl := Option.some.inj h3
+  clear h h1 h2 h3
+  dsimp only at h2' h3' ⊢
+  rename' h1' => h1, h2' => h2, h3' => h3
+  have h4 : j ≠ j + 1 := fun e ↦ h3 (by rw [← e, Function.update_self])
+  rw [Function.update_of_ne h4] at h3
+  simp only [Bool.not_eq_false, Bool.not_eq_true] at h1 h2 h3
+  have h5 : ∀ k : Fin L, k - 1 = j ↔ k = j + 1 := fun k ↦ sub_eq_iff_eq_add
+  unfold charge
+  by_cases hk : k = j
+  · subst hk
+    have h6 : k - 1 ≠ k := fun e ↦ h4 ((h5 k).mp e)
+    simp [Function.update_of_ne h6, h2, h3]
+  · by_cases hk' : k = j + 1
+    · subst hk'
+      simp [h1, h2, Function.update_of_ne hk]
+    · have h6 : k - 1 ≠ j := fun e ↦ hk' ((h5 k).mp e)
+      simp [Function.update_of_ne hk, Function.update_of_ne hk', Function.update_of_ne h6]
+
+/-- **The gauge invariance of `H₀`**, `[H₀, G_k] = 0`. Source: arXiv:2104.07040v1, after `eq:Gj`. -/
+theorem commute_hamiltonian_gaussOp (J a μ g : ℝ) (k : Fin L) :
+    Commute (hamiltonian L J a μ g) (gaussOp k) := by
+  rw [gaussOp_eq_smul]
+  refine Commute.smul_right ?_ _
+  set D := diagonalReal fun b : Config L ↦ (charge k b : ℝ)
+  have h1 : ∀ j, Commute (pairHop j) D := fun j ↦ by
+    have h := diagonalReal_mul_moveMatrix_sub (f := hopMove j)
+      (n := fun b : Config L ↦ (charge k b : ℝ)) (r := 0)
+      fun a b h ↦ by rw [charge_hopMove h, add_zero]
+    rw [Complex.ofReal_zero, zero_smul, sub_eq_zero] at h
+    rw [pairHop_eq]
+    exact h.symm
+  have h2 : ∀ j, Commute (pairHop j)ᴴ D := fun j ↦ by
+    have h := (h1 j).star_star
+    rwa [star_eq_conjTranspose, star_eq_conjTranspose, (isHermitian_diagonalReal _).eq] at h
+  have h3 : ∀ d : Config L → ℂ, Commute (diagonal d) D := fun d ↦ by
+    rw [commute_iff_eq]
+    simp only [D, diagonalReal, diagonal_mul_diagonal, mul_comm]
+  refine Commute.sum_left _ _ _ fun j _ ↦ ?_
+  exact ((((h1 j).add_left (h2 j)).smul_left _).add_left ((h3 _).smul_left _)).add_left
+    (((h3 _).pow_left 2).smul_left _)
+
+theorem isHermitian_hamiltonian (J a μ g : ℝ) : (hamiltonian L J a μ g).IsHermitian := by
+  have h1 : ∀ d : Config L → ℂ, (∀ b, star (d b) = d b) → (diagonal d)ᴴ = diagonal d :=
+    fun d h ↦ by
+      rw [diagonal_conjTranspose]
+      exact congrArg _ (funext h)
+  have hz : ∀ j : Fin L, (matterZ j)ᴴ = matterZ j := fun j ↦ h1 _ fun b ↦ by split_ifs <;> simp
+  have hl : ∀ j : Fin L, (linkZ j)ᴴ = linkZ j := fun j ↦ h1 _ fun b ↦ by split_ifs <;> simp
+  rw [Matrix.IsHermitian, hamiltonian, conjTranspose_sum]
+  refine sum_congr rfl fun j _ ↦ ?_
+  simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_pow, conjTranspose_conjTranspose,
+    hz, hl, RCLike.star_def, Complex.conj_ofReal]
+  rw [add_comm (pairHop j)ᴴ]
+
+/-! ### The change of the total charge by the error -/
+
+theorem totalCharge_eq (b : Config L) :
+    totalCharge b = ∑ j, ((b.2 j).toNat : ℤ) + 2 * ∑ j, ((b.1 j).toNat : ℤ) - L := by
+  have h : ∑ j : Fin L, ((b.1 (j - 1)).toNat : ℤ) = ∑ j, ((b.1 j).toNat : ℤ) :=
+    Equiv.sum_comp (Equiv.subRight 1) fun j ↦ ((b.1 j).toNat : ℤ)
+  simp only [totalCharge, charge, sum_sub_distrib, sum_add_distrib, h]
+  simp
+  ring
+
+omit [NeZero L] in
+private theorem sum_update_toNat {f : Fin L → Bool} {j : Fin L} {v : Bool} (h : ¬f j = v) :
+    ∑ k, ((Function.update f j v k).toNat : ℤ) =
+      ∑ k, ((f k).toNat : ℤ) + if v then 1 else -1 := by
+  rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase univ (fun k ↦ ((f k).toNat : ℤ))
+    (mem_univ j), Function.update_self]
+  have h1 : ∑ k ∈ univ.erase j, ((Function.update f j v k).toNat : ℤ) =
+      ∑ k ∈ univ.erase j, ((f k).toNat : ℤ) :=
+    sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (ne_of_mem_erase hk)]
+  rw [h1]
+  cases v <;> cases h' : f j <;> simp_all <;> ring
+
+theorem totalCharge_setMatter {j : Fin L} {v : Bool} {a b : Config L}
+    (h : setMatter j v b = some a) : totalCharge a = totalCharge b + if v then 1 else -1 := by
+  rw [setMatter] at h
+  split_ifs at h with h1
+  obtain rfl := Option.some.inj h
+  rw [totalCharge_eq, totalCharge_eq, sum_update_toNat h1]
+  ring
+
+theorem totalCharge_setLink {j : Fin L} {v : Bool} {a b : Config L}
+    (h : setLink j v b = some a) : totalCharge a = totalCharge b + 2 * if v then 1 else -1 := by
+  rw [setLink] at h
+  split_ifs at h with h1
+  obtain rfl := Option.some.inj h
+  rw [totalCharge_eq, totalCharge_eq, sum_update_toNat h1]
+  ring
+
+/-- The part of the error that raises the total charge by two. -/
+def errorRaise (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ :=
+  ∑ j : Fin L, (matterMove j true * matterMove (j + 1) true +
+    ((1 / spinNorm : ℝ) : ℂ) • linkMove j true)
+
+omit [NeZero L] in
+theorem commute_matterMove (j k : Fin L) (v : Bool) :
+    Commute (matterMove j v) (matterMove k v) := by
+  rcases eq_or_ne j k with rfl | h
+  · exact Commute.refl _
+  · rw [commute_iff_eq, matterMove, matterMove, moveMatrix_mul, moveMatrix_mul]
+    congr 1
+    funext b
+    simp only [setMatter]
+    by_cases h1 : b.2 j = v <;> by_cases h2 : b.2 k = v <;>
+      simp [h1, h2, setMatter, Function.update_of_ne h, Function.update_of_ne h.symm,
+        Function.update_comm h]
+
+theorem conjTranspose_errorRaise (L : ℕ) [NeZero L] :
+    (errorRaise L)ᴴ = ∑ j : Fin L, (matterMove j false * matterMove (j + 1) false +
+      ((1 / spinNorm : ℝ) : ℂ) • linkMove j false) := by
+  rw [errorRaise, conjTranspose_sum]
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [conjTranspose_add, conjTranspose_mul, conjTranspose_matterMove, conjTranspose_matterMove,
+    conjTranspose_smul, conjTranspose_linkMove, RCLike.star_def, Complex.conj_ofReal,
+    Bool.not_true, (commute_matterMove (j + 1) j false).eq]
+
+theorem errorTerm_eq (L : ℕ) [NeZero L] : errorTerm L = errorRaise L + (errorRaise L)ᴴ := by
+  rw [errorTerm, conjTranspose_errorRaise, errorRaise, ← sum_add_distrib]
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [linkX, smul_smul]
+  have h : ((2 / spinNorm : ℝ) : ℂ) * (1 / 2) = ((1 / spinNorm : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [h, smul_add]
+  abel
+
+theorem isHermitian_errorTerm (L : ℕ) [NeZero L] : (errorTerm L).IsHermitian := by
+  rw [errorTerm_eq, Matrix.IsHermitian, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
+
+/-- The unassisted creation or annihilation of a pair, as a move. -/
+def pairMove (j : Fin L) (v : Bool) (b : Config L) : Option (Config L) :=
+  (setMatter (j + 1) v b).bind (setMatter j v)
+
+theorem matterMove_mul_matterMove (j : Fin L) (v : Bool) :
+    matterMove j v * matterMove (j + 1) v = moveMatrix (pairMove j v) := by
+  rw [matterMove, matterMove, moveMatrix_mul]
+  rfl
+
+/-- The adjoint of the assisted pair creation, as a move. -/
+def hopBack (j : Fin L) (b : Config L) : Option (Config L) :=
+  ((setMatter j true b).bind (setLink j false)).bind (setMatter (j + 1) true)
+
+theorem conjTranspose_pairHop (j : Fin L) : (pairHop j)ᴴ = moveMatrix (hopBack j) := by
+  rw [pairHop, conjTranspose_mul, conjTranspose_mul, conjTranspose_matterMove,
+    conjTranspose_matterMove, conjTranspose_linkMove, Bool.not_true, Bool.not_false, matterMove,
+    linkMove, matterMove, moveMatrix_mul, moveMatrix_mul]
+  rfl
+
+/-- `[Σ_j c_j G_j, H₁⁺] = -2 H₁⁺`: the noncompliant protection gives every error term the energy
+`2 V` or `-2 V`. -/
+theorem diagonalReal_mul_errorRaise_sub (L : ℕ) [NeZero L] :
+    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * errorRaise L -
+      errorRaise L * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
+        (-2 : ℂ) • errorRaise L := by
+  rw [errorRaise, mul_sum, sum_mul, ← sum_sub_distrib, smul_sum]
+  refine sum_congr rfl fun j _ ↦ ?_
+  have h1 := diagonalReal_mul_moveMatrix_sub (f := fun b : Config L ↦
+    (setMatter (j + 1) true b).bind (setMatter j true)) (n := fun b ↦ -(totalCharge b : ℝ))
+    (r := -2) fun a b h ↦ by
+      obtain ⟨d, h3, h4⟩ := Option.bind_eq_some_iff.mp h
+      rw [totalCharge_setMatter h4, totalCharge_setMatter h3]
+      push_cast
+      simp
+      ring
+  have h2 := diagonalReal_mul_moveMatrix_sub (f := setLink j true)
+    (n := fun b ↦ -(totalCharge b : ℝ)) (r := -2) fun a b h ↦ by
+      rw [totalCharge_setLink h]
+      push_cast
+      simp
+      ring
+  rw [← moveMatrix_mul] at h1
+  push_cast at h1 h2
+  rw [mul_add, add_mul, add_sub_add_comm, matterMove, matterMove, linkMove, h1, mul_smul_comm,
+    smul_mul_assoc, ← smul_sub, h2, smul_add, smul_comm]
+
+end QuantumLink
+
+end LGT
+
+end
