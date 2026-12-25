@@ -39,7 +39,9 @@ contain no perfect power at all, as the source conjectures, is open.
 
 ## Settled or partly settled on other branches
 
-The statements were read against the sources; the branches were not built again for this register.
+The statements were read against the sources. On 2026-12-25 the LGTLean branches named here were merged into the development trunk
+`claude/dazzling-cray-cl70g8` and built there, with the axioms `propext`, `Classical.choice` and `Quot.sound` only, except for `claude/sun-one-link-large-n`, whose merge is in work. "Not
+rebuilt here" in a row refers to the session that read the statement. The QICLean branches are not part of this repository and were not built.
 
 | Claim | Source | Result | Branch |
 |---|---|---|---|

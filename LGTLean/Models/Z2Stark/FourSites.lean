@@ -55,7 +55,7 @@ namespace LGT
 
 namespace Z2Stark
 
-open QuantumLink Z2Staircase Z2Pseudogenerator
+open QuantumLinkRing Z2Staircase Z2Pseudogenerator
 
 /-- **The initial state `ψ₀^z` of the source**: the left half of the sites is occupied, and every
 link is in the eigenstate `(|+⟩ + |-⟩) / √2` of `τᶻ`. Source: arXiv:2203.01338v3,

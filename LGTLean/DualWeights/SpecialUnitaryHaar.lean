@@ -168,7 +168,7 @@ theorem integrable_of_continuous {f : SU N → ℂ} (hf : Continuous f) : Integr
 theorem sum_conj_mul (U : SU N) (b d : Fin N) :
     ∑ a, entry U a b * (starRingEnd ℂ) (entry U a d) = if b = d then 1 else 0 := by
   have h := congrFun (congrFun (mem_unitaryGroup_iff'.mp U.2.1) d) b
-  rw [mul_apply, one_apply] at h
+  rw [Matrix.mul_apply, Matrix.one_apply] at h
   simp only [eq_comm (a := d)] at h
   rw [← h]
   exact sum_congr rfl fun a _ ↦ mul_comm _ _

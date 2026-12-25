@@ -421,7 +421,8 @@ private theorem isAdjoint_entry (n : ℕ) (m m' : Fin 2) :
     refine linkBasis.ext fun k ↦ linkBasis.repr.injective (Finsupp.ext fun j ↦ ?_)
     rw [repr_symmetricCoupling_Urev, normCoupling_Urev]
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul,
-      Finsupp.finsetSum_apply, Finsupp.smul_apply, repr_symmetricCoupling_U, smul_eq_mul, Finset.mul_sum]
+      Finsupp.finsetSum_apply, Finsupp.smul_apply, repr_symmetricCoupling_U, smul_eq_mul,
+      Finset.mul_sum]
     exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
   rwa [e] at h
 

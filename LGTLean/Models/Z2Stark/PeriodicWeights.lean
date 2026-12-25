@@ -48,7 +48,7 @@ namespace LGT
 
 namespace Z2Stark
 
-open QuantumLink
+open QuantumLinkRing
 
 variable {L : ℕ}
 

@@ -49,7 +49,7 @@ namespace LGT
 
 namespace Z2Stark
 
-open QuantumLink Z2Staircase Z2Pseudogenerator
+open QuantumLinkRing Z2Staircase Z2Pseudogenerator
 
 variable {L : ℕ} [NeZero L] {c : Fin L → ℝ} {p : Couplings}
 

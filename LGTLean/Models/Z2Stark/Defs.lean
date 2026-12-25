@@ -26,9 +26,9 @@ bonds (`LGT.Z2Stark.ringBonds`). Without the bond `(L, 1)` one has an open chain
 The weights of the protection are arbitrary real numbers here, and the weights of the source are
 `LGT.Z2Stark.starkWeight`.
 
-The configurations are those of `LGT.QuantumLink.Config`: the links are written in the eigenbasis
-of `τˣ`, and `true` is the eigenvalue `1` or an occupied site. The site `j` of the source is `j - 1`
-here, and the link `j` joins the sites `j` and `j + 1`.
+The configurations are those of `LGT.QuantumLinkRing.Config`: the links are written in the
+eigenbasis of `τˣ`, and `true` is the eigenvalue `1` or an occupied site. The site `j` of the source
+is `j - 1` here, and the link `j` joins the sites `j` and `j + 1`.
 
 **The leaving probability.** The source describes the state for large `V` by the projections `P_w`
 onto the joint eigenspaces of the `W_j`, an emergent local symmetry (`eq:HQZE`). The quantity
@@ -57,7 +57,7 @@ namespace LGT
 
 namespace Z2Stark
 
-open QuantumLink Z2Staircase Z2Pseudogenerator
+open QuantumLinkRing Z2Staircase Z2Pseudogenerator
 
 /-- The parameters `J`, `h` of `H₀`, `α₁, …, α₄` of the error `H₁`, and its strength `λ`. -/
 structure Couplings where

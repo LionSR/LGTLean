@@ -40,7 +40,7 @@ namespace LGT
 
 namespace Z2Pseudogenerator
 
-open QuantumLink Z2Staircase
+open QuantumLinkRing Z2Staircase
 
 variable {L : ℕ} [NeZero L]
 

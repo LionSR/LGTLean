@@ -474,6 +474,32 @@ theorem resolvedIntegrand_cubes (hd : 3 ≤ d) (hL : 3 ≤ L) (U : Link d L → 
   rw [List.map_congr_left fun f hf ↦ faceTrace_cubes hd hL U V f hf] at h
   exact h
 
+/-- The traces of the faces and of their reversed boundaries have the same product, for `SU(2)`. -/
+theorem prod_loop_map_invRev {α β : Type*} (u : α → SU 2) (b : Face3 → List (α × Bool))
+    (G : List (Face3 × Bool × (β × Bool))) :
+    (((G.map fun p ↦ (if p.2.1 then FreeGroup.invRev (b p.1) else b p.1, p.2.2)).map
+      fun p ↦ loop u p.1).prod) = ((G.map Prod.fst).map fun f ↦ loop u (b f)).prod := by
+  rw [List.map_map, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun p _ ↦ ?_)
+  simp only [Function.comp_apply]
+  split_ifs
+  · exact loop_invRev _ _
+  · rfl
+
+/-- The average of the product of the traces around the faces of the three cubes. -/
+theorem integral_cubes (hd : 3 ≤ d) (hL : 3 ≤ L) :
+    ∫ W, (cubes.map fun f ↦
+        loop (W ∘ Sum.map (link3 hd L) (link3 hd L)) (boundary3 f)).prod
+          ∂linkMeasure 2 (Link d L ⊕ Link d L) = -((2 : ℂ) ^ 17)⁻¹ := by
+  have key := integral_glue_eq (E := Link d L ⊕ Link d L) (N := 2) le_rfl
+    ((link3_injective hd hL).sumMap (link3_injective hd hL)) (.inr (10, 1))
+    (c := [(.inl (10, 1), false)]) (by decide) _ _ glues_cubes
+  rw [List.length_map, show gluing3.length = 17 by decide +kernel] at key
+  rw [← inv_pow]
+  refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)) key
+  have h := prod_loop_map_invRev (W ∘ Sum.map (link3 hd L) (link3 hd L)) boundary3 gluing3
+  simp only [cubes, List.map_cons, List.prod_cons, Nat.sub_self, pow_zero, mul_one, h]
+
 /-- **A negative term in three dimensions.** On a periodic lattice of dimension at least three and
 extent at least three, the term of the three cubes with the sign representation at every link is
 `-2^{-17}` for `SU(2)`. This contradicts `W({n_p, n̄_p}, {λ_ℓ}) ≥ 0` in arXiv:1811.02817, equation
@@ -481,34 +507,16 @@ extent at least three, the term of the three cubes with the sign representation 
 theorem resolvedWeight_cubes (hd : 3 ≤ d) (hL : 3 ≤ L) :
     resolvedWeight 2 (cubesOccupation hd L) (cubesOccupationBar hd L) (signLabels _ _) =
       -((2 : ℂ) ^ 17)⁻¹ := by
-  let φ := Sum.map (link3 hd L) (link3 hd L)
-  have hφ : φ.Injective := (link3_injective hd hL).sumMap (link3_injective hd hL)
-  have key := integral_glue_eq (E := Link d L ⊕ Link d L) (N := 2) le_rfl hφ (.inr (10, 1))
-    (c := [(.inl (10, 1), false)]) (by decide) _ _ glues_cubes
-  rw [List.length_map, show gluing3.length = 17 by decide +kernel] at key
-  rw [← inv_pow]
-  refine Eq.trans ?_ (key.trans (by norm_num))
   let P (W : Link d L ⊕ Link d L → SU 2) : ℂ :=
-    (cubes.map fun f ↦ loop (W ∘ φ) (boundary3 f)).prod
-  have hφc : Continuous fun W : Link d L ⊕ Link d L → SU 2 ↦ W ∘ φ :=
-    continuous_pi fun a ↦ continuous_apply (φ a)
+    (cubes.map fun f ↦ loop (W ∘ Sum.map (link3 hd L) (link3 hd L)) (boundary3 f)).prod
   have hP : Continuous P :=
-    continuous_list_prod _ fun f _ ↦ (continuous_loop (boundary3 f)).comp hφc
+    continuous_list_prod _ fun f _ ↦ (continuous_loop (boundary3 f)).comp
+      (continuous_pi fun a ↦ continuous_apply (Sum.map (link3 hd L) (link3 hd L) a))
   have h1 : resolvedWeight 2 (cubesOccupation hd L) (cubesOccupationBar hd L) (signLabels _ _) =
-      ∫ U, ∫ V, P (Sum.elim U V) ∂linkMeasure 2 (Link d L) ∂linkMeasure 2 (Link d L) := by
-    refine integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_)
-    exact resolvedIntegrand_cubes hd hL U
+      ∫ U, ∫ V, P (Sum.elim U V) ∂linkMeasure 2 (Link d L) ∂linkMeasure 2 (Link d L) :=
+    integral_congr_ae (Filter.Eventually.of_forall fun U ↦ resolvedIntegrand_cubes hd hL U)
   rw [h1, integral_integral_link hP]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun W ↦ ?_)
-  have h2 (p : Face3 × Bool × (((Label3 × Fin 3) ⊕ (Label3 × Fin 3)) × Bool)) :
-      loop (W ∘ φ) (if p.2.1 then FreeGroup.invRev (boundary3 p.1) else boundary3 p.1) =
-        loop (W ∘ φ) (boundary3 p.1) := by
-    split_ifs
-    · exact loop_invRev _ _
-    · rfl
-  simp only [P, cubes, List.map_cons, List.prod_cons, List.map_map, Nat.sub_self, pow_zero, mul_one]
-  congr 2
-  exact List.map_congr_left fun p _ ↦ (h2 p).symm
+  exact integral_cubes hd hL
 
 omit [NeZero L] in
 /-- Every occupation number of the example is `0` or `1`. -/
