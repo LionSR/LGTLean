@@ -614,6 +614,7 @@ import LGTLean.Models.YangMills.CutoffStrongCoupling
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
 import LGTLean.Models.YangMills.Diamagnetic
+import LGTLean.Models.YangMills.DegreeBasis
 import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Models.YangMills.DynamicalMatter
 import LGTLean.Models.YangMills.ElectricGap
@@ -771,6 +772,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
