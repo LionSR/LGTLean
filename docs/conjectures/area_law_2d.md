@@ -245,8 +245,14 @@ and `Δ` only. To be done:
    constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
    `‖h‖ ≤ J`.
 2. The Hamiltonian now depends on the region and on the scale. Each estimate has to be made for the
-   Hamiltonian of its scale and carried over to `Ω`, by the distance `n^{-s}` and the continuity of the
-   entropy; the part of `Ω` outside the cutoff needs the tails of the links.
+   Hamiltonian of its scale and carried over to `Ω`. **For the entropy the transfer is proved**
+   (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`): for a set `B` of links at distance at
+   most `n` from `c`, the entropies on `B` of `Φ_n` and of the normalized restriction of `Ω` to
+   `|l_e| ≤ M'_e` differ by at most `n^{-s}`, for all heights `M'` above `⌈log (n + d(e, c))⌉`, for
+   `n ≥ n₀(g, Δ, s)` and every `L`. Only the tails of the links of `B` enter, because the heights of the
+   other links can be raised without changing the dimension of the space of `B`. It remains to use this
+   at every scale, for the regions of the proof; quantities other than the entropy of a region are not
+   covered. The entropy of `Ω` itself is not defined in the library.
 3. A check that no constant of the later steps is exponential in the number of states, in the number of
    constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
@@ -268,9 +274,28 @@ This needs new versions of the weighted row, spatial omission and lattice omissi
 
 The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
 while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
-`p ≥ 1`. In the other steps the audit found only powers of `log n`. It read the statements and the constants;
-the proofs of the scanner estimates in Prop. 9.5 and 9.6 were not read, and a uniform hypothesis of the same
-kind may be hidden there.
+`p ≥ 1`. In the other steps the audit found only powers of `log n`.
+
+**What has to be restated in TNLean and QICLean.** A second reading, of the 93 theorems of the later steps with a
+hypothesis on the norms of all terms or on the number of constraints at every site, found no further
+obstruction. It followed the uses of these hypotheses by a text search and read the base lemmas, not every
+proof in between. The norms are used only through the constraints: a finite family `k_i` with anchors,
+`0 ≤ k_i ≤ 1`, `k_i Ω = 0`, `Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)`, and the truncation estimate of Prop. 4.5.
+
+1. Prop. 4.5 (`latticeFiniteSetTruncation_of_locality`, `card_label_shell_le`) for a number of constraints that
+   grows with the distance.
+2. Lemma 3.1 for the Hamiltonian (`surprisalTail_regionState_le`), with the norms of the terms that cross the
+   cut only.
+3. The terms of the scanner (`Scanner/Statuses/ActualEnergyTerms.lean`) from a family of constraints in place of a
+   Hamiltonian, and their consumers.
+4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
+   The proof counts no others.
+5. The omission estimate above.
+6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
+   47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
+   largest item, and is work on the statements rather than mathematics.
+
+The geometry (`BirthRegions/`, 76 files) contains no `Fin q`.
 
 The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
 amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
