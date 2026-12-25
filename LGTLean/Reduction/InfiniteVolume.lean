@@ -55,7 +55,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 * `LGT.norm_limitDynamics_sub_le` — the error of a finite volume.
 * `LGT.limitDynamics_add` — the group law.
 * `LGT.norm_lie_limitDynamics_le` — the Lieb–Robinson bound.
-* `LGT.semiconjBy_limitDynamics` — the symmetries.
+* `LGT.semiconjBy_limitDynamics`, `LGT.phaseConj_limitDynamics` — the symmetries.
 -/
 
 open Filter Finset ManyBody Topology
@@ -365,5 +365,39 @@ theorem semiconjBy_limitDynamics {C : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hC
     (((tendsto_limitDynamics h𝔄 hΦ hd t A').mul_const C).congr fun F ↦ ?_)
   refine (semiconjBy_heisenberg _ hCd ?_ h t).symm
   exact Commute.sum_right _ _ _ fun k _ ↦ hC k
+
+include hd in
+/-- The conjugation with the phases of an on-site function maps the quasi-local algebra into
+itself. -/
+theorem IsOnSite.phaseConj_mem_quasiLocal (t : ℝ) (hA : A ∈ quasiLocal h𝔄) :
+    phaseConj d t A ∈ quasiLocal h𝔄 := by
+  have hc : Continuous (phaseConj d t) :=
+    (continuous_const.mul continuous_id).mul continuous_const
+  exact map_mem_closure hc hA fun B ⟨Y, hB⟩ ↦ ⟨Y, hd hB t⟩
+
+/-- **The dynamics commutes with the symmetries that are diagonal and on-site**, as the gauge
+transformations of an abelian gauge theory in the flux basis: if the phases `e^{-i s f}` of an
+on-site function `f` commute with every term `h_k`, then
+`e^{i s f} τ_t(A) e^{-i s f} = τ_t(e^{i s f} A e^{-i s f})`. -/
+theorem phaseConj_limitDynamics {f : X → ℝ} (hf : IsOnSite 𝔄 f) {s : ℝ}
+    (hfΦ : ∀ k, Commute (phase f s) (Φ.term k)) (t : ℝ) (A : quasiLocal h𝔄) :
+    phaseConj f s (limitDynamics h𝔄 hΦ hd t A) =
+      limitDynamics h𝔄 hΦ hd t ⟨phaseConj f s A, hf.phaseConj_mem_quasiLocal h𝔄 s A.2⟩ := by
+  have h1 : phase f s * phase f (-s) = 1 := ContinuousLinearMap.ext fun ψ ↦ by
+    change phase f s (phase f (-s) ψ) = ψ
+    rw [phase_phase, add_neg_cancel, phase_zero]
+  have h2 : phase f (-s) * phase f s = 1 := ContinuousLinearMap.ext fun ψ ↦ by
+    change phase f (-s) (phase f s ψ) = ψ
+    rw [phase_phase, neg_add_cancel, phase_zero]
+  have h3 := semiconjBy_limitDynamics h𝔄 hΦ hd (C := phase f s)
+    (A := ⟨phaseConj f s A, hf.phaseConj_mem_quasiLocal h𝔄 s A.2⟩) (A' := A)
+    (fun s' ↦ ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ by
+      change phase f s (phase d s' ψ) x = phase d s' (phase f s ψ) x
+      simp only [phase_apply]
+      ring) hfΦ (by
+      change phase f s * (phase f (-s) * A * phase f s) = A * phase f s
+      rw [← mul_assoc, ← mul_assoc, h1, one_mul]) t
+  change phase f (-s) * _ * phase f s = _
+  rw [mul_assoc, ← h3.eq, ← mul_assoc, h2, one_mul]
 
 end LGT

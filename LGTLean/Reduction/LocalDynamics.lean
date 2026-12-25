@@ -46,6 +46,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 
 ## Main results
 
+* `LGT.IsOnSite.of_add` — a criterion for on-site terms.
 * `LGT.norm_lie_localDynamics_le` — **the Lieb–Robinson bound with unbounded on-site terms**.
 * `LGT.norm_localDynamics_sub_ball_le` — **the terms far away do not matter**.
 * `LGT.localDynamics_mem_region` — the evolved operator is local.
@@ -71,6 +72,56 @@ localized in a region into themselves. The function `d` may be unbounded. -/
 def IsOnSite : Prop :=
   ∀ ⦃Y : Finset V⦄ ⦃A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)⦄, A ∈ 𝔄.region Y →
     ∀ t, phaseConj d t A ∈ 𝔄.region Y
+
+/-- An algebra that contains the bounded functions of `f` contains the phases `e^{-i t f}`. -/
+theorem phase_mem {f : X → ℝ} {M : Subalgebra ℂ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))}
+    (h : ∀ (θ : ℝ → ℝ) (hθ : ∀ a, |θ a| ≤ 1), mulOp (fun x ↦ θ (f x)) 1 (fun _ ↦ hθ _) ∈ M)
+    (t : ℝ) : phase f t ∈ M := by
+  have h1 : phase f t = mulOp (fun x ↦ Real.cos (t * f x)) 1 (fun _ ↦ Real.abs_cos_le_one _) -
+      Complex.I • mulOp (fun x ↦ Real.sin (t * f x)) 1 (fun _ ↦ Real.abs_sin_le_one _) := by
+    refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
+    change _ = (Real.cos (t * f x) : ℂ) * ψ x - Complex.I * ((Real.sin (t * f x) : ℂ) * ψ x)
+    rw [phase_apply, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg,
+      Real.sin_neg]
+    push_cast
+    ring
+  rw [h1]
+  exact sub_mem (h (fun a ↦ Real.cos (t * a)) fun _ ↦ Real.abs_cos_le_one _)
+    (Subalgebra.smul_mem _ (h (fun a ↦ Real.sin (t * a)) fun _ ↦ Real.abs_sin_le_one _) _)
+
+/-- **A criterion for on-site terms**: `d` is on-site if for every region `Y` it is a sum
+`d = d₁ + d₂` of two functions such that the bounded functions of `d₁` are localized in `Y` and
+those of `d₂` commute with the operators localized in `Y`. -/
+theorem IsOnSite.of_add (h : ∀ Y, ∃ d₁ d₂ : X → ℝ, (∀ x, d x = d₁ x + d₂ x) ∧
+    (∀ (θ : ℝ → ℝ) (hθ : ∀ a, |θ a| ≤ 1),
+      mulOp (fun x ↦ θ (d₁ x)) 1 (fun _ ↦ hθ _) ∈ 𝔄.region Y) ∧
+    ∀ (θ : ℝ → ℝ) (hθ : ∀ a, |θ a| ≤ 1), ∀ A ∈ 𝔄.region Y,
+      Commute (mulOp (fun x ↦ θ (d₂ x)) 1 (fun _ ↦ hθ _)) A) : IsOnSite 𝔄 d := by
+  intro Y A hA t
+  obtain ⟨d₁, d₂, hd, h1, h2⟩ := h Y
+  have h3 : ∀ t, Commute (phase d₂ t) A := fun t ↦ by
+    have h4 : phase d₂ t ∈ Subalgebra.centralizer ℂ (𝔄.region Y : Set _) :=
+      phase_mem (fun θ hθ ↦ (Subalgebra.mem_centralizer_iff ℂ).2 fun B hB ↦
+        (h2 θ hθ B hB).eq.symm) t
+    exact ((Subalgebra.mem_centralizer_iff ℂ).1 h4 A hA).symm
+  have h5 : phaseConj d t A = phase d₁ (-t) * A * phase d₁ t := by
+    obtain rfl : d = fun x ↦ d₁ x + d₂ x := funext hd
+    have h6 : ∀ s, phase d₁ s * phase d₂ s = phase d₂ s * phase d₁ s := fun s ↦ by
+      rw [← phase_add, ← phase_add]
+      simp only [add_comm]
+    have h7 : phase d₂ (-t) * phase d₂ t = 1 := ContinuousLinearMap.ext fun ψ ↦ by
+      change phase d₂ (-t) (phase d₂ t ψ) = ψ
+      rw [phase_phase, neg_add_cancel, phase_zero]
+    calc phase (fun x ↦ d₁ x + d₂ x) (-t) * A * phase (fun x ↦ d₁ x + d₂ x) t
+        = phase d₁ (-t) * (phase d₂ (-t) * A) * (phase d₁ t * phase d₂ t) := by
+          rw [phase_add, phase_add]
+          simp only [mul_assoc]
+      _ = phase d₁ (-t) * A * (phase d₂ (-t) * phase d₂ t) * phase d₁ t := by
+          rw [(h3 _).eq, h6]
+          simp only [mul_assoc]
+      _ = _ := by rw [h7, mul_one]
+  rw [h5]
+  exact mul_mem (mul_mem (phase_mem h1 _) hA) (phase_mem h1 _)
 
 variable (d) in
 /-- **The dynamics of the terms in a finite set `F`**, `τ^F_t(A) = e^{i t H_F} A e^{-i t H_F}` with
