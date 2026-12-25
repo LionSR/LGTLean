@@ -657,3 +657,8 @@ Notes:
   arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all even dimensions for the
   sublattice scars with the numbers of clockwise plaquettes that the source reports, and for
   all sublattice scars for `Lx, Ly ≥ 6`. The case `Lx = 4` or `Ly = 4` is proved on paper only.
+- `vlhh21_noncompliant_sequence.tex` (scope restriction, open): the quantum link
+  model of arXiv:2104.07040 is formalized for the link spin `1/2` only. For the
+  sequence `c_j = (-1)^{j+1}`, whose protection time the source leaves open, the
+  gauge symmetry is protected for times of order `V`, uniformly in the volume,
+  and not longer: on six sites a resonance of second order violates it.
