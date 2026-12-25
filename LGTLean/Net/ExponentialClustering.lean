@@ -9,6 +9,41 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Exponential decay of correlations from a gap
+
+Let `ω` be an invariant state of a one-parameter group `τ_t` with a gap `m > 0`
+(`ManyBody.HasGap`), and let `A` and `B` be two commuting observables. If the commutator
+`[A, τ_t(B)]` remains small for a long time, which a Lieb–Robinson bound gives for two distant
+regions, then `ω(A B) - ω(A) ω(B)` is small:
+
+`|ω(A B) - ω(A) ω(B)| ≤ ‖A‖ ‖B‖ e^{-m²/(4σ)} + (1/2π) ∫ e^{-σ t²} |ω([A, τ_t(B)])| / |t| dt`
+
+for every `σ > 0` (`ManyBody.HasGap.norm_apply_mul_sub_le`), and with a bound of the commutator by
+`4 ‖A‖ ‖B‖ N u |t| (2 q u |t|)^r / r!` and `v = 2 e q u`
+
+`|ω(A B) - ω(A) ω(B)| ≤ ‖A‖ ‖B‖ (1 + N √r) e^{-r m²/(m² + 2 v²)}`
+
+(`ManyBody.HasGap.norm_apply_mul_sub_le_exp`).
+
+*The argument.* Let `a(t) = ω(A τ_t(B)) - ω(A) ω(B)` and `b(t) = ω(τ_t(B) A) - ω(A) ω(B)`. The
+function `k_η(t) = (1/2π) e^{-σ t²}/(η - i t)`, `η > 0`, has a Fourier transform that is at most
+`e^{-m²/(4σ)}/2` on `[m, ∞)`. By the gap `∫ k_η(t) a(t) dt` and `∫ k_η(t) b(-t) dt` are at most
+`‖A‖ ‖B‖ e^{-m²/(4σ)}/2`. In the sum of the two integrals the function `a + b` appears with the
+kernel `(1/2π) e^{-σ t²} η/(η² + t²)`, which gives `a(0) = b(0)` for `η → 0`, and the difference
+`a - b` with the kernel `(i/2π) e^{-σ t²} t/(η² + t²)`.
+
+That a gap and a Lieb–Robinson bound give exponential decay is known for quantum spin systems:
+M. B. Hastings and T. Koma, arXiv:math-ph/0507008, and B. Nachtergaele and R. Sims,
+arXiv:math-ph/0506030, whose use of a Gaussian filter is followed here. The formulation in terms of
+the functions `t ↦ ω(A τ_t(B))`, with no Hamiltonian, so that it applies to an infinite system and
+to unbounded terms, and the constants are the library's own. The rate is not optimal.
+
+The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
+
+## Main results
+
+* `ManyBody.norm_le_of_forall_integral_le` — the bound for two functions of the time.
+* `ManyBody.HasGap.norm_apply_mul_sub_le`, `ManyBody.HasGap.norm_apply_mul_sub_le_exp` — **the
+  decay of correlations**.
 -/
 
 open Filter Topology MeasureTheory Set
@@ -166,8 +201,9 @@ private theorem tendsto_integral_poisson {F : ℝ → ℂ} (hF : Continuous F) {
 
 /-- **The bound of two correlation functions at time zero.** Let `a` and `b` be bounded continuous
 functions with `a(0) = b(0) = c`, let `∫ f(t) a(t) dt` and `∫ f(t) b(-t) dt` be at most `ε K` for
-every integrable `f` with `|∫ f(t) e^{i t x} dt| ≤ ε` for `x ≥ m`, and let `|a(t) - b(t)| ≤ |t| w(t)`.
-Then `|c| ≤ K e^{-m²/(4σ)} + (1/2π) ∫ e^{-σ t²} w(t) dt` for every `σ > 0`. -/
+every integrable `f` with `|∫ f(t) e^{i t x} dt| ≤ ε` for `x ≥ m`, and let
+`|a(t) - b(t)| ≤ |t| w(t)`. Then `|c| ≤ K e^{-m²/(4σ)} + (1/2π) ∫ e^{-σ t²} w(t) dt` for every
+`σ > 0`. -/
 theorem norm_le_of_forall_integral_le {a b : ℝ → ℂ} {c : ℂ} {m K C : ℝ} (hm : 0 ≤ m) (hσ : 0 < σ)
     (ha : Continuous a) (hb : Continuous b) (ha0 : a 0 = c) (hb0 : b 0 = c)
     (haC : ∀ t, ‖a t‖ ≤ C) (hbC : ∀ t, ‖b t‖ ≤ C)
@@ -186,8 +222,9 @@ theorem norm_le_of_forall_integral_le {a b : ℝ → ℂ} {c : ℂ} {m K C : ℝ
   have hFC : ∀ t, ‖F t‖ ≤ (2 * π)⁻¹ * (C + C) := fun t ↦ by
     rw [hF, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    refine (mul_le_of_le_one_left (norm_nonneg _) (Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg t]))
-      ).trans ((norm_add_le _ _).trans (add_le_add (haC t) (hbC t)))
+    have h1 : Real.exp (-σ * t ^ 2) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg t])
+    exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans
+      ((norm_add_le _ _).trans (add_le_add (haC t) (hbC t)))
   have h3 := (tendsto_integral_poisson hFc hFC).norm
   have h4 : π * F 0 = c := by
     rw [hF]
@@ -282,10 +319,7 @@ isometries `τ_t`, let `A` and `B` commute, and let `|ω([A, τ_t(B)])| ≤ |t| 
 
 `|ω(A B) - ω(A) ω(B)| ≤ ‖A‖ ‖B‖ e^{-m²/(4σ)} + (1/2π) ∫ e^{-σ t²} w(t) dt`.
 
-The hypothesis `hinv` is the invariance of the state, `ω(τ_{-t}(τ_t(B) A)) = ω(τ_t(B) A)`. The
-argument is that of M. B. Hastings and T. Koma, arXiv:math-ph/0507008, and of B. Nachtergaele and
-R. Sims, arXiv:math-ph/0506030, for quantum spin systems; the formulation without a Hamiltonian and
-the constants are the library's own. -/
+The hypothesis `hinv` is the invariance of the state, `ω(τ_{-t}(τ_t(B) A)) = ω(τ_t(B) A)`. -/
 theorem HasGap.norm_apply_mul_sub_le (h : HasGap τ ω m) (hm : 0 ≤ m) (hω : ‖ω‖ ≤ 1) {A B : 𝒬}
     (h0 : τ 0 B = B) (hτ : ∀ t, ‖τ t B‖ ≤ ‖B‖) (hinv : ∀ t, ω (τ t B * A) = ω (B * τ (-t) A))
     (hc : Continuous fun t ↦ ω (A * τ t B)) (hc' : Continuous fun t ↦ ω (B * τ t A))
@@ -324,8 +358,7 @@ with `r ≥ 1`, `q ≥ 1`. Then, with the velocity `v = 2 e q u`,
 
 `|ω(A B) - ω(A) ω(B)| ≤ ‖A‖ ‖B‖ (1 + N √r) e^{-r m² / (m² + 2 v²)}`.
 
-The rate is not optimal; for `m ≪ v` it is `m²/(2v²)`, where the filter of M. B. Hastings, arXiv:
-cond-mat/0305505, and later work give a rate of order `m/v`. -/
+The rate is not optimal; for `m` much smaller than `v` it is `m²/(2 v²)`. -/
 theorem HasGap.norm_apply_mul_sub_le_exp (h : HasGap τ ω m) (hm : 0 < m) (hω : ‖ω‖ ≤ 1) {A B : 𝒬}
     (h0 : τ 0 B = B) (hτ : ∀ t, ‖τ t B‖ ≤ ‖B‖) (hinv : ∀ t, ω (τ t B * A) = ω (B * τ (-t) A))
     (hc : Continuous fun t ↦ ω (A * τ t B)) (hc' : Continuous fun t ↦ ω (B * τ t A))
@@ -341,7 +374,8 @@ theorem HasGap.norm_apply_mul_sub_le_exp (h : HasGap τ ω m) (hm : 0 < m) (hω 
   have hσ0 : 0 < σ := by positivity
   set W := 4 * ‖A‖ * ‖B‖ * (N * u) * (Real.exp (-r) * Real.exp (v ^ 2 / (2 * σ))) with hW
   have hW0 : 0 ≤ W := by positivity
-  have h1 : ∀ t : ℝ, ‖ω (A * τ t B - τ t B * A)‖ ≤ |t| * (W * Real.exp (σ / 2 * t ^ 2)) := fun t ↦ by
+  have h1 : ∀ t : ℝ, ‖ω (A * τ t B - τ t B * A)‖ ≤
+      |t| * (W * Real.exp (σ / 2 * t ^ 2)) := fun t ↦ by
     refine (hLR t).trans ?_
     have h2 : (2 * q * (u * |t|)) ^ r / r.factorial ≤ Real.exp (-r) * Real.exp (v * |t|) := by
       have h3 := Real.pow_div_factorial_le_exp (v * |t|) (by positivity) r

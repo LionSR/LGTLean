@@ -4,6 +4,7 @@ import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDDecayOfCorrelations
 import LGTLean.Examples.CompactQEDInfiniteGap
 import LGTLean.Examples.CompactQEDInfiniteGroundState
 import LGTLean.Examples.CompactQEDInfiniteVolume
@@ -228,6 +229,7 @@ import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.Charge
+import LGTLean.Net.ExponentialClustering
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
@@ -305,6 +307,7 @@ import LGTLean.Reduction.ColourSinglet.Truncation
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.DecayOfCorrelations
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
