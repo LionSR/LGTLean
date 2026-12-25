@@ -1839,10 +1839,34 @@ volume
   `LGT.SU2Lattice.Untruncated.groundEnergy_sub_le`, `groundEnergy_le_of_register`): with the spins
   `2j ≤ M` on every link, `E₀(M) ≤ E₀ + |E| ε` for `M ≥ √(32 e v/g²) + log(1 + 4v/ε)`,
   `v ≥ 4 Σ_{p ∋ e} |β_p| + 8 |t_e|`, uniformly in the volume and the masses
+- [x] a lattice made of copies of a smaller one, with fermions (`Reduction/BlockOperators.lean`,
+  `Reduction/BlockGauge.lean`, `LGT.GaugeSystem.groundEnergyOn_interactionOp_le_card_mul`,
+  `card_mul_sub_le_groundEnergyOn_interactionOp`): the energy is at most the sum over the copies and
+  at least this sum minus the norms of the terms in no copy; it does not depend on the order of the
+  vertices in the Jordan–Wigner strings (`Reduction/UniformSystem.lean`) (to QICLean)
+- [x] the energy density of `SU(2)` with fermions in infinite volume (`Reduction/HypercubicGauge.lean`,
+  `Models/SU2Lattice/InfiniteVolume.lean`): `e ≤ E(L)/L^d ≤ e + (4|β| d(d-1) + 8|t| d)/L` for every
+  truncation of the spins (`cubeEnergy_div_le`), and the joint limit of the volume and of the number
+  of representations, in any way (`tendsto_cubeEnergy_joint`), with an explicit error
+  (`register_le_energyDensity`); least energies over all static charges
+- [x] the mean plaquette, electric energy, fermion number and hopping of truncated `SU(2)` ground
+  states tend to the derivatives of the energy density in the couplings
+  (`Models/SU2Lattice/MeanPlaquette.lean`), at all points but countably many of every line of
+  couplings; for the pure gauge theory `g²(g e' - 2e)/(16c)` for the magnetic term
+  `-(c/g²) Σ_p (tr W_p + h.c.)`
+- [ ] the same for the staggered mass, which needs blocks of even side
+- [ ] the energy density of `U(1)` with fermions, as an instance of `LGT.GaugeSystem.IsUniformTheory`
 - [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
 - [ ] the free energy density at positive temperature
-- [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
-  charges (the resets do not commute with Gauss' law)
+- [x] the hard truncation `|l_e| ≤ M` within the sector without charges, from the flux tails of the
+  physical ground state (`Examples/CompactQEDPhysicalRegister.lean`,
+  `LGT.CompactQED.groundEnergy_physicalRegister_le_of_log`): total error `ε` for
+  `M ≥ e²√n/g² + ¼ log(|E| (4 + 2n/(g²ε)))` on every lattice; on hypercubic lattices the error for
+  each vertex is at most `ε` with one `M` for all sizes
+  (`Examples/CompactQEDPhysicalRegisterDensity.lean`, `LGT.CompactQED.registerCubeEnergy_le_add`),
+  because the product of block states obeys Gauss' law
+  (`LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul_of_mem`)
+- [ ] fixed nonzero static charges, uniformly in the volume, and fermions within the physical sector
 
 The electric field of compact QED at every coupling, with bounds that do not depend on the volume
 (the library's own statements; all from one inequality, the diamagnetic inequality for a constant
