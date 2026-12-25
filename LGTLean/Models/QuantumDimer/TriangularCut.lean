@@ -486,7 +486,8 @@ theorem even_card_of_isCover (hL : 2 ≤ L) {S : Set (ZMod L)} {M : Finset (Edge
   rw [show ∑ v ∈ remainingFinset n S, (M.filter fun e ↦ v ∈ ends L n e).card =
     ∑ e ∈ M, ((remainingFinset n S).filter fun v ↦ v ∈ ends L n e).card from
     Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow fun v e ↦ v ∈ ends L n e]
-  exact Finset.even_sum _ fun e he ↦ ⟨1, h2 e he⟩
+  rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul]
+  exact even_two.mul_left _
 
 /-- **The boundary configuration without dimers across the cut is the most probable one**, for a
 cylinder of the triangular lattice with an even number of vertices: `Z_n(S) ≤ Z_n(∅)`. The weights
