@@ -3297,7 +3297,11 @@ with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
 the area law itself: positive constraints whose gap does not see the on-site terms
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
-that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
+that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), an instance of a
+statement for local terms that need not be permutations (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
+moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`), which holds for the plaquettes of every compact gauge
+group with a gap on all states (`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`,
+plan in `docs/conjectures/area_law_compact_group.md`), with the
 constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
 the bootstrap and the collar bound, with the two uses of the scan as hypotheses
