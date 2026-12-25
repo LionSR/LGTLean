@@ -80,9 +80,7 @@ def registerCorrelation (f : κ → ℕ) (o : κ) (L M : ℕ) [Fintype (BoxRegis
 number. -/
 theorem finite_boxRegister {f : κ → ℕ} (hfin : ∀ N, {k | f k ≤ N}.Finite) (L M : ℕ) :
     Finite (BoxRegister d f L M) :=
-  have : ∀ x : boxLinks (d := d) (fun _ ↦ -(L : ℤ)) (2 * L + 1),
-      Finite {k // (fun _ : IntLink d ↦ f) x k ≤ M} := fun _ ↦ (hfin M).to_subtype
-  Pi.finite
+  @Pi.finite _ _ _ fun _ ↦ (hfin M).to_subtype
 
 theorem card_boxLinks_le (L : ℕ) :
     (boxLinks (d := d) (fun _ ↦ -(L : ℤ)) (2 * L + 1)).card ≤ d * (2 * L + 1) ^ d := by
