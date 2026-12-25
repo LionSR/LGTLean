@@ -1333,6 +1333,7 @@ import LGTLean.Realization.SU2TorusCharge
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
+import LGTLean.Realization.SignExtension
 import LGTLean.Realization.SmallCouplingLoops
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.SpecialOrthogonalGap
