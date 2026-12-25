@@ -266,6 +266,17 @@ constraints as soon as `ρ^α ≥ C t_* (log (n + ρ))²`, that is beyond a radi
 logarithms, `ρ₀` stays below a power of `n` smaller than one when `α` is close to one, and `L` does not enter.
 This needs new versions of the weighted row, spatial omission and lattice omission lemmas.
 
+*Repair, in Lean.* The weight that depends on the time is not needed (`LGTLean/Net/PoissonWordOmission.lean`).
+The difference of the full and of the retained word is an integral over the time of the omitted event, and
+only retained events occur before it. So the rate `v` contains the number `μ` of the *retained* constraints at
+a site, those within the distance `r` of the support, and is linear in `μ`. The number of all constraints at
+distance `d` may grow as `ν e^{δ d^α}`, `δ` a fixed fraction of the decay rate, and enters by the prefactor
+`ν` (`ManyBody.domain_channelWordOmissionDefect_le_of_growth`, and
+`ManyBody.domainConstraintWord_omission_of_growth` for the products of the roots). `ManyBody.sq_log_add_le`
+gives `ν = O((log n)²)` for a number `O((log (n + d))²)`, and `ManyBody.exp_channelOmissionRate_le` the radius,
+`r^α ≥ (2/γ) (μ v₁ + 1) t_*`. `L` does not enter. The use of this bound in the amplification is not a part of
+the file.
+
 The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
 while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
 `p ≥ 1`. In the other steps the audit found only powers of `log n`. It read the statements and the constants;
