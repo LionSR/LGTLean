@@ -24,6 +24,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.PEPS.ClebschGordanVertex
@@ -160,6 +161,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QKogutSusskind.Defs
+import LGTLean.Models.QKogutSusskind.Lattices
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.SU2Chain.Defs

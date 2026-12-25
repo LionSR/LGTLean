@@ -231,26 +231,33 @@ theorem eventually_exists_le (h : IsConfiningLimit T T' S S' ω V L C) {k : ℕ}
   have := (abs_le.mp (hn2 x)).2
   linarith [hb x hx]
 
-/-- **A Rayleigh bound of `T n` below a fixed level is one of the limit for large `n`, up to `ε`.**
--/
-theorem eventually_forall_exists_le (h : IsConfiningLimit T T' S S' ω V L C) (k : ℕ) (e₀ : ℝ)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ e ∈ minMaxBounds (T n) (S n) k, e ≤ e₀ →
-      ∃ e' ∈ minMaxBounds T' S' k, e' ≤ e + ε := by
+/-- **Vectors of bounded energy are almost supported on a fixed finite set.** For every level `e₀`
+and every `ε` there is a finite set `t` of basis states such that, for all large `n` and all `x` on
+`S n` with `⟨x, T_n x⟩ ≤ e ‖x‖²`, `-C ≤ e ≤ e₀`, the part `w` of `x` on `t` satisfies
+`‖x‖² ≤ 2 ‖w‖²`, `⟨w, T w⟩ ≤ (e + ε) ‖w‖²` and `‖x - w‖ ≤ ε ‖x‖`. -/
+theorem exists_window (h : IsConfiningLimit T T' S S' ω V L C) (e₀ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ t : Finset X, ↑t ⊆ S' ∧ ∀ᶠ n in atTop, ∀ e, -C ≤ e → e ≤ e₀ → ∀ s : Finset X, ↑s ⊆ S n →
+      ∀ x : EuclideanSpace ℂ s, RCLike.re ⟪x, compress s (T n) x⟫_ℂ ≤ e * ‖x‖ ^ 2 →
+        ‖x‖ ^ 2 ≤ 2 * ‖restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x)‖ ^ 2 ∧
+        RCLike.re ⟪restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x),
+          compress t T' (restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x))⟫_ℂ ≤
+          (e + ε) * ‖restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x)‖ ^ 2 ∧
+        ‖embedAlong id s (s ∪ t) x - embedAlong id t (s ∪ t)
+          (restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x))‖ ≤ ε * ‖x‖ := by
   have hC := h.bound_nonneg
   set M := max C |e₀| with hM
   have hM0 : 0 ≤ M := hC.trans (le_max_left _ _)
   -- the accuracy of the projection
-  obtain ⟨τ, hτ0, hτ2, hτε⟩ : ∃ τ : ℝ, 0 < τ ∧ τ ^ 2 ≤ 1 / 2 ∧
-      2 * M * τ ^ 2 + 4 * C * τ ≤ ε / 2 := by
+  obtain ⟨τ, hτ0, hτ2, hτε, hτε'⟩ : ∃ τ : ℝ, 0 < τ ∧ τ ^ 2 ≤ 1 / 2 ∧
+      2 * M * τ ^ 2 + 4 * C * τ ≤ ε / 2 ∧ τ ≤ ε := by
     have hc : ContinuousAt (fun τ : ℝ ↦ 2 * M * τ ^ 2 + 4 * C * τ) 0 := by fun_prop
     have h1 : ∀ᶠ τ in 𝓝 (0 : ℝ), 2 * M * τ ^ 2 + 4 * C * τ < ε / 2 :=
       hc.eventually (gt_mem_nhds (by simpa using half_pos hε))
     have h2 : ∀ᶠ τ in 𝓝 (0 : ℝ), τ ^ 2 < 1 / 2 :=
       (by fun_prop : ContinuousAt (fun τ : ℝ ↦ τ ^ 2) 0).eventually (gt_mem_nhds (by norm_num))
-    obtain ⟨τ, ⟨h3, h4⟩, h5⟩ := (((h1.and h2).filter_mono nhdsWithin_le_nhds).and
-      (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
-    exact ⟨τ, h5, h4.le, h3.le⟩
+    obtain ⟨τ, ⟨⟨h3, h4⟩, h6⟩, h5⟩ := ((((h1.and h2).and (gt_mem_nhds hε)).filter_mono
+      nhdsWithin_le_nhds).and (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+    exact ⟨τ, h5, h4.le, h3.le, h6.le⟩
   set R := (|e₀| + C) / τ ^ 2 + 1 with hR
   have hR0 : 0 < R := by positivity
   have hRτ : |e₀| + C ≤ τ ^ 2 * R := by
@@ -258,13 +265,13 @@ theorem eventually_forall_exists_le (h : IsConfiningLimit T T' S S' ω V L C) (k
     nlinarith [sq_nonneg τ]
   set t := (h.finite R).toFinset with ht
   have htS : (t : Set X) ⊆ S' := fun c hc ↦ ((Set.Finite.mem_toFinset _).mp hc).1
+  refine ⟨t, htS, ?_⟩
   filter_upwards [eventually_abs_re_inner_compress_sub_le t
-    (fun c hc c' hc' ↦ h.tendsto_apply c (htS hc) c' (htS hc')) (half_pos hε)] with n hn e he hee₀
-  have heC := h.neg_le_of_mem he
+    (fun c hc c' hc' ↦ h.tendsto_apply c (htS hc) c' (htS hc')) (half_pos hε)]
+    with n hn e heC hee₀ s hs x hx
   have heM : |e| ≤ M := by
     rw [abs_le]
     exact ⟨by linarith [le_max_left C |e₀|], by linarith [le_max_right C |e₀|, le_abs_self e₀]⟩
-  obtain ⟨s, W, hs, hW, hb⟩ := he
   set u := s ∪ t with hu
   have huS : (u : Set X) ⊆ S' := by
     rw [hu, Finset.coe_union]
@@ -272,51 +279,66 @@ theorem eventually_forall_exists_le (h : IsConfiningLimit T T' S S' ω V L C) (k
   have hsu : ∀ c ∈ s, id c ∈ u := fun c hc ↦ Finset.mem_union_left _ hc
   have htu : ∀ c ∈ t, id c ∈ u := fun c hc ↦ Finset.mem_union_right _ hc
   have hinj (v : Finset X) : Set.InjOn (id : X → X) v := Set.injOn_id _
-  -- the projection onto `t`
-  have key (x : EuclideanSpace ℂ s) (hx : x ∈ W) :
-      ‖x‖ ^ 2 ≤ 2 * ‖restrictAlong id t u (embedAlong id s u x)‖ ^ 2 ∧
-        RCLike.re ⟪restrictAlong id t u (embedAlong id s u x),
-          compress t (T n) (restrictAlong id t u (embedAlong id s u x))⟫_ℂ ≤
-          (e + ε / 2) * ‖restrictAlong id t u (embedAlong id s u x)‖ ^ 2 := by
-    set z := embedAlong id s u x with hz
-    set w := restrictAlong id t u z with hw
-    have hzsupp (c : u) (hc : z c ≠ 0) : (c : X) ∈ s := by
-      by_contra hcs
-      refine hc ?_
-      rw [hz, embedAlong_apply]
-      refine Finset.sum_eq_zero fun c' _ ↦ ite_eq_right_iff.mpr fun h' ↦ absurd ?_ hcs
-      rw [← h']; exact c'.2
-    have hez : RCLike.re ⟪z, compress u (T n) z⟫_ℂ ≤ e * ‖z‖ ^ 2 := by
-      rw [hz, inner_embedAlong_compress hsu, norm_embedAlong hsu (hinj s),
-        ← compress_eq_compressAlong]
-      exact hb x hx
-    obtain ⟨-, h2, h3⟩ := h.re_inner_proj_le huS (t := t) (y := embedAlong id t u w) hR0 hτ0.le hτ2
-      (by linarith [le_abs_self e₀]) (fun c hc ↦ hs (hzsupp c hc))
-      (fun c hc hL ↦ (Set.Finite.mem_toFinset _).mpr ⟨huS c.2, hL⟩)
-      (fun c ↦ by rw [hw, embedAlong_restrictAlong_apply htu (hinj t), Finset.image_id]) hez
-    rw [inner_embedAlong_compress htu, norm_embedAlong htu (hinj t),
-      ← compress_eq_compressAlong] at h3
-    rw [norm_embedAlong htu (hinj t), hz, norm_embedAlong hsu (hinj s)] at h2
-    refine ⟨h2, h3.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))⟩
-    have := mul_le_mul_of_nonneg_right heM (sq_nonneg τ)
-    linarith
+  set z := embedAlong id s u x with hz
+  set w := restrictAlong id t u z with hw
+  have hzsupp (c : u) (hc : z c ≠ 0) : (c : X) ∈ s := by
+    by_contra hcs
+    refine hc ?_
+    rw [hz, embedAlong_apply]
+    refine Finset.sum_eq_zero fun c' _ ↦ ite_eq_right_iff.mpr fun h' ↦ absurd ?_ hcs
+    rw [← h']; exact c'.2
+  have hez : RCLike.re ⟪z, compress u (T n) z⟫_ℂ ≤ e * ‖z‖ ^ 2 := by
+    rw [hz, inner_embedAlong_compress hsu, norm_embedAlong hsu (hinj s),
+      ← compress_eq_compressAlong]
+    exact hx
+  obtain ⟨h1, h2, h3⟩ := h.re_inner_proj_le huS (t := t) (y := embedAlong id t u w) hR0 hτ0.le hτ2
+    (by linarith [le_abs_self e₀]) (fun c hc ↦ hs (hzsupp c hc))
+    (fun c hc hL ↦ (Set.Finite.mem_toFinset _).mpr ⟨huS c.2, hL⟩)
+    (fun c ↦ by rw [hw, embedAlong_restrictAlong_apply htu (hinj t), Finset.image_id]) hez
+  rw [inner_embedAlong_compress htu, norm_embedAlong htu (hinj t),
+    ← compress_eq_compressAlong] at h3
+  have hzx : ‖z‖ = ‖x‖ := by rw [hz, norm_embedAlong hsu (hinj s)]
+  rw [norm_embedAlong htu (hinj t), hzx] at h2
+  rw [hzx] at h1
+  refine ⟨h2, ?_, h1.trans (mul_le_mul_of_nonneg_right hτε' (norm_nonneg _))⟩
+  have h4 := (abs_le.mp (hn w)).1
+  have h5 := mul_le_mul_of_nonneg_right heM (sq_nonneg τ)
+  have h6 : (e + 2 * |e| * τ ^ 2 + 4 * C * τ) * ‖w‖ ^ 2 ≤ (e + ε / 2) * ‖w‖ ^ 2 :=
+    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  linarith
+
+/-- **A Rayleigh bound of `T n` below a fixed level is one of the limit for large `n`, up to `ε`.**
+-/
+theorem eventually_forall_exists_le (h : IsConfiningLimit T T' S S' ω V L C) (k : ℕ) (e₀ : ℝ)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ e ∈ minMaxBounds (T n) (S n) k, e ≤ e₀ →
+      ∃ e' ∈ minMaxBounds T' S' k, e' ≤ e + ε := by
+  obtain ⟨t, htS, hev⟩ := h.exists_window e₀ hε
+  filter_upwards [hev] with n hn e he hee₀
+  have heC := h.neg_le_of_mem he
+  obtain ⟨s, W, hs, hW, hb⟩ := he
+  have key (x : EuclideanSpace ℂ s) (hx : x ∈ W) := hn e heC hee₀ s hs x (hb x hx)
   set Φ : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ t :=
-    restrictAlong id t u ∘ₗ embedAlong id s u with hΦ
+    restrictAlong id t (s ∪ t) ∘ₗ embedAlong id s (s ∪ t) with hΦ
   have hΦinj : Function.Injective (Φ.domRestrict W) := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨x, hx⟩ h0
     have h1 := (key x hx).1
-    rw [show restrictAlong id t u (embedAlong id s u x) = 0 from h0, norm_zero] at h1
+    rw [show restrictAlong id t (s ∪ t) (embedAlong id s (s ∪ t) x) = 0 from h0, norm_zero] at h1
     have : ‖x‖ = 0 := by nlinarith [norm_nonneg x]
     exact Subtype.ext (norm_eq_zero.mp this)
   refine ⟨e + ε, ⟨t, W.map Φ, htS, ?_, ?_⟩, le_rfl⟩
   · rw [← hW, ← LinearMap.range_domRestrict]
     exact LinearMap.finrank_range_of_inj hΦinj
   · rintro _ ⟨x, hx, rfl⟩
-    have h1 := (key x hx).2
-    have h2 := (abs_le.mp (hn (Φ x))).1
-    change RCLike.re ⟪Φ x, compress t (T n) (Φ x)⟫_ℂ ≤ (e + ε / 2) * ‖Φ x‖ ^ 2 at h1
-    linarith
+    exact (key x hx).2.1
+
+/-- A Rayleigh bound of the limit is at least `-C`. -/
+theorem neg_le_of_mem_limit (h : IsConfiningLimit T T' S S' ω V L C) {k : ℕ} {e : ℝ}
+    (he : e ∈ minMaxBounds T' S' k) : -C ≤ e := by
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨n, e', he', hle⟩ := (h.eventually_exists_le he hε).exists
+  exact (h.neg_le_of_mem he').trans hle
 
 /-- **Convergence of the min–max values.** -/
 theorem tendsto_minMaxValue (h : IsConfiningLimit T T' S S' ω V L C) (k : ℕ) :
