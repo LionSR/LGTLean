@@ -286,6 +286,34 @@ theorem isAdjoint_magneticOp (hadj : ∀ e i j, IsAdjoint b (S.Urev e i j) (S.U 
   rw [star_star, add_comm (star (β p) • _)] at h2
   exact h2
 
+omit [DecidableEq V] [DecidableEq E] in
+/-- An operator that commutes with the link variables commutes with the Wilson lines. -/
+theorem commute_wilsonLine_of_commute {X : Module.End ℂ M} (hU : ∀ e i j, Commute (S.U e i j) X)
+    (hUrev : ∀ e i j, Commute (S.Urev e i j) X) :
+    ∀ {x y : V} (p : Λ.Path x y) (i j : n), Commute (S.wilsonLine p i j) X
+  | _, _, .nil _, i, j => by
+    rw [wilsonLine_nil, Matrix.one_apply]
+    split_ifs
+    · exact Commute.one_left _
+    · exact Commute.zero_left _
+  | _, _, .forward e p, i, j => by
+    rw [wilsonLine_forward, Matrix.mul_apply]
+    exact Commute.sum_left _ _ _ fun l _ ↦
+      (hU e i l).mul_left (commute_wilsonLine_of_commute hU hUrev p l j)
+  | _, _, .backward e p, i, j => by
+    rw [wilsonLine_backward, Matrix.mul_apply]
+    exact Commute.sum_left _ _ _ fun l _ ↦
+      (hUrev e i l).mul_left (commute_wilsonLine_of_commute hU hUrev p l j)
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- An operator that commutes with the link variables commutes with the magnetic terms. -/
+theorem commute_magneticOp_of_commute {X : Module.End ℂ M} (hU : ∀ e i j, Commute (S.U e i j) X)
+    (hUrev : ∀ e i j, Commute (S.Urev e i j) X) (p : P) : Commute (S.magneticOp plaq β p) X :=
+  ((Commute.sum_left _ _ _ fun i _ ↦
+    commute_wilsonLine_of_commute hU hUrev _ i i).smul_left _).add_left
+      ((Commute.sum_left _ _ _ fun i _ ↦
+        commute_wilsonLine_of_commute hU hUrev _ i i).smul_left _)
+
 omit [DecidableEq V] in
 /-- A magnetic term commutes with the matrix units of the links that the plaquette does not
 follow. -/
