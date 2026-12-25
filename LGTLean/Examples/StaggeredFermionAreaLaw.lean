@@ -351,9 +351,9 @@ open MatterSites
 /-- **The gap on the gauge-invariant states and the area law for heavy fermions at strong
 coupling**, for a compact matrix group with a gap `c` of the electric energy of a link and a
 central element `z` with `z² = 1` and `D(z) = -1`. The masses have either sign and
-`M₀ ≤ |m_v| ≤ M₁`, and the condition is `43264 e N B < min (M₀, a₀ c)`. The gap is at least `(12/13) min (M₀, a₀ c)`. The constant `C`
-does not depend on the size of the lattice, on the couplings within the bounds, on the order or on
-the region. -/
+`M₀ ≤ |m_v| ≤ M₁`, and the condition is `43264 e N B < min (M₀, a₀ c)`. The gap is at least
+`(12/13) min (M₀, a₀ c)`. The constant `C` does not depend on the size of the lattice, on the
+couplings within the bounds, on the order or on the region. -/
 theorem exists_hasFermionAreaLaw {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} [TopologicalSpace G] [CompactSpace G]
     [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] {ι : Type*} [Fintype ι]
