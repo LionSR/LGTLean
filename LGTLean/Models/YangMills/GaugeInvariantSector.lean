@@ -26,8 +26,8 @@ quasi-local operators `X` (`LGT.YangMills.IsLinkBasis.gaugeInvariantSector`).
   in `[4 δ, ∞)`, where `δ` is the energy of an excited link in the bounds for finite lattices
   (`LGT.YangMills.IsLinkBasis.isGappedOperator_gaugeInvariantSector`). On the whole Hilbert space of
   `ω` the bound for the gap is `(4/5) c a`, less than the energy of one link: the vectors `X Ω` with
-  `X` not gauge invariant belong to states with static charges. A gauge-invariant excitation has flux
-  on a closed path, of at least four links.
+  `X` not gauge invariant belong to states with static charges. A gauge-invariant excitation has
+  flux on a closed path, of at least four links.
 
 *Method.* On a large box a gauge transformation of the open lattice is the restriction of one of
 `ℤ^d` (`LGT.YangMills.IsLinkBasis.exists_latticeGauge_embedL2`): the links that leave the box are
@@ -48,6 +48,16 @@ namespace LGT
 namespace YangMills
 
 open ProductVacuum RepFunctions
+
+/-! ### Instances of the Hilbert space of a state
+
+Shortcuts: the search for these instances is long, because the algebra is a subalgebra. -/
+
+instance {𝔼 κ : Type*} (ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ) : NormedAddCommGroup ω.GNS :=
+  inferInstance
+
+instance {𝔼 κ : Type*} (ω : quasiLocalStarAlgebra 𝔼 κ →ₚ[ℂ] ℂ) : InnerProductSpace ℂ ω.GNS :=
+  inferInstance
 
 /-! ### Operators on the links of a finite lattice -/
 
@@ -228,14 +238,6 @@ variable {a : ℝ} {β : ℂ} {ρ : ℝ} (hs : IsUniformStrongCoupling (Fintype.
 
 -- the instances of the Hilbert space of the vacuum do not depend on the functional
 attribute [local irreducible] IsLinkBasis.infiniteVolumeFunctional
-
-omit hT [DecidableEq ι] [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant] in
-/-- A shortcut for the Hilbert space of the vacuum. -/
-instance : NormedAddCommGroup (hb.infiniteVolumeFunctional hs).GNS := inferInstance
-
-omit hT [DecidableEq ι] [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant] in
-/-- A shortcut for the Hilbert space of the vacuum. -/
-instance : InnerProductSpace ℂ (hb.infiniteVolumeFunctional hs).GNS := inferInstance
 
 omit hT [DecidableEq ι] in
 /-- **The gauge-invariant sector**: the closed span of the vectors `X Ω` for the gauge-invariant
