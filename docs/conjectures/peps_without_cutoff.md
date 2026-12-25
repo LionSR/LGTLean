@@ -1,8 +1,25 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status: a plan of 2026-12-25. The target is not proved.** Steps I1, I2, II and III are, as statements on one vector: **(PV)** below. What is missing for (P)
-is that the ground state of the truncated gauge theory satisfies the hypotheses of (PV), steps 0 and 0′. Declarations that are named exist. Everything marked *to do* or
-*paper argument* has no proof in Lean. For the literature see the last section.
+**Status, 2026-12-25: proved in Lean**, with the error `3/L`: (P′), a gauge-invariant PEPS, given the gap, and (P″), for `SU(N)` at strong coupling, without a
+hypothesis on the gap. See "What is proved". For the literature see the last section. The order of the sections is that of the plan.
+
+## What is proved
+
+`Examples/CompactGroupPEPS.lean`.
+
+- `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`: (P′). `L ≥ 2`, `Ω` gauge invariant with `H Ω = E₀ Ω` and a gap `Δ` on the gauge-invariant
+  algebraic states (**hypothesis**). Then `HasInvariantPEPS b s A w (3/L) Ω`: a unit vector `χ` within `3/L` of `Ω`, on the states `s` of a link with
+  `E² ≤ C ⌈log (L + h₀)⌉²`, invariant under all gauge transformations at the vertices, is a multiple of the vector of a PEPS on the vertices with bond
+  dimensions at most `A L^w`. `C, h₀, A, w` depend on the group and its representation, `a₀, a₁, B, Δ` only. The cutoff is `⌈log (L + h₀)⌉` and not
+  `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered. Without gauge invariance the error is `3/(2 L)` (`exists_hasNearbyPEPS_of_physical_gap`).
+- `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling, `160 e N B < a₀ c`, without a hypothesis on the gap.
+- `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: (P″), `SU(N)`, `160 e N < g⁴ C_F`.
+- `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
+  states of a link, from a gap on all states.
+
+**Limits.** The vector of the network is gauge invariant; that its tensors can be chosen symmetric under an action of the group on the bonds is not
+shown. The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
+a factor: this is a statement about polynomial growth and not a practical bound. Errors below the order of `1/L` are not treated.
 
 ## Target
 
@@ -63,16 +80,17 @@ the threshold are constants, and the bond dimension is `(log L)^(c₁) L^(c₂)`
 **0. One cutoff for all links.** Heights `h = ⌈log (3 L)⌉` for every link. The truncated Hamiltonian with the penalties has a unique ground
 state `Φ` with a gap `Δ/2`, and `‖Ω - Φ‖ ≤ L^(-k)` for every fixed `k` and `L ≥ L₀(k)`: the tail of the height of a link is smaller than every
 exponential (`exists_norm_cut_height_le`, `exists_isGapped_boxMatrix_of_tails`). All links have the same number `|K|` of states, so
-the vertices have `|K|²` states each, as TNLean asks. *To do, short.*
+the vertices have `|K|²` states each, as TNLean asks. **Proved**, with `⌈log (L + h₀)⌉`: `LGT.LocalCutoff.exists_uniform_cutoff` (`States/UniformCutoff.lean`).
 
 **0′. From `Ω` to `Φ`.** The bounds of the scan, the amplification and the area law are stated for the normalized restriction `Ω_s` of `Ω`.
 Here they are needed for `Φ`. The space of any region has a dimension of at most `exp (L² (log L)^(c))`, and `Φ` is within `L^(-k)` of `Ω_s`,
-so entropies and mutual informations differ by at most `L^(-k/4)` for a large fixed `k`. *To do, short.*
+so entropies and mutual informations differ by at most `L^(-k/4)` for a large fixed `k`. **Proved**: `exists_uniform_cutoff` and
+`LGT.LocalCutoff.exists_stateBounds` (`States/PEPS/UniformCutoffBounds.lean`).
 
 **I1. The cell. Proved**, given the two bounds: `LGT.AreaLawInterface.cell_information_le` and `squareCellInformationBound`
 (`States/PEPS/CellInformation.lean`). The hypotheses are `CollarBound` and `Amplification` (`States/AreaLawInterface.lean`) for one vector `Φ` and the
 set of all sites, and a bound of the site entropies, which replaces TNLean's `log q`. No Hamiltonian occurs and the spaces of the sites are arbitrary.
-To do: these bounds for the vector `Φ` of step 0. `States/PlanarScan.lean` and `States/PlanarAmplification.lean` prove them for `Ω_s`.
+For the vector `Φ` of step 0 they are proved in `exists_stateBounds`, from `States/PlanarScan.lean` and `States/PlanarAmplification.lean`.
 
 **I2. The reset. Proved**, given the gap: `LGT.ProductTerms.information_reset_onsite` and `IsProductTermGroundState.squareResetBound`
 (`States/PEPS/InformationReset.lean`). The terms on two or more sites have norm at most `J`, the terms on one site are arbitrary. The width
@@ -83,21 +101,23 @@ written out in the section "The information reset with on-site terms apart" belo
 (`States/PEPS/PatchSupply.lean`). The exponent `patchExponent R N J Δ B₀ p C_A` contains neither the number `q` of states of a site nor
 the on-site terms; `q` is in the prefactor `max (q^81) (1 + B₀/2)` only. Of the Hamiltonian only the energy of the optimal filters is used. On-site
 terms never cross a square, and for a term that is a sum of `N²` products across the cut the factor `q^(4R(R+1)) J` of TNLean becomes
-`N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` has to be
-checked for the truncated gauge theory; the plaquettes and the penalties are sums of few products on every cutoff.
+`N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` holds
+for the truncated gauge theory (`isProductTermGroundState_blockVector`).
 
 **III. Assembly. Proved: (PV)**, `LGT.ProductTerms.exists_hasPEPSApproximation` (`States/PEPS/PolynomialApproximation.lean`). For given `R, N, J, Δ` and
 constants of the bounds there are `A, k, c, L₀` such that every vector on the `L × L` lattice with `q` states of a site and `L ≥ L₀ (1 + log q)`, which is the
 unique ground state with gap `Δ` of a Hamiltonian with product terms (`IsProductTermGroundState`) and has the bounds `StateBounds`, is within `1/L` of a PEPS
-of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. *To do*: its application to `Φ`.
+of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. Its application to `Φ` is `exists_hasPEPSApproximation_link`; the number of
+states `q` is a power of `L` there, which is enough.
 
-**IV. Gauge invariance.** As in `area_law_2d.md`, "On paper only". `P = ∏_v P_v` is the projection onto Gauss' law. It commutes with the cutoff, `P Ω = Ω` and
-`‖P‖ ≤ 1`, so for the PEPS vector `ψ` of (P) `‖P ψ - Ω‖ ≤ ‖ψ - Ω‖`, and normalizing at most doubles the error. `P_v` acts on the two links of `v` and
-on one link of each of the vertices to the left and below. Expanded in the matrix units of these two links it is a network with one bond from
-`v` to each of the two vertices, of dimension at most `|K|²`, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
-multiplied by at most `|K|²`, a power of `log L`.** *Paper argument; to do.* It is not a constant factor, but the bound stays polynomial.
+**IV. Gauge invariance. Proved**: `LGT.LocalCutoff.HasNearbyPEPS.exists_invariant` (`States/PEPS/GaugeInvariantApproximation.lean`), from the general statements
+`LGT.PEPS.exists_tensor_mulVec` (`LocalOperator.lean`) and `exists_invariant_tensor` (`InvariantProjection.lean`). `P = ∏_v P_v` is the projection onto Gauss' law.
+It commutes with the cutoff, `P Ω = Ω` and `‖P‖ ≤ 1`, so `P` does not increase the distance from `Ω`, and normalizing at most doubles the error. `P_v` commutes
+with all operators on the other links, so it acts on the links at `v` only, that is, on `v` and on the vertices to the left and below. Expanded in the matrix units of these two
+vertices it is a network with one bond from `v` to each of them, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
+multiplied by at most `|K|⁴`**, which is a power of `L` by the bound used. Matrix units of the single links would give `|K|²`.
 
-**V. `SU(N)` at strong coupling.** `exists_isGappedGroundState_specialUnitary`, as for the area law.
+**V. `SU(N)` at strong coupling. Proved.**
 
 ## The error
 
@@ -188,8 +208,8 @@ those of the Lean proof and differ from the ones above.
 1. II. Done.
 2. I2. Done.
 3. I1 and III. Done, for one vector.
-4. 0 and 0′. This gives (P) and, with V, the case of `SU(N)`.
-5. IV.
+4. 0, 0′ and V. Done.
+5. IV. Done.
 
 ## Relation to the literature
 

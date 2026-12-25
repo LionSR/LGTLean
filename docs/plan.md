@@ -3326,12 +3326,15 @@ bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log
 (`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`). It is the case of a statement on local terms
 that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
 moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 21` (on paper it is proved for
-`g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open); a
-gauge-invariant PEPS in Lean. **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
+`g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open).
+**The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `160 e N < g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
 depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/BoxEntropyBasis.lean`, the latter to be
-moved to QICLean). With heavy
+moved to QICLean). **Under the same hypotheses the ground state is within `3/L` of a gauge-invariant
+projected entangled pair state of bond dimension at most `A L^w`**, with the heights of the links cut off at the order of `log L`
+(`Examples/CompactGroupPEPS.lean`, `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary` for `SU(N)`;
+`docs/conjectures/peps_without_cutoff.md`); left are smaller errors and tensors that are symmetric under the group. With heavy
 commuting matter at strong coupling the gap and the area law are proved as well (`Examples/CompactGroupMatter.lean`); for
 light matter and fermions see `docs/conjectures/area_law_matter.md`.
 

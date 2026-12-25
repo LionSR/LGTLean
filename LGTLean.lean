@@ -13,6 +13,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
+import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactQEDAreaLaw
@@ -1579,13 +1580,17 @@ import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PEPS.GaugeInvariantApproximation
 import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
+import LGTLean.States.PEPS.InvariantProjection
+import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
+import LGTLean.States.PEPS.PlanarApproximation
 import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
@@ -1612,6 +1617,7 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PEPS.UniformCutoffBounds
 import LGTLean.States.PlanarAmplification
 import LGTLean.States.PlanarAreaLaw
 import LGTLean.States.PlanarConstraints
@@ -1636,6 +1642,7 @@ import LGTLean.States.ScanStatement
 import LGTLean.States.ScanTail
 import LGTLean.States.ScanThresholds
 import LGTLean.States.TensorProductIrreducibles
+import LGTLean.States.UniformCutoff
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
