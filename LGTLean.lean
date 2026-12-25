@@ -577,6 +577,7 @@ import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
+import LGTLean.Models.YangMills.ChargePenalty
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
@@ -654,6 +655,7 @@ import LGTLean.Models.YangMills.VacuumCorrelationCircuit
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumHeightCutoff
 import LGTLean.Models.YangMills.VacuumState
+import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AncillaFermions
@@ -853,6 +855,7 @@ import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel

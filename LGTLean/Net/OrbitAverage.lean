@@ -225,6 +225,19 @@ theorem isAdjoint_noncommProd {κ ι : Type*} {b : Module.Basis κ ℂ M} (s : F
       Finset.noncommProd_insert_of_notMem' _ _ _ _ hi]
     exact (h i).mul (ih _ _)
 
+/-- An operator that commutes with a flow commutes with its generator. -/
+theorem IsFlowGenerator.commute_of_commute {A : ℝ → Module.End ℂ M} {a Y : Module.End ℂ M} {c : ℂ}
+    (hA : IsFlowGenerator A (c • a)) (hc : c ≠ 0) (h0 : A 0 = 1) (hY : ∀ t, Commute Y (A t)) :
+    Commute a Y := by
+  refine LinearMap.ext fun x ↦ ?_
+  have h1 := (hA x).map Y
+  have h2 : (fun t ↦ Y (A t x)) = fun t ↦ A t (Y x) := funext fun t ↦
+    LinearMap.congr_fun (hY t).eq x
+  rw [h2] at h1
+  have h3 := congrFun (h1.unique (hA (Y x))) 0
+  simp only [h0, one_apply_eq_self, LinearMap.smul_apply, map_smul] at h3
+  exact (smul_right_injective _ hc h3).symm
+
 /-! ### The inner product space of an orthonormal basis -/
 
 section Core
