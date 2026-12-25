@@ -751,6 +751,7 @@ import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.WeakLimit

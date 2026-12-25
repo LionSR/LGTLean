@@ -2737,4 +2737,5 @@ cut, and this eigenvalue for `a < 2`.
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
 property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
-covered by such cells. Both files are to be moved to QICLean.
+covered by such cells. For graphs of degree at most three the only connected exceptions are `K₄` and `K₃,₃`
+(`Net/ValenceBondCubic.lean`). The three files are to be moved to QICLean.

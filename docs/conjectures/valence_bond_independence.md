@@ -1,6 +1,6 @@
 # Local independence of singlets on polygonal cells
 
-Lean files: `LGTLean/Net/PolygonCell.lean`, `LGTLean/Net/ValenceBondIndependence.lean`.
+Lean files: `LGTLean/Net/PolygonCell.lean`, `ValenceBondIndependence.lean`, `ValenceBondCubic.lean`.
 
 > we conjecture that all cells where the `n` inner sites form a single polygon, and each inner site is linked to
 > exactly one of `n` boundary sites, have the local independence property. Examples of such cells, for which we have
@@ -12,6 +12,9 @@ Lean files: `LGTLean/Net/PolygonCell.lean`, `LGTLean/Net/ValenceBondIndependence
 |---|---|
 | The conjecture, for every `n ≥ 3` | Lean, `PolygonCell.iSupIndep_cellSpace` |
 | Linear independence of the valence bond states of a finite graph covered by such cells, of any sizes | Lean, `ValenceBond.linearIndependent_ket` |
+| Every finite simple graph of degree at most three without `K₄` and `K₃,₃` | Lean, `ValenceBond.linearIndependent_ket_of_degree_le_three` |
+| The same for cycles of length at least five only | Lean, `ValenceBond.linearIndependent_ket_of_five_le_egirth` |
+| `K₄` and `K₃,₃` are exceptions | Lean, `not_linearIndependent_ket_top`, `not_linearIndependent_ket_bipartite` |
 | The checkerboard lattice, arXiv:2607.15813 | open, see below |
 
 The sites of a cell are different, and so are the outer sites. On a finite graph this excludes tori that are too small.
@@ -34,6 +37,25 @@ bracket `[y_i, y_{i+1}]`, which vanishes for equal spinors, and a singlet to an 
   depend on them. So `ω_{M₀} = 0`.
 
 The step to a lattice is the argument of the source: a relation holds separately for the coverings that agree on a cell.
+
+## Graphs of degree at most three
+
+The source treats lattices one at a time. In fact only two connected graphs of degree at most three fail, `K₄` (rank 2 of 3) and
+`K₃,₃` (rank 5 of 6).
+
+1. *Shared outer sites.* The proof above uses the outer sites only for `M₀ = {(p, p+1)}`, where one of the sites `p`, `p+1`
+   must have an outer site that the sites off the edge do not share. So it also covers cells with some coincidences.
+2. *Induction.* Fix a set `A` of sites on which the coverings in a relation agree, and let `H` be the graph on the other
+   sites. Take the shortest cycle of `H`. It has no chord. A common outer neighbour of two of its sites is only possible for
+   three or four sites, since it would shorten a longer cycle. If the condition in 1 fails, then either three sites have one common
+   neighbour, which is `K₄`, or in a cycle `a, b, c, d` the sites `a, c` share `x` and `b, d` share `z`. If `x` and `z`
+   are neighbours this is `K₃,₃`; otherwise the cycle `a, b, c, x` satisfies the condition. The relation then holds separately for the coverings
+   that agree on the cell, and `A` grows.
+3. *End.* If `H` has no cycle, the parity of the number of sites on one side of an edge decides whether it is occupied.
+
+*Numerics* (`numerics/valence_bond_rank.py`, exact ranks modulo a prime): among the 1, 2, 5, 19, 85 connected cubic graphs with 4, 6, 8, 10, 12
+sites, `K₄` and `K₃,₃` are the only ones with dependent states. For degree four the statement is different; the checkerboard
+lattice has relations.
 
 ## Literature
 
