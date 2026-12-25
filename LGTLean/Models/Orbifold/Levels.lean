@@ -76,6 +76,42 @@ theorem exists_re_entry_eq {i₀ i₁ : n} (h : i₀ ≠ i₁) {y : ℝ} (hy : y
   · change (diagonal d i₀ i₀).re = y
     simp [d, hz]
 
+/-- The powers of a function that takes infinitely many values on the group span trial spaces of the
+Kogut–Susskind form. -/
+theorem exists_isTrial_pow [Nonempty n] [ν.IsHaarMeasure] (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S)
+    (k : ℕ) {x : (L → Matrix n n ℂ) → ℝ} (hx : ContDiff ℝ 1 x)
+    (hinf : (range fun u : L → specialUnitaryGroup n ℂ ↦ x (coeLinks u)).Infinite) :
+    ∃ e, IsTrial {φ | ContDiff ℝ 1 φ} (ksForm ν S) (ksNorm ν) k e
+      fun (i : Fin (k + 1)) Y ↦ x Y ^ (i : ℕ) := by
+  let φ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ := fun i Y ↦ x Y ^ (i : ℕ)
+  have hφ : ∀ i, ContDiff ℝ 1 (φ i) := fun i ↦ hx.pow _
+  refine exists_isTrial_of_pos ν hS hSc hφ fun c hc ↦ ?_
+  -- a combination is a polynomial in `x`, which has finitely many roots
+  let p : Polynomial ℝ := ∑ i : Fin (k + 1), Polynomial.monomial (i : ℕ) (c i)
+  have hp : ∀ Y, combo c φ Y = p.eval (x Y) := fun Y ↦ by
+    simp only [p, combo, φ, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
+  have hp0 : p ≠ 0 := by
+    intro h0
+    refine hc (funext fun i ↦ ?_)
+    have h1 := congrArg (fun q : Polynomial ℝ ↦ q.coeff i) h0
+    simp only [p, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
+      Polynomial.coeff_zero] at h1
+    rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Fin.val_inj, hj])
+      (by simp), Finsupp.single_eq_same] at h1
+    exact h1
+  obtain ⟨u, hu⟩ : ∃ u : L → specialUnitaryGroup n ℂ, p.eval (x (coeLinks u)) ≠ 0 := by
+    by_contra hno
+    have hno : ∀ u : L → specialUnitaryGroup n ℂ, p.eval (x (coeLinks u)) = 0 := fun u ↦ by
+      by_contra h'; exact hno ⟨u, h'⟩
+    exact hp0 (Polynomial.eq_zero_of_infinite_isRoot p (hinf.mono (range_subset_iff.2 hno)))
+  have hcc : Continuous fun u : L → specialUnitaryGroup n ℂ ↦ combo c φ (coeLinks u) ^ 2 :=
+    ((ContDiff.sum fun i _ ↦ contDiff_const.mul (hφ i) :
+      ContDiff ℝ 1 (combo c φ)).continuous.comp continuous_coeLinks).pow 2
+  refine hcc.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+    (HasCompactSupport.of_compactSpace _) (fun u ↦ sq_nonneg _) (x := u) ?_
+  rw [hp]
+  exact pow_ne_zero 2 hu
+
 /-- For `N ≥ 2` and at least one link the Kogut–Susskind form has trial spaces of every
 dimension. -/
 theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : ∀ Y, 0 ≤ S Y)
@@ -88,38 +124,11 @@ theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : �
     have h1 : ContDiff ℝ 1 fun Y : L → Matrix n n ℂ ↦ entryL i₀ i₀ (Y l) :=
       (entryL i₀ i₀).contDiff.comp (contDiff_pi.1 contDiff_id l)
     exact Complex.reCLM.contDiff.comp h1
-  let φ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ := fun i Y ↦ x Y ^ (i : ℕ)
-  have hφ : ∀ i, ContDiff ℝ 1 (φ i) := fun i ↦ hx.pow _
-  obtain ⟨e, he⟩ := exists_isTrial_of_pos ν hS hSc hφ fun c hc ↦ by
-    -- a combination is a polynomial in `x`, which has finitely many roots
-    let p : Polynomial ℝ := ∑ i : Fin (k + 1), Polynomial.monomial (i : ℕ) (c i)
-    have hp : ∀ Y, combo c φ Y = p.eval (x Y) := fun Y ↦ by
-      simp only [p, combo, φ, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
-    have hp0 : p ≠ 0 := by
-      intro h0
-      refine hc (funext fun i ↦ ?_)
-      have h1 := congrArg (fun q : Polynomial ℝ ↦ q.coeff i) h0
-      simp only [p, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
-        Polynomial.coeff_zero] at h1
-      rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Fin.val_inj, hj])
-        (by simp), Finsupp.single_eq_same] at h1
-      exact h1
-    obtain ⟨y, hy, hyp⟩ : ∃ y ∈ Icc (-1 : ℝ) 1, p.eval y ≠ 0 := by
-      by_contra hno
-      have hno : ∀ y ∈ Icc (-1 : ℝ) 1, p.eval y = 0 := fun y hy ↦ by
-        by_contra h'; exact hno ⟨y, hy, h'⟩
-      exact hp0 (Polynomial.eq_zero_of_infinite_isRoot p
-        ((Icc_infinite (by norm_num : (-1 : ℝ) < 1)).mono fun y hy ↦ hno y hy))
-    obtain ⟨g, hg⟩ := exists_re_entry_eq h hy
-    have hcc : Continuous fun u : L → specialUnitaryGroup n ℂ ↦ combo c φ (coeLinks u) ^ 2 :=
-      ((ContDiff.sum fun i _ ↦ contDiff_const.mul (hφ i) :
-        ContDiff ℝ 1 (combo c φ)).continuous.comp continuous_coeLinks).pow 2
-    refine hcc.integral_pos_of_hasCompactSupport_nonneg_ne_zero
-      (HasCompactSupport.of_compactSpace _) (fun u ↦ sq_nonneg _) (x := fun _ ↦ g) ?_
-    have h1 : x (coeLinks fun _ ↦ g) = y := hg
-    rw [hp, h1]
-    exact pow_ne_zero 2 hyp
-  exact ⟨e, φ, he⟩
+  obtain ⟨e, he⟩ := exists_isTrial_pow ν hS hSc k hx
+    ((Icc_infinite (by norm_num : (-1 : ℝ) < 1)).mono fun y hy ↦ by
+      obtain ⟨g, hg⟩ := exists_re_entry_eq h hy
+      exact ⟨fun _ ↦ g, hg⟩)
+  exact ⟨e, _, he⟩
 
 /-! ### The limit -/
 

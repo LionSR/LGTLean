@@ -255,27 +255,52 @@ theorem exists_concentration_combo [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ
 
 /-! ### Extensions of the trial functions -/
 
+theorem towards_twoSided (a b : specialUnitaryGroup n ℂ) (Z : Matrix n n ℂ) :
+    towards ((a : Matrix n n ℂ) * Z * (b : Matrix n n ℂ)ᴴ) =
+      (a : Matrix n n ℂ) * towards Z * (b : Matrix n n ℂ)ᴴ := by
+  have hd : ∀ a : specialUnitaryGroup n ℂ, (a : Matrix n n ℂ).det = 1 := fun a ↦
+    (mem_specialUnitaryGroup_iff.1 a.property).2
+  have h1 : towards (Z * (b : Matrix n n ℂ)ᴴ) = towards Z * (b : Matrix n n ℂ)ᴴ := by
+    rw [towards, towards, displacement, displacement, defect_mul_conjTranspose, det_mul,
+      det_conjTranspose, hd, star_one, mul_one, Matrix.sub_mul, Matrix.add_mul, Matrix.smul_mul,
+      Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc]
+  have h2 : ∀ Z : Matrix n n ℂ, towards ((a : Matrix n n ℂ) * Z) = (a : Matrix n n ℂ) * towards Z :=
+    fun Z ↦ by
+      rw [towards, towards, displacement_unitary_mul (unitary_right a) (hd a), Matrix.mul_sub]
+  rw [Matrix.mul_assoc, h2, h1, Matrix.mul_assoc]
+
 /-- Compactly supported extensions of finitely many functions on the group, with normal derivative
-zero on the group. -/
+zero on the group. They inherit invariance under matrices from both sides. -/
 theorem exists_extension [Nonempty n] {φ : ι → (L → Matrix n n ℂ) → ℝ}
     (hφ : ∀ i, ContDiff ℝ 1 (φ i)) : ∃ χ : ι → (L → Matrix n n ℂ) → ℝ, (∀ i, IsTest (χ i)) ∧
-      ∀ (c : ι → ℝ) (u : L → specialUnitaryGroup n ℂ),
+      (∀ (c : ι → ℝ) (u : L → specialUnitaryGroup n ℂ),
         combo c χ (coeLinks u) = combo c φ (coeLinks u) ∧
-        sqF (grad (combo c χ) (coeLinks u)) = sqF (groupGrad (combo c φ) (coeLinks u)) := by
-  obtain ⟨R, hR⟩ :=
-    (isCompact_range (continuous_coeLinks (n := n) (L := L))).isBounded.exists_norm_le
-  have hR0 : 0 < |R| + 1 := by positivity
-  let b := bump (0 : L → Matrix n n ℂ) hR0
+        sqF (grad (combo c χ) (coeLinks u)) = sqF (groupGrad (combo c φ) (coeLinks u))) ∧
+      ∀ (i : ι) (a b : L → specialUnitaryGroup n ℂ), (∀ Y, φ i (biAct a b Y) = φ i Y) →
+        ∀ Y, χ i (biAct a b Y) = χ i Y := by
+  have hVs : ContDiff ℝ 1 (massPotential (n := n) (L := L) 0) :=
+    Laplace.contDiff_sumPotential (contDiff_linkPotential 0)
+  let b : (L → Matrix n n ℂ) → ℝ := Laplace.cutoff (massPotential 0) 1 2
   have hb1 : ∀ u : L → specialUnitaryGroup n ℂ, ∀ᶠ Y in 𝓝 (coeLinks u), b Y = 1 := fun u ↦ by
-    have h1 : coeLinks u ∈ Metric.ball (0 : L → Matrix n n ℂ) (|R| + 1) := by
-      rw [mem_ball_zero_iff]
-      have := hR _ (mem_range_self u)
-      linarith [le_abs_self R]
-    filter_upwards [Metric.isOpen_ball.mem_nhds h1] with Y hY
-    exact b.one_of_mem_closedBall (Metric.ball_subset_closedBall hY)
-  have hbT : IsTest fun Y ↦ b Y := isTest_bump 0 hR0
+    have h1 : massPotential 0 (coeLinks u) < 1 := by
+      have : massPotential 0 (coeLinks u) = 0 :=
+        Finset.sum_eq_zero fun l _ ↦ linkPotential_eq_zero (u l).property
+      rw [this]; exact one_pos
+    filter_upwards [(isOpen_lt hVs.continuous continuous_const).mem_nhds h1] with Y hY
+    exact Laplace.cutoff_eq_one one_lt_two (le_of_lt hY)
+  have hbT : IsTest fun Y ↦ b Y := by
+    refine ⟨Laplace.contDiff_cutoff (n := 1) hVs 1 2, ?_⟩
+    refine HasCompactSupport.intro (Laplace.isCompact_sumPotential_le (δ := 2)
+      (contDiff_linkPotential (m := 0) 0).continuous (linkPotential_nonneg le_rfl)
+        (isCompact_linkPotential_le le_rfl 2)) fun Y hY ↦ ?_
+    exact Laplace.cutoff_eq_zero one_lt_two (not_le.1 hY).le
   refine ⟨fun i ↦ extension (fun Y ↦ b Y) (φ i), fun i ↦ isTest_extension hbT (hφ i),
-    fun c u ↦ ?_⟩
+    fun c u ↦ ?_, fun i a a' h Y ↦ ?_⟩
+  swap
+  · have h1 : (fun l ↦ towards (biAct a a' Y l)) = biAct a a' fun l ↦ towards (Y l) :=
+      funext fun l ↦ towards_twoSided (a l) (a' l) (Y l)
+    simp only [extension, b, Laplace.cutoff, massPotential_biAct]
+    rw [h1, h]
   have h1 : combo c (fun i ↦ extension (fun Y ↦ b Y) (φ i)) =
       extension (fun Y ↦ b Y) (combo c φ) := by
     funext Y
@@ -384,7 +409,7 @@ theorem exists_isTrial_of_pos [Nonempty n] (hS : ∀ Y, 0 ≤ S Y) (hSc : Contin
     (continuous_ksNorm_combo ν hφc).continuousOn
   set a := ksNorm ν (combo c₀ φ) with ha
   have ha0 : 0 < a := hφ0 c₀ (ne_zero_of_mem_unitCoeff hc₀)
-  obtain ⟨χ, hχ, hχφ⟩ := exists_extension (n := n) hφc
+  obtain ⟨χ, hχ, hχφ, -⟩ := exists_extension (n := n) hφc
   obtain ⟨A, D, hA0, hD0, hAD⟩ := exists_combo_bounds hχ
   obtain ⟨T, hT⟩ := (HasCompactSupport.of_compactSpace
     fun u : L → specialUnitaryGroup n ℂ ↦ S (coeLinks u)).exists_bound_of_continuous
@@ -416,14 +441,25 @@ theorem exists_isTrial_of_pos [Nonempty n] (hS : ∀ Y, 0 ≤ S Y) (hSc : Contin
   gcongr
   exact hmin hc
 
-/-- **The upper bound of the levels.** At large mass, a trial space of the Kogut–Susskind form gives
-a trial space of the orbifold form with almost the same energy above the ground energy of the
-scalars. -/
-theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
+/-- **The upper bound of the levels** for a class `𝒜` that contains the products of the extensions
+`χ` with nearly optimal functions `f` that have a property `I`. At large mass, a trial space of the
+Kogut–Susskind form gives a trial space of the orbifold form with almost the same energy above the
+ground energy of the scalars. -/
+theorem eventually_exists_isTrial_mem [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
     (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {k : ℕ} {e : ℝ}
     {φ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ}
-    (hφ : IsTrial {φ | ContDiff ℝ 1 φ} (ksForm ν S) (ksNorm ν) k e φ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) :
-    ∀ᶠ t : ℝ in atTop, ∃ ψ, IsTrial {ψ | IsTest ψ}
+    (hφ : IsTrial {φ | ContDiff ℝ 1 φ} (ksForm ν S) (ksNorm ν) k e φ) {ω₁ : ℝ} (hω₁ : 0 < ω₁)
+    {χ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ} (hχ : ∀ i, IsTest (χ i))
+    (hχφ : ∀ (c : Fin (k + 1) → ℝ) (u : L → specialUnitaryGroup n ℂ),
+      combo c χ (coeLinks u) = combo c φ (coeLinks u) ∧
+        sqF (grad (combo c χ) (coeLinks u)) = sqF (groupGrad (combo c φ) (coeLinks u)))
+    {I : ((L → Matrix n n ℂ) → ℝ) → Prop} {𝒜 : Set ((L → Matrix n n ℂ) → ℝ)}
+    (h𝒜 : ∀ i f, IsTest f → I f → (fun Y ↦ χ i Y * f Y) ∈ 𝒜)
+    (hI : ∀ t δ : ℝ, 0 < δ → ∃ f : (L → Matrix n n ℂ) → ℝ, IsTest f ∧ 0 < normSqF μ f ∧
+      (∀ (u : L → specialUnitaryGroup n ℂ) Y, f (act u Y) = f Y) ∧ I f ∧
+        formOf μ (fun Y ↦ t ^ 2 * massPotential κ Y) f ≤
+          (groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) + δ) * normSqF μ f) :
+    ∀ᶠ t : ℝ in atTop, ∃ ψ, IsTrial 𝒜
       (formOf μ fun Y ↦ t ^ 2 * massPotential κ Y + S Y) (normSqF μ) k
         (groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) + e + ω₁) ψ := by
   obtain ⟨hφc, hφ0, hφe⟩ := hφ
@@ -439,8 +475,6 @@ theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
   have he0 : 0 ≤ e := by
     have h1 := (ksForm_nonneg ν hS _).trans (hφe c₀)
     exact nonneg_of_mul_nonneg_left h1 ha0
-  -- the extensions
-  obtain ⟨χ, hχ, hχφ⟩ := exists_extension (n := n) hφc
   obtain ⟨A, D, hA0, hD0, hAD⟩ := exists_combo_bounds hχ
   set M := 2 * (A ^ 2) ^ 2 + 4 * A ^ 2 * D with hM
   have hM0 : 0 ≤ M := by positivity
@@ -491,8 +525,6 @@ theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
   let W : (L → Matrix n n ℂ) → ℝ := fun Y ↦ t ^ 2 * massPotential κ Y
   have hWc : Continuous W := continuous_const.mul hVc
   have hW0 : ∀ Y, 0 ≤ W Y := fun Y ↦ mul_nonneg (sq_nonneg t) (hV0 Y)
-  have hWinv : ∀ (u : L → specialUnitaryGroup n ℂ) Y, W (act u Y) = W Y := fun u Y ↦ by
-    simp only [W, massPotential_act]
   set E := groundEnergy μ W with hE
   have hE0 : 0 ≤ E := groundEnergy_nonneg hW0
   have hEt : E ≤ C * t := hCE t ht1
@@ -504,7 +536,7 @@ theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
     nlinarith [mul_nonneg hM0 (by linarith : 0 ≤ E + 2)]
   set δ := min 1 (s * ω) with hδ
   have hδ0 : 0 < δ := lt_min one_pos (by positivity)
-  obtain ⟨f, hf, hf0, hfinv, hfE⟩ := exists_invariant_test_le ν hne' hW0 hWc hWinv hδ0
+  obtain ⟨f, hf, hf0, hfinv, hfI, hfE⟩ := hI t δ hδ0
   set N := normSqF μ f with hN
   set X := ∫ Y, massPotential κ Y * f Y ^ 2 ∂μ with hX
   have hX0 : 0 ≤ X := integral_nonneg fun Y ↦ mul_nonneg (hV0 Y) (sq_nonneg _)
@@ -529,7 +561,7 @@ theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
   have hC₁X : C₁ * X ≤ ω * N := by nlinarith [mul_nonneg hC₂ hX0]
   have hC₂X : C₂ * X ≤ ω * N := by nlinarith [mul_nonneg hC₁ hX0]
   refine ⟨fun i Y ↦ χ i Y * f Y, isTrial_of_unitCoeff (normSqF_const_mul μ)
-    (formOf_const_mul μ _) (fun i ↦ hf.mul_left (hχ i).contDiff) fun c hc ↦ ?_⟩
+    (formOf_const_mul μ _) (fun i ↦ h𝒜 i f hf hfI) fun c hc ↦ ?_⟩
   have hcombo : combo c (fun i Y ↦ χ i Y * f Y) = fun Y ↦ combo c χ Y * f Y := by
     funext Y
     rw [combo, combo, Finset.sum_mul]
@@ -574,5 +606,24 @@ theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
   change formOf μ (fun Y ↦ W Y + S Y) (fun Y ↦ combo c χ Y * f Y) ≤
     (E + e + ω₁) * normSqF μ (fun Y ↦ combo c χ Y * f Y)
   linarith
+
+/-- **The upper bound of the levels.** -/
+theorem eventually_exists_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
+    (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) {k : ℕ} {e : ℝ}
+    {φ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ}
+    (hφ : IsTrial {φ | ContDiff ℝ 1 φ} (ksForm ν S) (ksNorm ν) k e φ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) :
+    ∀ᶠ t : ℝ in atTop, ∃ ψ, IsTrial {ψ | IsTest ψ}
+      (formOf μ fun Y ↦ t ^ 2 * massPotential κ Y + S Y) (normSqF μ) k
+        (groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) + e + ω₁) ψ := by
+  obtain ⟨χ, hχ, hχφ, -⟩ := exists_extension (n := n) hφ.1
+  obtain ⟨hne, -⟩ := exists_groundEnergy_le (n := n) (L := L) (μ := μ) hκ.le
+  refine eventually_exists_isTrial_mem ν hκ hS hSc hφ hω₁ hχ hχφ (I := fun _ ↦ True)
+    (fun i f hf _ ↦ hf.mul_left (hχ i).contDiff) fun t δ hδ ↦ ?_
+  obtain ⟨f, h1, h2, h3, h4⟩ := exists_invariant_test_le (μ := μ) ν hne
+    (W := fun Y ↦ t ^ 2 * massPotential κ Y)
+    (fun Y ↦ mul_nonneg (sq_nonneg t) (massPotential_nonneg hκ.le Y))
+    (continuous_const.mul (continuous_massPotential κ))
+    (fun u Y ↦ by simp only [massPotential_act]) hδ
+  exact ⟨f, h1, h2, h3, trivial, h4⟩
 
 end LGT.Orbifold
