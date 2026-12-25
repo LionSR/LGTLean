@@ -28,8 +28,9 @@ state, labels and selection, and differ in the exponents and in the weight `W`.
 distance to `T`. Exponents `F = (ℓ, κ, μ, ν, e)`, and `L`, `m`, `K`, `D` as in TNLean; a radius `r₀`; `S₀ = A ∩ T_L`; at most
 `n` points in each layer of `T` up to `L`; `T` farther than `2 L + 10 r₀` from the boundary of `A`.
 
-*Terms.* `t_i` with anchors `a_i`, `0 ≤ t_i ≤ 1`, supported on `designatedSupport S₀ r₀ a_i`. **Near `S₀` only:** at most
-`μ₀` anchors at a site, and `log q v ≤ λ₀`. `C₁ = 3 μ₀`.
+*Terms.* `t_i` with anchors `a_i`, `0 ≤ t_i ≤ 1`, supported on `designatedSupport S₀ r₀ a_i`. **Near the
+target only:** at most `μ₀` anchors, `μ₀ ≥ 1`, at every site of `Λ` with depth in `[1, L]`, also outside `A`; and
+`log q v ≤ λ₀` at the sites within graph distance `2 r₀` of `S₀`. `C₁ = 3 μ₀`.
 
 *State.* A unit vector `Ψ` with `Σ t_i Ψ = e Ψ`, `e ≥ 0`, `Σ t_i - e ≥ g' (1 - |Ψ⟩⟨Ψ|)`, `g' > 0`; with
 `S(A ∩ (T_j ∖ T)) ≤ B_sh` for `j ≤ L`; and a set of eigenvectors of its state on `A ∩ T`, of size `d` and mass `z > 0`.
@@ -49,7 +50,14 @@ distance to `T`. Exponents `F = (ℓ, κ, μ, ν, e)`, and `L`, `m`, `K`, `D` as
   where in `512 e / g'` the letter `e` is Euler's number and `B_m` bounds the budgets of the cuts.
 
 The bootstrap uses (a) and (b) with `p₀ = n^{-ν}`, `p₁ = 2 p₀`, `P = 100`; the collar bound uses (a) and (c) with `P = 1`.
-That the number of replicas can be eliminated in this form is a part of the claim; in TNLean it is a parameter.
+The constant `C` in (a) is linear in `μ₀`, with powers of `λ₀` and `r₀`.
+
+*The number of replicas* `k` is a parameter in TNLean and is eliminated here. The order of the choices is: `n`, `Λ`,
+the sites, the terms, `Ψ`, `T`, `A` and the eigenvectors; the sequence of labels; `p₀ < p₁`; `η`; and then `k`, before
+`n → ∞`. The remainders are functions of `k` that tend to zero uniformly in the stage, in the probability and in
+`τ`, and they are added, never divided by `τ`. The selection gives for `k` large a stage and a probability at which
+(a) holds with `η` in place of the remainders, and (b), (c) hold at every stage, with the same `δ`. The dimension of
+the whole system enters the size of `k` and nothing else. So no statement may tie `k` to `n`.
 
 ## (Amp\*)
 
@@ -70,6 +78,23 @@ is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`
 
 *Conclusion.* `I(X' : J) ≤ 24 (1 + C₂) n^{-M}` for all `X' ⊆ X` and all `J` disjoint from the `2r`-neighbourhood of `S₀`.
 
+## The reading of the proofs
+
+*(Scan\*).* The proofs of the 26 files and of the 14 with the number of constraints were read in full, for sites of
+different dimensions and data that are bounded near the target only. No step fails. Points to respect:
+
+- `TransportDimension` and `ActualRoundTransport` are stated for arbitrary states of the scan. The sets that are moved
+  lie near the target for the states that occur, so these have to be a hypothesis; `ActualRoundEntropy` likewise.
+  Without it the general statements are false.
+- The thresholds have to be used in the form `threshold n ≤ n` with explicit constants, not as "for all large `n`",
+  which fixes `μ₀`, `λ₀` first.
+- Several changes of coordinates are proved by `rfl` for one `Fin q`. Whether these proofs survive is not known.
+
+*(Amp\*).* `AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` and the truncation in `LocalConstraintProducts` were
+read. The other files have not had a reading of this kind.
+
+Nothing of this is compiled. The modules that are used as they are were taken from the dependency graph.
+
 ## What has to change in TNLean and QICLean
 
 Counted by a walk through the dependency graph of the compiled modules from the two statements down. A file
@@ -84,9 +109,11 @@ counts if a statement or a definition in it fixes one `Fin q` for all sites, or 
 | **total** | **49** | **228** | **7850** |
 
 In 14 more files of TNLean (`Collar/ChargeSlots`, ten in `Scanner/Histories`, three in `Scanner/Rounds`) the bound on the
-number of constraints at every site has to be restricted to the sites near the region. In most of them it is
-only passed on; in `BadHistoryProbability` the proof has to change, by a restriction to the labels that can be
-selected. The other modules in the closure, 64 in TNLean and 347 in QICLean, are used as they are.
+number of constraints at every site has to be restricted to depths in `[1, L]`. In most of them it is only passed
+on. The proof of `BadHistoryProbability` changes: the union over the paths of labels has to run over the labels
+that can be selected, whose depths are in `[1, L]` for times up to `n m`. For this `Scanner/Histories/AncestryCover`
+(TNLean) and `Sites/Lattice/LabelPaths` (QICLean) need a version for a set of labels. So **65 files** at most.
+The other modules in the closure, 64 in TNLean and 347 in QICLean, are used as they are.
 
 The numbers count declarations whose statement changes, and are not an estimate of the effort. Proofs with
 unchanged statements may need repairs. The present theorems for one `q` stay as special cases.

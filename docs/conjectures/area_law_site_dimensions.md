@@ -53,8 +53,8 @@ library compiles after each. This was tried on small examples only.
 | 10 | TNLean | `BoundaryTheorem`: one cut, with statements about the state as hypotheses | 8, 9 |
 
 **The smallest part.** Not all of the steps are needed. Two statements about a unit vector and a family of
-local terms suffice, and they need changes in 49 files, 7850 lines of declarations, and a weaker hypothesis in 14
-more: see `area_law_scan.md`, which also has the lists. The numbers below are for the whole proof.
+local terms suffice, and they need changes in 49 files, 7850 lines of declarations, and a weaker hypothesis in up to
+16 more: see `area_law_scan.md`, which also has the lists. The numbers below are for the whole proof.
 
 **Size.** By a text search, about 50 files with 19000 lines in TNLean and 47 files with 17000 lines in QICLean
 mention one `Fin q`. This is an upper estimate of what changes: many of the files in QICLean prove the general
