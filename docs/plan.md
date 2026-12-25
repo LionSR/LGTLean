@@ -1653,6 +1653,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] No further transition of the `SU(N)` Polyakov-loop model above its critical surface
   (2111.00474, action `b ρ²`, `0 ≤ b < 1`; `LGT.OneLink.analyticAt_saddleEnergy`), for the free energy
   of the source's saddle point; record in `docs/conjectures/polyakov_no_further_transition.md`
+- [x] The Polyakov-loop models of `U(N)` and `SU(N)` on a finite lattice at `μ = 0`: the large-`N` free
+  energy is the mean-field value (`LGT.OneLink.tendsto_log_polyakov_SU`); open at `μ ≠ 0`
+- [x] The critical coupling `1/d` of the simplicial chiral models (hep-th/9508015), from the
+  saddle-point equation (`LGT.OneLink.simplicial_critical_iff`); record in
+  `docs/conjectures/simplicial_chiral_critical.md`
 
 Notes for whoever continues:
 

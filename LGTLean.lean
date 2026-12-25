@@ -46,6 +46,7 @@ import LGTLean.Examples.OneLink.MeanFieldSolve
 import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.PolyakovLattice
 import LGTLean.Examples.OneLink.Scaling
+import LGTLean.Examples.OneLink.SimplicialChiral
 import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit
 import LGTLean.Examples.OneLink.SourceShift

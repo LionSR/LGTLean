@@ -14,3 +14,16 @@ keyword; the search was not exhaustive.
 | Eigenvalue-density formula for the average of characters at a large representation | arXiv:1108.2712 | Asymptotic conjecture supported by a saddle point; status after 2011 not checked |
 | Pressure `p ~ N_c` in the baryon-condensed regime of heavy dense QCD to all orders in the hopping expansion | arXiv:1908.03136 | Known through three orders; no closed statement to all orders |
 | Exact Polyakov-loop models with static determinant at large `N` | arXiv:2512.07026, arXiv:2507.00689 | Derivations by saddle point, no isolated conjecture found |
+
+## Second search, 2026-12-25
+
+The later papers of the same authors, and the literature on principal chiral and Polyakov-loop models at
+large `N`. The keyword search covered the TeX sources of eleven papers.
+
+| Claim | Source | Remark |
+|---|---|---|
+| The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's saddle-point equation, see `simplicial_chiral_critical.md` |
+| At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". Precise, not attempted: needs the `1/d` expansion of a singular integral equation |
+| Chiral chains with `L ≥ 7`: `β_c < 1/2` and exponent `α = −1` | hep-lat/9609003, Section on chiral chains | "We expect"; a scenario from strong-coupling series, no solution known for `L ≥ 5` |
+| The large-`N` transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` | Green and Samuel, quoted in hep-lat/9609003 | Called a conjecture there; partial Monte Carlo support; out of reach |
+| Complex and real screening masses in three regions, with no transition between them | arXiv:2111.07103, 2311.03907 | The free-energy part is `polyakov_no_further_transition.md`; the masses come from a quadratic expansion around the saddle point |
