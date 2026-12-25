@@ -5,10 +5,10 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDInfiniteVolume
 import LGTLean.Examples.CompactQEDPhysicalFluxTail
+import LGTLean.Examples.CompactQEDPhysicalRegister
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Gauge.Sublattice
 import LGTLean.Reduction.FiniteVolume
-import LGTLean.Reduction.GroundStateExistence
 
 /-!
 # Compact QED: the ground states of finite volumes in an infinite lattice
@@ -154,44 +154,13 @@ end Finite
 
 /-! ### Existence -/
 
-/-- On a finite lattice the electric energy goes to infinity: finitely many configurations have an
-electric energy below any bound. -/
-theorem tendsto_diag_hopData {V E P : Type*} [Fintype E] [DecidableEq E] {Λ : Lattice V E}
-    {plaq : P → Σ x : V, Λ.Path x x} (hg : g ≠ 0) :
-    Tendsto (hopData Λ plaq g).diag cofinite atTop := by
-  refine tendsto_atTop.2 fun C ↦ ?_
-  obtain ⟨M, hM⟩ := exists_nat_ge (2 * |C| / g ^ 2)
-  have hg2 : 0 < g ^ 2 := by positivity
-  refine (Set.Finite.pi' (t := fun _ : E ↦ Set.Icc (-(M : ℤ)) M)
-    fun _ ↦ Set.finite_Icc _ _).subset fun l hl e ↦ ?_
-  by_contra he
-  refine hl ?_
-  change C ≤ g ^ 2 / 2 * ∑ e, (l e : ℝ) ^ 2
-  have h1 : (M : ℤ) + 1 ≤ |l e| := by
-    by_contra h
-    exact he (abs_le.1 (by omega))
-  have h2 : (M : ℝ) ≤ (l e : ℝ) ^ 2 := by
-    have h3 : (M : ℝ) + 1 ≤ |(l e : ℝ)| := by exact_mod_cast h1
-    rw [← sq_abs]
-    nlinarith [Nat.cast_nonneg (α := ℝ) M]
-  have h4 : (M : ℝ) ≤ ∑ e, (l e : ℝ) ^ 2 :=
-    h2.trans (single_le_sum (f := fun e ↦ (l e : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) (mem_univ e))
-  rw [div_le_iff₀ hg2] at hM
-  nlinarith [le_abs_self C]
-
 /-- **A normalized ground state without static charges** exists for every finite set of
 plaquettes. -/
 theorem exists_isVolumeGroundState (hg : g ≠ 0) (F : Finset P) :
     ∃ ψ : ℓ²(E →₀ ℤ, ℂ), IsVolumeGroundState plaq g F ψ ∧ IsNeutral Λ ψ := by
   classical
-  obtain ⟨ψ₀, h1, h2, h3⟩ := (hopData (volumeLattice Λ plaq F) (volumePlaq plaq F) g
-    ).exists_act_eq_groundEnergy (tendsto_diag_hopData hg)
-      (S := {l | ∀ v, (volumeLattice Λ plaq F).divergence l v = 0})
-      ⟨0, fun v ↦ Lattice.divergence_zero v⟩ fun p l ↦ by
-        refine forall_congr' fun v ↦ ?_
-        change (volumeLattice Λ plaq F).divergence (l + (volumePlaq plaq F p).2.flow) v = 0 ↔ _
-        rw [Lattice.divergence_add, Lattice.Path.divergence_flow_loop, add_zero]
-  rw [groundEnergy_gauss hg] at h3
+  obtain ⟨ψ₀, h1, h2, h3⟩ := exists_groundState_gauss (Λ := volumeLattice Λ plaq F)
+    (plaq := volumePlaq plaq F) hg
   refine ⟨extendZero (injective_extendLinks (volumeLinks plaq F)) ψ₀,
     isFinsuppFluxSystem_hopDataFinsupp.isVolumeGroundState (isFluxSystem_volume F)
       (fun _ ↦ support_finsuppFlow_subset_volumeLinks) (fun _ ↦ rfl) (fun z ↦ by positivity)
@@ -199,12 +168,9 @@ theorem exists_isVolumeGroundState (hg : g ≠ 0) (F : Finset P) :
   by_cases hr : l ∈ Set.range (extendLinks (volumeLinks plaq F) : (_ → ℤ) → E →₀ ℤ)
   · obtain ⟨l, rfl⟩ := hr
     rw [extendZero_apply] at hl
-    have h4 : ∀ v, (volumeLattice Λ plaq F).divergence l v = 0 := by
-      by_contra h
-      exact hl (h2 l h)
     rw [gaugePhase, sum_extendLinks l (by simp)]
     simpa only [mul_comm] using
-      Λ.sum_sub_mul_eq_zero_of_divergence_sublattice (volumeLinks plaq F) h4 α
+      Λ.sum_sub_mul_eq_zero_of_divergence_sublattice (volumeLinks plaq F) (h2 l hl) α
   · exact absurd (extendZero_of_notMem _ ψ₀ hr) hl
 
 /-! ### Bounds that do not depend on the volume -/
