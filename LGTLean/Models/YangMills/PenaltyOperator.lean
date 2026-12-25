@@ -348,6 +348,30 @@ theorem IsLinkBasis.couplingHamiltonian_configBasis {P : Type*} [Fintype P] (a :
     (noMatter V D) β plaq hb.haarInner_eq hb.casimir_eq a).apply_basis (default, k)
 
 omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
+/-- The coefficients of `H x`. -/
+theorem IsLinkBasis.repr_couplingHamiltonian {P : Type*} [Fintype P] (a : E → ℝ)
+    (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x)
+    (x : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) (k : E → κ) :
+    (configBasis b V E).repr (couplingHamiltonian Λ (noMatter V D) T a β plaq x) k =
+      ((∑ e, a e * ev (k e) : ℝ) : ℂ) * (configBasis b V E).repr x k +
+        (configBasis b V E).repr ((∑ p, loopTerm (noMatter V D) β plaq p) x) k := by
+  classical
+  refine LinearMap.congr_fun ((configBasis b V E).ext
+    (f₁ := Finsupp.lapply k ∘ₗ (configBasis b V E).repr.toLinearMap ∘ₗ
+      couplingHamiltonian Λ (noMatter V D) T a β plaq)
+    (f₂ := ((∑ e, a e * ev (k e) : ℝ) : ℂ) • (Finsupp.lapply k ∘ₗ
+      (configBasis b V E).repr.toLinearMap) + Finsupp.lapply k ∘ₗ
+        (configBasis b V E).repr.toLinearMap ∘ₗ ∑ p, loopTerm (noMatter V D) β plaq p)
+    fun j ↦ ?_) x
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearEquiv.coe_toLinearMap, Finsupp.lapply_apply, hb.couplingHamiltonian_configBasis,
+    map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Module.Basis.repr_self, smul_eq_mul]
+  congr 1
+  by_cases h : j = k
+  · rw [h]
+  · rw [Finsupp.single_eq_of_ne (Ne.symm h), mul_zero, mul_zero]
+
+omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
 /-- The energy of an algebraic state. -/
 theorem IsLinkBasis.energyForm_toL2_coupling {P : Type*} [Fintype P] (a : E → ℝ)
     (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x)

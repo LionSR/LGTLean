@@ -201,6 +201,13 @@ the square lattice from the gap on the gauge-invariant states alone,
 algebra of the links at `v` and is one product of contractions over them, so that the penalty at a vertex is a sum of at most `3 |s|`
 products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenalty`, `Models/YangMills/VertexGaugeProducts.lean`).
 
+**The hypothesis holds at strong coupling. Proved in Lean** (`Examples/CompactGroupStrongCouplingGap.lean`): for a compact group with a
+gap `c > 0` of `E²` above the constants, `a_e ≥ a₀`, `|β_p| ≤ B` and `160 e N B < a₀ c`, the theory on the `L × L` square lattice has a
+gauge-invariant ground vector with a gap of at least `(4/5) a₀ c` on all states, for every `L`
+(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`, `…exists_isGappedGroundState_square`). For `SU(N)` with the Kogut–Susskind
+couplings the condition is `160 e N < g⁴ C_F` (`LGT.YangMills.exists_isGappedGroundState_specialUnitary`). It is sufficient and not
+sharp; for smaller `g` the gap stays a hypothesis.
+
 ## Order of the steps
 
 `SU(2)` first in steps 1 and 2; steps 3 to 7 can be written for `G` at once, with the conclusions of steps 1 and 2 as hypotheses.

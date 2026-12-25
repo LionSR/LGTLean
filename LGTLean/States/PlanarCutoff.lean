@@ -199,7 +199,8 @@ theorem exists_isGapped_boxMatrix_posHeight (D : PlanarBounds) {Δ : ℝ} (hΔ :
   have hsum : ∑ e, ‖cut (aboveHeight f (posHeight pos n c) e) Ω‖ ≤ w :=
     (Finset.sum_le_sum fun e _ ↦ by
       simpa [aboveHeight] using htail n
-        ((le_max_right n₁ n₂).trans ((le_max_left _ _).trans hn)) h hΔ.le hΩ c e 0).trans (sum_exp_posHeight_le h.card_pos_le hn1 c (s + 1))
+        ((le_max_right n₁ n₂).trans ((le_max_left _ _).trans hn)) h hΔ.le hΩ c e 0).trans
+      (sum_exp_posHeight_le h.card_pos_le hn1 c (s + 1))
   have hwB : w * B ≤ ((n : ℝ) ^ s)⁻¹ := by
     calc _ = 16 * D.b * B * ((n : ℝ) ^ (2 * (s + 1)))⁻¹ := by rw [hw]; ring
       _ ≤ n * ((n : ℝ) ^ (2 * (s + 1)))⁻¹ := by gcongr
