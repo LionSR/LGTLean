@@ -221,8 +221,8 @@ theorem abs_kogutSusskindEnergy_le [Nonempty E] {g : ℝ} (hg : 0 < g) :
 variable {ι : E → Type*} [∀ e, Fintype (ι e)] (ρ : ∀ e, LinkRep (ι e))
 
 /-- **The errors at two couplings cannot both be small.** For representations of the link
-algebra without a state of zero flux on every link, any magnetic term `B`, and any subspace `K ≠ 0`, the
-errors of the lowest energies at the couplings `g' ≤ g` satisfy
+algebra without a state of zero flux on every link, any magnetic term `B`, and any subspace
+`K ≠ 0`, the errors of the lowest energies at the couplings `g' ≤ g` satisfy
 `(3/4) |E| (g⁴ - g'⁴) - 8 |P| ≤ g² |E_B(g) - E(g)| + g'² |E_B(g') - E(g')|`. -/
 theorem defect_le [Nonempty E] (hρ : ∀ e, (ρ e).HasFlux)
     (B : Module.End ℂ (LatticeSpace ι)) {K : Submodule ℂ (LatticeSpace ι)} (hK : K ≠ ⊥)
