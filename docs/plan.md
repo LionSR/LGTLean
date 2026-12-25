@@ -1742,6 +1742,30 @@ pure gauge theory):
   configurations with integer fluxes and matter (`Reduction/UniformTrotter/DiagonalConjugation.lean`,
   `FluxHopping.lean`): the error constants contain no power of `1/g` (to QICLean)
 
+Matrix product states for ground states of untruncated theories
+
+- [x] gapped ground state of `d + T` on `ℓ²(X)` truncated to a finite box
+  (`Reduction/GroundStateBox.lean`, `exists_isGapped_boxMatrix`): gap `Δ/2`, distance
+  `2η(1 + 2τ/Δ)` for weight `η²` outside the box (to QICLean)
+- [x] a gap in one sector (`Reduction/GroundStateSector.lean`, `HopData.IsGappedGroundStateOn`)
+- [x] flux potentials (`Reduction/FluxPotential.lean`, `exists_potentials`;
+  `Reduction/ConstrainedGap.lean`, `exists_isGapped_of_constraints`): a chain with a gap among the
+  configurations that satisfy Gauss' law is a gapped chain without constraints, with terms of norm
+  `‖b_l‖ + Δ` on the links (to QICLean)
+- [x] unique ground states of finite sectors, Perron–Frobenius
+  (`Reduction/PositiveGroundState.lean`); for the Schwinger model with static charges
+  `0 ≤ Σ s_v ≤ L + 1` (`Models/Schwinger/GaussSector.lean`)
+- [x] the area law with large on-site terms (`States/GroundStateMPS/OnsiteBond.lean`) and for chains
+  of sites and links with a local law (`ConstrainedChain.lean`, `Chain.lean`) (to TNLean)
+- [x] untruncated Schwinger model with fermions (`States/GroundStateMPS/Schwinger.lean`,
+  `exists_isOpenMPS_schwinger`, `exists_groundState_isOpenMPS_schwinger`): a gauge-invariant matrix
+  product state within `ε` of the ground state with given static charges, fluxes `|x_l| < 2Λ₀`,
+  `Λ₀ = ⌈ℓ + √(8√κ ℓ/|g|) + 2√ω/|g|⌉`, `ℓ = log(24(L+1)(1+4Lκ/Δ)/ε)`; with `x = 24(L+1)/ε` the bond
+  dimension is at most `exp(C log³ x)` for bounded masses and reference fluxes, and
+  `x^{C log log x}` for the least energy
+- [ ] a flux tail in one sector of bounded static charges without the energy difference `ω`
+- [ ] the same for `SU(2)` in the basis of gauge-invariant states
+
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
 
