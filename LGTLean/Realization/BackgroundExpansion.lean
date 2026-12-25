@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.MatterFactor
-import LGTLean.Net.BasisInner
+import LGTLean.Net.TrialTransfer
 import LGTLean.Realization.GroupElementGauge
 import LGTLean.Rep.Basic
 import Mathlib.Algebra.BigOperators.Field
@@ -248,7 +248,7 @@ theorem wilsonLoop_tmul_basisVec {x : V} (p : Λ.Path x x) (φ : M) (g : E → G
 
 /-- **The meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` of matter operators `K_{ab}` contracted with
 the Wilson line of a path. With `K_{ab} = ψ†_a(x) ψ_b(y)` this is
-`ψ†_a(x) (∏_{p} U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 531–536. -/
+`ψ†_a(x) (∏_{p} U)_{ab} ψ_b(y)`. Source: arXiv:1710.11013, appendix `appe`, lines 530–536. -/
 def mesonOp {x y : V} (p : Λ.Path x y) (K : n → n → Module.End 𝕜 M) :
     Module.End 𝕜 (M ⊗[𝕜] (⨂[𝕜] _ : E, (G →₀ 𝕜))) :=
   ∑ a, ∑ b, (K a b).rTensor _ * (backgroundSystem Λ emb hemb matter).wilsonLine p a b
@@ -264,26 +264,6 @@ theorem mesonOp_tmul_basisVec {x y : V} (p : Λ.Path x y) (K : n → n → Modul
 end Wilson
 
 end GroupElement
-
-/-! ### The inner product of a tensor product -/
-
-/-- The inner product of the tensor product of two bases is the product of the inner products. -/
-theorem _root_.ManyBody.basisInner_tensorProduct_tmul {κ κ' N N' : Type*} [AddCommGroup N]
-    [Module ℂ N] [AddCommGroup N'] [Module ℂ N'] (b : Module.Basis κ ℂ N)
-    (b' : Module.Basis κ' ℂ N') (u v : N) (u' v' : N') :
-    basisInner (b.tensorProduct b') (u ⊗ₜ u') (v ⊗ₜ v') =
-      basisInner b u v * basisInner b' u' v' := by
-  classical
-  rw [basisInner_eq_sum _ (s := (b.repr u).support ×ˢ (b'.repr u').support),
-    basisInner_eq_sum b subset_rfl, basisInner_eq_sum b' subset_rfl, Finset.sum_mul_sum,
-    Finset.sum_product]
-  · refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [Module.Basis.tensorProduct_repr_tmul_apply, smul_eq_mul, star_mul']
-    ring
-  · rintro ⟨i, j⟩ h
-    rw [Finsupp.mem_support_iff, Module.Basis.tensorProduct_repr_tmul_apply, smul_eq_mul] at h
-    rw [Finset.mem_product, Finsupp.mem_support_iff, Finsupp.mem_support_iff]
-    exact ⟨right_ne_zero_of_mul h, left_ne_zero_of_mul h⟩
 
 namespace GroupElement
 
@@ -321,7 +301,7 @@ theorem basisInner_configState (ψ ψ' : (E → G) → M) :
     mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- **The probability of the configuration `𝒢`**,
-`p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Σ_𝒢' ⟨ψ(𝒢')|ψ(𝒢')⟩`. Source: arXiv:1710.11013, lines 201–204. -/
+`p(𝒢) = ⟨ψ(𝒢)|ψ(𝒢)⟩ / Σ_𝒢' ⟨ψ(𝒢')|ψ(𝒢')⟩`. Source: arXiv:1710.11013, lines 202–204. -/
 def configProb (ψ : (E → G) → M) (g : E → G) : ℝ :=
   (basisInner b (ψ g) (ψ g)).re / ∑ g', (basisInner b (ψ g') (ψ g')).re
 
@@ -442,7 +422,7 @@ theorem stateExpect_wilsonLoop {x : V} (p : Λ.Path x x) (ψ : (E → G) → M) 
 
 /-- **The expectation value of a meson operator** `Σ_{ab} K_{ab} W_{ab}(p)` is the average over
 `p` of `Σ_{ab} D_{ab}(hol_p 𝒢) ⟨ψ(𝒢)|K_{ab}|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`. Source: arXiv:1710.11013,
-appendix `appe`, lines 531–550; the source writes `⟨ψ(𝒢)|ψ†_m(x) ψ_n(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`
+appendix `appe`, lines 530–550; the source writes `⟨ψ(𝒢)|ψ†_m(x) ψ_n(y)|ψ(𝒢)⟩ / ⟨ψ(𝒢)|ψ(𝒢)⟩`
 through the covariance matrix of `ψ(𝒢)`, which is not used here. -/
 theorem stateExpect_meson {x y : V} (p : Λ.Path x y) (K : n → n → Module.End ℂ M)
     (ψ : (E → G) → M) :

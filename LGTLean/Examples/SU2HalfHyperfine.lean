@@ -66,7 +66,7 @@ def oddMap (v : Fin 5 → ℂ) : Space :=
   (v 2, !![v 0, v 3; v 1, v 4])
 
 /-- **`M = U` on even links**: under the relabelling `M1`, the atomic operator `M_{ab}` acts as
-the truncated link variable `U_{ab}`. Source: arXiv:1503.02312v2, lines 2344–2346. -/
+the truncated link variable `U_{ab}`. Source: arXiv:1503.02312v2, lines 2347–2348. -/
 theorem even_intertwines (a b : Fin 2) (v : Fin 5 → ℂ) :
     evenMap (M a b *ᵥ v) = U a b (evenMap v) := by
   fin_cases a <;> fin_cases b <;> refine Prod.ext ?_ (Matrix.ext fun i j ↦ ?_)
@@ -76,7 +76,7 @@ theorem even_intertwines (a b : Fin 2) (v : Fin 5 → ℂ) :
       Fin.sum_univ_two, Matrix.single_apply]
 
 /-- **`M† = U` on odd links**: under the relabelling `M2`, the atomic operator
-`(M†)_{ab} = (M_{ba})†` acts as `U_{ab}`. Source: arXiv:1503.02312v2, lines 2344–2346. -/
+`(M†)_{ab} = (M_{ba})†` acts as `U_{ab}`. Source: arXiv:1503.02312v2, lines 2347–2348. -/
 theorem odd_intertwines (a b : Fin 2) (v : Fin 5 → ℂ) :
     oddMap ((M b a)ᴴ *ᵥ v) = U a b (oddMap v) := by
   have hc : starRingEnd ℂ c = c := by simp [c]

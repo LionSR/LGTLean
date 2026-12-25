@@ -309,11 +309,14 @@ theorem controlledGaugeMatterStep_mul_attachKet (hτ : ∀ v, sgn v ∈ (S.matte
   have hsd' : ∀ e ∈ Finset.univ.toList.map ε, ∀ e' ∈ Finset.univ.toList.map ε,
       Λ.src e ≠ Λ.dst e' := by
     simpa using hsd
-  have key := S.parallelGaugeMatter_evolution sgn hτ hQ t t' s _ hnodup hsd'
+  have key := S.parallelGaugeMatter_evolution sgn hτ
+    (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) _) t t' s _ hnodup hsd'
   simp only [List.map_map, Function.comp_def, Finset.sum_map_toList] at key
   rw [controlledGaugeMatterStep, registerCopy, controlOp_sequence_mul_attachKet
     (registerCharge_inv_mul_linkIndicator hQ hdiag ε)
-    (registerCharge_mul_linkIndicator hQ hdiag ε) hT, key]
+    (registerCharge_mul_linkIndicator hQ hdiag ε) hT]
+  simp only [GaugeSystem.parallelGaugeMatterUnit, List.map_map, Function.comp_def]
+  rw [key]
 
 end Register
 

@@ -403,6 +403,10 @@ theorem hasLinearPotential_of_hasLinkGap {z : G} (hz : z ∈ Subgroup.center G) 
 
 end General
 
+/-- The defining representation of `SU(N)` is faithful. -/
+theorem specialUnitaryHom_injective : Function.Injective (specialUnitaryHom n) :=
+  Subtype.val_injective
+
 end YangMills
 
 end LGT

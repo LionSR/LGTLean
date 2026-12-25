@@ -31,7 +31,7 @@ even ones here and its mass term has the opposite sign of `(-1)^n`. The statemen
 written with the source's staggering `(-1)^{n+1}`, so that the filled sites are those with
 `(-1)^{n+1} = -1`.
 
-Source: Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines 61–95 (`KogutSusskindHamiltonian`,
+Source: Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines 61–85 (`KogutSusskindHamiltonian`,
 the Gauss law, the strong-coupling vacuum and the string operator).
 
 ## Main definitions
@@ -126,7 +126,7 @@ def vacuum : StateSpace L :=
     PiTensorProduct.tprod ℂ (fun _ : Fin L ↦ SU2Half.vacuum)
 
 /-- **The vacuum satisfies the Gauss law**: it is invariant under every gauge transformation. The
-filled sites are invariant because `det D(g) = 1`. Source: arXiv:1505.04441, line 76. -/
+filled sites are invariant because `det D(g) = 1`. Source: arXiv:1505.04441, line 78. -/
 theorem gauge_vacuum (g : Fin (L + 1) → G) :
     ((system D hD L).gauge g : Module.End ℂ (StateSpace L)) (vacuum L) = vacuum L := by
   rw [system, SU2Lattice.system, vacuum, GaugeSystem.tensor_gauge_tprod]

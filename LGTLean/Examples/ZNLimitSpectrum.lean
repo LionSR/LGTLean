@@ -54,13 +54,12 @@ The variational comparison needs no bound on the difference of the two electric 
 window, where it is unbounded: off the window only the confinement of the `ℤ_N` side and the
 monotonicity of a nonnegative diagonal term under a coordinate projection are used.
 
-**Scope restriction (low spectrum as min–max values, finite lattice):** "tends to" is formalized
-as the convergence, for every `k`, of the `k`-th eigenvalue of `H_N + λ |E|` to the `k`-th
-min–max value of `H_KS` over the finitely supported wave functions, with the scaling
-`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these
-min–max values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact
-resolvent) is the analytic theory of the untruncated Hamiltonian, outside the library's scope;
-the convergence of eigenvectors and of the resolvents are not formalized. See
+The statement is, for every `k`, the convergence of the `k`-th eigenvalue of `H_N + λ |E|` to the
+`k`-th min–max value of `H_KS` over the finitely supported wave functions, with the scaling
+`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these min–max
+values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact resolvent) is
+the analytic theory of the untruncated Hamiltonian, outside the library's scope. The convergence
+of the operators themselves is `LGTLean.Examples.ZNLimitOperator`. See
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the embedding along a map of basis sets, min–max values on
@@ -68,7 +67,7 @@ finitely supported wave functions, Courant–Fischer on a finite basis, and the 
 infima) states no gauge theory; it moves with `LGTLean.Realization.Compression` to QICLean, once
 its interface is settled.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–868 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`) and line 726 (`eq:abKS`).
 
 ## Main definitions
@@ -822,7 +821,7 @@ window whose reduction lies in `S' N` lies in `S`; and let `S' N` have eventuall
 states when `S` has at most `k`. Then, with `λ = g² / δ²`, `δ = 2π / N`, and plaquette coupling
 `1 / g²`, the `k`-th min–max value of `H_N + λ |E|` on `S' N` tends to the `k`-th min–max value
 of `H_KS` on `S` as `N → ∞`. The whole spaces (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN`)
-and the Gauss law sectors are instances. Source: arXiv:1503.02312, lines 856–866. -/
+and the Gauss law sectors are instances. Source: arXiv:1503.02312, lines 856–868. -/
 theorem tendsto_minMaxValue_hamiltonianZN_of_compatible {g : ℝ} (hg : g ≠ 0) (k : ℕ)
     {S : Set (E → ℤ)} {S' : ∀ N : ℕ, Set (E → ZMod N)} (hSS : ∀ N, ∀ l ∈ S, reduce E N l ∈ S' N)
     (hS : ∀ M : ℕ, ∀ᶠ N in atTop, ∀ l ∈ window E M, reduce E N l ∈ S' N → l ∈ S)
@@ -904,7 +903,7 @@ lattice with plaquette loops `plaq p`, with `λ = g² / δ²`, `δ = 2π / N`, a
 `k`-th smallest eigenvalue (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as `N → ∞` to
 the `k`-th min–max value of the Kogut–Susskind Hamiltonian `H_KS` of compact QED over the
 finitely supported wave functions of the integer fluxes, for every `k`. Source:
-arXiv:1503.02312, lines 856–866 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
+arXiv:1503.02312, lines 856–868 (`H_N` "tends to" `eq:abKS` as `N → ∞`) and line 726. -/
 theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
     Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
         ((coupling N g * Fintype.card E : ℝ) : ℂ) • 1) Set.univ k) atTop
@@ -931,7 +930,7 @@ theorem tendsto_minMaxValue_hamiltonianZN {g : ℝ} (hg : g ≠ 0) (k : ℕ) :
 /-- **The large-`N` limit, eigenvalue by eigenvalue**: for every `k` and `ε > 0`, for all large
 `N` the `k`-th smallest eigenvalue of `H_N + λ |E|` on `ℓ²(E → ℤ_N)` (the index `n - 1 - k` in
 the decreasing order) lies within `ε` of the `k`-th min–max value of `H_KS`. Source:
-arXiv:1503.02312, lines 856–866. -/
+arXiv:1503.02312, lines 856–868. -/
 theorem eventually_abs_eigenvalues_sub_minMaxValue_lt {g : ℝ} (hg : g ≠ 0) (k : ℕ) {ε : ℝ}
     (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ [NeZero N] (n : ℕ)

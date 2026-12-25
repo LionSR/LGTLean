@@ -35,7 +35,7 @@ two charges on one row and the winding sector of the straight string, for which 
 **Local fix (Coulomb energy):** `E_C` has the sum of the squares of the Coulomb field, where the
 source prints the sum of the field. See `docs/paper-gaps/bezc20_coulomb_energy.tex`.
 
-Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2: `kogutsusskind` (lines 127–130), the
+Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2: `kogutsusskind` (lines 127–131), the
 Gauss law (lines 143–146), `Hamiltonianref` (lines 163–172), `globalconstraint` (lines 174–176) and
 the appendix `appformulation` (lines 609–699).
 
@@ -195,7 +195,7 @@ theorem sum_sq_sector {T : (ZMod L × ZMod L) × Bool → ℤ} {φ ε : ZMod L �
 `(g²/2) Σ E² + (1/2g²) Σ_p (2 - U_p - U_p†)`, the library's Hamiltonian plus the constant `L² / g²`,
 is on the sector of `T` the plaquette Hamiltonian with the Coulomb energy of `φ` and of the mean of
 `T`. The static charges `div T` and the windings of `T` are arbitrary. Source: arXiv:2006.10038v2,
-`kogutsusskind` and `Hamiltonianref`, lines 127–130 and 163–172, and lines 690–699. -/
+`kogutsusskind` and `Hamiltonianref`, lines 127–131 and 163–172, and lines 690–699. -/
 theorem hamiltonianKS_comp_sectorInclusion {T : (ZMod L × ZMod L) × Bool → ℤ}
     {φ ε : ZMod L × ZMod L → ℝ}
     (hφ : ∀ v, -laplacian φ v = (squareTorus L).divergence T v)
@@ -336,7 +336,7 @@ theorem eq_zero_of_summable_of_add_one {P : Type*} [Nonempty P] {f : (P → ℤ)
 
 /-- **The global constraint on functions of the plaquette variables themselves has the solution zero
 only**: a finitely supported `ψ` on `ℤ^P` with `∏_p U_p ψ = ψ` vanishes. Source: arXiv:2006.10038v2,
-lines 152–158 and `globalconstraint`, lines 174–176. -/
+lines 152–159 and `globalconstraint`, lines 174–176. -/
 theorem prod_raise_apply_eq_self_iff {P : Type*} [Fintype P] [DecidableEq P] [Nonempty P]
     (ψ : (P → ℤ) →₀ ℂ) :
     ((univ : Finset P).toList.map fun p ↦

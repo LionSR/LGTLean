@@ -22,7 +22,7 @@ whose annihilators can be solved for the operators `c_k` is a multiple of some `
 In particular the fiducial state `exp(Σ_{ij} T_{ij} a†_i b†_j) |Ω⟩` of arXiv:1507.08837 is Gaussian.
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, `fst` (lines 129–137),
-`eqA` (lines 307–317) and lines 318–322.
+`eqA` (lines 307–317) and lines 320–323.
 
 ## Main results
 
@@ -173,7 +173,7 @@ theorem gaussianState_ne_zero (T : Matrix n n ℂ) : gaussianState T ≠ 0 := fu
   exact zero_ne_one h1
 
 /-- **The state `exp(Σ_{ij} T_{ij} c†_i c†_j) |Ω⟩` is Gaussian.** Source: arXiv:1507.08837,
-lines 129–137 and 318–322. -/
+lines 129–137 and 320–323. -/
 theorem isGaussian_gaussianState (T : Matrix n n ℂ) : IsGaussian (gaussianState T) :=
   isGaussian_of_c_eq (gaussianState_ne_zero T) (c_gaussianState T)
 

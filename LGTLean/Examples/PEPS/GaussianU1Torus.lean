@@ -41,8 +41,8 @@ operation. See `docs/paper-gaps/zbwc15_rotation_electric_field.tex`.
 
 The factors `1/2` of the source's bond states are left out: they multiply the state by a number.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 103–262, 460–532,
-612–662, 1312–1350 and 1472–1500.
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 103–265, 460–535,
+615–662, 1312–1345 and 1472–1500.
 
 ## Main definitions
 
@@ -67,7 +67,7 @@ namespace FermionicPEPS
 
 namespace StaggeredU1
 
-open FermionFock
+open CircleIrreps FermionFock
 
 /-! ### The matrix of a vertex -/
 
@@ -180,7 +180,7 @@ def vertexMatrix (s : ZMod L × ZMod L → ℤˣ) (T : Matrix (Fin 5) (Fin 4) �
   of fun i j ↦ pairMatrix (s x) T (label i.val) (label j.val)
 
 /-- **The matrix of a bond**: `Σ_σ l_σ†(x + e₁) r_σ†(x)` for a horizontal link and
-`Σ_σ u_σ†(x) d_σ†(x + e₂)` for a vertical one. Source: arXiv:1507.08837, lines 154–163. -/
+`Σ_σ u_σ†(x) d_σ†(x + e₂)` for a vertical one. Source: arXiv:1507.08837, lines 154–166. -/
 def bondMatrix (e : (ZMod L × ZMod L) × Bool) : Matrix (ℤˣ ⊕ ℤˣ) (ℤˣ ⊕ ℤˣ) ℂ :=
   fromBlocks 0 ((if e.2 then 1 else -1 : ℂ) • (1 : Matrix ℤˣ ℤˣ ℂ)) 0 0
 
@@ -212,9 +212,9 @@ the fiducial states and the staggering signs `s`. The matter mode at `x` has the
 the virtual modes `r_σ`, `u_σ` the charge `σ` and `l_σ`, `d_σ` the charge `-σ`, as in the virtual
 Gauss operator. Source: arXiv:1507.08837, `globPEPS`, lines 114–178 and 268–361. -/
 def state (s : ZMod L × ZMod L → ℤˣ) (T : Matrix (Fin 5) (Fin 4) ℂ) :
-    FermionicPEPS (squareTorus L) (fun x ↦ GaugedU1.chargeRep fun _ : Unit ↦ -((s x : ℤˣ) : ℤ))
-      (fun _ ↦ GaugedU1.chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
-      fun _ ↦ GaugedU1.chargeRep fun σ : ℤˣ ↦ -(σ : ℤ) :=
+    FermionicPEPS (squareTorus L) (fun x ↦ chargeRep fun _ : Unit ↦ -((s x : ℤˣ) : ℤ))
+      (fun _ ↦ chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
+      fun _ ↦ chargeRep fun σ : ℤˣ ↦ -(σ : ℤ) :=
   GaugedU1.gaussian (vertexMatrix s T) bondMatrix
     (fun x i j h ↦ by
       rw [modeCharge_eq, modeCharge_eq, i.property, j.property]
@@ -255,7 +255,7 @@ theorem isoModes_rotation_linkIncl (e : (ZMod L × ZMod L) × Bool) (i : ℤˣ �
 /-- **The rotation is a symmetry of the state on the torus** if it fixes the fiducial states and
 the staggering signs, for phases with `η_uη_d = 1` and `η_rη_l = -1`. The change of modes is the
 source's `U_R† U_p†`, over the clockwise rotation. Source: arXiv:1507.08837, `virtrot`, `projrot`
-and Statement `lemma:rot`, lines 460–532. -/
+and Statement `lemma:rot`, lines 460–535. -/
 theorem isSymmetry_rotation {s : ZMod L × ZMod L → ℤˣ}
     (hs : ∀ x, s ((squareTorusRotation L).vertex x) = s x) {T : Matrix (Fin 5) (Fin 4) ℂ}
     {ηp ηl ηr ηu ηd : ℂ} (hη : ∀ m, star (U1.rotPhase ηp ηl ηr ηu ηd m) *
@@ -339,7 +339,7 @@ def signAut (ε : ℤˣ) : Circle ≃ₜ* Circle where
 /-- **Translations and charge conjugation are symmetries of the state on the torus, for every
 matrix `T`**: a translation that multiplies the staggering signs by `ε`, together with the exchange
 of the positive and the negative virtual modes and the charge conjugation of `U(1)` if `ε = -1`.
-Source: arXiv:1507.08837, lines 612–640, where `T` is restricted by `eqtau`. -/
+Source: arXiv:1507.08837, lines 615–642, where `T` is restricted by `eqtau`. -/
 theorem isSymmetry_translation {s : ZMod L × ZMod L → ℤˣ} {v : ZMod L × ZMod L} {ε : ℤˣ}
     (hs : ∀ x, s (x + v) = ε * s x) (T : Matrix (Fin 5) (Fin 4) ℂ) :
     IsSymmetry (squareTorusTranslation L v) ((signAut ε).toMulEquiv : Circle →* Circle)
@@ -397,12 +397,12 @@ theorem stagger_add (hL : 2 ∣ L) (x v : ZMod L × ZMod L) :
 
 variable (L) in
 /-- The rotation of the matter modes, `ψ†_x ↦ η_p ψ†_{Rx}` with `R` the clockwise rotation: the
-operator `U_p†` of the source. Source: arXiv:1507.08837, `physrot`, lines 209–214. -/
+operator `U_p†` of the source. Source: arXiv:1507.08837, `physrot`, lines 207–216. -/
 def matterRotation (ηp : ℂ) : Matrix (TorusMode L) (TorusMode L) ℂ :=
   fromBlocks (monomial (isoPhysical Unit (squareTorusRotation L)) fun _ ↦ ηp) 0 0 1
 
 /-- The translation of the matter modes, `ψ†_x ↦ ψ†_{x+v}`. Source: arXiv:1507.08837, `Transop`,
-lines 186–191. -/
+lines 187–194. -/
 def matterTranslation (v : ZMod L × ZMod L) : Matrix (TorusMode L) (TorusMode L) ℂ :=
   fromBlocks (monomial (isoPhysical Unit (squareTorusTranslation L v)) fun _ ↦ 1) 0 0 1
 
@@ -437,7 +437,7 @@ private theorem isSymmetry_stagger_rotation (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp
 
 /-- **The rotation of the staggered state in a background field**: `U_p† |ψ(𝒢)⟩ = |ψ(R𝒢)⟩` for the
 matrices of Statement `lemma:rot`, with `R𝒢` the rotated field, inverted on the images of the
-horizontal links. Source: arXiv:1507.08837, lines 498–532 and 1476–1494. -/
+horizontal links. Source: arXiv:1507.08837, lines 498–534 and 1476–1491. -/
 theorem rotation_projectedState (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t x y z w : ℂ)
     (g : (ZMod L × ZMod L) × Bool → Circle) :
     secondQ (matterRotation L ηp)
@@ -451,7 +451,7 @@ theorem rotation_projectedState (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (
 /-- **Rotational invariance of the fermionic state**, Statement `lemma:rot`: for `η_p⁴ = -1`, such
 as `η_p = e^{iπ/4}`, the state `|ψ(T)⟩` without gauge field is fixed by the rotation `U_p` of the
 matter modes, `U_p ψ_x U_p† = η_p ψ_{Λx}` with `Λ = R⁻¹` the counterclockwise rotation, and by its
-inverse `U_p†`. Source: arXiv:1507.08837, Statement `lemma:rot`, lines 498–532. -/
+inverse `U_p†`. Source: arXiv:1507.08837, Statement `lemma:rot`, lines 498–534. -/
 theorem rotation_ungauged (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t x y z w : ℂ) :
     secondQ (matterRotation L ηp)ᴴ
         ((state (stagger hL) (U1.rotForm ηp 1 1 t x y z w)).projectedState 1) =
@@ -485,7 +485,7 @@ private theorem isSymmetry_stagger_translation (hL : 2 ∣ L) (T : Matrix (Fin 5
 
 /-- **Translational invariance of the fermionic state, for every matrix `T`**: the state `|ψ(T)⟩`
 without gauge field is fixed by all translations, those that exchange the two sublattices included.
-Source: arXiv:1507.08837, lines 612–656, where the condition `eqtau` is imposed on `T`. -/
+Source: arXiv:1507.08837, lines 615–654, where the condition `eqtau` is imposed on `T`. -/
 theorem translation_ungauged (hL : 2 ∣ L) (T : Matrix (Fin 5) (Fin 4) ℂ) (v : ZMod L × ZMod L) :
     secondQ (matterTranslation v) ((state (stagger hL) T).projectedState 1) =
       (state (stagger hL) T).projectedState 1 := by
@@ -497,26 +497,26 @@ theorem translation_ungauged (hL : 2 ∣ L) (T : Matrix (Fin 5) (Fin 4) ℂ) (v 
 /-! ### The gauged state -/
 
 /-- **The gauged state** `|ψ_b(T)⟩` with the virtual modes projected onto their vacuum, a vector of
-`L²(U(1)^E; Λ)`. Source: arXiv:1507.08837, `locPEPS`, lines 1390–1467. -/
+`L²(U(1)^E; Λ)`. Source: arXiv:1507.08837, `locPEPS`, lines 1394–1467. -/
 def gaugedState (hL : 2 ∣ L) (T : Matrix (Fin 5) (Fin 4) ℂ) :
-    Lp (Fock (TorusMode L)) 2 (Measure.pi fun _ : (ZMod L × ZMod L) × Bool ↦ GaugedU1.haar) :=
-  ((state (stagger hL) T).memLp_projectedState GaugedU1.haar
-    (fun _ ↦ GaugedU1.continuous_chargeRep _) 2).toLp (state (stagger hL) T).projectedState
+    Lp (Fock (TorusMode L)) 2 (Measure.pi fun _ : (ZMod L × ZMod L) × Bool ↦ haarCircle) :=
+  ((state (stagger hL) T).memLp_projectedState haarCircle
+    (fun _ ↦ continuous_chargeRep _) 2).toLp (state (stagger hL) T).projectedState
 
 /-- **Rotational invariance of the gauged state**: the rotation of the matter modes and of the gauge
 field, with the group element of a horizontal link inverted on its image, fixes `|ψ_b(T)⟩` for the
-matrices of Statement `lemma:rot`. Source: arXiv:1507.08837, Statement of lines 1472–1494.
+matrices of Statement `lemma:rot`. Source: arXiv:1507.08837, Statement of lines 1472–1491.
 
 **Local fix (sign of the rotated electric field):** the printed rule `bosrot` does not invert the
 electric field of the links whose orientation the rotation reverses; the operator here does. See
 `docs/paper-gaps/zbwc15_rotation_electric_field.tex`. -/
 theorem rotation_gaugedState (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t x y z w : ℂ) :
-    latticeOp GaugedU1.haar (squareTorusRotation L) (ContinuousMulEquiv.refl Circle)
+    latticeOp haarCircle (squareTorusRotation L) (ContinuousMulEquiv.refl Circle)
         (matterRotation L ηp) (gaugedState hL (U1.rotForm ηp 1 1 t x y z w)) =
       gaugedState hL (U1.rotForm ηp 1 1 t x y z w) := by
   obtain ⟨Q, h⟩ := isSymmetry_stagger_rotation hL hp t x y z w
-  refine (IsSymmetry.latticeOp_projectedState GaugedU1.haar (α := ContinuousMulEquiv.refl Circle) h
-    (fun _ ↦ GaugedU1.continuous_chargeRep _) fun _ ↦ GaugedU1.continuous_chargeRep _).trans ?_
+  refine (IsSymmetry.latticeOp_projectedState haarCircle (α := ContinuousMulEquiv.refl Circle) h
+    (fun _ ↦ continuous_chargeRep _) fun _ ↦ continuous_chargeRep _).trans ?_
   rw [Finset.prod_const_one, Finset.prod_const_one, one_mul, one_smul]
   rfl
 
@@ -526,11 +526,11 @@ theorem rotation_gaugedState (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t x
 arXiv:1507.08837, `boscc`, lines 1312–1325, and Statement of lines 1496–1500. -/
 theorem translation_gaugedState (hL : 2 ∣ L) (T : Matrix (Fin 5) (Fin 4) ℂ)
     (v : ZMod L × ZMod L) :
-    latticeOp GaugedU1.haar (squareTorusTranslation L v) (signAut (stagger hL v))
+    latticeOp haarCircle (squareTorusTranslation L v) (signAut (stagger hL v))
         (matterTranslation v) (gaugedState hL T) = gaugedState hL T := by
   obtain ⟨Q, h⟩ := isSymmetry_stagger_translation hL T v
-  refine (IsSymmetry.latticeOp_projectedState GaugedU1.haar h
-    (fun _ ↦ GaugedU1.continuous_chargeRep _) fun _ ↦ GaugedU1.continuous_chargeRep _).trans ?_
+  refine (IsSymmetry.latticeOp_projectedState haarCircle h
+    (fun _ ↦ continuous_chargeRep _) fun _ ↦ continuous_chargeRep _).trans ?_
   rw [Finset.prod_const_one, Finset.prod_const_one, one_mul, one_smul]
   rfl
 
@@ -540,16 +540,16 @@ arbitrary; `t > 0` is not used. Source: arXiv:1507.08837, Statement of lines 149
 theorem gaugedState_translationForm (hL : 2 ∣ L) {ηp : ℂ} (hp : ηp ^ 4 = -1) (t y z : ℂ) :
     gaugedState hL (U1.translationForm ηp t y z) ∈
         (compactSystem (fun _ ↦ ℤˣ) (fun _ ↦ ℤˣ) (squareTorus L)
-          (fun x ↦ GaugedU1.chargeRep fun _ : Unit ↦ -((stagger hL x : ℤˣ) : ℤ)) GaugedU1.haar
-          (GaugedU1.continuous_chargeRep fun _ : Unit ↦ 1)).physical ∧
-      latticeOp GaugedU1.haar (squareTorusRotation L) (ContinuousMulEquiv.refl Circle)
+          (fun x ↦ chargeRep fun _ : Unit ↦ -((stagger hL x : ℤˣ) : ℤ)) haarCircle
+          (continuous_chargeRep fun _ : Unit ↦ 1)).physical ∧
+      latticeOp haarCircle (squareTorusRotation L) (ContinuousMulEquiv.refl Circle)
         (matterRotation L ηp) (gaugedState hL (U1.translationForm ηp t y z)) =
           gaugedState hL (U1.translationForm ηp t y z) ∧
-      ∀ v, latticeOp GaugedU1.haar (squareTorusTranslation L v) (signAut (stagger hL v))
+      ∀ v, latticeOp haarCircle (squareTorusTranslation L v) (signAut (stagger hL v))
         (matterTranslation v) (gaugedState hL (U1.translationForm ηp t y z)) =
           gaugedState hL (U1.translationForm ηp t y z) := by
-  refine ⟨(state (stagger hL) _).toLp_projectedState_mem_physical GaugedU1.haar _
-    fun _ ↦ GaugedU1.continuous_chargeRep _, ?_,
+  refine ⟨(state (stagger hL) _).toLp_projectedState_mem_physical haarCircle _
+    fun _ ↦ continuous_chargeRep _, ?_,
     translation_gaugedState hL _⟩
   obtain ⟨t', x, y', z', w, h⟩ :=
     ((U1.rotForm_and_antisymm_iff hp _).mpr ⟨t, y, z, rfl⟩).1

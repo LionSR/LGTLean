@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.Leakage.BoundedFlow
 import QICLean.Analysis.Calculus.Volterra
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Strong limits of unitary groups with a bounded perturbation
@@ -17,7 +18,7 @@ Let `V_n(t)` be strongly continuous unitary groups on a Hilbert space that conve
 common core is needed.
 
 *Application.* A diagonal operator with entries `ω k` is the strong limit of the bounded ones with
-entries `max (-R) (min R (ω k))` (`ManyBody.tendsto_diagonalFlow_clip`). The clipped entries change
+entries `max (-R) (min R (ω k))` (`ManyBody.IsGeneratedBy.tendsto_clip`). The clipped entries change
 by no more than the original ones when the configuration changes, so an estimate for bounded
 diagonal operators that uses only such changes holds for unbounded ones.
 
@@ -197,40 +198,55 @@ theorem abs_clip_sub_le (R : ℕ) (a a' : ℝ) : |clip R a - clip R a'| ≤ |a -
 theorem clip_eq_self {R : ℕ} {a : ℝ} (h : |a| ≤ R) : clip R a = a := by
   rw [clip, min_eq_right (abs_le.1 h).2, max_eq_right (abs_le.1 h).1]
 
-/-- **A diagonal unitary group is the strong limit of diagonal groups with bounded generators**:
-here of finite sums of functions, each clipped to `[-R, R]`. -/
-theorem tendsto_diagonalFlow_clip {I : Type*} (s : Finset I) (ω : I → κ → ℝ) (t : ℝ)
+theorem eventually_clip_eq (a : ℝ) : ∀ᶠ R : ℕ in atTop, clip R a = a :=
+  (eventually_ge_atTop ⌈|a|⌉₊).mono fun _ hR ↦ clip_eq_self (Nat.ceil_le.1 hR)
+
+/-- **Phases converge strongly if they converge at every configuration.** -/
+theorem tendsto_phaseIsometry {ν : Type*} {l : Filter ν} {c : κ → ℂ} (hc : ∀ k, ‖c k‖ = 1)
+    {cn : ν → κ → ℂ} (hcn : ∀ n k, ‖cn n k‖ = 1) (h : ∀ k, Tendsto (fun n ↦ cn n k) l (𝓝 (c k)))
     (x : ℓ²(κ, ℂ)) :
-    Tendsto (fun R : ℕ ↦ diagonalFlow (fun k ↦ ∑ i ∈ s, clip R (ω i k)) t x) atTop
-      (𝓝 (diagonalFlow (fun k ↦ ∑ i ∈ s, ω i k) t x)) := by
-  set h : κ → ℕ := fun k ↦ ⌈∑ i ∈ s, |ω i k|⌉₊ with hh
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hxc : x ∈ closure ((⨆ n, cutoffSpace fun k ↦ h k ≤ n : Submodule ℂ ℓ²(κ, ℂ)) :
-      Set ℓ²(κ, ℂ)) := by
-    have := topologicalClosure_iSup_cutoffSpace h
-    rw [← Submodule.topologicalClosure_coe, this]; trivial
-  obtain ⟨y, hy, hxy⟩ := Metric.mem_closure_iff.1 hxc (ε / 2) (half_pos hε)
-  obtain ⟨R₀, hR₀⟩ := (Submodule.mem_iSup_of_directed _
-    (monotone_cutoffSpace h).directed_le).1 hy
-  refine ⟨R₀, fun R hR ↦ ?_⟩
-  set A := diagonalFlow (fun k ↦ ∑ i ∈ s, clip R (ω i k)) t with hA
-  set B := diagonalFlow (fun k ↦ ∑ i ∈ s, ω i k) t with hB
-  have h1 : A y = B y := lp.ext (funext fun k ↦ by
-    rw [hA, hB, diagonalFlow_apply, diagonalFlow_apply]
-    by_cases hk : h k ≤ R₀
-    · have h2 : ∀ i ∈ s, clip R (ω i k) = ω i k := fun i hi ↦ clip_eq_self <|
-        (Finset.single_le_sum (f := fun i ↦ |ω i k|) (fun _ _ ↦ abs_nonneg _) hi).trans <|
-          (Nat.ceil_le.1 hk).trans (Nat.cast_le.2 hR)
-      rw [Finset.sum_congr rfl h2]
-    · rw [hR₀ k hk, mul_zero, mul_zero])
-  rw [dist_eq_norm] at hxy ⊢
-  calc ‖A x - B x‖ = ‖A (x - y) - B (x - y)‖ := by
-        rw [map_sub, map_sub, h1, sub_sub_sub_cancel_right]
-    _ ≤ ‖x - y‖ + ‖x - y‖ := (norm_sub_le _ _).trans_eq (by rw [A.norm_map, B.norm_map])
-    _ < ε := by linarith
+    Tendsto (fun n ↦ phaseIsometry (cn n) (hcn n) x) l (𝓝 (phaseIsometry c hc x)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have h1 : Tendsto (fun n ↦ ∑' k, ‖(cn n k - c k) * x k‖ ^ 2) l (𝓝 (∑' _ : κ, 0)) := by
+    refine tendsto_tsum_of_dominated_convergence (bound := fun k ↦ 4 * ‖x k‖ ^ 2)
+      ((hasSum_norm_sq x).summable.mul_left 4) (fun k ↦ ?_) (.of_forall fun n k ↦ ?_)
+    · simpa using (((h k).sub_const (c k)).mul_const (x k)).norm.pow 2
+    · have h2 : ‖cn n k - c k‖ ≤ 2 := (norm_sub_le _ _).trans_eq (by rw [hcn, hc]; norm_num)
+      rw [Real.norm_of_nonneg (by positivity), norm_mul, mul_pow]
+      gcongr
+      nlinarith [norm_nonneg (cn n k - c k)]
+  have h2 : ∀ n, ‖phaseIsometry (cn n) (hcn n) x - phaseIsometry c hc x‖ =
+      √(∑' k, ‖(cn n k - c k) * x k‖ ^ 2) := fun n ↦ by
+    rw [← Real.sqrt_sq (norm_nonneg (_ - _)), ← (hasSum_norm_sq _).tsum_eq]
+    refine congrArg _ (tsum_congr fun k ↦ ?_)
+    rw [lp.coeFn_sub, Pi.sub_apply, phaseIsometry_apply, phaseIsometry_apply, sub_mul]
+  have h3 := (Real.continuous_sqrt.tendsto _).comp h1
+  rw [tsum_zero, Real.sqrt_zero] at h3
+  exact h3.congr fun n ↦ (h2 n).symm
 
 variable {M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
+
+/-- **Strong limits of the unitary groups of `D + A`** with a diagonal `D` and a bounded symmetric
+`A`: it suffices that every entry of the diagonal operators is eventually the one of `D`. The
+approximating diagonal operators may be bounded, while `D` is not. -/
+theorem IsGeneratedBy.tendsto_of_eventually_eq {ν : Type*} {l : Filter ν}
+    [l.IsCountablyGenerated] {ω : κ → ℝ} {ωn : ν → κ → ℝ} (hω : ∀ k, ∀ᶠ n in l, ωn n k = ω k)
+    {H : Module.End ℂ M} {Hn : ν → Module.End ℂ M} {A : Module.End ℂ M} {C : ℝ}
+    (hH : ∀ k, H (b k) = (ω k : ℂ) • b k + A (b k))
+    (hHn : ∀ n k, Hn n (b k) = (ωn n k : ℂ) • b k + A (b k))
+    (hA : IsL2Bounded b A C) (hAs : ∀ x y, basisInner b (A x) y = basisInner b x (A y))
+    {U : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U H)
+    {Un : ν → UnitaryFlow ℓ²(κ, ℂ)} (hUn : ∀ n, IsGeneratedBy b (Un n) (Hn n)) (t : ℝ)
+    (x : ℓ²(κ, ℂ)) : Tendsto (fun n ↦ Un n t x) l (𝓝 (U t x)) := by
+  have hAs' := isSymmetric_extendL2 hA hAs
+  rw [hU.eq_perturb hH hA hAs']
+  simp only [fun n ↦ (hUn n).eq_perturb (hHn n) hA hAs']
+  refine UnitaryFlow.tendsto_perturb hAs' (fun t x ↦ ?_) t x
+  exact tendsto_phaseIsometry (c := fun k ↦ Complex.exp ((-(t * ω k) : ℝ) * Complex.I))
+    (fun k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (cn := fun n k ↦ Complex.exp ((-(t * ωn n k) : ℝ) * Complex.I))
+    (fun n k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (fun k ↦ tendsto_const_nhds.congr' ((hω k).mono fun n h ↦ by simp only [h])) x
 
 /-- **The unitary group of `∑_i D_i + A`**, with diagonal `D_i` and `A` bounded and symmetric, is
 the strong limit of the groups with `D_i` clipped to `[-R, R]`. -/
@@ -241,15 +257,15 @@ theorem IsGeneratedBy.tendsto_clip {I : Type*} (s : Finset I) {ω : I → κ →
     (hA : IsL2Bounded b A C) (hAs : ∀ x y, basisInner b (A x) y = basisInner b x (A y))
     {U : UnitaryFlow ℓ²(κ, ℂ)} (hU : IsGeneratedBy b U (∑ i ∈ s, D i + A))
     {Un : ℕ → UnitaryFlow ℓ²(κ, ℂ)} (hUn : ∀ R, IsGeneratedBy b (Un R) (∑ i ∈ s, DR R i + A))
-    (t : ℝ) (x : ℓ²(κ, ℂ)) : Tendsto (fun R ↦ Un R t x) atTop (𝓝 (U t x)) := by
-  have hAs' := isSymmetric_extendL2 hA hAs
-  rw [hU.eq_perturb (ω := fun k ↦ ∑ i ∈ s, ω i k) (fun k ↦ by
-    simp only [LinearMap.add_apply, LinearMap.sum_apply, hD, Finset.sum_smul,
-      Complex.ofReal_sum]) hA hAs']
-  simp only [fun R ↦ (hUn R).eq_perturb (ω := fun k ↦ ∑ i ∈ s, clip R (ω i k)) (fun k ↦ by
-    simp only [LinearMap.add_apply, LinearMap.sum_apply, hDR, Finset.sum_smul,
-      Complex.ofReal_sum]) hA hAs']
-  exact UnitaryFlow.tendsto_perturb hAs' (tendsto_diagonalFlow_clip s ω) t x
+    (t : ℝ) (x : ℓ²(κ, ℂ)) : Tendsto (fun R ↦ Un R t x) atTop (𝓝 (U t x)) :=
+  hU.tendsto_of_eventually_eq (ω := fun k ↦ ∑ i ∈ s, ω i k)
+    (ωn := fun R k ↦ ∑ i ∈ s, clip R (ω i k))
+    (fun k ↦ (s.eventually_all.2 fun i _ ↦ eventually_clip_eq (ω i k)).mono fun _ h ↦
+      Finset.sum_congr rfl h)
+    (fun k ↦ by simp only [LinearMap.add_apply, LinearMap.sum_apply, hD, Finset.sum_smul,
+      Complex.ofReal_sum])
+    (fun R k ↦ by simp only [LinearMap.add_apply, LinearMap.sum_apply, hDR, Finset.sum_smul,
+      Complex.ofReal_sum]) hA hAs hUn t x
 
 end Clip
 

@@ -59,7 +59,7 @@ def transform (g : Matrix n n ℂ) : Module.End ℂ (Fock ((n × p) ⊕ (n × q)
   secondQ (fromBlocks (blockDiagonal fun _ ↦ gᴴ) 0 0 (blockDiagonal fun _ ↦ gᵀ))
 
 variable (p q) in
-/-- The transformation with left and right exchanged. Source: arXiv:1607.08115, lines 339–343. -/
+/-- The transformation with left and right exchanged. Source: arXiv:1607.08115, lines 340–344. -/
 def exchanged (g : Matrix n n ℂ) : Module.End ℂ (Fock ((n × p) ⊕ (n × q))) :=
   secondQ (fromBlocks (blockDiagonal fun _ ↦ gᵀ) 0 0 (blockDiagonal fun _ ↦ gᴴ))
 
@@ -73,7 +73,7 @@ theorem exchanged_eq (g : Matrix n n ℂ) : exchanged p q g = transform p q (g.m
 
 /-- **Statement 1 for a set of matrices closed under complex conjugation**: an operator is invariant
 under all transformations if and only if it is invariant under all exchanged ones. Source:
-arXiv:1607.08115, lines 350–361. -/
+arXiv:1607.08115, lines 355–361. -/
 theorem commute_transform_iff_of_closed {S : Set (Matrix n n ℂ)}
     (hS : ∀ g ∈ S, g.map star ∈ S) (A : Module.End ℂ (Fock ((n × p) ⊕ (n × q)))) :
     (∀ g ∈ S, Commute (transform p q g) A) ↔ ∀ g ∈ S, Commute (exchanged p q g) A := by
@@ -82,7 +82,7 @@ theorem commute_transform_iff_of_closed {S : Set (Matrix n n ℂ)}
   have := h _ (hS g hg)
   rwa [show (g.map star).map star = g by ext i j; simp] at this
 
-/-- **Statement 1 for `SU(N)`**, for every operator. Source: arXiv:1607.08115, lines 350–361, for
+/-- **Statement 1 for `SU(N)`**, for every operator. Source: arXiv:1607.08115, lines 355–361, for
 `SU(2)`. -/
 theorem commute_transform_iff (A : Module.End ℂ (Fock ((n × p) ⊕ (n × q)))) :
     (∀ g ∈ specialUnitaryGroup n ℂ, Commute (transform p q g) A) ↔

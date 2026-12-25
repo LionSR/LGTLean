@@ -71,10 +71,22 @@ steps 1(a)--1(f) of the complete sequence are lines 1379--1397.
 
 \section{Scope restriction}
 
-The formalization (\texttt{LGTLean/Reduction/Digital/Stator.lean}) takes
-$\mathcal H_A$ and $\mathcal H_B$ finite-dimensional, with operators as
-matrices, so that $e^{-iH't}$ is the matrix exponential. The source allows
-arbitrary Hilbert spaces, in particular the link spaces of a compact Lie group.
+What remains restricted is the plaquette step for an infinite compact group.
+There the control starts in $|\widetilde e\rangle$, which is not a vector of
+$L^2(G)$, and the group element stator $\int dg\,|g\rangle\langle g|\otimes
+|g\rangle$ is not a bounded map; the identities of lines 501--611 are proved
+for finite groups. This is outside the scope of the library, which treats
+compact groups by operators on finitely supported wave functions in the flux
+or representation basis.
+
+The stators of lines 455--499 are formalized for arbitrary Hilbert spaces
+$\mathcal H_A$ and $\mathcal H_B$, with the completed tensor product as joint
+space and bounded operators
+(\texttt{LGTLean/Reduction/Digital/StatorHilbert.lean}). There
+$\sum_iM_i^\dagger M_i=1_A$ holds in the weak operator topology, the sum
+running over a Hilbert basis of $\mathcal H_B$. The finite-dimensional
+statements, for matrices over a commutative ring, are in
+\texttt{LGTLean/Reduction/Digital/Stator.lean}.
 The eigenoperator relation is used without the Hermiticity of $H'$ (line 479),
 and products of pairs are pairs with the factors in the same order on both
 sides: $\Theta_B\Theta'_BS=S\Theta_A\Theta'_A$. Besides the exponential, every
@@ -91,14 +103,23 @@ space, so in particular on the gauge-invariant subspace.
 The magnetic step over the whole lattice
 (\texttt{LGTLean/Reduction/Digital/Magnetic.lean}) is formalized for a finite
 group and an arbitrary finite family of paths in place of the plaquettes.
-The even--odd scheme is stated on the $L\times L$ torus with $L$ even, where
-the parity $x_1+x_2\bmod 2$ of a plaquette is defined. The source takes the
-vertices in $\mathbb Z^2$ (lines 149--152) and counts $(L-1)^2$ plaquettes and
-$2L(L-1)$ links (line 1490), those of an open $L\times L$ lattice, whose
-plaquettes have a parity for every $L$; on a torus with $L$ odd they have
-none. The odd plaquettes are reached by moving every control one
-plaquette in the direction $\hat 1$, which is one way of moving the controls
-``from even to odd plaquettes'' (line 554).
+The even--odd scheme is stated for a family of plaquettes with a parity and a
+move of the controls from the even plaquettes that reaches every odd plaquette
+exactly once, some controls being allowed to rest
+(\texttt{LGT.Digital.EvenOddSplitting}), and the classification of the links for
+a lattice whose vertices have a parity that changes along every link, with two
+directions of the links, at most one link of each direction starting at a vertex
+(\texttt{LGT.Digital.LinkSplitting}). The source takes the vertices in
+$\mathbb Z^2$ (lines 149--152) and counts $(L-1)^2$ plaquettes and $2L(L-1)$
+links (line 1490), those of an open $L\times L$ lattice. That lattice has such
+splittings for every $L$, and the $L\times L$ torus for even $L$
+(\texttt{LGTLean/Reduction/Digital/SquareSplittings.lean}); on a torus with $L$
+odd the parity $x_1+x_2\bmod2$ is not defined. On the torus every control moves
+one plaquette in the direction $\hat 1$. On the open lattice with $L$ even there
+is one more even than odd plaquette, so one control has no odd plaquette to move
+to and rests during the second step; the source does not mention it. The move
+``from even to odd plaquettes'' (line 554) chosen there goes to the right in the
+even rows, to the left in the odd rows, and up at the end of an even row.
 
 The $\mathbb Z_N$ stators (\texttt{LGTLean/Reduction/Digital/ZNStator.lean})
 are stated for every $N$, for an arbitrary operator $Q$ on the link with
@@ -114,11 +135,15 @@ transform $(V_D)_{km}=N^{-1/2}e^{2\pi ikm/N}$, for every $N$; the source
 gives $V_D$ only through $Q=V_D^\dagger PV_D$.
 
 The gauge--matter interaction
-(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is formalized for a
-finite group, whose group-element states are complete orthogonal
-idempotents $P_g$ of the link algebra with $U_{mn}=\sum_gD(g)_{mn}P_g$; the
-source also treats compact Lie groups, where $\mathcal U_W=e^{i\hat\phi^aQ^a}$
-(lines 628--633). The matter is any matter of the abstract gauge system, and
+(\texttt{LGTLean/Reduction/Digital/GaugeMatter.lean}) is any unit with the
+relations of lines 635--639 that commutes with the other matter and the link
+variables. For a finite group it is $\sum_gP_g\theta_g$ for complete
+orthogonal idempotents $P_g$ of the link algebra with
+$U_{mn}=\sum_gD(g)_{mn}P_g$. For an arbitrary group it is the image of the
+function $g\mapsto\theta_g$ under the action of functions of $g$ on the link
+(\texttt{LGTLean/Reduction/Digital/GaugeMatterFunction.lean}); for a compact
+group the link is $L^2(G)$ with the multiplication operators
+(\texttt{LGTLean/Realization/CompactLinkVariable.lean}). The matter is any matter of the abstract gauge system, and
 the tunnelling terms are those of Jordan--Wigner fermions on a linearly
 ordered set of vertices. The parallel step holds for any finite set of links
 that start at distinct vertices none of which ends a link of the set. The
@@ -128,8 +153,7 @@ matter operators $\theta_g$ and an arbitrary tunnelling operator of the
 matter. The complete step
 (\texttt{LGTLean/Reduction/Digital/Sequence.lean}) is stated for eight
 arbitrary elements of a complete normed algebra, and the classification of
-the terms into the eight parts on the $L\times L$ torus with $L$ even, as for
-the plaquettes.
+the terms into the eight parts for a lattice with the splittings above.
 
 The gauge--matter step through the P-stator
 (\texttt{LGTLean/Reduction/Digital/ZNGaugeMatterStator.lean}) is stated for
@@ -150,17 +174,16 @@ $w'=-i\theta'$, and $\theta\ne\theta'$ is allowed, as in the source. That
 the middle phase is global is stated on an eigenvector $Y$ of the total
 number $N=N_e+N_o$ that commutes with the even hops. That the twists can be
 gauged away is stated for an invertible $V$ with $VF_kV^{-1}=\zeta_kF_k$ and
-$VB_kV^{-1}=\zeta_k^{-1}B_k$; the existence of numbers $u_x$ with
-$\zeta_k=u_x/u_y$ on every link from $x$ to $y$ of the set $k$, which gives
-such a $V=\prod_xu_x^{n_x}$, is proved on the $L\times L$ torus. That the
-hops of the model satisfy the relations and that $\prod_xu_x^{n_x}$ is such
-a $V$ on the configuration matrices is not formalized.
+$VB_kV^{-1}=\zeta_k^{-1}B_k$; numbers $u_x$ with $\zeta_k=u_x/u_y$ on every link
+from $x$ to $y$ of the set $k$, which give such a $V=\prod_xu_x^{n_x}$, exist on
+the open lattice for all angles, and on the $L\times L$ torus under the condition
+of correction 8.
 
 The complete step on one model
 (\texttt{LGTLean/Reduction/Digital/FullStep.lean}) takes the observables to
 be matrices on the configurations of the links and the matter, with the
-links in the group-element basis, for a finite group on the $L\times L$ torus
-with $L$ even, for an arbitrary gauge system on these matrices. The magnetic
+links in the group-element basis, for a finite group on a lattice with the
+splittings above, for an arbitrary gauge system on these matrices. The magnetic
 terms are indexed by a plaquette and an orientation; when the closed path of
 the second orientation has the inverse holonomy of the first, the two terms
 of a plaquette are $\beta_+\operatorname{Tr}U_\square+\beta_-\operatorname{Tr}
@@ -232,9 +255,11 @@ are the signs $\pm1$ of the ordered exterior products.
 \item Every link is shared by two plaquettes (line 554): the horizontal link
   $(\mathbf w,1)$ belongs to the plaquettes at $\mathbf w$ and
   $\mathbf w-\hat 2$, the vertical link $(\mathbf w,2)$ to those at
-  $\mathbf w$ and $\mathbf w-\hat 1$. For $L$ even these have opposite
-  parity, so distinct plaquettes of the same parity share no link, and every
-  link lies in exactly one even and one odd plaquette.
+  $\mathbf w$ and $\mathbf w-\hat 1$. On the torus with $L$ even these have
+  opposite parity, so distinct plaquettes of the same parity share no link, and
+  every link lies in exactly one even and one odd plaquette. On the open lattice
+  too distinct plaquettes of the same parity share no link; a link of the
+  boundary lies in one plaquette only.
 \item The claim that the plaquette interactions cannot be created for all
   plaquettes at once (line 554) is a constraint of the implementation, in
   which a link interacts with one control at a time. It is not an algebraic
@@ -247,7 +272,9 @@ are the signs $\pm1$ of the ordered exterior products.
   factors acting on different controls.
 \item $W_B=W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ and
   $[W_{Be},W_{Bo}]=0$ (\texttt{EqSeq}, lines 704--709) hold exactly, with the
-  same controls used for both steps.
+  same controls used for both steps, on the open lattice and on the even torus.
+\item An open $L\times L$ lattice has $(L-1)^2$ plaquettes and $2L(L-1)$ links
+  (line 1490).
 \item The relations $\tilde QS_Q=S_QQ^\dagger$ and
   $\tilde PS_P=S_PQ^\dagger$ (lines 843, 914 and 922) and
   $\tilde Q|\widetilde{in}\rangle=|\widetilde{in}\rangle$ (line 838) hold
@@ -428,15 +455,21 @@ are the signs $\pm1$ of the ordered exterior products.
   and the twists are a gauge transformation on the torus exactly when
   $e^{iL\theta}=e^{iL\theta'}=1$. Otherwise the phases are a flat potential
   with nontrivial holonomy, which is not removed by a gauge transformation
-  of the fermions on the torus. The source does not specify the boundary;
-  the formalization states the condition.
+  of the fermions on the torus. The source does not name the boundary at this
+  place. The formalization proves the statement on the open lattice for all
+  $\theta,\theta'$, on any lattice under the condition that the twists multiply
+  to $1$ around every closed path, and on the torus with the condition above.
 \end{enumerate}
 
 \section{Formal status}
 
 \texttt{Matrix.IsStatorEigenpair.exp} and
 \texttt{Matrix.IsStatorEigenpair.digital\_evolution} prove lines 479--499 in
-finite dimensions. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
+finite dimensions. \texttt{LGT.Stator.exp\_onAncilla\_comp} and
+\texttt{LGT.Stator.digital\_evolution} prove them for arbitrary Hilbert
+spaces, \texttt{LGT.Stator.norm\_stator\_apply} is the isometry, and
+\texttt{LGT.Stator.hasSum\_attach\_kraus} and
+\texttt{LGT.Stator.hasSum\_inner\_kraus} are the Kraus expansion. \texttt{LGT.Digital.pathCtrl\_eq} shows that the sequence of
 controlled interactions along any path translates the control by the holonomy,
 \texttt{LGT.Digital.isStatorEigenpair\_magnetic} is \texttt{eigrelplaq}, and
 \texttt{LGT.Digital.squarePlaquette\_magnetic\_evolution} proves that the
@@ -449,23 +482,31 @@ $|\psi\rangle|e\rangle$ in any order, and
 one control for each plaquette.
 \texttt{LGT.Digital.parallelPlaquetteCtrl\_eq} is \texttt{Upedef} in the
 corrected order, \texttt{LGT.Digital.parallelMagneticStep\_mul\_attachKet}
-is \texttt{WBedef}, and \texttt{LGT.Digital.evenOdd\_magnetic\_evolution}
-and \texttt{LGT.Digital.oddEven\_magnetic\_evolution} prove
-$W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly.
+is \texttt{WBedef}, and
+\texttt{LGT.Digital.EvenOddSplitting.evenOdd\_magnetic\_evolution} and
+\texttt{LGT.Digital.EvenOddSplitting.oddEven\_magnetic\_evolution} prove
+$W_{Be}W_{Bo}=W_{Bo}W_{Be}=e^{-iH_B\tau}$ exactly, with the instances
+\texttt{LGT.Digital.evenOdd\_magnetic\_evolution\_rectangle} on the open
+lattice and \texttt{LGT.Digital.evenOdd\_magnetic\_evolution\_torus} on the
+torus.
+\texttt{LGT.Digital.card\_plaquettes\_and\_links\_squareRectangle} is the
+count of line 1490.
 \texttt{LGT.Digital.isStatorEigenpair\_ctrlPow\_conjTranspose} and
 \texttt{LGT.Digital.isStatorEigenpair\_pStator} are the $\mathbb Z_N$
 Q-stator and P-stator relations.
 
-\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} is lines 635--639,
-\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_hoppingTerm} is
-\texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
+\texttt{LGT.GaugeSystem.conj\_gaugeMatterUnit\_creation} (finite groups) and
+\texttt{LGT.CompactGroup.exists\_isGaugeMatterUnit} (compact groups) are
+lines 635--639, \texttt{LGT.GaugeSystem.IsGaugeMatterUnit.conj\_hoppingTerm}
+is \texttt{EqHGM}, \texttt{LGT.GaugeSystem.gaugeMatter\_evolution} the step of
 one link, and \texttt{LGT.GaugeSystem.parallelGaugeMatter\_evolution} the
 parallel step of lines 667--684. \texttt{LGT.Digital.stator\_gaugeMatter\_sequence}
 is lines 688--697. \texttt{LGT.Digital.step\_digitalOrder} is
 \texttt{EqSeq}, \texttt{LGT.Digital.norm\_lie\_digitalOrder\_sub\_exp\_le}
 its Trotter bound, \texttt{LGT.GaugeSystem.KogutSusskind.sum\_partHamiltonian}
-the sum of the parts, and \texttt{LGT.Digital.torus\_gaugeMatter\_evolution}
-realizes each of $W_{eh},W_{ev},W_{oh},W_{ov}$ exactly on the torus.
+the sum of the parts, and
+\texttt{LGT.Digital.LinkSplitting.gaugeMatter\_evolution} realizes each of
+$W_{eh},W_{ev},W_{oh},W_{ov}$ exactly.
 \texttt{LGT.Digital.zmodShift\_eq\_zmodFourier} is $Q=V_D^\dagger PV_D$,
 \texttt{LGT.Digital.isStatorEigenpair\_pStator\_zmodFourier} the P-stator
 relation with the explicit $\tilde V_D$,
@@ -502,16 +543,14 @@ $\widetilde H_B$ with both orientations,
 \texttt{LGT.Digital.HasReversedPlaquettes} the condition on the plaquette
 data, and \texttt{LGT.Digital.conjTranspose\_wilsonLoop} is
 $\operatorname{Tr}U_\square^\dagger=\operatorname{Tr}U_{\bar\square}$.
-\texttt{LGT.FiniteGroupFermion.model} is the Hamiltonian of the source on the
-torus, \texttt{LGT.FiniteGroupFermion.sum\_plaquetteCoupling\_smul\_wilsonLoop}
+\texttt{LGT.FiniteGroupFermion.model} is the Hamiltonian of the source,
+\texttt{LGT.FiniteGroupFermion.sum\_plaquetteCoupling\_smul\_wilsonLoop}
 its magnetic part
 $\sum_{\mathbf x}(\lambda_B\operatorname{Tr}U_\square(\mathbf x)+\mathrm{h.c.})$,
-\texttt{LGT.FiniteGroupFermion.digitalStep\_mul\_attachKet} the exact
-time step,
-\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
-the error bound without hypotheses, and
-\texttt{LGT.FiniteGroupFermion.tendsto\_digitalStep\_pow\_mul\_attachKet}
-the convergence to $e^{-iHt}$.
+and \texttt{LGT.FiniteGroupFermion.hasDigitalStep} proves that the model has the
+properties \texttt{LGT.Digital.HasDigitalStep} under which the exact time step,
+the error bound and the convergence to $e^{-iHt}$
+(\texttt{LGT.Digital.tendsto\_digitalStep\_pow\_mul\_attachKet}) hold.
 
 \texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_matterEmb} and
 \texttt{LGT.GroupElement.conjTranspose\_matrixSystem\_linkEmb} compute the
@@ -523,9 +562,7 @@ $(\psi^\dagger_xU\psi_y)^\dagger=\psi^\dagger_yU^\dagger\psi_x$.
 \texttt{LGT.FiniteGroupFermion.isHermitian\_fermionicHamiltonian} prove that
 the parts and the Hamiltonian are Hermitian, and
 \texttt{LGT.Digital.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_of\_isHermitian}
-and
-\texttt{LGT.FiniteGroupFermion.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
-are \texttt{EqSuzuki1} with the exponential factor $1$.
+is \texttt{EqSuzuki1} with the exponential factor $1$.
 
 \texttt{LGT.Digital.exp\_mul\_exp\_twist\_mul\_exp} is the manipulation of
 $W'_{ev}$, \texttt{LGT.Digital.phase\_product} the product
@@ -533,12 +570,16 @@ $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ with the middle phase,
 \texttt{LGT.Digital.phase\_product\_mul} that the middle phase is global,
 and \texttt{LGT.Digital.phase\_product\_mul\_eq\_conj} that the product acts
 as $VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$ up to the global phase.
-\texttt{LGT.Digital.phaseFactor\_curl} is $\beta=0$, and
-\texttt{LGT.Digital.exists\_phaseGauge\_iff} the holonomy condition of
-correction 8.
+\texttt{LGT.Digital.LinkSplitting.phaseFactor\_curl} is $\beta=0$,
+\texttt{LGT.Digital.isPhasePotential\_rectangle} gives the numbers $u_x$ on the
+open lattice for all angles,
+\texttt{LGT.Digital.LinkSplitting.exists\_isPhasePotential\_iff} is the
+criterion on any lattice, and
+\texttt{LGT.Digital.exists\_isPhasePotential\_torus\_iff} the holonomy condition
+of correction 8.
 
-In \texttt{LGTLean/Reduction/Digital/PhaseCancellationTorus.lean} these
-hypotheses are proved on the torus for every fermion system with a number
+In \texttt{LGTLean/Reduction/Digital/PhaseCancellationFermions.lean} these
+hypotheses are proved for every fermion system with a number
 operator $N_x$ and its powers $u^{N_x}$ at each site
 (\texttt{LGT.Digital.FermionNumber}).
 \texttt{FermionNumber.partHamiltonian\_eq\_twist} writes each
@@ -556,7 +597,7 @@ conservation of $N=N_e+N_o$ by the hopping.
 hops of the links from $x$ to $y$ by $u_x/u_y$ and $u_y/u_x$.
 \texttt{FermionNumber.phasedGaugeMatterProduct\_mul\_eq\_conj} and
 \texttt{FermionNumber.phasedGaugeMatterProduct\_mulVec\_eq} are
-appendix B: when $e^{iL\theta}=e^{iL\theta'}=1$, on every state
+appendix B: when the numbers $u_x$ remove the twists, on every state
 of $N$ fermions $W'_{oh}W'_{ov}W'_{eh}W'_{ev}$ acts as
 $e^{-i(2\theta+2\theta')N}\,VW_{oh}W_{ov}W_{eh}W_{ev}V^{-1}$. For the model
 with one mode at every vertex
@@ -565,17 +606,23 @@ statement with $V$ the diagonal matrix of $\prod_xu_x$ over the occupied
 vertices (\texttt{LGTLean/Models/FiniteGroupFermion/PhaseCancellation.lean}).
 
 For matter in a representation of dimension $N>1$,
-\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le}
-and \texttt{LGT.FiniteGroupFermion.Colour.tendsto\_digitalStep\_pow\_mul\_attachKet}
-are the complete step without hypotheses,
-\texttt{LGT.FiniteGroupFermion.Colour.norm\_digitalStep\_pow\_mul\_attachKet\_sub\_le\_sq}
-the bound \texttt{EqSuzuki1} with $M=1$ for unitary $D$, and
+\texttt{LGT.FiniteGroupFermion.Colour.hasDigitalStep} gives the complete step
+without hypotheses,
+\texttt{LGT.FiniteGroupFermion.Colour.isHermitian\_parts} the bound
+\texttt{EqSuzuki1} with $M=1$ for unitary $D$, and
 \texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_mulVec\_eq} appendix B,
 with $n_x$ the number $|s_x|$ of occupied colours at $x$ and
 $V=\prod_xu_x^{|s_x|}$
-(\texttt{LGTLean/Models/FiniteGroupFermion/PhaseCancellation.lean}).
+(\texttt{LGTLean/Models/FiniteGroupFermion/PhaseCancellation.lean}). In
+\texttt{LGTLean/Models/FiniteGroupFermion/SquareLattices.lean},
+\texttt{LGT.FiniteGroupFermion.Colour.tendsto\_digitalStep\_rectangle} and
+\texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_rectangle} are the
+convergence and appendix B on the open lattice of the source, and
+\texttt{LGT.FiniteGroupFermion.Colour.tendsto\_digitalStep\_torus} and
+\texttt{LGT.FiniteGroupFermion.Colour.phased\_gaugeMatter\_torus} those on the
+torus.
 
-Not formalized: arbitrary Hilbert spaces and compact groups; the atomic
+Not formalized: the plaquette step for infinite compact groups; the atomic
 implementation (scattering Hamiltonians, timings).
 
 \end{document}

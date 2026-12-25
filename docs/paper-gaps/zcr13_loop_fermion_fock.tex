@@ -8,11 +8,11 @@
 
 \title{The Loop Method with Fermionic Ancillas on the Fock Space}
 \author{}
-\date{2026-12-16}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -21,62 +21,56 @@ source file \texttt{Gauge.tex}, lines 1031--1139. Two species $\psi,\chi$ of
 fermions hop with $H_{int}=\epsilon\sum(\psi^\dagger_{\mathbf n}U_{\mathbf n,k}
 \psi_{\mathbf n+\hat k}+\chi^\dagger_{\mathbf n}U_{\mathbf n,k}\chi_{\mathbf
 n+\hat k}+h.c.)$ on link operators assumed unitary, ``$N_0\to\infty$''
-(lines 1042--1046), and are held at their rest vertices by the constraint $H_C$
-of strength $\lambda$ (lines 1048--1052). In the ground sector $\mathcal M_0$ of
+(lines 1042--1047), and are held at their rest vertices by the constraint $H_C$
+of strength $\lambda$ (lines 1049--1053). In the ground sector $\mathcal M_0$ of
 $H_C$ (lines 1067--1069) the fourth order gives $H_B=-\frac{2\epsilon^4}
-{\lambda^3}\sum(U_\square+U_\square^\dagger)=-\frac{4\epsilon^4}{\lambda^3}
-\sum\cos\phi_\square$ (lines 1124--1131). The link Hilbert space is that of
-compact QED, on which $U=e^{i\phi}$ is unitary; the source realizes it with
-Schwinger bosons and takes the idealized limit.
+{\lambda^3}\sum(U_\square+U_\square^\dagger)$ (lines 1124--1131).
 
 \section{Deviation}
 
-The formal statement treats one plaquette. The Hilbert space is
-$\ell^2(2^n)\otimes\mathbb C^\kappa$: the fermionic Fock space $\Lambda(\mathbb
-C^n)$ of $n$ modes, with its occupation basis orthonormal, tensored with a
-\emph{finite-dimensional} space $\mathbb C^\kappa$ of the gauge field on the four
-links. The link operators are $1\otimes W_x$ for unitary, pairwise commuting
-matrices $W_x$ on $\mathbb C^\kappa$, for instance the shift and clock operators
-of a $\mathbb Z_N$ gauge field. The modes of $\psi$ and $\chi$ are eight of the
-$n$ modes. With these data the canonical anticommutation relations, the
-adjointness of $c$ and $c^\dagger$, and the commutation of links and fermions are
-theorems, not hypotheses.
+The first formal statement treated one plaquette with a finite-dimensional
+space for the gauge field on its four links. The source has the whole lattice, where
+neighbouring fermions of one species share the vertices they hop to, block each other and
+may be exchanged, and the full $U(1)$ on every link.
 
-On the sector of one fermion of each species, the low-energy space contains
-$|S_0\rangle\otimes v$, with $S_0$ the two rest vertices occupied and $v$ any
-state of the gauge field; when the $n$ modes are exactly the eight modes of
-$\psi$ and $\chi$, it equals $|S_0\rangle\otimes\mathbb C^\kappa$, and
-$U_\square+U_\square^\dagger$ acts there as $W_\square+W_\square^\dagger$,
-$W_\square=W_0W_1W_2W_3$. For $16|\epsilon|\le\lambda$ the low-energy
-eigenvalues of $H_C+H_{int}$ (shifted so that $\mathcal M_0$ has energy $0$)
-are, with multiplicities, those of
+\section{Resolution}
+
+The fourth order is computed for all fermions of the lattice at once. On the states with
+exactly the modes $S$ occupied, with hopping amplitudes $A_{ab}$ that commute with each
+other and with the modes, and with $W_{ab}=\sum_{m\notin S}A_{am}A_{mb}$, the terms of
+fourth order in the hopping are
+\[
+-\frac{\epsilon^4}{\lambda^3}\sum_{r\in S}
+\Bigl(\sum_{y\notin S}W_{ry}W_{yr}-\sum_{y\in S}W_{ry}W_{yr}\Bigr) .
+\]
+The processes of two separate fermions cancel against the anticommutator term of the
+series; the sum over $y\in S$ is what blocking and exchange leave. On the torus with $L$
+even, $L>4$, the walks that backtrack give the constant $6L^2\epsilon^4/\lambda^3$, and the
+walks around a plaquette give $H_B$, each orientation once from $\psi$ and once from
+$\chi$, with the source's coefficient and sign.
+
+\section{Formal status}
+
+\texttt{LGT.FermionHopping.IsConfinedHopping.fourth\_apply}
+(\texttt{Reduction/FilledFermionBilinear.lean}) is the general statement,
+\texttt{LGT.LoopMethodSeries.FluxFermions.loopSum\_torus}
+(\texttt{Examples/LoopMethodTorus.lean}) the sum over the walks, and
+\texttt{LGT.LoopMethodSeries.loopMethod\_torus} (\texttt{Examples/LoopMethodFock.lean}) the
+result on the Fock space $\Lambda(\mathbb C^{\sigma\times V})$ of all the modes tensored with
+the finitely supported wave functions of the integer fluxes, together with the electric term
+(\texttt{zcr13\_loop\_electric\_term.tex}).
+
+The spectral bounds for one plaquette with finite-dimensional links
+(\texttt{LGT.LoopMethodFermion.abs\_eigenvalues\_fockPlaquette\_two\_sub\_le}: for
+$16|\epsilon|\le\lambda$ the low-energy eigenvalues are, with multiplicities, those of
 $-\frac{4\epsilon^2}{\lambda}+\frac{4\epsilon^4}{\lambda^3}
 -\frac{2\epsilon^4}{\lambda^3}(W_\square+W_\square^\dagger)$ up to
-$131072\,\epsilon^6/\lambda^5$.
+$131072\,\epsilon^6/\lambda^5$) have no counterpart in the source, which states no bound.
 
-The restriction is the finite dimension of $\mathbb C^\kappa$: the model and its
-sorted eigenvalues are those of a finite-dimensional space. The source's link
-space for $U(1)$ is infinite-dimensional, with unitary link operators only in the
-idealization $N_0\to\infty$. The other restrictions, one plaquette and no
-electric term, are recorded in \texttt{zcr16\_penalty\_second\_order.tex} and
-\texttt{zcr13\_loop\_electric\_term.tex}.
-
-\section{Elimination plan}
-
-The fourth-order identity $P V R V R V R V P$ on $\mathcal M_0$ is algebraic and
-holds on any Hilbert space: the plaquette term is $W_\square+W_\square^\dagger$
-on $|S_0\rangle\otimes\mathcal H_{\mathrm{link}}$ for every unitary
-commuting family. The Feshbach--Schur bounds hold in every dimension for the
-min--max levels
-(\texttt{LGT.LoopMethodLattice.Lattice.abs\_level\_sub\_level\_electric\_le}), and
-the fermionic plaquette with its effective Hamiltonian is defined on any Hilbert
-space (\texttt{LGT.LoopMethodFermion.FermionPlaquette.fourthOrderOn\_eq}). What is
-missing is the space itself, $\Lambda(\mathbb C^n)\otimes\mathcal H_{\mathrm{link}}$
-with $\mathcal H_{\mathrm{link}}=L^2(U(1)^4)$. There the levels carry little
-information, since $U_\square+U_\square^\dagger$ has continuous spectrum: a
-comparison of the spectra needs a decomposition of $\mathcal H_{\mathrm{link}}$ into
-the joint spectral subspaces of the commuting unitaries $W_x$, in the group-element
-basis a direct integral over the angles $\phi$, on each fibre of which the
-finite-dimensional statement applies.
+For unitary links on a Hilbert space of any dimension, in particular $L^2$ of the gauge
+group, the effective Hamiltonian itself, instead of its levels, is obtained on the whole
+lattice with an error per site
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}), for an abstract representation
+of the ancillas and the links and a bounded electric term.
 
 \end{document}

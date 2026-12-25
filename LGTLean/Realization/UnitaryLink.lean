@@ -36,7 +36,7 @@ electric field on representative functions
   both groups are connected, and wave functions without electric field are constant.
 
 Sources: Kogut and Susskind; Zohar and Burrello, arXiv:1409.3085v2, lines 111–129; Zohar, Cirac and
-Reznik, arXiv:1503.02312v2, lines 590–631 and 1106–1122.
+Reznik, arXiv:1503.02312v2, lines 590–631 and 1106–1124.
 
 ## Main definitions
 
@@ -477,7 +477,7 @@ theorem IsColourBasis.sum_mul_self_unitary {ι : Type*} [Fintype ι] [DecidableE
 
 /-- **The quadratic Casimir of the defining representation of `SU(N)`** is
 `C_F = (N² - 1)/(2N)`: `3/4` for `SU(2)` and `4/3` for `SU(3)`.
-Source: arXiv:1503.02312v2, lines 1106–1122. -/
+Source: arXiv:1503.02312v2, lines 1106–1124. -/
 theorem IsColourBasis.sum_mul_self_specialUnitary [Nonempty n] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T) :
     ∑ a, (T a).val * (T a).val =

@@ -240,7 +240,7 @@ theorem gaussian_linkProduct_apply (Ψ : Fock (Mode n r s)) :
 
 variable (Dout) in
 /-- **The matrices of the bonds in a background field**: `L B Lᵀ` with `L = Dout_e(𝒢(e)⁻¹)† ⊕ 1`.
-For a unitary representation `L = Dout_e(𝒢(e)) ⊕ 1`. Source: arXiv:1710.11013, lines 480–490
+For a unitary representation `L = Dout_e(𝒢(e)) ⊕ 1`. Source: arXiv:1710.11013, lines 479–488
 (`ρ_B(𝒢)`). -/
 def gaugedBond (B : ∀ e, Matrix (r e ⊕ s e) (r e ⊕ s e) ℂ) (g : E → G) (e : E) :
     Matrix (r e ⊕ s e) (r e ⊕ s e) ℂ :=
@@ -259,7 +259,7 @@ theorem gaugingOps_eq (g : E → G) :
   congr 1
   simp only [localMatrix, MonoidHom.coe_mk, OneHom.coe_mk, blockDiagonal'_one]
 
-/-- **The gauging operators act on the bonds.** Source: arXiv:1710.11013, lines 480–490. -/
+/-- **The gauging operators act on the bonds.** Source: arXiv:1710.11013, lines 479–488. -/
 theorem secondQ_conjTranspose_gaugingMatrix_bondState (g : E → G) :
     secondQ (gaugingMatrix (s := s) Dout g)ᴴ (bondState B) = bondState (gaugedBond Dout B g) := by
   have hL : (gaugingMatrix (s := s) Dout g)ᴴ =
@@ -306,7 +306,7 @@ variable (Λ T B Dout) in
 /-- **The weight `w(𝒢) = √det((1 - Γ_in(𝒢) M_D) / 2)`** of a background field, with `Γ_in(𝒢)` the
 covariance matrix of the bonds in the background field and `M_D` the block of the virtual modes of
 the covariance matrix of the vertices. Source: arXiv:1710.11013, `nrmtrace`, `overlap`,
-lines 513–522. -/
+lines 511–522. -/
 def overlapWeight (g : E → G) : ℝ :=
   √((1 / 2 : ℂ) • (1 - covMajorana (bondState (gaugedBond Dout B g)) *
     (covSplit (vertexState Λ T)).toBlocks₂₂)).det.re
@@ -327,7 +327,7 @@ theorem fockInner_contract_vertexState (g : E → G) :
 
 /-- **The norm of the state in a background field**, for arbitrary representations:
 `⟨ψ(𝒢)|ψ(𝒢)⟩ = ⟨A|A⟩ ⟨β|β⟩ ⟨β(𝒢)|β(𝒢)⟩ √det((1 - Γ_in(𝒢) M_D)/2)`. Source: arXiv:1710.11013,
-`normcalc`, `nrmtrace`, lines 506–516. -/
+`normcalc`, `nrmtrace`, lines 504–516. -/
 theorem fockInner_gaussian_backgroundState (g : E → G) :
     fockInner _ ((gaussian T B hT hB).backgroundState g)
         ((gaussian T B hT hB).backgroundState g) =
@@ -362,7 +362,7 @@ theorem fockInner_bondState_gaugedBond (hout : ∀ e g, Dout e g ∈ unitaryGrou
 over the vertices and over the links (`LGT.FermionicPEPS.fockInner_vertexState_self`,
 `LGT.FermionicPEPS.fockInner_bondState_self`), do not depend on `𝒢`. This is the constant of
 proportionality left open in the source. Source: arXiv:1710.11013, `normcalc`, `nrmtrace`,
-lines 506–516. -/
+lines 504–516. -/
 theorem fockInner_gaussian_backgroundState_of_unitary
     (hout : ∀ e g, Dout e g ∈ unitaryGroup (r e) ℂ) (g : E → G) :
     fockInner _ ((gaussian T B hT hB).backgroundState g)

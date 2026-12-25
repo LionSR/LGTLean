@@ -42,23 +42,22 @@ transformation `X = Σ_g V_g ⊗ |g⟩⟨g|` of the bond space, `Ã^s B^τ = X (
 
 The link `i` lies to the right of the site `i`, and the gauged state has link configuration
 `k_i k_{i+1}⁻¹` (`LGT.GroupElement.gaugingMap_eq_sum`), the source's `g_i g_{i+1}⁻¹`
-(lines 1123–1158).
+(lines 1124–1152).
 The local symmetry `eq:onsym` is read as `u_g · A = V_g A V_g⁻¹`, `V_g` on the left leg; the source
 draws `V_g` and `V_g^†` for a unitary `V_g`. The source writes the link tensor (`Btensor`,
-line 1220) through the action tensor of the matrix product operator of `g h⁻¹` and the symbols
+lines 1220–1230) through the action tensor of the matrix product operator of `g h⁻¹` and the symbols
 `L_{g h⁻¹, h}`, which for an on-site symmetry come from the products of the matrices `V`; here it
 is written directly as `V_g⁻¹ V_h`, with no use of the group law of `V`. The normalization
 `|G|⁻¹` of the counting measure is put in `B'`.
 
-**Scope restriction (on-site symmetry):** the source states `eq:gaugedmps` for a matrix product
-state symmetric under a non-anomalous symmetry by matrix product operators (lines 1118–1231);
-this file treats an on-site symmetry, the source's reduction of lines 1085–1116, on the ring with
-periodic boundary conditions, for a finite group. Recorded in
-`docs/paper-gaps/gk22_onsite_scope.tex`. Neither injectivity of `A` nor the group law of `V` is
+This file treats an on-site symmetry of a finite group, the source's reduction of lines
+1085–1116, on the ring with periodic boundary conditions; `eq:gaugedmps` for a matrix product
+state symmetric under a non-anomalous symmetry by matrix product operators is
+`LGT.MPOGauging.gaugingMap_mulVec_mpv`. Neither injectivity of `A` nor the group law of `V` is
 used.
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2: the matrix product state and `eq:onsym`,
-lines 409–443; the on-site case, lines 1085–1116; the gauged matrix product state
+lines 409–444; the on-site case, lines 1085–1116; the gauged matrix product state
 `eq:gaugedmps` and `Btensor`, lines 1118–1231.
 
 ## Main definitions
@@ -168,7 +167,7 @@ variable [Fintype P] [DecidableEq P] {G : Type*} [Group G] [Fintype G] [Decidabl
 `(u_g · A)^s = Σ_{s'} Q(g)_{s s'} A^{s'}`, on the bond space `ℂ^β ⊗ ℂ[G]`: the block-diagonal
 matrix of the blocks `|G|⁻¹ (u_g · A)^s`. It is the gauged vertex tensor
 `LGT.PEPS.gaugedVertex` of the ring (`LGT.MPS.gaugedVertex_ringVertex`).
-Source: arXiv:2209.07355v2, lines 1118–1130 (the sum over `g_i` of `û_{g_i}` on `ψ_A`). -/
+Source: arXiv:2209.07355v2, lines 1124–1152 (the sum over `g_i` of `û_{g_i}` on `ψ_A`). -/
 noncomputable def gaugedSite (A : P → Matrix β β ℂ) (Q : G →* Matrix P P ℂ) (s : P) :
     Matrix (β × G) (β × G) ℂ :=
   Matrix.blockDiagonal fun g ↦ (Fintype.card G : ℂ)⁻¹ • ∑ s', Q g s s' • A s'
@@ -176,7 +175,7 @@ noncomputable def gaugedSite (A : P → Matrix β β ℂ) (Q : G →* Matrix P P
 variable (β G) in
 /-- **The gauge-field tensor** `B^τ = 1 ⊗ Σ_{x y⁻¹ = τ} |x⟩⟨y|`, from the label `x` at the site to
 the left of the link to the label `y` at the site to its right: the transpose of the gauged link
-tensor `LGT.PEPS.gaugedLink`. Source: arXiv:2209.07355v2, `Btensor`, line 1220, in the on-site
+tensor `LGT.PEPS.gaugedLink`. Source: arXiv:2209.07355v2, `Btensor`, lines 1220–1230, in the on-site
 case. -/
 noncomputable def gaugedBond (τ : G) : Matrix (β × G) (β × G) ℂ :=
   (1 : Matrix β β ℂ) ⊗ₖ (PEPS.linkCopy τ)ᵀ
@@ -248,8 +247,8 @@ theorem gaugingMap_mpv [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β 
 variable (G) in
 /-- **The gauge-field tensor of a symmetric tensor**,
 `B'^τ = |G|⁻¹ Σ_{g h⁻¹ = τ} V_g⁻¹ V_h ⊗ |g⟩⟨h|`, for invertible matrices `V_g` on the bond space.
-Source: arXiv:2209.07355v2, `Btensor`, line 1220, in the on-site case, where the action tensors
-are the matrices `V_g` of `eq:onsym`. -/
+Source: arXiv:2209.07355v2, `Btensor`, lines 1220–1230, in the on-site case, where the action
+tensors are the matrices `V_g` of `eq:onsym`. -/
 noncomputable def symmetricBond (V : G → Matrix.GeneralLinearGroup β ℂ) (τ : G) :
     Matrix (β × G) (β × G) ℂ :=
   Matrix.of fun a b ↦ if a.2 * b.2⁻¹ = τ then

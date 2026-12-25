@@ -397,7 +397,7 @@ variable [Finite V] {Λ : Lattice V E} {link : S → Fin 4 → E} {vert : S → 
 
 for any raising and lowering operators of the links and any link terms `A_e`, `B_e` that shift the
 generators as they do, on every finite lattice without parallel links whose plaquettes are
-determined by their opposite corners. Source: arXiv:1204.6574, lines 180–184. -/
+determined by their opposite corners. Source: arXiv:1204.6574, lines 181–182. -/
 theorem starProjection_sq_apply [(gaugeInvariant G).HasOrthogonalProjection]
     (h : IsPlaquettes Λ link vert) (hinj : Function.Injective (ends Λ))
     (hG : ∀ n, (G n).IsSymmetric) (hL : IsLadder up down)

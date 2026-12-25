@@ -54,7 +54,7 @@ variable {𝕜 : Type*} [Field 𝕜] {X : Type*} (h : X → 𝕜) (V : Module.En
 
 /-- **The Rayleigh–Schrödinger series** of the eigenvector of `H₀ + ε V` that starts at the basis
 state `x₀`: the equation of order `n + 1` is `H₀ ψ_{n+1} + V ψ_n = Σ_{j ≤ n+1} E_j ψ_{n+1-j}`.
-Source: arXiv:1204.6574, supplementary material, lines 291–299. -/
+Source: arXiv:1204.6574, supplementary material, lines 293–301. -/
 structure IsSeries (ψ : ℕ → X →₀ 𝕜) (E : ℕ → 𝕜) : Prop where
   state_zero : ψ 0 = Finsupp.single x₀ 1
   energy_zero : E 0 = h x₀
@@ -121,7 +121,7 @@ private theorem size_le_of_apply_ne_zero {size : X → ℕ} {m k : ℕ}
 the size by at most `m`, and let `Ṽ` agree with `V` on the basis states of size at most `l - m`.
 Then the states and the energies of the two series agree in every order `n` with
 `size x₀ + n m ≤ l`, and the states of order `n` have size at most `size x₀ + n m`. Source:
-arXiv:1204.6574, supplementary material, lines 271–316 (`n ≤ (l - n₀)/m`). -/
+arXiv:1204.6574, supplementary material, lines 272–315 (`n ≤ (l - n₀)/m`). -/
 theorem eq_of_agree (hs : IsSeries h V x₀ ψ E) (hs' : IsSeries h V' x₀ ψ' E')
     (hh : ∀ x, x ≠ x₀ → h x ≠ h x₀) {size : X → ℕ} {m l : ℕ}
     (hV : ∀ x y, V (Finsupp.single x 1) y ≠ 0 → size y ≤ size x + m)

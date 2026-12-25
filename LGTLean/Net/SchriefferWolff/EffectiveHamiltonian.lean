@@ -29,8 +29,8 @@ There is no hypothesis on the dimension, nor on the size of `H`.
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, lines 843–853 (the definition of `H_eff`, and its spectrum), in finite
-dimension.
+`longSWpaper_v5.tex`, lines 843–848 (the definition of `H_eff`) and 115–121 (its spectrum), in
+finite dimension.
 
 ## Main definitions
 
@@ -53,7 +53,7 @@ section CStar
 variable {A : Type*} [CStarAlgebra A] {p₀ p H : A}
 
 /-- **The effective Hamiltonian** `H_eff = p₀ U H U* p₀`, with `U` the direct rotation from `p`
-to `p₀`. Source: arXiv:1105.0675, line 845. -/
+to `p₀`. Source: arXiv:1105.0675, line 846. -/
 noncomputable def effective (p₀ p H : A) : A :=
   p₀ * (rotation p₀ p * H * star (rotation p₀ p)) * p₀
 
@@ -75,7 +75,7 @@ theorem star_rotation_mul_eq : star (rotation p₀ p) * p₀ = p * star (rotatio
   rw [star_mul, star_mul, hp.isSelfAdjoint.star_eq, hp₀.isSelfAdjoint.star_eq] at h1
   exact h1.symm
 
-/-- The rotated operator is block-diagonal. Source: arXiv:1105.0675, line 843. -/
+/-- The rotated operator is block-diagonal. Source: arXiv:1105.0675, lines 835–837. -/
 theorem commute_rotation_conj (hc : Commute p H) :
     Commute p₀ (rotation p₀ p * H * star (rotation p₀ p)) := by
   rw [Commute, SemiconjBy, ← mul_assoc, ← mul_assoc, ← rotation_mul_eq hp₀ hp h,
@@ -108,7 +108,7 @@ include hp₀ hH hs hΔ h
 
 /-- **The spectrum of the effective Hamiltonian.** The spectrum of `H_eff + μ (1 - p₀)` is the
 image of the spectrum of `H` under the function equal to `x` in `s` and to `μ` elsewhere. Source:
-arXiv:1105.0675, lines 846–850. -/
+arXiv:1105.0675, lines 115–121. -/
 theorem spectrum_effective_add [DecidablePred (· ∈ s)] (μ : ℝ) :
     spectrum ℝ (effective p₀ (spectralProj s H) H + μ • (1 - p₀)) =
       (fun x ↦ if x ∈ s then x else μ) '' spectrum ℝ H := by
@@ -242,7 +242,7 @@ variable (hp₀ : IsStarProjection p₀) (hH : IsSelfAdjoint H) (hs : HasSpectra
 include hp₀ hH hs hΔ h
 
 /-- **Eigenspaces.** For an eigenvalue `t ∈ s` the direct rotation maps the eigenspace of `H`
-onto the eigenspace of `H_eff` in the range of `p₀`. Source: arXiv:1105.0675, lines 846–850. -/
+onto the eigenspace of `H_eff` in the range of `p₀`. Source: arXiv:1105.0675, lines 115–121. -/
 theorem map_eigenspace {t : ℝ} (ht : t ∈ s) :
     (Module.End.eigenspace (H : E →ₗ[ℂ] E) (t : ℂ)).map
         ((rotation p₀ (spectralProj s H) : E →L[ℂ] E) : E →ₗ[ℂ] E) =

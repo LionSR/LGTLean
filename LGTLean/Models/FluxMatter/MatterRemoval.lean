@@ -27,7 +27,7 @@ satisfy `G(x)(G(x) - 1) = 0` (`GGG`), and the transformed Hamiltonian on them is
 Source: Zohar and Cirac, arXiv:1905.00652v2, Section "Staggered Hard-Core Bosonic matter",
 lines 341–402: `u(x) = σ_x(x)`, `𝒰(x) = σ_x(x)^{G(x)}`, `ztrans`, `GGG`, `n |ψ̃⟩ = 0`,
 `spinintrans` and the final Hamiltonian; the general scheme `Uxdef`, `Udef`, `Utrans`,
-lines 198–247.
+lines 198–244.
 
 **Local fix (order of the projectors in `Hspinphys`):** the Hamiltonian `H'` has the projectors
 of the hopping term on the side of the configuration they describe, as in
@@ -69,7 +69,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] (c : G →* 𝕜ˣ
 variable (𝕜) in
 /-- **The unitary removing the matter**, `𝒰 = Π_x σ_x(x)^{G(x)}`: the occupation of every
 vertex is flipped `G(x)` times, `G(x)` the Gauss charge of the fluxes. Source:
-arXiv:1905.00652v2, lines 341–347. -/
+arXiv:1905.00652v2, lines 354–357. -/
 def matterRemoval : StateSpace 𝕜 ℤ V E ≃ₗ[𝕜] StateSpace 𝕜 ℤ V E :=
   tensorPerm 𝕜 (controlledMatterPerm (fun _ : E ↦ ℤ) (fun _ : V ↦ Equiv.boolNot)
     fun v l ↦ gaussCharge Λ s l v)
@@ -79,13 +79,6 @@ theorem boolNot_zpow_apply (k : ℤ) (b : Bool) :
     (Equiv.boolNot ^ k) b = if Even k then b else !b := by
   rw [zpow_apply_of_involutive _ (fun b ↦ Bool.not_not b)]
   rfl
-
-omit [DecidableEq E] in
-theorem matterRemoval_tensorBasis (occ : V → Bool) (l : E → ℤ) :
-    matterRemoval 𝕜 Λ s (tensorBasis 𝕜 occ l) =
-      tensorBasis 𝕜 (fun v ↦ if Even (gaussCharge Λ s l v) then occ v else !occ v) l := by
-  simp only [matterRemoval, tensorPerm_tensorBasis, controlledMatterPerm_apply,
-    boolNot_zpow_apply]
 
 omit [DecidableEq E] in
 /-- **`𝒰` is unitary**: it preserves the `ℓ²` pairing of the product basis. -/
@@ -108,8 +101,8 @@ theorem embedEmpty_single (l : AdmissibleFlux Λ s) (a : 𝕜) :
 omit [DecidableEq E] in
 /-- **The matter is removed from the Gauss-law states** (`Utrans`): `𝒰` sends
 `|occ(l)⟩ ⊗ |l⟩` to `|empty⟩ ⊗ |l⟩` for every admissible configuration `l`, since
-`σ_x^{n} |n⟩ = |0⟩` (`udef0`) and `G(x) = n(x)`. Source: arXiv:1905.00652v2, lines 202–247 and
-341–371. -/
+`σ_x^{n} |n⟩ = |0⟩` (`udef0`) and `G(x) = n(x)`. Source: arXiv:1905.00652v2, lines 200–244 and
+348–379. -/
 theorem matterRemoval_comp_embedFlux :
     (matterRemoval 𝕜 Λ s).toLinearMap ∘ₗ embedFlux 𝕜 Λ s = embedEmpty 𝕜 Λ s := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
@@ -123,7 +116,7 @@ theorem matterRemoval_comp_embedFlux :
 
 /-- **Every state satisfying the Gauss law goes to a state with no particle**: over a field of
 characteristic zero, a state on which the Gauss law holds at every vertex is sent by `𝒰` into
-the range of `W₀`. Source: arXiv:1905.00652v2, `Utrans`, lines 202–247. -/
+the range of `W₀`. Source: arXiv:1905.00652v2, `Utrans`, lines 200–244. -/
 theorem matterRemoval_mem_range_of_gaussLaw [IsDomain 𝕜] [CharZero 𝕜]
     (ψ : StateSpace 𝕜 ℤ V E) (hψ : ∀ v, gaussOp c Λ s v ψ = 0) :
     matterRemoval 𝕜 Λ s ψ ∈ LinearMap.range (embedEmpty 𝕜 Λ s) := by
@@ -132,7 +125,7 @@ theorem matterRemoval_mem_range_of_gaussLaw [IsDomain 𝕜] [CharZero 𝕜]
 
 omit [Fintype V] in
 /-- **The transformed states have no particle**: `n(x) 𝒰 W' = 0`. Source: arXiv:1905.00652v2,
-lines 369–371. -/
+lines 377–379. -/
 theorem number_comp_embedEmpty (v : V) :
     (system (integerPairing c) 1 (integerPairing_one c) Λ s).matterEmb v (number 𝕜) ∘ₗ
       embedEmpty 𝕜 Λ s = 0 := by
@@ -159,14 +152,14 @@ theorem gaussOp_eq (v : V) :
     split_ifs <;> (push_cast; module)
 
 omit [DecidableEq E] in
-/-- **The Gauss charges are unchanged** by `𝒰`. Source: arXiv:1905.00652v2, line 347. -/
+/-- **The Gauss charges are unchanged** by `𝒰`. Source: arXiv:1905.00652v2, line 358. -/
 theorem conj_matterRemoval_gaussChargeOp (v : V) :
     (matterRemoval 𝕜 Λ s).conj (gaussChargeOp 𝕜 Λ s v) = gaussChargeOp 𝕜 Λ s v :=
   conj_controlledMatter_linkDiag _ _ fun l ↦ (gaussCharge Λ s l v : 𝕜)
 
 /-- **`ztrans`**: `𝒰 σ_z(x) 𝒰† = (-1)^{G(x)} σ_z(x)`, with `σ_z = 2 n - 1` and
 `(-1)^{G(x)}` the operator diagonal in the product basis. Source: arXiv:1905.00652v2,
-line 347. -/
+line 358. -/
 theorem conj_matterRemoval_sigmaZ (v : V) :
     (matterRemoval 𝕜 Λ s).conj
         ((system (integerPairing c) 1 (integerPairing_one c) Λ s).matterEmb v
@@ -193,7 +186,7 @@ theorem conj_matterRemoval_sigmaZ (v : V) :
 
 omit [DecidableEq E] in
 /-- **`GGG`**: the transformed states satisfy `G(x)(G(x) - 1) = 0`, which is not implied by a
-Gauss law any longer. Source: arXiv:1905.00652v2, `GGG`, lines 356–361. -/
+Gauss law any longer. Source: arXiv:1905.00652v2, `GGG`, lines 363–367. -/
 theorem gaussCharge_constraint_comp_embedEmpty (v : V) :
     (gaussChargeOp 𝕜 Λ s v * (gaussChargeOp 𝕜 Λ s v - 1)) ∘ₗ embedEmpty 𝕜 Λ s = 0 := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
@@ -201,7 +194,7 @@ theorem gaussCharge_constraint_comp_embedEmpty (v : V) :
     LinearMap.sub_apply]
   rcases l.property v with h | h <;> simp [gaussChargeOp, h]
 
-/-- **The final Hamiltonian** (lines 386–400): the transformed Hamiltonian on the states with no
+/-- **The final Hamiltonian** (lines 390–400): the transformed Hamiltonian on the states with no
 particle is the Hamiltonian `H'` of the gauge field alone, `𝒰 H 𝒰† W₀ = W₀ H'`: the
 Kogut–Susskind terms, the mass term as a function of the Gauss charges (`HMM`) and the hopping
 term between projectors on the Gauss charges, in the corrected order. Source:

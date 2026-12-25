@@ -22,10 +22,13 @@ for every `L` with `x, y ∈ [-L, L]^d` (`LGT.YangMills.openStaticPotential_mem_
 and the upper limit of the static potential for `L → ∞` are in `[δ R, (g²/2) C R]`
 (`LGT.YangMills.liminf_openStaticPotential_mem_Icc`,
 `LGT.YangMills.limsup_openStaticPotential_mem_Icc`): the static potential of the infinite lattice is
-linear in the distance up to constants.
+linear in the distance up to constants. Along a coordinate axis the lower and the upper limit of the
+potential divided by the distance `R`, for `R → ∞`, are in `[δ, (g²/2) C]`
+(`LGT.YangMills.stringTension_liminf_mem_Icc`, `LGT.YangMills.stringTension_limsup_mem_Icc`).
 
 **Scope restriction (no convergence):** the lower and the upper limit are not shown to coincide.
-This needs a comparison of boxes in the presence of the charges. The energies are infima over states
+This needs a comparison of boxes in the presence of the charges. Nor is it shown that the potential
+divided by the distance converges. The energies are infima over states
 of finite support, see `docs/paper-gaps/zcr16_sun_strong_coupling_gap.tex`.
 
 Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`. The bounds are ours.
@@ -63,6 +66,18 @@ theorem boxVertex_ne {L : ℕ} {x y : Fin d → ℤ} (hx : ∀ i, |x i| ≤ L) (
   have h3 := congrArg Fin.val (congrFun h i)
   simp only [boxVertex] at h3
   omega)
+
+theorem axis_ne (i : Fin d) {R : ℕ} (hR : R ≠ 0) :
+    (0 : Fin d → ℤ) ≠ Pi.single i (R : ℤ) := fun h ↦ hR (by
+  have h1 := congrFun h i
+  rw [Pi.single_eq_same] at h1
+  exact Int.natCast_eq_zero.1 h1.symm)
+
+theorem sum_natAbs_axis (i : Fin d) (R : ℕ) :
+    ∑ j, ((0 : Fin d → ℤ) j - (Pi.single i (R : ℤ) : Fin d → ℤ) j).natAbs = R := by
+  rw [Finset.sum_eq_single i (fun j _ hj ↦ by rw [Pi.single_eq_of_ne hj]; simp) (by simp),
+    Pi.single_eq_same]
+  simp
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   [MeasurableSpace G] {ι : Type*} [Fintype ι]
@@ -143,6 +158,52 @@ theorem limsup_openStaticPotential_mem_Icc {x y : Fin d → ℤ} (hxy : x ≠ y)
   have h2 := h.mono fun _ h ↦ h.2
   exact ⟨le_limsup_of_frequently_le h1.frequently (isBoundedUnder_of_eventually_le h2),
     limsup_le_of_le (isCoboundedUnder_le_of_eventually_le _ h1) h2⟩
+
+/-! ### The string tension -/
+
+omit hD hU hT hc hC hd hg hstrong hz hζ hzζ in
+private theorem limits_div_mem_Icc {f : ℕ → ℝ} {δ σ : ℝ}
+    (h : ∀ R : ℕ, R ≠ 0 → f R ∈ Set.Icc (δ * R) (σ * R)) :
+    δ ≤ liminf (fun R : ℕ ↦ f R / R) atTop ∧
+      liminf (fun R : ℕ ↦ f R / R) atTop ≤ limsup (fun R : ℕ ↦ f R / R) atTop ∧
+      limsup (fun R : ℕ ↦ f R / R) atTop ≤ σ := by
+  have h1 : ∀ᶠ R : ℕ in atTop, δ ≤ f R / R := by
+    filter_upwards [eventually_ge_atTop 1] with R hR
+    exact (le_div_iff₀ (by exact_mod_cast hR)).2 (h R (by omega)).1
+  have h2 : ∀ᶠ R : ℕ in atTop, f R / R ≤ σ := by
+    filter_upwards [eventually_ge_atTop 1] with R hR
+    exact (div_le_iff₀ (by exact_mod_cast hR)).2 (h R (by omega)).2
+  exact ⟨le_liminf_of_le (isCoboundedUnder_ge_of_eventually_le _ h2) h1,
+    liminf_le_limsup (isBoundedUnder_of_eventually_le h2) (isBoundedUnder_of_eventually_ge h1),
+    limsup_le_of_le (isCoboundedUnder_le_of_eventually_le _ h1) h2⟩
+
+/-- **The string tension along a coordinate axis**, from the lower limit `V(0, R e_i)` of the static
+potential for `L → ∞`: the lower and the upper limit of `V(0, R e_i)/R` for `R → ∞` are in
+`[δ, (g²/2) C]`. That they coincide is not shown. -/
+theorem stringTension_liminf_mem_Icc (i : Fin d) :
+    let V : ℕ → ℝ := fun R ↦
+      liminf (fun L ↦ openStaticPotential T μ g2 L 0 (Pi.single i (R : ℤ))) atTop
+    excitedLinkEnergy (Fintype.card n) c g2 (d - 1) ≤ liminf (fun R : ℕ ↦ V R / R) atTop ∧
+      liminf (fun R : ℕ ↦ V R / R) atTop ≤ limsup (fun R : ℕ ↦ V R / R) atTop ∧
+      limsup (fun R : ℕ ↦ V R / R) atTop ≤ g2 / 2 * C :=
+  limits_div_mem_Icc fun R hR ↦ by
+    have h := liminf_openStaticPotential_mem_Icc hD hU μ hT hc hC hd hg hstrong hz hζ hzζ
+      (axis_ne i hR)
+    rwa [sum_natAbs_axis] at h
+
+/-- **The string tension along a coordinate axis**, from the upper limit `V(0, R e_i)` of the static
+potential for `L → ∞`: the lower and the upper limit of `V(0, R e_i)/R` for `R → ∞` are in
+`[δ, (g²/2) C]`. -/
+theorem stringTension_limsup_mem_Icc (i : Fin d) :
+    let V : ℕ → ℝ := fun R ↦
+      limsup (fun L ↦ openStaticPotential T μ g2 L 0 (Pi.single i (R : ℤ))) atTop
+    excitedLinkEnergy (Fintype.card n) c g2 (d - 1) ≤ liminf (fun R : ℕ ↦ V R / R) atTop ∧
+      liminf (fun R : ℕ ↦ V R / R) atTop ≤ limsup (fun R : ℕ ↦ V R / R) atTop ∧
+      limsup (fun R : ℕ ↦ V R / R) atTop ≤ g2 / 2 * C :=
+  limits_div_mem_Icc fun R hR ↦ by
+    have h := limsup_openStaticPotential_mem_Icc hD hU μ hT hc hC hd hg hstrong hz hζ hzζ
+      (axis_ne i hR)
+    rwa [sum_natAbs_axis] at h
 
 end YangMills
 

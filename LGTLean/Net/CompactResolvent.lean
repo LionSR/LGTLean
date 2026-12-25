@@ -183,10 +183,13 @@ theorem mem_graph_of_apply_eq {v : 𝓗} {r : ℝ} (hr : r ≠ 0) (hv : R v = (r
   push_cast
   rw [sub_add_cancel, inv_mul_cancel₀ hr', one_smul]
 
-/-- **The spectral theorem for an operator with compact resolvent**: an orthonormal basis of
-eigenvectors of the closure with real eigenvalues, finitely many of them below every level. The
-eigenvalues are the numbers `1/r - s`, with `r > 0` those of `R`. -/
-theorem exists_hilbertBasis_resolvent [CompleteSpace 𝓗] :
+omit h in
+/-- **The spectral theorem for a compact, symmetric, nonnegative and injective operator**: an
+orthonormal basis of eigenvectors with positive eigenvalues, finitely many of them above every
+positive level. -/
+theorem _root_.ManyBody.exists_hilbertBasis_of_isCompactOperator [CompleteSpace 𝓗]
+    {R : 𝓗 →L[ℂ] 𝓗} (hc : IsCompactOperator R) (hs : (R : 𝓗 →ₗ[ℂ] 𝓗).IsSymmetric)
+    (hn : ∀ y, 0 ≤ (⟪y, R y⟫_ℂ).re) (hi : ∀ y, R y = 0 → y = 0) :
     ∃ (η : Type u) (v : HilbertBasis η ℂ 𝓗) (r : η → ℝ), (∀ j, 0 < r j) ∧
       (∀ j, R (v j) = (r j : ℂ) • v j) ∧ ∀ ε, 0 < ε → {j | ε ≤ r j}.Finite := by
   classical
@@ -202,7 +205,7 @@ theorem exists_hilbertBasis_resolvent [CompleteSpace 𝓗] :
   choose w b hb using fun μ ↦ exists_hilbertBasis ℂ (F μ)
   let u : (Σ μ, w μ) → 𝓗 := fun k ↦ ((b k.1 k.2 : F k.1) : 𝓗)
   have hu : Orthonormal ℂ u :=
-    h.isSymmetric.orthogonalFamily_eigenspaces.orthonormal_sigma_orthonormal
+    hs.orthogonalFamily_eigenspaces.orthonormal_sigma_orthonormal
       fun μ ↦ (b μ).orthonormal
   have hspan : (Submodule.span ℂ (Set.range u))ᗮ = ⊥ := by
     refine (Submodule.eq_bot_iff _).2 fun x hx ↦ ?_
@@ -223,27 +226,27 @@ theorem exists_hilbertBasis_resolvent [CompleteSpace 𝓗] :
         simp only [h4]
         exact hasSum_zero
       exact Submodule.mem_orthogonal_singleton_iff_inner_right.1 (h2 hy)
-    have h2 := R.orthogonalComplement_iSup_eigenspaces_eq_bot h.isCompactOperator h.isSymmetric
+    have h2 := R.orthogonalComplement_iSup_eigenspaces_eq_bot hc hs
     exact (Submodule.mem_bot ℂ).1 (h2 ▸ h1)
   let v := HilbertBasis.mkOfOrthogonalEqBot hu hspan
   have hv : ∀ k, v k = u k := fun k ↦ by rw [HilbertBasis.coe_mkOfOrthogonalEqBot]
   have hev : ∀ k : Σ μ, w μ, R (u k) = k.1 • u k := fun k ↦
     Module.End.mem_eigenspace_iff.1 (b k.1 k.2).property
   have hre : ∀ k : Σ μ, w μ, ((k.1.re : ℝ) : ℂ) = k.1 := fun k ↦ Complex.conj_eq_iff_re.1
-    (h.isSymmetric.conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector
+    (hs.conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.2 (hev k), hu.ne_zero k⟩))
   have hev' : ∀ k, R (v k) = ((k.1.re : ℝ) : ℂ) • v k := fun k ↦ by rw [hv, hre, hev]
   have hpos : ∀ k : Σ μ, w μ, 0 < k.1.re := fun k ↦ by
-    have h1 := h.re_inner_nonneg (v k)
+    have h1 := hn (v k)
     rw [hev', inner_smul_right, inner_self_eq_norm_sq_to_K, v.orthonormal.1 k] at h1
     refine lt_of_le_of_ne (by simpa using h1) fun h0 ↦ v.orthonormal.ne_zero k ?_
-    refine h.eq_zero_of_apply_eq_zero ?_
+    refine hi _ ?_
     rw [hev', ← h0, Complex.ofReal_zero, zero_smul]
   refine ⟨Σ μ, w μ, v, fun k ↦ k.1.re, hpos, hev', fun ε hε ↦ ?_⟩
   -- infinitely many eigenvectors with eigenvalues at least `ε` have separated images
   by_contra hinf
   let f := Set.Infinite.natEmbedding {j : Σ μ, w μ | ε ≤ j.1.re} hinf
-  obtain ⟨K, hK, hK'⟩ := h.isCompactOperator.image_closedBall_subset_compact 1
+  obtain ⟨K, hK, hK'⟩ := hc.image_closedBall_subset_compact 1
   obtain ⟨y, -, ψ, hψ, hy⟩ := hK.tendsto_subseq (x := fun n ↦ R (v (f n)))
     fun n ↦ hK' ⟨v (f n), by simp [v.orthonormal.1], rfl⟩
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hy.cauchySeq ε hε
@@ -260,6 +263,15 @@ theorem exists_hilbertBasis_resolvent [CompleteSpace 𝓗] :
   rw [h2, v.orthonormal.1 i, one_mul, Complex.norm_real, ← dist_eq_norm] at h3
   have h4 : ε ≤ i.1.re := (f (ψ (N + 1))).property
   exact absurd (h4.trans ((le_abs_self _).trans h3)) (not_le.2 h1)
+
+/-- **The spectral theorem for an operator with compact resolvent**: an orthonormal basis of
+eigenvectors of the closure with real eigenvalues, finitely many of them below every level. The
+eigenvalues are the numbers `1/r - s`, with `r > 0` those of `R`. -/
+theorem exists_hilbertBasis_resolvent [CompleteSpace 𝓗] :
+    ∃ (η : Type u) (v : HilbertBasis η ℂ 𝓗) (r : η → ℝ), (∀ j, 0 < r j) ∧
+      (∀ j, R (v j) = (r j : ℂ) • v j) ∧ ∀ ε, 0 < ε → {j | ε ≤ r j}.Finite :=
+  exists_hilbertBasis_of_isCompactOperator h.isCompactOperator h.isSymmetric h.re_inner_nonneg
+    fun _ ↦ h.eq_zero_of_apply_eq_zero
 
 /-! ### The spectrum -/
 

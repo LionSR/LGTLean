@@ -1,0 +1,78 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Electric Energy of the Schwinger Model in Terms of the Spins}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac, Jansen and Saito~\cite{Banuls2015Thermal}, file
+\texttt{letter\_bbl.tex}, lines 165--170, give the Hamiltonian of the Schwinger model
+on $N$ sites after the elimination of the gauge field, with the flux
+\begin{align}
+    L_n=\tfrac12\sum_{k=0}^n\bigl((-1)^k+\sigma^z_k\bigr),\qquad 0\le n\le N-2,
+    \label{eq:bccjs_ee_flux}
+\end{align}
+for vanishing boundary field, and the electric energy $\sum_nL_n^2$. The appendix
+(lines 730--736) writes this energy, as a part of $H_z$, in the form
+\begin{align}
+    \tfrac14\sum_{n=0}^{N-2}\Bigl[(n+1)+2\sum_{k=0}^n\sum_{l<k}\sigma^z_k\sigma^z_l\Bigr]
+    +\sum_{\substack{n=0\\ n\ \mathrm{even}}}^{N-2}
+    \Bigl(1+2\sum_{k=0}^n\sigma^z_k\Bigr).
+    \label{eq:bccjs_ee_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The sum of the signs $(-1)^k$ over $k\le n$ is $1$ for even $n$ and $0$ for odd $n$.
+Hence the terms of the first order occur for even $n$ only, as printed, and with the
+factor $\tfrac14$ of the square of (\ref{eq:bccjs_ee_flux}):
+\begin{align}
+    \sum_{n=0}^{N-2}L_n^2=
+    \tfrac14\sum_{n=0}^{N-2}\Bigl[(n+1)+2\sum_{k=0}^n\sum_{l<k}\sigma^z_k\sigma^z_l\Bigr]
+    +\tfrac14\sum_{\substack{n=0\\ n\ \mathrm{even}}}^{N-2}
+    \Bigl(1+2\sum_{k=0}^n\sigma^z_k\Bigr).
+    \label{eq:bccjs_ee_corrected}
+\end{align}
+This is an identity of operators on a chain of any length.\footnote{Formal
+declarations: \leanid{LGT.Schwinger.spinFlux_sq} and
+\leanid{LGT.Schwinger.sum_spinFlux_sq} in
+\path{LGTLean/Models/Schwinger/ElectricExpansion.lean}.}
+
+\section{The printed formula}
+
+The operator (\ref{eq:bccjs_ee_printed}) exceeds the electric energy by three quarters
+of the sum over even $n$ of $1+2\sum_{k\le n}\sigma^z_k$. On every chain with at least
+two sites this difference is not zero, as the configuration with all spins up
+shows.\footnote{Formal declarations:
+\leanid{LGT.Schwinger.printed_electricEnergy_sub} and
+\leanid{LGT.Schwinger.printed_electricEnergy_ne} in the same file.}
+
+\section{What is not affected}
+
+The source builds the exponential of $H_z$ from the local terms
+$h_n=\tfrac\mu2[1+(-1)^n\sigma^z_n]+L_n^2$ (lines 743--748), which are correct. It does
+not say that the expansion (\ref{eq:bccjs_ee_printed}) entered the computations.
+
+\section{Verdict}
+
+A factor $\tfrac14$ is missing in front of the last sum of lines 730--736.
+
+\begin{thebibliography}{1}
+\bibitem{Banuls2015Thermal}
+M. C. Ba\~nuls, K. Cichy, J. I. Cirac, K. Jansen and H. Saito,
+\emph{Thermal evolution of the Schwinger model with Matrix Product Operators},
+arXiv:1505.00279.
+\end{thebibliography}
+
+\end{document}

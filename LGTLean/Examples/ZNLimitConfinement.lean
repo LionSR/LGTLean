@@ -36,14 +36,14 @@ weight of a state of energy at most `e` outside the window `|m_e| ≤ M` is `O(1
 constant independent of `N`. The same holds for the span of the eigenvectors of eigenvalue at
 most `e` (`LGT.ZNLimit.norm_sub_starProjection_zmodWindow_le_of_mem_span`).
 
-**Scope restriction (confinement only, finite lattice):** the file proves the confinement of the
+The file proves the confinement of the
 low-energy states of the untruncated `ℤ_N` theory, uniformly in `N`. The convergence of the low
 spectrum of `H_N + λ |E|` to the min–max values of `H_KS` on the finitely supported wave
 functions, which combines this confinement with the window comparison through a variational
 argument, is `LGTLean.Examples.ZNLimitSpectrum`. See
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–868 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`) and line 726 (`eq:abKS`).
 
 ## Main definitions
@@ -292,7 +292,7 @@ theorem le_re_inner_electric {N M : ℕ} [NeZero N] (g : ℝ)
 vector with `Re ⟨x, (H_N + λ |E|) x⟩ ≤ e ‖x‖²` has
 `‖x - P_M x‖ ≤ √((e + |P| / g²) / ((2 g² / π²) (M + 1)²)) ‖x‖`, `P_M` the orthogonal projection
 onto the vectors supported on the window `|m_e| ≤ M` of centred representatives. The bound does
-not depend on `N`. Source: arXiv:1503.02312, lines 856–866. -/
+not depend on `N`. Source: arXiv:1503.02312, lines 856–868. -/
 theorem norm_sub_starProjection_zmodWindow_le {N : ℕ} [NeZero N] (M : ℕ) {g : ℝ} (hg : g ≠ 0)
     {e : ℝ} {x : EuclideanSpace ℂ (Finset.univ : Finset (E → ZMod N))}
     (hx : RCLike.re ⟪x, compress Finset.univ (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +

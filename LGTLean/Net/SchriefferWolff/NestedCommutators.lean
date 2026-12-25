@@ -19,7 +19,7 @@ estimated from such bounds of its partial sums by induction on `M`, without coun
 The file states no gauge theory and belongs in QICLean.
 
 Source: Bravyi, DiVincenzo and Loss, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675,
-`longSWpaper_v5.tex`, `Seq3` (line 971), for the notation and for a constant `X`. The bounds are not
+`longSWpaper_v5.tex`, `Seq3` (line 974), for the notation and for a constant `X`. The bounds are not
 in the source.
 
 ## Main definitions
@@ -48,7 +48,7 @@ variable {R : Type*} [Ring R]
 
 /-- The coefficient of `εᵐ` in `(ad S)^k (X)` for `S = Σ_n εⁿ S_n` and `X = Σ_n εⁿ X_n`: the sum
 of `[S_{n_1}, … [S_{n_k}, X_j]]` over `n_1 + … + n_k + j = m`. Source: arXiv:1105.0675, `Seq3`,
-line 971, for a constant `X`. -/
+line 974, for a constant `X`. -/
 def nestedLie (S X : ℕ → R) : ℕ → ℕ → R
   | 0, m => X m
   | k + 1, m => ∑ ij ∈ antidiagonal m, ⁅S ij.1, nestedLie S X k ij.2⁆
@@ -328,7 +328,7 @@ variable [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] {S X : ℕ → A
   {ε : ℂ}
 
 /-- `Σ_n εⁿ (ad S)^k (X)_n` is the `k`-fold commutator of `Σ_n εⁿ X_n` with `Σ_n εⁿ S_n`. Source:
-arXiv:1105.0675, `Seq3`, line 971. -/
+arXiv:1105.0675, `Seq3`, line 974. -/
 theorem hasSum_nestedLie (hS : ∀ M, ∑ n ∈ range M, ‖S n‖ * ρ ^ n ≤ σ)
     (hX : ∀ M, ∑ n ∈ range M, ‖X n‖ * ρ ^ n ≤ x) (hε : ‖ε‖ ≤ ρ) (k : ℕ) :
     HasSum (fun n ↦ ε ^ n • nestedLie S X k n)

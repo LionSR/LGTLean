@@ -31,8 +31,8 @@ translation-invariant pairing state at a momentum is the one of the symbol.
 Nothing in this file mentions gauge theory. It belongs in QICLean, next to the fermionic Gaussian
 states, and is here until its interface is settled.
 
-Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2290–2298 and
-2400–2445. The source has a constant `γ` that it does not compute. On the sign of `G_in` see
+Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, lines 2293–2298 and
+2406–2449. The source has a constant `γ` that it does not compute. On the sign of `G_in` see
 `docs/paper-gaps/zc17_gaussian_map_sign.tex`.
 -/
 
@@ -158,7 +158,7 @@ theorem symbol_pairProj {e : K × p ≃ n} {A : Matrix n n ℂ} (hA : (A.submatr
     hA.symbol_conjTranspose, hRs, pairProj]
 
 /-- **The covariance matrix of a translation-invariant pairing state at the momentum `χ`** is the
-covariance matrix of the symbol of the pairing. Source: arXiv:1507.08837, lines 676–697. -/
+covariance matrix of the symbol of the pairing. Source: arXiv:1507.08837, lines 683–690. -/
 theorem covMomentum_gaussianState {e : K × p ≃ n} {T : Matrix n n ℂ}
     (hT : ((T - Tᵀ).submatrix e e).IsBlockCirculant) (χ : AddChar K ℂ) :
     covMomentum e (gaussianState T) χ = pairCov (symbol ((T - Tᵀ).submatrix e e) χ) := by
@@ -244,7 +244,7 @@ variable [Unique p]
 /-- **The determinant of the Gaussian map in terms of the pairing functions**:
 `det(D + G_in) det(1 + t t†) det(1 + σ σ†) = 4^{|q|} (|α|² + |β|²)`, where `D` is the block of the
 virtual modes in the covariance matrix of `t` and `G_in` the covariance matrix of `σ`. Source:
-arXiv:1507.08837, lines 2400–2445. -/
+arXiv:1507.08837, lines 2406–2449. -/
 theorem det_pairCov_add (σ : Matrix q q ℂ) (t : Matrix (p ⊕ q) (p ⊕ q) ℂ) :
     (((pairCov t).submatrix (modeSplit p q) (modeSplit p q)).toBlocks₂₂ + pairCov σ).det *
         ((1 + t * tᴴ).det * (1 + σ * σᴴ).det) =
@@ -274,7 +274,7 @@ variable {K m k : Type*} [AddCommGroup K] [Fintype K] [Fintype m] [DecidableEq m
 /-- **The determinant of the Gaussian map is the dispersion relation.** For translation-invariant
 pairing states with one physical mode at every site, at every momentum `χ`,
 `det(D(χ) + G_in(χ)) det(1 + t t†) det(1 + σ σ†) = 4^{|q|} (|α(χ)|² + |β(-χ)|²)`, where `σ` and `t`
-are the symbols of the pairings at `χ`. Source: arXiv:1507.08837, lines 2400–2445, where the
+are the symbols of the pairings at `χ`. Source: arXiv:1507.08837, lines 2406–2449, where the
 constant is not computed; the sign of `G_in` is the one of
 `docs/paper-gaps/zc17_gaussian_map_sign.tex`. -/
 theorem det_covMomentum_add

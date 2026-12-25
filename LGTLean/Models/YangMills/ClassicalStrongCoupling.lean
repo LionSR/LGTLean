@@ -219,10 +219,6 @@ end CompactSymplectic
 
 /-! ### The special unitary and the unitary groups -/
 
-/-- The defining representation of `SU(N)` is faithful. -/
-theorem specialUnitaryHom_injective : Function.Injective (specialUnitaryHom n) :=
-  Subtype.val_injective
-
 /-- The defining representation of `U(N)` is faithful. -/
 theorem unitaryHom_injective : Function.Injective (unitaryHom n) :=
   Subtype.val_injective

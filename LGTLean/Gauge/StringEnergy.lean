@@ -584,7 +584,7 @@ theorem electric_wilsonLine_of_card
 
 /-- **The energy of a Wilson loop.** On a closed path that follows no link twice, the Wilson loop
 applied to an eigenvector `ω` of `H_E` without flux on the path is an eigenvector of `H_E` with
-energy `E₀ + c |p|`. Source: arXiv:1503.02312v2, lines 1106–1131 (`N` excited links cost
+energy `E₀ + c |p|`. Source: arXiv:1503.02312v2, lines 1106–1132 (`N` excited links cost
 `N (g²/2) C₂`). -/
 theorem electric_wilsonLoop_of_card
     (hCU : ∀ e a b, C e * (S'.link e).U a b * P₀ e = c • ((S'.link e).U a b * P₀ e))

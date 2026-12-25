@@ -40,9 +40,6 @@ statements here, with the hypothesis, are the corrected ones. See
 is assumed nonzero. It also gives the nonempty virtual alphabets that `lem:union-injective`
 needs (`LGT.PEPS.nonempty_of_gpeps_ne_zero`). Same note.
 
-**Scope restriction (finite virtual and physical alphabets):** as in
-`LGT.PEPS.gaugeOp_gpeps`; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.vertexTensor_eq_of_gpeps_eq` — a vertex tensor is determined by the state when an
@@ -345,7 +342,7 @@ theorem IsLeftInjective.eq_zero_of_mul_eq_zero {κ n : Type*} [Fintype n] {M : �
 neighbourhoods and left and right injective link tensors at the target:
 `Σ_τ' Rk(g)_{ττ'} B(τ') = ρ(g)⁻¹ B(τ)` for a representation `ρ`, the `V_{e^t}` of the source.
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
-(lines 456–459), with the left and right injective (LRI) link tensors of the proof (lines
+(lines 446–459), with the left and right injective (LRI) link tensors of the proof (lines
 945–950).
 
 The far region is that of `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
@@ -371,7 +368,7 @@ theorem exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)
 neighbourhoods and left and right injective link tensors at the source:
 `Σ_τ' Lk(g)_{ττ'} B(τ') = B(τ) ρ(g)` for a representation `ρ`, the `V_{e^o}` of the source.
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
-(lines 456–459), with the left and right injective link tensors of the proof (lines 945–950).
+(lines 446–459), with the left and right injective link tensors of the proof (lines 945–950).
 
 The far region is that of `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
@@ -413,9 +410,7 @@ the converse of `LGT.PEPS.gaugeOp_gpeps` at one vertex. Source: arXiv:2410.18947
 at `v₀`, as in `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`; without it `eq:13` can fail for
 every choice of representations (`LGT.PEPS.FarRegion.not_forall_exists_gaugeAction`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
-
-**Local fix (nonzero state):** the state is assumed nonzero; for the zero state the invariance
-says nothing about the tensors. Same note. -/
+The state is assumed nonzero, as explained in the module docstring. -/
 theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)

@@ -47,12 +47,11 @@ charges `q mod N` tends to the `k`-th min–max value of `H_KS` on the `U(1)` se
 (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
 `LGT.ZNLimit.eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`).
 
-**Scope restriction (low spectrum as min–max values, finite lattice):** as in
-`LGTLean.Examples.ZNLimitSpectrum`, "tends to" is formalized as the convergence of eigenvalues to
+As in `LGTLean.Examples.ZNLimitSpectrum`, the statement is the convergence of eigenvalues to
 min–max values over finitely supported wave functions, on a finite lattice, with the scaling
 `λ = g² / δ²` and plaquette coupling `1 / g²`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
-Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–866 (`H_N`
+Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 856–868 (`H_N`
 "tends to" `eq:abKS` as `N → ∞`), line 726 (`eq:abKS`), lines 746–758 (the Gauss law of compact
 QED with static charges) and lines 871–884 (the `ℤ_N` Gauss law with static modular charges).
 
@@ -146,7 +145,7 @@ coupling `1 / g²`, for every `k` the `k`-th min–max value of `H_N + λ |E|` o
 states (`LGT.Compression.minMaxValue_eq_eigenvalues`), tends as `N → ∞` to the `k`-th min–max
 value of `H_KS` over the finitely supported wave functions of the `U(1)` sector `{l | div l = q}`.
 When the `U(1)` sector has at most `k` states, both values are eventually the infimum `0` over no
-trial spaces (`LGT.ZNLimit.eventually_encard_le`). Source: arXiv:1503.02312, lines 856–866,
+trial spaces (`LGT.ZNLimit.eventually_encard_le`). Source: arXiv:1503.02312, lines 856–868,
 line 726, lines 746–758 and 871–884. -/
 theorem tendsto_minMaxValue_hamiltonianZN_gauss {g : ℝ} (hg : g ≠ 0) (q : V → ℤ) (k : ℕ) :
     Tendsto (fun N : ℕ ↦ minMaxValue (hamiltonianZN Λ plaq N (coupling N g) (g ^ 2)⁻¹ +
@@ -177,7 +176,7 @@ theorem tendsto_minMaxValue_hamiltonianZN_gauss {g : ℝ} (hg : g ≠ 0) (q : V 
 every `ε > 0`, for all large `N` the `k`-th smallest eigenvalue of the compression of
 `H_N + λ |E|` to the `ℤ_N` sector `div l ≡ q (mod N)` (the index `n - 1 - k` in the decreasing
 order), when the sector has more than `k` states, lies within `ε` of the `k`-th min–max value of
-`H_KS` on the `U(1)` sector. Source: arXiv:1503.02312, lines 856–866 and 871–884. -/
+`H_KS` on the `U(1)` sector. Source: arXiv:1503.02312, lines 856–868 and 871–884. -/
 theorem eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt {g : ℝ} (hg : g ≠ 0) (q : V → ℤ)
     {k : ℕ} {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N in atTop, ∀ [NeZero N] (n : ℕ)

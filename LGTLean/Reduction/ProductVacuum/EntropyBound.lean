@@ -81,7 +81,8 @@ theorem sum_norm_le_siteNorm (T : Config X → ℂ) (e : E) :
 /-- **The decay of the dressing.** Let `lev` be a function of the sites that varies by at most one
 on the support of every term and vanishes at `e`. The sum of `|T(x)|` over the configurations
 excited at `e` and at a site of level at least `n` is at most `(1/(2k)) ρ^n`. -/
-theorem IsWeakPerturbationIn.sum_dressing_far_le (h : IsWeakPerturbationIn o 1 ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.sum_dressing_far_le
+    (h : IsWeakPerturbationIn (.trivial o) 1 ε S Φ.term Δ v k d)
     (hlev : IsLevel S lev) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) {c : ι → ℂ} (hc : ‖c‖ ≤ ρ) {e : E}
     (he : lev e = 0) (P : Finset (Config X))
     (hP : ∀ x ∈ P, x e ≠ o e ∧ ∃ e', x e' ≠ o e' ∧ n ≤ lev e') :
@@ -139,11 +140,12 @@ theorem IsWeakPerturbationIn.sum_dressing_far_le (h : IsWeakPerturbationIn o 1 �
 outside `A` has distance at least `m(e)` from `e ∈ A`, for some function that varies by at most one
 on every term. Then the entropy of the ground vector on `A` is at most `(2/k) Σ_{e ∈ A} ρ^{m(e)}`.
 -/
-theorem IsWeakPerturbationIn.regionEntropy_le_sum_pow (h : IsWeakPerturbationIn o 1 ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.regionEntropy_le_sum_pow
+    (h : IsWeakPerturbationIn (.trivial o) 1 ε S Φ.term Δ v k d)
     {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) {c : ι → ℂ} (hc : ‖c‖ ≤ ρ) {A : Finset E} {m : E → ℕ}
     (hm : ∀ e ∈ A, ∃ lev : E → ℕ, IsLevel S lev ∧ lev e = 0 ∧ ∀ e' ∉ A, m e ≤ lev e')
     {χ : EuclideanSpace ℂ (Config X)} (hχ : ‖χ‖ = 1) {r : ℂ}
-    (hr : ∀ x, χ x = r * NormedSpace.exp (creation o (dressing o ε Φ c)) (ket o) x) :
+    (hr : ∀ x, χ x = r * NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o) x) :
     regionEntropy χ A ≤ renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ∧
       renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ≤
         2 / k * ∑ e ∈ A, ρ ^ m e := by
@@ -380,11 +382,12 @@ Let every site be in a common term with at most `D` sites, itself included, and 
 at most `ρ` with `ρ D < 1`. Then the entropy of the ground vector on every set `A` of sites is at
 most `2 ρ / (k (1 - ρ D))` times the number of sites of `A` in a common term with a site outside.
 The bound holds for the Rényi entropy of order `1/2`, hence for the von Neumann entropy. -/
-theorem IsWeakPerturbationIn.regionEntropy_le_boundary (h : IsWeakPerturbationIn o 1 ε Φ Δ v k d)
+theorem IsWeakPerturbationIn.regionEntropy_le_boundary
+    (h : IsWeakPerturbationIn (.trivial o) 1 ε S Φ.term Δ v k d)
     {D : ℕ} (hD : ∀ e, (Finset.univ.filter fun e' ↦ ∃ i, e ∈ S i ∧ e' ∈ S i).card ≤ D)
     {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1) (hρD : ρ * D < 1) {c : ι → ℂ} (hc : ‖c‖ ≤ ρ)
     (A : Finset E) {χ : EuclideanSpace ℂ (Config X)} (hχ : ‖χ‖ = 1) {r : ℂ}
-    (hr : ∀ x, χ x = r * NormedSpace.exp (creation o (dressing o ε Φ c)) (ket o) x) :
+    (hr : ∀ x, χ x = r * NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o) x) :
     regionEntropy χ A ≤ renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ∧
       renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ≤
         2 * ρ / (k * (1 - ρ * D)) * (termBoundary S A).card := by
@@ -454,7 +457,7 @@ theorem IsWeakPerturbation.exists_areaLaw (h : IsWeakPerturbation o ε Φ Δ v k
   have hD := (hT.isDressing (hwi.withCouplings (hc.trans hρ.le))).isDressedVacuum
   rw [hΦ] at hD
   obtain ⟨hgap, hspan⟩ := hD.isGapped hH
-  set f := NormedSpace.exp (creation o (dressing o ε Φ' fun _ ↦ (ρ : ℂ))) (ket o) with hf
+  set f := NormedSpace.exp (creation (.trivial o) (dressing o ε Φ' fun _ ↦ (ρ : ℂ))) (ket o) with hf
   have hf0 : ‖WithLp.toLp 2 (WithLp.ofLp f)‖ ≠ 0 := norm_ne_zero_iff.2 fun h0 ↦
     hD.ne_zero ((WithLp.toLp_eq_zero 2).1 h0)
   have hr0 : ((‖WithLp.toLp 2 (WithLp.ofLp f)‖⁻¹ : ℝ) : ℂ) ≠ 0 :=

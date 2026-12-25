@@ -3,22 +3,19 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.KatoRellich
-import LGTLean.Net.ProductFormula.GeneratorGraph
+import LGTLean.Net.StoneTheorem
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
-# The self-adjoint generator of a unitary group
+# The resolvent of a unitary group as a Laplace transform
 
-Let `V t` be a strongly continuous unitary group on a Hilbert space (`ManyBody.UnitaryFlow`). There
-is a self-adjoint operator `A` with `V t = e^{-itA}`: the operator with the graph
-`{(x, y) | d/dt V t x = -i y at t = 0}` (`ManyBody.UnitaryFlow.generator`) is densely defined and
-self-adjoint (`ManyBody.UnitaryFlow.isSelfAdjoint_generator`). This is the theorem of Stone.
+Let `V t = e^{-itA}` be a strongly continuous unitary group on a Hilbert space with the self-adjoint
+generator `A` (`ManyBody.UnitaryFlow.generator`). For `Re z > 0` the vector
+`R_z y = ∫_0^∞ e^{-zt} V t y dt` (`ManyBody.UnitaryFlow.laplace`) is in the domain of `A`, and
 
-*Proof.* For `Re z > 0` the vector `R_z y = ∫_0^∞ e^{-zt} V t y dt`
-(`ManyBody.UnitaryFlow.laplace`) is in the domain of `A`, and `(z + iA) R_z y = y`
-(`ManyBody.UnitaryFlow.laplace_mem_graph`). With the reversed group `V (-t)` it follows that `A + i`
-and `A - i` are onto. As `A` is symmetric, it is self-adjoint.
+* `(z + iA) R_z y = y` (`ManyBody.UnitaryFlow.laplace_mem_graph`);
+* `R_z (z + iA) x = x` for `x` in the domain (`ManyBody.UnitaryFlow.laplace_apply_of_mem_graph`);
+* `Re z ‖R_z y‖ ≤ ‖y‖` (`ManyBody.UnitaryFlow.norm_laplace_le`).
 
 This file mentions no gauge theory and belongs in QICLean.
 -/
@@ -34,71 +31,23 @@ namespace UnitaryFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (V : UnitaryFlow E)
 
-/-! ### The generator -/
-
-/-- The pairs `(x, y)` with `d/dt V t x = -i y` at `t = 0`. -/
-def hamiltonianGraph : Submodule ℂ (E × E) :=
-  V.generatorGraph.comap (LinearMap.id.prodMap (-Complex.I • LinearMap.id))
-
-variable {V} in
-theorem mem_hamiltonianGraph {x y : E} :
-    (x, y) ∈ V.hamiltonianGraph ↔ (x, -Complex.I • y) ∈ V.generatorGraph := Iff.rfl
-
-/-- **The generator** `A` of the unitary group `V t = e^{-itA}`. -/
-def generator : E →ₗ.[ℂ] E := V.hamiltonianGraph.toLinearPMap
+/-! ### The graph of the generator -/
 
 variable {V}
 
-theorem mem_generator_graph {x y : E} :
-    (x, y) ∈ V.generator.graph ↔ (x, -Complex.I • y) ∈ V.generatorGraph := by
-  rw [generator, Submodule.toLinearPMap_graph_eq]
-  · rfl
-  · rintro ⟨x, y⟩ hxy (rfl : x = 0)
-    have h1 := snd_eq_of_mem (mem_hamiltonianGraph.1 hxy) V.generatorGraph.zero_mem
-    exact (smul_eq_zero.1 h1).resolve_left (neg_ne_zero.2 Complex.I_ne_zero)
-
 theorem mem_generator_graph' {x v : E} (h : (x, v) ∈ V.generatorGraph) :
-    (x, Complex.I • v) ∈ V.generator.graph := by
-  rw [mem_generator_graph, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul]
-  exact h
+    (x, Complex.I • v) ∈ V.generator.graph :=
+  V.mem_generatorGraph_iff_generator.1 h
 
 /-- **The generator is symmetric.** -/
 theorem inner_comm_of_mem_graph {x y a b : E} (h : (x, y) ∈ V.generator.graph)
-    (h' : (a, b) ∈ V.generator.graph) : ⟪b, x⟫_ℂ = ⟪a, y⟫_ℂ := by
-  have h1 := (V.mem_generatorGraph.1 (mem_generator_graph.1 h'))
-  have h2 := (V.mem_generatorGraph.1 (mem_generator_graph.1 h))
-  have h3 := h1.inner ℂ h2
-  simp only [LinearIsometry.inner_map_map, UnitaryFlow.map_zero] at h3
-  have h4 := h3.unique (hasDerivAt_const (0 : ℝ) ⟪a, x⟫_ℂ)
-  simp only [inner_smul_left, inner_smul_right, map_neg, Complex.conj_I] at h4
-  have h5 : Complex.I * (⟪b, x⟫_ℂ - ⟪a, y⟫_ℂ) = 0 := by linear_combination h4
-  exact sub_eq_zero.1 ((mul_eq_zero.1 h5).resolve_left Complex.I_ne_zero)
+    (h' : (a, b) ∈ V.generator.graph) : ⟪b, x⟫_ℂ = ⟪a, y⟫_ℂ :=
+  V.inner_generator h' h
 
 theorem im_inner_eq_zero {x y : E} (h : (x, y) ∈ V.generator.graph) : (⟪x, y⟫_ℂ).im = 0 := by
   have h1 := congrArg Complex.im (inner_comm_of_mem_graph h h)
   rw [← inner_conj_symm, Complex.conj_im] at h1
   linarith
-
-variable (V) in
-/-- The group `V (-t)`. -/
-def reverse : UnitaryFlow E where
-  toFun t := V (-t)
-  map_zero' x := by rw [neg_zero, V.map_zero]
-  map_add' s t x := by rw [neg_add, V.map_add]
-  continuous' x := (V.continuous x).comp continuous_neg
-
-theorem reverse_apply (t : ℝ) (x : E) : V.reverse t x = V (-t) x := rfl
-
-theorem mem_generatorGraph_reverse {x v : E} :
-    (x, v) ∈ V.reverse.generatorGraph ↔ (x, -v) ∈ V.generatorGraph := by
-  rw [mem_generatorGraph, mem_generatorGraph]
-  constructor
-  · intro h
-    have h1 := HasDerivAt.scomp_of_eq (h := fun t : ℝ ↦ -t) (0 : ℝ) h (hasDerivAt_neg 0) (by simp)
-    simpa [Function.comp_def, reverse_apply] using h1
-  · intro h
-    have h1 := HasDerivAt.scomp_of_eq (h := fun t : ℝ ↦ -t) (0 : ℝ) h (hasDerivAt_neg 0) (by simp)
-    simpa [Function.comp_def, reverse_apply] using h1
 
 /-! ### The resolvent -/
 
@@ -220,44 +169,6 @@ theorem continuous_laplace {z : ℂ} (hz : 0 < z.re) : Continuous (V.laplace z) 
   refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun x ↦ ?_) h1
   rw [← laplace_sub hz, inv_mul_eq_div, le_div_iff₀ hz, mul_comm]
   exact norm_laplace_le hz _
-
-/-! ### The theorem of Stone -/
-
-variable (V) in
-/-- The generator is densely defined. -/
-theorem dense_domain_generator : Dense (V.generator.domain : Set E) := by
-  have h : V.generator.domain.topologicalClosure = ⊤ := by
-    rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
-    intro v hv
-    have h1 := laplace_mem_graph (V := V) (z := 1) (by simp) v
-    set x := V.laplace 1 v with hx
-    have h2 := inner_comm_of_mem_graph h1 h1
-    have h3 : ⟪x, v⟫_ℂ = 0 := hv x (LinearPMap.mem_domain_of_mem_graph h1)
-    have h4 : ⟪v, x⟫_ℂ = 0 := by rw [← inner_conj_symm, h3, map_zero]
-    simp only [one_smul, inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right, h3,
-      h4, Complex.conj_I, sub_zero] at h2
-    have h5 : (2 * Complex.I) * ⟪x, x⟫_ℂ = 0 := by linear_combination -h2
-    have h6 : x = 0 := inner_self_eq_zero.1 ((mul_eq_zero.1 h5).resolve_left (by simp))
-    rw [h6] at h1
-    have h7 := (V.generator).graph_fst_eq_zero_snd h1 rfl
-    simpa using h7
-  exact Submodule.dense_iff_topologicalClosure_eq_top.2 h
-
-variable (V) in
-/-- **Stone's theorem**: a strongly continuous unitary group has a self-adjoint generator. -/
-theorem isSelfAdjoint_generator : IsSelfAdjoint V.generator := by
-  refine isSelfAdjoint_of_surjective (μ := 1) V.dense_domain_generator
-    (fun x y a b h h' ↦ inner_comm_of_mem_graph h h') (fun w ↦ ?_) fun w ↦ ?_
-  · -- `(1 - iA) x = -i w` from the reversed group
-    have h1 := laplace_mem_generatorGraph (V := V.reverse) (z := 1) (by simp) (-Complex.I • w)
-    rw [mem_generatorGraph_reverse] at h1
-    refine ⟨_, _, mem_generator_graph' h1, ?_⟩
-    simp only [smul_neg, smul_sub, one_smul, smul_smul, Complex.ofReal_one, one_mul, mul_neg,
-      Complex.I_mul_I]
-    module
-  · refine ⟨_, _, laplace_mem_graph (V := V) (z := 1) (by simp) (Complex.I • w), ?_⟩
-    simp only [smul_sub, one_smul, smul_smul, Complex.ofReal_one, one_mul, Complex.I_mul_I]
-    module
 
 end UnitaryFlow
 

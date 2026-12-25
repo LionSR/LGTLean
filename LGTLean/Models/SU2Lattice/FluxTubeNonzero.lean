@@ -33,14 +33,11 @@ For the string, the functional at `x` and at `y` reads the singly occupied compo
 term `a = b = 0` of the sum over colours.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1086–1157: the strong-coupling vacuum,
-the excited loop (lines 1127–1131), the flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'} |Ω⟩` (lines
-1131–1137) and the string `ψ†_n Π U ψ_{n+R}` of footnote lines 1141–1145. The review does not
+the excited loop (lines 1131–1132), the flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'} |Ω⟩` (lines
+1131–1140) and the string `ψ†_n Π U ψ_{n+R}` of footnote lines 1141–1145. The review does not
 state that these states are nonzero; it takes them as the eigenstates of the strong-coupling limit.
 
-**Scope restriction (normalization and basis):** as in `FluxTube.lean`, the link variable is
-that of `LGT.SU2Irreps.normCoupling`, equal to that of the sources up to a nonzero factor on
-every pair of blocks and a change of basis on every block; nonvanishing is insensitive to both.
-See `docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in `FluxTube.lean`.
 
 ## Main definitions
 
@@ -94,7 +91,8 @@ theorem U_linkVacuum (a b : Fin 2) :
   rw [RepBasis.Coupling.U, RepBasis.blockOp_single_apply,
     ite_eq_left (by simp [coupling])] at h
   refine DFinsupp.ext fun K ↦ ?_
-  rw [linkVacuum, RepBasis.Coupling.U, RepBasis.blockOp_single_apply, normCoupling_nbr]
+  rw [linkVacuum, LGT.RepBasis.linkVacuum, RepBasis.Coupling.U,
+    RepBasis.blockOp_single_apply, normCoupling_nbr]
   rcases K with _ | _ | K
   · simp [normCoupling_φ_zero_zero]
   · rw [ite_eq_left (by simp), normCoupling_φ, normCoupling_ψ, DFinsupp.single_eq_same,
@@ -126,7 +124,7 @@ def linkFunctional (X : Matrix (Fin 2) (Fin 2) ℂ) :
 
 theorem linkFunctional_linkVacuum (X : Matrix (Fin 2) (Fin 2) ℂ) :
     linkFunctional X linkVacuum = 1 := by
-  simp [linkFunctional, linkVacuum]
+  simp [linkFunctional, LGT.RepBasis.linkVacuum]
 
 theorem linkFunctional_single_one (X : Matrix (Fin 2) (Fin 2) ℂ) (j l : Fin 2) :
     linkFunctional X (DFinsupp.single 1 (pairWeight 0 • Matrix.single j l (1 : ℂ))) =
@@ -196,7 +194,8 @@ theorem tensorFunctional_wilsonLine_vacuum (g : V → Module.Dual ℂ SU2Fermion
     tensorFunctional g (fun _ : E ↦ linkFunctional 1)
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLine p i j (vacuum φ)) =
       (∏ v, g v (φ v)) * pairWeight 0 ^ p.length * (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := by
-  rw [vacuum, RepBasis.system, GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
+  rw [vacuum, LGT.RepBasis.vacuum, RepBasis.system,
+    GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
     Lattice.Path.transport_eq_pow (c := pairWeight 0 • 1) p fun e _ ↦ ?_]
   · simp [linkFunctional_linkVacuum, smul_pow, mul_assoc]
   · simp only [RepBasis.Coupling.gaugeLink, Matrix.of_apply]
@@ -224,7 +223,7 @@ omit [Fintype V] [Fintype E] in
 either direction, and a matter state with nonzero factors, every entry `W(p)_{ij} |Ω_φ⟩` of the
 Wilson line applied to the state without flux is nonzero. The product functional that sees it is
 `Ψ ↦ Ψ_{0,00} + Tr Ψ_1` on every link but one link `e₀` of the path, and
-`Ψ ↦ Ψ_{0,00} + Σ_{ab} (Ψ_1)_{ab}` on `e₀`. Source: arXiv:1503.02312v2, lines 1131–1137, the flux
+`Ψ ↦ Ψ_{0,00} + Σ_{ab} (Ψ_1)_{ab}` on `e₀`. Source: arXiv:1503.02312v2, lines 1131–1140, the flux
 tube `|R_{0,mm'}⟩ = (Π U)_{mm'} |Ω⟩`. -/
 theorem wilsonLine_vacuum_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x y)
     (hp : p.links.card = p.length) (hlen : p.length ≠ 0) (i j : Fin 2) {φ : V → SU2Fermion.Site}
@@ -238,7 +237,8 @@ theorem wilsonLine_vacuum_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x
     fun e ↦ linkFunctional (if e = e₀ then allOnes else 1)
   intro h
   have h' := congrArg (tensorFunctional g f) h
-  rw [vacuum, RepBasis.system, GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
+  rw [vacuum, LGT.RepBasis.vacuum, RepBasis.system,
+    GaugeSystem.tensorFunctional_wilsonLine _ _ _ g φ _ p hp,
     map_zero] at h'
   refine mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun v _ ↦ hg v)
     (Finset.prod_ne_zero_iff.mpr fun e _ ↦ by simp [f, linkFunctional_linkVacuum]))
@@ -259,7 +259,7 @@ theorem wilsonLine_vacuum_ne_zero [Finite V] [Finite E] {x y : V} (p : Λ.Path x
 omit [Fintype V] [Fintype E] in
 /-- **The excited loop is nonzero.** For a closed path that follows no link twice and a matter
 state with nonzero factors, the Wilson loop applied to the state without flux is nonzero.
-Source: arXiv:1503.02312v2, lines 1127–1131. -/
+Source: arXiv:1503.02312v2, lines 1131–1132. -/
 theorem wilsonLoop_vacuum_ne_zero [Finite V] [Finite E] {x : V} (p : Λ.Path x x)
     (hp : p.links.card = p.length) {φ : V → SU2Fermion.Site} (hφ : ∀ v, φ v ≠ 0) :
     (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ) ≠ 0 := by
@@ -284,7 +284,10 @@ theorem hasEigenvector_electric_vacuum [Finite V] (g2 : ℂ) {φ : V → SU2Ferm
     Module.End.HasEigenvector ((RepBasis.system D (normCoupling D hD) Λ).electric
       (fun _ ↦ LGT.RepBasis.electric (casimir g2))) 0 (vacuum φ) := by
   have := Fintype.ofFinite V
-  exact ⟨Module.End.mem_eigenspace_iff.mpr (by rw [electric_vacuum, zero_smul]),
+  exact ⟨Module.End.mem_eigenspace_iff.mpr (by
+      rw [zero_smul]
+      exact LGT.RepBasis.electric_vacuum (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
+        (casimir_zero g2) φ),
     tprod_tmul_tprod_ne_zero hφ fun _ ↦ linkVacuum_ne_zero⟩
 
 omit [Fintype V] in
@@ -309,7 +312,7 @@ omit [Fintype V] in
 /-- **The excited loop is an eigenvector of `H_E`.** For a closed path that follows no link
 twice and a matter state with nonzero factors, the Wilson loop applied to the state without flux
 is a nonzero eigenvector of the electric term with eigenvalue `(g²/2) · (3/4) · |p|`. Source:
-arXiv:1503.02312v2, lines 1127–1131. -/
+arXiv:1503.02312v2, lines 1131–1132. -/
 theorem hasEigenvector_electric_wilsonLoop_vacuum [Finite V] (g2 : ℂ) {x : V} (p : Λ.Path x x)
     (hp : p.links.card = p.length) {φ : V → SU2Fermion.Site} (hφ : ∀ v, φ v ≠ 0) :
     Module.End.HasEigenvector ((RepBasis.system D (normCoupling D hD) Λ).electric
@@ -322,7 +325,7 @@ theorem hasEigenvector_electric_wilsonLoop_vacuum [Finite V] (g2 : ℂ) {x : V} 
 /-- **The excited plaquette is an eigenvector of `H_E`.** On the square lattice of a rectangle,
 for a matter state with nonzero factors, the Wilson loop of a plaquette applied to the state
 without flux is a nonzero eigenvector of the electric term with eigenvalue
-`4 · (g²/2) · (3/4)`. Source: arXiv:1503.02312v2, lines 1127–1131. -/
+`4 · (g²/2) · (3/4)`. Source: arXiv:1503.02312v2, lines 1131–1132. -/
 theorem hasEigenvector_electric_rectanglePlaquette_vacuum (g2 : ℂ) {m n : ℕ}
     (q : Fin m × Fin n) {φ : Fin (m + 1) × Fin (n + 1) → SU2Fermion.Site} (hφ : ∀ v, φ v ≠ 0) :
     Module.End.HasEigenvector
@@ -374,7 +377,8 @@ theorem jwAnnihilation_vacuum {φ : V → SU2Fermion.Site}
     (RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation τ y b (vacuum φ) =
       vacuum (Function.update φ y (FermionFock.c b (φ y))) := by
   rw [GaugeSystem.jwAnnihilation, mul_apply_eq_comp, GaugeSystem.annihilation,
-    Function.comp_apply, vacuum, vacuum, RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
+    Function.comp_apply, vacuum, vacuum, LGT.RepBasis.vacuum, LGT.RepBasis.vacuum,
+    RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
     GaugeSystem.jwString, GaugeSystem.jwStringOn]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod]
   congr 2
@@ -412,7 +416,7 @@ omit [Fintype E] in
 a nonzero empty component at `x` and a nonzero doubly occupied component at `y ≠ x`. For a path
 from `x` to `y` that follows no link twice, the gauge-invariant string `ψ†_x W(p) ψ_y |Ω_φ⟩` is
 nonzero. Source: arXiv:1503.02312v2, footnote lines 1141–1145; for the Dirac sea, lines
-973–977. -/
+973–978. -/
 theorem fermionHopping_vacuum_ne_zero [Finite E] {x y : V} (p : Λ.Path x y)
     (hp : p.links.card = p.length) (hxy : x ≠ y) {φ : V → SU2Fermion.Site} (hφ : ∀ v, φ v ≠ 0)
     (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (hx : siteBasis.repr (φ x) (.inl ()) ≠ 0)
@@ -455,7 +459,7 @@ matter factor be a nonzero even eigenvector of the fermion number, `n φ_v = k_v
 `x` and doubly occupied at `y ≠ x`, as in the Dirac sea. For a path from `x` to `y` that follows
 distinct links forwards, `ψ†_x W(p) ψ_y |Ω_φ⟩` is a nonzero eigenvector of `Σ_v m_v n_v + H_E`
 with eigenvalue `Σ_v m_v k_v + (m_x - m_y) + (g²/2) · (3/4) · |p|`. Source: arXiv:1503.02312v2,
-footnote lines 1141–1145, lines 1150–1157 and 973–977. -/
+footnote lines 1141–1145, lines 1150–1157 and 973–978. -/
 theorem hasEigenvector_strongCoupling_fermionHopping_vacuum (g2 : ℂ) (m : V → ℂ) {x y : V}
     (p : Λ.Path x y) (hp : p.IsForwardSimple) (hxy : x ≠ y) {φ : V → SU2Fermion.Site}
     {k : V → ℂ} (hk : ∀ v, siteNumber (φ v) = k v • φ v) (hφ : ∀ v, φ v ≠ 0)

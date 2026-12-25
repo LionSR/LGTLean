@@ -52,6 +52,8 @@ namespace LGT
 
 namespace ProductVacuum
 
+open ExchangeFactor
+
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {o : Config X} {ι : Type*} {S : ι → Finset E}
 
@@ -80,9 +82,11 @@ theorem conjExp_smul {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] (a V : A) 
   simp [conjExp]
 
 /-- Couplings of absolute value at most one keep the perturbation weak. -/
-theorem IsWeakPerturbationIn.withCouplings (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ}
-    (hc : ‖c‖ ≤ 1) : IsWeakPerturbationIn o p ε (coupled Φ c) Δ v k d where
+theorem IsWeakPerturbationIn.withCouplings
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ} (hc : ‖c‖ ≤ 1) :
+    IsWeakPerturbationIn (.trivial o) p ε S (coupled Φ c).term Δ v k d where
   toIsWeakCoupling := h.toIsWeakCoupling
+  isLocal i := isLocal_of_mem_supportedOperators ((coupled Φ c).mem i)
   term_le i f := by
     rw [coupled_term, Matrix.smul_mulVec, blockNorm_smul]
     exact (mul_le_of_le_one_left (blockNorm_nonneg p o _) ((norm_le_pi_norm c i).trans hc)).trans
@@ -90,15 +94,16 @@ theorem IsWeakPerturbationIn.withCouplings (h : IsWeakPerturbationIn o p ε Φ �
 
 /-- The cluster map with couplings is linear in the couplings. -/
 theorem clusterStep_coupled (Φ : Interaction X S) (c : ι → ℂ) (T : Config X → ℂ) (x : Config X) :
-    clusterStep o ε (coupled Φ c) T x =
-      -(∑ i, c i * conjExp (creation o T) (ofMatrix (Φ.term i)) (ket o) x) / (energy ε x : ℂ) := by
-  rw [clusterStep, Interaction.hamiltonian, ofMatrix_sum, conjExp_sum]
+    clusterStep ε (.trivial o) (coupled Φ c).term T x =
+      -(∑ i, c i * conjExp (creation (.trivial o) T) (ofMatrix (Φ.term i)) (ket o) x) /
+        (energy ε x : ℂ) := by
+  rw [clusterStep, ofMatrix_sum, conjExp_sum]
   simp [ofMatrix_smul, conjExp_smul, sum_apply]
 
 /-! ### Differentiability in finite dimension -/
 
 theorem differentiable_creation (o : Config X) :
-    Differentiable ℂ (creation o) := by
+    Differentiable ℂ (creation (.trivial o)) := by
   unfold creation
   fun_prop
 
@@ -111,12 +116,13 @@ theorem differentiable_apply_apply (f : L1 (Config X)) (x : Config X) :
 
 variable (o ε) in
 /-- The cluster map is smooth. -/
-theorem contDiff_clusterStep (Ψ : Interaction X S) : ContDiff ℂ 1 (clusterStep o ε Ψ) := by
+theorem contDiff_clusterStep (Ψ : Interaction X S) :
+    ContDiff ℂ 1 (clusterStep ε (.trivial o) Ψ.term) := by
   refine contDiff_pi.2 fun x ↦ ?_
-  have h1 : ContDiff ℂ 1 (creation o) := by
+  have h1 : ContDiff ℂ 1 (creation (.trivial o)) := by
     unfold creation
     fun_prop
-  have h2 : ContDiff ℂ 1 fun T ↦ conjExp (creation o T) (ofMatrix Ψ.hamiltonian) := by
+  have h2 : ContDiff ℂ 1 fun T ↦ conjExp (creation (.trivial o) T) (ofMatrix Ψ.hamiltonian) := by
     have h : ContDiff ℂ 1 (NormedSpace.exp : (L1 (Config X) →L[ℂ] L1 (Config X)) → _) :=
       contDiff_iff_contDiffAt.2 fun x ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) x).contDiffAt
     exact ((h.comp h1.neg).mul contDiff_const).mul (h.comp h1)
@@ -127,8 +133,8 @@ theorem contDiff_clusterStep (Ψ : Interaction X S) : ContDiff ℂ 1 (clusterSte
 
 /-- The cluster map is the combination, with the couplings, of the cluster maps of the terms. -/
 theorem clusterStep_coupled_eq_sum [DecidableEq ι] (c : ι → ℂ) (T : Config X → ℂ) :
-    clusterStep o ε (coupled Φ c) T =
-      ∑ i, c i • clusterStep o ε (coupled Φ (Pi.single i 1)) T := by
+    clusterStep ε (.trivial o) (coupled Φ c).term T =
+      ∑ i, c i • clusterStep ε (.trivial o) (coupled Φ (Pi.single i 1)).term T := by
   funext x
   simp only [clusterStep_coupled, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [neg_div, Finset.sum_div, ← Finset.sum_neg_distrib]
@@ -141,7 +147,7 @@ theorem clusterStep_coupled_eq_sum [DecidableEq ι] (c : ι → ℂ) (T : Config
 variable (o ε Φ) in
 /-- The iterates of the cluster map with the couplings `c`, from zero. -/
 def clusterIterate (n : ℕ) (c : ι → ℂ) : Config X → ℂ :=
-  (clusterStep o ε (coupled Φ c))^[n] 0
+  (clusterStep ε (.trivial o) (coupled Φ c).term)^[n] 0
 
 @[simp]
 theorem clusterIterate_zero (c : ι → ℂ) : clusterIterate o ε Φ 0 c = 0 :=
@@ -149,7 +155,7 @@ theorem clusterIterate_zero (c : ι → ℂ) : clusterIterate o ε Φ 0 c = 0 :=
 
 theorem clusterIterate_succ (n : ℕ) (c : ι → ℂ) :
     clusterIterate o ε Φ (n + 1) c =
-      clusterStep o ε (coupled Φ c) (clusterIterate o ε Φ n c) :=
+      clusterStep ε (.trivial o) (coupled Φ c).term (clusterIterate o ε Φ n c) :=
   Function.iterate_succ_apply' _ _ _
 
 theorem clusterIterate_couplings_zero (n : ℕ) : clusterIterate o ε Φ n 0 = 0 := by
@@ -165,8 +171,8 @@ theorem differentiable_clusterIterate (n : ℕ) : Differentiable ℂ (clusterIte
   | zero => exact differentiable_const 0
   | succ n ih =>
     classical
-    have h1 : clusterIterate o ε Φ (n + 1) = fun c ↦
-        ∑ i, c i • clusterStep o ε (coupled Φ (Pi.single i 1)) (clusterIterate o ε Φ n c) :=
+    have h1 : clusterIterate o ε Φ (n + 1) = fun c ↦ ∑ i, c i •
+        clusterStep ε (.trivial o) (coupled Φ (Pi.single i 1)).term (clusterIterate o ε Φ n c) :=
       funext fun c ↦ (clusterIterate_succ n c).trans (clusterStep_coupled_eq_sum c _)
     rw [h1]
     refine Differentiable.fun_sum fun i _ ↦ ?_
@@ -181,7 +187,8 @@ def dressing (c : ι → ℂ) : Config X → ℂ :=
 namespace IsWeakPerturbationIn
 
 /-- The iterates stay in the ball of the cluster equation and have no vacuum component. -/
-theorem clusterIterate_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ ≤ 1)
+theorem clusterIterate_mem (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
+    (hc : ‖c‖ ≤ 1)
     (n : ℕ) : clusterIterate o ε Φ n c o = 0 ∧
       ∀ e, siteNorm o p (clusterIterate o ε Φ n c) e ≤ 1 / (2 * k) := by
   induction n with
@@ -194,7 +201,7 @@ theorem clusterIterate_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι
   | succ n ih =>
     rw [clusterIterate_succ]
     exact ⟨by simp [clusterStep, h.energy_eq_zero],
-      (h.withCouplings hc).siteNorm_clusterStep_le ih.2⟩
+      (h.withCouplings hc).siteNorm_clusterStep_le (isCentralFun_trivial _) ih.2⟩
 
 omit [Fintype ι] in
 /-- A function without vacuum component in the ball of the cluster equation is bounded by
@@ -231,8 +238,9 @@ theorem _root_.LGT.ProductVacuum.isBigO_clusterIterate_succ_sub (n : ℕ) :
   | succ n ih =>
     -- The cluster map of one coupling, locally Lipschitz in the unknown.
     set g : ι → (Config X → ℂ) → Config X → ℂ := fun i T ↦
-      clusterStep o ε (coupled Φ (Pi.single i 1)) T with hg
-    have hlin : ∀ (c : ι → ℂ) T, clusterStep o ε (coupled Φ c) T = ∑ i, c i • g i T :=
+      clusterStep ε (.trivial o) (coupled Φ (Pi.single i 1)).term T with hg
+    have hlin : ∀ (c : ι → ℂ) T,
+        clusterStep ε (.trivial o) (coupled Φ c).term T = ∑ i, c i • g i T :=
       clusterStep_coupled_eq_sum
     have hgd : ∀ i, ContDiffAt ℂ 1 (g i) 0 := fun i ↦
       (contDiff_clusterStep o ε (coupled Φ (Pi.single i 1))).contDiffAt
@@ -259,7 +267,8 @@ theorem _root_.LGT.ProductVacuum.isBigO_clusterIterate_succ_sub (n : ℕ) :
 
 /-- **The rate of the iteration**: `|T_{n+1} - T_n| ≤ (1/k) ‖c‖^{n+1}`, by the Schwarz lemma of
 order `n + 1`. -/
-theorem norm_clusterIterate_succ_sub_le (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ}
+theorem norm_clusterIterate_succ_sub_le (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c : ι → ℂ}
     (hc : ‖c‖ < 1) (n : ℕ) :
     ‖clusterIterate o ε Φ (n + 1) c - clusterIterate o ε Φ n c‖ ≤ 1 / k * ‖c‖ ^ (n + 1) := by
   have hb : ∀ m, ∀ c ∈ ball (0 : ι → ℂ) 1, ‖clusterIterate o ε Φ m c‖ ≤ 1 / (2 * k) :=
@@ -290,7 +299,8 @@ private theorem sum_range_eq (N : ℕ) (c : ι → ℂ) :
   rw [Finset.sum_range_sub fun n ↦ clusterIterate o ε Φ n c, clusterIterate_zero, sub_zero]
 
 /-- The iterates converge uniformly for couplings of absolute value at most `ρ < 1`. -/
-theorem tendstoUniformlyOn_clusterIterate (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {ρ : ℝ}
+theorem tendstoUniformlyOn_clusterIterate
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {ρ : ℝ}
     (hρ : ρ < 1) : TendstoUniformlyOn (clusterIterate o ε Φ) (dressing o ε Φ) atTop
       (closedBall (0 : ι → ℂ) ρ) := by
   rcases lt_or_ge ρ 0 with h0 | h0
@@ -307,13 +317,15 @@ theorem tendstoUniformlyOn_clusterIterate (h : IsWeakPerturbationIn o p ε Φ Δ
   simp only [sum_range_eq] at h1
   exact h1
 
-theorem tendsto_clusterIterate (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ}
+theorem tendsto_clusterIterate (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c : ι → ℂ}
     (hc : ‖c‖ < 1) :
     Tendsto (fun n ↦ clusterIterate o ε Φ n c) atTop (𝓝 (dressing o ε Φ c)) :=
   (h.tendstoUniformlyOn_clusterIterate hc).tendsto_at (mem_closedBall_zero_iff.2 le_rfl)
 
 /-- The dressing has no vacuum component and lies in the ball of the cluster equation. -/
-theorem dressing_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1) :
+theorem dressing_mem (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
+    (hc : ‖c‖ < 1) :
     dressing o ε Φ c o = 0 ∧ ∀ e, siteNorm o p (dressing o ε Φ c) e ≤ 1 / (2 * k) := by
   have ht := h.tendsto_clusterIterate hc
   refine ⟨tendsto_nhds_unique ((tendsto_pi_nhds.1 ht) o) (by
@@ -325,26 +337,31 @@ theorem dressing_mem (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → �
     (Eventually.of_forall fun n ↦ (h.clusterIterate_mem hc.le n).2 e)
 
 /-- **The dressing solves the cluster equation.** -/
-theorem dressing_eq (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1) :
-    clusterStep o ε (coupled Φ c) (dressing o ε Φ c) = dressing o ε Φ c := by
+theorem dressing_eq (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
+    (hc : ‖c‖ < 1) :
+    clusterStep ε (.trivial o) (coupled Φ c).term (dressing o ε Φ c) = dressing o ε Φ c := by
   have ht := h.tendsto_clusterIterate hc
-  refine tendsto_nhds_unique (((continuous_clusterStep o ε (coupled Φ c)).tendsto _).comp ht) ?_
+  refine tendsto_nhds_unique
+    (((continuous_clusterStep ε (.trivial o) (coupled Φ c).term).tendsto _).comp ht) ?_
   have h1 := ht.comp (tendsto_add_atTop_nat 1)
   refine h1.congr fun n ↦ ?_
   simp [clusterIterate_succ]
 
 /-- The cluster equation of the dressing, multiplied by the energy. -/
-theorem energy_mul_dressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1)
+theorem energy_mul_dressing (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
+    (hc : ‖c‖ < 1)
     {x : Config X} (hx : x ≠ o) : (energy ε x : ℂ) * dressing o ε Φ c x =
-      -(conjExp (creation o (dressing o ε Φ c)) (ofMatrix (coupled Φ c).hamiltonian)
+      -(conjExp (creation (.trivial o) (dressing o ε Φ c)) (ofMatrix (coupled Φ c).hamiltonian)
         (ket o) x) := by
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
   conv_lhs => rw [← h.dressing_eq hc, clusterStep]
   field_simp
+  rfl
 
 /-- **The dressing is analytic in the couplings**: along every analytic family of couplings of
 absolute value less than one it is analytic. -/
-theorem differentiableOn_dressing (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {U : Set ℂ}
+theorem differentiableOn_dressing (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {U : Set ℂ}
     (hU : IsOpen U) {γ : ℂ → ι → ℂ} (hγ : DifferentiableOn ℂ γ U) (hγ1 : ∀ z ∈ U, ‖γ z‖ < 1) :
     DifferentiableOn ℂ (fun z ↦ dressing o ε Φ (γ z)) U := by
   have hF : ∀ n, DifferentiableOn ℂ (fun z ↦ clusterIterate o ε Φ n (γ z)) U := fun n ↦

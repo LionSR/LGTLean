@@ -31,7 +31,7 @@ This file proves:
 Nothing in the gauge system changes: the site algebras still commute, and every hopping term is
 a product of commuting site operators.
 
-Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 394–450 (fermionic hopping, its
+Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 394–484 (fermionic hopping, its
 global and local symmetry); Kühn, Zohar, Cirac and Bañuls, arXiv:1505.04441, lines 61–83 and
 appendix A, lines 244–252 (the gauge-invariant string `ψ†_n U_n ⋯ U_{n+l-1} ψ_{n+l}` and the
 Jordan–Wigner transformation); Zohar and Cirac, arXiv:1805.05347, line 68 (the canonical
@@ -214,10 +214,6 @@ the naive fermions of arXiv:1503.02312v2, lines 1960–1966. For `Γ = 1` it is
 `LGT.GaugeSystem.fermionHopping`. -/
 def diracHopping (Γ : Matrix n n 𝕜) {x y : V} (p : Λ.Path x y) : 𝒜 :=
   (S.jwCreation τ x ᵥ* liftMatrix 𝒜 Γ) ⬝ᵥ (S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
-
-theorem diracHopping_one {x y : V} (p : Λ.Path x y) :
-    S.diracHopping τ 1 p = S.fermionHopping τ p := by
-  rw [diracHopping, map_one, vecMul_one, fermionHopping]
 
 theorem commute_jwString_matterEmb {x v : V} (h : x ≤ v) (a : AM v) :
     Commute (S.jwString τ x) (S.matterEmb v a) :=
@@ -493,7 +489,7 @@ theorem conj_gauge_jwAnnihilation (hτ : ∀ v, τ v ∈ (S.matter v).invariants
 
 /-- **Fermionic hopping terms are gauge invariant**, for every path; in particular the string
 operator `ψ†_n U_n ⋯ U_{n+l-1} ψ_{n+l}`. Source: arXiv:1505.04441, lines 79–83;
-arXiv:1503.02312v2, lines 450–530. -/
+arXiv:1503.02312v2, lines 450–530 and 1141–1145. -/
 theorem conj_gauge_fermionHopping (hτ : ∀ v, τ v ∈ (S.matter v).invariants) (g : V → G)
     {x y : V} (p : Λ.Path x y) :
     conjAlgEquiv 𝕜 (S.gauge g) (S.fermionHopping τ p) = S.fermionHopping τ p :=

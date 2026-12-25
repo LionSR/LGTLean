@@ -52,9 +52,6 @@ of the matrices and their representation property use injectivity of the link te
 relevant leg, the left or right injectivity of `def:lri` (lines 201–229) that the statement omits.
 Same note.
 
-**Scope restriction (finite virtual and physical alphabets):** as in
-`LGT.PEPS.gaugeOp_gpeps`; see `docs/paper-gaps/zb15_finite_alphabets.tex`.
-
 ## Main results
 
 * `LGT.PEPS.exists_linkEntry_of_gpeps_eq` — the core statement: a change of the tensors on one
@@ -703,7 +700,7 @@ theorem exists_linkTensor_mul_of_gaugeOp_eq
 `exists_mul_linkTensor_of_gaugeOp_eq` for every group element, and if the link matrices of `e₀`
 are injective on the leg at the target, `Σ_τ' Rk(g)_{ττ'} B(τ') = ρ(g)⁻¹ B(τ)` for a
 representation `ρ`, the `V_{e^t}` of the source. Source: arXiv:2410.18947, `thm:1` and
-`eqB` (lines 456–459), with leg injectivity from `def:lri` (lines 201–229). -/
+`eqB` (lines 446–459), with leg injectivity from `def:lri` (lines 201–229). -/
 theorem exists_rep_mul_linkTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -724,7 +721,7 @@ theorem exists_rep_mul_linkTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
 `exists_linkTensor_mul_of_gaugeOp_eq` for every group element, and if the link matrices of `e₀`
 are injective on the leg at the source, `Σ_τ' Lk(g)_{ττ'} B(τ') = B(τ) ρ(g)` for a
 representation `ρ`, the `V_{e^o}` of the source. Source: arXiv:2410.18947, `thm:1` and
-`eqB` (lines 456–459), with leg injectivity from `def:lri` (lines 201–229). -/
+`eqB` (lines 446–459), with leg injectivity from `def:lri` (lines 201–229). -/
 theorem exists_rep_linkTensor_mul_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)

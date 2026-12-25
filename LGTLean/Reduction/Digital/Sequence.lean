@@ -30,24 +30,23 @@ Here:
 * for a Kogut–Susskind Hamiltonian with fermionic matter on any lattice, a classification of
   its terms into the eight parts gives the parts as sums of terms, which add up to the
   Hamiltonian (`LGT.GaugeSystem.KogutSusskind.sum_partHamiltonian`);
-* on the `L × L` torus with `L` even, the classification of the source: each link set consists
-  of links starting at distinct vertices, none of which ends a link of the same set
-  (`LGT.Digital.src_ne_dst_of_linkPart_eq`, `LGT.Digital.eq_of_linkPart_eq_of_src_eq`), the
-  condition under which the gauge–matter step of a set is one parallel step
-  (`LGT.GaugeSystem.conj_parallelGaugeMatterUnit`). With hopping along every link in both
+* the classification of the source for a lattice whose vertices have a parity, changing along every
+  link, and whose links have one of two directions, at most one link of each direction starting at a
+  vertex (`LGT.Digital.LinkSplitting`): each link set consists of links starting at distinct
+  vertices, none of which ends a link of the same set
+  (`LGT.Digital.LinkSplitting.src_ne_dst_of_linkPart_eq`,
+  `LGT.Digital.LinkSplitting.eq_of_linkPart_eq_of_src_eq`), the condition under which the
+  gauge–matter step of a set is one parallel step
+  (`LGT.GaugeSystem.conj_list_prod_gaugeMatterUnit`). With hopping along every link in both
   directions, the gauge–matter part of each set is realized exactly by that parallel step
-  (`LGT.Digital.torus_gaugeMatter_evolution`). The magnetic parts are realized exactly by
-  `LGT.Digital.evenOdd_magnetic_evolution`, and the electric and mass parts are sums of
-  commuting local terms.
+  (`LGT.Digital.LinkSplitting.gaugeMatter_evolution`). The magnetic parts are realized exactly by
+  `LGT.Digital.EvenOddSplitting.evenOdd_magnetic_evolution`, and the electric and mass parts are
+  sums of commuting local terms. The open `L × L` lattice for every `L` and the `L × L` torus for
+  even `L` are the instances of `LGTLean.Reduction.Digital.SquareSplittings`.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the eight
 parts and the Trotter formula (lines 430–452), the four link sets (lines 660–665), the local
 terms (lines 699–701) and `EqSeq` (lines 703–709).
-
-**Scope restriction (even torus):** as in `LGTLean.Reduction.Digital.Magnetic`, the parities of
-the vertices are defined on the `L × L` torus with `L` even; the source takes the
-vertices in `ℤ²` (lines 149–152) and counts the plaquettes and links of an open `L × L` lattice
-(line 1490). Documented in `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 ## Main definitions
 
@@ -56,19 +55,21 @@ vertices in `ℤ²` (lines 149–152) and counts the plaquettes and links of an 
 * `LGT.GaugeSystem.KogutSusskind.partHamiltonian` — the part of a Hamiltonian in a class.
 * `LGT.GaugeSystem.KogutSusskind.linkHopping` — the Kogut–Susskind model with hopping along
   every link and back.
-* `LGT.Digital.linkPart`, `LGT.Digital.torusPart`, `LGT.Digital.partLinks` — the classification
-  of the source on the torus.
+* `LGT.Digital.LinkSplitting` — a parity of the vertices and the two directions of the links.
+* `LGT.Digital.LinkSplitting.linkPart`, `LGT.Digital.LinkSplitting.termPart`,
+  `LGT.Digital.LinkSplitting.partLinks` — the classification of the source.
 
 ## Main results
 
 * `LGT.Digital.step_digitalOrder` — `EqSeq`.
 * `LGT.Digital.norm_lie_digitalOrder_sub_exp_le` — the Trotter error of `W(t/n)^n`.
 * `LGT.GaugeSystem.KogutSusskind.sum_partHamiltonian` — the parts add up to the Hamiltonian.
-* `LGT.Digital.src_ne_dst_of_linkPart_eq`, `LGT.Digital.eq_of_linkPart_eq_of_src_eq` — the link
-  sets can be evolved in parallel.
-* `LGT.Digital.partHamiltonian_torusPart_linkHopping` — the gauge–matter part of a link set is
-  the sum of the gauge–matter terms of its links.
-* `LGT.Digital.torus_gaugeMatter_evolution` — each gauge–matter part is realized exactly.
+* `LGT.Digital.LinkSplitting.src_ne_dst_of_linkPart_eq`,
+  `LGT.Digital.LinkSplitting.eq_of_linkPart_eq_of_src_eq` — the link sets can be evolved in
+  parallel.
+* `LGT.Digital.LinkSplitting.partHamiltonian_termPart_linkHopping` — the gauge–matter part of a
+  link set is the sum of the gauge–matter terms of its links.
+* `LGT.Digital.LinkSplitting.gaugeMatter_evolution` — each gauge–matter part is realized exactly.
 -/
 
 open Matrix NormedSpace ProductFormula
@@ -213,179 +214,207 @@ end KogutSusskind
 
 end GaugeSystem
 
-/-! ### The classification of the source on the torus -/
+/-! ### The four link sets -/
 
 namespace Digital
 
 open DigitalPart
 
-variable {L : ℕ} (hL : 2 ∣ L)
+/-- **A splitting of the links into the four sets of the source** on a lattice: a parity of the
+vertices that changes along every link, and a direction of every link, such that at most one link
+of each direction starts at a vertex. Source: arXiv:1607.08121, lines 660–665. -/
+structure LinkSplitting {V E : Type*} (Λ : Lattice V E) where
+  /-- The parity of a vertex. -/
+  parity : V → ZMod 2
+  /-- Whether a link is vertical. -/
+  vertical : E → Bool
+  /-- The target of a link has the opposite parity to its source. -/
+  parity_dst : ∀ e, parity (Λ.dst e) = parity (Λ.src e) + 1
+  /-- At most one link of each direction starts at a vertex. -/
+  eq_of_src_eq : ∀ {e e'}, vertical e = vertical e' → Λ.src e = Λ.src e' → e = e'
 
-/-- **The link set of a link of the torus**: `eh`, `ev`, `oh` or `ov`, after the parity of the
-vertex the link starts at and its direction. Source: arXiv:1607.08121, lines 660–665. -/
-def linkPart (e : (ZMod L × ZMod L) × Bool) : DigitalPart :=
-  if plaquetteParity hL e.1 = 0 then (if e.2 then evenVertical else evenHorizontal)
-  else (if e.2 then oddVertical else oddHorizontal)
+namespace LinkSplitting
 
-/-- **The classification of the terms on the torus**: electric and mass terms, the magnetic
-terms by the parity of the plaquette, and the hopping terms by the set of their link. A
-magnetic term is indexed by its plaquette `v` and an orientation `b`, so that the Hermitian
-plaquette term `λ (Tr U_□ + Tr U_□†)` of the source is the sum of the terms of the two
-orientations. Source: arXiv:1607.08121, lines 435–447 and 662–664. -/
-def torusPart :
-    ((ZMod L × ZMod L) × Bool) ⊕ (ZMod L × ZMod L) ⊕ ((ZMod L × ZMod L) × Bool) ⊕
-        (((ZMod L × ZMod L) × Bool) × Bool) → DigitalPart
-  | .inl _ => electric
-  | .inr (.inl _) => mass
-  | .inr (.inr (.inl p)) => if plaquetteParity hL p.1 = 0 then magneticEven else magneticOdd
-  | .inr (.inr (.inr h)) => linkPart hL h.1
+variable {V E P : Type*} {Λ : Lattice V E} (Γ : LinkSplitting Λ)
 
-theorem torusPart_inr_inr_inr (h : ((ZMod L × ZMod L) × Bool) × Bool) :
-    torusPart hL (.inr (.inr (.inr h))) = linkPart hL h.1 :=
-  rfl
-
-/-- The links of a set. -/
-def partLinks [NeZero L] (k : DigitalPart) : List ((ZMod L × ZMod L) × Bool) :=
-  (Finset.univ.filter (linkPart hL · = k)).toList
-
-theorem parity_eq_and_eq_of_linkPart_eq {e e' : (ZMod L × ZMod L) × Bool}
-    (h : linkPart hL e = linkPart hL e') :
-    plaquetteParity hL e.1 = plaquetteParity hL e'.1 ∧ e.2 = e'.2 := by
-  unfold linkPart at h
-  generalize plaquetteParity hL e.1 = p at h ⊢
-  generalize plaquetteParity hL e'.1 = p' at h ⊢
-  generalize e.2 = b at h ⊢
-  generalize e'.2 = b' at h ⊢
-  revert p p' b b'
+theorem parity_eq_zero_or_eq_one (v : V) : Γ.parity v = 0 ∨ Γ.parity v = 1 := by
+  generalize Γ.parity v = p
+  revert p
   decide
 
-/-- The target of a link has the opposite parity to its source. -/
-theorem plaquetteParity_dst (e : (ZMod L × ZMod L) × Bool) :
-    plaquetteParity hL ((squareTorus L).dst e) = plaquetteParity hL e.1 + 1 := by
-  rcases e with ⟨⟨a, b⟩, _ | _⟩ <;>
-  · simp only [plaquetteParity, map_add, map_one]
-    ring
-
 /-- The target of a link and its source have different parities. -/
-theorem plaquetteParity_dst_ne (e : (ZMod L × ZMod L) × Bool) :
-    plaquetteParity hL ((squareTorus L).dst e) ≠ plaquetteParity hL e.1 := by
-  rw [plaquetteParity_dst]
-  generalize plaquetteParity hL e.1 = p
+theorem parity_dst_ne (e : E) : Γ.parity (Λ.dst e) ≠ Γ.parity (Λ.src e) := by
+  rw [Γ.parity_dst]
+  generalize Γ.parity (Λ.src e) = p
   revert p
+  decide
+
+/-- **The link set of a link**: `eh`, `ev`, `oh` or `ov`, after the parity of the vertex the link
+starts at and its direction. Source: arXiv:1607.08121, lines 660–665. -/
+def linkPart (e : E) : DigitalPart :=
+  if Γ.parity (Λ.src e) = 0 then (if Γ.vertical e then evenVertical else evenHorizontal)
+  else (if Γ.vertical e then oddVertical else oddHorizontal)
+
+/-- **The classification of the terms of the Hamiltonian**: electric and mass terms, the magnetic
+terms by the parity `π` of the plaquette, and the hopping terms by the set of their link. A
+magnetic term is indexed by its plaquette `i` and an orientation `b`, so that the Hermitian
+plaquette term `λ (Tr U_□ + Tr U_□†)` of the source is the sum of the terms of the two
+orientations. Source: arXiv:1607.08121, lines 435–447 and 662–664. -/
+def termPart (π : P → ZMod 2) : E ⊕ V ⊕ (P × Bool) ⊕ (E × Bool) → DigitalPart
+  | .inl _ => electric
+  | .inr (.inl _) => mass
+  | .inr (.inr (.inl p)) => if π p.1 = 0 then magneticEven else magneticOdd
+  | .inr (.inr (.inr h)) => Γ.linkPart h.1
+
+theorem termPart_inr_inr_inr (π : P → ZMod 2) (h : E × Bool) :
+    Γ.termPart π (.inr (.inr (.inr h))) = Γ.linkPart h.1 :=
+  rfl
+
+/-- Two links lie in the same set exactly when they start at vertices of the same parity and have
+the same direction. -/
+theorem linkPart_eq_linkPart_iff (e e' : E) :
+    Γ.linkPart e = Γ.linkPart e' ↔
+      Γ.parity (Λ.src e) = Γ.parity (Λ.src e') ∧ Γ.vertical e = Γ.vertical e' := by
+  unfold linkPart
+  generalize Γ.parity (Λ.src e) = p
+  generalize Γ.parity (Λ.src e') = p'
+  generalize Γ.vertical e = b
+  generalize Γ.vertical e' = b'
+  revert p p' b b'
   decide
 
 /-- **No link of a set ends where a link of the same set starts**, so that the interaction of a
 link with the matter at its source does not touch the other end of any link of the set.
 Source: arXiv:1607.08121, lines 660–665. -/
-theorem src_ne_dst_of_linkPart_eq {e e' : (ZMod L × ZMod L) × Bool}
-    (h : linkPart hL e = linkPart hL e') : (squareTorus L).src e ≠ (squareTorus L).dst e' := by
-  intro hs
-  have hp := (parity_eq_and_eq_of_linkPart_eq hL h).1
-  have hd := plaquetteParity_dst hL e'
-  rw [← hs, hp] at hd
-  generalize plaquetteParity hL e'.1 = x at hd
-  revert x
-  decide
+theorem src_ne_dst_of_linkPart_eq {e e' : E} (h : Γ.linkPart e = Γ.linkPart e') :
+    Λ.src e ≠ Λ.dst e' := fun hs ↦
+  Γ.parity_dst_ne e' (hs ▸ ((Γ.linkPart_eq_linkPart_iff e e').mp h).1)
 
 /-- **The links of a set start at distinct vertices.** Source: arXiv:1607.08121,
 lines 660–665. -/
-theorem eq_of_linkPart_eq_of_src_eq {e e' : (ZMod L × ZMod L) × Bool}
-    (h : linkPart hL e = linkPart hL e') (hs : (squareTorus L).src e = (squareTorus L).src e') :
-    e = e' :=
-  Prod.ext hs (parity_eq_and_eq_of_linkPart_eq hL h).2
+theorem eq_of_linkPart_eq_of_src_eq {e e' : E} (h : Γ.linkPart e = Γ.linkPart e')
+    (hs : Λ.src e = Λ.src e') : e = e' :=
+  Γ.eq_of_src_eq ((Γ.linkPart_eq_linkPart_iff e e').mp h).2 hs
 
-variable [NeZero L]
+/-- The links of an even set start at even vertices. -/
+theorem parity_eq_zero_of_linkPart {k : DigitalPart} (hk : k ∈ [evenHorizontal, evenVertical])
+    {e : E} (he : Γ.linkPart e = k) : Γ.parity (Λ.src e) = 0 := by
+  unfold linkPart at he
+  by_contra h
+  rw [ite_eq_right h] at he
+  subst he
+  revert hk
+  split_ifs <;> simp
 
-theorem mem_partLinks {k : DigitalPart} {e : (ZMod L × ZMod L) × Bool} :
-    e ∈ partLinks hL k ↔ linkPart hL e = k := by
+/-- The links of an odd set start at odd vertices. -/
+theorem parity_eq_one_of_linkPart {k : DigitalPart} (hk : k ∈ [oddHorizontal, oddVertical])
+    {e : E} (he : Γ.linkPart e = k) : Γ.parity (Λ.src e) = 1 := by
+  refine (Γ.parity_eq_zero_or_eq_one _).resolve_left fun h ↦ ?_
+  unfold linkPart at he
+  rw [ite_eq_left h] at he
+  subst he
+  revert hk
+  split_ifs <;> simp
+
+theorem linkPart_ne_magnetic (e : E) {k : DigitalPart} (hk : k = magneticEven ∨ k = magneticOdd) :
+    Γ.linkPart e ≠ k := by
+  unfold linkPart
+  rcases hk with rfl | rfl <;> split_ifs <;> simp
+
+variable [Fintype E]
+
+/-- The links of a set. -/
+def partLinks (k : DigitalPart) : List E :=
+  (Finset.univ.filter (Γ.linkPart · = k)).toList
+
+theorem mem_partLinks {k : DigitalPart} {e : E} : e ∈ Γ.partLinks k ↔ Γ.linkPart e = k := by
   simp [partLinks]
 
-theorem nodup_map_src_partLinks (k : DigitalPart) :
-    ((partLinks hL k).map (squareTorus L).src).Nodup :=
+theorem nodup_map_src_partLinks (k : DigitalPart) : ((Γ.partLinks k).map Λ.src).Nodup :=
   (Finset.nodup_toList _).map_on fun _ he _ he' hs ↦
-    eq_of_linkPart_eq_of_src_eq hL (((mem_partLinks hL).mp he).trans
-      ((mem_partLinks hL).mp he').symm) hs
+    Γ.eq_of_linkPart_eq_of_src_eq ((Γ.mem_partLinks.mp he).trans (Γ.mem_partLinks.mp he').symm) hs
 
 theorem src_ne_dst_of_mem_partLinks {k : DigitalPart} :
-    ∀ e ∈ partLinks hL k, ∀ e' ∈ partLinks hL k, (squareTorus L).src e ≠ (squareTorus L).dst e' :=
-  fun _ he _ he' ↦ src_ne_dst_of_linkPart_eq hL
-    (((mem_partLinks hL).mp he).trans ((mem_partLinks hL).mp he').symm)
+    ∀ e ∈ Γ.partLinks k, ∀ e' ∈ Γ.partLinks k, Λ.src e ≠ Λ.dst e' :=
+  fun _ he _ he' ↦ Γ.src_ne_dst_of_linkPart_eq
+    ((Γ.mem_partLinks.mp he).trans (Γ.mem_partLinks.mp he').symm)
 
-/-! ### The gauge–matter parts on the torus -/
+/-! ### The gauge–matter parts -/
 
-section TorusHamiltonian
+section Hamiltonian
 
 open GaugeSystem
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
-  {D : G →* Matrix n n 𝕜} {AL : (ZMod L × ZMod L) × Bool → Type*} {AM : ZMod L × ZMod L → Type*}
+  {D : G →* Matrix n n 𝕜} {AL : E → Type*} {AM : V → Type*}
   {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)]
-  [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜] (S : GaugeSystem (squareTorus L) D AL AM 𝒜)
-  [LinearOrder (ZMod L × ZMod L)] (τ : ∀ v, AM v) (electric : ∀ e, AL e)
+  [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜] (S : GaugeSystem Λ D AL AM 𝒜)
+  [LinearOrder V] [Fintype V] [Fintype P] (τ : ∀ v, AM v) (electric : ∀ e, AL e)
   (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
-  (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants)
-  (plaquette : (ZMod L × ZMod L) × Bool → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
-  (β : (ZMod L × ZMod L) × Bool → 𝕜) (t t' : (ZMod L × ZMod L) × Bool → 𝕜)
+  (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants) (π : P → ZMod 2)
+  (plaquette : P × Bool → Σ x : V, Λ.Path x x) (β : P × Bool → 𝕜) (t t' : E → 𝕜)
 
 /-- **The gauge–matter part of a link set** is the sum of the gauge–matter terms of its links.
 Source: arXiv:1607.08121, lines 660–665. -/
-theorem partHamiltonian_torusPart_linkHopping {k : DigitalPart}
+theorem partHamiltonian_termPart_linkHopping {k : DigitalPart}
     (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
     KogutSusskind.partHamiltonian τ
         (KogutSusskind.linkHopping S electric electric_mem mass mass_mem plaquette β t t')
-        (torusPart hL) k =
-      ((partLinks hL k).map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum := by
-  have hmag : ∀ v, torusPart hL (.inr (.inr (.inl v))) ≠ k := fun v ↦ by
+        (Γ.termPart π) k =
+      ((Γ.partLinks k).map fun e ↦ S.gaugeMatterTerm τ (t e) (t' e) e).sum := by
+  have hmag : ∀ i, Γ.termPart π (.inr (.inr (.inl i))) ≠ k := fun i ↦ by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-    simp only [torusPart]
+    simp only [termPart]
     split_ifs <;> rcases hk with rfl | rfl | rfl | rfl <;> simp
-  have hel : ∀ e, torusPart hL (.inl e) ≠ k := fun e ↦ by
+  have hel : ∀ e, Γ.termPart π (.inl e) ≠ k := fun e ↦ by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-    rcases hk with rfl | rfl | rfl | rfl <;> simp [torusPart]
-  have hma : ∀ v, torusPart hL (.inr (.inl v)) ≠ k := fun v ↦ by
+    rcases hk with rfl | rfl | rfl | rfl <;> simp [termPart]
+  have hma : ∀ v, Γ.termPart π (.inr (.inl v)) ≠ k := fun v ↦ by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-    rcases hk with rfl | rfl | rfl | rfl <;> simp [torusPart]
+    rcases hk with rfl | rfl | rfl | rfl <;> simp [termPart]
   rw [KogutSusskind.partHamiltonian, Finset.sum_filter, partLinks, Finset.sum_map_toList,
     Finset.sum_filter, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [hmag, hel, hma, ite_false, Finset.sum_const_zero, zero_add]
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
-  rw [Fintype.sum_bool, torusPart_inr_inr_inr, torusPart_inr_inr_inr]
-  by_cases h : linkPart hL e = k
+  rw [Fintype.sum_bool, termPart_inr_inr_inr, termPart_inr_inr_inr]
+  by_cases h : Γ.linkPart e = k
   · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h, add_comm]
     exact KogutSusskind.fermionicTerm_linkHopping_add τ electric electric_mem mass mass_mem
       plaquette β t t' e
   · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h, add_zero]
 
-end TorusHamiltonian
+end Hamiltonian
 
-/-- **The gauge–matter part of a link set is realized exactly**: on the torus, with hopping
-along every link and back, `𝒰^k_W e^{c Σ_e H_t(e)} 𝒰^{k†}_W = e^{c H_k}` for each of the four link
-sets `k = eh, ev, oh, ov`, where `𝒰^k_W` is the product of the gauge–matter interactions of the
-links of `k` and `H_k` the gauge–matter part of the Hamiltonian. Source: arXiv:1607.08121,
-lines 660–686. -/
-theorem torus_gaugeMatter_evolution {G : Type*} [Group G] [Fintype G] {n : Type*} [Fintype n]
-    [DecidableEq n] {D : G →* Matrix n n ℂ} {AL : (ZMod L × ZMod L) × Bool → Type*}
-    {AM : ZMod L × ZMod L → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)]
+/-- **The gauge–matter part of a link set is realized exactly** on every lattice with a splitting
+of the links, with hopping along every link and back:
+`𝒰^k_W e^{c Σ_e H_t(e)} 𝒰^{k†}_W = e^{c H_k}` for each of the four link sets `k = eh, ev, oh, ov`,
+where `𝒰^k_W` is the product of the gauge–matter interactions of the links of `k` and `H_k` the
+gauge–matter part of the Hamiltonian. Source: arXiv:1607.08121, lines 660–686. -/
+theorem gaugeMatter_evolution [Fintype V] [LinearOrder V] [Fintype P] {G : Type*} [Group G]
+    [Fintype G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {AL : E → Type*}
+    {AM : V → Type*} {𝒜 : Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)]
     [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)] [NormedRing 𝒜] [NormedAlgebra ℂ 𝒜]
-    [CompleteSpace 𝒜] (S : GaugeSystem (squareTorus L) D AL AM 𝒜) [LinearOrder (ZMod L × ZMod L)]
-    (τ : ∀ v, AM v) (hτ : ∀ v, τ v ∈ (S.matter v).invariants) {Q : ∀ e, G → AL e}
+    [CompleteSpace 𝒜] (S : GaugeSystem Λ D AL AM 𝒜) (τ : ∀ v, AM v)
+    (hτ : ∀ v, τ v ∈ (S.matter v).invariants) {Q : ∀ e, G → AL e}
     (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e)) (electric : ∀ e, AL e)
     (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
-    (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants)
-    (plaquette : (ZMod L × ZMod L) × Bool → Σ x : ZMod L × ZMod L, (squareTorus L).Path x x)
-    (β : (ZMod L × ZMod L) × Bool → ℂ) (t t' : (ZMod L × ZMod L) × Bool → ℂ) (c : ℂ)
+    (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants) (π : P → ZMod 2)
+    (plaquette : P × Bool → Σ x : V, Λ.Path x x) (β : P × Bool → ℂ) (t t' : E → ℂ) (c : ℂ)
     {k : DigitalPart} (hk : k ∈ [evenHorizontal, evenVertical, oddHorizontal, oddVertical]) :
-    (S.parallelGaugeMatterUnit hQ (partLinks hL k) : 𝒜) *
-        exp (c • ((partLinks hL k).map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum) *
-        ↑(S.parallelGaugeMatterUnit hQ (partLinks hL k))⁻¹ =
+    (S.parallelGaugeMatterUnit hQ (Γ.partLinks k) : 𝒜) *
+        exp (c • ((Γ.partLinks k).map fun e ↦ S.hoppingTerm τ (t e) (t' e) e).sum) *
+        ↑(S.parallelGaugeMatterUnit hQ (Γ.partLinks k))⁻¹ =
       exp (c • GaugeSystem.KogutSusskind.partHamiltonian τ
         (GaugeSystem.KogutSusskind.linkHopping S electric electric_mem mass mass_mem plaquette β
-          t t') (torusPart hL) k) := by
-  rw [partHamiltonian_torusPart_linkHopping hL S τ electric electric_mem mass mass_mem plaquette
+          t t') (Γ.termPart π) k) := by
+  rw [Γ.partHamiltonian_termPart_linkHopping S τ electric electric_mem mass mass_mem π plaquette
     β t t' hk]
-  exact S.parallelGaugeMatter_evolution τ hτ hQ t t' c _ (nodup_map_src_partLinks hL k)
-    (src_ne_dst_of_mem_partLinks hL)
+  exact S.parallelGaugeMatter_evolution τ hτ
+    (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) _) t t' c _
+    (Γ.nodup_map_src_partLinks k) Γ.src_ne_dst_of_mem_partLinks
+
+end LinkSplitting
 
 end Digital
 

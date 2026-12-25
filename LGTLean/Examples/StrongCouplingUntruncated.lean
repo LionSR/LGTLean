@@ -47,6 +47,10 @@ source.
 
 * `LGT.Compression.exists_eigenvectors_of_mem_minMaxBounds` — a Rayleigh bound `e` at level `k` on a
   finite set gives `k + 1` orthonormal eigenvectors with eigenvalues at most `e`.
+* `LGT.StrongCoupling.IsConfiningVacuum.minMaxValue_eq`,
+  `LGT.StrongCoupling.IsConfiningVacuum.add_mul_le_minMaxValue_one`,
+  `LGT.StrongCoupling.IsConfiningVacuum.add_mul_le_minMaxValue_pairCharge` — the vacuum energy, the
+  mass gap and linear confinement for the min–max values on a finite set of fluxes.
 * `LGT.StrongCoupling.minMaxValue_univ_eq`, `LGT.StrongCoupling.mass_gap_hamiltonianKS`,
   `LGT.StrongCoupling.linear_confinement_hamiltonianKS` — the three statements above.
 * `LGT.StrongCoupling.hypercubic_untruncated` — on the hypercubic torus.
@@ -125,12 +129,181 @@ end Compression
 
 namespace StrongCoupling
 
+/-! ### Min–max values on the sectors of a finite set of fluxes -/
+
+section FluxSector
+
+variable {V E F : Type*} [DecidableEq V] [Fintype E] [AddCommGroup F] (Λ : Lattice V E)
+
+/-- **The fluxes with static charges `q`**: the fluxes with divergence `q`. -/
+def fluxSector (q : V → F) : Set (E → F) :=
+  {l | Λ.divergence l = q}
+
+theorem zero_mem_fluxSector : (0 : E → F) ∈ fluxSector Λ (0 : V → F) :=
+  funext fun v ↦ by simp [Lattice.divergence]
+
+variable {Λ} [DecidableEq F] {s : Finset (E → F)} {h0 : 0 ∈ s} {T : Module.End ℂ ((E → F) →₀ ℂ)}
+  (hT : IsHermitianKernel T)
+  (hdiv : ∀ l l', T (Finsupp.single l 1) l' ≠ 0 → Λ.divergence l' = Λ.divergence l)
+
+include hT hdiv in
+/-- **A Rayleigh bound of a sector gives eigenvectors**: for an operator that preserves the
+divergence, `k + 1` linearly independent eigenvectors of the compression to a finite set `s` of
+fluxes, with divergence `q` and energies at most `e`. -/
+theorem exists_eigenvectors_fluxSector {q : V → F} {k : ℕ} {e : ℝ}
+    (he : e ∈ minMaxBounds T (s ∩ fluxSector Λ q) k) :
+    ∃ v : Fin (k + 1) → EuclideanSpace ℂ s, LinearIndependent ℂ v ∧
+      ∀ i, (∀ l, v i l ≠ 0 → Λ.divergence l.val = q) ∧
+        ∃ μ : ℝ, compress s T (v i) = (μ : ℂ) • v i ∧ μ ≤ e := by
+  classical
+  obtain ⟨r, W, hs, hW, hb⟩ := he
+  set t := s.filter fun l ↦ Λ.divergence l = q
+  have hts : t ⊆ s := Finset.filter_subset _ _
+  have hst : (r : Set (E → F)) ⊆ t := fun l hl ↦
+    Finset.mem_coe.mpr (Finset.mem_filter.mpr (hs hl))
+  obtain ⟨v, hv, hμ⟩ := exists_eigenvectors_of_mem_minMaxBounds (t := t) hT ⟨r, W, hst, hW, hb⟩
+  have hinj : Function.Injective (embedAlong id t s) :=
+    embedAlong_injective (fun c hc ↦ hts hc) (Set.injOn_id _)
+  refine ⟨fun i ↦ embedAlong id t s (v i),
+    hv.linearIndependent.map' _ (LinearMap.ker_eq_bot.mpr hinj), fun i ↦ ⟨fun l hl ↦ ?_, ?_⟩⟩
+  · rw [embedAlong_id_apply] at hl
+    split_ifs at hl with h
+    · exact (Finset.mem_filter.mp h).2
+    · exact absurd rfl hl
+  · obtain ⟨μ, h1, h2⟩ := hμ i
+    exact ⟨μ, compress_embedAlong_sector hdiv h1, h2⟩
+
+namespace IsConfiningVacuum
+
+variable {δ E₀ : ℝ} {Ω : EuclideanSpace ℂ s}
+
+/-- **The energy of a confining vacuum is a Rayleigh bound of the sector without charges.** -/
+theorem mem_minMaxBounds (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) :
+    E₀ ∈ minMaxBounds T (s ∩ fluxSector Λ 0) 0 := by
+  classical
+  set t := s.filter fun l ↦ Λ.divergence l = 0
+  have hts : ∀ c ∈ t, id c ∈ s := fun c hc ↦ Finset.filter_subset _ _ hc
+  set x := restrictAlong id t s Ω
+  have hx : embedAlong id t s x = Ω := by
+    ext l
+    rw [embedAlong_restrictAlong_apply hts (Set.injOn_id _), Finset.image_id]
+    refine ite_eq_left_iff.mpr fun hl ↦ ?_
+    by_contra h0
+    exact hl (Finset.mem_filter.mpr
+      ⟨l.property, funext (h.isDivergenceFree l (Ne.symm h0))⟩)
+  have hx0 : x ≠ 0 := fun h0 ↦ by
+    have := h.apply_zero
+    rw [← hx, h0, map_zero] at this
+    simp at this
+  refine ⟨t, Submodule.span ℂ {x}, fun l hl ↦ Finset.mem_filter.mp hl,
+    finrank_span_singleton hx0, fun y hy ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
+  rw [compress_eq_compressAlong, ← inner_embedAlong_compress hts,
+    ← norm_embedAlong hts (Set.injOn_id _), map_smul, hx, map_smul, h.apply_eq, smul_comm c,
+    inner_smul_right, inner_self_eq_norm_sq_to_K]
+  change ((E₀ : ℂ) * ((‖c • Ω‖ : ℝ) : ℂ) ^ 2).re ≤ _
+  rw [← Complex.ofReal_pow, Complex.re_ofReal_mul, Complex.ofReal_re]
+
+include hT in
+/-- The energy of a confining vacuum is a lower bound of all Rayleigh bounds. -/
+theorem le_of_mem_minMaxBounds (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) (hδ : 0 ≤ δ)
+    {e : ℝ} (he : e ∈ minMaxBounds T s 0) : E₀ ≤ e := by
+  classical
+  obtain ⟨v, hv, hμ⟩ := exists_eigenvectors_of_mem_minMaxBounds (t := s) hT he
+  obtain ⟨μ, h1, h2⟩ := hμ 0
+  refine le_trans ?_ h2
+  by_cases h' : (μ : ℂ) = E₀
+  · exact (Complex.ofReal_injective h').ge
+  · have := h.gap μ (v 0) (hv.linearIndependent.ne_zero 0) h1 h'
+    rw [Complex.ofReal_re] at this
+    linarith
+
+include hT hdiv in
+/-- **The mass gap as a bound of the second min–max value** of the sector without charges. -/
+theorem add_mul_le_of_mem_minMaxBounds_one (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω)
+    {n : ℕ} (hn : ∀ l ∈ s, Λ.IsDivergenceFree l → l ≠ 0 →
+      n ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card) {e : ℝ}
+    (he : e ∈ minMaxBounds T (s ∩ fluxSector Λ 0) 1) : E₀ + δ * n ≤ e := by
+  obtain ⟨v, hv, hvi⟩ := exists_eigenvectors_fluxSector hT hdiv he
+  -- Two independent eigenvectors are not both ground states.
+  obtain ⟨i, hi⟩ : ∃ i, ¬ ∃ c : ℂ, v i = c • Ω := by
+    by_contra! hall
+    obtain ⟨a, ha⟩ := hall 0
+    obtain ⟨b, hb⟩ := hall 1
+    have h3 := Fintype.linearIndependent_iff.mp hv ![b, -a] (by
+      rw [Fin.sum_univ_two, ha, hb]
+      simp [smul_smul, mul_comm]) 1
+    have h4 : a = 0 := by simpa using h3
+    exact hv.ne_zero 0 (by rw [ha, h4, zero_smul])
+  obtain ⟨hq, μ, hμ, hμe⟩ := hvi i
+  have h1 := h.mass_gap hn (hv.ne_zero i) hμ (fun l hl v ↦ congrFun (hq l hl) v)
+    fun h' ↦ hi ⟨_, h.eq_smul _ (by rw [hμ, h'])⟩
+  rw [Complex.ofReal_re] at h1
+  linarith
+
+include hT hdiv in
+/-- **Linear confinement as a bound of the Rayleigh bounds** of a sector with two static charges. -/
+theorem add_mul_le_of_mem_minMaxBounds_pairCharge [Finite V]
+    (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) {x y : V} (hxy : x ≠ y) {q : F}
+    (hq : q ≠ 0) {n : ℕ} (hn : ∀ p : Λ.Path x y, n ≤ p.length) {e : ℝ}
+    (he : e ∈ minMaxBounds T (s ∩ fluxSector Λ (Lattice.pairCharge x y q)) 0) :
+    E₀ + δ * n ≤ e := by
+  obtain ⟨v, hv, hvi⟩ := exists_eigenvectors_fluxSector hT hdiv he
+  obtain ⟨hdiv', μ, hμ, hμe⟩ := hvi 0
+  have h1 := h.linear_confinement hxy hq hn (hv.ne_zero 0) hμ hdiv'
+  rw [Complex.ofReal_re] at h1
+  linarith
+
+/-! ### The min–max values -/
+
+include hT in
+/-- **The vacuum energy is the least min–max value** on all fluxes of the finite set, and on those
+without charges. -/
+theorem minMaxValue_eq (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) (hδ : 0 ≤ δ) :
+    minMaxValue T s 0 = E₀ ∧ minMaxValue T (s ∩ fluxSector Λ 0) 0 = E₀ := by
+  have hsub : minMaxBounds T (s ∩ fluxSector Λ 0) 0 ⊆ minMaxBounds T s 0 := by
+    rintro e ⟨r, W, hr, hW⟩
+    exact ⟨r, W, hr.trans Set.inter_subset_left, hW⟩
+  have hle : ∀ e ∈ minMaxBounds T s 0, E₀ ≤ e := fun e ↦ h.le_of_mem_minMaxBounds hT hδ
+  have hmem := h.mem_minMaxBounds
+  exact ⟨le_antisymm (csInf_le ⟨E₀, hle⟩ (hsub hmem)) (le_csInf ⟨_, hsub hmem⟩ hle),
+    le_antisymm (csInf_le ⟨E₀, fun e he ↦ hle e (hsub he)⟩ hmem)
+      (le_csInf ⟨_, hmem⟩ fun e he ↦ hle e (hsub he))⟩
+
+include hT hdiv in
+/-- **The mass gap for the min–max values** of the sector without charges, if the finite set has a
+nonzero closed flux. -/
+theorem add_mul_le_minMaxValue_one (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) {n : ℕ}
+    (hn : ∀ l ∈ s, Λ.IsDivergenceFree l → l ≠ 0 →
+      n ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card)
+    (hne : ∃ l ∈ s, Λ.IsDivergenceFree l ∧ l ≠ 0) :
+    E₀ + δ * n ≤ minMaxValue T (s ∩ fluxSector Λ 0) 1 := by
+  classical
+  refine le_csInf ?_ fun e he ↦ h.add_mul_le_of_mem_minMaxBounds_one hT hdiv hn he
+  obtain ⟨l, hls, hl, hl0⟩ := hne
+  refine minMaxBounds_nonempty _ (s := {0, l}) ?_ (by rw [Finset.card_pair hl0.symm])
+  rw [Finset.coe_pair, Set.insert_subset_iff, Set.singleton_subset_iff]
+  exact ⟨⟨h0, zero_mem_fluxSector Λ⟩, hls, funext hl⟩
+
+include hT hdiv in
+/-- **Linear confinement for the min–max values**, if the finite set has a flux with the given
+charges. -/
+theorem add_mul_le_minMaxValue_pairCharge [Finite V]
+    (h : IsConfiningVacuum Λ s h0 (compress s T) δ E₀ Ω) {x y : V} (hxy : x ≠ y) {q : F}
+    (hq : q ≠ 0) {n : ℕ} (hn : ∀ p : Λ.Path x y, n ≤ p.length)
+    (hne : ∃ l ∈ s, Λ.divergence l = Lattice.pairCharge x y q) :
+    E₀ + δ * n ≤ minMaxValue T (s ∩ fluxSector Λ (Lattice.pairCharge x y q)) 0 := by
+  classical
+  refine le_csInf ?_ fun e he ↦ h.add_mul_le_of_mem_minMaxBounds_pairCharge hT hdiv hxy hq hn he
+  obtain ⟨l, hls, hl⟩ := hne
+  exact minMaxBounds_nonempty _ (s := {l}) (by simpa using ⟨hls, hl⟩) (by simp)
+
+end IsConfiningVacuum
+
+end FluxSector
+
 variable {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
   (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x)
-
-/-- **The fluxes with static charges `q`**: the integer fluxes with divergence `q`. -/
-def fluxSector (q : V → ℤ) : Set (E → ℤ) :=
-  {l | Λ.divergence l = q}
 
 /-- The Kogut–Susskind Hamiltonian preserves the divergence of the flux. -/
 theorem divergence_eq_of_hamiltonianKS {g : ℝ} (l l' : E → ℤ)
@@ -191,32 +364,13 @@ section Bounds
 
 variable {Λ plaq} {g δ : ℝ}
 
-/-- **A Rayleigh bound of a sector gives eigenvectors with a cutoff**: `k + 1` linearly independent
-eigenvectors of the Hamiltonian on some flux window, with divergence `q` and energies at most
-`e`. -/
-theorem exists_eigenvectors_window {q : V → ℤ} {k : ℕ} {e : ℝ}
-    (he : e ∈ minMaxBounds (hamiltonianKS Λ plaq g) (fluxSector Λ q) k) :
-    ∃ (M : ℕ) (v : Fin (k + 1) → EuclideanSpace ℂ (window E M)), LinearIndependent ℂ v ∧
-      ∀ i, (∀ l, v i l ≠ 0 → Λ.divergence l.val = q) ∧
-        ∃ μ : ℝ, compress (window E M) (hamiltonianKS Λ plaq g) (v i) = (μ : ℂ) • v i ∧ μ ≤ e := by
-  obtain ⟨s, W, hs, hW, hb⟩ := he
+omit [Fintype V] [DecidableEq V] [Fintype P] in
+/-- A Rayleigh bound on a set of integer fluxes is one on the fluxes of a window. -/
+theorem exists_mem_minMaxBounds_window {T : Module.End ℂ ((E → ℤ) →₀ ℂ)} {S : Set (E → ℤ)} {k : ℕ}
+    {e : ℝ} (he : e ∈ minMaxBounds T S k) : ∃ M, e ∈ minMaxBounds T (window E M ∩ S) k := by
+  obtain ⟨s, W, hs, hW⟩ := he
   obtain ⟨M, hM⟩ := exists_subset_window s
-  set t := (window E M).filter fun l ↦ Λ.divergence l = q
-  have hts : t ⊆ window E M := Finset.filter_subset _ _
-  have hst : (s : Set (E → ℤ)) ⊆ t := fun l hl ↦
-    Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨hM hl, hs hl⟩)
-  obtain ⟨v, hv, hμ⟩ := exists_eigenvectors_of_mem_minMaxBounds (t := t)
-    (isHermitianKernel_hamiltonianKS Λ plaq g) ⟨s, W, hst, hW, hb⟩
-  have hinj : Function.Injective (embedAlong id t (window E M)) :=
-    embedAlong_injective (fun c hc ↦ hts hc) (Set.injOn_id _)
-  refine ⟨M, fun i ↦ embedAlong id t (window E M) (v i),
-    hv.linearIndependent.map' _ (LinearMap.ker_eq_bot.mpr hinj), fun i ↦ ⟨fun l hl ↦ ?_, ?_⟩⟩
-  · rw [embedAlong_id_apply] at hl
-    split_ifs at hl with h
-    · exact (Finset.mem_filter.mp h).2
-    · exact absurd rfl hl
-  · obtain ⟨μ, h1, h2⟩ := hμ i
-    exact ⟨μ, compress_embedAlong_sector (divergence_eq_of_hamiltonianKS Λ plaq) h1, h2⟩
+  exact ⟨M, s, W, fun l hl ↦ ⟨hM hl, hs hl⟩, hW⟩
 
 /-- **The ground state energy with a cutoff is a Rayleigh bound of the sector without charges**, so
 at least the infimum of the spectrum without a cutoff. -/
@@ -225,29 +379,9 @@ theorem minMaxValue_le_of_isConfiningVacuum {M : ℕ} {E₀ : ℝ}
     (h : IsConfiningVacuum Λ (window E M) (zero_mem_window M)
       (compress (window E M) (hamiltonianKS Λ plaq g)) δ E₀ Ω) :
     minMaxValue (hamiltonianKS Λ plaq g) (fluxSector Λ 0) 0 ≤ E₀ := by
-  refine csInf_le ⟨_, fun _ he ↦ neg_le_of_mem_minMaxBounds_hamiltonianKS Λ plaq he⟩ ?_
-  set t := (window E M).filter fun l ↦ Λ.divergence l = 0
-  have hts : ∀ c ∈ t, id c ∈ window E M := fun c hc ↦ Finset.filter_subset _ _ hc
-  set x := restrictAlong id t (window E M) Ω
-  have hx : embedAlong id t (window E M) x = Ω := by
-    ext l
-    rw [embedAlong_restrictAlong_apply hts (Set.injOn_id _), Finset.image_id]
-    refine ite_eq_left_iff.mpr fun hl ↦ ?_
-    by_contra h0
-    exact hl (Finset.mem_filter.mpr
-      ⟨l.property, funext (h.isDivergenceFree l (Ne.symm h0))⟩)
-  have hx0 : x ≠ 0 := fun h0 ↦ by
-    have := h.apply_zero
-    rw [← hx, h0, map_zero] at this
-    simp at this
-  refine ⟨t, Submodule.span ℂ {x}, fun l hl ↦ (Finset.mem_filter.mp hl).2,
-    finrank_span_singleton hx0, fun y hy ↦ ?_⟩
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-  rw [compress_eq_compressAlong, ← inner_embedAlong_compress hts,
-    ← norm_embedAlong hts (Set.injOn_id _), map_smul, hx, map_smul, h.apply_eq, smul_comm c,
-    inner_smul_right, inner_self_eq_norm_sq_to_K]
-  change ((E₀ : ℂ) * ((‖c • Ω‖ : ℝ) : ℂ) ^ 2).re ≤ _
-  rw [← Complex.ofReal_pow, Complex.re_ofReal_mul, Complex.ofReal_re]
+  obtain ⟨s, W, hs, hW⟩ := h.mem_minMaxBounds
+  exact csInf_le ⟨_, fun _ he ↦ neg_le_of_mem_minMaxBounds_hamiltonianKS Λ plaq he⟩
+    ⟨s, W, hs.trans Set.inter_subset_right, hW⟩
 
 /-- The bounds with a cutoff `M`, with the same `δ` for every `M`. -/
 abbrev IsConfiningForAllCutoffs (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (g δ : ℝ) :
@@ -269,13 +403,11 @@ theorem IsConfiningForAllCutoffs.linear_confinement (h : IsConfiningForAllCutoff
     rw [Lattice.divergence_zsmul, Lattice.Path.divergence_flow]
     simp only [Lattice.pairCharge, Pi.sub_apply, Pi.single_apply, eq_comm (a := v), smul_eq_mul]
     split_ifs <;> simp
-  · obtain ⟨M, v, hv, hvi⟩ := exists_eigenvectors_window he
-    obtain ⟨hdiv, μ, hμ, hμe⟩ := hvi 0
+  · obtain ⟨M, hM⟩ := exists_mem_minMaxBounds_window he
     obtain ⟨E₀, Ω, hΩ⟩ := h M
-    have h1 := hΩ.linear_confinement hxy hq hn (hv.ne_zero 0) hμ hdiv
-    have h2 := minMaxValue_le_of_isConfiningVacuum hΩ
-    rw [Complex.ofReal_re] at h1
-    linarith
+    exact (add_le_add_left (minMaxValue_le_of_isConfiningVacuum hΩ) _).trans
+      (hΩ.add_mul_le_of_mem_minMaxBounds_pairCharge (isHermitianKernel_hamiltonianKS Λ plaq g)
+        (divergence_eq_of_hamiltonianKS Λ plaq) hxy hq hn hM)
 
 /-- The mass gap without a cutoff, from the bounds with a cutoff. -/
 theorem IsConfiningForAllCutoffs.mass_gap (h : IsConfiningForAllCutoffs Λ plaq g δ)
@@ -289,25 +421,11 @@ theorem IsConfiningForAllCutoffs.mass_gap (h : IsConfiningForAllCutoffs Λ plaq 
     refine minMaxBounds_nonempty _ (s := {0, l}) ?_ (by rw [Finset.card_pair hl0.symm])
     rw [Finset.coe_pair, Set.insert_subset_iff, Set.singleton_subset_iff]
     exact ⟨funext fun v ↦ by simp [Lattice.divergence], funext hl⟩
-  · obtain ⟨M, v, hv, hvi⟩ := exists_eigenvectors_window he
+  · obtain ⟨M, hM⟩ := exists_mem_minMaxBounds_window he
     obtain ⟨E₀, Ω, hΩ⟩ := h M
-    have h2 := minMaxValue_le_of_isConfiningVacuum hΩ
-    -- Two independent eigenvectors are not both ground states.
-    obtain ⟨i, hi⟩ : ∃ i, ¬ ∃ c : ℂ, v i = c • Ω := by
-      by_contra! hall
-      obtain ⟨a, ha⟩ := hall 0
-      obtain ⟨b, hb⟩ := hall 1
-      have h3 := Fintype.linearIndependent_iff.mp hv ![b, -a] (by
-        rw [Fin.sum_univ_two, ha, hb]
-        simp [smul_smul, mul_comm]) 1
-      have h4 : a = 0 := by simpa using h3
-      exact hv.ne_zero 0 (by rw [ha, h4, zero_smul])
-    obtain ⟨hdiv, μ, hμ, hμe⟩ := hvi i
-    have h1 := hΩ.mass_gap (fun l _ ↦ hn l) (hv.ne_zero i) hμ
-      (fun l hl v ↦ congrFun (hdiv l hl) v)
-      fun h' ↦ hi ⟨_, hΩ.eq_smul _ (by rw [hμ, h'])⟩
-    rw [Complex.ofReal_re] at h1
-    linarith
+    exact (add_le_add_left (minMaxValue_le_of_isConfiningVacuum hΩ) _).trans
+      (hΩ.add_mul_le_of_mem_minMaxBounds_one (isHermitianKernel_hamiltonianKS Λ plaq g)
+        (divergence_eq_of_hamiltonianKS Λ plaq) (fun l _ ↦ hn l) hM)
 
 /-- The infimum of the spectrum is attained without charges, from the bounds with a cutoff. -/
 theorem IsConfiningForAllCutoffs.minMaxValue_univ (h : IsConfiningForAllCutoffs Λ plaq g δ)
@@ -324,18 +442,11 @@ theorem IsConfiningForAllCutoffs.minMaxValue_univ (h : IsConfiningForAllCutoffs 
       fun e he ↦ ?_)
   · rintro e ⟨s, W, -, hW⟩
     exact ⟨s, W, Set.subset_univ _, hW⟩
-  · obtain ⟨s, W, -, hW, hb⟩ := he
-    obtain ⟨M, hM⟩ := exists_subset_window s
-    obtain ⟨v, hv, hμ⟩ := exists_eigenvectors_of_mem_minMaxBounds (t := window E M)
-      (isHermitianKernel_hamiltonianKS Λ plaq g) ⟨s, W, Finset.coe_subset.mpr hM, hW, hb⟩
-    obtain ⟨μ, h1, h2⟩ := hμ 0
+  · obtain ⟨M, hM⟩ := exists_mem_minMaxBounds_window he
+    rw [Set.inter_univ] at hM
     obtain ⟨E₀, Ω, hΩ⟩ := h M
-    refine (minMaxValue_le_of_isConfiningVacuum hΩ).trans (le_trans ?_ h2)
-    by_cases h' : (μ : ℂ) = E₀
-    · exact (Complex.ofReal_injective h').ge
-    · have := hΩ.gap μ (v 0) (hv.linearIndependent.ne_zero 0) h1 h'
-      rw [Complex.ofReal_re] at this
-      linarith
+    exact (minMaxValue_le_of_isConfiningVacuum hΩ).trans
+      (hΩ.le_of_mem_minMaxBounds (isHermitianKernel_hamiltonianKS Λ plaq g) hδ hM)
 
 end Bounds
 

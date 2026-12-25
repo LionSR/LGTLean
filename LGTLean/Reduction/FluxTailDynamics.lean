@@ -510,7 +510,7 @@ theorem norm_evolution_sub_truncated_le (h : ∀ e, IsFluxCoordinate 𝓗 (m e) 
     (act_eq 𝓗) hC hB ho hε (fun χ hχ ↦ ?_) c t
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   refine (norm_cut_compl_box_sq_le h ha hv hE hW hΛ₀ hω hχ).trans (le_of_eq ?_)
-  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
+  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul]
   push_cast
   rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) =
     -(4 * Λ₀ * Real.arsinh (√(a / v) * Λ₀ / 8)) by ring]

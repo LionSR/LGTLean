@@ -43,6 +43,16 @@ $(\mathbb{Z}_L)^D$ with $L\ge4$. The same holds for the $\mathbb{Z}_N$ theory,
 with $\frac{g^2}{2}$ replaced by $\lambda(1-\cos\frac{2\pi}{N})$ and
 $\frac{1}{g^2}$ by $|\beta|$.
 
+The lower bounds hold for every abelian theory whose link operators have norm at
+most one, whose reverse link operators are their adjoints, and whose electric
+energy vanishes at the flux zero and is at least $\Delta>0$ at the other fluxes of
+a link: if the couplings of the plaquettes are at most $b$ and
+$4\mathrm{e}\,bd(k+1)\le\Delta$, then $\delta=\Delta-4\mathrm{e}\,bd$. For the
+spin-gauge model of the source (\texttt{eq:HSG}, lines 1895--1898) with an
+integer spin $\ell\ge1$ this gives the condition and the $\delta$ of compact QED,
+for all $\ell$. A half-integer spin has two fluxes $\pm\frac12$ of least electric
+energy and is not covered.
+
 The upper bound needs no assumption on the coupling. On every finite lattice
 and for every $g$, compact QED without a cutoff satisfies
 $E(\operatorname{div}w)\le E(0)+\frac{g^2}{2}\sum_e w_e^2$ for every integer flux
@@ -76,7 +86,9 @@ one, or its charge conjugate, with its flux shifted by $w$.
   the lower bound is $\delta n$ and the upper bound $\frac{g^2}{2}q^2n$. The
   existence of the limit $\sigma$ as $n\to\infty$ is not stated. For the
   $\mathbb{Z}_N$ theory the two bounds are proved for different quantities, the
-  eigenvalues and the min--max values, and are not combined.
+  eigenvalues and the min--max values, and are not combined. For the spin-gauge
+  model there is no upper bound: the shift of the trial state changes the
+  matrix elements of the link operators.
 \end{enumerate}
 
 \section{Formal status}
@@ -91,7 +103,13 @@ cutoff, \texttt{LGT.StrongCoupling.mass\_gap\_hamiltonianKS},
 \texttt{LGT.StrongCoupling.hypercubic\_untruncated} (in
 \texttt{LGTLean/Examples/StrongCouplingUntruncated.lean}), from
 \texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isDressedVacuum} (in
-\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). The upper bounds are
+\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). For link operators of norm at
+most one: \leanid{LGT.StrongCoupling.IsWeakPlaquette.strongCoupling} and
+\leanid{LGT.StrongCoupling.IsWeakPlaquette.hypercubic} (in
+\texttt{LGTLean/Examples/StrongCouplingWeighted.lean}); for the spin-gauge model:
+\leanid{LGT.SpinGauge.strongCoupling} and
+\leanid{LGT.SpinGauge.hypercubic_strongCoupling} (in
+\texttt{LGTLean/Examples/SpinGaugeStrongCoupling.lean}). The upper bounds are
 \texttt{LGT.StrongCoupling.minMaxValue\_fluxSector\_divergence\_le},
 \texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_le} and
 \texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_hamiltonianZN\_le}, and the

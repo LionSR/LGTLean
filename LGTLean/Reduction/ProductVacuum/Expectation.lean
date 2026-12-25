@@ -55,6 +55,8 @@ namespace LGT
 
 namespace ProductVacuum
 
+open ExchangeFactor
+
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {o : Config X} {ι : Type*} [Fintype ι] {S : ι → Finset E}
   {ε : ∀ e, X e → ℝ} {Φ Ψ : Interaction X S} {Δ v : ℝ} {k d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -63,12 +65,12 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
 variable (o ε Ψ T) in
 /-- The Hamiltonian conjugated by the dressing, `K = e^{-T} (Σ_e ε_e + Σ_i V_i) e^T`. -/
 def undressed : L1 (Config X) →L[ℂ] L1 (Config X) :=
-  conjExp (creation o T) (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix Ψ.hamiltonian)
+  conjExp (creation (.trivial o) T) (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix Ψ.hamiltonian)
 
 variable (o Ψ T) in
 /-- The energy of the dressed vacuum, `E₀ = ⟨o| e^{-T} (Σ_i V_i) e^T |o⟩`. -/
 def dressedEnergy : ℂ :=
-  conjExp (creation o T) (ofMatrix Ψ.hamiltonian) (ket o) o
+  conjExp (creation (.trivial o) T) (ofMatrix Ψ.hamiltonian) (ket o) o
 
 variable (o ε Ψ T) in
 /-- The operator `M f = (K - E₀) ε⁻¹ f + f(o) |o⟩`, close to one at weak coupling. -/
@@ -86,7 +88,7 @@ variable (o ε Ψ T) in
 Hamiltonian it is `⟨ψ, O ψ⟩ / ⟨ψ, ψ⟩`,
 `LGT.ProductVacuum.IsClusterSolution.expectation_eq_of_isHermitian`. -/
 def expectation (O : Matrix (Config X) (Config X) ℂ) : ℂ :=
-  vacuumFunctional o ε Ψ T (conjExp (creation o T) (ofMatrix O) (ket o))
+  vacuumFunctional o ε Ψ T (conjExp (creation (.trivial o) T) (ofMatrix O) (ket o))
 
 theorem excitationOp_apply (f : L1 (Config X)) : excitationOp o ε Ψ T f =
     undressed o ε Ψ T (diag (fun x ↦ (energy ε x : ℂ)⁻¹) f) -
@@ -106,11 +108,11 @@ structure IsClusterSolution (k : ℕ) : Prop where
   siteNorm_le : ∀ e, siteNorm o p T e ≤ 1 / (2 * k)
   /-- The cluster equation. -/
   eq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
-    -(conjExp (creation o T) (ofMatrix Ψ.hamiltonian) (ket o) x)
+    -(conjExp (creation (.trivial o) T) (ofMatrix Ψ.hamiltonian) (ket o) x)
 
 /-- The dressing `T(c)` is a solution for the couplings `c`. -/
 theorem IsWeakPerturbationIn.isClusterSolution_dressing
-    (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1) :
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ} (hc : ‖c‖ < 1) :
     IsClusterSolution o ε (coupled Φ c) p (dressing o ε Φ c) k where
   apply_vacuum := (h.dressing_mem hc).1
   siteNorm_le := (h.dressing_mem hc).2
@@ -118,7 +120,8 @@ theorem IsWeakPerturbationIn.isClusterSolution_dressing
 
 namespace IsClusterSolution
 
-variable (hT : IsClusterSolution o ε Ψ p T k) (h : IsWeakPerturbationIn o p ε Ψ Δ v k d)
+variable (hT : IsClusterSolution o ε Ψ p T k)
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Ψ.term Δ v k d)
 include hT h
 
 /-- `M` is close to one. -/
@@ -131,11 +134,12 @@ theorem blockNorm_excitationOp_sub_le (f : L1 (Config X)) :
   have h0 : diag (fun x ↦ (energy ε x : ℂ)⁻¹) f = WithLp.toLp 1 g := by
     ext x
     rw [diag_apply]
-  have h1 := h.blockNorm_conjExp_sub_le hT.siteNorm_le hT.eq g
+  have h1 := h.blockNorm_conjExp_sub_le (isCentralFun_trivial T) hT.siteNorm_le hT.eq g
   have h2 : WithLp.ofLp (excitationOp o ε Ψ T f - f) =
-      WithLp.ofLp (conjExp (creation o T)
+      WithLp.ofLp (conjExp (creation (.trivial o) T)
         (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix Ψ.hamiltonian) (WithLp.toLp 1 g)) -
-        fun x ↦ (conjExp (creation o T) (ofMatrix Ψ.hamiltonian) (ket o) o + energy ε x) * g x := by
+        fun x ↦ (conjExp (creation (.trivial o) T) (ofMatrix Ψ.hamiltonian) (ket o) o +
+          energy ε x) * g x := by
     funext x
     rw [excitationOp_apply, h0]
     simp only [undressed, dressedEnergy, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply,
@@ -240,7 +244,8 @@ theorem eq_smul_vacuumFunctional {L : Submodule ℂ (L1 (Config X))}
 
 /-- The vacuum is an eigenvector of the conjugated Hamiltonian. -/
 theorem undressed_vacuum : undressed o ε Ψ T (ket o) = dressedEnergy o Ψ T • ket o := by
-  have hK := h.blockNorm_conjExp_sub_le hT.siteNorm_le hT.eq (WithLp.ofLp (ket o))
+  have hK := h.blockNorm_conjExp_sub_le (isCentralFun_trivial T) hT.siteNorm_le hT.eq
+    (WithLp.ofLp (ket o))
   have h0 : weigh o (fun I ↦ (I.card : ℝ)) (WithLp.ofLp (ket o)) = 0 := by
     funext x
     by_cases hx : x = o
@@ -308,26 +313,26 @@ theorem norm_expectation_le {O : Matrix (Config X) (Config X) ℂ} {s : Finset E
   have hw0 : 0 ≤ w := (blockOpNorm_nonneg p o _).trans hw
   refine (hT.norm_vacuumFunctional_le h _).trans (mul_le_mul_of_nonneg_left ?_ zero_le_two)
   refine (blockNorm_apply_vacuum_le p o _).trans ?_
-  rw [conjExp_creation_eq o hO]
+  rw [conjExp_creation_trivial_eq hO _]
   refine (blockOpNorm_conjExp_le p o _ _).trans ?_
-  have h2 := (blockOpNorm_creation_le p o (near o s T)).trans h1
-  have h3 : 2 * blockOpNorm p o (creation o (near o s T)) ≤ s.card / k :=
+  have h2 := (blockOpNorm_creation_le p (.trivial o) (near o s T)).trans h1
+  have h3 : 2 * blockOpNorm p o (creation (.trivial o) (near o s T)) ≤ s.card / k :=
     (mul_le_mul_of_nonneg_left h2 zero_le_two).trans (le_of_eq (by field_simp))
   gcongr
 
 omit h hT in
 /-- The Hamiltonian acts on the dressed functions as `K` on the undressed ones. -/
 theorem ofMatrix_mul_exp : ofMatrix (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian) *
-      NormedSpace.exp (creation o T) =
-    NormedSpace.exp (creation o T) * undressed o ε Ψ T := by
+      NormedSpace.exp (creation (.trivial o) T) =
+    NormedSpace.exp (creation (.trivial o) T) * undressed o ε Ψ T := by
   rw [ofMatrix_add, ofMatrix_diagonal, undressed, conjExp, ← mul_assoc, ← mul_assoc,
     exp_mul_exp_neg, one_mul]
 
 /-- The dressed vacuum `ψ = e^T |o⟩` is an eigenvector. -/
 theorem mulVec_dressedVacuum :
     (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian) *ᵥ
-        WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)) =
-      dressedEnergy o Ψ T • WithLp.ofLp (NormedSpace.exp (creation o T) (ket o)) := by
+        WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o)) =
+      dressedEnergy o Ψ T • WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o)) := by
   funext x
   rw [← ofMatrix_apply, ← mul_apply_eq_comp, ofMatrix_mul_exp, mul_apply_eq_comp,
     hT.undressed_vacuum h, map_smul]
@@ -338,19 +343,20 @@ theorem mulVec_dressedVacuum :
 theorem expectation_eq_of_isHermitian
     (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian).IsHermitian)
     (O : Matrix (Config X) (Config X) ℂ) :
-    star (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))) ⬝ᵥ
-        (O *ᵥ WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))) =
-      (star (WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))) ⬝ᵥ
-        WithLp.ofLp (NormedSpace.exp (creation o T) (ket o))) * expectation o ε Ψ T O := by
+    star (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o))) ⬝ᵥ
+        (O *ᵥ WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o))) =
+      (star (WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o))) ⬝ᵥ
+        WithLp.ofLp (NormedSpace.exp (creation (.trivial o) T) (ket o))) *
+          expectation o ε Ψ T O := by
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Ψ.hamiltonian with hHdef
-  set C := NormedSpace.exp (creation o T) with hC
+  set C := NormedSpace.exp (creation (.trivial o) T) with hC
   set ψ : Config X → ℂ := WithLp.ofLp (C (ket o)) with hψ
   have hE : star (dressedEnergy o Ψ T) = dressedEnergy o Ψ T := by
     have h1 := hT.mulVec_dressedVacuum h
     rw [← hC, ← hψ, ← hHdef] at h1
     have h0 : ψ ≠ 0 := fun h0 ↦ by
       have h2 : C (ket o) = 0 := WithLp.ofLp_injective 1 h0
-      have h3 : NormedSpace.exp (-creation o T) (C (ket o)) = ket o := by
+      have h3 : NormedSpace.exp (-creation (.trivial o) T) (C (ket o)) = ket o := by
         rw [← mul_apply_eq_comp, hC, exp_neg_mul_exp, one_apply_eq_self]
       rw [h2, map_zero] at h3
       have h4 := congrArg (fun f : L1 (Config X) ↦ f o) h3
@@ -381,9 +387,9 @@ theorem expectation_eq_of_isHermitian
     rw [h1, Matrix.dotProduct_mulVec, h2, smul_dotProduct, smul_eq_mul]
   have key := hT.eq_smul_vacuumFunctional h (L := ⊤) (l := l) (a := star ψ ⬝ᵥ ψ)
     (fun _ _ ↦ Submodule.mem_top) (fun f _ ↦ ?_)
-    (f := conjExp (creation o T) (ofMatrix O) (ket o)) Submodule.mem_top
+    (f := conjExp (creation (.trivial o) T) (ofMatrix O) (ket o)) Submodule.mem_top
   · rw [expectation, ← key]
-    change _ = star ψ ⬝ᵥ WithLp.ofLp (C (conjExp (creation o T) (ofMatrix O) (ket o)))
+    change _ = star ψ ⬝ᵥ WithLp.ofLp (C (conjExp (creation (.trivial o) T) (ofMatrix O) (ket o)))
     congr 1
     funext x
     rw [conjExp, ← hC, ← mul_apply_eq_comp, ← mul_assoc, ← mul_assoc, hC, exp_mul_exp_neg, one_mul,
@@ -399,8 +405,8 @@ end IsClusterSolution
 /-- The operators that are analytic along a family of couplings. -/
 theorem differentiableOn_conjExp {U : Set ℂ} {T : ℂ → Config X → ℂ} (hT : DifferentiableOn ℂ T U)
     {A : ℂ → L1 (Config X) →L[ℂ] L1 (Config X)} (hA : DifferentiableOn ℂ A U) :
-    DifferentiableOn ℂ (fun z ↦ conjExp (creation o (T z)) (A z)) U := by
-  have h1 : DifferentiableOn ℂ (fun z ↦ creation o (T z)) U :=
+    DifferentiableOn ℂ (fun z ↦ conjExp (creation (.trivial o) (T z)) (A z)) U := by
+  have h1 : DifferentiableOn ℂ (fun z ↦ creation (.trivial o) (T z)) U :=
     (differentiable_creation o).comp_differentiableOn hT
   have hexp : ∀ {B : ℂ → L1 (Config X) →L[ℂ] L1 (Config X)}, DifferentiableOn ℂ B U →
       DifferentiableOn ℂ (fun z ↦ NormedSpace.exp (B z)) U := fun {B} hB z hz ↦
@@ -411,7 +417,8 @@ theorem differentiableOn_conjExp {U : Set ℂ} {T : ℂ → Config X → ℂ} (h
 /-- **Expectation values are analytic in the couplings**: along every analytic family of couplings
 of absolute value less than one, `⟨O⟩` is analytic. -/
 theorem IsWeakPerturbationIn.differentiableOn_expectation
-    (h : IsWeakPerturbationIn o p ε Φ Δ v k d) {U : Set ℂ} (hU : IsOpen U) {γ : ℂ → ι → ℂ}
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {U : Set ℂ} (hU : IsOpen U)
+    {γ : ℂ → ι → ℂ}
     (hγ : DifferentiableOn ℂ γ U) (hγ1 : ∀ z ∈ U, ‖γ z‖ < 1)
     (O : Matrix (Config X) (Config X) ℂ) :
     DifferentiableOn ℂ

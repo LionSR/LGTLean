@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -24,12 +24,39 @@ has been introduced''. In the proposal for compact QED with link condensates
 (lines 1815--1834 and the figure \texttt{fig:Generation-of-plaquette}),
 second-order processes of two hops close a plaquette, or give a constant when
 a hop is followed by its inverse. The sum Gauss law of the experiment is
-\texttt{eq:modgauss} (line 1842). No formula for the second-order term is
+\texttt{eq:modgauss} (line 1844). No formula for the second-order term is
 printed.
 
 \section{Deviation}
 
-The formal statements are the exact algebra behind the second order: if every
+\paragraph{The effective Hamiltonian on the whole lattice.}
+The two claims of the source, that second-order perturbation theory gives a
+gauge-invariant effective Hamiltonian and that its terms are the plaquettes and
+a constant, are formalized without truncation, in the quantum-rotor form of
+the hops which the source uses. On the $L\times L$ torus, $L\ge3$, let
+$V=\kappa_0\sum U_pU_q^\dagger$ over the $8L^2$ diagonal hops, two for each
+corner of each face, act on the flux basis $|\delta\rangle$,
+$\delta:E\to\mathbb Z$, let $G_{\mathbf n}$ be the sum Gauss law with any static
+charges, and let $D$ be a function of the fluxes, such as the electric energy.
+A hop raises $G$ at one end of a diagonal of its face and lowers it at the
+other, so $H_G$ costs $2\lambda$. For $L\ge3$ the ends determine the face and
+the diagonal, so the pairs of hops restoring the Gauss law are a hop followed
+by its inverse ($8L^2$ pairs) and the hops at opposite corners of one face,
+four pairs for $\square=U_1U_2^\dagger U_3U_4^\dagger$ and four for
+$\square^\dagger$, the ``four different second order processes'' of the source.
+With $P$ and $R$ the projection and the reduced resolvent of $H_G$, on every
+state satisfying the Gauss law
+\[
+P(D+V)P-P(D+V)R(D+V)P=D-\frac{4\kappa_0^2L^2}{\lambda}
+-\frac{2\kappa_0^2}{\lambda}\sum_f(\square_f+\square_f^\dagger).
+\]
+For even $L$ the transformation \texttt{eq:cantrans} turns this into the
+Kogut--Susskind Hamiltonian of compact QED. The source prints no coefficient.
+
+\paragraph{Error bounds.} The source states no bound on the error of the
+perturbation theory. The bounds below go beyond it, and their restrictions
+are not deviations from it.
+The first formal statements are the exact algebra behind the second order: if every
 term $V_k$ shifts the Gauss generators by numbers with
 $\sum_{\mathbf n}\delta_{k,\mathbf n}^2=c$ ($c=2$ for a hop between
 neighbouring links), then $V$ maps the gauge-invariant sector into the
@@ -272,7 +299,8 @@ hypothesis. Their Theorem \texttt{thm:local} (line 1938) compares ground-state
 energies, at every order; here the unitary equivalence and the sorted eigenvalues
 are compared as well, at second order only.
 
-What remains is a scope restriction. The uniform bounds hold for
+The source states no error bound, so what follows restricts none of its
+statements. The uniform bounds hold for
 finite-dimensional link spaces, without the electric energy, and leave open
 whether the ground state of $\lambda N+T$ is gauge invariant for the bosonic model
 at every size. The chain from $H_G+g\sum_e\delta_e^2+V$
@@ -425,6 +453,22 @@ ancilla.
 
 \section{Formal status}
 
+\texttt{LGT.GaussPenalty.first\_add\_second\_apply}
+(\texttt{Reduction/GaussPenalty.lean}) gives the effective Hamiltonian through
+second order of any penalty $\lambda\sum G_{\mathbf n}^2$ on any vector space;
+\texttt{LGT.PenaltyPlaquette.hopShift\_add\_eq\_zero\_iff},
+\texttt{LGT.PenaltyPlaquette.effective\_torus},
+\texttt{LGT.PenaltyPlaquette.exists\_isReducedResolvent\_penalty} and
+\texttt{LGT.PenaltyPlaquette.conj\_stagger\_plaquetteSum}
+(\texttt{Examples/PenaltyPlaquetteTorus.lean}) give the statement on the whole
+torus. For the loop method,
+\texttt{LGT.LoopMethodSeries.loopMethod\_torus}
+(\texttt{Examples/LoopMethodFock.lean}) gives the effective Hamiltonian through
+fourth order for the fermions of both species on the whole torus with the
+electric term and the full $U(1)$; see
+\texttt{zcr13\_loop\_electric\_term.tex} and
+\texttt{zcr13\_loop\_fermion\_fock.tex}.
+
 \texttt{LGT.GaussPenalty.secondOrder\_eq},
 \texttt{LGT.GaussPenalty.proj\_apply\_eq\_zero},
 \texttt{LGT.GaussPenalty.isGaugeInvariant\_mul} and
@@ -507,8 +551,8 @@ $2048(\sum_s|\varepsilon_s|)^6/\Delta^5$ ($131072\varepsilon^6/\Delta^5$ for
 two species). The penalty $\Delta\sum_s(1-n_{(s,\mathrm{rest}\,s)})$ is the
 constraint $H_C$ of [AngMom] on one plaquette shifted by the constant
 $\lambda$ per species; the electric term $H_E$ of [AngMom]'s $H_1$, with its
-third-order and renormalization terms, is not included for the fermions; for
-independent ancillas see \texttt{zcr13\_loop\_electric\_term.tex}.
+third-order and renormalization terms, is included in
+\texttt{LGT.LoopMethodSeries.loopMethod\_torus}.
 
 \texttt{LGT.Feshbach.abs\_level\_sub\_level\_effectiveOn\_le} gives the second-order
 bound for the levels, for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
@@ -624,7 +668,7 @@ atoms on every link (\texttt{Examples/PenaltyPlaquetteUniform.lean}), and
 \texttt{LGT.PenaltyTranslation.abs\_sub\_le\_of\_isLeast\_lattice} for the
 $\mathbb Z_m$ Gauss law (\texttt{Examples/PenaltyPlaquetteZN.lean}).
 
-\section{Elimination plan}
+\section{Beyond the source}
 
 The chain from the atomic Hamiltonian $H_G+g\sum_e\delta_e^2+V$ to the
 rotor theory is closed on the sector of $N$ atoms, for energies small compared
@@ -647,13 +691,16 @@ ancillas the bounds uniform in the size of the lattice are proved with
 multiplicities, the low-energy sector being the joint window space $L$ of the
 plaquette Hamiltonians. The two fermion species of [AngMom] on one plaquette
 are reduced to the commuting ancillas, with the source's coefficient and sign.
-Open: the fermions of one species on a whole lattice, where neighbouring
-fermions of the same species share the vertices they hop to (their hops do not
-commute, and Pauli blocking enters at fourth order), and ancillas whose hops do
-not commute for other reasons (noncommuting link operators on a shared link),
-need a linked-cluster bound with local norm estimates of the hops in place of
-the decomposition $H=\sum_ih_i$; the electric term $H_E$ of [AngMom] is
-included to first order, in both directions with multiplicities, with the mixed terms
-bounded rather than derived (\texttt{zcr13\_loop\_electric\_term.tex}).
+The fermions of a whole lattice, where neighbouring fermions of the same species
+share the vertices they hop to (their hops do not commute, and Pauli blocking
+enters at fourth order), are treated on the torus with a local transformation in
+place of the decomposition $H=\sum_ih_i$, with an error per vertex
+(\texttt{LGT.GaugeSystem.exists\_loopMethod\_hypercubic}).
+With the electric term $H_E$ of [AngMom] and the full $U(1)$, the orders one to four of the
+effective Hamiltonian, the mixed terms included, are computed on the whole torus
+(\texttt{LGT.LoopMethodSeries.loopMethod\_torus}, \texttt{zcr13\_loop\_electric\_term.tex});
+the error bounds hold for a bounded electric term.
+Open: ancillas whose hops do not commute for other reasons, that is, noncommuting
+entries of the link variables, as in a truncated link space.
 
 \end{document}

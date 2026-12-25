@@ -62,15 +62,12 @@ operator; the sum `U_□ + U_□†` is the same.
 * `FermionPlaquette.abs_eigenvalues_sub_loop_le` — the eigenvalues of `H` in the window are those
   of `H_eff`, with multiplicities, up to `2048 (Σ_s |ε_s|)⁶ / Δ⁵`.
 
-**Scope restriction (one plaquette, abelian unitary links, no electric term):** the fermions are
-those of one plaquette, one of each species, while [AngMom] places a fermion of each species on
-every rest vertex of the lattice, where neighbouring fermions of one species share the vertices
-they hop to: their hops do not commute, and the many-plaquette statement needs a linked-cluster
-bound that is not proved here. The link operators are unitary and commute, the idealization
-`N₀ → ∞` that [AngMom] itself adopts for the derivation (line 1043); the electric term `H_E` of
-the perturbation `H₁ = H_E + H_int` is omitted, so its third-order and renormalization terms
-`δH_E` are not derived. The penalty is the constraint `H_C` shifted by `λ` per species. See
-`docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The spectral bounds, which the source does not state, are for the fermions of one plaquette, one
+of each species, without the electric term; the link operators are unitary and commute, the
+idealization `N₀ → ∞` that [AngMom] itself adopts for the derivation (line 1043). The penalty is
+the constraint `H_C` shifted by `λ` per species. The effective Hamiltonian of the source, for the
+fermions of the whole lattice, which block each other, and with the electric term, is
+`LGT.LoopMethodSeries.loopMethod_torus`. See `docs/paper-gaps/zcr13_loop_fermion_fock.tex`.
 
 Sources: arXiv:1303.5040v3, lines 1031–1139; arXiv:1503.02312, lines 2367–2412.
 -/
@@ -603,7 +600,7 @@ variable [Fintype σ]
 one fermion of each species, the fourth-order effective Hamiltonian on the low-energy space is
 `H_eff = -2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) (U_□ + U_□†)`: every species
 contributes the plaquette once, with the coefficient `-ε_s⁴ / Δ³`, and the cross terms between
-species cancel. Source: arXiv:1303.5040v3, lines 1114–1133 (the fourth order, each plaquette
+species cancel. Source: arXiv:1303.5040v3, lines 1114–1131 (the fourth order, each plaquette
 "obtained once using `ψ`s and once using `χ`s"); arXiv:1503.02312, lines 2367–2379. -/
 theorem fourthOrderOn_eq [P.toLattice.lowSpace.HasOrthogonalProjection] {Δ : ℝ} (hΔ : 0 < Δ)
     {R : P.sector →ₗ[ℂ] P.sector}

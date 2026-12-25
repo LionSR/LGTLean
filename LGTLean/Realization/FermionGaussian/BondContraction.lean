@@ -181,7 +181,7 @@ variable {Ψ : Fock (m ⊕ k)} {ω : Fock k}
 
 /-- **The norm of the state with the modes `k` projected onto `|ω⟩` and left in it**:
 `‖⟨ω|Ψ⟩ ⊠ ω‖² = ‖Ψ‖² ‖ω‖⁴ √det((1 - Γ_in M_D)/2)`. Source: arXiv:1710.11013, `normcalc`,
-`nrmtrace`, `overlap`, lines 506–522. -/
+`nrmtrace`, `overlap`, lines 504–522. -/
 theorem fockInner_prodVec_contract_self (hΨ : IsGaussian Ψ) (hω : IsGaussian ω) :
     fockInner (m ⊕ k) (FermionFock.prodVec (FermionFock.contract ω Ψ) ω)
         (FermionFock.prodVec (FermionFock.contract ω Ψ) ω) =

@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.FlowGenerator
+import LGTLean.Net.LaplaceResolvent
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GroundVectorCommutator
 
@@ -70,7 +70,7 @@ omit [CompleteSpace E] in
 /-- The generator of `e^{irt} V t` is that of `V t` minus `r`. -/
 theorem mem_generator_graph_rotate (r : ℝ) {x y : E} (h : (x, y) ∈ V.generator.graph) :
     (x, y - (r : ℂ) • x) ∈ (V.rotate r).generator.graph := by
-  rw [mem_generator_graph] at h ⊢
+  rw [mem_graph_generator] at h ⊢
   have h1 : HasDerivAt (fun t : ℝ ↦ Complex.exp ((r * t : ℝ) * Complex.I)) (r * Complex.I) 0 := by
     have h2 : HasDerivAt (fun t : ℝ ↦ ((r * t : ℝ) : ℂ) * Complex.I) ((r : ℂ) * Complex.I) 0 := by
       have h3 : HasDerivAt (fun t : ℝ ↦ r * t) r 0 := by
@@ -100,7 +100,7 @@ theorem mem_generator_graph_of_rotate (r : ℝ) {x y : E}
 /-- **The kernel of the generator consists of the fixed vectors.** -/
 theorem mem_generator_graph_zero_iff {x : E} :
     (x, 0) ∈ V.generator.graph ↔ ∀ t, V t x = x := by
-  rw [mem_generator_graph, smul_zero, mem_generatorGraph_iff_integral]
+  rw [mem_graph_generator, smul_zero, mem_generatorGraph_iff_integral]
   simp only [map_zero, intervalIntegral.integral_zero, sub_eq_zero]
 
 end UnitaryFlow
@@ -113,7 +113,7 @@ variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ
 theorem IsGeneratedBy.mem_generator_graph (hU : IsGeneratedBy b U H) {x y : ℓ²(κ, ℂ)}
     (h : (x, y) ∈ closure (Set.range fun x ↦ (toL2 b x, toL2 b (H x)))) :
     (x, y) ∈ U.generator.graph := by
-  rw [UnitaryFlow.mem_generator_graph]
+  rw [UnitaryFlow.mem_graph_generator]
   exact closure_minimal (t := {p : ℓ²(κ, ℂ) × ℓ²(κ, ℂ) | (p.1, -Complex.I • p.2) ∈
     U.generatorGraph}) (by rintro _ ⟨x, rfl⟩; exact hU x)
     (U.isClosed_generatorGraph.preimage (by fun_prop :

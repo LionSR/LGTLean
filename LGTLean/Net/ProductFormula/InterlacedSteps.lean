@@ -99,6 +99,32 @@ def stepProd (S : ℕ → R) : ℕ → R
 
 theorem stepProd_succ (S : ℕ → R) (n : ℕ) : stepProd S (n + 1) = S n * stepProd S n := rfl
 
+/-- Only the first `n` steps enter. -/
+theorem stepProd_congr {S S' : ℕ → R} {n : ℕ} (h : ∀ i < n, S i = S' i) :
+    stepProd S n = stepProd S' n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [stepProd_succ, stepProd_succ, h n n.lt_succ_self,
+      ih fun i hi ↦ h i (hi.trans n.lt_succ_self)]
+
+/-- The first step split off. -/
+theorem stepProd_succ_right (S : ℕ → R) (n : ℕ) :
+    stepProd S (n + 1) = stepProd (fun i ↦ S (i + 1)) n * S 0 := by
+  induction n with
+  | zero => simp [stepProd_succ]
+  | succ n ih => rw [stepProd_succ, ih, stepProd_succ, mul_assoc]
+
+/-- The adjoint of a product of steps is the product of the adjoints in the opposite order. -/
+theorem star_stepProd [StarMul R] (S : ℕ → R) (n : ℕ) :
+    star (stepProd S n) = stepProd (fun i ↦ star (S (n - 1 - i))) n := by
+  induction n generalizing S with
+  | zero => simp
+  | succ n ih =>
+    rw [stepProd_succ_right S, star_mul, ih, stepProd_succ]
+    refine congrArg₂ _ (by simp) (stepProd_congr fun i hi ↦ ?_)
+    rw [show n - 1 - i + 1 = n + 1 - 1 - i by omega]
+
 @[simp] theorem stepProd_const (a : R) (n : ℕ) : stepProd (fun _ ↦ a) n = a ^ n := by
   induction n with
   | zero => rw [stepProd_zero, pow_zero]

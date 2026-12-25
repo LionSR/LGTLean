@@ -107,20 +107,28 @@ def truncatedLink (N : ℕ) : GaugeLink D (Module.End ℂ (TruncatedLabel N →�
     (fun g ↦ preserves_of_level (repr_left_of_ne hD g))
     fun g ↦ preserves_of_level (repr_right_of_ne hD g)
 
-private theorem isAdjoint_left (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) : IsAdjoint linkBasis
-    ((normCoupling D hD).gaugeLink.left g : Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
-    ((normCoupling D hD).gaugeLink.left g⁻¹ :
-      (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
+/-- **The left translations of the link are unitary** in the basis `|j m n⟩`, for a unitary doublet
+`D`. -/
+theorem isAdjoint_gaugeLink_left (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
+    IsAdjoint linkBasis
+      ((normCoupling D hD).gaugeLink.left g :
+        Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
+      ((normCoupling D hD).gaugeLink.left g⁻¹ :
+        (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
   have h1 : RepBasis.leftHom (irrep D) g (RepBasis.leftHom (irrep D) g⁻¹ Φ) = Φ := by
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 := linkInnerHom_leftHom hU g Ψ (RepBasis.leftHom (irrep D) g⁻¹ Φ)
   rw [h1, linkInnerHom_eq_basisInner, linkInnerHom_eq_basisInner] at h2
   exact h2
 
-private theorem isAdjoint_right (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) : IsAdjoint linkBasis
-    ((normCoupling D hD).gaugeLink.right g : Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
-    ((normCoupling D hD).gaugeLink.right g⁻¹ :
-      (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
+/-- **The right translations of the link are unitary** in the basis `|j m n⟩`, for a unitary doublet
+`D`. -/
+theorem isAdjoint_gaugeLink_right (hU : ∀ g, (D g)ᴴ * D g = 1) (g : G) :
+    IsAdjoint linkBasis
+      ((normCoupling D hD).gaugeLink.right g :
+        Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))
+      ((normCoupling D hD).gaugeLink.right g⁻¹ :
+        (Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1)))ˣ) := fun Ψ Φ ↦ by
   have h1 : RepBasis.rightHom (irrep D) g (RepBasis.rightHom (irrep D) g⁻¹ Φ) = Φ := by
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 := linkInnerHom_rightHom hU g Ψ (RepBasis.rightHom (irrep D) g⁻¹ Φ)
@@ -132,8 +140,8 @@ cutoff. -/
 theorem isUnitaryLink_truncatedLink (hU : ∀ g, D g ∈ unitaryGroup (Fin 2) ℂ) (N : ℕ) :
     (truncatedLink hD N).IsUnitaryLink :=
   GaugeLink.isUnitaryLink_compress (ℓ := (normCoupling D hD).gaugeLink) _ _ _
-    (isAdjoint_left hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
-    (isAdjoint_right hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
+    (isAdjoint_gaugeLink_left hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
+    (isAdjoint_gaugeLink_right hD fun g ↦ mem_unitaryGroup_iff'.mp (hU g))
     (isAdjoint_normCoupling_U D hD) (normCoupling_isInvertible hD).2
 
 section Continuous
@@ -303,7 +311,9 @@ def truncatedModel : (truncatedSystem hD (hypercubicTorus L d) N).KogutSusskind
 
 variable (L d) in
 omit [LinearOrder (Fin d → ZMod L)] in
-private theorem electric_le [DecidableEq (Fin d → ZMod L)] (e : (Fin d → ZMod L) × Fin d) :
+/-- The electric energy of the spins `j ≤ N/2` is at most `g² N (N + 2) / 8`. -/
+theorem norm_truncatedModel_electric_le [DecidableEq (Fin d → ZMod L)]
+    (e : (Fin d → ZMod L) × Fin d) :
     ‖(truncatedSystem hD (hypercubicTorus L d) N).linkEmb e
       (diagEnd fun k : TruncatedLabel N ↦
         ((g2 / 2 * ((k.1 : ℕ) / 2 * ((k.1 : ℕ) / 2 + 1)) : ℝ) : ℂ))‖ ≤
@@ -318,7 +328,8 @@ private theorem electric_le [DecidableEq (Fin d → ZMod L)] (e : (Fin d → ZMo
     _ ≤ _ := by gcongr
 
 omit [LinearOrder (Fin d → ZMod L)] in
-private theorem mass_le [DecidableEq (Fin d → ZMod L)] {μ : ℝ≥0} (hμ : ∀ v, |m v| ≤ μ)
+/-- The mass terms of the model have norm at most `2 μ`, if `|m_v| ≤ μ`. -/
+theorem norm_truncatedModel_mass_le [DecidableEq (Fin d → ZMod L)] {μ : ℝ≥0} (hμ : ∀ v, |m v| ≤ μ)
     (v : Fin d → ZMod L) :
     ‖(truncatedSystem hD (hypercubicTorus L d) N).matterEmb v
       ((m v : ℂ) • diagEnd fun s : Finset (Fin 2) ↦ (s.card : ℂ))‖ ≤ (2 * μ : ℝ≥0) := by
@@ -372,7 +383,8 @@ theorem truncated_penalty_hypercubic {lam : ℝ} (hl : 0 < lam) (x : ℝ) :
     (isSelfAdjoint_truncatedElectric hD (hypercubicTorus L d) N
       fun k ↦ g2 / 2 * ((k : ℝ) / 2 * ((k : ℝ) / 2 + 1)))
     (fun v ↦ isSelfAdjoint_truncatedMass hD (hypercubicTorus L d) N (m v) v) hW lamB hb hr
-    (electric_le hD L d N g2) (mass_le hD N m hμ) ht hδ hT hl x
+    (norm_truncatedModel_electric_le hD L d N g2) (norm_truncatedModel_mass_le hD N m hμ) ht hδ hT
+    hl x
   simp only [Fintype.card_fin, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_natCast,
     NNReal.coe_ofNat] at h
   exact h
@@ -418,7 +430,7 @@ theorem exists_truncated_effective_hypercubic {κ₀ κ' lam J₀ : ℝ} {n : �
     (isSelfAdjoint_truncatedElectric hD (hypercubicTorus L d) N
       fun k ↦ g2 / 2 * ((k : ℝ) / 2 * ((k : ℝ) / 2 + 1)))
     (fun v ↦ isSelfAdjoint_truncatedMass hD (hypercubicTorus L d) N (m v) v) hW lamB hb hr
-    (electric_le hD L d N g2) (mass_le hD N m hμ) ht hδ
+    (norm_truncatedModel_electric_le hD L d N g2) (norm_truncatedModel_mass_le hD N m hμ) ht hδ
     (fun v ↦ by
       change diagEnd _ * _ = _ * diagEnd _
       rw [mul_smul_comm, smul_mul_assoc, diagEnd_mul, diagEnd_mul]
@@ -458,7 +470,7 @@ theorem exists_truncated_linear_protection_hypercubic [Fact (1 < L)]
     (isSelfAdjoint_truncatedElectric hD (hypercubicTorus L d) N
       fun k ↦ g2 / 2 * ((k : ℝ) / 2 * ((k : ℝ) / 2 + 1)))
     (fun v ↦ isSelfAdjoint_truncatedMass hD (hypercubicTorus L d) N (m v) v) hW lamB hb hr
-    (electric_le hD L d N g2) (mass_le hD N m hμ) ht hδ
+    (norm_truncatedModel_electric_le hD L d N g2) (norm_truncatedModel_mass_le hD N m hμ) ht hδ
     (fun v ↦ by
       change diagEnd _ * _ = _ * diagEnd _
       rw [mul_smul_comm, smul_mul_assoc, diagEnd_mul, diagEnd_mul]

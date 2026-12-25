@@ -19,7 +19,8 @@ space, modulo the state, if and only if
 the equations of motion of the source (`LGT.CompactQED.isRealTimeVelocity_iff_equationsOfMotion`),
 with the Gram matrix `G` of `LGT.CompactQED.gram_eq` and the gradients of
 `LGTLean/Examples/CompactQEDGradient.lean`. The variational energy is constant along the solutions
-(`LGT.CompactQED.varEnergy_eq_of_equationsOfMotion`).
+(`LGT.CompactQED.varEnergy_eq_of_equationsOfMotion`). Existence and uniqueness of solutions are in
+`LGTLean/Examples/CompactQEDFlow.lean`.
 
 Source: Bender, Emonts, Zohar and Cirac, arXiv:2006.10038v2, lines 486–500.
 -/
@@ -248,7 +249,8 @@ theorem isRealTimeVelocity_iff_equationsOfMotion [DecidableEq ι] (hg : ∀ k, g
   simp only [mul_left_comm]
 
 /-- **Conservation of the energy**: the variational energy is constant along the solutions of the
-equations of motion. Source: arXiv:2006.10038v2, line 484, where this is checked numerically. -/
+equations of motion. Source: arXiv:2006.10038v2, lines 487 and 535, where this is checked
+numerically. -/
 theorem varEnergy_eq_of_equationsOfMotion [DecidableEq ι] {g h g' h' : ℝ → ZMod L × ZMod L → ℝ}
     (hg : ∀ t k, g t (-k) = g t k) (hh : ∀ t k, h t (-k) = h t k) (h0 : ∀ t, ∀ k ≠ 0, 0 < g t k)
     (hdg : ∀ t, ∀ k ≠ 0, HasDerivAt (fun s ↦ g s k) (g' t k) t)

@@ -1,0 +1,78 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Angle of the Control Rotation for the Magnetic Evolution}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Farace, Reznik and Cirac~\cite{Zohar2016DigitalZ2}, file \texttt{Z2Sim.tex}, create the
+magnetic interaction of a $\mathbb{Z}_N$ gauge theory through a control on every plaquette. The
+magnetic Hamiltonian of one plaquette is (line 95)
+\begin{align}
+    H_B=\lambda_B\bigl(Q_\square+Q_\square^\dagger\bigr),
+    \label{eq:zfrc16l_angle_h}
+\end{align}
+the stator of the plaquette satisfies $\tilde QS_\square=S_\square Q_\square^\dagger$ (line 138),
+and the rotation of the control is printed as (line 139)
+\begin{align}
+    \tilde V_B=e^{-2i\lambda_B\tau(\tilde Q+\tilde Q^\dagger)},
+    \qquad\text{with}\qquad
+    \tilde V_BS_\square=S_\square e^{-iH_B\tau}
+    \label{eq:zfrc16l_angle_printed}
+\end{align}
+(line 142).
+
+\section{Corrected statement}
+
+Let $Q$ be a unitary matrix with $Q^N=1$ and $S=c\sum_mQ^m\otimes|\tilde m\rangle$. For every
+real $\theta$
+\begin{align}
+    e^{-i\theta(\tilde Q+\tilde Q^\dagger)}S=S\,e^{-i\theta(Q+Q^\dagger)} .
+    \label{eq:zfrc16l_angle_relation}
+\end{align}
+\footnote{Formal declarations: \leanid{LGT.Digital.isStatorEigenpair_shift_add_adjoint},
+\leanid{LGT.Digital.exp_shift_add_adjoint_mul_stator} in
+\path{LGTLean/Examples/StatorMagneticAngle.lean}, for every $N\ge1$.}
+With $Q=Q_\square$ and $\theta=\lambda_B\tau$ the rotation that gives $e^{-iH_B\tau}$ is
+$e^{-i\lambda_B\tau(\tilde Q+\tilde Q^\dagger)}$, without the factor $2$.
+
+\section{The printed rotation}
+
+For $c\neq0$ the second equation of (\ref{eq:zfrc16l_angle_printed}) holds if and only if
+$e^{-iH_B\tau}=1$.\footnote{Formal declaration:
+\leanid{LGT.Digital.printed_rotation_mul_stator_iff} in the same file.} If $Q$ has the
+eigenvalue $1$, as the product of the link operators of a plaquette has, it fails for every
+$\lambda_B\tau$ between $0$ and $\pi$.\footnote{Formal declaration:
+\leanid{LGT.Digital.printed_rotation_mul_stator_ne} in the same file.} This includes $N=2$.
+
+\section{Relation to the rest of the source}
+
+For $N=2$ one has $\tilde Q=\tilde Q^\dagger=\tilde\sigma_x$, and the corrected rotation is
+$e^{-2i\lambda_B\tau\tilde\sigma_x}$. This is the rotation $\tilde V_x(2\lambda_B\tau)$ used in
+the experimental sequence of the source (line 320), which is therefore correct. Only the general
+formula of line 139 contains the factor twice.
+
+\section{Verdict}
+
+In line 139 the factor $2$ in the exponent is to be deleted.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016DigitalZ2}
+E. Zohar, A. Farace, B. Reznik, and J. I. Cirac,
+\emph{Digital quantum simulation of $\mathbb{Z}_2$ lattice gauge theories with dynamical
+fermionic matter},
+arXiv:1607.03656.
+\end{thebibliography}
+
+\end{document}

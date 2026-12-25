@@ -9,6 +9,7 @@ import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Window
 import LGTLean.Net.LocalSchriefferWolff.InfiniteDynamics
 import LGTLean.Net.OnSiteFlowComparison
+import LGTLean.Net.ProductFormula.FreeStep
 import LGTLean.Net.ProductFormula.GeneratorGraph
 import LGTLean.Net.ProductFormula.LocalUnbounded
 import LGTLean.Net.QuasiLocalPropagator
@@ -60,21 +61,11 @@ namespace UnitaryFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (V : UnitaryFlow E)
 
-theorem toCLM_mul (s t : ℝ) : V.toCLM s * V.toCLM t = V.toCLM (s + t) :=
-  ContinuousLinearMap.ext fun x ↦ (V.map_add s t x).symm
-
-theorem toCLM_zero : V.toCLM 0 = 1 := ContinuousLinearMap.ext V.map_zero
-
 variable [CompleteSpace E]
 
-theorem star_toCLM (t : ℝ) : star (V.toCLM t) = V.toCLM (-t) := by
-  rw [ContinuousLinearMap.star_eq_adjoint, eq_comm, ContinuousLinearMap.eq_adjoint_iff]
-  intro x y
-  change ⟪V (-t) x, y⟫_ℂ = ⟪x, V t y⟫_ℂ
-  rw [V.inner_apply_left, neg_neg]
-
 theorem toCLM_mem_unitary (t : ℝ) : V.toCLM t ∈ unitary (E →L[ℂ] E) := by
-  rw [Unitary.mem_iff, star_toCLM, toCLM_mul, toCLM_mul, neg_add_cancel, add_neg_cancel, toCLM_zero]
+  rw [Unitary.mem_iff, star_toCLM, toCLM_mul_toCLM, toCLM_mul_toCLM, neg_add_cancel, add_neg_cancel,
+    toCLM_zero]
   exact ⟨rfl, rfl⟩
 
 omit [CompleteSpace E] in
@@ -235,6 +226,17 @@ theorem perturb_clip_eq_ofBounded (R : ℕ) (Λ : Finset 𝔼) :
     exact h2
   · exact UnitaryFlow.hasDerivAt_ofBounded _ _ f
 
+/-- The unitary groups of diagonal operators converge strongly if every entry is eventually
+constant. -/
+theorem tendsto_diagonalFlow {ν I : Type*} {l : Filter ν} {ω : I → ℝ} {ωn : ν → I → ℝ}
+    (hω : ∀ k, ∀ᶠ n in l, ωn n k = ω k) (t : ℝ) (f : ℓ²(I, ℂ)) :
+    Tendsto (fun n ↦ diagonalFlow (ωn n) t f) l (𝓝 (diagonalFlow ω t f)) :=
+  tendsto_phaseIsometry (c := fun k ↦ Complex.exp ((-(t * ω k) : ℝ) * Complex.I))
+    (fun k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (cn := fun n k ↦ Complex.exp ((-(t * ωn n k) : ℝ) * Complex.I))
+    (fun n k ↦ Complex.norm_exp_ofReal_mul_I _)
+    (fun k ↦ tendsto_const_nhds.congr' ((hω k).mono fun n h ↦ by simp only [h])) f
+
 /-- **The clipping can be removed**: the unitary groups with the clipped energies converge
 strongly. -/
 theorem tendsto_onSiteFlow_clip (Λ : Finset 𝔼) (t : ℝ) (f : ConfigL2 𝔼 κ) :
@@ -243,7 +245,8 @@ theorem tendsto_onSiteFlow_clip (Λ : Finset 𝔼) (t : ℝ) (f : ConfigL2 𝔼 
   have h1 : ∀ t f, Tendsto (fun R : ℕ ↦
       diagonalFlow (fun k : 𝔼 → κ ↦ ∑ x ∈ Λ, clip R (E x (k x))) t f) atTop
       (𝓝 (diagonalFlow (fun k : 𝔼 → κ ↦ ∑ x ∈ Λ, E x (k x)) t f)) :=
-    tendsto_diagonalFlow_clip Λ fun x (k : 𝔼 → κ) ↦ E x (k x)
+    tendsto_diagonalFlow fun k ↦ (Λ.eventually_all.2 fun x _ ↦
+      eventually_clip_eq (E x (k x))).mono fun _ h ↦ Finset.sum_congr rfl h
   refine (UnitaryFlow.tendsto_perturb (isSymmetric_totalOn hΦs Λ) h1 t f).congr fun R ↦ ?_
   rw [perturb_clip_eq_ofBounded E hΦs]
 
@@ -360,7 +363,7 @@ private theorem conj_eq (Λ : Finset 𝔼) (s t : ℝ) (X : ConfigL2 𝔼 κ →
     (onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t)) * X *
       star ((onSiteFlow E h.star_eq Λ).toCLM (-s) * star ((onSiteFlow E h.star_eq Λ).toCLM (-t))) =
       (onSiteFlow E h.star_eq Λ).conj (s - t) X := by
-  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul, UnitaryFlow.star_toCLM, UnitaryFlow.conj]
+  rw [UnitaryFlow.star_toCLM, UnitaryFlow.toCLM_mul_toCLM, UnitaryFlow.star_toCLM, UnitaryFlow.conj]
   congr 2 <;> [congr 1; skip] <;> ring
 
 /-- **The evolutions in finite regions have a limit in infinite volume.** -/

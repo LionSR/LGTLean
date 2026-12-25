@@ -42,17 +42,14 @@ coefficient, and replaces every hopping term `t_e ψ†_x U_e ψ_y` by `-i t_e �
 every `t'_e ψ†_y U_e† ψ_x` by `i t'_e ξ_e η†_y U_e† η_x`, with `η = c ψ` the two-colour
 hard-core bosons.
 
-**Scope restriction (truncation):** `LGT.SU2Lattice.globalConj_hamiltonian`,
+The theorems `LGT.SU2Lattice.globalConj_hamiltonian`,
 `globalConj_hamiltonian_su2`, `globalConj_hamiltonian_rectangle`,
 `globalConj_hamiltonian_torus` and `eliminationSetup_vacuum_ne_zero` are stated for the link
 truncated at `j ≤ ½`; the source works with the untruncated link, for which the statements are
-those in the namespaces `LGT.SU2Lattice.RepBasis` and `LGT.SU2Lattice.Untruncated`. Recorded in
-`docs/paper-gaps/zc18_bulk_sign_factors.tex`.
+those in the namespaces `LGT.SU2Lattice.RepBasis` and `LGT.SU2Lattice.Untruncated`.
 
-**Scope restriction (normalization and basis):** the statements in
-`LGT.SU2Lattice.Untruncated` use the coupling `LGT.SU2Irreps.normCoupling`, equal to the link
-variable of the source up to a nonzero factor on every pair of blocks and a change of basis on
-every block (`docs/paper-gaps/su2_monomial_coupling.tex`); the statements in
+The statements in `LGT.SU2Lattice.Untruncated` use the coupling `LGT.SU2Irreps.normCoupling`, in
+the orthonormal basis `LGT.SU2Irreps.linkBasis` the link variable of the source; those in
 `LGT.SU2Lattice.RepBasis` hold for every coupling.
 
 Source: Zohar and Cirac, arXiv:1805.05347, lines 154–171 (`P` for `SU(2)`), lines 201–220,
