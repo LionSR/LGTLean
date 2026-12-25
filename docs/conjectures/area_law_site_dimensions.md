@@ -107,7 +107,7 @@ Lines of code without comments and blank lines, compared line by line:
 
 `Scanner/Statuses/StatusMarginalMoments.lean`, with the file `StatusMarginalBudget.lean` that it uses and where
 `log q` enters, is generalized in `LGTLean/States/PEPS/SiteDimensions/StatusMoments.lean`. Lines of code: 155 and 303
-old, 277 new, 51 unchanged. The comparison was made before `statusBudget_le_log_pow` was added.
+old, 277 new, 51 unchanged.
 
 - **How "near the region" is carried.** By one structure, `LGT.SiteDimensions.NearBounds S q L q₀ μ`: `q v ≤ q₀`
   within distance `2 r₀` of the compact set `S₀` of the scanner, and at most `μ` constraints at a site within
@@ -122,9 +122,8 @@ old, 277 new, 51 unchanged. The comparison was made before `statusBudget_le_log_
 - **The obstacle is the order of the quantifiers, not the types.** In TNLean `q` is fixed first, then
   constants, for example the coefficient of the budget, then a threshold `N` for `n`. Here `q₀` and `μ` grow with
   `n`, so a threshold that depends on them says nothing. In the pilot the threshold does not depend on `q₀` or `μ`, and
-  the coefficient is an explicit function of both. For the later files
-  `LGT.SiteDimensions.statusBudget_le_log_pow` gives a budget `C n D (log n)¹⁶` in place of `(log n)¹²`, with `C`
-  independent of `q₀` and `μ`, if `log q₀ ≤ C_q log n` and `μ ≤ C_μ (log n)²`.
+  the coefficient is an explicit function of both. That TNLean's
+  thresholds are met all the same is proved for the numbers (see "Thresholds" below).
 
 ### Estimate for the files that mention `log q`
 
@@ -135,14 +134,24 @@ By text search in `TNLean/PEPS/AreaLaw`, comments removed: 32 files with 8517 li
 | Numbers only: no state, no Hamiltonian | 12 | 1603 | the statements hold for any number `q`, so `q := q₀`. One of them, `SubsystemDimension.lean`, has the dimension of a region as a power of `q`, and needs `∏ q v ≤ q₀ ^ card` |
 | With states or constraints | 20 | 6914 | restated in full. In the pilot about one line in nine was kept word for word, and the new text has 0.6 of the length |
 
-- **Thresholds.** In 19 of the 32 files a named threshold has `q` among its arguments (text search), in both groups. These need `log q₀` as a power of
-  `log n` inside the estimate. The exponent of `log n` in the budget is written as `12` in 12 files, 53 lines.
+- **Thresholds.** In 19 of the 32 files a named threshold has `q` among its arguments (text search), in both
+  groups. **This is no longer the main work.** The thresholds of the bootstrap, of the collar bound and of the
+  amplification are at most `n` for `n ≥ n₀`, with `n₀` independent of `q` and of the number `m` of constraints, if `log q`
+  and `m` are at most `B (log n)^k`. It is proved in Lean for the definitions of TNLean as they are:
+  `LGT.BootstrapScales.exists_bootstrapThreshold_le`, `LGT.CollarScales.exists_collarThreshold_le`,
+  `LGT.CollarScales.exists_amplificationThreshold_le`. The reason is that they are maxima of powers, with fixed
+  exponents, of these numbers.
+- **The exponent 12 of `log n`** in the budget can stay: its coefficient may be a power of `log n`
+  (`LGT.CollarScales.exists_budgetThreshold_le`). In `targetTypicalWindowThreshold`, `targetSharpMomentThreshold` and
+  `sourceFinalInformationThreshold` the coefficient is a fixed function of `q` and the range, with the number of
+  constraints of a finite-range Hamiltonian. For a number `m` it has to become an argument. This is a change of three
+  definitions, not of an estimate.
 - **Size.** If the ratio of the pilot holds, the second group becomes 4000 to 5000 lines. If nothing gets
-  shorter, 7000. The first group is mostly reusable, but the files with thresholds need a second version of the
-  final statement.
+  shorter, 7000. The first group is mostly reusable.
 - **What the estimate rests on.** One pilot with 458 old lines, of the kind "states and one bound". It did not
-  touch a file of the group with thresholds in `q`, and none of the files on transport. Whether the exponents leave
-  room for the additional powers of `log n` is an argument on paper (`area_law_collar.md`), not checked in Lean.
+  touch a file of the group with thresholds in `q`, and none of the files on transport. That the exponents
+  leave room for the powers of `log n` is proved for the thresholds and for the constant of the collar bound
+  (`LGT.CollarScales.exists_collarConstant_mul_rpow_le`), not for every estimate between them.
 - Files that do not mention `log q` but have configurations with one `q` are not counted here.
 
 After step 10 the pins move in the order QICLean, TNLean, LGTLean.

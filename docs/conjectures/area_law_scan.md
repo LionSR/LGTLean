@@ -105,8 +105,12 @@ unchanged statements may need repairs. The present theorems for one `q` stay as 
 than the dependent types. TNLean fixes `q` first and then a scale `N` that depends on it, while here `λ₀` and `μ₀`
 grow with the scale `n`. The thresholds are named definitions with explicit arguments, so the question is
 whether they stay below `n` when `log q` and `μ` are bounded by a power of `log n`. For the bootstrap this is
-proved, for the definitions of TNLean as they are (`LGT.BootstrapScales.exists_bootstrapThreshold_le`). For the
-collar bound and for the amplification it is open in Lean.
+proved, for the definitions of TNLean as they are (`LGT.BootstrapScales.exists_bootstrapThreshold_le`). The
+same is proved for the collar bound (`LGT.CollarScales.exists_collarThreshold_le`) and for the amplification
+(`LGT.CollarScales.exists_amplificationThreshold_le`), there with an arbitrary prefactor and rate of the omission
+estimate, bounded by a power of `log n`, and a fixed decay. So the order of the constants is not an obstacle, once
+the theorems are stated with the thresholds as they are and with the coefficient of the budget as an argument.
+These are statements about numbers; the theorems for sites of different dimensions are not proved.
 
 The derivations of (R) and (Col) from (Scan\*) also have one `Fin q` in TNLean, in some 12 files. They are arguments about a
 state and can be proved in LGTLean.
