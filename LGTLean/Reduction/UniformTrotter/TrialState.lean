@@ -17,10 +17,14 @@ Notation of `LGTLean/Reduction/UniformTrotter/FluxShift.lean`: `A = (g²/2) Σ_e
 (`LGT.UniformTrotter.exists_trialState`), `q` a bound of the number of links of a loop: the fluxes
 are at most `1/|g|`, and a translation by one unit changes the profile by a relative amount of
 order `1/M² ≤ g²`. So the least energy of `A + B` is at most `|E|/2 + (3/2) q |P|` for every
-coupling, although the norm of `B` is of order `|P|/g²`.
+coupling, although the norm of `B` is of order `|P|/g²`. The same holds for every Hamiltonian that
+restricts to `A + B` on the configurations with one fixed state of further degrees of freedom, such
+as the empty state of a matter field (`LGT.UniformTrotter.lowerBound_add_le_of_embedding`).
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 -/
+
+open scoped ComplexConjugate
 
 noncomputable section
 
@@ -272,6 +276,76 @@ theorem exists_trialState (hg : g ≠ 0) (hw : IsSparse w n q) :
       have := mul_le_mul_of_nonneg_left hδ1 (Nat.cast_nonneg (α := ℝ) q)
       linarith
     nlinarith [mul_le_mul_of_nonneg_left h3 h4, mul_le_mul_of_nonneg_right h5 h4]
+
+/-! ### The energy of the ground state -/
+
+open FluxTail in
+/-- **The energy of the ground state is bounded uniformly in the coupling.** Let a Hamiltonian on
+the functions of a set `X`, a diagonal operator plus weighted permutations, contain the energies of
+the fluxes on a subset `ι(ℤ^E)` of the configurations: there its diagonal part is at most
+`(g²/2) Σ_e l_e²`, a permutation for every loop `p` translates the fluxes by `w_p`, with amplitude
+`-1/(2g²)`, and all other amplitudes vanish. Then a lower bound `E₀` of its energy satisfies
+`E₀ + |P|/g² ≤ |E|/2 + (3/2) q |P|`. -/
+theorem lowerBound_add_le_of_embedding (hg : g ≠ 0) (hw : IsSparse w n q) {X K : Type*} [Fintype K]
+    {𝓗 : HopData X K} {E₀ : ℝ} (hE : 𝓗.IsLowerBound E₀) (ι : (E → ℤ) ↪ X) (k : P ↪ K)
+    (hdiag : ∀ l, 𝓗.diag (ι l) ≤ electricEnergy g l)
+    (hperm : ∀ p l, 𝓗.perm (k p) (ι l) = ι (l + w p))
+    (hcoeff : ∀ p l, 𝓗.coeff (k p) (ι l) = ((-((g ^ 2)⁻¹ / 2) : ℝ) : ℂ))
+    (hzero : ∀ j ∉ Set.range k, ∀ l, 𝓗.coeff j (ι l) = 0) :
+    E₀ + Fintype.card P / g ^ 2 ≤ Fintype.card E / 2 + 3 / 2 * q * Fintype.card P := by
+  classical
+  obtain ⟨Y, S, hS, hpos, hA, hB⟩ := exists_trialState hg hw
+  set y : (E → ℤ) →₀ ℂ := Finsupp.onFinset S (fun x ↦ (Y x : ℂ)) fun x hx ↦ by
+    by_contra h
+    exact hx (by rw [hS x h, Complex.ofReal_zero]) with hy
+  have hyx : ∀ x, y x = (Y x : ℂ) := fun x ↦ rfl
+  have hn : ∀ x, ‖y x‖ ^ 2 = Y x ^ 2 := fun x ↦ by
+    rw [hyx, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  -- the sums over the configurations are sums over the support of the trial state
+  have hsum : ∀ {M : Type} [AddCommMonoid M] [TopologicalSpace M] [T2Space M] (F : X → M),
+      (∀ x, y.embDomain ι x = 0 → F x = 0) → ∑' x, F x = ∑ l ∈ S, F (ι l) := fun F hF ↦ by
+    rw [← ι.injective.tsum_eq (f := F) fun x hx ↦ by
+      by_contra h
+      exact hx (hF x (Finsupp.embDomain_of_notMem_range _ _ _ h))]
+    exact tsum_eq_sum fun l hl ↦ hF _ (by rw [Finsupp.embDomain_apply_self, hyx, hS l hl,
+      Complex.ofReal_zero])
+  have h := hE (y.embDomain ι)
+  rw [HopData.form, hsum _ (fun x hx ↦ by simp [hx]), hsum _ (fun x hx ↦ by simp [hx])] at h
+  have hhop : ∀ p, (∑' x, conj (y.embDomain ι x) * (𝓗.coeff (k p) x *
+      y.embDomain ι (𝓗.perm (k p) x))).re =
+        -((g ^ 2)⁻¹ / 2) * ∑ x ∈ S, Y x * Y (x + w p) := fun p ↦ by
+    rw [hsum _ (fun x hx ↦ by simp [hx]), Complex.re_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [hperm, hcoeff, Finsupp.embDomain_apply_self, Finsupp.embDomain_apply_self, hyx, hyx,
+      Complex.conj_ofReal, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
+    ring
+  have hhop' : ∑ j, (∑' x, conj (y.embDomain ι x) * (𝓗.coeff j x *
+      y.embDomain ι (𝓗.perm j x))).re =
+        ∑ p, -((g ^ 2)⁻¹ / 2) * ∑ x ∈ S, Y x * Y (x + w p) := by
+    rw [← Finset.sum_congr rfl fun p _ ↦ hhop p, ← Finset.sum_map Finset.univ k (fun j ↦
+      (∑' x, conj (y.embDomain ι x) * (𝓗.coeff j x * y.embDomain ι (𝓗.perm j x))).re)]
+    refine (Finset.sum_subset (Finset.subset_univ _) fun j _ hj ↦ ?_).symm
+    rw [hsum _ (fun x hx ↦ by simp [hx]), Finset.sum_eq_zero, Complex.zero_re]
+    intro l _
+    rw [hzero j (by simpa using hj), zero_mul, mul_zero]
+  simp only [hhop', hn, Finsupp.embDomain_apply_self] at h
+  set s := ∑ x ∈ S, Y x ^ 2 with hs
+  have hBsum : ∑ p, (s - ∑ x ∈ S, Y x * Y (x + w p)) ≤
+      Fintype.card P * (3 / 2 * q * g ^ 2 * s) := by
+    refine (Finset.sum_le_sum fun p _ ↦ hB p).trans (le_of_eq ?_)
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hBsum
+  have hg2 : 0 < g ^ 2 := by positivity
+  refine le_of_mul_le_mul_right ?_ hpos
+  have h2 := mul_le_mul_of_nonneg_left hBsum (inv_nonneg.2 hg2.le)
+  rw [← Finset.mul_sum] at h
+  have h3 : (g ^ 2)⁻¹ * (Fintype.card P * (3 / 2 * q * g ^ 2 * s)) =
+      3 / 2 * q * Fintype.card P * s := by field_simp
+  have h4 : ∑ x ∈ S, 𝓗.diag (ι x) * Y x ^ 2 ≤ Fintype.card E / 2 * s :=
+    (Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_right (hdiag x) (sq_nonneg _)).trans hA
+  rw [h3] at h2
+  rw [add_mul, div_eq_mul_inv]
+  linarith
 
 end UniformTrotter
 

@@ -23,8 +23,8 @@ their translations. So `K` commutes with all translations of the fluxes, hence w
 `[B + K, [A + M, B + K]]` there remain the squares of the total currents `L_e = J_e + K_e` and the
 commutators `g² [K, K_e] x_e`, `(g²/2) [K, [x_e, K_e]]` and `[K, [M, k_e]]`. If every hopping term
 commutes with all but `D` others (`LGT.UniformTrotter.FluxHopping.IsLocal`), these have norms at
-most `2 D κ²` times `g² ‖x_e χ‖`, `g²/2` and `δ`, for `κ` a bound of the coefficients and `δ` of the change of `M` in a hop. None
-contains a power of `1/g`.
+most `2 D κ²` times `g² ‖x_e χ‖`, `g²/2` and `δ`, for `κ` a bound of the coefficients and `δ` of the
+change of `M` in a hop. None contains a power of `1/g`.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -144,6 +144,21 @@ theorem norm_hop_apply_le (e : E) (ψ : ℓ²(X, ℂ)) : ‖𝓚.hop e ψ‖ ≤
   have h := 𝓚.norm_weighted_apply_le e (fun _ ↦ 1) zero_le_one (fun _ ↦ by simp) ψ
   rwa [mul_one] at h
 
+theorem isSelfAdjoint_hop (e : E) : IsSelfAdjoint (𝓚.hop e) := by
+  rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint, hop, weighted, adjoint_hopOp]
+  refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
+  have h : (𝓚.perm e).symm x = 𝓚.perm e x := by
+    rw [Equiv.symm_apply_eq, 𝓚.perm_perm]
+  rw [hopOp_apply, hopOp_apply, h, Complex.ofReal_one, mul_one, mul_one, 𝓚.conj_coeff_perm]
+
+/-- **Hops that commute as weighted permutations commute.** -/
+theorem commute_hop {e e' : E} (h : ∀ x, 𝓚.perm e (𝓚.perm e' x) = 𝓚.perm e' (𝓚.perm e x) ∧
+    𝓚.coeff e' x * 𝓚.coeff e (𝓚.perm e' x) = 𝓚.coeff e x * 𝓚.coeff e' (𝓚.perm e x)) :
+    Commute (𝓚.hop e) (𝓚.hop e') :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ by
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hop_apply, hop_apply, hop_apply, hop_apply,
+      ← mul_assoc, ← mul_assoc, (h x).1, (h x).2]
+
 /-- The change of the flux of the link `e` in a hop. -/
 def fluxStep (e : E) (x : X) : ℝ :=
   flux x e - flux (𝓚.perm e x) e
@@ -186,13 +201,8 @@ theorem op_apply (ψ : ℓ²(X, ℂ)) (x : X) : 𝓚.op ψ x = ∑ e, 𝓚.coeff
 theorem isShiftSum_op : IsShiftSum 𝓚.op 0 𝓚.coeff fun e ↦ 𝓚.perm e := fun ψ x ↦ by
   rw [op_apply, zero_mul, zero_add]
 
-theorem isSelfAdjoint_op : IsSelfAdjoint 𝓚.op := by
-  refine isSelfAdjoint_sum _ fun e _ ↦ ?_
-  rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint, hop, weighted, adjoint_hopOp]
-  refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ ?_
-  have h : (𝓚.perm e).symm x = 𝓚.perm e x := by
-    rw [Equiv.symm_apply_eq, 𝓚.perm_perm]
-  rw [hopOp_apply, hopOp_apply, h, Complex.ofReal_one, mul_one, mul_one, 𝓚.conj_coeff_perm]
+theorem isSelfAdjoint_op : IsSelfAdjoint 𝓚.op :=
+  isSelfAdjoint_sum _ fun e _ ↦ 𝓚.isSelfAdjoint_hop e
 
 theorem norm_op_apply_le (ψ : ℓ²(X, ℂ)) : ‖𝓚.op ψ‖ ≤ Fintype.card E * 𝓚.bound * ‖ψ‖ := by
   rw [op, sum_apply]

@@ -106,6 +106,15 @@ theorem norm_phase_apply (f : X → ℝ) (s : ℝ) (ψ : ℓ²(X, ℂ)) : ‖pha
   rw [← tsum_norm_sq, ← tsum_norm_sq]
   simp only [norm_phase_apply_apply]
 
+/-- The phases of a sum of two functions multiply. -/
+theorem phase_add (f f' : X → ℝ) (s : ℝ) :
+    phase (fun x ↦ f x + f' x) s = phase f s * phase f' s :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun x ↦ by
+    rw [mul_apply_eq_comp, phase_apply, phase_apply, phase_apply, ← mul_assoc, ← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+
 theorem phase_phase (f : X → ℝ) (s t : ℝ) (ψ : ℓ²(X, ℂ)) :
     phase f s (phase f t ψ) = phase f (s + t) ψ := lp.ext <| funext fun x ↦ by
   rw [phase_apply, phase_apply, phase_apply, ← mul_assoc, ← Complex.exp_add]

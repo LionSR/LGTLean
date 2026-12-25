@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDFluxTail
-import LGTLean.Gauge.FluxTube
+import LGTLean.Models.PureFlux.SparsePlaquettes
 import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.TrialState
 
@@ -67,26 +67,6 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {
   {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x} {g : ℝ} {n q : ℕ}
 
 omit [Fintype V] [DecidableEq V] in
-/-- The flows of the plaquettes are sparse: at most `n` plaquettes at a link, at most `q` links in
-a plaquette. -/
-theorem isSparse_flow (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
-    (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n)
-    (hq : ∀ p, (plaq p).2.length ≤ q) :
-    IsSparse (fun p ↦ (plaq p).2.flow) n q where
-  abs_le_one := hflow
-  sum_left_le e := by
-    calc ∑ p, |(plaq p).2.flow e| ≤ ∑ p, if (plaq p).2.flow e ≠ 0 then 1 else 0 := by
-          refine Finset.sum_le_sum fun p _ ↦ ?_
-          split_ifs with h
-          · exact hflow p e
-          · rw [not_not] at h
-            simp [h]
-      _ = ((Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card : ℤ) := by
-          rw [Finset.sum_boole]
-      _ ≤ n := by exact_mod_cast hn e
-  sum_right_le p := ((plaq p).2.sum_abs_flow_le_length).trans (by exact_mod_cast hq p)
-
-omit [Fintype V] [DecidableEq V] in
 /-- **The magnetic term as a sum of squares**: `H_B + |P|/g² = (1/(2g²)) Σ_p (2 - U_p - U_p†)`. -/
 theorem hoppingPart_add_eq (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ) :
     hoppingPart (hopData Λ plaq g) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1 =
@@ -108,43 +88,9 @@ the energy satisfies `E₀ + |P|/g² ≤ |E|/2 + (3/2) q |P|`. The constant `|P|
 term nonnegative. -/
 theorem lowerBound_add_le (hg : g ≠ 0) {E₀ : ℝ} (hE : (hopData Λ plaq g).IsLowerBound E₀)
     (hw : IsSparse (fun p ↦ (plaq p).2.flow) n q) :
-    E₀ + Fintype.card P / g ^ 2 ≤ Fintype.card E / 2 + 3 / 2 * q * Fintype.card P := by
-  obtain ⟨Y, S, hS, hpos, hA, hB⟩ := exists_trialState hg hw
-  set y : (E → ℤ) →₀ ℂ := Finsupp.onFinset S (fun x ↦ (Y x : ℂ)) fun x hx ↦ by
-    by_contra h
-    exact hx (by rw [hS x h, Complex.ofReal_zero]) with hy
-  have hyx : ∀ x, y x = (Y x : ℂ) := fun x ↦ rfl
-  have hn : ∀ x, ‖y x‖ ^ 2 = Y x ^ 2 := fun x ↦ by
-    rw [hyx, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have h := hE y
-  rw [HopData.form, tsum_eq_sum (s := S) (fun x hx ↦ by rw [hn, hS x hx]; simp),
-    tsum_eq_sum (s := S) (fun x hx ↦ by rw [hn, hS x hx]; simp)] at h
-  have hhop : ∀ p, (∑' x, conj (y x) * ((hopData Λ plaq g).coeff p x *
-      y ((hopData Λ plaq g).perm p x))).re =
-        -((g ^ 2)⁻¹ / 2) * ∑ x ∈ S, Y x * Y (x + (plaq p).2.flow) := fun p ↦ by
-    rw [tsum_eq_sum (s := S) (fun x hx ↦ by rw [hyx, hS x hx]; simp), Complex.re_sum,
-      Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    simp only [hyx, hopData, Equiv.coe_addRight, Complex.conj_ofReal]
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
-    ring
-  simp only [hhop, hn] at h
-  set s := ∑ x ∈ S, Y x ^ 2 with hs
-  have hBsum : ∑ p, (s - ∑ x ∈ S, Y x * Y (x + (plaq p).2.flow)) ≤
-      Fintype.card P * (3 / 2 * q * g ^ 2 * s) := by
-    refine (Finset.sum_le_sum fun p _ ↦ hB p).trans (le_of_eq ?_)
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hBsum
-  have hg2 : 0 < g ^ 2 := by positivity
-  refine le_of_mul_le_mul_right ?_ hpos
-  have h2 := mul_le_mul_of_nonneg_left hBsum (inv_nonneg.2 hg2.le)
-  rw [← Finset.mul_sum] at h
-  have h3 : (g ^ 2)⁻¹ * (Fintype.card P * (3 / 2 * q * g ^ 2 * s)) =
-      3 / 2 * q * Fintype.card P * s := by field_simp
-  have h4 : ∑ x ∈ S, (hopData Λ plaq g).diag x * Y x ^ 2 ≤ Fintype.card E / 2 * s := hA
-  rw [h3] at h2
-  rw [add_mul, div_eq_mul_inv]
-  linarith
+    E₀ + Fintype.card P / g ^ 2 ≤ Fintype.card E / 2 + 3 / 2 * q * Fintype.card P :=
+  lowerBound_add_le_of_embedding hg hw hE (Function.Embedding.refl _) (Function.Embedding.refl _)
+    (fun _ ↦ le_rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun p hp ↦ absurd (Set.mem_range_self p) hp
 
 omit [Fintype V] [DecidableEq V] in
 /-- **The error of the product formula for compact QED, uniformly in the coupling.** Let `ψ_j` be
@@ -168,7 +114,7 @@ theorem norm_trotter_evolution_sub_le (hg : g ≠ 0) {E₀ ω : ℝ}
       n * q / 2 * (r * τ) * τ ^ 2 *
         (ω + Fintype.card E / 2 + (3 + max 1 (g ^ 2)) * q * Fintype.card P / 2) *
           ‖evolution ψ ε c 0‖ := by
-  have hw := isSparse_flow hflow hn hq
+  have hw := PureFlux.isSparse_flow hflow hn hq
   set b : ℝ := Fintype.card P / g ^ 2 with hb
   have hb' : hoppingPart (hopData Λ plaq g) + (b : ℂ) • 1 =
       magneticEnergy (fun p ↦ (plaq p).2.flow) g := hoppingPart_add_eq Λ plaq g

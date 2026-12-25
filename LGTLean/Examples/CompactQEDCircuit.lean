@@ -103,7 +103,7 @@ theorem norm_circuit_sub_le (hg : g ≠ 0) {E₀ ω : ℝ}
   set S := truncStep (hopData Λ plaq g).diag g (fun p ↦ (plaq p).2.flow) l M τ with hS
   have hη0 : 0 ≤ η := by rw [hη]; positivity
   have hν0 : 0 ≤ ν := norm_nonneg _
-  have hw := isSparse_flow hflow hn hq
+  have hw := PureFlux.isSparse_flow hflow hn hq
   -- the flux tails along the evolution
   have htail : ∀ t e, ‖cut {x | ((2 * Λ₀ : ℕ) : ℤ) ≤ |x e|} (evolution ψ ε c t)‖ ≤ η * ν :=
     fun t e ↦ by
