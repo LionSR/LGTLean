@@ -379,6 +379,8 @@ import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
 import LGTLean.Reduction.FiniteVolume
+import LGTLean.Reduction.FiniteVolumeGap
+import LGTLean.Reduction.GapDynamics
 import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxTail
@@ -395,6 +397,7 @@ import LGTLean.Reduction.GroundStateGap
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
+import LGTLean.Reduction.InfiniteVolumeGap
 import LGTLean.Reduction.InfiniteVolumeGroundState
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge

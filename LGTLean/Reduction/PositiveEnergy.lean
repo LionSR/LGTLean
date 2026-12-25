@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.EnergyDensity
-import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -42,6 +42,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 * `LGT.tendsto_propagator_cut_mul_mul_cut` — **the dynamics is the limit of its truncations**.
 * `LGT.integral_inner_propagator_nonneg`, `LGT.integral_inner_heisenberg_nonneg` — **the spectral
   condition**.
+* `LGT.norm_integral_inner_propagator_le` — the norm of `∫ f(t) e^{i t (H - E)} dt` is at most the
+  least upper bound of `|∫ f(t) e^{i t a} dt|` over `a ≥ 0`.
 -/
 
 open Filter Topology MeasureTheory
@@ -77,18 +79,6 @@ theorem propagator_apply_of_eigen (hV : IsSelfAdjoint V) {ψ : ℓ²(X, ℂ)} {E
   exact h3.symm
 
 /-! ### The truncated dynamics -/
-
-theorem tendsto_cut (ψ : ℓ²(X, ℂ)) :
-    Tendsto (fun S : Finset X ↦ cut (S : Set X) ψ) atTop (𝓝 ψ) := by
-  classical
-  refine (lp.hasSum_single (by norm_num) ψ).congr fun S ↦ ?_
-  refine lp.ext <| funext fun x ↦ ?_
-  rw [lp.coeFn_sum, Finset.sum_apply]
-  by_cases hx : x ∈ S
-  · rw [cut_apply_of_mem (Finset.mem_coe.2 hx), Finset.sum_eq_single x
-      (fun y _ hy ↦ lp.single_apply_ne _ _ _ hy.symm) (fun h ↦ (h hx).elim), lp.single_apply_self]
-  · rw [cut_apply_of_notMem (mt Finset.mem_coe.1 hx)]
-    exact Finset.sum_eq_zero fun y hy ↦ lp.single_apply_ne _ _ _ fun h ↦ hx (h ▸ hy)
 
 theorem isSelfAdjoint_cut (B : Set X) : IsSelfAdjoint (cut B) :=
   isSelfAdjoint_mulOp _ _ _
@@ -185,15 +175,17 @@ theorem tendsto_propagator_cut_mul_mul_cut [Countable X] (hV : IsSelfAdjoint V) 
 
 /-! ### The spectral condition -/
 
-/-- The spectral condition for the truncated Hamiltonian: a Hermitian matrix with eigenvalues at
-least `E`. -/
-private theorem integral_cut_nonneg (hV : IsSelfAdjoint V) {E : ℝ}
-    (hE : ∀ y ∈ trialStates (Set.univ : Set X), E * ‖y‖ ^ 2 ≤ energy d V y) {f : ℝ → ℂ}
-    (hf : Integrable f)
-    (hf0 : ∀ a : ℝ, 0 ≤ a → 0 ≤ ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I))
-    (S : Finset X) (φ : ℓ²(X, ℂ)) :
-    0 ≤ ∫ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) * inner ℂ (cut (S : Set X) φ)
-      (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) φ))) := by
+/-- The mean values of the dynamics of the truncated Hamiltonian, a Hermitian matrix with the
+eigenvalues `a_j ≥ E`, in the basis of its eigenvectors. -/
+private theorem exists_expansion (hV : IsSelfAdjoint V) {E : ℝ}
+    (hE : ∀ y ∈ trialStates (Set.univ : Set X), E * ‖y‖ ^ 2 ≤ energy d V y) (S : Finset X) :
+    ∃ (a : S → ℝ) (c : ℓ²(X, ℂ) → S → ℂ), (∀ j, E ≤ a j) ∧
+      (∀ φ, ∑ j, ‖c φ j‖ ^ 2 ≤ ‖φ‖ ^ 2) ∧ ∀ f : ℝ → ℂ, Integrable f → ∀ φ χ,
+        ∫ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) * inner ℂ (cut (S : Set X) φ)
+          (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t)
+            (cut (S : Set X) χ))) =
+          ∑ j, conj (c φ j) * c χ j *
+            ∫ t, f t * Complex.exp (((t * (a j - E) : ℝ) : ℂ) * Complex.I) := by
   classical
   set e : S ↪ X := Function.Embedding.subtype _ with he
   have hrange : Set.range e = (S : Set X) := by simp [he]
@@ -236,25 +228,27 @@ private theorem integral_cut_nonneg (hV : IsSelfAdjoint V) {E : ℝ}
     change _ = energy d V (v j) at h2
     rw [← h2] at h1
     simpa using h1
-  -- the expansion of the state
-  set c : S → ℂ := fun j ↦ inner ℂ (b j) (boxRestr e φ) with hc
-  have hexp : cut (S : Set X) φ = ∑ j, c j • v j := by
+  -- the expansion of the states
+  set c : ℓ²(X, ℂ) → S → ℂ := fun φ j ↦ inner ℂ (b j) (boxRestr e φ) with hc
+  have hexp : ∀ φ, cut (S : Set X) φ = ∑ j, c φ j • v j := fun φ ↦ by
     rw [← hrange, ← boxIncl_boxRestr]
     conv_lhs => rw [← b.sum_repr' (boxRestr e φ)]
     simp only [map_sum, map_smul, hv, hc]
+  refine ⟨hM.eigenvalues, c, hle, fun φ ↦ ?_, fun f hf φ χ ↦ ?_⟩
+  · rw [hc, b.sum_sq_norm_inner_right]
+    exact pow_le_pow_left₀ (norm_nonneg _) (norm_boxRestr_le e φ) 2
   have hprop : ∀ t, inner ℂ (cut (S : Set X) φ)
-      (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) φ)) =
-        ∑ j, ((‖c j‖ ^ 2 : ℝ) : ℂ) *
+      (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) χ)) =
+        ∑ j, conj (c φ j) * c χ j *
           Complex.exp (((t * hM.eigenvalues j : ℝ) : ℂ) * Complex.I) := fun t ↦ by
     have h1 : propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t)
-        (cut (S : Set X) φ) = ∑ j, (c j * Complex.exp (((t * hM.eigenvalues j : ℝ) : ℂ) *
+        (cut (S : Set X) χ) = ∑ j, (c χ j * Complex.exp (((t * hM.eigenvalues j : ℝ) : ℂ) *
           Complex.I)) • v j := by
       rw [hexp, map_sum]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [map_smul, propagator_apply_of_eigen _ (hvE j), smul_smul, neg_mul, neg_neg]
     rw [h1, hexp, hvo.inner_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [← mul_assoc, Complex.conj_mul', ← Complex.ofReal_pow]
+    exact Finset.sum_congr rfl fun j _ ↦ (mul_assoc _ _ _).symm
   have hcont : ∀ a : ℝ, Continuous fun t : ℝ ↦ Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) :=
     fun a ↦ by fun_prop
   have hint : ∀ a : ℝ, Integrable fun t ↦ f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) :=
@@ -262,7 +256,7 @@ private theorem integral_cut_nonneg (hV : IsSelfAdjoint V) {E : ℝ}
       (ae_of_all _ fun t ↦ (Complex.norm_exp_ofReal_mul_I _).le))
   have h2 : ∀ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
       inner ℂ (cut (S : Set X) φ) (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t)
-        (cut (S : Set X) φ))) = ∑ j, ((‖c j‖ ^ 2 : ℝ) : ℂ) *
+        (cut (S : Set X) χ))) = ∑ j, conj (c φ j) * c χ j *
           (f t * Complex.exp (((t * (hM.eigenvalues j - E) : ℝ) : ℂ) * Complex.I)) := fun t ↦ by
     rw [hprop, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -277,9 +271,38 @@ private theorem integral_cut_nonneg (hV : IsSelfAdjoint V) {E : ℝ}
     ring
   simp_rw [h2]
   rw [integral_finsetSum _ fun j _ ↦ (hint _).const_mul _]
-  refine Finset.sum_nonneg fun j _ ↦ ?_
-  rw [integral_const_mul]
-  exact mul_nonneg (Complex.zero_le_real.2 (sq_nonneg _)) (hf0 _ (sub_nonneg.2 (hle j)))
+  exact Finset.sum_congr rfl fun j _ ↦ integral_const_mul _ _
+
+/-- The integrals with the truncated dynamics converge. -/
+private theorem tendsto_integral_cut [Countable X] (hV : IsSelfAdjoint V) (E : ℝ) {f : ℝ → ℂ}
+    (hf : Integrable f) (φ χ : ℓ²(X, ℂ)) :
+    Tendsto (fun S : Finset X ↦ ∫ t, f t *
+      (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) * inner ℂ (cut (S : Set X) φ)
+        (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) χ))))
+      atTop (𝓝 (∫ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
+        inner ℂ φ (propagator d hV (-t) χ)))) := by
+  refine tendsto_integral_filter_of_dominated_convergence (fun t ↦ ‖f t‖ * (‖φ‖ * ‖χ‖))
+    (Eventually.of_forall fun S ↦ ?_) (Eventually.of_forall fun S ↦ ae_of_all _ fun t ↦ ?_)
+    (hf.norm.mul_const _) (ae_of_all _ fun t ↦ ?_)
+  · refine hf.aestronglyMeasurable.mul (Continuous.aestronglyMeasurable ?_)
+    refine Continuous.mul (by fun_prop) (Continuous.inner continuous_const ?_)
+    exact continuous_propagator_apply d _ continuous_neg continuous_const
+  · rw [norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (norm_nonneg _)
+    rw [LinearIsometryEquiv.norm_map]
+    exact mul_le_mul (norm_cut_apply_le _ _) (norm_cut_apply_le _ _) (norm_nonneg _) (norm_nonneg _)
+  · refine Tendsto.const_mul _ (Tendsto.const_mul _ ((tendsto_cut φ).inner ?_))
+    have h1 := tendsto_propagator_cut_mul_mul_cut (d := d) hV (-t) χ
+    have h2 : Tendsto (fun S : Finset X ↦
+        propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) χ - χ))
+          atTop (𝓝 0) := by
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      simp_rw [LinearIsometryEquiv.norm_map]
+      simpa using ((tendsto_cut χ).sub_const χ).norm
+    have h3 := h2.add h1
+    rw [zero_add] at h3
+    refine h3.congr fun S ↦ ?_
+    rw [← map_add, sub_add_cancel]
 
 /-- **The spectral condition.** Let `E ‖y‖² ≤ ⟨y, (d + V) y⟩` for all `y` of finite support, `d` an
 arbitrary function on the countable set `X` and `V` bounded and self-adjoint, and let `f` be
@@ -293,32 +316,38 @@ theorem integral_inner_propagator_nonneg [Countable X] (hV : IsSelfAdjoint V) {E
     (φ : ℓ²(X, ℂ)) :
     0 ≤ ∫ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
       inner ℂ φ (propagator d hV (-t) φ)) := by
-  refine ge_of_tendsto (x := atTop) (f := fun S : Finset X ↦ ∫ t, f t *
-    (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) * inner ℂ (cut (S : Set X) φ)
-      (propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) φ)))) ?_
-    (Eventually.of_forall fun S ↦ integral_cut_nonneg hV hE hf hf0 S φ)
-  refine tendsto_integral_filter_of_dominated_convergence (fun t ↦ ‖f t‖ * (‖φ‖ * ‖φ‖))
-    (Eventually.of_forall fun S ↦ ?_) (Eventually.of_forall fun S ↦ ae_of_all _ fun t ↦ ?_)
-    (hf.norm.mul_const _) (ae_of_all _ fun t ↦ ?_)
-  · refine hf.aestronglyMeasurable.mul (Continuous.aestronglyMeasurable ?_)
-    refine Continuous.mul (by fun_prop) (Continuous.inner continuous_const ?_)
-    exact continuous_propagator_apply d _ continuous_neg continuous_const
-  · rw [norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
-    refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (norm_nonneg _)
-    rw [LinearIsometryEquiv.norm_map]
-    exact mul_le_mul (norm_cut_apply_le _ _) (norm_cut_apply_le _ _) (norm_nonneg _) (norm_nonneg _)
-  · refine Tendsto.const_mul _ (Tendsto.const_mul _ ((tendsto_cut φ).inner ?_))
-    have h1 := tendsto_propagator_cut_mul_mul_cut (d := d) hV (-t) φ
-    have h2 : Tendsto (fun S : Finset X ↦
-        propagator d (isSelfAdjoint_cut_mul_mul_cut hV (S : Set X)) (-t) (cut (S : Set X) φ - φ))
-          atTop (𝓝 0) := by
-      rw [tendsto_zero_iff_norm_tendsto_zero]
-      simp_rw [LinearIsometryEquiv.norm_map]
-      simpa using ((tendsto_cut φ).sub_const φ).norm
-    have h3 := h2.add h1
-    rw [zero_add] at h3
-    refine h3.congr fun S ↦ ?_
-    rw [← map_add, sub_add_cancel]
+  refine ge_of_tendsto (tendsto_integral_cut hV E hf φ φ) (Eventually.of_forall fun S ↦ ?_)
+  obtain ⟨a, c, ha, -, h⟩ := exists_expansion hV hE S
+  rw [h f hf]
+  refine Finset.sum_nonneg fun j _ ↦ mul_nonneg ?_ (hf0 _ (sub_nonneg.2 (ha j)))
+  rw [Complex.conj_mul', ← Complex.ofReal_pow]
+  exact Complex.zero_le_real.2 (sq_nonneg _)
+
+/-- **The norm of a function of the Hamiltonian.** Let `E ‖y‖² ≤ ⟨y, (d + V) y⟩` for all `y` of
+finite support, and let `f` be integrable with `|∫ f(t) e^{i t a} dt| ≤ ε` for all `a ≥ 0`. Then
+`|∫ f(t) ⟨φ, e^{i t (d + V - E)} χ⟩ dt| ≤ ε ‖φ‖ ‖χ‖`. -/
+theorem norm_integral_inner_propagator_le [Countable X] (hV : IsSelfAdjoint V) {E : ℝ}
+    (hE : ∀ y ∈ trialStates (Set.univ : Set X), E * ‖y‖ ^ 2 ≤ energy d V y) {f : ℝ → ℂ}
+    (hf : Integrable f) {ε : ℝ}
+    (hf0 : ∀ a : ℝ, 0 ≤ a → ‖∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I)‖ ≤ ε)
+    (φ χ : ℓ²(X, ℂ)) :
+    ‖∫ t, f t * (Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
+      inner ℂ φ (propagator d hV (-t) χ))‖ ≤ ε * (‖φ‖ * ‖χ‖) := by
+  have hε : 0 ≤ ε := (norm_nonneg _).trans (hf0 0 le_rfl)
+  refine le_of_tendsto (tendsto_integral_cut hV E hf φ χ).norm (Eventually.of_forall fun S ↦ ?_)
+  obtain ⟨a, c, ha, hc, h⟩ := exists_expansion hV hE S
+  rw [h f hf]
+  have h1 : ∑ j, ‖c φ j‖ * ‖c χ j‖ ≤ ‖φ‖ * ‖χ‖ := by
+    refine (Real.sum_mul_le_sqrt_mul_sqrt _ _ _).trans ?_
+    exact mul_le_mul (Real.sqrt_le_iff.2 ⟨norm_nonneg _, hc φ⟩)
+      (Real.sqrt_le_iff.2 ⟨norm_nonneg _, hc χ⟩) (Real.sqrt_nonneg _) (norm_nonneg _)
+  calc _ ≤ ∑ j, ‖c φ j‖ * ‖c χ j‖ * ε := by
+        refine norm_sum_le_of_le _ fun j _ ↦ ?_
+        rw [norm_mul, norm_mul, RCLike.norm_conj]
+        exact mul_le_mul_of_nonneg_left (hf0 _ (sub_nonneg.2 (ha j))) (by positivity)
+    _ ≤ _ := by
+        rw [← Finset.sum_mul, mul_comm]
+        exact mul_le_mul_of_nonneg_left h1 hε
 
 /-- **The spectral condition for a ground state in the Heisenberg picture.** Let `ψ` be an
 eigenvector of `d + V` with the eigenvalue `E`, and `E ‖y‖² ≤ ⟨y, (d + V) y⟩` for all `y` of finite

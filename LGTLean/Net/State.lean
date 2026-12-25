@@ -23,6 +23,9 @@ the representation of the state the first two conditions give a continuous unita
 `e^{i t H_ω}` with `H_ω Ω = 0`, `ω(A* τ_t(A)) = ⟨A Ω, e^{i t H_ω} A Ω⟩`, and the third one says that
 the spectrum of `H_ω` lies in `[0, ∞)`. This representation is not constructed here.
 
+A gap `m` above the state, that is, no spectrum of `H_ω` in `(0, m)` and a one-dimensional kernel, is
+stated in the same way (`ManyBody.HasGap`).
+
 The file also contains the vector states of an algebra of operators on a Hilbert space and the
 argument by which a sequence of functionals has a convergent subsequence: if every element is
 approximated, uniformly along the sequence, by elements of the span of a countable set, then along a
@@ -35,6 +38,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 
 * `ManyBody.IsState` — the states of a C*-algebra.
 * `ManyBody.IsGroundState` — **the ground states of a one-parameter group**.
+* `ManyBody.HasGap` — **a gap above an invariant state**.
 * `ManyBody.vectorState` — the functional `A ↦ ⟨ψ, A ψ⟩`.
 
 ## Main results
@@ -81,6 +85,32 @@ structure IsGroundState (τ : ℝ → 𝒬 → 𝒬) (ω : 𝒬 →L[ℂ] ℂ) :
   integral_eq_zero : ∀ (A : 𝒬) (f : ℝ → ℂ), Integrable f →
     (∀ a : ℝ, 0 ≤ a → ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) = 0) →
       ∫ t, f t * ω (star A * τ t A) = 0
+
+/-- **A gap `m` above an invariant state** `ω` of a one-parameter group `τ` of automorphisms:
+
+`|∫ f(t) (ω(A τ_t(B)) - ω(A) ω(B)) dt| ≤ ε ‖A‖ ‖B‖`
+
+for every integrable `f` with `|∫ f(t) e^{i t a} dt| ≤ ε` for all `a ≥ m`. In the representation of
+the state, in which `τ` is implemented by a group `e^{i t H}` with `H Ω = 0` for the vector `Ω` of
+the state, `ω(A τ_t(B)) - ω(A) ω(B) = ⟨A* Ω, (e^{i t H} - |Ω⟩⟨Ω|) B Ω⟩`. The condition says that the
+operator `∫ f(t) e^{i t H} dt` on the orthogonal complement of `Ω` has at most the norm
+`sup_{a ≥ m} |∫ f(t) e^{i t a} dt|`, that is, that the spectrum of `H` there is contained in
+`[m, ∞)`. In particular the integral vanishes if `∫ f(t) e^{i t a} dt = 0` for all `a ≥ m`, and for
+`m > 0` the vector `Ω` is the only invariant vector, up to multiples. The formulation without the
+representation is the library's own. -/
+def HasGap (τ : ℝ → 𝒬 → 𝒬) (ω : 𝒬 →L[ℂ] ℂ) (m : ℝ) : Prop :=
+  ∀ (A B : 𝒬) (f : ℝ → ℂ) (ε : ℝ), Integrable f →
+    (∀ a : ℝ, m ≤ a → ‖∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I)‖ ≤ ε) →
+      ‖∫ t, f t * (ω (A * τ t B) - ω A * ω B)‖ ≤ ε * (‖A‖ * ‖B‖)
+
+/-- **The spectral form of the gap**: `∫ f(t) (ω(A τ_t(B)) - ω(A) ω(B)) dt = 0` if the Fourier
+transform of `f` vanishes on `[m, ∞)`. -/
+theorem HasGap.integral_eq_zero {τ : ℝ → 𝒬 → 𝒬} {ω : 𝒬 →L[ℂ] ℂ} {m : ℝ} (h : HasGap τ ω m)
+    (A B : 𝒬) {f : ℝ → ℂ} (hf : Integrable f)
+    (hf0 : ∀ a : ℝ, m ≤ a → ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) = 0) :
+    ∫ t, f t * (ω (A * τ t B) - ω A * ω B) = 0 := by
+  have h1 := h A B f 0 hf fun a ha ↦ by rw [hf0 a ha, norm_zero]
+  rwa [zero_mul, norm_le_zero_iff] at h1
 
 /-- A pointwise limit of states is a state. -/
 theorem IsState.of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {ρ : ι → 𝒬 →L[ℂ] ℂ}
