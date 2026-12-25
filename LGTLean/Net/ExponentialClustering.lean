@@ -399,7 +399,7 @@ theorem HasGap.norm_apply_mul_sub_le_exp (h : HasGap τ ω m) (hm : 0 < m) (hω 
       ring
     rw [h10]
     refine mul_le_mul_of_nonneg_left ((div_le_iff₀ Real.pi_pos).2 ?_) hr'.le
-    nlinarith [Real.pi_gt_d2, sq_nonneg m, sq_nonneg v]
+    nlinarith [Real.two_le_pi, sq_nonneg m, sq_nonneg v]
   rw [h4, hW, h5]
   have h7 : (0 : ℝ) ≤ ‖A‖ * ‖B‖ * N * Real.exp (-(r * (m ^ 2 / (m ^ 2 + 2 * v ^ 2)))) := by
     positivity
