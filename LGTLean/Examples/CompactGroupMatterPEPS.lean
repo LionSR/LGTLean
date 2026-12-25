@@ -228,7 +228,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap [Finite m]
         exact hK M
       _ = _ := by rw [hK']; ring
   obtain ⟨h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS
-    (matterBounds (Fintype.card n) (Fintype.card m) hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z) one_le_two B
+    (matterBounds (Fintype.card n) (Fintype.card m) 4 2 hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z)
+    one_le_two B
     (2 * termProducts (Fintype.card n)) hΔ 3 K' d
   set W : ℝ := max K' 1 * (Real.exp 1 * (1 + h₀)) ^ d with hW
   have hW0 : 0 < W := by positivity
@@ -243,7 +244,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap [Finite m]
     exact hk (hidle k e h1)
   have hLR : (2 : ℝ) ≤ ((L + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ hL
   have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le
-    (h.isPlanarHamiltonian hev hb.ev_vacuum hC ha₀ ha₁ hB hΔ₀ hM₁ hf hZ')
+    (h.isPlanarHamiltonian hev hb.ev_vacuum hC ha₀ ha₁ hB hΔ₀ hM₁
+      (isCloseTerms_termEnd hf h.unitary) hZ')
     (fun p ↦ ((hterm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl) hKs hΩ
     (IsIdle o μ₀) hgood j
   obtain ⟨χ, P, z, h1, h2, h3, h4, h5, h6, h7⟩ := hnear.exists_invariant card_siteVertex_le
