@@ -14,9 +14,11 @@ Hamiltonian `eq:Hamiltonian_orbifold` with `eq:H_add` of arXiv:2506.00755v4 on a
 lattice, without the linear term `eq:H_add_linear`.
 
 With `Z = √c Y`, `c = a^(d-2) / (2 g²)`, the kinetic term `Tr P P̄` is `-(1 / (4 c)) Δ_Y`,
-where `Δ_Y` is the Laplacian in the real and imaginary parts of the entries. Hence `2 c H` is `-½ Δ_Y` plus
+where `Δ_Y` is the Laplacian in the real and imaginary parts of the entries. Hence `2 c H` is `-½
+Δ_Y` plus
 `2 c` times the potential. The energies below are those of `2 c H`. On unitary links the
-potential is the magnetic energy of the Kogut–Susskind Hamiltonian (`LGT.Orbifold.magneticPotential_unitary`),
+potential is the magnetic energy of the Kogut–Susskind Hamiltonian
+(`LGT.Orbifold.magneticPotential_unitary`),
 and the kinetic term becomes the electric energy, half the squared gradient along the group.
 -/
 
@@ -132,7 +134,8 @@ variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnita
 /-- **The infinite-mass limit of the ground energy of the orbifold Hamiltonian**
 (arXiv:2506.00755v4, Section 3), in units of `1 / (2 c)`. On a finite spatial lattice of any
 dimension, for every `N ≥ 1` and every fixed ratio `m²_U(1) / m² = κ / 4 > 0`, the ground
-energy with the magnetic terms minus the ground energy of the scalars without them converges, as `m² → ∞`, to
+energy with the magnetic terms minus the ground energy of the scalars without them converges, as
+`m² → ∞`, to
 the ground energy of the Kogut–Susskind Hamiltonian of `SU(N)`. -/
 theorem tendsto_orbifold_groundEnergy [Nonempty n] [ν.IsHaarMeasure]
     (μ : Measure (Λ × D → Matrix n n ℂ)) [μ.IsAddHaarMeasure] {κ : ℝ} (hκ : 0 < κ) :
