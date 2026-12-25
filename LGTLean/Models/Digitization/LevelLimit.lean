@@ -166,4 +166,30 @@ theorem tendsto_minMax {𝒜 : Set (X → ℝ)} {q N : (X → ℝ) → ℝ} {Bq 
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
+theorem IsQuadratic.mono {X : Type*} {𝒜 𝒜' : Set (X → ℝ)} {q : (X → ℝ) → ℝ}
+    {B : (X → ℝ) → (X → ℝ) → ℝ} (h : IsQuadratic 𝒜 q B) (h' : 𝒜' ⊆ 𝒜) : IsQuadratic 𝒜' q B :=
+  ⟨h.nonneg, h.const_mul, fun c φ hφ ↦ h.combo c φ fun i ↦ h' (hφ i)⟩
+
+/-- Functions whose combinations have positive norm span a trial space for some bound. -/
+theorem exists_isTrial_of_isQuadratic {X : Type*} {𝒜 : Set (X → ℝ)} {q n : (X → ℝ) → ℝ}
+    {Bq Bn : (X → ℝ) → (X → ℝ) → ℝ} (hq : IsQuadratic 𝒜 q Bq) (hn : IsQuadratic 𝒜 n Bn) {k : ℕ}
+    {φ : Fin (k + 1) → X → ℝ} (hφ : ∀ i, φ i ∈ 𝒜)
+    (h0 : ∀ c : Fin (k + 1) → ℝ, c ≠ 0 → 0 < n (combo c φ)) : ∃ e, IsTrial 𝒜 q n k e φ := by
+  have hcq : Continuous fun c : Fin (k + 1) → ℝ ↦ q (combo c φ) := by
+    simp only [hq.combo _ φ hφ]; fun_prop
+  have hcn : Continuous fun c : Fin (k + 1) → ℝ ↦ n (combo c φ) := by
+    simp only [hn.combo _ φ hφ]; fun_prop
+  obtain ⟨c₀, hc₀, hmin⟩ := isCompact_unitCoeff.exists_isMinOn (nonempty_unitCoeff k)
+    hcn.continuousOn
+  obtain ⟨c₁, hc₁, hmax⟩ := isCompact_unitCoeff.exists_isMaxOn (nonempty_unitCoeff k)
+    hcq.continuousOn
+  have hm : 0 < n (combo c₀ φ) := h0 c₀ (ne_zero_of_mem_unitCoeff hc₀)
+  refine ⟨q (combo c₁ φ) / n (combo c₀ φ), isTrial_of_unitCoeff hn.const_mul hq.const_mul hφ
+    fun c hc ↦ ⟨h0 c (ne_zero_of_mem_unitCoeff hc), ?_⟩⟩
+  have h1 : q (combo c φ) ≤ q (combo c₁ φ) := hmax hc
+  have h2 : n (combo c₀ φ) ≤ n (combo c φ) := hmin hc
+  calc _ ≤ q (combo c₁ φ) / n (combo c₀ φ) * n (combo c₀ φ) := by
+        rwa [div_mul_cancel₀ _ hm.ne']
+    _ ≤ _ := mul_le_mul_of_nonneg_left h2 (div_nonneg (hq.nonneg _) hm.le)
+
 end LGT.Digitization

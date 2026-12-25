@@ -50,10 +50,6 @@ def gridLevel (s t : L → V) (W : Set V) (a : ℝ) (S : UnitAddTorus L → ℝ)
     (k : ℕ) : ℝ :=
   minMax {f : (L → ZMod N) → ℝ | IsGaugeInvariant s t W f} (gridForm a S) gridNorm k
 
-theorem IsQuadratic.mono {X : Type*} {𝒜 𝒜' : Set (X → ℝ)} {q : (X → ℝ) → ℝ}
-    {B : (X → ℝ) → (X → ℝ) → ℝ} (h : IsQuadratic 𝒜 q B) (h' : 𝒜' ⊆ 𝒜) : IsQuadratic 𝒜' q B :=
-  ⟨h.nonneg, h.const_mul, fun c φ hφ ↦ h.combo c φ fun i ↦ h' (hφ i)⟩
-
 /-- The electric energy is at most the energy. -/
 theorem hopEnergy_le {N : ℕ} [NeZero N] (ha : 0 < a) (hS : ∀ y, 0 ≤ S y)
     (f : (L → ZMod N) → ℝ) : hopEnergy f ≤ 2 / a * gridForm a S f := by
