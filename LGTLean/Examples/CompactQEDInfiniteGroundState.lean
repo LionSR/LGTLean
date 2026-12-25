@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDVolumeGroundState
 import LGTLean.Gauge.Lattices.HypercubicFlow
+import LGTLean.Reduction.LocalStability
 import Mathlib.Data.Finsupp.Encodable
 
 /-!
@@ -32,6 +33,11 @@ charges, which exist (`LGT.CompactQED.exists_isVolumeGroundState`).
 * If the `ψ_i` obey Gauss' law without static charges, then `ω(G A) = ω(A) = ω(A G)` for the gauge
   transformations `G` at finitely many vertices, in particular `ω(G) = 1`, and `ω` is invariant
   under all gauge transformations (`LGT.CompactQED.obeysGaussLaw_of_tendsto`).
+* No local operator lowers the energy (`LGT.CompactQED.isLocallyStable_of_tendsto`). Let `A` be
+  localized in `Y` and act between fluxes `|l_e| ≤ M`, `A = P A P`. Its commutator with the formal
+  Hamiltonian of the infinite lattice is that with the bounded local observable
+  `P (g²/2) Σ_{e ∈ Y} l_e² P - (1/(2g²)) Σ_p (U_p + U_p†)`, the sum over the plaquettes with a link
+  in `Y`, and `ω(A* [H, A]) ≥ 0`.
 
 In particular there is a ground state in infinite volume with all these properties
 (`LGT.CompactQED.exists_isGroundState`), for example on `ℤ^d`, `d ≥ 2`, with `n = 2 (d - 1)`
@@ -53,17 +59,20 @@ arXiv:1503.02312, `eq:abKS` (line 726).
 * `LGT.CompactQED.gaugeTransform` — the gauge transformations at finitely many vertices.
 * `LGT.CompactQED.ObeysGaussLaw` — Gauss' law without static charges for a state.
 * `LGT.CompactQED.HasSmallFluxes` — the tails of the fluxes in a state.
+* `LGT.CompactQED.localHamiltonian` — the Hamiltonian of finitely many links and plaquettes.
+* `LGT.CompactQED.IsLocallyStable` — no local operator lowers the energy.
 
 ## Main results
 
 * `LGT.CompactQED.exists_tendsto_isGroundState` — **a subsequence converges to a ground state**.
 * `LGT.CompactQED.hasSmallFluxes_of_tendsto` — **the fluxes of the limit**.
 * `LGT.CompactQED.obeysGaussLaw_of_tendsto` — **Gauss' law for the limit**.
+* `LGT.CompactQED.isLocallyStable_of_tendsto` — **local stability of the limit**.
 * `LGT.CompactQED.exists_isGroundState` — **existence of a ground state in infinite volume**.
 * `LGT.CompactQED.exists_isGroundState_hypercubic` — the lattice `ℤ^d`.
 -/
 
-open scoped ComplexConjugate lp
+open scoped ComplexConjugate ComplexOrder lp
 
 noncomputable section
 
@@ -164,6 +173,58 @@ structure HasSmallFluxes (g : ℝ) (n : ℕ) (ω : observables E →L[ℂ] ℂ) 
     ‖ω A - ω (boxProj Y M * A * boxProj Y M)‖ ≤ 2 * ‖A‖ * √(fluxTail g n Y.card M)
   norm_truncatedSquare_le : ∀ (e : E) (K : ℕ), ‖ω (truncatedSquare e K)‖ ≤ √n / (2 * g ^ 2)
 
+/-! ### The energy of local operators -/
+
+/-- The electric energy `(g²/2) Σ_{e ∈ Y} l_e²` of the links in `Y` if `|l_e| ≤ M` on all of them,
+and zero otherwise. -/
+def boxEnergy (g : ℝ) (Y : Finset E) (M : ℕ) : (E →₀ ℤ) → ℝ :=
+  (fluxBox (FluxConfig.finsupp E ℤ) Y fun _ ↦ Icc (-(M : ℤ)) M).indicator
+    fun l ↦ g ^ 2 / 2 * ∑ e ∈ Y, (l e : ℝ) ^ 2
+
+theorem abs_boxEnergy_le (g : ℝ) (Y : Finset E) (M : ℕ) (l : E →₀ ℤ) :
+    |boxEnergy g Y M l| ≤ g ^ 2 / 2 * ∑ _e ∈ Y, (M : ℝ) ^ 2 := by
+  rw [boxEnergy]
+  by_cases hl : l ∈ fluxBox (FluxConfig.finsupp E ℤ) Y fun _ ↦ Icc (-(M : ℤ)) M
+  · rw [Set.indicator_of_mem hl, abs_of_nonneg (by positivity)]
+    refine mul_le_mul_of_nonneg_left (sum_le_sum fun e he ↦ ?_) (by positivity)
+    have h1 : |l e| ≤ M := abs_le.2 (mem_Icc.1 (hl e he))
+    exact sq_le_sq' (by exact_mod_cast (abs_le.1 h1).1) (by exact_mod_cast (abs_le.1 h1).2)
+  · rw [Set.indicator_of_notMem hl, abs_zero]
+    positivity
+
+/-- The electric energy of the links in `Y` depends on the fluxes on `Y` only. -/
+theorem boxEnergy_congr (g : ℝ) {Y : Finset E} (M : ℕ) {x y : E →₀ ℤ} (h : ∀ e ∈ Y, x e = y e) :
+    boxEnergy g Y M x = boxEnergy g Y M y := by
+  classical
+  have h2 : x ∈ fluxBox (FluxConfig.finsupp E ℤ) Y (fun _ ↦ Icc (-(M : ℤ)) M) ↔
+      y ∈ fluxBox (FluxConfig.finsupp E ℤ) Y fun _ ↦ Icc (-(M : ℤ)) M :=
+    forall₂_congr fun e he ↦ by rw [show (FluxConfig.finsupp E ℤ).flux x e = _ from h e he]; rfl
+  rw [boxEnergy, Set.indicator_apply, Set.indicator_apply, if_congr h2 rfl rfl,
+    sum_congr rfl fun e he ↦ by rw [h e he]]
+
+variable (Λ plaq g) in
+/-- **The local Hamiltonian** `P (g²/2) Σ_{e ∈ Y} l_e² P - (1/(2g²)) Σ_{p ∈ T} (U_p + U_p†)` of a
+finite set `Y` of links and a finite set `T` of plaquettes, with the projection `P` on `|l_e| ≤ M`,
+`e ∈ Y`, in the electric energy: a bounded local observable. -/
+def localHamiltonian (Y : Finset E) (M : ℕ) (T : Finset P) : observables E :=
+  ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M),
+    mem_quasiLocal_of_mem_region (Y := Y) _
+      (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩ +
+    termsOn (plaquetteInteraction Λ plaq g) (isCommutantNet (FluxConfig.finsupp E ℤ)) T
+
+variable (Λ plaq g) in
+/-- **No local operator lowers the energy** of the state `ω`: `ω(A* [H, A]) ≥ 0` for every `A` that
+is localized in a finite set `Y` of links and acts between fluxes `|l_e| ≤ M` on them, `A = P A P`.
+The commutator with the formal Hamiltonian `H` of the infinite lattice is that with
+`LGT.CompactQED.localHamiltonian`, for any finite set `T` that contains all plaquettes with a link
+in `Y`. In a finite volume `ω(A* [H, A])` is the energy of `A ψ` above the ground state `ψ`. -/
+def IsLocallyStable (ω : observables E →L[ℂ] ℂ) : Prop :=
+  ∀ (Y : Finset E) (M : ℕ) (T : Finset P), (∀ p ∉ T, Disjoint (plaq p).2.finsuppFlow.support Y) →
+    ∀ A : observables E,
+      (A : ℓ²(E →₀ ℤ, ℂ) →L[ℂ] ℓ²(E →₀ ℤ, ℂ)) ∈ (fluxNet (FluxConfig.finsupp E ℤ)).region Y →
+      boxProj Y M * A * boxProj Y M = A →
+      0 ≤ ω (star A * (localHamiltonian Λ plaq g Y M T * A - A * localHamiltonian Λ plaq g Y M T))
+
 /-! ### Limits of ground states of finite volumes -/
 
 /-- The weight of the fluxes `|l_e| > M` on a finite set `Y` of links, in a ground state of a finite
@@ -229,6 +290,36 @@ theorem obeysGaussLaw_of_tendsto
         (phase (gaugePhase Λ α) s (ψ i))))
     rw [(hG i).inner_phase, (hG i).phase_apply]
 
+/-- **Local stability of the limit**: no local operator lowers the energy of a limit of ground
+states of finite volumes that exhaust the lattice. -/
+theorem isLocallyStable_of_tendsto (hF : Tendsto F l atTop)
+    (hlim : ∀ A, Tendsto (fun i ↦ vectorState (observables E) (ψ i) A) l (𝓝 (ω A)))
+    (hψ : ∀ i, IsVolumeGroundState plaq g (F i) (ψ i)) : IsLocallyStable Λ plaq g ω := by
+  classical
+  intro Y M T hT A hA hP
+  have hd : ∀ l : E →₀ ℤ, (hopDataFinsupp Λ plaq g).diag l =
+      g ^ 2 / 2 * ∑ e ∈ Y, (l e : ℝ) ^ 2 +
+        ∑ e ∈ l.support \ Y, g ^ 2 / 2 * (l e : ℝ) ^ 2 := fun l ↦ by
+    change (l.sum fun _ z ↦ g ^ 2 / 2 * (z : ℝ) ^ 2) = _
+    rw [Finsupp.sum_of_support_subset l (subset_union_left (s₂ := Y)) _ (by simp), mul_sum,
+      union_comm, ← union_sdiff_self_eq_union, sum_union disjoint_sdiff]
+  have hd₂ : ∀ x y : E →₀ ℤ, (∀ e ∉ Y, (FluxConfig.finsupp E ℤ).flux x e =
+      (FluxConfig.finsupp E ℤ).flux y e) → ∑ e ∈ x.support \ Y, g ^ 2 / 2 * (x e : ℝ) ^ 2 =
+        ∑ e ∈ y.support \ Y, g ^ 2 / 2 * (y e : ℝ) ^ 2 := fun x y h ↦ by
+    have h1 : ∀ e ∉ Y, x e = y e := h
+    refine sum_congr (Finset.ext fun e ↦ ?_) fun e he ↦ by rw [h1 e (Finset.mem_sdiff.1 he).2]
+    rw [Finset.mem_sdiff, Finset.mem_sdiff, Finsupp.mem_support_iff, Finsupp.mem_support_iff]
+    exact and_congr_left fun he ↦ by rw [h1 e he]
+  have h1 := isDiagCommutator_of_compressed hd hd₂ (abs_boxEnergy_le g Y M) hA
+    (congrArg Subtype.val hP)
+  set K : observables E := ⟨mulOp (boxEnergy g Y M) _ (abs_boxEnergy_le g Y M),
+    mem_quasiLocal_of_mem_region (Y := Y) _
+      (mulOp_mem_linkRegion _ fun _ _ h ↦ boxEnergy_congr g M h)⟩ with hK
+  have h2 := nonneg_commutator_of_tendsto (isCommutantNet (FluxConfig.finsupp E ℤ))
+    (isSelfAdjoint_plaquetteInteraction Λ plaq g) hF hψ hlim (D := K * A - A * K) hA h1 hT
+  rw [localHamiltonian, ← hK, add_mul, mul_add, add_sub_add_comm]
+  exact h2
+
 /-! ### Ground states -/
 
 /-- **The ground states of the finite volumes are tight**, uniformly in the volume. -/
@@ -284,18 +375,20 @@ theorem exists_tendsto_isGroundState [Countable E] (hg : g ≠ 0)
 lattice with countably many links and plaquettes, every link in at most `n` plaquettes, every
 plaquette with at most `q` links, passing each at most once, and for every coupling `g ≠ 0`, there
 is a ground state `ω` for the dynamics `τ_t` of the local observables. It can be chosen with Gauss'
-law without static charges (`LGT.CompactQED.ObeysGaussLaw`) and with the flux tails of
-`LGT.CompactQED.HasSmallFluxes`; in particular it is locally normal. -/
+law without static charges (`LGT.CompactQED.ObeysGaussLaw`), with the flux tails of
+`LGT.CompactQED.HasSmallFluxes`, in particular locally normal, and such that no local operator
+lowers its energy (`LGT.CompactQED.IsLocallyStable`). -/
 theorem exists_isGroundState [Countable E] [Countable P] (hg : g ≠ 0)
     (hflow : ∀ p e, |(plaq p).2.finsuppFlow e| ≤ 1) (hn0 : 0 < n) :
     ∃ ω : observables E →L[ℂ] ℂ, IsGroundState (fun t A ↦ dynamics g hn hq t A) ω ∧
-      ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω := by
+      ObeysGaussLaw Λ ω ∧ HasSmallFluxes g n ω ∧ IsLocallyStable Λ plaq g ω := by
   classical
   obtain ⟨F, hF⟩ := exists_seq_tendsto (atTop : Filter (Finset P))
   choose ψ hψ hG using fun i ↦ exists_isVolumeGroundState (Λ := Λ) (plaq := plaq) hg (F i)
-  obtain ⟨φ, -, ω, hlim, hω⟩ := exists_tendsto_isGroundState hn hq hg hflow hn0 hF hψ
+  obtain ⟨φ, hφ, ω, hlim, hω⟩ := exists_tendsto_isGroundState hn hq hg hflow hn0 hF hψ
   exact ⟨ω, hω, obeysGaussLaw_of_tendsto hlim fun i ↦ hG (φ i),
-    hasSmallFluxes_of_tendsto hlim (fun i ↦ hψ (φ i)) hg hflow hn hn0⟩
+    hasSmallFluxes_of_tendsto hlim (fun i ↦ hψ (φ i)) hg hflow hn hn0,
+    isLocallyStable_of_tendsto (hF.comp hφ.tendsto_atTop) hlim fun i ↦ hψ (φ i)⟩
 
 /-! ### The lattice `ℤ^d` -/
 
@@ -312,12 +405,14 @@ theorem abs_finsuppFlow_hypercubicSquare_le
 
 /-- **Compact QED on the lattice `ℤ^d`, `d ≥ 2`, has a ground state in infinite volume**, with no
 truncation of the fluxes and for every coupling `g ≠ 0`: a ground state for the dynamics of the
-local observables with Gauss' law without static charges and with the flux tails of
-`LGT.CompactQED.HasSmallFluxes` for `n = 2 (d - 1)` plaquettes at every link. -/
+local observables with Gauss' law without static charges, with the flux tails of
+`LGT.CompactQED.HasSmallFluxes` for `n = 2 (d - 1)` plaquettes at every link, and such that no local
+operator lowers its energy. -/
 theorem exists_isGroundState_hypercubic (hd : 2 ≤ d) (hg : g ≠ 0) :
     ∃ ω : observables ((Fin d → ZMod 0) × Fin d) →L[ℂ] ℂ,
       IsGroundState (fun t A ↦ hypercubicDynamics g d t A) ω ∧
-        ObeysGaussLaw (hypercubicTorus 0 d) ω ∧ HasSmallFluxes g (2 * (d - 1)) ω := by
+        ObeysGaussLaw (hypercubicTorus 0 d) ω ∧ HasSmallFluxes g (2 * (d - 1)) ω ∧
+          IsLocallyStable (hypercubicTorus 0 d) hypercubicSquare g ω := by
   have : Countable (ZMod 0) := inferInstanceAs (Countable ℤ)
   exact exists_isGroundState _ _ hg abs_finsuppFlow_hypercubicSquare_le (by omega)
 
