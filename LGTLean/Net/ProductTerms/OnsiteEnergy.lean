@@ -74,8 +74,8 @@ following property. Let `H` be a Hamiltonian of range `R` on a finite set `Λ` o
 lattice, with any numbers `q x` of states of the sites. Let the on-site term of the site `x` be a
 function `f x` of its state, with `f x (o x) = 0` for some state `o x` and
 `∑ a, exp (-β f x a) ≤ Z`, and let the terms across a cut have norm at most `J` and be sums of at
-most `N²` products of norm at most `J`. If `H` has a unique ground state `Ω` with gap `Δ`, then for every rectangle `Q` of
-side `r`
+most `N²` products of norm at most `J`.
+If `H` has a unique ground state `Ω` with gap `Δ`, then for every rectangle `Q` of side `r`
 
 `S(Λ ∩ Q) ≤ C r^(1 + e₀)`.
 
