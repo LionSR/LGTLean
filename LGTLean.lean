@@ -917,6 +917,7 @@ import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.PoissonWordOmissionSites
+import LGTLean.Net.PolymerClusters
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.ProductFormula.AlternatingSchedule
@@ -1595,6 +1596,7 @@ import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CellInformation
+import LGTLean.States.PEPS.ClusterNetwork
 import LGTLean.States.PEPS.CompactGroupCutoff
 import LGTLean.States.PEPS.CompactGroupCutoffGap
 import LGTLean.States.PEPS.CopyTensor
