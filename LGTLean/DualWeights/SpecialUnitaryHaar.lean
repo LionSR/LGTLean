@@ -20,8 +20,8 @@ The normalized Haar measure of `SU(N)` (`haar`) and the integrals
 
 *Proof.* Only the left invariance of the measure is used, with diagonal matrices and with the
 transpositions of two basis vectors with a sign. For the second integral the matrix
-`∫ ∏_k U_{f(k) g(k)} dU` vanishes unless `f` is a permutation and is antisymmetric in it. The trace in
-question is its trace against a transposition, that is, minus `∫ det U dU`.
+`∫ ∏_k U_{f(k) g(k)} dU` vanishes unless `f` is a permutation and is antisymmetric in it. The trace
+in question is its trace against a transposition, that is, minus `∫ det U dU`.
 
 These statements mention no gauge theory and belong in QICLean. They are used in
 `LGTLean/DualWeights/NegativeWeight.lean`.

@@ -14,12 +14,12 @@ A word in the letters `U e` and `(U e)⁻¹` is a list of pairs `(e, b)`, with `
 and `b = false` for the inverse; this is the convention of `FreeGroup`. The function `loop` is
 the trace of the value of a word.
 
-If a letter occurs once in a word `w` and its inverse once in a word `q`, and it occurs nowhere else in
-the integrand, then the integral over it replaces `loop w * loop q` by `1/N` times the trace of the word
-obtained by joining `w` and `q` along the letter (`integral_merge`). A sequence of such steps joins
-a list of words to a single one. The function `glues` checks a sequence by computation, and
-`integral_glue` is the resulting identity: if the plaquettes of a list are joined in this way to the
-word `c c`, where `c` has a letter which occurs in it only once, then
+If a letter occurs once in a word `w` and its inverse once in a word `q`, and it occurs nowhere else
+in the integrand, then the integral over it replaces `loop w * loop q` by `1/N` times the trace of
+the word obtained by joining `w` and `q` along the letter (`integral_merge`). A sequence of such
+steps joins a list of words to a single one. The function `glues` checks a sequence by computation,
+and `integral_glue` is the resulting identity: if the plaquettes of a list are joined in this way to
+the word `c c`, where `c` has a letter which occurs in it only once, then
 
 `∫ ∏_p tr U_p · (tr U_c)^{N-2} = - N^{1 - |list|}`  (`integral_glue_eq`).
 
@@ -80,7 +80,8 @@ theorem integral_link {F : (E → SU N) → ℂ} (hF : Continuous F) (e : E) :
     · subst hx; simp
     · simp [hx]
   have hcm : Continuous fun p : (E → SU N) × SU N ↦ F (Function.update p.1 e (p.2 * p.1 e)) :=
-    hF.comp (continuous_fst.update e (continuous_snd.mul ((continuous_apply e).comp continuous_fst)))
+    hF.comp (continuous_fst.update e
+      (continuous_snd.mul ((continuous_apply e).comp continuous_fst)))
   calc ∫ U, F U ∂linkMeasure N E
       = ∫ _g : SU N, ∫ U, F U ∂linkMeasure N E ∂haar N := by simp
     _ = ∫ g : SU N, ∫ U, F (Function.update U e (g * U e)) ∂linkMeasure N E ∂haar N := by
@@ -165,7 +166,7 @@ end Words
 
 section Gluing
 
-variable [Fintype E] [DecidableEq E] [DecidableEq α] {φ : α → E}
+variable [Fintype E] [DecidableEq α] {φ : α → E}
 
 theorem integral_merge_aux (hN : 2 ≤ N) (hφ : φ.Injective) (e : α) {A B : List (α × Bool)}
     (hA : e ∉ A.map Prod.fst) (hB : e ∉ B.map Prod.fst) {G : (α → SU N) → ℂ} (hG : Continuous G)
@@ -173,6 +174,7 @@ theorem integral_merge_aux (hN : 2 ≤ N) (hφ : φ.Injective) (e : α) {A B : L
     ∫ U, loop (U ∘ φ) ((e, true) :: A) * loop (U ∘ φ) ((e, false) :: B) * G (U ∘ φ)
         ∂linkMeasure N E =
       (N : ℂ)⁻¹ * ∫ U, loop (U ∘ φ) (A ++ B) * G (U ∘ φ) ∂linkMeasure N E := by
+  classical
   have hc : Continuous fun U : E → SU N ↦ U ∘ φ :=
     continuous_pi fun a ↦ continuous_apply (φ a)
   have hF : Continuous fun U : E → SU N ↦
@@ -196,8 +198,8 @@ theorem integral_merge_aux (hN : 2 ≤ N) (hφ : φ.Injective) (e : α) {A B : L
   rw [loop, value_append, ← mul_assoc]
   exact congrArg (· * G (U ∘ φ)) h3
 
-/-- **Gluing.** The integral over a variable which occurs once in one word and once, with the other sign,
-in a second word joins the two words. -/
+/-- **Gluing.** The integral over a variable which occurs once in one word and once, with the other
+sign, in a second word joins the two words. -/
 theorem integral_merge (hN : 2 ≤ N) (hφ : φ.Injective) (x : α × Bool) {A B : List (α × Bool)}
     (hA : x.1 ∉ A.map Prod.fst) (hB : x.1 ∉ B.map Prod.fst) {G : (α → SU N) → ℂ}
     (hG : Continuous G) (hGe : ∀ V g, G (Function.update V x.1 g) = G V) :
@@ -257,11 +259,13 @@ theorem integral_glue (hN : 2 ≤ N) (hφ : φ.Injective) (c : List (α × Bool)
     rw [ih', pow_succ']
     ring
 
+omit [DecidableEq α] in
 /-- The integral which remains after the gluing. -/
 theorem integral_loop_sq (hN : 2 ≤ N) (hφ : φ.Injective) (e : α) {c : List (α × Bool)}
     (hc : e ∉ c.map Prod.fst) :
     ∫ U, loop (U ∘ φ) (((e, true) :: c) ++ ((e, true) :: c)) *
       loop (U ∘ φ) ((e, true) :: c) ^ (N - 2) ∂linkMeasure N E = -1 := by
+  classical
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN
   have hcont : Continuous fun U : E → SU (m + 2) ↦ U ∘ φ :=
     continuous_pi fun a ↦ continuous_apply (φ a)
