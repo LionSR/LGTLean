@@ -274,10 +274,8 @@ theorem prod_rowCover (n : ℕ) (hn : 0 < n) (a : ℝ) (j : ZMod 2) :
   rw [rowCover, Finset.prod_map]
   exact (Finset.prod_const a).trans (by rw [card_parity])
 
-/-- The last row has at least two coverings. -/
-theorem two_mul_pow_le_partition_lastRow (n : ℕ) (hn : 0 < n) {a : ℝ} (ha : 0 ≤ a) :
-    2 * a ^ ℓ ≤ Dimer.partition (ends ℓ n) (weight ℓ n a) (lastRow ℓ n) := by
-  have hne : rowCover (ℓ := ℓ) n hn 0 ≠ rowCover n hn 1 := fun h ↦ by
+theorem rowCover_zero_ne_one (n : ℕ) (hn : 0 < n) :
+    rowCover (ℓ := ℓ) n hn 0 ≠ rowCover n hn 1 := fun h ↦ by
     have h1 : (.inl (0, ⟨n - 1, by omega⟩) : Edge ℓ n) ∈ rowCover n hn 0 :=
       mem_rowCover.mpr ⟨0, by simp [parity], rfl⟩
     rw [h, mem_rowCover] at h1
@@ -285,6 +283,11 @@ theorem two_mul_pow_le_partition_lastRow (n : ℕ) (hn : 0 < n) {a : ℝ} (ha : 
     simp only [Sum.inl.injEq, Prod.mk.injEq, and_true] at h2
     rw [h2] at hx
     simp [parity] at hx
+
+/-- The last row has at least two coverings. -/
+theorem two_mul_pow_le_partition_lastRow (n : ℕ) (hn : 0 < n) {a : ℝ} (ha : 0 ≤ a) :
+    2 * a ^ ℓ ≤ Dimer.partition (ends ℓ n) (weight ℓ n a) (lastRow ℓ n) := by
+  have hne := rowCover_zero_ne_one (ℓ := ℓ) n hn
   have h := Finset.sum_le_sum_of_subset_of_nonneg
     (f := fun M ↦ if Dimer.IsCover (ends ℓ n) (lastRow ℓ n) M then ∏ e ∈ M, weight ℓ n a e else 0)
     (Finset.subset_univ {rowCover (ℓ := ℓ) n hn 0, rowCover n hn 1}) fun M _ _ ↦ by
@@ -295,8 +298,9 @@ theorem two_mul_pow_le_partition_lastRow (n : ℕ) (hn : 0 < n) {a : ℝ} (ha : 
     ite_eq_left (isCover_rowCover n hn 1), prod_rowCover, prod_rowCover, ← two_mul] at h
   exact h
 
-/-- **The boundary configuration without dimers across the cut is the most probable one**, for
-the square lattice of even circumference, if the weight `a` along the rows satisfies `2 a ^ ℓ ≥ 1`. -/
+/-- **The boundary configuration without dimers across the cut is the most probable one**, for the
+square lattice of even circumference, if the weight `a` along the rows satisfies
+`2 a ^ ℓ ≥ 1`. -/
 theorem cutPartition_le_of_weight (n : ℕ) (hn : 0 < n) {a : ℝ} (ha : 0 ≤ a) (h : 1 ≤ 2 * a ^ ℓ)
     (S : Set (ZMod (2 * ℓ))) :
     cutPartition (ℓ := ℓ) n a S ≤ cutPartition (ℓ := ℓ) n a ∅ := by

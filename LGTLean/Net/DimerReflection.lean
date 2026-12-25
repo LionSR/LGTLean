@@ -28,6 +28,7 @@ The statements mention no gauge theory; they move to QICLean with its next pin.
 
 * `Dimer.partition_mul_partition_le` — coverings of two disjoint sets combine.
 * `Dimer.Reflection.partition_eq` — the decomposition along the axis.
+* `Dimer.Reflection.crossingPartition_eq` — the coverings with given crossing dimers.
 * `Dimer.Reflection.partition_sq_le` — **reflection positivity.**
 -/
 
@@ -312,51 +313,88 @@ theorem mem_glue_parts {U A B : Finset ε} (hU : U ⊆ R.crossing) (hA : A ⊆ R
     · exact absurd (hA h) (hf he)
     · exact R.θ_injective h ▸ hb
 
-/-- **The decomposition of the partition function along the axis of a reflection.** -/
-theorem partition_eq (W : Set V) : partition ends w W =
-    ∑ U ∈ R.crossing.powerset, (∏ e ∈ U, w e) *
-      (R.halfPartition U W * R.halfPartition U (R.τ ⁻¹' W)) := by
-  have h : partition ends w W = ∑ x ∈ R.crossing.powerset ×ˢ (R.firstSide.powerset ×ˢ
-      R.firstSide.powerset), if IsCover ends W (R.glue x) then ∏ e ∈ R.glue x, w e else 0 := by
-    symm
-    refine Finset.sum_nbij' R.glue (fun M ↦ (M.filter fun e ↦ e ∈ R.crossing,
-      M.filter fun e ↦ e ∈ R.firstSide, R.firstSide.filter fun e ↦ R.θ e ∈ M))
-      (fun _ _ ↦ Finset.mem_univ _) (fun M _ ↦ ?_) ?_ (fun M _ ↦ ?_) (fun _ _ ↦ rfl)
-    · simp only [Finset.mem_product, Finset.mem_powerset]
-      exact ⟨fun e he ↦ (Finset.mem_filter.mp he).2, fun e he ↦ (Finset.mem_filter.mp he).2,
-        fun e he ↦ (Finset.mem_filter.mp he).1⟩
-    · rintro ⟨U, A, B⟩ hx
-      simp only [Finset.mem_product, Finset.mem_powerset] at hx
-      have hp := R.mem_glue_parts hx.1 hx.2.1 hx.2.2
-      refine Prod.ext (Finset.ext fun e ↦ ?_) (Prod.ext (Finset.ext fun e ↦ ?_)
-        (Finset.ext fun e ↦ ?_))
-      · exact Finset.mem_filter.trans (hp e).1
-      · exact Finset.mem_filter.trans (hp e).2.1
-      · exact (Finset.mem_filter.trans and_comm).trans (hp e).2.2
-    · ext e
-      simp only [glue, Finset.mem_union, Finset.mem_filter, Finset.mem_image]
-      constructor
-      · rintro ((h | h) | ⟨b, hb, rfl⟩)
-        exacts [h.1, h.1, hb.2]
-      · intro h
-        by_cases h1 : R.θ e = e
-        · exact Or.inl (Or.inl ⟨h, R.mem_crossing.mpr h1⟩)
-        · by_cases h2 : R.edgeSide e
-          · exact Or.inl (Or.inr ⟨h, R.mem_firstSide.mpr ⟨h1, h2⟩⟩)
-          · refine Or.inr ⟨R.θ e, ⟨R.mem_firstSide.mpr ⟨?_, (R.edgeSide_θ e h1).mpr h2⟩, ?_⟩,
-              R.θ_θ e⟩
-            · rw [R.θ_θ]
-              exact Ne.symm h1
-            · rwa [R.θ_θ]
-  rw [h, Finset.sum_product]
-  refine Finset.sum_congr rfl fun U hU ↦ ?_
+/-- A sum over all sets of edges, in terms of their parts. -/
+theorem sum_eq_sum_glue (F : Finset ε → ℝ) : ∑ M, F M = ∑ x ∈ R.crossing.powerset ×ˢ
+    (R.firstSide.powerset ×ˢ R.firstSide.powerset), F (R.glue x) := by
+  symm
+  refine Finset.sum_nbij' R.glue (fun M ↦ (M.filter fun e ↦ e ∈ R.crossing,
+    M.filter fun e ↦ e ∈ R.firstSide, R.firstSide.filter fun e ↦ R.θ e ∈ M))
+    (fun _ _ ↦ Finset.mem_univ _) (fun M _ ↦ ?_) ?_ (fun M _ ↦ ?_) (fun _ _ ↦ rfl)
+  · simp only [Finset.mem_product, Finset.mem_powerset]
+    exact ⟨fun e he ↦ (Finset.mem_filter.mp he).2, fun e he ↦ (Finset.mem_filter.mp he).2,
+      fun e he ↦ (Finset.mem_filter.mp he).1⟩
+  · rintro ⟨U, A, B⟩ hx
+    simp only [Finset.mem_product, Finset.mem_powerset] at hx
+    have hp := R.mem_glue_parts hx.1 hx.2.1 hx.2.2
+    refine Prod.ext (Finset.ext fun e ↦ ?_) (Prod.ext (Finset.ext fun e ↦ ?_)
+      (Finset.ext fun e ↦ ?_))
+    · exact Finset.mem_filter.trans (hp e).1
+    · exact Finset.mem_filter.trans (hp e).2.1
+    · exact (Finset.mem_filter.trans and_comm).trans (hp e).2.2
+  · ext e
+    simp only [glue, Finset.mem_union, Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ((h | h) | ⟨b, hb, rfl⟩)
+      exacts [h.1, h.1, hb.2]
+    · intro h
+      by_cases h1 : R.θ e = e
+      · exact Or.inl (Or.inl ⟨h, R.mem_crossing.mpr h1⟩)
+      · by_cases h2 : R.edgeSide e
+        · exact Or.inl (Or.inr ⟨h, R.mem_firstSide.mpr ⟨h1, h2⟩⟩)
+        · refine Or.inr ⟨R.θ e, ⟨R.mem_firstSide.mpr ⟨?_, (R.edgeSide_θ e h1).mpr h2⟩, ?_⟩,
+            R.θ_θ e⟩
+          · rw [R.θ_θ]
+            exact Ne.symm h1
+          · rwa [R.θ_θ]
+
+/-- The coverings with the crossing dimers `U`. -/
+theorem sum_glue_eq (W : Set V) {U : Finset ε} (hU : U ⊆ R.crossing) :
+    ∑ y ∈ R.firstSide.powerset ×ˢ R.firstSide.powerset,
+      (if IsCover ends W (R.glue (U, y)) then ∏ e ∈ R.glue (U, y), w e else 0) =
+    (∏ e ∈ U, w e) * (R.halfPartition U W * R.halfPartition U (R.τ ⁻¹' W)) := by
   rw [Finset.sum_product, halfPartition, halfPartition, Finset.sum_mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun A hA ↦ ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun B hB ↦ ?_
-  rw [Finset.mem_powerset] at hU hA hB
+  rw [Finset.mem_powerset] at hA hB
   simp only [R.isCover_glue hU hA hB, R.prod_glue hU hA hB]
   split_ifs <;> simp_all [mul_assoc]
+
+/-- **The decomposition of the partition function along the axis of a reflection.** -/
+theorem partition_eq (W : Set V) : partition ends w W =
+    ∑ U ∈ R.crossing.powerset, (∏ e ∈ U, w e) *
+      (R.halfPartition U W * R.halfPartition U (R.τ ⁻¹' W)) := by
+  rw [partition, R.sum_eq_sum_glue, Finset.sum_product]
+  exact Finset.sum_congr rfl fun U hU ↦ R.sum_glue_eq W (Finset.mem_powerset.mp hU)
+
+/-- The weighted number of the coverings of `W` whose crossing dimers are `U`. -/
+def crossingPartition (W : Set V) (U : Finset ε) : ℝ :=
+  ∑ M : Finset ε,
+    if IsCover ends W M ∧ M.filter (fun e ↦ R.θ e = e) = U then ∏ e ∈ M, w e else 0
+
+/-- **The coverings with given crossing dimers** factorize into the two sides. -/
+theorem crossingPartition_eq (W : Set V) {U : Finset ε} (hU : U ⊆ R.crossing) :
+    R.crossingPartition W U =
+      (∏ e ∈ U, w e) * (R.halfPartition U W * R.halfPartition U (R.τ ⁻¹' W)) := by
+  rw [crossingPartition, R.sum_eq_sum_glue, Finset.sum_product, Finset.sum_eq_single U,
+    ← R.sum_glue_eq W hU]
+  · refine Finset.sum_congr rfl fun y hy ↦ ?_
+    simp only [Finset.mem_product, Finset.mem_powerset] at hy
+    have h : (R.glue (U, y)).filter (fun e ↦ R.θ e = e) = U := by
+      ext e
+      rw [Finset.mem_filter, ← R.mem_crossing]
+      exact (R.mem_glue_parts hU hy.1 hy.2 e).1
+    simp only [h, and_true]
+  · intro U' hU' hne
+    refine Finset.sum_eq_zero fun y hy ↦ ?_
+    simp only [Finset.mem_product, Finset.mem_powerset] at hy
+    refine ite_eq_right fun h ↦ hne ?_
+    rw [← h.2]
+    ext e
+    rw [Finset.mem_filter, ← R.mem_crossing]
+    exact (R.mem_glue_parts (Finset.mem_powerset.mp hU') hy.1 hy.2 e).1.symm
+  · intro h
+    exact absurd (Finset.mem_powerset.mpr hU) h
 
 /-- The symmetric set that agrees with `W` on the first side. -/
 def symmetrize (W : Set V) : Set V := {v | if R.side v then v ∈ W else R.τ v ∈ W}

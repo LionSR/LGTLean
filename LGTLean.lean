@@ -328,6 +328,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.QuantumDimer.BoundaryProbability
 import LGTLean.Models.QuantumDimer.CylinderCut
 import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
