@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FixedProjection
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.PinCost
 
@@ -36,75 +37,52 @@ noncomputable section
 
 namespace ManyBody
 
-/-! ### The projection onto the fixed vectors -/
+/-! ### The projection onto the fixed vectors, as a matrix -/
 
 section Fixed
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-/-- The vectors that are fixed by all matrices in `s`. -/
-def fixedVectors (s : Set (Matrix m m ℂ)) : Submodule ℂ (EuclideanSpace ℂ m) where
-  carrier := {ψ | ∀ u ∈ s, toEuclideanLin u ψ = ψ}
-  zero_mem' := fun u _ ↦ map_zero _
-  add_mem' h h' := fun u hu ↦ by rw [map_add, h u hu, h' u hu]
-  smul_mem' c ψ h := fun u hu ↦ by rw [map_smul, h u hu]
-
-/-- The matrix of the orthogonal projection onto the vectors that are fixed by `s`. -/
-def fixedProjection (s : Set (Matrix m m ℂ)) : Matrix m m ℂ :=
-  (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm (fixedVectors s).starProjection
+/-- **The matrix of the projection onto the vectors that are fixed by all matrices in `s`**, that is
+`ManyBody.fixedProjection` in matrix form. -/
+def fixedMatrix (s : Set (Matrix m m ℂ)) : Matrix m m ℂ :=
+  (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm (fixedProjection (toEuclideanCLM (n := m) (𝕜 := ℂ) '' s))
 
 variable {s : Set (Matrix m m ℂ)}
 
-theorem toEuclideanLin_fixedProjection (ψ : EuclideanSpace ℂ m) :
-    toEuclideanLin (fixedProjection s) ψ = (fixedVectors s).starProjection ψ := by
-  have h : toEuclideanCLM (n := m) (𝕜 := ℂ) (fixedProjection s) =
-      (fixedVectors s).starProjection := StarAlgEquiv.apply_symm_apply _ _
-  rw [← h]
-  rfl
+theorem toEuclideanCLM_fixedMatrix : toEuclideanCLM (n := m) (𝕜 := ℂ) (fixedMatrix s) =
+    fixedProjection (toEuclideanCLM (n := m) (𝕜 := ℂ) '' s) := StarAlgEquiv.apply_symm_apply _ _
 
-theorem isStarProjection_fixedProjection : IsStarProjection (fixedProjection s) :=
-  isStarProjection_starProjection.map (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm
+theorem isStarProjection_fixedMatrix : IsStarProjection (fixedMatrix s) :=
+  (isStarProjection_fixedProjection _).map (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm
 
-theorem isHermitian_fixedProjection : (fixedProjection s).IsHermitian :=
-  isStarProjection_fixedProjection.isSelfAdjoint
+theorem isHermitian_fixedMatrix : (fixedMatrix s).IsHermitian :=
+  isStarProjection_fixedMatrix.isSelfAdjoint
 
-theorem fixedProjection_mul_self : fixedProjection s * fixedProjection s = fixedProjection s :=
-  isStarProjection_fixedProjection.isIdempotentElem
+theorem fixedMatrix_mul_self : fixedMatrix s * fixedMatrix s = fixedMatrix s :=
+  isStarProjection_fixedMatrix.isIdempotentElem
 
-theorem fixedProjection_apply_of_mem {ψ : EuclideanSpace ℂ m} (h : ψ ∈ fixedVectors s) :
-    toEuclideanLin (fixedProjection s) ψ = ψ := by
-  rw [toEuclideanLin_fixedProjection, Submodule.starProjection_eq_self_iff.2 h]
+theorem fixedMatrix_apply_eq_self_iff {ψ : EuclideanSpace ℂ m} :
+    toEuclideanLin (fixedMatrix s) ψ = ψ ↔ ∀ u ∈ s, toEuclideanLin u ψ = ψ := by
+  change toEuclideanCLM (n := m) (𝕜 := ℂ) (fixedMatrix s) ψ = ψ ↔ _
+  rw [toEuclideanCLM_fixedMatrix, fixedProjection_apply_eq_self_iff]
+  exact Set.forall_mem_image
 
-theorem fixedProjection_apply_mem (ψ : EuclideanSpace ℂ m) :
-    toEuclideanLin (fixedProjection s) ψ ∈ fixedVectors s := by
-  rw [toEuclideanLin_fixedProjection]
-  exact Submodule.starProjection_apply_mem _ _
-
-theorem mul_fixedProjection {u : Matrix m m ℂ} (hu : u ∈ s) :
-    u * fixedProjection s = fixedProjection s := by
+theorem mul_fixedMatrix {u : Matrix m m ℂ} (hu : u ∈ s) : u * fixedMatrix s = fixedMatrix s := by
   refine toEuclideanLin.injective (LinearMap.ext fun ψ ↦ ?_)
   rw [toEuclideanLin_mul_apply]
-  exact fixedProjection_apply_mem ψ u hu
+  refine fixedMatrix_apply_eq_self_iff.1 ?_ u hu
+  rw [← toEuclideanLin_mul_apply, fixedMatrix_mul_self]
 
 /-- What commutes with `s`, a set closed under the adjoint, commutes with the projection. -/
-theorem commute_fixedProjection (hs : ∀ u ∈ s, uᴴ ∈ s) {A : Matrix m m ℂ}
-    (hA : ∀ u ∈ s, Commute A u) : Commute A (fixedProjection s) := by
-  have key : ∀ B : Matrix m m ℂ, (∀ u ∈ s, Commute B u) →
-      fixedProjection s * (B * fixedProjection s) = B * fixedProjection s := fun B hB ↦ by
-    refine toEuclideanLin.injective (LinearMap.ext fun ψ ↦ ?_)
-    rw [toEuclideanLin_mul_apply]
-    refine fixedProjection_apply_of_mem fun u hu ↦ ?_
-    rw [← toEuclideanLin_mul_apply, ← Matrix.mul_assoc, ← (hB u hu).eq, Matrix.mul_assoc,
-      mul_fixedProjection hu]
-  have h1 := key A hA
-  have h2 := key Aᴴ fun u hu ↦ by
-    have := congrArg conjTranspose (hA _ (hs u hu)).eq
-    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose] at this
-    exact this.symm
-  have h3 := congrArg conjTranspose h2
-  simp only [conjTranspose_mul, conjTranspose_conjTranspose, isHermitian_fixedProjection.eq] at h3
-  change A * fixedProjection s = fixedProjection s * A
-  rw [← h1, ← h3, Matrix.mul_assoc]
+theorem commute_fixedMatrix (hs : ∀ u ∈ s, uᴴ ∈ s) {A : Matrix m m ℂ}
+    (hA : ∀ u ∈ s, Commute A u) : Commute A (fixedMatrix s) := by
+  set e := toEuclideanCLM (n := m) (𝕜 := ℂ)
+  have h := commute_fixedProjection (𝒰 := e '' s) (X := e A)
+    (by rintro _ ⟨u, hu, rfl⟩; exact ⟨uᴴ, hs u hu, map_star e u⟩)
+    (by rintro _ ⟨u, hu, rfl⟩; exact (hA u hu).map e)
+  rw [← toEuclideanCLM_fixedMatrix] at h
+  exact e.injective ((map_mul e _ _).trans (h.eq.trans (map_mul e _ _).symm))
 
 end Fixed
 
@@ -164,11 +142,11 @@ def empty (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :
   commute w := w.elim
 
 /-- The projection onto the vectors that are invariant under the member `w`. -/
-def proj (w : W) : Matrix (Config X) (Config X) ℂ := fixedProjection (L.carrier w)
+def proj (w : W) : Matrix (Config X) (Config X) ℂ := fixedMatrix (L.carrier w)
 
 theorem proj_mem_supportedOperators (w : W) : L.proj w ∈ supportedOperators X (L.region w) :=
   mem_supportedOperators_iff_forall_commute.2 fun _ hB ↦
-    (commute_fixedProjection (L.conjTranspose_mem w) fun u hu ↦
+    (commute_fixedMatrix (L.conjTranspose_mem w) fun u hu ↦
       (commute_of_mem_supportedOperators_of_disjoint (L.mem w u hu) hB
         disjoint_compl_right).symm).symm
 
@@ -176,20 +154,20 @@ theorem commute_proj (w w' : W) : Commute (L.proj w) (L.proj w') := by
   by_cases h : w = w'
   · subst h
     exact Commute.refl _
-  · exact commute_fixedProjection (L.conjTranspose_mem w') fun u' hu' ↦
-      (commute_fixedProjection (L.conjTranspose_mem w) fun u hu ↦
+  · exact commute_fixedMatrix (L.conjTranspose_mem w') fun u' hu' ↦
+      (commute_fixedMatrix (L.conjTranspose_mem w) fun u hu ↦
         L.commute w' w (Ne.symm h) u' hu' u hu).symm
 
 variable {L} in
 theorem proj_apply {ψ : EuclideanSpace ℂ (Config X)} (hψ : L.toOnsite.IsInvariantVector ψ) (w : W) :
     toEuclideanLin (L.proj w) ψ = ψ :=
-  fixedProjection_apply_of_mem fun u hu ↦ hψ u (Set.mem_iUnion.2 ⟨w, hu⟩)
+  fixedMatrix_apply_eq_self_iff.2 fun u hu ↦ hψ u (Set.mem_iUnion.2 ⟨w, hu⟩)
 
 theorem one_sub_proj_nonneg (w : W) : 0 ≤ 1 - L.proj w :=
-  isStarProjection_fixedProjection.one_sub.nonneg
+  isStarProjection_fixedMatrix.one_sub.nonneg
 
 theorem one_sub_proj_le_one (w : W) : 1 - L.proj w ≤ 1 :=
-  sub_le_self _ isStarProjection_fixedProjection.nonneg
+  sub_le_self _ isStarProjection_fixedMatrix.nonneg
 
 /-- **The projection onto the invariant vectors**, with `1 - P ≤ ∑ (1 - P_w)`. -/
 theorem exists_projection [Fintype W] :
@@ -198,15 +176,15 @@ theorem exists_projection [Fintype W] :
       (∀ ψ, L.toOnsite.IsInvariantVector ψ → toEuclideanLin P ψ = ψ) ∧
       (∀ ψ, L.toOnsite.IsInvariantVector (toEuclideanLin P ψ)) ∧ 1 - P ≤ ∑ w, (1 - L.proj w) := by
   obtain ⟨P, h1, h2, h3, h4, h5, h6⟩ := SpectralFilter.exists_projection_of_commute Finset.univ
-    (Pv := L.proj) (fun w ↦ isHermitian_fixedProjection) (fun w ↦ fixedProjection_mul_self)
+    (Pv := L.proj) (fun w ↦ isHermitian_fixedMatrix) (fun w ↦ fixedMatrix_mul_self)
     L.commute_proj
   refine ⟨P, h1, h2, fun A hA ↦ h3 A fun w _ ↦
-    commute_fixedProjection (L.conjTranspose_mem w) (hA w), fun ψ hψ ↦ ?_, fun ψ u hu ↦ ?_, h6⟩
+    commute_fixedMatrix (L.conjTranspose_mem w) (hA w), fun ψ hψ ↦ ?_, fun ψ u hu ↦ ?_, h6⟩
   · apply WithLp.ofLp_injective 2
     exact h4 _ fun w _ ↦ congrArg WithLp.ofLp (proj_apply hψ w)
   · obtain ⟨w, hw⟩ := Set.mem_iUnion.1 hu
     rw [← toEuclideanLin_mul_apply, ← h5 w (Finset.mem_univ w), ← Matrix.mul_assoc, proj,
-      mul_fixedProjection hw]
+      mul_fixedMatrix hw]
 
 end LocalSymmetry
 
@@ -236,9 +214,9 @@ theorem hasInvariantPins_of_class (L : LocalSymmetry (fun v ↦ Fin (n v)) W)
   set s : Set (Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) :=
     {u | ∃ w, L.region w ⊆ X ∧ u ∈ L.carrier w} with hs
   have hsstar : ∀ u ∈ s, uᴴ ∈ s := fun u ⟨w, hw, hu⟩ ↦ ⟨w, hw, L.conjTranspose_mem w u hu⟩
-  have hsX : fixedProjection s ∈ supportedOperators (fun v ↦ Fin (n v)) X :=
+  have hsX : fixedMatrix s ∈ supportedOperators (fun v ↦ Fin (n v)) X :=
     mem_supportedOperators_iff_forall_commute.2 fun B hB ↦
-      (commute_fixedProjection hsstar fun u ⟨w, hw, hu⟩ ↦
+      (commute_fixedMatrix hsstar fun u ⟨w, hw, hu⟩ ↦
         (commute_of_mem_supportedOperators_of_disjoint (supportedOperators_mono hw (L.mem w u hu))
           hB disjoint_compl_right).symm).symm
   obtain ⟨Q, hQ⟩ := exists_eq_place_of_mem_supportedOperators hsX
@@ -252,9 +230,9 @@ theorem hasInvariantPins_of_class (L : LocalSymmetry (fun v ↦ Fin (n v)) W)
     simp [trace_regionState, h2]
   have : ∀ v, Nonempty (Fin (n v)) := fun v ↦ ⟨σ₀ v⟩
   have hQh : Q.IsHermitian := place_injective (X := fun v ↦ Fin (n v)) X (by
-    rw [place_conjTranspose, ← hQ, isHermitian_fixedProjection.eq])
-  have hΩs : toEuclideanLin (fixedProjection s) Ω = Ω :=
-    fixedProjection_apply_of_mem fun u ⟨w, _, hu⟩ ↦ hΩG u (Set.mem_iUnion.2 ⟨w, hu⟩)
+    rw [place_conjTranspose, ← hQ, isHermitian_fixedMatrix.eq])
+  have hΩs : toEuclideanLin (fixedMatrix s) Ω = Ω :=
+    fixedMatrix_apply_eq_self_iff.2 fun u ⟨w, _, hu⟩ ↦ hΩG u (Set.mem_iUnion.2 ⟨w, hu⟩)
   have hQρ : Q * regionState Ω X = regionState Ω X := by
     refine eq_of_forall_trace_mul_eq fun A ↦ ?_
     rw [Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, ← inner_place, ← inner_place,
@@ -297,15 +275,15 @@ theorem hasInvariantPins_of_class (L : LocalSymmetry (fun v ↦ Fin (n v)) W)
       by_cases hwX : L.region w ⊆ X
       · -- the members inside of `X`
         have hus : u ∈ s := ⟨w, hwX, hw⟩
-        have h1 : u * fixedProjection s = fixedProjection s := mul_fixedProjection hus
-        have h2 : fixedProjection s * u = fixedProjection s := by
-          have := congrArg conjTranspose (mul_fixedProjection (hsstar u hus))
+        have h1 : u * fixedMatrix s = fixedMatrix s := mul_fixedMatrix hus
+        have h2 : fixedMatrix s * u = fixedMatrix s := by
+          have := congrArg conjTranspose (mul_fixedMatrix (hsstar u hus))
           rwa [conjTranspose_mul, conjTranspose_conjTranspose,
-            isHermitian_fixedProjection.eq] at this
+            isHermitian_fixedMatrix.eq] at this
         change u * _ = _ * u
         rw [Matrix.mul_assoc _ _ u, h2, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h1]
       · -- the members at the boundary
-        have h1 : Commute u (fixedProjection s) := commute_fixedProjection hsstar
+        have h1 : Commute u (fixedMatrix s) := commute_fixedMatrix hsstar
           fun u' ⟨w', hw', hu'⟩ ↦ L.commute w w' (fun h ↦ hwX (h ▸ hw')) u hw u' hu'
         have h2 : Commute u (place X (q j)) := by
           have h3 : place X (q j) = diagonal fun σ : ∀ v, Fin (n v) ↦
