@@ -10,24 +10,25 @@ import LGTLean.DualWeights.NegativeWeight
 # The dual weights resolved by irreducible representations
 
 arXiv:1811.02817, equation `final_form` (TeX line 189), writes the weight `W(n, n̄)` of the strong
-coupling expansion as a sum over an irreducible representation `λ_ℓ` of the symmetric group for every
-link, and states over the brace `W({n_p, n̄_p}, {λ_ℓ}) ≥ 0`. Line 197: "Therefore, by adding
-partitions `λ_ℓ` as an auxiliary degree of freedom, we end up with a partition function that contains
-only positive terms." This file defines these terms and proves that they sum to `W(n, n̄)`
+coupling expansion as a sum over an irreducible representation `λ_ℓ` of the symmetric group for
+every link, and states over the brace `W({n_p, n̄_p}, {λ_ℓ}) ≥ 0`. Line 197: "Therefore, by adding
+partitions `λ_ℓ` as an auxiliary degree of freedom, we end up with a partition function that
+contains only positive terms." This file defines these terms and proves that they sum to `W(n, n̄)`
 (`sum_resolvedWeight`). So a negative `W(n, n̄)` has a negative term (`exists_resolvedWeight_neg`).
 
-**The definition.** Expand every trace in color indices. A copy of a plaquette has an index at each of
-its four corners, and each of its four sides gives a matrix entry `U_ℓ` (a *forward* strand of the link
-`ℓ`) or a conjugate entry (a *backward* strand). The source decomposes the integral over a link as
+**The definition.** Expand every trace in color indices. A copy of a plaquette has an index at each
+of its four corners, and each of its four sides gives a matrix entry `U_ℓ` (a *forward* strand of
+the link `ℓ`) or a conjugate entry (a *backward* strand). The source decomposes the integral over a
+link as
 
 `∫ U^{⊗n} ⊗ Ū^{⊗n} dU = ∑_λ (1/D_λ) ∑_{a,b} P_λ^{ab} ⊗ P_λ^{ba}`.
 
 The term of `λ` is the image of the left side under the central projector
 `p_λ = ∑_a P_λ^{aa} = (f_λ / n!) ∑_π χ_λ(π) π` acting on the row indices of the forward strands. The
-term `W(n, n̄, {λ_ℓ})` is therefore the integral of the color sum with `p_{λ_ℓ}` inserted at every link
-(`resolvedIntegrand`). The label `λ_ℓ` is a block of the group algebra of the permutations of the
-forward strands of `ℓ` (`Block`). The source restricts to `λ` with at most `N` rows. The other blocks
-act as zero on the color indices and contribute zero terms.
+term `W(n, n̄, {λ_ℓ})` is therefore the integral of the color sum with `p_{λ_ℓ}` inserted at every
+link (`resolvedIntegrand`). The label `λ_ℓ` is a block of the group algebra of the permutations of
+the forward strands of `ℓ` (`Block`). The source restricts to `λ` with at most `N` rows. The other
+blocks act as zero on the color indices and contribute zero terms.
 -/
 
 open MeasureTheory Finset
@@ -38,7 +39,8 @@ section Strands
 
 variable {N d L : ℕ} {ι : Type*}
 
-/-- The link on a side of a plaquette, in the order `U_μ(x)`, `U_ν(x + μ)`, `U_μ(x + ν)†`, `U_ν(x)†`. -/
+/-- The link on a side of a plaquette, in the order `U_μ(x)`, `U_ν(x + μ)`, `U_μ(x + ν)†`,
+`U_ν(x)†`. -/
 def side (p : Plaquette d L) : Fin 4 → Link d L :=
   ![(p.1, p.2.1.1), (p.1 + Pi.single p.2.1.1 1, p.2.1.2), (p.1 + Pi.single p.2.1.2 1, p.2.1.1),
     (p.1, p.2.1.2)]
@@ -54,8 +56,8 @@ def colCorner : Fin 4 → Fin 4 := ![1, 2, 2, 3]
 (`b = false`). -/
 def isForward (b : Bool) (k : Fin 4) : Bool := decide (k.val < 2) == b
 
-/-- The forward strands of a link: the sides of the plaquettes `f i` that carry the variable `U` of this
-link. -/
+/-- The forward strands of a link: the sides of the plaquettes `f i` that carry the variable `U` of
+this link. -/
 abbrev Forward (f : ι → Plaquette d L × Bool) (e : Link d L) : Type _ :=
   {s : ι × Fin 4 // isForward (f s.1).2 s.2 = true ∧ side (f s.1).1 s.2 = e}
 
@@ -77,15 +79,15 @@ noncomputable def backward (f : ι → Plaquette d L × Bool)
 
 variable [NeZero L]
 
-/-- The sum over the colors at the corners of the plaquettes `f i`, with an element of the group algebra
-of the permutations of the forward strands inserted at every link. -/
+/-- The sum over the colors at the corners of the plaquettes `f i`, with an element of the group
+algebra of the permutations of the forward strands inserted at every link. -/
 noncomputable def resolvedIntegrand (f : ι → Plaquette d L × Bool)
     (a : ∀ e, MonoidAlgebra ℂ (Equiv.Perm (Forward f e)))
     (U : Link d L → Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   ∑ c : ι → Fin 4 → Fin N, (∏ e, insertion f e (a e) (U e) c) * backward f U c
 
-/-- The trace around a plaquette (`b = true`), or its conjugate (`b = false`), with separate matrices for
-the forward and the backward strands. -/
+/-- The trace around a plaquette (`b = true`), or its conjugate (`b = false`), with separate
+matrices for the forward and the backward strands. -/
 noncomputable def faceTrace (q : Plaquette d L × Bool)
     (X Y : Link d L → Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   if q.2 then (X (side q.1 0) * X (side q.1 1) * (Y (side q.1 2)).conjTranspose *
@@ -113,15 +115,15 @@ theorem sum_corners (q : Plaquette d L × Bool) (X Y : Link d L → Matrix (Fin 
   rw [h]
   obtain ⟨p, b⟩ := q
   cases b
-  · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, rowCorner, colCorner]
+  · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag,
+Matrix.mul_apply,       Matrix.conjTranspose_apply, rowCorner, colCorner]
     simp only [Finset.sum_mul]
     refine sum_congr rfl fun c0 _ ↦ sum_congr rfl fun c1 _ ↦ sum_congr rfl fun c2 _ ↦
       sum_congr rfl fun c3 _ ↦ ?_
     simp
     ring
-  · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, rowCorner, colCorner]
+  · simp only [Fin.prod_univ_four, isForward, faceTrace, Matrix.trace, Matrix.diag,
+Matrix.mul_apply,       Matrix.conjTranspose_apply, rowCorner, colCorner]
     simp only [Finset.sum_mul]
     refine sum_congr rfl fun c0 _ ↦ ?_
     have hcomm (g : Fin N → Fin N → Fin N → ℂ) :
@@ -215,19 +217,30 @@ section Weight
 
 variable {d L : ℕ} [NeZero L]
 
-/-- The copies of the plaquettes in `∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p}`. The Boolean is `true` for a
-factor `tr U_p` and `false` for a factor `tr U_p†`. -/
-abbrev Copies (n nbar : Plaquette d L → ℕ) : Type :=
+/-- The copies of the plaquettes in `∏_p (tr U_p)^{n_p} (tr U_p†)^{n̄_p}`. The Boolean is `true` for
+a factor `tr U_p` and `false` for a factor `tr U_p†`. -/
+def Copies (n nbar : Plaquette d L → ℕ) : Type :=
   Σ q : Plaquette d L × Bool, Fin (if q.2 then n q.1 else nbar q.1)
 
-/-- The labels `{λ_ℓ}`: at every link an irreducible representation of the permutations of its forward
-strands, given by its block. -/
-abbrev Labels (n nbar : Plaquette d L → ℕ) : Type _ :=
-  ∀ e : Link d L, Block (Equiv.Perm (Forward (fun s : Copies n nbar ↦ s.1) e))
+instance (n nbar : Plaquette d L → ℕ) : Fintype (Copies n nbar) :=
+  inferInstanceAs (Fintype (Σ q : Plaquette d L × Bool, Fin (if q.2 then n q.1 else nbar q.1)))
 
-/-- **The term `W(n, n̄, {λ_ℓ})`** of arXiv:1811.02817, equation `final_form`, for the group `SU(N)`. -/
+instance (n nbar : Plaquette d L → ℕ) : DecidableEq (Copies n nbar) :=
+  inferInstanceAs (DecidableEq (Σ q : Plaquette d L × Bool, Fin (if q.2 then n q.1 else nbar q.1)))
+
+/-- The plaquette of a copy, and whether the copy is a factor `tr U_p` or `tr U_p†`. -/
+def Copies.face {n nbar : Plaquette d L → ℕ} (s : Copies n nbar) : Plaquette d L × Bool :=
+  Sigma.fst s
+
+/-- The labels `{λ_ℓ}`: at every link an irreducible representation of the permutations of its
+forward strands, given by its block. -/
+abbrev Labels (n nbar : Plaquette d L → ℕ) : Type _ :=
+  ∀ e : Link d L, Block (Equiv.Perm (Forward (Copies.face (n := n) (nbar := nbar)) e))
+
+/-- **The term `W(n, n̄, {λ_ℓ})`** of arXiv:1811.02817, equation `final_form`, for the group
+`SU(N)`. -/
 noncomputable def resolvedWeight (N : ℕ) (n nbar : Plaquette d L → ℕ) (r : Labels n nbar) : ℂ :=
-  ∫ U : Link d L → SU N, resolvedIntegrand (fun s : Copies n nbar ↦ s.1) (fun e ↦ (r e).1)
+  ∫ U : Link d L → SU N, resolvedIntegrand (Copies.face (n := n) (nbar := nbar)) (fun e ↦ (r e).1)
     (fun e ↦ (U e : Matrix (Fin N) (Fin N) ℂ)) ∂linkMeasure N (Link d L)
 
 /-! ### The sum over the representations -/
@@ -249,13 +262,15 @@ theorem faceTrace_coe (q : Plaquette d L × Bool) (U : Link d L → SU N) :
       Matrix.cons_val, ← mul_assoc]
   · simp only [ite_true, plaquetteVariable, side, Matrix.cons_val]
 
-theorem prod_copies (n nbar : Plaquette d L → ℕ) (F : Plaquette d L × Bool → ℂ) :
-    ∏ s : Copies n nbar, F s.1 = ∏ p, F (p, true) ^ n p * F (p, false) ^ nbar p := by
-  rw [Fintype.prod_sigma, Fintype.prod_prod_type]
-  simp
+theorem prod_copies {M : Type*} [CommMonoid M] (n nbar : Plaquette d L → ℕ)
+    (F : Plaquette d L × Bool → M) :
+    ∏ s : Copies n nbar, F s.face = ∏ p, F (p, true) ^ n p * F (p, false) ^ nbar p := by
+  refine (Fintype.prod_sigma _).trans ?_
+  rw [Fintype.prod_prod_type]
+  simp [Copies.face]
 
 theorem integrable_resolvedIntegrand (n nbar : Plaquette d L → ℕ) (r : Labels n nbar) :
-    Integrable (fun U : Link d L → SU N ↦ resolvedIntegrand (fun s : Copies n nbar ↦ s.1)
+    Integrable (fun U : Link d L → SU N ↦ resolvedIntegrand (Copies.face (n := n) (nbar := nbar))
       (fun e ↦ (r e).1) (fun e ↦ (U e : Matrix (Fin N) (Fin N) ℂ))) (linkMeasure N (Link d L)) := by
   refine integrable_link ?_
   have h (e : Link d L) (a b : Fin N) : Continuous fun U : Link d L → SU N ↦

@@ -7,6 +7,7 @@ import LGTLean.CenterSubsets.PhasePolynomial
 import LGTLean.CenterSubsets.TimeSlices
 import LGTLean.DualWeights.Blocks
 import LGTLean.DualWeights.Gluing
+import LGTLean.DualWeights.NegativeTerm
 import LGTLean.DualWeights.NegativeWeight
 import LGTLean.DualWeights.ResolvedWeight
 import LGTLean.DualWeights.SpecialUnitaryHaar
