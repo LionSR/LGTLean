@@ -239,6 +239,13 @@ theorem continuous_propagator (ψ : ℓ²(X, ℂ)) : Continuous fun t ↦ propag
   continuous_phase_apply d continuous_id
     (continuous_iff_continuousAt.2 fun t ↦ (hasDerivAt_solution d V ψ t).continuousAt)
 
+/-- The dynamics depends only on the two parts of the Hamiltonian. -/
+theorem propagator_congr {d d' : X → ℝ} {V V' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hd : d = d')
+    (h : V = V') (hV : IsSelfAdjoint V) (hV' : IsSelfAdjoint V') :
+    propagator d hV = propagator d' hV' := by
+  subst hd h
+  rfl
+
 variable {d}
 
 private theorem isMul_of_domain {ψ h : ℓ²(X, ℂ)} (hh : ∀ x, h x = d x * ψ x + V ψ x) :
@@ -348,6 +355,27 @@ theorem existsUnique_solution {ψ φ : ℓ²(X, ℂ)} (hψ : IsMul d ψ φ) :
     hasDerivAt_propagator hV hh, propagator_apply_of_domain hV hh⟩, ?_⟩
   rintro u ⟨h0, h, hu, hh'⟩
   exact funext fun t ↦ by rw [eq_propagator hV hu hh' t, h0]
+
+/-- A constant added to the Hamiltonian multiplies the dynamics by a phase. -/
+theorem propagator_add_const {b : ℝ} (hb : IsSelfAdjoint (V + (b : ℂ) • 1)) (t : ℝ)
+    (ψ : ℓ²(X, ℂ)) : propagator d hb t ψ =
+      Complex.exp (((-(b * t) : ℝ) : ℂ) * Complex.I) • propagator d hV t ψ := by
+  have h : ∀ t : ℝ, HasDerivAt
+      (fun t : ℝ ↦ Complex.exp (((-(b * t) : ℝ) : ℂ) * Complex.I) • solution d V ψ t)
+      (field d (V + (b : ℂ) • 1) t
+        (Complex.exp (((-(b * t) : ℝ) : ℂ) * Complex.I) • solution d V ψ t)) t := fun t ↦ by
+    have h1 : HasDerivAt (fun t : ℝ ↦ ((-(b * t) : ℝ) : ℂ) * Complex.I)
+        (((-(b * 1) : ℝ) : ℂ) * Complex.I) t :=
+      (((hasDerivAt_id t).const_mul b).neg.ofReal_comp).mul_const Complex.I
+    refine (h1.cexp.fun_smul (hasDerivAt_solution d V ψ t)).congr_deriv ?_
+    rw [map_smul, field_apply, field_apply, add_apply, smul_apply, one_apply_eq_self, map_add,
+      map_smul (phase d (-t)), phase_phase, neg_add_cancel, phase_zero]
+    push_cast
+    module
+  have h1 := congrFun (eq_solution h) t
+  simp only [mul_zero, neg_zero, Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_smul,
+    solution_zero] at h1
+  rw [propagator_apply, propagator_apply, ← h1, map_smul]
 
 /-- **The symmetries of the Hamiltonian are symmetries of the dynamics**: a bounded operator that
 commutes with the phases of `d` and with `V` commutes with `U(t)`. -/

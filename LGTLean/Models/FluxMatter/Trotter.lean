@@ -46,7 +46,7 @@ on `g`, and it is linear in the volume. The number of steps for an error `ε` is
 `t^{3/2} ((ω + |E| + q|P| + |V|)/ε)^{1/2}` at fixed `n`, `q`, `D`, `κ`, `μ`.
 
 The proof applies the general statement for fluxes coupled to bounded hopping terms
-(`LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_evolution_sub_le`). It needs three facts about
+(`LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_propagator_sub_le`). It needs three facts about
 the fermions. A hop moves the flux of its own link only, by at most one, and changes the mass term
 by at most `2μ`. The hopping terms commute with all translations of the fluxes. Two hopping terms on
 links without a common vertex commute, although each carries a parity string: the signs that each
@@ -54,6 +54,11 @@ hop produces in the string of the other agree
 (`LGT.FluxMatter.hopWeight_mul_hopWeight`). The energy of the ground state enters through a trial
 state with no fermion: `E₀ + |P|/g² ≤ |E|/2 + (3/2) q |P|` for every coupling
 (`LGT.FluxMatter.lowerBound_add_le`).
+
+The state need not be a combination of eigenvectors. For every `ψ` in the domain of `H` with
+`‖(H + |P|/g²) ψ‖ ≤ 𝓔 ‖ψ‖` the same bound holds against the dynamics `U(t) = e^{-i t H}` of
+`LGTLean/Reduction/Propagator.lean`, with `𝓔` in the place of the energies
+(`LGT.FluxMatter.norm_trotter_propagator_sub_le`).
 
 Sources: the Hamiltonian is that of arXiv:1503.02312 (lines 450–530 and 1960–2010); the alternation
 of the evolutions is that of the digital simulation of arXiv:1607.03656. The bound is the library's
@@ -72,7 +77,9 @@ own statement.
   of disjoint links commute; each commutes with all but `D` others.
 * `LGT.FluxMatter.strangStep_eq` — one step with separate plaquettes and hops.
 * `LGT.FluxMatter.lowerBound_add_le` — the energy of the ground state, uniformly in `g`.
-* `LGT.FluxMatter.norm_trotter_evolution_sub_le` — **the error of the product formula**.
+* `LGT.FluxMatter.norm_trotter_propagator_sub_le` — **the error of the product formula**.
+* `LGT.FluxMatter.norm_trotter_evolution_sub_le` — the same in terms of the energies above the
+  ground state.
 -/
 
 open scoped ComplexConjugate lp
@@ -490,6 +497,63 @@ end Hamiltonian
 
 variable {Λ plaq g m t} {n q D : ℕ}
 
+/-- **The error of the product formula for `U(1)` gauge theory with fermions, for a general initial
+state.** Let `H` be the Kogut–Susskind Hamiltonian with fermionic matter, with no truncation of the
+fluxes, and `U(s) = e^{-i s H}`. Let `ψ` lie in its domain, with `‖(H + |P|/g²) ψ‖ ≤ 𝓔 ‖ψ‖`; the
+constant makes the magnetic term nonnegative, and `E₀ + |P|/g² ≤ |E|/2 + (3/2) q |P|` for the ground
+state energy at every coupling (`LGT.FluxMatter.lowerBound_add_le`). Let every link lie in at most
+`n ≥ 1` plaquettes, each passing it at most once, let the plaquettes have at most `q ≥ 2` links, and
+let every link share an end with at most `D` links, itself included. Let `|t_e| ≤ κ` and
+`|m_v| ≤ μ`. Then `r` steps `S(τ) = e^{-i τ A / 2} e^{-i τ (H - A)} e^{-i τ A / 2}`, `A` the
+electric energy and the mass term, with `n q τ ≤ 1` satisfy, for `Γ = max(1, g²)`,
+
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (rτ) τ² (nq/2 + κ (nq/2 + Γ + 4μ² + κ) + D κ² (1 + 2μ + κ))
+  (𝓔 + κ |E| + μ |V| + Γ (|E| + q |P|) / 2) ‖ψ‖`.
+
+The bound is the library's own statement. -/
+theorem norm_trotter_propagator_sub_le (hg : g ≠ 0) {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
+    (hμ0 : 0 ≤ μ) (hμ : ∀ v, |m v| ≤ μ) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) (hn1 : 1 ≤ n)
+    (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n) (hq2 : 2 ≤ q)
+    (hq : ∀ p, (plaq p).2.length ≤ q) (hD : ∀ e, (Finset.univ.filter fun e' ↦
+      ¬Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V)).card ≤ D)
+    {ψ h : ℓ²((V → Bool) × (E → ℤ), ℂ)} (hh : ∀ x, h x = (hopData Λ plaq g m t).act ψ x) {𝓔 : ℝ}
+    (h𝓔 : 0 ≤ 𝓔) (hE : ‖h + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • ψ‖ ≤ 𝓔 * ‖ψ‖) {τ : ℝ}
+    (hτ : 0 ≤ τ) (hτ1 : n * q * τ ≤ 1) (r : ℕ) :
+    ‖(strangStep (hopData Λ plaq g m t).diag (hoppingPart (hopData Λ plaq g m t)) τ ^ r) ψ -
+        (hopData Λ plaq g m t).propagator (r * τ) ψ‖ ≤
+      r * τ * τ ^ 2 * (n * q / 2 + κ * (n * q / 2 + max 1 (g ^ 2) + 4 * μ ^ 2 + κ) +
+          D * κ ^ 2 * (1 + 2 * μ + κ)) *
+        (𝓔 + κ * Fintype.card E + μ * Fintype.card V +
+          max 1 (g ^ 2) * (Fintype.card E + q * Fintype.card P) / 2) * ‖ψ‖ := by
+  set 𝓚 := matterHopping Λ m t hκ0 hκ hμ0 hμ with h𝓚
+  have hb : hoppingPart (hopData Λ plaq g m t) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1 =
+      𝓚.boundedPart (fun p ↦ (plaq p).2.flow) g := hoppingPart_add_eq
+  have hB : IsSelfAdjoint (hoppingPart (hopData Λ plaq g m t) +
+      ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1) := by
+    rw [hb]
+    exact 𝓚.isSelfAdjoint_boundedPart
+  rw [← norm_strangStep_add_const_pow_sub _ (isSelfAdjoint_hoppingPart _) hB]
+  have hh' : ∀ x, (h + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • ψ) x = 𝓚.energy g x * ψ x +
+      (hoppingPart (hopData Λ plaq g m t) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1) ψ x :=
+    fun x ↦ by
+      rw [lp.coeFn_add, Pi.add_apply, hh, act_eq, add_apply, lp.coeFn_add, Pi.add_apply]
+      exact add_assoc _ _ _
+  revert hB hh'
+  rw [hb]
+  intro hB hh'
+  refine (𝓚.norm_strangStep_pow_propagator_sub_le (isLocal_matterHopping hD) hg
+    (PureFlux.isSparse_flow hflow hn hq) hn1 hq2 hh' h𝓔 hE rfl hτ hτ1 r).trans
+      (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+  set Γ : ℝ := max 1 (g ^ 2) with hΓ
+  have hΓ0 : 0 ≤ Γ := zero_le_one.trans (le_max_left _ _)
+  change r * τ * τ ^ 2 * (n * q / 2 * (𝓔 + Fintype.card V * μ + Fintype.card E * κ + _) +
+    (κ * (n * q / 2 + Γ + (2 * μ) ^ 2 + κ) + D * κ ^ 2 * (1 + 2 * μ + κ)) *
+      (𝓔 + Fintype.card V * μ + Fintype.card E * κ + _ + _)) ≤ _
+  rw [mul_assoc (r * τ * τ ^ 2)]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have k1 : 0 ≤ (n : ℝ) * q / 2 * (Γ * Fintype.card E / 2) := by positivity
+  linarith
+
 /-- **The error of the product formula for `U(1)` gauge theory with fermions, uniformly in the
 coupling.** Let `ψ_j` be orthonormal eigenvectors of the Kogut–Susskind Hamiltonian `H` with
 fermionic matter, with no truncation of the fluxes, with energies `ε_j ≤ E₀ + ω`, `E₀` a lower bound
@@ -540,35 +604,21 @@ theorem norm_trotter_evolution_sub_le (hg : g ≠ 0) {E₀ ω κ μ : ℝ}
     le_mul_of_one_le_left (Nat.cast_nonneg _) hΓ1
   have hPΓ : (q : ℝ) * Fintype.card P ≤ Γ * (q * Fintype.card P) :=
     le_mul_of_one_le_left (by positivity) hΓ1
-  have h := 𝓚.norm_strangStep_pow_evolution_sub_le (isLocal_matterHopping hD) hg hw hn1 hq2 ho hε'
+  have h := norm_trotter_propagator_sub_le hg hκ0 hκ hμ0 hμ hflow hn1 hn hq2 hq hD
+    (ψ := evolution ψ ε c 0) (act_evolution _ hε c 0)
     (𝓔 := ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P + Fintype.card V * μ +
-      Fintype.card E * κ) (by positivity) (fun j ↦ by
-        refine abs_le.2 ⟨?_, by linarith [h1 j]⟩
+      Fintype.card E * κ) (by positivity) (by
+        rw [← evolution_add_const_mul]
+        refine norm_evolution_mul_le ho ε c (by positivity)
+          (fun j ↦ abs_le.2 ⟨?_, by linarith [h1 j]⟩) 0
         have h2 := 𝓚.neg_le_eigenvalue (ho.ne_zero j) (hε' j)
         change -(Fintype.card V * μ + Fintype.card E * κ) ≤ ε j + b at h2
         have h3 : 0 ≤ ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P := by positivity
-        linarith) rfl c hτ hτ1 r
-  rw [← hb', norm_strangStep_add_const_pow_sub] at h
-  have hinit : ‖evolution ψ (fun j ↦ ε j + b) c 0‖ = ‖evolution ψ ε c 0‖ := by
-    simp [evolution]
-  rw [hinit] at h
-  refine h.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  change r * τ * τ ^ 2 * (n * q / 2 * (_ + Fintype.card V * μ + Fintype.card E * κ + _) +
-    (κ * (n * q / 2 + Γ + (2 * μ) ^ 2 + κ) + D * κ ^ 2 * (1 + 2 * μ + κ)) *
-      (_ + Fintype.card V * μ + Fintype.card E * κ + _ + _)) ≤ _
-  rw [mul_assoc (r * τ * τ ^ 2)]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have k1 : ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P + Fintype.card V * μ +
-      Fintype.card E * κ + Fintype.card V * μ + Fintype.card E * κ + Γ * (q * Fintype.card P / 2) +
-        Γ * Fintype.card E / 2 ≤ ω + (Γ + 2 * κ) * Fintype.card E + 2 * Γ * q * Fintype.card P +
-          2 * μ * Fintype.card V := by linarith
-  have k2 : 0 ≤ Γ * Fintype.card E / 2 := by positivity
-  have k3 := mul_le_mul_of_nonneg_left ((le_add_of_nonneg_right k2).trans k1)
-    (by positivity : 0 ≤ (n : ℝ) * q / 2)
-  have k4 := mul_le_mul_of_nonneg_left k1 (by positivity :
-    0 ≤ κ * (n * q / 2 + Γ + (2 * μ) ^ 2 + κ) + D * κ ^ 2 * (1 + 2 * μ + κ))
-  refine (add_le_add k3 k4).trans (le_of_eq ?_)
-  ring
+        linarith) hτ hτ1 r
+  rw [HopData.propagator_evolution hε] at h
+  refine h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left ?_ (by positivity)) (norm_nonneg _))
+  linarith
 
 end FluxMatter
 
