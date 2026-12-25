@@ -84,9 +84,10 @@ structure IsPlanarSymmetry (D : PlanarBounds) {Λ : Finset (ℤ × ℤ)} (pos : 
   star_mem : ∀ w, ∀ m ∈ 𝒰 w, (fun e ↦ (m e)ᴴ) ∈ 𝒰 w
   /-- A member acts on its links only. -/
   eq_one : ∀ w, ∀ m ∈ 𝒰 w, ∀ e ∉ Sg w, m e = 1
-  /-- Different members commute. -/
-  commute : ∀ w w', w ≠ w' → ∀ m ∈ 𝒰 w, ∀ m' ∈ 𝒰 w', ∀ e (M : ℕ),
-    Commute (restrictMatrix (m e) (states f M)) (restrictMatrix (m' e) (states f M))
+  /-- Different members commute as products; the factors at a link need not commute. -/
+  commute : ∀ w w', w ≠ w' → ∀ m ∈ 𝒰 w, ∀ m' ∈ 𝒰 w', ∀ M : 𝔼 → ℕ,
+    Commute (piKronecker fun e ↦ restrictMatrix (m e) (states f (M e)))
+      (piKronecker fun e ↦ restrictMatrix (m' e) (states f (M e)))
   /-- The symmetry commutes with the terms, for every cutoff of the heights. -/
   commute_term : ∀ w, ∀ m ∈ 𝒰 w, ∀ p (M : 𝔼 → ℕ),
     Commute (piKronecker fun e ↦ restrictMatrix (m e) (states f (M e)))
@@ -130,8 +131,8 @@ def boxSymmetry (M : 𝔼 → ℕ) : LocalSymmetry (fun e ↦ ↥(states f (M e)
       change restrictMatrix (m e) _ = 1
       rw [hU.eq_one w m hm e he, restrictMatrix, submatrix_one _ Subtype.val_injective])
     (by
-      rintro w w' hw _ ⟨m, hm, rfl⟩ _ ⟨m', hm', rfl⟩ e
-      exact hU.commute w w' hw m hm m' hm' e _)
+      rintro w w' hw _ ⟨m, hm, rfl⟩ _ ⟨m', hm', rfl⟩
+      exact hU.commute w w' hw m hm m' hm' M)
 
 theorem mem_boxSymmetry_carrier {M : 𝔼 → ℕ} {w : W}
     {a : Matrix (Config fun e ↦ ↥(states f (M e))) (Config fun e ↦ ↥(states f (M e))) ℂ} :

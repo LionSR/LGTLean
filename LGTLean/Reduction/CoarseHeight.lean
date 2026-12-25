@@ -256,9 +256,13 @@ theorem IsPlanarSymmetry.coarsen (hU : IsPlanarSymmetry D pos T f u 𝒰 Sg) (K 
     exact hU.unitary w m hm e _
   star_mem := hU.star_mem
   eq_one := hU.eq_one
-  commute w w' hw m hm m' hm' e M := by
-    rw [states_div]
-    exact hU.commute w w' hw m hm m' hm' e _
+  commute w w' hw m hm m' hm' M := by
+    have h2 (s : 𝔼 → Finset κ) (hs : s = fun e ↦ states f ((K + 1) * M e + K)) :
+        Commute (piKronecker fun e ↦ restrictMatrix (m e) (s e))
+          (piKronecker fun e ↦ restrictMatrix (m' e) (s e)) := by
+      subst hs
+      exact hU.commute w w' hw m hm m' hm' _
+    exact h2 _ (funext fun e ↦ states_div f K (M e))
   commute_term w m hm p M := by
     have h1 : (fun e ↦ states (fun l ↦ f l / (K + 1)) (M e)) =
         fun e ↦ states f ((K + 1) * M e + K) := funext fun e ↦ states_div f K (M e)
