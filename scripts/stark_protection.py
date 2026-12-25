@@ -11,8 +11,15 @@ hard-core bosons, exact diagonalization.  Printed are
 2. the mean over all times of the leaving probability
    sum_w ||(1 - P_w) exp(-iHt) P_w psi||^2, for the initial state psi_0^z of the
    source at L = 4 and for the product state of
-   LGTLean/Models/Z2Stark/ProductState.lean at L = 6;
-3. the leaving probability of psi_0^z at some times for V = 10.
+   LGTLean/Models/Z2Stark/ProductState.lean at L = 6, not for the periodic
+   weights, whose levels are too close for a mean over all times;
+3. the leaving probability of psi_0^z at some times for V = 10;
+4. the largest leaving probability of a product state at the times V, V^2 and
+   V^3, for the ring with L = 6;
+5. for the periodic weights 1, -2, 3 on the ring with L = 6, the smallest
+   distance between a level that is even and one that is odd under the
+   translation by three sites, the condition of
+   LGTLean/Models/Z2Stark/TranslationLimit.lean.
 
 This is a numerical illustration.  The statements for V -> infinity at times of
 the order V are proved in LGTLean/Models/Z2Stark/.
@@ -27,6 +34,7 @@ WEIGHTS = {
     "j": lambda j: j,
     "j^2": lambda j: j * j,
     "j^2+1": lambda j: j * j + 1,
+    "1,-2,3": lambda j: (1, -2, 3)[(j - 1) % 3],
 }
 
 
@@ -105,6 +113,33 @@ def leaving(m, w, c, v, psi, t):
     return sum((abs(u[~i] @ (phase * (u.T @ x))) ** 2).sum() for i, x in parts(psi, w))
 
 
+def worst_leaving(m, w, c, v, times):
+    e, u = np.linalg.eigh(m + v * np.diag((w - 1) @ c))
+    other = (w[:, None] != w[None]).any(axis=2)
+    for t in times:
+        prob = abs((u * np.exp(-1j * e * t)) @ u.T) ** 2
+        yield (prob * other).sum(axis=0).max()
+
+
+def parity_distance(conf, index, m, w, c, v):
+    half = len(c) // 2
+
+    def turn(x):
+        return x[-half:] + x[:-half]
+
+    t = np.zeros_like(m)
+    for (n, s), i in index.items():
+        t[index[turn(n), turn(s)], i] = 1
+    h = m + v * np.diag((w - 1) @ c)
+    assert np.allclose(t @ h, h @ t)
+    levels = []
+    for z in (1, -1):
+        e, u = np.linalg.eigh((np.eye(len(m)) + z * t) / 2)
+        b = u[:, e > 0.5]
+        levels.append(np.linalg.eigvalsh(b.T @ h @ b))
+    return abs(levels[0][:, None] - levels[1][None]).min()
+
+
 def main():
     print("changes of W at no cost of the protection, two neighbouring terms")
     for name, f in WEIGHTS.items():
@@ -124,6 +159,8 @@ def main():
     print("mean over all times of the leaving probability")
     for label, mm, ww, psi in data:
         for name, f in WEIGHTS.items():
+            if name == "1,-2,3":  # even and odd levels closer than the rounding errors
+                continue
             c = np.array([f(j) for j in range(1, ww.shape[1] + 1)], float)
             row = [f"V={v}: {leaving_mean(mm, ww, c, v, psi):.4f}" for v in (10, 30, 100, 300)]
             print(f"  {label:20} c_j = {name:6}", "  ".join(row))
@@ -131,6 +168,17 @@ def main():
     c = np.arange(1.0, 5)
     for t in (1, 10, 100, 300, 1000, 3000):
         print(f"  t = {t:5}: {leaving(m, w, c, 10, wall, t):.4f}")
+    print("largest leaving probability of a product state, L = 6 ring, t = V, V^2, V^3")
+    for bosons in (1, 2, 3):
+        conf, index, m, w = model(6, bosons)
+        for name, f in WEIGHTS.items():
+            c = np.array([f(j) for j in range(1, 7)], float)
+            for v in (30, 100):
+                row = "  ".join(f"{x:.1e}" for x in worst_leaving(m, w, c, v, (v, v**2, v**3)))
+                print(f"  N = {bosons}  c_j = {name:6}  V = {v:3}:  {row}")
+        c = np.array([1.0, -2, 3] * 2)
+        print(f"  N = {bosons}  period three, V = 1: distance of even and odd levels",
+              f"{parity_distance(conf, index, m, w, c, 1.0):.1e}")
 
 
 if __name__ == "__main__":

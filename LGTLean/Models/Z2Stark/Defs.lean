@@ -127,6 +127,16 @@ def faulty (B : Finset (Fin L)) (c : Fin L → ℝ) (p : Couplings) (V : ℝ) :
 def sectorPart (w : Fin L → ℤ) (ψ : Config L → ℂ) (b : Config L) : ℂ :=
   if (fun j ↦ pseudoVal j b) = w then ψ b else 0
 
+/-- The projection `P_w` onto the sector with the eigenvalues `w`. -/
+def sectorProj (w : Fin L → ℤ) : Matrix (Config L) (Config L) ℂ :=
+  diagonal fun b ↦ if (fun j ↦ pseudoVal j b) = w then 1 else 0
+
+theorem sectorProj_mulVec (w : Fin L → ℤ) (ψ : Config L → ℂ) :
+    sectorProj w *ᵥ ψ = sectorPart w ψ := by
+  funext b
+  rw [sectorProj, mulVec_diagonal, sectorPart]
+  split_ifs <;> simp
+
 /-- **The leaving probability** `Σ_w ‖(1 - P_w) e^{-itH} P_w ψ‖²`. -/
 def leaving (H : Matrix (Config L) (Config L) ℂ) (ψ : Config L → ℂ) (t : ℝ) : ℝ :=
   ∑ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b, ∑ b : Config L,

@@ -10,6 +10,11 @@ indefinite times if `V` is large?
 Stark protection, however large `V` is, also not from the source's initial state at `L = 4`. The
 target sector `G_j = 1` is not affected, and the localization itself survives numerically.
 
+Other weights are better. With the bounded periodic weights `1, -2, 3, 1, -2, 3, …` every sector is
+protected for times that are small against `V²`, for every length. On a ring no periodic weights
+conserve the sectors that are not invariant under the period for truly indefinite times, under a
+condition on the levels.
+
 The source claims stabilization for the times that its numerics reach, not for indefinite times, and
 measures the localization by the imbalance of the bosons. No statement of the source is
 contradicted, and there is no paper-gap note.
@@ -47,6 +52,35 @@ weights does not change this.
 
 **The constant can be small.** It depends on `L` and the parameters.
 
+### Weights without resonances of second order
+
+- **The condition is local** (`IsNonresonant`, `localChanges`): two terms on neighbouring bonds can
+  change three neighbouring `W_j` by `42` vectors, `21` up to sign, and none of them may have the cost
+  zero. Two terms on disjoint bonds may have opposite costs: the two orders in which they act
+  cancel (`second_apply_eq_zero`).
+- **Upper bound** (`exists_leaving_le`): for such weights, `L ≥ 3`, all parameters and all states, the
+  leaving probability is at most `C (1 / V + |t| / V²)²` for all times and all `V ≥ V₀`. So it is of the
+  order `1 / V²` for times of the order `V`, where the weights `j` fail, and small for all times small
+  against `V²`. `C` depends on `L`. The proof does not give `C / V²` up to times of the order `V²`.
+- **The weights `j² + 1`** satisfy the condition for every `L ≥ 3`, ring and open chain
+  (`isNonresonant_quadraticWeight`). They grow as `L²`.
+- **The weights `1, -2, 3` with the period three** satisfy it on rings with `3 ∣ L` and on every open
+  chain (`isNonresonant_periodicWeight`, `exists_leaving_le_periodicWeight`). The strength of the
+  protection does not grow with `L`. A period of one or two sites is not enough, because of the
+  change `(2, 0, -2)`.
+
+### A limit for periodic weights
+
+On the ring with `L` even let `c_{j + L/2} = c_j`. The translation by `L/2` sites commutes with the full
+Hamiltonian for all `V` and `λ`. If the eigenvalues `w` are not invariant under it, then the mean over
+`[0, T]` of the probability of the sector `w` is at most `1/2 + C / T`, for every state
+(`exists_mean_sectorProb_le`). **Condition**: `P_w` has no matrix element between an even and an odd
+eigenvector with one energy. It is not proved for any example. On paper: at fixed other parameters it
+holds for all `V` except finitely many if the even and the odd levels at one number of bosons are
+disjoint for one `V`, because the resultant of the two characteristic polynomials is a polynomial in
+`V`. The theorem gives no time scale; the time may be very long, also exponentially long in the period.
+Sectors invariant under the translation, such as the target sector, are not affected.
+
 ## Numerical only
 
 `scripts/stark_protection.py`, exact diagonalization, `J = 1`, `λ = 0.5`, `h = 0.54` and the coefficients
@@ -67,15 +101,34 @@ of the source.
 - The localization: from `ψ₀^z` at `L = 4` the imbalance at infinite time is `0.34`-`0.37` instead of
   `0.40`, against `0.07` without errors and protection.
 
+- Largest leaving probability of a product state, ring with `L = 6`, `V = 100`, at three times:
+
+  | weights | bosons | `t = V` | `t = V²` | `t = V³` |
+  |---|---|---|---|---|
+  | `j` | 2 | 5e-3 | 0.93 | 0.89 |
+  | `j²` | 2 | 6e-5 | 2e-2 | 5e-3 |
+  | `j² + 1` | 2 | 2e-5 | 2e-5 | 2e-5 |
+  | `1, -2, 3` | 2 | 2e-4 | 2e-4 | 7e-3 |
+  | `j` | 3 | 3e-3 | 0.55 | 0.61 |
+  | `j² + 1` | 3 | 2e-5 | 2e-5 | 2e-5 |
+  | `1, -2, 3` | 3 | 2e-4 | 9e-4 | 0.78 |
+
+  The weights `j²` have one resonance, `(2, 4, -2)` on the first three sites. The periodic weights
+  protect longer than proved here, and fail at times of the order `V³`, in agreement with the limit
+  for periodic weights.
+- Weights `1, -2, 3`, `L = 6`, `V = 1`: the even and the odd levels are disjoint for one, two and three
+  bosons, with distances of `3e-6` to `9e-6`. For large `V` they are closer than the rounding errors.
+
 ## Remarks
 
-**Weights without this resonance.** Two terms on one bond or on neighbouring bonds can change the
-`W_j` at no cost only by `±(2, -4, 2)` for the weights `j` (and by `±(4, 2, 0, -2)` on the ring with
-`L = 4`), and for the weights `j²` only by `±(2, 4, -2)` on the first three sites. For the weights `j² + 1`
-there is no such change. This was enumerated for `L = 4` and `6`, and with the possible changes on three
-sites for all positions and lengths up to `20000`. Two terms of opposite cost on disjoint bonds
-commute, and their contributions to the second order cancel. So with the weights `j² + 1` nothing
-leaves a sector in second order. Higher orders are not excluded, and the weights grow as `L²`.
+**Earlier sequences.** arXiv:2110.08041v1 (`LPGthermodynamic.tex`, Appendix on the sequence `c_j`)
+uses the periodic sequence `(-1, 3, -7, 17) / 17` and states that it suppresses the processes up to
+second order. This holds from the target sector. From other sectors the change `(2, -4, -2)` costs
+`-2 - 12 + 14 = 0`, so that for superpositions of sectors the sequence `1, -2, 3` is better, and it is
+shorter. So the idea of a periodic sequence without processes of second order is theirs; the
+condition for all sectors, the period three and the proof were not found in the literature. Three
+web searches and a keyword search in the sources of 17 papers show no quadratic or other nonlinear polynomial weights
+(December 2026).
 
 **The `U(1)` ring with four sites.** On paper: `Q = Σ_j (-1)^j n_j` is conserved, and the reflection that
 exchanges the sites `1, 2` and the sites `3, 4` changes the protection `V Σ_j j (-1)^j G_j` by a multiple of
@@ -88,6 +141,10 @@ initial state of the source is invariant under the reflection. Numerical details
 
 ## Open
 
-- A lower bound for the leaving probability that is uniform in `L`.
+- Bounds for the leaving probability that are uniform in `L`, from below for the weights `j` and from
+  above for the weights `1, -2, 3`.
+- Longer periods and longer times: a period of `p` sites should allow times of a power of `V` that
+  grows with `p`.
+- The condition on the levels in the limit for periodic weights.
 - The effect of the moving violations on the localization at large `L` and long times.
 - The initial state of the source for `L = 8`.

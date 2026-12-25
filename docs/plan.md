@@ -2361,7 +2361,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   not conserved for indefinite times, however large `V` is, from the initial state of the source on
   the ring with four sites and from a product state for every `L ≥ 6`, on the ring and on the open
   chain, by a resonance of second order (`Net/Leakage/ResonantTransition.lean`, `Models/Z2Stark/`).
-  The target sector is not affected. See `docs/conjectures/stark_protection.md`
+  The target sector is not affected. The bounded weights `1, -2, 3` with the period three and the
+  weights `j² + 1` have no resonance of second order, for every length, and protect every sector for
+  times small against `V²` (`Models/Z2Stark/NoResonance.lean`, `Models/Z2Stark/PeriodicWeights.lean`);
+  a limit for periodic weights is in `Models/Z2Stark/TranslationLimit.lean`. See
+  `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the

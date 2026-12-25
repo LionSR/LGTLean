@@ -61,8 +61,8 @@ def localChanges : Finset (ℤ × ℤ × ℤ) :=
     (1, 2, -1), (2, -2, 0), (2, -1, -1), (2, -1, 1), (2, 0, -2), (2, 0, 0), (2, 1, -1)}
 
 /-- **Weights without resonances of second order**: no change of the pseudogenerators by two terms
-on the bonds `l` and `l + 1` leaves the protection unchanged. The changes with the last entry `0` need
-only the bond `l`. -/
+on the bonds `l` and `l + 1` leaves the protection unchanged. The changes with the last entry `0`
+need only the bond `l`. -/
 def IsNonresonant (B : Finset (Fin L)) (c : Fin L → ℝ) : Prop :=
   ∀ l ∈ B, ∀ d ∈ localChanges, (d.2.2 = 0 ∨ l + 1 ∈ B) →
     (d.1 : ℝ) * c l + d.2.1 * c (l + 1) + d.2.2 * c (l + 1 + 1) ≠ 0
@@ -448,16 +448,6 @@ theorem total_apply_eq_zero (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y : Confi
 
 /-! ### The leaving probability -/
 
-/-- The projection `P_w` onto the sector with the eigenvalues `w`. -/
-def sectorProj (w : Fin L → ℤ) : Matrix (Config L) (Config L) ℂ :=
-  diagonal fun b ↦ if (fun j ↦ pseudoVal j b) = w then 1 else 0
-
-theorem sectorProj_mulVec (w : Fin L → ℤ) (ψ : Config L → ℂ) :
-    sectorProj w *ᵥ ψ = sectorPart w ψ := by
-  funext b
-  rw [sectorProj, mulVec_diagonal, sectorPart]
-  split_ifs <;> simp
-
 /-- **The leaving probability is small if all projections `P_w` are almost conserved.** -/
 theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (ψ : Config L → ℂ)
     {t ε : ℝ} (hε : ∀ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b,
@@ -510,7 +500,8 @@ theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (
 /-- **Weights without resonances of second order protect every sector for times that are small
 against `V²`.** Let the weights be nonresonant on the set `B` of bonds and let `L ≥ 3`. There are
 `C` and `V₀` such that for all `V ≥ V₀`, every state `ψ` and every time `t` the leaving probability
-is at most `C (1 / V + |t| / V²)² ‖ψ‖²`. No condition on the parameters of the Hamiltonian is needed. -/
+is at most `C (1 / V + |t| / V²)² ‖ψ‖²`. No condition on the parameters of the Hamiltonian
+is needed. -/
 theorem exists_leaving_le (hL : 3 ≤ L) (hc : IsNonresonant B c) (p : Couplings) :
     ∃ C V₀ : ℝ, 0 ≤ C ∧ 1 ≤ V₀ ∧ ∀ V, V₀ ≤ V → ∀ (ψ : Config L → ℂ) (t : ℝ),
       leaving (faulty B c p V) ψ t ≤ C * (1 / V + |t| / V ^ 2) ^ 2 * ‖toLp 2 ψ‖ ^ 2 := by

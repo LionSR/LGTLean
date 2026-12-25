@@ -487,6 +487,7 @@ import LGTLean.Models.Z2Stark.NoResonance
 import LGTLean.Models.Z2Stark.PeriodicWeights
 import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
+import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
