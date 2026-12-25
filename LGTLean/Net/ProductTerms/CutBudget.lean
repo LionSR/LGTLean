@@ -9,15 +9,15 @@ import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 # The budget of a cut for constraints whose number depends on the site
 
 The truncated constraints near a set `S₀` of sites act on balls. For a cut `B ⊆ S₀` the bound of the
-moments of the surprisal contains `1 + ∑_i log² (e d_i)`, the sum over the constraints that cross the
-cut, `d_i` the dimension of the ball (`ManyBody.cutLogBudget`). QICLean bounds it for sites of equal
-dimension, each with at most `μ` constraints (`ManyBody.cutLogBudget_designatedSupport_le`).
+moments of the surprisal contains `1 + ∑_i log² (e d_i)`, the sum over the constraints that cross
+the cut, `d_i` the dimension of the ball (`ManyBody.cutLogBudget`). QICLean bounds it for sites of
+equal dimension, each with at most `μ` constraints (`ManyBody.cutLogBudget_designatedSupport_le`).
 
-Only constraints with an anchor within distance `r₀` of the cut region can cross the cut, and only the
-sites within distance `2 r₀` enter their balls. So the two bounds are needed there only
-(`LGT.ProductTerms.cutLogBudget_le`): at most `μ` constraints at a site within distance `r₀` of `B`, and
-dimension at most `e^λ` of a site within distance `2 r₀`. The number of constraints and the dimensions
-may grow away from `B`, as they do for a cutoff that grows with the distance.
+Only constraints with an anchor within distance `r₀` of the cut region can cross the cut, and only
+the sites within distance `2 r₀` enter their balls. So the two bounds are needed there only
+(`LGT.ProductTerms.cutLogBudget_le`): at most `μ` constraints at a site within distance `r₀` of `B`,
+and dimension at most `e^λ` of a site within distance `2 r₀`. The number of constraints and the
+dimensions may grow away from `B`, as they do for a cutoff that grows with the distance.
 
 The statements mention no gauge theory and belong in QICLean.
 
@@ -54,8 +54,8 @@ theorem exists_edist_le_of_mem_crossingTerms (hB : B ⊆ S₀) {i : κ}
   simp only [hsupp, mem_graphBall] at hy
   exact ⟨y, hyB, hy⟩
 
-/-- **The number of constraints that cross a cut** is at most `2 μ K_b (r₀ + 1)²` times the number of
-cut edges, if the sites within distance `r₀` of `B` anchor at most `μ` constraints each. -/
+/-- **The number of constraints that cross a cut** is at most `2 μ K_b (r₀ + 1)²` times the number
+of cut edges, if the sites within distance `r₀` of `B` anchor at most `μ` constraints each. -/
 theorem card_crossingTerms_le [DecidableRel G.Adj] (hB : B ⊆ S₀) (hμ : 0 ≤ μ)
     (hBall : ∀ x (d : ℕ), ((graphBall G x d).card : ℝ) ≤ Kb * ((d : ℝ) + 1) ^ 2)
     (hMult : ∀ x, (∃ y ∈ B, G.edist x y ≤ r₀) →
