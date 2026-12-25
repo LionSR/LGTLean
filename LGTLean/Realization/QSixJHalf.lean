@@ -280,7 +280,8 @@ theorem abs_qF_half_le_one (k a b c b' c' : ℕ) : |qF k a b c 1 c' b'| ≤ 1 :=
     rw [qF_half_sq_down_up (by omega), div_le_one (mul_pos (pos (by omega) (by omega))
       (pos (by omega) (by omega)))]
     have h := qNum_mul_qNum k (z + 1) (y + 1) (x + 1)
-    rw [show z + 1 + (x + 1) = x + z + 2 by omega, show y + 1 + (x + 1) = x + y + 2 by omega] at h
+    rw [show z + 1 + (x + 1) = x + z + 2 by omega,
+      show y + 1 + (x + 1) = x + y + 2 by omega] at h
     linarith [mul_nonneg (nn (n := x + 1) (by omega))
       (nn (n := z + 1 + (y + 1) + (x + 1)) (by omega))]
   · obtain ⟨x, y, z, rfl, rfl, rfl⟩ : ∃ x y z, a = y + z ∧ b' = x + z ∧ c' = x + y :=
@@ -294,10 +295,11 @@ theorem abs_qF_half_le_one (k a b c b' c' : ℕ) : |qF k a b c 1 c' b'| ≤ 1 :=
 
 /-- The `F`-matrix elements of `SU(2)` with a spin `1/2` are at most one in absolute value. -/
 theorem abs_suF_half_le_one (a b c b' c' : ℕ) : |suF a b c 1 c' b'| ≤ 1 :=
-  le_of_tendsto (tendsto_qF a b c 1 c' b').abs (.of_forall fun k ↦ abs_qF_half_le_one k a b c b' c')
+  le_of_tendsto (tendsto_qF a b c 1 c' b').abs
+    (.of_forall fun k ↦ abs_qF_half_le_one k a b c b' c')
 
-/-- An `F`-matrix element with a spin `1/2` vanishes unless `b` and `b'`, and `c` and `c'`, differ by
-`1/2`. -/
+/-- An `F`-matrix element with a spin `1/2` vanishes unless `b` and `b'`, and `c` and `c'`, differ
+by `1/2`. -/
 theorem qF_half_eq_zero {k a b c b' c' : ℕ}
     (h : ¬((b' = b + 1 ∨ b = b' + 1) ∧ (c' = c + 1 ∨ c = c' + 1))) : qF k a b c 1 c' b' = 0 := by
   rw [qF, qSixJ, ite_eq_right, mul_zero]
@@ -307,6 +309,7 @@ theorem qF_half_eq_zero {k a b c b' c' : ℕ}
 
 theorem suF_half_eq_zero {a b c b' c' : ℕ}
     (h : ¬((b' = b + 1 ∨ b = b' + 1) ∧ (c' = c + 1 ∨ c = c' + 1))) : suF a b c 1 c' b' = 0 :=
-  tendsto_nhds_unique (tendsto_qF a b c 1 c' b') (by simp only [qF_half_eq_zero h, tendsto_const_nhds])
+  tendsto_nhds_unique (tendsto_qF a b c 1 c' b')
+    (by simp only [qF_half_eq_zero h, tendsto_const_nhds])
 
 end LGT.QDeformed
