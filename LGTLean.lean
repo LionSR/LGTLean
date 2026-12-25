@@ -36,6 +36,7 @@ import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit
 import LGTLean.Examples.OneLink.TransitionOrder
+import LGTLean.Examples.OneLink.UnitaryCharacter
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
@@ -253,6 +254,7 @@ import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
+import LGTLean.Realization.SpecialUnitaryGroup
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Reduction.ColourSinglet.Dimension
