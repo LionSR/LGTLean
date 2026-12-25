@@ -13,6 +13,7 @@ means an unrefereed argument that is not formalized. *In work* names the branch.
 | Claim | Source | Status |
 |---|---|---|
 | The physical space of the `ℤ_N` theory with staggered fermions, `N = 2^η > 2`, has a dimension that is a power of two only for two sites: "we conjecture that `V = 2` is the only case where `D` is a power of 2 with `N > 2`" | Turco, Spagnoli, Roggero, arXiv:2607.14861, App. `app:number_physical_states` | **Proved**, for the hypercubic torus and for every connected lattice with half of the sites odd: `LGT.finrank_staggeredPhysical_hypercubicTorus_ne_two_pow`, `LGT.finrank_staggeredPhysical_ne_two_pow` |
+| Non-Clifford stabilizers are needed for the physical space of the `ℤ_N` theory with `N = 2^η`, `η > 2`, in `d ≥ 2` dimensions: "It still remains to be formally shown that non-Clifford operations are actually required for `d ≥ 2` and `η > 2`, we conjecture that it is" | same, conclusions | **Proved** for the hypercubic torus of even size: no set of Clifford operators has the physical space, in the binary encoding, as its common fixed space: `LGT.binaryPhysical_ne_clifford_fixed` |
 | The truncated `U(1)` chain with a non-periodic electric field of `d = 3` values "is expected to continue to be dimensionally incompatible with stabilizer codes" | arXiv:2602.22121, App. `app: higher dimensional counting` (numerical check for `n ≤ 10000`) | **Proved**: the dimension is never a power of 3, nor of 2: `LGT.finrank_truncatedU1Physical_ne_three_pow`, `LGT.finrank_truncatedU1Physical_ne_two_pow` |
 | "we conjecture that the qudit physical subspace dimension is also not a perfect power", for a general number `d` of field values | same | **Refuted** for `d = 5` and two cells, where the dimension is `25 = 5²`: `LGT.finrank_truncatedU1Physical_five` |
 
@@ -21,7 +22,13 @@ means an unrefereed argument that is not formalized. *In work* names the branch.
 paper proves the case `N > V/2` and reports a numerical check for `V ≤ 600`.
 A web search on 2026-12-24 found no earlier proof.
 
-**Second and third claims.** With `N = 2d + 1` the dimension is
+**Second claim.** The basis states fixed by a Clifford operator are cut out by polynomials of degree
+two over `ℤ/2` in the qubit labels. Sixteen configurations, fifteen physical and one not, on which
+the values of every such polynomial add up to zero, give the result. The matter matters for
+`η = 3`: an exhaustive computation (not formalized) shows that for `d = 2`, `N = 8` and no matter the
+Gauss law at a vertex is cut out by quadratic polynomials, so there Clifford stabilizers are enough.
+
+**Third and fourth claims.** With `N = 2d + 1` the dimension is
 `D_d(n) = (N Σ_r binom(2n, n + rN) - 4ⁿ) / 2` (checked numerically, not formalized). For `d = 3` the
 recursion modulo `16` and modulo `819` excludes powers of 2 and of 3. For a general `d` a search
 over `d < 400`, `n ≤ 60` finds that `D_d(n)` is a power of `d` only for `(d, n) = (5, 2)`, and never
@@ -45,9 +52,9 @@ contain no perfect power at all, as the source conjectures, is open.
 
 | Claim | Source | Remark |
 |---|---|---|
-| The truncated `U(1)` theory with a non-periodic electric field is dimensionally incompatible with stabilizer codes in higher space dimensions, and for every `d` other than the exception above | arXiv:2602.22121 | See the second and third settled claims; the case `d = 2` in 1+1 dimensions is proved in the source |
+| The truncated `U(1)` theory with a non-periodic electric field is dimensionally incompatible with stabilizer codes in higher space dimensions, and for every `d` other than the exception above | arXiv:2602.22121 | See the third and fourth settled claims; the case `d = 2` in 1+1 dimensions is proved in the source |
 | The dimensions for `d = 3` contain no perfect power | same | A question on exponential Diophantine equations |
-| For `d ≥ 2` and `N = 2^η`, `η > 2`, the physical space has no description by Clifford stabilizers | arXiv:2607.14861, conclusions | Same paper as the settled claim |
+| The identity between linearized lattice gauge theory in two dimensions and an Ising model with random weights "does not remain true literally for `SU(2)` replaced by `S⁷` or `S²`" | arXiv:2012.02591 | A finite counterexample may settle it |
 | `SU(2)_k` Kogut–Susskind models converge to `SU(2)` as `k → ∞` | arXiv:2304.02527 | Exact there for one plaquette |
 | Lattice decay rule for the vacua of gapped 1+1-dimensional gauge theories: "We conjecture that this rule can be used in any gapped (1+1)D gauge theory" | arXiv:2601.16262, `sec:lattice_decay` | The count of vacua is representation theory; the continuum limit is not |
 | The states with the largest integer energies `±n_0` of a fragmented spin chain are bubble eigenstates for every length | arXiv:2106.14897 | Exact diagonalization there for `L = 16, 18, 20` |

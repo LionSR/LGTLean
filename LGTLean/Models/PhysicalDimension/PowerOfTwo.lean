@@ -147,14 +147,14 @@ def staggeredPhysical : Submodule ℂ (Finset V × (E → ZMod N) → ℂ) where
   smul_mem' c ψ h v := by rw [map_smul, h v]
 
 /-- The Gauss laws of a configuration of occupied sites and fluxes. -/
-private def SatisfiesGauss (x : Finset V × (E → ZMod N)) : Prop :=
+def SatisfiesGauss (x : Finset V × (E → ZMod N)) : Prop :=
   ∀ v, Λ.divergence x.2 v = (staggeredCharge odd x.1 v : ZMod N)
 
 variable {Λ N odd}
 
 /-- The physical states are the wave functions supported on the configurations that satisfy the
 Gauss laws. -/
-private lemma mem_staggeredPhysical {ψ : Finset V × (E → ZMod N) → ℂ} :
+theorem mem_staggeredPhysical {ψ : Finset V × (E → ZMod N) → ℂ} :
     ψ ∈ staggeredPhysical Λ N odd ↔ ∀ x, ¬ SatisfiesGauss Λ N odd x → ψ x = 0 := by
   constructor
   · intro h x hx
