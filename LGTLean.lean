@@ -360,6 +360,7 @@ import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
+import LGTLean.Reduction.InfiniteVolume
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
