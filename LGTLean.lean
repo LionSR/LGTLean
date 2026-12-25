@@ -601,6 +601,7 @@ import LGTLean.Models.YangMills.InfiniteVolume
 import LGTLean.Models.YangMills.InfiniteVolumeClassical
 import LGTLean.Models.YangMills.InfiniteVolumeCore
 import LGTLean.Models.YangMills.InfiniteVolumeDynamics
+import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Models.YangMills.InfiniteVolumeHamiltonian
 import LGTLean.Models.YangMills.InfiniteVolumeTheory
@@ -622,6 +623,7 @@ import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquettePotential
+import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.Screening
@@ -640,6 +642,7 @@ import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
+import LGTLean.Models.YangMills.VacuumHeightCutoff
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AncillaFermions
@@ -905,6 +908,7 @@ import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RegisterCircuit
+import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
@@ -1378,6 +1382,7 @@ import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
+import LGTLean.Reduction.ProductVacuum.HeightCutoff
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval

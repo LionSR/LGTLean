@@ -2944,8 +2944,11 @@ Operators, strong coupling and effective Hamiltonians for general gauge groups:
 - [x] a cutoff of order `log L / log log L` for a gapped ground state of compact QED, with explicit
   constants, at any coupling (`Examples/CompactQEDCutoff.lean`): the truncated Hamiltonian has a
   unique ground state close to the exact one and half the gap; and a bound of its entropy is one of
-  the entropy of the exact ground state (`Examples/CompactQEDCutoffEntropy.lean`). The gap, among the
-  states without static charges, is a hypothesis
+  the entropy of the exact ground state (`Examples/CompactQEDCutoffEntropy.lean`). With heights
+  `⌈log (n + d(e, c))⌉` in place of one cutoff the error for links at distance at most `n` from `c` is
+  `n^{-s}` with constants that do not depend on `L`
+  (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`). The gap, among the states without
+  static charges, is a hypothesis
 - [ ] gauge-invariant operators on an infinite lattice for abelian groups with matter, finite groups
   and the representation basis (`docs/paper-gaps/zcr16_gauge_invariant_operators.tex`)
 - [ ] the digital plaquette step for an infinite compact group, whose control starts in a state that
@@ -3212,6 +3215,12 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   in `Net/SiteAction.lean`, `Realization/LoopOperator.lean`, `Realization/LoopPotential.lean`,
   `Realization/InfiniteLattice.lean`, `Realization/CompactUnitaryLink.lean`). What is proved, what
   is open and what is known: `docs/infinite_lattice_simulation.md`
+- [x] real-time correlation functions `ω(A τ_t(B))` in the interacting vacuum in infinite volume at
+  strong coupling, on a finite register whose initial state is the ground vector of the cut
+  Hamiltonian (`Models/YangMills/VacuumCorrelation.lean`, `exists_register_vacuumCorrelation`); the
+  vacuum with a cutoff of the electric energy, uniformly in the volume
+  (`Reduction/ProductVacuum/HeightCutoff.lean`, `Models/YangMills/VacuumHeightCutoff.lean`)
+- [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
 Notes for whoever continues:
@@ -3272,8 +3281,9 @@ with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
 the area law itself: positive constraints whose gap does not see the on-site terms
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
-that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`). Left: the later steps
-of the proof for spins with these constraints, hence the area law with a constant independent of the
+that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`). The last step of the
+proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`). Left: the
+collar bound and its amplification for the ground state, that is the later steps with these constraints, hence the area law with a constant independent of the
 cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
 Outside the scope and the stages, at the request of the repository owner:

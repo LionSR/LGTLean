@@ -297,6 +297,59 @@ theorem norm_inner_dynamics_sub_register_le {f : 𝔼 → κ → ℕ} (hf : IsHe
 
 end IsFiniteRange
 
+/-- The part of `ManyBody.registerError` of the sites outside the ball of radius `R`. -/
+def tailError (s q : ℕ) (χ K : ℝ) (r R : ℕ) (t : ℝ) : ℝ :=
+  2 * |t| * Real.exp (2 * (4 ^ s * q * χ) * |t|) * (4 ^ r * 2 ^ s * (χ * K) * (1 / 2) ^ R)
+
+namespace IsFiniteRange
+
+variable {Φ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {ρ : 𝔼 → ℕ} {s q : ℕ} {χ K : ℝ}
+  (h : IsFiniteRange Φ ρ s q χ K) {Λ : Finset 𝔼} {r R : ℕ}
+include h
+
+/-- The terms that are not in a region that contains a ball have a small weight. -/
+theorem sum_not_subset_le_of_ball_subset (hΛ : h.ball R ⊆ Λ) (Λ' : Finset 𝔼) :
+    ∑ Z ∈ Λ'.powerset \ Λ.powerset, ‖Φ Z‖ * ∑ x ∈ Z, (4 : ℝ) ^ r * (1 / 4) ^ ρ x ≤
+      4 ^ r * 2 ^ s * (χ * K) * (1 / 2) ^ R :=
+  (Finset.sum_le_sum_of_subset_of_nonneg (Finset.sdiff_subset_sdiff subset_rfl
+    (Finset.powerset_mono.2 hΛ)) fun _ _ _ ↦ by positivity).trans (h.sum_not_subset_ball_le r R Λ')
+
+/-- **The dynamics of the infinite system in a region that contains the ball of radius `R`**, for an
+observable `X` on sites with `ρ ≤ r ≤ R`. -/
+theorem norm_dynamics_sub_conj_le (E : 𝔼 → κ → ℝ) (hΛ : h.ball R ⊆ Λ) {S₀ : Finset 𝔼}
+    (hS : ∀ x ∈ S₀, ρ x ≤ r) (hrR : r ≤ R) {X : (configNet 𝔼 κ).quasiLocal}
+    (hX : (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∈ (configNet 𝔼 κ).region S₀) (t : ℝ) :
+    ‖(h.isDecayingPotential.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) -
+        (onSiteFlow E h.star_eq Λ).conj t (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ ≤
+      tailError s q χ K r R t * ‖(X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ :=
+  have hχ := h.strength_nonneg
+  h.isDecayingPotential.norm_dynamics_sub_conj_le E (fun x ↦ by positivity) (by positivity)
+    (h.sum_mul_weight_le r Λ) (fun x hx ↦ one_le_weight (hS x hx))
+    (fun x hx ↦ hΛ (h.mem_ball.2 ((hS x hx).trans hrR)))
+    (fun Λ' _ ↦ h.sum_not_subset_le_of_ball_subset hΛ Λ') hX t
+
+/-- **The dynamics of the infinite system on a register** whose sites contain the ball of radius
+`R`. -/
+theorem norm_inner_dynamics_sub_register_le_of_ball_subset {f : 𝔼 → κ → ℕ} (hf : IsHeightStep f Φ)
+    (E : 𝔼 → κ → ℝ) (hΛ : h.ball R ⊆ Λ) {S₀ : Finset 𝔼} (hS : ∀ x ∈ S₀, ρ x ≤ r) (hrR : r ≤ R)
+    {X : (configNet 𝔼 κ).quasiLocal}
+    (hX : (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∈ (configNet 𝔼 κ).region S₀) {k : ℕ}
+    {ψ ψ' : ConfigL2 𝔼 κ} (hψ : ψ ∈ registerSpace f Λ k) (hψ' : ψ' ∈ registerSpace f Λ k)
+    (m : ℕ) (t : ℝ) :
+    ‖⟪ψ, (h.isDecayingPotential.dynamics E t X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ψ'⟫_ℂ -
+        ⟪registerFlow f E h.star_eq Λ (k + m) t ψ, (X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+          (registerFlow f E h.star_eq Λ (k + m) t ψ')⟫_ℂ‖ ≤
+      (tailError s q χ K r R t + 2 * cutoffError Λ.card (χ * |t|) m) *
+        ‖(X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)‖ * ‖ψ‖ * ‖ψ'‖ :=
+  have hχ := h.strength_nonneg
+  h.isDecayingPotential.norm_inner_dynamics_sub_register_le E hf hχ
+    (fun x _ ↦ h.sum_le _ x) (fun x ↦ by positivity) (by positivity)
+    (h.sum_mul_weight_le r Λ) (fun x hx ↦ one_le_weight (hS x hx))
+    (fun x hx ↦ hΛ (h.mem_ball.2 ((hS x hx).trans hrR)))
+    (fun Λ' _ ↦ h.sum_not_subset_le_of_ball_subset hΛ Λ') hX hψ hψ' m t
+
+end IsFiniteRange
+
 end ManyBody
 
 end
