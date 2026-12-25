@@ -2364,7 +2364,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   The target sector is not affected. The bounded weights `1, -2, 3` with the period three and the
   weights `j² + 1` have no resonance of second order, for every length, and protect every sector for
   times small against `V²` (`Models/Z2Stark/NoResonance.lean`, `Models/Z2Stark/PeriodicWeights.lean`);
-  a limit for periodic weights is in `Models/Z2Stark/TranslationLimit.lean`. See
+  a limit for periodic weights is in `Models/Z2Stark/TranslationLimit.lean`. For every `k` bounded
+  weights protect for times small against `V^k`, uniformly in the length
+  (`Reduction/GaussPenaltyPowers.lean`, `Models/Z2Stark/PowerProtection.lean`). Both results also
+  hold for the model of arXiv:2108.02203 (`Models/Z2Pseudogenerator/PeriodicWeights.lean`,
+  `Models/Z2Pseudogenerator/PowerProtection.lean`). See
   `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials

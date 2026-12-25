@@ -470,6 +470,7 @@ import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
+import LGTLean.Models.Z2Pseudogenerator.PeriodicWeights
 import LGTLean.Models.Z2Pseudogenerator.PowerProtection
 import LGTLean.Models.Z2Pseudogenerator.Resonance
 import LGTLean.Models.Z2Pseudogenerator.Violation

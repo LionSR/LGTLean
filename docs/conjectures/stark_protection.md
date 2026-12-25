@@ -13,7 +13,8 @@ target sector `G_j = 1` is not affected, and the localization itself survives nu
 Other weights are better. With the bounded periodic weights `1, -2, 3, 1, -2, 3, …` every sector is
 protected for times that are small against `V²`, for every length. On a ring no periodic weights
 conserve the sectors that are not invariant under the period for truly indefinite times, under a
-condition on the levels.
+condition on the levels. But for every power `k` there are bounded periodic weights that protect every
+`W_j` for times that are small against `V^k`, uniformly in the length.
 
 The source claims stabilization for the times that its numerics reach, not for indefinite times, and
 measures the localization by the imbalance of the bosons. No statement of the source is
@@ -68,6 +69,36 @@ weights does not change this.
   chain (`isNonresonant_periodicWeight`, `exists_leaving_le_periodicWeight`). The strength of the
   protection does not grow with `L`. A period of one or two sites is not enough, because of the
   change `(2, 0, -2)`.
+
+### Times of any power of `V`, uniformly in the length
+
+- **Statement** (`exists_norm_flow_siteProj_sub_le`): for `k ≥ 1` and `q ≥ 2` take `c_j = 5^{j mod P}`
+  with a period `P ≥ q k + 1`, on a ring with `P ∣ L` or on an open chain. For all `V ≥ V₀`, all `j`
+  and `t`, the projections onto the values of `W_j` change by at most
+  `C (V^{1/q} / V + |t| / V^k)` in norm. `C` and `V₀` depend on `k`, `q` and the parameters, not on `L`.
+  The leaving probability is at most `L` times the square (`exists_leaving_le_powerWeight`).
+- **Why**: two values of a `W_j` differ by at most `4`, so that powers of `5` separate all values of the
+  `W_j` on every interval with at most `P` sites. The effective Hamiltonian of the local transformation
+  has terms on intervals, and those on at most `P` sites conserve every `W_j`.
+- **General form** (`LGT.IsGaussFamily.exists_power_protection`): for any commuting local charges with
+  integer values, terms on two sites, and integer coefficients that separate the charges on the
+  connected regions with at most `q k + 1` sites, in any dimension. It follows from the theorem on the
+  linear protection that the library already had (`LGTLean/Reduction/GaussPenaltyLattice.lean`), with
+  a decay rate that grows as `(ln V) / q`.
+- **Price**: the first term is `V^{-(1 - 1/q)}`, not `1 / V`, and the weights go up to `5^{P - 1}`, for
+  `k = q = 2` up to `625`. The weights `1, -2, 3` are much smaller for `k = 2`, but their constant depends
+  on `L`.
+
+### The same for the model of arXiv:2108.02203
+
+The two statements side by side, for the open chain and the error of that source and a start in the
+target sector `G_j = 1`:
+
+| weights | violation | where |
+|---|---|---|
+| `(6 (-1)^j + 5) / 11`, the sequence of the source | at least `c > 0` for `s V / 2 ≤ t ≤ s V`, for some states, every `L ≥ 3`, every even `N` with `2 ≤ N < L` | `Z2Pseudogenerator.exists_le_violation` |
+| `1, -2, 3`, period three | at most `C (1 / V + \|t\| / V²)²`, every state, every `L ≥ 3`, every `N` | `Z2Pseudogenerator.exists_violation_le_periodicWeight` |
+| `5^{j mod P}`, `P ≥ q k + 1` | at most `2 (C (V^{1/q} / V + \|t\| / V^k))²`, every state, `C` independent of `L` | `Z2Pseudogenerator.exists_violation_le_powerWeight` |
 
 ### A limit for periodic weights
 
@@ -143,8 +174,9 @@ initial state of the source is invariant under the reflection. Numerical details
 
 - Bounds for the leaving probability that are uniform in `L`, from below for the weights `j` and from
   above for the weights `1, -2, 3`.
-- Longer periods and longer times: a period of `p` sites should allow times of a power of `V` that
-  grows with `p`.
-- The condition on the levels in the limit for periodic weights.
+- The first term `1 / V` in place of `V^{1/q} / V` for the times of order `V^k`, and the smallest
+  weights for each `k`.
+- The condition on the levels in the limit for periodic weights, for any example. It was not
+  attempted in Lean.
 - The effect of the moving violations on the localization at large `L` and long times.
 - The initial state of the source for `L = 8`.

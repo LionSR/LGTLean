@@ -31,12 +31,17 @@ against `V²`. For the weights `c_j = j` it is not small at times of the order `
 
 The constant `C` depends on the number `L` of sites. Whether a bound uniform in `L` holds is open.
 
+The argument is given for any matrix of terms on the bonds (`LGT.Z2Stark.IsBondModel`), so that it
+also covers the model of arXiv:2108.02203v2
+(`LGTLean/Models/Z2Pseudogenerator/PeriodicWeights.lean`).
+
 ## Main definitions
 
-* `LGT.Z2Stark.localChanges`, `LGT.Z2Stark.IsNonresonant`.
+* `LGT.Z2Stark.localChanges`, `LGT.Z2Stark.IsNonresonant`, `LGT.Z2Stark.IsBondModel`.
 
 ## Main results
 
+* `LGT.Z2Stark.exists_norm_flow_sub_le_of_isNonresonant`.
 * `LGT.Z2Stark.exists_leaving_le`.
 -/
 
@@ -69,21 +74,52 @@ def IsNonresonant (B : Finset (Fin L)) (c : Fin L → ℝ) : Prop :=
 
 /-! ### The change of the pseudogenerators on three sites -/
 
-private def w3 (s t n : Bool) : ℤ := sgn s * sgn t + 2 * n.toNat
+/-- The value `s t + 2 n` of a pseudogenerator, for the values `s`, `t` of `τˣ` on the links before
+and after the site and the occupation `n`. -/
+def bondVal (s t n : Bool) : ℤ := sgn s * sgn t + 2 * n.toNat
+
+/-- **Terms on the bonds `B` of a chain, and pseudogenerators.** The matrix `M` has no element
+between different configurations that are not neighbours on a bond of `B`, and its elements between
+neighbours depend only on the link and the two sites of the bond. The functions `W_j` are
+`τ_{j-1} τ_j + 2 n_j`, where the link before the site `j` may have a fixed value if `B` has no bond
+that ends at `j`. -/
+structure IsBondModel (B : Finset (Fin L)) (M : Matrix (Config L) (Config L) ℂ)
+    (W : Fin L → Config L → ℤ) where
+  /-- Elements between different configurations come from one bond. -/
+  near : ∀ {x y}, x ≠ y → M x y ≠ 0 → ∃ l ∈ B, IsNear l x y
+  /-- They depend on the bond only. -/
+  congr : ∀ {l}, l ∈ B → ∀ {x y x' y'}, x ≠ y → x' ≠ y' → IsNear l x y → IsNear l x' y' →
+    (x.1 l = x'.1 l ∧ x.2 l = x'.2 l ∧ x.2 (l + 1) = x'.2 (l + 1)) →
+    (y.1 l = y'.1 l ∧ y.2 l = y'.2 l ∧ y.2 (l + 1) = y'.2 (l + 1)) → M x y = M x' y'
+  /-- The value of `τˣ` on the link before a site. -/
+  prev : Fin L → Config L → Bool
+  prev_add_one : ∀ l ∈ B, ∀ x, prev (l + 1) x = x.1 l
+  prev_congr : ∀ {j x y}, x.1 (j - 1) = y.1 (j - 1) → prev j x = prev j y
+  val_eq : ∀ j x, W j x = bondVal (prev j x) (x.1 j) (x.2 j)
+
+/-- The value of the protection `Σ_j c_j (W_j - 1)`. -/
+def level (c : Fin L → ℝ) (W : Fin L → Config L → ℤ) (b : Config L) : ℝ :=
+  ∑ j, c j * ((W j b : ℝ) - 1)
 
 private theorem local_change : ∀ p q s t n₀ n₁ n₂ s' t' m₀ m₁ m₂ : Bool,
     n₀.toNat + n₁.toNat + n₂.toNat = m₀.toNat + m₁.toNat + m₂.toNat →
     (m₀.toNat ≤ n₀.toNat + n₁.toNat ∧ n₀.toNat + n₁.toNat ≤ m₀.toNat + 1 ∨
       n₀.toNat ≤ m₀.toNat + m₁.toNat ∧ m₀.toNat + m₁.toNat ≤ n₀.toNat + 1) →
-    (w3 p s n₀ = w3 p s' m₀ ∧ w3 s t n₁ = w3 s' t' m₁ ∧ w3 t q n₂ = w3 t' q m₂) ∨
+    (bondVal p s n₀ = bondVal p s' m₀ ∧ bondVal s t n₁ = bondVal s' t' m₁ ∧
+      bondVal t q n₂ = bondVal t' q m₂) ∨
     ∃ d ∈ localChanges, ∃ e : Bool,
-      w3 p s n₀ - w3 p s' m₀ = 2 * sgn e * d.1 ∧ w3 s t n₁ - w3 s' t' m₁ = 2 * sgn e * d.2.1 ∧
-        w3 t q n₂ - w3 t' q m₂ = 2 * sgn e * d.2.2 := by
+      bondVal p s n₀ - bondVal p s' m₀ = 2 * sgn e * d.1 ∧
+        bondVal s t n₁ - bondVal s' t' m₁ = 2 * sgn e * d.2.1 ∧
+        bondVal t q n₂ - bondVal t' q m₂ = 2 * sgn e * d.2.2 := by
   decide +kernel
 
-theorem pseudoVal_eq_of_agree {x y : Config L} {j : Fin L} (h1 : x.1 (j - 1) = y.1 (j - 1))
-    (h2 : x.1 j = y.1 j) (h3 : x.2 j = y.2 j) : pseudoVal j x = pseudoVal j y := by
-  rw [pseudoVal, pseudoVal, linkPair, linkPair, h1, h2, h3]
+section General
+
+variable {M : Matrix (Config L) (Config L) ℂ} {W : Fin L → Config L → ℤ}
+
+theorem IsBondModel.eq_of_agree (hM : IsBondModel B M W) {x y : Config L} {j : Fin L}
+    (h1 : x.1 (j - 1) = y.1 (j - 1)) (h2 : x.1 j = y.1 j) (h3 : x.2 j = y.2 j) : W j x = W j y := by
+  rw [hM.val_eq, hM.val_eq, hM.prev_congr h1, h2, h3]
 
 theorem add_two_ne (hL : 3 ≤ L) (l : Fin L) : l + 1 + 1 ≠ l := fun e ↦ by
   rw [add_assoc, add_eq_left] at e
@@ -93,8 +129,9 @@ theorem add_two_ne (hL : 3 ≤ L) (l : Fin L) : l + 1 + 1 ≠ l := fun e ↦ by
 
 /-- Two configurations that differ on three neighbouring sites and the two links between them have
 the same pseudogenerators if they are on one level of nonresonant weights. -/
-private theorem pseudoVal_eq_of_local (hL : 3 ≤ L) (hc : IsNonresonant B c) {l : Fin L}
-    (hl : l ∈ B) {x y : Config L} (hn : protection c x = protection c y)
+private theorem val_eq_of_local (hM : IsBondModel B M W) (hL : 3 ≤ L) (hc : IsNonresonant B c)
+    {l : Fin L}
+    (hl : l ∈ B) {x y : Config L} (hn : level c W x = level c W y)
     (h1 : ∀ j, j ≠ l → j ≠ l + 1 → x.1 j = y.1 j)
     (h2 : ∀ j, j ≠ l → j ≠ l + 1 → j ≠ l + 1 + 1 → x.2 j = y.2 j)
     (h3 : (x.2 l).toNat + (x.2 (l + 1)).toNat + (x.2 (l + 1 + 1)).toNat =
@@ -104,28 +141,33 @@ private theorem pseudoVal_eq_of_local (hL : 3 ≤ L) (hc : IsNonresonant B c) {l
       (x.2 l).toNat ≤ (y.2 l).toNat + (y.2 (l + 1)).toNat ∧
         (y.2 l).toNat + (y.2 (l + 1)).toNat ≤ (x.2 l).toNat + 1)
     (h5 : l + 1 ∈ B ∨ x.1 (l + 1) = y.1 (l + 1) ∧ x.2 (l + 1 + 1) = y.2 (l + 1 + 1)) (j : Fin L) :
-    pseudoVal j x = pseudoVal j y := by
+    W j x = W j y := by
   have n1 := add_one_ne_self (by omega : 2 ≤ L) l
   have n2 := add_one_ne_self (by omega : 2 ≤ L) (l + 1)
   have n3 := add_two_ne hL l
   have m1 : l - 1 ≠ l := fun e ↦ n1 (sub_eq_iff_eq_add.mp e).symm
   have m2 : l - 1 ≠ l + 1 := fun e ↦ n3 (sub_eq_iff_eq_add.mp e).symm
-  have e0 : ∀ z : Config L, pseudoVal l z = w3 (z.1 (l - 1)) (z.1 l) (z.2 l) := fun _ ↦ rfl
-  have e1 : ∀ z : Config L, pseudoVal (l + 1) z = w3 (z.1 l) (z.1 (l + 1)) (z.2 (l + 1)) :=
-    fun z ↦ by rw [pseudoVal, linkPair, add_sub_cancel_right, w3]
-  have e2 : ∀ z : Config L, pseudoVal (l + 1 + 1) z =
-      w3 (z.1 (l + 1)) (z.1 (l + 1 + 1)) (z.2 (l + 1 + 1)) :=
-    fun z ↦ by rw [pseudoVal, linkPair, add_sub_cancel_right, w3]
-  have hoff : ∀ j, j ≠ l → j ≠ l + 1 → j ≠ l + 1 + 1 → pseudoVal j x = pseudoVal j y :=
-    fun j j0 j1 j2 ↦ pseudoVal_eq_of_agree (h1 _ (fun e ↦ j1 (sub_eq_iff_eq_add.mp e))
+  have hoff : ∀ j, j ≠ l → j ≠ l + 1 → j ≠ l + 1 + 1 → W j x = W j y :=
+    fun j j0 j1 j2 ↦ hM.eq_of_agree (h1 _ (fun e ↦ j1 (sub_eq_iff_eq_add.mp e))
       fun e ↦ j2 (sub_eq_iff_eq_add.mp e)) (h1 _ j0 j1) (h2 _ j0 j1 j2)
-  have h6 := local_change (x.1 (l - 1)) (x.1 (l + 1 + 1)) (x.1 l) (x.1 (l + 1)) (x.2 l)
+  have hy1 : hM.prev l x = hM.prev l y := hM.prev_congr (h1 _ m1 m2)
+  have hy2 : x.1 (l + 1 + 1) = y.1 (l + 1 + 1) := h1 _ n3 n2
+  have e1 : ∀ z : Config L, W (l + 1) z = bondVal (z.1 l) (z.1 (l + 1)) (z.2 (l + 1)) := fun z ↦ by
+    rw [hM.val_eq, hM.prev_add_one l hl]
+  -- the third site, which the second term changes only if its bond is in `B`
+  have e2 : W (l + 1 + 1) x - W (l + 1 + 1) y =
+      bondVal (x.1 (l + 1)) (y.1 (l + 1 + 1)) (x.2 (l + 1 + 1)) -
+        bondVal (y.1 (l + 1)) (y.1 (l + 1 + 1)) (y.2 (l + 1 + 1)) := by
+    rcases h5 with h | h
+    · rw [hM.val_eq, hM.val_eq, hM.prev_add_one _ h, hM.prev_add_one _ h, hy2]
+    · rw [h.1, h.2, sub_self, hM.eq_of_agree (by rw [add_sub_cancel_right]; exact h.1) hy2 h.2,
+        sub_self]
+  have h6 := local_change (hM.prev l x) (x.1 (l + 1 + 1)) (x.1 l) (x.1 (l + 1)) (x.2 l)
     (x.2 (l + 1)) (x.2 (l + 1 + 1)) (y.1 l) (y.1 (l + 1)) (y.2 l) (y.2 (l + 1))
     (y.2 (l + 1 + 1)) h3 h4
-  have hy1 : x.1 (l - 1) = y.1 (l - 1) := h1 _ m1 m2
-  have hy2 : x.1 (l + 1 + 1) = y.1 (l + 1 + 1) := h1 _ n3 n2
-  rw [← e0, ← e1, ← e2] at h6
-  rw [hy1, hy2, ← e0, ← e1, ← e2] at h6
+  rw [← hM.val_eq, hy1, ← hM.val_eq, ← e1, ← e1, hy2, ← e2,
+    ← sub_eq_zero (b := bondVal (y.1 (l + 1)) (y.1 (l + 1 + 1)) (y.2 (l + 1 + 1))), ← e2,
+    sub_eq_zero] at h6
   rcases h6 with ⟨a0, a1, a2⟩ | ⟨d, hd, e, a0, a1, a2⟩
   · by_cases j0 : j = l
     · rw [j0, a0]
@@ -137,23 +179,21 @@ private theorem pseudoVal_eq_of_local (hL : 3 ≤ L) (hc : IsNonresonant B c) {l
   · exfalso
     have hs : (sgn e : ℝ) ≠ 0 := by cases e <;> simp [sgn]
     refine hc l hl d hd (h5.symm.imp_left fun h ↦ ?_) ?_
-    · have h7 : pseudoVal (l + 1 + 1) x = pseudoVal (l + 1 + 1) y :=
-        pseudoVal_eq_of_agree (by rw [add_sub_cancel_right]; exact h.1) hy2 h.2
-      rw [h7, sub_self, eq_comm] at a2
+    · rw [e2, h.1, h.2, sub_self, eq_comm] at a2
       cases e <;> simpa [sgn] using a2
-    · have h7 : protection c x - protection c y = ∑ j ∈ {l, l + 1, l + 1 + 1},
-          c j * ((pseudoVal j x : ℝ) - pseudoVal j y) := by
-        rw [protection, protection, ← sum_sub_distrib]
+    · have h7 : level c W x - level c W y = ∑ j ∈ {l, l + 1, l + 1 + 1},
+          c j * ((W j x : ℝ) - W j y) := by
+        rw [level, level, ← sum_sub_distrib]
         rw [← sum_subset (subset_univ {l, l + 1, l + 1 + 1}) fun j _ hj ↦ ?_]
         · exact sum_congr rfl fun j _ ↦ by ring
         · simp only [mem_insert, mem_singleton, not_or] at hj
           rw [hoff j hj.1 hj.2.1 hj.2.2]
           ring
       rw [hn, sub_self, sum_insert (by simp [n1.symm, n3.symm]), sum_pair n2.symm] at h7
-      have b0 : (pseudoVal l x : ℝ) - pseudoVal l y = 2 * sgn e * d.1 := by exact_mod_cast a0
-      have b1 : (pseudoVal (l + 1) x : ℝ) - pseudoVal (l + 1) y = 2 * sgn e * d.2.1 := by
+      have b0 : (W l x : ℝ) - W l y = 2 * sgn e * d.1 := by exact_mod_cast a0
+      have b1 : (W (l + 1) x : ℝ) - W (l + 1) y = 2 * sgn e * d.2.1 := by
         exact_mod_cast a1
-      have b2 : (pseudoVal (l + 1 + 1) x : ℝ) - pseudoVal (l + 1 + 1) y = 2 * sgn e * d.2.2 := by
+      have b2 : (W (l + 1 + 1) x : ℝ) - W (l + 1 + 1) y = 2 * sgn e * d.2.2 := by
         exact_mod_cast a2
       rw [b0, b1, b2] at h7
       have h8 : (2 * sgn e : ℝ) * (d.1 * c l + d.2.1 * c (l + 1) + d.2.2 * c (l + 1 + 1)) = 0 := by
@@ -273,18 +313,18 @@ theorem reversed_reversed (x y k : Config L) : reversed x y (reversed x y k) = k
     cases x.2 j <;> cases y.2 j <;> cases k.2 j <;> rfl
 
 /-- The contribution of an intermediate configuration to the second order. -/
-def secondTerm (B : Finset (Fin L)) (c : Fin L → ℝ) (p : Couplings) (x y k : Config L) : ℝ :=
-  if protection c k = protection c y then 0 else
-    amp B p x k * amp B p k y / (protection c y - protection c k)
+def secondTerm (n : Config L → ℝ) (M : Matrix (Config L) (Config L) ℂ) (x y k : Config L) : ℂ :=
+  if n k = n y then 0 else M x k * M k y / ((n y - n k : ℝ) : ℂ)
 
 theorem IsNear.symm {l : Fin L} {x y : Config L} (h : IsNear l x y) : IsNear l y x :=
   ⟨fun j hj ↦ (h.1 j hj).symm, fun j h1 h2 ↦ (h.2.1 j h1 h2).symm, h.2.2.symm⟩
 
 /-- Terms on one bond, or on a bond and the next one, do not leave a sector on one level. -/
-private theorem pseudoVal_eq_of_near (hL : 3 ≤ L) (hc : IsNonresonant B c) {l l' : Fin L}
+private theorem val_eq_of_near (hM : IsBondModel B M W) (hL : 3 ≤ L) (hc : IsNonresonant B c)
+    {l l' : Fin L}
     (hl : l ∈ B) (hl' : l' ∈ B) (hll : l' = l ∨ l' = l + 1) {x y k : Config L}
-    (hn : protection c x = protection c y) (h : IsNear l x k) (h' : IsNear l' k y) (j : Fin L) :
-    pseudoVal j x = pseudoVal j y := by
+    (hn : level c W x = level c W y) (h : IsNear l x k) (h' : IsNear l' k y) (j : Fin L) :
+    W j x = W j y := by
   have n1 := add_one_ne_self (by omega : 2 ≤ L) l
   have n2 := add_one_ne_self (by omega : 2 ≤ L) (l + 1)
   have n3 := add_two_ne hL l
@@ -295,24 +335,25 @@ private theorem pseudoVal_eq_of_near (hL : 3 ≤ L) (hc : IsNonresonant B c) {l 
   rcases hll with rfl | rfl
   · have s4 := h'.2.1 (l' + 1 + 1) n3 n2
     have s5 := congrArg Bool.toNat s4
-    refine pseudoVal_eq_of_local hL hc hl hn (fun j j0 _ ↦ (h.1 j j0).trans (h'.1 j j0))
+    refine val_eq_of_local hM hL hc hl hn (fun j j0 _ ↦ (h.1 j j0).trans (h'.1 j j0))
       (fun j j0 j1 _ ↦ (h.2.1 j j0 j1).trans (h'.2.1 j j0 j1)) (by omega)
       (Or.inl ⟨by omega, ?_⟩) (Or.inr ⟨(h.1 _ n1).trans (h'.1 _ n1),
         (h.2.1 _ n3 n2).trans s4⟩) j
     have := b y (l' + 1)
     omega
   · have s4 := congrArg Bool.toNat (h'.2.1 l n1.symm n3.symm)
-    refine pseudoVal_eq_of_local hL hc hl hn (fun j j0 j1 ↦ (h.1 j j0).trans (h'.1 j j1))
+    refine val_eq_of_local hM hL hc hl hn (fun j j0 j1 ↦ (h.1 j j0).trans (h'.1 j j1))
       (fun j j0 j1 j2 ↦ (h.2.1 j j0 j1).trans (h'.2.1 j j1 j2)) (by omega)
       (Or.inl ⟨by omega, ?_⟩) (Or.inl hl') j
     have := b k (l + 1)
     omega
 
 /-- **Two terms on disjoint bonds**: the contributions of the two orders cancel. -/
-private theorem secondTerm_reversed (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y k : Config L}
-    (hn : protection c x = protection c y) (hw : ∃ j, pseudoVal j x ≠ pseudoVal j y)
-    (hk : secondTerm B c p x y k ≠ 0) :
-    secondTerm B c p x y (reversed x y k) = -secondTerm B c p x y k := by
+private theorem secondTerm_reversed (hM : IsBondModel B M W) (hL : 3 ≤ L) (hc : IsNonresonant B c)
+    {x y k : Config L}
+    (hn : level c W x = level c W y) (hw : ∃ j, W j x ≠ W j y)
+    (hk : secondTerm (level c W) M x y k ≠ 0) :
+    secondTerm (level c W) M x y (reversed x y k) = -secondTerm (level c W) M x y k := by
   obtain ⟨j₀, hj₀⟩ := hw
   have hk0 := hk
   rw [secondTerm] at hk
@@ -322,11 +363,11 @@ private theorem secondTerm_reversed (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y
   have h4 := right_ne_zero_of_mul (left_ne_zero_of_mul hk)
   have nx : x ≠ k := fun e ↦ hky (by rw [← e, hn])
   have ny : k ≠ y := fun e ↦ hky (by rw [e])
-  obtain ⟨l, hl, h⟩ := exists_mem_isNear_of_amp_ne_zero (by omega) nx h3
-  obtain ⟨l', hl', h'⟩ := exists_mem_isNear_of_amp_ne_zero (by omega) ny h4
-  have d1 : l' ≠ l := fun e ↦ hj₀ (pseudoVal_eq_of_near hL hc hl hl' (Or.inl e) hn h h' j₀)
-  have d2 : l' ≠ l + 1 := fun e ↦ hj₀ (pseudoVal_eq_of_near hL hc hl hl' (Or.inr e) hn h h' j₀)
-  have d3 : l ≠ l' + 1 := fun e ↦ hj₀ (pseudoVal_eq_of_near hL hc hl' hl (Or.inr e) hn.symm
+  obtain ⟨l, hl, h⟩ := hM.near nx h3
+  obtain ⟨l', hl', h'⟩ := hM.near ny h4
+  have d1 : l' ≠ l := fun e ↦ hj₀ (val_eq_of_near hM hL hc hl hl' (Or.inl e) hn h h' j₀)
+  have d2 : l' ≠ l + 1 := fun e ↦ hj₀ (val_eq_of_near hM hL hc hl hl' (Or.inr e) hn h h' j₀)
+  have d3 : l ≠ l' + 1 := fun e ↦ hj₀ (val_eq_of_near hM hL hc hl' hl (Or.inr e) hn.symm
     h'.symm h.symm j₀).symm
   have d4 : l + 1 ≠ l' + 1 := fun e ↦ d1 (add_right_cancel e).symm
   set k' := reversed x y k with hk'
@@ -373,16 +414,14 @@ private theorem secondTerm_reversed (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y
       simp only [hk', reversed] at e1
       revert e1
       cases x.2 j <;> cases y.2 j <;> cases k.2 j <;> simp)
-  have m1 : amp B p x k = amp B p k' y := by
-    rw [amp_eq_entry hL hl nx h, amp_eq_entry hL hl ny' g]
-    exact entry_congr (by omega) h g ⟨(a2 l d1.symm).2.symm, u0.2.symm, u1.2.symm⟩
+  have m1 : M x k = M k' y :=
+    hM.congr hl nx ny' h g ⟨(a2 l d1.symm).2.symm, u0.2.symm, u1.2.symm⟩
       ⟨(a2 l d1.symm).1, u0.1, u1.1⟩
-  have m2 : amp B p k y = amp B p x k' := by
-    rw [amp_eq_entry hL hl' ny h', amp_eq_entry hL hl' nx' g']
-    exact entry_congr (by omega) h' g' ⟨(a1 l' d1).1.symm, v0.1.symm, v1.1.symm⟩
+  have m2 : M k y = M x k' :=
+    hM.congr hl' ny nx' h' g' ⟨(a1 l' d1).1.symm, v0.1.symm, v1.1.symm⟩
       ⟨(a1 l' d1).2.symm, v0.2.symm, v1.2.symm⟩
-  have m3 : protection c x - protection c k = protection c k' - protection c y := by
-    simp only [protection, ← sum_sub_distrib]
+  have m3 : level c W x - level c W k = level c W k' - level c W y := by
+    simp only [level, ← sum_sub_distrib]
     refine sum_congr rfl fun j _ ↦ ?_
     by_cases hj : j = l ∨ j = l + 1
     · have c1 : j ≠ l' := by
@@ -395,56 +434,103 @@ private theorem secondTerm_reversed (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y
         · exact d3 e'
         · exact d4 e'
       have c3 : j ≠ l' + 1 := fun e ↦ c2 (sub_eq_iff_eq_add.mpr e)
-      rw [pseudoVal_eq_of_agree (a2 _ c2).1 (a2 _ c1).1 (a4 _ c1 c3).1,
-        pseudoVal_eq_of_agree (a2 _ c2).2 (a2 _ c1).2 (a4 _ c1 c3).2]
+      rw [hM.eq_of_agree (a2 _ c2).1 (a2 _ c1).1 (a4 _ c1 c3).1,
+        hM.eq_of_agree (a2 _ c2).2 (a2 _ c1).2 (a4 _ c1 c3).2]
     · rw [not_or] at hj
       have c2 : j - 1 ≠ l := fun e ↦ hj.2 (sub_eq_iff_eq_add.mp e)
-      rw [pseudoVal_eq_of_agree (a1 _ c2).1 (a1 _ hj.1).1 (a3 _ hj.1 hj.2).1,
-        pseudoVal_eq_of_agree (a1 _ c2).2 (a1 _ hj.1).2 (a3 _ hj.1 hj.2).2]
+      rw [hM.eq_of_agree (a1 _ c2).1 (a1 _ hj.1).1 (a3 _ hj.1 hj.2).1,
+        hM.eq_of_agree (a1 _ c2).2 (a1 _ hj.1).2 (a3 _ hj.1 hj.2).2]
       ring
-  have h5 : protection c k' ≠ protection c y := fun e ↦ hky (by linarith)
+  have h5 : level c W k' ≠ level c W y := fun e ↦ hky (by linarith)
   rw [secondTerm, secondTerm, ite_eq_right h5, ite_eq_right hky, ← m1, ← m2,
-    show protection c y - protection c k' = -(protection c y - protection c k) by linarith,
-    div_neg, mul_comm (amp B p k y)]
+    show level c W y - level c W k' = -(level c W y - level c W k) by linarith,
+    Complex.ofReal_neg, div_neg, mul_comm (M k y)]
 
 /-- **The second order does not leave a sector**: for nonresonant weights the matrix element of
-`E 𝒮(E)` between two configurations on one level with different pseudogenerators vanishes. -/
-theorem second_apply_eq_zero (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y : Config L}
-    (hn : protection c x = protection c y) (hw : ∃ j, pseudoVal j x ≠ pseudoVal j y) :
-    (total B p * levelPrimitive (protection c) (total B p)) x y = 0 := by
-  have h1 : (total B p * levelPrimitive (protection c) (total B p)) x y =
-      ((∑ k, secondTerm B c p x y k : ℝ) : ℂ) := by
-    rw [Matrix.mul_apply, Complex.ofReal_sum]
+`M 𝒮(M)` between two configurations on one level with different pseudogenerators vanishes. -/
+theorem second_apply_eq_zero (hM : IsBondModel B M W) (hL : 3 ≤ L) (hc : IsNonresonant B c)
+    {x y : Config L} (hn : level c W x = level c W y) (hw : ∃ j, W j x ≠ W j y) :
+    (M * levelPrimitive (level c W) M) x y = 0 := by
+  have h1 : (M * levelPrimitive (level c W) M) x y = ∑ k, secondTerm (level c W) M x y k := by
+    rw [Matrix.mul_apply]
     refine sum_congr rfl fun k _ ↦ ?_
-    rw [levelPrimitive, of_apply, total_apply (by omega), total_apply (by omega), secondTerm]
+    rw [levelPrimitive, of_apply, secondTerm]
     split_ifs with h
     · simp [h]
-    · push_cast
-      ring
-  have h2 : ∀ k, secondTerm B c p x y k + secondTerm B c p x y (reversed x y k) = 0 := fun k ↦ by
-    by_cases h : secondTerm B c p x y k = 0
-    · by_cases h' : secondTerm B c p x y (reversed x y k) = 0
+    · ring
+  have h2 : ∀ k, secondTerm (level c W) M x y k +
+      secondTerm (level c W) M x y (reversed x y k) = 0 := fun k ↦ by
+    by_cases h : secondTerm (level c W) M x y k = 0
+    · by_cases h' : secondTerm (level c W) M x y (reversed x y k) = 0
       · rw [h, h', add_zero]
-      · have h3 := secondTerm_reversed hL hc hn hw h'
+      · have h3 := secondTerm_reversed hM hL hc hn hw h'
         rw [reversed_reversed] at h3
-        linarith
-    · rw [secondTerm_reversed hL hc hn hw h, add_neg_cancel]
-  have h3 : ∑ k, secondTerm B c p x y (reversed x y k) = ∑ k, secondTerm B c p x y k :=
-    Equiv.sum_comp (Function.Involutive.toPerm _ (reversed_reversed x y)) (secondTerm B c p x y)
+        rw [h3, neg_add_cancel]
+    · rw [secondTerm_reversed hM hL hc hn hw h, add_neg_cancel]
+  have h3 : ∑ k, secondTerm (level c W) M x y (reversed x y k) =
+      ∑ k, secondTerm (level c W) M x y k :=
+    Equiv.sum_comp (Function.Involutive.toPerm _ (reversed_reversed x y))
+      (secondTerm (level c W) M x y)
   have h4 := sum_congr rfl fun k (_ : k ∈ univ) ↦ h2 k
   rw [sum_add_distrib, h3, sum_const_zero] at h4
-  rw [h1, show ∑ k, secondTerm B c p x y k = 0 by linarith, Complex.ofReal_zero]
+  rw [h1]
+  exact self_eq_neg.mp (eq_neg_of_add_eq_zero_left h4)
 
 /-- The first order does not leave a sector. -/
-theorem total_apply_eq_zero (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y : Config L}
-    (hn : protection c x = protection c y) (hw : ∃ j, pseudoVal j x ≠ pseudoVal j y) :
-    total B p x y = 0 := by
-  rw [total_apply (by omega), Complex.ofReal_eq_zero]
+theorem first_apply_eq_zero (hM : IsBondModel B M W) (hL : 3 ≤ L) (hc : IsNonresonant B c)
+    {x y : Config L} (hn : level c W x = level c W y) (hw : ∃ j, W j x ≠ W j y) : M x y = 0 := by
   by_contra h
   obtain ⟨j, hj⟩ := hw
-  obtain ⟨l, hl, hn'⟩ := exists_mem_isNear_of_amp_ne_zero (by omega) (fun e ↦ hj (by rw [e])) h
-  exact hj (pseudoVal_eq_of_near hL hc hl hl (Or.inl rfl) hn hn'
+  obtain ⟨l, hl, hn'⟩ := hM.near (fun e ↦ hj (by rw [e])) h
+  exact hj (val_eq_of_near hM hL hc hl hl (Or.inl rfl) hn hn'
     ⟨fun _ _ ↦ rfl, fun _ _ _ ↦ rfl, rfl⟩ j)
+
+/-- **Nonresonant weights conserve every function of the `W_j` for times that are small against
+`V²`**: for `L ≥ 3`, a Hermitian matrix `M` of terms on the bonds `B` and weights that are
+nonresonant on `B`, there are `C` and `V₀` such that `‖τ_t(G) - G‖ ≤ C (1 / V + |t| / V²)` under
+`M + V Σ_j c_j (W_j - 1)`, for the diagonal matrix `G` of a function of `(W_j)_j`. -/
+theorem exists_norm_flow_sub_le_of_isNonresonant (hM : IsBondModel B M W) (hMh : M.IsHermitian)
+    (hL : 3 ≤ L) (hc : IsNonresonant B c) (f : (Fin L → ℤ) → ℂ) :
+    ∃ C V₀ : ℝ, 0 ≤ C ∧ 1 ≤ V₀ ∧ ∀ V, V₀ ≤ V → ∀ t : ℝ,
+      ‖flow (M + V • diagonalReal (level c W)) t (diagonal fun b ↦ f fun j ↦ W j b) -
+        diagonal fun b ↦ f fun j ↦ W j b‖ ≤ C * (1 / V + |t| / V ^ 2) := by
+  have key : ∀ {X : Matrix (Config L) (Config L) ℂ}, (∀ x y,
+      level c W x = level c W y → (∃ j, W j x ≠ W j y) → X x y = 0) →
+      Commute (levelPart (level c W) X) (diagonal fun b ↦ f fun j ↦ W j b) := fun {X} hX ↦ by
+    rw [commute_iff_eq]
+    ext x y
+    rw [mul_diagonal, diagonal_mul, levelPart, of_apply]
+    by_cases hxy : (fun j ↦ W j x) = fun j ↦ W j y
+    · rw [hxy, mul_comm]
+    · have h2 : (if level c W x = level c W y then X x y else 0) = 0 := by
+        split_ifs with h1
+        · exact hX x y h1 (Function.ne_iff.mp hxy)
+        · rfl
+      rw [h2, mul_zero, zero_mul]
+  refine exists_norm_flow_sub_le_of_order hMh ?_ fun m hm ↦ ?_
+  · rw [commute_iff_eq, diagonalReal, diagonal_mul_diagonal, diagonal_mul_diagonal]
+    simp only [mul_comm]
+  · interval_cases m
+    · rw [effectiveOrder_zero]
+      exact key fun x y ↦ first_apply_eq_zero hM hL hc
+    · rw [effectiveOrder_one]
+      exact key fun x y ↦ second_apply_eq_zero hM hL hc
+
+end General
+
+/-- **The model of the source is a bond model.** -/
+def isBondModel_total (hL : 3 ≤ L) (B : Finset (Fin L)) (p : Couplings) :
+    IsBondModel B (total B p) pseudoVal where
+  near hxy h := by
+    rw [total_apply (by omega)] at h
+    exact exists_mem_isNear_of_amp_ne_zero (by omega) hxy (Complex.ofReal_ne_zero.mp h)
+  congr {_} hl {x y x' y'} hxy hxy' h h' hx hy := by
+    rw [total_apply (by omega), total_apply (by omega), amp_eq_entry hL hl hxy h,
+      amp_eq_entry hL hl hxy' h', entry_congr (by omega) h h' hx hy]
+  prev j x := x.1 (j - 1)
+  prev_add_one l _ x := by rw [add_sub_cancel_right]
+  prev_congr h := h
+  val_eq _ _ := rfl
 
 /-! ### The leaving probability -/
 
@@ -516,31 +602,10 @@ is needed. -/
 theorem exists_leaving_le (hL : 3 ≤ L) (hc : IsNonresonant B c) (p : Couplings) :
     ∃ C V₀ : ℝ, 0 ≤ C ∧ 1 ≤ V₀ ∧ ∀ V, V₀ ≤ V → ∀ (ψ : Config L → ℂ) (t : ℝ),
       leaving (faulty B c p V) ψ t ≤ C * (1 / V + |t| / V ^ 2) ^ 2 * ‖toLp 2 ψ‖ ^ 2 := by
-  -- a matrix that commutes with the protection and does not leave a sector commutes with `P_w`
-  have key : ∀ {M : Matrix (Config L) (Config L) ℂ} (w : Fin L → ℤ), (∀ x y,
-      protection c x = protection c y → (∃ j, pseudoVal j x ≠ pseudoVal j y) → M x y = 0) →
-      Commute (levelPart (protection c) M) (sectorProj w) := fun {M} w hM ↦ by
-    rw [commute_iff_eq]
-    ext x y
-    rw [sectorProj, mul_diagonal, diagonal_mul, levelPart, of_apply]
-    by_cases hxy : (fun j ↦ pseudoVal j x) = fun j ↦ pseudoVal j y
-    · rw [hxy, mul_comm]
-    · have h2 : (if protection c x = protection c y then M x y else 0) = 0 := by
-        split_ifs with h1
-        · exact hM x y h1 (Function.ne_iff.mp hxy)
-        · rfl
-      rw [h2, mul_zero, zero_mul]
   have h1 : ∀ w : Fin L → ℤ, ∃ C V₀ : ℝ, 0 ≤ C ∧ 1 ≤ V₀ ∧ ∀ V, V₀ ≤ V → ∀ t : ℝ,
       ‖flow (faulty B c p V) t (sectorProj w) - sectorProj w‖ ≤ C * (1 / V + |t| / V ^ 2) :=
-    fun w ↦ by
-      refine exists_norm_flow_sub_le_of_order (isHermitian_total B p) ?_ fun m hm ↦ ?_
-      · rw [commute_iff_eq, diagonalReal, sectorProj, diagonal_mul_diagonal, diagonal_mul_diagonal]
-        simp only [mul_comm]
-      · interval_cases m
-        · rw [effectiveOrder_zero]
-          exact key w fun x y ↦ total_apply_eq_zero hL hc
-        · rw [effectiveOrder_one]
-          exact key w fun x y ↦ second_apply_eq_zero hL hc
+    fun w ↦ exists_norm_flow_sub_le_of_isNonresonant (isBondModel_total hL B p)
+      (isHermitian_total B p) hL hc fun u ↦ if u = w then 1 else 0
   choose C V₀ hC hV₀ h2 using h1
   set S := univ.image fun (b : Config L) j ↦ pseudoVal j b
   refine ⟨(∑ w ∈ S, C w) ^ 2, 1 + ∑ w ∈ S, V₀ w, sq_nonneg _,
