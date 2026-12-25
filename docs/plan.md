@@ -1646,7 +1646,8 @@ Outside the scope and the stages, at the request of the repository owner:
   `docs/conjectures/octonion_linearization.md`
 - [x] `Realization/QSixJ.lean`, `Models/QKogutSusskind/`, `Examples/QKogutSusskindLimit.lean`: the
   low spectrum and the ground states of `SU(2)_k` gauge theories converge to those of the `SU(2)`
-  Kogut–Susskind model as `k → ∞` (arXiv:2304.02527); record in `docs/conjectures/su2k_limit.md`
+  Kogut–Susskind model as `k → ∞` (arXiv:2304.02527), the eigenvalues at the rate `1/k²`, and the
+  limit is nondegenerate at strong coupling; record in `docs/conjectures/su2k_limit.md`
 
 Notes for whoever continues:
 

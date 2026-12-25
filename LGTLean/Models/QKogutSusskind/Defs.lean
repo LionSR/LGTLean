@@ -132,8 +132,11 @@ theorem mem_neighbours_comm {p : P} {j j' : E → ℕ} :
   by_cases h : e ∈ Λ.loopLinks p <;> simp only [h, true_and, false_and, or_false] <;> omega
 
 theorem card_neighbours_le (p : P) (j : E → ℕ) :
-    (Λ.neighbours p j).card ≤ 3 ^ Fintype.card E := by
-  rw [neighbours, Fintype.card_piFinset, ← card_univ, ← prod_const]
+    (Λ.neighbours p j).card ≤ 3 ^ Λ.length p := by
+  have h1 : (Λ.loopLinks p).card ≤ Λ.length p := by
+    exact card_image_le.trans (card_fin _).le
+  refine le_trans ?_ (Nat.pow_le_pow_right (by norm_num) h1)
+  rw [neighbours, Fintype.card_piFinset, ← prod_const, ← prod_ite_mem_eq (Λ.loopLinks p)]
   refine prod_le_prod fun e _ ↦ ?_
   split_ifs
   · exact card_le_three
@@ -177,6 +180,10 @@ theorem plaquetteAmp_eq_zero {p : P} {j j' : E → ℕ} (h : j' ∉ Λ.neighbour
     Λ.plaquetteAmp p j' j = 0 :=
   tendsto_nhds_unique (Λ.tendsto_qPlaquetteAmp p j j')
     (by simp only [Λ.qPlaquetteAmp_eq_zero h, tendsto_const_nhds])
+
+theorem abs_plaquetteAmp_le_one (p : P) (j j' : E → ℕ) : |Λ.plaquetteAmp p j' j| ≤ 1 :=
+  le_of_tendsto (Λ.tendsto_qPlaquetteAmp p j j').abs
+    (.of_forall fun k ↦ Λ.abs_qPlaquetteAmp_le_one k p j j')
 
 /-- The operator on the finitely supported wave functions with the matrix elements
 `⟨j'| · |j⟩ = A j' j + A j j'` between neighbouring labellings of a plaquette. For the matrix

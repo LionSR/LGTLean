@@ -10,16 +10,16 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # The rate at which the `F`-matrices of `SU(2)_k` with a spin `1/2` converge
 
-For all spins and all levels, `|F_k - F| ≤ 2 (π s / (k + 2))²` with `s = (a + b + c) / 2 + 2` for the
-doubled spins `a, b, c` (`abs_qF_half_sub_le`), where `F_k` and `F` are the elements
+For all spins and all levels, `|F_k - F| ≤ 2 (π s / (k + 2))²` with `s = (a + b + c) / 2 + 2` for
+the doubled spins `a, b, c` (`abs_qF_half_sub_le`), where `F_k` and `F` are the elements
 `F^{a b c}_{1/2 c' b'}` of the `F`-matrices of `SU(2)_k` and of `SU(2)` (arXiv:2304.02527, equations
 `eq:F-matrices` and `eq:F_SU(2)`). No admissibility at the level `k` is assumed: a spin that is not
 admissible is of the order `k`, and the bound is then trivial.
 
-*Proof.* The squares are `[p][q] / ([r][t])` and `p q / (r t)` with the same numbers `p, q, r, t ≤ s`
-(`exists_qF_half_eq`). As `[n] = n sinc(n θ) / sinc θ`, `θ = π / (k + 2)`, their quotient is a quotient
-of four values of `sinc` on `[0, s θ]`, which lie between `1 - (s θ)² / 4` and `1`. The signs of `F_k`
-and `F` agree.
+*Proof.* The squares are `[p][q] / ([r][t])` and `p q / (r t)` with the same `p, q, r, t ≤ s`
+(`exists_qF_half_eq`). As `[n] = n sinc(n θ) / sinc θ`, `θ = π / (k + 2)`, their quotient is a
+quotient of four values of `sinc` on `[0, s θ]`, which lie between `1 - (s θ)² / 4` and `1`. The
+signs of `F_k` and `F` agree.
 -/
 
 open Finset Filter Topology TauCeti.SU2
@@ -64,8 +64,8 @@ theorem qF_sign_of_single {k a b c d e f n t₁ t₂ t₃ t₄ t₅ t₆ t₇ : 
           qFact k t₅ * qFact k t₆ * qFact k t₇))) := by ring
     _ = _ := by rw [hsq, hsq, one_mul, one_mul]
 
-/-- **The matrix elements with a spin `1/2` in terms of four `q`-numbers**, with the same four numbers
-and the same sign for all large levels. -/
+/-- **The matrix elements with a spin `1/2` in terms of four `q`-numbers**, with the same four
+numbers and the same sign for all large levels. -/
 theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad a c' b')
     (h3 : IsTriad 1 b b') (h4 : IsTriad 1 c' c) :
     ∃ p q r t m : ℕ, 1 ≤ p ∧ 1 ≤ q ∧ 1 ≤ r ∧ 1 ≤ t ∧ p ≤ (a + b + c) / 2 + 2 ∧
@@ -82,7 +82,8 @@ theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad
     rcases (show c' = c + 1 ∨ c = c' + 1 by omega) with rfl | rfl
   · obtain ⟨x, y, z, rfl, rfl, rfl⟩ : ∃ x y z, a = y + z ∧ b = x + z ∧ c = x + y :=
       ⟨s - a, s - b, s - c, by omega, by omega, by omega⟩
-    refine ⟨x + 1, x + y + z + 2, x + z + 1, x + y + 2, (y + z + (x + z) + 1 + (x + y + 1)) / 2 + (x + y + z + 1),
+    refine ⟨x + 1, x + y + z + 2, x + z + 1, x + y + 2,
+      (y + z + (x + z) + 1 + (x + y + 1)) / 2 + (x + y + z + 1),
       by omega, by omega, by omega, by omega, by omega, by omega,
       by omega, by omega, fun k hk ↦ ⟨qF_half_sq_up_up (by omega), ?_⟩⟩
     exact qF_sign_of_single (n := x + y + z + 1)
@@ -95,7 +96,8 @@ theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   · obtain ⟨x, y, z, rfl, rfl, rfl⟩ : ∃ x y z, a = y + 1 + z ∧ b = x + z ∧ c' = x + y :=
       ⟨s - a, s - b - 1, s - c' - 1, by omega, by omega, by omega⟩
-    refine ⟨z + 1, y + 1, x + z + 1, x + y + 1, (y + 1 + z + (x + z) + 1 + (x + y)) / 2 + (x + y + z + 1),
+    refine ⟨z + 1, y + 1, x + z + 1, x + y + 1,
+      (y + 1 + z + (x + z) + 1 + (x + y)) / 2 + (x + y + z + 1),
       by omega, by omega, by omega, by omega, by omega, by omega,
       by omega, by omega, fun k hk ↦ ⟨qF_half_sq_up_down (by omega), ?_⟩⟩
     exact qF_sign_of_single (n := x + y + z + 1)
@@ -108,7 +110,8 @@ theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   · obtain ⟨x, y, z, rfl, rfl, rfl⟩ : ∃ x y z, a = y + z + 1 ∧ b' = x + z ∧ c = x + y :=
       ⟨s - a, s - b' - 1, s - c - 1, by omega, by omega, by omega⟩
-    refine ⟨z + 1, y + 1, x + z + 2, x + y + 2, (y + z + 1 + (x + z + 1) + 1 + (x + y + 1)) / 2 + (x + y + z + 1),
+    refine ⟨z + 1, y + 1, x + z + 2, x + y + 2,
+      (y + z + 1 + (x + z + 1) + 1 + (x + y + 1)) / 2 + (x + y + z + 1),
       by omega, by omega, by omega, by omega, by omega, by omega,
       by omega, by omega, fun k hk ↦ ⟨qF_half_sq_down_up (by omega), ?_⟩⟩
     exact qF_sign_of_single (n := x + y + z + 1)
@@ -121,7 +124,8 @@ theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   · obtain ⟨x, y, z, rfl, rfl, rfl⟩ : ∃ x y z, a = y + z ∧ b' = x + z ∧ c' = x + y :=
       ⟨s - a - 1, s - b' - 1, s - c' - 1, by omega, by omega, by omega⟩
-    refine ⟨x + 1, x + y + z + 2, x + z + 2, x + y + 1, (y + z + (x + z + 1) + 1 + (x + y)) / 2 + (x + y + z + 1),
+    refine ⟨x + 1, x + y + z + 2, x + z + 2, x + y + 1,
+      (y + z + (x + z + 1) + 1 + (x + y)) / 2 + (x + y + z + 1),
       by omega, by omega, by omega, by omega, by omega, by omega,
       by omega, by omega, fun k hk ↦ ⟨qF_half_sq_down_down (by omega), ?_⟩⟩
     exact qF_sign_of_single (n := x + y + z + 1)
@@ -133,8 +137,8 @@ theorem exists_qF_half_eq {a b c b' c' : ℕ} (h1 : IsTriad a b c) (h2 : IsTriad
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
-/-- The quotient of four `q`-numbers `[p][q] / ([r][t])` differs from `p q / (r t)` by a relative error
-of at most `(s θ)²`, `θ = π / (k + 2)`, if `p, q, r, t ≤ s` and `s θ ≤ 1`. -/
+/-- The quotient of four `q`-numbers `[p][q] / ([r][t])` differs from `p q / (r t)` by a relative
+error of at most `(s θ)²`, `θ = π / (k + 2)`, if `p, q, r, t ≤ s` and `s θ ≤ 1`. -/
 theorem abs_qNum_div_sub_le {k p q r t : ℕ} {s : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (ht : 1 ≤ t) (hps : p ≤ s) (hqs : q ≤ s) (hrs : r ≤ s) (hts : t ≤ s)
     (hs : Real.pi / (k + 2) * s ≤ 1) :

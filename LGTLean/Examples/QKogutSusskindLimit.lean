@@ -20,7 +20,9 @@ former is the `n`-th smallest eigenvalue of a finite Hermitian matrix
 (`SpinNetworkLattice.eventually_abs_eigenvalues_sub_lt`). The statement holds on every set `B` of
 labellings, for example for a fixed electric flux through the boundary. If the two lowest min–max
 values of the limit differ, the ground states converge as well
-(`SpinNetworkLattice.exists_groundState_limit`).
+(`SpinNetworkLattice.exists_groundState_limit`). The rate `1/k²` is in
+`LGTLean/Examples/QKogutSusskindRate.lean`, and the condition is proved at strong coupling in
+`LGTLean/Examples/QKogutSusskindGap.lean`.
 
 *Proof.* The matrix elements of the plaquette operators converge (`tendsto_qF`) and are at most one
 in absolute value for every `k` (`abs_qF_half_le_one`), and each row has a bounded number of them,
@@ -112,6 +114,23 @@ theorem electricEnergy_nonneg {a : ℝ} (ha : 0 < a) (g : ℝ) (j : E → ℕ) :
     0 ≤ Λ.electricEnergy g a j := by
   unfold electricEnergy; positivity
 
+omit [Fintype E] [DecidableEq E] [Fintype P] in
+/-- For an admissible labelling, a link without electric energy has at most the sum of the labels of
+two links with electric energy. -/
+theorem exists_le_add {j : E → ℕ} (hj : j ∈ Λ.admissible) {e : E} (he : e ∉ Λ.electric) :
+    ∃ e₁ ∈ Λ.electric, ∃ e₂ ∈ Λ.electric, j e ≤ j e₁ + j e₂ := by
+  obtain ⟨v, σ, rfl, h1, h2⟩ := Λ.exists_electric e he
+  refine ⟨_, h1, _, h2, ?_⟩
+  have h3 := isTriad_iff.mp (hj v)
+  have key : ∀ i i₁ i₂ : Fin 3, i ≠ i₁ → i ≠ i₂ → i₁ ≠ i₂ →
+      j (Λ.vertex v i) ≤ j (Λ.vertex v i₁) + j (Λ.vertex v i₂) := by
+    intro i i₁ i₂ h h' h''
+    fin_cases i <;> fin_cases i₁ <;> fin_cases i₂ <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, ne_eq, not_true_eq_false] at * <;>
+      omega
+  exact key (σ 0) (σ 1) (σ 2) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
+    (σ.injective.ne (by decide))
+
 omit [Fintype P] in
 /-- **Finitely many admissible labellings lie below every electric energy.** -/
 theorem finite_electricEnergy_le {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a) (R : ℝ) :
@@ -135,63 +154,65 @@ theorem finite_electricEnergy_le {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a) (R : �
   refine mem_coe.mpr (Fintype.mem_piFinset.mpr fun e ↦ mem_range.mpr ?_)
   by_cases he : e ∈ Λ.electric
   · have := hel e he; omega
-  · obtain ⟨v, σ, rfl, h1, h2⟩ := Λ.exists_electric e he
+  · obtain ⟨e₁, h1, e₂, h2, hle⟩ := Λ.exists_le_add hj he
     have h1 := hel _ h1
     have h2 := hel _ h2
-    have h3 := isTriad_iff.mp (hj v)
-    have key : ∀ i i₁ i₂ : Fin 3, i ≠ i₁ → i ≠ i₂ → i₁ ≠ i₂ →
-        j (Λ.vertex v i) ≤ j (Λ.vertex v i₁) + j (Λ.vertex v i₂) := by
-      intro i i₁ i₂ h h' h''
-      fin_cases i <;> fin_cases i₁ <;> fin_cases i₂ <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, ne_eq, not_true_eq_false] at * <;>
-        omega
-    have := key (σ 0) (σ 1) (σ 2) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
-      (σ.injective.ne (by decide))
     omega
 
-/-- The magnetic terms of the Hamiltonian of `SU(2)_k`. -/
-noncomputable def qMagnetic (g a : ℝ) (k : ℕ) : Module.End ℂ ((E → ℕ) →₀ ℂ) :=
-  ((-(1 / (2 * a * g ^ 2)) : ℝ) : ℂ) • ∑ p, Λ.addAdjoint p (Λ.qPlaquetteAmp k p)
+/-- The magnetic terms `-1/(2a g²) ∑_□ (U_□ + U_□†)` for given matrix elements of the `U_□`. -/
+noncomputable def magneticOf (g a : ℝ) (A : P → (E → ℕ) → (E → ℕ) → ℝ) :
+    Module.End ℂ ((E → ℕ) →₀ ℂ) :=
+  ((-(1 / (2 * a * g ^ 2)) : ℝ) : ℂ) • ∑ p, Λ.addAdjoint p (A p)
 
-/-- The bound `|P| 3^|E| / (a g²)` of the magnetic terms, uniform in the level. -/
-theorem norm_inner_qMagnetic_le (g : ℝ) {a : ℝ} (ha : 0 < a) (k : ℕ) (s : Finset (E → ℕ))
-    (x y : EuclideanSpace ℂ s) : ‖⟪x, compress s (Λ.qMagnetic g a k) y⟫_ℂ‖ ≤
-      1 / (2 * a * g ^ 2) * (Fintype.card P * (2 * (3 ^ Fintype.card E : ℕ))) * ‖x‖ * ‖y‖ := by
-  have h1 : compress s (Λ.qMagnetic g a k) y = ((-(1 / (2 * a * g ^ 2)) : ℝ) : ℂ) •
-      ∑ p, compress s (Λ.addAdjoint p (Λ.qPlaquetteAmp k p)) y := by
+/-- The bound `1/(a g²) ∑_□ 3^{n(□)}` of the magnetic terms, `n(□)` the number of links of `□`. -/
+noncomputable def magneticBound (g a : ℝ) : ℝ :=
+  1 / (2 * a * g ^ 2) * ∑ p, 2 * ((3 ^ Λ.length p : ℕ) : ℝ)
+
+theorem magneticBound_nonneg (g : ℝ) {a : ℝ} (ha : 0 < a) : 0 ≤ Λ.magneticBound g a := by
+  unfold magneticBound; positivity
+
+/-- **The magnetic terms are bounded**, if the matrix elements of the `U_□` are at most one in
+absolute value and vanish unless the spins on the plaquette change by at most `1/2`. -/
+theorem norm_inner_magneticOf_le (g : ℝ) {a : ℝ} (ha : 0 < a) {A : P → (E → ℕ) → (E → ℕ) → ℝ}
+    (hA : ∀ p j j', j' ∉ Λ.neighbours p j → A p j' j = 0) (hA1 : ∀ p j j', |A p j' j| ≤ 1)
+    (s : Finset (E → ℕ)) (x y : EuclideanSpace ℂ s) :
+    ‖⟪x, compress s (Λ.magneticOf g a A) y⟫_ℂ‖ ≤ Λ.magneticBound g a * ‖x‖ * ‖y‖ := by
+  have h1 : compress s (Λ.magneticOf g a A) y = ((-(1 / (2 * a * g ^ 2)) : ℝ) : ℂ) •
+      ∑ p, compress s (Λ.addAdjoint p (A p)) y := by
     ext c
-    simp only [qMagnetic, compress_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+    simp only [magneticOf, compress_apply, LinearMap.smul_apply, LinearMap.sum_apply,
       Finsupp.smul_apply, Finsupp.finsetSum_apply, PiLp.smul_apply, WithLp.ofLp_sum,
       Finset.sum_apply, smul_eq_mul, mul_sum, sum_mul]
     rw [sum_comm]
     exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
-  have h2 (p : P) := norm_inner_le_of_kernel (A := Λ.addAdjoint p (Λ.qPlaquetteAmp k p))
-    (N := Λ.neighbours p) (B := 2) (M := 3 ^ Fintype.card E) (by norm_num) (fun c c' ↦ by
-      rw [Λ.addAdjoint_single p fun _ _ ↦ Λ.qPlaquetteAmp_eq_zero, Complex.norm_real,
-        Real.norm_eq_abs]
+  have h2 (p : P) := norm_inner_le_of_kernel (A := Λ.addAdjoint p (A p))
+    (N := Λ.neighbours p) (B := 2) (M := 3 ^ Λ.length p) (by norm_num) (fun c c' ↦ by
+      rw [Λ.addAdjoint_single p (hA p), Complex.norm_real, Real.norm_eq_abs]
       refine (abs_add_le _ _).trans ?_
-      linarith [Λ.abs_qPlaquetteAmp_le_one k p c c', Λ.abs_qPlaquetteAmp_le_one k p c' c])
+      linarith [hA1 p c c', hA1 p c' c])
     (fun c c' h ↦ by
-      rw [Λ.addAdjoint_single p fun _ _ ↦ Λ.qPlaquetteAmp_eq_zero, Λ.qPlaquetteAmp_eq_zero h,
-        Λ.qPlaquetteAmp_eq_zero (mt Λ.mem_neighbours_comm.mpr h)]
+      rw [Λ.addAdjoint_single p (hA p), hA p _ _ h, hA p _ _ (mt Λ.mem_neighbours_comm.mpr h)]
       simp) (fun _ _ ↦ Λ.mem_neighbours_comm) (Λ.card_neighbours_le p) s x y
+  have hc : (0 : ℝ) ≤ 1 / (2 * a * g ^ 2) := by positivity
   rw [h1, inner_smul_right, inner_sum, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_neg,
-    abs_of_nonneg (by positivity)]
-  have h3 : ‖∑ p, ⟪x, compress s (Λ.addAdjoint p (Λ.qPlaquetteAmp k p)) y⟫_ℂ‖ ≤
-      Fintype.card P * (2 * (3 ^ Fintype.card E : ℕ) * ‖x‖ * ‖y‖) := by
-    refine (norm_sum_le _ _).trans ((sum_le_sum fun p _ ↦ h2 p).trans ?_)
-    rw [sum_const, card_univ, nsmul_eq_mul]
-  calc _ ≤ 1 / (2 * a * g ^ 2) *
-        (Fintype.card P * (2 * (3 ^ Fintype.card E : ℕ) * ‖x‖ * ‖y‖)) :=
-        mul_le_mul_of_nonneg_left h3 (by positivity)
-    _ = _ := by ring
+    abs_of_nonneg hc]
+  have h3 : ‖∑ p, ⟪x, compress s (Λ.addAdjoint p (A p)) y⟫_ℂ‖ ≤
+      (∑ p, 2 * ((3 ^ Λ.length p : ℕ) : ℝ)) * (‖x‖ * ‖y‖) := by
+    rw [sum_mul]
+    refine (norm_sum_le _ _).trans (sum_le_sum fun p _ ↦ ?_)
+    rw [← mul_assoc]
+    exact h2 p
+  calc _ ≤ 1 / (2 * a * g ^ 2) * ((∑ p, 2 * ((3 ^ Λ.length p : ℕ) : ℝ)) * (‖x‖ * ‖y‖)) :=
+        mul_le_mul_of_nonneg_left h3 hc
+    _ = _ := by rw [magneticBound]; ring
 
 /-- The Hamiltonians of `SU(2)_k` on the admissible labellings in `B` satisfy the hypotheses of the
 convergence theorem. -/
 theorem isConfiningLimit {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a) (B : Set (E → ℕ)) :
     IsConfiningLimit (Λ.qHamiltonian g a) (Λ.hamiltonian g a) (fun k ↦ B ∩ Λ.levelAdmissible k)
-      (B ∩ Λ.admissible) (fun _ ↦ Λ.electricEnergy g a) (Λ.qMagnetic g a) (Λ.electricEnergy g a)
-      (1 / (2 * a * g ^ 2) * (Fintype.card P * (2 * (3 ^ Fintype.card E : ℕ)))) where
+      (B ∩ Λ.admissible) (fun _ ↦ Λ.electricEnergy g a)
+      (fun k ↦ Λ.magneticOf g a (Λ.qPlaquetteAmp k)) (Λ.electricEnergy g a)
+      (Λ.magneticBound g a) where
   eq_add _ := rfl
   tendsto_apply j _ j' _ := by
     simp only [qHamiltonian, hamiltonian, LinearMap.add_apply, LinearMap.smul_apply,
@@ -204,8 +225,9 @@ theorem isConfiningLimit {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a) (B : Set (E →
   nonneg := Λ.electricEnergy_nonneg ha g
   le_diag _ _ _ := le_rfl
   finite R := (Λ.finite_electricEnergy_le hg ha R).subset fun _ h ↦ ⟨h.1.2, h.2⟩
-  bound_nonneg := by positivity
-  bound k s _ := Λ.norm_inner_qMagnetic_le g ha k s
+  bound_nonneg := Λ.magneticBound_nonneg g ha
+  bound k s _ := Λ.norm_inner_magneticOf_le g ha (fun _ _ _ ↦ Λ.qPlaquetteAmp_eq_zero)
+    (fun p j j' ↦ Λ.abs_qPlaquetteAmp_le_one k p j j') s
   subset k := Set.inter_subset_inter_right _ (Λ.levelAdmissible_subset k)
   eventually_mem j hj := by
     filter_upwards [eventually_ge_atTop (∑ e, 3 * j e)] with k hk
