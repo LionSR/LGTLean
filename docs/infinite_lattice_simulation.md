@@ -114,6 +114,22 @@ difference of two times, each the sum of `n` independent exponential times of ra
   `p ≤ (1 + e²/μ²)^n (h' + ε)`. So `1 + D²/μ²` need not exceed `(1 + e²/μ²) (g/p)^{1/n}` with
   `g = ω(B† B) - |ω(B)|²`, up to the errors `ε`, and the last factor tends to `1` for large `n`.
 
+**The limit** (`LGTLean/Models/YangMills/ChannelMass.lean`, `LGTLean/Net/ChannelMass.lean`). Let
+`D_B` be the lowest energy that `B` creates from the vacuum: the largest `D` with `‖H x‖ ≥ D ‖x‖` on
+the closed span of the vectors `e^{-itH}(B Ω - ω(B) Ω)`. Let `B Ω` not be a multiple of `Ω`. The
+bounds `m_n = μ ((g/h_n)^{1/n} - 1)^{1/2}` decrease with `n` and converge to `D_B`
+(`massBound_antitone`, `channelMass_le`, `tendsto_massBound`), with no assumption on overlaps. So for
+every `ε` a finite number of values of a finite register gives `D_B` up to `ε`
+(`exists_register_channelMass`).
+
+- The gap of `H` is at most `D_B` (`gap_le_channelMass`). Whether they are equal, for example for a
+  plaquette, is open here.
+- This is not an efficient algorithm. `h_n` decreases exponentially in `n`, the errors must be small
+  against it, and with a number of gates of the order `1/ε` the cost is exponential in `n`. The `n`
+  needed for a given accuracy depends on the overlap, and the theorem gives only its existence.
+- `B Ω` is not a multiple of `Ω` if the coupling is strong enough compared with the variance of `B` in
+  the state without flux (`excitation_ne_zero_of_bare`). This variance is not computed for a plaquette.
+
 A lower bound for the gap cannot be read off from finitely many values: the overlap with the lowest
 excitations may be arbitrarily small. The lower bound `(4/5) c a` is the theorem on the gap at
 strong coupling. The numbers `τ` and `N` depend on `B` through the modulus of continuity of its

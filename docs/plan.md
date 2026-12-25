@@ -3230,6 +3230,10 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   values of a circuit on a finite register, without an assumption on overlaps, and its converse for
   a known overlap (`Net/GapNormBound.lean`, `Net/CorrelationFilter.lean`,
   `Models/YangMills/GapFromRegister.lean`, `exists_register_gap`)
+- [x] the mass in the channel of a local operator as the limit of these upper bounds, without an
+  assumption on overlaps, and up to any accuracy from a finite register, with a cost that is not
+  controlled (`Net/ChannelMass.lean`, `Models/YangMills/ChannelMass.lean`)
+- [ ] whether a plaquette has the mass of the whole theory; its variance in the state without flux
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
@@ -3295,7 +3299,8 @@ that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean
 constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
 the bootstrap and the collar bound, with the two uses of the scan as hypotheses
-(`States/AreaLawScan.lean`). Four files of
+(`States/AreaLawScan.lean`). For compact QED with a gap the area law is reduced in Lean to these two uses
+and the amplification (`Examples/CompactQEDAreaLawReduction.lean`). Four files of
 the later steps are generalized to sites of different dimensions as a pilot
 (`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The thresholds of
 the proof for spins are met when the dimensions grow with a power of `log n`

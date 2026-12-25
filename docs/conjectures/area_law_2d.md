@@ -335,6 +335,12 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
    is not applied yet. The statement, and the check on paper that the radius closes, are in
    `area_law_amplification.md`.
 
+**These three are the only open inputs, in Lean.** `LGT.CompactQED.exists_regionEntropy_le_of_scan`
+(`LGTLean/Examples/CompactQEDAreaLawReduction.lean`): for the ground state of compact QED with a gap, restricted to fluxes
+`|l_e| ≤ M_e` with a weight of at most `1/4` outside, `RoughScanBound`, `SharpScanBound` and `Amplification` imply
+`S(A) ≤ C |∂A|`, with `C` independent of `L` and of the heights `M`. The entropy of a vertex, the initial bound
+`C₀ r^{1 + e₀}` and the connectedness of the lattice are proved there. It is an implication and not an area law.
+
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a
 height chosen for the size of the lattice, as long as `C₁`, `C₂` do not depend on this height.

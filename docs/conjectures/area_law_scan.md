@@ -14,7 +14,8 @@ These derivations are arguments on paper, but the parts of the first one that do
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
-(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open. The end of the proof is
+(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
+the theorem, except the amplification, are proved (`LGT.CompactQED.exists_regionEntropy_le_of_scan`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -86,6 +87,26 @@ constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` it
 of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
 retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
 dependence of the dimension on the site.
+
+## (Amp\*) without a change in QICLean and TNLean
+
+`LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
+contain `q`. The dimension occurs in one hypothesis, `Σ_{v ∈ X} log q_v ≤ C₂ n²`, and this is used only in the last step,
+the continuity of the mutual information. **Plan, on paper:** reduce sites of different dimensions to this theorem.
+
+1. Let `N` be a common multiple of all `q v`, for example their product, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the
+   site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and add at every site the constraints `1 - |0⟩⟨0|` of the second factor.
+2. The hypotheses carry over. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails
+   are the same; a new constraint lives on one site and has no tail; the sum has the gap `min(g, 1)`, or `g` with `⌈g⌉`
+   copies of the new constraints; the number of constraints at a site grows by a constant. The spectra of
+   the regional states change by zeros only, so entropies, tails of the surprisal and mutual informations are
+   the same.
+3. The last step has to be changed: from `‖U φ - η‖ ≤ δ` and `I_η(X : J) = 0` follows a bound of the trace
+   distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
+   from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
+
+`N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
+table below need no change.
 
 ## The reading of the proofs
 
