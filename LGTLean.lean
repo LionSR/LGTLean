@@ -18,6 +18,7 @@ import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.Defs
+import LGTLean.Examples.OneLink.DiscretePainleve
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LimitCoeff
