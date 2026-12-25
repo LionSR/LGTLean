@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.ProductTerms.PaddedSymmetry
 import LGTLean.States.PEPS.InvariantSites
 import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.UniformCutoffBounds
@@ -13,9 +14,11 @@ import LGTLean.States.RectangularDomain
 
 Let `H = Σ_e u_e(k_e) + Σ_p T_p` be a planar Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`)
 whose sites `e ∈ 𝔼` have positions `vtx e` at the vertices of the `L × L` square lattice, at most
-`b` at a vertex, with any set `κ` of states of a site, and let `Ω` be a normalized ground state with
-a gap `Δ` on all states. The sites may be the links that begin at a vertex, together with matter at
-the vertex. **The number of sites may differ from vertex to vertex**, as it does at the boundary.
+`b` at a vertex, with any set `κ` of states of a site, and let `Ω` be a normalized ground state that
+is invariant under a local symmetry, with a gap `Δ` on the invariant functions and with exponential
+tails (`LGT.LocalCutoff.IsPlanarGroundState`); a gap on all states is a special case. The sites may
+be the links that begin at a vertex, together with matter at the vertex. **The number of sites may
+differ from vertex to vertex**, as it does at the boundary.
 
 For a finite set `s` of states of a site, the states of the sites at a vertex `v` are labelled by
 some of the numbers below `|s|^b`, by any injective map `j v`, and a state `χ` of the sites becomes
@@ -24,9 +27,11 @@ the vector `ManyBody.embedVector j χ`, which vanishes on the labels that are no
 * `LGT.LocalCutoff.exists_hasPEPSApproximation_site`: a unit vector `Φ` within `1/L²` of `Ω`, on the
   states with heights of at most `⌈log (L + h₀)⌉`, is within `1/L`, up to a phase, of the
   normalized vector of a projected entangled pair state with bond dimensions at most `A L^c`.
-* `LGT.LocalCutoff.exists_hasNearbySitePEPS`: a unit vector within `3/(2L)` of `Ω` **is** a
-  multiple of such a network. If every site `e` of `Ω` is in a set `good e` of states, so is that of
-  this vector.
+* `LGT.LocalCutoff.exists_hasNearbySitePEPS_of_groundState`: a unit vector within `3/(2L)` of
+  `Ω` **is** a multiple of such a network. If every site `e` of `Ω` is in a set `good e` of
+  states, so is that of this vector. `LGT.LocalCutoff.exists_hasNearbySitePEPS` is the case of a
+  gap on all states. In `LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le` the tails are
+  replaced by a bound of every height with probability `3/4`.
 * `LGT.LocalCutoff.HasNearbySitePEPS.exists_invariant`: the network may be taken invariant under
   operators at the vertices that leave `Ω` invariant.
 
@@ -162,18 +167,23 @@ theorem rectangleAreaLawState_embedVector (hb : ∀ v, Fintype.card {e // vtx e 
 end Pad
 
 /-- **The truncated Hamiltonian on the vertices, with idle factors, has product terms**, with
-numbers that do not depend on the cutoff. -/
+numbers that do not depend on the cutoff, and a local symmetry of the sites is one of the
+vertices. -/
 theorem isProductTermGroundState_embedVector {D : PlanarBounds} {𝔼 κ : Type*} {P : Type} [Fintype 𝔼]
     [DecidableEq 𝔼] [DecidableEq κ] [Fintype P] {L b : ℕ} {vtx : 𝔼 → SquareLatticeVertex L L}
     (hb : ∀ v, Fintype.card {e // vtx e = v} ≤ b) {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ}
     (h : IsPlanarHamiltonian D (planePos vtx) T S f u o) (hS : ∀ p, (S p).Nonempty) {J : ℝ}
     {N : ℕ} (hprod : ∀ p, HasSiteProducts (S p) (T p) J N) {s : Finset κ} [Nonempty ↥s] {E Δ : ℝ}
-    (hΔ : 0 < Δ) {Φ : EuclideanSpace ℂ (Config fun _ : 𝔼 ↦ ↥s)} (hΦ : ‖Φ‖ = 1)
-    (hgap : IsGapped (boxMatrix (boxConfig fun _ : 𝔼 ↦ s) (fun k ↦ ∑ e, u e (k e))
-      (∑ p, T p)) E Δ)
-    (hspan : groundSpace (boxMatrix (boxConfig fun _ : 𝔼 ↦ s) (fun k ↦ ∑ e, u e (k e))
-      (∑ p, T p)) E = Submodule.span ℂ {Φ}) :
+    (hΔ : 0 < Δ) {W : Type} [Finite W] {𝔏 : LocalSymmetry (fun _ : 𝔼 ↦ ↥s) W}
+    {Φ : EuclideanSpace ℂ (Config fun _ : 𝔼 ↦ ↥s)}
+    (hΦ : IsInvariantGroundState 𝔏 (boxMatrix (boxConfig fun _ : 𝔼 ↦ s) (fun k ↦ ∑ e, u e (k e))
+      (∑ p, T p)) Φ E Δ)
+    (hcomm : ∀ w, ∀ a ∈ 𝔏.carrier w, Commute a (boxMatrix (boxConfig fun _ : 𝔼 ↦ s)
+      (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)))
+    (hne : ∀ w, (𝔏.region w).Nonempty)
+    (hR : ∀ w, ∀ e ∈ 𝔏.region w, ∀ e' ∈ 𝔏.region w,
+      (planeDomainGraph (rectangularDomain L L)).edist (planePos vtx e) (planePos vtx e') ≤ D.R) :
     IsProductTermGroundState (Fintype.card ↥s ^ b) D.R (D.degree * N + 1)
       (max J (D.degree * D.strength) + 1) Δ L
       (embedVector (X := fun _ : 𝔼 ↦ ↥s) (renameLabels (rectangleSiteEquiv L L)
@@ -185,20 +195,28 @@ theorem isProductTermGroundState_embedVector {D : PlanarBounds} {𝔼 κ : Type*
         (groupEquiv (fun _ : 𝔼 ↦ ↥s) (planePos vtx))
         (boxMatrix (boxConfig fun _ : 𝔼 ↦ s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) := by
     rw [h.hamiltonian_rangeInteraction hS, sum_terms_eq_boxMatrix]
-  have hgap' : IsGapped (h.rangeInteraction fun _ ↦ s).hamiltonian E Δ := by
-    rw [hH, isGapped_reindex_iff]
-    exact hgap
-  have hspan' : groundSpace (h.rangeInteraction fun _ ↦ s).hamiltonian E =
-      Submodule.span ℂ {groupVector (planePos vtx) Φ} := by
+  have hΦ' := hΦ.group (planePos vtx)
+  rw [← hH] at hΦ'
+  have hcomm' : ∀ w, ∀ a ∈ (𝔏.group (planePos vtx)).carrier w,
+      Commute (h.rangeInteraction fun _ ↦ s).hamiltonian a := by
+    rintro w _ ⟨a, ha, rfl⟩
     rw [hH]
-    exact groundSpace_reindex_eq_span _ hspan
+    exact (commute_reindex_iff _).2 (hcomm w a ha).symm
+  have hadm : ∀ w, IsAdmissibleSupport (rectangularDomain L L) D.R
+      ((𝔏.group (planePos vtx)).region w) := fun w ↦ by
+    refine ⟨(hne w).image _, fun y hy z hz ↦ ?_⟩
+    obtain ⟨e, he, rfl⟩ := Finset.mem_image.1 hy
+    obtain ⟨e', he', rfl⟩ := Finset.mem_image.1 hz
+    have h1 := hR w e he e' he'
+    obtain ⟨p, hp⟩ := SimpleGraph.exists_walk_of_edist_ne_top
+      (ne_top_of_le_ne_top (ENat.natCast_ne_top D.R) h1)
+    exact ⟨p, by rw [← hp] at h1; exact_mod_cast h1⟩
   have hq := groupDim_mul_idleDim (K := ↥s) (card_planePos_le hb)
-  refine ⟨padInteraction hq (h.rangeInteraction fun _ ↦ s) Δ,
-    hasProductTerms_padInteraction hq hprodT, E, ?_,
-    isGapped_padInteraction hq hprodT.isHermitian hΔ hgap', ?_⟩
-  · rw [rectangleAreaLawState_embedVector hb, norm_padVector, norm_groupVector, hΦ]
-  · rw [rectangleAreaLawState_embedVector hb]
-    exact groundSpace_padInteraction hq hprodT.isHermitian hΔ hgap' hspan'
+  refine ⟨padInteraction hq (h.rangeInteraction fun _ ↦ s) Δ, W, inferInstance,
+    padSymmetry hq (𝔏.group (planePos vtx)), hasProductTerms_padInteraction hq hprodT, hadm,
+    commute_padInteraction hq hcomm', E, ?_⟩
+  rw [rectangleAreaLawState_embedVector hb]
+  exact isInvariantGroundState_pad hq hprodT.isHermitian hΔ hcomm' hadm hΦ'
 
 /-- A projected entangled pair state remains one, with the same bond dimensions, if the states of
 the vertices get new labels. -/
@@ -222,30 +240,32 @@ theorem hasPEPSApproximation_relabel {L q : ℕ} {A c : ℝ}
 
 /-- **An approximation by projected entangled pair states without a cutoff, from a gap.** For all
 bounds `D`, `J`, `N`, `b`, `C`, `a` and every `Δ > 0` there are `h₀`, `A` and `c` with the following
-property. Let `Ω` be a normalized ground state with a gap `Δ` on all states of a planar Hamiltonian
-with the bounds `D`, on sites at the vertices of the `L × L` square lattice, `L ≥ 2`, at most `b`
-at a vertex, with any set `κ` of states of a site. Let every term be a sum of at most `N` products
-of contractions of the sites with coefficients of at most `J`, and let the number of states with
-height at most `M` be at most `C e^(a M)`. Then there is a unit vector `Φ` on the states with
-heights of at most `⌈log (L + h₀)⌉`, with `‖Ω - Φ‖ ≤ 1/L²`, that is within `1/L`, up to a phase, of
-the normalized vector of a projected entangled pair state on the vertices, with the sites at a
-vertex as its physical space, and with bond dimensions at most `A L^c`. The states of the sites at
-a vertex are labelled in any way by numbers below `|s|^b`, for `|s|` the number of states of a
-site.
+property. Let `Ω` be a ground state of a planar Hamiltonian with the bounds `D` that is invariant
+under a local symmetry, with a gap `Δ` **on the invariant functions** and with the tails `e^(-p M)`,
+`M ≥ m₀`, `p = D.tailPower` (`LGT.LocalCutoff.IsPlanarGroundState`), on sites at the vertices of the
+`L × L` square lattice, `L ≥ 2`, at most `b` at a vertex, with any set `κ` of states of a site. Let
+every term be a sum of at most `N` products of contractions of the sites with coefficients of at
+most `J`, and let the number of states with height at most `M` be at most `C e^(a M)`. Then there is
+a unit vector `Φ` on the states with heights of at most `⌈log (L + h₀)⌉`, with `‖Ω - Φ‖ ≤ 1/L²`,
+that is within `1/L`, up to a phase, of the normalized vector of a projected entangled pair state on
+the vertices, with the sites at a vertex as its physical space, and with bond dimensions at most `A
+L^c`. The states of the sites at a vertex are labelled in any way by numbers below `|s|^b`, for
+`|s|` the number of states of a site.
 
 **The gap `Δ` is a hypothesis.** The constants do not depend on `L`, on the sites, on `κ` or on the
 Hamiltonian. -/
 theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ) {Δ : ℝ}
-    (hΔ : 0 < Δ) (b : ℕ) (C : ℝ) (a : ℕ) :
+    (hΔ : 0 < Δ) (m₀ b : ℕ) (C : ℝ) (a : ℕ) :
     ∃ (h₀ : ℕ) (A c : ℝ), 0 < A ∧ 0 < c ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼]
       [DecidableEq 𝔼] [Nonempty 𝔼] [DecidableEq κ] [Fintype P] {L : ℕ}
       {vtx : 𝔼 → SquareLatticeVertex L L} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
       (∀ v, Fintype.card {e // vtx e = v} ≤ b) →
       IsPlanarHamiltonian D (planePos vtx) T S f u o →
       (∀ p, HasSiteProducts (S p) (T p) J N) →
       (∀ M : ℕ, ((states f M).card : ℝ) ≤ C * Real.exp (a * M)) →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      IsPlanarGroundState D (planePos vtx) T f u 𝒰 Sg D.tailPower m₀ Ω E₀ Δ →
       ∃ Φ : EuclideanSpace ℂ (Config fun _ : 𝔼 ↦ states f (uniformHeight (L + h₀))),
         ‖Φ‖ = 1 ∧
         ‖Ω - boxIncl (boxConfig fun _ : 𝔼 ↦ states f (uniformHeight (L + h₀))) Φ‖ ≤
@@ -256,7 +276,7 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
             (embedVector j Φ) := by
   classical
   have hΔ2 := half_pos hΔ
-  obtain ⟨σ, C_A, C₁, C₂, D₀, N₁, N₂, hσ, hC_A, hD₀, HB⟩ := exists_stateBounds D J N hΔ
+  obtain ⟨σ, C_A, C₁, C₂, D₀, N₁, N₂, hσ, hC_A, hD₀, HB⟩ := exists_stateBounds D J N hΔ m₀
   set J' := max J (D.degree * D.strength) + 1
   set N' := D.degree * N + 1
   have hJ' : 0 ≤ J' := by
@@ -266,6 +286,7 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
     (J := J') (Δ := Δ / 2) (σ := σ) (C_A := C_A) (D₀ := (D₀ : ℝ)) (Ctpl := 24) (C₁ := C₁) (C₂ := C₂)
     (N₁ := N₁) (N₂ := N₂) hR hJ' hΔ2 hσ hC_A (by exact_mod_cast hD₀) le_rfl
   obtain ⟨n₀, hn₀2, HU⟩ := exists_uniform_cutoff D hΔ 200
+    (p := D.tailPower) (by rw [PlanarBounds.tailPower]; omega) m₀
   -- the number of states of a site is at most `W L^a`
   set W : ℝ := max C 1 * (Real.exp 1 * (1 + n₀)) ^ a with hW
   have he1 : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
@@ -277,8 +298,8 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
   set Q : ℝ := (W * (L₁ : ℝ) ^ a) ^ b with hQ
   refine ⟨n₀, max (A₁ * W ^ (b * k)) (max 1 (Q ^ (L₁ * L₁))), c₁ + b * a * k,
     lt_max_of_lt_left (by positivity), by positivity, ?_⟩
-  intro 𝔼 κ P₀ _ _ hne _ _ L vtx T₀ S₀ f u o Ω E₀' hL hb h₀ hprod₀ hcard hΩ₀
-  obtain ⟨m, g, E₀, hS, h, hΩ⟩ := exists_nonempty_terms h₀ hΩ₀
+  intro 𝔼 κ P₀ _ _ hne _ _ L vtx T₀ S₀ f u o W' _ 𝒰 Sg Ω E₀' hL hb h₀ hprod₀ hcard hΩ₀
+  obtain ⟨m, g, E₀, hS, h, hΩ⟩ := hΩ₀.exists_nonempty_terms h₀
   set T := T₀ ∘ g
   set S := S₀ ∘ g
   have hprod : ∀ p, HasSiteProducts (S p) (T p) J N := fun p ↦ hprod₀ (g p)
@@ -293,7 +314,8 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
   have hnR : (2 : ℝ) ≤ n := by rw [hn]; push_cast; linarith
   have hext : extent (rectangularDomain L L) < n :=
     extent_rectangularDomain_lt (by omega) (Nat.le_add_right _ _)
-  obtain ⟨E₁, Φ, hΦ, hgap, hspan, hd, hclose⟩ := HU n (Nat.le_add_left _ _) hne hext.le h hΩ
+  obtain ⟨E₁, Φ, hΦg, hd, hclose⟩ := HU n (Nat.le_add_left _ _) hne hext.le h hΩ
+  have hΦ := hΦg.norm_eq_one
   have hinv : ((n : ℝ) ^ 200)⁻¹ ≤ (n : ℝ)⁻¹ := by
     refine inv_anti₀ (by linarith) ?_
     calc (n : ℝ) = n ^ 1 := (pow_one _).symm
@@ -320,7 +342,8 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
     card_le_of_card_states_le hL (by rw [Fintype.card_coe]; exact hcard _)
   have _ : Nonempty ↥(states f (uniformHeight n)) := Fintype.card_pos_iff.1 hq₁1
   -- the labels that come from the idle factors
-  have hground := isProductTermGroundState_embedVector hb h hS hprod hΔ2 hΦ hgap hspan
+  have hground := isProductTermGroundState_embedVector hb h hS hprod hΔ2 hΦg
+    (fun w a ha ↦ hΩ.symmetry.commute_boxMatrix _ ha) hΩ.symmetry.nonempty hΩ.symmetry.edist_le
   have hrect := rectangleAreaLawState_embedVector (K := ↥(states f (uniformHeight n))) hb Φ
   obtain ⟨π, hπ⟩ := exists_perm_embedVector (X := fun _ : 𝔼 ↦ ↥(states f (uniformHeight n)))
     (renameLabels (rectangleSiteEquiv L L) (padLabel (pos := planePos vtx)
@@ -344,7 +367,7 @@ theorem exists_hasPEPSApproximation_site (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
     at hunit hground hbounds' ⊢
   clear π j
   replace hP' := fun h1 h2 ↦ hP' h1 L hL h2 χ hground hbounds'
-  clear hground hbounds' hbounds hclose hspan hgap hd
+  clear hground hbounds' hbounds hclose hΦg hd
   generalize Fintype.card ↥(states f (uniformHeight n)) = q₁ at *
   have hq₁R : (1 : ℝ) ≤ q₁ := by exact_mod_cast hq₁1
   have hc0 : 0 ≤ c₁ + b * a * k := by positivity
@@ -408,29 +431,31 @@ def HasNearbySitePEPS {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {L b :
     embedVector j χ = z • pepsVector B ∧
     (∀ e, 0 < B.bondDim e) ∧ ∀ e, (B.bondDim e : ℝ) ≤ A * (L : ℝ) ^ c
 
-/-- **Projected entangled pair states near a gapped ground state without a cutoff.** This is
-`LGT.LocalCutoff.exists_hasPEPSApproximation_site` for `Ω` itself: a unit vector within `3/(2 L)` of
-`Ω`, on states with heights of at most `⌈log (L + h₀)⌉`, is a multiple of a projected entangled
-pair state with bond dimensions at most `A L^c`. If every site `e` of `Ω` is in the set `good e`,
-so is that of the vector. **The gap `Δ` is a hypothesis.** -/
-theorem exists_hasNearbySitePEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ) {Δ : ℝ}
-    (hΔ : 0 < Δ) (b : ℕ) (C : ℝ) (a : ℕ) :
+/-- **Projected entangled pair states near a ground state without a cutoff, from a gap on the
+invariant functions.** This is `LGT.LocalCutoff.exists_hasPEPSApproximation_site` for `Ω` itself: a
+unit vector within `3/(2 L)` of `Ω`, on states with heights of at most `⌈log (L + h₀)⌉`, is a
+multiple of a projected entangled pair state with bond dimensions at most `A L^c`. If every site `e`
+of `Ω` is in the set `good e`, so is that of the vector. **The gap `Δ` and the tails
+are hypotheses.** -/
+theorem exists_hasNearbySitePEPS_of_groundState (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ)
+    {Δ : ℝ} (hΔ : 0 < Δ) (m₀ b : ℕ) (C : ℝ) (a : ℕ) :
     ∃ (h₀ : ℕ) (A c : ℝ), 0 < A ∧ 0 < c ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼]
       [DecidableEq 𝔼] [Nonempty 𝔼] [DecidableEq κ] [Fintype P] {L : ℕ}
       {vtx : 𝔼 → SquareLatticeVertex L L} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
       (∀ v, Fintype.card {e // vtx e = v} ≤ b) →
       IsPlanarHamiltonian D (planePos vtx) T S f u o →
       (∀ p, HasSiteProducts (S p) (T p) J N) →
       (∀ M : ℕ, ((states f M).card : ℝ) ≤ C * Real.exp (a * M)) →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      IsPlanarGroundState D (planePos vtx) T f u 𝒰 Sg D.tailPower m₀ Ω E₀ Δ →
       ∀ good : 𝔼 → κ → Prop, (∀ k, Ω k ≠ 0 → ∀ e, good e (k e)) →
       ∀ j : ∀ v, ({e // vtx e = v} → ↥(states f (uniformHeight (L + h₀)))) ↪
           Fin (Fintype.card (states f (uniformHeight (L + h₀))) ^ b),
         HasNearbySitePEPS j good A c (3 / (2 * L)) Ω := by
-  obtain ⟨h₀, A, c, hA, hc, H⟩ := exists_hasPEPSApproximation_site D hR J N hΔ b C a
+  obtain ⟨h₀, A, c, hA, hc, H⟩ := exists_hasPEPSApproximation_site D hR J N hΔ m₀ b C a
   refine ⟨h₀, A, c, hA, hc, ?_⟩
-  intro 𝔼 κ P _ _ hne _ _ L vtx T S f u o Ω E₀ hL hb h hprod hcard hΩ good hgood j
+  intro 𝔼 κ P _ _ hne _ _ L vtx T S f u o W _ 𝒰 Sg Ω E₀ hL hb h hprod hcard hΩ good hgood j
   obtain ⟨Φ, hΦ, hd, hP⟩ := H hL hb h hprod hcard hΩ
   obtain ⟨B, hB1, hB2, hB3, θ, hθ⟩ := hP j
   have hs : Nonempty ↥(states f (uniformHeight (L + h₀))) := by
@@ -465,9 +490,10 @@ theorem exists_hasNearbySitePEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (
     rw [← one_mul ‖embedVector j Φ - _‖, ← hw1, ← norm_smul, norm_sub_rev, smul_sub, hz, smul_smul,
       mul_inv_cancel_left₀ hw0]
   obtain ⟨χ, B', z', h3, h4, h5, h6, h7, -⟩ := exists_invariant_of_near (I := Empty) (γ := Empty)
-    (G := squareLatticeGraph L L) hb j hΩ.norm_eq_one hgood (S := fun i ↦ i.elim) (fun i ↦ i.elim)
-    (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) (Θ := fun i ↦ i.elim) (fun i ↦ i.elim)
+    (G := squareLatticeGraph L L) hb j hΩ.ground.norm_eq_one hgood (S := fun i ↦ i.elim)
+    (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) (Θ := fun i ↦ i.elim)
     (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim)
+    (fun i ↦ i.elim)
     (Φ := Φ) (A := B) (z := z) (δ₁ := 1 / 2 * (L : ℝ)⁻¹) (δ₂ := (L : ℝ)⁻¹) hz' (hd.trans h1) hθ'
     (by linarith)
   refine ⟨χ, B', z', h3, h4.trans h2.le, h5, h6, fun e ↦ ?_, fun e ↦ ?_⟩
@@ -475,6 +501,69 @@ theorem exists_hasNearbySitePEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (
     simpa using hB1 e
   · rw [h7]
     simpa using hB2 e
+
+/-- **Projected entangled pair states near a ground state without a cutoff, from a gap on the
+invariant functions and bounded heights.** The tails of
+`LGT.LocalCutoff.exists_hasNearbySitePEPS_of_groundState` follow from the gap `Δ` on the invariant
+functions if the height of every site is larger than `m₀` with probability at most `1/4`
+(`LGT.LocalCutoff.exists_isPlanarGroundState_of_height_le`). The heights of the vector are at most
+`(K + 1) ⌈log (L + h₀)⌉ + K`, with `K` a function of the bounds, `Δ` and `m₀`.
+
+**The bound of the heights is a hypothesis on `Ω`**, next to the gap. It is not a consequence of
+the gap on the invariant functions. -/
+theorem exists_hasNearbySitePEPS_of_height_le (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ)
+    {Δ : ℝ} (hΔ : 0 < Δ) (m₀ b : ℕ) (C : ℝ) (a : ℕ) :
+    ∃ (K h₀ : ℕ) (A c : ℝ), 0 < A ∧ 0 < c ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼]
+      [DecidableEq 𝔼] [Nonempty 𝔼] [DecidableEq κ] [Fintype P] {L : ℕ}
+      {vtx : 𝔼 → SquareLatticeVertex L L} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
+      (∀ v, Fintype.card {e // vtx e = v} ≤ b) →
+      IsPlanarHamiltonian D (planePos vtx) T S f u o →
+      (∀ p, HasSiteProducts (S p) (T p) J N) →
+      (∀ M : ℕ, ((states f M).card : ℝ) ≤ C * Real.exp (a * M)) →
+      IsPlanarSymmetry D (planePos vtx) T f u 𝒰 Sg →
+      IsGappedGroundStateOn (invariantSubspace f 𝒰) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      (∀ e, ‖cut {k : 𝔼 → κ | m₀ < f (k e)} Ω‖ ^ 2 ≤ 1 / 4) →
+      ∀ good : 𝔼 → κ → Prop, (∀ k, Ω k ≠ 0 → ∀ e, good e (k e)) →
+      ∀ j : ∀ v, ({e // vtx e = v} → ↥(states f ((K + 1) * uniformHeight (L + h₀) + K))) ↪
+          Fin (Fintype.card (states f ((K + 1) * uniformHeight (L + h₀) + K)) ^ b),
+        HasNearbySitePEPS j good A c (3 / (2 * L)) Ω := by
+  obtain ⟨K, m, Hm⟩ := exists_isPlanarGroundState_of_height_le D hΔ m₀ D.tailPower
+  obtain ⟨h₀, A, c, hA, hc, H⟩ := exists_hasNearbySitePEPS_of_groundState (D.coarsen K) hR J N hΔ
+    m b (C * Real.exp (a * K)) (a * (K + 1))
+  refine ⟨K, h₀, A, c, hA, hc, ?_⟩
+  intro 𝔼 κ P _ _ _ _ _ L vtx T S f u o W _ 𝒰 Sg Ω E₀ hL hb h hprod hcard hU hΩ h0 good hgood
+  rw [← states_div]
+  refine H hL hb (h.coarsen K) hprod (fun M ↦ ?_) (Hm h hU hΩ h0) good hgood
+  rw [states_div]
+  refine (hcard _).trans (le_of_eq ?_)
+  rw [mul_assoc, ← Real.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- **Projected entangled pair states near a gapped ground state without a cutoff.** This is
+`LGT.LocalCutoff.exists_hasNearbySitePEPS_of_groundState` for a normalized ground state with a gap
+`Δ` on all states, for which the tails are a theorem. **The gap `Δ` is a hypothesis.** -/
+theorem exists_hasNearbySitePEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ) {Δ : ℝ}
+    (hΔ : 0 < Δ) (b : ℕ) (C : ℝ) (a : ℕ) :
+    ∃ (h₀ : ℕ) (A c : ℝ), 0 < A ∧ 0 < c ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼]
+      [DecidableEq 𝔼] [Nonempty 𝔼] [DecidableEq κ] [Fintype P] {L : ℕ}
+      {vtx : 𝔼 → SquareLatticeVertex L L} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, 2 ≤ L →
+      (∀ v, Fintype.card {e // vtx e = v} ≤ b) →
+      IsPlanarHamiltonian D (planePos vtx) T S f u o →
+      (∀ p, HasSiteProducts (S p) (T p) J N) →
+      (∀ M : ℕ, ((states f M).card : ℝ) ≤ C * Real.exp (a * M)) →
+      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      ∀ good : 𝔼 → κ → Prop, (∀ k, Ω k ≠ 0 → ∀ e, good e (k e)) →
+      ∀ j : ∀ v, ({e // vtx e = v} → ↥(states f (uniformHeight (L + h₀)))) ↪
+          Fin (Fintype.card (states f (uniformHeight (L + h₀))) ^ b),
+        HasNearbySitePEPS j good A c (3 / (2 * L)) Ω := by
+  obtain ⟨m, Hm⟩ := exists_isPlanarGroundState D D.tailPower
+  obtain ⟨h₀, A, c, hA, hc, H⟩ := exists_hasNearbySitePEPS_of_groundState D hR J N hΔ m b C a
+  exact ⟨h₀, A, c, hA, hc, fun hL hb h hprod hcard hΩ ↦ H hL hb h hprod hcard (Hm h hΔ.le hΩ)⟩
 
 theorem HasNearbySitePEPS.mono {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {L b : ℕ}
     {vtx : 𝔼 → SquareLatticeVertex L L} {s : Finset κ}

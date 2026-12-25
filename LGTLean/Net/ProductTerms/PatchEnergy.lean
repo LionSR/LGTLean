@@ -151,8 +151,8 @@ theorem card_crossingTerms_rangeNestedPatch_le (Λ : Finset (ℤ × ℤ)) (R : �
 open Classical in
 /-- **The energy of the optimal invariant filters on nested squares** is at most `E₀ + C κ²` with
 `C = patchEnergyConstant R N J`, for a Hamiltonian of range `R` in the plane whose terms across a
-cut are sums of at most `N²` products with the bound `J`, and an eigenvector with the eigenvalue `E₀`.
-Neither the number `q` of states of a site nor the on-site terms enter. No gap is used. -/
+cut are sums of at most `N²` products with the bound `J`, and an eigenvector with the eigenvalue
+`E₀`. Neither the number `q` of states of a site nor the on-site terms enter. No gap is used. -/
 theorem rangeNestedPatch_minimizer_energy_le {Λ : Finset (ℤ × ℤ)} {q R N : ℕ} {J E₀ : ℝ}
     (H : PlaneInteraction Λ q R)
     (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) H.term (fun X ↦ X.val) J N) (hR : 1 ≤ R)

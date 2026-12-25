@@ -9,10 +9,12 @@ import LGTLean.States.PlanarAmplification
 /-!
 # One cutoff for all links of a finite region
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
-(`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite region of the plane of extension at
-most `n`. Cut the height of **every** link at `⌈log n⌉`. The Hamiltonian that remains has a unique
-ground state `Φ`, with a gap of at least `Δ/2`, and `‖Ω - Φ‖ ≤ n^{-s}`, for every power `s` and
+Let `Ω` be an invariant ground state, with a gap `Δ` on the functions that are invariant under a
+local symmetry and with exponential tails of the heights (`LGT.LocalCutoff.IsPlanarGroundState`), of
+a planar Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite region of the
+plane of extension at most `n`. Cut the height of **every** link at `⌈log n⌉`. The Hamiltonian that
+remains has an invariant ground state `Φ`, with a gap of at least `Δ/2` on the invariant functions,
+and `‖Ω - Φ‖ ≤ n^{-s}`, for every power `s` and
 `n ≥ n₀(s)`. The entropies of `Φ` and of the normalized restriction of `Ω` to any larger box differ
 by at most `n^{-s}` on **every** set of links, and so do the mutual informations
 (`LGT.LocalCutoff.exists_uniform_cutoff`).
@@ -54,27 +56,29 @@ theorem exists_le_uniformHeight (M₀ : ℕ) :
   have h2 := (Real.le_log_iff_exp_le ((Real.exp_pos _).trans_le h1)).2 h1
   exact_mod_cast h2.trans (log_le_uniformHeight n)
 
-/-- **One cutoff for all links.** For all bounds `D`, every gap `Δ > 0` and every power `s` there is
-`n₀` with the following property. Let `Ω` be a normalized ground state with a gap `Δ` on all states
-of a planar Hamiltonian with the bounds `D`, on links in a finite region of extension at most `n`,
-`n ≥ n₀`. The Hamiltonian with the height of every link cut off at `⌈log n⌉` has a unique ground
-state `Φ`, with a gap of at least `Δ / 2`, and `‖Ω - Φ‖ ≤ n^{-s}`. For every set `B` of links and
-every box `s'` that contains the cutoff, the entropy on `B` of the normalized restriction of `Ω` to
-`s'` differs from the entropy on `B` of `Φ` by at most `n^{-s}`, and so does the mutual information
-`I(B : J)`, for every set `J` of links disjoint from `B`. **The gap `Δ` is a hypothesis.** -/
-theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
-    ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-      [DecidableEq κ] [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
+/-- **One cutoff for all links.** For all bounds `D`, every gap `Δ > 0`, every power `s` and all
+numbers `p ≥ 2 (s + a + 3) + 3` and `m` there is `n₀` with the following property. Let `Ω` be a
+ground state of a planar Hamiltonian with the bounds `D`, on links in a finite region of extension
+at most `n`, `n ≥ n₀`, that is invariant under a local symmetry, with the gap `Δ` on the invariant
+functions and with the tails `e^{-p M}`, `M ≥ m` (`LGT.LocalCutoff.IsPlanarGroundState`). The
+Hamiltonian with the height of every link cut off at `⌈log n⌉` has an invariant ground state `Φ`,
+with a gap of at least `Δ / 2` on the invariant functions, and `‖Ω - Φ‖ ≤ n^{-s}`. For every set `B`
+of links and every box `s'` that contains the cutoff, the entropy on `B` of the normalized
+restriction of `Ω` to `s'` differs from the entropy on `B` of `Φ` by at most `n^{-s}`, and so does
+the mutual information `I(B : J)`, for every set `J` of links disjoint from `B`. **The gap `Δ` is a
+hypothesis.** -/
+theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) {p : ℕ}
+    (hp : 2 * (s + D.a + 3) + 3 ≤ p) (m : ℕ) :
+    ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P W : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [DecidableEq κ] [Fintype P] [Fintype W] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
       {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
-      {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+      {o : κ} {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → extent Λ ≤ n → IsPlanarHamiltonian D pos T S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      ∀ hΩ : IsPlanarGroundState D pos T f u 𝒰 Sg p m Ω E₀ Δ,
         ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (Config fun _ : 𝔼 ↦ states f (uniformHeight n))),
-        ‖Φ‖ = 1 ∧
-        IsGapped (boxMatrix (boxConfig fun _ : 𝔼 ↦ states f (uniformHeight n))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ (Δ / 2) ∧
-        groundSpace (boxMatrix (boxConfig fun _ : 𝔼 ↦ states f (uniformHeight n))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ = Submodule.span ℂ {Φ} ∧
+        IsInvariantGroundState (hΩ.symmetry.boxSymmetry fun _ ↦ uniformHeight n)
+          (boxMatrix (boxConfig fun _ : 𝔼 ↦ states f (uniformHeight n))
+            (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E₁ (Δ / 2) ∧
         ‖Ω - boxIncl (boxConfig fun _ : 𝔼 ↦ states f (uniformHeight n)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ ∧
         ∀ (B : Finset 𝔼) (s' : 𝔼 → Finset κ), (∀ e, states f (uniformHeight n) ⊆ s' e) →
             |regionEntropy (boxState Ω s') B - regionEntropy Φ B| ≤ ((n : ℝ) ^ s)⁻¹ ∧
@@ -83,9 +87,7 @@ theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : 
                 ((n : ℝ) ^ s)⁻¹ := by
   -- the distance `n^{-2 (s + a + 3)}`
   set σ : ℕ := 2 * (s + D.a + 3) with hσ
-  obtain ⟨M₀, hM₀⟩ := exists_norm_cut_height_le_of_gap D.tendsto_growth 0 D.τ_nonneg D.n
-    ((σ + 3 : ℕ) : ℝ)
-  obtain ⟨n₂, hn₂1, hn₂⟩ := exists_le_uniformHeight M₀
+  obtain ⟨n₂, hn₂1, hn₂⟩ := exists_le_uniformHeight m
   have hτ := D.τ_nonneg
   set Y : ℝ := 2 + 4 * (D.n * D.τ) / Δ with hY
   have hY2 : 2 ≤ Y := by
@@ -97,7 +99,7 @@ theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : 
   have hC0 : 0 ≤ transferConst D.a := by linarith
   obtain ⟨n₃, hn₃⟩ := exists_nat_ge (max (9 * (D.b : ℝ) * Y) (transferConst D.a * 8 * (1 + K)))
   refine ⟨max n₂ (max n₃ 2), (le_max_right _ _).trans (le_max_right _ _),
-    fun n hn 𝔼 κ P _ _ _ _ Λ pos T S f u o Ω E₀ hne hext h hΩ ↦ ?_⟩
+    fun n hn 𝔼 κ P W _ _ _ _ _ Λ pos T S f u o 𝒰 Sg Ω E₀ hne hext h hΩ ↦ ?_⟩
   simp only [max_le_iff] at hn
   obtain ⟨hn2, hn3, hn4⟩ := hn
   have hN2 : (2 : ℝ) ≤ n := by exact_mod_cast hn4
@@ -121,8 +123,10 @@ theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : 
   -- the tails of the links
   have hlink (e : 𝔼) (j : ℕ) : ‖cut {k : 𝔼 → κ | H + j < f (k e)} Ω‖ ≤
       ((n : ℝ) ^ (σ + 3))⁻¹ * Real.exp (-(j / 4 : ℝ)) := by
-    refine (hM₀ h.toIsLocalInteraction h.growth_le (fun e ↦ (h.energy_vacuum e).le) hΔ.le hΩ e _
-      ((hn₂ n hn2).trans (Nat.le_add_right _ _))).trans ?_
+    have hσp : ((σ + 3 : ℕ) : ℝ) ≤ p := by exact_mod_cast hp
+    refine (hΩ.norm_cut_le e _ ((hn₂ n hn2).trans (Nat.le_add_right _ _))).trans
+      (le_trans (Real.exp_le_exp.2 (neg_le_neg
+        (mul_le_mul_of_nonneg_right hσp (Nat.cast_nonneg (H + j))))) ?_)
     have h2 : Real.exp (-(((σ + 3 : ℕ) : ℝ) * Real.log n)) = ((n : ℝ) ^ (σ + 3))⁻¹ := by
       rw [Real.exp_neg, Real.exp_natCast_mul, Real.exp_log hN0]
     rw [← h2, ← Real.exp_add, Real.exp_le_exp]
@@ -159,17 +163,11 @@ theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : 
     rw [← h1, hY]
     ring
   have hpos : 0 ≤ 4 * (D.n * D.τ * w) / Δ := by positivity
-  have hT : IsSelfAdjoint (∑ p, T p) :=
-    isSelfAdjoint_sum (R := ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) _ fun p _ ↦ h.isSelfAdjoint p
-  obtain ⟨E₁, Φ, -, hΦ, hgap, hspan, hd⟩ := exists_isGapped_boxMatrix_of_tails (R := 0)
-    (f := f) (M := fun _ ↦ H)
-    (by rw [add_zero]; exact hT) h.mem h.norm_le hτ h.card_le
-    (fun ψ ↦ by simp) hΔ (by rw [add_zero]; exact hΩ) hsum (by linarith)
-    (by rw [← div_le_one hΔ]; linarith) (boxConfig fun _ : 𝔼 ↦ states f H)
-    (h.range_boxConfig_states _)
-  rw [add_zero] at hgap hspan
+  obtain ⟨E₁, Φ, hΦg, hd⟩ := hΩ.symmetry.exists_isInvariantGroundState_of_tails h hΔ hΩ.ground
+    (M := fun _ ↦ H) hsum (by linarith) (by rw [← div_le_one hΔ]; linarith)
+  have hΦ := hΦg.norm_eq_one
   replace hd := hd.trans hsplit.symm.le
-  refine ⟨E₁, Φ, hΦ, hgap, hspan, hd.trans ?_, fun B s' hs' ↦ ?_⟩
+  refine ⟨E₁, Φ, hΦg, hd.trans ?_, fun B s' hs' ↦ ?_⟩
   · exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hN1 (by omega))
   have htailB (j : ℕ) : ‖cut {k : 𝔼 → κ | ∃ e ∈ B, H + j < f (k e)} Ω‖ ≤
       δ / 2 * Real.exp (-(j / 4 : ℝ)) := by
@@ -221,10 +219,11 @@ theorem exists_uniform_cutoff (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : 
         exact (le_max_right _ _).trans hn₃'
       _ = _ := one_mul _
   have hM : ∀ e ∈ B, ∀ l ∈ states f H, f l ≤ H := fun e _ l hl ↦ h.mem_states.1 hl
-  exact ⟨(abs_regionEntropy_boxState_sub_le (M := fun _ ↦ H) hΩ.norm_eq_one hΦ hd hhalf B hM
+  exact ⟨(abs_regionEntropy_boxState_sub_le (M := fun _ ↦ H) hΩ.ground.norm_eq_one hΦ hd hhalf B hM
       htailB hD0 hs' hdim).trans (hfin (by norm_num) (by norm_num)),
-    fun J hBJ ↦ (abs_regionMutualInformation_boxState_sub_le (M := fun _ ↦ H) hΩ.norm_eq_one hΦ hd
-      hhalf hBJ hM htailB hD0 hs' hdim).trans (hfin (by norm_num) le_rfl)⟩
+    fun J hBJ ↦ (abs_regionMutualInformation_boxState_sub_le (M := fun _ ↦ H)
+      hΩ.ground.norm_eq_one hΦ hd hhalf hBJ hM htailB hD0 hs' hdim).trans
+        (hfin (by norm_num) le_rfl)⟩
 
 end LocalCutoff
 

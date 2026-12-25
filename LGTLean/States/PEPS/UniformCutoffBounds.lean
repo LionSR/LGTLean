@@ -10,10 +10,11 @@ import LGTLean.States.UniformCutoff
 /-!
 # The bounds on the ground state with one cutoff for all links
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
-(`LGT.LocalCutoff.IsPlanarHamiltonian`) whose terms are sums of at most `N` products, on links in a
-finite connected region of extension less than `n`. A unit vector `Φ` on finitely many states of
-the links whose entropies are within `n^{-200}` of those of `Ω` satisfies
+Let `Ω` be an invariant ground state, with a gap `Δ` on the functions that are invariant under a
+local symmetry and with exponential tails (`LGT.LocalCutoff.IsPlanarGroundState`), of a planar
+Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`) whose terms are sums of at most `N` products, on
+links in a finite connected region of extension less than `n`. A unit vector `Φ` on finitely many
+states of the links whose entropies are within `n^{-200}` of those of `Ω` satisfies
 `LGT.ProductTerms.StateBounds`: bounds of the site entropies, the area law, and the collar and
 amplification bounds for the set of all sites. **The constants do not depend on `n`, on the region
 or on the number of states** (`LGT.LocalCutoff.exists_stateBounds`). The ground state of the
@@ -39,22 +40,25 @@ namespace LGT
 namespace LocalCutoff
 
 /-- **The bounds of the ground state without a cutoff, for a vector with a cutoff.** For all bounds
-`D`, `J`, `N` and every `Δ > 0` there are constants with the following property. Let `Ω` be a
-normalized ground state with a gap `Δ` on all states of a planar Hamiltonian with the bounds `D`, on
-links with positions in a finite connected region `Λ` of extension less than `n`, and let every term
-be a sum of at most `N` products of contractions of the links with coefficients of at most `J`. Let
-`Φ` be a unit vector on finite sets `s` of states of the links, within `1/2` of `Ω`, such that the
-entropies and the mutual informations of the links of `Φ` and of the normalized restriction of `Ω`
-to every box that contains `s` differ by at most `n^{-200}`. Then `Φ`, as a vector on the sites of
-`Λ`, satisfies `LGT.ProductTerms.StateBounds` with these constants. **The gap is a hypothesis.** -/
-theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) :
-    ∃ (σ C_A C₁ C₂ : ℝ) (D₀ N₁ N₂ : ℕ), 0 ≤ σ ∧ 0 ≤ C_A ∧ 1 ≤ D₀ ∧
+`D`, `J`, `N`, `m` and every `Δ > 0` there are constants with the following property. Let `Ω` be an
+invariant ground state, with a gap `Δ` on the functions that are invariant under a local symmetry
+and with the tails `e^{-p M}`, `M ≥ m`, `p = D.tailPower`, of a planar Hamiltonian with the bounds
+`D`, on links with positions in a finite connected region `Λ` of extension less than `n`, and let
+every term be a sum of at most `N` products of contractions of the links with coefficients of at
+most `J`. Let `Φ` be a unit vector on finite sets `s` of states of the links, within `1/2` of `Ω`,
+such that the entropies and the mutual informations of the links of `Φ` and of the normalized
+restriction of `Ω` to every box that contains `s` differ by at most `n^{-200}`. Then `Φ`, as a
+vector on the sites of `Λ`, satisfies `LGT.ProductTerms.StateBounds` with these constants. **The gap
+is a hypothesis.** -/
+theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (hΔ : 0 < Δ)
+    (m : ℕ) : ∃ (σ C_A C₁ C₂ : ℝ) (D₀ N₁ N₂ : ℕ), 0 ≤ σ ∧ 0 ≤ C_A ∧ 1 ≤ D₀ ∧
       ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
         {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-        {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+        {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+        {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
         Nonempty 𝔼 → (planeDomainGraph Λ).Preconnected → (∀ p, (S p).Nonempty) →
         IsPlanarHamiltonian D pos T S f u o → (∀ p, HasSiteProducts (S p) (T p) J N) →
-        FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+        IsPlanarGroundState D pos T f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
         ∀ n : ℕ, extent Λ < n → ∀ (s : 𝔼 → Finset κ) (Φ : EuclideanSpace ℂ (Config fun e ↦ s e)),
           ‖Φ‖ = 1 → ‖Ω - boxIncl (boxConfig s) Φ‖ ≤ 1 / 2 →
           (∀ (B : Finset 𝔼) (s' : 𝔼 → Finset κ), (∀ e, s e ⊆ s' e) →
@@ -64,10 +68,9 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
                 ((n : ℝ) ^ 200)⁻¹) →
           StateBounds σ C_A D₀ 24 C₁ C₂ N₁ N₂ (groupVector pos Φ) := by
   classical
-  obtain ⟨C₀, e₀, hC₀, h0, h1, HI⟩ := exists_configEntropy_le_rpow D J N hΔ
-  obtain ⟨CA, hCA, HA⟩ := exists_configEntropy_le D J N hΔ
+  obtain ⟨C₀, e₀, hC₀, h0, h1, HI⟩ := exists_configEntropy_le_rpow_of_groundState D J N hΔ m
+  obtain ⟨CA, hCA, HA⟩ := exists_configEntropy_le_of_groundState D J N hΔ m
   obtain ⟨-, -, hℓ, hℓ1, -⟩ := Scan.BootstrapParameters.parameter_bounds h0 h1
-  obtain ⟨m, Hm⟩ := exists_isPlanarGroundState D D.tailPower
   obtain ⟨M₁, H₁⟩ := exists_roughScanBound D hΔ m h0 h1
   obtain ⟨M₂, H₂⟩ := exists_sharpScanBound D hΔ m
   obtain ⟨M₃, H₃⟩ := exists_amplification D hΔ m 4
@@ -77,8 +80,8 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
   have hD₀ : 1 ≤ 2 * D.R + 11 := by omega
   refine ⟨4 * C₀ + 1, 4 * CA + 1, 3, 2, 2 * D.R + 11, max (M₂ (Cb * coverConstant)) 1, max M₃ 1,
     by positivity, by positivity, hD₀, ?_⟩
-  intro 𝔼 κ P _ _ _ _ Λ pos T S f u o Ω E₀ hne hΛ hS h hprod hΩ n hn s Φ hΦ hd hclose
-  have hΩ1 := hΩ.norm_eq_one
+  intro 𝔼 κ P _ _ _ _ Λ pos T S f u o W _ 𝒰 Sg Ω E₀ hne hΛ hS h hprod hΩ n hn s Φ hΦ hd hclose
+  have hΩ1 := hΩ.ground.norm_eq_one
   have hn1 : 1 ≤ n := by omega
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hle1 : ((n : ℝ) ^ 200)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hnR)
@@ -122,10 +125,10 @@ theorem exists_stateBounds (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ} (h�
   have hcol : CollarBound Ψ Finset.univ ((2 * D.R + 11 : ℕ) : ℝ) 24 2 (M₂ (Cb * coverConstant)) :=
     collarBound_of_sharpScanBound hunit hD₀ le_rfl hCb
       (hboot Λ _ Ψ hunit hsite _ _ hD₀ (hbox _)
-        (H₁ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _))
-      (H₂ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _)
+        (H₁ hne hΛ hS h hΩ s' hsuff hcut _))
+      (H₂ hne hΛ hS h hΩ s' hsuff hcut _)
   have hamp : Amplification Ψ Finset.univ 4 1 M₃ :=
-    H₃ hne hΛ hS h (Hm h hΔ.le hΩ) s' hsuff hcut _
+    H₃ hne hΛ hS h hΩ s' hsuff hcut _
   -- the powers of the scale
   have hpow1 {m : ℕ} (hm : 1 ≤ m) :
       (1 : ℝ) ≤ (m : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) :=
