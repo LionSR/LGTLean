@@ -121,6 +121,7 @@ import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
+import LGTLean.Gauge.Sublattice
 import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
@@ -363,6 +364,7 @@ import LGTLean.Reduction.FeshbachDiagonal
 import LGTLean.Reduction.FeshbachFourth
 import LGTLean.Reduction.FeshbachFourthConverse
 import LGTLean.Reduction.FeshbachFourthDiagonal
+import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSpread
 import LGTLean.Reduction.FluxTail

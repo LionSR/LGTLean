@@ -1,0 +1,319 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.InfiniteVolumeGroundState
+
+/-!
+# The ground state of a finite volume inside the infinite system
+
+On an infinite set `E` of links let the configurations be the functions `l : E → B` of finite
+support, and let
+
+`H_F = Σ_e φ(l_e) - c Σ_{k ∈ F} (T_{w_k} + T_{-w_k})`, `(T_w ψ)(l) = ψ(l + w)`,
+
+for a finite set `F` of terms, with `φ ≥ 0` and `φ(0) = 0`
+(`LGT.FluxTail.IsFinsuppFluxSystem`). Let `Y` be a finite set of links that contains the supports of
+the shifts `w_k`, `k ∈ F`. The same formula with the links of `Y` only is the Hamiltonian of a
+finite system on `ℓ²(Y → B)` (`LGT.FluxTail.IsFluxSystem`). This file proves that a normalized
+ground state of the finite system, extended by zero to the configurations with a flux outside `Y`,
+is a normalized ground state of `H_F` on `ℓ²(E →₀ B)`
+(`LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState`): the links outside `Y` carry no flux, and
+fluxes there cost energy and lower nothing.
+
+*The argument.* That the extension is an eigenvector is a computation. For the lower bound of the
+energy of a state `y` of finite support the links outside `Y` are fixed: for every configuration of
+their fluxes `y` is a state of the finite system, up to the electric energy outside `Y`, which is
+not negative (`LGT.FluxTail.IsFluxSystem.groundEnergy_mul_le_block`).
+
+The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
+
+## Main definitions
+
+* `LGT.FluxTail.extendZero` — the extension by zero of a function in `ℓ²`.
+* `LGT.FluxTail.extendLinks` — the extension by zero of a configuration on finitely many links.
+* `LGT.FluxTail.IsFinsuppFluxSystem` — the Hamiltonians on configurations of finite support.
+
+## Main results
+
+* `LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState` — **the ground state of a finite volume**.
+-/
+
+open scoped ComplexConjugate lp
+
+noncomputable section
+
+namespace LGT
+
+namespace FluxTail
+
+open Finset
+
+/-! ### Extension by zero -/
+
+section Extend
+
+variable {X X' : Type*} {j : X → X'} (hj : Function.Injective j)
+
+/-- **The extension by zero** of `ψ ∈ ℓ²(X)` along an injective map `j : X → X'`. -/
+def extendZero (ψ : ℓ²(X, ℂ)) : ℓ²(X', ℂ) :=
+  ⟨Function.extend j ψ 0, by
+    refine memℓp_two_iff.2 ?_
+    have h1 : Function.extend j (fun x ↦ ‖ψ x‖ ^ 2) 0 =
+        fun x' ↦ ‖Function.extend j ψ 0 x'‖ ^ 2 := funext fun x' ↦ by
+      by_cases h : ∃ x, j x = x'
+      · obtain ⟨x, rfl⟩ := h
+        rw [hj.extend_apply, hj.extend_apply]
+      · rw [Function.extend_apply' _ _ _ h, Function.extend_apply' _ _ _ h]
+        simp
+    rw [← h1]
+    refine (Function.Injective.summable_iff hj (f := Function.extend j (fun x ↦ ‖ψ x‖ ^ 2) 0)
+      fun x' hx' ↦ Function.extend_apply' _ _ _ hx').1 ?_
+    rw [Function.extend_comp hj]
+    exact summable_norm_sq ψ⟩
+
+@[simp]
+theorem extendZero_apply (ψ : ℓ²(X, ℂ)) (x : X) : extendZero hj ψ (j x) = ψ x :=
+  hj.extend_apply _ _ _
+
+theorem extendZero_of_notMem (ψ : ℓ²(X, ℂ)) {x' : X'} (h : x' ∉ Set.range j) :
+    extendZero hj ψ x' = 0 :=
+  Function.extend_apply' _ _ _ h
+
+/-- Mean values of diagonal operators in the extension by zero. -/
+theorem tsum_mul_norm_extendZero_sq (G : X' → ℝ) (ψ : ℓ²(X, ℂ)) :
+    ∑' x', G x' * ‖extendZero hj ψ x'‖ ^ 2 = ∑' x, G (j x) * ‖ψ x‖ ^ 2 := by
+  rw [← hj.tsum_eq (f := fun x' ↦ G x' * ‖extendZero hj ψ x'‖ ^ 2) fun x' hx' ↦ by
+    by_contra h
+    exact hx' (by simp [extendZero_of_notMem hj ψ h])]
+  exact tsum_congr fun x ↦ by rw [extendZero_apply]
+
+theorem norm_extendZero (ψ : ℓ²(X, ℂ)) : ‖extendZero hj ψ‖ = ‖ψ‖ := by
+  have h1 := tsum_mul_norm_extendZero_sq hj (fun _ ↦ 1) ψ
+  simp only [one_mul, tsum_norm_sq] at h1
+  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h1
+
+/-- The weight of a set of configurations in the extension by zero. -/
+theorem norm_cut_extendZero_sq (S : Set X') (ψ : ℓ²(X, ℂ)) :
+    ‖cut S (extendZero hj ψ)‖ ^ 2 = ∑' x, (j ⁻¹' S).indicator (fun x ↦ ‖ψ x‖ ^ 2) x := by
+  rw [norm_cut_sq]
+  have h1 := tsum_mul_norm_extendZero_sq hj (S.indicator 1) ψ
+  refine Eq.trans (tsum_congr fun x' ↦ ?_) (h1.trans (tsum_congr fun x ↦ ?_))
+  · by_cases h : x' ∈ S <;> simp [h]
+  · by_cases h : j x ∈ S <;> simp [h]
+
+end Extend
+
+/-! ### Configurations on finitely many links -/
+
+section Links
+
+variable {E B : Type*} [AddCommGroup B] [DecidableEq E]
+
+/-- **The extension of a configuration by zero**: the fluxes on the links of the finite set `Y`,
+and no flux elsewhere. -/
+def extendLinks (Y : Finset E) : (Y → B) →+ (E →₀ B) where
+  toFun l := Finsupp.onFinset Y (fun e ↦ if h : e ∈ Y then l ⟨e, h⟩ else 0) fun e he ↦ by
+    by_contra h
+    exact he (dite_eq_right h)
+  map_zero' := Finsupp.ext fun e ↦ by simp
+  map_add' l l' := Finsupp.ext fun e ↦ by
+    by_cases h : e ∈ Y <;> simp [h]
+
+theorem extendLinks_apply {Y : Finset E} (l : Y → B) {e : E} (h : e ∈ Y) :
+    extendLinks Y l e = l ⟨e, h⟩ :=
+  dite_eq_left h
+
+@[simp]
+theorem extendLinks_coe {Y : Finset E} (l : Y → B) (e : Y) : extendLinks Y l e = l e :=
+  dite_eq_left e.2
+
+theorem extendLinks_of_notMem {Y : Finset E} (l : Y → B) {e : E} (h : e ∉ Y) :
+    extendLinks Y l e = 0 :=
+  dite_eq_right h
+
+theorem injective_extendLinks (Y : Finset E) :
+    Function.Injective (extendLinks Y : (Y → B) → E →₀ B) := fun l l' h ↦ funext fun e ↦ by
+  rw [← extendLinks_coe l, h, extendLinks_coe]
+
+/-- The extensions are the configurations with support in `Y`. -/
+theorem extendLinks_restrict {Y : Finset E} {x : E →₀ B} (h : x.support ⊆ Y) :
+    extendLinks Y (fun e : Y ↦ x e) = x := Finsupp.ext fun e ↦ by
+  by_cases he : e ∈ Y
+  · rw [extendLinks_apply _ he]
+  · rw [extendLinks_of_notMem _ he, Finsupp.notMem_support_iff.1 fun h' ↦ he (h h')]
+
+theorem mem_range_extendLinks {Y : Finset E} {x : E →₀ B} :
+    x ∈ Set.range (extendLinks Y : (Y → B) → E →₀ B) ↔ x.support ⊆ Y := by
+  refine ⟨?_, fun h ↦ ⟨_, extendLinks_restrict h⟩⟩
+  rintro ⟨l, rfl⟩ e he
+  by_contra h
+  exact Finsupp.mem_support_iff.1 he (extendLinks_of_notMem l h)
+
+theorem sum_extendLinks {Y : Finset E} (l : Y → B) {φ : B → ℝ} (hφ : φ 0 = 0) :
+    ((extendLinks Y l).sum fun _ b ↦ φ b) = ∑ e, φ (l e) := by
+  rw [Finsupp.sum_of_support_subset _ (mem_range_extendLinks.1 ⟨l, rfl⟩) _ fun _ _ ↦ hφ,
+    ← Finset.sum_coe_sort Y]
+  exact Finset.sum_congr rfl fun e _ ↦ by rw [extendLinks_coe]
+
+end Links
+
+/-! ### The Hamiltonian of a finite volume -/
+
+/-- **The Hamiltonian `Σ_e φ(l_e) - c Σ_k (T_{w_k} + T_{-w_k})`** on the functions of the
+configurations `l : E → B` of finite support, the diagonal term and the terms `k`, of which there
+may be infinitely many. For finitely many links and terms this is
+`LGT.FluxTail.IsFluxSystem`. -/
+structure IsFinsuppFluxSystem {B E K : Type*} [AddCommGroup B] (𝓗 : HopData (E →₀ B) K) (φ : B → ℝ)
+    (c : ℝ) (w : K → E →₀ B) : Prop where
+  diag : ∀ l, 𝓗.diag l = l.sum fun _ b ↦ φ b
+  perm : ∀ k l, 𝓗.perm k l = l + w k
+  coeff : ∀ k l, 𝓗.coeff k l = ((-c : ℝ) : ℂ)
+
+namespace IsFinsuppFluxSystem
+
+variable {B E K : Type*} [AddCommGroup B] {𝓗 : HopData (E →₀ B) K} {φ : B → ℝ} {c : ℝ}
+  {w : K → E →₀ B} (h : IsFinsuppFluxSystem 𝓗 φ c w) {F : Finset K} {Y : Finset E}
+
+include h
+
+/-- The action of a term. -/
+theorem hop_apply (k : K) (ψ : ℓ²(E →₀ B, ℂ)) (x : E →₀ B) :
+    hop 𝓗 k ψ x = ((-c : ℝ) : ℂ) * (ψ (x + w k) + ψ (x - w k)) := by
+  have h1 : (𝓗.perm k).symm x = x - w k := by
+    rw [Equiv.symm_apply_eq, h.perm, sub_add_cancel]
+  rw [FluxTail.hop_apply, h.coeff, h.coeff, h.perm, h1, Complex.conj_ofReal, mul_add]
+
+/-- The mean value of a term `-c (T_w + T_{-w})` in a state is `-2 c Re ⟨y, T_w y⟩`. -/
+theorem re_inner_hop (k : K) (y : ℓ²(E →₀ B, ℂ)) :
+    (inner ℂ y (hop 𝓗 k y)).re = -(2 * c * (∑' x, conj (y x) * y (x + w k)).re) := by
+  have h1 : inner ℂ y (hopOp (𝓗.coeff k) (𝓗.norm_coeff_le k) (𝓗.perm k) y) =
+      ((-c : ℝ) : ℂ) * ∑' x, conj (y x) * y (x + w k) := by
+    rw [lp.inner_eq_tsum, ← tsum_mul_left]
+    refine tsum_congr fun x ↦ ?_
+    rw [RCLike.inner_apply', hopOp_apply, h.coeff, h.perm]
+    ring
+  rw [hop, add_apply, inner_add_right, ContinuousLinearMap.adjoint_inner_right,
+    ← inner_conj_symm (hopOp _ _ _ y), Complex.add_re, Complex.conj_re, h1, Complex.re_ofReal_mul]
+  ring
+
+variable {𝓗₁ : HopData (Y → B) F} (h₁ : IsFluxSystem 𝓗₁ φ c fun (k : F) (e : Y) ↦ w k e)
+  (hY : ∀ k ∈ F, (w k).support ⊆ Y)
+
+include h h₁ hY
+
+/-- **The energy of the finite system is a lower bound** of the energy of `H_F` in every state of
+finite support on the infinite set of links. -/
+theorem groundEnergy_mul_norm_sq_le (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 0)
+    {y : ℓ²(E →₀ B, ℂ)} (hy : y ∈ trialStates (Set.univ : Set (E →₀ B))) :
+    𝓗₁.groundEnergy Set.univ * ‖y‖ ^ 2 ≤ energy 𝓗.diag (∑ k ∈ F, hop 𝓗 k) y := by
+  have hj : Function.Injective (DFunLike.coe : (E →₀ B) → E → B) := DFunLike.coe_injective
+  set y' : (E → B) → ℂ := Function.extend DFunLike.coe y 0 with hy'
+  have hy1 : ∀ x : E →₀ B, y' x = y x := fun x ↦ hj.extend_apply _ _ x
+  have hy2 : ∀ l : E → B, l ∉ Set.range (DFunLike.coe : (E →₀ B) → E → B) → y' l = 0 :=
+    fun l hl ↦ Function.extend_apply' _ _ _ hl
+  have hfin : (Function.support y').Finite := by
+    refine (hy.1.image DFunLike.coe).subset fun l hl ↦ ?_
+    by_contra hl'
+    by_cases hr : l ∈ Set.range (DFunLike.coe : (E →₀ B) → E → B)
+    · obtain ⟨x, rfl⟩ := hr
+      exact hl' ⟨x, by rwa [Function.mem_support, hy1] at hl, rfl⟩
+    · exact hl (hy2 l hr)
+  have h2 := h₁.groundEnergy_mul_le_block hφ (g := ((↑) : Y → E)) Subtype.val_injective
+    (w' := fun k e ↦ w k e) (fun _ _ ↦ rfl) (fun k e he ↦ by
+      by_contra hne
+      exact he ⟨⟨e, hY k k.2 (Finsupp.mem_support_iff.2 hne)⟩, rfl⟩) hfin
+  -- the sums over the configurations of finite support
+  have h3 : ∀ G : (E → B) → ℝ, ∑' l, G l * ‖y' l‖ ^ 2 = ∑' x : E →₀ B, G x * ‖y x‖ ^ 2 := by
+    intro G
+    rw [← hj.tsum_eq (f := fun l ↦ G l * ‖y' l‖ ^ 2) fun l hl ↦ by
+      by_contra hr
+      exact hl (by simp [hy2 l hr])]
+    exact tsum_congr fun x ↦ by rw [hy1]
+  have h4 : ∀ k : F, ∑' l, conj (y' l) * y' (l + fun e ↦ w k e) =
+      ∑' x : E →₀ B, conj (y x) * y (x + w k) := by
+    intro k
+    rw [← hj.tsum_eq (f := fun l ↦ conj (y' l) * y' (l + fun e ↦ w k e)) fun l hl ↦ by
+      by_contra hr
+      exact hl (by simp [hy2 l hr])]
+    refine tsum_congr fun x ↦ ?_
+    rw [hy1, ← hy1 (x + w k)]
+    rfl
+  have h5 : ∑' l, ‖y' l‖ ^ 2 = ‖y‖ ^ 2 := by
+    rw [← tsum_norm_sq]
+    simpa using h3 fun _ ↦ 1
+  rw [h5, h3 fun l ↦ ∑ e : Y, φ (l e)] at h2
+  simp only [h4] at h2
+  have hs : ∀ G : (E →₀ B) → ℝ, Summable fun x ↦ G x * ‖y x‖ ^ 2 := fun G ↦
+    summable_of_hasFiniteSupport (hy.1.subset fun x hx h ↦ hx (by simp [h]))
+  have h6 : ∑' x : E →₀ B, (∑ e : Y, φ (x e)) * ‖y x‖ ^ 2 ≤ ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 := by
+    classical
+    refine Summable.tsum_le_tsum (fun x ↦ mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) (hs _)
+      (hs _)
+    rw [h.diag, Finset.sum_coe_sort Y fun e ↦ φ (x e), Finsupp.sum_of_support_subset x
+      (Finset.subset_union_right (s₁ := Y)) _ fun _ _ ↦ hφ0]
+    exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun _ _ _ ↦ hφ _
+  rw [energy, _root_.sum_apply, inner_sum, Complex.re_sum]
+  simp only [h.re_inner_hop]
+  rw [sum_neg_distrib, ← mul_sum, ← Finset.sum_coe_sort F, ← sub_eq_add_neg]
+  exact h2.trans (sub_le_sub_right h6 _)
+
+variable [DecidableEq E]
+
+/-- **The extension by zero of an eigenvector of the finite system** is an eigenvector of `H_F`. -/
+theorem act_extendZero (hφ0 : φ 0 = 0) {ψ : ℓ²(Y → B, ℂ)} {ε : ℝ}
+    (hψ : ∀ l, 𝓗₁.act ψ l = ε * ψ l) (x : E →₀ B) :
+    𝓗.diag x * extendZero (injective_extendLinks Y) ψ x +
+      (∑ k ∈ F, hop 𝓗 k) (extendZero (injective_extendLinks Y) ψ) x =
+        ε * extendZero (injective_extendLinks Y) ψ x := by
+  set Ψ := extendZero (injective_extendLinks Y) ψ with hΨ
+  have hw : ∀ k : F, extendLinks Y (fun e : Y ↦ w k e) = w k := fun k ↦
+    extendLinks_restrict (hY k k.2)
+  have h2 : (∑ k ∈ F, hop 𝓗 k) Ψ x =
+      ∑ k : F, ((-c : ℝ) : ℂ) * (Ψ (x + w k) + Ψ (x - w k)) := by
+    rw [_root_.sum_apply, lp.coeFn_sum, Finset.sum_apply, ← Finset.sum_coe_sort F]
+    exact Finset.sum_congr rfl fun k _ ↦ h.hop_apply k Ψ x
+  rw [h2]
+  by_cases hx : x ∈ Set.range (extendLinks Y : (Y → B) → E →₀ B)
+  · obtain ⟨l, rfl⟩ := hx
+    have h3 := hψ l
+    rw [act_eq, hoppingPart_apply] at h3
+    rw [hΨ, extendZero_apply, h.diag, sum_extendLinks l hφ0, ← h₁.diag, ← h3]
+    refine congrArg _ (Finset.sum_congr rfl fun k _ ↦ ?_)
+    have h4 : (𝓗₁.perm k).symm l = l - fun e : Y ↦ w k e := by
+      rw [Equiv.symm_apply_eq, h₁.perm, sub_add_cancel]
+    rw [h₁.coeff, h₁.coeff, h₁.perm, h4, Complex.conj_ofReal, ← mul_add]
+    conv_lhs => rw [← hw k, ← map_add, ← map_sub, extendZero_apply, extendZero_apply]
+  · have h3 : ∀ x', x' ∉ Set.range (extendLinks Y : (Y → B) → E →₀ B) → Ψ x' = 0 :=
+      fun x' ↦ extendZero_of_notMem _ ψ
+    have h4 : ∀ k : F, Ψ (x + w k) = 0 ∧ Ψ (x - w k) = 0 := fun k ↦ by
+      refine ⟨h3 _ fun ⟨l, hl⟩ ↦ hx ⟨l - fun e : Y ↦ w k e, ?_⟩,
+        h3 _ fun ⟨l, hl⟩ ↦ hx ⟨l + fun e : Y ↦ w k e, ?_⟩⟩
+      · rw [map_sub, hl, hw, add_sub_cancel_right]
+      · rw [map_add, hl, hw, sub_add_cancel]
+    rw [h3 x hx, mul_zero, mul_zero, zero_add]
+    exact Finset.sum_eq_zero fun k _ ↦ by rw [(h4 k).1, (h4 k).2, add_zero, mul_zero]
+
+/-- **The ground state of a finite volume in the infinite system.** Let the finite set `Y` of links
+contain the supports of the shifts `w_k`, `k ∈ F`, and let `ψ` be a normalized ground state of the
+finite system on the links of `Y` with the terms of `F`. The extension of `ψ` by zero to the
+configurations of finite support on all links is a normalized ground state of `H_F`. -/
+theorem isVolumeGroundState {𝔄 : ManyBody.LocalNet ℂ E (ℓ²(E →₀ B, ℂ) →L[ℂ] ℓ²(E →₀ B, ℂ))}
+    {S : K → Finset E} {Φ : 𝔄.Interaction S} (hΦ : ∀ k, Φ.term k = hop 𝓗 k) (hφ : ∀ b, 0 ≤ φ b)
+    (hφ0 : φ 0 = 0) {ψ : ℓ²(Y → B, ℂ)} (hψ1 : ‖ψ‖ = 1)
+    (hψ : ∀ l, 𝓗₁.act ψ l = 𝓗₁.groundEnergy Set.univ * ψ l) :
+    IsVolumeGroundState Φ 𝓗.diag F (extendZero (injective_extendLinks Y) ψ) where
+  norm_eq_one := (norm_extendZero _ ψ).trans hψ1
+  exists_energy := by
+    have h2 : Φ.hamiltonianOn F = ∑ k ∈ F, hop 𝓗 k := Finset.sum_congr rfl fun k _ ↦ hΦ k
+    rw [h2]
+    exact ⟨_, h.act_extendZero h₁ hY hφ0 hψ, fun y hy ↦ h.groundEnergy_mul_norm_sq_le h₁ hY hφ hφ0
+      hy⟩
+
+end IsFinsuppFluxSystem
+
+end FluxTail
+
+end LGT
