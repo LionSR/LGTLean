@@ -67,6 +67,6 @@ specific heat see `area_law_result.md`.
 - **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. The same bounds are proved for
   the algebra of the gauge-invariant operators of the region, as an infimum over complete measurements by its minimal projections (`LGTLean/Examples/GaugeAlgebraAreaLaw.lean`). For `U(1)` this is proved to be the
   same number; for a nonabelian group its identification with the entropy of the state on the algebra is on paper (`area_law_gauge_algebra.md`).
-- **Fermions**: at strong coupling and with a large mass the gap on the gauge-invariant states and the area law are proved if the fermion parity is a gauge transformation, with the instance `SU(N)`, `N` even
-  (`LGT.YangMills.exists_fermionEntropy_le_specialUnitary`, `area_law_matter.md`).
-- **Not covered**: a proof of the gap at weak coupling, the continuum limit, three space dimensions, light matter, fermions with odd `N` such as `SU(3)` (`area_law_matter.md`).
+- **Fermions**: at strong coupling and with a large mass the gap on the gauge-invariant states and the area law are proved for a group with a central element that acts as the fermion parity
+  (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `area_law_matter.md`), with `SU(N)`, `N` even, as an explicit case (`LGT.YangMills.exists_fermionEntropy_le_specialUnitary`). Fermions with odd `N`, such as `SU(3)`, are not covered.
+- **Not covered**: a proof of the gap at weak coupling, the continuum limit, three space dimensions, light matter.

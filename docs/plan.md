@@ -3341,9 +3341,9 @@ projected entangled pair state of bond dimension at most `A L^w`**, with the hei
 left are smaller errors. With heavy
 commuting matter at strong coupling the gap, the area law and the gauge-invariant approximation are proved as well
 (`Examples/{CompactGroupMatter,CompactGroupMatterPEPS}.lean`), and the gap on the gauge-invariant states and the area law for heavy
-fermions if the fermion parity is a gauge transformation, such as for `SU(N)` with `N` even
-(`Examples/{CompactGroupFermionAreaLaw,SpecialUnitaryFermions}.lean`). Fermions with odd `N`, in particular `SU(3)`,
-and light matter are open; see `docs/conjectures/{area_law_matter,physical_gap}.md`.
+fermions, if a central element of the group acts as the fermion parity (`Examples/{CompactGroupFermions,CompactGroupFermionAreaLaw}.lean`,
+`Gauge/SignDressing.lean`), such as for `SU(N)` with `N` even (`Examples/SpecialUnitaryFermions.lean`); left are light matter
+(`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`).
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group
