@@ -168,7 +168,14 @@ the theorems for one `q`; the module docstrings say so.
 | b, upper bounds | `ActualSharpUpper` | `SharpUpper`; the choice of the labels is `SchmidtBellPrevector`, in place of `GlobalSchmidtBell` of QICLean |
 | d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
 | d, energy | `GenericChargeEnergy` | `ChargeEnergyScales`; the threshold does not depend on the dimensions |
-| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
+| e, assembly | `SourceSelectedSharpComparison`, the sharp comparison | `States/ScanSharp.lean` |
+| e, assembly | `SourceRoughSelection`, and the choice of the stage | open: (a), (b) and (Scan\*) itself |
+
+*Part (c) of the conclusion of (Scan\*) is proved* (`exists_sharp_scanOf` in `LGTLean/States/ScanSharp.lean`), for the scan of
+the statement and in its form. The constants `C`, `k` and the threshold for `n` depend on the exponents, `B₀` and `b` only. For
+all large numbers of replicas the comparison holds at every stage and every `p`, with the excess `δ` of the energy at that point.
+The hypothesis on the state is its gap, in the form of `LocalTerms`. *Open*: one point at which (a) and (b) hold, for the same `δ`
+and tree. The objects that both halves use are in `LGTLean/States/ScanReplicas.lean`, the scales in `ScanScales.lean`.
 
 `exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
 the labels and the sharp upper estimate, which are both there, and TNLean does not use it.

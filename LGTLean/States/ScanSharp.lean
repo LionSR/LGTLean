@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.States.PEPS.SiteDimensions.SharpComparison
 import LGTLean.States.ScanReplicas
+import LGTLean.States.ScanScales
 
 /-!
 # The sharp comparison in the scan of a collar
@@ -25,10 +26,12 @@ terms near `S₀` enter the budget of a cut.
 * `LGT.AreaLawInterface.LocalTerms.hasStatusMoments` — the moments, from a bound of the budgets of
   the regions of the scan.
 * `LGT.AreaLawInterface.LocalTerms.hasStatusMoments_of_near` — **the moments with an explicit
-  budget** `max {1, 4 μ₀ (1 + 2 λ₀)²} (1 + 40 n D) (r₀ + 1)⁶`, for at most `μ₀` anchors at a site and
-  `log q_v ≤ λ₀` within distance `2 r₀` of `S₀`.
+  budget** `max {1, 4 μ₀ (1 + 2 λ₀)²} (1 + 40 n D) (r₀ + 1)⁶`, for at most `μ₀` anchors at a site
+  and `log q_v ≤ λ₀` within distance `2 r₀` of `S₀`.
 * `LGT.AreaLawInterface.eventually_sharp` — **the sharp comparison at every charge**. The threshold
   for the number of replicas is uniform in the stage and in the parameter.
+* `LGT.AreaLawInterface.exists_sharp_scanOf` — **part (c) of the conclusion**, for the scan of
+  `ScanStatement`: the budget is `C (log n)^k n D` if the data near `S₀` are at most `B₀ (log n)^b`.
 
 ## References
 
@@ -273,6 +276,98 @@ theorem eventually_sharp (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
   have : ∀ x : ℝ, x + 2 * Real.bellOverlapRemainder E.card cU S.K k / W +
       sharpLowerRemainder a cL Cf ell Sent k ≤ x + η := fun x ↦ by linarith
   exact this _
+
+/-! ### The scan of the statement -/
+
+/-- The explicit budget for data that are at most `B₀ (log n)^b`. -/
+theorem budget_le_log {B₀ l μ lam r x : ℝ} {b : ℕ} (hB₀ : 0 ≤ B₀) (hl : 1 ≤ l)
+    (hlam0 : 0 ≤ lam) (hr0 : 0 ≤ r) (hx : 1 ≤ x) (hμ : μ ≤ B₀ * l ^ b) (hlam : lam ≤ B₀ * l ^ b)
+    (hr : r ≤ B₀ * l ^ b) :
+    max 1 (2 * μ * 2 * (1 + 2 * lam) ^ 2) * (1 + 40 * x) * (r + 1) ^ 6 ≤
+      41 * (1 + 4 * B₀ * (1 + 2 * B₀) ^ 2) * (B₀ + 1) ^ 6 * l ^ (9 * b) * x := by
+  have hy : 1 ≤ l ^ b := one_le_pow₀ hl
+  have hpow : l ^ (9 * b) = (l ^ b) ^ 9 := by rw [mul_comm, pow_mul]
+  rw [hpow]
+  generalize l ^ b = y at hy hμ hlam hr
+  have hy0 : 0 ≤ y := zero_le_one.trans hy
+  have h1 : 1 + 2 * lam ≤ (1 + 2 * B₀) * y := by nlinarith
+  have h2 : r + 1 ≤ (B₀ + 1) * y := by nlinarith
+  have h3 : 2 * μ * 2 * (1 + 2 * lam) ^ 2 ≤ (4 * B₀ * (1 + 2 * B₀) ^ 2) * y ^ 3 := by
+    calc 2 * μ * 2 * (1 + 2 * lam) ^ 2 ≤ 2 * (B₀ * y) * 2 * ((1 + 2 * B₀) * y) ^ 2 := by gcongr
+      _ = _ := by ring
+  have h4 : max 1 (2 * μ * 2 * (1 + 2 * lam) ^ 2) ≤ (1 + 4 * B₀ * (1 + 2 * B₀) ^ 2) * y ^ 3 := by
+    have hy3 : 1 ≤ y ^ 3 := one_le_pow₀ hy
+    have h0 : 0 ≤ (4 * B₀ * (1 + 2 * B₀) ^ 2) * y ^ 3 := by positivity
+    rw [add_mul, one_mul]
+    exact max_le (by linarith) (by linarith)
+  calc max 1 (2 * μ * 2 * (1 + 2 * lam) ^ 2) * (1 + 40 * x) * (r + 1) ^ 6
+      ≤ (1 + 4 * B₀ * (1 + 2 * B₀) ^ 2) * y ^ 3 * (41 * x) * ((B₀ + 1) * y) ^ 6 := by
+        gcongr
+        linarith
+    _ = _ := by ring
+
+/-- **Part (c) of the conclusion of the scan**, for the scan of `ScanStatement`. There are `C ≥ 0`,
+`k` and `N`, which depend on the exponents, `B₀` and `b` only, such that for all `n ≥ N`, all
+data near the region that are at most `B₀ (log n)^b`, all coefficients `c ≥ C (log n)^k`, all
+weights `W > 0` and errors `η > 0`: for all large numbers `j` of replicas, at every stage `s` and
+every parameter `p`, the excess `δ` is nonnegative and the comparison (c) holds with `c`. -/
+theorem exists_sharp_scanOf (F : ScannerExponents) {g B₀ : ℝ} (hg : 0 < g) (hB₀ : 0 ≤ B₀) (b : ℕ) :
+    ∃ (C : ℝ) (k N : ℕ), 0 ≤ C ∧ ∀ n : ℕ, N ≤ n →
+    ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) [∀ v, NeZero (q v)]
+      (Ψ : EuclideanSpace ℂ (∀ v, Fin (q v))) (A : Finset ↥Λ) (T : Finset (ℤ × ℤ))
+      (hT : T.Nonempty) (r₀ μ₀ : ℕ) (κ κ' : Type) [Fintype κ] [LinearOrder κ] [Fintype κ'] (e : ℝ)
+      (t : LocalTerms Ψ (A.filter fun x ↦ x.val ∈ ambientDilation T (F.L n)) r₀ κ κ' e g)
+      (C_T lam₀ b_sh : ℝ)
+      (E : Finset (RegionConfig (fun v ↦ Fin (q v)) (A.filter fun x ↦ x.val ∈ T))) [NeZero E.card],
+      ScanInputs Ψ A T n (F.L n) r₀ μ₀ t C_T lam₀ b_sh E →
+      (r₀ : ℝ) ≤ B₀ * Real.log n ^ b → (μ₀ : ℝ) ≤ B₀ * Real.log n ^ b → 0 ≤ lam₀ →
+      lam₀ ≤ B₀ * Real.log n ^ b →
+      let S := scanOf hT A t.anchor F n r₀ μ₀
+      let X := A.filter fun x ↦ x.val ∈ T
+      ∀ (hm : 0 < S.m) (hM : 0 < S.M) (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))),
+        IsLabelSequence Ψ X E ell →
+      ∀ c W η : ℝ, C * Real.log n ^ k ≤ c → 0 < W → 0 < η →
+      let a := W / (S.K : ℝ)
+      let logd := Real.log E.card
+      let logz := Real.log ((regionState_isHermitian (X := fun v ↦ Fin (q v)) X
+        Ψ).spectralRestrictionMass E)
+      let Sent := selectedEntropy Ψ X E
+      10 * a ≤ min 1 (1 / (32 * √((1 + 1 / g) * (c * (S.n : ℝ) * S.D)))) →
+      ∀ᶠ j : ℕ in atTop, ∀ (s : Fin (S.n * S.m)) (p : ℝ),
+        let δ := chargeExcess S hm hM t E.card ell W j s p
+        let tree := chargeTree S hm hM s p
+        0 ≤ δ ∧ ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
+          2 * Sent + treeMean S _ tree (preGap Ψ S _) - treeMean S _ tree (postGap Ψ S _) ≤
+            2 * (2 * logd - logz) / W + τ * treeMean S _ tree (preGap Ψ S _) + 2 * τ * logd +
+              (3 + 1 / a) * Real.binEntropy τ +
+              37 * (512 * Real.exp 1 / g * (c * (S.n : ℝ) * S.D)) * a -
+              logz / a + δ / τ * max 0 (2 * Sent + maxGap Ψ S (S.n * S.m)) + η := by
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_scanOf_scales F B₀ b)
+  refine ⟨41 * (1 + 4 * B₀ * (1 + 2 * B₀) ^ 2) * (B₀ + 1) ^ 6, 9 * b, N, by positivity, ?_⟩
+  intro n hn Λ q _ Ψ A T hT r₀ μ₀ κ κ' _ _ _ e t C_T lam₀ b_sh E hE hin hr₀ hμ₀ hlam0 hlam₀ S X
+    hm hM ell hell c W η hc hW hη a logd logz Sent hsmall
+  obtain ⟨hF, hlog, hr⟩ := hN n hn
+  obtain ⟨h2r, h4D, hKL⟩ := hr r₀ hr₀
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by have := hF.two_le_n; omega : 1 ≤ n)
+  have hD1 : (1 : ℝ) ≤ F.D n := by exact_mod_cast hF.one_le_D
+  have hbudget := budget_le_log (x := (n : ℝ) * F.D n) hB₀ hlog hlam0
+    (Nat.cast_nonneg r₀) (one_le_mul_of_one_le_of_one_le hn1 hD1) hμ₀ hlam₀ hr₀
+  obtain ⟨hB, hmom⟩ := t.hasStatusMoments_of_near (S := S) (L := F.L n) (T := T)
+    (B := c * (S.n : ℝ) * S.D) hin.norm_eq_one hg
+    hlam0 hin.count_le hin.log_dim_le
+    (by
+      change max 1 (2 * (μ₀ : ℝ) * 2 * (1 + 2 * lam₀) ^ 2) * (1 + 40 * (n : ℝ) * F.D n) *
+        ((r₀ : ℝ) + 1) ^ 6 ≤ c * (n : ℝ) * F.D n
+      rw [mul_assoc 40, mul_assoc c]
+      exact hbudget.trans (mul_le_mul_of_nonneg_right hc (by positivity)))
+    hT rfl rfl rfl rfl (truncationSet_scanOf hT A t.anchor F n r₀ μ₀ (F.L n))
+    (by have := hF.two_le_n; change 0 < n; omega) (by change r₀ ≤ F.D n; omega) hF.one_le_D
+    (by change 4 * F.D n ≤ F.m n; omega) hKL hin.layer_card_le
+    (fun x hx z hz ↦ by exact_mod_cast hin.clear x hx z hz)
+  have : NeZero (Finset.card (α := RegionConfig (fun v ↦ Fin (q v))
+    (S.A.filter fun x ↦ x.val ∈ T)) E) := hE
+  exact eventually_sharp hT S rfl hm hM hF.one_le_K t hin.norm_eq_one hg hKL hB hmom E hin.mass_pos
+    hell hW hη hsmall
 
 end Sharp
 
