@@ -11,10 +11,10 @@ import Mathlib.Analysis.Complex.Exponential
 /-!
 # Propagation in a net of local algebras
 
-Let `𝔄` be a net of local algebras in a C*-algebra (`ManyBody.LocalNet`) over a finite set `V`, and
-let `H = Σ_v D_v + Σ_k h_k`, with `D_v` localized at `v` and `h_k` localized in the region `S(k)`.
-Two terms are neighbours if their supports meet. For `A` localized in `S(j)` and `B` localized in
-`Y`, the Lieb–Robinson bound of `LGTLean/Net/LiebRobinson.lean` reads
+Let `𝔄` be a net of local algebras in a C*-algebra (`ManyBody.LocalNet`) over a set `V`, finite for
+the bound of this file, and let `H = Σ_v D_v + Σ_k h_k`, with `D_v` localized at `v` and `h_k`
+localized in the region `S(k)`. Two terms are neighbours if their supports meet. For `A` localized
+in `S(j)` and `B` localized in `Y`, the Lieb–Robinson bound of `LGTLean/Net/LiebRobinson.lean` reads
 
 `‖[A, e^{itH} B e^{-itH}]‖ ≤ 2 ‖A‖ ‖B‖ (2 v |t|)^r / r!`, `v ≥ Σ_{k ~ j} ‖h_k‖`,
 
@@ -27,13 +27,23 @@ and `N₀` terms touch `Y`. Sums over all terms of quantities that decay with th
 therefore bounded independently of the number of sites (`ManyBody.sum_pow_div_factorial_depth_le`,
 `ManyBody.sum_sqrt_pow_div_factorial_depth_le`).
 
+The steps through overlapping supports are defined for infinitely many terms, as long as every site
+belongs to finitely many supports (`ManyBody.IsLocallyFinite`). For an interaction on an infinite
+lattice, `Φ.hamiltonianOn F` is the Hamiltonian of a finite set `F` of terms, and
+`ManyBody.LocalNet.Interaction.IsUniform` collects the bounds that do not depend on `F`; the
+dynamics in the limit is the subject of `LGTLean/Reduction/InfiniteVolume.lean`.
+
 The statements mention no gauge theory; the file moves to QICLean with `ManyBody.LocalNet`.
 
 ## Main definitions
 
+* `ManyBody.IsLocallyFinite` — every site belongs to finitely many supports.
 * `ManyBody.near` — the terms whose supports meet the support of a given term.
 * `ManyBody.reach` — the terms reached from a region in a given number of steps.
+* `ManyBody.ball` — the terms reached from a region in fewer than a given number of steps.
 * `ManyBody.depth` — the number of steps from a region to a term, cut off at `R`.
+* `ManyBody.LocalNet.Interaction.hamiltonianOn` — the Hamiltonian of a finite set of terms.
+* `ManyBody.LocalNet.Interaction.IsUniform` — a uniformly bounded interaction of finite range.
 
 ## Main results
 
@@ -52,23 +62,46 @@ namespace ManyBody
 
 section Depth
 
-variable {V K : Type*} [DecidableEq V] [Fintype K] [DecidableEq K] (S : K → Finset V)
-  (Y : Finset V)
+variable {V K : Type*} (S : K → Finset V) (Y : Finset V)
+
+/-- **Every site belongs to finitely many of the supports.** There may be infinitely many supports,
+as for the interactions of an infinite lattice. -/
+class IsLocallyFinite : Prop where
+  /-- the supports that contain a given site -/
+  finite_setOf_mem : ∀ v, {k | v ∈ S k}.Finite
+
+instance [Finite K] : IsLocallyFinite S :=
+  ⟨fun _ ↦ Set.toFinite _⟩
+
+variable [IsLocallyFinite S]
+
+/-- Finitely many supports meet a finite region. -/
+theorem finite_setOf_not_disjoint : {k | ¬Disjoint (S k) Y}.Finite := by
+  refine (Y.finite_toSet.biUnion fun v _ ↦ IsLocallyFinite.finite_setOf_mem (S := S) v).subset
+    fun k hk ↦ ?_
+  obtain ⟨v, h1, h2⟩ := not_disjoint_iff.1 hk
+  exact Set.mem_biUnion (mem_coe.2 h2) h1
 
 /-- The terms whose supports meet the support of the term `j`. -/
 def near (j : K) : Finset K :=
-  univ.filter fun k ↦ ¬Disjoint (S j) (S k)
+  (finite_setOf_not_disjoint S (S j)).toFinset
+
+variable [DecidableEq K]
 
 /-- The terms reached from the region `Y` in `r` steps through overlapping supports. -/
 def reach : ℕ → Finset K
-  | 0 => univ.filter fun k ↦ ¬Disjoint (S k) Y
+  | 0 => (finite_setOf_not_disjoint S Y).toFinset
   | r + 1 => (reach r).biUnion (near S)
+
+/-- The terms reached from the region `Y` in fewer than `R` steps. -/
+def ball (R : ℕ) : Finset K :=
+  (range R).biUnion (reach S Y)
 
 variable {S Y}
 
 omit [DecidableEq K] in
 theorem mem_near {j k : K} : k ∈ near S j ↔ ¬Disjoint (S j) (S k) := by
-  simp [near]
+  simp [near, disjoint_comm]
 
 omit [DecidableEq K] in
 theorem mem_near_comm {j k : K} : k ∈ near S j ↔ j ∈ near S k := by
@@ -79,6 +112,9 @@ theorem mem_reach_zero {k : K} : k ∈ reach S Y 0 ↔ ¬Disjoint (S k) Y := by
 
 theorem mem_reach_succ {r : ℕ} {k : K} : k ∈ reach S Y (r + 1) ↔ ∃ j ∈ reach S Y r, k ∈ near S j :=
   mem_biUnion
+
+theorem mem_ball {R : ℕ} {k : K} : k ∈ ball S Y R ↔ ∃ r, r < R ∧ k ∈ reach S Y r := by
+  simp [ball]
 
 /-- **The number of terms reached in `r` steps** is at most `N₀ b^r`. -/
 theorem card_reach_le {b : ℕ} (hb : ∀ j, (near S j).card ≤ b) (r : ℕ) :
@@ -91,30 +127,22 @@ theorem card_reach_le {b : ℕ} (hb : ∀ j, (near S j).card ≤ b) (r : ℕ) :
       _ ≤ (reach S Y 0).card * b ^ r * b := Nat.mul_le_mul_right b ih
       _ = _ := by ring
 
-omit [DecidableEq K] in
 /-- If every site belongs to at most `n` supports, at most `n |Y|` supports meet `Y`. -/
-theorem card_filter_not_disjoint_le {n : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n)
-    (Y : Finset V) : (univ.filter fun k ↦ ¬Disjoint (S k) Y).card ≤ Y.card * n := by
-  classical
+theorem card_reach_zero_le_of_ncard {n : ℕ} (hn : ∀ v, {k | v ∈ S k}.ncard ≤ n) (Y : Finset V) :
+    (reach S Y 0).card ≤ Y.card * n := by
+  have hf : ∀ v, {k | v ∈ S k}.Finite := IsLocallyFinite.finite_setOf_mem
   refine (card_le_card fun k hk ↦ ?_).trans (card_biUnion_le_card_mul Y
-    (fun v ↦ univ.filter fun k ↦ v ∈ S k) n fun v _ ↦ hn v)
-  obtain ⟨v, h1, h2⟩ := not_disjoint_iff.1 (mem_filter.1 hk).2
-  exact mem_biUnion.2 ⟨v, h2, mem_filter.2 ⟨mem_univ _, h1⟩⟩
-
-/-- At most `n |Y|` terms are reached from `Y` in no step. -/
-theorem card_reach_zero_le {n : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n)
-    (Y : Finset V) : (reach S Y 0).card ≤ Y.card * n :=
-  card_filter_not_disjoint_le hn Y
+    (fun v ↦ (hf v).toFinset) n fun v _ ↦ by rw [← Set.ncard_eq_toFinset_card _ (hf v)]; exact hn v)
+  obtain ⟨v, h1, h2⟩ := not_disjoint_iff.1 (mem_reach_zero.1 hk)
+  exact mem_biUnion.2 ⟨v, h2, (hf v).mem_toFinset.2 h1⟩
 
 omit [DecidableEq K] in
 /-- If every site belongs to at most `n` supports, and the supports have at most `q` sites, a
 support meets at most `q n` supports. -/
-theorem card_near_le {n q : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n)
+theorem card_near_le_of_ncard {n q : ℕ} (hn : ∀ v, {k | v ∈ S k}.ncard ≤ n)
     (hq : ∀ k, (S k).card ≤ q) (k : K) : (near S k).card ≤ q * n := by
-  have h1 : near S k = univ.filter fun k' ↦ ¬Disjoint (S k') (S k) :=
-    filter_congr fun k' _ ↦ by rw [disjoint_comm]
-  rw [h1]
-  exact (card_filter_not_disjoint_le hn _).trans (Nat.mul_le_mul_right n (hq k))
+  classical
+  exact (card_reach_zero_le_of_ncard hn (S k)).trans (Nat.mul_le_mul_right n (hq k))
 
 open Classical in
 variable (S Y) in
@@ -158,6 +186,34 @@ theorem disjoint_of_one_le_depth {R : ℕ} {k : K} (h : 1 ≤ depth S Y R k) : D
   by_contra h1
   have := depth_le_of_mem (R := R) (mem_reach_zero.2 h1)
   omega
+
+theorem depth_lt_iff {R : ℕ} {k : K} : depth S Y R k < R ↔ k ∈ ball S Y R :=
+  ⟨fun h ↦ mem_ball.2 ⟨_, h, mem_reach_depth h⟩,
+    fun h ↦ (mem_ball.1 h).elim fun _ h ↦ (depth_le_of_mem h.2).trans_lt h.1⟩
+
+/-! ### Finitely many terms -/
+
+variable [Fintype K]
+
+omit [DecidableEq K] [IsLocallyFinite S] in
+private theorem ncard_setOf_mem [DecidableEq V] {n : ℕ}
+    (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n) (v : V) : {k | v ∈ S k}.ncard ≤ n := by
+  rw [← coe_filter_univ, Set.ncard_coe_finset]
+  exact hn v
+
+/-- At most `n |Y|` terms are reached from `Y` in no step. -/
+theorem card_reach_zero_le [DecidableEq V] {n : ℕ}
+    (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n) (Y : Finset V) :
+    (reach S Y 0).card ≤ Y.card * n :=
+  card_reach_zero_le_of_ncard (ncard_setOf_mem hn) Y
+
+omit [DecidableEq K] in
+/-- If every site belongs to at most `n` supports, and the supports have at most `q` sites, a
+support meets at most `q n` supports. -/
+theorem card_near_le [DecidableEq V] {n q : ℕ}
+    (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n) (hq : ∀ k, (S k).card ≤ q) (k : K) :
+    (near S k).card ≤ q * n :=
+  card_near_le_of_ncard (ncard_setOf_mem hn) hq k
 
 /-- A sum over all terms of a function of the distance. -/
 theorem sum_depth_le {F : ℕ → ℝ} (hF : ∀ r, 0 ≤ F r) (R : ℕ) :
@@ -278,6 +334,7 @@ theorem commute_conjEvolution (hD : ∀ v, D v ∈ 𝔄.region {v}) {Y Z : Finse
 
 variable {K : Type*} [Fintype K] [DecidableEq K] {S : K → Finset V}
 
+omit [DecidableEq V] in
 /-- **The Lieb–Robinson bound in a net.** Let `H = Σ_v D_v + Σ_k h_k` with self-adjoint terms, `D_v`
 localized at `v` and `h_k` in `S(k)`, and let `v` be at least the sum of `‖h_k‖` over the terms `k`
 whose supports meet `S(j)`, for every `j`. If `A` is localized in `S(j)` and `B` in `Y`, then
@@ -305,5 +362,69 @@ theorem Interaction.norm_lie_conjEvolution_le (Φ : 𝔄.Interaction S)
     (hv j) t
 
 end LocalNet
+
+/-! ### Infinitely many terms -/
+
+namespace LocalNet.Interaction
+
+variable {V K : Type*} {𝔄 : LocalNet ℂ V 𝒜} {S : K → Finset V}
+
+/-- **The Hamiltonian of the terms in a finite set `F`**, `H_F = Σ_{k ∈ F} h_k`. The interaction may
+have infinitely many terms. -/
+def hamiltonianOn (Φ : 𝔄.Interaction S) (F : Finset K) : 𝒜 :=
+  ∑ k ∈ F, Φ.term k
+
+theorem isSelfAdjoint_hamiltonianOn {Φ : 𝔄.Interaction S} (h : ∀ k, IsSelfAdjoint (Φ.term k))
+    (F : Finset K) : IsSelfAdjoint (Φ.hamiltonianOn F) :=
+  isSelfAdjoint_sum _ fun k _ ↦ h k
+
+/-- **A uniformly bounded interaction of finite range**: self-adjoint terms of norm at most `J` with
+at most `q` sites in every support, every site belonging to at most `n` supports. The number of
+sites and of terms may be infinite. -/
+structure IsUniform (Φ : 𝔄.Interaction S) (n q : ℕ) (J : ℝ) : Prop where
+  /-- the terms are self-adjoint -/
+  isSelfAdjoint_term : ∀ k, IsSelfAdjoint (Φ.term k)
+  /-- the bound `J` is not negative -/
+  bound_nonneg : 0 ≤ J
+  /-- the norms of the terms -/
+  norm_term_le : ∀ k, ‖Φ.term k‖ ≤ J
+  /-- every site belongs to finitely many supports -/
+  finite_setOf_mem : ∀ v, {k | v ∈ S k}.Finite
+  /-- the number of supports that contain a site -/
+  ncard_le : ∀ v, {k | v ∈ S k}.ncard ≤ n
+  /-- the number of sites of a support -/
+  card_le : ∀ k, (S k).card ≤ q
+
+namespace IsUniform
+
+variable {Φ : 𝔄.Interaction S} {n q : ℕ} {J : ℝ}
+
+theorem isLocallyFinite (h : Φ.IsUniform n q J) : IsLocallyFinite S :=
+  ⟨h.finite_setOf_mem⟩
+
+variable [IsLocallyFinite S]
+
+/-- The sum of the norms of the terms that meet a given one. -/
+theorem sum_near_le (h : Φ.IsUniform n q J) (j : K) : ∑ k ∈ near S j, ‖Φ.term k‖ ≤ q * n * J := by
+  have h1 : ((near S j).card : ℝ) ≤ q * n := by
+    exact_mod_cast card_near_le_of_ncard h.ncard_le h.card_le j
+  calc _ ≤ ∑ _k ∈ near S j, J := sum_le_sum fun k _ ↦ h.norm_term_le k
+    _ = (near S j).card * J := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right h1 h.bound_nonneg
+
+/-- The sum of the norms of the terms reached in `r` steps from `Y`. -/
+theorem sum_reach_le [DecidableEq K] (h : Φ.IsUniform n q J) (Y : Finset V) (r : ℕ) :
+    ∑ k ∈ reach S Y r, ‖Φ.term k‖ ≤ Y.card * n * (q * n) ^ r * J := by
+  have h1 : ((reach S Y r).card : ℝ) ≤ Y.card * n * (q * n) ^ r := by
+    exact_mod_cast (card_reach_le (S := S) (Y := Y)
+      (card_near_le_of_ncard h.ncard_le h.card_le) r).trans
+        (Nat.mul_le_mul_right _ (card_reach_zero_le_of_ncard h.ncard_le Y))
+  calc _ ≤ ∑ _k ∈ reach S Y r, J := sum_le_sum fun k _ ↦ h.norm_term_le k
+    _ = (reach S Y r).card * J := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right h1 h.bound_nonneg
+
+end IsUniform
+
+end LocalNet.Interaction
 
 end ManyBody
