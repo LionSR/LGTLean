@@ -10,8 +10,8 @@ import LGTLean.Reduction.LocalPerturbation
 
 Let `Φ` be an interaction with infinitely many terms `h_k` and an unbounded on-site term `d`, and
 let `H_F = d + Σ_{k ∈ F} h_k`, for every finite set `F` of terms, have a normalized ground state
-`ψ_F` with a gap of at least `m > 0` that does not depend on `F`. By compactness there are sequences of
-volumes along which the mean values of all local observables converge. Here the terms are, in
+`ψ_F` with a gap of at least `m > 0` that does not depend on `F`. By compactness there are sequences
+of volumes along which the mean values of all local observables converge. Here the terms are, in
 addition, small compared with the gap, `‖h_k‖ ≤ m/4`, and the number of terms at a given distance
 grows so slowly that `Σ_j e^{-μ r(j)} < ∞`, where `r(j)` is a number of steps needed to reach `h_j`
 from a finite region and `μ` is the rate of `LGT.norm_vectorFunctional_insert_sub_le`. Then **the
@@ -106,8 +106,8 @@ theorem exists_tendsto_vectorState
     exact le_of_tendsto' (hf A).norm fun F ↦ h2 F A, hf⟩
 
 /-- **The error of a finite volume.** Let `ω` be the limit of the ground states along all finite
-sets of terms, under the assumptions of `LGT.exists_tendsto_vectorState`. For every finite set `F` of
-terms and every operator `A` localized in `Y`,
+sets of terms, under the assumptions of `LGT.exists_tendsto_vectorState`. For every finite set `F`
+of terms and every operator `A` localized in `Y`,
 `|ω(A) - ⟨ψ_F, A ψ_F⟩| ≤ 8 ‖A‖ Σ_{j ∉ F} e^{-μ r(j)}`. -/
 theorem norm_sub_vectorState_le_tsum {ω : quasiLocal h𝔄 →L[ℂ] ℂ}
     (hω : ∀ A, Tendsto (fun F ↦ vectorState (quasiLocal h𝔄) (ψ F) A) atTop (𝓝 (ω A)))
