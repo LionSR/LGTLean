@@ -5,6 +5,7 @@ import LGTLean.CenterSubsets.FreeWeight
 import LGTLean.CenterSubsets.Neighborhood
 import LGTLean.CenterSubsets.PhasePolynomial
 import LGTLean.CenterSubsets.TimeSlices
+import LGTLean.DualWeights.Gluing
 import LGTLean.DualWeights.SpecialUnitaryHaar
 import LGTLean.Euclidean.ImaginaryUnits
 import LGTLean.Euclidean.LatticePolygon
