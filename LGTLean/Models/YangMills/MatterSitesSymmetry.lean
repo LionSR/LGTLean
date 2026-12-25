@@ -249,9 +249,9 @@ theorem isSiteProduct_of_mem_symmetryFamily (o : κ) (μ₀ : m) :
 
 /-- **The gauge transformations and the signs of the idle factors are a family of products of
 unitary operators**, if they commute with the terms and if the energies and the height are functions
-of the electric energy. -/
-theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D}
-    (hT : IsColourBasis T) {ev : κ → ℝ} (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k)
+of a function `ev` of the states of a link that the translations preserve. -/
+theorem isUnitaryProductFamily_of_translate {P : Type*} {ev : κ → ℝ}
+    (hev : ∀ g g' k l, b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0 → ev k = ev l)
     {𝔅 : PlanarBounds} {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'}
     {Tm : P → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)} {f : κ × m → ℕ}
     {u : E ⊕ V → κ × m → ℝ} (hf : ∀ x y : κ × m, ev x.1 = ev y.1 → f x = f y)
@@ -301,12 +301,7 @@ theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T :
           have h3 : b.repr (A (b y.1)) x.1 ≠ 0 := by
             intro h4
             simp [h4] at h2
-          have h4 : Commute (casimir T) A :=
-            (commute_casimir_leftHom hT _).mul_right (commute_casimir_rightHom T _)
-          have h5 := repr_apply_of_eigenbasis b hev (A (b y.1)) x.1
-          rw [← mul_apply_eq_comp, h4.eq, mul_apply_eq_comp, hev, map_smul, map_smul,
-            Finsupp.smul_apply, smul_eq_mul] at h5
-          exact_mod_cast (mul_right_cancel₀ h3 h5).symm
+          exact hev _ _ _ _ h3
         · have h2 : (b.tensorProduct bm).repr (((matter v').charge
               ((Pi.mulSingle v g : V → G) v')).val.lTensor (Space D) (b.tensorProduct bm y)) x ≠ 0
               := h0
@@ -387,6 +382,37 @@ theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T :
     exacts [⟨_, Finset.mem_insert_self _ _⟩, Finset.singleton_nonempty s]
   edist_le := hR
   card_le := hn
+
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] hl hr hM in
+/-- The translations preserve the electric energy. -/
+theorem eq_of_translate_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D}
+    (hT : IsColourBasis T) {ev : κ → ℝ} (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (g g' : G)
+    (k l : κ) (h0 : b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0) : ev k = ev l := by
+  have h1 : Commute (casimir T) (leftHom D g * rightHom D g') :=
+    (commute_casimir_leftHom hT _).mul_right (commute_casimir_rightHom T _)
+  have h2 := repr_apply_of_eigenbasis b hev ((leftHom D g * rightHom D g') (b l)) k
+  rw [← mul_apply_eq_comp, h1.eq, mul_apply_eq_comp, hev, map_smul, map_smul,
+    Finsupp.smul_apply, smul_eq_mul] at h2
+  exact_mod_cast (mul_right_cancel₀ h0 h2).symm
+
+/-- **The gauge transformations and the signs of the idle factors are a family of products of
+unitary operators**, if they commute with the terms and if the energies and the height are functions
+of the electric energy. -/
+theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D}
+    (hT : IsColourBasis T) {ev : κ → ℝ} (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k)
+    {𝔅 : PlanarBounds} {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'}
+    {Tm : P → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)} {f : κ × m → ℕ}
+    {u : E ⊕ V → κ × m → ℝ} (hf : ∀ x y : κ × m, ev x.1 = ev y.1 → f x = f y)
+    (hu : ∀ s, ∀ x y : κ × m, ev x.1 = ev y.1 → u s x = u s y) (o : κ) (μ₀ : m)
+    (hg : ∀ g p, Commute (gaugeL2 b bm Λ matter g) (Tm p))
+    (hi : ∀ s p, Commute (extendL2 (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s)) (Tm p))
+    (hR : ∀ w, ∀ s ∈ symmetrySites Λ w, ∀ s' ∈ symmetrySites Λ w,
+      (planeDomainGraph Λ').edist (pos s) (pos s') ≤ 𝔅.R)
+    (hn : ∀ s, (Finset.univ.filter fun w ↦ s ∈ symmetrySites Λ w).card ≤ 𝔅.n) :
+    IsUnitaryProductFamily (b.tensorProduct bm) 𝔅 pos Tm f u
+      (symmetryFamily b bm Λ matter o μ₀) (symmetrySites Λ) :=
+  isUnitaryProductFamily_of_translate hl hr hM (eq_of_translate_ne_zero hT hev) hf hu o μ₀ hg hi hR
+    hn
 
 end MatterSites
 

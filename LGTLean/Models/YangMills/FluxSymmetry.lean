@@ -54,14 +54,16 @@ theorem isSignVariable_signFun :
       Int.units_inv_eq_self]
   left e x := by
     refine conjAlgEquiv_eq_of_mul_eq (LinearMap.ext fun f ↦ RepFunctions.ext fun y ↦ ?_)
-    change (signFun h * f).val (x⁻¹ * y) = ((x.2 : ℤ) : ℂ) * (signFun h * leftHom (z2Rep D) x f).val y
+    change (signFun h * f).val (x⁻¹ * y) =
+      ((x.2 : ℤ) : ℂ) * (signFun h * leftHom (z2Rep D) x f).val y
     rw [RepFunctions.mul_apply, RepFunctions.mul_apply, signFun_apply, signFun_apply,
       ← mul_assoc]
     congr 1
     rw [Prod.snd_mul, Prod.snd_inv, Units.val_mul, Int.cast_mul, sign_inv]
   right e x := by
     refine conjAlgEquiv_eq_of_mul_eq (LinearMap.ext fun f ↦ RepFunctions.ext fun y ↦ ?_)
-    change (signFun h * f).val (y * x) = ((x.2 : ℤ) : ℂ) * (signFun h * rightHom (z2Rep D) x f).val y
+    change (signFun h * f).val (y * x) =
+      ((x.2 : ℤ) : ℂ) * (signFun h * rightHom (z2Rep D) x f).val y
     rw [RepFunctions.mul_apply, RepFunctions.mul_apply, signFun_apply, signFun_apply,
       ← mul_assoc]
     congr 1
@@ -121,6 +123,11 @@ theorem dressedFlux_mul_self {x : V} (p : Λ.Path x x) :
   set Z := signProduct h b bm p
   calc W * Z * W * (W * Z * W) = W * (Z * (W * W) * Z) * W := by simp only [mul_assoc]
     _ = 1 := by rw [h1, mul_one, h2, mul_one, h1]
+
+theorem dressedFlux_mul_interlacingSign {x : V} (p : Λ.Path x x) :
+    dressedFlux h b bm matter' p * (𝐒').interlacingSign (1, -1) =
+      (𝐒').interlacingSign (1, -1) * signProduct h b bm p := by
+  rw [dressedFlux, mul_assoc, interlacingSign_mul_self hF, mul_one]
 
 theorem commute_dressedFlux_dressedFlux {x x' : V} (p : Λ.Path x x) (p' : Λ.Path x' x') :
     Commute (dressedFlux h b bm matter' p) (dressedFlux h b bm matter' p') := by
@@ -220,10 +227,58 @@ theorem hasUnitaryFactors_dressedFlux {x : V} (p : Λ.Path x x) (hp : p.links.No
   · obtain ⟨e, he⟩ := hp
     exact ⟨_, Finset.mem_map_of_mem _ (Lattice.subset_touching _ he)⟩
 
+section Bounded
+
+variable (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+
+include hl
+
+local notation "𝐁" => configBasisL2 (E ⊕ V) ((κ × Bool) × m)
+
+theorem isL2Bounded_dressedFlux {x : V} (p : Λ.Path x x) :
+    IsL2Bounded 𝐁 (dressedFlux h b bm matter' p) 1 := by
+  have h1 := isL2Bounded_interlacingSign (bm := bm) (Λ := Λ) (matter := matter')
+    hF.mul_self (isAdjoint_leftHom_signBasis h hl)
+  have h2 := (h1.mul zero_le_one (isL2Bounded_signProduct (h := h) (b := b) (bm := bm) p)).mul
+    (by norm_num) h1
+  rw [one_mul, one_mul] at h2
+  exact h2
+
+/-- The sign `W` maps the functions without flux to those that the dressed flux fixes. -/
+theorem extendL2_dressedFlux_signL2 {x : V} (p : Λ.Path x x)
+    {φ : ConfigL2 (E ⊕ V) ((κ × Bool) × m)} (hφ : extendL2 𝐁 (signProduct h b bm p) φ = φ) :
+    extendL2 𝐁 (dressedFlux h b bm matter' p) (signL2 (signBasis h b) bm Λ matter' (1, -1) φ) =
+      signL2 (signBasis h b) bm Λ matter' (1, -1) φ := by
+  have h1 := isL2Bounded_interlacingSign (bm := bm) (Λ := Λ) (matter := matter')
+    hF.mul_self (isAdjoint_leftHom_signBasis h hl)
+  have h2 := isL2Bounded_signProduct (h := h) (b := b) (bm := bm) p
+  have h3 := isL2Bounded_dressedFlux (h := h) hF hl p
+  rw [signL2, ← mul_apply_eq_comp, ← extendL2_mul zero_le_one h3 h1,
+    dressedFlux_mul_interlacingSign hF, extendL2_mul zero_le_one h1 h2, mul_apply_eq_comp, hφ]
+
+/-- The sign `W` maps the functions that the dressed flux fixes to those without flux. -/
+theorem extendL2_signProduct_signL2 {x : V} (p : Λ.Path x x)
+    {φ : ConfigL2 (E ⊕ V) ((κ × Bool) × m)}
+    (hφ : extendL2 𝐁 (dressedFlux h b bm matter' p) φ = φ) :
+    extendL2 𝐁 (signProduct h b bm p) (signL2 (signBasis h b) bm Λ matter' (1, -1) φ) =
+      signL2 (signBasis h b) bm Λ matter' (1, -1) φ := by
+  have h1 := isL2Bounded_interlacingSign (bm := bm) (Λ := Λ) (matter := matter')
+    hF.mul_self (isAdjoint_leftHom_signBasis h hl)
+  have h2 := isL2Bounded_signProduct (h := h) (b := b) (bm := bm) p
+  have h3 := isL2Bounded_dressedFlux (h := h) hF hl p
+  have h4 : signProduct h b bm p * (𝐒').interlacingSign (1, -1) =
+      (𝐒').interlacingSign (1, -1) * dressedFlux h b bm matter' p := by
+    rw [dressedFlux, ← mul_assoc, ← mul_assoc, interlacingSign_mul_self hF, one_mul]
+  rw [signL2, ← mul_apply_eq_comp, ← extendL2_mul zero_le_one h2 h1, h4,
+    extendL2_mul zero_le_one h1 h3, mul_apply_eq_comp, hφ]
+
+end Bounded
+
 end Fermions
 
 /-! ### The operators that commute with the flux -/
 
+omit [Fintype V] [Fintype E] in
 theorem commute_signProduct_linkAlg {x y : V} (p : Λ.Path x y) (e : E)
     (f : Space (z2Rep D)) : Commute (signProduct h b bm p)
       (linkAlg V (signBasis h b) bm e (Algebra.lmul ℂ (Space (z2Rep D)) f)) := by
@@ -237,6 +292,7 @@ theorem commute_signProduct_linkAlg {x y : V} (p : Λ.Path x y) (e : E)
     exact h1.map _
   · exact commute_linkAlg _ _ he _ _
 
+omit [Fintype V] [Fintype E] in
 theorem commute_signProduct_matterAlg {x y : V} (p : Λ.Path x y) (v : V) (B : Module.End ℂ Mm) :
     Commute (signProduct h b bm p) (matterAlg E (signBasis h b) bm v B) := by
   refine Commute.list_prod_left _ _ fun X hX ↦ ?_
@@ -279,6 +335,14 @@ theorem commute_signProduct_fermionHopping {x y x' y' : V} (p : Λ.Path x y) (p'
     ((h1 _).mul_right (commute_signProduct_matterAlg p _ _))
     (Commute.sum_right _ _ _ fun c _ ↦ (commute_signProduct_wilsonLine p p' a c).mul_right
       ((h1 _).mul_right (commute_signProduct_matterAlg p _ _)))
+
+/-- The dressed flux commutes with the operators of the matter. -/
+theorem commute_dressedFlux_matterAlg {x : V} (p : Λ.Path x x) (v : V) (B : Module.End ℂ Mm) :
+    Commute (dressedFlux h b bm matter' p) (matterAlg E (signBasis h b) bm v B) := by
+  have h1 : Commute (matterAlg E (signBasis h b) bm v B) ((𝐒').interlacingSign (1, -1)) :=
+    commute_pairSign ℂ _ fun _ _ e _ ↦
+      (commute_linkAlg_matterAlg (signBasis h b) bm e v _ B).symm
+  exact ((h1.mul_right (commute_signProduct_matterAlg p v B).symm).mul_right h1).symm
 
 end MatterSites
 

@@ -404,19 +404,20 @@ theorem IsBoundedMatter.norm_coupling_le [Nonempty m]
 variable {ev : κ → ℝ} {o : κ} {μ₀ : m}
 
 /-- **The gauge transformations and the signs of the idle factors** are a family of symmetries of
-the Hamiltonian. -/
-theorem IsBoundedMatter.isUnitaryProductFamily (h : IsBoundedMatter bm matter a β t M a₀ a₁ B M₁)
+the Hamiltonian, for energies that the translations of a link preserve. -/
+theorem IsBoundedMatter.isUnitaryProductFamily_of_translate
+    (h : IsBoundedMatter bm matter a β t M a₀ a₁ B M₁)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
-    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
-    [DecidableEq ι] {T : ι → lieAlgebra D} (hT : IsColourBasis T)
-    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) {f : κ → ℕ}
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hev : ∀ g g' k l, b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0 → ev k = ev l)
+    {f : κ → ℕ}
     (hX : IsGaugeCloseTerms b bm matter o μ₀ f S X X' N N' k d R)
     (hfev : ∀ x y, ev x = ev y → f x = f y) {𝔅 : PlanarBounds} (hR : 2 ≤ 𝔅.R) (hn : 3 ≤ 𝔅.n) :
     IsUnitaryProductFamily (b.tensorProduct bm) 𝔅 sitePos (boundedTerm b bm β t M M₁ X X')
       (fun x : κ × m ↦ f x.1) (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0)
       (symmetryFamily b bm (squareLinks L) matter o μ₀) (symmetrySites (squareLinks L)) := by
   have hX₁ := hX.toIsCloseTerms.add_mass (b := b) (bm := bm) M₁ M
-  refine MatterSites.isUnitaryProductFamily hl hr h.unitary hT hev (fun x y ↦ hfev _ _)
+  refine MatterSites.isUnitaryProductFamily_of_translate hl hr h.unitary hev (fun x y ↦ hfev _ _)
     (fun s x y hxy ↦ by simp only [hxy]) o μ₀ (fun g p ↦ ?_) (fun s p ↦ ?_)
     (fun w s hs s' hs' ↦ (edist_symmetrySites_le w s hs s' hs').trans (by exact_mod_cast hR))
     fun s ↦ (card_filter_mem_symmetrySites_le s).trans hn
@@ -432,6 +433,20 @@ theorem IsBoundedMatter.isUnitaryProductFamily (h : IsBoundedMatter bm matter a 
       exacts [(hX.idle s p).1, (commute_idleSign o μ₀ s).2 v _]
     · rcases p with p | v
       exacts [(hX.idle s p).2, (commute_idleSign o μ₀ s).2 v _]
+
+/-- **The gauge transformations and the signs of the idle factors** are a family of symmetries of
+the Hamiltonian. -/
+theorem IsBoundedMatter.isUnitaryProductFamily (h : IsBoundedMatter bm matter a β t M a₀ a₁ B M₁)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {T : ι → lieAlgebra D} (hT : IsColourBasis T)
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) {f : κ → ℕ}
+    (hX : IsGaugeCloseTerms b bm matter o μ₀ f S X X' N N' k d R)
+    (hfev : ∀ x y, ev x = ev y → f x = f y) {𝔅 : PlanarBounds} (hR : 2 ≤ 𝔅.R) (hn : 3 ≤ 𝔅.n) :
+    IsUnitaryProductFamily (b.tensorProduct bm) 𝔅 sitePos (boundedTerm b bm β t M M₁ X X')
+      (fun x : κ × m ↦ f x.1) (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0)
+      (symmetryFamily b bm (squareLinks L) matter o μ₀) (symmetrySites (squareLinks L)) :=
+  h.isUnitaryProductFamily_of_translate hl hr (eq_of_translate_ne_zero hT hev) hX hfev hR hn
 
 /-- The idle factors of the vertices in a physical state. -/
 theorem fst_eq_of_mem_physicalSubspace {ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
