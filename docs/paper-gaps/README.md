@@ -578,3 +578,7 @@ Notes:
 - `ssbs23_triangle_relation_scope.tex` (scope restriction, resolved): the triangle relation of
   arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all sublattice scars on tori with even
   dimensions `Lx, Ly ≥ 4`. Earlier it was restricted to `Lx, Ly ≥ 6`.
+- `smp12_ssla26_dimer_cut_weights.tex` (scope restriction, open): the formula for the largest
+  boundary probability of dimers on a cylinder in arXiv:1108.1699 and arXiv:2601.15377 is proved for
+  the square lattice, and the inequality behind it for the triangular lattice with equal weights at
+  the cut. The diagonal weight `t ≠ 0, 1` and the horizontal weight `α ≠ 1` of the sources are missing.

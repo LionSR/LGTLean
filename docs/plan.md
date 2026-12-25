@@ -2725,3 +2725,10 @@ every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: 
 the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
+
+Dimers on a cylinder (`Models/QuantumDimer/`, record in
+[`conjectures/dimer_cylinder_cut.md`](conjectures/dimer_cylinder_cut.md)): the most probable boundary
+configuration at a cut, for the square lattice and, as an inequality of partition functions, for the triangular lattice
+with equal weights at the cut. `Net/DimerReflection.lean`, `Net/ReflectionMaximum.lean` and `Net/DimerStrip.lean` are to
+be moved to QICLean. Left: different weights at the cut, and the eigenvalues of the reduced density matrix on the
+triangular lattice.

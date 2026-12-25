@@ -46,7 +46,7 @@ There are two claims.
 
 A second search with wider wording ("we believe", "empirical", "approaches", "do not prove") read the sources of
 195 further papers on Hamiltonian lattice gauge theories, loop and dual formulations, scars and fragmentation. The
-best two are the following. Neither arXiv number occurs on the branches of LGTLean or QICLean apart from this list.
+best two are the following; the results are in [`dimer_cylinder_cut.md`](dimer_cylinder_cut.md). Neither arXiv number occurs on the branches of LGTLean or QICLean apart from this list.
 
 **1. arXiv:2601.15377v4 (`supplement.tex`, lines 753–757), after arXiv:1108.1699v2.** "On the cylinder we generally have
 `S_∞(L) = -log p_max = -log [Z_cyl(L_x/2,L_y)² / Z_cyl(L_x,L_y)]`", with the footnote "Formally, we do not prove the

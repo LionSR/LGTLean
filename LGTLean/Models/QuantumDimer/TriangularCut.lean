@@ -29,7 +29,8 @@ between the rows `0` and `1` have the same weight.
 
 **Scope restriction (weights at the cut):** in the second source the edges between the last two rows
 have the weights `α` and `1`, which are covered only for `α = 1`; in the first one they have the
-weights `1` and `t`, which are covered for `t = 1`.
+weights `1` and `t`, which are covered for `t = 1`. See
+`docs/paper-gaps/smp12_ssla26_dimer_cut_weights.tex`.
 
 The proof removes two neighbouring monomers of the row `0`, by the recursion of
 `LGTLean/Net/DimerStrip.lean`.

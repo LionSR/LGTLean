@@ -24,7 +24,9 @@ This file proves `Z_n(S) ≤ Z_n(∅)` for the square lattice with weight `a ≥
 the rows and weight `1` across them, if `n` is even, or if `2 a ^ ℓ ≥ 1`, in particular for equal
 weights. For `n = 1` and `2 a ^ ℓ < 1` it is false.
 
-**Scope restriction (square lattice):** the triangular lattice is not treated.
+**Scope restriction (square lattice):** the triangular lattice is in
+`LGTLean/Models/QuantumDimer/TriangularCut.lean`, for equal weights at the cut; see
+`docs/paper-gaps/smp12_ssla26_dimer_cut_weights.tex`.
 
 The proof is by reflection positivity in the direction of the circumference, which leaves the empty
 set and the whole row, and, for even `n`, by a reflection of the rows.

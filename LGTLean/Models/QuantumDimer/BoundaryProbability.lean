@@ -18,7 +18,9 @@ state in arXiv:1108.1699v2, lines 616–629, for the square lattice, and in arXi
 For one row in each half and a weight `a` along the rows with `2 a ^ ℓ < 1` the configuration with
 all dimers across the cut is more probable, so a condition is needed.
 
-**Scope restriction (square lattice):** the triangular lattice is not treated.
+**Scope restriction (square lattice):** the triangular lattice is in
+`LGTLean/Models/QuantumDimer/TriangularCut.lean`, for equal weights at the cut; see
+`docs/paper-gaps/smp12_ssla26_dimer_cut_weights.tex`.
 
 ## Main definitions
 

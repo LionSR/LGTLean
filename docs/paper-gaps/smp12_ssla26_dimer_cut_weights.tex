@@ -1,0 +1,66 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Most Probable Boundary Configuration of Dimers: Weights at the Cut}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+St\'ephan, Misguich and Pasquier, arXiv:1108.1699v2, source file
+\texttt{ee\_t.tex}, lines 616--629, and Shou, Shah, Lerner-Brecher, Aggarwal,
+Borodin and Galitski, arXiv:2601.15377v4, source file \texttt{supplement.tex},
+lines 753--757. Both use
+\[
+  p_{\max}=\frac{Z_{\rm cyl}(\text{half})^2}{Z_{\rm cyl}},
+\]
+that is, that the boundary configuration without dimers across the cut of a
+cylinder is the most probable one. The second source says in a footnote that
+this is not proved. The first source has the weights $1$ along the two
+directions of the square lattice and $t\ge0$ on the diagonals, the second
+one the triangular lattice with one horizontal weight $\alpha$ out of two and all
+other weights $1$.
+
+\section{Formal statement}
+
+Let $Z(S)$ be the partition function of a half cylinder without the vertices
+$S$ of the row at the cut.
+
+For the square lattice, of even circumference $2\ell$ and with weight $a$ along the
+rows, $Z(S)\le Z(\emptyset)$ holds if the number of rows is even
+or if $2a^\ell\ge1$
+(\texttt{LGT.QuantumDimer.isGreatest\_boundaryProbability}). This contains the
+case $t=0$ of the first source. For one row and $2a^\ell<1$ it fails
+(\texttt{LGT.QuantumDimer.cutPartition\_one\_empty\_lt\_univ}).
+
+For the triangular lattice $Z(S)\le Z(\emptyset)$ holds if the weight along the row at
+the cut is a constant $a\ge1$ and the two kinds of edges between this row and the next one
+have the same weight, with arbitrary weights elsewhere
+(\texttt{LGT.QuantumDimer.Triangular.cutPartition\_le}). This contains the
+cases $t=1$ and $\alpha=1$ of the sources.
+
+\section{What is missing}
+
+\begin{itemize}
+\item The first source for $t\ne0,1$ and the second one for $\alpha\ne1$: there
+the edges between the last two rows have different weights, and the recursion of
+\texttt{DimerStrip.mul\_le\_of\_expansion} loses a factor in each step. In
+exact computations for small cylinders the inequality holds there too.
+\item On the triangular lattice the dimers across the cut with given ends on
+one side may have different ends on the other side. If the crossing bonds belong
+to one of the two subsystems, an eigenvalue of the reduced density
+matrix is a sum over these, and the bound for it is stronger than
+$Z(S)Z(S')\le Z(\emptyset)^2$. It also holds in the computations, if the cut is between two
+fundamental domains, and is not proved.
+\end{itemize}
+
+\end{document}
