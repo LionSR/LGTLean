@@ -79,6 +79,8 @@ The area law of the Wilson loops of the pure gauge theory at strong coupling, fo
 
 PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), with symmetric tensors as a corollary.
 
+The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector is proved there on paper; that its spectrum is nondegenerate is open. The search that led to it: `link_model_candidates.md`.
+
 ## Candidates
 
 | Claim | Source | Remark |

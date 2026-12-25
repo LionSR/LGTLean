@@ -626,6 +626,7 @@ import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
+import LGTLean.Models.YangMills.FermionModes
 import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
@@ -1497,6 +1498,8 @@ import LGTLean.Reduction.ProductVacuum.CutAreaLaw
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
 import LGTLean.Reduction.ProductVacuum.CutExcitationNorm
 import LGTLean.Reduction.ProductVacuum.CutNorm
+import LGTLean.Reduction.ProductVacuum.DiagonalConjugation
+import LGTLean.Reduction.ProductVacuum.DressedOverlap
 import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
@@ -1513,7 +1516,9 @@ import LGTLean.Reduction.ProductVacuum.L1Operator
 import LGTLean.Reduction.ProductVacuum.LocalOperators
 import LGTLean.Reduction.ProductVacuum.Locality
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
+import LGTLean.Reduction.ProductVacuum.PerimeterLaw
 import LGTLean.Reduction.ProductVacuum.PolymerExpansion
+import LGTLean.Reduction.ProductVacuum.PolymerGas
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound

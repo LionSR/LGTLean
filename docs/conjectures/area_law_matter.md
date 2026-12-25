@@ -225,8 +225,12 @@ for each end of `f` that comes before an end of `e`: this is odd if and only if 
 (`exists_fermionicNetwork`). The dimension of the bond space, the Fock space of the virtual modes at one end, is at most `4 D`. `W` is unitary and commutes with the gauge transformations, so the error is the same and the vector of the fermionic network is gauge invariant (`HasGaussPEPS.fermionic`).
 
 *The signs `c_v = -1`.* For `U(N)` with odd `N` and a negative mass `z` acts at the vertex as `-(-1)^{ψ†ψ}`. The number of **holes** then has the parity `Σ_{e ∋ v} p_e` (`holeParity_eq`). So the fermion modes of the network are the particles at the
-vertices with `m_v ≥ 0` and the holes at those with `m_v < 0`. The string of the Hamiltonian and that of these modes differ by a constant sign at each vertex, so that the operators `ψ_v` of the Hamiltonian correspond to annihilation or creation operators of these modes up to a constant sign for each vertex.
-This last sentence follows from the two lemmas but is not written down as one theorem on the Hamiltonian.
+vertices with `m_v ≥ 0` and the holes at those with `m_v < 0`.
+
+**The operators of the Hamiltonian in these modes** (`Models/YangMills/FermionModes.lean`): let `J` send a configuration to the same configuration of the gauge field, tensored with
+the state in which the modes are created in the order of the vertices. `J` is injective, it carries the operators of the gauge field to themselves (`modeMap_link`), and it carries `ψ_{v,a}` with its Jordan–Wigner string to the annihilation operator
+of the particle or the creation operator of the hole `(v, a)`, up to a constant sign for each mode (`modeMap_jwAnnihilation`, `modeMap_jwCreation`, `isModeSite_hole`). So the hopping terms are `Σ_{ij} W(p)_{ij} ⊗ Ψ†_{x,i} Ψ_{y,j}`, without strings
+(`modeMap_fermionHopping_hole`). For a hole the sign depends on the colour `a` as well as on the vertex: it is `(-1)^{#{b < a}}` times the product of `c_w` over the vertices `w` before `v`.
 
 *What is not claimed.* The exponent `w` is very large. The tensors are even, but they are not shown to be symmetric under a group action on the bonds; for commuting matter see `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq`. The bounds are uniform in the size of the lattice at fixed
 couplings, and nothing is said about a continuum limit.

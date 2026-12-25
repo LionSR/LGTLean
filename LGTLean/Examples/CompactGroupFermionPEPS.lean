@@ -210,10 +210,8 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
     · have h9 : s k ≠ 1 := by rw [h8]; norm_num
       simp only [p, ite_eq_right h9, paritySign_one, h8]
   set φ := boxIncl (boxConfig fun _ : Link L ⊕ Vertex L ↦ st) χ with hφ
-  have hcast : ∀ S : Finset n, paritySign (S.card : ZMod 2) = (-1) ^ S.card := fun S ↦ by
-    induction S.card with
-    | zero => simp
-    | succ k ih => rw [FermionFock.paritySign_succ, ih, pow_succ]; ring
+  have hcast : ∀ S : Finset n, paritySign (S.card : ZMod 2) = (-1) ^ S.card := fun S ↦
+    FermionFock.paritySign_natCast _
   have hG : ∀ l S, φ (joinConfig o μ₀ l S) ≠ 0 →
       ∀ v, ((S v).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e) := by
     intro l S hk v
