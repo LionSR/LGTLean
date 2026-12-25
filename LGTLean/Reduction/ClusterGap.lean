@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.BlockOperators
-import LGTLean.Reduction.GroundStateGap
+import LGTLean.Reduction.GroundStatePairs
 import LGTLean.Reduction.StaticCharges
 
 /-!

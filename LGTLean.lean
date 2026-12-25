@@ -393,7 +393,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateExistence
-import LGTLean.Reduction.GroundStateGap
+import LGTLean.Reduction.GroundStatePairs
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
