@@ -88,28 +88,6 @@ theorem IsLinkBasis.sum_height_le_of_cutoffInteraction_ne_zero {p : P}
           Finset.univ_inter, h4]
         rfl
 
-omit [Fintype P] in
-/-- **The total height, divided by four, bounds the order of the expansion.** -/
-theorem IsLinkBasis.isOrder_height (hfo : f o = 0) (hp : ∀ p, (plaq p).2.linkList.Nodup)
-    (h4 : ∀ p, (plaq p).2.links.card = 4) (s : Finset κ) (ho : o ∈ s) :
-    IsOrder (fun _ : E ↦ (⟨o, ho⟩ : s)) (cutoffInteraction Λ b s plaq β)
-      (fun x ↦ (∑ e, f (x e) + 3) / 4) (fun _ x ↦ (∑ e, f (x e) + 3) / 4) 1 0 where
-  vacuum _ := by simp [hfo]
-  join_le _ w y hwy _ := by
-    have h1 : ∑ e, f (join (fun _ : E ↦ (⟨o, ho⟩ : s)) w y e) ≤ ∑ e, f (w e) + ∑ e, f (y e) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun e _ ↦ ?_
-      rw [join]
-      split_ifs
-      · exact Nat.le_add_left _ _
-      · exact Nat.le_add_right _ _
-    omega
-  term_le p x y hxy := by
-    have h1 := hb.sum_height_le_of_cutoffInteraction_ne_zero h (hp p) (h4 p) hxy
-    omega
-  le _ _ := le_rfl
-  add_le := le_rfl
-
 /-- **In the order `n` of the dressing the total height is at most `4 n`.** -/
 theorem IsLinkBasis.sum_height_le_of_dressingCoeff_ne_zero (hfo : f o = 0)
     (hp : ∀ p, (plaq p).2.linkList.Nodup) (h4 : ∀ p, (plaq p).2.links.card = 4) {s : Finset κ}
@@ -117,11 +95,12 @@ theorem IsLinkBasis.sum_height_le_of_dressingCoeff_ne_zero (hfo : f o = 0)
     (hw : IsWeakPerturbationIn (.trivial fun _ : E ↦ (⟨o, ho⟩ : s)) 2 ε (fun p ↦ (plaq p).2.links)
       (cutoffInteraction Λ b s plaq β).term Δ v k d) {z : P → ℂ} (hz : ‖z‖ ≤ 1) {j : ℕ}
     {x : Config fun _ : E ↦ s}
-    (hx : dressingCoeff (fun _ : E ↦ (⟨o, ho⟩ : s)) ε (cutoffInteraction Λ b s plaq β) z j x ≠ 0) :
+    (hx : dressingCoeff (.trivial fun _ : E ↦ (⟨o, ho⟩ : s)) ε
+      (cutoffInteraction Λ b s plaq β).term z j x ≠ 0) :
     ∑ e, f (x e) ≤ 4 * j := by
-  by_contra h1
-  refine hx (hw.dressingCoeff_eq_zero (hb.isOrder_height h hfo hp h4 s ho) hz ?_)
-  omega
+  exact hw.sum_height_le_of_dressingCoeff_ne_zero (isCentralCharge_trivial _)
+    (ht := fun _ k ↦ f k) (r := 4) (fun _ ↦ hfo) (by norm_num)
+    (fun p _ _ ↦ hb.sum_height_le_of_cutoffInteraction_ne_zero h (hp p) (h4 p)) hz hx
 
 end YangMills
 
