@@ -1449,6 +1449,7 @@ import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BootstrapScales
+import LGTLean.States.CollarScales
 import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace
