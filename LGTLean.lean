@@ -6,6 +6,7 @@ import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDDecayOfCorrelations
 import LGTLean.Examples.CompactQEDUniqueLimit
+import LGTLean.Examples.CompactQEDHypercubicLimit
 import LGTLean.Examples.CompactQEDInfiniteGap
 import LGTLean.Examples.CompactQEDInfiniteGroundState
 import LGTLean.Examples.CompactQEDInfiniteVolume
