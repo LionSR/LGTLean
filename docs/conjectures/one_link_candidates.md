@@ -39,3 +39,17 @@ The statements that the review hep-lat/9609003 marks as numerical, expected or c
 | Chiral chains with `L ≥ 7` have `β_c < 1/2` and `α = −1` | "we expect", strong-coupling series | No solution is known for `L ≥ 5`, no equation to start from |
 | Hyperscaling `2ν = 2 − α` for the double-scaling exponents of chiral chains, "expected to hold for all `L`" | numerical at `L = 4`, a few percent | `ν` is defined through complex zeros at finite `N`; no precise statement for general `L` |
 | The transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` (Green and Samuel) | partial Monte Carlo | Out of reach |
+
+## Fourth search, 2026-12-25: zeros of the one-plaquette partition function
+
+`Z_N(x) = det I_{j−k}(x)`, `x = 2/g²`, `x = N t`; `κ(t) = |t e^{√(1−t²)}/(1+√(1−t²))|`, so that `κ < 1`
+near `t = 0` is Kapteyn's domain for Bessel functions. The two best targets, neither started in Lean:
+
+| Target | Source | Test | Idea |
+|---|---|---|---|
+| **(A) No zero of `Z_N` in the single-cut strong-coupling region `κ(t) ≤ 1`**, and the zeros reach its boundary as `N → ∞` | hep-lat/9307016, footnote before Table `tab:Bess_zeros` (TeX lines 1234–1240): the exact domain of the zeros at `N = ∞` "is an interesting open problem which remains to be solved", with a form "conjectured […] on the basis of numerical evidence" by Kölbig and Rühl, Z. Phys. C 12 (1982) 135. 2604.00095, TeX lines 471 and 481: "The zeros are evidently aligning with the large-N instanton condensation lines", "We expect the zeros to densely fill the whole multi-cut region" | `scripts/check_gww_zeros.py`: every zero found has `κ > 1`; the least value is 1.89, 1.54, 1.30 for `N = 4, 6, 10`, and 1.18 for `N = 16` in a separate run | The Borodin–Okounkov formula `e^{−x²/4} Z_N = det(1 − K_N)` and Kapteyn's inequality `\|J_m(m t)\| ≤ κ(t)^m` bound the trace norm of `K_N` by a multiple of `κ^{2N}`. This gives no zeros on compact subsets of `κ < 1` for large `N`. An `N`-uniform statement up to `κ = 1`, and the density of the zeros outside, are harder |
+| **(B) For even `N` no zero is purely imaginary** | hep-lat/9307016, TeX lines 1224–1231: zeros come in quadruplets "unless it is purely imaginary"; 2604.00095, TeX line 481: "in each the upper and lower half plane, there are `N/2` trajectories of zeros". The statement (B) is ours, read off from these | the same script: `Z_N(iy) > 0` for `N = 2, 4, 6, 8` at `y = 0.1, …, 39.9`; 11 or 12 sign changes for `N = 1, 3, 5, 7` | `N = 2`: `J_0² + J_1² > 0`. In general the determinant splits as `det(I_{j−k} − I_{j+k}) · det(I_{j−k} + I_{j+k})` with shifted indices, and at `x = iy` the two factors should be complex conjugates; it remains that the real and imaginary parts have no common zero |
+
+The identification of the boundary of the strong-coupling region with `κ = 1` is ours, from the instanton
+action `arccosh(1/t) − √(1−t²)`. The paper of Kölbig and Rühl was not available here, and the search for
+proofs was not exhaustive.
