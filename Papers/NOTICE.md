@@ -212,6 +212,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2311.15926v1](https://arxiv.org/abs/2311.15926v1) | Testing the $\mathrm{SU}(2)$ lattice Hamiltonian built from $S_3$ partitionings | Marco Garofalo, Tobias Hartung, Timo Jakobs, Karl Jansen, Johann Ostmeyer, Dominik Rolfes, Simone Romiti, Carsten Urbach | `results_schwinger.tex` | CC BY 4.0 |
 | [arXiv:2602.23213v3](https://arxiv.org/abs/2602.23213v3) | Scaling and Lüscher Term in a non-Abelian (2+1)d SU(2) Quantum Link Model | Paul Ludwig, Timo Jakobs, Carsten Urbach | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/0012014v1](https://arxiv.org/abs/hep-lat/0012014v1) | Low-Energy Effective Theories of Quantum Link and Quantum Spin Models | B. Schlittgen, U.-J. Wiese | `principal.tex` | assumed 1991-2003 |
+| [arXiv:2607.15813v1](https://arxiv.org/abs/2607.15813v1) | Thermal Order by Disorder in Resonating-Valence Bond States on the Checkerboard Lattice | Giorgi Gogaberishvili, Nika Kurdadze, Kirill Shtengel | `combined_RVB.tex` | arXiv non-exclusive |
+| [arXiv:1101.1621v4](https://arxiv.org/abs/1101.1621v4) | Linear independence of nearest neighbor valence bond states in several two-dimensional lattices | Julia Wildeboer, Alexander Seidel | `lin_independence_Sep15.tex` | arXiv non-exclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

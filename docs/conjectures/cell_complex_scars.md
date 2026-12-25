@@ -96,6 +96,17 @@ trees `D`. The equations that remain are `Σ_e p(D' ∪ e) = 0` for the sets `D'
   functions on its spanning trees with these equations are exactly the products
   `p(D) = det(∂|_D) ω(D)`, `ω ∈ Λ^{|V|-1} Z`. No exception in about 16000 random multigraphs with at
   most 6 vertices and 11 edges.
+* *With this structure for the torus graph, the triplet is unique; on paper.* Let `G` be the `a × b` torus graph,
+  `a, b ≥ 3`, `n = |V| - 1`, so `dim Z = n + 2`. By duality `ω ∈ Λ^n Z` is a 2-form `β` on `Z`, and `p(D) = ± β(z₁, z₂)`, where
+  `z₁, z₂` is an integral basis of the cycles in the complement of the tree `D`. If the complement contains a boundary, `D` is not a tree of
+  the dual graph and `p(D) = 0`. So `β(w, z) = 0` whenever `w` is a boundary, `z` an independent cycle, and the complement of
+  `supp w ∪ supp z` is connected. For faces `f, g` without a common vertex, or with a common edge, this gives `β(∂f, ∂g) = 0`. If `f` and
+  `g` meet in a vertex only, let `g'` be adjacent to both; then `β(∂f, ∂g + ∂g') = 0`. The same holds for `∂f` and a row or a column
+  that does not touch `f`. Hence `β(∂f, ·) = 0`, and `β` is a 2-form on the homology, a space of dimension one.
+  The connectivity was checked by computer for `3 ≤ a ≤ b ≤ 7`.
+* *What is missing* is the structure for the torus graph: the equations at the vertices alone have a solution space of dimension
+  `C(n+2, 2)`. By computer, modulo a prime, it is `45 = C(10, 2)` for the `3 × 3` torus. The general statement is false for
+  matroids: the uniform matroid `U_{2,4}` has two solutions and `Λ²Z` has dimension one.
 * The equations with two terms alone do not connect all common spanning trees, so the uniqueness does
   not follow from local exchanges of two edges.
 

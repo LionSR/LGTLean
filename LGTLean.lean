@@ -592,6 +592,10 @@ import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices
+import LGTLean.Models.QuantumDimer.BoundaryProbability
+import LGTLean.Models.QuantumDimer.CylinderCut
+import LGTLean.Models.QuantumDimer.TriangularCut
+import LGTLean.Models.QuantumDimer.TriangularDensity
 import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus
@@ -941,6 +945,8 @@ import LGTLean.Net.DegreePart
 import LGTLean.Net.DensityExpectation
 import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
+import LGTLean.Net.DimerReflection
+import LGTLean.Net.DimerStrip
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
@@ -1136,6 +1142,7 @@ import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.PoissonWordOmissionSites
+import LGTLean.Net.PolygonCell
 import LGTLean.Net.PolymerClusters
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
@@ -1219,6 +1226,7 @@ import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
@@ -1326,6 +1334,8 @@ import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.ValenceBondCubic
+import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariationalPrinciple
 import LGTLean.Net.VectorizedThermal
 import LGTLean.Net.WeakLimit
