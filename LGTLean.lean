@@ -62,6 +62,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
@@ -606,6 +607,7 @@ import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
+import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
