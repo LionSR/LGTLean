@@ -789,7 +789,9 @@ import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
+import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
+import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
 import LGTLean.Net.InvariantFilter.Stationarity
 import LGTLean.Net.InvariantFilter.Symmetry
