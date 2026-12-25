@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDCutoff
-import LGTLean.Examples.CompactQEDSubvolumeLaw
+import LGTLean.Examples.CompactQEDSquarePenalty
 import LGTLean.States.PEPS.LogHeightCutoff
 
 /-!

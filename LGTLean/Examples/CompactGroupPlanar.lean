@@ -200,6 +200,33 @@ theorem hasSiteProducts_gaugeTerm {B J : ℝ} {N : ℕ} {β : Corner L → ℂ} 
     exact h1.mono subset_rfl ((hβ p).trans (le_max_left _ _)) (le_max_left _ _)
   · exact (hR x).mono subset_rfl (le_max_right _ _) (le_max_right _ _)
 
+/-- **The hypotheses on a link are met for every eigenbasis** of the electric energy that contains
+the constant function. There is `C > 0` such that for all bounds `0 < a₀ ≤ a₁`, `B`, `ρ` of the
+couplings there are bounds `D₀`, with the diameter `2` of a term, and the following property: for
+every `L`, all `a₀ ≤ a_e ≤ a₁`, `|β_p| ≤ B` and all terms at the vertices of norm at most `ρ`, the
+Hamiltonian is a planar Hamiltonian with the bounds `D₀`. -/
+theorem exists_isPlanarHamiltonian_vertexTerm [DecidableEq ι] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] (hT : IsColourBasis T) :
+    ∃ C : ℝ, 0 < C ∧
+      IsUnitaryLink b (fun k ↦ casimirHeight C (ev k)) (linkU D) (linkUrev D) ∧
+      ∀ {a₀ a₁ B : ℝ}, 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → ∀ ρ : ℝ, ∃ D₀ : PlanarBounds, D₀.R = 2 ∧
+        ∀ {L : ℕ} {a : Link L → ℝ}, (∀ e, a₀ ≤ a e) → (∀ e, a e ≤ a₁) →
+        ∀ {β : Corner L → ℂ}, (∀ p, ‖β p‖ ≤ B) →
+        ∀ {R : Fin (L + 1) × Fin (L + 1) → ConfigL2 (Link L) κ →L[ℂ] ConfigL2 (Link L) κ},
+          IsVertexTerm (fun k ↦ casimirHeight C (ev k)) ρ R →
+          IsPlanarHamiltonian D₀ (linkPos (L := L)) (hb.gaugeTerm β R) (planarSupport L)
+            (fun k ↦ casimirHeight C (ev k)) (fun e k ↦ a e * ev k) o := by
+  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
+  have hev (k : κ) : 0 ≤ ev k := casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq
+    (by rw [casimir_eq_casimir hT hT']; exact hb.casimir_eq) k
+  obtain ⟨C, hC, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  have h := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC hb.casimir_eq hCD
+  refine ⟨C, hC, h, fun {a₀ a₁ B} ha₀ ha₁ hB ρ ↦ ?_⟩
+  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
+  exact ⟨gaugeBounds (Fintype.card n) hC ha₀ ha₁ hB ρ Z, rfl, fun ha ha' _ hβ _ hR ↦
+    isPlanarHamiltonian_vertexTerm hb hev hC ha₀ ha₁ hB h (hZ hb.haarInner_eq hb.casimir_eq)
+      ha ha' hβ hR⟩
+
 omit [IsProbabilityMeasure μ] hb in
 /-- **For every compact matrix group the hypotheses on a link are met.** There are an orthonormal
 eigenbasis `b` of the electric energy with the state `b o` of energy zero, and `C > 0`, such that
@@ -221,16 +248,10 @@ theorem exists_isPlanarHamiltonian [DecidableEq ι] [IsProbabilityMeasure μ] [�
           IsPlanarHamiltonian D₀ (linkPos (L := L)) (hb.gaugeTerm β R) (planarSupport L)
             (fun k ↦ casimirHeight C (ev k)) (fun e k ↦ a e * ev k) o := by
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis_zero μ hD hU hT
-  obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
-  have hev (k : κ) : 0 ≤ ev k := casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq
-    (by rw [casimir_eq_casimir hT hT']; exact hb.casimir_eq) k
-  obtain ⟨C, hC, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have h := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC hb.casimir_eq hCD
-  refine ⟨κ, b, ev, o, hb, C, hC, h, fun {a₀ a₁ B} ha₀ ha₁ hB ρ ↦ ?_⟩
-  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
-  exact ⟨gaugeBounds (Fintype.card n) hC ha₀ ha₁ hB ρ Z, fun ha ha' _ hβ _ hR ↦
-    isPlanarHamiltonian_vertexTerm hb hev hC ha₀ ha₁ hB h (hZ hb.haarInner_eq hb.casimir_eq)
-      ha ha' hβ hR⟩
+  obtain ⟨C, hC, h, H⟩ := exists_isPlanarHamiltonian_vertexTerm hb hT
+  refine ⟨κ, b, ev, o, hb, C, hC, h, fun ha₀ ha₁ hB ρ ↦ ?_⟩
+  obtain ⟨D₀, -, H⟩ := H ha₀ ha₁ hB ρ
+  exact ⟨D₀, H⟩
 
 end YangMills
 

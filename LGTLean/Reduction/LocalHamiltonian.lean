@@ -10,14 +10,14 @@ import QICLean.ManyBody.Sites.Lattice.Plane
 /-!
 # Local Hamiltonians in the plane with infinitely many states of a link
 
-This file fixes the hypotheses under which a gap is to imply the area law for a Hamiltonian
+This file fixes the hypotheses under which a gap implies the area law for a Hamiltonian
 
 `H = Σ_e u_e(k_e) + Σ_p T_p` on `ℓ²(𝔼 → κ)`
 
-in two space dimensions, without a cutoff (`docs/conjectures/area_law_general.md`). **That area law
-is not proved here.** The hypotheses are those of a local interaction
-(`LGT.LocalCutoff.IsLocalInteraction`), together with conditions on the geometry and on the energies
-`u_e` (`LGT.LocalCutoff.IsPlanarHamiltonian`).
+in two space dimensions, without a cutoff (`LGT.LocalCutoff.exists_configEntropy_le` in
+`LGTLean/States/PlanarAreaLaw.lean`; see `docs/conjectures/area_law_general.md`). The hypotheses are
+those of a local interaction (`LGT.LocalCutoff.IsLocalInteraction`), together with conditions on the
+geometry and on the energies `u_e` (`LGT.LocalCutoff.IsPlanarHamiltonian`).
 
 The elements of `𝔼` are called links. Each has a position `pos e` in a finite region `Λ` of the
 plane, and at most `b` links have the same position. For the gauge theories `𝔼` is the set of links

@@ -14,12 +14,10 @@ import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
-import LGTLean.Examples.CompactQEDAmplification
-import LGTLean.Examples.CompactQEDAreaLawReduction
+import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
-import LGTLean.Examples.CompactQEDConstraints
 import LGTLean.Examples.CompactQEDCutoff
 import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDualMoments
@@ -43,15 +41,13 @@ import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlanar
 import LGTLean.Examples.CompactQEDPlaquette
-import LGTLean.Examples.CompactQEDScan
+import LGTLean.Examples.CompactQEDSquarePenalty
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDStrongCouplingGap
-import LGTLean.Examples.CompactQEDSubvolumeLaw
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CompactQEDTrotter
-import LGTLean.Examples.CompactQEDVertexState
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.CutoffSpectrumU1
@@ -599,6 +595,7 @@ import LGTLean.Models.YangMills.DynamicalMatter
 import LGTLean.Models.YangMills.ElectricGap
 import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
+import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
@@ -1262,7 +1259,9 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
+import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -1398,7 +1397,6 @@ import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
-import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
@@ -1611,6 +1609,7 @@ import LGTLean.States.PlanarScan
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
+import LGTLean.States.RectangularDomain
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
 import LGTLean.States.ScanBounds

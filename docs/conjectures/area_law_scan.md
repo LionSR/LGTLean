@@ -8,14 +8,14 @@ two inputs that the strict area law of compact QED (`area_law_2d.md`) needed bes
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
 - the amplification of `area_law_amplification.md` follows from **(Amp\*)** (proved in Lean,
-  `LGT.CompactQED.exists_amplification`).
+  `LGT.LocalCutoff.exists_amplification`).
 
 **The first derivation is in Lean for a vector with terms as in (Scan\*)** (`LGTLean/States/ScanBounds.lean`):
 `LGT.AreaLawInterface.exists_regionEntropy_target_le` (the use in the
 bootstrap) and `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le` (the use in the collar bound). So the
 numbers of (Scan\*) suffice for both uses, with data that are powers of `log n`. The application
 to the ground state of compact QED cut off near the region, and the way back to `Ω`, are in
-`LGTLean/Examples/CompactQEDScan.lean` (`LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound`).
+`LGTLean/States/PlanarScan.lean` (`LGT.LocalCutoff.exists_roughScanBound`, `LGT.LocalCutoff.exists_sharpScanBound`).
 
 The parts that do not look into the scan are in Lean as well:
 `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` derives the area law of a unit vector, on sites of arbitrary
@@ -23,12 +23,11 @@ dimensions, from the initial bound, the amplification and two bounds of the vect
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED they are proved as well, given the gap; so are the other hypotheses of
-the theorem, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
-`LGT.CompactQED.exists_regionEntropy_le_of_scanBounds`,
-`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` for the entropy of `Ω` itself). The end of the proof is
+the theorem, the amplification from (Amp\*) (`LGT.LocalCutoff.exists_amplification`,
+`LGT.LocalCutoff.exists_configEntropy_le_of_initial` for the entropy of `Ω` itself). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
-`LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
+`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped` and `LGT.LocalCutoff.exists_scan_vector`.
 
 In TNLean the scan is called once for each of the two: `sourceTarget_selected_actualCharge_rough_comparison_explicit` by
 the bootstrap, `sourceTarget_selected_actualCharge_sharp_comparison_explicit` by the collar bound. Both use the same
@@ -110,7 +109,7 @@ family of constraints; `A`, `v₁`, `γ₀` depend on `C₃`, `c₃`, `α` only.
 the omission estimate for a growing number of constraints and with the retained constraints counted near `S₀` only.
 
 *For compact QED.* **The amplification bound for the ground state of compact QED with a gap is proved**, with a threshold
-that depends on `g`, `Δ` and the input constant only: `LGT.CompactQED.exists_amplification`.
+that depends on `g`, `Δ` and the input constant only: `LGT.LocalCutoff.exists_amplification`.
 
 ## (Amp\*) without a change in QICLean and TNLean
 

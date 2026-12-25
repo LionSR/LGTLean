@@ -57,12 +57,21 @@ def vertexPenaltyL2 (b : Module.Basis κ ℂ (Space D)) (Λ : Lattice V E) (s : 
   ∑ h ∈ s, ((r : ℂ) • 1 +
     ((-(r / 2) : ℝ) : ℂ) • (vertexGaugeL2 b Λ v h + vertexGaugeL2 b Λ v h⁻¹))
 
-/-- **The penalty at a vertex is a sum of at most `3 |s|` products** over the links, if the gauge
-transformations at the vertex are one product. -/
-theorem hasSiteProducts_vertexPenaltyL2 {b : Module.Basis κ ℂ (Space D)} (Λ : Lattice V E)
-    (s : Finset G) {r : ℝ} (hr : 0 ≤ r) {v : V} {S : Finset E}
-    (hΘ : ∀ g, HasSiteProducts S (vertexGaugeL2 b Λ v g) 1 1) :
+variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)}
+  {ev : κ → ℝ} {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) (Λ : Lattice V E)
+
+include hb
+
+omit [μ.IsOpenPosMeasure] in
+/-- **The penalty at a vertex is a sum of at most `3 |s|` products** of operators on single links,
+on the links that begin or end there. -/
+theorem IsLinkBasis.hasSiteProducts_vertexPenaltyL2 (s : Finset G) {r : ℝ} (hr : 0 ≤ r) {v : V}
+    {S : Finset E} (hS : ∀ e, Λ.src e = v ∨ Λ.dst e = v → e ∈ S) :
     HasSiteProducts S (vertexPenaltyL2 b Λ s r v) r (3 * s.card) := by
+  have hΘ := fun g ↦ hb.hasSiteProducts_vertexGaugeL2 Λ v g hS
   rw [mul_comm]
   refine .sum s fun g _ ↦ ?_
   have h1 : HasSiteProducts S ((r : ℂ) • (1 : ConfigL2 E κ →L[ℂ] ConfigL2 E κ)) r 1 :=
@@ -72,14 +81,6 @@ theorem hasSiteProducts_vertexPenaltyL2 {b : Module.Basis κ ℂ (Space D)} (Λ 
   refine h1.add (h2.mono subset_rfl ?_ le_rfl)
   rw [Complex.norm_real, norm_neg, Real.norm_of_nonneg (by positivity), mul_one]
   linarith
-
-variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
-  [IsTopologicalGroup G] {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ]
-  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
-  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)}
-  {ev : κ → ℝ} {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) (Λ : Lattice V E)
-
-include hb
 
 /-- **The sum of the penalties at the vertices is the penalty.** -/
 theorem IsLinkBasis.sum_vertexPenaltyL2 (s : Finset G) (r : ℝ) :
@@ -148,8 +149,8 @@ links at the vertex. -/
 theorem IsLinkBasis.hasSiteProducts_vertexPenaltyL2_vertexStar (s : Finset G) {r : ℝ} (hr : 0 ≤ r)
     (x : Fin (L + 1) × Fin (L + 1)) :
     HasSiteProducts (vertexStar x) (vertexPenaltyL2 b (squareLinks L) s r x) r (3 * s.card) :=
-  hasSiteProducts_vertexPenaltyL2 _ s hr fun g ↦
-    hb.hasSiteProducts_vertexGaugeL2 _ x g fun _ he ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩
+  hb.hasSiteProducts_vertexPenaltyL2 _ s hr fun _ he ↦
+    Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩
 
 omit [μ.IsOpenPosMeasure] in
 /-- **Every bounded term of the Hamiltonian with the penalties is a sum of few products** over the

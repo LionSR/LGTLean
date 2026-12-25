@@ -38,7 +38,7 @@ amplification the area law follows (`LGT.AreaLawInterface.exists_regionEntropy_l
 
 **This is an implication and not an area law**: the initial bound, the two uses of the scan and the
 amplification are hypotheses. For compact QED without a cutoff they are proved, given the gap, in
-`LGTLean.Examples.CompactQEDScan`.
+`LGTLean.States.PlanarScan`.
 
 The number of states of a site does not occur. TNLean has the entropy bounds of the input for sites
 with `q` states each (`TNLean.PEPS.AreaLaw.Scan.template_source_entropy_bounds`,

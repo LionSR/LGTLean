@@ -3304,18 +3304,18 @@ and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPl
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
 depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
-with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); the gap holds for
+with constants independent of the lattice (`States/PlanarInitial.lean`, `Examples/CompactQEDAreaLaw.lean`); the gap holds for
 `40 e ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDStrongCouplingGap.lean`). The law follows from a
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean).
 
 **The strict area law for compact QED without a cutoff, given the gap, is proved**: for every `g ≠ 0` and `Δ > 0` there is
 `C` with `S(A) ≤ C |∂A|` for every size of the square lattice, every ground state with a gap `Δ` among the states
-without static charges and every set `A` of vertices (`Examples/CompactQEDScan.lean`, `LGT.CompactQED.exists_fluxEntropy_le`).
+without static charges and every set `A` of vertices (`Examples/CompactQEDAreaLaw.lean`, `LGT.CompactQED.exists_fluxEntropy_le`).
 For `40 e ≤ g⁴` the gap is not a hypothesis (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). The chain of the proof, the
 comparison with the proof for spins and the literature are in `docs/conjectures/area_law_result.md`. Its parts: positive
 constraints whose gap does not see the on-site terms (`Net/ProductTerms/PositiveConstraints.lean`); a cutoff of order
 `log n` near a region of size `n` that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
-constraints of its ground state (`Examples/CompactQEDConstraints.lean`); the later steps of the proof for spins, stated for
+constraints of its ground state (`States/PlanarConstraints.lean`); the later steps of the proof for spins, stated for
 a state on sites of different dimensions (`States/{AreaLawInterface,AreaLawScan}.lean`, `States/PEPS/SiteDimensions/`, to be
 moved to TNLean); the scan of a collar and its two uses
 (`States/{ScanStatement,ScanProof,ScanBounds}.lean`); the amplification (`States/AmplificationPadding.lean`); and the entropy of
@@ -3329,7 +3329,9 @@ moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of comp
 `g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open); a
 gauge-invariant PEPS in Lean. **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
-`160 e N < g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). With matter
+`160 e N < g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
+depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/BoxEntropyBasis.lean`, the latter to be
+moved to QICLean). With matter
 see `docs/conjectures/area_law_matter.md`.
 
 Outside the scope and the stages, at the request of the repository owner:
