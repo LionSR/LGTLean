@@ -1,0 +1,166 @@
+# A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
+
+**Status: a plan of 2026-12-25. Nothing in this file is proved in Lean unless a declaration is named.** The arguments marked
+*paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
+about novelty.
+
+## The statement
+
+`G` is a compact group with a faithful continuous unitary matrix representation `D` of dimension `N`, and
+
+`H = (g²/2) ∑_e E_e² + ∑_p (β Tr U_p + β̄ Tr U_p†)`, `g ≠ 0`,
+
+the pure theory on the `L × L` square lattice with open boundary, on `L²(G^links)`, no truncation. `Ω` is the ground state among
+the gauge-invariant states.
+
+**Hypothesis: a gap `Δ > 0` above `Ω` among the gauge-invariant states, the same for all `L`.** Nothing is assumed about states
+with static charges.
+
+**Target.** The entropy of `Ω` on the outgoing links of a set `A` of vertices is at most `C |∂A|`, with `C` a function of `G`, `D`,
+`g`, `β` and `Δ` only. The entropy is that of the tensor product of the link spaces, with the links assigned to vertices. For a
+nonabelian group it contains the entropy of the representation labels on the cut and the logarithms of their dimensions. It is
+not the entropy of the algebra of gauge-invariant operators in `A`.
+
+The first case is `G = SU(2)`. A gap at all couplings is not known, and this plan does not address it. At strong coupling the
+library has a gap with constants uniform in the lattice (`LGT.YangMills.hasMassGap_of_hasLinkGap`), so that the hypothesis is not
+empty; whether its geometry and its range of couplings fit the statement above has to be checked when it is used.
+
+## What does not know the gauge group
+
+- (Amp\*), `LGT.AreaLawInterface.exists_amplificationAt`: proved.
+- (Scan\*), `LGT.AreaLawInterface.ScanStatement`: the parts are proved on the branches of the lanes, the assembly is in work. See
+  `area_law_scan.md`.
+- The reduction to these bounds, `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`, and `States/ScanEntropies.lean`.
+- `Net/ProductTerms`: sub-volume law, entropy of a site, positive constraints with large on-site terms. They ask for on-site
+  terms that are diagonal, and for other terms of bounded norm that are sums of few products. They do not ask for
+  permutations.
+- `Net/EntanglementEntropy`, `Net/SchmidtEntropy`: the entropy of a vector on two arbitrary index sets.
+- `LGT.FluxTail.IsGappedGroundState`, `exists_isGapped_boxMatrix_of_crossing` (`Reduction/GroundStateBox.lean`): a diagonal term
+  plus **any** bounded self-adjoint operator.
+
+So the work is the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
+
+## What the library has already for every compact group
+
+This changes the expected difficulty of two steps.
+
+| Object | Where |
+|---|---|
+| An orthonormal basis `b` of the link functions with `E² b_k = ev_k b_k` | `LGT.YangMills.IsRepresentationBasis`, `exists_isRepresentationBasis` |
+| Finitely many `k` with `ev_k ≤ r` | `LGT.RepFunctions.exists_finiteDimensional_casimir_le` |
+| **The tail of the electric energy of one link, for eigenvectors, with constants independent of the volume**, faster than every exponential in `√(E²)` | `LGT.YangMills.infDist_link_le` (`Models/YangMills/FluxTail.lean`); for `SU(2)` in the spin basis also `LGT.SU2Lattice.Untruncated.tsum_spin_tail_le` |
+| **The least energy on all states is that on the gauge-invariant states** | `LGT.YangMills.minMaxValue_physical_zero_eq_leastEnergy` |
+| The Hamiltonian compressed to `ev_k ≤ r` as a matrix on configurations; the norm of a plaquette term is at most `2 N abs β` for every cutoff | `LGT.YangMills.cutoffHamiltonian`, `norm_cutoffInteraction_le` |
+| The gauge transformations on the compressed links: a product over the links, commuting with the loops and with `E²` | `LGT.YangMills.cutoffGauge`, `commute_cutoffGauge_cutoffLoop`, `ev_eq_of_cutoffGauge_ne_zero` |
+| Isotypic projections of a unitary representation of a compact group | `Realization/CompactIsotypic.lean` |
+
+The values `j (j + 1)` for `SU(2)` are in `Realization/SU2ElectricValues.lean`.
+
+## File by file: what uses `U(1)`
+
+| File | What uses `U(1)` | Version for a compact group | New work |
+|---|---|---|---|
+| `Reduction/FluxTail`, `HopData` | the terms are weighted **permutations** of the configurations `E → ℤ` | `ℓ²(E → κ)`, diagonal term `(g²/2) ∑ ev(k_e)`, plaquettes a bounded operator | a small interface: a plaquette term commutes with the cutoffs of the links outside the plaquette |
+| `Reduction/GroundStateSector`, `IsGappedGroundStateOn` | the sector without charges is a **set of configurations** | the gauge-invariant states are a closed subspace, not spanned by configurations | the definition of the gap on a subspace, and the passage to the whole space |
+| `CompactQEDChargePenalty` | shift of a flux by one unit; the charge is an integer; phases `e^{2πi ρ/K}` | step 2 below | **yes, the main new argument** |
+| `CompactQEDCutoff` | flux tail; one height | `infDist_link_le` and `exists_isGapped_boxMatrix_of_crossing` | the translation between eigenvectors in `StateSpace` and vectors of `ℓ²(E → κ)` |
+| `CompactQEDLocalCutoff` | heights `⌈log (n + d(e, c))⌉` for the flux | the same heights for `√(E²/C)`, `C` the Casimir number of `D` | none in the idea; the sum over the plane is reused |
+| `States/PEPS/SubvolumeGauge`, `CompactQEDSubvolumeLaw` | a plaquette is two products of partial permutations; `∑_l e^{-β g² l²/2} < ∞` | a plaquette is at most `2 N⁴` products of compressed matrix entries of norm at most one; `∑_k e^{-β ev_k} < ∞` | the decomposition into products; the convergence of the sum, step 1 |
+| `CompactQEDConstraints` | `2 M + 1` states of a link; the relation of the plaquette shift | the number of `k` with `ev_k ≤ C M²` | the interaction on vertices; a bound of the number of states, step 1 |
+| `CompactQEDCutoffEntropy` | `log (2 M + 3)` | `log` of the number of states up to a height | a version for arbitrary finite sets `K_M ⊆ κ`, increasing in `M`, with `log` of their size at most `C (1 + M)` |
+| `CompactQEDEntropy`, `CompactQEDAreaLawReduction`, `CompactQEDAmplification` | the index set `ℤ` in the names only, apart from the items above | the index set `κ` | restatement |
+
+## The two new arguments
+
+### Step 1. How many states a link has below an energy
+
+Needed: `#{k | ev_k ≤ r} ≤ K (1 + r)^a` for some `K`, `a`. It gives `∑_k e^{-β ev_k} < ∞` and at most `C log (1 + M)` for the logarithm
+of the number of states with `√(E²)` at most of order `M`.
+
+- `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`; elementary.
+- General `G`: `exists_finiteDimensional_casimir_le` gives a finite number and no rate. *Paper argument for a rate:* its proof uses
+  a neighbourhood of the identity on which `Re ⟨f, L_h f⟩ ≥ 1/2` for normalized `f` with `E² f ≤ r f`. Since `‖f - L_h f‖ ≤ |X| √r ‖f‖`
+  up to a constant for `h = exp X`, one can take the ball of radius `c / √r`, whose Haar measure is at least `c' r^{-dim G / 2}`.
+  Bessel's inequality then bounds the number by a multiple of `r^{dim G / 2}`. A lower bound of the Haar measure of small balls is
+  the missing lemma. It can be replaced by a covering argument: finitely many translates of the ball cover `G`, and their
+  number is at most polynomial in `√r`.
+
+### Step 2. The states with static charges
+
+This was expected to be the step most likely to fail. *Paper argument that it holds, with constants independent of `L`:*
+
+**Few products.** For `h ∈ G` let `Θ_v(h)` be the gauge transformation by `h` at the vertex `v`. It is **one** product of unitary
+operators on the links at `v`, it commutes with `H` and with every cutoff of `E²`. For `h_1, …, h_r ∈ G` the term
+
+`λ ∑_v ∑_{i ≤ r} (1 - Re Θ_v(h_i))`
+
+is nonnegative, vanishes on the gauge-invariant states, and has at most `2 r + 1` products at each vertex. For `U(1)`, `r = 1` and
+`h_1 = e^{2πi/K}` it is the penalty of `CompactQEDChargePenalty`. The projection onto the invariant states of `v` is not used:
+the number of its products grows with the cutoff.
+
+**The choice of the `h_i`.** Let `𝒥` be a finite set of nontrivial irreducible representations. On the direct sum of the spaces
+of `𝒥` no vector is fixed by all of `G`. A decreasing sequence of common fixed spaces of finitely many elements becomes
+constant, so finitely many `h_i` have no common fixed vector, and `∑_i (1 - Re J(h_i)) ≥ c_* > 0` on every `J ∈ 𝒥`. No statement on
+dense subgroups is needed.
+
+**Large charges cost electric energy.** This replaces the shift of a flux. Let `E₀` be the least energy on all states, let `y` be
+a state that transforms at `v` in the irreducible representation `J`, chosen as a vector of the highest weight `λ_J`, and let `e` be a
+link at `v`. For a unit vector `a` of the space of `D` the operators `U_{ab}` of the link `e` commute with all plaquette terms, and
+`∑_b U_{ab}† U_{ab} = 1`. Summing `E₀ ‖U_{ab} y‖² ≤ ⟨U_{ab} y, H U_{ab} y⟩` over `b` gives
+
+`E₀ ‖y‖² ≤ ⟨y, H y⟩ + (g²/2) (C ‖y‖² + 2 ∑_c ⟨a, T_c a⟩ ⟨y, E_c y⟩)`,
+
+up to the sign convention for the end of the link, for which `D̄` takes the place of `D`. The sum over the links at `v` replaces
+`E_c` by the charge at `v`. With `a` a weight vector of `D` or `D̄` whose weight has the most negative product with `λ_J`,
+
+`n_v (⟨y, H y⟩ - E₀ ‖y‖²) ≥ (g²/2) (2 c |λ_J| - n_v C) ‖y‖²`, `n_v ≤ 4` links at `v`,
+
+`c > 0` because the weights of a faithful `D` and of `D̄` span and are symmetric. For `SU(2)` and spin `J` it reads `J - (3/4) n_v` in
+place of the bracket. So only a finite set `𝒥` of charges, which depends on `g`, `Δ` and `G`, `D`, is left to the penalty.
+
+**Conclusion.** The transformations at different vertices commute, `H` and the penalty preserve the joint isotypic components, and
+the least energy on all states is `E₀` by `minMaxValue_physical_zero_eq_leastEnergy`. With `λ c_* ≥ Δ`, `Ω` is the ground state of the
+Hamiltonian with the penalty on **all** states, with the gap `Δ`.
+
+*To be checked with care in Lean:* the highest weight vectors. For `SU(2)` the third component of the charge is enough. For a general
+group it is better to avoid the classification: choose a direction `X` of the Lie algebra for which the largest eigenvalue of the
+charge `J(X)` is comparable with `√(E²)` of `J`, by the average of `J(X)²` over the directions, and a unit vector `a` for which
+`⟨a, D(X) a⟩` has the opposite sign. The conjugates of the other components have to vanish in the expectation value, which holds for
+`y` in an extreme eigenspace of `J(X)` only for the components orthogonal to its centralizer. This is the point of step 2 where
+a gap in the paper argument for general `G` is most likely.
+
+## Order of the steps
+
+`SU(2)` first in steps 1 and 2; steps 3 to 7 can be written for `G` at once, with the conclusions of steps 1 and 2 as hypotheses.
+
+1. **The number of states** below an energy. `SU(2)`, then general `G`.
+2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
+   (iii) the ground state with the penalty on all states, for a gap on a subspace. Do (ii) first, it decides the step.
+3. **The cutoffs**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
+   the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
+4. **The initial bound**: the plaquette as `2 N⁴` products, the penalty as `2 r + 1`; the sub-volume law
+   (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`) with an exponent that depends on `N`, `r`, `Δ`.
+5. **The entropies**: `CutoffEntropy` and `Entropy` for index sets with heights. This part mentions no gauge theory and should be
+   stated so, with `ℤ` as an instance.
+6. **The constraints**: the interaction on vertices with their two outgoing links, `exists_positiveConstraints_onsite`, truncation.
+7. **The assembly**: reduction, amplification, scan.
+
+Steps 3 and 5 to 7 repeat the files for compact QED. To avoid two copies, the files should be generalized to `ℓ²(E → κ)` with heights
+and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
+
+## Where it can fail
+
+| Step | Judgement |
+|---|---|
+| Penalty with few products | expected to be the obstacle; the products `Θ_v(h_i)` remove it (paper argument) |
+| Tail of the electric energy | not an obstacle: proved for every compact group, `infDist_link_le`, uniformly in the volume |
+| Charges do not lower the energy | not an obstacle: proved, `minMaxValue_physical_zero_eq_leastEnergy`. Pure theory only |
+| **Cost of a large charge, general `G`** | **most likely to need a different argument**; for `SU(2)` the third component is enough |
+| Number of states, general `G` | needs a new quantitative lemma; for `SU(2)` elementary |
+| Amount of work | largest in the passage from `HopData` to a plaquette operator, steps 3, 5 and 6 |
+
+**Limits of the statement.** The pure theory only: with matter `minMaxValue_physical_zero_eq_leastEnergy` is not available, since
+charges at the vertices can lower the energy. For a group with several components `E²` vanishes on more than the constants; steps 1
+and 2 (i) do not need a gap of `E²`, but the vacuum of a link is not unique, and the on-site energy needs only one state of energy
+zero. For a finite group `E²` as defined here is zero, and the link spaces are finite: the theorem of TNLean for a common finite dimension
+is the relevant one.

@@ -342,7 +342,10 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 **The two bounds of the scan are the only open inputs, in Lean.** `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`
 (`LGTLean/Examples/CompactQEDAmplification.lean`): for the ground state `Ω` of compact QED with a gap, `RoughScanBound` and
 `SharpScanBound` for the restrictions of `Ω` to all large heights imply `S(A) ≤ C |∂A|` for the entropy of `Ω` itself, with
-`C` independent of `L`. It is an implication and not an area law. `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is the
+`C` independent of `L`. It is an implication and not an area law. The scan itself is proved for a unit vector with a
+gapped family of local terms on sites of different dimensions (`LGT.AreaLawInterface.scanStatement`, see
+`area_law_scan.md`); left is to apply it to the ground state of the truncated constraints and to derive the two
+bounds. `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is the
 same for the restriction to fluxes `|l_e| ≤ M_e`.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
