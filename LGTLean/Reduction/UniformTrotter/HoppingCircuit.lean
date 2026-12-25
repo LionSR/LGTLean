@@ -89,7 +89,8 @@ theorem nestedSum_le_of_degree {R κ : Type*} [NormedRing R] [Fintype κ] (A : �
       (fun i j ↦ r (l.get i) (l.get j)) (fun _ _ ↦ hc _ _) s₁ s₂ s₃).trans
         (Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦ Finset.sum_le_sum fun _ _ ↦
           h0 _ _ _)
-  have h2 := h1 (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·)) (Finset.univ.filter (k < ·))
+  have h2 := h1 (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·))
+    (Finset.univ.filter (k < ·))
   have h3 := h1 (Finset.univ.filter (id · = k)) (Finset.univ.filter (k < ·))
     (Finset.univ.filter (id · = k))
   have h4 : ∑ a with id a = k, A (l.get a) = A (l.get k) := by
