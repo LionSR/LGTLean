@@ -78,7 +78,8 @@ dynamics of Hamiltonian lattice gauge theory, found the following.
   pure gauge theory. The Lean statement is a formalization of a known type of result; the first
   source has fermions, which are not included here.
 - **Truncation.** arXiv:2110.06942 bounds the error of the whole state. Its leakage bound is the one
-  used here for the links of the ball.
+  used here for the links of the ball. Fang and Tong, arXiv:2611.26720, improve the dependence on
+  the couplings for pure `U(1)` theory by a bound for low-lying eigenstates.
 - **Bosons.** Kuwahara, Vu and Saito, arXiv:2206.14736, treat Bose–Hubbard models. Lemm and Siebert,
   arXiv:2611.41799, treat the lattice `φ⁴` model: they approximate the evolved local observable by one
   on `R ≥ C(1 + |t|)` sites with an error independent of the volume, on states of bounded energy
