@@ -11,13 +11,13 @@ import QICLean.ManyBody.Sites.Lattice.RectangleColumns
 /-!
 # The area law for compact QED without a cutoff, reduced to three bounds of the ground state
 
-**This is an implication and not an area law.** Let `Ω` be the ground state of compact QED on the `L
-× L` square lattice, with integer fluxes and no cutoff, among the states without static charges, and
-let the energy have a gap `Δ` above it among these states. Let `Ψ` be the normalized restriction of
-`Ω` to the fluxes `|l_e| ≤ M_e`, on the vertices of the lattice, each with its two outgoing links
-(`LGT.CompactQED.vertexVector`). If `Ψ` satisfies the two bounds of the scan and the amplification
-bound for a set `A` of vertices, then `S_Ψ(A) ≤ C |∂A|`, and `C` depends on `g`, `Δ` and the
-constants of the three bounds only, not on `L`, `A` or the heights `M`
+**This is an implication and not an area law.** Let `Ω` be the ground state of compact QED on the
+`L × L` square lattice, with integer fluxes and no cutoff, among the states without static charges,
+and let the energy have a gap `Δ` above it among these states. Let `Ψ` be the normalized restriction
+of `Ω` to the fluxes `|l_e| ≤ M_e`, on the vertices of the lattice, each with its two outgoing
+links (`LGT.CompactQED.vertexVector`). If `Ψ` satisfies the two bounds of the scan and the
+amplification bound for a set `A` of vertices, then `S_Ψ(A) ≤ C |∂A|`, and `C` depends on `g`, `Δ`
+and the constants of the three bounds only, not on `L`, `A` or the heights `M`
 (`LGT.CompactQED.exists_regionEntropy_le_of_scan`).
 
 **The gap and the three bounds are hypotheses.** The bounds, `LGT.AreaLawInterface.RoughScanBound`,
@@ -168,7 +168,8 @@ theorem rectRegion_eq_of_isSafe {A : Finset ↥(rectangularDomain L L)} {D₀ : 
 
 end Graph
 
-/-- The outgoing links of the vertices in a rectangle. -/
+/-! ### The links of the vertices in a rectangle -/
+
 theorem linksOf_rectRegion {L : ℕ} (Q : IntRect) :
     linksOf (rectRegion Finset.univ Q) = boxLinks L Q := by
   ext e
@@ -322,7 +323,7 @@ theorem exists_vertex_bounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) 
     have h2 := key Q
     rwa [hx, hs, Nat.cast_one, Real.one_rpow, mul_one] at h2
   · rcases rectRegion_eq_of_isSafe hQ with h | h
-    · rw [h, regionEntropy_empty _ _ ((norm_vertexVector _).trans hunit)]
+    · rw [h, regionEntropy_empty _ _ ((norm_vertexVector (M := M) _).trans hunit)]
       positivity
     · rw [h]
       exact key Q
@@ -359,7 +360,8 @@ theorem exists_regionEntropy_le_of_scan {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ
   refine ⟨C, hC, fun L Ω E₀ hsec M hM A hrough hsharp hamp ↦ ?_⟩
   obtain ⟨hsite, hbox⟩ := H L Ω E₀ hsec M hM
   exact harea _ (preconnected_rectangularDomain L) _ _
-    ((norm_vertexVector _).trans (norm_heightState hsec.norm_eq_one hM)) hsite A (hbox A 1) hrough
+    ((norm_vertexVector (M := M) _).trans (norm_heightState hsec.norm_eq_one hM)) hsite A (hbox A 1)
+    hrough
     hsharp hamp
 
 end CompactQED

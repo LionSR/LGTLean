@@ -22,6 +22,8 @@ carries at most `μ` labels
 * `ManyBody.domain_channelWordOmissionDefect_le_of_growth`,
   `ManyBody.domainConstraintWord_omission_of_growth`: the same on finite domains of `ℤ²`, for the
   channel words and for the products of the roots `(1 - k_i)^{1/2}` on a common zero vector.
+* `ManyBody.graphConstraintWord_omission_of_growth`: the products of the roots on a common zero
+  vector, on a finite graph with `|ball(x, l)| ≤ K (l + 1)²`.
 * `ManyBody.exp_channelOmissionRate_le`: if the labels within the distance `r` of
   `S` are retained, `μ` bounds their number at a site, and `r^α ≥ (2/γ) v(μ) t_*`, the bound for
   the times `t ≤ t_*` is `A ν t |S| ‖B‖ e^{-γ r^α / 2}`. The size of the domain does not enter.
@@ -459,6 +461,66 @@ theorem domainConstraintWord_omission_of_growth (hC : 0 ≤ C) (hμ : 0 ≤ μ) 
   obtain ⟨hint, hle⟩ := domain_channelWordOmissionDefect_le_of_growth hC hμ hν hc hα hα₁ Λ κ a k
     hk₀ hk₁ htail S r hμx hgrow Aux B hB t
   have hunit : ‖WithLp.toLp 2 (fun x : (↥Λ → Fin q) × Aux =>
+      WithLp.ofLp Ω x.1 * ξ x.2)‖ = 1 := by
+    rw [norm_toLp_prod, hξ, mul_one]
+    exact hΩ
+  have hpt (w : PoissonWord.Word κ) :
+      F w ≤ channelWordOmissionDefect k P (List.ofFn w.2) B := by
+    have := norm_rootProduct_sub_le_channelWord_sub k hk₀ hk₁ hkΩ
+      (List.ofFn w.2) ((List.ofFn w.2).filter fun i => decide (P i)) ξ B
+    rwa [hunit, mul_one] at this
+  have hFint : Integrable F (PoissonWord.measure κ t) :=
+    hint.mono' Measurable.of_discrete.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun w => by
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact hpt w)
+  exact ⟨hFint, (integral_mono hFint hint hpt).trans hle⟩
+
+/-- **Omission of distant events from the products of the roots `(1 - k_i)^{1/2}`** on a common zero
+vector `Ω` of the constraints, on a finite graph with `|ball(x, l)| ≤ K (l + 1)²`. The version of
+`ManyBody.graph_channelWordOmissionDefect_le_of_growth` for the vector `Ω`: the labels are an
+arbitrary finite type with anchors `a_i`, and the omitted ones are farther than `r` from `S`. -/
+theorem graphConstraintWord_omission_of_growth (hC : 0 ≤ C) {K : ℝ} (hK : 0 ≤ K) (hμ : 0 ≤ μ)
+    (hν : 0 ≤ ν) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
+    ∀ (ι κ Aux : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
+      [Fintype Aux] [DecidableEq Aux] (q : ℕ) [NeZero q]
+      (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
+      (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
+      (∀ x l, ((graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
+      (∀ i (l : ℕ), ‖k i - regionExpectation (graphBall G (a i) l) (k i)‖ ≤
+        C * Real.exp (-(c * (l : ℝ) ^ α))) →
+      ∀ (P : κ → Prop) [DecidablePred P],
+      (∀ x, ((Finset.univ.filter fun i : {i // P i} => a i = x).card : ℝ) ≤ μ) →
+      ∀ (S : Finset ι),
+      (∀ x, ∀ s ∈ S, G.Reachable x s → ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤
+        ν * Real.exp (min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2 * (G.dist x s : ℝ) ^ α)) →
+      ∀ (r : ℝ), 0 ≤ r →
+      (∀ i, ¬ P i → ∀ s ∈ S, ENNReal.ofReal r < (G.edist (a i) s : ℝ≥0∞)) →
+      ∀ (Ω : EuclideanSpace ℂ (ι → Fin q)), ‖Ω‖ = 1 → (∀ i, k i *ᵥ WithLp.ofLp Ω = 0) →
+      ∀ (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ),
+        (∀ x y : Aux, (Matrix.of fun σ τ => B (σ, x) (τ, y)) ∈
+          supportedOperators (fun _ ↦ Fin q) S) →
+        ∀ (ξ : Aux → ℂ), ‖WithLp.toLp 2 ξ‖ = 1 → ∀ t : ℝ≥0,
+          let D := fun u : List κ =>
+            ((u.reverse.map fun i => CFC.sqrt (1 - k i)).prod ⊗ₖ (1 : Matrix Aux Aux ℂ)) *ᵥ
+              (B *ᵥ fun x => WithLp.ofLp Ω x.1 * ξ x.2)
+          let F := fun w : PoissonWord.Word κ =>
+            ‖WithLp.toLp 2 (D (List.ofFn w.2) -
+              D ((List.ofFn w.2).filter fun i => decide (P i)))‖
+          Integrable F (PoissonWord.measure κ t) ∧
+          (∫ w, F w ∂PoissonWord.measure κ t) ≤
+            growthOmissionPrefactor C K c α * ν * t * S.card * ‖B‖ *
+              Real.exp (channelOmissionRate C K μ c α * t -
+                growthOmissionExponent c α * r ^ α) := by
+  classical
+  intro ι κ Aux _ _ _ _ _ q _ G a k hk₀ hk₁ hball htail P _ hfiber S hgrow r hr hfar Ω hΩ hkΩ B hB ξ
+    hξ t Dw F
+  obtain ⟨hint, hle⟩ := graph_channelWordOmissionDefect_le_of_growth hC hK hμ hν hc hα hα₁ ι κ Aux q
+    G a k hk₀ hk₁ (fun i => mem_supportedOperators_reachable_of_forall_tail _ _ hc hα (htail i))
+    hball P hfiber (Finset.univ.sup fun i => Finset.univ.sup (G.dist (a i)))
+    (fun i => Finset.le_sup (f := fun i => Finset.univ.sup (G.dist (a i))) (Finset.mem_univ i))
+    (fun i l _ => htail i l) S hgrow B hB r hr hfar t
+  have hunit : ‖WithLp.toLp 2 (fun x : (ι → Fin q) × Aux =>
       WithLp.ofLp Ω x.1 * ξ x.2)‖ = 1 := by
     rw [norm_toLp_prod, hξ, mul_one]
     exact hΩ

@@ -43,7 +43,7 @@ library compiles after each. This was tried on small examples only.
 |---|---|---|---|
 | 1 | QICLean | `Models`: an interaction with site-dependent dimensions | |
 | 2 | QICLean | `Constraint/`: truncation of the constraints, for a family with anchors. The core is `LGT.ProductTerms.exists_truncation` | 1 |
-| 3 | QICLean | `SiteOscillation`, `SpectatorSiteExpectation`, `ChannelWord/`, `PoissonWord/`, with the estimate of `LGTLean/Net/PoissonWordOmission.lean` | 1 |
+| 3 | QICLean | `SiteOscillation`, `SpectatorSiteExpectation`, `ChannelWord/`, `PoissonWord/`, with the estimate of `LGTLean/Net/PoissonWordOmission.lean`. **Not needed**: `LGTLean/Net/PoissonWordOmissionSites.lean` deduces the two bounds in use from those for one `q` | |
 | 4 | QICLean | `Entropy`: `PlaneMarginalTails`, `CompressedTypicalSiteCoordinates`, `GlobalSchmidtBell` | 1 |
 | 5 | TNLean | `Scanner/Statuses`, `Collar/ChargeSlots` with the number of constraints near the region | 2, 4 |
 | 6 | TNLean | `Scanner/Rounds` | 5 |
