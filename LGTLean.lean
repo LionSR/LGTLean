@@ -24,6 +24,7 @@ import LGTLean.Examples.CompactQEDGradient
 import LGTLean.Examples.CompactQEDGram
 import LGTLean.Examples.CompactQEDHalfShift
 import LGTLean.Examples.CompactQEDLocal
+import LGTLean.Examples.CompactQEDLocalCutoff
 import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDMagneticBasis
 import LGTLean.Examples.CompactQEDOperator
@@ -890,6 +891,7 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.OnsiteEnergy
+import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
 import LGTLean.Net.ProductTerms.SiteEntropy

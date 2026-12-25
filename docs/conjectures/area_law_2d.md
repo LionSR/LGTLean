@@ -209,23 +209,59 @@ This route needs no further hypothesis and was chosen.
 |---|---|
 | 1. Moments of the marginal, buffer, initial bound `r^(1 + e₀)` (Lemmas 3.1, 3.2, Prop. 3.3) | **proved here**, constants without `q` and on-site terms |
 | 2. Entropy of a site in place of `log q` | **proved here**, `LGT.SiteEntropy.regionEntropy_singleton_le` |
-| 3. Locality of the filtered terms (Prop. 4.3) | expected: the velocity does not see on-site terms, `Net/OnSitePropagation.lean` |
-| 4. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)`, with `c` of the order of the largest norm (Prop. 4.3) | **open**: for an on-site term `c` grows with the cutoff |
-| 5. Truncation near a set, bootstrap, collar, amplification (Prop. 4.5, 9.5, 9.6, 10.2) | open, depends on 4 |
+| 3. Locality of the filtered terms (Prop. 4.3) | **proved here**, `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`: velocity and prefactor without the on-site terms |
+| 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
+| 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
+| 5. Truncation near a set, bootstrap, collar, amplification (Prop. 4.5, 9.5, 9.6, 10.2) | **open**: to be repeated with constants that are powers of `log n` at the scale `n`, see below |
 | 6. Geometry of the two families (Prop. 11.2) | no Hamiltonian enters |
 
-*Why step 4 may be repaired.* Step 1 is the one that has to gain a fixed power of `r`, and it is uniform.
-The later steps improve the exponent by fixed amounts with powers of `r` to spare. At the scale `r` only
-about `r²` sites matter, and their on-site energies exceed `log r` by a constant factor with a probability
-that is a negative power of `r`. A loss polynomial in `log r` at the scale `r` would be absorbed, and would
-not depend on `L`. What is missing is a form of the constraints in which the on-site terms near a region are
-cut at a height of order `log r` without disturbing `k_i Ω = 0` by more than a power of `r`. The example in
-(a) shows that some loss of this kind cannot be avoided by a cutoff of fixed height: there the whole gap
-between the two aligned states comes from rare large values of the on-site term.
+*Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
+of a term. Two changes remove the on-site terms from it.
+
+* *Copies.* An on-site term `K_x` is a sum of `m_x` equal terms of norm at most `J`, with `m_x ≈ ‖K_x‖ / J`,
+  and each has its own constraint. Then `c` is that of the interaction. What grows is the number of
+  constraints at a site.
+* *A height that grows with the distance.* For a region of size `n` around a point, cut the flux of the
+  link `e` at `M_e = ⌈log (n + d(e, c))⌉`. The error of a cutoff is a sum over the terms that cross the
+  boundary of the box, each weighted with the part of `Ω` outside at its own sites
+  (`LGT.FluxTail.exists_isGapped_boxMatrix_of_crossing`); the norm of the whole interaction does not
+  enter. For compact QED this weight decays faster than every exponential in `M_e`, hence faster than every
+  power of `n + d(e, c)`, and the sum over the plane converges. With one height for all links the
+  same estimate needs a height that grows with `L`.
+
+Together: near a region of size `n` a link has `O(log n)` states and `O((log n)²)` constraints, the gap of
+the sum of the constraints is a constant, and nothing depends on `L`.
+
+*What step 5 needs, not proved.* The truncation of the constraints near a set (Prop. 4.5) sums the tails
+over the anchors. With `O((log (n + d))²)` constraints at distance `d` the sum
+`Σ_d (d + 1)² (log (n + d))² e^{-c √d}` still converges, and the radius is still of order `(log n)²`. The
+budget of a cut already contains the factor `(log n)^{12}` and gains the number of constraints and the
+square of the logarithm of the number of states. So the losses at the scale `n` are powers of `log n`. The
+later steps gain powers of `n`. **Expected, not checked line by line:** the losses are absorbed at every
+scale, and the strict area law follows for compact QED, given the gap, with a constant that depends on `g`
+and `Δ` only. To be done:
+
+1. The statements after Proposition 4.3 for site spaces of different dimensions, for a number of
+   constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
+   `‖h‖ ≤ J`.
+2. The Hamiltonian now depends on the region and on the scale. Each estimate has to be made for the
+   Hamiltonian of its scale and carried over to `Ω`, by the distance `n^{-s}` and the continuity of the
+   entropy; the part of `Ω` outside the cutoff needs the tails of the links.
+3. A check that no constant of the later steps is exponential in the number of states, in the number of
+   constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
+   constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
+   the stopping scale of the two families, is a fixed scale and must stay one here.
+
+The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
+amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
+QED a plaquette changes a flux by one.
 
 **Conjecture.** For a Hamiltonian in the plane with product terms (`LGT.ProductTerms.HasProductTerms`), an
 on-site energy with `Σ_a exp(-β f(a)) ≤ Z` and a unique ground state with gap `Δ`, `S(A) ≤ C |∂A|` with `C`
-a function of `R, N, J, Δ, β, Z`.
+a function of `R, N, J, Δ, β, Z`. The case in which every interaction term changes the on-site levels by a
+bounded amount, as in a gauge theory, is the one that the two results on step 4 support. Without this
+condition the ground state has only `⟨f⟩ ≤ 2 k` at a site, hence a weight at most `2k/h` above the height
+`h`, and the cutoff of order `log n` is not available.
 
 ## Literature for infinite-dimensional sites
 
@@ -258,7 +294,7 @@ link. Every edge of the lattice is used by one `P_v` only.
 
 * The area law for gapped gauge theories in two dimensions with infinite-dimensional
   links at couplings where the expansion does not converge. Proved is the sub-volume
-  law above; the missing step is the fourth of route (b).
+  law above; the missing steps are those after the fourth of route (b).
 * Constants independent of the cutoff in (b). A cutoff growing with `L` in the
   constants of TNLean gives nothing, by the section on the constant.
 * `SU(2)` without a cutoff. The bound does not depend on the cutoff; the passage

@@ -38,9 +38,13 @@ restriction of the ground state to finitely many fluxes, with its weight.
 
 \section{What is open}
 
-An area law with a constant independent of the cutoff. The later steps of the
-proof for spins use constraints normalized by the largest norm of a term, which
-for an on-site term grows with the cutoff. See
+An area law with a constant independent of the cutoff. The constraints of the
+proof for spins are available with a gap that does not depend on the on-site
+terms (\texttt{LGT.ProductTerms.exists\_positiveConstraints\_onsite}), and the
+fluxes can be cut at a height of order $\log n$ near a region of size~$n$,
+whatever the size of the lattice
+(\texttt{LGT.CompactQED.exists\_isGapped\_boxMatrix\_logHeight}). The later steps
+of the proof have not been repeated with these. See
 \texttt{docs/conjectures/area\_law\_2d.md}.
 
 \end{document}
