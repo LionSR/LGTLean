@@ -11,17 +11,17 @@ import LGTLean.Net.SiteAlgebras
 # The noncompliant sequence protects the gauge symmetry for times of order `V`, in every volume
 
 Consider the faulty quantum link model `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j` of
-arXiv:2104.07040v1 (`LGTLean.Models.QuantumLinkRing.Defs`), link spin `1/2`, on a ring with any number
-`L` of sites. The protection gives every term of the error the energy `± 2 V`, and `H₀` is gauge
-invariant: there is no resonance of first order. Hence there are constants `C` and `V₀` that depend
-on `J`, `a`, `μ`, `g`, `λ` but not on `L`, such that for `V ≥ V₀` and all times
+arXiv:2104.07040v1 (`LGTLean.Models.QuantumLinkRing.Defs`), link spin `1/2`, on a ring with any
+number `L` of sites. The protection gives every term of the error the energy `± 2 V`, and `H₀` is
+gauge invariant: there is no resonance of first order. Hence there are constants `C` and `V₀` that
+depend on `J`, `a`, `μ`, `g`, `λ` but not on `L`, such that for `V ≥ V₀` and all times
 ```
 ‖τ_t(G_k) - G_k‖ ≤ C (1 + |t|) / V,    ε(t) ≤ C (1 + |t|) / V
 ```
 for every site `k` and every normalized initial state that satisfies Gauss's law
-(`LGT.QuantumLinkRing.exists_noncompliant_protection`). The source has the bound `t V₀² L² / V` for the
-deviation of local observables from the adjusted gauge theory (`dynamics.tex`, Section `sec:lin`),
-which depends on the volume.
+(`LGT.QuantumLinkRing.exists_noncompliant_protection`). The source has the bound `t V₀² L² / V` for
+the deviation of local observables from the adjusted gauge theory (`dynamics.tex`, Section
+`sec:lin`), which depends on the volume.
 
 By `LGT.QuantumLinkRing.exists_le_gaugeViolation` the power of `V` is optimal: on the ring with six
 sites there is a gauge-invariant state with a violation bounded below at a time `s V / λ²`. The
@@ -451,8 +451,8 @@ in the operator norm, and the gauge violation of every normalized state that sat
 is at most `C (1 + |t|) / V`.
 
 For the same model arXiv:2104.07040v1 has the timescale `V / (V₀ L)²` for the adjusted gauge theory
-(Section `sec:lin`), which depends on the volume. By `LGT.QuantumLinkRing.exists_le_gaugeViolation` the
-power of `V` cannot be improved. -/
+(Section `sec:lin`), which depends on the volume. By `LGT.QuantumLinkRing.exists_le_gaugeViolation`
+the power of `V` cannot be improved. -/
 theorem exists_noncompliant_protection (J a μ g lam : ℝ) :
     ∃ C V₀ : ℝ, 0 ≤ C ∧ 0 < V₀ ∧ ∀ (L : ℕ) [NeZero L] (V : ℝ), V₀ ≤ V → ∀ t : ℝ,
       (∀ k : Fin L, ‖flow (faultyHamiltonian L J a μ g lam V) t (gaussOp k) - gaussOp k‖ ≤

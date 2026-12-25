@@ -8,19 +8,21 @@ import LGTLean.Models.QuantumLinkRing.SecondOrderAmplitude
 /-!
 # The quantum link model on four sites
 
-Reflections, the hopping and the occupation of the model of `LGTLean.Models.QuantumLinkRing.Defs` on the
-ring with four sites, and the configurations that violate Gauss's law but have the total charge
+Reflections, the hopping and the occupation of the model of `LGTLean.Models.QuantumLinkRing.Defs` on
+the ring with four sites, and the configurations that violate Gauss's law but have the total charge
 zero (`LGT.QuantumLinkRing.IsRest`). They are used in
 `LGTLean.Models.QuantumLinkRing.IndefiniteProtection`.
 
 ## Main definitions
 
 * `LGT.QuantumLinkRing.reflect`, `LGT.QuantumLinkRing.reflectMatrix`.
-* `LGT.QuantumLinkRing.hopTotal`, `LGT.QuantumLinkRing.occupationMatrix`, `LGT.QuantumLinkRing.neighbours`.
+* `LGT.QuantumLinkRing.hopTotal`, `LGT.QuantumLinkRing.occupationMatrix`,
+  `LGT.QuantumLinkRing.neighbours`.
 
 ## Main results
 
-* `LGT.QuantumLinkRing.hamiltonian_four` — the Hamiltonian in terms of the hopping and the occupation.
+* `LGT.QuantumLinkRing.hamiltonian_four` — the Hamiltonian in terms of the hopping and the
+  occupation.
 * `LGT.QuantumLinkRing.hopTotal_mulVec` — the hopping as a sum over neighbours.
 -/
 

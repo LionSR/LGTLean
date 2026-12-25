@@ -9,8 +9,8 @@ import LGTLean.Models.QuantumLinkRing.NoncompliantResonance
 # A criterion for a violation of the gauge symmetry at times of order `V`
 
 Consider the faulty quantum link model `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j` of
-`LGTLean.Models.QuantumLinkRing.Defs` on a ring with `L` sites. Let `W = H₁ 𝒮(H₁)` be the operator of
-second order, without the factor `λ² / V`. Let `φ` and `χ` be eigenvectors of `H₀` with one
+`LGTLean.Models.QuantumLinkRing.Defs` on a ring with `L` sites. Let `W = H₁ 𝒮(H₁)` be the operator
+of second order, without the factor `λ² / V`. Let `φ` and `χ` be eigenvectors of `H₀` with one
 eigenvalue `e` and of the protection with the eigenvalue zero, with `|⟨φ, W χ⟩| = w > 0`. If the
 initial state is `ψ = χ + (H₀ - e) y` for some `y`, so that `χ` is its component of the energy `e`,
 then the amplitude `⟨φ, e^{-itH} ψ⟩` is at least `s w / 16` for the times between `s V / (2 λ²)` and

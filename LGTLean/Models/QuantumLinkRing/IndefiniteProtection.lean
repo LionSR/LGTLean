@@ -13,14 +13,15 @@ import LGTLean.Net.Leakage.SeparatedSector
 Consider the faulty quantum link model `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j` of
 arXiv:2104.07040v1 with link spin `1/2` on the ring with four sites, and the initial state of the
 source, without particles and with alternating links. If `J ≠ 0` and `μ ≠ 0`, then the gauge
-violation is at most `C / V²` for **all** times (`LGT.QuantumLinkRing.exists_forall_gaugeViolation_le`).
-This is what the source finds numerically for the noncompliant sequence.
+violation is at most `C / V²` for **all** times
+(`LGT.QuantumLinkRing.exists_forall_gaugeViolation_le`). This is what the source finds numerically
+for the noncompliant sequence.
 
 The reason is not a protection of the gauge symmetry in general. The reflections of the ring split
 the initial state into an even and an odd part. For the even part `H₀` has, in units with
-`H₀ = κ T + μ n` (`LGT.QuantumLinkRing.hamiltonian_four`), on the configurations with Gauss's law the
-characteristic polynomial `x³ - 6 μ x² + (8 μ² - 6 κ²) x + 8 μ κ²`, and on the rest with the same
-value of the protection the eigenvalues `2 μ` and `μ ± √(μ² + 2 κ²)`. The resultant is, up to a
+`H₀ = κ T + μ n` (`LGT.QuantumLinkRing.hamiltonian_four`), on the configurations with Gauss's law
+the characteristic polynomial `x³ - 6 μ x² + (8 μ² - 6 κ²) x + 8 μ κ²`, and on the rest with the
+same value of the protection the eigenvalues `2 μ` and `μ ± √(μ² + 2 κ²)`. The resultant is, up to a
 constant, `μ² κ¹⁰`. For the odd part the eigenvalue on the rest is `2 μ`, and the resultant is a
 multiple of `κ⁶`. So for `κ μ ≠ 0` there is no resonance in any order, and
 `ManyBody.exists_forall_norm_mulVec_exp_le` applies. At `μ = 0` this fails, and on ten sites the

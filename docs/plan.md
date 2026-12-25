@@ -3434,7 +3434,29 @@ the expectations converge to those of the Wilson action when both masses tend to
 fixed ratio of the masses (`LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`,
 `Models/Orbifold/InfiniteMass.lean`); without the determinant term the limit has spatial links in
 `U(N)` (`Models/Orbifold/Determinant.lean`). To be moved to QICLean: `Net/LaplaceZeroSet.lean` and
-`Net/LaplaceProduct.lean`. Left: the Hamiltonian limit.
+`Net/LaplaceProduct.lean`. In the Hamiltonian formulation the lowest energy on a finite lattice,
+minus that of the scalars, tends to the lowest energy of the Kogut–Susskind form
+(`LGT.Orbifold.tendsto_orbifold_groundEnergy`, `Models/Orbifold/HamiltonianLattice.lean`), also on
+gauge-invariant functions (`Models/Orbifold/GaugeInvariantLattice.lean`), and for one
+`U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`). For `SU(N)`,
+`N ≥ 2`, every min-max value converges (`LGT.Orbifold.tendsto_orbifold_level`, `Models/Orbifold/Levels.lean`).
+All are statements on quadratic forms. To be moved to QICLean as well: `Net/Divergence.lean` and
+`Net/BallPoincare.lean`. With the Gauss law on both sides
+this is `LGT.Orbifold.tendsto_orbifold_gaugeLevel` (`Models/Orbifold/GaugeInvariantLevels.lean`). Left: the
+dynamics and a rate for `SU(N)`.
+
+Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`): on a finite
+lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
+to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
+(`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
+QICLean: `Models/Digitization/ShiftAverage.lean`. Left: a rate, and meshes of `SU(2)`.
+
+The limit of continuous time (same record): on a finite graph every energy `-(1/τ) log λ_k` of the
+transfer matrix of `SU(N)` lattice gauge theory with the Wilson weight and Gauss's law converges to the
+level of the Kogut–Susskind Hamiltonian (`LGT.TransferMatrix.tendsto_transferEigenvalue_wilson`,
+`Models/TransferMatrix/TransferLevels.lean`). For `SU(2)` on cubic lattices this is in the preprint
+arXiv:2611.11534. To be moved to QICLean: `Models/TransferMatrix/TranslationModulus.lean` and
+`Models/TransferMatrix/TranslateMean.lean`. Left: other temporal weights, `U(1)`, a rate, matter.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.

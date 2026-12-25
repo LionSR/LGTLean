@@ -179,6 +179,13 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2404.16454v2](https://arxiv.org/abs/2404.16454v2) | Stabilizing quantum simulations of lattice gauge theories by dissipation | T. Schmale, H. Weimer | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2405.18504v3](https://arxiv.org/abs/2405.18504v3) | Symmetry-protection Zeno phase transition in monitored lattice gauge theories | M. M. Wauters, E. Ballini, A. Biella, P. Hauke | `main.tex` | CC BY 4.0 |
 | [arXiv:2510.12800v3](https://arxiv.org/abs/2510.12800v3) | Prethermal gauge structure and surface growth in ℤ₂ lattice gauge theories | L. Homeier, A. Pizzi, H. Zhao, J. C. Halimeh, F. Grusdt, A. M. Rey | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:math-ph/9909007v2](https://arxiv.org/abs/math-ph/9909007v2) | Realizing holonomic constraints in classical and quantum mechanics | R. Froese, I. Herbst | `quantum.tex` | assumed 1991–2003 |
+| [arXiv:2107.01166v2](https://arxiv.org/abs/2107.01166v2) | Lattice Renormalization of Quantum Simulations | Marcela Carena, Henry Lamm, Ying-Ying Li, Wanqiang Liu | `main.tex` | CC BY 4.0 |
+| [arXiv:2304.02322v2](https://arxiv.org/abs/2304.02322v2) | Canonical Momenta in Digitized SU(2) Lattice Gauge Theory: Definition and Free Theory | T. Jakobs, M. Garofalo, T. Hartung, K. Jansen, J. Ostmeyer, D. Rolfes, S. Romiti, C. Urbach | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2503.03397v1](https://arxiv.org/abs/2503.03397v1) | Dynamics in Hamiltonian Lattice Gauge Theory: Approaching the Continuum Limit with Partitionings of SU(2) | T. Jakobs, M. Garofalo, T. Hartung, K. Jansen, J. Ostmeyer, S. Romiti, C. Urbach | `results.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2503.11480v2](https://arxiv.org/abs/2503.11480v2) | Matching Lagrangian and Hamiltonian Simulations in (2+1)-dimensional U(1) Gauge Theory | C. F. Groß, S. Romiti, L. Funcke, K. Jansen, A. Kan, S. Kühn, C. Urbach | `main.tex` | CC BY 4.0 |
+| [arXiv:2506.16559v1](https://arxiv.org/abs/2506.16559v1) | Obtaining continuum physics from dynamical simulations of Hamiltonian lattice gauge theories | Christopher F. Kane, Siddharth Hariprakash, Christian W. Bauer | `main_arxiv_v1.tex` | CC BY 4.0 |
+| [arXiv:2611.11534v1](https://arxiv.org/abs/2611.11534v1) | SU(2) Yang-Mills: Spectral Bounds, Vacuum Concentration, and Criteria for the Continuum Limit | Aleksandar Mihajlovic | `chapters/ham_01_temporal.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

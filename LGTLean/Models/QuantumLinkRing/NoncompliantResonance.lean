@@ -20,8 +20,8 @@ become resonant and thus spoil the gauge symmetry at fractionally large times" (
 This file proves that they do, for the Hamiltonian `H₀` and the error `H₁` of the source, with link
 spin `1/2`, on the ring with six sites:
 
-* The protection is a uniform field, `Σ_j c_j G_j = -Σ_j q_j` (`LGT.QuantumLinkRing.protection_eq`), and
-  every error term changes it by `± 2`. There is no resonance of first order.
+* The protection is a uniform field, `Σ_j c_j G_j = -Σ_j q_j` (`LGT.QuantumLinkRing.protection_eq`),
+  and every error term changes it by `± 2`. There is no resonance of first order.
 * In second order the pair creations on two links with a common site do not commute, and their
   commutator `σ⁺_j σᶻ_{j+1} σ⁻_{j+2}` moves a particle by two sites without the electric field. It
   has the strength `λ² / V` and violates Gauss's law at two sites
@@ -33,8 +33,8 @@ spin `1/2`, on the ring with six sites:
 * Hence the violation starting from `ψ` is at least a constant `c` at the time `s V / λ²`, where `c`
   and `s` depend on nothing (`LGT.QuantumLinkRing.exists_le_gaugeViolation`), and one of six product
   states that satisfy Gauss's law has this property too, for each `V` and `t`
-  (`LGT.QuantumLinkRing.exists_config_le_gaugeViolation`). No bound that tends to zero holds up to times
-  `T(V)` with `T(V) / V → ∞` (`LGT.QuantumLinkRing.not_protected`).
+  (`LGT.QuantumLinkRing.exists_config_le_gaugeViolation`). No bound that tends to zero holds up to
+  times `T(V)` with `T(V) / V → ∞` (`LGT.QuantumLinkRing.not_protected`).
 
 The theorem does not contradict the numerics of the source, which starts from one product state,
 without particles and with alternating links. This state is not covered here.
@@ -50,11 +50,12 @@ without particles and with alternating links. This state is not covered here.
 
 ## Main results
 
-* `LGT.QuantumLinkRing.hamiltonian_mulVec_physVec`, `LGT.QuantumLinkRing.hamiltonian_mulVec_chargedVec`.
+* `LGT.QuantumLinkRing.hamiltonian_mulVec_physVec`,
+  `LGT.QuantumLinkRing.hamiltonian_mulVec_chargedVec`.
 * `LGT.QuantumLinkRing.star_chargedVec_dotProduct_secondOrder`,
   `LGT.QuantumLinkRing.not_commute_effectiveOrder_one`.
-* `LGT.QuantumLinkRing.exists_le_gaugeViolation`, `LGT.QuantumLinkRing.exists_config_le_gaugeViolation`,
-  `LGT.QuantumLinkRing.not_protected`.
+* `LGT.QuantumLinkRing.exists_le_gaugeViolation`,
+  `LGT.QuantumLinkRing.exists_config_le_gaugeViolation`, `LGT.QuantumLinkRing.not_protected`.
 -/
 
 open Finset ManyBody Matrix NormedSpace LGT.PeriodicAverage WithLp
