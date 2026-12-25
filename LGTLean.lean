@@ -30,6 +30,7 @@ import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactGroupSymmetricPEPS
+import LGTLean.Examples.CompactGroupThermal
 import LGTLean.Examples.CompactQEDAreaLaw
 import LGTLean.Examples.CompactQEDAverages
 import LGTLean.Examples.CompactQEDChargePenalty
@@ -661,6 +662,7 @@ import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.FermionTerms
+import LGTLean.Models.YangMills.FermionThermal
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
@@ -1608,6 +1610,7 @@ import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
+import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem

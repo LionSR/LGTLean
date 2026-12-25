@@ -129,6 +129,51 @@ theorem sum_exp_neg_eigenvalue_le (hu : ∀ x, 0 ≤ u x) (hβ : 0 < β)
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun k _ ↦ ?_)) h3
   rw [norm_inner_symm, inner_ketL2]
 
+/-- **The entropy of the Gibbs state is finite** if the potential has a finite partition function at
+the inverse temperature `β / 2`. -/
+theorem IsThermalFamily.entropy_ne_top (hu : ∀ x, 0 ≤ u x) (hβ : 0 < β)
+    (hs : Summable fun x ↦ Real.exp (-(β / 2 * u x))) {η : Type*} {ψ : η → ℓ²(Z, ℂ)}
+    {lam p : η → ℝ} {z : ℝ} (h : IsThermalFamily u T β ψ lam p z) :
+    ∑' k, ENNReal.ofReal (Real.negMulLog (p k)) ≠ ⊤ := by
+  have h1 := summable_of_sum_le (fun k ↦ (Real.exp_pos _).le)
+    (sum_exp_neg_eigenvalue_le hu (half_pos hβ) hs h.orthonormal h.eigen)
+  have h2 : ∀ k, Real.negMulLog (p k) ≤
+      2 / z * Real.exp (-(β / 2 * lam k)) + Real.log z * p k := fun k ↦ by
+    rw [h.negMulLog_weight, h.weight_eq]
+    have h3 := (Real.add_one_le_exp (β / 2 * lam k)).trans' (le_add_of_nonneg_right zero_le_one)
+    have h4 := mul_le_mul_of_nonneg_right h3 (Real.exp_pos (-(β * lam k))).le
+    rw [← Real.exp_add, show β / 2 * lam k + -(β * lam k) = -(β / 2 * lam k) by ring] at h4
+    have h5 := mul_le_mul_of_nonneg_left h4 (div_pos two_pos h.pos).le
+    calc _ = 2 / z * (β / 2 * lam k * Real.exp (-(β * lam k))) +
+          Real.log z * (Real.exp (-(β * lam k)) / z) := by ring
+      _ ≤ _ := by linarith
+  have h3 : ∀ k, 0 ≤ Real.negMulLog (p k) := fun k ↦
+    Real.negMulLog_nonneg (h.weight_pos k).le (h.weight_le_one k)
+  have h4 := ((h1.mul_left (2 / z)).add (h.hasSum.summable.mul_left (Real.log z))).of_nonneg_of_le
+    h3 h2
+  rw [← ENNReal.ofReal_tsum_of_nonneg h3 h4]
+  exact ENNReal.ofReal_ne_top
+
+/-- **The partition function of independent sites** is the product of those of the sites. -/
+theorem summable_exp_neg_sum {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
+    (h : ∀ e, Summable fun k ↦ Real.exp (-(β * u e k))) :
+    Summable fun k : E → κ ↦ Real.exp (-(β * ∑ e, u e (k e))) := by
+  classical
+  have h1 : ∀ k : E → κ, Real.exp (-(β * ∑ e, u e (k e))) =
+      ∏ e, Real.exp (-(β * u e (k e))) := fun k ↦ by
+    rw [← Real.exp_sum, Finset.mul_sum, Finset.sum_neg_distrib]
+  simp only [h1]
+  refine summable_of_sum_le (fun _ ↦ Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le)
+    (c := ∏ e, ∑' k, Real.exp (-(β * u e k))) fun F ↦ ?_
+  calc ∑ k ∈ F, ∏ e, Real.exp (-(β * u e (k e)))
+      ≤ ∑ k ∈ Fintype.piFinset fun e ↦ F.image fun k ↦ k e, ∏ e, Real.exp (-(β * u e (k e))) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (fun k hk ↦ Fintype.mem_piFinset.2 fun e ↦
+          Finset.mem_image_of_mem _ hk) fun _ _ _ ↦ Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le
+    _ = ∏ e, ∑ k ∈ F.image fun k ↦ k e, Real.exp (-(β * u e k)) := by
+        rw [Finset.prod_univ_sum]
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le)
+        fun e _ ↦ (h e).sum_le_tsum _ fun _ _ ↦ (Real.exp_pos _).le
+
 /-- **The Gibbs state exists.** Let `u ≥ 0` with `∑_x e^{-β u(x)} < ∞`, `β > 0`, let `T` be bounded
 and self-adjoint, and let `𝓥 ≠ 0` be a closed subspace invariant under `T` and under
 multiplication by the bounded functions of `u`. There is an orthonormal basis of `𝓥` of
