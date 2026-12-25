@@ -115,94 +115,6 @@ theorem card_crossing_le (A : Finset ↥(rectangularDomain (L + 1) (L + 1))) :
 
 end Region
 
-/-! ### The change of the order of the Hamiltonian -/
-
-section Reorder
-
-variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] {L : ℕ}
-  {b : Module.Basis κ ℂ (Space D)} {bm : Module.Basis m ℂ Mm}
-  {matter : Vertex L → Matter D (Module.End ℂ Mm)} {τ : Vertex L → Module.End ℂ Mm}
-  {z : G} {c : Vertex L → ℂ} {f : κ → ℕ} (h : IsFermionic bm matter τ z c)
-  (hU : IsUnitaryLink b f (linkU D) (linkUrev D)) (r r' : Vertex L ↪ ℕ)
-
-include h hU
-
-/-- **The Hamiltonians with fermions in two orders** are conjugate by the sign of the change of the
-order. -/
-theorem sum_couplingTerm_reorderL2 (β : Corner L → ℂ) (t : Link L → ℂ) :
-    (∑ p, couplingTerm (fermionEnd b bm matter τ r') (fermionEndAdjoint b bm matter τ r') β t p) *
-        reorderL2 b bm (squareLinks L) matter τ r r' =
-      reorderL2 b bm (squareLinks L) matter τ r r' *
-        ∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r)
-          β t p := by
-  have hτ : ∀ v, τ v * τ v = 1 := fun v ↦ (h.string v).mul_self
-  have hR2 := (siteSystem b bm (squareLinks L) matter).reorderSign_mul_self hτ r r'
-  have hloop : ∀ {x} (p : (squareLinks L).Path x x),
-      (siteSystem b bm (squareLinks L) matter).reorderSign τ r r' *
-        (siteSystem b bm (squareLinks L) matter).wilsonLoop p *
-          (siteSystem b bm (squareLinks L) matter).reorderSign τ r r' =
-        (siteSystem b bm (squareLinks L) matter).wilsonLoop p := fun p ↦ by
-    have h1 : Commute ((siteSystem b bm (squareLinks L) matter).reorderSign τ r r')
-        ((siteSystem b bm (squareLinks L) matter).wilsonLoop p) :=
-      Commute.sum_right _ _ _ fun i _ ↦
-        (siteSystem b bm (squareLinks L) matter).commute_reorderSign_wilsonLine r r' p i i
-    rw [h1.eq, mul_assoc, hR2, mul_one]
-  rw [Finset.sum_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  have hbd : ∀ {F F' : Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} (y : ℂ),
-      IsL2Bounded (configBasisL2 (Link L ⊕ Vertex L) (κ × m)) F (Fintype.card n) →
-      IsL2Bounded (configBasisL2 (Link L ⊕ Vertex L) (κ × m)) F' (Fintype.card n) →
-      IsL2Bounded (configBasisL2 (Link L ⊕ Vertex L) (κ × m)) (y • F + star y • F')
-        (‖y‖ * Fintype.card n + ‖star y‖ * Fintype.card n) := fun y h1 h2 ↦
-    (h1.smul y).add (h2.smul (star y))
-  have hun : ∀ r : Vertex L ↪ ℕ, letI := rankOrder r
-      (siteSystem b bm (squareLinks L) matter).IsUnitary τ
-        (configBasisL2 (Link L ⊕ Vertex L) (κ × m)) := fun r ↦
-    letI := rankOrder r
-    h.isUnitary hU
-  refine hermitianTerm_reorderL2 hτ h.isAdjoint_string ?_ ?_ (by positivity) _
-    (hbd (Sum.elim β t p) ?_ ?_)
-  · rcases p with p | e
-    · exact hloop _
-    · exact (siteSystem b bm (squareLinks L) matter).reorderSign_mul_fermionHopping hτ r r'
-        h.string _
-  · rcases p with p | e
-    · exact hloop _
-    · exact (siteSystem b bm (squareLinks L) matter).reorderSign_mul_fermionHopping hτ r r'
-        h.string _
-  · let _ := rankOrder r
-    rcases p with p | e
-    · exact (hun r).isL2Bounded_wilsonLoop _
-    · exact (hun r).isL2Bounded_fermionHopping _
-  · let _ := rankOrder r
-    rcases p with p | e
-    · exact (hun r).isL2Bounded_wilsonLoop _
-    · exact (hun r).isL2Bounded_fermionHopping _
-
-omit hU in
-/-- The change of the order preserves the gauge-invariant vectors. -/
-theorem reorderL2_mem_gaugeInvariantL2 (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
-    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
-    (hM : ∀ v, IsUnitaryMatter bm (matter v)) {ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
-    (hψ : ψ ∈ gaugeInvariantL2 b bm (squareLinks L) matter) :
-    reorderL2 b bm (squareLinks L) matter τ r r' ψ ∈
-      gaugeInvariantL2 b bm (squareLinks L) matter := fun g ↦ by
-  have hτ : ∀ v, τ v * τ v = 1 := fun v ↦ (h.string v).mul_self
-  have h6 := isL2Bounded_reorderSign (b := b) (Λ := squareLinks L) (matter := matter) hτ
-    h.isAdjoint_string r r'
-  have h7 := isL2Bounded_gauge (Λ := squareLinks L) (matter := matter) hl hr hM g
-  have h8 : gaugeL2 b bm (squareLinks L) matter g * reorderL2 b bm (squareLinks L) matter τ r r' =
-      reorderL2 b bm (squareLinks L) matter τ r r' * gaugeL2 b bm (squareLinks L) matter g := by
-    change extendL2 _ _ * extendL2 _ _ = extendL2 _ _ * extendL2 _ _
-    rw [← extendL2_mul zero_le_one h7 h6, ← extendL2_mul zero_le_one h6 h7,
-      ((siteSystem b bm (squareLinks L) matter).commute_reorderSign_gauge h.string r r' g).eq]
-  have h9 := DFunLike.congr_fun h8 ψ
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, hψ g] at h9
-  exact h9
-
-end Reorder
-
 /-! ### The theorem -/
 
 /-- **The gap on the gauge-invariant states and the area law for fermions coupled to a compact gauge
@@ -264,18 +176,19 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_fermions {G : Type*}
   have hτ : ∀ v, τ v * τ v = 1 := fun v ↦ (hF.string v).mul_self
   have hτa := hF.isAdjoint_string
   obtain ⟨Ω, E₀, h1, h2, h3, -, -, h5, -⟩ := H h hF r
-  refine ⟨orderSignL2 b bm matter z r Ω, E₀, h1, h2, fun k s hk ↦ ?_, fun A ↦ ?_⟩
+  refine ⟨orderSignL2 b bm (squareLinks L) matter z r Ω, E₀, h1, h2, fun k s hk ↦ ?_, fun A ↦ ?_⟩
   · let _ := rankOrder r
     change signL2 b bm (squareLinks L) matter z Ω k = 0
     rw [signL2_apply hF.mul_self hs hl, h5 k s hk, mul_zero]
   -- the order in which `A` comes first
   set r' := firstRank r (vertexSet A) with hr'
   obtain ⟨Ω', E₀', h1', h2', h3', hΩ', -, -, hA'⟩ := H h hF r'
-  set Ψ := orderSignL2 b bm matter z r Ω with hΨ
-  set Ψ' := orderSignL2 b bm matter z r' Ω' with hΨ'
+  set Ψ := orderSignL2 b bm (squareLinks L) matter z r Ω with hΨ
+  set Ψ' := orderSignL2 b bm (squareLinks L) matter z r' Ω' with hΨ'
   have hcut := fun (r r' : Vertex L ↪ ℕ) (y : ℝ) ψ ↦ cut_reorderL2 (b := b) (Λ := squareLinks L)
     (matter := matter) hq hτ hτa r r' {k | ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = y} ψ
-  have hconj := fun (r r' : Vertex L ↪ ℕ) ↦ sum_couplingTerm_reorderL2 hF hf r r' β t
+  have hconj := fun (r r' : Vertex L ↪ ℕ) ↦ sum_couplingTerm_reorderL2
+    (pl := plaquettes L) hF r r' hf hq h.unitary β t
   -- the change of the order maps eigenvectors to eigenvectors
   have hmove : ∀ (r r' : Vertex L ↪ ℕ) {Φ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E : ℝ},
       (∀ k, ((∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) : ℝ) : ℂ) * Φ k + (∑ p, couplingTerm
