@@ -1,7 +1,6 @@
 # PEPS of `SU(N)` at strong coupling from the expansion, in any dimension
 
-**Status, 2026-12-25: a proof on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** Two short searches of the web found no statement for lattice gauge theories of this
-kind; the results for spin systems have not been compared in detail, and nothing is claimed about novelty.
+**Status, 2026-12-25: a proof on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** The mechanism is not new, see "Literature".
 
 **Claim.** Let `N ≥ 2`, `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)` on a finite lattice with `K` links, whose plaquettes have four different links, with at most `d ≥ 2` plaquettes at a link. Put
 
@@ -80,6 +79,13 @@ at most `(eδ)^{m-1}`). The configuration `y` lives on at most `4M` links and ha
 
 *Gauge invariance.* A gauge transformation is a product of unitaries on the links that fix `o` and preserve the heights. It commutes with every step of the recursion for `T^{(n)}`, so every `P_I T^{(n)}` is invariant. `J(γ)` depends on `I` only. So all `K_J`, and `Φ_M`, are invariant, and no projection is needed. That the tensors can be chosen
 symmetric is then `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq`, with a factor `|K|²` in the bond dimension, `K` the states of a link of height at most `4M`; this factor is a power of `log(K/ε)`.
+
+## Literature
+
+For Gibbs operators `e^{-βH}` of local spin Hamiltonians on graphs, arXiv:1406.2973, section "Poly(N) bond dimensional approximation" (`Intro_v4.tex`, lines 464–568), truncates a cluster expansion to clusters of size at most `L = O(log K)`, with the error `exp(K x^L/(1 - x)) - 1` (theorem `thm:kliesch`,
+lines 488–493, which it quotes from other work), and codes the result as a tensor network by giving every edge the cluster to which it belongs, with the consistency checked at the vertices. Lemma 1, with its Möbius transform, and the network of section 4 are of the same kind. The bond dimension there is
+`N^{O(β)}`; for ground states the paper obtains `N^{O(log N)}`, under a condition on the density of states (lines 461 and 130). What differs here: the expansion is that of the dressing of a ground vector, so that the bound is polynomial at zero temperature; the links have infinitely many states and the electric energy is
+unbounded; and the order of the expansion controls the total height of a cluster. Two short searches of the web found no statement of this kind for a lattice gauge theory. Ground states of weakly perturbed product states of spins, for which the same argument works, were not searched for in detail.
 
 ## 5. What did not work
 
