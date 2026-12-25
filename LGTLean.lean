@@ -227,6 +227,7 @@ import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.LocalProductFormula
+import LGTLean.Net.MatrixElements
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
@@ -274,6 +275,7 @@ import LGTLean.Realization.SU2FischerInvariance
 import LGTLean.Realization.SU2Generators
 import LGTLean.Realization.SU2Haar
 import LGTLean.Realization.SU2Irreps
+import LGTLean.Realization.SU2LinkColumns
 import LGTLean.Realization.SU2LinkCommute
 import LGTLean.Realization.SU2Normalization
 import LGTLean.Realization.SU2PeterWeyl
@@ -419,6 +421,7 @@ import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
 import LGTLean.Reduction.WeylPerturbation
+import LGTLean.Reduction.WilsonColumns
 import LGTLean.Rep.Basic
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector

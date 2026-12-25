@@ -43,6 +43,7 @@ The statements mention no gauge theory; the file moves to QICLean with
 
 * `LGT.IsWeaklyCoupled.exists_groundState` — the ground state on a finite set of labels.
 * `LGT.IsWeaklyCoupled.add_mul_le` — **the energy of charges**.
+* `LGT.IsWeaklyCoupled.mul_le` — the lowest energy has charge zero.
 -/
 
 noncomputable section
@@ -371,17 +372,18 @@ theorem exists_groundState (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : 
     linarith
 
 omit [Fintype E] in
-/-- The Hamiltonian keeps the label `y`. -/
-theorem fst_eq_of_ne_zero (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) (d : Y × (E → Z) → ℝ)
-    (x x' : Y × (E → Z)) (hx : b.repr ((diagOp b d + ∑ i, A i) (b x')) x ≠ 0) : x.1 = x'.1 := by
+/-- The Hamiltonian keeps the label `y` and the charge. -/
+theorem eq_of_ne_zero (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) (d : Y × (E → Z) → ℝ)
+    (x x' : Y × (E → Z)) (hx : b.repr ((diagOp b d + ∑ i, A i) (b x')) x ≠ 0) :
+    x.1 = x'.1 ∧ σ x.2 = σ x'.2 := by
   by_contra h1
   refine hx ?_
   rw [LinearMap.add_apply, LinearMap.sum_apply, map_add, map_sum, Finsupp.add_apply,
     Finsupp.finsetSum_apply, repr_diagOp, b.repr_self, Finsupp.single_eq_of_ne, mul_zero, zero_add]
   · refine sum_eq_zero fun i _ ↦ ?_
     by_contra h2
-    exact h1 (h.fst_eq i x x' h2)
-  · exact fun h2 ↦ h1 (congrArg Prod.fst h2)
+    exact h1 ⟨h.fst_eq i x x' h2, h.charge_eq i x x' h2⟩
+  · exact fun h2 ↦ h1 (h2 ▸ ⟨rfl, rfl⟩)
 
 /-- **The energy of charges.** Let `E₀` be a lower bound of the energy of `H = d + Σ_i A_i` on the
 vectors of charge zero with labels in a set `R` containing the vacuum. The energy of the vectors of
@@ -397,7 +399,7 @@ theorem add_mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E 
     (hy : ∀ x, b.repr y x ≠ 0 → (∀ e, x.2 e ∈ R) ∧ σ x.2 = q) :
     (E₀ + κ) * (basisInner b y y).re ≤ (basisInner b y ((diagOp b d + ∑ i, A i) y)).re := by
   classical
-  refine mul_le_of_fiber Prod.fst (h.fst_eq_of_ne_zero d) (fun y₀ y hy ↦ ?_) hy
+  refine mul_le_of_fiber Prod.fst (fun x x' hx ↦ (h.eq_of_ne_zero d x x' hx).1) (fun y₀ y hy ↦ ?_) hy
   -- the labels that occur in `y`
   set F : Finset Z := insert z₀ ((b.repr y).support.biUnion fun x ↦ univ.image x.2) with hF
   have hFR : ∀ z ∈ F, z ∈ R := fun z hz ↦ by
@@ -428,6 +430,31 @@ theorem add_mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E 
   refine (mul_le_mul_of_nonneg_right (add_le_add_left hE κ) (re_basisInner_self_nonneg b y)).trans
     (hgap q κ (fun l hl _ hσ ↦ hκ l (fun e ↦ hFR _ (hl e)) hσ) y
       (fun x hx ↦ ⟨(hy x hx).2, hyF x hx, (hy x hx).1.2⟩) hΩy)
+
+/-- **The lowest energy has charge zero**: a lower bound of the energy of the vectors of charge
+zero with labels in `R` is a lower bound for all vectors with labels in `R`. -/
+theorem mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E → Z) → ℝ}
+    {w : Y → ℝ} (hd : ∀ x, d x = w x.1 + ∑ e, φ (x.2 e)) {R : Set Z} (hR : z₀ ∈ R) {E₀ : ℝ}
+    (hE₀ : ∀ y, (∀ x, b.repr y x ≠ 0 → (∀ e, x.2 e ∈ R) ∧ σ x.2 = 0) →
+      E₀ * (basisInner b y y).re ≤ (basisInner b y ((diagOp b d + ∑ i, A i) y)).re) {y : M}
+    (hy : ∀ x, b.repr y x ≠ 0 → ∀ e, x.2 e ∈ R) :
+    E₀ * (basisInner b y y).re ≤ (basisInner b y ((diagOp b d + ∑ i, A i) y)).re := by
+  refine mul_le_of_fiber (fun x : Y × (E → Z) ↦ σ x.2)
+    (fun x x' hx ↦ (h.eq_of_ne_zero d x x' hx).2) (fun q y hy ↦ ?_) hy
+  by_cases hq : q = 0
+  · exact hE₀ y fun x hx ↦ ⟨(hy x hx).1, (hy x hx).2.trans hq⟩
+  · have h1 := h.add_mul_le hd hR hE₀ hq (κ := 0) (fun l _ _ ↦ ?_) hy
+    · rwa [add_zero] at h1
+    · rw [_root_.sub_nonneg, mul_comm, ← nsmul_eq_mul]
+      refine (card_nsmul_le_sum _ (fun e ↦ φ (l e)) _ fun e he ↦ ?_).trans
+        (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun e _ _ ↦ ?_)
+      · refine le_trans ?_ (h.le_energy _ (mem_filter.1 he).2)
+        have h3 : 0 ≤ Real.exp 1 * n * v := mul_nonneg (by positivity) h.zero_le
+        have h4 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+        nlinarith [h.small, mul_nonneg h4 h3]
+      · by_cases he : l e = z₀
+        · rw [he, h.energy_zero]
+        · exact h.gap_pos.le.trans (h.le_energy _ he)
 
 end IsWeaklyCoupled
 

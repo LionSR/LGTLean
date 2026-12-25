@@ -484,6 +484,22 @@ theorem groundEnergyOn_mul_le {e : ℝ}
     rwa [hsm, Complex.re_ofReal_mul, inv_mul_eq_div, le_div_iff₀ h0] at h1
 
 omit [DecidableEq ι] in
+/-- A lower bound of the energy of the vectors with coordinates in `T` is a lower bound of the
+ground state energy. -/
+theorem le_groundEnergyOn {c : ℝ} (hT : T.Nonempty) (h : ∀ Ψ, (∀ x, b.repr Ψ x ≠ 0 → x ∈ T) →
+    c * (basisInner b Ψ Ψ).re ≤ (basisInner b Ψ (H Ψ)).re) : c ≤ groundEnergyOn b H T := by
+  obtain ⟨x₀, hx₀⟩ := hT
+  refine le_csInf ⟨_, b x₀, ⟨fun x hx ↦ ?_, ?_⟩, rfl⟩ ?_
+  · rw [b.repr_self, Finsupp.single_eq_of_ne]
+    exact fun h1 ↦ hx (h1 ▸ hx₀)
+  · rw [basisInner_basis_left, b.repr_self, Finsupp.single_eq_same]
+  · rintro _ ⟨y, ⟨hy, hy1⟩, rfl⟩
+    have h1 := h y fun x hx ↦ by
+      by_contra h2
+      exact hx (hy x h2)
+    rwa [hy1, Complex.one_re, mul_one] at h1
+
+omit [DecidableEq ι] in
 /-- The expectation value of an operator bounded by `c` is at least `-c`. -/
 theorem neg_mul_le_re_of_isBoundedBy {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (Ψ : M) :
     -(c * (basisInner b Ψ Ψ).re) ≤ (basisInner b Ψ (A Ψ)).re := by
