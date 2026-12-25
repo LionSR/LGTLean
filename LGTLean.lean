@@ -27,6 +27,7 @@ import LGTLean.Examples.OneLink.LimitCoeff
 import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SmallCoupling
+import LGTLean.Examples.OneLink.SmallCouplingLimit
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
