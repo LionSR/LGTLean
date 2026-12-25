@@ -404,3 +404,4 @@ import LGTLean.Torelon.GridAverage
 import LGTLean.Torelon.LoopIntegral
 import LGTLean.Torelon.MomentumFactor
 import LGTLean.Torelon.TemporalIntegral
+import LGTLean.Torelon.WilsonVertices
