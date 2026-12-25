@@ -167,6 +167,7 @@ import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
+import LGTLean.Models.SU2Lattice.Dynamics
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxEnergy
 import LGTLean.Models.SU2Lattice.FluxTail

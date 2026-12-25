@@ -254,17 +254,21 @@ theorem isBoundedBy_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P
   rw [hc]
   exact h
 
+/-- The Hamiltonian is the diagonal operator of the electric and mass energies plus the magnetic and
+hopping terms. -/
+theorem hermitianHamiltonian_eq_add {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {g2 : ℝ}
+    {m : V → ℝ} {t : E → ℂ} : hermitianHamiltonian D hD Λ plaq β g2 m t =
+      diagOp (orthoBasis V E) (diagEnergy g2 m) + interactionTerm D hD Λ plaq β t :=
+  (orthoBasis V E).ext fun x ↦ by
+    rw [hermitianHamiltonian_orthoBasis, LinearMap.add_apply (diagOp _ _), diagOp_basis]
+    rfl
+
 /-- **The energy is bounded below**, by `-(2 Σ_v |m_v| + 4 Σ_p |β_p| + 8 Σ_e |t_e|)`. -/
 theorem isEnergyBound_neg {g2 : ℝ} (hg : 0 ≤ g2) (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ)
     (m : V → ℝ) (t : E → ℂ) :
     IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
       (-(2 * ∑ v, |m v| + interactionBound β t)) := by
   intro y
-  have hH : hermitianHamiltonian D hD Λ plaq β g2 m t =
-      diagOp (orthoBasis V E) (diagEnergy g2 m) + interactionTerm D hD Λ plaq β t :=
-    (orthoBasis V E).ext fun x ↦ by
-      rw [hermitianHamiltonian_orthoBasis, LinearMap.add_apply (diagOp _ _), diagOp_basis]
-      rfl
   have hd : ∀ x, -(2 * ∑ v, |m v|) ≤ diagEnergy (E := E) g2 m x := fun x ↦ by
     have h1 : -(2 * ∑ v, |m v|) ≤ ∑ v, m v * siteOccupation (x.1 v) := by
       rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
@@ -289,7 +293,8 @@ theorem isEnergyBound_neg {g2 : ℝ} (hg : 0 ≤ g2) (plaq : P → Σ x : V, Λ.
     refine (mul_le_mul_of_nonneg_left (isBoundedBy_interactionTerm plaq β t y)
       (norm_nonneg _)).trans_eq ?_
     ring
-  rw [hH, LinearMap.add_apply, map_add, Complex.add_re, re_basisInner_diagOp]
+  rw [hermitianHamiltonian_eq_add, LinearMap.add_apply, map_add, Complex.add_re,
+    re_basisInner_diagOp]
   linarith
 
 variable (V E) in
@@ -320,27 +325,32 @@ theorem boxEnergy_nonneg (g2 : ℝ) (m : V → ℝ) (Λ₀ : ℕ) : 0 ≤ boxEne
   rw [boxEnergy]
   positivity
 
+omit [DecidableEq V] [LinearOrder V] in
+/-- The mass term is bounded. -/
+theorem abs_massTerm_le (m : V → ℝ) (y : V → Unit ⊕ Fin 2 ⊕ Unit) :
+    |∑ v, m v * siteOccupation (y v)| ≤ 2 * ∑ v, |m v| := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun v _ ↦ ?_
+  have h : ((siteOccupation (y v) : ℕ) : ℝ) ≤ 2 := by
+    rcases y v with _ | _ | _ <;> simp [siteOccupation]
+  rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ (siteOccupation (y v) : ℝ)),
+    mul_comm]
+  exact mul_le_mul_of_nonneg_right h (abs_nonneg _)
+
 omit [DecidableEq V] [DecidableEq E] [LinearOrder V] in
 theorem abs_diagEnergy_le (g2 : ℝ) (m : V → ℝ) {Λ₀ : ℕ} :
     ∀ x ∈ spinBox V E Λ₀, |diagEnergy g2 m x| ≤ boxEnergy (E := E) g2 m Λ₀ := fun x hx ↦ by
-  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-  · refine (Finset.abs_sum_le_sum_abs _ _).trans
-      ((Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ ?_).trans_eq
-        (by rw [Finset.card_univ, nsmul_eq_mul]))
-    have h : (((x.2 e).1 : ℕ) : ℝ) ≤ 4 * Λ₀ := by exact_mod_cast (hx e).le
-    have h0 : (0 : ℝ) ≤ ((x.2 e).1 : ℕ) := Nat.cast_nonneg _
-    rw [abs_mul, abs_div, abs_two, abs_of_nonneg (by positivity :
-      (0 : ℝ) ≤ ((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1))]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul (by linarith) (by linarith) (by positivity)
-      (by positivity)) (by positivity)
-  · refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun v _ ↦ ?_
-    have h : ((siteOccupation (x.1 v) : ℕ) : ℝ) ≤ 2 := by
-      rcases x.1 v with _ | _ | _ <;> simp [siteOccupation]
-    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ (siteOccupation (x.1 v) : ℝ)),
-      mul_comm]
-    exact mul_le_mul_of_nonneg_right h (abs_nonneg _)
+  refine (abs_add_le _ _).trans (add_le_add ?_ (abs_massTerm_le m _))
+  refine (Finset.abs_sum_le_sum_abs _ _).trans
+    ((Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ ?_).trans_eq
+      (by rw [Finset.card_univ, nsmul_eq_mul]))
+  have h : (((x.2 e).1 : ℕ) : ℝ) ≤ 4 * Λ₀ := by exact_mod_cast (hx e).le
+  have h0 : (0 : ℝ) ≤ ((x.2 e).1 : ℕ) := Nat.cast_nonneg _
+  rw [abs_mul, abs_div, abs_two, abs_of_nonneg (by positivity :
+    (0 : ℝ) ≤ ((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1))]
+  exact mul_le_mul_of_nonneg_left (mul_le_mul (by linarith) (by linarith) (by positivity)
+    (by positivity)) (by positivity)
 
 variable (D hD Λ) in
 /-- **The Hamiltonian with cutoff**: the Kogut–Susskind Hamiltonian `1_B H 1_B` of `SU(2)` with
