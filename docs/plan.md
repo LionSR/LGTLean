@@ -3296,7 +3296,8 @@ constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The las
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
 the bootstrap and the collar bound, with the two uses of the scan as hypotheses
 (`States/AreaLawScan.lean`). For compact QED with a gap the area law is reduced in Lean to these two uses
-and the amplification (`Examples/CompactQEDAreaLawReduction.lean`). Four files of
+and the amplification (`Examples/CompactQEDAreaLawReduction.lean`), for the entropy of the ground state itself,
+without a cutoff (`Examples/CompactQEDEntropy.lean`, `Net/{EntanglementEntropy,SchmidtEntropy}.lean`). Four files of
 the later steps are generalized to sites of different dimensions as a pilot
 (`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The thresholds of
 the proof for spins are met when the dimensions grow with a power of `log n`

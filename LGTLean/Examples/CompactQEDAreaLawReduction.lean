@@ -195,6 +195,18 @@ private theorem half_le_norm_cut {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 
   rw [← h1, hΩ] at h2
   linarith
 
+/-- The entropy with the heights `M` times the weight inside is the weighted entropy of the section
+of `Ω`. -/
+theorem sq_mul_regionEntropy_heightState {Ω : ℓ²(E → ℤ, ℂ)} {M : E → ℕ}
+    (h : 0 < ‖cut (Set.range (heightEmb M)) Ω‖) (B : Finset E) :
+    ‖cut (Set.range (heightEmb M)) Ω‖ ^ 2 * regionEntropy (heightState Ω M) B =
+      weightedEntropy (cutMatrix B
+        (WithLp.toLp 1 (WithLp.ofLp (boxRestr (heightEmb M) Ω)) : L1 (HeightConfig M))) := by
+  have h1 : ‖cut (Set.range (heightEmb M)) Ω‖ = ‖WithLp.toLp 2 (WithLp.ofLp
+      (WithLp.toLp 1 (WithLp.ofLp (boxRestr (heightEmb M) Ω)) : L1 (HeightConfig M)))‖ := by
+    rw [← boxIncl_boxRestr, LinearIsometry.norm_map]
+  rw [← sq_mul_regionEntropy_eq _ h h1, heightState, Complex.ofReal_inv]
+
 /-- **One cutoff for all links and heights that depend on the link**: if the weight outside
 `|l_e| ≤ M_e` is at most `1/4`, and the weighted entropy for one finite set `K` of fluxes at all
 links is at most `b` for every `K`, then the entropy with the heights `M` is at most `4 b`. -/
@@ -218,10 +230,8 @@ theorem regionEntropy_heightState_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω�
   set v : L1 (HeightConfig M) := WithLp.toLp 1 (WithLp.ofLp (boxRestr (heightEmb M) Ω)) with hv
   have hvn : n = ‖WithLp.toLp 2 (WithLp.ofLp v)‖ := by
     rw [hn, ← boxIncl_boxRestr, LinearIsometry.norm_map]
-  have h1 := sq_mul_regionEntropy_eq (B := B) v hn0 hvn
-  have h2 : ((n⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp v) = heightState Ω M := by
-    rw [heightState, Complex.ofReal_inv]
-  rw [h2] at h1
+  have h1 : n ^ 2 * regionEntropy (heightState Ω M) B = weightedEntropy (cutMatrix B v) :=
+    sq_mul_regionEntropy_heightState hn0 B
   have h3 : cutMatrix B v = (cutMatrix B (restrictVector K Ω)).submatrix
       (fun a e ↦ ⟨a e, hMK _ (a e).property⟩) fun a e ↦ ⟨a e, hMK _ (a e).property⟩ := by
     ext a b

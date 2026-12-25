@@ -23,8 +23,8 @@ the tails of the links of `B`: if the weight of `Ω` on `|l_e| > M_e + j` for so
 
 `S` the entropy of `B` and `Ω_{M'}` the normalized restriction of `Ω` to `|l_e| ≤ M'_e`
 (`LGT.CompactQED.abs_regionEntropy_heightState_sub_le`). Nothing on the right depends on `M'`, on
-the number of the other links or on their heights. The entropy of a density operator on an
-infinite-dimensional space is not defined in this library; the statement is about all restrictions.
+the number of the other links or on their heights. The statement is about all restrictions. The
+entropy of `Ω` itself is their limit, see `LGTLean/Examples/CompactQEDEntropy.lean`.
 
 The same holds, with `1000` in place of `500`, for the **mutual information** `I(B : J)` of `B` with
 any set `J` of links disjoint from `B`
