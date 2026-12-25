@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.FluxTube
 import Mathlib.Algebra.BigOperators.Intervals
@@ -35,6 +36,7 @@ squares are links and squares, and the flow of a translated square is the transl
 
 * `LGT.card_hypercubicOpenSquare` — the number of squares.
 * `LGT.flow_hypercubicOpenBlockSquare` — the flow of a translated square.
+* `LGT.divergence_eq_zero_of_blocks` — fluxes without divergence in every block have none.
 -/
 
 open Finset
@@ -290,5 +292,45 @@ theorem card_hypercubicOpenSquare (hL : 0 < L) :
   rw [Fintype.card_congr e, Fintype.card_sigma, Nat.cast_sum,
     sum_congr rfl fun q _ ↦ card_filter_succ_lt_two q.2.ne hL, sum_const, card_univ, nsmul_eq_mul]
   linear_combination ((1 - 1 / (L : ℝ)) ^ 2 * (L : ℝ) ^ d / 2) * h1
+
+/-! ### Gauss' law -/
+
+/-- **Gauss' law in blocks**: a flux that vanishes outside the blocks and has no divergence in every
+block has no divergence on the lattice. -/
+theorem divergence_eq_zero_of_blocks (h : k * L ≤ M) {l : HypercubicOpenLink M d → ℤ}
+    (h0 : ∀ e ∉ Set.range (hypercubicOpenBlockLink (d := d) h), l e = 0)
+    (hl : ∀ i v, (hypercubicOpen L d).divergence
+      (fun e ↦ l (hypercubicOpenBlockLink h (i, e))) v = 0) (v : Fin d → Fin M) :
+    (hypercubicOpen M d).divergence l v = 0 := by
+  have key : ∀ s : HypercubicOpenLink M d → (Fin d → Fin M),
+      ∑ e, (if s e = v then l e else 0) = ∑ i, ∑ e : HypercubicOpenLink L d,
+        if s (hypercubicOpenBlockLink h (i, e)) = v then l (hypercubicOpenBlockLink h (i, e))
+          else 0 := fun s ↦ by
+    rw [← Fintype.sum_prod_type' (f := fun i (e : HypercubicOpenLink L d) ↦
+      if s (hypercubicOpenBlockLink h (i, e)) = v then l (hypercubicOpenBlockLink h (i, e)) else 0)]
+    exact (Fintype.sum_of_injective _ (injective_hypercubicOpenBlockLink h) _ _
+      (fun e he ↦ by rw [h0 e he, ite_self]) fun p ↦ rfl).symm
+  rw [Lattice.divergence, key, key, ← sum_sub_distrib]
+  refine sum_eq_zero fun i _ ↦ ?_
+  have hsrc : ∀ e : HypercubicOpenLink L d,
+      (hypercubicOpen M d).src (hypercubicOpenBlockLink h (i, e)) =
+        hypercubicOpenBlock h i ((hypercubicOpen L d).src e) := fun _ ↦ rfl
+  have hdst : ∀ e : HypercubicOpenLink L d,
+      (hypercubicOpen M d).dst (hypercubicOpenBlockLink h (i, e)) =
+        hypercubicOpenBlock h i ((hypercubicOpen L d).dst e) := fun e ↦
+    hypercubicOpenStep_block h i e.1.1 e.1.2 e.2 _
+  by_cases hv : ∃ x, hypercubicOpenBlock h i x = v
+  · obtain ⟨x, rfl⟩ := hv
+    have hx : ∀ x', hypercubicOpenBlock h i x' = hypercubicOpenBlock h i x ↔ x' = x := fun x' ↦
+      ⟨fun he ↦ (hypercubicOpenBlock_inj h he).2, fun he ↦ he ▸ rfl⟩
+    refine Eq.trans ?_ (hl i x)
+    exact congrArg₂ (· - ·)
+      (sum_congr rfl fun e _ ↦ ite_congr (propext ((hsrc e).congr_left.trans (hx _)))
+        (fun _ ↦ rfl) fun _ ↦ rfl)
+      (sum_congr rfl fun e _ ↦ ite_congr (propext ((hdst e).congr_left.trans (hx _)))
+        (fun _ ↦ rfl) fun _ ↦ rfl)
+  · have hx : ∀ x', hypercubicOpenBlock h i x' ≠ v := fun x' he ↦ hv ⟨x', he⟩
+    rw [sum_eq_zero fun e _ ↦ ite_eq_right fun he ↦ hx _ ((hsrc e).symm.trans he),
+      sum_eq_zero fun e _ ↦ ite_eq_right fun he ↦ hx _ ((hdst e).symm.trans he), sub_zero]
 
 end LGT

@@ -8,6 +8,8 @@ import LGTLean.Examples.CompactQEDInfiniteVolume
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPhysicalFluxTail
+import LGTLean.Examples.CompactQEDPhysicalRegister
+import LGTLean.Examples.CompactQEDPhysicalRegisterDensity
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDStaticPotential
 import LGTLean.Examples.CompactQEDThermodynamicLimit
@@ -313,6 +315,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DressedEnergy
+import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
 import LGTLean.Reduction.EnergyDensityProduct

@@ -1841,8 +1841,15 @@ volume
   `v ≥ 4 Σ_{p ∋ e} |β_p| + 8 |t_e|`, uniformly in the volume and the masses
 - [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
 - [ ] the free energy density at positive temperature
-- [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
-  charges (the resets do not commute with Gauss' law)
+- [x] the hard truncation `|l_e| ≤ M` within the sector without charges, from the flux tails of the
+  physical ground state (`Examples/CompactQEDPhysicalRegister.lean`,
+  `LGT.CompactQED.groundEnergy_physicalRegister_le_of_log`): total error `ε` for
+  `M ≥ e²√n/g² + ¼ log(|E| (4 + 2n/(g²ε)))` on every lattice; on hypercubic lattices the error for
+  each vertex is at most `ε` with one `M` for all sizes
+  (`Examples/CompactQEDPhysicalRegisterDensity.lean`, `LGT.CompactQED.registerCubeEnergy_le_add`),
+  because the product of block states obeys Gauss' law
+  (`LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul_of_mem`)
+- [ ] fixed nonzero static charges, uniformly in the volume, and fermions within the physical sector
 
 The electric field of compact QED at every coupling, with bounds that do not depend on the volume
 (the library's own statements; all from one inequality, the diamagnetic inequality for a constant

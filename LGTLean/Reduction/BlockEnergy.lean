@@ -44,7 +44,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main results
 
 * `LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul`,
-  `LGT.FluxTail.IsFluxSystem.le_groundEnergy_of_blocks` — the energy of a system made of blocks.
+  `LGT.FluxTail.IsFluxSystem.le_groundEnergy_of_blocks` — the energy of a system made of blocks;
+  `LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul_of_mem` — the upper bound under constraints.
 * `LGT.FluxTail.exists_tendsto_div_pow` — the density of a subadditive sequence on cubes.
 -/
 
@@ -106,25 +107,29 @@ theorem zero_le_diag (h : IsFluxSystem 𝓗 φ c w) (hφ : ∀ b, 0 ≤ φ b) (l
   rw [h.diag]
   exact sum_nonneg fun e _ ↦ hφ _
 
-/-- The ground state energy is a lower bound of the energy, for functions of finite support. -/
-theorem groundEnergy_mul_tsum_le (h : IsFluxSystem 𝓗 φ c w) (hφ : ∀ b, 0 ≤ φ b)
-    {y : (E → B) → ℂ} (hy : (Function.support y).Finite) :
-    𝓗.groundEnergy Set.univ * ∑' l, ‖y l‖ ^ 2 ≤ ∑' l, (∑ e, φ (l e)) * ‖y l‖ ^ 2 -
+/-- The least energy in a set `S` of configurations is a lower bound of the energy, for functions of
+finite support in `S`. -/
+theorem groundEnergy_mul_tsum_le (h : IsFluxSystem 𝓗 φ c w) (hφ : ∀ b, 0 ≤ φ b) {S : Set (E → B)}
+    {y : (E → B) → ℂ} (hy : (Function.support y).Finite) (hyS : Function.support y ⊆ S) :
+    𝓗.groundEnergy S * ∑' l, ‖y l‖ ^ 2 ≤ ∑' l, (∑ e, φ (l e)) * ‖y l‖ ^ 2 -
       2 * c * ∑ k, (∑' l, conj (y l) * y (l + w k)).re := by
   set Y : ℓ²(E → B, ℂ) := ⟨y, memℓp_two_iff.2 (summable_of_hasFiniteSupport
     (hy.subset fun l hl h ↦ hl (by simp [h])))⟩
   have h1 := groundEnergy_mul_le (d := 𝓗.diag) (d₀ := 0) (h.zero_le_diag hφ) (hoppingPart 𝓗)
-    (S := Set.univ) (y := Y) ⟨hy, Set.subset_univ _⟩
+    (S := S) (y := Y) ⟨hy, hyS⟩
   rw [← tsum_norm_sq, h.energy_eq] at h1
   exact h1
 
-/-- The ground state energy is a lower bound of the energy, for real functions. -/
+/-- The least energy in a set of configurations is a lower bound of the energy, for real
+functions. -/
 theorem groundEnergy_mul_tsum_le_real (h : IsFluxSystem 𝓗 φ c w) (hφ : ∀ b, 0 ≤ φ b)
-    {y : (E → B) → ℝ} (hy : (Function.support y).Finite) :
-    𝓗.groundEnergy Set.univ * ∑' l, y l ^ 2 ≤ ∑' l, (∑ e, φ (l e)) * y l ^ 2 -
+    {S : Set (E → B)} {y : (E → B) → ℝ} (hy : (Function.support y).Finite)
+    (hyS : Function.support y ⊆ S) :
+    𝓗.groundEnergy S * ∑' l, y l ^ 2 ≤ ∑' l, (∑ e, φ (l e)) * y l ^ 2 -
       2 * c * ∑ k, ∑' l, y l * y (l + w k) := by
-  have h1 := h.groundEnergy_mul_tsum_le hφ (y := fun l ↦ (y l : ℂ))
-    (hy.subset fun l hl h ↦ hl (by simp [h]))
+  have hsub : Function.support (fun l ↦ (y l : ℂ)) ⊆ Function.support y := fun l hl h' ↦
+    hl (by simp [h'])
+  have h1 := h.groundEnergy_mul_tsum_le hφ (hy.subset hsub) (hsub.trans hyS)
   simp only [Complex.norm_real, Real.norm_eq_abs, sq_abs, Complex.conj_ofReal,
     ← Complex.ofReal_mul, ← Complex.ofReal_tsum, Complex.ofReal_re] at h1
   exact h1
@@ -225,14 +230,17 @@ variable {ι E₁ K₁ : Type*} [Fintype ι] [DecidableEq ι] [Fintype E₁] [Fi
   {𝓗 : HopData (E → B) K} {𝓗₁ : HopData (E₁ → B) K₁} {φ : B → ℝ} {c : ℝ} {w : K → E → B}
   {w₁ : K₁ → E₁ → B} {f : ι × E₁ → E} {κ : ι × K₁ → K}
 
-/-- **The energy is at most the sum of the energies of the blocks.** -/
-theorem IsFluxSystem.groundEnergy_le_card_mul (h : IsFluxSystem 𝓗 φ c w)
+/-- **The energy is at most the sum of the energies of the blocks**, also under constraints: `S₁` is
+a set of configurations of a block, and `S` contains every configuration that lies in `S₁` in every
+block and vanishes outside the blocks. -/
+theorem IsFluxSystem.groundEnergy_le_card_mul_of_mem (h : IsFluxSystem 𝓗 φ c w)
     (h₁ : IsFluxSystem 𝓗₁ φ c w₁) (hf : IsBlockSystem w w₁ f κ) (hc : 0 ≤ c) (hφ : ∀ b, 0 ≤ φ b)
-    (hφ0 : φ 0 = 0) :
-    𝓗.groundEnergy Set.univ ≤ Fintype.card ι * 𝓗₁.groundEnergy Set.univ := by
+    (hφ0 : φ 0 = 0) {S : Set (E → B)} {S₁ : Set (E₁ → B)} (hS₁ : S₁.Nonempty)
+    (hS : ∀ l : E → B, (∀ i, (fun e ↦ l (f (i, e))) ∈ S₁) → (∀ e ∉ Set.range f, l e = 0) → l ∈ S) :
+    𝓗.groundEnergy S ≤ Fintype.card ι * 𝓗₁.groundEnergy S₁ := by
   classical
-  have key : ∀ y₁ ∈ trialStates (Set.univ : Set (E₁ → B)), ‖y₁‖ = 1 →
-      𝓗.groundEnergy Set.univ ≤ Fintype.card ι * energy 𝓗₁.diag (hoppingPart 𝓗₁) y₁ := by
+  have key : ∀ y₁ ∈ trialStates S₁, ‖y₁‖ = 1 →
+      𝓗.groundEnergy S ≤ Fintype.card ι * energy 𝓗₁.diag (hoppingPart 𝓗₁) y₁ := by
     intro y₁ hy₁ hn₁
     set u : (E₁ → B) → ℝ := fun a ↦ ‖y₁ a‖ with hu
     set s := hy₁.1.toFinset with hs
@@ -293,6 +301,16 @@ theorem IsFluxSystem.groundEnergy_le_card_mul (h : IsFluxSystem 𝓗 φ c w)
           by_contra h
           exact hl (hΨs x fun h1 ↦ h ⟨x, h1, rfl⟩)
         · exact absurd (by rw [hΨ]; exact ite_eq_right hr) hl
+    have hΨS : Function.support Ψ ⊆ S := fun l hl ↦ by
+      by_cases hr : l ∈ Set.range J
+      · obtain ⟨x, rfl⟩ := hr
+        refine hS _ (fun i ↦ ?_) fun e he ↦ hJ0 x e he
+        have h1 : u (x i) ≠ 0 := by
+          rw [Function.mem_support, hΨJ] at hl
+          exact fun h1 ↦ hl (prod_eq_zero (mem_univ i) h1)
+        rw [show (fun e ↦ J x (f (i, e))) = x i from funext fun e ↦ hJf x i e]
+        exact hy₁.2 (norm_ne_zero_iff.1 h1)
+      · exact absurd (by rw [hΨ]; exact ite_eq_right hr) hl
     have hN : ∑' l, Ψ l ^ 2 = 1 := by
       rw [hsum _ fun l hl ↦ by rw [hl, zero_pow two_ne_zero], ← sum_piFinset_prod (ι := ι) s hu1]
       exact sum_congr rfl fun x _ ↦ by rw [hΨJ, prod_pow]
@@ -330,7 +348,7 @@ theorem IsFluxSystem.groundEnergy_le_card_mul (h : IsFluxSystem 𝓗 φ c w)
     have h3 : ∑ p : ι × K₁, ∑' l, Ψ l * Ψ (l + w (κ p)) = Fintype.card ι * ∑ k, T k := by
       rw [sum_congr rfl fun p _ ↦ hT' p, Fintype.sum_prod_type]
       simp
-    have h4 := h.groundEnergy_mul_tsum_le_real hφ hfin
+    have h4 := h.groundEnergy_mul_tsum_le_real hφ hfin hΨS
     rw [hN, mul_one, hD'] at h4
     have h5 : energy 𝓗₁.diag (hoppingPart 𝓗₁) y₁ ≥ D - 2 * c * ∑ k, T k := by
       rw [h₁.energy_eq, tsum_eq_sum (s := s) fun a ha ↦ by
@@ -345,18 +363,24 @@ theorem IsFluxSystem.groundEnergy_le_card_mul (h : IsFluxSystem 𝓗 φ c w)
           sub_le_sub_left (mul_le_mul_of_nonneg_left (h3 ▸ h2) (by positivity)) _
       _ = Fintype.card ι * (D - 2 * c * ∑ k, T k) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg _)
-  obtain ⟨_, y₀, hy₀, -⟩ := nonempty_energy 𝓗₁.diag (hoppingPart 𝓗₁)
-    (Set.univ_nonempty (α := E₁ → B))
+  obtain ⟨_, y₀, hy₀, -⟩ := nonempty_energy 𝓗₁.diag (hoppingPart 𝓗₁) hS₁
   rcases Nat.eq_zero_or_pos (Fintype.card ι) with h0 | h0
   · have := key y₀ hy₀.1 hy₀.2
     rw [h0, Nat.cast_zero, zero_mul] at this ⊢
     exact this
   · have h0' : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.2 h0
     rw [← div_le_iff₀' h0']
-    refine le_csInf (nonempty_energy _ _ Set.univ_nonempty) ?_
+    refine le_csInf (nonempty_energy _ _ hS₁) ?_
     rintro _ ⟨y, hy, rfl⟩
     rw [div_le_iff₀' h0']
     exact key y hy.1 hy.2
+
+/-- **The energy is at most the sum of the energies of the blocks.** -/
+theorem IsFluxSystem.groundEnergy_le_card_mul (h : IsFluxSystem 𝓗 φ c w)
+    (h₁ : IsFluxSystem 𝓗₁ φ c w₁) (hf : IsBlockSystem w w₁ f κ) (hc : 0 ≤ c) (hφ : ∀ b, 0 ≤ φ b)
+    (hφ0 : φ 0 = 0) :
+    𝓗.groundEnergy Set.univ ≤ Fintype.card ι * 𝓗₁.groundEnergy Set.univ :=
+  h.groundEnergy_le_card_mul_of_mem h₁ hf hc hφ hφ0 Set.univ_nonempty fun _ _ _ ↦ Set.mem_univ _
 
 omit [Fintype E] in
 /-- **The energy of one block**, as a part of the energy of the whole. -/
@@ -402,6 +426,7 @@ theorem IsFluxSystem.groundEnergy_mul_le_block (h₁ : IsFluxSystem 𝓗₁ φ c
   refine hasSum_le (fun r ↦ ?_) hN (hD.sub hS)
   have h2 := h₁.groundEnergy_mul_tsum_le hφ (y := fun x ↦ y (θ (r, x)))
     (hy.preimage (f := fun x ↦ θ (r, x)) fun x _ x' _ h ↦ (Prod.ext_iff.1 (θ.injective h)).2)
+    (Set.subset_univ _)
   simp only [hθg, hθw]
   exact h2
 

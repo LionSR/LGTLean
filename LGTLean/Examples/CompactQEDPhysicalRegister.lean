@@ -28,8 +28,10 @@ the fluxes within the space of physical states. Then for `δ = 2 (e√n/(g² M))
 (`LGT.CompactQED.groundEnergy_physicalRegister_le_of_log`). The trial state is the ground state
 restricted to the register, which obeys Gauss' law and differs from the ground state in norm by at
 most `√(|E| δ)` (`LGT.CompactQED.norm_sq_sub_cut_le`): **a register of `log₂(2M + 1)` qubits on each
-link, a number of the order of `log log(|E|/ε)`, holds the physical ground state and its energy with
-the total error `ε`, at every coupling and without a gap.**
+link, at a fixed coupling a number of the order of `log log(|E|/ε)`, holds the physical ground state
+and its energy with the total error `ε`, at every coupling and without a gap.** That the error for
+each vertex is at most `ε` with a register that does not grow with the lattice is proved in
+`LGTLean/Examples/CompactQEDPhysicalRegisterDensity.lean`.
 
 In `LGTLean/Examples/CompactQEDEnergyDensity.lean` the truncated states carry static charges, since
 the resets of single links break Gauss' law. The bounds here come from the flux tails of
