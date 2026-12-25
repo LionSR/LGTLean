@@ -224,6 +224,8 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.NaiveFermion
+import LGTLean.Realization.QSixJ
+import LGTLean.Realization.QSixJHalf
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
