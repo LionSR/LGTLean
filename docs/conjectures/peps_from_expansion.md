@@ -134,7 +134,7 @@ This section treats only the signs of the network. That the expansion of section
 Let the sites be the vertices, with fermions, and the links, with the gauge field. **The graph of the network** has these sites as its vertices: a site is a vertex or a link of the lattice, and a bond of the network is a half link, between a link and one of its two ends. So the trees below are trees in this graph. Let the dressing be a function on configurations of even fermion number. Then the creation operators `a†(T)` of its parts commute, every cluster `J` with a configuration `y` gives an operator of even parity, `K_J(y) a†_y`, and
 `Φ_M = ∑ ∏_i (∑_y K_{J_i}(y) a†_y) |o⟩`, the sum over the sets of pairwise disjoint clusters. The question is whether this is a *fermionic* tensor network with even tensors.
 
-**Claim.** It is, with the labels of section 4 and no additional bond dimension. The Gauss law is not used, so that `N` may be odd.
+**Claim.** It is, with the labels of section 4 as a graded bond space of the same dimension. If the bond space has to be the Fock space of virtual modes, as in the library, the dimension grows by a factor of at most four (below). The Gauss law is not used, so that `N` may be odd.
 
 *Proof.* Choose for every cluster `J` a spanning tree of the graph of its sites, depending on `J` only, and let `p_v(y)` be the parity of the fermion number of `y` at the site `v`, zero if `v` is a link of the lattice. For an edge `e` of the tree let `q_e(J, y)` be the sum of the `p_v` on one side of `e`. As `∑_v p_v = 0`, the side does not matter, and
 `p_v + ∑_{e ∋ v} q_e = 0` for every site, by comparing the sides of the edges at `v`. Give the label `(J, y)` the parity `q_e(J, y)` on the edges of the tree and zero on the other edges, and "no label" the parity zero. Then the tensor of every site is even. For a link of the lattice `p_v = 0`, so the parities on its two bonds are equal: the tensors on the links are even as well. The contraction of the
@@ -143,4 +143,9 @@ The contracted clusters are even, so they commute, and there is no sign between 
 
 The parity `q_e` is a function of the label at `e`. This is the reason why the bond dimension does not change. For the construction from the Gauss law the parity at `e` has to be a function of the state of the link, which fails for odd `N`; here it is not needed.
 
-To be settled for Lean: the form of the fermionic networks of `LGTLean/States/PEPS/Fermionic/`, in which `η` has to be computed or shown to exist.
+Points for a proof in Lean, with the networks of `LGTLean/States/PEPS/Fermionic/` (none of this is proved):
+
+- *The bond space.* There a bond is a set of virtual modes, with the same modes on every edge. A label has to be encoded as a subset with the prescribed parity. For `q` labels this needs `2^(m-1) ≥ q` for `m` modes, so `2^m < 4 q` for the least such `m`.
+- *The sign `η`.* The sign of a term is a product over pairs of interlaced odd edges and one sign for each vertex. The part from pairs inside one cluster depends on `(J, y)` only and can be divided out at the root.
+- *Two clusters.* The sign has also pairs of interlaced edges from two different clusters. They have to cancel against the reordering of the physical modes of the two clusters. This is the statement above that even operators commute, but it has to be derived from the formula for the sign.
+- *The gauge field.* The physical index of these networks consists of fermion modes. The states of the links enter as a tensor for each configuration of the links, and the sites that are links have no fermion modes.
