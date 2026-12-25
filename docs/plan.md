@@ -2850,6 +2850,9 @@ Stage 16, started:
 - [x] the energy of a large colour charge, without a cutoff and for every compact gauge group, with constants that depend on the
   links at the vertex only (`Net/ChargeCost.lean`, `Models/YangMills/ChargeCost.lean`, `LGT.YangMills.charge_cost`; for `SU(2)`
   `spin_charge_cost_physical`)
+- [x] a bounded local penalty for static charges with finitely many products at a vertex, the same for all lattices: a gap on
+  the gauge-invariant states, which is a hypothesis, becomes a gap on all states (`Models/YangMills/{VertexGauge,ChargePenalty}.lean`,
+  `LGT.YangMills.exists_finset_penalized_gap`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
 - [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and
