@@ -1,6 +1,7 @@
 # The two statements that carry the strict area law
 
-**Status.** Neither statement below is proved. They are formulated from the formalized proof for spins in TNLean,
+**Status.** Neither statement below is proved for sites of different dimensions. (Amp\*) is proved in Lean if all
+sites have the same dimension (`LGT.AreaLawInterface.amplificationAt_const`). They are formulated from the formalized proof for spins in TNLean,
 for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the
 gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
 
@@ -69,6 +70,14 @@ Numbers `r`, `t ≥ 0`, `M`, `n ≥ 2`, `K = 4 (M + 2)`. At most `μ₀` anchors
 is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`.
 
 *Conclusion.* `I(X' : J) ≤ 24 (1 + C₂) n^{-M}` for all `X' ⊆ X` and all `J` disjoint from the `2r`-neighbourhood of `S₀`.
+
+*In Lean.* `LGT.AreaLawInterface.AmplificationAt Λ q C₃ c₃ α A v₁ γ₀` (`LGTLean/States/AmplificationStatement.lean`) is this
+statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_v ≤ C₂ n²` in place of `log q v ≤ λ₀` and
+`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
+constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
+of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
+retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
+dependence of the dimension on the site.
 
 ## What has to change in TNLean and QICLean
 
