@@ -100,7 +100,7 @@ operator that commutes with the operators on the other links.
 | **Tail.** If `H Ω = E₀ Ω` for a lower bound `E₀` of `H` on all states, then `‖1_{f(k_e) > M} Ω‖ ≤ e^{-A M}` for `M ≥ M₀`. `M₀` depends on `A`, `τ`, `n` and the growth of the `u_e` only | `LGT.LocalCutoff.exists_norm_cut_height_le` |
 | **Gap of the cut Hamiltonian**, one height `M_e` for every link. The error is the sum `w` of the tails: gap `Δ/2`, distance `2 w + 4 n τ w / Δ` | `LGT.LocalCutoff.exists_isGapped_boxMatrix_of_tails` |
 | **Cutoff `⌈log (n + d(e, c))⌉`** on the square lattice, for every `L`: gap `Δ/2`, distance `n^(-s)` | `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight` |
-| Compact QED as an instance, with the same statement as before | `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` |
+| Compact QED, with the entropies near `c` | `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le` |
 | The plaquettes of a compact group as an instance: `τ = 2 N abs β`, height `⌈√(E²/C)⌉` | `LGT.YangMills.IsLinkBasis.isLocalInteraction_magneticOperator` |
 | Tail and cutoff `⌈log (n + d(e, c))⌉` for a compact group | `LGT.YangMills.IsLinkBasis.exists_norm_cut_casimirHeight_le`, `…exists_isGapped_boxMatrix_logHeight` |
 

@@ -1,6 +1,6 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status: a plan of 2026-12-25. The target is not proved.** Declarations that are named exist. Everything marked *to do* or
+**Status: a plan of 2026-12-25. The target is not proved.** Step II is. Declarations that are named exist. Everything marked *to do* or
 *paper argument* has no proof in Lean. No literature search was made, so nothing is said about novelty.
 
 ## Target
@@ -76,39 +76,29 @@ the conditions on the distance from it are empty. TNLean derives (I1) from the s
 In small cells TNLean uses `log q`; there the entropy of a site is to be used, which is bounded without a cutoff
 (`exists_configEntropy_le_rpow` for a single position).
 
-**I2. The reset.** `H = ∑_x K_x + ∑_j h_j`. On two copies `K_x ⊗ 1 + 1 ⊗ K_x` commutes with the swap of the copies at `x`. So the difference `D`
-between the doubled Hamiltonian and its conjugate by the swap on `A` consists of the crossing `h_j` only, and `‖D‖ ≤ 4 μ J |Λ|` with `J` the bound
-of the `h_j`. TNLean's `reset_localized_filter_of_supported_gaussian` holds for every Hamiltonian with a gap and takes one estimate as a hypothesis: an
-operator near the buffer that approximates the Gaussian filter up to `‖W‖ C |Λ| (1 + c |Λ| T) e^{v T - ℓ/2}`. As read in
-`ManyBody.supported_gaussian_integral_of_localization` (QICLean, private), that estimate follows from two facts: the bound of `‖D‖`, and the
-localization of an evolved operator of a region `S` in the neighbourhood of `S`, with an error `C |Λ| e^{v |t| - ℓ/2}`. **The norm of the
-Hamiltonian occurs nowhere.** The localization is that of `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`, whose
-velocity does not see the `K_x`; there `S` lies in a ball. For a region one takes the sum over `a ∈ S` of its weights in
-`ManyBody.norm_lie_flow_onSite_le`, whose hypothesis is linear in the weight. So `C_p` and `D` do not depend on the cutoff. *Paper argument; to do.*
+**I2. The reset.** The proof is written out in the section "The information reset with on-site terms apart" below. *Paper argument; to do in Lean.*
 
-**II. The patches.** Of the Hamiltonian only the marginal closeness of the optimal filters is used. Its proof bounds the energy of the
-filtered state by the sum over the crossing terms of `a² d² J`, `d` the dimension of the inner part of the term. On-site terms never cross.
-For a term that is a sum of `N²` products across the cut, `d² J` can be replaced by `N² J`. **For the maximizer of the area-law proof this is
-proved**: `LGT.ProductTerms.re_inner_sub_le_of_max`, with `HasProductTerms`. The patches use the minimum of a regularized objective instead,
-for which TNLean supplies the same data (commutation with the regional state and the clipping, `exists_clipped_filter_of_isMinOn_…`).
-*To do: the same proof with these data.* The hypothesis `HasProductTerms` holds for the plaquettes and the penalties on every cutoff.
+**II. The patches. Proved**, given the gap and the area law for squares: `LGT.ProductTerms.adaptivePatchSupply`
+(`States/PEPS/PatchSupply.lean`). The exponent `patchExponent R N J Δ B₀ p C_A` contains neither the number `q` of states of a site nor
+the on-site terms; `q` is in the prefactor `max (q^81) (1 + B₀/2)` only. Of the Hamiltonian only the energy of the optimal filters is used. On-site
+terms never cross a square, and for a term that is a sum of `N²` products across the cut the factor `q^(4R(R+1)) J` of TNLean becomes
+`N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` has to be
+checked for the truncated gauge theory; the plaquettes and the penalties are sums of few products on every cutoff.
 
 **III. Assembly.** `isAngularScale_of_bounds` and `hasPEPSApproximation_of_patchSupply` for the family that consists of the vector `Φ` at
 one `L` only; the constants do not depend on this `L`. A fixed power of `|K|` is at most `C L`. *To do.*
 
-**IV. Gauge invariance.** Let `P = ∏_v P_v`, `P_v = ∫ Θ_v(g) dg`. `P` commutes with the cutoff of the heights, `P Ω = Ω` and `‖P‖ ≤ 1`, so for the
-PEPS vector `ψ` of (P) `‖P ψ - Ω‖ ≤ ‖ψ - Ω‖`, and the normalization costs a factor two. On links with `|K|` states the matrix elements of `Θ_v(g)`
-span a space of functions of `g` of dimension at most `|K|^8`. By Carathéodory's theorem there are `n ≤ 2 |K|^8 + 1` elements `g_i` and weights
-`w_i ≥ 0` with sum one such that `P_v = ∑_i w_i Θ_v(g_i)` on the cut space. `Θ_v(g)` is one product over the four links at `v`
-(`hasSiteProducts_vertexGaugeL2`); so `P` is a network in which the vertex `v` sends the label `i` to its neighbours below and to the
-left, whose outgoing links end at `v`. **The bond dimension is multiplied by `n²` at most, a power of `log L`.** *Paper argument; to do.*
-The cost is not a constant factor, but it does not change the statement. For a finite group `n = |G|`.
+**IV. Gauge invariance.** As in `area_law_2d.md`, "On paper only". `P = ∏_v P_v` is the projection onto Gauss' law. It commutes with the cutoff, `P Ω = Ω` and
+`‖P‖ ≤ 1`, so for the PEPS vector `ψ` of (P) `‖P ψ - Ω‖ ≤ ‖ψ - Ω‖`, and normalizing at most doubles the error. `P_v` acts on the two links of `v` and
+on one link of each of the vertices to the left and below. Expanded in the matrix units of these two links it is a network with one bond from
+`v` to each of the two vertices, of dimension at most `|K|²`, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
+multiplied by at most `|K|²`, a power of `log L`.** *Paper argument; to do.* It is not a constant factor, but the bound stays polynomial.
 
 **V. `SU(N)` at strong coupling.** `exists_isGappedGroundState_specialUnitary`, as for the area law.
 
 ## The error
 
-TNLean fixes the accuracy: `HasPEPSApproximation` has the error `1/L`, and the powers `60`, `20` and `5` are numerals in the protocol. A PEPS within
+**Out of scope: `ε < 1/L`.** The target is `2/L`. TNLean fixes the accuracy: `HasPEPSApproximation` has the error `1/L`, and the powers `60`, `20` and `5` are numerals in the protocol. A PEPS within
 `L^(-s)`, with an exponent that depends on `s`, needs these files with a variable power. In the inputs the power is variable already: `p`
 in (I2) and in (II). Embedding the lattice into one of side `L^s` with trivial sites does not help: the tensors outside the
 original square have to be contracted, and this joins all bonds at its boundary. **So the target with `ε` is a second project, inside TNLean.**
@@ -125,9 +115,99 @@ be a use of `log q` that the site entropies do not replace.**
 The risk seemed to be in I2, that some error there is multiplied by the norm of the Hamiltonian. By the reading above it is not. What remains is
 that the private lemma of QICLean has to be stated here again for a Hamiltonian with on-site terms apart.
 
+## The information reset with on-site terms apart
+
+*Status: a paper argument, following TNLean's proof of its Lemma 3.3 (read in Lean: `Information/RangeInformationReset.lean`,
+`DoubledHamiltonian/{RangeResetUnitary,SwappedPlaneInteraction,SupportedPhysicalBufferGaussian}.lean`, and QICLean's
+`ManyBody/Hamiltonian/PlaneLocalization.lean`, `ManyBody/Dynamics/DisjointRelativeEvolution.lean`). New is only the bookkeeping of the on-site terms.*
+
+**Setting.** `H = ∑_x K_x + ∑_j h_j` on a finite `Λ ⊂ ℤ²` with `|Λ| ≤ L²`; `K_x` is any Hermitian operator at `x`; `h_j` is Hermitian on `S_j`, with
+`‖h_j‖ ≤ J`, diameter at most `R`, so at most `v = 1 + 2R(R+1)` sites, and `b₀ = max_x ∑_{j : x ∈ S_j} ‖h_j‖`. `Ω` is the unique ground state, energy `E₀`,
+gap `Δ`. `A`, `C` are disjoint, `I(A : C) ≤ b`, `Q = (A ∪ C)ᶜ`. In the application `J = τ` and `b₀ ≤ n b τ`, with the `n`, `b`, `τ` of `PlanarBounds`, for the
+compressions to the cutoff as for the operators themselves.
+
+**Claim.** For every `p > 0` there are `C_p`, a function of `R, b₀, Δ, p`, and `L₀`, a function of `R, J, b₀, Δ, p` times `1 + log q`, such that for `L ≥ L₀` and
+`A₀ ⊆ A`, `C₀ ⊆ C` at a distance of more than `C_p (1 + b + log L)` from the complements of `A` and `C`, `I(A₀ : C₀) ≤ L^(-p)`. No norm of a `K_x` enters.
+
+**1. Two copies.** `K = H ⊗ 1 + 1 ⊗ H`, a sum and not a difference; `F = F_A` exchanges the two copies on the sites of `A`; `K' = F K F*`. Put `Ψ = Ω ⊗ Ω`,
+`Φ = F Ψ`. `Ψ` is the unique ground state of `K` and `Φ` that of `K'`, both with the energy `2 E₀` and the gap `Δ`.
+
+**2. Where the on-site terms cancel.** Write `k_x = K_x ⊗ 1 + 1 ⊗ K_x` and `d_j = h_j ⊗ 1 + 1 ⊗ h_j`. For `x ∉ A`, `F` acts on other sites; for `x ∈ A` it
+exchanges the two summands of `k_x`. So `F k_x F* = k_x` for **every** `x`. In the same way `F d_j F* = d_j` if `S_j ⊆ A` or `S_j ∩ A = ∅`. Hence
+
+`K' = ∑_x k_x + ∑_j F d_j F*`,  `D := K' - K = ∑_{j crosses A} (F d_j F* - d_j)`,  `‖D‖ ≤ 4 J #{j crosses A} ≤ 4 J μ |Λ|`,
+
+with `μ` the number of terms at a site. `K` and `K'` have the same on-site terms, and `F d_j F*` has the support `S_j` and norm at most `2 ‖h_j‖`. `D` acts
+on the set `Z` of the sites of crossing terms.
+
+**3. The filter.** From `I(A : C) ≤ b` there are `W` on the two copies of `Q`, `‖W‖ ≤ 1`, and `z ≥ e^(-2b)` with `⟨Φ, W Ψ⟩ = z`, and the same for the adjoint. This
+is a statement on the state only. Let `γ` be the centred Gaussian of variance `η`, and
+
+`M = ∫ e^{itK'} W e^{-itK} dγ(t)`.
+
+As `K Ψ = 2E₀ Ψ`, `M Ψ = g(K' - 2E₀) W Ψ` with `g(s) = e^(-η s²/2)`. `K' - 2E₀` is zero on `Φ` and at least `Δ` on its complement, so `‖M Ψ - z Φ‖ ≤ e^(-η Δ²/2)`; and
+`‖M* Φ - z Ψ‖` likewise. **Only the gap is used**, and no norm of `K`. With `B = 1 + b + log L`, `η` proportional to `B/Δ²` and a cutoff `|t| ≤ T`, `T = 2 (30 + r) B / Δ`, both
+errors are at most `3 e^(-10 b) L^(-r)`. (`regional_physicalBuffer_filter_twoSheet`, valid for any Hermitian `H` with a gap.)
+
+**4. Which commutators occur.** `U(t) = e^{itK'} e^{-itK}` satisfies `U' = i τ_t(D) U`, `τ_t(X) = e^{itK'} X e^{-itK'}`, and the integrand of `M` is `τ_t(W) U(t)`. So only the
+evolution of `W`, on `Q`, and of `D`, on `Z`, under **one** Hamiltonian `K'` is needed. For a set `N ⊇ Q ∪ Z` let `E_N` be the normalized partial trace outside of
+`N`, and let `Ũ' = i E_N(τ_t(D)) Ũ`, `Ũ(0) = 1`. `Ũ(t)` is unitary and acts on `N`. By Duhamel's formula, for `|t| ≤ T`,
+
+`‖τ_t(W) U(t) - E_N(τ_t(W)) Ũ(t)‖ ≤ ‖τ_t(W) - E_N(τ_t(W))‖ + T sup_{|s| ≤ T} ‖τ_s(D) - E_N(τ_s(D))‖`.
+
+The commutators are those of `τ_t(W)` and `τ_s(D)` with operators outside of `N`; neither `K_x` nor `K` is ever commuted with anything by itself.
+
+**5. The velocity.** Let `X` act on `S`, and let `Y` act outside of `N_ℓ(S)`, the sites within distance `ℓ` of `S`. In the interaction picture of
+`K₀ = ∑_x k_x`, `τ_t(X) = e^{itK₀} σ_t(X) e^{-itK₀}`, up to the order of the factors, with `σ` the evolution under the time-dependent terms
+`e^{∓isK₀} F d_j F* e^{±isK₀}`. As the `k_x` commute with each other and act on one site, such a term has the same support `S_j` and the same norm
+as `d_j`. So `[τ_t(X), Y]` is bounded as if there were no on-site terms. In Lean this is `ManyBody.norm_lie_flow_onSite_le`: if `ω ≥ 0`, `ω ≥ 1` on `S` and
+
+`∑_{j : x ∈ S_j} ‖F d_j F*‖ ∑_{y ∈ S_j} ω(y) ≤ J_ω ω(x)` for all `x`,
+
+then `‖[Y, τ_t(X)]‖ ≤ 2 ‖X‖ ‖Y‖ e^{2 J_ω |t|} ∑_{x ∉ N_ℓ(S)} ω(x)`. Take `ω(x) = ∑_{a ∈ S} e^{-d(a,x)}`. For `y ∈ S_j`, `d(a, y) ≥ d(a, x) - R`, so `ω(y) ≤ e^R ω(x)`, and the hypothesis holds
+with `J_ω = 2 b₀ v e^R`. The number of sites at distance `d` from a site is at most `4 (d + 1)`, so `∑_{x ∉ N_ℓ(S)} ω(x) ≤ c |S| e^{-ℓ/2}` with a numerical `c`. With
+the average over unitaries outside of `N_ℓ(S)`,
+
+`‖τ_t(X) - E_{N_ℓ(S)}(τ_t(X))‖ ≤ ‖X‖ min {2, 2 c |Λ| e^{w |t| - ℓ/2}}`,  **`w = 4 b₀ v e^R`**.
+
+The velocity `2 w` is a function of `R` and of `b₀`, thus of `τ`, `n`, `b` and `R` only.
+
+**6. The width.** With `N = N_ℓ(Q ∪ Z)` and step 2, the localized `M̃ = ∫ E_N(τ_t(W)) Ũ(t) dγ` acts on `N`, `‖M̃‖ ≤ 1`, and
+`‖M̃ - M‖ ≤ 2 c |Λ| (1 + 4 J μ |Λ| T) e^{w T - ℓ/2}`. For `ℓ = ⌈κ B⌉`, `κ = 2 (w T/B + 15 + r)`, this is at most `C e^(-10b) L^(-r)`; the factors `|Λ|²` and `T` are absorbed since
+`e^{-ℓ/2} ≤ e^{-wT} e^{-(15 + r) B}`. The sum `4 J μ |Λ|` is the only place where a sum of norms over the lattice occurs, and it is one over the `h_j`.
+(`reset_localized_filter_of_supported_gaussian`, which takes the bound of `M̃ - M` as a hypothesis, with any `w`.)
+
+**7. The unitary and the information.** The polar part of `M̃/z` gives a unitary `U_N` on `N` with `‖U_N Ψ - Φ‖ ≤ C L^(-r)`. If the cores avoid `N`, `U_N Ψ` has on the
+cores the marginal of `Ψ`, with the information `I(A₀ : C₀)` of the first copy. In `Φ` the two cores of the first copy come from different copies and have no
+information. By continuity `I(A₀ : C₀) ≤ C' L^(-r/2) (1 + |Λ| log q)`. This is the only place where `q` occurs, and gives the factor `1 + log q` in `L₀`. With
+`r = 2p + 10` the claim follows, and `C_p = κ + 1 + R`. ∎
+
+**What has to be done in Lean.** Step 5 for a region (the library has it for a ball); step 6 again, since QICLean's lemma with the
+localization as a hypothesis is private; step 2 for `K_x` apart from the `h_j`; steps 3 and 7 are used as they are. The statement will
+be one for a single state with the bounds as hypotheses, which contains TNLean's.
+
 ## Order
 
-1. II, since most of it exists, and it removes `q` from the exponent.
+1. II. Done.
 2. I2: the localization for a region, then the supported Gaussian estimate, then `SquareResetBound`.
 3. I1, 0 and 0′; then III. This gives (P) and, with V, the case of `SU(N)`.
 4. IV.
+
+## Relation to the literature
+
+Searches of 2026-12-25 on the web, four queries; not exhaustive. "Abstract" means that only the abstract was opened.
+
+- **PEPS from a gap in two dimensions, finite local dimension.** OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
+  2026, Theorem 1.1, as formalized in TNLean. The manuscript was not opened for this note. The constants depend on the local dimension.
+- **An area law does not suffice.** Ge and Eisert, arXiv:1411.2995v2 (abstract and the theorems `thm:areaLaw`, `thm:approx` read): there are states
+  with an area law for all Rényi entropies that polynomial PEPS do not approximate. This concerns states in general, not ground states of gapped Hamiltonians.
+- **PEPS for free fermions.** Cirac and Trivedi, arXiv:2611.17936 (abstract): PEPS with a global error `ε` and a bond dimension polynomial in the
+  size and `1/ε`, for critical free fermions in two dimensions and for gapped quadratic Hamiltonians in any dimension. No gauge field.
+- **Local properties.** Huang, arXiv:1903.10048 (abstract): in two dimensions an area law for a Rényi entropy with `α < 1` gives a PEPS with bond
+  dimension `e^{O(1/δ)}` for all local properties up to `δ`. Not an approximation in norm.
+- **One dimension without a cutoff.** Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012v2: see `area_law_result.md`.
+- **Cutoffs of the link space, numerical tensor networks.** Buyens et al., arXiv:1702.08838 (abstract): in the Schwinger model the weight of a
+  representation decays exponentially with the Casimir. In 2+1 dimensions there is much numerical work with PEPS for gauge theories.
+
+**No theorem was found** on the approximation in norm by PEPS of the ground state of a gapped gauge theory in 2+1 dimensions, or of any system
+with infinite-dimensional sites in two dimensions, with a bond dimension polynomial in the size.

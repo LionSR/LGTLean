@@ -31,8 +31,8 @@ in the lattice (`LGT.LocalCutoff.exists_norm_cut_height_le`), so faster than eve
 (`LGT.LocalCutoff.exists_isGapped_boxMatrix_of_tails`).
 
 No gauge group and no abelian structure enters. Compact QED is an instance,
-`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`, with the flux as the height. It is not an area
-law, and no gap is proved here.
+`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`, with the flux as the height. It is not
+an area law, and no gap is proved here.
 -/
 
 open LGT.FluxTail LGT.LocalCutoff Matrix ManyBody Filter

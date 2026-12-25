@@ -44,6 +44,7 @@ unsettled.
 ## Main results
 
 * `LGT.ProductTerms.norm_place_sq_le_exp` — the norm of one filter.
+* `LGT.ProductTerms.re_inner_sub_le_of_chain` — the energy of a nested product of filters.
 * `LGT.ProductTerms.two_mul_condEntropy_le` — **the discount from a buffer**.
 
 ## References
@@ -279,31 +280,35 @@ theorem norm_place_sq_le_exp (hh : HasProductTerms h S J N) (hΩ : ‖Ω‖ = 1)
 
 variable {m : ℕ}
 
-/-- **The energy of the optimal nested filters**, with the number of products across a cut in place
-of the dimension of the supports. This is QICLean's `Entropy.re_inner_sub_le_of_max_sharp`. -/
-theorem re_inner_sub_le_of_max (hh : HasProductTerms h S J N) (D : ℕ → Finset V)
+/-- **The energy of a stationary nested product of filters**, with the number of products across a
+cut in place of the dimension of the supports. Let the `K j` be invertible filters on nested regions
+`D j`, each commuting with the regional state of the unit vector `φ` and clipped relative to it,
+with weights `a j ≤ 1`, let the support of every term be split by at most one region, and let `φ` be
+an eigenvector of `K H K⁻¹` with the eigenvalue `E₀`, `K` the product of the `K j`. Then the energy
+of `φ` is at most `E₀ + ∑ j, a j² k j N² J`, with `k j` the number of terms that cross the boundary
+of `D j`. This is QICLean's `Entropy.re_inner_sub_le_of_chain_sharp`. -/
+theorem re_inner_sub_le_of_chain (hh : HasProductTerms h S J N) (D : ℕ → Finset V)
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) (hΩ : Ω ≠ 0) (σ₀ : ∀ v, Fin (n v))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
+    (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
+    (a : Fin m → ℝ) (ha1 : ∀ j, a j ≤ 1)
+    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
+      ∃ (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
+          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
+        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
+        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
+        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
+        ∀ i k, 0 < q i → 0 < q k →
+          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (σ₀ : ∀ v, Fin (n v))
     (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
-    let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
-    let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
+    (heig : toEuclideanLin (liftProd (chainList D K fun _ ↦ True) * (∑ i, h i) *
+      liftProdInv (chainList D K fun _ ↦ True)) φ = (E₀ : ℂ) • φ) :
     (⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀ ≤
       ∑ j : Fin m, a j ^ 2 * ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)) := by
   classical
-  obtain ⟨hunit, hφ, hcl, hinv⟩ :=
-    normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
-  intro ψ φ
-  have h1 := re_inner_sub_le_of_term_bounds D h S hφ (toEuclideanLin_conj_apply_eq heig hinv _)
+  have h1 := re_inner_sub_le_of_term_bounds D h S hφ heig
     (fun j _ ↦ a j ^ 2 * (N ^ 2 * J)) fun i ↦
       abs_re_inner_sub_chain_conj_le_of_local_bound D hD K hunit (fun j ↦ (hcl j).1)
         (hh.isSupportedOn i) σ₀ (fun j ↦ a j ^ 2 * (N ^ 2 * J)) (hsingle i) fun j hj ↦ by
@@ -332,6 +337,32 @@ theorem re_inner_sub_le_of_max (hh : HasProductTerms h S J N) (D : ℕ → Finse
   refine h1.trans_eq (Finset.sum_congr rfl fun j _ ↦ ?_)
   rw [Finset.sum_const, nsmul_eq_mul]
   ring
+
+/-- **The energy of the optimal nested filters**, with the number of products across a cut in place
+of the dimension of the supports. This is QICLean's `Entropy.re_inner_sub_le_of_max_sharp`. -/
+theorem re_inner_sub_le_of_max (hh : HasProductTerms h S J N) (D : ℕ → Finset V)
+    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
+    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
+    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
+    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
+    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) (hΩ : Ω ≠ 0) (σ₀ : ∀ v, Fin (n v))
+    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
+      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
+      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
+        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
+    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
+    (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+    let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
+    let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
+    (⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀ ≤
+      ∑ j : Fin m, a j ^ 2 * ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)) := by
+  obtain ⟨hunit, hφ, hcl, hinv⟩ :=
+    normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
+  intro ψ φ
+  exact re_inner_sub_le_of_chain hh D hD K hunit hφ a ha1 hcl σ₀ hsingle
+    (toEuclideanLin_conj_apply_eq heig hinv _)
 
 /-- **The norm of nested filters.** If the energy budget is at most `E < Δ` and every filter on
 `D k` has norm at most `x k`, then a product of nested filters has norm at most
