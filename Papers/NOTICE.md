@@ -162,6 +162,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1108.1699v2](https://arxiv.org/abs/1108.1699v2) | Rényi entanglement entropies in quantum dimer models: from criticality to topological order | Jean-Marie Stéphan, Grégoire Misguich, Vincent Pasquier | `ee_t.tex` | arXiv non-exclusive |
 | [arXiv:2505.18143v1](https://arxiv.org/abs/2505.18143v1) | Statistical Localization in a Rydberg Simulator of $U(1)$ Lattice Gauge Theory | Prithvi Raj Datla, Luheng Zhao, Wen Wei Ho, Natalie Klco, Huanqian Loh | `main.tex` | arXiv non-exclusive |
 | [arXiv:2601.15377v4](https://arxiv.org/abs/2601.15377v4) | Exactly Solvable Topological Phase Transition in a Quantum Dimer Model | Laura Shou, Jeet Shah, Matthew Lerner-Brecher, Amol Aggarwal, Alexei Borodin, Victor Galitski | `supplement.tex` | arXiv non-exclusive |
+| [arXiv:2302.00689v2](https://arxiv.org/abs/2302.00689v2) | Universal lower bound on topological entanglement entropy | I. H. Kim, M. Levin, T.-C. Lin, D. Ranard, B. Shi | `PRL_arxiv_v2.tex` | CC BY-SA 4.0 |
+| [arXiv:2311.16235v2](https://arxiv.org/abs/2311.16235v2) | Entanglement Properties of Gauge Theories from Higher-Form Symmetries | W.-T. Xu, T. Rakovszky, M. Knap, F. Pollmann | `main2.tex` | CC BY 4.0 |
+| [arXiv:2408.04592v2](https://arxiv.org/abs/2408.04592v2) | Physical proof of the topological entanglement entropy inequality | M. Levin | `tee_ineq_proof_v3.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

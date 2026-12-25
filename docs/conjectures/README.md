@@ -79,6 +79,8 @@ The area law of the Wilson loops of the pure gauge theory at strong coupling, fo
 
 The `ℤ₂` gauge theory in `2 + 1` dimensions with a gap in both phases, an area law of the Wilson loops in one and a perimeter law in the other: `z2_perimeter_law.md`, in Lean (`LGT.Z2.gap_and_wilsonLoops`). A known phenomenon.
 
+Gap, topological entanglement and confinement in the plane: `gap_and_confinement.md`. On paper: a deconfined static charge forces a topological term in the ground state, and without that term a charge is visible in every annulus around it. That the energy then grows needs a stability hypothesis beyond the gap.
+
 PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), with symmetric tensors as a corollary. With heavy fermions, for every `N`: fermionic PEPS, in Lean (`LGT.YangMills.exists_groundVector_fermionicNetwork_specialUnitary`).
 
 The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
