@@ -11,7 +11,13 @@ strict area law of compact QED (`area_law_2d.md`):
 - the amplification of `area_law_amplification.md` follows from **(Amp\*)** (proved in Lean,
   `LGT.CompactQED.exists_amplification`).
 
-The first derivation is an argument on paper, but its parts that do not look into the scan are in Lean:
+**The first derivation is in Lean for a vector with terms as in (Scan\*)** (`LGTLean/States/ScanBounds.lean`), with
+`LGT.AreaLawInterface.ScanStatement` as a hypothesis: `LGT.AreaLawInterface.exists_regionEntropy_target_le` (the use in the
+bootstrap) and `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le` (the use in the collar bound). So the
+numbers of (Scan\*) suffice for both uses, with data that are powers of `log n`. What is left of the derivation is to
+apply the two to the ground state of compact QED cut off near the region, and to go back to `Ω`.
+
+The parts that do not look into the scan are in Lean as well:
 `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan` derives the area law of a unit vector, on sites of arbitrary
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
@@ -56,7 +62,8 @@ target only:** at most `μ₀` anchors, `μ₀ ≥ 1`, at every site of `Λ` wit
   where in `512 e / g'` the letter `e` is Euler's number and `B_m` bounds the budgets of the cuts.
 
 The bootstrap uses (a) and (b) with `p₀ = n^{-ν}`, `p₁ = 2 p₀`, `P = 100`; the collar bound uses (a) and (c) with `P = 1`.
-The constant `C` in (a) is linear in `μ₀`, with powers of `λ₀` and `r₀`.
+The constant `C` in (a) is linear in `μ₀`, with powers of `λ₀` and `r₀`. In Lean `C > 0` is part of the statement: `B_m` contains
+`C`, and for `C = 0` the condition of (c) would never hold.
 
 *The number of replicas* `k` is a parameter in TNLean and is eliminated here. The order of the choices is: `n`, `Λ`,
 the sites, the terms, `Ψ`, `T`, `A` and the eigenvectors; the sequence of labels; `p₀ < p₁`; `η`; and then `k`, before

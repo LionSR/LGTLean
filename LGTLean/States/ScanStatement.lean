@@ -217,13 +217,14 @@ def ScanConclusion {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} (Ψ : Euclidea
           logz / a + δ / τ * max 0 (2 * Sent + maxGap Ψ S (S.n * S.m)) + η)
 
 /-- **The statement (Scan*)**: for all exponents `F`, powers `P`, gaps `g`, constants `C_T` and all
-bounds `B₀ (log n)^b` of the data near the region, there are constants `c_t > 0`, `C ≥ 0`, `k` and
-a threshold `N` such that the conclusion holds at every scale `n ≥ N`, for all regions, vectors,
+bounds `B₀ (log n)^b` of the data near the region, there are constants `c_t > 0`, `C > 0`, `k`
+and a threshold `N` such that the conclusion holds at every scale `n ≥ N`, for all regions, vectors,
 families of terms and dimensions, all weights `W ≥ 1` with `(W / K) (1 + (2 r₀ + 1)² λ₀) ≤ c_t`, all
-intervals `[p₀, p₁]` and all errors `η > 0`. **It is not proved.** -/
+intervals `[p₀, p₁]` and all errors `η > 0`. `C` is asked to be positive because the condition of the
+comparison (c) divides by its square root. **It is not proved.** -/
 def ScanStatement : Prop :=
   ∀ (F : ScannerExponents) (P g C_T B₀ : ℝ) (b : ℕ), 0 < g → 0 ≤ C_T → 0 ≤ B₀ →
-  ∃ (ct C : ℝ) (k N : ℕ), 0 < ct ∧ 0 ≤ C ∧ ∀ n : ℕ, N ≤ n →
+  ∃ (ct C : ℝ) (k N : ℕ), 0 < ct ∧ 0 < C ∧ ∀ n : ℕ, N ≤ n →
   ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (Ψ : EuclideanSpace ℂ (∀ v, Fin (q v))) (A : Finset ↥Λ)
     (T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (r₀ μ₀ : ℕ) (κ κ' : Type) [Fintype κ] [LinearOrder κ]
     [Fintype κ'] (e : ℝ)

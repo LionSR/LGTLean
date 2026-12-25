@@ -1550,10 +1550,12 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
+import LGTLean.States.ScanBounds
 import LGTLean.States.ScanEntropies
 import LGTLean.States.ScanStatement
 import LGTLean.States.TensorProductIrreducibles
