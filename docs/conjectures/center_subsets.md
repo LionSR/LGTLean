@@ -84,6 +84,45 @@ decouple. A plane without spatial hopping has the weight `(20 + X + X⁻¹)⁴ >
 The negative term is the interference of the spiral with the straight Polyakov loops. Its sign depends
 on the phase of the four spatial hoppings.
 
+## Two dimensions, spatial extent two: positive (paper argument)
+
+This is not formalized. **Claim.** On the lattice `N_t × 2` with even `N_t` and `m = 0`, for all `SU(3)`
+links, with `x = 2 cosh (3 N_t μ)`,
+
+`σ(μ) = (x + Re a)² + (Im a)² + 2 (|tr P₁|² + |tr P₂|²) x + r`,  `r ≥ 0`,
+
+where `P₁, P₂` are the two straight Polyakov loops and `a` is defined below. So `σ(μ) ≥ 0`: the
+conjecture holds here, up to the question whether the weight can vanish.
+
+*Proof.* The matrix `D` has two blocks, and `σ` is the average over the center of
+`f(μ) · conj f(-μ)`, where `f` is the determinant of the block from even to odd sites.
+
+1. Expand `f` in the number of quarks `n_ℓ ∈ {0, …, 3}` on every temporal link `ℓ`. The average over the
+   center pairs the terms with occupations `n`, `n'` for which `n_ℓ ≡ n'_ℓ` modulo 3 on every link.
+2. Quarks leave even sites and enter odd sites, three at each. With two columns, one of the two links
+   between adjacent time slices is traversed upward and the other downward. If `n₁(t), n₂(t)` are the
+   numbers on the links above the slice `t` and `h_t` is the number of quarks on the spatial link, then
+   `n₁(t-1) + n₁(t) = 3 - h_t = n₂(t-1) + n₂(t)`. So the flux `F = n_up - n_down` does not depend on `t`,
+   and `f = ∑_{F=-3}^{3} e^{N_t μ F} c_F`. Paired terms have `F ≡ F'` modulo 3.
+3. For `F = ±3` there is one occupation each, with only temporal links, and `c_{±3} = 1` up to a common
+   phase of modulus one, because of the antiperiodic boundary conditions. So the pair `(3, -3)` gives
+   `2 cosh (6 N_t μ) = x² - 2`, and the pairs `(0, -3)` and `(3, 0)` give `2 x Re a`, where `a` is the
+   part of `c_0` with all `n_ℓ ∈ {0, 3}`.
+4. Pairs `(1, -2)` and `(2, -1)`. For `F = -2` the numbers `(n_up, n_down)` between two slices are `(0, 2)`
+   or `(1, 3)`, and the paired ones with `F = 1` are `(3, 2)` and `(1, 0)`. The site condition for both
+   members allows neither two equal types in succession nor a spatial hopping. Hence one column has the
+   numbers `1, 2, 1, 2, …` in both members, and the other is filled with triples, downward in one member
+   and upward in the other. The product is `|tr P_s|²` for the column `s` with the single quark. The two
+   pairs and the two columns give `2 (|tr P₁|² + |tr P₂|²) x`.
+5. The terms with `F = F'` give `2 + ∑_{|F| ≤ 2} ⟨|c_F|²⟩ ≥ 2 + |a|²`. The sum is the claim.
+
+For larger spatial extents step 4 fails, since a baryon can change the column between two members of a
+pair. In the counterexample above this happens with a hopping of modulus `√3`.
+
+*Numerical check* with random links, some with large hoppings: at `N_t = 4, 6` the exact weight has the
+form `x² + K₁ x + K₀`, and `((K₁ - β)/2)² ≤ K₀` with `β = 2 (|tr P₁|² + |tr P₂|²)` in all of 12 configurations.
+For `4 × 2` and hoppings `U - ωU` the number `(K₁ - β)/2` came out as the integer `839`, as it must.
+
 ## Declarations
 
 All in `LGTLean/CenterSubsets/`, namespace `LGT.CenterSubsets`.
@@ -116,13 +155,16 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
   | `6 × 2` | about 149 000 | about 316 000 | 0.049 |
   | `8 × 2` | about 44 000 | about 345 000 | 0.049 |
 
-  For general `SU(3)` links on `4 × 2` there were only 16 gradient descents, stopped before they
-  converged. The conjecture may be true for two-dimensional lattices of spatial extent two.
-  Two-dimensional lattices of larger spatial extent were not examined.
+  This agrees with the argument above.
+- `4 × 4` lattice, `m = 0`, diagonal links: about 2 000 configurations, partly minimized for the weight and
+  for single coefficients of its expansion in `e^{12 μ}`. No negative weight. Single coefficients can be
+  negative, but the weight was at least `0.98` times the weight without spatial hopping,
+  `(20 + X + X⁻¹)⁴`. Here a triple of quarks on a spatial link has the fixed amplitude `± det U = ± 1`,
+  so the mechanism of the counterexample cannot be amplified.
 
 ## Not settled
 
-- Two-dimensional lattices with `N_t ≥ 4`.
+- Two-dimensional lattices with `N_t ≥ 4` and spatial extent at least four.
 - Lattices with `N_t ≥ 4` and a spatial extent of at least four. There the hopping between two neighbors
   is a single link and cannot be switched off, so the construction does not apply.
 - How often negative weights occur in the ensemble, that is, whether they matter in simulations.
