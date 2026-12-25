@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.StaggeredFermionAreaLaw
+import LGTLean.Models.YangMills.FermionModes
+import LGTLean.Realization.FermionFockSign
 
 /-!
 # Fermionic projected entangled pair states for heavy fermions at strong coupling
@@ -61,6 +63,105 @@ theorem holeParity_eq {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder
     rw [Nat.even_sub h3, Nat.even_add]
   · rw [pow_zero, one_mul]
     rfl
+
+/-- The sign of the operator of a hole of colour `a` at a vertex. -/
+def holeSign {n : Type*} [Fintype n] [LinearOrder n] (m : ℝ) (a : n) : ℂ :=
+  if m < 0 then paritySign (Finset.univ.filter (· < a)).card else 1
+
+/-- **The modes at a vertex** are the particles for `m ≥ 0` and the holes for `m < 0`. -/
+theorem isModeSite_hole {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    (D : G →* Matrix n n ℂ) (m : ℝ) :
+    IsModeSite (FermionFock.basis n) (holeMatter D m) (decide (m < 0)) (holeSign m) := by
+  have hsign : ∀ {a : n} {t : Finset n}, a ∉ t →
+      FermionFock.insertSign a t = paritySign (t.filter (· < a)).card := fun {a t} ha ↦ by
+    rw [FermionFock.insertSign_eq ha, FermionFock.paritySign_natCast]
+  have hfe : ∀ (a : n) (S : Finset n), (S.erase a).filter (· < a) = S.filter (· < a) :=
+    fun a S ↦ by
+      ext b
+      simp only [Finset.mem_filter, Finset.mem_erase]
+      exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨h.2.ne, h.1⟩, h.2⟩⟩
+  by_cases hm : m < 0
+  · have hperm : ∀ S : Finset n, holePerm m S = Sᶜ := fun S ↦ by
+      rw [holePerm, ite_eq_left hm]; rfl
+    have hlab : ∀ (A : Module.End ℂ (FermionFock.Fock n)) (S : Finset n),
+        relabel (FermionFock.basis n) (holePerm m) A (FermionFock.basis n S) =
+          (FermionFock.basis n).equiv (FermionFock.basis n) (holePerm m)
+            (A (FermionFock.basis n Sᶜ)) := fun A S ↦ by
+      rw [← relabel_apply_basis, hperm, compl_compl]
+    have hc : ∀ (a : n) (S : Finset n), paritySign ((Sᶜ.filter (· < a)).card : ZMod 2) =
+        holeSign m a * paritySign ((S.filter (· < a)).card : ZMod 2) := fun a S ↦ by
+      have h1 : (Finset.univ.filter (· < a)).card =
+          (S.filter (· < a)).card + (Sᶜ.filter (· < a)).card := by
+        rw [← Finset.card_union_of_disjoint, ← Finset.filter_union, Finset.union_compl]
+        exact Finset.disjoint_filter_filter disjoint_compl_right
+      rw [holeSign, ite_eq_left hm, h1, Nat.cast_add, paritySign_add]
+      linear_combination -(paritySign ((Sᶜ.filter (· < a)).card : ZMod 2)) *
+        paritySign_mul_self ((S.filter (· < a)).card : ZMod 2)
+    rw [decide_eq_true hm]
+    refine ⟨fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_⟩ <;>
+      simp only [ite_true]
+    · rw [holeMatter_ψdag, hlab]
+      change (FermionFock.basis n).equiv _ _ (FermionFock.cdag a _) = _
+      rw [FermionFock.cdag_basis_of_notMem (by simpa using ha), map_smul,
+        Module.Basis.equiv_apply, hperm, hsign (by simpa using ha), hc, Finset.compl_insert,
+        compl_compl]
+    · rw [holeMatter_ψdag, hlab]
+      change (FermionFock.basis n).equiv _ _ (FermionFock.cdag a _) = _
+      rw [FermionFock.cdag_basis_of_mem (by simpa using ha), map_zero]
+    · rw [holeMatter_ψ, hlab]
+      change (FermionFock.basis n).equiv _ _ (FermionFock.c a _) = _
+      rw [FermionFock.c_basis_of_mem (by simpa using ha), map_smul, Module.Basis.equiv_apply,
+        hperm, hsign (Finset.notMem_erase _ _), hfe, hc, Finset.compl_erase, compl_compl]
+    · rw [holeMatter_ψ, hlab]
+      change (FermionFock.basis n).equiv _ _ (FermionFock.c a _) = _
+      rw [FermionFock.c_basis_of_notMem (by simpa using ha), map_zero]
+  · have hlab : ∀ A : Module.End ℂ (FermionFock.Fock n),
+        relabel (FermionFock.basis n) (holePerm m) A = A := fun A ↦ by
+      refine (FermionFock.basis n).ext fun S ↦ ?_
+      have h1 : holePerm m = Equiv.refl (Finset n) := ite_eq_right hm
+      rw [h1]
+      have h2 := relabel_apply_basis (FermionFock.basis n) (Equiv.refl _) A S
+      rw [Equiv.refl_apply] at h2
+      rw [h2, Module.Basis.equiv_refl]
+      rfl
+    have h1 : ∀ a : n, holeSign m a = 1 := fun a ↦ ite_eq_right hm
+    rw [decide_eq_false hm]
+    refine ⟨fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_, fun {a S} ha ↦ ?_⟩ <;>
+      simp only [Bool.false_eq_true, ite_false]
+    · rw [holeMatter_ψ, hlab, h1, one_mul]
+      change FermionFock.c a _ = _
+      rw [FermionFock.c_basis_of_mem ha, hsign (Finset.notMem_erase _ _), hfe]
+    · rw [holeMatter_ψ, hlab]
+      exact FermionFock.c_basis_of_notMem ha
+    · rw [holeMatter_ψdag, hlab, h1, one_mul]
+      change FermionFock.cdag a _ = _
+      rw [FermionFock.cdag_basis_of_notMem ha, hsign ha]
+    · rw [holeMatter_ψdag, hlab]
+      exact FermionFock.cdag_basis_of_mem ha
+
+/-- **The hopping terms of the Hamiltonian in the modes of the network.** On the Fock space with the
+particles at the vertices with `m_v ≥ 0` and the holes at those with `m_v < 0` as modes, the hopping
+term `ψ†_x W(p) ψ_y` of the Hamiltonian, with its Jordan–Wigner strings in the order of the
+vertices, is `Σ_{ij} W(p)_{ij} ⊗ Ψ†_{x,i} Ψ_{y,j}`. Here `Ψ_{v,a}` annihilates a particle or creates
+a hole of colour `a` at `v`, up to the constant sign `LGT.YangMills.MatterSites.modeSign` of the
+mode (`LGT.YangMills.MatterSites.modeAnnihilation`). -/
+theorem modeMap_fermionHopping_hole {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    {D : G →* Matrix n n ℂ} {κ V E E' M : Type*} [LinearOrder V] [Fintype V] [DecidableEq E]
+    [LinearOrder E'] [LinearOrder M] (b : Module.Basis κ ℂ (Space D)) (Λ : Lattice V E) (m : V → ℝ)
+    {z : G} (hz2 : z * z = 1) (hD : D z = -1) {x y : V} (p : Λ.Path x y)
+    (ψ : (E ⊕ V → κ × Finset n) →₀ ℂ) :
+    let S := siteSystem b (FermionFock.basis n) Λ fun v ↦ holeMatter D (m v)
+    let c : V → ℂ := fun v ↦ (D z⁻¹).det ^ (if m v < 0 then 1 else 0)
+    let hole : V → Bool := fun v ↦ decide (m v < 0)
+    let η : V → n → ℂ := fun v ↦ holeSign (m v)
+    modeMap E' M (S.fermionHopping (fun v ↦ holeParity n (m v)) p ψ) =
+      ∑ i, ∑ j, TensorProduct.map (S.wilsonLine p i j)
+        (modeCreation E' M c hole η x i * modeAnnihilation E' M c hole η y j)
+          (modeMap E' M ψ) := by
+  intro S c hole η
+  exact modeMap_fermionHopping (c := c) (hole := hole) (η := η)
+    (fun v S ↦ by rw [FermionFock.paritySign_natCast]; exact holeParity_eq (m v) hz2 hD S)
+    (fun v ↦ isModeSite_hole D (m v)) p ψ
 
 /-- **A gapped ground state on the gauge-invariant states near a gauge-invariant fermionic projected
 entangled pair state**, for the Hamiltonian of
