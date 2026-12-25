@@ -616,3 +616,9 @@ Notes:
 - `kcb14_noise_double_sum.tex` (local correction, resolved): a change of the flux on one link
   violates the Gauss law at both ends of the link, not at one site as in arXiv:1407.4995,
   line 265; the constant of the estimate changes, the scaling does not.
+- `zfrc16_letter_magnetic_angle.tex` (local correction, resolved): the rotation of the control
+  that gives the magnetic evolution of a plaquette is `exp(-iλ_Bτ(Q̃ + Q̃†))`; arXiv:1607.03656,
+  line 139, has an additional factor 2 in the exponent.
+- `zfrc16_letter_plaquette_phase.tex` (local correction, resolved): the sequence for the stator of
+  a plaquette in arXiv:1607.03656, lines 277–280, contains a rotation of the control that gives a
+  relative phase `i`; without it the sequence is correct.
