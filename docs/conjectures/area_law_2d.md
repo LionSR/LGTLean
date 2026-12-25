@@ -214,7 +214,7 @@ This route needs no further hypothesis and was chosen.
 | 2. Entropy of a site in place of `log q` | **proved here**, `LGT.SiteEntropy.regionEntropy_singleton_le` |
 | 3. Locality of the filtered terms (Prop. 4.3) | **proved here**, `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`: velocity and prefactor without the on-site terms |
 | 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
-| 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
+| 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
 | 5a. Truncation near a set, amplification (Prop. 4.5, 10.2) | **proved here for compact QED**, `LGT.LocalCutoff.exists_scan_vector`, `LGT.LocalCutoff.exists_amplification`: data that are powers of `log n` at the scale `n` |
 | 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **proved here for compact QED**, from the two bounds of the scan, `LGT.LocalCutoff.exists_roughScanBound`, `LGT.LocalCutoff.exists_sharpScanBound` |
 | 6. Geometry of the two families (Prop. 11.2) | the constants before enter through the stopping scale `S_*`, and not polynomially (`area_law_log.md`). Harmless here, where `S_*` is a function of `g` and `Δ`; not harmless for a cutoff that grows with `L` |

@@ -73,7 +73,7 @@ September 24, 2026, as formalized in TNLean. *Adapted*: the argument is that of 
 | 1 | A gap without charges becomes a gap on all states, after a penalty `λ ∑_v (1 - cos(2π ρ_v / K))`; charges that are multiples of `K` cost electric energy | `LGT.CompactQED.isGappedGroundState_penalized` | here |
 | 2 | Sub-volume law `C r^(1 + e₀)`, `e₀ < 1`, with constants that depend neither on the number of states of a site nor on the on-site energies | `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow`, `LGT.CompactQED.exists_entropy_restrictVector_le_rpow` | adapted |
 | 3 | The entropy of one site is bounded through its on-site energy, in place of the logarithm of the dimension | `LGT.SiteEntropy.regionEntropy_singleton_le` | here |
-| 4 | Near a point `c`, fluxes cut at `⌈log(n + d(e, c))⌉`: gap `Δ/2`, ground state within `n^(-s)` of `Ω`, for every `L` | `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` | here |
+| 4 | Near a point `c`, fluxes cut at `⌈log(n + d(e, c))⌉`: gap `Δ/2`, ground state within `n^(-s)` of `Ω`, for every `L` | `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le` | here |
 | 5 | The entropies and mutual informations of `Ω` within distance `n` of `c` are those of the state with the cutoff, up to `n^(-s)` | `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le` | here |
 | 6 | Positive local constraints with a gap, with tails that do not see the on-site energies; truncated near a region | `LGT.ProductTerms.exists_positiveConstraints_onsite`, `LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped`, `LGT.LocalCutoff.exists_scan_vector` | adapted |
 | 7 | Distant constraints can be omitted, although their number grows with the distance | `ManyBody.domainConstraintWord_omission_of_growth` | adapted |

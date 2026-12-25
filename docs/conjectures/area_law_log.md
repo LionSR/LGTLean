@@ -1,7 +1,7 @@
 # An area law for compact QED with a power of `log L`
 
 **Superseded if the plan in `area_law_2d.md` succeeds.** With a cutoff that grows with the distance from
-the region (`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`) the size `L` of the lattice does not
+the region (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`) the size `L` of the lattice does not
 enter, and the logarithm is expected to be absorbed. This note remains for the dependence of the
 constants on the cutoff.
 

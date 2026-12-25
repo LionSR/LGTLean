@@ -39,7 +39,7 @@ For a rectangle `Q` with centre `c` and `n` its scale (24 times its side) cut th
 
 | Quantity | Bound | Source |
 |---|---|---|
-| distance of the ground state `Φ_n` to `Ω` | `n^(-s)`, `s` as large as needed; gap `Δ/2` | `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` |
+| distance of the ground state `Φ_n` to `Ω` | `n^(-s)`, `s` as large as needed; gap `Δ/2` | `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le` |
 | `log q_x`, `q_x` the number of states of a vertex at distance `d` from `Q` | `2 log (2 h + 1)`, so `O(log log n)` near `Q` | definition |
 | number `m_x` of constraints at the vertex | `≤ B (1 + log n)² (d + 1)²` | `LGT.ProductTerms.copies_le`, for on-site terms of norm at most `v h²` |
 | truncated constraints near `S₀`, `\|S₀\| ≤ C n²` | gap `γ/2`, error `n^(-1000)`, radius `O((log n)²)` | `LGT.ProductTerms.exists_truncation` with `n²` in place of `n` |

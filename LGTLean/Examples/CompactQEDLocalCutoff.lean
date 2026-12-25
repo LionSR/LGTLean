@@ -19,14 +19,16 @@ entropy of a region of size `n` this is not necessary: here the height is
 
 with `d(e, c)` the distance of the link `e` from a point `c` of the region. It is of order `log n`
 near the region. **The truncated Hamiltonian has a gap `Δ/2` and a ground state within `n^{-s}` of
-the exact one, for every `L`** (`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`); the coupling
-is arbitrary and the gap `Δ` is a hypothesis.
+the exact one, for every `L`** (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`, in
+`LGTLean/Examples/CompactQEDCutoffEntropy.lean`); the coupling is arbitrary and the gap `Δ` is a
+hypothesis.
 
-*Proof.* This is the case of `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight`, a theorem on
-local interactions on the links of the square lattice, in which the height is the flux `|l_e|` and
+This is a case of a theorem on local interactions on the links of the square lattice
+(`LGT.LocalCutoff.exists_isGapped_boxMatrix_posHeight`), in which the height is the flux `|l_e|` and
 the terms are the plaquettes, which shift the flux of their links by one
 (`LGT.CompactQED.isLocalInteraction_shiftOperator`). The gap on all states is that of the
-Hamiltonian with a penalty for static charges.
+Hamiltonian with a penalty for static charges. This file has the tail of the flux and the
+interaction.
 
 This is one of the two parts of the fourth step of the proof of an area law without a cutoff in
 `docs/conjectures/area_law_2d.md`. The other is `LGTLean/Net/ProductTerms/PositiveConstraints.lean`.
@@ -43,8 +45,6 @@ This is one of the two parts of the fourth step of the proof of an area law with
   asks for a condition on the plaquettes at one link only, and follows from the flux tail of Tong,
   Albert, McClean, Preskill and Su.
 * `LGT.CompactQED.isLocalInteraction_shiftOperator` — the plaquettes are a local interaction.
-* `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` — **the cutoff without the size of the
-  lattice**.
 -/
 
 open LGT.FluxTail LGT.PureFlux LGT.StrongCoupling LGT.PlanarLinks Matrix ManyBody TNLean.PEPS
@@ -212,62 +212,6 @@ theorem isLocalInteraction_shiftOperator {V P : Type*} [Fintype E] [Fintype P]
     exact (congrArg₂ (· + ·) h3 h4).trans (add_zero _)
 
 end LocalInteraction
-
-/-- **A cutoff of the order of `log n` near a region of size `n`, without the size of the lattice.**
-For every coupling `g ≠ 0` and every `Δ > 0` there is a penalty `λ ≥ 0`, `k` for static charges, and
-for every power `s` a number `n₀`, with the following property. Let `Ω` be a normalized ground state
-of the untruncated Kogut–Susskind Hamiltonian on the links of the `L × L` square lattice, for any
-`L`, among the states without static charges, with a gap `Δ` among these states. Let `c` be a point
-and `n ≥ n₀`, and cut the flux of every link `e` at `|l_e| ≤ ⌈log (n + d(e, c))⌉`. Then the
-truncated Hamiltonian with the penalty has a unique ground state `Φ` on the configurations that
-remain, with a gap of at least `Δ/2`, and `‖Ω - Φ‖ ≤ n^{-s}` for a suitable phase of `Φ`.
-
-Neither the heights near `c` nor `n₀` depend on `L`. -/
-theorem exists_isGapped_boxMatrix_logHeight {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
-    ∃ (lam : ℝ) (k : ℕ), 0 ≤ lam ∧ ∀ s : ℕ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-      ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
-        (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
-          (fluxSector (squareLinks L) 0) Ω E₀ Δ →
-        ∀ c : ℤ × ℤ, ∃ (E : ℝ) (Φ : EuclideanSpace ℂ (Config fun e : Link L ↦
-          (Finset.Icc (-(logHeight n c e : ℤ)) (logHeight n c e) : Finset ℤ))), ‖Φ‖ = 1 ∧
-          IsGapped (boxMatrix (heightEmb (logHeight n c))
-            (penalized (squareLinks L) (plaquettes L) g lam k).diag
-            (hoppingPart (penalized (squareLinks L) (plaquettes L) g lam k))) E (Δ / 2) ∧
-          groundSpace (boxMatrix (heightEmb (logHeight n c))
-            (penalized (squareLinks L) (plaquettes L) g lam k).diag
-            (hoppingPart (penalized (squareLinks L) (plaquettes L) g lam k))) E =
-              Submodule.span ℂ {Φ} ∧
-          ‖Ω - boxIncl (heightEmb (logHeight n c)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ := by
-  obtain ⟨lam, k, hlam, hpen⟩ := exists_isGappedGroundState_penalized hg hΔ
-  have hg2 : 0 < g ^ 2 := by positivity
-  have hΛ : Filter.Tendsto (fun N : ℕ ↦ g ^ 2 / 2 * (N : ℝ) ^ 2) .atTop .atTop :=
-    ((Filter.tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop).const_mul_atTop
-      (by positivity)
-  refine ⟨lam, k, hlam, fun s ↦ ?_⟩
-  obtain ⟨n₀, hn₀⟩ := PlanarLinks.exists_isGapped_boxMatrix_logHeight hΛ 0
-    (inv_nonneg.2 hg2.le) 2 hΔ s
-  refine ⟨n₀, fun n hn L Ω E₀ hsec c ↦ ?_⟩
-  have hE := isLowerBound_of_isGappedGroundStateOn hg hΔ hsec
-  have hΩ := (hpen L Ω E₀ hsec).isGappedGroundState
-  have hd (l : Link L → ℤ) : ∑ e, g ^ 2 / 2 * (l e : ℝ) ^ 2 =
-      (hopData (squareLinks L) (plaquettes L) g).diag l := (Finset.mul_sum _ _ _).symm
-  have hT := isLocalInteraction_shiftOperator (squareLinks L) (plaquettes L) g
-    (fun p e ↦ abs_flow_plaquette_le p e) fun e ↦ card_filter_mem_links_plaquette_le e
-  have h1 := hn₀ n hn (T := shiftOperator (squareLinks L) (plaquettes L) g) (f := Int.natAbs)
-    (o := (0 : ℤ)) (R := 0) (u := fun _ l ↦ g ^ 2 / 2 * (l : ℝ) ^ 2)
-    (d := (penalized (squareLinks L) (plaquettes L) g lam k).diag) (Ω := Ω) (E₀ := E₀) c hT
-    (fun _ l ↦ le_of_eq (by rw [Nat.cast_natAbs, Int.cast_abs, sq_abs])) (fun _ ↦ by simp)
-    (fun y hy ↦ ?_)
-    (fun l ↦ ?_) (.zero _) (fun ψ ↦ by simp) (by rw [add_zero]; exact hΩ)
-    (heightEmb (logHeight n c)) (range_heightEmb _)
-  · rw [add_zero] at h1
-    exact h1
-  · have h2 := hE (Finsupp.ofSupportFinite y hy)
-    rw [Finsupp.ofSupportFinite_coe, tsum_norm_sq, FluxTail.form_eq] at h2
-    simp only [LocalCutoff.energyForm, hd]
-    exact h2
-  · rw [hd]
-    exact (act_eq (hopData (squareLinks L) (plaquettes L) g) Ω l).symm.trans (hsec.eigen l)
 
 end CompactQED
 
