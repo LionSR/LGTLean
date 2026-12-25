@@ -2519,7 +2519,10 @@ aside):
   (`Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`)
 - [x] the unbounded electric energy of these states: they are in its domain, and its expectation
   value is an average over `p(𝒢)` (`Realization/ElectricEnergy.lean`,
-  `States/PEPS/Fermionic/ElectricExpectation.lean`; note `zc17_gauged_fermionic_peps.tex`)
+  `States/PEPS/Fermionic/ElectricExpectation.lean`; note `zc17_gauged_fermionic_peps.tex`); the
+  values `m²` and `j (j + 1)` for `U(1)` and `SU(2)`, and the insertions `Σ_e a_e Q_e²` and
+  `Σ_e (3/4) a_e N_e (2 - N_e)` (`Realization/U1Irreps.lean`, `SU2ElectricValues.lean`,
+  `Examples/PEPS/ElectricEnergyValues.lean`)
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -2611,7 +2614,9 @@ aside):
   gauge theory, to QICLean); the electric operators act on the gauged state of a fermionic PEPS as
   insertions at the source end of the link (`States/PEPS/Fermionic/ElectricInsertion.lean`;
   1710.11013, lines 552–564)
-- [ ] the expectation value of the electric energy in the gauged state of a compact group
+- [x] the expectation value of the electric energy in the gauged state of a compact group, with the
+  instances `U(1)` and `SU(2)` (`States/PEPS/Fermionic/ElectricExpectation.lean`,
+  `Examples/PEPS/ElectricEnergyValues.lean`)
 - [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
   decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one

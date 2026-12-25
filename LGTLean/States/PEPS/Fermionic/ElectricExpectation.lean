@@ -85,6 +85,75 @@ variable (n s) in
 def sourceEnergy (f : E → ι → ℝ) : Fock (Mode n r s) →L[ℂ] Fock (Mode n r s) :=
   ∑ e, ∑ J ∈ sourceLabels n s μ hDout hU R e, (f e J : ℂ) • sourceProj n s μ hDout hU R e J
 
+variable {R} in
+/-- **Vectors that transform like a basis of `D^{J'}`** under the group at the source of `e` are
+fixed by `P_J(e)` for `J = J'` and annihilated for `J ≠ J'`. -/
+theorem sourceProj_apply_of_transform [DecidableEq ι] {e : E} {J' : ι}
+    {w : d J' → Fock (Mode n r s)}
+    (hw : ∀ h m, sourceAct n s Dout e h (w m) = ∑ k, R.rep J' h k m • w k) (J : ι) (m : d J') :
+    sourceProj n s μ hDout hU R e J (w m) = if J = J' then w m else 0 :=
+  CompactGroup.isotypicProj_apply_of_transform μ _ R hw J m
+
+/-- On a state in the representation `J` at the source of the link `e` the electric energy of this
+link is the number `f(J)`. -/
+theorem sum_sourceProj_apply_of_forall [DecidableEq ι] (f : ι → ℝ) {e : E} {J : ι}
+    {v : Fock (Mode n r s)}
+    (h : ∀ J', sourceProj n s μ hDout hU R e J' v = if J' = J then v else 0) :
+    ∑ J' ∈ sourceLabels n s μ hDout hU R e, (f J' : ℂ) • sourceProj n s μ hDout hU R e J' v =
+      (f J : ℂ) • v := by
+  simp only [h, smul_ite, smul_zero, Finset.sum_ite_eq']
+  split_ifs with h1
+  · rfl
+  · have h2 := h J
+    rw [sourceProj_eq_zero μ hDout hU R h1, _root_.zero_apply, ite_eq_left rfl] at h2
+    rw [← h2, smul_zero]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] in
+/-- The group at the source of `e` acts on a virtual fermion at the source of `e`. -/
+theorem sourceAct_cdag_self (e : E) (h : G) (a : r e) (x : Fock (Mode n r s)) :
+    sourceAct n s Dout e h (cdag (.inr (.inl ⟨e, a⟩)) x) =
+      ∑ b, Dout e h b a • cdag (.inr (.inl ⟨e, b⟩)) (sourceAct n s Dout e h x) := by
+  change secondQ (localMatrix (1, Pi.mulSingle e (Dout e h), 1)) _ = _
+  have h1 : ∀ b, localMatrix (n := n) (s := s) (1, Pi.mulSingle e (Dout e h), 1) b
+      (.inr (.inl ⟨e, a⟩)) = Sum.elim (fun _ ↦ 0) (Sum.elim
+        (fun b ↦ blockDiagonal' (Pi.mulSingle e (Dout e h)) b ⟨e, a⟩) fun _ ↦ 0) b := by
+    rintro (b | b | b) <;> rfl
+  simp only [secondQ_cdag_apply, h1, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, zero_smul,
+    Finset.sum_const_zero, zero_add, add_zero]
+  rw [Fintype.sum_sigma, Fintype.sum_eq_single e fun e' he ↦ Finset.sum_eq_zero fun b _ ↦ by
+    rw [blockDiagonal'_apply_ne _ _ _ he, zero_smul]]
+  exact Finset.sum_congr rfl fun b _ ↦ by rw [blockDiagonal'_apply_eq, Pi.mulSingle_eq_same]; rfl
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] in
+/-- The group at the source of `e` does not act on the other fermions. -/
+theorem sourceAct_cdag_of_ne (e : E) (h : G) {i : Mode n r s}
+    (hi : ∀ a, i ≠ .inr (.inl ⟨e, a⟩)) (x : Fock (Mode n r s)) :
+    sourceAct n s Dout e h (cdag i x) = cdag i (sourceAct n s Dout e h x) := by
+  change secondQ (localMatrix (1, Pi.mulSingle e (Dout e h), 1)) _ = _
+  have h1 : ∀ b, localMatrix (n := n) (s := s) (1, Pi.mulSingle e (Dout e h), 1) b i =
+      if b = i then 1 else 0 := by
+    intro b
+    rw [← Matrix.one_apply, ← map_one localMatrix]
+    rcases b with b | ⟨e', b⟩ | b <;> rcases i with i | ⟨e'', i⟩ | i <;> try rfl
+    change blockDiagonal' (Pi.mulSingle e (Dout e h)) ⟨e', b⟩ ⟨e'', i⟩ =
+      blockDiagonal' (1 : ∀ e, Matrix (r e) (r e) ℂ) ⟨e', b⟩ ⟨e'', i⟩
+    have he : e'' ≠ e := by
+      rintro rfl
+      exact hi i rfl
+    rcases eq_or_ne e' e'' with rfl | he'
+    · rw [blockDiagonal'_apply_eq, blockDiagonal'_apply_eq, Pi.mulSingle_eq_of_ne he, Pi.one_apply]
+    · rw [blockDiagonal'_apply_ne _ _ _ he', blockDiagonal'_apply_ne _ _ _ he']
+  simp only [secondQ_cdag_apply, h1, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+  rfl
+
+theorem sourceEnergy_apply (f : E → ι → ℝ) (v : Fock (Mode n r s)) :
+    sourceEnergy n s μ hDout hU R f v = ∑ e, ∑ J ∈ sourceLabels n s μ hDout hU R e,
+      (f e J : ℂ) • sourceProj n s μ hDout hU R e J v := by
+  simp only [sourceEnergy, _root_.sum_apply, _root_.smul_apply]
+
 variable [SecondCountableTopology G]
 
 /-- **The projection `Π_J(e)` of a link acts on the state of the vertices as `P_J(e)`.** -/

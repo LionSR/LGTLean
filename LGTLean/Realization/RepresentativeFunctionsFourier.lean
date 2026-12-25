@@ -282,34 +282,38 @@ theorem exists_mul_leftAverage_isotypicCoeff (hU : ∀ g, D g ∈ unitaryGroup n
   rw [mul_apply_eq_comp, LinearMap.smul_apply, h4]
   simp only [map_sum, map_smul, h3, Finset.smul_sum, smul_comm c]
 
+/-- **The average `A_{d_J conj χ_J}` fixes the functions `conj D^J_{ac}`.** -/
+theorem leftAverage_isotypicCoeff_of_val_eq {J : ι} {a c : d J} {F : Space D}
+    (hF : ∀ g, F.val g = star (R.rep J g a c)) :
+    leftAverage μ hD (isotypicCoeff R J) F = F := by
+  classical
+  have := R.irreducible J
+  have hc : (Fintype.card (d J) : ℂ) ≠ 0 := by
+    have : Nonempty (d J) := ⟨a⟩
+    exact_mod_cast Fintype.card_ne_zero
+  refine ext fun g ↦ ?_
+  have h1 : (leftAverage μ hD (isotypicCoeff R J) F).val g =
+      ∑ b, (leftAverage μ hD (unitCoeff R J b b) F).val g := by
+    simp only [leftAverage_apply, isotypicCoeff, _root_.sum_apply, Finset.sum_mul]
+    exact integral_finsetSum _ fun b _ ↦ integrable_mul_translate μ hD _ F g
+  have h2 : ∀ b e, coord μ R J b F.val e = if b = a ∧ e = c then 1 else 0 := fun b e ↦ by
+    simp only [coord, hF]
+    rw [integral_mul_star_self (R.continuous_rep J) (R.unitary J)]
+    split_ifs <;> simp [hc]
+  rw [h1, hF]
+  simp [leftAverage_unitCoeff_apply, h2, ite_and]
+
 /-- Every irreducible representation occurs in the representative functions of a faithful
 representation: the average `A_{d_J conj χ_J}` is not zero. -/
 theorem leftAverage_isotypicCoeff_ne_zero (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
     (hinj : Function.Injective D) (J : ι) : leftAverage μ hD (isotypicCoeff R J) ≠ 0 := by
-  have := R.irreducible J
   obtain ⟨a⟩ := nonempty_of_isIrreducible _ (R.irreducible J)
   obtain ⟨F, hF⟩ := exists_val_eq_star_rep μ hD R hU hinj J a a
   intro h
-  have h1 : (leftAverage μ hD (isotypicCoeff R J) F).val 1 = 1 := by
-    have hi : ∀ b, Integrable (fun h ↦ R.rep J h a a * star (R.rep J h b b)) μ := fun b ↦
-      (((R.continuous_rep J).matrix_elem a a).mul
-        ((R.continuous_rep J).matrix_elem b b).star).integrable_of_hasCompactSupport
-          (.of_compactSpace _)
-    have h2 : ∀ h, isotypicCoeff R J h * F.val (h⁻¹ * 1) =
-        ∑ b, Fintype.card (d J) * (R.rep J h a a * star (R.rep J h b b)) := fun h ↦ by
-      have h3 : star (R.rep J h⁻¹ a a) = R.rep J h a a := R.star_rep_inv J h a a
-      rw [mul_one, hF, h3, isotypicCoeff_apply, Matrix.trace, star_sum, Finset.mul_sum,
-        Finset.sum_mul]
-      exact Finset.sum_congr rfl fun b _ ↦ by rw [diag_apply]; ring
-    have hc : (Fintype.card (d J) : ℂ) ≠ 0 := by
-      have : Nonempty (d J) := ⟨a⟩
-      exact_mod_cast Fintype.card_ne_zero
-    simp only [leftAverage_apply, h2]
-    rw [integral_finsetSum _ fun b _ ↦ (hi b).const_mul _]
-    simp only [integral_const_mul, integral_mul_star_self (R.continuous_rep J) (R.unitary J)]
-    simp [hc]
-  rw [h] at h1
-  exact zero_ne_one h1
+  have h1 : F.val 1 = 0 := by
+    rw [← leftAverage_isotypicCoeff_of_val_eq μ hD R hF, h]
+    rfl
+  simp [hF] at h1
 
 /-! ### The electric energy -/
 
@@ -358,6 +362,20 @@ theorem existsUnique_casimir_mul_leftAverage (hU : ∀ g, D g ∈ unitaryGroup n
   refine ⟨c.re, by change _ = (c.re : ℂ) • _; rwa [← hr], fun c' hc' ↦ ?_⟩
   have h1 := smul_left_injective ℂ hne (hc'.symm.trans hc)
   simp [← h1]
+
+/-- **The value `C₂(J)` of the electric energy can be read off from one function** `f ≠ 0` of the
+irreducible representation `J`. -/
+theorem casimir_mul_leftAverage_of_apply (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    (hinj : Function.Injective D) {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → lieAlgebra D}
+    (hT : IsColourBasis T) {J : ι} {f : Space D} (hf : f ≠ 0)
+    (hJ : leftAverage μ hD (isotypicCoeff R J) f = f) {c : ℂ} (hc : casimir T f = c • f) :
+    casimir T * leftAverage μ hD (isotypicCoeff R J) =
+      c • leftAverage μ hD (isotypicCoeff R J) := by
+  obtain ⟨c', hc'⟩ := exists_mul_leftAverage_isotypicCoeff μ hD R hU hinj
+    (commute_casimir_leftHom hT) (commute_casimir_rightHom T) J
+  have h1 := LinearMap.congr_fun hc' f
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, hJ, hc] at h1
+  rw [hc', smul_left_injective ℂ hf h1]
 
 open scoped ComplexOrder in
 /-- **The value of the electric energy on an irreducible representation is not negative.** -/
