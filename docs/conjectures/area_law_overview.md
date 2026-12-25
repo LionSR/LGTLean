@@ -17,6 +17,8 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 | PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
 | the same with a tensor on every vertex and link and every tensor symmetric under the group | `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap` |
 | the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
+| `S(A) ≤ C \|∂A\|` with finitely many states of commuting matter at a vertex, any coupling, from a gap on the gauge-invariant states and an electric energy of every link at most a constant with probability `3/4` as a second hypothesis | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` |
+| PEPS for the same theory from the same two hypotheses, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
 
