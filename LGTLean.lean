@@ -1538,6 +1538,7 @@ import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
+import LGTLean.States.PEPS.CellInformation
 import LGTLean.States.PEPS.CompactGroupCutoff
 import LGTLean.States.PEPS.CompactGroupCutoffGap
 import LGTLean.States.PEPS.CopyTensor
@@ -1580,6 +1581,7 @@ import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
+import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
