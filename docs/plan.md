@@ -2684,7 +2684,17 @@ Stage 16, started:
   `Models/YangMills/DynamicalMatter.lean`, `LGT.YangMills.IsWeaklyCoupled.hasGappedVacuum`; the fermion statistics enter through
   exchange factors of the local states (`Reduction/ProductVacuum/{LocalOperators,DynamicalMatter}.lean`). The Hamiltonian
   with fermions has a compact resolvent at every coupling (`Models/YangMills/FermionSpectrum.lean`)
-- [ ] the static potential with dynamical matter is bounded (screening), at every coupling
+- [x] **the static potential with dynamical fermions is bounded (screening), at every coupling**, without truncation of the
+  links: static quarks and antiquarks at the vertices of `X` cost at most `Σ_{x ∈ X} N|m_x| + 4N Σ_e |ε_e|`, the sum over the
+  links with an end in `X`; for a pair on the hypercubic torus `E(x, y) ≤ E₀ + 2N(m₀ + 8dt)`, for every distance, `L` and `g²`
+  (`Models/YangMills/Screening.lean`, `LGT.YangMills.minMaxValue_massive_withStatic_le`,
+  `staticEnergy_specialUnitary_pair_le`). The hypothesis is that the charge is screened by the fermions of its vertex
+  (`Rep/ChargeScreening.lean`, `LGT.Matter.Screening`): true for products of quarks and antiquarks when `det D = 1`
+  (`Realization/FermionScreening.lean`, `LGT.Matter.Screening.comp`), false when a central element separates the charge from
+  the matter (`LGT.Matter.Screening.isEmpty_of_charge_eq_smul`). The Hamiltonian of staggered fermions with its signs is in
+  `Examples/StaggeredStrongCoupling.lean`
+- [ ] screening of one irreducible charge that needs the fermions of several vertices or gluons, such as the symmetric square of
+  the defining representation of `SU(N)`
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple

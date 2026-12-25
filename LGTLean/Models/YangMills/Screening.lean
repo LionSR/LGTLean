@@ -60,6 +60,12 @@ detect confinement in the presence of matter in the defining representation. Tha
 `N`-ality can be screened by the gauge field alone is shown in `LGTLean/Examples/S3Screening.lean`
 and `LGTLean/Examples/SU2AdjointScreening.lean`.
 
+The numerical counterpart for `SU(2)` in one space dimension, with links truncated to the trivial
+and the fundamental representation, is the breaking of the string in arXiv:1505.04441, lines
+120–125: from a certain distance on, the energy of two static charges does not depend on the
+distance. The source proves no bound, and the truncated links are not covered here, because the link
+variable is assumed unitary.
+
 The lattice is finite and its spacing is fixed; nothing is claimed about the continuum theory.
 
 ## Main definitions

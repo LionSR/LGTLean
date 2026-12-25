@@ -100,6 +100,7 @@ import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StaggeredPhases
+import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.StrongCouplingU1Spectrum
