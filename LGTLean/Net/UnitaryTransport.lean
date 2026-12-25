@@ -230,12 +230,6 @@ theorem amplify_apply (x : ℓ²(κ, ℂ)) (p : κ) :
 variable {M L : Type*} [AddCommGroup M] [Module ℂ M] [AddCommGroup L] [Module ℂ L]
   (b : Module.Basis κ ℂ M) (c : Module.Basis N ℂ L)
 
-theorem inner_toL2_basis (k : κ) (ψ : ℓ²(κ, ℂ)) : ⟪toL2 b (b k), ψ⟫_ℂ = ψ k := by
-  classical
-  rw [lp.inner_eq_tsum, tsum_eq_single k fun j hj ↦ ?_]
-  · simp
-  · simp [Finsupp.single_eq_of_ne hj]
-
 open Classical in
 theorem sliceL2_toL2_basis (r : R) (q : κ) :
     sliceL2 e r (toL2 b (b q)) = if (e q).1 = r then toL2 c (c (e q).2) else 0 := by

@@ -2902,6 +2902,249 @@ Stage 16, started:
 - [ ] the `N = 2` case identified with the `SU(2)` theory of the representation basis; move
   `Net/OperatorFlow.lean` to QICLean
 
+Truncation of compact gauge groups with error bounds (the question of arXiv:1804.02082, outlook),
+from the covariance of the link variables:
+
+- [x] exponential tails for Hamiltonians on `ℓ²(X)` made of a diagonal term and weighted
+  permutations (`Reduction/FluxTail.lean`): `LGT.FluxTail.tsum_tail_le` from a permutation
+  symmetry of the hopping that lowers the diagonal energy and a double-commutator (Agmon)
+  estimate; for a flux coordinate with electric term `(a/2) m²` moved by terms of total norm `v`,
+  the weight on `|m| ≥ 2Λ₀` in a window of width `ω ≤ aΛ₀²/4` is at most
+  `8 exp(−4Λ₀ arsinh(√(a/v) Λ₀/8))` (`IsFluxCoordinate.tsum_tail_le`); spans of eigenvectors are
+  windows (`isWindow_span`) (to QICLean)
+- [x] truncated dynamics (`Reduction/FluxTailDynamics.lean`): the evolution under the truncated
+  Hamiltonian follows that of a low-energy state up to `(1 + 2Σ_k B_k |t|)` times the tail,
+  for all times (`norm_sub_truncated_le`, `norm_evolution_sub_truncated_le`) (to QICLean)
+- [x] compact QED on any finite lattice, untruncated (`Examples/CompactQEDFluxTail.lean`):
+  amplitude tail `2√2 exp(−Λ arsinh(g²Λ/(8√(2n))))` for a link in `n` plaquettes, uniform in the
+  size of the lattice; `hopData` is `hamiltonianKS` (`hamiltonianKS_apply`)
+- [x] `U(1)` with fermions on any finite lattice (`Models/FluxMatter/FluxTail.lean`): the same with
+  `n` replaced by `n + 2κg²`, `κ` the hopping amplitude, for the library's
+  `fermionicHamiltonian` with its Jordan–Wigner signs (`repr_hamiltonianU1`)
+- [x] dressing with a link variable (`Gauge/LinkDressing.lean`): `X ↦ U (X ⊗ 1) U⁻¹` couples an
+  auxiliary static charge to a link, as the stators of 1607.03656; it fixes the magnetic, hopping
+  and matter terms and adds the charge to the electric field, `E_a ↦ E_a + τ_a`
+  (`LGT.dress_of_commute`, `LGT.dress_gen`), for any gauge group
+- [x] the electric field is bounded by the energy, for any gauge group with commuting link entries
+  (`Reduction/DressedEnergy.lean`, `LGT.GaugeSystem.KogutSusskind.le_of_isEnergyBound`), with no
+  constant of the magnetic or hopping terms
+- [x] `SU(2)` with fermions, untruncated, on any finite lattice
+  (`Models/SU2Lattice/FluxEnergy.lean`): a state with `|2 L_z| ≥ Λ` of one sign on a link has
+  energy at least `E₀ + (g²/8)(Λ − 1)²` (`add_mul_le_of_flux`); the entries of the untruncated link
+  variables commute (`Realization/SU2LinkCommute.lean`); adjoints in an orthonormal basis
+  (`Net/BasisAdjoint.lean`) (to QICLean)
+- [x] exponential tails for operators that shift a coordinate by a definite amount, in place of
+  permutations (`Reduction/FluxTailShift.lean`, `Reduction/FluxTailBasis.lean`): the passage from
+  states of finite support to `ℓ²` (`Net/BasisL2.lean`), charges (`Net/Charge.lean`)
+  (to QICLean)
+- [x] every Wilson loop and hopping term is a sum of `r²` contractions of definite charge on a link,
+  `r` the dimension of the link representation, for any gauge group with unitary link variables
+  (`Gauge/Contraction.lean`, `Reduction/FluxTailGauge.lean`)
+- [x] exponential flux tails for `SU(2)` with fermions, untruncated, on any finite lattice
+  (`Models/SU2Lattice/FluxTail.lean`, `tsum_flux_tail_le`):
+  `Σ_{|2L_z| ≥ 2Λ₀} |ψ|² ≤ 8 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`, `v = 4(Σ_{p∋l}|β_p| + |t_l|)`
+- [x] symmetries map low-energy windows to low-energy windows, and a vector operator that is long
+  has a long component, so that the tail of one component gives the tail of the length
+  (`Reduction/FluxTailRotation.lean`) (to QICLean)
+- [x] global gauge transformations are unitary and rotate the three components of the electric field
+  (`Realization/SU2Rotation.lean`, `Models/SU2Lattice/Rotation.lean`)
+- [x] the cutoff in the spin for `SU(2)` with fermions, on any finite lattice
+  (`Models/SU2Lattice/SpinTail.lean`, `tsum_spin_tail_le`):
+  `Σ_{j_l ≥ 2Λ₀} |ψ|² ≤ 96 exp(−4Λ₀ arsinh(gΛ₀/(16√v)))`
+- [x] truncated dynamics for `SU(2)` with fermions (`norm_evolution_sub_cutoff_le`): the evolution
+  of low-energy states under the finite-dimensional Hamiltonian with `j_e < 2Λ₀` on every link has
+  error at most `(1 + (4Σ|β_p| + 8Σ|t_e|)|s|) √(96|E|) exp(−2Λ₀ arsinh(gΛ₀/(16√v)))`
+- [ ] the truncated Hamiltonian `1_B H 1_B` as the Hamiltonian of truncated link variables
+  (`Untruncated.truncatedHamiltonian`), for plaquettes that follow no link twice
+- [ ] the same for `SU(N)`: the rotation of a weight to every root direction in place of the axes
+
+Errors of digital simulations at weak coupling, uniformly in `g` and with no flux cutoff (the
+library's own statements; the norm bounds of `Reduction/Digital/Trotter*.lean` grow as `1/g²` in
+pure gauge theory):
+
+- [x] the unitary group of an unbounded diagonal operator and one Strang step with it
+  (`Reduction/UniformTrotter/DiagonalPhase.lean`, `StrangStep.lean`), and the conjugation of the
+  diagonal operator by a bounded evolution to second order, evaluated on the state
+  (`DiagonalConjugation.lean`, `exists_conjugation_sub_le`) (to QICLean)
+- [x] the magnetic energy bounds the squares of its derivatives
+  (`Reduction/UniformTrotter/CommutingUnitaries.lean`): `‖Σ_e J_e² χ‖ ≤ 2nqβ ‖B χ‖`,
+  the operator form of `sin²θ ≤ 2(1 − cos θ)` (to QICLean)
+- [x] the energy bounds the electric term, the magnetic term and their commutator separately
+  (`EnergyBound.lean`), and there is a product state of energy at most `|E|/2 + (3/2) q|P|` for
+  every `g` (`TrialState.lean`) (to QICLean)
+- [x] compact QED on any finite lattice, untruncated (`Examples/CompactQEDTrotter.lean`,
+  `norm_trotter_evolution_sub_le`): `r` steps of length `τ`, `nqτ ≤ 1`, on a state of energy at
+  most `ω` above the ground state have error at most
+  `(nq/2)(rτ)τ²(ω + |E|/2 + (3 + max(1, g²)) q|P|/2)`; one step is exactly a product of gates on
+  single links and single plaquettes (`strangStep_eq_gates`)
+- [x] `U(1)` with fermions on any finite lattice, untruncated (`Models/FluxMatter/UniformTrotter.lean`,
+  `norm_trotter_evolution_sub_le`): for `|t_e| ≤ κ`, `|m_v| ≤ μ`, at most `D` links meeting a link
+  and `nqτ ≤ 1`, the error of `r` steps is at most
+  `(rτ)τ²(nq/2 + κ(nq/2 + Γ + 4μ² + κ) + Dκ²(1 + 2μ + κ))(ω + (Γ + 2κ)|E| + 2Γq|P| + 2μ|V|)`,
+  `Γ = max(1, g²)`
+- [x] the step with fermions as a circuit of link, vertex, plaquette and hopping gates
+  (`Reduction/UniformTrotter/HoppingCircuit.lean`, `Models/FluxMatter/TrotterCircuit.lean`,
+  `norm_circuit_evolution_sub_le`): the hopping gates may stand in any order and add
+  `(2/3)D²κ³|E|(rτ)τ²`; those of disjoint links commute, parity strings included
+- [ ] this circuit with fermions on a register of truncated links, uniformly in the coupling
+- [x] the flux of a link spreads at a rate that sees only the terms at the link, not the lattice,
+  the diagonal term or the energy (`Reduction/FluxSpread.lean`, `norm_weight_le`,
+  `norm_cut_le_of_support`) (to QICLean)
+- [x] gates of truncated links (`Reduction/UniformTrotter/TruncatedGates.lean`): each plaquette gate
+  is replaced by a gate on the truncated links of that plaquette, in any order, and the circuit acts
+  on the register `|l_e| < M` (`norm_truncStep_sub_le`, `commute_cut_truncStep`) (to QICLean)
+- [x] compact QED on a finite register against the untruncated dynamics
+  (`Examples/CompactQEDCircuit.lean`, `norm_circuit_sub_le_of_register`): the error above plus `δ`
+  for `M ≥ 6√n/g² + 4√ω/|g| + 1/g² + 3 log(1 + 4κ/δ) + 3`, `κ = 2|P|√q t/g² + √|E|`; the number of
+  steps does not depend on `g ≤ 1` and the number of qubits for a link grows as `log(1/g²)`
+- [x] the product formula with bounded hopping terms besides the electric and magnetic energies, for
+  configurations with integer fluxes and matter (`Reduction/UniformTrotter/DiagonalConjugation.lean`,
+  `FluxHopping.lean`): the error constants contain no power of `1/g` (to QICLean)
+
+- [x] the untruncated dynamics exists (`Reduction/Propagator.lean`): for an unbounded diagonal `d`
+  and a bounded self-adjoint `V` on `ℓ²(X)`, `e^{−it(d+V)}` is a strongly continuous unitary group
+  with generator `d + V` on the domain of `d`, and `U(t)ψ` is the only solution of the Schrödinger
+  equation for `ψ` in the domain (`existsUnique_solution`); `HopData.hasDerivAt_propagator` and
+  `HopData.propagator_act` give the solution that the theorems on flux tails, spreading and local
+  observables start from. Global Picard–Lindelöf for Lipschitz fields in
+  `Reduction/LipschitzODE.lean` (to Mathlib; the rest to QICLean)
+- [x] applied to compact QED (`Examples/CompactQEDDynamics.lean`), `U(1)` with fermions
+  (`Models/FluxMatter/Dynamics.lean`) and `SU(2)` with fermions
+  (`Models/SU2Lattice/Dynamics.lean`): the solution exists for every state with a square-summable
+  `H_E ψ`, its generator on finite support is the Hamiltonian of the library, and for the two `U(1)`
+  theories the dynamics keeps the Gauss law and the flux of a link spreads at a finite rate for
+  every state
+- [x] the product formula for a general initial state (`norm_trotter_propagator_sub_le` in
+  `Examples/CompactQEDTrotter.lean` and `Models/FluxMatter/UniformTrotter.lean`,
+  `norm_circuit_propagator_sub_le` in `Models/FluxMatter/TrotterCircuit.lean`): the energies above
+  the ground state are replaced by `‖(H + |P|/g²)ψ‖/‖ψ‖` at time 0; the bound is uniform in the
+  coupling for states for which this quantity is
+- [ ] the simulation on a finite register for a general initial state of bounded flux
+- [ ] the theorems on local observables stated for the propagator in place of a given solution
+
+Matrix product states for ground states of untruncated theories
+
+- [x] gapped ground state of `d + T` on `ℓ²(X)` truncated to a finite box
+  (`Reduction/GroundStateBox.lean`, `exists_isGapped_boxMatrix`): gap `Δ/2`, distance
+  `2η(1 + 2τ/Δ)` for weight `η²` outside the box (to QICLean)
+- [x] a gap in one sector (`Reduction/GroundStateSector.lean`, `HopData.IsGappedGroundStateOn`)
+- [x] flux potentials (`Reduction/FluxPotential.lean`, `exists_potentials`;
+  `Reduction/ConstrainedGap.lean`, `exists_isGapped_of_constraints`): a chain with a gap among the
+  configurations that satisfy Gauss' law is a gapped chain without constraints, with terms of norm
+  `‖b_l‖ + Δ` on the links (to QICLean)
+- [x] unique ground states of finite sectors, Perron–Frobenius
+  (`Reduction/PositiveGroundState.lean`); for the Schwinger model with static charges
+  `0 ≤ Σ s_v ≤ L + 1` (`Models/Schwinger/GaussSector.lean`)
+- [x] the area law with large on-site terms (`States/GroundStateMPS/OnsiteBond.lean`) and for chains
+  of sites and links with a local law (`ConstrainedChain.lean`, `Chain.lean`) (to TNLean)
+- [x] untruncated Schwinger model with fermions (`States/GroundStateMPS/Schwinger.lean`,
+  `exists_isOpenMPS_schwinger`, `exists_groundState_isOpenMPS_schwinger`): a gauge-invariant matrix
+  product state within `ε` of the ground state with given static charges, fluxes `|x_l| < 2Λ₀`,
+  `Λ₀ = ⌈ℓ + √(8√κ ℓ/|g|) + 2√ω/|g|⌉`, `ℓ = log(24(L+1)(1+4Lκ/Δ)/ε)`; with `x = 24(L+1)/ε` the bond
+  dimension is at most `exp(C log³ x)` for bounded masses and reference fluxes, and
+  `x^{C log log x}` for the least energy
+- [ ] a flux tail in one sector of bounded static charges without the energy difference `ω`
+- [ ] the same for `SU(2)` in the basis of gauge-invariant states
+
+The ground state energy density of truncated theories, with an error that does not grow with the
+volume
+
+- [x] the general bound (`Reduction/EnergyDensity.lean`,
+  `LGT.FluxTail.Resets.IsLocal.groundEnergy_sub_le`): for bounded local terms that change the level
+  of a link by at most one, of total norm at most `v` at every link, and a diagonal term that a
+  reset of a level above `L` lowers by at least `G ≥ 4v`, `E₀ ≤ E₀(L + w) ≤ E₀ + |E| 4v (4v/G)^w`.
+  The trial state is made from any state of the untruncated theory by a channel on every link; no
+  ground state, gap or property of low-energy states is used (to QICLean)
+- [x] Hamiltonians given by permutations, two theories that agree on a register
+  (`Reduction/EnergyDensityShift.lean`) (to QICLean)
+- [x] compact QED (`Examples/CompactQEDEnergyDensity.lean`, `LGT.CompactQED.groundEnergy_sub_le`,
+  `groundEnergy_le_of_register`): `E₀(M) ≤ E₀ + |E| ε` for
+  `M ≥ √(8en)/g² + log(1 + 4n/(g²ε))`, on any finite lattice
+- [x] `ℤ_N` against `U(1)` (`LGT.ZNLimit.abs_groundEnergy_sub_le`): the energy densities differ by
+  at most `ε` for `N ≥ C(g, n) ε^{-1/2} log(1/ε)²`, uniformly in the volume
+- [x] with fermions (`Models/FluxMatter/EnergyDensity.lean`, `LGT.FluxMatter.groundEnergy_sub_le`,
+  `groundEnergy_le_of_register`): `n + 2κg²` in place of `n`, uniformly in the masses
+- [x] the least energy over all static charges is that of the sector without charges, the diamagnetic
+  inequality for a finite commutative group (`Reduction/LeastSector.lean`, `exists_trivialSector`,
+  `groundEnergy_subgroup`) (to QICLean); for `ℤ_N` directly and for compact QED in the limit
+  `N → ∞` on a fixed lattice (`LGT.ZNLimit.groundEnergy_gauss`, `LGT.CompactQED.groundEnergy_gauss`)
+- [x] hence the physical ground state energy densities of `ℤ_N` and `U(1)` differ by at most `ε` for
+  `N ≥ N₀(g, n, ε)` on every finite lattice (`Examples/CompactQEDPhysicalEnergy.lean`,
+  `LGT.ZNLimit.abs_groundEnergy_gauss_sub_le`, `exists_forall_abs_groundEnergy_gauss_sub_le`)
+- [x] infinite volume: the energy of a system made of blocks (`Reduction/BlockEnergy.lean`,
+  `LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul`, `le_groundEnergy_of_blocks`,
+  `exists_tendsto_div_pow`) (to QICLean); on the open hypercubic lattice `E(L)/L^d → e` with
+  `e ≤ E(L)/L^d ≤ e + 2c d(d-1)/L` for every abelian theory with an electric energy `φ ≥ 0`,
+  `φ(0) = 0` (`Reduction/HypercubicEnergyDensity.lean`, `LGT.FluxTail.exists_energyDensity`)
+- [x] for compact QED and `ℤ_N`, without static charges, in any dimension and at any coupling
+  (`Examples/CompactQEDThermodynamicLimit.lean`): the limits `N → ∞` and `L → ∞` commute
+  (`LGT.ZNLimit.tendsto_cubeEnergy`, `tendsto_energyDensity`), and finite matrices give the energy
+  density of infinite volume with the error `d ε + d(d-1)/(g² L)`
+  (`LGT.ZNLimit.abs_cubeEnergy_div_sub_le`, `LGT.CompactQED.register_le_energyDensity`)
+- [x] the mean plaquette and the mean electric energy of approximate ground states, by Griffiths'
+  argument (`Reduction/EnergyDerivative.lean`, `LGT.tendsto_of_energyDensity`) (to QICLean): when
+  `N` and `L` tend to infinity in any way they tend to the values of compact QED in infinite volume,
+  at all couplings but countably many (`Examples/CompactQEDPlaquette.lean`,
+  `LGT.ZNLimit.tendsto_electricDensity_plaquetteDensity`,
+  `LGT.CompactQED.countable_not_differentiableAt_energyDensity`); no rate
+- [ ] the same with fermions and for periodic boundary conditions
+- [x] labels in an arbitrary set, for example the states `|j, m, m'⟩` of a link
+  (`Reduction/EnergyDensityProduct.lean`, `LGT.FluxTail.isLocal_extend`): a term is local if it
+  commutes with the matrix units of the other indices; `LGT.FluxTail.groundEnergyOn_eq` identifies
+  the ground state energy with that of the Hamiltonian on the states of finite support (to QICLean)
+- [x] any gauge group in a representation basis (`Reduction/EnergyDensityGauge.lean`,
+  `LGT.GaugeSystem.groundEnergy_interactionOp_sub_le`), `v ≥ 2r Σ_{p ∋ e} |β_p| + 2r |t_e|`
+- [x] `SU(2)` with fermions (`Models/SU2Lattice/EnergyDensity.lean`,
+  `LGT.SU2Lattice.Untruncated.groundEnergy_sub_le`, `groundEnergy_le_of_register`): with the spins
+  `2j ≤ M` on every link, `E₀(M) ≤ E₀ + |E| ε` for `M ≥ √(32 e v/g²) + log(1 + 4v/ε)`,
+  `v ≥ 4 Σ_{p ∋ e} |β_p| + 4 |t_e|`, uniformly in the volume and the masses
+- [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
+- [ ] the free energy density at positive temperature
+- [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
+  charges (the resets do not commute with Gauss' law)
+
+Local observables on a truncated and noisy simulator, with an error that does not grow with the
+volume (the library's own statements; the question is in the outlook of 2110.06942):
+
+- [x] the Lieb–Robinson bound with arbitrary on-site terms, which do not enter the velocity
+  (`Net/GraphLiebRobinson.lean`, `norm_lie_flow_le_of_graph`), in a net of local algebras with the
+  distance counted by overlapping supports (`Net/LocalNetPropagation.lean`, `sum_depth_le`)
+  (to QICLean)
+- [x] the change of an expectation value under a change of the Hamiltonian, each term weighted by
+  the smaller of its commutator with the evolved observable and its norm on the state
+  (`Reduction/LocalObservable.lean`) (to QICLean)
+- [x] for `H = Σ_e φ_e(m_e) + Σ_k h_k` with `φ_e` arbitrary and the `h_k` bounded and local, the
+  simulator with the levels `|m_e| < a + D + 1` and local errors of size `δ` reproduces a local
+  observable with an error independent of the volume and of the `φ_e`
+  (`Reduction/LocalTruncation.lean`, `norm_local_observable_sub_le`); without errors
+  `D = O(J|t| + log(1/ε))` levels suffice (`norm_local_observable_sub_le_of_register`)
+  (to QICLean)
+- [x] the net of the bounded operators on the links (`Reduction/LinkNet.lean`) and compact QED on
+  any finite lattice (`Examples/CompactQEDLocal.lean`)
+- [x] the net of the even bounded operators on the vertices and links of a theory with fermions, in
+  the Jordan–Wigner representation of any ordering of the vertices
+  (`Models/FluxMatter/LocalNet.lean`, `commute_of_mem_matterRegion`), and `U(1)` theory with
+  fermions on any finite lattice (`Models/FluxMatter/LocalObservable.lean`)
+- [ ] the light cone of a lattice of dimension `d`: `D = O(t + log(1/ε))` holds with a constant from
+  the degree of the lattice only; the polynomial growth of balls is not used, and the factor of the
+  errors `δ` is exponential in `t` where a power is expected
+- [x] the first-order product formula for local observables in a net, with one gate for each term in
+  any order (`Net/LocalProductFormula.lean`, `norm_iterate_productStep_sub_le`): the on-site terms
+  enter only through their commutators with the others (to QICLean)
+- [x] a circuit on registers against the untruncated dynamics (`Reduction/LocalCircuit.lean`,
+  `norm_local_observable_sub_circuit_le_of_register`): the number of levels and the number of steps
+  do not depend on the volume; for `U(1)`, pure and with fermions
+  (`Examples/CompactQEDLocal.lean`, `Models/FluxMatter/LocalObservable.lean`)
+- [x] two theories that agree at small levels (`Reduction/LocalComparison.lean`,
+  `norm_local_observable_sub_local_observable_le`): both are compared with the same truncated
+  Hamiltonian, and errors of the on-site energies are errors of added local terms (to QICLean)
+- [x] `ℤ_N` in place of `U(1)` for the dynamics of local observables (`Examples/ZNLocal.lean`,
+  `LGT.ZNLimit.norm_local_observable_sub_le`): with `λ = g²/δ²`, the order `N` of the group for a
+  given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
+- [ ] the same with matter
+- [ ] the same for `SU(2)`
+- [ ] the limit of infinite volume of the untruncated dynamics on local observables
+
 Notes for whoever continues:
 
 - Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely

@@ -7,6 +7,7 @@ import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FluxTruncation
 import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.StaticCharge
+import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.TrialTransfer
 import LGTLean.Rep.Basic
 import Mathlib.RepresentationTheory.Basic
@@ -270,18 +271,6 @@ theorem IsCAR.withStatic {m : Matter D (Module.End ℂ M)} (h : m.IsCAR)
     · exact LinearMap.rTensor_zero _
 
 end Matter
-
-/-- The adjoint of `A ⊗ 1` is `A† ⊗ 1`. -/
-theorem _root_.ManyBody.IsAdjoint.rTensor {κ κ' M N : Type*} [AddCommGroup M] [Module ℂ M]
-    [AddCommGroup N] [Module ℂ N] {b : Module.Basis κ ℂ M} {A B : Module.End ℂ M}
-    (h : IsAdjoint b A B) (b' : Module.Basis κ' ℂ N) :
-    IsAdjoint (b.tensorProduct b') (A.rTensor N) (B.rTensor N) := by
-  have h1 : (basisInner (b.tensorProduct b')).comp (A.rTensor N) =
-      (basisInner (b.tensorProduct b')).compl₂ (B.rTensor N) := by
-    refine LinearMap.ext_basis (b.tensorProduct b') (b.tensorProduct b') fun p q ↦ ?_
-    simp only [LinearMap.compl₂_apply, LinearMap.comp_apply, Module.Basis.tensorProduct_apply',
-      LinearMap.rTensor_tmul, basisInner_tensorProduct_tmul, h (b p.1) (b q.1)]
-  exact fun x y ↦ LinearMap.congr_fun (LinearMap.congr_fun h1 x) y
 
 namespace GaugeSystem
 

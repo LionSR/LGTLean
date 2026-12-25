@@ -79,8 +79,8 @@ theorem mul_ladderFourth_mul (lam : ℝ) {p K : R} (hp : IsIdempotentElem p) (h0
 /-- **The parts of a hop as charges** for the generator `1 - p`, for `p K p = 0`: `K p` creates one
 excitation, `p K` removes one, and `K - p K - K p` commutes. -/
 theorem hasCharge_parts {p K : R} (hp : IsIdempotentElem p) (h0 : p * K * p = 0) :
-    HasCharge (1 - p) 0 (K - p * K - K * p) ∧ HasCharge (1 - p) 1 (K * p) ∧
-      HasCharge (1 - p) (-1) (p * K) := by
+    HasCharge (1 - p) (0 : ℂ) (K - p * K - K * p) ∧ HasCharge (1 - p) (1 : ℂ) (K * p) ∧
+      HasCharge (1 - p) (-1 : ℂ) (p * K) := by
   have hp1 : p * p = p := hp
   have hNp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp1, sub_self]
   have hpN : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp1, sub_self]
