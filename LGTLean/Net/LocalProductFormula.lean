@@ -351,7 +351,7 @@ theorem IsSpread.mono {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x Z) (hx : 0 ≤ x) {
 
 omit [Fintype V] in
 /-- A local observable is not spread. -/
-theorem isSpread_of_mem_region [DecidableEq V] [Fintype K] [DecidableEq K] {O : 𝒜}
+theorem isSpread_of_mem_region [IsLocallyFinite S] [DecidableEq K] {O : 𝒜}
     (hO : O ∈ 𝔄.region Y) (R : ℕ) : 𝔄.IsSpread S (depth S Y R) ‖O‖ 0 O where
   norm_le := le_rfl
   norm_lie_le j n hn A hA := by
@@ -365,7 +365,7 @@ theorem isSpread_of_mem_region [DecidableEq V] [Fintype K] [DecidableEq K] {O : 
 /-- **The spreading under one layer of a circuit**: the evolution under `Σ_v D_v + Σ_{k ∈ F} h_k`
 for the time `t ≥ 0` spreads by at most `2 v t`, where `v` bounds the sum of `‖h_k‖` over the
 neighbours of any support. The on-site terms do not enter. -/
-theorem IsSpread.conjEvolution [DecidableEq V] [Fintype K] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x Z)
+theorem IsSpread.conjEvolution [IsLocallyFinite S] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x Z)
     (hx : 0 ≤ x) (hD : ∀ v, D v ∈ 𝔄.region {v}) (hDs : ∀ v, IsSelfAdjoint (D v)) {g : K → 𝒜}
     (hg : ∀ k, g k ∈ 𝔄.region (S k)) (hgs : ∀ k, IsSelfAdjoint (g k))
     (hρ : ∀ j, ∀ k ∈ near S j, ρ j ≤ ρ k + 1) {v : ℝ} (hv : ∀ j, ∑ k ∈ near S j, ‖g k‖ ≤ v)
@@ -445,15 +445,16 @@ theorem _root_.ManyBody.norm_lie_lie_le (A B Y : 𝒜) :
   rw [h1]
   exact (norm_sub_le _ _).trans (add_le_add (ManyBody.norm_lie_le _ _) (ManyBody.norm_lie_le _ _))
 
-variable [Fintype K] [DecidableEq V]
+variable [Fintype K]
 
 section Step
 
 variable {g : K → 𝒜} {J v τ : ℝ}
 
-omit [Fintype V] in
+omit [Fintype V] [Fintype K] in
 /-- The error of splitting off one gate. -/
-private theorem norm_gate_sub_le [Finite V] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x Z) (hx : 0 ≤ x)
+private theorem norm_gate_sub_le [Finite V] [IsLocallyFinite S] {Z : 𝒜}
+    (h : 𝔄.IsSpread S ρ c x Z) (hx : 0 ≤ x)
     (hg : ∀ k, g k ∈ 𝔄.region (S k)) (hgs : ∀ k, IsSelfAdjoint (g k)) (hJ : ∀ k, ‖g k‖ ≤ J)
     (hρ : ∀ j, ∀ k ∈ near S j, ρ j ≤ ρ k + 1) (hv : ∀ j, ∑ k ∈ near S j, ‖g k‖ ≤ v) (hv0 : 0 ≤ v)
     (hτ : 0 ≤ τ) (k : K) (F : Finset K) :
@@ -505,9 +506,10 @@ private theorem norm_gate_sub_le [Finite V] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c
       _ = _ := by ring
   · positivity
 
-omit [Fintype V] in
+omit [Fintype V] [Fintype K] in
 /-- The error of replacing the evolution under `Σ_k h_k` by the product of the gates. -/
-private theorem norm_gateStep_sub_le [Finite V] {Z : 𝒜} (h : 𝔄.IsSpread S ρ c x Z) (hx : 0 ≤ x)
+private theorem norm_gateStep_sub_le [Finite V] [IsLocallyFinite S] {Z : 𝒜}
+    (h : 𝔄.IsSpread S ρ c x Z) (hx : 0 ≤ x)
     (hg : ∀ k, g k ∈ 𝔄.region (S k)) (hgs : ∀ k, IsSelfAdjoint (g k)) (hJ : ∀ k, ‖g k‖ ≤ J)
     (hρ : ∀ j, ∀ k ∈ near S j, ρ j ≤ ρ k + 1) (hv : ∀ j, ∑ k ∈ near S j, ‖g k‖ ≤ v) (hv0 : 0 ≤ v)
     (hτ : 0 ≤ τ) (l : List K) (hl : l.Nodup) [DecidableEq K] :

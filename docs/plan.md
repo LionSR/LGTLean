@@ -1917,7 +1917,18 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
 - [ ] the same with matter
 - [ ] the same for `SU(2)`
-- [ ] the limit of infinite volume of the untruncated dynamics on local observables
+- [x] the limit of infinite volume of the untruncated dynamics on local observables: for an
+  unbounded on-site diagonal term and uniformly bounded local terms of finite range the evolutions
+  with finitely many terms converge in norm, uniformly in bounded times and with an explicit rate
+  that does not contain the on-site term, to a one-parameter group of automorphisms of the
+  quasi-local algebra (`Reduction/HeisenbergPicture.lean`, `Reduction/LocalDynamics.lean`,
+  `Reduction/InfiniteVolume.lean`, `Net/QuasiLocal.lean`) (to QICLean); compact QED on any lattice
+  of bounded degree, with `ℤ^d` as an instance, with the Lieb–Robinson bound and the gauge
+  transformations (`Reduction/LinkNetDynamics.lean`, `Examples/CompactQEDInfiniteVolume.lean`)
+- [ ] the same with fermions and for `SU(2)`: the net of `Models/FluxMatter/LocalNet.lean` needs
+  finitely many vertices; on an infinite lattice take finite sets of occupied vertices and finitely
+  supported fluxes
+- [ ] ground states of compact QED in infinite volume
 
 Notes for whoever continues:
 

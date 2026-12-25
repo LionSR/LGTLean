@@ -258,40 +258,44 @@ theorem hasDerivAt_phase {ψ φ : ℓ²(X, ℂ)} (h : IsMul f ψ φ) (s₀ : ℝ
     rw [hasDerivAt_iff_tendsto_slope] at hd
     simpa using hd.sub_const (-Complex.I * phase f s₀ φ x)
 
+/-- The product rule for `T(s) y(s)` with operators `T(s)` that preserve the norm and are only
+strongly continuous. -/
+theorem hasDerivAt_isometry_apply {𝓕 : Type*} [NormedAddCommGroup 𝓕] [NormedSpace ℂ 𝓕]
+    {T : ℝ → 𝓕 →L[ℂ] 𝓕} (hT : ∀ s x, ‖T s x‖ = ‖x‖) {y : ℝ → 𝓕} {y' z' : 𝓕} {s₀ : ℝ}
+    (hy : HasDerivAt y y' s₀) (hc : Tendsto (fun s ↦ T s y') (𝓝 s₀) (𝓝 (T s₀ y')))
+    (h : HasDerivAt (fun s ↦ T s (y s₀)) z' s₀) :
+    HasDerivAt (fun s ↦ T s (y s)) (T s₀ y' + z') s₀ := by
+  have h1 : HasDerivAt (fun s ↦ T s (y s - y s₀)) (T s₀ y') s₀ := by
+    rw [hasDerivAt_iff_tendsto_slope] at hy ⊢
+    have hs : slope (fun s ↦ T s (y s - y s₀)) s₀ = fun s ↦ T s (slope y s₀ s) := by
+      funext s
+      rw [slope_def_module, slope_def_module, sub_self, map_zero, sub_zero]
+      exact ((T s).restrictScalars ℝ).map_smul _ _ |>.symm
+    rw [hs, tendsto_iff_norm_sub_tendsto_zero]
+    have h2 := (tendsto_iff_norm_sub_tendsto_zero.1 hy).add (tendsto_iff_norm_sub_tendsto_zero.1
+      (hc.mono_left (nhdsWithin_le_nhds (s := {s₀}ᶜ))))
+    rw [add_zero] at h2
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun s ↦ ?_) h2
+    calc ‖T s (slope y s₀ s) - T s₀ y'‖
+        = ‖T s (slope y s₀ s - y') + (T s y' - T s₀ y')‖ := by
+          rw [map_sub]
+          congr 1
+          abel
+      _ ≤ _ := (norm_add_le _ _).trans (by rw [hT])
+  refine (h1.add h).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
+  simp only [Pi.add_apply, map_sub, sub_add_cancel]
+
 /-- **The product rule**: for `y` differentiable with `y(s₀)` in the domain of `f`,
 `d/ds (e^{-i k s f} y(s)) = e^{-i k s f} (y' - i k f y)`. -/
 theorem hasDerivAt_phase_apply {y : ℝ → ℓ²(X, ℂ)} {y' φ : ℓ²(X, ℂ)} {s₀ : ℝ} (k : ℝ)
     (hy : HasDerivAt y y' s₀) (h : IsMul f (y s₀) φ) :
     HasDerivAt (fun s ↦ phase f (k * s) (y s))
       (phase f (k * s₀) (y' - (Complex.I * k) • φ)) s₀ := by
-  have key : ∀ {F : X → ℝ} {φ : ℓ²(X, ℂ)}, IsMul F (y s₀) φ →
-      HasDerivAt (fun s ↦ phase F s (y s)) (phase F s₀ (y' - Complex.I • φ)) s₀ := by
-    intro F φ h
-    have h1 : HasDerivAt (fun s ↦ phase F s (y s - y s₀)) (phase F s₀ y') s₀ := by
-      rw [hasDerivAt_iff_tendsto_slope] at hy ⊢
-      have hs : slope (fun s ↦ phase F s (y s - y s₀)) s₀ = fun s ↦ phase F s (slope y s₀ s) := by
-        funext s
-        rw [slope_def_module, slope_def_module, sub_self, map_zero, sub_zero]
-        exact ((phase F s).restrictScalars ℝ).map_smul _ _ |>.symm
-      rw [hs, tendsto_iff_norm_sub_tendsto_zero]
-      have h2 := (tendsto_iff_norm_sub_tendsto_zero.1 hy).add
-        (tendsto_iff_norm_sub_tendsto_zero.1
-          ((tendsto_phase_apply F y' s₀).mono_left (nhdsWithin_le_nhds (s := {s₀}ᶜ))))
-      rw [add_zero] at h2
-      refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun s ↦ ?_) h2
-      calc ‖phase F s (slope y s₀ s) - phase F s₀ y'‖
-          = ‖phase F s (slope y s₀ s - y') + (phase F s y' - phase F s₀ y')‖ := by
-            rw [map_sub]
-            congr 1
-            abel
-        _ ≤ _ := (norm_add_le _ _).trans (by rw [norm_phase_apply])
-    refine ((h1.add (hasDerivAt_phase h s₀)).congr_deriv ?_).congr_of_eventuallyEq
-      (Eventually.of_forall fun s ↦ ?_)
-    · rw [map_sub, map_smul, neg_smul, sub_eq_add_neg]
-    · simp only [Pi.add_apply, map_sub, sub_add_cancel]
-  have := key (h.const_mul k)
-  simp only [phase_const_mul] at this
-  rwa [smul_smul] at this
+  have h1 := hasDerivAt_isometry_apply (norm_phase_apply fun x ↦ k * f x) hy
+    (tendsto_phase_apply _ y' s₀) (hasDerivAt_phase (h.const_mul k) s₀)
+  simp only [phase_const_mul] at h1
+  refine h1.congr_deriv ?_
+  rw [map_sub, map_smul, map_smul, neg_smul, smul_smul, sub_eq_add_neg]
 
 end UniformTrotter
 

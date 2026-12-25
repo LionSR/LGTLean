@@ -151,10 +151,11 @@ theorem isLocalHopZN [NeZero N] (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) :
     change |((l e + ((plaq p).2.flow e : ZMod N))).valMinAbs| = |(l e).valMinAbs|
     rw [CompactQED.flow_eq_zero he, Int.cast_zero, add_zero]
   mulOp_mem Y G C hG h := mulOp_mem_linkRegion hG fun x y hxy ↦ h x y fun e he ↦ by
-    rw [fluxDist, fluxDist, hxy e he]
+    rw [fluxDist, fluxDist, show x e = y e from hxy e he]
   hop_mem p := hopOp_addRight_add_adjoint_mem_linkRegion _
     ((hopDataZN Λ plaq N g).norm_coeff_le p 0) fun e he ↦ by
-      rw [reduce_apply, CompactQED.flow_eq_zero he, Int.cast_zero]
+      rw [FluxConfig.pi_flux, AddMonoidHom.id_apply, reduce_apply,
+        CompactQED.flow_eq_zero he, Int.cast_zero]
 
 /-! ### The small fluxes of the two theories -/
 
