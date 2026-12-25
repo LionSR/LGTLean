@@ -17,14 +17,20 @@ The theorems of `LGTLean/Examples/CompactGroupFermionPhysicalGap.lean` and
   + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`
 
 with canonical fermions `ψ` in the defining representation, one species at a vertex: **any
-`g ≠ 0`, any bounded masses `m_v`, zero, light or staggered, and any bounded hopping amplitudes**
+`g ≠ 0`, any bounded masses `m_v` and any bounded hopping amplitudes**
 (`LGT.YangMills.exists_lightFermions_specialUnitary`). A ground state `Ψ` with a gap on the
 gauge-invariant states and with bounded electric energy of the links satisfies the area law and is
 near a gauge-invariant fermionic projected entangled pair state.
 
 **The gap and the bound of the electric energy are hypotheses on `Ψ`.** Whether they hold for light
-fermions at a given coupling is not known here, and nothing is said about a continuum limit. For
-massless fermions the gap may fail.
+fermions at a given coupling is not known here, and nothing is said about a continuum limit.
+
+**The corner of the lattice.** The last corner of the lattice `squareLinks L` is a vertex without
+links. The empty and the full vertex are gauge invariant there, and their energies differ by
+`N m`, `m` the mass of this corner. So the gap `Δ` on the gauge-invariant states implies
+`Δ ≤ N |m|`, and **the hypotheses cannot hold if all masses vanish**. The corner is not coupled to
+the other vertices. For zero or light masses at the other vertices the theorem applies with a mass
+`|m| ≥ Δ / N` at the corner only.
 
 The matter is that of `LGT.FermionFock.matter`, with the empty vertex as the state without fermions
 and without the exchange of occupied and empty modes that the theorems at strong coupling need for
@@ -41,7 +47,7 @@ namespace LGT
 
 namespace YangMills
 
-open RepFunctions CompactQED GaugeSystem
+open RepFunctions CompactQED GaugeSystem MatterLattice
 
 namespace MatterSites
 
@@ -50,7 +56,7 @@ theorem isBoundedMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     {D : G →* Matrix n n ℂ} {L : ℕ} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {a : Link L → ℝ}
     {β : Corner L → ℂ} {t : Link L → ℂ} {m : Vertex L → ℝ} {a₀ a₁ B m₁ : ℝ} (h0 : ∀ e, a₀ ≤ a e)
     (h1 : ∀ e, a e ≤ a₁) (hβ : ∀ p, ‖β p‖ ≤ B) (ht : ∀ e, ‖t e‖ ≤ B) (hm : ∀ v, |m v| ≤ m₁) :
-    IsBoundedMatter (FermionFock.basis n) (fun _ : Vertex L ↦ FermionFock.matter D) a β t
+    IsBoundedLatticeMatter (FermionFock.basis n) (fun _ : Vertex L ↦ FermionFock.matter D) a β t
       (fun v s ↦ m v * s.card) a₀ a₁ B (m₁ * Fintype.card n) where
   le_electric := h0
   electric_le := h1
@@ -98,7 +104,9 @@ Then
   `A (L + 1)^w`.
 
 **Both properties of `Ψ` are hypotheses.** There is no condition on the size of `g`, `t₀` or
-`m₁`. -/
+`m₁`. By the corner without
+links the gap implies `Δ ≤ N |m|` for the mass `m` of this corner, see the introduction of the
+file. -/
 theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder n]
     [Nontrivial n] (hn : Even (Fintype.card n)) (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
@@ -112,7 +120,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
         ∀ (r : Vertex L ↪ ℕ) {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} {E₀ : ℝ},
         let matter := fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)
         IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis n) (squareLinks L) matter o ∅)
-          (physicalEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
+          (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
           (∑ p, couplingTerm
             (fermionEnd b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
             (fermionEndAdjoint b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
@@ -138,7 +146,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
     (FermionFock.basis n) ∅ hs (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   refine ⟨κ, b, ev, o, hb, C, C₁, K, h₀, A, w, hC, hC₁, hA, hw,
     fun {L t m} ht hm r Ψ E₀ hΨ hε ↦ ?_⟩
-  have h1 : IsBoundedMatter (FermionFock.basis n)
+  have h1 : IsBoundedLatticeMatter (FermionFock.basis n)
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
       (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2) (g ^ 2 / 2)
       (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=

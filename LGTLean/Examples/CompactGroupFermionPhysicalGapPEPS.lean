@@ -42,7 +42,7 @@ namespace LGT
 
 namespace YangMills
 
-open RepFunctions CompactQED
+open RepFunctions CompactQED MatterLattice
 
 namespace MatterSites
 
@@ -50,11 +50,12 @@ namespace MatterSites
 states, from a gap on the gauge-invariant states.** Let `b` be an orthonormal basis of eigenvectors
 of the electric energy of a link and of the translation by `z`, and let the states of a vertex be
 labelled by the occupied modes `S` in such a way that `z` acts on them as `(-1)^{|S|}`, up to a
-constant sign. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there are
-`C > 0`, `K`, `h₀`, `A` and `w` with the following property. Let `L ≥ 1`, let the couplings and the
-matter satisfy the bounds (`LGT.YangMills.MatterSites.IsBoundedMatter`), let the matter be canonical
-fermions (`LGT.YangMills.MatterSites.IsFermionic`), and let `r` be any order of the vertices. Let
-`Ψ` be a normalized eigenvector of the Hamiltonian in the space of the physical states, with
+constant sign. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there are `C
+> 0`, `K`, `h₀`, `A` and `w` with the following property. Let `L ≥ 1`, let the couplings and the
+matter satisfy the bounds (`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter`), let the matter be
+canonical fermions (`LGT.YangMills.MatterSites.IsFermionic`), and let `r` be any order of the
+vertices. Let `Ψ` be a normalized eigenvector of the Hamiltonian in the space of the physical
+states, with
 
 * a gap `Δ` **on the physical states**;
 * `P(ev(k_e) > ε) ≤ 1/4` for every link `e`.
@@ -81,10 +82,10 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_physical_gap
       {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
       {t : Link L → ℂ} {M : Vertex L → Finset n → ℝ} {τ : Vertex L → Module.End ℂ Mm}
       {cτ : Vertex L → ℂ} {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} {E₀ : ℝ}, 1 ≤ L →
-      IsBoundedMatter bm matter a β t M a₀ a₁ B M₁ → IsFermionic bm matter τ z cτ →
+      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ → IsFermionic bm matter τ z cτ →
       (∀ v S, τ v (bm S) = (cτ v * (-1) ^ S.card) • bm S) → ∀ r : Vertex L ↪ ℕ,
       IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀)
-        (physicalEnergy ev a M)
+        (latticeEnergy ev a M)
         (∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p)
         Ψ E₀ Δ →
       (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × Finset n | ε < ev (k (.inl e)).1} Ψ‖ ^ 2 ≤
@@ -94,7 +95,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_physical_gap
           ((K + 1) * uniformHeight (L + 1 + h₀) + K))
         r (A * ((L + 1 : ℕ) : ℝ) ^ w) (3 / (2 * (L + 1 : ℕ))) Ψ := by
   obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms_of_physical_gap hT hTh bm μ₀
-  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n')) 12 13 6 (by norm_num)
+  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := H (loopProducts (Fintype.card n')) 34 40 6 (by norm_num)
     (by norm_num) (M₁ := M₁) ha₀ ha₁ hB hΔ ε
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
@@ -102,13 +103,17 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_physical_gap
     raisesBy_zero_of_eigen hs
   refine ⟨C, K, h₀, 4 * A, w, hC, by positivity, hw,
     fun {L matter a β t M τ cτ Ψ E₀} hL h hF hq r hΨ hε ↦ ?_⟩
-  have h1 := isGappedGroundStateOn_dress hF hf hP hs hl hr h.unitary r hΨ
-  have h2 := H hL h (isGaugeCloseTerms_dress hF hf hP hl hr h.unitary r o μ₀) h1 fun e ↦ by
+  have h1 := isGappedGroundStateOn_dress hF hf hP hs hl hr h.unitary r
+    isSquareLattice_squareLinks hΨ
+  have h2 := H hL h
+    (isPlacedLattice_squareLinks.isGaugeCloseTerms_dress hF hf hP hl hr h.unitary r o μ₀)
+    h1 fun e ↦ by
     rw [norm_cut_orderSignL2 hF hs hl]
     exact hε e
   have h3 := HasGaussPEPS.fermionic hL h2 hF hs hq hl hr h.unitary r
   let _ := rankOrder r
-  have h4 : orderSignL2 b bm matter z r (orderSignL2 b bm matter z r Ψ) = Ψ :=
+  have h4 : orderSignL2 b bm (squareLinks L) matter z r
+      (orderSignL2 b bm (squareLinks L) matter z r Ψ) = Ψ :=
     signL2_signL2 hF.mul_self hs hl Ψ
   rwa [h4, ← mul_assoc] at h3
 

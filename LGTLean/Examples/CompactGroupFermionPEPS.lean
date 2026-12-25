@@ -82,11 +82,11 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_hasGaussPEPS {G : Type*}
         IsGappedGroundStateOn (gaugeInvariantL2 b bm (squareLinks L) matter)
           (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
           (∑ p, couplingTerm (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p)
-          (orderSignL2 b bm matter z r Ω) E₀ (12 / 13 * Δ₀) ∧
+          (orderSignL2 b bm (squareLinks L) matter z r Ω) E₀ (12 / 13 * Δ₀) ∧
         (∀ Ψ ∈ gaugeInvariantL2 b bm (squareLinks L) matter,
           (∀ k, ((∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) : ℝ) : ℂ) * Ψ k + (∑ p, couplingTerm
             (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p) Ψ k =
-              E₀ * Ψ k) → ∃ y : ℂ, Ψ = y • orderSignL2 b bm matter z r Ω) ∧
+              E₀ * Ψ k) → ∃ y : ℂ, Ψ = y • orderSignL2 b bm (squareLinks L) matter z r Ω) ∧
         (∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω) ∧
         (∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) ∧
         ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} →
@@ -96,8 +96,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_hasGaussPEPS {G : Type*}
           HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
   obtain ⟨C₀, -, H₀⟩ := hb.exists_dressed_groundState hT hTh bm μ₀ hs ha₀ ha₁ hB hΔ₀ hc hM₁ hstrong
   obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms hT hTh bm μ₀
-  obtain ⟨h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n)) 12 13 (R := 6) (by norm_num)
-    ha₀ ha₁ hB hΔ₀.le hM₁ (Δ := 12 / 13 * Δ₀) (by positivity)
+  obtain ⟨h₀, A, w, hA, hw, H⟩ := H (MatterLattice.loopProducts (Fintype.card n)) 12 13 (R := 6)
+    (by norm_num) ha₀ ha₁ hB hΔ₀.le hM₁ (Δ := 12 / 13 * Δ₀) (by positivity)
   refine ⟨C, h₀, A, w, hC, hA, hw, fun {L matter a β t M τ cτ} hL h hF r ↦ ?_⟩
   obtain ⟨Ω, E₀, h1, h5, -, h2, h3, h4, -⟩ := H₀ h hF r
   have hP : RaisesBy b (fun k ↦ casimirHeight C (ev k)) 0 (leftHom D z) :=
@@ -167,7 +167,7 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hM : ∀ v, IsUnitaryMatter bm (matter v)) (r : Vertex L ↪ ℕ) :
     HasFermionicPEPS b bm matter o μ₀ st r (4 * (A * ((L + 1 : ℕ) : ℝ) ^ w)) ε
-      (orderSignL2 b bm matter z r Ω) := by
+      (orderSignL2 b bm (squareLinks L) matter z r Ω) := by
   classical
   have hj : ∀ v : SquareLatticeVertex (L + 1) (L + 1),
       Nonempty (({e : Link L ⊕ Vertex L // siteVertex e = v} → ↥st) ↪
@@ -232,13 +232,14 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
   let _ := rankOrder r
   let _ := squareBondOrder L
   have hiso := signL2_isometry (bm := bm) (Λ := squareLinks L) (matter := matter) h.mul_self hs hl
-  have hnorm : ∀ ψ, ‖orderSignL2 b bm matter z r ψ‖ = ‖ψ‖ := fun ψ ↦ by
+  have hnorm : ∀ ψ, ‖orderSignL2 b bm (squareLinks L) matter z r ψ‖ = ‖ψ‖ := fun ψ ↦ by
     rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ]
     exact congrArg (fun x : ℂ ↦ √(RCLike.re x)) (hiso ψ ψ)
-  have hval : ∀ ψ k, orderSignL2 b bm matter z r ψ k = configSign (squareLinks L) s k * ψ k :=
+  have hval : ∀ ψ k, orderSignL2 b bm (squareLinks L) matter z r ψ k =
+      configSign (squareLinks L) s k * ψ k :=
     signL2_apply h.mul_self hs hl
-  refine ⟨orderSignL2 b bm matter z r φ, y, N + 1, T, ?_, ?_, ?_, fun k x hk ↦ ?_, fun k hk ↦ ?_,
-    hN2, hT1, hT2, fun l ↦ ?_⟩
+  refine ⟨orderSignL2 b bm (squareLinks L) matter z r φ, y, N + 1, T, ?_, ?_, ?_,
+    fun k x hk ↦ ?_, fun k hk ↦ ?_, hN2, hT1, hT2, fun l ↦ ?_⟩
   · rw [hnorm, hφ, LinearIsometry.norm_map, h1]
   · rw [← map_sub, hnorm]
     exact h2
@@ -310,7 +311,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_hasFermionicPEPS {G 
     hΔ₀ hc hM₁ hstrong
   refine ⟨C, h₀, 4 * A, w, hC, by positivity, hw, fun {L matter a β t M τ cτ} hL h hF hq r ↦ ?_⟩
   obtain ⟨Ω, E₀, h1, h2, -, -, h3⟩ := H hL h hF r
-  refine ⟨orderSignL2 b bm matter z r Ω, E₀, h1, h2, ?_⟩
+  refine ⟨orderSignL2 b bm (squareLinks L) matter z r Ω, E₀, h1, h2, ?_⟩
   rw [mul_assoc]
   exact HasGaussPEPS.fermionic hL h3 hF hs hq (fun g ↦ (hb.isAdjoint_translations g).1)
     (fun g ↦ (hb.isAdjoint_translations g).2) h.unitary r

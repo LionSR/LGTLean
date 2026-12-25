@@ -15,8 +15,7 @@ element of the group. For odd `N`, `SU(3)` among them, the theorem of
 `LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean` applies: the sign is the determinant of the
 representation `s U` of `SU(N) × ℤ₂` (`LGT.RepFunctions.hasSign_of_det`). Together they give the
 area law for every `N ≥ 2` (`LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`), for the
-Kogut–Susskind Hamiltonian on the square lattice, any `g ≠ 0` and any bounded masses, zero, light or
-staggered.
+Kogut–Susskind Hamiltonian on the square lattice, any `g ≠ 0` and any bounded masses.
 
 The gap is needed only on the gauge-invariant states with the parity of the ground state
 (`LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary_of_sector_gap`). For even `N` the Gauss
@@ -25,8 +24,16 @@ both parities.
 
 **The gap on the gauge-invariant states and the bound of the electric energy of the links are
 hypotheses on the ground state.** Whether they hold for light fermions at a given coupling is not
-known here, and nothing is said about a continuum limit. For massless fermions the gap may fail. For
-odd `N` the approximation by projected entangled pair states is not contained.
+known here, and nothing is said about a continuum limit. For odd `N` the approximation by projected
+entangled pair states is not contained.
+
+**The corner of the lattice.** The last corner of the lattice `squareLinks L` is a vertex without
+links. The empty and the full vertex are gauge invariant there, and their energies differ by
+`N m`, `m` the mass of this corner. So the gap `Δ` on the gauge-invariant states implies
+`Δ ≤ N |m|`, and **the hypotheses cannot hold if all masses vanish**. The corner is not coupled to
+the other vertices. For zero or light masses at the other vertices the theorem applies with a mass
+`|m| ≥ Δ / N` at the corner only. For odd `N` the empty and the full corner lie in different parity
+sectors, so that the theorem for a gap on one sector does not need this mass.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -39,7 +46,7 @@ namespace LGT
 
 namespace YangMills
 
-open RepFunctions CompactQED GaugeSystem MatterSites
+open RepFunctions CompactQED GaugeSystem MatterSites MatterLattice
 
 /-- The fermions with the colours `n` are canonical fermions, for every representation. -/
 theorem MatterSites.isFermionMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n]
@@ -57,10 +64,10 @@ theorem MatterSites.isFermionMatter_fock {G : Type*} [Group G] {n : Type*} [Fint
 /-- The conditions on the couplings and on the matter for the Kogut–Susskind Hamiltonian. -/
 theorem MatterSites.isBoundedMatter_kogutSusskind {n : Type*} [Fintype n] [LinearOrder n] {L : ℕ}
     {g t₀ m₁ : ℝ} {t : Link L → ℂ} {m : Vertex L → ℝ} (ht : ∀ e, ‖t e‖ ≤ t₀)
-    (hm : ∀ v, |m v| ≤ m₁) : IsBoundedMatter (FermionFock.basis n)
+    (hm : ∀ v, |m v| ≤ m₁) : IsBoundedLatticeMatter (FermionFock.basis n)
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
-      (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2) (g ^ 2 / 2)
-      (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
+      (fun _ : Corner L ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2)
+      (g ^ 2 / 2) (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=
   isBoundedMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl) (fun _ ↦ le_rfl)
     (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
     (fun e ↦ (ht e).trans (le_max_right _ _)) hm
@@ -82,7 +89,8 @@ in the space of the gauge-invariant states, with
 Then the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`.
 
 **Both properties of `Ψ` are hypotheses.** There is no condition on the size of `g`, `t₀` or `m₁`,
-and none on `N`. -/
+and none on `N`. By the corner without links the gap implies `Δ ≤ N |m|` for the mass
+`m` of this corner, see the introduction of the file. -/
 theorem exists_lightFermions_areaLaw_specialUnitary {n : Type*} [Fintype n] [LinearOrder n]
     [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
@@ -95,7 +103,7 @@ theorem exists_lightFermions_areaLaw_specialUnitary {n : Type*} [Fintype n] [Lin
         ∀ (r : Vertex L ↪ ℕ) {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} {E₀ : ℝ},
         let matter := fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)
         IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis n) (squareLinks L) matter o ∅)
-          (physicalEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
+          (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
           (∑ p, couplingTerm
             (fermionEnd b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
             (fermionEndAdjoint b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
@@ -118,7 +126,8 @@ theorem exists_lightFermions_areaLaw_specialUnitary {n : Type*} [Fintype n] [Lin
       (hasSign_of_det (fun g ↦ g.property.2) hn) (FermionFock.basis n) ∅
       (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
     refine ⟨κ, b, ev, o, hb, C, hC, fun {L t m} ht hm r Ψ E₀ hΨ hε ↦ ?_⟩
-    exact H (isBoundedMatter_kogutSusskind ht hm) (isFermionMatter_fock specialUnitaryHom_mem_unitaryGroup) r hΨ hε
+    exact H (isBoundedMatter_kogutSusskind ht hm)
+      (isFermionMatter_fock specialUnitaryHom_mem_unitaryGroup) r hΨ hε
 
 /-- **`SU(N)` with fermions of any mass, at any coupling, for every `N ≥ 2`, from a gap on one
 parity sector.** This is `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary` with a weaker
@@ -129,7 +138,9 @@ the `σ_v`, and the same holds for the last corner, which has no link
 (`LGT.YangMills.MatterSites.prod_eq_of_mem_paritySector`).
 
 For even `N` the Gauss law fixes the parity, and the two hypotheses on the gap are the same
-(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`). For odd `N` this one is weaker. -/
+(`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`). For odd `N` this one is weaker, and
+does not exclude that all masses vanish: of the two gauge-invariant states of the corner without
+links, the empty and the full one, only one lies in the sector. -/
 theorem exists_lightFermions_areaLaw_specialUnitary_of_sector_gap {n : Type*} [Fintype n]
     [LinearOrder n] [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
@@ -145,7 +156,7 @@ theorem exists_lightFermions_areaLaw_specialUnitary_of_sector_gap {n : Type*} [F
         IsGappedGroundStateOn
           (physicalSubspace b (FermionFock.basis n) (squareLinks L) matter o ∅ ⊓
             paritySector κ (squareLinks L) σ fun _ (s : Finset n) ↦ (-1) ^ s.card)
-          (physicalEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
+          (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
           (∑ p, couplingTerm
             (fermionEnd b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
             (fermionEndAdjoint b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
