@@ -119,4 +119,18 @@ theorem mul_variance_le_of_tendsto [DecidableEq X] (hsa : ∀ k, IsSelfAdjoint (
   rw [hamiltonianOn_mul_sub_mul hA hT hi] at h2
   exact h2
 
+omit hm in
+/-- `LGT.mul_variance_le_of_tendsto` for a commutator `[d, A]` that is the commutator `[B, A]` with a
+local observable `B`: `ω(A* [h, A]) ≥ m (ω(A* A) - |ω(A)|²)` for `h = B + Σ_{k ∈ T} h_k`. -/
+theorem mul_variance_le_of_tendsto_of_local [DecidableEq X] (hsa : ∀ k, IsSelfAdjoint (Φ.term k))
+    {A B : quasiLocal h𝔄} {Y : Finset V} (hA : (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ 𝔄.region Y)
+    (hB : IsDiagCommutator d (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+      ((B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) * A - A * B)) {T : Finset K}
+    (hT : ∀ k ∉ T, Disjoint (S k) Y) :
+    m * (ω (star A * A) - ‖ω A‖ ^ 2) ≤
+      ω (star A * ((B + termsOn Φ h𝔄 T) * A - A * (B + termsOn Φ h𝔄 T))) := by
+  have h1 := mul_variance_le_of_tendsto h𝔄 hF hψ hlim hsa (D := B * A - A * B) hA hB hT
+  refine h1.trans_eq ?_
+  rw [add_mul B, mul_add A, add_sub_add_comm]
+
 end LGT

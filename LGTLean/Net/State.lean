@@ -23,8 +23,8 @@ the representation of the state the first two conditions give a continuous unita
 `e^{i t H_ω}` with `H_ω Ω = 0`, `ω(A* τ_t(A)) = ⟨A Ω, e^{i t H_ω} A Ω⟩`, and the third one says that
 the spectrum of `H_ω` lies in `[0, ∞)`. This representation is not constructed here.
 
-A gap `m` above the state, that is, no spectrum of `H_ω` in `(0, m)` and a one-dimensional kernel, is
-stated in the same way (`ManyBody.HasGap`).
+A gap `m` above the state, that is, no spectrum of `H_ω` in `(0, m)` and a one-dimensional kernel,
+is stated in the same way (`ManyBody.HasGap`).
 
 The file also contains the vector states of an algebra of operators on a Hilbert space and the
 argument by which a sequence of functionals has a convergent subsequence: if every element is
@@ -86,6 +86,7 @@ structure IsGroundState (τ : ℝ → 𝒬 → 𝒬) (ω : 𝒬 →L[ℂ] ℂ) :
     (∀ a : ℝ, 0 ≤ a → ∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I) = 0) →
       ∫ t, f t * ω (star A * τ t A) = 0
 
+omit [StarRing 𝒬] in
 /-- **A gap `m` above an invariant state** `ω` of a one-parameter group `τ` of automorphisms:
 
 `|∫ f(t) (ω(A τ_t(B)) - ω(A) ω(B)) dt| ≤ ε ‖A‖ ‖B‖`
@@ -103,6 +104,7 @@ def HasGap (τ : ℝ → 𝒬 → 𝒬) (ω : 𝒬 →L[ℂ] ℂ) (m : ℝ) : Pr
     (∀ a : ℝ, m ≤ a → ‖∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I)‖ ≤ ε) →
       ‖∫ t, f t * (ω (A * τ t B) - ω A * ω B)‖ ≤ ε * (‖A‖ * ‖B‖)
 
+omit [StarRing 𝒬] in
 /-- **The spectral form of the gap**: `∫ f(t) (ω(A τ_t(B)) - ω(A) ω(B)) dt = 0` if the Fourier
 transform of `f` vanishes on `[m, ∞)`. -/
 theorem HasGap.integral_eq_zero {τ : ℝ → 𝒬 → 𝒬} {ω : 𝒬 →L[ℂ] ℂ} {m : ℝ} (h : HasGap τ ω m)
