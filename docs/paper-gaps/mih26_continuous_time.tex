@@ -1,0 +1,52 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Limit of Continuous Time of the Transfer Matrix}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Mihajlovic, \emph{SU(2) Yang--Mills: Spectral Bounds, Vacuum Concentration, and
+Criteria for the Continuum Limit}, arXiv:2611.11534v1 (a preprint, not refereed),
+source file \texttt{chapters/ham\_01\_temporal.tex}, Theorem
+\texttt{ham:time\_continuum}: for $SU(2)$ on a periodic cubic spatial lattice, with
+the Gauss law, the generators $(1-F_\epsilon)/\epsilon$ of the normalized
+anisotropic Wilson transfer operator converge to the Kogut--Susskind Hamiltonian
+in the sense of the norm of the resolvents, and
+$-\epsilon^{-1}\log\lambda_{j,\epsilon}\to E_j$ for every $j$
+(\texttt{ham:energies}).
+
+\section{Deviation}
+
+The formal statement is the convergence of the energies, for $SU(N)$ and any
+finite graph, so it is more general than \texttt{ham:energies} in the group and
+the lattice. It restricts the theorem of the source as follows.
+\begin{itemize}
+\item The convergence of the resolvents, of the powers of the transfer operator and
+of the vacuum projectors is not stated.
+\item The eigenvalues of the transfer matrix are defined by the max-min principle on
+real, measurable, square-integrable functions that are gauge invariant, and the
+levels of the Hamiltonian by the min-max principle for its form on $C^1$
+functions. That these numbers are the eigenvalues, counted with multiplicity, of
+the compact operator and of the self-adjoint Hamiltonian is not formalized.
+\item The uniqueness of the vacuum and the positivity of the limiting gap are not
+stated.
+\end{itemize}
+
+\section{Formal status}
+
+The theorems are \texttt{LGT.TransferMatrix.tendsto\_transferEigenvalue},
+\texttt{LGT.TransferMatrix.tendsto\_transferEigenvalue\_wilson} and
+\texttt{LGT.TransferMatrix.tendsto\_transferEigenvalue\_magnetic}.
+
+\end{document}

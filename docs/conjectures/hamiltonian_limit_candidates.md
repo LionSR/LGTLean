@@ -93,7 +93,7 @@ spatial lattice let `F_τ = e^{-τV/2} C_{c/τ} e^{-τV/2}`, with `C_β` the con
 normalized temporal Wilson weight `exp(β Re tr U / N)`. The claim is that `-(1/τ) log λ_k(F_τ)` tends
 to the `k`-th level of the Kogut–Susskind Hamiltonian as `τ → 0`.
 
-* **`SU(2)`: a proof is available in a preprint.** A. Mihajlovic, arXiv:2611.11534 (version 5), Theorem
+* **`SU(2)`: a proof is available in a preprint.** A. Mihajlovic, arXiv:2611.11534v1, Theorem
   `ham:time_continuum`, equation `ham:energies`: every fixed level, with Gauss's law, on periodic cubic
   lattices, from convergence of the resolvents in norm. The proof was read and no error was seen; it was
   not checked line by line. It bounds the multipliers `I_n(β)/I_1(β)`, so it is written for `SU(2)`.
@@ -103,4 +103,23 @@ to the `k`-th level of the Kogut–Susskind Hamiltonian as `τ → 0`.
   arXiv:2107.01166. For finite groups the kinetic part degenerates unless the couplings are scaled
   differently, as arXiv:2107.01166 notes in an appendix.
 
-So a formalization for `SU(N)` would extend a known result to other groups, not settle an open question.
+**Proved in Lean for `SU(N)`** (`LGT.TransferMatrix.tendsto_transferEigenvalue`,
+`Models/TransferMatrix/TransferLevels.lean`): any finite graph, Gauss's law at every vertex, any continuous
+gauge-invariant potential `S ≥ 0`, every level that has a trial space. This extends the energies of the
+preprint to other groups and graphs and formalizes them; it does not settle an open question.
+
+* Couplings (`tendsto_transferEigenvalue_wilson`): the temporal factor `exp ((β_t / N) Re Tr U)`,
+  normalized, with `β_t = N / (κ τ)`, gives `κ (-½ Δ) + S`. For `(g² / 2a) ∑ E² + S` this is `κ = g² / 2a`
+  and `β_t = 2 N a / (g² τ)`.
+* The right side is the level `gaugeKsLevel` that is also the limit of infinite mass of the orbifold
+  Hamiltonian; `tendsto_transferEigenvalue_magnetic` has the same potential.
+* The temporal weight is any family with the properties `IsTemporalWeight`: a class function, symmetric,
+  bounded below on the ball of radius `2 √τ`, with the second moments of the heat kernel and fourth
+  moments `O(τ²)`. Only the Wilson weight has been verified. Heat-kernel and Manton weights should
+  satisfy them, which is not checked in Lean.
+* The proof does not use characters. The mean of `‖f(V·) - f‖²` over the weight bounds it on a ball of
+  radius `√τ`, and roots near the identity extend the bound to a fixed ball. This replaces the
+  bounds on Bessel functions. Second moments come from an integration by parts on the group.
+
+Not proved: a rate, convergence of the resolvents, matter fields, and `U(1)`, for which the modules on
+the group would have to be repeated on the torus.

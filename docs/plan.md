@@ -2723,5 +2723,12 @@ to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
 QICLean: `Models/Digitization/ShiftAverage.lean`. Left: a rate, and meshes of `SU(2)`.
 
+The limit of continuous time (same record): on a finite graph every energy `-(1/τ) log λ_k` of the
+transfer matrix of `SU(N)` lattice gauge theory with the Wilson weight and Gauss's law converges to the
+level of the Kogut–Susskind Hamiltonian (`LGT.TransferMatrix.tendsto_transferEigenvalue_wilson`,
+`Models/TransferMatrix/TransferLevels.lean`). For `SU(2)` on cubic lattices this is in the preprint
+arXiv:2611.11534. To be moved to QICLean: `Models/TransferMatrix/TranslationModulus.lean` and
+`Models/TransferMatrix/TranslateMean.lean`. Left: other temporal weights, `U(1)`, a rate, matter.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.

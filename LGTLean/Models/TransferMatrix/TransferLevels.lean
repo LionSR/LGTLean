@@ -21,14 +21,16 @@ For the Wilson weight and the Hamiltonian `κ (-½ Δ) + S` this holds with the 
 temporal weight is divided out; it shifts all energies by the same amount.
 
 **Attribution.** For `SU(2)` with the Wilson weight on periodic cubic lattices this is Theorem
-`ham:time_continuum`, equation `ham:energies`, of the preprint arXiv:2611.11534v5 (not refereed), which
+`ham:time_continuum`, equation `ham:energies`, of the preprint arXiv:2611.11534v1 (not refereed), which
 also proves convergence of the resolvents in norm. The theorem here extends the convergence of the
 energies to `SU(N)`, to arbitrary finite graphs and to the temporal weights of
 `LGT.TransferMatrix.IsTemporalWeight`, and is proved in a different way, without the expansion in
 characters. It does not settle an open question.
 
 **Scope restriction (levels):** the statement is on min-max values over real functions, without a
-rate and without matter fields; convergence of the operators is not stated.
+rate and without matter fields. Convergence of the operators is not stated, and that the max-min
+values are the eigenvalues of the operators is not formalized. See
+`docs/paper-gaps/mih26_continuous_time.tex`.
 
 The levels are those of `LGT.Orbifold.gaugeKsLevel`, to which the levels of the orbifold Hamiltonian
 converge as well (`LGT.Orbifold.tendsto_orbifold_gaugeLevel`);

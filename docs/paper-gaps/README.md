@@ -581,3 +581,5 @@ Notes:
 - `bhm25_ground_energy.tex` (scope restriction, open): the Hamiltonian form of the infinite-mass
   limit of arXiv:2506.00755 is formalized for every energy level on a finite lattice, as a statement
   on min-max values of the energy forms, with and without the Gauss law, without a rate.
+- `mih26_continuous_time.tex` (scope restriction, open): the limit of continuous time of the
+  transfer matrix is proved for the energies, as max-min values, not for the resolvents.
