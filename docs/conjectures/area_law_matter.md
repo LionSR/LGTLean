@@ -73,7 +73,7 @@ cutoff. In the pure theory this does not arise, because `C = 0`.
 *Another way out, on paper only.* The proof of the area law needs the gap on the space on which the approximate ground-state projection
 acts. One could use `f(H)` together with the commuting projections `P_v` in place of penalties, so that a gap on the gauge-invariant
 states suffices and (S) is not needed. The cost is the operator rank of the `P_v` at the cut, which for a compact group is finite only with a cutoff
-and grows with it. This has not been worked out.
+and grows with it. This is worked out on paper in `physical_gap.md`: the rank is no obstacle, but the cutoff of the flux needs a bound of the mean electric energy of a link.
 
 ## Proposed order
 
