@@ -80,6 +80,7 @@ import LGTLean.Gauge.DiracSea
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
+import LGTLean.Gauge.FiniteFlow
 import LGTLean.Gauge.FlowDecomposition
 import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxTube
