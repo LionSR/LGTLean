@@ -24,8 +24,8 @@ assumed about the on-site terms (`LGT.ProductTerms.HasProductTerms`). The bound 
 
 `C(R) N² J κ²`
 
-(`LGT.ProductTerms.rangeNestedPatch_minimizer_energy_le`). Neither the number of states of a site nor
-the norm of the on-site terms enters.
+(`LGT.ProductTerms.rangeNestedPatch_minimizer_energy_le`). Neither the number of states of a site
+nor the norm of the on-site terms enters.
 
 The proof is that of TNLean, `PEPS/Approximation/NestedPatches/{NestedPatchEnergy,
 RangeNestedPatchEnergy}.lean`, with `LGT.ProductTerms.re_inner_sub_le_of_chain` in place of the
