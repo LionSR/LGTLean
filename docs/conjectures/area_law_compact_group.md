@@ -237,7 +237,7 @@ and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
 | Amount of work | largest in the passage from `HopData` to a plaquette operator, steps 3, 5 and 6 |
 
 **Limits of the statement.** The pure theory only: with matter `minMaxValue_physical_zero_eq_leastEnergy` is not available, since
-charges at the vertices can lower the energy. For a group with several components `E²` vanishes on more than the constants; steps 1
+charges at the vertices can lower the energy. The plan for matter is in `area_law_matter.md`. For a group with several components `E²` vanishes on more than the constants; steps 1
 and 2 (i) do not need a gap of `E²`, but the vacuum of a link is not unique, and the on-site energy needs only one state of energy
 zero. For a finite group `E²` as defined here is zero, and the link spaces are finite: the theorem of TNLean for a common finite dimension
 is the relevant one.
