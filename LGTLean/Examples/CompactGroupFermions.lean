@@ -266,6 +266,17 @@ end Square
 
 /-! ### The ground state -/
 
+/-- An operator that is diagonal in the basis does not raise the height. -/
+theorem raisesBy_zero_of_eigen {κ M : Type*} [AddCommGroup M] [Module ℂ M]
+    {b : Module.Basis κ ℂ M} {f : κ → ℕ} {X : Module.End ℂ M} {s : κ → ℂ}
+    (hs : ∀ k, X (b k) = s k • b k) : RaisesBy b f 0 X := fun k j hkj ↦ by
+  classical
+  rw [hs, map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply] at hkj
+  have h5 : k = j := by
+    by_contra h6
+    exact hkj (by rw [ite_eq_right h6, smul_zero])
+  rw [h5, add_zero]
+
 /-- The sign that absorbs the strings of the order `r`, on the square-summable functions. -/
 def orderSignL2 {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
     {D : G →* Matrix n n ℂ} {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] {L : ℕ}
@@ -279,8 +290,9 @@ def orderSignL2 {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
 and the fermions of `LGT.YangMills.IsLinkBasis.exists_groundState_fermions` and every order `r` of
 the vertices there is a unit vector `Ω` such that `W Ω` is the ground state of the Hamiltonian with
 fermions on the gauge-invariant states, with a gap of at least `(12/13) Δ₀` there; it is unique up
-to a factor and has the lowest energy of all gauge-invariant eigenvectors. `Ω` satisfies the area
-law, with a constant that does not depend on the lattice or on the order. -/
+to a factor and has the lowest energy of all gauge-invariant eigenvectors. `Ω` is the ground state
+of the dressed Hamiltonian, with this gap on all states, and is gauge invariant. It satisfies the
+area law, with a constant that does not depend on the lattice or on the order. -/
 theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} [Group G]
     {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*} {Mm : Type*}
     [AddCommGroup Mm] [Module ℂ Mm] [Finite m]
@@ -312,7 +324,12 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} 
           (∀ k, ((∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) : ℝ) : ℂ) * Ψ k + (∑ p, couplingTerm
             (fermionEnd b bm matter τ r) (fermionEndAdjoint b bm matter τ r) β t p) Ψ k =
               E * Ψ k) → E₀ ≤ E) ∧
-        ‖Ω‖ = 1 ∧ (∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) ∧
+        FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
+          (∑ p, couplingTerm (dress b bm matter r z (fermionEnd b bm matter τ r))
+            (dress b bm matter r z (fermionEndAdjoint b bm matter τ r)) β t p) Ω E₀
+              (12 / 13 * Δ₀) ∧
+        (∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω) ∧
+        (∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) ∧
         ∀ A : Finset ↥(rectangularDomain (L + 1) (L + 1)), configEntropy Ω (sitesOver sitePos A) ≤
           ENNReal.ofReal
             (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
@@ -328,13 +345,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} 
     (by norm_num) h4
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have hP : RaisesBy b (fun k ↦ casimirHeight C₁ (ev k)) 0 (leftHom D z) := fun k j hkj ↦ by
-    classical
-    rw [hs, map_smul, Finsupp.smul_apply, b.repr_self, Finsupp.single_apply] at hkj
-    have h5 : k = j := by
-      by_contra h6
-      exact hkj (by rw [ite_eq_right h6, smul_zero])
-    rw [h5, add_zero]
+  have hP : RaisesBy b (fun k ↦ casimirHeight C₁ (ev k)) 0 (leftHom D z) :=
+    raisesBy_zero_of_eigen hs
   refine ⟨C, hC, fun {L matter a β t M τ cτ} h hF r ↦ ?_⟩
   let _ := rankOrder r
   have hX := isCloseTerms_dress hF hf hP hl hr h.unitary r
@@ -368,7 +380,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} 
   refine ⟨Ω, E₀, hΩ.transform (signL2_isometry hF.mul_self hs hl) (signL2_signL2 hF.mul_self hs hl)
     hcut (fun y hy ↦ finite_support_signL2 hF.mul_self hs hl hy) hinv hT, fun Ψ hΨ hΨe ↦ ?_,
       fun Ψ hΨ h0 E hE ↦ hΩ.le_of_eigen_transform hpos (signL2_signL2 hF.mul_self hs hl) hcut hT
-        hΨ h0 hE, hΩ.norm_eq_one,
+        hΨ h0 hE, hΩ, hg,
       fun k s hk ↦ IsFixedBySymmetries.eq_zero_of_idleValue hX hsymm
         (commute_idleSign_dress hF r o μ₀) hk, hA⟩
   exact ⟨_, hΩ.eq_smul_transform hpos (signL2_signL2 hF.mul_self hs hl) hcut hT hΨ hΨe⟩
