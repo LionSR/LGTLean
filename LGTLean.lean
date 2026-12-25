@@ -403,6 +403,7 @@ import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalDynamics
+import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
