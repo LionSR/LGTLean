@@ -149,62 +149,29 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
-<<<<<<< HEAD
-*Proved in Lean as well*, the first four files of part b: the selection of a charge with its entropy defect and its
-energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`, in place of `ActualRoundEntropy`,
-`ActualChargeEntropySum` and `ActualSelectedChargeEnergy`) and the error of the energy at a charge
-(`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
-comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
-||||||| merged common ancestors
-*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
-new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
-theorems for one `q`; until then the module docstrings say so.
-=======
-*Open.* The rest of the scan between this theorem and (Scan\*). When the plan was made it used 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
-new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
-theorems for one `q`; until then the module docstrings say so.
->>>>>>> origin/claude/volume-uniform-simulation-v437
+*Proved in Lean as well*: general versions of all 14 files of parts b, c and d of the plan below, and of the one lemma
+of QICLean. The selection of a charge with its entropy defect and its energy is `exists_charge_selection_sites`; the
+error of the energy at a charge is bounded in `actualCharge_energyError_le_sites` and, at the scales of the source, in
+`charge_energy_coefficients_of_threshold_le`. The steps after the scan, from its three comparisons to entropies of
+regions, are in `LGTLean/States/ScanEntropies.lean`.
 
-<<<<<<< HEAD
-*The rest of the scan* between this theorem and (Scan\*) uses 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are new files in
-`LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the theorems for one
-`q`; until then the module docstrings say so.
+These are new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of
+the theorems for one `q`; the module docstrings say so.
 
 | Part | Files of TNLean | General version |
-||||||| merged common ancestors
-| Part | Files | Remark |
-=======
-*Proved for sites of different dimensions so far*, besides the transport. In the last column, files of
-`LGTLean/States/PEPS/SiteDimensions/`.
-
-| File of TNLean or QICLean | General version |
-|---|---|
-| `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
-| `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
-| `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector` | `RoughLowerPrevector`, `SharpLowerPrevector` |
-| `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
-| `ActualSharpUpper`, `ActualSharpComparison` | `SharpUpper`, `SharpComparison` |
-| `GlobalSchmidtBell` (the lemma used by the scan) | `SchmidtBellPrevector` |
-
-`exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
-the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
-
-The parts as planned:
-
-| Part | Files | Remark |
->>>>>>> origin/claude/volume-uniform-simulation-v437
 |---|---|---|
 | near labels | – | `NearTerms`, `ScanRounds` |
 | c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
 | b, rounds | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance` | `ChargeSelection`, `EnergyBalance` |
-| b, upper bounds | `ActualSharpUpper` | `SharpUpper`, except the choice of the labels |
-| b, upper bounds | `ActualEndpointRoughBudget`, `ActualScanMeasures` | open |
+| b, rounds | `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
+| b, upper bounds | `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
+| b, upper bounds | `ActualSharpUpper` | `SharpUpper`; the choice of the labels is `SchmidtBellPrevector`, in place of `GlobalSchmidtBell` of QICLean |
 | d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
-| d, energy | `GenericChargeEnergy` | open |
+| d, energy | `GenericChargeEnergy` | `ChargeEnergyScales`; the threshold does not depend on the dimensions |
 | e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
+
+`exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
+the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
 
 *Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
 as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
@@ -222,7 +189,7 @@ different dimensions and data that are bounded near the target only. No step fai
   Without it the general statements are false.
 - The thresholds have to be used in the form `threshold n ≤ n` with explicit constants, not as "for all large `n`",
   which fixes `μ₀`, `λ₀` first.
-- Several changes of coordinates are proved by `rfl` for one `Fin q`. Whether these proofs survive is not known.
+- Several changes of coordinates are proved by `rfl` for one `Fin q`. These proofs hold for `Fin (q v)` as well.
 
 *(Amp\*).* `AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` and the truncation in `LocalConstraintProducts` were
 read. The other files have not had a reading of this kind.
