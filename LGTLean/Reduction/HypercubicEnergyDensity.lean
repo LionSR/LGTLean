@@ -84,6 +84,28 @@ theorem card_hypercubicOpenSquare_le (L d : ℕ) :
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     exact mul_le_of_le_one_right (div_nonneg (zero_le_mul_pred d) zero_le_two) h2
 
+/-- The squares of the lattice of side `k L` in no block of side `L` are at most
+`d (d - 1) (k L)^d / L`. -/
+theorem card_hypercubicOpenSquare_sub_le {k L : ℕ} (hL : 0 < L) (hk : 0 < k) :
+    (Fintype.card (HypercubicOpenSquare (k * L) d) : ℝ) -
+        (k : ℝ) ^ d * Fintype.card (HypercubicOpenSquare L d) ≤
+      d * (d - 1) / L * ((k * L : ℕ) : ℝ) ^ d := by
+  have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  have hkL : (0 : ℝ) < ((k * L : ℕ) : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (Nat.mul_pos hk hL)) d
+  rw [card_hypercubicOpenSquare hL]
+  refine (sub_le_sub_right (card_hypercubicOpenSquare_le (k * L) d) _).trans ?_
+  have h5 : (0 : ℝ) ≤ d * (d - 1) / 2 * (1 / (L : ℝ)) ^ 2 * ((k * L : ℕ) : ℝ) ^ d :=
+    mul_nonneg (mul_nonneg (div_nonneg (zero_le_mul_pred d) zero_le_two) (by positivity))
+      hkL.le
+  have h6 : ((k * L : ℕ) : ℝ) ^ d = (k : ℝ) ^ d * (L : ℝ) ^ d := by rw [Nat.cast_mul, mul_pow]
+  rw [h6] at h5 ⊢
+  have h7 : (d * (d - 1) / 2 * ((k : ℝ) ^ d * (L : ℝ) ^ d) -
+      (k : ℝ) ^ d * (d * (d - 1) / 2 * (1 - 1 / L) ^ 2 * (L : ℝ) ^ d)) =
+        d * (d - 1) / L * ((k : ℝ) ^ d * (L : ℝ) ^ d) -
+          d * (d - 1) / 2 * (1 / (L : ℝ)) ^ 2 * ((k : ℝ) ^ d * (L : ℝ) ^ d) := by ring
+  rw [h7]
+  exact sub_le_self _ h5
+
 variable {φ : B → ℝ} {c : ℝ} {χ : ℤ →+ B}
   {𝓗 : ∀ L, HopData (HypercubicOpenLink L d → B) (HypercubicOpenSquare L d)}
 
@@ -115,23 +137,8 @@ theorem exists_energyDensity
   have hk' : (0 : ℝ) < k := Nat.cast_pos.2 hk
   have hkL : (0 : ℝ) < ((k * L : ℕ) : ℝ) ^ d := pow_pos (Nat.cast_pos.2 (Nat.mul_pos hk hL)) d
   have h2 := (h (k * L)).le_groundEnergy_of_blocks (h L) (isBlockSystem_hypercubic χ le_rfl) hc hφ
-  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow,
-    card_hypercubicOpenSquare hL] at h2
-  have h3 := card_hypercubicOpenSquare_le (k * L) d
-  have h4 : (Fintype.card (HypercubicOpenSquare (k * L) d) : ℝ) -
-      (k : ℝ) ^ d * (d * (d - 1) / 2 * (1 - 1 / L) ^ 2 * (L : ℝ) ^ d) ≤
-        d * (d - 1) / L * ((k * L : ℕ) : ℝ) ^ d := by
-    refine (sub_le_sub_right h3 _).trans ?_
-    have h5 : (0 : ℝ) ≤ d * (d - 1) / 2 * (1 / (L : ℝ)) ^ 2 * ((k * L : ℕ) : ℝ) ^ d :=
-      mul_nonneg (mul_nonneg (div_nonneg (zero_le_mul_pred d) zero_le_two) (by positivity)) hkL.le
-    have h6 : ((k * L : ℕ) : ℝ) ^ d = (k : ℝ) ^ d * (L : ℝ) ^ d := by rw [Nat.cast_mul, mul_pow]
-    rw [h6] at h5 ⊢
-    have h7 : (d * (d - 1) / 2 * ((k : ℝ) ^ d * (L : ℝ) ^ d) -
-        (k : ℝ) ^ d * (d * (d - 1) / 2 * (1 - 1 / L) ^ 2 * (L : ℝ) ^ d)) =
-          d * (d - 1) / L * ((k : ℝ) ^ d * (L : ℝ) ^ d) -
-            d * (d - 1) / 2 * (1 / (L : ℝ)) ^ 2 * ((k : ℝ) ^ d * (L : ℝ) ^ d) := by ring
-    rw [h7]
-    exact sub_le_self _ h5
+  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow] at h2
+  have h4 := card_hypercubicOpenSquare_sub_le (d := d) hL hk
   rw [le_div_iff₀ hkL]
   refine le_trans (le_of_eq ?_) ((sub_le_sub_left (mul_le_mul_of_nonneg_left h4
     (show 0 ≤ 2 * c by positivity)) _).trans h2)
