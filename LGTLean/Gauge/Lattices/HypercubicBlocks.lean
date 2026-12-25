@@ -85,16 +85,38 @@ theorem abs_flow_hypercubicOpenPlaquette_le (p : HypercubicOpenPlaquetteIndex L 
     split_ifs <;> simp_all
   exact key _ _ _ _ h1 h2
 
-/-- Every link lies in at most `4 (d - 1)` squares. -/
+/-- **Every link lies in at most `2 (d - 1)` squares**, since the two orientations of a square are
+two of at most `4 (d - 1)` plaquettes with orientation. -/
 theorem card_filter_flow_hypercubicOpenSquare_le (e : HypercubicOpenLink L d) :
     (univ.filter fun p : HypercubicOpenSquare L d ↦
-      (hypercubicOpenSquare p).2.flow e ≠ 0).card ≤ 4 * (d - 1) := by
-  refine le_trans ?_ (card_filter_mem_links_hypercubicOpenPlaquette_le e)
-  refine card_le_card_of_injOn Subtype.val (fun p hp ↦ ?_) Subtype.val_injective.injOn
-  have h1 := (mem_filter.1 hp).2
-  refine mem_filter.2 ⟨mem_univ _, ?_⟩
-  by_contra h
-  exact h1 (Lattice.Path.flow_eq_zero_of_notMem_links _ h)
+      (hypercubicOpenSquare p).2.flow e ≠ 0).card ≤ 2 * (d - 1) := by
+  classical
+  set A := univ.filter fun p : HypercubicOpenSquare L d ↦ (hypercubicOpenSquare p).2.flow e ≠ 0
+  have hmem : ∀ p ∈ A, e ∈ (hypercubicOpenPlaquette p.1).links := fun p hp ↦ by_contra fun h ↦
+    (mem_filter.1 hp).2 (Lattice.Path.flow_eq_zero_of_notMem_links _ h)
+  have hdisj : Disjoint (A.image Subtype.val)
+      (A.image fun p ↦ hypercubicOpenPlaquetteSwap p.1) := by
+    refine disjoint_left.2 fun q h1 h2 ↦ ?_
+    obtain ⟨p, -, rfl⟩ := mem_image.1 h1
+    obtain ⟨p', -, h3⟩ := mem_image.1 h2
+    have h4 := p.2
+    rw [← h3] at h4
+    exact lt_asymm h4 p'.2
+  have h1 : (A.image Subtype.val ∪ A.image fun p ↦ hypercubicOpenPlaquetteSwap p.1) ⊆
+      univ.filter fun p ↦ e ∈ (hypercubicOpenPlaquette p).links := by
+    refine union_subset (image_subset_iff.2 fun p hp ↦ ?_) (image_subset_iff.2 fun p hp ↦ ?_)
+    · exact mem_filter.2 ⟨mem_univ _, hmem p hp⟩
+    · refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      have h2 := hmem p hp
+      rw [links_hypercubicOpenPlaquette] at h2 ⊢
+      change e ∈ ({p.1.link₄, p.1.link₃, p.1.link₂, p.1.link₁} : Finset _)
+      simp only [mem_insert, mem_singleton] at h2 ⊢
+      tauto
+  have h2 := (card_le_card h1).trans (card_filter_mem_links_hypercubicOpenPlaquette_le e)
+  rw [card_union_of_disjoint hdisj, card_image_of_injective _ Subtype.val_injective,
+    card_image_of_injective _ fun p p' h ↦ Subtype.val_injective
+      (involutive_hypercubicOpenPlaquetteSwap.injective h)] at h2
+  omega
 
 /-! ### Translates -/
 

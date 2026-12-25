@@ -1896,10 +1896,35 @@ vector potential on the group):
   charge `q₀` at distance `R` from all others costs at least `(g²/16) q₀² log(2R + 1)`
   (`add_log_le_groundEnergy_charges`)
 - [ ] a linear static potential in 2 + 1 dimensions at every coupling (Göpfert and Mack prove it for
-  the Euclidean theory with the action of Villain)
+  the Euclidean theory with the action of Villain); at strong coupling see the next group
 - [ ] the same with fermions: the diamagnetic inequality has no analogue for the ground state of
   fermions
 - [ ] `SU(2)`: a background field in the representation basis
+
+Strong coupling: confinement and the mass gap, with constants that depend neither on the volume nor
+on a truncation of the fluxes (the library's own statements for the Hamiltonian; for the Euclidean
+theory these are the classical strong-coupling expansions):
+
+- [x] the ground state as an exponential of local excitations: the algebra of excitations
+  (`Reduction/ClusterAlgebra.lean`) and the solution of the ground state equation in it by a fixed
+  point (`Reduction/ClusterEquation.lean`,
+  `LGT.ClusterAlgebra.IsClusterSystem.eq_smul_or_exists`), in the spirit of Kirkwood and Thomas and
+  of Yarotsky (to QICLean)
+- [x] the least energies of the sectors of a conserved homomorphism, for shifts on the functions on
+  `G^E` with `G` a commutative group (`Reduction/StrongCoupling.lean`), the gap above a unique
+  ground state (`Reduction/StrongCouplingGap.lean`) and the gap from finite truncations
+  (`Reduction/GroundStateGap.lean`) (to QICLean)
+- [x] on every finite lattice with a commutative group (`Reduction/StrongCouplingLattice.lean`): the
+  energy of static charges in terms of the shortest flux that ends on them, the gap in terms of the
+  shortest closed flux
+- [x] compact QED and `ℤ_N` on the open hypercubic lattice in any dimension
+  (`Examples/CompactQEDStrongCoupling.lean`): for `g⁴ > 48 e (d - 1)` and
+  `σ = g²/2 - 4 e (d - 1)/g²` the potential of two opposite charges `q₀` at the distance `r` lies
+  between `σ |q₀| r` and `(g²/2) q₀² r` (`LGT.CompactQED.groundEnergy_chargePair_mem_Icc`), and the
+  gap without charges is at least `4 σ` (`exists_isGappedGroundStateOn_gauss`); for `ℤ_N` uniformly
+  in `N`
+- [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
+- [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):

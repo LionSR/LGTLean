@@ -13,6 +13,7 @@ import LGTLean.Examples.CompactQEDPhysicalRegister
 import LGTLean.Examples.CompactQEDPhysicalRegisterDensity
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDStaticPotential
+import LGTLean.Examples.CompactQEDStrongCoupling
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.CompactQEDVolumeGroundState
@@ -103,6 +104,7 @@ import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
+import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
@@ -389,6 +391,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateExistence
+import LGTLean.Reduction.GroundStateGap
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
@@ -411,6 +414,9 @@ import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.StrongCoupling
+import LGTLean.Reduction.StrongCouplingGap
+import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformSystem

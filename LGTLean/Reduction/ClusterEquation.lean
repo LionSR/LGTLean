@@ -427,6 +427,21 @@ theorem norm_exp_neg_mul_commutator_sub_le (h : IsLocalTerm V p v) (ht : ‖t‖
         rw [two_mul R, Real.exp_add]
         ring
 
+/-- A multiple of a sum of two terms on the same sites. -/
+theorem smul_add (h : IsLocalTerm V p v) {V' : ClusterAlgebra E B →ₗ[ℂ] ClusterAlgebra E B}
+    {v' : ℝ} (h' : IsLocalTerm V' p v') (c : ℂ) :
+    IsLocalTerm (c • (V + V')) p (‖c‖ * (v + v')) where
+  norm_le φ := by
+    rw [LinearMap.smul_apply, LinearMap.add_apply, norm_smul, mul_assoc, add_mul]
+    exact mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans
+      (add_le_add (h.norm_le φ) (h'.norm_le φ))) (norm_nonneg _)
+  mul a φ ha := by
+    rw [LinearMap.smul_apply, LinearMap.add_apply, h.mul a φ ha, h'.mul a φ ha, ← mul_add,
+      LinearMap.smul_apply, LinearMap.add_apply, mul_smul_comm]
+  atSite e he φ := by
+    rw [LinearMap.smul_apply, LinearMap.add_apply, map_smul, map_add, h.atSite e he, h'.atSite e he,
+      LinearMap.smul_apply, LinearMap.add_apply]
+
 end IsLocalTerm
 
 /-! ### The equation of the connected amplitudes -/
@@ -665,7 +680,7 @@ theorem continuous_clusterMap (_h : IsClusterSystem ν V S Q v Δ n k) :
   exact (exp_continuous.comp continuous_neg).mul
     ((V i).continuous_of_finiteDimensional.comp exp_continuous)
 
-theorem isSmall_zero (h : IsClusterSystem ν V S Q v Δ n k) :
+theorem isSmall_zero (_h : IsClusterSystem ν V S Q v Δ n k) :
     IsSmall Q (1 / (2 * k)) (0 : ClusterAlgebra E B) :=
   ⟨fun _ hl ↦ absurd rfl hl, rfl, fun e ↦ by
     have h1 : siteNorm e (0 : ClusterAlgebra E B) = 0 := by simp [siteNorm]
