@@ -36,6 +36,7 @@ import LGTLean.Examples.CompactQEDMagneticBasis
 import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDPairRotation
 import LGTLean.Examples.CompactQEDPhysicalEnergy
+import LGTLean.Examples.CompactQEDPlanar
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDScan
 import LGTLean.Examples.CompactQEDState
@@ -1393,6 +1394,7 @@ import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalCutoff
+import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
@@ -1579,6 +1581,7 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PlanarCutoff
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

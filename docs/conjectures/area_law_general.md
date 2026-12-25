@@ -57,8 +57,16 @@ sites and a height `f : κ → ℕ`, the level of (H4). The diagonal term is `�
 `LGT.LocalCutoff.IsLocalInteraction T S f τ n`: `T_p` belongs to the algebra of the sites in `S_p`, is self-adjoint with norm at most
 `τ`, at most `n` terms act on a site, and a term raises a height by at most one. This is (H1) without the diameter, and (H4) with `D = 1`;
 a change by at most `D` becomes one for the height `⌈ℓ / D⌉` (*paper remark*). The gap is `LGT.FluxTail.IsGappedGroundState d T Ω E₀ Δ`, on
-all states. No permutation occurs. Conditions on the entropy, that is (H2), (H3), the upper bound in (H5) and the diameter, are separate
-hypotheses and not fields.
+all states. No permutation occurs.
+
+**The hypotheses are fixed** in `LGTLean/Reduction/LocalHamiltonian.lean`: `LGT.LocalCutoff.IsPlanarHamiltonian D pos T S f u o` extends
+`IsLocalInteraction` by (H3), (H5), the diameter and the geometry, with the bounds `D : LGT.LocalCutoff.PlanarBounds`. The index set `𝔼` is
+that of the **links**, with a position `pos e` in `Λ` and at most `b` links at a position; the grouping into vertices is inside the general
+theorem. (H2) is separate, as `ManyBody.HasSiteProducts`, because it enters through the initial bound only. Compact QED with its
+penalty satisfies all of them, with bounds that do not depend on `L` (`LGT.CompactQED.isPlanarHamiltonian_planarTerm`,
+`hasSiteProducts_planarTerm`, `exists_isGappedGroundState_planarTerm` in `LGTLean/Examples/CompactQEDPlanar.lean`).
+**The cutoff near a region is proved in this frame**, for every finite `Λ`: `LGT.LocalCutoff.exists_isGapped_boxMatrix_posHeight`
+in `LGTLean/States/PlanarCutoff.lean`, with heights `⌈log (n + d(e, c))⌉`.
 
 Instances: a `HopData` with permutations that act on few sites; compact QED with `X v = Fin 2 → ℤ` (the two outgoing links),
 `ℓ_v = max_b abs (l_b)`, `D = 1`, `φ(h) = g² h²/2`, `f_v ≤ g² ℓ_v²`; quantum rotors, `X v = ℤ` and terms `cos(θ_x - θ_y)`; `SU(2)` in the
