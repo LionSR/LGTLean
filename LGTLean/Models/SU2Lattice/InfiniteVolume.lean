@@ -160,9 +160,9 @@ theorem spinCutoff_natCast (V E : Type*) (M : ℕ) :
 variable (D hD d g2 m β t) in
 /-- **The ground state energy of `SU(2)` lattice gauge theory with fermions on the open hypercubic
 lattice** of side `L`, with uniform couplings: of the Hamiltonian
-`(g²/2) Σ_e j_e(j_e + 1) + m Σ_v n_v + Σ_p (β tr W_p + h.c.) + Σ_e (t ψ† U_e ψ + h.c.)` on the states
-with the spins `2 j_e ≤ M`, over all static charges. It does not depend on the order of the
-vertices (`LGT.SU2Lattice.Untruncated.cubeEnergy_eq_of_order`). -/
+`(g²/2) Σ_e j_e(j_e + 1) + m Σ_v n_v + Σ_p (β tr W_p + h.c.) + Σ_e (t ψ† U_e ψ + h.c.)`
+on the states with the spins `2 j_e ≤ M`, over all static charges. It does not depend on the order
+of the vertices (`LGT.SU2Lattice.Untruncated.cubeEnergy_eq_of_order`). -/
 def cubeEnergy (L : ℕ) [LinearOrder (Fin d → Fin L)] (M : ℕ∞) : ℝ :=
   groundEnergy D hD (hypercubicOpen L d) hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ m)
     (fun _ ↦ t) (spinCutoff _ _ M)
@@ -204,7 +204,8 @@ theorem exists_energyDensity (hg : 0 ≤ g2) (m : ℝ) (β t : ℂ) (M : ℕ∞)
         cubeEnergy D hD d g2 m β t L M / (L : ℝ) ^ d ≤ e +
           (4 * ‖β‖ * (d * (d - 1)) + 8 * ‖t‖ * d) / L := by
   have hw : ∀ y : Unit ⊕ Fin 2 ⊕ Unit, -(2 * |m|) ≤ m * siteOccupation y := fun y ↦ by
-    have h : ((siteOccupation y : ℕ) : ℝ) ≤ 2 := by rcases y with _ | _ | _ <;> simp [siteOccupation]
+    have h : ((siteOccupation y : ℕ) : ℝ) ≤ 2 := by
+      rcases y with _ | _ | _ <;> simp [siteOccupation]
     have h' : (0 : ℝ) ≤ (siteOccupation y : ℕ) := Nat.cast_nonneg _
     nlinarith [neg_abs_le m, abs_nonneg m]
   have h := GaugeSystem.exists_tendsto_cubeEnergy (d := d) (β := β) (t := t)
@@ -313,12 +314,16 @@ theorem register_le_energyDensity (hg : 0 < g2) {L : ℕ} (hL : 0 < L) {v : ℝ}
     rw [Finset.sum_const, nsmul_eq_mul]
     nlinarith [mul_le_mul_of_nonneg_right h3 (norm_nonneg β)]
 
+omit [∀ L, LinearOrder (Fin d → Fin L)] in
 /-- **The energy density of the truncated theory** in infinite volume exceeds that of the theory
-without truncation by at most `d ε`, for `M ≥ √(32 e v/g²) + log(1 + 4 v/ε)`. -/
+without truncation by at most `d ε`, for `M ≥ √(32 e v/g²) + log(1 + 4 v/ε)`,
+`v ≥ 16 (d - 1) |β| + 8 |t|`. -/
 theorem energyDensity_natCast_le (hg : 0 < g2) {v : ℝ} (hv0 : 0 < v)
     (hv : 16 * (d - 1) * ‖β‖ + 8 * ‖t‖ ≤ v) {ε : ℝ} (hε : 0 < ε) {M : ℕ}
     (hM : √(32 * Real.exp 1 * v / g2) + Real.log (1 + 4 * v / ε) ≤ M) :
     energyDensity D hD d g2 m β t M ≤ energyDensity D hD d g2 m β t ⊤ + d * ε := by
+  let _ : ∀ L, LinearOrder (Fin d → Fin L) := fun L ↦
+    LinearOrder.lift' (toLex : (Fin d → Fin L) → _) toLex.injective
   have h1 : Tendsto (fun L : ℕ ↦ energyDensity D hD d g2 m β t ⊤ +
       (4 * ‖β‖ * (d * (d - 1)) + 8 * ‖t‖ * d) / L + d * ε) atTop
         (𝓝 (energyDensity D hD d g2 m β t ⊤ + 0 + d * ε)) :=
