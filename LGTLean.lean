@@ -15,6 +15,7 @@ import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
+import LGTLean.Examples.CompactGroupMatterPEPS
 import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
@@ -64,6 +65,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
@@ -616,6 +618,7 @@ import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
+import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
@@ -646,6 +649,7 @@ import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.MatterSites
+import LGTLean.Models.YangMills.MatterSitesGauss
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
@@ -687,6 +691,9 @@ import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
+import LGTLean.Net.AlgebraEntropy
+import LGTLean.Net.AlgebraEntropyLower
+import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
@@ -725,11 +732,13 @@ import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.DegreePart
+import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
+import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EssentialSelfAdjoint
@@ -775,6 +784,7 @@ import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
+import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
@@ -955,6 +965,8 @@ import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
+import LGTLean.Net.ProductTerms.PaddedSites
+import LGTLean.Net.ProductTerms.Padding
 import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RegionLocalization
@@ -1426,6 +1438,7 @@ import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HypercubicEnergyDensity
+import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LipschitzODE
@@ -1604,6 +1617,7 @@ import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.InvariantProjection
+import LGTLean.States.PEPS.InvariantSites
 import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
@@ -1611,6 +1625,7 @@ import LGTLean.States.PEPS.PlanarApproximation
 import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
+import LGTLean.States.PEPS.SiteApproximation
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
 import LGTLean.States.PEPS.SiteDimensions.ChargeEnergyScales
 import LGTLean.States.PEPS.SiteDimensions.ChargeSelection

@@ -109,8 +109,8 @@ end MatterSites
 open MatterSites
 
 /-- **The gap and the area law for `SU(N)`, `N` even, with heavy fermions at strong coupling.** Let
-`n` be the set of colours, `N = |n|` even and at least two, `0 < a₀ ≤ a₁`, `C_F = (N² - 1)/(2N)`, and
-let `M > 0` be the mass of the fermions with
+`n` be the set of colours, `N = |n|` even and at least two, `0 < a₀ ≤ a₁`, `C_F = (N² - 1)/(2N)`,
+and let `M > 0` be the mass of the fermions with
 
 `43264 e N B < min (M, a₀ C_F)`.
 

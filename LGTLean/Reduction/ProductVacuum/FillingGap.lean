@@ -122,47 +122,6 @@ theorem IsWeakCoupling.sum_blockNorm_card_inter_le {Δ v : ℝ} {k d : ℕ}
   refine blockNorm_weigh_mono p o (fun I ↦ by positivity) (fun I ↦ ?_) f
   exact_mod_cast h.sum_card_inter_le I
 
-/-- **The new function in the cluster equation at a site** is bounded by the excitations at this
-site of the separate terms: `ε(x) ≥ Δ |supp x|` cancels the weight `|supp x|`. -/
-theorem IsWeakCoupling.siteNorm_clusterStep_le_sum {Δ v : ℝ} {k d : ℕ}
-    (h : IsWeakCoupling o ε S Δ v k d) (T : Config X → ℂ) (e : E) :
-    siteNorm o p (clusterStep ε σ A T) e ≤
-      Δ⁻¹ * ∑ i, blockNorm p o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
-        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)))) := by
-  have hΔ := h.gap_pos
-  set F : ι → Config X → ℂ := fun i ↦
-    WithLp.ofLp (conjExp (creation σ T) (ofMatrix (A i)) (ket o)) with hF
-  set w : Finset E → ℝ := fun I ↦ if e ∈ I then 1 else 0 with hw
-  have hsum : WithLp.ofLp (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o)) =
-      ∑ i, F i := by
-    rw [ofMatrix_sum, conjExp_sum]
-    simp only [sum_apply, WithLp.ofLp_sum, hF]
-  have h2 : siteNorm o p (clusterStep ε σ A T) e ≤
-      blockNorm p o (((Δ⁻¹ : ℝ) : ℂ) • weigh o w (∑ i, F i)) := by
-    refine blockNorm_mono p o fun x ↦ ?_
-    rw [Pi.smul_apply, smul_eq_mul, weigh, weigh, hw]
-    by_cases hx : e ∈ excited o x
-    · have hxo : x ≠ o := fun h ↦ (mem_excited o).mp hx (congrFun h e)
-      have hpos := h.energy_pos hxo
-      have hE := h.mul_card_le_energy x
-      rw [clusterStep, hsum]
-      simp only [ite_eq_left hx, Complex.ofReal_one, one_mul, norm_mul, norm_div, norm_neg,
-        Complex.norm_real, Real.norm_natCast, Real.norm_of_nonneg hpos.le,
-        Real.norm_of_nonneg (inv_nonneg.mpr hΔ.le)]
-      rw [mul_div_assoc', div_le_iff₀ hpos, inv_mul_eq_div, div_mul_eq_mul_div, le_div_iff₀ hΔ]
-      calc _ = Δ * (excited o x).card * ‖(∑ i, F i) x‖ := by ring
-        _ ≤ energy ε x * ‖(∑ i, F i) x‖ := by gcongr
-        _ = _ := mul_comm _ _
-    · simp [hx]
-  refine h2.trans ?_
-  rw [blockNorm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hΔ.le)]
-  gcongr
-  have h3 : weigh o w (∑ i, F i) = ∑ i, weigh o w (F i) := by
-    funext x
-    simp only [weigh, Finset.sum_apply, Finset.mul_sum]
-  rw [h3]
-  exact blockNorm_sum_le p o _ _
-
 namespace IsFillingPerturbation
 
 variable {L : Submodule ℂ (Config X → ℂ)} {Δ c θ r Y Q μ : ℝ} {k d m : ℕ}

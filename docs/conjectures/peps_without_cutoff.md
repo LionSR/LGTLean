@@ -1,25 +1,31 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status, 2026-12-25: proved in Lean**, with the error `3/L`: (P′), a gauge-invariant PEPS, given the gap, and (P″), for `SU(N)` at strong coupling, without a
-hypothesis on the gap. See "What is proved". For the literature see the last section. The order of the sections is that of the plan.
+**Status, 2026-12-25: proved in Lean**, with the error `3/(2 L)`: (P′), a gauge-invariant PEPS, given the gap, and (P″), for `SU(N)` at strong coupling, without a
+hypothesis on the gap; and both with commuting matter. See "What is proved". For the literature see the last section. The order of the sections is that of the plan.
 
 ## What is proved
 
 `Examples/CompactGroupPEPS.lean`.
 
 - `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`: (P′). `L ≥ 2`, `Ω` gauge invariant with `H Ω = E₀ Ω` and a gap `Δ` on the gauge-invariant
-  algebraic states (**hypothesis**). Then `HasInvariantPEPS b s A w (3/L) Ω`: a unit vector `χ` within `3/L` of `Ω`, on the states `s` of a link with
+  algebraic states (**hypothesis**). Then `HasInvariantPEPS b s A w (3/(2 L)) Ω`: a unit vector `χ` within `3/(2 L)` of `Ω`, on the states `s` of a link with
   `E² ≤ C ⌈log (L + h₀)⌉²`, invariant under all gauge transformations at the vertices, is a multiple of the vector of a PEPS on the vertices with bond
   dimensions at most `A L^w`. `C, h₀, A, w` depend on the group and its representation, `a₀, a₁, B, Δ` only. The cutoff is `⌈log (L + h₀)⌉` and not
-  `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered. Without gauge invariance the error is `3/(2 L)` (`exists_hasNearbyPEPS_of_physical_gap`).
+  `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered. The error is the same without gauge invariance (`exists_hasNearbyPEPS_of_physical_gap`).
 - `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling, `160 e N B < a₀ c`, without a hypothesis on the gap.
 - `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: (P″), `SU(N)`, `20 N ≤ g⁴ C_F`.
+- **With matter** (`Examples/CompactGroupMatterPEPS.lean`): `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap`, given a gap `Δ` on all states, and
+  `exists_groundState_matter_hasGaussPEPS`, at strong coupling and for heavy matter, `320 e N B < Δ₀`, without a hypothesis on the gap. The error is `3/(2 (L + 1))` on the
+  `(L + 1) × (L + 1)` square of vertices, `L ≥ 1`. The physical space of a vertex is its matter and its outgoing links. See "With matter".
+- **For any sites at the vertices** (`States/PEPS/SiteApproximation.lean`): `LGT.LocalCutoff.exists_hasNearbySitePEPS` and `HasNearbySitePEPS.exists_invariant`. The theorems
+  for the links and for the links with matter are instances.
 - `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
   states of a link, from a gap on all states.
 
 **Limits.** The vector of the network is gauge invariant; that its tensors can be chosen symmetric under an action of the group on the bonds is not
 shown. The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
-a factor: this is a statement about polynomial growth and not a practical bound. Errors below the order of `1/L` are not treated.
+a factor: this is a statement about polynomial growth and not a practical bound. An exact network has a bond dimension of at most `q^{O(L²)}`,
+which is smaller than `A L^w` until `L` is of the order `10⁸` (an estimate). See `area_law_overview.md`. Errors below the order of `1/L` are not treated.
 
 ## Target
 
@@ -102,17 +108,17 @@ written out in the section "The information reset with on-site terms apart" belo
 the on-site terms; `q` is in the prefactor `max (q^81) (1 + B₀/2)` only. Of the Hamiltonian only the energy of the optimal filters is used. On-site
 terms never cross a square, and for a term that is a sum of `N²` products across the cut the factor `q^(4R(R+1)) J` of TNLean becomes
 `N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` holds
-for the truncated gauge theory (`isProductTermGroundState_blockVector`).
+for the truncated gauge theory (`isProductTermGroundState_embedVector`).
 
 **III. Assembly. Proved: (PV)**, `LGT.ProductTerms.exists_hasPEPSApproximation` (`States/PEPS/PolynomialApproximation.lean`). For given `R, N, J, Δ` and
 constants of the bounds there are `A, k, c, L₀` such that every vector on the `L × L` lattice with `q` states of a site and `L ≥ L₀ (1 + log q)`, which is the
 unique ground state with gap `Δ` of a Hamiltonian with product terms (`IsProductTermGroundState`) and has the bounds `StateBounds`, is within `1/L` of a PEPS
-of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. Its application to `Φ` is `exists_hasPEPSApproximation_link`; the number of
+of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. Its application to `Φ` is `exists_hasPEPSApproximation_site`; the number of
 states `q` is a power of `L` there, which is enough.
 
-**IV. Gauge invariance. Proved**: `LGT.LocalCutoff.HasNearbyPEPS.exists_invariant` (`States/PEPS/GaugeInvariantApproximation.lean`), from the general statements
+**IV. Gauge invariance. Proved**: `LGT.LocalCutoff.HasNearbyPEPS.exists_invariant` (`States/PEPS/GaugeInvariantApproximation.lean`), an instance of `HasNearbySitePEPS.exists_invariant`, from the general statements
 `LGT.PEPS.exists_tensor_mulVec` (`LocalOperator.lean`) and `exists_invariant_tensor` (`InvariantProjection.lean`). `P = ∏_v P_v` is the projection onto Gauss' law.
-It commutes with the cutoff, `P Ω = Ω` and `‖P‖ ≤ 1`, so `P` does not increase the distance from `Ω`, and normalizing at most doubles the error. `P_v` commutes
+It commutes with the cutoff, `P Ω = Ω` and `‖P‖ ≤ 1`, so for a unit vector `u` the vector `P u` has the same inner product with `Ω` and is not longer than `u`: normalizing does not increase the distance from `Ω`. `P_v` commutes
 with all operators on the other links, so it acts on the links at `v` only, that is, on `v` and on the vertices to the left and below. Expanded in the matrix units of these two
 vertices it is a network with one bond from `v` to each of them, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
 multiplied by at most `|K|⁴`**, which is a power of `L` by the bound used. Matrix units of the single links would give `|K|²`.
@@ -211,43 +217,32 @@ those of the Lean proof and differ from the ones above.
 4. 0, 0′ and V. Done.
 5. IV. Done.
 
-## With matter: a plan
+## With matter
 
-**Status: a plan of 2026-12-25; nothing in this section is proved in Lean unless a declaration is named.** The target is a gauge-invariant PEPS of polynomial
-bond dimension for the ground state of `LGT.YangMills.IsLinkBasis.exists_groundState_matter` (`Examples/CompactGroupMatter.lean`), with the matter of a vertex and its two
-outgoing links as the physical space of the vertex.
+**Status, 2026-12-25: proved in Lean** for matter that commutes at different vertices (`Examples/CompactGroupMatterPEPS.lean`), in the setting of
+`LGT.YangMills.IsLinkBasis.exists_groundState_matter` (`Examples/CompactGroupMatter.lean`).
 
-**What applies as it is.** `exists_uniform_cutoff`, `exists_stateBounds` and `hasProductTerms_rangeInteraction` hold for sites with any positions in a connected region,
-with a bounded number of sites at a position. `LGT.PEPS.exists_invariant_tensor` holds on any graph. Only `States/PEPS/PlanarApproximation.lean` and
-`GaugeInvariantApproximation.lean` are written for `Link L`.
+**1. One theorem.** `LGT.LocalCutoff.exists_hasNearbySitePEPS`: a finite set `𝔼` of sites with vertices `vtx : 𝔼 → L × L` square, at most `b` at a vertex. With the set `s` of
+the states of a site below the cutoff, the vertex `v` has `n(v) = |s|^(number of sites at v)` states. They are labelled by any injective map `j v` into the numbers below
+`q = |s|^b`, and `χ` becomes the vector `ManyBody.embedVector j χ` on the vertices, zero on the labels that are not used (`Net/EmbeddedSites.lean`). The conclusion holds for every `j`.
+The pure theory is the case `b = 2` of bijections, where the vector is `blockVector`; the theory with matter has `b = 3` on the `(L + 1) × (L + 1)` square. The range, the number of products
+and all other bounds are the parameters `PlanarBounds`, `J`, `N` of the area law; no matter occurs.
 
-**1. One theorem.** Sites `𝔼` with positions `pos : 𝔼 → Λ`, `Λ` the `L × L` square, at most `b` at a position. With a set `s` of states below the cutoff, the vertex `v` has
-`n(v) = |s|^(number of sites at v)` states, and `n(v) ≤ q = |s|^b`. The conclusion is stated for given injections `j_v` of the states at `v` into `Fin q`: a unit vector `χ` near `Ω`,
-whose image under `j` is a multiple of the vector of a PEPS with `q` states at a vertex. The pure theory is the case of bijections, `blockVector`; the theory with matter
-has `b = 3` on the `(L+1) × (L+1)` square.
+**2. TNLean asks for the same `q` at every vertex.** In the last row and column `n(v) < q`, since links are missing there. The vertex `v` gets an idle factor
+with `m(v) = q / n(v)` states, `H` becomes `H ⊗ 1 + Δ Σ_v 1 ⊗ (1 - |0⟩⟨0|)_v`, and `Ω` becomes `Ω ⊗ |0⟩`. The gap is `Δ` again, the entropies and the numbers of products across a cut are
+unchanged, and the new terms are on one vertex (`Net/ProductTerms/Padding.lean`, `PaddedSites.lean`). This replaces a first plan with a large energy on the missing states.
 
-**2. The first obstacle: TNLean asks for the same `q` at every vertex.** In the last row and column `n(v) < q`, since links are missing there. The way around is to add
-the missing states with a large energy. Let `J = ⊗_v j_v`. Extend every term `T_X` to `j_X T_X j_X*`, tensored with the identity of the other vertices, and add the term
-`W (1 - j_v j_v*)` at every vertex. The new terms are on one vertex, so `J`, `N` and all constants are unchanged however large `W` is. The Hamiltonian commutes with the projections
-`j_v j_v*`. If all vertices are in the images it is the old one; otherwise it is at least `W - Σ_X ‖T_X‖`. So for `W ≥ |E₀| + Δ + Σ_X ‖T_X‖`, which may depend on `L`, `J Φ` is the unique ground
-state with the same gap. The entropies of `J Φ` are those of `Φ`, so `StateBounds` carries over. *Paper argument; to do.* This is where terms on one site of any size are used again.
+**3. Idle factors, the second kind.** The Hamiltonian with matter has one set `κ × m` of states for links and vertices, with an idle factor at every site. At the end the network is
+projected onto the idle states and onto the labels that are used. This is an operator on one vertex, so that the bond dimensions stay as they are. In the general theorem it is a
+set `good e` of states for every site `e`, outside of which `Ω` vanishes.
 
-**3. Idle factors: projected out at the end.** They are kept in the proof, since the general theorem uses one set of states for all sites. `Ω` vanishes unless they are in their
-idle states (proved, part of `exists_groundState_matter`). The projection onto the idle states at a vertex acts on this vertex only, so it leaves the bond dimensions as they are, and it commutes with
-the gauge transformations. In `exists_invariant_tensor` it is one more index with no neighbors, with the signs `idleSign` as operators. Then `χ` is a state of the links
-and of the matter times the fixed state of the idle factors, and the physical space of `v` is that of its matter and its two links. *To do.*
+**4. Gauss' law with matter** (`Models/YangMills/MatterSitesGauss.lean`). The transformation at `v` is in the algebra of the matter at `v` and of the links at `v`
+(`vertexGaugeL2_mem`); transformations at two vertices commute; the adjoint is the inverse; the matrix elements between different electric energies of a site, or between different idle values, vanish.
+So it acts on the vertex `v` and on its left and lower neighbor, and every edge is used once. The bond dimension is multiplied by at most `|s|^(2 b) = |s|⁶`.
 
-**4. Gauss' law with matter.** The transformation at `v` acts on the matter at `v`, on the links that begin there, all at the position `v`, and on the two links that end there, at
-the vertices on the left and below. So it acts on `v` and these neighbors, as without matter, and every edge is used once. Since every vertex has a position of its own, the
-special treatment of the last row and column (`hub`) is not needed. To do: that `gaugeL2` for a transformation at one vertex is in the algebra of these
-sites; that the transformations at two vertices commute; and that they preserve the height of every site, for which `cut_gaugeL2` is used with the weight of one site.
-
-**Hypotheses of the general theorem.** `IsPlanarHamiltonian`, `HasSiteProducts`, a bound `C e^(aM)` of the number of states of height at most `M`, and the gap; for the invariance a
-family of operators on a vertex and its neighbors that commute for different indices, are closed under the adjoint, commute with the cutoff and fix `Ω`. No specific matter
-occurs, so a Hamiltonian with fermions whose signs are absorbed into the links is an instance if it satisfies these conditions.
-
-**Order.** 2, then 1, then 4 and 3, then the theorem for `exists_groundState_matter`. If 2 fails, the alternative is to add sites with an energy of their own at the
-positions with too few, which needs the gap of a sum of two independent systems on `ℓ²`.
+**What is left.** Fermions. The general theorem applies to a Hamiltonian in which the signs are absorbed into the links, if it satisfies `IsPlanarHamiltonian` and `HasSiteProducts`; the
+invariance needs in addition that a gauge transformation acts on one vertex and its neighbors only, with every edge used for one of them. If the transformations are dressed and act on
+more sites, `HasNearbySitePEPS.exists_invariant` does not apply as it is.
 
 ## Relation to the literature
 
