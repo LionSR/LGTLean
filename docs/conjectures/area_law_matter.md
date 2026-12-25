@@ -171,7 +171,10 @@ change to an order in which `A` comes first.
 * `R` conjugates the fermion operators, and the Hamiltonian, of one order to those of the other (`LGT.GaugeSystem.reorderSign_mul_string`, `reorderSign_mul_fermionHopping`).
 * The entropy does not depend on the new order, as long as `A` comes first (`fermionEntropy_eq`).
 * In such an order `ψ_v`, `ψ†_v` for `v ∈ A` act on the sites of `A` only (`isBoundedLocal_string`). So `R 𝔄(A) R` is contained in the algebra of the sites of `A`.
-  **Not in Lean**: that it is all of it, up to the idle factors and closure. For the Fock space of the vertices this is the irreducibility of the canonical anticommutation relations.
+* It is all of it, if the fermion operators of a vertex generate all operators of the vertex, as in the Fock space (`fermionAlgebra_eq_region`, `Models/YangMills/FermionAlgebra.lean`). Here
+  `𝔄(A)` is the double commutant of the fermion operators with the strings of any order `r`, of the operators of the links, and of the operators on the idle factors. So
+  **`fermionEntropy` is the entropy of the state on `𝔄(A)`** (`algebraEntropy_fermionAlgebra`), in the sense of `ManyBody.algebraEntropy`: the infimum of the Shannon entropies
+  of the measurements by minimal projections of the algebra. `HasFermionAreaLaw` is stated with it.
 
 For the proof use an order in which `A` comes first. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The ground states for two orders are related by `R`, since each is unique. The constant of the area law does not, since it depends on the bounds of the
 Hamiltonian only.

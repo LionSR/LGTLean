@@ -28,7 +28,8 @@ the gauge-invariant states**, and the entropy of every set `A` of vertices in `Î
 
 *The entropy* is `LGT.YangMills.MatterSites.fermionEntropy`: that of the fermions at the vertices of
 `A` and of the links that begin there, after a change to an order of the vertices in which `A` comes
-first. It does not depend on this order (`LGT.YangMills.MatterSites.fermionEntropy_eq`). It counts
+first. It does not depend on this order (`LGT.YangMills.MatterSites.fermionEntropy_eq`), and it is
+the entropy of the algebra of the region (`LGT.YangMills.MatterSites.algebraEntropy_fermionAlgebra`). It counts
 all operators of the region, odd ones and those that are not gauge invariant included.
 
 *The basis* `b` of the states of a link consists of eigenvectors of the electric energy and of the
