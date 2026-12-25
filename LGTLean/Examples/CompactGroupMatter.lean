@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupAreaLaw
-import LGTLean.Models.YangMills.MatterSites
+import LGTLean.Models.YangMills.MatterLattice
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Realization.HardCoreMultiplet
 
@@ -89,39 +89,30 @@ def siteWeight {E V : Type*} (ev : κ → ℝ) (a : E → ℝ) (a₀ Δ₀ : ℝ
     (s : E ⊕ V) (x : κ × m) : ℝ :=
   electricWeight a a₀ s * ev x.1 + matterWeight Δ₀ μ₀ M s x.2
 
-/-- The bounded operators `z_p X_p + z̄_p X'_p` with the couplings `β` of the plaquettes and `t` of
-the links. -/
-def couplingTerm (X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
-    (β : Corner L → ℂ) (t : Link L → ℂ) (p : Corner L ⊕ Link L) :
-    ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m) :=
-  hermitianTerm (Sum.elim β t p) (X p) (X' p)
-
 section Terms
 
 variable (b : Module.Basis κ ℂ (Space D)) (bm : Module.Basis m ℂ Mm)
   (matter : Vertex L → Matter D (Module.End ℂ Mm))
 
 /-- The Wilson loops of the plaquettes and the hopping terms of the links. -/
-def termEnd : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ) :=
-  Sum.elim (fun p ↦ (siteSystem b bm (squareLinks L) matter).wilsonLoop (plaquette p))
-    fun e ↦ (siteSystem b bm (squareLinks L) matter).hopping (.forward e (.nil _))
+abbrev termEnd : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ) :=
+  MatterLattice.loopEnd b bm (squareLinks L) (plaquettes L) matter
 
 /-- The adjoints of the terms. -/
-def termEndAdjoint : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ) :=
-  Sum.elim (fun p ↦ (siteSystem b bm (squareLinks L) matter).wilsonLoop (plaquette p).reverse)
-    fun e ↦ (siteSystem b bm (squareLinks L) matter).hopping (.backward e (.nil _))
+abbrev termEndAdjoint : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ) :=
+  MatterLattice.loopEndAdjoint b bm (squareLinks L) (plaquettes L) matter
 
 /-- **The plaquettes and the hopping terms** as bounded operators, `β_p tr U_p + h.c.` and
 `t_e ψ†_x U_e ψ_y + h.c.` -/
-def matterTerm (β : Corner L → ℂ) (t : Link L → ℂ) (p : Corner L ⊕ Link L) :
+abbrev matterTerm (β : Corner L → ℂ) (t : Link L → ℂ) (p : Corner L ⊕ Link L) :
     ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m) :=
-  couplingTerm (termEnd b bm matter) (termEndAdjoint b bm matter) β t p
+  MatterLattice.latticeTerm b bm (squareLinks L) (plaquettes L) matter β t p
 
 end Terms
 
 /-- The sites of a term. -/
-def termSites : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L) :=
-  Sum.elim (fun p ↦ (plaquette p).links.map Function.Embedding.inl) (hopSites (squareLinks L))
+abbrev termSites : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L) :=
+  MatterLattice.loopSites (squareLinks L) (plaquettes L)
 
 /-- The position of a site: a link is at the vertex where it begins. -/
 def sitePos (s : Link L ⊕ Vertex L) : ↥(rectangularDomain (L + 1) (L + 1)) :=
@@ -152,24 +143,6 @@ structure IsMassive (bm : Module.Basis m ℂ Mm) (matter : Vertex L → Matter D
   /-- The mass is gauge invariant. -/
   mass_invariant : ∀ x g, Commute ((matter x).charge g).val (diagonalEnd bm fun μ ↦ (M x μ : ℂ))
 
-/-- **Terms made of operators on few sites that are close to each other.** `X_p` and its adjoint
-`X'_p` are sums of at most `N'` products over the sites in `S_p`, have norm at most `N`, and raise
-the heights by at most one. A term acts on at most `k` sites, at most `d` terms act at a site, and
-the positions of the sites of a term are within distance `R`. The theorems of this file on the gap
-and the entropy use these properties of the plaquettes and the hopping terms only. -/
-structure IsCloseTerms {P : Type*} [Fintype P] (f : κ → ℕ) (S : P → Finset (Link L ⊕ Vertex L))
-    (X X' : P → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
-    (N N' k d R : ℕ) : Prop where
-  /-- The terms are made of operators on single sites. -/
-  isSiteTerm : ∀ p, IsSiteTerm (fun x : κ × m ↦ f x.1) (S p) (X p) (X' p) N N'
-  /-- The number of sites of a term. -/
-  card_le : ∀ p, (S p).card ≤ k
-  /-- The number of terms at a site. -/
-  degree_le : ∀ s, (Finset.univ.filter fun p ↦ s ∈ S p).card ≤ d
-  /-- The diameter of a term. -/
-  edist_le : ∀ p, ∀ s ∈ S p, ∀ s' ∈ S p,
-    (planeDomainGraph (rectangularDomain (L + 1) (L + 1))).edist (sitePos s) (sitePos s') ≤ R
-
 /-! ### The geometry -/
 
 theorem src_ne_dst (e : Link L) : (squareLinks L).src e ≠ (squareLinks L).dst e := by
@@ -177,13 +150,12 @@ theorem src_ne_dst (e : Link L) : (squareLinks L).src e ≠ (squareLinks L).dst 
   simp only [squareLinks]
   split_ifs <;> simp [Prod.ext_iff, Fin.ext_iff]
 
-theorem card_termSites_le (p : Corner L ⊕ Link L) : (termSites p).card ≤ 4 := by
-  classical
-  rcases p with p | e
-  · rw [termSites, Sum.elim_inl, Finset.card_map, ← toFinset_map_fst_steps_plaquette]
-    refine (List.toFinset_card_le _).trans (le_of_eq ?_)
-    rw [List.length_map, Lattice.Path.length_steps, length_plaquette]
-  · exact Finset.card_le_three.trans (by norm_num)
+/-- A plaquette of the square has four different links, and a link two different ends. -/
+theorem isSquareLattice_squareLinks :
+    MatterLattice.IsSquareLattice (squareLinks L) (plaquettes L) where
+  src_ne_dst := src_ne_dst
+  length_eq := length_plaquette
+  nodup := nodup_map_fst_steps_plaquette
 
 theorem card_filter_mem_termSites_le (s : Link L ⊕ Vertex L) :
     (Finset.univ.filter fun p ↦ s ∈ termSites p).card ≤ 4 := by
@@ -235,6 +207,7 @@ theorem exists_edist_le_one (p : Corner L ⊕ Link L) :
   rcases p with p | e
   · refine ⟨sitePos (.inl (p.val, 0)), fun s hs ↦ ?_⟩
     obtain ⟨e, he, rfl⟩ := Finset.mem_map.1 hs
+    change e ∈ (plaquette p).links at he
     rw [links_plaquette] at he
     simp only [Finset.mem_insert, Finset.mem_singleton] at he
     have h0 := hadj (p.val, 0)
@@ -293,37 +266,22 @@ variable {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ
   {bm : Module.Basis m ℂ Mm} {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ}
   {β : Corner L → ℂ} {t : Link L → ℂ} {M : Vertex L → m → ℝ} {μ₀ : m} {a₀ a₁ B Δ₀ M₁ : ℝ}
 
-/-- The number of products of a term. -/
-def termProducts (N : ℕ) : ℕ := max (N * N ^ 4) (N * N)
-
-/-- **Every term is made of operators on single sites.** -/
-theorem isSiteTerm_termEnd {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
-    (hM : ∀ x, IsUnitaryMatter bm (matter x)) (p : Corner L ⊕ Link L) :
-    IsSiteTerm (fun x : κ × m ↦ f x.1) (termSites p) (termEnd b bm matter p)
-      (termEndAdjoint b bm matter p) (Fintype.card n) (termProducts (Fintype.card n)) := by
-  rcases p with p | e
-  · have h1 := isSiteTerm_wilsonLoop (bm := bm) (matter := matter) hf (plaquette p)
-      (nodup_map_fst_steps_plaquette p)
-    rw [length_plaquette] at h1
-    exact h1.mono le_rfl (le_max_left _ _)
-  · exact (isSiteTerm_hopping hf hM e (src_ne_dst e)).mono le_rfl (le_max_right _ _)
-
 /-- The plaquettes and the hopping terms act on at most four sites within distance two, and at most
 four of them act at a site. -/
 theorem isCloseTerms_termEnd {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
     (hM : ∀ x, IsUnitaryMatter bm (matter x)) :
-    IsCloseTerms f termSites (termEnd b bm matter) (termEndAdjoint b bm matter) (Fintype.card n)
-      (termProducts (Fintype.card n)) 4 4 2 where
-  isSiteTerm := isSiteTerm_termEnd hf hM
-  card_le := card_termSites_le
+    IsCloseTerms sitePos f termSites (termEnd b bm matter) (termEndAdjoint b bm matter)
+      (Fintype.card n) (MatterLattice.loopProducts (Fintype.card n)) 4 4 2 where
+  isSiteTerm := MatterLattice.isSiteTerm_loopEnd isSquareLattice_squareLinks hf hM
+  card_le := MatterLattice.card_loopSites_le isSquareLattice_squareLinks
   degree_le := card_filter_mem_termSites_le
   edist_le := edist_termSites_le
 
-/-- **The bounds of the Hamiltonian**, with at most `d` terms at a site of diameter at most `R`.
-They do not depend on the lattice. -/
-def matterBounds (N K d R : ℕ) {C a₀ a₁ B M₁ : ℝ} (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁)
+/-- **The bounds of the Hamiltonian**, with at most `b₀` links and vertices at a position and at
+most `d` terms at a site, of diameter at most `R`. They do not depend on the lattice. -/
+def matterBounds (b₀ N K d R : ℕ) {C a₀ a₁ B M₁ : ℝ} (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁)
     (hB : 0 ≤ B) (hM₁ : 0 ≤ M₁) (Z : ℝ) : PlanarBounds where
-  b := 3
+  b := b₀
   R := R
   n := d
   τ := 2 * N * B
@@ -369,24 +327,27 @@ theorem IsMassive.electricWeight_mem (ha₁ : a₀ ≤ a₁) (s : Link L ⊕ Ver
   exacts [⟨h.le_electric e, h.electric_le e⟩, ⟨le_rfl, ha₁⟩]
 
 omit h [DecidableEq n] in
-/-- **A gauge theory with matter is a planar Hamiltonian**, with bounds that do not depend on the
-size of the lattice: the electric energy `w_s ev(k)` of a site with `a₀ ≤ w_s ≤ a₁`, an energy
+/-- **A gauge theory with matter on any lattice is a planar Hamiltonian**, for links and vertices
+with positions in the plane, at most `b₀` at a position, with bounds that do not depend on the
+lattice: the electric energy `w_s ev(k)` of a site with `a₀ ≤ w_s ≤ a₁`, an energy
 `0 ≤ r_s ≤ M₁` of the matter factor that vanishes at `μ₀`, and any terms that are close
 (`IsCloseTerms`), with coefficients of at most `B`. -/
-theorem isPlanarHamiltonian_of_isCloseTerms [Fintype m] {N₀ : ℕ} {P : Type*} [Fintype P]
-    {S : P → Finset (Link L ⊕ Vertex L)}
-    {X X' : P → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {z : P → ℂ}
-    {w : Link L ⊕ Vertex L → ℝ} {r : Link L ⊕ Vertex L → m → ℝ}
+theorem isPlanarHamiltonian_of_isCloseTerms [Fintype m] {V E : Type*} [Fintype V] [DecidableEq V]
+    [Fintype E] [DecidableEq E] {Λ' : Finset (ℤ × ℤ)} {pos : E ⊕ V → ↥Λ'} {b₀ : ℕ}
+    (hpos : ∀ v, (Finset.univ.filter fun s ↦ pos s = v).card ≤ b₀)
+    {N₀ : ℕ} {P : Type*} [Fintype P] {S : P → Finset (E ⊕ V)}
+    {X X' : P → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {z : P → ℂ}
+    {w : E ⊕ V → ℝ} {r : E ⊕ V → m → ℝ}
     (hw : ∀ s, a₀ ≤ w s ∧ w s ≤ a₁) (hr : ∀ s ν, 0 ≤ r s ν ∧ r s ν ≤ M₁) (hr0 : ∀ s, r s μ₀ = 0)
     (hz : ∀ p, ‖z p‖ ≤ B) (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
     (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hM₁ : 0 ≤ M₁)
-    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' N₀ N' k d R)
+    (hX : IsCloseTerms pos (fun k ↦ casimirHeight C (ev k)) S X X' N₀ N' k d R)
     (hZ : ∀ s : Finset κ, ∑ k ∈ s, Real.exp (-(a₀ * ev k)) ≤ Z) :
-    IsPlanarHamiltonian (matterBounds N₀ (Fintype.card m) d R hC ha₀ ha₁ hB hM₁ Z)
-      (sitePos (L := L)) (fun p ↦ hermitianTerm (z p) (X p) (X' p)) S
+    IsPlanarHamiltonian (matterBounds b₀ N₀ (Fintype.card m) d R hC ha₀ ha₁ hB hM₁ Z)
+      pos (fun p ↦ hermitianTerm (z p) (X p) (X' p)) S
       (fun x : κ × m ↦ casimirHeight C (ev x.1)) (fun s x ↦ w s * ev x.1 + r s x.2) (o, μ₀) where
   toIsLocalInteraction := isLocalInteraction_hermitianTerm hX.isSiteTerm hz hX.degree_le
-  card_pos_le := card_sitePos_le
+  card_pos_le := hpos
   edist_le := hX.edist_le
   energy_nonneg s x := add_nonneg
     (mul_nonneg (ha₀.le.trans (hw s).1) (hev _))
@@ -430,18 +391,19 @@ theorem isPlanarHamiltonian_of_isCloseTerms [Fintype m] {N₀ : ℕ} {P : Type*}
 on the size of the lattice. The terms are any terms that are close (`IsCloseTerms`). -/
 theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
     (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ₀ : 0 ≤ Δ₀) (hM₁ : Δ₀ ≤ M₁)
-    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R)
+    (hX : IsCloseTerms sitePos (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R)
     (hZ : ∀ s : Finset κ, ∑ k ∈ s, Real.exp (-(a₀ * ev k)) ≤ Z) :
-    IsPlanarHamiltonian (matterBounds (Fintype.card n) (Fintype.card m) d R hC ha₀ ha₁ hB
+    IsPlanarHamiltonian (matterBounds 3 (Fintype.card n) (Fintype.card m) d R hC ha₀ ha₁ hB
         (hΔ₀.trans hM₁) Z) (sitePos (L := L)) (couplingTerm X X' β t) S
       (fun x : κ × m ↦ casimirHeight C (ev x.1)) (siteWeight ev a a₀ Δ₀ μ₀ M) (o, μ₀) :=
-  isPlanarHamiltonian_of_isCloseTerms (h.electricWeight_mem ha₁)
+  isPlanarHamiltonian_of_isCloseTerms card_sitePos_le (h.electricWeight_mem ha₁)
     (fun s ν ↦ ⟨(h.matterWeight_mem hΔ₀ hM₁ s ν).1, (h.matterWeight_mem hΔ₀ hM₁ s ν).2.1⟩)
     (fun s ↦ (h.matterWeight_mem hΔ₀ hM₁ s μ₀).2.2.2) h.norm_le hev hev0 hC ha₀ ha₁ hB
     (hΔ₀.trans hM₁) hX hZ
 
 /-- **The condition of weak coupling of the sites.** -/
-theorem IsMassive.isWeakCoupling {f : κ → ℕ} (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R)
+theorem IsMassive.isWeakCoupling {f : κ → ℕ}
+    (hX : IsCloseTerms sitePos f S X X' (Fintype.card n) N' k d R)
     (hk : 1 ≤ k) (hev0 : ev o = 0) (hevc : ∀ k ≠ o, c ≤ ev k)
     (hev : ∀ k, 0 ≤ ev k) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hΔ₀ : 0 < Δ₀) (hc : Δ₀ ≤ a₀ * c)
     (hM₁ : Δ₀ ≤ M₁) {v : ℝ} (hv : 0 ≤ v)
@@ -480,7 +442,7 @@ ground state. The terms are any terms that act on at most `k` sites, with at mos
 site. The condition is `4 e 2^{k/2} d (k + 1) N B < Δ₀`, and the gap is at least
 `k / (k + 1) Δ₀`. -/
 theorem IsMassive.exists_groundState {f : κ → ℕ}
-    (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R) (hk : 1 ≤ k) (hev0 : ev o = 0)
+    (hX : IsCloseTerms sitePos f S X X' (Fintype.card n) N' k d R) (hk : 1 ≤ k) (hev0 : ev o = 0)
     (hevc : ∀ k ≠ o, c ≤ ev k) (hev : ∀ k, 0 ≤ ev k) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B)
     (hΔ₀ : 0 < Δ₀) (hc : Δ₀ ≤ a₀ * c) (hM₁ : Δ₀ ≤ M₁)
     (hstrong : 4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B < Δ₀) :
@@ -538,35 +500,6 @@ theorem commute_extendL2_hermitianTerm {𝔼 : Type*} [Fintype 𝔼] {S : Finset
   have h4 : 0 ≤ 2 * C * ‖z‖ := mul_nonneg (mul_nonneg zero_le_two h.nonneg) (norm_nonneg z)
   rw [Commute, SemiconjBy, hermitianTerm, ← extendL2_mul zero_le_one hA h2, h3.eq,
     extendL2_mul h4 h2 hA]
-
-/-- **The gauge transformations commute with the plaquettes and the hopping terms.** -/
-theorem conj_gauge_termEnd (g : Vertex L → G) (p : Corner L ⊕ Link L) :
-    conjAlgEquiv ℂ ((siteSystem b bm (squareLinks L) matter).gauge g) (termEnd b bm matter p) =
-        termEnd b bm matter p ∧
-      conjAlgEquiv ℂ ((siteSystem b bm (squareLinks L) matter).gauge g)
-        (termEndAdjoint b bm matter p) = termEndAdjoint b bm matter p := by
-  rcases p with p | e
-  · exact ⟨GaugeSystem.conj_gauge_wilsonLoop _ g _, GaugeSystem.conj_gauge_wilsonLoop _ g _⟩
-  · exact ⟨GaugeSystem.conj_gauge_hopping _ g _, GaugeSystem.conj_gauge_hopping _ g _⟩
-
-/-- The signs of the idle factors commute with the plaquettes and the hopping terms. -/
-theorem commute_idleSign_termEnd (o : κ) (μ₀ : m) (s : Link L ⊕ Vertex L) (p : Corner L ⊕ Link L) :
-    Commute (idleSign b bm o μ₀ s) (termEnd b bm matter p) ∧
-      Commute (idleSign b bm o μ₀ s) (termEndAdjoint b bm matter p) := by
-  obtain ⟨h1, h2⟩ := commute_idleSign (b := b) (bm := bm) o μ₀ s
-  have hl : ∀ e A, linkAlg (Vertex L) b bm e A ∈
-      Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} := fun e A ↦
-    Subalgebra.mem_centralizer_iff ℂ |>.2 (by rintro _ rfl; exact (h1 e A).eq)
-  have hm : ∀ v A, matterAlg (Link L) b bm v A ∈
-      Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} := fun v A ↦
-    Subalgebra.mem_centralizer_iff ℂ |>.2 (by rintro _ rfl; exact (h2 v A).eq)
-  have key : ∀ X ∈ Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s},
-      Commute (idleSign b bm o μ₀ s) X := fun X hX ↦
-    (Subalgebra.mem_centralizer_iff ℂ).1 hX _ rfl
-  rcases p with p | e
-  · exact ⟨key _ (sum_mem fun i _ ↦ wilsonLine_mem hl _ i i),
-      key _ (sum_mem fun i _ ↦ wilsonLine_mem hl _ i i)⟩
-  · exact ⟨key _ (hopping_mem hl hm _), key _ (hopping_mem hl hm _)⟩
 
 /-- **The properties of the sign of an idle factor as a symmetry**: it is an isometry, commutes with
 every function of the configuration, and fixes the state with all factors in the states `o`,
@@ -627,7 +560,7 @@ variable {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {bm : Mo
   {t : Link L → ℂ} {M : Vertex L → m → ℝ} {μ₀ : m} {a₀ a₁ B Δ₀ M₁ : ℝ}
   {f : κ → ℕ} {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
   {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {N' k d R : ℕ}
-  (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R)
+  (hX : IsCloseTerms sitePos f S X X' (Fintype.card n) N' k d R)
   {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
   (hsymm : IsFixedBySymmetries (siteWeight ev a a₀ Δ₀ μ₀ M) (couplingTerm X X' β t) (o, μ₀) Ω)
 
@@ -692,7 +625,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_closeTerms [Finite m
           {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
           {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)},
           IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁ →
-          IsCloseTerms (fun k ↦ casimirHeight C₁ (ev k)) S X X' (Fintype.card n) N' k d R →
+          IsCloseTerms sitePos (fun k ↦ casimirHeight C₁ (ev k)) S X X' (Fintype.card n) N' k d R →
           ∃ (Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)) (E₀ : ℝ),
             FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
               (∑ p, couplingTerm X X' β t p) Ω E₀ (k / (k + 1) * Δ₀) ∧
@@ -710,7 +643,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_closeTerms [Finite m
   obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
   have hZ' := hZ hb.haarInner_eq hb.casimir_eq
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  obtain ⟨C, hC, H⟩ := exists_configEntropy_le (matterBounds (Fintype.card n) (Fintype.card m) d R
+  obtain ⟨C, hC, H⟩ := exists_configEntropy_le (matterBounds 3 (Fintype.card n) (Fintype.card m) d R
     hC₁ ha₀ ha₁ hB (hΔ₀.le.trans hM₁) Z) B (2 * N') (Δ := k / (k + 1) * Δ₀) (by positivity)
   refine ⟨C, hC, fun {L matter a β t M S X X'} h hX ↦ ?_⟩
   obtain ⟨Ω, E₀, hΩ, hsymm⟩ := h.exists_groundState hX hk hb.ev_vacuum hb.le_ev hev ha₀ ha₁ hB
@@ -764,17 +697,18 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_matter [Finite m]
     rw [h2]
     push_cast
     linarith
-  obtain ⟨C, hC, H⟩ := H (termProducts (Fintype.card n)) 4 2 ha₀ ha₁ hB hΔ₀ hc hM₁ (by norm_num) h4
+  obtain ⟨C, hC, H⟩ := H (MatterLattice.loopProducts (Fintype.card n)) 4 2 ha₀ ha₁ hB hΔ₀ hc
+    hM₁ (by norm_num) h4
   refine ⟨C, hC, fun {L matter a β t M} h ↦ ?_⟩
   obtain ⟨Ω, E₀, hΩ, hsymm, hA⟩ := H h (isCloseTerms_termEnd hf h.unitary)
   have h5 : ((4 : ℕ) : ℝ) / ((4 : ℕ) + 1) = 4 / 5 := by norm_num
   rw [h5] at hΩ
   have hX := isCloseTerms_termEnd (bm := bm) hf h.unitary
-  exact ⟨Ω, E₀, hΩ, h.gaugeL2_eq hX hsymm conj_gauge_termEnd
+  exact ⟨Ω, E₀, hΩ, h.gaugeL2_eq hX hsymm MatterLattice.conj_gauge_loopEnd
       (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2) hT
       hb.casimir_eq hb.vacuum,
     fun k s hk ↦ IsFixedBySymmetries.eq_zero_of_idleValue hX hsymm
-      (commute_idleSign_termEnd (b := b) (bm := bm) o μ₀) hk, hA⟩
+      (MatterLattice.commute_idleSign_loopEnd (b := b) (bm := bm) o μ₀) hk, hA⟩
 
 /-! ### The entropy without the idle factors -/
 

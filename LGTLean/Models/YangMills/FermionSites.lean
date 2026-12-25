@@ -97,6 +97,29 @@ namespace MatterSites
 
 open RepFunctions GaugeSystem
 
+/-! ### Links that touch -/
+
+section Touching
+
+variable {V E : Type*} [DecidableEq V] [Fintype E] {Λ : Lattice V E}
+
+/-- The links that touch a set of links. -/
+def _root_.LGT.Lattice.touching (Λ : Lattice V E) (s : Finset E) : Finset E :=
+  Finset.univ.filter fun e' ↦ ∃ e ∈ s, Λ.Touches e e'
+
+theorem _root_.LGT.Lattice.mem_touching {s : Finset E} {e' : E} :
+    e' ∈ Λ.touching s ↔ ∃ e ∈ s, Λ.Touches e e' := by
+  simp [Lattice.touching]
+
+theorem _root_.LGT.Lattice.subset_touching (s : Finset E) : s ⊆ Λ.touching s := fun e he ↦
+  Lattice.mem_touching.2 ⟨e, he, Λ.touches_self e⟩
+
+/-- The sites of a dressed hopping term: the ends of the link and the links that touch it. -/
+def dressedHopSites (Λ : Lattice V E) (e : E) : Finset (E ⊕ V) :=
+  (Λ.touching {e}).disjSum {Λ.src e, Λ.dst e}
+
+end Touching
+
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] {V E : Type*} [LinearOrder V]
   [DecidableEq E] [Fintype V] [Fintype E] {b : Module.Basis κ ℂ (Space D)}
@@ -293,23 +316,6 @@ end Parity
 /-! ### The dressed terms -/
 
 section Dressed
-
-/-- The links that touch a set of links. -/
-def _root_.LGT.Lattice.touching (Λ : Lattice V E) (s : Finset E) : Finset E :=
-  Finset.univ.filter fun e' ↦ ∃ e ∈ s, Λ.Touches e e'
-
-omit [Fintype V] [DecidableEq E] in
-theorem _root_.LGT.Lattice.mem_touching {s : Finset E} {e' : E} :
-    e' ∈ Λ.touching s ↔ ∃ e ∈ s, Λ.Touches e e' := by
-  simp [Lattice.touching]
-
-omit [Fintype V] [DecidableEq E] in
-theorem _root_.LGT.Lattice.subset_touching (s : Finset E) : s ⊆ Λ.touching s := fun e he ↦
-  Lattice.mem_touching.2 ⟨e, he, Λ.touches_self e⟩
-
-/-- The sites of a dressed hopping term: the ends of the link and the links that touch it. -/
-def dressedHopSites (Λ : Lattice V E) (e : E) : Finset (E ⊕ V) :=
-  (Λ.touching {e}).disjSum {Λ.src e, Λ.dst e}
 
 variable (b bm Λ matter z) in
 /-- The gauge transformation by `z` at the vertices in the interval of the link `e`. -/

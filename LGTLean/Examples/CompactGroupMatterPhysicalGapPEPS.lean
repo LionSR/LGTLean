@@ -27,7 +27,7 @@ functions of the bounds, of `Δ` and of `ε`.
 **Both properties of `Ω` are hypotheses, and the second is not a part of the first**, see
 `LGTLean/Examples/CompactGroupMatterPhysicalGap.lean`. The exponent `w` is very large.
 
-*Proof.* `LGT.YangMills.IsLinkBasis.exists_planar_of_physical_gap` gives the hypotheses of
+*Proof.* `LGT.YangMills.IsLinkBasis.exists_planar_of_placed` gives the hypotheses of
 `LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le`, and
 `LGT.YangMills.MatterSites.hasGaussPEPS_of_nearby` makes the network gauge invariant.
 
@@ -44,7 +44,7 @@ namespace LGT
 
 namespace YangMills
 
-open RepFunctions CompactQED
+open RepFunctions CompactQED MatterLattice
 
 namespace MatterSites
 
@@ -72,11 +72,12 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms_of_physi
       {t : Link L → ℂ} {M : Vertex L → m → ℝ} {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
       {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)}
       {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E₀ : ℝ},
-      1 ≤ L → IsBoundedMatter bm matter a β t M a₀ a₁ B M₁ →
-      IsGaugeCloseTerms b bm matter o μ₀ (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n)
-        N' k d R →
+      1 ≤ L → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ →
+      IsGaugeCloseTerms b bm (squareLinks L) matter o μ₀ sitePos (fun k ↦ casimirHeight C (ev k))
+        S X X'
+        (Fintype.card n) N' k d R →
       IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀)
-        (physicalEnergy ev a M) (∑ p, couplingTerm X X' β t p) Ω E₀ Δ →
+        (latticeEnergy ev a M) (∑ p, couplingTerm X X' β t p) Ω E₀ Δ →
       (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ω‖ ^ 2 ≤ 1 / 4) →
       ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} →
           ↥(states (fun x : κ × m ↦ casimirHeight C (ev x.1))
@@ -87,9 +88,9 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms_of_physi
   classical
   have _ := Fintype.ofFinite m
   have _ : Nonempty m := ⟨μ₀⟩
-  obtain ⟨C, hC, hf, H₁⟩ := hb.exists_planar_of_physical_gap hT hTh bm μ₀
+  obtain ⟨C, hC, hf, H₁⟩ := hb.exists_planar_of_placed hT hTh bm μ₀
   refine ⟨C, hC, hf, fun N' k d' R hd hR {a₀ a₁ B M₁ Δ} ha₀ ha₁ hB hΔ ε ↦ ?_⟩
-  obtain ⟨𝔅, m₀, hR', H₁⟩ := H₁ N' k d' R hd hR (M₁ := M₁) ha₀ ha₁ hB ε
+  obtain ⟨𝔅, m₀, hR', H₁⟩ := H₁ 3 N' k d' R hd hR (M₁ := M₁) ha₀ ha₁ hB ε
   obtain ⟨K₀, d, hKs⟩ := hb.exists_card_states_fst_le (m := m) hT hC
   obtain ⟨K, h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS_of_height_le 𝔅 (by omega) (max B M₁)
     (2 * max N' 1) hΔ m₀ 3 K₀ d
@@ -98,7 +99,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms_of_physi
   have hW0 : 0 < W := by positivity
   refine ⟨K, h₀, W ^ 6 * A, 6 * (d * (K + 1) : ℕ) + w, by positivity, by positivity, ?_⟩
   intro L matter a β t M S X X' Ω E₀ hL h hX hΩ hε j
-  obtain ⟨hP, hprod, hU, hΩ', h0⟩ := H₁ h hX hΩ hε
+  obtain ⟨hP, hprod, hU, hΩ', h0⟩ := H₁ isPlacedLattice_squareLinks.toIsPlacement h hX hΩ hε
   have hinv : ∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω := hΩ.mem.1
   have hidle : ∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0 := hΩ.mem.2
   have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le hP hprod hKs hU hΩ'
@@ -115,8 +116,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms_of_physi
 gap on the gauge-invariant states.** Let `b` be an eigenbasis of the electric energy of a link of a
 compact matrix group. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there
 are `C > 0`, `K`, `h₀`, `A` and `w` with the following property. Let `L ≥ 1`, let the couplings and
-the matter satisfy the bounds (`LGT.YangMills.MatterSites.IsBoundedMatter`), and let `Ω` be a
-normalized eigenvector of the Hamiltonian in the space of the physical states, with
+the matter satisfy the bounds (`LGT.YangMills.MatterLattice.IsBoundedLatticeMatter`), and let `Ω` be
+a normalized eigenvector of the Hamiltonian in the space of the physical states, with
 
 * a gap `Δ` **on the physical states**;
 * `P(ev(k_e) > ε) ≤ 1/4` for every link `e`.
@@ -140,9 +141,9 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap [Fi
     ∃ (C : ℝ) (K h₀ : ℕ) (A w : ℝ), 0 < C ∧ 0 < A ∧ 0 < w ∧ ∀ {L : ℕ}
       {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
       {t : Link L → ℂ} {M : Vertex L → m → ℝ} {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E₀ : ℝ},
-      1 ≤ L → IsBoundedMatter bm matter a β t M a₀ a₁ B M₁ →
+      1 ≤ L → IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁ →
       IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀)
-        (physicalEnergy ev a M) (∑ p, matterTerm b bm matter β t p) Ω E₀ Δ →
+        (latticeEnergy ev a M) (∑ p, matterTerm b bm matter β t p) Ω E₀ Δ →
       (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ω‖ ^ 2 ≤ 1 / 4) →
       ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} →
           ↥(states (fun x : κ × m ↦ casimirHeight C (ev x.1))
@@ -151,10 +152,10 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap [Fi
             ((K + 1) * uniformHeight (L + 1 + h₀) + K)) ^ 3),
         HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
   obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms_of_physical_gap hT hTh bm μ₀
-  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n)) 4 4 2 (by norm_num) le_rfl
+  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := H (loopProducts (Fintype.card n)) 4 5 2 (by norm_num) le_rfl
     (M₁ := M₁) ha₀ ha₁ hB hΔ ε
   exact ⟨C, K, h₀, A, w, hC, hA, hw, fun hL h hΩ hε ↦
-    H hL h (isGaugeCloseTerms_termEnd h.unitary hf o μ₀) hΩ hε⟩
+    H hL h (isPlacedLattice_squareLinks.isGaugeCloseTerms h.unitary hf o μ₀) hΩ hε⟩
 
 end MatterSites
 

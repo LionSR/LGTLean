@@ -41,7 +41,7 @@ namespace LGT
 
 namespace YangMills
 
-open RepFunctions CompactQED GaugeSystem
+open RepFunctions CompactQED GaugeSystem MatterLattice
 
 namespace MatterSites
 
@@ -50,7 +50,7 @@ theorem isBoundedMatter_fock {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     {D : G →* Matrix n n ℂ} {L : ℕ} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {a : Link L → ℝ}
     {β : Corner L → ℂ} {t : Link L → ℂ} {m : Vertex L → ℝ} {a₀ a₁ B m₁ : ℝ} (h0 : ∀ e, a₀ ≤ a e)
     (h1 : ∀ e, a e ≤ a₁) (hβ : ∀ p, ‖β p‖ ≤ B) (ht : ∀ e, ‖t e‖ ≤ B) (hm : ∀ v, |m v| ≤ m₁) :
-    IsBoundedMatter (FermionFock.basis n) (fun _ : Vertex L ↦ FermionFock.matter D) a β t
+    IsBoundedLatticeMatter (FermionFock.basis n) (fun _ : Vertex L ↦ FermionFock.matter D) a β t
       (fun v s ↦ m v * s.card) a₀ a₁ B (m₁ * Fintype.card n) where
   le_electric := h0
   electric_le := h1
@@ -112,7 +112,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
         ∀ (r : Vertex L ↪ ℕ) {Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} {E₀ : ℝ},
         let matter := fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)
         IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis n) (squareLinks L) matter o ∅)
-          (physicalEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
+          (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ m v * s.card)
           (∑ p, couplingTerm
             (fermionEnd b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
             (fermionEndAdjoint b (FermionFock.basis n) matter (fun _ ↦ FermionFock.parity) r)
@@ -138,7 +138,7 @@ theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder
     (FermionFock.basis n) ∅ hs (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
   refine ⟨κ, b, ev, o, hb, C, C₁, K, h₀, A, w, hC, hC₁, hA, hw,
     fun {L t m} ht hm r Ψ E₀ hΨ hε ↦ ?_⟩
-  have h1 : IsBoundedMatter (FermionFock.basis n)
+  have h1 : IsBoundedLatticeMatter (FermionFock.basis n)
       (fun _ : Vertex L ↦ FermionFock.matter (specialUnitaryHom n)) (fun _ : Link L ↦ g ^ 2 / 2)
       (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t (fun v s ↦ m v * s.card) (g ^ 2 / 2) (g ^ 2 / 2)
       (max (1 / (2 * g ^ 2)) t₀) (m₁ * Fintype.card n) :=

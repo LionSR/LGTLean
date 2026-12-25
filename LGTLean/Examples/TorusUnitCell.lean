@@ -3,17 +3,17 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.TorusMatterAreaLaw
+import LGTLean.Examples.TorusPlaced
 
 /-!
 # The area law on the torus for couplings with a period
 
-This is the theorem of `LGTLean/Examples/TorusMatterAreaLaw.lean` for a Hamiltonian that is
-invariant only under the translations by the multiples of a period `ℓ`, in every direction: the
-electric and magnetic couplings, the hopping amplitudes, the mass and the matter may be different
-at the vertices of a unit cell of `ℓ × ℓ` vertices (`LGT.YangMills.MatterLattice.IsPeriodic`). The
-period divides the length `L` of the torus. A staggered mass `(-1)^(x + y) M` is the case `ℓ = 2`,
-`L` even; the matter is commuting matter.
+The Hamiltonian of a compact matrix group with commuting matter on the `L × L` torus is, in this
+file, invariant only under the translations by the multiples of a period `ℓ`, in every direction:
+the electric and magnetic couplings, the hopping amplitudes, the mass and the matter may be
+different at the vertices of a unit cell of `ℓ × ℓ` vertices
+(`LGT.YangMills.MatterLattice.IsPeriodic`). The period divides the length `L` of the torus. A
+staggered mass `(-1)^(x + y) M` is the case `ℓ = 2`, `L` even; the matter is commuting matter.
 
 * `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeriodic` — **the area law** for
   every rectangle, with the gap on the gauge-invariant states as the only hypothesis on the ground
@@ -161,20 +161,24 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeri
     hΔ (4 * (2 * (ℓ : ℝ) ^ 2 * (M₁ + 2 * Fintype.card n * B * 3) / a₀ + 1))
   refine ⟨C, hC, ?_⟩
   intro L _ hL hℓ matter a β t M χ Ω E₀ h hper hχ0 hχ hΩ s a' b' ha haL hb' hbL
-  obtain ⟨r, hr, c', k, k', hk, hmem⟩ := exists_foldPos_mem_corner_iff ha haL hb' hbL s
-  have h1 := H (preconnected_rectangularDomain L) (isPlacedLattice_squareTorus hL hr c') h hΩ
-    (fun e ↦ by
-      obtain ⟨h2, h3⟩ := hb.mean_electric_energy_torus_le_of_isPeriodic hT hTh ha₀ hB hΔ hL hℓ h
-        hper hχ0 hχ hΩ e
-      exact hb.norm_cut_electric_sq_le hTh h2 h3) (corner L k k')
-  have h2 : sitesOver (torusPos r c') (corner L k k') = sitesFrom (torusRectangle s a' b') := by
-    ext x
-    rw [mem_sitesOver, sitesFrom, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    exact hmem _
-  rw [h2] at h1
-  refine h1.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ hC))
-  exact_mod_cast (card_edgeBoundary_corner_le k k').trans hk
+  obtain ⟨pos, A, hΛ, hA, -, hk⟩ := exists_isPlacedLattice_rectangle hL s ha haL hb' hbL
+  rw [← hA]
+  refine (H (preconnected_rectangularDomain L) hΛ h hΩ (fun e ↦ ?_) A).trans
+    (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (by exact_mod_cast hk) hC))
+  obtain ⟨h2, h3⟩ := hb.mean_electric_energy_torus_le_of_isPeriodic hT hTh ha₀ hB hΔ hL hℓ h
+    hper hχ0 hχ hΩ e
+  exact hb.norm_cut_electric_sq_le hTh h2 h3
+
+/-- Couplings and matter that are the same everywhere have the period one. -/
+theorem isPeriodic_one {L : ℕ} (matter : Matter D (Module.End ℂ Mm)) (a : Bool → ℝ) (β : ℂ)
+    (t : Bool → ℂ) (M : m → ℝ) :
+    IsPeriodic (L := L) 1 (fun _ ↦ matter) (fun e ↦ a e.2) (fun _ ↦ β) (fun e ↦ t e.2)
+      fun _ ↦ M where
+  matter _ _ := rfl
+  electric _ _ _ := rfl
+  plaquette _ _ := rfl
+  hopping _ _ _ := rfl
+  mass _ _ := rfl
 
 end MatterLattice
 

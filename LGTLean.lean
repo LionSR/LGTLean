@@ -74,6 +74,7 @@ import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
@@ -235,7 +236,9 @@ import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
+import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusMatterAreaLaw
+import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VillainApproximation
@@ -651,6 +654,7 @@ import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionCut
+import LGTLean.Models.YangMills.FermionDressing
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.Models.YangMills.FermionLocality

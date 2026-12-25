@@ -282,7 +282,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms [Finite 
       {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)}
       {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E₀ : ℝ},
       1 ≤ L → IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁ →
-      IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R →
+      IsCloseTerms sitePos (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R →
       FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
         (∑ p, couplingTerm X X' β t p) Ω E₀ Δ →
       (∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω) →
@@ -304,7 +304,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms [Finite 
   have hZ' := hZ hb.haarInner_eq hb.casimir_eq
   obtain ⟨K', d, hKs⟩ := hb.exists_card_states_fst_le (m := m) hT hC
   obtain ⟨h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS
-    (matterBounds (Fintype.card n) (Fintype.card m) d₀ R hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z)
+    (matterBounds 3 (Fintype.card n) (Fintype.card m) d₀ R hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z)
     hR B (2 * N') hΔ 3 K' d
   set W : ℝ := max K' 1 * (Real.exp 1 * (1 + h₀)) ^ d with hW
   have hW0 : 0 < W := by positivity
@@ -347,8 +347,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap [Finite m]
             (uniformHeight (L + 1 + h₀))) ^ 3),
         HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
   obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms hT hTh bm μ₀
-  obtain ⟨h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n)) 4 4 one_le_two ha₀ ha₁ hB hΔ₀
-    hM₁ hΔ
+  obtain ⟨h₀, A, w, hA, hw, H⟩ := H (MatterLattice.loopProducts (Fintype.card n)) 4 4 one_le_two
+    ha₀ ha₁ hB hΔ₀ hM₁ hΔ
   exact ⟨C, h₀, A, w, hC, hA, hw, fun hL h hΩ ↦ H hL h (isCloseTerms_termEnd hf h.unitary) hΩ⟩
 
 /-- **Gauge-invariant projected entangled pair states for a compact gauge group with massive matter

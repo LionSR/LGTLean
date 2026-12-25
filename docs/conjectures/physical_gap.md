@@ -183,7 +183,9 @@ The number of states of a site with height at most `M` has to be at most `C e^(a
 
 There is no condition of strong coupling or heavy fermions; the two properties of `Ψ` are hypotheses, and for light fermions we know of no coupling at which they are proved.
 
-*The argument.* The sign `W` of `area_law_matter.md` maps the Hamiltonian on the physical states to one with commuting matter and close terms. `W` is diagonal, of modulus one, and commutes with the gauge transformations. So it preserves the physical states, the gap on them, and the probabilities of the heights, and the dressed terms are gauge invariant. The theorems above hold for all terms that are close, gauge invariant and do not act on the idle factors (`IsGaugeCloseTerms`, `exists_configEntropy_le_closeTerms_of_physical_gap`, `exists_hasGaussPEPS_closeTerms_of_physical_gap`), so they apply to `W Ψ`. For the entropy of `A` one uses the order of the vertices in which `A` comes first; `W` then costs `log 2` for every link of the boundary. The uniqueness of the ground state is not needed.
+*The argument.* The sign `W` of `area_law_matter.md` maps the Hamiltonian on the physical states to one with commuting matter and close terms. `W` is diagonal, of modulus one, and commutes with the gauge transformations. So it preserves the physical states, the gap on them, and the probabilities of the heights, and the dressed terms are gauge invariant. The theorems above hold on every lattice that is placed in the plane with a bounded number of links and vertices at a position (`IsPlacedLattice`), and for all terms that are close, gauge invariant and do not act on the idle factors (`IsGaugeCloseTerms`, `exists_configEntropy_le_closeTerms_of_placed`; for networks on the square `exists_hasGaussPEPS_closeTerms_of_physical_gap`), so they apply to `W Ψ`. For the entropy of `A` one uses the order of the vertices in which `A` comes first; `W` then costs `log 2` for every link of the boundary. The uniqueness of the ground state is not needed.
+
+**One theorem for all placed lattices**: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_placed` (`Examples/FermionLatticePlanar.lean`), with the dressed terms of `Models/YangMills/FermionDressing.lean`. These are local on every finite lattice and for every order of the vertices, since the gauge transformation by `z` on the vertices between the ends of a link cancels the links that are interlaced with it and do not touch it. The open square is a case.
 
 **Not covered**: groups without a parity element, in particular `SU(3)`. The condition that the members of a local symmetry commute is only one on the products and not on the factors at a site (`IsPlanarSymmetry.commute`), so that conditions such as the absence of a `ℤ₂` flux can be added to the Gauss law.
 
@@ -197,7 +199,10 @@ There is no condition of strong coupling or heavy fermions; the two properties o
 
 - **A larger unit cell** (`Examples/TorusUnitCell.lean`): `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus_of_isPeriodic`, for couplings, masses and matter with a period `ℓ` in both directions, `ℓ ∣ L`. The bound of the mean electric energy has the additional factor `ℓ²`, and `C` depends on `ℓ`.
 
-*Not covered.* Fermions. A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there.
+- **Fermions of any mass, given (M)** (`Examples/TorusFermionElectric.lean`): `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus_of_electric`, for a group with a parity element, any bounded couplings and masses, not necessarily periodic, and every rectangle, from the gap on the gauge-invariant states and `P(ev(k_e) > ε) ≤ 1/4` for every link. The foldings are those of `Examples/TorusPlaced.lean` (`exists_isPlacedLattice_rectangle`). That the second hypothesis follows from the first for periodic couplings is not proved in that file.
+- The translation-invariant theorem is the case `ℓ = 1` of the one with a period, and the open square and the torus are cases of the area law for placed lattices, with one definition of the terms, the bounds and the energy (`Models/YangMills/MatterLattice.lean`).
+
+*Not covered.* A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there.
 
 ## The general theorem
 
