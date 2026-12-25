@@ -262,8 +262,9 @@ shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for
   Not covered: a normalization that depends on `g`, and an additive constant proportional to `g²`.
 * *An explicit family* (`SymmetricPower.lean`): the symmetric powers of the spinor representation, with the 4 for
   `N = 1` and the 10 for `N = 2` and dimensions that grow without bound
-  (`not_forall_tendsto_groundEnergy_rishonRep`). That their gauge-invariant states on a plaquette are not zero is a
-  hypothesis in Lean; it is seen in the table for the 4 and the 10.
+  (`not_forall_tendsto_groundEnergy_rishonRep`). On one plaquette the gauge-invariant states are not zero for
+  every `N`, so there the statement has no further hypothesis (`RishonPlaquette.lean`,
+  `not_forall_tendsto_groundEnergy_rishonRep_plaquette`).
 * *The symmetric family has the limit* (`SymmetricLimit.lean`): on a finite lattice, for closed paths that use no
   link twice, every level with Gauss's law and any static charges converges with an error `O(1/n²)`, with an
   explicit constant (`abs_symmetricLevel_sub_le`, `isBigO_symmetricLevel_sub`).
