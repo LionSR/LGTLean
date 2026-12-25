@@ -36,6 +36,35 @@ theorem qDelta_nonneg {a b c : ℕ} (h : IsLevelTriad k a b c) : 0 ≤ qDelta k 
   exact div_nonneg (mul_nonneg (mul_nonneg (qFact_pos (by omega)).le (qFact_pos (by omega)).le)
     (qFact_pos (by omega)).le) (qFact_pos (by omega)).le
 
+/-- Racah's sum for the 6-j symbol of `SU(2)_k`, if it has the single term `n`. The numbers
+`t₁, …, t₇` are the arguments of the `q`-factorials in the denominator. -/
+theorem sum_qSixJTerm_of_single {a b c d e f n t₁ t₂ t₃ t₄ t₅ t₆ t₇ : ℕ}
+    (e₁ : (a + b + c) / 2 + t₁ = n) (e₂ : (a + e + f) / 2 + t₂ = n)
+    (e₃ : (d + b + f) / 2 + t₃ = n) (e₄ : (d + e + c) / 2 + t₄ = n)
+    (e₅ : n + t₅ = (a + b + d + e) / 2) (e₆ : n + t₆ = (b + c + e + f) / 2)
+    (e₇ : n + t₇ = (c + a + f + d) / 2) (hα : t₁ = 0 ∨ t₂ = 0 ∨ t₃ = 0 ∨ t₄ = 0)
+    (hβ : t₅ = 0 ∨ t₆ = 0 ∨ t₇ = 0) :
+    ∑ z ∈ range ((a + b + d + e) / 2 + 1), qSixJTerm k a b c d e f z =
+      (-1) ^ n * qFact k (n + 1) / (qFact k t₁ * qFact k t₂ * qFact k t₃ * qFact k t₄ *
+        qFact k t₅ * qFact k t₆ * qFact k t₇) := by
+  simp only [qSixJTerm]
+  generalize (a + b + c) / 2 = α₁ at *
+  generalize (a + e + f) / 2 = α₂ at *
+  generalize (d + b + f) / 2 = α₃ at *
+  generalize (d + e + c) / 2 = α₄ at *
+  generalize (a + b + d + e) / 2 = β₁ at *
+  generalize (b + c + e + f) / 2 = β₂ at *
+  generalize (c + a + f + d) / 2 = β₃ at *
+  rw [sum_eq_single n]
+  · rw [ite_eq_left (by omega), show n - α₁ = t₁ by omega, show n - α₂ = t₂ by omega,
+      show n - α₃ = t₃ by omega, show n - α₄ = t₄ by omega, show β₁ - n = t₅ by omega,
+      show β₂ - n = t₆ by omega, show β₃ - n = t₇ by omega]
+  · intro z hz hne
+    have := mem_range.mp hz
+    exact ite_eq_right (by omega)
+  · intro h
+    exact absurd (mem_range.mpr (by omega)) h
+
 /-- The square of an `F`-matrix element for which Racah's sum has the single term `n`. The numbers
 `t₁, …, t₇` are the arguments of the `q`-factorials in the denominator. -/
 theorem qF_sq_of_single {a b c d e f n t₁ t₂ t₃ t₄ t₅ t₆ t₇ : ℕ}
@@ -50,27 +79,7 @@ theorem qF_sq_of_single {a b c d e f n t₁ t₂ t₃ t₄ t₅ t₆ t₇ : ℕ}
       (qDelta k a b c * qDelta k a e f * qDelta k d b f * qDelta k d e c) *
         (qFact k (n + 1) / (qFact k t₁ * qFact k t₂ * qFact k t₃ * qFact k t₄ * qFact k t₅ *
           qFact k t₆ * qFact k t₇)) ^ 2 := by
-  have hsum : ∑ z ∈ range ((a + b + d + e) / 2 + 1), qSixJTerm k a b c d e f z =
-      (-1) ^ n * qFact k (n + 1) / (qFact k t₁ * qFact k t₂ * qFact k t₃ * qFact k t₄ *
-        qFact k t₅ * qFact k t₆ * qFact k t₇) := by
-    simp only [qSixJTerm]
-    generalize (a + b + c) / 2 = α₁ at *
-    generalize (a + e + f) / 2 = α₂ at *
-    generalize (d + b + f) / 2 = α₃ at *
-    generalize (d + e + c) / 2 = α₄ at *
-    generalize (a + b + d + e) / 2 = β₁ at *
-    generalize (b + c + e + f) / 2 = β₂ at *
-    generalize (c + a + f + d) / 2 = β₃ at *
-    clear h1 h2 h3 h4 hc hf
-    rw [sum_eq_single n]
-    · rw [ite_eq_left (by omega), show n - α₁ = t₁ by omega, show n - α₂ = t₂ by omega,
-        show n - α₃ = t₃ by omega, show n - α₄ = t₄ by omega, show β₁ - n = t₅ by omega,
-        show β₂ - n = t₆ by omega, show β₃ - n = t₇ by omega]
-    · intro z hz hne
-      have := mem_range.mp hz
-      exact ite_eq_right (by omega)
-    · intro h
-      exact absurd (mem_range.mpr (by omega)) h
+  have hsum := sum_qSixJTerm_of_single (k := k) e₁ e₂ e₃ e₄ e₅ e₆ e₇ hα hβ
   rw [qF, qSixJ, ite_eq_left ⟨h1, h2, h3, h4⟩, hsum]
   simp only [mul_pow, div_pow, qTriangle, Real.sq_sqrt (qDelta_nonneg h1),
     Real.sq_sqrt (qDelta_nonneg h2), Real.sq_sqrt (qDelta_nonneg h3),

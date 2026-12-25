@@ -231,6 +231,7 @@ import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.QSixJ
 import LGTLean.Realization.QSixJHalf
+import LGTLean.Realization.QSixJRate
 import LGTLean.Realization.RepresentationBasis
 import LGTLean.Realization.RepresentationBasisOperatorSpinNetwork
 import LGTLean.Realization.RepresentationBasisSpinNetwork
