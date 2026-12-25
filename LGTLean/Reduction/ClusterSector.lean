@@ -399,7 +399,8 @@ theorem add_mul_le (h : IsWeaklyCoupled b A S φ σ z₀ v Δ n k) {d : Y × (E 
     (hy : ∀ x, b.repr y x ≠ 0 → (∀ e, x.2 e ∈ R) ∧ σ x.2 = q) :
     (E₀ + κ) * (basisInner b y y).re ≤ (basisInner b y ((diagOp b d + ∑ i, A i) y)).re := by
   classical
-  refine mul_le_of_fiber Prod.fst (fun x x' hx ↦ (h.eq_of_ne_zero d x x' hx).1) (fun y₀ y hy ↦ ?_) hy
+  refine mul_le_of_fiber Prod.fst (fun x x' hx ↦ (h.eq_of_ne_zero d x x' hx).1)
+    (fun y₀ y hy ↦ ?_) hy
   -- the labels that occur in `y`
   set F : Finset Z := insert z₀ ((b.repr y).support.biUnion fun x ↦ univ.image x.2) with hF
   have hFR : ∀ z ∈ F, z ∈ R := fun z hz ↦ by

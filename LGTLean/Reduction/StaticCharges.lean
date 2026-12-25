@@ -91,10 +91,11 @@ variable {V E X : Type*} [Fintype E] [DecidableEq V] [AddCommGroup X] {Λ : Latt
 /-- **A flux between two charges crosses every cut between them**: if the divergence of `l` is
 nonzero at `x` and zero away from `x` and `y`, then every set of vertices that contains `x` but not
 `y` has a boundary link on which `l` is nonzero. -/
-theorem exists_ne_zero_of_divergence [Fintype V] {l : E → X} {x y : V} (hx : Λ.divergence l x ≠ 0)
+theorem exists_ne_zero_of_divergence [Finite V] {l : E → X} {x y : V} (hx : Λ.divergence l x ≠ 0)
     (hl : ∀ v, v ≠ x → v ≠ y → Λ.divergence l v = 0) {A : Set V} (hxA : x ∈ A) (hyA : y ∉ A) :
     ∃ e, l e ≠ 0 ∧ (Λ.src e ∈ A ↔ Λ.dst e ∉ A) := by
   classical
+  have := Fintype.ofFinite V
   by_contra h
   push Not at h
   have h1 := sum_zsmul_divergence (Λ := Λ) l fun v ↦ if v ∈ A then 1 else 0
@@ -116,7 +117,6 @@ theorem sub_le_card_of_divergence [Finite V] [DecidableEq X] {l : E → X} {x y 
     (hx : Λ.divergence l x ≠ 0) (hl : ∀ v, v ≠ x → v ≠ y → Λ.divergence l v = 0) (ϕ : V → ℤ)
     (hϕ : ∀ e, |ϕ (Λ.src e) - ϕ (Λ.dst e)| ≤ 1) :
     ϕ y - ϕ x ≤ (Finset.univ.filter fun e ↦ l e ≠ 0).card := by
-  have := Fintype.ofFinite V
   refine Λ.sub_le_card_of_forall_cut _ ϕ hϕ fun A hxA hyA ↦ ?_
   obtain ⟨e, he, h⟩ := exists_ne_zero_of_divergence hx hl hxA hyA
   exact ⟨e, Finset.mem_filter.2 ⟨Finset.mem_univ e, he⟩, h⟩
@@ -266,7 +266,8 @@ matter. -/
 theorem elementsIn_magneticOp [Fintype E]
     (hπ : ∀ i j z z', ρ (ℓ.U i j) z z' ≠ 0 → π z' = π z + a₀) (p : P) :
     ElementsIn b (fun s s' ↦ s.1 = s'.1 ∧
-      Λ.divergence (fun e ↦ π (s.2 e)) = Λ.divergence fun e ↦ π (s'.2 e)) (S.magneticOp plaq β p) := by
+      Λ.divergence (fun e ↦ π (s.2 e)) = Λ.divergence fun e ↦ π (s'.2 e))
+        (S.magneticOp plaq β p) := by
   have key : ∀ {x : V} (p : Λ.Path x x), ElementsIn b (fun s s' ↦ s.1 = s'.1 ∧
       Λ.divergence (fun e ↦ π (s.2 e)) = Λ.divergence fun e ↦ π (s'.2 e)) (S.wilsonLoop p) :=
     fun p ↦ ElementsIn.sum _ fun i _ ↦

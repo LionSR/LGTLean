@@ -26,6 +26,7 @@ This file mentions no gauge theory and belongs in QICLean. It moves there with
 ## Main results
 
 * `ManyBody.IsColumnBounded.mul`, `ManyBody.IsColumnBounded.sum`.
+* `ManyBody.IsColumnBounded.isBoundedBy` — the Schur test for symmetric operators.
 * `ManyBody.normOne_le_of_card`.
 -/
 
@@ -130,6 +131,43 @@ theorem sum {ι : Type*} (s : Finset ι) {A : ι → Module.End ℂ M} {c : ι �
   exact (normOne_sum_le _ _).trans (Finset.sum_le_sum fun i hi ↦ hA i hi x)
 
 end IsColumnBounded
+
+/-- **The Schur test**: a symmetric operator whose columns have sums of absolute values at most `c`
+is bounded by `c`. -/
+theorem IsColumnBounded.isBoundedBy {A : Module.End ℂ M} {c : ℝ} (hc : 0 ≤ c)
+    (h : IsColumnBounded b A c) (hA : IsAdjoint b A A) : IsBoundedBy b A c := fun y ↦ by
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, norm_sq_toL2, norm_sq_toL2, re_basisInner_self, re_basisInner_self]
+  set s := (b.repr y).support with hs
+  set t := (b.repr (A y)).support with ht
+  -- the rows are the conjugates of the columns
+  have hrow : ∀ x, ∑ x' ∈ s, ‖b.repr (A (b x')) x‖ ≤ c := fun x ↦ by
+    refine le_trans (le_of_eq ?_) ((sum_le_normOne (b := b) (A (b x)) s).trans (h x))
+    refine Finset.sum_congr rfl fun x' _ ↦ ?_
+    rw [← isAdjoint_iff_repr.1 hA x x', norm_star]
+  have hy : ∀ x, ‖b.repr (A y) x‖ ^ 2 ≤
+      c * ∑ x' ∈ s, ‖b.repr (A (b x')) x‖ * ‖b.repr y x'‖ ^ 2 := fun x ↦ by
+    have h1 : b.repr (A y) x = ∑ x' ∈ s, b.repr y x' * b.repr (A (b x')) x := by
+      conv_lhs => rw [← b.linearCombination_repr y, Finsupp.linearCombination_apply, Finsupp.sum,
+        map_sum, map_sum, Finsupp.finsetSum_apply]
+      exact Finset.sum_congr rfl fun x' _ ↦ by
+        rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul]
+    have h2 : ‖b.repr (A y) x‖ ≤ ∑ x' ∈ s, ‖b.repr (A (b x')) x‖ * ‖b.repr y x'‖ := by
+      rw [h1]
+      refine (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun x' _ ↦ ?_))
+      rw [norm_mul, mul_comm]
+    refine (pow_le_pow_left₀ (norm_nonneg _) h2 2).trans ?_
+    refine (Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s (fun _ _ ↦ norm_nonneg _)
+      (fun x' _ ↦ by positivity) fun x' _ ↦ ?_).trans
+      (mul_le_mul_of_nonneg_right (hrow x) (Finset.sum_nonneg fun _ _ ↦ by positivity))
+    exact le_of_eq (by ring)
+  refine (Finset.sum_le_sum fun x _ ↦ hy x).trans ?_
+  rw [← Finset.mul_sum, sq c, mul_assoc, Finset.sum_comm]
+  refine mul_le_mul_of_nonneg_left ?_ hc
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun x' _ ↦ ?_
+  rw [← Finset.sum_mul]
+  exact mul_le_mul_of_nonneg_right ((sum_le_normOne _ _).trans (h x')) (by positivity)
 
 /-- **A vector with at most `m` coefficients** has `Σ_x |y_x| ≤ √m ‖y‖`. -/
 theorem normOne_le_of_card {y : M} {m : ℕ} (hm : (b.repr y).support.card ≤ m) :
