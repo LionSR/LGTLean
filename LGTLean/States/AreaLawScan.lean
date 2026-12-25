@@ -23,8 +23,8 @@ Here the two uses are **hypotheses on a unit vector** `Ω`, without a Hamiltonia
 proved, for arbitrary finite-dimensional spaces at the sites.
 
 * The input of the scan (`LGT.AreaLawInterface.ScanInput`) is a set `T` of points of the plane with
-  at most `9 n²` points, with at most `n` points in every layer of the collar of width `L`, with
-  distance more than `4 L` from the boundary of `A`, and with two bounds of entropies: of the target
+  at most `9 n²` points and diameter at most `n`, with at most `n` points in every layer of the
+  collar of width `L`, with distance more than `4 L` from the boundary of `A`, and with two bounds of entropies: of the target
   by `c n^(1+η)` and of the shells in the collar by `c (n L^η + n)`.
 * The first use (`LGT.AreaLawInterface.RoughScanBound`) returns `S(target) ≤ a (1 + c) n^(1 + θ η)`
   with a fixed `θ < 1`.
@@ -95,6 +95,9 @@ structure ScanInput (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (T :
   nonempty : (target A T).Nonempty
   /-- The number of points of `T`. -/
   card_le : T.card ≤ 9 * n ^ 2
+  /-- The diameter of `T`. The local data of a state near `T`, the numbers of levels and of
+  constraints, are bounded in terms of `n` for such `T` only. -/
+  diameter_le : ∀ x ∈ T, ∀ y ∈ T, supDist x y ≤ n
   /-- The number of points of a layer. -/
   layer_card_le : ∀ r, 1 ≤ r → r ≤ L →
     (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ n
@@ -192,9 +195,15 @@ theorem scanInput_of_template {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω�
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hsnR : (s₀ : ℝ) ≤ n := by exact_mod_cast (by omega : s₀ ≤ n)
   have hc0 : 0 ≤ C * coverConstant := mul_nonneg hC (by linarith [coverConstant_ge])
-  refine ⟨hne, ?_, fun r hr hrL ↦ template_layer_card_le T hCtpl r hr (hrL.trans hL), ?_, ?_, ?_⟩
+  refine ⟨hne, ?_, fun x hx y hy ↦ ?_,
+    fun r hr hrL ↦ template_layer_card_le T hCtpl r hr (hrL.trans hL), ?_, ?_, ?_⟩
   · refine (template_card_le T (by linarith)).trans ?_
     nlinarith
+  · have h1 := T.diameter x hx y hy
+    have h2 : ((supDist x y : ℕ) : ℤ) ≤ n := by
+      rw [natCast_supDist]
+      exact_mod_cast h1
+    exact_mod_cast h2
   · intro t ht z hz
     have h1 := hsep t ht z hz
     have h2 : (4 * L : ℝ) ≤ 4 * D₀ * s₀ := by
@@ -240,11 +249,15 @@ theorem scanInput_of_isSafe {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖
   have hs1 : (1 : ℝ) ≤ Q.size := by exact_mod_cast hs
   have hcov := coverConstant_ge
   have hc0 : 0 ≤ C * coverConstant := mul_nonneg hC (by linarith)
-  refine ⟨hne, ?_, fun r hr hrL ↦ ?_, ?_, ?_, ?_⟩
+  refine ⟨hne, ?_, fun x hx y hy ↦ ?_, fun r hr hrL ↦ ?_, ?_, ?_, ?_⟩
   · have h1 : Q.toFinset.card ≤ Q.size * Q.size := by
       rw [IntRect.toFinset, Finset.card_product, Int.card_Icc, Int.card_Icc]
       exact Nat.mul_le_mul (le_max_left _ _) (le_max_right _ _)
     nlinarith
+  · have hx := IntRect.mem_toFinset.1 hx
+    have hy := IntRect.mem_toFinset.1 hy
+    simp only [supDist, IntRect.size]
+    omega
   · rw [← Q.toFinset_dilate r, ← Q.toFinset_dilate (r - 1)]
     have := card_dilate_sdiff_le Q (d := r) (k := 1) hr
     omega
