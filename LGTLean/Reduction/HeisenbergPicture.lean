@@ -162,9 +162,10 @@ theorem heisenberg_add (s t : ℝ) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
   ContinuousLinearMap.ext fun ψ ↦ by
     simp only [heisenberg_apply_apply, ← propagator_add, neg_add, add_comm t s]
 
-/-- `τ_t(A) ψ` is continuous in the time. -/
-theorem continuous_heisenberg_apply (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) :
-    Continuous fun t ↦ heisenberg d hV t A ψ := by
+/-- The dynamics of the states is jointly continuous in the time and the state. -/
+theorem continuous_propagator_apply {𝓕 : Type*} [TopologicalSpace 𝓕] {f : 𝓕 → ℝ}
+    (hf : Continuous f) {y : 𝓕 → ℓ²(X, ℂ)} (hy : Continuous y) :
+    Continuous fun p ↦ propagator d hV (f p) (y p) := by
   have h : Continuous (Function.uncurry fun (s : ℝ) (χ : ℓ²(X, ℂ)) ↦ propagator d hV s χ) := by
     refine continuous_prod_of_continuous_lipschitzWith' _ 1 (fun s ↦ ?_) fun χ ↦ ?_
     · refine LipschitzWith.of_dist_le_mul fun φ χ ↦ ?_
@@ -172,10 +173,15 @@ theorem continuous_heisenberg_apply (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) 
       rw [dist_eq_norm, dist_eq_norm, ← map_sub, LinearIsometryEquiv.norm_map, NNReal.coe_one,
         one_mul]
     · exact continuous_propagator d hV χ
-  have h1 : Continuous fun t ↦ A (propagator d hV t ψ) :=
-    A.continuous.comp (continuous_propagator d hV ψ)
-  have h2 : Continuous fun t : ℝ ↦ (-t, A (propagator d hV t ψ)) := continuous_neg.prodMk h1
-  exact (h.comp h2).congr fun t ↦ (heisenberg_apply_apply d hV t A ψ).symm
+  have h1 : Continuous fun p ↦ (f p, y p) := hf.prodMk hy
+  exact (h.comp h1).congr fun p ↦ rfl
+
+/-- `τ_t(A) ψ` is continuous in the time. -/
+theorem continuous_heisenberg_apply (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) :
+    Continuous fun t ↦ heisenberg d hV t A ψ :=
+  (continuous_propagator_apply d hV continuous_neg
+    (A.continuous.comp (continuous_propagator d hV ψ))).congr fun t ↦
+      (heisenberg_apply_apply d hV t A ψ).symm
 
 /-- In the interaction picture: `τ_t(A) = w(t)⁻¹ (e^{i t d} A e^{-i t d}) w(t)`. -/
 theorem heisenberg_eq_solution (t : ℝ) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ : ℓ²(X, ℂ)) :

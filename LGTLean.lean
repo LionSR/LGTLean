@@ -389,6 +389,7 @@ import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PositiveGroundState
+import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.TiltedState
