@@ -471,7 +471,83 @@ theorem Covers.extendL2_embedL2 (h : Covers P A' A δ π)
     (isClosed_eq (by fun_prop) (by fun_prop)) fun x ↦ ?_
   rw [← toL2_addSignEnd, extendL2_toL2 hA', extendL2_toL2 hA, ← toL2_addSignEnd, h.map]
 
-omit [DecidableEq E] in
+omit [DecidableEq V] [Fintype E] [DecidableEq E] in
+/-- An operator that covers maps a set `S` of configurations to a set `S'` if membership is a
+function of the parities of the vertices, which change by `π`. -/
+theorem Covers.extendL2_cut_of (h : Covers P A' A δ π)
+    (hP : ∀ v k, P v (configBasisL2 (E ⊕ V) (κ × m) k) =
+      q v (k (.inr v)).2 • configBasisL2 (E ⊕ V) (κ × m) k)
+    (hA : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) A C) {S S' : Set (E ⊕ V → κ × m)}
+    (hS : ∀ k j : E ⊕ V → κ × m,
+      (∀ v, q v (j (.inr v)).2 = bitSign (π v) * q v (k (.inr v)).2) → (j ∈ S' ↔ k ∈ S))
+    (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
+    extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A (cut S ψ) =
+      cut S' (extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A ψ) := by
+  classical
+  set B := configBasisL2 (E ⊕ V) (κ × m) with hB
+  have hPr : ∀ v x j, B.repr (P v x) j = q v (j (.inr v)).2 * B.repr x j := fun v x j ↦ by
+    have h1 : P v = diagonalEnd B fun k ↦ q v (k (.inr v)).2 :=
+      B.ext fun k ↦ by rw [hP, diagonalEnd_basis]
+    rw [h1, repr_diagonalEnd]
+  -- the parities of the configurations connected by `A`
+  have h1 : ∀ k j, B.repr (A (B k)) j ≠ 0 → (j ∈ S' ↔ k ∈ S) := fun k j hj ↦ by
+    refine hS k j fun v ↦ ?_
+    have h2 := congrArg (fun F : Module.End ℂ _ ↦ B.repr (F (B k)) j) (h.parity v)
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hP, map_smul, hPr, Finsupp.smul_apply,
+      smul_eq_mul] at h2
+    exact mul_right_cancel₀ hj (by rw [h2]; ring)
+  refine DFunLike.congr_fun (ext_ketL2 (S := extendL2 B A ∘L cut S)
+    (T := cut S' ∘L extendL2 B A) fun k ↦ ?_) ψ
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
+  have h5 : extendL2 B A (ketL2 k) = toL2 B (A (B k)) := by
+    rw [← toL2_configBasisL2, extendL2_toL2 hA]
+  have h6 : cut S (ketL2 k) =
+      if k ∈ S then ketL2 k else 0 := by
+    refine lp.ext (funext fun j ↦ ?_)
+    by_cases hj : j = k
+    · subst hj
+      split_ifs with h7
+      exacts [cut_apply_of_mem h7 _, cut_apply_of_notMem h7 _]
+    · have h8 : ketL2 k j = 0 := by rw [ketL2_apply, ite_eq_right hj]
+      have h9 : cut S (ketL2 k) j = 0 := by
+        by_cases h7 : j ∈ S
+        exacts [(cut_apply_of_mem h7 _).trans h8, cut_apply_of_notMem h7 _]
+      rw [h9]
+      split_ifs
+      exacts [h8.symm, rfl]
+  refine lp.ext (funext fun j ↦ ?_)
+  rw [h6]
+  by_cases hj : B.repr (A (B k)) j = 0
+  · have h7 : cut S' (extendL2 B A (ketL2 k)) j = 0 := by
+      by_cases h8 : j ∈ S'
+      · rw [cut_apply_of_mem h8, h5, toL2_apply, hj]
+      · exact cut_apply_of_notMem h8 _
+    rw [h7]
+    split_ifs
+    · rw [h5, toL2_apply, hj]
+    · rw [map_zero]; rfl
+  · by_cases h8 : k ∈ S
+    · rw [ite_eq_left h8]
+      exact (cut_apply_of_mem (B := S')
+        ((h1 k j hj).2 h8) _).symm
+    · rw [ite_eq_right h8, map_zero]
+      exact (cut_apply_of_notMem (B := S')
+        (mt (h1 k j hj).1 h8) _).symm
+
+/-- The change of the parities by the boundary of `δ` in the Gauss law. -/
+theorem isCompatible_addBits_iff (hδ : ∀ v, vertexSign Λ δ v = bitSign (π v)) (ε : E → Bool)
+    {k j : E ⊕ V → κ × m}
+    (h : ∀ v, q v (j (.inr v)).2 = bitSign (π v) * q v (k (.inr v)).2) :
+    IsCompatible Λ σ q (addBits ε δ) j ↔ IsCompatible Λ σ q ε k := by
+  refine forall_congr' fun v ↦ ?_
+  rw [vertexSign_addBits, hδ, h v]
+  have h4 := bitSign_mul_self (π v)
+  constructor
+  · intro h5
+    linear_combination bitSign (π v) * h5 - (vertexSign Λ ε v - σ v * q v (k (.inr v)).2) * h4
+  · intro h5
+    linear_combination bitSign (π v) * h5
+
 /-- **An operator that covers** maps the solutions of the Gauss law for `ε` to those for
 `ε + δ`. -/
 theorem Covers.extendL2_cut (h : Covers P A' A δ π)
@@ -482,66 +558,48 @@ theorem Covers.extendL2_cut (h : Covers P A' A δ π)
     (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
     extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A (cut {k | IsCompatible Λ σ q ε k} ψ) =
       cut {k | IsCompatible Λ σ q (addBits ε δ) k}
+        (extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A ψ) :=
+  h.extendL2_cut_of hP hA (fun _ _ hkj ↦ isCompatible_addBits_iff hδ ε hkj) ψ
+
+/-- **An operator that covers** commutes with the projection onto the parity sector. -/
+theorem Covers.extendL2_cut_sector (h : Covers P A' A δ π)
+    (hP : ∀ v k, P v (configBasisL2 (E ⊕ V) (κ × m) k) =
+      q v (k (.inr v)).2 • configBasisL2 (E ⊕ V) (κ × m) k)
+    (hδ : ∀ v, vertexSign Λ δ v = bitSign (π v))
+    (hA : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) A C) (ψ : ConfigL2 (E ⊕ V) (κ × m)) :
+    extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A (cut {k | ∃ ε, IsCompatible Λ σ q ε k} ψ) =
+      cut {k | ∃ ε, IsCompatible Λ σ q ε k}
         (extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A ψ) := by
-  classical
-  set B := configBasisL2 (E ⊕ V) (κ × m) with hB
-  have hPr : ∀ v x j, B.repr (P v x) j = q v (j (.inr v)).2 * B.repr x j := fun v x j ↦ by
-    have h1 : P v = diagonalEnd B fun k ↦ q v (k (.inr v)).2 :=
-      B.ext fun k ↦ by rw [hP, diagonalEnd_basis]
-    rw [h1, repr_diagonalEnd]
-  -- the parities of the configurations connected by `A`
-  have h1 : ∀ k j, B.repr (A (B k)) j ≠ 0 →
-      (IsCompatible Λ σ q (addBits ε δ) j ↔ IsCompatible Λ σ q ε k) := fun k j hj ↦ by
-    refine forall_congr' fun v ↦ ?_
-    have h2 := congrArg (fun F : Module.End ℂ _ ↦ B.repr (F (B k)) j) (h.parity v)
-    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hP, map_smul, hPr, Finsupp.smul_apply,
-      smul_eq_mul] at h2
-    have h3 : q v (j (.inr v)).2 = bitSign (π v) * q v (k (.inr v)).2 :=
-      mul_right_cancel₀ hj (by rw [h2]; ring)
-    rw [vertexSign_addBits, hδ, h3]
-    have h4 := bitSign_mul_self (π v)
-    constructor
-    · intro h5
-      linear_combination bitSign (π v) * h5 - (vertexSign Λ ε v - σ v * q v (k (.inr v)).2) * h4
-    · intro h5
-      linear_combination bitSign (π v) * h5
-  refine DFunLike.congr_fun (ext_ketL2 (S := extendL2 B A ∘L cut {k | IsCompatible Λ σ q ε k})
-    (T := cut {k | IsCompatible Λ σ q (addBits ε δ) k} ∘L extendL2 B A) fun k ↦ ?_) ψ
-  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
-  have h5 : extendL2 B A (ketL2 k) = toL2 B (A (B k)) := by
-    rw [← toL2_configBasisL2, extendL2_toL2 hA]
-  have h6 : cut {k | IsCompatible Λ σ q ε k} (ketL2 k) =
-      if IsCompatible Λ σ q ε k then ketL2 k else 0 := by
-    refine lp.ext (funext fun j ↦ ?_)
-    by_cases hj : j = k
-    · subst hj
-      split_ifs with h7
-      exacts [cut_apply_of_mem h7 _, cut_apply_of_notMem h7 _]
-    · have h8 : ketL2 k j = 0 := by rw [ketL2_apply, ite_eq_right hj]
-      have h9 : cut {k | IsCompatible Λ σ q ε k} (ketL2 k) j = 0 := by
-        by_cases h7 : j ∈ {k | IsCompatible Λ σ q ε k}
-        exacts [(cut_apply_of_mem h7 _).trans h8, cut_apply_of_notMem h7 _]
-      rw [h9]
-      split_ifs
-      exacts [h8.symm, rfl]
-  refine lp.ext (funext fun j ↦ ?_)
-  rw [h6]
-  by_cases hj : B.repr (A (B k)) j = 0
-  · have h7 : cut {k | IsCompatible Λ σ q (addBits ε δ) k} (extendL2 B A (ketL2 k)) j = 0 := by
-      by_cases h8 : j ∈ {k | IsCompatible Λ σ q (addBits ε δ) k}
-      · rw [cut_apply_of_mem h8, h5, toL2_apply, hj]
-      · exact cut_apply_of_notMem h8 _
-    rw [h7]
-    split_ifs
-    · rw [h5, toL2_apply, hj]
-    · rw [map_zero]; rfl
-  · by_cases h8 : IsCompatible Λ σ q ε k
-    · rw [ite_eq_left h8]
-      exact (cut_apply_of_mem (B := {k | IsCompatible Λ σ q (addBits ε δ) k})
-        ((h1 k j hj).2 h8) _).symm
-    · rw [ite_eq_right h8, map_zero]
-      exact (cut_apply_of_notMem (B := {k | IsCompatible Λ σ q (addBits ε δ) k})
-        (mt (h1 k j hj).1 h8) _).symm
+  refine h.extendL2_cut_of hP hA (fun k j hkj ↦ ?_) ψ
+  constructor
+  · rintro ⟨ε, hε⟩
+    refine ⟨addBits ε δ, (isCompatible_addBits_iff hδ _ hkj).1 ?_⟩
+    rwa [addBits_addBits_cancel]
+  · rintro ⟨ε, hε⟩
+    exact ⟨addBits ε δ, (isCompatible_addBits_iff hδ ε hkj).2 hε⟩
+
+theorem mem_paritySector_iff {ψ : ConfigL2 (E ⊕ V) (κ × m)} :
+    ψ ∈ paritySector κ Λ σ q ↔ cut {k | ∃ ε, IsCompatible Λ σ q ε k} ψ = ψ := by
+  constructor
+  · intro h
+    refine lp.ext (funext fun k ↦ ?_)
+    by_cases hk : k ∈ {k | ∃ ε, IsCompatible Λ σ q ε k}
+    · exact cut_apply_of_mem hk _
+    · rw [cut_apply_of_notMem hk, h k (not_exists.1 hk)]
+  · intro h k hk
+    rw [← h]
+    exact cut_apply_of_notMem (B := {k | ∃ ε, IsCompatible Λ σ q ε k}) (not_exists.2 hk) _
+
+/-- **An operator that covers** preserves the parity sector. -/
+theorem Covers.extendL2_mem_paritySector (h : Covers P A' A δ π)
+    (hP : ∀ v k, P v (configBasisL2 (E ⊕ V) (κ × m) k) =
+      q v (k (.inr v)).2 • configBasisL2 (E ⊕ V) (κ × m) k)
+    (hδ : ∀ v, vertexSign Λ δ v = bitSign (π v))
+    (hA : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) A C) {ψ : ConfigL2 (E ⊕ V) (κ × m)}
+    (hψ : ψ ∈ paritySector κ Λ σ q) :
+    extendL2 (configBasisL2 (E ⊕ V) (κ × m)) A ψ ∈ paritySector κ Λ σ q := by
+  rw [mem_paritySector_iff] at hψ ⊢
+  rw [← h.extendL2_cut_sector hP hδ hA, hψ]
 
 /-- **`A' J = J A`** if `A'` covers `A` with a shift `δ` of the links whose boundary is the change
 `π` of the parities. -/
