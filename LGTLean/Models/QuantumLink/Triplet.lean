@@ -421,6 +421,12 @@ private theorem isUp_tree (r y : ℕ) (hr : r < M) (hy : y < N) (h : (r + y) % 2
   simp only [mem_filter, mem_univ, true_and, pt, add_sub_cancel_left, ZMod.val_natCast_of_lt hr,
     ZMod.val_natCast_of_lt hy]
 
+omit hM hN [NeZero M] [NeZero N] in
+private theorem ptM (y : ℕ) : pt M N c M y = pt M N c 0 y := by simp [pt]
+
+omit hM hN [NeZero M] [NeZero N] in
+private theorem ptN (r : ℕ) : pt M N c r N = pt M N c r 0 := by simp [pt]
+
 /-- **The tree has no weights orthogonal to it**: this says that its edges connect the vertices of
 `H` and contain no cycle of the dual lattice. -/
 private theorem eq_zero_of_tree (hM4 : 4 ≤ M) (hN4 : 4 ≤ N) {w : Strip M × Strip N → ℂ}
@@ -428,8 +434,7 @@ private theorem eq_zero_of_tree (hM4 : 4 ≤ M) (hN4 : 4 ≤ N) {w : Strip M × 
     (h : ∀ q, ∑ a ∈ tree M N c, (∑ p, w p * vertexRow (vertexAt c p) a.val) *
       faceRow (faceAt c q) a.val = 0) : w = 0 := by
   classical
-  -- the weights as a function `W` of the plaquettes, its differences `g` along the edges, and
-  -- their restriction `H` to the tree
+  -- the weights `W`, their differences `g` along the edges, and the restriction `G` to the tree
   set W : ZMod M × ZMod N → ℂ := fun r ↦ ∑ p, w p * delta (vertexAt c p) r with hW
   have hW0 (r : ZMod M × ZMod N) (hr : (ZMod.cast r.2 : ZMod 2) ≠ 0) : W r = 0 := by
     refine sum_eq_zero fun p _ ↦ ?_
@@ -438,10 +443,8 @@ private theorem eq_zero_of_tree (hM4 : 4 ≤ M) (hN4 : 4 ≤ N) {w : Strip M × 
       exact hr p.2.property
     simp [delta, h1]
   have hWp (p : Strip M × Strip N) : W (vertexAt c p) = w p := by
-    rw [hW]
-    dsimp only
-    rw [sum_eq_single p (fun q _ hq ↦ by simp [delta, vertexAt_injective.eq_iff, hq]) (by simp)]
-    simp [delta]
+    refine (sum_eq_single p (fun q _ hq ↦ ?_) (by simp)).trans (by simp [delta])
+    simp [delta, vertexAt_injective.eq_iff, hq]
   set g : ZMod M × ZMod N → ℂ := fun r ↦
     W (r.1 - 1, r.2) - W (r.1 + 1, r.2) + W (r.1, r.2 - 1) - W (r.1, r.2 + 1) with hg
   have hgw (r : ZMod M × ZMod N) : ∑ p, w p * vertexRow (vertexAt c p) r = g r := by
@@ -492,8 +495,6 @@ private theorem eq_zero_of_tree (hM4 : 4 ≤ M) (hN4 : 4 ≤ N) {w : Strip M × 
     exact (ite_eq_left ((isUp_tree r y hr hy ho).mpr ht)).symm.trans h0
   have hMe : M % 2 = 0 := Nat.mod_eq_zero_of_dvd hM.out
   have hNe : N % 2 = 0 := Nat.mod_eq_zero_of_dvd hN.out
-  have ptM (y : ℕ) : pt M N c M y = pt M N c 0 y := by simp [pt]
-  have ptN (r : ℕ) : pt M N c r N = pt M N c r 0 := by simp [pt]
   -- no cycle of the dual lattice: `G` vanishes
   have s1 (i : ℕ) (hi : i % 2 = 0) (hi2 : i + 2 < M) : G (pt M N c (i + 1) 0) = 0 := by
     have h1 := hclosed i (N - 2) hi (by omega)

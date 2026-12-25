@@ -417,7 +417,8 @@ theorem elim {E E' : I → Set V} {S : Set V} {D : ℕ} {v : V} (hvS : v ∈ S) 
 /-- **Changing the variables and the points.** The variables `i` with `g i = none`, of which there
 are finitely many, touch at most one point of `S`; the others are mapped injectively. -/
 theorem transport {I : Type} {I' V' : Type*} {E : I → Set V} {S : Set V} {E' : I' → Set V'}
-    {S' : Set V'} {D : ℕ} (h : DegreeBound E' S' D) (φ : V → V') (g : I → Option I') [Finite {i // g i = none}]
+    {S' : Set V'} {D : ℕ} (h : DegreeBound E' S' D) (φ : V → V')
+    (g : I → Option I') [Finite {i // g i = none}]
     (hg : ∀ i j k, g i = some k → g j = some k → i = j)
     (hφ : ∀ v' ∈ S', ∃ v ∈ S, φ v = v')
     (hE : ∀ i k, g i = some k → ∀ v ∈ S, v ∈ E i → φ v ∈ E' k)

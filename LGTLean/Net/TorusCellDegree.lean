@@ -234,4 +234,268 @@ private def rowEnds (a B r i : ℕ) (e : Fin a × Fin B × Bool) : Set (ℕ × �
 private def rowVertices (a r i : ℕ) : Set (ℕ × ℕ) :=
   {v | v.1 < a ∧ (v.2 < r ∨ (v.2 = r ∧ i < v.1))}
 
+/-- `omega` after the trivial propositions have been removed. -/
+local macro "row_omega" : tactic => `(tactic| first
+  | omega
+  | (simp only [true_and, and_true, false_and, and_false, or_false, false_or, or_true, true_or,
+      not_true_eq_false, not_false_eq_true, false_implies, true_implies, implies_true] at *
+     try omega))
+
+section Row
+
+variable {a B r : ℕ} {D : ℕ}
+
+/-- The elimination of the first vertex of the last row. -/
+private theorem row_first (ha : 3 ≤ a) (hr : 3 ≤ r) (hrB : r < B)
+    (h : DegreeBound (rowEnds a B r 0) (rowVertices a r 0) D) :
+    DegreeBound (torusEnds a B (r + 1)) (torusVertices a (r + 1)) (D + 1) := by
+  have hS : torusVertices a (r + 1) \ {(0, r)} = rowVertices a r 0 := by
+    ext ⟨x, y⟩
+    simp only [torusVertices, rowVertices, Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+      Prod.mk.injEq]
+    row_omega
+  refine DegreeBound.elim (E' := rowEnds a B r 0) (v := (0, r))
+    (a := (⟨0, by omega⟩, ⟨r, hrB⟩, false)) (b := (⟨0, by omega⟩, ⟨r, hrB⟩, true))
+    (c := (⟨0, by omega⟩, ⟨r - 1, by omega⟩, true)) (d := (⟨a - 1, by omega⟩, ⟨r, hrB⟩, false))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (hS ▸ h) ?_ ?_ ?_
+  · simp only [torusVertices, Set.mem_ofPred_eq]
+    row_omega
+  · simp
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ hi <;>
+      simp only [torusEnds, Set.mem_ofPred_eq, Prod.mk.injEq, Fin.mk.injEq, ite_true,
+        Bool.false_eq_true, ite_false, and_true, and_false, reduceCtorEq] at hi ⊢ <;> row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [torusVertices, torusEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false] at hw hne ⊢
+    row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [torusVertices, torusEnds, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false, lt_irrefl] at hw hne ⊢
+    row_omega
+  · rintro ⟨u, w⟩ hw hne
+    have h1 : r - 1 < r := by omega
+    have h2 : ¬r - 1 + 1 < r := by omega
+    simp only [torusVertices, torusEnds, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false, h1, h2] at hw hne ⊢
+    row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ h1 h2 h3 h4 ⟨u, w⟩ hw hne hi <;>
+      simp only [torusVertices, torusEnds, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq,
+        Fin.mk.injEq, ite_true, Bool.false_eq_true, ite_false, and_true, and_false,
+        reduceCtorEq, not_false_eq_true] at h1 h2 h3 h4 hw hne hi ⊢ <;>
+      split_ifs <;> row_omega
+
+/-- The elimination of a vertex in the middle of the last row. -/
+private theorem row_middle (hr : 3 ≤ r) (hrB : r < B) {i : ℕ} (hi : i + 2 < a)
+    (h : DegreeBound (rowEnds a B r (i + 1)) (rowVertices a r (i + 1)) D) :
+    DegreeBound (rowEnds a B r i) (rowVertices a r i) (D + 1) := by
+  have hS : rowVertices a r i \ {(i + 1, r)} = rowVertices a r (i + 1) := by
+    ext ⟨x, y⟩
+    simp only [rowVertices, Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+      Prod.mk.injEq]
+    row_omega
+  have h1 : r - 1 < r := by omega
+  have h2 : ¬r - 1 + 1 < r := by omega
+  refine DegreeBound.elim (E' := rowEnds a B r (i + 1)) (v := (i + 1, r))
+    (a := (⟨i + 1, by omega⟩, ⟨r, hrB⟩, false)) (b := (⟨i, by omega⟩, ⟨r, hrB⟩, false))
+    (c := (⟨i + 1, by omega⟩, ⟨r - 1, by omega⟩, true)) (d := (⟨i + 1, by omega⟩, ⟨r, hrB⟩, true))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (hS ▸ h) ?_ ?_ ?_
+  · simp only [rowVertices, Set.mem_ofPred_eq]
+    row_omega
+  · simp
+  · simp
+  · simp
+  · simp
+  · simp
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ hi <;>
+      simp only [rowEnds, Set.mem_ofPred_eq, Prod.mk.injEq, Fin.mk.injEq, ite_true,
+        Bool.false_eq_true, ite_false, and_true, and_false, reduceCtorEq] at hi ⊢ <;>
+      split_ifs at hi <;> row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false, h1, h2, lt_irrefl] at hw hne ⊢
+    split_ifs <;> row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq,
+      Bool.false_eq_true, ite_false, lt_irrefl] at hw hne ⊢
+    row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      ite_false, h1, h2, lt_irrefl] at hw hne ⊢
+    split_ifs <;> row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ h3 h4 h5 h6 ⟨u, w⟩ hw hne hi <;>
+      simp only [rowVertices, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq,
+        Fin.mk.injEq, ite_true, Bool.false_eq_true, ite_false, and_true, and_false,
+        reduceCtorEq, not_false_eq_true] at h3 h4 h5 h6 hw hne hi ⊢ <;>
+      split_ifs at hi ⊢ <;> row_omega
+
+/-- The elimination of the last vertex of the last row. -/
+private theorem row_last (ha : 3 ≤ a) (hr : 3 ≤ r) (hrB : r < B)
+    (h : DegreeBound (torusEnds a B r) (torusVertices a r) D) :
+    DegreeBound (rowEnds a B r (a - 2)) (rowVertices a r (a - 2)) (D + 1) := by
+  have hS : rowVertices a r (a - 2) \ {(a - 1, r)} = torusVertices a r := by
+    ext ⟨x, y⟩
+    simp only [rowVertices, torusVertices, Set.mem_sdiff, Set.mem_ofPred_eq,
+      Set.mem_singleton_iff, Prod.mk.injEq]
+    row_omega
+  have h1 : r - 1 < r := by omega
+  have h2 : ¬r - 1 + 1 < r := by omega
+  refine DegreeBound.elim (E' := torusEnds a B r) (v := (a - 1, r))
+    (a := (⟨0, by omega⟩, ⟨r - 1, by omega⟩, true)) (b := (⟨a - 2, by omega⟩, ⟨r, hrB⟩, false))
+    (c := (⟨a - 1, by omega⟩, ⟨r - 1, by omega⟩, true)) (d := (⟨a - 1, by omega⟩, ⟨r, hrB⟩, true))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (hS ▸ h) ?_ ?_ ?_
+  · simp only [rowVertices, Set.mem_ofPred_eq]
+    row_omega
+  · simp
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · simp
+  · simp
+  · simp only [ne_eq, Prod.mk.injEq, Fin.mk.injEq, not_and]
+    row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ hi <;>
+      simp only [rowEnds, Set.mem_ofPred_eq, Prod.mk.injEq, Fin.mk.injEq, ite_true,
+        Bool.false_eq_true, ite_false, and_true, and_false, reduceCtorEq] at hi ⊢ <;>
+      split_ifs at hi <;> row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false, h1, h2, lt_irrefl] at hw hne ⊢
+    split_ifs <;> row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, torusEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      Bool.false_eq_true, ite_false, h1, h2, lt_irrefl] at hw hne ⊢
+    row_omega
+  · rintro ⟨u, w⟩ hw hne
+    simp only [rowVertices, rowEnds, torusEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq, ite_true,
+      ite_false, h1, h2, lt_irrefl] at hw hne ⊢
+    split_ifs <;> row_omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, _ | _⟩ h3 h4 h5 h6 ⟨u, w⟩ hw hne hi <;>
+      simp only [rowVertices, rowEnds, torusEnds, Set.mem_ofPred_eq, ne_eq, Prod.mk.injEq,
+        Fin.mk.injEq, ite_true, Bool.false_eq_true, ite_false, and_true, and_false,
+        reduceCtorEq, not_false_eq_true] at h3 h4 h5 h6 hw hne hi ⊢ <;>
+      split_ifs at hi <;> row_omega
+
+/-- **The elimination of a row of the torus** costs one degree for every vertex. -/
+theorem degreeBound_torus_succ (ha : 3 ≤ a) (hr : 3 ≤ r) (hrB : r < B)
+    (h : DegreeBound (torusEnds a B r) (torusVertices a r) D) :
+    DegreeBound (torusEnds a B (r + 1)) (torusVertices a (r + 1)) (D + a) := by
+  have h1 (k : ℕ) : ∀ i, i + k + 2 = a →
+      DegreeBound (rowEnds a B r i) (rowVertices a r i) (D + 1 + k) := by
+    induction k with
+    | zero =>
+      intro i hi
+      rw [show i = a - 2 by omega]
+      exact row_last ha hr hrB h
+    | succ k ih =>
+      intro i hi
+      exact row_middle hr hrB (by omega) (ih (i + 1) (by omega))
+  have h2 := row_first ha hr hrB (h1 (a - 2) 0 (by omega))
+  rwa [show D + 1 + (a - 2) + 1 = D + a by omega] at h2
+
+end Row
+
+/-- **The bound for the `3 × 3` torus**, by the certificate. -/
+theorem degreeBound_torus_three (B : ℕ) :
+    DegreeBound (torusEnds 3 B 3) (torusVertices 3 3) 8 := by
+  have h := DegreeCert.degreeBound_of_check c166 511 torusThree 8 check_torusThree
+  refine h.transport (fun v ↦ 3 * v.2 + v.1)
+    (fun e ↦ if (e.2.1 : ℕ) < 3 then
+      some (2 * (3 * (e.2.1 : ℕ) + e.1) + if e.2.2 then 1 else 0) else none) ?_ ?_ ?_ ?_
+  · rintro ⟨x, y, d⟩ ⟨x', y', d'⟩ k h1 h2
+    dsimp only at h1 h2
+    split_ifs at h1 h2 <;> simp only [Option.some.injEq] at h1 h2 <;>
+      simp only [Prod.mk.injEq, Fin.ext_iff] <;> simp_all <;> omega
+  · intro v hv
+    have hv : v < 9 := by
+      by_contra hc
+      have h1 : Nat.testBit 511 v = true := hv
+      have h2 : 511 < 2 ^ v := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right two_pos
+        (not_lt.mp hc))
+      rw [Nat.testBit_lt_two_pow h2] at h1
+      exact Bool.false_ne_true h1
+    refine ⟨(v % 3, v / 3), ?_, ?_⟩
+    · simp only [torusVertices, Set.mem_ofPred_eq]
+      omega
+    · dsimp only
+      omega
+  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, d⟩ k hk ⟨u, w⟩ ⟨hu, hw⟩ he
+    dsimp only at hk hu hw
+    have h1 : y < 3 := he.1
+    rw [ite_eq_left h1] at hk
+    obtain rfl := Option.some.inj hk
+    -- a finite verification
+    have key : ∀ (x y : Fin 3) (d : Bool) (u w : Fin 3), ((u.val = x ∧ w.val = y) ∨
+        if d then u.val = x ∧ ((w.val = y + 1 ∧ w.val < 3) ∨ (w.val = 0 ∧ (y : ℕ) + 1 = 3))
+          else w.val = y ∧ ((u.val = x + 1 ∧ u.val < 3) ∨ (u.val = 0 ∧ (x : ℕ) + 1 = 3))) →
+        (torusThree.getD (2 * (3 * (y : ℕ) + x) + if d then 1 else 0) 0).testBit
+          (3 * (w : ℕ) + u) = true := by
+      decide
+    exact key ⟨x, hx⟩ ⟨y, h1⟩ d ⟨u, hu⟩ ⟨w, hw⟩ he.2
+  · rintro ⟨x, y, d⟩ hk
+    dsimp only at hk
+    split_ifs at hk with h1
+    rintro v ⟨hv, -⟩
+    exact absurd hv.1 h1
+
+/-- **The degree bound for the `a × b` torus** with `a, b ≥ 3`: a nonzero polynomial in the
+variables of the edges that vanishes whenever the four variables at a vertex are equal, for every
+vertex, has degree at least `a b - 1`. -/
+theorem degreeBound_torus {a b B : ℕ} (ha : 3 ≤ a) (hb : 3 ≤ b) (hB : b ≤ B) :
+    DegreeBound (torusEnds a B b) (torusVertices a b) (a * b - 1) := by
+  -- it is enough to consider three rows
+  have key {a B : ℕ} (ha : 3 ≤ a) (h3 : DegreeBound (torusEnds a B 3) (torusVertices a 3)
+      (a * 3 - 1)) (k : ℕ) (hk : k + 3 ≤ B) :
+      DegreeBound (torusEnds a B (k + 3)) (torusVertices a (k + 3)) (a * (k + 3) - 1) := by
+    induction k with
+    | zero => exact h3
+    | succ k ih =>
+      have h1 := degreeBound_torus_succ ha (by omega) (by omega) (ih (by omega))
+      have h2 : a * (k + 3) - 1 + a = a * (k + 1 + 3) - 1 := by
+        have : 1 ≤ a * (k + 3) := Nat.one_le_iff_ne_zero.mpr (by positivity)
+        rw [show a * (k + 1 + 3) = a * (k + 3) + a by ring]
+        omega
+      rw [h2] at h1
+      exact h1
+  have h3 : DegreeBound (torusEnds a B 3) (torusVertices a 3) (a * 3 - 1) := by
+    -- exchange the two directions
+    have h1 := key (a := 3) (B := a) le_rfl (degreeBound_torus_three a) (a - 3) (by omega)
+    rw [show a - 3 + 3 = a by omega, mul_comm] at h1
+    refine h1.transport Prod.swap (fun e ↦ if h : (e.2.1 : ℕ) < 3 then
+      some (⟨e.2.1, h⟩, e.1, !e.2.2) else none) ?_ ?_ ?_ ?_
+    · rintro ⟨x, y, d⟩ ⟨x', y', d'⟩ k h1 h2
+      dsimp only at h1 h2
+      split_ifs at h1 h2
+      have h3 := h1.trans h2.symm
+      simp only [Option.some.injEq, Prod.mk.injEq, Fin.mk.injEq] at h3
+      simp only [Prod.mk.injEq, Fin.ext_iff]
+      exact ⟨congrArg Fin.val h3.2.1, h3.1, by simpa using h3.2.2⟩
+    · rintro ⟨u, w⟩ ⟨hu, hw⟩
+      exact ⟨(w, u), ⟨hw, hu⟩, rfl⟩
+    · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩, d⟩ k hk ⟨u, w⟩ hv he
+      dsimp only at hk
+      split_ifs at hk with h1
+      obtain rfl := Option.some.inj hk
+      cases d <;> simp only [torusEnds, torusVertices, Set.mem_ofPred_eq, Prod.swap, ite_true,
+        Bool.false_eq_true, ite_false, Bool.not_true, Bool.not_false] at he hv ⊢ <;> omega
+    · rintro ⟨x, y, d⟩ hk
+      dsimp only at hk
+      split_ifs at hk with h1
+      rintro v ⟨hv, -⟩
+      exact absurd hv.1 h1
+  have h4 := key ha h3 (b - 3) (by omega)
+  rwa [show b - 3 + 3 = b by omega] at h4
+
 end ManyBody
