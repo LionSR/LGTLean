@@ -144,15 +144,6 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus_of_isFer
   exact H hL h hF r hΨ (hb.norm_cut_electric_fermions_torus_sq_le hT hTh ha₀ hB hΔ hL hℓ h hper
     hF hτ r hχ0 hχ hΨ)
 
-/-- The fermions with the colours `n` are canonical fermions, on every lattice. -/
-theorem isFermionMatter_fock_lattice {G : Type*} [Group G] {n : Type*} [Fintype n]
-    [LinearOrder n] {D : G →* Matrix n n ℂ} {V : Type*} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
-    IsFermionMatter (FermionFock.basis n) (fun _ : V ↦ FermionFock.matter D)
-      (fun _ ↦ FermionFock.parity) fun _ (s : Finset n) ↦ (-1) ^ s.card := by
-  have h := isFermionMatter_fock (L := 0) hU
-  exact ⟨fun _ ↦ h.string 0, fun _ ↦ h.car 0, fun _ ↦ h.isAdjoint_string 0,
-    fun _ ↦ h.string_apply 0, fun _ ↦ h.unitary 0⟩
-
 end MatterLattice
 
 open RepFunctions CompactQED GaugeSystem MatterLattice MatterSites

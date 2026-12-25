@@ -3,21 +3,21 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.FermionLatticePlanar
-import LGTLean.Examples.OpenSquarePlaced
-import LGTLean.Examples.SpecialUnitaryLightFermions
+import LGTLean.Examples.OpenSquarePlane
+import LGTLean.Examples.PlacedFermionAreaLaw
+import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
 
 /-!
-# `SU(N)`, `N` even, with fermions of any mass on the open square
+# `SU(N)` with fermions of any mass on the open square
 
-The area law of `LGTLean/Examples/SpecialUnitaryLightFermions.lean` for the Kogut–Susskind
-Hamiltonian of `SU(N)` with `N` even,
+The area law of `LGTLean/Examples/SpecialUnitaryLightFermionAreaLaw.lean` for the Kogut–Susskind
+Hamiltonian of `SU(N)`, `N ≥ 2`, `SU(3)` included,
 
 `H = (g²/2) Σ_e E_e² + Σ_v m_v ψ†_v ψ_v - (1/(2 g²)) Σ_p (tr U_p + h.c.)
   + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`,
 
-on the open `L × L` square with all links between neighbours (`LGT.hypercubicOpen L 2`), at any
-`g ≠ 0`, with any bounded masses `m_v` and hopping amplitudes `t_e`
+on the open `L × L` square with all links between neighbours (`LGT.hypercubicOpen L 2`), `L ≥ 2`,
+at any `g ≠ 0`, with any bounded masses `m_v` and hopping amplitudes `t_e`
 (`LGT.YangMills.exists_lightFermions_areaLaw_openSquare`).
 
 **Massless fermions.** On the lattice `LGT.PlanarLinks.squareLinks` the last corner has no link, the
@@ -27,8 +27,9 @@ mass `m` of the corner. On the lattice used here every vertex has a link if `L �
 not apply. **Nothing is said about whether a gap exists for `m = 0`**: the gap on the
 gauge-invariant states and the bound of the electric energy are hypotheses on the ground state.
 
-**Odd `N`** is not covered here: `SU(N)` then has no element that acts as the parity of the
-fermions.
+*Proof.* This is the case of `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_isPlaneGraph`,
+which has no condition on the group, in which the lattice is its own graph of positions
+(`LGT.YangMills.MatterLattice.isPlaneGraph_hypercubicOpen`).
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -58,11 +59,20 @@ theorem MatterLattice.isBoundedLatticeMatter_fock {G : Type*} [Group G] {n : Typ
   exact ⟨h0, h1, hβ, ht, fun v ↦ (h2 v).mass_le 0, fun v ↦ (h2 v).unitary 0,
     fun v ↦ (h2 v).mass_invariant 0⟩
 
-/-- **The area law for `SU(N)`, `N` even, with fermions of any mass on the open square.** Let `n` be
-the set of colours, `N = |n|` even and at least two, `g ≠ 0`, let `t₀` and `m₁` be bounds of the
+/-- The fermions with the colours `n` are canonical fermions, on every lattice. -/
+theorem MatterLattice.isFermionMatter_fock_lattice {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {V : Type*} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) :
+    IsFermionMatter (FermionFock.basis n) (fun _ : V ↦ FermionFock.matter D)
+      (fun _ ↦ FermionFock.parity) fun _ (s : Finset n) ↦ (-1) ^ s.card := by
+  have h := isFermionMatter_fock (L := 0) hU
+  exact ⟨fun _ ↦ h.string 0, fun _ ↦ h.car 0, fun _ ↦ h.isAdjoint_string 0,
+    fun _ ↦ h.string_apply 0, fun _ ↦ h.unitary 0⟩
+
+/-- **The area law for `SU(N)` with fermions of any mass on the open square, for every `N ≥ 2`.** Let
+`n` be the set of colours, `N = |n|`, `g ≠ 0`, let `t₀` and `m₁` be bounds of the
 hopping amplitudes and of the masses, `Δ > 0` and `ε` any number. There are an orthonormal basis `b`
 of the states of a link, of eigenvectors of the electric energy, and `C ≥ 0` with the following
-property, for every `L ≥ 1`, all `|t_e| ≤ t₀` and `|m_v| ≤ m₁`, **zero masses included**, and every
+property, for every `L ≥ 2`, all `|t_e| ≤ t₀` and `|m_v| ≤ m₁`, **zero masses included**, and every
 order `r` of the vertices of the open `L × L` square with all links between neighbours. Let `Ψ` be a
 normalized eigenvector of
 
@@ -78,16 +88,16 @@ Then for every set `A` of vertices the entropy of the fermions at the vertices i
 links that begin there is at most `C |∂A|`.
 
 **Both properties of `Ψ` are hypotheses.** There is no condition on the size of `g`, `t₀` or
-`m₁`. -/
+`m₁`, and none on `N`. -/
 theorem exists_lightFermions_areaLaw_openSquare {n : Type*} [Fintype n] [LinearOrder n]
-    [Nontrivial n] (hn : Even (Fintype.card n)) (μ : Measure (specialUnitaryGroup n ℂ))
+    [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g Δ : ℝ} (t₀ m₁ ε : ℝ) (hg : g ≠ 0) (hΔ : 0 < Δ) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
       (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
-      ∀ {L : ℕ} [NeZero L] {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
+      ∀ {L : ℕ}, 2 ≤ L → ∀ {t : HypercubicOpenLink L 2 → ℂ} {m : (Fin 2 → Fin L) → ℝ},
         (∀ e, ‖t e‖ ≤ t₀) → (∀ v, |m v| ≤ m₁) →
         ∀ (r : (Fin 2 → Fin L) ↪ ℕ)
           {Ψ : ConfigL2 (HypercubicOpenLink L 2 ⊕ (Fin 2 → Fin L)) (κ × Finset n)} {E₀ : ℝ},
@@ -109,19 +119,20 @@ theorem exists_lightFermions_areaLaw_openSquare {n : Type*} [Fintype n] [LinearO
             (Finset.univ.filter fun v ↦ openVertexPos v ∈ A) ≤
               ENNReal.ofReal (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card)
                 := by
-  obtain ⟨z, hz, hz2, hDz⟩ := exists_parity_specialUnitary hn
   have hg2 : 0 < g ^ 2 / 2 := by positivity
   have hB : 0 ≤ max (1 / (2 * g ^ 2)) t₀ := le_max_of_le_left (by positivity)
-  obtain ⟨κ, b, ev, o, s, hb, hs⟩ := exists_isLinkBasis_parity μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT hTh (hasLinkGap_specialUnitary hT) hz2
-  obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_of_placed hT hTh (FermionFock.basis n) ∅ hs 3 4
-    (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
-  refine ⟨κ, b, ev, o, hb, C, hC, fun {L _ t m} ht hm r Ψ E₀ hΨ hε A ↦ ?_⟩
+  obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
+    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
+  obtain ⟨C, hC, H⟩ := hb.exists_fermionEntropy_le_of_isPlaneGraph hT hTh (FermionFock.basis n) ∅
+    3 4 2 (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
+  refine ⟨κ, b, ev, o, hb, C, hC, fun {L} hL {t m} ht hm r Ψ E₀ hΨ hε A ↦ ?_⟩
+  have _ : NeZero L := ⟨by omega⟩
   exact H (preconnected_rectangularDomain L) isPlacedLattice_hypercubicOpen
+    (isPlaneGraph_hypercubicOpen hL)
     (isBoundedLatticeMatter_fock specialUnitaryHom_mem_unitaryGroup (fun _ ↦ le_rfl)
       (fun _ ↦ le_rfl) (fun _ ↦ (norm_magnetic_coupling g).trans_le (le_max_left _ _))
       (fun e ↦ (ht e).trans (le_max_right _ _)) hm)
-    (isFermionic_fock hz hz2 hDz) (fun _ S ↦ FermionFock.involute_basis S) r hΨ hε A
+    (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) r hΨ hε A
 
 end YangMills
 

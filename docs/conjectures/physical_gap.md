@@ -186,8 +186,8 @@ The number of states of a site with height at most `M` has to be at most `C e^(a
 **The open square with all links.** On the lattice `hypercubicOpen L 2`, the open `L × L` square with exactly the links between nearest neighbours, every vertex has a link if `L ≥ 2`, and the argument of the corner does not apply. Proved in Lean:
 
 - `LGT.YangMills.MatterLattice.isPlacedLattice_hypercubicOpen` (`Examples/OpenSquarePlaced.lean`): the lattice satisfies the conditions of the area laws for placed lattices.
-- `LGT.YangMills.exists_lightFermions_areaLaw_openSquare` (`Examples/OpenSquareLightFermions.lean`): the area law for `SU(N)` with `N` even, any `g ≠ 0` and any bounded masses, zero included, from the gap on the gauge-invariant states and `P(E_e² > ε) ≤ 1/4`. Both are hypotheses; that a gap exists for zero masses is not claimed.
-- `LGT.YangMills.MatterSites.isFilledBy_hypercubicOpen` (`Examples/OpenSquareFilled.lean`): every closed set of links is a sum of plaquettes modulo two, which the auxiliary `ℤ₂` field of the case without a parity element needs. The general theorem below covers this lattice; the corollary for odd `N` is not yet written out.
+- `LGT.YangMills.exists_lightFermions_areaLaw_openSquare` (`Examples/OpenSquareLightFermions.lean`): the area law for `SU(N)` with every `N ≥ 2`, `SU(3)` included, `L ≥ 2`, any `g ≠ 0` and any bounded masses, zero included, from the gap on the gauge-invariant states and `P(E_e² > ε) ≤ 1/4`. Both are hypotheses; that a gap exists for zero masses is not claimed.
+- `LGT.YangMills.MatterSites.isFilledBy_hypercubicOpen` (`Examples/OpenSquareFilled.lean`): every closed set of links is a sum of plaquettes modulo two, which the auxiliary `ℤ₂` field of the general theorem below needs. The area law above is a case of that theorem, with the lattice as its own graph of positions (`isPlaneGraph_hypercubicOpen`).
 
 There is no condition of strong coupling or heavy fermions; the two properties of `Ψ` are hypotheses, and for light fermions we know of no coupling at which they are proved.
 
