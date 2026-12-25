@@ -34,8 +34,10 @@ link variable has no matrix element from `z₀` to `z₀`.
 `x` and `y` in the order of the vertices. If the order goes through the copies one after the other
 (`LGT.Lattice.IsCopiesOrder`), these vertices belong to the copy of `x` and `y`, so that the hopping
 term acts on this copy as the hopping term of `Λ₁`
-(`LGT.GaugeSystem.intertwines_fermionHopping`). The energy does not depend on the order
-(`LGT.GaugeSystem.groundEnergyOn_interactionOp_eq_of_order`), so that this is no restriction.
+((`LGT.GaugeSystem.intertwines_fermionHopping`). Such an order exists
+(`LGT.Lattice.exists_isCopiesOrder`), and the energy does not depend on the order
+(`LGT.GaugeSystem.groundEnergyOn_interactionOp_eq_of_order`), so that the bounds hold for every
+order.
 
 The bounds are the library's own.
 
@@ -50,6 +52,7 @@ The bounds are the library's own.
 * `LGT.GaugeSystem.intertwines_wilsonLoop`, `LGT.GaugeSystem.intertwines_fermionHopping` — Wilson
   loops and hopping terms of a copy.
 * `LGT.GaugeSystem.basisInner_interactionOp_eq_zero` — the terms on a link with the label `z₀`.
+* `LGT.Lattice.exists_isCopiesOrder` — an order that goes through the copies.
 * `LGT.GaugeSystem.groundEnergyOn_interactionOp_le_card_mul`,
   `LGT.GaugeSystem.card_mul_sub_le_groundEnergyOn_interactionOp` — **the ground state energy of a
   lattice made of copies**.
@@ -119,6 +122,54 @@ given order on every copy, and no other vertex is between two vertices of a copy
 structure IsCopiesOrder [LT V] [LT V₁] (fV : ι × V₁ → V) : Prop where
   lt_iff : ∀ i v v', fV (i, v) < fV (i, v') ↔ v < v'
   exists_of_lt : ∀ i v v' w, fV (i, v) < w → w < fV (i, v') → ∃ v'', fV (i, v'') = w
+
+/-- **There is an order of the vertices that goes through the copies one after the other**: first
+all copies, each in its order, then the other vertices. -/
+theorem exists_isCopiesOrder [Finite ι] [Finite V] [LinearOrder V₁] {fV : ι × V₁ → V}
+    (hV : Function.Injective fV) :
+    ∃ o : LinearOrder V, @IsCopiesOrder ι V V₁ o.toLT _ fV := by
+  classical
+  obtain ⟨N, ⟨g⟩⟩ := Finite.exists_equiv_fin ι
+  obtain ⟨N', ⟨g'⟩⟩ := Finite.exists_equiv_fin V
+  let f : V → ℕ ×ₗ WithBot V₁ := fun w ↦ if h : ∃ q, fV q = w then
+    toLex ((g h.choose.1 : ℕ), ((h.choose.2 : V₁) : WithBot V₁)) else toLex (N + g' w, ⊥)
+  have h1 : ∀ i v, f (fV (i, v)) = toLex ((g i : ℕ), (v : WithBot V₁)) := fun i v ↦ by
+    have h : ∃ q, fV q = fV (i, v) := ⟨_, rfl⟩
+    have h2 : h.choose = (i, v) := hV h.choose_spec
+    change dite _ _ _ = _
+    rw [dite_eq_left h, h2]
+  have h2 : ∀ w, (∀ q, fV q ≠ w) → f w = toLex (N + g' w, ⊥) := fun w hw ↦
+    dite_eq_right fun h ↦ hw _ h.choose_spec
+  have hf : Function.Injective f := fun w w' h ↦ by
+    by_cases hw : ∃ q, fV q = w <;> by_cases hw' : ∃ q, fV q = w'
+    · obtain ⟨⟨i, v⟩, rfl⟩ := hw
+      obtain ⟨⟨i', v'⟩, rfl⟩ := hw'
+      rw [h1, h1, toLex_inj, Prod.mk.injEq, WithBot.coe_inj] at h
+      rw [g.injective (Fin.ext h.1), h.2]
+    · obtain ⟨⟨i, v⟩, rfl⟩ := hw
+      rw [h1, h2 w' fun q hq ↦ hw' ⟨q, hq⟩, toLex_inj, Prod.mk.injEq] at h
+      exact absurd h.2 WithBot.coe_ne_bot
+    · obtain ⟨⟨i, v⟩, rfl⟩ := hw'
+      rw [h1, h2 w fun q hq ↦ hw ⟨q, hq⟩, toLex_inj, Prod.mk.injEq] at h
+      exact absurd h.2.symm WithBot.coe_ne_bot
+    · rw [h2 w fun q hq ↦ hw ⟨q, hq⟩, h2 w' fun q hq ↦ hw' ⟨q, hq⟩, toLex_inj, Prod.mk.injEq] at h
+      exact g'.injective (Fin.ext (by omega))
+  let o : LinearOrder V := LinearOrder.lift' f hf
+  refine ⟨o, ⟨fun i v v' ↦ ?_, fun i v v' w h3 h4 ↦ ?_⟩⟩
+  · change f (fV (i, v)) < f (fV (i, v')) ↔ _
+    rw [h1, h1, Prod.Lex.toLex_lt_toLex]
+    simp
+  · change f (fV (i, v)) < f w at h3
+    change f w < f (fV (i, v')) at h4
+    by_cases hw : ∃ q, fV q = w
+    · obtain ⟨⟨i', v''⟩, rfl⟩ := hw
+      rw [h1, h1, Prod.Lex.toLex_lt_toLex] at h3 h4
+      have h5 : g i' = g i := by
+        rcases h3 with h3 | h3 <;> rcases h4 with h4 | h4 <;> ext <;> simp only at h3 h4 <;> omega
+      exact ⟨v'', by rw [g.injective h5]⟩
+    · rw [h1, h2 w fun q hq ↦ hw ⟨q, hq⟩, Prod.Lex.toLex_lt_toLex] at h4
+      have h5 := (g i).2
+      rcases h4 with h4 | h4 <;> simp only at h4 <;> omega
 
 end Lattice
 
@@ -479,10 +530,12 @@ variable [Fintype ι] [Fintype E] [Fintype P] [Fintype E₁] [Fintype P₁]
 
 include hadj hadjτ hψ hinv hJ hc
 
-/-- **The energy of a lattice made of copies is at most the sum of the energies of the copies.** The
-label `z₀` of a link and the label `y₀` of a vertex cost no energy `d`, and the link variable has no
-matrix element between states in which the link has the label `z₀`. -/
-theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (y₀ : Y)
+omit [DecidableEq ι] in
+/-- The energy of a lattice made of copies is at most the sum of the energies of the copies, for an
+order of the vertices that goes through the copies one after the other. The label `z₀` of a link and
+the label `y₀` of a vertex cost no energy `d`, and the link variable has no matrix element between
+states in which the link has the label `z₀`. -/
+theorem groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder [DecidableEq Z] {z₀ : Z} (y₀ : Y)
     (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z')
     (hU0 : ∀ e i j, indexUnit b e z₀ z₀ * S.U e i j * indexUnit b e z₀ z₀ = 0)
     (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hd0 : ∀ x, d₀ ≤ d x)
@@ -541,10 +594,13 @@ theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (y�
     exact (Fintype.sum_of_injective _ (copyTerm_injective hκ.injective hΛ.injective_link) _ _ h1
       fun _ ↦ rfl).symm
 
-/-- **The energy of a lattice made of copies is at least the sum of the energies of the copies**
-minus the norms of the terms that belong to no copy, and minus the energy `C₀` by which `d` is below
-the sum of the energies `d₁` of the copies. -/
-theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hd0 : ∀ x, d₀ ≤ d₁ x)
+omit [DecidableEq ι] in
+/-- The energy of a lattice made of copies is at least the sum of the energies of the copies, for
+an order of the vertices that goes through the copies one after the other, minus the norms of the
+terms that belong to no copy, and minus the energy `C₀` by which `d` is below the sum of the
+energies `d₁` of the copies. -/
+theorem card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder {C₀ : ℝ}
+    (hd0 : ∀ x, d₀ ≤ d₁ x)
     (hd : ∀ x : (V → Y) × (E → Z),
       ∑ i, d₁ (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ≤ d x + C₀)
     (hadj₁ : ∀ e i j, IsAdjoint b₁ (S₁.Urev e i j) (S₁.U e j i))
@@ -607,6 +663,57 @@ theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hd0 : ∀ x, 
   rw [h4] at h3
   rw [add_mul]
   linarith
+
+omit hO
+
+omit [DecidableEq ι] in
+/-- **The energy of a lattice made of copies is at most the sum of the energies of the copies.** The
+label `z₀` of a link and the label `y₀` of a vertex cost no energy `d`, and the link variable has no
+matrix element between states in which the link has the label `z₀`. -/
+theorem groundEnergyOn_interactionOp_le_card_mul [DecidableEq Z] {z₀ : Z} (y₀ : Y)
+    (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z')
+    (hU0 : ∀ e i j, indexUnit b e z₀ z₀ * S.U e i j * indexUnit b e z₀ z₀ = 0)
+    (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hd0 : ∀ x, d₀ ≤ d x)
+    (hd : ∀ x : (V → Y) × (E → Z), (∀ v ∉ Set.range fV, x.1 v = y₀) →
+      (∀ e ∉ Set.range fE, x.2 e = z₀) →
+        d x ≤ ∑ i, d₁ (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))))
+    (hT : ∀ x : (V → Y) × (E → Z), (∀ v ∉ Set.range fV, x.1 v = y₀) →
+      (∀ e ∉ Set.range fE, x.2 e = z₀) →
+        (∀ i, (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ∈ T₁) → x ∈ T)
+    (hT₁ : T₁.Nonempty) :
+    groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp (fun _ ↦ τ) plaq β t k) T ≤
+      Fintype.card ι * groundEnergyOn b₁
+        (diagOp b₁ d₁ + ∑ k, S₁.interactionOp (fun _ ↦ τ) plaq₁ β₁ t₁ k) T₁ := by
+  have h := groundEnergyOn_interactionOp_eq_of_order (plaq := plaq) (β := β) (t := t) hS hτ hε hJ
+    ‹LinearOrder V›
+  obtain ⟨o, hO⟩ := Lattice.exists_isCopiesOrder hΛ.injective_vertex
+  rw [h o]
+  exact groundEnergyOn_interactionOp_le_card_mul_of_isCopiesOrder hS hS₁ hτ hε hΛ hO hκ hβ ht hadj
+    hadjτ hψ hinv hJ hc y₀ hunit hU0 hp hd0 hd hT hT₁
+
+omit [DecidableEq ι] in
+/-- **The energy of a lattice made of copies is at least the sum of the energies of the copies**
+minus the norms of the terms that belong to no copy, and minus the energy `C₀` by which `d` is below
+the sum of the energies `d₁` of the copies. -/
+theorem card_mul_sub_le_groundEnergyOn_interactionOp {C₀ : ℝ} (hd0 : ∀ x, d₀ ≤ d₁ x)
+    (hd : ∀ x : (V → Y) × (E → Z),
+      ∑ i, d₁ (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ≤ d x + C₀)
+    (hadj₁ : ∀ e i j, IsAdjoint b₁ (S₁.Urev e i j) (S₁.U e j i))
+    (hadjτ₁ : ∀ v, IsAdjoint b₁ (S₁.matterEmb v τ) (S₁.matterEmb v τ))
+    (hψ₁ : ∀ v a, IsAdjoint b₁ (S₁.creation v a) (S₁.annihilation v a))
+    (hT : ∀ x ∈ T, ∀ i, (fun v ↦ x.1 (fV (i, v)), fun e ↦ x.2 (fE (i, e))) ∈ T₁)
+    (hT₀ : T.Nonempty) (hT₁ : T₁.Nonempty) :
+    Fintype.card ι * groundEnergyOn b₁
+        (diagOp b₁ d₁ + ∑ k, S₁.interactionOp (fun _ ↦ τ) plaq₁ β₁ t₁ k) T₁ -
+      (C₀ + (2 * Fintype.card n * (∑ p, ‖β p‖ - Fintype.card ι * ∑ p, ‖β₁ p‖) +
+        2 * Fintype.card n ^ 2 * (∑ e, ‖t e‖ - Fintype.card ι * ∑ e, ‖t₁ e‖))) ≤
+      groundEnergyOn b (diagOp b d + ∑ k, S.interactionOp (fun _ ↦ τ) plaq β t k) T := by
+  have h := groundEnergyOn_interactionOp_eq_of_order (plaq := plaq) (β := β) (t := t) hS hτ hε hJ
+    ‹LinearOrder V›
+  obtain ⟨o, hO⟩ := Lattice.exists_isCopiesOrder hΛ.injective_vertex
+  rw [h o]
+  exact card_mul_sub_le_groundEnergyOn_interactionOp_of_isCopiesOrder hS hS₁ hτ hε hΛ hO hκ hβ ht
+    hadj hadjτ hψ hinv hJ hc hd0 hd hadj₁ hadjτ₁ hψ₁ hT hT₀ hT₁
 
 end Energy
 
