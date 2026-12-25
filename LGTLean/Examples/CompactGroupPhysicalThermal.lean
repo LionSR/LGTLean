@@ -150,14 +150,19 @@ variable {V : Type uV} {E : Type uE} {P : Type*} [Fintype V] [DecidableEq V] [Fi
 
 omit [DecidableEq V] [DecidableEq E] in
 /-- The energy of the sites is that of the lattice if the idle factors are in their idle states. -/
-theorem sum_siteWeight_eq (hev0 : ev o = 0) {k : E ⊕ V → κ × m}
+theorem sum_siteWeight_eq (hev0 : ev o = 0) {Δ₀ : ℝ} {k : E ⊕ V → κ × m}
     (hk : ∀ s, idleValue o μ₀ s k = 1) :
-    ∑ s, siteWeight ev a a₀ 0 μ₀ M s (k s) = latticeEnergy ev a M k := by
+    ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = latticeEnergy ev a M k := by
   classical
   rw [Fintype.sum_sum_type, latticeEnergy]
   congr 1
   · refine sum_congr rfl fun e _ ↦ ?_
-    simp [siteWeight, electricWeight, matterWeight]
+    have h1 : (k (.inl e)).2 = μ₀ := by
+      by_contra h0
+      have h2 := hk (.inl e)
+      simp only [idleValue, Sum.elim_inl, h0, ite_false] at h2
+      norm_num at h2
+    simp [siteWeight, electricWeight, matterWeight, h1]
   · refine sum_congr rfl fun v _ ↦ ?_
     have h1 : (k (.inr v)).1 = o := by
       by_contra h0
@@ -604,7 +609,7 @@ theorem IsLinkBasis.exists_physicalThermalState [Finite m] (hb : IsLinkBasis μ 
       entropy_ne_top := h1.entropy_ne_top hu' hβ₀ hs2
       siteEntropy_add_le := fun A ↦ ?_ }⟩
   · by_cases hx : ∀ s, idleValue o μ₀ s x = 1
-    · rw [← sum_siteWeight_eq (a₀ := a₀) (a := a) (M := M) hb.ev_vacuum hx]
+    · rw [← sum_siteWeight_eq (a₀ := a₀) (Δ₀ := 0) (a := a) (M := M) hb.ev_vacuum hx]
       have h4 := h1.eigen k x
       push_cast at h4 ⊢
       exact h4

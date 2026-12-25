@@ -275,6 +275,7 @@ import LGTLean.Examples.TorusEveryGroup
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusFermionEnergy
+import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusUnitCell
