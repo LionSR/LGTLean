@@ -27,7 +27,7 @@ the charge, with the same behaviour under gauge transformations. This is a condi
 representation `R`: every irreducible part of `M` must occur in `M ⊗ W`. It holds for a charge in
 the representation of the fermions if the determinant of the representation is one
 (`LGTLean/Realization/FermionScreening.lean`). It fails if a central element of the group acts on
-`M` by a scalar and on `W` by a scalar `≠ 1`.
+`M` by a scalar and on `W` by a scalar `≠ 1` (`LGT.Matter.Screening.isEmpty_of_charge_eq_smul`).
 
 If all static charges of a lattice gauge theory are screened in this way, their energy is bounded by
 a constant that does not depend on the distances between them
@@ -55,6 +55,7 @@ variable, such as the functions on a compact group or on a finite group, the unb
 
 ## Main results
 
+* `LGT.Matter.Screening.isEmpty_of_charge_eq_smul` — charges that are not screened.
 * `LGT.GaugeSystem.minMaxValueOn_withStatic_le` — the energy of screened charges is bounded.
 -/
 
@@ -122,6 +123,34 @@ theorem isNeutral_neutral (m : Matter D (Module.End ℂ M)) (b : Module.Basis κ
     (neutral m b τ hw hR).IsNeutral where
   sign _ := rfl
   comp _ A := LinearMap.ext fun x ↦ by simp [neutral]
+
+/-- **A charge of another class under the centre is not screened**: if an element `z` of the group
+acts on the matter of the vertex by a scalar and on the charge by a scalar `ω ≠ 1`, there are no
+maps as in `LGT.Matter.Screening`. For `SU(N)` and matter of trivial `N`-ality this excludes every
+charge of nontrivial `N`-ality, such as a quark. -/
+theorem isEmpty_of_charge_eq_smul [Nontrivial M] {z : G} {χ ω : ℂ}
+    (hχ : ∀ x, (m.charge z : Module.End ℂ M) x = χ • x) (hω : ∀ w, R z w = ω • w) (hne : ω ≠ 1) :
+    IsEmpty (m.Screening b τ bW R) := by
+  refine ⟨fun S ↦ ?_⟩
+  obtain ⟨x, hx⟩ := exists_ne (0 : M)
+  have hχ0 : χ ≠ 0 := fun h ↦ hx <| by
+    have h1 := LinearMap.congr_fun (m.charge z).inv_mul x
+    rw [mul_apply_eq_comp, hχ, h, zero_smul, map_zero, one_apply_eq_self] at h1
+    exact h1.symm
+  have hS : ∀ i, S.map i x = 0 := fun i ↦ by
+    have h1 := LinearMap.congr_fun (S.equivariant i z) x
+    have h2 : ((m.withStatic R).charge z : Module.End ℂ (M ⊗[ℂ] W)) = (χ * ω) • LinearMap.id := by
+      refine TensorProduct.ext' fun u v ↦ ?_
+      rw [coe_charge_withStatic, TensorProduct.map_tmul, hχ, hω, TensorProduct.smul_tmul_smul]
+      rfl
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, h2, hχ, map_smul, LinearMap.smul_apply,
+      LinearMap.id_apply, ← sub_eq_zero, ← sub_smul, smul_eq_zero] at h1
+    refine h1.resolve_left fun h ↦ hne ?_
+    have h3 : χ * (ω - 1) = 0 := by linear_combination h
+    exact sub_eq_zero.1 ((mul_eq_zero.1 h3).resolve_left hχ0)
+  have h := S.sum_inner x x
+  simp only [hS, map_zero, Finset.sum_const_zero] at h
+  exact hx ((basisInner_self_eq_zero_iff b).1 h.symm)
 
 /-- `Σ_i ⟨(S_i ⊗ 1) x, (S_i ⊗ 1) y⟩ = ⟨x, y⟩`. -/
 theorem sum_basisInner_rTensor (S : m.Screening b τ bW R) {W' κ' : Type*} [AddCommGroup W']
@@ -292,6 +321,42 @@ variable [LinearOrder V] [Fintype V] [DecidableEq E] [Finite E] {Λ : Lattice V 
   {bW : ∀ v, Module.Basis (κW v) ℂ (W v)} {bL : ∀ e, Module.Basis (κL e) ℂ (ML e)}
   {τ : ∀ v, Module.End ℂ (MM v)} {R : ∀ v, G →* Module.End ℂ (W v)}
   (S : ∀ v, (matter v).Screening (bM v) (τ v) (bW v) (R v))
+
+section Energy
+
+variable {V E : Type*} [DecidableEq V] [DecidableEq E] {ML : E → Type*}
+  {MM : V → Type*} [∀ e, AddCommGroup (ML e)] [∀ e, Module ℂ (ML e)] [∀ v, AddCommGroup (MM v)]
+  [∀ v, Module ℂ (MM v)] {κM : V → Type*} {κL : E → Type*} [Finite V] [Finite E]
+  (Λ : Lattice V E) (link : ∀ e, GaugeLink D (Module.End ℂ (ML e)))
+  (matter : ∀ v, Matter D (Module.End ℂ (MM v))) (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
+  (bL : ∀ e, Module.Basis (κL e) ℂ (ML e)) (v : V) {A : Module.End ℂ (MM v)} {w : κM v → ℝ}
+  (hA : ∀ k, A (bM v k) = (w k : ℂ) • bM v k)
+
+include hA
+
+/-- An on-site energy is diagonal in the product basis. -/
+theorem matterEmb_productBasis (p : (∀ v, κM v) × (∀ e, κL e)) :
+    (tensor Λ link matter).matterEmb v A (productBasis bM bL p) =
+      (w (p.1 v) : ℂ) • productBasis bM bL p :=
+  (isFactorAction_matterEmb Λ link matter bM bL v).apply_of_eigen hA p
+
+/-- An on-site energy is bounded below by its lowest eigenvalue. -/
+theorem mul_le_re_matterEmb {l : ℝ} (hl : ∀ k, l ≤ w k)
+    (Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e)) :
+    l * (basisInner (productBasis bM bL) Ψ Ψ).re ≤
+      (basisInner (productBasis bM bL) Ψ ((tensor Λ link matter).matterEmb v A Ψ)).re :=
+  mul_le_re_basisInner_of_eigenbasis (matterEmb_productBasis Λ link matter bM bL v hA)
+    (fun _ ↦ hl _) Ψ
+
+/-- An on-site energy is bounded above by its highest eigenvalue. -/
+theorem re_matterEmb_le_mul {h : ℝ} (hh : ∀ k, w k ≤ h)
+    (Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] e, ML e)) :
+    (basisInner (productBasis bM bL) Ψ ((tensor Λ link matter).matterEmb v A Ψ)).re ≤
+      h * (basisInner (productBasis bM bL) Ψ Ψ).re :=
+  re_basisInner_le_mul_of_eigenbasis (matterEmb_productBasis Λ link matter bM bL v hA)
+    (fun _ ↦ hh _) Ψ
+
+end Energy
 
 /-- The map of the states for a choice of a map at every vertex. -/
 def screeningMap (ML : E → Type*) [∀ e, AddCommGroup (ML e)] [∀ e, Module ℂ (ML e)]
