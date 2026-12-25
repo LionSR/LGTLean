@@ -319,8 +319,11 @@ The gauge-invariant polynomial functions of the links of `SU(N)` and `U(N)` are 
 the Wilson loops of the fundamental representation (`LGT.LinkFunction.mem_loopAlgebra_iff`),
 and the gauge-invariant polynomials in the links and the electric fields of `SU(N)` those in the
 Wilson loops with insertions of electric fields
-(`LGT.commute_gaugeUnit_iff_mem_insertionAlgebra`). With `SU(2)` fermions, loops and strings do not suffice: the baryon is gauge invariant
-(`Models/SU2Lattice/Baryon.lean`).
+(`LGT.commute_gaugeUnit_iff_mem_insertionAlgebra`). With `SU(2)` fermions, loops and strings do
+not suffice: the baryon is gauge invariant (`Models/SU2Lattice/Baryon.lean`). With the junctions
+of `N` strings they generate, for `SU(N)`, the gauge-invariant polynomials in the links, the
+electric fields and the matter fields (`LGT.GaugeMatterFields.mem_stringAlgebra_iff`, for fermions
+`LGT.commute_gaugeUnit_fock_iff`).
 
 **Elimination of the gauge field and of the matter** (stages 2, 3). On the open
 chain the gauge field is eliminated exactly, `H ∘ W = W ∘ H_eff`, for any
@@ -373,13 +376,11 @@ for the eigenvalues and for the Hamiltonian as an operator (`Examples/ZNLimit*.l
 
 The notes marked open in `docs/paper-gaps/README.md`:
 
-- gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): the generation of the
-  polynomials in the links, the electric fields and the matter fields together, and, on
-  an infinite lattice, abelian groups with matter, finite groups and the representation basis
-  (pure abelian theories are done, `Realization/AbelianFluxInvariantOperators.lean`). For `SU(N)` the
-  two halves are proved: links and matter by loops, strings and junctions of `N` strings
-  (`Realization/MatterLoopAlgebra.lean`), links and electric fields by Wilson loops with
-  insertions of electric fields (`Realization/ElectricLoopAlgebra.lean`);
+- gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): on an infinite
+  lattice, abelian groups with matter, finite groups and the representation basis (pure abelian
+  theories are done, `Realization/AbelianFluxInvariantOperators.lean`, and so are the polynomials
+  in the links, the electric fields and the matter fields of `SU(N)`,
+  `Realization/GaugeMatterLoopAlgebra.lean`);
 - the digital plaquette step for an infinite compact group
   (`zfrc16_stator_plaquette.tex`), whose control starts in a state that is not a
   vector; this is outside the scope of the library.

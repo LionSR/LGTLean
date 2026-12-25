@@ -164,19 +164,22 @@ def rootField (q : ∀ x, Λ.Path (root Λ x) x) (f : F) :
     S.Line (root Λ (S.loc f)) (root Λ (S.loc f)) :=
   .insert f (q (S.loc f)) (.path (q (S.loc f)).reverse)
 
+theorem hol_reverse_mul_hol {x y : V} (p : Λ.Path x y) :
+    Matrix.of (S.hol p.reverse) * Matrix.of (S.hol p) = 1 := by
+  rw [← hol_append]
+  ext a b
+  have : (⟨fun g ↦ D ((p.reverse.append p).holonomy g) a b,
+      holonomy_mem_polynomialAlgebra _ a b⟩ : polynomialAlgebra D E) =
+      algebraMap ℂ _ ((1 : Matrix n n ℂ) a b) := by
+    refine Subtype.ext (funext fun g ↦ ?_)
+    simp [Lattice.Path.holonomy_append, Lattice.Path.holonomy_reverse]
+  rw [Matrix.of_apply, hol, this, S.link.commutes, Matrix.one_apply, Matrix.one_apply]
+  split_ifs <;> simp
+
 theorem el_eq_sum (q : ∀ x, Λ.Path (root Λ x) x) (f : F) (a b : n) :
     S.el f a b = ∑ d, ∑ c, S.hol (q (S.loc f)).reverse a c * (S.rootField q f).toMatrix c d *
       S.hol (q (S.loc f)) d b := by
-  have h : Matrix.of (S.hol (q (S.loc f)).reverse) * Matrix.of (S.hol (q (S.loc f))) = 1 := by
-    rw [← hol_append]
-    ext a b
-    have : (⟨fun g ↦ D (((q (S.loc f)).reverse.append (q (S.loc f))).holonomy g) a b,
-        holonomy_mem_polynomialAlgebra _ a b⟩ : polynomialAlgebra D E) =
-        algebraMap ℂ _ ((1 : Matrix n n ℂ) a b) := by
-      refine Subtype.ext (funext fun g ↦ ?_)
-      simp [Lattice.Path.holonomy_append, Lattice.Path.holonomy_reverse]
-    rw [Matrix.of_apply, hol, this, S.link.commutes, Matrix.one_apply, Matrix.one_apply]
-    split_ifs <;> simp
+  have h := S.hol_reverse_mul_hol (q (S.loc f))
   have h' : Matrix.of (S.el f) = Matrix.of (S.hol (q (S.loc f)).reverse) *
       (S.rootField q f).toMatrix * Matrix.of (S.hol (q (S.loc f))) := by
     simp only [rootField, Line.toMatrix, mul_assoc, h, mul_one]
@@ -200,6 +203,16 @@ def rootSpan (q : ∀ x, Λ.Path (root Λ x) x) (k : ℕ) : Submodule ℂ 𝓐 :
   Submodule.span ℂ {X | ∃ (p : polynomialAlgebra D E) (l : List (F × n × n)), l.length ≤ k ∧
     X = S.link p * S.rootWord q l}
 
+theorem link_mul_mem_rootSpan (q : ∀ x, Λ.Path (root Λ x) x) (p : polynomialAlgebra D E) {k : ℕ}
+    {X : 𝓐} (hX : X ∈ S.rootSpan q k) : S.link p * X ∈ S.rootSpan q k := by
+  induction hX using Submodule.span_induction with
+  | zero => rw [mul_zero]; exact zero_mem _
+  | add _ _ _ _ h h' => rw [mul_add]; exact add_mem h h'
+  | smul c _ _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ c h
+  | mem X hX =>
+    obtain ⟨p', l, hl, rfl⟩ := hX
+    exact Submodule.subset_span ⟨p * p', l, hl, by rw [map_mul, mul_assoc]⟩
+
 theorem filt_le_rootSpan (q : ∀ x, Λ.Path (root Λ x) x) (k : ℕ) :
     S.filt (k + 1) ≤ S.rootSpan q k ⊔ S.filt k := by
   have hlink : ∀ (p : polynomialAlgebra D E) {j : ℕ} {X : 𝓐}, X ∈ S.rootSpan q j ⊔ S.filt j →
@@ -207,15 +220,7 @@ theorem filt_le_rootSpan (q : ∀ x, Λ.Path (root Λ x) x) (k : ℕ) :
     intro p j X hX
     obtain ⟨Y, hY, Z, hZ, rfl⟩ := Submodule.mem_sup.mp hX
     rw [mul_add]
-    refine Submodule.add_mem_sup ?_ (S.link_mul_mem_filt p hZ)
-    clear hX hZ
-    induction hY using Submodule.span_induction with
-    | zero => rw [mul_zero]; exact zero_mem _
-    | add _ _ _ _ h h' => rw [mul_add]; exact add_mem h h'
-    | smul c _ _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ c h
-    | mem Y hY =>
-      obtain ⟨p', l, hl, rfl⟩ := hY
-      exact Submodule.subset_span ⟨p * p', l, hl, by rw [map_mul, mul_assoc]⟩
+    exact Submodule.add_mem_sup (S.link_mul_mem_rootSpan q p hY) (S.link_mul_mem_filt p hZ)
   have hword : ∀ l : List (F × n × n), (l.map fun t ↦ S.el t.1 t.2.1 t.2.2).prod ∈
       S.rootSpan q l.length ⊔ S.filt l.length := by
     intro l

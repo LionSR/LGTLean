@@ -212,6 +212,9 @@ import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.GaugeMatterAlgebra
+import LGTLean.Realization.GaugeMatterContraction
+import LGTLean.Realization.GaugeMatterLoopAlgebra
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
@@ -254,9 +257,9 @@ import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpecialUnitaryElectricField
 import LGTLean.Realization.SpecialUnitaryGroup
+import LGTLean.Realization.SpecialUnitaryMatter
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
-import LGTLean.Realization.StrandContraction
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux

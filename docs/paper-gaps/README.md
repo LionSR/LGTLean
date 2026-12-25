@@ -152,12 +152,13 @@ Notes:
   strings do not suffice for `SU(2)`, by the baryon (formalized
   counterexample). With the junctions of `N` strings they generate the
   gauge-invariant polynomials in the links and the matter fields for `SU(N)`, on
-  any connected lattice. For the pure theory of `SU(N)` the Wilson loops with
-  insertions of electric fields generate the gauge-invariant polynomials in the
-  links and the electric fields, on any lattice. The pure abelian
+  any lattice. With insertions of electric fields the Wilson loops generate
+  the gauge-invariant polynomials in the links and the electric fields, and the
+  loops, strings and junctions those in the links, the electric fields and the
+  matter fields together. The pure abelian
   theories are also treated on infinite lattices, on the fluxes on finitely many
-  links. Open: electric fields and matter fields together, and on an infinite
-  lattice abelian groups with matter, finite groups and the representation basis.
+  links. Open: on an infinite
+  lattice, abelian groups with matter, finite groups and the representation basis.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, resolved): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
