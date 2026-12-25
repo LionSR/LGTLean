@@ -8,9 +8,9 @@ import LGTLean.CenterSubsets.Counterexample
 /-!
 # The subset weight without spatial hopping
 
-On the `4 × 2 × 2` lattice with all links equal to `1` the spatial hopping cancels, and the weight of
-the center subset is `(20 + X + X⁻¹)⁴` with `X = e^{12 μ}` (`sum_det_scalarDirac_zero`). It is positive
-(`freeReal_pos`). It is the weight of the additional planes in
+On the `4 × 2 × 2` lattice with all links equal to `1` the spatial hopping cancels, and the weight
+of the center subset is `(20 + X + X⁻¹)⁴` with `X = e^{12 μ}` (`sum_det_scalarDirac_zero`). It is
+positive (`freeReal_pos`). It is the weight of the additional planes in
 `LGTLean/CenterSubsets/AllLattices.lean`.
 -/
 

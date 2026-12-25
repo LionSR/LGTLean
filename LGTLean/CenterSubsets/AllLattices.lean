@@ -17,9 +17,9 @@ The counterexample of `LGTLean/CenterSubsets/Counterexample.lean` extends to eve
 
 `w(ν) ((20 + e^{12 ν} + e^{-12 ν})⁴)^{2^e - 1}`,  `ν = Nt μ / 4`,
 
-with the weight `w` of the `4 × 2 × 2` lattice. It is negative for `e^ν = 3/2`, and by continuity also
-for small masses (`exists_subsetWeight_neg_of_even`). For `Nt = 2` the source proves that the weights
-are positive.
+with the weight `w` of the `4 × 2 × 2` lattice. It is negative for `e^ν = 3/2`, and by continuity
+also for small masses (`exists_subsetWeight_neg_of_even`). For `Nt = 2` the source proves that the
+weights are positive.
 
 *Proof.* On a direction of extent two the hopping with links `1` cancels, so the planes decouple and
 the average over the center factorizes. In each plane the time slices without spatial hopping are
@@ -188,7 +188,8 @@ theorem det_plane (m : ℕ) (E : Fin 2 → S422 → ℕ) (μ : ℝ) (k : Fin (4 
   have hνc : (ν : ℂ) = (4 + 2 * m) * μ / 4 := by rw [hν]; push_cast; ring
   rcases hn with hn | ⟨hn, hn'⟩
   · have ht3 : t < 3 := by omega
-    rw [mergeAll, ite_eq_right (by omega), timeHop, timeHop, dite_eq_left (by omega), dite_eq_left ht,
+    rw [mergeAll, ite_eq_right (by omega), timeHop, timeHop, dite_eq_left (by omega),
+      dite_eq_left ht,
       ite_eq_right (by omega), ite_eq_right (by omega)]
     have h1 : mergeCenter m k (⟨t, ht⟩, p) = k (⟨t, by omega⟩, p) := by
       simp only [mergeCenter, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
@@ -271,7 +272,8 @@ theorem append_eq_iff (p p' : Plane) (c c' : Fin e → Fin 2) :
   exact h
 
 theorem update_append (p : Plane) (c : Fin e → Fin 2) (l : Fin 2) (a : Fin 2) :
-    Function.update (Fin.append p c) (Fin.castAdd e l) a = Fin.append (Function.update p l a) c := by
+    Function.update (Fin.append p c) (Fin.castAdd e l) a =
+      Fin.append (Function.update p l a) c := by
   funext j
   refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) j
   · rw [Fin.append_left]
@@ -375,7 +377,8 @@ theorem scalarDirac_latticeExp (μ : ℝ) (k : Site n (twos (2 + e)) → Fin 3)
         have h6 := hop_cancel (spaceShift_comm (Fin.castAdd e l) (siteSplit n e ((t, p), c))
           (siteSplit n e ((t, p'), c')))
         rw [siteSplit_apply, siteSplit_apply] at h6 ⊢
-        rw [latticeExp_castAdd, latticeExp_castAdd, dite_eq_right ht, dite_eq_right ht, h6, mul_zero]
+        rw [latticeExp_castAdd, latticeExp_castAdd, dite_eq_right ht, dite_eq_right ht, h6,
+          mul_zero]
       · simp only [h5, htt, Ne.symm htt, false_and, ite_false, sub_zero, mul_zero]
   rw [scalarDirac, h3]
   simp only [h1, h2]
@@ -437,7 +440,8 @@ theorem subsetWeight_planeLink (m e : ℕ) [NeZero (4 + 2 * m)] (μ : ℝ) :
     rfl
   have hprod : ∏ c : Fin e → Fin 2, ((if c = 0 then weightReal ν else freeReal ν : ℝ) : ℂ) =
       ((weightReal ν * freeReal ν ^ (2 ^ e - 1) : ℝ) : ℂ) := by
-    rw [← Complex.ofReal_prod, ← mul_prod_erase univ _ (mem_univ (0 : Fin e → Fin 2)), ite_eq_left rfl,
+    rw [← Complex.ofReal_prod, ← mul_prod_erase univ _ (mem_univ (0 : Fin e → Fin 2)),
+      ite_eq_left rfl,
       prod_congr rfl fun c hc ↦ ite_eq_right (ne_of_mem_erase hc), prod_const,
       card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fun, Fintype.card_fin,
       Fintype.card_fin]
@@ -461,8 +465,8 @@ theorem continuous_subsetWeight_mass {Nt d : ℕ} [NeZero Nt] {N : Fin d → ℕ
     · exact continuous_const
   exact h.matrix_det
 
-/-- **Negative subset weights** on every lattice with an even time extent `Nt ≥ 4` and `2 + e` spatial
-directions of extent two: for one chemical potential and all sufficiently small masses. -/
+/-- **Negative subset weights** on every lattice with an even time extent `Nt ≥ 4` and `2 + e`
+spatial directions of extent two: for one chemical potential and all sufficiently small masses. -/
 theorem exists_subsetWeight_neg_of_even (Nt e : ℕ) [NeZero Nt] (h4 : 4 ≤ Nt) (hN : Even Nt) :
     ∃ (U : Fin (2 + e) → Site Nt (twos (2 + e)) → SU3) (μ m₀ : ℝ), 0 < μ ∧ 0 < m₀ ∧
       ∀ m, |m| < m₀ → (subsetWeight (fun _ ↦ 1) U μ m).re < 0 := by

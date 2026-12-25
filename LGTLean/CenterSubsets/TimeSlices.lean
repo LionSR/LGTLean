@@ -12,11 +12,11 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Hopping matrices on a time circle
 
-A matrix on `n` time slices with the hopping `u t p` from the slice `t` to `t + 1` at the spatial site
-`p`, the hopping `- (u t p)⁻¹` back, and spatial matrices `H t` on the slices. Two adjacent slices
-without spatial hopping can be eliminated: the determinant is that of the matrix with `n - 2` slices,
-where three consecutive temporal hoppings are multiplied (`det_chainMat_add_two`). Hence a matrix with
-`4 + 2 m` slices, whose spatial hopping is on the first four, reduces to four slices
+A matrix on `n` time slices with the hopping `u t p` from the slice `t` to `t + 1` at the spatial
+site `p`, the hopping `- (u t p)⁻¹` back, and spatial matrices `H t` on the slices. Two adjacent
+slices without spatial hopping can be eliminated: the determinant is that of the matrix with `n -
+2` slices, where three consecutive temporal hoppings are multiplied (`det_chainMat_add_two`). Hence
+a matrix with `4 + 2 m` slices, whose spatial hopping is on the first four, reduces to four slices
 (`det_chainMat`).
 
 These are statements on matrices without gauge theory. They are used in
@@ -223,7 +223,8 @@ theorem det_chainMat (m : ℕ) (H : ℕ → Matrix P P ℂ) (u : ℕ → P → �
     unfold mergeAll
     split_ifs with h
     · rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by ring, prod_range_succ (n := 2 * m + 1 + 1),
-        prod_range_succ (n := 2 * m + 1), prod_range_succ (n := 2 * m), prod_range_succ (n := 2 * m)]
+        prod_range_succ (n := 2 * m + 1), prod_range_succ (n := 2 * m),
+        prod_range_succ (n := 2 * m)]
       have h1 : ∏ s ∈ range (2 * m), mergeLast (4 + 2 * m) u (3 + s) p =
           ∏ s ∈ range (2 * m), u (3 + s) p := prod_congr rfl fun s hs ↦ by
         have := mem_range.mp hs
