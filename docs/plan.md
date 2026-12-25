@@ -3226,6 +3226,10 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   (`Models/YangMills/RegisterSize.lean`, `Models/YangMills/VacuumCorrelationCircuit.lean`,
   `exists_circuit_vacuumCorrelation`, `exists_noisy_vacuumCorrelation`); for Wilson loops without a
   condition on the heights (`Models/YangMills/LoopHeights.lean`)
+- [x] an upper bound for the mass gap of the infinite lattice at strong coupling from finitely many
+  values of a circuit on a finite register, without an assumption on overlaps, and its converse for
+  a known overlap (`Net/GapNormBound.lean`, `Net/CorrelationFilter.lean`,
+  `Models/YangMills/GapFromRegister.lean`, `exists_register_gap`)
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
@@ -3291,9 +3295,11 @@ that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean
 constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
 the bootstrap and the collar bound, with the two uses of the scan as hypotheses
-(`States/AreaLawScan.lean`). Two files of
+(`States/AreaLawScan.lean`). Four files of
 the later steps are generalized to sites of different dimensions as a pilot
-(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The open part is
+(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The thresholds of
+the proof for spins are met when the dimensions grow with a power of `log n`
+(`States/{BootstrapScales,CollarScales}.lean`). The open part is
 reduced, on paper, to two statements about a state and local terms (`docs/conjectures/area_law_scan.md`). Left: the
 collar bound and its amplification for the ground state, that is the later steps with these constraints, hence the area law with a constant independent of the
 cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.

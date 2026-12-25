@@ -53,8 +53,8 @@ library compiles after each. This was tried on small examples only.
 | 10 | TNLean | `BoundaryTheorem`: one cut, with statements about the state as hypotheses | 8, 9 |
 
 **The smallest part.** Not all of the steps are needed. Two statements about a unit vector and a family of
-local terms suffice, and they need changes in 49 files, 7850 lines of declarations, and a weaker hypothesis in 14
-more: see `area_law_scan.md`, which also has the lists. The numbers below are for the whole proof.
+local terms suffice, and they need changes in 49 files, 7850 lines of declarations, and a weaker hypothesis in up to
+16 more: see `area_law_scan.md`, which also has the lists. The numbers below are for the whole proof.
 
 **Size.** By a text search, about 50 files with 19000 lines in TNLean and 47 files with 17000 lines in QICLean
 mention one `Fin q`. This is an upper estimate of what changes: many of the files in QICLean prove the general
@@ -63,7 +63,7 @@ pilot has to measure.
 
 ## The pilot
 
-Two files of step 5 and a part of step 4 are done in LGTLean, to be moved. Nothing in TNLean or QICLean was
+Four files of step 5 and a part of step 4 are done in LGTLean, to be moved. Nothing in TNLean or QICLean was
 changed.
 
 **Lemma 3.1 with the norms of the crossing terms only** (`LGTLean/Net/CrossingTermTails.lean`, step 4).
@@ -96,16 +96,62 @@ Lines of code without comments and blank lines, compared line by line:
 - **What changes is the hypotheses, not the proofs.** The second file has few unchanged lines, because the
   Hamiltonian, its norm bound and the constant `Δ / positiveNormalization 1 (Δ / 2) J` are replaced by the
   family `k_i` and `g`. It becomes shorter: the two intermediate forms of the main theorem, with explicit
-  constants, are not needed. A caller that uses these constants (`truncated_regionState_moment_tail_bounds_explicit`)
-  needs a version of `LGT.ProductTerms.exists_truncation` with a named constant; that proof gives one.
+  constants, are not needed. The version with a named constant, for callers that need one, is
+  `LGT.SiteDimensions.moment_tail_bounds_explicit`, from `LGT.ProductTerms.truncation_explicit`
+  (`LGTLean/Net/ProductTerms/TruncationConstant.lean`).
 - **The dimensions near the region only**: `LGT.SiteDimensions.surprisalTail_le_of_near` bounds the budget of a
   cut `B` with `log q₀`, `q v ≤ q₀` within distance `2 r₀` of `B`, and with the number of constraints within
   distance `r₀`.
 
-**What the pilot does not show.** The two files do not compute with the number of states. By a text search 32
-files of `TNLean/PEPS/AreaLaw` contain `log q`, in 175 lines. There a bound on the dimension of a region has to be
-replaced by one with `q₀`, and the hypothesis that the region is near has to be carried along. The next file,
-`StatusMarginalMoments.lean`, is of this kind: its bound of the budget is stated for one `q`, a finite-range
-Hamiltonian and the supports of the scanner.
+### The first file that computes with the number of states
+
+`Scanner/Statuses/StatusMarginalMoments.lean`, with the file `StatusMarginalBudget.lean` that it uses and where
+`log q` enters, is generalized in `LGTLean/States/PEPS/SiteDimensions/StatusMoments.lean`. Lines of code: 155 and 303
+old, 277 new, 51 unchanged.
+
+- **How "near the region" is carried.** By one structure, `LGT.SiteDimensions.NearBounds S q L q₀ μ`: `q v ≤ q₀`
+  within distance `2 r₀` of the compact set `S₀` of the scanner, and at most `μ` constraints at a site within
+  distance `r₀`. The regions of all statuses, or their complements, are subsets of `S₀`. So the hypothesis is
+  passed on unchanged, and is used in one lemma. The distance is `ManyBody.setEdist`, for which the triangle
+  inequality needed is in QICLean.
+- **The geometry needs no change.** The bounds of the cuts and the containments are stated in TNLean for any
+  finite type of labels.
+- **The number of constraints far away** may be up to `n² (d + 1)²` at distance `d`. This costs a factor four in the
+  constant of the base radius, because the truncation is made with `n²` in place of `n`
+  (`LGT.SiteDimensions.status_moment_bounds`).
+- **The obstacle is the order of the quantifiers, not the types.** In TNLean `q` is fixed first, then
+  constants, for example the coefficient of the budget, then a threshold `N` for `n`. Here `q₀` and `μ` grow with
+  `n`, so a threshold that depends on them says nothing. In the pilot the threshold does not depend on `q₀` or `μ`, and
+  the coefficient is an explicit function of both. That TNLean's
+  thresholds are met all the same is proved for the numbers (see "Thresholds" below).
+
+### Estimate for the files that mention `log q`
+
+By text search in `TNLean/PEPS/AreaLaw`, comments removed: 32 files with 8517 lines of code.
+
+| Group | Files | Lines | Expected work |
+|---|---|---|---|
+| Numbers only: no state, no Hamiltonian | 12 | 1603 | the statements hold for any number `q`, so `q := q₀`. One of them, `SubsystemDimension.lean`, has the dimension of a region as a power of `q`, and needs `∏ q v ≤ q₀ ^ card` |
+| With states or constraints | 20 | 6914 | restated in full. In the pilot about one line in nine was kept word for word, and the new text has 0.6 of the length |
+
+- **Thresholds.** In 19 of the 32 files a named threshold has `q` among its arguments (text search), in both
+  groups. **This is no longer the main work.** The thresholds of the bootstrap, of the collar bound and of the
+  amplification are at most `n` for `n ≥ n₀`, with `n₀` independent of `q` and of the number `m` of constraints, if `log q`
+  and `m` are at most `B (log n)^k`. It is proved in Lean for the definitions of TNLean as they are:
+  `LGT.BootstrapScales.exists_bootstrapThreshold_le`, `LGT.CollarScales.exists_collarThreshold_le`,
+  `LGT.CollarScales.exists_amplificationThreshold_le`. The reason is that they are maxima of powers, with fixed
+  exponents, of these numbers.
+- **The exponent 12 of `log n`** in the budget can stay: its coefficient may be a power of `log n`
+  (`LGT.CollarScales.exists_budgetThreshold_le`). In `targetTypicalWindowThreshold`, `targetSharpMomentThreshold` and
+  `sourceFinalInformationThreshold` the coefficient is a fixed function of `q` and the range, with the number of
+  constraints of a finite-range Hamiltonian. For a number `m` it has to become an argument. This is a change of three
+  definitions, not of an estimate.
+- **Size.** If the ratio of the pilot holds, the second group becomes 4000 to 5000 lines. If nothing gets
+  shorter, 7000. The first group is mostly reusable.
+- **What the estimate rests on.** One pilot with 458 old lines, of the kind "states and one bound". It did not
+  touch a file of the group with thresholds in `q`, and none of the files on transport. That the exponents
+  leave room for the powers of `log n` is proved for the thresholds and for the constant of the collar bound
+  (`LGT.CollarScales.exists_collarConstant_mul_rpow_le`), not for every estimate between them.
+- Files that do not mention `log q` but have configurations with one `q` are not counted here.
 
 After step 10 the pins move in the order QICLean, TNLean, LGTLean.
