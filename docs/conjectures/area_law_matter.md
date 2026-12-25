@@ -90,8 +90,8 @@ and grows with it. This is worked out on paper in `physical_gap.md`: the rank is
 
 ## Fermions
 
-**Status, 2026-12-25: a plan. The arguments of this section are paper arguments, unrefereed; the sign identities (F1), (F2), (F3) were also
-checked by a computer enumeration with random orders and sets on lattices of up to 4 × 4 vertices. None of it is in Lean.**
+**Status, 2026-12-25: a plan in progress. The signs and the operator identities for a hopping term and a Wilson loop are in Lean. The other arguments of this section
+are paper arguments, unrefereed.**
 
 Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
 along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in
@@ -110,20 +110,24 @@ That is what the gap and the entropy need.
 
 ### A direct transformation without auxiliary modes
 
-On a gauge-invariant state the transformation by `z` at `v` gives `τ_v = ∏_{ℓ ∋ v} P_ℓ`, up to a constant sign at `v` that depends on the
-convention for the charge of the empty vertex (staggered charges). Let `p_ℓ ∈ {0, 1}` be the parity of `P_ℓ` on the
-basis states of the links. Fix an order of the vertices. For links `e ≠ e'` let `B(e, e') = 1` if exactly one end of `e'` lies strictly between
-the ends of `e`, and `0` otherwise, and let
+**In Lean**: `LGTLean/Gauge/Interlacing.lean` (the sets of links), `LGTLean/Net/PairSign.lean` (the signs) and `LGTLean/Gauge/SignDressing.lean`
+(the identities below, for every gauge system with a parity element).
 
-`M(e, e') = B(e, e')` if `e`, `e'` have no common vertex, and `B(e, e') + B(e', e)` mod 2 if they have one.
+The transformation by `z` at `v` is `𝒢_v = c_v τ_v ∏_{ℓ ∋ v} P_ℓ`, with a sign `c_v = ±1` that depends on the
+convention for the charge of the empty vertex (staggered charges). Let `p_ℓ ∈ {0, 1}` be the bit of `P_ℓ = (-1)^{p_ℓ}`.
+Fix an order of the vertices. The **interval** of a link `e` is `I(e) = {l | min e ≤ l < max e}`, the lower end included: the strings of
+`ψ†_x` and `ψ_y` multiply to `∏_{l ∈ I(e)} τ_l`. (An earlier version of this note had the vertices strictly between the ends. That is right for one fermion mode
+at a vertex only, where `ψ† τ = ± ψ†`; the enumeration mentioned there had one mode at a vertex.) A link **crosses** `I(e)` if exactly one end lies in it. Let `M(e, e') = 1`
+if `e'` crosses `I(e)` and has no common vertex with `e`, and `0` otherwise.
 
-* **(F1)** `M` is symmetric. For links without a common vertex this says that interleaving is a symmetric relation.
-* So `q(p) = Σ_{{e, e'}} M(e, e') p_e p_{e'}` is defined, and `W = (-1)^{q(p)}` is a diagonal unitary, a function of the representations on the links. It commutes with
-  the gauge transformations, the electric energies and the mass.
-* On gauge-invariant states `W (ψ†_x U_e ψ_y) W = ± ξ_e · (ψ†_x U_e ψ_y)_loc`, where `loc` means without strings and `ξ_e` is the product of the
-  `P_{e'}` over the links `e'` with a vertex in common with `e` and `B(e', e) = 1`.
-* **(F2)** `W tr U_p W = ± ξ_p tr U_p`, with `ξ_p` a product of `P_{e'}` over links that touch `p`: a closed path crosses any other vertex an even number of
-  times in the order.
+* **(F1)** `M` is symmetric: two links without a common vertex interlace or do not (`LGT.Lattice.mem_interlaced_comm`).
+* So `q(p) = Σ_{{e, e'}} M(e, e') p_e p_{e'}` is defined, and `W = (-1)^{q(p)}` is an involution, a function of the gauge field. It commutes with
+  the gauge transformations, the electric energies and the matter operators.
+* `W (ψ†_x U_e ψ_y) W = ± (ψ†_x U_e ψ_y)_loc ξ_e · 𝒢(I(e))`, where `loc` means without strings, `ξ_e` is the product of the
+  `P_{e'}` over the links `e'` that touch `e` (`e` included) and cross `I(e)`, and `𝒢(I)` is the gauge transformation by `z` at the vertices in `I`. This is an identity of
+  operators, not only on gauge-invariant states (`exists_interlacingSign_mul_fermionHopping`).
+* **(F2)** `W tr U_p W = ± tr U_p ξ_p`, with `ξ_p` a product of `P_{e'}` over links that touch `p`: a closed path that does not touch `e'` crosses `I(e')` an even number of
+  times (`exists_interlacingSign_mul_wilsonLoop`, `Path.exists_touches_of_mem_interlaced`).
 
 So on the gauge-invariant states `W H W = H̃`, a Hamiltonian with matter that commutes between vertices. No auxiliary mode is needed, and `W` is one explicit
 sign function.
@@ -154,10 +158,10 @@ algebra of `A`, with operators that are odd or not gauge invariant included, as 
 Use this order, which depends on `A`. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The constant of the area law does not, since it depends on the bounds of the
 Hamiltonian only.
 
-* **(F3)** `M(e, e') = 0` if both ends of `e` lie in `A` and both ends of `e'` outside.
+* **(F3)** `M(e, e') = 0` if both ends of `e` lie in `A` and both ends of `e'` outside (`LGT.Lattice.notMem_interlaced`, in Lean).
 
 Let `J` be the links from `A` to its complement and `K` those from the complement to `A`. By (F3), `q` is a sum of a function of the
-parities of the links in `A` and in `K`, and a function of those outside `A` and in `J`. So `W` is a product of two unitaries: one acts on `A`, controlled by `|K|` bits
+parities of the links in `A`, in `J` and in `K`, and a function of those outside `A`, in `K` and in `J`. (The links in `J` begin in `A` and belong to its side.) So `W` is a product of two unitaries: one acts on `A`, controlled by `|K|` bits
 outside, the other acts outside, controlled by `|J|` bits in `A`. A unitary on one side that is controlled by `r` bits of the other side changes the entropy by at
 most `r log 2`: with `ρ_b` the states of `A` for the values `b` of the bits, with probabilities `w_b`, both entropies lie between `Σ w_b S(ρ_b)` and
 `Σ w_b S(ρ_b) + r log 2`. Hence
@@ -178,7 +182,7 @@ fermionic theory. The gap on all states is known for `SU(3)` by the theorem with
 
 ### Steps in Lean
 
-1. **The sign function**: `M`, `q`, (F1), (F2) for a plaquette, (F3). Finite combinatorics of an order and a lattice; no operators.
+1. **The sign function and the operator identities**: done, see above.
 2. **The equivalence on gauge-invariant vectors**: `W` times the fermionic hopping term equals the dressed local term times `W` on states fixed by the
    transformations by `z`, in the system `siteSystem` with `LGT.GaugeSystem.fermionHopping`. **The first obstacle is here**: the fermionic Hamiltonian is not a term-by-term
    local operator, and the identity holds on the gauge-invariant subspace only, so the ground state has to be characterized on this subspace of `ℓ²`.

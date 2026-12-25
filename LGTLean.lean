@@ -11,6 +11,8 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
+import LGTLean.Examples.CompactGroupFermionAreaLaw
+import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupMatterPEPS
@@ -196,6 +198,7 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
 import LGTLean.Examples.SpinGaugeStrongCoupling
+import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
@@ -259,6 +262,7 @@ import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
 import LGTLean.Gauge.HermitianCouplings
+import LGTLean.Gauge.Interlacing
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
@@ -323,7 +327,9 @@ import LGTLean.Gauge.PlanarChart
 import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.RectangleIntegration
+import LGTLean.Gauge.Reordering
 import LGTLean.Gauge.ShortestPath
+import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
@@ -603,6 +609,9 @@ import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.FermionEntropy
+import LGTLean.Models.YangMills.FermionSign
+import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
@@ -708,6 +717,7 @@ import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
+import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvolutionPower
 import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
@@ -884,6 +894,7 @@ import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
+import LGTLean.Net.PairSign
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
@@ -1422,6 +1433,7 @@ import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
+import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.InvariantEntropy

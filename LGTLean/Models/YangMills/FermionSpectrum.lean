@@ -109,6 +109,27 @@ theorem fermionicHamiltonian_mem_physical [Fintype P] [Fintype H]
 
 end Physical
 
+/-- The transposed link variables are inverse to each other, since the matrix entries of a group
+element commute. -/
+theorem transpose_linkU_mul {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
+    (D : G →* Matrix n n ℂ) :
+    (linkU D)ᵀ * (linkUrev D)ᵀ = 1 ∧ (linkUrev D)ᵀ * (linkU D)ᵀ = 1 := by
+  constructor
+  · have h := congrArg Matrix.transpose (linkUrev_mul_linkU D)
+    rw [Matrix.transpose_one] at h
+    rw [← h]
+    refine Matrix.ext fun i j ↦ LinearMap.ext fun f ↦ ?_
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, LinearMap.sum_apply, mul_apply_eq_comp,
+      linkU_apply, linkUrev_apply]
+    exact Finset.sum_congr rfl fun l _ ↦ mul_left_comm _ _ _
+  · have h := congrArg Matrix.transpose (linkU_mul_linkUrev D)
+    rw [Matrix.transpose_one] at h
+    rw [← h]
+    refine Matrix.ext fun i j ↦ LinearMap.ext fun f ↦ ?_
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, LinearMap.sum_apply, mul_apply_eq_comp,
+      linkU_apply, linkUrev_apply]
+    exact Finset.sum_congr rfl fun l _ ↦ mul_left_comm _ _ _
+
 section Spectrum
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
@@ -131,24 +152,8 @@ theorem isUnitary_of_isFermionSite [Finite V] [Finite E] {κ : Type*}
     (system Λ matter).IsUnitary τ (productBasis bM fun _ : E ↦ b) := by
   have h1 : ∀ i j, IsAdjoint b (linkU D i j) (linkUrev D j i) := fun i j f f' ↦ by
     rw [← hb, ← hb, haarInner_linkU]
-  have h2 : (linkU D)ᵀ * (linkUrev D)ᵀ = 1 := by
-    have h := congrArg Matrix.transpose (linkUrev_mul_linkU D)
-    rw [Matrix.transpose_one] at h
-    rw [← h]
-    refine Matrix.ext fun i j ↦ LinearMap.ext fun f ↦ ?_
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, LinearMap.sum_apply, mul_apply_eq_comp,
-      linkU_apply, linkUrev_apply]
-    exact Finset.sum_congr rfl fun l _ ↦ mul_left_comm _ _ _
-  have h3 : (linkUrev D)ᵀ * (linkU D)ᵀ = 1 := by
-    have h := congrArg Matrix.transpose (linkU_mul_linkUrev D)
-    rw [Matrix.transpose_one] at h
-    rw [← h]
-    refine Matrix.ext fun i j ↦ LinearMap.ext fun f ↦ ?_
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, LinearMap.sum_apply, mul_apply_eq_comp,
-      linkU_apply, linkUrev_apply]
-    exact Finset.sum_congr rfl fun l _ ↦ mul_left_comm _ _ _
   exact isUnitary_tensor Λ (fun _ ↦ gaugeLink D) matter bM (fun _ ↦ b) (fun _ ↦ h1)
-    (fun _ ↦ gaugeLink_isInvertible D) (fun _ ↦ ⟨h2, h3⟩)
+    (fun _ ↦ gaugeLink_isInvertible D) (fun _ ↦ transpose_linkU_mul D)
     (fun v ↦ (hm v).isAdjoint) (fun v ↦ (hm v).isAdjoint_string) (fun v ↦ (hm v).string)
     fun v ↦ (hm v).car
 
