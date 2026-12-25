@@ -28,6 +28,7 @@ import LGTLean.Examples.CompactGroupMatterPEPS
 import LGTLean.Examples.CompactGroupMatterPhysicalGap
 import LGTLean.Examples.CompactGroupMatterPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupPEPS
+import LGTLean.Examples.CompactGroupPhysicalThermal
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupSignFermionAreaLaw
 import LGTLean.Examples.CompactGroupSignFermions
@@ -214,6 +215,7 @@ import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
 import LGTLean.Examples.SpecialUnitaryLightFermions
+import LGTLean.Examples.SpecialUnitaryPhysicalThermal
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
@@ -1645,6 +1647,7 @@ import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
+import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
