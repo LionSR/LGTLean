@@ -32,8 +32,8 @@ coupling.
 *The argument* is that of `LGTLean/Reduction/EnergyDensity.lean`: a link of large spin is reset to
 the state `j = 0` by the operators `|0⟩⟨j, m, m'|`, which lowers the electric energy by at least
 `(g²/2) j(j + 1)`, `2 j = L + 1`, and changes only the terms that contain the link. An entry of the
-link variable changes `2 j` by one, by the selection rule of the Clebsch–Gordan coefficients. The
-fermions are not truncated and their Jordan–Wigner strings play no role.
+link variable changes `2 j` by at most one, by the selection rule of the Clebsch–Gordan
+coefficients. The fermions are not truncated and their Jordan–Wigner strings play no role.
 
 The energies are the infima of `Re ⟨y, H y⟩` over all normalized states of finite support, with no
 Gauss law imposed: the least energies over all static charges, because resetting a link creates
@@ -49,7 +49,9 @@ library's own.
 
 ## Main results
 
-* `LGT.SU2Lattice.Untruncated.isBanded_U` — the link variable changes `2 j` by one.
+* `LGT.SU2Lattice.Untruncated.isBanded_U` — the link variable changes `2 j` by at most one.
+* `LGT.SU2Lattice.Untruncated.isEnergyBound_groundEnergy` — the ground state energy without
+  truncation bounds the energies of all states of finite support.
 * `LGT.SU2Lattice.Untruncated.groundEnergy_sub_le`,
   `LGT.SU2Lattice.Untruncated.groundEnergy_le_of_register` — **the number of representations for a
   given energy density does not depend on the volume**.
@@ -114,7 +116,7 @@ theorem repr_linkEmb_orthoBasis_ne_zero (e : E)
   rw [Basis.piTensorProduct_repr_tprod_apply] at h2
   simpa using Finset.prod_ne_zero_iff.1 h2 e (Finset.mem_univ e)
 
-/-- **The link variable changes `2 j` by one**, by the selection rule of the Clebsch–Gordan
+/-- **The link variable changes `2 j` by at most one**, by the selection rule of the Clebsch–Gordan
 coefficients. -/
 theorem isBanded_U (e : E) (i j : Fin 2) :
     IsBanded (orthoBasis V E) (fun x ↦ (x.2 e).1) 1
@@ -148,6 +150,28 @@ over all static charges. -/
 def groundEnergy
     (T : Set ((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)))) : ℝ :=
   groundEnergyOn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) T
+
+omit [DecidableEq V] [DecidableEq E] [LinearOrder V] in
+/-- The electric and mass energies are bounded below. -/
+theorem neg_le_diagEnergy (hg : 0 ≤ g2)
+    (x : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
+    -(2 * ∑ v, |m v|) ≤ diagEnergy g2 m x := by
+  have h1 := (abs_le.1 (abs_massTerm_le m x.1)).1
+  have h2 : 0 ≤ ∑ e, g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) :=
+    Finset.sum_nonneg fun e _ ↦ by positivity
+  rw [diagEnergy]
+  linarith
+
+/-- **The ground state energy without truncation is a lower bound of the energy**, so that the
+exponential tail of the spin `LGT.SU2Lattice.Untruncated.tsum_spin_tail_le` holds with it. -/
+theorem isEnergyBound_groundEnergy (hg : 0 ≤ g2) :
+    IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+      (groundEnergy D hD Λ plaq β g2 m t Set.univ) := fun y ↦ by
+  have hb := isBoundedBy_interactionTerm (D := D) (hD := hD) plaq β t
+  rw [groundEnergy, hermitianHamiltonian_eq_add, groundEnergyOn_eq hb, ← norm_sq_toL2,
+    ← energy_toL2 hb]
+  exact groundEnergy_mul_le (neg_le_diagEnergy hg) _
+    (mem_trialStates_iff.2 ⟨y, fun x hx ↦ (hx (Set.mem_univ x)).elim, rfl⟩)
 
 omit [DecidableEq V] [LinearOrder V] in
 /-- Resetting a link of spin `2 j > L` to `j = 0` lowers the electric energy by at least
@@ -192,17 +216,12 @@ theorem groundEnergy_sub_le (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.leng
     (fun _ ↦ normCoupling_isInvertible hD) (fun _ ↦ SU2Fermion.isJWString_parity D)
     (fun _ ↦ SU2Fermion.isCAR D) (lev := fun s ↦ s.1) (z₀ := ⟨0, 0, 0⟩)
     exists_linkEmb_eq_indexUnit isBanded_U rfl hp (d := diagEnergy g2 m)
-    (d₀ := -(2 * ∑ v, |m v|)) (fun x ↦ ?_) (L := L) (w := w)
+    (neg_le_diagEnergy hg.le) (L := L) (w := w)
     (γ := g2 / 8 * ((L + 1) * (L + 3))) hv0 (fun e x hx ↦ diagEnergy_reset_add_le hg.le hx)
     (fun e ↦ ?_) (by linarith)
   · rwa [GaugeSystem.sum_interactionOp, show 4 * v / (g2 / 8 * (((L : ℝ) + 1) * (L + 3))) =
       32 * v / (g2 * ((L + 1) * (L + 3))) by field_simp; ring, ← interactionTerm,
       ← hermitianHamiltonian_eq_add] at h
-  · have h1 := (abs_le.1 (abs_massTerm_le m x.1)).1
-    have h2 : 0 ≤ ∑ e, g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) :=
-      Finset.sum_nonneg fun e _ ↦ by positivity
-    rw [diagEnergy]
-    linarith
   · refine le_trans (le_of_eq ?_) (hv e)
     rw [Fintype.card_fin]
     norm_num
