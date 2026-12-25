@@ -22,6 +22,9 @@ import LGTLean.Examples.OneLink.ChargeWeight
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.CriticalLine
 import LGTLean.Examples.OneLink.Defs
+import LGTLean.Examples.OneLink.DescriptionTree
+import LGTLean.Examples.OneLink.DescriptionTreeCount
+import LGTLean.Examples.OneLink.DescriptionTreeSeries
 import LGTLean.Examples.OneLink.DetCondition
 import LGTLean.Examples.OneLink.DiscretePainleve
 import LGTLean.Examples.OneLink.EqualCharge

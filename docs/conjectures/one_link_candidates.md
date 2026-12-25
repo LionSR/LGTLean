@@ -6,7 +6,7 @@ keyword; the search was not exhaustive.
 
 | Claim | Source | Remark |
 |---|---|---|
-| The numerators `B_s(z)` of the coefficients of the planar one-link integral, `R_s(u) = u B_s(−u)/(1+u)^{3s+1}`, count the description trees of type `(2,2)` with `s` edges by the statistic `ν − 2` | Voloshyn, arXiv:2611.11670, `eq:gww-tree-refinement`; arXiv:2609.31189; OEIS A336110 | **Chosen.** Stated as a conjecture, checked there for `s ≤ 9`; checked here for `s ≤ 18`. No proof found |
+| The numerators `B_s(z)` of the coefficients of the planar one-link integral, `R_s(u) = u B_s(−u)/(1+u)^{3s+1}`, count the description trees of type `(2,2)` with `s` edges by the statistic `ν − 2` | Voloshyn, arXiv:2611.11670, `eq:gww-tree-refinement`; arXiv:2609.31189; OEIS A336110 | **Chosen.** Stated as a conjecture, checked there for `s ≤ 9`; checked here for `s ≤ 18`. No proof found. **Proved** in Lean for every `s`, see `description_trees.md` |
 | Leading term of the `SU(N)` Weingarten function: `Wg^{N,q}(σ) = N^{−r} (N!)^{−q} (δ_{σ,1} + O(1/N))` | Borisenko, Chelnokov, Voloshyn, arXiv:1812.06069, `WgSUN_asymp` | On paper false for `q ≥ 2`: the prefactor is `∏_{i<N} i!/(i+q)!`, for `q = 2` equal to `1/(N! (N+1)!)`; true for `q = 1`. Second choice |
 | No further phase transition of the mean-field `SU(N)` Polyakov-loop model above its critical surface: "we could not prove it analytically" | arXiv:2111.00474, text after `Fren_sun_large_beta` | Reachable with the free energy proved here, but the claim depends on the range of couplings |
 | Factorization of the generic discriminant of the hierarchy of differential recursions | arXiv:2609.31189, Conjecture "Universal discriminant" | Resultants of growing degree; far from the present tools |

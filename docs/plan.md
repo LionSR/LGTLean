@@ -1644,6 +1644,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the `SU(N)` free energy as a supremum over the charge (`tendsto_log_sunSeries`), its critical line
   (`freeEnergy_eq_iff`), the third-order transition (`tendsto_third_right`) and the identification
   with the Haar integrals (`integral_exp_eq_sunSeries`); record in `docs/conjectures/sun_one_link_large_n.md`
+- [x] The coefficients of the planar one-link integral count description trees (2611.11670
+  `gww-tree-refinement`, `LGT.OneLink.planarCoeff_eq_sum_descriptionTrees`); record in
+  `docs/conjectures/description_trees.md`
 
 Notes for whoever continues:
 
