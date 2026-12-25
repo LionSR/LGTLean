@@ -3286,6 +3286,20 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] whether a plaquette has the mass of the whole theory
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
+- [x] `Realization/QSixJ.lean`, `Models/QKogutSusskind/`, `Examples/QKogutSusskindLimit.lean`: the
+  low spectrum and the ground states of `SU(2)_k` gauge theories converge to those of the `SU(2)`
+  Kogut–Susskind model as `k → ∞` (arXiv:2304.02527), the eigenvalues at the rate `1/k²`, and the
+  limit is nondegenerate at strong coupling; record in `docs/conjectures/su2k_limit.md`
+- [x] `Torelon/`: the one-loop splitting of the torelon polarizations is positive for all `N ≥ 2`,
+  conjectured in arXiv:2612.00849 (Euclidean, one-loop formula taken as the definition);
+  self-contained, record in `docs/conjectures/torelon_splitting.md`
+- [x] `CenterSubsets/`: the weights of the center subsets of `SU(3)` configurations with staggered
+  quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexamples on
+  the lattices `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
+- [x] `Euclidean/WindingSums.lean`: three finite sums over windings for the quark number density of
+  one-dimensional `SU(N_c)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416 for
+  `SU(3)`;
+  self-contained, record in `docs/conjectures/winding_sums.md`
 
 Notes for whoever continues:
 

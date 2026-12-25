@@ -1,0 +1,35 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Winding Sums in One-Dimensional QCD: Scope}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Bloch, Bruckmann and Wettig, \emph{Subset method for one-dimensional QCD},
+arXiv:1307.1416, conjecture in Appendix \texttt{app:nP} that the three finite
+sums \texttt{finsums} for the quark number density are identical for all
+$\mu$ and $N_f$. The expectation values are averages over $SU(3)$ with the Haar
+measure.
+
+\section{Deviation}
+
+The formalization defines the average by the integral over the eigenvalue
+angles with the Jacobian \texttt{eq:J}, the representation given in Appendix
+\texttt{app:eigrep} of the source. The Weyl integration formula, which
+identifies it with the Haar average of a class function, is not formalized.
+For this average the conjecture is proved for every $N_f\ge1$ and all real
+$\mu$, $\mu_c$ (\texttt{sums\_identical}), and more generally for $SU(N_c)$ with
+$N_c\ge2$ and sums up to the winding number $2N_f+N_c$.
+
+\end{document}
