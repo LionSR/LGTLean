@@ -1805,9 +1805,44 @@ volume
   at most `ε` for `N ≥ C(g, n) ε^{-1/2} log(1/ε)²`, uniformly in the volume
 - [x] with fermions (`Models/FluxMatter/EnergyDensity.lean`, `LGT.FluxMatter.groundEnergy_sub_le`,
   `groundEnergy_le_of_register`): `n + 2κg²` in place of `n`, uniformly in the masses
-- [ ] `SU(2)` in the representation basis
+- [x] the least energy over all static charges is that of the sector without charges, the diamagnetic
+  inequality for a finite commutative group (`Reduction/LeastSector.lean`, `exists_trivialSector`,
+  `groundEnergy_subgroup`) (to QICLean); for `ℤ_N` directly and for compact QED in the limit
+  `N → ∞` on a fixed lattice (`LGT.ZNLimit.groundEnergy_gauss`, `LGT.CompactQED.groundEnergy_gauss`)
+- [x] hence the physical ground state energy densities of `ℤ_N` and `U(1)` differ by at most `ε` for
+  `N ≥ N₀(g, n, ε)` on every finite lattice (`Examples/CompactQEDPhysicalEnergy.lean`,
+  `LGT.ZNLimit.abs_groundEnergy_gauss_sub_le`, `exists_forall_abs_groundEnergy_gauss_sub_le`)
+- [x] infinite volume: the energy of a system made of blocks (`Reduction/BlockEnergy.lean`,
+  `LGT.FluxTail.IsFluxSystem.groundEnergy_le_card_mul`, `le_groundEnergy_of_blocks`,
+  `exists_tendsto_div_pow`) (to QICLean); on the open hypercubic lattice `E(L)/L^d → e` with
+  `e ≤ E(L)/L^d ≤ e + 2c d(d-1)/L` for every abelian theory with an electric energy `φ ≥ 0`,
+  `φ(0) = 0` (`Reduction/HypercubicEnergyDensity.lean`, `LGT.FluxTail.exists_energyDensity`)
+- [x] for compact QED and `ℤ_N`, without static charges, in any dimension and at any coupling
+  (`Examples/CompactQEDThermodynamicLimit.lean`): the limits `N → ∞` and `L → ∞` commute
+  (`LGT.ZNLimit.tendsto_cubeEnergy`, `tendsto_energyDensity`), and finite matrices give the energy
+  density of infinite volume with the error `d ε + d(d-1)/(g² L)`
+  (`LGT.ZNLimit.abs_cubeEnergy_div_sub_le`, `LGT.CompactQED.register_le_energyDensity`)
+- [x] the mean plaquette and the mean electric energy of approximate ground states, by Griffiths'
+  argument (`Reduction/EnergyDerivative.lean`, `LGT.tendsto_of_energyDensity`) (to QICLean): when
+  `N` and `L` tend to infinity in any way they tend to the values of compact QED in infinite volume,
+  at all couplings but countably many (`Examples/CompactQEDPlaquette.lean`,
+  `LGT.ZNLimit.tendsto_electricDensity_plaquetteDensity`,
+  `LGT.CompactQED.countable_not_differentiableAt_energyDensity`); no rate
+- [ ] the same with fermions and for periodic boundary conditions
+- [x] labels in an arbitrary set, for example the states `|j, m, m'⟩` of a link
+  (`Reduction/EnergyDensityProduct.lean`, `LGT.FluxTail.isLocal_extend`): a term is local if it
+  commutes with the matrix units of the other indices; `LGT.FluxTail.groundEnergyOn_eq` identifies
+  the ground state energy with that of the Hamiltonian on the states of finite support (to QICLean)
+- [x] any gauge group in a representation basis (`Reduction/EnergyDensityGauge.lean`,
+  `LGT.GaugeSystem.groundEnergy_interactionOp_sub_le`), `v ≥ 2r Σ_{p ∋ e} |β_p| + 2r² |t_e|`
+- [x] `SU(2)` with fermions (`Models/SU2Lattice/EnergyDensity.lean`,
+  `LGT.SU2Lattice.Untruncated.groundEnergy_sub_le`, `groundEnergy_le_of_register`): with the spins
+  `2j ≤ M` on every link, `E₀(M) ≤ E₀ + |E| ε` for `M ≥ √(32 e v/g²) + log(1 + 4v/ε)`,
+  `v ≥ 4 Σ_{p ∋ e} |β_p| + 8 |t_e|`, uniformly in the volume and the masses
+- [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
 - [ ] the free energy density at positive temperature
-- [ ] fixed static charges (the resets do not commute with Gauss' law)
+- [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
+  charges (the resets do not commute with Gauss' law)
 
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):

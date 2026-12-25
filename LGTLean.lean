@@ -4,6 +4,9 @@ import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDLocal
+import LGTLean.Examples.CompactQEDPhysicalEnergy
+import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
@@ -87,6 +90,7 @@ import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeSum
+import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
@@ -175,6 +179,7 @@ import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.Dynamics
+import LGTLean.Models.SU2Lattice.EnergyDensity
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxEnergy
 import LGTLean.Models.SU2Lattice.FluxTail
@@ -269,6 +274,7 @@ import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
+import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
@@ -302,7 +308,10 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EnergyDensity
+import LGTLean.Reduction.EnergyDensityGauge
+import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
+import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
@@ -361,6 +370,8 @@ import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
+import LGTLean.Reduction.HypercubicEnergyDensity
+import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LipschitzODE

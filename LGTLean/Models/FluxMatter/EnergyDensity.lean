@@ -88,8 +88,8 @@ theorem sum_fluxSupport_le (hg : g ≠ 0) {n : ℕ}
     _ = _ := by field_simp
 
 /-- **The truncation error of the energy density of `U(1)` gauge theory with fermions does not
-depend on the volume.** Let every link lie in at most `n` plaquettes, each passing it at most once, let
-`|t_e| ≤ κ` and `8 (n + 2κg²) ≤ g⁴ (L + 1)²`. The ground state energy with the fluxes
+depend on the volume.** Let every link lie in at most `n` plaquettes, each passing it at most once,
+let `|t_e| ≤ κ` and `8 (n + 2κg²) ≤ g⁴ (L + 1)²`. The ground state energy with the fluxes
 `|l_e| ≤ L + w` exceeds that without truncation by at most
 `|E| (4 (n + 2κg²)/g²) (8 (n + 2κg²) / (g⁴ (L + 1)²))^w`. -/
 theorem groundEnergy_sub_le (hg : g ≠ 0) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n : ℕ}
