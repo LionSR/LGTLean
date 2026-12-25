@@ -829,6 +829,8 @@ import LGTLean.Net.ProductFormula.UnboundedOrder
 import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
+import LGTLean.Net.ProductTerms.BufferDiscount
+import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
