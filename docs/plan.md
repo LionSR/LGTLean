@@ -1648,6 +1648,9 @@ Outside the scope and the stages, at the request of the repository owner:
   low spectrum and the ground states of `SU(2)_k` gauge theories converge to those of the `SU(2)`
   Kogut–Susskind model as `k → ∞` (arXiv:2304.02527), the eigenvalues at the rate `1/k²`, and the
   limit is nondegenerate at strong coupling; record in `docs/conjectures/su2k_limit.md`
+- [x] `Torelon/`: the one-loop splitting of the torelon polarizations is positive for all `N ≥ 2`,
+  conjectured in arXiv:2612.00849 (Euclidean, one-loop formula taken as the definition);
+  self-contained, record in `docs/conjectures/torelon_splitting.md`
 
 Notes for whoever continues:
 

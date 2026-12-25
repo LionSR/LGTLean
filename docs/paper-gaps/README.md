@@ -321,3 +321,7 @@ Notes:
   Hamiltonian, and nondegenerate ground states converge up to phases. The
   `SU(2)` Hamiltonian is given by its matrix elements in the spin network basis.
   The printed Racah formula `eq:Racah` has `j₆` for `j₅` in its last factor.
+- `torelon_one_loop_splitting.tex` (scope restriction, open): arXiv:2612.00849
+  conjectures `Δ_N^(1) > 0` for all `N ≥ 2`. Proved for the one-loop formula of
+  its Lemma `lem:polmatch`; the lemma itself, which identifies the limit of the
+  physical mass difference with the formula, is not formalized.
