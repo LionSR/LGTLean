@@ -77,6 +77,11 @@ theorem destroyList_mem {S : Set n} {l : List n} (h : ∀ a ∈ l, a ∈ S) :
 theorem paritySign_succ (k : ℕ) : paritySign ((k + 1 : ℕ) : ZMod 2) = -paritySign (k : ZMod 2) := by
   rw [Nat.cast_add, paritySign_add, Nat.cast_one, paritySign_one, mul_neg, mul_one]
 
+theorem paritySign_natCast (k : ℕ) : paritySign (k : ZMod 2) = (-1) ^ k := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [paritySign_succ, ih, pow_succ, mul_neg_one]
+
 /-- An operator that anticommutes with the elements of a list passes their product with a sign. -/
 theorem mul_list_prod_of_anticomm {A : Type*} [Ring A] [Algebra ℂ A] {x : A} :
     ∀ l : List A, (∀ y ∈ l, x * y = -(y * x)) →
