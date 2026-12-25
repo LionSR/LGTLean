@@ -27,7 +27,8 @@ Notes:
 - `hh20_staircase_initial_state.tex` (false source, resolved): the statement of
   arXiv:2004.07254 that for every gauge-invariant initial state the maximal
   violation is delayed to times of the order `λ^{-L/2}` is false for `L = 4`: an
-  explicit superposition reaches full violation at times of the order `1/λ`.
+  explicit superposition reaches full violation at times of the order `1/λ`, and
+  for `J_f² ≥ 3 J_a²` and a special error so does the product state of the source.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in

@@ -2351,7 +2351,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   degeneracies (`Net/Leakage/OddObservable.lean`, `Models/Z2Staircase/FinalPlateau.lean`); on four
   sites a gauge-invariant state reaches it at times of the order `1/λ`, by a resonance of first
   order with explicit frequencies (`Net/Leakage/FirstOrderResonance.lean`,
-  `Models/Z2Staircase/FourSites.lean`). See `docs/conjectures/staircase_prethermalization.md`
+  `Models/Z2Staircase/FourSites.lean`), and for `J_f² ≥ 3 J_a²` and a special error so does the
+  staggered product state (`Models/Z2Staircase/ProductState.lean`). See `docs/conjectures/staircase_prethermalization.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the

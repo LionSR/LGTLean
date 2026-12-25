@@ -375,7 +375,8 @@ def freqZero (Ja Jf c₃ c₄ : ℝ) : ℝ :=
 def freqPi (Ja Jf c₁ c₂ c₃ c₄ : ℝ) : ℝ :=
   √(4 * ((c₁ + c₂) * Jf - (c₃ - c₄) * Ja) ^ 2 / (3 * (Ja ^ 2 + Jf ^ 2)))
 
-private theorem star_dotProduct_eq_zero {O : Matrix (Config 4) (Config 4) ℂ} (hO : O.IsHermitian)
+/-- Eigenvectors of a Hermitian matrix with different eigenvalues are orthogonal. -/
+theorem star_dotProduct_eq_zero {O : Matrix (Config 4) (Config 4) ℂ} (hO : O.IsHermitian)
     {v w : Config 4 → ℂ} {p q : ℝ} (hv : O *ᵥ v = (p : ℂ) • v) (hw : O *ᵥ w = (q : ℂ) • w)
     (hpq : p ≠ q) : star v ⬝ᵥ w = 0 := by
   have h := star_dotProduct_mulVec_of_isHermitian hO v w
@@ -386,25 +387,27 @@ private theorem star_dotProduct_eq_zero {O : Matrix (Config 4) (Config 4) ℂ} (
     linear_combination h
   exact (mul_eq_zero.mp h1).resolve_left (by exact_mod_cast sub_ne_zero.mpr hpq.symm)
 
-private theorem star_dotProduct_self_eq (v : Config 4 → ℂ) :
+/-- The inner product of a vector with itself. -/
+theorem star_dotProduct_self_eq (v : Config 4 → ℂ) :
     star v ⬝ᵥ v = ((‖toLp 2 v‖ ^ 2 : ℝ) : ℂ) := by
   rw [dotProduct_comm, ← EuclideanSpace.inner_toLp_toLp, inner_self_eq_norm_sq_to_K]
   push_cast
   rfl
 
-private theorem partnerZero_eq_zero (f : ℝ) {c₃ c₄ : ℝ} (h : c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 = 0) :
+theorem partnerZero_eq_zero (f : ℝ) {c₃ c₄ : ℝ} (h : c₃ ^ 2 - c₃ * c₄ + c₄ ^ 2 = 0) :
     partnerZero f c₃ c₄ = 0 := by
   have h2 : c₃ = 0 := by nlinarith [sq_nonneg (c₃ - 2 * c₄), sq_nonneg c₃]
   have h3 : c₄ = 0 := by nlinarith [sq_nonneg (c₄ - 2 * c₃), sq_nonneg c₄]
   rw [partnerZero, h2, h3]
   simp
 
-private theorem partnerPi_eq_zero {c₁ c₂ c₃ c₄ : ℝ} (h : (c₁ + c₂) * f - c₃ + c₄ = 0) :
+theorem partnerPi_eq_zero {c₁ c₂ c₃ c₄ : ℝ} (h : (c₁ + c₂) * f - c₃ + c₄ = 0) :
     partnerPi f c₁ c₂ c₃ c₄ = 0 := by
   have h2 : ((c₁ + c₂) * f - c₃ + c₄ : ℂ) = 0 := by exact_mod_cast h
   rw [partnerPi, h2, mul_zero, zero_smul]
 
-private theorem norm_oscillation_le (ω s : ℝ) (v z : Config 4 → ℂ) :
+/-- The oscillating vectors are bounded in the time. -/
+theorem norm_oscillation_le (ω s : ℝ) (v z : Config 4 → ℂ) :
     ‖toLp 2 ((Real.cos (ω * s) : ℂ) • v - (Complex.I * (Real.sin (ω * s) / ω : ℝ)) • z)‖ ≤
       ‖toLp 2 v‖ + |ω⁻¹| * ‖toLp 2 z‖ := by
   rw [toLp_sub, toLp_smul, toLp_smul]

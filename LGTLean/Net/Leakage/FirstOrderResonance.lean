@@ -29,6 +29,8 @@ This file mentions no gauge theory and belongs in QICLean.
 
 * `ManyBody.norm_sub_exp_mulVec_le`.
 * `ManyBody.exists_norm_exp_sub_oscillation_le`.
+* `ManyBody.exists_norm_exp_sub_half_oscillation_le`.
+* `ManyBody.norm_star_dotProduct_exp_mulVec_range_le`.
 * `ManyBody.abs_re_star_dotProduct_mulVec_sub_le`.
 -/
 
@@ -241,6 +243,90 @@ theorem abs_re_star_dotProduct_mulVec_sub_le (O : Matrix ι ι ℂ) (χ φ : ι 
     (mul_le_mul_of_nonneg_left (norm_toLp_mulVec_le O χ) (norm_nonneg _))
   have h3 := (norm_star_dotProduct_le φ (O *ᵥ (χ - φ))).trans
     (mul_le_mul_of_nonneg_left (norm_toLp_mulVec_le O (χ - φ)) (norm_nonneg _))
+  linarith
+
+/-- **The complement of the energy zero stays orthogonal to it in first order.** For `H₀ χ = 0` the
+evolution of a vector `H₀ r` has the inner product at most `2 |λ| ‖H₁‖ ‖χ‖ ‖r‖` with `χ`, for all
+times. -/
+theorem norm_star_dotProduct_exp_mulVec_range_le {lam : ℝ}
+    (hH : (H₀ + (lam : ℂ) • H₁).IsHermitian) {χ : ι → ℂ} (hχ : H₀ *ᵥ χ = 0) (r : ι → ℂ) (t : ℝ) :
+    ‖star χ ⬝ᵥ exp ((-t) • (Complex.I • (H₀ + (lam : ℂ) • H₁))) *ᵥ (H₀ *ᵥ r)‖ ≤
+      2 * |lam| * (‖H₁‖ * ‖toLp 2 χ‖ * ‖toLp 2 r‖) := by
+  set H := H₀ + (lam : ℂ) • H₁
+  set U := exp ((-t) • (Complex.I • H))
+  have hU : U ∈ unitary (Matrix ι ι ℂ) := exp_smul_I_smul_mem_unitary hH (-t)
+  have hUH : U * H = H * U :=
+    ((((Commute.refl H).smul_left Complex.I).smul_left (-t)).exp_left).eq
+  have h1 : H₀ *ᵥ r = H *ᵥ r - (lam : ℂ) • H₁ *ᵥ r := by
+    simp only [H]
+    rw [add_mulVec, smul_mulVec, add_sub_cancel_right]
+  have h2 : H *ᵥ χ = (lam : ℂ) • H₁ *ᵥ χ := by
+    simp only [H]
+    rw [add_mulVec, hχ, zero_add, smul_mulVec]
+  have h3 : star χ ⬝ᵥ U *ᵥ (H₀ *ᵥ r) =
+      star ((lam : ℂ) • H₁ *ᵥ χ) ⬝ᵥ U *ᵥ r - star χ ⬝ᵥ U *ᵥ ((lam : ℂ) • H₁ *ᵥ r) := by
+    rw [h1, mulVec_sub, dotProduct_sub, mulVec_mulVec, hUH, ← mulVec_mulVec,
+      star_dotProduct_mulVec_of_isHermitian hH, h2]
+  have hl : ∀ v : ι → ℂ, ‖toLp 2 ((lam : ℂ) • H₁ *ᵥ v)‖ ≤ |lam| * (‖H₁‖ * ‖toLp 2 v‖) := fun v ↦ by
+    rw [toLp_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_left (norm_toLp_mulVec_le _ _) (abs_nonneg _)
+  rw [h3]
+  refine (norm_sub_le _ _).trans ?_
+  have h4 := (norm_star_dotProduct_le ((lam : ℂ) • H₁ *ᵥ χ) (U *ᵥ r)).trans
+    (mul_le_mul_of_nonneg_right (hl χ) (norm_nonneg _))
+  have h5 := (norm_star_dotProduct_le χ (U *ᵥ ((lam : ℂ) • H₁ *ᵥ r))).trans
+    (mul_le_mul_of_nonneg_left ((norm_toLp_mulVec_of_mem_unitary hU _).trans_le (hl r))
+      (norm_nonneg _))
+  rw [norm_toLp_mulVec_of_mem_unitary hU] at h4
+  linarith
+
+omit [DecidableEq ι] in
+/-- The expectation of a positive matrix in a sum of two vectors. -/
+theorem le_re_star_add_dotProduct_mulVec {T : Matrix ι ι ℂ} (hT : T.IsHermitian)
+    (hT0 : ∀ v : ι → ℂ, 0 ≤ (star v ⬝ᵥ T *ᵥ v).re) (α β : ι → ℂ) :
+    (star α ⬝ᵥ T *ᵥ α).re + 2 * (star (T *ᵥ α) ⬝ᵥ β).re ≤
+      (star (α + β) ⬝ᵥ T *ᵥ (α + β)).re := by
+  have h1 : star α ⬝ᵥ T *ᵥ β = star (T *ᵥ α) ⬝ᵥ β := star_dotProduct_mulVec_of_isHermitian hT _ _
+  have h2 : (star β ⬝ᵥ T *ᵥ α).re = (star (T *ᵥ α) ⬝ᵥ β).re := by
+    have h3 : star β ⬝ᵥ T *ᵥ α = star (star (T *ᵥ α) ⬝ᵥ β) := by
+      rw [star_dotProduct]
+    rw [h3, Complex.star_def, Complex.conj_re]
+  rw [star_add, mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add, Complex.add_re,
+    Complex.add_re, Complex.add_re, h2, h1]
+  linarith [hT0 β]
+
+/-- **A state that is the difference of an oscillating and a stationary vector.** Let `H₀ P = 0`,
+`H₀ M = 0`, let `P` oscillate with `z` as in `exists_norm_exp_sub_oscillation_le`, and let
+`H₁ M = H₀ u'`. Then `(P - M) / 2` evolves to `(cos(ω s) P - i (sin(ω s) / ω) z - M) / 2` at the
+time `t = s / λ`, up to `C |λ| (1 + |s|)`. -/
+theorem exists_norm_exp_sub_half_oscillation_le (hH₀ : H₀.IsHermitian) (hH₁ : H₁.IsHermitian)
+    {P M z u w u' : ι → ℂ} {ω : ℝ} (hP : H₀ *ᵥ P = 0) (hM : H₀ *ᵥ M = 0) (hz : H₀ *ᵥ z = 0)
+    (h1 : H₁ *ᵥ P = z + H₀ *ᵥ u) (h2 : H₁ *ᵥ z = ((ω ^ 2 : ℝ) : ℂ) • P + H₀ *ᵥ w)
+    (hω : ω = 0 → z = 0) (h3 : H₁ *ᵥ M = H₀ *ᵥ u') :
+    ∃ C, 0 ≤ C ∧ ∀ lam t : ℝ,
+      ‖toLp 2 (exp ((-t) • (Complex.I • (H₀ + (lam : ℂ) • H₁))) *ᵥ ((1 / 2 : ℂ) • (P - M)) -
+        (1 / 2 : ℂ) • ((Real.cos (ω * (lam * t)) : ℂ) • P -
+          (Complex.I * (Real.sin (ω * (lam * t)) / ω : ℝ)) • z - M))‖ ≤
+        C * (|lam| * (1 + |lam * t|)) := by
+  obtain ⟨C, hC, b⟩ := exists_norm_exp_sub_oscillation_le hH₀ hH₁ hP hz h1 h2 hω
+  obtain ⟨C', hC', b'⟩ := exists_norm_exp_sub_oscillation_le (z := 0) (w := 0) (ω := 0) hH₀ hH₁ hM
+    (mulVec_zero _) (h3.trans (zero_add _).symm) (by simp) fun _ ↦ rfl
+  refine ⟨C + C', by positivity, fun lam t ↦ ?_⟩
+  have b := b lam t
+  have b' := b' lam t
+  simp only [zero_mul, Real.cos_zero, Complex.ofReal_one, one_smul, smul_zero, sub_zero] at b'
+  set U := exp ((-t) • (Complex.I • (H₀ + (lam : ℂ) • H₁)))
+  set v := (Real.cos (ω * (lam * t)) : ℂ) • P -
+    (Complex.I * (Real.sin (ω * (lam * t)) / ω : ℝ)) • z
+  have h : U *ᵥ ((1 / 2 : ℂ) • (P - M)) - (1 / 2 : ℂ) • (v - M) =
+      (1 / 2 : ℂ) • ((U *ᵥ P - v) - (U *ᵥ M - M)) := by
+    rw [mulVec_smul, mulVec_sub]
+    module
+  rw [h, toLp_smul, norm_smul, toLp_sub]
+  have h4 := (norm_sub_le (toLp 2 (U *ᵥ P - v)) (toLp 2 (U *ᵥ M - M))).trans (add_le_add b b')
+  have h5 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by simp
+  have h6 : 0 ≤ (C + C') * (|lam| * (1 + |lam * t|)) := by positivity
+  rw [h5]
   linarith
 
 end ManyBody

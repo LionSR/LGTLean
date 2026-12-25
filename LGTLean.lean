@@ -474,6 +474,8 @@ import LGTLean.Models.Z2Staircase.FourSites
 import LGTLean.Models.Z2Staircase.FourSitesCertificates
 import LGTLean.Models.Z2Staircase.FourSitesMomentumPi
 import LGTLean.Models.Z2Staircase.FourSitesMomentumZero
+import LGTLean.Models.Z2Staircase.ProductCertificates
+import LGTLean.Models.Z2Staircase.ProductState
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner

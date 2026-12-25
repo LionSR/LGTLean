@@ -55,8 +55,19 @@ laws are violated, and that state back to it.
 \section{What the source may have intended}
 
 The state $\psi$ is a superposition of ten product states, whereas the source
-computes product states. The theorem says nothing against the numerical results of
-the source for its own initial states. For those the first-order contribution is a
-part of the violation, computed only numerically here.
+computes product states, with $J_f/J_a=0.54$ and one family of coefficients
+$c_1,\dots,c_4$, and it mostly considers the mean over the time.
+
+\paragraph{The product state of the source, other parameters.} Let $L=4$,
+$J_f^2\ge3J_a^2>0$, $c_1+c_2=0$ and $c_3=c_4=c\ne0$. The violation of the
+staggered product state is at least $1+\frac1{25}$ at the time $s/\lambda$ with
+$s=2\pi/(3\omega)$, $\omega^2=4c^2J_a^2/(3(J_a^2+J_f^2))$, for all small $\lambda$
+(\texttt{LGT.Z2Staircase.exists\_le\_violation\_sourceState\_of\_le}). So also for
+this initial state the violation at the time $t$ is not always delayed. The theorem
+does not concern the mean over the time.
+
+\paragraph{The parameters of the source.} No theorem here covers them. The
+numerical results are in \texttt{docs/conjectures/staircase\_prethermalization.md}:
+for $L=6$ they agree with the picture of the source.
 
 \end{document}
