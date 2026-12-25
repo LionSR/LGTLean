@@ -85,6 +85,13 @@ def siteWeight (ev : κ → ℝ) (a : Link L → ℝ) (a₀ Δ₀ : ℝ) (μ₀ 
     (s : Link L ⊕ Vertex L) (x : κ × m) : ℝ :=
   electricWeight a a₀ s * ev x.1 + matterWeight Δ₀ μ₀ M s x.2
 
+/-- The bounded operators `z_p X_p + z̄_p X'_p` with the couplings `β` of the plaquettes and `t` of
+the links. -/
+def couplingTerm (X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
+    (β : Corner L → ℂ) (t : Link L → ℂ) (p : Corner L ⊕ Link L) :
+    ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m) :=
+  hermitianTerm (Sum.elim β t p) (X p) (X' p)
+
 section Terms
 
 variable (b : Module.Basis κ ℂ (Space D)) (bm : Module.Basis m ℂ Mm)
@@ -104,7 +111,7 @@ def termEndAdjoint : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex 
 `t_e ψ†_x U_e ψ_y + h.c.` -/
 def matterTerm (β : Corner L → ℂ) (t : Link L → ℂ) (p : Corner L ⊕ Link L) :
     ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m) :=
-  hermitianTerm (Sum.elim β t p) (termEnd b bm matter p) (termEndAdjoint b bm matter p)
+  couplingTerm (termEnd b bm matter) (termEndAdjoint b bm matter) β t p
 
 end Terms
 
@@ -140,6 +147,24 @@ structure IsMassive (bm : Module.Basis m ℂ Mm) (matter : Vertex L → Matter D
   charge_vacuum : ∀ x g, ((matter x).charge g).val (bm μ₀) = bm μ₀
   /-- The mass is gauge invariant. -/
   mass_invariant : ∀ x g, Commute ((matter x).charge g).val (diagonalEnd bm fun μ ↦ (M x μ : ℂ))
+
+/-- **Terms made of operators on few sites that are close to each other.** `X_p` and its adjoint
+`X'_p` are sums of at most `N'` products over the sites in `S_p`, have norm at most `N`, and raise
+the heights by at most one. A term acts on at most `k` sites, at most `d` terms act at a site, and
+the positions of the sites of a term are within distance `R`. The theorems of this file on the gap
+and the entropy use these properties of the plaquettes and the hopping terms only. -/
+structure IsCloseTerms (f : κ → ℕ) (S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L))
+    (X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ))
+    (N N' k d R : ℕ) : Prop where
+  /-- The terms are made of operators on single sites. -/
+  isSiteTerm : ∀ p, IsSiteTerm (fun x : κ × m ↦ f x.1) (S p) (X p) (X' p) N N'
+  /-- The number of sites of a term. -/
+  card_le : ∀ p, (S p).card ≤ k
+  /-- The number of terms at a site. -/
+  degree_le : ∀ s, (Finset.univ.filter fun p ↦ s ∈ S p).card ≤ d
+  /-- The diameter of a term. -/
+  edist_le : ∀ p, ∀ s ∈ S p, ∀ s' ∈ S p,
+    (planeDomainGraph (rectangularDomain (L + 1) (L + 1))).edist (sitePos s) (sitePos s') ≤ R
 
 /-! ### The geometry -/
 
@@ -286,12 +311,24 @@ theorem isSiteTerm_termEnd {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (l
     exact hmono (le_max_left _ _) h1
   · exact hmono (le_max_right _ _) (isSiteTerm_hopping hf hM e (src_ne_dst e))
 
-/-- **The bounds of the Hamiltonian.** They do not depend on the lattice. -/
-def matterBounds (N K : ℕ) {C a₀ a₁ B M₁ : ℝ} (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁)
+/-- The plaquettes and the hopping terms act on at most four sites within distance two, and at most
+four of them act at a site. -/
+theorem isCloseTerms_termEnd {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hM : ∀ x, IsUnitaryMatter bm (matter x)) :
+    IsCloseTerms f termSites (termEnd b bm matter) (termEndAdjoint b bm matter) (Fintype.card n)
+      (termProducts (Fintype.card n)) 4 4 2 where
+  isSiteTerm := isSiteTerm_termEnd hf hM
+  card_le := card_termSites_le
+  degree_le := card_filter_mem_termSites_le
+  edist_le := edist_termSites_le
+
+/-- **The bounds of the Hamiltonian**, with at most `d` terms at a site of diameter at most `R`.
+They do not depend on the lattice. -/
+def matterBounds (N K d R : ℕ) {C a₀ a₁ B M₁ : ℝ} (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁)
     (hB : 0 ≤ B) (hM₁ : 0 ≤ M₁) (Z : ℝ) : PlanarBounds where
   b := 3
-  R := 2
-  n := 4
+  R := R
+  n := d
   τ := 2 * N * B
   growth j := a₀ * C * ((j : ℝ) - 1) ^ 2 - a₀ * C
   c := a₁ * C + M₁
@@ -304,6 +341,8 @@ def matterBounds (N K : ℕ) {C a₀ a₁ B M₁ : ℝ} (hC : 0 < C) (ha₀ : 0 
   β_nonneg := zero_le_one
 
 variable (h : IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁)
+  {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
+  {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {N' k d R : ℕ}
 
 include h
 
@@ -333,18 +372,17 @@ theorem IsMassive.electricWeight_mem (ha₁ : a₀ ≤ a₁) (s : Link L ⊕ Ver
   exacts [⟨h.le_electric e, h.electric_le e⟩, ⟨le_rfl, ha₁⟩]
 
 /-- **The gauge theory with massive matter is a planar Hamiltonian**, with bounds that do not depend
-on the size of the lattice. -/
+on the size of the lattice. The terms are any terms that are close (`IsCloseTerms`). -/
 theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev0 : ev o = 0) {C Z : ℝ}
     (hC : 0 < C) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ₀ : 0 ≤ Δ₀) (hM₁ : Δ₀ ≤ M₁)
-    (hf : IsUnitaryLink b (fun k ↦ casimirHeight C (ev k)) (linkU D) (linkUrev D))
+    (hX : IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R)
     (hZ : ∀ s : Finset κ, ∑ k ∈ s, Real.exp (-(a₀ * ev k)) ≤ Z) :
-    IsPlanarHamiltonian (matterBounds (Fintype.card n) (Fintype.card m) hC ha₀ ha₁ hB
-        (hΔ₀.trans hM₁) Z) (sitePos (L := L)) (matterTerm b bm matter β t) termSites
+    IsPlanarHamiltonian (matterBounds (Fintype.card n) (Fintype.card m) d R hC ha₀ ha₁ hB
+        (hΔ₀.trans hM₁) Z) (sitePos (L := L)) (couplingTerm X X' β t) S
       (fun x : κ × m ↦ casimirHeight C (ev x.1)) (siteWeight ev a a₀ Δ₀ μ₀ M) (o, μ₀) where
-  toIsLocalInteraction := isLocalInteraction_hermitianTerm (isSiteTerm_termEnd hf h.unitary)
-    h.norm_le card_filter_mem_termSites_le
+  toIsLocalInteraction := isLocalInteraction_hermitianTerm hX.isSiteTerm h.norm_le hX.degree_le
   card_pos_le := card_sitePos_le
-  edist_le := edist_termSites_le
+  edist_le := hX.edist_le
   energy_nonneg s x := add_nonneg
     (mul_nonneg (ha₀.le.trans (h.electricWeight_mem ha₁ s).1) (hev _))
       (h.matterWeight_mem hΔ₀ hM₁ s _).1
@@ -385,11 +423,13 @@ theorem IsMassive.isPlanarHamiltonian [Fintype m] (hev : ∀ k, 0 ≤ ev k) (hev
     exact mul_le_mul_of_nonneg_left (hZ _) (Nat.cast_nonneg _)
 
 /-- **The condition of weak coupling of the sites.** -/
-theorem IsMassive.isWeakCoupling (hev0 : ev o = 0) (hevc : ∀ k ≠ o, c ≤ ev k)
+theorem IsMassive.isWeakCoupling {f : κ → ℕ} (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R)
+    (hk : 1 ≤ k) (hev0 : ev o = 0) (hevc : ∀ k ≠ o, c ≤ ev k)
     (hev : ∀ k, 0 ≤ ev k) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hΔ₀ : 0 < Δ₀) (hc : Δ₀ ≤ a₀ * c)
-    (hM₁ : Δ₀ ≤ M₁) {v : ℝ} (hv : 0 ≤ v) (hweak : 160 * Real.exp 1 * v ≤ Δ₀) :
+    (hM₁ : Δ₀ ≤ M₁) {v : ℝ} (hv : 0 ≤ v)
+    (hweak : 2 * Real.exp 1 * (√2 ^ k * v) * d * (k + 1) ≤ Δ₀) :
     ProductVacuum.IsWeakCoupling (fun _ : Link L ⊕ Vertex L ↦ (o, μ₀))
-      (siteWeight ev a a₀ Δ₀ μ₀ M) (termSites (L := L)) Δ₀ (√2 ^ 4 * v) 4 4 where
+      (siteWeight ev a a₀ Δ₀ μ₀ M) S Δ₀ (√2 ^ k * v) k d where
   energy_vacuum s := by
     rw [siteWeight, hev0, mul_zero, (h.matterWeight_mem hΔ₀.le hM₁ s μ₀).2.2.2, add_zero]
   le_energy s x hx := by
@@ -402,61 +442,59 @@ theorem IsMassive.isWeakCoupling (hev0 : ev o = 0) (hevc : ∀ k ≠ o, c ≤ ev
     · exact ((hc.trans (mul_le_mul_of_nonneg_left (hevc _ h5) ha₀.le)).trans
         (mul_le_mul_of_nonneg_right h3 (hev _))).trans (le_add_of_nonneg_right h1)
   gap_pos := hΔ₀
-  card_support_le := card_termSites_le
-  one_le := by norm_num
-  card_terms_le := card_filter_mem_termSites_le
+  card_support_le := hX.card_le
+  one_le := hk
+  card_terms_le := hX.degree_le
   nonneg := by positivity
-  weak := by
-    have h2 : (√2 : ℝ) ^ 4 = 4 := by
-      rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, Real.sq_sqrt (by norm_num)]
-      norm_num
-    rw [h2]
-    push_cast
-    linarith
+  weak := hweak
+
+/-- A vector is **fixed by the symmetries** of the Hamiltonian `Σ_s u_s + Σ_p T_p`: by every
+isometry that commutes with the energies of the sites and with every term and fixes the product
+state with all sites in the state `v`. -/
+def IsFixedBySymmetries {𝔼 X P : Type*} [Fintype 𝔼] (u : 𝔼 → X → ℝ)
+    (T : P → ConfigL2 𝔼 X →L[ℂ] ConfigL2 𝔼 X) (v : X) (Ω : ConfigL2 𝔼 X) : Prop :=
+  ∀ W : ConfigL2 𝔼 X →L[ℂ] ConfigL2 𝔼 X, (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) →
+    (∀ (r : ℝ) ψ, cut {k | ∑ s, u s (k s) = r} (W ψ) = W (cut {k | ∑ s, u s (k s) = r} ψ)) →
+    (∀ p, Commute W (T p)) → W (ketL2 fun _ ↦ v) = ketL2 (fun _ ↦ v) → W Ω = Ω
 
 /-- **The gap at strong coupling with massive matter**, on all states, and the symmetries of the
-ground state: it is fixed by every isometry that commutes with the terms and with the energies of
-the sites and fixes the product state. -/
-theorem IsMassive.exists_groundState (hev0 : ev o = 0) (hevc : ∀ k ≠ o, c ≤ ev k)
-    (hev : ∀ k, 0 ≤ ev k) {f : κ → ℕ} (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
-    (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ₀ : 0 < Δ₀) (hc : Δ₀ ≤ a₀ * c) (hM₁ : Δ₀ ≤ M₁)
-    (hstrong : 320 * Real.exp 1 * Fintype.card n * B < Δ₀) :
+ground state. The terms are any terms that act on at most `k` sites, with at most `d` terms at a
+site. The condition is `4 e 2^{k/2} d (k + 1) N B < Δ₀`, and the gap is at least
+`k / (k + 1) Δ₀`. -/
+theorem IsMassive.exists_groundState {f : κ → ℕ}
+    (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R) (hk : 1 ≤ k) (hev0 : ev o = 0)
+    (hevc : ∀ k ≠ o, c ≤ ev k) (hev : ∀ k, 0 ≤ ev k) (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B)
+    (hΔ₀ : 0 < Δ₀) (hc : Δ₀ ≤ a₀ * c) (hM₁ : Δ₀ ≤ M₁)
+    (hstrong : 4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B < Δ₀) :
     ∃ (Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)) (E₀ : ℝ),
       FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
-        (∑ p, matterTerm b bm matter β t p) Ω E₀ (4 / 5 * Δ₀) ∧
-      ∀ W : ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m),
-        (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) →
-        (∀ (r : ℝ) ψ, cut {k | ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = r} (W ψ) =
-          W (cut {k | ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = r} ψ)) →
-        (∀ p, Commute W (matterTerm b bm matter β t p)) →
-        W (ketL2 fun _ ↦ (o, μ₀)) = ketL2 (fun _ ↦ (o, μ₀)) → W Ω = Ω := by
-  set x := 320 * Real.exp 1 * Fintype.card n * B / Δ₀ with hx
+        (∑ p, couplingTerm X X' β t p) Ω E₀ (k / (k + 1) * Δ₀) ∧
+      IsFixedBySymmetries (siteWeight ev a a₀ Δ₀ μ₀ M) (couplingTerm X X' β t) (o, μ₀) Ω := by
+  set x := 4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B / Δ₀ with hx
   have hx1 : x < 1 := (div_lt_one hΔ₀).2 hstrong
   set ρ := max x (1 / 2) with hρ
   have hρ0 : 0 < ρ := lt_max_of_lt_right (by norm_num)
   have hρ1 : ρ < 1 := max_lt hx1 (by norm_num)
   set v := 2 * Fintype.card n * B / ρ with hv
   have hv0 : 0 ≤ v := by positivity
-  have hweak : 160 * Real.exp 1 * v ≤ Δ₀ := by
-    have h1 : 320 * Real.exp 1 * Fintype.card n * B ≤ ρ * Δ₀ :=
+  have hweak : 2 * Real.exp 1 * (√2 ^ k * v) * d * (k + 1) ≤ Δ₀ := by
+    have h1 : 4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B ≤ ρ * Δ₀ :=
       (div_le_iff₀ hΔ₀).1 (le_max_left _ _)
-    have h2 : 160 * Real.exp 1 * v = 320 * Real.exp 1 * Fintype.card n * B / ρ := by
+    have h2 : 2 * Real.exp 1 * (√2 ^ k * v) * d * (k + 1) =
+        4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B / ρ := by
       rw [hv]; ring
     rw [h2, div_le_iff₀ hρ0]
     linarith
-  have hloc := isLocalInteraction_hermitianTerm (isSiteTerm_termEnd hf h.unitary) h.norm_le
-    card_filter_mem_termSites_le
+  have hloc := isLocalInteraction_hermitianTerm hX.isSiteTerm h.norm_le hX.degree_le
   obtain ⟨Ω, E₀, hΩ, hsymm⟩ := exists_isGappedGroundState_of_isWeakCoupling_symm
-    (T := matterTerm b bm matter β t) hρ0 hρ1
-    (h.isWeakCoupling hev0 hevc hev ha₀ ha₁ hΔ₀ hc hM₁ hv0 hweak) hloc.mem
+    (T := couplingTerm X X' β t) hρ0 hρ1
+    (h.isWeakCoupling hX hk hev0 hevc hev ha₀ ha₁ hΔ₀ hc hM₁ hv0 hweak) hloc.mem
     hloc.isSelfAdjoint fun p ↦ (hloc.norm_le p).trans (le_of_eq (by
       rw [hv, mul_div_cancel₀ _ hρ0.ne']))
-  have hgap : 4 / 5 * Δ₀ ≤ Δ₀ - 2 * Real.exp 1 * (√2 ^ 4 * v) * (4 : ℕ) := by
-    have h2 : (√2 : ℝ) ^ 4 = 4 := by
-      rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, Real.sq_sqrt (by norm_num)]
-      norm_num
-    rw [h2]
-    push_cast
+  have hgap : k / (k + 1) * Δ₀ ≤ Δ₀ - 2 * Real.exp 1 * (√2 ^ k * v) * d := by
+    have h1 : (0 : ℝ) < k + 1 := by positivity
+    have h2 := (le_div_iff₀ h1).2 hweak
+    have h3 : (k : ℝ) / (k + 1) * Δ₀ = Δ₀ - Δ₀ / (k + 1) := by field_simp; ring
     linarith
   refine ⟨Ω, E₀, ⟨hΩ.norm_eq_one, hΩ.eigen, fun y hy hy0 ↦ (mul_le_mul_of_nonneg_right
     (by linarith) (sq_nonneg _)).trans (hΩ.gap y hy hy0)⟩, fun W h1 h2 h3 h4 ↦ ?_⟩
@@ -568,20 +606,21 @@ section Consequences
 variable {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {bm : Module.Basis m ℂ Mm}
   {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
   {t : Link L → ℂ} {M : Vertex L → m → ℝ} {μ₀ : m} {a₀ a₁ B Δ₀ M₁ : ℝ}
-  (h : IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁) {f : κ → ℕ}
-  (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
+  {f : κ → ℕ} {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
+  {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)} {N' k d R : ℕ}
+  (hX : IsCloseTerms f S X X' (Fintype.card n) N' k d R)
   {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
-  (hsymm : ∀ W : ConfigL2 (Link L ⊕ Vertex L) (κ × m) →L[ℂ] ConfigL2 (Link L ⊕ Vertex L) (κ × m),
-    (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) →
-    (∀ (r : ℝ) ψ, cut {k | ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = r} (W ψ) =
-      W (cut {k | ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s) = r} ψ)) →
-    (∀ p, Commute W (matterTerm b bm matter β t p)) →
-    W (ketL2 fun _ ↦ (o, μ₀)) = ketL2 (fun _ ↦ (o, μ₀)) → W Ω = Ω)
+  (hsymm : IsFixedBySymmetries (siteWeight ev a a₀ Δ₀ μ₀ M) (couplingTerm X X' β t) (o, μ₀) Ω)
 
-include h hf hsymm
+include hX hsymm
 
-/-- **The Gauss law**: the ground state is fixed by the gauge transformations. -/
-theorem IsMassive.gaugeL2_eq (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+/-- **The Gauss law**: the ground state is fixed by the gauge transformations, if the terms are gauge
+invariant. -/
+theorem IsMassive.gaugeL2_eq (h : IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁)
+    (hg : ∀ (g : Vertex L → G) p,
+      conjAlgEquiv ℂ ((siteSystem b bm (squareLinks L) matter).gauge g) (X p) = X p ∧
+        conjAlgEquiv ℂ ((siteSystem b bm (squareLinks L) matter).gauge g) (X' p) = X' p)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra D} (hT : IsColourBasis T)
     (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) (ho : ∃ r, b o = algebraMap ℂ (Space D) r)
@@ -590,23 +629,77 @@ theorem IsMassive.gaugeL2_eq (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g
     (gaugeL2_vacuum hl hr h.unitary ho h.charge_vacuum g)
   · exact cut_gaugeL2 hl hr h.unitary hT hev (electricWeight a a₀) (matterWeight Δ₀ μ₀ M)
       h.mass_invariant g r ψ
-  · obtain ⟨h1, h2⟩ := conj_gauge_termEnd (b := b) (bm := bm) (matter := matter) g p
-    exact commute_gaugeL2_hermitianTerm hl hr h.unitary (isSiteTerm_termEnd hf h.unitary p) _ g
-      h1 h2
+  · exact commute_gaugeL2_hermitianTerm hl hr h.unitary (hX.isSiteTerm p) _ g (hg g p).1 (hg g p).2
 
-/-- **The idle factors of the ground state are in their idle states.** -/
-theorem IsMassive.eq_zero_of_idleValue {k : Link L ⊕ Vertex L → κ × m} {s : Link L ⊕ Vertex L}
+/-- **The idle factors of the ground state are in their idle states**, if the terms commute with the
+signs of the idle factors. -/
+theorem IsFixedBySymmetries.eq_zero_of_idleValue
+    (hi : ∀ s p, Commute (idleSign b bm o μ₀ s) (X p) ∧ Commute (idleSign b bm o μ₀ s) (X' p))
+    {k : Link L ⊕ Vertex L → κ × m} {s : Link L ⊕ Vertex L}
     (hk : idleValue o μ₀ s k ≠ 1) : Ω k = 0 := by
   obtain ⟨h1, h2, h3⟩ := idleSign_symmetry (b := b) (bm := bm) o μ₀ s
   refine eq_zero_of_idleSign (hsymm _ h1 (fun c ψ ↦ h2 _ ψ) (fun p ↦ ?_) h3) hk
-  obtain ⟨h4, h5⟩ := commute_idleSign_termEnd (b := b) (bm := bm) (matter := matter) o μ₀ s p
+  obtain ⟨h4, h5⟩ := hi s p
   obtain ⟨h6, h7⟩ := isAdjoint_idleSign (b := b) (bm := bm) o μ₀ s
-  exact commute_extendL2_hermitianTerm (isSiteTerm_termEnd hf h.unitary p)
+  exact commute_extendL2_hermitianTerm (hX.isSiteTerm p)
     (isL2Bounded_of_mem_isometrySubmonoid (h6.mem_isometrySubmonoid h7)) h4 h5 _
 
 end Consequences
 
 /-! ### The theorem -/
+
+/-- **The gap and the area law for close terms.** There is a height of the states of a link, a
+function of the electric energy that the link variable raises by at most one, with the following
+property. For all numbers `N'`, `k ≥ 1`, `d` and `R` and all bounds with
+`4 e 2^{k/2} d (k + 1) N B < Δ₀` there is `C ≥ 0` such that for every `L` and every Hamiltonian with
+these bounds and close terms (`LGT.YangMills.MatterSites.IsCloseTerms`) there is a normalized ground
+state with a gap of at least `k / (k + 1) Δ₀` on all states, fixed by the symmetries, with an
+entropy of at most `C |∂A|` for every set `A` of vertices. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_closeTerms [Finite m]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m) :
+    ∃ C₁ : ℝ, 0 < C₁ ∧
+      IsUnitaryLink b (fun k ↦ casimirHeight C₁ (ev k)) (linkU D) (linkUrev D) ∧
+      ∀ {a₀ a₁ B Δ₀ M₁ : ℝ} (N' : ℕ) {k : ℕ} (d R : ℕ), 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → 0 < Δ₀ →
+        Δ₀ ≤ a₀ * c → Δ₀ ≤ M₁ → 1 ≤ k →
+        4 * Real.exp 1 * √2 ^ k * d * (k + 1) * Fintype.card n * B < Δ₀ →
+        ∃ C : ℝ, 0 ≤ C ∧ ∀ {L : ℕ} {matter : Vertex L → Matter D (Module.End ℂ Mm)}
+          {a : Link L → ℝ} {β : Corner L → ℂ} {t : Link L → ℂ} {M : Vertex L → m → ℝ}
+          {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
+          {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)},
+          IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁ →
+          IsCloseTerms (fun k ↦ casimirHeight C₁ (ev k)) S X X' (Fintype.card n) N' k d R →
+          ∃ (Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)) (E₀ : ℝ),
+            FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
+              (∑ p, couplingTerm X X' β t p) Ω E₀ (k / (k + 1) * Δ₀) ∧
+            IsFixedBySymmetries (siteWeight ev a a₀ Δ₀ μ₀ M) (couplingTerm X X' β t) (o, μ₀) Ω ∧
+            ∀ A : Finset ↥(rectangularDomain (L + 1) (L + 1)),
+              configEntropy Ω (sitesOver sitePos A) ≤ ENNReal.ofReal
+                (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card)
+    := by
+  have _ := Fintype.ofFinite m
+  have hev (k : κ) : 0 ≤ ev k :=
+    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
+  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  refine ⟨C₁, hC₁, isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD,
+    fun {a₀ a₁ B Δ₀ M₁} N' {k} d R ha₀ ha₁ hB hΔ₀ hc hM₁ hk hstrong ↦ ?_⟩
+  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
+  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  obtain ⟨C, hC, H⟩ := exists_configEntropy_le (matterBounds (Fintype.card n) (Fintype.card m) d R
+    hC₁ ha₀ ha₁ hB (hΔ₀.le.trans hM₁) Z) B (2 * N') (Δ := k / (k + 1) * Δ₀) (by positivity)
+  refine ⟨C, hC, fun {L matter a β t M S X X'} h hX ↦ ?_⟩
+  obtain ⟨Ω, E₀, hΩ, hsymm⟩ := h.exists_groundState hX hk hb.ev_vacuum hb.le_ev hev ha₀ ha₁ hB
+    hΔ₀ hc hM₁ hstrong
+  refine ⟨Ω, E₀, hΩ, hsymm, fun A ↦ ?_⟩
+  refine H (preconnected_rectangularDomain (L + 1)) (h.isPlanarHamiltonian hev hb.ev_vacuum hC₁
+    ha₀ ha₁ hB hΔ₀.le hM₁ hX hZ') (fun p ↦ ?_) hΩ A
+  exact ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl
 
 /-- **The gap and the area law for a compact gauge group with massive matter at strong coupling.**
 Let `b` be an eigenbasis of the electric energy of a link with a gap `c > 0` above the constant
@@ -644,27 +737,24 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_matter [Finite m]
         ∀ A : Finset ↥(rectangularDomain (L + 1) (L + 1)), configEntropy Ω (sitesOver sitePos A) ≤
           ENNReal.ofReal
             (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
-  have _ := Fintype.ofFinite m
-  have hev (k : κ) : 0 ≤ ev k :=
-    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
-  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
-  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
-  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
-  obtain ⟨C, hC, H⟩ := exists_configEntropy_le (matterBounds (Fintype.card n) (Fintype.card m) hC₁
-    ha₀ ha₁ hB (hΔ₀.le.trans hM₁) Z) B (2 * termProducts (Fintype.card n))
-    (Δ := 4 / 5 * Δ₀) (by positivity)
+  obtain ⟨C₁, hC₁, hf, H⟩ := hb.exists_groundState_closeTerms hT hTh bm μ₀
+  have h4 : 4 * Real.exp 1 * √2 ^ 4 * (4 : ℕ) * ((4 : ℕ) + 1) * Fintype.card n * B < Δ₀ := by
+    have h2 : (√2 : ℝ) ^ 4 = 4 := by
+      rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, Real.sq_sqrt (by norm_num)]
+      norm_num
+    rw [h2]
+    push_cast
+    linarith
+  obtain ⟨C, hC, H⟩ := H (termProducts (Fintype.card n)) 4 2 ha₀ ha₁ hB hΔ₀ hc hM₁ (by norm_num) h4
   refine ⟨C, hC, fun {L matter a β t M} h ↦ ?_⟩
-  have hterm := isSiteTerm_termEnd (bm := bm) (matter := matter) hf h.unitary
-  obtain ⟨Ω, E₀, hΩ, hsymm⟩ := h.exists_groundState hb.ev_vacuum hb.le_ev hev hf ha₀ ha₁ hB hΔ₀ hc
-    hM₁ hstrong
-  refine ⟨Ω, E₀, hΩ, fun g ↦ ?_, fun k s hk ↦ ?_, fun A ↦ ?_⟩
-  · exact h.gaugeL2_eq hf hsymm (fun g ↦ (hb.isAdjoint_translations g).1)
-      (fun g ↦ (hb.isAdjoint_translations g).2) hT hb.casimir_eq hb.vacuum g
-  · exact h.eq_zero_of_idleValue hf hsymm hk
-  · refine H (preconnected_rectangularDomain (L + 1)) (h.isPlanarHamiltonian hev hb.ev_vacuum hC₁
-      ha₀ ha₁ hB hΔ₀.le hM₁ hf hZ') (fun p ↦ ?_) hΩ A
-    exact ((hterm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl
+  obtain ⟨Ω, E₀, hΩ, hsymm, hA⟩ := H h (isCloseTerms_termEnd hf h.unitary)
+  have h5 : ((4 : ℕ) : ℝ) / ((4 : ℕ) + 1) = 4 / 5 := by norm_num
+  rw [h5] at hΩ
+  have hX := isCloseTerms_termEnd (bm := bm) hf h.unitary
+  exact ⟨Ω, E₀, hΩ, h.gaugeL2_eq hX hsymm conj_gauge_termEnd (fun g ↦ (hb.isAdjoint_translations g).1)
+      (fun g ↦ (hb.isAdjoint_translations g).2) hT hb.casimir_eq hb.vacuum,
+    fun k s hk ↦ IsFixedBySymmetries.eq_zero_of_idleValue hX hsymm
+      (commute_idleSign_termEnd (b := b) (bm := bm) o μ₀) hk, hA⟩
 
 /-! ### The entropy without the idle factors -/
 

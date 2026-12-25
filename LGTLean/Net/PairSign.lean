@@ -8,6 +8,7 @@ import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Data.Finset.SymmDiff
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
 
@@ -29,6 +30,9 @@ is `-1` where both are `-1` and `1` otherwise. For a set `s` of unordered pairs,
 * `ManyBody.pairSign_mul_self`: `W(s)² = 1`.
 * `ManyBody.pairSign_mul_of_anticommute`: if `X` anticommutes with `P_e` and commutes with the
   others, `W(s) X = X P(s_e) W(s)`, with `s_e` the partners of `e` in `s`.
+
+* `ManyBody.pairSign_apply_of_eigen`: on a common eigenvector `v` of operators `P_e` with
+  `P_e v = s_e v`, `W(s)` is the number `ManyBody.pairSignValue`, which is `±1` if all `s_e` are.
 
 These facts mention no gauge theory. They belong in QICLean and are stated here while their
 interface is unsettled.
@@ -287,5 +291,60 @@ theorem pairSign_mul_of_anticommute {e : E} {X : A}
         rw [← mul_assoc, ((commute_pairSignFactor 𝕜 hc h3).mul_left h4).eq.symm, mul_assoc]
       · rw [ht, Finset.mem_insert, or_iff_right]
         exact fun h5 ↦ h (h5 ▸ Sym2.mem_mk_left _ _)
+
+/-! ### Common eigenvectors -/
+
+section Eigen
+
+variable {𝕜} {M : Type*} [AddCommGroup M] [Module 𝕜 M] {Q : E → Module.End 𝕜 M}
+  (hQ : ∀ e e', Commute (Q e) (Q e'))
+
+/-- The controlled sign of the numbers `s_e`, on an unordered pair. -/
+def controlledValue (s : E → 𝕜) (p : Sym2 E) : 𝕜 :=
+  p.lift ⟨fun e e' ↦ ⅟2 * (1 + s e + s e' - s e * s e'), fun e e' ↦ by ring⟩
+
+@[simp]
+theorem controlledValue_mk (s : E → 𝕜) (e e' : E) :
+    controlledValue s s(e, e') = ⅟2 * (1 + s e + s e' - s e * s e') :=
+  rfl
+
+/-- The product of the controlled signs of the numbers `s_e` over a set of pairs. -/
+def pairSignValue (S : Finset (Sym2 E)) (s : E → 𝕜) : 𝕜 :=
+  ∏ p ∈ S, controlledValue s p
+
+theorem controlledValue_mul_self {s : E → 𝕜} (hs : ∀ e, s e * s e = 1) (p : Sym2 E) :
+    controlledValue s p * controlledValue s p = 1 := by
+  induction p with
+  | _ e e' =>
+    rw [controlledValue_mk]
+    have h2 : (⅟2 : 𝕜) * 2 = 1 := invOf_mul_self 2
+    linear_combination (⅟2 * ⅟2 * (1 - s e' - s e' + s e' * s e')) * hs e +
+      (⅟2 * ⅟2 * (2 - 2 * s e)) * hs e' + (⅟2 * 2 + 1) * h2
+
+theorem pairSignValue_mul_self (S : Finset (Sym2 E)) {s : E → 𝕜} (hs : ∀ e, s e * s e = 1) :
+    pairSignValue S s * pairSignValue S s = 1 := by
+  rw [pairSignValue, ← Finset.prod_mul_distrib]
+  exact Finset.prod_eq_one fun p _ ↦ controlledValue_mul_self hs p
+
+/-- **The sign on a common eigenvector.** -/
+theorem pairSign_apply_of_eigen (S : Finset (Sym2 E)) {s : E → 𝕜} {v : M}
+    (h : ∀ e, Q e v = s e • v) : pairSign 𝕜 hQ S v = pairSignValue S s • v := by
+  classical
+  have h1 : ∀ p, pairSignFactor 𝕜 hQ p v = controlledValue s p • v := fun p ↦ by
+    induction p with
+    | _ e e' =>
+      rw [pairSignFactor_mk, controlledValue_mk, controlledSign]
+      have h2 : (Q e * Q e') v = (s e * s e') • v := by
+        rw [mul_apply_eq_comp, h, map_smul, h, smul_smul, mul_comm]
+      rw [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.add_apply, h2,
+        h, h, one_apply_eq_self]
+      module
+  induction S using Finset.induction_on with
+  | empty => simp [pairSign_empty, pairSignValue]
+  | insert p S hp ih =>
+    rw [pairSign_insert 𝕜 hQ hp, mul_apply_eq_comp, ih, map_smul, h1, smul_smul,
+      pairSignValue, pairSignValue, Finset.prod_insert hp, mul_comm]
+
+end Eigen
 
 end ManyBody

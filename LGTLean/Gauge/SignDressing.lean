@@ -56,10 +56,13 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   [∀ v, Algebra 𝕜 (AM v)] [Ring 𝒜] [Algebra 𝕜 𝒜]
   (S : GaugeSystem Λ D AL AM 𝒜) (τ : ∀ v, AM v)
 
-/-- **A gauge transformation that acts as the fermion parity**: `z² = 1`, `D(z) = -1`, the left and
-the right translation by `z` are the same operator on every link, and `z` acts on the matter of the
-vertex `v` as `c_v τ_v`, with a sign `c_v` and the Jordan–Wigner string element `τ_v`. -/
+/-- **A gauge transformation that acts as the fermion parity**: `z` is central, `z² = 1`,
+`D(z) = -1`, the left and the right translation by `z` are the same operator on every link, and `z`
+acts on the matter of the vertex `v` as `c_v τ_v`, with a sign `c_v` and the Jordan–Wigner string
+element `τ_v`. -/
 structure IsParityElement (z : G) (c : V → 𝕜) : Prop where
+  /-- The element is central. -/
+  mem_center : z ∈ Subgroup.center G
   /-- The element has order two. -/
   mul_self : z * z = 1
   /-- It acts as `-1` in the representation of the link variable. -/
@@ -311,6 +314,21 @@ include h
 theorem interlacingSign_mul_self : S.interlacingSign z * S.interlacingSign z = 1 :=
   pairSign_mul_self 𝕜 _ h.linkParity_mul_self _
 
+/-- **The sign commutes with the gauge transformations.** -/
+theorem commute_interlacingSign_gauge (g : V → G) :
+    Commute (S.interlacingSign z) (S.gauge g).val := by
+  rw [coe_gauge]
+  refine Commute.mul_right ?_ ?_
+  · refine MonoidHom.commute_noncommPiCoprod_apply S.linkUnitHom
+      (hcomm := S.linkUnitHom_pairwise) _ _ fun e ↦ commute_interlacingSign_linkEmb z e ?_
+    change Commute (((S.link e).left (g (Λ.src e)) * (S.link e).right (g (Λ.dst e)) :
+      (AL e)ˣ) : AL e) _
+    rw [Units.val_mul]
+    exact ((S.link e).commute_left_of_mem_center h.mem_center _).symm.mul_left
+      ((S.link e).commute_left_right z _).symm
+  · exact MonoidHom.commute_noncommPiCoprod_apply S.matterUnitHom
+      (hcomm := S.matterUnitHom_pairwise) _ _ fun v ↦ commute_interlacingSign_matterEmb z v _
+
 /-- **The sign and a Wilson line**: `W W_p = ± W_p P(p) W`, with `P(p)` the product of the parities
 of the links that interlace with an odd number of links of the path. -/
 theorem exists_interlacingSign_mul_wilsonLine {x y : V} (p : Λ.Path x y) :
@@ -471,28 +489,7 @@ theorem exists_interlacingSign_mul_fermionHopping {x y : V} (hxy : x ≠ y) (p :
     have h6 : e' ∈ Λ.dressing e → e' ∉ Λ.interlaced e := fun h' ↦ Finset.disjoint_left.1 h5 h'
     simp only [Finset.mem_symmDiff, Finset.mem_union]
     tauto
-  have h5 : Commute W 𝒢 := by
-    rw [h𝒢, coe_gauge]
-    refine Commute.mul_right ?_ ?_
-    · refine MonoidHom.commute_noncommPiCoprod_apply S.linkUnitHom
-        (hcomm := S.linkUnitHom_pairwise) _ _ fun e' ↦ ?_
-      refine commute_interlacingSign_linkEmb z e' ?_
-      have h7 : ∀ v, Commute ((S.link e').left (if v ∈ Λ.interval e then z else 1)).val
-          ((S.link e').left z).val := fun v ↦ by
-        split_ifs
-        · exact Commute.refl _
-        · rw [map_one, Units.val_one]; exact Commute.one_left _
-      have h8 : ∀ v, (S.link e').right (if v ∈ Λ.interval e then z else 1) =
-          (S.link e').left (if v ∈ Λ.interval e then z else 1) := fun v ↦ by
-        split_ifs
-        · exact h.right_eq_left e'
-        · rw [map_one, map_one]
-      change Commute (((S.link e').left (if Λ.src e' ∈ Λ.interval e then z else 1) *
-        (S.link e').right (if Λ.dst e' ∈ Λ.interval e then z else 1) : (AL e')ˣ) : AL e') _
-      rw [h8, Units.val_mul]
-      exact (h7 _).mul_left (h7 _)
-    · exact MonoidHom.commute_noncommPiCoprod_apply S.matterUnitHom
-        (hcomm := S.matterUnitHom_pairwise) _ _ fun v ↦ commute_interlacingSign_matterEmb z v _
+  have h5 : Commute W 𝒢 := h.commute_interlacingSign_gauge _
   have h6 : Commute W (S.linkParityOn z (Λ.crossing (Λ.interval e))) :=
     commute_interlacingSign_linkParityOn z _
   refine ⟨ε₁ * c₀ * ε₂, by
