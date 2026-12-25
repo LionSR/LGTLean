@@ -244,6 +244,7 @@ import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
+import LGTLean.Examples.TorusDeconfinedInformation
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusFermionEnergy
@@ -505,6 +506,7 @@ import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureFlux.Trotter
 import LGTLean.Models.PureFlux.VacuumEnergy
 import LGTLean.Models.PureFlux.WeightedLinks
+import LGTLean.Models.PureGauge.DeconfinedInformation
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -1087,6 +1089,7 @@ import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit

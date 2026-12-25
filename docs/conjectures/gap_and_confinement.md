@@ -3,7 +3,8 @@
 **Status, 2026-12-25.** A paper note, unrefereed; nothing here is in Lean unless a declaration is named.
 In Lean, for a compact matrix group without a cutoff: the lemma of section 2 (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`),
 exponential clustering on every finite lattice (`LGT.YangMills.IsLinkBasis.exists_clustering`), and section 5
-(`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`). In Lean for matrices: the proposition of section 2, with explicit errors.
+(`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`). In Lean for finite systems: the proposition of section 2, with explicit errors, and the corollary of section 3;
+for finite gauge groups their two solvable cases.
 The setting is the pure Kogut–Susskind theory of a compact matrix group `G` with a nontrivial centre on a
 planar lattice, without a cutoff. `Ω` is the normalized gauge-invariant ground state. The question: does a gap
 together with the absence of a topological term in the entropy imply confinement?
@@ -70,7 +71,7 @@ and for every `z ≠ 0` a state with the charge `ω_z ≠ 1` whose states on `AB
 
 `I(A:C|B) ≥ log |Z| - 4 √δ log(e |Z|)`, `δ = ½ Σ_{z≠0} (δ₁(z) + δ₂(z)) / |1 - ω_z|`.
 
-The dimensions do not enter. The continuity of `S(X|B)` is the Alicki–Fannes–Winter bound of QICLean. This applies to a finite gauge group; the statement for a lattice with a finite gauge group is not yet written as an instance.
+The dimensions do not enter. The continuity of `S(X|B)` is the Alicki–Fannes–Winter bound of QICLean. For the regions of a finite system this is `ManyBody.log_card_sub_le_conditionalMutualInformation`.
 For a compact group the conditional entropies have to be defined by relative entropies first.
 
 **What this adds to the known argument.** For the mixture of the sectors, orthogonality on `ABC` and equality on `AB` and `BC` give only a bound for
@@ -82,10 +83,24 @@ a further assumption on fusion, `eq:fusionassump`. The first form of the present
 The bound is half of what one expects in the deconfined phase of the `ℤ₂` theory, `2 log 2`: only the electric charges are used,
 and the magnetic excitations are not.
 
+**Two solvable points, in Lean.** Let `G` be a finite gauge group.
+
+- *Deconfined* (`LGT.GroupElement.log_card_center_le_conditionalMutualInformation`): on every finite lattice, let `Ω` be invariant under the gauge transformations by the centre in `W`, and let
+  a closed path cross the 't Hooft loop once in `C` and otherwise only in `A`, with trivial holonomy wherever `Ω` does not vanish. Then `I(A:C|B) ≥ log |Z(G)|`. No second state
+  is needed: in `⟨Ω, O T_C(z) Ω⟩` the holonomies on the two sides differ by `z`, so it is zero. This covers all ground states of the quantum double, and for an annulus
+  of any length on the torus there is no hypothesis besides flatness and gauge invariance (`LGT.SquareTorus.log_card_center_le_conditionalMutualInformation`, `log N` for `ℤ_N`).
+- *Confined* (`LGT.GroupElement.conditionalMutualInformation_electricVacuum`, `LGT.GroupElement.norm_one_sub_le_electricVacuum`): in the electric vacuum `I(A:C|B) = 0` for all regions, and every state with
+  a charge `ω` in `W` satisfies `δ_AB + δ_BC ≥ |1 - ω|`.
+
+These are fixed points. Nothing is shown here for the phases around them.
+
 ## 3. The converse: a charge is visible in every annulus
 
 **Corollary.** If `I(A:C|B) ≤ log N - η` in `Ω`, `η > 0`, then there is `c(η, N) > 0` such that for some `k` *every* state with a charge
 `ω_k`, `ω_k^k ≠ 1`, in the hole and none in the annulus satisfies `δ_AB + δ_BC ≥ c |1 - ω_k^k|`. For `N` prime this is every state with a charge on which `z` acts nontrivially.
+
+In Lean (`LGT.GroupElement.exists_visible_centerCharge`, finite groups, any lattice): there is `z ≠ 1` such that every state with the charge `ω` under `z` satisfies
+`η² |1 - ω| ≤ 8 (|Z| - 1) log(e |Z|)² (δ_AB + δ_BC)`. The element `z` depends on `Ω` and the regions, not on the state with the charge.
 
 This holds at any energy of the state. It applies to all annuli around the charge at once: about `log(r/ξ)` disjoint annuli with fixed
 proportions fit between two charges at the distance `r`, and about `r/w` annuli of width `w`, if the topological term is absent already
@@ -186,7 +201,8 @@ that derives confinement of a Hamiltonian lattice gauge theory from a gap and th
 | | Status | Worth Lean? |
 |---|---|---|
 | Lemma of section 2 | in Lean | done |
-| `I(A:C\|B) ≥ log N` | in Lean for matrices, with explicit errors, no lattice | the instance for a finite gauge group and a solvable example are next; for a compact group the entropies are an obstacle |
+| `I(A:C\|B) ≥ log N` | in Lean for finite systems with explicit errors, and for finite gauge groups at the deconfined fixed point | done; for a compact group the entropies are an obstacle |
+| Corollary of section 3 | in Lean for finite gauge groups | done |
 | Conditional statement of section 4 | paper proof from a hypothesis that is not verified for any gauge theory here | not now |
 | Additive stability at strong coupling; for the solvable `ℤ₂` model | open | first on paper |
 | Section 5, and clustering without a cutoff | in Lean | done |
