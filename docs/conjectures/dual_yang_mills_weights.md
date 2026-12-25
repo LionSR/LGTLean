@@ -127,7 +127,17 @@ trace is negative for `N = 2, 3, 4, 5` and positive for `N = 6`. So the printed 
 For `SU(2)` on `3 × 3 × 3` sites a random search that minimizes `W / ∑ |terms|` found only `W > 0`, with
 the smallest ratio `0.998`: about 600 000 steps with occupation numbers up to 2 and 13 000 with numbers up to 3,
 repeated visits and steps skipped for their size included. The terms are those of the expansion of the
-plaquette traces in characters, and some of them are negative. Whether `W(n, n̄) ≥ 0` holds for `d = 3` is open,
+plaquette traces in characters, and some of them are negative. 
+
+A second search used `SU(2)` with occupation numbers `0` and `1` on larger boxes. The occupied plaquettes are then
+the boundary of a set of cubes, and every link has two or four of them. The integral over a link with four is a
+combination of two pairings, so `W` is a contraction of tensors with bonds of dimension two; it was evaluated in
+floating point, without sampling error. An annealing search that lowers `W` relative to the contraction with
+absolute values met only `W > 0`: 54 000 steps on `2³` cubes, 15 000 on `3³` and 13 000 on `4³`, repeated visits
+included. In 20 random sets of cubes in the `4³` box `W` was a power of two within rounding. This is not general:
+for the checkerboard of 32 cubes `W = 2^{-127.927}`. No proof of positivity was found.
+
+Whether `W(n, n̄) ≥ 0` holds for `d = 3` is open,
 and with it the claim "after contracting the tensor network" in three dimensions.
 
 ## Consequences and limits
