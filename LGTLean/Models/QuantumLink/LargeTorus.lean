@@ -25,8 +25,8 @@ vertices of an `Lx / 2 × Ly / 2` torus with the active plaquettes as edges, and
 `d ≤ h + 1`.
 
 **Scope restriction (`Lx, Ly ≥ 6`):** the source states the relation for `Ly ≥ 4`. For `Lx = 4` or
-`Ly = 4` the lattice of the vertices has double edges and the degree bound of the vertices alone is
-false. See `docs/conjectures/scar_triangle.md`.
+`Ly = 4` the lattice of the vertices has double edges, and another argument is needed. See
+`docs/paper-gaps/ssbs23_triangle_relation_scope.tex`.
 
 ## Main results
 
@@ -304,7 +304,7 @@ theorem nearEqualScars_eq_sublatticeScars (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) (z : �
 are not zero (`LGT.QuantumLink.unequalScars_ne_bot`).
 
 **Scope restriction (`Lx, Ly ≥ 6`):** conjectured in arXiv:2311.06773v1, `eq:trianglerelation` and
-lines 746–747, for `Ly ≥ 4`. -/
+lines 746–747, for `Ly ≥ 4`; see `docs/paper-gaps/ssbs23_triangle_relation_scope.tex`. -/
 def sublatticeTriangleEquiv (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) (c : ZMod 2) {ε : ℂ}
     (hε : ε = 1 ∨ ε = -1) (p : ZMod 2) :
     sublatticeScars M N c (2 * ε) ≃ₗ[ℂ] unequalScars M N c :=

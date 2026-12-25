@@ -1,0 +1,44 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Triangle Relation for All Sublattice Scars}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Sau, Stornati, Banerjee and Sen, \emph{Sublattice scars and beyond in
+two-dimensional $U(1)$ quantum link lattice gauge theories},
+arXiv:2311.06773v1, source file \texttt{main.tex}, lines 718--747. The source
+observes on small lattices that the sublattice scars with
+$\mathcal O_{\rm kin}=\pm2$ consist of configurations with $h$ or $h\pm1$
+clockwise active plaquettes, $h=L_xL_y/4$, and conjectures the relation
+\texttt{eq:trianglerelation} for all lattices with $L_y\ge4$.
+
+\section{Formal statement}
+
+For all even dimensions, \texttt{LGT.QuantumLink.triangleEquiv} proves the
+relation, as a linear isomorphism, for the scars with the stated numbers of
+clockwise plaquettes. That every scar has these numbers is proved for
+$L_x,L_y\ge6$ (\texttt{LGT.QuantumLink.nearEqualScars\_eq\_sublatticeScars}),
+which gives the relation for all scars
+(\texttt{LGT.QuantumLink.sublatticeTriangleEquiv}).
+
+\section{What is missing}
+
+For $L_x=4$ or $L_y=4$ the number of clockwise plaquettes is bounded by a
+different argument, written out in
+\texttt{docs/conjectures/scar\_triangle.md} and not formalized. The degree
+bound used for $L_x,L_y\ge6$ takes only the inactive plaquettes in the even
+rows into account, and fails numerically on the $6\times4$ lattice.
+
+\end{document}

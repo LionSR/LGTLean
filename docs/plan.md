@@ -2701,3 +2701,10 @@ the Euclidean theory; any bound at every coupling for `SU(N)`.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
+
+Quantum link models, an addition outside of the stages (`Models/QuantumLink/`, record and open points
+in [`conjectures/scar_triangle.md`](conjectures/scar_triangle.md)): the spin-1/2 `U(1)` model on the
+torus, its sublattice scars as states of a spin model, their charge conjugation, the triangle
+relation and an exponential number of anomalous zero modes. `Net/SpinFlipSum.lean`,
+`Net/DeterminantState.lean`, `Net/CellDegree.lean` and `Net/TorusCellDegree.lean` mention no gauge
+theory and are to be moved to QICLean once their interface is settled.
