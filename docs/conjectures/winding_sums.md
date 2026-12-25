@@ -19,10 +19,15 @@ For `SU(3)` lattice QCD in `0 + 1` dimensions with `N_f` flavors let `P` be the 
 
 ## Result
 
-True for every `N_f ≥ 1`, all real `μ` and all real `μ_c`: each sum equals `n`
-(`LGT.Euclidean.WindingSums.sums_identical`, `quarkDensity_eq_sumLow`, `quarkDensity_eq_sumMiddle`,
-`quarkDensity_eq_sumHigh`). The symmetric form that the source derives from the conjecture follows
-(`quarkDensity_eq_symmetric`).
+True, and more generally for `SU(N_c)`: with `3` replaced by `N_c ≥ 2` in the constant and in the last
+winding number `2 N_f + N_c`, each of the three sums equals the density `n`, for every `N_f ≥ 1`, all real
+`μ` (also `μ = ±μ_c`, which the case distinction leaves out) and all real `μ_c`:
+`quarkDensity_eq_sumLow`, `quarkDensity_eq_sumMiddle`, `quarkDensity_eq_sumHigh`. The conjecture of the
+source is the case `N_c = 3` of `sums_identical`. The symmetric form that the source derives from the
+conjecture is `quarkDensity_eq_symmetric`.
+
+In Lean `N_c = l + 1`. `eig_two` and `jacobian_two` show that for `l = 2` the eigenvalues and the Jacobian
+are those of the source (equations `eq:eigrep`, `eq:J`).
 
 ## Proof
 
@@ -34,14 +39,15 @@ True for every `N_f ≥ 1`, all real `μ` and all real `μ_c`: each sum equals `
    and the same with `p ↦ 1/p` for the first sum and with a similar remainder for the second.
 2. The term `p - 1/p` gives `∂_μ Z`. The remainder contributes integrals of `p_j^{±K}` or `p_j^{±(K+1)}`
    times `N_f - 1` factors for the eigenvalue `j`, `N_f` factors for each of the others, and the Jacobian.
-3. Give the eigenvalue `j` the weight 2 and the others the weight -1. The product of the three
-   eigenvalues has weight 0, so the weight is well defined on `SU(3)`. The factors have weights at most
-   `2 (N_f - 1) + 2 N_f` in absolute value and the Jacobian at most 6. For `K ≥ 2 N_f + 3` the power of
-   `p_j` has a weight of absolute value at least `4 N_f + 6 > 4 N_f + 4`. So every monomial has a nonzero
-   weight and its integral vanishes.
+3. Give the eigenvalue `j` the weight `N_c - 1` and the others the weight `-1`. The product of all
+   eigenvalues has weight 0, so the weight is well defined on `SU(N_c)`. In absolute value the factors have
+   weights at most `(N_c - 1)(N_f - 1) + (N_c - 1) N_f` and the Jacobian at most `N_c (N_c - 1)`, since the
+   eigenvalue `j` is in `N_c - 1` pairs, each of weight `N_c`. The power of `p_j` has weight at least
+   `(N_c - 1) K`. For `K ≥ 2 N_f + N_c` this exceeds the sum `(N_c - 1)(2 N_f + N_c - 1)`, so every monomial
+   has a nonzero weight and its integral vanishes. The argument needs `N_c ≥ 2`.
 4. `Z > 0` (`partitionFunction_pos`): `det D^{N_f}` times the Vandermonde determinant is a combination with
-   nonnegative coefficients of alternating sums `det (e_j^{x_i})` with decreasing exponents, and
-   contains the Vandermonde determinant itself with a positive coefficient.
+   nonnegative coefficients of alternating sums `det (e_j^{x_i})` with monotone exponents, and contains
+   the Vandermonde determinant itself with a positive coefficient.
 
 No series is summed and no continuation in `μ` is used. The identity also follows by analytic
 continuation from the derivation in the source.
@@ -53,14 +59,14 @@ only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## What is not formalized
 
-The average over `SU(3)` is defined by the integral over the eigenvalues with the Jacobian of equation
-`eq:J`, as in Appendix `app:eigrep` of the source. That this is the Haar average of a class function (the
-Weyl integration formula) is not proved here (`docs/paper-gaps/winding_sums_eigenvalues.tex`).
+The average over `SU(N_c)` is defined by the integral over the eigenvalues with the Vandermonde Jacobian,
+as in Appendix `app:eigrep` of the source for `SU(3)`. That this is the Haar average of a class function
+(the Weyl integration formula) is not proved here (`docs/paper-gaps/winding_sums_eigenvalues.tex`).
 
 ## Status in the literature
 
 One web search in December 2026 found no published proof. The later paper arXiv:2410.02328 on
 one-dimensional QCD cites the source; a text search of it found no mention of the conjecture.
 
-Numerically (floating point) the three sums and the density agree for `N_f = 1, 2, 3, 4` at four pairs
+Numerically (floating point), for `SU(3)`, the three sums and the density agree for `N_f = 1, 2, 3, 4` at four pairs
 `(μ_c, μ)` each.
