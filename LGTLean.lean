@@ -13,6 +13,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
 import LGTLean.Examples.CompactGroupExpansionPEPS
+import LGTLean.Examples.CompactGroupExpansionSymmetricPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.CompactGroupFermions
@@ -613,6 +614,7 @@ import LGTLean.Models.YangMills.CutoffSpectrum
 import LGTLean.Models.YangMills.CutoffStrongCoupling
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
+import LGTLean.Models.YangMills.DegreeBasis
 import LGTLean.Models.YangMills.Diamagnetic
 import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Models.YangMills.DynamicalMatter
@@ -772,6 +774,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection

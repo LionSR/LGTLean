@@ -1,6 +1,7 @@
 # PEPS of `SU(N)` at strong coupling from the expansion, in any dimension
 
-**Status, 2026-12-25: proved in Lean**, `LGTLean/Examples/CompactGroupExpansionPEPS.lean`, for any compact matrix group with a gap of the electric energy of a link, with `SU(N)` and the hypercubic lattices as corollaries, **except for the value of the constant `b`**. In Lean `b = A d` for `SU(N)`, with a number `A` that depends on `N` only and is not computed; the value `b = 4 e⁵ d (2N² + 1)⁴` below, and so the table, are an argument on paper, by us and unrefereed. The bond dimension in Lean is `1 + 2 (K/ε)^w`, with a factor 2 in front. The mechanism is not new, see "Literature".
+**Status, 2026-12-25: proved in Lean**, `LGTLean/Examples/CompactGroupExpansionPEPS.lean`, for any compact matrix group with a gap of the electric energy of a link, with `SU(N)` and the hypercubic lattices as corollaries, and for `SU(2)` in three dimensions with numbers: for `g⁴ ≥ 1.3·10⁶` the bond dimension is at most `1 + 2 (3 L³/ε)⁸`.
+Lean has a factor 2 in front of `(K/ε)^w`, and `b = 64 e⁵ d (N² + 1)⁴`, slightly larger than the value on paper below. The mechanism is not new, see "Literature".
 
 **Claim.** Let `N ≥ 2`, `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)` on a finite lattice with `K` links, whose plaquettes have four different links, with at most `d ≥ 2` plaquettes at a link. Put
 
@@ -11,10 +12,12 @@ most `1 + (K/ε)^w`. There is no cutoff in `H`, and no assumption on the geometr
 
 The exponent decreases with the coupling: `w ≤ w₀` if `λ ≥ b^{1/w₀}`. For `SU(2)`:
 
+The table is for the constant `b = 64 e⁵ d (N² + 1)⁴` of the Lean theorem, with the numbers rounded up. The entry `D = 3`, `w = 8` is itself a theorem in Lean (`LGT.YangMills.exists_groundVector_network_su2`); the others are the evaluation of the formula.
+
 | `D` | `log b` | `w = 16` | `w = 8` | `w = 4` |
 |---|---|---|---|---|
-| 2 | 15.9 | `g⁴ ≥ 1.1·10⁵` | `g⁴ ≥ 3.0·10⁵` | `g⁴ ≥ 2.2·10⁶` |
-| 3 | 16.6 | `g⁴ ≥ 4.3·10⁵` | `g⁴ ≥ 1.2·10⁶` | `g⁴ ≥ 9.5·10⁶` |
+| 2 | 16.3 | `g⁴ ≥ 1.2·10⁵` | `g⁴ ≥ 3.2·10⁵` | `g⁴ ≥ 2.4·10⁶` |
+| 3 | 17.0 | `g⁴ ≥ 4.4·10⁵` | `g⁴ ≥ 1.3·10⁶` | `g⁴ ≥ 1.1·10⁷` |
 
 The theorem from the gap (`peps_without_cutoff.md`) needs only `20 N ≤ g⁴ C_F`, but it is planar, has the error `3/(2L)`, and an exponent of the order of `10¹⁷`.
 
@@ -113,9 +116,13 @@ The constants are not optimized. `(3d + 1)^n` for the number of links within `n`
 | Its invariance | `LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum` |
 | The network, and the count of the labels | `LGT.PEPS.gpeps_eq_clusterSum`, `LGT.PEPS.exists_gpeps_eq_truncatedVacuum` |
 | The theorem without a cutoff | `LGT.YangMills.IsLinkBasis.exists_groundVector_network` |
-| `SU(N)`, and the hypercubic lattices | `LGT.YangMills.exists_groundVector_network_specialUnitary`, `LGT.YangMills.exists_groundVector_network_hypercubic` |
+| A basis of eigenvectors of `E²` adapted to the degree, and the count | `ManyBody.exists_orthonormal_eigenbasis_filtered`, `ManyBody.finrank_pow_le`, `LGT.YangMills.exists_isLinkBasis_degree` |
+| `SU(N)`, the hypercubic lattices, `SU(2)` in three dimensions | `LGT.YangMills.exists_groundVector_network_specialUnitary`, `LGT.YangMills.exists_groundVector_network_hypercubic`, `LGT.YangMills.exists_groundVector_network_su2` |
+| Symmetric tensors | `LGT.YangMills.exists_groundVector_symmetricNetwork_specialUnitary`, `LGT.YangMills.exists_groundVector_symmetricNetwork_hypercubic` |
 
-Two differences from the text. In Lean the orders larger than `M` are put into one polymer for every set `I`, so that the family is finite and no limit `n₀ → ∞` is needed. The height is `⌈√(E²/C)⌉` instead of the degree of the polynomials, because a basis of eigenvectors of `E²` that is adapted to the degree is not in the library; the
-general theorem takes any height that a link variable raises by at most one, with `∑_k z^{f k} ≤ Z`, and then `b = 4 e d (Z/z)⁴`. With the degree, `z = 1/(2N² + 1)` and `Z = (1 - z)^{-2N²}`, this is the value on paper.
+Differences from the text. In Lean the orders larger than `M` are put into one polymer for every set `I`, so that the family is finite and no limit `n₀ → ∞` is needed. The numbers of the states are bounded by those of degree at most `h`, `C(h + 2N², 2N²)`, instead of those of degree exactly `h`; this
+gives `z = 1/(2N² + 2)`, `Z = e` and the constant `b` above.
 
-*Open*: the explicit `A` for `SU(N)`, that is a basis adapted to the degree and the count of the polynomials; symmetric tensors in the sense of `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq` for this network, which is not stated as a corollary.
+*Symmetric tensors.* The network of order `M` lives on the states of degree at most `4 M`, of which there are at most `(4M + 1)^{2N²}`, and they are invariant under the translations. So the bond dimension is multiplied by `(4M + 1)^{4N²}`, with `M = ⌈log(K/ε)/log λ⌉ - 1`.
+
+*Open*: heavy fermions; the infinite volume.

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
+import LGTLean.Models.YangMills.DegreeBasis
 import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.States.PEPS.ExpansionNetwork
@@ -27,14 +28,16 @@ one. **There is no assumption on the geometry of the lattice**, in particular no
 of space, and the accuracy is arbitrary.
 
 * `LGT.YangMills.exists_groundVector_network_specialUnitary` — `SU(N)` with the Kogut–Susskind
-  couplings; the condition is `400 e d (3 d + 1) N λ ≤ g⁴ C_F`, and `b = A d` with a number `A` that
-  depends on the group only.
+  couplings; the condition is `400 e d (3 d + 1) N λ ≤ g⁴ C_F`, and `b = 64 e⁵ d (N² + 1)⁴`, from
+  the degree of the functions of a link in the matrix elements
+  (`LGTLean/Models/YangMills/DegreeBasis.lean`).
 * `LGT.YangMills.exists_groundVector_network_hypercubic` — the open and the periodic hypercubic
   lattice of dimension `D ≥ 2`.
+* `LGT.YangMills.exists_groundVector_network_su2` — `SU(2)` in three dimensions: for
+  `g⁴ ≥ 1.3 · 10⁶` the bond dimension is at most `1 + 2 (3 L³/ε)⁸`.
 
 **Scope.** The theorem is about strong coupling at a fixed lattice spacing, and the condition is
-sufficient, not sharp. The number `A` for `SU(N)` is not computed: it comes from a bound of the
-number of the states of a link by a compactness argument. The planar theorem
+sufficient, not sharp. The planar theorem
 `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary` has the weaker condition `20 N ≤ g⁴ C_F`, in
 two dimensions, with an accuracy `3/(2 L)`.
 
@@ -143,6 +146,7 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
       (∀ e, (Fintype.card (ClusterBond 𝓛 e) : ℝ) ≤
         1 + 2 * (4 * Real.exp 1 * d * (Z / z) ^ 4) ^ M) ∧
       (∀ g : V → G, Matrix.piKronecker (cutoffGauge Λ b s g) *ᵥ φ = φ) ∧
+      (∀ x, φ x ≠ 0 → ∀ e, f (x e) ≤ 4 * M) ∧
       ‖WithLp.toLp 2 (φ - χ)‖ ≤
         Real.exp (Fintype.card E * ((Real.exp (1 / 8) - 1) / lam ^ (M + 1))) - 1 := by
   intro s
@@ -170,7 +174,8 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
     rw [coupled_cutoffInteraction s hρ0.ne']
     exact isHermitian_cutoffHamiltonian Λ s μ hD hU hb.haarInner_eq ev a plaq β)
   -- The network.
-  obtain ⟨𝓛, K, hK, hcard⟩ := exists_gpeps_eq_truncatedVacuum (o := (⟨o, ho⟩ : s)) Λ hw hc₁1
+  obtain ⟨𝓛, K, hK, hcard, hheight⟩ :=
+    exists_gpeps_eq_truncatedVacuum (o := (⟨o, ho⟩ : s)) Λ hw hc₁1
     hρ0.le hρ hd1 (fun p ↦ (isConnectedFamily_links (plaq p).2 (by
       rw [← Finset.card_pos, h4 p]
       norm_num)).1) (f := fun k : s ↦ f k) (r := 4) hfo
@@ -182,7 +187,8 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
     (dressing oE (cutoffEnergy s ev a) Φ fun _ : P ↦ (ρ : ℂ))) (ket oE)) with hΩ₀
   refine ⟨_, u • Ω₀, u • truncatedVacuum oE (cutoffEnergy s ev a) Φ c₁ ρ M, 𝓛,
     clusterLink ⟨o, ho⟩ 𝓛 K, u, hr1, hr2, hr3, fun x ↦ ?_,
-    fun e ↦ (hcard e).trans (le_of_eq ?_), fun g ↦ ?_, ?_⟩
+    fun e ↦ (hcard e).trans (le_of_eq ?_), fun g ↦ ?_,
+    fun x hx ↦ hheight x fun h0 ↦ hx (by rw [Pi.smul_apply, h0, smul_zero]), ?_⟩
   · rw [hK, Pi.smul_apply, smul_eq_mul]
   · push_cast
     rw [div_pow]
@@ -222,6 +228,20 @@ def HasGaugeNetwork (b : Module.Basis κ ℂ (Space D)) (Λ : Lattice V E) (χ �
     (∀ e, (Fintype.card (ClusterBond 𝓛 e) : ℝ) ≤ χ) ∧
     (∀ v g, vertexGaugeL2 b Λ v g (finiteL2 (linkStates E s) φ) = finiteL2 (linkStates E s) φ) ∧
     ‖finiteL2 (linkStates E s) φ - Ω‖ ≤ ε
+
+/-- **A gauge-invariant tensor network on states of height at most `H`**: as
+`LGT.YangMills.HasGaugeNetwork`, with a vector that vanishes unless all links have a height `f` at
+most `H`. -/
+def HasHeightNetwork (b : Module.Basis κ ℂ (Space D)) (Λ : Lattice V E) (f : κ → ℕ) (H : ℕ)
+    (χ ε : ℝ) (Ω : ConfigL2 E κ) : Prop :=
+  ∃ (s : Finset κ) (φ : Config (fun _ : E ↦ s) → ℂ) (𝓛 : Finset (ClusterLabel E s))
+    (A : (v : V) → TNLean.Network.DependentBondNetwork.LocalConfig Λ.src Λ.dst (ClusterBond 𝓛) v →
+      Unit → ℂ)
+    (B : (e : E) → s → Matrix (ClusterBond 𝓛 e) (ClusterBond 𝓛 e) ℂ) (w : ℂ),
+    (∀ x, φ x = w * gpeps Λ (ClusterBond 𝓛) A B (fun _ ↦ ()) x) ∧
+    (∀ e, (Fintype.card (ClusterBond 𝓛 e) : ℝ) ≤ χ) ∧
+    (∀ v g, vertexGaugeL2 b Λ v g (finiteL2 (linkStates E s) φ) = finiteL2 (linkStates E s) φ) ∧
+    (∀ x, φ x ≠ 0 → ∀ e, f (x e) ≤ H) ∧ ‖finiteL2 (linkStates E s) φ - Ω‖ ≤ ε
 
 /-- The error of the truncation at the order for which `K / ε ≤ lam ^ (M + 1)`. -/
 theorem exp_error_le {K ε L : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hL : 0 < L)
@@ -351,9 +371,10 @@ of bond dimension at most
 
 `1 + 2 (K/ε)^w`, `w = log (4 e d (Z/z)⁴) / log lam`, `K` the number of the links.
 
-The exponent does not depend on the lattice other than through `d`, and it is small for large `lam`,
+The network lives on the states of height at most `4 (⌈log (K/ε) / log lam⌉ - 1)`. The exponent does
+not depend on the lattice other than through `d`, and it is small for large `lam`,
 that is for strong coupling. The condition is one of strong coupling at a fixed lattice spacing. -/
-theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
+theorem IsLinkBasis.exists_groundVector_heightNetwork [DecidableEq ι] [Nonempty n]
     [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hb : IsLinkBasis μ hD hU T b ev o c)
     (h : IsUnitaryLink b f (linkU D) (linkUrev D)) (hfo : f o = 0) (hT : IsColourBasis T)
     (hc : 0 < c) (hp : ∀ p, (plaq p).2.linkList.Nodup) (h4 : ∀ p, (plaq p).2.links.card = 4)
@@ -364,7 +385,11 @@ theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
     (hstrong : 400 * Real.exp 1 * d * (3 * d + 1) * Fintype.card n * B * lam ≤ Δ) :
     ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), hb.IsNetworkGroundVector Λ a plaq β Δ
       (fun ε ↦ 1 + 2 * (Fintype.card E / ε) ^
-        (Real.log (4 * Real.exp 1 * d * (Z / z) ^ 4) / Real.log lam)) Ω E₀ := by
+        (Real.log (4 * Real.exp 1 * d * (Z / z) ^ 4) / Real.log lam)) Ω E₀ ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → HasHeightNetwork b Λ f
+        (4 * (⌈Real.log (Fintype.card E / ε) / Real.log lam⌉₊ - 1))
+        (1 + 2 * (Fintype.card E / ε) ^
+          (Real.log (4 * Real.exp 1 * d * (Z / z) ^ 4) / Real.log lam)) ε Ω := by
   have _ : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
   have hd0 : (1 : ℝ) ≤ d := by exact_mod_cast hd1
   have hN1 : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos (α := n)
@@ -428,16 +453,23 @@ theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
     refine le_trans (le_of_eq ?_) hs.le_linkGap
     norm_num
     ring
-  refine ⟨I Ω, E₀, h1, h2, h3, fun y ↦ le_trans ?_ (h5 y), fun ε hε hε1 ↦ ?_⟩
-  · have h6 : 0 ≤ ‖toL2 (configBasis b V E) y‖ ^ 2 -
-        ‖⟪I Ω, toL2 (configBasis b V E) y⟫_ℂ‖ ^ 2 := by
-      have h7 := norm_inner_le_norm (𝕜 := ℂ) (I Ω) (toL2 (configBasis b V E) y)
-      rw [h1, one_mul] at h7
-      exact sub_nonneg.2 (pow_le_pow_left₀ (norm_nonneg _) h7 2)
-    gcongr
+  suffices hnetwork : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → HasHeightNetwork b Λ f
+      (4 * (⌈Real.log (Fintype.card E / ε) / Real.log lam⌉₊ - 1))
+      (1 + 2 * (Fintype.card E / ε) ^
+        (Real.log (4 * Real.exp 1 * d * (Z / z) ^ 4) / Real.log lam)) ε (I Ω) by
+    refine ⟨I Ω, E₀, ⟨h1, h2, h3, fun y ↦ le_trans ?_ (h5 y), fun ε hε hε1 ↦ ?_⟩, hnetwork⟩
+    · have h6 : 0 ≤ ‖toL2 (configBasis b V E) y‖ ^ 2 -
+          ‖⟪I Ω, toL2 (configBasis b V E) y⟫_ℂ‖ ^ 2 := by
+        have h7 := norm_inner_le_norm (𝕜 := ℂ) (I Ω) (toL2 (configBasis b V E) y)
+        rw [h1, one_mul] at h7
+        exact sub_nonneg.2 (pow_le_pow_left₀ (norm_nonneg _) h7 2)
+      gcongr
+    · obtain ⟨s, φ, 𝓛, A, W, w, h6, h7, h8, -, h9⟩ := hnetwork ε hε hε1
+      exact ⟨s, φ, 𝓛, A, W, w, h6, h7, h8, h9⟩
+  intro ε hε hε1
   -- The cutoffs of the electric energy.
   set M : ℕ := ⌈Real.log (Fintype.card E / ε) / Real.log lam⌉₊ - 1 with hM
-  choose Es χ φ 𝓛 W w hχ hE hgapχ hnet hcard hinv herr using fun r : ℕ ↦
+  choose Es χ φ 𝓛 W w hχ hE hgapχ hnet hcard hinv hheight herr using fun r : ℕ ↦
     hb.exists_cutoff_network h hfo hT hc hp h4 hρ0 hρ hlam.le hd1 hs hq hz hz1 hZ r M
   set s : ℕ → Finset κ := fun r ↦ (hb.finite (max (r : ℝ) 0)).toFinset with hsdef
   have hrange : ∀ q, ∀ᶠ r : ℕ in atTop, q ∈ Set.range (cutoffIndex V (E := E) (s r)) := fun q ↦ by
@@ -469,7 +501,8 @@ theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
     simp only [finiteL2, map_sum, map_smul, hket]
     rfl
   refine ⟨s r, u • φ r, 𝓛 r, clusterVertex Λ (𝓛 r), W r, u * w r, fun x ↦ ?_, fun e ↦ ?_,
-    fun v g ↦ ?_, ?_⟩
+    fun v g ↦ ?_, fun x hx ↦ hheight r x fun h0 ↦ hx (by
+      rw [Pi.smul_apply, h0, smul_zero]), ?_⟩
   · rw [Pi.smul_apply, hnet, smul_eq_mul, mul_assoc]
   · have hK1 : 1 ≤ (Fintype.card E : ℝ) / ε := by
       rw [le_div_iff₀ hε, one_mul]
@@ -516,71 +549,40 @@ theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
     calc _ ≤ ε / 2 + ε / 2 := (norm_add_le _ _).trans (add_le_add h9 huχ)
       _ = ε := add_halves ε
 
-/-! ### The height of the electric energy -/
-
-/-- The sum of `z^{f k}` is finite if the number of the states grows at most exponentially. -/
-theorem sum_pow_height_le {f : κ → ℕ} {K d : ℝ} (hK : 0 ≤ K)
-    (h : ∀ (M : ℕ) (t : Finset κ), (∀ k ∈ t, f k ≤ M) → (t.card : ℝ) ≤ K * Real.exp (d * M))
-    (t : Finset κ) : ∑ k ∈ t, Real.exp (-(d + 1)) ^ f k ≤ K * (1 - Real.exp (-1))⁻¹ := by
-  classical
-  have hq0 := (Real.exp_pos (-1)).le
-  have hq1 : Real.exp (-1) < 1 := by
-    rw [← Real.exp_zero]
-    exact Real.exp_lt_exp.2 (by norm_num)
-  calc ∑ k ∈ t, Real.exp (-(d + 1)) ^ f k
-      = ∑ m ∈ t.image f, ∑ k ∈ t with f k = m, Real.exp (-(d + 1)) ^ f k :=
-        (Finset.sum_fiberwise_of_maps_to (fun k hk ↦ Finset.mem_image_of_mem f hk) _).symm
-    _ ≤ ∑ m ∈ t.image f, K * Real.exp (-1) ^ m := by
-        refine Finset.sum_le_sum fun m _ ↦ ?_
-        rw [Finset.sum_congr rfl fun k hk ↦ by rw [(Finset.mem_filter.1 hk).2], Finset.sum_const,
-          nsmul_eq_mul]
-        calc _ ≤ K * Real.exp (d * m) * Real.exp (-(d + 1)) ^ m := by
-              gcongr
-              exact h m _ fun k hk ↦ (Finset.mem_filter.1 hk).2.le
-          _ = _ := by
-              rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, mul_assoc, ← Real.exp_add]
-              congr 2
-              ring
-    _ ≤ ∑' m : ℕ, K * Real.exp (-1) ^ m :=
-        ((summable_geometric_of_lt_one hq0 hq1).mul_left K).sum_le_tsum _ fun _ _ ↦ by positivity
-    _ = _ := by rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1]
-
-omit [DecidableEq V] [DecidableEq E] in
-/-- **A height with a finite sum**: the height `⌈√(E²/C)⌉` of the electric energy satisfies the
-assumptions of the theorem. -/
-theorem IsLinkBasis.exists_height_sum_le [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
-    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) :
-    ∃ (f : κ → ℕ) (z Z : ℝ), IsUnitaryLink b f (linkU D) (linkUrev D) ∧ f o = 0 ∧ 0 < z ∧ z ≤ 1 ∧
-      ∀ t : Finset κ, ∑ k ∈ t, z ^ f k ≤ Z := by
-  obtain ⟨C, hC, hCD⟩ := exists_coeff_mem_casimirCutoff (D := D) hb.casimir_eq
-  obtain ⟨K, hK, H⟩ := exists_card_casimir_le μ hD hU hT
-  set N := Fintype.card n
-  refine ⟨fun k ↦ casimirHeight C (ev k), Real.exp (-(((4 * N ^ 2 : ℕ) : ℝ) + 1)), _,
-    isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC hb.casimir_eq hCD, ?_, Real.exp_pos _,
-    Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity)), fun t ↦ sum_pow_height_le
-      (K := K * (C + 1) ^ (2 * N ^ 2)) (by positivity) (fun M t ht ↦ ?_) t⟩
-  · exact Nat.le_zero.1 ((casimirHeight_le_iff hC).2 (by rw [hb.ev_vacuum]; simp))
-  · refine (H hb.haarInner_eq hb.casimir_eq (C * M ^ 2) t fun k hk ↦
-      (casimirHeight_le_iff hC).1 (ht k hk)).trans ?_
-    have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-    have h1 : (M : ℝ) ≤ Real.exp M := by linarith [Real.add_one_le_exp (M : ℝ)]
-    have h2 : 1 ≤ Real.exp M := Real.one_le_exp hM
-    have h3 : max (C * (M : ℝ) ^ 2) 1 ≤ (C + 1) * Real.exp M ^ 2 := by
-      have h4 : (M : ℝ) ^ 2 ≤ Real.exp M ^ 2 := pow_le_pow_left₀ hM h1 2
-      have h5 : 1 ≤ Real.exp M ^ 2 := one_le_pow₀ h2
-      exact max_le (by nlinarith) (by nlinarith)
-    calc _ ≤ K * ((C + 1) * Real.exp M ^ 2) ^ (2 * N ^ 2) := by gcongr
-      _ = _ := by
-        rw [mul_pow, ← Real.exp_natCast_mul, ← Real.exp_natCast_mul, mul_assoc]
-        congr 3
-        push_cast
-        ring
+omit [DecidableEq ι] in
+open Classical in
+/-- **Tensor networks at strong coupling for a compact gauge group on any finite lattice**: the
+statement of `LGT.YangMills.IsLinkBasis.exists_groundVector_heightNetwork` without the heights. -/
+theorem IsLinkBasis.exists_groundVector_network [DecidableEq ι] [Nonempty n]
+    [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hb : IsLinkBasis μ hD hU T b ev o c)
+    (h : IsUnitaryLink b f (linkU D) (linkUrev D)) (hfo : f o = 0) (hT : IsColourBasis T)
+    (hc : 0 < c) (hp : ∀ p, (plaq p).2.linkList.Nodup) (h4 : ∀ p, (plaq p).2.links.card = 4)
+    {d : ℕ} (hd1 : 1 ≤ d)
+    (hd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d) {Δ B : ℝ} (hΔ : 0 < Δ)
+    (ha : ∀ e, Δ ≤ a e * c) (hB : 0 ≤ B) (hβ : ∀ p, ‖β p‖ ≤ B) {z Z : ℝ} (hz : 0 < z)
+    (hz1 : z ≤ 1) (hZ : ∀ t : Finset κ, ∑ k ∈ t, z ^ f k ≤ Z) {lam : ℝ} (hlam : 1 < lam)
+    (hstrong : 400 * Real.exp 1 * d * (3 * d + 1) * Fintype.card n * B * lam ≤ Δ) :
+    ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), hb.IsNetworkGroundVector Λ a plaq β Δ
+      (fun ε ↦ 1 + 2 * (Fintype.card E / ε) ^
+        (Real.log (4 * Real.exp 1 * d * (Z / z) ^ 4) / Real.log lam)) Ω E₀ := by
+  obtain ⟨Ω, E₀, h1, -⟩ := hb.exists_groundVector_heightNetwork h hfo hT hc hp h4 hd1 hd hΔ ha hB hβ
+    hz hz1 hZ hlam hstrong
+  exact ⟨Ω, E₀, h1⟩
 
 /-- A larger bound of the bond dimension. -/
 theorem HasGaugeNetwork.mono {χ χ' ε : ℝ} {Ω : ConfigL2 E κ} (h : HasGaugeNetwork b Λ χ ε Ω)
     (hχ : χ ≤ χ') : HasGaugeNetwork b Λ χ' ε Ω := by
   obtain ⟨s, φ, 𝓛, A, B, w, h1, h2, h3, h4⟩ := h
   exact ⟨s, φ, 𝓛, A, B, w, h1, fun e ↦ (h2 e).trans hχ, h3, h4⟩
+
+theorem IsLinkBasis.IsNetworkGroundVector.mono {hb : IsLinkBasis μ hD hU T b ev o c} {Δ E₀ : ℝ}
+    {χ χ' : ℝ → ℝ} {Ω : ConfigL2 E κ} (h : hb.IsNetworkGroundVector Λ a plaq β Δ χ Ω E₀)
+    (hχ : ∀ ε, 0 < ε → ε ≤ 1 → χ ε ≤ χ' ε) : hb.IsNetworkGroundVector Λ a plaq β Δ χ' Ω E₀ where
+  norm_eq_one := h.norm_eq_one
+  gauge_invariant := h.gauge_invariant
+  eigen := h.eigen
+  gap := h.gap
+  network ε hε hε1 := (h.network ε hε hε1).mono (hχ ε hε hε1)
 
 /-! ### `SU(N)` -/
 
@@ -591,26 +593,18 @@ variable {n : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
   [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
   {T : ι → lieAlgebra (specialUnitaryHom n)}
 
-/-- **Tensor networks for `SU(N)` at strong coupling on any finite lattice, to any accuracy and
-without a cutoff.** Let `N ≥ 2`. There are an orthonormal eigenbasis of the electric energy of a
-link and a number `A ≥ 1`, which depend on the group only, such that the following holds for
-`H = (g²/2) Σ_e E_e² - (1/(2 g²)) Σ_p (tr U_p + tr U_p†)` on every finite lattice in which every
-plaquette has four different links and every link belongs to at most `d ≥ 1` plaquettes. If
+/-- **The exponent of the bond dimension** for `SU(N)`, `N` the size of the matrices, at most `d`
+plaquettes at a link and the ratio `lam` of the couplings: `log (64 e⁵ d (N² + 1)⁴) / log lam`. -/
+def networkExponent (n : Type*) [Fintype n] (d : ℕ) (lam : ℝ) : ℝ :=
+  Real.log (64 * Real.exp 5 * d * ((Fintype.card n : ℝ) ^ 2 + 1) ^ 4) / Real.log lam
 
-`400 e d (3 d + 1) N lam ≤ g⁴ C_F`, `lam > 1`, `C_F = (N² - 1)/(2 N)`,
-
-then there is a normalized gauge-invariant ground vector `Ω` with the gap `(2/5) g² C_F` on all
-states, and for every `0 < ε ≤ 1` a gauge-invariant vector within `ε` of `Ω` is a multiple of the
-state of a tensor network on the vertices and links of the lattice of bond dimension at most
-`1 + 2 (K/ε)^w`, `w = log (A d) / log lam`, `K` the number of the links.
-
-So the exponent `w` tends to zero as `g → ∞`. The number `A` is not computed here. The theorem is
-about strong coupling at a fixed lattice spacing; nothing is said about smaller `g` or about a
-continuum limit. -/
-theorem exists_groundVector_network_specialUnitary (hT : IsColourBasis T) :
+/-- The statement of `LGT.YangMills.exists_groundVector_network_specialUnitary`, with the degree of
+the states of the links in the network. -/
+theorem exists_groundVector_heightNetwork_specialUnitary (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
+      (f : κ → ℕ)
       (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir n)) (A : ℝ), 1 ≤ A ∧
+        (fundamentalCasimir n)), IsLinkDegree b o f ∧
       ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
         {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g lam : ℝ},
         (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, (plaq p).2.links.card = 4) → 1 ≤ d →
@@ -619,22 +613,22 @@ theorem exists_groundVector_network_specialUnitary (hT : IsColourBasis T) :
           g ^ 4 * fundamentalCasimir n →
         ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), hb.IsNetworkGroundVector Λ (fun _ ↦ g ^ 2 / 2) plaq
           (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) (g ^ 2 / 2 * fundamentalCasimir n)
-          (fun ε ↦ 1 + 2 * (Fintype.card E / ε) ^ (Real.log (A * d) / Real.log lam)) Ω E₀ := by
+          (fun ε ↦ 1 + 2 * (Fintype.card E / ε) ^ networkExponent n d lam) Ω E₀ ∧
+          ∀ ε : ℝ, 0 < ε → ε ≤ 1 → HasHeightNetwork b Λ f
+            (4 * (⌈Real.log (Fintype.card E / ε) / Real.log lam⌉₊ - 1))
+            (1 + 2 * (Fintype.card E / ε) ^ networkExponent n d lam) ε Ω := by
   classical
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-  obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
-  obtain ⟨f, z, Z, hf, hfo, hz, hz1, hZ⟩ := hb.exists_height_sum_le hT
-  refine ⟨κ, b, ev, o, hb, 4 * Real.exp 1 * (Z / z) ^ 4, ?_,
-    fun {V E P} _ _ _ _ _ {Λ plaq d g lam} hp h4 hd1 hd hlam hg ↦ ?_⟩
-  · have hZz : 1 ≤ Z / z := by
-      rw [le_div_iff₀ hz, one_mul]
-      have := hZ {o}
-      rw [Finset.sum_singleton, hfo, pow_zero] at this
-      linarith
-    have he1 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-    exact one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ hZz)
+  obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
+    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
+    (hasLinkGap_specialUnitary hT)
+  have hz : (0 : ℝ) < 1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2) := by positivity
+  have hz1 : (1 : ℝ) / ((2 * Fintype.card n ^ 2 : ℕ) + 2) ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    have : (0 : ℝ) ≤ ((2 * Fintype.card n ^ 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+    linarith
+  refine ⟨κ, b, ev, o, f, hb, hf, fun {V E P} _ _ _ _ _ {Λ plaq d g lam} hp h4 hd1 hd hlam hg ↦ ?_⟩
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd1
   have hg0 : g ≠ 0 := by
     rintro rfl
@@ -642,25 +636,66 @@ theorem exists_groundVector_network_specialUnitary (hT : IsColourBasis T) :
     norm_num at hg
     linarith
   have hg2 : 0 < g ^ 2 := by positivity
-  rw [show 4 * Real.exp 1 * (Z / z) ^ 4 * d = 4 * Real.exp 1 * d * (Z / z) ^ 4 by ring]
-  refine hb.exists_groundVector_network hf hfo hT hF hp h4 hd1 hd (B := 1 / (2 * g ^ 2))
-    (by positivity) (fun _ ↦ le_rfl) (by positivity) (fun _ ↦ le_of_eq ?_) hz hz1 hZ hlam ?_
+  have hbase : 64 * Real.exp 5 * d * ((Fintype.card n : ℝ) ^ 2 + 1) ^ 4 = 4 * Real.exp 1 * d *
+      (Real.exp 1 / (1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2))) ^ 4 := by
+    have h5 : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_natCast_mul]; norm_num
+    rw [h5, div_div_eq_mul_div, div_one]
+    push_cast
+    ring
+  simp only [networkExponent, hbase]
+  refine hb.exists_groundVector_heightNetwork hf.unitary hf.vacuum hT hF hp h4 hd1 hd
+    (B := 1 / (2 * g ^ 2)) (by positivity) (fun _ ↦ le_rfl) (by positivity)
+    (fun _ ↦ le_of_eq ?_) hz hz1 hf.sum_pow_le hlam ?_
   · rw [norm_neg, norm_div, norm_one, norm_mul, norm_pow, Complex.norm_real, Complex.norm_ofNat,
       Real.norm_eq_abs, sq_abs]
   · rw [mul_one_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     calc _ ≤ g ^ 4 * fundamentalCasimir n := hg
       _ = _ := by ring
 
+/-- **Tensor networks for `SU(N)` at strong coupling on any finite lattice, to any accuracy and
+without a cutoff.** Let `N ≥ 2`. There is an orthonormal eigenbasis of the electric energy of a
+link, which depends on the group only, such that the following holds for
+`H = (g²/2) Σ_e E_e² - (1/(2 g²)) Σ_p (tr U_p + tr U_p†)` on every finite lattice in which every
+plaquette has four different links and every link belongs to at most `d ≥ 1` plaquettes. If
+
+`400 e d (3 d + 1) N lam ≤ g⁴ C_F`, `lam > 1`, `C_F = (N² - 1)/(2 N)`,
+
+then there is a normalized gauge-invariant ground vector `Ω` with the gap `(2/5) g² C_F` on all
+states, and for every `0 < ε ≤ 1` a gauge-invariant vector within `ε` of `Ω` is a multiple of the
+state of a tensor network on the vertices and links of the lattice of bond dimension at most
+`1 + 2 (K/ε)^w`, `w = log (64 e⁵ d (N² + 1)⁴) / log lam`, `K` the number of the links.
+
+Since `lam` may be a multiple of `g⁴`, the exponent `w` tends to zero as `g → ∞`. The theorem is
+about strong coupling at a fixed lattice spacing; nothing is said about smaller `g` or about a
+continuum limit. -/
+theorem exists_groundVector_network_specialUnitary (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir n)),
+      ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype P]
+        {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {d : ℕ} {g lam : ℝ},
+        (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, (plaq p).2.links.card = 4) → 1 ≤ d →
+        (∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ d) → 1 < lam →
+        400 * Real.exp 1 * d * (3 * d + 1) * Fintype.card n * lam ≤
+          g ^ 4 * fundamentalCasimir n →
+        ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), hb.IsNetworkGroundVector Λ (fun _ ↦ g ^ 2 / 2) plaq
+          (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) (g ^ 2 / 2 * fundamentalCasimir n)
+          (fun ε ↦ 1 + 2 * (Fintype.card E / ε) ^ networkExponent n d lam) Ω E₀ := by
+  obtain ⟨κ, b, ev, o, f, hb, -, H⟩ := exists_groundVector_heightNetwork_specialUnitary μ hT
+  refine ⟨κ, b, ev, o, hb, fun {V E P} _ _ _ _ _ {Λ plaq d g lam} hp h4 hd1 hd hlam hg ↦ ?_⟩
+  obtain ⟨Ω, E₀, h1, -⟩ := H hp h4 hd1 hd hlam hg
+  exact ⟨Ω, E₀, h1⟩
+
 /-- **Tensor networks for `SU(N)` at strong coupling on the hypercubic lattices of dimension
 `D ≥ 2`**, open for every `L` and periodic for `L ≥ 2`. If
 `800 e (D - 1) (6 D - 5) N lam ≤ g⁴ C_F`, `lam > 1`, the ground vector of the Kogut–Susskind
 Hamiltonian has, for every `0 < ε ≤ 1`, a gauge-invariant tensor network within `ε` of bond
-dimension at most `1 + 2 (D L^D / ε)^w`, `w = log (2 A (D - 1)) / log lam`: a power of the volume
-over the accuracy. The number `A` depends on the group only. The case `D = 3` is included. -/
+dimension at most `1 + 2 (D L^D / ε)^w`, `w = log (128 e⁵ (D - 1) (N² + 1)⁴) / log lam`: a power of
+the volume over the accuracy. The case `D = 3` is included. -/
 theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
       (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir n)) (A : ℝ), 1 ≤ A ∧
+        (fundamentalCasimir n)),
       ∀ {D : ℕ} {g lam : ℝ}, 2 ≤ D → 1 < lam →
         800 * Real.exp 1 * ((D : ℝ) - 1) * (6 * D - 5) * Fintype.card n * lam ≤
           g ^ 4 * fundamentalCasimir n →
@@ -668,15 +703,15 @@ theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
           hb.IsNetworkGroundVector (hypercubicOpen L D) (fun _ ↦ g ^ 2 / 2)
             (hypercubicOpenSquares L D) (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2)))
             (g ^ 2 / 2 * fundamentalCasimir n) (fun ε ↦ 1 + 2 * ((D * L ^ D : ℕ) / ε) ^
-              (Real.log (A * (2 * (D - 1) : ℕ)) / Real.log lam)) Ω E₀) ∧
+              networkExponent n (2 * (D - 1)) lam) Ω E₀) ∧
         ∀ (L : ℕ) [NeZero L], 2 ≤ L →
           ∃ (Ω : ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (E₀ : ℝ),
             hb.IsNetworkGroundVector (hypercubicTorus L D) (fun _ ↦ g ^ 2 / 2)
               (hypercubicSquares L D) (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2)))
               (g ^ 2 / 2 * fundamentalCasimir n) (fun ε ↦ 1 + 2 * ((D * L ^ D : ℕ) / ε) ^
-                (Real.log (A * (2 * (D - 1) : ℕ)) / Real.log lam)) Ω E₀ := by
-  obtain ⟨κ, b, ev, o, hb, A, hA, H⟩ := exists_groundVector_network_specialUnitary μ hT
-  refine ⟨κ, b, ev, o, hb, A, hA, fun {D g lam} hD hlam hg ↦ ?_⟩
+                networkExponent n (2 * (D - 1)) lam) Ω E₀ := by
+  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_groundVector_network_specialUnitary μ hT
+  refine ⟨κ, b, ev, o, hb, fun {D g lam} hD hlam hg ↦ ?_⟩
   have hg' : 400 * Real.exp 1 * ((2 * (D - 1) : ℕ) : ℝ) * (3 * ((2 * (D - 1) : ℕ) : ℝ) + 1) *
       Fintype.card n * lam ≤ g ^ 4 * fundamentalCasimir n := by
     refine le_trans (le_of_eq ?_) hg
@@ -684,13 +719,18 @@ theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
     push_cast
     ring
   -- A bound of the number of the links.
-  have hw : 0 ≤ Real.log (A * (2 * (D - 1) : ℕ)) / Real.log lam := by
+  have hw : 0 ≤ networkExponent n (2 * (D - 1)) lam := by
     refine div_nonneg (Real.log_nonneg ?_) (Real.log_pos hlam).le
     have h1 : (1 : ℝ) ≤ ((2 * (D - 1) : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ 2 * (D - 1))
-    exact one_le_mul_of_one_le_of_one_le hA h1
+    have h2 : (1 : ℝ) ≤ 64 * Real.exp 5 := by
+      have := Real.one_le_exp (show (0 : ℝ) ≤ 5 by norm_num)
+      linarith
+    have h3 : (1 : ℝ) ≤ ((Fintype.card n : ℝ) ^ 2 + 1) ^ 4 :=
+      one_le_pow₀ (by have := sq_nonneg (Fintype.card n : ℝ); linarith)
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h2 h1) h3
   have hmono : ∀ {K K' : ℕ}, K ≤ K' → ∀ ε : ℝ, 0 < ε →
-      1 + 2 * ((K : ℝ) / ε) ^ (Real.log (A * (2 * (D - 1) : ℕ)) / Real.log lam) ≤
-        1 + 2 * ((K' : ℝ) / ε) ^ (Real.log (A * (2 * (D - 1) : ℕ)) / Real.log lam) :=
+      1 + 2 * ((K : ℝ) / ε) ^ networkExponent n (2 * (D - 1)) lam ≤
+        1 + 2 * ((K' : ℝ) / ε) ^ networkExponent n (2 * (D - 1)) lam :=
     fun {K K'} h ε hε ↦ by
       have h1 : (K : ℝ) / ε ≤ K' / ε := by gcongr
       have h2 := Real.rpow_le_rpow (by positivity) h1 hw
@@ -701,7 +741,7 @@ theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
         (by simp [hypercubicOpenSquares, hypercubicOpenPlaquette, Lattice.Path.length])))
       (fun p ↦ card_links_hypercubicOpenPlaquette p.val) (by omega)
       card_filter_mem_links_hypercubicOpenSquares_le hlam hg'
-    refine ⟨Ω, E₀, { h with network := fun ε hε hε1 ↦ (h.network ε hε hε1).mono (hmono ?_ ε hε) }⟩
+    refine ⟨Ω, E₀, h.mono fun ε hε _ ↦ hmono ?_ ε hε⟩
     calc _ ≤ Fintype.card ((Fin D → Fin L) × Fin D) := Fintype.card_subtype_le _
       _ = D * L ^ D := by simp [mul_comm]
   · have _ : Fact (1 < L) := ⟨hL⟩
@@ -709,8 +749,84 @@ theorem exists_groundVector_network_hypercubic (hT : IsColourBasis T) :
       (fun p ↦ Lattice.Path.nodup_linkList_of_card ((card_links_hypercubicSquares p).trans
         (by simp [hypercubicSquares, hypercubicPlaquette, Lattice.Path.length])))
       card_links_hypercubicSquares (by omega) card_filter_mem_links_hypercubicSquares_le hlam hg'
-    refine ⟨Ω, E₀, { h with network := fun ε hε hε1 ↦ (h.network ε hε hε1).mono (hmono ?_ ε hε) }⟩
+    refine ⟨Ω, E₀, h.mono fun ε hε _ ↦ hmono ?_ ε hε⟩
     simp [ZMod.card, mul_comm]
+
+/-- The exponent for `SU(2)` in three dimensions at `lam = 42/5`. -/
+theorem networkExponent_su2_le : networkExponent (Fin 2) (2 * (3 - 1)) (42 / 5) ≤ 8 := by
+  have h2 : (0 : ℝ) < Real.log (42 / 5) := Real.log_pos (by norm_num)
+  rw [networkExponent, div_le_iff₀ h2]
+  have h3 : Real.exp 5 ≤ 149 := by
+    have h4 : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_natCast_mul]; norm_num
+    rw [h4]
+    calc Real.exp 1 ^ 5 ≤ 2.7182818286 ^ 5 :=
+          pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 5
+      _ ≤ 149 := by norm_num
+  have h5 : 8 * Real.log (42 / 5) = Real.log ((42 / 5) ^ 8) := by
+    rw [Real.log_pow]
+    norm_num
+  rw [h5]
+  refine Real.log_le_log (by positivity) ?_
+  rw [Fintype.card_fin]
+  norm_num
+  linarith
+
+/-- A real power with an exponent at most `m`. -/
+theorem rpow_le_pow_of_le {x w : ℝ} {m : ℕ} (hx : 1 ≤ x) (hw : w ≤ m) : x ^ w ≤ x ^ m :=
+  (Real.rpow_le_rpow_of_exponent_le hx hw).trans_eq (Real.rpow_natCast x m)
+
+/-- The bound of the bond dimension for `SU(2)` in three dimensions at `lam = 42/5`. -/
+theorem bond_su2_le {L : ℕ} (hL : 1 ≤ L) (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    1 + 2 * (((3 * L ^ 3 : ℕ) : ℝ) / ε) ^ networkExponent (Fin 2) (2 * (3 - 1)) (42 / 5) ≤
+      1 + 2 * (3 * (L : ℝ) ^ 3 / ε) ^ 8 := by
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have h1 : ((3 * L ^ 3 : ℕ) : ℝ) = 3 * (L : ℝ) ^ 3 := by push_cast; rfl
+  have h2 : (1 : ℝ) ≤ 3 * (L : ℝ) ^ 3 / ε := by
+    rw [le_div_iff₀ hε, one_mul]
+    have := one_le_pow₀ (n := 3) hL1
+    linarith
+  have h3 := rpow_le_pow_of_le (m := 8) h2 (networkExponent_su2_le.trans_eq (by norm_num))
+  rw [h1]
+  exact add_le_add_right (mul_le_mul_of_nonneg_left h3 zero_le_two) 1
+
+/-- **`SU(2)` in three dimensions of space**: if `g⁴ ≥ 1.3 · 10⁶`, the ground vector of the
+Kogut–Susskind Hamiltonian on the open cubic lattice `{0, …, L - 1}³`, `L ≥ 1`, and on the periodic
+one, `L ≥ 2`, has for every `0 < ε ≤ 1` a gauge-invariant tensor network within `ε` of bond
+dimension at most `1 + 2 (3 L³/ε)⁸`. The gap above it is `(3/10) g²` on all states. -/
+theorem exists_groundVector_network_su2 (μ : Measure (specialUnitaryGroup (Fin 2) ℂ))
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))) (ev : κ → ℝ) (o : κ)
+      (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir (Fin 2))), ∀ {g : ℝ}, 1300000 ≤ g ^ 4 →
+        (∀ L : ℕ, 1 ≤ L → ∃ (Ω : ConfigL2 (HypercubicOpenLink L 3) κ) (E₀ : ℝ),
+          hb.IsNetworkGroundVector (hypercubicOpen L 3) (fun _ ↦ g ^ 2 / 2)
+            (hypercubicOpenSquares L 3) (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2)))
+            (3 / 8 * g ^ 2) (fun ε ↦ 1 + 2 * (3 * L ^ 3 / ε) ^ 8) Ω E₀) ∧
+        ∀ (L : ℕ) [NeZero L], 2 ≤ L →
+          ∃ (Ω : ConfigL2 ((Fin 3 → ZMod L) × Fin 3) κ) (E₀ : ℝ),
+            hb.IsNetworkGroundVector (hypercubicTorus L 3) (fun _ ↦ g ^ 2 / 2)
+              (hypercubicSquares L 3) (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2)))
+              (3 / 8 * g ^ 2) (fun ε ↦ 1 + 2 * (3 * L ^ 3 / ε) ^ 8) Ω E₀ := by
+  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_groundVector_network_hypercubic μ hT
+  refine ⟨κ, b, ev, o, hb, fun {g} hg ↦ ?_⟩
+  have hF : fundamentalCasimir (Fin 2) = 3 / 4 := by
+    rw [fundamentalCasimir, Fintype.card_fin]
+    norm_num
+  have he := Real.exp_one_lt_d9
+  have h1 : 800 * Real.exp 1 * (((3 : ℕ) : ℝ) - 1) * (6 * ((3 : ℕ) : ℝ) - 5) *
+      Fintype.card (Fin 2) * (42 / 5) ≤ g ^ 4 * fundamentalCasimir (Fin 2) := by
+    rw [hF, Fintype.card_fin]
+    push_cast
+    linarith
+  obtain ⟨h2, h3⟩ := H (D := 3) (g := g) (lam := 42 / 5) (by norm_num) (by norm_num) h1
+  have hΔ : g ^ 2 / 2 * fundamentalCasimir (Fin 2) = 3 / 8 * g ^ 2 := by rw [hF]; ring
+  rw [hΔ] at h2 h3
+  refine ⟨fun L hL ↦ ?_, fun L _ hL ↦ ?_⟩
+  · obtain ⟨Ω, E₀, h⟩ := h2 L
+    exact ⟨Ω, E₀, h.mono (bond_su2_le hL)⟩
+  · obtain ⟨Ω, E₀, h⟩ := h3 L hL
+    exact ⟨Ω, E₀, h.mono (bond_su2_le (one_le_two.trans hL))⟩
 
 end SpecialUnitary
 

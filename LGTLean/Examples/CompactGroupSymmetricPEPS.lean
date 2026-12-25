@@ -101,7 +101,7 @@ theorem IsLinkBasis.forall_vertexGaugeL2_of_hasSymmetricPEPS [DecidableEq κ]
   have h8 : χ = z • ψ := by
     ext τ
     exact h3 τ
-  have h9 := (hb.forall_gaugeOp_iff (squareLinks L) hT hs h5 h6 ψ).1
+  have h9 := (hb.forall_gaugeOp_iff (squareLinks L) (hb.isInvariantStates hT hs) h5 h6 ψ).1
     (fun k ↦ h7.gaugeOp_gpeps _ k) v g
   rw [h8, map_smul, map_smul, h9]
 
@@ -122,7 +122,8 @@ theorem IsLinkBasis.hasSymmetricPEPS_of_hasInvariantPEPS [DecidableEq κ]
     exact h8.trans (h5 _)
   obtain ⟨F, _, _, Av, Be, h7, h8⟩ := exists_gpeps_eq_pepsVector (K := ↥s) P
     (M := ⌊A * (L : ℝ) ^ w⌋₊) ((Nat.one_le_floor_iff _).2 hA) fun a ↦ Nat.le_floor (h5 a)
-  obtain ⟨Lk, Rk, hL1, hR1, hL2, hR2, hL3, hR3, hLR⟩ := hb.exists_cutoffTranslations hT hs
+  obtain ⟨Lk, Rk, hL1, hR1, hL2, hR2, hL3, hR3, hLR⟩ := hb.exists_cutoffTranslations
+    (hb.isInvariantStates hT hs)
   have h9 (τ) : χ τ = z * PEPS.gpeps (squareLinks L) F Av Be (fun _ ↦ ()) τ := by
     have h10 := congrArg (fun v ↦ v (blockEquiv L ↥s τ)) h3
     rw [h8]
@@ -145,7 +146,8 @@ theorem IsLinkBasis.hasSymmetricPEPS_of_hasInvariantPEPS [DecidableEq κ]
       change z⁻¹ * χ τ = _
       rw [h9, inv_mul_cancel_left₀ hz]
     rw [← h10]
-    refine (hb.forall_gaugeOp_iff (squareLinks L) hT hs hL1 hR1 (z⁻¹ • χ)).2 (fun v g ↦ ?_) k
+    refine (hb.forall_gaugeOp_iff (squareLinks L) (hb.isInvariantStates hT hs) hL1 hR1
+      (z⁻¹ • χ)).2 (fun v g ↦ ?_) k
     rw [map_smul, map_smul, h6]
   obtain ⟨A', B', Ut, Uh, h10, h11, h12⟩ := PEPS.exists_isSymmetric_of_gaugeOp_eq (squareLinks L)
     (Q := fun _ ↦ (1 : G →* Matrix Unit Unit ℂ)) (Lk := fun _ ↦ Lk) (Rk := fun _ ↦ Rk)

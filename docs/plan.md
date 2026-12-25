@@ -3366,7 +3366,8 @@ for every compact matrix group and every finite lattice, by an expansion (`Examp
 By the same expansion the ground state has, for every accuracy `ε`, a gauge-invariant tensor network of bond dimension polynomial in the number of the
 links over `ε`, in any dimension (`Examples/CompactGroupExpansionPEPS.lean`, `Net/{PolymerSums,PolymerTruncation,PolymerClusters,ClusterCounting}.lean`,
 `Reduction/ProductVacuum/{DressingOrders,CreationAlgebra,PolymerExpansion,TruncationSymmetry}.lean`, `States/PEPS/{ClusterNetwork,ExpansionNetwork}.lean`,
-`docs/conjectures/peps_from_expansion.md`); left are the explicit constant for `SU(N)` and symmetric tensors.
+`docs/conjectures/peps_from_expansion.md`), with explicit constants for `SU(N)`
+(`Models/YangMills/DegreeBasis.lean`, `Net/FilteredBasis.lean`) and with symmetric tensors (`Examples/CompactGroupExpansionSymmetricPEPS.lean`); left are heavy fermions and the infinite volume.
 **What is claimed of these results and what is not is in `docs/conjectures/area_law_overview.md`**: the weight is on the implication from the gap; at strong coupling simpler proofs exist or are expected.
 
 Outside the scope and the stages, at the request of the repository owner:
