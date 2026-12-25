@@ -109,7 +109,10 @@ def CT(p,q):
         g=rest(comm(Om(h),k))
         g2=dt(g)
         for mm,c in rest(g2).items(): C[ix[mm]][j]+=c
-    return Cimport numpy as np
+    return C
+
+
+import numpy as np
 from multiprocessing import Pool
 def one(s):
     p,q=s; C=CT(p,q); n=len(C)
