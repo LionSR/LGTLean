@@ -1639,6 +1639,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 
+Outside the scope and the stages, at the request of the repository owner:
+
+- [x] `Euclidean/`: the linearization identity of arXiv:2012.02591 for links in `SU(2)`, `S²` and
+  `S⁷`, and its failure for `S⁷` conjectured there; self-contained, record in
+  `docs/conjectures/octonion_linearization.md`
+
 Notes for whoever continues:
 
 - Build with `lake build`; a quiet wrapper is not in the repository. `simp` on finitely

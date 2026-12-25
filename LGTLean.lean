@@ -1,6 +1,7 @@
 import LGTLean.Euclidean.ImaginaryUnits
 import LGTLean.Euclidean.LatticePolygon
 import LGTLean.Euclidean.Octonion
+import LGTLean.Euclidean.OctonionCounterexample
 import LGTLean.Euclidean.OctonionLinearization
 import LGTLean.Euclidean.QuaternionLinearization
 import LGTLean.Euclidean.SignAverage

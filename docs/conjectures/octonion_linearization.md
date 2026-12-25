@@ -25,10 +25,15 @@ with `U(AB) = 1` and `H(A) = 1` on the boundary.
 |---|---|---|---|
 | `SU(2)` | `1, i, j, k` | `1`, or `h(A) h(B)*` | true on every triangulated disc |
 | `S⁷` | the eight octonion units | `1` | false on a polygon with 13 faces, for every `β ≠ 0` and `g = 1` |
+| `S⁷` | the eight octonion units | `1` | true on a triangulated disc in which every face has a boundary vertex |
 | `S²` | `1, i, j, k` | `1`, or `h(A) h(B)*` | true on every triangulated disc |
 | `S²` | `i, j, k` | `1` | false on the hexagon with 24 faces, for every `β ≠ 0` and `g = 1` |
 
-The conjecture is therefore true for `S⁷`. For `S²` it depends on the reading. If only the set of
+The conjecture is therefore true for `S⁷`. The failure is not special to one polygon: for `S⁷` and
+boundary values `1` the identity holds on a polygon exactly when no triangle has three nonboundary
+vertices. With the sign `s(H)` defined below in the term of `H` it holds on every triangulated disc.
+
+For `S²` it depends on the reading. If only the set of
 links is changed, and the boundary values `1` and the sum over `H ∈ {1, i, j, k}^V` are kept as
 printed, the identity remains true and the conjecture is false. The value `1` is not in `S²`; with
 the boundary values `h(A) h(B)*`, `h(A) ≠ h(B)`, of Proposition `th-split-S2`, which are in `S²`, the
@@ -49,9 +54,13 @@ the edges whose product on each face is `± 1`, and on a disc they correspond to
 term of `H` has the sign `s(H) = ∏_{ABC} (u(AB) u(BC)) u(CA)`, where `u(AB) = ± H(A)* H(B)`.
 
 For quaternions `s(H) = 1` by associativity (Lemma `l-plus`). The argument uses only that the set of
-links is a sphere symmetric under the coordinate reflections, so it covers `S²`. For octonions the
-three pairwise adjacent nonboundary vertices of the 13-face polygon admit `H` with `s(H) = -1`: 168
-of the 512 maps. Each `Re²` factor has the integral `1/8`, and the left side minus the right side is
+links is a sphere symmetric under the coordinate reflections, so it covers `S²`. For octonions, after
+the signs of the edges are removed, `s(H)` is a product over the faces of a sign that depends on the
+units at the three vertices and is `1` if one of them is `1`. A face with a boundary vertex therefore
+contributes `1`. If a face has three nonboundary vertices, the units `i`, `j`, `ℓ` of a basic
+nonassociative triple there and `1` elsewhere give `s(H) = -1`; as `s(H) ≤ 1` always, the two sides
+differ for `g = 1`. The polygon with 13 faces has one such face, and `s(H) = -1` for 168 of the 512
+maps `H`. Each `Re²` factor has the integral `1/8`, and the left side minus the right side is
 `-336 β¹³ / 8¹⁵` for `g = 1`.
 
 ## Proved in Lean
@@ -71,8 +80,13 @@ All declarations are in the namespace `LGT.Euclidean`, those marked `T.` in
   `T.IsDisc.s2_linearization_antiferromagnetic` (Proposition `th-split-S2`).
 - `Octonion.lean`: `Octonion` with `Octonion.finrank_eq`, `Octonion.normSq_mul`,
   `Octonion.re_mul_assoc`, `octonion_not_assoc`, and the signs of the units, `octUnit_mul`.
-- `OctonionLinearization.lean`: `T.octonion_linearization_fails`, `T.polygon13_octonion_defect`, and
-  `T.IsDisc.octonion_defect`, the difference of the two sides on any triangulated disc for `g = 1`.
+- `OctonionLinearization.lean`: `T.IsDisc.octonion_linearization_signed`, the identity for `S⁷` with
+  the signs, and `T.IsDisc.octonion_defect`, the difference of the two sides without them for `g = 1`.
+- `OctonionCounterexample.lean`: `T.octonion_linearization_fails` and `T.polygon13_octonion_defect`
+  on the polygon with 13 faces; `T.IsDisc.octonion_linearization_of_bdryVertex`, the identity when
+  every face has a boundary vertex; `T.IsDisc.octonion_linearization_ne`, its failure on every
+  triangulated disc with a face that has three distinct nonboundary vertices and is the only face
+  with these vertices, as is the case in a polygon triangulated by regular triangles.
 - `ImaginaryUnits.lean`: `T.s2_linearization_imaginary_fails`.
 - `LatticePolygon.lean`: the two polygons, `T.polygon13_isDisc`, `T.polygon24_isDisc`, and their
   positions in the regular triangular lattice, `T.polygon13_lattice`, `T.polygon24_lattice`.
@@ -83,22 +97,20 @@ every polygon triangulated by regular triangles satisfies this is standard topol
 formalized; it is checked for the two polygons used as counterexamples.
 
 `T.IsDisc.su2_linearization` is the identity of Proposition `prop-linearization` before division by
-the normalization constants. The part of the propositions for `U(1)` is not formalized.
+the normalization constants.
 
-## Only numerical
+## Numerical check
 
-A separate enumeration with three octonion multiplication tables gives the count 344 against 168 for
-the 13-face polygon in each of them. It gives `s(H) = 1` for all `H`, hence no failure at `g = 1`, for
-the polygons with one nonboundary vertex, with two adjacent ones, and with three that are not
-pairwise adjacent (a straight and a bent row).
+A separate enumeration with three octonion multiplication tables gives 344 maps with `s(H) = 1` and
+168 with `s(H) = -1` for the 13-face polygon, and `s(H) = 1` for all maps for the polygons with one
+nonboundary vertex, with two adjacent ones, and with three in a straight or a bent row. This agrees
+with the Lean theorems, and no statement above rests on it alone.
 
-## Open
+## Not treated
 
-- For which polygons the identity for `S⁷` holds. The enumeration suggests that it fails exactly when
-  some triangle has three nonboundary vertices; this is not proved.
-- A corrected identity for `S⁷` with an explicit sign `s(H)` for every reflection invariant `g`. The
-  Lean statement `T.IsDisc.integral_linearization` contains it in terms of edge labels; the form with
-  vertex labels is stated only for `g = 1`.
+- The identity for `S⁷` with boundary values `h(A) h(B)*` other than `1`.
+- Boundary values that are not of the form `h(A) h(B)*`.
+- The part of the propositions for `U(1)`.
 
 ## Earlier work and scope
 
