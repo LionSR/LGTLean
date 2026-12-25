@@ -70,8 +70,9 @@ logarithms. `exists_positiveConstraints_onsite` holds for every `p ≥ 1`.
 ## The assembly
 
 The pieces have different scales and centres, and the assembly needs one vector: take heights above all
-`h^{n_i, c_i}`; the conclusion does not depend on them. The entropy of one site has to be bounded for this
-vector, uniformly in the heights.
+`h^{n_i, c_i}`; the conclusion does not depend on them. The entropy of one site is bounded for this
+vector, uniformly in the heights (`LGT.CompactQED.exists_vertex_bounds`), and the assembly is in Lean
+(`LGT.CompactQED.exists_regionEntropy_le_of_scan`), with the bounds of the scan and the amplification as hypotheses.
 
 ## The hypothesis on `I`
 

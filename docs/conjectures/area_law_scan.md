@@ -14,7 +14,8 @@ These derivations are arguments on paper, but the parts of the first one that do
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
-(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open. The end of the proof is
+(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
+the theorem, except the amplification, are proved (`LGT.CompactQED.exists_regionEntropy_le_of_scan`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
