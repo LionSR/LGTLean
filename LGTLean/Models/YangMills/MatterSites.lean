@@ -34,9 +34,9 @@ are those of the general theory.
 * `LGT.YangMills.MatterSites.isSiteTerm_hopping`: the hopping term `ψ†_x U_e ψ_y` of a link is a sum
   of `N²` products, has norm at most `N`, and raises the heights by at most one.
 * `LGT.YangMills.MatterSites.gaugeL2_isometry`,
-  `LGT.YangMills.MatterSites.commute_gaugeL2_siteTerm`, `LGT.YangMills.MatterSites.cut_gaugeL2`: the
-  gauge transformations are isometries that commute with these terms and with the energies of the
-  sites.
+  `LGT.YangMills.MatterSites.commute_gaugeL2_hermitianTerm`,
+  `LGT.YangMills.MatterSites.cut_gaugeL2`: the gauge transformations are isometries that commute
+  with these terms and with the energies of the sites.
 * `LGT.YangMills.MatterSites.eq_zero_of_idleSign`: a vector fixed by the signs of the idle factors
   has all idle factors in their idle states.
 
@@ -496,17 +496,17 @@ theorem gaugeL2_isometry (g : V → G) (ψ φ : ConfigL2 (E ⊕ V) (κ × m)) :
   exact gauge_mem_isometrySubmonoid hl hr hM g x y
 
 /-- **The gauge transformations commute with the gauge-invariant terms.** -/
-theorem commute_gaugeL2_siteTerm {X X' : Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {f : κ × m → ℕ}
+theorem commute_gaugeL2_hermitianTerm {X X' : Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {f : κ × m → ℕ}
     {S : Finset (E ⊕ V)} {C : ℝ} {N : ℕ} (h : IsSiteTerm f S X X' C N) (z : ℂ) (g : V → G)
     (hX : conjAlgEquiv ℂ ((𝐒).gauge g) X = X) (hX' : conjAlgEquiv ℂ ((𝐒).gauge g) X' = X') :
-    Commute (gaugeL2 b bm Λ matter g) (siteTerm z X X') := by
+    Commute (gaugeL2 b bm Λ matter g) (hermitianTerm z X X') := by
   have h1 := isL2Bounded_gauge (Λ := Λ) (matter := matter) hl hr hM g
   have h2 := h.isL2Bounded_smul_add z
   have h3 : Commute ((𝐒).gauge g).val (z • X + star z • X') :=
     ((commute_of_conjAlgEquiv_apply_eq hX).smul_right z).add_right
       ((commute_of_conjAlgEquiv_apply_eq hX').smul_right _)
   have h4 : 0 ≤ 2 * C * ‖z‖ := mul_nonneg (mul_nonneg zero_le_two h.nonneg) (norm_nonneg z)
-  rw [Commute, SemiconjBy, gaugeL2, siteTerm, ← extendL2_mul zero_le_one h1 h2, h3.eq,
+  rw [Commute, SemiconjBy, gaugeL2, hermitianTerm, ← extendL2_mul zero_le_one h1 h2, h3.eq,
     extendL2_mul h4 h2 h1]
 
 /-- **The gauge transformations fix the state without flux and with the matter in an invariant
