@@ -41,7 +41,8 @@ variable {V : Type*} {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N :
 /-- **Conservation for times of order `λ`.** Let `N` be self-adjoint with `exp (2 π i N) = 1`,
 acting on every region through an element of the region, and let the terms `h_i`, localized in
 nonempty `T_i` and with a self-adjoint potential, satisfy
-`Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every site. If `K ∈ 𝔄(S)` commutes with `N` and with the average of every `h_i` over the period of `N`,
+`Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every site.
+If `K ∈ 𝔄(S)` commutes with `N` and with the average of every `h_i` over the period of `N`,
 then for `λ ≥ λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')` and all `t`
 `‖τ_t(K) - K‖ ≤ (λ₁ / λ) ‖K‖ (2 e^{(κ₀ - κ') |S|} + 6 |t| |S| J)`
 under `λ N + Σ_i h_i`. -/
