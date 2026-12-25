@@ -121,7 +121,7 @@ private theorem IsGappedGroundState.propagator_liftGround (h : IsGappedGroundSta
   rw [propagator_zero] at h3
   exact h3.symm
 
-/-- **The gap for the evolution of a vector.** Let `ψ` be a ground state of `d + V` with the gap `m`.
+/-- **The gap for the evolution of a vector.** Let `ψ` be a ground state of `d + V` with gap `m`.
 For every vector `φ`, every bounded operator `B` and every integrable `f` with
 `|∫ f(t) e^{i t a} dt| ≤ ε` for all `a ≥ m`,
 `|∫ f(t) (⟨φ, τ_t(B) ψ⟩ - ⟨ψ, B ψ⟩ ⟨φ, ψ⟩) dt| ≤ ε ‖φ‖ ‖B‖`. -/
