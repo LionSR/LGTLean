@@ -1,0 +1,46 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Without a Cutoff a Gap Is Shown to Imply a Sub-Volume Law, Not an Area Law}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012v2, file
+\texttt{TEXT\_main.tex}, line 6, state the conjecture that the entanglement
+entropy of the ground states of gapped local Hamiltonians scales as the
+boundary area.
+
+\section{Restriction}
+
+\texttt{Examples/CompactQEDSubvolumeLaw} treats compact QED on the open
+$L\times L$ square lattice, on the square-summable functions of the integer
+fluxes, at every coupling $g\neq0$. If the ground state among the
+states without static charges has a gap $\Delta$ among these states, the entropy of the links of a square of side $r$ is at most $C\,r^{1+e_0}$ with
+$e_0<1$, where $C$ and $e_0$ depend on $g$ and $\Delta$ only. This is weaker than
+the conjecture in two respects.
+\begin{itemize}
+\item The power is $1+e_0$ and not $1$.
+\item The regions are rectangles.
+\end{itemize}
+The entropy on the infinite-dimensional space is bounded through every
+restriction of the ground state to finitely many fluxes, with its weight.
+
+\section{What is open}
+
+An area law with a constant independent of the cutoff. The later steps of the
+proof for spins use constraints normalized by the largest norm of a term, which
+for an on-site term grows with the cutoff. See
+\texttt{docs/conjectures/area\_law\_2d.md}.
+
+\end{document}
