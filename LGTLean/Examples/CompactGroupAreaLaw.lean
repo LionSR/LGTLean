@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupStrongCouplingGap
-import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.States.PlanarAreaLaw
+import LGTLean.States.RectangularDomain
 
 /-!
 # The area law for the pure gauge theory of a compact group in two space dimensions

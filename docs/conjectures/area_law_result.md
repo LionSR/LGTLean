@@ -5,6 +5,20 @@
 hypothesis.** Where the gap is proved, at `g⁴ ≥ 40 e`, there is no hypothesis left
 (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). Every step below names its declaration.
 
+**Beyond compact QED, proved in Lean as well** (`LGTLean/States/PlanarAreaLaw.lean`, `LGTLean/Examples/CompactGroupAreaLaw.lean`), with
+the same axioms:
+
+- *The general theorem*, `LGT.LocalCutoff.exists_configEntropy_le`: a gap implies `S(A) ≤ C |∂A|` for planar Hamiltonians with bounded
+  local terms and an on-site energy that grows, with any set of states of a link. It mentions no gauge theory. See `area_law_general.md`.
+- *Every compact matrix group*, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`: the pure theory on the
+  `L × L` lattice, from a gap on the gauge-invariant states. **The gap is a hypothesis.** `C` depends on the group, its representation, the bounds
+  of the couplings and the gap only.
+- *`SU(N)`, `N ≥ 2`, at strong coupling*, `LGT.YangMills.exists_configEntropy_le_specialUnitary`: for `160 e N < g⁴ C_F`,
+  `C_F = (N² - 1)/(2 N)`, there is a ground state with the gap `(2/5) g² C_F` for every `L`, and it obeys the area law. There is no hypothesis on a
+  gap and no cutoff. For `SU(2)` the condition is `g⁴ > 1280 e / 3`. See `area_law_compact_group.md`.
+
+The rest of this note is about compact QED.
+
 ## The theorem
 
 *Setting.* The `L × L` square lattice with open boundary. Every vertex carries its right and its upper link; a link that leaves
@@ -45,7 +59,7 @@ implication at every other coupling.
 - The entropy is that of the tensor product of the link spaces. It contains the entropy of the distribution of the fluxes through the
   boundary, and is not the entropy of the algebra of gauge-invariant operators of a region.
 - It covers sets of vertices with their outgoing links, not every set of links.
-- It does not cover static charges, periodic boundaries, matter, other gauge groups or three space dimensions, and gives no tensor network.
+- It does not cover static charges, periodic boundaries, matter or three space dimensions, and gives no tensor network. For other gauge groups see the top.
 
 ## The chain of the proof
 
@@ -145,10 +159,10 @@ chains (abstract read), and the theorem in one space dimension above.
 
 1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. The missing
    estimates are listed in `compact_qed_gap.md`, section 3.
-2. **Nonabelian groups**, first `SU(2)`. A plan is in `area_law_compact_group.md`. The later steps of the chain do not mention the group.
-3. **A general theorem**: on-site energies `f` with `∑_a exp(-β f(a)) ≤ Z` and interactions that change the on-site level by a bounded
-   amount. Compact QED would be one case, and rotors another. Without the last condition the logarithmic cutoff is not
-   available (`area_law_2d.md`).
+2. **A gap for nonabelian groups at weaker coupling.** The area law follows from it for every compact group; it is proved for `SU(N)` at
+   `160 e N < g⁴ C_F` only.
+3. **Interactions that change the on-site level by an unbounded amount**, as for bosons with hopping. The general theorem asks for a bounded change, and
+   without it the logarithmic cutoff is not available (`area_law_2d.md`).
 4. **The size of `C(g, Δ)`**: is it polynomial in `1/Δ`? The proof for spins, as formalized, is far from this.
 5. **Rényi entropies.** The counterexamples below order one are spin models, not gauge theories. At `g⁴ ≥ 640 e` the
    order `1/2` satisfies an area law here. What happens for gapped gauge theories in between is open to us.

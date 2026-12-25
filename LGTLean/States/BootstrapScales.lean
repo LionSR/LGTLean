@@ -26,9 +26,9 @@ new constant `C'` is absorbed by a smaller improvement, `ℓ/2` in place of `ℓ
 **What this does not say.** The theorem of TNLean is for sites of equal dimension and one term for
 each support. The statements here are about its thresholds, numbers only. They show that the
 recursion closes once the theorem is known for sites of different dimensions and with several terms
-at a site. For planar Hamiltonians that is `LGT.LocalCutoff.exists_roughScanBound`. In the cut budget TNLean
-uses a number of terms at a site that depends on the range only; the corresponding threshold with
-the number `m` is the second statement of `exists_bootstrapThreshold_le`.
+at a site. For planar Hamiltonians that is `LGT.LocalCutoff.exists_roughScanBound`. In the cut
+budget TNLean uses a number of terms at a site that depends on the range only; the corresponding
+threshold with the number `m` is the second statement of `exists_bootstrapThreshold_le`.
 
 ## Main definitions
 
