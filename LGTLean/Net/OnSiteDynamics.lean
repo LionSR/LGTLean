@@ -64,7 +64,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (V : Unita
 variable [CompleteSpace E]
 
 theorem toCLM_mem_unitary (t : ℝ) : V.toCLM t ∈ unitary (E →L[ℂ] E) := by
-  rw [Unitary.mem_iff, star_toCLM, toCLM_mul_toCLM, toCLM_mul_toCLM, neg_add_cancel, add_neg_cancel, toCLM_zero]
+  rw [Unitary.mem_iff, star_toCLM, toCLM_mul_toCLM, toCLM_mul_toCLM, neg_add_cancel, add_neg_cancel,
+    toCLM_zero]
   exact ⟨rfl, rfl⟩
 
 omit [CompleteSpace E] in
