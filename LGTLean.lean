@@ -648,6 +648,7 @@ import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
+import LGTLean.Models.YangMills.GaugeAlgebraSectors
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
@@ -1093,6 +1094,8 @@ import LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 import LGTLean.Net.SchriefferWolff.VacuumEnergy
+import LGTLean.Net.SectorDecomposition
+import LGTLean.Net.SectorEntropy
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
@@ -1112,6 +1115,7 @@ import LGTLean.Net.StoneTheorem
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SymmetricBasis
+import LGTLean.Net.SymmetrySectors
 import LGTLean.Net.TailAsymptotics
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.TensorNetwork.SiteExpectations
@@ -1495,6 +1499,7 @@ import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HeightConcentration
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.InvariantEntropy
+import LGTLean.Reduction.InvariantSectors
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LipschitzODE

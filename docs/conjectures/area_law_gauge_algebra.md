@@ -1,9 +1,9 @@
 # The area law for the entropy of the gauge-invariant algebra
 
-**Status, 2026-12-25: in Lean, except for one formula.** Proved: `S_alg(B) ≤ S_link(B)` for a general symmetry, with the area laws that follow for `SU(N)` at strong coupling, for compact groups of
-matrices given a gap, for massive matter and for compact QED; the definition of `S_alg` gives `S_link(B)` for the algebra of all operators on `B`; equality `S_alg(B) = S_link(B)` for `U(1)`. Not in Lean: that for a
-nonabelian group the infimum which defines `S_alg` is `H(p) + ∑_k p_k S(ρ_k)`, summed over the sectors `k` of the electric centre. That is a proof on paper, by us and unrefereed. The
-sources below were opened and read at the passages cited. No search for an area law for this entropy was made, so nothing is said about novelty.
+**Status, 2026-12-25: in Lean.** Proved: `S_alg(B) ≤ S_link(B)` for a general symmetry, with the area laws that follow for `SU(N)` at strong coupling, for compact groups of
+matrices given a gap, for massive matter and for compact QED; the definition of `S_alg` gives `S_link(B)` for the algebra of all operators on `B`; equality `S_alg(B) = S_link(B)` for `U(1)`; and, for the gauge field of a compact group of matrices,
+`S_alg(B) = H(p) + ∑_k p_k S(ρ_k)` and `S_link(B) = S_alg(B) + ∑_k p_k log d_k`, summed over the sectors `k` of the electric centre, without a cutoff (section 5). On paper only: that `log d_k` is
+the sum over the boundary vertices in the source. Not stated: that the sectors exist with matter. The sources below were opened and read at the passages cited. No search for an area law for this entropy was made, so nothing is said about novelty.
 
 The area laws of `area_law_result.md` and `area_law_compact_group.md` are about `S_link(B)`, the entropy of a set `B` of links in the tensor
 product of the spaces of all links. The gauge-invariant operators of `B` do not form a tensor factor of the algebra of all gauge-invariant operators, because they have a
@@ -91,7 +91,39 @@ and `SU(N)` for `20 N ≤ g⁴ C_F` without a hypothesis on the gap. Every one o
 **Abelian case: equality.** If `𝒜_B` contains all diagonal operators on `B`, as for `U(1)` in the flux basis, then every minimal projection has rank one in `H_B`, `m_e = 1`, and by (2) `S(𝒜_B, Ω) = S_link(B)`. This
 is the statement of the sources, here without a cutoff.
 
-*So the inequality is enough for the area law; the decomposition is a second theorem.* Its use is to show that the definition is the usual one.
+*So the inequality is enough for the area law; the decomposition is a second theorem.* It shows that the definition is the usual one, and is the subject of section 5.
+
+## (5) The formula with the electric centre
+
+**Theorem** (in Lean). *Let `G` be a compact group of matrices, on a finite lattice, and `B` a set of links. There are finite numbers `d_k ≥ 1` and sets `M_k`, `k ∈ K`, with*
+
+`ℓ²(B → κ) = ⨁_k ℂ^{d_k} ⊗ ℓ²(M_k)`,
+
+*such that the gauge transformations act on the first factors, irreducibly, and the operators that commute with them are the `⨁_k 1 ⊗ T_k`. With `p_k` the probability of the sector `k`, and `ρ_k` the
+density operator of the state on `ℓ²(M_k)`, normalized,*
+
+1. *`S(𝒜_B, Ω) = H(p) + ∑_k p_k S(ρ_k)` for every unit vector `Ω`, gauge-invariant or not;*
+2. *`S_link(B) = S(𝒜_B, Ω) + ∑_k p_k log d_k` if `Ω` is gauge-invariant.*
+
+*The sums may be infinite, and the equations hold in `[0, ∞]`.*
+
+The first equation is the computation of section 2. *Second equation:* by section 3 the density operator of `Ω` on `B` commutes with the gauge transformations, so it is `⨁_k 1 ⊗ p_k ρ_k / d_k`. Every eigenvalue `λ` of `p_k ρ_k` is
+an eigenvalue `λ / d_k` with multiplicity `d_k`, and `d η(λ/d) = η(λ) + λ log d`. *Existence:* a gauge transformation conserves the electric energy of every link, and finitely many states of `B` have a given energy. So the space is an
+orthogonal sum of invariant subspaces of finite dimension, hence of irreducible ones. The sectors are the classes of equivalent ones. The theorem of Peter and Weyl is not used at this step.
+
+**The relation to the sources.**
+
+- *Casini, Huerta and Rosabal* define the entropy on an algebra with a centre by the right side of (1), for finite dimensions (equation `er`). So (1) says that `ManyBody.algebraEntropy` is their entropy, for the algebra `𝒜_B`, whose centre is the electric one.
+  Their definition starts from the decomposition of the algebra; `algebraEntropy` does not mention it.
+- *Soni and Trivedi*: `S_link` is their entropy of the embedding into the tensor product of the link spaces, and (2) is the difference of their equations `feeta` and `entcc`. They write the difference as `∑_k p_k ∑_i log d_i` over the boundary vertices `i`. The two agree:
+  `k` is an irreducible representation of `G^V`, so a tensor product of irreducible representations `r_v` of `G`, one for each vertex, and `d_k = ∏_v dim r_v`. For a gauge-invariant `Ω` only sectors with trivial `r_v` at every vertex
+  that is not a boundary vertex have `p_k > 0`. This paragraph is on paper; in Lean `d_k` is the dimension of `k`.
+- *Van Acoleyen et al.*: the entanglement that can be distilled with local gauge-invariant operations is `∑_k p_k S(ρ_k)`, the last term of (1). In general it is smaller than both `S(𝒜_B, Ω)` and `S_link`. Nothing about distillation is proved in Lean.
+
+**Consequences.** `S_link(B)` is the sum of three nonnegative terms, `H(p)`, `∑_k p_k S(ρ_k)` and `∑_k p_k log d_k`. So each of them is at most `C |∂A|` wherever the area law for `S_link` is proved. If `S_link(B)` is finite, `S(𝒜_B, Ω) = S_link(B)` exactly if `d_k = 1`
+for every `k` with `p_k > 0`.
+
+**With matter** the two equations hold for every decomposition with the properties of the theorem, by the general statements for a set of sites (row 8 below) and the product form of the gauge transformations (row 5). That such a decomposition exists is not stated in Lean for the theory with matter.
 
 ## Lean
 
@@ -104,7 +136,10 @@ The proof of the inequality does not become simpler for an abelian group: the gr
 | 3 | **Done.** An invariant subspace of finite dimension is an orthogonal sum of irreducible ones; Schur's lemma | `LGT.exists_irreducible_decomposition`, `LGT.IsIrreducibleSubspace.exists_smul_eq` in `Net/IrreducibleSubspaces.lean` |
 | 4 | **Done.** The inequality for a family of product unitaries, over any sites | `ManyBody.algebraEntropy_invariantAlgebra_le` in `Reduction/InvariantEntropy.lean`; the operators `O ⊗ 1` in `Net/Ampliation.lean` |
 | 5 | **Done.** The gauge transformations are such products, for a compact group of matrices with and without matter, and for `U(1)` in the flux basis; the area laws with the same constants | `LGT.YangMills.IsLinkBasis.algebraEntropy_gaugeAlgebra_le`, `LGT.YangMills.MatterSites.algebraEntropy_gaugeAlgebra_le` in `Models/YangMills/GaugeAlgebraEntropy.lean`; `LGT.YangMills.exists_algebraEntropy_le_specialUnitary`, `…exists_algebraEntropy_le_of_physical_gap`, `…exists_algebraEntropy_le_matter`, `LGT.CompactQED.exists_algebraEntropy_le`, `…_of_le` in `Examples/GaugeAlgebraAreaLaw.lean` |
-| 6 | **Done**, for the algebra of all operators on `B`, `S(B(H_B) ⊗ 1, Ω) = S_link(B)`, and for equality in the abelian case. The lower bound is that the spectral measurement has the least entropy. **Open in Lean:** the formula with several sectors of a nonabelian group | `LGT.IsEigenfamily.tsum_negMulLog_le`, `ManyBody.algebraEntropy_eq_entanglementEntropy` in `Net/AlgebraEntropyLower.lean`; `ManyBody.algebraEntropy_region_eq`, `ManyBody.algebraEntropy_invariantAlgebra_eq` in `Reduction/InvariantEntropy.lean`; `LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq` |
+| 6 | **Done**, for the algebra of all operators on `B`, `S(B(H_B) ⊗ 1, Ω) = S_link(B)`, and for equality in the abelian case. The lower bound is that the spectral measurement has the least entropy | `LGT.IsEigenfamily.tsum_negMulLog_le`, `ManyBody.algebraEntropy_eq_entanglementEntropy` in `Net/AlgebraEntropyLower.lean`; `ManyBody.algebraEntropy_region_eq`, `ManyBody.algebraEntropy_invariantAlgebra_eq` in `Reduction/InvariantEntropy.lean`; `LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq` |
+| 7 | **Done.** The minimal projections of `⨁_k 1 ⊗ B(K_k)`; the formula with several sectors and the dimension term, for any decomposition | `LGT.IsSectorSum.exists_sectorLift_rankOne` in `Net/SectorDecomposition.lean`; `ManyBody.algebraEntropy_eq_sectors`, `ManyBody.entanglementEntropy_eq_algebraEntropy_add` in `Net/SectorEntropy.lean` |
+| 8 | **Done.** The decomposition for a symmetry, by Schur's lemma for two irreducible subspaces; the same for the invariant operators of a set of sites | `LGT.exists_partialIsometry`, `LGT.exists_isSymmetrySectors` in `Net/SymmetrySectors.lean`; `ManyBody.algebraEntropy_invariantAlgebra_eq_sectors`, `ManyBody.configEntropy_eq_algebraEntropy_add` in `Reduction/InvariantSectors.lean` |
+| 9 | **Done** for the gauge field of a compact group of matrices: the sectors exist, and both formulas | `LGT.YangMills.IsLinkBasis.exists_isSymmetrySectors_gaugeAlgebra`, `….algebraEntropy_gaugeAlgebra_eq_sectors`, `….configEntropy_eq_algebraEntropy_gaugeAlgebra_add` in `Models/YangMills/GaugeAlgebraSectors.lean` |
 
 For step 2, `ρ = ∑_y |ψ_y⟩⟨ψ_y|` with the slices `ψ_y(x) = Ω(x, y)`. The sum converges in the norm because `∑_y ‖ψ_y‖² = 1`, so `ρ` is compact, and Mathlib has the spectral theorem for compact
 self-adjoint operators.

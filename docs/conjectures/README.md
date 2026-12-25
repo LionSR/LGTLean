@@ -71,7 +71,7 @@ a plan of proof on paper: `area_law_log.md`.
 The gap at strong coupling, which is the only hypothesis of the area law: `compact_qed_gap.md` for compact QED and
 `compact_group_gap.md` for a compact gauge group, with the constants of the two proofs.
 
-The area law for the entropy of the gauge-invariant algebra of a region: `area_law_gauge_algebra.md`, in Lean, except for the formula with the sectors of a nonabelian group.
+The area law for the entropy of the gauge-invariant algebra of a region: `area_law_gauge_algebra.md`, in Lean, with the formula for the sectors of the electric centre of a nonabelian group (`LGT.YangMills.IsLinkBasis.algebraEntropy_gaugeAlgebra_eq_sectors`).
 
 The area law of `SU(N)` at strong coupling in any dimension, by the expansion: `area_law_expansion_nonabelian.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`).
 

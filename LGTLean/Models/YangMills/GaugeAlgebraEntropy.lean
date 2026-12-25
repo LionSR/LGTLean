@@ -22,9 +22,9 @@ entropy of the links `B` in the tensor product of the spaces `L²(G)` of all lin
 the vertices the same holds for every set of links and vertices, with the operators of the matter in
 the algebra (`LGT.YangMills.MatterSites.algebraEntropy_gaugeAlgebra_le`).
 
-So an area law for `S_B(Ω)` is one for `S(𝒜_B, Ω)` with the same constant. That the infimum on the
-left is the entropy of the state on the algebra, with its electric centre, is a proof on paper; see
-`docs/conjectures/area_law_gauge_algebra.md`.
+So an area law for `S_B(Ω)` is one for `S(𝒜_B, Ω)` with the same constant. The infimum on the left
+is the entropy of the state on the algebra, with its electric centre; this and the difference of the
+two sides are proved in `LGTLean/Models/YangMills/GaugeAlgebraSectors.lean`.
 
 *Proof.* A gauge transformation is a product of one unitary operator for each link and vertex, so it
 is a product of a unitary operator on `B` and one on the other sites, and

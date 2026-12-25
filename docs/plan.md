@@ -3365,9 +3365,10 @@ functions and a bound of every height with probability `3/4`** (`Reduction/{Plan
 (`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`); left is the second
 hypothesis on a torus, from the translations and the uniqueness of the ground state.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
-`Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
-the formula of this entropy over the sectors of the electric centre for a nonabelian group
-(`docs/conjectures/area_law_gauge_algebra.md`). At strong coupling the area law is proved in every dimension of space,
+`Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
+the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre
+(`Net/{SectorDecomposition,SectorEntropy,SymmetrySectors}.lean`, `Reduction/InvariantSectors.lean`, `Models/YangMills/GaugeAlgebraSectors.lean`,
+`docs/conjectures/area_law_gauge_algebra.md`); left are the existence of the sectors with matter and `d_k` as a product over the boundary vertices. At strong coupling the area law is proved in every dimension of space,
 for every compact matrix group and every finite lattice, by an expansion (`Examples/CompactGroupExpansionAreaLaw.lean`,
 `Reduction/ProductVacuum/{ExcitationNorm,CutExcitationNorm,CutAreaLaw}.lean`, `docs/conjectures/area_law_expansion_nonabelian.md`).
 By the same expansion the ground state has, for every accuracy `ε`, a gauge-invariant tensor network of bond dimension polynomial in the number of the
