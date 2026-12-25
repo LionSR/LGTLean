@@ -67,7 +67,8 @@ cutoff. In the pure theory this does not arise, because `C = 0`.
 1. **Strong coupling with massive matter, without penalty and without (S).** If `m_v` has one lowest state, invariant under the group, with a gap, and `t` and `β`
    are small compared with the gaps of `a E²` and `m`, the gap holds on **all** states for min–max values on the algebraic states:
    `LGT.GaugeSystem.KogutSusskind.IsWeak.add_gap_le_of_mem_minMaxBoundsOn` (`Reduction/ProductVacuum/DynamicalMatter.lean`), used for
-   Yang–Mills in `Models/YangMills/DynamicalMatter.lean`. To do: the ground vector in `ℓ²`, as in
+   Yang–Mills in `Models/YangMills/DynamicalMatter.lean`. These theorems are for the fermionic Hamiltonian; for commuting matter the same
+   proof with the trivial exchange factor is expected to work and is not written. To do: the ground vector in `ℓ²`, as in
    `Models/YangMills/StrongCouplingGroundVector.lean`, and the hopping term in `IsPlanarHamiltonian`. With the general theorem this gives the area law for
    this class without a hypothesis on the gap.
 2. **The gap on all states as the hypothesis**, for any coupling: only the second part of step 1 is needed.
