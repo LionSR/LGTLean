@@ -40,6 +40,7 @@ loops.
 | The orbifold action on unitary links is the Wilson action plus a constant | `LGT.Orbifold.restAction_unitary` |
 
 | **Hamiltonian, one `U(1)` link.** For `-½ Δ + (m²/8) (\|z\|² - 1)²` on `ℂ`, the lowest level of angular momentum `ℓ`, as an infimum of Rayleigh quotients, lies above that of angular momentum `0` by `ℓ²/2 + O(1/m)` | `LGT.Orbifold.OneLink.exists_abs_level_sub_le` |
+| **Hamiltonian, ground energy, any `SU(N)`, finite lattice with plaquettes.** The infimum of the orbifold form minus the same infimum without the magnetic terms tends to the infimum of the Kogut–Susskind form, at a fixed ratio of the masses | `LGT.Orbifold.tendsto_orbifold_groundEnergy`; for any continuous potential `S ≥ 0`, `LGT.Orbifold.tendsto_groundEnergy_sub` |
 
 So the claim of Section 3.3 holds, and so does the power assumed in Section 4.1, for fixed ratio of the
 masses. The limit with `m²_U(1) = 0` is a gauge theory of `SU(N)`, not of `U(N)`: the phases of the
@@ -69,6 +70,13 @@ The polar decomposition is not used as a change of variables.
   shifts the radius of the circle, which a scaling of `z` undoes. Upper bound: a nearly optimal radial
   function, cut off near the circle and multiplied by `(z/|z|)^ℓ`. The ground-state energy
   itself is never computed, only bounded by `O(m)`.
+
+- *Ground energy* (`Hamiltonian*.lean`, `Diamagnetic.lean`, `GroupTrial.lean`), by variation alone.
+  Lower bound: let `f²` be the average of `ψ²` over the group. The gradient of `f` is orthogonal to the
+  orbits, so `|∇f|²` is at most the average of `|∇ψ|²` minus the gradient along the group, and the
+  latter is the electric energy. Upper bound: a nearly optimal invariant function of the scalars
+  times an extension of a trial function on the group whose normal derivative vanishes there. The
+  zero-point energy is never computed, only bounded by `O(m)`.
 
 The Euclidean formulation is used only in this directory. The two files `Net/Laplace*.lean` mention
 no gauge theory and belong in QICLean or Mathlib.
@@ -106,14 +114,14 @@ One `U(1)` link, `m (E_1 - E_0 - ½)`: 1.666, 1.577, 1.537, 1.518, 1.509 for
 
 ## 5. Open
 
-- **The Hamiltonian statement** of the abstract, for the low spectrum or the dynamics on a finite
-  lattice after subtraction of the ground-state energy of the scalars. Section 3 of the source has
+- **The rest of the Hamiltonian statement.** Proved is the limit of the lowest energy, for infima of
+  Rayleigh quotients, without a rate and without the Gauss law. Open are excited levels, for which one
+  also needs that the first excitation of the scalars costs an energy that tends to infinity; the
+  dynamics; and the identification with spectra of self-adjoint operators. Section 3 of the source has
   `m^(-1/2)` for the width of the wave function and states no error of the energies. For one `U(1)`
-  link the energy differences converge like `1/m`. No proof for `SU(N)`, or with plaquettes, is given here. The
-  expected route: the frequencies normal to `SU(N)` and the curvature terms are constant along the
-  group by invariance, and the induced metric is bi-invariant, so the effective operator is the
-  Kogut–Susskind Hamiltonian plus a constant. R. Froese and I. Herbst, arXiv:math-ph/9909007,
-  treat strong constraining potentials in general; whether their theorem covers this case was not checked.
+  link the energy differences converge like `1/m`; the proof for `SU(N)` gives no such rate.
+  R. Froese and I. Herbst, arXiv:math-ph/9909007, treat strong constraining potentials in general;
+  whether their theorem covers this case was not checked.
 - The Euclidean theorem does not imply the Hamiltonian one: its constant is not uniform as
   `a_t → 0`, and the powers differ, `1/m²` against `1/m`.
 - A coefficient `γ` tuned with the mass, as `γ_c(m²)` in Section 4.2 of the source. The theorems have `γ` fixed.

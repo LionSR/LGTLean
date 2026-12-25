@@ -309,6 +309,16 @@ import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.Orbifold.Action
 import LGTLean.Models.Orbifold.Determinant
 import LGTLean.Models.Orbifold.DeterminantDensity
+import LGTLean.Models.Orbifold.Diamagnetic
+import LGTLean.Models.Orbifold.GroundScaling
+import LGTLean.Models.Orbifold.GroupGradient
+import LGTLean.Models.Orbifold.GroupTrial
+import LGTLean.Models.Orbifold.HamiltonianAverage
+import LGTLean.Models.Orbifold.HamiltonianForm
+import LGTLean.Models.Orbifold.HamiltonianLattice
+import LGTLean.Models.Orbifold.HamiltonianLimit
+import LGTLean.Models.Orbifold.HamiltonianLower
+import LGTLean.Models.Orbifold.HamiltonianUpper
 import LGTLean.Models.Orbifold.InfiniteMass
 import LGTLean.Models.Orbifold.JointLimit
 import LGTLean.Models.Orbifold.LinkCertificate

@@ -2706,7 +2706,11 @@ the expectations converge to those of the Wilson action when both masses tend to
 fixed ratio of the masses (`LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`,
 `Models/Orbifold/InfiniteMass.lean`); without the determinant term the limit has spatial links in
 `U(N)` (`Models/Orbifold/Determinant.lean`). To be moved to QICLean: `Net/LaplaceZeroSet.lean` and
-`Net/LaplaceProduct.lean`. Left: the Hamiltonian limit.
+`Net/LaplaceProduct.lean`. In the Hamiltonian formulation the lowest energy on a finite lattice,
+minus that of the scalars, tends to the lowest energy of the Kogut–Susskind form
+(`LGT.Orbifold.tendsto_orbifold_groundEnergy`, `Models/Orbifold/HamiltonianLattice.lean`), and for one
+`U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`); both are
+statements on infima of Rayleigh quotients. Left: excited levels, the dynamics and a rate for `SU(N)`.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.
