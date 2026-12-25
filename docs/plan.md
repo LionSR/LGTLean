@@ -1977,7 +1977,19 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the same with fermions and for `SU(2)`: the net of `Models/FluxMatter/LocalNet.lean` needs
   finitely many vertices; on an infinite lattice take finite sets of occupied vertices and finitely
   supported fluxes
-- [ ] ground states of compact QED in infinite volume
+- [x] ground states of compact QED in infinite volume, untruncated, for every `g ≠ 0`: ground states
+  of finite volumes that exhaust the lattice have a subsequence that converges on every local
+  observable to a ground state for the dynamics in infinite volume; the limit has the flux tails of
+  the finite volumes, is locally normal with an explicit rate, obeys Gauss' law without static
+  charges if the finite volumes do, and no local operator between bounded fluxes lowers its energy
+  (`Net/State.lean`, `Reduction/PositiveEnergy.lean`, `Reduction/LimitState.lean`,
+  `Reduction/InfiniteVolumeGroundState.lean`, `Reduction/FiniteVolume.lean`,
+  `Reduction/LocalStability.lean`, to QICLean; `Gauge/Sublattice.lean`,
+  `Gauge/Lattices/HypercubicFlow.lean`, `Examples/CompactQEDVolumeGroundState.lean`,
+  `Examples/CompactQEDInfiniteGroundState.lean`)
+- [ ] a translation-invariant ground state on `ℤ^d` whose energy per site is
+  `CompactQED.energyDensity`
+- [ ] the GNS representation of a ground state and its positive Hamiltonian
 
 Notes for whoever continues:
 
