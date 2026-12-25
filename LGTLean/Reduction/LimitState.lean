@@ -15,8 +15,8 @@ example the ground states of larger and larger finite volumes. The space of stat
 algebra is compact only in a weak sense, and since the algebra of a finite region is that of all
 bounded operators on an infinite-dimensional space, a weak limit of the states `⟨ψ_n, · ψ_n⟩` need
 not be given by a density matrix in any region: the flux of a link may escape to infinity. It does
-not if the sequence is **tight** (`LGT.FluxTail.IsTight`): for every link `e` and every `ε > 0` there
-is a finite set of fluxes that contains `l_e` with probability at least `1 - ε` in all `ψ_n`.
+not if the sequence is **tight** (`LGT.FluxTail.IsTight`): for every link `e` and every `ε > 0`
+there is a finite set of fluxes that contains `l_e` with probability at least `1 - ε` in all `ψ_n`.
 
 Let `E` be countable. A tight sequence has a subsequence along which `⟨ψ_n, A ψ_n⟩` converges for
 **every** element `A` of the C*-algebra of the local operators
@@ -42,13 +42,14 @@ The statements mention no gauge theory beyond the fluxes; the file moves to QICL
 
 * `LGT.FluxTail.fluxProj` — the projection on finitely many fluxes on finitely many links.
 * `LGT.FluxTail.IsTight` — **the tight sequences of states**.
+* `LGT.FluxTail.IsLocallyNormal` — the locally normal functionals.
 
 ## Main results
 
 * `LGT.FluxTail.fg_compressed` — finitely many operators span the compressions.
 * `LGT.FluxTail.IsTight.exists_tendsto_vectorState` — **compactness**.
-* `LGT.FluxTail.norm_limit_sub_compress_le`, `LGT.FluxTail.norm_limit_one_sub_fluxProj_le` —
-  **the limit is locally normal**, with a rate.
+* `LGT.FluxTail.norm_limit_sub_compress_le`, `LGT.FluxTail.norm_limit_one_sub_fluxProj_le`,
+  `LGT.FluxTail.IsTight.isLocallyNormal` — **the limit is locally normal**, with a rate.
 * `LGT.FluxTail.norm_limit_mulOp_le` — mean values of functions of the fluxes in the limit.
 -/
 
@@ -125,54 +126,76 @@ theorem finite_fluxBox_inter (Y : Finset E) (β : E → Finset F) :
   · exact congrFun h ⟨e, he⟩
   · rw [hx.2 e he, hy.2 e he]
 
-/-- **The compressions `P A P` of the operators localized in `Y` span a finite-dimensional space**,
-`P` the projection on finitely many fluxes on the links of `Y`. -/
-theorem fg_compressed (Y : Finset E) (β : E → Finset F) : (compressed c Y β).FG := by
-  classical
-  set R : Set X := fluxBox c Y β ∩ {x | ∀ e ∉ Y, c.flux x e = 0} with hR
-  have : Finite R := finite_fluxBox_inter Y β
+omit [AddCommGroup X] in
+/-- The matrix elements of a compression between configurations of the set. -/
+theorem kernel_compress_of_mem [DecidableEq X] {B : Set X} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    {x z : X} (hx : x ∈ B) (hz : z ∈ B) : kernel (cut B * A * cut B) x z = kernel A x z := by
+  have h1 : cut B (lp.single 2 z 1) = lp.single 2 z (1 : ℂ) := by
+    rw [cut, mulOp_single, Set.indicator_of_mem hz, Pi.one_apply, Complex.ofReal_one, one_smul]
+  change cut B (A (cut B (lp.single 2 z 1))) x = A (lp.single 2 z 1) x
+  rw [cut_apply_of_mem hx, h1]
+
+omit [AddCommGroup X] in
+/-- A compression maps the configurations outside the set to zero. -/
+theorem kernel_compress_of_notMem_right [DecidableEq X] {B : Set X}
+    {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {x z : X} (hz : z ∉ B) : kernel (cut B * A * cut B) x z = 0 := by
+  have h1 : cut B (lp.single 2 z 1) = 0 := by
+    rw [cut, mulOp_single, Set.indicator_of_notMem hz, Complex.ofReal_zero, zero_smul]
+  change cut B (A (cut B (lp.single 2 z 1))) x = 0
+  rw [h1, map_zero, map_zero]
+  rfl
+
+/-- **Finitely many matrix elements determine the compressions `P A P`** of the operators localized
+in `Y`, `P` the projection on finitely many fluxes on the links of `Y`. -/
+theorem exists_injective_kernel [DecidableEq X] (Y : Finset E) (β : E → Finset F) :
+    ∃ (R : Finset X) (Θ : compressed c Y β →ₗ[ℂ] (R × R → ℂ)), Function.Injective Θ ∧
+      ∀ A p, Θ A p = kernel (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) p.1 p.2 := by
+  set R : Finset X := (finite_fluxBox_inter (c := c) Y β).toFinset with hR
+  have hmemR : ∀ x, x ∈ R ↔ x ∈ fluxBox c Y β ∧ ∀ e ∉ Y, c.flux x e = 0 := fun x ↦ by
+    rw [hR, Set.Finite.mem_toFinset]
+    rfl
   -- the matrix elements between the configurations without flux outside `Y`
   let Θ : compressed c Y β →ₗ[ℂ] (R × R → ℂ) :=
     { toFun := fun A p ↦ kernel (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) p.1 p.2
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  have hinj : Function.Injective Θ := by
-    refine (injective_iff_map_eq_zero Θ).2 ?_
-    rintro ⟨M, hM⟩ h0
-    obtain ⟨A, hA, rfl⟩ := Submodule.mem_map.1 hM
-    set P := cut (fluxBox c Y β) with hP
-    refine Subtype.ext (ext_kernel fun x z ↦ ?_)
-    change kernel (P * A * P) x z = 0
-    have hmem : P * A * P ∈ linkRegion c Y :=
-      mul_mem (mul_mem (cut_fluxBox_mem Y β) hA) (cut_fluxBox_mem Y β)
-    by_contra hne
-    -- both configurations have fluxes in the finite sets
-    have hx : x ∈ fluxBox c Y β := by
-      by_contra hx
-      exact hne (cut_apply_of_notMem hx _)
-    have hz : z ∈ fluxBox c Y β := by
-      by_contra hz
-      refine hne ?_
-      have h1 : P (lp.single 2 z 1) = 0 := by
-        rw [hP, cut, mulOp_single, Set.indicator_of_notMem hz, Complex.ofReal_zero, zero_smul]
-      change P (A (P (lp.single 2 z 1))) x = 0
-      rw [h1, map_zero, map_zero]
-      rfl
-    -- and they agree outside `Y`
-    obtain ⟨x₀, hx₀, hx₀'⟩ := c.exists_restrict Y x
-    have hv : ∀ e ∈ Y, c.flux (x - x₀) e = 0 := fun e he ↦ by
-      rw [map_sub, Pi.sub_apply, hx₀ e he, sub_self]
-    have h1 := kernel_add_of_mem hmem x₀ (z - (x - x₀)) hv
-    rw [add_sub_cancel, sub_add_cancel] at h1
-    have hx₀R : x₀ ∈ R := ⟨fun e he ↦ by rw [hx₀ e he]; exact hx e he, hx₀'⟩
-    have hz₀R : z - (x - x₀) ∈ R := by
-      refine ⟨fun e he ↦ ?_, fun e he ↦ ?_⟩
-      · rw [map_sub, Pi.sub_apply, hv e he, sub_zero]
-        exact hz e he
-      · rw [map_sub, Pi.sub_apply, map_sub, Pi.sub_apply, hx₀' e he, sub_zero,
-          eq_of_kernel_ne_zero_of_mem hmem hne he, sub_self]
-    exact hne (h1.trans (congrFun h0 (⟨x₀, hx₀R⟩, ⟨_, hz₀R⟩)))
-  exact Module.Finite.iff_fg.1 (FiniteDimensional.of_injective Θ hinj)
+  refine ⟨R, Θ, (injective_iff_map_eq_zero Θ).2 ?_, fun _ _ ↦ rfl⟩
+  rintro ⟨M, hM⟩ h0
+  obtain ⟨A, hA, rfl⟩ := Submodule.mem_map.1 hM
+  set P := cut (fluxBox c Y β) with hP
+  refine Subtype.ext (ext_kernel fun x z ↦ ?_)
+  change kernel (P * A * P) x z = 0
+  have hmem : P * A * P ∈ linkRegion c Y :=
+    mul_mem (mul_mem (cut_fluxBox_mem Y β) hA) (cut_fluxBox_mem Y β)
+  by_contra hne
+  -- both configurations have fluxes in the finite sets
+  have hx : x ∈ fluxBox c Y β := by
+    by_contra hx
+    exact hne (cut_apply_of_notMem hx _)
+  have hz : z ∈ fluxBox c Y β := by
+    by_contra hz
+    exact hne (kernel_compress_of_notMem_right hz)
+  -- and they agree outside `Y`
+  obtain ⟨x₀, hx₀, hx₀'⟩ := c.exists_restrict Y x
+  have hv : ∀ e ∈ Y, c.flux (x - x₀) e = 0 := fun e he ↦ by
+    rw [map_sub, Pi.sub_apply, hx₀ e he, sub_self]
+  have h1 := kernel_add_of_mem hmem x₀ (z - (x - x₀)) hv
+  rw [add_sub_cancel, sub_add_cancel] at h1
+  have hx₀R : x₀ ∈ R := (hmemR _).2 ⟨fun e he ↦ by rw [hx₀ e he]; exact hx e he, hx₀'⟩
+  have hz₀R : z - (x - x₀) ∈ R := by
+    refine (hmemR _).2 ⟨fun e he ↦ ?_, fun e he ↦ ?_⟩
+    · rw [map_sub, Pi.sub_apply, hv e he, sub_zero]
+      exact hz e he
+    · rw [map_sub, Pi.sub_apply, map_sub, Pi.sub_apply, hx₀' e he, sub_zero,
+        eq_of_kernel_ne_zero_of_mem hmem hne he, sub_self]
+  exact hne (h1.trans (congrFun h0 (⟨x₀, hx₀R⟩, ⟨_, hz₀R⟩)))
+
+/-- **The compressions `P A P` of the operators localized in `Y` span a finite-dimensional space**,
+`P` the projection on finitely many fluxes on the links of `Y`. -/
+theorem fg_compressed (Y : Finset E) (β : E → Finset F) : (compressed c Y β).FG := by
+  classical
+  obtain ⟨R, Θ, hΘ, -⟩ := exists_injective_kernel (c := c) Y β
+  exact Module.Finite.iff_fg.1 (FiniteDimensional.of_injective Θ hΘ)
 
 /-! ### Compactness -/
 
@@ -237,6 +260,57 @@ theorem IsTight.exists_tendsto_vectorState [Countable E] {ψ : ℕ → ℓ²(X, 
   choose a ha using fun A : quasiLocal (isCommutantNet c) ↦ hA A A.2
   exact ⟨φ, hφ, continuousLinearMapOfTendsto (fun n ↦ vectorState _ (ψ (φ n)))
     (tendsto_pi_nhds.2 ha), ha⟩
+
+/-! ### Locally normal functionals -/
+
+/-- **A locally normal functional** on the C*-algebra of the local operators: for every finite set
+`Y` of links and every `ε > 0` there is a projection `P` on finitely many fluxes on the links of `Y`
+with `|ω(A) - ω(P A P)| ≤ ε ‖A‖` for all `A`. On the operators localized in `Y` the functional
+`A ↦ ω(P A P)` is one on finite matrices (`LGT.FluxTail.fg_compressed`), so that the restriction of
+`ω` to these operators is a limit in norm of functionals given by matrices. -/
+def IsLocallyNormal (ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ) : Prop :=
+  ∀ Y : Finset E, ∀ ε : ℝ, 0 < ε → ∃ β : E → Finset F, ∀ A,
+    ‖ω A - ω (fluxProj c Y β * A * fluxProj c Y β)‖ ≤ ε * ‖A‖
+
+/-- On the compressions to finitely many fluxes, continuity of the matrix elements is continuity in
+the norm. -/
+theorem continuous_compress [DecidableEq X] {𝓣 : Type*} [TopologicalSpace 𝓣] {Y : Finset E}
+    (β : E → Finset F) {C : 𝓣 → ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hC : ∀ t, C t ∈ (fluxNet c).region Y)
+    (hc : ∀ x z, Continuous fun t ↦ kernel (C t) x z) :
+    Continuous fun t ↦ cut (fluxBox c Y β) * C t * cut (fluxBox c Y β) := by
+  have : Module.Finite ℂ (compressed c Y β) := Module.Finite.iff_fg.2 (fg_compressed Y β)
+  obtain ⟨R, Θ, hΘ, hΘk⟩ := exists_injective_kernel (c := c) Y β
+  have h1 : Continuous fun t ↦ (⟨_, compress_mem_compressed β (hC t)⟩ : compressed c Y β) := by
+    refine (LinearMap.isClosedEmbedding_of_injective
+      (LinearMap.ker_eq_bot.2 hΘ)).continuous_iff.2 (continuous_pi fun p ↦ ?_)
+    simp only [Function.comp_def, hΘk]
+    by_cases hx : (p.1 : X) ∈ fluxBox c Y β
+    · by_cases hz : (p.2 : X) ∈ fluxBox c Y β
+      · exact (hc p.1 p.2).congr fun t ↦ (kernel_compress_of_mem hx hz).symm
+      · exact continuous_const.congr fun t ↦ (kernel_compress_of_notMem_right hz).symm
+    · exact continuous_const.congr fun t ↦ (cut_apply_of_notMem hx _).symm
+  exact continuous_subtype_val.comp h1
+
+/-- **A locally normal functional is continuous on bounded families of operators in a fixed region
+with continuous matrix elements.** -/
+theorem IsLocallyNormal.continuous [DecidableEq X] {ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ}
+    (h : IsLocallyNormal ω) {𝓣 : Type*} [TopologicalSpace 𝓣] {Y : Finset E}
+    {C : 𝓣 → quasiLocal (isCommutantNet c)}
+    (hC : ∀ t, (C t : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∈ (fluxNet c).region Y) {M : ℝ}
+    (hM : ∀ t, ‖C t‖ ≤ M)
+    (hc : ∀ x z, Continuous fun t ↦ kernel (C t : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) x z) :
+    Continuous fun t ↦ ω (C t) := by
+  refine continuous_of_uniform_approx_of_continuous fun u hu ↦ ?_
+  obtain ⟨ε, hε, hu⟩ := Metric.mem_uniformity_dist.1 hu
+  obtain ⟨β, hβ⟩ := h Y (ε / (|M| + 1)) (by positivity)
+  refine ⟨fun t ↦ ω (fluxProj c Y β * C t * fluxProj c Y β), ω.continuous.comp
+    (Continuous.subtype_mk (continuous_compress β hC hc) _), fun t ↦ hu ?_⟩
+  rw [dist_eq_norm]
+  refine (hβ (C t)).trans_lt ?_
+  calc ε / (|M| + 1) * ‖C t‖ ≤ ε / (|M| + 1) * |M| :=
+        mul_le_mul_of_nonneg_left ((hM t).trans (le_abs_self M)) (by positivity)
+    _ < ε / (|M| + 1) * (|M| + 1) := mul_lt_mul_of_pos_left (lt_add_one _) (by positivity)
+    _ = ε := by field_simp
 
 /-! ### Bounds in the limit -/
 
@@ -303,6 +377,22 @@ theorem norm_limit_mulOp_le {Y : Finset E} {G : X → ℝ} {K : ℝ} (hG : ∀ x
     (tsum_nonneg fun x ↦ mul_nonneg (hG0 x) (sq_nonneg _))]
 
 end Limit
+
+/-- **The limit of a tight sequence is locally normal.** -/
+theorem IsTight.isLocallyNormal {ψ : ℕ → ℓ²(X, ℂ)} {ω : quasiLocal (isCommutantNet c) →L[ℂ] ℂ}
+    (h : IsTight c ψ) (hψ : ∀ n, ‖ψ n‖ = 1) {φ : ℕ → ℕ}
+    (hlim : ∀ A, Tendsto (fun n ↦ vectorState _ (ψ (φ n)) A) atTop (𝓝 (ω A))) :
+    IsLocallyNormal ω := by
+  intro Y ε hε
+  have hδ : 0 < (ε / 2) ^ 2 / (Y.card + 1) := by positivity
+  choose β hβ using fun e ↦ h e _ hδ
+  refine ⟨β, fun A ↦ (norm_limit_sub_compress_le hlim (fun n ↦ hψ _) (δ := (ε / 2) ^ 2)
+    (Eventually.of_forall fun n ↦ (norm_cut_compl_fluxBox_sq_le Y β _).trans
+      ((Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hβ e (φ n)).trans ?_)) A).trans (le_of_eq ?_)⟩
+  · rw [nsmul_eq_mul, mul_div_assoc', div_le_iff₀ (by positivity), mul_comm]
+    exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  · rw [Real.sqrt_sq (by positivity)]
+    ring
 
 end FluxTail
 
