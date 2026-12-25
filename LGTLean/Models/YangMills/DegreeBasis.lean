@@ -15,7 +15,8 @@ matrix elements. They are invariant under the electric energy and exhaust the fu
 so there is an orthonormal basis of eigenfunctions of `E²` with a *degree* `f k`
 (`LGT.YangMills.exists_isLinkBasis_degree`):
 
-* a link variable raises the degree by at most one, and the constants have degree zero;
+* a link variable raises the degree by at most one, the translations do not raise it, and the
+  constants have degree zero (`LGT.YangMills.IsLinkDegree`);
 * at most `(h + 2 N²)! / (h! (2 N²)!)` functions of the basis have degree at most `h`, so that
   `Σ_k z^{f k} ≤ (1 - z)^{-(2 N² + 1)}`; for `z = 1/(2 N² + 2)` this is at most `e = exp 1`.
 
@@ -150,17 +151,42 @@ theorem one_div_pow_le_exp (m : ℕ) :
         push_cast
         field_simp
 
+/-- **A degree of the states of a link**: a link variable raises it by at most one, it vanishes for
+the constant function, at most `(h + 2 N²)! / (h! (2 N²)!)` states have degree at most `h`, and the
+translations do not raise it. -/
+structure IsLinkDegree {κ : Type*} (b : Module.Basis κ ℂ (Space D)) (o : κ) (f : κ → ℕ) :
+    Prop where
+  /-- A link variable raises the degree by at most one. -/
+  unitary : IsUnitaryLink b f (linkU D) (linkUrev D)
+  /-- The constant function has degree zero. -/
+  vacuum : f o = 0
+  /-- The number of the states of bounded degree. -/
+  card_le : ∀ (h : ℕ) (t : Finset κ), (∀ k ∈ t, f k ≤ h) →
+    t.card ≤ (h + 2 * Fintype.card n ^ 2).choose (2 * Fintype.card n ^ 2)
+  /-- The left translations do not raise the degree. -/
+  left : ∀ g k j, f k < f j → b.repr (leftHom D g (b k)) j = 0
+  /-- The right translations do not raise the degree. -/
+  right : ∀ g k j, f k < f j → b.repr (rightHom D g (b k)) j = 0
+
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+/-- The generating series of the numbers of the states is at most `exp 1`. -/
+theorem IsLinkDegree.sum_pow_le {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {o : κ} {f : κ → ℕ}
+    (h : IsLinkDegree b o f) (t : Finset κ) :
+    ∑ k ∈ t, (1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2 : ℝ)) ^ f k ≤ Real.exp 1 := by
+  have h3 : (0 : ℝ) ≤ ((2 * Fintype.card n ^ 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+  refine (sum_pow_degree_le h.card_le (by positivity) ?_ t).trans (one_div_pow_le_exp _)
+  rw [div_lt_one (by positivity)]
+  linarith
+
 /-- **A link basis with a degree.** For every compact group of `N × N` matrices with a gap of the
-electric energy of a link there are a link basis and a degree `f` of its functions that a link
-variable raises by at most one, with `f o = 0` and `Σ_k (2 N² + 2)^{-f k} ≤ exp 1`. -/
+electric energy of a link there is a link basis with a degree. -/
 theorem exists_isLinkBasis_degree (μ : Measure G) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] (hD : Continuous D)
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {T : ι → lieAlgebra D} (hT : IsColourBasis T) {c : ℝ}
     (hc : HasLinkGap T c) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (f : κ → ℕ),
-      IsLinkBasis μ hD hU T b ev o c ∧ IsUnitaryLink b f (linkU D) (linkUrev D) ∧ f o = 0 ∧
-      ∀ t : Finset κ, ∑ k ∈ t, (1 / ((2 * Fintype.card n ^ 2 : ℕ) + 2 : ℝ)) ^ f k ≤
-        Real.exp 1 := by
+      IsLinkBasis μ hD hU T b ev o c ∧ IsLinkDegree b o f := by
   classical
   obtain ⟨m, T', hTh, hT'⟩ := exists_isColourBasis hU
   let core := haarCore μ hD hU
@@ -218,7 +244,8 @@ theorem exists_isLinkBasis_degree (μ : Measure G) [IsProbabilityMeasure μ]
       exact hj (hrepr (f k + 1) _ (generatorFun_mul_mem a (hmem k)) j (not_le.1 hlt))
   refine ⟨κ, b, ev, o, f, ⟨hinner, hcas, hoc, (hev0 o).2 hoc, fun k hk ↦
     (hc.le_of_apply_eq _ _ (hcas k)).resolve_left fun h0 ↦ hk (huniq k ((hev0 k).2 h0)),
-      finite_setOf_casimir_le hD hU hT hcas⟩, ?_, hfo, fun t ↦ ?_⟩
+      finite_setOf_casimir_le hD hU hT hcas⟩, ?_, hfo, fun h t ht ↦ ?_, fun g k j hkj ↦ ?_,
+        fun g k j hkj ↦ ?_⟩
   · exact
       { isAdjoint := fun i j x y ↦ by
           rw [← hinner, ← hinner]
@@ -227,18 +254,14 @@ theorem exists_isLinkBasis_degree (μ : Measure G) [IsProbabilityMeasure μ]
         inv_mul := linkUrev_mul_linkU D
         raisesBy := fun i j ↦ hraise (some (.inl (i, j)))
         raisesBy_inv := fun i j ↦ hraise (some (.inr (i, j))) }
-  · have h1 : ∀ (h : ℕ) (t : Finset κ), (∀ k ∈ t, f k ≤ h) →
-        t.card ≤ (h + 2 * Fintype.card n ^ 2).choose (2 * Fintype.card n ^ 2) := fun h t ht ↦ by
-      refine le_trans ?_ (finrank_degreeFiltration_le (D := D) h)
-      have h2 : LinearIndependent ℂ fun k : t ↦
-          (⟨b k, monotone_degreeFiltration (ht k k.property) (hmem k)⟩ : degreeFiltration D h) :=
-        LinearIndependent.of_comp (degreeFiltration D h).subtype
-          (b.linearIndependent.comp _ Subtype.val_injective)
-      simpa using h2.fintype_card_le_finrank
-    have h3 : (0 : ℝ) ≤ ((2 * Fintype.card n ^ 2 : ℕ) : ℝ) := Nat.cast_nonneg _
-    refine (sum_pow_degree_le h1 (by positivity) ?_ t).trans (one_div_pow_le_exp _)
-    rw [div_lt_one (by positivity)]
-    linarith
+  · refine le_trans ?_ (finrank_degreeFiltration_le (D := D) h)
+    have h2 : LinearIndependent ℂ fun k : t ↦
+        (⟨b k, monotone_degreeFiltration (ht k k.property) (hmem k)⟩ : degreeFiltration D h) :=
+      LinearIndependent.of_comp (degreeFiltration D h).subtype
+        (b.linearIndependent.comp _ Subtype.val_injective)
+    simpa using h2.fintype_card_le_finrank
+  · exact hrepr (f k) _ ((isCutoff_degreeFiltration _).leftHom_mem g _ (hmem k)) j hkj
+  · exact hrepr (f k) _ ((isCutoff_degreeFiltration _).rightHom_mem g _ (hmem k)) j hkj
 
 end YangMills
 

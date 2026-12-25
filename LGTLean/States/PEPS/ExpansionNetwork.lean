@@ -91,8 +91,9 @@ theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
     ∃ (𝓛 : Finset (ClusterLabel E α)) (K : Finset E → (E → α) → ℂ),
       (∀ x : E → α, gpeps Λ (ClusterBond 𝓛) (P := fun _ ↦ Unit) (clusterVertex Λ 𝓛)
         (clusterLink o 𝓛 K) (fun _ ↦ ()) x = truncatedVacuum (fun _ : E ↦ o) ε Φ c ρ M x) ∧
-      ∀ e, (Fintype.card (ClusterBond 𝓛 e) : ℝ) ≤
-        1 + 2 * (Real.exp 1 * k * d * (Z ^ k / z ^ r)) ^ M := by
+      (∀ e, (Fintype.card (ClusterBond 𝓛 e) : ℝ) ≤
+        1 + 2 * (Real.exp 1 * k * d * (Z ^ k / z ^ r)) ^ M) ∧
+      ∀ x : E → α, truncatedVacuum (fun _ : E ↦ o) ε Φ c ρ M x ≠ 0 → ∀ e, f (x e) ≤ r * M := by
   classical
   set oE : E → α := fun _ ↦ o with hoE
   have hkeep : ∀ (J : Finset E) (x : E → α), keep oE J x = restrictTo o J x := fun _ _ ↦ rfl
@@ -123,7 +124,7 @@ theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
       rwa [h3] at h5
     obtain ⟨h5, -, h6⟩ := clusterFun_ne_zero h hc hρ0 hρ h4
     exact ⟨h5, h6 (fun _ ↦ f) r (fun _ ↦ hfo) hr⟩
-  refine ⟨𝓛, K, fun x ↦ ?_, fun e ↦ ?_⟩
+  refine ⟨𝓛, K, fun x ↦ ?_, fun e ↦ ?_, fun x hx e ↦ ?_⟩
   · rw [gpeps_eq_clusterSum Λ o (𝓙 := clusterSets S M) (fun l hl ↦ ?_)
       (fun l hl ↦ ((hmem l).1 hl).1) (fun l hl ↦ ((hmem l).1 hl).2.2)
       (fun J hJ ↦ nonempty_of_mem_clusterSets hJ) hKK (fun J hJ x hx ↦ ?_) x,
@@ -192,6 +193,19 @@ theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
       _ = _ := by
           rw [mul_pow (Real.exp 1 * k * d) (Z ^ k / z ^ r), div_pow, ← pow_mul, ← pow_mul,
             mul_comm M k, mul_assoc]
+  · -- A link that is not in the vacuum state belongs to a cluster.
+    rw [truncatedVacuum_eq h hc hρ0 hρ] at hx
+    obtain ⟨𝒥, -, h𝒥⟩ := exists_ne_zero_of_sum_ne_zero hx
+    have h1 := (ite_ne_right_iff.1 (left_ne_zero_of_mul h𝒥)).1
+    by_cases he : x e = o
+    · rw [he, hfo]
+      exact Nat.zero_le _
+    · obtain ⟨J, hJ, heJ⟩ := mem_biUnion.1 (h1 ((mem_excited oE).2 he))
+      have h2 := prod_ne_zero_iff.1 (right_ne_zero_of_mul h𝒥) J hJ
+      have h3 := (clusterFun_ne_zero h hc hρ0 hρ h2).2.2 (fun _ ↦ f) r (fun _ ↦ hfo) hr
+      refine le_trans ?_ ((single_le_sum (f := fun e ↦ f (keep oE J x e))
+        (fun _ _ ↦ Nat.zero_le _) (mem_univ e)).trans h3)
+      rw [keep, ite_eq_left (show e ∈ J from heJ)]
 
 end PEPS
 
