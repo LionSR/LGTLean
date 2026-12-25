@@ -1444,6 +1444,7 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.States.AmplificationStatement
 import LGTLean.States.AreaLawInterface
 import LGTLean.States.AreaLawScan
 import LGTLean.States.BNTExpansion

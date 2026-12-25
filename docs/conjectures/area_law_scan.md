@@ -1,8 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** Neither statement below is proved. They are formulated from the formalized proof for spins in TNLean,
-for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the
-gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** Neither statement below is proved for sites of different dimensions. (Amp\*) is proved in Lean if all
+sites have the same dimension (`LGT.AreaLawInterface.amplificationAt_const`). They are formulated from the
+formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
+different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -78,6 +79,34 @@ Numbers `r`, `t ≥ 0`, `M`, `n ≥ 2`, `K = 4 (M + 2)`. At most `μ₀` anchors
 is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`.
 
 *Conclusion.* `I(X' : J) ≤ 24 (1 + C₂) n^{-M}` for all `X' ⊆ X` and all `J` disjoint from the `2r`-neighbourhood of `S₀`.
+
+*In Lean.* `LGT.AreaLawInterface.AmplificationAt Λ q C₃ c₃ α A v₁ γ₀` (`LGTLean/States/AmplificationStatement.lean`) is this
+statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_v ≤ C₂ n²` in place of `log q v ≤ λ₀` and
+`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
+constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
+of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
+retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
+dependence of the dimension on the site.
+
+## (Amp\*) without a change in QICLean and TNLean
+
+`LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
+contain `q`. The dimension occurs in one hypothesis, `Σ_{v ∈ X} log q_v ≤ C₂ n²`, and this is used only in the last step,
+the continuity of the mutual information. **Plan, on paper:** reduce sites of different dimensions to this theorem.
+
+1. Let `N` be a common multiple of all `q v`, for example their product, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the
+   site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and add at every site the constraints `1 - |0⟩⟨0|` of the second factor.
+2. The hypotheses carry over. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails
+   are the same; a new constraint lives on one site and has no tail; the sum has the gap `min(g, 1)`, or `g` with `⌈g⌉`
+   copies of the new constraints; the number of constraints at a site grows by a constant. The spectra of
+   the regional states change by zeros only, so entropies, tails of the surprisal and mutual informations are
+   the same.
+3. The last step has to be changed: from `‖U φ - η‖ ≤ δ` and `I_η(X : J) = 0` follows a bound of the trace
+   distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
+   from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
+
+`N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
+table below need no change.
 
 ## The reading of the proofs
 
