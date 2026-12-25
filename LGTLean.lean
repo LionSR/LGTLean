@@ -610,6 +610,7 @@ import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LoopCharacters
+import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
@@ -625,6 +626,7 @@ import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.Screening
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaggeredMassGap
@@ -640,6 +642,7 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
+import LGTLean.Models.YangMills.VacuumCorrelationCircuit
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumHeightCutoff
 import LGTLean.Models.YangMills.VacuumState
@@ -839,6 +842,7 @@ import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
+import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -911,7 +915,7 @@ import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
-import LGTLean.Net.PoissonWordOmission
+import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow

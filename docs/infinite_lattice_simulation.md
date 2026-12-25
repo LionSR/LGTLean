@@ -64,13 +64,35 @@ the vacuum `ω` in infinite volume can take the place of the initial states abov
   error is in `norm_vacuumCorrelation_sub_register_le`;
 - `exists_height`: the assumptions on the heights hold for every compact matrix group.
 
-`A†` has to raise the heights by at most `j`, as Wilson loops and functions of the electric fields
-do; `B` is arbitrary. The comparison of the vacua with and without the cutoff is
+`A†` has to raise the heights by at most `j`; `B` is arbitrary. The condition is proved for the
+operators of the theory in `LGTLean/Models/YangMills/LoopHeights.lean`: a product of link variables
+or a Wilson loop, and its adjoint, raises the height of a link by at most the number of its visits
+(`raisesHeights_star_loopOperator`, `raisesHeights_star_lineOperator`), and a function of the
+electric fields raises no height (`LGT.raisesHeights_star_of_diagonal`).
+`exists_register_loopCorrelation` is the statement for two Wilson loops, without a hypothesis on
+heights. The comparison of the vacua with and without the cutoff is
 `LGTLean/Reduction/ProductVacuum/HeightCutoff.lean`: the iterates of the cluster equation agree up to
 the order of the cutoff, and the Schwarz lemma turns this into `ρ^{N+1}`, uniformly in the volume.
 
 The side of the box and the cutoff `N` are of the order `ℓ^d`, `ℓ = O(T + r + log(1/ε))`, because the
-state is compared on the whole light cone. The preparation of `χ` on a quantum computer is not
+state is compared on the whole light cone. These sizes are explicit functions
+(`LGTLean/Models/YangMills/RegisterSize.lean`: `boxRadius`, `boxMargin`, `registerCutoff`,
+`trotterSteps`), and the errors for them add up to `ε` (`sum_errors_le`).
+
+**The circuit** (`LGTLean/Models/YangMills/VacuumCorrelationCircuit.lean`), for `d ≥ 1` and `ε ≤ 1`:
+
+- `exists_registerCorrelation`: for every contraction `W` with `‖e^{-itH_reg} - W‖ ≤ δ`,
+  `|ω(A τ_t(B)) - ⟨W A† χ, B W χ⟩| ≤ (ε + 2δ) ‖A‖ ‖B‖`;
+- `exists_circuit_vacuumCorrelation`: at fixed couplings, `d`, `r` and `j` there is a constant `K`
+  with `L, M ≤ K (1 + T + log(1/ε))^d` and at most `K (1 + T + log(1/ε))^{3d² + 4d + 2} / ε` gates
+  of the first-order product formula, and the error is at most `2ε ‖A‖ ‖B‖`. If every gate is
+  replaced by a contraction at a distance of at most `η`, the error grows by `2 𝒩 η ‖A‖ ‖B‖`, `𝒩` the
+  number of gates. For two Wilson loops: `exists_circuit_loopCorrelation`;
+- `exists_noisy_vacuumCorrelation`: an error of at most `η` in every term of the Hamiltonian of the
+  simulator adds `2 T (2d-1) d (2L+1)^d η ‖A‖ ‖B‖`.
+
+The power of the number of gates is not optimal: it comes from the norms of all terms on a box whose
+side is of the order `ℓ^d`. The preparation of `χ` on a quantum computer is not
 included, strong coupling is a hypothesis, and the lattice spacing is fixed.
 
 ## What is not proved
