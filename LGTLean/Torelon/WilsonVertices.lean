@@ -20,8 +20,8 @@ cubic and quartic vertices of the `SU(2)` Wilson action in lattice perturbation 
 summed over the plaquettes `μ < ν`, with the directions `(μ, ν, μ, ν)`, the orientations
 `s = (1, 1, -1, -1)`, and Fourier phases at the starts of the links, `δ = (0, μ̂, ν̂, 0)`
 (Appendix `app:polintegrals`). Equivalently: assign every wave to a link of its direction; the
-factor of a link with `r` waves is the sum over the orderings of the products of the generators, divided by
-`r!`; take the ordered trace.
+factor of a link with `r` waves is the sum over the orderings of the products of the generators,
+divided by `r!`; take the ordered trace.
 
 All momenta are integer combinations of the external components `p₁`, `p₄` and the loop momentum
 `q₁, …, q₄` (`Freq`), so the vertices are Laurent polynomials in the six phases with rational
