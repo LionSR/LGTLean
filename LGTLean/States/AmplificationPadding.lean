@@ -24,16 +24,10 @@ close to a product state. The partial trace over the additional factors gives th
 only then the dimension of `X` is used.
 
 **The hypotheses `g ≤ 1`, `1 ≤ μ`, `1 ≤ ν`** of `LGT.AreaLawInterface.AmplificationAt` are used for
-the constraints `p_v`: a violation of `p_v` costs the energy one, which is at least `g`, and the
-numbers of constraints at a site increase by one, which is at most a factor two. This doubles the
-constants `A` and `v₁`; the constant `24 (1 + C₂)` is unchanged. A family with a gap `g > 1` has the
-gap `1` as well (`LGT.AreaLawInterface.ConstraintFamily.ofGapLE`).
-
-## Main results
-
-* `LGT.AreaLawInterface.amplificationAt` — the amplification for given numbers of states.
-* `LGT.AreaLawInterface.amplificationStatement` — **the statement (Amp*)**. The three conditions on
-  the time and the radius are hypotheses in it.
+the constraints `p_v`: a violation of `p_v` costs the energy one, which is at least `g` for `g ≤ 1`,
+and the numbers of constraints at a site increase by one, which is at most a factor two for `1 ≤ μ`
+and `1 ≤ ν`. This doubles the constants `A` and `v₁`; the constant `24 (1 + C₂)` is unchanged. A
+family with a gap `g > 1` has the gap `1` as well (`LGT.AreaLawInterface.ConstraintFamily.ofGapLE`).
 -/
 
 open Matrix MeasureTheory QuantumCircuit ManyBody TNLean.PEPS.AreaLaw
@@ -130,11 +124,12 @@ theorem ConstraintFamily.count_padded (F : ConstraintFamily Ω κ g C c α) (hC 
   · exact Finset.mem_singleton.2 (Finset.mem_filter.1 h).2
   · exact Finset.mem_filter.2 ⟨Finset.mem_univ v, Finset.mem_singleton.1 h⟩
 
-/-- **The amplification for sites of different dimensions**, with the constants `2 A` and `2 v₁` in
-place of the constants `A` and `v₁` of `LGT.AreaLawInterface.amplificationAt_const`, and with the
-same `γ`. They depend on `C`, `c` and `α` only: not on the region or on the numbers `q v`. -/
-theorem amplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
-    (hα : 0 < α) (hα₁ : α ≤ 1) :
+/-- **The amplification for sites of different dimensions**, the statement (Amp*) of
+`docs/conjectures/area_law_scan.md`. The constants are twice those of
+`LGT.AreaLawInterface.amplificationAt_const`. They depend on `C`, `c` and `α` only: not on the
+region or on the numbers `q v`. -/
+theorem amplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) {C c α : ℝ} (hC : 0 ≤ C)
+    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
     AmplificationAt Λ q C c α (2 * amplificationPrefactorAt C c α)
       (2 * channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
   intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn hg ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
@@ -196,12 +191,14 @@ theorem amplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) {C c α :
     IsNearProduct.of_paddedVector (Z := fun _ ↦ Fin N) hXJ hΩ hnp
   exact hnp'.regionMutualInformation_le_inv_pow hΩ hXJ (by omega) hdim X' hX'
 
-/-- **The statement (Amp*) holds**: the amplification for all regions of the plane and all numbers
-of states at the sites, with constants that depend on the tails of the constraints only. -/
-theorem amplificationStatement : AmplificationStatement := fun C c α hC hc hα hα₁ ↦
-  ⟨_, _, _, mul_nonneg zero_le_two (add_nonneg (growthOmissionPrefactor_nonneg _ _ _ _)
-      (by positivity)),
-    mul_nonneg zero_le_two (channelEventRowConstant_nonneg zero_le_one C 2 c α),
+/-- **The statement (Amp*)**: constants that depend on the tails of the constraints only, for all
+regions of the plane and all numbers of states at the sites. -/
+theorem exists_amplificationAt {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
+    ∃ A v₁ γ : ℝ, 0 ≤ A ∧ 0 ≤ v₁ ∧ 0 < γ ∧
+      ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ), AmplificationAt Λ q C c α A v₁ γ :=
+  ⟨_, _, _, mul_nonneg zero_le_two
+      (add_nonneg (growthOmissionPrefactor_nonneg _ _ _ _) (by positivity)),
+    mul_nonneg zero_le_two (channelEventRowConstant_nonneg zero_le_one _ _ _ _),
     growthOmissionExponent_pos hc α, fun Λ q ↦ amplificationAt Λ q hC hc hα hα₁⟩
 
 end AreaLawInterface

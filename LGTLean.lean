@@ -1541,6 +1541,7 @@ import LGTLean.States.PEPS.SiteDimensions.ChargeSelection
 import LGTLean.States.PEPS.SiteDimensions.EnergyBalance
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
+import LGTLean.States.PEPS.SiteDimensions.NearTerms
 import LGTLean.States.PEPS.SiteDimensions.RoundTransport
 import LGTLean.States.PEPS.SiteDimensions.StatusMoments
 import LGTLean.States.PEPS.SquareSummable
