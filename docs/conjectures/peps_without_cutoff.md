@@ -1,6 +1,7 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status: a plan of 2026-12-25. The target is not proved.** Steps I2 and II are. Declarations that are named exist. Everything marked *to do* or
+**Status: a plan of 2026-12-25. The target is not proved.** Steps I1, I2, II and III are, as statements on one vector: **(PV)** below. What is missing for (P)
+is that the ground state of the truncated gauge theory satisfies the hypotheses of (PV), steps 0 and 0′. Declarations that are named exist. Everything marked *to do* or
 *paper argument* has no proof in Lean. For the literature see the last section.
 
 ## Target
@@ -48,7 +49,7 @@ With heights `h = O(log L)`, `q` is a power of `log L`: the number of states of 
 | Sizes `L < L₀`, exact network | `q^(L₀²)` | bounded, if `L₀` does not grow | nothing to do |
 | (I2), threshold | `1 + log q` | harmless | nothing to do |
 | (I2), width `C_p`, hence `D`, **in the exponent** | the velocity, proportional to `J` | exponent grows like a power of `log L` | the velocity and the swap see the terms on several sites only: **I2, proved** |
-| (I1), `C₁`, `K`, **in the size threshold** `exp(max(S, e^K)/D)` | closed forms of `q`, `J` | the condition `L ≥ L₀(q, J)` may fail for every `L` | the bounds of the scan and the amplification have constants without `q` and without the on-site norm: **I1 below** |
+| (I1), `C₁`, `K`, **in the size threshold** `exp(max(S, e^K)/D)` | closed forms of `q`, `J` | the condition `L ≥ L₀(q, J)` may fail for every `L` | the bounds of the scan and the amplification have constants without `q` and without the on-site norm: **I1, proved** |
 | (II), area law constant, **in the exponent** | closed form of `q`, `J` | grows | `LGT.LocalCutoff.exists_configEntropy_le` |
 | (II), filter exponent `κ = √(Δ/(1024 C_E))`, `1/κ` **in the exponent** | `C_E` proportional to `q^(4R(R+1)) J` | exponent grows like a power of `log L` | number of products `N²` in place of `q^(4R(R+1))`, and no on-site terms: **II below** |
 
@@ -68,13 +69,10 @@ the vertices have `|K|²` states each, as TNLean asks. *To do, short.*
 Here they are needed for `Φ`. The space of any region has a dimension of at most `exp (L² (log L)^(c))`, and `Φ` is within `L^(-k)` of `Ω_s`,
 so entropies and mutual informations differ by at most `L^(-k/4)` for a large fixed `k`. *To do, short.*
 
-**I1. The cell.** `Φ` satisfies `CollarBound` and `Amplification` (`States/AreaLawInterface.lean`) with constants without a cutoff, in
-the forms for one state that `States/PlanarScan.lean` and `States/PlanarAmplification.lean` prove. For `A = Λ` there is no boundary, so
-the conditions on the distance from it are empty. TNLean derives (I1) from the same two bounds in
-`cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt`, **but its hypotheses `SublinearCollarBoundAt q R J Δ` and
-`AmplificationBoundAt q R J Δ` speak of all Hamiltonians with terms of norm at most `J`**, and not of one state. This is the first obstacle, below.
-In small cells TNLean uses `log q`; there the entropy of a site is to be used, which is bounded without a cutoff
-(`exists_configEntropy_le_rpow` for a single position).
+**I1. The cell. Proved**, given the two bounds: `LGT.AreaLawInterface.cell_information_le` and `squareCellInformationBound`
+(`States/PEPS/CellInformation.lean`). The hypotheses are `CollarBound` and `Amplification` (`States/AreaLawInterface.lean`) for one vector `Φ` and the
+set of all sites, and a bound of the site entropies, which replaces TNLean's `log q`. No Hamiltonian occurs and the spaces of the sites are arbitrary.
+To do: these bounds for the vector `Φ` of step 0. `States/PlanarScan.lean` and `States/PlanarAmplification.lean` prove them for `Ω_s`.
 
 **I2. The reset. Proved**, given the gap: `LGT.ProductTerms.information_reset_onsite` and `IsProductTermGroundState.squareResetBound`
 (`States/PEPS/InformationReset.lean`). The terms on two or more sites have norm at most `J`, the terms on one site are arbitrary. The width
@@ -88,8 +86,10 @@ terms never cross a square, and for a term that is a sum of `N²` products acros
 `N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` has to be
 checked for the truncated gauge theory; the plaquettes and the penalties are sums of few products on every cutoff.
 
-**III. Assembly.** `isAngularScale_of_bounds` and `hasPEPSApproximation_of_patchSupply` for the family that consists of the vector `Φ` at
-one `L` only; the constants do not depend on this `L`. A fixed power of `|K|` is at most `C L`. *To do.*
+**III. Assembly. Proved: (PV)**, `LGT.ProductTerms.exists_hasPEPSApproximation` (`States/PEPS/PolynomialApproximation.lean`). For given `R, N, J, Δ` and
+constants of the bounds there are `A, k, c, L₀` such that every vector on the `L × L` lattice with `q` states of a site and `L ≥ L₀ (1 + log q)`, which is the
+unique ground state with gap `Δ` of a Hamiltonian with product terms (`IsProductTermGroundState`) and has the bounds `StateBounds`, is within `1/L` of a PEPS
+of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. *To do*: its application to `Φ`.
 
 **IV. Gauge invariance.** As in `area_law_2d.md`, "On paper only". `P = ∏_v P_v` is the projection onto Gauss' law. It commutes with the cutoff, `P Ω = Ω` and
 `‖P‖ ≤ 1`, so for the PEPS vector `ψ` of (P) `‖P ψ - Ω‖ ≤ ‖ψ - Ω‖`, and normalizing at most doubles the error. `P_v` acts on the two links of `v` and
@@ -106,16 +106,11 @@ multiplied by at most `|K|²`, a power of `log L`.** *Paper argument; to do.* It
 in (I2) and in (II). Embedding the lattice into one of side `L^s` with trivial sites does not help: the tensors outside the
 original square have to be contracted, and this joins all bonds at its boundary. **So the target with `ε` is a second project, inside TNLean.**
 
-## The first obstacle
+## The first obstacle, removed
 
-TNLean's Propositions 3.1 and 3.2 (`Information/CoarseInformation.lean`, `Information/CellConditionalInformation.lean`) take the collar bound and the
-amplification as statements on a class of Hamiltonians given by `q, R, J, Δ`. The truncated gauge theory lies in such a class only with
-`J` of the order `log² L`. The two proofs apply the hypotheses to the given state and use nothing else of the Hamiltonian, as far as
-read. The way around is a version for one state, in the terms of `LGT.AreaLawInterface.CollarBound` and `Amplification`,
-stated here with a note, as was done for the scan. It is a rewriting of about 700 lines and not a new argument. **If it fails, the reason would
-be a use of `log q` that the site entropies do not replace.**
-
-The risk seemed to be in I2, that some error there is multiplied by the norm of the Hamiltonian. By the proof below it is not.
+TNLean's Propositions 3.1 and 3.2 take the collar bound and the amplification as statements on a class of Hamiltonians given by `q, R, J, Δ`. The truncated
+gauge theory lies in such a class only with `J` of the order `log² L`. The two proofs apply the hypotheses to the given state and use nothing else of the
+Hamiltonian, and `log q` can be replaced by the site entropies. This is step I1.
 
 ## The information reset with on-site terms apart
 
@@ -192,8 +187,9 @@ those of the Lean proof and differ from the ones above.
 
 1. II. Done.
 2. I2. Done.
-3. I1, 0 and 0′; then III. This gives (P) and, with V, the case of `SU(N)`.
-4. IV.
+3. I1 and III. Done, for one vector.
+4. 0 and 0′. This gives (P) and, with V, the case of `SU(N)`.
+5. IV.
 
 ## Relation to the literature
 
