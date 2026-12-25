@@ -409,7 +409,12 @@ diagrams from simulations and experimental proposals are not. In order of priori
    The magnetic basis: `ℓ²` of a free group of fluxes of finite rank is `L²` of a torus of plaquette
    angles with the constraints of the lattice, and the magnetic term is a multiplication operator
    (`Realization/MagneticBasis.lean`, `Examples/CompactQEDMagnetic.lean`).
-   Open: the suspected errors A5–A9 of the notes, in the variational part.
+   The two forms of the infinite sums of the variational states, by Poisson summation between the
+   configurations of sum zero and the configurations modulo constants
+   (`Examples/PeriodicGaussianSums.lean`); three printed formulas are corrected and refuted
+   (`bezc20_poisson_summation_electric.tex`, `bezc20_half_shift_phase.tex`,
+   `bezc20_magnetic_second_moment.tex`), those with `(-1)^{N_p}` for `γ^I = 0`.
+   Open: the suspected errors A8 and A9 of the notes, in the variational part.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -493,7 +498,7 @@ Every file of `Net/` imports only Mathlib, QICLean and other files of `Net/`. Th
 listed here, from `Realization/`, `Rep/` and `Reduction/`, import only Mathlib, QICLean and files
 of the table, except where stated below it. None of them mentions a gauge theory in a statement. A
 row can move once the rows it names have moved, so the table is in an admissible order. Within a
-row the order is that of the imports. "Existing" names what QICLean already has: the move extends
+row the order is that of the imports. Row 35 names two theorems of files that stay. "Existing" names what QICLean already has: the move extends
 or replaces that declaration, and does not put a second one beside it.
 
 | # | Files | QICLean directory | After | Existing in QICLean |
@@ -530,6 +535,9 @@ or replaces that declaration, and does not put a second one beside it.
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
 | 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
+| 33 | `Net/`: `PartialFlip` | `ManyBody/Configurations/`, the directory of row 16 | – | `Algebra/Matrix/MonomialFixedSubspace.lean`: the dimension of the common fixed subspace of monomial involutions of the whole hypercube, not of partial ones |
+| 34 | `Net/`: `GaussianForm`, `PoissonSummation`, `PoissonMoments`, `ZeroSumLattice` | a new directory `Analysis/GaussianSum/` | – | none; `Probability/PoissonWord/` concerns Poisson processes |
+| 35 | `Examples/`: from `OpenStaggeredChain` the theorem `sum_eigenvalues_eq`; from `OpenChainCondensate` the theorem `abs_sum_sub_integral_le` | `Spectral/Eigenvalue/`, `Analysis/Real/` | – | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
 `FermionFock.matter` and `FermionFock.basisMatter` are in `Realization/FermionMatter.lean`, and
@@ -2348,13 +2356,16 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the chiral condensate of free staggered fermions on every finite bipartite lattice in a fixed
   background (`Realization/StaggeredVacuum.lean`); on the open chain with an even number of sites
   explicitly as sums over the momenta (`Examples/OpenStaggeredChain.lean`; the sign of the condensate
-  in arXiv:1310.4118 is corrected, `bccjs13_free_condensate_sign.tex`)
+  in arXiv:1310.4118 is corrected, `bccjs13_free_condensate_sign.tex`), the bulk limit with an error
+  `O(1/N)`, and the logarithm in the continuum limit (`Examples/OpenChainCondensate.lean`)
 - [x] Hamiltonians `Σ_p w_p(-f_p + λ f_p²)` of partial flips of configurations: at `λ = 1` the ground
   states are the functions that are constant on the classes of configurations connected by flips, at
   `λ > 1` those that vanish on every flippable configuration (`Net/PartialFlip.lean`), with the
   plaquette flips of a spin-1/2 quantum link model on any graph (`Examples/QuantumLinkFlip.lean`)
 - [x] Poisson summation for Gaussian sums over `ℤ^g` with a complex symmetric matrix and a complex
-  shift (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`); open: the moments
+  shift, with the first and second moments (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`,
+  `Net/PoissonMoments.lean`), and between the integer vectors of sum zero and those modulo constants
+  (`Net/ZeroSumLattice.lean`)
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,

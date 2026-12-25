@@ -27,7 +27,8 @@ Notes:
 - `bccjs13_free_condensate_sign.tex` (local correction, resolved): the condensate
   of free staggered fermions on the open chain, `eq:freecond` of arXiv:1310.4118,
   is negative for a positive mass with the definition of the source; the print
-  has the opposite sign.
+  has the opposite sign. The bulk limit `eq:freecondbulk` is proved with the same
+  correction and an error bound, and its logarithm for `x → ∞`.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
@@ -486,6 +487,17 @@ Notes:
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable;
   the corrected relation is proved for every `g`.
+- `bezc20_poisson_summation_electric.tex` (local correction, resolved): the
+  low-width form of `⟨|N_k|²⟩` in arXiv:2006.10038v2, `elinfinitesum`, has no
+  factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The corrected form is proved for every
+  `L`, and the printed one fails for every `L ≥ 2` at some `k ≠ 0`.
+- `bezc20_half_shift_phase.tex` (local correction, resolved): the Fourier
+  components of `½ δ_p` in `maginfinitesum` are `e^{+ip·k}/(2L)`, not
+  `e^{-ip·k}/(2L)`. The print is refuted for every `p ≠ -p` and a suitable `ε`, at
+  `γ^I = 0`; it is harmless for `ε = 0` there.
+- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the low-width
+  form of `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` lacks the term
+  `⟨(-1)^{N_p} cosh(…)⟩/(2πγ_k)`. Corrected and refuted for `γ^I = 0`.
 - `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
   the expectation value of the mass terms needs no average over the gauge field. It
   is an average with the weight `p(G)`, since the state of the fermions depends on

@@ -22,6 +22,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OpenChainCondensate
 import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
@@ -80,6 +81,7 @@ import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
 import LGTLean.Examples.PenaltyPlaquetteRotation
+import LGTLean.Examples.PeriodicGaussianSums
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
@@ -575,7 +577,9 @@ import LGTLean.Net.PartialFlip
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.GaussianForm
+import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
+import LGTLean.Net.ZeroSumLattice
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
