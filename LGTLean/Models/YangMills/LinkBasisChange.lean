@@ -26,7 +26,8 @@ operators (`LGT.YangMills.IsLinkBasis.basisChange`), such that
 * `ω' ∘ Θ = ω` for the vacua in infinite volume
   (`LGT.YangMills.IsLinkBasis.basisChange_vacuum`).
 
-`LGT.YangMills.IsLinkBasis.exists_quasiLocalEquiv` states the four properties together. The Hilbert
+`LGT.YangMills.IsLinkBasis.exists_quasiLocalEquiv` states together that `Θ` preserves the operators
+on every finite set of links, the gauge transformations, the dynamics and the vacuum. The Hilbert
 space, the unitary group and the Hamiltonian are determined by the algebra, the vacuum and the
 dynamics: `X Ω ↦ Θ(X) Ω'` extends to a unitary that intertwines the unitary groups, hence the
 self-adjoint Hamiltonians, and maps the gauge-invariant sector onto the gauge-invariant sector. This
@@ -62,8 +63,9 @@ theorem repr_pureBasis_pureBasis {V E : Type*} [Fintype V] [Fintype E]
   have h1 : pureBasis b V E (fun _ ↦ (), q2) = Basis.piTensorProduct (noMatterBasis V) (fun _ ↦ ())
       ⊗ₜ[ℂ] PiTensorProduct.tprod ℂ fun e ↦ b (q2 e) := by
     rw [pureBasis, productBasis_apply, ← Basis.piTensorProduct_apply (noMatterBasis V)]
-  rw [h1, pureBasis, productBasis, Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self,
-    Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul, Finsupp.single_eq_same, mul_one]
+  rw [h1, pureBasis, productBasis, Module.Basis.tensorProduct_repr_tmul_apply,
+    Module.Basis.repr_self, Basis.piTensorProduct_repr_tprod_apply, smul_eq_mul,
+    Finsupp.single_eq_same, mul_one]
 
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ]
@@ -157,7 +159,8 @@ theorem siteBasisChange_embedL2 {𝔼 : Type*} {η : E ↪ 𝔼}
       · exact Finset.prod_congr rfl fun e _ ↦ by rw [hp, hq]
       · rw [hp' q t ((hB t).1 ht), hq' p t ((hB t).1 ht), hσ]
     · rw [embedL2_apply_of_notMem _ _ fun p hp ↦ hz ⟨p, hp⟩]
-      refine ite_eq_right_iff.2 fun h2 ↦ absurd ⟨(fun _ ↦ (), fun e ↦ z (η e)), funext fun t ↦ ?_⟩ hz
+      refine ite_eq_right_iff.2 fun h2 ↦ absurd
+        ⟨(fun _ ↦ (), fun e ↦ z (η e)), funext fun t ↦ ?_⟩ hz
       by_cases ht : t ∈ Set.range η
       · obtain ⟨e, rfl⟩ := ht
         exact hq _ e

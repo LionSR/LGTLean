@@ -280,7 +280,8 @@ theorem IsLinkBasis.exists_isVacuumLimit_boxes :
         (HypercubicOpenLink (2 * L + 1) d → κ), ℂ))
       (U : ∀ L : ℕ, UnitaryFlow ℓ²(((Fin d → Fin (2 * L + 1)) → Unit) ×
         (HypercubicOpenLink (2 * L + 1) d → κ), ℂ)),
-      (∀ L, IsGroundVector (pureBasis b (Fin d → Fin (2 * L + 1)) (HypercubicOpenLink (2 * L + 1) d))
+      (∀ L, IsGroundVector
+        (pureBasis b (Fin d → Fin (2 * L + 1)) (HypercubicOpenLink (2 * L + 1) d))
         (pureHamiltonian T (hypercubicOpen (2 * L + 1) d) (fun _ ↦ a)
           (hypercubicOpenSquares (2 * L + 1) d) fun _ ↦ β) (E₀ L) (Ω L)) ∧
       (∀ L, IsGeneratedBy (pureBasis b (Fin d → Fin (2 * L + 1)) (HypercubicOpenLink (2 * L + 1) d))
