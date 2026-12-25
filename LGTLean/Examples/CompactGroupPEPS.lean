@@ -15,7 +15,7 @@ untruncated space `ℓ²(links → κ)`, where `κ` labels an orthonormal eigenb
 of a link.
 
 * `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`: if a gauge-invariant ground
-  vector `Ω` has a gap `Δ` on the gauge-invariant states, then a unit vector within `3/L` of `Ω`
+  vector `Ω` has a gap `Δ` on the gauge-invariant states, then a unit vector within `3/(2 L)` of `Ω`
   is a multiple of a projected entangled pair state on the vertices of bond dimension at most
   `A L^w`, on the states of the links with `E² ≤ C ⌈log (L + h₀)⌉²`, **and it is gauge
   invariant**. The constants depend on the group, `a₀`, `a₁`, `B` and `Δ` only. **The gap is a
@@ -79,7 +79,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
 /-- The number of states of a link with height at most `M` is at most `K e^(4 N² M)`. -/
-theorem IsLinkBasis.exists_card_states_le (hb : IsLinkBasis μ hD hU T b ev o c)
+theorem IsLinkBasis.exists_card_states_le {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} (hb : IsLinkBasis μ hD hU T b ev o c)
     (hT : IsColourBasis T) {C : ℝ} (hC : 0 < C) :
     ∃ K : ℝ, ∀ M : ℕ, ((states (fun k ↦ casimirHeight C (ev k)) M).card : ℝ) ≤
       K * Real.exp ((4 * Fintype.card n ^ 2 : ℕ) * M) := by
@@ -176,7 +177,7 @@ theorem IsLinkBasis.exists_invariant_of_hasNearbyPEPS [DecidableEq κ]
     (h : HasNearbyPEPS (states (fun k ↦ casimirHeight C (ev k)) M) A w ε Ω) (hΩ : ‖Ω‖ = 1)
     (hε : ε < 1) (hinv : ∀ v g, vertexGaugeL2 b (squareLinks L) v g Ω = Ω) :
     HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) M)
-      ((Fintype.card ↥(states (fun k ↦ casimirHeight C (ev k)) M) : ℝ) ^ 4 * A) w (2 * ε) Ω := by
+      ((Fintype.card ↥(states (fun k ↦ casimirHeight C (ev k)) M) : ℝ) ^ 4 * A) w ε Ω := by
   refine h.exists_invariant hL hΩ hε (Θ := vertexGaugeL2 b (squareLinks L))
     (fun x g ↦ hb.vertexGaugeL2_mem _ x g fun _ he ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩)
     (fun x g ↦ ⟨g⁻¹, adjoint_extendL2 zero_le_one (hb.isL2Bounded_vertexGauge _ x g)
@@ -197,7 +198,7 @@ lattice, from a gap on the gauge-invariant states.** For all bounds `0 < a₀ �
 couplings and every `Δ > 0` there are `C > 0`, `h₀`, `A` and `w` with the following property. Let
 `L ≥ 2`, and let `Ω` be a normalized gauge-invariant vector with `H Ω = E₀ Ω` and
 `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for the gauge-invariant algebraic states `y`. Then a
-**gauge-invariant** unit vector within `3/L` of `Ω`, on the states of the links with
+**gauge-invariant** unit vector within `3/(2 L)` of `Ω`, on the states of the links with
 `E² ≤ C ⌈log (L + h₀)⌉²`, is a multiple of a projected entangled pair state on the vertices, with
 the two outgoing links of a vertex as its physical space and with bond dimensions at most `A L^w`.
 
@@ -220,7 +221,7 @@ theorem IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap [DecidableEq κ]
             (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
               (toL2 (configBasis b _ (Link L)) y)) →
       HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) A w
-        (3 / L) Ω := by
+        (3 / (2 * L)) Ω := by
   obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ :=
     hb.exists_hasNearbyPEPS_of_physical_gap hT hTh ha₀ ha₁ hB hΔ
   obtain ⟨K, hK⟩ := hb.exists_card_states_le hT hC
@@ -234,8 +235,7 @@ theorem IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap [DecidableEq κ]
   obtain ⟨χ, P, z, h1, h2, h3, h4, h5, h6⟩ := hb.exists_invariant_of_hasNearbyPEPS hT (by omega)
     (H hL ha ha' hβ hΩ1 hΩg hΩe hgap) hΩ1
     (by rw [div_lt_one (by positivity)]; linarith) hΩg
-  refine ⟨χ, P, z, h1, h2.trans (le_of_eq ?_), h3, h4, fun e ↦ (h5 e).trans ?_, h6⟩
-  · field_simp
+  refine ⟨χ, P, z, h1, h2, h3, h4, fun e ↦ (h5 e).trans ?_, h6⟩
   · have h7 : (Fintype.card ↥(states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) :
         ℝ) ≤ W * (L : ℝ) ^ d :=
       card_le_of_card_states_le hL (by rw [Fintype.card_coe]; exact hK _)
@@ -257,7 +257,7 @@ there are a normalized vector `Ω` and a number `E₀` with the following proper
 * `Ω` is gauge invariant and `H Ω = E₀ Ω`.
 * `E₀` is the lowest energy on all states, with or without static charges, with the gap
   `(4/5) a₀ c` above it.
-* A **gauge-invariant** unit vector within `3/L` of `Ω`, on the states of the links with
+* A **gauge-invariant** unit vector within `3/(2 L)` of `Ω`, on the states of the links with
   `E² ≤ C ⌈log (L + h₀)⌉²`, is a multiple of a projected entangled pair state on the vertices
   with bond dimensions at most `A L^w`.
 
@@ -280,7 +280,7 @@ theorem IsLinkBasis.exists_groundVector_hasInvariantPEPS [DecidableEq κ]
               (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
                 (toL2 (configBasis b _ (Link L)) y)) ∧
           HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) A w
-            (3 / L) Ω := by
+            (3 / (2 * L)) Ω := by
   have hΔ : 0 < 4 / 5 * (a₀ * c) := by positivity
   obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ :=
     hb.exists_hasInvariantPEPS_of_physical_gap hT hTh ha₀ ha₁ hB hΔ
@@ -314,7 +314,7 @@ theorem IsLinkBasis.exists_groundVector_hasInvariantPEPS_of_scalar_commutant [De
               (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
                 (toL2 (configBasis b _ (Link L)) y)) ∧
           HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) A w
-            (3 / L) Ω := by
+            (3 / (2 * L)) Ω := by
   have hac : 0 < a₀ * c := mul_pos ha₀ hc
   have hΔ : 0 < a₀ * c - 36 / 5 * (Fintype.card n * B) := by linarith
   obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ :=
@@ -334,7 +334,7 @@ cutoff and without a hypothesis on the gap.** Let `N ≥ 2` and
 normalized gauge-invariant `Ω` and a number `E₀` with `H Ω = E₀ Ω`, such that `E₀` is the lowest
 energy on all states, with or without static charges, with the gap
 `(g²/2) C_F - (18/5) N/g² ≥ (8/25) g² C_F` above it, and a
-**gauge-invariant** unit vector within `3/L` of `Ω`, on the states of the links with
+**gauge-invariant** unit vector within `3/(2 L)` of `Ω`, on the states of the links with
 `E² ≤ C ⌈log (L + h₀)⌉²`, is a multiple of a projected entangled pair state on the vertices,
 with the two outgoing links of a vertex as its physical space and with bond dimensions at most
 `A L^w`.
@@ -364,7 +364,7 @@ theorem exists_hasInvariantPEPS_specialUnitary {n : Type*} [Fintype n] [Decidabl
             (∑ p, hb.magneticOperator (-(1 / (2 * (g : ℂ) ^ 2))) (plaquette p).steps)
               (toL2 (configBasis b _ (Link L)) y)) ∧
         HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) A w
-          (3 / L) Ω := by
+          (3 / (2 * L)) Ω := by
   classical
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos

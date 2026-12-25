@@ -12,7 +12,8 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|
 | `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
 | the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
-| PEPS, bond dimension `A L^w`, error `3/L`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
+| PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
+| the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
 
@@ -20,7 +21,7 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|---|
 | `SU(N)`, `N ≥ 2` | `20 N ≤ g⁴ C_F` | `LGT.YangMills.exists_configEntropy_le_specialUnitary`, `exists_hasInvariantPEPS_specialUnitary` |
 | compact QED | `21 ≤ g⁴` | `LGT.CompactQED.exists_fluxEntropy_le_of_le` |
-| compact group with heavy commuting matter | `320 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_matter` |
+| compact group with heavy commuting matter | `320 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_groundState_matter_hasGaussPEPS` |
 
 ## What is not the novelty
 

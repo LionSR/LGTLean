@@ -3334,11 +3334,12 @@ moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of comp
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `20 N ≤ g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
 depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/BoxEntropyBasis.lean`, the latter to be
-moved to QICLean). **Under the same hypotheses the ground state is within `3/L` of a gauge-invariant
+moved to QICLean). **Under the same hypotheses the ground state is within `3/(2 L)` of a gauge-invariant
 projected entangled pair state of bond dimension at most `A L^w`**, with the heights of the links cut off at the order of `log L`
 (`Examples/CompactGroupPEPS.lean`, `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary` for `SU(N)`;
 `docs/conjectures/peps_without_cutoff.md`); left are smaller errors and tensors that are symmetric under the group. With heavy
-commuting matter at strong coupling the gap and the area law are proved as well (`Examples/CompactGroupMatter.lean`); for
+commuting matter at strong coupling the gap, the area law and the gauge-invariant approximation are proved as well
+(`Examples/{CompactGroupMatter,CompactGroupMatterPEPS}.lean`); for
 light matter and fermions see `docs/conjectures/area_law_matter.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
