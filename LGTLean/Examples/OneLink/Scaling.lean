@@ -15,6 +15,8 @@ open Finset PowerSeries Filter
 
 open scoped Nat Topology
 
+universe u
+
 namespace LGT.OneLink
 
 /-- Functions `f(n, q)` built from constants, `n` and `1 / (n + q + j)`, with a degree `d` and the
@@ -47,10 +49,12 @@ theorem shift (h : HasSymbol d f s g) (c : ℝ) : HasSymbol d (fun n q ↦ f (n 
   induction h with
   | zero d => exact .zero d
   | const a => exact .const a
-  | var => exact (HasSymbol.var.add (HasSymbol.const c).lower).congr (by simp) (by simp) (by simp)
-      (by simp)
-  | inv j => exact (HasSymbol.inv (j + c)).congr rfl (fun n q ↦ by congr 1; ring) rfl
-      fun _ ↦ rfl
+  | var =>
+    exact (HasSymbol.var.add (HasSymbol.const c).lower).congr rfl
+      (fun _ _ ↦ rfl) (add_zero 1) fun _ ↦ add_zero 1
+  | inv j =>
+    exact (HasSymbol.inv (j + c)).congr (f' := fun n q ↦ (n + c + q + j)⁻¹) rfl
+      (fun n q ↦ by congr 1; ring) rfl fun _ ↦ rfl
   | lower _ ih => exact ih.lower
   | add _ _ ih₁ ih₂ => exact ih₁.add ih₂
   | mul _ _ ih₁ ih₂ => exact ih₁.mul ih₂
@@ -58,7 +62,7 @@ theorem shift (h : HasSymbol d f s g) (c : ℝ) : HasSymbol d (fun n q ↦ f (n 
 theorem eulerD_inv : eulerD (-1) (1 + X)⁻¹ = -((1 + X)⁻¹ * (1 + X)⁻¹) := by
   have h : (1 + X : ℝ⟦X⟧) * (1 + X)⁻¹ = 1 := PowerSeries.mul_inv_cancel _ (by simp)
   rw [eulerD, derivative_inv', map_add, Derivation.map_one_eq_zero, derivative_X, map_neg, map_one]
-  linear_combination -(1 + X)⁻¹ * h
+  linear_combination (1 + X)⁻¹ * h
 
 theorem eulerD_mul (a b : ℝ) (s t : ℝ⟦X⟧) :
     eulerD (a + b) (s * t) = eulerD a s * t + s * eulerD b t := by
@@ -70,11 +74,14 @@ derivative `∂/∂n` at fixed `q`. -/
 theorem diff (h : HasSymbol d f s g) : ∃ f' g', HasSymbol (d - 1) f' (eulerD d s) g' ∧
     ∃ K : ℝ, ∀ n ≥ K, ∀ q ≥ 0, f (n + 1) q - f n q = f' n q := by
   induction h with
-  | zero d => exact ⟨_, _, (HasSymbol.zero (d - 1)).congr rfl (fun _ _ ↦ rfl)
+  | zero d =>
+    exact ⟨_, _, (HasSymbol.zero (d - 1)).congr rfl (fun _ _ ↦ rfl)
       (by simp [eulerD]) fun _ ↦ rfl, 0, by simp⟩
-  | const a => exact ⟨_, _, (HasSymbol.zero (0 - 1)).congr rfl (fun _ _ ↦ rfl)
+  | const a =>
+    exact ⟨_, _, (HasSymbol.zero (0 - 1)).congr rfl (fun _ _ ↦ rfl)
       (by simp [eulerD]) fun _ ↦ rfl, 0, by simp⟩
-  | var => exact ⟨_, _, (HasSymbol.const 1).congr rfl (fun _ _ ↦ rfl)
+  | var =>
+    exact ⟨_, _, (HasSymbol.const 1).congr rfl (fun _ _ ↦ rfl)
       (by simp [eulerD]) fun _ ↦ rfl, 0, by simp⟩
   | inv j =>
     refine ⟨_, _, ((HasSymbol.const (-1)).mul ((HasSymbol.inv j).mul (HasSymbol.inv (j + 1)))).congr
@@ -88,6 +95,7 @@ theorem diff (h : HasSymbol d f s g) : ∃ f' g', HasSymbol (d - 1) f' (eulerD d
         have : 0 < n + q + (j + 1) := by linarith [abs_nonneg j]
         exact this.ne'
       have h3 : n + 1 + q + j = n + q + (j + 1) := by ring
+      dsimp only
       rw [h3]
       field_simp
       ring
@@ -117,8 +125,8 @@ theorem tendsto (h : HasSymbol d f s g) {ι : Type*} {l : Filter ι} {n q : ι �
     Tendsto (fun i ↦ f (n i) (q i) / n i ^ d) l (𝓝 (g x)) := by
   have hpos : ∀ᶠ i in l, 0 < n i := hn.eventually_gt_atTop 0
   induction h with
-  | zero d => simp
-  | const a => simp
+  | zero d => simpa using tendsto_const_nhds
+  | const a => simpa using tendsto_const_nhds
   | var =>
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hpos] with i hi
@@ -165,7 +173,7 @@ theorem hasSum (h : HasSymbol d f s g) {x : ℝ} (hx : |x| < 1) :
     · rw [h0 m (by simpa using hm), norm_zero]
     · simpa using hasSum_single 0 h0
   induction h with
-  | zero d => simpa using hc 0
+  | zero d => simp
   | const a => exact hc a
   | var => simpa using hc 1
   | inv j =>
@@ -175,7 +183,7 @@ theorem hasSum (h : HasSymbol d f s g) {x : ℝ} (hx : |x| < 1) :
     have h2 : ‖-x‖ < 1 := by simpa using hx
     refine ⟨summable_norm_geometric_of_norm_lt_one h2, ?_⟩
     simpa using hasSum_geometric_of_norm_lt_one h2
-  | lower _ _ => simpa using hc 0
+  | lower _ _ => simp
   | add _ _ ih₁ ih₂ =>
     simp_rw [map_add, add_mul]
     refine ⟨?_, ih₁.2.add ih₂.2⟩
@@ -210,14 +218,17 @@ theorem exists_rational (h : HasSymbol d f s g) :
     obtain ⟨P₂, k₂, h₂⟩ := ih₂
     refine ⟨P₁ * (1 + Polynomial.X) ^ k₂ + P₂ * (1 + Polynomial.X) ^ k₁, k₁ + k₂, fun x hx ↦ ?_⟩
     have : 1 + x ≠ 0 := by linarith |> fun h : 0 < 1 + x ↦ h.ne'
+    dsimp only
     rw [h₁ x hx, h₂ x hx]
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_one,
       Polynomial.eval_X]
     field_simp
+    ring
   | mul _ _ ih₁ ih₂ =>
     obtain ⟨P₁, k₁, h₁⟩ := ih₁
     obtain ⟨P₂, k₂, h₂⟩ := ih₂
     refine ⟨P₁ * P₂, k₁ + k₂, fun x hx ↦ ?_⟩
+    dsimp only
     rw [h₁ x hx, h₂ x hx, Polynomial.eval_mul, pow_add, div_mul_div_comm]
 
 end HasSymbol
@@ -242,6 +253,7 @@ theorem add (h₁ : Scales d F₁ s₁) (h₂ : Scales d F₂ s₂) :
   obtain ⟨f₁, g₁, h₁, K₁, hK₁⟩ := h₁
   obtain ⟨f₂, g₂, h₂, K₂, hK₂⟩ := h₂
   exact ⟨_, _, h₁.add h₂, max K₁ K₂, fun N hN q ↦ by
+    dsimp only
     rw [hK₁ N (le_of_max_le_left hN), hK₂ N (le_of_max_le_right hN)]⟩
 
 theorem mul (h₁ : Scales d₁ F₁ s₁) (h₂ : Scales d₂ F₂ s₂) :
@@ -249,6 +261,7 @@ theorem mul (h₁ : Scales d₁ F₁ s₁) (h₂ : Scales d₂ F₂ s₂) :
   obtain ⟨f₁, g₁, h₁, K₁, hK₁⟩ := h₁
   obtain ⟨f₂, g₂, h₂, K₂, hK₂⟩ := h₂
   exact ⟨_, _, h₁.mul h₂, max K₁ K₂, fun N hN q ↦ by
+    dsimp only
     rw [hK₁ N (le_of_max_le_left hN), hK₂ N (le_of_max_le_right hN)]⟩
 
 theorem const (c : ℝ) : Scales 0 (fun _ _ ↦ c) (C c) :=
@@ -291,6 +304,7 @@ theorem secondDiff (h : Scales d F s) :
   have e1 := hK' M h1 q hq
   have e2 := hK' (M + 1) (by linarith) q hq
   have e3 := hK'' _ h2 q hq
+  dsimp only
   rw [Nat.add_sub_cancel, hK (M + 1 + 1) (by omega), hK M (by omega), hK (M + 1) (by omega), ← e3]
   push_cast
   have e4 : (M + 1 + 1 + -1 : ℝ) = M + 1 := by ring
@@ -302,7 +316,7 @@ theorem secondDiff (h : Scales d F s) :
 and for `|x| < 1` the sum of the formal symbol. -/
 theorem exists_tendsto (h : Scales d F s) : ∃ (P : Polynomial ℝ) (k : ℕ),
     (∀ x : ℝ, |x| < 1 → HasSum (fun m ↦ coeff m s * x ^ m) (P.eval x / (1 + x) ^ k)) ∧
-    ∀ {ι : Type} {l : Filter ι} {N q : ι → ℕ} {x : ℝ}, 0 ≤ x → Tendsto N l atTop →
+    ∀ {ι : Type u} {l : Filter ι} {N q : ι → ℕ} {x : ℝ}, 0 ≤ x → Tendsto N l atTop →
       Tendsto (fun i ↦ (q i : ℝ) / N i) l (𝓝 x) →
       Tendsto (fun i ↦ F (N i) (q i) / (N i : ℝ) ^ d) l (𝓝 (P.eval x / (1 + x) ^ k)) := by
   obtain ⟨f, g, h, K, hK⟩ := h
