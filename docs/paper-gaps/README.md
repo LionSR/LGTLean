@@ -622,3 +622,8 @@ Notes:
 - `zfrc16_letter_plaquette_phase.tex` (local correction, resolved): the sequence for the stator of
   a plaquette in arXiv:1607.03656, lines 277–280, contains a rotation of the control that gives a
   relative phase `i`; without it the sequence is correct.
+- `bccjs15_purification_beta.tex` (clarification, resolved): the evolution of the vectorized
+  identity with `H ⊗ 1 + 1 ⊗ Hᵀ` reaches the thermal operator `e^{-βH}` at the time `β/2`; the
+  time is not named in arXiv:1505.00279, lines 706–722.
+- `sskbdc18_pos_coulomb_constant.tex` (local correction, resolved): the linear potential between
+  the charges in arXiv:1811.04899, line 102, lacks the factor `g²/2` of the electric term.
