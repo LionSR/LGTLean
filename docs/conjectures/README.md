@@ -44,7 +44,7 @@ The statements were read against the sources; the branches were not built again 
 | Claim | Source | Result | Branch |
 |---|---|---|---|
 | Sublattice scars of the spin-1/2 `U(1)` quantum link model: the charge conjugation eigenvalue `(-1)^{L_x L_y / 4}` | Sau, Stornati, Banerjee, Sen, arXiv:2311.06773 | **Proved** for all even dimensions: `LGT.QuantumLink.chargeConj_eq_of_mem_sublatticeScars` | LGTLean `claude/lgt-scar-triangle` |
-| The "triangle relation" between these scars for all lattices with `L_y ≥ 4` | same | **Proved** for all scars with `O_kin = ±2` on tori with even `L_x, L_y ≥ 6`: `LGT.QuantumLink.sublatticeTriangleEquiv`. For the other even dimensions only for the scars with `h` or `h ± 1` clockwise plaquettes, `h = L_x L_y / 4`: `LGT.QuantumLink.triangleEquiv`; that these are all the scars for `L_x = 4` or `L_y = 4` has a paper argument | same |
+| The "triangle relation" between these scars for all lattices with `L_y ≥ 4` | same | **Proved** for all scars with `O_kin = ±2` on tori with even `L_x, L_y ≥ 4`: `LGT.QuantumLink.sublatticeTriangleEquiv`. That each of the three spaces has dimension one beyond `4 × 4` is open | same |
 | Exponentially many anomalous zero modes of the same model for `L_y = 4`, `L_x ≫ 1` | Biswas, Banerjee, Sen, arXiv:2202.03451 | **Proved**, at least `2^{L_x/2}` for even dimensions and `L_y ≥ 4`: `LGT.QuantumLink.two_pow_le_finrank_anomalousZeroModes` | same |
 | "All local Hamiltonians with an exponentially degenerate nullspace feature a zero mode with area-law scaling of entanglement entropy" | Karle, Serbyn, Michailidis, arXiv:2102.13633 | **Refuted** by an area-weighted Motzkin chain with free qubits, where every zero mode has half-chain entropy at least `n log 2` on `2n` sites: `ManyBody.not_areaLawZeroModeConjecture`. The form for "generic" Hamiltonians in the discussion stays open | QICLean `claude/area-law-zero-modes` |
 | The orbifold lattice gives the Wilson action as the scalar mass tends to infinity | arXiv:2506.00755 (formal derivation and Monte Carlo data) | **Proved** for the Euclidean theory on a finite lattice, with error `O(1/m²)`: `LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`. Without the determinant term the limit has spatial links in `U(N)` and is not the `SU(N)` theory: `LGT.Orbifold.not_tendsto_orbifoldMean_wilsonMean`. The Hamiltonian statement is open | LGTLean `claude/orbifold-infinite-mass` |
@@ -56,7 +56,8 @@ The statements were read against the sources; the branches were not built again 
 
 ## In work
 
-The triangle relation for `L_x = 4` or `L_y = 4`, on `claude/lgt-scar-triangle`.
+The open parts named in the rows above, on the same branches, and the limit `k → ∞` of the `SU(2)_k`
+models (see the candidates), on `claude/octonion-linearization`.
 
 ## Candidates
 
