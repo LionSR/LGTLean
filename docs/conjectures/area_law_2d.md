@@ -258,6 +258,45 @@ and `Δ` only. To be done:
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
    the stopping scale of the two families, is a fixed scale and must stay one here.
 
+**An obstruction in the amplification, found by an audit of the later steps.** With the lemmas as they are
+formalized the recursion does not close. The omission estimate of Lemma 10.1, in QICLean
+`domain_integrable_and_integral_channelWordOmissionDefect_le` (`ManyBody/PoissonWord/LatticeOmission.lean`),
+assumes at most `μ` constraints at *every* site of the domain, and `μ` enters the exponent
+`exp (v t - γ r^α)` through `v`. With `O((log (n + d))²)` constraints at distance `d` the supremum grows with
+`L`, and so does the radius `r`. An additive error `n^{-s}` does not help.
+
+*Repair, on paper.* Take the weighted row sum with a weight `exp (b_t ρ^α)` in the distance `ρ` from the
+support, with `b_t` decreasing by a factor two over the running time `t_*`. The decrease absorbs the number of
+constraints as soon as `ρ^α ≥ C t_* (log (n + ρ))²`, that is beyond a radius `ρ₀` of order
+`(t_* (log n)²)^{1/α}`; inside it the rate is `O((log n)²)`. As `t_*` is at most `n^{1-ε}` up to
+logarithms, `ρ₀` stays below a power of `n` smaller than one when `α` is close to one, and `L` does not enter.
+This needs new versions of the weighted row, spatial omission and lattice omission lemmas.
+
+The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
+while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
+`p ≥ 1`. In the other steps the audit found only powers of `log n`.
+
+**What has to be restated in TNLean and QICLean.** A second reading, of the 93 theorems of the later steps with a
+hypothesis on the norms of all terms or on the number of constraints at every site, found no further
+obstruction. It followed the uses of these hypotheses by a text search and read the base lemmas, not every
+proof in between. The norms are used only through the constraints: a finite family `k_i` with anchors,
+`0 ≤ k_i ≤ 1`, `k_i Ω = 0`, `Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)`, and the truncation estimate of Prop. 4.5.
+
+1. Prop. 4.5 (`latticeFiniteSetTruncation_of_locality`, `card_label_shell_le`) for a number of constraints that
+   grows with the distance.
+2. Lemma 3.1 for the Hamiltonian (`surprisalTail_regionState_le`), with the norms of the terms that cross the
+   cut only.
+3. The terms of the scanner (`Scanner/Statuses/ActualEnergyTerms.lean`) from a family of constraints in place of a
+   Hamiltonian, and their consumers.
+4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
+   The proof counts no others.
+5. The omission estimate above.
+6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
+   47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
+   largest item, and is work on the statements rather than mathematics.
+
+The geometry (`BirthRegions/`, 76 files) contains no `Fin q`.
+
 The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
 amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
 QED a plaquette changes a flux by one.
