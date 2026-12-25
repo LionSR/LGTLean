@@ -38,11 +38,13 @@ import LGTLean.Examples.OneLink.HaarMoment
 import LGTLean.Examples.OneLink.HaarSource
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN
+import LGTLean.Examples.OneLink.LatticeLimit
 import LGTLean.Examples.OneLink.LimitCoeff
 import LGTLean.Examples.OneLink.MeanFieldParam
 import LGTLean.Examples.OneLink.MeanFieldSaddle
 import LGTLean.Examples.OneLink.MeanFieldSolve
 import LGTLean.Examples.OneLink.PartitionSum
+import LGTLean.Examples.OneLink.PolyakovLattice
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit
