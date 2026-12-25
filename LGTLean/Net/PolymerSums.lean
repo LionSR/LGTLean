@@ -58,6 +58,50 @@ theorem IsConnectedFamily.isRootedFamily (h : IsConnectedFamily J C) {e : E}
   · obtain ⟨γ, hγ, h1⟩ := h.2 U hU hne hUC
     exact ⟨γ, hγ, fun h2 ↦ h1 (h2.mono_right subset_union_right)⟩
 
+/-- One polymer is connected. -/
+theorem isConnectedFamily_singleton (J : Γ → Finset E) (γ : Γ) : IsConnectedFamily J {γ} :=
+  ⟨singleton_nonempty γ, fun _ hU hne hU' ↦
+    absurd ((subset_singleton_iff.1 hU).resolve_left hne.ne_empty) hU'⟩
+
+/-- The union of two connected sets that have a site in common is connected. -/
+theorem IsConnectedFamily.union {C' : Finset Γ} (h : IsConnectedFamily J C)
+    (h' : IsConnectedFamily J C') (hCC : ¬ Disjoint (C.biUnion J) (C'.biUnion J)) :
+    IsConnectedFamily J (C ∪ C') := by
+  refine ⟨h.1.mono subset_union_left, fun U hU hne hUC ↦ ?_⟩
+  -- A part of `C` that is not empty and not everything meets the rest of `C`.
+  have key : ∀ {D : Finset Γ}, IsConnectedFamily J D → D ⊆ C ∪ C' → (U ∩ D).Nonempty →
+      U ∩ D ≠ D → ∃ γ ∈ U, ¬ Disjoint (J γ) (((C ∪ C') \ U).biUnion J) := by
+    intro D hD hDC h1 h2
+    obtain ⟨γ, hγ, h3⟩ := hD.2 _ inter_subset_right h1 h2
+    refine ⟨γ, (mem_inter.1 hγ).1, fun h4 ↦ h3 (h4.mono_right
+      (biUnion_subset_biUnion_of_subset_left J fun x hx ↦ ?_))⟩
+    obtain ⟨h5, h6⟩ := mem_sdiff.1 hx
+    exact mem_sdiff.2 ⟨hDC h5, fun h7 ↦ h6 (mem_inter.2 ⟨h7, h5⟩)⟩
+  obtain ⟨e, he, he'⟩ := not_disjoint_iff.1 hCC
+  obtain ⟨γ, hγ, h1⟩ := mem_biUnion.1 he
+  obtain ⟨δ, hδ, h2⟩ := mem_biUnion.1 he'
+  by_cases h3 : (U ∩ C).Nonempty ∧ U ∩ C ≠ C
+  · exact key h subset_union_left h3.1 h3.2
+  by_cases h4 : (U ∩ C').Nonempty ∧ U ∩ C' ≠ C'
+  · exact key h' subset_union_right h4.1 h4.2
+  -- `U` contains or avoids each of the two sets.
+  have h5 : C ⊆ U ∨ Disjoint U C := by
+    by_cases h6 : (U ∩ C).Nonempty
+    · exact Or.inl (inter_eq_right.1 (not_not.1 fun h7 ↦ h3 ⟨h6, h7⟩))
+    · exact Or.inr (disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 h6))
+  have h6 : C' ⊆ U ∨ Disjoint U C' := by
+    by_cases h6 : (U ∩ C').Nonempty
+    · exact Or.inl (inter_eq_right.1 (not_not.1 fun h7 ↦ h4 ⟨h6, h7⟩))
+    · exact Or.inr (disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 h6))
+  obtain h5 | h5 := h5 <;> obtain h6 | h6 := h6
+  · exact absurd (hU.antisymm (union_subset h5 h6)) hUC
+  · exact ⟨γ, h5 hγ, not_disjoint_iff.2 ⟨e, h1, mem_biUnion.2
+      ⟨δ, mem_sdiff.2 ⟨mem_union_right _ hδ, disjoint_right.1 h6 hδ⟩, h2⟩⟩⟩
+  · exact ⟨δ, h6 hδ, not_disjoint_iff.2 ⟨e, h2, mem_biUnion.2
+      ⟨γ, mem_sdiff.2 ⟨mem_union_left _ hγ, disjoint_right.1 h5 hγ⟩, h1⟩⟩⟩
+  · exact absurd (disjoint_self_iff_empty U |>.1
+      ((disjoint_union_right.2 ⟨h5, h6⟩).mono_right hU)) hne.ne_empty
+
 /-- The polymers of a rooted set that do not meet the root are rooted at the sites of the others. -/
 theorem IsRootedFamily.filter_disjoint (h : IsRootedFamily J R F) :
     IsRootedFamily J ((F.filter fun γ ↦ ¬ Disjoint (J γ) R).biUnion J)

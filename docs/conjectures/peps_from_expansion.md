@@ -1,6 +1,6 @@
 # PEPS of `SU(N)` at strong coupling from the expansion, in any dimension
 
-**Status, 2026-12-25: a proof on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** The mechanism is not new, see "Literature".
+**Status, 2026-12-25: a proof on paper, by us and unrefereed. Steps 1 and, except for the heights, 2 of section 6 are in Lean; the claim itself is not.** The mechanism is not new, see "Literature".
 
 **Claim.** Let `N ≥ 2`, `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)` on a finite lattice with `K` links, whose plaquettes have four different links, with at most `d ≥ 2` plaquettes at a link. Put
 
@@ -43,6 +43,8 @@ A *polymer* is a pair `γ = (I, n)`, with `τ_γ = ρ^n a†(P_I T^{(n)})`, `n(�
 `Φ := e^{a†(T)} |o⟩ = ∏_γ (1 + τ_γ) |o⟩ = ∑_F τ^F |o⟩`, `F` the finite sets of polymers, `τ^F = ∏_{γ ∈ F} τ_γ`.
 
 Call `F` *connected* if the graph on `F` in which `γ, γ'` are joined when `J(γ) ∩ J(γ') ≠ ∅` is connected. Every `F` is the disjoint union of its connected components, and the sets `J(C) = ⋃_{γ ∈ C} J(γ)` of different components `C` are disjoint. Put `n(C) = ∑_{γ ∈ C} n(γ)`.
+
+The family of polymers is infinite, since `n` is not bounded. Restrict it to `n ≤ n₀` with `n₀ ≥ M`. The truncation below does not depend on `n₀`, the bounds are uniform in `n₀`, and the restricted `Φ` converges to `Φ`. So the lemmas of section 3 are needed for finite families only.
 
 **The truncation.** `Φ_M := ∑ τ^F |o⟩` over the `F` all of whose components have `n(C) ≤ M`.
 
@@ -100,10 +102,13 @@ The constants are not optimized. `(3d + 1)^n` for the number of links within `n`
 
 ## 6. A plan for Lean
 
-| Step | Content |
-|---|---|
-| 1 | Lemmas 1 and 2 for a finite family of commuting elements of a normed algebra with `τ_γ² = 0` and finite sets `J(γ)`. This mentions no gauge theory and belongs in QICLean |
-| 2 | The coefficients `T^{(n)}`: (1) by Cauchy's estimate from the bound of the dressing, and (2) by the recursion |
-| 3 | The network for a sum over disjoint labelled sets, `LGT.PEPS.gpeps`, on any finite lattice |
-| 4 | The count of the labels |
-| 5 | The limit without a cutoff, gauge invariance, `SU(N)`, the hypercubic lattice |
+| Step | Content | State |
+|---|---|---|
+| 1 | Lemma 2, for any finite family of finite sets | `ManyBody.sum_connected_prod_le` (`LGTLean/Net/PolymerSums.lean`) |
+| 1 | Lemma 1, in a commutative ring with a seminorm | `ManyBody.exists_mul_eq_truncated_sum` (`LGTLean/Net/PolymerTruncation.lean`) |
+| 2 | The coefficients `T^{(n)}` and (1), for any weak perturbation of a product vacuum | `LGT.ProductVacuum.dressingCoeff`, `LGT.ProductVacuum.IsWeakPerturbationIn.hasSum_dressingCoeff`, `excSiteNorm_dressingCoeff_le` (`LGTLean/Reduction/ProductVacuum/DressingOrders.lean`) |
+| 2 | (2), the excited links | `LGT.ProductVacuum.IsWeakPerturbationIn.exists_cover_of_dressingCoeff_ne_zero` |
+| 2 | (2), the total height | open; the general statement `LGT.ProductVacuum.IsWeakPerturbationIn.dressingCoeff_eq_zero` is to be applied to the height divided by 4 |
+| 3 | The network for a sum over disjoint labelled sets, `LGT.PEPS.gpeps`, on any finite lattice | open |
+| 4 | The count of the labels | open |
+| 5 | The limit without a cutoff, gauge invariance, `SU(N)`, the hypercubic lattice | open |

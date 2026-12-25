@@ -1476,6 +1476,7 @@ import LGTLean.Reduction.ProductVacuum.CutAreaLaw
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
 import LGTLean.Reduction.ProductVacuum.CutExcitationNorm
 import LGTLean.Reduction.ProductVacuum.CutNorm
+import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
