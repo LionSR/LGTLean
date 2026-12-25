@@ -602,6 +602,9 @@ import LGTLean.Models.YangMills.InfiniteVolumeClassical
 import LGTLean.Models.YangMills.InfiniteVolumeCore
 import LGTLean.Models.YangMills.InfiniteVolumeDynamics
 import LGTLean.Models.YangMills.VacuumCorrelation
+import LGTLean.Models.YangMills.LoopHeights
+import LGTLean.Models.YangMills.RegisterSize
+import LGTLean.Models.YangMills.VacuumCorrelationCircuit
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Models.YangMills.InfiniteVolumeHamiltonian
 import LGTLean.Models.YangMills.InfiniteVolumeTheory
@@ -909,6 +912,7 @@ import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
+import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound

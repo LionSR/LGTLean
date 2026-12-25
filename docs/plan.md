@@ -3221,6 +3221,11 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   Hamiltonian (`Models/YangMills/VacuumCorrelation.lean`, `exists_register_vacuumCorrelation`); the
   vacuum with a cutoff of the electric energy, uniformly in the volume
   (`Reduction/ProductVacuum/HeightCutoff.lean`, `Models/YangMills/VacuumHeightCutoff.lean`)
+- [x] the same from a circuit with a number of gates polynomial in the time and in `1/ε`, with
+  explicit sizes, and with errors of the gates or of the terms of the Hamiltonian
+  (`Models/YangMills/RegisterSize.lean`, `Models/YangMills/VacuumCorrelationCircuit.lean`,
+  `exists_circuit_vacuumCorrelation`, `exists_noisy_vacuumCorrelation`); for Wilson loops without a
+  condition on the heights (`Models/YangMills/LoopHeights.lean`)
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
