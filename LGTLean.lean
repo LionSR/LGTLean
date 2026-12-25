@@ -373,10 +373,11 @@ import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
 import LGTLean.States.GroundStateMPS.BondDimension
 import LGTLean.States.GroundStateMPS.Chain
+import LGTLean.States.GroundStateMPS.ConstrainedChain
 import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
-import LGTLean.States.GroundStateMPS.Truncation
+import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF

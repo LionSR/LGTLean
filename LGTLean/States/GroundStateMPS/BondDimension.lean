@@ -26,6 +26,8 @@ The statement mentions no gauge theory; it moves to TNLean.
 * `LGT.GroundStateMPS.areaLawBondDim_le_exp` — the bound.
 * `LGT.GroundStateMPS.exists_areaLawBondDim_le` — if `q` is of the order of the logarithm of
   `x ≥ 2 N / ε`, the bond dimension is at most `x^{C log log x}`.
+* `LGT.GroundStateMPS.exists_areaLawBondDim_le_exp_log_pow` — if `q` is polynomial in `x`, it is at
+  most `exp(C log³ x)`.
 -/
 
 open TNLean.MPS.AreaLaw ManyBody
@@ -167,6 +169,52 @@ theorem exists_areaLawBondDim_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 1 ≤ K) :
             (Real.log_nonneg hy1) (by positivity)
       _ = _ := by ring
   exact (add_le_add e2 e3).trans_eq (by ring)
+
+/-- **The bond dimension for a local dimension that is polynomial in `x`.** For fixed `θ` and `K`
+there is a constant `C` such that, if `log q ≤ K log x` and `2 N / ε ≤ x`, the bond dimension is at
+most `exp(C log³ x)`. -/
+theorem exists_areaLawBondDim_le_exp_log_pow {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 0 ≤ K) :
+    ∃ C, 0 < C ∧ ∀ (N q : ℕ) (x ε : ℝ), 1 ≤ N → 1 ≤ q → 0 < ε → 3 ≤ Real.log x →
+      Real.log q ≤ K * Real.log x → 2 * (N : ℝ) / ε ≤ x → ε ≤ 1 →
+        (areaLawBondDim N q θ ε : ℝ) ≤ Real.exp (C * Real.log x ^ 3) := by
+  set K' := 1 + 2 * K with hK'
+  set c := 1 + Real.log tailPrefactorRoot with hc
+  have hlc : 0 ≤ Real.log tailPrefactorRoot := Real.log_nonneg one_le_tailPrefactorRoot
+  refine ⟨11300 * (1 + θ) * K' ^ 3 + 111 * √(1 + θ) * K' * c, by positivity,
+    fun N q x ε hN hq hε hℓ3 hqK hNx hε1 ↦ ?_⟩
+  set ℓ := Real.log x with hℓ
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hNx
+  have hlq0 : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
+  have hu : 1 + 2 * Real.log q ≤ K' * ℓ := by
+    rw [hK']
+    linarith
+  have hy1 : 1 ≤ 2 * (N : ℝ) * tailPrefactorRoot / ε := by
+    rw [one_le_div hε]
+    nlinarith [one_le_tailPrefactorRoot]
+  have hlogy : Real.log (2 * (N : ℝ) * tailPrefactorRoot / ε) ≤ c * ℓ := by
+    have h2 : 2 * (N : ℝ) * tailPrefactorRoot / ε ≤ x * tailPrefactorRoot := by
+      rw [mul_div_right_comm]
+      exact mul_le_mul_of_nonneg_right hNx tailPrefactorRoot_pos.le
+    refine (Real.log_le_log (by linarith) h2).trans ?_
+    rw [Real.log_mul hx0.ne' tailPrefactorRoot_pos.ne', hc]
+    linarith [mul_nonneg hlc (by linarith : 0 ≤ ℓ - 1)]
+  refine (areaLawBondDim_le_exp hq hθ hy1).trans (Real.exp_le_exp.2 ?_)
+  have hK0 : 0 ≤ K' := by positivity
+  have hc0 : 0 ≤ c := by positivity
+  have e1 : 11300 * (1 + θ) * (1 + 2 * Real.log q) ^ 3 ≤ 11300 * (1 + θ) * K' ^ 3 * ℓ ^ 3 := by
+    rw [mul_assoc _ (K' ^ 3), ← mul_pow]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hu 3) (by positivity)
+  have e2 : 111 * √(1 + θ) * (1 + 2 * Real.log q) *
+      Real.log (2 * (N : ℝ) * tailPrefactorRoot / ε) ≤ 111 * √(1 + θ) * K' * c * ℓ ^ 3 := by
+    calc _ ≤ 111 * √(1 + θ) * (K' * ℓ) * (c * ℓ) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hu (by positivity)) hlogy (Real.log_nonneg hy1)
+            (by positivity)
+      _ = 111 * √(1 + θ) * K' * c * ℓ ^ 2 := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) (by norm_num))
+          (by positivity)
+  rw [add_mul]
+  exact add_le_add e1 e2
 
 end GroundStateMPS
 
