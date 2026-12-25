@@ -1,6 +1,9 @@
 # The amplification for compact QED without a cutoff
 
-**Status.** The statement (Amp) below is **not proved**. That its proof goes through is an argument on paper,
+**Status.** The statement (Amp) below is **not proved**. In the form of the interface
+(`LGT.AreaLawInterface.Amplification`) it is derived in Lean from the gap and from (Amp\*) of `area_law_scan.md`:
+`LGT.CompactQED.exists_amplification`. (Amp\*) is proved for sites of one dimension only. That the proof goes through
+for sites of different dimensions is an argument on paper,
 from a reading of the formalized proof for spins (`AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` in
 TNLean, `PoissonWord/LocalConstraintProducts` in QICLean). The gap is a hypothesis. It is the third of the open
 statements listed in `area_law_2d.md` under "What is left".
@@ -42,7 +45,7 @@ Then there is `r` with `4 r ≤ n^β` such that `I^M''(X' : J) ≤ n^(-M)` for a
 |---|---|---|
 | decay of the excited part | `0 ≤ k_i ≤ 1`, `k_i Φ = 0`, the gap `γ` of `Σ k_i` | unchanged |
 | omission of distant constraints | the number of constraints at every site | `ManyBody.domainConstraintWord_omission_of_growth` |
-| truncation of the retained ones (`domainConstraintWord_truncation`) | the same | the proof counts only sites within `r` of `S₀`; to be restated |
+| truncation of the retained ones (`domainConstraintWord_truncation`) | the same | counts only sites within `r` of `S₀`: `domainConstraintWord_truncation_sites` |
 | typical projections of `X`, `S₀ ∖ X`, `S₀` | dimensions and terms near three cuts | powers of `log n`; `LGT.ProductTerms.cutLogBudget_le` |
 | continuity of the entropy | `log dim X` | `C n² log log n` against a power of `n` |
 
