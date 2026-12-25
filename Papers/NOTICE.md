@@ -129,6 +129,11 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1410.8174v1](https://arxiv.org/abs/1410.8174v1) | On the dynamics of lattice systems with unbounded on-site terms in the Hamiltonian | B. Nachtergaele, R. Sims | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2206.14736v3](https://arxiv.org/abs/2206.14736v3) | Effective light cone and digital quantum simulation of interacting bosons | T. Kuwahara, T. V. Vu, K. Saito | `boson_main_rev3.tex` | CC BY 4.0 |
 | [arXiv:2611.41799v1](https://arxiv.org/abs/2611.41799v1) | On the Lattice φ⁴ Model: Lieb–Robinson Bounds and Digital Quantum Simulation | M. Lemm, O. Siebert | `phi4_main_onsite_bcd.tex` | CC BY 4.0 |
+| [arXiv:2212.14039v4](https://arxiv.org/abs/2212.14039v4) | Hybrid quantum gap estimation algorithm using a filtered time series | Woo-Ram Lee, Ryan Scott, V. W. Scarola | `main.tex` | CC BY 4.0 |
+| [arXiv:2305.07649v2](https://arxiv.org/abs/2305.07649v2) | Probing spectral features of quantum many-body systems with quantum simulators | Jinzhao Sun, Lucia Vilchez-Estevez, Vlatko Vedral, Andrew T. Boothroyd, M. S. Kim | `arxiv_after_NC.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2406.20009v4](https://arxiv.org/abs/2406.20009v4) | Lanczos, the transfer matrix, and the signal-to-noise problem | Michael L. Wagman | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2512.21282v1](https://arxiv.org/abs/2512.21282v1) | Quantum computation of mass gap in an asymptotically free theory | Paulo F. Bedaque, Edison M. Murairi, Gautam Rupak, Valery S. Simonyan | `FuzzyTheory.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2606.03836v5](https://arxiv.org/abs/2606.03836v5) | The bulk spectral gap is certifiable from above but uncomputable from below | Xiangling Xu, Matthias Schötz, Jie Wang, Victor Magron, Igor Klep, Omar Fawzi, Marc-Olivier Renou | `manuscript_undecidable.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
