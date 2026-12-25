@@ -82,13 +82,29 @@ without the constant $\mu N/2$ of~\eqref{eq:H}. The Hamiltonian is quadratic
 in the fermions, and the computation uses the spectral projection of $h$, not
 the derivative with respect to $\mu$.
 
+The limit $N\to\infty$ at fixed $x$ and $a=m/g$, with $\mu=2\sqrt x\,a$ (line 132)
+and an error bound,
+\begin{equation}
+  \biggl|\frac{\sqrt x}{N}\Bigl\langle\sum_n(-1)^n\psi_n^\dagger\psi_n\Bigr\rangle
+    +C\,\Sigma_{\mathrm{bulk}}(a,x)\biggr|\le\frac{3C\sqrt x}{2N},
+  \qquad
+  \Sigma_{\mathrm{bulk}}(a,x)=\frac{a}{\pi\sqrt{1+a^2/x}}\,
+    \mathrm K\Bigl(\frac{1}{1+a^2/x}\Bigr),
+\end{equation}
+where $\mathrm K(u)=\int_0^{\pi/2}(1-u\sin^2\theta)^{-1/2}d\theta$. The function
+$\Sigma_{\mathrm{bulk}}$ is the one printed in \texttt{eq:freecondbulk}. For
+$x\ge a^2$ it differs from $\frac{a}{2\pi}\log x$, the divergent term of the
+source (line 172), by at most $\frac a\pi(|\log a|+3)$.
+
 Not formalized: the Jordan--Wigner transformation from~\eqref{eq:H} to the
-fermions, and the limit $N\to\infty$.
+fermions.
 
 \section{Lean declarations}
 
 \texttt{LGT.OpenChain.sum\_eigenvalues\_kinetic},
 \texttt{LGT.OpenChain.freeEnergy\_eq},
-\texttt{LGT.OpenChain.expect\_massSign}.
+\texttt{LGT.OpenChain.expect\_massSign},
+\texttt{LGT.OpenChain.abs\_expect\_massSign\_add\_le},
+\texttt{LGT.OpenChain.abs\_bulkCondensate\_sub\_log\_le}.
 
 \end{document}
