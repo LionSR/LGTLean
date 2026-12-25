@@ -74,9 +74,11 @@ theorem det_mul_det_toBlocks₁₁ (M : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) R) :
     have hφ : Function.Injective φ := IsFractionRing.injective P (FractionRing P)
     have hne : G.toBlocks₁₁.det ≠ 0 := by
       intro h0
-      have h1 := congrArg (MvPolynomial.eval fun p : (m ⊕ Fin 2) × (m ⊕ Fin 2) ↦ (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) p.1 p.2) h0
+      have h1 := congrArg (MvPolynomial.eval fun p : (m ⊕ Fin 2) × (m ⊕ Fin 2) ↦
+        (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) p.1 p.2) h0
       rw [RingHom.map_det, map_zero] at h1
-      have : (MvPolynomial.eval fun p : (m ⊕ Fin 2) × (m ⊕ Fin 2) ↦ (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) p.1 p.2).mapMatrix
+      have : (MvPolynomial.eval fun p : (m ⊕ Fin 2) × (m ⊕ Fin 2) ↦
+          (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) p.1 p.2).mapMatrix
           G.toBlocks₁₁ = 1 := by
         ext a b
         simp [G, toBlocks₁₁, mvPolynomialX, one_apply, Sum.inl.injEq]

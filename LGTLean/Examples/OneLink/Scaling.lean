@@ -8,7 +8,21 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-draft
+# Leading homogeneous parts of rational functions of `(N, q)`
+
+`LGT.OneLink.HasSymbol d f s g` says that `f(n, q)` is built from constants, `n` and
+`1 / (n + q + j)`, has degree `d`, and has the leading part `n^d g(q / n)`, where `s` is the formal
+power series of `g`. It is closed under sums and products, and
+
+* the first difference in `n` at fixed `q` has degree `d - 1` and the symbol `(d - x d/dx) s`
+  (`LGT.OneLink.HasSymbol.diff`): differences become derivatives, by algebra alone;
+* `f(n, q) / n^d → g(x)` when `n → ∞`, `q / n → x ≥ 0` (`LGT.OneLink.HasSymbol.tendsto`);
+* `s` converges to `g` on `|x| < 1` (`LGT.OneLink.HasSymbol.hasSum`), and `g` is a rational function
+  with a power of `1 + x` as denominator (`LGT.OneLink.HasSymbol.exists_rational`).
+
+`LGT.OneLink.Scales` is the same for functions of natural numbers that agree with such an `f` for
+all large `N`. Nothing here mentions a gauge theory; it belongs in QICLean once a second use fixes
+its interface.
 -/
 
 open Finset PowerSeries Filter

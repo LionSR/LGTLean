@@ -12,7 +12,24 @@ import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.FieldSimp
 
 /-!
-draft
+# The implicit function solving the planar one-link equation
+
+In the ring `ℝ⟦x⟧⟦T⟧` with the derivations `∂/∂x` (`LGT.OneLink.dx`) and `θ = T ∂/∂T`
+(`LGT.OneLink.dT`), let `K = O(T)` solve
+`K ((1 - K) + x (1 + K))² = T (1 - K²)²`, that is `T = K (1 / (1 + K) + x / (1 - K))²`
+(`LGT.OneLink.exists_param`, a contraction for the `T`-adic distance). Put
+`W = K / (1 - K)`, `w = (1 + K) / ((1 - K) + x (1 + K))`, `u = (1 - K) / ((1 - K) + x (1 + K))`.
+
+* `∂W/∂x = -2 w θW` and `∂w/∂x = -w (w + 2 θw)`, which give all `x`-derivatives of `W` in
+  Laplace's form of the Lagrange inversion (`LGT.OneLink.Param.coeff_iterate_dx_W`).
+* At `x = 0`, `w` is `z = (1 - 4 T)^{-1/2}` and `2 W = z - 1`. Hence every coefficient of `W` is a
+  product (`LGT.OneLink.Param.constantCoeff_coeff_W`, `LGT.OneLink.Param.coeff_coeff_W`).
+* `-T (2 θ + x ∂/∂x) u = x θW` and `θu = u (1 - 2 θ - x ∂/∂x) (x W)`
+  (`LGT.OneLink.Param.identities`).
+
+`LGTLean.Examples.OneLink.LimitCoeff` reads these identities as the solution of the large-`N`
+limit of the Toda equation. Nothing here mentions a gauge theory: `LGT.OneLink.mapCoeffDer` and
+`LGT.OneLink.exists_fixedPoint` belong in QICLean once a second use fixes their interface.
 -/
 
 open Finset PowerSeries
@@ -424,6 +441,8 @@ theorem coeff_coeff_W (n m : ℕ) :
 
 /-! ### The two differential identities -/
 
+/-- The two identities behind the limiting recursion: with `G` the generating function of
+`LGT.OneLink.limitSeries`, they say `θ² G = T u` and `θ (∂²G/∂N²) = θu / u`. -/
 theorem identities : -(X * (2 * dT P.u + xx * dx P.u)) = xx * dT P.W ∧
     dT P.u = P.u * (xx * P.W - 2 * dT (xx * P.W) - xx * dx (xx * P.W)) := by
   have h1 := der_inv dT P.hp

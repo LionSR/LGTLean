@@ -7,7 +7,30 @@ import LGTLean.Examples.OneLink.Defs
 import LGTLean.Examples.OneLink.Scaling
 
 /-!
-draft
+# The large-`N` limit of the charge-`q` part of the `SU(N)` one-link integral
+
+Borisenko, Chelnokov and Voloshyn conjecture (arXiv:2008.00773, equation `Hfunct_res`, and the
+Summary) that
+`H_N(h, q) = exp[N² (h² / 4 - P(x))]`, `x = q / N`, "gives an exact representation for the function
+`H_N(h, |q|)` to all orders in `h` in the large `N` limit", with `P(x)` given by equation `Px_def`.
+
+**The reading proved here.** `log H_N(h, q)` is a formal power series in `h`. For every `j`, the
+coefficient of `h^j` in `N⁻² log H_N(h, q)` converges to the coefficient of `h^j` in
+`h² / 4 - P(x)`, whenever `N → ∞` and `q / N → x` with `0 ≤ x < 1`
+(`LGT.OneLink.tendsto_coeff_log_seriesH`). For `x ≥ 1` the series `Px_def` in `x` is not available; the limit still exists for every `x ≥ 0` and is
+the rational function of `x` that the series sums to for `x < 1`
+(`LGT.OneLink.exists_tendsto_coeff_log_seriesH`).
+
+Not proved: anything uniform in the order of `h`, that is a limit of the function `H_N(h, q)` at a
+fixed real `h ≠ 0`. The displayed equation is not an identity at finite `N`: the corrections to the
+coefficients of `N⁻² log H_N` are of relative order `N⁻²`.
+
+**The proof.** The Toda equation `LGT.OneLink.seriesHt_toda` determines the coefficient of `t^{k+1}`
+in `log H_N`, `t = (N h / 2)²`, from the second differences in `N` of the lower ones
+(`LGT.OneLink.logCoeff_succ`, `LGT.OneLink.coeff_secondRatio`). By induction each is a rational
+function of `(N, q)` of degree `-2k` whose leading part solves the limiting recursion
+(`LGT.OneLink.scales_logCoeff`), and the coefficients of `h² / 4 - P(x)` solve the same recursion
+(`LGT.OneLink.exists_limitSeries_rec`).
 -/
 
 open Finset PowerSeries Filter
@@ -228,6 +251,16 @@ theorem coeff_exponent {x y : ℝ} {k : ℕ}
     ring
   · have h5 : 2 * (k + 1) ≠ 2 := by omega
     simp [limitSeries, hk.ne']
+
+/-- The series in `x` that defines `P(x)` at each order in `h` converges for `|x| < 1`, so that
+`LGT.OneLink.seriesP` is a genuine sum there. -/
+theorem summable_seriesP {x : ℝ} (hx : |x| < 1) (k : ℕ) :
+    Summable fun m : ℕ ↦ x ^ (m + 1) * (-1) ^ (m + 1 + 1) * (omega k (m + 1) / ((k : ℝ) + 1)) := by
+  obtain ⟨P, r, hP, -⟩ := Scales.exists_tendsto.{0} (scales_logCoeff k)
+  refine ((summable_nat_add_iff 1).mpr (hP x hx).summable).neg.congr fun m ↦ ?_
+  simp only [limitSeries, coeff_mk, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+  push_cast
+  ring
 
 /-- The limit exists for every `x ≥ 0`, and is a rational function of `x` with a power of `1 + x`
 as denominator; for `|x| < 1` it is the coefficient of `h² / 4 - P(x)`. The series `Px_def` in

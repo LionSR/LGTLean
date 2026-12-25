@@ -6,7 +6,18 @@ Authors: LGTLean contributors
 import LGTLean.Examples.OneLink.ClosedForm
 
 /-!
-draft
+# The coefficients of `h² / 4 - P(x)` solve the limiting recursion
+
+Equation `Px_def` of arXiv:2008.00773 is
+`P(x) = Σ_{m ≥ 1} x^m (-1)^{m+1} Σ_{k ≥ 0} (h/2)^{2k+2} Ω(k, m) / (k + 1)`, with `Ω` a quotient of
+Gamma functions (`LGT.OneLink.omega`). For `n = k + 1` let `LGT.OneLink.limitSeries n` be the
+coefficient of `(h/2)^{2n}` in `h² / 4 - P(x)`, a formal power series `G_n(x)`.
+
+Let `G = Σ_n N^{2 - 2n} t^n G_n(q / N)`. `LGT.OneLink.exists_limitSeries_rec` proves, coefficient by
+coefficient, that `(t ∂_t)² G = N / (N + q) · t · exp(∂_N² G)`: the Toda equation
+`LGT.OneLink.seriesHt_toda` with the second difference in `N` replaced by the second derivative.
+On a homogeneous function `N^d s(q / N)` the derivative `∂_N` is `d - x d/dx`
+(`LGT.OneLink.eulerD`).
 -/
 
 open Finset PowerSeries

@@ -1638,6 +1638,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`IsDivergenceFree.eq_zero_of_flow_eq_zero`); the identification of `μ_k(H_KS)` with the
   spectrum of the closure stays out of scope
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
+- [x] The `SU(N)` one-link integral at large `N` (2008.00773 `Hfunct_res`): the Toda equation in
+  `N` and the convergence of every coefficient in `h` (`Examples/OneLink/`,
+  `LGT.OneLink.tendsto_coeff_log_seriesH`; record in `docs/conjectures/sun_one_link_large_n.md`);
+  fixed real `h` is open
 
 Notes for whoever continues:
 

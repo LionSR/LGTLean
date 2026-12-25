@@ -150,4 +150,5 @@ if __name__ == "__main__":
             lim = limit_coeff(n, x)
             for N in (20, 200, 2000):
                 v = log_coeffs(N, int(x * N), 8)[n] * Fr(N) ** (2 * n - 2)
-                print(f"x={x} n={n} N={N:5d} limit {float(lim):+.6e} difference {float(v - lim):+.3e}")
+                print(f"x={x} n={n} N={N:5d} limit {float(lim):+.6e} "
+                      f"difference {float(v - lim):+.3e}")
