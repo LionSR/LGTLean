@@ -1,0 +1,89 @@
+# Simulating local physics of the untruncated theory in infinite volume
+
+**The target.** A quantum computer simulates local physics of the untruncated nonabelian gauge
+theory in infinite volume with resources that depend on the time and the accuracy only.
+
+Tong, Albert, McClean, Preskill and Su bound the cutoff for the whole state, which grows with the
+number of variables, and ask what is needed for local observables (arXiv:2110.06942,
+`main_quantum.tex`, line 486).
+
+## What is proved in Lean
+
+For the pure gauge theory on `ℤ^d` with a compact group `G`, a continuous unitary representation
+`D : G → U(n)` that defines the link variable, and
+`H = Σ_x a_x E_x² + Σ_p (β_p tr U_p + β̄_p tr U_p†)`, with the full link spaces `L²(G)` and
+couplings `|β_p| ≤ B` of any size
+(`LGTLean/Models/YangMills/InfiniteLatticeRegister.lean`, namespace
+`LGT.YangMills.IsRepresentationBasis`). Every compact group has the basis of the link space that the
+statements use (`exists_isRepresentationBasis`). The gauge groups `SU(N)` and `U(N)` in the
+defining representation are included.
+
+| Statement | Declaration |
+|---|---|
+| The dynamics `τ_t(X) = lim_Λ e^{itH_Λ} X e^{-itH_Λ}` exists in the norm on the quasi-local operators, at every coupling | `tendsto_infiniteDynamics` |
+| The matrix elements of `τ_t(X)`, `X` a local observable, are those of a finite matrix up to `ε`: the links in a ball of radius `R`, each with `E² ≤ C M²` | `norm_inner_infiniteDynamics_sub_matrix_le` with `δ = 0` |
+| The same for a circuit of `N` steps, one gate for a link and one for a plaquette | `norm_inner_infiniteDynamics_sub_circuit_le`, `card_gates_le` |
+| `R`, `M` and `N` depend on `T`, `ε`, the bounds of the couplings, the size of the support of `X` and the height of the initial states only | `exists_register_circuit` |
+| Errors of size `δ` in every term of the simulator give at most `2T (2d-1) d (2R+1)^d δ` | `norm_inner_infiniteDynamics_sub_noisy_le` |
+
+With `χ = 4 n (d-1) B`, an observable at distance at most `r`, and initial states of height `k`, the
+sizes are explicit:
+
+- `R = O(χT + r + log(1 + T/ε))`, and the ball has at most `d (2R+1)^d` links;
+- `M = k + m`, `m = O(χT + log(R^d/ε))`;
+- `N = O(T² (R^d (A C M² + χ))² / ε)` steps of the first-order formula, `|a_x| ≤ A`, with at most
+  `2d - 1` gates for each link.
+
+The electric couplings do not enter `R` and `M`. The proof has two parts. The electric energies are
+on-site terms, so they do not enter the Lieb–Robinson bound, and the magnetic terms are bounded by
+`2 n B`. The entries of the link variable raise `⌈√(E²/C)⌉` by at most one, for every compact group
+(`LGTLean/Realization/CasimirCutoff.lean`), so the leakage above the cutoff is at most a term of the
+exponential series. The general statement, for any sites with arbitrary on-site energies and a
+potential of finite range that raises a height by at most one, is in
+`LGTLean/Net/FiniteRangeRegister.lean` and `LGTLean/Net/RegisterCircuit.lean`.
+
+For theories with fermions the statements are on finite lattices, with constants that do not depend
+on the volume: `U(1)` (`LGTLean/Models/FluxMatter/LightConeSimulation.lean`) and `SU(2)`
+(`LGTLean/Models/SU2Lattice/LightConeSimulation.lean`), with product formulas of any order and with
+unbounded observables such as the electric energy.
+
+## What is not proved
+
+- **Matter in infinite volume.** The Jordan–Wigner representation depends on an order of the
+  vertices, and the net of even operators on an infinite lattice is not constructed here. By
+  Grundling and Rudolph (below) the dynamics exists; the register is only expected.
+- **Matter with a general compact group**, on finite lattices.
+- **Elementary gates.** A gate is `e^{-iτh}` for a term `h` on one link or on the four links of a
+  plaquette, with finite link spaces. Its synthesis from one- and two-qubit gates, and an explicit
+  number of qubits, are not treated. The dimension of a link space with `E² ≤ C M²` is finite
+  (`finite_linkHeight_le`), and no formula for it is proved.
+- **State preparation, and other states.** The initial states are vectors of the register, extended
+  by a fixed configuration of the representation basis outside. They have a bounded electric
+  energy on every link of the ball. The interacting vacuum is not of this form.
+- **Gauge invariance** of the initial states is not assumed, and the circuit is not claimed to
+  preserve it exactly.
+- **Optimal numbers of steps.** The bound of `N` uses the norms of all terms.
+- **The continuum limit.** The lattice spacing is fixed, and the bounds are not uniform in it.
+
+## What is known
+
+Searches of the web in December 2026, for volume-independent truncation in lattice gauge theory, for
+work that follows arXiv:2110.06942, for the simulation of lattice bosons, and for the infinite-volume
+dynamics of Hamiltonian lattice gauge theory, found the following.
+
+- **The dynamics in infinite volume is known.** Grundling and Rudolph, arXiv:1512.06319, Theorem
+  `GlobDynExist`, prove the norm limit of the local dynamics of Hamiltonian lattice QCD on `ℤ³`, with
+  a connected compact gauge group. Nachtergaele and Sims, arXiv:1410.8174, Theorem `thm:existbd`,
+  prove it for arbitrary on-site Hamiltonians and decaying bounded interactions, which covers the
+  pure gauge theory. The Lean statement is a formalization of a known type of result; the first
+  source has fermions, which are not included here.
+- **Truncation.** arXiv:2110.06942 bounds the error of the whole state. Its leakage bound is the one
+  used here for the links of the ball.
+- **Bosons.** Kuwahara, Vu and Saito, arXiv:2206.14736, treat Bose–Hubbard models. Lemm and Siebert,
+  arXiv:2611.41799, treat the lattice `φ⁴` model: they approximate the evolved local observable by one
+  on `R ≥ C(1 + |t|)` sites with an error independent of the volume, on states of bounded energy
+  (Theorem `thm:main`); the interactions there are unbounded, which is harder than the case here.
+- The searches found no bound on the truncation of the links of a nonabelian gauge theory, for local
+  observables, that is independent of the volume or holds in infinite volume. This says only what
+  these searches returned. Each of the two parts of the proof is known, and their combination may be
+  regarded as known to experts.
