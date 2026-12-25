@@ -2898,6 +2898,9 @@ Stage 16, started:
 - [x] a static charge that is invisible on the two halves of an annulus forces the expectation value of every
   dressed open 't Hooft line to vanish, for a compact matrix group without a cutoff
   (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, `docs/conjectures/gap_and_confinement.md`)
+- [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
+  cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
+  moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
