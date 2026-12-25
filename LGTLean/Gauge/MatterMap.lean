@@ -23,12 +23,12 @@ Two operations on the structure of a matter site.
   `θ_g ↦ χ(g) θ_g`, changes no conjugation, so the multiplets transform as before
   (`LGT.Matter.twist`). The staggered fermions of arXiv:1607.08121 carry such a twist,
   `θ_g = e^{iφ_a Q_a} det(D(g⁻¹))^N` with `N = 0` on the even vertices and `N = 1` on the odd ones
-  (lines 188–205).
+  (lines 189–205).
 
 The sum `Σ_a ψ†_a ψ_a` is invariant under the gauge action of every matter site
 (`LGT.Matter.dotProduct_ψdag_ψ_mem_invariants`): the factors `D(g)` and `D(g⁻¹)` cancel. It is the
 number operator of a fermion site of any number of colours, the mass term `ψ†(x) ψ(x)` of
-arXiv:1607.08121, line 404.
+arXiv:1607.08121, line 407.
 
 ## Main definitions
 
@@ -54,13 +54,6 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
   {D : G →* Matrix n n 𝕜} {A B : Type*} [Ring A] [Algebra 𝕜 A] [Ring B] [Algebra 𝕜 B]
 
 /-! ### Transport -/
-
-/-- The image under an algebra homomorphism of a matrix of scalars, lifted to `A`, is the matrix
-lifted to `B`. -/
-theorem mapMatrix_liftMatrix (φ : A →ₐ[𝕜] B) (M : Matrix n n 𝕜) :
-    φ.mapMatrix (liftMatrix A M) = liftMatrix B M := by
-  ext i j
-  simp [liftMatrix_apply]
 
 /-- **A matter site transported along an algebra homomorphism** `φ`: the gauge action and the
 multiplets are followed by `φ`. Source: arXiv:1409.3085v2, lines 148–153. -/
@@ -93,10 +86,6 @@ theorem map_ψ (φ : A →ₐ[𝕜] B) (m : Matter D A) (a : n) : (m.map φ).ψ 
 theorem map_ψdag (φ : A →ₐ[𝕜] B) (m : Matter D A) (a : n) : (m.map φ).ψdag a = φ (m.ψdag a) :=
   rfl
 
-theorem map_charge (φ : A →ₐ[𝕜] B) (m : Matter D A) (g : G) :
-    ((m.map φ).charge g : B) = φ (m.charge g) :=
-  rfl
-
 /-- The image of a gauge-invariant operator is gauge invariant. -/
 theorem map_mem_invariants (φ : A →ₐ[𝕜] B) (m : Matter D A) {a : A} (ha : a ∈ m.invariants) :
     φ a ∈ (m.map φ).invariants :=
@@ -118,10 +107,6 @@ def comap {H : Type*} [Group H] (f : H →* G) (m : Matter D A) : Matter (D.comp
     rw [map_inv]
     exact m.charge_ψ (f h)
 
-theorem comap_charge {H : Type*} [Group H] (f : H →* G) (m : Matter D A) (h : H) :
-    (m.comap f).charge h = m.charge (f h) :=
-  rfl
-
 /-! ### Twist by a character -/
 
 /-- Conjugation by a unit is unchanged when the unit is multiplied by a scalar. -/
@@ -133,7 +118,7 @@ theorem conjAlgEquiv_map_algebraMap_mul (c : 𝕜ˣ) (u : Aˣ) (x : A) :
     mul_smul_comm, smul_smul, Units.mul_inv, one_smul]
 
 /-- **The gauge action multiplied by a character** `χ`: `θ_g ↦ χ(g) θ_g`. The scalars `χ(g)` are
-central, so the multiplets transform as before. Source: arXiv:1607.08121, lines 188–205. -/
+central, so the multiplets transform as before. Source: arXiv:1607.08121, lines 189–205. -/
 def twist (m : Matter D A) (χ : G →* 𝕜ˣ) : Matter D A where
   charge :=
     { toFun := fun g ↦ Units.map (algebraMap 𝕜 A : 𝕜 →* A) (χ g) * m.charge g
@@ -171,7 +156,7 @@ theorem mem_twist_invariants (m : Matter D A) (χ : G →* 𝕜ˣ) {a : A} (ha :
 
 /-- **`Σ_a ψ†_a ψ_a` is gauge invariant** at every matter site: under the gauge action the
 factors `D(g)` of `ψ†` and `D(g⁻¹)` of `ψ` cancel. For fermions it is the number operator, the
-mass term of arXiv:1607.08121, lines 400–405. -/
+mass term of arXiv:1607.08121, line 374. -/
 theorem dotProduct_ψdag_ψ_mem_invariants (m : Matter D A) : m.ψdag ⬝ᵥ m.ψ ∈ m.invariants := by
   refine (mem_invariants_iff _).mpr fun g ↦ commute_of_conjAlgEquiv_apply_eq (𝕜 := 𝕜) ?_
   have h1 : conjAlgEquiv 𝕜 (m.charge g) (m.ψdag ⬝ᵥ m.ψ) =

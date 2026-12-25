@@ -20,14 +20,14 @@ the first and on the second index.
 This file proves, for arbitrary block generators `t_J`, the statements of the source about them
 that hold block by block:
 
-* the commutation relations (`algebra`, arXiv:1409.3085v2, lines 111–122): the brackets of left
+* the commutation relations (`algebra`, arXiv:1409.3085v2, lines 113–120): the brackets of left
   generators and of right generators are the left and right generators of the brackets
   (`LGT.RepBasis.leftGen_mul_sub`, `LGT.RepBasis.rightGen_mul_sub`), and left and right
   generators commute (`LGT.RepBasis.commute_leftGen_rightGen`);
 * the Casimir (arXiv:1409.3085v2, line 416): if `Σ_a t_{a,J}² = c_J` on every block, then
   `Σ_a L_a² = Σ_a R_a² = Σ_J c_J Π_J`, the function `c` of the representation
   (`LGT.RepBasis.sum_leftGen_mul_self`, `LGT.RepBasis.sum_rightGen_mul_self`);
-* the relations with the link variable (`generators`, arXiv:1409.3085v2, lines 123–129):
+* the relations with the link variable (`generators`, arXiv:1409.3085v2, lines 122–128):
   `[L, U_{mm'}] = -Σ_k τ_{mk} U_{km'}` and `[R, U_{mm'}] = Σ_k U_{mk} τ_{km'}`, where `τ` is the
   generator of the representation of the link variable, as soon as the intertwiners of the
   coupling are infinitesimally covariant (`LGT.RepBasis.Coupling.IsGenCovariant`,
@@ -135,7 +135,7 @@ theorem electric_mul_blockOp_mul_blockProj (f : ι → ℂ) (nbr : ι → Finset
     electric f * blockOp nbr a b * blockProj d J₀ =
       f K₀ • (blockOp nbr a b * blockProj d J₀) := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, DFinsupp.smul_apply, electric_apply,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, DFinsupp.smul_apply, electric_apply,
     blockProj_single]
   by_cases hJ : J = J₀
   · subst hJ
@@ -198,7 +198,7 @@ omit [DecidableEq ι] in
 theorem leftGen_mul_sub (t s : ∀ J, Matrix (d J) (d J) ℂ) :
     leftGen t * leftGen s - leftGen s * leftGen t = leftGen fun J ↦ t J * s J - s J * t J := by
   refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, leftGen_apply,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, leftGen_apply,
     Matrix.transpose_sub, Matrix.transpose_mul]
   simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.sub_mul, ← Matrix.mul_assoc]
   abel
@@ -209,7 +209,7 @@ omit [DecidableEq ι] in
 theorem rightGen_mul_sub (t s : ∀ J, Matrix (d J) (d J) ℂ) :
     rightGen t * rightGen s - rightGen s * rightGen t = rightGen fun J ↦ t J * s J - s J * t J := by
   refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, rightGen_apply,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, rightGen_apply,
     Matrix.transpose_sub, Matrix.transpose_mul, Matrix.mul_sub, Matrix.mul_assoc]
 
 omit [DecidableEq ι] in
@@ -245,7 +245,7 @@ theorem sum_leftGen_mul_self {κ : Type*} [Fintype κ] (t : κ → ∀ J, Matrix
   have h' : ∑ a, (t a J)ᵀ * (t a J)ᵀ = c J • 1 := by
     rw [← Matrix.transpose_one, ← Matrix.transpose_smul, ← h J, Matrix.transpose_sum]
     simp [Matrix.transpose_mul]
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, DFinsupp.finsetSum_apply, leftGen_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, DFinsupp.finsetSum_apply, leftGen_apply,
     electric_apply, Matrix.neg_mul, Matrix.mul_neg, neg_neg, ← Matrix.mul_assoc, ← Matrix.sum_mul,
     h', Matrix.smul_mul, Matrix.one_mul]
 
@@ -259,7 +259,7 @@ theorem sum_rightGen_mul_self {κ : Type*} [Fintype κ] (t : κ → ∀ J, Matri
   have h' : ∑ a, (t a J)ᵀ * (t a J)ᵀ = c J • 1 := by
     rw [← Matrix.transpose_one, ← Matrix.transpose_smul, ← h J, Matrix.transpose_sum]
     simp [Matrix.transpose_mul]
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, DFinsupp.finsetSum_apply, rightGen_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, DFinsupp.finsetSum_apply, rightGen_apply,
     electric_apply, Matrix.mul_assoc, ← Matrix.mul_sum, h', Matrix.mul_smul, Matrix.mul_one]
 
 /-! ### The generators and the link variable -/
@@ -270,7 +270,7 @@ theorem leftGen_mul_blockOp_sub (t : ∀ J, Matrix (d J) (d J) ℂ) (nbr : ι �
     (h : ∀ J K, (t K)ᵀ * a J K - a J K * (t J)ᵀ = a' J K) :
     leftGen t * blockOp nbr a b - blockOp nbr a b * leftGen t = -blockOp nbr a' b := by
   refine ext_single fun J X K ↦ ?_
-  simp only [LinearMap.sub_apply, LinearMap.neg_apply, Module.End.mul_apply, DFinsupp.sub_apply,
+  simp only [LinearMap.sub_apply, LinearMap.neg_apply, mul_apply_eq_comp, DFinsupp.sub_apply,
     DFinsupp.neg_apply, leftGen_single, leftGen_apply, blockOp_single_apply]
   split_ifs
   · rw [← h]
@@ -284,7 +284,7 @@ theorem rightGen_mul_blockOp_sub (t : ∀ J, Matrix (d J) (d J) ℂ) (nbr : ι �
     (h : ∀ J K, b J K * (t K)ᵀ - (t J)ᵀ * b J K = b' J K) :
     rightGen t * blockOp nbr a b - blockOp nbr a b * rightGen t = blockOp nbr a b' := by
   refine ext_single fun J X K ↦ ?_
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, DFinsupp.sub_apply, rightGen_single,
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, DFinsupp.sub_apply, rightGen_single,
     rightGen_apply, blockOp_single_apply]
   split_ifs
   · rw [← h]
@@ -312,14 +312,14 @@ namespace IsGenCovariant
 variable {C : Coupling D Dj} {t : ∀ J, Matrix (d J) (d J) ℂ} {τ : Matrix n n ℂ}
 
 /-- **`[L, U_{mm'}] = -Σ_k τ_{mk} U_{km'}`**, the relation of the left generator with the link
-variable. Source: arXiv:1409.3085v2, `generators`, lines 123–129, and lines 553–554. -/
+variable. Source: arXiv:1409.3085v2, `generators`, lines 122–128, and lines 553–554. -/
 theorem leftGen_comm_U (h : C.IsGenCovariant t τ) (m m' : n) :
     leftGen t * C.U m m' - C.U m m' * leftGen t = -∑ k, τ m k • C.U k m' := by
   rw [U, leftGen_mul_blockOp_sub t C.nbr _ fun J K ↦ h.φ_eq m J K]
   simp only [U, sum_smul_blockOp_left]
 
 /-- **`[R, U_{mm'}] = Σ_k U_{mk} τ_{km'}`**, the relation of the right generator with the link
-variable. Source: arXiv:1409.3085v2, `generators`, lines 123–129, and lines 553–554. -/
+variable. Source: arXiv:1409.3085v2, `generators`, lines 122–128, and lines 553–554. -/
 theorem rightGen_comm_U (h : C.IsGenCovariant t τ) (m m' : n) :
     rightGen t * C.U m m' - C.U m m' * rightGen t = ∑ k, τ k m' • C.U m k := by
   rw [U, rightGen_mul_blockOp_sub t C.nbr _ fun J K ↦ h.ψ_eq m' J K]

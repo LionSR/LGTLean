@@ -1,0 +1,481 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.PEPS.PlaquetteExpansion
+import LGTLean.Examples.PEPS.SourceStateSU2
+import LGTLean.States.PEPS.Fermionic.SquareTorusPaths
+
+/-!
+# The first correction of the `SU(2)` state is `z⁴/4` times the sum of the plaquettes
+
+Zohar, Wahl, Burrello and Cirac take the state of
+`LGT.FermionicPEPS.SU2.staggeredState` on a square lattice with the rotation-invariant matrix
+`T(t, x, z)` at every vertex. For `t = x = 0` they expand it in `z` around one plaquette `P`, as
+`|Ω⟩ + (z⁴/4) |W⟩ + (z⁴/4) |W†⟩ + …`, without a derivation. For `SU(2)` the two corrections are the
+same vector (`LGT.PlaquetteExpansion.wilsonLoop_reverse`), so the coefficient of `|W⟩` would be
+`z⁴/2`. This file computes it on the torus `L × L`, `L ≥ 3`, with a staggering of the vertices, that
+is, on the lattice of the source with `L` even: the state in the background field `𝒢` is
+`a_𝒢(z) |Ω⟩` with
+
+`a_𝒢(z) = 1 + (z⁴/4) Σ_P tr 𝒢(P) + O(z⁵)`,
+
+uniformly in `𝒢`. Every plaquette occurs once, with the coefficient `z⁴/4`, so the printed second
+term is to be omitted.
+
+The amplitude satisfies `a_𝒢(z)² = det(1 + z σ† d)`. The matrix `σ† d` leads from a leg of a vertex
+over the link to the neighbour and there around a corner. Its closed paths with fewer than four
+corners vanish, and those with four corners are the plaquettes in both orientations, each with the
+trace `-tr 𝒢(P) / 4`.
+
+Source: Zohar, Wahl, Burrello and Cirac, arXiv:1607.08115, `SU2PEPS.tex`, lines 533–560 and
+1543–1582.
+
+## Main definitions
+
+* `LGT.PlaquetteExpansion.torusState` — the state on the torus.
+
+## Main results
+
+* `LGT.PlaquetteExpansion.torusState_projectedState` — the state is a polynomial times the vacuum.
+* `LGT.PlaquetteExpansion.exists_norm_projectedState_sub_le` — the first correction.
+-/
+
+open Matrix Polynomial
+
+noncomputable section
+
+namespace LGT
+
+namespace PlaquetteExpansion
+
+open FermionFock FermionicPEPS FermionicPEPS.SU2 FermionicPEPS.GaugedSU2 SU2Half SU2Irreps
+  SquareTorus
+
+variable {L : ℕ}
+
+variable [NeZero L] {even : ZMod L × ZMod L → Prop} [DecidablePred even]
+
+/-- **The state of the source on the torus**, with the singlets on the links. Source:
+arXiv:1607.08115, lines 283–311 and 549–560. -/
+def torusState (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e))
+    (η t x z : ℂ) :
+    Staggered (squareTorus L) even doublet fun _ : (ZMod L × ZMod L) × Bool ↦ doublet :=
+  sourceState Prod.snd hbip η t x z
+
+/-! ### The matrices of the vertices and of the bonds between the legs -/
+
+/-- The position of a virtual leg in the list `ψ, l, d, r, u`. -/
+private def pos (P : TorusLeg) : Fin 5 :=
+  if P.2 then (if P.1 then 4 else 3) else if P.1 then 2 else 1
+
+/-- The corner from the leg `P` to the leg `Q` of a vertex. -/
+private def corner (P Q : TorusLeg) : Matrix (Fin 2) (Fin 2) ℂ :=
+  if P.2 then
+    if Q.2 then -(sourceMatrix 1 0 0 1 (pos P) (pos Q)) • ε
+    else sourceMatrix 1 0 0 1 (pos P) (pos Q) • 1
+  else if Q.2 then sourceMatrix 1 0 0 1 (pos P) (pos Q) • 1
+  else sourceMatrix 1 0 0 1 (pos P) (pos Q) • ε
+
+/-- The matrix of all vertices for `t = x = 0` and `z = 1`. -/
+private def cornerMatrix (L : ℕ) [NeZero L] (η : ℂ) :
+    Matrix (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2) (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2)
+      fun _ ↦ Fin 2) (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2)
+      (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2) fun _ ↦ Fin 2) ℂ :=
+  (blockDiagonal' (vertexMatrix (Λ := squareTorus L) fun v ↦
+    (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v))).submatrix
+      (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
+        (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
+
+private theorem vertexMatrix_apply (η : ℂ) (v y y' : ZMod L × ZMod L) (Q Q' : TorusLeg)
+    (i j : Fin 2) (h h') :
+    (vertexMatrix (Λ := squareTorus L) (fun v ↦
+        (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v -
+          (vertexMatrix (Λ := squareTorus L) (fun v ↦
+        (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v)ᵀ)
+      ⟨.inr (torusLegMode ((y, Q), i)), h⟩ ⟨.inr (torusLegMode ((y', Q'), j)), h'⟩ =
+        corner Q Q' i j := by
+  refine (fiducialMatrix_sub_transpose_apply
+    ((isLegForm_sourceMatrix η 0 0 1).isSchurForm Prod.snd v) _ _ _ _).trans ?_
+  obtain ⟨_ | _, _ | _⟩ := Q <;> obtain ⟨_ | _, _ | _⟩ := Q' <;>
+    simp [torusLegMode, legIndex, corner, pos, sourceMatrix] <;> rfl
+
+/-- The matter is not coupled for `t = 0`. -/
+private theorem cornerMatrix_inl (η : ℂ) (i : Σ _ : ZMod L × ZMod L, Fin 2) (j) :
+    (cornerMatrix L η - (cornerMatrix L η)ᵀ) (.inl i) j = 0 := by
+  rw [cornerMatrix, vertexBlocks_sub_transpose, blockDiagonal'_vertexEquiv]
+  split_ifs with h
+  · refine (fiducialMatrix_sub_transpose_apply
+      ((isLegForm_sourceMatrix η 0 0 1).isSchurForm Prod.snd _) _ _ _ _).trans ?_
+    rcases j with j | ⟨⟨j, _ | _⟩, _⟩ | ⟨⟨j, _ | _⟩, _⟩ <;>
+      simp [legIndex, sourceMatrix]
+  · rfl
+
+/-! ### The bonds in a background field -/
+
+/-- The matrix by which the group element of a link enters the bond. -/
+private def linkFactor (even : ZMod L × ZMod L → Prop) [DecidablePred even]
+    (g : (ZMod L × ZMod L) × Bool → SU2) (e : (ZMod L × ZMod L) × Bool) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
+  (stagger (¬even ((squareTorus L).src e)) doublet (g e)⁻¹)ᴴ
+
+/-- The matrix of all bonds in the background field `g`. -/
+private def bondMatrix (even : ZMod L × ZMod L → Prop) [DecidablePred even]
+    (g : (ZMod L × ZMod L) × Bool → SU2) :
+    Matrix (TorusVirtualMode L (Fin 2)) (TorusVirtualMode L (Fin 2)) ℂ :=
+  (blockDiagonal' (gaugedBond (s := fun _ ↦ Fin 2)
+    (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet) (fun _ ↦ singletBond 1) g)).submatrix
+      (linkEquiv _ _).symm (linkEquiv _ _).symm
+
+omit [NeZero L] in
+private theorem gaugedBond_sub_transpose (g : (ZMod L × ZMod L) × Bool → SU2)
+    (e : (ZMod L × ZMod L) × Bool) :
+    gaugedBond (s := fun _ ↦ Fin 2) (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet)
+        (fun _ ↦ singletBond 1) g e -
+      (gaugedBond (s := fun _ ↦ Fin 2) (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet)
+        (fun _ ↦ singletBond 1) g e)ᵀ =
+      fromBlocks 0 (linkFactor even g e * ε) (-(linkFactor even g e * ε)ᵀ) 0 := by
+  have h : ∀ A B : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℂ,
+      A * B * Aᵀ - (A * B * Aᵀ)ᵀ = A * (B - Bᵀ) * Aᵀ := fun A B ↦ by
+    rw [transpose_mul, transpose_mul, transpose_transpose, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_assoc A Bᵀ]
+  rw [gaugedBond, h, singletBond_sub_transpose, one_smul, fromBlocks_transpose,
+    fromBlocks_multiply, fromBlocks_multiply]
+  simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, transpose_zero, transpose_one,
+    Matrix.mul_one, Matrix.one_mul]
+  have hε : εᵀ = -ε := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ε]
+  rw [transpose_mul, hε, Matrix.neg_mul, neg_neg]
+  rfl
+
+/-! ### Closed paths -/
+
+/-- The step along a leg followed by a corner. -/
+private def turn (even : ZMod L × ZMod L → Prop) [DecidablePred even]
+    (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (P Q : TorusLeg) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
+  legBond (fun e ↦ linkFactor even g e * ε) x P * corner P.opp Q
+
+omit [NeZero L] in
+private theorem turn_eq_zero (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L)
+    (P Q : TorusLeg) (h : Q.1 = P.1) : turn even g x P Q = 0 := by
+  obtain ⟨_ | _, _ | _⟩ := P <;> obtain ⟨_ | _, _ | _⟩ := Q <;>
+    simp_all [turn, corner, TorusLeg.opp, pos, sourceMatrix]
+
+private theorem trace_pow (η : ℂ) (g : (ZMod L × ZMod L) × Bool → SU2) (k : ℕ) :
+    (((bondMatrix even g - (bondMatrix even g)ᵀ)ᴴ *
+      (cornerMatrix L η - (cornerMatrix L η)ᵀ).toBlocks₂₂) ^ k).trace =
+      (hopMatrix (turn even g) ^ k).trace :=
+  trace_pow_eq_trace_hopMatrix (K := fun _ ↦ corner)
+    (fun v Q Q' i j h h' ↦ vertexMatrix_apply η v v v Q Q' i j h h') (gaugedBond_sub_transpose g) k
+
+/-! ### The plaquettes -/
+
+private theorem ε_mul_ε : ε * ε = -1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ε, Matrix.mul_apply, Fin.sum_univ_two]
+
+private theorem ε_mul_ε_mul (A : Matrix (Fin 2) (Fin 2) ℂ) : ε * (ε * A) = -A := by
+  rw [← Matrix.mul_assoc, ε_mul_ε, Matrix.neg_mul, Matrix.one_mul]
+
+private theorem conjTranspose_ε : εᴴ = -ε := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ε]
+
+/-- The inverse of an element of `SU(2)` is `-ε gᵀ ε`. -/
+private theorem doublet_inv_transpose (g : SU2) : (doublet g⁻¹)ᵀ = -(ε * doublet g * ε) := by
+  have h1 : doublet g * doublet g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
+  have h2 : doublet g * ε * (doublet g)ᵀ = ε := by
+    rw [mul_ε_mul_transpose, show (doublet g).det = 1 from g.property.2, one_smul]
+  have h3 : (doublet g)ᵀ * (doublet g⁻¹)ᵀ = 1 := by
+    rw [← transpose_mul, ← map_mul, inv_mul_cancel, map_one, transpose_one]
+  have h4 : ε * (doublet g⁻¹)ᵀ = doublet g * ε := by
+    calc ε * (doublet g⁻¹)ᵀ = doublet g * ε * ((doublet g)ᵀ * (doublet g⁻¹)ᵀ) := by
+          rw [← Matrix.mul_assoc, h2]
+      _ = _ := by rw [h3, Matrix.mul_one]
+  rw [Matrix.mul_assoc, ← h4, ε_mul_ε_mul, neg_neg]
+
+private theorem conjTranspose_doublet (g : SU2) : (doublet g)ᴴ = doublet g⁻¹ := rfl
+
+omit [NeZero L] in
+/-- The step along a leg that leaves the vertex. -/
+private theorem step_out (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
+    legBond (fun e ↦ linkFactor even g e * ε) x (a, true) =
+      if even x then -(doublet (g (x, a)) * ε) else -(ε * doublet (g (x, a))) := by
+  have h : legBond (fun e ↦ linkFactor even g e * ε) x (a, true) =
+      (ε * (linkFactor even g (x, a))ᵀ)ᴴ := by
+    have hε : εᵀ = -ε := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [ε]
+    change (-(linkFactor even g (x, a) * ε)ᵀ)ᴴ = _
+    rw [transpose_mul, hε, Matrix.neg_mul, neg_neg]
+  rw [h, conjTranspose_mul, conjTranspose_ε, linkFactor]
+  split_ifs with hx
+  · rw [stagger_of_neg (not_not.mpr hx), dualHom_apply, inv_inv, Matrix.mul_neg]
+    congr 2
+    ext i j
+    simp
+  · rw [stagger_of_pos hx, conjTranspose_doublet, inv_inv]
+    have h1 : (doublet (g (x, a)))ᵀᴴ = (doublet (g (x, a))⁻¹)ᵀ := by
+      rw [← conjTranspose_doublet]
+      ext i j
+      simp
+    rw [h1, doublet_inv_transpose, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc, ε_mul_ε,
+      Matrix.mul_neg, Matrix.mul_one, neg_neg]
+
+omit [NeZero L] in
+/-- The step along a leg that enters the vertex. -/
+private theorem step_in (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) (a : Bool) :
+    legBond (fun e ↦ linkFactor even g e * ε) x (a, false) =
+      if even (x - unitVec a) then -(doublet (g (x - unitVec a, a))⁻¹ * ε)
+      else -(ε * doublet (g (x - unitVec a, a))⁻¹) := by
+  have h : legBond (fun e ↦ linkFactor even g e * ε) x (a, false) =
+      (linkFactor even g (x - unitVec a, a) * ε)ᴴ := rfl
+  rw [h, conjTranspose_mul, conjTranspose_ε, linkFactor, conjTranspose_conjTranspose]
+  split_ifs with hx
+  · rw [stagger_of_neg (not_not.mpr hx), dualHom_apply, doublet_inv_transpose, Matrix.neg_mul,
+      Matrix.mul_neg, neg_neg, Matrix.mul_assoc, ε_mul_ε_mul]
+  · rw [stagger_of_pos hx, Matrix.neg_mul]
+
+private theorem trace_even (A B C D : Matrix (Fin 2) (Fin 2) ℂ) :
+    (A * ε * (ε * B * ε) * (ε * C) * (D * ε * ε)).trace = -(A * B * C * D).trace := by
+  simp only [Matrix.mul_assoc, ε_mul_ε_mul, ε_mul_ε, Matrix.mul_neg, Matrix.neg_mul,
+    Matrix.mul_one, trace_neg, neg_neg]
+
+private theorem trace_odd (A B C D : Matrix (Fin 2) (Fin 2) ℂ) :
+    (ε * A * (B * ε * ε) * (C * ε) * (ε * D * ε)).trace = -(A * B * C * D).trace := by
+  have h : ε * A * (B * ε * ε) * (C * ε) * (ε * D * ε) = ε * (A * B * C * D * ε) := by
+    simp only [Matrix.mul_assoc, ε_mul_ε_mul, ε_mul_ε, Matrix.mul_neg, Matrix.neg_mul,
+      Matrix.one_mul, neg_neg]
+  rw [h, Matrix.trace_mul_comm, Matrix.mul_assoc _ ε, ε_mul_ε, Matrix.mul_neg, Matrix.mul_one,
+    trace_neg]
+
+omit [NeZero L] in
+/-- **The four corners of a plaquette** in the two orientations. -/
+private theorem trace_plaquette
+    (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e))
+    (g : (ZMod L × ZMod L) × Bool → SU2) (x : ZMod L × ZMod L) :
+    (turn even g x (false, true) (true, true) *
+        turn even g (x + unitVec false) (true, true) (false, false) *
+        turn even g (x + unitVec false + unitVec true) (false, false) (true, false) *
+        turn even g (x + unitVec true) (true, false) (false, true)).trace +
+      (turn even g x (true, true) (false, true) *
+        turn even g (x + unitVec true) (false, true) (true, false) *
+        turn even g (x + unitVec true + unitVec false) (true, false) (false, false) *
+        turn even g (x + unitVec false) (false, false) (true, true)).trace =
+      -(1 / 2) * (doublet ((squarePlaquette x).holonomy g)).trace := by
+  have hp : ∀ a, even (x + unitVec a) ↔ ¬even x := fun a ↦ by
+    have := hbip (x, a)
+    rwa [squareTorus_dst] at this
+  have e1 : (x.1 + 1, x.2) = x + unitVec false := by ext <;> simp [unitVec]
+  have e2 : (x.1, x.2 + 1) = x + unitVec true := by ext <;> simp [unitVec]
+  have hw : (1 / (√2 : ℂ)) ^ 4 = 1 / 4 := by
+    have h2 : ((√2 : ℝ) : ℂ) ^ 2 = 2 := by
+      rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
+      norm_num
+    rw [div_pow, one_pow, show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2]
+    norm_num
+  rw [holonomy_squarePlaquette, e1, e2]
+  have e3 : x + unitVec false + unitVec true - unitVec false = x + unitVec true := by abel
+  have e4 : x + unitVec true + unitVec false - unitVec true = x + unitVec false := by abel
+  have c1 : corner (false, false) (true, true) = (1 / (√2 : ℂ)) • 1 := by
+    simp [corner, pos, sourceMatrix]
+  have c2 : corner (true, false) (false, false) = (1 / (√2 : ℂ)) • ε := by
+    simp [corner, pos, sourceMatrix]
+  have c3 : corner (false, true) (true, false) = (1 / (√2 : ℂ)) • 1 := by
+    simp [corner, pos, sourceMatrix]
+  have c4 : corner (true, true) (false, true) = (1 / (√2 : ℂ)) • ε := by
+    simp [corner, pos, sourceMatrix]
+  have c5 : corner (true, false) (false, true) = -(1 / (√2 : ℂ)) • 1 := by
+    simp [corner, pos, sourceMatrix]
+  have c6 : corner (false, false) (true, false) = (1 / (√2 : ℂ)) • ε := by
+    simp [corner, pos, sourceMatrix]
+  have c7 : corner (true, true) (false, false) = -(1 / (√2 : ℂ)) • 1 := by
+    simp [corner, pos, sourceMatrix]
+  have c8 : corner (false, true) (true, true) = (1 / (√2 : ℂ)) • ε := by
+    simp [corner, pos, sourceMatrix]
+  -- the plaquette in the opposite orientation
+  have hinv : (doublet (g (x, true)) * doublet (g (x + unitVec true, false)) *
+      doublet (g (x + unitVec false, true))⁻¹ * doublet (g (x, false))⁻¹).trace =
+      (doublet (g (x, false) * g (x + unitVec false, true) * (g (x + unitVec true, false))⁻¹ *
+        (g (x, true))⁻¹)).trace := by
+    refine trace_inv (g (x, false) * g (x + unitVec false, true) *
+      (g (x + unitVec true, false))⁻¹ * (g (x, true))⁻¹).property.2 ?_
+    simp only [← map_mul]
+    rw [← map_one doublet]
+    congr 1
+    group
+  simp only [turn, TorusLeg.opp, Bool.not_true, Bool.not_false, c1, c2, c3, c4, c5, c6, c7, c8,
+    step_out, step_in, e3, e4, add_sub_cancel_right, hp]
+  generalize (1 / (√2 : ℂ)) = w at hw
+  by_cases hx : even x
+  · simp only [hx, not_true_eq_false, ite_true, ite_false, Matrix.mul_smul, Matrix.smul_mul,
+      Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_one, neg_neg, trace_smul, smul_neg,
+      neg_smul, trace_even, hinv, smul_eq_mul]
+    simp only [map_mul]
+    linear_combination (-2 * (doublet (g (x, false)) * doublet (g (x + unitVec false, true)) *
+      doublet (g (x + unitVec true, false))⁻¹ * doublet (g (x, true))⁻¹).trace) * hw
+  · simp only [hx, not_false_eq_true, ite_true, ite_false, Matrix.mul_smul, Matrix.smul_mul,
+      Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_one, neg_neg, trace_smul, smul_neg,
+      neg_smul, trace_odd, hinv, smul_eq_mul]
+    simp only [map_mul]
+    linear_combination (-2 * (doublet (g (x, false)) * doublet (g (x + unitVec false, true)) *
+      doublet (g (x + unitVec true, false))⁻¹ * doublet (g (x, true))⁻¹).trace) * hw
+
+/-! ### The amplitude -/
+
+/-- **The amplitude `a_𝒢(z)`** of the state for `t = x = 0` in the background field `𝒢`, a
+polynomial in `z`. -/
+def amplitude (even : ZMod L × ZMod L → Prop) [DecidablePred even] (η : ℂ)
+    (g : (ZMod L × ZMod L) × Bool → SU2) : ℂ[X] :=
+  amplitudePoly (bondMatrix even g) (cornerMatrix L η)
+
+/-- **For `t = x = 0` the state is the amplitude times the vacuum of the fermions.** Source:
+arXiv:1607.08115, lines 1543–1582. -/
+theorem torusState_projectedState
+    (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e)) (η z : ℂ)
+    (g : (ZMod L × ZMod L) × Bool → SU2) :
+    (torusState hbip η 0 0 z).projectedState g = (amplitude even η g).eval z • 1 := by
+  have hv : ∀ v, vertexMatrix (Λ := squareTorus L) (fun v ↦
+      (sourceMatrix η 0 0 z).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v =
+        z • vertexMatrix (Λ := squareTorus L) (fun v ↦
+          (sourceMatrix η 0 0 1).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v)) v := by
+    intro v
+    let leg := legIndex (Λ := squareTorus L) Prod.snd
+    have hs : (sourceMatrix η 0 0 z).submatrix (leg v) (leg v) =
+        z • (sourceMatrix η 0 0 1).submatrix (leg v) (leg v) := by
+      ext i j
+      simp only [submatrix_apply, Matrix.smul_apply]
+      generalize leg v i = a
+      generalize leg v j = b
+      fin_cases a <;> fin_cases b <;> simp [sourceMatrix, div_eq_mul_inv]
+    rw [vertexMatrix, vertexMatrix, hs, fiducialMatrix, fiducialMatrix, Matrix.mul_smul,
+      Matrix.smul_mul]
+    rfl
+  have ht : (blockDiagonal' (vertexMatrix (Λ := squareTorus L) fun v ↦
+      (sourceMatrix η 0 0 z).submatrix (legIndex Prod.snd v) (legIndex Prod.snd v))).submatrix
+        (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm
+        (FermionicPEPS.vertexEquiv _ _ _ (squareTorus L)).symm = z • cornerMatrix L η := by
+    rw [funext hv, cornerMatrix]
+    exact congrArg (fun M : Matrix (Σ x, VertexMode (fun _ ↦ Fin 2) (fun _ ↦ Fin 2)
+      (fun _ ↦ Fin 2) (squareTorus L) x) (Σ x, VertexMode (fun _ ↦ Fin 2) (fun _ ↦ Fin 2)
+      (fun _ ↦ Fin 2) (squareTorus L) x) ℂ ↦ M.submatrix _ _) (blockDiagonal'_smul z _)
+  have h0 : (torusState hbip η 0 0 z).projectedState g =
+      prodVec (contract (gaussianState (bondMatrix even g))
+        (gaussianState (z • cornerMatrix L η))) 1 := by
+    rw [← ht, torusState, sourceState, legState, staggeredState, staggeredGaussian,
+      gaussian_projectedState]
+    rfl
+  have h1 : ∀ i j, (z • cornerMatrix L η - (z • cornerMatrix L η)ᵀ) (.inl i) j = 0 :=
+    fun i j ↦ by
+      rw [transpose_smul, ← smul_sub, Matrix.smul_apply, cornerMatrix_inl, smul_zero]
+  rw [h0, contract_gaussianState_eq_smul_one h1, amplitude, eval_amplitudePoly, map_smul,
+    LinearMap.smul_apply, prodVec_one_one]
+
+variable (hbip : ∀ e, even ((squareTorus L).dst e) ↔ ¬even ((squareTorus L).src e)) (hL : 3 ≤ L)
+  (η : ℂ) (g : (ZMod L × ZMod L) × Bool → SU2)
+
+theorem coeff_amplitude_zero : (amplitude even η g).coeff 0 = 1 :=
+  coeff_amplitudePoly_zero _ _
+
+private theorem trace_eq_zero (hL : 3 ≤ L) (i : ℕ) (h1 : 0 < i) (h2 : i < 4) :
+    (((bondMatrix even g - (bondMatrix even g)ᵀ)ᴴ *
+      (cornerMatrix L η - (cornerMatrix L η)ᵀ).toBlocks₂₂) ^ i).trace = 0 := by
+  rw [trace_pow]
+  interval_cases i
+  · rw [pow_one, trace_hopMatrix hL]
+  · exact trace_hopMatrix_pow_two hL (turn_eq_zero g)
+  · exact trace_hopMatrix_pow_three (turn_eq_zero g)
+
+include hL in
+/-- There are no corrections of the orders one, two and three. -/
+theorem coeff_amplitude_eq_zero {j : ℕ} (h1 : 0 < j) (h2 : j < 4) :
+    (amplitude even η g).coeff j = 0 :=
+  coeff_amplitudePoly_eq_zero (trace_eq_zero η g hL) h1 h2
+
+include hbip hL in
+/-- **The first correction**: the coefficient of `z⁴` is one quarter of the sum over the plaquettes
+of the traces of their holonomies. Source: arXiv:1607.08115, lines 1572–1576, where each plaquette
+has the terms `W/4` and `W†/4`, that is `W/2`. -/
+theorem coeff_amplitude_four :
+    (amplitude even η g).coeff 4 =
+      1 / 4 * ∑ x, (doublet ((squarePlaquette x).holonomy g)).trace := by
+  rw [amplitude, coeff_amplitudePoly four_pos (trace_eq_zero η g hL), trace_pow,
+    trace_hopMatrix_pow_four hL (turn_eq_zero g),
+    Finset.sum_congr rfl fun x _ ↦ trace_plaquette hbip g x, ← Finset.mul_sum]
+  push_cast
+  ring
+
+omit [NeZero L] in
+private theorem continuous_linkFactor (e : (ZMod L × ZMod L) × Bool) :
+    Continuous fun g : (ZMod L × ZMod L) × Bool → SU2 ↦ linkFactor even g e :=
+  ((continuous_stagger_doublet _).comp ((continuous_apply e).inv)).matrix_conjTranspose
+
+private theorem continuous_coeff_amplitude (j : ℕ) :
+    Continuous fun g ↦ (amplitude even η g).coeff j := by
+  have h1 : ∀ g, gaussianState (bondMatrix even g) =
+      secondQ (gaugingMatrix (s := fun _ ↦ Fin 2)
+        (fun e ↦ stagger (¬even ((squareTorus L).src e)) doublet) g)ᴴ
+        (bondState fun _ ↦ singletBond 1) := fun g ↦
+    (secondQ_conjTranspose_gaugingMatrix_bondState g).symm
+  have h2 : Continuous fun g : (ZMod L × ZMod L) × Bool → SU2 ↦
+      gaussianState (bondMatrix even g) := by
+    simp only [h1]
+    refine (continuous_secondQ_apply _).comp (Continuous.matrix_conjTranspose ?_)
+    refine Continuous.matrix_fromBlocks (Continuous.matrix_blockDiagonal' ?_) continuous_const
+      continuous_const continuous_const
+    exact continuous_pi fun e ↦ (continuous_stagger_doublet _).comp (continuous_apply e).inv
+  simp only [amplitude, coeff_amplitudePoly_eq]
+  refine continuous_const.mul ?_
+  generalize (quadratic (cornerMatrix L η) ^ j : Module.End ℂ _) 1 = v
+  have h3 : ∀ ω, fockInner (Σ _ : ZMod L × ZMod L, Fin 2) 1 (contract ω v) =
+      star ((fockInner _ v).comp (prodVec 1) ω) := fun ω ↦ by
+    rw [fockInner_contract, LinearMap.comp_apply, star_fockInner]
+  simp only [h3]
+  exact (((fockInner _ v).comp (prodVec 1)).continuous_of_finiteDimensional.comp h2).star
+
+include hL in
+/-- **The first correction of the state is `z⁴/4` times the sum of all plaquettes**, uniformly in
+the background field: for `t = x = 0` and `|z| ≤ 1`,
+`‖ |ψ(𝒢)⟩ - (1 + (z⁴/4) Σ_P tr 𝒢(P)) |Ω⟩ ‖ ≤ C |z|⁵`. This corrects the expansion of the source, in
+which the plaquette occurs twice, as `W` and as `W†`. Source: arXiv:1607.08115, lines 1572–1576. -/
+theorem exists_norm_projectedState_sub_le :
+    ∃ C : ℝ, ∀ (g : (ZMod L × ZMod L) × Bool → SU2) (z : ℂ), ‖z‖ ≤ 1 →
+      ‖(torusState hbip η 0 0 z).projectedState g -
+        (1 + z ^ 4 / 4 * ∑ x, (doublet ((squarePlaquette x).holonomy g)).trace) • 1‖ ≤
+          C * ‖z‖ ^ 5 := by
+  choose c hc using fun j ↦ isCompact_univ.exists_bound_of_continuousOn
+    (continuous_coeff_amplitude (even := even) η j).continuousOn
+  let N := nilpotencyClass (quadratic (cornerMatrix L η))
+  refine ⟨(∑ j ∈ Finset.range (N + 1), c (5 + j)) *
+    ‖(1 : Fock (Mode (fun _ : ZMod L × ZMod L ↦ Fin 2)
+      (fun _ : (ZMod L × ZMod L) × Bool ↦ Fin 2) fun _ ↦ Fin 2))‖, fun g z hz ↦ ?_⟩
+  have hd : (amplitude even η g).natDegree < 5 + (N + 1) :=
+    (natDegree_amplitudePoly_le _ _).trans_lt (by lia)
+  have he : (amplitude even η g).eval z -
+      (1 + z ^ 4 / 4 * ∑ x, (doublet ((squarePlaquette x).holonomy g)).trace) =
+        ∑ j ∈ Finset.range (N + 1), (amplitude even η g).coeff (5 + j) * z ^ (5 + j) := by
+    rw [eval_eq_sum_range' hd, Finset.sum_range_add]
+    simp only [Finset.sum_range_succ (n := 4), Finset.sum_range_succ (n := 3),
+      Finset.sum_range_succ (n := 2), Finset.sum_range_succ (n := 1),
+      Finset.sum_range_one, coeff_amplitude_zero,
+      coeff_amplitude_eq_zero hL η g one_pos (by norm_num),
+      coeff_amplitude_eq_zero hL η g two_pos (by norm_num),
+      coeff_amplitude_eq_zero hL η g three_pos (by norm_num), coeff_amplitude_four hbip hL]
+    ring
+  rw [torusState_projectedState, ← sub_smul, he, norm_smul, mul_right_comm]
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+  rw [Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  rw [norm_mul, norm_pow]
+  have h1 := hc (5 + j) g (Set.mem_univ _)
+  refine mul_le_mul h1 ?_ (by positivity) ((norm_nonneg _).trans h1)
+  exact pow_le_pow_of_le_one (norm_nonneg _) hz (by lia)
+
+end PlaquetteExpansion
+
+end LGT
+
+end

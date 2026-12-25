@@ -61,7 +61,8 @@ open Schwinger (chain)
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
   (L : ℕ)
 
-open SU2Lattice (siteNumber siteNumber_eq siteNumber_mem_invariants casimir_mem_invariants)
+open SU2Lattice (siteNumber)
+open SU2Fermion (siteBasis)
 
 /-- The state space: a two-colour fermion site at every vertex and a truncated link at every
 link. -/
@@ -112,11 +113,11 @@ theorem commute_gauge_hamiltonian (ε m g2 : ℂ) (g : Fin (L + 1) → G) :
 
 /-- The empty site. -/
 def empty : SU2Fermion.Site :=
-  (1, 0, 0)
+  siteBasis (.inl ())
 
 /-- The site filled with two fermions. -/
 def full : SU2Fermion.Site :=
-  (0, 0, 1)
+  siteBasis (.inr (.inr ()))
 
 /-- The strong-coupling vacuum `|φ_SC⟩`: the sites with `(-1)^{n+1} = -1` filled, the others
 empty, and no flux. Source: arXiv:1505.04441, lines 74–78. -/
@@ -131,10 +132,12 @@ theorem gauge_vacuum (g : Fin (L + 1) → G) :
   rw [system, SU2Lattice.system, vacuum, GaugeSystem.tensor_gauge_tprod]
   congr 2
   · funext n
-    change SU2Fermion.secondQ (D (g n)) _ = _
-    split_ifs <;> ext <;> simp [full, empty, hD]
+    change FermionFock.secondQ (D (g n)) _ = _
+    split_ifs
+    · rw [full, SU2Fermion.secondQ_siteBasis_pair, hD, one_smul]
+    · rw [empty, SU2Fermion.secondQ_siteBasis_empty]
   · funext e
-    simp only [GaugeLink.leftRight_apply, Units.val_mul]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change SU2Half.leftHom D _ (SU2Half.rightHom D _ SU2Half.vacuum) = SU2Half.vacuum
     ext <;> simp [SU2Half.vacuum]
 
@@ -150,7 +153,8 @@ theorem H0_vacuum (m g2 : ℂ) :
       (if (n : ℕ) % 2 = 0 then (2 : ℂ) else 0) • vacuum L := by
     intro n
     refine GaugeSystem.tensor_matterEmb_tprod_of_eq_smul _ _ _ n _ _ _ ?_
-    split_ifs <;> ext <;> simp [siteNumber, full, empty]
+    split_ifs <;>
+      simp [full, empty, siteNumber, SU2Fermion.totalNumber_siteBasis, SU2Fermion.siteOccupation]
   have he : ∀ e : Fin L, (system D hD L).linkEmb e SU2Half.casimirL (vacuum L) = 0 := by
     intro e
     rw [show (0 : StateSpace L) = (0 : ℂ) • vacuum L from (zero_smul _ _).symm]

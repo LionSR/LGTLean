@@ -1,0 +1,79 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauged Fermionic PEPS: the Electric Energy for a Compact Group}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Cirac, \emph{Combining tensor networks with Monte Carlo methods for
+lattice gauge theories}, arXiv:1710.11013, file \texttt{MC.tex}. The gauge group
+is ``finite or Lie'' (line 58) and the lattice is $\mathbb Z^d$ (line 55). The
+state is $|\Psi\rangle=\int\mathcal{DG}\,|\mathcal G\rangle|\psi(\mathcal
+G)\rangle$ (\texttt{psibig}, lines 63--68). Expectation values are averages over
+$p(\mathcal G)=\langle\psi(\mathcal G)|\psi(\mathcal G)\rangle/\int\mathcal
+D\mathcal G'\langle\psi(\mathcal G')|\psi(\mathcal G')\rangle$ (lines
+197--206 and 525--587). Among the observables are the operators $\sum_jf_j\Pi_j$
+of one link, with $\Pi_j$ the projection onto the representation $j$, and in
+particular the electric energy, $f_j=j^2$ for $U(1)$ and $f_j=j(j+1)$ for $SU(2)$
+(lines 552--566).
+
+\section{What is proved}
+
+For every compact group $G$ with its normalized Haar measure, every finite
+lattice and every square-integrable family $\psi(\mathcal G)$ with values in a
+Hilbert space $H$, the state is the class of $\psi$ in $L^2(G^E;H)$. It is gauge
+invariant exactly when $\theta_k\psi(\mathcal G)=\psi(k\cdot\mathcal G)$ for all
+$k$ and almost all $\mathcal G$, and the expectation values of Wilson loops and
+mesons are the integrals of the source against $p$. The states $\psi(\mathcal G)$
+of a fermionic projected entangled pair state are continuous in $\mathcal G$ and
+covariant, so the gauged state is defined and invariant; for Gaussian states $p$
+is the quotient of determinants of lines 513--522. A finite group is the special
+case of the counting measure divided by $|G|$. The groups $U(1)$ and $SU(2)$ are
+instances.
+
+The expectation value of a normalized state requires $|\Psi\rangle\neq0$, which
+the source does not state. It is a hypothesis of the statement $\int p=1$ only.
+The operators $A(\mathbf x)$ are arbitrary even invariant operators, not only
+Gaussian ones, and the representations on the modes are arbitrary.
+
+\section{Deviation}
+
+The electric operators are the operators
+\[
+  (X_c\Psi)(\mathcal G)=\int_Gc(h)\,\Psi(\mathcal G[e\mapsto h^{-1}\mathcal
+  G(e)])\,dh,\qquad c\in L^1(G),
+\]
+for second countable $G$. Since $\Pi_j=X_c$ for $c=d_j\overline{\chi_j}$, this
+includes the finite sums $\sum_jf_j\Pi_j$ and the bounded functions of the
+electric field whose Fourier series is integrable, such as the heat kernel. The
+electric energy itself is an unbounded operator, and its expectation value is
+not stated. The formula of lines 572--585 contains for it the kernel
+$\sum_jf_jd_j\overline{\chi_j}$, which is a distribution and not a function.
+
+The lattice $\mathbb Z^d$ enters the source only through finite lattices, on which
+the states are defined.
+
+\section{Elimination plan}
+
+The states of the source are trigonometric polynomials in the gauge field: the
+matrix elements of $\mathcal U_{\mathcal G}(e)$ on the Fock space are matrix
+elements of exterior powers of the representation on the virtual modes, so
+$\Pi_j(e)|\Psi\rangle=0$ for all but finitely many $j$. On such a state the
+electric energy acts as the finite sum of the terms $f_j\Pi_j$ with $j$ in this
+finite set, which is an operator $X_c$ with $c$ a trigonometric polynomial. What
+is missing is the identity $\Pi_j=X_{d_j\overline{\chi_j}}$ from the
+Peter--Weyl theorem on $L^2(G^E;H)$ and the bound on the representations in the
+exterior powers.
+
+\end{document}

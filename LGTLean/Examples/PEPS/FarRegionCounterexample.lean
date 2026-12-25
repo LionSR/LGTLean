@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.States.PEPS.GaugeNecessityVertex
+import LGTLean.States.PEPS.Transport
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -40,11 +41,23 @@ target acts as `X |0⟩⟨0| X = |1⟩⟨1|`, which is not `W |0⟩⟨0|` for an
 matter transforms by `σ ⊗ σ`, and no pair of linear representations of `ℤ₂ × ℤ₂` has this tensor
 product, so `eq:13` fails as well.
 
+## The orientation of the links
+
+`thm:1` concerns both ends of a link, `L_e(g) B_e = V_{e^t}(g)⁻¹ B_e` at the target and
+`R_e(g) B_e = B_e V_{e^o}(g)` at the source, and `thm:2` a vertex whose links enter or leave it.
+The orientation is a convention, so one example refutes all of them. Every lattice with two
+vertices and two links that are not loops is isomorphic to the one above by an isomorphism that
+carries a given vertex `v₀` to the vertex `1` and reverses the links that leave `v₀`
+(`LGT.PEPS.FarRegion.toLat`), and the state, its invariance, the injective regions and the
+conclusions pull back along it (`LGTLean.States.PEPS.Transport`). The two theorems below are
+therefore stated for every such lattice and either vertex `v₀`.
+
 ## Deviations from the source
 
 **Corrected (false-source, far region):** the source claims `thm:1` and `thm:2` for every
 invertible neighbourhood (lines 836–876 and 955–971). The corrected statements are
-`LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq_of_lri` and
+`LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq_of_lri`,
+`LGT.PEPS.exists_linkTensor_mul_of_gaugeOp_eq_of_lri` and
 `LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`, which assume that the far regions contain
 no link at the transformed end. See `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`.
 
@@ -54,10 +67,10 @@ no link at the transformed end. See `docs/paper-gaps/bgmpzc24_invertible_neighbo
   nonzero and gauge invariant.
 * `LGT.PEPS.FarRegion.isInjectiveRegion_near`, `LGT.PEPS.FarRegion.isInjectiveRegion_far` — the
   invertible neighbourhoods.
-* `LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor` — `thm:1` without the far-region
-  hypothesis is false.
+* `LGT.PEPS.FarRegion.not_forall_exists_linkTensor` — `thm:1`, at either end of a link, is false
+  without the far-region hypothesis.
 * `LGT.PEPS.FarRegion.not_forall_exists_gaugeAction` — `thm:2` (the vertex relation `eq:13`)
-  without the far-region hypothesis is false.
+  is false without the far-region hypothesis, for every orientation of the links at the vertex.
 -/
 
 open TNLean.Network.DependentBondNetwork Matrix
@@ -136,7 +149,7 @@ abbrev pair : Fin 2 → Type := fun _ ↦ Fin 2 × Fin 2
 at `1`, the matter records the two labels. -/
 def vtx (v : Fin 2) (η : LocalConfig lat.src lat.dst bond v) (s : pair v) : ℂ :=
   if v = 0 then (if s = (0, 0) ∧ ∀ p q, η p = η q then 1 else 0)
-  else if ∀ p, η p = (if p.1.1 = 0 then s.1 else s.2) then 1 else 0
+  else if ∀ p, η p = (if p.val.1 = 0 then s.1 else s.2) then 1 else 0
 
 /-- The link tensors: the matrix units `B(i, j) = |i⟩⟨j|`. -/
 def lnk (e : Fin 2) (k : pair e) : Matrix (bond e) (bond e) ℂ := single k.1 k.2 1
@@ -158,12 +171,12 @@ def ept (v e : Fin 2) : IncidentEndpoint lat.src lat.dst v :=
   ⟨(e, decide (v = 1)), by fin_cases v <;> rfl⟩
 
 @[simp]
-theorem ept_val (v e : Fin 2) : (ept v e).1.1 = e := rfl
+theorem ept_val (v e : Fin 2) : (ept v e).val.1 = e := rfl
 
 @[simp]
-theorem ept_coe (v e : Fin 2) : (ept v e).1 = (e, decide (v = 1)) := rfl
+theorem ept_coe (v e : Fin 2) : (ept v e).val = (e, decide (v = 1)) := rfl
 
-theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.1.1 = p := by
+theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.val.1 = p := by
   rcases p with ⟨⟨e, b⟩, h⟩
   refine Subtype.ext (Prod.ext rfl ?_)
   simp only [endpointVertex, lat] at h
@@ -172,7 +185,7 @@ theorem ept_fst {v : Fin 2} (p : IncidentEndpoint lat.src lat.dst v) : ept v p.1
 /-- The ends at a vertex are indexed by the links. -/
 def eptEquiv (v : Fin 2) : Fin 2 ≃ IncidentEndpoint lat.src lat.dst v where
   toFun := ept v
-  invFun p := p.1.1
+  invFun p := p.val.1
   left_inv _ := rfl
   right_inv := ept_fst
 
@@ -183,13 +196,13 @@ theorem prod_incident (v : Fin 2) (F : IncidentEndpoint lat.src lat.dst v → �
 
 /-- The local configuration at a vertex with labels `x.1` on link `0` and `x.2` on link `1`. -/
 def cfgEquiv (v : Fin 2) : Fin 2 × Fin 2 ≃ LocalConfig lat.src lat.dst bond v where
-  toFun x p := if p.1.1 = 0 then x.1 else x.2
+  toFun x p := if p.val.1 = 0 then x.1 else x.2
   invFun η := (η (ept v 0), η (ept v 1))
   left_inv x := by simp [ept]
   right_inv η := by
     funext p
     rw [← ept_fst p]
-    generalize p.1.1 = e
+    generalize p.val.1 = e
     fin_cases e <;> simp [ept]
 
 theorem cfgEquiv_ept (v : Fin 2) (x : Fin 2 × Fin 2) (e : Fin 2) :
@@ -233,7 +246,7 @@ theorem sum_smul_lnk (e : Fin 2) (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
   rw [Matrix.sum_apply, Finset.sum_eq_single (x, y)]
   · simp [lnk]
   · intro τ' _ h
-    simp only [lnk, smul_apply, smul_eq_mul]
+    simp only [lnk, Matrix.smul_apply, smul_eq_mul]
     rw [single_apply_of_ne _ _ _ _ _ fun h' ↦ h (Prod.ext h'.1 h'.2), mul_zero]
   · simp
 
@@ -278,6 +291,7 @@ theorem vertex_relation_one (h : G) (η : LocalConfig lat.src lat.dst bond 1)
 /-- **The state is gauge invariant** under every gauge transformation. -/
 theorem gauge_invariant (k : Fin 2 → G) :
     gaugeOp lat matterRep srcRep dstRep k (gpeps lat bond vtx lnk) = gpeps lat bond vtx lnk := by
+  rw [gaugeOp_eq_applyProduct]
   refine applyProduct_gpeps lat bond vtx lnk _ _ (Xh := fun _ ↦ (pauli (k 1))ᵀ)
     (Yh := fun _ ↦ pauli (k 1)) (Xt := fun _ ↦ pauli (k 1)) (Yt := fun _ ↦ (pauli (k 1))ᵀ)
     (fun _ ↦ pauli_mul_transpose _) (fun _ ↦ pauli_mul_transpose _) (fun e τ ↦ ?_)
@@ -292,7 +306,8 @@ theorem gauge_invariant (k : Fin 2 → G) :
 /-! ### The state is nonzero -/
 
 theorem gpeps_zero : gpeps lat bond vtx lnk (fun _ ↦ (0, 0)) (fun _ ↦ (0, 0)) = 1 := by
-  unfold gpeps network bondWeight
+  rw [gpeps_eq_network]
+  unfold network bondWeight
   rw [Finset.sum_eq_single (fun _ ↦ 0)]
   · simp [lnk, vtx]
   · intro β _ hβ
@@ -325,8 +340,8 @@ theorem prod_pair_subtype {α : Type*} [DecidableEq α] {a b : α} (hab : a ≠ 
     (g : {x // x ∈ ({a, b} : Finset α)} → ℂ) :
     ∏ x, g x = g ⟨a, by simp⟩ * g ⟨b, by simp⟩ := by
   let g' : α → ℂ := fun x ↦ if h : x ∈ ({a, b} : Finset α) then g ⟨x, h⟩ else 1
-  calc ∏ x, g x = ∏ x : {x // x ∈ ({a, b} : Finset α)}, g' x.1 :=
-        Finset.prod_congr rfl fun x _ ↦ by simp only [g', dite_eq_left x.2]
+  calc ∏ x, g x = ∏ x : {x // x ∈ ({a, b} : Finset α)}, g' x.val :=
+        Finset.prod_congr rfl fun x _ ↦ by simp only [g', dite_eq_left x.property]
     _ = ∏ x ∈ ({a, b} : Finset α), g' x := Finset.prod_coe_sort _ _
     _ = _ := by rw [Finset.prod_pair hab]; simp [g']
 
@@ -341,12 +356,6 @@ theorem glue_of_isInner {R : Finset (Fin 2 ⊕ Fin 2)} (γ : BoundaryConfig lat 
     glue γ ι ⟨p, h⟩ = ι ⟨p, hp⟩ := by
   simp only [glue]
   rw [dite_eq_left hp]
-
-theorem vtx_zero' (η : LocalConfig lat.src lat.dst bond 0) (s : Fin 2 × Fin 2) :
-    vtx 0 η s = if s = (0, 0) ∧ η (ept 0 0) = η (ept 0 1) then 1 else 0 := by
-  obtain ⟨x, rfl⟩ := (cfgEquiv 0).surjective η
-  rw [vtx_zero]
-  rfl
 
 /-- The region `{1}` of the target vertex. -/
 abbrev nearRegion : Finset (Fin 2 ⊕ Fin 2) := {Sum.inl 1}
@@ -375,8 +384,8 @@ theorem isInjectiveRegion_near : IsInjectiveRegion lat bond vtx lnk nearRegion :
     | ⟨.inr _, _⟩ => (0, 0)) fun γ₀ γ ↦ ?_
   rw [blocked_singleton_inl]
   obtain ⟨x, hx⟩ := (cfgEquiv 1).surjective
-    (fun q : IncidentEndpoint lat.src lat.dst 1 ↦ γ ⟨q.1, Or.inr (by
-      rw [endSite, q.2]; exact Finset.mem_singleton_self _), fun h ↦ by simp [IsInner] at h⟩)
+    (fun q : IncidentEndpoint lat.src lat.dst 1 ↦ γ ⟨q.val, Or.inr (by
+      rw [endSite, q.property]; exact Finset.mem_singleton_self _), fun h ↦ by simp [IsInner] at h⟩)
   rw [← hx, vtx_one]
   have h0 := congrFun hx (ept 1 0)
   have h1 := congrFun hx (ept 1 1)
@@ -431,8 +440,8 @@ theorem boundary_far_ext {f : Fin 2} {γ γ' : BoundaryConfig lat bond (farRegio
   exacts [ht, hs]
 
 theorem touches_far_vertex (f : Fin 2) (q : IncidentEndpoint lat.src lat.dst 0) :
-    Touches lat (farRegion f) q.1 :=
-  Or.inr (by rw [endSite, q.2]; exact mem_far_src f)
+    Touches lat (farRegion f) q.val :=
+  Or.inr (by rw [endSite, q.property]; exact mem_far_src f)
 
 theorem touches_far_link (f : Fin 2) (b : Bool) : Touches lat (farRegion f) (f, b) :=
   Or.inl (mem_far_link f)
@@ -440,7 +449,7 @@ theorem touches_far_link (f : Fin 2) (b : Bool) : Touches lat (farRegion f) (f, 
 theorem siteFactor_far_src (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     (c : TouchConfig lat bond (farRegion f)) :
     siteFactor lat bond vtx lnk (farRegion f) ⟨.inl 0, mem_far_src f⟩ (φ ⟨.inl 0, mem_far_src f⟩)
-      c = vtx 0 (fun q ↦ c ⟨q.1, touches_far_vertex f q⟩) (farMatter φ) := rfl
+      c = vtx 0 (fun q ↦ c ⟨q.val, touches_far_vertex f q⟩) (farMatter φ) := rfl
 
 theorem siteFactor_far_link (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     (c : TouchConfig lat bond (farRegion f)) :
@@ -450,16 +459,12 @@ theorem siteFactor_far_link (f : Fin 2) (φ : RegionPhys pair pair (farRegion f)
         (c ⟨(f, false), touches_far_link f false⟩) :=
   rfl
 
-theorem incident_zero_eq_iff (η : LocalConfig lat.src lat.dst bond 0) (f : Fin 2) :
-    η (ept 0 0) = η (ept 0 1) ↔ η (ept 0 f) = η (ept 0 (f + 1)) := by
-  fin_cases f
-  · rfl
-  · exact eq_comm
-
 theorem vtx_zero_of (f : Fin 2) (η : LocalConfig lat.src lat.dst bond 0) (s : Fin 2 × Fin 2) :
     vtx 0 η s = if s = (0, 0) ∧ η (ept 0 f) = η (ept 0 (f + 1)) then 1 else 0 := by
-  rw [vtx_zero']
-  exact if_congr (and_congr_right' (incident_zero_eq_iff η f)) rfl rfl
+  obtain ⟨x, rfl⟩ := (cfgEquiv 0).surjective η
+  rw [vtx_zero]
+  fin_cases f
+  exacts [rfl, if_congr (and_congr_right' eq_comm) rfl rfl]
 
 /-- The blocked tensor of the far region: the matter at the source vertex is in `(0, 0)` and the
 link `f` is in the state `(i, j)` of its labels at the target vertex and at the other link. -/
@@ -481,9 +486,9 @@ theorem blocked_far (f : Fin 2) (φ : RegionPhys pair pair (farRegion f))
     rw [prod_pair_subtype (by simp)]
     erw [siteFactor_far_src, siteFactor_far_link]
     rw [vtx_zero_of f]
-    rw [glue_of_isInner γ (ι y) (ept 0 f).1 ((isInner_far_iff f _).2 rfl),
-      glue_of_isBoundary γ (ι y) (ept 0 (f + 1)).1
-        (isBoundary_far_src f : IsBoundary lat (farRegion f) (ept 0 (f + 1)).1),
+    rw [glue_of_isInner γ (ι y) (ept 0 f).val ((isInner_far_iff f _).2 rfl),
+      glue_of_isBoundary γ (ι y) (ept 0 (f + 1)).val
+        (isBoundary_far_src f : IsBoundary lat (farRegion f) (ept 0 (f + 1)).val),
       glue_of_isBoundary γ (ι y) (f, true) (isBoundary_far_dst f),
       glue_of_isInner γ (ι y) (f, false) ((isInner_far_iff f _).2 rfl)]
     change (if _ ∧ y = γs then (1 : ℂ) else 0) * single _ _ 1 γt y = _
@@ -541,10 +546,10 @@ theorem pauli_gX (a b : Fin 2) : pauli gX a b = if a = b + 1 then 1 else 0 := by
 theorem pauli_gZ (a b : Fin 2) : pauli gZ a b = if a = b then (if a = 1 then -1 else 1) else 0 := by
   fin_cases a <;> fin_cases b <;> simp [pauli, pauliZ]
 
-/-- **`thm:1` fails at the link `0`.** The transformation `X ⊗ X` of the link `0` at its target
+/-- **`thm:1` fails at every link of `lat`.** The transformation `X ⊗ X` of a link at its target
 does not move to its virtual leg at the target. -/
-theorem not_exists_mul_lnk :
-    ¬ ∃ W : Matrix (Fin 2) (Fin 2) ℂ, ∀ t, ∑ t', dstRep 0 gX t t' • lnk 0 t' = W * lnk 0 t := by
+theorem not_exists_mul_lnk (e : Fin 2) :
+    ¬ ∃ W : Matrix (Fin 2) (Fin 2) ℂ, ∀ t, ∑ t', dstRep e gX t t' • lnk e t' = W * lnk e t := by
   rintro ⟨W, hW⟩
   have h := congrFun (congrFun (hW (0, 0)) 1) 1
   rw [dstRep, link_relation] at h
@@ -599,68 +604,163 @@ theorem not_exists_vertexRelation :
       + (ρt 0 gZ 1 1 * ρt 1 gZ 0 0) * e1 - e4 - (ρt 0 gZ 0 0 * ρt 1 gZ 0 0) * e1
   norm_num at this
 
-/-! ### The source statements are false -/
+/-! ### The source statements are false, for every orientation of the two links -/
 
-/-- **`thm:1` is false when the far region contains a link at the transformed end.** The
-statement of `LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq_of_lri` without its hypothesis that
-the far region `Ro` contains no link at the target of `e₀` fails: here `e₀ = 0`, `Rt = {1}`,
-`Ro = {0, 1'}` with the link `1'` at the target of `e₀`, every hypothesis of `def:inj-nbhd`
-holds, the link tensors are injective (hence left and right injective), and the state is
-nonzero and gauge invariant. Source: arXiv:2410.18947, `thm:1` (lines 853–870) with
-`def:inj-nbhd` (lines 836–852) and the left and right injective links of lines 945–950. -/
-theorem not_forall_exists_mul_linkTensor :
-    ¬ ∀ (A : (v : Fin 2) → LocalConfig lat.src lat.dst bond v → pair v → ℂ)
+section Orientation
+
+variable {Λ : Lattice (Fin 2) (Fin 2)}
+
+/-- The isomorphism onto `lat` of a lattice with two vertices and two links that are not loops:
+it carries `v₀` to the vertex `1`, the target of both links of `lat`, and reverses the links
+that leave `v₀`. -/
+def toLat (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (v₀ : Fin 2) : Λ.Iso lat where
+  vertex := Equiv.swap v₀ 1
+  link := Equiv.refl _
+  rev e := decide (Λ.src e = v₀)
+  src_link e := by
+    change (0 : Fin 2) = _
+    have h := hΛ e
+    generalize Λ.src e = a, Λ.dst e = b at h ⊢
+    revert a b v₀
+    decide
+  dst_link e := by
+    change (1 : Fin 2) = _
+    have h := hΛ e
+    generalize Λ.src e = a, Λ.dst e = b at h ⊢
+    revert a b v₀
+    decide
+
+variable (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (v₀ : Fin 2)
+
+theorem inl_mem_pull_near : Sum.inl v₀ ∈ (toLat hΛ v₀).pullRegion nearRegion := by
+  rw [Lattice.Iso.mem_pullRegion]
+  simp [Lattice.Iso.siteEquiv, toLat]
+
+theorem inl_mem_pull_far (f : Fin 2) (v : Fin 2) (hv : v ≠ v₀) :
+    Sum.inl v ∈ (toLat hΛ v₀).pullRegion (farRegion f) := by
+  rw [Lattice.Iso.mem_pullRegion]
+  change Sum.inl (Equiv.swap v₀ 1 v) ∈ farRegion f
+  revert v₀ v f
+  decide
+
+theorem inr_notMem_pull_near (e : Fin 2) :
+    Sum.inr e ∉ (toLat hΛ v₀).pullRegion nearRegion := by
+  rw [Lattice.Iso.mem_pullRegion]
+  simp [Lattice.Iso.siteEquiv]
+
+theorem inr_notMem_pull_far (e : Fin 2) :
+    Sum.inr e ∉ (toLat hΛ v₀).pullRegion (farRegion (e + 1)) := by
+  rw [Lattice.Iso.mem_pullRegion]
+  change Sum.inr e ∉ farRegion (e + 1)
+  revert e
+  decide
+
+theorem disjoint_pull (f : Fin 2) :
+    Disjoint ((toLat hΛ v₀).pullRegion nearRegion)
+      ((toLat hΛ v₀).pullRegion (farRegion f)) := by
+  rw [Lattice.Iso.pullRegion, Lattice.Iso.pullRegion, Finset.disjoint_map]
+  revert f
+  decide
+
+theorem gauge_invariant_pull (k : Fin 2 → G) :
+    gaugeOp Λ (fun v ↦ matterRep ((toLat hΛ v₀).vertex v)) ((toLat hΛ v₀).pullSrcRep srcRep dstRep)
+        ((toLat hΛ v₀).pullDstRep srcRep dstRep) k
+        (gpeps Λ bond ((toLat hΛ v₀).pullVertexTensor vtx) ((toLat hΛ v₀).pullLinkTensor lnk)) =
+      gpeps Λ bond ((toLat hΛ v₀).pullVertexTensor vtx) ((toLat hΛ v₀).pullLinkTensor lnk) :=
+  (toLat hΛ v₀).gaugeOp_pull_of_forall vtx lnk matterRep srcRep dstRep
+    (fun _ _ _ _ ↦ by simp [srcRep]) gauge_invariant k
+
+include hΛ in
+/-- **`thm:1` is false when the far region contains a link at the transformed end**, for every
+orientation of the two links between the two vertices, every link `e₀` and either end `v₀` of
+it. The statements of `LGT.PEPS.exists_mul_linkTensor_of_gaugeOp_eq_of_lri` (`v₀` the target of
+`e₀`) and `LGT.PEPS.exists_linkTensor_mul_of_gaugeOp_eq_of_lri` (`v₀` the source) without their
+hypothesis that the far region contains no link at `v₀` fail: the near region is `{v₀}`, the far
+region consists of the other vertex and the other link, every hypothesis of `def:inj-nbhd`
+holds, the link tensors are injective (hence left and right injective), and the state is nonzero
+and gauge invariant. Source: arXiv:2410.18947, `thm:1` (lines 853–870), the relations at both
+ends, with `def:inj-nbhd` (lines 836–852) and the left and right injective links of lines
+945–950. -/
+theorem not_forall_exists_linkTensor (e₀ : Fin 2) :
+    ¬ ∀ (A : (v : Fin 2) → LocalConfig Λ.src Λ.dst bond v → pair v → ℂ)
       (B : (e : Fin 2) → pair e → Matrix (bond e) (bond e) ℂ)
       (Q : (v : Fin 2) → G →* Matrix (pair v) (pair v) ℂ)
-      (Lk Rk : (e : Fin 2) → G →* Matrix (pair e) (pair e) ℂ) (e₀ : Fin 2)
-      (Rt Ro : Finset (Fin 2 ⊕ Fin 2)),
-      Disjoint Rt Ro → Sum.inr e₀ ∉ Rt → Sum.inr e₀ ∉ Ro →
-      Sum.inl (lat.dst e₀) ∈ Rt → Sum.inl (lat.src e₀) ∈ Ro →
-      (∀ e, (lat.src e = lat.dst e₀ ∨ lat.dst e = lat.dst e₀) →
-        IsLeftInjective (B e) ∧ IsRightInjective (B e)) →
-      IsInjectiveRegion lat bond A B Rt → IsInjectiveRegion lat bond A B Ro →
-      gpeps lat bond A B ≠ 0 → ∀ g : G,
-      gaugeOp lat Q Lk Rk (Pi.mulSingle (lat.dst e₀) g) (gpeps lat bond A B) =
-        gpeps lat bond A B →
-      ∃ W : Matrix (bond e₀) (bond e₀) ℂ, ∀ t, ∑ t', Rk e₀ g t t' • B e₀ t' = W * B e₀ t :=
-  fun h ↦ not_exists_mul_lnk (h vtx lnk matterRep srcRep dstRep 0 nearRegion (farRegion 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide)
-    (fun e _ ↦ ⟨lnk_isLeftInjective e, lnk_isRightInjective e⟩) isInjectiveRegion_near
-    (isInjectiveRegion_far 1) gpeps_ne_zero gX (gauge_invariant _))
+      (Lk Rk : (e : Fin 2) → G →* Matrix (pair e) (pair e) ℂ)
+      (Rn Rf : Finset (Fin 2 ⊕ Fin 2)),
+      Disjoint Rn Rf → Sum.inr e₀ ∉ Rn → Sum.inr e₀ ∉ Rf →
+      Sum.inl v₀ ∈ Rn → (∀ v ≠ v₀, Sum.inl v ∈ Rf) →
+      (∀ e, IsLeftInjective (B e) ∧ IsRightInjective (B e)) →
+      IsInjectiveRegion Λ bond A B Rn → IsInjectiveRegion Λ bond A B Rf →
+      gpeps Λ bond A B ≠ 0 → ∀ g : G,
+      gaugeOp Λ Q Lk Rk (Pi.mulSingle v₀ g) (gpeps Λ bond A B) = gpeps Λ bond A B →
+      (Λ.dst e₀ = v₀ →
+        ∃ W : Matrix (bond e₀) (bond e₀) ℂ, ∀ t, ∑ t', Rk e₀ g t t' • B e₀ t' = W * B e₀ t) ∧
+      (Λ.src e₀ = v₀ →
+        ∃ W : Matrix (bond e₀) (bond e₀) ℂ, ∀ t, ∑ t', Lk e₀ g t t' • B e₀ t' = B e₀ t * W) := by
+  intro h
+  set Φ := toLat hΛ v₀ with hΦ
+  obtain ⟨ht, hs⟩ := h (Φ.pullVertexTensor vtx) (Φ.pullLinkTensor lnk)
+    (fun v ↦ matterRep (Φ.vertex v)) (Φ.pullSrcRep srcRep dstRep) (Φ.pullDstRep srcRep dstRep)
+    (Φ.pullRegion nearRegion) (Φ.pullRegion (farRegion (e₀ + 1))) (disjoint_pull hΛ v₀ _)
+    (inr_notMem_pull_near hΛ v₀ _) (inr_notMem_pull_far hΛ v₀ _) (inl_mem_pull_near hΛ v₀)
+    (inl_mem_pull_far hΛ v₀ _)
+    (fun e ↦ Φ.isLeftInjective_pullLinkTensor ⟨lnk_isLeftInjective e, lnk_isRightInjective e⟩)
+    (Φ.isInjectiveRegion_pull isInjectiveRegion_near)
+    (Φ.isInjectiveRegion_pull (isInjectiveRegion_far _))
+    ((Φ.gpeps_pull_ne_zero_iff vtx lnk).2 gpeps_ne_zero) gX (gauge_invariant_pull hΛ v₀ _)
+  apply not_exists_mul_lnk e₀
+  by_cases hv : Λ.src e₀ = v₀
+  · exact (Φ.exists_linkTensor_mul_pull_iff srcRep dstRep lnk (e := e₀)
+      (by simpa [hΦ, toLat] using hv) gX).1 (hs hv)
+  · have hd : Λ.dst e₀ = v₀ := by
+      have := hΛ e₀
+      omega
+    have hr : Φ.rev e₀ = false := by simpa [hΦ, toLat] using hv
+    have ht := ht hd
+    simp only [Lattice.Iso.pullDstRep, Lattice.Iso.pullLinkTensor, hr, Bool.false_eq_true,
+      ↓reduceIte] at ht
+    exact ht
 
-/-- **`thm:2` is false when the far regions contain links at the vertex.** The vertex relation
-`eq:13` of `LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`, without its hypotheses that
-the far regions contain no link at `v₀`, fails for every choice of representations on the
-virtual legs: here `v₀ = 1`, both links end at `v₀`, the far region of each is the source vertex
-with the other link, and all the other hypotheses hold. Source: arXiv:2410.18947, `thm:2`
-(lines 955–971), `eq:13`, with `def:inj-nbhd` (lines 836–852). -/
+include hΛ in
+/-- **`thm:2` is false when the far regions contain links at the vertex**, for every orientation
+of the two links and either vertex `v₀`: both links may enter `v₀`, both may leave it, or one of
+each. The vertex relation `eq:13` of `LGT.PEPS.exists_gaugeAction_vertexTensor_of_gaugeOp_eq`,
+without its hypotheses that the far regions contain no link at `v₀`, fails for every choice of
+representations on the virtual legs: the far region of each link is the other vertex with the
+other link, and all the other hypotheses hold. Source: arXiv:2410.18947, `thm:2` (lines
+955–971), `eq:13`, with `def:inj-nbhd` (lines 836–852). -/
 theorem not_forall_exists_gaugeAction :
-    ¬ ∀ (A : (v : Fin 2) → LocalConfig lat.src lat.dst bond v → pair v → ℂ)
+    ¬ ∀ (A : (v : Fin 2) → LocalConfig Λ.src Λ.dst bond v → pair v → ℂ)
       (B : (e : Fin 2) → pair e → Matrix (bond e) (bond e) ℂ)
       (Q : (v : Fin 2) → G →* Matrix (pair v) (pair v) ℂ)
-      (Lk Rk : (e : Fin 2) → G →* Matrix (pair e) (pair e) ℂ) (v₀ : Fin 2)
-      (Rt Ro : Fin 2 → Finset (Fin 2 ⊕ Fin 2)),
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → Disjoint (Rt e) (Ro e)) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → Sum.inr e ∉ Rt e) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → Sum.inr e ∉ Ro e) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → Sum.inl (lat.dst e) ∈ Rt e) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → Sum.inl (lat.src e) ∈ Ro e) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → IsInjectiveRegion lat bond A B (Rt e)) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) → IsInjectiveRegion lat bond A B (Ro e)) →
-      (∀ e, (lat.src e = v₀ ∨ lat.dst e = v₀) →
-        IsLeftInjective (B e) ∧ IsRightInjective (B e)) →
-      gpeps lat bond A B ≠ 0 →
-      (∀ g : G, gaugeOp lat Q Lk Rk (Pi.mulSingle v₀ g) (gpeps lat bond A B) =
-        gpeps lat bond A B) →
+      (Lk Rk : (e : Fin 2) → G →* Matrix (pair e) (pair e) ℂ)
+      (Rn Rf : Fin 2 → Finset (Fin 2 ⊕ Fin 2)),
+      (∀ e, Disjoint (Rn e) (Rf e)) → (∀ e, Sum.inr e ∉ Rn e) → (∀ e, Sum.inr e ∉ Rf e) →
+      (∀ e, Sum.inl v₀ ∈ Rn e) → (∀ e, ∀ v ≠ v₀, Sum.inl v ∈ Rf e) →
+      (∀ e, IsInjectiveRegion Λ bond A B (Rn e)) → (∀ e, IsInjectiveRegion Λ bond A B (Rf e)) →
+      (∀ e, IsLeftInjective (B e) ∧ IsRightInjective (B e)) →
+      gpeps Λ bond A B ≠ 0 →
+      (∀ g : G, gaugeOp Λ Q Lk Rk (Pi.mulSingle v₀ g) (gpeps Λ bond A B) = gpeps Λ bond A B) →
       ∃ ρt ρo : (e : Fin 2) → G →* Matrix (bond e) (bond e) ℂ, ∀ g η s,
         ∑ s', Q v₀ g s s' * A v₀ η s' =
-          ∑ η', gaugeAction lat bond (fun e g ↦ ρt e g) (fun e g ↦ ρo e g⁻¹) g v₀ η η' *
-            A v₀ η' s :=
-  fun h ↦ not_exists_vertexRelation (h vtx lnk matterRep srcRep dstRep 1 (fun _ ↦ nearRegion)
-    (fun e ↦ farRegion (e + 1)) (by decide) (by decide) (by decide) (by decide) (by decide)
-    (fun _ _ ↦ isInjectiveRegion_near) (fun e _ ↦ isInjectiveRegion_far (e + 1))
-    (fun e _ ↦ ⟨lnk_isLeftInjective e, lnk_isRightInjective e⟩) gpeps_ne_zero
-    (fun _ ↦ gauge_invariant _))
+          ∑ η', gaugeAction Λ bond (fun e g ↦ ρt e g) (fun e g ↦ ρo e g⁻¹) g v₀ η η' *
+            A v₀ η' s := by
+  intro h
+  set Φ := toLat hΛ v₀ with hΦ
+  have h' := (Φ.exists_gaugeAction_pull_iff vtx v₀ (matterRep (Φ.vertex v₀))).1
+    (h (Φ.pullVertexTensor vtx) (Φ.pullLinkTensor lnk)
+      (fun v ↦ matterRep (Φ.vertex v)) (Φ.pullSrcRep srcRep dstRep) (Φ.pullDstRep srcRep dstRep)
+      (fun _ ↦ Φ.pullRegion nearRegion) (fun e ↦ Φ.pullRegion (farRegion (e + 1)))
+      (fun _ ↦ disjoint_pull hΛ v₀ _) (inr_notMem_pull_near hΛ v₀) (inr_notMem_pull_far hΛ v₀)
+      (fun _ ↦ inl_mem_pull_near hΛ v₀) (fun _ ↦ inl_mem_pull_far hΛ v₀ _)
+      (fun _ ↦ Φ.isInjectiveRegion_pull isInjectiveRegion_near)
+      (fun _ ↦ Φ.isInjectiveRegion_pull (isInjectiveRegion_far _))
+      (fun e ↦ Φ.isLeftInjective_pullLinkTensor ⟨lnk_isLeftInjective e, lnk_isRightInjective e⟩)
+      ((Φ.gpeps_pull_ne_zero_iff vtx lnk).2 gpeps_ne_zero) (fun _ ↦ gauge_invariant_pull hΛ v₀ _))
+  rw [show Φ.vertex v₀ = 1 by simp [hΦ, toLat]] at h'
+  exact not_exists_vertexRelation h'
+
+end Orientation
 
 end FarRegion
 

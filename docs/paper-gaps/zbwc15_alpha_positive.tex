@@ -1,0 +1,97 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Amplitude of the Unpaired Modes for Complex Parameters}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac~\cite{Zohar2015Fermionic}, file
+\texttt{U1PEPS.tex}, study a translation-invariant Gaussian state of fermions with
+parameters $t>0$ and $y,z\in\mathbb C$ (lines 654 and~661). It is a paired state with
+amplitudes $\alpha(\mathbf k)$ and $\beta(\mathbf k)$, trigonometric polynomials whose
+coefficients are polynomials in $y$ and $z$ (lines 1000--1027), and its parent
+Hamiltonian has the energies $\pm(|\alpha(\mathbf k)|^2+|\beta(\mathbf k)|^2)$. Lines
+1039--1045 state that $\alpha(\mathbf k)\geq0$ for all values of $y$ and $z$, with the
+minimum at one of the momenta $(0,0)$, $(\pi,\pi)$, $(\pi,0)$, $(0,\pi)$, and
+\begin{align}
+    \alpha(0,0)   & =\bigl(1-(y+z)^2\bigr)^2\bigl(1-(y-z)^2\bigr)^2,
+    \label{eq:zbwc15_ap_origin}\\
+    \alpha(\pi,0) & =(1-y^2+z^2)^4 .
+    \label{eq:zbwc15_ap_corner}
+\end{align}
+Line~1067 states that the energy vanishes for some $\mathbf k$ if and only if
+$\alpha(0,0)=0$ or $\alpha(\pi,0)=0$, and that ``these results hold also for complex
+values of $y$ and $z$''.
+
+\section{Corrected statement}
+
+With $w=1-y^2+z^2$ and $u=\frac12(1+\cos k_x\cos k_y)\in[0,1]$ the printed coefficients
+give, for all complex $y$ and $z$,
+\begin{align}
+    \alpha(\mathbf k)=(w^2-4z^2u)^2+16y^2w^2\,u(1-u)
+    +4y^2(1+y^2-z^2)^2\sin^2k_x\sin^2k_y .
+    \label{eq:zbwc15_ap_squares}
+\end{align}
+For real $y$ and $z$ all terms of (\ref{eq:zbwc15_ap_squares}) are nonnegative, so
+$\alpha(\mathbf k)\geq0$; moreover
+\begin{align}
+    \alpha(\mathbf k)\geq\min\{\alpha(0,0),\alpha(\pi,0)\},
+    \label{eq:zbwc15_ap_minimum}
+\end{align}
+and, since $\beta$ vanishes at $(0,0)$ and $(\pi,0)$, the energy vanishes at some
+momentum if and only if $\alpha(0,0)=0$ or $\alpha(\pi,0)=0$. For real parameters the
+three statements of the source are proved.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/BCSAmplitude.lean}:
+\leanid{LGT.BCSAmplitude.alpha_eq},
+\leanid{LGT.BCSAmplitude.alpha_zero_zero},
+\leanid{LGT.BCSAmplitude.alpha_pi_zero},
+\leanid{LGT.BCSAmplitude.alpha_nonneg},
+\leanid{LGT.BCSAmplitude.min_le_alpha} and
+\leanid{LGT.BCSAmplitude.energy_eq_zero_iff}.}
+
+\section{Counterexample for complex parameters}
+
+Let $y=0$ and $z^2=i$. Then
+\begin{align}
+    \alpha(0,0)=\alpha(\pi,0)=-4,
+    \qquad
+    \alpha(\tfrac\pi2,k_y)=\beta(\tfrac\pi2,k_y)=0
+    \quad\text{for all }k_y .
+    \label{eq:zbwc15_ap_line}
+\end{align}
+The amplitude $\alpha$ is negative at the four momenta of the source, and the energy
+vanishes on a line of momenta although neither (\ref{eq:zbwc15_ap_origin}) nor
+(\ref{eq:zbwc15_ap_corner}) vanishes.\footnote{Formal declaration, in
+\path{LGTLean/Examples/PEPS/BCSAmplitude.lean}:
+\leanid{LGT.BCSAmplitude.energy_eq_zero_of_sq_eq_I}.}
+
+\section{Consequences}
+
+The phase diagram of the source is drawn for real $y$ and $z$ and is not affected. Its
+extension to complex parameters by the conditions $\alpha(0,0)=0$ and
+$\alpha(\pi,0)=0$ alone misses points where the energy vanishes.
+
+\section{Verdict}
+
+The positivity of $\alpha$ and the condition for a vanishing energy hold for real $y$
+and $z$ and fail for complex ones.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2015Fermionic}
+E. Zohar, M. Burrello, T. B. Wahl and J. I. Cirac,
+\emph{Fermionic projected entangled pair states and local $U(1)$ gauge
+theories}, arXiv:1507.08837.
+\end{thebibliography}
+
+\end{document}

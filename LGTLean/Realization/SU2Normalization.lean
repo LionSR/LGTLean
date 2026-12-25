@@ -12,9 +12,9 @@ import QICLean.Analysis.Real.ComplexSqrt
 
 The link variable of the fundamental representation of `SU(2)` in the representation basis is,
 on functions on the group, the operator of multiplication by the matrix element `U_{mm'}(g)`
-(arXiv:1409.3085v2, Proposition 3 and lines 460–493). The relations of `SU(2)` that make the
-untruncated link invertible are `Σ_{ab} ε_{ab} U_{am'} U_{bm''} = ε_{m'm''}` and
-`Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`, that is `Uᵀ ε U = U ε Uᵀ = ε`, the statement
+(arXiv:1409.3085v2, `gUh`, lines 452–454, and Proposition 3, lines 458–483). The relations of
+`SU(2)` that make the untruncated link invertible are `Σ_{ab} ε_{ab} U_{am'} U_{bm''} = ε_{m'm''}`
+and `Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`, that is `Uᵀ ε U = U ε Uᵀ = ε`, the statement
 `det U = 1` read both ways. With the reverse link variable `U' = ε U εᵀ` they give `U U' = 1` and
 `U' U = 1`.
 
@@ -47,6 +47,7 @@ in QICLean; they move there together with `LGT.SU2Irreps`.
 * `LGT.SU2Irreps.sum_eps_U_mul_U'` — `Σ_{ab} ε_{ab} U_{m'a} U_{m''b} = ε_{m'm''}`.
 * `LGT.SU2Irreps.normCoupling_Urev` — the reverse link variable is `ε U εᵀ`.
 * `LGT.SU2Irreps.normCoupling_isInvertible` — `U U' = U' U = 1`.
+* `LGT.SU2Irreps.normCoupling_transpose_isInvertible` — the same for the transposed matrices.
 * `LGT.SU2Irreps.normCoupling_φ_zero_zero` — the link variable sends the singlet block into the
   block of spin `½`.
 -/
@@ -61,10 +62,6 @@ namespace LGT
 namespace SU2Irreps
 
 /-! ### Maps between degrees -/
-
-theorem mapsDeg_add {k n : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L)
-    (hL' : MapsDeg k n L') : MapsDeg k n (L + L') :=
-  fun p hp ↦ (hL p hp).add (hL' p hp)
 
 theorem mapsDeg_smul {k n : ℕ} (c : ℂ) {L : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k n L) :
     MapsDeg k n (c • L) := fun p hp ↦ by
@@ -507,7 +504,7 @@ theorem sum_eps_U_mul_U (m' m'' : Fin 2) :
   refine RepBasis.ext_single fun J X L ↦ ?_
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, DFinsupp.finsetSum_apply,
     DFinsupp.smul_apply, RepBasis.Coupling.U, RepBasis.blockOp_mul_blockOp_single_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [sum_sum_smul_sum_ite]
   have hre : ∀ K, ∑ a, ∑ b, eps a b • ((normCoupling D hD).φ a K L *
       ((normCoupling D hD).φ b J K * X * (normCoupling D hD).ψ m'' J K) *
@@ -543,7 +540,7 @@ theorem sum_eps_U_mul_U' (m' m'' : Fin 2) :
   refine RepBasis.ext_single fun J X L ↦ ?_
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, DFinsupp.finsetSum_apply,
     DFinsupp.smul_apply, RepBasis.Coupling.U, RepBasis.blockOp_mul_blockOp_single_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [sum_sum_smul_sum_ite]
   have hre : ∀ K, ∑ a, ∑ b, eps a b • ((normCoupling D hD).φ m' K L *
       ((normCoupling D hD).φ m'' J K * X * (normCoupling D hD).ψ b J K) *
@@ -592,7 +589,7 @@ theorem normCoupling_Urev (m m' : Fin 2) :
 
 /-- **The normalized untruncated `SU(2)` link is invertible**: `U U' = U' U = 1`, so the reverse
 link variable is the inverse of the link variable, as for the group element `U ∈ SU(2)` it
-represents. Source: arXiv:1409.3085v2, lines 460–493 (the link variable of the representation
+represents. Source: arXiv:1409.3085v2, lines 458–483 (the link variable of the representation
 basis), and the identities `U ε Uᵀ = Uᵀ ε U = ε` of `SU(2)`. -/
 theorem normCoupling_isInvertible : (normCoupling D hD).gaugeLink.IsInvertible := by
   set U := (normCoupling D hD).U
@@ -624,6 +621,44 @@ theorem normCoupling_isInvertible : (normCoupling D hD).gaugeLink.IsInvertible :
       simp only [Fin.sum_univ_two, e00, e11, e10]; module
     rw [key]
     simp only [U, sum_eps_U_mul_U, smul_smul, ← Finset.sum_smul]
+    rw [hε' m' m'']
+    by_cases h : m' = m'' <;> simp [h]
+
+/-- **The transposed normalized link is invertible**: `Σ_a U_{ab} U'_{ca} = δ_{bc}` and
+`Σ_a U'_{ab} U_{ca} = δ_{bc}`, with the factors in this order. For the entries of a group element,
+which commute, this is `normCoupling_isInvertible`; here it follows from `U' = ε U εᵀ`. -/
+theorem normCoupling_transpose_isInvertible :
+    (normCoupling D hD).gaugeLink.Uᵀ * (normCoupling D hD).gaugeLink.Urevᵀ = 1 ∧
+      (normCoupling D hD).gaugeLink.Urevᵀ * (normCoupling D hD).gaugeLink.Uᵀ = 1 := by
+  set U := (normCoupling D hD).U
+  have e00 : eps 0 0 = 0 := by simp [eps, Matrix.singletY]
+  have e11 : eps 1 1 = 0 := by simp [eps, Matrix.singletY]
+  have e10 : eps 1 0 = -eps 0 1 := by simp [eps, Matrix.singletY]
+  have hε : ∀ x y : Fin 2, ∑ j, eps x j * eps y j = if x = y then 1 else 0 := by
+    intro x y
+    fin_cases x <;> fin_cases y <;> simp [eps, Matrix.singletY, Fin.sum_univ_two]
+  have hε' : ∀ x y : Fin 2, ∑ j, eps x j * eps j y = if x = y then -1 else 0 := by
+    intro x y
+    fin_cases x <;> fin_cases y <;> simp [eps, Matrix.singletY, Fin.sum_univ_two]
+  constructor
+  · ext m' m'' : 1
+    simp only [RepBasis.Coupling.gaugeLink, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.of_apply, normCoupling_Urev, Finset.mul_sum, mul_smul_comm, Matrix.one_apply]
+    have key : ∑ m, ∑ j, ∑ l, (eps m j * eps m'' l) • (U m m' * U j l) =
+        ∑ l, eps m'' l • ∑ a, ∑ b, eps a b • (U a m' * U b l) := by
+      simp only [Fin.sum_univ_two]; module
+    rw [key]
+    simp only [U, sum_eps_U_mul_U, smul_smul, ← Finset.sum_smul]
+    rw [hε m'' m']
+    by_cases h : m' = m'' <;> simp [h, eq_comm]
+  · ext m' m'' : 1
+    simp only [RepBasis.Coupling.gaugeLink, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.of_apply, normCoupling_Urev, Finset.sum_mul, smul_mul_assoc, Matrix.one_apply]
+    have key : ∑ m, ∑ j, ∑ l, (eps m' j * eps m l) • (U j l * U m'' m) =
+        -∑ j, eps m' j • ∑ a, ∑ b, eps a b • (U j a * U m'' b) := by
+      simp only [Fin.sum_univ_two, e00, e11, e10]; module
+    rw [key]
+    simp only [U, sum_eps_U_mul_U', smul_smul, ← Finset.sum_smul]
     rw [hε' m' m'']
     by_cases h : m' = m'' <;> simp [h]
 

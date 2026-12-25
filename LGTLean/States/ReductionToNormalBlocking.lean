@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.States.NormalComponents
 import LGTLean.States.ReductionToNormal
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import QICLean.Kraus.Wielandt.KrausRectangularComposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Tensor.Words.ScaledNormality
@@ -40,7 +40,7 @@ spectral condition that every later step inherits. Call an endomorphism *spectra
 So the reduction to irreducible pairs, run once on the blocked pair, already ends at normal pairs,
 and no second blocking is needed. The constants `μ_χ` rescale `A_χ` so that `E_{A_χB_χ}` has
 spectral radius `1`; then `E_{B_χA_χ}` has spectral radius `1` by the lemma of the source's proof
-(`Matrix.spectralRadius_rectangularKrausMap_mul_comm`).
+(`Kraus.spectralRadius_mapLM_mul_comm`).
 
 **Local fix (positive lengths):** the source states `ψ^N_{AB_{×b}} = Σ_χ μ_χ^N ψ^N_{A_χB_χ}` for
 every `N ∈ ℕ`. At `N = 0` both sides are traces of identity matrices, `D₁` against `Σ_χ d_χ`, and
@@ -53,9 +53,14 @@ of `AB_{×b}`, the letters of `B (AB)^{b - 1}`. Each `A_χB_χ` has the physical
 `AB_{×b}`. In `LGT.MPS.exists_normal_pairs` the blocking length is written
 `b + 1`. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
-The sections on spectral aperiodicity and on the Kraus maps of compressions, and
-`LGT.MPS.isNormal_of_isSpectrallyAperiodic`, mention no gauge theory; they belong in QICLean and
-TNLean and move with the next pins.
+**Local fix (nonzero spectrum):** the source says that `E_{AB}` and `E_{BA}` have the same spectrum.
+For `D₁ ≠ D₂` one of them can have the eigenvalue `0` where the other has not; the nonzero
+eigenvalues and the spectral radius agree (`LinearMap.hasEigenvalue_comp_comm`,
+`LinearMap.spectralRadius_comp_comm`). See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
+
+The sections on the spectra of `fg` and `gf`, on spectral aperiodicity and on the Kraus maps of
+compressions, and `LGT.MPS.isNormal_of_isSpectrallyAperiodic`, mention no gauge theory; they
+belong in QICLean and TNLean and move with the next pins.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:RedToNormal`
 (line 1161, proof at lines 2229–2269); normality and primitivity, `def:NormalTensor` and
@@ -63,6 +68,9 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:Re
 
 ## Main results
 
+* `LinearMap.hasEigenvalue_comp_comm`, `LinearMap.spectralRadius_comp_comm`,
+  `Kraus.spectralRadius_mapLM_mul_comm` — `fg` and `gf`, and so `E_{AB}` and `E_{BA}`, have the
+  same nonzero eigenvalues and spectral radius.
 * `LGT.MPS.exists_isSpectrallyAperiodic_pow` — a power of an endomorphism without
   root-of-unity ratios of distinct eigenvalues.
 * `LGT.MPS.isNormal_of_isSpectrallyAperiodic` — irreducible and spectrally aperiodic implies
@@ -72,7 +80,65 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Proposition `prop:Re
 -/
 
 open Matrix
-open scoped ComplexOrder
+open scoped ComplexOrder NNReal ENNReal
+
+/-! ### The nonzero spectra of `fg` and `gf` -/
+
+namespace LinearMap
+
+variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+
+/-- **A nonzero eigenvalue of `f ∘ g` is an eigenvalue of `g ∘ f`.** For an eigenvector `x` of
+`f ∘ g` with eigenvalue `μ ≠ 0`, `g x` is nonzero and an eigenvector of `g ∘ f`. Source:
+arXiv:1708.00362v2, the lemma in the proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem hasEigenvalue_comp_swap (f : V →ₗ[K] W) (g : W →ₗ[K] V) {μ : K} (hμ : μ ≠ 0)
+    (h : Module.End.HasEigenvalue (f ∘ₗ g) μ) : Module.End.HasEigenvalue (g ∘ₗ f) μ := by
+  obtain ⟨x, hx⟩ := h.exists_hasEigenvector
+  have hfx : f (g x) = μ • x := hx.apply_eq_smul
+  have hgx : g x ≠ 0 := fun h0 ↦ hx.2 (by
+    rw [h0, map_zero, eq_comm, smul_eq_zero] at hfx
+    exact hfx.resolve_left hμ)
+  refine Module.End.hasEigenvalue_of_hasEigenvector (x := g x)
+    ⟨Module.End.mem_eigenspace_iff.2 ?_, hgx⟩
+  rw [comp_apply, hfx, map_smul]
+
+/-- `f ∘ g` and `g ∘ f` have the same nonzero eigenvalues. -/
+theorem hasEigenvalue_comp_comm (f : V →ₗ[K] W) (g : W →ₗ[K] V) {μ : K} (hμ : μ ≠ 0) :
+    Module.End.HasEigenvalue (f ∘ₗ g) μ ↔ Module.End.HasEigenvalue (g ∘ₗ f) μ :=
+  ⟨hasEigenvalue_comp_swap f g hμ, hasEigenvalue_comp_swap g f hμ⟩
+
+private theorem spectralRadius_comp_le {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    (f : V →ₗ[ℂ] W) (g : W →ₗ[ℂ] V) :
+    spectralRadius ℂ (f ∘ₗ g) ≤ spectralRadius ℂ (g ∘ₗ f) := by
+  refine iSup₂_le fun k hk ↦ ?_
+  by_cases hk0 : k = 0
+  · simp [hk0]
+  rw [mem_quasispectrum_iff, ← Module.End.hasEigenvalue_iff_mem_spectrum] at hk
+  exact le_iSup₂ (f := fun k (_ : k ∈ quasispectrum ℂ (g ∘ₗ f)) ↦ (‖k‖₊ : ℝ≥0∞)) k
+    (spectrum_subset_quasispectrum ℂ _ (Module.End.hasEigenvalue_iff_mem_spectrum.1
+      (hasEigenvalue_comp_swap f g hk0 (hk.resolve_left hk0))))
+
+/-- **`f ∘ g` and `g ∘ f` have the same spectral radius** on finite-dimensional complex spaces:
+their spectra differ at most in the eigenvalue `0`. Source: arXiv:1708.00362v2, the lemma in the
+proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem spectralRadius_comp_comm {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
+    (f : V →ₗ[ℂ] W) (g : W →ₗ[ℂ] V) :
+    spectralRadius ℂ (f ∘ₗ g) = spectralRadius ℂ (g ∘ₗ f) :=
+  le_antisymm (spectralRadius_comp_le f g) (spectralRadius_comp_le g f)
+
+end LinearMap
+
+/-- **The transfer maps of `AB` and `BA` have the same spectral radius.** With
+`E_{AB}(X) = Σ_{i,j} A^iB^j X (A^iB^j)†`, `E_{AB} = E_A ∘ E_B` and `E_{BA} = E_B ∘ E_A`. Source:
+arXiv:1708.00362v2, the lemma in the proof of `prop:RedToNormal` (lines 2262–2268). -/
+theorem Kraus.spectralRadius_mapLM_mul_comm {α κ β₁ β₂ : Type*} [Fintype α]
+    [Fintype κ] [Fintype β₁] [Fintype β₂] (A : α → Matrix β₁ β₂ ℂ) (B : κ → Matrix β₂ β₁ ℂ) :
+    spectralRadius ℂ (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2) =
+      spectralRadius ℂ (Kraus.mapLM fun q : κ × α ↦ B q.1 * A q.2) := by
+  rw [← Kraus.mapLM_comp, ← Kraus.mapLM_comp]
+  exact LinearMap.spectralRadius_comp_comm _ _
 
 namespace LGT.MPS
 
@@ -188,11 +254,6 @@ private theorem sandwich_sandwich {a b : ℕ} {E : Matrix (Fin b) (Fin a) ℂ}
     Matrix.one_mul, Matrix.mul_assoc, ← conjTranspose_mul, hEF, conjTranspose_one,
     Matrix.mul_one]
 
-/-- The Kraus map of a square family is its rectangular Kraus map. -/
-theorem mapLM_eq_rectangularKrausMap {d : ℕ} (K : ι → Matrix (Fin d) (Fin d) ℂ) :
-    Kraus.mapLM K = rectangularKrausMap K :=
-  LinearMap.ext fun _ ↦ rfl
-
 variable {d k : ℕ}
 
 /-- **Compression onto an invariant range.** If `E F = 1` and the range of `F` is invariant under
@@ -261,10 +322,10 @@ theorem isNormal_of_isSpectrallyAperiodic {ι : Type*} [Fintype ι] {D : ℕ}
   have hinj : Function.Injective
       (sandwich ((g⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := fun Y Z hYZ ↦ by
     rw [← sandwich_sandwich (Units.mul_inv g) Y, hYZ, sandwich_sandwich (Units.mul_inv g) Z]
-  have hEig : ∀ ν, ν ≠ 0 → Module.End.HasEigenvalue (Kraus.transferMap B) ν →
+  have hEig : ∀ ν, ν ≠ 0 → Module.End.HasEigenvalue (Kraus.mapLM B) ν →
       Module.End.HasEigenvalue (Kraus.mapLM X) ((ζ * star ζ)⁻¹ * ν) := fun ν _ hν ↦ by
     refine hasEigenvalue_of_injective _ hinj hc (fun Y ↦ ?_) hν
-    simp only [sandwich_apply, Kraus.transferMap_apply, Finset.smul_sum, Matrix.mul_sum,
+    simp only [sandwich_apply, Kraus.mapLM_apply, Kraus.map_apply, Finset.smul_sum, Matrix.mul_sum,
       Matrix.sum_mul]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [show (↑g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * (B i * Y * (B i)ᴴ) * (↑g⁻¹)ᴴ =
@@ -272,12 +333,12 @@ theorem isNormal_of_isSpectrallyAperiodic {ι : Type*} [Fintype ι] {D : ℕ}
       hgB i]
     simp only [conjTranspose_smul, conjTranspose_mul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, Matrix.mul_assoc, mul_comm (star ζ) ζ]
-  have hH' : IsSpectrallyAperiodic (Kraus.transferMap B) :=
+  have hH' : IsSpectrallyAperiodic (Kraus.mapLM B) :=
     hH.of_hasEigenvalue (inv_ne_zero hc) hEig
   obtain ⟨ω, hω⟩ := hB.primitiveRoot
-  have hmem : ∀ μ : ℂ, μ ^ m = 1 → Module.End.HasEigenvalue (Kraus.transferMap B) μ := by
+  have hmem : ∀ μ : ℂ, μ ^ m = 1 → Module.End.HasEigenvalue (Kraus.mapLM B) μ := by
     intro μ hμ
-    have : μ ∈ peripheralEigenvalues (Kraus.transferMap B) := by
+    have : μ ∈ peripheralEigenvalues (Kraus.mapLM B) := by
       rw [hB.peripheral_eq]
       exact hμ
     exact this.1
@@ -305,7 +366,7 @@ theorem IsSpectrallyAperiodic.mapLM_mul_comm {m n : ℕ} {A : α → Matrix (Fin
     {B : κ → Matrix (Fin n) (Fin m) ℂ}
     (h : IsSpectrallyAperiodic (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2)) :
     IsSpectrallyAperiodic (Kraus.mapLM fun q : κ × α ↦ B q.1 * A q.2) := by
-  rw [mapLM_eq_rectangularKrausMap, ← rectangularKrausMap_comp] at h ⊢
+  rw [← Kraus.mapLM_comp] at h ⊢
   refine h.of_hasEigenvalue one_ne_zero fun ν hν hBA ↦ ?_
   rw [one_mul]
   exact (LinearMap.hasEigenvalue_comp_comm _ _ hν).2 hBA
@@ -330,31 +391,18 @@ private theorem trace_evalWord_eq_zero_of_letters {m n : ℕ} {A : α → Matrix
         h (q.2, q'.1), Matrix.zero_mul, Matrix.zero_mul, Matrix.zero_mul, Matrix.trace_zero]
 
 /-- **The reduction ends at normal pairs.** If the transfer map of `AB` is spectrally aperiodic,
-the reduction to irreducible pairs (`LGT.MPS.exists_pairs_of_reduction`) yields pairs of
-compressions `A_χ^i = P_χ A^i Q'_χ`, `B_χ^j = Q_χ B^j P'_χ` with `A_χB_χ` and `B_χA_χ` normal and
-`A_χB_χ` irreducible and nonzero, such that every word of positive length of `AB` has the trace
-of the sum of the corresponding words of the `A_χB_χ`.
+the reduction to irreducible pairs (`LGT.MPS.exists_pairs_of_reduction`) yields compressions
+`(A_χ, B_χ)` of `(A, B)` with `A_χB_χ` and `B_χA_χ` normal and `A_χB_χ` irreducible and nonzero.
 
 Source: arXiv:1708.00362v2, proof of `prop:RedToNormal`, lines 2229–2261, with the local fix of
 `LGTLean.States.ReductionToNormal`. -/
 theorem exists_normal_pairs_of_isSpectrallyAperiodic {m n : ℕ}
     (A : α → Matrix (Fin m) (Fin n) ℂ) (B : κ → Matrix (Fin n) (Fin m) ℂ)
     (hA : IsSpectrallyAperiodic (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2)) :
-    ∃ (χ : Type) (_ : Fintype χ) (d₁ d₂ : χ → ℕ) (P : ∀ c, Matrix (Fin (d₁ c)) (Fin m) ℂ)
-      (P' : ∀ c, Matrix (Fin m) (Fin (d₁ c)) ℂ) (Q : ∀ c, Matrix (Fin (d₂ c)) (Fin n) ℂ)
-      (Q' : ∀ c, Matrix (Fin n) (Fin (d₂ c)) ℂ),
-      (∀ c, P c * P' c = 1 ∧ Q c * Q' c = 1 ∧ 0 < d₁ c ∧ 0 < d₂ c ∧
-        IsIrreducibleAction (fun q : α × κ ↦ P c * A q.1 * Q' c * (Q c * B q.2 * P' c)) ∧
-        (∃ q : α × κ, P c * A q.1 * Q' c * (Q c * B q.2 * P' c) ≠ 0) ∧
-        Kraus.IsNormal (fun q : α × κ ↦ P c * A q.1 * Q' c * (Q c * B q.2 * P' c)) ∧
-        Kraus.IsNormal (fun q : κ × α ↦ Q c * B q.1 * P' c * (P c * A q.2 * Q' c))) ∧
-      ∀ w : List (α × κ), w ≠ [] →
-        trace (Kraus.evalWord (fun q ↦ A q.1 * B q.2) w) =
-          ∑ c, trace (Kraus.evalWord (fun q ↦ P c * A q.1 * Q' c * (Q c * B q.2 * P' c)) w) :=
-  exists_pairs_of_reduction (fun _ M ↦ IsSpectrallyAperiodic (Kraus.mapLM M))
-    (fun _ _ A B ↦ IsIrreducibleAction (fun q : α × κ ↦ A q.1 * B q.2) ∧
+    HasReduction (fun _ _ A B ↦ IsIrreducibleAction (fun q : α × κ ↦ A q.1 * B q.2) ∧
       (∃ q : α × κ, A q.1 * B q.2 ≠ 0) ∧ Kraus.IsNormal (fun q : α × κ ↦ A q.1 * B q.2) ∧
-        Kraus.IsNormal (fun q : κ × α ↦ B q.1 * A q.2))
+        Kraus.IsNormal (fun q : κ × α ↦ B q.1 * A q.2)) A B :=
+  exists_pairs_of_reduction (fun _ M ↦ IsSpectrallyAperiodic (Kraus.mapLM M)) _
     (fun _ _ M _ _ hEF h hM ↦ hM.of_hasEigenvalue one_ne_zero fun _ _ hν ↦ by
       simpa using hasEigenvalue_mapLM_of_range M hEF h hν)
     (fun _ _ M _ _ hEF h hM ↦ hM.of_hasEigenvalue one_ne_zero fun _ _ hν ↦ by
@@ -366,6 +414,29 @@ theorem exists_normal_pairs_of_isSpectrallyAperiodic {m n : ℕ}
       · refine Or.inr (trace_evalWord_eq_zero_of_letters ?_)
         simpa only [not_and_or, not_exists, not_not] using h)
     A B hA
+
+/-- A nonzero irreducible family has a rescaling by `μ⁻¹` with transfer map of spectral
+radius `1`: `μ²` is the Perron eigenvalue. -/
+private theorem exists_spectralRadius_mapLM_smul_eq_one {ι : Type*} [Fintype ι] {D : ℕ}
+    (X : ι → Matrix (Fin D) (Fin D) ℂ) (hIrr : IsIrreducibleAction X) (hX : ∃ i, X i ≠ 0) :
+    ∃ μ : ℂ, μ ≠ 0 ∧ spectralRadius ℂ (Kraus.mapLM fun i ↦ μ⁻¹ • X i) = 1 := by
+  have : NeZero D := ⟨by rintro rfl; exact hX.elim fun i hi ↦ hi (Subsingleton.elim _ _)⟩
+  obtain ⟨ρ, r, hρ, hr, hEig⟩ :=
+    MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible _
+      (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ hIrr) hX
+  have hμ : ((√r : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 hr).ne'
+  refine ⟨(√r : ℝ), hμ, ?_⟩
+  have hfix : Kraus.mapLM (fun i ↦ ((√r : ℝ) : ℂ)⁻¹ • X i) ρ = ((1 : ℝ) : ℂ) • ρ := by
+    rw [MPSTensor.transferMap_smul, hEig, smul_smul]
+    congr 1
+    have hr' : ((√r : ℝ) : ℂ) * ((√r : ℝ) : ℂ) = r := by
+      rw [← Complex.ofReal_mul, Real.mul_self_sqrt hr.le]
+    simp only [map_inv₀, Complex.conj_ofReal, Complex.ofReal_one, ← hr']
+    field_simp
+  have h := spectralRadius_eq_of_posDef_eigenvector_of_positive _
+    (Kraus.isPositiveMap_mapLM _) ρ 1 hρ one_pos hfix
+  simpa only [spectralRadius, quasispectrum_eq_spectrum_union_zero, AlgEquiv.spectrum_eq,
+    ENNReal.ofReal_one] using h
 
 /-! ### Blocking -/
 
@@ -391,8 +462,7 @@ theorem mapLM_mul_blockedRight :
       Kraus.mapLM (fun q : α × κ ↦ A q.1 * B q.2) ^ (b + 1) := by
   let e : α × (κ × (Fin b → α × κ)) ≃ (Fin (b + 1) → α × κ) :=
     (Equiv.prodAssoc α κ (Fin b → α × κ)).symm.trans (Fin.consEquiv fun _ ↦ α × κ)
-  rw [mapLM_eq_rectangularKrausMap, ← rectangularKrausMap_evalWord_ofFn,
-    ← rectangularKrausMap_equiv e]
+  rw [← Kraus.mapLM_evalWord_ofFn, ← Kraus.mapLM_equiv e]
   congr 1
   funext σ
   simp [e, mul_blockedRight, Fin.cons_self_tail]
@@ -431,9 +501,9 @@ theorem exists_normal_pairs :
         Kraus.IsNormal (fun q : α × (κ × (Fin b → α × κ)) ↦ A' c q.1 * B' c q.2) ∧
         Kraus.IsNormal (fun q : (κ × (Fin b → α × κ)) × α ↦ B' c q.1 * A' c q.2) ∧
         spectralRadius ℂ
-          (rectangularKrausMap fun q : α × (κ × (Fin b → α × κ)) ↦ A' c q.1 * B' c q.2) = 1 ∧
+          (Kraus.mapLM fun q : α × (κ × (Fin b → α × κ)) ↦ A' c q.1 * B' c q.2) = 1 ∧
         spectralRadius ℂ
-          (rectangularKrausMap fun q : (κ × (Fin b → α × κ)) × α ↦ B' c q.1 * A' c q.2) = 1) ∧
+          (Kraus.mapLM fun q : (κ × (Fin b → α × κ)) × α ↦ B' c q.1 * A' c q.2) = 1) ∧
       ∀ N : ℕ, 0 < N → ∀ σ : Fin N → Fin (b + 1) → α × κ,
         trace (Kraus.evalWord (Kraus.block (fun q : α × κ ↦ A q.1 * B q.2) (b + 1))
             (List.ofFn σ)) =
@@ -443,62 +513,21 @@ theorem exists_normal_pairs :
   obtain ⟨b₀, hb₀, hH⟩ :=
     exists_isSpectrallyAperiodic_pow (Kraus.mapLM fun q : α × κ ↦ A q.1 * B q.2)
   obtain ⟨b, rfl⟩ : ∃ b, b₀ = b + 1 := ⟨b₀ - 1, by omega⟩
-  obtain ⟨χ, _, d₁, d₂, P, P', Q, Q', hc, hw⟩ :=
+  obtain ⟨χ, _, c, hc, hw⟩ :=
     exists_normal_pairs_of_isSpectrallyAperiodic A (blockedRight A B b)
       (by rw [mapLM_mul_blockedRight]; exact hH)
-  -- the Perron eigenvalue of each pair
-  have hρ : ∀ c, ∃ (ρ : Matrix (Fin (d₁ c)) (Fin (d₁ c)) ℂ) (r : ℝ), ρ.PosDef ∧ 0 < r ∧
-      Kraus.transferMap (fun q : α × (κ × (Fin b → α × κ)) ↦
-        P c * A q.1 * Q' c * (Q c * blockedRight A B b q.2 * P' c)) ρ = (r : ℂ) • ρ := by
-    intro c
-    obtain ⟨-, -, hd₁, -, hirr, hne, -, -⟩ := hc c
-    have : NeZero (d₁ c) := ⟨hd₁.ne'⟩
-    exact MPSTensor.exists_posDef_transferMap_eigenvector_of_irreducible _
-      (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ hirr) hne
-  choose ρ r hρ hr hEig using hρ
-  let μ : χ → ℂ := fun c ↦ (Real.sqrt (r c) : ℂ)
-  have hμ : ∀ c, μ c ≠ 0 := fun c ↦ Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (hr c)).ne'
-  have eAB : ∀ c, (fun q : α × (κ × (Fin b → α × κ)) ↦
-      (μ c)⁻¹ • (P c * A q.1 * Q' c) * (Q c * blockedRight A B b q.2 * P' c)) =
-      fun q ↦ (μ c)⁻¹ • (P c * A q.1 * Q' c * (Q c * blockedRight A B b q.2 * P' c)) :=
-    fun c ↦ funext fun q ↦ Matrix.smul_mul _ _ _
-  refine ⟨b, χ, inferInstance, d₁, d₂, fun c i ↦ (μ c)⁻¹ • (P c * A i * Q' c),
-    fun c x ↦ Q c * blockedRight A B b x * P' c, μ, fun c ↦ ?_, ?_⟩
-  · obtain ⟨-, -, hd₁, -, hirr, -, hAB, hBA⟩ := hc c
-    have : NeZero (d₁ c) := ⟨hd₁.ne'⟩
-    have hrad : spectralRadius ℂ (rectangularKrausMap fun q : α × (κ × (Fin b → α × κ)) ↦
-        (μ c)⁻¹ • (P c * A q.1 * Q' c) * (Q c * blockedRight A B b q.2 * P' c)) = 1 := by
-      rw [eAB, ← mapLM_eq_rectangularKrausMap]
-      have hfix : Kraus.transferMap (fun q : α × (κ × (Fin b → α × κ)) ↦
-          (μ c)⁻¹ • (P c * A q.1 * Q' c * (Q c * blockedRight A B b q.2 * P' c))) (ρ c) =
-          ((1 : ℝ) : ℂ) • ρ c := by
-        rw [MPSTensor.transferMap_smul, hEig, smul_smul]
-        congr 1
-        have hr' : ((Real.sqrt (r c) : ℝ) : ℂ) * ((Real.sqrt (r c) : ℝ) : ℂ) = (r c : ℂ) := by
-          rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hr c).le]
-        simp only [μ, map_inv₀, Complex.conj_ofReal, Complex.ofReal_one]
-        rw [← hr']
-        have h0 : ((Real.sqrt (r c) : ℝ) : ℂ) ≠ 0 := hμ c
-        field_simp
-      have h := spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp _
-        (Kraus.transferMap_isCPMap _) (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-          (MPSTensor.isIrreducibleFamily_smul (inv_ne_zero (hμ c)) _
-            (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ hirr))) (ρ c) 1 (hρ c)
-        one_pos hfix
-      simpa only [spectralRadius, quasispectrum_eq_spectrum_union_zero, AlgEquiv.spectrum_eq,
-        ENNReal.ofReal_one] using h
-    refine ⟨hμ c, ?_, ?_, hrad, ?_⟩
-    · rw [eAB]
-      exact (MPSTensor.isNormal_smul_iff (inv_ne_zero (hμ c)) _).2 hAB
-    · have eBA : (fun q : (κ × (Fin b → α × κ)) × α ↦
-          Q c * blockedRight A B b q.1 * P' c * ((μ c)⁻¹ • (P c * A q.2 * Q' c))) =
-          fun q ↦ (μ c)⁻¹ • (Q c * blockedRight A B b q.1 * P' c * (P c * A q.2 * Q' c)) :=
-        funext fun q ↦ Matrix.mul_smul _ _ _
-      rw [eBA]
-      exact (MPSTensor.isNormal_smul_iff (inv_ne_zero (hμ c)) _).2 hBA
-    · exact (Matrix.spectralRadius_rectangularKrausMap_mul_comm
-        (fun i ↦ (μ c)⁻¹ • (P c * A i * Q' c))
-        (fun x ↦ Q c * blockedRight A B b x * P' c)).symm.trans hrad
+  choose μ hμ hrad using fun x ↦ exists_spectralRadius_mapLM_smul_eq_one _ (hc x).1 (hc x).2.1
+  have eAB : ∀ x, (fun q : α × (κ × (Fin b → α × κ)) ↦
+      (μ x)⁻¹ • (c x).left A q.1 * (c x).right (blockedRight A B b) q.2) =
+      fun q ↦ (μ x)⁻¹ • ((c x).left A q.1 * (c x).right (blockedRight A B b) q.2) :=
+    fun x ↦ funext fun q ↦ Matrix.smul_mul _ _ _
+  refine ⟨b, χ, inferInstance, fun x ↦ (c x).d₁, fun x ↦ (c x).d₂,
+    fun x i ↦ (μ x)⁻¹ • (c x).left A i, fun x ↦ (c x).right (blockedRight A B b), μ,
+    fun x ↦ ?_, ?_⟩
+  · rw [← Kraus.spectralRadius_mapLM_mul_comm (fun i ↦ (μ x)⁻¹ • (c x).left A i), eAB]
+    simp only [Matrix.mul_smul]
+    exact ⟨hμ x, (MPSTensor.isNormal_smul_iff (inv_ne_zero (hμ x)) _).2 (hc x).2.2.1,
+      (MPSTensor.isNormal_smul_iff (inv_ne_zero (hμ x)) _).2 (hc x).2.2.2, hrad x, hrad x⟩
   · intro N hN σ
     have hne : (List.ofFn fun t ↦ ((σ t 0).1, (σ t 0).2, Fin.tail (σ t))) ≠ [] := by
       simpa [List.ofFn_eq_nil_iff] using hN.ne'
@@ -506,9 +535,9 @@ theorem exists_normal_pairs :
       (fun q : α × (κ × (Fin b → α × κ)) ↦ A q.1 * blockedRight A B b q.2) σ
       (fun t ↦ ((σ t 0).1, (σ t 0).2, Fin.tail (σ t)))
       (fun t ↦ by simp [mul_blockedRight, Fin.cons_self_tail]), hw _ hne]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [eAB, Kraus.evalWord_smul, Matrix.trace_smul, List.length_ofFn, smul_eq_mul,
-      ← mul_assoc, ← mul_pow, mul_inv_cancel₀ (hμ c), one_pow, one_mul]
+      ← mul_assoc, ← mul_pow, mul_inv_cancel₀ (hμ x), one_pow, one_mul]
 
 end Pairs
 

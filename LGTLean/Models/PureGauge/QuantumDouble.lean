@@ -26,7 +26,7 @@ configurations, and its dimension is the number of these orbits. On the square t
 is computed in `LGTLean/Models/PureGauge/QuantumDoubleTorus.lean`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), the character of the
-regular representation (lines 581–583), `HB` and `discmag` (lines 585–601), and lines 603–605:
+regular representation (line 584), `HB` and `discmag` (lines 586–601), and lines 603–605:
 for a finite group the ground state of the magnetic Hamiltonian in the gauge-invariant sector
 without matter is that of Kitaev's quantum double model, whose plaquette term is the projector
 `Π_{1,p}` onto the identity. The description of the ground space by flat configurations modulo
@@ -34,7 +34,7 @@ gauge is not stated there; it is the standard description of the ground space of
 double (A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, Section 4), proved here. The identification of
 this space with the gauge-invariant ground space of the Kogut–Susskind magnetic term `H_B`
 itself, for a representation whose character attains its dimension only at the identity
-(lines 600–601), is in `LGTLean/Models/PureGauge/MagneticGroundSpace.lean`.
+(line 601), is in `LGTLean/Models/PureGauge/MagneticGroundSpace.lean`.
 
 ## Main definitions
 
@@ -93,7 +93,7 @@ variable {𝕜 G V E} {Λ : Lattice V E}
 /-- The operator of a function `f` of the holonomy of a closed path `ℓ`, diagonal in the
 group-element basis: `|g⟩ ↦ f(hol_ℓ g) |g⟩`. For a class function `f` this is
 `Σ_C f(C) Π_{C,p}` (`LGT.GroupElement.holonomyOp_eq_sum_classProjector`), the form of the
-magnetic term in arXiv:1409.3085v2, `discmag`, lines 597–601. -/
+magnetic term in arXiv:1409.3085v2, `discmag`, lines 594–599. -/
 def holonomyOp {x : V} (ℓ : Λ.Path x x) (f : G → 𝕜) : Module.End 𝕜 (PureState 𝕜 G V E) :=
   (pureBasis 𝕜 G V E).constr 𝕜 fun p ↦ f (ℓ.holonomy p.2) • pureBasis 𝕜 G V E p
 
@@ -128,14 +128,14 @@ theorem pureBasis_repr_equivFun_symm (c : (V → Unit) × (E → G) → 𝕜)
   rw [← Module.Basis.coord_apply, Module.Basis.coord_equivFun_symm]
 
 /-- The projection `Π_{C,p}` onto the states whose holonomy around `ℓ` lies in the conjugacy
-class `C`. Source: arXiv:1409.3085v2, `discmag`, lines 597–601. -/
+class `C`. Source: arXiv:1409.3085v2, `discmag`, lines 598–599. -/
 def classProjector {x : V} (ℓ : Λ.Path x x) (C : ConjClasses G) :
     Module.End 𝕜 (PureState 𝕜 G V E) :=
   holonomyOp ℓ fun h ↦ by classical exact if ConjClasses.mk h = C then 1 else 0
 
 /-- **The magnetic term in the form `discmag`**: the operator of a class function of the
 plaquette holonomy is `Σ_C f(C) Π_{C,p}`. Source: arXiv:1409.3085v2, `discmag`, lines
-597–601. -/
+594–599. -/
 theorem holonomyOp_eq_sum_classProjector [Fintype (ConjClasses G)] {x : V} (ℓ : Λ.Path x x)
     (f : ConjClasses G → 𝕜) :
     holonomyOp ℓ (f ∘ ConjClasses.mk) = ∑ C, f C • classProjector ℓ C := by
@@ -168,7 +168,7 @@ theorem flatProjector_eq_classProjector {x : V} (ℓ : Λ.Path x x) :
 theorem flatProjector_mul_self {x : V} (ℓ : Λ.Path x x) :
     flatProjector (𝕜 := 𝕜) (G := G) ℓ * flatProjector ℓ = flatProjector ℓ := by
   refine (pureBasis 𝕜 G V E).ext fun p ↦ ?_
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [flatProjector, holonomyOp_pureBasis, map_smul, smul_smul]
   split_ifs <;> simp
 
@@ -194,7 +194,7 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
 
 /-- **A Wilson loop is the operator of the character of the holonomy**: in the representation
 `D`, `W_ℓ = Σ_C χ_D(C) Π_{C,p}`. Source: arXiv:1409.3085v2, `HB` and `discmag`, lines
-585–601. -/
+586–601. -/
 theorem wilsonLoop_eq_holonomyOp (D : G →* Matrix n n 𝕜) {x : V} (ℓ : Λ.Path x x) :
     (pureSystem (𝕜 := 𝕜) D Λ).wilsonLoop ℓ = holonomyOp ℓ fun h ↦ (D h).trace :=
   (pureBasis 𝕜 G V E).ext fun p ↦ by
@@ -216,7 +216,7 @@ def regularRep : G →* Matrix G G 𝕜 where
     simp [Finset.sum_ite_eq', mul_assoc]
 
 /-- **The character of the regular representation** is `|G|` at the identity and `0` elsewhere.
-Source: arXiv:1409.3085v2, lines 581–583. -/
+Source: arXiv:1409.3085v2, line 584. -/
 theorem trace_regularRep (g : G) :
     (regularRep 𝕜 G g).trace = if g = 1 then (Fintype.card G : 𝕜) else 0 := by
   simp only [Matrix.trace, Matrix.diag, regularRep, MonoidHom.coe_mk, OneHom.coe_mk,
@@ -227,8 +227,8 @@ variable {𝕜 G}
 
 /-- **The flatness projector is `1/|G|` times the Wilson loop in the regular representation**,
 `Π_{1,p} = (1/|G|) Σ_J d_J W_p^J`, since the regular representation contains every irreducible
-representation `J` with multiplicity `d_J`. Source: arXiv:1409.3085v2, lines 581–583 and
-603–605. -/
+representation `J` with multiplicity `d_J`. Source: arXiv:1409.3085v2, line 584 and
+lines 603–605. -/
 theorem card_smul_flatProjector {x : V} (ℓ : Λ.Path x x) :
     (Fintype.card G : 𝕜) • flatProjector ℓ =
       (pureSystem (𝕜 := 𝕜) (regularRep 𝕜 G) Λ).wilsonLoop ℓ := by
@@ -310,7 +310,7 @@ theorem mem_quantumDoubleGroundSpace_iff (ψ : PureState 𝕜 G V E) :
         ∀ (k : V → G) p, (pureBasis 𝕜 G V E).repr ψ (p.1, gaugeAct (Λ := Λ) k p.2) =
           (pureBasis 𝕜 G V E).repr ψ p := by
   simp only [quantumDoubleGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     GaugeSystem.mem_physical_iff, gauge_invariant_iff]
   rw [and_comm]
   refine and_congr_left' ⟨fun h p hp i ↦ h i p hp, fun h i p hp ↦ h p hp i⟩
@@ -345,7 +345,7 @@ gauge orbits of flat configurations**: a ground state is determined by its coeff
 representative of every orbit. -/
 def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[𝕜] (FlatOrbit G Λ plaq → 𝕜)
     where
-  toFun ψ o := (pureBasis 𝕜 G V E).repr ψ (fun _ ↦ (), o.out.1)
+  toFun ψ o := (pureBasis 𝕜 G V E).repr ψ (fun _ ↦ (), o.out.val)
   map_add' _ _ := by
     ext
     simp
@@ -356,13 +356,13 @@ def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[�
     equivFun_symm_groundCoeff_mem 𝕜 plaq f⟩
   left_inv ψ := by
     classical
-    obtain ⟨hflat, hgauge⟩ := (mem_quantumDoubleGroundSpace_iff 𝕜 plaq ψ.1).mp ψ.2
+    obtain ⟨hflat, hgauge⟩ := (mem_quantumDoubleGroundSpace_iff 𝕜 plaq ψ.val).mp ψ.property
     refine Subtype.ext ((pureBasis 𝕜 G V E).ext_elem fun p ↦ ?_)
     simp only [pureBasis_repr_equivFun_symm, groundCoeff]
     split_ifs with h
     · obtain ⟨m, g⟩ := p
       obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-      obtain ⟨k, hk⟩ : (gaugeSetoid Λ).r (Quotient.out (⟦⟨g, h⟩⟧ : FlatOrbit G Λ plaq)).1 g :=
+      obtain ⟨k, hk⟩ : (gaugeSetoid Λ).r (Quotient.out (⟦⟨g, h⟩⟧ : FlatOrbit G Λ plaq)).val g :=
         Quotient.mk_out (s := (gaugeSetoid (G := G) Λ).comap Subtype.val) ⟨g, h⟩
       dsimp only
       refine (hgauge k (fun _ ↦ (), _)).symm.trans ?_
@@ -374,7 +374,7 @@ def quantumDoubleGroundEquiv : quantumDoubleGroundSpace 𝕜 G Λ plaq ≃ₗ[�
     funext o
     change (pureBasis 𝕜 G V E).repr ((pureBasis 𝕜 G V E).equivFun.symm
       (groundCoeff 𝕜 plaq f)) _ = _
-    simp only [pureBasis_repr_equivFun_symm, groundCoeff, o.out.2, dite_true]
+    simp only [pureBasis_repr_equivFun_symm, groundCoeff, o.out.property, dite_true]
     exact congrArg f (Quotient.out_eq o)
 
 variable (G Λ) in
@@ -399,7 +399,7 @@ theorem quantumDoubleGroundSpace_eq_eigenspace [Fintype P] [IsDomain 𝕜] [Char
   classical
   ext ψ
   simp only [quantumDoubleGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, flatProjector_apply_eq_self_iff,
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, flatProjector_apply_eq_self_iff,
     Module.End.mem_eigenspace_iff]
   refine and_congr_right fun _ ↦ ?_
   rw [← (pureBasis 𝕜 G V E).repr.injective.eq_iff, Finsupp.ext_iff]

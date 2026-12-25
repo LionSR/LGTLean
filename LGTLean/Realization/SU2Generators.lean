@@ -24,14 +24,14 @@ representation under the infinitesimal representation `drep k`, the matrix of th
 substitution action `rep k` (`LGT.SU2Irreps.drep`). This file proves:
 
 * `drep k` is a homomorphism of Lie algebras and `drep 1 M = M`;
-* **the commutation relations** (`algebra`, lines 111–122): `[L_a, L_b] = i ε_{abc} L_c`,
+* **the commutation relations** (`algebra`, lines 113–120): `[L_a, L_b] = i ε_{abc} L_c`,
   `[R_a, R_b] = i ε_{abc} R_c`, `[L_a, R_b] = 0` (`LGT.SU2Irreps.leftGen_mul_sub`,
   `LGT.SU2Irreps.rightGen_mul_sub`, `LGT.SU2Irreps.commute_leftGen_rightGen`);
 * **the Casimir** (line 416): `L² = R² = Σ_j j (j + 1) Π_j`, the sum running over the kept spins
   (`LGT.SU2Irreps.sum_leftGen_mul_self`, `LGT.SU2Irreps.sum_rightGen_mul_self`), from
   `Σ_a (T^j_a)² = j (j + 1)` on every block (`LGT.SU2Irreps.sum_spinGen_mul_self`), which is
   Euler's identity for homogeneous polynomials;
-* **the relations with the link variable** (`generators`, lines 123–129):
+* **the relations with the link variable** (`generators`, lines 122–128):
   `[L_a, U_{mm'}] = -Σ_k (T_a)_{mk} U_{km'}` and `[R_a, U_{mm'}] = Σ_k U_{mk} (T_a)_{km'}`, with
   `T_a = σ_a / 2` (`LGT.SU2Irreps.leftGen_comm_U`, `LGT.SU2Irreps.rightGen_comm_U`), from the
   infinitesimal equivariance of the Clebsch–Gordan maps `Φ_m` and `Ψ_m`.
@@ -122,7 +122,7 @@ theorem dsubst_linX (A B : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 2) :
     dsubst A (linX B i) = linX (B * A) i := by
   conv_lhs => rw [linX, map_sum]
   simp only [Derivation.map_smul, dsubst_X]
-  exact sum_smul_sum_smul B A X i
+  exact Matrix.sum_smul_sum_smul B A X i
 
 /-- **The bracket of two infinitesimal substitutions**: `[D_A, D_B] = D_{BA - AB}`, the
 infinitesimal form of `subst A ∘ subst B = subst (B A)` (`LGT.SU2Irreps.subst_mul`). -/
@@ -341,21 +341,21 @@ theorem cutGen_mul_sub (N : ℕ∞) (a : Fin 3) :
   · simp
 
 /-- **`[L_a, L_b] = i ε_{abc} L_c`**, for every cutoff. Source: arXiv:1409.3085v2, `algebra`,
-lines 117–122, and line 553. -/
+lines 113–120, and line 553. -/
 theorem leftGen_mul_sub (N : ℕ∞) (a : Fin 3) :
     leftGen N a * leftGen N (a + 1) - leftGen N (a + 1) * leftGen N a =
       Complex.I • leftGen N (a + 2) := by
   rw [leftGen, leftGen, leftGen, RepBasis.leftGen_mul_sub, cutGen_mul_sub, RepBasis.leftGen_smul]
 
 /-- **`[R_a, R_b] = i ε_{abc} R_c`**, for every cutoff. Source: arXiv:1409.3085v2, `algebra`,
-lines 117–122, and line 553. -/
+lines 113–120, and line 553. -/
 theorem rightGen_mul_sub (N : ℕ∞) (a : Fin 3) :
     rightGen N a * rightGen N (a + 1) - rightGen N (a + 1) * rightGen N a =
       Complex.I • rightGen N (a + 2) := by
   rw [rightGen, rightGen, rightGen, RepBasis.rightGen_mul_sub, cutGen_mul_sub,
     RepBasis.rightGen_smul]
 
-/-- **`[L_a, R_b] = 0`**. Source: arXiv:1409.3085v2, `algebra`, lines 117–122. -/
+/-- **`[L_a, R_b] = 0`**. Source: arXiv:1409.3085v2, `algebra`, lines 113–120. -/
 theorem commute_leftGen_rightGen (N N' : ℕ∞) (a b : Fin 3) :
     Commute (leftGen N a) (rightGen N' b) :=
   RepBasis.commute_leftGen_rightGen _ _
@@ -370,7 +370,7 @@ theorem sum_cutGen_mul_self (N : ℕ∞) (k : ℕ) :
   · simp
 
 /-- **`L² = Σ_{j ≤ N/2} j (j + 1) Π_j`**, for every cutoff `N`. Source: arXiv:1409.3085v2,
-line 416 and `HESUN`, lines 410–415. -/
+line 416 and `HESUN`, lines 409–417. -/
 theorem sum_leftGen_mul_self (N : ℕ∞) :
     ∑ a, leftGen N a * leftGen N a =
       RepBasis.electric fun k : ℕ ↦ if (k : ℕ∞) ≤ N then (k : ℂ) / 2 * ((k : ℂ) / 2 + 1) else 0 :=
@@ -404,7 +404,7 @@ theorem isGenCovariant_restrict (N : ℕ∞) (a : Fin 3) (S : ℕ → ℕ → Pr
     simp [cutGen, (hS J K h).1, (hS J K h).2]
 
 /-- **`[L_a, U_{mm'}] = -Σ_k (T_a)_{mk} U_{km'}`** on the untruncated link, `T_a = σ_a / 2`.
-Source: arXiv:1409.3085v2, `generators`, lines 123–129, and line 553. -/
+Source: arXiv:1409.3085v2, `generators`, lines 122–128, and line 553. -/
 theorem leftGen_comm_U (a : Fin 3) (m m' : Fin 2) :
     leftGen ⊤ a * (normCoupling D hD).U m m' - (normCoupling D hD).U m m' * leftGen ⊤ a =
       -∑ k, spinGen 1 a m k • (normCoupling D hD).U k m' := by
@@ -412,7 +412,7 @@ theorem leftGen_comm_U (a : Fin 3) (m m' : Fin 2) :
   exact (isGenCovariant_normCoupling hD a).leftGen_comm_U m m'
 
 /-- **`[R_a, U_{mm'}] = Σ_k U_{mk} (T_a)_{km'}`** on the untruncated link. Source:
-arXiv:1409.3085v2, `generators`, lines 123–129, and line 553. -/
+arXiv:1409.3085v2, `generators`, lines 122–128, and line 553. -/
 theorem rightGen_comm_U (a : Fin 3) (m m' : Fin 2) :
     rightGen ⊤ a * (normCoupling D hD).U m m' - (normCoupling D hD).U m m' * rightGen ⊤ a =
       ∑ k, spinGen 1 a k m' • (normCoupling D hD).U m k := by

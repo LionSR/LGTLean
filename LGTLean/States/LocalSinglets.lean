@@ -101,7 +101,7 @@ theorem mem_productSubmodule_iff [∀ v, Finite (X v)] (W : (v : V) → Submodul
     let F : (v : V) → Matrix (X v) (X v) ℂ :=
       fun v ↦ LinearMap.toMatrix' ((W v).projection (C v) (hC v))
     have hF (v : V) : LinearMap.range (F v).mulVecLin = W v := by
-      rw [← Matrix.toLin'_apply', Matrix.toLin'_toMatrix', Submodule.range_projection]
+      rw [LinearMap.mulVecLin_toMatrix', Submodule.range_projection]
     obtain ⟨χ, rfl⟩ := (mem_range_mulVecLin_piKronecker_iff F ψ).2 fun v τ ↦ (hF v) ▸ hψ v τ
     have hχ : χ = ∑ σ : Config X, χ σ • productVector fun v ↦ Pi.single (σ v) (1 : ℂ) := by
       funext τ

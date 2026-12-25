@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Reduction.Digital.Stator
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # The digital plaquette interaction through a group-element stator
@@ -35,7 +36,7 @@ plaquette stator `S_□ = U₁ U₂ U₃† U₄† |in⟩` with the eigenoperat
 
 **Scope restriction (finite groups):** the source treats compact or finite groups, with the
 group element stator `∫ dg |g⟩⟨g| ⊗ |g⟩`; here `G` is finite and the integral is a sum.
-**Local fix (operator order):** the sequence follows `S_□ = U₁ U₂ U₃† U₄† |in⟩` (line 524);
+**Local fix (operator order):** the sequence follows `S_□ = U₁ U₂ U₃† U₄† |in⟩` (line 525);
 the operator `𝒰_pe = 𝒰†_{4e} 𝒰†_{3e} 𝒰_{2e} 𝒰_{1e}` of `Upedef` (lines 583–585) applies the
 interactions in the opposite order and, for a nonabelian group, produces the holonomy
 `g₄⁻¹ g₃⁻¹ g₂ g₁` instead; and the final state of line 601 has `𝒰†_pe` twice where the second
@@ -88,13 +89,13 @@ theorem ctrlMul_apply (c : X → G) (p q : X × G) :
 
 theorem ctrlMul_one : ctrlMul 𝕜 (1 : X → G) = 1 := by
   ext ⟨x, h⟩ ⟨y, k⟩
-  simp [ctrlMul_apply, one_apply, Prod.ext_iff]
+  simp [ctrlMul_apply, Matrix.one_apply, Prod.ext_iff]
 
 variable [Fintype G] [Fintype X]
 
 theorem ctrlMul_mul (c c' : X → G) : ctrlMul 𝕜 c * ctrlMul 𝕜 c' = ctrlMul 𝕜 (c * c') := by
   ext ⟨x, h⟩ ⟨y, k⟩
-  simp only [mul_apply, ctrlMul_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul,
+  simp only [Matrix.mul_apply, ctrlMul_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul,
     Pi.mul_apply]
   by_cases hxy : x = y
   · subst hxy
@@ -114,8 +115,8 @@ theorem stator_ctrlMul (c : X → G) :
     stator (ctrlMul 𝕜 c) (Pi.single (1 : G) (1 : 𝕜)) =
       of fun p x ↦ if p.1 = x ∧ p.2 = c x then 1 else 0 := by
   ext ⟨y, k⟩ x
-  simp only [stator, mul_apply, ctrlMul_apply, attachKet_apply, Fintype.sum_prod_type, of_apply,
-    ite_mul, one_mul, zero_mul]
+  simp only [stator, Matrix.mul_apply, ctrlMul_apply, attachKet_apply, Fintype.sum_prod_type,
+    of_apply, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_eq_single x (fun z _ hz ↦ by simp [hz]) (by simp)]
   rw [Finset.sum_eq_single 1 (fun l _ hl ↦ by simp [hl]) (by simp)]
   simp
@@ -128,7 +129,7 @@ theorem isStatorEigenpair_ctrlMul (c : X → G) (f : G → 𝕜) :
       (diagonal f) := by
   rw [IsStatorEigenpair, stator_ctrlMul]
   ext ⟨y, k⟩ x
-  simp only [mul_apply, kroneckerMap_apply, one_apply, diagonal_apply, of_apply,
+  simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, diagonal_apply, of_apply,
     Fintype.sum_prod_type]
   rw [Finset.sum_eq_single y (fun z _ hz ↦ by simp [Ne.symm hz]) (by simp)]
   rw [Finset.sum_eq_single k (fun l _ hl ↦ by simp [Ne.symm hl]) (by simp)]
@@ -155,7 +156,7 @@ variable {V E : Type*} [Fintype E] [DecidableEq E] {Λ : Lattice V E}
 
 variable (𝕜) in
 /-- **The interaction of the control with the link `e`**, `U_e = Σ_g |g⟩⟨g|_e ⊗ Θ̃†_g` with
-`Θ̃†_g |h⟩ = |g h⟩`. Source: arXiv:1607.08121, line 520. -/
+`Θ̃†_g |h⟩ = |g h⟩`. Source: arXiv:1607.08121, line 519. -/
 def linkCtrl (e : E) : Matrix ((E → G) × G) ((E → G) × G) 𝕜 :=
   ctrlMul 𝕜 fun g ↦ g e
 
@@ -192,7 +193,7 @@ theorem isStatorEigenpair_pathCtrl {x y : V} (p : Λ.Path x y) (f : G → 𝕜) 
 variable (𝕜) in
 /-- **The magnetic operator of the control**, `Tr(Ũ + Ũ†)` with `Ũ_{mn} = Σ_h D(h)_{mn} |h⟩⟨h|`;
 the Hermitian conjugate is written with `D(h⁻¹)`, which is `D(h)†` for a unitary `D`
-(`LGT.Digital.trace_map_inv_of_mem_unitary`). Source: arXiv:1607.08121, lines 527–530 and 540. -/
+(`LGT.Digital.trace_map_inv_of_mem_unitary`). Source: arXiv:1607.08121, lines 527–531 and 541. -/
 def magneticControl {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n 𝕜) :
     Matrix G G 𝕜 :=
   diagonal fun h ↦ (D h).trace + (D h⁻¹).trace
@@ -241,7 +242,7 @@ theorem conjTranspose_pathCtrl_mul_pathCtrl {x y : V} (p : Λ.Path x y) :
   exact conjTranspose_ctrlMul_mul_ctrlMul _
 
 /-- **The plaquette sequence is `U₁ U₂ U₃† U₄†`**, with the links `(x, 1)`, `(x + 1̂, 2)`,
-`(x + 2̂, 1)`, `(x, 2)` of the plaquette at `x`. Source: arXiv:1607.08121, lines 514–524. -/
+`(x + 2̂, 1)`, `(x, 2)` of the plaquette at `x`. Source: arXiv:1607.08121, lines 513–526. -/
 theorem pathCtrl_squarePlaquette {L : ℕ} [NeZero L] (v : ZMod L × ZMod L) :
     (pathCtrl 𝕜 (squarePlaquette v) :
         Matrix ((((ZMod L × ZMod L) × Bool) → G) × G) _ 𝕜) =
@@ -257,10 +258,7 @@ term `Tr D(h⁻¹)` of `LGT.Digital.magneticControl` is the Hermitian conjugate 
 theorem trace_map_inv_of_mem_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (D : G →* Matrix n n 𝕜) {h : G} (hD : D h ∈ unitary (Matrix n n 𝕜)) :
     (D h⁻¹).trace = star (D h).trace := by
-  have hinv : D h⁻¹ = star (D h) := by
-    calc D h⁻¹ = D h⁻¹ * (D h * star (D h)) := by rw [Unitary.mul_star_self_of_mem hD, mul_one]
-      _ = star (D h) := by rw [← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
-  rw [hinv, star_eq_conjTranspose, trace_conjTranspose]
+  rw [D.map_inv_eq_star hD, star_eq_conjTranspose, trace_conjTranspose]
 
 end StarRing
 

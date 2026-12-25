@@ -34,7 +34,7 @@ equivalent to the functions on `ℤ₂ × ℤ₂`, with basis the four states
 `Σ_{g flat, winding g = w} |g⟩`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-588–601), and lines 603–605: for a finite group the ground state of the magnetic Hamiltonian in
+593–601), and lines 603–605: for a finite group the ground state of the magnetic Hamiltonian in
 the gauge-invariant sector is that of Kitaev's quantum double model; Haegeman, Van Acoleyen,
 Schuch, Cirac and Verstraete, arXiv:1407.1025, file `gauge_manualbib.tex`, lines 259–270 (the
 toric-code ground state `Ψ_TC` of the `ℤ₂` theory at zero coupling) and line 1273 (the ground
@@ -191,10 +191,10 @@ theorem mem_toricCodeGroundSpace_iff'
     ψ ∈ toricCodeGroundSpace L ↔ ψ ∈ (system (L := L)).physical ∧
       ∀ v, (system (L := L)).wilsonLoop (squarePlaquette v) ψ = ψ := by
   simp only [toricCodeGroundSpace, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 /-- **The ground space of the toric-code limit is the gauge-invariant eigenspace of the ground
-energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 600–603. -/
+energy** `-β L²` of `-β Σ_p W_p`, for `β ≠ 0`. Source: arXiv:1409.3085v2, lines 601–603. -/
 theorem toricCodeGroundSpace_eq {β : ℂ} (hβ : β ≠ 0) :
     toricCodeGroundSpace L = (system (L := L)).physical ⊓
       Module.End.eigenspace (couplings (L := L) 0 β).interaction.hamiltonian
@@ -265,7 +265,7 @@ def toricCodeGroundEquiv : toricCodeGroundSpace L ≃ₗ[ℂ] (ℤˣ × ℤˣ �
     simp
   invFun f := ⟨(configBasis _ _).equivFun.symm (groundCoeff f), equivFun_symm_groundCoeff_mem f⟩
   left_inv ψ := by
-    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.1).mp ψ.2
+    obtain ⟨hflat, hgauge⟩ := (mem_toricCodeGroundSpace_iff ψ.val).mp ψ.property
     refine Subtype.ext ((configBasis _ _).ext_elem fun p ↦ ?_)
     simp only [configBasis_repr_equivFun_symm, groundCoeff]
     split_ifs with h

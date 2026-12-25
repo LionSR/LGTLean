@@ -42,8 +42,10 @@ The model has one fermionic mode per vertex, the staggered `U(1)` case of arXiv:
 the on-site strings of the representation are empty and `σ^±_x` are the operators of the
 two-state sites.
 
-Sources: Zohar and Cirac, arXiv:1805.05347, lines 275–302 and 617–645; arXiv:1905.00652v2,
+Sources: Zohar and Cirac, arXiv:1805.05347, lines 278–302 and 617–645; arXiv:1905.00652v2,
 lines 404–434 (staggered fermionic matter) and lines 383–400 (the hard-core case).
+The representation, which the source obtains from a Jordan–Wigner spin chain, is constructed as a
+linear map; see `docs/paper-gaps/zc19_fermion_hardcore_representation.tex`.
 
 ## Main definitions
 
@@ -112,7 +114,7 @@ acts on the image of the representation `a ↦ K (a ⊗ ω)` as the hard-core Ha
   + Σ_e (-i t_e) ξ_e σ⁺_{src e} U_e σ⁻_{dst e} + Σ_e (i t'_e) ξ_e σ⁺_{dst e} U_e† σ⁻_{src e}`
 acts on `𝒜` by left multiplication: `𝒰 H 𝒰† K(a ⊗ ω) = K((H' a) ⊗ ω)`. Here `c_p` is the
 coefficient of the plaquette and `ξ_e`, `ξ_p` are the sign operators. Source:
-arXiv:1805.05347, lines 275–302 and 617–645; arXiv:1905.00652v2, lines 420–432 (`H'`). -/
+arXiv:1805.05347, lines 278–302 and 617–645; arXiv:1905.00652v2, lines 420–432 (`H'`). -/
 theorem globalConj_fermionicHamiltonian_mul_etaRep (O : LinkOrder Λ) (hcz : c z = -1)
     (hz : z * z = 1) (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : E → F → ℂ)
     (m : V → ℂ) (t t' : E → ℂ) (a : Module.End ℂ (StateSpace ℂ F V E)) :
@@ -207,7 +209,7 @@ theorem signOp_eq_fluxDiag (hcz : c z = -1) (ls : List E) :
   | cons x ls ih =>
     refine eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ ?_
     rw [GaugeSystem.signOp, List.map_cons, List.prod_cons, ← GaugeSystem.signOp,
-      Module.End.mul_apply, ih, tensorDiag_tensorBasis, map_smul,
+      mul_apply_eq_comp, ih, tensorDiag_tensorBasis, map_smul,
       linkEmb_tensorBasis _ _ _ Λ s x _ m l (l x) ((-1 : ℂ) ^ l x) (by
         change diagEnd (fluxChar (integerPairing c) z⁻¹) _ = _
         rw [diagEnd_single, mul_one, fluxChar_integerPairing_inv c hcz]),
@@ -244,7 +246,7 @@ Hamiltonian `H''` of the gauge field alone acts on `b`:
 `LGT.FluxMatter.conj_matterRemoval_signedHamiltonian_comp_embedEmpty` with the plaquette
 couplings `β_p c_p`, the hopping amplitudes `-i t_e` and `i t'_e`, and the sign factors
 `ξ_e(l) = Π_{ℓ ∈ xiLinks e} (-1)^{l_ℓ}` and `ξ_p(l)` the product over the lists of the links of
-the plaquette. Source: arXiv:1805.05347, lines 275–302 and 617–645; arXiv:1905.00652v2,
+the plaquette. Source: arXiv:1805.05347, lines 278–302 and 617–645; arXiv:1905.00652v2,
 lines 404–434 and 383–400. -/
 theorem globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval
     (hloop : ∀ e, Λ.src e ≠ Λ.dst e) (O : LinkOrder Λ) (hcz : c z = -1) (hz : z * z = 1)
@@ -257,19 +259,20 @@ theorem globalConj_fermionicHamiltonian_mul_etaRep_matterRemoval
           ((matterRemoval ℂ Λ s).symm.toLinearMap ∘ₗ embedEmpty ℂ Λ s ∘ₗ b) =
       etaRep (integerPairing c) 1 (integerPairing_one c) Λ s O
         ((matterRemoval ℂ Λ s).symm.toLinearMap ∘ₗ embedEmpty ℂ Λ s ∘ₗ
-          ((diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
-            (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
+          ((diagEnd (fun l ↦ ∑ e, f e (l.val e)) +
+            (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.val v = 1 then 1 else 0) +
               (∑ p, (β p * O.pathCoeff (plaq p).2) •
                   (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                      (((plaq p).2.linkList.flatMap O.xiLinks).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                      (((plaq p).2.linkList.flatMap O.xiLinks).map
+                        fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                     shiftEnd ℂ (plaqFlux (plaq p).2)) +
                 (∑ e, (t e * -Complex.I) •
                     (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                       (shiftEnd ℂ (raiseFlux hloop e) * diagEnd (raiseAmp ℂ e))) +
                   ∑ e, (t' e * Complex.I) •
                     (diagEnd (fun l : AdmissibleFlux Λ s ↦
-                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.1 ℓ).prod) *
+                        ((O.xiLinks e).map fun ℓ ↦ (-1 : ℂ) ^ l.val ℓ).prod) *
                       (shiftEnd ℂ (lowerFlux hloop e) * diagEnd (lowerAmp ℂ e))))))) ∘ₗ b)) := by
   rw [globalConj_fermionicHamiltonian_mul_etaRep _ _ _ Λ s z O hcz hz]
   congr 1

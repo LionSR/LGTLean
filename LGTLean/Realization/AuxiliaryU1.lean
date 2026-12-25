@@ -5,24 +5,25 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FermionFock
+import LGTLean.Realization.FermionMatter
 import LGTLean.Gauge.Forest
 import LGTLean.Net.WeightVectors
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 
 /-!
 # The auxiliary `U(1)` gauge field in the flux basis
 
 Zohar and Cirac embed an `SU(N)` lattice gauge theory into a `U(N)` one by an auxiliary `U(1)`
 gauge field on every link, without dynamics, with the link variables `U' = U e^{iφ}`
-(arXiv:1905.00652, lines 766–772). This file realizes that field in the flux basis, where its
+(arXiv:1905.00652, lines 752–758). This file realizes that field in the flux basis, where its
 link space is the space `ℤ →₀ ℂ` of finitely supported wave functions of an integer flux and
 `e^{iφ}` raises the flux by one (`LGT.AbelianFlux.integerLink`), and the coupling of a fermion
 site to it, `θ ↦ θ^{n}` with `n` the number of fermions.
 
 The source compares the two theories through the configuration `|{φ = 0}⟩` of the auxiliary
-field (lines 770–776). In the flux basis `|φ = 0⟩ = Σ_l |l⟩` is not a finitely supported wave
-function; the source's normalization `δ(0)^{N_L - N_V}` (lines 805–812) is the trace of this.
+field (lines 758–762). In the flux basis `|φ = 0⟩ = Σ_l |l⟩` is not a finitely supported wave
+function; the source's normalization `δ(0)^{N_L - N_V}` (lines 801–811) is the trace of this.
 What is defined on finitely supported wave functions is the functional `⟨φ = 0|`, the sum of
 the coefficients in the flux basis (`LGT.AuxiliaryU1.phiZero`), and the relation
 `⟨φ = 0| e^{iφ} = ⟨φ = 0|` holds for it exactly. Every statement of this library about the
@@ -49,6 +50,8 @@ configuration `φ = 0` is stated through this functional, or through the rank-on
   `⟨φ = 0| e^{±iφ} = ⟨φ = 0|`.
 * `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_U`, `LGT.AuxiliaryU1.phiZeroOp_mul_fluxSite_Urev` —
   the operator `|{l = 0}⟩⟨{φ = 0}|` absorbs `e^{±iφ_ℓ}` on every link.
+* `LGT.AuxiliaryU1.span_fockCharge_eq_top` — the Fock space of a site is spanned by states of
+  definite auxiliary charge, the products of one-particle vectors.
 * `LGT.AuxiliaryU1.chargeChar_injective` — distinct charges have distinct characters.
 * `LGT.AuxiliaryU1.auxFlux_basisVec` — the auxiliary gauge transformation `a` multiplies the flux
   state `|k⟩` by `(∏_v a_v^{div_v k})⁻¹`: the flux basis diagonalizes it, with the charges the
@@ -65,7 +68,7 @@ namespace LGT
 namespace AuxiliaryU1
 
 /-- **The defining character of `U(1)`**, `θ ↦ θ`, as a one-dimensional representation: the
-auxiliary `U(1)` of arXiv:1905.00652, line 768, under which `e^{iφ}` has charge one. -/
+auxiliary `U(1)` of arXiv:1905.00652, lines 754–758, under which `e^{iφ}` has charge one. -/
 abbrev circleRep : Circle →* Matrix Unit Unit ℂ :=
   AbelianFlux.charRep Circle.toUnits
 
@@ -75,7 +78,7 @@ theorem circleRep_apply (θ : Circle) (i j : Unit) : circleRep θ i j = θ :=
 
 /-- **The auxiliary `U(1)` link** in the flux basis: the link space `ℤ →₀ ℂ`, the flux `l`
 carrying the character `θ ↦ θ^l`, and `V = e^{iφ}` raising the flux by one. Source:
-arXiv:1905.00652, lines 766–768 ("an additional `U(1)` gauge field, with electric field `E` and
+arXiv:1905.00652, lines 752–754 ("an additional `U(1)` gauge field, with electric field `E` and
 phase operator `φ`"), with the flux basis of lines 85–97. -/
 abbrev link : GaugeLink circleRep (Module.End ℂ (ℤ →₀ ℂ)) :=
   AbelianFlux.integerLink Circle.toUnits
@@ -101,7 +104,7 @@ theorem phiZero_single (l : ℤ) (a : ℂ) : phiZero (Finsupp.single l a) = a :=
   simp [phiZero]
 
 /-- `⟨φ = 0| e^{iφ} = ⟨φ = 0|`: the source's `⟨φ = 0|U'|φ = 0⟩ = U` (arXiv:1905.00652,
-line 770) on one link. -/
+line 758) on one link. -/
 theorem phiZero_comp_raise : phiZero ∘ₗ AbelianFlux.raise (𝕜 := ℂ) (1 : ℤ) = phiZero :=
   Finsupp.lhom_ext fun l a ↦ by simp
 
@@ -178,7 +181,7 @@ theorem phiZeroOp_apply (x : FluxSpace E) :
 theorem phiZeroOp_mul_fluxSite [DecidableEq E] {e : E} {K : Module.End ℂ (ℤ →₀ ℂ)}
     (hK : phiZero ∘ₗ K = phiZero) : phiZeroOp E * fluxSite E e K = phiZeroOp E := by
   refine LinearMap.ext fun x ↦ ?_
-  rw [Module.End.mul_apply, phiZeroOp_apply, phiZeroOp_apply, ← LinearMap.comp_apply,
+  rw [mul_apply_eq_comp, phiZeroOp_apply, phiZeroOp_apply, ← LinearMap.comp_apply,
     phiZeroAll_comp_fluxSite E hK]
 
 /-- `|{l = 0}⟩⟨{φ = 0}| e^{iφ_ℓ} = |{l = 0}⟩⟨{φ = 0}|`. -/
@@ -238,10 +241,30 @@ def fockCharge : (FermionFock.matter Dj).AuxCharge circleRep where
     simp
     rfl
 
-/-- The parity of a fermion site commutes with its coupling to the auxiliary `U(1)`. -/
-theorem commute_parity_fockCharge (θ : Circle) :
-    Commute FermionFock.parity ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) :=
-  FermionFock.commute_parity_secondQ _
+/-- **A product of `k` one-particle vectors has auxiliary charge `k`**:
+`Λ(θ 1) (v₁ ∧ ⋯ ∧ v_k) = θ^k v₁ ∧ ⋯ ∧ v_k`. -/
+theorem fockCharge_ιMulti (θ : Circle) {k : ℕ} (x : Fin k → n → ℂ) :
+    ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n))
+        (ExteriorAlgebra.ιMulti ℂ k x) = (θ : ℂ) ^ k • ExteriorAlgebra.ιMulti ℂ k x := by
+  change FermionFock.secondQ (scalarRep n θ) (ExteriorAlgebra.ιMulti ℂ k x) = _
+  have hx : Matrix.toLin' (scalarRep n θ) ∘ x = fun i ↦ (θ : ℂ) • x i := by
+    funext i
+    ext j
+    simp [scalarRep_apply, Matrix.mulVec_diagonal]
+  rw [FermionFock.secondQ_apply, ExteriorAlgebra.map_apply_ιMulti, hx,
+    AlternatingMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+/-- **The Fock space is spanned by states of definite auxiliary charge**: the coupling
+`θ ↦ θ^{n}` is diagonalizable, with the products of one-particle vectors as eigenvectors. This
+is the property of the source's fermions used in arXiv:1905.00652, lines 806–810. -/
+theorem span_fockCharge_eq_top :
+    Submodule.span ℂ {x : FermionFock.Fock n | ∃ k : ℤ, ∀ θ : Circle,
+      ((fockCharge Dj).charge θ : Module.End ℂ (FermionFock.Fock n)) x =
+        ((θ ^ k : Circle) : ℂ) • x} = ⊤ := by
+  refine eq_top_iff.2 ((ExteriorAlgebra.ιMulti_span (R := ℂ) (M := n → ℂ)).symm.le.trans
+    (Submodule.span_mono ?_))
+  rintro _ ⟨⟨k, x⟩, rfl⟩
+  exact ⟨k, fun θ ↦ by rw [fockCharge_ιMulti, zpow_natCast, Circle.coe_pow]⟩
 
 end Fock
 
@@ -332,7 +355,7 @@ theorem chargeChar_injective : Function.Injective (chargeChar (V := V)) := by
 theorem link_leftRight_single (x y : Circle) (l : ℤ) :
     (link.leftRight (x, y) : Module.End ℂ (ℤ →₀ ℂ)) (Finsupp.single l 1) =
       Finsupp.single l (((y / x) ^ l : Circle) : ℂ) := by
-  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
   change diagEnd (AbelianFlux.fluxChar _ x⁻¹)
     (diagEnd (AbelianFlux.fluxChar _ y) (Finsupp.single l 1)) = _
   simp [diagEnd_single, AbelianFlux.fluxChar, AbelianFlux.integerPairing,

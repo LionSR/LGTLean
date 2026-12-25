@@ -1,0 +1,82 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Phase of the Half Shift in the Magnetic Energy}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file \texttt{main.tex}, equation
+\texttt{maginfinitesum} (lines 313--315), rewrite the average of
+$(-1)^{N_p}\cosh(\pi\sum_k\operatorname{Re}(N_kb^p_k))$ over the integer vectors $N$ of sum zero by
+Poisson summation. The result is a sum over the integer vectors $M$ modulo the constant ones with
+the shifted modes $M_k-\epsilon_k-\tfrac12^p_k$, where
+\begin{align}
+    \tfrac12^p_k=\frac1{2L}e^{-ip\cdot k} .
+    \label{eq:bezc20_hs_printed}
+\end{align}
+The same phase is printed in lines 811 and, summed over the plaquettes of a Wilson loop, 842. The
+Fourier modes are $x_k=L^{-1}\sum_pe^{ip\cdot k}x_p$ (line 194).
+
+\section{Corrected statement}
+
+The sign $(-1)^{N_p}=e^{2\pi i\cdot\frac12N_p}$ adds $\frac12\delta_p$ to $\epsilon$, and the modes
+of this vector are
+\begin{align}
+    \tfrac12^p_k=\frac1{2L}e^{+ip\cdot k} .
+    \label{eq:bezc20_hs_corrected}
+\end{align}
+With this phase the printed second form holds for every set of plaquettes, for all
+$\gamma^R_k=\gamma^R_{-k}>0$ and all even $\gamma^I$, and for every real
+$\epsilon$.\footnote{\leanid{LGT.CompactQED.electricMean_signCosh} in
+\path{LGTLean/Examples/CompactQEDMagnetic.lean}.}
+
+For $\gamma^I=0$ the printed (\ref{eq:bezc20_hs_printed}) gives at the plaquette $p$ the average of
+$(-1)^{N_{-p}}$. The two averages are different in general. Take the $3\times3$ torus, charges $\pm1$
+on two neighbouring sites, the field $\epsilon$ that the source assigns to them, and equal parameters
+$\gamma_k=g$. As $g\to\infty$ the vectors $N=\delta_q-\delta_{q'}$ dominate, and with
+$u_q=e^{2\pi i\epsilon_q}$, $S=\sum_qu_q$ the difference of the numerators at $p$ and $-p$ is
+\begin{align}
+    e^{-2\pi g}\bigl(|S-2u_p|^2-|S-2u_{-p}|^2+o(1)\bigr) .
+    \label{eq:bezc20_hs_limit}
+\end{align}
+For $p=(0,1)$ the bracket does not vanish, so the printed form is false for all large
+$g$.\footnote{Formal declarations: \leanid{LGT.CompactQED.shiftedMean_printedHalfMode} in
+\path{LGTLean/Examples/CompactQEDMagnetic.lean}, and in
+\path{LGTLean/Examples/CompactQEDHalfShift.lean}
+\leanid{LGT.CompactQED.tendsto_sign_sub_sign},
+\leanid{LGT.CompactQED.neg_laplacian_linkShift} and
+\leanid{LGT.CompactQED.eventually_printed_ne_linkShift}.}
+
+\section{Consequences}
+
+For $\gamma^I=0$ the sum over all plaquettes, hence the magnetic energy, does not depend on the sign
+of the phase.\footnote{\leanid{LGT.CompactQED.sum_shiftedMean_printedHalfMode} in
+\path{LGTLean/Examples/CompactQEDMagnetic.lean}.} Without static charges the average is the same at
+all plaquettes. The sign matters for the Wilson loop at a given place in the presence of static
+charges. The case $\gamma^I\neq0$ of the printed phase, where the coefficients $b^p_k$ keep the phase
+$e^{-ip\cdot k}$, is not examined separately.
+
+\section{Verdict}
+
+The phase in (\ref{eq:bezc20_hs_printed}) must be $e^{+ip\cdot k}$. The corrected statement is
+formalized in general, and the printed one is refuted for the field of two static charges.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}

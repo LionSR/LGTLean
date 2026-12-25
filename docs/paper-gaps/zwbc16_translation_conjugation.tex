@@ -1,0 +1,59 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Translation of the Gauge Field in the Staggered $SU(2)$ State}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Wahl, Burrello and Cirac~\cite{Zohar2016Projected}, file \texttt{SU2PEPS.tex}, lines
+974--982, add to the translation of the fermions by one site the rule
+\begin{equation}
+  \mathcal U_T(\hat{\mathbf e}_i)\,U^{l}_{mn}(\mathbf x)\,\mathcal U_T^\dagger(\hat{\mathbf e}_i)
+  = U^{l}_{mn}(\mathbf x+\hat{\mathbf e}_i), \qquad i=1,2,\ l=t,s .
+  \label{eq:zwbc16_tr_rule}
+\end{equation}
+The sentence that contains the rule goes on: ``that one has to shift and conjugate the $U$
+operators, translation invariance becomes charge conjugation symmetry''.
+
+\section{Correction}
+
+The rule (\ref{eq:zwbc16_tr_rule}) shifts the operators and does not conjugate them. A
+translation by one site exchanges the two sublattices, whose fermions transform in the doublet and
+in its contragredient $g\mapsto\overline g$. The symmetry of the gauged state is therefore
+\begin{equation}
+  \mathcal U_T(\hat{\mathbf e}_i)\,U^{l}_{mn}(\mathbf x)\,\mathcal U_T^\dagger(\hat{\mathbf e}_i)
+  = \overline{U}^{\,l}_{mn}(\mathbf x+\hat{\mathbf e}_i),
+\end{equation}
+as the sentence says. With this rule every translation is a symmetry, for every matrix $T$ allowed
+by the Gauss law and with the complex conjugation present for the translations that exchange the
+sublattices.
+
+\section{Formal status}
+
+\begin{itemize}
+\item \texttt{LGT.FermionicPEPS.SU2.isSymmetry\_legState\_of\_rev\_eq\_false}: the general statement
+  on a bipartite graph with horizontal and vertical links.
+\item \texttt{LGT.FermionicPEPS.SU2.torus\_translation} and
+  \texttt{LGT.FermionicPEPS.SU2.torus\_translation\_gauged}: the state on a rectangular torus, in a
+  background field and as a vector of $L^2(SU(2)^E;\Lambda)$.
+\end{itemize}
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2016Projected}
+E. Zohar, T. B. Wahl, M. Burrello and J. I. Cirac,
+\emph{Projected entangled pair states with non-Abelian gauge symmetries: an
+$SU(2)$ study}, arXiv:1607.08115.
+\end{thebibliography}
+
+\end{document}

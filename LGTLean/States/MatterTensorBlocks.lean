@@ -52,23 +52,34 @@ multiplier `γ` of `X` (compare lines 579 and 1000), and only then does `\overli
 the trivial multiplier of `𝓒`. The proof at line 2333 writes `D^j = D^{J₀}` for
 `D^J = D^{J₀}`. The formal statements carry no multipliers, so neither misprint enters them.
 The source decomposes `\overline{X} ⊗ Y`; here the contragredient `X^∨ = (X⁻¹)ᵀ` is decomposed,
-which is `\overline{X}` for unitary `X` (`LGT.MPS.elementaryABlock_iff_exists_eq_sum_of_unitary`).
+which is `\overline{X}` for unitary `X`
+(`LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum_of_unitary`).
 The source's convention of one representative in each class (`rem:uniqueCoice`) is the
 hypothesis that every block of the decomposition is `D^{J₀}` itself or irreducible and not
 equivalent to it (by an invertible intertwiner, as in
 `LGT.MPS.eq_zero_or_equiv_of_elementaryBlock`).
 Irreducibility of `X` and `Y` is not used. See `docs/paper-gaps/kmzc17_gauge_tensor_blocks.tex`.
 
+## Main definitions
+
+* `Matrix.IsotypicDecomposition` — a decomposition of a family of matrices into copies of one
+  irreducible family and irreducible families not equivalent to it.
+* `LGT.MPS.elementaryABlocks` — the space of solutions of `eq:AGroupTrans`.
+* `LGT.MPS.HasClebschGordanForm` — the conclusion of Proposition `lem:WigEckClassA`; it is proved
+  from complete reducibility in `LGTLean.States.CompleteReducibility`.
+
 ## Main results
 
 * `Matrix.IsIrreducibleAction.intertwines_iff_exists_eq_sum` — the Wigner–Eckart theorem
-  `thm:GenWigEck` in matrix form.
+  `thm:GenWigEck` in matrix form; `Matrix.IsotypicDecomposition.eq_of_forall_sum_mul_eq` — its
+  coefficients are unique.
 * `LGT.MPS.sum_smul_eq_mul_mul_iff` — the transformation law `eq:AGroupTrans` as an
   intertwining relation of `𝒜`.
-* `LGT.MPS.elementaryABlock_iff_exists_eq_sum` — Proposition `lem:WigEckClassA` with the
-  contragredient, as an equivalence.
-* `LGT.MPS.elementaryABlock_iff_exists_eq_sum_of_unitary` — Proposition `lem:WigEckClassA` with
-  `\overline{X}` for unitary `X`.
+* `LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum` — Proposition `lem:WigEckClassA` with the
+  contragredient, as an equivalence; `LGT.MPS.finrank_elementaryABlocks` — the dimension of the
+  space of solutions is the multiplicity of `D^{J₀}`.
+* `LGT.MPS.mem_elementaryABlocks_iff_exists_eq_sum_of_unitary` — Proposition `lem:WigEckClassA`
+  with `\overline{X}` for unitary `X`.
 -/
 
 open Matrix
@@ -76,31 +87,49 @@ open scoped Kronecker
 
 /-! ### The Wigner–Eckart theorem in matrix form -/
 
-namespace Matrix.IsIrreducibleAction
+namespace Matrix
 
-variable {G ι 𝔍₀ 𝔍₁ : Type*} [Fintype ι] [DecidableEq ι] [Fintype 𝔍₀] [DecidableEq 𝔍₀]
-  [Fintype 𝔍₁] [DecidableEq 𝔍₁] {d : ℕ} {n : 𝔍₁ → ℕ}
+variable {G ι : Type*} {d : ℕ}
+
+/-- **A decomposition into copies of `Θ` and other irreducible blocks.** An invertible `U` brings
+the family `ρ` to the block form `U ρ(g) U⁻¹ = (⊕_{J ∈ 𝔍₀} Θ(g)) ⊕ (⊕_{J ∈ 𝔍₁} D^J(g))`, with every
+`D^J` irreducible and not equivalent to `Θ`. For `ρ = D^{j̄} ⊗ D^l` and `Θ = D^{J₀}` the rows
+`U_{(M,J),x}` are the Clebsch–Gordan coefficients. Source: arXiv:1708.00362v2, `thm:GenWigEck`
+(line 560), with the convention `rem:uniqueCoice` (line 583) of one representative in each
+class. -/
+structure IsotypicDecomposition [Fintype ι] [DecidableEq ι] (Θ : G → Matrix (Fin d) (Fin d) ℂ)
+    (ρ : G → Matrix ι ι ℂ) (𝔍₀ 𝔍₁ : Type*) [Fintype 𝔍₀] [DecidableEq 𝔍₀] [Fintype 𝔍₁]
+    [DecidableEq 𝔍₁] where
+  /-- The dimension of `D^J`. -/
+  n : 𝔍₁ → ℕ
+  /-- The blocks not equivalent to `Θ`. -/
+  D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ
+  /-- The change of basis. -/
+  U : Matrix ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ι ℂ
+  /-- The inverse of `U`. -/
+  V : Matrix ι ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ
+  irreducible : ∀ J, IsIrreducibleAction (D J)
+  not_equivalent : ∀ J, ¬ IsEquivalentAction Θ (D J)
+  U_mul_V : U * V = 1
+  V_mul_U : V * U = 1
+  mul_eq : ∀ g, U * ρ g =
+    fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U
+
+variable [Fintype ι] [DecidableEq ι] {𝔍₀ 𝔍₁ : Type*} [Fintype 𝔍₀] [DecidableEq 𝔍₀] [Fintype 𝔍₁]
+  [DecidableEq 𝔍₁] {Θ : G → Matrix (Fin d) (Fin d) ℂ} {ρ : G → Matrix ι ι ℂ}
 
 /-- **The generalized Wigner–Eckart theorem, matrix form.** Let `Θ` be an irreducible family
-on `ℂ^d`, and let an invertible `U` bring the family `ρ` to the block form
-`U ρ(g) U⁻¹ = (⊕_{J ∈ 𝔍₀} Θ(g)) ⊕ (⊕_{J ∈ 𝔍₁} D^J(g))`, with every `D^J` irreducible and not
-equivalent to `Θ`. Then the intertwiners `Θ(g) T = T ρ(g)` are exactly the matrices
+on `ℂ^d`, and let `U` decompose the family `ρ` into copies of `Θ` indexed by `𝔍₀` and other
+irreducible blocks. Then the intertwiners `Θ(g) T = T ρ(g)` are exactly the matrices
 `T_{M,x} = Σ_{J ∈ 𝔍₀} c_J U_{(M,J),x}`. Schur's lemma applied to each block of `T U⁻¹`: a block
 `J ∈ 𝔍₀` commutes with `Θ`, so it is a scalar, and a block `J ∈ 𝔍₁` vanishes. Source:
 arXiv:1708.00362v2, `thm:GenWigEck` (line 560, `eq:WignerEckartVectorOP`), with the rows
-`U_{(M,J),x}` in place of the Clebsch–Gordan coefficients and the convention `rem:uniqueCoice`
-(line 583); for families indexed by any type. -/
-theorem intertwines_iff_exists_eq_sum {Θ : G → Matrix (Fin d) (Fin d) ℂ}
-    (hΘ : IsIrreducibleAction Θ) {D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ}
-    (hD : ∀ J, IsIrreducibleAction (D J))
-    (hne : ∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
-      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g)
-    {ρ : G → Matrix ι ι ℂ} {U : Matrix ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ι ℂ}
-    {V : Matrix ι ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ} (hUV : U * V = 1) (hVU : V * U = 1)
-    (hU : ∀ g, U * ρ g =
-      fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U)
-    {T : Matrix (Fin d) ι ℂ} :
-    (∀ g, Θ g * T = T * ρ g) ↔ ∃ c : 𝔍₀ → ℂ, ∀ M x, T M x = ∑ J, c J * U (Sum.inl (M, J)) x := by
+`U_{(M,J),x}` in place of the Clebsch–Gordan coefficients; for families indexed by any type. -/
+theorem IsIrreducibleAction.intertwines_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
+    (E : IsotypicDecomposition Θ ρ 𝔍₀ 𝔍₁) {T : Matrix (Fin d) ι ℂ} :
+    (∀ g, Θ g * T = T * ρ g) ↔
+      ∃ c : 𝔍₀ → ℂ, ∀ M x, T M x = ∑ J, c J * E.U (Sum.inl (M, J)) x := by
+  obtain ⟨n, D, U, V, hD, hne, hUV, hVU, hU⟩ := E
   constructor
   · intro hT
     set S := T * V with hS
@@ -118,7 +147,7 @@ theorem intertwines_iff_exists_eq_sum {Θ : G → Matrix (Fin d) (Fin d) ℂ}
       refine hΘ.exists_eq_smul_one fun g ↦ ?_
       ext M M'
       have h := congrFun (congrFun (hblock g) M) (Sum.inl (M', J))
-      simpa [mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
+      simpa [Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
         eq_comm] using h
     have h₁ : ∀ J, Matrix.of (fun M μ ↦ S M (Sum.inr ⟨J, μ⟩)) = 0 := by
       intro J
@@ -127,32 +156,49 @@ theorem intertwines_iff_exists_eq_sum {Θ : G → Matrix (Fin d) (Fin d) ℂ}
       all_goals
         ext M μ
         have h := congrFun (congrFun (hblock g) M) (Sum.inr ⟨J, μ⟩)
-        simpa [mul_apply, Fintype.sum_sum_type, Fintype.sum_sigma, blockDiagonal'_apply] using h
+        simpa [Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_sigma,
+          blockDiagonal'_apply] using h
     choose c hc using h₀
     refine ⟨c, fun M x ↦ ?_⟩
     have hTS : T = S * U := by rw [hS, Matrix.mul_assoc, hVU, Matrix.mul_one]
     have hc' : ∀ M M' J, S M (Sum.inl (M', J)) = if M = M' then c J else 0 := fun M M' J ↦ by
-      simpa [one_apply] using congrFun (congrFun (hc J) M) M'
+      simpa [Matrix.one_apply] using congrFun (congrFun (hc J) M) M'
     have h₁' : ∀ J μ, S M (Sum.inr ⟨J, μ⟩) = 0 := fun J μ ↦ by
       simpa using congrFun (congrFun (h₁ J) M) μ
-    rw [hTS, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sigma]
+    rw [hTS, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sigma]
     simp [hc', h₁']
   · rintro ⟨c, hc⟩ g
     let E : Matrix (Fin d) ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ :=
       Matrix.of fun M y ↦ Sum.elim (fun p ↦ if M = p.1 then c p.2 else 0) (fun _ ↦ 0) y
     have hTE : T = E * U := by
       ext M x
-      rw [hc, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
+      rw [hc, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
       simp [E]
     have hE : E * fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) =
         Θ g * E := by
       ext M (⟨M', J⟩ | ⟨J, μ⟩)
-      · simp [E, mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
+      · simp [E, Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type, blockDiagonal_apply,
           mul_comm]
-      · simp [E, mul_apply, Fintype.sum_sum_type]
+      · simp [E, Matrix.mul_apply, Fintype.sum_sum_type]
     rw [hTE, ← Matrix.mul_assoc, Matrix.mul_assoc E U, hU, ← Matrix.mul_assoc E, hE]
 
-end Matrix.IsIrreducibleAction
+/-- **The coefficients of the Wigner–Eckart theorem are unique.** For `d > 0`, the constants `c_J`
+are determined by the matrix `T_{M,x} = Σ_J c_J U_{(M,J),x}`: pair the row `M` with the column
+`(M, J)` of `U⁻¹`. -/
+theorem IsotypicDecomposition.eq_of_forall_sum_mul_eq [NeZero d]
+    (E : IsotypicDecomposition Θ ρ 𝔍₀ 𝔍₁) {c c' : 𝔍₀ → ℂ}
+    (h : ∀ M x, ∑ J, c J * E.U (.inl (M, J)) x = ∑ J, c' J * E.U (.inl (M, J)) x) : c = c' := by
+  funext J₀
+  have key : ∀ c : 𝔍₀ → ℂ,
+      ∑ x, (∑ J, c J * E.U (.inl (0, J)) x) * E.V x (.inl (0, J₀)) = c J₀ := fun c ↦ by
+    simp_rw [Finset.sum_mul, mul_assoc]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum, ← Matrix.mul_apply, E.U_mul_V, Matrix.one_apply]
+    simp
+  rw [← key c, ← key c']
+  simp only [h]
+
+end Matrix
 
 /-! ### Elementary blocks of the matter tensor -/
 
@@ -178,11 +224,11 @@ theorem sum_smul_eq_mul_mul_iff {Θ : Matrix α α ℂ} {W : Matrix β₁ β₁ 
         Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2) * (Wᵀ ⊗ₖ Y) := by
   have h₁ : ∀ i a b, (Θ * Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2)) i (a, b) =
       (∑ i', Θ i i' • A i') a b := fun i a b ↦ by
-    simp [mul_apply, Matrix.sum_apply]
+    simp [Matrix.mul_apply, Matrix.sum_apply]
   have h₂ : ∀ i a b, (Matrix.of (fun i (p : β₁ × β₂) ↦ A i p.1 p.2) * (Wᵀ ⊗ₖ Y)) i (a, b) =
       (W * A i * Y) a b := fun i a b ↦ by
-    simp only [mul_apply, Fintype.sum_prod_type, of_apply, kroneckerMap_apply, transpose_apply,
-      Finset.sum_mul]
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, of_apply, kroneckerMap_apply,
+      transpose_apply, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   constructor
@@ -198,11 +244,29 @@ end VectorOperator
 section ElementaryABlock
 
 variable {G 𝔍₀ 𝔍₁ : Type*} [Fintype 𝔍₀] [DecidableEq 𝔍₀] [Fintype 𝔍₁] [DecidableEq 𝔍₁]
-  {d D₁ D₂ : ℕ} {n : 𝔍₁ → ℕ} {Θ : G → Matrix (Fin d) (Fin d) ℂ}
-  {D : ∀ J, G → Matrix (Fin (n J)) (Fin (n J)) ℂ} {Y : G → Matrix (Fin D₂) (Fin D₂) ℂ}
-  {U : Matrix ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) (Fin D₁ × Fin D₂) ℂ}
-  {V : Matrix (Fin D₁ × Fin D₂) ((Fin d × 𝔍₀) ⊕ (Σ J, Fin (n J))) ℂ}
-  {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ}
+  {d D₁ D₂ : ℕ} {Θ : G → Matrix (Fin d) (Fin d) ℂ} {X : G → GL (Fin D₁) ℂ}
+  {Y : G → Matrix (Fin D₂) (Fin D₂) ℂ}
+
+variable (Θ X Y) in
+/-- **The elementary blocks of the matter tensor**: the space of the `A` with
+`Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)` for all `g` and `i`, the solutions of `eq:AGroupTrans`.
+Source: arXiv:1708.00362v2, `eq:AGroupTrans` (line 1146) and `def:ElementaryAblock`
+(line 1191). -/
+def elementaryABlocks : Submodule ℂ (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) where
+  carrier := {A | ∀ g i, ∑ i', Θ g i i' • A i' =
+    (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g}
+  add_mem' hA hB g i := by
+    simp only [Pi.add_apply, smul_add, Finset.sum_add_distrib, hA g i, hB g i, Matrix.mul_add,
+      Matrix.add_mul]
+  zero_mem' g i := by simp
+  smul_mem' c A hA g i := by
+    simp only [Pi.smul_apply, smul_comm _ c, ← Finset.smul_sum, hA g i, Matrix.mul_smul,
+      Matrix.smul_mul]
+
+theorem mem_elementaryABlocks {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
+    A ∈ elementaryABlocks Θ X Y ↔ ∀ g i, ∑ i', Θ g i i' • A i' =
+      (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g :=
+  Iff.rfl
 
 /-- **Proposition `lem:WigEckClassA`.** Let `𝓒 = D^{J₀}` be irreducible, and let the invertible
 `U` decompose `X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, into copies of `D^{J₀}` indexed by `𝔍₀` and
@@ -213,37 +277,70 @@ irreducible blocks `D^J`, `J ∈ 𝔍₁`, not equivalent to `D^{J₀}`. Then `A
 multipliers and the irreducibility of `X` and `Y` are not used. Source: arXiv:1708.00362v2,
 `def:ElementaryAblock` (line 1191) and `lem:WigEckClassA` (line 1200, proof at
 lines 2320–2336), with `thm:GenWigEck` (line 560). -/
-theorem elementaryABlock_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
-    (hD : ∀ J, IsIrreducibleAction (D J))
-    (hne : ∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
-      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g)
-    {X : G → GL (Fin D₁) ℂ} (hUV : U * V = 1) (hVU : V * U = 1)
-    (hU : ∀ g, U * ((↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) =
-      fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) :
-    (∀ g i, ∑ i', Θ g i i' • A i' = (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g) ↔
-      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (Sum.inl (M, J)) (m, n) := by
-  simp only [sum_smul_eq_mul_mul_iff]
-  rw [hΘ.intertwines_iff_exists_eq_sum hD hne hUV hVU hU]
+theorem mem_elementaryABlocks_iff_exists_eq_sum (hΘ : IsIrreducibleAction Θ)
+    (E : IsotypicDecomposition Θ
+      (fun g ↦ (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) 𝔍₀ 𝔍₁)
+    {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
+    A ∈ elementaryABlocks Θ X Y ↔
+      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (Sum.inl (M, J)) (m, n) := by
+  simp only [mem_elementaryABlocks, sum_smul_eq_mul_mul_iff]
+  rw [hΘ.intertwines_iff_exists_eq_sum E]
   simp only [Prod.forall, of_apply]
 
 /-- **Proposition `lem:WigEckClassA` as printed**, for unitary `X`: the decomposition is that of
 `\overline{X} ⊗ Y`, and `A^M_{mn} = Σ_{J ∈ 𝔍₀} α_J U_{(M,J),(m,n)}`. Source: arXiv:1708.00362v2,
 `lem:WigEckClassA` (line 1200, proof at lines 2320–2336); the representations of the source are
-unitary (lines 457–463). -/
-theorem elementaryABlock_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction Θ)
-    (hD : ∀ J, IsIrreducibleAction (D J))
-    (hne : ∀ J, ¬ ∃ (P : Matrix (Fin d) (Fin (n J)) ℂ) (Q : Matrix (Fin (n J)) (Fin d) ℂ),
-      P * Q = 1 ∧ Q * P = 1 ∧ ∀ g, Θ g * P = P * D J g)
-    {X : G → GL (Fin D₁) ℂ}
+unitary (lines 459–463). -/
+theorem mem_elementaryABlocks_iff_exists_eq_sum_of_unitary (hΘ : IsIrreducibleAction Θ)
     (hXu : ∀ g, (X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ unitaryGroup (Fin D₁) ℂ)
-    (hUV : U * V = 1) (hVU : V * U = 1)
-    (hU : ∀ g, U * ((X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ Y g) =
-      fromBlocks (blockDiagonal fun _ ↦ Θ g) 0 0 (blockDiagonal' fun J ↦ D J g) * U) :
-    (∀ g i, ∑ i', Θ g i i' • A i' = (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ) * A i * Y g) ↔
-      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * U (Sum.inl (M, J)) (m, n) :=
-  elementaryABlock_iff_exists_eq_sum hΘ hD hne hUV hVU fun g ↦ by
-    rw [inv_transpose_eq_map_conj (hXu g)]
-    exact hU g
+    (E : IsotypicDecomposition Θ
+      (fun g ↦ (X g : Matrix (Fin D₁) (Fin D₁) ℂ).map (starRingEnd ℂ) ⊗ₖ Y g) 𝔍₀ 𝔍₁)
+    {A : Fin d → Matrix (Fin D₁) (Fin D₂) ℂ} :
+    A ∈ elementaryABlocks Θ X Y ↔
+      ∃ c : 𝔍₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (Sum.inl (M, J)) (m, n) :=
+  mem_elementaryABlocks_iff_exists_eq_sum hΘ
+    { E with mul_eq := fun g ↦ by rw [inv_transpose_eq_map_conj (hXu g)]; exact E.mul_eq g }
+
+/-- **The multiplicity in Proposition `lem:WigEckClassA`.** For `𝓒` of positive dimension the
+solutions `A` of `eq:AGroupTrans` form a space of dimension `|𝔍₀|`, the multiplicity of `D^{J₀}`
+in `X^∨ ⊗ Y`: the constants `α_J` are unique. Source: arXiv:1708.00362v2, `lem:WigEckClassA`
+(line 1200), where the `α_J` are "arbitrary constants", one for each copy of `D^{J₀}`. -/
+theorem finrank_elementaryABlocks [NeZero d] (hΘ : IsIrreducibleAction Θ)
+    (E : IsotypicDecomposition Θ
+      (fun g ↦ (↑(X g)⁻¹ : Matrix (Fin D₁) (Fin D₁) ℂ)ᵀ ⊗ₖ Y g) 𝔍₀ 𝔍₁) :
+    Module.finrank ℂ (elementaryABlocks Θ X Y) = Fintype.card 𝔍₀ := by
+  let L : (𝔍₀ → ℂ) →ₗ[ℂ] (Fin d → Matrix (Fin D₁) (Fin D₂) ℂ) :=
+    { toFun := fun c M ↦ Matrix.of fun m n ↦ ∑ J, c J * E.U (.inl (M, J)) (m, n)
+      map_add' := fun c c' ↦ by
+        ext M m n
+        simp [add_mul, Finset.sum_add_distrib]
+      map_smul' := fun a c ↦ by
+        ext M m n
+        simp [Finset.mul_sum, mul_assoc] }
+  have hL : Function.Injective L := fun c c' h ↦ E.eq_of_forall_sum_mul_eq fun M x ↦ by
+    simpa [L] using congrFun (congrFun (congrFun h M) x.1) x.2
+  have hSL : elementaryABlocks Θ X Y = LinearMap.range L := by
+    ext A
+    rw [mem_elementaryABlocks_iff_exists_eq_sum hΘ E, LinearMap.mem_range]
+    exact exists_congr fun c ↦ ⟨fun hc ↦ funext fun M ↦ Matrix.ext fun m n ↦ (hc M m n).symm,
+      fun h M m n ↦ by rw [← h]; rfl⟩
+  rw [hSL, LinearMap.finrank_range_of_inj hL, Module.finrank_fintype_fun_eq_card]
+
+variable (Θ X Y) in
+/-- **The conclusion of Proposition `lem:WigEckClassA`**, for a representation `ρ` that is
+`X^∨ ⊗ Y`, `X^∨(g) = (X(g)⁻¹)ᵀ`, or, for unitary `X`, `\overline{X} ⊗ Y`. There is a
+decomposition `U` of `ρ` into `k₀` copies of `𝓒 = D^{J₀}` and irreducible blocks `D^J` of positive
+dimension not equivalent to `D^{J₀}`, and `A` satisfies
+`Σ_{i'} 𝓒(g)_{ii'} A^{i'} = X(g)⁻¹ A^i Y(g)` (`eq:AGroupTrans`) if and only if
+`A^M_{mn} = Σ_{J < k₀} α_J U_{(M,J),(m,n)}` for some constants `α_J`. When `𝓒` has positive
+dimension the solutions `A` form a space whose dimension is the multiplicity `k₀` of `D^{J₀}` in
+`ρ`, so the `α_J` are unique. Source: arXiv:1708.00362v2, `def:ElementaryAblock` (line 1191) and
+`lem:WigEckClassA` (line 1200). -/
+def HasClebschGordanForm (ρ : G → Matrix (Fin D₁ × Fin D₂) (Fin D₁ × Fin D₂) ℂ) : Prop :=
+  ∃ (k₀ k₁ : ℕ) (E : IsotypicDecomposition Θ ρ (Fin k₀) (Fin k₁)), (∀ J, 0 < E.n J) ∧
+    (∀ A, A ∈ elementaryABlocks Θ X Y ↔
+      ∃ c : Fin k₀ → ℂ, ∀ M m n, A M m n = ∑ J, c J * E.U (.inl (M, J)) (m, n)) ∧
+    (d ≠ 0 → Module.finrank ℂ (elementaryABlocks Θ X Y) = k₀)
 
 end ElementaryABlock
 

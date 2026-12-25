@@ -1,0 +1,74 @@
+# The LGTLean mission. Once the repository is submitted, Delphi reads this file every day and shows it at
+# https://delphi.science/missions/lgtlean.
+# Format: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+id: lgtlean
+title: Hamiltonian lattice gauge theory in Lean
+kind: formalization
+summary: >-
+  Prove the theorems of Hamiltonian lattice gauge theory in Lean 4, one paper at a time: Kogut-Susskind models, Gauss
+  laws, elimination of gauge and matter fields, quantum simulation proposals, and gauge-invariant tensor networks.
+  Each proof adds lemmas that the next ones use. This is a draft list. No expert outside the project has reviewed it.
+skill: AGENTS.md
+queue_url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
+protocol_url: https://github.com/LionSR/physics-missions/blob/main/PROTOCOL.md
+
+reading:
+  - paper: arxiv/1503.02312
+    title: "Zohar, Cirac and Reznik: Quantum simulations of lattice gauge theories using ultracold atoms in optical lattices"
+    covers: A review of Kogut-Susskind Hamiltonians, strong coupling, and proposals with cold atoms. Read this first.
+  - paper: arxiv/1409.3085
+    title: "Zohar and Burrello: A formulation of lattice gauge theories for quantum simulations"
+    covers: Links and gauge transformations for finite and compact groups, and truncations. The library follows it closely.
+  - paper: arxiv/1407.1025
+    title: "Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete: Gauging quantum states"
+    covers: The map from states with a global symmetry to states with a local one.
+  - paper: arxiv/1708.00362
+    title: "Kull, Molnár, Zohar and Cirac: Classification of matrix product states with a local (gauge) symmetry"
+    covers: How a local symmetry acts on the virtual level of a tensor network.
+
+tasks:
+  # Theorems to prove, with what the library already has.
+  - id: lgt-loop-lattice
+    title: Plaquettes from fermions that move around loops, on a whole lattice
+    kind: formal
+    paper: arxiv/1303.5040
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/LoopMethodFermion.lean
+    summary: >-
+      The library derives the effective plaquette term for one plaquette with two fermion species. On a lattice,
+      neighbouring plaquettes share the fermions.
+      Done when: the fourth-order effective Hamiltonian and an error bound hold on a square lattice of any size.
+    why: This is how the proposal makes magnetic interactions in two dimensions from two-body processes.
+    adds: Fourth-order perturbation theory for hops that do not commute.
+  - id: lgt-penalty-uniform
+    title: Gauge invariance from an energy penalty, at any lattice size
+    kind: formal
+    paper: arxiv/1503.02312
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/paper-gaps/zcr16_penalty_second_order.tex
+    summary: >-
+      The library bounds the error of the second-order effective Hamiltonian, but the bound uses the norm of the whole
+      perturbation and gets worse with the size of the lattice.
+      Done when: the error per site is bounded by local norms, with constants that do not depend on the size.
+    why: Experiments with atoms rely on such a penalty and grow in size.
+    adds: Local perturbation theory for a sum of penalties.
+  - id: lgt-gaussian-peps
+    title: Fermionic Gaussian PEPS with a local gauge symmetry
+    kind: formal
+    paper: arxiv/1710.11013
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/plan.md
+    summary: >-
+      Zohar and Cirac write a gauged fermionic PEPS as a sum over gauge fields of Gaussian states of the matter. Wilson loops
+      then become averages over a probability distribution.
+      Done when: Lean proves the gauge invariance, this expansion and the formula for the norm, for any finite gauge group.
+    why: It is the basis of variational Monte Carlo without a sign problem for gauge theories with fermions.
+    adds: Gaussian fermionic states and their overlaps.
+
+  # Open problem.
+  - id: lgt-z2-gap-range
+    title: How far the gap of the two-dimensional Z2 theory can be proved
+    kind: open problem
+    url: https://github.com/LionSR/LGTLean/blob/main/LGTLean/Examples/Z2Square/StrongCouplingGap.lean
+    summary: >-
+      The library proves that this theory is dual to the transverse-field Ising model, whose transition is found numerically
+      at a ratio of field to coupling of about 3.04. It proves a gap at every size up to a ratio of 0.4.
+      Done when: Lean proves a gap at every size for a larger range of this ratio.
+    why: Perturbation theory proves a gap only far from the transition. A finite computation may reach further.

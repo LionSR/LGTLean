@@ -132,11 +132,6 @@ theorem diag_eq_one {X : (Fin 4 → ℕ) → ℂ} (h : ∀ n, X n = 1) : diagEnd
   funext n
   exact h n
 
-theorem num_add_one_eq (i : Fin 4) :
-    (diagEnd fun n : Fin 4 → ℕ ↦ (n i : ℂ) + 1) = num i + 1 := by
-  rw [num, ← diagEnd_one, ← diagEnd_add]
-  rfl
-
 /-- **`U_L U_L† = 1`** on the whole Fock space. -/
 theorem UL_mul_ULdag : UL * ULdag = 1 := by
   ext i j : 1
@@ -261,7 +256,7 @@ theorem an_mul_an_mul_diagEnd_congr (i j : Fin 4) {f f' : (Fin 4 → ℕ) → �
     (h : ∀ n, n i ≠ 0 → n j ≠ 0 → f n = f' n) :
     an i * an j * diagEnd f = an i * an j * diagEnd f' :=
   Finsupp.lhom_ext fun n z ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, an_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, an_single]
     by_cases hj : n j = 0
     · simp [hj]
     by_cases hi : (n - e j) i = 0
@@ -419,7 +414,7 @@ theorem U_mul_Udag_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) 
       one_sub_PR_matrix, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, UL_mul_ULdag]
   rw [h]
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, ULdag, Module.End.mul_apply, fL_single,
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ULdag, mul_apply_eq_comp, fL_single,
       PR_an_left (Or.inl rfl) hn, PR_an_left (Or.inr rfl) hn, -Finsupp.single_mul]
 
 /-- **`U† U = 1` on the physical states** `N_L = N_R`. Source: arXiv:1503.02312v2,
@@ -431,7 +426,7 @@ theorem Udag_mul_U_single (i j : Fin 2) {n : Fin 4 → ℕ} (hn : IsPhysical n) 
       one_sub_QL_matrix, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, URdag_mul_UR]
   rw [h]
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, UR, Module.End.mul_apply, fR_single,
+    simp [Matrix.mul_apply, Fin.sum_univ_two, UR, mul_apply_eq_comp, fR_single,
       QL_an_right (Or.inl rfl) hn, QL_an_right (Or.inr rfl) hn, -Finsupp.single_mul]
 
 /-! ### Generators -/
@@ -553,7 +548,7 @@ theorem leftGen_comm_UL (hT : T.trace = 0) (a k : Fin 2) :
     (try rw [comm_neg]) <;>
     simp only [comm_mul, hfL, hc0, hc1, ha0, ha1, zero_mul, zero_add,
       mul_add, mul_neg, mul_smul_comm, smul_neg, h11, neg_smul, neg_neg, neg_add_rev]
-  all_goals abel
+  abel
 
 /-- **`[R_T, U_R] = U_R T`** for traceless `T`. -/
 theorem rightGen_comm_UR (hT : T.trace = 0) (k b : Fin 2) :
@@ -579,7 +574,7 @@ theorem rightGen_comm_UR (hT : T.trace = 0) (k b : Fin 2) :
     (try rw [comm_neg]) <;>
     simp only [comm_mul, hfR, hc0, hc1, ha0, ha1, mul_zero, add_zero,
       add_mul, neg_mul, smul_mul_assoc, smul_neg, h11, neg_smul, neg_neg, neg_add_rev]
-  all_goals abel
+  abel
 
 /-- **`[L_T, U] = T U`**: the link variable transforms in the defining representation at its
 left end. Source: arXiv:1503.02312v2, lines 2112–2147 (with arXiv:1409.3085v2, `generators`). -/

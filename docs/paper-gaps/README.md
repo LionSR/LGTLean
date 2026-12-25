@@ -4,8 +4,14 @@ This directory records places where the formal development differs from, or
 needs more detail than, the cited source. A note identifies the exact source
 passage, states the mathematical input in the notation of the paper, and names
 the current formal boundary. The format and the markers that cite these notes
-are those of TNLean (`docs/paper-gaps/README.md` and the faithfulness rule of
-its `CLAUDE.md`).
+are those of TNLean (`docs/paper-gaps/policy.tex`, and the faithfulness rule of
+its `CLAUDE.md`). A suspected error of a source becomes a note when a Lean proof
+has decided it; until then it is listed as suspected in `docs/sources/`.
+
+`python3 scripts/check_paper_gaps.py` checks the protocol, and runs in CI: every
+note carries one verdict, is listed below with that verdict and is cited by a
+Lean file; every marker in a docstring stands beside the path of its note. A
+sentence that only refers to a marker elsewhere is written without bold type.
 
 A note is required in particular whenever a statement that the source makes
 for a compact gauge group is formalized only for a finite group or for a
@@ -28,13 +34,15 @@ Notes:
   operator; as printed the term vanishes on the physical states. The
   formalized Hamiltonian has the projectors in the order that the hop requires.
 - `zc19_auxiliary_u1_average.tex` (false-source, resolved): the `δ(0)`-normalized
-  group average of arXiv:1905.00652 (lines 782–812) is replaced by its dual, the
+  group average of arXiv:1905.00652 (lines 764–811) is replaced by its dual, the
   evaluation `ev` at `φ = 0` on finitely supported flux wave functions, which
   intertwines the Hamiltonians and gauge actions. The source's step needs total
   charge zero (local fix). The claimed isomorphism of physical spaces (lines
   828–833) is false on lattices with a closed path, open boundaries included:
   `ev` is injective on the physical states iff the lattice is a forest
-  (formalized, with the kernel element on a closed path).
+  (formalized, with the kernel element on a closed path). The corrected form, for
+  the fermion Fock sites of the source: physical states modulo the loop-flux
+  differences are isomorphic to the physical states of total charge zero.
 - `zc19_gauge_removal_direction.tex` (local correction, resolved): the unitary
   `𝒲 = exp(iΣφΣQ)` of arXiv:1905.00652 (lines 185–190) raises the flux of a
   physical state; its inverse removes it, and the Gauss law gives
@@ -47,16 +55,12 @@ Notes:
   arXiv:1905.00652 (lines 404–434). The case of `N` modes per vertex is
   formalized through local fermion families and the on-site Jordan–Wigner strings
   (`LGTLean/Reduction/FermionElimination/LocalFermion.lean`); no restriction remains.
-- `gk22_onsite_scope.tex` (scope restriction, open): the normal-subgroup
-  relations `eq:Uhatgrouprop`, `eq:UhatGNprop` and the gauged MPS
-  `eq:gaugedmps` of arXiv:2209.07355 are formalized for on-site symmetries of a
-  finite group; the source states them for non-anomalous MPO symmetries. For
-  MPO symmetries the fusion data, the local operators `û_g`, their group law and
-  commutation, the local projectors, the gauging map on the periodic chain and its
-  invariance `𝒢U_g = 𝒢`, the gauged MPS `eq:gaugedmps` with `Btensor` (local
-  fix: `eq:Ldef` as printed gives `L`, not `L⁻¹`) and the gauging of a subgroup
-  are formalized; the operators `Û_g` and the relations `eq:Uhatgrouprop`,
-  `eq:UhatGNprop` for MPO symmetries are not.
+- `gk22_onsite_scope.tex` (local correction, resolved): the gauging map of
+  arXiv:2209.07355, the gauged MPS `eq:gaugedmps`, the gauging of a normal
+  subgroup and the operators `Û_g` with `eq:Uhatgrouprop` and `eq:UhatGNprop`
+  were first formalized for on-site symmetries and now hold for the
+  non-anomalous MPO symmetries of the source. Local fix: with `eq:Ldef` as
+  printed, `Btensor` carries `L`, not `L⁻¹`.
 - `zcr16_hyperfine_hint_normalization.tex` (local correction, resolved): in the
   hyperfine realization of the `SU(2)` link of arXiv:1503.02312, `M` already
   carries the factor `1/√2` and equals `U`, so the interaction `H_int` of
@@ -66,12 +70,22 @@ Notes:
   and arXiv:1503.02312 (line 2248) holds for `j = ½` only; for `j ≥ 1` every
   sector with `J > J_max - j` loses weight. The corrected formula is
   `LGT.RepBasis.Coupling.trace_Urev_mul_U`.
-- `zb14_finite_fourier_scope.tex` (scope restriction, open): the Fourier
+- `zb14_strong_coupling_gap_finite.tex` (scope restriction, open): the gap at strong coupling is
+  proved for finite gauge groups; the source states the Hamiltonian for finite and compact groups.
+- `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
+  arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
+  for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
+  exact, the bounds are uniform in it, or the limit of a large cutoff is proved.
+  Open: changes of variables that divide by the link variable, phases away from
+  strong coupling, and the models at `J_max = 1/2`.
+- `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
-  formalized for finite groups under the source's notion of a complete family of
-  irreducible representations (equivalent to bijectivity of the group-algebra
-  map), and Prop. 3 with multiplicity labels (as printed it needs
-  multiplicity-free tensor products, a local fix). The compact case is open.
+  formalized for finite groups and, with the Haar measure, for every compact
+  group, under the source's notion of a complete family of irreducible
+  representations; Prop. 3 with multiplicity labels (as printed it needs
+  multiplicity-free tensor products, a local fix). The transform on all
+  links and the spin-network Hilbert basis of the gauge-invariant functions in
+  `L²(G^E)` hold for every compact group.
 - `su2_monomial_coupling.tex` (scope restriction, resolved): the explicit `SU(2)`
   coupling of the representation basis (`LGT.SU2Irreps.coupling`) uses the
   monomial bases of the spaces of homogeneous polynomials and intertwiners
@@ -86,8 +100,12 @@ Notes:
   sector `j_0 = 0 = j_N` has dimension `C_{N+1}`.
 - `zb15_finite_alphabets.tex` (scope restriction, open): the gauge invariance
   of gauge-invariant projected entangled pair states (arXiv:1511.08426,
-  arXiv:2410.18947) is formalized with finite virtual, matter and link
-  alphabets, that is for finite groups or truncations of compact ones.
+  arXiv:2410.18947) is formalized for infinite physical and virtual index sets
+  when every sum is finite, which holds for the link tensors of the source and
+  covers `U(1)` with all integer fluxes and `SU(2)` with all spins. As vectors,
+  the states with square-summable coefficients are treated, a hypothesis the
+  source does not state, with criteria on the weights for `U(1)` and `SU(2)`;
+  the converse theorems and the group averages are for finite index sets.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected
@@ -103,9 +121,8 @@ Notes:
   false when the far region of a link contains another link at the
   transformed end: a nonzero gauge-invariant state of the Klein four-group on
   two vertices joined by two links, with injective link tensors, violates both
-  conclusions, at the target of a link and, by the mirror image, at its source
-  (`Examples/PEPS/FarRegionCounterexample.lean`,
-  `Examples/PEPS/FarRegionCounterexampleSource.lean`). The source's
+  conclusions, at the target of a link and, with the links reversed, at its
+  source (`Examples/PEPS/FarRegionCounterexample.lean`). The source's
   "without loss of generality" (lines 872–876) removes such links from an
   injective region, which need not keep it injective. The corrected statements
   assume left and right injective link tensors (as the proof and the caption
@@ -124,12 +141,13 @@ Notes:
   finite-dimensional link spaces; the source's `U(1)` links, unitary only in the
   limit `N₀ → ∞` (line 1043), are not covered.
 - `zcr13_loop_electric_term.tex` (scope restriction, open): the loop method of
-  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized in one
-  direction, for a bounded electric term commuting with the constraint: every
-  eigenvalue of `H₀ + H_E + V` in the low window is close to an eigenvalue of
+  arXiv:1303.5040v3 with the electric term (lines 1031–1139) is formalized for a
+  bounded electric term commuting with the constraint: the low min–max levels of
+  `H₀ + H_E + V`, in finite dimension its eigenvalues in the low window with
+  multiplicities, are close to those of
   `P H_E P` plus the plaquette term, with the mixed terms `δH_E` and the
   third-order divergence term bounded through `‖[H_E, V]‖` rather than computed.
-  The converse with multiplicities and an unbounded `H_E` are open.
+  The explicit mixed terms and an unbounded `H_E` are open.
 - `zcr16_flux_tube_minimality.tex` (false-source, resolved): "the minimal
   energy is obtained for the direct line" (arXiv:1503.02312, line 1136), read for
   a general representation, fails: charges of `S₃` in its two-dimensional
@@ -154,7 +172,20 @@ Notes:
   class-preserving outer automorphism (formalized). The spin-network form of the
   operators is formalized for finite groups and, in the representation basis,
   for any group (`SU(2)` with all spins), the spanning statement for operators
-  with finitely many nonzero blocks. Open: compact groups with matter.
+  with finitely many nonzero blocks, also with finite-dimensional matter (`SU(2)`
+  with fermions). Open: Wilson loops and strings as generators for `SU(N)`.
+- `truncated_u1_protection.tex` (scope restriction, resolved): the protection of the
+  Gauss law of `U(1)` (2007.00668) is formalized for unbounded flux and states of
+  bounded flux; the threshold of the linear penalty grows with the flux, which a
+  resonance shows to be necessary (formalized). The quadratic penalty bounds the
+  mean violation at all times. For a compact nonabelian group, with the projections
+  `1 - P_v` in place of the generators, links with a cutoff only.
+- `tamps22_long_time_leakage.tex` (false-source, resolved): the long-time leakage
+  bound `thm:long_time_bound` of arXiv:2110.06942 is false for `0 < r < 1`
+  (a path of three levels has leakage `0.422` against the bound `0.354`), and
+  `thm:truncate_ham` is false at `Λ̃ = Λ₀`. A single Dyson expansion gives
+  explicit bounds at all times; for `r = 0`, the case of gauge theories, the
+  printed statement is correct.
 - `zcr16_zn_large_n_limit.tex` (scope restriction, open): the claim of
   arXiv:1503.02312 (lines 856–866) that the `ℤ_N` Hamiltonian tends to `eq:abKS`
   gives no scaling. With `λ = g²/δ²`, plaquette coupling `1/g²` and the constant
@@ -166,20 +197,60 @@ Notes:
   supported wave functions. The same holds on every Gauss law sector, for every
   `k`. Identifying the min–max values with the spectrum of the closure is out of
   scope.
+- `zcr13_staggered_phases.tex` (false-source, resolved): the statement of
+  arXiv:1303.5040 (lines 1614–1616) that the phases of the hopping terms needed
+  for the Dirac equation can be achieved by canonical transformations of the
+  fermions holds in one space dimension and is false in two or more: the
+  hopping operators with and without phases are not similar. With a gauge field
+  the phases are equivalent to the opposite sign of the plaquette terms.
+- `zcr16_zn_self_duality.tex` (scope restriction, open): arXiv:1503.02312
+  (lines 1046–1050) and arXiv:1303.5040 (lines 1622–1624) derive the phases of
+  the `ℤ_N` theory in `3 + 1` dimensions from its self-duality, stated without
+  proof. The self-duality is proved exactly on the periodic cubic lattice
+  `(ℤ_L)^3`, for the gauge-invariant states without electric flux around the
+  torus, and with 't Hooft's twists for every electric flux. The phase
+  transition and the value `N_c ≈ 6` are not formalized; self-duality alone
+  does not imply them.
 - `zcr16_naive_mass_sum.tex` (local correction, resolved): the mass term of the
   naive-fermion Hamiltonian of arXiv:1503.02312 (line 1962) sums over sites and
   directions, multiplying the mass by the dimension; the formalized term sums
   over sites.
+- `bdl11_interval_margins.tex` (local correction, resolved): in 1105.0675,
+  line 789, the perturbed interval must have its margins around the eigenvalues
+  in `I₀`, not around `I₀`.
+- `bdl11_product_projections.tex` (local correction, resolved): in 1105.0675,
+  equation `ABABAB` must bound by the projections `P^A ⊗ P^B`, and the other
+  case needs the roles exchanged; the proposition holds, with
+  `1 - ‖pq - p₀q₀‖² ≥ (1 - ‖p - p₀‖²)(1 - ‖q - q₀‖²)`.
+- `bdl11_local_vacuum.tex` (scope restriction, open): the theorem on the ground
+  state energy of 1105.0675, line 1938, is formalized at second order for a
+  single ground state at every site, with the generator a product of
+  exponentials; the note lists the lattice models to which it applies.
+- `kessler12_nonnormal_gap.tex` (false-source, resolved): in 1205.5440, line 168,
+  the condition `Δ > 2ε‖V‖` on the spectral gap does not suffice for a generator
+  that is not normal; the norm of the reduced resolvent replaces `1/Δ`.
+- `adhh15_local_observables.tex` (false-source, resolved): the theorem of
+  1509.05386 on local observables under `νN + D̂` (line 838) fails with a
+  constant independent of the volume, as line 684 requires and 2007.00668 quotes, for times
+  of order `ν` and later (`ManyBody.exists_lt_norm_flow_sub_flow`); the
+  conservation laws are not affected.
+- `hlmjh20_compliant_sequences.tex` (false-source, resolved): compliant integer
+  coefficients of 2007.00668 grow exponentially with the volume, so that the
+  quoted theorem needs a protection strength that does as well; coefficients
+  that separate the values on regions of bounded size suffice.
 - `zcr16_penalty_second_order.tex` (scope restriction, open): the second-order
   effective Hamiltonian of a Gauss-law penalty (arXiv:1503.02312, lines
   1749–1834) is formalized as the exact identity `-P V R V P = -(λ c)⁻¹ P V² P`
-  with the surviving pairs, and, on a finite-dimensional space with `‖V‖ ≤ v`,
-  `4v ≤ λg`, by Feshbach–Schur bounds in both directions with multiplicities:
-  every eigenvalue `e` of `H_G + V` with `2|e| ≤ λg` lies within `8v³/(λg)²` of
-  an eigenvalue of `-(λ c)⁻¹ P V² P` on the gauge-invariant subspace, and the
-  sorted eigenvalues in that window, exactly `dim K` of them, are within
-  `2v³/(λg)²` of those of the effective operator. The bosonic proposal is
-  covered on the sector of `N` atoms, with `v = |κ|(N+1)/2` and `g = 1`. The odd
+  with the surviving pairs, and, for `‖V‖ ≤ v`, `4v ≤ λg`, by a Feshbach–Schur
+  bound in both directions: the min–max levels of `H_G + V` below `dim K` are
+  within `2v³/(λg)²` of those of `-(λ c)⁻¹ P V² P` on the gauge-invariant
+  subspace `K`, in any dimension; in finite dimension they are the eigenvalues
+  with `2|e| ≤ λg`, exactly `dim K` of them. The bosonic proposal is covered on
+  the sector of `N` atoms for hops of any amplitudes `t_k`, with
+  `v = Σ|t_k|(N+1)/2` and `g = 1`. A local
+  Schrieffer–Wolff rotation gives an error per hop that does not depend on the
+  lattice; the ground energies are then equal at every size for a `ℤ_m` Gauss
+  law, and for bosons only an upper bound is proved at every size. The odd
   orders of the loop method vanish exactly; a fourth-order bound (both
   directions with multiplicities, `O(v⁶/Δ⁵)` when the order-five words vanish,
   which they do by parity) gives, for one ancilla on one plaquette,
@@ -190,8 +261,8 @@ Notes:
   with global bounds, and with bounds uniform in the size of the lattice (error
   per plaquette, multiplicities, gap per excited ancilla); one species on a
   whole lattice and non-commuting hops are open. With hop amplitudes
-  `κ₀/N₀` the bounds hold uniformly in
-  `N₀` (`v = |κ₀||κ|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
+  `t_k/N₀` the bounds hold uniformly in
+  `N₀` (`v = Σ|t_k|C/2` for `N + 1 ≤ C N₀`). The quantum-rotor approximation is
   proved on states supported within `δ` of `N₀` (error `(2δ+1)/N₀ + δ(δ+1)/N₀²`
   per hop), and approximate eigenvalues of the rotor plaquette Hamiltonian are
   carried to the atomic spectrum. The canonical transformation `eq:cantrans` is
@@ -230,13 +301,56 @@ Notes:
   and any group, and as stated for a preconnected group
   (`States/GlobalSymmetryCF.lean`); the phases the source drops are shown
   trivial.
+- `ibc22_z2_spin_hamiltonian.tex` (local correction, resolved): the spin
+  Hamiltonian of arXiv:2206.08909, lines 248–251, prints the magnetic term as
+  `-2λ_B Σ YYXXZZ`; with the phases of the source it is `+2λ_B Σ YYXXZZ`. The
+  equivalence with the fermionic theory is proved for the corrected sign,
+  with the additive constant that the source drops.
+- `zc17_gauged_fermionic_peps.tex` (scope restriction, open): the gauged
+  fermionic states of arXiv:1710.11013, the probability density of the gauge
+  field and the averages for Wilson loops and mesons are formalized for every
+  compact group with its Haar measure on a finite lattice. Electric operators
+  are formalized as convolutions with integrable functions; the electric energy
+  of the source is unbounded for an infinite group and is not covered.
+- `zbwc15_gaussian_vacuum.tex` (local correction, resolved): in Statement
+  `th:gauss` of arXiv:1507.08837 the Gaussian state must have a nonzero vacuum
+  amplitude; without it a Gaussian state such as `b†b†|Ω⟩` can carry charge.
+- `zc17_gaussian_map_sign.tex` (local correction, resolved): the output covariance
+  matrix of the Gaussian map in arXiv:1710.11013 (lines 465–471) and
+  arXiv:1507.08837 (`eq:Gaussian_map`) has `M_D + Γ_in`, not `M_D - Γ_in`, for
+  the covariance matrices as defined there; the overlap formula of the first
+  source agrees with the corrected sign. The momentum-space form is included.
+- `zbwc15_bcs_vacuum_amplitude.tex` (local correction, resolved): the pairing
+  function `g = β/α` of the BCS form of arXiv:1507.08837 (`BCSfuncs0`) needs a
+  nonzero vacuum amplitude, which can fail for a nonzero state with complex
+  parameters; the product form with `α` and `β` is proved without it. Also
+  corrects the sign of `k₂` in the printed bond matrix.
+- `zbwc15_rotation_electric_field.tex` (local correction, resolved): the
+  rotation of the gauge field in arXiv:1507.08837 (`bosrot`, lines 1328–1332)
+  must invert the electric field of the links that it reverses; with the printed
+  rule the Statement at line 1472 is false.
+- `zbwc15_translation_condition.tex` (false source, resolved): the condition
+  `eqtau` of arXiv:1507.08837 (lines 637–640) is not necessary for translation
+  invariance, and the family of Statement `th:Tmatrix` is not the most general
+  one; counterexamples on every even torus of length at least four are
+  formalized.
+- `zbwc15_parent_hamiltonian.tex` (false source, resolved): the pairing term of the
+  parent Hamiltonian of arXiv:1507.08837 has the wrong sign; the criterion for
+  gapless points (lines 1064–1074) holds for real and fails for complex
+  parameters, and the gap can close at paired momenta. The identity
+  `det(D - G_in(k)) = E(k)/(256γ)` is proved, with `γ` computed.
+- `zc17_translink_left_right.tex` (local correction, resolved): the source says
+  that the invariance of the link operators under right transformations implies
+  the invariance under left ones (line 136). This needs `D(G)` closed under
+  transposition; a counterexample is formalized, and the formal definition asks
+  on each link for the condition that is used there.
 - `qd_torus_scope.tex` (scope restriction, open): the ground space of the
   quantum double of a finite group in the gauge-invariant sector
   (arXiv:1409.3085, lines 603–605) is described on every lattice by the gauge
   orbits of flat configurations; its dimension, not in the sources, is
-  computed on the `L × L` square torus only (commuting pairs up to
-  conjugation), and its identification with the ground space of `H_B` is not
-  formalized.
+  computed on the `L × L` square torus (commuting pairs up to conjugation), on
+  the hypercubic torus of any dimension (commuting tuples) and on closed
+  surfaces.
 - `z2_square_scope.tex` (scope restriction, open): the strong-coupling
   statements of arXiv:1503.02312 (lines 1075–1157) are formalized for `ℤ₂` on
   finite lattices, with the gap `8κ` on the `L × L` torus for `L ≥ 4`; the
@@ -267,18 +381,37 @@ Notes:
   spaces, and the digital plaquette step (lines 501–551) for a finite group
   and any path, exactly; the operator `𝒰_pe` of `Upedef` (lines 583–585)
   applies the controlled interactions in the order opposite to `S_□`
-  (line 524), which changes the holonomy for a nonabelian group, and the
+  (line 525), which changes the holonomy for a nonabelian group, and the
   final state of line 601 has `𝒰†_pe` where `𝒰_pe` is meant. The
   gauge–matter step (lines 613–697) is formalized for a finite group, with
   `𝒰_W` the controlled gauge transformation `Σ_g |g⟩⟨g| ⊗ θ_g` in place of
   `e^{i Z_{mn} ψ†_m ψ_n}` (they differ by a function of the link, which
   commutes with `H_t`), and the link sets of `EqSeq` on the even torus; the
-  interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 849 is `e^{-i (N/2π) log Q log P̃}`,
-  where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 895–906) write `+i`.
+  interaction `Σ_m Q^m ⊗ |m̃⟩⟨m̃|` of line 848 is `e^{-i (N/2π) log Q log P̃}`,
+  where `Eq:Z3StatorQUqp` and `Eq:Z3StatorQUpp` (lines 894–909) write `+i`.
   In appendix B three of the four twist exponents are misprinted (the
   correct ones are `e^{iθ}`, `e^{i(2θ+θ')}`, `e^{-iθ'}`, `e^{-i(θ+2θ')}`), and
   on the torus the flat potential is gauged away only when
   `e^{iLθ} = e^{iLθ'} = 1`.
+- `bzfc18_d3_implementation.tex` (false source, resolved): the plaquette
+  isometry of `D_3` in arXiv:1804.02082 (lines 777–789) adds the group
+  elements of the links in `ℤ_3 × ℤ_2` instead of multiplying them in `D_3`;
+  a flip of the control's rotation controlled by the link's reflection
+  repairs it. Three misprints of the electric term (lines 952, 968, 1071)
+  are corrected.
+- `cstwz19_commutator_expansion.tex` (scope restriction, open): the commutator
+  expansion `thm:comm_exp_conj` of arXiv:1912.08854 is formalized with its
+  coefficients and both norm bounds on the remainder; the remainder as a sum of
+  integrals is not stated. Trotter error with commutator scaling is proved with
+  the constant `c^{p+1}/(p+1)` and the factor `e^{|t| c ∑‖H_γ‖}`.
+- `cstwz19_local_observables.tex` (scope restriction, open): the error of a
+  product formula on a local observable, `prop:pf-local-obs` of
+  arXiv:1912.08854, is replaced by a different volume-independent bound, on any
+  set of sites, that tends to zero as `N^{-p}` in every dimension. It is
+  polynomial in time for finite range and exponential decay, but exponential in
+  time for power laws. The evolution under the light cone Hamiltonian of the
+  source is compared for finite range, with an explicit constant; for power
+  laws it is open.
 - `bzfc18_trotter_constants.tex` (local correction, open): in the Trotter
   bounds of arXiv:1804.02082, `firstordertrott` (line 571) prints
   `λ_{GM}² (2d - 1)/4` where the `d(2d - 1)` pairs of gauge–matter parts with
@@ -287,30 +420,163 @@ Notes:
   first-order formula needs sums over the parts; and `secondordertrott`
   omits the nested commutators `[[H_B, H_E], H_{GM}]` and
   `[[H_E, H_{GM}], H_M]`. The corrected totals are formalized from the
-  appendix bounds; the local bounds for the Kogut–Susskind Hamiltonian carry
-  the naive constants; the nested commutators of the Hamiltonian are bounded
-  by counting overlapping triples, reproducing the electric–magnetic constant
-  of line 1159 and cruder elsewhere (scope restriction); the local constants
-  of lines 1120–1143 and 1164 are reproduced through a unitary change of
-  fermion modes in place of `𝒰_W` (local fix), and the nested constants of
-  lines 1159–1171 through unitary bonds on lattices where pairwise meeting
-  bonds share a vertex; the model is stated for a finite group, a character
-  and the even torus with `L > 2`; the counts are evaluated on every lattice
-  whose bond classes are perfect matchings, and the model's bounds are stated
-  in closed form on the even torus. Counting all meeting triples gives the
-  coefficients 40 of `β²ε` and 21/2 of `λ³` at `d = 2`; leaving out the
-  triples whose nested commutators vanish (`[[B_p, E_e], B_p']` with `e ∉ p'`,
-  by the Jacobi identity, and third bonds avoiding the far end points of two
-  bonds) gives the source's `16(d - 1)²` and `(2d - 1)((4d - 1)/3 + 1/2)`, so
-  every coefficient of `secondordertrott` is reproduced and the omitted
-  triples add `8βελ` and `2εMλ`; the printed `d = 3` bounds take
-  `max|f| = 2`. On the periodic hypercubic lattice `(ℤ_L)^d` (`L > 2` even,
-  `𝒩_links = d L^d`) the model's first- and second-order bounds are stated in
-  closed form for every `d`, the sharp second-order one reproducing
-  `secondordertrott` plus the two omitted triples; the source's
-  `𝒩_links = d(L - 1)L^{d-1}` (line 587) counts the links of open boundary
-  conditions. On that open lattice both bounds hold with
-  `𝒩_links = d(L - 1)L^{d-1}` for every `d` and `L`, in any order of the classes
-  (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
-  classes differ in size, the meeting pairs are counted as pairs. The count of
-  all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+  appendix bounds. For the Kogut–Susskind Hamiltonian with links in the
+  group-element basis both bounds are proved with every constant of lines
+  1120–1180, for any `d_U` and every lattice with square plaquettes whose `2d`
+  classes of links are matchings; a unitary change of fermion modes replaces
+  `𝒰_W` (local fix), and the triples with vanishing nested commutators
+  (`[[B_p, E_e], B_p']` with `e ∉ p'`, by the Jacobi identity, and third bonds
+  avoiding the far end points of two bonds) carry weight zero. The omitted
+  triples add `8(d - 1)βελ` and `2εMλ`. The staggered model of a finite group
+  has the bounds on the even torus with `L > 2`, on `(ℤ_L)^d` with `L > 2`
+  even and `𝒩_links = d L^d`, and on the open lattice with the source's
+  `𝒩_links = d(L - 1)L^{d-1}` (line 587) for every `d` and `L`, in any order of
+  the classes. The printed `d = 3` bounds take `max|f| = 2`.
+- `zcr16_su2_strong_coupling_gap.tex` (scope restriction, open): the gap of
+  pure `SU(2)` at strong coupling (arXiv:1503.02312, lines 1075–1137) is proved
+  on finite lattices for the electric Hamiltonian alone, as `(g²/2)(3/4)` times
+  the girth.
+- `zcr16_strong_coupling_string_tension.tex` (scope restriction, open): the string tension of
+  arXiv:1503.02312 (lines 1075–1157) is computed at order zero in the magnetic
+  term; the formal lower bound holds at small nonzero magnetic coupling, on
+  finite lattices, uniformly in the volume and in the flux cutoff, and without a
+  cutoff; the upper bound `g²/2` holds at every coupling.
+- `zb14_staggered_determinant.tex` (scope restriction, open): in the `U(N)`
+  theory with fermions the factor `det(g⁻¹)` of the odd vertices
+  (arXiv:1409.3085v2, `theta`, lines 170–175) is not included in the gauge
+  transformations; it is trivial for `SU(N)`.
+- `zcr16_su2_mass_gap_confinement.tex` (scope restriction, open): the mass gap
+  and the linear confinement of `SU(2)` with the magnetic term are proved on
+  finite lattices at strong coupling, for the eigenvalues with a spin cutoff and,
+  with the same constants, for the min–max values with all spins; the source
+  argues at order zero in the magnetic term.
+- `sskbdc18_static_charge_singlet.tex` (false-source, resolved): arXiv:1805.05190v2
+  says that on the Dirac sea the variational state with `s₁ = s₂ = -1` is the
+  singlet of the two static charges. This holds for an even number of occupied
+  sites; for an odd number that state is a vector of the triplet, and the singlet
+  has `s₁ = 1`. The corrected statement and the counterexample are formalized.
+- `zcr16_sun_strong_coupling_gap.tex` (scope restriction, open): the gap of pure
+  `SU(N)` at strong coupling and the energy of static charges
+  (arXiv:1503.02312, lines 1075–1157) are proved on finite lattices, on the
+  untruncated link space. For the electric Hamiltonian alone they are
+  `(g²/2)(N² - 1)/(2N)` times the girth and the distance. With the magnetic term
+  the gap and a linear lower bound on the static potential are proved for
+  `g⁴ ≥ 320 e N²(d - 1)/(N² - 1)`, uniformly in the volume, and the linear upper
+  bound for every `g² > 0`.
+- `bezc20_coulomb_energy.tex` (local correction, resolved): in the appendix of
+  arXiv:2006.10038v2 the Fourier solution of the Poisson equation on the `L × L`
+  torus has the prefactor `1/L²`, not `1/L`, and the Coulomb energy has the sum
+  of the squares of the Coulomb field, not of the field, which is zero. The
+  corrected statements are formalized for all static charges and windings, and
+  the printed ones are refuted.
+- `bezc20_plaquette_constraint.tex` (local correction, resolved): the global
+  constraint `∏_p U_p ψ = ψ` of arXiv:2006.10038v2 has only the solution zero
+  among the square-summable functions of the plaquette variables. The wave
+  functions are taken on the heights modulo constants, where it is an identity.
+- `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
+  of the theta function in arXiv:2006.10038v2 has the factor
+  `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+- `bezc20_poisson_summation_electric.tex` (local correction, resolved): in the
+  second form of `⟨|N_k|²⟩` of arXiv:2006.10038v2 the first term is
+  `1/(2πγ_k)`, without the factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The printed
+  form fails at some momentum on every torus with `L ≥ 2`.
+- `bezc20_half_shift_phase.tex` (local correction, resolved): the modes of the half
+  shift in the magnetic sums of arXiv:2006.10038v2 are `(1/2L) e^{+ip·k}`, not
+  `(1/2L) e^{-ip·k}`. The print gives the average at the plaquette `-p`; it is
+  refuted for two static charges, and leaves the magnetic energy unchanged for
+  `γ^I = 0`.
+- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the second form of
+  `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` in arXiv:2006.10038v2 lacks the term
+  `1/(2πγ_k) ⟨(-1)^{N_p} cosh(…)⟩`. The print is refuted for all real parameters.
+- `bezc20_gram_matrix_sign.tex` (local correction, resolved): the Gram matrix of the
+  tangent vectors in arXiv:2006.10038v2 has `+ 4 r_k r_{k'}`, `r_k = γ_k^I / γ_k^R`,
+  not `- 4 r_k r_{k'}`. The corrected matrix is formalized, and the print is refuted
+  on the diagonal for `γ_k^I ≠ 0` without static charges.
+- `bezc20_electric_field_static_part.tex` (local correction, resolved): the printed
+  expectation value of the electric field in arXiv:2006.10038v2 is its transversal
+  part, which has no divergence. With static charges the Coulomb field and the
+  constant field are to be added.
+- `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
+  the expectation value of the mass terms needs no average over the gauge field. It
+  is an average with the weight `p(G)`, since the state of the fermions depends on
+  the configuration. A gauge-invariant state of the construction on a ring of two
+  vertices is the counterexample.
+- `zc17_two_point_sign.tex` (local-correction, resolved): arXiv:1710.11013 prints
+  `⟨ψ†_a ψ_b⟩ = -i ℛ_{ba}` for the covariance matrix `ℛ`; the identity is
+  `⟨ψ†_a ψ_b⟩ = i ℛ_{ba} + ½ δ_{ab}`, and the estimator of the mesons changes sign.
+- `ebcz20_layer_norm.tex` (false-source, resolved): arXiv:2008.00882 states that the
+  norm of a state with several layers is the product of the norms of the layers. The
+  factorization holds for each configuration of the gauge field; the norm of the state
+  is strictly smaller than the product.
+- `zbwc15_alpha_positive.tex` (false-source, resolved): arXiv:1507.08837 states that the
+  amplitude `α(k)` is nonnegative for all parameters `y, z`, and that the energy vanishes
+  at some momentum only if `α(0,0) = 0` or `α(π,0) = 0`, also for complex `y, z`. Both hold
+  for real parameters and fail for `y = 0`, `z² = i`.
+- `ebcz20_clock_shift.tex` (local-correction, resolved): arXiv:2008.00882 prints
+  `P† Q P = e^{iδQ}` for `Q|q⟩ = e^{iδq}|q⟩` and `P|q⟩ = |q-1⟩`; the relation is
+  `P† Q P = e^{-iδ} Q`.
+- `zc17_local_operator_kernel.tex` (local-correction, resolved): arXiv:1710.11013 writes the
+  kernel of an operator on a set of links as a product over the links. It is a function
+  of all the links of the set; the printed form fails for the projection onto `g_1 g_2 = 1`. For
+  one link, as in the electric energy, the two forms agree.
+- `ebcz20_electric_kernel.tex` (local-correction, resolved): in the matrix `M(Φ)` with
+  which arXiv:2008.00882 evaluates the electric energy, the entries `M_{r₁r₂}` and
+  `M_{l₁l₂}` are `-i tan(Φ/2)`, not `i tan(Φ/2)`; two misprints in the operator formulas
+  before it are corrected.
+- `ebcz20_virtual_gauss_signs.tex` (local-correction, resolved): with the virtual electric
+  field `s(k_+† k_+ + k_-† k_-)` of arXiv:2008.00882 the fiducial state is invariant only
+  for `z = 0`; with `s(k_+† k_+ - k_-† k_-)` it is invariant for every matrix `T`, and the
+  bond identity has the sign `+`. The wave function on a lattice is gauge invariant with this
+  field and the sign `s` once in the gauging operator, and with no other choice of these signs.
+- `zwbc16_odd_vertex_gauss_law.tex` (local-correction, resolved): at an odd vertex the gauge
+  transformation of arXiv:1607.08115 acts on the matter by `Θ̃_g`, not by its adjoint;
+  with the adjoint the fiducial state is invariant only for `g² = 1`.
+- `zwbc16_left_right_singlets.tex` (clarification, resolved): Statement 1 of
+  arXiv:1607.08115, on the exchange of left and right transformations, holds because `SU(2)`
+  is closed under complex conjugation; it fails for some subgroups of `U(2)`.
+- `zwbc16_plaquette_expansion.tex` (local-correction, resolved): for `SU(2)` a Wilson loop is
+  self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
+  twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
+  once, with the coefficient `z⁴/4`, and its expectation value is `Re(z⁴)/2 + O(z⁵)`.
+- `zwbc16_wilson_line_rate.tex` (local-correction, resolved): the rate of decay of a long Wilson
+  line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
+  operator with the line, but the ratio of its leading eigenvalue to that of the row operator
+  without the line.
+- `zwbc16_translation_conjugation.tex` (local-correction, resolved): the rule printed in
+  arXiv:1607.08115, lines 976–982, for the translation of the gauge field by one site shifts the
+  link operators but does not conjugate them, as the sentence around it requires.
+- `zwbc16_redundant_phases.tex` (local-correction, resolved): the phases `η_u, η_r` of the `SU(2)`
+  state are redundant if `t, x, z` are complex, but the phase of `z` cannot be removed; for `t = 0`
+  the signs of `x` and `z` can.
+- `zwbc16_bcs_sign.tex` (local-correction, resolved): with the Fourier transform of
+  arXiv:1607.08115 the pairing function of the state at `x = z = 0` is
+  `-2t²(sin k₁ - i sin k₂)`; the printed parent Hamiltonian belongs to this sign.
+- `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
+  `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
+  the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
+  all orders. It is exact to the third order; on every chain with at least four
+  sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
+  differ there. The bound on the flux by the triangle inequality at a vertex is
+  formalized on arbitrary finite lattices.
+- `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
+  gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
+  is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
+  the diagonal term has both orders at every corner (line 182); and the square of
+  the transverse field `2 β L_x` gives `β² {L₊, L₋}`, not `4 β² {L₊, L₋}`
+  (arXiv:1208.4299, line 394). The effective Hamiltonian is proved with an explicit
+  error for spins of any size and matter on any finite lattice with plaquettes.
+- `rbc20_weak_coupling_product_state.tex` (false source, resolved): the ground
+  state of the `ℤ₃` theory with the Gauss law at weak coupling is said to be a
+  product state (arXiv:2007.11630, `Energy.tex` line 5, `appendix.tex` line 38).
+  For every nontrivial group and every finite lattice without loops no nonzero
+  product over the links obeys the Gauss law and has trivial holonomy around a
+  plaquette that follows some link once.
+- `tsct20_zeno_short_time.tex` (false source, resolved): the final bounds of
+  `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
+  `t² log r / r`, are false for every odd `r` at short times. The bounds with
+  two terms hold.
+- `area_law_strong_coupling.tex` (scope restriction, open): the entanglement area
+  law conjectured for gapped ground states (arXiv:2203.16012, `TEXT_main.tex`
+  line 6) is proved for gauge theories at strong coupling, with a constant
+  independent of the volume and of the cutoff, and otherwise with the gap as a
+  hypothesis and a constant that depends on the cutoff.

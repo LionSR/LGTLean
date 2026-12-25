@@ -28,8 +28,8 @@ The statements hold for every coupling satisfying the intertwining relations; th
 Clebsch–Gordan coupling of `SU(2)` for every `J` is `LGT.SU2Irreps.coupling`, and the theory with
 it is `LGT.SU2Lattice.Untruncated`.
 
-Sources: Zohar and Burrello, arXiv:1409.3085v2, Proposition 3 (`CGS`), lines 460–493 and 569–573;
-Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and lines 450–530
+Sources: Zohar and Burrello, arXiv:1409.3085v2, Propositions 3 and 4, lines 458–493, and lines
+569–573; Zohar, Cirac and Reznik, arXiv:1503.02312v2, `USum`, lines 2199–2251, and lines 450–530
 (fermionic matter).
 
 The functions of the representation on a link (`LGT.RepBasis.electric`, `LGT.RepBasis.blockProj`)
@@ -92,7 +92,7 @@ abbrev StateSpace : Type _ :=
 def system :
     GaugeSystem Λ D (fun _ ↦ Module.End ℂ (LGT.RepBasis.Space d))
       (fun _ ↦ Module.End ℂ SU2Fermion.Site) (Module.End ℂ (StateSpace d V E)) :=
-  GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) (fun _ ↦ SU2Fermion.matter D)
+  GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) (fun _ ↦ FermionFock.matter D)
 
 variable [LinearOrder V] [Fintype V]
 
@@ -103,7 +103,7 @@ theorem jwAnnihilation_jwCreation (x y : V) (a b : Fin 2) :
       (system D C Λ).jwCreation τ y b * (system D C Λ).jwAnnihilation τ x a =
       if x = y ∧ a = b then 1 else 0 := by
   convert GaugeSystem.jwAnnihilation_jwCreation (system D C Λ)
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (fun _ ↦ SU2Fermion.isCAR D) x y a b
+    (fun _ ↦ FermionFock.isJWString_parity D) (fun _ ↦ FermionFock.isCAR D) x y a b
 
 variable [Fintype E] {P : Type*} [Fintype P]
 
@@ -115,7 +115,7 @@ def couplings (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : ι → 
   electric _ := electric f
   electric_mem _ := electric_mem_invariants C f
   mass v := m v • siteNumber
-  mass_mem _ := Subalgebra.smul_mem _ (siteNumber_mem_invariants D) _
+  mass_mem _ := Subalgebra.smul_mem _ (FermionFock.totalNumber_mem_invariants D) _
   plaquette := plaq
   plaquetteCoupling := β
   hop := Sum.elim
@@ -149,7 +149,7 @@ theorem commute_gauge_hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P �
     Commute ((system D C Λ).gauge g : Module.End ℂ (StateSpace d V E))
       (hamiltonian D C Λ plaq β f m t t') :=
   (couplings D C Λ plaq β f m t t').commute_gauge_fermionicHamiltonian τ
-    (fun _ ↦ SU2Fermion.parity_mem_invariants D) g
+    (fun _ ↦ FermionFock.parity_mem_invariants D) g
 
 end RepBasis
 

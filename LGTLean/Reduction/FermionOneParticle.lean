@@ -88,9 +88,9 @@ theorem inner_cdag (a : ι) (u w : 𝓗) : ⟪F.cdag a u, w⟫_ℂ = ⟪u, F.c a
 theorem cdag_cdag (a b : ι) : F.cdag a * F.cdag b + F.cdag b * F.cdag a = 0 := by
   refine LinearMap.ext fun u ↦ ext_inner_right ℂ fun w ↦ ?_
   have h := congrArg (fun T : Module.End ℂ 𝓗 ↦ ⟪u, T w⟫_ℂ) (F.c_c b a)
-  simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.zero_apply, inner_add_right,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply, inner_add_right,
     inner_zero_right] at h
-  simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.zero_apply, inner_add_left,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply, inner_add_left,
     inner_zero_left, F.inner_cdag]
   exact h
 
@@ -220,10 +220,6 @@ def count (m : X → ι) : Module.End ℂ 𝓗 :=
 theorem count_apply (m : X → ι) (u : 𝓗) : F.count m u = ∑ x, F.number (m x) u := by
   simp [count, LinearMap.coe_sum, Finset.sum_apply]
 
-/-- `N_m` is symmetric. -/
-theorem isSymmetric_count (m : X → ι) : (F.count m).IsSymmetric :=
-  LinearMap.isSymmetric_sum _ fun x _ ↦ F.isSymmetric_number (m x)
-
 variable {m : X → ι}
 
 /-- `N_m c_{m x} = c_{m x} N_m - c_{m x}`: an annihilation lowers the number by one. -/
@@ -283,7 +279,7 @@ omit [DecidableEq X] in
 theorem c_c_apply_of_count (hm : Function.Injective m) (hu : F.count m u = u) (x y : X) :
     F.c (m x) (F.c (m y) u) = 0 := by
   refine F.c_apply_eq_zero_of_count_eq_zero ?_ x
-  rw [← Module.End.mul_apply, F.count_mul_c hm, LinearMap.sub_apply, Module.End.mul_apply, hu,
+  rw [← mul_apply_eq_comp, F.count_mul_c hm, LinearMap.sub_apply, mul_apply_eq_comp, hu,
     sub_self]
 
 /-- **A fermion moved by a hop is found where it was moved to**:
@@ -291,7 +287,7 @@ theorem c_c_apply_of_count (hm : Function.Injective m) (hu : F.count m u = u) (x
 theorem c_cdag_c_apply_of_count (hm : Function.Injective m) (hu : F.count m u = u)
     (x y z : X) :
     F.c (m z) (F.cdag (m y) (F.c (m x) u)) = if z = y then F.c (m x) u else 0 := by
-  rw [← Module.End.mul_apply, F.c_mul_cdag, LinearMap.sub_apply, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, F.c_mul_cdag, LinearMap.sub_apply, mul_apply_eq_comp,
     F.c_c_apply_of_count hm hu, map_zero, sub_zero]
   by_cases h : z = y
   · simp [h]

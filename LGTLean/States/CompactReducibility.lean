@@ -3,28 +3,20 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Projection
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Instances.Matrix
+import LGTLean.Rep.EntrywiseIntegral
 import LGTLean.States.UnitaryReducibility
 
 /-!
 # Haar averages and complete reducibility for compact groups
 
-The proofs of Propositions `prop:HBsturct` and `lem:WigEckClassA` of arXiv:1708.00362v2 quote
-complete reducibility for "a finite group or a compact Lie group" (line 446). For a finite group
-it is proved by averaging over the group; for a compact group the sum becomes the integral
-against the Haar measure of total mass one. This file provides that average for matrices.
+Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, use without proof that a finite dimensional
+projective representation of a finite or compact group is fully reducible (lines 481–486). For a
+finite group it is proved by averaging over the group; for a compact group the sum becomes the
+integral against the Haar measure of total mass one (`Matrix.entrywiseIntegral`,
+`LGTLean/Rep/EntrywiseIntegral.lean`). This file provides that average for matrices.
 
-* `Matrix.entrywiseIntegral μ F`: the integral of a matrix-valued function, entry by entry.
-  Linear maps commute with it (`Matrix.linearMap_entrywiseIntegral`); it is invariant under left
-  translation for a left-invariant measure (`Matrix.entrywiseIntegral_comp_mul_left`), and its
-  columns stay in a subspace that contains the columns of every `F g`
-  (`Matrix.entrywiseIntegral_mulVec_mem`).
 * `Matrix.conjAverage μ T T' P = ∫ T(g) P T'(g) dμ(g)`, with `T'(g)` the inverse of `T(g)`:
   it commutes with every `T(h)` (`Matrix.mul_conjAverage`) when conjugation by `T` is an action,
   which is the case for projective representations, since the multipliers cancel.
@@ -45,17 +37,17 @@ and moves there with the next QICLean pin, together with `LGTLean.States.Unitary
 and `LGTLean.States.CompleteReducibility`.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, line 446 (`G` finite or compact Lie),
-and the proofs of `prop:HBsturct` (lines 1940–1949) and `lem:WigEckClassA` (lines 2320–2336),
-which quote complete reducibility from the literature.
+and the proofs of `prop:HBsturct` (lines 1940–1949), where complete reducibility (stated without
+proof at lines 481–486) is used, and of `lem:WigEckClassA` (lines 2320–2336), where the
+decomposition of a tensor product is used.
 
 ## Main results
 
-* `Matrix.linearMap_entrywiseIntegral`, `Matrix.mul_entrywiseIntegral`,
-  `Matrix.entrywiseIntegral_mul`, `Matrix.entrywiseIntegral_mulVec_apply`,
-  `Matrix.entrywiseIntegral_mulVec_mem`,
-  `Matrix.entrywiseIntegral_mulVec_eq` — the entrywise integral.
 * `Matrix.mul_conjAverage`, `Matrix.conjAverage_mulVec_mem`, `Matrix.conjAverage_mulVec_of_mem`
   — the averaged conjugation.
+* `Matrix.exists_averaged_projection` — the average of a projection onto an invariant subspace,
+  for a continuous action by conjugation; used here and for projective representations in
+  `LGTLean.States.TensorProductIrreducibles`.
 * `Matrix.exists_isCompl_of_continuous`, `Matrix.hasInvariantComplements_of_continuous` —
   complete reducibility for a compact group.
 -/
@@ -63,122 +55,6 @@ which quote complete reducibility from the literature.
 open MeasureTheory Module
 
 namespace Matrix
-
-section Integral
-
-variable {G : Type*} [MeasurableSpace G] {ι κ ι' κ' : Type*}
-
-/-- The integral `∫ F(g) dμ(g)` of a matrix-valued function, taken entry by entry. Source:
-arXiv:1708.00362v2, line 446, where `G` may be a compact Lie group, so that averages over `G` are
-Haar integrals. -/
-noncomputable def entrywiseIntegral (μ : Measure G) (F : G → Matrix ι κ ℂ) : Matrix ι κ ℂ :=
-  of fun i j ↦ ∫ g, F g i j ∂μ
-
-/-- The entries of `entrywiseIntegral μ F` are the integrals of the entries of `F`. -/
-theorem entrywiseIntegral_apply (μ : Measure G) (F : G → Matrix ι κ ℂ) (i : ι) (j : κ) :
-    entrywiseIntegral μ F i j = ∫ g, F g i j ∂μ :=
-  rfl
-
-/-- **Left invariance of the entrywise integral.** For a left-invariant measure,
-`∫ F(hg) dμ(g) = ∫ F(g) dμ(g)`. -/
-theorem entrywiseIntegral_comp_mul_left [Group G] [MeasurableMul G] {μ : Measure G}
-    [μ.IsMulLeftInvariant] (F : G → Matrix ι κ ℂ) (h : G) :
-    entrywiseIntegral μ (fun g ↦ F (h * g)) = entrywiseIntegral μ F := by
-  ext i j
-  exact integral_mul_left_eq_self (fun g ↦ F g i j) h
-
-variable [TopologicalSpace G] [OpensMeasurableSpace G] [CompactSpace G] {μ : Measure G}
-  [IsFiniteMeasure μ]
-
-/-- The entries of a continuous matrix-valued function on a compact space are integrable for a
-finite measure. -/
-theorem integrable_entry_of_continuous {F : G → Matrix ι κ ℂ} (hF : Continuous F) (i : ι)
-    (j : κ) : Integrable (fun g ↦ F g i j) μ :=
-  (hF.matrix_elem i j).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
-/-- **Linear functionals commute with the entrywise integral** of a continuous function on a
-compact space: `Ψ (∫ F) = ∫ Ψ (F g)`. -/
-theorem linearMap_entrywiseIntegral [Finite ι] [Finite κ] {F : G → Matrix ι κ ℂ}
-    (hF : Continuous F) (Ψ : Matrix ι κ ℂ →ₗ[ℂ] ℂ) :
-    Ψ (entrywiseIntegral μ F) = ∫ g, Ψ (F g) ∂μ := by
-  classical
-  cases nonempty_fintype ι
-  cases nonempty_fintype κ
-  have hΨ : ∀ M : Matrix ι κ ℂ, Ψ M = ∑ i, ∑ j, M i j * Ψ (single i j 1) := fun M ↦ by
-    have hM : M = ∑ i, ∑ j, M i j • single i j (1 : ℂ) := by
-      simp only [smul_single, smul_eq_mul, mul_one]
-      exact matrix_eq_sum_single M
-    calc Ψ M = Ψ (∑ i, ∑ j, M i j • single i j (1 : ℂ)) := congrArg Ψ hM
-      _ = _ := by simp only [map_sum, map_smul, smul_eq_mul]
-  obtain ⟨c, hc⟩ : ∃ c : ι → κ → ℂ, ∀ M : Matrix ι κ ℂ, Ψ M = ∑ i, ∑ j, M i j * c i j :=
-    ⟨fun i j ↦ Ψ (single i j 1), hΨ⟩
-  simp_rw [hc]
-  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-    (integrable_entry_of_continuous hF i j).mul_const _]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [integral_finsetSum _ fun j _ ↦ (integrable_entry_of_continuous hF i j).mul_const _]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [integral_mul_const, entrywiseIntegral_apply]
-
-/-- Left multiplication commutes with the entrywise integral: `A ∫ F = ∫ A F(g)`. -/
-theorem mul_entrywiseIntegral [Fintype ι] [Finite κ] [Finite ι'] {F : G → Matrix ι κ ℂ}
-    (hF : Continuous F) (A : Matrix ι' ι ℂ) :
-    A * entrywiseIntegral μ F = entrywiseIntegral μ fun g ↦ A * F g := by
-  ext a j
-  let Ψ : Matrix ι κ ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ (A * M) a j
-      map_add' := fun M N ↦ by simp [Matrix.mul_add]
-      map_smul' := fun c M ↦ by simp }
-  exact linearMap_entrywiseIntegral hF Ψ
-
-/-- Right multiplication commutes with the entrywise integral: `(∫ F) B = ∫ F(g) B`. -/
-theorem entrywiseIntegral_mul [Finite ι] [Fintype κ] [Finite κ'] {F : G → Matrix ι κ ℂ}
-    (hF : Continuous F) (B : Matrix κ κ' ℂ) :
-    entrywiseIntegral μ F * B = entrywiseIntegral μ fun g ↦ F g * B := by
-  ext i b
-  let Ψ : Matrix ι κ ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ (M * B) i b
-      map_add' := fun M N ↦ by simp [Matrix.add_mul]
-      map_smul' := fun c M ↦ by simp }
-  exact linearMap_entrywiseIntegral hF Ψ
-
-/-- **The columns of the integral stay in a subspace.** If `F(g) v ∈ S` for every `g`, then
-`(∫ F) v ∈ S`: every linear functional vanishing on `S` vanishes on the integral. -/
-theorem entrywiseIntegral_mulVec_mem [Finite ι] [Fintype κ] {F : G → Matrix ι κ ℂ}
-    (hF : Continuous F) {v : κ → ℂ} {S : Submodule ℂ (ι → ℂ)} (h : ∀ g, F g *ᵥ v ∈ S) :
-    entrywiseIntegral μ F *ᵥ v ∈ S := by
-  rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
-  intro φ hφ
-  let Ψ : Matrix ι κ ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ φ (M *ᵥ v)
-      map_add' := fun M N ↦ by simp [add_mulVec]
-      map_smul' := fun c M ↦ by simp [smul_mulVec] }
-  change Ψ (entrywiseIntegral μ F) = 0
-  rw [linearMap_entrywiseIntegral hF Ψ]
-  have h0 : ∀ g, Ψ (F g) = 0 := fun g ↦ (Submodule.mem_dualAnnihilator φ).1 hφ _ (h g)
-  simp only [h0, integral_zero]
-
-/-- **The columns of the integral are the integrals of the columns:**
-`((∫ F) v)_i = ∫ (F(g) v)_i`. -/
-theorem entrywiseIntegral_mulVec_apply [Finite ι] [Fintype κ] {F : G → Matrix ι κ ℂ}
-    (hF : Continuous F) (v : κ → ℂ) (i : ι) :
-    (entrywiseIntegral μ F *ᵥ v) i = ∫ g, (F g *ᵥ v) i ∂μ := by
-  let Ψ : Matrix ι κ ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun M ↦ (M *ᵥ v) i
-      map_add' := fun M N ↦ by simp [add_mulVec]
-      map_smul' := fun c M ↦ by simp [smul_mulVec] }
-  exact linearMap_entrywiseIntegral hF Ψ
-
-/-- **The integral of a constant column.** For a probability measure, if `F(g) v = w` for every
-`g`, then `(∫ F) v = w`. -/
-theorem entrywiseIntegral_mulVec_eq [Finite ι] [Fintype κ] [IsProbabilityMeasure μ]
-    {F : G → Matrix ι κ ℂ} (hF : Continuous F) {v : κ → ℂ} {w : ι → ℂ}
-    (h : ∀ g, F g *ᵥ v = w) :
-    entrywiseIntegral μ F *ᵥ v = w := by
-  funext i
-  simp [entrywiseIntegral_mulVec_apply hF, h]
-
-end Integral
 
 section Conjugation
 
@@ -250,6 +126,43 @@ namespace Matrix
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- **Averaging a projection over a compact group.** Let conjugation by matrices `T(g)`, with
+inverses `T'(g)`, be a continuous action of a compact group, as for a projective representation.
+Let `P` be a projection onto a subspace `S` invariant under `T` and `T'`, and `S ≤ V` with `V`
+invariant under `T'`. The Haar average `Q = ∫ T(g) P T'(g) dg` is a projection onto `S` that
+commutes with `T`, and it commutes on `V` with every matrix that preserves `V` and commutes on `V`
+with `T` and `P`. -/
+theorem exists_averaged_projection {T T' : G → Matrix ι ι ℂ} {P : Matrix ι ι ℂ}
+    (hc : Continuous fun g ↦ T g * P * T' g)
+    (hmul : ∀ g h, T (g * h) * P * T' (g * h) = T g * (T h * P * T' h) * T' g)
+    (hTT : ∀ g, T g * T' g = 1) {S V : Submodule ℂ (ι → ℂ)} (hS : ∀ g, ∀ v ∈ S, T g *ᵥ v ∈ S)
+    (hS' : ∀ g, ∀ v ∈ S, T' g *ᵥ v ∈ S) (hV' : ∀ g, ∀ v ∈ V, T' g *ᵥ v ∈ V) (hSV : S ≤ V)
+    (hP : ∀ v, P *ᵥ v ∈ S) (hP1 : ∀ v ∈ S, P *ᵥ v = v) :
+    ∃ Q : Matrix ι ι ℂ, (∀ v, Q *ᵥ v ∈ S) ∧ (∀ v ∈ S, Q *ᵥ v = v) ∧
+      (∀ g v, T g *ᵥ (Q *ᵥ v) = Q *ᵥ (T g *ᵥ v)) ∧
+      ∀ A : Matrix ι ι ℂ, (∀ v ∈ V, A *ᵥ v ∈ V) →
+        (∀ g, ∀ v ∈ V, A *ᵥ (T g *ᵥ v) = T g *ᵥ (A *ᵥ v)) →
+        (∀ v ∈ V, A *ᵥ (P *ᵥ v) = P *ᵥ (A *ᵥ v)) → ∀ v ∈ V, A *ᵥ (Q *ᵥ v) = Q *ᵥ (A *ᵥ v) := by
+  borelize G
+  obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
+  have hTT' : ∀ g, T' g * T g = 1 := fun g ↦ mul_eq_one_comm.1 (hTT g)
+  refine ⟨conjAverage μ T T' P, conjAverage_mulVec_mem hc hS hP, fun v hv ↦ ?_, fun g v ↦ ?_,
+    fun A hA hAT hAP v hv ↦ ?_⟩
+  · rw [conjAverage_mulVec_of_mem hc hS' hTT (c := 1) (fun v hv ↦ by rw [hP1 v hv, one_smul]) hv,
+      one_smul]
+  · rw [mulVec_mulVec, mulVec_mulVec, mul_conjAverage hc hmul g (hTT' g)]
+  · have hAT' : ∀ g, A *ᵥ (T' g *ᵥ v) = T' g *ᵥ (A *ᵥ v) := fun g ↦ by
+      have h1 : ∀ w, T g *ᵥ (T' g *ᵥ w) = w := fun w ↦ by rw [mulVec_mulVec, hTT, one_mulVec]
+      have h2 : ∀ w, T' g *ᵥ (T g *ᵥ w) = w := fun w ↦ by rw [mulVec_mulVec, hTT', one_mulVec]
+      rw [← h2 (A *ᵥ _), ← hAT g _ (hV' g v hv), h1]
+    funext i
+    rw [conjAverage, mulVec_mulVec, mul_entrywiseIntegral hc,
+      entrywiseIntegral_mulVec_apply (continuous_const.matrix_mul hc),
+      entrywiseIntegral_mulVec_apply hc]
+    refine congrArg _ (funext fun g ↦ congrFun ?_ i)
+    simp only [← mulVec_mulVec]
+    rw [hAT g _ (hSV (hP _)), hAP _ (hV' g v hv), hAT' g]
+
 /-- **Complete reducibility for a compact group.** Let `ρ` be a continuous representation of a
 compact group by complex matrices. Every invariant subspace `S` has an invariant complement: the
 kernel of the Haar average `∫ ρ(g) P ρ(g)⁻¹ dg` of a projection `P` onto `S`, which commutes with
@@ -259,40 +172,19 @@ the representations are finite dimensional, line 463), as used in the proofs of
 theorem exists_isCompl_of_continuous (ρ : G →* Matrix ι ι ℂ) (hρ : Continuous ρ)
     (S : Submodule ℂ (ι → ℂ)) (hS : ∀ g, ∀ v ∈ S, ρ g *ᵥ v ∈ S) :
     ∃ C : Submodule ℂ (ι → ℂ), (∀ g, ∀ v ∈ C, ρ g *ᵥ v ∈ C) ∧ IsCompl S C := by
-  borelize G
-  obtain ⟨μ, _, _⟩ := MeasureTheory.exists_isProbabilityMeasure_isMulLeftInvariant (G := G)
   obtain ⟨S', hS'⟩ := Submodule.exists_isCompl S
-  let P : Matrix ι ι ℂ := LinearMap.toMatrix' (S.projection S' hS')
-  have hP : ∀ v, P *ᵥ v ∈ S := fun v ↦ by
-    rw [LinearMap.toMatrix'_mulVec]
-    exact Submodule.projection_apply_mem hS' v
-  have hP1 : ∀ v ∈ S, P *ᵥ v = (1 : ℂ) • v := fun v hv ↦ by
-    rw [LinearMap.toMatrix'_mulVec, one_smul]
-    exact Submodule.projection_apply_left hS' ⟨v, hv⟩
-  have hc : Continuous fun g ↦ ρ g * P * ρ g⁻¹ :=
-    (hρ.matrix_mul continuous_const).matrix_mul (hρ.comp continuous_inv)
-  have hmul : ∀ g h, ρ (g * h) * P * ρ (g * h)⁻¹ = ρ g * (ρ h * P * ρ h⁻¹) * ρ g⁻¹ :=
-    fun g h ↦ by rw [_root_.mul_inv_rev, map_mul, map_mul]; simp only [Matrix.mul_assoc]
-  let Q := conjAverage μ (fun g ↦ ρ g) (fun g ↦ ρ g⁻¹) P
-  have hQS : ∀ v, Q *ᵥ v ∈ S := conjAverage_mulVec_mem hc hS hP
-  have hQ1 : ∀ v ∈ S, Q *ᵥ v = v := fun v hv ↦ by
-    rw [conjAverage_mulVec_of_mem hc (fun g ↦ hS g⁻¹) (fun g ↦ by rw [← map_mul, mul_inv_cancel,
-      map_one]) hP1 hv, one_smul]
-  have hcomm : ∀ g, ρ g * Q = Q * ρ g := fun g ↦
-    mul_conjAverage hc hmul g (by rw [← map_mul, inv_mul_cancel, map_one])
-  refine ⟨LinearMap.ker (toLin' Q), fun g v hv ↦ ?_, ⟨?_, ?_⟩⟩
-  · rw [LinearMap.mem_ker, toLin'_apply] at hv ⊢
-    rw [mulVec_mulVec, ← hcomm g, ← mulVec_mulVec, hv, mulVec_zero]
-  · rw [Submodule.disjoint_def]
-    intro v hvS hvC
-    rw [LinearMap.mem_ker, toLin'_apply] at hvC
-    rw [← hQ1 v hvS, hvC]
-  · rw [codisjoint_iff_le_sup]
-    intro v _
-    have hv : v = Q *ᵥ v + (v - Q *ᵥ v) := by abel
-    rw [hv]
-    refine Submodule.add_mem_sup (hQS v) ?_
-    rw [LinearMap.mem_ker, toLin'_apply, mulVec_sub, hQ1 _ (hQS v), sub_self]
+  obtain ⟨Q, hQ, hQ1, hcomm, -⟩ := exists_averaged_projection (T := ρ) (T' := fun g ↦ ρ g⁻¹)
+    (P := LinearMap.toMatrix' (S.projection S' hS'))
+    ((hρ.matrix_mul continuous_const).matrix_mul (hρ.comp continuous_inv))
+    (fun g h ↦ by rw [_root_.mul_inv_rev, map_mul, map_mul]; simp only [Matrix.mul_assoc])
+    (fun g ↦ by rw [← map_mul, mul_inv_cancel, map_one]) hS (fun g ↦ hS g⁻¹) (fun g ↦ hS g⁻¹)
+    le_rfl
+    (fun v ↦ by rw [LinearMap.toMatrix'_mulVec]; exact Submodule.projection_apply_mem hS' v)
+    fun v hv ↦ by
+      rw [LinearMap.toMatrix'_mulVec]; exact Submodule.projection_apply_left hS' ⟨v, hv⟩
+  refine ⟨LinearMap.ker Q.mulVecLin, fun g v hv ↦ ?_, (LinearMap.IsProj.mk hQ hQ1).isCompl⟩
+  rw [LinearMap.mem_ker, mulVecLin_apply] at hv ⊢
+  rw [← hcomm, hv, mulVec_zero]
 
 /-- **Complete reducibility for a compact group**, in the form `Matrix.HasInvariantComplements`
 used by the decompositions of `LGTLean.States.CompleteReducibility`. Source: arXiv:1708.00362v2,

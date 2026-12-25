@@ -63,9 +63,9 @@ variable (𝕜 X) in
 def diagHom : (X → 𝕜) →* Module.End 𝕜 (X →₀ 𝕜) where
   toFun := diagEnd
   map_one' := Finsupp.lhom_ext fun x c ↦ by
-    simp only [diagEnd_single, Pi.one_apply, one_mul, Module.End.one_apply]
+    simp only [diagEnd_single, Pi.one_apply, one_mul, one_apply_eq_self]
   map_mul' f g := Finsupp.lhom_ext fun x c ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, Pi.mul_apply, mul_assoc]
+    simp only [mul_apply_eq_comp, diagEnd_single, Pi.mul_apply, mul_assoc]
 
 @[simp]
 theorem diagHom_apply (f : X → 𝕜) : diagHom 𝕜 X f = diagEnd f :=
@@ -101,18 +101,18 @@ theorem shiftEnd_single (σ : X → X) (x : X) (c : 𝕜) :
 
 theorem shiftEnd_mul (σ τ : X → X) : shiftEnd 𝕜 σ * shiftEnd 𝕜 τ = shiftEnd 𝕜 (σ ∘ τ) :=
   Finsupp.lhom_ext fun x c ↦ by
-    simp only [Module.End.mul_apply, shiftEnd_single, Function.comp_apply]
+    simp only [mul_apply_eq_comp, shiftEnd_single, Function.comp_apply]
 
 @[simp]
 theorem shiftEnd_id : shiftEnd 𝕜 (id : X → X) = 1 :=
-  Finsupp.lhom_ext fun x c ↦ by simp only [shiftEnd_single, id, Module.End.one_apply]
+  Finsupp.lhom_ext fun x c ↦ by simp only [shiftEnd_single, id, one_apply_eq_self]
 
 /-- A diagonal operator after a shift is the shift after the diagonal operator of the function
 read at the shifted basis state. -/
 theorem diagEnd_mul_shiftEnd (f : X → 𝕜) (σ : X → X) :
     diagEnd f * shiftEnd 𝕜 σ = shiftEnd 𝕜 σ * diagEnd (f ∘ σ) :=
   Finsupp.lhom_ext fun x c ↦ by
-    simp only [Module.End.mul_apply, shiftEnd_single, diagEnd_single, Function.comp_apply]
+    simp only [mul_apply_eq_comp, shiftEnd_single, diagEnd_single, Function.comp_apply]
 
 end LGT
 

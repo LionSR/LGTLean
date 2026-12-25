@@ -8,7 +8,7 @@
 
 \title{Effective Gauge Invariance from a Gauss-Law Penalty: the Second-Order Term}
 \author{}
-\date{2026-12-15}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -37,35 +37,46 @@ eigenspace $\lambda c$ of $H_G$, $PVP=0$, the second-order term
 $-PV(H_G-E_0)^{-1}VP$ equals $-(\lambda c)^{-1}PV^2P$ exactly, and of the
 products $V_kV_l$ only those with $\delta_k+\delta_l=0$ survive the projection.
 The claim that this term governs the low-energy spectrum up to higher orders
-in $1/\lambda$ (the Schrieffer--Wolff expansion) is formalized in both directions,
-with multiplicities and explicit errors: on a finite-dimensional space, for symmetric $G_{\mathbf n}$
-with $\sum_{\mathbf n}\lVert G_{\mathbf n}x\rVert^2\ge g\lVert x\rVert^2$ off the
-gauge-invariant subspace (so that $H_G\ge\lambda g$ there; $g=1$ for commuting
-$G_{\mathbf n}$ with integer eigenvalues), a symmetric $V$ with $\lVert V\rVert\le v$
-and $4v\le\lambda g$, every eigenvalue $e$ of $H_G+V$ with $2|e|\le\lambda g$
-lies within $8v^3/(\lambda g)^2$ of an eigenvalue of $-(\lambda c)^{-1}PV^2P$ on
-the gauge-invariant subspace, and $P\psi$ solves the second-order eigenvalue
-equation up to $8v^3/(\lambda g)^2\,\lVert P\psi\rVert$. The proof is the
-Feshbach--Schur argument (Bravyi, DiVincenzo and Loss, Ann.\ Phys.\ 326 (2011)
-2793, arXiv:1105.0675). Conversely, with $H_0\ge\Delta$ on $K^\perp$,
-$K=\ker H_0$ of dimension $m$ in a space of dimension $n$ and both spectra
-sorted decreasingly, the $(n-m+j)$-th eigenvalue of $H_0+V$ is within
-$2v^3/\Delta^2$ of the $j$-th eigenvalue of $-PVRVP$ on $K$, the other $n-m$
-eigenvalues of $H_0+V$ are at least $\Delta-v$, so exactly $m$ eigenvalues,
-counted with multiplicity, lie in $[-\Delta/2,\Delta/2]$, and every eigenvalue
-of the effective Hamiltonian is within $2v^3/\Delta^2$ of one of them. The proof
-is variational (Courant--Fischer): completing the square gives
+in $1/\lambda$ is formalized in both directions, with multiplicities and explicit
+errors: for symmetric $G_{\mathbf n}$ with
+$\sum_{\mathbf n}\lVert G_{\mathbf n}x\rVert^2\ge g\lVert x\rVert^2$ off the
+gauge-invariant subspace $K$ (so that $H_G\ge\lambda g$ there; $g=1$ for commuting
+$G_{\mathbf n}$ with integer eigenvalues) and a symmetric $V$ with
+$\lVert V\rVert\le v$ and $4v\le\lambda g$, the levels of $H_G+V$ below $\dim K$
+are within $2v^3/(\lambda g)^2$ of those of $-(\lambda c)^{-1}PV^2P$ on $K$. The
+$k$-th level is the min--max value
+$\inf_{\dim W>k}\sup_{x\in W,\lVert x\rVert=1}\langle x,Hx\rangle$, and no dimension
+is assumed finite. On a finite-dimensional space the levels are the sorted
+eigenvalues, and the statement becomes: with $H_0\ge\Delta$ on $K^\perp$,
+$K=\ker H_0$ of dimension $m$ in a space of dimension $n$ and both spectra sorted
+decreasingly, the $(n-m+j)$-th eigenvalue of $H_0+V$ is within $2v^3/\Delta^2$ of
+the $j$-th eigenvalue of $-PVRVP$ on $K$, and the other $n-m$ eigenvalues are at
+least $\Delta-v$; so exactly $m$ eigenvalues, counted with multiplicity, lie in
+$[-\Delta/2,\Delta/2]$, each within $2v^3/\Delta^2$ of an eigenvalue of the effective
+Hamiltonian, and conversely. In any dimension, if $\psi$ is an eigenvector with
+eigenvalue $z$, $2|z|\le\lambda g$, then $P\psi$ solves the second-order eigenvalue
+equation up to $4v^3/(\lambda g)^2\,\lVert P\psi\rVert$.
+
+The proof is variational, a Feshbach--Schur (Schur complement) argument: completing
+the square gives
 $\langle\varphi+\chi,H(\varphi+\chi)\rangle=\langle\varphi,H_{\mathrm{eff}}\varphi\rangle
 +\langle\chi+RV\varphi,H_0(\chi+RV\varphi)\rangle+\langle\chi,V\chi\rangle$
-for $\varphi\in K$; the trial space $(1-RV)W$, $W\subseteq K$, bounds the
-eigenvalues of $H$ from above and $W\oplus K^\perp$ from below.
+for $\varphi\in K$, $\chi\in K^\perp$; the vectors $(1-RV)\varphi$ bound the levels of
+$H$ from above, and minimizing over $\chi$ bounds them from below. It is not the
+Schrieffer--Wolff rotation of Bravyi, DiVincenzo and Loss (Ann.\ Phys.\ 326 (2011)
+2793, arXiv:1105.0675), who compare the two methods in lines 232--305 and whose
+effective Hamiltonian agrees with $-PVRVP$ at second order (their \texttt{H1},
+line 1003, with $PVP=0$). The bounds are not in their paper.
 
 The bosonic proposal is covered on the sector of $N$ atoms, where the
 operators are the compressions of those on the Fock space: there
 $\lVert a_p^\dagger a_q\rVert\le(N+1)/2$ for $p\ne q$, the sum Gauss law with
 integer charges $\Delta_{\mathbf n}$ has $g=1$, and for hops of unit amplitude
 closed under reversal, $|\kappa|$ of them, and $2|\kappa|(N+1)\le\lambda$, the
-bounds above hold with $v=|\kappa|(N+1)/2$ and $c=2$. With hop amplitudes
+bounds above hold with $v=|\kappa|(N+1)/2$ and $c=2$. More generally the hops may
+have complex amplitudes $t_k$, conjugate under reversal, with
+$w=\sum_k|t_k|$ in place of the number $|\kappa|$ of hops, or of
+$|\kappa_0||\kappa|$ below. With hop amplitudes
 $\kappa_0/N_0$ and $N+1\le CN_0$ they hold in both directions with
 $v=|\kappa_0||\kappa|C/2$, uniformly in $N_0$ (but not in the number of links,
 since $N\approx|E|N_0$ forces $C\gtrsim|E|$).
@@ -185,14 +196,94 @@ For eigenvalues at most $E$, $\delta\sim\sqrt{N_0}$ and fixed $\lambda$, $g$,
 $E$ and lattice, the error from the atomic Hamiltonian to compact QED is
 $O(v^3/\lambda^2+v^2(E+g)/\lambda^2+N_0^{-1/2})$.
 
-What remains is a scope restriction. The chain from $H_G+g\sum_e\delta_e^2+V$
+The bounds so far contain the norm $v$ of the whole perturbation, so at fixed
+$\lambda$ they hold only up to a finite size. The following ones are local. Let
+$h_{\mathbf n}$ be commuting self-adjoint operators on a finite-dimensional
+space with eigenvalues in $\{0,1,2,\dots\}$ (here $G_{\mathbf n}^2$),
+$N=\sum_{\mathbf n}h_{\mathbf n}$, $K=\bigcap\ker h_{\mathbf n}$, and
+$V=\sum_{k\in\kappa}V_k$ self-adjoint, $\lVert V_k\rVert\le J$, such that $V_k$
+commutes with $h_{\mathbf n}$ for $\mathbf n\notin Y_k$, and that all but at most
+$z$ of the indices $l$ have $Y_l$ disjoint from $Y_k$ and $V_l$ commuting with
+$V_k$. The averages over the period of $e^{itN}$,
+\[
+\mathcal D(X)=\frac1{2\pi}\int_0^{2\pi}e^{itN}Xe^{-itN}\,dt,\qquad
+\mathcal S(X)=\frac i{2\pi}\int_0^{2\pi}(t-\pi)\,e^{itN}Xe^{-itN}\,dt,
+\]
+satisfy $[\mathcal S(X),N]=\mathcal D(X)-X$, $\lVert\mathcal S(X)\rVert\le\frac\pi2\lVert X\rVert$,
+and applied to $V_k$ they involve only the $h_{\mathbf n}$ with
+$\mathbf n\in Y_k$. With $S=\lambda^{-1}\mathcal S(V)$,
+$B=\frac12[S,V+\mathcal D(V)]$, $S_2=\lambda^{-1}\mathcal S(B)$,
+$T_2=\mathcal D(B)$ and $U=e^{S_2}e^S$, Lagrange's remainder of
+$e^SXe^{-S}$ and a count of the terms that do not commute give, for
+$zJ\le\lambda$,
+\[
+\lVert U(\lambda N+V)U^*-(\lambda N+\mathcal D(V)+T_2)\rVert\le
+300\,|\kappa|\,\frac{z^2J^3}{\lambda^2},
+\]
+where $T=\mathcal D(V)+T_2$ commutes with $N$ and, if $PVP=0$, equals $-PVRVP$ on
+$K$. For the penalty this is $-(\lambda c)^{-1}PV^2P$. The error for each term
+does not depend on the size of the lattice.
+
+By Weyl's inequality the sorted eigenvalues of $H=\lambda N+V$ and of
+$\lambda N+T$ agree within $\varepsilon=300|\kappa|z^2J^3/\lambda^2$. It follows,
+for every size, that each eigenvalue of $T|_K$ is within $\varepsilon$ of one of
+$H$, and that the $j$-th lowest eigenvalue of $H$ is at most the $j$-th lowest of
+$T|_K$ plus $\varepsilon$; in particular the ground energy per hop is at most the
+effective one plus $300z^2J^3/\lambda^2$. The equality of the two ground energies
+within $\varepsilon$ needs the ground state of $\lambda N+T$ to lie in $K$. Let every
+$V_k$ map $\ker h_{\mathbf n}$ into its orthogonal complement for
+$\mathbf n\in Y_k\ne\emptyset$, as the hops do. Then this is proved in two cases.
+\begin{itemize}
+\item If $zJ+\pi|\kappa|zJ^2/\lambda\le\lambda$, which limits the number of terms
+to order $\lambda^2/J^2$.
+\item For every size, if $zJ+2\pi z^2J^2/\lambda\le\lambda$ (for instance
+$4zJ\le\lambda$), the sum of the $V_k$ near any set of vertices is self-adjoint,
+and violations can be repaired:
+there are commuting self-adjoint charges $q_{\mathbf n}$, commuting with all
+$h_{\mathbf m}$, with $V_k$ for $\mathbf n\notin Y_k$, and vanishing on
+$\ker h_{\mathbf n}$, such that every common eigenvector $x\ne0$ of the charges is
+taken to $K$ by an isometry that commutes with all $V_k$ and with every
+$h_{\mathbf n}$ with $h_{\mathbf n}x=0$. The proof bounds the part of $T$ that sees
+a violation by $\langle x,Nx\rangle$, and the rest is decreased by the repair up to
+the second-order energy of the terms near the violation, which is not positive.
+\end{itemize}
+Repair holds for a $\mathbb Z_m$ Gauss law with unitary hops: on
+$\ell^2(E\to\mathbb Z_m)$, for hops $|n+e_p-e_q\rangle\langle n|$ closed under
+reversal with amplitudes at most $J$, at most $r$ of them ending at each vertex,
+$8rJ\le\lambda$, and the penalty $\lambda\sum_{\mathbf n}(1-P_{\mathbf n})$,
+$P_{\mathbf n}$ the projection onto the configurations with charge
+$\Delta_{\mathbf n}$, the isometry is the translation by the difference of two
+configurations, and the ground energy is that of $-(2\lambda)^{-1}PV^2P$ on the
+gauge-invariant subspace up to $1200r^2|\kappa|J^3/\lambda^2$. For bosonic hops
+with at most $M$ atoms on every link, $\lVert a_p^\dagger a_q\rVert\le M+1$ and
+$z=4r$; with amplitudes $\kappa_0/N_0$, $M+1\le CN_0$ and
+$4r|\kappa_0|C\le\lambda$ the error of the unitary equivalence is
+$4800r^2|\kappa|(|\kappa_0|C)^3/\lambda^2$. Translations do not commute with these
+hops, so for the bosonic model the equality of the ground energies is proved only
+under the condition on the number of terms.
+
+The method is that of the local Schrieffer--Wolff transformation of Bravyi,
+DiVincenzo and Loss (arXiv:1105.0675, lines 1799--2145), but their theorems do not
+apply. There $H_0$ is a sum of terms on single spins; Gauss generators overlap on
+the links. The integer spectrum of $N$ replaces the single-spin gap in the
+commutator equation, and the repair replaces the annihilation of excitations spin
+by spin in their Lemma \texttt{lemma:new} (line 1558), which has no such
+hypothesis. Their Theorem \texttt{thm:local} (line 1938) compares ground-state
+energies, at every order; here the unitary equivalence and the sorted eigenvalues
+are compared as well, at second order only.
+
+What remains is a scope restriction. The uniform bounds hold for
+finite-dimensional link spaces, without the electric energy, and leave open
+whether the ground state of $\lambda N+T$ is gauge invariant for the bosonic model
+at every size. The chain from $H_G+g\sum_e\delta_e^2+V$
 to $H_{\mathrm{rot}}$ holds on the sector of $N+1\le CN_0$ atoms, for the
 eigenvalues of $H_{\mathrm{at}}$ with $2(\mu_j+v)\le\lambda$ (energies small
 compared with the penalty). The window $|\delta_e|\le\delta$ is a sharp
 form of the source's ``expectation value, as well as the uncertainty of $\delta$
 much smaller than $N_0$''; the comparison of the untruncated effective theories
 needs $g>0$ and is useful only for eigenvalues small compared with $g\delta^2$.
-The constants grow with the number of links. The canonical transformation
+The constants of this chain grow with the number of links. The canonical
+transformation
 \texttt{eq:cantrans} is formalized as an exact relabelling of the flux basis, on
 lattices with a proper two-colouring of the vertices (on the $L\times L$ torus
 only for even $L$).
@@ -201,39 +292,37 @@ The loop method (lines 2367--2379) is treated in the same way, at fourth
 order. The parity argument that the perturbative series of the ancilla hopping
 contains only even orders is formalized exactly, as $P_0X_1\cdots X_kP_0=0$ for
 a product with an odd number of hops. The fourth order is formalized in both
-directions, with multiplicities. With $R$ the reduced resolvent ($Rx\in K^\perp$,
-$H_0Rx=x-Px$), $\lVert V\rVert\le v$, $4v\le\Delta$, $PVP=0$ and
-$PVRVRVP=0$, every eigenvalue $e$ of $H_0+V$ with $2|e|\le\Delta$ lies
-within $32v^5/\Delta^4$ of an eigenvalue on $K$ of
+directions, with multiplicities, and with a block-diagonal term. Let $R$ be the
+reduced resolvent ($Rx\in K^\perp$, $H_0Rx=x-Px$), $\lVert V\rVert\le v$,
+$4v\le\Delta$, $PVP=0$ and $PVRVRVP=0$, and
 \[
 H_{\mathrm{eff}}=-PVRVP-PVRVRVRVP
-+\tfrac12\bigl(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP\bigr),
++\tfrac12\bigl(PVR^2VP\cdot PVRVP+PVRVP\cdot PVR^2VP\bigr)
 \]
-the fourth-order Schrieffer--Wolff effective Hamiltonian with vanishing first
-and third orders (Bravyi, DiVincenzo and Loss). The proof compares the
-component of an eigenvector along $K^\perp$ with the Neumann series of
-$(H_0+QVQ-z)^{-1}$ truncated after three terms, replaces the energy-dependent
-term $-zPVR^2VP$ by $PVR^2VP\cdot PVRVP$ with the second-order bound, and
-shows that the dressed vector $(1+\tfrac12PVR^2VP)P\psi$ is an approximate
-eigenvector of $H_{\mathrm{eff}}$. Conversely, under the same hypotheses
+on $K$. The levels of $H_0+V$ below $\dim K$ lie within $14v^5/\Delta^4$ of those of
+$H_{\mathrm{eff}}$; no dimension is assumed finite. On a finite-dimensional space
 exactly $\dim K$ eigenvalues of $H_0+V$ lie in the window $2|e|\le\Delta$, and,
-sorted, the $k$-th of them lies within $20v^5/\Delta^4$ of the $k$-th
-eigenvalue of $H_{\mathrm{eff}}$ on $K$. The proof is variational: for
-$\varphi\in K$ and $\theta\in K^\perp$, with $\xi=RV\varphi$ and $\zeta=RV\xi$,
-completing the square twice gives
-\[
-\langle x,(H_0+V)x\rangle=\langle\varphi,(B+C)\varphi\rangle
-+\langle\theta,H_0\theta\rangle+\langle\zeta+\theta,V(\zeta+\theta)\rangle,
-\qquad x=\varphi-\xi+\zeta+\theta ,
-\]
-with $B=-PVRVP$ and $C=-PVRVRVRVP$, and the min--max principle is applied to
-the trial subspaces $(1-RV+RVRV)(1-\tfrac12PVR^2VP)W$ and
-$(1-\tfrac12PVR^2VP)W'\oplus K^\perp$, with $W$ and $W'$ spanned by
-eigenvectors of $H_{\mathrm{eff}}$. The two terms of order five in this
-estimate are $\langle\varphi,PVR^2VRVP\varphi\rangle$ and
-$\langle\varphi,PVRVRVRVRVP\varphi\rangle$; if $PVR^2VRVP=0$ and
-$PVRVRVRVRVP=0$, as when all odd orders vanish by a parity commuting with $R$,
-the error is $32v^6/\Delta^5$.
+sorted, the $k$-th of them lies within $14v^5/\Delta^4$ of the $k$-th eigenvalue of
+$H_{\mathrm{eff}}$. The two terms of order five in the error come from
+$PVR^2VRVP$ and $PVRVRVRVRVP$; if both vanish, as when all odd orders vanish by a
+parity commuting with $R$, the error is $32v^6/\Delta^5$. If $PVRVRVP\ne0$, it is
+added to $H_{\mathrm{eff}}$ and the error is $30v^5/\Delta^4$. A symmetric operator
+$D$ commuting with $H_0$ may be added to $H_0$ and to $H_{\mathrm{eff}}$
+(\texttt{zcr13\_loop\_electric\_term.tex}).
+
+The operator $H_{\mathrm{eff}}$ is the fourth-order Schrieffer--Wolff effective
+Hamiltonian of Bravyi, DiVincenzo and Loss, their \texttt{Heff4simple} (line 1061),
+which supposes that $H_0$ has a single eigenvalue on $K$, here $0$, specialized to
+$PVP=0$. The proof is not theirs, and they state no error bound at a fixed order for
+it. The proof is again the Feshbach--Schur one for quadratic forms. For the upper
+bound the energy of the trial vector $\varphi-RV\varphi+RVRV\varphi$,
+$\varphi\in K$, is computed exactly, and equals the energy of $H_{\mathrm{eff}}$ at
+$(1+\tfrac12PVR^2VP)\varphi$ up to the error. For the lower bound a vector $x$ with
+$Px=\varphi$ differs from the trial vector by a vector of $K^\perp$, which lowers the
+energy by at most the square of the residual over the gap; the part of the residual
+that is not small is $H_{\mathrm{eff}}-\lambda$ applied to
+$\varphi'=(1+\tfrac12PVR^2VP)\varphi$, $\lambda$ the level compared, and it is removed
+by passing to $(1-\eta(H_{\mathrm{eff}}-\lambda))\varphi'$ with a small $\eta>0$.
 
 The bound is instantiated for one ancilla on one plaquette, given by its
 hypotheses: orthogonal projections $p_x$ onto the ancilla at the vertex
@@ -249,17 +338,14 @@ H_{\mathrm{eff}}=-\frac{2\varepsilon^2}{\Delta}+\frac{2\varepsilon^4}{\Delta^3}
 \qquad U_\square=S^4|_K ,
 \]
 the plaquette interaction with the coefficient $-\varepsilon^4/\Delta^3$. For
-$\varepsilon\ne0$ and $8|\varepsilon|\le\Delta$, every eigenvalue $e$ of $H$
-with $2|e|\le\Delta$ is within $1024|\varepsilon|^5/\Delta^4$ of
-$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$
-for an eigenvalue $\nu$ of $U_\square+U_\square^\dagger$ on $K$, and within
-$64|\varepsilon|^3/\Delta^2$ of $-2\varepsilon^2/\Delta$. The parity also gives
+$8|\varepsilon|\le\Delta$, every eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is
+within $36\varepsilon^4/\Delta^3$ of $-2\varepsilon^2/\Delta$. The parity also gives
 $PVR^2VRVP=0$ and $PVRVRVRVRVP=0$, so the eigenvalues of $H$ in the window
 $2|e|\le\Delta$, exactly $\dim K$ of them, are with multiplicities within
 $2048\varepsilon^6/\Delta^5$ of the values
-$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$:
-sorted, the $k$-th lowest eigenvalue of $H$ is paired with the $k$-th largest
-eigenvalue $\nu$ of $U_\square+U_\square^\dagger$. The source prints no
+$-2\varepsilon^2/\Delta+2\varepsilon^4/\Delta^3-(\varepsilon^4/\Delta^3)\nu$,
+$\nu$ the eigenvalues of $U_\square+U_\square^\dagger$ on $K$: sorted, the $k$-th
+lowest eigenvalue of $H$ is paired with the $k$-th largest $\nu$. The source prints no
 coefficient; the coefficient and the constant are those of this model. The
 ancillas of the source are fermions of two species on the special vertices of
 a whole lattice (the caption of \texttt{loopfig}, lines 2403--2412, deferring
@@ -293,15 +379,15 @@ H_{\mathrm{eff}}=-\frac{2s}{\Delta}+\frac{2q}{\Delta^3}
 \]
 on $K$, the sum of the effective Hamiltonians of the single plaquettes. With
 $v=\sum_i|\varepsilon_i|$, $\|V\|\le2v$, and for $8v\le\Delta$ every
-eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is within $1024v^5/\Delta^4$ of
-$-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$ for an eigenvalue $\nu$ of
-$\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)$ on $K$, and
-within $64v^3/\Delta^2$ of $-2s/\Delta$. The parity of each ancilla commutes
+eigenvalue $e$ of $H$ with $2|e|\le\Delta$ is within $36v^4/\Delta^3$ of
+$-2s/\Delta$. The parity of each ancilla commutes
 with $R$, and in a word of five hops some ancilla hops an odd number of times,
 so both terms of order five vanish; the eigenvalues of $H$ in the window, with
 multiplicities, are within $2048v^6/\Delta^5$ of the values
 $-2s/\Delta+2q/\Delta^3-\nu/\Delta^3$, the $k$-th lowest paired with the
-$k$-th largest $\nu$. These bounds are global: the condition and the error
+$k$-th largest eigenvalue $\nu$ of
+$\sum_i\varepsilon_i^4(U_{\square_i}+U_{\square_i}^\dagger)$ on $K$. These bounds are
+global: the condition and the error
 grow with the number of plaquettes.
 
 Bounds uniform in the size of the lattice follow from a decomposition of $H$.
@@ -346,31 +432,33 @@ ancilla.
 space; \texttt{LGT.PenaltyPlaquette} instantiates them for bosons on the links
 of any lattice with the sum Gauss law. \texttt{LGT.ParityOrders} and
 \texttt{LGT.LoopMethod} give the vanishing of the odd orders.
-\texttt{LGT.Feshbach.norm\_fourthOrder\_sub\_smul\_le} and
-\texttt{LGT.Feshbach.exists\_hasEigenvalue\_fourthOrderOn} give the
-fourth-order bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
-$K^\perp$ and reduced resolvent $R$, under $PVP=0$ and $PVRVRVP=0$.
-\texttt{LGT.LoopMethodBound.Plaquette.fourthOrderOn\_eq} identifies the
-fourth-order term of one ancilla on one plaquette with the plaquette operator,
-and \texttt{LGT.LoopMethodBound.Plaquette.exists\_hasEigenvalue\_plaquette}
-and \texttt{LGT.LoopMethodBound.Plaquette.abs\_sub\_secondOrder\_le} give the
-bounds.
+\texttt{LGT.Feshbach.level} is the $k$-th min--max value of an operator on a space
+of any dimension (\texttt{Net/MinMax.lean}).
+\texttt{LGT.Feshbach.abs\_level\_sub\_level\_fourthOrder\_add\_le} and
+\texttt{LGT.Feshbach.abs\_level\_sub\_level\_fourthOrder\_add\_thirdOrder\_le} give
+the fourth-order bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and reduced resolvent $R$, with a term $D$ commuting with $H_0$
+(\texttt{Net/Feshbach/FourthOrder.lean}), and
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_fourthOrderOn},
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le} and
+\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le\_of\_fifth}
+the consequences for eigenvalues, with the errors $14v^5/\Delta^4$ and
+$32v^6/\Delta^5$ (\texttt{Net/Feshbach/FourthOrderEigenvalues.lean}).
+\texttt{LGT.Feshbach.norm\_selfEnergy\_le},
+\texttt{LGT.Feshbach.level\_le\_of\_level\_selfEnergy\_lt} and
+\texttt{LGT.Feshbach.level\_selfEnergy\_le} compare the spectrum with that of the
+energy-dependent effective Hamiltonian at every order
+(\texttt{Net/Feshbach/SelfEnergy.lean}).
 \texttt{LGT.LoopMethodLattice.Lattice.fourthOrderOn\_eq} gives the
 fourth-order term of one ancilla on each of several plaquettes, the sum of the
-plaquette operators with the cross terms cancelled, and
-\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette} and
+plaquette operators with the cross terms cancelled, on a Hilbert space of any
+dimension (\texttt{Examples/LoopMethodEffective.lean}), and
+\texttt{LGT.LoopMethodLattice.Lattice.exists\_hasEigenvalue\_plaquette},
+\texttt{LGT.LoopMethodLattice.Lattice.abs\_eigenvalues\_sub\_plaquette\_le},
+\texttt{LGT.LoopMethodLattice.Lattice.two\_mul\_abs\_eigenvalues\_le\_iff} and
 \texttt{LGT.LoopMethodLattice.Lattice.abs\_sub\_secondOrder\_le} give the
-global bounds.
-\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le}
-and
-\texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_fourthOrderOn\_le\_of\_fifth}
-give the comparison of the sorted eigenvalues in the window with those of
-$H_{\mathrm{eff}}$, with the errors $20v^5/\Delta^4$ and $32v^6/\Delta^5$.
-\texttt{LGT.LoopMethodBound.Plaquette.abs\_eigenvalues\_sub\_plaquette\_le}
-and \texttt{LGT.LoopMethodLattice.Lattice.abs\_eigenvalues\_sub\_plaquette\_le},
-with \texttt{two\_mul\_abs\_eigenvalues\_le\_iff} in both namespaces, give the
-spectrum of the plaquette Hamiltonian in the window with multiplicities, to
-$O(v^6/\Delta^5)$.
+global bounds (\texttt{Examples/LoopMethodSpectrum.lean}). One ancilla on one
+plaquette is the member \texttt{LGT.LoopMethodLattice.Lattice.single} of this family.
 \texttt{LGT.LoopMethodLattice.Lattice.penalty\_add\_hopping\_eq\_sum} and
 \texttt{LGT.LoopMethodLattice.Lattice.commute\_localHam} split $H$ into
 commuting plaquette Hamiltonians;
@@ -419,20 +507,26 @@ $2048(\sum_s|\varepsilon_s|)^6/\Delta^5$ ($131072\varepsilon^6/\Delta^5$ for
 two species). The penalty $\Delta\sum_s(1-n_{(s,\mathrm{rest}\,s)})$ is the
 constraint $H_C$ of [AngMom] on one plaquette shifted by the constant
 $\lambda$ per species; the electric term $H_E$ of [AngMom]'s $H_1$, with its
-third-order and renormalization terms, is not included.
+third-order and renormalization terms, is not included for the fermions; for
+independent ancillas see \texttt{zcr13\_loop\_electric\_term.tex}.
 
-\texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn} and
-\texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} give the
-Feshbach--Schur bound for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
-$K^\perp$ and an operator inverting $H_0$ on $VK$;
-\texttt{LGT.GaussPenaltyBound.exists\_hasEigenvalue\_secondOrder} and
-\texttt{LGT.GaussPenaltyBound.norm\_smul\_sub\_secondOrder\_le} instantiate it
-for the penalty with the scalar resolvent $(\lambda c)^{-1}$.
+\texttt{LGT.Feshbach.abs\_level\_sub\_level\_effectiveOn\_le} gives the second-order
+bound for the levels, for any symmetric $H_0$ with kernel $K$, gap $\Delta$ on
+$K^\perp$ and an operator inverting $H_0$ on $VK$, and
+\texttt{LGT.Feshbach.norm\_smul\_sub\_effective\_le\_cube} the residual of $P\psi$,
+both in any dimension;
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_effectiveOn},
 \texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_effectiveOn\_le},
 \texttt{LGT.Feshbach.sub\_le\_eigenvalues},
 \texttt{LGT.Feshbach.card\_two\_mul\_abs\_eigenvalues\_le} and
 \texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_effectiveOn}
-give the converse with multiplicities.
+state it for eigenvalues, in both directions with multiplicities
+(\texttt{Net/Feshbach/SecondOrderEigenvalues.lean}).
+\texttt{LGT.GaussPenaltyBound.abs\_level\_sub\_level\_secondOrder\_le},
+\texttt{LGT.GaussPenaltyBound.exists\_hasEigenvalue\_secondOrder} and
+\texttt{LGT.GaussPenaltyBound.norm\_smul\_sub\_secondOrder\_le} instantiate it
+for the penalty with the scalar resolvent $(\lambda c)^{-1}$. The hops of the bosonic
+proposal, with their amplitudes, are \texttt{LGT.PenaltyPlaquette.HopFamily}.
 \texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_secondOrder\_sector},
 \texttt{LGT.PenaltyPlaquette.exists\_hasEigenvalue\_of\_hasEigenvalue\_secondOrder\_sector}
 and \texttt{LGT.PenaltyPlaquette.card\_two\_mul\_abs\_eigenvalues\_le\_sector}
@@ -445,8 +539,8 @@ give both directions for hop amplitudes $\kappa_0/N_0$, uniformly in $N_0$.
 \texttt{LGT.PenaltyPlaquette.rotorHop} reads the flux-basis operator
 $U_pU_q^\dagger$ of \texttt{LGT.AbelianFlux} on the atoms;
 \texttt{LGT.PenaltyPlaquette.norm\_hopSector\_sub\_rotorHopSector\_le},
-\texttt{LGT.PenaltyPlaquette.norm\_sq\_sum\_hopSector\_sub\_sq\_rotor\_le} and
-\texttt{LGT.PenaltyPlaquette.norm\_effectiveOn\_sub\_rotor\_le} give the rotor
+\texttt{LGT.PenaltyPlaquette.norm\_sq\_hops\_sub\_sq\_rotorHops\_le} and
+\texttt{LGT.PenaltyPlaquette.norm\_secondOrder\_sub\_rotorSecondOrder\_le} give the rotor
 approximation near the condensate,
 \texttt{LGT.PenaltyPlaquette.rotorHop\_mul\_rotorHop\_single} and
 \texttt{LGT.PenaltyPlaquette.rotorHop\_rotorHop\_single} identify the products of
@@ -471,15 +565,17 @@ tail bound) and \texttt{LGT.Perturbation.abs\_eigenvalues\_sub\_le\_of\_tail},
 hold for any symmetric operators on a finite-dimensional space
 (\texttt{Reduction/WeylPerturbation.lean}).
 
-\texttt{LGT.Feshbach.eigenvalues\_le\_eigenvalues\_add},
-\texttt{LGT.Feshbach.le\_eigenvalues\_of\_le\_eigenvalues\_add},
+\texttt{LGT.Feshbach.level\_le\_level\_add},
+\texttt{LGT.Feshbach.level\_le\_add\_of\_level} and
+\texttt{LGT.Feshbach.abs\_level\_sub\_level\_le} give the Feshbach--Schur bound with a
+positive block-diagonal term, for any symmetric operators on a space of any
+dimension (\texttt{Net/Feshbach/SecondOrder.lean}), and
 \texttt{LGT.Feshbach.sub\_le\_eigenvalues\_add},
 \texttt{LGT.Feshbach.abs\_eigenvalues\_sub\_eigenvalues\_add\_le},
 \texttt{LGT.Feshbach.exists\_hasEigenvalue\_add\_of\_hasEigenvalue} and
-\texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_add} give the
-Feshbach--Schur bound with a positive block-diagonal term, for any symmetric
-operators on a finite-dimensional space (\texttt{Reduction/FeshbachDiagonal.lean}).
-\texttt{LGT.PenaltyPlaquette.norm\_electricRoot\_smul\_sum\_hopSector\_le} is the
+\texttt{LGT.Feshbach.exists\_hasEigenvalue\_of\_hasEigenvalue\_add} the same for
+eigenvalues (\texttt{Net/Feshbach/SecondOrderEigenvalues.lean}).
+\texttt{LGT.PenaltyPlaquette.norm\_electricRoot\_hops\_le} is the
 relative bound of the electric energy of the excitations;
 \texttt{LGT.PenaltyPlaquette.abs\_eigenvalues\_electric\_sub\_atomicEffective\_le},
 \texttt{LGT.PenaltyPlaquette.sub\_le\_eigenvalues\_electric} and
@@ -504,14 +600,43 @@ the electric energy, and
 \texttt{LGT.PenaltyPlaquette.raise\_flow\_rectanglePlaquette} the plaquettes on
 the square lattice (\texttt{Examples/PenaltyPlaquetteCQED.lean}).
 
+The bounds with an error per term are in \texttt{Net/PeriodicAverage.lean}
+(\texttt{LGT.PeriodicAverage.lie\_primitive},
+\texttt{LGT.PeriodicAverage.norm\_primitive\_le},
+\texttt{LGT.PeriodicAverage.commute\_primitive}),
+\texttt{Reduction/SchriefferWolff.lean}
+(\texttt{LGT.SchriefferWolff.LocalTerms.norm\_rotation\_sub\_le\_cube}),
+\texttt{Reduction/SchriefferWolffGround.lean}
+(\texttt{LGT.SchriefferWolff.secondOrder\_apply\_of\_mem},
+\texttt{LGT.SchriefferWolff.LocalTerms.le\_re\_inner\_of\_repairable}) and
+\texttt{Reduction/SchriefferWolffSpectrum.lean}
+(\texttt{LGT.SchriefferWolff.LocalTerms.abs\_eigenvalues\_sub\_le},
+\texttt{exists\_hasEigenvalue\_abs\_sub\_le},
+\texttt{eigenvalues\_le\_effectiveOn}, \texttt{abs\_sub\_le\_of\_forall\_le},
+\texttt{abs\_sub\_le\_of\_repairable}, \texttt{abs\_sub\_le\_of\_card\_le} in the
+same namespace), for any local terms on a finite-dimensional space.
+\texttt{LGT.GaussPenaltyUniform.LocalHops} instantiates them for the Gauss-law
+penalty (\texttt{Reduction/GaussPenaltyUniform.lean}),
+\texttt{LGT.PenaltyPlaquette.localHops\_box} and
+\texttt{LGT.PenaltyPlaquette.exists\_isometry\_box} for bosons with at most $M$
+atoms on every link (\texttt{Examples/PenaltyPlaquetteUniform.lean}), and
+\texttt{LGT.PenaltyTranslation.repairable} and
+\texttt{LGT.PenaltyTranslation.abs\_sub\_le\_of\_isLeast\_lattice} for the
+$\mathbb Z_m$ Gauss law (\texttt{Examples/PenaltyPlaquetteZN.lean}).
+
 \section{Elimination plan}
 
 The chain from the atomic Hamiltonian $H_G+g\sum_e\delta_e^2+V$ to the
 rotor theory is closed on the sector of $N$ atoms, for energies small compared
-with $\lambda$. A bound uniform in the size of the lattice needs local, rather
-than global, norm estimates of the hops (here $v$ grows with the number of
-hops, so the window $2(\mu_j+v)\le\lambda$ and the error degrade with the
-lattice), a relative bound of the electric energy per link, and a tail bound
+with $\lambda$. Without the electric energy, and with at most $M$ atoms on every
+link, the second-order Hamiltonian is reached with an error per hop independent of
+the size of the lattice. Open there: whether the ground state of
+$H_G+T$ is gauge invariant at every size for the bosonic hops and the penalty
+$G_{\mathbf n}^2$, which would give the ground energy per hop from both sides. A
+bound of the whole chain uniform in the size of the lattice needs in addition the
+electric energy in the rotation (here $v$ grows with the number of hops, so the
+window $2(\mu_j+v)\le\lambda$ and the error degrade with the lattice), a relative
+bound of the electric energy per link, and a tail bound
 per link rather than for $\sum_e\delta_e^2$. The canonical transformation
 \texttt{eq:cantrans} needs no further work: it is exact, and transports any
 statement proved in the variables of the atoms to those of compact QED.
@@ -528,7 +653,7 @@ commute, and Pauli blocking enters at fourth order), and ancillas whose hops do
 not commute for other reasons (noncommuting link operators on a shared link),
 need a linked-cluster bound with local norm estimates of the hops in place of
 the decomposition $H=\sum_ih_i$; the electric term $H_E$ of [AngMom] is
-included to first order, with the mixed terms bounded rather than derived and in
-one direction only (\texttt{zcr13\_loop\_electric\_term.tex}).
+included to first order, in both directions with multiplicities, with the mixed terms
+bounded rather than derived (\texttt{zcr13\_loop\_electric\_term.tex}).
 
 \end{document}

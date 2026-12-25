@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.Schwinger.Defs
-import LGTLean.Models.Schwinger.Flux
+import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Rep.Intertwiner
 import Mathlib.Algebra.Module.BigOperators
 
@@ -39,7 +39,8 @@ the background charge of the first site here.
 ## Main results
 
 * `LGT.Schwinger.hamiltonian_comp_embed` — **elimination of the gauge field**:
-  `H ∘ W = W ∘ H_eff`.
+  `H ∘ W = W ∘ H_eff`, by the elimination for arbitrary matter of
+  `LGTLean.Models.Schwinger.ChargeTransport`.
 * `LGT.Schwinger.integerHamiltonian_comp_embed` — the same for the untruncated `U(1)` theory with
   electric energy `κ l²`.
 -/
@@ -63,80 +64,46 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {Λ : Type*} [AddC
 def fluxIn (occ : Fin (L + 1) → Bool) (e : Fin L) : Λ :=
   flux bg occ e • u
 
-/-- After a forward hop with nonzero amplitude, the flux of the Gauss law is the old flux raised
-by `u` on the link `e`. -/
-theorem hopAmp_smul_fluxIn_forward (e : Fin L) (occ : Fin (L + 1) → Bool) :
-    hopAmp 𝕜 (Fin.castSucc e) (Fin.succ e) occ •
-        tensorBasis 𝕜 (hopCfg (Fin.castSucc e) (Fin.succ e) occ)
-          (Function.update (fluxIn u bg occ) e (fluxIn u bg occ e + u)) =
-      hopAmp 𝕜 (Fin.castSucc e) (Fin.succ e) occ •
-        tensorBasis 𝕜 (hopCfg (Fin.castSucc e) (Fin.succ e) occ)
-          (fluxIn u bg (hopCfg (Fin.castSucc e) (Fin.succ e) occ)) := by
-  rcases h1 : occ (Fin.succ e) with _ | _
-  · simp [hopAmp, h1]
-  · rcases h0 : occ (Fin.castSucc e) with _ | _
-    · have h : fluxIn u bg (hopCfg (Fin.castSucc e) (Fin.succ e) occ) =
-          Function.update (fluxIn u bg occ) e (fluxIn u bg occ e + u) := by
-        funext e'
-        change flux bg (Function.update (Function.update occ (Fin.succ e) false)
-          (Fin.castSucc e) true) e' • u = _
-        rw [flux_hopForward bg occ e h1 h0]
-        by_cases he : e' = e
-        · subst he
-          simp [fluxIn, add_smul]
-        · simp [fluxIn, he]
-      rw [h]
-    · simp [hopAmp, h0]
-
-/-- After a backward hop with nonzero amplitude, the flux of the Gauss law is the old flux
-lowered by `u` on the link `e`. -/
-theorem hopAmp_smul_fluxIn_backward (e : Fin L) (occ : Fin (L + 1) → Bool) :
-    hopAmp 𝕜 (Fin.succ e) (Fin.castSucc e) occ •
-        tensorBasis 𝕜 (hopCfg (Fin.succ e) (Fin.castSucc e) occ)
-          (Function.update (fluxIn u bg occ) e (fluxIn u bg occ e - u)) =
-      hopAmp 𝕜 (Fin.succ e) (Fin.castSucc e) occ •
-        tensorBasis 𝕜 (hopCfg (Fin.succ e) (Fin.castSucc e) occ)
-          (fluxIn u bg (hopCfg (Fin.succ e) (Fin.castSucc e) occ)) := by
-  rcases h1 : occ (Fin.castSucc e) with _ | _
-  · simp [hopAmp, h1]
-  · rcases h0 : occ (Fin.succ e) with _ | _
-    · have h : fluxIn u bg (hopCfg (Fin.succ e) (Fin.castSucc e) occ) =
-          Function.update (fluxIn u bg occ) e (fluxIn u bg occ e - u) := by
-        funext e'
-        change flux bg (Function.update (Function.update occ (Fin.castSucc e) false)
-          (Fin.succ e) true) e' • u = _
-        rw [flux_hopBackward bg occ e h1 h0]
-        by_cases he : e' = e
-        · subst he
-          simp [fluxIn, sub_smul]
-        · simp [fluxIn, he]
-      rw [h]
-    · simp [hopAmp, h0]
-
 /-! ### The effective Hamiltonian and the embedding -/
 
 /-- The map `W` from the matter alone to the gauge theory: the configuration `occ` goes to the
 product basis state with occupations `occ` and the flux that the Gauss law determines. -/
 def embed (𝕜 : Type*) [CommRing 𝕜] (u : Λ) (bg : Fin (L + 1) → ℤ) :
     ((Fin (L + 1) → Bool) →₀ 𝕜) →ₗ[𝕜] StateSpace 𝕜 Λ L :=
-  Finsupp.linearCombination 𝕜 fun occ ↦ tensorBasis 𝕜 occ (fluxIn u bg occ)
+  gaussEmbed (tensorBasis 𝕜) (charge bg) u
 
 @[simp]
 theorem embed_single (occ : Fin (L + 1) → Bool) (a : 𝕜) :
-    embed 𝕜 u bg (Finsupp.single occ a) = a • tensorBasis 𝕜 occ (fluxIn u bg occ) := by
-  simp [embed, Finsupp.linearCombination_single]
+    embed 𝕜 u bg (Finsupp.single occ a) = a • tensorBasis 𝕜 occ (fluxIn u bg occ) :=
+  gaussEmbed_single _ _ _ occ a
 
 /-- **The map `W` is injective**: distinct configurations of the matter go to linearly
 independent states of the gauge theory. -/
 theorem embed_injective : Function.Injective (embed 𝕜 u bg) :=
-  (linearIndependent_tensorBasis (𝕜 := 𝕜) (XM := fun _ : Fin (L + 1) ↦ Bool)
-    (XL := fun _ : Fin L ↦ Λ)).comp (fun occ ↦ (occ, fluxIn u bg occ))
-    (fun _ _ h ↦ congrArg Prod.fst h)
+  gaussEmbed_injective _ _ _ linearIndependent_tensorBasis
 
 /-- The hop on the matter alone from the site `y` to the site `x`: `a†_x a_y`. -/
 def hopEff (𝕜 : Type*) [CommRing 𝕜] (x y : Fin (L + 1)) :
     Module.End 𝕜 ((Fin (L + 1) → Bool) →₀ 𝕜) :=
   shiftEnd 𝕜 (hopCfg x y) * diagEnd (hopAmp 𝕜 x y)
+
+theorem hopEff_single (x y : Fin (L + 1)) (occ : Fin (L + 1) → Bool) :
+    hopEff 𝕜 x y (Finsupp.single occ 1) =
+      Finsupp.single (hopCfg x y occ) (hopAmp 𝕜 x y occ) := by
+  rw [hopEff, mul_apply_eq_comp, diagEnd_single, shiftEnd_single, mul_one]
+
+/-- The hop from `y` to `x` moves a unit of charge from `y` to `x`. -/
+theorem transports_hopEff {x y : Fin (L + 1)} (hxy : x ≠ y) :
+    Transports (charge bg) (Pi.single x 1 - Pi.single y 1) (hopEff 𝕜 x y) := by
+  classical
+  intro occ occ' h
+  rw [hopEff_single, Finsupp.single_apply] at h
+  obtain ⟨rfl, ha⟩ := ite_ne_right_iff.mp h
+  rcases h1 : occ y with _ | _
+  · simp [hopAmp, h1] at ha
+  · rcases h0 : occ x with _ | _
+    · exact (charge_hop bg occ hxy h1 h0).trans (add_sub_assoc _ _ _)
+    · simp [hopAmp, h0] at ha
 
 /-- **The effective Hamiltonian of the matter alone**: the electric energy of the flux that the
 Gauss law determines, a long-range interaction between the charges; the mass term; and the
@@ -156,23 +123,41 @@ Source: arXiv:1305.3765v2, `eq:Hspin` and `eq:H`, lines 272–285. -/
 theorem hamiltonian_comp_embed (x : 𝕜) (f : Λ → 𝕜) (m : Fin (L + 1) → 𝕜) :
     hamiltonian χ u hc bg x f m ∘ₗ embed 𝕜 u bg =
       embed 𝕜 u bg ∘ₗ effectiveHamiltonian u bg x f m := by
-  refine Finsupp.lhom_ext fun occ a ↦ ?_
-  have hF := fun (e : Fin L) (occ : Fin (L + 1) → Bool) (l : Fin L → Λ) ↦
-    hopping_forward_tensorBasis (𝕜 := 𝕜) χ u hc (chain L) bg e (chain_src_ne_dst e) occ l
-  have hB := fun (e : Fin L) (occ : Fin (L + 1) → Bool) (l : Fin L → Λ) ↦
-    hopping_backward_tensorBasis (𝕜 := 𝕜) χ u hc (chain L) bg e (chain_src_ne_dst e) occ l
-  have key : hamiltonian χ u hc bg x f m (tensorBasis 𝕜 occ (fluxIn u bg occ)) =
-      embed 𝕜 u bg (effectiveHamiltonian u bg x f m (Finsupp.single occ 1)) := by
-    simp only [hamiltonian, FluxMatter.hamiltonian_eq, effectiveHamiltonian, hopEff,
-      LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, Module.End.mul_apply,
-      fluxOperator_tensorBasis, number_tensorBasis, hF, hB, hopAmp_smul_fluxIn_forward,
-      hopAmp_smul_fluxIn_backward, diagEnd_single, shiftEnd_single, mul_one, map_add, map_sum,
-      map_smul, embed_single, Finset.sum_smul, Finset.univ_eq_empty, Finset.sum_empty, zero_add]
-    simp only [smul_smul]
-  have ha : (Finsupp.single occ a : (Fin (L + 1) → Bool) →₀ 𝕜) = a • Finsupp.single occ 1 := by
-    simp
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, embed_single, map_smul, key, ha, map_smul,
-    map_smul]
+  have hE : ∀ e, (system χ u hc bg).linkEmb e (fluxOperator f) ∘ₗ embed 𝕜 u bg =
+      embed 𝕜 u bg ∘ₗ diagEnd fun occ ↦ f (fluxIn u bg occ e) := fun e ↦
+    comp_gaussEmbed_flux (f := fun l ↦ f (l e)) fun occ l ↦
+      fluxOperator_tensorBasis χ u hc (chain L) bg e f occ l
+  have hM : ∀ v, (system χ u hc bg).matterEmb v (m v • number 𝕜) ∘ₗ embed 𝕜 u bg =
+      embed 𝕜 u bg ∘ₗ diagEnd fun occ ↦ m v * if occ v then 1 else 0 := fun v ↦
+    Finsupp.lhom_ext fun occ a ↦ by
+      simp only [LinearMap.comp_apply, embed_single, map_smul, LinearMap.smul_apply,
+        number_tensorBasis, diagEnd_single, smul_smul]
+      congr 1
+      ring
+  have hF : ∀ e : Fin L, (system χ u hc bg).hopping
+        (.forward e (.nil ((chain L).dst e)) : (chain L).Path ((chain L).src e) _) ∘ₗ
+        embed 𝕜 u bg = embed 𝕜 u bg ∘ₗ hopEff 𝕜 ((chain L).src e) ((chain L).dst e) := fun e ↦
+    comp_gaussEmbed_forward (fun occ l ↦ by
+      rw [hopEff_single, Finsupp.linearCombination_single]
+      exact hopping_forward_tensorBasis χ u hc (chain L) bg e (chain_src_ne_dst e) occ l)
+      (transports_hopEff bg (chain_src_ne_dst e))
+  have hB : ∀ e : Fin L, (system χ u hc bg).hopping
+        (.backward e (.nil ((chain L).src e)) : (chain L).Path ((chain L).dst e) _) ∘ₗ
+        embed 𝕜 u bg = embed 𝕜 u bg ∘ₗ hopEff 𝕜 ((chain L).dst e) ((chain L).src e) := fun e ↦
+    comp_gaussEmbed_backward (fun occ l ↦ by
+      rw [hopEff_single, Finsupp.linearCombination_single]
+      exact hopping_backward_tensorBasis χ u hc (chain L) bg e (chain_src_ne_dst e) occ l)
+      (transports_hopEff bg (chain_src_ne_dst e).symm)
+  rw [hamiltonian, FluxMatter.hamiltonian_eq, effectiveHamiltonian, diagEnd_sum, diagEnd_sum]
+  refine LinearMap.ext fun ψ ↦ ?_
+  have hE' := fun e ↦ LinearMap.congr_fun (hE e) ψ
+  have hM' := fun v ↦ LinearMap.congr_fun (hM v) ψ
+  have hF' := fun e ↦ LinearMap.congr_fun (hF e) ψ
+  have hB' := fun e ↦ LinearMap.congr_fun (hB e) ψ
+  simp only [LinearMap.comp_apply, map_smul, LinearMap.smul_apply] at hE' hM' hF' hB'
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+    map_add, map_sum, map_smul, hE', hM', hF', hB', Finset.univ_eq_empty, Finset.sum_empty,
+    zero_add]
 
 /-- **The spectrum of the effective Hamiltonian is that of the gauge theory on its Gauss-law
 states**: the eigenspace of the effective Hamiltonian for `μ` is the preimage under `W` of the

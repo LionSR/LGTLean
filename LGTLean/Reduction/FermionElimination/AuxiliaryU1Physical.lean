@@ -10,7 +10,7 @@ import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 # The physical states of the theory enlarged by the auxiliary `U(1)` field
 
 Zohar and Cirac compare the physical states of an `SU(N)` theory with those of the `U(N)` theory
-obtained by an auxiliary `U(1)` field on every link (arXiv:1905.00652, lines 782–833), and
+obtained by an auxiliary `U(1)` field on every link (arXiv:1905.00652, lines 764–833), and
 conclude that "the physical Hilbert spaces of the `SU(N)` theory and the `U(N)` one are
 isomorphic" for open boundary conditions (lines 828–833). This file determines the evaluation
 `ev = ⟨{φ = 0}|` of the auxiliary field (`LGT.GaugeSystem.evalPhiZero`) on the physical states of
@@ -122,7 +122,7 @@ theorem u1ExtensionRep_gauge_inl_tmul (g : V → G) (m : M) (x : FluxSpace E) :
         Module.End ℂ (M ⊗[ℂ] FluxSpace E)) (m ⊗ₜ x) = (GS.gauge g : Module.End ℂ M) m ⊗ₜ x := by
   classical
   rw [coe_map_gauge, coe_auxExtension_gauge_inl, tensorRep, Module.endTensorEndAlgHom_apply,
-    TensorProduct.AlgebraTensorModule.map_tmul, Module.End.one_apply]
+    TensorProduct.AlgebraTensorModule.map_tmul, one_apply_eq_self]
 
 omit [DecidableEq V] in
 /-- A gauge transformation of `G × U(1)` is the product of one of `G` and one of `U(1)`. -/
@@ -138,12 +138,12 @@ theorem u1ExtensionRep_gauge_eq_mul (g : V → G × Circle) :
   ext <;> simp
 
 /-- **`ψ ⊗ |k⟩` is physical** when `ψ` is physical for `G` with auxiliary charges `div k`: the
-Gauss laws of `G` and of the auxiliary `U(1)` (arXiv:1905.00652, lines 766–772). -/
+Gauss laws of `G` and of the auxiliary `U(1)` (arXiv:1905.00652, lines 752–758). -/
 theorem tmul_basisVec_mem_physical {ψ : M} (hψ : ψ ∈ GS.physical) {k : E → ℤ}
     (hk : GS.HasAuxCharge c (Λ.divergence k) ψ) :
     ψ ⊗ₜ ManyBody.basisVec ℂ k ∈ (GS.u1ExtensionRep c).physical := by
   refine ((GS.u1ExtensionRep c).mem_physical_iff _).2 fun g ↦ ?_
-  rw [u1ExtensionRep_gauge_eq_mul, Module.End.mul_apply,
+  rw [u1ExtensionRep_gauge_eq_mul, mul_apply_eq_comp,
     u1ExtensionRep_gauge_inr_tmul_basisVec, hk, TensorProduct.smul_tmul', smul_smul,
     ← Circle.coe_mul, inv_mul_cancel, Circle.coe_one, one_smul, u1ExtensionRep_gauge_inl_tmul,
     (GS.mem_physical_iff ψ).1 hψ]
@@ -164,7 +164,7 @@ theorem auxCharges_const_evalPhiZero {χ : M ⊗[ℂ] FluxSpace E}
   have hflux : auxFlux Λ AuxiliaryU1.link (fluxSite E) (fluxSite_commute E) (fun _ ↦ θ) = 1 :=
     (ManyBody.basisVecBasis ℂ fun _ : E ↦ ℤ).ext fun k ↦ by
       rw [ManyBody.basisVecBasis_apply, auxFlux_basisVec, chargeChar_const,
-        Lattice.sum_divergence, zpow_zero, inv_one, Circle.coe_one, one_smul, Module.End.one_apply]
+        Lattice.sum_divergence, zpow_zero, inv_one, Circle.coe_one, one_smul, one_apply_eq_self]
   rw [← h, ← Module.End.one_eq_id, ← hflux, ← coe_auxExtension_gauge_inr, ← coe_map_gauge,
     ((GS.u1ExtensionRep c).mem_physical_iff χ).1 hχ]
 
@@ -194,7 +194,7 @@ omit [DecidableEq V] in
 path `p v` from every vertex to a root, a physical state `ψ` of the original theory with
 auxiliary charges `q`, `Σ_v q_v = 0`, is the evaluation at `φ = 0` of the physical state
 `ψ ⊗ |k⟩` of the enlarged theory, `k = Σ_v q_v • flow(p v)`. This is the image of
-`|ψ⟩ ↦ |Ψ⟩` of arXiv:1905.00652, `Psi` (lines 782–790), read through `ev`. -/
+`|ψ⟩ ↦ |Ψ⟩` of arXiv:1905.00652, `Psi` (lines 764–770), read through `ev`. -/
 theorem exists_mem_physical_evalPhiZero_eq {r : V} (p : ∀ v, Λ.Path v r) {ψ : M}
     (hψ : ψ ∈ GS.physical) {q : V → ℤ} (hq : GS.HasAuxCharge c q ψ) (hsum : ∑ v, q v = 0) :
     ∃ χ ∈ (GS.u1ExtensionRep c).physical, evalPhiZero E M χ = ψ := by

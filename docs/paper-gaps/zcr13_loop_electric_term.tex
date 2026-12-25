@@ -8,7 +8,7 @@
 
 \title{The Loop Method with the Electric Term}
 \author{}
-\date{2026-12-16}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -46,35 +46,47 @@ Soliverez.
 \section{Deviation}
 
 The formal statement is a perturbation bound in which $H_E$ is not expanded: the
-fourth-order Schrieffer--Wolff bound is generalized to $H=H_0+D+V$ with $D$
-symmetric and commuting with $H_0$ (as $H_E$ commutes with $H_C$), on a
-finite-dimensional space. With $\lVert V\rVert\le v$, $\lVert D\rVert\le d$,
+fourth-order bound for the Feshbach--Schur effective Hamiltonian is stated for
+$H=H_0+D+V$ with $D$ symmetric and commuting with $H_0$ (as $H_E$ commutes with
+$H_C$). Let $\lVert V\rVert\le v$, $\lVert D\rVert\le d$,
 $\lVert DV-VD\rVert\le c$, $H_0\ge\Delta$ off its kernel $K$,
-$4(v+d)\le\Delta$, and the first and third orders of $V$ vanishing, every
-eigenvalue $e$ of $H$ with $2|e|\le\Delta$ lies within
-$32v^2(v+d)^3/\Delta^4+4cv/\Delta^2$ of an eigenvalue of $PDP+H_{\mathrm{eff}}$ on
-$K$, with $H_{\mathrm{eff}}$ the fourth-order effective Hamiltonian of $V$ alone.
+$4(v+d)\le\Delta$, and let the first and third orders of $V$ and the two words of
+fifth order $PVR^2VRVP$ and $PVRVRVRVRVP$ vanish on $K$, as they do for the ancillas
+by the parity of each of them. Then the levels of $H$ below $\dim K$ (the min--max
+values, on a Hilbert space of any dimension) lie within
+\[
+\frac{32v^6}{\Delta^5}+\frac{16dv^4}{\Delta^4}+\frac{4cv}{\Delta^2}
+\]
+of those of $PDP+H_{\mathrm{eff}}$ on $K$, with $H_{\mathrm{eff}}$ the fourth-order
+effective Hamiltonian of $V$ alone. On a finite-dimensional space, of dimension $n$
+and with $m=\dim K$ and both spectra sorted decreasingly, this compares the
+$(n-m+j)$-th eigenvalue of $H$ with the $j$-th of $PDP+H_{\mathrm{eff}}$, and exactly
+the lowest $m$ eigenvalues of $H$ lie in the window $2|e|\le\Delta$. Without the
+condition on the words of fifth order the first term is $14v^5/\Delta^4$.
 The mixed terms of $D$ and $V$ (the third-order term
 $PVRDRVP-\frac12\{PVR^2VP,PDP\}$, and the fourth-order terms, $\delta H_E$ among
 them) are differences of a product and its reordering, hence commutators
 $[D,V]$, and are bounded by the error instead of computed. The Gauss law is not
 used. Applied to the commuting ancillas of the loop method on several plaquettes
-(one ancilla per plaquette, global bounds), $PDP-\Delta^{-3}\sum_i\epsilon_i^4
+(one ancilla per plaquette, global bounds, $v=2\sum_i|\epsilon_i|$),
+$PDP-\Delta^{-3}\sum_i\epsilon_i^4
 (U_{\square i}+U_{\square i}^\dagger)$ plus the constant
 $-2\sum_i\epsilon_i^2/\Delta+2\sum_i\epsilon_i^4/\Delta^3$ is the effective
-Hamiltonian. From the norms alone $c\le2dv$.
+Hamiltonian. From the norms alone $c\le2dv$. The proof is variational, by completing
+the square with $D-\lambda$ at the comparison level $\lambda$
+(\texttt{LGT.Feshbach.abs\_level\_sub\_level\_fourthOrder\_add\_le},
+\texttt{LGT.LoopMethodLattice.Lattice.abs\_level\_sub\_level\_electric\_le}).
 
-The restrictions: $D$ is bounded with $4(v+d)\le\Delta$, so the link spaces are
-finite (a finite group such as $\mathbb Z_N$, or a truncation of $U(1)$), while
+The restrictions: $D$ is bounded with $4(v+d)\le\Delta$, as for a finite group such
+as $\mathbb Z_N$ or a truncation of the electric field of $U(1)$, while
 the source has $U(1)$ with unitary link operators and an unbounded $H_E$; the
 mixed terms $\delta H_E$ and $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}E$
 are bounded, not derived; the ancillas are abstract and independent, with bounds
-global in the lattice; only the direction from eigenvalues of $H$ to eigenvalues
-of the effective Hamiltonian is proved, without multiplicities.
+global in the lattice.
 
 In the regime of the Kogut--Susskind Hamiltonian, where the electric and the
 plaquette terms are of the same size, $d\sim v^4/\Delta^3$, and $c\le2dv$ makes
-the error $O(v^5/\Delta^4)$: the mixed terms are of order $v^6/\Delta^5$ there,
+the error $O(v^6/\Delta^5)$: the mixed terms are of order $v^6/\Delta^5$ there,
 below the plaquette term $v^4/\Delta^3$. The source's $\delta H_E$ is
 $\mu\epsilon^2/\lambda^3$ times $H_E$, and its third-order term is of order
 $\mu\epsilon^2\lVert E\rVert/\lambda^2$; both are within the error bound.
@@ -85,9 +97,7 @@ The mixed terms can be computed in the same framework: the third-order mixed ter
 $\frac12P(VR^2[D,V]+[V,D]R^2V)P$ and the fourth-order terms with one or two
 factors $D$ are explicit, and for the commuting ancillas they reduce to the
 $UH_EU^\dagger$ terms of the source, with the divergence term constant on the
-gauge-invariant subspace by the Gauss law. The converse with multiplicities
-follows the variational argument of the case $D=0$, with $D$ added to both sides.
-The unbounded electric term needs a relative bound of $[H_E,H_{int}]$ by
+gauge-invariant subspace by the Gauss law. The unbounded electric term needs a relative bound of $[H_E,H_{int}]$ by
 $H_E$ on the sector of bounded electric energy, in place of $\lVert D\rVert$.
 
 \end{document}

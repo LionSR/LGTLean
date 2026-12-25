@@ -200,7 +200,7 @@ omit [DecidableEq α] in
 `V^A_{gh} (W⁻¹_{g,h} ⊗ 1) = c_{g,h} V^A_g (1 ⊗ V^A_h)` (`eq:Ldef`, lines 565–572), then
 `B^{(x, e)}` maps the copy `h` of `ℂ^D` to the copy `x h` by `|G|⁻¹ c_{x,h} V^A_x(·, (e, ·))`, the
 action tensor of `x` with its operator leg fixed to `e`, and has no other blocks. The source writes
-the factor `(L_{x,h})⁻¹`, which is `c_{x,h}` for `c = L⁻¹`; see the **Local fix (`Btensor`)** of
+the factor `(L_{x,h})⁻¹`, which is `c_{x,h}` for `c = L⁻¹`; see the local fix of
 the module docstring. -/
 theorem gaugedBond_apply {c : G → G → ℂ} (hc : ∀ g h, ad.fuseV fd g h = c g h • ad.actV g h)
     (y : EdgeIndex F) (a b : Fin D) (g h : G) :

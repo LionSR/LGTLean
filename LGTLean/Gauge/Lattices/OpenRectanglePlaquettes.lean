@@ -11,7 +11,7 @@ import Mathlib.Tactic.Group
 /-!
 # The plaquettes of the open rectangle
 
-The open rectangle of arXiv:1805.05347, Fig. 3a (lines 372–375 and 399–405), has three kinds of
+The open rectangle of arXiv:1805.05347, Fig. 3a (lines 373–378 and 399–405), has three kinds of
 plaquettes: the `m × n` unit squares of the bulk, with four links; the plaquettes at the
 boundary, between two neighbouring dangling links and the link of the rectangle joining their
 ends, with three links; and the plaquettes at the four corners, between the two dangling links of
@@ -97,12 +97,12 @@ variable {m n : ℕ}
 variable (m n) in
 /-- The links of the open rectangle `LGT.openRectangle m n`: the horizontal and vertical links
 of the rectangle, the dangling links leaving the right column and the top row, and those entering
-the left column and the bottom row (arXiv:1805.05347, Fig. 3a, lines 372–375). -/
+the left column and the bottom row (arXiv:1805.05347, Fig. 3a, lines 373–378). -/
 abbrev OpenRectangleLink : Type :=
   ((Fin m × Fin (n + 1)) ⊕ (Fin (m + 1) × Fin n)) ⊕
     (Fin (n + 1) ⊕ Fin (m + 1)) ⊕ (Fin (n + 1) ⊕ Fin (m + 1))
 
-/-- **The plaquettes of the open rectangle**, arXiv:1805.05347, Fig. 3a (lines 372–375 and
+/-- **The plaquettes of the open rectangle**, arXiv:1805.05347, Fig. 3a (lines 373–378 and
 399–405): the bulk plaquettes, the boundary plaquettes of the bottom and top rows and of the left
 and right columns, and the four corner plaquettes. -/
 inductive OpenRectanglePlaquette (m n : ℕ) : Type
@@ -128,7 +128,7 @@ inductive OpenRectanglePlaquette (m n : ℕ) : Type
   | topRight
 
 /-- **The plaquettes of the open rectangle as closed paths**, arXiv:1805.05347, Fig. 3a (lines
-372–375 and 399–405). A bulk plaquette is the unit square `LGT.rectanglePlaquette`; a boundary
+373–378 and 399–405). A bulk plaquette is the unit square `LGT.rectanglePlaquette`; a boundary
 plaquette follows the link of the rectangle and closes through the outside vertex along the two
 dangling links at its ends; a corner plaquette goes out along one dangling link of the corner
 vertex and back along the other. The dangling links are `inr (inl (inl y))` leaving `(m, y)`,

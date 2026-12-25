@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.Models.PureGauge.QuantumDouble
+import LGTLean.Realization.HypercubicWindings
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -29,7 +30,7 @@ its windings, which carries `a` on the horizontal links of the column `x = L - 1
 vertical links of the row `y = L - 1`, and `1` elsewhere.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390), `discmag` (lines
-585–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
+586–601), and lines 603–605: the ground state of the magnetic Hamiltonian of a finite group in
 the gauge-invariant sector is that of Kitaev's quantum double model. The degeneracy of that ground
 state on the torus is not stated in the local sources (arXiv:1409.3085, arXiv:1804.02082). The
 classical reference is A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*, Ann. Phys.
@@ -71,34 +72,6 @@ noncomputable section
 namespace LGT
 
 namespace QuantumDouble
-
-section ZModLemmas
-
-variable {L : ℕ} [NeZero L]
-
-theorem val_add_one_of_ne_zero {x : ZMod L} (h : x + 1 ≠ 0) : (x + 1).val = x.val + 1 := by
-  have hc : ((x.val + 1 : ℕ) : ZMod L) = x + 1 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-  have hlt : x.val + 1 < L := by
-    refine lt_of_le_of_ne (ZMod.val_lt x) fun hL ↦ h ?_
-    rw [← hc, hL, ZMod.natCast_self]
-  rw [← hc, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
-
-theorem val_add_one_of_eq_zero {x : ZMod L} (h : x + 1 = 0) : x.val + 1 = L := by
-  have hc : ((x.val + 1 : ℕ) : ZMod L) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val, h]
-  have hd := Nat.le_of_dvd (Nat.succ_pos _) ((ZMod.natCast_eq_zero_iff _ _).mp hc)
-  have := ZMod.val_lt x
-  omega
-
-omit [NeZero L] in
-theorem natCast_add_one_ne_zero {n : ℕ} (h : n + 1 < L) : (n : ZMod L) + 1 ≠ 0 := by
-  rw [← Nat.cast_succ, Ne, ZMod.natCast_eq_zero_iff]
-  exact fun hd ↦ absurd (Nat.le_of_dvd (Nat.succ_pos _) hd) (by omega)
-
-end ZModLemmas
 
 variable {G : Type*} [Group G] {L : ℕ}
 
@@ -160,48 +133,50 @@ theorem winding_gaugeAct (k : ZMod L × ZMod L → G) (g : (ZMod L × ZMod L) ×
       (k (0, 0) * (winding g).1 * (k (0, 0))⁻¹, k (0, 0) * (winding g).2 * (k (0, 0))⁻¹) := by
   simp only [winding, rowHol_gaugeAct, colHol_gaugeAct, ZMod.natCast_self]
 
-section Flat
+section Relations
 
-variable {g : (ZMod L × ZMod L) × Bool → G} (hflat : IsFlat (squareTorusPlaquettes L) g)
-include hflat
+variable {g : (ZMod L × ZMod L) × Bool → G}
 
 /-- The relation of a flat plaquette: the two paths from its lower left to its upper right corner
 have the same holonomy. -/
-theorem plaquette_relation (v : ZMod L × ZMod L) :
+theorem plaquette_relation {v : ZMod L × ZMod L} (h : (squarePlaquette v).holonomy g = 1) :
     g (v, false) * g ((v.1 + 1, v.2), true) = g (v, true) * g ((v.1, v.2 + 1), false) := by
-  have h := hflat v
-  simp only [holonomy_squarePlaquette] at h
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
+  rw [holonomy_squarePlaquette, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
   exact h
 
-/-- In a flat configuration the vertical link at `x` is the vertical link at `0` transported
-along the rows at heights `y` and `y + 1`. -/
-theorem rowHol_mul_vertical (y : ZMod L) (x : ℕ) :
+/-- If the first `x` plaquettes of the row at height `y` are flat, the vertical link at `x` is the
+vertical link at `0` transported along the rows at heights `y` and `y + 1`. -/
+theorem rowHol_mul_vertical (y : ZMod L) (x : ℕ)
+    (h : ∀ s < x, (squarePlaquette ((s : ZMod L), y)).holonomy g = 1) :
     rowHol g y x * g (((x : ZMod L), y), true) = g ((0, y), true) * rowHol g (y + 1) x := by
   induction x with
   | zero => simp
   | succ x ih =>
     rw [rowHol_succ, rowHol_succ, Nat.cast_succ, mul_assoc,
-      plaquette_relation hflat ((x : ZMod L), y), ← mul_assoc, ih, mul_assoc]
+      plaquette_relation (h x (Nat.lt_succ_self x)), ← mul_assoc,
+      ih fun s hs ↦ h s (Nat.lt_succ_of_lt hs), mul_assoc]
 
-/-- In a flat configuration the holonomy of every row, transported to the origin along the column
-`x = 0`, is the holonomy of the row `y = 0`. -/
-theorem colHol_mul_rowHol (n : ℕ) :
+/-- If the plaquettes of the first `n` rows are flat, the holonomy of the row at height `n`,
+transported to the origin along the column `x = 0`, is the holonomy of the row `y = 0`. -/
+theorem colHol_mul_rowHol (n : ℕ)
+    (h : ∀ t < n, ∀ s < L, (squarePlaquette ((s : ZMod L), (t : ZMod L))).holonomy g = 1) :
     colHol g n * rowHol g (n : ZMod L) L = rowHol g 0 L * colHol g n := by
   induction n with
   | zero => simp
   | succ n ih =>
-    have h := rowHol_mul_vertical hflat (n : ZMod L) L
-    rw [ZMod.natCast_self] at h
-    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h, ← mul_assoc, ih, mul_assoc]
+    have h' := rowHol_mul_vertical (n : ZMod L) L (h n (Nat.lt_succ_self n))
+    rw [ZMod.natCast_self] at h'
+    rw [colHol_succ, Nat.cast_succ, mul_assoc, ← h', ← mul_assoc,
+      ih fun t ht ↦ h t (Nat.lt_succ_of_lt ht), mul_assoc]
 
 /-- **The windings of a flat configuration commute.** -/
-theorem commute_winding : Commute (winding g).1 (winding g).2 := by
-  have h := colHol_mul_rowHol hflat L
+theorem commute_winding (hflat : IsFlat (squareTorusPlaquettes L) g) :
+    Commute (winding g).1 (winding g).2 := by
+  have h := colHol_mul_rowHol L fun _ _ _ _ ↦ hflat _
   rw [ZMod.natCast_self] at h
   exact h.symm
 
-end Flat
+end Relations
 
 variable [DecidableEq (ZMod L)]
 
@@ -275,7 +250,7 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       rw [rowHol_succ, ZMod.natCast_zmod_val]
     rw [mul_assoc (colHol g y.val), hR]
     split_ifs with h
-    · have hA := colHol_mul_rowHol hflat y.val
+    · have hA := colHol_mul_rowHol y.val fun _ _ _ _ ↦ hflat _
       rw [ZMod.natCast_zmod_val] at hA
       rw [h, ZMod.val_zero, rowHol_zero, mul_one, val_add_one_of_eq_zero h, hA]
       group
@@ -283,7 +258,7 @@ theorem gaugeAct_treeGauge [NeZero L] {g : (ZMod L × ZMod L) × Bool → G}
       group
   · change colHol g y.val * rowHol g y x.val * g ((x, y), true) *
         (colHol g (y + 1).val * rowHol g (y + 1) x.val)⁻¹ = if y + 1 = 0 then colHol g L else 1
-    have hT := rowHol_mul_vertical hflat y x.val
+    have hT := rowHol_mul_vertical y x.val fun _ _ ↦ hflat _
     rw [ZMod.natCast_zmod_val] at hT
     have hC : colHol g y.val * g ((0, y), true) = colHol g (y.val + 1) := by
       rw [colHol_succ, ZMod.natCast_zmod_val]
@@ -299,7 +274,7 @@ section CommutingPairs
 variable (G) in
 /-- Simultaneous conjugation of commuting pairs of group elements. -/
 def conjSetoid : Setoid {p : G × G // Commute p.1 p.2} where
-  r p q := ∃ h : G, q.1.1 = h * p.1.1 * h⁻¹ ∧ q.1.2 = h * p.1.2 * h⁻¹
+  r p q := ∃ h : G, q.val.1 = h * p.val.1 * h⁻¹ ∧ q.val.2 = h * p.val.2 * h⁻¹
   iseqv :=
     { refl p := ⟨1, by simp, by simp⟩
       symm := by
@@ -322,14 +297,14 @@ instance decidablePredCommute [DecidableEq G] : DecidablePred fun p : G × G ↦
 whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (CommutingPairClass G) :=
   @Quotient.fintype _ _ (conjSetoid G) fun p q ↦
-    inferInstanceAs (Decidable (∃ h : G, q.1.1 = h * p.1.1 * h⁻¹ ∧ q.1.2 = h * p.1.2 * h⁻¹))
+    inferInstanceAs (Decidable (∃ h : G, q.val.1 = h * p.val.1 * h⁻¹ ∧ q.val.2 = h * p.val.2 * h⁻¹))
 
 variable [NeZero L]
 
 /-- The class of the windings of a flat configuration. -/
 def windingClass (g : {g : (ZMod L × ZMod L) × Bool → G // IsFlat (squareTorusPlaquettes L) g}) :
     CommutingPairClass G :=
-  ⟦⟨winding g.1, commute_winding g.2⟩⟧
+  ⟦⟨winding g.val, commute_winding g.property⟩⟧
 
 variable (G L) in
 /-- **The gauge orbits of flat configurations on the torus are the commuting pairs up to
@@ -340,16 +315,17 @@ def flatOrbitEquiv :
     rintro g _ ⟨k, hk⟩
     refine Quotient.sound ⟨k (0, 0), ?_, ?_⟩ <;>
       simp only [← hk, winding_gaugeAct])
-  invFun := Quotient.lift (fun p ↦ ⟦⟨windingConfig p.1.1 p.1.2, isFlat_windingConfig p.2⟩⟧) (by
+  invFun := Quotient.lift (fun p ↦ ⟦⟨windingConfig p.val.1 p.val.2,
+    isFlat_windingConfig p.property⟩⟧) (by
     rintro p q ⟨h, h1, h2⟩
     refine Quotient.sound ⟨fun _ ↦ h, ?_⟩
-    change gaugeAct (fun _ ↦ h) (windingConfig p.1.1 p.1.2) = windingConfig q.1.1 q.1.2
+    change gaugeAct (fun _ ↦ h) (windingConfig p.val.1 p.val.2) = windingConfig q.val.1 q.val.2
     rw [gaugeAct_const_windingConfig, h1, h2])
   left_inv := by
     refine Quotient.ind fun g ↦ ?_
-    refine Quotient.sound ⟨(treeGauge g.1)⁻¹, ?_⟩
-    change gaugeAct _ (windingConfig (winding g.1).1 (winding g.1).2) = g.1
-    rw [← gaugeAct_treeGauge g.2, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]
+    refine Quotient.sound ⟨(treeGauge g.val)⁻¹, ?_⟩
+    change gaugeAct _ (windingConfig (winding g.val).1 (winding g.val).2) = g.val
+    rw [← gaugeAct_treeGauge g.property, gaugeAct_gaugeAct, inv_mul_cancel, gaugeAct_one]
   right_inv := by
     refine Quotient.ind fun p ↦ ?_
     change windingClass _ = _
@@ -378,7 +354,7 @@ variable {A : Type*} [CommGroup A]
 variable (A) in
 /-- For an abelian group, conjugation is trivial and the commuting-pair classes are the pairs. -/
 def commutingPairClassEquivOfComm : CommutingPairClass A ≃ A × A where
-  toFun := Quotient.lift (fun p ↦ p.1) (by
+  toFun := Quotient.lift (fun p ↦ p.val) (by
     rintro p q ⟨h, h1, h2⟩
     ext <;> simp [h1, h2])
   invFun p := ⟦⟨p, Commute.all _ _⟩⟧

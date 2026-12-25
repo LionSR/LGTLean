@@ -125,11 +125,12 @@ theorem matrixSystem_gauge_apply (k : V → G) (q q' : (E → G) × (∀ v, XM v
         ∏ v, ((matter v).charge (k v) : Module.End 𝕜 (XM v →₀ 𝕜))
           (Finsupp.single (q'.2 v) 1) (q.2 v)
       else 0 := by
-  unfold matrixSystem
+  unfold matrixSystem configurationSystem
   rw [GaugeSystem.coe_map_gauge]
   change LinearMap.toMatrixAlgEquiv (configBasis 𝕜 G E XM)
     ((system Λ matter).gauge k : Module.End 𝕜 _) q q' = _
   rw [LinearMap.toMatrixAlgEquiv_apply, system_gauge_configBasis, configBasis,
+    configurationBasis,
     Module.Basis.repr_reindex_apply, tensorBasisBasis, ← basisVecBasis_apply,
     show (Equiv.prodComm _ _).symm q = (q.2, q.1) from rfl,
     Module.Basis.tensorProduct_repr_tmul_apply, Module.Basis.repr_self, basisVecBasis,
@@ -267,15 +268,6 @@ to the second: the orbits of the gauge group on pairs of configurations. -/
 abbrev configPairSetoid : Setoid (((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :=
   @MulAction.orbitRel _ _ _ (@Prod.mulAction _ _ _ _ (configAction G Λ XM) (configAction G Λ XM))
 
-omit [Fintype G] [DecidableEq G] [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-  [∀ v, Fintype (XM v)] [∀ v, DecidableEq (XM v)] in
-/-- Two pairs of configurations are in the same orbit when one gauge transformation maps the
-second to the first. -/
-theorem configPairSetoid_iff (x y : ((E → G) × ∀ v, XM v) × ((E → G) × ∀ v, XM v)) :
-    configPairSetoid G Λ XM x y ↔
-      ∃ k : V → G, (gaugeConfig (Λ := Λ) k y.1, gaugeConfig (Λ := Λ) k y.2) = x :=
-  Iff.rfl
-
 variable (hm : ∀ v (g : G) (x : XM v),
   ((matter v).charge g : Module.End 𝕜 (XM v →₀ 𝕜)) (Finsupp.single x 1) = Finsupp.single (g • x) 1)
 include hm
@@ -376,8 +368,10 @@ together with a fixed matter state at every vertex. -/
 def fixedConfigEquiv (k : V → G) :
     {q : (E → G) × ∀ v, XM v // gaugeConfig (Λ := Λ) k q = q} ≃
       {g : E → G // gaugeAct (Λ := Λ) k g = g} × ∀ v, MulAction.fixedBy (XM v) (k v) where
-  toFun q := (⟨q.1.1, congrArg Prod.fst q.2⟩, fun v ↦ ⟨q.1.2 v, congrFun (congrArg Prod.snd q.2) v⟩)
-  invFun p := ⟨(p.1.1, fun v ↦ (p.2 v).1), Prod.ext p.1.2 (funext fun v ↦ (p.2 v).2)⟩
+  toFun q := (⟨q.val.1, congrArg Prod.fst q.property⟩, fun v ↦ ⟨q.val.2 v,
+    congrFun (congrArg Prod.snd q.property) v⟩)
+  invFun p := ⟨(p.1.val, fun v ↦ (p.2 v).val),
+    Prod.ext p.1.property (funext fun v ↦ (p.2 v).property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

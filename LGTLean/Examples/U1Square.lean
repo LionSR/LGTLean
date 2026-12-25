@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattices.SquareTorus
+import LGTLean.Gauge.Lattices.SquareTorusLinks
 import LGTLean.Models.FluxMatter.GaussLaw
 import Mathlib.Analysis.Complex.Basic
 
@@ -62,22 +62,15 @@ theorem commute_gauge_hamiltonian (κ β t : ℂ) (m : ZMod L × ZMod L → ℂ)
       s).gauge g).val (hamiltonian c s κ β t m) :=
   FluxMatter.commute_gauge_hamiltonian _ _ _ _ s _ _ _ m _ _ g
 
-omit [NeZero L] in
-/-- For `L ≥ 2` no link of the square torus is a loop. -/
-theorem src_ne_dst (hL : 1 < L) (e : (ZMod L × ZMod L) × Bool) :
-    (squareTorus L).src e ≠ (squareTorus L).dst e := by
-  have : Fact (1 < L) := ⟨hL⟩
-  rcases e with ⟨⟨a, b⟩, _ | _⟩ <;> simp [Prod.ext_iff]
-
 /-- **Elimination of the matter on the square torus**: on the states selected by the Gauss law,
 the Hamiltonian acts as a Hamiltonian of the gauge field alone. Source: arXiv:1905.00652v2,
 lines 299–400. -/
-theorem hamiltonian_comp_embedFlux (hL : 1 < L) (κ β t : ℂ) (m : ZMod L × ZMod L → ℂ) :
+theorem hamiltonian_comp_embedFlux [Fact (1 < L)] (κ β t : ℂ) (m : ZMod L × ZMod L → ℂ) :
     hamiltonian c s κ β t m ∘ₗ FluxMatter.embedFlux ℂ (squareTorus L) s =
       FluxMatter.embedFlux ℂ (squareTorus L) s ∘ₗ
-        FluxMatter.fluxHamiltonian (src_ne_dst hL) plaq (fun _ ↦ -β) (fun _ l ↦ κ * (l : ℂ) ^ 2) m
+        FluxMatter.fluxHamiltonian torus_src_ne_dst plaq (fun _ ↦ -β) (fun _ l ↦ κ * (l : ℂ) ^ 2) m
           (fun _ ↦ t) (fun _ ↦ t) :=
-  FluxMatter.hamiltonian_comp_embedFlux c (src_ne_dst hL) _ _ _ m _ _
+  FluxMatter.hamiltonian_comp_embedFlux c torus_src_ne_dst _ _ _ m _ _
 
 /-- **The physical subspace is the range of the elimination map**: a state satisfies the Gauss
 law at every vertex exactly when it is the image of a state of the gauge field alone. -/

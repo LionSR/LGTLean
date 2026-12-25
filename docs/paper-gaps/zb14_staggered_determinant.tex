@@ -1,0 +1,50 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Determinant of the Odd Vertices in $U(N)$ Theory with Fermions}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar and Burrello, \emph{Formulation of lattice gauge theories for quantum
+simulations}, arXiv:1409.3085v2, file \texttt{LGT.tex}, equation
+\texttt{theta} (lines 170--175): the gauge transformation of the fermions of
+a vertex in the representation $D$ is
+\begin{equation}
+  \Theta^Q_g=e^{i\psi^\dagger_a q_{ab}(g)\psi_b}\,\det D(g^{-1})^{N},
+\end{equation}
+with $N=0$ on the even and $N=1$ on the odd sublattice.
+
+\section{Restriction}
+
+The Hamiltonian and the Gauss law of Yang--Mills theory with fermions
+(\texttt{LGTLean/Models/YangMills/Fermions.lean} and the fermionic theorems of
+\texttt{SpecialUnitary.lean}) use the transformation with $N=0$ at every
+vertex, whose generators are $\psi^\dagger T_a\psi$. For $SU(N)$ the
+determinant is one and nothing is lost. For $U(N)$ the source's generator at
+an odd vertex is $\psi^\dagger X\psi-\operatorname{tr}X$, so that a filled odd
+vertex is neutral. The two theories have the same Hamiltonian and the same
+gauge transformations up to a phase $\prod_{v\ \mathrm{odd}}\det D(g_v^{-1})$,
+hence the gauge invariance of the Hamiltonian is the same statement; the
+spaces of physical states are different sectors of the constants of motion.
+
+\section{Formal status and elimination}
+
+The matter of one vertex with the factor $\det D(g^{-1})^N$ is formalized as
+\texttt{LGT.FermionFock.staggeredMatter}
+(\texttt{LGTLean/Realization/StaggeredFermion.lean}). The unrestricted theory
+is obtained by replacing \texttt{LGT.YangMills.fermions} by it, with the charge
+$\psi^\dagger X\psi-N\operatorname{tr}X$; the generator of the determinant
+along $\exp(itT)$ is $-i\operatorname{tr}T$.
+
+\end{document}

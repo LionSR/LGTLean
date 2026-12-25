@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.SU2Lattice.FermionElimination
+import LGTLean.Net.UnitaryCenter
 import LGTLean.Realization.FiniteFourier
 import Mathlib.LinearAlgebra.UnitaryGroup
 
@@ -47,9 +48,10 @@ the representation on the link (`LGT.RepBasisLattice.exists_eliminationSetup_P_e
 * `LGT.RepBasisLattice.eliminationSetup_vacuum_ne_zero` — the vacuum projection of the modes of
   type II is nonzero.
 
-The fermion sites of `N` colours are not built in the library; the matter `m` is a hypothesis
-here, realized for two colours by `LGT.SU2Fermion.matter`. Source: Zohar and Cirac,
-arXiv:1805.05347, lines 196–220 and 275–302 and appendix A, lines 466–514.
+The matter `m` is a hypothesis here; for the fermion sites of `N` colours it is
+`LGT.FermionFock.matter`. Source: Zohar and Cirac,
+arXiv:1805.05347, lines 201–220 and 278–302 and appendix A, lines 466–514 (the operator `P` from
+the element `z`).
 -/
 
 open scoped TensorProduct
@@ -133,7 +135,7 @@ variable [Fintype V] [Fintype E]
 
 /-- **The fermion elimination with links in the representation basis**: the auxiliary modes
 with the total parity `∏_v τ_v` as Klein factor, and `P_ℓ` the left translation by an element `z`
-with `z² = 1`. Source: arXiv:1805.05347, lines 196–220 and appendix A, lines 466–514. -/
+with `z² = 1`. Source: arXiv:1805.05347, lines 201–220 and appendix A, lines 466–514. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace d MM V E)) V E) :=
   (system C m Λ).eliminationSetup (fun _ ↦ τ) z O (fun _ ↦ hτ.mul_self) hz
@@ -166,7 +168,7 @@ any order of the links and the vacuum projection `Ω` of the modes of type II, `
 with
 `H̃ = Σ_e E_e + Σ_v M_v + Σ_p β_p c_p ξ_p Tr W(p) + Σ_h t_h c_h ξ_h η†_{x_h} W(p_h) η_{y_h}`,
 where `ξ` is built from the operators `P_ℓ` of `LGT.RepBasisLattice.eliminationSetup_P`. Source:
-arXiv:1805.05347, lines 275–302 and appendix A, lines 466–514. -/
+arXiv:1805.05347, lines 278–302 and appendix A, lines 466–514. -/
 theorem globalConj_fermionicHamiltonian (O : LinkOrder Λ) {z : G} (hDz : Dj z = -1)
     (hz : z * z = 1) (K : (system C m Λ).KogutSusskind P H) (hmass : ∀ v, Commute τ (K.mass v)) :
     (eliminationSetup C m hτ Λ O hz).globalConj
@@ -187,7 +189,7 @@ theorem globalConj_fermionicHamiltonian (O : LinkOrder Λ) {z : G} (hDz : Dj z =
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** when the matter space is a
 nontrivial free module and the link space is nontrivial. Source: arXiv:1805.05347,
-lines 205–220 and 257–265. -/
+lines 210–220 and 258–262. -/
 theorem eliminationSetup_vacuum_ne_zero [Module.Free ℂ MM] [Nontrivial MM]
     [Nontrivial (Space d)] (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     (eliminationSetup C m hτ Λ O hz).vacuum ≠ 0 := by
@@ -205,9 +207,6 @@ abbrev unitaryRep : Matrix.unitaryGroup n ℂ →* Matrix n n ℂ :=
 
 theorem unitaryRep_neg_one : unitaryRep n (-1) = -1 :=
   rfl
-
-theorem neg_one_mem_center_unitaryGroup : (-1 : Matrix.unitaryGroup n ℂ) ∈ Subgroup.center _ :=
-  Subgroup.mem_center_iff.2 fun g ↦ by rw [mul_neg_one, neg_one_mul]
 
 theorem neg_one_mul_neg_one_unitaryGroup : (-1 : Matrix.unitaryGroup n ℂ) * -1 = 1 := by
   rw [neg_one_mul, neg_neg]
@@ -254,7 +253,7 @@ theorem exists_eliminationSetup_P_eq_electric_unitary
     ∃ ε : ι → ℂ, (∀ J, DJ J (-1) = ε J • 1) ∧
       ∀ ℓ, (eliminationSetup C m hτ Λ O neg_one_mul_neg_one_unitaryGroup).P ℓ =
         physEmb _ V E ((system C m Λ).linkEmb ℓ (electric ε)) :=
-  exists_eliminationSetup_P_eq_electric C m hτ Λ O neg_one_mem_center_unitaryGroup _
+  exists_eliminationSetup_P_eq_electric C m hτ Λ O Matrix.neg_one_mem_center_unitaryGroup _
 
 omit [LinearOrder V] in
 /-- **`P_ℓ` for `SU(2N)`**: for links in the representation basis with irreducible blocks, the

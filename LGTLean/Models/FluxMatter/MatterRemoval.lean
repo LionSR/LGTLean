@@ -97,12 +97,12 @@ variable (𝕜) in
 /-- The map `W₀` from the gauge field alone to the states with no particle: an admissible
 configuration of fluxes `l` goes to `|empty⟩ ⊗ |l⟩`. -/
 def embedEmpty : (AdmissibleFlux Λ s →₀ 𝕜) →ₗ[𝕜] StateSpace 𝕜 ℤ V E :=
-  Finsupp.linearCombination 𝕜 fun l ↦ tensorBasis 𝕜 (fun _ ↦ false) l.1
+  Finsupp.linearCombination 𝕜 fun l ↦ tensorBasis 𝕜 (fun _ ↦ false) l.val
 
 omit [DecidableEq E] [Fintype V] in
 @[simp]
 theorem embedEmpty_single (l : AdmissibleFlux Λ s) (a : 𝕜) :
-    embedEmpty 𝕜 Λ s (Finsupp.single l a) = a • tensorBasis 𝕜 (fun _ ↦ false) l.1 := by
+    embedEmpty 𝕜 Λ s (Finsupp.single l a) = a • tensorBasis 𝕜 (fun _ ↦ false) l.val := by
   simp only [embedEmpty, Finsupp.linearCombination_single]
 
 omit [DecidableEq E] in
@@ -116,9 +116,9 @@ theorem matterRemoval_comp_embedFlux :
   have h := controlledMatterPerm_apply_of_gaussLaw (XL := fun _ : E ↦ ℤ)
     (fun _ : V ↦ Equiv.boolNot) (fun v l ↦ gaussCharge Λ s l v)
     (fun _ b ↦ if b then 1 else 0) (fun _ ↦ false)
-    (fun _ b ↦ by cases b <;> simp) (occOf Λ s l.1) l.1
-    (fun v ↦ by rcases l.2 v with h | h <;> simp [occOf, h])
-  rw [LinearMap.comp_apply, embedFlux_single, LinearEquiv.coe_coe, map_smul, matterRemoval,
+    (fun _ b ↦ by cases b <;> simp) (occOf Λ s l.val) l.val
+    (fun v ↦ by rcases l.property v with h | h <;> simp [occOf, h])
+  rw [LinearMap.comp_apply, embedFlux_single, LinearEquiv.coe_toLinearMap, map_smul, matterRemoval,
     tensorPerm_tensorBasis, h, embedEmpty_single]
 
 /-- **Every state satisfying the Gauss law goes to a state with no particle**: over a field of
@@ -186,7 +186,7 @@ theorem conj_matterRemoval_sigmaZ (v : V) :
       rwa [Function.update_eq_self] at h
   rw [hz, matterRemoval, conj_tensorPerm_tensorDiag]
   refine (eq_tensorDiag_of_tensorBasis _ _ fun occ l ↦ ?_).symm
-  rw [Module.End.mul_apply, tensorDiag_tensorBasis, map_smul, tensorDiag_tensorBasis, smul_smul]
+  rw [mul_apply_eq_comp, tensorDiag_tensorBasis, map_smul, tensorDiag_tensorBasis, smul_smul]
   simp only [Function.comp_apply, controlledMatterPerm_symm_apply, boolNot_zpow_apply,
     even_neg]
   split_ifs <;> simp_all <;> module
@@ -197,9 +197,9 @@ Gauss law any longer. Source: arXiv:1905.00652v2, `GGG`, lines 356–361. -/
 theorem gaussCharge_constraint_comp_embedEmpty (v : V) :
     (gaussChargeOp 𝕜 Λ s v * (gaussChargeOp 𝕜 Λ s v - 1)) ∘ₗ embedEmpty 𝕜 Λ s = 0 := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  rw [LinearMap.comp_apply, embedEmpty_single, map_smul, Module.End.mul_apply,
+  rw [LinearMap.comp_apply, embedEmpty_single, map_smul, mul_apply_eq_comp,
     LinearMap.sub_apply]
-  rcases l.2 v with h | h <;> simp [gaussChargeOp, h]
+  rcases l.property v with h | h <;> simp [gaussChargeOp, h]
 
 /-- **The final Hamiltonian** (lines 386–400): the transformed Hamiltonian on the states with no
 particle is the Hamiltonian `H'` of the gauge field alone, `𝒰 H 𝒰† W₀ = W₀ H'`: the
@@ -216,7 +216,7 @@ theorem conj_matterRemoval_hamiltonian_comp_embedEmpty (hloop : ∀ e, Λ.src e 
   rw [← matterRemoval_comp_embedFlux]
   refine LinearMap.ext fun φ ↦ ?_
   have h := LinearMap.congr_fun (hamiltonian_comp_embedFlux c hloop plaq β f m t t') φ
-  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] at h ⊢
   rw [h]
 

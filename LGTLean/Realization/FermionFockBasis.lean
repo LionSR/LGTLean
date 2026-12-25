@@ -3,9 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.MatterMap
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FinsuppOperator
+import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
 /-!
@@ -25,16 +25,15 @@ basis
   `(-1)^{|s|}` (`LGT.FermionFock.basisConj_parity`) and the number operator `Σ_a c†_a c_a` the
   diagonal matrix `|s|` (`LGT.FermionFock.basisConj_sum_number`).
 
-Written in this basis, as operators on `Finset n →₀ ℂ`, the fermion site of `N` colours is a
-matter site of the form required by the configuration matrices of
-`LGT.GroupElement.matrixSystem` (`LGT.FermionFock.basisMatter`), for any representation
-`D : G →* Matrix n n ℂ` and with the gauge action twisted by a character, such as the
-determinant factor `det(D(g⁻¹))` of the staggered fermions on the odd vertices
-(`LGT.FermionFock.detChar`).
+The second quantization of a matrix acts on the full site `|n⟩` by its determinant
+(`LGT.FermionFock.secondQ_basis_univ`).
+
+This file mentions no gauge theory and belongs in QICLean. The site in this basis as the matter of a
+gauge system is in `LGTLean.Realization.FermionMatter`.
 
 Sources: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`, the fermionic
-spinors `ψ†_m` in a representation of the gauge group and their staggering (lines 180–205);
-Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
+spinors `ψ†_m` in a representation of the gauge group and their staggering (lines 158–163
+and 189–205); Zohar and Cirac, arXiv:1805.05347, lines 66–68 (fermions of `N` colours).
 
 ## Main definitions
 
@@ -42,7 +41,6 @@ Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
 * `LGT.FermionFock.insertSign` — the sign `ε_{a,t}`.
 * `LGT.FermionFock.basisConj` — operators on `Λ(ℂⁿ)` as operators on `Finset n →₀ ℂ`.
 * `LGT.FermionFock.detChar` — the determinant of a representation, as a character.
-* `LGT.FermionFock.basisMatter` — the site of `N` colours as matter in the occupation basis.
 * `LGT.FermionFock.powNumber` — the operator `u^N` of a site of `N` colours.
 
 ## Main results
@@ -53,11 +51,7 @@ Zohar and Cirac, arXiv:1805.05347, lines 66–72 (fermions of `N` colours).
 * `LGT.FermionFock.diagEnd_mul_basisConj_cdag`, `LGT.FermionFock.diagEnd_mul_basisConj_c` — a
   diagonal operator moved past `c†_a` or `c_a`.
 * `LGT.FermionFock.basisConj_secondQ_smul_one` — the second quantization of `z 1` is `z^N`.
-* `LGT.FermionFock.parity_mem_basisMatter_invariants`,
-  `LGT.FermionFock.number_mem_basisMatter_invariants` — both are gauge invariant.
-* `LGT.FermionFock.isLadder_number_ψdag`, `LGT.FermionFock.isLadder_number_ψ` — `[N, ψ†_m] = ψ†_m`
-  and `[N, ψ_m] = -ψ_m`; `LGT.FermionFock.isPhased_powNumber_ψdag`,
-  `LGT.FermionFock.isPhased_powNumber_ψ` — `u^N ψ†_m = u ψ†_m u^N` and `u^N ψ_m = u⁻¹ ψ_m u^N`.
+* `LGT.FermionFock.secondQ_basis_univ` — `Λ(M) |n⟩ = det(M) |n⟩`.
 -/
 
 open CliffordAlgebra
@@ -74,7 +68,7 @@ variable {n : Type*} [Fintype n] [LinearOrder n]
 
 variable (n) in
 /-- **The occupation basis** of the Fock space: the ordered product `c†_{a₁} ⋯ c†_{a_k} |Ω⟩`,
-`a₁ < ⋯ < a_k`, of the colours of `s`. Source: arXiv:1607.08121, lines 180–205. -/
+`a₁ < ⋯ < a_k`, of the colours of `s`. Source: arXiv:1607.08121, lines 158–163. -/
 def basis : Module.Basis (Finset n) ℂ (Fock n) :=
   (Pi.basisFun ℂ n).ExteriorAlgebra
 
@@ -194,7 +188,7 @@ omit [Fintype n] in
 /-- `c_a c†_a = 1 - c†_a c_a`. -/
 theorem c_cdag_self_apply (a : n) (x : Fock n) : c a (cdag a x) = x - cdag a (c a x) := by
   have h := LinearMap.congr_fun (c_cdag a a) x
-  simp only [LinearMap.add_apply, Module.End.mul_apply, ite_true, Module.End.one_apply] at h
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, ite_true, one_apply_eq_self] at h
   rw [eq_sub_iff_add_eq, h]
 
 /-- `c_a |s⟩ = ε_{a,s∖{a}} |s ∖ {a}⟩` for `a ∈ s`. -/
@@ -209,7 +203,7 @@ theorem c_basis_of_mem {a : n} {s : Finset n} (ha : a ∈ s) :
 /-- The number operator `n_a` of a colour is diagonal: `1` on the sets containing `a`. -/
 theorem number_basis (a : n) (s : Finset n) :
     number a (basis n s) = if a ∈ s then basis n s else 0 := by
-  rw [number, Module.End.mul_apply]
+  rw [number, mul_apply_eq_comp]
   split_ifs with ha
   · rw [c_basis_of_mem ha, map_smul, cdag_basis_of_notMem (Finset.notMem_erase a s), smul_smul,
       insertSign_mul_self (Finset.notMem_erase a s), one_smul, Finset.insert_erase ha]
@@ -237,7 +231,7 @@ theorem basisConj_parity : basisConj n parity = diagEnd fun s ↦ (-1 : ℂ) ^ s
     smul_eq_mul, mul_one, mul_comm]
 
 /-- **The number operator `Σ_a c†_a c_a` is diagonal**, `|s|`. Source: arXiv:1607.08121,
-lines 400–405. -/
+lines 405–409. -/
 theorem basisConj_sum_number :
     basisConj n (∑ a, number a) = diagEnd fun s ↦ (s.card : ℂ) := by
   refine Finsupp.lhom_ext fun s r ↦ ?_
@@ -303,7 +297,7 @@ theorem diagEnd_mul_basisConj_cdag (a : n) {f g : Finset n → ℂ}
     (h : ∀ t, a ∉ t → f (insert a t) = g t) :
     diagEnd f * basisConj n (cdag a) = basisConj n (cdag a) * diagEnd g :=
   Finsupp.lhom_ext fun t r ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, basisConj_cdag_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, basisConj_cdag_single]
     split_ifs with ha
     · rw [map_zero]
     · rw [diagEnd_single, h t ha, mul_left_comm]
@@ -314,17 +308,65 @@ theorem diagEnd_mul_basisConj_c (a : n) {f g : Finset n → ℂ}
     (h : ∀ s, a ∈ s → f (s.erase a) = g s) :
     diagEnd f * basisConj n (c a) = basisConj n (c a) * diagEnd g :=
   Finsupp.lhom_ext fun s r ↦ by
-    simp only [Module.End.mul_apply, diagEnd_single, basisConj_c_single]
+    simp only [mul_apply_eq_comp, diagEnd_single, basisConj_c_single]
     split_ifs with ha
     · rw [diagEnd_single, h s ha, mul_left_comm]
     · rw [map_zero]
 
-/-! ### The site as matter in the occupation basis -/
+/-! ### The second quantization on the top exterior power -/
+
+/-- The colours in increasing order, as an equivalence with `Fin |n|`. -/
+private def univEquiv : Fin (Finset.univ : Finset n).card ≃ n :=
+  Equiv.ofBijective (Finset.univ.orderEmbOfFin rfl) ⟨(Finset.univ.orderEmbOfFin rfl).injective,
+    fun a ↦ by
+      have ha : a ∈ Set.range (Finset.univ.orderEmbOfFin rfl) := by
+        rw [Finset.range_orderEmbOfFin]
+        exact Finset.mem_coe.mpr (Finset.mem_univ a)
+      exact ha⟩
+
+/-- The standard basis of `ℂⁿ`, indexed by `Fin |n|` through the increasing order. -/
+private def univBasis : Module.Basis (Fin (Finset.univ : Finset n).card) ℂ (n → ℂ) :=
+  (Pi.basisFun ℂ n).reindex univEquiv.symm
+
+private theorem univBasis_apply (i : Fin (Finset.univ : Finset n).card) :
+    univBasis i = (Pi.single (Finset.univ.orderEmbOfFin rfl i) 1 : n → ℂ) := by
+  rw [univBasis, Module.Basis.reindex_apply, Equiv.symm_symm, Pi.basisFun_apply]
+  rfl
+
+/-- The full site is the exterior product of the ordered standard basis. -/
+private theorem basis_univ_eq_ιMulti :
+    basis n Finset.univ = ExteriorAlgebra.ιMulti ℂ _ (univBasis (n := n)) := by
+  rw [basis_eq, ExteriorAlgebra.ιMulti_apply]
+  simp only [univBasis_apply]
+
+/-- An exterior product of `|n|` vectors is their determinant times the full site. -/
+private theorem ιMulti_eq_det_smul (w : Fin (Finset.univ : Finset n).card → n → ℂ) :
+    ExteriorAlgebra.ιMulti ℂ _ w = univBasis.det w • basis n Finset.univ := by
+  rw [basis_univ_eq_ιMulti]
+  refine (basis n).ext_elem fun t ↦ ?_
+  have h := congrArg (fun f ↦ f w)
+    ((((basis n).coord t).compAlternatingMap (ExteriorAlgebra.ιMulti ℂ _)).eq_smul_basis_det
+      univBasis)
+  simp only [LinearMap.compAlternatingMap_apply, Module.Basis.coord_apply,
+    _root_.smul_apply, smul_eq_mul] at h
+  rw [h, map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+
+/-- **The second quantization acts on the full site by the determinant**:
+`Λ(M) ψ†_1 ⋯ ψ†_n |Ω⟩ = det(M) ψ†_1 ⋯ ψ†_n |Ω⟩`. Source: arXiv:1409.3085v2, lines 260–276 (the
+proof of Proposition 2). -/
+theorem secondQ_basis_univ (M : Matrix n n ℂ) :
+    secondQ M (basis n Finset.univ) = M.det • basis n Finset.univ := by
+  conv_lhs => rw [basis_univ_eq_ιMulti]
+  rw [secondQ_apply, ExteriorAlgebra.map_apply_ιMulti, ιMulti_eq_det_smul,
+    Module.Basis.det_comp, Module.Basis.det_self, mul_one, Matrix.toLin'_apply',
+    Matrix.det_mulVecLin]
+
+/-! ### The determinant character -/
 
 variable {G : Type*} [Group G]
 
 /-- **The determinant of a representation**, as a character of the group. The staggered fermions
-of arXiv:1607.08121 carry the factor `det(D(g⁻¹))` on the odd vertices (lines 195–205). -/
+of arXiv:1607.08121 carry the factor `det(D(g⁻¹))` on the odd vertices (lines 191–205). -/
 def detChar (D : G →* Matrix n n ℂ) : G →* ℂˣ :=
   (Matrix.detMonoidHom.comp D).toHomUnits
 
@@ -333,51 +375,7 @@ def detChar (D : G →* Matrix n n ℂ) : G →* ℂˣ :=
 theorem coe_detChar (D : G →* Matrix n n ℂ) (g : G) : (detChar D g : ℂ) = (D g).det :=
   rfl
 
-variable (D : G →* Matrix n n ℂ) (χ : G →* ℂˣ)
-
-/-- **The site of fermions with colours `n` in the occupation basis**: the matter
-`LGT.FermionFock.matter` of the representation `D`, with the gauge action twisted by the
-character `χ`, written as operators on `Finset n →₀ ℂ`. The gauge transformation `g` acts by
-`χ(g) Λ(D(g))`. Source: arXiv:1607.08121, lines 180–205. -/
-def basisMatter : Matter D (Module.End ℂ (Finset n →₀ ℂ)) :=
-  ((matter D).twist χ).map (basisConj n).toAlgHom
-
-/-- The annihilation multiplet in the occupation basis. -/
-theorem basisMatter_ψ (a : n) : (basisMatter D χ).ψ a = basisConj n (c a) :=
-  rfl
-
-/-- The creation multiplet in the occupation basis. -/
-theorem basisMatter_ψdag (a : n) : (basisMatter D χ).ψdag a = basisConj n (cdag a) :=
-  rfl
-
-/-- **`ψ†_a` is the adjoint of `ψ_a`** in the occupation basis: `⟨o|ψ†_a|o'⟩ = ⟨o'|ψ_a|o⟩*`. -/
-theorem basisMatter_ψdag_single_apply (a : n) (o o' : Finset n) :
-    (basisMatter D χ).ψdag a (Finsupp.single o' 1) o =
-      star ((basisMatter D χ).ψ a (Finsupp.single o 1) o') :=
-  basisConj_cdag_single_apply a o o'
-
-/-- **The parity `(-1)^{|s|}` is gauge invariant.** -/
-theorem parity_mem_basisMatter_invariants :
-    diagEnd (fun s : Finset n ↦ (-1 : ℂ) ^ s.card) ∈ (basisMatter D χ).invariants := by
-  rw [← basisConj_parity]
-  exact Matter.map_mem_invariants _ _ (Matter.mem_twist_invariants _ _ (parity_mem_invariants D))
-
-/-- **The number operator `|s|` is gauge invariant**: it is `Σ_a ψ†_a ψ_a`. Source:
-arXiv:1607.08121, lines 400–405. -/
-theorem number_mem_basisMatter_invariants :
-    diagEnd (fun s : Finset n ↦ (s.card : ℂ)) ∈ (basisMatter D χ).invariants := by
-  have h : (basisMatter D χ).ψdag ⬝ᵥ (basisMatter D χ).ψ =
-      diagEnd fun s : Finset n ↦ (s.card : ℂ) := by
-    rw [← basisConj_sum_number, map_sum]
-    simp only [dotProduct, basisMatter_ψ, basisMatter_ψdag, number, map_mul]
-  rw [← h]
-  exact (basisMatter D χ).dotProduct_ψdag_ψ_mem_invariants
-
-
-/-! ### Ladder and phase relations of the site
-
-In the occupation basis the number `|s|` of fermions and `u^{|s|}` are diagonal, and moving them
-past `ψ†_m` or `ψ_m` shifts `|s|` by `±1`. -/
+/-! ### Functions of the number of fermions -/
 
 variable (n) in
 omit [Fintype n] [LinearOrder n] in
@@ -411,8 +409,8 @@ theorem secondQ_smul_one_basis (z : ℂ) (s : Finset n) :
   rw [basis_eq, secondQ_apply, map_list_prod, List.map_ofFn]
   have h : ∀ m : n → ℂ, ExteriorAlgebra.map (Matrix.toLin' (z • (1 : Matrix n n ℂ)))
       (ExteriorAlgebra.ι ℂ m) = z • ExteriorAlgebra.ι ℂ m := fun m ↦ by
-    rw [ExteriorAlgebra.map_apply_ι, map_smul, Matrix.toLin'_one, LinearMap.smul_apply,
-      LinearMap.id_apply, map_smul]
+    rw [ExteriorAlgebra.map_apply_ι, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one,
+      LinearMap.smul_apply, LinearMap.id_apply, map_smul]
   have key : ∀ {k : ℕ} (F : Fin k → Fock n),
       (List.ofFn fun i ↦ z • F i).prod = z ^ k • (List.ofFn F).prod := fun {k} F ↦ by
     induction k with
@@ -431,13 +429,6 @@ theorem basisConj_secondQ_smul_one (z : ℂ) :
     map_smul, Module.Basis.repr_self, Finsupp.smul_single, Finsupp.smul_single, smul_eq_mul,
     smul_eq_mul, mul_one, mul_comm]
 
-/-- The gauge action of the site in the occupation basis: `χ(g) Λ(D(g))`. -/
-theorem basisMatter_charge (g : G) :
-    ((basisMatter D χ).charge g : Module.End ℂ (Finset n →₀ ℂ)) =
-      (χ g : ℂ) • basisConj n (secondQ (D g)) := by
-  change basisConj n (algebraMap ℂ _ (χ g : ℂ) * secondQ (D g)) = _
-  rw [map_mul, AlgEquiv.commutes, Algebra.smul_def]
-
 omit [Fintype n] [LinearOrder n] in
 /-- `u^N` commutes with the parity: both are diagonal. -/
 theorem commute_powNumber_parity (u : ℂ) :
@@ -452,39 +443,6 @@ theorem commute_number_parity :
       (diagEnd fun s : Finset n ↦ (-1 : ℂ) ^ s.card) := by
   change diagEnd _ * diagEnd _ = diagEnd _ * diagEnd _
   rw [diagEnd_mul, diagEnd_mul, mul_comm]
-
-/-- **The number of fermions rises by one under creation**: `[N, ψ†_m] = ψ†_m`, `N = Σ_m ψ†_m ψ_m`.
-Source: arXiv:1607.08121, lines 1768–1774. -/
-theorem isLadder_number_ψdag (a : n) :
-    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (1 : ℂ) ((basisMatter D χ).ψdag a) := by
-  rw [IsLadder, basisMatter_ψdag, diagEnd_mul_basisConj_cdag a
-    (g := fun t ↦ (t.card : ℂ) + 1) fun t ht ↦ by
-      rw [Finset.card_insert_of_notMem ht]; push_cast; rfl,
-    diagEnd_add_one, mul_add, mul_one, add_sub_cancel_left, one_smul]
-
-/-- The number of fermions falls by one under annihilation: `[N, ψ_m] = -ψ_m`. -/
-theorem isLadder_number_ψ (a : n) :
-    IsLadder (diagEnd fun s : Finset n ↦ (s.card : ℂ)) (-1 : ℂ) ((basisMatter D χ).ψ a) := by
-  have h : diagEnd (fun s : Finset n ↦ (s.card : ℂ) - 1) - diagEnd (fun s ↦ (s.card : ℂ)) =
-      (-1 : ℂ) • 1 := Finsupp.lhom_ext fun s r ↦ by simp [sub_mul]
-  rw [IsLadder, basisMatter_ψ, diagEnd_mul_basisConj_c a (g := fun s ↦ (s.card : ℂ) - 1)
-    fun s hs ↦ by rw [← Finset.card_erase_add_one hs]; push_cast; ring, ← mul_sub, h,
-    mul_smul_comm, mul_one]
-
-/-- `u^N ψ†_m = u ψ†_m u^N`. -/
-theorem isPhased_powNumber_ψdag (u : ℂ) (a : n) :
-    IsPhased (powNumber n u) u ((basisMatter D χ).ψdag a) := by
-  rw [IsPhased, basisMatter_ψdag, powNumber, diagEnd_mul_basisConj_cdag a
-    (g := fun t ↦ u * u ^ t.card) fun t ht ↦ by rw [Finset.card_insert_of_notMem ht, pow_succ,
-      mul_comm], diagEnd_const_mul, mul_smul_comm]
-
-/-- `u^N ψ_m = u' ψ_m u^N` when `u' u = 1`. -/
-theorem isPhased_powNumber_ψ {u u' : ℂ} (huu : u' * u = 1) (a : n) :
-    IsPhased (powNumber n u) u' ((basisMatter D χ).ψ a) := by
-  rw [IsPhased, basisMatter_ψ, powNumber, diagEnd_mul_basisConj_c a
-    (g := fun s ↦ u' * u ^ s.card) fun s hs ↦ by
-      rw [← Finset.card_erase_add_one hs, pow_succ, mul_left_comm, huu, mul_one],
-    diagEnd_const_mul, mul_smul_comm]
 
 end FermionFock
 

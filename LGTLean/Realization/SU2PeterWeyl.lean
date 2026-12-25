@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 
 The sources identify the link space of an `SU(2)` lattice gauge theory in the representation
 basis with the square-integrable functions on the group: the state `|j m n⟩` is the function
-`g ↦ √(2j + 1) D^j_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 694–697;
+`g ↦ √(2j + 1) D^j_{mn}(g)` (arXiv:1409.3085v2, equation `Fourier`, lines 92–98 and 690–697;
 arXiv:1511.08426, equation `FTrans`, lines 188–193, and line 232 for `SU(2)` with Euler angles,
 with the Haar measure normalized to mass one in place of `8π²`; arXiv:1708.00362v2, lines
 913–919, "isomorphic to the function space spanned by the `D^{r_k}_{m,n}`, with `R(g)` and
@@ -64,7 +64,7 @@ coefficients belong with `LGT.SU2Irreps` in QICLean.
 
 * E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 92–98 and 680–697.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426, lines 188–193 and 232.
-* J. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 905–919.
+* I. Kull, A. Molnár, E. Zohar, J. I. Cirac, arXiv:1708.00362v2, lines 909–919.
 -/
 
 open Matrix MeasureTheory
@@ -106,7 +106,7 @@ theorem toOrthonormal_smul (J : ℕ) (z : ℂ) (X : Matrix (Fin (J + 1)) (Fin (J
 theorem trace_transpose_mul {n : ℕ} (Y Z : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
     (Yᵀ * Z).trace = ∑ p : Fin (n + 1) × Fin (n + 1), Y p.1 p.2 * Z p.1 p.2 := by
   rw [Matrix.trace]
-  simp only [diag_apply, mul_apply, transpose_apply]
+  simp only [diag_apply, Matrix.mul_apply, transpose_apply]
   rw [Finset.sum_comm]
   exact (Fintype.sum_prod_type' fun a b ↦ Y a b * Z a b).symm
 
@@ -117,14 +117,14 @@ non-Abelian Fourier transform `⟨g | j a b⟩ = √(dim j) D^j_{ab}(g)` of arXi
 def blockFunction (J : ℕ) : Matrix (Fin (J + 1)) (Fin (J + 1)) ℂ →ₗ[ℂ] C(SU2, ℂ) where
   toFun X := ⟨fun g ↦ sqrtDim J * ((toOrthonormal J J X)ᵀ * wigner J g).trace,
     continuous_const.mul ((continuous_const.matrix_mul
-      ((continuous_wigner J).comp continuous_subtype_val)).matrix_trace)⟩
+      ((continuous_wigner J).comp continuous_subtypeVal)).matrix_trace)⟩
   map_add' X Y := by
     ext g
     simp [toOrthonormal_add, transpose_add, Matrix.add_mul, trace_add, mul_add]
   map_smul' z X := by
     ext g
     simp only [toOrthonormal_smul, transpose_smul, Matrix.smul_mul, trace_smul,
-      ContinuousMap.coe_mk, RingHom.id_apply, ContinuousMap.smul_apply, smul_eq_mul]
+      ContinuousMap.coe_mk, RingHom.id_apply, smul_apply, smul_eq_mul]
     ring
 
 /-- The function of a block, by definition. -/
@@ -173,7 +173,7 @@ theorem continuous_wigner_coe_apply_prod (J : ℕ) (p : Fin (J + 1) × Fin (J + 
 theorem trace_conjTranspose_mul {n : ℕ} (Y Z : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
     (Yᴴ * Z).trace = ∑ p : Fin (n + 1) × Fin (n + 1), star (Y p.1 p.2) * Z p.1 p.2 := by
   rw [Matrix.trace]
-  simp only [diag_apply, mul_apply, conjTranspose_apply]
+  simp only [diag_apply, Matrix.mul_apply, conjTranspose_apply]
   rw [Finset.sum_comm]
   exact (Fintype.sum_prod_type' fun a b ↦ star (Y a b) * Z a b).symm
 
@@ -219,7 +219,7 @@ theorem linkFunction_single (J : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) �
 
 variable (μ) in
 /-- **The link space of `SU(2)` in `L²(SU(2), μ)`**: `LGT.SU2Irreps.linkFunction` followed by
-the class of a continuous function in `L²`. Source: arXiv:1409.3085v2, lines 92–98 and 694–697;
+the class of a continuous function in `L²`. Source: arXiv:1409.3085v2, lines 92–98 and 690–697;
 arXiv:1511.08426, lines 188–193 and 232. -/
 def linkL2 : RepBasis.Space (fun k : ℕ ↦ Fin (k + 1)) →ₗ[ℂ] Lp ℂ 2 μ :=
   (ContinuousMap.toLp 2 μ ℂ : C(SU2, ℂ) →L[ℂ] Lp ℂ 2 μ).toLinearMap ∘ₗ linkFunction
@@ -242,8 +242,8 @@ theorem inner_linkL2_single (J K : ℕ) (X : Matrix (Fin (J + 1)) (Fin (J + 1)) 
 /-- **The map of the link space into `L²(SU(2))` preserves inner products**:
 `⟪W Ψ, W Φ⟫_{L²(SU(2), μ)} = ⟨Ψ, Φ⟩` for every left invariant probability measure `μ`, with the
 inner product `LGT.SU2Irreps.linkInnerHom` of the link space, in which the states `|j a b⟩` are
-orthonormal. This is the normalization of the non-Abelian Fourier transform, "following from the
-great orthogonality theorem" (arXiv:1409.3085v2, lines 92–98). -/
+orthonormal. This is the normalization of the non-Abelian Fourier transform, which "follows from
+the great orthogonality theorem" (arXiv:1409.3085v2, line 98). -/
 theorem inner_linkL2 (Ψ Φ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) :
     inner ℂ (linkL2 μ Ψ) (linkL2 μ Φ) = linkInnerHom Ψ Φ := by
   have hsingle : ∀ (Ψ : RepBasis.Space fun k : ℕ ↦ Fin (k + 1)) K Y,
@@ -316,8 +316,8 @@ theorem linkFunction_leftHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin 
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>
-    rw [map_add, map_add, ContinuousMap.add_apply, ih, RepBasis.leftHom_single,
-      linkFunction_single, blockFunction_transpose_rep_mul, map_add, ContinuousMap.add_apply,
+    rw [map_add, map_add, add_apply, ih, RepBasis.leftHom_single,
+      linkFunction_single, blockFunction_transpose_rep_mul, map_add, add_apply,
       linkFunction_single]
 
 /-- **The right translations of the link space are the right regular representation**:
@@ -329,8 +329,8 @@ theorem linkFunction_rightHom (h : SU2) (Ψ : RepBasis.Space fun k : ℕ ↦ Fin
   induction Ψ using DFinsupp.induction with
   | h0 => simp
   | ha J X Ψ _ _ ih =>
-    rw [map_add, map_add, ContinuousMap.add_apply, ih, RepBasis.rightHom_single,
-      linkFunction_single, blockFunction_mul_transpose_rep, map_add, ContinuousMap.add_apply,
+    rw [map_add, map_add, add_apply, ih, RepBasis.rightHom_single,
+      linkFunction_single, blockFunction_mul_transpose_rep, map_add, add_apply,
       linkFunction_single]
 
 end SU2Irreps

@@ -126,9 +126,9 @@ theorem clock_pow : clock N c hcN g₀ ^ N = 1 := by
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, clock_single]
+      rw [pow_succ', mul_apply_eq_comp, ih, clock_single]
       ring_nf
-  rw [h, ← pow_mul, mul_comm l.val N, pow_mul, hc, one_pow, one_mul, Module.End.one_apply]
+  rw [h, ← pow_mul, mul_comm l.val N, pow_mul, hc, one_pow, one_mul, one_apply_eq_self]
 
 /-- **`Q^N = 1`**. Source: arXiv:1503.02312v2, line 832. -/
 theorem shift_pow : shift N ^ N = 1 := by
@@ -138,18 +138,18 @@ theorem shift_pow : shift N ^ N = 1 := by
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, shift_single]
+      rw [pow_succ', mul_apply_eq_comp, ih, shift_single]
       congr 1
       push_cast
       ring
-  rw [h, ZMod.natCast_self, sub_zero, Module.End.one_apply]
+  rw [h, ZMod.natCast_self, sub_zero, one_apply_eq_self]
 
 /-- **`P⁻¹ Q P = c(g₀) Q`**, the `ℤ_N` algebra `P† Q P = e^{iδ} Q` for `c(g₀) = e^{2πi/N}`.
 Source: arXiv:1503.02312v2, line 832. -/
 theorem clockInv_mul_shift_mul_clock :
     clockInv N c hcN g₀ * shift N * clock N c hcN g₀ = (c g₀ : ℂ) • shift N := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [clockInv, clock, shift, Module.End.mul_apply, diagEnd_single, lower_single,
+  simp only [clockInv, clock, shift, mul_apply_eq_comp, diagEnd_single, lower_single,
     LinearMap.smul_apply, Finsupp.smul_single, smul_eq_mul]
   congr 1
   have h1 : fluxChar (χ N c hcN) g₀ l =

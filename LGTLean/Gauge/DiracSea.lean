@@ -201,7 +201,8 @@ theorem sum_smul_siteEnd_tprod (c : V → 𝕜) (x : ∀ v, X v) :
     (∑ v, c v • siteEnd v (N v)) (PiTensorProduct.tprod 𝕜 fun v ↦ b v (x v)) =
       (∑ v, c v * (num v (x v) : 𝕜)) • PiTensorProduct.tprod 𝕜 fun v ↦ b v (x v) := by
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, siteEnd_tprod, hN,
-    MultilinearMap.map_update_smul, Function.update_eq_self, smul_smul, Finset.sum_smul]
+    MultilinearMap.map_update_smul, RingHom.id_apply, Function.update_eq_self, smul_smul,
+    Finset.sum_smul]
 
 include hN in
 /-- **The energy of a product basis state**: the configuration `x` of the matter has energy

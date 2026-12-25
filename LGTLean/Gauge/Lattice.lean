@@ -37,6 +37,7 @@ the model.
 * `LGT.Lattice.Path.holonomy_cast` — transporting a path does not change its holonomy.
 * `LGT.Lattice.Path.holonomy_one` — the holonomy in the trivial configuration is trivial.
 * `LGT.Lattice.Path.holonomy_map` — holonomies commute with group homomorphisms.
+* `LGT.Lattice.Path.holonomy_mulSingle` — the holonomy of a configuration trivial off one link.
 * `LGT.Lattice.Path.div_flow_loop` — the flow of a closed path has no divergence.
 -/
 
@@ -217,6 +218,30 @@ def flow [DecidableEq E] : ∀ {x y : V}, Λ.Path x y → E → ℤ
   | _, _, nil _ => 0
   | _, _, forward e p => Pi.single e 1 + p.flow
   | _, _, backward e p => -Pi.single e 1 + p.flow
+
+/-- **The holonomy of a configuration that is trivial off one link** is the power of the element
+of this link by the flow. -/
+theorem holonomy_mulSingle [DecidableEq E] {G : Type*} [Group G] (e : E) (h : G) :
+    ∀ {x y : V} (p : Λ.Path x y), p.holonomy (Pi.mulSingle e h) = h ^ p.flow e
+  | _, _, nil _ => by simp [holonomy, flow]
+  | _, _, forward e' p => by
+    rw [holonomy, holonomy_mulSingle e h p, flow, Pi.add_apply, zpow_add]
+    by_cases he : e' = e
+    · subst he
+      simp
+    · simp [he, Ne.symm he]
+  | _, _, backward e' p => by
+    rw [holonomy, holonomy_mulSingle e h p, flow, Pi.add_apply, zpow_add]
+    by_cases he : e' = e
+    · subst he
+      simp
+    · simp [he, Ne.symm he]
+
+/-- Transporting a path along equalities of its endpoints does not change its flow. -/
+theorem flow_cast [DecidableEq E] {x x' y y' : V} (hx : x = x') (hy : y = y') (p : Λ.Path x y) :
+    (p.cast hx hy).flow = p.flow := by
+  subst hx hy
+  rfl
 
 /-- The flow of a concatenation is the sum of the flows. -/
 theorem flow_append [DecidableEq E] : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),

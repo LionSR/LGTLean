@@ -14,9 +14,13 @@ or the matter field, and gauge-invariant tensor network states. It depends on
 **Scope.** Finite lattices; gauge groups that are finite, or compact with link
 spaces in the flux or representation basis, where operators act on finitely
 supported wave functions and the untruncated theory is algebra. Truncations
-come after the untruncated statements, as compressions of them. The Euclidean
-formulation, the continuum limit and the analytic theory of the untruncated
-Hamiltonian are out of scope. See `docs/plan.md` for the architecture, the staged plan and its sources.
+come after the untruncated statements, as compressions of them. Since 2026-12-23
+the scope also includes the analytic theory of the untruncated Hamiltonian on `L²`
+of the gauge group, infinite volume, the Euclidean formulation and the continuum
+limit (Stages 11–15). See `docs/plan.md` for the architecture, the staged plan and
+its sources, and `docs/mass_gap.md` for the gap theorems. The mass gap of the
+four-dimensional continuum theory is open: never present a conditional or
+strong-coupling statement as a proof of it.
 
 ## Build Commands and Mathlib Cache Policy
 
@@ -106,7 +110,13 @@ this file is silent, TNLean's `CLAUDE.md` and `docs/` apply.
 - **Proof integrity blockers**: `sorry`, `admit`, `native_decide`,
   `unsafeCast`, `axiom`, circular reasoning.
 - **Paper references**: cite the source passage in docstrings by arXiv number
-  and equation, theorem or line range.
+  and equation, theorem or line range. Never cite from memory: open the source,
+  or confirm the bibliographic data and the statement by a search, and give a
+  theorem or section number only if it was seen. What cannot be checked is
+  described without a reference. Every cited arXiv source is listed in
+  `scripts/fetch_papers.py` and `Papers/NOTICE.md`; after fetching the sources
+  run `python3 scripts/check_citations.py`, which compares labels, versions and
+  line numbers with them, before a commit that changes a citation.
 - **No Lean test fixtures**: no test libraries and no per-theorem
   `#print axioms` or `#guard_msgs` files.
 

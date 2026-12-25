@@ -61,7 +61,7 @@ theorem trace_sum_triple (p : a) (q : i) (r : b) :
 
 /-- **A gauge transformation at one matter site fixes the state.** If `𝓡 · X = X V`,
 `𝓒 · Y = V⁻¹ Y W` and `𝓛 · Z = W⁻¹ Z`, then `𝓡 ⊗ 𝓒 ⊗ 𝓛` fixes every coefficient
-`tr(P X^p Y^q Z^r Q)`. Source: arXiv:1708.00362, line 2669. -/
+`tr(P X^p Y^q Z^r Q)`. Source: arXiv:1708.00362, lines 2673–2676. -/
 theorem trace_triple_invariant {V Vinv : Matrix k₁ k₁ ℂ} {W Winv : Matrix k₂ k₂ ℂ}
     (hV : V * Vinv = 1) (hW : W * Winv = 1)
     (hX : ∀ p, ∑ p', R p p' • X p' = X p * V)
@@ -77,7 +77,7 @@ theorem trace_triple_invariant {V Vinv : Matrix k₁ k₁ ℂ} {W Winv : Matrix 
 omit [DecidableEq k₁] [DecidableEq k₂] in
 /-- **The lattice Gauss law from the virtual one.** If `R · X = X τ`, `Q · Y = -τ Y + Y τ'` and
 `L · Z = -τ' Z`, then `(R^{[2K]} + Q^{[2K+1]} + L^{[2K+2]}) ψ = 0` on every coefficient
-`tr(P X^p Y^q Z^r Q)`. Source: arXiv:1708.00362, `eq:GaussLaw2`, line 2675. -/
+`tr(P X^p Y^q Z^r Q)`. Source: arXiv:1708.00362, `eq:GaussLaw2`, line 2678. -/
 theorem trace_triple_gaussLaw (Rg : Matrix a a ℂ) (Qg : Matrix i i ℂ) (Lg : Matrix b b ℂ)
     {τ : Matrix k₁ k₁ ℂ} {τ' : Matrix k₂ k₂ ℂ}
     (hX : ∀ p, ∑ p', Rg p p' • X p' = X p * τ)

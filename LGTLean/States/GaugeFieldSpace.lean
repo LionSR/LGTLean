@@ -14,7 +14,8 @@ Let `B` be a gauge-field tensor with `Σ_j 𝓡(g)_{ij} B^j = B^i X(g)` and
 representations of a group `G` on the physical space `ℂ^d`. The vectors
 `φ_{αβ} = Σ_i ⟨α|B^i|β⟩ |i⟩` span the subspace `ℋ` that occurs at a gauge-field site
 (`LGT.MPS.trace_mul_mem_span`). `𝓡` and `𝓛` preserve `ℋ` and commute on it
-(`LGT.MPS.mulVec_mem_span_of_right`, `…_of_left`, `LGT.MPS.mulVec_comm_of_mem_span`), so
+(`LGT.MPS.mulVec_mem_physicalSubspace_of_right`,
+`…_of_left`, `LGT.MPS.mulVec_comm_of_mem_physicalSubspace`), so
 `(g, h) ↦ 𝓛(g) 𝓡(h)` is a projective representation of `G × G` on `ℋ`, and
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary` decomposes it when `𝓡` and `𝓛`
 are unitary, for any group, and `ProjectiveRepresentation.exists_tensor_decomposition_of_continuous`
@@ -26,10 +27,10 @@ when `G` is compact and `𝓡`, `𝓛` are continuous, in particular when `G` is
 The multipliers of `𝓡` and `𝓛` need not be inverse to each other, and the matrices `X(g)` and
 `Y(g)⁻¹` (written `W(g)` here) need not be invertible or representations.
 
-The representations of the source are unitary (lines 457–463), and for unitary `𝓡` and `𝓛`
+The representations of the source are unitary (lines 459–463), and for unitary `𝓡` and `𝓛`
 complete reducibility holds by orthogonal complements, for any group
 (`LGTLean.States.UnitaryReducibility`): `LGT.MPS.exists_physicalSpace_decomposition_of_unitary`
-has the hypotheses of the source. For a finite or compact group, as in the source (line 1947),
+has the hypotheses of the source. For a finite or compact group, as in the source (line 1948),
 complete reducibility of continuous representations is proved by the Haar average
 (`LGTLean.States.CompactReducibility`). **Scope restriction (continuous representations):**
 `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` takes `𝓡` and `𝓛` continuous in place
@@ -54,8 +55,7 @@ Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `eq:BRightGroupTrans
 * `LGT.MPS.exists_physicalSpace_decomposition_of_unitary` — Proposition `prop:HBsturct` for
   unitary representations of any group, on the span `ℋ` of the vectors `φ_{αβ}`.
 * `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` — the same for continuous
-  representations of a compact group.
-* `LGT.MPS.exists_physicalSpace_decomposition` — the same for a finite group.
+  representations of a compact group, such as a finite group with the discrete topology.
 -/
 
 open Matrix
@@ -76,7 +76,7 @@ projective representations of a compact group on `ℂ^d`, and `B` a tensor with
 `𝓡(g) b_{k,m,n} = Σ_{n'} D^{r_k}(g)_{n'n} b_{k,m,n'}`, where the `D^{l_k}` and `D^{r_k}` are
 irreducible projective representations with the multipliers of `𝓛` and `𝓡`. Source:
 arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at lines 1896–1950, "for finite or compact
-groups", line 1947) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
+groups", line 1948) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
 theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] (R : ProjectiveRepresentation (D := d) γ)
     (L : ProjectiveRepresentation (D := d) γ') (hRc : Continuous R.X) (hLc : Continuous L.X)
@@ -84,28 +84,15 @@ theorem exists_physicalSpace_decomposition_of_continuous [TopologicalSpace G]
     {X : G → Matrix β₂ β₂ ℂ} {W : G → Matrix β₁ β₁ ℂ}
     (hR : ∀ g i, ∑ j, (R.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = B i * X g)
     (hL : ∀ g i, ∑ j, (L.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = W g * B i) :
-    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
-      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
-      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
-      LinearIndependent ℂ b ∧
-      Submodule.span ℂ (Set.range b) =
-        Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) ∧
-      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
-      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
-      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
-      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
-      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
-      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
+    Nonempty (L.TensorDecomposition R (physicalSubspace B)) :=
   L.exists_tensor_decomposition_of_continuous R hLc hRc _
-    (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
-    (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
-    (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_left (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_right (hR g) hv)
+    (fun g h _ hv ↦ mulVec_comm_of_mem_physicalSubspace (hR h) (hL g) hv)
 
 /-- **Proposition `prop:HBsturct` for unitary representations**, for any group and with no
 topology: the conclusion of `LGT.MPS.exists_physicalSpace_decomposition_of_continuous` holds for
-unitary `𝓡` and `𝓛`, the representations of the source (lines 457–463), by
+unitary `𝓡` and `𝓛`, the representations of the source (lines 459–463), by
 `ProjectiveRepresentation.exists_tensor_decomposition_of_unitary`, whose complements are
 orthogonal complements. Source: arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at
 lines 1896–1950) and `rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
@@ -116,52 +103,11 @@ theorem exists_physicalSpace_decomposition_of_unitary (R : ProjectiveRepresentat
     {B : Fin d → Matrix β₁ β₂ ℂ} {X : G → Matrix β₂ β₂ ℂ} {W : G → Matrix β₁ β₁ ℂ}
     (hR : ∀ g i, ∑ j, (R.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = B i * X g)
     (hL : ∀ g i, ∑ j, (L.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = W g * B i) :
-    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
-      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
-      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
-      LinearIndependent ℂ b ∧
-      Submodule.span ℂ (Set.range b) =
-        Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) ∧
-      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
-      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
-      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
-      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
-      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
-      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ :=
+    Nonempty (L.TensorDecomposition R (physicalSubspace B)) :=
   L.exists_tensor_decomposition_of_unitary R hLu hRu _
-    (fun g _ hv ↦ mulVec_mem_span_of_left (hL g) hv)
-    (fun g _ hv ↦ mulVec_mem_span_of_right (hR g) hv)
-    (fun g h _ hv ↦ mulVec_comm_of_mem_span (hR h) (hL g) hv)
-
-/-- **Proposition `prop:HBsturct` for a finite group**, the case of
-`LGT.MPS.exists_physicalSpace_decomposition_of_continuous` for the discrete topology. Source:
-arXiv:1708.00362v2, `prop:HBsturct` (line 900, proof at lines 1896–1950) and
-`rem:LLRRareTensorProducts` (line 922), for `ℋ` in place of `ℋ_B`. -/
-theorem exists_physicalSpace_decomposition [Finite G] (R : ProjectiveRepresentation (D := d) γ)
-    (L : ProjectiveRepresentation (D := d) γ') {B : Fin d → Matrix β₁ β₂ ℂ}
-    {X : G → Matrix β₂ β₂ ℂ} {W : G → Matrix β₁ β₁ ℂ}
-    (hR : ∀ g i, ∑ j, (R.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = B i * X g)
-    (hL : ∀ g i, ∑ j, (L.X g : Matrix (Fin d) (Fin d) ℂ) i j • B j = W g * B i) :
-    ∃ (K : ℕ) (l r : Fin K → ℕ) (Dl : ∀ k, G → Matrix (Fin (l k)) (Fin (l k)) ℂ)
-      (Dr : ∀ k, G → Matrix (Fin (r k)) (Fin (r k)) ℂ)
-      (b : (Σ k, Fin (l k) × Fin (r k)) → Fin d → ℂ),
-      LinearIndependent ℂ b ∧
-      Submodule.span ℂ (Set.range b) =
-        Submodule.span ℂ (Set.range fun p : β₁ × β₂ ↦ fun i ↦ B i p.1 p.2) ∧
-      (∀ k, IsIrreducibleAction (Dl k)) ∧ (∀ k, IsIrreducibleAction (Dr k)) ∧
-      (∀ k, 0 < l k) ∧ (∀ k, 0 < r k) ∧
-      (∀ k g h, Dl k g * Dl k h = (γ' (g, h) : ℂ) • Dl k (g * h)) ∧
-      (∀ k g h, Dr k g * Dr k h = (γ (g, h) : ℂ) • Dr k (g * h)) ∧
-      (∀ g k m n, (L.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ m', Dl k g m' m • b ⟨k, m', n⟩) ∧
-      ∀ g k m n, (R.X g : Matrix (Fin d) (Fin d) ℂ) *ᵥ b ⟨k, m, n⟩ =
-        ∑ n', Dr k g n' n • b ⟨k, m, n'⟩ := by
-  let : TopologicalSpace G := ⊥
-  have : DiscreteTopology G := ⟨rfl⟩
-  exact exists_physicalSpace_decomposition_of_continuous R L continuous_of_discreteTopology
-    continuous_of_discreteTopology hR hL
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_left (hL g) hv)
+    (fun g _ hv ↦ mulVec_mem_physicalSubspace_of_right (hR g) hv)
+    (fun g h _ hv ↦ mulVec_comm_of_mem_physicalSubspace (hR h) (hL g) hv)
 
 end MPS
 

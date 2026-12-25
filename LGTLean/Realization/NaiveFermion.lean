@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.AbelianFlux
-import LGTLean.Realization.FermionFockBasis
+import LGTLean.Realization.FermionMatter
 
 /-!
 # Naive fermions: two species of one abelian charge
@@ -129,11 +129,6 @@ theorem diagonalLink_U (ℓ : GaugeLink (charRep c) A) :
 @[simp]
 theorem diagonalLink_Urev (ℓ : GaugeLink (charRep c) A) :
     (diagonalLink s ℓ).Urev = diagonal fun _ ↦ ℓ.Urev () () :=
-  rfl
-
-/-- The electric terms of the link of `s` species are those of the abelian link. -/
-theorem diagonalLink_invariants (ℓ : GaugeLink (charRep c) A) :
-    (diagonalLink s ℓ).invariants = ℓ.invariants :=
   rfl
 
 end AbelianFlux

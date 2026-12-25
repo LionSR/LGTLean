@@ -40,7 +40,7 @@ sum of the hopping terms (`LGT.GaugeSystem.conj_parallelGaugeMatterUnit`): `W_{e
 in one parallel step, exactly.
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the matter
-gauge transformation (lines 160–210), `Z_{mn}` and `Zdagger` (lines 301–317), the gauge–matter
+gauge transformation (lines 158–211), `Z_{mn}` and `Zdagger` (lines 301–317), the gauge–matter
 Hamiltonian (lines 410–418), and the section "The gauge-matter interactions" (lines 613–686):
 `𝒰_W` (lines 623–627), `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_{mn}` (lines 635–639), `EqHGM` (lines 640–648),
 the parallel sequence over the even horizontal links and `W_{eh}` (lines 667–686).
@@ -49,7 +49,7 @@ the parallel sequence over the even horizontal links and `W_{eh}` (lines 667–6
 `Σ_g |g⟩⟨g| ⊗ θ_g`, not `e^{i Z_{mn} ψ†_m ψ_n}` with the matrix logarithm of lines 301–317;
 both satisfy the relation of lines 635–639, which is all the source uses, and they differ by a
 diagonal operator of the link (a phase `det D(g)` on odd sites with the staggering of
-lines 190–200), which commutes with `H_t`. Documented in
+lines 189–205), which commutes with `H_t`. Documented in
 `docs/paper-gaps/zfrc16_stator_plaquette.tex`.
 
 **Scope restriction (finite groups):** the group is finite, with the group-element states of a
@@ -214,6 +214,23 @@ theorem IsGroupElementBasis.commute_Urev (hP : ℓ.IsGroupElementBasis P) (g : G
     Commute (P g) (ℓ.Urev a b) := by
   rw [hP.Urev_eq]
   exact hP.commute_sum _ g
+
+/-- A link with projections onto the group elements is invertible: `U` and `Urev` act on the
+range of `P_g` as the inverse matrices `D(g)` and `D(g⁻¹)`. -/
+theorem IsGroupElementBasis.isInvertible (hP : ℓ.IsGroupElementBasis P) : ℓ.IsInvertible := by
+  classical
+  have key : ∀ {f f' : G → Matrix n n 𝕜}, (∀ g, f g * f' g = 1) → ∀ a b,
+      ∑ c, (∑ g, f g a c • P g) * ∑ h, f' h c b • P h = (1 : Matrix n n A) a b := by
+    intro f f' h a b
+    simp only [Finset.sum_mul_sum, smul_mul_smul_comm, hP.complete.mul_eq, smul_ite, smul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rw [Finset.sum_comm]
+    simp only [← Finset.sum_smul, ← Matrix.mul_apply, h, Matrix.one_apply]
+    split_ifs <;> simp [hP.complete.complete]
+  constructor <;> refine Matrix.ext fun a b ↦ ?_ <;>
+    simp only [Matrix.mul_apply, hP.U_eq, hP.Urev_eq]
+  · exact key (fun g ↦ by rw [← map_mul, mul_inv_cancel, map_one]) a b
+  · exact key (fun g ↦ by rw [← map_mul, inv_mul_cancel, map_one]) a b
 
 end GaugeLink
 
@@ -443,7 +460,7 @@ def hoppingTerm (t t' : 𝕜) (e : E) : 𝒜 :=
 
 /-- **The gauge–matter term of a link** `H_GM(e) = t ψ†_x U_e ψ_y + t' ψ†_y U_e† ψ_x`, the hopping
 terms of the Kogut–Susskind Hamiltonian along `e` and back. Source: arXiv:1607.08121,
-lines 410–418 and 614–618. -/
+lines 410–418 and 616–621. -/
 def gaugeMatterTerm (t t' : 𝕜) (e : E) : 𝒜 :=
   t • S.fermionHopping τ (.forward e (.nil (Λ.dst e))) +
     t' • S.fermionHopping τ (.backward e (.nil (Λ.src e)))
@@ -488,17 +505,17 @@ theorem commute_gaugeMatterUnit_wilsonLine (x : V) :
     ∀ {y z : V} (p : Λ.Path y z) (a b : n),
       Commute (S.gaugeMatterUnit hP x : 𝒜) (S.wilsonLine p a b)
   | _, _, .nil _, a, b => by
-    rw [wilsonLine_nil, one_apply]
+    rw [wilsonLine_nil, Matrix.one_apply]
     split
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e' p, a, b => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (S.commute_gaugeMatterUnit_U hP x e' a c).mul_right
         (commute_gaugeMatterUnit_wilsonLine x p c b)
   | _, _, .backward e' p, a, b => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun c _ ↦
       (S.commute_gaugeMatterUnit_Urev hP x e' a c).mul_right
         (commute_gaugeMatterUnit_wilsonLine x p c b)
@@ -538,7 +555,7 @@ omit hτ in
 variable {S} in
 /-- **The parallel gauge–matter interaction** `𝒰^{eh}_W = Π_{e} 𝒰_W(src e, e)` over a list of
 links, each interacting with the matter at its source. Source: arXiv:1607.08121,
-lines 667–671. -/
+lines 667–673. -/
 def parallelGaugeMatterUnit {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
     (l : List E) : 𝒜ˣ :=
   (l.map fun e ↦ S.gaugeMatterUnit (hQ e) (Λ.src e)).prod

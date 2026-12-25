@@ -254,7 +254,8 @@ theorem gauge_apply (r : V → ZMod 2) (ψ : State V E) (x : Config V E) :
       change r (Λ.src e) + p.2 e + -r (Λ.dst e) = p.2 e + (r (Λ.src e) - r (Λ.dst e))
       ring
   rw [system, GaugeSystem.coe_map_gauge, AlgEquiv.coe_toAlgHom, LinearEquiv.conjAlgEquiv_apply,
-    LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+    LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap]
   have hx : x = σ (x.1 + r, x.2 + grad Λ r) := by
     simp [σ, add_assoc, add_self]
   rw [Module.Basis.equivFun_apply, hx, Module.Basis.repr_apply_eq_of_apply_eq_basis _ _ σ hb,
@@ -412,7 +413,7 @@ theorem gaugeAverage_mul_diag (F : (E → ZMod 2) → ℂ) :
     gaugeAverage Λ * diag (fun x ↦ F (x.2 + grad Λ x.1)) =
       diag (fun x ↦ F (x.2 + grad Λ x.1)) * gaugeAverage Λ := by
   refine LinearMap.ext fun ψ ↦ funext fun x ↦ ?_
-  simp only [Module.End.mul_apply, gaugeAverage_apply, diag_apply, map_add,
+  simp only [mul_apply_eq_comp, gaugeAverage_apply, diag_apply, map_add,
     add_grad_add_grad, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
@@ -479,13 +480,13 @@ theorem gaussLaw_iff (ψ : State V E) :
     intro v
     constructor
     · intro h
-      rw [← Module.End.mul_apply, ← cnot_mul_gaussFlip, Module.End.mul_apply, h]
+      rw [← mul_apply_eq_comp, ← cnot_mul_gaussFlip, mul_apply_eq_comp, h]
     · intro h
       calc gaussFlip Λ v ψ = (cnot Λ * cnot Λ) (gaussFlip Λ v ψ) := by
-            rw [cnot_mul_cnot, Module.End.one_apply]
+            rw [cnot_mul_cnot, one_apply_eq_self]
         _ = cnot Λ ((cnot Λ * gaussFlip Λ v) ψ) := rfl
         _ = cnot Λ (sigmaX v (cnot Λ ψ)) := by rw [cnot_mul_gaussFlip]; rfl
-        _ = ψ := by rw [h, ← Module.End.mul_apply, cnot_mul_cnot, Module.End.one_apply]
+        _ = ψ := by rw [h, ← mul_apply_eq_comp, cnot_mul_cnot, one_apply_eq_self]
   simp only [hC]
   constructor
   · intro h s t
@@ -616,7 +617,7 @@ theorem equivFun_gaugingMap (φ : ⨂[ℂ] _ : V, (Multiplicative (ZMod 2) →�
     funext fun x ↦ (stateBasis_equivFun_tmul_vacuum φ x).symm
   rw [h, GroupElement.gaugingMap_apply, gaugeAverage, system, GaugeSystem.map_gaugeProjector,
     AlgEquiv.coe_toAlgHom, LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
 
 /-- **The example's gauging of a matter state is the gauging map**: for a matter wave function
@@ -686,9 +687,9 @@ theorem cnot_filtered (F : (E → ZMod 2) → ℂ) {Fx : Module.End ℂ (State V
   have hC : cnot Λ (gaugeAverage Λ (vacuum V E)) =
       fun x ↦ ((2 : ℂ) ^ Fintype.card V)⁻¹ * toricCode Λ x.2 :=
     funext (cnot_gaugeAverage_vacuum Λ)
-  rw [hvac, ← Module.End.mul_apply (cnot Λ), (commute_cnot_of_mem_adjoin Λ hFx).eq,
-    Module.End.mul_apply, ← Module.End.mul_apply (gaugeAverage Λ), gaugeAverage_mul_diag,
-    Module.End.mul_apply, ← Module.End.mul_apply (cnot Λ), cnot_mul_diag, Module.End.mul_apply,
+  rw [hvac, ← mul_apply_eq_comp (cnot Λ), (commute_cnot_of_mem_adjoin Λ hFx).eq,
+    mul_apply_eq_comp, ← mul_apply_eq_comp (gaugeAverage Λ), gaugeAverage_mul_diag,
+    mul_apply_eq_comp, ← mul_apply_eq_comp (cnot Λ), cnot_mul_diag, mul_apply_eq_comp,
     hC]
 
 end Filtered

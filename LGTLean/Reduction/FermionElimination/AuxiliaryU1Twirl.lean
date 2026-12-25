@@ -10,7 +10,7 @@ import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical
 
 Zohar and Cirac map a physical state `ψ` of an `SU(N)` theory to the state
 `|Ψ⟩ = 𝒩^{-1/2} ∫ 𝒟α e^{-i√(2N) Σ_x (D_0(x) - Q_0(x)) α(x)} |ψ⟩ ⊗ |{φ = 0}⟩` of the theory
-enlarged by an auxiliary `U(1)` field (arXiv:1905.00652, `Psi`, lines 782–790): the average over
+enlarged by an auxiliary `U(1)` field (arXiv:1905.00652, `Psi`, lines 764–770): the average over
 the auxiliary `U(1)` gauge transformations of `ψ ⊗ |{φ = 0}⟩`. On the finitely supported states
 of the enlarged theory the average `Π` over `U(1)^V` is algebraic: a state of definite auxiliary
 weight `r`, on which the transformation `(1, a)` acts by `∏_v a_v^{r_v}`, is kept if `r = 0` and
@@ -38,8 +38,9 @@ charges, and completes the description of the evaluation `ev = ⟨{φ = 0}|`
   of flows of closed paths (`LGT.Lattice.IsDivergenceFree.exists_eq_sum_zsmul_flow`).
 
 So the physical states of total charge zero are the quotient of the physical states of the
-enlarged theory by the span of the loop-flux differences; on a forest that span is zero, which
-is the isomorphism of arXiv:1905.00652, lines 828–833.
+enlarged theory by the span of the loop-flux differences, through the linear equivalence
+`[χ] ↦ ev χ`; on a forest that span is zero, which is the isomorphism of arXiv:1905.00652,
+lines 828–833.
 
 ## Main definitions
 
@@ -48,6 +49,11 @@ is the isomorphism of arXiv:1905.00652, lines 828–833.
 * `LGT.GaugeSystem.auxGauge` — the transformations `(1, a)` acting on `M ⊗ ℱ`.
 * `LGT.GaugeSystem.auxTwirl` — the twirl `Π` over the auxiliary `U(1)`.
 * `LGT.GaugeSystem.loopFluxDifferences` — the states `ψ ⊗ (|k⟩ - |k + flow p⟩)`.
+* `LGT.GaugeSystem.physicalChargeZero` — the physical states of total auxiliary charge zero.
+* `LGT.GaugeSystem.evalPhiZeroQuotEquiv`, `LGT.GaugeSystem.evalPhiZeroQuotEquivChargeZero` —
+  the physical states modulo the loop-flux differences, identified by `ev` with the image of `ev`
+  and with the physical states of total charge zero.
+* `LGT.GaugeSystem.evalPhiZeroEquivOfIsForest` — on a tree, `ev` itself as a linear equivalence.
 
 ## Main results
 
@@ -68,6 +74,8 @@ is the isomorphism of arXiv:1905.00652, lines 828–833.
   the flux basis are physical with the charges of their fluxes.
 * `LGT.GaugeSystem.physical_inf_ker_evalPhiZero` — **the physical states in the kernel of `ev`
   are spanned by the loop-flux differences**.
+* `LGT.GaugeSystem.evalPhiZeroQuotEquivChargeZero` — **the quotient isomorphism**: physical
+  states modulo the loop-flux differences `≃` physical states of total charge zero.
 
 ## Deviations from the source
 
@@ -80,7 +88,9 @@ Recorded in `docs/paper-gaps/zc19_auxiliary_u1_average.tex`.
   auxiliary charges (`⨆ q, auxChargeSpace q = ⊤`). The source's matter is fermionic, with the
   charge `θ^{n}` diagonal in the occupation number basis, so its states have this property; the
   hypothesis is needed here because the library's gauge systems act on an arbitrary module, on
-  which a homomorphism of `U(1)` need not be diagonalizable.
+  which a homomorphism of `U(1)` need not be diagonalizable. It is proved for the source's
+  system, fermion Fock sites with arbitrary links, in `AuxiliaryU1Fock.lean`
+  (`LGT.GaugeSystem.iSup_auxChargeSpace_tensor_fock_eq_top`), where the results hold without it.
 -/
 
 open Matrix
@@ -170,7 +180,7 @@ enlarged theory exactly when it is physical and invariant under the global auxil
 `∏_v c_v(θ) ψ = ψ`. A physical state of total charge zero is the sum of its components of
 definite charges, which are physical and of total charge zero; each is the image of
 `ψ_q ⊗ |Σ_v q_v • flow(v → r)⟩`. This is the map `|ψ⟩ ↦ |Ψ⟩` of arXiv:1905.00652, `Psi`
-(lines 782–790), read through `ev`, with the condition `Q_tot = 0` used at lines 806–810. -/
+(lines 764–770), read through `ev`, with the condition `Q_tot = 0` used at lines 806–810. -/
 theorem mem_map_evalPhiZero_physical_iff (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
     (p : ∀ v, Λ.Path v r) (ψ : M) :
     ψ ∈ (GS.u1ExtensionRep c).physical.map (evalPhiZero E M) ↔
@@ -305,7 +315,7 @@ theorem auxChargeProj_of_mem_ne {q q' : V → ℤ} (hqq' : q' ≠ q) {ψ : M}
 /-! ### The twirl -/
 
 /-- **The twirl over the auxiliary `U(1)`**, `Π (Σ_k m_k ⊗ |k⟩) = Σ_k P_{div k} m_k ⊗ |k⟩`: the
-average of arXiv:1905.00652, `Psi` (lines 782–790), `∫ 𝒟α e^{-i√(2N) Σ_x (D_0 - Q_0) α}`, over
+average of arXiv:1905.00652, `Psi` (lines 764–770), `∫ 𝒟α e^{-i√(2N) Σ_x (D_0 - Q_0) α}`, over
 the auxiliary transformations, on the finitely supported states, where it keeps the components
 of weight zero, `P_q m_k ⊗ |k⟩` with `q = div k`, and annihilates the others. -/
 def auxTwirl : Module.End ℂ (M ⊗[ℂ] FluxSpace E) :=
@@ -317,7 +327,7 @@ omit [DecidableEq E] in
 /-- The coefficients of `Π χ`: `P_{div k} m_k`. -/
 theorem coeffs_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) (k : E → ℤ) :
     coeffs (GS.auxTwirl c hW χ) k = GS.auxChargeProj c hW (Λ.divergence k) (coeffs χ k) := by
-  simp only [auxTwirl, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [auxTwirl, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearEquiv.apply_symm_apply, Finsupp.lsum_apply, Finsupp.sum, Finsupp.finsetSum_apply,
     Finsupp.lsingle_apply, Finsupp.single_apply, Finset.sum_ite_eq', Finsupp.mem_support_iff]
   split_ifs with h
@@ -352,12 +362,6 @@ states invariant under every auxiliary transformation `(1, a)`. -/
 theorem auxTwirl_eq_self_iff (χ : M ⊗[ℂ] FluxSpace E) :
     GS.auxTwirl c hW χ = χ ↔ χ ∈ sector (GS.auxGauge c) 1 :=
   ⟨fun h ↦ h ▸ GS.auxTwirl_mem_sector_one c hW χ, GS.auxTwirl_of_mem_sector_one c hW⟩
-
-omit [DecidableEq E] in
-theorem auxTwirl_auxTwirl (χ : M ⊗[ℂ] FluxSpace E) :
-    GS.auxTwirl c hW (GS.auxTwirl c hW χ) = GS.auxTwirl c hW χ := by
-  classical
-  exact GS.auxTwirl_of_mem_sector_one c hW (GS.auxTwirl_mem_sector_one c hW χ)
 
 theorem range_auxTwirl : LinearMap.range (GS.auxTwirl c hW) = sector (GS.auxGauge c) 1 :=
   le_antisymm (LinearMap.range_le_iff_comap.2 (eq_top_iff.2 fun χ _ ↦
@@ -410,7 +414,7 @@ theorem commute_auxTwirl_gauge (x : V → G × Circle) :
   exact (hc.map (GS.u1ExtensionRep c).gauge).units_val
 
 /-- **The twirl commutes with the enlarged Hamiltonian** `H_{U(N)}`, which is invariant under
-`G × U(1)` (arXiv:1905.00652, lines 778–781). -/
+`G × U(1)` (arXiv:1905.00652, lines 762–770). -/
 theorem commute_auxTwirl_fermionicHamiltonian [LinearOrder V] {P H : Type*} [Fintype P]
     [Fintype H] (τ : ∀ v, AM v) (K : GS.KogutSusskind P H)
     (hmass : ∀ v x, Commute (K.mass v) ((c v).charge x))
@@ -434,8 +438,8 @@ theorem auxTwirl_mem_physical {χ : M ⊗[ℂ] FluxSpace E}
   have h1 : ((GS.u1ExtensionRep c).gauge (fun v ↦ ((1 : G), (x v).2)) :
       Module.End ℂ (M ⊗[ℂ] FluxSpace E)) (GS.auxTwirl c hW χ) = GS.auxTwirl c hW χ :=
     (mem_sector_one_iff _ _).1 (GS.auxTwirl_mem_sector_one c hW χ) fun v ↦ (x v).2
-  rw [u1ExtensionRep_gauge_eq_mul, Module.End.mul_apply, h1, ← Module.End.mul_apply,
-    ← (GS.commute_auxTwirl_gauge c hW _).eq, Module.End.mul_apply, hχ]
+  rw [u1ExtensionRep_gauge_eq_mul, mul_apply_eq_comp, h1, ← mul_apply_eq_comp,
+    ← (GS.commute_auxTwirl_gauge c hW _).eq, mul_apply_eq_comp, hχ]
 
 /-- **`ev ∘ Π = ev` on the physical states** of the enlarged theory, which have weight zero. -/
 theorem evalPhiZero_auxTwirl {χ : M ⊗[ℂ] FluxSpace E}
@@ -456,7 +460,7 @@ theorem coeffs_tensorRep_tmul_one (X : Module.End ℂ M) (χ : M ⊗[ℂ] FluxSp
   | tmul m y =>
     rw [tensorRep, Module.endTensorEndAlgHom_apply, TensorProduct.AlgebraTensorModule.map_tmul,
       TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply,
-      TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, Module.End.one_apply, map_smul]
+      TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply, one_apply_eq_self, map_smul]
   | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
 
 /-- **A state of the enlarged theory is physical exactly when its components are**: `Σ_k m_k ⊗ |k⟩`
@@ -600,6 +604,77 @@ theorem physical_inf_ker_evalPhiZero :
         (GS.tmul_basisVec_mem_physical c hψ (by rwa [hdiv]))
     · rw [SetLike.mem_coe, LinearMap.mem_ker, TensorProduct.tmul_sub, map_sub, evalPhiZero_tmul,
         evalPhiZero_tmul, phiZeroAll_basisVec, phiZeroAll_basisVec, sub_self]
+
+/-! ### The quotient by the loop-flux differences -/
+
+/-- **The physical states of total auxiliary charge zero**: physical states `ψ` with
+`∏_v c_v(θ) ψ = ψ` for every `θ`, the states with `Q_tot = 0` of arXiv:1905.00652,
+lines 806–810. -/
+def physicalChargeZero : Submodule ℂ M :=
+  GS.physical ⊓ ⨅ θ : Circle, LinearMap.eqLocus (GS.auxCharges c fun _ ↦ θ) LinearMap.id
+
+omit [DecidableEq V] [DecidableEq E] in
+theorem mem_physicalChargeZero_iff (ψ : M) :
+    ψ ∈ GS.physicalChargeZero c ↔
+      ψ ∈ GS.physical ∧ ∀ θ : Circle, (GS.auxCharges c (fun _ ↦ θ) : Module.End ℂ M) ψ = ψ := by
+  simp [physicalChargeZero, LinearMap.mem_eqLocus]
+
+omit [DecidableEq V] in
+/-- **The image of the physical states under `ev`** is the space of physical states of total
+charge zero, when the states are sums of states of definite auxiliary charges and every vertex
+is joined to a root (`LGT.GaugeSystem.mem_map_evalPhiZero_physical_iff`). -/
+theorem map_evalPhiZero_physical (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
+    (p : ∀ v, Λ.Path v r) :
+    (GS.u1ExtensionRep c).physical.map (evalPhiZero E M) = GS.physicalChargeZero c :=
+  Submodule.ext fun ψ ↦ (GS.mem_map_evalPhiZero_physical_iff c hW p ψ).trans
+    (GS.mem_physicalChargeZero_iff c ψ).symm
+
+/-- The kernel of `ev` on the physical states, as a subspace of the physical states: the span of
+the loop-flux differences (`LGT.GaugeSystem.physical_inf_ker_evalPhiZero`). -/
+theorem ker_domRestrict_evalPhiZero :
+    LinearMap.ker ((evalPhiZero E M).domRestrict (GS.u1ExtensionRep c).physical) =
+      (Submodule.span ℂ (GS.loopFluxDifferences c)).comap
+        (GS.u1ExtensionRep c).physical.subtype := by
+  ext χ
+  rw [LinearMap.mem_ker, Submodule.mem_comap, ← GS.physical_inf_ker_evalPhiZero c]
+  simp [χ.property]
+
+/-- **The physical states modulo the loop-flux differences are the image of `ev`**, on any
+finite lattice and for any coupling: the linear equivalence induced by `ev`, the first
+isomorphism theorem for `ev` on the physical states with its kernel
+`LGT.GaugeSystem.physical_inf_ker_evalPhiZero`. -/
+def evalPhiZeroQuotEquiv :
+    ((GS.u1ExtensionRep c).physical ⧸ (Submodule.span ℂ (GS.loopFluxDifferences c)).comap
+        (GS.u1ExtensionRep c).physical.subtype) ≃ₗ[ℂ]
+      (GS.u1ExtensionRep c).physical.map (evalPhiZero E M) :=
+  (Submodule.quotEquivOfEq _ _ (GS.ker_domRestrict_evalPhiZero c).symm).trans
+    ((LinearMap.quotKerEquivRange _).trans
+      (LinearEquiv.ofEq _ _ (LinearMap.range_domRestrict _ _)))
+
+/-- **The physical states modulo the loop-flux differences are the physical states of total
+charge zero**: `[χ] ↦ ev χ` is a linear equivalence, when the states are sums of states of
+definite auxiliary charges and every vertex is joined to a root `r`. This is the corrected form
+of the isomorphism of arXiv:1905.00652, lines 828–833, on any lattice: the source's map
+`ψ ↦ Ψ` is dual to `ev`, and the physical space of `H_{U(N)}` is replaced by its quotient by the
+states that `ev` cannot see, the auxiliary fluxes around closed paths. -/
+def evalPhiZeroQuotEquivChargeZero (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
+    (p : ∀ v, Λ.Path v r) :
+    ((GS.u1ExtensionRep c).physical ⧸ (Submodule.span ℂ (GS.loopFluxDifferences c)).comap
+        (GS.u1ExtensionRep c).physical.subtype) ≃ₗ[ℂ] GS.physicalChargeZero c :=
+  (GS.evalPhiZeroQuotEquiv c).trans (LinearEquiv.ofEq _ _ (GS.map_evalPhiZero_physical c hW p))
+
+omit [DecidableEq V] in
+/-- **On a tree, `ev` is an isomorphism** from the physical states of the enlarged theory onto
+the physical states of total charge zero, when the states are sums of states of definite
+auxiliary charges: the isomorphism of arXiv:1905.00652, lines 828–833, which holds exactly on
+forests (`LGT.GaugeSystem.injOn_evalPhiZero_physical_iff`). -/
+def evalPhiZeroEquivOfIsForest (hΛ : Λ.IsForest) (hW : ⨆ q, GS.auxChargeSpace c q = ⊤) {r : V}
+    (p : ∀ v, Λ.Path v r) :
+    (GS.u1ExtensionRep c).physical ≃ₗ[ℂ] GS.physicalChargeZero c :=
+  (LinearEquiv.ofInjective _ fun χ χ' h ↦ Subtype.ext
+    (GS.injOn_evalPhiZero_physical c hΛ χ.property χ'.property h)).trans
+    ((LinearEquiv.ofEq _ _ (LinearMap.range_domRestrict _ _)).trans
+      (LinearEquiv.ofEq _ _ (GS.map_evalPhiZero_physical c hW p)))
 
 end GaugeSystem
 

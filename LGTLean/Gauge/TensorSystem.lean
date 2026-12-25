@@ -144,7 +144,7 @@ theorem GaugeSystem.tensor_noncommProd_linkEmb_tensorBasis (K : ∀ e, Module.En
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp, ih,
       GaugeSystem.tensor_linkEmb_tensorBasis Λ link matter a (K a) m _ (T a (l a)) 1
         (by simp only [ha, ↓reduceIte]; exact hK a (l a)), one_smul]
     congr 1
@@ -192,7 +192,7 @@ theorem GaugeSystem.tensor_noncommProd_linkEmb_tprod (K : ∀ e, Module.End 𝕜
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp, ih,
       GaugeSystem.tensor_linkEmb_tprod]
     congr 2
     funext e
@@ -214,7 +214,7 @@ theorem GaugeSystem.tensor_noncommProd_matterEmb_tprod (K : ∀ v, Module.End �
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih,
+    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp, ih,
       GaugeSystem.tensor_matterEmb_tprod]
     congr 2
     funext v
@@ -244,7 +244,7 @@ theorem GaugeSystem.tensor_gauge_tprod [Fintype V] [Fintype E] (g : V → G) (m 
       (fun _ _ _ _ h ↦ (GaugeSystem.tensor Λ link matter).link_commute h _ _) :=
     MonoidHom.noncommPiCoprod_apply
       (hcomm := (GaugeSystem.tensor Λ link matter).linkUnitHom_pairwise) _ _
-  rw [GaugeSystem.coe_gauge, Module.End.mul_apply, hM, hL]
+  rw [GaugeSystem.coe_gauge, mul_apply_eq_comp, hM, hL]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod Λ link matter
       (fun v ↦ ((matter v).charge (g v) : Module.End 𝕜 (MM v))),
     GaugeSystem.tensor_noncommProd_linkEmb_tprod Λ link matter
@@ -259,7 +259,7 @@ theorem GaugeSystem.tensor_linkEmb_tprod_of_eq_smul (e : E) (K : Module.End 𝕜
         (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
       c • (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) := by
   rw [GaugeSystem.tensor_linkEmb_tprod, hK, MultilinearMap.map_update_smul,
-    Function.update_eq_self, TensorProduct.tmul_smul]
+    Function.update_eq_self, RingHom.id_apply, TensorProduct.tmul_smul]
 
 /-- A matter operator with the factor of its vertex as eigenvector multiplies the product state
 by the eigenvalue. -/
@@ -269,7 +269,7 @@ theorem GaugeSystem.tensor_matterEmb_tprod_of_eq_smul (v : V) (K : Module.End �
         (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) =
       c • (PiTensorProduct.tprod 𝕜 m ⊗ₜ[𝕜] PiTensorProduct.tprod 𝕜 l) := by
   rw [GaugeSystem.tensor_matterEmb_tprod, hK, MultilinearMap.map_update_smul,
-    Function.update_eq_self, TensorProduct.smul_tmul']
+    Function.update_eq_self, RingHom.id_apply, TensorProduct.smul_tmul']
 
 end ProductStates
 

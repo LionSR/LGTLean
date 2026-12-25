@@ -73,6 +73,7 @@ namespace SU2Lattice
 namespace Untruncated
 
 open SU2Irreps
+open SU2Fermion (siteBasis)
 
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
 
@@ -334,15 +335,33 @@ theorem hasEigenvector_electric_rectanglePlaquette_vacuum (g2 : ℂ) {m n : ℕ}
 
 /-! ### The string with fermions -/
 
-/-- The coefficient `p ↦ (p.2)_a` of the singly occupied state `ψ†_a |0⟩` of a two-colour
-site. -/
+/-- The coefficient of the singly occupied state `ψ†_a |0⟩` of a two-colour site. -/
 def singleCoord (a : Fin 2) : Module.Dual ℂ SU2Fermion.Site :=
-  (LinearMap.proj a).comp ((LinearMap.fst ℂ (Fin 2 → ℂ) ℂ).comp
-    (LinearMap.snd ℂ ℂ ((Fin 2 → ℂ) × ℂ)))
+  siteBasis.coord (.inr (.inl a))
 
-@[simp]
-theorem singleCoord_apply (a : Fin 2) (p : SU2Fermion.Site) : singleCoord a p = p.2.1 a :=
-  rfl
+theorem singleCoord_cdag (a b : Fin 2) (p : SU2Fermion.Site) :
+    singleCoord a (FermionFock.cdag b p) = if a = b then siteBasis.repr p (.inl ()) else 0 := by
+  have h : (singleCoord a).comp (FermionFock.cdag b) =
+      if a = b then siteBasis.coord (.inl ()) else 0 := by
+    refine siteBasis.ext fun x ↦ ?_
+    rcases x with _ | x | _ <;> split_ifs with hab <;>
+      simp [singleCoord, hab]
+  have h' := LinearMap.congr_fun h p
+  rw [LinearMap.comp_apply] at h'
+  rw [h']
+  split_ifs <;> rfl
+
+theorem singleCoord_c (a b : Fin 2) (p : SU2Fermion.Site) :
+    singleCoord a (FermionFock.c b p) = SU2Half.ε b a * siteBasis.repr p (.inr (.inr ())) := by
+  have h : (singleCoord a).comp (FermionFock.c b) =
+      SU2Half.ε b a • siteBasis.coord (.inr (.inr ())) := by
+    refine siteBasis.ext fun x ↦ ?_
+    rcases x with _ | x | _
+    · simp [singleCoord]
+    · simp only [LinearMap.comp_apply, SU2Fermion.c_siteBasis_single]
+      split_ifs <;> simp [singleCoord]
+    · fin_cases a <;> simp [singleCoord]
+  exact LinearMap.congr_fun h p
 
 variable [LinearOrder V]
 
@@ -351,10 +370,10 @@ omit [Fintype E] in
 even: it annihilates at `y` and leaves the other factors, the Jordan–Wigner string acting
 trivially on even factors. -/
 theorem jwAnnihilation_vacuum {φ : V → SU2Fermion.Site}
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (y : V) (b : Fin 2) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (y : V) (b : Fin 2) :
     (RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation τ y b (vacuum φ) =
-      vacuum (Function.update φ y (SU2Fermion.c b (φ y))) := by
-  rw [GaugeSystem.jwAnnihilation, Module.End.mul_apply, GaugeSystem.annihilation,
+      vacuum (Function.update φ y (FermionFock.c b (φ y))) := by
+  rw [GaugeSystem.jwAnnihilation, mul_apply_eq_comp, GaugeSystem.annihilation,
     Function.comp_apply, vacuum, vacuum, RepBasis.system, GaugeSystem.tensor_matterEmb_tprod,
     GaugeSystem.jwString, GaugeSystem.jwStringOn]
   erw [GaugeSystem.tensor_noncommProd_matterEmb_tprod]
@@ -374,9 +393,9 @@ theorem tensorFunctional_jwCreation (g : V → Module.Dual ℂ SU2Fermion.Site)
     (f : E → Module.Dual ℂ (LGT.RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) (x : V) (a : Fin 2)
     (z : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E) :
     tensorFunctional g f ((RepBasis.system D (normCoupling D hD) Λ).jwCreation τ x a z) =
-      tensorFunctional (Function.update (fun v ↦ if v < x then (g v).comp SU2Fermion.parity
-        else g v) x ((g x).comp (SU2Fermion.cdag a))) f z := by
-  rw [GaugeSystem.jwCreation, Module.End.mul_apply, GaugeSystem.creation, Function.comp_apply,
+      tensorFunctional (Function.update (fun v ↦ if v < x then (g v).comp FermionFock.parity
+        else g v) x ((g x).comp (FermionFock.cdag a))) f z := by
+  rw [GaugeSystem.jwCreation, mul_apply_eq_comp, GaugeSystem.creation, Function.comp_apply,
     GaugeSystem.jwString, RepBasis.system, GaugeSystem.tensorFunctional_jwStringOn,
     GaugeSystem.tensorFunctional_matterEmb]
   congr 2
@@ -396,7 +415,8 @@ nonzero. Source: arXiv:1503.02312v2, footnote lines 1141–1145; for the Dirac s
 973–977. -/
 theorem fermionHopping_vacuum_ne_zero [Finite E] {x y : V} (p : Λ.Path x y)
     (hp : p.links.card = p.length) (hxy : x ≠ y) {φ : V → SU2Fermion.Site} (hφ : ∀ v, φ v ≠ 0)
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (hx : (φ x).1 ≠ 0) (hy : (φ y).2.2 ≠ 0) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (hx : siteBasis.repr (φ x) (.inl ()) ≠ 0)
+    (hy : siteBasis.repr (φ y) (.inr (.inr ())) ≠ 0) :
     (RepBasis.system D (normCoupling D hD) Λ).fermionHopping τ p (vacuum φ) ≠ 0 := by
   have := Fintype.ofFinite E
   choose g₀ hg₀ using fun v ↦ Module.Projective.exists_dual_ne_zero ℂ (hφ v)
@@ -405,15 +425,14 @@ theorem fermionHopping_vacuum_ne_zero [Finite E] {x y : V} (p : Λ.Path x y)
   intro h
   have h' := congrArg (tensorFunctional g (fun _ : E ↦ linkFunctional 1)) h
   simp only [GaugeSystem.fermionHopping, dotProduct, Matrix.mulVec, LinearMap.sum_apply,
-    Module.End.mul_apply, map_sum, map_zero, tensorFunctional_jwCreation,
+    mul_apply_eq_comp, map_sum, map_zero, tensorFunctional_jwCreation,
     jwAnnihilation_vacuum D hD Λ hpar, tensorFunctional_wilsonLine_vacuum D hD Λ _ _ p hp,
     Matrix.one_apply, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h'
   rw [Fin.sum_univ_two, Fintype.prod_eq_mul_prod_compl x, Fintype.prod_eq_mul_prod_compl x]
     at h'
   simp only [Function.update_self, Function.update_of_ne hxy, LinearMap.comp_apply, g,
-    ite_true, singleCoord_apply, SU2Fermion.cdag_apply, Pi.smul_apply, smul_eq_mul,
-    Pi.single_eq_same, Pi.single_eq_of_ne (show (0 : Fin 2) ≠ 1 by decide), mul_one, mul_zero,
-    zero_mul, add_zero] at h'
+    ite_true, singleCoord_cdag, show (0 : Fin 2) ≠ 1 by decide, ite_false, zero_mul,
+    mul_one, add_zero] at h'
   refine mul_ne_zero (mul_ne_zero hx (Finset.prod_ne_zero_iff.mpr fun v hv ↦ ?_))
     (pow_ne_zero _ pairWeight_zero_ne_zero) h'
   have hvx : v ≠ x := by simpa using hv
@@ -421,7 +440,9 @@ theorem fermionHopping_vacuum_ne_zero [Finite E] {x y : V} (p : Λ.Path x y)
   by_cases hvy : v = y
   · subst hvy
     simp only [Function.update_self, ite_eq_right hvx, ite_true]
-    split_ifs <;> simp [SU2Half.ε, hy]
+    have hc : FermionFock.parity (FermionFock.c 0 (φ v)) = -FermionFock.c 0 (φ v) := by
+      rw [← neg_eq_iff_eq_neg, ← FermionFock.c_parity, hpar]
+    split_ifs <;> simp [singleCoord_c, SU2Half.ε, hy, hc]
   · rw [Function.update_of_ne hvy]
     simp only [ite_eq_right hvx, ite_eq_right hvy]
     split_ifs
@@ -438,7 +459,8 @@ footnote lines 1141–1145, lines 1150–1157 and 973–977. -/
 theorem hasEigenvector_strongCoupling_fermionHopping_vacuum (g2 : ℂ) (m : V → ℂ) {x y : V}
     (p : Λ.Path x y) (hp : p.IsForwardSimple) (hxy : x ≠ y) {φ : V → SU2Fermion.Site}
     {k : V → ℂ} (hk : ∀ v, siteNumber (φ v) = k v • φ v) (hφ : ∀ v, φ v ≠ 0)
-    (hpar : ∀ v, SU2Fermion.parity (φ v) = φ v) (hx : (φ x).1 ≠ 0) (hy : (φ y).2.2 ≠ 0) :
+    (hpar : ∀ v, FermionFock.parity (φ v) = φ v) (hx : siteBasis.repr (φ x) (.inl ()) ≠ 0)
+    (hy : siteBasis.repr (φ y) (.inr (.inr ())) ≠ 0) :
     Module.End.HasEigenvector
       ((∑ v, m v • (RepBasis.system D (normCoupling D hD) Λ).matterEmb v siteNumber) +
         (RepBasis.system D (normCoupling D hD) Λ).electric

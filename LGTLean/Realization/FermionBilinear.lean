@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Realization.StaggeredFermion
+import LGTLean.Realization.FermionFockBasis
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Analysis.Isometry.CoisometricCompression
 
@@ -31,11 +31,12 @@ then `e^X C_a = Σ_b (e^q)_{ba} C_b e^X`) mentions no fermions; it belongs besid
 `Matrix.exp_kronecker_sum` in QICLean and is stated here until it moves there.
 
 With `D(g) = e^{iq}` this writes the gauge transformation of the staggered site as the source
-does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`.
+does: `Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`
+(`LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge`).
 
 Source: Zohar and Burrello, arXiv:1409.3085v2, `LGT.tex`, Proposition 1 (lines 165–175, the
 operator `Θ^{Q,j}_g = e^{iψ†_a q_{ab}(g) ψ_b} det(g⁻¹)^N` with `q(g) = -i log D(g)`) and its
-proof (lines 177–221, ending with `Θ̃ ψ†_a Θ̃† = ψ†_b (e^{iq})_{ba}`). The source takes `q` to be
+proof (lines 181–221, ending with `Θ̃ ψ†_a Θ̃† = ψ†_b (e^{iq})_{ba}`). The source takes `q` to be
 a logarithm of `D(g)`; here `q` is any matrix with `D(g) = e^{iq}`.
 
 ## Main definitions
@@ -47,8 +48,6 @@ a logarithm of `D(g)`; here `q` is any matrix with `D(g) = e^{iq}`.
 * `LGT.FermionFock.oneBody_mul_cdag` — `[ψ†qψ, ψ†_a] = Σ_b q_{ba} ψ†_b`.
 * `LGT.FermionFock.oneBody_apply_one` — `ψ†qψ |Ω⟩ = 0`.
 * `LGT.FermionFock.toMatrixAlgEquiv_secondQ_exp` — `Λ(e^q) = e^{ψ†qψ}`, in any basis.
-* `LGT.FermionFock.toMatrixAlgEquiv_staggeredMatter_charge` — Proposition 1:
-  `Θ_g = det(D(g⁻¹))^N e^{iψ†qψ}` when `D(g) = e^{iq}`.
 -/
 
 open Matrix CliffordAlgebra NormedSpace
@@ -65,7 +64,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-! ### The one-body operator -/
 
 /-- **The one-body operator** `ψ†qψ = Σ_{ab} q_{ab} ψ†_a ψ_b` of a matrix `q`, linear in `q`.
-Source: arXiv:1409.3085v2, line 170. -/
+Source: arXiv:1409.3085v2, line 171. -/
 def oneBody : Matrix n n ℂ →ₗ[ℂ] Module.End ℂ (Fock n) where
   toFun q := ∑ a, ∑ b, q a b • (cdag a * c b)
   map_add' q q' := by
@@ -125,9 +124,9 @@ theorem eq_secondQ_of_mul_cdag {E : Module.End ℂ (Fock n)} {M : Matrix n n ℂ
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | ι_mul x m hx =>
     change E (ExteriorAlgebra.ι ℂ m * x) = secondQ M (ExteriorAlgebra.ι ℂ m * x)
-    simp only [ι_mul_eq_sum_cdag, map_sum, map_smul, ← Module.End.mul_apply, h,
+    simp only [ι_mul_eq_sum_cdag, map_sum, map_smul, ← mul_apply_eq_comp, h,
       secondQ_mul_cdag]
-    simp only [Module.End.mul_apply, hx]
+    simp only [mul_apply_eq_comp, hx]
 
 /-! ### The exponential -/
 
@@ -163,7 +162,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (v : Module.Basis ι ℂ (Fo
 
 /-- **The exponential of the one-body operator is the second quantization of the exponential**:
 `Λ(e^q) = e^{ψ†qψ}`, in the matrices of any basis of the Fock space. Source: arXiv:1409.3085v2,
-lines 165–175 and 219–221. -/
+lines 165–175 and 218–221. -/
 theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
     LinearMap.toMatrixAlgEquiv v (secondQ (exp q)) =
       exp (LinearMap.toMatrixAlgEquiv v (oneBody q)) := by
@@ -176,14 +175,14 @@ theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
       Algebra.linearMap ℂ (Fock n) ∘ₗ (ExteriorAlgebra.algebraMapInv : Fock n →ₐ[ℂ] ℂ).toLinearMap
     have hP : oneBody q * P = 0 := by
       refine LinearMap.ext fun x ↦ ?_
-      simp only [P, Module.End.mul_apply, LinearMap.comp_apply, Algebra.linearMap_apply,
+      simp only [P, mul_apply_eq_comp, LinearMap.comp_apply, Algebra.linearMap_apply,
         Algebra.algebraMap_eq_smul_one, map_smul, oneBody_apply_one, smul_zero,
         LinearMap.zero_apply]
     have hτ : τ P * 0 = τ (oneBody q) * τ P := by rw [mul_zero, ← map_mul, hP, map_zero]
     have h := Matrix.mul_exp_eq_exp_mul_of_mul_eq (τ P) 0 (τ (oneBody q)) hτ
     rw [exp_zero, mul_one] at h
     have h' := congrArg (fun K ↦ τ.symm K 1) h
-    simp only [map_mul, AlgEquiv.symm_apply_apply, Module.End.mul_apply] at h'
+    simp only [map_mul, AlgEquiv.symm_apply_apply, mul_apply_eq_comp] at h'
     have hP1 : P 1 = 1 := by simp [P]
     rw [hP1] at h'
     exact h'.symm
@@ -191,24 +190,6 @@ theorem toMatrixAlgEquiv_secondQ_exp (q : Matrix n n ℂ) :
       simp only [← map_mul, oneBody_mul_cdag, map_add, map_sum, map_smul]) a
     have h' := congrArg τ.symm h
     simpa only [map_mul, map_sum, map_smul, AlgEquiv.symm_apply_apply] using h'
-
-/-! ### Proposition 1 -/
-
-section Staggered
-
-variable {n : Type*} [Fintype n] [LinearOrder n] {ι : Type*} [Fintype ι] [DecidableEq ι]
-  (v : Module.Basis ι ℂ (Fock n)) {G : Type*} [Group G] (D : G →* Matrix n n ℂ) (N : ℕ)
-
-/-- **Proposition 1**: when `D(g) = e^{iq}`, the gauge transformation of the staggered site is
-`Θ_g = e^{iψ†qψ} det(D(g⁻¹))^N`, in the matrices of any basis of the Fock space. Source:
-arXiv:1409.3085v2, lines 165–175. -/
-theorem toMatrixAlgEquiv_staggeredMatter_charge (g : G) (q : Matrix n n ℂ)
-    (hq : D g = exp (Complex.I • q)) :
-    LinearMap.toMatrixAlgEquiv v ((staggeredMatter D N).charge g : Module.End ℂ (Fock n)) =
-      (D g⁻¹).det ^ N • exp (Complex.I • LinearMap.toMatrixAlgEquiv v (oneBody q)) := by
-  rw [staggeredMatter_charge, map_smul, hq, toMatrixAlgEquiv_secondQ_exp, map_smul, map_smul]
-
-end Staggered
 
 end FermionFock
 

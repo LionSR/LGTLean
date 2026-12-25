@@ -30,8 +30,8 @@ term that is not self-adjoint appears together with its Hermitian conjugate in t
   (`LGT.GaugeSystem.KogutSusskind.fermionicTerm_linkHoppingSwap`).
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the
-Hamiltonian, with `H_B` and `H_GM` written as a term plus its Hermitian conjugate (lines 389–425),
-and its parts (lines 430–446).
+Hamiltonian, with `H_B` and `H_GM` written as a term plus its Hermitian conjugate (lines 389–418),
+and its parts (lines 435–447).
 
 ## Main definitions
 
@@ -40,6 +40,7 @@ and its parts (lines 430–446).
 ## Main results
 
 * `LGT.GaugeSystem.star_fermionHopping` — `(ψ†_x W(p) ψ_y)† = ψ†_y W(q) ψ_x`.
+* `LGT.Digital.conjTranspose_wilsonLoop` — in the group-element basis `W_□† = W_□̄`.
 * `LGT.Digital.conjTranspose_fermionHopping_link` — the hop back is the adjoint of the hop forward.
 * `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_partHamiltonian`,
   `LGT.GaugeSystem.KogutSusskind.isSelfAdjoint_fermionicHamiltonian`.
@@ -168,11 +169,37 @@ theorem isSelfAdjoint_fermionicHamiltonian [Fintype E] [Fintype P] [Fintype H]
   simp only [← hterm]
   exact Fintype.sum_bijective σ hσ.bijective _ _ fun _ ↦ rfl
 
+section Parts
+
+variable [Fintype E] {K : S.KogutSusskind P (E × Bool)} {ρ : P → P}
+  (hterm : ∀ i, K.fermionicTerm τ (linkHoppingSwap ρ i) = star (K.fermionicTerm τ i))
+include hterm
+
+omit [Fintype E] in
+/-- **The magnetic term is self-adjoint** when an involution `ρ` of the plaquettes sends every
+magnetic term to its adjoint: `H_B = Σ_□ (λ_B Tr U_□ + h.c.)` of arXiv:1607.08121,
+lines 389–397. -/
+theorem isSelfAdjoint_magnetic [Fintype P] (hρ : Function.Involutive ρ) :
+    IsSelfAdjoint (∑ p, K.plaquetteCoupling p • S.wilsonLoop (K.plaquette p).2) := by
+  rw [IsSelfAdjoint, star_sum]
+  exact Fintype.sum_bijective ρ hρ.bijective _ _ fun p ↦ (hterm (.inr (.inr (.inl p)))).symm
+
+/-- **The electric term is self-adjoint** when every electric term is. -/
+theorem isSelfAdjoint_electric : IsSelfAdjoint (S.electric K.electric) :=
+  isSelfAdjoint_sum _ fun e _ ↦ (hterm (.inl e)).symm
+
+omit [Fintype E] in
+/-- **The mass term is self-adjoint** when every mass term is. -/
+theorem isSelfAdjoint_mass : IsSelfAdjoint (∑ v, S.matterEmb v (K.mass v)) :=
+  isSelfAdjoint_sum _ fun v _ ↦ (hterm (.inr (.inl v))).symm
+
+end Parts
+
 /-- **Every term of hopping along every link and back is sent to its adjoint** by
 `linkHoppingSwap`, when the electric and mass terms are self-adjoint, the plaquette couplings and
 Wilson loops along `ρ` are the conjugates, the coupling back is the conjugate of the coupling
 forward, `t'_e = t̄_e`, and the hop back is the adjoint of the hop forward. Source:
-arXiv:1607.08121, lines 389–425. -/
+arXiv:1607.08121, lines 381–425. -/
 theorem fermionicTerm_linkHoppingSwap [StarModule ℂ 𝒜] (electric : ∀ e, AL e)
     (electric_mem : ∀ e, electric e ∈ (S.link e).invariants) (mass : ∀ v, AM v)
     (mass_mem : ∀ v, mass v ∈ (S.matter v).invariants) (plaquette : P → Σ x : V, Λ.Path x x)
@@ -222,17 +249,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
   {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
   (hdiag : IsLinkDiagonal S Q) (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
 
-omit [Fintype G] [DecidableEq G] in
-/-- For a unitary representation, `D(g⁻¹)_{ba} = D(g)_{ab}*`. -/
-theorem apply_inv_eq_star (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (g : G) (a b : n) :
-    D g⁻¹ b a = star (D g a b) := by
-  have h1 : D g * D g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have h2 : star (D g) = D g⁻¹ :=
-    calc star (D g) = star (D g) * (D g * D g⁻¹) := by rw [h1, Matrix.mul_one]
-      _ = D g⁻¹ := by rw [← Matrix.mul_assoc, (Matrix.mem_unitaryGroup_iff').1 (hD g),
-          Matrix.one_mul]
-  rw [← h2, Matrix.star_apply]
-
 include hQ hdiag hD in
 /-- **The link variables are unitary**: in the group-element basis, for a unitary
 representation, `(U_{ab})† = (U†)_{ba}`. Source: arXiv:1607.08121, lines 227–231. -/
@@ -240,7 +256,19 @@ theorem conjTranspose_U_apply (e : E) (a b : n) : (S.U e a b)ᴴ = S.Urev e b a 
   rw [U_apply_eq_diagonal hQ hdiag, Urev_apply_eq_diagonal hQ hdiag, diagonal_conjTranspose]
   congr 1
   funext q
-  rw [Pi.star_apply, apply_inv_eq_star hD]
+  rw [Pi.star_apply, Matrix.map_inv_apply_eq_star D (hD _)]
+
+include hQ hdiag hD in
+/-- **The Hermitian conjugate of a Wilson loop is the Wilson loop of the reversed loop**, in the
+group-element basis and for a unitary representation: `Tr U_□† = Tr U_□̄`. Source:
+arXiv:1607.08121, lines 389–397 and 527–531. -/
+theorem conjTranspose_wilsonLoop {x : V} (p : Λ.Path x x) :
+    (S.wilsonLoop p)ᴴ = S.wilsonLoop p.reverse := by
+  rw [wilsonLoop_eq_diagonal hQ hdiag, wilsonLoop_eq_diagonal hQ hdiag, diagonal_conjTranspose]
+  congr 1
+  funext q
+  simp only [Pi.star_apply, Lattice.Path.holonomy_reverse, Matrix.trace, Matrix.diag_apply,
+    star_sum, Matrix.map_inv_apply_eq_star D (hD _)]
 
 include hQ hdiag hD in
 /-- **The hop back along a link is the adjoint of the hop forward**:
@@ -273,7 +301,7 @@ theorem expBound_neg_I_mul_one {N κ : Type*} [Fintype N] [DecidableEq N]
   rw [gen_smul, smul_smul] at h
   convert h using 4
   push_cast
-  ring
+  ring_nf
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype n]
   [DecidableEq n] {D : G →* Matrix n n ℂ} {M : Type*} [Fintype M] [DecidableEq M]
@@ -281,12 +309,11 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*} [Fintype 
   {AM : ZMod L × ZMod L → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)]
   [∀ v, Algebra ℂ (AM v)] [LinearOrder (ZMod L × ZMod L)]
   {S : GaugeSystem (squareTorus L) D AL AM (Matrix (TorusConfig L G M) (TorusConfig L G M) ℂ)}
-  (sgn : ∀ v, AM v)
-  (K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool))
-  {Q : ∀ e, G → AL e} (hQ : ∀ e, (S.link e).IsGroupElementBasis (Q e))
-  (hdiag : IsLinkDiagonal S Q) (hrev : HasReversedPlaquettes K)
+  {sgn : ∀ v, AM v}
+  {K : S.KogutSusskind ((ZMod L × ZMod L) × Bool) (((ZMod L × ZMod L) × Bool) × Bool)}
+  {Q : ∀ e, G → AL e} {t t' : (ZMod L × ZMod L) × Bool → ℂ} (h : HasDigitalStep S sgn Q K t t')
 
-include hdiag hrev in
+include h in
 /-- **The Trotter error of the digital simulation for a Hermitian Hamiltonian**: if the eight
 parts `H_k` are Hermitian, then `n` digital steps of time `r/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as
 `e^{-iHr} ⊗ |e, …, e⟩` up to `r²/(2n) Σ_{i<j} ‖[H_i, H_j]‖`, the commutators taken in the order of
@@ -294,14 +321,11 @@ parts `H_k` are Hermitian, then `n` digital steps of time `r/n` act on `|ψ⟩ �
 factor, which is `1` for unitary steps. Source: arXiv:1607.08121, lines 449–452, 703–709
 and 1478–1484. -/
 theorem norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian
-    (hτ : ∀ v, sgn v ∈ (S.matter v).invariants) (t t' : (ZMod L × ZMod L) × Bool → ℂ)
-    (hK : K = KogutSusskind.linkHopping S K.electric K.electric_mem K.mass K.mass_mem
-      K.plaquette K.plaquetteCoupling t t')
     (hH : ∀ k, (K.partHamiltonian sgn (torusPart hL) k).IsHermitian) (r : ℝ) {m : ℕ}
     (hm : 0 < m) :
-    ‖digitalStep hL sgn K hQ t t' ((-Complex.I * r) / m) ^ m *
-          attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) -
-        attachKet (Pi.single (1 : EvenPlaquette hL → G) (1 : ℂ)) *
+    ‖digitalStep hL sgn K h.isGroupElementBasis t t' ((-Complex.I * r) / m) ^ m *
+          controlsKet hL G (TorusConfig L G M) -
+        controlsKet hL G (TorusConfig L G M) *
           NormedSpace.exp ((-Complex.I * r) • K.fermionicHamiltonian sgn)‖ ≤
       r ^ 2 / (2 * m) * commSum (K.partHamiltonian sgn (torusPart hL)) digitalOrder := by
   have hz : (-Complex.I * r) / m = -Complex.I * ((r / m : ℝ) : ℂ) := by
@@ -309,7 +333,7 @@ theorem norm_digitalStep_pow_mul_attachKet_sub_le_of_isHermitian
     ring
   have hM := expBound_neg_I_mul_one hH digitalOrder (r / m)
   rw [← hz] at hM
-  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL sgn K hQ hdiag hrev hτ t t' hK hm hM
+  refine (norm_digitalStep_pow_mul_attachKet_sub_le hL h hm hM
     le_rfl).trans_eq ?_
   rw [one_pow, norm_mul, norm_neg, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul,
     sq_abs]

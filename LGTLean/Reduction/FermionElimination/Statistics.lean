@@ -23,7 +23,7 @@ The statements hold in any algebra, for `C = e^{iπ div E}` any involution commu
 `N`.
 
 Source: Zohar and Cirac, arXiv:1805.05347, `statphys` (line 359) and appendix `appb`
-(lines 566–575).
+(lines 568–577).
 
 ## Main results
 
@@ -40,7 +40,7 @@ variable {R : Type*} [Ring R] [Algebra ℂ R]
 /-- **The transformation of the auxiliary number operator**: for `V = ½(1 + C) + ½(1 - C) c` with
 `C² = c² = 1`, `C` commuting with `c` and `N`, and `c N c = 1 - N`,
 `V N V = ½(1 - C(1 - 2N))`, which is `½(1 - e^{iπ(div E - N)})` for `C = e^{iπ div E}`.
-Source: arXiv:1805.05347, lines 566–571. -/
+Source: arXiv:1805.05347, lines 568–575. -/
 theorem vOp_conj_number {C c N : R} (hC : C * C = 1) (hCc : Commute C c) (hCN : Commute C N)
     (hcN : c * N * c = 1 - N) :
     vOp C c * N * vOp C c = (1 / 2 : ℂ) • (1 - C * (1 - 2 * N)) := by
@@ -79,7 +79,7 @@ theorem vOp_conj_number {C c N : R} (hC : C * C = 1) (hCc : Commute C c) (hCN : 
 
 /-- **The statistics constraint** `statphys`: a state `Ψ̃` annihilated by the transformed number
 operator `V N V` satisfies `C Ψ̃ = (1 - 2N) Ψ̃`, that is `e^{iπ div E} |Ψ̃⟩ = e^{iπ χ†χ} |Ψ̃⟩`.
-Source: arXiv:1805.05347, `statphys` and lines 572–575. -/
+Source: arXiv:1805.05347, `statphys` and lines 576–577. -/
 theorem statphys {C c N Ψ : R} (hC : C * C = 1) (hCc : Commute C c) (hCN : Commute C N)
     (hcN : c * N * c = 1 - N) (hΨ : vOp C c * N * vOp C c * Ψ = 0) :
     C * Ψ = (1 - 2 * N) * Ψ := by

@@ -4,8 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Link
+import LGTLean.Net.BasisInner
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.StdBasis
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # The link in the representation basis, and its truncations
@@ -39,6 +43,9 @@ Clebsch–Gordan weights this is `Σ_K dim K / dim J`, which equals `dim j` exac
 
 ## Main definitions
 
+* `LGT.RepBasis.unitBasis` — the matrix units of the blocks, a basis of the link space.
+* `LGT.RepBasis.stateBasis` — the product basis of a state space with matter from bases of the
+  matter and of the blocks.
 * `LGT.RepBasis.blockOp` — the operator `Ψ ↦ (Σ_J a_{JK} Ψ_J b_{JK})_K`.
 * `LGT.RepBasis.Coupling` — intertwiners for the link variable and its reverse.
 * `LGT.RepBasis.Coupling.gaugeLink` — the link in the representation basis, a gauge link.
@@ -122,7 +129,7 @@ theorem blockOp_mul_blockOp_single_apply (nbr : ι → Finset ι)
     (X : Matrix (d J) (d J) ℂ) (L : ι) :
     (blockOp nbr a b * blockOp nbr a' b') (DFinsupp.single J X) L =
       ∑ K ∈ nbr J, if L ∈ nbr K then a K L * (a' J K * X * b' J K) * b K L else 0 := by
-  rw [Module.End.mul_apply, blockOp_single, map_sum, DFinsupp.finsetSum_apply]
+  rw [mul_apply_eq_comp, blockOp_single, map_sum, DFinsupp.finsetSum_apply]
   exact Finset.sum_congr rfl fun K _ ↦ blockOp_single_apply nbr a b K _ L
 
 omit [∀ J, DecidableEq (d J)] in
@@ -189,7 +196,7 @@ theorem leftHom_mul_blockOp (g : G) (nbr : ι → Finset ι) {a a' : ∀ J K, Ma
     (h : ∀ J K, (D K g⁻¹)ᵀ * a J K = a' J K * (D J g⁻¹)ᵀ) :
     leftHom D g * blockOp nbr a b = blockOp nbr a' b * leftHom D g := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, leftHom_single, leftHom_apply, blockOp_single_apply]
+  simp only [mul_apply_eq_comp, leftHom_single, leftHom_apply, blockOp_single_apply]
   split_ifs
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h, Matrix.mul_assoc (a' J K)]
   · simp
@@ -199,7 +206,7 @@ theorem rightHom_mul_blockOp (g : G) (nbr : ι → Finset ι) (a : ∀ J K, Matr
     {b b' : ∀ J K, Matrix (d J) (d K) ℂ} (h : ∀ J K, b J K * (D K g)ᵀ = (D J g)ᵀ * b' J K) :
     rightHom D g * blockOp nbr a b = blockOp nbr a b' * rightHom D g := by
   refine ext_single fun J X K ↦ ?_
-  simp only [Module.End.mul_apply, rightHom_single, rightHom_apply, blockOp_single_apply]
+  simp only [mul_apply_eq_comp, rightHom_single, rightHom_apply, blockOp_single_apply]
   split_ifs
   · rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
   · simp
@@ -246,7 +253,7 @@ def Urev (m m' : n) : Module.End ℂ (Space d) :=
   blockOp C.nbr (C.φ' m') (C.ψ' m)
 
 /-- **The link in the representation basis is a gauge link**: the transformation laws hold
-because they hold for every pair of blocks. Source: arXiv:1409.3085v2, lines 460–493 and
+because they hold for every pair of blocks. Source: arXiv:1409.3085v2, lines 458–493 and
 569–573. -/
 def gaugeLink : GaugeLink Dj (Module.End ℂ (Space d)) where
   left := (leftHom D).toHomUnits
@@ -335,7 +342,7 @@ theorem trace_Urev_mul_U (C : Coupling D Dj)
       ∑ K ∈ C.nbr J, if J'' ∈ C.nbr K then (C.φ m' J'' K)ᴴ * (C.φ m' J K * X * C.ψ m J K) *
         (C.ψ m J'' K)ᴴ else 0 := by
     intro m m'
-    rw [Module.End.mul_apply, U, blockOp_single, Urev, map_sum, DFinsupp.finsetSum_apply]
+    rw [mul_apply_eq_comp, U, blockOp_single, Urev, map_sum, DFinsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun K _ ↦ ?_
     rw [blockOp_single_apply, hφ', hψ']
   simp only [LinearMap.sum_apply, DFinsupp.finsetSum_apply, hterm]
@@ -372,6 +379,51 @@ theorem trace_Urev_mul_U (C : Coupling D Dj)
     · simp
 
 end Coupling
+
+/-! ### The basis of matrix units -/
+
+variable (d) in
+/-- **The matrix units of the blocks**, `|J, m, n⟩ = E_{mn}` in the block `J`: a basis of the link
+space. -/
+def unitBasis : Module.Basis (Σ J, d J × d J) ℂ (Space d) :=
+  DFinsupp.basis fun J ↦ Matrix.stdBasis ℂ (d J) (d J)
+
+theorem unitBasis_apply (k : Σ J, d J × d J) :
+    unitBasis d k = DFinsupp.single k.1 (Matrix.single k.2.1 k.2.2 1) := by
+  rw [unitBasis, ManyBody.dfinsuppBasis_apply, Matrix.stdBasis_eq_single]
+
+omit [∀ J, DecidableEq (d J)] in
+/-- A block placed in the summand `J` is the combination of the matrix units of that block with
+its entries as coefficients. -/
+theorem single_eq_sum_unitBasis (J : ι) (X : Matrix (d J) (d J) ℂ) :
+    (DFinsupp.single J X : Space d) = ∑ p : d J × d J, X p.1 p.2 • unitBasis d ⟨J, p⟩ := by
+  classical
+  have h : ∀ Y : Matrix (d J) (d J) ℂ,
+      (DFinsupp.single J Y : Space d) = DFinsupp.lsingle (R := ℂ) J Y := fun _ ↦ rfl
+  rw [Fintype.sum_prod_type]
+  simp only [unitBasis_apply, h, ← map_smul, ← map_sum]
+  congr 1
+  conv_lhs => rw [matrix_eq_sum_single X]
+  simp [Matrix.smul_single]
+
+section StateBasis
+
+open scoped TensorProduct
+
+variable (d) {V E : Type*} (MM : V → Type*) [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)]
+
+/-- **The product basis of the state space**: the products over the vertices and links of a
+basis `bM v` of the matter at every vertex and, on every link, of the union over the blocks `J`
+of a basis `bJ J` of the block `V_J ⊗ V_J^*`. For orthonormal `bM v` and `bJ J`,
+`ManyBody.basisInner (stateBasis d MM bM bJ)` is the inner product of the state space. -/
+def stateBasis [Finite V] [Finite E] {κM : V → Type*} (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
+    {κ : ι → Type*} (bJ : ∀ J, Module.Basis (κ J) ℂ (Matrix (d J) (d J) ℂ)) :
+    Module.Basis ((∀ v, κM v) × (E → Σ J, κ J)) ℂ
+      ((⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)) :=
+  (Basis.piTensorProduct bM).tensorProduct
+    (Basis.piTensorProduct fun _ : E ↦ DFinsupp.basis bJ)
+
+end StateBasis
 
 end RepBasis
 

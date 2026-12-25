@@ -1,0 +1,105 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The String Tension at Strong Coupling and Nonzero Magnetic Coupling: Scope}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Zohar, Cirac and Reznik, arXiv:1503.02312v2, file \texttt{progrep.tex},
+lines 1075--1157. In the strong-coupling limit the Kogut--Susskind Hamiltonian
+is replaced by its electric part $H_E$. A state with $N$ singly excited links
+has energy $\frac{Ng^2}{2}C_2(r)$, two static charges are joined by a flux line,
+and the static potential is linear with string tension
+$\sigma = \frac{g^2}{2}C_2(r)$. These are statements at the order zero in the
+magnetic term.
+
+\section{What is proved}
+
+The theorems of the library keep the magnetic term. They are not statements of
+the source; they show that its picture persists at finite coupling, for the
+pure abelian theories. Let every plaquette have at most $k$ links and every
+link lie in at most $d$ plaquettes. If $4\mathrm{e}\,d(k+1)\le g^4$, compact QED with
+$|l_e|\le M$ on every link has a unique ground state, without charges, of
+energy $E_0$, and every energy with static charges $q\ne0$ at $x$ and $-q$ at
+$y\neq x$ is at least
+\[
+  E_0 + \delta\,\operatorname{dist}(x,y),\qquad
+  \delta = \frac{g^2}{2} - \frac{2\mathrm{e}\,d}{g^2}.
+\]
+The other energies without charges are at least $E_0 + \delta n$, with $n$ the
+least number of links of a nonzero closed flux; $n\ge4$ on the hypercubic torus
+$(\mathbb{Z}_L)^D$ with $L\ge4$. The same holds for the $\mathbb{Z}_N$ theory,
+with $\frac{g^2}{2}$ replaced by $\lambda(1-\cos\frac{2\pi}{N})$ and
+$\frac{1}{g^2}$ by $|\beta|$.
+
+The upper bound needs no assumption on the coupling. On every finite lattice
+and for every $g$, compact QED without a cutoff satisfies
+$E(\operatorname{div}w)\le E(0)+\frac{g^2}{2}\sum_e w_e^2$ for every integer flux
+$w$, where $E(q)$ is the lowest min--max value with the static charges $q$.
+A flux $q$ along a path of $n$ links, none followed twice, gives
+$E\le E(0)+\frac{g^2}{2}q^2n$. For the $\mathbb{Z}_N$ theory with $\lambda\ge0$ the
+bound is $\lambda(1-\cos\frac{2\pi q}{N})\,n$. The trial state is the chargeless
+one, or its charge conjugate, with its flux shifted by $w$.
+
+\section{Deviation}
+
+\begin{enumerate}
+\item Only the abelian theories are treated here. For $SU(2)$ see
+  \texttt{zcr16\_su2\_mass\_gap\_confinement.tex}; for $SU(N)$ with $N\ge3$ only the
+  order zero in the magnetic term and the upper bound on the static potential
+  are, see \texttt{zcr16\_sun\_strong\_coupling\_gap.tex}.
+\item For compact QED with a flux cutoff these are statements on the
+  eigenvalues. The constants do not depend on $M$, and without the cutoff the
+  same bounds hold for the min--max values over finitely supported wave
+  functions. These are the eigenvalues of the self-adjoint closure of the
+  Hamiltonian (\leanid{LGT.StrongCoupling.exists_hilbertBasis_minMaxValue}).
+\item The lattice is finite. The constants do not depend on its size, but the
+  infinite lattice of the source is not formalized.
+\item The lattice spacing is fixed, and for the gap and the lower bound the
+  coupling is larger than an explicit constant. Nothing is said about the continuum limit, which is approached at
+  weak coupling.
+\item The string tension is bounded on both sides, not computed. For charges
+  $\pm1$ at strong coupling the static potential at the distance $n$ lies in
+  $[\delta n, \frac{g^2}{2}n]$, with $\frac{g^2}{2}$ the value of the source.
+  The interval has the relative width $4\mathrm{e}\,d/g^4$. For charges $\pm q$
+  the lower bound is $\delta n$ and the upper bound $\frac{g^2}{2}q^2n$. The
+  existence of the limit $\sigma$ as $n\to\infty$ is not stated. For the
+  $\mathbb{Z}_N$ theory the two bounds are proved for different quantities, the
+  eigenvalues and the min--max values, and are not combined.
+\end{enumerate}
+
+\section{Formal status}
+
+\texttt{LGT.StrongCoupling.exists\_isConfiningVacuum\_hamiltonianKS},
+\texttt{LGT.StrongCoupling.exists\_isConfiningVacuum\_hamiltonianZN},
+\texttt{LGT.StrongCoupling.hypercubic\_hamiltonianKS} and
+\texttt{LGT.StrongCoupling.hypercubic\_hamiltonianZN} (in
+\texttt{LGTLean/Examples/StrongCouplingConfinement.lean}) and, without the
+cutoff, \texttt{LGT.StrongCoupling.mass\_gap\_hamiltonianKS},
+\texttt{LGT.StrongCoupling.linear\_confinement\_hamiltonianKS} and
+\texttt{LGT.StrongCoupling.hypercubic\_untruncated} (in
+\texttt{LGTLean/Examples/StrongCouplingUntruncated.lean}), from
+\texttt{LGT.ProductVacuum.IsWeakPerturbation.exists\_isDressedVacuum} (in
+\texttt{LGTLean/Reduction/ProductVacuum/Gap.lean}). The upper bounds are
+\texttt{LGT.StrongCoupling.minMaxValue\_fluxSector\_divergence\_le},
+\texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_le} and
+\texttt{LGT.StrongCoupling.minMaxValue\_pairCharge\_hamiltonianZN\_le}, and the
+two-sided ones \texttt{LGT.StrongCoupling.string\_tension\_bounds} and
+\texttt{LGT.StrongCoupling.hypercubic\_string\_tension} (in
+\texttt{LGTLean/Examples/StringTensionUpper.lean}). Elimination: item~2 by the
+self-adjointness of the closure and its min--max principle; item~1 needs
+$SU(N)$ links with a cutoff, $N\ge3$; items~3 and~4 are
+outside the scope of the library.
+
+\end{document}

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.SU2Half
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Example: generators and the strong-coupling energy of the `SU(2)` link at `J_max = ½`
@@ -25,7 +26,7 @@ and for the generators `T_α = σ_α / 2` of `SU(2)`:
 
 Sources: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1104–1125 (`L² U |0⟩ = [L², U] |0⟩
 = C₂ U |0⟩`, and `¾` for `SU(2)`); Zohar and Burrello, arXiv:1409.3085v2, `generators`
-(lines 111–129) for the generator relations.
+(lines 121–129) for the generator relations.
 
 ## Main results
 
@@ -69,7 +70,7 @@ theorem rightGen_apply (T : Matrix (Fin 2) (Fin 2) ℂ) (p : Space) :
   rfl
 
 /-- **`[L_T, U_{ab}] = -(T U)_{ab}`** for traceless `T`. Source: arXiv:1409.3085v2,
-`generators`, line 125. -/
+`generators`, line 124. -/
 theorem leftGen_comm_U {T : Matrix (Fin 2) (Fin 2) ℂ} (hT : T.trace = 0) (a b : Fin 2) :
     leftGen T * U a b - U a b * leftGen T = -∑ k, T a k • U k b := by
   have h11 : T 1 1 = -T 0 0 := by
@@ -98,24 +99,20 @@ theorem rightGen_comm_U {T : Matrix (Fin 2) (Fin 2) ℂ} (hT : T.trace = 0) (a b
     simp [ε, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply, h11]
   all_goals ring
 
-/-- The Pauli matrices. -/
-def pauli : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ :=
-  ![!![0, 1; 1, 0], !![0, -Complex.I; Complex.I, 0], !![1, 0; 0, -1]]
-
 /-- The left Casimir `L² = Σ_α L_α²`, `L_α` the left generator of `σ_α / 2`. -/
 def casimirL : Module.End ℂ Space :=
-  ∑ α, leftGen ((1 / 2 : ℂ) • pauli α) * leftGen ((1 / 2 : ℂ) • pauli α)
+  ∑ α, leftGen ((1 / 2 : ℂ) • SpinCover.pauli α) * leftGen ((1 / 2 : ℂ) • SpinCover.pauli α)
 
 /-- The right Casimir `R² = Σ_α R_α²`. -/
 def casimirR : Module.End ℂ Space :=
-  ∑ α, rightGen ((1 / 2 : ℂ) • pauli α) * rightGen ((1 / 2 : ℂ) • pauli α)
+  ∑ α, rightGen ((1 / 2 : ℂ) • SpinCover.pauli α) * rightGen ((1 / 2 : ℂ) • SpinCover.pauli α)
 
 /-- **`L² = j(j+1)`**: `0` on `|0⟩` and `¾` on the states `j = ½`. -/
 theorem casimirL_apply (p : Space) : casimirL p = (0, (3 / 4 : ℂ) • p.2) := by
   refine Prod.ext ?_ (Matrix.ext fun i j ↦ ?_)
   · simp [casimirL, LinearMap.sum_apply, Prod.fst_sum]
   · fin_cases i <;> fin_cases j <;>
-      simp [casimirL, Fin.sum_univ_three, pauli, Matrix.mul_apply,
+      simp [casimirL, Fin.sum_univ_three, SpinCover.pauli, Matrix.mul_apply,
         Fin.sum_univ_two] <;>
       ring_nf <;> simp [Complex.I_sq] <;> ring
 
@@ -124,7 +121,7 @@ theorem casimirR_apply (p : Space) : casimirR p = (0, (3 / 4 : ℂ) • p.2) := 
   refine Prod.ext ?_ (Matrix.ext fun i j ↦ ?_)
   · simp [casimirR, LinearMap.sum_apply, Prod.fst_sum]
   · fin_cases i <;> fin_cases j <;>
-      simp [casimirR, Fin.sum_univ_three, pauli, Matrix.mul_apply,
+      simp [casimirR, Fin.sum_univ_three, SpinCover.pauli, Matrix.mul_apply,
         Fin.sum_univ_two] <;>
       ring_nf <;> simp [Complex.I_sq] <;> ring
 

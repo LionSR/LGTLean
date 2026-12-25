@@ -143,15 +143,10 @@ theorem xBasis_apply (b : Bool) : xBasis b = xVec b := by
 theorem diagEnd_xVec (b : Bool) : diagEnd (fun h : ℤˣ ↦ ((h : ℤ) : ℂ)) (xVec b) = xVec (!b) := by
   cases b <;> simp [xVec, diagEnd_single]
 
-theorem diagEnd_inv_xVec (b : Bool) :
-    diagEnd (fun h : ℤˣ ↦ (((h⁻¹ : ℤˣ) : ℤ) : ℂ)) (xVec b) = xVec (!b) := by
-  simp only [Int.units_inv_eq_self]
-  exact diagEnd_xVec b
-
 theorem leftRight_xVec (a a' : ℤˣ) (b : Bool) :
     (((GroupElement.gaugeLink (𝕜 := ℂ) sign).leftRight (a, a') : Module.End ℂ (ℤˣ →₀ ℂ)))
         (xVec b) = (if b then (((a * a' : ℤˣ) : ℤ) : ℂ) else 1) • xVec b := by
-  rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+  rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
   change GroupElement.leftHom ℂ ℤˣ a (GroupElement.rightHom ℂ ℤˣ a' (xVec b)) = _
   rw [rightHom_xVec, map_smul, leftHom_xVec, smul_smul]
   cases b <;> simp [mul_comm]
@@ -441,7 +436,7 @@ theorem wilsonLine_fluxBasis : ∀ {x y : V} (q : Λ.Path x y) (p : (V → Unit)
     simp [pathFlux, Lattice.Path.flow]
   | _, _, .forward e q, p => by
     rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, Module.End.mul_apply, wilsonLine_fluxBasis q]
+      Finset.sum_singleton, mul_apply_eq_comp, wilsonLine_fluxBasis q]
     change (latticeSystem Λ).linkEmb e (diagEnd fun h : ℤˣ ↦ ((h : ℤ) : ℂ)) _ = _
     rw [linkEmb_diagEnd_fluxBasis]
     congr 2
@@ -450,7 +445,7 @@ theorem wilsonLine_fluxBasis : ∀ {x y : V} (q : Λ.Path x y) (p : (V → Unit)
     exact Bool.xor_left_comm _ _ _
   | _, _, .backward e q, p => by
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, Module.End.mul_apply, wilsonLine_fluxBasis q]
+      Finset.sum_singleton, mul_apply_eq_comp, wilsonLine_fluxBasis q]
     change (latticeSystem Λ).linkEmb e (diagEnd fun h : ℤˣ ↦ (((h⁻¹ : ℤˣ) : ℤ) : ℂ)) _ = _
     simp only [Int.units_inv_eq_self]
     rw [linkEmb_diagEnd_fluxBasis]
@@ -481,7 +476,7 @@ theorem isClosedFlux_pathFlux {x : V} (q : Λ.Path x x) : IsClosedFlux Λ (pathF
   have h1 := even_sum_sub_card_pathFlux Λ q (Λ.src · = v)
   have h2 := even_sum_sub_card_pathFlux Λ q (Λ.dst · = v)
   have h0 := q.div_flow_loop v
-  rw [fluxDegree, ← Int.even_coe_nat]
+  rw [fluxDegree, ← Int.even_natCast]
   push_cast
   have h : (#{e | pathFlux Λ q e ∧ Λ.src e = v} : ℤ) + #{e | pathFlux Λ q e ∧ Λ.dst e = v} =
       -(((∑ e, if Λ.src e = v then q.flow e else 0) - #{e | pathFlux Λ q e ∧ Λ.src e = v}) -

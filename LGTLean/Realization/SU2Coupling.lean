@@ -20,7 +20,7 @@ variable uses the `ε`-contracted maps, as `U^* = ε U εᵀ` for `U ∈ SU(2)`.
 
 This gives a coupling (`LGT.RepBasis.Coupling`) over all spins at once, so the link space is the
 untruncated representation basis `⊕_J V_J ⊗ V_J^*` on finitely supported wave functions. Source:
-arXiv:1409.3085v2, Proposition 3 and lines 460–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
+arXiv:1409.3085v2, Propositions 3 and 4, lines 458–493; arXiv:1503.02312v2, `USum`, lines 2199–2251.
 
 **Scope restriction (normalization and basis):** the blocks of the link variable are the
 Clebsch–Gordan intertwiners up to one nonzero factor for every pair of blocks `(k, k ± 1)`, in the
@@ -154,16 +154,16 @@ def coupling : RepBasis.Coupling (d := fun k ↦ Fin (k + 1)) (irrep D) D where
     refine mat_mul_rep_eq fun p ↦ ?_
     simp only [epsMap_apply, phiMap_subst (det_transpose_eq_one hD _), map_sum, map_smul,
       Matrix.transpose_transpose]
-    have h := sum_smul_sum_smul (D g)ᵀ eps (fun l ↦ subst (D g⁻¹)ᵀ (phiMap l p)) m
+    have h := Matrix.sum_smul_sum_smul (D g)ᵀ eps (fun l ↦ subst (D g⁻¹)ᵀ (phiMap l p)) m
     simp only [Matrix.transpose_apply] at h
-    rw [sum_smul_sum_smul, h, eps_mul_eq (mul_inv_eq_one g) (hD _)]
+    rw [Matrix.sum_smul_sum_smul, h, eps_mul_eq (mul_inv_eq_one g) (hD _)]
   ψ'_eq g J K m := by
     apply Matrix.transpose_injective
     simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_sum,
       Matrix.transpose_smul, irrep_apply]
     refine rep_mul_mat_eq fun p ↦ ?_
     simp only [epsMap_apply, psiMap_subst (det_transpose_eq_one hD _), map_sum, map_smul]
-    rw [sum_smul_sum_smul, sum_smul_sum_smul (F := fun l ↦ psiMap l (subst (D g)ᵀ p)),
+    rw [Matrix.sum_smul_sum_smul, Matrix.sum_smul_sum_smul (F := fun l ↦ psiMap l (subst (D g)ᵀ p)),
       eps_mul_transpose_eq (mul_inv_eq_one g) (hD _)]
 
 theorem coupling_φ' (m : Fin 2) (J K : ℕ) :
