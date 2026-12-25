@@ -43,8 +43,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main results
 
 * `LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState` — **the ground state of a finite volume**.
-* `LGT.FluxTail.IsFinsuppFluxSystem.exists_eq_extendZero` — **every ground state of a finite volume**
-  is of this form.
+* `LGT.FluxTail.IsFinsuppFluxSystem.exists_eq_extendZero` — **every ground state of a finite
+  volume** is of this form.
 -/
 
 open scoped ComplexConjugate lp
@@ -95,6 +95,12 @@ theorem tsum_mul_norm_extendZero_sq (G : X' → ℝ) (ψ : ℓ²(X, ℂ)) :
     by_contra h
     exact hx' (by simp [extendZero_of_notMem hj ψ h])]
   exact tsum_congr fun x ↦ by rw [extendZero_apply]
+
+theorem summable_mul_norm_extendZero_sq (G : X' → ℝ) (ψ : ℓ²(X, ℂ)) :
+    (Summable fun x' ↦ G x' * ‖extendZero hj ψ x'‖ ^ 2) ↔ Summable fun x ↦ G (j x) * ‖ψ x‖ ^ 2 := by
+  rw [← Function.Injective.summable_iff hj (f := fun x' ↦ G x' * ‖extendZero hj ψ x'‖ ^ 2)
+    fun x' hx' ↦ by simp [extendZero_of_notMem hj ψ hx']]
+  exact summable_congr fun x ↦ by rw [Function.comp_apply, extendZero_apply]
 
 theorem norm_extendZero (ψ : ℓ²(X, ℂ)) : ‖extendZero hj ψ‖ = ‖ψ‖ := by
   have h1 := tsum_mul_norm_extendZero_sq hj (fun _ ↦ 1) ψ
@@ -158,9 +164,9 @@ theorem mem_range_extendLinks {Y : Finset E} {x : E →₀ B} :
   by_contra h
   exact Finsupp.mem_support_iff.1 he (extendLinks_of_notMem l h)
 
-theorem sum_extendLinks {Y : Finset E} (l : Y → B) {φ : B → ℝ} (hφ : φ 0 = 0) :
-    ((extendLinks Y l).sum fun _ b ↦ φ b) = ∑ e, φ (l e) := by
-  rw [Finsupp.sum_of_support_subset _ (mem_range_extendLinks.1 ⟨l, rfl⟩) _ fun _ _ ↦ hφ,
+theorem sum_extendLinks {Y : Finset E} (l : Y → B) {φ : E → B → ℝ} (hφ : ∀ e, φ e 0 = 0) :
+    (extendLinks Y l).sum φ = ∑ e : Y, φ e (l e) := by
+  rw [Finsupp.sum_of_support_subset _ (mem_range_extendLinks.1 ⟨l, rfl⟩) _ fun _ _ ↦ hφ _,
     ← Finset.sum_coe_sort Y]
   exact Finset.sum_congr rfl fun e _ ↦ by rw [extendLinks_coe]
 
@@ -316,7 +322,7 @@ theorem act_extendZero (hφ0 : φ 0 = 0) {ψ : ℓ²(Y → B, ℂ)} {ε : ℝ}
   · obtain ⟨l, rfl⟩ := hx
     have h3 := hψ l
     rw [act_eq, hoppingPart_apply] at h3
-    rw [hΨ, extendZero_apply, h.diag, sum_extendLinks l hφ0, ← h₁.diag, ← h3]
+    rw [hΨ, extendZero_apply, h.diag, sum_extendLinks l fun _ ↦ hφ0, ← h₁.diag, ← h3]
     refine congrArg _ (Finset.sum_congr rfl fun k _ ↦ ?_)
     have h4 : (𝓗₁.perm k).symm l = l - fun e : Y ↦ w k e := by
       rw [Equiv.symm_apply_eq, h₁.perm, sub_add_cancel]
@@ -356,7 +362,7 @@ theorem energy_extendZero (hφ0 : φ 0 = 0) (y : ℓ²(Y → B, ℂ)) :
   simp only [h.re_inner_hop]
   rw [sum_neg_distrib, ← mul_sum, ← Finset.sum_coe_sort F, ← sub_eq_add_neg,
     tsum_mul_norm_extendZero_sq]
-  refine congrArg₂ _ (tsum_congr fun l ↦ by rw [h.diag, sum_extendLinks l hφ0])
+  refine congrArg₂ _ (tsum_congr fun l ↦ by rw [h.diag, sum_extendLinks l fun _ ↦ hφ0])
     (congrArg _ (Finset.sum_congr rfl fun k _ ↦ congrArg _ ?_))
   have hj := injective_extendLinks (B := B) Y
   rw [← hj.tsum_eq (f := fun x ↦ conj (extendZero hj y x) * extendZero hj y (x + w k))
@@ -405,7 +411,7 @@ theorem exists_eq_extendZero {𝔄 : ManyBody.LocalNet ℂ E (ℓ²(E →₀ B, 
     intro r hr l
     have h3 := hε (r + extendLinks Y l)
     have h4 : 𝓗.diag (r + extendLinks Y l) = (r.sum fun _ b ↦ φ b) + ∑ e, φ (l e) := by
-      rw [h.diag, Finsupp.sum_add_index_of_disjoint, sum_extendLinks l hφ0]
+      rw [h.diag, Finsupp.sum_add_index_of_disjoint, sum_extendLinks l fun _ ↦ hφ0]
       rw [Finset.disjoint_left]
       exact fun e he he' ↦ Finsupp.mem_support_iff.1 he
         (hr e (mem_range_extendLinks.1 ⟨l, rfl⟩ he'))

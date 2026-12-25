@@ -12,6 +12,7 @@ import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDStaticPotential
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTrotter
+import LGTLean.Examples.CompactQEDVolumeGroundState
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
