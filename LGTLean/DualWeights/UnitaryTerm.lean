@@ -8,11 +8,11 @@ import LGTLean.DualWeights.NegativeTerm
 /-!
 # The negative term for `U(2)`
 
-arXiv:1811.02817 writes equation `final_form` for the group `U(N)` ("For simplicity we illustrate the
-procedure in the `U(N)` case"). If every link has as many forward as backward strands, the color sum does
-not change when the link variables are multiplied by phases, and its integrals over `U(N)` and
-`SU(N)` agree (`integral_unitary_eq`). So the term of the three cubes is `-2^{-17}` for `U(2)` as well
-(`unitaryResolvedWeight_cubes`).
+arXiv:1811.02817 writes equation `final_form` for the group `U(N)` ("For simplicity we illustrate
+the procedure in the `U(N)` case"). If every link has as many forward as backward strands, the color
+sum does not change when the link variables are multiplied by phases, and its integrals over `U(N)`
+and `SU(N)` agree (`integral_unitary_eq`). So the term of the three cubes is `-2^{-17}` for `U(2)`
+as well (`unitaryResolvedWeight_cubes`).
 -/
 
 open Matrix MeasureTheory Finset
@@ -124,8 +124,8 @@ theorem exists_phase (hN : N ≠ 0) (U : UN N) :
   · change _ = (z : ℂ) • (((z⁻¹ : Circle) : ℂ) • (U : Matrix (Fin N) (Fin N) ℂ))
     rw [smul_smul, mul_comm, hzz, one_smul]
 
-/-- **Integrals over `U(N)` and `SU(N)` agree** for functions of the link variables that do not change
-when the link variables are multiplied by phases. -/
+/-- **Integrals over `U(N)` and `SU(N)` agree** for functions of the link variables that do not
+change when the link variables are multiplied by phases. -/
 theorem integral_unitary_eq (hN : N ≠ 0) {G : (E → Matrix (Fin N) (Fin N) ℂ) → ℂ}
     (hG : Continuous G) (hz : ∀ (z : E → Circle) (M : E → Matrix (Fin N) (Fin N) ℂ),
       G (fun e ↦ (z e : ℂ) • M e) = G M) :
@@ -224,7 +224,8 @@ theorem continuous_resolvedIntegrand (f : ι → Plaquette d L × Bool)
     · exact continuous_const
     · exact continuous_star.comp (h _ _ _)
 
-/-- **The term `W(n, n̄, {λ_ℓ})`** of arXiv:1811.02817, equation `final_form`, for the group `U(N)`. -/
+/-- **The term `W(n, n̄, {λ_ℓ})`** of arXiv:1811.02817, equation `final_form`, for the group `U(N)`.
+-/
 noncomputable def unitaryResolvedWeight (N : ℕ) (n nbar : Plaquette d L → ℕ)
     (r : Labels n nbar) : ℂ :=
   ∫ U : Link d L → UN N, resolvedIntegrand (Copies.face (n := n) (nbar := nbar)) (fun e ↦ (r e).1)
@@ -277,8 +278,8 @@ theorem unitaryResolvedWeight_cubes (hd : 3 ≤ d) (hL : 3 ≤ L) :
   rw [resolvedIntegrand_smul]
   exact (congrArg (· * _) (phases_cubes hd z)).trans (one_mul _)
 
-/-- **The inequality `final_form` fails in three dimensions for `U(2)`**, with occupation numbers `0` and
-`1`. -/
+/-- **The inequality `final_form` fails in three dimensions for `U(2)`**, with occupation numbers
+`0` and `1`. -/
 theorem exists_unitaryResolvedWeight_neg (hd : 3 ≤ d) (hL : 3 ≤ L) :
     ∃ (n nbar : Plaquette d L → ℕ) (r : Labels n nbar), (∀ p, n p ≤ 1 ∧ nbar p ≤ 1) ∧
       unitaryResolvedWeight 2 n nbar r = -((2 : ℂ) ^ 17)⁻¹ :=
