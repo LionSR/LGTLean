@@ -3,20 +3,23 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDAreaLawReduction
+import LGTLean.Examples.CompactQEDEntropy
+import LGTLean.States.AmplificationPadding
 import LGTLean.States.AmplificationScales
 
 /-!
-# The amplification for compact QED from a statement on local constraints
+# The amplification for compact QED without a cutoff
 
 The reduction of the area law for compact QED (`LGT.CompactQED.exists_regionEntropy_le_of_scan`) has
-the amplification bound of the ground state as a hypothesis. Here this bound is derived from
-`LGT.AreaLawInterface.AmplificationStatement`, a statement on a unit vector and a family of local
-constraints that does not mention a gauge theory (`LGT.CompactQED.exists_amplification`).
+the amplification bound of the ground state as a hypothesis. **Here this bound is proved**
+(`LGT.CompactQED.exists_amplification`), **with the gap as a hypothesis**. It follows from the
+amplification of a unit vector with a family of local constraints
+(`LGT.AreaLawInterface.exists_amplificationAt`), which does not mention a gauge theory. The number
+of states of a vertex grows with its distance from the region, and so does the number of
+constraints.
 
-**This is an implication.** The gap and `AmplificationStatement` are hypotheses. The latter is
-proved if all sites have the same number of states and is open otherwise; here the number of states
-of a vertex grows with its distance from the region.
+Two bounds remain in the reduction of the area law, those of the scan. So
+`LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is an implication and not an area law.
 
 *Proof.* Let `T` be a region at the scale `n` and `c` a point of `T`. The ground state `Φ_n` of the
 Hamiltonian with the fluxes cut off at `⌈log (n + d(e, c))⌉` has the same mutual information as `Ω`
@@ -33,8 +36,9 @@ distance. The spectrum of `Φ_n` at the cuts is concentrated
 
 * `LGT.CompactQED.log_vertexDim_logHeight_le` — the number of states of a vertex near the region.
 * `LGT.CompactQED.exists_amplification` — **the amplification bound**.
-* `LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification` — the reduction of the area law
-  with (Amp*) in place of the amplification bound.
+* `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds`,
+  `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` — the area law from the two bounds of the
+  scan, for the state on finitely many fluxes and for the ground state itself.
 -/
 
 open Filter ManyBody Matrix LGT.FluxTail LGT.PlanarLinks LGT.AreaLawInterface LGT.StrongCoupling
@@ -219,19 +223,17 @@ theorem exists_supDist_le_of_mem_crossingTerms {Z : Finset ↥(rectangularDomain
     rw [← hp] at h1
     exact_mod_cast h1)⟩
 
-/-- **The amplification for compact QED without a cutoff, from (Amp*).** Assume
-`LGT.AreaLawInterface.AmplificationStatement`. For every coupling `g ≠ 0`, every `Δ > 0` and every
-`C₀` there is `N` with the following property. Let `Ω` be a normalized ground state of the
-untruncated Hamiltonian on the `L × L` square lattice, for any `L`, among the states without static
-charges, with a gap `Δ` among these states, and let `M` be heights of at least `sufficientHeight L`
-with a weight of at most `1/4` outside `|l_e| ≤ M_e`.
-Then the normalized restriction of `Ω` to `|l_e| ≤ M_e`, on the vertices with their two outgoing
-links, satisfies for every set `A` of vertices the amplification bound with the input constant `C₀`,
-the constant `1` and the threshold `N`.
+/-- **The amplification for compact QED without a cutoff.** For every coupling `g ≠ 0`, every `Δ >
+0` and every `C₀` there is `N` with the following property. Let `Ω` be a normalized ground state of
+the untruncated Hamiltonian on the `L × L` square lattice, for any `L`, among the states without
+static charges, with a gap `Δ` among these states, and let `M` be heights of at least
+`sufficientHeight L` with a weight of at most `1/4` outside `|l_e| ≤ M_e`. Then the normalized
+restriction of `Ω` to `|l_e| ≤ M_e`, on the vertices with their two outgoing links, satisfies for
+every set `A` of vertices the amplification bound with the input constant `C₀`, the constant `1` and
+the threshold `N`.
 
-`N` does not depend on `L`, `Ω`, `M` or `A`. **The gap and (Amp*) are hypotheses.** -/
-theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g ≠ 0) {Δ : ℝ}
-    (hΔ : 0 < Δ) (C₀ : ℝ) :
+`N` does not depend on `L`, `Ω`, `M` or `A`. **The gap is a hypothesis.** -/
+theorem exists_amplification {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (C₀ : ℝ) :
     ∃ N : ℕ, ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
       (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
         (fluxSector (squareLinks L) 0) Ω E₀ Δ →
@@ -261,7 +263,7 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
     (localizationVelocity 2 4 (6 * J)) (1 / 2)
   have hc₁ : 0 < c₁ := SpectralFilter.positiveConstraintLocalityRate_pos hp hΔ2
     (localizationVelocity_pos _ _ _) one_half_pos
-  obtain ⟨a, v₁, γ, ha, hv₁, hγ, hAmp⟩ := hAmp C c₁ constraintExponent hC hc₁ hα hα1
+  obtain ⟨a, v₁, γ, ha, hv₁, hγ, hAmp⟩ := exists_amplificationAt hC hc₁ hα hα1
   -- the data at the scale `n`
   set B := g ^ 2 * (1 + 3) ^ 2 / J + 2 + 6 with hB
   have hB1 : 1 ≤ B := by
@@ -441,12 +443,11 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
     have h4 := supDist_triangle u.val y.val c
     exact log_vertexDim_logHeight_le hn1 (by omega)
 
-/-- **The area law for compact QED without a cutoff, from the two bounds of the scan and (Amp*).**
-`LGT.CompactQED.exists_regionEntropy_le_of_scan` with the amplification bound replaced by
-`LGT.AreaLawInterface.AmplificationStatement`. **The gap, the two bounds of the scan and (Amp*) are
-hypotheses**, and the latter three are not proved: this is an implication and not an area law. -/
-theorem exists_regionEntropy_le_of_scan_of_amplification (hAmp : AmplificationStatement) {g : ℝ}
-    (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
+/-- **The area law for compact QED without a cutoff, from the two bounds of the scan.**
+`LGT.CompactQED.exists_regionEntropy_le_of_scan` with the amplification bound proved. **The gap and
+the two bounds of the scan are hypotheses**, and the latter are not proved: this is an implication
+and not an area law. -/
+theorem exists_regionEntropy_le_of_scanBounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ e₀ : ℝ, 0 < e₀ ∧ e₀ < 1 ∧ ∀ {ℓ θ a : ℝ}, 0 < ℓ → ℓ < 1 → 0 < θ → θ < 1 → 0 ≤ a →
       ∀ (N : ℝ → ℕ) (K : ℝ → ℝ) (N' : ℝ → ℕ),
       ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
@@ -460,11 +461,36 @@ theorem exists_regionEntropy_le_of_scan_of_amplification (hAmp : AmplificationSt
           regionEntropy (vertexVector M (heightState Ω M)) A ≤
             C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card := by
   obtain ⟨e₀, h0, h1, H⟩ := exists_regionEntropy_le_of_scan hg hΔ
-  choose N₂ hN₂ using exists_amplification hAmp hg hΔ
+  choose N₂ hN₂ using exists_amplification hg hΔ
   refine ⟨e₀, h0, h1, fun hℓ hℓ1 hθ hθ1 ha N K N' ↦ ?_⟩
   obtain ⟨C, hC, H⟩ := H hℓ hℓ1 hθ hθ1 ha N K N' (fun _ ↦ 1) N₂
   exact ⟨C, hC, fun L Ω E₀ hsec M hM hMcut A hrough hsharp ↦ H L Ω E₀ hsec M hMcut A hrough hsharp
     fun C₁ ↦ hN₂ C₁ L Ω E₀ hsec M hM hMcut A⟩
+
+/-- **The same for the ground state itself**, in the space of all integer fluxes: if the two bounds
+of the scan hold for its restrictions to all large heights, the entropy of the outgoing links of `A`
+is at most `C |∂A|`. **The gap and the two bounds of the scan are hypotheses.** -/
+theorem exists_fluxEntropy_le_of_scanBounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
+    ∃ e₀ : ℝ, 0 < e₀ ∧ e₀ < 1 ∧ ∀ {ℓ θ a : ℝ}, 0 < ℓ → ℓ < 1 → 0 < θ → θ < 1 → 0 ≤ a →
+      ∀ (N : ℝ → ℕ) (K : ℝ → ℝ) (N' : ℝ → ℕ),
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
+        (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
+          (fluxSector (squareLinks L) 0) Ω E₀ Δ →
+        ∀ A : Finset ↥(rectangularDomain L L),
+          (∀ᶠ M : Link L → ℕ in atTop,
+            RoughScanBound (vertexVector M (heightState Ω M)) A e₀ ℓ θ a N ∧
+            SharpScanBound (vertexVector M (heightState Ω M)) A K N') →
+          fluxEntropy Ω (linksOf A) ≤ ENNReal.ofReal
+            (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
+  obtain ⟨e₀, h0, h1, H⟩ := exists_fluxEntropy_le_of_scan hg hΔ
+  choose N₂ hN₂ using exists_amplification hg hΔ
+  refine ⟨e₀, h0, h1, fun hℓ hℓ1 hθ hθ1 ha N K N' ↦ ?_⟩
+  obtain ⟨C, hC, H⟩ := H hℓ hℓ1 hθ hθ1 ha N K N' (fun _ ↦ 1) N₂
+  refine ⟨C, hC, fun L Ω E₀ hsec A hA ↦ H L Ω E₀ hsec A ?_⟩
+  obtain ⟨n₀, hn₀⟩ := exists_norm_cut_compl_heightEmb_le hg hΔ
+  filter_upwards [hA, eventually_ge_atTop (logHeight n₀ (0, 0)),
+    eventually_ge_atTop fun _ ↦ sufficientHeight L] with M ⟨h2, h3⟩ hM hM'
+  exact ⟨h2, h3, fun C₁ ↦ hN₂ C₁ L Ω E₀ hsec M hM' (hn₀ n₀ le_rfl L Ω E₀ hsec (0, 0) M hM) A⟩
 
 end CompactQED
 

@@ -838,6 +838,7 @@ import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
 import LGTLean.Net.ModulusTrial
+import LGTLean.Net.NearProductState
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
@@ -847,6 +848,7 @@ import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
+import LGTLean.Net.PaddedSites
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
@@ -1452,8 +1454,10 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.States.AmplificationPadding
 import LGTLean.States.AmplificationScales
 import LGTLean.States.AmplificationStatement
+import LGTLean.States.AncillaNearProduct
 import LGTLean.States.AreaLawInterface
 import LGTLean.States.AreaLawScan
 import LGTLean.States.BNTExpansion
@@ -1535,6 +1539,7 @@ import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
+import LGTLean.States.PEPS.SiteDimensions.NearTerms
 import LGTLean.States.PEPS.SiteDimensions.RoundTransport
 import LGTLean.States.PEPS.SiteDimensions.StatusMoments
 import LGTLean.States.PEPS.SquareSummable

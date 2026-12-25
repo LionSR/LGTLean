@@ -1,12 +1,10 @@
 # The amplification for compact QED without a cutoff
 
-**Status.** The statement (Amp) below is **not proved**. In the form of the interface
-(`LGT.AreaLawInterface.Amplification`) it is derived in Lean from the gap and from (Amp\*) of `area_law_scan.md`:
-`LGT.CompactQED.exists_amplification`. (Amp\*) is proved for sites of one dimension only. That the proof goes through
-for sites of different dimensions is an argument on paper,
-from a reading of the formalized proof for spins (`AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` in
-TNLean, `PoissonWord/LocalConstraintProducts` in QICLean). The gap is a hypothesis. It is the third of the open
-statements listed in `area_law_2d.md` under "What is left".
+**Status: proved**, with the gap as a hypothesis, in the form of the interface (`LGT.AreaLawInterface.Amplification`):
+`LGT.CompactQED.exists_amplification` (`LGTLean/Examples/CompactQEDAmplification.lean`). It follows from (Amp\*) of
+`area_law_scan.md`, a statement about a unit vector and a family of local constraints, which is proved in
+`LGTLean/States/AmplificationPadding.lean`. It was the third of the statements listed in `area_law_2d.md` under "What is
+left". The rest of this note is the plan of the proof as it was made before, and says "to be proved" accordingly.
 
 ## The statement
 

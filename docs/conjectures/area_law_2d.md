@@ -332,16 +332,14 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
    `LGT.AreaLawInterface.SharpScanBound`, the second use of the scan
    (`LGT.AreaLawInterface.collarBound_of_sharpScanBound`).
    The statement, and the check on paper that it needs one lemma of the scan only, are in `area_law_collar.md`;
-3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
-   is not applied yet. The statement, and the check on paper that the radius closes, are in
-   `area_law_amplification.md`.
+3. ~~the amplification~~ **proved** (`LGT.CompactQED.exists_amplification`), with the omission lemma of
+   `LGTLean/Net/PoissonWordOmission.lean` and a padding of the sites to one dimension; see `area_law_amplification.md`.
 
-**These three are the only open inputs, in Lean.** `LGT.CompactQED.exists_regionEntropy_le_of_scan`
-(`LGTLean/Examples/CompactQEDAreaLawReduction.lean`): for the ground state of compact QED with a gap, restricted to fluxes
-`|l_e| ≤ M_e` with a weight of at most `1/4` outside, `RoughScanBound`, `SharpScanBound` and `Amplification` imply
-`S(A) ≤ C |∂A|`, with `C` independent of `L` and of the heights `M`. The entropy of a vertex, the initial bound
-`C₀ r^{1 + e₀}` and the connectedness of the lattice are proved there. It is an implication and not an area law. With the three bounds for
-all large `M` the conclusion holds for the entropy of the ground state itself (`LGT.CompactQED.exists_fluxEntropy_le_of_scan`).
+**The two bounds of the scan are the only open inputs, in Lean.** `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`
+(`LGTLean/Examples/CompactQEDAmplification.lean`): for the ground state `Ω` of compact QED with a gap, `RoughScanBound` and
+`SharpScanBound` for the restrictions of `Ω` to all large heights imply `S(A) ≤ C |∂A|` for the entropy of `Ω` itself, with
+`C` independent of `L`. It is an implication and not an area law. `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is the
+same for the restriction to fluxes `|l_e| ≤ M_e`.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a

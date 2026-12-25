@@ -1,7 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** Neither statement below is proved for sites of different dimensions. (Amp\*) is proved in Lean if all
-sites have the same dimension (`LGT.AreaLawInterface.amplificationAt_const`). They are formulated from the
+**Status.** (Amp\*) is proved in Lean if all sites have the same dimension
+(`LGT.AreaLawInterface.amplificationAt_const`), and for sites of different dimensions under the additional hypotheses
+`g ≤ 1`, `1 ≤ μ`, `1 ≤ ν` (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is not proved for sites
+of different dimensions. They are formulated from the
 formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
 different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
 
@@ -95,41 +97,42 @@ is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`
 
 *In Lean.* `LGT.AreaLawInterface.AmplificationAt Λ q C₃ c₃ α A v₁ γ₀` (`LGTLean/States/AmplificationStatement.lean`) is this
 statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_v ≤ C₂ n²` in place of `log q v ≤ λ₀` and
-`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
-constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
-of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
-retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
-dependence of the dimension on the site.
+`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved** (`LGT.AreaLawInterface.amplificationAt`,
+`LGT.AreaLawInterface.exists_amplificationAt`), for `g ≤ 1`, `μ ≥ 1`, `ν ≥ 1`, every `α` with `0 < α ≤ 1`, every `q` and every
+family of constraints; `A`, `v₁`, `γ₀` depend on `C₃`, `c₃`, `α` only. The proof for one dimension is that of TNLean with
+the omission estimate for a growing number of constraints and with the retained constraints counted near `S₀` only.
 
-*For compact QED.* `LGT.AreaLawInterface.AmplificationStatement` is (Amp\*) for all regions and all `q`. **It implies
-the amplification bound for the ground state of compact QED** with a gap, with a threshold that depends on `g`, `Δ` and
-the input constant only: `LGT.CompactQED.exists_amplification`. So this derivation is no longer an argument on paper.
+*For compact QED.* **The amplification bound for the ground state of compact QED with a gap is proved**, with a threshold
+that depends on `g`, `Δ` and the input constant only: `LGT.CompactQED.exists_amplification`.
 
 ## (Amp\*) without a change in QICLean and TNLean
 
 `LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
-contain `q`. The dimension occurs in one hypothesis, `Σ_{v ∈ X} log q_v ≤ C₂ n²`, and this is used only in the last step,
-the continuity of the mutual information. **Plan, on paper:** reduce sites of different dimensions to this theorem.
+contain `q`. **For sites of different dimensions it follows by padding the sites to one dimension**
+(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplificationAt`), if `g ≤ 1`,
+`1 ≤ μ` and `1 ≤ ν`, with `2 A` and `2 v₁` in place of `A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
 
-1. Let `N` be a common multiple of all `q v`, for example their product, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the
-   site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and add at every site the constraints `1 - |0⟩⟨0|` of the second factor.
-2. The hypotheses carry over. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails
-   are the same; a new constraint lives on one site and has no tail; the sum has the gap `min(g, 1)`, or `g` with `⌈g⌉`
-   copies of the new constraints; the number of constraints at a site grows by a constant. The spectra of
-   the regional states change by zeros only, so entropies, tails of the surprisal and mutual informations are
-   the same.
-3. The last step has to be changed: from `‖U φ - η‖ ≤ δ` and `I_η(X : J) = 0` follows a bound of the trace
-   distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
-   from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
+1. Let `N = ∏ q v`, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and
+   add at every site the constraint `1 - |0⟩⟨0|` of the second factor (`LGTLean/Net/PaddedSites.lean`).
+2. The entropies, the tails of the surprisal and the mutual informations are the same, since the spectra change by
+   zeros only. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails are the same. The
+   gap is still `g`, because a violation of a new constraint costs the energy `1 ≥ g`. The number of
+   constraints at a site grows by one.
+3. The dimension was used in the last step only, the continuity of the mutual information. The proof for one
+   dimension now ends before this step: the state of `Ω'` on `X ∪ J` is within trace distance `9 n^{-K/2}` of a
+   product state (`LGT.AreaLawInterface.isNearProduct_of_amplification`, `LGTLean/Net/NearProductState.lean`). The partial
+   trace over the second factors maps product states to product states, so the same holds for `Ω`, and there the
+   continuity is used with the dimensions `q v`.
 
-*Proved in Lean* (`LGTLean/Net/PoissonWordOmissionSites.lean`): the maps of item 2 for the operators, in particular
-`ManyBody.regionExpectation_padOperator`, and with them the omission and the truncation of distant channels for
-sites of different dimensions (`ManyBody.domainConstraintWord_omission_of_growth_sites`,
-`ManyBody.domainConstraintWord_truncation_sites`). Open are the gap with the new constraints and item 3. One new
-constraint per site suffices if `g ≤ 1`, `μ ≥ 1` and `ν ≥ 1`; this is to be added to the hypotheses.
+`N` depends on the size of the lattice, and it enters no estimate. No file of QICLean or TNLean is changed.
 
-`N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
-table below need no change.
+**The three hypotheses.** For `g > 1` one would need `⌈g⌉` copies of the new constraints, and `μ + ⌈g⌉` is not bounded by a
+constant times `μ`. A family with a gap `g > 1` has the gap `1` too, and then the condition on the time has to hold
+with `g = 1`. Whether the three hypotheses can be removed is open.
+
+A second route to item 2, for the operators only, is `LGTLean/Net/PoissonWordOmissionSites.lean`: the omission and the
+truncation of distant channels for sites of different dimensions
+(`ManyBody.domainConstraintWord_omission_of_growth_sites`, `ManyBody.domainConstraintWord_truncation_sites`).
 
 ## (Scan\*) without a change in QICLean and TNLean
 
