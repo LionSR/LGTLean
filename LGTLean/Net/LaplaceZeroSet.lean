@@ -118,7 +118,8 @@ theorem IsTame.mono (hV : Continuous V) {f g : E → ℝ} (hg : IsTame μ V g)
   simp only [norm_mul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hfg x) (abs_nonneg _)
 
-theorem isTame_of_hasCompactSupport [IsFiniteMeasureOnCompacts μ] {f : E → ℝ} (hf : Continuous f) (hs : HasCompactSupport f) : IsTame μ V f :=
+theorem isTame_of_hasCompactSupport [IsFiniteMeasureOnCompacts μ]
+    {f : E → ℝ} (hf : Continuous f) (hs : HasCompactSupport f) : IsTame μ V f :=
   ⟨0, by simpa using hf.integrable_of_hasCompactSupport hs⟩
 
 /-- `V` itself is integrable with the weight `exp (-2 V)`. -/
@@ -434,7 +435,7 @@ theorem exists_taylor_bound {f : E → ℝ} (hf : ContDiff ℝ 2 f) (hs : HasCom
     ∃ B : ℝ, 0 ≤ B ∧ ∀ x y, |f y - f x - fderiv ℝ f x (y - x)| ≤ B * ‖y - x‖ ^ 2 := by
   obtain ⟨B, hB⟩ := (hf.fderiv_right (m := 1) (by norm_num)).lipschitzWith_of_hasCompactSupport
     (hs.fderiv ℝ) one_ne_zero
-  refine ⟨B, B.2, fun x y ↦ ?_⟩
+  refine ⟨B, B.property, fun x y ↦ ?_⟩
   have h := (convex_segment x y).norm_image_sub_le_of_norm_hasFDerivWithin_le'
     (f := f) (f' := fderiv ℝ f) (φ := fderiv ℝ f x) (C := B * ‖y - x‖)
     (fun z _ ↦ (hf.differentiable two_ne_zero z).hasFDerivAt.hasFDerivWithinAt)
