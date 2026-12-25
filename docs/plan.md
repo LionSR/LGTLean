@@ -1856,7 +1856,9 @@ volume
   `-(c/g²) Σ_p (tr W_p + h.c.)`
 - [ ] the same for the staggered mass, which needs blocks of even side
 - [ ] the energy density of `U(1)` with fermions, as an instance of `LGT.GaugeSystem.IsUniformTheory`
-- [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
+- [ ] pure `SU(2)` at every coupling: the least energy over all static charges is that of the
+  gauge-invariant sector (at strong coupling this is
+  `LGT.SU2Lattice.Untruncated.exists_gaugeInvariant_le`)
 - [ ] the free energy density at positive temperature
 - [x] the hard truncation `|l_e| ≤ M` within the sector without charges, from the flux tails of the
   physical ground state (`Examples/CompactQEDPhysicalRegister.lean`,
@@ -1923,6 +1925,89 @@ theory these are the classical strong-coupling expansions):
   between `σ |q₀| r` and `(g²/2) q₀² r` (`LGT.CompactQED.groundEnergy_chargePair_mem_Icc`), and the
   gap without charges is at least `4 σ` (`exists_isGappedGroundStateOn_gauss`); for `ℤ_N` uniformly
   in `N`
+- [x] shifts with coefficients that depend on few variables, on a set of configurations given by a
+  constraint (`Reduction/LocalShiftSystem.lean`, `Reduction/ClusterSystemGap.lean`,
+  `LGT.FluxTail.IsLocalShiftSystem.exists_isGappedGroundStateOn`); the energies of some variables may
+  vanish as long as the energy of the configurations that occur grows with the number of excited
+  variables (to QICLean)
+- [x] the signs of the fermions as local signs in the basis of fluxes, on every finite lattice and for
+  arbitrary static charges, by the quadratic form of `Gauge/SignForm.lean`
+  (`Models/FluxMatter/FluxSigns.lean`, `LGT.FluxMatter.isFluxSign`); the elimination of
+  Zohar and Cirac, 1805.05347, for `U(1)` in this basis
+- [x] `U(1)` gauge theory with fermions on every finite lattice, the masses zero included
+  (`Models/FluxMatter/StrongCoupling.lean`,
+  `LGT.FluxMatter.exists_isGappedGroundStateOn_vacuumSector`): a unique ground state with the static
+  charges of the state without flux, and a gap uniform in the volume; lattice QED with staggered
+  fermions in any dimension (`Examples/StaggeredQEDStrongCoupling.lean`)
+- [x] the lattice Schwinger model for `g² > 120 e κ` with a gap of at least `g²/2 - 12 e κ` for every
+  length (`Models/Schwinger/StrongCoupling.lean`), and hence matrix product states of
+  quasi-polynomial bond dimension for its ground state with no hypothesis on the gap
+  (`States/GroundStateMPS/SchwingerStrongCoupling.lean`,
+  `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_strongCoupling`)
+- [x] the comparison of the least energies of two sectors that differ by a local change of the
+  configurations (`Reduction/LocalTransfer.lean`,
+  `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le`) (to QICLean)
+- [x] `U(1)` with fermions at every coupling `g ≠ 0`, on every finite lattice and for all masses: a
+  pair of static charges costs at most the masses and `(Σ_{e at x or y} |t_e|) √((1 - w)/w)`, `w` the
+  probability that `x` is empty and `y` occupied (`Models/FluxMatter/Screening.lean`,
+  `LGT.FluxMatter.groundEnergy_pair_le`), and since the sum of `w` over all pairs is fixed by Gauss'
+  law, a fraction of the pairs that does not depend on the volume is screened
+  (`LGT.FluxMatter.le_card_screened`); for lattice QED with staggered fermions there is no linear
+  potential in any dimension (`Examples/StaggeredQEDScreening.lean`)
+- [x] the probability of a local excitation in the ground state of a system of local shifts, uniform
+  in the volume, without a gap, uniqueness or an expansion, and a lower bound of the energy of
+  charges, by the removal of a connected cluster of excitations from the state
+  (`Reduction/ClusterRemoval.lean`, `Reduction/LocalExcitation.lean`,
+  `LGT.FluxTail.IsLocalShiftSystem.norm_sq_cut_excited_le`,
+  `LGT.FluxTail.IsLocalShiftSystem.add_le_groundEnergy_of_removal`) (to QICLean)
+- [x] `U(1)` with fermions at strong coupling, for arbitrary static charges on every finite lattice:
+  the least energy is the classical energy of the occupations and fluxes that obey Gauss' law, up to
+  small corrections in both directions (`Models/FluxMatter/StaticPotential.lean`,
+  `LGT.FluxMatter.add_le_groundEnergy_charges`, `LGT.FluxMatter.groundEnergy_charges_le`)
+- [x] **string breaking** in lattice QED with staggered fermions in any dimension
+  (`Examples/StaggeredQEDStringBreaking.lean`, `LGT.StaggeredQED.abs_staticPotential_sub_le`): the
+  static potential is `min((g²/2) |x - y|, 2M)` up to errors of the relative order `v/g²` and the
+  absolute order `v`, `v = max(|t|, 1/g²)`, uniformly in the volume, for `192 d (4d² - 1) v ≤ g²`,
+  and it is bounded for all pairs
+- [ ] the corrections to the static potential of the order `v²/g²`, and pairs of vertices with the
+  wrong parity with the optimal constant
+- [x] the energy of a state after the creation or annihilation of a fermion at a vertex, for every
+  gauge group and coupling (`Reduction/FermionAverage.lean` (to QICLean),
+  `Reduction/FermionScreening.lean`, `LGT.GaugeSystem.sum_energy_le`): the energies of the states
+  `ψ†_{x,a} Ψ`, `ψ_{x,a} Ψ` exceed that of `Ψ` in the mean by at most `|m_x| + Σ_{e at x} |t_e|`
+- [x] external charges as families of states that transform with a representation `R`
+  (`Reduction/ExternalCharge.lean`): `min (E(R ⊗ D_x), E(R ⊗ D_x*)) ≤ E(R) + |m_x| + Σ_{e at x} |t_e|`
+  for every gauge group (`LGT.GaugeSystem.min_staticEnergy_le`)
+- [x] `SU(2)` with fermions in the fundamental representation on every finite lattice without
+  self-loops, at every coupling, with and without a bound on the spins
+  (`Models/SU2Lattice/Screening.lean`): the least energies of two static charges `q`, `q'` of the
+  centre differ by at most the sum of `|m_v| + Σ_{e at v} |t_e|` over the vertices where they differ
+  (`abs_groundEnergy_staticSector_sub_le`); two external spins one half at any two vertices of the
+  hypercubic lattice cost at most `2μ + 4dκ` (`externalEnergy_pair_le_hypercubic`), while without
+  hopping and unpaired fermions they cost at least `(3g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` at
+  strong coupling (`externalEnergy_add_mul_sumDist_le`)
+- [ ] screening at a fixed number of fermions; charges `D_x ⊗ D_y*` at all pairs for groups whose
+  fundamental representation is not equivalent to its dual
+- [x] sites with infinitely many labels, a spectator label and a conserved additive charge
+  (`Reduction/ClusterGroundState.lean`, `ClusterSector.lean`, `LGT.IsWeaklyCoupled`): the energy of
+  a charge (`Reduction/StaticCharges.lean`), the gap from pairs of trial states
+  (`ClusterGap.lean`, `GroundStatePairs.lean`) and the invariance of the unique ground state
+  (`ClusterInvariance.lean`) (to QICLean)
+- [x] `SU(2)` on every finite lattice, without truncation and with static fermions
+  (`Models/SU2Lattice/Confinement.lean`): for `32 (k + 2) e n √8^k |β| < 3 g²` and
+  `κ = 3g²/8 - 4 e n √8^k |β|`, a state with the charge `q` of the centre has at least the energy
+  `E₀ + κ N(q)`, `N(q)` the least number of links with boundary `q` modulo two
+  (`LGT.SU2Lattice.Untruncated.add_mul_card_le_energy`); on the open hypercubic lattice in any
+  dimension, for `8192 e (d - 1) |β| < g²`, two static charges of half-integer spin cost at least
+  `(3g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` (`add_mul_sumDist_le_energy`), and so do two static
+  fermions in a gauge-invariant state (`add_mul_sumDist_le_energy_of_gauge`)
+- [x] in the same regime a unique ground state, which is gauge invariant, with a gap of at least `κ`
+  over all static charges, uniformly in the volume (`Models/SU2Lattice/StrongCouplingGap.lean`,
+  `exists_gapped_gaugeInvariant_groundState`, `exists_gapped_groundState_hypercubic`); for the
+  theories truncated to `2j ≤ M` a lower bound of the second min-max value, uniformly in `M`
+  (`exists_add_mul_le_energy`)
+- [ ] an upper bound of the `SU(2)` potential for `β ≠ 0`; the gap within the states without
+  charges; hopping fermions
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
 - [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 
@@ -1977,7 +2062,19 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the same with fermions and for `SU(2)`: the net of `Models/FluxMatter/LocalNet.lean` needs
   finitely many vertices; on an infinite lattice take finite sets of occupied vertices and finitely
   supported fluxes
-- [ ] ground states of compact QED in infinite volume
+- [x] ground states of compact QED in infinite volume, untruncated, for every `g ≠ 0`: ground states
+  of finite volumes that exhaust the lattice have a subsequence that converges on every local
+  observable to a ground state for the dynamics in infinite volume; the limit has the flux tails of
+  the finite volumes, is locally normal with an explicit rate, obeys Gauss' law without static
+  charges if the finite volumes do, and no local operator between bounded fluxes lowers its energy
+  (`Net/State.lean`, `Reduction/PositiveEnergy.lean`, `Reduction/LimitState.lean`,
+  `Reduction/InfiniteVolumeGroundState.lean`, `Reduction/FiniteVolume.lean`,
+  `Reduction/LocalStability.lean`, to QICLean; `Gauge/Sublattice.lean`,
+  `Gauge/Lattices/HypercubicFlow.lean`, `Examples/CompactQEDVolumeGroundState.lean`,
+  `Examples/CompactQEDInfiniteGroundState.lean`)
+- [ ] a translation-invariant ground state on `ℤ^d` whose energy per site is
+  `CompactQED.energyDensity`
+- [ ] the GNS representation of a ground state and its positive Hamiltonian
 
 Notes for whoever continues:
 
