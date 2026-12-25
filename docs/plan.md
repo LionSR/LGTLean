@@ -1954,7 +1954,23 @@ theory these are the classical strong-coupling expansions):
   law, a fraction of the pairs that does not depend on the volume is screened
   (`LGT.FluxMatter.le_card_screened`); for lattice QED with staggered fermions there is no linear
   potential in any dimension (`Examples/StaggeredQEDScreening.lean`)
-- [ ] screening of all pairs of static charges, at strong coupling
+- [x] the probability of a local excitation in the ground state of a system of local shifts, uniform
+  in the volume, without a gap, uniqueness or an expansion, and a lower bound of the energy of
+  charges, by the removal of a connected cluster of excitations from the state
+  (`Reduction/ClusterRemoval.lean`, `Reduction/LocalExcitation.lean`,
+  `LGT.FluxTail.IsLocalShiftSystem.norm_sq_cut_excited_le`,
+  `LGT.FluxTail.IsLocalShiftSystem.add_le_groundEnergy_of_removal`) (to QICLean)
+- [x] `U(1)` with fermions at strong coupling, for arbitrary static charges on every finite lattice:
+  the least energy is the classical energy of the occupations and fluxes that obey Gauss' law, up to
+  small corrections in both directions (`Models/FluxMatter/StaticPotential.lean`,
+  `LGT.FluxMatter.add_le_groundEnergy_charges`, `LGT.FluxMatter.groundEnergy_charges_le`)
+- [x] **string breaking** in lattice QED with staggered fermions in any dimension
+  (`Examples/StaggeredQEDStringBreaking.lean`, `LGT.StaggeredQED.abs_staticPotential_sub_le`): the
+  static potential is `min((g²/2) |x - y|, 2M)` up to errors of the relative order `v/g²` and the
+  absolute order `v`, `v = max(|t|, 1/g²)`, uniformly in the volume, for `192 d (4d² - 1) v ≤ g²`,
+  and it is bounded for all pairs
+- [ ] the corrections to the static potential of the order `v²/g²`, and pairs of vertices with the
+  wrong parity with the optimal constant
 - [ ] screening for non-abelian gauge groups with matter in the fundamental representation
 - [x] sites with infinitely many labels, a spectator label and a conserved additive charge
   (`Reduction/ClusterGroundState.lean`, `ClusterSector.lean`, `LGT.IsWeaklyCoupled`): the energy of

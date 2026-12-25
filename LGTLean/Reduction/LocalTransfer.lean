@@ -11,20 +11,22 @@ import LGTLean.Reduction.GroundStateGap
 Let `H = d + T` be a diagonal operator plus weighted permutations of a set of configurations
 (`LGT.FluxTail.HopData`), and let `ψ` be a normalized eigenvector in a set `S` of configurations
 with the eigenvalue `E`. Let `τ` be a permutation of the configurations that maps the configurations
-of `S` in a set `W` to a set `S'`, that changes the diagonal energy on `W` by the constant `a`, and
-that commutes with all terms of `H` but those in a finite set `J`, up to phases of the basis states;
-the terms of `J` have no matrix elements between the configurations of `W`, nor between those of
+of `S` in a set `W` to a set `S'`, that changes the diagonal energy on `W` by `a(x)`, and that
+commutes with all terms of `H` but those in a finite set `J`, up to phases of the basis states; the
+terms of `J` have no matrix elements between the configurations of `W`, nor between those of
 `τ(W)`. Then the least energy `E'` on `S'` satisfies
 
-`E' ≤ E + a + (Σ_{k ∈ J} b_k) √((1 - w)/w)`,
+`E' ≤ E + ā + (Σ_{k ∈ J} b_k) √((1 - w)/w)`,
 
-`w = Σ_{x ∈ W} |ψ(x)|²` the probability of `W` and `b_k` the bound of the term `k`
-(`LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le`): it depends on the terms near the change
-and on one probability in the state `ψ`, on nothing else. For a gauge theory `τ` creates or removes
-matter at some vertices, which changes the static charges by a finite amount.
+`w = Σ_{x ∈ W} |ψ(x)|²` the probability of `W`, `ā = Σ_{x ∈ W} a(x) |ψ(x)|² / w` the mean value of
+`a` and `b_k` the bound of the term `k`
+(`LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le_mean`): it depends on the terms near the
+change and on two mean values in the state `ψ`, on nothing else. For a gauge theory `τ` creates or
+removes matter at some vertices, and flux on some links, which changes the static charges by a
+finite amount.
 
 *The argument.* The trial state is `ψ` restricted to `W` and transported by `τ`. Its energy is
-`(E + a) w` minus the matrix elements of the terms of `J` between the restrictions of `ψ` to `W` and
+`(E + ā) w` minus the matrix elements of the terms of `J` between the restrictions of `ψ` to `W` and
 to the complement.
 
 The statement is the library's own and mentions no gauge theory; the file moves to QICLean.
@@ -35,7 +37,8 @@ The statement is the library's own and mentions no gauge theory; the file moves 
 
 ## Main results
 
-* `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le` — **the comparison of the energies**.
+* `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le_mean` — **the comparison of the energies**.
+* `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le` — the same if `a` is constant.
 -/
 
 open scoped ComplexConjugate lp
@@ -51,13 +54,13 @@ open Finset
 variable {X K : Type*}
 
 /-- **A local change of the configurations.** The permutation `τ` changes the diagonal energy on `W`
-by the constant `a` and, with the phases `η` of the basis states, commutes on `W` with the terms
+by `a x` and, with the phases `η` of the basis states, commutes on `W` with the terms
 that are not in `J`; the terms in `J` have no matrix elements between configurations of `W`, nor
 between those of `τ(W)`, and each of them lowers or raises on `W`, but does not do both. -/
 structure HopData.IsLocalTransfer (𝓗 : HopData X K) (W : Set X) (τ : Equiv.Perm X) (η : X → ℂ)
-    (a : ℝ) (J : Finset K) : Prop where
+    (a : X → ℝ) (J : Finset K) : Prop where
   norm_phase : ∀ x, ‖η x‖ = 1
-  diag : ∀ x ∈ W, 𝓗.diag (τ x) = 𝓗.diag x + a
+  diag : ∀ x ∈ W, 𝓗.diag (τ x) = 𝓗.diag x + a x
   perm : ∀ k ∉ J, ∀ x, 𝓗.perm k (τ x) = τ (𝓗.perm k x)
   perm_mem : ∀ k ∉ J, ∀ x, 𝓗.perm k x ∈ W ↔ x ∈ W
   coeff : ∀ k ∉ J, ∀ x ∈ W, 𝓗.coeff k (τ x) * η (𝓗.perm k x) = η x * 𝓗.coeff k x
@@ -68,7 +71,7 @@ structure HopData.IsLocalTransfer (𝓗 : HopData X K) (W : Set X) (τ : Equiv.P
 
 namespace HopData.IsLocalTransfer
 
-variable {𝓗 : HopData X K} {S S' W : Set X} {τ : Equiv.Perm X} {η : X → ℂ} {a : ℝ}
+variable {𝓗 : HopData X K} {S S' W : Set X} {τ : Equiv.Perm X} {η : X → ℂ} {a : X → ℝ}
   {J : Finset K} {ψ : ℓ²(X, ℂ)} {E : ℝ}
 
 open Classical in
@@ -215,47 +218,67 @@ variable [Fintype K]
 multiplied by the probability of `W`. -/
 theorem groundEnergy_mul_le (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} (hd : ∀ x, d₀ ≤ 𝓗.diag x)
     (hS : ∀ x ∈ S, x ∈ W → τ x ∈ S') (hψS : ∀ x ∉ S, ψ x = 0)
-    (hψ : ∀ x, 𝓗.diag x * ψ x + hoppingPart 𝓗 ψ x = E * ψ x) :
-    𝓗.groundEnergy S' * ‖cut W ψ‖ ^ 2 ≤ (E + a) * ‖cut W ψ‖ ^ 2 +
-      (∑ k ∈ J, 𝓗.bound k) * (‖cut W ψ‖ * ‖cut Wᶜ ψ‖) := by
+    (hψ : ∀ x, 𝓗.diag x * ψ x + hoppingPart 𝓗 ψ x = E * ψ x)
+    (ha : Summable (W.indicator fun x ↦ a x * ‖ψ x‖ ^ 2)) :
+    𝓗.groundEnergy S' * ‖cut W ψ‖ ^ 2 ≤ E * ‖cut W ψ‖ ^ 2 +
+      ∑' x, W.indicator (fun x ↦ a x * ‖ψ x‖ ^ 2) x +
+        (∑ k ∈ J, 𝓗.bound k) * (‖cut W ψ‖ * ‖cut Wᶜ ψ‖) := by
   classical
-  set φ : ℓ²(X, ℂ) := ((E + a : ℝ) : ℂ) • ψ - ∑ k ∈ J, term 𝓗 k ψ with hφ
+  set φ : ℓ²(X, ℂ) := (E : ℂ) • ψ - ∑ k ∈ J, term 𝓗 k ψ with hφ
   set y := h.op ψ with hy
-  -- the transported state is an eigenvector up to the terms in `J`
-  have h1 : ∀ x ∈ W, 𝓗.diag (τ x) * y (τ x) + hoppingPart 𝓗 y (τ x) = h.op φ (τ x) :=
-    fun x hx ↦ by
+  -- the transported state is an eigenvector up to the terms in `J` and the change of the energy
+  have h1 : ∀ x ∈ W, 𝓗.diag (τ x) * y (τ x) + hoppingPart 𝓗 y (τ x) =
+      h.op φ (τ x) + a x * y (τ x) := fun x hx ↦ by
       have h2 : hoppingPart 𝓗 y (τ x) = η x * (hoppingPart 𝓗 ψ x - ∑ k ∈ J, term 𝓗 k ψ x) := by
         rw [hoppingPart_eq, _root_.sum_apply, _root_.sum_apply, lp.coeFn_sum, lp.coeFn_sum,
           Finset.sum_apply, Finset.sum_apply, ← sum_sdiff (subset_univ J),
           ← sum_sdiff (subset_univ J), add_sub_cancel_right,
           sum_eq_zero fun k hk ↦ h.term_op_eq_zero hk ψ hx, add_zero, mul_sum]
         exact sum_congr rfl fun k hk ↦ h.term_op (mem_sdiff.1 hk).2 ψ hx
-      have h3 : φ x = ((E + a : ℝ) : ℂ) * ψ x - ∑ k ∈ J, term 𝓗 k ψ x := by
+      have h3 : φ x = (E : ℂ) * ψ x - ∑ k ∈ J, term 𝓗 k ψ x := by
         rw [hφ, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
           lp.coeFn_sum, Finset.sum_apply]
       rw [h2, h.op_apply_of_mem φ hx, h.op_apply_of_mem ψ hx, h3, h.diag x hx]
       push_cast
       linear_combination η x * hψ x
+  set u : X → ℝ := fun x ↦ W.indicator (fun x ↦ a x * ‖ψ x‖ ^ 2) (τ.symm x) with hu
+  have hus : Summable u := (τ.symm.summable_iff (f := W.indicator fun x ↦ a x * ‖ψ x‖ ^ 2)).2 ha
+  have hut : ∑' x, u x = ∑' x, W.indicator (fun x ↦ a x * ‖ψ x‖ ^ 2) x :=
+    τ.symm.tsum_eq (W.indicator fun x ↦ a x * ‖ψ x‖ ^ 2)
   have h2 : ∀ x, 𝓗.diag x * ‖y x‖ ^ 2 =
-      (inner ℂ (y x) (h.op φ x)).re - (inner ℂ (y x) (hoppingPart 𝓗 y x)).re := fun x ↦ by
+      (inner ℂ (y x) (h.op φ x)).re - (inner ℂ (y x) (hoppingPart 𝓗 y x)).re + u x := fun x ↦ by
     obtain ⟨x, rfl⟩ := τ.surjective x
     by_cases hx : x ∈ W
-    · rw [← h1 x hx, ← Complex.sub_re, ← inner_sub_right, add_sub_cancel_right,
-        RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-        ← Complex.ofReal_mul, Complex.ofReal_re]
-    · rw [hy, h.op_apply_of_notMem ψ hx]
+    · have h3 : u (τ x) = a x * ‖y (τ x)‖ ^ 2 := by
+        simp only [hu]
+        rw [Equiv.symm_apply_apply, Set.indicator_of_mem hx, hy, h.op_apply_of_mem ψ hx, norm_mul,
+          h.norm_phase, one_mul]
+      have h4 : h.op φ (τ x) = 𝓗.diag (τ x) * y (τ x) + hoppingPart 𝓗 y (τ x) - a x * y (τ x) :=
+        eq_sub_of_add_eq (h1 x hx).symm
+      have h5 : ∀ c : ℝ, (inner ℂ (y (τ x)) ((c : ℂ) * y (τ x))).re = c * ‖y (τ x)‖ ^ 2 :=
+        fun c ↦ by
+          rw [RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+            ← Complex.ofReal_mul, Complex.ofReal_re]
+      rw [h4, h3, inner_sub_right, inner_add_right, Complex.sub_re, Complex.add_re, h5, h5]
+      ring
+    · have h3 : u (τ x) = 0 := by
+        simp only [hu]
+        rw [Equiv.symm_apply_apply, Set.indicator_of_notMem hx]
+      rw [h3, hy, h.op_apply_of_notMem ψ hx]
       simp
   have h3 : Summable fun x ↦ 𝓗.diag x * ‖y x‖ ^ 2 :=
-    (((Complex.hasSum_re (lp.summable_inner (𝕜 := ℂ) y (h.op φ)).hasSum).summable).sub
-      ((Complex.hasSum_re (lp.summable_inner (𝕜 := ℂ) y (hoppingPart 𝓗 y)).hasSum).summable)).congr
-        fun x ↦ (h2 x).symm
-  have h4 : energy 𝓗.diag (hoppingPart 𝓗) y = (inner ℂ y (h.op φ)).re := by
+    ((((Complex.hasSum_re (lp.summable_inner (𝕜 := ℂ) y (h.op φ)).hasSum).summable).sub
+      ((Complex.hasSum_re (lp.summable_inner (𝕜 := ℂ) y
+        (hoppingPart 𝓗 y)).hasSum).summable)).add hus).congr fun x ↦ (h2 x).symm
+  have h4 : energy 𝓗.diag (hoppingPart 𝓗) y = (inner ℂ y (h.op φ)).re + ∑' x, u x := by
     have h5 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) y (h.op φ))
     have h6 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) y (hoppingPart 𝓗 y))
-    rw [energy, tsum_congr h2, (h5.sub h6).tsum_eq, sub_add_cancel]
-  have h5 : energy 𝓗.diag (hoppingPart 𝓗) y =
-      (E + a) * ‖cut W ψ‖ ^ 2 - ∑ k ∈ J, (inner ℂ (cut W ψ) (term 𝓗 k ψ)).re := by
-    rw [h4, hy, h.inner_op, hφ, inner_sub_right, inner_smul_right, inner_cut_cut, inner_sum,
+    rw [energy, tsum_congr h2, ((h5.sub h6).add hus.hasSum).tsum_eq]
+    ring
+  have h5 : energy 𝓗.diag (hoppingPart 𝓗) y = E * ‖cut W ψ‖ ^ 2 -
+      ∑ k ∈ J, (inner ℂ (cut W ψ) (term 𝓗 k ψ)).re +
+        ∑' x, W.indicator (fun x ↦ a x * ‖ψ x‖ ^ 2) x := by
+    rw [h4, hut, hy, h.inner_op, hφ, inner_sub_right, inner_smul_right, inner_cut_cut, inner_sum,
       Complex.sub_re, Complex.re_sum, ← Complex.ofReal_mul, Complex.ofReal_re]
   have h6 : ‖y‖ ^ 2 = ‖cut W ψ‖ ^ 2 := by
     have h7 : ‖y‖ ^ 2 = (inner ℂ y y).re := (inner_self_eq_norm_sq (𝕜 := ℂ) y).symm
@@ -271,19 +294,20 @@ theorem groundEnergy_mul_le (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} 
       exact FluxTail.groundEnergy_mul_le hd _ hz) h7 h3
   rw [zero_mul, add_zero, h6, h5] at h8
   refine h8.trans ?_
-  rw [sub_eq_add_neg, ← sum_neg_distrib, sum_mul]
+  rw [sub_eq_add_neg, ← sum_neg_distrib, sum_mul, add_right_comm]
   refine add_le_add le_rfl (sum_le_sum fun k hk ↦ ?_)
   exact (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans (h.norm_inner_term_le hk ψ))
 
 /-- **The energies of two sets of configurations that differ by a local change.** If `ψ` is a
 normalized eigenvector in `S` with the eigenvalue `E` and `w = Σ_{x ∈ W} |ψ(x)|² > 0`, the least
-energy on `S'` is at most `E + a + (Σ_{k ∈ J} b_k) √((1 - w)/w)`. -/
-theorem groundEnergy_le (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} (hd : ∀ x, d₀ ≤ 𝓗.diag x)
+energy on `S'` is at most `E + Σ_{x ∈ W} a(x) |ψ(x)|² / w + (Σ_{k ∈ J} b_k) √((1 - w)/w)`. -/
+theorem groundEnergy_le_mean (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} (hd : ∀ x, d₀ ≤ 𝓗.diag x)
     (hS : ∀ x ∈ S, x ∈ W → τ x ∈ S') (hψ1 : ‖ψ‖ = 1) (hψS : ∀ x ∉ S, ψ x = 0)
-    (hψ : ∀ x, 𝓗.diag x * ψ x + hoppingPart 𝓗 ψ x = E * ψ x) (hw : 0 < ‖cut W ψ‖ ^ 2) :
-    𝓗.groundEnergy S' ≤ E + a +
+    (hψ : ∀ x, 𝓗.diag x * ψ x + hoppingPart 𝓗 ψ x = E * ψ x)
+    (ha : Summable (W.indicator fun x ↦ a x * ‖ψ x‖ ^ 2)) (hw : 0 < ‖cut W ψ‖ ^ 2) :
+    𝓗.groundEnergy S' ≤ E + (∑' x, W.indicator (fun x ↦ a x * ‖ψ x‖ ^ 2) x) / ‖cut W ψ‖ ^ 2 +
       (∑ k ∈ J, 𝓗.bound k) * √((1 - ‖cut W ψ‖ ^ 2) / ‖cut W ψ‖ ^ 2) := by
-  have h1 := h.groundEnergy_mul_le hd hS hψS hψ
+  have h1 := h.groundEnergy_mul_le hd hS hψS hψ ha
   have h2 : 0 < ‖cut W ψ‖ := by
     rcases (norm_nonneg (cut W ψ)).eq_or_lt with h3 | h3
     · rw [← h3] at hw
@@ -302,6 +326,24 @@ theorem groundEnergy_le (h : 𝓗.IsLocalTransfer W τ η a J) {d₀ : ℝ} (hd 
   rw [h4]
   refine le_of_mul_le_mul_right (h1.trans_eq ?_) hw
   field_simp
+
+/-- `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le_mean` for a change of the diagonal energy
+that is constant on `W`: the least energy on `S'` is at most
+`E + a₀ + (Σ_{k ∈ J} b_k) √((1 - w)/w)`. -/
+theorem groundEnergy_le (h : 𝓗.IsLocalTransfer W τ η a J) {a₀ : ℝ} (ha₀ : ∀ x ∈ W, a x = a₀)
+    {d₀ : ℝ} (hd : ∀ x, d₀ ≤ 𝓗.diag x)
+    (hS : ∀ x ∈ S, x ∈ W → τ x ∈ S') (hψ1 : ‖ψ‖ = 1) (hψS : ∀ x ∉ S, ψ x = 0)
+    (hψ : ∀ x, 𝓗.diag x * ψ x + hoppingPart 𝓗 ψ x = E * ψ x) (hw : 0 < ‖cut W ψ‖ ^ 2) :
+    𝓗.groundEnergy S' ≤ E + a₀ +
+      (∑ k ∈ J, 𝓗.bound k) * √((1 - ‖cut W ψ‖ ^ 2) / ‖cut W ψ‖ ^ 2) := by
+  have h1 : (W.indicator fun x ↦ a x * ‖ψ x‖ ^ 2) =
+      fun x ↦ a₀ * W.indicator (fun x ↦ ‖ψ x‖ ^ 2) x := funext fun x ↦ by
+    by_cases hx : x ∈ W
+    · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, ha₀ x hx]
+    · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, mul_zero]
+  have h2 := h.groundEnergy_le_mean hd hS hψ1 hψS hψ
+    (by rw [h1]; exact ((summable_norm_sq ψ).indicator W).mul_left a₀) hw
+  rwa [h1, tsum_mul_left, ← norm_cut_sq, mul_div_cancel_right₀ _ hw.ne'] at h2
 
 end HopData.IsLocalTransfer
 

@@ -40,6 +40,7 @@ The statements are the library's own and mention no gauge theory; the file moves
 ## Main definitions
 
 * `LGT.mulFun`, `LGT.hopTerm` — multiplications and shifts with coefficients on a finite register.
+* `LGT.FluxTail.IsShiftChart` — a Hamiltonian in variables with values in a commutative group.
 * `LGT.FluxTail.IsLocalShiftSystem` — the Hamiltonians described above.
 
 ## Main results
@@ -191,28 +192,36 @@ namespace FluxTail
 
 variable {X K I G : Type*} [Fintype I] [AddCommGroup G]
 
-/-- **A Hamiltonian that shifts variables with values in a commutative group**, on a set `S` of
+/-- **A Hamiltonian in variables with values in a commutative group**, on a set `S` of
 configurations: `j x` are the variables of the configuration `x`, `θ x` is the phase of its basis
 state, `φ i` is the energy of the variable `i`, and `Q` are the values of the variables that occur.
-The term `k` shifts the variables by `w k`, with the coefficient `a k` that depends on the variables
-in `p k`; `v` bounds the sum of the absolute values of a column of the term and its adjoint. -/
-structure IsLocalShiftSystem (𝓗 : HopData X K) (S : Set X) (j : X → I → G) (θ : X → ℂ)
+The term `k` shifts the variables by `w k`, with the coefficient `a k`; `v` bounds the sum of the
+absolute values of a column of the term and its adjoint. -/
+structure IsShiftChart (𝓗 : HopData X K) (S : Set X) (j : X → I → G) (θ : X → ℂ)
     (φ : I → G → ℝ) (c₀ : ℝ) (Q : (I → G) → Prop) (a : K → (I → G) → ℂ) (w : K → I → G)
-    (p : K → Finset I) (v : ℝ) : Prop where
+    (v : ℝ) : Prop where
   perm_mem : ∀ k x, 𝓗.perm k x ∈ S ↔ x ∈ S
   injOn : Set.InjOn j S
   mem_iff : ∀ l, Q l ↔ ∃ x ∈ S, j x = l
-  zero_mem : Q 0
-  add_mem : ∀ x y, (∀ i, x i = 0 ∨ y i = 0) → Q x → Q y → Q (x + y)
   norm_phase : ∀ x, ‖θ x‖ = 1
   diag : ∀ x ∈ S, 𝓗.diag x = c₀ + ∑ i, φ i (j x i)
-  map_zero : ∀ i, φ i 0 = 0
   coeff : ∀ k, ∀ x ∈ S, θ x * 𝓗.coeff k x = a k (j x) * θ (𝓗.perm k x)
   perm : ∀ k, ∀ x ∈ S, 𝓗.coeff k x ≠ 0 → j (𝓗.perm k x) = j x + w k
+  norm_le : ∀ k x, ‖a k (x - w k)‖ + ‖a k x‖ ≤ v
+
+/-- **A Hamiltonian that shifts variables with values in a commutative group** locally
+(`LGT.FluxTail.IsShiftChart`): the energies of the variables vanish at zero, the configurations that
+occur contain zero and the sums with disjoint supports and are closed under the shifts, and the
+shift `w k` and the coefficient `a k` depend on the variables in `p k` only. -/
+structure IsLocalShiftSystem (𝓗 : HopData X K) (S : Set X) (j : X → I → G) (θ : X → ℂ)
+    (φ : I → G → ℝ) (c₀ : ℝ) (Q : (I → G) → Prop) (a : K → (I → G) → ℂ) (w : K → I → G)
+    (p : K → Finset I) (v : ℝ) : Prop extends IsShiftChart 𝓗 S j θ φ c₀ Q a w v where
+  zero_mem : Q 0
+  add_mem : ∀ x y, (∀ i, x i = 0 ∨ y i = 0) → Q x → Q y → Q (x + y)
+  map_zero : ∀ i, φ i 0 = 0
   shift_mem : ∀ k x, a k x ≠ 0 → (Q (x + w k) ↔ Q x)
   isLocal : ∀ k x y, (∀ i ∈ p k, x i = y i) → a k x = a k y
   support : ∀ k i, w k i ≠ 0 → i ∈ p k
-  norm_le : ∀ k x, ‖a k (x - w k)‖ + ‖a k x‖ ≤ v
 
 namespace IsLocalShiftSystem
 

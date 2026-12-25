@@ -104,6 +104,17 @@ theorem two_mul_sum_vacuum (hd : 0 < d) (hL : Even L) :
   push_cast at h3
   linarith
 
+/-- The hopping amplitudes at a vertex. -/
+theorem hopSum_singleton_le {κ : ℝ} (hκ : 0 ≤ κ) {t : HypercubicOpenLink L d → ℂ}
+    (ht : ∀ e, ‖t e‖ ≤ κ) [LinearOrder (Fin d → Fin L)] (v : Fin d → Fin L) :
+    hopSum (hypercubicOpen L d) t {v} ≤ 2 * d * κ := by
+  refine (sum_le_card_nsmul _ _ κ fun e _ ↦ ht e).trans ?_
+  rw [nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right ?_ hκ
+  refine (Nat.cast_le.2 ((card_le_card fun e he ↦ ?_).trans
+    (card_star_hypercubicOpen_le v))).trans_eq (by push_cast; ring)
+  simpa [FluxMatter.star] using he
+
 variable (L) in
 /-- **Static charges are screened at every coupling.** On the open hypercubic lattice
 `{0, …, L - 1}^d`, `d ≥ 1`, `L` even, let `g ≠ 0`, let `M` be real and `|t_e| ≤ κ`. For at least an
@@ -134,13 +145,7 @@ theorem le_card_screened [LinearOrder (Fin d → Fin L)] (hd : 0 < d) (hL : Even
   refine le_trans (le_of_eq (by ring)) (h1.trans (Nat.cast_le.2 (card_le_card fun z hz ↦ ?_)))
   obtain ⟨-, -, h4⟩ := mem_filter.1 hz
   refine mem_filter.2 ⟨mem_univ _, h4.trans ?_⟩
-  have h5 : ∀ v, hopSum (hypercubicOpen L d) t {v} ≤ 2 * d * κ := fun v ↦ by
-    refine (sum_le_card_nsmul _ _ κ fun e _ ↦ ht e).trans ?_
-    rw [nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right ?_ hκ
-    refine (Nat.cast_le.2 ((card_le_card fun e he ↦ ?_).trans
-      (card_star_hypercubicOpen_le v))).trans_eq (by push_cast; ring)
-    simpa [FluxMatter.star] using he
+  have h5 := hopSum_singleton_le (L := L) (d := d) hκ ht
   have h6 : mass M z.1 - mass M z.2 ≤ 2 * |M| := by
     have h7 : ∀ v : Fin d → Fin L, |mass M v| = |M| := fun v ↦ by
       rw [mass]

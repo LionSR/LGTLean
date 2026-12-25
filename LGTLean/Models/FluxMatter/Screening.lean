@@ -25,11 +25,12 @@ pure gauge theory at strong coupling this costs an energy proportional to the di
 
 `w` the probability that in the ground state `x` is empty and `y` is occupied
 (`LGT.FluxMatter.groundEnergy_flip_le` for the change of the occupations of any finite set of
-vertices). By Gauss' law the number of fermions `N = Σ_v s_v` is fixed, so that the sum of `w` over
-the pairs `(x, y)` is `N (|V| - N)` (`LGT.FluxMatter.sum_pairProb`): for `N = |V|/2` the mean value
-of `w` is `1/4`. Therefore at every coupling `g ≠ 0`, for arbitrary masses and hopping amplitudes,
-on an arbitrary finite lattice, a fraction of the pairs of vertices that does not depend on the size
-of the lattice satisfies
+vertices, `LGT.FluxMatter.groundEnergy_flip_add_le` with an additional flux on the links). By
+Gauss' law the number of fermions `N = Σ_v s_v` is fixed, so that the sum of `w` over the pairs
+`(x, y)` is `N (|V| - N)` (`LGT.FluxMatter.sum_pairProb`): for `N = |V|/2` the mean value of `w` is
+`1/4`. Therefore at every coupling `g ≠ 0`, for arbitrary masses and hopping amplitudes, on an
+arbitrary finite lattice, a fraction of the pairs of vertices that does not depend on the size of
+the lattice satisfies
 
 `E(s + δ_x - δ_y) ≤ E(s) + m_x - m_y + C Σ_{e at x or y} |t_e|`
 
@@ -49,6 +50,8 @@ arXiv:1505.04441. The statements and constants are the library's own.
 
 ## Main results
 
+* `LGT.FluxMatter.groundEnergy_flip_add_le` — static charges that are created by a change of the
+  occupations of a finite set of vertices and an additional flux.
 * `LGT.FluxMatter.groundEnergy_flip_le` — static charges on a finite set of vertices.
 * `LGT.FluxMatter.groundEnergy_pair_le` — a pair of static charges.
 * `LGT.FluxMatter.sum_pairProb` — the sum of the probabilities over all pairs.
@@ -88,6 +91,15 @@ def pattern (F : Finset V) (b : V → Bool) : Set ((V → Bool) × (E → ℤ)) 
 def hopSum (Λ : Lattice V E) (t : E → ℂ) (F : Finset V) : ℝ :=
   ∑ e with Λ.src e ∈ F ∨ Λ.dst e ∈ F, ‖t e‖
 
+/-- The change of the occupations of the vertices of `F` and of the fluxes by `f`. -/
+def flipAddPerm (F : Finset V) (f : E → ℤ) : Equiv.Perm ((V → Bool) × (E → ℤ)) :=
+  (flipPerm F).trans ((Equiv.refl _).prodCongr (Equiv.addRight f))
+
+/-- The change of the diagonal energy under `LGT.FluxMatter.flipAddPerm`. -/
+def flipAddEnergy (F : Finset V) (b : V → Bool) (g : ℝ) (m : V → ℝ) (f : E → ℤ)
+    (c : (V → Bool) × (E → ℤ)) : ℝ :=
+  flipMass F b m + g ^ 2 / 2 * ∑ e, ((f e : ℝ) ^ 2 + 2 * (f e * c.2 e))
+
 /-- The sign of the operator that changes the occupations: the Jordan–Wigner strings of the vertices
 of `F`. -/
 def flipSign (F : Finset V) (c : (V → Bool) × (E → ℤ)) : ℂ :=
@@ -109,6 +121,18 @@ theorem staticCharge_flipPerm {F : Finset V} {b : V → Bool} {c : (V → Bool) 
     staticCharge Λ (flipPerm F c) = staticCharge Λ c + flipCharge F b := funext fun v ↦ by
   rw [Pi.add_apply, staticCharge, staticCharge, flipPerm_apply, occNum_flipSet h]
   ring
+
+omit [DecidableEq E] [Fintype V] in
+/-- **The static charges** after the change of the occupations and the fluxes. -/
+theorem staticCharge_flipAddPerm {F : Finset V} {b : V → Bool} (f : E → ℤ)
+    {c : (V → Bool) × (E → ℤ)} (h : c ∈ pattern F b) :
+    staticCharge Λ (flipAddPerm F f c) =
+      staticCharge Λ c + (flipCharge F b - Λ.divergence f) := funext fun v ↦ by
+  have h1 := congrFun (staticCharge_flipPerm (Λ := Λ) h) v
+  rw [Pi.add_apply, staticCharge, staticCharge, flipPerm_apply] at h1
+  change occNum (flipSet F c.1) v - Λ.divergence (c.2 + f) v = _
+  rw [Lattice.divergence_add, Pi.add_apply, Pi.sub_apply, staticCharge]
+  linear_combination h1
 
 omit [Fintype V] in
 private theorem swapOcc_flipSet {F : Finset V} {x y : V} (hx : x ∉ F) (hy : y ∉ F)
@@ -207,32 +231,44 @@ private theorem occ_of_coeff_ne_zero {e : E} {c : (V → Bool) × (E → ℤ)}
   by_contra h2
   exact h1 (by simp [h2])
 
-/-- **The change of the occupations of the vertices of `F`** commutes with all terms but the hops
-from or to `F`. -/
-theorem isLocalTransfer (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V) (b : V → Bool) :
-    (hopData Λ plaq g m t).IsLocalTransfer (pattern F b) (flipPerm F) (flipSign F)
-      (flipMass F b m) (hopsAt Λ P F) where
+/-- **The change of the occupations of the vertices of `F` and of the fluxes by `f`** commutes with
+all terms but the hops from or to `F`. -/
+theorem isLocalTransfer (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V) (b : V → Bool) (f : E → ℤ) :
+    (hopData Λ plaq g m t).IsLocalTransfer (pattern F b) (flipAddPerm F f) (flipSign F)
+      (flipAddEnergy F b g m f) (hopsAt Λ P F) where
   norm_phase c := by rw [flipSign, norm_zpow, norm_neg, norm_one, one_zpow]
   diag c hc := by
-    change g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if flipSet F c.1 v then 1 else 0) =
-      g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0) + flipMass F b m
+    change g ^ 2 / 2 * ∑ e, ((c.2 e + f e : ℤ) : ℝ) ^ 2 +
+        ∑ v, m v * (if flipSet F c.1 v then 1 else 0) =
+      g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0) +
+        flipAddEnergy F b g m f c
     have h1 : flipMass F b m = ∑ v, if v ∈ F then (if b v then -m v else m v) else 0 := by
       rw [sum_ite_mem, univ_inter, flipMass]
-    rw [add_assoc, h1, ← sum_add_distrib]
-    congr 1
-    refine sum_congr rfl fun v _ ↦ ?_
-    by_cases hv : v ∈ F
-    · rw [flipSet, ite_eq_left hv, ite_eq_left hv, hc v hv]
-      cases b v <;> simp
-    · rw [flipSet, ite_eq_right hv, ite_eq_right hv, add_zero]
+    have h2 : ∑ v, m v * (if flipSet F c.1 v then 1 else 0) =
+        ∑ v, m v * (if c.1 v then 1 else 0) + flipMass F b m := by
+      rw [h1, ← sum_add_distrib]
+      refine sum_congr rfl fun v _ ↦ ?_
+      by_cases hv : v ∈ F
+      · rw [flipSet, ite_eq_left hv, ite_eq_left hv, hc v hv]
+        cases b v <;> simp
+      · rw [flipSet, ite_eq_right hv, ite_eq_right hv, add_zero]
+    have h3 : ∑ e, ((c.2 e + f e : ℤ) : ℝ) ^ 2 =
+        ∑ e, (c.2 e : ℝ) ^ 2 + ∑ e, ((f e : ℝ) ^ 2 + 2 * (f e * c.2 e)) := by
+      rw [← sum_add_distrib]
+      refine sum_congr rfl fun e _ ↦ ?_
+      push_cast
+      ring
+    rw [h2, h3, flipAddEnergy]
+    ring
   perm k hk c := by
     cases k with
-    | inl p => rfl
+    | inl p => exact Prod.ext rfl (add_right_comm c.2 f _)
     | inr e =>
       rw [inr_mem_hopsAt, not_or] at hk
       refine Prod.ext (swapOcc_flipSet hk.1 hk.2 c.1) ?_
-      change c.2 + Pi.single e (occNum (flipSet F c.1) (Λ.dst e) -
-        occNum (flipSet F c.1) (Λ.src e)) = c.2 + Pi.single e _
+      change c.2 + f + Pi.single e (occNum (flipSet F c.1) (Λ.dst e) -
+        occNum (flipSet F c.1) (Λ.src e)) = c.2 + Pi.single e _ + f
+      rw [add_right_comm]
       simp [occNum, flipSet, hk.1, hk.2]
   perm_mem k hk c := by
     cases k with
@@ -333,11 +369,9 @@ theorem isLocalTransfer (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V) (b :
 
 /-! ### The energies of static charges -/
 
-omit [Fintype P] in
-private theorem neg_sum_abs_le_diag (c : (V → Bool) × (E → ℤ)) :
-    -∑ v, |m v| ≤ (hopData Λ plaq g m t).diag c := by
-  change _ ≤ g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0)
-  refine le_add_of_nonneg_of_le (by positivity) ?_
+omit [LinearOrder V] in
+private theorem neg_sum_abs_le_mass (occ : V → Bool) :
+    -∑ v, |m v| ≤ ∑ v, m v * (if occ v then 1 else 0) := by
   rw [← sum_neg_distrib]
   refine sum_le_sum fun v _ ↦ ?_
   split_ifs
@@ -346,11 +380,19 @@ private theorem neg_sum_abs_le_diag (c : (V → Bool) × (E → ℤ)) :
   · rw [mul_zero]
     exact neg_nonpos.2 (abs_nonneg _)
 
+omit [Fintype P] in
+theorem neg_sum_abs_le_diag (c : (V → Bool) × (E → ℤ)) :
+    -∑ v, |m v| ≤ (hopData Λ plaq g m t).diag c := by
+  change _ ≤ g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0)
+  exact le_add_of_nonneg_of_le (by positivity) (neg_sum_abs_le_mass c.1)
+
 omit [DecidableEq E] [Fintype V] in
 theorem hopSum_nonneg (F : Finset V) : 0 ≤ hopSum Λ t F := sum_nonneg fun _ _ ↦ norm_nonneg _
 
 omit [DecidableEq E] [Fintype V] in
-theorem hopSum_pair_le (x y : V) : hopSum Λ t {x, y} ≤ hopSum Λ t {x} + hopSum Λ t {y} := by
+theorem hopSum_pair_le [inst : DecidableEq V] (x y : V) :
+    hopSum Λ t {x, y} ≤ hopSum Λ t {x} + hopSum Λ t {y} := by
+  obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   classical
   have h1 : (univ.filter fun e ↦ Λ.src e ∈ ({x, y} : Finset V) ∨ Λ.dst e ∈ ({x, y} : Finset V)) ⊆
       (univ.filter fun e ↦ Λ.src e ∈ ({x} : Finset V) ∨ Λ.dst e ∈ ({x} : Finset V)) ∪
@@ -360,6 +402,113 @@ theorem hopSum_pair_le (x y : V) : hopSum Λ t {x, y} ≤ hopSum Λ t {x} + hopS
   refine (sum_le_sum_of_subset_of_nonneg h1 fun _ _ _ ↦ norm_nonneg _).trans ?_
   rw [hopSum, hopSum, ← sum_union_inter]
   exact le_add_of_nonneg_right (sum_nonneg fun _ _ ↦ norm_nonneg _)
+
+private theorem sum_bound_hopsAt (F : Finset V) :
+    ∑ k ∈ hopsAt Λ P F, (hopData Λ plaq g m t).bound k = hopSum Λ t F := by
+  rw [hopsAt, sum_map]
+  rfl
+
+/-- **The mean value of `l_e²`** in a state. -/
+def meanFluxSq (ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)) (e : E) : ℝ := ∑' c, (c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2
+
+/-- An eigenvector has a finite mean value of the squares of the fluxes. -/
+theorem summable_fluxSq (hg : g ≠ 0) {ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)} {E₀ : ℝ}
+    (hψ : ∀ c, (hopData Λ plaq g m t).act ψ c = E₀ * ψ c) (e : E) :
+    Summable fun c ↦ (c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2 := by
+  have hg2 : 0 < g ^ 2 := by positivity
+  have h1 := summable_diag_of_apply_eq (d := (hopData Λ plaq g m t).diag)
+    (T := hoppingPart (hopData Λ plaq g m t)) (z := (E₀ : ℂ)) (fun c ↦ by rw [← act_eq, hψ])
+  refine Summable.of_nonneg_of_le (fun c ↦ by positivity) (fun c ↦ ?_)
+    ((h1.add ((summable_norm_sq ψ).mul_left (∑ v, |m v|))).mul_left (2 / g ^ 2))
+  rw [← add_mul, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+  have h2 : (c.2 e : ℝ) ^ 2 ≤ ∑ e, (c.2 e : ℝ) ^ 2 :=
+    single_le_sum (f := fun e ↦ (c.2 e : ℝ) ^ 2) (fun _ _ ↦ sq_nonneg _) (mem_univ e)
+  have h3 : -∑ v, |m v| ≤ ∑ v, m v * (if c.1 v then 1 else 0) := neg_sum_abs_le_mass c.1
+  have h4 : g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 ≤
+      (hopData Λ plaq g m t).diag c + ∑ v, |m v| := by
+    change _ ≤ g ^ 2 / 2 * ∑ e, (c.2 e : ℝ) ^ 2 + ∑ v, m v * (if c.1 v then 1 else 0) + _
+    linarith
+  refine h2.trans ?_
+  rw [div_mul_eq_mul_div, le_div_iff₀ hg2]
+  linarith
+
+/-- **The energy of static charges that are created by a change of the occupations of a finite set
+`F` of vertices and of the fluxes by `f`.** Let `ψ` be a normalized eigenvector with static charges
+`s` and the eigenvalue `E₀`, and let `w > 0` be the probability that the occupations on `F` are `b`.
+Then the least energy increases by at most the change of the mass energy, the energy
+`(g²/2) Σ_e f_e²` of the flux, `g² Σ_e f_e² ⟨l_e²⟩/w` and `(Σ_{e at F} |t_e|) √((1 - w)/w)`. -/
+theorem groundEnergy_flip_add_le (hg : g ≠ 0) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V)
+    (b : V → Bool) (f : E → ℤ) {s : V → ℤ} {ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)} {E₀ : ℝ}
+    (hψ1 : ‖ψ‖ = 1) (hψS : ∀ c, staticCharge Λ c ≠ s → ψ c = 0)
+    (hψ : ∀ c, (hopData Λ plaq g m t).act ψ c = E₀ * ψ c) (hw : 0 < ‖cut (pattern F b) ψ‖ ^ 2) :
+    (hopData Λ plaq g m t).groundEnergy
+        {c | staticCharge Λ c = s + (flipCharge F b - Λ.divergence f)} ≤
+      E₀ + (flipMass F b m + g ^ 2 / 2 * ∑ e, (f e : ℝ) ^ 2 +
+        g ^ 2 * (∑ e, (f e : ℝ) ^ 2 * meanFluxSq ψ e) / ‖cut (pattern F b) ψ‖ ^ 2) +
+        hopSum Λ t F * √((1 - ‖cut (pattern F b) ψ‖ ^ 2) / ‖cut (pattern F b) ψ‖ ^ 2) := by
+  set W := pattern (E := E) F b with hW
+  set A := flipMass F b m + g ^ 2 / 2 * ∑ e, (f e : ℝ) ^ 2 with hA
+  -- the change of the energy
+  have hs1 : ∀ e, Summable fun c : (V → Bool) × (E → ℤ) ↦ (c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2 :=
+    summable_fluxSq hg hψ
+  have hs2 : Summable fun c : (V → Bool) × (E → ℤ) ↦
+      ∑ e, (f e : ℝ) ^ 2 * ((c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2) :=
+    summable_sum fun e _ ↦ (hs1 e).mul_left _
+  have h1 : ∀ c, |g ^ 2 * ∑ e, (f e : ℝ) * c.2 e| * ‖ψ c‖ ^ 2 ≤
+      g ^ 2 * ∑ e, (f e : ℝ) ^ 2 * ((c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2) := fun c ↦ by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg g), mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg g)
+    simp only [← mul_assoc]
+    rw [← sum_mul]
+    refine mul_le_mul_of_nonneg_right ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun e _ ↦ ?_))
+      (sq_nonneg _)
+    have h2 : |f e * c.2 e| ≤ (f e * c.2 e) ^ 2 := by
+      rw [← sq_abs]
+      rcases (abs_nonneg (f e * c.2 e)).eq_or_lt with h | h
+      · rw [← h]
+        norm_num
+      · nlinarith
+    rw [← mul_pow]
+    exact_mod_cast h2
+  have h2 : ∀ c, flipAddEnergy F b g m f c = A + g ^ 2 * ∑ e, (f e : ℝ) * c.2 e := fun c ↦ by
+    rw [flipAddEnergy, sum_add_distrib, ← mul_sum, hA]
+    ring
+  have hs3 : Summable fun c ↦ (g ^ 2 * ∑ e, (f e : ℝ) * c.2 e) * ‖ψ c‖ ^ 2 :=
+    Summable.of_norm_bounded (hs2.mul_left (g ^ 2)) fun c ↦ by
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (sq_nonneg _)]
+      exact h1 c
+  have hs4 : Summable fun c ↦ A * W.indicator (fun c ↦ ‖ψ c‖ ^ 2) c :=
+    ((summable_norm_sq ψ).indicator W).mul_left A
+  have h3 : (W.indicator fun c ↦ flipAddEnergy F b g m f c * ‖ψ c‖ ^ 2) = fun c ↦
+      A * W.indicator (fun c ↦ ‖ψ c‖ ^ 2) c +
+        W.indicator (fun c ↦ (g ^ 2 * ∑ e, (f e : ℝ) * c.2 e) * ‖ψ c‖ ^ 2) c := funext fun c ↦ by
+    by_cases hc : c ∈ W
+    · rw [Set.indicator_of_mem hc, Set.indicator_of_mem hc, Set.indicator_of_mem hc, h2, add_mul]
+    · rw [Set.indicator_of_notMem hc, Set.indicator_of_notMem hc, Set.indicator_of_notMem hc]
+      simp
+  have h4 := (isLocalTransfer (plaq := plaq) (g := g) (m := m) (t := t) hΛ F b
+    f).groundEnergy_le_mean (S := {c | staticCharge Λ c = s})
+    (S' := {c | staticCharge Λ c = s + (flipCharge F b - Λ.divergence f)}) neg_sum_abs_le_diag
+    (fun c hc hcF ↦ by
+      change staticCharge Λ _ = _
+      rw [staticCharge_flipAddPerm f hcF, hc]) hψ1 hψS (fun c ↦ by rw [← act_eq, hψ])
+    (by rw [h3]; exact hs4.add (hs3.indicator W)) hw
+  rw [sum_bound_hopsAt, h3, hs4.tsum_add (hs3.indicator W), tsum_mul_left, ← norm_cut_sq,
+    add_div, mul_div_cancel_right₀ _ hw.ne'] at h4
+  refine h4.trans (add_le_add (add_le_add le_rfl (add_le_add le_rfl
+    (div_le_div_of_nonneg_right ?_ hw.le))) le_rfl)
+  have h5 : g ^ 2 * ∑ e, (f e : ℝ) ^ 2 * meanFluxSq ψ e =
+      ∑' c, g ^ 2 * ∑ e, (f e : ℝ) ^ 2 * ((c.2 e : ℝ) ^ 2 * ‖ψ c‖ ^ 2) := by
+    rw [tsum_mul_left, Summable.tsum_finsetSum fun e _ ↦ (hs1 e).mul_left _]
+    simp only [tsum_mul_left, meanFluxSq]
+  rw [h5]
+  refine Summable.tsum_le_tsum (fun c ↦ ?_) (hs3.indicator W) (hs2.mul_left (g ^ 2))
+  by_cases hc : c ∈ W
+  · rw [Set.indicator_of_mem hc]
+    exact (mul_le_mul_of_nonneg_right (le_abs_self _) (sq_nonneg _)).trans (h1 c)
+  · rw [Set.indicator_of_notMem hc]
+    exact mul_nonneg (sq_nonneg g) (sum_nonneg fun e _ ↦ by positivity)
 
 /-- **The energy of static charges on a finite set `F` of vertices.** Let `ψ` be a normalized
 eigenvector with static charges `s` and the eigenvalue `E₀`, and let `w > 0` be the probability
@@ -373,15 +522,15 @@ theorem groundEnergy_flip_le (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) (F : Finset V)
     (hopData Λ plaq g m t).groundEnergy {c | staticCharge Λ c = s + flipCharge F b} ≤
       E₀ + flipMass F b m + hopSum Λ t F *
         √((1 - ‖cut (pattern F b) ψ‖ ^ 2) / ‖cut (pattern F b) ψ‖ ^ 2) := by
-  have h1 := (isLocalTransfer (plaq := plaq) (g := g) (m := m) (t := t) hΛ F b).groundEnergy_le
+  have h1 := (isLocalTransfer (plaq := plaq) (g := g) (m := m) (t := t) hΛ F b 0).groundEnergy_le
     (S := {c | staticCharge Λ c = s}) (S' := {c | staticCharge Λ c = s + flipCharge F b})
-    neg_sum_abs_le_diag (fun c hc hcF ↦ by
+    (a₀ := flipMass F b m) (fun c _ ↦ by simp [flipAddEnergy]) neg_sum_abs_le_diag
+    (fun c hc hcF ↦ by
       change staticCharge Λ _ = _
-      rw [staticCharge_flipPerm hcF, hc]) hψ1 hψS (fun c ↦ by rw [← act_eq, hψ]) hw
-  have h2 : ∑ k ∈ hopsAt Λ P F, (hopData Λ plaq g m t).bound k = hopSum Λ t F := by
-    rw [hopsAt, sum_map]
-    rfl
-  rwa [h2] at h1
+      have h2 : Λ.divergence (0 : E → ℤ) = 0 := funext fun v ↦ by simp [Lattice.divergence]
+      rw [staticCharge_flipAddPerm 0 hcF, hc, h2, sub_zero]) hψ1 hψS
+        (fun c ↦ by rw [← act_eq, hψ]) hw
+  rwa [sum_bound_hopsAt] at h1
 
 /-- **The probability that `x` is empty and `y` is occupied.** -/
 def pairProb (ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)) (x y : V) : ℝ :=
