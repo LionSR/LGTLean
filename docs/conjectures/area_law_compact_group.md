@@ -191,8 +191,9 @@ normalized gauge-invariant vector with `H Ω = E₀ Ω` and `E₀ ‖y‖² + Δ
 states, then `E₀` is a lower bound on all states and `Ω` is a ground state of `H + R` with the gap `Δ` on all states. The penalty `R`
 is bounded, self-adjoint and commutes with every cutoff of the electric energies. With step 3 this gives the cut-off Hamiltonian on
 the square lattice from the gap on the gauge-invariant states alone,
-`LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap` (`States/PEPS/CompactGroupCutoffGap.lean`). For the later steps it is
-still to be stated that `Θ_v(h)` belongs to the algebra of the links at `v` and is one product over them.
+`LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap` (`States/PEPS/CompactGroupCutoffGap.lean`). `Θ_v(h)` belongs to the
+algebra of the links at `v` and is one product of contractions over them, so that the penalty at a vertex is a sum of at most `3 |s|`
+products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenalty`, `Models/YangMills/VertexGaugeProducts.lean`).
 
 ## Order of the steps
 
