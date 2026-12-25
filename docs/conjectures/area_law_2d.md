@@ -305,7 +305,8 @@ proof in between. The norms are used only through the constraints: a finite fami
    amplification remains.
 6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
    47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
-   largest item, and is work on the statements rather than mathematics.
+   largest item, and is work on the statements rather than mathematics. It touches QICLean as well. The plan, with
+   the order of the steps, is in `area_law_site_dimensions.md`.
 
 The geometry (`BirthRegions/`, 76 files) contains no `Fin q`.
 
