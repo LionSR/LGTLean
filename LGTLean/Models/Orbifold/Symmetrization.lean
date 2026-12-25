@@ -116,30 +116,33 @@ theorem integral_groupMean {μ : Measure (L → Matrix n n ℂ)} [μ.IsAddHaarMe
   simp only [mul_one] at h
   exact h
 
-/-- The average of `ψ²` is `C¹`. -/
-theorem contDiff_groupMean_sq (h : ContDiff ℝ 1 ψ) :
-    ContDiff ℝ 1 (groupMean P ρ fun Y ↦ ψ Y ^ 2) := by
+/-- The average of a `C¹` function is `C¹`. -/
+theorem contDiff_groupMean (h : ContDiff ℝ 1 ψ) : ContDiff ℝ 1 (groupMean P ρ ψ) := by
   let E := L → Matrix n n ℂ
   let j : G → (E →L[ℝ] E) := fun k ↦ ((ρ k).toContinuousLinearEquiv : E →L[ℝ] E)
   have hj : Continuous j := continuous_clm_apply.2 fun Y ↦
     hρ.comp (continuous_id.prodMk continuous_const)
-  let g : E → (E →L[ℝ] E) → ℝ := fun Y A ↦ ψ (A Y) ^ 2
+  let g : E → (E →L[ℝ] E) → ℝ := fun Y A ↦ ψ (A Y)
   have hg : ContDiff ℝ (1 : ℕ∞) (Function.uncurry g) :=
-    (h.comp (contDiff_snd.clm_apply contDiff_fst)).pow 2
+    h.comp (contDiff_snd.clm_apply contDiff_fst)
   have h' := hg.parametric_integral (μ := P.map j)
     (isCompact_range hj) (Set.Subset.refl _) (measure_ne_top _ _)
   have hr : (P.map j).restrict (Set.range j) = P.map j := by
     rw [Measure.restrict_map hj.measurable (isCompact_range hj).measurableSet]
     simp
-  have he : groupMean P ρ (fun Y ↦ ψ Y ^ 2) = fun Y ↦
+  have he : groupMean P ρ ψ = fun Y ↦
       ∫ A in Set.range j, g Y A ∂(P.map j) := by
     funext Y
-    have hc : Continuous (g Y) := (h.continuous.comp
-      (continuous_id.clm_apply continuous_const)).pow 2
+    have hc : Continuous (g Y) := h.continuous.comp
+      (continuous_id.clm_apply continuous_const)
     rw [hr, integral_map hj.measurable.aemeasurable hc.aestronglyMeasurable]
     rfl
   rw [he]
   exact h'
+
+/-- The average of `ψ²` is `C¹`. -/
+theorem contDiff_groupMean_sq (h : ContDiff ℝ 1 ψ) :
+    ContDiff ℝ 1 (groupMean P ρ fun Y ↦ ψ Y ^ 2) := contDiff_groupMean P ρ hρ (h.pow 2)
 
 theorem isTest_symmetrize {η : ℝ} (hη : 0 < η) (hψ : IsTest ψ) :
     IsTest (symmetrize P ρ η ψ) where

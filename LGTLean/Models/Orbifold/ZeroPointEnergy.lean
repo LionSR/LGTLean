@@ -331,15 +331,16 @@ theorem exists_groundEnergy_le_zeroPoint [Nonempty n] (hκ : 0 < κ) (h : IsProf
 theorem exists_excess_bound [Nonempty n] (hκ : 0 < κ) (h : IsProfile n κ α β γ) {δ : ℝ}
     (hδ : 0 < δ) : ∃ Φ : (L → Matrix n n ℂ) → ℝ, ContDiff ℝ 2 Φ ∧ (∀ Y, 0 ≤ Φ Y) ∧
       (∀ (u : L → specialUnitaryGroup n ℂ) Y, Φ (act u Y) = Φ Y) ∧
+      (∀ (a b : L → specialUnitaryGroup n ℂ) Y, Φ (biAct a b Y) = Φ Y) ∧
       (∀ Y, Φ Y ≤ (α + β * ‖(1 : Matrix n n ℂ)‖ ^ 2 + γ * κ⁻¹) * massPotential κ Y) ∧
       ∃ t₀ : ℝ, ∀ t : ℝ, t₀ ≤ t → ∀ ψ, IsTest ψ →
         1 / 2 * (∫ Y, sqF (grad ψ Y + (t * ψ Y) • grad Φ Y) ∂μ) ≤
           formOf μ (fun Y ↦ t ^ 2 * massPotential κ Y) ψ -
             groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) * normSqF μ ψ +
               t * δ * normSqF μ ψ := by
-  obtain ⟨Φ, hΦc, hΦ0, hΦinv, hΦV, t₁, ht₁⟩ := exists_truncatedProfile (L := L) hκ h (half_pos hδ)
+  obtain ⟨Φ, hΦc, hΦ0, hΦinv, hΦbi, hΦV, t₁, ht₁⟩ := exists_truncatedProfile (L := L) hκ h (half_pos hδ)
   obtain ⟨t₂, ht₂⟩ := exists_groundEnergy_le_zeroPoint (μ := μ) hκ h (half_pos hδ)
-  refine ⟨Φ, hΦc, hΦ0, hΦinv, hΦV, max t₁ t₂, fun t ht ψ hψ ↦ ?_⟩
+  refine ⟨Φ, hΦc, hΦ0, hΦinv, hΦbi, hΦV, max t₁ t₂, fun t ht ψ hψ ↦ ?_⟩
   have hVc := continuous_massPotential (n := n) (L := L) κ
   have h1 := ht₂ t ((le_max_right _ _).trans ht)
   have h2 : t * (zeroPoint n L α β γ - δ / 2) * normSqF μ ψ ≤

@@ -292,6 +292,7 @@ theorem setIntegral_tube_compl_le (hκ : 0 < κ) {c r t : ℝ}
 theorem exists_transfer [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ) (hS : ∀ Y, 0 ≤ S Y)
     (hSc : Continuous S) {ω Λ : ℝ} (hω : 0 < ω) (hΛ : 0 ≤ Λ) :
     ∀ᶠ t : ℝ in atTop, ∃ (r : ℝ) (Φ : (L → Matrix n n ℂ) → ℝ), 0 < r ∧ Continuous Φ ∧
+      (∀ (a b : L → specialUnitaryGroup n ℂ) Y, Φ (biAct a b Y) = Φ Y) ∧
       ∀ ψ, IsTest ψ → formOf μ (fun Y ↦ t ^ 2 * massPotential κ Y + S Y) ψ ≤
         (groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) + Λ) * normSqF μ ψ →
         (1 - ω) * normSqF μ ψ ≤ ksNorm ν (localize ν μ r t Φ ψ) ∧
@@ -324,7 +325,7 @@ theorem exists_transfer [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ) (hS : ∀
   have hKδ : K * δ ≤ ω / 4 := by
     rw [hδ, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
-  obtain ⟨Φ, hΦc, hΦ0, hΦinv, hΦV, t₀, hexc⟩ := exists_excess_bound (μ := μ) hκ hprof hδ0
+  obtain ⟨Φ, hΦc, hΦ0, hΦinv, hΦbi, hΦV, t₀, hexc⟩ := exists_excess_bound (μ := μ) hκ hprof hδ0
   set r₀ := min (min r₁ r₂) (min r₃ 1) with hr₀
   have hr₀0 : 0 < r₀ := by positivity
   filter_upwards [eventually_ge_atTop 1, eventually_ge_atTop t₀,
@@ -351,7 +352,7 @@ theorem exists_transfer [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ) (hS : ∀
           gcongr
           exact h2.trans (by gcongr)
       _ = m := by rw [hr2, hm]; field_simp
-  refine ⟨r, Φ, hr0, hΦc.continuous, fun ψ hψ hform ↦ ?_⟩
+  refine ⟨r, Φ, hr0, hΦc.continuous, hΦbi, fun ψ hψ hform ↦ ?_⟩
   set E := groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) with hE
   set N := normSqF μ ψ with hN
   have hN0 : 0 ≤ N := normSqF_nonneg ψ
@@ -427,14 +428,20 @@ theorem isTest_combo {ι : Type*} [Fintype ι] (c : ι → ℝ) {ψ : ι → (L 
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     rw [image_eq_zero_of_notMem_tsupport fun h ↦ hY (mem_iUnion.2 ⟨i, h⟩), mul_zero]
 
-/-- **The lower bound of the levels.** At large mass, every trial space of the orbifold form gives a
-trial space of the Kogut–Susskind form with almost the same energy above the zero-point energy. -/
-theorem eventually_ksLevel_le_of_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
-    (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) (k : ℕ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) :
+/-- **The lower bound of the levels** for a class `𝒜` of functions of the complex links that the
+localization maps to a class `ℬ` of functions on the group. At large mass, every trial space of the
+orbifold form gives a trial space of the Kogut–Susskind form with almost the same energy above the
+zero-point energy. -/
+theorem eventually_minMax_le_of_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
+    (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) (k : ℕ) {ω₁ : ℝ} (hω₁ : 0 < ω₁)
+    {𝒜 ℬ : Set ((L → Matrix n n ℂ) → ℝ)} (h𝒜 : ∀ ψ ∈ 𝒜, IsTest ψ)
+    (hℬ : ∀ (r t : ℝ) (Φ : (L → Matrix n n ℂ) → ℝ), 0 < r → Continuous Φ →
+      (∀ (a b : L → specialUnitaryGroup n ℂ) Y, Φ (biAct a b Y) = Φ Y) →
+        ∀ ψ ∈ 𝒜, localize ν μ r t Φ ψ ∈ ℬ) :
     ∀ᶠ t : ℝ in atTop, ∀ (e : ℝ) (ψ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ),
-      IsTrial {ψ | IsTest ψ} (formOf μ fun Y ↦ t ^ 2 * massPotential κ Y + S Y) (normSqF μ) k e ψ →
-        ksLevel ν S k - ω₁ ≤ e - groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) := by
-  set Λ := |ksLevel ν S k| with hΛ
+      IsTrial 𝒜 (formOf μ fun Y ↦ t ^ 2 * massPotential κ Y + S Y) (normSqF μ) k e ψ →
+        minMax ℬ (ksForm ν S) (ksNorm ν) k - ω₁ ≤ e - groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) := by
+  set Λ := |minMax ℬ (ksForm ν S) (ksNorm ν) k| with hΛ
   have hΛ0 : 0 ≤ Λ := abs_nonneg _
   -- the small parameter
   set ω := min (1 / 2) (ω₁ / (4 * (Λ + 1))) with hω
@@ -443,9 +450,9 @@ theorem eventually_ksLevel_le_of_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 
   have hω2 : ω * (4 * (Λ + 1)) ≤ ω₁ := by
     rw [← le_div_iff₀ (by positivity)]; exact min_le_right _ _
   filter_upwards [exists_transfer (μ := μ) ν hκ hS hSc hω0 hΛ0, eventually_ge_atTop 0]
-    with t ⟨r, Φ, hr, hΦ, htr⟩ _ e ψ ⟨hψ, hpos, hle⟩
+    with t ⟨r, Φ, hr, hΦ, hΦbi, htr⟩ _ e ψ ⟨hψ𝒜, hpos, hle⟩
   set E := groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) with hE
-  have hψ : ∀ i, IsTest (ψ i) := hψ
+  have hψ : ∀ i, IsTest (ψ i) := fun i ↦ h𝒜 _ (hψ𝒜 i)
   have hV0 := massPotential_nonneg (n := n) (L := L) hκ.le
   have hVc := continuous_massPotential (n := n) (L := L) κ
   rcases le_or_gt (e - E) Λ with he | he
@@ -482,19 +489,28 @@ theorem eventually_ksLevel_le_of_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 
     have h1ω : 0 < 1 - ω := by linarith
     set e' := ((1 + ω) * (e - E) + ω) / (1 - ω) with he'
     have he'0 : 0 ≤ e' := by positivity
-    have htrial : IsTrial {φ | ContDiff ℝ 1 φ} (ksForm ν S) (ksNorm ν) k e'
+    have htrial : IsTrial ℬ (ksForm ν S) (ksNorm ν) k e'
         fun i ↦ localize ν μ r t Φ (ψ i) := by
-      refine ⟨fun i ↦ contDiff_localize ν hr hΦ (hψ i).contDiff, fun c h ↦ ?_, fun c ↦ ?_⟩
+      refine ⟨fun i ↦ hℬ r t Φ hr hΦ hΦbi _ (hψ𝒜 i), fun c h ↦ ?_, fun c ↦ ?_⟩
       · exact (mul_pos h1ω (hpos c h)).trans_le (hb c).1
       · refine (hb c).2.trans ?_
         calc _ = e' * ((1 - ω) * normSqF μ (combo c ψ)) := by rw [he']; field_simp
           _ ≤ _ := by gcongr; exact (hb c).1
-    have h1 : ksLevel ν S k ≤ e' := minMax_le (ksForm_nonneg ν hS) htrial
+    have h1 : minMax ℬ (ksForm ν S) (ksNorm ν) k ≤ e' := minMax_le (ksForm_nonneg ν hS) htrial
     have h2 : e' ≤ e - E + ω₁ := by
       rw [he', div_le_iff₀ h1ω]
       nlinarith [mul_le_mul_of_nonneg_left he hω0.le, mul_nonneg hω0.le heE]
     linarith
-  · have := le_abs_self (ksLevel ν S k)
+  · have := le_abs_self (minMax ℬ (ksForm ν S) (ksNorm ν) k)
     linarith
+
+/-- **The lower bound of the levels.** -/
+theorem eventually_ksLevel_le_of_isTrial [Nonempty n] [ν.IsHaarMeasure] (hκ : 0 < κ)
+    (hS : ∀ Y, 0 ≤ S Y) (hSc : Continuous S) (k : ℕ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) :
+    ∀ᶠ t : ℝ in atTop, ∀ (e : ℝ) (ψ : Fin (k + 1) → (L → Matrix n n ℂ) → ℝ),
+      IsTrial {ψ | IsTest ψ} (formOf μ fun Y ↦ t ^ 2 * massPotential κ Y + S Y) (normSqF μ) k e ψ →
+        ksLevel ν S k - ω₁ ≤ e - groundEnergy μ (fun Y ↦ t ^ 2 * massPotential κ Y) :=
+  eventually_minMax_le_of_isTrial ν hκ hS hSc k hω₁ (fun _ h ↦ h)
+    fun _ _ _ hr hΦ _ _ hψ ↦ contDiff_localize ν hr hΦ hψ.contDiff
 
 end LGT.Orbifold

@@ -59,6 +59,10 @@ def twoSided (a b : specialUnitaryGroup n ℂ) : Matrix n n ℂ ≃ₗᵢ[ℝ] M
     rw [norm_mul_unitary (by rw [conjTranspose_conjTranspose]; exact unitary_left b),
       norm_unitary_mul (unitary_left a)]
 
+/-- Multiplication of every link by special unitary matrices from both sides. -/
+def biAct (a b : L → specialUnitaryGroup n ℂ) : (L → Matrix n n ℂ) ≃ₗᵢ[ℝ] (L → Matrix n n ℂ) :=
+  familyIsometry fun e ↦ twoSided (a e) (b e)
+
 /-- **The gauge transformations of complex links**, `Y_e ↦ k(src e) Y_e k(dst e)ᴴ`. -/
 def gaugeLinks :
     (V → specialUnitaryGroup n ℂ) →* ((L → Matrix n n ℂ) ≃ₗᵢ[ℝ] (L → Matrix n n ℂ)) where
@@ -80,6 +84,9 @@ theorem gaugeLinks_apply (k : V → specialUnitaryGroup n ℂ) (Y : L → Matrix
     gaugeLinks Γ k Y e =
       (k (Γ.src e) : Matrix n n ℂ) * Y e * (k (Γ.dst e) : Matrix n n ℂ)ᴴ := rfl
 
+theorem gaugeLinks_eq_biAct (k : V → specialUnitaryGroup n ℂ) (Y : L → Matrix n n ℂ) :
+    gaugeLinks Γ k Y = biAct (fun e ↦ k (Γ.src e)) (fun e ↦ k (Γ.dst e)) Y := rfl
+
 /-- On special unitary links these are the gauge transformations of group elements. -/
 theorem gaugeLinks_coeLinks (k : V → specialUnitaryGroup n ℂ)
     (u : L → specialUnitaryGroup n ℂ) :
@@ -100,18 +107,25 @@ theorem sqF_gaugeLinks (k : V → specialUnitaryGroup n ℂ) (Y : L → Matrix n
     change ‖twoSided (k (Γ.src e)) (k (Γ.dst e)) (Y e)‖ ^ 2 = _
     rw [LinearIsometryEquiv.norm_map]
 
-/-- The mass potential is gauge invariant. -/
-theorem massPotential_gaugeLinks (κ : ℝ) (k : V → specialUnitaryGroup n ℂ)
-    (Y : L → Matrix n n ℂ) : massPotential κ (gaugeLinks Γ k Y) = massPotential κ Y := by
+theorem defect_mul_conjTranspose (b : specialUnitaryGroup n ℂ) (Z : Matrix n n ℂ) :
+    defect (Z * (b : Matrix n n ℂ)ᴴ) = defect Z := by
+  rw [defect, defect, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc,
+    ← Matrix.mul_assoc _ (b : Matrix n n ℂ), unitary_left, Matrix.one_mul]
+
+/-- The mass potential is invariant under unitary matrices from both sides. -/
+theorem massPotential_biAct (κ : ℝ) (a b : L → specialUnitaryGroup n ℂ)
+    (Y : L → Matrix n n ℂ) : massPotential κ (biAct a b Y) = massPotential κ Y := by
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   have hd : ∀ a : specialUnitaryGroup n ℂ, (a : Matrix n n ℂ).det = 1 := fun a ↦
     (mem_specialUnitaryGroup_iff.1 a.property).2
-  have h1 : defect (Y e * (k (Γ.dst e) : Matrix n n ℂ)ᴴ) = defect (Y e) := by
-    rw [defect, defect, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc,
-      ← Matrix.mul_assoc _ (k (Γ.dst e) : Matrix n n ℂ), unitary_left, Matrix.one_mul]
-  rw [gaugeLinks_apply, Matrix.mul_assoc,
-    linkPotential_unitary_mul (unitary_right _) (Or.inr (hd _)), linkPotential, linkPotential, h1,
-    det_mul, det_conjTranspose, hd, star_one, mul_one]
+  change linkPotential κ ((a e : Matrix n n ℂ) * Y e * (b e : Matrix n n ℂ)ᴴ) = _
+  rw [Matrix.mul_assoc, linkPotential_unitary_mul (unitary_right _) (Or.inr (hd _)), linkPotential,
+    linkPotential, defect_mul_conjTranspose, det_mul, det_conjTranspose, hd, star_one, mul_one]
+
+/-- The mass potential is gauge invariant. -/
+theorem massPotential_gaugeLinks (κ : ℝ) (k : V → specialUnitaryGroup n ℂ)
+    (Y : L → Matrix n n ℂ) : massPotential κ (gaugeLinks Γ k Y) = massPotential κ Y :=
+  massPotential_biAct κ _ _ Y
 
 /-! ### Gradients -/
 
