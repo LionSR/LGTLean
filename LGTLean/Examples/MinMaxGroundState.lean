@@ -226,7 +226,9 @@ noncomputable def toL2 (s : Finset X) : EuclideanSpace ℂ s →ₗ[ℂ] lp (fun
   map_add' x y := by simp [← Finset.sum_add_distrib]
   map_smul' a x := by
     rw [RingHom.id_apply, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun c _ ↦ lp.single_smul _ _ _ _
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [show (a • x) c = a • x c from rfl]
+    exact lp.single_smul _ _ _ _
 
 theorem toL2_apply (s : Finset X) (x : EuclideanSpace ℂ s) (c : X) :
     toL2 s x c = if h : c ∈ s then x ⟨c, h⟩ else 0 := by
@@ -337,6 +339,34 @@ theorem exists_phase_toL2 {S : Set X} (hb : BddBelow (minMaxBounds T' S 0))
   refine ⟨θ, hθ, ?_⟩
   rwa [← toL2_embedAlong hsu, ← toL2_embedAlong hru, ← map_smul, ← map_sub, norm_toL2]
 
+/-- If the two lowest min–max values differ, there are Rayleigh bounds. -/
+theorem minMaxBounds_zero_nonempty_of_lt {S : Set X}
+    (hgap : minMaxValue T' S 0 < minMaxValue T' S 1) : (minMaxBounds T' S 0).Nonempty := by
+  by_contra h0
+  have h1 : minMaxBounds T' S 1 = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    intro e he
+    obtain ⟨s, hs, hcard⟩ := exists_card_of_mem_minMaxBounds he
+    exact h0 (minMaxBounds_nonempty T' hs (by omega))
+  rw [minMaxValue, minMaxValue, Set.not_nonempty_iff_eq_empty.mp h0, h1] at hgap
+  exact lt_irrefl _ hgap
+
+/-- There are finitely supported unit vectors of almost lowest energy. -/
+theorem exists_unit_le {S : Set X} (hne : (minMaxBounds T' S 0).Nonempty) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (s : Finset X) (x : EuclideanSpace ℂ s), ↑s ⊆ S ∧ ‖x‖ = 1 ∧
+      RCLike.re ⟪x, compress s T' x⟫_ℂ ≤ minMaxValue T' S 0 + δ := by
+  obtain ⟨e, ⟨s, W, hs, hW, he⟩, hlt⟩ := exists_lt_of_csInf_lt hne
+    (show sInf (minMaxBounds T' S 0) < minMaxValue T' S 0 + δ from lt_add_of_pos_right _ hδ)
+  have hW0 : W ≠ ⊥ := by rintro rfl; simp at hW
+  obtain ⟨x, hx, hx0⟩ := W.exists_mem_ne_zero_of_ne_bot hW0
+  have hn : ‖((‖x‖⁻¹ : ℝ) : ℂ) • x‖ = 1 := by
+    rw [norm_smul, Complex.norm_real, norm_inv, norm_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]
+  refine ⟨s, _, hs, hn, ?_⟩
+  have := he _ (W.smul_mem ((‖x‖⁻¹ : ℝ) : ℂ) hx)
+  rw [hn] at this
+  linarith
+
 /-- **Existence of the ground state** of an operator with bounded below quadratic form whose lowest
 min–max value is isolated. -/
 theorem exists_isUniqueGroundState {S : Set X} (hb : BddBelow (minMaxBounds T' S 0))
@@ -345,33 +375,9 @@ theorem exists_isUniqueGroundState {S : Set X} (hb : BddBelow (minMaxBounds T' S
   set μ := minMaxValue T' S 0 with hμ
   set γ := minMaxValue T' S 1 - μ with hγ
   have hγ0 : 0 < γ := sub_pos.mpr hgap
-  -- there are Rayleigh bounds
-  have hne : (minMaxBounds T' S 0).Nonempty := by
-    by_contra h0
-    have h1 : minMaxBounds T' S 1 = ∅ := by
-      rw [Set.eq_empty_iff_forall_notMem]
-      intro e he
-      obtain ⟨s, hs, hcard⟩ := exists_card_of_mem_minMaxBounds he
-      exact h0 (minMaxBounds_nonempty T' hs (by omega))
-    have h0' := Set.not_nonempty_iff_eq_empty.mp h0
-    rw [hμ, minMaxValue, minMaxValue, h0', h1] at hgap
-    exact lt_irrefl _ hgap
+  have hne := minMaxBounds_zero_nonempty_of_lt hgap
   -- a minimizing sequence
-  have hmin (m : ℕ) : ∃ (s : Finset X) (x : EuclideanSpace ℂ s), ↑s ⊆ S ∧ ‖x‖ = 1 ∧
-      RCLike.re ⟪x, compress s T' x⟫_ℂ ≤ μ + 1 / ((m : ℝ) + 1) := by
-    obtain ⟨e, ⟨s, W, hs, hW, he⟩, hlt⟩ := exists_lt_of_csInf_lt hne
-      (show sInf (minMaxBounds T' S 0) < μ + 1 / ((m : ℝ) + 1) by
-        have : 0 < 1 / ((m : ℝ) + 1) := by positivity
-        exact lt_add_of_pos_right _ this)
-    have hW0 : W ≠ ⊥ := by rintro rfl; simp at hW
-    obtain ⟨x, hx, hx0⟩ := W.exists_mem_ne_zero_of_ne_bot hW0
-    have hn : ‖((‖x‖⁻¹ : ℝ) : ℂ) • x‖ = 1 := by
-      rw [norm_smul, Complex.norm_real, norm_inv, norm_norm,
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]
-    refine ⟨s, _, hs, hn, ?_⟩
-    have := he _ (W.smul_mem ((‖x‖⁻¹ : ℝ) : ℂ) hx)
-    rw [hn] at this
-    linarith
+  have hmin (m : ℕ) := exists_unit_le hne (show 0 < 1 / ((m : ℝ) + 1) by positivity)
   choose s x hs hx hxe using hmin
   have hsmall (ε : ℝ) (hε : 0 < ε) : ∃ N : ℕ, ∀ m ≥ N, 1 / ((m : ℝ) + 1) ≤ γ * ε ^ 2 / 8 := by
     obtain ⟨N, hN⟩ := exists_nat_one_div_lt (show 0 < γ * ε ^ 2 / 8 by positivity)
@@ -388,7 +394,8 @@ theorem exists_isUniqueGroundState {S : Set X} (hb : BddBelow (minMaxBounds T' S
       obtain ⟨N, hN⟩ := hsmall ε hε
       refine ⟨N, fun m hm n hn ↦ ?_⟩
       obtain ⟨η, hη, hle⟩ := exists_phase_toL2 (δ := γ * ε ^ 2 / 8) hb hb1 hgap (hs m) (hs n)
-        (hx m) (hx n) ((hxe m).trans (by linarith [hN m hm])) ((hxe n).trans (by linarith [hN n hn]))
+        (hx m) (hx n) ((hxe m).trans (by linarith [hN m hm]))
+        ((hxe n).trans (by linarith [hN n hn]))
       exact ⟨η, hη, hclose hε le_rfl hle (norm_nonneg _)⟩
   refine ⟨ψ, hψ, fun ε hε ↦ ⟨γ * (ε / 2) ^ 2 / 8, by positivity, fun r hr y hy hye ↦ ?_⟩⟩
   obtain ⟨N, hN⟩ := hsmall (ε / 2) (half_pos hε)
@@ -450,9 +457,10 @@ theorem IsConfiningLimit.eventually_groundState (h : IsConfiningLimit T T' S S' 
   have h5 : ‖toL2 t w - toL2 t v‖ ≤ ε' := by
     have h6 : w - v = ((1 - ‖w‖⁻¹ : ℝ) : ℂ) • w := by
       rw [hv]; push_cast; rw [sub_smul, one_smul]
-    rw [← map_sub, norm_toL2, h6, norm_smul, Complex.norm_real, Real.norm_eq_abs,
-      ← abs_of_pos hw0, abs_abs, ← abs_mul, abs_of_pos hw0, sub_mul, one_mul,
-      inv_mul_cancel₀ hw0.ne']
+    have h9 : |1 - ‖w‖⁻¹| * ‖w‖ = |‖w‖ - 1| := by
+      calc |1 - ‖w‖⁻¹| * ‖w‖ = |1 - ‖w‖⁻¹| * |‖w‖| := by rw [abs_of_pos hw0]
+        _ = |‖w‖ - 1| := by rw [← abs_mul, sub_mul, one_mul, inv_mul_cancel₀ hw0.ne']
+    rw [← map_sub, norm_toL2, h6, norm_smul, Complex.norm_real, Real.norm_eq_abs, h9]
     have h7 := abs_norm_sub_norm_le (toL2 s x) (toL2 t w)
     rw [norm_toL2, norm_toL2, hx, abs_sub_comm] at h7
     exact h7.trans h4
@@ -465,6 +473,207 @@ theorem IsConfiningLimit.eventually_groundState (h : IsConfiningLimit T T' S S' 
     _ ≤ ε := by
         rw [norm_smul, norm_smul, hθ, one_mul, one_mul]
         linarith [min_le_right (δ / 2) (ε / 4)]
+
+/-! ### The eigenvalue equation -/
+
+/-- For a symmetric operator with energies at least `μ`, a vector `z` of energy at most
+`μ ‖z‖² + t²` is an approximate eigenvector. -/
+theorem norm_inner_sub_le_of_energy {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {A : Module.End ℂ H} (hA : A.IsSymmetric) {μ t : ℝ} (ht : 0 < t)
+    (h0 : ∀ w, μ * ‖w‖ ^ 2 ≤ RCLike.re ⟪w, A w⟫_ℂ) {z : H}
+    (hz : RCLike.re ⟪z, A z⟫_ℂ ≤ μ * ‖z‖ ^ 2 + t ^ 2) (f : H) :
+    ‖⟪z, A f⟫_ℂ - μ * ⟪z, f⟫_ℂ‖ ≤ t * (1 + (RCLike.re ⟪f, A f⟫_ℂ - μ * ‖f‖ ^ 2)) := by
+  obtain ⟨θ, hθ, hβ⟩ := RCLike.exists_norm_eq_mul_self (⟪z, A f⟫_ℂ - μ * ⟪z, f⟫_ℂ)
+  set β := ⟪z, A f⟫_ℂ - μ * ⟪z, f⟫_ℂ with hβd
+  set c : ℂ := (t : ℂ) * θ with hc
+  have hcn : ‖c‖ ^ 2 = t ^ 2 := by
+    rw [hc, norm_mul, hθ, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  have h1 := h0 (z - c • f)
+  have hre : RCLike.re (c * β) = t * ‖β‖ := by
+    rw [hc, mul_assoc, ← hβ]
+    simp
+  have hconj (a b : H) : RCLike.re ((starRingEnd ℂ) c * ⟪b, a⟫_ℂ) = RCLike.re (c * ⟪a, b⟫_ℂ) := by
+    rw [← inner_conj_symm, ← map_mul, RCLike.conj_re]
+  have hE : RCLike.re ⟪z - c • f, A (z - c • f)⟫_ℂ = RCLike.re ⟪z, A z⟫_ℂ -
+      2 * RCLike.re (c * ⟪z, A f⟫_ℂ) + ‖c‖ ^ 2 * RCLike.re ⟪f, A f⟫_ℂ := by
+    have h2 : RCLike.re ((starRingEnd ℂ) c * ⟪f, A z⟫_ℂ) = RCLike.re (c * ⟪z, A f⟫_ℂ) := by
+      rw [← hA f z, hconj]
+    have h3 : RCLike.re ((starRingEnd ℂ) c * (c * ⟪f, A f⟫_ℂ)) =
+        ‖c‖ ^ 2 * RCLike.re ⟪f, A f⟫_ℂ := by
+      rw [← mul_assoc, Complex.conj_mul', ← Complex.ofReal_pow, RCLike.re_to_complex,
+        Complex.re_ofReal_mul, RCLike.re_to_complex]
+    rw [map_sub, map_smul, inner_sub_left, inner_sub_right, inner_sub_right, inner_smul_left,
+      inner_smul_right, inner_smul_left, inner_smul_right, map_sub, map_sub, map_sub, h2, h3]
+    ring
+  have hN : ‖z - c • f‖ ^ 2 = ‖z‖ ^ 2 - 2 * RCLike.re (c * ⟪z, f⟫_ℂ) + ‖c‖ ^ 2 * ‖f‖ ^ 2 := by
+    rw [@norm_sub_sq ℂ, inner_smul_right, norm_smul, mul_pow]
+  have hβre : RCLike.re (c * β) = RCLike.re (c * ⟪z, A f⟫_ℂ) - μ * RCLike.re (c * ⟪z, f⟫_ℂ) := by
+    rw [hβd, mul_sub, map_sub, show c * ((μ : ℂ) * ⟪z, f⟫_ℂ) = (μ : ℂ) * (c * ⟪z, f⟫_ℂ) by ring]
+    simp only [RCLike.re_to_complex, Complex.re_ofReal_mul]
+  rw [hE, hN, hcn] at h1
+  have h4 : 2 * (t * ‖β‖) ≤ t ^ 2 * (1 + (RCLike.re ⟪f, A f⟫_ℂ - μ * ‖f‖ ^ 2)) := by
+    rw [← hre, hβre]
+    linarith
+  have h5 : t * ‖β‖ ≤ t * (t * (1 + (RCLike.re ⟪f, A f⟫_ℂ - μ * ‖f‖ ^ 2))) := by
+    have : 0 ≤ t * ‖β‖ := by positivity
+    nlinarith
+  exact le_of_mul_le_mul_left h5 ht
+
+/-- The ground state vanishes outside the given set of basis states. -/
+theorem IsUniqueGroundState.apply_eq_zero {S : Set X} {ψ : lp (fun _ : X ↦ ℂ) 2}
+    (hψ : IsUniqueGroundState T' S ψ) (hne : (minMaxBounds T' S 0).Nonempty) {c : X} (hc : c ∉ S) :
+    ψ c = 0 := by
+  rw [← norm_le_zero_iff]
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, h⟩ := hψ.2 ε hε
+  obtain ⟨s, x, hs, hx, hxe⟩ := exists_unit_le hne hδ
+  obtain ⟨θ, -, hle⟩ := h s hs x hx hxe
+  have h1 := (lp.norm_apply_le_norm two_ne_zero (θ • toL2 s x - ψ) c).trans hle
+  have h0 : toL2 s x c = 0 := by
+    rw [toL2_apply]
+    exact dite_eq_right fun h ↦ hc (hs h)
+  have h2 : (θ • toL2 s x - ψ) c = -ψ c := by
+    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, h0, smul_zero, zero_sub]
+  rw [h2, norm_neg] at h1
+  linarith
+
+/-- **The ground state satisfies the eigenvalue equation** of the compression of `T` to `S`: for
+every basis state `c` of `S`, `⟨ψ, T c⟩ = μ₀ ⟨ψ, c⟩`, where only the finitely many components of
+`T c` in `S` occur. -/
+theorem IsUniqueGroundState.sum_eq {S : Set X} {ψ : lp (fun _ : X ↦ ℂ) 2}
+    (hψ : IsUniqueGroundState T' S ψ) (hb : BddBelow (minMaxBounds T' S 0))
+    (hne : (minMaxBounds T' S 0).Nonempty) (hT : IsHermitianKernel T') {c : X} (hc : c ∈ S)
+    {F : Finset X} (hF : ↑F ⊆ S) (hcF : ∀ c' ∈ S, T' (Finsupp.single c 1) c' ≠ 0 → c' ∈ F) :
+    ∑ c' ∈ F, star (ψ c') * T' (Finsupp.single c 1) c' = minMaxValue T' S 0 * star (ψ c) := by
+  set μ := minMaxValue T' S 0 with hμ
+  let Λ : lp (fun _ : X ↦ ℂ) 2 → ℂ := fun φ ↦
+    ∑ c' ∈ F, star (φ c') * T' (Finsupp.single c 1) c' - μ * star (φ c)
+  set K := ∑ c' ∈ F, ‖T' (Finsupp.single c 1) c'‖ + |μ| with hK
+  have hK0 : 0 ≤ K := by positivity
+  have hsub (φ χ : lp (fun _ : X ↦ ℂ) 2) : Λ (φ - χ) = Λ φ - Λ χ := by
+    simp only [Λ, lp.coeFn_sub, Pi.sub_apply, star_sub, sub_mul, mul_sub, Finset.sum_sub_distrib]
+    ring
+  have hsmul (θ : ℂ) (φ : lp (fun _ : X ↦ ℂ) 2) : Λ (θ • φ) = star θ * Λ φ := by
+    simp only [Λ, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, star_mul', mul_sub, Finset.mul_sum]
+    congr 1
+    · exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    · ring
+  have hΛ (φ : lp (fun _ : X ↦ ℂ) 2) : ‖Λ φ‖ ≤ K * ‖φ‖ := by
+    have hφ (c' : X) : ‖φ c'‖ ≤ ‖φ‖ := lp.norm_apply_le_norm two_ne_zero φ c'
+    refine (norm_sub_le _ _).trans ?_
+    rw [hK, add_mul, Finset.sum_mul]
+    refine add_le_add ((norm_sum_le _ _).trans (Finset.sum_le_sum fun c' _ ↦ ?_)) ?_
+    · rw [norm_mul, norm_star, mul_comm]
+      exact mul_le_mul_of_nonneg_left (hφ c') (norm_nonneg _)
+    · rw [norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs]
+      exact mul_le_mul_of_nonneg_left (hφ c) (abs_nonneg _)
+  -- the energy of the basis state `c`
+  set κ := 1 + |RCLike.re (T' (Finsupp.single c 1) c) - μ| with hκ
+  have hκ0 : 0 < κ := by positivity
+  have hsmall (s : Finset X) (hs : ↑s ⊆ S) (x : EuclideanSpace ℂ s) (hx : ‖x‖ = 1) {t : ℝ}
+      (ht : 0 < t) (hxe : RCLike.re ⟪x, compress s T' x⟫_ℂ ≤ μ + t ^ 2) :
+      ‖Λ (toL2 s x)‖ ≤ t * κ := by
+    set u := s ∪ insert c F with hu
+    have huS : (u : Set X) ⊆ S := by
+      rw [hu, Finset.coe_union, Finset.coe_insert]
+      exact Set.union_subset hs (Set.insert_subset hc hF)
+    have hsu : ∀ c ∈ s, id c ∈ u := fun c hc ↦ Finset.mem_union_left _ hc
+    have hcu : c ∈ u := Finset.mem_union_right _ (Finset.mem_insert_self _ _)
+    have hFu : F ⊆ u := fun c' h ↦ Finset.mem_union_right _ (Finset.mem_insert_of_mem h)
+    set z := embedAlong id s u x with hz
+    set f : EuclideanSpace ℂ u := EuclideanSpace.single ⟨c, hcu⟩ 1 with hf
+    have hz1 : ‖z‖ = 1 := by rw [hz, norm_embedAlong hsu (Set.injOn_id _), hx]
+    have hcomp (c' : u) : compress u T' f c' = T' (Finsupp.single c 1) c' := by
+      rw [compress_apply, Finset.sum_eq_single ⟨c, hcu⟩]
+      · simp [hf]
+      · intro b _ hb; simp [hf, hb]
+      · simp
+    have hzc (c' : X) (h : c' ∈ u) : toL2 s x c' = z ⟨c', h⟩ := by
+      rw [← toL2_embedAlong hsu, toL2_apply, dite_eq_left h]
+    have h1 := norm_inner_sub_le_of_energy (A := compress u T') (μ := μ) (t := t) (z := z)
+      (by rw [compress_eq_compressAlong]; exact isSymmetric_compressAlong id hT) ht
+      (minMaxValue_zero_mul_le hb huS)
+      (by rw [hz1, hz, inner_compress_embedAlong hsu]; linarith) f
+    have h2 : ⟪z, compress u T' f⟫_ℂ - μ * ⟪z, f⟫_ℂ = Λ (toL2 s x) := by
+      simp only [Λ]
+      congr 1
+      · rw [PiLp.inner_apply]
+        simp only [hcomp, RCLike.inner_apply]
+        rw [Finset.sum_subset hFu fun c' hc' hcF' ↦ by
+          rw [not_not.mp (mt (hcF c' (huS hc')) hcF'), mul_zero], ← Finset.sum_coe_sort u]
+        refine Finset.sum_congr rfl fun c' _ ↦ ?_
+        rw [hzc c' c'.2, mul_comm]
+        rfl
+      · rw [hf, EuclideanSpace.inner_single_right, one_mul, hzc c hcu]
+        rfl
+    have h3 : RCLike.re ⟪f, compress u T' f⟫_ℂ - μ * ‖f‖ ^ 2 =
+        RCLike.re (T' (Finsupp.single c 1) c) - μ := by
+      have hf1 : ‖f‖ = 1 := by simp [hf]
+      have hf2 : ⟪f, compress u T' f⟫_ℂ = T' (Finsupp.single c 1) c := by
+        rw [← hcomp ⟨c, hcu⟩]
+        conv_lhs => rw [hf]
+        rw [EuclideanSpace.inner_single_left, map_one, one_mul]
+      rw [hf1, hf2, one_pow, mul_one]
+    rw [h2, h3] at h1
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ ht.le)
+    rw [hκ]
+    linarith [le_abs_self (RCLike.re (T' (Finsupp.single c 1) c) - μ)]
+  have hzero : Λ ψ = 0 := by
+    rw [← norm_le_zero_iff]
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    obtain ⟨δ, hδ, h⟩ := hψ.2 (ε / (2 * (K + 1))) (by positivity)
+    set t := min (√δ) (ε / (2 * κ)) with ht
+    have ht0 : 0 < t := lt_min (Real.sqrt_pos.mpr hδ) (by positivity)
+    have htδ : t ^ 2 ≤ δ := by
+      calc t ^ 2 ≤ √δ ^ 2 := pow_le_pow_left₀ ht0.le (min_le_left _ _) 2
+        _ = δ := Real.sq_sqrt hδ.le
+    obtain ⟨s, x, hs, hx, hxe⟩ := exists_unit_le hne (show 0 < t ^ 2 by positivity)
+    obtain ⟨θ, hθ, hle⟩ := h s hs x hx (hxe.trans (by linarith))
+    have h1 := hsmall s hs x hx ht0 hxe
+    have h2 : t * κ ≤ ε / 2 := by
+      have := mul_le_mul_of_nonneg_right (min_le_right (√δ) (ε / (2 * κ))) hκ0.le
+      refine this.trans (le_of_eq ?_)
+      field_simp
+    have h3 : K * ‖θ • toL2 s x - ψ‖ ≤ ε / 2 := by
+      calc K * ‖θ • toL2 s x - ψ‖ ≤ (K + 1) * (ε / (2 * (K + 1))) :=
+            mul_le_mul (by linarith) hle (norm_nonneg _) (by linarith)
+        _ = ε / 2 := by field_simp
+    have h4 : Λ ψ = star θ * Λ (toL2 s x) - Λ (θ • toL2 s x - ψ) := by
+      rw [hsub, hsmul]; ring
+    rw [h4]
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_star, hθ, one_mul]
+    linarith [hΛ (θ • toL2 s x - ψ)]
+  exact sub_eq_zero.mp hzero
+
+/-- **Convergence of ground states as a sequence**: finitely supported unit vectors `x n` on `S n`
+whose energy is the lowest min–max value of `T n` converge to the ground state of the limit after
+multiplication by phases. -/
+theorem IsConfiningLimit.exists_phase_tendsto (h : IsConfiningLimit T T' S S' ω V L C)
+    {ψ : lp (fun _ : X ↦ ℂ) 2} (hψ : IsUniqueGroundState T' S' ψ)
+    (hne : (minMaxBounds T' S' 0).Nonempty) {s : ℕ → Finset X} (hs : ∀ n, ↑(s n) ⊆ S n)
+    {x : ∀ n, EuclideanSpace ℂ (s n)} (hx : ∀ᶠ n in atTop, ‖x n‖ = 1)
+    (hxe : ∀ᶠ n in atTop,
+      RCLike.re ⟪x n, compress (s n) (T n) (x n)⟫_ℂ ≤ minMaxValue (T n) (S n) 0) :
+    ∃ θ : ℕ → ℂ, (∀ n, ‖θ n‖ = 1) ∧ Tendsto (fun n ↦ θ n • toL2 (s n) (x n)) atTop (𝓝 ψ) := by
+  choose θ hθ hinner using fun n ↦ exists_phase_inner ψ (toL2 (s n) (x n))
+  refine ⟨θ, hθ, Metric.tendsto_nhds.mpr fun ε hε ↦ ?_⟩
+  obtain ⟨δ, hδ, hev⟩ := h.eventually_groundState hψ hne (half_pos hε)
+  filter_upwards [hev, hx, hxe] with n hn hx1 hxe1
+  obtain ⟨η, hη, hle⟩ := hn (s n) (hs n) (x n) hx1 (by linarith)
+  have hnorm (a : ℂ) (ha : ‖a‖ = 1) : ‖a • toL2 (s n) (x n) - ψ‖ ^ 2 =
+      2 - 2 * RCLike.re ⟪ψ, a • toL2 (s n) (x n)⟫_ℂ := by
+    rw [norm_sub_rev, @norm_sub_sq ℂ, hψ.1, norm_smul, ha, norm_toL2, hx1]
+    ring
+  have h1 : RCLike.re ⟪ψ, η • toL2 (s n) (x n)⟫_ℂ ≤ ‖⟪ψ, toL2 (s n) (x n)⟫_ℂ‖ := by
+    refine (RCLike.re_le_norm _).trans ?_
+    rw [inner_smul_right, norm_mul, hη, one_mul]
+  have h2 : ‖θ n • toL2 (s n) (x n) - ψ‖ ≤ ‖η • toL2 (s n) (x n) - ψ‖ := by
+    refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [hnorm _ (hθ n), hnorm _ hη, hinner, RCLike.re_to_complex, Complex.ofReal_re]
+    linarith
+  rw [dist_eq_norm]
+  linarith
 
 end GroundState
 

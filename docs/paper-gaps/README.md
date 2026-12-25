@@ -314,3 +314,10 @@ Notes:
   (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
   classes differ in size, the meeting pairs are counted as pairs. The count of
   all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+- `zgz23_su2k_limit.tex` (scope restriction, open): the claim of arXiv:2304.02527
+  that `SU(2)_k` gauge theories converge to the `SU(2)` Kogut–Susskind model as
+  `k → ∞` names no mode of convergence. Proved on every finite trivalent
+  lattice: every eigenvalue tends to the min–max value of the `SU(2)`
+  Hamiltonian, and nondegenerate ground states converge up to phases. The
+  `SU(2)` Hamiltonian is given by its matrix elements in the spin network basis.
+  The printed Racah formula `eq:Racah` has `j₆` for `j₅` in its last factor.

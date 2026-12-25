@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.MinMaxLimit
+import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Models.QKogutSusskind.Defs
 
 /-!
@@ -18,7 +18,9 @@ trivalent lattice, for all couplings `g ≠ 0` and `a > 0`: for every `n`, the `
 the `SU(2)_k` Hamiltonian on the admissible labellings tends to that of the `SU(2)` Hamiltonian. The
 former is the `n`-th smallest eigenvalue of a finite Hermitian matrix
 (`SpinNetworkLattice.eventually_abs_eigenvalues_sub_lt`). The statement holds on every set `B` of
-labellings, for example for a fixed electric flux through the boundary.
+labellings, for example for a fixed electric flux through the boundary. If the two lowest min–max
+values of the limit differ, the ground states converge as well
+(`SpinNetworkLattice.exists_groundState_limit`).
 
 *Proof.* The matrix elements of the plaquette operators converge (`tendsto_qF`) and are at most one
 in absolute value for every `k` (`abs_qF_half_le_one`), and each row has a bounded number of them,
@@ -30,7 +32,8 @@ triangle inequality at a vertex where the two other links carry it. Then
 
 **Scope restriction (low spectrum as min–max values, finite lattice):** as in
 `LGTLean/Examples/ZNLimitSpectrum.lean`, the low spectrum of the unbounded Hamiltonian of `SU(2)` is
-given by its min–max values on the finitely supported wave functions.
+given by its min–max values on the finitely supported wave functions. See
+`docs/paper-gaps/zgz23_su2k_limit.tex`.
 -/
 
 open Finset Filter Topology TauCeti.SU2
@@ -224,16 +227,20 @@ theorem tendsto_minMaxValue_qHamiltonian {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a)
       (𝓝 (minMaxValue (Λ.hamiltonian g a) (B ∩ Λ.admissible) n)) :=
   (Λ.isConfiningLimit hg ha B).tendsto_minMaxValue n
 
-/-- The matrix of the Hamiltonian of `SU(2)_k` is real and symmetric. -/
-theorem isHermitianKernel_qHamiltonian (g a : ℝ) (k : ℕ) :
-    IsHermitianKernel (Λ.qHamiltonian g a k) := by
+/-- An operator with the electric energy on the diagonal and real symmetrized plaquette terms has a
+Hermitian matrix. -/
+theorem isHermitianKernel_of_amp (g a c : ℝ) {A : P → (E → ℕ) → (E → ℕ) → ℝ}
+    (hA : ∀ p j j', j' ∉ Λ.neighbours p j → A p j' j = 0) :
+    IsHermitianKernel (diagEnd (fun j ↦ (Λ.electricEnergy g a j : ℂ)) +
+      (c : ℂ) • ∑ p, Λ.addAdjoint p (A p)) := by
   intro j j'
-  have h1 (j j' : E → ℕ) : Λ.qHamiltonian g a k (Finsupp.single j 1) j' =
-      (((if j = j' then Λ.electricEnergy g a j else 0) + -(1 / (2 * a * g ^ 2)) *
-        ∑ p, (Λ.qPlaquetteAmp k p j' j + Λ.qPlaquetteAmp k p j j') : ℝ) : ℂ) := by
-    simp only [qHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+  have h1 (j j' : E → ℕ) : (diagEnd (fun j ↦ (Λ.electricEnergy g a j : ℂ)) +
+      (c : ℂ) • ∑ p, Λ.addAdjoint p (A p)) (Finsupp.single j 1) j' =
+      (((if j = j' then Λ.electricEnergy g a j else 0) +
+        c * ∑ p, (A p j' j + A p j j') : ℝ) : ℂ) := by
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
       Finsupp.add_apply, Finsupp.smul_apply, Finsupp.finsetSum_apply, diagEnd_single,
-      Finsupp.single_apply, Λ.addAdjoint_single _ fun _ _ ↦ Λ.qPlaquetteAmp_eq_zero, smul_eq_mul]
+      Finsupp.single_apply, Λ.addAdjoint_single _ (hA _), smul_eq_mul]
     push_cast
     split_ifs <;> simp
   rw [h1, h1, Complex.conj_ofReal]
@@ -242,6 +249,15 @@ theorem isHermitianKernel_qHamiltonian (g a : ℝ) (k : ℕ) :
     · rw [h]
     · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
   · simp only [add_comm]
+
+/-- The matrix of the Hamiltonian of `SU(2)_k` is real and symmetric. -/
+theorem isHermitianKernel_qHamiltonian (g a : ℝ) (k : ℕ) :
+    IsHermitianKernel (Λ.qHamiltonian g a k) :=
+  Λ.isHermitianKernel_of_amp g a _ fun _ _ _ ↦ Λ.qPlaquetteAmp_eq_zero
+
+/-- The matrix of the Hamiltonian of `SU(2)` is real and symmetric. -/
+theorem isHermitianKernel_hamiltonian (g a : ℝ) : IsHermitianKernel (Λ.hamiltonian g a) :=
+  Λ.isHermitianKernel_of_amp g a _ fun _ _ _ ↦ Λ.plaquetteAmp_eq_zero
 
 omit [Fintype P] in
 theorem finite_levelAdmissible (B : Set (E → ℕ)) (k : ℕ) : (B ∩ Λ.levelAdmissible k).Finite :=
@@ -278,6 +294,39 @@ theorem eventually_abs_eigenvalues_sub_lt {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a
   rw [← minMaxValue_eq_eigenvalues (Λ.isSymmetric_qHamiltonian g a k B) _ hcard,
     Set.Finite.coe_toFinset]
   rwa [Real.dist_eq] at hk2
+
+/-- **The ground states converge**, if the limit is nondegenerate (`μ₀ < μ₁` for the two lowest
+min–max values of the Hamiltonian of `SU(2)` on the admissible labellings in `B`): there is a unit
+vector `ψ` in `ℓ²` of the labellings, the unique ground state of the `SU(2)` Hamiltonian, that
+vanishes outside the admissible labellings in `B` and satisfies the eigenvalue equation with the
+eigenvalue `μ₀` there, such that all sequences `φ k` of normalized eigenvectors of the `SU(2)_k`
+Hamiltonians for their lowest eigenvalue converge to `ψ` after multiplication by phases. -/
+theorem exists_groundState_limit {g a : ℝ} (hg : g ≠ 0) (ha : 0 < a) (B : Set (E → ℕ))
+    (hgap : minMaxValue (Λ.hamiltonian g a) (B ∩ Λ.admissible) 0 <
+      minMaxValue (Λ.hamiltonian g a) (B ∩ Λ.admissible) 1) :
+    ∃ ψ : lp (fun _ : E → ℕ ↦ ℂ) 2, IsUniqueGroundState (Λ.hamiltonian g a) (B ∩ Λ.admissible) ψ ∧
+      (∀ j ∉ B ∩ Λ.admissible, ψ j = 0) ∧
+      (∀ j ∈ B ∩ Λ.admissible, ∀ F : Finset (E → ℕ), ↑F ⊆ B ∩ Λ.admissible →
+        (∀ j' ∈ B ∩ Λ.admissible, Λ.hamiltonian g a (Finsupp.single j 1) j' ≠ 0 → j' ∈ F) →
+        ∑ j' ∈ F, star (ψ j') * Λ.hamiltonian g a (Finsupp.single j 1) j' =
+          minMaxValue (Λ.hamiltonian g a) (B ∩ Λ.admissible) 0 * star (ψ j)) ∧
+      ∀ φ : ∀ k, EuclideanSpace ℂ (Λ.finite_levelAdmissible B k).toFinset,
+        (∀ᶠ k in atTop, ‖φ k‖ = 1) →
+        (∀ᶠ k in atTop, compress _ (Λ.qHamiltonian g a k) (φ k) =
+          (minMaxValue (Λ.qHamiltonian g a k) (B ∩ Λ.levelAdmissible k) 0 : ℂ) • φ k) →
+        ∃ θ : ℕ → ℂ, (∀ k, ‖θ k‖ = 1) ∧
+          Tendsto (fun k ↦ θ k • toL2 _ (φ k)) atTop (𝓝 ψ) := by
+  have hlim := Λ.isConfiningLimit hg ha B
+  have hb (n : ℕ) : BddBelow (minMaxBounds (Λ.hamiltonian g a) (B ∩ Λ.admissible) n) :=
+    ⟨_, fun _ he ↦ hlim.neg_le_of_mem_limit he⟩
+  have hne := minMaxBounds_zero_nonempty_of_lt hgap
+  obtain ⟨ψ, hψ⟩ := exists_isUniqueGroundState (hb 0) (hb 1) hgap
+  refine ⟨ψ, hψ, fun j hj ↦ hψ.apply_eq_zero hne hj, fun j hj F hF hcF ↦
+    hψ.sum_eq (hb 0) hne (Λ.isHermitianKernel_hamiltonian g a) hj hF hcF, fun φ h1 h2 ↦ ?_⟩
+  refine hlim.exists_phase_tendsto hψ hne (fun k ↦ (Set.Finite.coe_toFinset _).subset) h1 ?_
+  filter_upwards [h1, h2] with k hk1 hk2
+  rw [hk2, inner_smul_right, inner_self_eq_norm_sq_to_K, hk1]
+  simp
 
 end QDeformed.SpinNetworkLattice
 

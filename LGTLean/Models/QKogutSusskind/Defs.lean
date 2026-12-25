@@ -33,7 +33,8 @@ the source's square lattice have six corners; here the number of corners is arbi
 
 **Scope restriction (spin network basis):** the source derives the matrix elements for `SU(2)` from
 the Kogut–Susskind Hamiltonian on the gauge-invariant states. This derivation is not formalized; the
-Hamiltonian of `SU(2)` is defined here by the same matrix elements, as in the source.
+Hamiltonian of `SU(2)` is defined here by the same matrix elements, as in the source. See
+`docs/paper-gaps/zgz23_su2k_limit.tex`.
 -/
 
 open Finset TauCeti.SU2
