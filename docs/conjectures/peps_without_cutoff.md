@@ -199,8 +199,8 @@ Searches of 2026-12-25 on the web, four queries; not exhaustive. "Abstract" mean
 
 - **PEPS from a gap in two dimensions, finite local dimension.** OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, Theorem 1.1, as formalized in TNLean. The manuscript was not opened for this note. The constants depend on the local dimension.
-- **An area law does not suffice.** Ge and Eisert, arXiv:1411.2995 (abstract): there are states with an area law for all Rényi entropies that
-  polynomial PEPS do not approximate. This concerns states in general, not ground states of gapped Hamiltonians.
+- **An area law does not suffice.** Ge and Eisert, arXiv:1411.2995v2 (abstract and the theorems `thm:areaLaw`, `thm:approx` read): there are states
+  with an area law for all Rényi entropies that polynomial PEPS do not approximate. This concerns states in general, not ground states of gapped Hamiltonians.
 - **PEPS for free fermions.** Cirac and Trivedi, arXiv:2611.17936 (abstract): PEPS with a global error `ε` and a bond dimension polynomial in the
   size and `1/ε`, for critical free fermions in two dimensions and for gapped quadratic Hamiltonians in any dimension. No gauge field.
 - **Local properties.** Huang, arXiv:1903.10048 (abstract): in two dimensions an area law for a Rényi entropy with `α < 1` gives a PEPS with bond
