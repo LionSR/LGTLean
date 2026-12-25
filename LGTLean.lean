@@ -37,6 +37,7 @@ import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
 import LGTLean.Examples.CompactQEDSubvolumeLaw
+import LGTLean.Examples.CompactQEDVertexState
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CompactQEDTrotter
