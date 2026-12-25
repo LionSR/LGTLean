@@ -139,6 +139,7 @@ variable {s : ∀ e, κL e → κL e → ℂ}
 
 include hs hs'
 
+set_option linter.unusedSectionVars false in
 /-- **The Wilson line of weighted links** has the matrix elements of the Wilson line times the
 product of the weights, for a path that uses no link twice. -/
 theorem repr_wilsonLine_weighted : ∀ {x y : V} (p : Λ.Path x y), p.linkList.Nodup →
