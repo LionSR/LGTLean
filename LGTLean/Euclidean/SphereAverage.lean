@@ -25,6 +25,7 @@ part is missing (M. Skopenkov, arXiv:2012.02591, Propositions `prop-linearizatio
 -/
 
 open Finset MeasureTheory
+open scoped Pointwise
 
 namespace LGT.Euclidean
 
@@ -38,7 +39,7 @@ variable {ι : Type*} [Fintype ι]
 /-- A linear isometry acts on the unit sphere. -/
 def sphereMap (L : EuclideanSpace ℝ ι ≃ₗᵢ[ℝ] EuclideanSpace ℝ ι) (x : UnitSphere ι) :
     UnitSphere ι :=
-  ⟨L x.1, by simpa using x.2⟩
+  ⟨L x.1, by simp⟩
 
 variable (ι) in
 /-- The rotation invariant probability measure on the unit sphere. -/
@@ -116,15 +117,17 @@ theorem integral_sq_sphereMeasure [Nonempty ι] (i : ι) :
     let L : EuclideanSpace ℝ ι ≃ₗᵢ[ℝ] EuclideanSpace ℝ ι :=
       LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.swap i k)
     have hL := measurePreserving_sphereMap L
-    have h := integral_map (f := fun x : UnitSphere ι => x.1 i ^ 2) hL.measurable.aemeasurable
+    have h := integral_map (μ := sphereMeasure ι) (f := fun x : UnitSphere ι => x.1 i ^ 2)
+      hL.measurable.aemeasurable
       ((continuous_coord i).pow 2).aestronglyMeasurable
     rw [hL.map_eq] at h
     rw [h]
     refine integral_congr_ae (.of_forall fun x => ?_)
     simp [sphereMap, L, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
   have hsum : ∑ k, ∫ x : UnitSphere ι, x.1 k ^ 2 ∂sphereMeasure ι = 1 := by
-    rw [← integral_finset_sum _ fun k _ =>
-      ((continuous_coord k).pow 2).integrable_of_hasCompactSupport (.of_compactSpace _)]
+    have hi (k : ι) : Integrable (fun x : UnitSphere ι => x.1 k ^ 2) (sphereMeasure ι) :=
+      ((continuous_coord k).pow 2).integrable_of_hasCompactSupport (.of_compactSpace _)
+    rw [← integral_finsetSum _ fun k _ => hi k]
     have (x : UnitSphere ι) : ∑ k, x.1 k ^ 2 = 1 := by
       have h := EuclideanSpace.real_norm_sq_eq x.1
       rw [mem_sphere_zero_iff_norm.mp x.2] at h
@@ -173,23 +176,32 @@ theorem coord_sphereMap_signIso {j : ι → A} (s : A → ℤˣ) (x : UnitSphere
   · simp [sphereMap, signIso_apply, h]
   · simp [h]
 
+theorem linkCoord_of_inner (j : ι → A) (b : E → A → ℝ) (U : T.LinkField ι) {e : E}
+    (h : T.InnerEdge e) (a : A) : T.linkCoord j b U e a = coord j (U ⟨e, h⟩) a := by
+  rw [linkCoord, dite_eq_left h]
+
+theorem linkCoord_of_not_inner (j : ι → A) (b : E → A → ℝ) (U : T.LinkField ι) {e : E}
+    (h : ¬ T.InnerEdge e) (a : A) : T.linkCoord j b U e a = b e a := by
+  rw [linkCoord, dite_eq_right h]
+
 theorem continuous_linkCoord (j : ι → A) (b : E → A → ℝ) (e : E) (a : A) :
     Continuous fun U : T.LinkField ι => T.linkCoord j b U e a := by
   by_cases h : T.InnerEdge e
-  · simp only [linkCoord, h, dite_true, coord]
-    refine continuous_finset_sum _ fun i _ => ?_
+  · simp only [linkCoord_of_inner j b _ h, coord]
+    refine continuous_finsetSum _ fun i _ => ?_
     by_cases hi : j i = a
     · simp only [hi, ite_true]
       exact (continuous_coord i).comp (continuous_apply _)
     · simp only [hi, ite_false]
       exact continuous_const
-  · simp only [linkCoord, h, dite_false]
+  · simp only [linkCoord_of_not_inner j b _ h]
     exact continuous_const
 
 omit [DecidableEq A] in
-theorem ReflectionInvariant.signs [Fintype E] [DecidableEq ι] {g : T.LinkField ι → ℝ}
+theorem ReflectionInvariant.signs [Finite E] [DecidableEq ι] {g : T.LinkField ι → ℝ}
     (hg : T.ReflectionInvariant g) (s : {e // T.InnerEdge e} → ι → ℤˣ) :
     ∀ U, g (fun e => sphereMap (signIso (s e)) (U e)) = g U := by
+  have := Fintype.ofFinite E
   have hone (x : UnitSphere ι) : sphereMap (signIso (1 : ι → ℤˣ)) x = x := by
     refine Subtype.ext (PiLp.ext fun i => ?_)
     exact (signIso_apply _ _ _).trans (by simp)
@@ -222,7 +234,7 @@ theorem ReflectionInvariant.signs [Fintype E] [DecidableEq ι] {g : T.LinkField 
         · subst h; simp [reflectCoord]
         · simp [h, hone]
 
-variable [Fintype A] [Fintype V] [Fintype E]
+variable [Fintype A]
 
 theorem continuous_prod_faceVal (σ : A → A → A → ℝ) (β : ℝ) (j : ι → A) (b : E → A → ℝ) :
     Continuous fun U : T.LinkField ι =>
@@ -231,16 +243,17 @@ theorem continuous_prod_faceVal (σ : A → A → A → ℝ) (β : ℝ) (j : ι 
   have := fun e a => continuous_linkCoord (T := T) j b e a
   fun_prop
 
-theorem integrable_mul_of_continuous [Nonempty ι] {g P : T.LinkField ι → ℝ}
+omit [DecidableEq A] [Fintype A] in
+theorem integrable_mul_of_continuous [Fintype E] [Nonempty ι] {g P : T.LinkField ι → ℝ}
     (hg : Integrable g (T.linkMeasure ι)) (hP : Continuous P) :
     Integrable (fun U => g U * P U) (T.linkMeasure ι) := by
   obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hP.continuousOn
-  exact hg.mul_bdd C hP.aestronglyMeasurable (.of_forall fun U => hC U trivial)
+  exact hg.mul_bdd (c := C) hP.aestronglyMeasurable (.of_forall fun U => hC U trivial)
 
 /-- **Integration of the product over the faces against a reflection invariant function.** Only
 the constant term and the terms with squared coordinates on all nonboundary edges survive. -/
-theorem IsDisc.integral_linearization [Nonempty ι] [DecidableEq ι] (hT : T.IsDisc)
-    (σ : A → A → A → ℝ) (β : ℝ) (j : ι → A) (b : E → A → ℝ) {g : T.LinkField ι → ℝ}
+theorem IsDisc.integral_linearization [Fintype V] [Fintype E] [Nonempty ι] [DecidableEq ι]
+    (hT : T.IsDisc) (σ : A → A → A → ℝ) (β : ℝ) (j : ι → A) (b : E → A → ℝ) {g : T.LinkField ι → ℝ}
     (hg : Integrable g (T.linkMeasure ι)) (hinv : T.ReflectionInvariant g) :
     ∫ U, g U * ∏ f, (1 + β * T.faceVal σ (T.linkCoord j b U) f) ∂T.linkMeasure ι =
       ∫ U, g U * (1 + β ^ Fintype.card F * ∑ u : E → A, T.faceSign σ u *
@@ -254,10 +267,11 @@ theorem IsDisc.integral_linearization [Nonempty ι] [DecidableEq ι] (hT : T.IsD
   have hsig (ε U) : T.linkCoord j b (act ε U) = T.signed ε (T.linkCoord j b U) := by
     funext e a
     by_cases h : T.InnerEdge e
-    · rw [signed, sgn_of_inner ε h, linkCoord, linkCoord, dite_eq_left h, dite_eq_left h]
+    · rw [signed, sgn_of_inner ε h, linkCoord_of_inner j b _ h,
+        linkCoord_of_inner j b _ h]
       exact coord_sphereMap_signIso _ _ _
-    · rw [signed, sgn_of_not_inner ε h, linkCoord, linkCoord, dite_eq_right h, dite_eq_right h,
-        one_mul]
+    · rw [signed, sgn_of_not_inner ε h, linkCoord_of_not_inner j b _ h,
+        linkCoord_of_not_inner j b _ h, one_mul]
   have hcactε (ε) : Continuous (act ε) :=
     continuous_pi fun e => ((signIso _).continuous.comp
       (continuous_subtype_val.comp (continuous_apply e))).subtype_mk _
@@ -276,8 +290,9 @@ theorem IsDisc.integral_linearization [Nonempty ι] [DecidableEq ι] (hT : T.IsD
   have hsum : (N : ℝ) * ∫ U, g U * P U ∂T.linkMeasure ι =
       ∑ ε : {e // T.InnerEdge e} → A → ℤˣ, ∫ U, g U * P (act ε U) ∂T.linkMeasure ι := by
     rw [← sum_congr rfl fun ε _ => hone ε, sum_const, card_univ, nsmul_eq_mul]
-  rw [← integral_finset_sum _ fun ε _ =>
-    integrable_mul_of_continuous hg (hcont.comp (hcactε ε))] at hsum
+  have hi (ε) : Integrable (fun U => g U * P (act ε U)) (T.linkMeasure ι) :=
+    integrable_mul_of_continuous hg (hcont.comp (hcactε ε))
+  rw [← integral_finsetSum _ fun ε _ => hi ε] at hsum
   apply mul_left_cancel₀ hN0
   rw [hsum, ← integral_const_mul]
   refine integral_congr_ae (.of_forall fun U => ?_)

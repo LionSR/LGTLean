@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Euclidean.TriangulatedDisc
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Module.LinearMap.Defs
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Basic.Real.Basic
@@ -253,15 +255,15 @@ theorem IsDisc.sum_sgn_prod_one_add (hT : T.IsDisc) (σ : A → A → A → ℝ)
 omit [DecidableEq A]
 variable [AddCommGroup A] [Module (ZMod 2) A]
 
-open Classical in
 /-- If only closed edge labellings contribute and the boundary vectors are supported at the
 coboundary of `h`, the sum over edge labellings is a sum over extensions of `h` to the vertices. -/
-theorem IsDisc.sum_prod_eq_sum_vertex (hT : T.IsDisc) {σ : A → A → A → ℝ}
+theorem IsDisc.sum_prod_eq_sum_vertex [DecidableEq V] (hT : T.IsDisc) {σ : A → A → A → ℝ}
     (hσ : ∀ a b c, a + b + c ≠ 0 → σ a b c = 0) (h : V → A) {x : E → A → ℝ}
     (hx : ∀ e, T.BdryEdge e → ∀ a, a ≠ T.cobdry h e → x e a = 0) :
     ∑ u : E → A, T.faceSign σ u * ∏ e, x e (u e) ^ (T.flags e).card =
       ∑ H : {v // ¬ T.BdryVertex v} → A, T.faceSign σ (T.cobdry (T.extend h H)) *
         ∏ e, x e (T.cobdry (T.extend h H) e) ^ (T.flags e).card := by
+  classical
   rw [← sum_image (s := univ) (g := fun H => T.cobdry (T.extend h H))
     (f := fun u => T.faceSign σ u * ∏ e, x e (u e) ^ (T.flags e).card)
     (hT.cobdry_extend_injective h).injOn]
@@ -276,5 +278,39 @@ theorem IsDisc.sum_prod_eq_sum_vertex (hT : T.IsDisc) {σ : A → A → A → �
     rw [prod_eq_zero (mem_univ e) (by rw [hx e he _ hne, he, pow_one]), mul_zero]
   · obtain ⟨f, hf⟩ := Function.ne_iff.mp hc
     rw [faceSign, prod_eq_zero (mem_univ f) (hσ _ _ _ hf), zero_mul]
+
+omit [AddCommGroup A] [Module (ZMod 2) A] [Fintype A] [Fintype V] in
+/-- A product over the faces of a function of their sides is a product over the edges. -/
+theorem prod_faces_eq_prod_edges (T : OrientedTriangulation V E F) (y : E → ℝ) :
+    ∏ f, (y (T.side f 0) * y (T.side f 1) * y (T.side f 2)) = ∏ e, y e ^ (T.flags e).card := by
+  have h1 : ∏ f, (y (T.side f 0) * y (T.side f 1) * y (T.side f 2)) =
+      ∏ p : F × Fin 3, y (T.side p.1 p.2) := by
+    rw [Fintype.prod_prod_type]
+    exact prod_congr rfl fun f _ => by rw [Fin.prod_univ_three]
+  rw [h1, ← prod_fiberwise univ (fun p : F × Fin 3 => T.side p.1 p.2)]
+  refine prod_congr rfl fun e _ => ?_
+  rw [← prod_const]
+  exact prod_congr rfl fun p hp => by rw [mem_flags.mp hp]
+
+omit [Fintype F] [DecidableEq E] [AddCommGroup A] [Module (ZMod 2) A] [Fintype V] [Fintype E] in
+/-- In an algebra spanned by `w a`, a linear functional of the product `(x y) z` over the sides of a
+face is the trilinear form whose coefficients are its values on the products of the `w a`. -/
+theorem faceVal_eq {R : Type*} [NonUnitalNonAssocRing R] [Module ℝ R] [IsScalarTower ℝ R R]
+    [SMulCommClass ℝ R R] (w : A → R) (re : R →ₗ[ℝ] ℝ) (x : E → A → ℝ) (f : F) :
+    T.faceVal (fun a b c => re (w a * w b * w c)) x f =
+      re ((∑ a, x (T.side f 0) a • w a) * (∑ a, x (T.side f 1) a • w a) *
+        ∑ a, x (T.side f 2) a • w a) := by
+  let φ : (Fin 3 → A) ≃ (A × A) × A :=
+    { toFun := fun l => ((l 0, l 1), l 2)
+      invFun := fun p => ![p.1.1, p.1.2, p.2]
+      left_inv := fun l => by funext i; fin_cases i <;> rfl
+      right_inv := fun _ => rfl }
+  have hφ (l) : φ l = ((l 0, l 1), l 2) := rfl
+  rw [sum_mul_sum, ← Fintype.sum_prod_type', sum_mul_sum, ← Fintype.sum_prod_type', map_sum,
+    ← φ.sum_comp, faceVal]
+  refine sum_congr rfl fun l _ => ?_
+  simp only [hφ, smul_mul_assoc, mul_smul_comm, map_smul, smul_eq_mul,
+    Fin.prod_univ_three]
+  ring
 
 end LGT.Euclidean.OrientedTriangulation
