@@ -668,6 +668,10 @@ Notes:
   line 6) is proved for gauge theories at strong coupling, with a constant
   independent of the volume and of the cutoff, and otherwise with the gap as a
   hypothesis and a constant that depends on the cutoff.
+- `area_law_subvolume.tex` (scope restriction, open): for compact QED on the
+  square lattice without a cutoff, a gap at any coupling is shown to bound the
+  entropy of a square of side `r` by `C r^(1 + e₀)`, `e₀ < 1`, and not by its
+  boundary.
 - `ssbs23_triangle_relation_scope.tex` (scope restriction, resolved): the triangle relation of
   arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all sublattice scars on tori with even
   dimensions `Lx, Ly ≥ 4`. Earlier it was restricted to `Lx, Ly ≥ 6`.

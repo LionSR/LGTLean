@@ -57,8 +57,14 @@ The statements were read against the sources; the branches were not built again 
 ## In work
 
 The entanglement area law in two space dimensions at any coupling, from a gap alone, with a constant
-that does not depend on the cutoff of the links, on `claude/area-law-no-cutoff`. A weaker form with a
-power of `log L`, for compact QED, has a plan of proof on paper: `area_law_log.md`.
+that does not depend on the cutoff of the links, for compact QED: `area_law_2d.md`, continued on
+`claude/area-law-no-cutoff`. **Proved** so far, with the gap as a hypothesis: the weaker bound
+`S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`);
+positive constraints whose gap does not see the on-site terms
+(`LGT.ProductTerms.exists_positiveConstraints_onsite`); and a cutoff of order `log n` near a region of
+size `n`, for every size of the lattice (`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`). The later
+steps of the proof for spins remain to be repeated with these. A weaker law with a power of `log L` has
+a plan of proof on paper: `area_law_log.md`.
 
 ## Candidates
 

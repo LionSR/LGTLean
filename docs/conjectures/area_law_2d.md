@@ -92,6 +92,193 @@ the theorems on spin systems in TNLean, `uniformAreaLaw` and
 `rangePolynomialPEPSApproximation`. A theory with a gap on the gauge-invariant
 states only needs a penalty for the Gauss law first; this is not done.
 
+## Without a cutoff, at any coupling with a gap: a sub-volume law
+
+No `sorry`; only the axioms `propext`, `Classical.choice`, `Quot.sound`.
+
+**What is proved.** Assume a unique ground state with a global gap `Δ`. Then the entropy of a square of
+side `r` is at most `C r^(1 + e₀)` with `e₀ < 1`, and `C`, `e₀` depend neither on the number of states of
+a site, nor on the size of the on-site terms, nor on the volume. **This is weaker than an area law.** The
+trivial bound is `const r²`. `1 - e₀` is exponentially small in `N² J / Δ`.
+
+| Statement | Declaration |
+|---|---|
+| Range `R` in the plane; terms across a cut have norm `≤ J` and are sums of at most `N²` products of norm `≤ J`; **on-site terms arbitrary**; entropy of a site `≤ s`: `S ≤ C (1 + s) r^(1 + e₀)` | `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` |
+| Any ground state: `S(x) ≤ 2 β k + log Σ_a exp(-β f(a))`, `f` the on-site energy of `x`, `k` the norm of the interaction at `x`; no gap needed | `LGT.SiteEntropy.regionEntropy_singleton_le` |
+| The two together: on-site energy `f` with `Σ_a exp(-β f(a)) ≤ Z`: `S ≤ C r^(1 + e₀)`, `C` and `e₀` functions of `R, N, J, Δ, β, Z` | `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite` |
+| Abelian gauge theories on the open `L × L` lattice, any finite set of fluxes, uniformly in it and in `L` | `LGT.PlanarLinks.exists_regionEntropy_le_rpow_abelian` |
+| Compact QED on `ℓ²` of the integer fluxes, no cutoff, any `g ≠ 0`, given the gap **among the states that obey the Gauss law without charges** | `LGT.CompactQED.exists_entropy_restrictVector_le_rpow` |
+
+The third statement covers rotors, bosons with a growing on-site repulsion and an interaction by bounded
+operators, and the links of an abelian gauge theory. It does not cover hopping `a†_x a_y` of bosons, which
+is unbounded.
+
+*Proof.* It is the first step of the proof of the area law for spins (OpenAI, *A two-dimensional area law
+from a global spectral gap*, Lemmas 3.1, 3.2 and Proposition 3.3, as formalized in QICLean and TNLean),
+with three observations.
+
+1. *On-site terms cross no cut.* In the moment bound for the marginal and in the energy of the optimal
+   filters, a term on one side of the cut contributes nothing. QICLean's statements ask for a bound of its
+   norm; replacing it by `K` copies of its `K`-th part removes this hypothesis.
+2. *The dimension enters through the number of products only.* The conjugation of a crossing term by a
+   filter is bounded by `a² Σ ‖c‖ ‖d‖` for any decomposition `Σ c ⊗ d`. A plaquette term is a sum of two
+   products of shifts, whatever the cutoff.
+3. *The entropy of one site is bounded by its on-site energy.* Moving the site to the state of lowest
+   on-site energy changes only the interaction terms at the site. So `⟨f⟩ ≤ 2 k`, and the Gibbs inequality
+   gives the entropy. This replaces a flux tail.
+
+The cutoff is removed at fixed `L` (`LGT.FluxTail.exists_isGapped_boxMatrix`), so no relation between the
+cutoff and `L` is used. The entropy on an infinite-dimensional space is not defined in the library: the
+statement bounds `p S(Ω_K / √p)`, `p = ‖Ω_K‖²`, for every restriction `Ω_K` to finitely many fluxes, and
+`p → 1`.
+
+*The Gauss law.* The projection onto the states without charge at a vertex is an average of products of
+phases, and their number grows with the cutoff. Instead the Hamiltonian is given the term
+`λ Σ_v (1 - cos(2π ρ_v / K))`, `ρ_v` the divergence of the flux, a sum of three products at every vertex
+(`LGT.CompactQED.isGappedGroundState_penalized`). It does not see the charges that are multiples of `K`.
+These cost electric energy: the shift of one flux by one unit commutes with the plaquettes, so
+`D (⟨H⟩ - E₀) ≥ (g²/2)(2 |ρ_v| - D)` for a vertex with `D` links
+(`LGT.CompactQED.mul_sub_le_form_of_divergence`). That charges do not lower the energy was known in the
+library (`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`). So `K` and `λ` depend on `g` and
+`Δ` only.
+
+**Not proved.** The gap is a hypothesis. For compact QED in 2+1 dimensions a gap that is uniform in `L` is
+expected at every coupling and is proved in the library at strong coupling only. There the area law itself is
+proved, by (a) above. The entropy is that of the tensor product of the spaces of the links.
+
+## The constant of the area law for spins
+
+TNLean's `uniformAreaLaw_closed` gives `S(A) ≤ C(q, R, J, Δ) |∂A|` with the explicit
+`uniformAreaLawConstantClosed`. **It is not polynomial in `q` or `J`.** This was read off the definitions;
+no lower bound for the constant is proved in Lean.
+
+* The step responsible is the first one. `ManyBody.initialPaddingScale` contains the term
+  `32 B q^(2 v) J / Δ` with `v = 1 + 2R(R + 1)`, and `initialPaddingConst`, the width of the buffer, is its
+  exponential. For the plaquettes of the square lattice `R = 2` and `v = 13`.
+* The gain of the first step is the inverse square of this width (`initialBoxProb`), so the initial
+  exponent is `1 - e₀ ≈ exp(-c q^(2v) J / Δ)`. The number of rounds of the bootstrap and its power
+  `1 / (1 - e₀)` are then exponential in `q^(2v) J / Δ`, and `physicalBoxConstantElementary` is a further
+  exponential of that.
+* `J` bounds all terms, the on-site ones included, so `J ≥ g² M² / 2` for fluxes up to `M`.
+
+**Consequence.** With a cutoff `M_L ~ log L / log log L` from the flux tail, `C(M_L) |∂A|` is larger than the
+trivial bound `min(|A|, |Aᶜ|) log q ≤ const L log q |∂A|`. A theorem "area law with the constant `C(M_L)`"
+would be true and without content. It was not formalized.
+
+**What can be improved.** The first step holds with constants that do not depend on `q` or on the on-site
+terms, by the section above. QICLean has a version with `log² q` in place of `q^(2v)`
+(`Entropy.two_mul_condEntropy_le_logarithmic`), for general terms. In the later steps `q` and `J` enter,
+as far as the definitions show, through `log q`, through `J (‖f‖₁ + 1)` in `positiveNormalization`, through
+the velocity in `latticePositiveConstraintRate`, and through thresholds that are powers of these with
+exponents fixed by `e₀`. **Expected, not proved:** repeating the later steps for terms as in the section
+above gives a constant polynomial in `log q` and in the norm of the on-site terms, hence an area law with
+a power of `log L`. The later steps are stated for all interactions with `‖h‖ ≤ J`, through a supremum over
+this class (`TNLean.PEPS.AreaLaw.boxEntropy`). So the improved first step cannot be inserted; they have to
+be restated for the smaller class.
+
+## The strict area law, with a constant independent of the cutoff
+
+**Open.** Two routes were compared on paper.
+
+### (a) Interpolation between cutoffs
+
+| Step | Status |
+|---|---|
+| Lieb–Robinson bound that does not see the on-site terms | proved here for matrices, `LGTLean/Net/OnSitePropagation.lean`; in the literature arXiv:1810.02428v2, whose scope is "lattice models with possibly unbounded single-site Hamiltonians and bounded interactions" (`main.tex`, line 1096) |
+| Spectral flow for this class | treated in arXiv:1810.02428v2 for paths of bounded interactions (`main.tex`, line 4921 and the subsection that begins there); here the *on-site* terms change along the path, which was not found there; not formalized |
+| Small incremental entangling with a constant times `log` of the dimension | known result, no reference was opened; not formalized |
+| Uniform gap for all cutoffs `M ≥ M₀` and along the path | **an additional hypothesis; it does not follow from a gap without a cutoff** |
+
+The last line is decisive. *Example, on paper.* Let a site have the states `(σ, n)`, `σ = ±`, `n = 0, 1, …`,
+with on-site energy `n`. Let the bounded terms be a ferromagnetic coupling of the `σ`, constant on aligned
+neighbours, an energy `-δ` of `(-, 0)`, and an amplitude `t` between `(+, 0)` and `(+, m)`. The `σ` are
+conserved. The lowest energy of a site is `(m - √(m² + 4t²))/2 ≈ -t²/m` for `σ = +` and `-δ` for `σ = -`.
+Take `t²/m ≈ 2δ` and `δ = Δ/L²`, so that `m ≈ t² L² / (2Δ)`. Then all sites `+` is the unique ground state
+and the gap is of order `min(Δ, coupling)`, uniformly in `L`. With any cutoff `M < m` the energy of `+` is
+zero, and the ground state is all sites `-`, orthogonal to the first. Raising the energy of the level `m`
+continuously, the two cross and the gap closes. So a uniform gap without a cutoff gives neither a gap along
+the path nor a cutoff `M₀` independent of `L` with nearly the same ground state. The terms of the example
+depend on `L`, as the uniform statement allows; for one fixed translation-invariant model the question is
+open. The entropy in the example is zero: this limits the method, not the conjecture.
+
+### (b) The proof for spins with unbounded on-site terms
+
+This route needs no further hypothesis and was chosen.
+
+| Step of the proof for spins | With unbounded on-site terms |
+|---|---|
+| 1. Moments of the marginal, buffer, initial bound `r^(1 + e₀)` (Lemmas 3.1, 3.2, Prop. 3.3) | **proved here**, constants without `q` and on-site terms |
+| 2. Entropy of a site in place of `log q` | **proved here**, `LGT.SiteEntropy.regionEntropy_singleton_le` |
+| 3. Locality of the filtered terms (Prop. 4.3) | **proved here**, `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`: velocity and prefactor without the on-site terms |
+| 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
+| 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
+| 5. Truncation near a set, bootstrap, collar, amplification (Prop. 4.5, 9.5, 9.6, 10.2) | **open**: to be repeated with constants that are powers of `log n` at the scale `n`, see below |
+| 6. Geometry of the two families (Prop. 11.2) | no Hamiltonian enters |
+
+*Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
+of a term. Two changes remove the on-site terms from it.
+
+* *Copies.* An on-site term `K_x` is a sum of `m_x` equal terms of norm at most `J`, with `m_x ≈ ‖K_x‖ / J`,
+  and each has its own constraint. Then `c` is that of the interaction. What grows is the number of
+  constraints at a site.
+* *A height that grows with the distance.* For a region of size `n` around a point, cut the flux of the
+  link `e` at `M_e = ⌈log (n + d(e, c))⌉`. The error of a cutoff is a sum over the terms that cross the
+  boundary of the box, each weighted with the part of `Ω` outside at its own sites
+  (`LGT.FluxTail.exists_isGapped_boxMatrix_of_crossing`); the norm of the whole interaction does not
+  enter. For compact QED this weight decays faster than every exponential in `M_e`, hence faster than every
+  power of `n + d(e, c)`, and the sum over the plane converges. With one height for all links the
+  same estimate needs a height that grows with `L`.
+
+Together: near a region of size `n` a link has `O(log n)` states and `O((log n)²)` constraints, the gap of
+the sum of the constraints is a constant, and nothing depends on `L`.
+
+*What step 5 needs, not proved.* The truncation of the constraints near a set (Prop. 4.5) sums the tails
+over the anchors. With `O((log (n + d))²)` constraints at distance `d` the sum
+`Σ_d (d + 1)² (log (n + d))² e^{-c √d}` still converges, and the radius is still of order `(log n)²`. The
+budget of a cut already contains the factor `(log n)^{12}` and gains the number of constraints and the
+square of the logarithm of the number of states. So the losses at the scale `n` are powers of `log n`. The
+later steps gain powers of `n`. **Expected, not checked line by line:** the losses are absorbed at every
+scale, and the strict area law follows for compact QED, given the gap, with a constant that depends on `g`
+and `Δ` only. To be done:
+
+1. The statements after Proposition 4.3 for site spaces of different dimensions, for a number of
+   constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
+   `‖h‖ ≤ J`.
+2. The Hamiltonian now depends on the region and on the scale. Each estimate has to be made for the
+   Hamiltonian of its scale and carried over to `Ω`, by the distance `n^{-s}` and the continuity of the
+   entropy; the part of `Ω` outside the cutoff needs the tails of the links.
+3. A check that no constant of the later steps is exponential in the number of states, in the number of
+   constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
+   constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
+   the stopping scale of the two families, is a fixed scale and must stay one here.
+
+The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
+amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
+QED a plaquette changes a flux by one.
+
+**Conjecture.** For a Hamiltonian in the plane with product terms (`LGT.ProductTerms.HasProductTerms`), an
+on-site energy with `Σ_a exp(-β f(a)) ≤ Z` and a unique ground state with gap `Δ`, `S(A) ≤ C |∂A|` with `C`
+a function of `R, N, J, Δ, β, Z`. The case in which every interaction term changes the on-site levels by a
+bounded amount, as in a gauge theory, is the one that the two results on step 4 support. Without this
+condition the ground state has only `⟨f⟩ ≤ 2 k` at a site, hence a weight at most `2k/h` above the height
+`h`, and the cutoff of order `log n` is not available.
+
+## Literature for infinite-dimensional sites
+
+Searches of 2026-12-25, not exhaustive; the entries below were read as abstracts, except where a line is given. They found no area law, and no sub-volume law, for interacting
+systems in two space dimensions with infinite-dimensional sites, given only a gap.
+
+* Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012: one space dimension, gauge theories and bosons.
+* Cramer, Eisert, Plenio and Dreissig, arXiv:quant-ph/0505092, and Cramer and Eisert,
+  arXiv:quant-ph/0509167: harmonic lattices, in any dimension and on general graphs.
+* Lemm and Siebert, arXiv:2207.07760: a thermal area law for lattice bosons in any dimension, for the mutual
+  information of Gibbs states.
+* Anshu, Arad and Gosset, arXiv:2103.02492: frustration-free spins in two dimensions with a local gap.
+* Kuwahara, arXiv:2610.15199: for every Rényi order below one, gapped spin systems in two and more
+  dimensions that violate the area law. The
+  sub-volume law is for the von Neumann entropy. The strong-coupling bounds above are for the
+  order `1/2`; they concern perturbations of a product state.
+
 ## On paper only
 
 *The PEPS can be taken gauge invariant*, with error `2/L` and bond dimension at
@@ -105,11 +292,11 @@ link. Every edge of the lattice is used by one `P_v` only.
 
 ## Open
 
-* Gapped gauge theories in two dimensions with infinite-dimensional links at
-  couplings where the expansion does not converge. The conditional theorem has a
-  constant that depends on the cutoff, so it does not give a bound without one.
-* Constants independent of the cutoff in (b). Combining the constants of
-  TNLean with a cutoff growing with `L` was not analysed.
+* The area law for gapped gauge theories in two dimensions with infinite-dimensional
+  links at couplings where the expansion does not converge. Proved is the sub-volume
+  law above; the missing steps are those after the fourth of route (b).
+* Constants independent of the cutoff in (b). A cutoff growing with `L` in the
+  constants of TNLean gives nothing, by the section on the constant.
 * `SU(2)` without a cutoff. The bound does not depend on the cutoff; the passage
   to the limit is done for compact QED only.
 * `SU(N)` and `U(N)`. Their gap (`Models/YangMills/`) uses operator norms and the

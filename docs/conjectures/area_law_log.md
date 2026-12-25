@@ -1,5 +1,10 @@
 # An area law for compact QED with a power of `log L`
 
+**Superseded if the plan in `area_law_2d.md` succeeds.** With a cutoff that grows with the distance from
+the region (`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`) the size `L` of the lattice does not
+enter, and the logarithm is expected to be absorbed. This note remains for the dependence of the
+constants on the cutoff.
+
 **Status: a plan of proof on paper, not a theorem.** No statement below is proved in Lean unless a
 declaration is named; the section on the cutoff is. The uniform gap is a hypothesis throughout.
 
@@ -28,7 +33,7 @@ and are not proved in Lean as statements about growth.
 
 | Step | Dependence on `q`, `J` | |
 |---|---|---|
-| Initial bound `r^(1 + e₀)`, `initialPaddingScale` | exponential in `q^(2v) J / Δ` | **bad**, replaced by `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow` (branch `claude/area-law-no-cutoff`), where `e₀` is free of `q` and `J_on` |
+| Initial bound `r^(1 + e₀)`, `initialPaddingScale` | exponential in `q^(2v) J / Δ` | **bad**, replaced by `LGT.SubvolumeLaw.exists_regionEntropy_le_rpow`, where `e₀` is free of `q` and `J_on` |
 | Positive constraints, velocity, truncation radius | fixed powers of `J`, `1/Δ` | |
 | Cuts and tails | `log² q` | |
 | Bootstrap, collar, amplification | fixed powers of the constant before, `log q`, `J`, `1/Δ`; the number of rounds depends on `e₀` only | |

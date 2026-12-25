@@ -26,6 +26,7 @@ import LGTLean.Examples.CompactQEDGradient
 import LGTLean.Examples.CompactQEDGram
 import LGTLean.Examples.CompactQEDHalfShift
 import LGTLean.Examples.CompactQEDLocal
+import LGTLean.Examples.CompactQEDLocalCutoff
 import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDMagneticBasis
 import LGTLean.Examples.CompactQEDOperator
@@ -34,6 +35,7 @@ import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
+import LGTLean.Examples.CompactQEDSubvolumeLaw
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CompactQEDTrotter
@@ -890,6 +892,11 @@ import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
+import LGTLean.Net.ProductTerms.OnsiteEnergy
+import LGTLean.Net.ProductTerms.PositiveConstraints
+import LGTLean.Net.ProductTerms.RestrictEntropy
+import LGTLean.Net.ProductTerms.ShiftTerms
+import LGTLean.Net.ProductTerms.SiteEntropy
 import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.QuadraticForm
@@ -1496,6 +1503,7 @@ import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.StrongCouplingPEPS
+import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry

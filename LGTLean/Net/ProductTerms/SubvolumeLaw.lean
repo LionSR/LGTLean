@@ -30,8 +30,9 @@ in `N² J / Δ`. The later steps of the proof of the area law are not reproved h
 `docs/conjectures/area_law_2d.md`.
 
 The proofs are those of QICLean (`QICLean/ManyBody/Entropy/Filter/BufferedRectangleEntropy.lean`)
-and TNLean (`TNLean/PEPS/AreaLaw/Polygons/SafeRectangles/InitialBoxEstimate.lean`), adapted: the entropies are
-those of one fixed ground state, not suprema over all Hamiltonians, the constants are those of
+and TNLean (`TNLean/PEPS/AreaLaw/Polygons/SafeRectangles/InitialBoxEstimate.lean`), adapted: the
+entropies are those of one fixed ground state, not suprema over all Hamiltonians, the constants are
+those of
 `HasProductTerms`, and the entropy of a site takes the place of `log q`.
 
 ## Main definitions
@@ -305,7 +306,8 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
         1024 * Real.exp 1 * (J / Δ) * K' * (c j * a j ^ 2) := by
       intro j hj
       have := hB j (Finset.mem_range.mp hj)
-      calc _ = 1024 * Real.exp 1 * (J / Δ) * (budget (ManyBody.crossingTerms S (X ∪ T j)).card N * a j ^ 2) := by ring
+      calc _ = 1024 * Real.exp 1 * (J / Δ) *
+              (budget (ManyBody.crossingTerms S (X ∪ T j)).card N * a j ^ 2) := by ring
         _ ≤ 1024 * Real.exp 1 * (J / Δ) * (K' * c j * a j ^ 2) := by gcongr
         _ = _ := by ring
     refine (Finset.sum_le_sum hterm).trans ?_
@@ -676,8 +678,8 @@ theorem exponent_pos_and_lt_one (R N : ℕ) (J Δ : ℝ) :
   constructor <;> linarith [hexp.1, hexp.2]
 
 /-- **The sub-volume law at named constants.** Let `Ω` be the unique ground state, with gap `Δ`, of
-an interaction of range `R` with product terms with constants `J` and `N` on a finite set of sites of
-the square lattice, and let the entropy of every site be at most `s`. Then the entropy of `Ω` on
+an interaction of range `R` with product terms with constants `J` and `N` on a finite set of sites
+of the square lattice, and let the entropy of every site be at most `s`. Then the entropy of `Ω` on
 `A ∩ Q` is at most `constant R N J Δ s * size(Q)^(1 + exponent R N J Δ)`, for every region `A` and
 every rectangle `Q` at a distance more than `D₀ size(Q)`, `D₀ > 2R + 10`, from the boundary of `A`.
 Neither the number `q` of states of a site nor the on-site terms enter the constants. -/
@@ -740,7 +742,8 @@ theorem constant_le (R N : ℕ) {J Δ s : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs
 
 /-- **A sub-volume law in the plane, without the local dimension.** For every range `R`, number `N`,
 bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let
-`H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square lattice, with any number
+`H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square lattice, with any
+number
 `q` of states of a site, whose terms across a cut have norm at most `J` and are sums of at most `N²`
 products of norm at most `J`, **the on-site terms being arbitrary**. Let `Ω` be its unique ground
 state, with gap `Δ`, and let the entropy of every single site be at most `s`. Then for every
