@@ -154,17 +154,14 @@ theorem IsThermalFamily.entropy_ne_top (hu : ∀ x, 0 ≤ u x) (hβ : 0 < β)
   rw [← ENNReal.ofReal_tsum_of_nonneg h3 h4]
   exact ENNReal.ofReal_ne_top
 
-/-- **The partition function of independent sites** is the product of those of the sites. -/
-theorem summable_exp_neg_sum {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
-    (h : ∀ e, Summable fun k ↦ Real.exp (-(β * u e k))) :
-    Summable fun k : E → κ ↦ Real.exp (-(β * ∑ e, u e (k e))) := by
+theorem sum_exp_neg_sum_le {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
+    (h : ∀ e, Summable fun k ↦ Real.exp (-(β * u e k))) (F : Finset (E → κ)) :
+    ∑ k ∈ F, Real.exp (-(β * ∑ e, u e (k e))) ≤ ∏ e, ∑' k, Real.exp (-(β * u e k)) := by
   classical
   have h1 : ∀ k : E → κ, Real.exp (-(β * ∑ e, u e (k e))) =
       ∏ e, Real.exp (-(β * u e (k e))) := fun k ↦ by
     rw [← Real.exp_sum, Finset.mul_sum, Finset.sum_neg_distrib]
   simp only [h1]
-  refine summable_of_sum_le (fun _ ↦ Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le)
-    (c := ∏ e, ∑' k, Real.exp (-(β * u e k))) fun F ↦ ?_
   calc ∑ k ∈ F, ∏ e, Real.exp (-(β * u e (k e)))
       ≤ ∑ k ∈ Fintype.piFinset fun e ↦ F.image fun k ↦ k e, ∏ e, Real.exp (-(β * u e (k e))) :=
         Finset.sum_le_sum_of_subset_of_nonneg (fun k hk ↦ Fintype.mem_piFinset.2 fun e ↦
@@ -173,6 +170,18 @@ theorem summable_exp_neg_sum {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
         rw [Finset.prod_univ_sum]
     _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le)
         fun e _ ↦ (h e).sum_le_tsum _ fun _ _ ↦ (Real.exp_pos _).le
+
+/-- **The partition function of finitely many independent sites is finite.** -/
+theorem summable_exp_neg_sum {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
+    (h : ∀ e, Summable fun k ↦ Real.exp (-(β * u e k))) :
+    Summable fun k : E → κ ↦ Real.exp (-(β * ∑ e, u e (k e))) :=
+  summable_of_sum_le (fun _ ↦ (Real.exp_pos _).le) (sum_exp_neg_sum_le h)
+
+/-- The partition function of a finite set of sites is at most the product of those of the sites. -/
+theorem tsum_exp_neg_sum_le {E κ : Type*} [Fintype E] {u : E → κ → ℝ}
+    (h : ∀ e, Summable fun k ↦ Real.exp (-(β * u e k))) :
+    ∑' k : E → κ, Real.exp (-(β * ∑ e, u e (k e))) ≤ ∏ e, ∑' k, Real.exp (-(β * u e k)) :=
+  (summable_exp_neg_sum h).tsum_le_of_sum_le (sum_exp_neg_sum_le h)
 
 /-- **The Gibbs state exists.** Let `u ≥ 0` with `∑_x e^{-β u(x)} < ∞`, `β > 0`, let `T` be bounded
 and self-adjoint, and let `𝓥 ≠ 0` be a closed subspace invariant under `T` and under

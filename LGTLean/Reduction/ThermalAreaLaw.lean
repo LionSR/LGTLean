@@ -80,7 +80,7 @@ def siteEntropy (ψ : η → ConfigL2 E κ) (p : η → ℝ) (B : Finset E) : �
   marginalEntropy (configSplit κ B) ψ p
 
 omit [Fintype E] in
-private theorem configSplit_swap [Fintype E] (B : Finset E) :
+theorem configSplit_swap [Fintype E] (B : Finset E) :
     ∃ (h : ({e // e ∉ Bᶜ} → κ) ≃ ({e // e ∈ B} → κ)) (g : ({e // e ∈ Bᶜ} → κ) ≃ ({e // e ∉ B} → κ)),
       (configSplit κ B).trans (Equiv.prodComm _ _) = (configSplit κ Bᶜ).trans (h.prodCongr g) :=
   ⟨(Equiv.subtypeEquivRight fun e ↦ by simp).arrowCongr (Equiv.refl κ),
@@ -89,6 +89,35 @@ private theorem configSplit_swap [Fintype E] (B : Finset E) :
 
 variable [Fintype P] [DecidableEq P] {u : E → κ → ℝ} {T : P → ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
   {β : ℝ} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ}
+
+/-- The energy of the sites is that of `B` and that of the other sites. -/
+theorem sum_energy_configSplit (u : E → κ → ℝ) (B : Finset E) :
+    (fun k : E → κ ↦ ∑ i, u i (k i)) = fun k ↦ (∑ i, u i.val ((configSplit κ B k).2 i) : ℝ) +
+      ∑ i, u i.val ((configSplit κ B k).1 i) := by
+  classical
+  funext k
+  rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ B) fun i ↦ u i (k i)]
+  refine congrArg₂ _ (Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl)
+    (Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl)
+
+/-- **The terms on the two sides of a cut.** -/
+theorem exists_split_terms [Nonempty (E → κ)] (B : Finset E) {C : Finset P}
+    (hC : ∀ i ∉ C, T i ∈ (configNet E κ).region B ∨ T i ∈ (configNet E κ).region Bᶜ) :
+    ∃ SX SY, ∑ i, T i = ampliation (configSplit κ B) SX +
+      ampliation ((configSplit κ B).trans (Equiv.prodComm _ _)) SY + ∑ i ∈ C, T i := by
+  classical
+  set F := Cᶜ.filter fun i ↦ T i ∈ (configNet E κ).region B with hF
+  set F' := Cᶜ.filter fun i ↦ T i ∉ (configNet E κ).region B with hF'
+  have hsum : ∑ i, T i = ∑ i ∈ F, T i + ∑ i ∈ F', T i + ∑ i ∈ C, T i := by
+    rw [hF, hF', Finset.sum_filter_add_sum_filter_not, Finset.sum_compl_add_sum]
+  obtain ⟨SX, hSX⟩ := exists_ampliation_eq (Subalgebra.sum_mem _ fun i hi ↦
+    (Finset.mem_filter.1 hi).2 : ∑ i ∈ F, T i ∈ (configNet E κ).region B)
+  obtain ⟨SY, hSY⟩ := exists_ampliation_eq (Subalgebra.sum_mem _ fun i hi ↦
+    (hC i (Finset.mem_compl.1 (Finset.mem_filter.1 hi).1)).resolve_left (Finset.mem_filter.1 hi).2 :
+      ∑ i ∈ F', T i ∈ (configNet E κ).region Bᶜ)
+  obtain ⟨f, g, hfg⟩ := configSplit_swap (κ := κ) B
+  refine ⟨SX, relabelOp g SY, ?_⟩
+  rw [hfg, ampliation_relabelOp, hSX, hSY, hsum]
 
 /-- **The thermal area law for the mutual information of a finite set of sites**, with any number of
 states of a site, energies `u_e ≥ 0` of the sites that are not bounded, and bounded terms `T_p`. The
@@ -111,32 +140,12 @@ theorem IsThermalFamily.siteEntropy_add_le
       rw [show ψ k = 0 from lp.ext (funext fun x ↦ h0.elim x), norm_zero] at h2
       exact zero_ne_one h2⟩
     exact zero_ne_one (hasSum_empty.unique h.hasSum)
-  set F := Cᶜ.filter fun i ↦ T i ∈ (configNet E κ).region B with hF
-  set F' := Cᶜ.filter fun i ↦ T i ∉ (configNet E κ).region B with hF'
-  have hsum : ∑ i, T i = ∑ i ∈ F, T i + ∑ i ∈ F', T i + ∑ i ∈ C, T i := by
-    rw [hF, hF', Finset.sum_filter_add_sum_filter_not, Finset.sum_compl_add_sum]
-  obtain ⟨SX, hSX⟩ := exists_ampliation_eq (Subalgebra.sum_mem _ fun i hi ↦
-    (Finset.mem_filter.1 hi).2 : ∑ i ∈ F, T i ∈ (configNet E κ).region B)
-  obtain ⟨SY, hSY⟩ := exists_ampliation_eq (Subalgebra.sum_mem _ fun i hi ↦
-    (hC i (Finset.mem_compl.1 (Finset.mem_filter.1 hi).1)).resolve_left (Finset.mem_filter.1 hi).2 :
-      ∑ i ∈ F', T i ∈ (configNet E κ).region Bᶜ)
+  obtain ⟨SX, SY, hTs⟩ := exists_split_terms B hC
   obtain ⟨f, g, hfg⟩ := configSplit_swap (κ := κ) B
-  set e := configSplit κ B with he
-  have hSY' : ampliation (e.trans (Equiv.prodComm _ _)) (relabelOp g SY) = ∑ i ∈ F', T i := by
-    rw [hfg, ampliation_relabelOp, hSY]
-  have hu' : (fun k : E → κ ↦ ∑ i, u i (k i)) =
-      fun k ↦ (∑ i, u i.val ((e k).2 i) : ℝ) + ∑ i, u i.val ((e k).1 i) := by
-    funext k
-    rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ B) fun i ↦ u i (k i)]
-    refine congrArg₂ _ (Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl)
-      (Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl)
-  have hTs : ∑ i, T i = ampliation e SX +
-      ampliation (e.trans (Equiv.prodComm _ _)) (relabelOp g SY) + ∑ i ∈ C, T i := by
-    rw [hSX, hSY', hsum]
   have hsa : IsSelfAdjoint (∑ i, T i) := isSelfAdjoint_sum _ fun i _ ↦ hT i
-  rw [hu', hTs] at h
+  rw [sum_energy_configSplit u B, hTs] at h
   rw [hTs] at hsa
-  have h1 := h.marginalEntropy_add_le e (uX := fun x ↦ ∑ i, u i.val (x i))
+  have h1 := h.marginalEntropy_add_le (configSplit κ B) (uX := fun x ↦ ∑ i, u i.val (x i))
     (uY := fun y ↦ ∑ i, u i.val (y i)) hψ (fun x ↦ Finset.sum_nonneg fun i _ ↦ hu _ _)
     (fun y ↦ Finset.sum_nonneg fun i _ ↦ hu _ _) hsa hβ
   rw [hfg, marginalEntropy_relabel] at h1

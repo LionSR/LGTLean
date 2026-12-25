@@ -679,6 +679,7 @@ import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.GaugeProductSymmetry
 import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
+import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
@@ -980,6 +981,7 @@ import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
+import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
@@ -1619,9 +1621,11 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
+import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalState
 import LGTLean.Reduction.TrialGroundState
