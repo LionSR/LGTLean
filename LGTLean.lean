@@ -470,6 +470,7 @@ import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
+import LGTLean.Models.Z2Pseudogenerator.PowerProtection
 import LGTLean.Models.Z2Pseudogenerator.Resonance
 import LGTLean.Models.Z2Pseudogenerator.Violation
 import LGTLean.Models.Z2Staircase.Action
@@ -485,6 +486,7 @@ import LGTLean.Models.Z2Stark.Defs
 import LGTLean.Models.Z2Stark.FourSites
 import LGTLean.Models.Z2Stark.NoResonance
 import LGTLean.Models.Z2Stark.PeriodicWeights
+import LGTLean.Models.Z2Stark.PowerProtection
 import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Models.Z2Stark.TranslationLimit
@@ -1021,6 +1023,7 @@ import LGTLean.Reduction.GaussPenaltyObservables
 import LGTLean.Reduction.GaussPenaltyPairs
 import LGTLean.Reduction.GaussPenaltyPlaquetteBound
 import LGTLean.Reduction.GaussPenaltyPlaquettes
+import LGTLean.Reduction.GaussPenaltyPowers
 import LGTLean.Reduction.GaussPenaltySquareTorus
 import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow

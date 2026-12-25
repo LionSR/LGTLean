@@ -448,17 +448,43 @@ theorem total_apply_eq_zero (hL : 3 ≤ L) (hc : IsNonresonant B c) {x y : Confi
 
 /-! ### The leaving probability -/
 
-/-- **The leaving probability is small if all projections `P_w` are almost conserved.** -/
-theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (ψ : Config L → ℂ)
-    {t ε : ℝ} (hε : ∀ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b,
-      ‖flow H t (sectorProj w) - sectorProj w‖ ≤ ε) :
-    leaving H ψ t ≤ ε ^ 2 * ‖toLp 2 ψ‖ ^ 2 := by
+omit [NeZero L] in
+/-- **What leaves the range of an almost conserved projection is small**: if `P χ = χ`, then
+`‖e^{-itH} χ - P e^{-itH} χ‖ ≤ ‖τ_t(P) - P‖ ‖χ‖`. -/
+theorem norm_evolved_sub_le {H P : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian)
+    {χ : Config L → ℂ} (hP : P *ᵥ χ = χ) (t : ℝ) :
+    ‖toLp 2 (exp ((-t) • (Complex.I • H)) *ᵥ χ -
+      P *ᵥ (exp ((-t) • (Complex.I • H)) *ᵥ χ))‖ ≤ ‖flow H t P - P‖ * ‖toLp 2 χ‖ := by
   set U := exp ((-t) • (Complex.I • H)) with hU
   have hUu : U ∈ unitary (Matrix (Config L) (Config L) ℂ) := exp_smul_I_smul_mem_unitary hH (-t)
   have hUs : U * exp (t • (Complex.I • H)) = 1 := by
     let _ : NormedAlgebra ℚ (Matrix (Config L) (Config L) ℂ) := NormedAlgebra.restrictScalars ℚ ℂ _
     have h := exp_smul_mul_exp_neg_smul (Complex.I • H) (-t)
     rwa [neg_neg] at h
+  have e2 : U * flow H t P = P * U := by rw [flow, ← mul_assoc, ← mul_assoc, hUs, one_mul]
+  have e1 : U *ᵥ χ - P *ᵥ (U *ᵥ χ) = -(U *ᵥ ((flow H t P - P) *ᵥ χ)) := by
+    rw [sub_mulVec, mulVec_sub, mulVec_mulVec _ U (flow H t P), e2, hP, ← mulVec_mulVec, neg_sub]
+  rw [e1, toLp_neg, norm_neg, norm_toLp_mulVec_of_mem_unitary hUu]
+  exact norm_toLp_mulVec_le _ _
+
+/-- The parts of a state in the sectors have squared norms that add up to that of the state. -/
+theorem sum_norm_sectorPart (ψ : Config L → ℂ) :
+    ∑ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b, ‖toLp 2 (sectorPart w ψ)‖ ^ 2 =
+      ‖toLp 2 ψ‖ ^ 2 := by
+  simp only [EuclideanSpace.norm_eq, Real.sq_sqrt (sum_nonneg fun _ _ ↦ sq_nonneg _)]
+  rw [sum_comm]
+  refine sum_congr rfl fun b _ ↦ ?_
+  rw [sum_eq_single_of_mem (fun j ↦ pseudoVal j b) (mem_image_of_mem _ (mem_univ b))
+    fun w _ hw ↦ ?_]
+  · simp [sectorPart]
+  · simp [sectorPart, hw.symm]
+
+/-- **The leaving probability is small if all projections `P_w` are almost conserved.** -/
+theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (ψ : Config L → ℂ)
+    {t ε : ℝ} (hε : ∀ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b,
+      ‖flow H t (sectorProj w) - sectorProj w‖ ≤ ε) :
+    leaving H ψ t ≤ ε ^ 2 * ‖toLp 2 ψ‖ ^ 2 := by
+  set U := exp ((-t) • (Complex.I • H)) with hU
   have h1 : ∀ w ∈ univ.image fun (b : Config L) j ↦ pseudoVal j b,
       ∑ b : Config L, (if (fun j ↦ pseudoVal j b) = w then (0 : ℝ) else
         ‖(U *ᵥ sectorPart w ψ) b‖ ^ 2) ≤ ε ^ 2 * ‖toLp 2 (sectorPart w ψ)‖ ^ 2 := fun w hw ↦ by
@@ -468,15 +494,8 @@ theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (
       funext b
       simp only [χ, sectorPart]
       split_ifs <;> rfl
-    have e1 : U *ᵥ χ - sectorProj w *ᵥ (U *ᵥ χ) =
-        -(U *ᵥ ((flow H t (sectorProj w) - sectorProj w) *ᵥ χ)) := by
-      have e2 : U * flow H t (sectorProj w) = sectorProj w * U := by
-        rw [flow, ← mul_assoc, ← mul_assoc, hUs, one_mul]
-      rw [sub_mulVec, mulVec_sub, mulVec_mulVec _ U (flow H t (sectorProj w)), e2, hP,
-        ← mulVec_mulVec, neg_sub]
-    have e3 : ‖toLp 2 (U *ᵥ χ - sectorProj w *ᵥ (U *ᵥ χ))‖ ≤ ε * ‖toLp 2 χ‖ := by
-      rw [e1, toLp_neg, norm_neg, norm_toLp_mulVec_of_mem_unitary hUu]
-      exact (norm_toLp_mulVec_le _ _).trans (by gcongr; exact hε w hw)
+    have e3 : ‖toLp 2 (U *ᵥ χ - sectorProj w *ᵥ (U *ᵥ χ))‖ ≤ ε * ‖toLp 2 χ‖ :=
+      (norm_evolved_sub_le hH hP t).trans (by gcongr; exact hε w hw)
     have e4 := pow_le_pow_left₀ (norm_nonneg _) e3 2
     rw [mul_pow] at e4
     refine le_trans (le_of_eq ?_) e4
@@ -487,15 +506,7 @@ theorem leaving_le {H : Matrix (Config L) (Config L) ℂ} (hH : H.IsHermitian) (
     split_ifs <;> simp
   rw [leaving]
   refine (sum_le_sum h1).trans ?_
-  rw [← mul_sum]
-  refine mul_le_mul_of_nonneg_left (le_of_eq ?_) (sq_nonneg ε)
-  simp only [EuclideanSpace.norm_eq, Real.sq_sqrt (sum_nonneg fun _ _ ↦ sq_nonneg _)]
-  rw [sum_comm]
-  refine sum_congr rfl fun b _ ↦ ?_
-  rw [sum_eq_single_of_mem (fun j ↦ pseudoVal j b) (mem_image_of_mem _ (mem_univ b))
-    fun w _ hw ↦ ?_]
-  · simp [sectorPart]
-  · simp [sectorPart, hw.symm]
+  rw [← mul_sum, sum_norm_sectorPart]
 
 /-- **Weights without resonances of second order protect every sector for times that are small
 against `V²`.** Let the weights be nonresonant on the set `B` of bonds and let `L ≥ 3`. There are
