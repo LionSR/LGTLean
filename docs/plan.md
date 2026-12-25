@@ -3356,7 +3356,10 @@ fermionic projected entangled pair state (`Examples/{CompactGroupFermionPEPS,Sta
 `Gauge/ContractionSign.lean`, `States/PEPS/Fermionic/{TensorNetwork,Fermionization}.lean`); left are light matter
 (`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
 gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
-(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis; the area law is not.
+(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis. **For planar Hamiltonians with a local symmetry the area law follows from the gap on the invariant
+functions and exponentially small probabilities of large heights** (`Reduction/{PlanarSymmetry,GroundStateBoxOn}.lean`, `Net/InvariantFilter/`,
+`States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`); left are the second hypothesis from a bounded
+mean electric energy, which holds on a torus, and the instance of the gauge transformations of a compact group with matter.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group
@@ -3366,7 +3369,8 @@ for every compact matrix group and every finite lattice, by an expansion (`Examp
 By the same expansion the ground state has, for every accuracy `ε`, a gauge-invariant tensor network of bond dimension polynomial in the number of the
 links over `ε`, in any dimension (`Examples/CompactGroupExpansionPEPS.lean`, `Net/{PolymerSums,PolymerTruncation,PolymerClusters,ClusterCounting}.lean`,
 `Reduction/ProductVacuum/{DressingOrders,CreationAlgebra,PolymerExpansion,TruncationSymmetry}.lean`, `States/PEPS/{ClusterNetwork,ExpansionNetwork}.lean`,
-`docs/conjectures/peps_from_expansion.md`); left are the explicit constant for `SU(N)` and symmetric tensors.
+`docs/conjectures/peps_from_expansion.md`), with explicit constants for `SU(N)`
+(`Models/YangMills/DegreeBasis.lean`, `Net/FilteredBasis.lean`) and with symmetric tensors (`Examples/CompactGroupExpansionSymmetricPEPS.lean`); left are heavy fermions and the infinite volume.
 **What is claimed of these results and what is not is in `docs/conjectures/area_law_overview.md`**: the weight is on the implication from the gap; at strong coupling simpler proofs exist or are expected.
 
 Outside the scope and the stages, at the request of the repository owner:
@@ -3409,3 +3413,10 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
   and the need for non-Clifford stabilizers
 - [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
   rotation is invertible; to move to QICLean
+
+The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
+[`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
+bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
+every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
+the other eigenvalues in sectors of dimension at least three.
+`Net/PolynomialFock.lean` is to be moved to QICLean.

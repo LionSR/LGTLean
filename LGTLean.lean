@@ -13,6 +13,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
 import LGTLean.Examples.CompactGroupExpansionPEPS
+import LGTLean.Examples.CompactGroupExpansionSymmetricPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.CompactGroupFermions
@@ -567,6 +568,13 @@ import LGTLean.Models.SU2Lattice.VacuumEnergy
 import LGTLean.Models.SU2Prepotential.Comparison
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
+import LGTLean.Models.SU3Vertex.CubicOperator
+import LGTLean.Models.SU3Vertex.Defs
+import LGTLean.Models.SU3Vertex.Expansion
+import LGTLean.Models.SU3Vertex.Harmonic
+import LGTLean.Models.SU3Vertex.Invariant
+import LGTLean.Models.SU3Vertex.SectorInvariance
+import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
@@ -613,6 +621,7 @@ import LGTLean.Models.YangMills.CutoffSpectrum
 import LGTLean.Models.YangMills.CutoffStrongCoupling
 import LGTLean.Models.YangMills.DecoupledCharges
 import LGTLean.Models.YangMills.Defs
+import LGTLean.Models.YangMills.DegreeBasis
 import LGTLean.Models.YangMills.Diamagnetic
 import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Models.YangMills.DynamicalMatter
@@ -772,6 +781,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
@@ -806,6 +816,7 @@ import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
 import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
+import LGTLean.Net.InvariantFilter.ProductSymmetry
 import LGTLean.Net.InvariantFilter.Stationarity
 import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
@@ -935,6 +946,7 @@ import LGTLean.Net.PoissonWordOmissionSites
 import LGTLean.Net.PolymerClusters
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
+import LGTLean.Net.PolynomialFock
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -1464,6 +1476,7 @@ import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateBoxOn
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
@@ -1484,6 +1497,7 @@ import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.Analytic
@@ -1714,6 +1728,7 @@ import LGTLean.States.PlanarCutoff
 import LGTLean.States.PlanarEntropy
 import LGTLean.States.PlanarInitial
 import LGTLean.States.PlanarScan
+import LGTLean.States.PlanarSymmetryCost
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

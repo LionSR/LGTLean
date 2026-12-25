@@ -9,14 +9,16 @@ import LGTLean.States.PlanarCutoff
 /-!
 # The entropy near a point of the ground state of a planar Hamiltonian, from a cutoff
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
+Let `Ω` be a normalized invariant ground state, with a gap `Δ` on the functions that are invariant
+under a local symmetry (`LGT.LocalCutoff.IsPlanarGroundState`), of a planar Hamiltonian
 (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in any finite region of the plane, and let `Φ` be
 the ground state of the Hamiltonian with the heights cut off at `⌈log (n + d(e, c))⌉`
 (`LGT.LocalCutoff.posHeight`). For a set `B` of links at distance at most `n` from the point `c`,
 **the entropies on `B` of `Φ` and of the normalized restriction of `Ω` to any larger box differ by
 at most `n^{-s}`**, for `n ≥ n₀`, and so do the mutual informations `I(B : J)` with every set `J` of
-links disjoint from `B` (`LGT.LocalCutoff.exists_abs_regionEntropy_posHeight_sub_le`). The number
-`n₀` depends on the bounds of the Hamiltonian, on `Δ` and on `s` only.
+links disjoint from `B` (`LGT.LocalCutoff.exists_isInvariantGroundState_entropy`). The number `n₀`
+depends on the bounds of the Hamiltonian and of the tails, on `Δ` and on `s` only. The case of a gap
+on all functions is `LGT.LocalCutoff.exists_abs_regionEntropy_posHeight_sub_le`.
 
 *Proof.* `LGT.BoxEntropy.abs_regionEntropy_boxState_sub_le`. The logarithm of the number of states
 of a link with height at most `M` is at most `log Z + β c (1 + M)^a`, so the logarithm of the
@@ -52,6 +54,9 @@ def PlanarBounds.logStates (D : PlanarBounds) : ℝ := |Real.log D.Z| + D.β * D
 
 theorem PlanarBounds.logStates_nonneg (D : PlanarBounds) : 0 ≤ D.logStates :=
   add_nonneg (abs_nonneg _) (mul_nonneg D.β_nonneg D.c_nonneg)
+
+/-- **The power of the tails of the heights** that the proof of the area law uses. -/
+def PlanarBounds.tailPower (D : PlanarBounds) : ℕ := 8 * D.a + 422
 
 section Links
 
@@ -104,29 +109,30 @@ theorem posHeight_le_two_mul {n : ℕ} (hn : 1 ≤ n) {c : ℤ × ℤ} {e : 𝔼
 end Links
 
 /-- **The entropy near a point, with constants that do not depend on the region.** For all bounds
-`D`, every gap `Δ > 0` and every power `s` there is `n₀` with the following property. Let `Ω` be a
-normalized ground state with a gap `Δ` on all states of a planar Hamiltonian with the bounds `D`, on
-links in any finite region. Let `c` be a point and `n ≥ n₀`. The Hamiltonian with the heights cut
-off at `⌈log (n + d(e, c))⌉` has a unique ground state `Φ`, with a gap of at least `Δ / 2`, and
+`D`, every gap `Δ > 0`, every power `s` and all numbers `p ≥ 4 (s + a) + 18` and `m` there is `n₀`
+with the following property. Let `Ω` be a ground state of a planar Hamiltonian with the bounds `D`,
+on links in any finite region, that is invariant under a local symmetry, with the gap `Δ` on the
+invariant functions and the tails `e^{-p M}`, `M ≥ m` (`LGT.LocalCutoff.IsPlanarGroundState`). Let
+`c` be a point and `n ≥ n₀`. The Hamiltonian with the heights cut off at `⌈log (n + d(e, c))⌉` has
+an invariant ground state `Φ`, with a gap of at least `Δ / 2` on the invariant functions, and
 `‖Ω - Φ‖ ≤ n^{-s}`. For every set `B` of links with positions at distance at most `n` from `c`, and
 every box `s'` that contains the cutoff, the entropy on `B` of the normalized restriction of `Ω` to
 `s'` differs from the entropy on `B` of `Φ` by at most `n^{-s}`. The same holds for the mutual
 information `I(B : J)`, `J` any set of links disjoint from `B`, of any size and at any distance.
 
 **The gap `Δ` is a hypothesis.** -/
-theorem exists_abs_regionEntropy_posHeight_sub_le (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
-    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
-      [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+theorem exists_isInvariantGroundState_entropy (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) {s p : ℕ}
+    (hp : 4 * (s + D.a) + 18 ≤ p) (m : ℕ) :
+    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P W : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
+      [Fintype P] [Fintype W] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
+      {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
+      {o : κ} {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → IsPlanarHamiltonian D pos T S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
-      ∀ c : ℤ × ℤ,
-        ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (Config fun e ↦ states f (posHeight pos n c e))),
-        ‖Φ‖ = 1 ∧
-        IsGapped (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ (Δ / 2) ∧
-        groundSpace (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
-          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ = Submodule.span ℂ {Φ} ∧
+      ∀ (hΩ : IsPlanarGroundState D pos T f u 𝒰 Sg p m Ω E₀ Δ) (c : ℤ × ℤ),
+        ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (Config fun e ↦ ↥(states f (posHeight pos n c e)))),
+        IsInvariantGroundState (hΩ.symmetry.boxSymmetry (posHeight pos n c))
+          (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
+            (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E₁ (Δ / 2) ∧
         ‖Ω - boxIncl (boxConfig fun e ↦ states f (posHeight pos n c e)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ ∧
         ∀ B : Finset 𝔼, (∀ e ∈ B, supDist (pos e).val c ≤ n) →
           ∀ s' : 𝔼 → Finset κ, (∀ e, states f (posHeight pos n c e) ⊆ s' e) →
@@ -136,23 +142,27 @@ theorem exists_abs_regionEntropy_posHeight_sub_le (D : PlanarBounds) {Δ : ℝ} 
                 ((n : ℝ) ^ s)⁻¹ := by
   -- the distance `n^{-2 (s + a + 3)}`
   set σ : ℕ := 2 * (s + D.a + 3) with hσ
-  obtain ⟨n₁, H⟩ := exists_isGapped_boxMatrix_posHeight D hΔ σ
-  obtain ⟨n₂, htail⟩ := exists_norm_cut_posHeight_le D (σ + 3)
+  obtain ⟨n₁, H⟩ := exists_isInvariantGroundState_posHeight D hΔ (s := σ) (p := p) (by omega) m
+  obtain ⟨n₂, hn₂⟩ := exists_nat_ge (Real.exp m)
   set K : ℝ := 9 * D.b * (D.logStates * 3 ^ D.a) with hK
   have hK0 : 0 ≤ K := by have := D.logStates_nonneg; positivity
   have hC2 := two_le_transferConst D.a
   have hC0 : 0 ≤ transferConst D.a := by linarith
   obtain ⟨n₃, hn₃⟩ := exists_nat_ge (max (18 * (D.b : ℝ)) (transferConst D.a * 8 * (1 + K)))
-  refine ⟨max (max n₁ n₂) (max n₃ 2), fun n hn 𝔼 κ P _ _ _ _ Λ pos T S f u o Ω E₀ hne h hΩ c ↦ ?_⟩
+  refine ⟨max (max n₁ n₂) (max n₃ 2), 
+    fun n hn {𝔼 κ P W} _ _ _ _ _ {Λ pos T S f u o 𝒰 Sg Ω E₀} hne h hΩ c ↦ ?_⟩
   simp only [max_le_iff] at hn
   obtain ⟨⟨hn1, hn2⟩, hn3, hn4⟩ := hn
-  obtain ⟨E, Φ, hΦ, hgap, hspan, hd⟩ := H n hn1 hne h hΩ c
+  obtain ⟨E, Φ, hΦg, hd⟩ := H n hn1 hne h hΩ c
+  have hΦ := hΦg.norm_eq_one
+  have hΩ1 := hΩ.ground.norm_eq_one
+  have hnm : Real.exp m ≤ n := hn₂.trans (by exact_mod_cast hn2)
   have hN2 : (2 : ℝ) ≤ n := by exact_mod_cast hn4
   have hN1 : (1 : ℝ) ≤ n := by linarith
   have hN0 : (0 : ℝ) < n := by linarith
   have hn₃' : max (18 * (D.b : ℝ)) (transferConst D.a * 8 * (1 + K)) ≤ n :=
     hn₃.trans (by exact_mod_cast hn3)
-  refine ⟨E, Φ, hΦ, hgap, hspan, hd.trans ?_, fun B hB s' hs' ↦ ?_⟩
+  refine ⟨E, Φ, hΦg, hd.trans ?_, fun B hB s' hs' ↦ ?_⟩
   · exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hN1 (by omega))
   set δ : ℝ := ((n : ℝ) ^ σ)⁻¹ with hδ
   have hδ0 : 0 < δ := by positivity
@@ -166,7 +176,7 @@ theorem exists_abs_regionEntropy_posHeight_sub_le (D : PlanarBounds) {Δ : ℝ} 
   -- the tails of the links of `B`
   have hlink (e : 𝔼) (j : ℕ) : ‖cut {k : 𝔼 → κ | posHeight pos n c e + j < f (k e)} Ω‖ ≤
       ((n : ℝ) ^ (σ + 3))⁻¹ * Real.exp (-(j / 4 : ℝ)) := by
-    refine (htail n hn2 h hΔ.le hΩ c e j).trans ?_
+    refine (hΩ.norm_cut_posHeight_le (s := σ + 3) (by omega) hnm c e j).trans ?_
     have h2 : Real.exp (-(((σ + 3 : ℕ) : ℝ) * Real.log n)) = ((n : ℝ) ^ (σ + 3))⁻¹ := by
       rw [Real.exp_neg, Real.exp_natCast_mul, Real.exp_log hN0]
     rw [← h2, ← Real.exp_add, Real.exp_le_exp]
@@ -239,10 +249,46 @@ theorem exists_abs_regionEntropy_posHeight_sub_le (D : PlanarBounds) {Δ : ℝ} 
       _ = _ := one_mul _
   have hM : ∀ e ∈ B, ∀ l ∈ states f (posHeight pos n c e), f l ≤ posHeight pos n c e :=
     fun e _ l hl ↦ h.mem_states.1 hl
-  exact ⟨(abs_regionEntropy_boxState_sub_le hΩ.norm_eq_one hΦ hd hhalf B hM htailB hD0 hs'
+  exact ⟨(abs_regionEntropy_boxState_sub_le hΩ1 hΦ hd hhalf B hM htailB hD0 hs'
       hdim).trans (hfin (by norm_num) (by norm_num)),
-    fun J hBJ ↦ (abs_regionMutualInformation_boxState_sub_le hΩ.norm_eq_one hΦ hd hhalf hBJ hM
+    fun J hBJ ↦ (abs_regionMutualInformation_boxState_sub_le hΩ1 hΦ hd hhalf hBJ hM
       htailB hD0 hs' hdim).trans (hfin (by norm_num) le_rfl)⟩
+
+/-- **The entropy near a point, from a gap on all functions**: the case of the symmetry without
+members of `LGT.LocalCutoff.exists_isInvariantGroundState_entropy`. The Hamiltonian with the heights
+cut off at `⌈log (n + d(e, c))⌉` has a unique ground state `Φ`, with a gap of at least `Δ / 2`.
+
+**The gap `Δ` is a hypothesis.** -/
+theorem exists_abs_regionEntropy_posHeight_sub_le (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
+    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
+      [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+      Nonempty 𝔼 → IsPlanarHamiltonian D pos T S f u o →
+      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      ∀ c : ℤ × ℤ,
+        ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ (Config fun e ↦ states f (posHeight pos n c e))),
+        ‖Φ‖ = 1 ∧
+        IsGapped (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
+          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ (Δ / 2) ∧
+        groundSpace (boxMatrix (boxConfig fun e ↦ states f (posHeight pos n c e))
+          (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ = Submodule.span ℂ {Φ} ∧
+        ‖Ω - boxIncl (boxConfig fun e ↦ states f (posHeight pos n c e)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ ∧
+        ∀ B : Finset 𝔼, (∀ e ∈ B, supDist (pos e).val c ≤ n) →
+          ∀ s' : 𝔼 → Finset κ, (∀ e, states f (posHeight pos n c e) ⊆ s' e) →
+            |regionEntropy (boxState Ω s') B - regionEntropy Φ B| ≤ ((n : ℝ) ^ s)⁻¹ ∧
+            ∀ J : Finset 𝔼, Disjoint B J →
+              |regionMutualInformation (boxState Ω s') B J - regionMutualInformation Φ B J| ≤
+                ((n : ℝ) ^ s)⁻¹ := by
+  obtain ⟨m, Hm⟩ := exists_isPlanarGroundState D (4 * (s + D.a) + 18)
+  obtain ⟨n₀, H⟩ := exists_isInvariantGroundState_entropy D hΔ (s := s) le_rfl m
+  refine ⟨n₀, fun n hn {𝔼 κ P} _ _ _ _ {Λ pos T S f u o Ω E₀} hne h hΩ c ↦ ?_⟩
+  obtain ⟨E₁, Φ, hΦ, hd, H'⟩ := H n hn hne h (Hm h hΔ.le hΩ) c
+  have hT : IsSelfAdjoint (∑ p, T p) :=
+    isSelfAdjoint_sum (R := ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) _ fun p _ ↦ h.isSelfAdjoint p
+  obtain ⟨hgap, hspan⟩ := hΦ.isGapped (isHermitian_boxMatrix hT) (half_pos hΔ) fun v a ha ↦ by
+    obtain ⟨w, -⟩ := Set.mem_iUnion.1 ha
+    exact w.elim
+  exact ⟨E₁, Φ, hΦ.norm_eq_one, hgap, hspan, hd, H'⟩
 
 end LocalCutoff
 

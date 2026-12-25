@@ -302,19 +302,12 @@ theorem sum_mul_norm_sq_le [DecidableEq ι]
     expect_diagonal (fun σ ↦ f (σ x))] at h3
   linarith
 
-/-- **The entropy of a site in a ground state** is bounded by the norms of the interaction terms
-that act on it and by the partition function of its on-site energy: under the hypotheses of
-`sum_mul_norm_sq_le`, for every `β ≥ 0`, `S(x) ≤ 2 β k + log ∑ a, exp (-β f a)`. Neither the number
-of states of the site nor a gap enters. -/
-theorem regionEntropy_singleton_le [DecidableEq ι]
-    (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
-    (heig : toEuclideanLin (∑ i, h i) χ = (E₀ : ℂ) • χ)
-    (hpos : ((∑ i, h i) - (E₀ : ℂ) • 1).PosSemidef) {o : X x} {f : X x → ℝ} (hf0 : f o = 0)
-    {i₀ : ι} (hi₀ : h i₀ = diagonal fun σ ↦ (f (σ x) : ℂ)) {k : ℝ}
-    (hk : ∑ i with x ∈ S i ∧ i ≠ i₀, ‖h i‖ ≤ k) {β : ℝ} (hβ : 0 ≤ β) :
-    regionEntropy χ {x} ≤ 2 * β * k + Real.log (∑ a, Real.exp (-(β * f a))) := by
+/-- **The entropy of a site from its mean energy**: `S(x) ≤ β ⟨f⟩ + log ∑ a, exp (-β f a)` for
+every function `f` of the state of the site. -/
+theorem regionEntropy_singleton_le_mean {χ : EuclideanSpace ℂ (Config X)} (hχ : ‖χ‖ = 1)
+    (f : X x → ℝ) (β : ℝ) : regionEntropy χ {x} ≤
+      β * ∑ σ, ‖χ σ‖ ^ 2 * f (σ x) + Real.log (∑ a, Real.exp (-(β * f a))) := by
   classical
-  have h1 := sum_mul_norm_sq_le hsupp hχ heig hpos hf0 hi₀ hk
   let x' : {v // v ∈ ({x} : Finset V)} := ⟨x, Finset.mem_singleton_self x⟩
   have h2 := vonNeumannEntropy_le_sum_add_log (regionState_posSemidef {x} χ)
     (trace_regionState_eq_one hχ) fun b ↦ β * f (b x')
@@ -338,8 +331,22 @@ theorem regionEntropy_singleton_le [DecidableEq ι]
           rfl
         right_inv a := rfl }
     exact e.sum_comp fun a ↦ Real.exp (-(β * f a))
-  rw [h3, h4] at h2
-  refine h2.trans ?_
+  rwa [h3, h4] at h2
+
+/-- **The entropy of a site in a ground state** is bounded by the norms of the interaction terms
+that act on it and by the partition function of its on-site energy: under the hypotheses of
+`sum_mul_norm_sq_le`, for every `β ≥ 0`, `S(x) ≤ 2 β k + log ∑ a, exp (-β f a)`. Neither the number
+of states of the site nor a gap enters. -/
+theorem regionEntropy_singleton_le [DecidableEq ι]
+    (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
+    (heig : toEuclideanLin (∑ i, h i) χ = (E₀ : ℂ) • χ)
+    (hpos : ((∑ i, h i) - (E₀ : ℂ) • 1).PosSemidef) {o : X x} {f : X x → ℝ} (hf0 : f o = 0)
+    {i₀ : ι} (hi₀ : h i₀ = diagonal fun σ ↦ (f (σ x) : ℂ)) {k : ℝ}
+    (hk : ∑ i with x ∈ S i ∧ i ≠ i₀, ‖h i‖ ≤ k) {β : ℝ} (hβ : 0 ≤ β) :
+    regionEntropy χ {x} ≤ 2 * β * k + Real.log (∑ a, Real.exp (-(β * f a))) := by
+  classical
+  have h1 := sum_mul_norm_sq_le hsupp hχ heig hpos hf0 hi₀ hk
+  refine (regionEntropy_singleton_le_mean hχ f β).trans ?_
   have := mul_le_mul_of_nonneg_left h1 hβ
   linarith
 

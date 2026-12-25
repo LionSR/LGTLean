@@ -3,8 +3,9 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.CrossingTermTails
+import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.GroupedSites
+import LGTLean.Net.InvariantFilter.ProductSymmetry
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.TruncatedConstraints
 import LGTLean.Reduction.BoxCompression
@@ -23,7 +24,12 @@ energies, whose norms grow with the heights, and of terms of finite range, whose
 is characterized by positive constraints with a gap and with tails that depend neither on `Λ` nor on
 `n`. A site at distance at most `r n + d` from the point `c` anchors at most
 `B (1 + log n)^a (d + 1)²` of them, with `a` the power in the bound `u_e ≤ c (1 + f)^a`
-(`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped`).
+(`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints`).
+
+**The gap of the Hamiltonian is assumed only on the vectors that are invariant under a local
+symmetry (`LGT.LocalCutoff.IsPlanarSymmetry`).** The constraints have a gap on all vectors
+nevertheless: the projections onto the vectors that are not invariant under one member of the
+symmetry are among them.
 
 **The tail at a cut** (`LGT.LocalCutoff.IsPlanarHamiltonian.surprisalTail_groupVector_le`). The
 logarithm of the spectrum of the reduced state on a set of sites is concentrated, with a width given
@@ -69,7 +75,8 @@ theorem strength_pos : 0 < D.strength := by have := D.τ_nonneg; unfold strength
 /-- The constant in the number of constraints at a site within distance `r n + d` of the center of
 the scale `n`. -/
 def countConst (r : ℝ) : ℝ :=
-  D.b * D.c * (2 + Real.log (1 + r)) ^ D.a * (3 * (D.a.factorial : ℝ)) / D.strength + 2 + D.degree
+  D.b * D.c * (2 + Real.log (1 + r)) ^ D.a * (3 * (D.a.factorial : ℝ)) / D.strength + 2 +
+    2 * D.degree
 
 theorem two_le_countConst {r : ℝ} (hr : 0 ≤ r) : 2 ≤ D.countConst r := by
   have h1 := D.strength_pos
@@ -80,6 +87,34 @@ theorem two_le_countConst {r : ℝ} (hr : 0 ≤ r) : 2 ≤ D.countConst r := by
   have h5 : (0 : ℝ) ≤ D.degree := Nat.cast_nonneg _
   unfold countConst
   linarith
+
+/-- The gap of the constraints. -/
+def constraintGap (q : ℕ) (δ : ℝ) : ℝ :=
+  min (δ / SpectralFilter.positiveNormalization q (δ / 2) D.strength) 1
+
+theorem constraintGap_pos (q : ℕ) {δ : ℝ} (hδ : 0 < δ) : 0 < D.constraintGap q δ :=
+  lt_min (div_pos hδ (SpectralFilter.positiveNormalization_pos _ _ _)) one_pos
+
+theorem constraintGap_le_one (q : ℕ) (δ : ℝ) : D.constraintGap q δ ≤ 1 := min_le_right _ _
+
+/-- The rate of the tails of the constraints. -/
+def constraintRate (q : ℕ) (δ : ℝ) : ℝ :=
+  SpectralFilter.positiveConstraintLocalityRate q δ
+    (localizationVelocity D.R D.supportCard (D.degree * D.strength)) (1 / 2)
+
+theorem constraintRate_pos {q : ℕ} (hq : 1 ≤ q) {δ : ℝ} (hδ : 0 < δ) : 0 < D.constraintRate q δ :=
+  SpectralFilter.positiveConstraintLocalityRate_pos hq hδ (localizationVelocity_pos _ _ _)
+    one_half_pos
+
+/-- The constant of the tails of the constraints. The second number is for the constraints of the
+symmetry, which have the range `R`. -/
+def constraintConst (q : ℕ) (δ : ℝ) : ℝ :=
+  max (SpectralFilter.positiveConstraintLocalityConst q δ D.strength
+    (localizationPrefactor D.R 2 2) (1 / 2))
+    (2 * Real.exp (D.constraintRate q δ * (D.R : ℝ) ^ SpectralFilter.kernelExponent q))
+
+theorem constraintConst_nonneg (q : ℕ) (δ : ℝ) : 0 ≤ D.constraintConst q δ :=
+  le_max_of_le_right (by positivity)
 
 end PlanarBounds
 
@@ -311,83 +346,183 @@ theorem card_filter_anchor_le (m : ↥Λ → ℕ) {a : P → ↥Λ} (ha : ∀ p,
   · rw [Finset.card_disjSum]
     exact add_le_add (Finset.card_image_le.trans (by simp)) (h.card_filter_mem_termPositions_le x)
 
-omit h in
-/-- The ground state of the truncated Hamiltonian, on the configurations of the sites. -/
-theorem _root_.LGT.LocalCutoff.gap_terms_of_isGapped
-    (hT : ∀ p, T p ∈ (configNet 𝔼 κ).region (S p)) (hsa : ∀ p, IsSelfAdjoint (T p))
-    (s : 𝔼 → Finset κ) {δ E : ℝ} {Φ : EuclideanSpace ℂ (Config fun e ↦ s e)} (hΦ : ‖Φ‖ = 1)
-    (hgap : IsGapped (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E δ)
-    (hspan : groundSpace (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E =
-      Submodule.span ℂ {Φ}) {Ψ : EuclideanSpace ℂ (SiteConfig pos s)}
-    (hΨ : Ψ = groupVector pos Φ) :
-    ‖Ψ‖ = 1 ∧ (∑ v, siteTerm pos s u v + ∑ p, (siteInteraction hT pos s).term p) *ᵥ
-        WithLp.ofLp Ψ = (E : ℂ) • WithLp.ofLp Ψ ∧
-      ((∑ v, siteTerm pos s u v + ∑ p, (siteInteraction hT pos s).term p) - (E : ℂ) • 1 -
-        (δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ)))).PosSemidef := by
-  have h1 : ‖Ψ‖ = 1 := by rw [hΨ, norm_groupVector, hΦ]
-  rw [sum_terms_eq_boxMatrix hT s u]
-  have h2 := groundSpace_reindex_eq_span (groupEquiv (fun e ↦ s e) pos) hspan
-  rw [show LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (groupEquiv (fun e ↦ s e) pos) Φ = Ψ from
-    hΨ.symm] at h2
-  have h3 : IsSelfAdjoint (∑ p, T p) :=
-    isSelfAdjoint_sum (R := ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) _ fun p _ ↦ hsa p
-  refine ⟨h1, mulVec_eq_of_groundSpace_eq_span h2,
-    ((isGapped_reindex_iff _).2 hgap).posSemidef_sub_smul_one ?_ h1 h2⟩
-  rw [reindex_apply]
-  exact (isHermitian_boxMatrix h3).submatrix _
+section Symmetry
+
+variable {W : Type} [Fintype W] {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼}
+  (hU : IsPlanarSymmetry D pos T f u 𝒰 Sg) {M : 𝔼 → ℕ} {δ E : ℝ}
+  {Φ : EuclideanSpace ℂ (Config fun e ↦ ↥(states f (M e)))}
+
+/-- **The invariant ground state of the truncated Hamiltonian**, on the configurations of the sites,
+with the gap on the invariant vectors. -/
+theorem gap_terms (hΦ : IsInvariantGroundState (hU.boxSymmetry M)
+    (boxMatrix (boxConfig fun e ↦ states f (M e)) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E δ) :
+    IsInvariantGroundState ((hU.boxSymmetry M).group pos)
+      (∑ v, siteTerm pos (fun e ↦ states f (M e)) u v +
+        ∑ p, (siteInteraction h.mem pos fun e ↦ states f (M e)).term p)
+      (groupVector pos Φ) E δ := by
+  rw [sum_terms_eq_boxMatrix h.mem _ u]
+  exact hΦ.group pos
+
+omit h [Fintype P] in
+/-- The symmetry commutes with the on-site energies. -/
+theorem _root_.LGT.LocalCutoff.IsPlanarSymmetry.commute_siteTerm (v : ↥Λ) (w : W)
+    {a : Matrix (SiteConfig pos fun e ↦ states f (M e))
+      (SiteConfig pos fun e ↦ states f (M e)) ℂ}
+    (ha : a ∈ ((hU.boxSymmetry M).group pos).carrier w) :
+    Commute (siteTerm pos (fun e ↦ states f (M e)) u v) a := by
+  obtain ⟨a, ha, rfl⟩ := ha
+  exact (commute_reindex_iff _).2
+    (hU.commute_diagonal_energy M (Finset.univ.filter fun e ↦ pos e = v) ha).symm
+
+/-- The symmetry commutes with the terms. -/
+theorem commute_siteInteraction (p : P) (w : W)
+    {a : Matrix (SiteConfig pos fun e ↦ states f (M e))
+      (SiteConfig pos fun e ↦ states f (M e)) ℂ}
+    (ha : a ∈ ((hU.boxSymmetry M).group pos).carrier w) :
+    Commute ((siteInteraction h.mem pos fun e ↦ states f (M e)).term p) a := by
+  obtain ⟨a, ha, rfl⟩ := ha
+  obtain ⟨m, hm, rfl⟩ := hU.mem_boxSymmetry_carrier.1 ha
+  exact (commute_reindex_iff _).2 (hU.commute_term w m hm p M).symm
+
+omit [DecidableEq κ] in
+/-- The number of members of the symmetry with the anchor `x`. -/
+theorem card_filter_anchor_symmetry_le (hc : ∀ e, (Finset.univ.filter fun w ↦ e ∈ Sg w).card ≤ D.n)
+    {b : W → ↥Λ} (hb : ∀ w, b w ∈ (Sg w).image pos) (x : ↥Λ) :
+    (Finset.univ.filter fun w ↦ b w = x).card ≤ D.degree := by
+  classical
+  have h1 : (Finset.univ.filter fun w ↦ b w = x) ⊆
+      (Finset.univ.filter fun e ↦ pos e = x).biUnion fun e ↦
+        Finset.univ.filter fun w ↦ e ∈ Sg w := fun w hw ↦ by
+    obtain ⟨e, he, hv⟩ := Finset.mem_image.1 (hb w)
+    exact Finset.mem_biUnion.2 ⟨e, Finset.mem_filter.2 ⟨Finset.mem_univ _,
+      hv.trans (Finset.mem_filter.1 hw).2⟩, Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩⟩
+  refine (Finset.card_le_card h1).trans (Finset.card_biUnion_le.trans ?_)
+  refine (Finset.sum_le_card_nsmul _ _ D.n fun e _ ↦ hc e).trans ?_
+  rw [smul_eq_mul]
+  exact Nat.mul_le_mul_right _ (h.card_pos_le x)
 
 /-- **The constraints for the truncated Hamiltonian.** Let the heights of the links be at most
-`⌈log (n + d(e, c))⌉`, and let `Φ` be the unique ground state of the truncated Hamiltonian, with a
-gap `δ`. Then there are constraints as in `LGT.ProductTerms.exists_positiveConstraints_onsite`, with
-constants that depend on the bounds `D`, on `δ` and on `q` only. A site at distance at most
-`r n + d` from `c` anchors at most `B (1 + log n)^a (d + 1)²` of them. -/
-theorem exists_constraints_of_isGapped (hS : ∀ p, (S p).Nonempty) {δ : ℝ} (hδ : 0 < δ) {q : ℕ}
-    (hq : 1 ≤ q) {r : ℝ} (hr : 0 ≤ r) {n : ℕ} (hn1 : 1 ≤ n) (c : ℤ × ℤ) {s : 𝔼 → Finset κ}
-    (hs : ∀ e, ∀ l ∈ s e, f l ≤ posHeight pos n c e) {E : ℝ}
-    {Φ : EuclideanSpace ℂ (Config fun e ↦ s e)} (hΦ : ‖Φ‖ = 1)
-    (hgap : IsGapped (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E δ)
-    (hspan : groundSpace (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E =
-      Submodule.span ℂ {Φ}) :
+`⌈log (n + d(e, c))⌉`, and let `Φ` be the invariant ground state of the truncated Hamiltonian, with
+a gap `δ` **on the invariant vectors**. Then there are positive constraints with a gap **on all
+vectors**: those of `LGT.ProductTerms.exists_positiveConstraints_onsite_of_commute`, made from the
+terms, and the projections `1 - P_w` onto the vectors that are not invariant under the member `w` of
+the symmetry. The constants depend on the bounds `D`, on `δ` and on `q` only. A site at distance at
+most `r n + d` from `c` anchors at most `B (1 + log n)^a (d + 1)²` of them. -/
+theorem exists_constraints (hS : ∀ p, (S p).Nonempty) (hδ : 0 < δ) {q : ℕ}
+    (hq : 1 ≤ q) {r : ℝ} (hr : 0 ≤ r) {n : ℕ} (hn1 : 1 ≤ n) (c : ℤ × ℤ)
+    (hs : ∀ e, ∀ l ∈ states f (M e), f l ≤ posHeight pos n c e)
+    (hΦ : IsInvariantGroundState (hU.boxSymmetry M)
+      (boxMatrix (boxConfig fun e ↦ states f (M e)) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E δ) :
     ∃ (ι : Type) (_ : Fintype ι) (a : ι → ↥Λ)
-      (K : ι → Matrix (SiteConfig pos s) (SiteConfig pos s) ℂ),
-      let Ψ : EuclideanSpace ℂ (SiteConfig pos s) := groupVector pos Φ
+      (K : ι → Matrix (SiteConfig pos fun e ↦ states f (M e))
+        (SiteConfig pos fun e ↦ states f (M e)) ℂ),
+      let Ψ : EuclideanSpace ℂ (SiteConfig pos fun e ↦ states f (M e)) := groupVector pos Φ
       (∀ i, 0 ≤ K i ∧ K i ≤ 1 ∧ K i *ᵥ WithLp.ofLp Ψ = 0) ∧
-      ((δ / SpectralFilter.positiveNormalization q (δ / 2) D.strength : ℝ) : ℂ) •
+      (D.constraintGap q δ : ℂ) •
         (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) ≤ ∑ i, K i ∧
       (∀ i (l : ℕ), ‖K i - regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (K i)‖ ≤
-        SpectralFilter.positiveConstraintLocalityConst q δ D.strength
-          (localizationPrefactor D.R 2 2) (1 / 2) *
-          Real.exp (-(SpectralFilter.positiveConstraintLocalityRate q δ
-            (localizationVelocity D.R D.supportCard (D.degree * D.strength)) (1 / 2) *
-              (l : ℝ) ^ SpectralFilter.kernelExponent q))) ∧
+        D.constraintConst q δ *
+          Real.exp (-(D.constraintRate q δ * (l : ℝ) ^ SpectralFilter.kernelExponent q))) ∧
       ∀ (x : ↥Λ) (d : ℝ), 0 ≤ d → (supDist x.val c : ℝ) ≤ r * n + d →
         ((Finset.univ.filter fun i ↦ a i = x).card : ℝ) ≤
           D.countConst r * (1 + Real.log n) ^ D.a * (d + 1) ^ 2 := by
   classical
+  set s : 𝔼 → Finset κ := fun e ↦ states f (M e) with hsdef
   set J := D.strength with hJ
   have hJ0 : 0 < J := D.strength_pos
   set Ψ : EuclideanSpace ℂ (SiteConfig pos s) := groupVector pos Φ with hΨdef
-  obtain ⟨hΨ, heig, hpsd⟩ :=
-    gap_terms_of_isGapped (pos := pos) h.mem h.isSelfAdjoint s hΦ hgap hspan hΨdef
-  -- the anchors of the terms
+  have hG := h.gap_terms hU hΦ
+  set L := (hU.boxSymmetry M).group pos with hL
+  obtain ⟨Q, hQ, hQ2, hQc, hQfix, hQrange, hQle⟩ := L.exists_projection
+  have hHh : (∑ v, siteTerm pos s u v + ∑ p, (siteInteraction h.mem pos s).term p).IsHermitian :=
+    (isHermitian_sum _ fun v _ ↦ isHermitian_siteTerm s u v).add
+      (isHermitian_sum _ fun p _ ↦ isHermitian_siteInteraction h.mem h.isSelfAdjoint s p)
+  have hgap : Entropy.HasInvariantGap L.toOnsite _ Ψ E δ := hG.gap
+  -- the anchors of the terms and of the members of the symmetry
   have hne (p) : (termPositions pos S p).Nonempty := (hS p).image pos
   let a : P → ↥Λ := fun p ↦ (hne p).choose
   have ha : ∀ p, a p ∈ termPositions pos S p := fun p ↦ (hne p).choose_spec
-  obtain ⟨K, hK, hKgap, hKtail⟩ := exists_positiveConstraints_onsite hq hJ0 hδ
+  let b : W → ↥Λ := fun w ↦ ((hU.nonempty w).image pos).choose
+  have hb : ∀ w, b w ∈ (Sg w).image pos := fun w ↦ ((hU.nonempty w).image pos).choose_spec
+  obtain ⟨K, hK, -, hKgap, hKtail⟩ := exists_positiveConstraints_onsite_of_commute hq hJ0 hδ
     (G := planeDomainGraph Λ) (siteInteraction h.mem pos s)
     (isHermitian_siteInteraction h.mem h.isSelfAdjoint s) a ha (R := D.R)
     h.edist_termPositions_le (vR := D.supportCard) h.card_termPositions_le
     (b₀ := D.degree * J) (fun v ↦ h.sum_norm_siteInteraction_le s v)
     (Kg := 2) (kg := 2) (card_planeDomainGraph_sphere_le _) (h.norm_term_le_strength s)
-    (siteTerm_mem s u) (isHermitian_siteTerm s u) hΨ heig hpsd
-  refine ⟨(Σ x, Fin (copies (siteTerm pos s u) J x)) ⊕ P, inferInstance,
-    Sum.elim (fun y ↦ y.1) a, K, hK, hKgap, hKtail, fun x d hd hx ↦ ?_⟩
+    (siteTerm_mem s u) (isHermitian_siteTerm s u) hG.norm_eq_one (congrArg WithLp.ofLp hG.eigen)
+    hQ hQ2 (congrArg WithLp.ofLp (hQfix Ψ hG.isInvariantVector))
+    (fun v ↦ hQc _ fun w a ha ↦ hU.commute_siteTerm v w ha)
+    (fun p ↦ hQc _ fun w a ha ↦ h.commute_siteInteraction hU p w ha)
+    (hgap.posSemidef hHh hQ hQrange)
+  refine ⟨((Σ x, Fin (copies (siteTerm pos s u) J x)) ⊕ P) ⊕ W, inferInstance,
+    Sum.elim (Sum.elim (fun y ↦ y.1) a) b, Sum.elim K fun w ↦ 1 - L.proj w, ?_, ?_, ?_,
+    fun x d hd hx ↦ ?_⟩
+  · rintro (i | w)
+    · exact hK i
+    · refine ⟨L.one_sub_proj_nonneg w, L.one_sub_proj_le_one w, ?_⟩
+      have h1 := congrArg WithLp.ofLp (LocalSymmetry.proj_apply hG.isInvariantVector w)
+      change (1 - L.proj w) *ᵥ WithLp.ofLp Ψ = 0
+      rw [Matrix.sub_mulVec, Matrix.one_mulVec]
+      exact sub_eq_zero.2 h1.symm
+  · rw [Fintype.sum_sum_type]
+    exact hKgap _ hQle
+  · rintro (i | w) l
+    · exact (hKtail i l).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
+    · -- the constraints of the symmetry are strictly local
+      change ‖(1 - L.proj w) - regionExpectation (graphBall (planeDomainGraph Λ) (b w) l)
+        (1 - L.proj w)‖ ≤ _
+      have hc : 0 < D.constraintRate q δ := D.constraintRate_pos hq hδ
+      have hα := SpectralFilter.kernelExponent_pos hq
+      by_cases hl : D.R ≤ l
+      · have h1 : 1 - L.proj w ∈ supportedOperators
+            (fun v ↦ Fin (groupDim (fun e ↦ ↥(states f (M e))) pos v))
+              (graphBall (planeDomainGraph Λ) (b w) l) := by
+          refine sub_mem (one_mem _) (supportedOperators_mono (fun x hx ↦ ?_)
+            (L.proj_mem_supportedOperators w))
+          obtain ⟨e, he, rfl⟩ := Finset.mem_image.1 hx
+          obtain ⟨e', he', hbe⟩ := Finset.mem_image.1 (hb w)
+          rw [mem_graphBall, ← hbe]
+          exact (hU.edist_le w e' he' e he).trans (by exact_mod_cast hl)
+        rw [regionExpectation_of_mem_supportedOperators h1, sub_self, norm_zero]
+        exact mul_nonneg (D.constraintConst_nonneg q δ) (Real.exp_pos _).le
+      · have h1 : ‖1 - L.proj w‖ ≤ 1 := by
+          rw [CStarAlgebra.norm_le_one_iff_of_nonneg _ (L.one_sub_proj_nonneg w)]
+          exact L.one_sub_proj_le_one w
+        have h2 : (l : ℝ) ^ SpectralFilter.kernelExponent q ≤
+            (D.R : ℝ) ^ SpectralFilter.kernelExponent q :=
+          Real.rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast (not_le.1 hl).le) hα.le
+        calc _ ≤ 1 + 1 := (norm_sub_le _ _).trans
+              (add_le_add h1 ((norm_regionExpectation_le _).trans h1))
+          _ ≤ 2 * Real.exp (D.constraintRate q δ * (D.R : ℝ) ^ SpectralFilter.kernelExponent q) *
+              Real.exp (-(D.constraintRate q δ * (l : ℝ) ^ SpectralFilter.kernelExponent q)) := by
+            rw [mul_assoc, ← Real.exp_add]
+            have h3 : 1 ≤ Real.exp (D.constraintRate q δ *
+                (D.R : ℝ) ^ SpectralFilter.kernelExponent q +
+                -(D.constraintRate q δ * (l : ℝ) ^ SpectralFilter.kernelExponent q)) := by
+              rw [Real.one_le_exp_iff]
+              linarith [mul_le_mul_of_nonneg_left h2 hc.le]
+            linarith
+          _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le
   -- the number of constraints at a site
   have h1 : (copies (siteTerm pos s u) J x : ℝ) ≤ ‖siteTerm pos s u x‖ / J + 2 := by
     rw [copies]
     push_cast
     linarith [Nat.ceil_lt_add_one (div_nonneg (norm_nonneg (siteTerm pos s u x)) hJ0.le)]
-  have h2 := h.card_filter_anchor_le (copies (siteTerm pos s u) J) ha x
+  have h2 : (Finset.univ.filter fun i : ((Σ x, Fin (copies (siteTerm pos s u) J x)) ⊕ P) ⊕ W ↦
+      Sum.elim (Sum.elim (fun y ↦ y.1) a) b i = x).card ≤
+      (copies (siteTerm pos s u) J x + D.degree) + D.degree := by
+    have e1 := h.card_filter_anchor_le (copies (siteTerm pos s u) J) ha x
+    have e2 := h.card_filter_anchor_symmetry_le hU.card_le hb x
+    refine le_trans (Finset.card_le_card (t := (Finset.univ.filter fun i :
+      (Σ x, Fin (copies (siteTerm pos s u) J x)) ⊕ P ↦ Sum.elim (fun y ↦ y.1) a i = x).disjSum
+        (Finset.univ.filter fun w ↦ b w = x)) fun i hi ↦ ?_) ?_
+    · have h3 := (Finset.mem_filter.1 hi).2
+      rcases i with i | w
+      · exact Finset.inl_mem_disjSum.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, h3⟩)
+      · exact Finset.inr_mem_disjSum.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, h3⟩)
+    · rw [Finset.card_disjSum]
+      exact add_le_add e1 e2
   have h3 : (1 : ℝ) ≤ (1 + Real.log n) ^ D.a * (d + 1) ^ 2 :=
     one_le_mul_of_one_le_of_one_le
       (one_le_pow₀ (by linarith [Real.log_natCast_nonneg n])) (one_le_pow₀ (by linarith))
@@ -404,10 +539,12 @@ theorem exists_constraints_of_isGapped (hS : ∀ p, (S p).Nonempty) {δ : ℝ} (
     ring
   have h7 : (0 : ℝ) ≤ D.degree := Nat.cast_nonneg _
   have h8 := mul_le_mul_of_nonneg_left h3 h7
-  calc _ ≤ ((copies (siteTerm pos s u) J x + D.degree : ℕ) : ℝ) := by exact_mod_cast h2
+  calc _ ≤ ((copies (siteTerm pos s u) J x + D.degree + D.degree : ℕ) : ℝ) := by exact_mod_cast h2
     _ ≤ D.b * D.c * (2 + Real.log (1 + r)) ^ D.a * (3 * (D.a.factorial : ℝ)) / J * Y + 2 * Y +
-        D.degree * Y := by push_cast; linarith
+        2 * D.degree * Y := by push_cast; linarith
     _ = _ := by rw [PlanarBounds.countConst, hY]; ring
+
+end Symmetry
 
 /-! ### The terms that cross a cut -/
 
@@ -453,24 +590,26 @@ theorem card_crossingTerms_le (B : Finset ↥Λ) :
           _ ≤ _ := by rw [Finset.sum_const, smul_eq_mul]; exact Nat.mul_le_mul_right _ h1
     _ = _ := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
 
-/-- **The tail of the surprisal at a cut** for the ground state `Φ` of the truncated Hamiltonian
-with a gap `δ`, on a set `B` of sites. The number `d` bounds the logarithm of the number of states
-of the sites of the terms that cross the cut. -/
-theorem surprisalTail_groupVector_le (s : 𝔼 → Finset κ) {δ : ℝ} (hδ : 0 < δ) {E : ℝ}
-    {Φ : EuclideanSpace ℂ (Config fun e ↦ s e)} (hΦ : ‖Φ‖ = 1)
-    (hgap : IsGapped (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E δ)
-    (hspan : groundSpace (boxMatrix (boxConfig s) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E =
-      Submodule.span ℂ {Φ}) (B : Finset ↥Λ) {d : ℝ} (hd0 : 0 ≤ d)
+/-- **The tail of the surprisal at a cut** for the invariant ground state `Φ` of the truncated
+Hamiltonian with a gap `δ` on the invariant vectors, on a set `B` of sites. The number `d` bounds
+the logarithm of the number of states of the sites of the terms that cross the cut. -/
+theorem surprisalTail_groupVector_le {W : Type} [Fintype W] {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)}
+    {Sg : W → Finset 𝔼} (hU : IsPlanarSymmetry D pos T f u 𝒰 Sg) {M : 𝔼 → ℕ} {δ : ℝ} (hδ : 0 < δ)
+    {E : ℝ} {Φ : EuclideanSpace ℂ (Config fun e ↦ ↥(states f (M e)))}
+    (hΦ : IsInvariantGroundState (hU.boxSymmetry M)
+      (boxMatrix (boxConfig fun e ↦ states f (M e)) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) Φ E δ)
+    (B : Finset ↥Λ) {d : ℝ} (hd0 : 0 ≤ d)
     (hd : ∀ p ∈ crossingTerms (termPositions pos S) B, ∀ v ∈ termPositions pos S p,
-      Real.log (groupDim (fun e ↦ s e) pos v) ≤ d) {w : ℝ} (hw : 0 ≤ w) :
+      Real.log (groupDim (fun e ↦ ↥(states f (M e))) pos v) ≤ d) {w : ℝ} (hw : 0 ≤ w) :
     Entropy.surprisalTail (regionState_isHermitian B (groupVector pos Φ)).eigenvalues
         (regionEntropy (groupVector pos Φ) B) w ≤
       2 * Real.exp (Real.exp 1 / 2) * Real.exp (-(w / (32 * √((1 + D.strength / δ) *
         (1 + (2 * (D.supportCard * D.degree) : ℕ) * (edgeBoundary (planeDomainGraph Λ) B).card *
           (1 + D.supportCard * d) ^ 2))))) := by
   classical
-  obtain ⟨hΨ, heig, hpsd⟩ := gap_terms_of_isGapped (pos := pos) h.mem h.isSelfAdjoint s hΦ hgap
-    hspan (Ψ := groupVector pos Φ) rfl
+  set s : 𝔼 → Finset κ := fun e ↦ states f (M e) with hsdef
+  have hG := h.gap_terms hU hΦ
+  have hΨ := hG.norm_eq_one
   have hJ0 := D.strength_pos
   let D' : ↥Λ ⊕ P → Finset ↥Λ := Sum.elim (fun v ↦ {v}) (termPositions pos S)
   let t : ↥Λ ⊕ P → Matrix (SiteConfig pos s) (SiteConfig pos s) ℂ :=
@@ -486,7 +625,8 @@ theorem surprisalTail_groupVector_le (s : 𝔼 → Finset κ) {δ : ℝ} (hδ : 
       exact absurd hxB hyB
     · have h := mem_crossingTerms.1 hi
       exact ⟨p, mem_crossingTerms.2 h, rfl⟩
-  have h1 := CrossingTerms.surprisalTail_cut_le (h := t) (D := D') (B := B) (c₀ := D.strength)
+  have h1 := CrossingTerms.surprisalTail_cut_le_of_marginalGap (h := t) (D := D') (B := B)
+    (c₀ := D.strength)
     (g₀ := δ) (E₀ := E) (Ψ := groupVector pos Φ)
     (by
       rintro (v | p)
@@ -499,12 +639,11 @@ theorem surprisalTail_groupVector_le (s : 𝔼 → Finset κ) {δ : ℝ} (hδ : 
     (fun i hi ↦ by
       obtain ⟨p, -, rfl⟩ := hcross i hi
       exact h.norm_term_le_strength s p) hΨ hδ
-    (by
-      apply WithLp.ofLp_injective 2
+    (by rw [hsum]; exact hG.eigen)
+    (fun g ↦ by
       rw [hsum]
-      exact heig)
-    (by rw [hsum]; exact hpsd)
-    (regionState_eq_partialTraceRight_cutVector B _).symm (regionState_isHermitian B _) w
+      exact hG.gap _ (((hG.isInvariantVector.regionState B).cfc
+        (regionState_isHermitian B _) g).place_apply hG.isInvariantVector)) w
   refine (h1.trans (min_le_right _ _)).trans ?_
   -- the budget
   have hq := neZero_of_norm_eq_one hΨ

@@ -24,8 +24,8 @@ the exact one, for every `L`** (`LGT.CompactQED.exists_abs_regionEntropy_logHeig
 hypothesis.
 
 This is a case of a theorem on local interactions on the links of the square lattice
-(`LGT.LocalCutoff.exists_isGapped_boxMatrix_posHeight`), in which the height is the flux `|l_e|` and
-the terms are the plaquettes, which shift the flux of their links by one
+(`LGT.LocalCutoff.exists_isInvariantGroundState_posHeight`), in which the height is the flux `|l_e|`
+and the terms are the plaquettes, which shift the flux of their links by one
 (`LGT.CompactQED.isLocalInteraction_shiftOperator`). The gap on all states is that of the
 Hamiltonian with a penalty for static charges. This file has the tail of the flux and the
 interaction.
