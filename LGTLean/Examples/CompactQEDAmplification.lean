@@ -40,7 +40,7 @@ distance. The spectrum of `Φ_n` at the cuts is concentrated
 open Filter ManyBody Matrix LGT.FluxTail LGT.PlanarLinks LGT.AreaLawInterface LGT.StrongCoupling
 open LGT.BootstrapScales
 open TNLean.PEPS TNLean.PEPS.AreaLaw
-open scoped lp Topology
+open scoped lp Topology ComplexOrder MatrixOrder
 
 noncomputable section
 
@@ -165,12 +165,30 @@ theorem collar_eq_univ_of_le {A : Finset ↥(rectangularDomain L L)} {T : Finset
   simp only [supDist] at h1
   omega
 
+/-- A smaller gap: `γ (1 - |Ψ⟩⟨Ψ|) ≤ γ' (1 - |Ψ⟩⟨Ψ|)` for `γ ≤ γ'`. -/
+theorem smul_groundComplement_mono {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {Ψ : EuclideanSpace ℂ ι} (hΨ : ‖Ψ‖ = 1) {γ γ' : ℝ} (h : γ ≤ γ') :
+    (γ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) ≤
+      (γ' : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) := by
+  have hP : IsStarProjection (vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) :=
+    Entropy.blankOuterProduct_isStarProjection _ (by simpa using hΨ)
+  exact smul_le_smul_of_nonneg_right (by exact_mod_cast h) hP.one_sub.nonneg
+
 theorem width_le {n : ℕ} (hn : 1 ≤ n) : width n ≤ n := by
   refine Nat.floor_le_of_le ?_
   calc (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ≤ (n : ℝ) ^ (1 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn)
           (by norm_num [Exponents.amplificationEpsilon])
     _ = n := Real.rpow_one _
+
+/-- A square is at most a constant times a stretched exponential. -/
+theorem mul_add_one_sq_le {θ α D m : ℝ} (hθ : 0 < θ) (hα : 0 < α) (hD : 0 ≤ D) (hm : 0 ≤ m) :
+    m * (D + 1) ^ 2 ≤ polyStretchedExpBound θ α * m * Real.exp (θ * D ^ α) := by
+  have h := one_add_sq_mul_exp_neg_rpow_le_polyStretchedExpBound hθ hα hD
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h
+  calc m * (D + 1) ^ 2 = m * (1 + D) ^ 2 := by ring
+    _ ≤ m * (polyStretchedExpBound θ α * Real.exp (θ * D ^ α)) := mul_le_mul_of_nonneg_left h hm
+    _ = _ := by ring
 
 /-- A vertex near the collar of a region of diameter `n` is within distance `2 n + r` of every point
 of the region. -/
@@ -232,8 +250,10 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
   have hα : 0 < constraintExponent := by rw [constraintExponent_eq]; norm_num
   have hα1 : constraintExponent ≤ 1 := by rw [constraintExponent_eq]; norm_num
   -- the constants of the constraints
-  set G := Δ / 2 / SpectralFilter.positiveNormalization constraintPower (Δ / 2 / 2) J
-  have hG : 0 < G := div_pos hΔ2 (SpectralFilter.positiveNormalization_pos _ _ _)
+  set G₀ := Δ / 2 / SpectralFilter.positiveNormalization constraintPower (Δ / 2 / 2) J
+  set G := min G₀ 1
+  have hG : 0 < G :=
+    lt_min (div_pos hΔ2 (SpectralFilter.positiveNormalization_pos _ _ _)) one_pos
   set C := SpectralFilter.positiveConstraintLocalityConst constraintPower (Δ / 2) J
     (localizationPrefactor 2 2 2) (1 / 2)
   have hC : 0 ≤ C := SpectralFilter.positiveConstraintLocalityConst_nonneg _ _ _ _ _
@@ -244,11 +264,13 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
   obtain ⟨a, v₁, γ, ha, hv₁, hγ, hAmp⟩ := hAmp C c₁ constraintExponent hC hc₁ hα hα1
   -- the data at the scale `n`
   set B := g ^ 2 * (1 + 3) ^ 2 / J + 2 + 6 with hB
-  have hB0 : 0 ≤ B := by positivity
+  have hB1 : 1 ≤ B := by
+    have : 0 ≤ g ^ 2 * (1 + 3) ^ 2 / J := by positivity
+    linarith
   set θ := min (c₁ / 2) (c₁ / (4 * (2 : ℝ) ^ constraintExponent)) / 2 with hθ
   have hθ0 : 0 < θ := by positivity
   set P := polyStretchedExpBound θ constraintExponent
-  have hP0 : 0 ≤ P := zero_le_one.trans (one_le_polyStretchedExpBound hθ0 _)
+  have hP1 : 1 ≤ P := one_le_polyStretchedExpBound hθ0 _
   have hN : Tendsto (fun n : ℕ ↦ n) atTop atTop := tendsto_id
   have hlog : PolyLog atTop (fun n : ℕ ↦ n) fun n : ℕ ↦ Real.log n :=
     ⟨1, 1, zero_le_one, Eventually.of_forall fun n ↦ by
@@ -261,8 +283,11 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
   have hν : PolyLog atTop (fun n : ℕ ↦ n) ν := (PolyLog.const hN P).mul hμ
   have hd : PolyLog atTop (fun n : ℕ ↦ n) d :=
     (PolyLog.const hN 4).mul ((PolyLog.const hN 3).add hN hlog)
-  have hμ0 (n) : 0 ≤ μ n := by positivity
-  have hν0 (n) : 0 ≤ ν n := mul_nonneg hP0 (hμ0 n)
+  have hμ1 (n) : 1 ≤ μ n := one_le_mul_of_one_le_of_one_le hB1
+    (one_le_pow₀ (by linarith [Real.log_natCast_nonneg n]))
+  have hν1 (n) : 1 ≤ ν n := one_le_mul_of_one_le_of_one_le hP1 (hμ1 n)
+  have hμ0 (n) : 0 ≤ μ n := zero_le_one.trans (hμ1 n)
+  have hν0 (n) : 0 ≤ ν n := zero_le_one.trans (hν1 n)
   have hd0 (n) : 0 ≤ d n := by
     have := Real.log_natCast_nonneg n
     simp only [d]
@@ -309,7 +334,7 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
       nonneg := fun i ↦ (hK i).1
       le_one := fun i ↦ (hK i).2.1
       mulVec_eq_zero := fun i ↦ (hK i).2.2
-      gap := hKgap
+      gap := (smul_groundComplement_mono hΨ1 (min_le_left _ _)).trans hKgap
       tail := hKtail }
   set X := target A T with hXdef
   set S₀ := collar A T n with hS₀def
@@ -362,7 +387,8 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
     have h1 := hKcount x D hD hx
     exact le_trans (le_of_eq (by rw [ConstraintFamily.count])) h1
   have hmain := hAmp _ _ κ G Ψ hΨ1 F X S₀ hXS 101 n r t ((n : ℝ) ^ ((3 : ℝ) / 5)) (μ n) (ν n)
-    (10 * d n) hn2 ht (by positivity) (hμ0 n) (hν0 n) ?_ ?_ ?_ ?_ b1 b2 b3 X' hX' J' hJ'
+    (10 * d n) hn2 (min_le_right _ _) ht (by positivity) (hμ1 n)
+    (hν1 n) ?_ ?_ ?_ ?_ b1 b2 b3 X' hX' J' hJ'
   · -- back to `Ω`
     have hdisj' : Disjoint X' J' := (hJ'.mono_right
       ((hX'.trans hXS).trans subset_graphNeighborhood)).symm
@@ -397,12 +423,7 @@ theorem exists_amplification (hAmp : AmplificationStatement) {g : ℝ} (hg : g �
       have h4 := hS₀c s hs
       omega
     refine (hcount x D hD (by simp only [D]; exact_mod_cast h1)).trans ?_
-    have h5 := one_add_sq_mul_exp_neg_rpow_le_polyStretchedExpBound hθ0 hα hD
-    rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h5
-    calc μ n * (D + 1) ^ 2 = μ n * (1 + D) ^ 2 := by ring
-      _ ≤ μ n * (P * Real.exp (θ * D ^ constraintExponent)) :=
-          mul_le_mul_of_nonneg_left h5 (hμ0 n)
-      _ = _ := by simp only [ν, μ]; ring
+    exact mul_add_one_sq_le hθ0 hα hD (hμ0 n)
   · -- the tails at the three cuts
     intro Z hZ
     have hZS : Z ⊆ S₀ := by

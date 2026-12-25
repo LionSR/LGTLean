@@ -82,9 +82,9 @@ def ConstraintFamily.count {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ}
 constraints with the tails `C e^{-c l^α}`, and with the constants `A`, `v₁`, `γ` in the three
 conditions on the time `t` and the radius `r`.
 
-Let `Ω` be a unit vector with a family of constraints of gap `g`, and `X ⊆ S₀` sets of sites, with
-`∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints are anchored at a site within distance `r` of
-`S₀`, and at most `ν e^{θ d(x, s)^α}` at every site `x`, for `s ∈ S₀`, with
+Let `Ω` be a unit vector with a family of constraints of gap `g ≤ 1`, and `X ⊆ S₀` sets of sites, with
+`∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints, `μ ≥ 1`, are anchored at a site within distance
+`r` of `S₀`, and at most `ν e^{θ d(x, s)^α}`, `ν ≥ 1`, at every site `x`, for `s ∈ S₀`, with
 `θ = min (c / 2) (c / (4 · 2^α)) / 2`. The states on `X`, `S₀ ∖ X` and `S₀` have weight at most
 `n^{-2K}` on the eigenvalues `p` with `|- log p - S| > w`, `K = 4 (M + 2)`. With
 `M₀ = e^{(I(X : S₀ᶜ) + 3 w) / 2}` the three errors are at most `n^{-3K}`. Then every part of `X` has
@@ -93,7 +93,7 @@ mutual information at most `24 (1 + C₂) n^{-M}` with every set outside the `2 
 def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v₁ γ : ℝ) : Prop :=
   ∀ (κ : Type) [Fintype κ] (g : ℝ) (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))), ‖Ω‖ = 1 →
   ∀ (F : ConstraintFamily Ω κ g C c α) (X S₀ : Finset ↥Λ), X ⊆ S₀ →
-  ∀ (M n r : ℕ) (t w μ ν C₂ : ℝ), 2 ≤ n → 0 ≤ t → 0 ≤ w → 0 ≤ μ → 0 ≤ ν →
+  ∀ (M n r : ℕ) (t w μ ν C₂ : ℝ), 2 ≤ n → g ≤ 1 → 0 ≤ t → 0 ≤ w → 1 ≤ μ → 1 ≤ ν →
     ∑ v ∈ X, Real.log (q v) ≤ C₂ * (n : ℝ) ^ 2 →
     (∀ x ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r, (F.count x : ℝ) ≤ μ) →
     (∀ x, ∀ s ∈ S₀, (planeDomainGraph Λ).Reachable x s → (F.count x : ℝ) ≤
@@ -282,8 +282,10 @@ theorem amplificationAt_const (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ
     AmplificationAt Λ (fun _ ↦ q) C c α (amplificationPrefactorAt C c α)
       (channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
   classical
-  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
-    X' hX' J hJ
+  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn _ ht hw hμ1 hν1 hdim hnear hgrow htyp M₀ h1 h2
+    h3 X' hX' J hJ
+  have hμ : 0 ≤ μ := zero_le_one.trans hμ1
+  have hν : 0 ≤ ν := zero_le_one.trans hν1
   have hn1 : 1 ≤ n := by omega
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn1
   have hC₂ : 0 ≤ C₂ := by
