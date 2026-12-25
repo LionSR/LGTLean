@@ -516,12 +516,12 @@ theorem state_projectedState_one (s : ZMod L × ZMod L → ℤˣ) (T : Matrix (F
     (state s T).projectedState 1 =
       prodVec (contract (gaussianState (torusBondMatrix L))
         (gaussianState (torusVertexMatrix s T))) 1 := by
-  have h : ∀ e, gaugedBond (fun _ ↦ GaugedU1.chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
+  have h : ∀ e, gaugedBond (fun _ ↦ CircleIrreps.chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
       (bondMatrix (L := L)) 1 e = bondMatrix e := fun e ↦ by
     rw [gaugedBond, Pi.one_apply, inv_one, map_one, conjTranspose_one, fromBlocks_one,
       transpose_one, Matrix.one_mul, Matrix.mul_one]
   have h1 : (state s T).projectedState 1 =
-      prodVec (contract (bondState (gaugedBond (fun _ ↦ GaugedU1.chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
+      prodVec (contract (bondState (gaugedBond (fun _ ↦ CircleIrreps.chargeRep fun σ : ℤˣ ↦ (σ : ℤ))
         (bondMatrix (L := L)) 1)) (vertexState (squareTorus L) (vertexMatrix s T))) 1 := by
     delta state GaugedU1.gaussian
     exact gaussian_projectedState 1

@@ -27,6 +27,7 @@ import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.ClockShift
+import LGTLean.Examples.PEPS.ElectricEnergyValues
 import LGTLean.Examples.PEPS.ElectricKernel
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FermionicGaugedVertex
@@ -1119,6 +1120,10 @@ import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
 import LGTLean.Realization.CompactIsotypic
+import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.RepresentativeFunctionsFourier
+import LGTLean.Realization.SU2ElectricValues
+import LGTLean.Realization.U1Irreps
+import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion

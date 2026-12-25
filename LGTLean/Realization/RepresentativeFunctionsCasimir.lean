@@ -293,6 +293,22 @@ theorem casimir_mul_vacuumProj (T : ι → lieAlgebra D) : casimir T * vacuumPro
   LinearMap.ext fun _ ↦ casimir_algebraMap T _
 
 omit [CharZero 𝕜] [DecidableEq ι] in
+/-- **The electric energy of a power**: if every generator multiplies `u` by a number `c_a`, then
+`E² u^k = k² (Σ_a c_a²) u^k`. -/
+theorem casimir_pow_of_eigen {T : ι → lieAlgebra D} {u : Space D} {c : ι → 𝕜}
+    (h : ∀ a, leftGen D (T a) u = c a • u) (k : ℕ) :
+    casimir T (u ^ k) = ((k : 𝕜) ^ 2 * ∑ a, c a ^ 2) • u ^ k := by
+  have h1 : ∀ a, leftGen D (T a) (u ^ k) = ((k : 𝕜) * c a) • u ^ k := fun a ↦ by
+    refine ((leftDer D (T a)).leibniz_pow u k).trans ?_
+    rw [← leftGen_apply, h]
+    rcases k with _ | k
+    · simp
+    · rw [Nat.add_sub_cancel, smul_eq_mul, mul_smul_comm, ← pow_succ, mul_smul,
+        Nat.cast_smul_eq_nsmul]
+  simp only [casimir_apply, h1, map_smul, smul_smul, ← Finset.sum_smul, Finset.mul_sum]
+  exact congrArg (· • _) (Finset.sum_congr rfl fun a _ ↦ by ring)
+
+omit [CharZero 𝕜] [DecidableEq ι] in
 /-- `E² D_{ab} = Σ_c (Σ_e T_e T_e)_{ac} D_{cb}`. -/
 theorem casimir_coeff (T : ι → lieAlgebra D) (a b : n) :
     casimir T (coeff D a b) = ∑ c, (∑ e, (T e).val * (T e).val) a c • coeff D c b := by

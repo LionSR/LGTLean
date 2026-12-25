@@ -6,6 +6,8 @@ Authors: LGTLean contributors
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.RepresentativeFunctionsFourier
+import LGTLean.Realization.SU2ElectricValues
+import LGTLean.Realization.U1Irreps
 
 /-!
 # The spectral decomposition of the electric energy of the Yang–Mills Hamiltonian
@@ -23,7 +25,8 @@ where `C₂(J)` is the value of the Casimir operator on the representation `J`
 (`LGT.YangMills.closure_electric_eq_electricEnergy`). In particular the electric term is essentially
 self-adjoint on the algebraic states for all real `a_e`, and the spectral projections of the
 electric energy of a link are sums of the projections `Π_J(e)`, the electric operators of the
-functions `d_J conj χ_J`.
+functions `d_J conj χ_J`. For `U(1)` and `SU(2)` the values `C₂(J)` are `m² / 2` and `j (j + 1)`
+(`LGT.YangMills.closure_electric_circle`, `LGT.YangMills.closure_electric_specialUnitary_two`).
 
 Source: Zohar and Cirac, arXiv:1710.11013, `MC.tex`, appendix `appe`, lines 552–564, take the
 values `f_j` of the Casimir operator in `H_E = Σ_{x,k} f_j Π_j(x,k)`, as the square of the electric
@@ -40,6 +43,8 @@ namespace LGT
 namespace YangMills
 
 open RepFunctions CompactGroup
+
+section General
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace G] [BorelSpace G] {n : Type*} [Fintype n] [DecidableEq n]
@@ -209,6 +214,49 @@ theorem isSelfAdjoint_closure_electric (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
     (dualFamily (G := G)) hT hU hinj
   rw [h a]
   exact isSelfAdjoint_electricEnergy μ _ _ _
+
+end General
+
+/-! ### `U(1)` and `SU(2)` -/
+
+section Examples
+
+variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+  {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM v)] {κM : V → Type*}
+  [∀ v, Fintype (κM v)] (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) {Λ : Lattice V E}
+  {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+/-- **The electric term of `U(1)` Yang–Mills theory is `Σ_e (a_e / 2) Σ_m m² Π_m(e)`**, with the
+projections `Π_m(e)` onto the electric flux `m` of the link, for all real `a_e`. The factor `1/2` is
+the normalization `Tr T² = 1/2` of the generator of `U(1)`. -/
+theorem closure_electric_circle
+    {matter : ∀ v, Matter (CircleIrreps.zpowHom 1) (Module.End ℂ (MM v))}
+    {T : κ → lieAlgebra (CircleIrreps.zpowHom 1)} (hT : IsColourBasis T) (a : E → ℝ) :
+    (operatorOn (stateL2 (E := E) bM CircleIrreps.haarCircle (CircleIrreps.continuous_chargeRep _))
+      ((system Λ matter).electric fun e ↦ (a e : ℂ) • casimir T)).closure =
+        electricEnergy CircleIrreps.haarCircle _ CircleIrreps.chargeFamily
+          fun e m ↦ a e * (m ^ 2 / 2) :=
+  closure_electric_eq_electricEnergy bM CircleIrreps.haarCircle _ matter
+    CircleIrreps.chargeFamily hT a
+      (CircleIrreps.casimir_mul_leftAverage_chargeFamily CircleIrreps.haarCircle hT)
+      (CircleIrreps.chargeRep_mem_unitaryGroup _) CircleIrreps.injective_zpowHom_one
+
+/-- **The electric term of `SU(2)` Yang–Mills theory is `Σ_e a_e Σ_j j (j + 1) Π_j(e)`**, with the
+projections `Π_j(e)` onto the representations `D^j`, `j = J / 2`, of the links, for all real `a_e`.
+Source: arXiv:1710.11013, appendix `appe`, lines 552–564, where the operator is defined by the
+right-hand side. -/
+theorem closure_electric_specialUnitary_two
+    {matter : ∀ v, Matter (specialUnitaryHom (Fin 2)) (Module.End ℂ (MM v))}
+    {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) (a : E → ℝ) :
+    (operatorOn (stateL2 (E := E) bM SU2Irreps.haarSU2 continuous_specialUnitaryHom)
+      ((system Λ matter).electric fun e ↦ (a e : ℂ) • casimir T)).closure =
+        electricEnergy SU2Irreps.haarSU2 _ SU2Irreps.wignerFamily
+          fun e J ↦ a e * (J * (J + 2) / 4) :=
+  closure_electric_eq_electricEnergy bM SU2Irreps.haarSU2 continuous_specialUnitaryHom matter
+    SU2Irreps.wignerFamily hT a (casimir_mul_leftAverage_wignerFamily hT) (fun g ↦ g.property.1)
+      Subtype.val_injective
+
+end Examples
 
 end YangMills
 

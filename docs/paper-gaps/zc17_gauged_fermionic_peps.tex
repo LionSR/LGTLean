@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -47,36 +47,38 @@ the source does not state. It is a hypothesis of the statement $\int p=1$ only.
 The operators $A(\mathbf x)$ are arbitrary even invariant operators, not only
 Gaussian ones, and the representations on the modes are arbitrary.
 
-\section{Deviation}
+\section{The earlier restriction and its removal}
 
-The electric operators are the operators
+At first the electric operators were the operators
 \[
   (X_c\Psi)(\mathcal G)=\int_Gc(h)\,\Psi(\mathcal G[e\mapsto h^{-1}\mathcal
   G(e)])\,dh,\qquad c\in L^1(G),
 \]
-for second countable $G$. Since $\Pi_j=X_c$ for $c=d_j\overline{\chi_j}$, this
-includes the finite sums $\sum_jf_j\Pi_j$ and the bounded functions of the
-electric field whose Fourier series is integrable, such as the heat kernel. The
-electric energy $H_E=\sum_e\sum_jf_j\Pi_j(e)$ is defined as a self-adjoint
-operator with its maximal domain, for every real function $f$ and every compact
-group, but its expectation value in the gauged state is not stated. The formula of lines 565--584 contains for it the kernel
-$\sum_jf_jd_j\overline{\chi_j}$, which is a distribution and not a function.
+for second countable $G$, which are bounded. The electric energy
+$H_E=\sum_e\sum_jf_j\Pi_j(e)$ of an infinite compact group is unbounded, and the
+kernel $\sum_jf_jd_j\overline{\chi_j}$ in the formula of lines 565--584 is for it
+a distribution and not a function. The restriction to bounded operators is
+removed as follows.
+
+\begin{itemize}
+\item The operators $\Pi_j(e)=X_{d_j\overline{\chi_j}}$ of one link are a
+resolution of the identity on $L^2(G^E;H)$ by the Peter--Weyl theorem, and
+$H_E$ with its maximal domain is self-adjoint, for all real functions $f$, also
+different on each link.
+\item In the gauged state the field of the link $e$ enters through the
+representation on the virtual fermions at the source of $e$. Their Fock space has
+finite dimension, so $\Pi_j(e)|\Psi\rangle=0$ for all $j$ outside a finite set
+$S_e$. The state is in the domain of $H_E$, and $H_E|\Psi\rangle$ is the finite
+sum.
+\item The expectation value of $H_E$ is the integral of the source against $p$
+with the kernel $\sum_{j\in S_e}f_jd_j\overline{\chi_j}$, a trigonometric
+polynomial.
+\end{itemize}
+
+The representations at the sources of the links are continuous and unitary, as in
+the source, and $G$ is second countable, which holds for every compact Lie group.
 
 The lattice $\mathbb Z^d$ enters the source only through finite lattices, on which
 the states are defined.
-
-\section{Elimination plan}
-
-The states of the source are trigonometric polynomials in the gauge field: the
-matrix elements of $\mathcal U_{\mathcal G}(e)$ on the Fock space are matrix
-elements of exterior powers of the representation on the virtual modes, so
-$\Pi_j(e)|\Psi\rangle=0$ for all but finitely many $j$. On such a state the
-electric energy acts as the finite sum of the terms $f_j\Pi_j$ with $j$ in this
-finite set, which is an operator $X_c$ with $c$ a trigonometric polynomial. The
-resolution of the identity $\Pi_j=X_{d_j\overline{\chi_j}}$ on $L^2(G^E;H)$,
-the operator $H_E$, its finite sum on such states, and the action of $X_c$ on the
-gauged state as an insertion at the end of the link are formalized. What is
-missing is the consequence for the gauged state: it lies in the domain of $H_E$,
-and the expectation value is the integral of the source against $p$.
 
 \end{document}
