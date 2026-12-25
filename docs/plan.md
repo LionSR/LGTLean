@@ -3292,7 +3292,8 @@ and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPl
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
 depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
-with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); it follows from a
+with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); the gap holds for
+`40 e ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDStrongCouplingGap.lean`). The law follows from a
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
 the area law itself: positive constraints whose gap does not see the on-site terms
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
