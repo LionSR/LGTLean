@@ -73,6 +73,6 @@ The pieces have different scales and centres, and the assembly needs one vector:
 `h^{n_i, c_i}`; the conclusion does not depend on them. The entropy of one site has to be bounded for this
 vector, uniformly in the heights.
 
-## Not checked
+## The hypothesis on `I`
 
-The collar bound (Prop. 9.6), which supplies the hypothesis on `I`, with data that grow with the distance.
+It is supplied by the collar bound (Prop. 9.6), see `area_law_collar.md`, with `a = 0`.
