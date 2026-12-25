@@ -131,7 +131,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 **Without a note** (slips that no formalization meets): `f_1` (228–232) has `e^{+2πiεN}` where the definition suggests `e^{−2πiεN}`; line 342 `ξ̃(z) ≡ ξ(θ/2)`; line 459 lets `U†` raise `m`, line 156 lets `U` raise it; the index `i` missing at 618–621.
 
-**Assertion without proof**: line 447, `−½ < ε < ½`. Proposition: for `1 ≤ d < L` let `ε` be the zero-mean solution of `−Δε = rot S`, `S` the unit string of length `d` on one row (the row flow of `d` links); then `|ε(x)| < ½` for all `x`. Undecided; it is not used in the paper's formulas and not needed for section 4.
+**Line 447, `−½ < ε < ½`: true, now proved.** For the solution of mean zero of `−Δε = rot S`, `S` the flux `a(x)` on the links of one row with `0 ≤ a ≤ 1`, not `a = 1` on the whole row (the string of length `d < L` is the case `a ∈ {0,1}`), and every `L`: `LGT.SquareTorus.abs_lt_half_of_string`, and for the Fourier sum `abs_poissonSolution_lt_half` (`Gauge/Lattices/SquareTorusString.lean`). The reflection at the row of the string changes the sign of `ε`, and at a maximum next to the string the equation gives `5M ≤ 3M + 1`. The bound is for one string on one row; charges in several rows are not treated.
 
 ### 2.2 Formulas that look right and that a formalization would use
 
