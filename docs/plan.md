@@ -3488,7 +3488,8 @@ All are statements on quadratic forms. To be moved to QICLean as well: `Net/Dive
 this is `LGT.Orbifold.tendsto_orbifold_gaugeLevel` (`Models/Orbifold/GaugeInvariantLevels.lean`). Left: the
 dynamics and a rate for `SU(N)`.
 
-Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`): on a finite
+Finite groups in place of `U(1)` (`docs/conjectures/hamiltonian_limit_candidates.md`), a second proof of the
+limit of `Examples/ZNLimitGauss.lean` that allows any continuous potential: on a finite
 lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
 to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
@@ -3500,6 +3501,15 @@ level of the Kogut–Susskind Hamiltonian (`LGT.TransferMatrix.tendsto_transferE
 `Models/TransferMatrix/TransferLevels.lean`). For `SU(2)` on cubic lattices this is in the preprint
 arXiv:2611.11534. To be moved to QICLean: `Models/TransferMatrix/TranslationModulus.lean` and
 `Models/TransferMatrix/TranslateMean.lean`. Left: other temporal weights, `U(1)`, a rate, matter.
+
+**`SU(2)` quantum links in large representations** (`Models/QuantumLinkSU2/`). The link algebra is that of
+arXiv:2602.23213v3 (`SO(5)`). For irreducible representations with `L² ≠ R²` the lowest energies do not converge
+to those of the Kogut–Susskind Hamiltonian, for any magnetic term
+(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`); for the symmetric family every level
+converges with an error `O(1/n²)` (`LGT.QuantumLinkSU2.isBigO_symmetricLevel_sub`), and its operators satisfy the
+relations of the link algebra (`LGT.QuantumLinkSU2.hasLinkRelations_symmetric`). To be moved to QICLean:
+`Net/MultiplierFormBound.lean` and `Models/QuantumLinkSU2/AngularMomentum.lean`. Left: the classification of the
+representations, `SU(N)` from `SU(2N)`, matter.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.

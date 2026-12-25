@@ -10,13 +10,19 @@ not exhaustive.
 | The spectrum of the vertex discretization of the `SU(2)` Laplacian converges, by an operator `Δ_P` on `L²(SU(2))` that is "a well-defined map" | Jakobs et al., arXiv:2304.02322v2, App. `app:gapconvergence` | **The argument has a gap**: no such operator exists, `LGT.Digitization.stiffness_eq_zero`. Whether the eigenvalues of the finite matrix converge is a separate question, open here |
 | "with sufficiently uniform partitionings the low lying eigenvalues of the discretised Laplace-Beltrami operator converge towards their continuum counterparts" | same, Conclusion; numerical | Open in Lean. Finite elements with a lumped mass matrix; to be compared with the literature on surface finite elements before any claim of novelty |
 | The same for the interacting Hamiltonian ("In the future we will investigate the SU(2) discretisation proposed in this paper beyond the free theory") | same; numerical study in arXiv:2503.03397 | Open. The natural statement is the convergence of the min-max values for a product of meshes with a continuous potential |
-| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | Folklore; no source with a precise statement was read | **Proved in Lean** on a fixed finite lattice for every min-max level, with plaquette terms and Gauss's law, without a rate: `LGT.Digitization.tendsto_gridLevel_plaquette`. No earlier proof was found by one web search |
+| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | arXiv:1503.02312v2, `progrep.tex`, lines 856–866 ("tends to") | **Was already proved in this library** for plaquette terms, every level and every static charge: `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss` (`Examples/ZNLimitGauss.lean`, 2026-12-16). `LGT.Digitization.tendsto_gridLevel` is a second proof, for any continuous potential |
 
 Not taken: the convergence of electric cutoffs, which this library already has
 (`Models/YangMills/CutoffSpectrum.lean`), and `SU(2)_k → SU(2)`, which is in the register on another
 branch. No conjecture on monotonicity of the gap in the coupling was found.
 
 ## `ℤ_N → U(1)`
+
+**Correction, 2026-12-26.** This section was written without knowing that the library already had the limit in
+the flux basis (`Examples/ZNLimit*.lean`). For plaquette terms `tendsto_gridLevel_plaquette` is not a new
+result. What it adds is any continuous gauge-invariant potential and Gauss's law at a chosen set of
+vertices; it has no static charges, which the earlier theorem has. Neither has a rate for the levels of the
+untruncated theory.
 
 `H_N = (a N² / 2) ∑_l (2 - P_l - P_lᴴ) + S` on `(ℤ_N)^L` and `H = -(a / 2) ∑_l ∂_l² + S` on the torus, with
 angles in units of `2 π`, the same continuous gauge-invariant potential `S ≥ 0`, `a > 0`, and Gauss's
@@ -123,3 +129,144 @@ preprint to other groups and graphs and formalizes them; it does not settle an o
 
 Not proved: a rate, convergence of the resolvents, matter fields, and `U(1)`, for which the modules on
 the group would have to be repeated on the torus.
+
+## The partitionings of `SU(2)`: wording and the statement to prove
+
+Read 2026-12-25 in the TeX sources. Nothing in this section is proved in Lean.
+
+**Wording.**
+
+* arXiv:2304.02322v2, `main.tex`, lines 1114-1115, on the operator `-v⁻¹ S` (`eq:Lsq`): "We observe
+  convergence towards the expected continuum value for all the eigenvalues we investigated and all the
+  partitionings." Lines 1234-1237: this holds "with sufficiently uniform partitionings". No condition is
+  given.
+* arXiv:2311.15926v1, `results_schwinger.tex`, line 58, two sites with fermions: "We observe convergence
+  in `1/N` for both, linear and RFCC partitionings".
+* arXiv:2503.03397v1, `partitionings.tex`, lines 119-121: the "low-lying spectrum" is "only exactly
+  recovered in the limit of infinitely fine meshes". `discussion.tex`, lines 34-43: the convergence rate is
+  "another open question", with the fits `N^(-2/3)` for the free spectrum and `N^(-0.88(6))`,
+  `N^(-1.00(11))` for the mass gap of one plaquette; "we do not have an analytic prediction of these rates".
+
+**The operator** is the piecewise linear finite element on the Delaunay tetrahedra with a lumped mass
+matrix. It is not a graph Laplacian with weights that depend on the distance, so theorems on those do not
+apply to it.
+
+**The shape condition.** Let `h` be the diameter and `a` the smallest altitude of a cell. The cells were
+computed numerically as facets of the convex hull:
+
+| Points | `N` | smallest `a/h` | largest `h²/a` | mean of `(h²/a)²` by volume |
+|---|---|---|---|---|
+| Volleyball | 544, 4160, 22064 | 0.40, 0.39, 0.38 | 1.7, 1.0, 0.6 | 1.68, 0.43, 0.14 |
+| Genz | 192, 1408, 11008 | 0.34, 0.24, 0.17 | 2.4, 2.1, 2.0 | 4.15, 2.64, 1.64 |
+| RSC | 201, 2000, 20010 | 0.017, 0.012, 0.0014 | 44, 27, 106 | 3.04, 0.55, 0.12 |
+| RFCC | 198, 2003, 19999 | 0.006, 0.009, 0.0009 | 122, 38, 186 | 3.33, 0.63, 0.14 |
+
+So the shape is not bounded for Genz, nor for RSC and RFCC, which have nearly flat cells; RSC are the
+points of the interacting study. For the Linear points four or more vertices of a facet lie on one sphere,
+the Delaunay triangulation is not unique, and some choices contain flat cells, where the gradient of the
+source is not defined. A theorem for bounded shape would cover Volleyball only.
+
+**Statement proposed** (one link, `H = -Δ + V`, `V ≥ 0` continuous). Let the points become dense in `S³`, let
+the facets of their convex hull be triangulated without flat cells, and let the mean of `(h²/a)²` by volume
+tend to zero. Then every min-max level of `v⁻¹ S + V` converges to that of `-Δ + V`.
+
+* Lower bound, on paper: no condition on the shape. `S` is the Dirichlet form of the interpolation on the
+  hull; the radial projection to the sphere distorts lengths by `1 + O(h²)`, since the facets are Delaunay;
+  and the lumped norm exceeds the norm by at most `h²` times the form.
+* Upper bound, on paper: the gradient of the interpolation of a `C²` function has an error `O(h²/a)` in a
+  cell, so the mean condition suffices.
+* Difference from the source: it uses exponential coordinates at one vertex of each cell, not chords. The
+  Gram matrices differ by `O(h⁴)`, which is small compared with `a²` only if `h²/a` is small in every
+  cell. In the nearly flat cells of Genz, RSC and RFCC it is not, and the matrix then depends on the choice
+  of the vertex; numerically the effect on the levels tends to zero.
+
+**A limit that is not the full theory.** The interacting study restricts the points to a cap,
+`Tr D_i ≥ 2 cos(π ε)`, with `ε` proportional to `g` (`partitionings.tex`, lines 197-209; `results.tex`,
+lines 282-284). At fixed `g` and `N → ∞` such points do not fill the group, so by the same argument the
+limit is the Hamiltonian on the cap with Neumann conditions, not the full one. The wave function is about
+`exp(-ρ²/g²)` at the angle `ρ`, so the difference should be far below the errors of the fits; it was
+estimated and not computed.
+
+## Quantum link models in large representations
+
+Checked 2026-12-25 in the TeX sources; the numbers are from exact diagonalization, not from Lean.
+
+**Wording.**
+
+* `U(1)`, spin `S`: arXiv:2104.00025v2, `main.tex`, line 78: "It was analytically shown that large
+  representations for the gauge links in QLMs recover the standard Wilson lattice gauge theory", with
+  reference to Schlittgen and Wiese; line 316 fits with `1/S`, "the simplest polynomial dependence".
+* `SU(N)`: Schlittgen and Wiese, hep-lat/0012014, `principal.tex`, lines 225-228: "for a sufficiently large
+  representation of `SU(2N)` the low-energy behavior of a (4+1)-d quantum link model is that of a Wilson-type
+  lattice gauge theory in 5 dimensions". The representations have rectangular Young tableaux with `N` rows
+  (lines 694-699), and the argument is a coherent-state path integral.
+* `SU(2)`: arXiv:2602.23213v3, `main.tex`, lines 146-151: after an embedding in "for instance SO(5), for which a
+  finite-dimensional representation `N_r` needs then to be chosen", the target theory "is recovered either by
+  dimensional reduction or by taking the limit `N_r → ∞`". No family is named. Lines 268-277: "the `{4}`
+  representation has many interesting properties", but "its link states possess different `SU(2)` representations
+  on each of their ends marking the representation as decidedly non-Wilson-like"; the `{5}` is used since "it
+  offers the advantage of containing only states that have the same `SU(2)` representation on either end of a
+  link, a universal feature of Wilson theories". So `L² = R²` is a remark on the choice of the `{5}` and not a
+  condition for `N_r → ∞`. Line 1154: "it appears promising and interesting to also investigate larger
+  representations of SO(5)".
+* hep-lat/0012014 has no such condition for `SU(2)` from `SO(5)`: its representations are those of `SU(2N)`.
+
+**`U(1)` is done.** `LGT.SpinGauge.isBigO_eigenvalue_sub` (`Examples/SpinGaugeLimit.lean`) proves for integer
+spin `ℓ`, on every finite lattice and with Gauss's law, that every level converges with an error `O(1/ℓ²)`, with
+explicit constants. So the rate is `1/S²` for fixed coupling and not `1/S`. Fermions are not included.
+
+**`SU(2)` from `SO(5)`: it depends on the family.**
+
+* Symmetric traceless tensors of rank `n` (dimensions 5, 14, 30, ...). A link has the states
+  `(j, j)` with `j = 0, 1/2, ..., n/2`, once each, as in the Kogut–Susskind theory with a cutoff, and
+  `∑ U_ρ² = n(n+3) - l(l+2)` on `l = 2j`. The matrix element between `l` and `l+1` is that of the
+  Kogut–Susskind link times `√((n-l)(n+l+3))`. After division by `√(n(n+3))` the factor is
+  `√(1 - l(l+3)/(n(n+3)))`, so an error `O(1/n²)` is expected.
+* Every other family with highest weight `(n+k, k)`, `k > 0` fixed, among them the spinor 4 and the
+  adjoint 10: the states have `j_L + j_R ≥ k`, so every link has a positive electric energy. For large `n`
+  the link is the Kogut–Susskind link with a static charge of spin `k`. Since the vacuum of the
+  Kogut–Susskind theory without fluxes has energy zero, the levels cannot agree at every coupling, for any
+  normalization of `U` that does not depend on `g`. So "`N_r → ∞`" is false without a condition on the family.
+
+One plaquette with four links and Gauss's law, `H = (g²/2) ∑ (L² + R²) - (1/g²) Re Tr U_P`, `g² = 1`:
+
+| Links | Lowest levels |
+|---|---|
+| Kogut–Susskind | -0.31328, 3.11301, 8.05735 |
+| symmetric, `n = 1` (dimension `5⁴`) | -0.30278, 3.30278 |
+| symmetric, `n = 2` (dimension `14⁴`) | -0.30409, 3.27765, 8.02644 |
+| spinor 4 | 0.86, 2.14 |
+| adjoint 10 | 2.81, 4.00, 4.19 |
+
+For `n = 1, 2` the full diagonalization agrees with the tridiagonal matrix from the factors above to all digits
+shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for the first three levels, up to
+`n = 64`.
+
+**In Lean** (`Models/QuantumLinkSU2/`, 2026-12-25).
+
+* *No limit without a condition* (`NoLimit.lean`). In an irreducible representation of the link algebra in which
+  `L² ≠ R²`, no state is without flux, so `L² + R² ≥ 3/4` (`IsLinkAlgebra.le_inner_electric_of_ne`; the proof
+  uses the relations only, no branching rules). On a finite lattice with at least one link, for every sequence of
+  such representations and all subspaces `K_n ≠ 0`, for example the gauge-invariant states, the lowest energies
+  do not converge at every coupling to that of the Kogut–Susskind Hamiltonian
+  (`not_forall_tendsto_groundEnergy_of_isAsymmetric`). This holds for **any** magnetic term, so for any
+  normalization of `U` that depends on the representation and not on `g`. Two couplings are enough
+  (`defect_le`): `(3/4)|E|(g⁴ - g'⁴) - 8|P| ≤ g² |error(g)| + g'² |error(g')|`.
+  Not covered: a normalization that depends on `g`, and an additive constant proportional to `g²`.
+* *An explicit family* (`SymmetricPower.lean`): the symmetric powers of the spinor representation, with the 4 for
+  `N = 1` and the 10 for `N = 2` and dimensions that grow without bound
+  (`not_forall_tendsto_groundEnergy_rishonRep`). That their gauge-invariant states on a plaquette are not zero is a
+  hypothesis in Lean; it is seen in the table for the 4 and the 10.
+* *The symmetric family has the limit* (`SymmetricLimit.lean`): on a finite lattice, for closed paths that use no
+  link twice, every level with Gauss's law and any static charges converges with an error `O(1/n²)`, with an
+  explicit constant (`abs_symmetricLevel_sub_le`, `isBigO_symmetricLevel_sub`).
+* *The matrix elements are those of a representation* (`SymmetricRepresentation.lean`): with the factor above and
+  `√(n(n+3))`, all relations of the link algebra hold and the operators are symmetric
+  (`hasLinkRelations_symmetric`, `isAdjoint_symmetricU`, `isAdjoint_electric_symmetric`). That this is the
+  representation with highest weight `(n, 0)` follows from its dimension and the classification, which is not in
+  Lean.
+
+For `SU(N)` with rectangular tableaux of `n` columns the restriction to `U(N) × U(N)` is again a cutoff of
+`L²(U(N))` with multiplicity one. The matrix elements were not computed, except for `N = 1`, which is the spin
+`S = n/2`. The determinant has to be fixed by a separate term.
+

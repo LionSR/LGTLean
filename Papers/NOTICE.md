@@ -208,6 +208,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2612.41414v1](https://arxiv.org/abs/2612.41414v1) | 2N-storage Runge-Kutta methods: Relation to commutator-free Lie group methods at any order | Alexei Bazavov | `lsrk_cf.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2106.09032v1](https://arxiv.org/abs/2106.09032v1) | Gauge protection in non-Abelian lattice gauge theories | J. C. Halimeh, H. Lang, P. Hauke | `main.tex` | CC BY 4.0 |
 | [arXiv:2211.01380v2](https://arxiv.org/abs/2211.01380v2) | Large-Scale 2+1D U(1) Gauge Theory with Dynamical Matter in a Cold-Atom Quantum Simulator | J. Osborne, I. P. McCulloch, B. Yang, P. Hauke, J. C. Halimeh | `arXiv_version.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2104.00025v2](https://arxiv.org/abs/2104.00025v2) | Towards the continuum limit of a (1+1)d quantum link Schwinger model | Torsten V. Zache, Maarten Van Damme, Jad C. Halimeh, Philipp Hauke, Debasish Banerjee | `main.tex` | CC BY 4.0 |
+| [arXiv:2311.15926v1](https://arxiv.org/abs/2311.15926v1) | Testing the $\mathrm{SU}(2)$ lattice Hamiltonian built from $S_3$ partitionings | Marco Garofalo, Tobias Hartung, Timo Jakobs, Karl Jansen, Johann Ostmeyer, Dominik Rolfes, Simone Romiti, Carsten Urbach | `results_schwinger.tex` | CC BY 4.0 |
+| [arXiv:2602.23213v3](https://arxiv.org/abs/2602.23213v3) | Scaling and Lüscher Term in a non-Abelian (2+1)d SU(2) Quantum Link Model | Paul Ludwig, Timo Jakobs, Carsten Urbach | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/0012014v1](https://arxiv.org/abs/hep-lat/0012014v1) | Low-Energy Effective Theories of Quantum Link and Quantum Spin Models | B. Schlittgen, U.-J. Wiese | `principal.tex` | assumed 1991-2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
