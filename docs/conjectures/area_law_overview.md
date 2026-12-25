@@ -36,7 +36,7 @@ condition, the open lattice and the formal proof.
 (`LGTLean/Examples/StrongCouplingAreaLawUntruncated.lean`). For every compact matrix group on **any finite lattice, in any dimension of space**, it is
 `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion` (`LGTLean/Examples/CompactGroupExpansionAreaLaw.lean`), with `S(A) ≤ |∂A|/(8 d)`, `d` the number of plaquettes at a link; for `SU(N)` on the hypercubic
 lattice of dimension `D` the condition is `2560 e (D-1)² N² ≤ g⁴ C_F`. The proof is `area_law_expansion_nonabelian.md`: the ground state is `Ω = e^{a†(T)} |o⟩`, and the part of `T` across the cut is small in the trace norm.
-It does not use a gap as a hypothesis, and it says nothing beyond strong coupling. A similar expansion gives PEPS of polynomial bond dimension with a much smaller exponent, to any accuracy and in any dimension, on paper (`peps_from_expansion.md`); the expansion and its truncation are in Lean, the theorem is not yet.
+It does not use a gap as a hypothesis, and it says nothing beyond strong coupling. The same expansion gives gauge-invariant networks of bond dimension `1 + 2 (K/ε)^w`, `K` the number of links, for every accuracy `ε` and in any dimension (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`, `peps_from_expansion.md`), with `w → 0` as `g → ∞`; a constant in `w` is not computed in Lean.
 
 So the theorems at strong coupling show that the hypotheses of the general theorem are not empty. **The weight is on the implication from the gap, at every coupling where there is one.**
 

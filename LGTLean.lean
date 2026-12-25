@@ -12,6 +12,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
+import LGTLean.Examples.CompactGroupExpansionPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.CompactGroupFermions
@@ -1520,6 +1521,7 @@ import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
+import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.SchriefferWolff
