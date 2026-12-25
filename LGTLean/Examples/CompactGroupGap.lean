@@ -25,12 +25,15 @@ for the violation of Gauss' law at the vertices `x`
 * `R_x` is a term at the vertex `x` in the sense of `LGT.YangMills.IsVertexTerm` with the bound
   `2 λ |s|` (`LGT.YangMills.IsLinkBasis.isVertexTerm_vertexPenaltyL2`), and a sum of at most
   `3 |s|` products of operators on single links
-  (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2`);
+  (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2_vertexStar`), because `Θ_x(h)` is one
+  product over the links that begin or end at `x`
+  (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexGaugeL2`);
 * `LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`: the gap on all states for the
   family `LGT.YangMills.IsLinkBasis.gaugeTerm` of the plaquettes and the penalties.
 
-**The gap on the gauge-invariant states is a hypothesis** of the last statement. No area law is
-proved here.
+**Hypotheses.** The gap on the gauge-invariant states is a hypothesis of the last statement. The
+other statements hold for every `IsLinkBasis` without further assumptions. No area law is proved
+here.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PlanarLinks
@@ -62,6 +65,7 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
 
 include hb
 
+omit [μ.IsOpenPosMeasure] in
 /-- **The penalty at a vertex is a sum of at most `3 |s|` products** of operators on single links,
 on the links that begin or end there. -/
 theorem IsLinkBasis.hasSiteProducts_vertexPenaltyL2 (s : Finset G) {r : ℝ} (hr : 0 ≤ r) {v : V}
@@ -139,13 +143,32 @@ section Square
 
 variable {L : ℕ}
 
+omit [μ.IsOpenPosMeasure] in
+/-- **The penalty at a vertex of the square lattice is a sum of at most `3 |s|` products** over the
+links at the vertex. -/
+theorem IsLinkBasis.hasSiteProducts_vertexPenaltyL2_vertexStar (s : Finset G) {r : ℝ} (hr : 0 ≤ r)
+    (x : Fin (L + 1) × Fin (L + 1)) :
+    HasSiteProducts (vertexStar x) (vertexPenaltyL2 b (squareLinks L) s r x) r (3 * s.card) :=
+  hb.hasSiteProducts_vertexPenaltyL2 _ s hr fun _ he ↦
+    Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩
+
+omit [μ.IsOpenPosMeasure] in
+/-- **Every bounded term of the Hamiltonian with the penalties is a sum of few products** over the
+links, whose number depends on the dimension of the representation and on `|s|` only. -/
+theorem IsLinkBasis.hasSiteProducts_gaugeTerm_vertexPenaltyL2 (s : Finset G) {r B : ℝ}
+    (hr : 0 ≤ r) {β : Corner L → ℂ} (hβ : ∀ p, ‖β p‖ ≤ B)
+    (p : Corner L ⊕ Fin (L + 1) × Fin (L + 1)) :
+    HasSiteProducts (planarSupport L p)
+      (hb.gaugeTerm β (vertexPenaltyL2 b (squareLinks L) s r) p) (max B r)
+      (max (2 * Fintype.card n ^ 4) (3 * s.card)) :=
+  hasSiteProducts_gaugeTerm hb hβ (hb.hasSiteProducts_vertexPenaltyL2_vertexStar s hr) p
+
 /-- **The penalties are terms at the vertices** in the sense of `LGT.YangMills.IsVertexTerm`. -/
 theorem IsLinkBasis.isVertexTerm_vertexPenaltyL2 [DecidableEq ι] (hT : IsColourBasis T) (C : ℝ)
     (s : Finset G) {r : ℝ} (hr : 0 ≤ r) :
     IsVertexTerm (fun k ↦ casimirHeight C (ev k)) (2 * r * s.card)
       (vertexPenaltyL2 b (squareLinks L) s r) where
-  mem x := (hb.hasSiteProducts_vertexPenaltyL2 _ s hr fun e he ↦
-    Finset.mem_filter.2 ⟨Finset.mem_univ e, he⟩).mem_region
+  mem x := (hb.hasSiteProducts_vertexPenaltyL2_vertexStar s hr x).mem_region
   isSelfAdjoint x := hb.isSelfAdjoint_vertexPenaltyL2 _ s r x
   norm_le x := hb.norm_vertexPenaltyL2_le _ s hr x
   not_raises x e N ψ := by

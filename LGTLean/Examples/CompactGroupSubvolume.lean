@@ -94,8 +94,7 @@ theorem IsLinkBasis.exists_configEntropy_le_rpow [DecidableEq ι]
   refine ⟨C, e₀, hC, h0, h1, fun {L} hL {a β Ω E₀} ha ha' hβ hΩ1 hΩg hΩe hgap A Q hQ ↦ ?_⟩
   have : Nonempty (Link L) := ⟨((⟨0, hL⟩, ⟨0, hL⟩), 0)⟩
   refine hent (H ha ha' hβ (hb.isVertexTerm_vertexPenaltyL2 hT C' s hr))
-    (hasSiteProducts_gaugeTerm hb hβ fun x ↦ hb.hasSiteProducts_vertexPenaltyL2 _ s hr
-      fun e he ↦ Finset.mem_filter.2 ⟨Finset.mem_univ e, he⟩) (hs ha hΩ1 hΩg hΩe hgap) A Q ?_
+    (hb.hasSiteProducts_gaugeTerm_vertexPenaltyL2 s hr hβ) (hs ha hΩ1 hΩg hΩe hgap) A Q ?_
   rw [hR]
   exact hQ
 

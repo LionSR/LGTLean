@@ -46,10 +46,10 @@ These are the hypotheses of `IsLinkBasis.exists_configEntropy_le_rpow`. `linksOf
 
    `configEntropy Ω (linksOf A) ≤ C |∂A|`.
 
-   `C` depends on `G`, `D`, the colour basis, `a₀`, `a₁`, `B` and `Δ` only.
+   `C` depends on `G`, `D`, the electric energy `E²`, `a₀`, `a₁`, `B` and `Δ` only.
 2. **`SU(N)`, `N ≥ 2`, at strong coupling, without a hypothesis on the gap.** Let `a_e = g²/2`, `β_p = -1/(2 g²)` and
    `160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, which depends on `N` and `g` only, such that for every `L` there is a gapped
-   physical ground state `Ω` with the gap `(2/5) g² C_F`; every normalized eigenvector of `H` with the energy `E₀`
+   physical ground state `Ω` with the gap `(2/5) g² C_F`; its energy `E₀` is the lowest energy on all states, with or without static charges; every normalized eigenvector of `H` with the energy `E₀`
    is `z Ω` with `|z| = 1`; and `configEntropy Ω' (linksOf A) ≤ C |∂A|` for every such vector `Ω'` and every `A`.
 
 *Uniqueness in 2.* At strong coupling the gap inequality holds for **all** algebraic states `y`, not only for the gauge-invariant ones
@@ -115,12 +115,14 @@ that no grouping of links into vertices is needed. The terms are the plaquettes 
 `R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
 raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`). **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
 states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
-`IsVertexTerm` and is a sum of at most `3 abs s` products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2`).
+`IsVertexTerm` and is a sum of at most `3 abs s` products, because a gauge transformation at a vertex is one product over the
+links there (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2_vertexStar`).
 
 **The sub-volume law follows**, for every compact matrix group and without a cutoff of the electric energy:
 `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_rpow` (`Examples/CompactGroupSubvolume.lean`). For a normalized gauge-invariant ground
 state with a gap `Δ` among the gauge-invariant states, the entropy of the links that begin in a rectangle of side `r` is at most
-`C r^(1 + e₀)`, `e₀ < 1`, with constants that depend on the group, on `Δ` and on bounds of the couplings only. The gap is a hypothesis.
+`C r^(1 + e₀)`, `e₀ < 1`, with constants that depend on the group, on `Δ` and on bounds of the couplings only. The gap is a hypothesis,
+proved at strong coupling only.
 **Still open for the area law:** the general theorem of `area_law_general.md`.
 
 **Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
