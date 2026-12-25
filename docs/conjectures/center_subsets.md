@@ -144,6 +144,15 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
 - The sum of all `3^16` determinants, computed directly at `μ = 0.34`, agrees with the formula
   (`-1.196 · 10⁸`).
 - For this configuration the weight is negative for about `0.234 < |μ| < 0.540`.
+- *Frequency.* For links drawn from the Haar measure on `4 × 2 × 2` at `m = 0`, `μ = 0.34`, the exact weight
+  was computed for 2522 configurations; the center sum reduces to `3^13` determinants by gauge
+  transformations in the center. None had a weight with negative real part. So at 95 % confidence their
+  fraction in the Haar measure is below `1.2 · 10⁻³`, and the average sign in the sample is 1. The smallest
+  ratio of the weight to the sum of the moduli of the determinants was 0.056, the median 0.13. This agrees
+  with the check of 200 configurations in the source: negative weights exist on an open set, but they are
+  rare. The rate itself is not known.
+- For a general configuration the weight is not exactly real. In this sample the imaginary part was at most
+  1.6 % of the real part. `CenterSubsetPositivity` is a statement on the real part.
 - Other configurations of diagonal links on the same lattice have a relatively more negative weight.
 - One spatial direction of extent two, `m = 0`: no negative weight was found. The search minimized the
   ratio of the weight to the sum of the moduli of its terms, over `0 ≤ μ < 3`, by random changes of
@@ -167,7 +176,8 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
 - Two-dimensional lattices with `N_t ≥ 4` and spatial extent at least four.
 - Lattices with `N_t ≥ 4` and a spatial extent of at least four. There the hopping between two neighbors
   is a single link and cannot be switched off, so the construction does not apply.
-- How often negative weights occur in the ensemble, that is, whether they matter in simulations.
+- How often negative weights occur in the ensemble, beyond the bound above, in particular on larger
+  lattices.
 
 A search in December 2026 found no published proof or refutation. The journal lists a publisher's
 note to the source (Phys. Rev. D 93, 039907), which was not read. The text used here is version 2 on

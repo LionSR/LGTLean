@@ -60,7 +60,7 @@ Weyl integration formula) is not proved here (`docs/paper-gaps/winding_sums_eige
 ## Status in the literature
 
 One web search in December 2026 found no published proof. The later paper arXiv:2410.02328 on
-one-dimensional QCD came up in the search and was not read.
+one-dimensional QCD cites the source; a text search of it found no mention of the conjecture.
 
 Numerically (floating point) the three sums and the density agree for `N_f = 1, 2, 3, 4` at four pairs
 `(μ_c, μ)` each.
