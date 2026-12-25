@@ -128,7 +128,10 @@ every `ε` a finite number of values of a finite register gives `D_B` up to `ε`
   against it, and with a number of gates of the order `1/ε` the cost is exponential in `n`. The `n`
   needed for a given accuracy depends on the overlap, and the theorem gives only its existence.
 - `B Ω` is not a multiple of `Ω` if the coupling is strong enough compared with the variance of `B` in
-  the state without flux (`excitation_ne_zero_of_bare`). This variance is not computed for a plaquette.
+  the state without flux (`excitation_ne_zero_of_bare`). For a plaquette `W = tr U_p`
+  the variance is one, and `W Ω` is not a multiple of `Ω` if `96 e N² ρ < 1`
+  (`LGTLean/Models/YangMills/PlaquetteVariance.lean`, `excitation_plaquette_ne_zero`). The representation needs scalar
+  commutant and no invariant vectors, which is proved for `SU(N)`, `N ≥ 2`. The constant is not optimal.
 
 A lower bound for the gap cannot be read off from finitely many values: the overlap with the lowest
 excitations may be arbitrarily small. The lower bound `(4/5) c a` is the theorem on the gap at

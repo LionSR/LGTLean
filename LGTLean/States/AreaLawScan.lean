@@ -24,8 +24,8 @@ proved, for arbitrary finite-dimensional spaces at the sites.
 
 * The input of the scan (`LGT.AreaLawInterface.ScanInput`) is a set `T` of points of the plane with
   at most `9 n²` points and diameter at most `n`, with at most `n` points in every layer of the
-  collar of width `L`, with distance more than `4 L` from the boundary of `A`, and with two bounds of entropies: of the target
-  by `c n^(1+η)` and of the shells in the collar by `c (n L^η + n)`.
+  collar of width `L`, with distance more than `4 L` from the boundary of `A`, and with two bounds
+  of entropies: of the target by `c n^(1+η)` and of the shells in the collar by `c (n L^η + n)`.
 * The first use (`LGT.AreaLawInterface.RoughScanBound`) returns `S(target) ≤ a (1 + c) n^(1 + θ η)`
   with a fixed `θ < 1`.
 * The second use (`LGT.AreaLawInterface.SharpScanBound`), at `η = 2 · 10⁻⁶`, returns

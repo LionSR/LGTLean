@@ -39,6 +39,7 @@ import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
+import LGTLean.Examples.CompactQEDStrongCouplingGap
 import LGTLean.Examples.CompactQEDSubvolumeLaw
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTorus
@@ -631,6 +632,7 @@ import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
+import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.RegisterSize
@@ -1565,6 +1567,8 @@ import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
 import LGTLean.States.ScanEntropies
+import LGTLean.States.ScanReplicas
+import LGTLean.States.ScanSharp
 import LGTLean.States.ScanStatement
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
