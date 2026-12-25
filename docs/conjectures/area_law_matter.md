@@ -97,8 +97,9 @@ acts on the fermions of a vertex as their parity, up to a constant sign (`LGT.Ya
 and of `a₀ c`, the Hamiltonian with canonical fermions has a gauge-invariant ground state, unique up to a factor, with a gap of at least `(12/13) Δ₀` on the
 gauge-invariant states, and the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`, for every size of the lattice and without a
 cutoff. `Examples/SpecialUnitaryFermions.lean` states it for `SU(N)`, `N` even, with the fermions of the library in the defining representation and no other
-hypothesis than the bounds of the couplings. Not covered: odd `N`; masses of different signs on the two sublattices, since the general theorem asks for the same lowest state at all
-vertices (a relabelling of the states of a vertex should give it; not done); states with static charges.
+hypothesis than the bounds of the couplings. `Examples/StaggeredFermionAreaLaw.lean` has masses of either sign, such as staggered ones, by a relabelling of the states of the vertices with a negative mass,
+and the Kogut–Susskind couplings in terms of `g`: `exists_hasFermionAreaLaw_specialUnitary` for `SU(N)`, `N` even, `exists_hasFermionAreaLaw_unitary` for `U(N)`, `N ≥ 1`, and
+`exists_hasFermionAreaLaw` for a compact matrix group with a link gap and a parity element. Not covered: odd `N` for `SU(N)`; states with static charges; light fermions.
 
 Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
 along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in

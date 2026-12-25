@@ -200,6 +200,7 @@ import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
 import LGTLean.Examples.SpinGaugeStrongCoupling
 import LGTLean.Examples.SquareLinkNeighbours
+import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
