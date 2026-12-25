@@ -43,7 +43,8 @@ The statements that the review hep-lat/9609003 marks as numerical, expected or c
 ## Fourth search, 2026-12-25: zeros of the one-plaquette partition function
 
 `Z_N(x) = det I_{j−k}(x)`, `x = 2/g²`, `x = N t`; `κ(t) = |t e^{√(1−t²)}/(1+√(1−t²))|`, so that `κ < 1`
-near `t = 0` is Kapteyn's domain for Bessel functions. The two best targets, neither started in Lean:
+near `t = 0` is Kapteyn's domain for Bessel functions. The two best targets. Both are now proved in Lean, (A)
+without the approach of the zeros to the boundary; see `one_plaquette_zeros.md`. The table is as written before:
 
 | Target | Source | Test | Idea |
 |---|---|---|---|

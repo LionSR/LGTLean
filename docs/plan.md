@@ -1663,6 +1663,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The `1/d` coefficients at that point are integers to all orders
   (`LGT.OneLink.integer_of_expansion`), with existence of the critical density for large `d`
   (`exists_isCriticalDensity_of_le`); record in `docs/conjectures/simplicial_integer_expansion.md`
+- [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
+  domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
+  axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
+  `docs/conjectures/one_plaquette_zeros.md`
 
 Notes for whoever continues:
 

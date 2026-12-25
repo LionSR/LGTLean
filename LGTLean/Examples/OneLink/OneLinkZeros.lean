@@ -9,8 +9,8 @@ import LGTLean.Examples.OneLink.ToeplitzBessel
 /-!
 # Zeros of the `U(N)` one-link integral at complex coupling
 
-`Z_N(x) = ∫_{U(N)} exp(x Re Tr U) dU = det I_{i-j}(x)`, `x` complex, is the partition function of the
-one-plaquette model (hep-lat/9307016, Eq. `eq:BessDet`, with `x = 2/g²`). Here:
+`Z_N(x) = ∫_{U(N)} exp(x Re Tr U) dU = det I_{i-j}(x)`, `x` complex, is the partition function of
+the one-plaquette model (hep-lat/9307016, Eq. `eq:BessDet`, with `x = 2/g²`). Here:
 
 * the determinant formula for the Haar integral (`LGT.OneLink.integral_exp_mul_re_trace`);
 * for even `N` the integral is real and positive on the whole imaginary axis, so that `Z_N` has no
@@ -107,7 +107,8 @@ theorem besselI_neg (k : ℤ) (x : ℂ) : besselI (-k) x = besselI k x := by
     rw [besselI, besselI, bessel_neg, evalC_mul (pow_mem X_mem_entire n) (bessel_mem_entire _),
       evalC_X_pow, ← mul_assoc]
     congr 1
-    rw [_root_.zpow_neg, zpow_natCast, ← pow_mul, two_mul, pow_add, inv_mul_cancel_left₀ (pow_ne_zero _ hx')]
+    rw [_root_.zpow_neg, zpow_natCast, ← pow_mul, two_mul, pow_add,
+      inv_mul_cancel_left₀ (pow_ne_zero _ hx')]
   obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
   · exact key n
   · rw [neg_neg, key n]

@@ -38,6 +38,7 @@ import LGTLean.Examples.OneLink.HaarMoment
 import LGTLean.Examples.OneLink.HaarSource
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.IntegerExpansion
+import LGTLean.Examples.OneLink.KapteynZeros
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LatticeLimit
 import LGTLean.Examples.OneLink.LimitCoeff
