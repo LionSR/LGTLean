@@ -1,7 +1,7 @@
 # The amplification for compact QED without a cutoff
 
 **Status: proved**, with the gap as a hypothesis, in the form of the interface (`LGT.AreaLawInterface.Amplification`):
-`LGT.CompactQED.exists_amplification` (`LGTLean/Examples/CompactQEDAmplification.lean`). It follows from (Amp\*) of
+`LGT.LocalCutoff.exists_amplification` (`LGTLean/States/PlanarAmplification.lean`), for every planar Hamiltonian. It follows from (Amp\*) of
 `area_law_scan.md`, a statement about a unit vector and a family of local constraints, which is proved in
 `LGTLean/States/AmplificationPadding.lean`. It was the third of the statements listed in `area_law_2d.md` under "What is
 left". The rest of this note is the plan of the proof as it was made before, and says "to be proved" accordingly.
@@ -72,8 +72,8 @@ logarithms. `exists_positiveConstraints_onsite` holds for every `p ≥ 1`.
 
 The pieces have different scales and centres, and the assembly needs one vector: take heights above all
 `h^{n_i, c_i}`; the conclusion does not depend on them. The entropy of one site is bounded for this
-vector, uniformly in the heights (`LGT.CompactQED.exists_vertex_bounds`), and the assembly is in Lean
-(`LGT.CompactQED.exists_regionEntropy_le_of_scan`), with the bounds of the scan and the amplification as hypotheses.
+vector, uniformly in the heights (`LGT.LocalCutoff.exists_configEntropy_le_rpow`), and the assembly is in Lean
+(`LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`), with the bounds of the scan and the amplification as hypotheses.
 
 ## The hypothesis on `I`
 

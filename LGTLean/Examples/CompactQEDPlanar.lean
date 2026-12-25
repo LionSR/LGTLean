@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactQEDConstraints
+import LGTLean.Examples.CompactQEDLocalCutoff
 import LGTLean.Reduction.LocalHamiltonian
 
 /-!
@@ -186,9 +186,15 @@ theorem isPlanarHamiltonian_planarTerm {g : ℝ} (hg : g ≠ 0) {lam : ℝ} (hla
   edist_le := by
     have hmem {s : Finset (Link L)} {e : Link L} (he : e ∈ s) : linkPos e ∈ vertices s :=
       Finset.mem_image_of_mem (fun e : Link L ↦ rectangleSiteEquiv L L e.1) he
+    have key {X : Finset ↥(rectangularDomain L L)}
+        (h : IsAdmissibleSupport (rectangularDomain L L) 2 X) {y z : ↥(rectangularDomain L L)}
+        (hy : y ∈ X) (hz : z ∈ X) :
+        (planeDomainGraph (rectangularDomain L L)).edist y z ≤ (2 : ℕ) := by
+      obtain ⟨w, hw⟩ := h.2 y hy z hz
+      exact w.edist_le.trans (by exact_mod_cast hw)
     rintro (p | x) e he e' he'
-    · exact edist_le_of_mem_termSupport (Sum.inl p) _ (hmem he) _ (hmem he')
-    · exact edist_le_of_mem_termSupport (Sum.inr ⟨x, ⟨_, hmem he⟩⟩) _ (hmem he) _ (hmem he')
+    · exact key (isAdmissibleSupport_plaquette p) (hmem he) (hmem he')
+    · exact key (isAdmissibleSupport_star ⟨_, hmem he⟩) (hmem he) (hmem he')
   energy_nonneg _ _ := by positivity
   energy_vacuum _ := by simp
   growth_le _ l := le_of_eq (by
