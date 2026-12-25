@@ -123,3 +123,61 @@ preprint to other groups and graphs and formalizes them; it does not settle an o
 
 Not proved: a rate, convergence of the resolvents, matter fields, and `U(1)`, for which the modules on
 the group would have to be repeated on the torus.
+
+## The partitionings of `SU(2)`: wording and the statement to prove
+
+Read 2026-12-25 in the TeX sources. Nothing in this section is proved in Lean.
+
+**Wording.**
+
+* arXiv:2304.02322v2, `main.tex`, lines 1114-1115, on the operator `-v⁻¹ S` (`eq:Lsq`): "We observe
+  convergence towards the expected continuum value for all the eigenvalues we investigated and all the
+  partitionings." Lines 1234-1237: this holds "with sufficiently uniform partitionings". No condition is
+  given.
+* arXiv:2311.15926v1, `results_schwinger.tex`, line 58, two sites with fermions: "We observe convergence
+  in `1/N` for both, linear and RFCC partitionings".
+* arXiv:2503.03397v1, `partitionings.tex`, lines 119-121: the "low-lying spectrum" is "only exactly
+  recovered in the limit of infinitely fine meshes". `discussion.tex`, lines 34-43: the convergence rate is
+  "another open question", with the fits `N^(-2/3)` for the free spectrum and `N^(-0.88(6))`,
+  `N^(-1.00(11))` for the mass gap of one plaquette; "we do not have an analytic prediction of these rates".
+
+**The operator** is the piecewise linear finite element on the Delaunay tetrahedra with a lumped mass
+matrix. It is not a graph Laplacian with weights that depend on the distance, so theorems on those do not
+apply to it.
+
+**The shape condition.** Let `h` be the diameter and `a` the smallest altitude of a cell. The cells were
+computed numerically as facets of the convex hull:
+
+| Points | `N` | smallest `a/h` | largest `h²/a` | mean of `(h²/a)²` by volume |
+|---|---|---|---|---|
+| Volleyball | 544, 4160, 22064 | 0.40, 0.39, 0.38 | 1.7, 1.0, 0.6 | 1.68, 0.43, 0.14 |
+| Genz | 192, 1408, 11008 | 0.34, 0.24, 0.17 | 2.4, 2.1, 2.0 | 4.15, 2.64, 1.64 |
+| RSC | 201, 2000, 20010 | 0.017, 0.012, 0.0014 | 44, 27, 106 | 3.04, 0.55, 0.12 |
+| RFCC | 198, 2003, 19999 | 0.006, 0.009, 0.0009 | 122, 38, 186 | 3.33, 0.63, 0.14 |
+
+So the shape is not bounded for Genz, nor for RSC and RFCC, which have nearly flat cells; RSC are the
+points of the interacting study. For the Linear points four or more vertices of a facet lie on one sphere,
+the Delaunay triangulation is not unique, and some choices contain flat cells, where the gradient of the
+source is not defined. A theorem for bounded shape would cover Volleyball only.
+
+**Statement proposed** (one link, `H = -Δ + V`, `V ≥ 0` continuous). Let the points become dense in `S³`, let
+the facets of their convex hull be triangulated without flat cells, and let the mean of `(h²/a)²` by volume
+tend to zero. Then every min-max level of `v⁻¹ S + V` converges to that of `-Δ + V`.
+
+* Lower bound, on paper: no condition on the shape. `S` is the Dirichlet form of the interpolation on the
+  hull; the radial projection to the sphere distorts lengths by `1 + O(h²)`, since the facets are Delaunay;
+  and the lumped norm exceeds the norm by at most `h²` times the form.
+* Upper bound, on paper: the gradient of the interpolation of a `C²` function has an error `O(h²/a)` in a
+  cell, so the mean condition suffices.
+* Difference from the source: it uses exponential coordinates at one vertex of each cell, not chords. The
+  Gram matrices differ by `O(h⁴)`, which is small compared with `a²` only if `h²/a` is small in every
+  cell. In the nearly flat cells of Genz, RSC and RFCC it is not, and the matrix then depends on the choice
+  of the vertex; numerically the effect on the levels tends to zero.
+
+**A limit that is not the full theory.** The interacting study restricts the points to a cap,
+`Tr D_i ≥ 2 cos(π ε)`, with `ε` proportional to `g` (`partitionings.tex`, lines 197-209; `results.tex`,
+lines 282-284). At fixed `g` and `N → ∞` such points do not fill the group, so by the same argument the
+limit is the Hamiltonian on the cap with Neumann conditions, not the full one. The wave function is about
+`exp(-ρ²/g²)` at the angle `ρ`, so the difference should be far below the errors of the fits; it was
+estimated and not computed.
+
