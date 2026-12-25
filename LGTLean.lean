@@ -11,6 +11,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupGap
+import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactQEDAreaLaw
@@ -630,6 +631,7 @@ import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
@@ -935,7 +937,9 @@ import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
+import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
+import LGTLean.Net.ProductTerms.RegionLocalization
 import LGTLean.Net.ProductTerms.RestrictEntropy
 import LGTLean.Net.ProductTerms.RotationEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
@@ -1012,6 +1016,7 @@ import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.SiteContraction
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
@@ -1175,6 +1180,7 @@ import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HaarHolonomy
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.HardCoreMultiplet
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
@@ -1448,6 +1454,7 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SiteResolution
+import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
@@ -1533,6 +1540,7 @@ import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
+import LGTLean.States.PEPS.CellInformation
 import LGTLean.States.PEPS.CompactGroupCutoff
 import LGTLean.States.PEPS.CompactGroupCutoffGap
 import LGTLean.States.PEPS.CopyTensor
@@ -1572,7 +1580,10 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
+import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.LogHeightCutoff
+import LGTLean.States.PEPS.PatchSupply
+import LGTLean.States.PEPS.PolynomialApproximation
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates

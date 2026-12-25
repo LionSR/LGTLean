@@ -3334,8 +3334,9 @@ gauge-invariant PEPS in Lean. **The area law without a cutoff for every compact 
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
 `160 e N < g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
 depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/BoxEntropyBasis.lean`, the latter to be
-moved to QICLean). With matter
-see `docs/conjectures/area_law_matter.md`.
+moved to QICLean). With heavy
+commuting matter at strong coupling the gap and the area law are proved as well (`Examples/CompactGroupMatter.lean`); for
+light matter and fermions see `docs/conjectures/area_law_matter.md`.
 
 Outside the scope and the stages, at the request of the repository owner:
 
