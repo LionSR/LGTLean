@@ -1,6 +1,6 @@
 # PEPS of `SU(N)` at strong coupling from the expansion, in any dimension
 
-**Status, 2026-12-25: a proof on paper, by us and unrefereed. Steps 1 and, except for the heights, 2 of section 6 are in Lean; the claim itself is not.** The mechanism is not new, see "Literature".
+**Status, 2026-12-25: proved in Lean**, `LGTLean/Examples/CompactGroupExpansionPEPS.lean`, for any compact matrix group with a gap of the electric energy of a link, with `SU(N)` and the hypercubic lattices as corollaries, **except for the value of the constant `b`**. In Lean `b = A d` for `SU(N)`, with a number `A` that depends on `N` only and is not computed; the value `b = 4 e⁵ d (2N² + 1)⁴` below, and so the table, are an argument on paper, by us and unrefereed. The bond dimension in Lean is `1 + 2 (K/ε)^w`, with a factor 2 in front. The mechanism is not new, see "Literature".
 
 **Claim.** Let `N ≥ 2`, `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)` on a finite lattice with `K` links, whose plaquettes have four different links, with at most `d ≥ 2` plaquettes at a link. Put
 
@@ -100,15 +100,22 @@ The constants are not optimized. `(3d + 1)^n` for the number of links within `n`
 
 *A check by computer.* For 300 random systems of 8 polymers on a ring of 7 links, with one excited state for each link, the bound of Lemma 1 holds (the left side is at most 0.25 of the right side), and so does that of Lemma 2 where its hypothesis holds.
 
-## 6. A plan for Lean
+## 6. Lean
 
-| Step | Content | State |
-|---|---|---|
-| 1 | Lemma 2, for any finite family of finite sets | `ManyBody.sum_connected_prod_le` (`LGTLean/Net/PolymerSums.lean`) |
-| 1 | Lemma 1, in a commutative ring with a seminorm | `ManyBody.exists_mul_eq_truncated_sum` (`LGTLean/Net/PolymerTruncation.lean`) |
-| 2 | The coefficients `T^{(n)}` and (1), for any weak perturbation of a product vacuum | `LGT.ProductVacuum.dressingCoeff`, `LGT.ProductVacuum.IsWeakPerturbationIn.hasSum_dressingCoeff`, `excSiteNorm_dressingCoeff_le` (`LGTLean/Reduction/ProductVacuum/DressingOrders.lean`) |
-| 2 | (2), the excited links | `LGT.ProductVacuum.IsWeakPerturbationIn.exists_cover_of_dressingCoeff_ne_zero` |
-| 2 | (2), the total height | open; the general statement `LGT.ProductVacuum.IsWeakPerturbationIn.dressingCoeff_eq_zero` is to be applied to the height divided by 4 |
-| 3 | The network for a sum over disjoint labelled sets, `LGT.PEPS.gpeps`, on any finite lattice | open |
-| 4 | The count of the labels | open |
-| 5 | The limit without a cutoff, gauge invariance, `SU(N)`, the hypercubic lattice | open |
+| Step | Declaration |
+|---|---|
+| Lemma 2, for any finite family of finite sets | `ManyBody.sum_connected_prod_le` |
+| Lemma 1, in a commutative ring with a seminorm | `ManyBody.exists_mul_eq_truncated_sum` |
+| The coefficients `T^{(n)}` and (1) | `LGT.ProductVacuum.IsWeakPerturbationIn.hasSum_dressingCoeff`, `LGT.ProductVacuum.IsWeakPerturbationIn.excSiteNorm_dressingCoeff_le` |
+| (2), the excited links and the total height | `LGT.ProductVacuum.IsWeakPerturbationIn.exists_cover_of_dressingCoeff_ne_zero`, `LGT.YangMills.IsLinkBasis.sum_height_le_of_dressingCoeff_ne_zero` |
+| The error of the truncation | `LGT.ProductVacuum.norm_truncatedVacuum_sub_le` |
+| The truncated vector as a sum over disjoint clusters | `LGT.ProductVacuum.truncatedVacuum_eq` |
+| Its invariance | `LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum` |
+| The network, and the count of the labels | `LGT.PEPS.gpeps_eq_clusterSum`, `LGT.PEPS.exists_gpeps_eq_truncatedVacuum` |
+| The theorem without a cutoff | `LGT.YangMills.IsLinkBasis.exists_groundVector_network` |
+| `SU(N)`, and the hypercubic lattices | `LGT.YangMills.exists_groundVector_network_specialUnitary`, `LGT.YangMills.exists_groundVector_network_hypercubic` |
+
+Two differences from the text. In Lean the orders larger than `M` are put into one polymer for every set `I`, so that the family is finite and no limit `n₀ → ∞` is needed. The height is `⌈√(E²/C)⌉` instead of the degree of the polynomials, because a basis of eigenvectors of `E²` that is adapted to the degree is not in the library; the
+general theorem takes any height that a link variable raises by at most one, with `∑_k z^{f k} ≤ Z`, and then `b = 4 e d (Z/z)⁴`. With the degree, `z = 1/(2N² + 1)` and `Z = (1 - z)^{-2N²}`, this is the value on paper.
+
+*Open*: the explicit `A` for `SU(N)`, that is a basis adapted to the degree and the count of the polynomials; symmetric tensors in the sense of `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq` for this network, which is not stated as a corollary.

@@ -23,8 +23,8 @@ sites are the links and the vertices, and a link has infinitely many states.
   the links and the matter**. **The gap is a hypothesis.**
 * `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms`: the same for any terms that are close
   (`LGT.YangMills.MatterSites.IsCloseTerms`).
-* `LGT.YangMills.IsLinkBasis.exists_groundState_matter_hasGaussPEPS`: the first statement at strong coupling
-  and for heavy matter, `320 e N B < Δ₀`, **without a hypothesis on the gap**.
+* `LGT.YangMills.IsLinkBasis.exists_groundState_matter_hasGaussPEPS`: the first statement at strong
+  coupling and for heavy matter, `320 e N B < Δ₀`, **without a hypothesis on the gap**.
 
 The vertices on the upper and right edges of the square have fewer than two outgoing links. The
 states of the sites at a vertex are labelled in any way by numbers below `|s|³`, for `s` the states

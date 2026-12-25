@@ -130,6 +130,21 @@ theorem exists_isometry_configBasis (b : Module.Basis κ ℂ (Space D)) :
   rw [toL2_basis_eq_ketL2, embedL2_ketL2, h2, toL2_basis_eq_ketL2]
   rfl
 
+/-- **A gauge transformation at a vertex** on the configurations of the links, without the trivial
+factors of the vertices. -/
+theorem IsLinkBasis.vertexGaugeL2_isometry (hb : IsLinkBasis μ hD hU T b ev o c)
+    [μ.IsMulRightInvariant] {I : ℓ²((V → Unit) × (E → κ), ℂ) →ₗᵢ[ℂ] ConfigL2 E κ}
+    (hI : ∀ x, I (toL2 (pureBasis b V E) x) = toL2 (configBasis b V E) x) (w : V) (g : G)
+    (f : ℓ²((V → Unit) × (E → κ), ℂ)) :
+    vertexGaugeL2 b Λ w g (I f) = I (gaugeL2 b Λ (Pi.mulSingle w g) f) := by
+  classical
+  exact (denseRange_toL2 (pureBasis b V E)).induction_on
+    (p := fun f ↦ vertexGaugeL2 b Λ w g (I f) = I (gaugeL2 b Λ (Pi.mulSingle w g) f)) f
+    (isClosed_eq ((vertexGaugeL2 b Λ w g).continuous.comp I.continuous)
+      (I.continuous.comp (gaugeL2 b Λ (Pi.mulSingle w g)).continuous)) fun x ↦ by
+        rw [hI, hb.gaugeL2_toL2, hI]
+        exact extendL2_toL2 (hb.isL2Bounded_vertexGauge Λ w g) x
+
 /-- **The ground vector as a function of the configurations of the links.** If a ground vector is
 gauge invariant and has a gap `δ` on all states, then its image `I Ω` in `ℓ²(E → κ)` is normalized
 and gauge invariant with `H I Ω = E₀ I Ω` and this gap. -/
@@ -151,14 +166,7 @@ theorem IsLinkBasis.groundVector_of_gap (hb : IsLinkBasis μ hD hU T b ev o c)
   classical
   have hfix := mem_gaugeFixedL2.1 hinv
   refine ⟨(I.norm_map Ω).trans hΩ.norm_eq_one, fun w g ↦ ?_, fun k ↦ ?_, fun y ↦ ?_⟩
-  · have key : ∀ f, vertexGaugeL2 b Λ w g (I f) = I (gaugeL2 b Λ (Pi.mulSingle w g) f) := fun f ↦
-      (denseRange_toL2 (pureBasis b V E)).induction_on
-        (p := fun f ↦ vertexGaugeL2 b Λ w g (I f) = I (gaugeL2 b Λ (Pi.mulSingle w g) f)) f
-        (isClosed_eq ((vertexGaugeL2 b Λ w g).continuous.comp I.continuous)
-          (I.continuous.comp (gaugeL2 b Λ (Pi.mulSingle w g)).continuous)) fun x ↦ by
-            rw [hI, hb.gaugeL2_toL2, hI]
-            exact extendL2_toL2 (hb.isL2Bounded_vertexGauge Λ w g) x
-    rw [key, hfix]
+  · rw [hb.vertexGaugeL2_isometry hI, hfix]
   · -- the eigenvalue equation holds on the graph and is closed
     set S := ∑ p, hb.magneticOperator (β p) (plaq p).2.steps with hS
     have hev : ∀ (y : ConfigL2 E κ) (k : E → κ), y k = ⟪ketL2 k, y⟫_ℂ := fun y k ↦

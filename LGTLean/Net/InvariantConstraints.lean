@@ -264,23 +264,24 @@ theorem smul_one_sub_le_sum_add (hP : P.IsHermitian) (hP2 : P * P = P)
 /-! ### The projection onto the common range -/
 
 /-- **Commuting projections.** For commuting orthogonal projections `P v` there is an orthogonal
-projection `P`, their product, that commutes with everything that commutes with all `P v`, fixes the
-vectors that all `P v` fix, and satisfies `1 - P ≤ ∑_v (1 - P v)`. -/
+projection `P`, their product, that commutes with everything that commutes with all `P v`, projects
+onto the vectors that all `P v` fix, and satisfies `1 - P ≤ ∑_v (1 - P v)`. -/
 theorem exists_projection_of_commute {V : Type*} (s : Finset V) {Pv : V → Matrix n n ℂ}
     (hP : ∀ v, (Pv v).IsHermitian) (hP2 : ∀ v, Pv v * Pv v = Pv v)
     (hcomm : ∀ v w, Commute (Pv v) (Pv w)) :
     ∃ P : Matrix n n ℂ, P.IsHermitian ∧ P * P = P ∧
       (∀ A, (∀ v ∈ s, Commute A (Pv v)) → Commute A P) ∧
-      (∀ ω : n → ℂ, (∀ v ∈ s, Pv v *ᵥ ω = ω) → P *ᵥ ω = ω) ∧ 1 - P ≤ ∑ v ∈ s, (1 - Pv v) := by
+      (∀ ω : n → ℂ, (∀ v ∈ s, Pv v *ᵥ ω = ω) → P *ᵥ ω = ω) ∧ (∀ v ∈ s, Pv v * P = P) ∧
+      1 - P ≤ ∑ v ∈ s, (1 - Pv v) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
     exact ⟨1, isHermitian_one, Matrix.one_mul 1, fun A _ ↦ Commute.one_right A,
-      fun ω _ ↦ Matrix.one_mulVec ω, by simp⟩
+      fun ω _ ↦ Matrix.one_mulVec ω, by simp, by simp⟩
   | insert v s hv ih =>
-    obtain ⟨P, h1, h2, h3, h4, h5⟩ := ih
+    obtain ⟨P, h1, h2, h3, h4, h4', h5⟩ := ih
     have h6 : Commute (Pv v) P := h3 _ fun w _ ↦ hcomm v w
-    refine ⟨Pv v * P, ?_, ?_, fun A hA ↦ ?_, fun ω hω ↦ ?_, ?_⟩
+    refine ⟨Pv v * P, ?_, ?_, fun A hA ↦ ?_, fun ω hω ↦ ?_, fun w hw ↦ ?_, ?_⟩
     · rw [IsHermitian, conjTranspose_mul, h1.eq, (hP v).eq, h6.eq]
     · calc Pv v * P * (Pv v * P) = Pv v * (P * Pv v) * P := by simp only [Matrix.mul_assoc]
         _ = Pv v * (Pv v * P) * P := by rw [h6.eq]
@@ -290,6 +291,10 @@ theorem exists_projection_of_commute {V : Type*} (s : Finset V) {Pv : V → Matr
         (h3 A fun w hw ↦ hA w (Finset.mem_insert_of_mem hw))
     · rw [← Matrix.mulVec_mulVec, h4 ω fun w hw ↦ hω w (Finset.mem_insert_of_mem hw),
         hω v (Finset.mem_insert_self v s)]
+    · rw [← Matrix.mul_assoc]
+      rcases Finset.mem_insert.1 hw with rfl | hw
+      · rw [hP2]
+      · rw [(hcomm w v).eq, Matrix.mul_assoc, h4' w hw]
     · rw [Finset.sum_insert hv]
       -- `1 - P_v P = (1 - P) + P (1 - P_v) P`
       have h7 : ((1 - Pv v)).PosSemidef := by
