@@ -10,7 +10,7 @@ import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
-# The entropy of a state of integer fluxes from its approximation with a cutoff
+# Entropy and mutual information of a state of integer fluxes from its approximation with a cutoff
 
 Let `Ω` be a unit vector of `ℓ²` of the integer fluxes of finitely many links. Give every link a
 height `M_e`, and let `Φ` be a unit vector supported on the fluxes `|l_e| ≤ M_e` with
@@ -26,6 +26,12 @@ the tails of the links of `B`: if the weight of `Ω` on `|l_e| > M_e + j` for so
 the number of the other links or on their heights. The entropy of a density operator on an
 infinite-dimensional space is not defined in this library; the statement is about all restrictions.
 
+The same holds, with `1000` in place of `500`, for the **mutual information** `I(B : J)` of `B` with
+any set `J` of links disjoint from `B`
+(`LGT.CompactQED.abs_regionMutualInformation_heightState_sub_le`): the continuity bound of the
+mutual information (`ManyBody.abs_regionMutualInformation_sub_le_of_traceDistance`) also contains
+the dimension of the space of `B` only.
+
 *Proof.* The continuity bound of the entropy (`Entropy.abs_vonNeumannEntropy_sub_le_sqrt`) contains
 the dimension of the space of `B` only. So the heights of the links outside `B` can first be raised
 from `M_e` to `M'_e` at the cost of one step. Then the heights in `B` are raised one by one, from
@@ -39,7 +45,8 @@ and the logarithm of the dimension increases linearly, so that the errors have a
   (`LGT.CompactQED.exists_abs_regionEntropy_heightState_sub_le`): the error is a power of `1 / L`.
 * The heights `⌈log (n + d(e, c))⌉` on the `L × L` square lattice
   (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`): for a set `B` of links at distance
-  at most `n` from `c`, **the error is at most `n^{-s}`, with constants that do not depend on `L`**.
+  at most `n` from `c`, **the error is at most `n^{-s}`, with constants that do not depend on `L`**,
+  for the entropy of `B` and for `I(B : J)` with every `J`; the exponent `s` is arbitrary.
 
 In the second case the error is small because the heights near `c` grow with `n`. For heights that
 do not grow with the region the argument gives nothing: arXiv:2203.16012 (`TEXT_main.tex`, line 103)
@@ -52,6 +59,8 @@ The statements are the library's own. The first part mentions no gauge theory.
 
 * `LGT.CompactQED.regionEntropy_extend` — more fluxes with amplitude zero do not change the entropy.
 * `LGT.CompactQED.abs_regionEntropy_heightState_sub_le` — **the transfer of the entropy**.
+* `LGT.CompactQED.abs_regionMutualInformation_heightState_sub_le` — the same for the mutual
+  information of `B` with any other set of links; only the links of `B` enter the bound.
 * `LGT.CompactQED.exists_abs_regionEntropy_heightState_sub_le`,
   `LGT.CompactQED.exists_abs_regionEntropy_heightState_sub_le_penalized` — one height for all links,
   on the states without static charges, or on all fluxes with a penalty for charges.
@@ -195,40 +204,51 @@ theorem regionEntropy_extend {M M' : E → ℕ} (hM : ∀ e, M e ≤ M' e) (B : 
     (regionState_isHermitian B v)]
   exact vonNeumannEntropy_congr h1 _ _
 
-/-- **Continuity of the entropy between two choices of heights.** Only the heights of the links in
-`B` enter the bound. -/
-theorem abs_regionEntropy_sub_le_of_heights {M M' : E → ℕ} (hM : ∀ e, M e ≤ M' e) (B : Finset E)
-    {u : EuclideanSpace ℂ (HeightConfig M)} {w : EuclideanSpace ℂ (HeightConfig M')}
-    (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) {d D : ℝ}
-    (hd : ‖boxIncl (heightEmb M) u - boxIncl (heightEmb M') w‖ ≤ d)
-    (hD : ∑ e ∈ B, Real.log (2 * M' e + 1) ≤ D) :
-    |regionEntropy w B - regionEntropy u B| ≤ 4 * √d * (1 + D) := by
-  have hu' : ‖extend M' u‖ = 1 := by
-    rw [← (boxIncl (heightEmb M')).norm_map, boxIncl_extend hM, LinearIsometry.norm_map, hu]
-  have h1 := abs_regionEntropy_sub_le_sqrt_traceDistance _ w (extend M' u) hw hu' B
-  rw [regionEntropy_extend hM] at h1
-  have h2 : ‖w - extend M' u‖ ≤ d := by
-    rw [← (boxIncl (heightEmb M')).norm_map, map_sub, boxIncl_extend hM, norm_sub_rev]
-    exact hd
+omit [Fintype E] in
+/-- The logarithm of the dimension of the space of `B`. -/
+theorem log_exp_mul_card_eq (M : E → ℕ) (B : Finset E) :
+    Real.log (Real.exp 1 * Fintype.card (RegionConfig
+      (fun e ↦ (Finset.Icc (-(M e : ℤ)) (M e) : Finset ℤ)) B)) =
+        1 + ∑ e ∈ B, Real.log (2 * M e + 1) := by
   have hcard : (Fintype.card (RegionConfig
-      (fun e ↦ (Finset.Icc (-(M' e : ℤ)) (M' e) : Finset ℤ)) B) : ℝ) =
-        ∏ e ∈ B, (2 * (M' e : ℝ) + 1) := by
-    rw [Fintype.card_pi, ← Finset.prod_coe_sort B fun e ↦ (2 * (M' e : ℝ) + 1)]
+      (fun e ↦ (Finset.Icc (-(M e : ℤ)) (M e) : Finset ℤ)) B) : ℝ) =
+        ∏ e ∈ B, (2 * (M e : ℝ) + 1) := by
+    rw [Fintype.card_pi, ← Finset.prod_coe_sort B fun e ↦ (2 * (M e : ℝ) + 1)]
     push_cast
     refine Finset.prod_congr rfl fun e _ ↦ ?_
-    have h3 : Fintype.card (Finset.Icc (-(M' e : ℤ)) (M' e) : Finset ℤ) = 2 * M' e + 1 := by
+    have h3 : Fintype.card (Finset.Icc (-(M e : ℤ)) (M e) : Finset ℤ) = 2 * M e + 1 := by
       rw [Fintype.card_coe, Int.card_Icc]
       omega
     rw [h3]
     push_cast
     rfl
-  have hlog : Real.log (Real.exp 1 * Fintype.card (RegionConfig
-      (fun e ↦ (Finset.Icc (-(M' e : ℤ)) (M' e) : Finset ℤ)) B)) =
-        1 + ∑ e ∈ B, Real.log (2 * M' e + 1) := by
-    have hpos : ∀ e, (0 : ℝ) < 2 * M' e + 1 := fun e ↦ by positivity
-    rw [hcard, Real.log_mul (Real.exp_ne_zero 1) (Finset.prod_pos fun e _ ↦ hpos e).ne',
-      Real.log_exp, Real.log_prod fun e _ ↦ (hpos e).ne']
-  rw [hlog] at h1
+  have hpos : ∀ e, (0 : ℝ) < 2 * M e + 1 := fun e ↦ by positivity
+  rw [hcard, Real.log_mul (Real.exp_ne_zero 1) (Finset.prod_pos fun e _ ↦ hpos e).ne',
+    Real.log_exp, Real.log_prod fun e _ ↦ (hpos e).ne']
+
+/-- A quantity that does not change with fluxes of amplitude zero, and with a continuity bound
+`κ √d log (e dim B)` in the trace distance `d`, has such a bound between two choices of heights. -/
+private theorem abs_sub_le_of_heights {F : ∀ M : E → ℕ, EuclideanSpace ℂ (HeightConfig M) → ℝ}
+    {κ : ℝ} (hκ : 0 ≤ κ) {B : Finset E}
+    (hext : ∀ {M M' : E → ℕ}, (∀ e, M e ≤ M' e) → ∀ v, F M' (extend M' v) = F M v)
+    (hF : ∀ {M : E → ℕ} {ψ φ : EuclideanSpace ℂ (HeightConfig M)}, ‖ψ‖ = 1 → ‖φ‖ = 1 →
+      |F M ψ - F M φ| ≤ κ * √(Matrix.traceDistance
+        (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)))
+        (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))) *
+          Real.log (Real.exp 1 * Fintype.card (RegionConfig
+            (fun e ↦ (Finset.Icc (-(M e : ℤ)) (M e) : Finset ℤ)) B)))
+    {M M' : E → ℕ} (hM : ∀ e, M e ≤ M' e) {u : EuclideanSpace ℂ (HeightConfig M)}
+    {w : EuclideanSpace ℂ (HeightConfig M')} (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) {d D : ℝ}
+    (hd : ‖boxIncl (heightEmb M) u - boxIncl (heightEmb M') w‖ ≤ d)
+    (hD : ∑ e ∈ B, Real.log (2 * M' e + 1) ≤ D) :
+    |F M' w - F M u| ≤ κ * √d * (1 + D) := by
+  have hu' : ‖extend M' u‖ = 1 := by
+    rw [← (boxIncl (heightEmb M')).norm_map, boxIncl_extend hM, LinearIsometry.norm_map, hu]
+  have h1 := hF hw hu'
+  rw [hext hM, log_exp_mul_card_eq] at h1
+  have h2 : ‖w - extend M' u‖ ≤ d := by
+    rw [← (boxIncl (heightEmb M')).norm_map, map_sub, boxIncl_extend hM, norm_sub_rev]
+    exact hd
   refine h1.trans ?_
   have h4 : 0 ≤ ∑ e ∈ B, Real.log (2 * (M' e : ℝ) + 1) := Finset.sum_nonneg fun e _ ↦
     Real.log_nonneg (by linarith [(Nat.cast_nonneg (M' e) : (0 : ℝ) ≤ _)])
@@ -343,21 +363,21 @@ theorem norm_cut_compl_le_norm_sub (Ω : ℓ²(E → ℤ, ℂ)) {M : E → ℕ}
   rw [h1]
   exact norm_cut_apply_le _ _
 
-/-- **The transfer of the entropy.** Let `Ω` be a unit vector of `ℓ²` of the integer fluxes, `Φ` a
-unit vector on the fluxes `|l_e| ≤ M_e` with `‖Ω - Φ‖ ≤ δ`, and `B` a set of links. Let the weight
-of `Ω` outside `|l_e| ≤ M_e` be at most `1/4`, and its weight on the configurations with
-`|l_e| > M_e + j` for some `e ∈ B` at most `((δ / 2) exp (-j / 4))²`, for every `j`. For all heights
-`M' ≥ M` the entropy on `B` of the normalized restriction of `Ω` to `|l_e| ≤ M'_e` differs from that
-of `Φ` by at most `500 √δ (1 + ∑_{e ∈ B} log (2 M_e + 3))`. Neither the heights `M'` nor the links
-outside `B` enter the bound. -/
-theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 1) {M : E → ℕ}
+/-- **The transfer for a quantity with a continuity bound**: the summation over the heights. -/
+private theorem abs_heightState_sub_le
+    {F : ∀ M : E → ℕ, EuclideanSpace ℂ (HeightConfig M) → ℝ} {κ : ℝ} (hκ : 0 ≤ κ) {B : Finset E}
+    (hF : ∀ {M M' : E → ℕ}, (∀ e, M e ≤ M' e) → ∀ {u : EuclideanSpace ℂ (HeightConfig M)}
+      {w : EuclideanSpace ℂ (HeightConfig M')}, ‖u‖ = 1 → ‖w‖ = 1 → ∀ {d D : ℝ},
+        ‖boxIncl (heightEmb M) u - boxIncl (heightEmb M') w‖ ≤ d →
+          ∑ e ∈ B, Real.log (2 * M' e + 1) ≤ D → |F M' w - F M u| ≤ κ * √d * (1 + D))
+    {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 1) {M : E → ℕ}
     {Φ : EuclideanSpace ℂ (HeightConfig M)} (hΦ : ‖Φ‖ = 1) {δ : ℝ}
     (hd : ‖Ω - boxIncl (heightEmb M) Φ‖ ≤ δ)
-    (hhalf : ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2) (B : Finset E)
+    (hhalf : ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2)
     (htail : ∀ j : ℕ, ‖cut {l : E → ℤ | ∃ e ∈ B, ((M e + j : ℕ) : ℤ) < |l e|} Ω‖ ≤
       δ / 2 * Real.exp (-(j / 4 : ℝ))) {M' : E → ℕ} (hM' : ∀ e, M e ≤ M' e) :
-    |regionEntropy (heightState Ω M') B - regionEntropy Φ B| ≤
-      500 * √δ * (1 + ∑ e ∈ B, Real.log (2 * M e + 3)) := by
+    |F M' (heightState Ω M') - F M Φ| ≤
+      125 * κ * √δ * (1 + ∑ e ∈ B, Real.log (2 * M e + 3)) := by
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans hd
   -- the weight outside the first box is at most `δ`
   have hcut : ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ δ :=
@@ -396,8 +416,8 @@ theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ :
   have hbA : b ≤ A := by linarith
   set s : ℝ := √δ with hs
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-  have h2 : 4 * √2 ≤ 6 := by nlinarith [Real.sq_sqrt (zero_le_two (α := ℝ)), Real.sqrt_nonneg 2]
-  have h3' : 4 * √3 ≤ 7 := by
+  have h2 : √2 ≤ 3 / 2 := by nlinarith [Real.sq_sqrt (zero_le_two (α := ℝ)), Real.sqrt_nonneg 2]
+  have h3' : √3 ≤ 7 / 4 := by
     nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num), Real.sqrt_nonneg 3]
   -- the logarithms of the dimensions of `B`
   have hlog : ∀ i : ℕ, ∑ e ∈ B, Real.log (2 * N (i + 1) e + 1) ≤ D + b * i := fun i ↦ by
@@ -414,8 +434,8 @@ theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ :
     have h5 : (N 0 e : ℝ) ≤ M e := by exact_mod_cast hNB 0 e he
     linarith
   -- one step
-  have hstep : ∀ i : ℕ, |regionEntropy (heightState Ω (N (i + 1))) B -
-      regionEntropy (heightState Ω (N i)) B| ≤ 6 * s * ((8 / 9) ^ i * (A + b * i)) := fun i ↦ by
+  have hstep : ∀ i : ℕ, |F (N (i + 1)) (heightState Ω (N (i + 1))) -
+      F (N i) (heightState Ω (N i))| ≤ 3 / 2 * κ * s * ((8 / 9) ^ i * (A + b * i)) := fun i ↦ by
     have hsub : cut (Set.range (heightEmb (N i)))ᶜ (cut (Set.range (heightEmb (N (i + 1)))) Ω) =
         cut (Set.range (heightEmb (N i)))ᶜ (cut (Set.range (heightEmb (N (i + 1))))
           (cut {l : E → ℤ | ∃ e ∈ B, ((M e + i : ℕ) : ℤ) < |l e|} Ω)) := by
@@ -448,20 +468,19 @@ theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ :
         (cut (Set.range (heightEmb (N (i + 1)))) v)
       have h4 := (norm_cut_apply_le (Set.range (heightEmb (N (i + 1)))) v).trans (htail i)
       linarith
-    refine (abs_regionEntropy_sub_le_of_heights (hNN i) B (hunit i) (hunit (i + 1)) hdist
-      (hlog i)).trans ?_
+    refine (hF (hNN i) (hunit i) (hunit (i + 1)) hdist (hlog i)).trans ?_
     have h5 : √(2 * δ * Real.exp (-(i / 4 : ℝ))) ≤ √2 * s * (8 / 9) ^ i := by
       rw [Real.sqrt_mul (by positivity), Real.sqrt_mul zero_le_two]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       rw [← Real.exp_half, show -(i / 4 : ℝ) / 2 = -(i / 8 : ℝ) by ring]
       exact exp_neg_div_eight_le i
-    calc 4 * √(2 * δ * Real.exp (-(i / 4 : ℝ))) * (1 + (D + b * i))
-        ≤ 4 * (√2 * s * (8 / 9) ^ i) * (1 + (D + b * i)) := by gcongr
-      _ = 4 * √2 * (s * ((8 / 9) ^ i * (A + b * i))) := by rw [hA]; ring
-      _ ≤ 6 * (s * ((8 / 9) ^ i * (A + b * i))) := by gcongr
+    calc κ * √(2 * δ * Real.exp (-(i / 4 : ℝ))) * (1 + (D + b * i))
+        ≤ κ * (√2 * s * (8 / 9) ^ i) * (1 + (D + b * i)) := by gcongr
+      _ = √2 * (κ * s * ((8 / 9) ^ i * (A + b * i))) := by rw [hA]; ring
+      _ ≤ 3 / 2 * (κ * s * ((8 / 9) ^ i * (A + b * i))) := by gcongr
       _ = _ := by ring
   -- the first step
-  have h0 : |regionEntropy (heightState Ω (N 0)) B - regionEntropy Φ B| ≤ 7 * s * A := by
+  have h0 : |F (N 0) (heightState Ω (N 0)) - F M Φ| ≤ 7 / 4 * κ * s * A := by
     have hdist : ‖boxIncl (heightEmb M) Φ -
         boxIncl (heightEmb (N 0)) (heightState Ω (N 0))‖ ≤ 3 * δ := by
       have h3 := norm_sub_le_norm_sub_add_norm_sub (boxIncl (heightEmb M) Φ) Ω
@@ -469,21 +488,22 @@ theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ :
       rw [norm_sub_rev _ Ω] at h3
       have h5 := norm_sub_boxIncl_heightState_le hΩ (hNhalf 0)
       linarith [hNδ 0]
-    refine (abs_regionEntropy_sub_le_of_heights (hMN 0) B hΦ (hunit 0) hdist hlog0).trans ?_
-    calc 4 * √(3 * δ) * (1 + D) = 4 * √3 * (s * A) := by
+    refine (hF (hMN 0) hΦ (hunit 0) hdist hlog0).trans ?_
+    calc κ * √(3 * δ) * (1 + D) = √3 * (κ * s * A) := by
           rw [Real.sqrt_mul (by norm_num), hA]; ring
-      _ ≤ 7 * (s * A) := by gcongr
+      _ ≤ 7 / 4 * (κ * s * A) := by gcongr
       _ = _ := by ring
   -- the sum of the steps
-  have hsum : ∀ j : ℕ, |regionEntropy (heightState Ω (N j)) B - regionEntropy Φ B| ≤
-      s * (7 * A + 6 * (9 * A + 72 * b - (8 / 9) ^ j * (9 * (A + b * j) + 72 * b))) := fun j ↦ by
+  have hsum : ∀ j : ℕ, |F (N j) (heightState Ω (N j)) - F M Φ| ≤
+      κ * s * (7 / 4 * A +
+        3 / 2 * (9 * A + 72 * b - (8 / 9) ^ j * (9 * (A + b * j) + 72 * b))) := fun j ↦ by
     induction j with
     | zero =>
       refine h0.trans_eq ?_
       push_cast
       ring
     | succ i ih =>
-      refine (abs_sub_le _ (regionEntropy (heightState Ω (N i)) B) _).trans
+      refine (abs_sub_le _ (F (N i) (heightState Ω (N i))) _).trans
         ((add_le_add (hstep i) ih).trans_eq ?_)
       push_cast
       ring
@@ -501,8 +521,51 @@ theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ :
   refine h7.trans ?_
   have h8 : 0 ≤ (8 / 9 : ℝ) ^ (∑ e, M' e) * (9 * (A + b * (∑ e, M' e : ℕ)) + 72 * b) := by
     positivity
-  calc _ ≤ s * (500 * A) := by gcongr; linarith
+  calc _ ≤ κ * s * (125 * A) := by gcongr; linarith
     _ = _ := by ring
+
+/-- **The transfer of the entropy.** Let `Ω` be a unit vector of `ℓ²` of the integer fluxes, `Φ` a
+unit vector on the fluxes `|l_e| ≤ M_e` with `‖Ω - Φ‖ ≤ δ`, and `B` a set of links. Let the weight
+of `Ω` outside `|l_e| ≤ M_e` be at most `1/4`, and its weight on the configurations with
+`|l_e| > M_e + j` for some `e ∈ B` at most `((δ / 2) exp (-j / 4))²`, for every `j`. For all heights
+`M' ≥ M` the entropy on `B` of the normalized restriction of `Ω` to `|l_e| ≤ M'_e` differs from that
+of `Φ` by at most `500 √δ (1 + ∑_{e ∈ B} log (2 M_e + 3))`. Neither the heights `M'` nor the links
+outside `B` enter the bound. -/
+theorem abs_regionEntropy_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 1) {M : E → ℕ}
+    {Φ : EuclideanSpace ℂ (HeightConfig M)} (hΦ : ‖Φ‖ = 1) {δ : ℝ}
+    (hd : ‖Ω - boxIncl (heightEmb M) Φ‖ ≤ δ)
+    (hhalf : ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2) (B : Finset E)
+    (htail : ∀ j : ℕ, ‖cut {l : E → ℤ | ∃ e ∈ B, ((M e + j : ℕ) : ℤ) < |l e|} Ω‖ ≤
+      δ / 2 * Real.exp (-(j / 4 : ℝ))) {M' : E → ℕ} (hM' : ∀ e, M e ≤ M' e) :
+    |regionEntropy (heightState Ω M') B - regionEntropy Φ B| ≤
+      500 * √δ * (1 + ∑ e ∈ B, Real.log (2 * M e + 3)) := by
+  refine (abs_heightState_sub_le (F := fun _ ψ ↦ regionEntropy ψ B) (κ := 4) (by norm_num)
+    (abs_sub_le_of_heights (F := fun _ ψ ↦ regionEntropy ψ B) (by norm_num)
+      (fun hM v ↦ regionEntropy_extend hM B v) fun hψ hφ ↦
+        abs_regionEntropy_sub_le_sqrt_traceDistance _ _ _ hψ hφ B)
+    hΩ hΦ hd hhalf htail hM').trans_eq ?_
+  norm_num
+
+/-- **The transfer of the mutual information.** In the situation of
+`LGT.CompactQED.abs_regionEntropy_heightState_sub_le`, let `J` be a set of links disjoint from `B`.
+The mutual information `I(B : J)` of the normalized restriction of `Ω` to `|l_e| ≤ M'_e` differs
+from that of `Φ` by at most `1000 √δ (1 + ∑_{e ∈ B} log (2 M_e + 3))`, for all heights `M' ≥ M`. The
+number of links in `J`, their heights and the tails of `Ω` on them do not enter the bound. -/
+theorem abs_regionMutualInformation_heightState_sub_le {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 1)
+    {M : E → ℕ} {Φ : EuclideanSpace ℂ (HeightConfig M)} (hΦ : ‖Φ‖ = 1) {δ : ℝ}
+    (hd : ‖Ω - boxIncl (heightEmb M) Φ‖ ≤ δ)
+    (hhalf : ‖cut (Set.range (heightEmb M))ᶜ Ω‖ ≤ 1 / 2) {B J : Finset E} (hBJ : Disjoint B J)
+    (htail : ∀ j : ℕ, ‖cut {l : E → ℤ | ∃ e ∈ B, ((M e + j : ℕ) : ℤ) < |l e|} Ω‖ ≤
+      δ / 2 * Real.exp (-(j / 4 : ℝ))) {M' : E → ℕ} (hM' : ∀ e, M e ≤ M' e) :
+    |regionMutualInformation (heightState Ω M') B J - regionMutualInformation Φ B J| ≤
+      1000 * √δ * (1 + ∑ e ∈ B, Real.log (2 * M e + 3)) := by
+  refine (abs_heightState_sub_le (F := fun _ ψ ↦ regionMutualInformation ψ B J) (κ := 8)
+    (by norm_num) (abs_sub_le_of_heights (F := fun _ ψ ↦ regionMutualInformation ψ B J)
+      (by norm_num) (fun hM v ↦ by
+        simp only [regionMutualInformation, regionEntropy_extend hM]) fun hψ hφ ↦
+        abs_regionMutualInformation_sub_le_of_traceDistance _ hψ hφ hBJ)
+    hΩ hΦ hd hhalf htail hM').trans_eq ?_
+  norm_num
 
 /-! ### Compact QED -/
 
@@ -689,7 +752,9 @@ set `B` of links at distance at most `n` from `c`, and for all heights `M' ≥ M
 of the normalized restriction of `Ω` to `|l_e| ≤ M'_e` differs from the entropy on `B` of `Φ` by at
 most `n^{-s}`.
 
-The heights `M'` are arbitrary, for example all equal to a large number. -/
+The same holds for the mutual information `I(B : J)`, `J` any set of links disjoint from `B`, of any
+size and at any distance. The heights `M'` are arbitrary, for example all equal to a large
+number. -/
 theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ)
     (s : ℕ) :
     ∃ (lam : ℝ) (k n₀ : ℕ), 0 ≤ lam ∧ ∀ n : ℕ, n₀ ≤ n →
@@ -709,18 +774,21 @@ theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ :
           ∀ B : Finset (Link L),
             (∀ e ∈ B, |((e.1.1 : ℕ) : ℤ) - c.1| ≤ n ∧ |((e.1.2 : ℕ) : ℤ) - c.2| ≤ n) →
             ∀ M' : Link L → ℕ, (∀ e, logHeight n c e ≤ M' e) →
-              |regionEntropy (heightState Ω M') B - regionEntropy Φ B| ≤ ((n : ℝ) ^ s)⁻¹ := by
+              |regionEntropy (heightState Ω M') B - regionEntropy Φ B| ≤ ((n : ℝ) ^ s)⁻¹ ∧
+              ∀ J : Finset (Link L), Disjoint B J →
+                |regionMutualInformation (heightState Ω M') B J - regionMutualInformation Φ B J| ≤
+                  ((n : ℝ) ^ s)⁻¹ := by
   -- the distance `n^{-2 (s + 4)}`
   set σ : ℕ := 2 * (s + 4) with hσ
   obtain ⟨lam, k, n₁, hlam, H⟩ := exists_isGapped_boxMatrix_logHeight hg hΔ σ
   obtain ⟨M₀, hM₀⟩ := exists_norm_cut_flux_le hg ((σ + 3 : ℕ) : ℝ) two_pos
   obtain ⟨n₂, hn₂⟩ := exists_nat_ge (Real.exp M₀)
-  refine ⟨lam, k, max (max n₁ n₂) 63500, hlam, fun n hn L Ω E₀ hsec c ↦ ?_⟩
+  refine ⟨lam, k, max (max n₁ n₂) 127000, hlam, fun n hn L Ω E₀ hsec c ↦ ?_⟩
   have hn1 : n₁ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
   have hn2 : n₂ ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
-  have hn3 : 63500 ≤ n := (le_max_right _ _).trans hn
+  have hn3 : 127000 ≤ n := (le_max_right _ _).trans hn
   obtain ⟨E, Φ, hΦ, hgap, hspan, hd⟩ := H n hn1 L Ω E₀ hsec c
-  have hN : (63500 : ℝ) ≤ n := by exact_mod_cast hn3
+  have hN : (127000 : ℝ) ≤ n := by exact_mod_cast hn3
   have hN1 : (1 : ℝ) ≤ n := by linarith
   have hN0 : (0 : ℝ) < n := by linarith
   have hexp : Real.exp M₀ ≤ n := hn₂.trans (by exact_mod_cast hn2)
@@ -810,19 +878,27 @@ theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ :
       _ = _ := by ring
   have hsqrt : √δ = ((n : ℝ) ^ (s + 4))⁻¹ := by
     rw [hδ, Real.sqrt_inv, hσ, mul_comm, pow_mul, Real.sqrt_sq (by positivity)]
-  refine (abs_regionEntropy_heightState_sub_le hsec.norm_eq_one hΦ hd
-    (((norm_cut_compl_le_norm_sub Ω Φ).trans hd).trans hδhalf) B htail hM').trans ?_
-  rw [hsqrt]
-  calc _ ≤ 500 * ((n : ℝ) ^ (s + 4))⁻¹ * (127 * (n : ℝ) ^ 3) := by gcongr
-    _ = 63500 / n * ((n : ℝ) ^ s)⁻¹ := by
-      rw [pow_add]
-      field_simp
-      ring
-    _ ≤ 1 * ((n : ℝ) ^ s)⁻¹ := by
-      gcongr
-      rw [div_le_one hN0]
-      exact hN
-    _ = _ := one_mul _
+  have hhalf := ((norm_cut_compl_le_norm_sub Ω Φ).trans hd).trans hδhalf
+  have hfin {C : ℝ} (hC0 : 0 ≤ C) (hC : C ≤ 1000) :
+      C * √δ * (1 + ∑ e ∈ B, Real.log (2 * logHeight n c e + 3)) ≤ ((n : ℝ) ^ s)⁻¹ := by
+    rw [hsqrt]
+    have h0 : 0 ≤ 1 + ∑ e ∈ B, Real.log (2 * (logHeight n c e : ℝ) + 3) :=
+      add_nonneg zero_le_one (Finset.sum_nonneg fun e _ ↦
+        Real.log_nonneg (by linarith [(Nat.cast_nonneg (logHeight n c e) : (0 : ℝ) ≤ _)]))
+    calc _ ≤ 1000 * ((n : ℝ) ^ (s + 4))⁻¹ * (127 * (n : ℝ) ^ 3) := by gcongr
+      _ = 127000 / n * ((n : ℝ) ^ s)⁻¹ := by
+        rw [pow_add]
+        field_simp
+        ring
+      _ ≤ 1 * ((n : ℝ) ^ s)⁻¹ := by
+        gcongr
+        rw [div_le_one hN0]
+        exact hN
+      _ = _ := one_mul _
+  exact ⟨(abs_regionEntropy_heightState_sub_le hsec.norm_eq_one hΦ hd hhalf B htail hM').trans
+      (hfin (by norm_num) (by norm_num)),
+    fun J hBJ ↦ (abs_regionMutualInformation_heightState_sub_le hsec.norm_eq_one hΦ hd hhalf hBJ
+      htail hM').trans (hfin (by norm_num) le_rfl)⟩
 
 end CompactQED
 
