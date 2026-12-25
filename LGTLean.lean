@@ -16,6 +16,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
 import LGTLean.Examples.OneLink.ChargeSlope
 import LGTLean.Examples.OneLink.ChargeWeight
@@ -38,6 +39,9 @@ import LGTLean.Examples.OneLink.HaarSource
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LimitCoeff
+import LGTLean.Examples.OneLink.MeanFieldParam
+import LGTLean.Examples.OneLink.MeanFieldSaddle
+import LGTLean.Examples.OneLink.MeanFieldSolve
 import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SmallCoupling
