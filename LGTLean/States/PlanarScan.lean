@@ -9,11 +9,13 @@ import LGTLean.States.ScanTail
 /-!
 # The two bounds of the scan for a planar Hamiltonian without a cutoff
 
-Let `Ω` be a normalized ground state, with a gap `Δ` on all states, of a planar Hamiltonian
-(`LGT.LocalCutoff.IsPlanarHamiltonian`) with links in a finite connected region `Λ`. **The
+Let `Ω` be a ground state of a planar Hamiltonian (`LGT.LocalCutoff.IsPlanarHamiltonian`) with links
+in a finite connected region `Λ`, invariant under a local symmetry, with a gap `Δ` on the invariant
+functions and with exponential tails of the heights (`LGT.LocalCutoff.IsPlanarGroundState`). **The
 normalized restriction of `Ω` to every large box satisfies the two bounds of the scan**, for every
 set of sites (`LGT.LocalCutoff.exists_roughScanBound`, `LGT.LocalCutoff.exists_sharpScanBound`). The
-thresholds depend on the bounds of the Hamiltonian and on `Δ` only.
+thresholds depend on the bounds of the Hamiltonian, on the threshold `m` of the tails and on `Δ`
+only.
 
 *Proof.* Let `T` be a region at the scale `n`, `c` a site in `T`, and `L` the extension of `Λ`.
 
@@ -139,8 +141,9 @@ theorem abs_sub_le_of_traceDistance {V : Type} [Fintype V] [DecidableEq V] {q : 
     linarith
 
 /-- **The vector of the scan at the scale `n`.** For all bounds `D` and every `Δ > 0` there are
-`γ > 0`, `B₀`, `b` and `N` with the following property. Let `Ω` be a normalized ground state with a
-gap `Δ` on all states of a planar Hamiltonian with the bounds `D`, on links in any finite connected
+`γ > 0`, `B₀`, `b` and `N` with the following property. Let `Ω` be a ground state as in
+`LGT.LocalCutoff.IsPlanarGroundState`, invariant and with a gap `Δ` on the invariant functions, of a
+planar Hamiltonian with the bounds `D`, on links in any finite connected
 region `Λ` of extension `L`, and let `N ≤ n < (L + 1)²`. Let `A` be a set of sites and `T` a set of
 points of diameter at most `n` that contains a site of `A`, with a collar of width `L' ≤ n` as in
 the input of the scan. Then there is a unit vector `Ψ₀`, on sites with finitely many states, such
@@ -154,14 +157,15 @@ that
 
 `Ψ₀` is the ground state of the truncated constraints of the Hamiltonian with the heights cut off at
 `⌈log (2 n + d(e, c))⌉`, `c` a site in `T`. **The gap `Δ` is a hypothesis.** -/
-theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) :
+theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ) :
     ∃ (γ B₀ : ℝ) (b N : ℕ), 0 < γ ∧ 0 ≤ B₀ ∧
       ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
         {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T' : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-        {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+        {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
         Nonempty 𝔼 → (planeDomainGraph Λ).Preconnected → (∀ p, (S p).Nonempty) →
         IsPlanarHamiltonian D pos T' S f u o →
-        FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T' p) Ω E₀ Δ →
+        IsPlanarGroundState D pos T' f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
       ∀ n : ℕ, N ≤ n → n < (extent Λ + 1) ^ 2 →
       ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)) (L' : ℕ),
         (target A T).Nonempty → (∀ x ∈ T, ∀ y ∈ T, supDist x y ≤ n) → 1 ≤ L' → L' ≤ n →
@@ -177,20 +181,16 @@ theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) :
             |regionMutualInformation (groupVector pos (boxState Ω s')) (target A T) J -
               regionMutualInformation (β := fun v ↦ Fin (q v)) Ψ₀ (target A T) J| ≤ 1 := by
   classical
-  obtain ⟨n₀, HT⟩ := exists_abs_regionEntropy_posHeight_sub_le D hΔ 1
-  set J₀ := D.strength
-  have hJ0 : 0 < J₀ := D.strength_pos
+  obtain ⟨n₀, HT⟩ := exists_isInvariantGroundState_entropy D hΔ (s := 1) (p := D.tailPower)
+    (by unfold PlanarBounds.tailPower; omega) m
   have hΔ2 : 0 < Δ / 2 := half_pos hΔ
   -- the constants of the constraints
-  set G := Δ / 2 / SpectralFilter.positiveNormalization 1 (Δ / 2 / 2) J₀
-  have hG : 0 < G := div_pos hΔ2 (SpectralFilter.positiveNormalization_pos _ _ _)
-  set C := SpectralFilter.positiveConstraintLocalityConst 1 (Δ / 2) J₀
-    (localizationPrefactor D.R 2 2) (1 / 2)
-  have hC : 0 ≤ C := SpectralFilter.positiveConstraintLocalityConst_nonneg _ _ _ _ _
-  set c₁ := SpectralFilter.positiveConstraintLocalityRate 1 (Δ / 2)
-    (localizationVelocity D.R D.supportCard (D.degree * J₀)) (1 / 2)
-  have hc₁ : 0 < c₁ := SpectralFilter.positiveConstraintLocalityRate_pos le_rfl hΔ2
-    (localizationVelocity_pos _ _ _) one_half_pos
+  set G := D.constraintGap 1 (Δ / 2)
+  have hG : 0 < G := D.constraintGap_pos 1 hΔ2
+  set C := D.constraintConst 1 (Δ / 2)
+  have hC : 0 ≤ C := D.constraintConst_nonneg 1 _
+  set c₁ := D.constraintRate 1 (Δ / 2)
+  have hc₁ : 0 < c₁ := D.constraintRate_pos le_rfl hΔ2
   set B := D.countConst 1
   have hB1 : 1 ≤ B := one_le_two.trans (D.two_le_countConst zero_le_one)
   obtain ⟨C₁, hC₁, HTr⟩ := exists_truncation.{0, 0, 0} hC hc₁ hG (Kb := 2) zero_le_two
@@ -232,8 +232,9 @@ theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) :
     (hcommon.and ((hr.eventually_le_rpow hN one_pos).and
       ((hdist.eventually_le (by norm_num : (-400 : ℝ) < -1)).and
         (eventually_ge_atTop (max n₀ 3))))))
-  refine ⟨G / 2, B₀, b, N, half_pos hG, hB₀, fun {𝔼 κ P} _ _ _ _ {Λ pos T' S f u o Ω E₀} hne hpre hS
-    h hΩ n hn hsmall A T L' hT hdiam hL1 hLn hrow hclear ↦ ?_⟩
+  refine ⟨G / 2, B₀, b, N, half_pos hG, hB₀,
+    fun {𝔼 κ P} _ _ _ _ {Λ pos T' S f u o W} _ {𝒰 Sg Ω E₀} hne hpre hS h hΩ n hn hsmall
+    A T L' hT hdiam hL1 hLn hrow hclear ↦ ?_⟩
   obtain ⟨hterms, ⟨hr', hμ', hd'⟩, hrn, hdn, hn01⟩ := hNall n hn
   have hn3 : 3 ≤ n := (le_max_right _ _).trans hn01
   have hn1 : 1 ≤ n := by omega
@@ -244,12 +245,12 @@ theorem exists_scan_vector (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) :
   obtain ⟨hx₀A, hx₀T⟩ := Finset.mem_filter.1 hx₀
   set c := x₀.val with hc
   set s : 𝔼 → Finset κ := fun e ↦ states f (posHeight pos (2 * n) c e) with hs
-  obtain ⟨E, Φ, hΦ, hgap, hspan, -, Htr⟩ :=
+  obtain ⟨E, Φ, hΦ, -, Htr⟩ :=
     HT (2 * n) (by have := (le_max_left n₀ 3).trans hn01; omega) hne h hΩ c
-  obtain ⟨ι, _, an, K, hK, hKgap, hKtail, hKcount⟩ := h.exists_constraints_of_isGapped hS hΔ2 le_rfl
-    zero_le_one (by omega : 1 ≤ 2 * n) c (s := s) (fun e l hl ↦ h.mem_states.1 hl) hΦ hgap hspan
+  obtain ⟨ι, _, an, K, hK, hKgap, hKtail, hKcount⟩ := h.exists_constraints hΩ.symmetry hS hΔ2 le_rfl
+    zero_le_one (by omega : 1 ≤ 2 * n) c (fun e l hl ↦ h.mem_states.1 hl) hΦ
   set Ψ : EuclideanSpace ℂ (SiteConfig pos s) := groupVector pos Φ with hΨ
-  have hΨ1 : ‖Ψ‖ = 1 := (norm_groupVector _).trans hΦ
+  have hΨ1 : ‖Ψ‖ = 1 := (norm_groupVector _).trans hΦ.norm_eq_one
   set S₀ := target A (ambientDilation T L') with hS₀
   have hS₀c : ∀ u ∈ S₀, supDist u.val c ≤ 2 * n := fun u hu ↦
     supDist_le_of_mem_dilation hdiam hLn hx₀T (Finset.mem_filter.1 hu).2
@@ -474,18 +475,20 @@ end Region
 
 /-- **The first bound of the scan for a planar Hamiltonian without a cutoff.** For all bounds `D`,
 every `Δ > 0` and every `e₀ < 1` there are thresholds `N(c)` such that the normalized restriction to
-`s'` of a ground state `Ω` with a gap `Δ`, for links in any finite connected region `Λ`, satisfies
-the bound of the scan for every set `A` of sites, for all boxes `s'` that contain the states with
-heights of at most `sufficientHeight Λ`, with a weight of at most `1/4` outside. **The gap `Δ` is a
-hypothesis.** -/
-theorem exists_roughScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) {e₀ : ℝ} (he₀ : 0 < e₀)
-    (he₀1 : e₀ < 1) :
-    ∃ N : ℝ → ℕ, ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
+`s'` of an invariant ground state `Ω` with a gap `Δ` on the invariant functions, for links in any
+finite connected region `Λ`, satisfies the bound of the scan for every set `A` of sites, for all
+boxes `s'` that contain the states with heights of at most `sufficientHeight Λ`, with a weight of at
+most `1/4` outside. **The gap `Δ` is a hypothesis.** -/
+theorem exists_roughScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ) {e₀ : ℝ}
+    (he₀ : 0 < e₀) (he₀1 : e₀ < 1) :
+    ∃ N : ℝ → ℕ, ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
+      [Fintype P]
       {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T' : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → (planeDomainGraph Λ).Preconnected → (∀ p, (S p).Nonempty) →
       IsPlanarHamiltonian D pos T' S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T' p) Ω E₀ Δ →
+      IsPlanarGroundState D pos T' f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
       ∀ s' : 𝔼 → Finset κ, (∀ e, states f (sufficientHeight Λ) ⊆ s' e) →
         ‖cut (Set.range (boxConfig s'))ᶜ Ω‖ ≤ 1 / 2 →
       ∀ A : Finset ↥Λ,
@@ -494,14 +497,14 @@ theorem exists_roughScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) {e₀
   classical
   rcases le_or_gt e₀ (Exponents.boxError : ℝ) with hbox | hbox
   · exact ⟨fun _ ↦ 0, fun _ _ _ _ _ _ _ _ A c _ η hη hη' ↦ absurd (hη.trans_le hη') hbox.not_gt⟩
-  obtain ⟨γ, B₀, b, N₁, hγ, hB₀, H⟩ := exists_scan_vector D hΔ
+  obtain ⟨γ, B₀, b, N₁, hγ, hB₀, H⟩ := exists_scan_vector D hΔ m
   obtain ⟨N₂, H₂⟩ := exists_regionEntropy_target_le b hbox he₀1 hγ hB₀
   obtain ⟨-, -, hℓ, -, -⟩ := Scan.BootstrapParameters.parameter_bounds he₀ he₀1
   have hℓ2 : Scan.BootstrapParameters.ell e₀ ≤ 1 / 2 := by
     unfold Scan.BootstrapParameters.ell Scan.BootstrapParameters.nu Scan.BootstrapParameters.g0
     linarith
-  refine ⟨fun c ↦ max (max N₁ (N₂ (c + 1))) 1, fun {𝔼 κ P} _ _ _ _ {Λ pos T' S f u o Ω E₀} hne
-    hΛ hS h hΩ s' hs' hcut A c hc η hη hη' n hn T
+  refine ⟨fun c ↦ max (max N₁ (N₂ (c + 1))) 1, fun {𝔼 κ P} _ _ _ _
+    {Λ pos T' S f u o W} _ {𝒰 Sg Ω E₀} hne hΛ hS h hΩ s' hs' hcut A c hc η hη hη' n hn T
     hin ↦ ?_⟩
   simp only [max_le_iff] at hn
   obtain ⟨⟨hnN₁, hnN₂⟩, hn1⟩ := hn
@@ -509,7 +512,7 @@ theorem exists_roughScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) {e₀
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hn0 : (0 : ℝ) < n := by linarith
   have hΩ1 : ‖groupVector pos (boxState Ω s')‖ = 1 :=
-    (norm_groupVector _).trans (norm_boxState hΩ.norm_eq_one hcut)
+    (norm_groupVector _).trans (norm_boxState hΩ.ground.norm_eq_one hcut)
   set ℓ := Scan.BootstrapParameters.ell e₀
   set L' := ⌊(n : ℝ) ^ (1 - ℓ)⌋₊ with hL'
   have hL1 : 1 ≤ L' := Nat.le_floor (by
@@ -564,32 +567,34 @@ theorem exists_roughScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) {e₀
 
 /-- **The second bound of the scan for a planar Hamiltonian without a cutoff.** For all bounds `D`
 and every `Δ > 0` there are thresholds `N(c)` such that the normalized restriction to `s'` of a
-ground state `Ω` with a gap `Δ`, for links in any finite connected region `Λ`, satisfies the bound
-of the scan with the constant `2` for every set `A` of sites, for boxes `s'` as in
-`LGT.LocalCutoff.exists_roughScanBound`. **The gap `Δ` is a hypothesis.** -/
-theorem exists_sharpScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) :
-    ∃ N : ℝ → ℕ, ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
+ground state `Ω` with a gap `Δ` on the invariant functions, for links in any finite connected region
+`Λ`, satisfies the bound of the scan with the constant `2` for every set `A` of sites, for boxes
+`s'` as in `LGT.LocalCutoff.exists_roughScanBound`. **The gap `Δ` is a hypothesis.** -/
+theorem exists_sharpScanBound (D : PlanarBounds) {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ) :
+    ∃ N : ℝ → ℕ, ∀ {𝔼 κ : Type*} {P : Type} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ]
+      [Fintype P]
       {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T' : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ},
       Nonempty 𝔼 → (planeDomainGraph Λ).Preconnected → (∀ p, (S p).Nonempty) →
       IsPlanarHamiltonian D pos T' S f u o →
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T' p) Ω E₀ Δ →
+      IsPlanarGroundState D pos T' f u 𝒰 Sg D.tailPower m Ω E₀ Δ →
       ∀ s' : 𝔼 → Finset κ, (∀ e, states f (sufficientHeight Λ) ⊆ s' e) →
         ‖cut (Set.range (boxConfig s'))ᶜ Ω‖ ≤ 1 / 2 →
       ∀ A : Finset ↥Λ,
         SharpScanBound (groupVector pos (boxState Ω s')) A (fun _ ↦ 2) N := by
   classical
-  obtain ⟨γ, B₀, b, N₁, hγ, hB₀, H⟩ := exists_scan_vector D hΔ
+  obtain ⟨γ, B₀, b, N₁, hγ, hB₀, H⟩ := exists_scan_vector D hΔ m
   obtain ⟨N₂, H₂⟩ := exists_regionMutualInformation_collar_le b hγ hB₀
   have hε : 1 / 2 ≤ 1 - (Exponents.amplificationEpsilon : ℝ) := by
     norm_num [Exponents.amplificationEpsilon]
-  refine ⟨fun c ↦ max (max N₁ (N₂ (c + 1))) 1, fun {𝔼 κ P} _ _ _ _ {Λ pos T' S f u o Ω E₀} hne
-    hΛ hS h hΩ s' hs' hcut A c hc n hn T hin ↦ ?_⟩
+  refine ⟨fun c ↦ max (max N₁ (N₂ (c + 1))) 1, fun {𝔼 κ P} _ _ _ _
+    {Λ pos T' S f u o W} _ {𝒰 Sg Ω E₀} hne hΛ hS h hΩ s' hs' hcut A c hc n hn T hin ↦ ?_⟩
   simp only [max_le_iff] at hn
   obtain ⟨⟨hnN₁, hnN₂⟩, hn1⟩ := hn
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn1
   have hΩ1 : ‖groupVector pos (boxState Ω s')‖ = 1 :=
-    (norm_groupVector _).trans (norm_boxState hΩ.norm_eq_one hcut)
+    (norm_groupVector _).trans (norm_boxState hΩ.ground.norm_eq_one hcut)
   have hY1 : (1 : ℝ) ≤ (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) :=
     Real.one_le_rpow hnR (by linarith)
   have hL1 : 1 ≤ width n := Nat.le_floor (by rw [Nat.cast_one]; exact hY1)

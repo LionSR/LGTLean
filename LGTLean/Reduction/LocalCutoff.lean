@@ -128,6 +128,45 @@ theorem norm_cut_apply_cut_compl_le (f : κ → ℕ) (M : 𝔼 → ℕ) {S : Fin
 
 variable [Fintype 𝔼] [Fintype P] [Fintype I] [DecidableEq I]
 
+omit [Fintype I] [DecidableEq I] in
+/-- **The weight outside the box, and what the terms carry across its boundary**, for `T_p` on the
+sites in `S_p` with norm at most `τ`, at most `n` terms at a site, and weights
+`‖1_{f(k_e) > M_e} Ω‖` of the sites that add up to at most `w`. -/
+theorem norm_cut_compl_le_of_tails [DecidableEq 𝔼] {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {S : P → Finset 𝔼} (hT : ∀ p, T p ∈ (configNet 𝔼 κ).region (S p)) {τ : ℝ}
+    (hτ : ∀ p, ‖T p‖ ≤ τ) (hτ0 : 0 ≤ τ) {n : ℕ}
+    (hn : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ n) {f : κ → ℕ} {M : 𝔼 → ℕ}
+    {Ω : ConfigL2 𝔼 κ} {w : ℝ} (hw : ∑ e, ‖cut (aboveHeight f M e) Ω‖ ≤ w) (e : I ↪ (𝔼 → κ))
+    (he : Set.range e = heightBox f M) :
+    ‖cut (Set.range e)ᶜ Ω‖ ≤ w ∧
+      ‖cut (Set.range e) ((∑ p, T p) (cut (Set.range e)ᶜ Ω))‖ ≤ n * τ * w := by
+  constructor
+  · refine le_trans ?_ hw
+    refine norm_cut_le_sum Finset.univ (fun k hk ↦ ?_) Ω
+    rw [he] at hk
+    have hk' : ¬ ∀ e, f (k e) ≤ M e := hk
+    push Not at hk'
+    exact hk'.imp fun e h ↦ ⟨Finset.mem_univ e, h⟩
+  · rw [he, _root_.sum_apply, map_sum]
+    calc ‖∑ p, cut (heightBox f M) (T p (cut (heightBox f M)ᶜ Ω))‖
+        ≤ ∑ p, τ * ∑ e ∈ S p, ‖cut (aboveHeight f M e) Ω‖ :=
+          norm_sum_le_of_le _ fun p _ ↦ (norm_cut_apply_cut_compl_le f M (hT p) Ω).trans
+            (mul_le_mul_of_nonneg_right (hτ p) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _))
+      _ = τ * ∑ e, ((Finset.univ.filter fun p ↦ e ∈ S p).card : ℝ) *
+            ‖cut (aboveHeight f M e) Ω‖ := by
+          rw [← Finset.mul_sum]
+          congr 1
+          rw [Finset.sum_comm' (t' := Finset.univ)
+            (s' := fun e ↦ Finset.univ.filter fun p ↦ e ∈ S p) (by simp)]
+          exact Finset.sum_congr rfl fun e _ ↦ by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ τ * ∑ e, (n : ℝ) * ‖cut (aboveHeight f M e) Ω‖ := by
+          gcongr with e
+          exact hn e
+      _ ≤ τ * (n * w) := by
+          rw [← Finset.mul_sum]
+          gcongr
+      _ = n * τ * w := by ring
+
 /-- **The ground state of the Hamiltonian with one height for every site.** Let `Ω` be a normalized
 ground state with gap `Δ` of `d + Σ_p T_p + R` on `ℓ²(𝔼 → κ)`, where `T_p` acts on the sites in
 `S_p` with norm at most `τ`, at most `n` terms act on a site, and `R` commutes with the cutoff. Let
@@ -148,38 +187,16 @@ theorem exists_isGapped_boxMatrix_of_tails [DecidableEq 𝔼] {d : (𝔼 → κ)
       IsGapped (boxMatrix e d (∑ p, T p + R)) E₁ (Δ / 2) ∧
       groundSpace (boxMatrix e d (∑ p, T p + R)) E₁ = Submodule.span ℂ {Φ} ∧
       ‖Ω - boxIncl e Φ‖ ≤ 2 * w + 4 * (n * τ * w) / Δ := by
-  have hweight : ‖cut (Set.range e)ᶜ Ω‖ ≤ w := by
-    refine le_trans ?_ hw
-    refine norm_cut_le_sum Finset.univ (fun k hk ↦ ?_) Ω
-    rw [he] at hk
-    have hk' : ¬ ∀ e, f (k e) ≤ M e := hk
-    push Not at hk'
-    exact hk'.imp fun e h ↦ ⟨Finset.mem_univ e, h⟩
+  obtain ⟨hweight, hcross'⟩ := norm_cut_compl_le_of_tails (f := f) (M := M) hT hτ hτ0 hn hw e he
   have hcross : ‖cut (Set.range e) ((∑ p, T p + R) (cut (Set.range e)ᶜ Ω))‖ ≤ n * τ * w := by
     have hRB : cut (heightBox f M) (R (cut (heightBox f M)ᶜ Ω)) = 0 := by
       rw [hR, cut_cut, Set.inter_compl_self]
       have h0 : cut (∅ : Set (𝔼 → κ)) Ω = 0 :=
         lp.ext (funext fun x ↦ cut_apply_of_notMem (Set.notMem_empty x) Ω)
       rw [h0, map_zero]
-    rw [he, _root_.add_apply, _root_.sum_apply, map_add, hRB, add_zero, map_sum]
-    calc ‖∑ p, cut (heightBox f M) (T p (cut (heightBox f M)ᶜ Ω))‖
-        ≤ ∑ p, τ * ∑ e ∈ S p, ‖cut (aboveHeight f M e) Ω‖ :=
-          norm_sum_le_of_le _ fun p _ ↦ (norm_cut_apply_cut_compl_le f M (hT p) Ω).trans
-            (mul_le_mul_of_nonneg_right (hτ p) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _))
-      _ = τ * ∑ e, ((Finset.univ.filter fun p ↦ e ∈ S p).card : ℝ) *
-            ‖cut (aboveHeight f M e) Ω‖ := by
-          rw [← Finset.mul_sum]
-          congr 1
-          rw [Finset.sum_comm' (t' := Finset.univ)
-            (s' := fun e ↦ Finset.univ.filter fun p ↦ e ∈ S p) (by simp)]
-          exact Finset.sum_congr rfl fun e _ ↦ by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ τ * ∑ e, (n : ℝ) * ‖cut (aboveHeight f M e) Ω‖ := by
-          gcongr with e
-          exact hn e
-      _ ≤ τ * (n * w) := by
-          rw [← Finset.mul_sum]
-          gcongr
-      _ = n * τ * w := by ring
+    rw [_root_.add_apply, map_add]
+    rw [← he] at hRB
+    rwa [hRB, add_zero]
   exact exists_isGapped_boxMatrix_of_crossing hsa hΔ h hweight hw2 hcross hwΔ
 
 end LocalCutoff

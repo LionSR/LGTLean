@@ -64,6 +64,26 @@ theorem HasInvariantGap.sq_norm_inner_ge (hgap : HasInvariantGap G H Ω E₀ Δ)
     rw [le_div_iff₀ hΔ]; nlinarith
   linarith
 
+/-- **The gap on the invariant vectors as an operator inequality**, for a projection `P` with
+invariant range. -/
+theorem HasInvariantGap.posSemidef (hgap : HasInvariantGap G H Ω E₀ Δ) (hH : H.IsHermitian)
+    {P : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} (hP : P.IsHermitian)
+    (hPG : ∀ ψ, G.IsInvariantVector (toEuclideanLin P ψ)) :
+    (P * (H - (E₀ : ℂ) • 1 -
+      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))) * P).PosSemidef := by
+  set M := H - (E₀ : ℂ) • 1 - (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
+    with hM
+  have hMh : M.IsHermitian := hH.gap E₀ Δ Ω
+  rw [← isPositive_toEuclideanLin_iff]
+  refine ⟨isSymmetric_toEuclideanLin_iff.mpr ?_, fun ψ ↦ ?_⟩
+  · rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, hP.eq, hMh.eq, Matrix.mul_assoc]
+  · have h1 : ⟪toEuclideanLin (P * M * P) ψ, ψ⟫_ℂ =
+        ⟪toEuclideanLin M (toEuclideanLin P ψ), toEuclideanLin P ψ⟫_ℂ := by
+      rw [Matrix.mul_assoc, toEuclideanLin_mul_apply, toEuclideanLin_mul_apply,
+        ← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint, hP.eq]
+    rw [h1, inner_re_symm, RCLike.re_to_complex, hM, re_inner_toEuclideanLin_gap]
+    linarith [hgap _ (hPG ψ)]
+
 variable {k m : ℕ}
 
 /-- **An optimal nested product of invariant filters exists.** -/

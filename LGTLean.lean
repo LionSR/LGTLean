@@ -793,6 +793,7 @@ import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
 import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
+import LGTLean.Net.InvariantFilter.ProductSymmetry
 import LGTLean.Net.InvariantFilter.Stationarity
 import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
@@ -1446,6 +1447,7 @@ import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateBoxOn
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
@@ -1466,6 +1468,7 @@ import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.Analytic
@@ -1678,6 +1681,7 @@ import LGTLean.States.PlanarCutoff
 import LGTLean.States.PlanarEntropy
 import LGTLean.States.PlanarInitial
 import LGTLean.States.PlanarScan
+import LGTLean.States.PlanarSymmetryCost
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

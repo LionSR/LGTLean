@@ -107,10 +107,10 @@ A change of the height by at most `D` becomes a change by at most one for the he
 | Step | File | Declarations |
 |---|---|---|
 | Hypotheses | `Reduction/LocalTail.lean`, `Reduction/LocalHamiltonian.lean` | `IsLocalInteraction`, `IsPlanarHamiltonian` |
-| Decay at large height, cutoff | `Reduction/LocalTail.lean`, `Reduction/LocalCutoff.lean`, `States/PlanarCutoff.lean` | `exists_norm_cut_height_le`, `exists_isGapped_boxMatrix_of_tails`, `exists_isGapped_boxMatrix_posHeight` |
+| Decay at large height, cutoff | `Reduction/LocalTail.lean`, `Reduction/LocalCutoff.lean`, `States/PlanarCutoff.lean` | `exists_norm_cut_height_le`, `exists_isGapped_boxMatrix_of_tails`, `exists_isInvariantGroundState_posHeight` |
 | Entropy without a cutoff, transfer | `Reduction/BoxEntropy.lean`, `States/PlanarEntropy.lean` | `LGT.BoxEntropy.tendsto_regionEntropy_boxState`, `abs_regionEntropy_boxState_sub_le`, `exists_abs_regionEntropy_posHeight_sub_le` |
 | Links grouped into sites | `Net/GroupedSites.lean` | `ManyBody.groupEquiv`, `regionEntropy_groupVector` |
-| Constraints, tail at a cut | `States/PlanarConstraints.lean` | `exists_constraints_of_isGapped`, `surprisalTail_groupVector_le` |
+| Constraints, tail at a cut | `States/PlanarConstraints.lean` | `exists_constraints`, `surprisalTail_groupVector_le` |
 | Initial bound | `States/PlanarInitial.lean`, `Net/ProductTerms/SubvolumeLaw.lean` | `exists_configEntropy_le_rpow` |
 | Amplification, scan | `States/PlanarAmplification.lean`, `States/PlanarScan.lean` | `exists_amplification`, `exists_roughScanBound`, `exists_sharpScanBound` |
 | The theorem | `States/PlanarAreaLaw.lean` | `exists_configEntropy_le_of_initial`, `exists_configEntropy_le` |
