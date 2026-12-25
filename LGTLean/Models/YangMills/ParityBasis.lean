@@ -63,7 +63,8 @@ theorem exists_isLinkBasis_parity (μ : Measure G) [IsProbabilityMeasure μ]
     rw [map_add, Complex.add_re]
     linarith
   -- a vector with `H f = - r f`, `r ≥ 0`, vanishes
-  have hzero : ∀ (f : Space D) (r : ℝ), 0 ≤ r → H f = ((-r : ℝ) : ℂ) • f → f = 0 := fun f r hr h ↦ by
+  have hzero : ∀ (f : Space D) (r : ℝ), 0 ≤ r → H f = ((-r : ℝ) : ℂ) • f → f = 0 := by
+    intro f r hr h
     have h1 := hHpos f
     have h2 := haarInner_self_nonneg μ hD hU f
     have h3 : (haarInner μ hD hU f f).im = 0 := by rw [haarInner_self]; exact Complex.ofReal_im _
