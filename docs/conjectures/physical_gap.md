@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Step 1 of the order is proved in Lean: `LGT.LocalCutoff.exists_norm_cut_height_sq_le`. The question: the area law and the
+**Status, 2026-12-25: a plan. The arguments of this file are paper arguments, unrefereed; nothing in it is proved in Lean unless a declaration is named.** Steps 1 and 2 of the order are proved in Lean, as statements on matrices and vectors that do not mention the Gauss law; the area law from a physical gap is not proved. The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -104,6 +104,18 @@ So for `U(1)` with matter the hypothesis can be weakened, from a bound of the fl
 The new constraints are strictly local, one at every vertex. **Their operator rank plays no role** (point 4 of the proposal): the scan and the amplification use the number of states of a site, which with the cutoff is at most exponential in a power of `log n`, and not the number of products
 of a constraint. Finite averages over the group are not needed.
 
+**Proved in Lean**, for a projection `P` that commutes with every on-site term and every interaction term:
+
+- `LGT.ProductTerms.exists_positiveConstraints_onsite_of_commute`: with a gap `Δ` on the range of `P`, `P Ω = Ω`, the constraints satisfy `Σ k_i + W ≥ min(Δ/c, 1) (1 - |Ω⟩⟨Ω|)` for every `W ≥ 1 - P`, with the tails of `exists_positiveConstraints_onsite`. The latter is now the case `P = 1`.
+- `SpectralFilter.exists_projection_of_commute`: the product `P` of commuting projections `P_v` satisfies `1 - P ≤ Σ_v (1 - P_v)`, so that `W = Σ_v (1 - P_v)` is allowed.
+
+Not proved in Lean: the version with a cutoff for the constraints of the plane, `States/PlanarConstraints.lean`.
+
+## The surprisal
+
+**Proved in Lean** (`Net/FilteredSurprisal.lean`): `LGT.CrossingTerms.surprisalTail_cut_le_of_marginalGap`, the tail of the surprisal of `ρ_B` with the constants of `surprisalTail_cut_le`. The gap is assumed for the vectors `g(ρ_B) Ω` only, `g` a real function, and `E₀` need not be the least energy.
+These vectors are invariant under every product `U_B ⊗ U_{Bᶜ}` of unitary matrices that leaves `Ω` invariant: `Entropy.commute_partialTraceRight_of_kronecker` and `Entropy.kronecker_mulVec_cfc_eq`.
+
 ## The filters
 
 The constraints cannot replace `H` in step 6. There the energy of a term that crosses a cut is bounded by `Σ ‖c‖ ‖d‖` over a decomposition into products, and no such bound is known for the evolved terms. And `H_λ` cannot be used on vectors that are not gauge invariant. We did not see a way around
@@ -138,7 +150,7 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 ## Order
 
 1. The concentration of the height from the physical gap ("The cutoff"). **Done.**
-2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5).
+2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). The largest piece; the area law with a physical gap needs it.
 4. The assembly, with the pure theory and commuting matter as instances. Then PEPS (steps 11 and 12).
 
