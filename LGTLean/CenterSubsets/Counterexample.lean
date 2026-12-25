@@ -51,16 +51,22 @@ noncomputable def spatialLink (i : Fin 2) (x : S422) : SU3 := centerElement (spa
 
 /-! ### Reduction to one color -/
 
-/-- The Dirac matrix for one color with center phases on the links. -/
-noncomputable def scalarDirac (μ : ℝ) (k : S422 → Fin 3) : Matrix S422 S422 ℂ := fun x y ↦
+section Scalar
+
+variable {Nt d : ℕ} [NeZero Nt] {N : Fin d → ℕ} [∀ i, NeZero (N i)]
+
+/-- The Dirac matrix for one color, with center phases on the temporal links and the center elements
+`ω^{E i x}` on the spatial links. -/
+noncomputable def scalarDirac (E : Fin d → Site Nt N → ℕ) (μ : ℝ) (k : Site Nt N → Fin 3) :
+    Matrix (Site Nt N) (Site Nt N) ℂ := fun x y ↦
   (if y = timeShift x then Complex.exp μ * timeSign x * cubeRoot ^ (k x : ℕ) else 0) -
     (if x = timeShift y then Complex.exp (-μ) * timeSign y * star (cubeRoot ^ (k y : ℕ)) else 0) +
-    ∑ i, stagger i x * ((if y = spaceShift i x then cubeRoot ^ spatialExp i x else 0) -
-      (if x = spaceShift i y then star (cubeRoot ^ spatialExp i y) else 0))
+    ∑ i, stagger i x * ((if y = spaceShift i x then cubeRoot ^ E i x else 0) -
+      (if x = spaceShift i y then star (cubeRoot ^ E i y) else 0))
 
-theorem dirac_center (μ : ℝ) (k : S422 → Fin 3) :
-    dirac (fun x ↦ centerElement (k x) * 1) spatialLink μ 0 =
-      kroneckerMap (· * ·) (scalarDirac μ k) (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+theorem dirac_center (E : Fin d → Site Nt N → ℕ) (μ : ℝ) (k : Site Nt N → Fin 3) :
+    dirac (fun x ↦ centerElement (k x) * 1) (fun i x ↦ centerElement (E i x)) μ 0 =
+      kroneckerMap (· * ·) (scalarDirac E μ k) (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
   have h1 (n : ℕ) (a b : Fin 3) : (centerElement n : Matrix (Fin 3) (Fin 3) ℂ) a b =
       cubeRoot ^ n * (1 : Matrix (Fin 3) (Fin 3) ℂ) a b := rfl
   have h2 (n : ℕ) (a b : Fin 3) : (centerElement n : Matrix (Fin 3) (Fin 3) ℂ)ᴴ a b =
@@ -69,7 +75,7 @@ theorem dirac_center (μ : ℝ) (k : S422 → Fin 3) :
     rfl
   ext ⟨x, a⟩ ⟨y, b⟩
   rw [kroneckerMap_apply]
-  simp only [dirac, scalarDirac, spatialLink, mul_one, h1, h2, Complex.ofReal_zero, mul_zero,
+  simp only [dirac, scalarDirac, mul_one, h1, h2, Complex.ofReal_zero, mul_zero,
     ite_self, add_zero]
   generalize (1 : Matrix (Fin 3) (Fin 3) ℂ) a b = t
   rw [add_mul, sub_mul, sum_mul]
@@ -79,9 +85,12 @@ theorem dirac_center (μ : ℝ) (k : S422 → Fin 3) :
     rw [mul_assoc, sub_mul]
     congr 2 <;> split_ifs <;> ring
 
-theorem det_dirac_center (μ : ℝ) (k : S422 → Fin 3) :
-    (dirac (fun x ↦ centerElement (k x) * 1) spatialLink μ 0).det = (scalarDirac μ k).det ^ 3 := by
+theorem det_dirac_center (E : Fin d → Site Nt N → ℕ) (μ : ℝ) (k : Site Nt N → Fin 3) :
+    (dirac (fun x ↦ centerElement (k x) * 1) (fun i x ↦ centerElement (E i x)) μ 0).det =
+      (scalarDirac E μ k).det ^ 3 := by
   rw [dirac_center, det_kronecker, det_one, one_pow, mul_one, Fintype.card_fin]
+
+end Scalar
 
 /-! ### The Dirac matrix as a matrix of polynomials -/
 
@@ -103,13 +112,13 @@ def rootMono (c : ℤ) (k : ℕ) : Mono :=
   if k % 3 = 0 then ⟨c, 0, 0, []⟩ else if k % 3 = 1 then ⟨0, c, 0, []⟩ else ⟨-c, -c, 0, []⟩
 
 /-- An entry of the Dirac matrix as a polynomial. -/
-def diracPoly (x y : S422) : PPoly :=
+def diracPoly (E : Fin 2 → S422 → ℕ) (x y : S422) : PPoly :=
   PPoly.collect ((if y = timeShift x then [linkMono (timeSign x) 1 1 x] else []) ++
     (if x = timeShift y then [linkMono (-timeSign y) (-1) (-1) y] else []) ++
-    ((if y = spaceShift 0 x then [rootMono (stagger 0 x) (spatialExp 0 x)] else []) ++
-      (if x = spaceShift 0 y then [rootMono (-stagger 0 x) (2 * spatialExp 0 y)] else [])) ++
-    ((if y = spaceShift 1 x then [rootMono (stagger 1 x) (spatialExp 1 x)] else []) ++
-      (if x = spaceShift 1 y then [rootMono (-stagger 1 x) (2 * spatialExp 1 y)] else [])))
+    ((if y = spaceShift 0 x then [rootMono (stagger 0 x) (E 0 x)] else []) ++
+      (if x = spaceShift 0 y then [rootMono (-stagger 0 x) (2 * E 0 y)] else [])) ++
+    ((if y = spaceShift 1 x then [rootMono (stagger 1 x) (E 1 x)] else []) ++
+      (if x = spaceShift 1 y then [rootMono (-stagger 1 x) (2 * E 1 y)] else [])))
 
 /-- The site with a given number. -/
 def siteEquiv : Fin 16 ≃ S422 where
@@ -163,8 +172,8 @@ theorem star_cubeRoot_pow (k : ℕ) : star (cubeRoot ^ k) = cubeRoot ^ (2 * k) :
     exact cubeRoot_pow_three
   rw [star_pow, star_cubeRoot, h, ← pow_mul]
 
-theorem eval_diracPoly (μ : ℝ) (k : S422 → Fin 3) (x y : S422) :
-    (diracPoly x y).eval (Complex.exp μ) (sitePhase k) = scalarDirac μ k x y := by
+theorem eval_diracPoly (E : Fin 2 → S422 → ℕ) (μ : ℝ) (k : S422 → Fin 3) (x y : S422) :
+    (diracPoly E x y).eval (Complex.exp μ) (sitePhase k) = scalarDirac E μ k x y := by
   have h1 (p : Prop) [Decidable p] (m : Mono) (q : ℂ) (z : ℕ → ℂ) :
       PPoly.eval q z (if p then [m] else []) = if p then m.eval q z else 0 := by
     split_ifs <;> simp
@@ -172,7 +181,7 @@ theorem eval_diracPoly (μ : ℝ) (k : S422 → Fin 3) (x y : S422) :
     rw [star_pow, star_cubeRoot, zpow_neg_one, inv_pow]
   rw [diracPoly, PPoly.eval_collect, scalarDirac, Fin.sum_univ_two]
   simp only [PPoly.eval_append, h1, eval_linkMono, eval_rootMono,
-    star_cubeRoot_pow (spatialExp _ _), h2, zpow_one, zpow_neg_one, Complex.exp_neg]
+    star_cubeRoot_pow (E _ _), h2, zpow_one, zpow_neg_one, Complex.exp_neg]
   push_cast
   split_ifs <;> ring
 
@@ -214,19 +223,37 @@ theorem det_offDiagonal (A B : Matrix (Fin 8) (Fin 8) ℂ) :
   rw [h, det_mul, hJ, det_fromBlocks_zero₂₁, mul_one]
 
 /-- The determinant of the block from odd to even sites. -/
-def evenPoly : PPoly :=
-  PPoly.collect (PPoly.det 8 fun i j ↦ diracPoly (evenSite i) (oddSite j))
+def evenPoly (E : Fin 2 → S422 → ℕ) : PPoly :=
+  PPoly.collect (PPoly.det 8 fun i j ↦ diracPoly E (evenSite i) (oddSite j))
 
 /-- The determinant of the block from even to odd sites. -/
-def oddPoly : PPoly :=
-  PPoly.collect (PPoly.det 8 fun i j ↦ diracPoly (oddSite i) (evenSite j))
+def oddPoly (E : Fin 2 → S422 → ℕ) : PPoly :=
+  PPoly.collect (PPoly.det 8 fun i j ↦ diracPoly E (oddSite i) (evenSite j))
 
-theorem diracPoly_even : ∀ i j, diracPoly (evenSite i) (evenSite j) = [] := by decide +kernel
+/-- Two sites of the same parity are not neighbors. -/
+theorem not_neighbor : ∀ s : Bool, ∀ i j, let f := if s then evenSite else oddSite
+    f j ≠ timeShift (f i) ∧ ∀ l : Fin 2, f j ≠ spaceShift l (f i) := by decide +kernel
 
-theorem diracPoly_odd : ∀ i j, diracPoly (oddSite i) (oddSite j) = [] := by decide +kernel
+theorem diracPoly_even (E : Fin 2 → S422 → ℕ) (i j : Fin 8) :
+    diracPoly E (evenSite i) (evenSite j) = [] := by
+  have h := not_neighbor true i j
+  have h' := not_neighbor true j i
+  simp only [ite_true] at h h'
+  simp only [diracPoly, h.1, h'.1, h.2, h'.2, ite_false, List.append_nil]
+  rfl
 
-theorem det_scalarDirac (μ : ℝ) (k : S422 → Fin 3) : (scalarDirac μ k).det =
-    evenPoly.eval (Complex.exp μ) (sitePhase k) * oddPoly.eval (Complex.exp μ) (sitePhase k) := by
+theorem diracPoly_odd (E : Fin 2 → S422 → ℕ) (i j : Fin 8) :
+    diracPoly E (oddSite i) (oddSite j) = [] := by
+  have h := not_neighbor false i j
+  have h' := not_neighbor false j i
+  simp only [Bool.false_eq_true, ite_false] at h h'
+  simp only [diracPoly, h.1, h'.1, h.2, h'.2, ite_false, List.append_nil]
+  rfl
+
+theorem det_scalarDirac (E : Fin 2 → S422 → ℕ) (μ : ℝ) (k : S422 → Fin 3) :
+    (scalarDirac E μ k).det =
+      (evenPoly E).eval (Complex.exp μ) (sitePhase k) *
+        (oddPoly E).eval (Complex.exp μ) (sitePhase k) := by
   have hq := Complex.exp_ne_zero μ
   have hz : ∀ j, sitePhase k j ≠ 0 := PPoly.centerPhase_ne_zero _
   rw [evenPoly, oddPoly, PPoly.eval_collect, PPoly.eval_collect, PPoly.eval_det hq hz,
@@ -271,14 +298,58 @@ theorem length_addExp {l l' : List ℤ} {n : ℕ} (h : l.length = n) (h' : l'.le
       simp only [List.length_cons, Nat.add_right_cancel_iff] at h'
       rw [addExp, List.length_cons, List.length_cons, ih rfl h']
 
-/-- The evaluation in the kernel. -/
+/-- **The sum over the center elements** for given spatial links, from the evaluation of the neutral
+part in the kernel. -/
+theorem sum_det_scalarDirac (E : Fin 2 → S422 → ℕ) (W : PPoly)
+    (hK : (∀ m ∈ cube (evenPoly E), m.e.length = 16) ∧ (∀ m ∈ cube (oddPoly E), m.e.length = 16) ∧
+      PPoly.collect (PPoly.neutralPart (cube (evenPoly E)) (cube (oddPoly E)) ++
+        PPoly.smul (-1) W) = []) (μ : ℝ) :
+    ∑ k : S422 → Fin 3, (scalarDirac E μ k).det ^ 3 = 3 ^ 16 * W.eval (Complex.exp μ) 1 := by
+  have hq := Complex.exp_ne_zero μ
+  have h1 (k : S422 → Fin 3) : (scalarDirac E μ k).det ^ 3 =
+      (cube (evenPoly E)).eval (Complex.exp μ) (sitePhase k) *
+        (cube (oddPoly E)).eval (Complex.exp μ) (sitePhase k) := by
+    rw [det_scalarDirac, eval_cube hq, eval_cube hq, mul_pow]
+  simp only [h1]
+  obtain ⟨hP, hQ, hK⟩ := hK
+  have h2 := PPoly.sum_eval_mul hq 16 (cube (evenPoly E)) (cube (oddPoly E))
+    (fun m hm n hn ↦ length_addExp (hP m hm) (hQ n hn)) 1
+  have h3 := congrArg (PPoly.eval (Complex.exp μ) 1) hK
+  rw [PPoly.eval_collect, PPoly.eval_append, PPoly.eval_smul, PPoly.eval_nil] at h3
+  push_cast at h3
+  rw [show W.eval (Complex.exp μ) 1 = PPoly.eval (Complex.exp μ) 1
+    (PPoly.neutralPart (cube (evenPoly E)) (cube (oddPoly E))) by linear_combination -h3, ← h2]
+  exact (Equiv.arrowCongr siteEquiv.symm (Equiv.refl (Fin 3))).sum_comp fun k ↦
+    (cube (evenPoly E)).eval (Complex.exp μ) (PPoly.centerPhase k) *
+      (cube (oddPoly E)).eval (Complex.exp μ) (PPoly.centerPhase k)
+
+/-- The evaluation in the kernel for the links of the counterexample. -/
 theorem neutralPart_cube :
-    (∀ m ∈ cube evenPoly, m.e.length = 16) ∧ (∀ m ∈ cube oddPoly, m.e.length = 16) ∧
-      PPoly.collect (PPoly.neutralPart (cube evenPoly) (cube oddPoly) ++
+    (∀ m ∈ cube (evenPoly spatialExp), m.e.length = 16) ∧
+      (∀ m ∈ cube (oddPoly spatialExp), m.e.length = 16) ∧
+      PPoly.collect (PPoly.neutralPart (cube (evenPoly spatialExp)) (cube (oddPoly spatialExp)) ++
         PPoly.smul (-1) weightPoly) = [] := by
   decide +kernel
 
 /-! ### The weight -/
+
+/-- The polynomial of the weight, in `e^μ`. -/
+noncomputable def weightReal (μ : ℝ) : ℝ :=
+  Real.exp (48 * μ) + Real.exp (-(48 * μ)) - 649 * (Real.exp (36 * μ) + Real.exp (-(36 * μ))) -
+    512 * (Real.exp (24 * μ) + Real.exp (-(24 * μ))) +
+      27137 * (Real.exp (12 * μ) + Real.exp (-(12 * μ))) + 2579983
+
+theorem sum_det_scalarDirac_spatialExp (μ : ℝ) :
+    ∑ k : S422 → Fin 3, (scalarDirac spatialExp μ k).det ^ 3 = 3 ^ 16 * (weightReal μ : ℂ) := by
+  have h4 (n : ℤ) : Complex.exp μ ^ n = Complex.exp (n * μ) := (Complex.exp_int_mul _ _).symm
+  rw [sum_det_scalarDirac _ _ neutralPart_cube, weightReal]
+  simp only [weightPoly, PPoly.eval_cons, PPoly.eval_nil, Mono.eval, phase, h4]
+  push_cast
+  simp only [neg_mul, zero_mul, Complex.exp_zero]
+  ring
+
+theorem card_S422 : Fintype.card S422 = 16 := by
+  rw [Fintype.card_congr siteEquiv.symm, Fintype.card_fin]
 
 /-- **The weight of the subset** as a function of the chemical potential, at mass zero. -/
 theorem subsetWeight_eq (μ : ℝ) :
@@ -287,38 +358,13 @@ theorem subsetWeight_eq (μ : ℝ) :
         649 * (Real.exp (36 * μ) + Real.exp (-(36 * μ))) -
         512 * (Real.exp (24 * μ) + Real.exp (-(24 * μ))) +
         27137 * (Real.exp (12 * μ) + Real.exp (-(12 * μ))) + 2579983 : ℝ) : ℂ) := by
-  have hq := Complex.exp_ne_zero μ
-  have hsum : ∑ k : S422 → Fin 3,
-      (dirac (fun x ↦ centerElement (k x) * 1) spatialLink μ 0).det =
-      3 ^ 16 * weightPoly.eval (Complex.exp μ) 1 := by
-    have h1 (k : S422 → Fin 3) : (dirac (fun x ↦ centerElement (k x) * 1) spatialLink μ 0).det =
-        (cube evenPoly).eval (Complex.exp μ) (sitePhase k) *
-          (cube oddPoly).eval (Complex.exp μ) (sitePhase k) := by
-      rw [det_dirac_center, det_scalarDirac, eval_cube hq, eval_cube hq, mul_pow]
-    simp only [h1]
-    obtain ⟨hP, hQ, hK⟩ := neutralPart_cube
-    have h2 := PPoly.sum_eval_mul hq 16 (cube evenPoly) (cube oddPoly)
-      (fun m hm n hn ↦ length_addExp (hP m hm) (hQ n hn)) 1
-    have h3 := congrArg (PPoly.eval (Complex.exp μ) 1) hK
-    rw [PPoly.eval_collect, PPoly.eval_append, PPoly.eval_smul, PPoly.eval_nil] at h3
-    push_cast at h3
-    rw [show weightPoly.eval (Complex.exp μ) 1 = PPoly.eval (Complex.exp μ) 1
-      (PPoly.neutralPart (cube evenPoly) (cube oddPoly)) by linear_combination -h3, ← h2]
-    exact (Equiv.arrowCongr siteEquiv.symm (Equiv.refl (Fin 3))).sum_comp fun k ↦
-      (cube evenPoly).eval (Complex.exp μ) (PPoly.centerPhase k) *
-        (cube oddPoly).eval (Complex.exp μ) (PPoly.centerPhase k)
-  have hcard : Fintype.card S422 = 16 := by rw [Fintype.card_congr siteEquiv.symm, Fintype.card_fin]
-  have h4 (n : ℤ) : Complex.exp μ ^ n = Complex.exp (n * μ) := (Complex.exp_int_mul _ _).symm
-  rw [subsetWeight, hsum, hcard, ← mul_assoc, one_div, inv_mul_cancel₀ (by norm_num), one_mul]
-  simp only [weightPoly, PPoly.eval_cons, PPoly.eval_nil, Mono.eval, phase, h4]
-  push_cast
-  simp only [neg_mul, zero_mul, Complex.exp_zero]
-  ring
+  have h (k : S422 → Fin 3) := det_dirac_center spatialExp μ k
+  unfold subsetWeight spatialLink
+  simp only [h]
+  rw [sum_det_scalarDirac_spatialExp, card_S422, ← mul_assoc, one_div,
+    inv_mul_cancel₀ (by norm_num), one_mul, weightReal]
 
-/-- **The weight is negative** at `e^μ = 3/2` and mass zero. -/
-theorem exists_subsetWeight_neg :
-    ∃ r : ℝ, r < 0 ∧ subsetWeight (fun _ : S422 ↦ 1) spatialLink (Real.log (3 / 2)) 0 = r := by
-  refine ⟨_, ?_, subsetWeight_eq _⟩
+theorem weightReal_neg : weightReal (Real.log (3 / 2)) < 0 := by
   have h (n : ℕ) : Real.exp (n * Real.log (3 / 2)) = (3 / 2) ^ n := by
     rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
   have h48 := h 48
@@ -326,8 +372,13 @@ theorem exists_subsetWeight_neg :
   have h24 := h 24
   have h12 := h 12
   push_cast at h48 h36 h24 h12
-  rw [Real.exp_neg, Real.exp_neg, Real.exp_neg, Real.exp_neg, h48, h36, h24, h12]
+  rw [weightReal, Real.exp_neg, Real.exp_neg, Real.exp_neg, Real.exp_neg, h48, h36, h24, h12]
   norm_num
+
+/-- **The weight is negative** at `e^μ = 3/2` and mass zero. -/
+theorem exists_subsetWeight_neg :
+    ∃ r : ℝ, r < 0 ∧ subsetWeight (fun _ : S422 ↦ 1) spatialLink (Real.log (3 / 2)) 0 = r :=
+  ⟨_, weightReal_neg, subsetWeight_eq _⟩
 
 /-- **The conjecture of arXiv:1508.03522 is false**: the weights of the center subsets are not
 positive on all lattices. -/
