@@ -1,6 +1,6 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. Not yet in Lean: the corollary for a compact group with matter from the physical gap and (M), and everything on PEPS (steps 11 and 12). The arguments of this file are paper arguments, unrefereed, unless a declaration is named. The question: the area law and the
+**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. The tails follow from (M) (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). Not yet in Lean: the corollary for a compact group with matter, and everything on PEPS (steps 11 and 12). The arguments of this file are paper arguments, unrefereed, unless a declaration is named. The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -164,7 +164,9 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 - `Ω` is a normalized invariant eigenvector with the gap `Δ` **on the invariant functions** (`IsGappedGroundStateOn`);
 - tails: `‖1_{f(k_e) > M} Ω‖ ≤ e^{-p M}` for `M ≥ m`, with `p = 8 a + 422` (`IsPlanarGroundState`).
 
-Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and `N`. No energy of a function that is not invariant occurs, neither as a hypothesis nor in `C`. For a gap on all functions the tails are a theorem (`exists_isPlanarGroundState`), and the previous theorem is a corollary; there is one proof. The tails follow from the physical gap and (M) at a small rate ("The cutoff"); the rate `p` is then reached with the height `⌊f/k⌋`. This last step is not yet in Lean.
+Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and `N`. No energy of a function that is not invariant occurs, neither as a hypothesis nor in `C`. For a gap on all functions the tails are a theorem (`exists_isPlanarGroundState`), and the previous theorem is a corollary; there is one proof. 
+
+**The tails from (M)** (`Reduction/CoarseHeight.lean`, `States/PlanarAreaLaw.lean`): `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`. The tails are replaced by the hypothesis that the height of every link is larger than `m₀` with probability at most `1/4`; `C` depends on `m₀`. By Markov's inequality this follows from a mean height of at most `m₀/4`, or from a mean energy bounded by `ε` (`norm_cut_height_sq_le_of_mean_energy`), so it is a weak form of (M). The gap on the invariant functions gives tails with a small rate ("The cutoff"), and the rate `p` is reached with the height `⌊f/(K+1)⌋`, for which the Hamiltonian is planar with the same power `a` (`IsPlanarHamiltonian.coarsen`).
 
 
 *Data.* A planar Hamiltonian as in `LGT.LocalCutoff.IsPlanarHamiltonian`, `HasSiteProducts` for its terms, and unitary operators `Θ_v(g)`, products over sites near the position `v`, that commute for different `v`, are closed under the adjoint, and commute with the terms and with the heights.
@@ -179,6 +181,6 @@ Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and 
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
    The cost for a local symmetry: **done** at the abstract level.
-4. The assembly for the area law: **done** for planar Hamiltonians with tails as a hypothesis. Next the tails from (M), and the instances. Then PEPS (steps 11 and 12).
+4. The assembly for the area law: **done** for planar Hamiltonians with (M) as a hypothesis, in the weak form of heights bounded with probability `3/4`. Next the instances. Then PEPS (steps 11 and 12).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.
