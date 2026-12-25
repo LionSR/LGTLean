@@ -38,8 +38,8 @@ open Finset
 variable {X K : Type*} [Fintype K]
 
 /-- **The energy of an eigenstate restricted to a set** `B` exceeds `E ‖ψ_B‖²` by at most
-`Σ_k b_k Σ_{x ∈ A_k} |ψ(x)|²`, `A_k` a set that contains `x` and `σ_k x` whenever one of them lies in
-`B` and the other does not. -/
+`Σ_k b_k Σ_{x ∈ A_k} |ψ(x)|²`, `A_k` a set that contains `x` and `σ_k x` whenever one of them lies
+in `B` and the other does not. -/
 theorem energy_cut_le (𝓗 : HopData X K) {ψ : ℓ²(X, ℂ)} {E : ℝ}
     (hE : ∀ x, 𝓗.act ψ x = E * ψ x) (hb : ∀ k, 0 ≤ 𝓗.bound k) {B : Set X} {A : K → Set X}
     (hA : ∀ k x, ¬(x ∈ B ↔ 𝓗.perm k x ∈ B) → x ∈ A k ∧ 𝓗.perm k x ∈ A k) :

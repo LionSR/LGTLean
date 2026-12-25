@@ -156,10 +156,10 @@ theorem norm_sq_sub_cut_le (hg : g ≠ 0) (hψ : ‖ψ‖ = 1)
     omega
   · rw [sum_const, card_univ, nsmul_eq_mul]
 
-/-- **The least energy on the physical register.** Let every link lie in at most `n` plaquettes, each
-passing it at most once, `√n ≤ g² M`, and `|E| δ ≤ 1/2` for `δ = 2 (e√n/(g² M))^{4M}`. The least
-energy of the states with `div l = 0` and `|l_e| ≤ M` is at most `E₀ + (n/g²) |E| δ`, `E₀` the
-ground state energy. -/
+/-- **The least energy on the physical register.** Let every link lie in at most `n` plaquettes,
+each passing it at most once, `√n ≤ g² M`, and `|E| δ ≤ 1/2` for `δ = 2 (e√n/(g² M))^{4M}`. The
+least energy of the states with `div l = 0` and `|l_e| ≤ M` is at most `E₀ + (n/g²) |E| δ`, `E₀`
+the ground state energy. -/
 theorem groundEnergy_physicalRegister_le (hg : g ≠ 0) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
     (hn0 : 0 < n) (hn : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n)
     (hM : √n ≤ g ^ 2 * M)
