@@ -19,7 +19,8 @@ hypothesis on the gap. See "What is proved". For the literature see the last sec
 
 **Limits.** The vector of the network is gauge invariant; that its tensors can be chosen symmetric under an action of the group on the bonds is not
 shown. The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
-a factor: this is a statement about polynomial growth and not a practical bound. Errors below the order of `1/L` are not treated.
+a factor: this is a statement about polynomial growth and not a practical bound. An exact network has a bond dimension of at most `q^{O(L²)}`,
+which is smaller than `A L^w` until `L` is of the order `10⁸` (an estimate). See `area_law_overview.md`. Errors below the order of `1/L` are not treated.
 
 ## Target
 

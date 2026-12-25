@@ -1,0 +1,65 @@
+# Gap, area law and tensor networks for untruncated gauge theories in 2+1 dimensions: what is claimed
+
+**Status, 2026-12-25.** The theorems named here are proved in Lean with the axioms `propext`, `Classical.choice`, `Quot.sound` only. Their statements were
+read a second time, independently of the proofs, down to the definitions; no error was found. The judgements about novelty rest on short web searches and are not certain.
+
+## The claim
+
+**Given a spectral gap, the ground state of a lattice gauge theory in 2+1 dimensions with a compact gauge group and no cutoff of the links obeys a strict area law, and has gauge-invariant
+approximations by projected entangled pair states of polynomial bond dimension.** The gap is a *hypothesis*, for the gauge-invariant states only, and the coupling is arbitrary.
+
+| Statement | Declaration |
+|---|---|
+| `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
+| the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
+| PEPS, bond dimension `A L^w`, error `3/L`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
+
+**The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
+
+| Theory | Condition | Declaration |
+|---|---|---|
+| `SU(N)`, `N ≥ 2` | `20 N ≤ g⁴ C_F` | `LGT.YangMills.exists_configEntropy_le_specialUnitary`, `exists_hasInvariantPEPS_specialUnitary` |
+| compact QED | `21 ≤ g⁴` | `LGT.CompactQED.exists_fluxEntropy_le_of_le` |
+| compact group with heavy commuting matter | `320 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_matter` |
+
+## What is not the novelty
+
+**The gap at strong coupling is of a known type.** Yarotsky, arXiv:math-ph/0412040, proves a gap uniform in the volume for weak perturbations of classical lattice systems with a simple
+gapped product ground state, also with infinitely many states at a site. The Kogut–Susskind Hamiltonian at strong coupling is of this kind. What is ours is the explicit
+condition, the open lattice and the formal proof.
+
+**At strong coupling there are simpler ways to the area law.** For compact QED at `g⁴ ≥ 640 e` the library has one, by an expansion and with an explicit constant
+(`LGTLean/Examples/StrongCouplingAreaLawUntruncated.lean`). For `SU(N)` we expect the same. *Paper argument, with one gap:* the ground state is `Ω = e^{a†(T)} |o⟩`, `T` a function of the
+excited configurations and `a†` the operator that creates them. Split `T = T_A + T_B + T_×`, `T_×` the configurations with excitations on both sides of the cut, and let `K = Σ |T_×(y)|`. The operators
+that create one configuration commute, are partial isometries and are products over the cut. So `φ = e^{a†(T_A + T_B)} |o⟩` is a product vector with `‖φ‖ ≤ e^K ‖Ω‖`, the sum of the Schmidt coefficients of
+`Ω/‖Ω‖` is at most `e^{2K}`, and `S ≤ S_{1/2} ≤ 4K`, in every dimension of space and for any number of states of a link. **The gap in the argument is the bound `K ≤ c |∂A|`**, an `ℓ¹` bound of `T`
+that decays with the size of an excitation; for a nonabelian group it is not proved here. A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is
+a sketch only.
+
+So the theorems at strong coupling show that the hypotheses of the general theorem are not empty. **The weight is on the implication from the gap, at every coupling where there is one.**
+
+**For spins.** For a finite local dimension both implications are those of the manuscripts of OpenAI of September 24, 2026, on the area law and on *Polynomial PEPS approximation of gapped
+square-grid ground states*, as formalized in TNLean. The manuscripts are public and, to our knowledge, not peer reviewed. The theorems here do not depend on trust in them, since the proofs are
+complete in Lean; their attribution does. New here are the absence of a cutoff of the local spaces, the constants that do not see the on-site terms, and the gauge invariance.
+
+**Along a gapped path.** For spins with a finite local dimension the area law is stable along a path of gapped Hamiltonians: Van Acoleyen, Mariën and Verstraete, arXiv:1304.5931, and Mariën, Audenaert, Van Acoleyen and
+Verstraete, arXiv:1411.0680 (abstracts read). This gives an area law near a product state too. The local dimension enters the bound of the rate, so it does not apply as it stands to links with
+infinitely many states.
+
+**Other results nearby.** Gibbs states, and ground states under a condition on the density of states, have PEPS with a bond dimension `(N/ε)^{O(β)}` and `N^{O(log N)}`: arXiv:1406.2973 (abstract read). An expansion of the entropy of
+`SU(N)` Yang–Mills theory at strong coupling, by the replica method and not a proof, gives an area law up to the third order: arXiv:1503.01766 (abstract read). For one space dimension, bosons and the
+specific heat see `area_law_result.md`.
+
+**What was searched and not found**: a strict area law from a gap in two dimensions for infinitely many states at a site, or for a Hamiltonian lattice gauge theory; an approximation in norm by PEPS for such systems.
+
+## What a reader should know before using the statements
+
+- **The bound for the PEPS is asymptotic.** The exponent `w` is at least `685013510424821760`, the congestion of the routing in TNLean's proof. An exact network of the state has a bond dimension
+  of at most `q^{O(L²)}`, `q` the number of states of a vertex, which is below `A L^w` until `L` is of the order `10⁸` (an estimate). So the theorem says that the growth is polynomial, and nothing about lattices that anyone simulates.
+- **The physical space of a tensor grows** like a power of `log L`, with the cutoff of the links. The family does not have a fixed local dimension.
+- **The constants depend on the coupling.** They do not depend on `L`, at fixed `N` and `g`. Nothing is uniform for `g → ∞` or as the gap closes.
+- **The lattice.** The links are those that begin at the `L × L` vertices, with ends among `(L+1) × (L+1)`. The `2L` links that leave the square lie in no plaquette, and the Gauss law at their ends forces them into
+  the constant function. So `Ω` is the ground state of the ordinary open `L × L` lattice with its `(L-1)²` plaquettes, times `2L` links without flux.
+- **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. For the entropy of the gauge-invariant operators see
+  `area_law_gauge_algebra.md`.
+- **Not covered**: a proof of the gap at weak coupling, the continuum limit, three space dimensions, light matter, fermions (`area_law_matter.md`).

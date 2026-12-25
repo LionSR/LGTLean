@@ -29,9 +29,20 @@ of a link.
 
 **What is not claimed.** The vector of the network is gauge invariant; the single tensors are not
 shown to be symmetric under a group action on the bonds. An error of the order of `1/L` is that of
-the theorem in TNLean on which the proof rests; a smaller error is not treated. The exponent of `L`
-is very large. The statements are about a lattice at a fixed coupling, uniform in its size, and not
-about a continuum limit.
+the theorem in TNLean on which the proof rests; a smaller error is not treated. The statements are
+about a lattice at a fixed coupling, uniform in its size, and not about a continuum limit; the
+constants depend on the coupling.
+
+**The bound is asymptotic.** The exponent `w` of the proof contains the congestion
+`685013510424821760` of the routing in TNLean as a factor. An exact network for the state has a
+smaller bond dimension than `A L^w` until `L` is of the order `10⁸` (an estimate). The physical
+space of a tensor is that of two links below the cutoff, so its dimension grows like a power of
+`log L`.
+
+*The lattice.* `Link L` are the links that begin at the `L × L` vertices. The `2 L` links that leave
+the square lie in no plaquette, and Gauss' law at their ends forces them into the constant function.
+So `Ω` is the state of the open `L × L` lattice with its `(L - 1)²` plaquettes, times `2 L` links
+without flux.
 
 *Proof.* As for the area law (`LGTLean.Examples.CompactGroupAreaLaw`), with
 `LGT.LocalCutoff.exists_hasNearbyPEPS`. The number of states of a link with `E² ≤ r` is at most a
