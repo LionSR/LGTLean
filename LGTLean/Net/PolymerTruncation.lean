@@ -46,46 +46,11 @@ variable {Γ E : Type*} [DecidableEq Γ] [DecidableEq E] {J : Γ → Finset E}
 
 /-! ### Connected components -/
 
-/-- One polymer is connected. -/
-theorem isConnectedFamily_singleton (J : Γ → Finset E) (γ : Γ) : IsConnectedFamily J {γ} :=
-  ⟨singleton_nonempty γ, fun _ hU hne hU' ↦
-    absurd ((subset_singleton_iff.1 hU).resolve_left hne.ne_empty) hU'⟩
-
 /-- A polymer that meets a connected set can be added to it. -/
 theorem IsConnectedFamily.insert (h : IsConnectedFamily J C)
     (hγ : ¬ Disjoint (J γ) (C.biUnion J)) : IsConnectedFamily J (insert γ C) := by
-  refine ⟨insert_nonempty γ C, fun U hU hne hUC ↦ ?_⟩
-  by_cases hγC : γ ∈ C
-  · rw [insert_eq_of_mem hγC] at hU hUC ⊢
-    exact h.2 U hU hne hUC
-  obtain ⟨e, he, h1⟩ := not_disjoint_iff.1 hγ
-  obtain ⟨δ, hδ, h2⟩ := mem_biUnion.1 h1
-  -- The part of `U` in `C`.
-  by_cases h3 : U.erase γ = ∅
-  · -- `U = {γ}`.
-    have h4 : U = {γ} := by
-      obtain h5 | h5 := (erase_eq_empty_iff _ _).1 h3
-      · exact absurd h5 hne.ne_empty
-      · exact h5
-    subst h4
-    refine ⟨γ, mem_singleton_self γ, not_disjoint_iff.2 ⟨e, he, mem_biUnion.2 ⟨δ, ?_, h2⟩⟩⟩
-    refine mem_sdiff.2 ⟨mem_insert_of_mem hδ, fun h5 ↦ hγC ?_⟩
-    rwa [← mem_singleton.1 h5]
-  have hUC' : U.erase γ ⊆ C := fun x hx ↦
-    (mem_insert.1 (hU (mem_of_mem_erase hx))).resolve_left (ne_of_mem_erase hx)
-  by_cases h4 : U.erase γ = C
-  · -- `U = C`, and `γ` is outside.
-    have h5 : γ ∉ U := fun h5 ↦ hUC (by rw [← h4, insert_erase h5])
-    rw [erase_eq_of_notMem h5] at h4
-    subst h4
-    exact ⟨δ, hδ, not_disjoint_iff.2 ⟨e, h2, mem_biUnion.2
-      ⟨γ, mem_sdiff.2 ⟨mem_insert_self _ _, h5⟩, he⟩⟩⟩
-  obtain ⟨x, hx, h5⟩ := h.2 _ hUC' (ne_empty_iff_nonempty.1 h3) h4
-  refine ⟨x, mem_of_mem_erase hx, fun h6 ↦ h5 (h6.mono_right (biUnion_subset_biUnion_of_subset_left
-    J fun y hy ↦ ?_))⟩
-  obtain ⟨hyC, hyU⟩ := mem_sdiff.1 hy
-  exact mem_sdiff.2 ⟨mem_insert_of_mem hyC, fun h7 ↦
-    hyU (mem_erase.2 ⟨fun h8 ↦ hγC (h8 ▸ hyC), h7⟩)⟩
+  rw [insert_eq]
+  exact (isConnectedFamily_singleton J γ).union h (by rwa [singleton_biUnion])
 
 open Classical in
 /-- **The connected components** of a set `F` of polymers: the connected subsets that no other
