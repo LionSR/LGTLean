@@ -63,3 +63,17 @@ for d in (4000, 20000, 200000):
         assert z[0] ** 2 >= max(bound, 0.01)
         row.append(f"{z[0]**2:.4f}")
     print(f"d={d}: r for N = 5, 20, 80:", " ".join(row), f"against the bound {bound:.4f}")
+
+# the main inequality of SimplicialGap.lean, for decreasing functions psi of w = z^2
+for d in (4.5, 6, 20):
+    for n in (5, 40):
+        z = solve(n, d)
+        w = z**2
+        assert (1 / w).mean() <= d / (d - 4)
+        low = np.minimum(z[:, None], z[None])
+        kern = d / 2 * low / (z[:, None] + z[None]) + 2 * low**2 / (
+            abs(w[:, None] - w[None]) + np.eye(n))
+        for psi in (-np.log(w), 1.0 * (w < np.median(w)), w**-2.0):
+            jump = abs(psi[:, None] - psi[None]) / (w[:, None] * w[None])
+            assert (d - 4) / 4 * jump.sum() <= (jump * kern).sum()
+print("the main inequality holds at the solutions tested")

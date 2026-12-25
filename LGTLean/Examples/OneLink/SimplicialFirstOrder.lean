@@ -13,7 +13,8 @@ to `1` as `d → ∞`.
 Consequently no limit of `scMin N d β / N²` for `N → ∞` is differentiable in `β` at `1/d`
 (`LGT.OneLink.not_differentiableAt_limit`).
 
-**Scope restriction (large `d`):** the source states this for all `d > 4`.
+The statement for all `d > 4`, without an explicit bound, is in
+`LGTLean.Examples.OneLink.SimplicialGap`.
 
 ## The proof
 
@@ -36,20 +37,20 @@ variable {N : ℕ} {β d : ℝ} {x w : Fin N → ℝ}
 /-! ### A cluster of points under a force -/
 
 /-- The cut-off function of the threshold `s` with width `h`. -/
-private noncomputable def cut (s h v : ℝ) : ℝ := max 0 (min 1 ((s - v) / h))
+noncomputable def cut (s h v : ℝ) : ℝ := max 0 (min 1 ((s - v) / h))
 
-private theorem cut_nonneg (s h v : ℝ) : 0 ≤ cut s h v := le_max_left _ _
+theorem cut_nonneg (s h v : ℝ) : 0 ≤ cut s h v := le_max_left _ _
 
-private theorem cut_le_one (s h v : ℝ) : cut s h v ≤ 1 := max_le zero_le_one (min_le_left _ _)
+theorem cut_le_one (s h v : ℝ) : cut s h v ≤ 1 := max_le zero_le_one (min_le_left _ _)
 
-private theorem cut_eq_zero {s h v : ℝ} (hh : 0 < h) (hv : s ≤ v) : cut s h v = 0 :=
+theorem cut_eq_zero {s h v : ℝ} (hh : 0 < h) (hv : s ≤ v) : cut s h v = 0 :=
   max_eq_left ((min_le_right _ _).trans (div_nonpos_of_nonpos_of_nonneg (by linarith) hh.le))
 
-private theorem cut_eq_one {s h v : ℝ} (hh : 0 < h) (hv : v ≤ s - h) : cut s h v = 1 := by
+theorem cut_eq_one {s h v : ℝ} (hh : 0 < h) (hv : v ≤ s - h) : cut s h v = 1 := by
   have : 1 ≤ (s - v) / h := by rw [le_div_iff₀ hh]; linarith
   rw [cut, min_eq_left this]; norm_num
 
-private theorem cut_sub_le {s h u v : ℝ} (hh : 0 < h) (huv : u ≤ v) :
+theorem cut_sub_le {s h u v : ℝ} (hh : 0 < h) (huv : u ≤ v) :
     cut s h u - cut s h v ≤ (v - u) / h := by
   have h1 := abs_max_sub_max_le_abs (min 1 ((s - u) / h)) (min 1 ((s - v) / h)) 0
   have h2 := abs_min_sub_min_le_max 1 ((s - u) / h) 1 ((s - v) / h)
@@ -60,7 +61,7 @@ private theorem cut_sub_le {s h u v : ℝ} (hh : 0 < h) (huv : u ≤ v) :
   exact (le_abs_self _).trans (h1.trans h2)
 
 /-- The difference quotient of the cut-off function. -/
-private theorem quot_le {s h u v : ℝ} (hh : 0 < h) (huv : u < v) :
+theorem quot_le {s h u v : ℝ} (hh : 0 < h) (huv : u < v) :
     (cut s h u - cut s h v) / (v - u) ≤ (if u < s then 1 else 0) * (max h (v - s))⁻¹ := by
   have h0 : 0 < v - u := sub_pos.2 huv
   have hm : 0 < max h (v - s) := lt_of_lt_of_le hh (le_max_left _ _)
@@ -144,7 +145,7 @@ private theorem fraction_step (hN : 0 < N) {D s h : ℝ}
   nlinarith [mul_le_mul_of_nonneg_right h5 hN0.le]
 
 /-- A dyadic bound of the kernel. -/
-private theorem kernel_le {L a v : ℝ} (ha : 0 < a) (m : ℕ) :
+theorem kernel_le {L a v : ℝ} (ha : 0 < a) (m : ℕ) :
     (max (a / 2 ^ (m + 1)) (v - (L + a / 2 ^ m)))⁻¹ ≤
       2 / a + ∑ k ∈ range (m + 1), 2 ^ (k + 2) / a * if v < L + a / 2 ^ k then 1 else 0 := by
   have hp : ∀ k : ℕ, (0 : ℝ) < 2 ^ k := fun k ↦ by positivity
@@ -381,19 +382,21 @@ theorem IsMinimizer.critical_ge_of_le (hN : 0 < N) (hd : 4000 ≤ d)
 
 /-! ### The limit `N → ∞` -/
 
-/-- The second difference of the minimal action in the variable `1/β`. -/
-theorem scMin_second_difference (hN : 0 < N) (hd : 4000 ≤ d) {τ : ℝ} (hτ : 0 < τ) (hτd : τ < d) :
+/-- The second difference of the minimal action in the variable `1/β`, for a lower bound `c` of the
+critical parameter. -/
+theorem scMin_second_difference (hN : 0 < N) (hd0 : 0 < d) {c : ℝ}
+    (hc : ∀ x : Fin N → ℝ, IsMinimizer (1 / d) d x → ∀ k, c ≤ x k + scR x) {τ : ℝ} (hτ : 0 < τ)
+    (hτd : τ < d) :
     scMin N d (d + τ)⁻¹ + scMin N d (d - τ)⁻¹ - 2 * scMin N d d⁻¹ ≤
-      (N : ℝ) ^ 2 * (d * ((d + τ)⁻¹ + (d - τ)⁻¹ - 2 * d⁻¹) - τ / 400) := by
+      (N : ℝ) ^ 2 * (d * ((d + τ)⁻¹ + (d - τ)⁻¹ - 2 * d⁻¹) - τ * c / 4) := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
-  have hd0 : 0 < d := by linarith
   have hβ : 0 < 1 / d := by positivity
   obtain ⟨x, r, hr, hR, -, ⟨k, hk⟩, hm, -⟩ :=
     exists_coexistence (N := N) hN hβ hd0 (by field_simp)
   have h0 := hm 0 le_rfl hr.le
   rw [shift_zero] at h0
   have h1 := hm r hr.le le_rfl
-  have hrc := h0.critical_ge_of_le hN hd k
+  have hrc := hc x h0 k
   rw [hk, hR, zero_add] at hrc
   have e : ∀ (t : ℝ) (y : Fin N → ℝ), scS t⁻¹ d y - scS d⁻¹ d y =
       N / 4 * (t - d) * (∑ i, y i) + (N : ℝ) ^ 2 * d * (t⁻¹ - d⁻¹) := by
@@ -409,31 +412,33 @@ theorem scMin_second_difference (hN : 0 < N) (hd : 4000 ≤ d) {τ : ℝ} (hτ :
   rw [sum_shift] at b1
   have c0 := h0.scMin_eq
   have c1 := h1.scMin_eq
-  have h2 : (N : ℝ) ^ 2 * (τ / 400) ≤ (N : ℝ) ^ 2 * (τ * r / 4) :=
+  have h2 : (N : ℝ) ^ 2 * (τ * c / 4) ≤ (N : ℝ) ^ 2 * (τ * r / 4) :=
     mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
   linarith
 
-/-- **First-order transition at `N = ∞`** for `d ≥ 4000`: if `scMin N d β / N²` converges for every
-`β > 0`, for `N → ∞` or along a subsequence, the limit is not differentiable at `β = 1/d`. -/
-theorem not_differentiableAt_limit (hd : 4000 ≤ d) {l : Filter ℕ} [l.NeBot] (hl : l ≤ atTop)
+/-- **First-order transition at `N = ∞`** from a lower bound `c > 0` of the critical parameter
+uniform in `N`: if `scMin N d β / N²` converges for every `β > 0`, for `N → ∞` or along a
+subsequence, the limit is not differentiable at `β = 1/d`. -/
+theorem not_differentiableAt_limit_of_le (hd0 : 0 < d) {c : ℝ} (hc0 : 0 < c)
+    (hc : ∀ N, 0 < N → ∀ x : Fin N → ℝ, IsMinimizer (1 / d) d x → ∀ k, c ≤ x k + scR x)
+    {l : Filter ℕ} [l.NeBot] (hl : l ≤ atTop)
     {f : ℝ → ℝ} (hf : ∀ β, 0 < β → Tendsto (fun N ↦ scMin N d β / (N : ℝ) ^ 2) l (𝓝 (f β))) :
     ¬ DifferentiableAt ℝ f (1 / d) := by
   intro hD
-  have hd0 : 0 < d := by linarith
   rw [one_div] at hD
   let G : ℝ → ℝ := fun t ↦ f t⁻¹ - d * t⁻¹
   have hinv : HasDerivAt (fun t : ℝ ↦ t⁻¹) (-(d ^ 2)⁻¹) d := hasDerivAt_inv hd0.ne'
   obtain ⟨m, hG⟩ : ∃ m, HasDerivAt G m d :=
     ⟨_, (hD.hasDerivAt.comp d hinv).sub (hinv.const_mul d)⟩
   -- the inequality for the limit
-  have h1 : ∀ τ, 0 < τ → τ < d → G (d + τ) + G (d - τ) - 2 * G d ≤ -(τ / 400) := by
+  have h1 : ∀ τ, 0 < τ → τ < d → G (d + τ) + G (d - τ) - 2 * G d ≤ -(τ * c / 4) := by
     intro τ hτ hτd
     have h2 := ((hf (d + τ)⁻¹ (by positivity)).add (hf (d - τ)⁻¹ (inv_pos.2 (by linarith)))).sub
       ((hf d⁻¹ (by positivity)).const_mul 2)
-    have h3 := le_of_tendsto h2 (b := d * ((d + τ)⁻¹ + (d - τ)⁻¹ - 2 * d⁻¹) - τ / 400) (by
+    have h3 := le_of_tendsto h2 (b := d * ((d + τ)⁻¹ + (d - τ)⁻¹ - 2 * d⁻¹) - τ * c / 4) (by
       filter_upwards [hl (eventually_gt_atTop 0)] with N hN
       have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
-      have h4 := scMin_second_difference hN hd hτ hτd
+      have h4 := scMin_second_difference hN hd0 (hc N hN) hτ hτd
       have h5 : scMin N d (d + τ)⁻¹ / (N : ℝ) ^ 2 + scMin N d (d - τ)⁻¹ / (N : ℝ) ^ 2 -
           2 * (scMin N d d⁻¹ / (N : ℝ) ^ 2) =
             (scMin N d (d + τ)⁻¹ + scMin N d (d - τ)⁻¹ - 2 * scMin N d d⁻¹) / (N : ℝ) ^ 2 := by
@@ -455,7 +460,7 @@ theorem not_differentiableAt_limit (hd : 4000 ≤ d) {l : Filter ℕ} [l.NeBot] 
     exact ((a1.add a2).sub_const (2 * G d)).congr_deriv (by ring)
   have h3 := h2.hasDerivWithinAt (s := Set.Ioi 0)
   rw [hasDerivWithinAt_iff_tendsto_slope' (by simp)] at h3
-  have h4 := le_of_tendsto h3 (b := -(1 / 400)) (by
+  have h4 := le_of_tendsto h3 (b := -(c / 4)) (by
     filter_upwards [Ioo_mem_nhdsGT hd0] with τ hτ
     have h5 := h1 τ hτ.1 hτ.2
     rw [slope_def_field]
@@ -463,6 +468,13 @@ theorem not_differentiableAt_limit (hd : 4000 ≤ d) {l : Filter ℕ} [l.NeBot] 
     rw [show G (d + τ) + G (d - τ) - 2 * G d - (G d + G d - 2 * G d) =
       G (d + τ) + G (d - τ) - 2 * G d by ring, div_le_iff₀ hτ.1]
     linarith)
-  norm_num at h4
+  linarith
+
+/-- The case `d ≥ 4000`. -/
+theorem not_differentiableAt_limit (hd : 4000 ≤ d) {l : Filter ℕ} [l.NeBot] (hl : l ≤ atTop)
+    {f : ℝ → ℝ} (hf : ∀ β, 0 < β → Tendsto (fun N ↦ scMin N d β / (N : ℝ) ^ 2) l (𝓝 (f β))) :
+    ¬ DifferentiableAt ℝ f (1 / d) :=
+  not_differentiableAt_limit_of_le (by linarith) (by norm_num : (0 : ℝ) < 1 / 100)
+    (fun _ hN _ hm k ↦ hm.critical_ge_of_le hN hd k) hl hf
 
 end LGT.OneLink
