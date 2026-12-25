@@ -13,8 +13,8 @@ Let `H(c) = Σ_e ε_e + Σ_i c_i V_i` be a weak perturbation of a product vacuum
 column sums, with couplings `|c_i| ≤ ρ < 1`. For a set `A` of sites the entropy of the ground vector
 on `A` is at most `(2/k) Σ_{e ∈ A} ρ^{ℓ(e)}`, with `ℓ(e)` the number of terms needed to connect the
 site `e` with the complement of `A`. If every site is linked by the terms to at most `D` others and
-`ρ D < 1`, the sum is at most `ρ |∂A| / (1 - ρ D)`, with `∂A` the sites of `A` in a common term with a
-site outside. So
+`ρ D < 1`, the sum is at most `ρ |∂A| / (1 - ρ D)`, with `∂A` the sites of `A` in a common term with
+a site outside. So
 
 `S(A) ≤ S_{1/2}(A) ≤ 2 ρ |∂A| / (k (1 - ρ D))`.
 
@@ -335,7 +335,7 @@ theorem card_layer_le {A : Finset E} {D : ℕ}
 
 /-- The sum of `ρ^{level}` over a region is at most a constant times its boundary, up to a term that
 vanishes for large `M`. -/
-theorem sum_pow_termLevel_le {A : Finset E} {D : ℕ} [DecidableEq ι]
+theorem sum_pow_termLevel_le {A : Finset E} {D : ℕ}
     (hD : ∀ e, (Finset.univ.filter fun e' ↦ ∃ i, e ∈ S i ∧ e' ∈ S i).card ≤ D) {ρ : ℝ}
     (hρ0 : 0 ≤ ρ) (hρD : ρ * D < 1) (M : ℕ) :
     ∑ e ∈ A, ρ ^ termLevel S Aᶜ M e ≤
@@ -403,11 +403,11 @@ theorem IsWeakPerturbationIn.regionEntropy_le_boundary (h : IsWeakPerturbationIn
   · rw [mul_zero, add_zero, ← mul_assoc, div_mul_div_comm]
 
 open Classical in
-/-- **The area law for the ground state of `Σ_e ε_e + Σ_i V_i`, uniform in the number of sites and in
-their dimensions.** Let the terms `V_i` be a weak perturbation of a product vacuum, with column sums
+/-- **The area law for the ground state of `Σ_e ε_e + Σ_i V_i`, uniform in the number of sites and
+in their dimensions.** Let the terms `V_i` be a weak perturbation of a product vacuum, with column sums
 at most `v`, supports of at most `k` sites and at most `d` terms at a site, and let
-`2 e v d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and `2 ρ k d ≤ 1`. If the Hamiltonian is Hermitian, it has a
-unique ground state with gap at least `Δ k / (k + 1)`, and the entropy of the ground state on every
+`2 e v d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and `2 ρ k d ≤ 1`. If the Hamiltonian is Hermitian, it has
+a unique ground state with gap at least `Δ k / (k + 1)`, and the entropy of the ground state on every
 set `A` of sites is at most `4 ρ / k` times the number of sites of `A` in a common term with a site
 outside. The bound holds for the Rényi entropy of order `1/2`, hence for the von Neumann entropy. -/
 theorem IsWeakPerturbation.exists_areaLaw (h : IsWeakPerturbation o ε Φ Δ v k d) {ρ : ℝ}

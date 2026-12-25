@@ -24,8 +24,8 @@ unique, and it is gauge invariant (`LGT.SU2Lattice.Untruncated.exists_isGappedVa
 
 **Scope restriction (strong coupling, flux cutoff):** the statement is for `g²` larger than an
 explicit multiple of `|β|`, at a fixed lattice spacing, and for a finite cutoff, with a bound
-uniform in it. It says nothing about weak coupling or the continuum limit. That the gapped ground states of
-two-dimensional gauge theories obey an area law is an assumption of the tensor network literature;
+uniform in it. It says nothing about weak coupling or the continuum limit. That the gapped ground states
+of two-dimensional gauge theories obey an area law is an assumption of the tensor network literature;
 see `docs/conjectures/area_law_2d.md`.
 
 ## Main results

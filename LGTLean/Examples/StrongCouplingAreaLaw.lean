@@ -10,8 +10,8 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 # The entanglement area law of compact QED and the `ℤ_N` theory at strong coupling
 
 The pure Kogut–Susskind Hamiltonians `(g²/2) Σ_e L_e² - (1/g²) Σ_p cos θ_p` of compact QED, with
-the flux of every link cut off at `|l_e| ≤ M`, and `-λ Σ_e cos(2π l_e/N) - β Σ_p cos θ_p` of the `ℤ_N`
-theory, with no cutoff, on an arbitrary finite lattice whose plaquettes have at most `k` links and
+the flux of every link cut off at `|l_e| ≤ M`, and `-λ Σ_e cos(2π l_e/N) - β Σ_p cos θ_p` of the
+`ℤ_N` theory, with no cutoff, on an arbitrary finite lattice whose plaquettes have at most `k` links and
 whose links lie in at most `d` plaquettes. At strong coupling the entropy of the ground state on a
 set `A` of links is at most `4 ρ / k` times the number of links of `A` that share a plaquette with a
 link outside `A`, with `ρ` the ratio of the magnetic to the electric term in the units of the
@@ -23,8 +23,8 @@ Hamiltonian acts on all of this space, without the Gauss law; its ground state i
 charges (`LGTLean/Examples/StrongCouplingConfinement.lean`).
 
 **Scope restriction (strong coupling, fixed lattice spacing, flux cutoff):** the coupling `g` is
-larger than an explicit constant, and compact QED is treated with a flux cutoff, with a bound uniform
-in it. That the gapped ground states of two-dimensional gauge theories obey an area law is an
+larger than an explicit constant, and compact QED is treated with a flux cutoff, with a bound
+uniform in it. That the gapped ground states of two-dimensional gauge theories obey an area law is an
 assumption of the tensor network literature; see `docs/conjectures/area_law_2d.md`.
 
 ## Main definitions
@@ -35,6 +35,7 @@ assumption of the tensor network literature; see `docs/conjectures/area_law_2d.m
 
 ## Main results
 
+* `LGT.StrongCoupling.exists_isWeakPerturbation_plaquettes` — the interaction of the plaquettes.
 * `LGT.StrongCoupling.hasAreaLaw_plaquettes` — a truncated abelian theory at strong coupling.
 * `LGT.StrongCoupling.hasAreaLaw_hamiltonianKS` — compact QED with a flux cutoff.
 * `LGT.StrongCoupling.hasAreaLaw_hamiltonianZN`,
@@ -92,25 +93,26 @@ theorem configMatrix_add_smul_one (K : Finset F)
     ⟨fun h ↦ funext fun e ↦ Subtype.ext (congrFun h e).symm, fun h ↦ by rw [h]⟩
   simp [configMatrix, Finsupp.single_apply, Matrix.one_apply, h]
 
-/-- **The area law of a truncated abelian theory at strong coupling.** Let `K` be a finite set of
-fluxes containing `0`, and let `T` be the sum of the electric energy `Σ_e f(l_e)`, with `f(0) = 0`
-and `f ≥ Δ > 0` on the other fluxes of `K`, and of the magnetic term
-`Σ_p c (|l + w_p⟩⟨l| + |l - w_p⟩⟨l|)`, with `w_p` zero outside a set `S p` of at most `k` links, at
-most `d` of these sets containing any link. If `4 e |c| d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and
-`2 ρ k d ≤ 1`, the ground state of the truncated theory is unique, its gap is at least
-`Δ k/(k + 1)`, and its entropy on every set `A` of links is at most `4 ρ / k` times the number of
-links of `A` that share a set `S p` with a link outside. No constant depends on the lattice or on
-`K`. -/
-theorem hasAreaLaw_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E} {w : P → E → F} {c : ℝ}
-    {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
+/-- **The magnetic term of a truncated abelian theory is a weak perturbation of the electric
+energy.** Let `K` be a finite set of fluxes containing `0`, and let `T` be the sum of the electric
+energy `Σ_e f(l_e)`, with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes of `K`, and of the magnetic
+term `Σ_p c (|l + w_p⟩⟨l| + |l - w_p⟩⟨l|)`, with `w_p` zero outside a set `S p` of at most `k`
+links, at most `d` of these sets containing any link. If `4 e |c| d (k + 1) ≤ Δ`, the matrix of `T` is the
+electric energy plus an interaction with Hermitian terms that is a weak perturbation of the state
+without flux. -/
+theorem exists_isWeakPerturbation_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E}
+    {w : P → E → F} {c : ℝ} {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
     (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) +
       ∑ p, (c : ℂ) • (raise (w p) + lower (w p)))
-    (hherm : IsHermitianKernel T) {Δ : ℝ} {k d : ℕ} (hf0 : f 0 = 0)
-    (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ) (hS : ∀ p, ∀ e ∉ S p, w p e = 0)
-    (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
-    (hSd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1)
-    (hstrong : 4 * exp 1 * |c| * d * (k + 1) ≤ ρ * Δ) (hρk : 2 * ρ * (k * d) ≤ 1) :
-    HasAreaLaw S (configMatrix K T) (Δ * (k / (k + 1))) (4 * ρ / k) := by
+    {Δ : ℝ} {k d : ℕ} (hf0 : f 0 = 0) (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ)
+    (hS : ∀ p, ∀ e ∉ S p, w p e = 0) (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
+    (hSd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d)
+    (hstrong : 4 * exp 1 * |c| * d * (k + 1) ≤ Δ) :
+    ∃ Φ : Interaction (fun _ : E ↦ K) S, (∀ p, (Φ.term p).IsHermitian) ∧
+      ProductVacuum.IsWeakPerturbation (fun _ : E ↦ (⟨0, h0⟩ : K)) (fun _ a ↦ f a) Φ Δ (2 * |c|)
+        k d ∧
+      Matrix.diagonal (fun x ↦ (ProductVacuum.energy (fun _ : E ↦ fun a : K ↦ f a) x : ℂ)) +
+        Φ.hamiltonian = configMatrix K T := by
   classical
   let X : E → Type _ := fun _ ↦ K
   let o : Config X := fun _ ↦ ⟨0, h0⟩
@@ -152,7 +154,6 @@ theorem hasAreaLaw_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E}
         .of fun x y ↦ if u y + -w p = u x then (1 : ℂ) else 0)
       mem p := Subalgebra.smul_mem _ (add_mem (hshift _ _ (hS p))
         (hshift _ _ fun e he ↦ by rw [Pi.neg_apply, hS p e he, neg_zero])) _ }
-  have hle : ρ * Δ ≤ Δ := mul_le_of_le_one_left hΔ.le hρ.le
   have hweak : ProductVacuum.IsWeakPerturbation o (fun _ a ↦ f a) Φ Δ (2 * |c|) k d :=
     { energy_vacuum _ := hf0
       le_energy e a ha := hf a a.property fun h ↦ ha (Subtype.ext h)
@@ -171,7 +172,7 @@ theorem hasAreaLaw_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E}
           _ ≤ 2 * |c| := by
               rw [← Finset.mul_sum, Finset.sum_add_distrib]
               nlinarith [hcol (w p) y, hcol (-w p) y, abs_nonneg c]
-      weak := le_trans (le_of_eq (by ring)) (hstrong.trans hle) }
+      weak := le_trans (le_of_eq (by ring)) hstrong }
   -- The matrix of `T`.
   have hHT : Matrix.diagonal (fun x ↦ (ProductVacuum.energy (fun _ : E ↦ fun a : K ↦ f a) x : ℂ)) +
       Φ.hamiltonian = configMatrix K T := by
@@ -187,6 +188,42 @@ theorem hasAreaLaw_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E}
     · subst h
       simp [ProductVacuum.energy]
     · rw [ite_eq_right h, ite_eq_right fun h' ↦ h (hu h'.symm)]
+  refine ⟨Φ, fun p ↦ ?_, hweak, hHT⟩
+  ext x y
+  change star ((c : ℂ) * ((if u x + w p = u y then (1 : ℂ) else 0) +
+    if u x + -w p = u y then (1 : ℂ) else 0)) =
+    (c : ℂ) * ((if u y + w p = u x then (1 : ℂ) else 0) +
+    if u y + -w p = u x then (1 : ℂ) else 0)
+  have h1 : u x + w p = u y ↔ u y + -w p = u x := by
+    rw [← sub_eq_add_neg, sub_eq_iff_eq_add, eq_comm]
+  have h2 : u x + -w p = u y ↔ u y + w p = u x := by
+    rw [← sub_eq_add_neg, sub_eq_iff_eq_add, eq_comm]
+  rw [star_mul', star_add, Complex.star_def, Complex.conj_ofReal,
+    add_comm ((starRingEnd ℂ) _) ((starRingEnd ℂ) _)]
+  simp only [h1, h2, apply_ite (starRingEnd ℂ), map_one, map_zero]
+
+/-- **The area law of a truncated abelian theory at strong coupling.** Let `K` be a finite set of
+fluxes containing `0`, and let `T` be the sum of the electric energy `Σ_e f(l_e)`, with `f(0) = 0`
+and `f ≥ Δ > 0` on the other fluxes of `K`, and of the magnetic term
+`Σ_p c (|l + w_p⟩⟨l| + |l - w_p⟩⟨l|)`, with `w_p` zero outside a set `S p` of at most `k` links, at
+most `d` of these sets containing any link. If `4 e |c| d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and
+`2 ρ k d ≤ 1`, the ground state of the truncated theory is unique, its gap is at least
+`Δ k/(k + 1)`, and its entropy on every set `A` of links is at most `4 ρ / k` times the number of
+links of `A` that share a set `S p` with a link outside. No constant depends on the lattice or on
+`K`. -/
+theorem hasAreaLaw_plaquettes {K : Finset F} (h0 : 0 ∈ K) {S : P → Finset E} {w : P → E → F} {c : ℝ}
+    {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
+    (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) +
+      ∑ p, (c : ℂ) • (raise (w p) + lower (w p)))
+    (hherm : IsHermitianKernel T) {Δ : ℝ} {k d : ℕ} (hf0 : f 0 = 0)
+    (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ) (hS : ∀ p, ∀ e ∉ S p, w p e = 0)
+    (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
+    (hSd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ : ρ < 1)
+    (hstrong : 4 * exp 1 * |c| * d * (k + 1) ≤ ρ * Δ) (hρk : 2 * ρ * (k * d) ≤ 1) :
+    HasAreaLaw S (configMatrix K T) (Δ * (k / (k + 1))) (4 * ρ / k) := by
+  have hle : ρ * Δ ≤ Δ := mul_le_of_le_one_left hΔ.le hρ.le
+  obtain ⟨Φ, -, hweak, hHT⟩ := exists_isWeakPerturbation_plaquettes h0 hT hf0 hf hΔ hS hSk hk hSd
+    (hstrong.trans hle)
   have hH : (Matrix.diagonal (fun x ↦
       (ProductVacuum.energy (fun _ : E ↦ fun a : K ↦ f a) x : ℂ)) + Φ.hamiltonian).IsHermitian := by
     rw [hHT]
@@ -263,8 +300,8 @@ theorem hasAreaLaw_hamiltonianZN_of_le {N : ℕ} [NeZero N] {lam β Δ : ℝ} (h
     linarith
 
 /-- **The area law of the `ℤ_N` theory at strong coupling**, `N ≥ 2`, with no truncation: if
-`2 e |β| d (k + 1) ≤ ρ λ (1 - cos(2π/N))`, `λ > 0`, `0 < ρ < 1` and `2 ρ k d ≤ 1`, the ground state is
-unique and its entropy on every set `A` of links is at most `4 ρ / k` times the number of links of
+`2 e |β| d (k + 1) ≤ ρ λ (1 - cos(2π/N))`, `λ > 0`, `0 < ρ < 1` and `2 ρ k d ≤ 1`, the ground state
+is unique and its entropy on every set `A` of links is at most `4 ρ / k` times the number of links of
 `A` that share a plaquette with a link outside. -/
 theorem hasAreaLaw_hamiltonianZN {N : ℕ} [NeZero N] (hN : 2 ≤ N) {lam β : ℝ} (hlam : 0 < lam)
     {k d : ℕ} (hk : 1 ≤ k) (hplaq : ∀ p, (plaq p).2.links.card ≤ k)

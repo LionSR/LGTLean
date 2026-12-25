@@ -1098,6 +1098,7 @@ import LGTLean.States.PEPS.Fermionic.Transfer
 import LGTLean.States.PEPS.Fermionic.TransferGauge
 import LGTLean.States.PEPS.Fermionic.Unroll
 import LGTLean.States.PEPS.FinsumMatrix
+import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.GaugeNecessity
@@ -1108,6 +1109,7 @@ import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
+import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
