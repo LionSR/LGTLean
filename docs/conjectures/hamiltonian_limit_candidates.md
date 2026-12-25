@@ -85,3 +85,22 @@ They have not been formalized for any family of meshes of `SU(2)`. An explicit c
 the boundary of the cube `[-1,1]⁴`, projected to the sphere; its verification needs charts, the Haar
 measure in them, and the passage from Lipschitz to `C¹` functions. A theorem with 1 and 2 as
 hypotheses and no example would not settle the claim and is not stated in the library.
+
+## The limit of continuous time of the transfer matrix
+
+Checked 2026-12-25 with three web queries and the TeX sources of the papers below. On a fixed finite
+spatial lattice let `F_τ = e^{-τV/2} C_{c/τ} e^{-τV/2}`, with `C_β` the convolution on every link by the
+normalized temporal Wilson weight `exp(β Re tr U / N)`. The claim is that `-(1/τ) log λ_k(F_τ)` tends
+to the `k`-th level of the Kogut–Susskind Hamiltonian as `τ → 0`.
+
+* **`SU(2)`: a proof is available in a preprint.** A. Mihajlovic, arXiv:2611.11534 (version 5), Theorem
+  `ham:time_continuum`, equation `ham:energies`: every fixed level, with Gauss's law, on periodic cubic
+  lattices, from convergence of the resolvents in norm. The proof was read and no error was seen; it was
+  not checked line by line. It bounds the multipliers `I_n(β)/I_1(β)`, so it is written for `SU(2)`.
+* **Other groups.** No proof for `U(1)` or `SU(N)`, `N ≥ 3`, was found. The limit is quoted from Creutz's
+  derivation: arXiv:2506.16559, "one can obtain the Kogut-Susskind Hamiltonian from the Wilson action by
+  taking the limit of vanishing Euclidean time-like lattice spacing"; also arXiv:2503.11480 and
+  arXiv:2107.01166. For finite groups the kinetic part degenerates unless the couplings are scaled
+  differently, as arXiv:2107.01166 notes in an appendix.
+
+So a formalization for `SU(N)` would extend a known result to other groups, not settle an open question.
