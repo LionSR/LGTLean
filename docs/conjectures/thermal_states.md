@@ -21,6 +21,7 @@ with `∂A` the plaquettes and hopping terms that act on both parts.
 
 * The Hilbert space is that of all states of the links and the vertices, **not only the gauge-invariant ones**.
 * The region of `A` consists of the vertices of `A` and the links that begin there. The entropies are those of the sites in the Jordan–Wigner order in which `A` comes first. In this order the terms on either side of the cut are operators on this side (`LGT.YangMills.MatterSites.IsFermionMatter.fermionCoupling_mem_region`): in a term on `Aᶜ` the parts of the strings on `A` cancel.
+* In Lean every site carries an idle factor, a link space with the energy `(g²/2) E²` at a vertex and a matter space with the energy zero at a link, on which the interaction does not act. The Gibbs state is a product with the states of these factors, and each of them is on one side of the cut. So they add to the three entropies and not to the mutual information. This last remark is not a theorem in Lean.
 * The bound grows like `β`. It says nothing about ground states.
 
 ## 2. The gauge-invariant states (paper argument, not in Lean)
