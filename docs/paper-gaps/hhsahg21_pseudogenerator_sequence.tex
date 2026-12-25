@@ -1,0 +1,68 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Noncompliant Sequences of Local Pseudogenerators}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Halimeh, Homeier, Schweizer, Aidelsburger, Hauke and Grusdt, \emph{Stabilizing
+lattice gauge theories through simplified local pseudogenerators},
+arXiv:2108.02203v2, \texttt{manuscript.tex}. The $\mathbb Z_2$ gauge theory $H_0$ on
+an open chain with the local error $\lambda H_1$ (\texttt{eq:H1}) is protected by
+$V\sum_jc_j(W_j-1)$ with the pseudogenerators $W_j$ of \texttt{eq:pseudoGen} and the
+noncompliant sequence $c_j=(6(-1)^j+5)/11$. From exact diagonalization for $L=6$ the
+source concludes that the violation has ``a plateau $\propto\lambda^2/V^2$ beginning
+at $t\propto1/V$ and persisting over indefinite times at large enough $V$''
+(line 244), and that the ``protection works for generic initial states within a
+gauge-invariant sector'' (line 436).
+
+\section{The statement is false for three sites}
+
+Let $L=3$ and let there be two bosons. The sequence has the same value at the sites
+$1$ and $3$, and a configuration $\varphi$ with $G_1=G_3=-1$ and $W_1=3$, $W_3=-1$ is
+not seen by the protection. In the target sector $G_j=1$ let $\psi_{12}$ and
+$\psi_{23}$ be the product states with bosons at the sites $1,2$ and $2,3$. The
+superposition
+\[
+  \psi\propto\bigl(J+\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)\psi_{12}
+  -\bigl(J-\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)\psi_{23}
+\]
+is an eigenvector of the part of $H_0+\lambda H_1$ that commutes with the
+protection, with the same eigenvalue $-h$ as $\varphi$. In second order the two are
+coupled with the strength $\frac{11}{480}\lambda^2\kappa/V$,
+\[
+  \kappa=44\,\alpha_3(\alpha_3-\alpha_4)\bigl(J+\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)
+  -5(\alpha_1+\alpha_2)^2\bigl(J-\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)
+\]
+(\texttt{LGT.Z2Pseudogenerator.star\_violated\_dotProduct\_secondOrder}). If
+$\lambda\kappa\ne0$, there are $s,c>0$ such that for all large $V$ the violation of
+$\psi$, and its mean over the time, are at least $c$ at the time $sV$
+(\texttt{LGT.Z2Pseudogenerator.exists\_le\_violation}). For every large $V$ this holds
+for the mean in one of the two product states
+(\texttt{LGT.Z2Pseudogenerator.exists\_le\_meanViolation\_product}).
+
+\section{What is not affected}
+
+The bound of the source for times of order $V$, with an error proportional to
+$tV_0^2L^2/V$, and its results for compliant sequences. The numerical results of the
+source for $L=6$ and three bosons: they are reproduced by
+\texttt{scripts/pseudogenerator\_sequence.py}, where the violation is of the order
+$\lambda^2/V^2$ for all states in the target sector. For $L=4$ and two bosons the
+violation again does not decrease with $V$, for some product states too; this is
+only numerical.
+
+The source does not say what $\tau^x_{0,1}$ in $G_1$ is on the open chain. Here it is
+fixed to the value $1$. No term of the Hamiltonian acts on this link.
+
+\end{document}

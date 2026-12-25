@@ -467,6 +467,8 @@ import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.Z2Pseudogenerator.Defs
+import LGTLean.Models.Z2Pseudogenerator.ThreeSites
 import LGTLean.Models.Z2Staircase.Action
 import LGTLean.Models.Z2Staircase.Defs
 import LGTLean.Models.Z2Staircase.FinalPlateau

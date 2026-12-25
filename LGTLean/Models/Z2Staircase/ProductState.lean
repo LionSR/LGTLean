@@ -714,7 +714,8 @@ theorem exists_le_violation_sourceState (hJa : Ja ≠ 0) (hf : f ≠ 0) :
     rw [hφ, toLp_add]
     refine (norm_add_le _ _).trans ?_
     rw [hcn, hcn]
-    exact add_le_add (mul_le_mul_of_nonneg_left (norm_half_oscillation_le ωx s _ zx _) (abs_nonneg _))
+    exact add_le_add
+      (mul_le_mul_of_nonneg_left (norm_half_oscillation_le ωx s _ zx _) (abs_nonneg _))
       (mul_le_mul_of_nonneg_left (norm_half_oscillation_le ωw s _ zw _) (abs_nonneg _))
   -- expectation in `φ`
   have ox : O *ᵥ x = (-4 : ℂ) • x := oddCharge_mulVec_initialVec
