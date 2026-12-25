@@ -192,6 +192,7 @@ import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
+import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
@@ -648,6 +649,7 @@ import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection

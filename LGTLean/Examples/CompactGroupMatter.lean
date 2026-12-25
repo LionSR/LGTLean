@@ -45,8 +45,12 @@ whose terms are sums of few products (`LGT.LocalCutoff.exists_configEntropy_le`)
 *An example*: hard-core bosons in the representation of the gauge group, with a mass
 (`LGT.YangMills.MatterSites.isMassive_hardCore`).
 
-**Not covered**: matter without a unique gauge-invariant lowest state at a vertex, light matter, and
-fermions; see `docs/conjectures/area_law_matter.md`.
+*Other terms.* The gap and the area law are proved for any terms that act on few sites close to each
+other (`LGT.YangMills.IsLinkBasis.exists_groundState_closeTerms`). The theorem above is one case, and
+fermions are another (`LGTLean/Examples/CompactGroupFermionAreaLaw.lean`).
+
+**Not covered**: matter without a unique gauge-invariant lowest state at a vertex, and light matter;
+see `docs/conjectures/area_law_matter.md`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks

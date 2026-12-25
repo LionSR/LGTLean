@@ -3338,8 +3338,10 @@ moved to QICLean). **Under the same hypotheses the ground state is within `3/L` 
 projected entangled pair state of bond dimension at most `A L^w`**, with the heights of the links cut off at the order of `log L`
 (`Examples/CompactGroupPEPS.lean`, `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary` for `SU(N)`;
 `docs/conjectures/peps_without_cutoff.md`); left are smaller errors and tensors that are symmetric under the group. With heavy
-commuting matter at strong coupling the gap and the area law are proved as well (`Examples/CompactGroupMatter.lean`); for
-light matter and fermions see `docs/conjectures/area_law_matter.md`.
+commuting matter at strong coupling the gap and the area law are proved as well (`Examples/CompactGroupMatter.lean`), and for
+heavy fermions if the fermion parity is a gauge transformation, such as for `SU(N)` with `N` even, with the gap on the gauge-invariant
+states (`Examples/CompactGroupFermionAreaLaw.lean`, `Examples/SpecialUnitaryFermions.lean`). Fermions with odd `N`, in particular `SU(3)`,
+and light matter are open; see `docs/conjectures/area_law_matter.md`.
 
 Outside the scope and the stages, at the request of the repository owner:
 
