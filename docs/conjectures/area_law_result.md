@@ -37,7 +37,7 @@ implication at every other coupling.
 
 ## What it does not say
 
-- It does not say that there is a gap. Below `g⁴ = 40 e` a gap uniform in `L` is not proved here.
+- It does not say that there is a gap. Below `g⁴ = 40 e` a gap uniform in `L` is not proved in Lean; on paper it is for `g⁴ ≥ 19` (`compact_qed_gap.md`).
 - If the gap closes as `L` grows, `C(g, Δ_L)` is not controlled. `C` is not explicit in the statement, and nothing is said about
   `g → 0`, `Δ → 0` or the continuum limit. **It is not a statement about the mass gap or about Wilson's area law for loops.**
 - It is about the entropy of von Neumann. For Rényi orders below one a gap does not imply an area law for spins in two dimensions
@@ -125,14 +125,15 @@ chains (abstract read), and the theorem in one space dimension above.
 
 **The gap of compact QED in 2+1 dimensions.** *Not known to us as a theorem for the Hamiltonian `H` at every coupling.*
 
-- Göpfert and Mack, Commun. Math. Phys. 82 (1982) 545. **The paper could not be opened**; the abstract was read at OSTI. It treats the
-  Euclidean theory in three dimensions with the *Villain* action. The string tension is positive at every coupling, and a continuum limit exists that is a
-  free scalar field of mass `m_D`. The abstract states no gap of a lattice Hamiltonian and none at every coupling. Whether the
-  text bounds the decay of correlations at every coupling was not checked.
-- Two later papers disagree on what is known. Nissim, arXiv:2510.22788v1, introduction (read), cites Göpfert and Mack for a mass gap of the three-dimensional `U(1)`
-  theory at every `β`. Tomar, arXiv:2611.38488v1, Section 1.2 (read), writes of the Wilson action, about the area law and
+- Göpfert and Mack, Commun. Math. Phys. 82 (1982) 545, read in part in the preprint DESY 81-036. It treats the Euclidean theory in three dimensions with
+  the *Villain* action. The string tension is positive at every coupling. A lower bound of the glueball mass is asserted for weak coupling only, with the
+  details left to the reader, and the authors write that intermediate couplings are not under control. No Hamiltonian is treated.
+- Later papers disagree on what is known. Nissim, arXiv:2510.22788v1, introduction (read), cites Göpfert and Mack for a mass gap of the three-dimensional `U(1)`
+  theory at every `β`; the pages that we read do not support this. Tomar, arXiv:2611.38488v1, Section 1.2 (read), writes of the Wilson action, about the area law and
   such a mass gap, that "no proof for the Wilson action has been given", and proves the area law for Wilson loops at every coupling
   (Theorem 1.2), not a gap.
+- On paper we have a gap for `g⁴ ≥ 19` in place of `40 e`, and a criterion for every coupling in terms of one two-point function; see
+  `compact_qed_gap.md`, also for the estimates that are missing at weaker coupling.
 - *Our remark, not from a source.* Such a result would not give the gap of `H` directly. `H` is the limit of actions with a Villain
   weight in time and a Wilson weight in space, with couplings that tend to infinity in time and to zero in space. One would need decay of
   correlations for these anisotropic actions, at a rate that is uniform per unit of continuous time, and uniform in `L` with the open boundary.
@@ -140,8 +141,8 @@ chains (abstract read), and the theorem in one space dimension above.
 
 ## Open questions, in order of interest
 
-1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. A first step: does the
-   expansion of Göpfert and Mack work for the anisotropic action, uniformly in the time step?
+1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. The missing
+   estimates are listed in `compact_qed_gap.md`, section 3.
 2. **Nonabelian groups**, first `SU(2)`. A plan is in `area_law_compact_group.md`. The later steps of the chain do not mention the group.
 3. **A general theorem**: on-site energies `f` with `∑_a exp(-β f(a)) ≤ Z` and interactions that change the on-site level by a bounded
    amount. Compact QED would be one case, and rotors another. Without the last condition the logarithmic cutoff is not
