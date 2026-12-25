@@ -18,7 +18,8 @@ of a link.
   vector `Ω` has a gap `Δ` on the gauge-invariant states, then a unit vector within `3/L` of `Ω`
   is a multiple of a projected entangled pair state on the vertices of bond dimension at most
   `A L^w`, on the states of the links with `E² ≤ C ⌈log (L + h₀)⌉²`, **and it is gauge
-  invariant**. The constants depend on the group, `a₀`, `a₁`, `B` and `Δ` only. **The gap is a hypothesis.**
+  invariant**. The constants depend on the group, `a₀`, `a₁`, `B` and `Δ` only. **The gap is a
+  hypothesis.**
 * `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling,
   `160 e N B < a₀ c`, **without a hypothesis on the gap**.
 * `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: the same for `SU(N)`, `N ≥ 2`, with the
