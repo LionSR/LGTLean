@@ -27,6 +27,7 @@ The statements mention no gauge theory; they move to QICLean with its next pin.
 ## Main results
 
 * `Dimer.partition_mul_partition_le` — coverings of two disjoint sets combine.
+* `Dimer.partition_eq_sum_at` — the expansion at a vertex.
 * `Dimer.Reflection.partition_eq` — the decomposition along the axis.
 * `Dimer.Reflection.crossingPartition_eq` — the coverings with given crossing dimers.
 * `Dimer.Reflection.partition_sq_le` — **reflection positivity.**
@@ -161,6 +162,69 @@ theorem partition_le_of_equiv {ends : ε → Set V} {w : ε → ℝ} (hw : ∀ e
   · intro M hM
     obtain ⟨M', hM', rfl⟩ := Finset.mem_map.mp hM
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcov M' (Finset.mem_filter.mp hM').2⟩
+
+omit [Fintype ε] in
+/-- Removing the dimer `e` from a covering. -/
+theorem isCover_insert_iff {ends : ε → Set V} {W : Set V} {e : ε} {M : Finset ε} (he : e ∉ M)
+    (hW : ends e ⊆ W) : IsCover ends W (insert e M) ↔ IsCover ends (W \ ends e) M := by
+  refine forall_congr' fun v ↦ ?_
+  have h : degree ends (insert e M) v = degree ends M v + if v ∈ ends e then 1 else 0 := by
+    rw [degree, degree, Finset.filter_insert]
+    split_ifs with hv
+    · exact Finset.card_insert_of_notMem fun h ↦ he (Finset.mem_filter.mp h).1
+    · rfl
+  rw [h]
+  by_cases h1 : v ∈ ends e
+  · simp [h1, hW h1]
+  · simp [h1]
+
+/-- **The expansion of the partition function at a vertex.** -/
+theorem partition_eq_sum_at (ends : ε → Set V) (w : ε → ℝ) {W : Set V} {v : V} (hv : v ∈ W) :
+    partition ends w W =
+      ∑ e, if v ∈ ends e ∧ ends e ⊆ W then w e * partition ends w (W \ ends e) else 0 := by
+  have h1 : ∀ M : Finset ε, (if IsCover ends W M then ∏ e ∈ M, w e else 0) =
+      ∑ e, if v ∈ ends e ∧ e ∈ M ∧ IsCover ends W M then ∏ e ∈ M, w e else 0 := by
+    intro M
+    by_cases hM : IsCover ends W M
+    · have h2 := hM v
+      rw [ite_eq_left hv, degree, Finset.card_eq_one] at h2
+      obtain ⟨e₀, he₀⟩ := h2
+      have h3 : ∀ e, (e ∈ M ∧ v ∈ ends e) ↔ e = e₀ := fun e ↦ by
+        rw [← Finset.mem_filter (p := fun e ↦ v ∈ ends e), he₀, Finset.mem_singleton]
+      rw [ite_eq_left hM, Finset.sum_eq_single e₀]
+      · rw [ite_eq_left ⟨((h3 e₀).mpr rfl).2, ((h3 e₀).mpr rfl).1, hM⟩]
+      · intro e _ hne
+        exact ite_eq_right fun h ↦ hne ((h3 e).mp ⟨h.2.1, h.1⟩)
+      · intro h
+        exact absurd (Finset.mem_univ _) h
+    · simp [hM]
+  rw [partition, Finset.sum_congr rfl fun M _ ↦ h1 M, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  by_cases he : v ∈ ends e ∧ ends e ⊆ W
+  · rw [ite_eq_left he, partition, Finset.mul_sum, ← Finset.sum_filter]
+    have h2 : ∀ M : Finset ε, (w e * if IsCover ends (W \ ends e) M then ∏ e ∈ M, w e else 0) =
+        if IsCover ends (W \ ends e) M then w e * ∏ e ∈ M, w e else 0 := fun M ↦ by
+      split_ifs
+      · rfl
+      · exact mul_zero _
+    rw [Finset.sum_congr rfl fun M _ ↦ h2 M, ← Finset.sum_filter]
+    have h3 : ∀ {M : Finset ε}, IsCover ends (W \ ends e) M → e ∉ M := fun hM hm ↦
+      (not_mem_ends_of_isCover hM hm he.1).2 he.1
+    refine Finset.sum_nbij' (fun M ↦ M.erase e) (fun M ↦ insert e M) (fun M hM ↦ ?_)
+      (fun M hM ↦ ?_) (fun M hM ↦ ?_) (fun M hM ↦ ?_) (fun M hM ↦ ?_)
+    · have hM' := (Finset.mem_filter.mp hM).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      rw [← isCover_insert_iff (Finset.notMem_erase e M) he.2, Finset.insert_erase hM'.2.1]
+      exact hM'.2.2
+    · have hM' := (Finset.mem_filter.mp hM).2
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, he.1, Finset.mem_insert_self _ _,
+        (isCover_insert_iff (h3 hM') he.2).mpr hM'⟩
+    · exact Finset.insert_erase (Finset.mem_filter.mp hM).2.2.1
+    · exact Finset.erase_insert (h3 (Finset.mem_filter.mp hM).2)
+    · exact (Finset.mul_prod_erase _ _ (Finset.mem_filter.mp hM).2.2.1).symm
+  · rw [ite_eq_right he]
+    refine Finset.sum_eq_zero fun M _ ↦ ite_eq_right fun h ↦ he ⟨h.1, fun x hx ↦ ?_⟩
+    exact not_mem_ends_of_isCover h.2.2 h.2.1 hx
 
 /-- A reflection of a multigraph: involutions of the edges and of the vertices that exchange the
 two sides, such that an edge which is not fixed lies on one side. -/
