@@ -54,3 +54,17 @@ without the approach of the zeros to the boundary; see `one_plaquette_zeros.md`.
 The identification of the boundary of the strong-coupling region with `κ = 1` is ours, from the instanton
 action `arccosh(1/t) − √(1−t²)`. The paper of Kölbig and Rühl was not available here, and the search for
 proofs was not exhaustive.
+
+## Fifth search, 2026-12-25: unproved statements on unitary matrix models
+
+Ten keyword queries on arXiv abstracts and the TeX sources of about twenty papers; not exhaustive. Line numbers
+refer to the TeX sources. Neither target is started in Lean.
+
+| Target | Sentence | Test | Provable? |
+|---|---|---|---|
+| **(C) The "master field" of the Gross–Witten–Wadia model**, Okuyama, arXiv:1705.06542, lines 688–711, `eq:master-wind` | "it is natural to conjecture that the `N×N` matrix `M_0^{-1}M_1` can be thought of as a 'master field' of GWW model"; "we have checked numerically that the expectation values of winding Wilson loops are also reproduced from the trace of master field in the large `N` limit": `⟨Tr U^k⟩ = Tr (M_0^{-1}M_1)^k`, `N ≫ 1` | `scripts/check_gww_master_field.py`: the difference is at most 0.34 for `k ≤ 4`, `N = 3, 10, 25`, `g = 1/2, 1, 3/2, 4`. Where both sides are exponentially small they differ by a factor of about `k`, so the relation holds at order `N` only | **Yes, short.** `M_0^{-1}M_1` is multiplication by `z` compressed to the polynomials of degree `< N`, and `M_0^{-1}M_k` the same for `z^k`. Both `(M_0^{-1}M_1)^k` and `M_0^{-1}M_k` are contractions for the inner product `M_0` and agree on the polynomials of degree `< N − k`. So the traces differ by at most `2k`, for every `N`, every `g` and every positive weight on the circle. The argument is standard for orthogonal polynomials on the circle. In Lean the formula `⟨Tr U^k⟩ = Tr M_0^{-1}M_k` (`eq:exact-tr`, proved in the source) is needed too |
+| **(D) The form of the genus expansion in the gapped phase**, arXiv:1707.09625, lines 991 and 1190–1192 | "the starting point is an educated guess for the `g` dependence of the coefficients […] Such expressions should be proved rigorously": the coefficient of `N^{−2p}`, `p ≥ 2`, in `W_1` is `(g−1)^{2−3p} Σ_{n≤p−2} c_{p,n} g^n` | Not tested here | **Probably, longer.** For `W_1` the discrete Painlevé II equation gives a recursion for the coefficients as rational functions of `g`. The order of the pole at `g = 1` should follow by induction; the regularity at `g = 0` and the degree of the numerator need a cancellation. The forms for `W_k`, `k ≥ 2`, are further statements |
+
+Considered and set aside: the conjecture on the first Borel singularities of Itzykson–Zuber integrals (arXiv:2612.20536,
+`conj:stokes`, proved there for `N = 2`), precise but far from the present tools; the limit of moments of determinants
+of random unitary pencils (arXiv:2506.04400), whose missing part is an analytic domain of convergence.
