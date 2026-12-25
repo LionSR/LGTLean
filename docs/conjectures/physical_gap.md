@@ -179,7 +179,9 @@ The number of states of a site with height at most `M` has to be at most `C e^(a
 
 - `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap`: let `Ψ` be an eigenvector in the physical states with a gap `Δ` on them, and `P(ev(k_e) > ε) ≤ 1/4` for every link. Then the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`.
 - `LGT.YangMills.IsLinkBasis.exists_hasFermionicPEPS_of_physical_gap`: under the same hypotheses and for `L ≥ 1`, `Ψ` is within `3/(2 (L + 1))` of a gauge-invariant fermionic projected entangled pair state with bond spaces of dimension at most `A (L + 1)^w`.
-- `LGT.YangMills.exists_lightFermions_specialUnitary` (`Examples/SpecialUnitaryLightFermions.lean`): both for `SU(N)` with `N` even and the Kogut–Susskind couplings, any `g ≠ 0`, any bounded masses `m_v`, zero or staggered, and any bounded hopping amplitudes.
+- `LGT.YangMills.exists_lightFermions_specialUnitary` (`Examples/SpecialUnitaryLightFermions.lean`): both for `SU(N)` with `N` even and the Kogut–Susskind couplings, any `g ≠ 0`, any bounded masses `m_v` and any bounded hopping amplitudes.
+
+**The corner of the open square.** The lattice `squareLinks L` of this file has a vertex without links, the last corner. The empty and the full vertex are gauge invariant there, and their energies differ by `N m`, `m` the mass of the corner. So a gap `Δ` on the gauge-invariant states implies `Δ ≤ N |m|`: with all masses zero the hypothesis cannot hold, and with a uniform mass `m` only for `|m| ≥ Δ/N`. The corner is not coupled to the rest. With a mass `|m| ≥ Δ/N` at the corner only, the theorems are statements on the other vertices, whose masses may be zero or light. In the same way the gap with commuting matter needs one gauge-invariant state of least mass at the corner. The torus has no such vertex. *To do*: the theorems on an open square without a vertex of this kind, as a case of the theorem for placed lattices.
 
 There is no condition of strong coupling or heavy fermions; the two properties of `Ψ` are hypotheses, and for light fermions we know of no coupling at which they are proved.
 

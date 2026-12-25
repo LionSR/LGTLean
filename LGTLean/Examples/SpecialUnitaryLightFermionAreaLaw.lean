@@ -14,13 +14,19 @@ element of the group. For odd `N`, `SU(3)` among them, the theorem of
 `LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean` applies: the sign is the determinant of the
 representation `s U` of `SU(N) × ℤ₂` (`LGT.RepFunctions.hasSign_of_det`). Together they give the
 area law for every `N ≥ 2` (`LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`), for the
-Kogut–Susskind Hamiltonian on the square lattice, any `g ≠ 0` and any bounded masses, zero, light or
-staggered.
+Kogut–Susskind Hamiltonian on the square lattice, any `g ≠ 0` and any bounded masses.
 
 **The gap on the gauge-invariant states and the bound of the electric energy of the links are
 hypotheses on the ground state.** Whether they hold for light fermions at a given coupling is not
-known here, and nothing is said about a continuum limit. For massless fermions the gap may fail. For
-odd `N` the approximation by projected entangled pair states is not contained.
+known here, and nothing is said about a continuum limit. For odd `N` the approximation by projected
+entangled pair states is not contained.
+
+**The corner of the lattice.** The last corner of the lattice `squareLinks L` is a vertex without
+links. The empty and the full vertex are gauge invariant there, and their energies differ by
+`N m`, `m` the mass of this corner. So the gap `Δ` on the gauge-invariant states implies
+`Δ ≤ N |m|`, and **the hypotheses cannot hold if all masses vanish**. The corner is not coupled to
+the other vertices. For zero or light masses at the other vertices the theorem applies with a mass
+`|m| ≥ Δ / N` at the corner only.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
@@ -65,7 +71,8 @@ in the space of the gauge-invariant states, with
 Then the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`.
 
 **Both properties of `Ψ` are hypotheses.** There is no condition on the size of `g`, `t₀` or `m₁`,
-and none on `N`. -/
+and none on `N`. By the corner without links the gap implies `Δ ≤ N |m|` for the mass
+`m` of this corner, see the introduction of the file. -/
 theorem exists_lightFermions_areaLaw_specialUnitary {n : Type*} [Fintype n] [LinearOrder n]
     [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]

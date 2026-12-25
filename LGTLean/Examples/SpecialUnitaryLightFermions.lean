@@ -17,14 +17,20 @@ The theorems of `LGTLean/Examples/CompactGroupFermionPhysicalGap.lean` and
   + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`
 
 with canonical fermions `ψ` in the defining representation, one species at a vertex: **any
-`g ≠ 0`, any bounded masses `m_v`, zero, light or staggered, and any bounded hopping amplitudes**
+`g ≠ 0`, any bounded masses `m_v` and any bounded hopping amplitudes**
 (`LGT.YangMills.exists_lightFermions_specialUnitary`). A ground state `Ψ` with a gap on the
 gauge-invariant states and with bounded electric energy of the links satisfies the area law and is
 near a gauge-invariant fermionic projected entangled pair state.
 
 **The gap and the bound of the electric energy are hypotheses on `Ψ`.** Whether they hold for light
-fermions at a given coupling is not known here, and nothing is said about a continuum limit. For
-massless fermions the gap may fail.
+fermions at a given coupling is not known here, and nothing is said about a continuum limit.
+
+**The corner of the lattice.** The last corner of the lattice `squareLinks L` is a vertex without
+links. The empty and the full vertex are gauge invariant there, and their energies differ by
+`N m`, `m` the mass of this corner. So the gap `Δ` on the gauge-invariant states implies
+`Δ ≤ N |m|`, and **the hypotheses cannot hold if all masses vanish**. The corner is not coupled to
+the other vertices. For zero or light masses at the other vertices the theorem applies with a mass
+`|m| ≥ Δ / N` at the corner only.
 
 The matter is that of `LGT.FermionFock.matter`, with the empty vertex as the state without fermions
 and without the exchange of occupied and empty modes that the theorems at strong coupling need for
@@ -98,7 +104,9 @@ Then
   `A (L + 1)^w`.
 
 **Both properties of `Ψ` are hypotheses.** There is no condition on the size of `g`, `t₀` or
-`m₁`. -/
+`m₁`. By the corner without
+links the gap implies `Δ ≤ N |m|` for the mass `m` of this corner, see the introduction of the
+file. -/
 theorem exists_lightFermions_specialUnitary {n : Type*} [Fintype n] [LinearOrder n]
     [Nontrivial n] (hn : Even (Fintype.card n)) (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]

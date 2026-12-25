@@ -302,7 +302,8 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap 
   have hX := hX₀.toIsCloseTerms.add_mass (b := signBasis hsign b) (bm := bm) M₁ M
   have hP := isPlanarHamiltonian_of_isCloseTerms
     (isPlacedLattice_squareLinks (L := L)).toIsPlacement.card_pos_le
-    (ev := fun x : κ × Bool ↦ ev x.1) (o := (o, false)) (μ₀ := μ₀) (w := electricWeight a a₀) (r := fun _ _ ↦ 0) (by
+    (ev := fun x : κ × Bool ↦ ev x.1) (o := (o, false)) (μ₀ := μ₀)
+    (w := electricWeight a a₀) (r := fun _ _ ↦ 0) (by
       rintro (e | x)
       exacts [⟨h₀.le_electric e, h₀.electric_le e⟩, ⟨le_rfl, ha₁⟩])
     (fun _ _ ↦ ⟨le_rfl, le_rfl⟩) (fun _ ↦ rfl) h₀'.norm_coupling_le (fun x ↦ hev x.1)
