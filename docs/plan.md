@@ -2353,8 +2353,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   order with explicit frequencies (`Net/Leakage/FirstOrderResonance.lean`,
   `Models/Z2Staircase/FourSites.lean`), and for `J_f² ≥ 3 J_a²` and a special error so does the
   staggered product state (`Models/Z2Staircase/ProductState.lean`). See `docs/conjectures/staircase_prethermalization.md`
-- [x] local pseudogenerators with the noncompliant sequence of arXiv:2108.02203: on three sites they
-  do not protect the gauge symmetry beyond times of order `V`, by a resonance of second order
+- [x] local pseudogenerators with the noncompliant sequence of arXiv:2108.02203: they
+  do not protect the gauge symmetry beyond times of order `V`, for every `L ≥ 3` and every even
+  number of bosons `2 ≤ N < L`, by a resonance of second order
   (`Models/Z2Pseudogenerator/`). See `docs/conjectures/pseudogenerator_sequence.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials

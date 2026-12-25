@@ -27,40 +27,52 @@ at $t\propto1/V$ and persisting over indefinite times at large enough $V$''
 (line 244), and that the ``protection works for generic initial states within a
 gauge-invariant sector'' (line 436).
 
-\section{The statement is false for three sites}
+\section{The statement is false for an even number of bosons}
 
-Let $L=3$ and let there be two bosons. The sequence has the same value at the sites
-$1$ and $3$, and a configuration $\varphi$ with $G_1=G_3=-1$ and $W_1=3$, $W_3=-1$ is
-not seen by the protection. In the target sector $G_j=1$ let $\psi_{12}$ and
-$\psi_{23}$ be the product states with bosons at the sites $1,2$ and $2,3$. The
-superposition
+Let $L\ge3$ and let the number $N$ of bosons be even with $2\le N<L$. The sequence has
+the same value at the sites $1$ and $3$, so that a configuration with $G_1=G_3=-1$,
+$W_1=3$, $W_3=-1$ is not seen by the protection. Write
+$J_\pm=J\pm\frac\lambda2(\alpha_1-\alpha_2)$ and $r=J_-/J_+$.
+
+\paragraph{Two eigenvectors.} In the target sector $G_j=1$ take the configurations in
+which the bosons form $N/2$ pairs on neighbouring sites, with $\tau^x=-1$ exactly on
+the links inside the pairs, and give them the weight $\prod(-r)^{l}$ over the pairs
+$(l,l+1)$. The hops from two neighbouring positions of a pair cancel. The resulting
+state $\psi$ is an eigenvector of the part of $H_0+\lambda H_1$ that commutes with the
+protection, with the eigenvalue $-h(L-N)$
+(\texttt{LGT.Z2Pseudogenerator.blockPart\_mulVec\_dimerVec}). The state $\varphi$ with
+bosons at the sites $1$ and $2$, $\tau^x=1,-1,1$ on the first three links, and pairs
+from the site $4$ on is an eigenvector with the same eigenvalue
+(\texttt{LGT.Z2Pseudogenerator.blockPart\_mulVec\_violatedVec}). A term on one bond
+that keeps the protection keeps every $W_j$, because $c_{j+1}\ne\pm c_j$ and
+$W_j\in\{-1,1,3\}$; this excludes the hops on the bonds $(1,2)$, $(2,3)$, $(3,4)$.
+
+\paragraph{The coupling.} In second order
+$\langle\varphi,\psi\rangle_2=-\frac{11}{480}\lambda^2\kappa\,\|\varphi\|^2/V$ with
 \[
-  \psi\propto\bigl(J+\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)\psi_{12}
-  -\bigl(J-\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)\psi_{23}
+  \kappa=44\,\alpha_3(\alpha_3-\alpha_4)-5(\alpha_1+\alpha_2)^2r
 \]
-is an eigenvector of the part of $H_0+\lambda H_1$ that commutes with the
-protection, with the same eigenvalue $-h$ as $\varphi$. In second order the two are
-coupled with the strength $\frac{11}{480}\lambda^2\kappa/V$,
-\[
-  \kappa=44\,\alpha_3(\alpha_3-\alpha_4)\bigl(J+\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)
-  -5(\alpha_1+\alpha_2)^2\bigl(J-\tfrac\lambda2(\alpha_1-\alpha_2)\bigr)
-\]
-(\texttt{LGT.Z2Pseudogenerator.star\_violated\_dotProduct\_secondOrder}). If
-$\lambda\kappa\ne0$, there are $s,c>0$ such that for all large $V$ the violation of
-$\psi$, and its mean over the time, are at least $c$ at the time $sV$
+(\texttt{LGT.Z2Pseudogenerator.star\_violatedVec\_dotProduct\_secondOrder}).
+
+\paragraph{The violation.} If $\lambda$, $J_+$, $J_-$ and $\kappa$ are not zero, there
+are $s,c>0$, depending on $L$ and the parameters, such that for all large $V$ the
+violation of $\psi$, and its mean over the time, are at least $c$ at the time $sV$
 (\texttt{LGT.Z2Pseudogenerator.exists\_le\_violation}). For every large $V$ this holds
-for the mean in one of the two product states
-(\texttt{LGT.Z2Pseudogenerator.exists\_le\_meanViolation\_product}).
+for the mean in one of the product states of the sector
+(\texttt{LGT.Z2Pseudogenerator.exists\_le\_meanViolation\_product}). The assumptions
+hold for small $\lambda\ne0$ if $J\ne0$ and
+$44\alpha_3(\alpha_3-\alpha_4)\ne5(\alpha_1+\alpha_2)^2$
+(\texttt{LGT.Z2Pseudogenerator.exists\_isResonant}).
 
 \section{What is not affected}
 
 The bound of the source for times of order $V$, with an error proportional to
 $tV_0^2L^2/V$, and its results for compliant sequences. The numerical results of the
-source for $L=6$ and three bosons: they are reproduced by
-\texttt{scripts/pseudogenerator\_sequence.py}, where the violation is of the order
-$\lambda^2/V^2$ for all states in the target sector. For $L=4$ and two bosons the
-violation again does not decrease with $V$, for some product states too; this is
-only numerical.
+source for $L=6$ and three bosons: this number is odd, and there is no state of pairs.
+They are reproduced by \texttt{scripts/pseudogenerator\_sequence.py}.
+
+The constant $c$ can be very small, about $10^{-7}$ for the coefficients of the source
+in some cases, since the diagonal terms of second order separate the two energies.
 
 The source does not say what $\tau^x_{0,1}$ in $G_1$ is on the open chain. Here it is
 fixed to the value $1$. No term of the Hamiltonian acts on this link.

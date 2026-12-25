@@ -32,7 +32,8 @@ Notes:
 - `hhsahg21_pseudogenerator_sequence.tex` (false source, resolved): the statement of
   arXiv:2108.02203 that a noncompliant sequence of local pseudogenerators
   protects the gauge symmetry over indefinite times for generic initial states
-  is false for `L = 3` with two bosons, by a resonance of second order.
+  is false for every `L ≥ 3` and every even number `N` of bosons with
+  `2 ≤ N < L`, by a resonance of second order.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in

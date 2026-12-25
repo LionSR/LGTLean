@@ -8,39 +8,49 @@ initial states. Question: is this true for all sizes and states?
 
 ## Proved in Lean
 
-`LGTLean/Models/Z2Pseudogenerator/`. No, not for `L = 3` with two bosons, for the Hamiltonian, the
-error and the sequence of the source:
+`LGTLean/Models/Z2Pseudogenerator/`. No: not for any `L ≥ 3` and any even number `N` of bosons with
+`2 ≤ N < L`, for the Hamiltonian, the error and the sequence of the source. At half filling this
+covers every `L` divisible by `4`.
 
-- The protection does not see a configuration with `G₁ = G₃ = -1`. One state in the target sector has
-  the same energy, for all `J`, `h`, `λ` and `α_j`, and the coupling of second order is
-  `11 λ² κ / (480 V)` with an explicit `κ` (`star_violated_dotProduct_secondOrder`).
-- If `λ κ ≠ 0`, there are `s, c > 0` such that for all large `V` the violation is at least `c` between
-  the times `s V / 2` and `s V`, and its mean over `[0, s V]` is at least `c / 2`
-  (`exists_le_violation`).
-- For every large `V` one of two product states with bosons on neighbouring sites has a mean violation
-  of at least a constant at the time `s V` (`exists_le_meanViolation_product`).
+- The protection does not see a configuration with `G₁ = G₃ = -1`. The superposition of all
+  configurations of `N/2` neighbouring pairs, with alternating signs, is an eigenvector in the target
+  sector for every `L` (`blockPart_mulVec_dimerVec`), and a state with `G₁ = G₃ = -1` and pairs from
+  the fourth site on has the same eigenvalue (`blockPart_mulVec_violatedVec`), for all `h`.
+- The coupling of second order is `-11 λ² κ / (480 V)` times the square of the norm of the violated
+  state, with `κ = 44 α₃ (α₃ - α₄) - 5 (α₁ + α₂)² r` and `r` the ratio of the hopping amplitudes
+  `J ∓ λ (α₁ - α₂) / 2` (`star_violatedVec_dotProduct_secondOrder`).
+- If `λ`, both amplitudes and `κ` are not zero, there are `s, c > 0` such that for all large `V` the
+  violation is at least `c` between the times `s V / 2` and `s V`, and its mean over `[0, s V]` is at
+  least `c / 2` (`exists_le_violation`). For every large `V` a product state of the target sector with
+  `N` bosons has a mean violation of at least a constant (`exists_le_meanViolation_product`).
+- The assumptions hold for all small `λ ≠ 0` if `J ≠ 0` and `44 α₃ (α₃ - α₄) ≠ 5 (α₁ + α₂)²`
+  (`exists_isResonant`).
 
-The constants may depend on the parameters. For `J ≠ 0` and
-`44 α₃ (α₃ - α₄) ≠ 5 (α₁ + α₂)²` the constant `κ` is not zero for small `λ`; this holds for the
-coefficients of the source at `χ = 1.84`, by a numerical evaluation. See
-`docs/paper-gaps/hhsahg21_pseudogenerator_sequence.tex`.
+**The constant can be small.** It depends on `L` and the parameters, and the proof uses short times
+`s V` only. See `docs/paper-gaps/hhsahg21_pseudogenerator_sequence.tex`.
 
 ## Numerical only
 
-`scripts/pseudogenerator_sequence.py`, with `J = 1`, `h = 0.54` and the coefficients of the source.
+`scripts/pseudogenerator_sequence.py`, with `J = 1`, `h = 0.54` and the coefficients of the source at
+`χ = 1.84`, for which `κ` is not zero.
 
-- `L = 3`, two bosons: the violation reaches `1.32` (`λ = 0.1`) and `1.33` (`λ = 0.03`), of a possible
-  `4/3` for this transition, at `t = 10.1 V / λ²`, for `V = 100` and `1000`.
+- Largest violation for `t ≤ 200 V / λ²`, starting in the dimer state, in the effective model of
+  second order at `λ = 0.03`, `V = 10⁵`:
+
+  | `(L, N)` | (3,2) | (4,2) | (5,2) | (5,4) | (6,2) | (6,4) | (7,4) |
+  |---|---|---|---|---|---|---|---|
+  | violation | 1.3 | 0.34 | 1e-3 | 9e-8 | 5e-8 | 2e-7 | 0.57 |
+
+  In the cases with a small value diagonal terms of the order `J² / V` separate the two energies.
 - Average over infinite time at `λ = 0.1`, maximum over the states of the target sector, for
-  `V = 100` and `1000` alike: `0.66` for `L = 3` (`0.36` for a product state), and `0.25` for `L = 4`
-  with two bosons, which is half filling (`0.10` for a product state).
-- For two bosons it is `7e-4` for `L = 5` and `4e-6` for `L = 6`, and does not decrease from `V = 100` to
-  `1000` either.
+  `V = 100` and `1000` alike: `0.66` for `L = 3`, `N = 2` (`0.36` for a product state), and `0.25` for
+  `L = 4`, `N = 2` (`0.10` for a product state).
 - `L = 6`, three bosons, the case of the source: it decreases from at most `9e-6` at `V = 100` to
-  `2e-8` at `V = 1000`, for all states. The conclusion of the source holds here.
+  `2e-8` at `V = 1000`, for all states. The conclusion of the source holds here. The theorem
+  does not apply, because the number of bosons is odd.
 
 ## Open
 
-- `L = 4`, a proof.
-- Whether the violation tends to zero with `V` at half filling for every `L ≥ 6`.
+- An odd number of bosons.
+- A lower bound for the violation that is uniform in `L`, for a sequence of sizes.
 - The two-dimensional example of the source.
