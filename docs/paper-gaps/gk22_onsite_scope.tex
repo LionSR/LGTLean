@@ -41,7 +41,7 @@ e$, and $\hat u_g=R_g\otimes u_g\otimes L_g$ (lines 1085--1116): the
 construction is that of Haegeman et al., arXiv:1407.1025. The background
 section states the normal-subgroup result in this case (lines 397--407).
 
-\section{Deviation}
+\section{Former deviation}
 
 Both results are formalized for on-site symmetries, for a finite group. For
 matrix product operator symmetries the gauged matrix product state is now
@@ -68,10 +68,8 @@ operators $\hat U_g$ (see the elimination plan).
     formalized $B'$ uses $V_g^{-1}V_h$ directly. Neither injectivity of $A$
     nor the group law of $V$ is used.
 \end{itemize}
-The hypotheses of the formalized statements are those of the on-site case
-of the source or weaker; the restriction is to the class of symmetries.
 
-\section{Elimination}
+\section{The general case}
 
 The general case needs matrix product operator symmetries with fusion
 tensors $W_{g,h}$, the vector $\ket v$ of \texttt{eq:vectore}, the matrices
@@ -186,7 +184,7 @@ chain), $\mathcal P=\prod_i\mathcal P^{[i]}$
 \texttt{LGTLean/States/MPOGauging/GaugingMap.lean}:
 $\mathcal G\psi=\mathcal P(\psi\otimes\ket v^{\otimes L})$
 (\texttt{LGT.MPOGauging.gaugingMap}), \texttt{eq:gaugeop}
-(\texttt{gaugingMap\_apply\_eq\_sum}, \texttt{gaugingMap\_apply}) and
+(\texttt{gaugingMap\_apply}) and
 $\mathcal G U_g=\mathcal G$ (\texttt{gaugingMap\_mul\_mpo}),
 $\hat u^{[i]}_g\mathcal G=\mathcal G$
 (\texttt{placeOp\_localOp\_mul\_gaugingMap}).

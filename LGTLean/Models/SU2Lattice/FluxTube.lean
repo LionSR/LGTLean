@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SquareRectangle
-import LGTLean.Gauge.StringEnergy
+import LGTLean.Models.RepBasisLattice.StrongCoupling
 import LGTLean.Models.SU2Lattice.Untruncated
 
 /-!
@@ -20,8 +20,9 @@ elsewhere (`LGT.RepBasis.blockProj`).
 
 The link variable `U_{mm'}` and its reverse `U'_{mm'}` send the singlet block into the block of
 spin `½` only (`LGT.SU2Irreps.normCoupling_φ_zero_zero`), so `L² U |0⟩ = (3/4) U |0⟩`, and the
-hypotheses of the abstract string-energy lemmas of `LGTLean/Gauge/StringEnergy.lean` hold with
-the electric energy `c = (g²/2) · 3/4` of one flux quantum. On any lattice:
+strong-coupling statements for a general gauge group of
+`LGTLean/Models/RepBasisLattice/StrongCoupling.lean` hold with the electric energy
+`c = (g²/2) · 3/4` of one flux quantum. On any lattice:
 
 * the state `|Ω_φ⟩` with no flux on any link and a product state `φ` of the matter is annihilated
   by `H_E`;
@@ -43,11 +44,10 @@ with `L² |0⟩ = 0`, `L² U |0⟩ = (3/4) U |0⟩` for the fundamental represen
 flux tube `|R_{0,mm'}⟩ = (Π U)_{mm'} |Ω⟩` with `E₀ = (g²/2) C₂ R`, and in footnote lines
 1141–1145 the string `ψ†_n Π U ψ_{n+R}`. The review restates Kogut and Susskind.
 
-**Scope restriction (normalization and basis):** the link variable is that of
-`LGT.SU2Irreps.normCoupling`, equal to that of the sources up to a nonzero factor on every pair
-of blocks and a change of basis on every block. The statements here only use that `U` and `U'`
-send the singlet block into the block of spin `½`, which is insensitive to both; see
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, which in the orthonormal basis
+`LGT.SU2Irreps.linkBasis` is the one of the sources (`USum`,
+`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`). The statements here only use that `U` and
+`U'` send the singlet block into the block of spin `½`.
 
 ## Main definitions
 
@@ -56,7 +56,6 @@ send the singlet block into the block of spin `½`, which is insensitive to both
 
 ## Main results
 
-* `LGT.SU2Lattice.Untruncated.electric_linkVacuum` — `L² |0⟩ = 0`.
 * `LGT.SU2Lattice.Untruncated.electric_U_linkVacuum` — `L² U_{mm'} |0⟩ = (3/4) U_{mm'} |0⟩`.
 * `LGT.SU2Lattice.Untruncated.electric_mul_U_mul_blockProj`,
   `LGT.SU2Lattice.Untruncated.electric_mul_blockProj`,
@@ -95,23 +94,22 @@ theorem casimir_one (g2 : ℂ) : casimir g2 1 = g2 / 2 * (3 / 4) := by
 
 /-- The singlet `|0⟩` of a link: the matrix `1` in the block `k = 0`, no electric flux. Source:
 arXiv:1503.02312v2, lines 1095–1104. -/
-def linkVacuum : LGT.RepBasis.Space (fun k : ℕ ↦ Fin (k + 1)) :=
-  DFinsupp.single 0 1
+abbrev linkVacuum : LGT.RepBasis.Space (fun k : ℕ ↦ Fin (k + 1)) :=
+  LGT.RepBasis.linkVacuum 0
 
-/-- **`L² |0⟩ = 0`**: the link without flux has no electric energy. Source: arXiv:1503.02312v2,
-line 1102. -/
-theorem electric_linkVacuum (g2 : ℂ) : LGT.RepBasis.electric (casimir g2) linkVacuum = 0 := by
-  rw [linkVacuum, LGT.RepBasis.electric_single, casimir_zero, zero_smul, DFinsupp.single_zero]
-
-theorem blockProj_linkVacuum :
-    LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0 linkVacuum = linkVacuum := by
-  simp [linkVacuum, LGT.RepBasis.blockProj_single]
-
-/-- The singlet block is coupled by the link variable only to the block `1`. -/
-theorem eq_zero_of_mem_nbr_zero {K : ℕ} (hK : K ∈ (normCoupling D hD).nbr 0) (h1 : K ≠ 1) :
-    K = 0 := by
+/-- The link variable sends the singlet block only into the block `1` of spin `½`. -/
+theorem φ_eq_zero_of_ne_one : ∀ K ∈ (normCoupling D hD).nbr 0, K ≠ 1 → ∀ m,
+    (normCoupling D hD).φ m 0 K = 0 := fun K hK h1 m ↦ by
   rw [normCoupling_nbr, Finset.mem_insert, Finset.mem_singleton] at hK
-  omega
+  obtain rfl : K = 0 := by omega
+  exact normCoupling_φ_zero_zero hD m
+
+/-- The reverse link variable sends the singlet block only into the block `1` of spin `½`. -/
+theorem φ'_eq_zero_of_ne_one : ∀ K ∈ (normCoupling D hD).nbr 0, K ≠ 1 → ∀ m,
+    (normCoupling D hD).φ' m 0 K = 0 := fun K hK h1 m ↦ by
+  rw [normCoupling_nbr, Finset.mem_insert, Finset.mem_singleton] at hK
+  obtain rfl : K = 0 := by omega
+  exact normCoupling_φ'_zero_zero hD m
 
 /-- **`L² U P₀ = (3/4) U P₀`**, as an identity of operators on the untruncated link: the electric
 term after the link variable on the singlet block. Source: arXiv:1503.02312v2, lines 1106–1127.
@@ -122,9 +120,8 @@ theorem electric_mul_U_mul_blockProj (g2 : ℂ) (a b : Fin 2) :
       (g2 / 2 * (3 / 4)) •
         ((normCoupling D hD).U a b * LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) := by
   rw [← casimir_one]
-  exact LGT.RepBasis.electric_mul_blockOp_mul_blockProj _ _ _ _ fun K hK h1 ↦ by
-    rw [eq_zero_of_mem_nbr_zero D hD hK h1]
-    exact normCoupling_φ_zero_zero hD a
+  exact LGT.RepBasis.electric_mul_blockOp_mul_blockProj _ _ _ _ fun K hK h1 ↦
+    φ_eq_zero_of_ne_one D hD K hK h1 a
 
 /-- **`L² U' P₀ = (3/4) U' P₀`** for the reverse link variable. -/
 theorem electric_mul_Urev_mul_blockProj (g2 : ℂ) (a b : Fin 2) :
@@ -133,9 +130,8 @@ theorem electric_mul_Urev_mul_blockProj (g2 : ℂ) (a b : Fin 2) :
       (g2 / 2 * (3 / 4)) •
         ((normCoupling D hD).Urev a b * LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) := by
   rw [← casimir_one]
-  exact LGT.RepBasis.electric_mul_blockOp_mul_blockProj _ _ _ _ fun K hK h1 ↦ by
-    rw [eq_zero_of_mem_nbr_zero D hD hK h1]
-    exact normCoupling_φ'_zero_zero hD b
+  exact LGT.RepBasis.electric_mul_blockOp_mul_blockProj _ _ _ _ fun K hK h1 ↦
+    φ'_eq_zero_of_ne_one D hD K hK h1 b
 
 /-- `L² P₀ = 0`. -/
 theorem electric_mul_blockProj (g2 : ℂ) :
@@ -155,8 +151,8 @@ lines 1120–1124. -/
 theorem electric_U_linkVacuum (g2 : ℂ) (a b : Fin 2) :
     LGT.RepBasis.electric (casimir g2) ((normCoupling D hD).U a b linkVacuum) =
       (g2 / 2 * (3 / 4)) • (normCoupling D hD).U a b linkVacuum := by
-  have h := LinearMap.congr_fun (electric_mul_U_mul_blockProj D hD g2 a b) linkVacuum
-  simpa only [mul_apply_eq_comp, LinearMap.smul_apply, blockProj_linkVacuum] using h
+  rw [← casimir_one]
+  exact LGT.RepBasis.electric_U_linkVacuum (normCoupling D hD) (φ_eq_zero_of_ne_one D hD) a b
 
 /-! ### The lattice -/
 
@@ -164,33 +160,10 @@ variable {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
 
 /-- **The strong-coupling state without flux**: the singlet `|0⟩` on every link and the product
 state `φ` of the matter. Source: arXiv:1503.02312v2, lines 1095–1104. -/
-def vacuum (φ : V → SU2Fermion.Site) : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E :=
-  PiTensorProduct.tprod ℂ φ ⊗ₜ[ℂ] PiTensorProduct.tprod ℂ fun _ : E ↦ linkVacuum
-
-/-- The state without flux is fixed by the projections onto no flux of any set of links. -/
-theorem fluxFree_vacuum (φ : V → SU2Fermion.Site) (s : Finset E) :
-    (RepBasis.system D (normCoupling D hD) Λ).fluxFree
-        (fun _ ↦ LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) s (vacuum φ) =
-      vacuum φ := by
-  unfold GaugeSystem.fluxFree vacuum
-  erw [GaugeSystem.tensor_noncommProd_linkEmb_tprod]
-  congr 2
-  funext e
-  split_ifs
-  · exact blockProj_linkVacuum
-  · rfl
+abbrev vacuum (φ : V → SU2Fermion.Site) : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E :=
+  LGT.RepBasis.vacuum (fun k : ℕ ↦ Fin (k + 1)) E 0 φ
 
 variable [Fintype E]
-
-/-- **The state without flux has no electric energy**: `H_E |Ω_φ⟩ = 0`. -/
-theorem electric_vacuum (g2 : ℂ) (φ : V → SU2Fermion.Site) :
-    (RepBasis.system D (normCoupling D hD) Λ).electric
-        (fun _ ↦ LGT.RepBasis.electric (casimir g2)) (vacuum φ) = 0 := by
-  have he : ∀ e, (RepBasis.system D (normCoupling D hD) Λ).linkEmb e
-      (LGT.RepBasis.electric (casimir g2)) (vacuum (E := E) φ) = (0 : ℂ) • vacuum φ := fun e ↦
-    GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
-      (by rw [electric_linkVacuum, zero_smul])
-  simp only [GaugeSystem.electric, LinearMap.sum_apply, he, zero_smul, Finset.sum_const_zero]
 
 /-- **The flux tube.** On any lattice, for a path `p` that follows no link twice, in either
 direction, every entry `W(p)_{ij} |Ω_φ⟩` of the Wilson line applied to the state without flux is
@@ -204,13 +177,10 @@ theorem electric_wilsonLine_vacuum (g2 : ℂ) {x y : V} (p : Λ.Path x y)
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLine p i j (vacuum φ)) =
       (g2 / 2 * (3 / 4) * p.length) •
         (RepBasis.system D (normCoupling D hD) Λ).wilsonLine p i j (vacuum φ) := by
-  have h := GaugeSystem.electric_wilsonLine_of_card (RepBasis.system D (normCoupling D hD) Λ)
-    (fun _ ↦ LGT.RepBasis.electric (casimir g2))
-    (fun _ ↦ LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) (g2 / 2 * (3 / 4))
-    (fun _ a b ↦ electric_mul_U_mul_blockProj D hD g2 a b)
-    (fun _ a b ↦ electric_mul_Urev_mul_blockProj D hD g2 a b) (fun _ ↦ electric_mul_blockProj g2)
-    p hp i j (vacuum φ) 0 (by rw [electric_vacuum, zero_smul]) (fluxFree_vacuum D hD Λ φ _)
-  rwa [zero_add] at h
+  rw [← casimir_one]
+  exact LGT.RepBasis.electric_wilsonLine_vacuum (normCoupling D hD) Λ
+    (fun _ ↦ FermionFock.matter D) (casimir_zero g2) (φ_eq_zero_of_ne_one D hD)
+    (φ'_eq_zero_of_ne_one D hD) rfl p hp i j φ
 
 /-- **The energy of a Wilson loop.** For a closed path that follows no link twice, the Wilson loop
 applied to the state without flux is an eigenvector of the electric term with eigenvalue
@@ -223,13 +193,10 @@ theorem electric_wilsonLoop_vacuum (g2 : ℂ) {x : V} (p : Λ.Path x x)
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ)) =
       (g2 / 2 * (3 / 4) * p.length) •
         (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ) := by
-  have h := GaugeSystem.electric_wilsonLoop_of_card (RepBasis.system D (normCoupling D hD) Λ)
-    (fun _ ↦ LGT.RepBasis.electric (casimir g2))
-    (fun _ ↦ LGT.RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) (g2 / 2 * (3 / 4))
-    (fun _ a b ↦ electric_mul_U_mul_blockProj D hD g2 a b)
-    (fun _ a b ↦ electric_mul_Urev_mul_blockProj D hD g2 a b) (fun _ ↦ electric_mul_blockProj g2)
-    p hp (vacuum φ) 0 (by rw [electric_vacuum, zero_smul]) (fluxFree_vacuum D hD Λ φ _)
-  rwa [zero_add] at h
+  rw [← casimir_one]
+  exact LGT.RepBasis.electric_wilsonLoop_vacuum (normCoupling D hD) Λ
+    (fun _ ↦ FermionFock.matter D) (casimir_zero g2) (φ_eq_zero_of_ne_one D hD)
+    (φ'_eq_zero_of_ne_one D hD) rfl p hp φ
 
 variable [Fintype V]
 
@@ -238,16 +205,9 @@ theorem gauge_vacuum {φ : V → SU2Fermion.Site}
     (hφ : ∀ v g, FermionFock.secondQ (D g) (φ v) = φ v) (g : V → G) :
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) (vacuum φ) =
-      vacuum φ := by
-  rw [RepBasis.system, vacuum, GaugeSystem.tensor_gauge_tprod]
-  congr 2
-  · funext v
-    exact hφ v (g v)
-  · funext e
-    simp only [GaugeLink.leftRight_apply, Units.val_mul]
-    change LGT.RepBasis.leftHom _ _ (LGT.RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-    rw [linkVacuum, LGT.RepBasis.rightHom_single, LGT.RepBasis.leftHom_single]
-    simp [irrep_apply, rep_zero]
+      vacuum φ :=
+  LGT.RepBasis.gauge_vacuum (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
+    (fun g ↦ by simp [irrep_apply, rep_zero]) hφ g
 
 /-- **The excited loop is gauge invariant**: the Wilson loop of a closed path applied to the
 state without flux is invariant under every gauge transformation when the matter state is.
@@ -257,17 +217,9 @@ theorem gauge_wilsonLoop_vacuum {φ : V → SU2Fermion.Site}
     ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
         Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
         ((RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ)) =
-      (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ) := by
-  set S := RepBasis.system D (normCoupling D hD) Λ
-  set u := S.gauge g
-  have h := S.conj_gauge_wilsonLoop g p
-  rw [conjAlgEquiv_apply] at h
-  calc (u : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E))
-        (S.wilsonLoop p (vacuum φ))
-      = (↑u * S.wilsonLoop p * ↑u⁻¹ * ↑u) (vacuum φ) := by
-        rw [Units.inv_mul_cancel_right, mul_apply_eq_comp]
-    _ = S.wilsonLoop p (vacuum φ) := by
-        rw [h, mul_apply_eq_comp, gauge_vacuum D hD Λ hφ g]
+      (RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p (vacuum φ) :=
+  LGT.RepBasis.gauge_wilsonLoop_vacuum (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
+    (fun g ↦ by simp [irrep_apply, rep_zero]) hφ g p
 
 /-- **The excited plaquette of the square lattice.** On the square lattice of a rectangle, the
 Wilson loop of a plaquette applied to the state without flux is an eigenvector of the electric
@@ -315,9 +267,14 @@ theorem strongCoupling_fermionHopping_vacuum (g2 : ℂ) (m : V → ℂ) {x y : V
     (fun _ a ↦ FermionFock.totalNumber_mul_c a)
     (fun _ a b ↦ electric_mul_U_mul_blockProj D hD g2 a b)
     (fun _ ↦ electric_mul_blockProj g2) (fun _ ↦ commute_electric_blockProj g2) p hp
-    (vacuum φ) _ ?_ (fluxFree_vacuum D hD Λ φ _)
-  simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hm,
-    electric_vacuum, add_zero, smul_smul, Finset.sum_smul]
+    (vacuum φ) _ ?_
+    (LGT.RepBasis.fluxFree_vacuum (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D) φ _)
+  have hE : (RepBasis.system D (normCoupling D hD) Λ).electric
+      (fun _ ↦ LGT.RepBasis.electric (casimir g2)) (vacuum φ) = 0 :=
+    LGT.RepBasis.electric_vacuum (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
+      (casimir_zero g2) φ
+  simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hm, hE, add_zero,
+    smul_smul, Finset.sum_smul]
 
 end Untruncated
 

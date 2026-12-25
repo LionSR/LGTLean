@@ -87,22 +87,15 @@ theorem card_support_le_sum_sq [Fintype E] (l : E → ℤ) [DecidablePred fun e 
 
 variable {Λ} [DecidableEq V] [Fintype E]
 
-/-- A divergence-free flux paired with the gradient of any potential vanishes. -/
-theorem IsDivergenceFree.sum_mul_sub_eq_zero [Finite V] {l : E → ℤ} (hl : Λ.IsDivergenceFree l)
-    (φ : V → ℤ) : ∑ e, l e * (φ (Λ.src e) - φ (Λ.dst e)) = 0 := by
-  have := Fintype.ofFinite V
-  rw [← sum_potential_mul_div]
-  exact Finset.sum_eq_zero fun v _ ↦ mul_eq_zero_of_right _ (hl v)
-
 /-- **The links carrying a divergence-free flux form a bridgeless set**: the net flux through a
 cut vanishes, so a cut crossed by one link carrying flux is crossed by another. -/
-theorem IsDivergenceFree.isBridgeless [Finite V] {X : Type*} [AddCommGroup X] {l : E → X}
+theorem IsDivergenceFree.isBridgeless {X : Type*} [AddCommGroup X] {l : E → X}
     (hl : Λ.IsDivergenceFree l) : Λ.IsBridgeless fun e ↦ l e ≠ 0 := by
   classical
-  have := Fintype.ofFinite V
   intro A e he hA
   by_contra! h
-  have hsum := sum_zsmul_divergence (Λ := Λ) l fun v ↦ if A v then 1 else 0
+  have hsum := sum_mem_zsmul_divergence (Λ := Λ) l (fun v ↦ if A v then 1 else 0)
+    (Finset.univ.image Λ.src ∪ Finset.univ.image Λ.dst) fun e ↦ by simp
   rw [Finset.sum_eq_zero fun v _ ↦ by rw [hl v, smul_zero],
     Finset.sum_eq_single e (fun e' _ he' ↦ ?_) (fun h ↦ absurd (Finset.mem_univ e) h)] at hsum
   · by_cases hs : A (Λ.src e) <;> by_cases hd : A (Λ.dst e) <;>

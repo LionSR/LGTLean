@@ -50,11 +50,10 @@ lines 1220–1230) through the action tensor of the matrix product operator of `
 is written directly as `V_g⁻¹ V_h`, with no use of the group law of `V`. The normalization
 `|G|⁻¹` of the counting measure is put in `B'`.
 
-**Scope restriction (on-site symmetry):** the source states `eq:gaugedmps` for a matrix product
-state symmetric under a non-anomalous symmetry by matrix product operators (lines 1118–1231);
-this file treats an on-site symmetry, the source's reduction of lines 1085–1116, on the ring with
-periodic boundary conditions, for a finite group. Recorded in
-`docs/paper-gaps/gk22_onsite_scope.tex`. Neither injectivity of `A` nor the group law of `V` is
+This file treats an on-site symmetry of a finite group, the source's reduction of lines
+1085–1116, on the ring with periodic boundary conditions; `eq:gaugedmps` for a matrix product
+state symmetric under a non-anomalous symmetry by matrix product operators is
+`LGT.MPOGauging.gaugingMap_mulVec_mpv`. Neither injectivity of `A` nor the group law of `V` is
 used.
 
 Source: Garre-Rubio and Kull, arXiv:2209.07355v2: the matrix product state and `eq:onsym`,

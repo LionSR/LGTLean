@@ -6,6 +6,8 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattice
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Finsupp.SMulWithZero
+import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Tactic.Abel
 
 /-!
@@ -22,6 +24,8 @@ in the Abelian Gauss law) and lines 871–884 (the `ℤ_N` Gauss law).
 ## Main definitions
 
 * `LGT.Lattice.divergence` — the flux leaving a vertex minus the flux entering it.
+* `LGT.Lattice.divergenceFinsupp` — the same for a flux on finitely many links of a lattice that
+  may be infinite.
 
 ## Main results
 
@@ -115,19 +119,60 @@ theorem Path.divergence_flow_loop [DecidableEq E] {x : V} (p : Λ.Path x x) (v :
     Λ.divergence p.flow v = 0 :=
   p.div_flow_loop v
 
-/-- **Summation by parts**: `Σ_v φ v • div_v l = Σ_e (φ (src e) - φ (dst e)) • l e`. -/
-theorem sum_zsmul_divergence [Fintype V] (l : E → X) (φ : V → ℤ) :
-    ∑ v, φ v • Λ.divergence l v = ∑ e, (φ (Λ.src e) - φ (Λ.dst e)) • l e := by
+/-- **Summation by parts**: `Σ_v φ v • div_v l = Σ_e (φ (src e) - φ (dst e)) • l e`, the sum over a
+finite set of vertices that contains the ends of all links. -/
+theorem sum_mem_zsmul_divergence (l : E → X) (φ : V → ℤ) (s : Finset V)
+    (hs : ∀ e, Λ.src e ∈ s ∧ Λ.dst e ∈ s) :
+    ∑ v ∈ s, φ v • Λ.divergence l v = ∑ e, (φ (Λ.src e) - φ (Λ.dst e)) • l e := by
   simp only [divergence, smul_sub, Finset.smul_sum, smul_ite, smul_zero, Finset.sum_sub_distrib,
     sub_smul]
   rw [Finset.sum_comm, Finset.sum_comm (f := fun v e ↦ if Λ.dst e = v then φ v • l e else 0)]
-  simp [Finset.sum_ite_eq]
+  simp [Finset.sum_ite_eq, hs]
+
+/-- **Summation by parts** over all vertices. -/
+theorem sum_zsmul_divergence [Fintype V] (l : E → X) (φ : V → ℤ) :
+    ∑ v, φ v • Λ.divergence l v = ∑ e, (φ (Λ.src e) - φ (Λ.dst e)) • l e :=
+  sum_mem_zsmul_divergence l φ _ fun _ ↦ ⟨Finset.mem_univ _, Finset.mem_univ _⟩
 
 /-- The divergences of a flux sum to zero over all vertices. -/
 theorem sum_divergence [Fintype V] (l : E → X) : ∑ v, Λ.divergence l v = 0 := by
   have h := sum_zsmul_divergence (Λ := Λ) l fun _ ↦ 1
   simp only [one_smul, sub_self, zero_smul, Finset.sum_const_zero] at h
   exact h
+
+/-! ### Fluxes on finitely many links -/
+
+section Finsupp
+
+omit [Fintype E]
+
+variable (Λ) in
+/-- **The divergence at a vertex of a flux on finitely many links** of a lattice that may be
+infinite: the flux leaving the vertex minus the flux entering it. On a finite lattice it is
+`LGT.Lattice.divergence` (`LGT.Lattice.divergenceFinsupp_eq_divergence`). -/
+noncomputable def divergenceFinsupp (v : V) : (E →₀ X) →+ X :=
+  Finsupp.liftAddHom fun e ↦
+    (if Λ.src e = v then AddMonoidHom.id X else 0) - if Λ.dst e = v then AddMonoidHom.id X else 0
+
+@[simp]
+theorem divergenceFinsupp_single (v : V) (e : E) (m : X) :
+    Λ.divergenceFinsupp v (Finsupp.single e m) =
+      (if Λ.src e = v then m else 0) - if Λ.dst e = v then m else 0 := by
+  rw [divergenceFinsupp, Finsupp.liftAddHom_apply_single, AddMonoidHom.sub_apply]
+  split_ifs <;> rfl
+
+theorem divergenceFinsupp_apply (v : V) (l : E →₀ X) :
+    Λ.divergenceFinsupp v l =
+      l.sum fun e m ↦ (if Λ.src e = v then m else 0) - if Λ.dst e = v then m else 0 := by
+  conv_lhs => rw [← l.sum_single, Finsupp.sum, map_sum]
+  exact Finset.sum_congr rfl fun e _ ↦ divergenceFinsupp_single v e _
+
+theorem divergenceFinsupp_eq_divergence [Fintype E] (v : V) (l : E →₀ X) :
+    Λ.divergenceFinsupp v l = Λ.divergence l v := by
+  rw [divergenceFinsupp_apply, Finsupp.sum_fintype _ _ (by simp), divergence,
+    ← Finset.sum_sub_distrib]
+
+end Finsupp
 
 end Lattice
 

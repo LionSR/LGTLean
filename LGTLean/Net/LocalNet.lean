@@ -153,10 +153,6 @@ instance : Neg (𝔄.Interaction S) :=
 theorem neg_term (Φ : 𝔄.Interaction S) (i : ι) : (-Φ).term i = -Φ.term i :=
   rfl
 
-theorem hamiltonian_neg [Fintype ι] (Φ : 𝔄.Interaction S) :
-    (-Φ).hamiltonian = -Φ.hamiltonian := by
-  simp [hamiltonian]
-
 end LocalNet.Interaction
 
 end Ring

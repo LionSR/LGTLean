@@ -167,7 +167,7 @@ P1: `isDivergenceFree_iff`, `curl_add_loopFlux_inj`. P2: `eq_zero_of_divergence_
 | The electric energy of the ansatz is the sum of `gg` and `ff`; the cross term vanishes for real `α`, `β` | derived (380–430, 750–796) | proved: `LGT.FermionFock.norm_deriv_sq`, `integral_electric`; `∫⟨Ψ,−Ψ''⟩ = ∫‖Ψ'‖²` over a period: `LGT.integral_inner_neg_deriv_two` |
 | `f = V(α − e^{iξ̃} α e^{−iξ̃})V†`, `α = −iV†∂V`, and `α_{kl}` for `λ_k ≠ λ_l` | derived (433–446, 765–784) | proved, with a differentiable `V` as hypothesis: `hasDerivAt_secondQ_conj`, `generator_conj`, `connection_apply` |
 | `⟨(ψ†fψ)²⟩ = Tr((1−Γ)f)² + Tr((1−Γ)fΓf)` | stated (455–462) | proved: `expect_oneBody_mul_oneBody_filled` |
-| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | in progress elsewhere |
+| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | the effective Hamiltonian of second order in general: `Net/Feshbach/SecondOrder.lean`; the computation for this model is in progress elsewhere |
 
 "Its eigenstates are gauge-invariant" (287) means covariant: `V(θ^g) = gV(θ)` up to phases and up to a rotation in degenerate eigenspaces. `ξ̃` is not diagonal (it mixes `w_{k+}` and `w_{k−}`), so covariance of `ξ(θ)` also needs the relative phase of `w_{k±}`, fixed by the form `(w_e ± w_o)/√2`, and nondegenerate `|λ_k|`, which holds almost everywhere only. A formal statement would take the covariance as hypothesis, or define `ξ = f(h)` and `ξ = i·sign·f(h)` through the functional calculus, for which covariance is immediate [not in paper].
 

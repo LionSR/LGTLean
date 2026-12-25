@@ -32,8 +32,6 @@ the rotations and `0` at the reflections, so it attains the dimension only at th
 representation is therefore the ground space of the quantum double (arXiv:1409.3085v2, lines
 601–605), and it has dimension eight on the torus.
 
-**Scope restriction (torus):** see `docs/paper-gaps/qd_torus_scope.tex`.
-
 ## Main results
 
 * `LGT.D3.card_commutingPairClass` — `D₃` has eight commuting pairs up to conjugation.

@@ -4,22 +4,21 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Realization.RepresentativeFunctionsHaar
+import LGTLean.Realization.SpecialUnitaryGroup
 import LGTLean.Realization.UnitaryLink
 import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # The electric ground state of a link of `SU(N)` and `U(N)`
 
-`SU(N)` is a compact topological group, and its defining representation is continuous. The
-representative functions therefore carry the inner product of `L²(SU(N))`
+`SU(N)` is a compact topological group (`LGTLean/Realization/SpecialUnitaryGroup.lean`), and its
+defining representation is continuous. The representative functions therefore carry the inner
+product of `L²(SU(N))`
 (`LGTLean/Realization/RepresentativeFunctionsHaar.lean`), in which the electric energy
 `E² = Σ_a E_a²` is a sum of squares of symmetric operators, for any left invariant finite measure
 (`LGT.RepFunctions.haarInner_casimir_specialUnitary`). It vanishes exactly on the constant
 functions (`LGT.RepFunctions.casimir_eq_zero_iff_specialUnitary`): the ground state of the electric
 Hamiltonian of a link is the state without flux, and it is unique. The same holds for `U(N)`.
-
-The topological statements about the special unitary group mention no gauge theory and belong in
-Mathlib or QICLean, beside those of `QICLean/Probability/Haar/UnitaryHaar.lean`.
 
 ## Reference
 
@@ -37,21 +36,6 @@ namespace LGT
 namespace RepFunctions
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-! ### `SU(N)` as a compact topological group -/
-
-instance instIsTopologicalGroupSpecialUnitary : IsTopologicalGroup (specialUnitaryGroup n ℂ) where
-  continuous_inv := (continuous_star.comp continuous_subtypeVal).subtype_mk _
-
-/-- **`SU(N)` is compact**: a closed subset of `U(N)`. -/
-instance instCompactSpaceSpecialUnitary : CompactSpace (specialUnitaryGroup n ℂ) := by
-  refine isCompact_iff_compactSpace.1 ?_
-  have h : (specialUnitaryGroup n ℂ : Set (Matrix n n ℂ)) =
-      (unitaryGroup n ℂ : Set (Matrix n n ℂ)) ∩ {M | M.det = 1} :=
-    Set.ext fun M ↦ mem_specialUnitaryGroup_iff
-  rw [h]
-  exact (isCompact_unitaryGroup n).inter_right
-    (isClosed_eq continuous_id.matrix_det continuous_const)
 
 theorem continuous_specialUnitaryHom : Continuous (specialUnitaryHom n) :=
   continuous_subtypeVal

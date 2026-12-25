@@ -19,9 +19,9 @@ restriction of the coupling to the blocks `k ≤ 2 J_max`.
 
 The gauge group is any group `G` mapped into `SL(2, ℂ)` by `D`, in particular `SU(2)` itself.
 
-**Scope restriction (normalization and basis):** the link variable is that of the sources up to a
-nonzero factor on every pair of blocks and a change of basis on every block; see the module
-docstring of `LGT.SU2Irreps.coupling` and `docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`; in the orthonormal basis
+`LGT.SU2Irreps.linkBasis` it is `USum` of the sources
+(`LGT.SU2Irreps.toOrthonormal_normCoupling_U_single`).
 
 Sources: Kogut and Susskind; Zohar and Burrello, arXiv:1409.3085v2, Propositions 3 and 4, lines
 458–493; Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 450–530 and 2199–2251.

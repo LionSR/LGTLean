@@ -143,26 +143,20 @@ variable (V E) in
 /-- **The strong-coupling vacuum** `|Ω⟩` of the pure theory: the singlet on every link. Source:
 arXiv:1503.02312v2, lines 1095–1104. -/
 abbrev pureVacuum : RepBasis.PureSpace (fun k : ℕ ↦ Fin (k + 1)) V E :=
-  RepBasis.vacuum (fun k : ℕ ↦ Fin (k + 1)) V E 0
+  RepBasis.pureVacuum (fun k : ℕ ↦ Fin (k + 1)) V E 0
 
 /-! ### The Wilson loops on the vacuum -/
 
 omit [Fintype V] in
 theorem pure_electric_vacuum (g2 : ℂ) : pureElectric D hD Λ g2 (pureVacuum V E) = 0 :=
-  RepBasis.electric_vacuum _ Λ (casimir_zero g2)
+  RepBasis.electric_vacuum (normCoupling D hD) Λ _ (casimir_zero g2) _
 
 omit [Fintype V] [Fintype E] in
 theorem pure_fluxFree_vacuum (s : Finset E) :
     (pureTheory D hD Λ).fluxFree
         (fun _ ↦ RepBasis.blockProj (fun k : ℕ ↦ Fin (k + 1)) 0) s (pureVacuum V E) =
-      pureVacuum V E := by
-  unfold GaugeSystem.fluxFree pureVacuum RepBasis.vacuum basisVec
-  erw [GaugeSystem.tensor_noncommProd_linkEmb_tprod]
-  congr 2
-  funext e
-  split_ifs
-  · exact blockProj_linkVacuum
-  · rfl
+      pureVacuum V E :=
+  RepBasis.fluxFree_vacuum (normCoupling D hD) Λ _ _ s
 
 omit [Fintype V] in
 /-- **The energy of a Wilson loop on the vacuum** is `(g²/2)(3/4)` for every link, for a closed
@@ -183,7 +177,7 @@ theorem pure_electric_wilsonLoop_vacuum (g2 : ℂ) {x : V} (p : Λ.Path x x)
 
 /-- **The vacuum is gauge invariant.** -/
 theorem pureVacuum_mem_physical : pureVacuum V E ∈ (pureTheory D hD Λ).physical :=
-  RepBasis.vacuum_mem_physical _ Λ fun g ↦ by rw [irrep_apply, rep_zero]
+  RepBasis.pureVacuum_mem_physical _ Λ fun g ↦ by rw [irrep_apply, rep_zero]
 
 /-- **A Wilson loop on the vacuum is gauge invariant.** Source: arXiv:1503.02312v2,
 lines 1131–1141. -/
@@ -210,10 +204,10 @@ theorem pure_wilsonLoop_vacuum_ne_zero [Finite V] [Finite E] {x : V} (p : Λ.Pat
   have hline : ∀ i, tensorFunctional g (fun _ : E ↦ linkFunctional 1)
       ((pureTheory D hD Λ).wilsonLine p i i (pureVacuum V E)) = pairWeight 0 ^ p.length := by
     intro i
-    rw [pureVacuum, RepBasis.vacuum, basisVec, pureTheory, RepBasis.pureSystem,
+    rw [pureVacuum, RepBasis.pureVacuum, RepBasis.vacuum, pureTheory, RepBasis.pureSystem,
       RepBasis.matterSystem, GaugeSystem.tensorFunctional_wilsonLine _ _ _ g _ _ p hp,
       Lattice.Path.transport_eq_pow (c := pairWeight 0 • 1) p fun e _ ↦ ?_]
-    · have h1 : linkFunctional 1 (DFinsupp.single 0 1) = 1 := linkFunctional_linkVacuum 1
+    · have h1 : linkFunctional 1 (RepBasis.linkVacuum 0) = 1 := linkFunctional_linkVacuum 1
       simp [h1, hg, smul_pow]
     · simp only [RepBasis.Coupling.gaugeLink]
       exact ⟨(of_linkFunctional_U D hD 1).trans (by rw [Matrix.transpose_one]),
@@ -234,7 +228,7 @@ theorem pure_electric_eq_zero_iff [Finite V] {g2 : ℝ} (hg : 0 < g2)
     pureElectric D hD Λ g2 Ψ = 0 ↔ ∃ a : ℂ, Ψ = a • pureVacuum V E := by
   have : Unique (Fin (0 + 1)) := (inferInstance : Unique (Fin 1))
   rw [pureElectric, casimir_eq_realCasimir]
-  exact RepBasis.electric_eq_zero_iff _ Λ (realCasimir_zero g2) fun J hJ ↦
+  exact RepBasis.electric_pureSystem_eq_zero_iff _ Λ (realCasimir_zero g2) fun J hJ ↦
     lt_of_lt_of_le (by positivity) (le_realCasimir hg.le hJ)
 
 /-- **The excited energies of the pure `SU(2)` theory at strong coupling**: every eigenvalue of

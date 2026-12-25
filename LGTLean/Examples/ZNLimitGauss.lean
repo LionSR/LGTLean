@@ -47,8 +47,7 @@ charges `q mod N` tends to the `k`-th min–max value of `H_KS` on the `U(1)` se
 (`LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss`,
 `LGT.ZNLimit.eventually_abs_eigenvalues_gauss_sub_minMaxValue_lt`).
 
-**Scope restriction (low spectrum as min–max values, finite lattice):** as in
-`LGTLean.Examples.ZNLimitSpectrum`, "tends to" is formalized as the convergence of eigenvalues to
+As in `LGTLean.Examples.ZNLimitSpectrum`, the statement is the convergence of eigenvalues to
 min–max values over finitely supported wave functions, on a finite lattice, with the scaling
 `λ = g² / δ²` and plaquette coupling `1 / g²`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 

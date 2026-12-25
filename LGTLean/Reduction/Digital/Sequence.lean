@@ -37,7 +37,7 @@ Here:
   (`LGT.Digital.LinkSplitting.src_ne_dst_of_linkPart_eq`,
   `LGT.Digital.LinkSplitting.eq_of_linkPart_eq_of_src_eq`), the condition under which the
   gauge–matter step of a set is one parallel step
-  (`LGT.GaugeSystem.conj_parallelGaugeMatterUnit`). With hopping along every link in both
+  (`LGT.GaugeSystem.conj_list_prod_gaugeMatterUnit`). With hopping along every link in both
   directions, the gauge–matter part of each set is realized exactly by that parallel step
   (`LGT.Digital.LinkSplitting.gaugeMatter_evolution`). The magnetic parts are realized exactly by
   `LGT.Digital.EvenOddSplitting.evenOdd_magnetic_evolution`, and the electric and mass parts are
@@ -410,8 +410,9 @@ theorem gaugeMatter_evolution [Fintype V] [LinearOrder V] [Fintype P] {G : Type*
           t t') (Γ.termPart π) k) := by
   rw [Γ.partHamiltonian_termPart_linkHopping S τ electric electric_mem mass mass_mem π plaquette
     β t t' hk]
-  exact S.parallelGaugeMatter_evolution τ hτ hQ t t' c _ (Γ.nodup_map_src_partLinks k)
-    Γ.src_ne_dst_of_mem_partLinks
+  exact S.parallelGaugeMatter_evolution τ hτ
+    (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) _) t t' c _
+    (Γ.nodup_map_src_partLinks k) Γ.src_ne_dst_of_mem_partLinks
 
 end LinkSplitting
 

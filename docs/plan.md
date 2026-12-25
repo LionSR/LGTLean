@@ -1116,7 +1116,7 @@ Stage 9:
   Q- and P-stator relations (`ZNStator.lean`, `isStatorEigenpair_pStator`, lines 836–924)
 - [x] the gauge–matter step of 1607.08121 (lines 613–709): `𝒰_W` as the controlled gauge
   transformation `Σ_g P_g θ_g` with `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` and `EqHGM` for Jordan–Wigner
-  fermions (`LGT.GaugeSystem.conj_gaugeMatterUnit_hoppingTerm`), the exact parallel step over
+  fermions (`LGT.GaugeSystem.IsGaugeMatterUnit.conj_hoppingTerm`), the exact parallel step over
   the link sets `eh, ev, oh, ov` of a lattice with a parity of the vertices and two directions of the
   links (`LGT.Digital.LinkSplitting`, `LGT.Digital.LinkSplitting.gaugeMatter_evolution`),
   its stator variant (`stator_gaugeMatter_sequence`), and `EqSeq` as the first-order product
@@ -2901,6 +2901,53 @@ Stage 16, started:
   Casimir value `C_F`, the mass gap and linear confinement: Stage 16
 - [ ] the `N = 2` case identified with the `SU(2)` theory of the representation basis; move
   `Net/OperatorFlow.lean` to QICLean
+
+Operators, strong coupling and effective Hamiltonians for general gauge groups:
+
+- [x] the gauge-invariant polynomial functions of the links of `SU(N)` and `U(N)` are the polynomials
+  in the Wilson loops of the fundamental representation (`LGT.LinkFunction.mem_loopAlgebra_iff`,
+  `Realization/WilsonLoopAlgebra.lean`), from the first fundamental theorem for tensors
+  (`Rep/UnitaryTensorInvariants.lean`, `Rep/SpecialUnitaryInvariants.lean`); for `SU(N)` those in the
+  links and the electric fields are the polynomials in the loops with insertions of electric fields
+  (`LGT.commute_gaugeUnit_iff_mem_insertionAlgebra`), and with matter the loops, strings and junctions
+  of `N` strings generate (`LGT.MatterFields.mem_stringAlgebra_iff`,
+  `LGT.GaugeMatterFields.mem_stringAlgebra_iff`, for fermions `LGT.commute_gaugeUnit_fock_iff`);
+  the lattice may be infinite. Loops and strings alone do not suffice with `SU(2)` fermions
+  (`Models/SU2Lattice/Baryon.lean`)
+- [x] gauge-invariant operators with matter in finite multiplets, for any group and finitely many
+  nonzero blocks: operator spin networks (`Rep/FactorizedSectors.lean`,
+  `Realization/RepresentationBasisMatterOperators.lean`,
+  `LGT.RepBasis.commute_multipletGauge_iff_mem_span_sectorSpinNetwork`)
+- [x] gauge-invariant operators of the pure abelian theories on an infinite lattice, on states with
+  flux on finitely many links (`LGT.AbelianFlux.commute_divergenceFinsupp_iff_mem_span`)
+- [x] strong coupling for links in the representation basis of any group: the states without
+  electric energy, the flux of a Wilson line and the least energy between two charges with a
+  nontrivial central element (`Models/RepBasisLattice/StrongCoupling.lean`, `FluxTubeMinimal.lean`),
+  also on an infinite lattice for states with flux on finitely many links
+  (`Models/RepBasisLattice/InfiniteLattice.lean`, `Models/SU2Lattice/InfiniteLattice.lean`); for
+  the electric Hamiltonian of compact QED on `ℤ^d`, `d ≥ 2`, the gap is `2g²`
+  (`Examples/StrongCouplingU1Infinite.lean`)
+- [x] the effective Hamiltonian through fourth order as an algebraic identity
+  (`Reduction/EffectiveSeries.lean`), without a bound on the remainder: the loop method on the whole
+  torus with untruncated `U(1)` links and the electric term (`Examples/LoopMethodTorus.lean`,
+  `LoopMethodFock.lean`, `LGT.LoopMethodSeries.loopMethod_torus`), and the Gauss-law penalty on
+  the torus through second order (`Examples/PenaltyPlaquetteTorus.lean`)
+- [x] stators between arbitrary Hilbert spaces (`Reduction/Digital/StatorHilbert.lean`) and the
+  gauge–matter interaction of a compact group (`Reduction/Digital/GaugeMatterFunction.lean`)
+- [x] the Trotter bounds of arXiv:1804.02082 for spinors in any unitary representation of a finite
+  group, on bipartite lattices and on the open hypercubic lattice
+  (`Models/FiniteGroupFermion/ColourTrotter.lean`)
+- [x] the `N → ∞` limit of the `ℤ_N` Hamiltonian as an operator (`Examples/ZNLimitOperator.lean`)
+- [x] gauge-invariant projected entangled pair states with untruncated matter and link spaces
+  (`States/PEPS/TensorState.lean`, `Examples/PEPS/UntruncatedRepresentationBasis.lean`) and the
+  Wigner–Eckart theorem for vector operators (`States/MatterTensorBlocks.lean`)
+- [ ] gauge-invariant operators on an infinite lattice for abelian groups with matter, finite groups
+  and the representation basis (`docs/paper-gaps/zcr16_gauge_invariant_operators.tex`)
+- [ ] the digital plaquette step for an infinite compact group, whose control starts in a state that
+  is not a vector (`docs/paper-gaps/zfrc16_stator_plaquette.tex`); outside the scope of the library
+- [ ] move to QICLean: `Reduction/EffectiveSeries.lean`, `Reduction/FilledFermionBilinear.lean`,
+  `Rep/UnitaryTensorInvariants.lean`, `Rep/SpecialUnitaryInvariants.lean`, `Rep/GroupAverage.lean`,
+  `Net/ProductFunctional.lean` and the stators of Hilbert spaces
 
 Truncation of compact gauge groups with error bounds (the question of arXiv:1804.02082, outlook),
 from the covariance of the link variables:

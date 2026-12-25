@@ -41,7 +41,6 @@ are defined in `LGTLean/Realization/RepresentationBasisGenerators.lean`.
 
 ## Main results
 
-* `LGT.RepBasis.electric_mem_invariants` — electric terms are invariant.
 * `LGT.SU2Lattice.RepBasis.jwAnnihilation_jwCreation` — the global fermions.
 * `LGT.SU2Lattice.RepBasis.commute_gauge_hamiltonian` — **gauge invariance**.
 -/
@@ -52,24 +51,6 @@ open ManyBody
 noncomputable section
 
 namespace LGT
-
-namespace RepBasis
-
-variable {G : Type*} [Group G] {ι : Type*} [DecidableEq ι] {d : ι → Type*}
-  [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
-
-variable {D : ∀ J, G →* Matrix (d J) (d J) ℂ} {n : Type*} [Fintype n] [DecidableEq n]
-  {Dj : G →* Matrix n n ℂ}
-
-/-- **Electric terms are gauge invariant**: a function of the representation commutes with the
-left and right translations. -/
-theorem electric_mem_invariants (C : Coupling D Dj) (f : ι → ℂ) :
-    electric f ∈ C.gaugeLink.invariants := by
-  refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩ <;>
-    refine LinearMap.ext fun Ψ ↦ DFinsupp.ext fun J ↦ ?_ <;>
-    simp [Coupling.gaugeLink]
-
-end RepBasis
 
 namespace SU2Lattice
 

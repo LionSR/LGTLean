@@ -42,7 +42,7 @@ spanned by products of invariants of the factors
 
 The statements mention no gauge theory. They live in this layer only until they move to QICLean
 (`QICLean/Representation/`), together with `Matrix.mulVecRepresentation`
-(`docs/plan.md`, Status).
+(`docs/plan.md`, section 5.3).
 
 ## Main definitions
 
@@ -498,5 +498,24 @@ theorem finrank_repIntertwiners_of_eq_submatrix (φ : ι ≃ ∀ v, X v) (φ' : 
   rw [repIntertwiners_eq_map, LinearEquiv.finrank_map_eq,
     finrank_invariants_of_eq_submatrix (LGT.pairEquiv φ φ')
       (kroneckerHom_eq_submatrix φ φ' hS (dualHom_eq_submatrix φ' hS'))]
+
+/-- **The intertwiners of two Kronecker products of representations of a product group are spanned
+by the products of intertwiners of the factors**, for any group. -/
+theorem repIntertwiners_piKroneckerHom_eq_span (R : ∀ v, G →* Matrix (X v) (X v) ℂ)
+    (R' : ∀ v, G →* Matrix (Y v) (Y v) ℂ) :
+    repIntertwiners (piKroneckerHom R) (piKroneckerHom R') =
+      Submodule.span ℂ {M | ∃ T : ∀ v, Matrix (X v) (Y v) ℂ,
+        (∀ v, T v ∈ repIntertwiners (R v) (R' v)) ∧
+          M = Matrix.of fun x y ↦ ∏ v, T v (x v) (y v)} := by
+  rw [repIntertwiners_eq_span_of_eq_submatrix (Equiv.refl _) (Equiv.refl _) (fun _ ↦ rfl)
+    fun _ ↦ rfl]
+  congr 1
+  ext M
+  constructor
+  · rintro ⟨T, hT, rfl⟩
+    exact ⟨fun v ↦ Matrix.of fun a c ↦ T v (a, c),
+      fun v ↦ (mem_repIntertwiners_iff _ _ _).mpr (hT v), rfl⟩
+  · rintro ⟨T, hT, rfl⟩
+    exact ⟨fun v p ↦ T v p.1 p.2, fun v ↦ (mem_repIntertwiners_iff _ _ _).mp (hT v), rfl⟩
 
 end Matrix

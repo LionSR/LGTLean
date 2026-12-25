@@ -43,10 +43,10 @@ links with a single excitation, the energy of the state (in zeroth order) will b
 The gap `2g²` of the plaquette excitation is that of Kogut and Susskind, Phys. Rev. D 11 (1975)
 395, which is not available here.
 
-**Scope restriction (square torus, `L ≥ 4`):** the source describes the strong-coupling
-spectrum on the infinite lattice. The spectrum and the ground state are formalized on every
-finite lattice, the gap `2g²` on the `L × L` square torus with `L ≥ 4`; for `L ≤ 3` a flux line
-winding around the torus has fewer than four links and the gap is smaller. See
+The gap on the infinite lattice `ℤ^d` of the source, `d ≥ 2`, is
+`LGT.StrongCouplingU1.isLeast_strongCoupling_gap_infinite` of
+`LGTLean.Examples.StrongCouplingU1Infinite`. On the torus `L ≥ 4` is needed: for `L ≤ 3` a flux
+line winding around it has fewer than four links and the gap is smaller. See
 `docs/paper-gaps/zcr16_u1_strong_coupling_gap.tex`.
 
 ## Main definitions
