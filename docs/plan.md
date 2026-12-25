@@ -2699,5 +2699,14 @@ density as a trial state (`Net/ModulusTrial.lean`, to be moved to QICLean, and
 (`Gauge/Lattices/LevelCuts.lean`). Left: a linear bound in two space dimensions, which is known for
 the Euclidean theory; any bound at every coupling for `SU(N)`.
 
+The orbifold lattice (`docs/conjectures/orbifold_limit.md`), a self-contained Euclidean addition:
+complex matrices with a mass potential in place of the spatial links of `SU(N)`. On a finite lattice
+the expectations converge to those of the Wilson action when both masses tend to infinity
+(`LGT.Orbifold.tendsto_orbifoldMean`, `Models/Orbifold/JointLimit.lean`), with error `O(1/m²)` at a
+fixed ratio of the masses (`LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`,
+`Models/Orbifold/InfiniteMass.lean`); without the determinant term the limit has spatial links in
+`U(N)` (`Models/Orbifold/Determinant.lean`). To be moved to QICLean: `Net/LaplaceZeroSet.lean` and
+`Net/LaplaceProduct.lean`. Left: the Hamiltonian limit.
+
 Of Stages 12 and 13 the parts
-done in Stage 16 are listed there; Stages 14 and 15 are not started.
+done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.
