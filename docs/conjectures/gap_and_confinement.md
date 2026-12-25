@@ -3,7 +3,7 @@
 **Status, 2026-12-25.** A paper note, unrefereed; nothing here is in Lean unless a declaration is named.
 In Lean, for a compact matrix group without a cutoff: the lemma of section 2 (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`),
 exponential clustering on every finite lattice (`LGT.YangMills.IsLinkBasis.exists_clustering`), and section 5
-(`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`).
+(`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`). In Lean for matrices: the proposition of section 2, with explicit errors.
 The setting is the pure Kogut–Susskind theory of a compact matrix group `G` with a nontrivial centre on a
 planar lattice, without a cutoff. `Ω` is the normalized gauge-invariant ground state. The question: does a gap
 together with the absence of a topological term in the entropy imply confinement?
@@ -57,19 +57,21 @@ determined by `B`.
 with `ω_k^k ≠ 1` that has the same states as `Ω` on `AB` and `BC` (for `N` prime one charge on which `z` acts nontrivially is enough).
 If the entropies are finite, then `I(A:C|B) ≥ log N` in `Ω`.
 
-*Proof.* Let `X_A`, `X_C` be the results of the measurements of the eigenvalues of `T_A` and `T_C`. They are functions of operators in `A` and `C`,
-so `I(A:C|B) ≥ I(X_A:X_C|B)`, by the monotonicity of the conditional mutual information (strong
-subadditivity). In `Ω` the product of the eigenvalues of `T_A`, `T_B`, `T_C` is one, so given `X_A` and `X_C` the state of `B` is
-supported in one eigenspace of `T_B`, and `X_C` can be read off from `X_A` and `B` without a disturbance. Hence `S(X_A X_C B) = S(X_A B)` and
+*Proof.* Let `X` be the result of the measurement of the eigenvalue of `T_C`, copied to a register. The copy changes neither `S(ABC)` nor `S(BC)`. In `Ω` the product of the
+eigenvalues of `T_A`, `T_B`, `T_C` is one, so `X` is also the result of a measurement on `AB`, and the state of `ABX` has the entropy of `AB`. Strong subadditivity
+for `A`, `BX`, `C` gives `S(ABC) + S(XB) ≤ S(AB) + S(BC)`, that is
 
-`I(X_A:X_C|B) = S(X_A B) + S(X_C B) - S(B) - S(X_A X_C B) = S(X_C B) - S(B)`.
+`I(A:C|B) ≥ S(XB) - S(B) = S(X|B)`.
 
-The lemma, for `C` in place of `A` and the powers `T_C^k`, says that `X_C` is uniformly distributed and
-independent of `B`. So the right side is `log N`. ∎
+The lemma, for `C` in place of `A` and the powers `T_C^k`, says that `X` is uniformly distributed and independent of `B`. So the right side is `log N`. ∎
 
-With errors, `X_C B` is within `ε = Σ_{k≠0} (δ_AB + δ_BC)/|1 - ω_k^k|` of the product in trace norm. The continuity of the entropy of a
-variable with `N` values, conditioned on any system, gives `I(A:C|B) ≥ log N - f_N(ε)` with `f_N(ε) → 0`, independent of the dimensions
-of the links. In finite dimension (a finite group) this is complete; for a compact group the conditional entropies have to be defined by relative entropies first.
+**With errors, in Lean** (`Entropy.log_card_sub_le_condMutualInfo_of_charges`, matrices, no lattice). For a finite abelian group `Z` of unitaries `T_C(z)` on `C` and `(T_A T_B)(z)⁻¹` on `AB`,
+and for every `z ≠ 0` a state with the charge `ω_z ≠ 1` whose states on `AB` and `BC` differ from those of `Ω` by `δ₁(z)`, `δ₂(z)` in trace norm,
+
+`I(A:C|B) ≥ log |Z| - 4 √δ log(e |Z|)`, `δ = ½ Σ_{z≠0} (δ₁(z) + δ₂(z)) / |1 - ω_z|`.
+
+The dimensions do not enter. The continuity of `S(X|B)` is the Alicki–Fannes–Winter bound of QICLean. This applies to a finite gauge group; the statement for a lattice with a finite gauge group is not yet written as an instance.
+For a compact group the conditional entropies have to be defined by relative entropies first.
 
 **What this adds to the known argument.** For the mixture of the sectors, orthogonality on `ABC` and equality on `AB` and `BC` give only a bound for
 an *average* of `I(A:C|B)` over the sectors (arXiv:2408.04592v2, `eq:paIa`). There the bound for `Ω` itself uses
@@ -176,7 +178,7 @@ that derives confinement of a Hamiltonian lattice gauge theory from a gap and th
 | | Status | Worth Lean? |
 |---|---|---|
 | Lemma of section 2 | in Lean | done |
-| `I(A:C\|B) ≥ log N` | paper proof for exact equality and finite dimension; the version with errors needs a continuity estimate with explicit constants | yes for a finite group, exact version first; for a compact group the entropies are an obstacle |
+| `I(A:C\|B) ≥ log N` | in Lean for matrices, with explicit errors, no lattice | the instance for a finite gauge group and a solvable example are next; for a compact group the entropies are an obstacle |
 | Conditional statement of section 4 | paper proof from a hypothesis that is not verified for any gauge theory here | not now |
 | Additive stability at strong coupling; for the solvable `ℤ₂` model | open | first on paper |
 | Section 5, and clustering without a cutoff | in Lean | done |
