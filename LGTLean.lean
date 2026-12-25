@@ -42,6 +42,7 @@ import LGTLean.Examples.OneLink.KapteynZeros
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LatticeLimit
 import LGTLean.Examples.OneLink.LimitCoeff
+import LGTLean.Examples.OneLink.MasterField
 import LGTLean.Examples.OneLink.MeanFieldParam
 import LGTLean.Examples.OneLink.MeanFieldSaddle
 import LGTLean.Examples.OneLink.MeanFieldSolve

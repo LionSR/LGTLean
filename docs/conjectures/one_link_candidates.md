@@ -58,7 +58,8 @@ proofs was not exhaustive.
 ## Fifth search, 2026-12-25: unproved statements on unitary matrix models
 
 Ten keyword queries on arXiv abstracts and the TeX sources of about twenty papers; not exhaustive. Line numbers
-refer to the TeX sources. Neither target is started in Lean.
+refer to the TeX sources. **(C) is now proved** in Lean with the bound `k − 1`, see `gww_master_field.md`; **(D)** has a paper
+argument, see `gww_genus_expansion.md`. The table is as written before.
 
 | Target | Sentence | Test | Provable? |
 |---|---|---|---|

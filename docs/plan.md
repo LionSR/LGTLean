@@ -1664,6 +1664,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The `1/d` coefficients at that point are integers to all orders
   (`LGT.OneLink.integer_of_expansion`), with existence of the critical density for large `d`
   (`exists_isCriticalDensity_of_le`); record in `docs/conjectures/simplicial_integer_expansion.md`
+- [x] The master field of the Gross–Witten–Wadia model (1705.06542 `eq:master-wind`), with the error bound
+  `k − 1` for every positive weight (`LGT.OneLink.norm_traceAverage_pow_sub_le`); record in
+  `docs/conjectures/gww_master_field.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
