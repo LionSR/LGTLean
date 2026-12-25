@@ -56,6 +56,9 @@ specific heat see `area_law_result.md`.
 
 ## What a reader should know before using the statements
 
+- **The area law here is one of the entropy, not of the Wilson loops.** A gap alone is not expected to give an area law of the Wilson loops: theories with a finite gauge group are believed to have a gap
+  at weak coupling and not to confine (arXiv:2006.16229, `main.tex`, line 520). For the Wilson loops an area law is proved at strong coupling only, by a separate argument with the centre of the group
+  (`LGT.YangMills.wilsonLoop_area_law_specialUnitary`).
 - **The bound for the PEPS is asymptotic.** The exponent `w` is at least `685013510424821760`, the congestion of the routing in TNLean's proof. An exact network of the state has a bond dimension
   of at most `q^{O(L²)}`, `q` the number of states of a vertex, which is below `A L^w` until `L` is of the order `10⁸` (an estimate). So the theorem says that the growth is polynomial, and nothing about lattices that anyone simulates.
 - **The physical space of a tensor grows** like a power of `log L`, with the cutoff of the links. The family does not have a fixed local dimension.

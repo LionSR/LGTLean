@@ -2884,6 +2884,10 @@ Stage 16, started:
   the infinite lattice; independence of the basis of a link (`Models/YangMills/{InfiniteVolumeTheory,InfiniteVolumeClassical,
   GaugeInvariantVectors,GaugeInvariantSector,LinkBasisChange,QuasiLocalBasisChange}.lean`, `Net/{GappedForm,InvariantSector}.lean`,
   `Reduction/ProductVacuum/SiteBasisChange.lean`)
+- [x] the area law of the Wilson loops in the vacuum of the pure theory at strong coupling, in any dimension `d ≥ 2`, on open lattices uniformly in
+  the size and in infinite volume, for `SU(N)`, `U(N)` and every compact matrix group with an element represented by a scalar other than one; an upper
+  bound (`Models/YangMills/{CenterSymmetry,WilsonLoopCells,WilsonLoopAreaLaw}.lean`, `Gauge/Lattices/PlaneWinding.lean`,
+  `Reduction/ProductVacuum/SelectionRule.lean`, the last to be moved to QICLean)
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)

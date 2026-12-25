@@ -374,7 +374,7 @@ theorem IsLinkBasis.eq_of_cycleOperator_ne_zero (P : E → Prop) [DecidablePred 
   exact fun h ↦ hne (Subtype.ext h)
 
 /-- The matrix of the Wilson loop of four different links as a sum of products across a cut. -/
-theorem IsLinkBasis.compressMatrix_loopOperator (t : Fin 4 → E × Bool)
+theorem IsLinkBasis.compressMatrix_loopOperator_eq_sum (t : Fin 4 → E × Bool)
     (ht : Function.Injective fun a ↦ (t a).1) (A : Finset E) (s : Finset κ)
     (x y : Config fun _ : E ↦ s) :
     compressMatrix (linkStates E s) (hb.loopOperator [t 0, t 1, t 2, t 3]) x y =
@@ -416,7 +416,7 @@ theorem IsLinkBasis.excNorm_cut_loop_le (t : Fin 4 → E × Bool)
     hb.eq_of_cycleOperator_ne_zero (· ∈ A) t q (x := x) (y := y) hxy e he
   have hlb := fun q (x y : Config fun _ : {e // e ∉ A} ↦ s) hxy e he ↦
     hb.eq_of_cycleOperator_ne_zero (· ∉ A) t q (x := x) (y := y) hxy e he
-  have hV := hb.compressMatrix_loopOperator t ht A s
+  have hV := hb.compressMatrix_loopOperator_eq_sum t ht A s
   have hS : (Finset.univ.image fun a ↦ (t a).1).card ≤ 4 := Finset.card_image_le
   have hα := Real.sqrt_nonneg (cycleWeight n (· ∈ A) t)
   have hβ := Real.sqrt_nonneg (cycleWeight n (· ∉ A) t)
