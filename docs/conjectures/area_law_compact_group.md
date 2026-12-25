@@ -103,6 +103,9 @@ The values `j (j + 1)` for `SU(2)` are in `Realization/SU2ElectricValues.lean`.
 
 ## File by file: what uses `U(1)`
 
+**Superseded:** from `CompactQEDSubvolumeLaw` on, the files of this table were replaced by the general ones of `area_law_general.md`
+(`LGT.LocalCutoff.exists_configEntropy_le`), which have no gauge group. For a compact group its hypotheses remain to be supplied.
+
 | File | What uses `U(1)` | Version for a compact group | New work |
 |---|---|---|---|
 | `Reduction/FluxTail`, `HopData` | the terms are weighted **permutations** of the configurations `E → ℤ` | `ℓ²(E → κ)`, diagonal term `(g²/2) ∑ ev(k_e)`, plaquettes a bounded operator | a small interface: a plaquette term commutes with the cutoffs of the links outside the plaquette |

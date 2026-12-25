@@ -1,7 +1,7 @@
 # The bootstrap round for compact QED without a cutoff
 
 **Status.** The bootstrap is proved in Lean for the ground state of compact QED, in the form of the first bound of the scan
-(`LGT.CompactQED.exists_roughScanBound`) and of `LGT.AreaLawInterface.exists_safeBoxBound`. The statement (R) below, with a
+(`LGT.LocalCutoff.exists_roughScanBound`) and of `LGT.AreaLawInterface.exists_safeBoxBound`. The statement (R) below, with a
 supremum over ground states, is the form of the plan and was not formalized as such. The gap is a hypothesis throughout. The plan is step 5 of route (b) in `area_law_2d.md`.
 
 ## Setting
@@ -104,7 +104,7 @@ the two families come after it.
 What comes after the bootstrap is reduced to two bounds of the mutual information of `Ω`
 (`LGT.AreaLawInterface.exists_regionEntropy_le`, see `area_law_2d.md`).
 
-**The starting point is proved for compact QED** (`LGT.CompactQED.exists_constraints`,
-`LGT.CompactQED.exists_truncated_constraints`): for the heights `logHeight n c` and with the links grouped by vertices,
+**The starting point is proved** (`LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped`,
+`LGT.LocalCutoff.exists_scan_vector`; compact QED is a planar Hamiltonian): for the heights `logHeight n c` and with the links grouped by vertices,
 the constraints of `Φ_n`, their gap, their tails for every `p ≥ 1`, their number at a vertex, and their truncation
 near a set of `O(n²)` vertices, with constants that depend on `g` and `Δ` only.

@@ -2,8 +2,8 @@
 
 **Status, 2026-12-25: proved in Lean.** The theorem is `LGT.LocalCutoff.exists_configEntropy_le` in
 `LGTLean/States/PlanarAreaLaw.lean`, under (H1)–(H6). **The gap (H6) is a hypothesis.** The same file has
-`exists_configEntropy_le_of_initial`, with the initial bound `C₀ r^(1 + e₀)` as a hypothesis in place of (H2). What is left is to replace the
-proofs for compact QED by the general one (step 3 below). The file was written before the proof, as a proposal; the table and the list
+`exists_configEntropy_le_of_initial`, with the initial bound `C₀ r^(1 + e₀)` as a hypothesis in place of (H2). Compact QED is an
+instance: `LGT.CompactQED.exists_fluxEntropy_le` is a corollary of a few lines (`LGTLean/Examples/CompactQEDAreaLaw.lean`). The file was written before the proof, as a proposal; the table and the list
 are kept as a record of where the proof for compact QED used more.
 The theorem for compact QED is `LGT.CompactQED.exists_fluxEntropy_le` (`area_law_result.md`). This note states the theorem of which it
 should be an instance, and lists the places where the proof for compact QED uses more. It comes from a reading of
@@ -122,8 +122,9 @@ found and proved in Lean independently of this note.
 Row K needed no padding of the sites to one dimension: the sub-volume law now allows a number of states that depends on the site. The
 count of the constraints uses `(1 + log x)^a ≤ 3 a! x²`.
 
-**Left:** compact QED as an instance. The present statements of `CompactQED*` stay as corollaries with their names, and their proofs are
-replaced, so that there is one proof and no second definition.
+**Compact QED** satisfies the hypotheses by `isPlanarHamiltonian_planarTerm`, `hasSiteProducts_planarTerm` and
+`exists_isGappedGroundState_planarTerm`. The files `CompactQED{Constraints,VertexState,SubvolumeLaw,AreaLawReduction,Amplification,Scan}.lean`,
+to which the list above refers, were removed: their statements are those of the general files above.
 
 ## What can fail
 

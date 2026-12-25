@@ -24,8 +24,8 @@ that depends on the cutoff.
 
 The Hamiltonian may contain a term `λ (1 - Re ∏_e φ_e(l_e))` for every vertex, with phases `φ_e` on
 the links that begin or end there. With `φ_e(l) = exp(± 2π i l / K)` it penalizes static charges
-that are not multiples of `K`; `LGTLean/Examples/CompactQEDSubvolumeLaw.lean` uses it to pass to the
-states that obey the Gauss law.
+that are not multiples of `K`; `LGTLean/Examples/CompactQEDSquarePenalty.lean` uses it to pass to
+the states that obey the Gauss law.
 
 **Scope.** The gap, uniform in the size of the lattice, is a hypothesis on all states of the links.
 The regions are squares and rectangles of vertices with their outgoing links.

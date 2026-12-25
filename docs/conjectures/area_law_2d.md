@@ -215,8 +215,8 @@ This route needs no further hypothesis and was chosen.
 | 3. Locality of the filtered terms (Prop. 4.3) | **proved here**, `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`: velocity and prefactor without the on-site terms |
 | 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
 | 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
-| 5a. Truncation near a set, amplification (Prop. 4.5, 10.2) | **proved here for compact QED**, `LGT.CompactQED.exists_truncated_constraints`, `LGT.CompactQED.exists_amplification`: data that are powers of `log n` at the scale `n` |
-| 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **proved here for compact QED**, from the two bounds of the scan, `LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound` |
+| 5a. Truncation near a set, amplification (Prop. 4.5, 10.2) | **proved here for compact QED**, `LGT.LocalCutoff.exists_scan_vector`, `LGT.LocalCutoff.exists_amplification`: data that are powers of `log n` at the scale `n` |
+| 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **proved here for compact QED**, from the two bounds of the scan, `LGT.LocalCutoff.exists_roughScanBound`, `LGT.LocalCutoff.exists_sharpScanBound` |
 | 6. Geometry of the two families (Prop. 11.2) | the constants before enter through the stopping scale `S_*`, and not polynomially (`area_law_log.md`). Harmless here, where `S_*` is a function of `g` and `Δ`; not harmless for a cutoff that grows with `L` |
 
 *Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
@@ -328,7 +328,7 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 * `LGT.AreaLawInterface.Amplification`: such a bound implies `I ≤ C₂ n^{-100}` outside a neighborhood of the collar.
 
 **The strict area law, given the gap, is proved in Lean for compact QED at every coupling**
-(`LGT.CompactQED.exists_fluxEntropy_le`, `LGTLean/Examples/CompactQEDScan.lean`; see `area_law_result.md`): for
+(`LGT.CompactQED.exists_fluxEntropy_le`, `LGTLean/Examples/CompactQEDAreaLaw.lean`; see `area_law_result.md`): for
 every `g ≠ 0` and `Δ > 0` there is `C` with `S(A) ≤ C |∂A|` for every `L`, every ground state with a gap `Δ` among the
 states without static charges, and every set `A` of vertices with their outgoing links. **The gap is a hypothesis.** For
 `g⁴ ≥ 40 e` it is proved, and so is the area law without a hypothesis
@@ -343,13 +343,13 @@ Its inputs besides the gap, all proved:
    `LGT.AreaLawInterface.SharpScanBound`, the second use of the scan
    (`LGT.AreaLawInterface.collarBound_of_sharpScanBound`).
    The statement, and the check on paper that it needs one lemma of the scan only, are in `area_law_collar.md`;
-3. ~~the amplification~~ **proved** (`LGT.CompactQED.exists_amplification`), with the omission lemma of
+3. ~~the amplification~~ **proved** (`LGT.LocalCutoff.exists_amplification`), with the omission lemma of
    `LGTLean/Net/PoissonWordOmission.lean` and a padding of the sites to one dimension; see `area_law_amplification.md`.
 
 The scan is proved for a unit vector with a gapped family of local terms on sites of different dimensions
 (`LGT.AreaLawInterface.scanStatement`, see `area_law_scan.md`). It is applied to the ground state of the truncated
-constraints (`LGT.CompactQED.exists_scan_vector`), and the two bounds are transferred to the restrictions of `Ω` to all large
-heights. `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` then gives the bound for `Ω` itself.
+constraints (`LGT.LocalCutoff.exists_scan_vector`), and the two bounds are transferred to the restrictions of `Ω` to all large
+heights. `LGT.LocalCutoff.exists_configEntropy_le_of_initial` then gives the bound for `Ω` itself.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a
