@@ -486,7 +486,7 @@ theorem HasNearbySitePEPS.mono {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq �
 
 /-- **The network may be taken invariant.** Let `Ω` be a normalized vector with every site `e` in
 the set `good e`, invariant under operators `Θ i g`. Let `Θ i g` act on sites `S i` at a vertex
-`h i` and at some of its neighbors `N i`, such that an edge of the square lattice is between `h i` and
+`h i` and at some of its neighbors `N i`, such that an edge of the lattice is between `h i` and
 `N i` for at most one `i` (`hedge`). Let the `Θ i g` be closed under the adjoint for every `i`,
 commute for different `i`, commute with the cutoff to `s`, and preserve the sets `good e`. If a
 multiple of a projected entangled pair state with bond dimensions at most `A L^c` is a unit

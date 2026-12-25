@@ -258,6 +258,12 @@ theorem groupDim_mul_idleDim (hb : ∀ v, Fintype.card {e // pos e = v} ≤ b) (
 instance [Nonempty K] (v : V) : NeZero (idleDim pos K b v) :=
   ⟨(pow_pos Fintype.card_pos _).ne'⟩
 
+omit [DecidableEq E] in
+/-- **The states of the sites at every position can be labelled by numbers below `|K|^b`.** -/
+theorem nonempty_labels [Nonempty K] (hb : ∀ v, Fintype.card {e // pos e = v} ≤ b) :
+    Nonempty (∀ v, ({e // pos e = v} → K) ↪ Fin (Fintype.card K ^ b)) :=
+  by classical exact ⟨padLabel (groupDim_mul_idleDim hb)⟩
+
 end Uniform
 
 end ProductTerms

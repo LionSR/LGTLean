@@ -13,6 +13,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
+import LGTLean.Examples.CompactGroupMatterPEPS
 import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
@@ -636,6 +637,7 @@ import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.MatterSites
+import LGTLean.Models.YangMills.MatterSitesGauss
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain

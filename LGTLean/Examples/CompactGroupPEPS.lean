@@ -68,7 +68,8 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
 /-- The number of states of a link with height at most `M` is at most `K e^(4 N² M)`. -/
-theorem IsLinkBasis.exists_card_states_le (hb : IsLinkBasis μ hD hU T b ev o c)
+theorem IsLinkBasis.exists_card_states_le {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} (hb : IsLinkBasis μ hD hU T b ev o c)
     (hT : IsColourBasis T) {C : ℝ} (hC : 0 < C) :
     ∃ K : ℝ, ∀ M : ℕ, ((states (fun k ↦ casimirHeight C (ev k)) M).card : ℝ) ≤
       K * Real.exp ((4 * Fintype.card n ^ 2 : ℕ) * M) := by
