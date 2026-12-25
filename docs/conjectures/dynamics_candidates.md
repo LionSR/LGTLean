@@ -7,7 +7,7 @@ read by keyword, not in full. No arXiv number below occurred on another branch, 
 | Source | Claim supported by numerics or by a formal expansion | Remark |
 |---|---|---|
 | Halimeh, Hauke, arXiv:2004.07248 and arXiv:2004.07254 | **Chosen.** Staircase prethermalization in the `ℤ₂` theory: after a gauge-breaking error of strength `λ` the violation has plateaus at times `λ^{-s}`, `s ≤ L/2`; the last, at `λ^{-L/2}`, is full violation; "the maximal violation seems to always occur at the final timescale" | Exact diagonalization for `L = 4, 6, 8` and a Magnus expansion. See below |
-| Lang, Hauke, Knolle, Grusdt, Halimeh, arXiv:2203.01338 | Stark gauge protection keeps disorder-free localization "up to all accessible times" | Same type of question as the noncompliant sequence; weights that do not depend on the volume allow resonances of a finite order. See "Stark gauge protection" below |
+| Lang, Hauke, Knolle, Grusdt, Halimeh, arXiv:2203.01338 | Stark gauge protection keeps disorder-free localization "up to all accessible times" | Same type of question as the noncompliant sequence; **Settled for the emergent symmetry `W_j` of the `ℤ₂` theory**: it is not conserved for indefinite times, see `docs/conjectures/stark_protection.md`. The localization itself is not contradicted |
 | Halimeh, Homeier, Schweizer, Aidelsburger, Hauke, Grusdt, arXiv:2108.02203; Van Damme et al., arXiv:2110.08041 | Local pseudogenerators with noncompliant sequences protect up to all accessible times | arXiv:2108.02203 is **settled for an even number of bosons**: false, see `docs/conjectures/pseudogenerator_sequence.md`. arXiv:2110.08041: not computed |
 | Halimeh, Zhao, Hauke, Knolle, arXiv:2111.02427 | The lifetime of localization under the alternating sequence is "at least quadratic" in `V` | Thermodynamic question |
 | Halimeh, Hauke, arXiv:2001.00024 | Under `V Σ G_j²` the violation is of the order `(λ/V)²` for infinite times | Follows for all times from the conservation of energy per site, as `LGT.TruncatedU1.penalty`, with the power `1/V` |
@@ -18,7 +18,9 @@ read by keyword, not in full. No arXiv number below occurred on another branch, 
 
 The results are in `docs/conjectures/staircase_prethermalization.md`.
 
-## Stark gauge protection (arXiv:2203.01338v3): two proposals, nothing proved
+## Stark gauge protection (arXiv:2203.01338v3)
+
+Proposal 1 is proved in Lean; see `docs/conjectures/stark_protection.md`. Proposal 2 stays on paper.
 
 Line numbers refer to `main.tex`. The source protects the `U(1)` quantum link model by
 `V Σ_j j (-1)^j G_j` and the `ℤ₂` theory by `V Σ_j j (W_j - 1)` with pseudogenerators `W_j`. It computes
@@ -29,7 +31,7 @@ Claims: "the gauge symmetry itself is stabilized up to all accessible times" (li
 accessible evolution times in ED" (line 164); in the `ℤ₂` theory a large `V` "induces an effective model
 with an enhanced local symmetry" (line 257); the performance improves with the size (line 264).
 
-All numbers below are numerical, with the couplings of the source where it gives them.
+The proposals follow as they were made. All numbers below are numerical, with the couplings of the source where it gives them.
 
 ### Proposal 1: the `ℤ₂` theory, a mobile dipole of violations
 

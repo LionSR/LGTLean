@@ -2357,6 +2357,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   do not protect the gauge symmetry beyond times of order `V`, for every `L ≥ 3` and every even
   number of bosons `2 ≤ N < L`, by a resonance of second order
   (`Models/Z2Pseudogenerator/`). See `docs/conjectures/pseudogenerator_sequence.md`
+- [x] Stark gauge protection of the `ℤ₂` theory of arXiv:2203.01338: the emergent symmetry `W_j` is
+  not conserved for indefinite times, however large `V` is, from the initial state of the source on
+  the ring with four sites and from a product state for every `L ≥ 6`, on the ring and on the open
+  chain, by a resonance of second order (`Net/Leakage/ResonantTransition.lean`, `Models/Z2Stark/`).
+  The target sector is not affected. See `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
