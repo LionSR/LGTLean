@@ -83,12 +83,108 @@ and grows with it. This has not been worked out.
    (`Reduction/WeakCouplingGroundState.lean`, `Reduction/GroundStateSymmetry.lean`), and the terms from `Models/YangMills/MatterSites.lean`.
    *Labels of the sites:* `κ × m` for all sites, with idle factors, whose on-site energy is at least the gap off one state. The ground state
    vanishes where an idle factor is in another state, so the entropies are those of the theory without idle factors
-   (this last step is a remark, not a statement in Lean).
+   (`LGT.YangMills.MatterSites.configEntropy_eq_active`).
 2. **The gap on all states as the hypothesis**, for any coupling: follows from `LGT.YangMills.MatterSites.IsMassive.isPlanarHamiltonian` and the
    general theorem; not stated separately.
 3. **The gap on the gauge-invariant states as the hypothesis**: needs (S), as a named hypothesis or for a class of matter in which it can be proved.
 
-**Fermions.** Matter operators at different vertices anticommute, so a hopping term is not in the algebra of its sites in
-`ManyBody.configNet`; in two dimensions a Jordan–Wigner ordering makes it a product along a string. This enters in the locality of the terms, in
-the products over sites (`HasSiteProducts`) and in the entropies of regions. The gap of step 1 is proved with fermions, by
-an exchange factor. The area-law part would need a net of fermionic algebras.
+## Fermions
+
+**Status, 2026-12-25: a plan. The arguments of this section are paper arguments, unrefereed; the sign identities (F1), (F2), (F3) were also
+checked by a computer enumeration with random orders and sets on lattices of up to 4 × 4 vertices. None of it is in Lean.**
+
+Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
+along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in
+`ManyBody.configNet`. The way around this is to absorb the signs into the links (Zohar and Cirac, arXiv:1805.05347).
+
+### What the library has
+
+`LGT.GaugeSystem.globalConj_fermionicHamiltonian` and its instances: for a central `z` with `z² = 1` and `D(z) = -1`, on any finite lattice whose links
+join two different vertices, with untruncated links in the representation basis, for `U(N)`, `SU(2N)`, `SU(2)`. It is an identity of
+operators in the algebra **enlarged by auxiliary Majorana modes**, `𝒰 H 𝒰† Ω = H̃ Ω` with `Ω` the vacuum of the modes of type II. `H̃` has the
+hopping terms `∓ i t_e ξ_e η†_x U_e η_y`, `ξ_e` a product of the operators `P_ℓ` (left translation by `z`) of links at `x` and `y`, and
+`LGT.GaugeSystem.globalConj_fermionicHamiltonian_mul_etaRep_eq` represents the `η` by operators that commute between vertices. The relation between
+auxiliary modes and the parity of the matter is in `Reduction/FermionElimination/Statistics.lean`. **What is not there** is one statement on
+vectors: a unitary map between the gauge-invariant states of the fermionic theory and those of the commuting one that carries `H` to `H̃`.
+That is what the gap and the entropy need.
+
+### A direct transformation without auxiliary modes
+
+On a gauge-invariant state the transformation by `z` at `v` gives `τ_v = ∏_{ℓ ∋ v} P_ℓ`, up to a constant sign at `v` that depends on the
+convention for the charge of the empty vertex (staggered charges). Let `p_ℓ ∈ {0, 1}` be the parity of `P_ℓ` on the
+basis states of the links. Fix an order of the vertices. For links `e ≠ e'` let `B(e, e') = 1` if exactly one end of `e'` lies strictly between
+the ends of `e`, and `0` otherwise, and let
+
+`M(e, e') = B(e, e')` if `e`, `e'` have no common vertex, and `B(e, e') + B(e', e)` mod 2 if they have one.
+
+* **(F1)** `M` is symmetric. For links without a common vertex this says that interleaving is a symmetric relation.
+* So `q(p) = Σ_{{e, e'}} M(e, e') p_e p_{e'}` is defined, and `W = (-1)^{q(p)}` is a diagonal unitary, a function of the representations on the links. It commutes with
+  the gauge transformations, the electric energies and the mass.
+* On gauge-invariant states `W (ψ†_x U_e ψ_y) W = ± ξ_e · (ψ†_x U_e ψ_y)_loc`, where `loc` means without strings and `ξ_e` is the product of the
+  `P_{e'}` over the links `e'` with a vertex in common with `e` and `B(e', e) = 1`.
+* **(F2)** `W tr U_p W = ± ξ_p tr U_p`, with `ξ_p` a product of `P_{e'}` over links that touch `p`: a closed path crosses any other vertex an even number of
+  times in the order.
+
+So on the gauge-invariant states `W H W = H̃`, a Hamiltonian with matter that commutes between vertices. No auxiliary mode is needed, and `W` is one explicit
+sign function.
+
+### The terms and the gap
+
+`P_ℓ` is a unitary function of the representation on `ℓ`: a contraction that raises no height and acts on one site. So `ξ_e (ψ†_x U_e ψ_y)_loc` is a
+sum of `N²` products, has norm at most `N`, raises heights by at most one, and acts on at most 9 sites (2 vertices, `e`, at most 6 more links).
+The term of a plaquette acts on at most 12 links and is a sum of `N^5` products as before. These are terms in the sense of
+`LGT.LocalCutoff.IsSiteTerm`. At a link there are at most 13 terms. The fermions of one vertex (`IsCAR`) are contractions with a defect, so
+`IsUnitaryMatter` holds for them.
+
+The weak-coupling theorem applies to `H̃` with `k = 12`, `d = 13`: for `43264 e N B < Δ₀` the Hamiltonian `H̃` has a gap of at least `(12/13) Δ₀` on **all** states of the
+commuting theory, a gauge-invariant ground state `Ω̃`, and `H̃` satisfies the area law. The constant is poor and can be improved, since
+the signs are diagonal. Hence `Ψ = W Ω̃` is the ground state of `H` **among the gauge-invariant states**, with the same gap there. Nothing
+follows in this way for the fermionic Hamiltonian on states with static charges; for these the gap is
+`LGT.GaugeSystem.KogutSusskind.IsWeak.add_gap_le_of_mem_minMaxBoundsOn`. The mass has to have one lowest state at every vertex; with a staggered mass this is the empty or the
+full vertex, and it is invariant for `SU(N)`; for `U(N)` the charges have to be counted from it.
+
+### The entropy of a region with fermions
+
+**This is the point where a claim can be too strong.** The definition used here: for a set `A` of vertices let `𝔄(A)` be the algebra generated by the
+operators `ψ_v`, `ψ†_v` at `v ∈ A` and all operators of the links that begin in `A`. `S_f(A)` is the von Neumann entropy of the state restricted to `𝔄(A)`. If the
+Jordan–Wigner order has the vertices of `A` before all others, `𝔄(A)` is the algebra of the first tensor factor, and `S_f(A)` is the entropy of the
+coefficient matrix of the vector in this order. It does not depend on the order within `A` and within the complement. It is the entropy of the full
+algebra of `A`, with operators that are odd or not gauge invariant included, as in the theorem for commuting matter, not the entropy of the gauge-invariant operators.
+
+Use this order, which depends on `A`. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The constant of the area law does not, since it depends on the bounds of the
+Hamiltonian only.
+
+* **(F3)** `M(e, e') = 0` if both ends of `e` lie in `A` and both ends of `e'` outside.
+
+Let `J` be the links from `A` to its complement and `K` those from the complement to `A`. By (F3), `q` is a sum of a function of the
+parities of the links in `A` and in `K`, and a function of those outside `A` and in `J`. So `W` is a product of two unitaries: one acts on `A`, controlled by `|K|` bits
+outside, the other acts outside, controlled by `|J|` bits in `A`. A unitary on one side that is controlled by `r` bits of the other side changes the entropy by at
+most `r log 2`: with `ρ_b` the states of `A` for the values `b` of the bits, with probabilities `w_b`, both entropies lie between `Σ w_b S(ρ_b)` and
+`Σ w_b S(ρ_b) + r log 2`. Hence
+
+`|S_f(A) - S_{Ω̃}(A)| ≤ (|J| + |K|) log 2 = |∂A| log 2`,
+
+and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` and its complement.
+
+### Odd `N`
+
+For `SU(3)` no element of the group acts as the fermion parity: `D(z) = -1` has determinant `-1`. The parity of a vertex is then not a function of the
+links around it. A gauge-invariant state can have three quarks, an odd number, at one vertex and no flux on its links, so the string `∏ τ_z` cannot be
+written with link operators, and `W` does not exist. The `ℤ₂` extension of the same source (`LGTLean/Gauge/Z2Extension.lean`,
+`Reduction/FermionElimination/Z2Equivalence.lean`) adds a qubit to every link, for every group. **It does not fit the weak-coupling theorem as it stands**: the
+qubits have no energy of their own, so the lowest state of a link is degenerate, and the constraint of no `ℤ₂` flux selects a superposition of all loop patterns, not a
+product state. One would need the stability of the gap of that commuting Hamiltonian, or an argument that uses the equivalence with the
+fermionic theory. The gap on all states is known for `SU(3)` by the theorem with the exchange factor quoted above; the area law is open in this plan.
+
+### Steps in Lean
+
+1. **The sign function**: `M`, `q`, (F1), (F2) for a plaquette, (F3). Finite combinatorics of an order and a lattice; no operators.
+2. **The equivalence on gauge-invariant vectors**: `W` times the fermionic hopping term equals the dressed local term times `W` on states fixed by the
+   transformations by `z`, in the system `siteSystem` with `LGT.GaugeSystem.fermionHopping`. **The first obstacle is here**: the fermionic Hamiltonian is not a term-by-term
+   local operator, and the identity holds on the gauge-invariant subspace only, so the ground state has to be characterized on this subspace of `ℓ²`.
+3. **The dressed terms** as `IsSiteTerm`, with the numbers above, and the theorem for `H̃`. This repeats `Examples/CompactGroupMatter.lean` with signs; that file should
+   become the case without signs.
+4. **The entropy**: the bound for controlled unitaries, and `S_f(A)`. The definition through the ordered coefficient matrix is easy to state; that it is the entropy
+   of `𝔄(A)` is a separate statement.
+
+Steps 1, 3 and 4 do not depend on step 2.

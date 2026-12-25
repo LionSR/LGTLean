@@ -722,6 +722,7 @@ import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EntanglementEntropy
+import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes

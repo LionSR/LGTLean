@@ -211,6 +211,44 @@ those of the Lean proof and differ from the ones above.
 4. 0, 0′ and V. Done.
 5. IV. Done.
 
+## With matter: a plan
+
+**Status: a plan of 2026-12-25; nothing in this section is proved in Lean unless a declaration is named.** The target is a gauge-invariant PEPS of polynomial
+bond dimension for the ground state of `LGT.YangMills.IsLinkBasis.exists_groundState_matter` (`Examples/CompactGroupMatter.lean`), with the matter of a vertex and its two
+outgoing links as the physical space of the vertex.
+
+**What applies as it is.** `exists_uniform_cutoff`, `exists_stateBounds` and `hasProductTerms_rangeInteraction` hold for sites with any positions in a connected region,
+with a bounded number of sites at a position. `LGT.PEPS.exists_invariant_tensor` holds on any graph. Only `States/PEPS/PlanarApproximation.lean` and
+`GaugeInvariantApproximation.lean` are written for `Link L`.
+
+**1. One theorem.** Sites `𝔼` with positions `pos : 𝔼 → Λ`, `Λ` the `L × L` square, at most `b` at a position. With a set `s` of states below the cutoff, the vertex `v` has
+`n(v) = |s|^(number of sites at v)` states, and `n(v) ≤ q = |s|^b`. The conclusion is stated for given injections `j_v` of the states at `v` into `Fin q`: a unit vector `χ` near `Ω`,
+whose image under `j` is a multiple of the vector of a PEPS with `q` states at a vertex. The pure theory is the case of bijections, `blockVector`; the theory with matter
+has `b = 3` on the `(L+1) × (L+1)` square.
+
+**2. The first obstacle: TNLean asks for the same `q` at every vertex.** In the last row and column `n(v) < q`, since links are missing there. The way around is to add
+the missing states with a large energy. Let `J = ⊗_v j_v`. Extend every term `T_X` to `j_X T_X j_X*`, tensored with the identity of the other vertices, and add the term
+`W (1 - j_v j_v*)` at every vertex. The new terms are on one vertex, so `J`, `N` and all constants are unchanged however large `W` is. The Hamiltonian commutes with the projections
+`j_v j_v*`. If all vertices are in the images it is the old one; otherwise it is at least `W - Σ_X ‖T_X‖`. So for `W ≥ |E₀| + Δ + Σ_X ‖T_X‖`, which may depend on `L`, `J Φ` is the unique ground
+state with the same gap. The entropies of `J Φ` are those of `Φ`, so `StateBounds` carries over. *Paper argument; to do.* This is where terms on one site of any size are used again.
+
+**3. Idle factors: projected out at the end.** They are kept in the proof, since the general theorem uses one set of states for all sites. `Ω` vanishes unless they are in their
+idle states (proved, part of `exists_groundState_matter`). The projection onto the idle states at a vertex acts on this vertex only, so it leaves the bond dimensions as they are, and it commutes with
+the gauge transformations. In `exists_invariant_tensor` it is one more index with no neighbors, with the signs `idleSign` as operators. Then `χ` is a state of the links
+and of the matter times the fixed state of the idle factors, and the physical space of `v` is that of its matter and its two links. *To do.*
+
+**4. Gauss' law with matter.** The transformation at `v` acts on the matter at `v`, on the links that begin there, all at the position `v`, and on the two links that end there, at
+the vertices on the left and below. So it acts on `v` and these neighbors, as without matter, and every edge is used once. Since every vertex has a position of its own, the
+special treatment of the last row and column (`hub`) is not needed. To do: that `gaugeL2` for a transformation at one vertex is in the algebra of these
+sites; that the transformations at two vertices commute; and that they preserve the height of every site, for which `cut_gaugeL2` is used with the weight of one site.
+
+**Hypotheses of the general theorem.** `IsPlanarHamiltonian`, `HasSiteProducts`, a bound `C e^(aM)` of the number of states of height at most `M`, and the gap; for the invariance a
+family of operators on a vertex and its neighbors that commute for different indices, are closed under the adjoint, commute with the cutoff and fix `Ω`. No specific matter
+occurs, so a Hamiltonian with fermions whose signs are absorbed into the links is an instance if it satisfies these conditions.
+
+**Order.** 2, then 1, then 4 and 3, then the theorem for `exists_groundState_matter`. If 2 fails, the alternative is to add sites with an energy of their own at the
+positions with too few, which needs the gap of a sum of two independent systems on `ℓ²`.
+
 ## Relation to the literature
 
 Searches of 2026-12-25 on the web, four queries; not exhaustive. "Abstract" means that only the abstract was opened.
