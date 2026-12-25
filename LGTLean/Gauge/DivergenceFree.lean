@@ -89,13 +89,13 @@ variable {Λ} [DecidableEq V] [Fintype E]
 
 /-- **The links carrying a divergence-free flux form a bridgeless set**: the net flux through a
 cut vanishes, so a cut crossed by one link carrying flux is crossed by another. -/
-theorem IsDivergenceFree.isBridgeless [Finite V] {X : Type*} [AddCommGroup X] {l : E → X}
+theorem IsDivergenceFree.isBridgeless {X : Type*} [AddCommGroup X] {l : E → X}
     (hl : Λ.IsDivergenceFree l) : Λ.IsBridgeless fun e ↦ l e ≠ 0 := by
   classical
-  have := Fintype.ofFinite V
   intro A e he hA
   by_contra! h
-  have hsum := sum_zsmul_divergence (Λ := Λ) l fun v ↦ if A v then 1 else 0
+  have hsum := sum_mem_zsmul_divergence (Λ := Λ) l (fun v ↦ if A v then 1 else 0)
+    (Finset.univ.image Λ.src ∪ Finset.univ.image Λ.dst) fun e ↦ by simp
   rw [Finset.sum_eq_zero fun v _ ↦ by rw [hl v, smul_zero],
     Finset.sum_eq_single e (fun e' _ he' ↦ ?_) (fun h ↦ absurd (Finset.mem_univ e) h)] at hsum
   · by_cases hs : A (Λ.src e) <;> by_cases hd : A (Λ.dst e) <;>

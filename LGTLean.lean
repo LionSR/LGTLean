@@ -202,12 +202,17 @@ import LGTLean.Realization.CompactFourier
 import LGTLean.Realization.CompactLink
 import LGTLean.Realization.CompactPeterWeyl
 import LGTLean.Realization.CutoffFlux
+import LGTLean.Realization.ElectricFieldAlgebra
+import LGTLean.Realization.ElectricLoopAlgebra
 import LGTLean.Realization.FermionBilinear
 import LGTLean.Realization.FermionFieldAlgebra
 import LGTLean.Realization.FermionFock
 import LGTLean.Realization.FermionFockBasis
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.GaugeMatterAlgebra
+import LGTLean.Realization.GaugeMatterContraction
+import LGTLean.Realization.GaugeMatterLoopAlgebra
 import LGTLean.Realization.GroupElement
 import LGTLean.Realization.GroupElementClassPreserving
 import LGTLean.Realization.GroupElementGauge
@@ -225,6 +230,7 @@ import LGTLean.Realization.GroupElementTwirl
 import LGTLean.Realization.GroupElementWilson
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
+import LGTLean.Realization.LinkFunctionAlgebra
 import LGTLean.Realization.MatterFieldAlgebra
 import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.NaiveFermion
@@ -248,10 +254,11 @@ import LGTLean.Realization.SU2RegularRep
 import LGTLean.Realization.SU2Schur
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
+import LGTLean.Realization.SpecialUnitaryElectricField
 import LGTLean.Realization.SpecialUnitaryGroup
+import LGTLean.Realization.SpecialUnitaryMatter
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
-import LGTLean.Realization.StrandContraction
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -342,6 +349,7 @@ import LGTLean.Rep.FactorizedSectors
 import LGTLean.Rep.GaugeTwirl
 import LGTLean.Rep.GaussProjector
 import LGTLean.Rep.Intertwiner
+import LGTLean.Rep.GroupAverage
 import LGTLean.Rep.IntertwiningMatrices
 import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation

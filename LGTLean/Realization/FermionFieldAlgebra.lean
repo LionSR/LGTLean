@@ -17,8 +17,8 @@ operators acts by `|g⟩ ⊗ φ ↦ |g⟩ ⊗ X(g) φ`, and a gauge transformati
 only if `X` is gauge invariant (`LGT.commute_gaugeOperator_iff`).
 
 The matter is a finite family of fermion multiplets of `N` colours at vertices of the lattice, on
-their common Fock space, so that all modes anticommute (`LGT.fockFields`). For `SU(N)` on a
-connected lattice an operator that is a polynomial in the link variables and in the `ψ`, `ψ†`
+their common Fock space, so that all modes anticommute (`LGT.fockFields`). For `SU(N)` an
+operator that is a polynomial in the link variables and in the `ψ`, `ψ†`
 commutes with the gauge transformations if and only if it is a polynomial in the Wilson loops,
 the strings and the junctions of `N` strings (`LGT.commute_gaugeOperator_fock_iff`).
 -/
@@ -145,20 +145,19 @@ def fockFields : MatterFields D V F (Module.End ℂ (FermionFock.Fock (Fin N × 
     · exact h _ ((add_comm _ _).trans (FermionFock.c_cdag _ _))
     · exact h False ((FermionFock.cdag_cdag _ _).trans (by simp))
 
-/-- **The gauge-invariant operators of `SU(N)` with fermions**: on a connected lattice, finite or
+/-- **The gauge-invariant operators of `SU(N)` with fermions**: on any lattice, finite or
 infinite, an operator that is a polynomial in the matrix elements of the link variables and their
 inverses and in the fermion multiplets commutes with the gauge transformations if and only if it
 is a polynomial in the Wilson loops, the strings `ψ†_x W ψ_y` and the junctions of `N` strings.
 Without the junctions this is the assertion of arXiv:1503.02312, lines 807–812, which is false;
 see `LGTLean/Models/SU2Lattice/Baryon.lean`. -/
-theorem commute_gaugeOperator_fock_iff {loc : F → V} (hconn : ∀ x y, Nonempty (Λ.Path x y))
-    [Nonempty V]
+theorem commute_gaugeOperator_fock_iff {loc : F → V}
     {X : (E → specialUnitaryGroup (Fin N) ℂ) → Module.End ℂ (FermionFock.Fock (Fin N × F))}
     (hX : X ∈ (fockFields (specialUnitaryGroup (Fin N) ℂ).subtype loc).fieldAlgebra E) :
     (∀ k, Commute (gaugeOperator Λ (FermionFock.matter
         (modeRep (specialUnitaryGroup (Fin N) ℂ).subtype loc)).charge k) (linkMatterOperator X)) ↔
       X ∈ (fockFields (specialUnitaryGroup (Fin N) ℂ).subtype loc).stringAlgebra Λ := by
-  rw [commute_gaugeOperator_iff, MatterFields.mem_stringAlgebra_specialUnitaryGroup_iff _ hconn]
+  rw [commute_gaugeOperator_iff, MatterFields.mem_stringAlgebra_specialUnitaryGroup_iff]
   exact (and_iff_right hX).symm
 
 end Fock

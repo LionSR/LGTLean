@@ -35,7 +35,6 @@ torus, with matter, is `LGTLean.Examples.StrongCouplingU1Gap`.
 
 ## Main definitions
 
-* `LGT.Lattice.divergenceFinsupp` — the divergence of a flux on finitely many links.
 * `LGT.zLattice` — the hypercubic lattice `ℤ^d`.
 * `LGT.StrongCouplingU1.electricFinsupp`, `LGT.StrongCouplingU1.gaugeInvariantFinsupp` — `H_E` and
   the gauge-invariant states.
@@ -58,29 +57,6 @@ namespace Lattice
 
 variable {V E : Type*} [DecidableEq V] (Λ : Lattice V E)
 
-/-- **The divergence at a vertex of a flux on finitely many links** of a lattice that may be
-infinite: the flux leaving the vertex minus the flux entering it. On a finite lattice it is
-`LGT.Lattice.divergence` (`LGT.Lattice.divergenceFinsupp_eq_divergence`). -/
-def divergenceFinsupp (v : V) : (E →₀ ℤ) →+ ℤ :=
-  Finsupp.liftAddHom fun e ↦
-    AddMonoidHom.mulRight ((if Λ.src e = v then 1 else 0) - if Λ.dst e = v then 1 else 0)
-
-theorem divergenceFinsupp_apply (v : V) (l : E →₀ ℤ) :
-    Λ.divergenceFinsupp v l =
-      l.sum fun e m ↦ m * ((if Λ.src e = v then 1 else 0) - if Λ.dst e = v then 1 else 0) :=
-  rfl
-
-theorem divergenceFinsupp_single (v : V) (e : E) (m : ℤ) :
-    Λ.divergenceFinsupp v (Finsupp.single e m) =
-      m * ((if Λ.src e = v then 1 else 0) - if Λ.dst e = v then 1 else 0) := by
-  simp [divergenceFinsupp_apply]
-
-theorem divergenceFinsupp_eq_divergence [Fintype E] (v : V) (l : E →₀ ℤ) :
-    Λ.divergenceFinsupp v l = Λ.divergence l v := by
-  rw [divergenceFinsupp_apply, Finsupp.sum_fintype _ _ (by simp), divergence,
-    ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun e _ ↦ by split_ifs <;> simp
-
 /-- **Summation by parts**: a divergence-free flux on finitely many links does no work against the
 gradient of any function of the vertices. For the indicator of a set of vertices this says that
 the flux through its boundary vanishes. -/
@@ -95,7 +71,7 @@ theorem sum_mul_sub_eq_zero_of_divergenceFinsupp {l : E →₀ ℤ}
   refine Finset.sum_congr rfl fun e he ↦ ?_
   have hs : Λ.src e ∈ A := Finset.mem_union_left _ (Finset.mem_image_of_mem _ he)
   have ht : Λ.dst e ∈ A := Finset.mem_union_right _ (Finset.mem_image_of_mem _ he)
-  simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, hs, ht,
+  simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq, hs, ht,
     ite_true]
   ring
 

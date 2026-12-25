@@ -317,9 +317,14 @@ loops do not suffice (`Examples/ClassPreservingWilsonLoops.lean`). For any group
 in the representation basis, the gauge-invariant operators with finitely many nonzero blocks are
 spanned by operator spin networks (`LGT.RepBasis.commute_matterGauge_iff_mem_span_sectorSpinNetwork`).
 The gauge-invariant polynomial functions of the links of `SU(N)` and `U(N)` are the polynomials in
-the Wilson loops of the fundamental representation (`LGT.LinkFunction.mem_loopAlgebra_iff`). With
-`SU(2)` fermions, loops and strings do not suffice: the baryon is gauge invariant
-(`Models/SU2Lattice/Baryon.lean`).
+the Wilson loops of the fundamental representation (`LGT.LinkFunction.mem_loopAlgebra_iff`),
+and the gauge-invariant polynomials in the links and the electric fields of `SU(N)` those in the
+Wilson loops with insertions of electric fields
+(`LGT.commute_gaugeUnit_iff_mem_insertionAlgebra`). With `SU(2)` fermions, loops and strings do
+not suffice: the baryon is gauge invariant (`Models/SU2Lattice/Baryon.lean`). With the junctions
+of `N` strings they generate, for `SU(N)`, the gauge-invariant polynomials in the links, the
+electric fields and the matter fields (`LGT.GaugeMatterFields.mem_stringAlgebra_iff`, for fermions
+`LGT.commute_gaugeUnit_fock_iff`).
 
 **Elimination of the gauge field and of the matter** (stages 2, 3). On the open
 chain the gauge field is eliminated exactly, `H ∘ W = W ∘ H_eff`, for any
@@ -374,11 +379,11 @@ for the eigenvalues and for the Hamiltonian as an operator (`Examples/ZNLimit*.l
 
 The notes marked open in `docs/paper-gaps/README.md`:
 
-- gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): the generation of the
-  operators that are not functions of the links by loops and electric operators, and the
-  classes of operators treated on finite lattices only, on an infinite lattice. For the
-  polynomials in the links and the matter fields of `SU(N)` the generation by loops, strings and
-  junctions of `N` strings is proved (`Realization/MatterLoopAlgebra.lean`);
+- gauge-invariant operators (`zcr16_gauge_invariant_operators.tex`): on an infinite
+  lattice, abelian groups with matter, finite groups and the representation basis (pure abelian
+  theories are done, `Realization/AbelianFluxInvariantOperators.lean`, and so are the polynomials
+  in the links, the electric fields and the matter fields of `SU(N)`,
+  `Realization/GaugeMatterLoopAlgebra.lean`);
 - the digital plaquette step for an infinite compact group
   (`zfrc16_stator_plaquette.tex`), whose control starts in a state that is not a
   vector; this is outside the scope of the library.
@@ -394,7 +399,7 @@ penalty Hamiltonian, which the source does not state.
    Fourier transforms with `Matrix.mulVecRepresentation`, the Feshbach–Schur bounds,
    `Reduction/EffectiveSeries.lean`, `Reduction/FilledFermionBilinear.lean`,
    `Rep/UnitaryTensorInvariants.lean`, `Rep/SpecialUnitaryInvariants.lean`,
-   `Rep/IntertwiningMatrices.lean`, `Net/SectorBlocks.lean`,
+   `Rep/IntertwiningMatrices.lean`, `Rep/GroupAverage.lean`, `Net/SectorBlocks.lean`,
    `Net/ProductFunctional.lean`,
    `Submodule.exists_basis_star_dotProduct_eq_ite`, `QuantumCircuit.productSubmodule`
    and the ordered products of `States/MPOGauging/Chain.lean`.
