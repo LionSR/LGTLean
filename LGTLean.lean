@@ -10,7 +10,10 @@ import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDAverages
+import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.CompactQEDCircuit
+import LGTLean.Examples.CompactQEDCutoff
+import LGTLean.Examples.CompactQEDCutoffEntropy
 import LGTLean.Examples.CompactQEDDualMoments
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity

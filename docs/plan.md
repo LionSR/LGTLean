@@ -2941,6 +2941,11 @@ Operators, strong coupling and effective Hamiltonians for general gauge groups:
 - [x] gauge-invariant projected entangled pair states with untruncated matter and link spaces
   (`States/PEPS/TensorState.lean`, `Examples/PEPS/UntruncatedRepresentationBasis.lean`) and the
   Wigner–Eckart theorem for vector operators (`States/MatterTensorBlocks.lean`)
+- [x] a cutoff of order `log L / log log L` for a gapped ground state of compact QED, with explicit
+  constants, at any coupling (`Examples/CompactQEDCutoff.lean`): the truncated Hamiltonian has a
+  unique ground state close to the exact one and half the gap; and a bound of its entropy is one of
+  the entropy of the exact ground state (`Examples/CompactQEDCutoffEntropy.lean`). The gap, among the
+  states without static charges, is a hypothesis
 - [ ] gauge-invariant operators on an infinite lattice for abelian groups with matter, finite groups
   and the representation basis (`docs/paper-gaps/zcr16_gauge_invariant_operators.tex`)
 - [ ] the digital plaquette step for an infinite compact group, whose control starts in a state that

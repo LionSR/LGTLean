@@ -1,7 +1,7 @@
 # An area law for compact QED with a power of `log L`
 
 **Status: a plan of proof on paper, not a theorem.** No statement below is proved in Lean unless a
-declaration is named. The uniform gap is a hypothesis throughout.
+declaration is named; the section on the cutoff is. The uniform gap is a hypothesis throughout.
 
 **Expected statement.** Compact QED on the open `L × L` lattice, on all integer fluxes, at a
 coupling `g ≠ 0`. If the ground state among the states without static charges has a gap of at least
@@ -54,23 +54,43 @@ and `AreaLawExplicitConstant`.
 
 ## The cutoff
 
-Let `η²` be the weight of `Ω` outside `|l_e| < M`.
+This part is proved in Lean, with the gap as a hypothesis
+(`LGTLean/Examples/CompactQEDCutoff.lean`, `CompactQEDCutoffEntropy.lean`). `Ω` is the ground state
+among the states without static charges, with a gap `Δ` among these states, at any `g ≠ 0`. The
+lattice has `|E|` links and `|P|` plaquettes, at most `n` at a link. For `0 < δ ≤ 1` let `Y` be at
+least `e`, `64 n² / g⁸` and `log (2 √(8|E|) (1 + 2|P| / (g² Δ)) / δ)`.
 
-* A penalty for charges makes `Ω` the ground state on all fluxes with the gap `Δ`
-  (`LGT.CompactQED.isGappedGroundState_penalized`, same branch). It is diagonal.
-* The cut Hamiltonian keeps the gap `Δ / 2` if `η ≤ 1/2` and `4 τ η ≤ Δ`, where `τ` bounds the
-  magnetic term (`LGT.FluxTail.exists_isGapped_boxMatrix`). As `τ` is of order `L² / g²`,
-  `η ≲ Δ g² / L²` is enough.
-* For one link the weight of `|l_e| ≥ 2 Λ₀` is at most `8 exp(-4 Λ₀ arsinh(g² Λ₀ / 8))`, uniformly in `L`
-  (`LGT.CompactQED.tsum_flux_tail_le` with two plaquettes at a link). Static charges do not lower the
-  lowest energy (`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`), so this applies to `Ω`.
-* The sum over about `2 L²` links gives `2 M log M ≥ (6 + o(1)) log L`, that is
-  `M ≈ 3 log L / log log L` for fixed `g` and `Δ`.
-* **Transfer to `Ω`, the least checked step.** The ground state `Φ` of the cut Hamiltonian satisfies
-  `‖Ω - Φ‖ ≤ 2 η (1 + 2 τ / Δ)`, of order `L² η / (g² Δ)`. With a larger constant in `M` this is a high
-  inverse power of `L`, and the continuity of the entropy (Fannes and Audenaert) in dimension
-  `(2M + 1)^{O(L²)}` gives a small error. The part of `Ω` outside the cutoff needs its own estimate from
-  the tails of the links, which is only sketched.
+* **Size.** Every `M ≥ 4 Y / log Y` is enough for the statements below. On the `L × L` lattice and for
+  `δ = L^(-k)` it suffices that `Y ≥ log (8 (1 + 2 / (g² Δ))) + (k + 3) log L`, besides the two lower
+  bounds that do not depend on `L`. So `M` is of order `log L / log log L`.
+* **Ground state.** The Hamiltonian cut to `|l_e| ≤ M`, on the states without static charges, has a
+  unique ground state `Φ`, a gap of at least `Δ / 2`, and `‖Ω - Φ‖ ≤ δ`
+  (`LGT.CompactQED.exists_isGapped_neutralMatrix`, `exists_isGapped_neutralMatrix_square`). No
+  penalty is needed here. On all fluxes, which is the tensor product of the spaces of the links, the
+  same holds with the diagonal penalty of `LGT.CompactQED.isGappedGroundState_penalized`.
+* **Transfer of the entropy.** For a set `B` of links and every `M' ≥ M`, the entropy of the
+  normalized restriction of `Ω` to `|l_e| ≤ M'` differs from that of `Φ` by at most
+  `500 √δ (1 + |B| log (2 M + 3))` (`exists_abs_regionEntropy_windowState_sub_le`, and
+  `…_penalized` on all fluxes). The bound does not depend on `M'`. As `|B| ≤ 2 L²`, the error is at
+  most of order `L^(2 - k/2) log M`, a negative power of `L` for `k > 4`.
+
+The step that was only sketched before, the part of `Ω` outside the cutoff, needs no separate
+estimate. The continuity bound is applied to the windows `M + j` and `M + j + 1`. The error of a step
+is `exp (-j / 8)` times a logarithm of the dimension that grows linearly in `j`, and the sum over `j`
+is finite.
+
+The entropy of `Ω` itself is not defined in the library. On paper it is at most the limit inferior of
+the entropies of its restrictions, by lower semicontinuity.
+
+The order `log L / log log L` is not new. arXiv:2611.14188 (`setup.tex`, line 84) has it for the
+states of a low-energy window on the three-dimensional periodic lattice, and arXiv:2110.06942
+(`main_quantum.tex`, lines 440–456) bounds the tails of an eigenstate isolated by a gap in a class of
+models. That a truncation keeps the ground state and the gap is known as well, in one
+dimension in arXiv:2203.16012 (`TEXT_prlsuppl.tex`, `thm:robustness`, lines 393–445). The same paper
+notes (`TEXT_main.tex`, line 103) that Fannes' inequality spoils an area law for a fixed cutoff. Here
+the cutoff grows with `L` and the error is a power of `1/L`, which is enough for a law with a power of
+`log L` but not for one without. Two searches found no statement on the entropy of this form; that is
+not a claim that there is none.
 
 ## What is missing
 
@@ -79,7 +99,6 @@ Let `η²` be the weight of `Ω` outside `|l_e| < M`.
 2. The bootstrap and the collar estimate for one state.
 3. Bounds of all thresholds by explicit powers of `log q`, `J` and `1/Δ`. The table is a reading of the
    definitions; one missed exponential would break the argument.
-4. The transfer to `Ω`.
 
 The strict area law, without the logarithm, needs more: positive constraints that do not lose the
 norm of the on-site terms (`area_law_2d.md`).
