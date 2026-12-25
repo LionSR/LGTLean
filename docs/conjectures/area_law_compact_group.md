@@ -1,6 +1,6 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25; the cost of a large charge (step 2, second part) is proved. Nothing in this file is proved in
+**Status: a plan of 2026-12-25; step 2, the charges, is proved for min–max values. Nothing in this file is proved in
 Lean unless a declaration is named.** The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
@@ -29,8 +29,9 @@ empty; whether its geometry and its range of couplings fit the statement above h
 ## What does not know the gauge group
 
 - (Amp\*), `LGT.AreaLawInterface.exists_amplificationAt`: proved.
-- (Scan\*), `LGT.AreaLawInterface.ScanStatement`: the parts are proved on the branches of the lanes, the assembly is in work. See
-  `area_law_scan.md`.
+- (Scan\*), `LGT.AreaLawInterface.scanStatement`: proved, and so are its two uses (`States/ScanBounds.lean`). See `area_law_scan.md`. With
+  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is stated, not proved, in
+  `area_law_general.md`.
 - The reduction to these bounds, `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`, and `States/ScanEntropies.lean`.
 - `Net/ProductTerms`: sub-volume law, entropy of a site, positive constraints with large on-site terms. They ask for on-site
   terms that are diagonal, and for other terms of bounded norm that are sums of few products. They do not ask for
@@ -130,10 +131,24 @@ is nonnegative, vanishes on the gauge-invariant states, and has at most `2 r + 1
 `h_1 = e^{2πi/K}` it is the penalty of `CompactQEDChargePenalty`. The projection onto the invariant states of `v` is not used:
 the number of its products grows with the cutoff.
 
-**The choice of the `h_i`.** Let `𝒥` be a finite set of nontrivial irreducible representations. On the direct sum of the spaces
-of `𝒥` no vector is fixed by all of `G`. A decreasing sequence of common fixed spaces of finitely many elements becomes
-constant, so finitely many `h_i` have no common fixed vector, and `∑_i (1 - Re J(h_i)) ≥ c_* > 0` on every `J ∈ 𝒥`. No statement on
-dense subgroups is needed.
+**The choice of the `h_i`. Proved in Lean for every compact group**, `LGT.YangMills.exists_finset_vertexGauge`
+(`Models/YangMills/VertexGauge.lean`): for every `Q` there is a finite set `s ⊆ G`, the same for all lattices, with
+`‖y‖² ≤ 32 ∑_{h ∈ s} (‖y‖² - Re ⟨y, Θ_v(h) y⟩)` for all `y` that are orthogonal to the states invariant at `v` and have
+`∑_c 𝒢_v(T_c)² y = q y`, `q ≤ Q`. The proof uses no irreducible representations: the size of the charge bounds the motion of `y`
+under the elements near the identity, uniformly over all representations, and finitely many translates of such a
+neighbourhood cover `G` (`Realization/FiniteDisplacement.lean`). The number of elements is finite and not computed.
+
+*How many elements for `SU(2)`; not in Lean.* Two elements `h_1`, `h_2` of infinite order that do not commute generate a dense
+subgroup: the closure of the powers of each is a circle, the two circles differ, and a proper closed infinite subgroup of
+`SU(2)` lies in the normalizer of one circle, its identity component. So they have no common fixed vector in any spin `j > 0`,
+and two elements suffice for every finite set of spins. An example is the diagonal matrix with the entries `(3 ± 4 i)/5` and the
+rotation matrix with the rows `(3, 4)/5`, `(-4, 3)/5`. The constant is then a minimum over the finite set and has to be computed.
+
+*An alternative without the bound for large charges; not in Lean.* For elements of `SU(2)` with algebraic entries that generate a
+free subgroup, the average over the elements and their inverses has a spectral gap on `L²(SU(2))` (J. Bourgain and A. Gamburd,
+Invent. Math. 171 (2008), 83–121; the statement was checked in their announcement, C. R. Acad. Sci. Paris 2006,
+doi:10.1016/j.crma.2006.02.032, not in the paper). This would bound the penalty from below on all charges at once. Its proof is far
+from Mathlib, and it is not needed here.
 
 **Large charges cost electric energy. Proved in Lean for every compact group**, `LGT.YangMills.charge_cost`
 (`Models/YangMills/ChargeCost.lean`). It replaces the shift of a flux. Let `E₀` be the least energy on all states,
@@ -154,11 +169,12 @@ isotypic component. For `SU(2)` one uses `S² = q/4 + S/2`.
 
 So only the charges with `q` below a bound that depends on `g`, `Δ` and `D` are left to the penalty, a finite set `𝒥`.
 
-**Conclusion.** The transformations at different vertices commute, `H` and the penalty preserve the joint isotypic components, and
-the least energy on all states is `E₀` by `minMaxValue_physical_zero_eq_leastEnergy`. With `λ c_* ≥ Δ`, `Ω` is the ground state of the
-Hamiltonian with the penalty on **all** states, with the gap `Δ`.
-
-The finite set of the `h_i` and this conclusion are not yet in Lean.
+**Conclusion. Proved in Lean for every compact group**, `LGT.YangMills.exists_finset_penalized_gap`
+(`Models/YangMills/ChargePenalty.lean`), for min–max values on the algebraic states. Hypothesis: the second min–max value of `H`
+on the gauge-invariant states is at least `E₀ + Δ`, with `E₀` the first one. Then for `λ ≥ 32 Δ` the first min–max value of the
+Hamiltonian with the penalty on **all** states is `E₀`, and the second one is at least `E₀ + Δ`. The set `s` depends on `G`, `D`, `Δ`
+and bounds for the number of link ends at a vertex and for the sum of `1/a_e` over them. What is left of step 2 is the
+translation into a ground vector of the closed operator, in the form in which steps 3 to 7 use it.
 
 ## Order of the steps
 
@@ -166,7 +182,8 @@ The finite set of the `h_i` and this conclusion are not yet in Lean.
 
 1. **The number of states** below an energy. `SU(2)`, then general `G`.
 2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
-   (iii) the ground state with the penalty on all states, for a gap on a subspace. (ii) is proved.
+   (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved,
+   (iii) for min–max values.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products, the penalty as `2 r + 1`; the sub-volume law
@@ -183,7 +200,7 @@ and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
 
 | Step | Judgement |
 |---|---|
-| Penalty with few products | expected to be the obstacle; the products `Θ_v(h_i)` remove it (paper argument) |
+| Penalty with few products | not an obstacle: proved, `LGT.YangMills.exists_finset_penalized_gap` |
 | Tail of the electric energy | not an obstacle: proved for every compact group, `infDist_link_le`, uniformly in the volume |
 | Charges do not lower the energy | not an obstacle: proved, `minMaxValue_physical_zero_eq_leastEnergy`. Pure theory only |
 | Cost of a large charge, general `G` | not an obstacle: proved, `LGT.YangMills.charge_cost` |
