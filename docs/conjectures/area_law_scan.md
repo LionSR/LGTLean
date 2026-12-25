@@ -1,8 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** Neither statement below is proved. They are formulated from the formalized proof for spins in TNLean,
-for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the
-gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** Neither statement below is proved for sites of different dimensions. (Amp\*) is proved in Lean if all
+sites have the same dimension (`LGT.AreaLawInterface.amplificationAt_const`). They are formulated from the
+formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
+different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -13,7 +14,8 @@ These derivations are arguments on paper, but the parts of the first one that do
 dimensions, from the initial bound, the amplification and two bounds of the vector, `RoughScanBound` (what (a) and (b)
 have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have the same input, `ScanInput`: the geometry
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
-(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open. The end of the proof is
+(`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
+the theorem, except the amplification, are proved (`LGT.CompactQED.exists_regionEntropy_le_of_scan`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -78,6 +80,34 @@ is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`
 
 *Conclusion.* `I(X' : J) ≤ 24 (1 + C₂) n^{-M}` for all `X' ⊆ X` and all `J` disjoint from the `2r`-neighbourhood of `S₀`.
 
+*In Lean.* `LGT.AreaLawInterface.AmplificationAt Λ q C₃ c₃ α A v₁ γ₀` (`LGTLean/States/AmplificationStatement.lean`) is this
+statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_v ≤ C₂ n²` in place of `log q v ≤ λ₀` and
+`|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
+constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
+of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
+retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
+dependence of the dimension on the site.
+
+## (Amp\*) without a change in QICLean and TNLean
+
+`LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
+contain `q`. The dimension occurs in one hypothesis, `Σ_{v ∈ X} log q_v ≤ C₂ n²`, and this is used only in the last step,
+the continuity of the mutual information. **Plan, on paper:** reduce sites of different dimensions to this theorem.
+
+1. Let `N` be a common multiple of all `q v`, for example their product, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the
+   site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and add at every site the constraints `1 - |0⟩⟨0|` of the second factor.
+2. The hypotheses carry over. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails
+   are the same; a new constraint lives on one site and has no tail; the sum has the gap `min(g, 1)`, or `g` with `⌈g⌉`
+   copies of the new constraints; the number of constraints at a site grows by a constant. The spectra of
+   the regional states change by zeros only, so entropies, tails of the surprisal and mutual informations are
+   the same.
+3. The last step has to be changed: from `‖U φ - η‖ ≤ δ` and `I_η(X : J) = 0` follows a bound of the trace
+   distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
+   from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
+
+`N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
+table below need no change.
+
 ## The reading of the proofs
 
 *(Scan\*).* The proofs of the 26 files and of the 14 with the number of constraints were read in full, for sites of
@@ -138,8 +168,12 @@ unchanged statements may need repairs. The present theorems for one `q` stay as 
 than the dependent types. TNLean fixes `q` first and then a scale `N` that depends on it, while here `λ₀` and `μ₀`
 grow with the scale `n`. The thresholds are named definitions with explicit arguments, so the question is
 whether they stay below `n` when `log q` and `μ` are bounded by a power of `log n`. For the bootstrap this is
-proved, for the definitions of TNLean as they are (`LGT.BootstrapScales.exists_bootstrapThreshold_le`). For the
-collar bound and for the amplification it is open in Lean.
+proved, for the definitions of TNLean as they are (`LGT.BootstrapScales.exists_bootstrapThreshold_le`). The
+same is proved for the collar bound (`LGT.CollarScales.exists_collarThreshold_le`) and for the amplification
+(`LGT.CollarScales.exists_amplificationThreshold_le`), there with an arbitrary prefactor and rate of the omission
+estimate, bounded by a power of `log n`, and a fixed decay. So the order of the constants is not an obstacle, once
+the theorems are stated with the thresholds as they are and with the coefficient of the budget as an argument.
+These are statements about numbers; the theorems for sites of different dimensions are not proved.
 
 The derivations of (R) and (Col) from (Scan\*) also have one `Fin q` in TNLean, in some 12 files. They are arguments about a
 state and can be proved in LGTLean.

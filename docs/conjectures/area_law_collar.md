@@ -50,6 +50,7 @@ The smallest one needs `log n` of order `10⁸`.
 
 ## What is left for the strict area law
 
-(R), (Scan) and (Amp), for sites of different dimensions, with the gap as a hypothesis, and the bound of the
-entropy of one vertex for `Ω^M'`, uniform in `M'`. No other open input is known. The proof for spins that these
+(R), (Scan) and (Amp), for sites of different dimensions, with the gap as a hypothesis. The bound of the
+entropy of one vertex for `Ω^M'`, uniform in `M'`, is proved (`LGT.CompactQED.exists_vertex_bounds`). No other open input
+is known. The proof for spins that these
 statements generalize is complete in TNLean (`TNLean.PEPS.AreaLaw.uniformAreaLaw_closed`).

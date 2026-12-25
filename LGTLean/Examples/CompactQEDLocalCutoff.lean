@@ -175,7 +175,8 @@ def logHeight {L : ℕ} (n : ℕ) (c : ℤ × ℤ) (e : Link L) : ℕ :=
   ⌈Real.log (n + max |((e.1.1 : ℕ) : ℝ) - c.1| |((e.1.2 : ℕ) : ℝ) - c.2|)⌉₊
 
 /-- The weights `e^{-2 (s + 2) M_e}` of the links add up to at most `32 / n^{2 s}`, for every `L`.
--/ theorem sum_exp_logHeight_le {L n : ℕ} (hn : 1 ≤ n) (c : ℤ × ℤ) (s : ℕ) :
+-/
+theorem sum_exp_logHeight_le {L n : ℕ} (hn : 1 ≤ n) (c : ℤ × ℤ) (s : ℕ) :
     ∑ e : Link L, Real.exp (-(((2 * (s + 2) : ℕ) : ℝ) * logHeight n c e)) ≤
       32 * ((n : ℝ) ^ (2 * s))⁻¹ := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn

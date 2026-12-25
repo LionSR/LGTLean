@@ -26,8 +26,9 @@ compact set `S₀` of the scanner, and at most `μ` constraints anchored at a si
 `r₀` of `S₀`. All five regions of a status, or their complements, lie in `S₀`, so that no region has
 to be named. The budget is at most
 `statusBudgetConstant q₀ μ C_r · n D (log n)¹²`, an explicit function of `q₀` and `μ`, as both may
-grow with `n`. If `log q₀ ≤ C_q log n` and `μ ≤ C_μ (log n)²`, it is at most a constant times
-`n D (log n)¹⁶` (`LGT.SiteDimensions.statusBudget_le_log_pow`).
+grow with `n`. That the thresholds of
+the later steps allow a coefficient that is a power of `log n` is shown in
+`LGTLean/States/CollarScales.lean`.
 
 **Constraints far away.** The truncation needs a bound for the number of constraints at every
 distance `d` from `S₀`. Here it is `n² (d + 1)²`. The coefficient `n²` costs a factor four in the
@@ -45,8 +46,6 @@ pilot for `docs/conjectures/area_law_site_dimensions.md`.
 ## Main results
 
 * `LGT.SiteDimensions.scanBudget_status_le` — one budget for all regions of all statuses.
-* `LGT.SiteDimensions.statusBudget_le_log_pow` — a coefficient without `q₀` and `μ`, for one more
-  factor `(log n)⁴`.
 * `LGT.SiteDimensions.hasStatusMoments_of_gapped` — the moments for a given ground state of the
   truncated sum.
 * `LGT.SiteDimensions.status_moment_bounds` — **a ground state of the truncated sum close to `Ω`,
@@ -92,45 +91,6 @@ theorem statusBudgetConstant_pos (q₀ : ℕ) (μ : ℝ) {Cr : ℝ} (hCr : 0 ≤
   have := le_max_left 1 (2 * μ * 2 * (1 + 2 * Real.log q₀) ^ 2)
   unfold statusBudgetConstant
   positivity
-
-/-- The coefficient of the budget `n D (log n)¹⁶` if the numbers of states and of constraints near
-the region grow with `n`. -/
-def growingBudgetConstant (Cq Cμ Cr : ℝ) : ℝ :=
-  (4 * Cμ * (1 / Real.log 2 + 2 * Cq) ^ 2 + (1 / Real.log 2) ^ 4) * 41 *
-    (Cr + 2 / Real.log 2 ^ 2) ^ 6 + (1 / Real.log 2) ^ 4
-
-/-- **A coefficient without `q₀` and `μ`.** If `log q₀ ≤ C_q log n` and `μ ≤ C_μ (log n)²`, the
-budget `statusBudgetConstant q₀ μ C_r · n D (log n)¹²` is at most `C' n D (log n)¹⁶`, and `C'`
-depends on `C_q`, `C_μ` and `C_r` only. The later steps choose thresholds for `n` that depend on the
-coefficient of the budget, and so need one that does not grow with `n`. -/
-theorem statusBudget_le_log_pow {q₀ n : ℕ} {μ Cq Cμ Cr x : ℝ} (hn : 2 ≤ n) (hq₀ : 1 ≤ q₀)
-    (hμ : 0 ≤ μ) (hCq : 0 ≤ Cq) (hCr : 0 ≤ Cr) (hx : 0 ≤ x)
-    (hq : Real.log q₀ ≤ Cq * Real.log n) (hμn : μ ≤ Cμ * Real.log n ^ 2) :
-    statusBudgetConstant q₀ μ Cr * (x * Real.log n ^ 12) ≤
-      growingBudgetConstant Cq Cμ Cr * (x * Real.log n ^ 16) := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hl : Real.log 2 ≤ Real.log n := Real.log_le_log two_pos (by exact_mod_cast hn)
-  set y := Real.log n
-  set a := 1 / Real.log 2 with ha
-  have hy : 0 < y := hl2.trans_le hl
-  have hay : 1 ≤ a * y := by
-    rw [ha, one_div_mul_eq_div, one_le_div hl2]; exact hl
-  have h4 : 1 ≤ a ^ 4 * y ^ 4 := by rw [← mul_pow]; exact one_le_pow₀ hay
-  have hq0 : 0 ≤ Real.log q₀ := Real.log_nonneg (by exact_mod_cast hq₀)
-  have hCμ : 0 ≤ Cμ := nonneg_of_mul_nonneg_left (hμ.trans hμn) (by positivity)
-  have h5 : 1 + 2 * Real.log q₀ ≤ (a + 2 * Cq) * y := by nlinarith
-  have h6 : 2 * μ * 2 * (1 + 2 * Real.log q₀) ^ 2 ≤ 4 * Cμ * (a + 2 * Cq) ^ 2 * y ^ 4 := by
-    calc _ ≤ 2 * (Cμ * y ^ 2) * 2 * ((a + 2 * Cq) * y) ^ 2 := by gcongr
-      _ = _ := by ring
-  have h7 : max 1 (2 * μ * 2 * (1 + 2 * Real.log q₀) ^ 2) ≤
-      (4 * Cμ * (a + 2 * Cq) ^ 2 + a ^ 4) * y ^ 4 := by
-    have h8 : 0 ≤ 4 * Cμ * (a + 2 * Cq) ^ 2 * y ^ 4 := by positivity
-    refine max_le ?_ ?_ <;> nlinarith
-  calc _ ≤ ((4 * Cμ * (a + 2 * Cq) ^ 2 + a ^ 4) * y ^ 4 * (1 + 40) *
-          (Cr + 2 / Real.log 2 ^ 2) ^ 6 + a ^ 4 * y ^ 4) * (x * y ^ 12) := by
-        unfold statusBudgetConstant
-        gcongr
-    _ = _ := by unfold growingBudgetConstant; ring
 
 section Status
 

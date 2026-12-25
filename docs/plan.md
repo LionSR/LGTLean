@@ -3299,9 +3299,12 @@ that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean
 constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`), and so are
 the bootstrap and the collar bound, with the two uses of the scan as hypotheses
-(`States/AreaLawScan.lean`). Four files of
+(`States/AreaLawScan.lean`). For compact QED with a gap the area law is reduced in Lean to these two uses
+and the amplification (`Examples/CompactQEDAreaLawReduction.lean`). Four files of
 the later steps are generalized to sites of different dimensions as a pilot
-(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The open part is
+(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The thresholds of
+the proof for spins are met when the dimensions grow with a power of `log n`
+(`States/{BootstrapScales,CollarScales}.lean`). The open part is
 reduced, on paper, to two statements about a state and local terms (`docs/conjectures/area_law_scan.md`). Left: the
 collar bound and its amplification for the ground state, that is the later steps with these constraints, hence the area law with a constant independent of the
 cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.

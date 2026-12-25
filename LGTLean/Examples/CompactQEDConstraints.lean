@@ -492,9 +492,10 @@ theorem sum_norm_vertexInteraction_le {g lam J : ℝ} {k : ℕ} (hJ0 : 0 ≤ J)
 at the outgoing links of the vertex `u`. Let `Φ` be its unique ground state, with a gap `δ`, with
 the penalty `λ`, `k`. Then there are constraints as in
 `LGT.ProductTerms.exists_positiveConstraints_onsite`, with constants that depend on `g`, `λ`, `δ`,
-`p` and `b` only. -/ theorem exists_constraints_of_isGapped (M : Link L → ℕ) (g : ℝ) {lam : ℝ} (hlam
-: 0 ≤ lam) (k : ℕ) {δ J : ℝ} (hδ : 0 < δ) (hJ0 : 0 < J) (hJ : (g ^ 2)⁻¹ + 2 * lam ≤ J) {p : ℕ} (hp :
-1 ≤ p) {b : ℝ} (hb : 0 ≤ b) {n : ℕ} (hn1 : 1 ≤ n) (c₀ : ℤ × ℤ)
+`p` and `b` only. -/
+theorem exists_constraints_of_isGapped (M : Link L → ℕ) (g : ℝ) {lam : ℝ} (hlam : 0 ≤ lam) (k : ℕ)
+    {δ J : ℝ} (hδ : 0 < δ) (hJ0 : 0 < J) (hJ : (g ^ 2)⁻¹ + 2 * lam ≤ J) {p : ℕ} (hp : 1 ≤ p)
+    {b : ℝ} (hb : 0 ≤ b) {n : ℕ} (hn1 : 1 ≤ n) (c₀ : ℤ × ℤ)
     (hM : ∀ u b, M ((rectangleSiteEquiv L L).symm u, b) = ⌈Real.log (n + (supDist u.val c₀ : ℝ))⌉₊)
     {E : ℝ} {Φ : EuclideanSpace ℂ (Config (Window M))} (hΦ : ‖Φ‖ = 1)
     (hgap : IsGapped (boxMatrix (heightEmb M)
@@ -567,7 +568,8 @@ vertices, with anchors `a_i`, such that
   them.
 
 `Φ` is the ground state of the truncated Hamiltonian with the penalty. The gap `Δ` is a hypothesis.
--/ theorem exists_constraints {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) {p : ℕ} (hp : 1 ≤ p)
+-/
+theorem exists_constraints {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) {p : ℕ} (hp : 1 ≤ p)
     {b : ℝ} (hb : 0 ≤ b) :
     ∃ (n₀ : ℕ) (γ C c B : ℝ), 0 < γ ∧ 0 ≤ C ∧ 0 < c ∧ 0 ≤ B ∧ ∀ n : ℕ, n₀ ≤ n →
       ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
@@ -614,8 +616,9 @@ distance at most `b n` from `c₀`. Truncate the constraints near `S₀` to ball
 `r₀ = ⌈C₁ (log n²)²⌉` and more, `LGT.ProductTerms.truncConstraint`. Their sum `H'` has a ground
 state `Ω₀` of energy at most `ε = min {n^{-2000}, γ/4}` with a gap `γ/2`, and
 `‖Ω₀ - e^{iθ} Φ‖ ≤ 2 √(ε/γ)`. The constants `C₁`, `γ` and `n₀` depend on `g`, `Δ`, `s`, `b` and `C₀`
-only. -/ theorem exists_truncated_constraints {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) {b
-C₀ : ℝ} (hb : 0 ≤ b) (hC₀ : 0 ≤ C₀) :
+only. -/
+theorem exists_truncated_constraints {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) {b C₀ : ℝ}
+    (hb : 0 ≤ b) (hC₀ : 0 ≤ C₀) :
     ∃ (n₀ : ℕ) (γ C₁ B : ℝ), 0 < γ ∧ 0 < C₁ ∧ 0 ≤ B ∧ ∀ n : ℕ, n₀ ≤ n →
       ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
         (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
