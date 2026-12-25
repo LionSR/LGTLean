@@ -542,37 +542,37 @@ theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterSte
     (PiLp.continuous_apply 1 _ x).comp (h1.clm_apply continuous_const)
   exact h2.neg.div_const _
 
-/-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
-the size of the system. There is `T` in the subspace `L`, which consists of central functions,
-without vacuum component and of weight at most `1/(2k)` at every site, with
-`ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
-theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
-    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
-    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ 1 / (2 * k)) ∧
+/-- **A solution of the cluster equation from an invariant ball.** Let `L` be a subspace of
+functions that the cluster equation preserves, and let it map the functions in `L` of weight at most
+`r` at every site to functions of weight at most `r`. Then it has a solution `T` in `L`, without
+vacuum component and of weight at most `r` at every site. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_ball
+    (h : IsWeakCoupling o ε S Δ v k d) (L : Submodule ℂ (Config X → ℂ))
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) {r : ℝ} (hr : 0 ≤ r)
+    (hball : ∀ T ∈ L, (∀ e, siteNorm o p T e ≤ r) →
+      ∀ e, siteNorm o p (clusterStep ε σ A T) e ≤ r) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ r) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
         -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
-  have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
   set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
-    ∀ e, siteNorm o p T e ≤ 1 / (2 * k)} with hK
+    ∀ e, siteNorm o p T e ≤ r} with hK
   have hcont : ∀ e, Continuous fun T ↦ siteNorm o p T e := fun e ↦ by
     refine (continuous_blockNorm p o).comp (continuous_pi fun x ↦ ?_)
     exact continuous_const.mul (continuous_apply x)
   have hclosed : IsClosed K := by
     have h1 : IsClosed {T : Config X → ℂ | T o = 0} :=
       isClosed_eq (continuous_apply o) continuous_const
-    have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o p T e ≤ 1 / (2 * k)} := by
+    have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o p T e ≤ r} := by
       simp only [Set.ofPred_forall]
       exact isClosed_iInter fun e ↦ isClosed_le (hcont e) continuous_const
     exact h1.inter (L.isClosed_of_finiteDimensional.inter h3)
   have hbdd : Bornology.IsBounded K := by
-    refine (Metric.isBounded_closedBall (x := (0 : Config X → ℂ)) (r := 1 / (2 * k))).subset ?_
+    refine (Metric.isBounded_closedBall (x := (0 : Config X → ℂ)) (r := r)).subset ?_
     rintro T ⟨h1, -, h3⟩
-    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
+    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg hr]
     intro x
     by_cases hx : x = o
-    · rw [hx, h1, norm_zero]
-      positivity
+    · rwa [hx, h1, norm_zero]
     · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
       exact (norm_le_siteNorm o p T he).trans (h3 e)
   have hconv : Convex ℝ K := by
@@ -587,7 +587,7 @@ theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k
           refine (blockNorm_add_le p o _ _).trans (le_of_eq ?_)
           rw [blockNorm_smul, blockNorm_smul, Complex.norm_real, Complex.norm_real,
             Real.norm_of_nonneg ha, Real.norm_of_nonneg hb, siteNorm, siteNorm]
-      _ ≤ a * (1 / (2 * k)) + b * (1 / (2 * k)) := by
+      _ ≤ a * r + b * r := by
           gcongr
           · exact h3 e
           · exact h3' e
@@ -596,12 +596,10 @@ theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k
     ⟨0, rfl, L.zero_mem, fun e ↦ by
       have h1 : weigh o (fun I ↦ if e ∈ I then (I.card : ℝ) else 0) (0 : Config X → ℂ) = 0 :=
         funext fun x ↦ mul_zero _
-      rw [siteNorm, h1, blockNorm_zero]
-      positivity⟩
+      rwa [siteNorm, h1, blockNorm_zero]⟩
   have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
     rintro T ⟨-, h2, h3⟩
-    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2,
-      h.siteNorm_clusterStep_le (hLc T h2) h3⟩
+    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, hball T h2 h3⟩
   obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
     (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
     (continuous_clusterStep ε σ A).continuousOn hmaps
@@ -609,6 +607,19 @@ theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k
   have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
   conv_lhs => rw [← hfix, clusterStep]
   field_simp
+
+/-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
+the size of the system. There is `T` in the subspace `L`, which consists of central functions,
+without vacuum component and of weight at most `1/(2k)` at every site, with
+`ε(x) T(x) = - ⟨x| e^{-T} (Σ_p V_p) e^T |o⟩` for `x ≠ o`. -/
+theorem exists_cluster_solution_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ 1 / (2 * k)) ∧
+      ∀ x ≠ o, (energy ε x : ℂ) * T x =
+        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) :=
+  h.exists_cluster_solution_of_ball L hL (by positivity) fun T hT h1 ↦
+    h.siteNorm_clusterStep_le (hLc T hT) h1
 
 end IsWeakPerturbationIn
 

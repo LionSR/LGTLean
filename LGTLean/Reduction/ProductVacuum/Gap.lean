@@ -220,20 +220,18 @@ namespace IsWeakPerturbationIn
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-/-- **The conjugated Hamiltonian is nearly diagonal.** For a solution `T` of the cluster equation,
-`K = e^{-T} H e^T` differs from `E₀ + ε` by at most `2 e v d |supp x|`: for every function `f`,
-`‖K f - (E₀ + ε) f‖ ≤ 2 e v d ‖ |supp x| f ‖` in the block norm, where
-`E₀ = ⟨o| e^{-T} (Σ_p V_p) e^T |o⟩`. For the creation operator `a†(f)` of `f`, the difference is
-`Σ_p [e^{-T} V_p e^T, a†(f)] |o⟩`, and only the part of `f` near the support of `V_p` contributes to
-the commutator with it. -/
-theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
-    (hTc : σ.IsCentralFun T) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+/-- **The conjugated Hamiltonian minus its diagonal part is a sum of commutators.** For a solution
+`T` of the cluster equation, `e^{-T} H e^T f - (E₀ + ε) f = Σ_i [e^{-T} A_i e^T, a†(f)] |o⟩`, with
+`E₀ = ⟨o| e^{-T} (Σ_i A_i) e^T |o⟩`. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.conjExp_sub_eq_sum_commutator
+    (h : IsWeakCoupling o ε S Δ v k d) {T : Config X → ℂ} (hTc : σ.IsCentralFun T)
     (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
       -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) (f : Config X → ℂ) :
-    blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
+    WithLp.ofLp (conjExp (creation σ T)
         (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
-        fun x ↦ (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o + energy ε x) * f x) ≤
-      2 * Real.exp 1 * v * d * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f) := by
+        (fun x ↦ (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o + energy ε x) * f x) =
+      ∑ i, WithLp.ofLp ((conjExp (creation σ T) (ofMatrix (A i)) * creation σ f -
+        creation σ f * conjExp (creation σ T) (ofMatrix (A i))) (ket o)) := by
   set C := creation σ T with hC
   set E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o with hE₀
   have hadd : ∀ x y, Apart o x y →
@@ -271,20 +269,34 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
     rw [hsum, add_mul, add_mul, mul_add, mul_add, hD, diag_mul_creation σ hadd,
       (commute_creation hWc f).eq, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
     abel
-  have hdiff : WithLp.ofLp (conjExp C (D + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
-      (fun x ↦ (E₀ + energy ε x) * f x) =
-      ∑ i, WithLp.ofLp ((F i * creation σ f - creation σ f * F i) (ket o)) := by
-    have h1 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o)) hcomm
-    simp only [mul_apply_eq_comp, add_apply _ (∑ i,
-      (F i * creation σ f - creation σ f * F i)),
-      add_apply _ (creation σ fun x ↦ (energy ε x : ℂ) * f x), hvacf, hvac, map_smul,
-      sum_apply] at h1
-    rw [hsplit, h1]
-    funext x
-    simp only [WithLp.ofLp_add, WithLp.ofLp_smul, WithLp.ofLp_sum, Pi.sub_apply, Pi.add_apply,
-      Pi.smul_apply, smul_eq_mul]
-    ring
-  rw [hdiff]
+  have h1 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o)) hcomm
+  simp only [mul_apply_eq_comp, add_apply _ (∑ i,
+    (F i * creation σ f - creation σ f * F i)),
+    add_apply _ (creation σ fun x ↦ (energy ε x : ℂ) * f x), hvacf, hvac, map_smul,
+    sum_apply] at h1
+  rw [hsplit, h1]
+  funext x
+  simp only [WithLp.ofLp_add, WithLp.ofLp_smul, WithLp.ofLp_sum, Pi.sub_apply, Pi.add_apply,
+    Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- **The conjugated Hamiltonian is nearly diagonal.** For a solution `T` of the cluster equation,
+`K = e^{-T} H e^T` differs from `E₀ + ε` by at most `2 e v d |supp x|`: for every function `f`,
+`‖K f - (E₀ + ε) f‖ ≤ 2 e v d ‖ |supp x| f ‖` in the block norm, where
+`E₀ = ⟨o| e^{-T} (Σ_p V_p) e^T |o⟩`. For the creation operator `a†(f)` of `f`, the difference is
+`Σ_p [e^{-T} V_p e^T, a†(f)] |o⟩`, and only the part of `f` near the support of `V_p` contributes to
+the commutator with it. -/
+theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) (f : Config X → ℂ) :
+    blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
+        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
+        fun x ↦ (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o + energy ε x) * f x) ≤
+      2 * Real.exp 1 * v * d * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f) := by
+  rw [h.toIsWeakCoupling.conjExp_sub_eq_sum_commutator hTc heq f]
+  set F : ι → L1 (Config X) →L[ℂ] L1 (Config X) := fun i ↦
+    conjExp (creation σ T) (ofMatrix (A i)) with hF
   -- Only the part of `f` near the support of a term contributes.
   have hterm : ∀ i, blockNorm p o
       (WithLp.ofLp ((F i * creation σ f - creation σ f * F i) (ket o))) ≤
@@ -327,23 +339,22 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
         exact h.sum_blockNorm_near_le f
     _ = _ := by ring
 
-/-- **A solution of the cluster equation dresses the vacuum**: a central function `T` without vacuum
-component, with `siteNorm T ≤ 1 / (2 k)` and `ε T = -e^{-T} (Σ_p V_p) e^T |o⟩` away from the
-vacuum. -/
-theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
-    (hTc : σ.IsCentralFun T) (hT0 : T o = 0) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
-    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
-      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) :
-    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
-      (Δ - 2 * Real.exp 1 * v * d) T
-      (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o) := by
+/-- **A nearly diagonal conjugated Hamiltonian dresses the vacuum.** Let `T` have no vacuum
+component, and let `K = e^{-a†(T)} H e^{a†(T)}` differ from `E₀ + ε` by at most `η |supp x|`, that
+is `‖K f - (E₀ + ε) f‖ ≤ η ‖ |supp x| f ‖` for every function `f`, with `0 ≤ η < Δ`. Then
+`e^{a†(T)}` dresses the vacuum of `H`, with `δ = Δ - η`. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
+    (h : IsWeakCoupling o ε S Δ v k d) {T : Config X → ℂ} (hT0 : T o = 0) {E₀ : ℂ} {η : ℝ}
+    (hη0 : 0 ≤ η) (hηΔ : η < Δ)
+    (hK : ∀ f : Config X → ℂ, blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
+        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
+        fun x ↦ (E₀ + energy ε x) * f x) ≤ η * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f)) :
+    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) (Δ - η) T E₀ := by
   classical
   set C := creation σ T with hC
-  set E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o with hE₀
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i with hH
   have hHop : ofMatrix H = diag (fun x ↦ (energy ε x : ℂ)) + ofMatrix (∑ i, A i) := by
     rw [hH, ofMatrix_add, ofMatrix_diagonal]
-  have hK := h.blockNorm_conjExp_sub_le hTc hT heq
   rw [← hHop] at hK
   set K := conjExp C (ofMatrix H) with hKdef
   have hKvac : K (ket o) = E₀ • ket o := by
@@ -403,18 +414,14 @@ theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T
     intro φ
     rw [← mul_apply_eq_comp, exp_mul_exp_neg, one_apply_eq_self]
   -- An eigenvector of `K` below the bound is a multiple of the vacuum.
-  have hη : 0 < Δ - 2 * Real.exp 1 * v * d := by
-    refine lt_of_lt_of_le ?_ h.gap_sub_pos
-    have := h.gap_pos
-    have := h.one_le
-    positivity
+  have hη : 0 < Δ - η := sub_pos.2 hηΔ
   have hmain : ∀ (n : ℕ) (lam : ℂ) (f : L1 (Config X)), K f = lam • f →
       (∀ x, f x ≠ 0 → x ≠ o → n ≤ (excited o x).card) →
-      lam.re < E₀.re + (Δ - 2 * Real.exp 1 * v * d) * n ∨ lam = E₀ → f = f o • ket o := by
+      lam.re < E₀.re + (Δ - η) * n ∨ lam = E₀ → f = f o • ket o := by
     intro n lam f hf hn hlam
     -- The distance of the eigenvalue from the bound at every other configuration of `f`.
     obtain ⟨τ, hτ, hlow⟩ : ∃ τ > 0, ∀ x, x ≠ o → f x ≠ 0 →
-        2 * Real.exp 1 * v * d * (excited o x).card + τ ≤ ‖lam - (E₀ + energy ε x)‖ := by
+        η * (excited o x).card + τ ≤ ‖lam - (E₀ + energy ε x)‖ := by
       have h3 : ∀ x, energy ε x + E₀.re - lam.re ≤ ‖lam - (E₀ + energy ε x)‖ := fun x ↦ by
         have := Complex.abs_re_le_norm (lam - (E₀ + energy ε x))
         have h4 := neg_abs_le (lam - (E₀ + energy ε x)).re
@@ -429,10 +436,6 @@ theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T
         have h7 : (1 : ℝ) ≤ (excited o x).card := by exact_mod_cast one_le_card_excited o hx
         have h8 := mul_le_mul_of_nonneg_left h7 hη.le
         linarith [h3 x, h.mul_card_le_energy x]
-    set η := 2 * Real.exp 1 * v * d with hηdef
-    have hη0 : 0 ≤ η := by
-      have := h.nonneg
-      positivity
     set w : Finset E → ℝ := fun I ↦ if I = ∅ then 0 else 1 with hw
     have hw0 : ∀ I, 0 ≤ w I := fun I ↦ by simp only [hw]; split_ifs <;> norm_num
     have h1 := hK (WithLp.ofLp f)
@@ -466,7 +469,7 @@ theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T
   -- The bound on the other eigenvalues.
   have hgap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
       (∀ x, NormedSpace.exp (-C) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o → n ≤ (excited o x).card) →
-      E₀.re + (Δ - 2 * Real.exp 1 * v * d) * n ≤ lam.re := by
+      E₀.re + (Δ - η) * n ≤ lam.re := by
     intro n lam φ hφ hHφ hne hn
     by_contra! hlt
     set f := NormedSpace.exp (-C) (WithLp.toLp 1 φ) with hf
@@ -491,6 +494,23 @@ theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T
     rw [h1, h3, map_smul] at h2
     exact (congrArg WithLp.ofLp h2).symm
 
+/-- **A solution of the cluster equation dresses the vacuum**: a central function `T` without vacuum
+component, with `siteNorm T ≤ 1 / (2 k)` and `ε T = -e^{-T} (Σ_p V_p) e^T |o⟩` away from the
+vacuum. -/
+theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT0 : T o = 0) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) :
+    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (Δ - 2 * Real.exp 1 * v * d) T
+      (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o) := by
+  have hv := h.nonneg
+  have h1 := h.gap_pos
+  have h2 : (0 : ℝ) < k := by exact_mod_cast h.one_le
+  have h3 : 0 < Δ * (k / (k + 1)) := by positivity
+  exact h.isDressing_of_sub_le hT0 (by positivity) (by linarith [h.gap_sub_pos])
+    (h.blockNorm_conjExp_sub_le hTc hT heq)
+
 /-- **The dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a weak
 perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace of central functions that is
 preserved by the cluster equation. There is `T` in `L` such that `e^T` dresses the
@@ -502,6 +522,37 @@ theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
       (Δ - 2 * Real.exp 1 * v * d) T E₀ := by
   obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hLc hL
   exact ⟨T, hTL, _, h.isDressing_of_cluster (hLc T hTL) hT0 hT heq⟩
+
+omit ε Δ v k d A [Fintype ι] in
+/-- **A dressing by neutral excitations gives a dressed vacuum**, for a charge that is additive over
+disjoint excitations. -/
+theorem _root_.LGT.ProductVacuum.IsDressing.isDressedVacuum_of_charge
+    {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ} {T : Config X → ℂ} {E₀ : ℂ}
+    (hT : IsDressing σ H δ T E₀) {q : Config X → Q}
+    (hq : ∀ x y, Apart o x y → q (join o x y) = q x + q y) (hTq : ∀ x, q x ≠ 0 → T x = 0) :
+    IsDressedVacuum o H δ q E₀ (WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))) := by
+  classical
+  refine ⟨hT.mulVec_eq, ?_,
+    fun x hx ↦ ?_, hT.eq_smul, fun lam φ hφ hHφ hne ↦ ?_, fun c n hn lam φ hφ hHφ hc hne ↦ ?_⟩
+  · rw [hT.apply_vacuum, ket_apply, ite_eq_left rfl]
+  · have h1 := (commute_creation_charge σ hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
+    have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) h1.eq
+    simpa [mul_apply_eq_comp, charge_vacuum o hq, hx] using h2
+  · have h1 := hT.gap 1 lam φ hφ hHφ hne fun x _ hx ↦ one_le_card_excited o hx
+    simpa using h1
+  · refine hT.gap n lam φ hφ hHφ hne fun x hx hxo ↦ hn x ?_ hxo
+    by_contra hqx
+    refine hx ?_
+    have h1 := (commute_creation_charge σ hq hTq
+      fun c' ↦ if c' = c then 1 else 0).neg_left.exp_left
+    have h2 := congrArg
+      (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (WithLp.toLp 1 φ) x) h1.eq
+    have h3 : diag (fun y ↦ if q y = c then 1 else 0) (WithLp.toLp 1 φ) = WithLp.toLp 1 φ := by
+      ext y
+      by_cases hy : q y = c
+      · simp [hy]
+      · simp [hy, hc y hy]
+    simpa [mul_apply_eq_comp, h3, hqx] using h2
 
 /-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
 weak perturbation, `2 e v d (k + 1) ≤ Δ`, with terms that are local for an exchange factor `σ`, and
@@ -527,27 +578,7 @@ theorem exists_isDressedVacuum (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {
       smul_mem' := fun c T h1 x hx ↦ by simp [h1 x hx] }
     (fun T hT x hx ↦ hσ x (not_not.1 fun h0 ↦ hx (hT x h0)))
     fun T hT ↦ clusterStep_eq_zero_of_charge hq hA hT
-  refine ⟨E₀, WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o)), hT.mulVec_eq, ?_,
-    fun x hx ↦ ?_, hT.eq_smul, fun lam φ hφ hHφ hne ↦ ?_, fun c n hn lam φ hφ hHφ hc hne ↦ ?_⟩
-  · rw [hT.apply_vacuum, ket_apply, ite_eq_left rfl]
-  · have h1 := (commute_creation_charge σ hq hTq fun c ↦ if c = 0 then 1 else 0).exp_left
-    have h2 := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) h1.eq
-    simpa [mul_apply_eq_comp, charge_vacuum o hq, hx] using h2
-  · have h1 := hT.gap 1 lam φ hφ hHφ hne fun x _ hx ↦ one_le_card_excited o hx
-    simpa using h1
-  · refine hT.gap n lam φ hφ hHφ hne fun x hx hxo ↦ hn x ?_ hxo
-    by_contra hqx
-    refine hx ?_
-    have h1 := (commute_creation_charge σ hq hTq
-      fun c' ↦ if c' = c then 1 else 0).neg_left.exp_left
-    have h2 := congrArg
-      (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (WithLp.toLp 1 φ) x) h1.eq
-    have h3 : diag (fun y ↦ if q y = c then 1 else 0) (WithLp.toLp 1 φ) = WithLp.toLp 1 φ := by
-      ext y
-      by_cases hy : q y = c
-      · simp [hy]
-      · simp [hy, hc y hy]
-    simpa [mul_apply_eq_comp, h3, hqx] using h2
+  exact ⟨E₀, _, hT.isDressedVacuum_of_charge hq hTq⟩
 
 end IsWeakPerturbationIn
 
