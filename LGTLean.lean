@@ -211,6 +211,7 @@ import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.LocalProductFormula
+import LGTLean.Net.QuasiLocal
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
