@@ -87,14 +87,16 @@ theorem isL2Bounded_squareFlux (p : Corner L) :
 /-- The sign `W` maps the functions without flux to those that the dressed fluxes fix. -/
 theorem orderSignL2_mem_squareFlatSubspace {φ : ConfigL2 (Link L ⊕ Vertex L) ((κ × Bool) × m)}
     (hφ : φ ∈ plaquetteFlat L h b bm) :
-    orderSignL2 (signBasis h b) bm (squareLinks L) matter' (1, -1) r φ ∈ squareFlatSubspace h b bm matter' r := by
+    orderSignL2 (signBasis h b) bm (squareLinks L) matter' (1, -1) r φ ∈
+      squareFlatSubspace h b bm matter' r := by
   let _ := rankOrder r
   exact fun p ↦ extendL2_dressedFlux_signL2 hF hl (plaquette p) (hφ p)
 
 /-- The sign `W` maps the functions that the dressed fluxes fix to those without flux. -/
 theorem orderSignL2_mem_plaquetteFlat {φ : ConfigL2 (Link L ⊕ Vertex L) ((κ × Bool) × m)}
     (hφ : φ ∈ squareFlatSubspace h b bm matter' r) :
-    orderSignL2 (signBasis h b) bm (squareLinks L) matter' (1, -1) r φ ∈ plaquetteFlat L h b bm := by
+    orderSignL2 (signBasis h b) bm (squareLinks L) matter' (1, -1) r φ ∈
+      plaquetteFlat L h b bm := by
   let _ := rankOrder r
   exact fun p ↦ extendL2_signProduct_signL2 hF hl (plaquette p) (hφ p)
 
@@ -141,7 +143,8 @@ theorem isGappedGroundStateOn_squareFlat {q : Vertex L → m → ℂ}
     IsGappedGroundStateOn (physicalSubspace (signBasis h b) bm (squareLinks L) matter' o μ₀ ⊓
       squareFlatSubspace h b bm matter' r') d
       (∑ p, couplingTerm
-        (dress (signBasis h b) bm (squareLinks L) matter' r' (1, -1) (fermionEnd (signBasis h b) bm matter' τ r'))
+        (dress (signBasis h b) bm (squareLinks L) matter' r' (1, -1)
+          (fermionEnd (signBasis h b) bm matter' τ r'))
         (dress (signBasis h b) bm (squareLinks L) matter' r' (1, -1)
           (fermionEndAdjoint (signBasis h b) bm matter' τ r')) β t p)
       (orderSignL2 (signBasis h b) bm (squareLinks L) matter' (1, -1) r'
@@ -264,7 +267,8 @@ theorem exists_isUnitaryProductFamily_squareFlux {a : Link L → ℝ} {M : Verte
         ∀ a ∈ 𝒳 p, a.1 = squareFlux h b bm matter' r p) ∧
       IsUnitaryProductFamily ((signBasis h b).tensorProduct bm) 𝔅 sitePos
         (allTerm (signBasis h b) bm β t M M₁
-          (dress (signBasis h b) bm (squareLinks L) matter' r (1, -1) (fermionEnd (signBasis h b) bm matter' τ r))
+          (dress (signBasis h b) bm (squareLinks L) matter' r (1, -1)
+            (fermionEnd (signBasis h b) bm matter' τ r))
           (dress (signBasis h b) bm (squareLinks L) matter' r (1, -1)
             (fermionEndAdjoint (signBasis h b) bm matter' τ r)))
         (fun x : (κ × Bool) × m ↦ f x.1.1) (fun s x ↦ electricWeight a a₀ s * ev x.1.1 + 0)
@@ -277,7 +281,8 @@ theorem exists_isUnitaryProductFamily_squareFlux {a : Link L → ℝ} {M : Verte
   have hP : RaisesBy (signBasis h b) (fun x ↦ f x.1) 0 (leftHom (z2Rep D) (1, -1)) :=
     raisesBy_zero_of_eigen (s := fun k ↦ if k.2 then (-1 : ℂ) else 1)
       fun k ↦ leftHom_signBasis h b k.1 k.2
-  have hX₀ := (isPlacedLattice_squareLinks (L := L)).isGaugeCloseTerms_dress hF hU' hP hl' hr' hb.unitary r o μ₀
+  have hX₀ := (isPlacedLattice_squareLinks (L := L)).isGaugeCloseTerms_dress hF hU'
+    hP hl' hr' hb.unitary r o μ₀
   have hX := hX₀.toIsCloseTerms.add_mass (b := signBasis h b) (bm := bm) M₁ M
   have hfam := hb.isUnitaryProductFamily_of_translate (o := o) (μ₀ := μ₀) hl' hr'
     (ev := fun x ↦ ev x.1) (eq_of_translate_signBasis h hev)

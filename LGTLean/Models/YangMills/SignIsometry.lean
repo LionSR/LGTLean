@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.SignCover
-import LGTLean.Reduction.FluxTailDynamics
+import LGTLean.Reduction.GroundStateIsometry
 
 /-!
 # The isometry into the theory with the auxiliary `ℤ₂` gauge field
@@ -300,15 +300,6 @@ theorem signCoisometry_apply (φ : ConfigL2 (E ⊕ V) ((κ × Bool) × m)) (k : 
   split_ifs with h
   · rw [cut_apply_of_mem h, inner_embedL2_ketL2]
   · exact cut_apply_of_notMem h _
-
-/-- The restriction to a set of configurations is self-adjoint. -/
-theorem inner_cut_left {X : Type*} (S : Set X) (ψ φ : ℓ²(X, ℂ)) :
-    ⟪cut S ψ, φ⟫_ℂ = ⟪ψ, cut S φ⟫_ℂ := by
-  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-  refine tsum_congr fun x ↦ ?_
-  by_cases hx : x ∈ S
-  · rw [cut_apply_of_mem hx, cut_apply_of_mem hx]
-  · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx, inner_zero_left, inner_zero_right]
 
 theorem inner_signIsometry_left (ψ : ConfigL2 (E ⊕ V) (κ × m))
     (φ : ConfigL2 (E ⊕ V) ((κ × Bool) × m)) :

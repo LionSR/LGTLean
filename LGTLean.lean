@@ -211,6 +211,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpecialUnitaryFermions
+import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
 import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
@@ -1546,6 +1547,7 @@ import LGTLean.Reduction.GroundStateInvariance
 import LGTLean.Reduction.GroundStateIsometry
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
+import LGTLean.Reduction.GroundStateSectorOn
 import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm

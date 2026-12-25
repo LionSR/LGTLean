@@ -30,6 +30,15 @@ variable {X X' : Type*} {d : X → ℝ} {d' : X' → ℝ} {T : ℓ²(X, ℂ) →
   {T' : ℓ²(X', ℂ) →L[ℂ] ℓ²(X', ℂ)} {J : ℓ²(X, ℂ) →L[ℂ] ℓ²(X', ℂ)} {R : ℓ²(X', ℂ) → ℓ²(X, ℂ)}
   {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ} {K : Submodule ℂ ℓ²(X, ℂ)} {K' : Submodule ℂ ℓ²(X', ℂ)}
 
+/-- The restriction to a set of configurations is self-adjoint. -/
+theorem inner_cut_left (S : Set X) (ψ φ : ℓ²(X, ℂ)) :
+    ⟪cut S ψ, φ⟫_ℂ = ⟪ψ, cut S φ⟫_ℂ := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine tsum_congr fun x ↦ ?_
+  by_cases hx : x ∈ S
+  · rw [cut_apply_of_mem hx, cut_apply_of_mem hx]
+  · rw [cut_apply_of_notMem hx, cut_apply_of_notMem hx, inner_zero_left, inner_zero_right]
+
 /-- The diagonal energy of a finitely supported function as an inner product. -/
 theorem inner_eq_tsum_mul_norm_sq {ψ η : ℓ²(X, ℂ)} (h : ∀ x, η x = d x * ψ x) :
     ⟪ψ, η⟫_ℂ = ((∑' x, d x * ‖ψ x‖ ^ 2 : ℝ) : ℂ) := by
