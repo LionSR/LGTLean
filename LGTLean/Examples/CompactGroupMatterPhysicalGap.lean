@@ -38,8 +38,10 @@ matter factor of a link: nothing is assumed about its charge or its mass at a ve
 
 *Proof.* The gauge transformations at the vertices are a local symmetry of a planar Hamiltonian
 (`LGT.YangMills.MatterSites.isUnitaryProductFamily`), and
-`LGT.LocalCutoff.exists_configEntropy_le_of_height_le` applies. The mass, which need not have a
-lowest state common to all vertices, is a bounded term
+`LGT.LocalCutoff.exists_configEntropy_le_of_height_le` applies. The reduction to a planar
+Hamiltonian is `LGT.YangMills.IsLinkBasis.exists_planar_of_physical_gap`; it is also used for
+projected entangled pair states (`LGTLean/Examples/CompactGroupMatterPhysicalGapPEPS.lean`). The
+mass, which need not have a lowest state common to all vertices, is a bounded term
 (`LGT.YangMills.MatterSites.massTerm_apply`).
 
 **Not covered**: fermions, see `LGTLean/Examples/CompactGroupFermionAreaLaw.lean`.
@@ -438,6 +440,105 @@ theorem IsBoundedMatter.isGappedGroundStateOn (h : IsBoundedMatter bm matter a �
     rw [h1]
     simp [electricWeight]
 
+/-- **A gap on the physical states is a gap on the invariant functions of a planar Hamiltonian.**
+There is a height of the states of a link, given by `C > 0`, with the following property. For all
+bounds `0 < a₀ ≤ a₁`, `B`, `M₁` and every `ε` there are bounds `𝔅` of range 2 and a height `m₀` as
+follows. Let the couplings and the matter satisfy the bounds
+(`LGT.YangMills.MatterSites.IsBoundedMatter`), and let `Ω` be a normalized eigenvector in the space
+of the physical states, with a gap `Δ` on the physical states and with `P(ev(k_e) > ε) ≤ 1/4` for
+every link. Then the Hamiltonian is planar with the bounds `𝔅`, the gauge transformations and the
+signs of the idle factors are a planar symmetry, `Ω` has the gap `Δ` on the invariant functions, and
+the height of every site is larger than `m₀` with probability at most `1/4`. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_planar_of_physical_gap [Finite m]
+    [DecidableEq κ] [DecidableEq m]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {a₀ a₁ B M₁ : ℝ}, 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → ∀ ε : ℝ,
+      ∃ (𝔅 : PlanarBounds) (m₀ : ℕ), 𝔅.R = 2 ∧ ∀ {L : ℕ}
+      {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
+      {t : Link L → ℂ} {M : Vertex L → m → ℝ} {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
+      {E₀ Δ : ℝ}, IsBoundedMatter bm matter a β t M a₀ a₁ B M₁ →
+      IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀)
+        (physicalEnergy ev a M) (∑ p, matterTerm b bm matter β t p) Ω E₀ Δ →
+      (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ω‖ ^ 2 ≤ 1 / 4) →
+      IsPlanarHamiltonian 𝔅 sitePos (boundedTerm b bm matter β t M M₁)
+          (Sum.elim termSites fun v ↦ {.inr v}) (fun x : κ × m ↦ casimirHeight C (ev x.1))
+          (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0) (o, μ₀) ∧
+        (∀ p, HasSiteProducts (Sum.elim termSites (fun v ↦ {.inr v}) p)
+          (boundedTerm b bm matter β t M M₁ p) (max B M₁)
+          (2 * max (termProducts (Fintype.card n)) 1)) ∧
+        IsPlanarSymmetry 𝔅 sitePos (boundedTerm b bm matter β t M M₁)
+          (fun x : κ × m ↦ casimirHeight C (ev x.1))
+          (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0)
+          (factorMatrices (b.tensorProduct bm) (symmetryFamily b bm (squareLinks L) matter o μ₀))
+          (symmetrySites (squareLinks L)) ∧
+        IsGappedGroundStateOn (invariantSubspace (fun x : κ × m ↦ casimirHeight C (ev x.1))
+            (factorMatrices (b.tensorProduct bm)
+              (symmetryFamily b bm (squareLinks L) matter o μ₀)))
+          (fun k ↦ ∑ s, (electricWeight a a₀ s * ev (k s).1 + 0))
+          (∑ p, boundedTerm b bm matter β t M M₁ p) Ω E₀ Δ ∧
+        ∀ s, ‖cut {k : Link L ⊕ Vertex L → κ × m | m₀ < casimirHeight C (ev (k s).1)} Ω‖ ^ 2 ≤
+          1 / 4 := by
+  classical
+  have _ := Fintype.ofFinite m
+  have hev (k : κ) : 0 ≤ ev k :=
+    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
+  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
+  refine ⟨C₁, hC₁, fun {a₀ a₁ B M₁} ha₀ ha₁ hB ε ↦ ?_⟩
+  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
+  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
+  have hB' : 0 ≤ max B M₁ := hB.trans (le_max_left _ _)
+  refine ⟨matterBounds (max (Fintype.card n) 1) (Fintype.card m) 5 2 hC₁ ha₀ ha₁ hB' (M₁ := 0)
+    le_rfl Z, casimirHeight C₁ ε, rfl, fun {L matter a β t M Ω E₀ Δ} h hΩ hε ↦ ?_⟩
+  have _ : Nonempty m := ⟨μ₀⟩
+  have hX := h.isCloseTerms (b := b) hf
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  have hP := isPlanarHamiltonian_of_isCloseTerms (μ₀ := μ₀) (w := electricWeight a a₀)
+    (r := fun _ _ ↦ 0) (by
+      rintro (e | x)
+      exacts [⟨h.le_electric e, h.electric_le e⟩, ⟨le_rfl, ha₁⟩])
+    (fun _ _ ↦ ⟨le_rfl, le_rfl⟩) (fun _ ↦ rfl) h.norm_coupling_le hev hb.ev_vacuum hC₁ ha₀ ha₁ hB'
+    le_rfl hX hZ'
+  have hfam := h.isUnitaryProductFamily (o := o) (μ₀ := μ₀) hl hr hT hb.casimir_eq hf
+    (fun x y hxy ↦ by simp only [hxy])
+    (𝔅 := matterBounds (max (Fintype.card n) 1) (Fintype.card m) 5 2 hC₁ ha₀ ha₁ hB' (M₁ := 0)
+      le_rfl Z) rfl (by simp [matterBounds])
+  have hK : invariantSubspace (fun x : κ × m ↦ casimirHeight C₁ (ev x.1))
+      (factorMatrices (b.tensorProduct bm) (symmetryFamily b bm (squareLinks L) matter o μ₀)) =
+        physicalSubspace b bm (squareLinks L) matter o μ₀ :=
+    SetLike.ext fun ψ ↦ (hfam.mem_invariantSubspace_iff hP).trans
+      (mem_physicalSubspace_iff hl hr h.unitary o μ₀).symm
+  have hΩ' := h.isGappedGroundStateOn hb.ev_vacuum hΩ
+  rw [← hK] at hΩ'
+  refine ⟨hP, fun p ↦ ?_, hfam.isPlanarSymmetry hP, hΩ', fun s ↦ ?_⟩
+  · exact ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h.norm_coupling_le p) le_rfl
+  · have hmon : ∀ {x : ℝ}, casimirHeight C₁ ε < casimirHeight C₁ x → ε < x := fun {x} hx ↦ by
+      by_contra h0
+      refine hx.not_ge (Nat.ceil_mono (Real.sqrt_le_sqrt ?_))
+      exact div_le_div_of_nonneg_right (not_lt.1 h0) hC₁.le
+    rcases s with e | v
+    · exact (pow_le_pow_left₀ (norm_nonneg _)
+        (norm_cut_le_of_subset (fun k hk ↦ hmon hk) Ω) 2).trans (hε e)
+    · have h1 : cut {k : Link L ⊕ Vertex L → κ × m |
+          casimirHeight C₁ ε < casimirHeight C₁ (ev (k (.inr v)).1)} Ω = 0 := by
+        refine lp.ext (funext fun k ↦ ?_)
+        by_cases hk : casimirHeight C₁ ε < casimirHeight C₁ (ev (k (.inr v)).1)
+        · rw [cut_apply_of_mem hk]
+          by_contra h0
+          rw [fst_eq_of_mem_physicalSubspace hΩ.mem h0 v, hb.ev_vacuum] at hk
+          simp [casimirHeight] at hk
+        · rw [cut_apply_of_notMem hk]
+          rfl
+      rw [h1]
+      norm_num
+
 /-- **The area law for a compact gauge group with matter, from a gap on the gauge-invariant
 states.** Let `b` be an eigenbasis of the electric energy of a link of a compact matrix group. For
 all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there is `C ≥ 0` with the
@@ -475,61 +576,13 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physi
         ENNReal.ofReal
           (C * (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
   classical
-  have _ := Fintype.ofFinite m
-  have hev (k : κ) : 0 ≤ ev k :=
-    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
-  obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
-  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
-  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
-  have hB' : 0 ≤ max B M₁ := hB.trans (le_max_left _ _)
-  obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_height_le
-    (matterBounds (max (Fintype.card n) 1) (Fintype.card m) 5 2 hC₁ ha₀ ha₁ hB' (M₁ := 0) le_rfl Z)
-    (max B M₁) (2 * max (termProducts (Fintype.card n)) 1) hΔ (casimirHeight C₁ ε)
+  obtain ⟨C₁, -, H₁⟩ := hb.exists_planar_of_physical_gap hT hTh bm μ₀
+  obtain ⟨𝔅, m₀, -, H₁⟩ := H₁ (M₁ := M₁) ha₀ ha₁ hB ε
+  obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_height_le 𝔅 (max B M₁)
+    (2 * max (termProducts (Fintype.card n)) 1) hΔ m₀
   refine ⟨C, hC, fun {L matter a β t M Ω E₀} h hΩ hε A ↦ ?_⟩
-  have _ : Nonempty m := ⟨μ₀⟩
-  have hX := h.isCloseTerms (b := b) hf
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have hP := isPlanarHamiltonian_of_isCloseTerms (μ₀ := μ₀) (w := electricWeight a a₀)
-    (r := fun _ _ ↦ 0) (by
-      rintro (e | x)
-      exacts [⟨h.le_electric e, h.electric_le e⟩, ⟨le_rfl, ha₁⟩])
-    (fun _ _ ↦ ⟨le_rfl, le_rfl⟩) (fun _ ↦ rfl) h.norm_coupling_le hev hb.ev_vacuum hC₁ ha₀ ha₁ hB'
-    le_rfl hX hZ'
-  have hfam := h.isUnitaryProductFamily (o := o) (μ₀ := μ₀) hl hr hT hb.casimir_eq hf
-    (fun x y hxy ↦ by simp only [hxy])
-    (𝔅 := matterBounds (max (Fintype.card n) 1) (Fintype.card m) 5 2 hC₁ ha₀ ha₁ hB' (M₁ := 0)
-      le_rfl Z) rfl (by simp [matterBounds])
-  have hK : invariantSubspace (fun x : κ × m ↦ casimirHeight C₁ (ev x.1))
-      (factorMatrices (b.tensorProduct bm) (symmetryFamily b bm (squareLinks L) matter o μ₀)) =
-        physicalSubspace b bm (squareLinks L) matter o μ₀ :=
-    SetLike.ext fun ψ ↦ (hfam.mem_invariantSubspace_iff hP).trans
-      (mem_physicalSubspace_iff hl hr h.unitary o μ₀).symm
-  have hΩ' := h.isGappedGroundStateOn hb.ev_vacuum hΩ
-  rw [← hK] at hΩ'
-  refine H (preconnected_rectangularDomain (L + 1)) hP (fun p ↦ ?_) (hfam.isPlanarSymmetry hP) hΩ'
-    (fun s ↦ ?_) A
-  · exact ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h.norm_coupling_le p) le_rfl
-  · have hmon : ∀ {x : ℝ}, casimirHeight C₁ ε < casimirHeight C₁ x → ε < x := fun {x} hx ↦ by
-      by_contra h0
-      refine hx.not_ge (Nat.ceil_mono (Real.sqrt_le_sqrt ?_))
-      exact div_le_div_of_nonneg_right (not_lt.1 h0) hC₁.le
-    rcases s with e | v
-    · exact (pow_le_pow_left₀ (norm_nonneg _)
-        (norm_cut_le_of_subset (fun k hk ↦ hmon hk) Ω) 2).trans (hε e)
-    · have h1 : cut {k : Link L ⊕ Vertex L → κ × m |
-          casimirHeight C₁ ε < casimirHeight C₁ (ev (k (.inr v)).1)} Ω = 0 := by
-        refine lp.ext (funext fun k ↦ ?_)
-        by_cases hk : casimirHeight C₁ ε < casimirHeight C₁ (ev (k (.inr v)).1)
-        · rw [cut_apply_of_mem hk]
-          by_contra h0
-          rw [fst_eq_of_mem_physicalSubspace hΩ.mem h0 v, hb.ev_vacuum] at hk
-          simp [casimirHeight] at hk
-        · rw [cut_apply_of_notMem hk]
-          rfl
-      rw [h1]
-      norm_num
+  obtain ⟨hP, hprod, hU, hΩ', h0⟩ := H₁ h hΩ hε
+  exact H (preconnected_rectangularDomain (L + 1)) hP hprod hU hΩ' h0 A
 
 end MatterSites
 

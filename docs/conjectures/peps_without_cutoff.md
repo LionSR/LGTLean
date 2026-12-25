@@ -17,6 +17,7 @@ hypothesis on the gap; and both with commuting matter. See "What is proved". For
 - **With matter** (`Examples/CompactGroupMatterPEPS.lean`): `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap`, given a gap `Δ` on all states, and
   `exists_groundState_matter_hasGaussPEPS`, at strong coupling and for heavy matter, `320 e N B < Δ₀`, without a hypothesis on the gap. The error is `3/(2 (L + 1))` on the
   `(L + 1) × (L + 1)` square of vertices, `L ≥ 1`. The physical space of a vertex is its matter and its outgoing links. See "With matter".
+  From a gap on the gauge-invariant states only and a bound of the electric energy of every link with probability `3/4`, at any coupling: `exists_hasGaussPEPS_of_physical_gap` (`Examples/CompactGroupMatterPhysicalGapPEPS.lean`), see `physical_gap.md`.
 - **For any sites at the vertices** (`States/PEPS/SiteApproximation.lean`): `LGT.LocalCutoff.exists_hasNearbySitePEPS` and `HasNearbySitePEPS.exists_invariant`. The theorems
   for the links and for the links with matter are instances.
 - `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of

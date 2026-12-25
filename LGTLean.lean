@@ -21,6 +21,7 @@ import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupMatterPEPS
 import LGTLean.Examples.CompactGroupMatterPhysicalGap
+import LGTLean.Examples.CompactGroupMatterPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
