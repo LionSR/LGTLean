@@ -1,10 +1,11 @@
 # The collar bound for compact QED without a cutoff
 
-**Status.** The statement (Col) below is **not proved**. That it follows from the bootstrap round (R) of
-`area_law_bootstrap.md` and from the estimate (Scan) described here is an argument on paper, from a reading of
-the formalized proof for spins (`CollarEntropy/CollarInformation/` and `CollarEntropy/ChargePoints/` in TNLean). The
-files on the template, the final information and the energy were read in full; of the lemmas on transport,
-selection and sharp comparison only the statements were read. The gap is a hypothesis.
+**Status.** The collar bound is proved in Lean for the ground state of compact QED, from the second bound of the scan
+(`LGT.CompactQED.exists_sharpScanBound`) and `LGT.AreaLawInterface.collarBound_of_sharpScanBound`. The gap is a hypothesis.
+The argument below is the one on paper that preceded the proof. It came from a reading of the formalized proof for spins
+(`CollarEntropy/CollarInformation/` and `CollarEntropy/ChargePoints/` in TNLean): the files on the template, the final
+information and the energy were read in full; of the lemmas on transport, selection and sharp comparison only the
+statements were read.
 
 ## The statement
 
@@ -13,7 +14,7 @@ penalty; `R = 2`, `J`, the constraints with `p = 1` and the constants of their t
 and `C_tpl ≥ 24` of the templates; `C_box`; then `C`, a function of `C_box`; the power `s` of the transfer; and
 `N`, which does not depend on `L`, `Ω`, `A`, `T`.
 
-**Statement (Col), open.** Assume `E(r) ≤ C_box r^(1 + 2·10⁻⁶)` for all `r ≥ 1`, with safe rectangles of
+**Statement (Col).** Assume `E(r) ≤ C_box r^(1 + 2·10⁻⁶)` for all `r ≥ 1`, with safe rectangles of
 clearance 14. Then for `n ≥ N`, `(L, Ω) ∈ 𝒢(g, Δ)`, every set `A` of vertices, every template `T` of scales
 `(n, s₀)`, `s₀ ≥ ⌊n^(1-ε)⌋`, separated from the boundary of `A` with `D₀`, with `A ∩ T` nonempty and `c ∈ T`, and all
 heights `M' ≥ ⌈log (2 n + d(e, c))⌉`, the mutual information in `Ω^M'` of `A ∩ T` and the complement of its collar is at

@@ -40,9 +40,9 @@ the bounds compare with the vacuum energy.
 and with the electric energies of the other links, and `Σ_b U_{ab}† U_{ab} = 1`. For a family `Y_a`
 of states the states `Σ_a U_{ab} Y_a` have energy at least `E₀`. Summed over `b` this is an
 inequality in which `a_e E_e²` contributes a term that is linear in the electric field of `e` at the
-end `v` (`LGT.YangMills.re_matrixForm_link`). Divided by `a_e` and summed over the link ends at `v` it
-contains the electric fields only in their sum `𝒢_v`. Both `U` and `U†` are used, so that the charge
-can be reduced by a representation or by its dual. The families `Y` are chosen in
+end `v` (`LGT.YangMills.re_matrixForm_link`). Divided by `a_e` and summed over the link ends at `v`
+it contains the electric fields only in their sum `𝒢_v`. Both `U` and `U†` are used, so that the
+charge can be reduced by a representation or by its dual. The families `Y` are chosen in
 `LGTLean/Net/ChargeCost.lean`.
 
 For the group `U(1)` the corresponding statement, with charges of either sign, is

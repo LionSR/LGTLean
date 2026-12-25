@@ -1,8 +1,8 @@
 # The bootstrap round for compact QED without a cutoff
 
-**Status.** The statement of the round below is **not proved**. That the recursion closes once the round
-is known is proved in Lean, and so is that the thresholds of the theorem on spins are met at every large
-scale. The gap is a hypothesis throughout. The plan is step 5 of route (b) in `area_law_2d.md`.
+**Status.** The bootstrap is proved in Lean for the ground state of compact QED, in the form of the first bound of the scan
+(`LGT.CompactQED.exists_roughScanBound`) and of `LGT.AreaLawInterface.exists_safeBoxBound`. The statement (R) below, with a
+supremum over ground states, is the form of the plan and was not formalized as such. The gap is a hypothesis throughout. The plan is step 5 of route (b) in `area_law_2d.md`.
 
 ## Setting
 
@@ -48,7 +48,7 @@ The last line uses `B (1 + log n)² |S₀| ≤ C' (n²)²`.
 
 ## The round
 
-**Statement (R), open.** There are `A` and, for every `C ≥ 0`, a number `N(C)`, both functions of `g` and
+**Statement (R).** There are `A` and, for every `C ≥ 0`, a number `N(C)`, both functions of `g` and
 `Δ` in addition, such that for every `η` with `boxError < η ≤ e₀`:
 
 if `E(r) ≤ C r^(1 + η)` for all `r ≥ 1`, then `E(r) ≤ A (1 + C) r^(1 + (1 - ℓ/2) η)` for all `r ≥ N(C)`.

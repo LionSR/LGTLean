@@ -23,9 +23,9 @@ Here the two uses are **hypotheses on a unit vector** `Ω`, without a Hamiltonia
 proved, for arbitrary finite-dimensional spaces at the sites.
 
 * The input of the scan (`LGT.AreaLawInterface.ScanInput`) is a set `T` of points of the plane with
-  at most `9 n²` points, with at most `n` points in every layer of the collar of width `L`, with
-  distance more than `4 L` from the boundary of `A`, and with two bounds of entropies: of the target
-  by `c n^(1+η)` and of the shells in the collar by `c (n L^η + n)`.
+  at most `9 n²` points and diameter at most `n`, with at most `n` points in every layer of the
+  collar of width `L`, with distance more than `4 L` from the boundary of `A`, and with two bounds
+  of entropies: of the target by `c n^(1+η)` and of the shells in the collar by `c (n L^η + n)`.
 * The first use (`LGT.AreaLawInterface.RoughScanBound`) returns `S(target) ≤ a (1 + c) n^(1 + θ η)`
   with a fixed `θ < 1`.
 * The second use (`LGT.AreaLawInterface.SharpScanBound`), at `η = 2 · 10⁻⁶`, returns
@@ -37,8 +37,8 @@ second use give the collar bound (`LGT.AreaLawInterface.collarBound_of_sharpScan
 amplification the area law follows (`LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`).
 
 **This is an implication and not an area law**: the initial bound, the two uses of the scan and the
-amplification are hypotheses. The two uses of the scan and the amplification are open for a gauge
-theory without a cutoff.
+amplification are hypotheses. For compact QED without a cutoff they are proved, given the gap, in
+`LGTLean.Examples.CompactQEDScan`.
 
 The number of states of a site does not occur. TNLean has the entropy bounds of the input for sites
 with `q` states each (`TNLean.PEPS.AreaLaw.Scan.template_source_entropy_bounds`,
@@ -95,6 +95,9 @@ structure ScanInput (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (T :
   nonempty : (target A T).Nonempty
   /-- The number of points of `T`. -/
   card_le : T.card ≤ 9 * n ^ 2
+  /-- The diameter of `T`. The local data of a state near `T`, the numbers of levels and of
+  constraints, are bounded in terms of `n` for such `T` only. -/
+  diameter_le : ∀ x ∈ T, ∀ y ∈ T, supDist x y ≤ n
   /-- The number of points of a layer. -/
   layer_card_le : ∀ r, 1 ≤ r → r ≤ L →
     (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ n
@@ -192,9 +195,15 @@ theorem scanInput_of_template {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω�
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hsnR : (s₀ : ℝ) ≤ n := by exact_mod_cast (by omega : s₀ ≤ n)
   have hc0 : 0 ≤ C * coverConstant := mul_nonneg hC (by linarith [coverConstant_ge])
-  refine ⟨hne, ?_, fun r hr hrL ↦ template_layer_card_le T hCtpl r hr (hrL.trans hL), ?_, ?_, ?_⟩
+  refine ⟨hne, ?_, fun x hx y hy ↦ ?_,
+    fun r hr hrL ↦ template_layer_card_le T hCtpl r hr (hrL.trans hL), ?_, ?_, ?_⟩
   · refine (template_card_le T (by linarith)).trans ?_
     nlinarith
+  · have h1 := T.diameter x hx y hy
+    have h2 : ((supDist x y : ℕ) : ℤ) ≤ n := by
+      rw [natCast_supDist]
+      exact_mod_cast h1
+    exact_mod_cast h2
   · intro t ht z hz
     have h1 := hsep t ht z hz
     have h2 : (4 * L : ℝ) ≤ 4 * D₀ * s₀ := by
@@ -240,11 +249,15 @@ theorem scanInput_of_isSafe {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖
   have hs1 : (1 : ℝ) ≤ Q.size := by exact_mod_cast hs
   have hcov := coverConstant_ge
   have hc0 : 0 ≤ C * coverConstant := mul_nonneg hC (by linarith)
-  refine ⟨hne, ?_, fun r hr hrL ↦ ?_, ?_, ?_, ?_⟩
+  refine ⟨hne, ?_, fun x hx y hy ↦ ?_, fun r hr hrL ↦ ?_, ?_, ?_, ?_⟩
   · have h1 : Q.toFinset.card ≤ Q.size * Q.size := by
       rw [IntRect.toFinset, Finset.card_product, Int.card_Icc, Int.card_Icc]
       exact Nat.mul_le_mul (le_max_left _ _) (le_max_right _ _)
     nlinarith
+  · have hx := IntRect.mem_toFinset.1 hx
+    have hy := IntRect.mem_toFinset.1 hy
+    simp only [supDist, IntRect.size]
+    omega
   · rw [← Q.toFinset_dilate r, ← Q.toFinset_dilate (r - 1)]
     have := card_dilate_sdiff_le Q (d := r) (k := 1) hr
     omega
@@ -417,6 +430,14 @@ theorem exists_regionEntropy_le_of_scan {s C₀ e₀ ℓ θ a : ℝ} (hs : 0 ≤
 
 /-! ### Gapped spin systems -/
 
+open Scan Scan.CollarScan in
+/-- The sites of `A` of depth between `1` and `j` are those of the shell `T_j ∖ T`. -/
+theorem positiveDepthPrefix_ambientDepth {T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
+    (A : Finset ↥Λ) (j : ℕ) :
+    positiveDepthPrefix A (fun x ↦ ambientDepth T hT x.val) (j : ℤ) =
+      target A (ambientDilation T j \ T) := by
+  rw [positiveDepthPrefix_eq_filter_ambientDilation, Int.toNat_natCast, target]
+
 section Spins
 
 open Scan Scan.CollarScan SpectralFilter
@@ -435,11 +456,6 @@ private def scanner {T : Finset (ℤ × ℤ)} (hT : T.Nonempty) (A : Finset ↥�
   D := F.D n
   r₀ := roundedLogRadius Cr n
   C₁ := C₁
-
-private theorem prefix_eq {T : Finset (ℤ × ℤ)} (hT : T.Nonempty) (A : Finset ↥Λ) (j : ℕ) :
-    positiveDepthPrefix A (fun x ↦ ambientDepth T hT x.val) (j : ℤ) =
-      target A (ambientDilation T j \ T) := by
-  rw [positiveDepthPrefix_eq_filter_ambientDilation, Int.toNat_natCast, target]
 
 private theorem nonempty_of_target {A : Finset ↥Λ} {T : Finset (ℤ × ℤ)}
     (h : (target A T).Nonempty) : T.Nonempty :=
@@ -495,7 +511,7 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
       exact_mod_cast h6.trans_lt h5)
     hin.entropy_target_le (fun j hj ↦ by
       have h5 := hin.entropy_shell_le j hj
-      rw [← prefix_eq hT] at h5
+      rw [← positiveDepthPrefix_ambientDepth hT] at h5
       exact h5)
   refine key.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
   unfold bootstrapRestoredBudgetCoefficient bootstrapRestoredBudgetBaseCoefficient
@@ -547,7 +563,7 @@ theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (h
       exact_mod_cast h6.trans_lt h5)
     hin.entropy_target_le (fun j hj ↦ by
       have h5 := hin.entropy_shell_le j (hj.trans hw.le)
-      rw [← prefix_eq hT, ← hw] at h5
+      rw [← positiveDepthPrefix_ambientDepth hT, ← hw] at h5
       exact h5)).2
   rw [finalTemplateScanner_truncationSet] at key
   change 2 * regionMutualInformation Ω (target A T)

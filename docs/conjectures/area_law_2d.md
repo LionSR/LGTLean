@@ -143,8 +143,11 @@ library (`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`). So `K
 `Δ` only.
 
 **Not proved.** The gap is a hypothesis. For compact QED in 2+1 dimensions a gap that is uniform in `L` is
-expected at every coupling and is proved in the library at strong coupling only. There the area law itself is
-proved, by (a) above. The entropy is that of the tensor product of the spaces of the links.
+expected at every coupling and is proved in the library at strong coupling only: for `40 e ≤ g⁴`, on all integer
+fluxes, with the gap `g²/2 - 4 e/g²` for every `L` (`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So the
+hypothesis is not empty, and for these couplings the sub-volume law has no hypothesis
+(`LGT.CompactQED.exists_fluxEntropy_le_rpow_of_strong`). The area law itself is proved by (a) above for `640 e ≤ g⁴`; for
+`40 e ≤ g⁴ < 640 e` only the gap and the sub-volume law are. The entropy is that of the tensor product of the spaces of the links.
 
 ## The constant of the area law for spins
 
@@ -213,7 +216,7 @@ This route needs no further hypothesis and was chosen.
 | 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
 | 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
 | 5a. Truncation near a set, amplification (Prop. 4.5, 10.2) | **proved here for compact QED**, `LGT.CompactQED.exists_truncated_constraints`, `LGT.CompactQED.exists_amplification`: data that are powers of `log n` at the scale `n` |
-| 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **open**: reduced to the two bounds of the scan, `RoughScanBound` and `SharpScanBound`, see below |
+| 5b. Bootstrap and collar (Prop. 9.5, 9.6) | **proved here for compact QED**, from the two bounds of the scan, `LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound` |
 | 6. Geometry of the two families (Prop. 11.2) | the constants before enter through the stopping scale `S_*`, and not polynomially (`area_law_log.md`). Harmless here, where `S_*` is a function of `g` and `Δ`; not harmless for a cutoff that grows with `L` |
 
 *Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
@@ -238,14 +241,14 @@ once the round is known. The truncation of the constraints near a set is proved 
 that grows with the distance (`LGT.ProductTerms.exists_truncation`), and the thresholds of the round are
 proved to be met at every large scale (`LGT.BootstrapScales.exists_bootstrapThreshold_le`).
 
-*What step 5 needs, not proved.* The truncation of the constraints near a set (Prop. 4.5) sums the tails
+*What step 5 needed* (the plan, made before the proof; the result is below). The truncation of the constraints near a set (Prop. 4.5) sums the tails
 over the anchors. With `O((log (n + d))²)` constraints at distance `d` the sum
 `Σ_d (d + 1)² (log (n + d))² e^{-c √d}` still converges, and the radius is still of order `(log n)²`. The
 budget of a cut already contains the factor `(log n)^{12}` and gains the number of constraints and the
 square of the logarithm of the number of states. So the losses at the scale `n` are powers of `log n`. The
-later steps gain powers of `n`. **Expected, not checked line by line:** the losses are absorbed at every
+later steps gain powers of `n`. The expectation was: the losses are absorbed at every
 scale, and the strict area law follows for compact QED, given the gap, with a constant that depends on `g`
-and `Δ` only. To be done:
+and `Δ` only. The plan was:
 
 1. The statements after Proposition 4.3 for site spaces of different dimensions, for a number of
    constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
@@ -324,7 +327,14 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
   scale `n`;
 * `LGT.AreaLawInterface.Amplification`: such a bound implies `I ≤ C₂ n^{-100}` outside a neighborhood of the collar.
 
-**What is left**, for compact QED at any coupling and with the gap as a hypothesis:
+**The strict area law, given the gap, is proved in Lean for compact QED at every coupling**
+(`LGT.CompactQED.exists_fluxEntropy_le`, `LGTLean/Examples/CompactQEDScan.lean`; see `area_law_result.md`): for
+every `g ≠ 0` and `Δ > 0` there is `C` with `S(A) ≤ C |∂A|` for every `L`, every ground state with a gap `Δ` among the
+states without static charges, and every set `A` of vertices with their outgoing links. **The gap is a hypothesis.** For
+`g⁴ ≥ 40 e` it is proved, and so is the area law without a hypothesis
+(`LGT.CompactQED.exists_fluxEntropy_le_of_strong`).
+
+Its inputs besides the gap, all proved:
 
 1. the bootstrap round, statement (R) of `area_law_bootstrap.md`. With it the bound `E(r) ≤ C r^{1 + boxError}` follows
    (`LGT.BootstrapScales.exists_le_rpow_of_round`). For a unit vector the round follows from
@@ -336,11 +346,10 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 3. ~~the amplification~~ **proved** (`LGT.CompactQED.exists_amplification`), with the omission lemma of
    `LGTLean/Net/PoissonWordOmission.lean` and a padding of the sites to one dimension; see `area_law_amplification.md`.
 
-**The two bounds of the scan are the only open inputs, in Lean.** `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`
-(`LGTLean/Examples/CompactQEDAmplification.lean`): for the ground state `Ω` of compact QED with a gap, `RoughScanBound` and
-`SharpScanBound` for the restrictions of `Ω` to all large heights imply `S(A) ≤ C |∂A|` for the entropy of `Ω` itself, with
-`C` independent of `L`. It is an implication and not an area law. `LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is the
-same for the restriction to fluxes `|l_e| ≤ M_e`.
+The scan is proved for a unit vector with a gapped family of local terms on sites of different dimensions
+(`LGT.AreaLawInterface.scanStatement`, see `area_law_scan.md`). It is applied to the ground state of the truncated
+constraints (`LGT.CompactQED.exists_scan_vector`), and the two bounds are transferred to the restrictions of `Ω` to all large
+heights. `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` then gives the bound for `Ω` itself.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a
@@ -360,7 +369,16 @@ condition the ground state has only `⟨f⟩ ≤ 2 k` at a site, hence a weight 
 ## Literature for infinite-dimensional sites
 
 Searches of 2026-12-25, not exhaustive; the entries below were read as abstracts, except where a line is given. They found no area law, and no sub-volume law, for interacting
-systems in two space dimensions with infinite-dimensional sites, given only a gap.
+systems in two space dimensions with infinite-dimensional sites, given only a gap. Under other hypotheses there are such
+results, see the first entry. The comparison in detail is in `area_law_result.md`.
+
+* Brandão and Cramer, arXiv:1409.5946, Proposition `thmAreaLaw`: any dimension, unbounded Hamiltonians with interactions of
+  neighbours, translation invariance, a hypothesis on the specific heat at low temperature in place of the gap. An
+  exponential decay gives `l^(d-1) log l`, a power law gives a sub-volume law.
+* Kim and Kuwahara, arXiv:2411.02157: bosons with long-range interactions in one dimension, from a gap. The number of bosons at
+  a site is cut at a bound that grows polylogarithmically with the distance from the cut, with the gap and the ground
+  state preserved up to an error. The bounds of the boson numbers hold in every dimension. So a logarithmic cutoff that grows with the
+  distance is a known idea.
 
 * Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012: one space dimension, gauge theories and bosons.
 * Cramer, Eisert, Plenio and Dreissig, arXiv:quant-ph/0505092, and Cramer and Eisert,
@@ -386,9 +404,9 @@ link. Every edge of the lattice is used by one `P_v` only.
 
 ## Open
 
-* The area law for gapped gauge theories in two dimensions with infinite-dimensional
-  links at couplings where the expansion does not converge. Proved is the sub-volume
-  law above; the missing steps are those after the fourth of route (b).
+* The gap of compact QED for `g⁴ < 40 e`, uniformly in the size of the lattice. It is the only hypothesis
+  of the area law above.
+* The area law from a gap for other gauge theories with infinite-dimensional links, and with matter.
 * Constants independent of the cutoff in (b). A cutoff growing with `L` in the
   constants of TNLean gives nothing, by the section on the constant.
 * `SU(2)` without a cutoff. The bound does not depend on the cutoff; the passage
