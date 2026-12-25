@@ -207,6 +207,30 @@ theorem exists_isGapped_boxMatrix_logHeight {Λ : ℕ → ℝ} (hΛ : Tendsto Λ
     hcomm hΔ hΩ hsum (by linarith) (by rw [← div_le_one hΔ]; linarith) e he
   exact ⟨E₁, Φ, hΦ, hgap, hspan, hdist.trans (hsplit.symm.le.trans hwD)⟩
 
+/-- **The cutoff of the order of `log n`, from a gap alone.** This is
+`LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight` for a normalized ground state `Ω` of
+`H = Σ_e u_e(k_e) + Σ_p T_p` with a gap `Δ` on all states. Penalty terms are among the `T_p`. -/
+theorem exists_isGapped_boxMatrix_logHeight_of_gap {Λ : ℕ → ℝ} (hΛ : Tendsto Λ atTop atTop)
+    (u₀ : ℝ) {τ : ℝ} (hτ : 0 ≤ τ) (m : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
+    ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {L : ℕ} {κ P I : Type*} [Fintype P] [Fintype I] [DecidableEq I]
+      {T : P → ConfigL2 (Link L) κ →L[ℂ] ConfigL2 (Link L) κ} {S : P → Finset (Link L)}
+      {f : κ → ℕ} {u : Link L → κ → ℝ} {o : κ} {Ω : ConfigL2 (Link L) κ} {E₀ : ℝ} (c : ℤ × ℤ),
+      IsLocalInteraction T S f τ m → (∀ e l, Λ (f l) ≤ u e l) → (∀ e, u e o ≤ u₀) →
+      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      ∀ e : I ↪ (Link L → κ), Set.range e = heightBox f (logHeight n c) →
+        ∃ (E₁ : ℝ) (Φ : EuclideanSpace ℂ I), ‖Φ‖ = 1 ∧
+          IsGapped (boxMatrix e (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ (Δ / 2) ∧
+          groundSpace (boxMatrix e (fun k ↦ ∑ e, u e (k e)) (∑ p, T p)) E₁ =
+            Submodule.span ℂ {Φ} ∧
+          ‖Ω - boxIncl e Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ := by
+  obtain ⟨n₀, hn₀⟩ := exists_isGapped_boxMatrix_logHeight hΛ u₀ hτ m hΔ s
+  refine ⟨n₀, fun n hn L κ P I _ _ _ T S f u o Ω E₀ c hT hu ho hΩ e he ↦ ?_⟩
+  have h1 := hn₀ n hn (R := 0) c hT hu ho (fun y hy ↦ hΩ.mul_norm_sq_le_energy
+    (isSelfAdjoint_sum _ fun p _ ↦ hT.isSelfAdjoint p) hΔ.le hy) hΩ.eigen (.zero _)
+    (fun ψ ↦ by simp) (by rw [add_zero]; exact hΩ) e he
+  rw [add_zero] at h1
+  exact h1
+
 end PlanarLinks
 
 end LGT

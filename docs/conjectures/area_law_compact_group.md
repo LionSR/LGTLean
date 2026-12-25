@@ -64,7 +64,9 @@ operator that commutes with the operators on the other links.
 
 **What step 2 has to deliver for this.** (a) The least energy `E₀` on the gauge-invariant states is a lower bound on all states, and `Ω` is
 an eigenvector. (b) A bounded self-adjoint `R` that commutes with the cutoffs of the height, such that `Ω` is a ground state of `H + R`
-with the gap `Δ` on **all** states of `ℓ²(𝔼 → κ)`. The gap on a subspace does not enter the frame. For compact QED the penalty is a
+with the gap `Δ` on **all** states of `ℓ²(𝔼 → κ)`. If the penalty terms are counted among the `T_p`, (b) alone is enough, since the energy
+of a gapped ground state is a lower bound (`LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight_of_gap`); they then have to be local and
+to raise the heights by at most one. The gap on a subspace does not enter the frame. For compact QED the penalty is a
 diagonal term, and the statement allows for this: the diagonal term in the gap need not be `Σ_e u_e`.
 
 The instance uses `LGT.YangMills.IsLinkBasis`, which has a gap of `E²` above the constant function. For a group with several

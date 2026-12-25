@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.LocalCutoff
 
 /-!
@@ -19,6 +20,8 @@ bound with the height `f` of its state and
 finitely supported states. **The weight of `Ω` on heights above `M` at a site decays faster than
 every exponential in `M`, with constants that depend on the growth of the `u_e`, on `τ` and on `n`
 only** (`LGT.LocalCutoff.exists_norm_cut_height_le`). The number of the sites does not enter.
+For a ground state with a gap `E₀` is such a bound
+(`LGT.LocalCutoff.exists_norm_cut_height_le_of_gap`).
 
 *Proof.* Let `K` be the sum of the terms that do not act on the site `e` and `A` that of the others,
 `‖A‖ ≤ χ = n τ`. The terms in `K` commute with the exchange of two states at the site `e`, so that a
@@ -471,6 +474,25 @@ theorem exists_norm_cut_height_le {Λ : ℕ → ℝ} (hΛ : Tendsto Λ atTop atT
     nlinarith
   rw [Real.exp_neg, inv_mul_eq_div, le_div_iff₀ (Real.exp_pos _), mul_comm]
   exact (mul_le_mul_of_nonneg_right h2 (norm_nonneg _)).trans h1
+
+/-- **The height of a site in a gapped ground state decays faster than every exponential, uniformly
+in the volume.** This is `LGT.LocalCutoff.exists_norm_cut_height_le` for a normalized ground state
+with a gap `Δ ≥ 0`, whose energy is a lower bound of the energy of all states. The constant `M₀`
+does not depend on `Δ`. -/
+theorem exists_norm_cut_height_le_of_gap {Λ : ℕ → ℝ} (hΛ : Tendsto Λ atTop atTop) (u₀ : ℝ) {τ : ℝ}
+    (hτ : 0 ≤ τ) (n : ℕ) (A : ℝ) :
+    ∃ M₀ : ℕ, ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
+      {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ}
+      {u : 𝔼 → κ → ℝ} {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ Δ : ℝ}, IsLocalInteraction T S f τ n →
+      (∀ e l, Λ (f l) ≤ u e l) → (∀ e, u e o ≤ u₀) → 0 ≤ Δ →
+      IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      ∀ (e : 𝔼) (M : ℕ), M₀ ≤ M →
+        ‖cut {k : 𝔼 → κ | M < f (k e)} Ω‖ ≤ Real.exp (-(A * M)) := by
+  obtain ⟨M₀, hM₀⟩ := exists_norm_cut_height_le hΛ u₀ hτ n A
+  refine ⟨M₀, fun {𝔼 κ P _ _ _ T S f u o Ω E₀ Δ} hT hu ho hΔ hΩ e M hM ↦ ?_⟩
+  have h1 := hM₀ hT hu ho (fun y hy ↦ hΩ.mul_norm_sq_le_energy
+    (isSelfAdjoint_sum _ fun p _ ↦ hT.isSelfAdjoint p) hΔ hy) hΩ.eigen e M hM
+  rwa [hΩ.norm_eq_one, mul_one] at h1
 
 end LocalCutoff
 
