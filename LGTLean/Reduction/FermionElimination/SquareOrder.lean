@@ -390,6 +390,33 @@ theorem globalConj_rectanglePlaquette_bulk [NeZero m] [NeZero n] (p : Fin m × F
 
 variable [NeZero m] [NeZero n] [DecidableEq k]
 
+/-- The horizontal string of `L` links to the right from `(a₀, b)` in the bulk of the rectangle. -/
+theorem squareOrder_isHorString {a₀ b L : ℕ} (ha₀ : 0 < a₀) (haL : a₀ + L ≤ m) (hb₀ : 0 < b)
+    (hb : b < n) : (squareOrder m n).IsHorString (fun j ↦ rectangleHor m n (a₀ + j - 1) b)
+      (fun j ↦ rectangleVert m n (a₀ + j) b) (fun j ↦ rectangleVert m n (a₀ + j) (b - 1))
+      (fun j ↦ rectangleVertex m n (a₀ + j) b) L where
+  ends j hj := by
+    simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
+    exact ⟨src_rectangleHor (by omega), dst_rectangleHor (by omega)⟩
+  links j hj := by
+    simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
+    exact squareOrder_links_bulk (by omega) (by omega) hb₀ hb
+  last := ⟨_, squareOrder_links_left_down (by omega) haL hb₀ hb.le⟩
+
+/-- The vertical string of `L` links up from `(a, b₀)` in the bulk of the rectangle. -/
+theorem squareOrder_isVertString {a b₀ L : ℕ} (ha₀ : 0 < a) (ha : a < m) (hb₀ : 0 < b₀)
+    (hbL : b₀ + L ≤ n) :
+    (squareOrder m n).IsVertString (fun j ↦ rectangleVert m n a (b₀ + j - 1))
+      (fun j ↦ rectangleHor m n a (b₀ + j)) (fun j ↦ rectangleHor m n (a - 1) (b₀ + j))
+      (fun j ↦ rectangleVertex m n a (b₀ + j)) L where
+  ends j hj := by
+    simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
+    exact ⟨src_rectangleVert (by omega), dst_rectangleVert (by omega)⟩
+  links j hj := by
+    simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
+    exact squareOrder_links_bulk ha₀ ha (by omega) (by omega)
+  last := ⟨_, squareOrder_links_down (by omega) hbL⟩
+
 /-- **`mestr` on the square lattice.** For the horizontal string of `L ≥ 1` links in the row `b`
 from `x = (a₀, b)` to `y = (a₀ + L, b)`, in the bulk (`0 < a₀`, `a₀ + L ≤ m`, `0 < b < n`),
 `Φ(ψ_x† U_1 ⋯ U_L ψ_y) Ω = -i^L ξ_𝓜 η_x† U_1 ⋯ U_L η_y Ω` with `η_x† = ψ_x† c_x`,
@@ -409,21 +436,9 @@ theorem globalConj_rectangleMeson {a₀ b L : ℕ} (hL : L ≠ 0) (ha₀ : 0 < a
         ((fun i ↦ ψd i * S.c (rectangleVertex m n a₀ b)) ⬝ᵥ
           (((List.range L).map fun j ↦ U (rectangleHor m n (a₀ + j) b)).prod *ᵥ
             fun i ↦ S.c (rectangleVertex m n (a₀ + L) b) * ψ i))) * Ω := by
-  have h := S.globalConj_meson (hor := fun j ↦ rectangleHor m n (a₀ + j - 1) b)
-    (up := fun j ↦ rectangleVert m n (a₀ + j) b)
-    (down := fun j ↦ rectangleVert m n (a₀ + j) (b - 1))
-    (z := fun j ↦ rectangleVertex m n (a₀ + j) b) hL
-    (fun i hi j hj ↦ ⟨fun h ↦ by have := rectangleHor_inj (by omega) (by omega) h; omega,
-      Sum.inr_ne_inl, Sum.inr_ne_inl⟩)
-    (fun j hj ↦ by
-      simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
-      exact ⟨src_rectangleHor (by omega), dst_rectangleHor (by omega)⟩)
-    (fun j hj ↦ by
-      simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
-      exact squareOrder_links_bulk (by omega) (by omega) hb₀ hb)
-    (squareOrder_links_left_down (by omega) haL hb₀ hb.le) hU hψ hΩ
-  simp only [show ∀ j, a₀ + (j + 1) - 1 = a₀ + j from fun j ↦ by omega, add_zero] at h
-  exact h
+  simpa only [show ∀ j, a₀ + (j + 1) - 1 = a₀ + j from fun j ↦ by omega, add_zero] using
+    S.globalConj_meson hL (squareOrder_isHorString ha₀ haL hb₀ hb)
+      (fun i hi j hj h ↦ by have := rectangleHor_inj (by omega) (by omega) h; omega) hU hψ hΩ
 
 /-- **The transformed string up on the square lattice.** For the vertical string of `L ≥ 1` links
 in the column `a` from `x = (a, b₀)` to `y = (a, b₀ + L)`, in the bulk (`0 < a < m`, `0 < b₀`,
@@ -445,20 +460,9 @@ theorem globalConj_rectangleVertMeson {a b₀ L : ℕ} (hL : L ≠ 0) (ha₀ : 0
         ((fun i ↦ ψd i * S.c (rectangleVertex m n a b₀)) ⬝ᵥ
           (((List.range L).map fun j ↦ U (rectangleVert m n a (b₀ + j))).prod *ᵥ
             fun i ↦ S.c (rectangleVertex m n a (b₀ + L)) * ψ i))) * Ω := by
-  have h := S.globalConj_vertMeson (ver := fun j ↦ rectangleVert m n a (b₀ + j - 1))
-    (right := fun j ↦ rectangleHor m n a (b₀ + j))
-    (left := fun j ↦ rectangleHor m n (a - 1) (b₀ + j))
-    (z := fun j ↦ rectangleVertex m n a (b₀ + j)) hL
-    (fun i hi j hj h ↦ by have := rectangleVert_inj (by omega) (by omega) h; omega)
-    (fun j hj ↦ by
-      simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
-      exact ⟨src_rectangleVert (by omega), dst_rectangleVert (by omega)⟩)
-    (fun j hj ↦ by
-      simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
-      exact squareOrder_links_bulk ha₀ ha (by omega) (by omega))
-    (squareOrder_links_down (by omega) hbL) hU hψ hΩ
-  simp only [show ∀ j, b₀ + (j + 1) - 1 = b₀ + j from fun j ↦ by omega, add_zero] at h
-  exact h
+  simpa only [show ∀ j, b₀ + (j + 1) - 1 = b₀ + j from fun j ↦ by omega, add_zero] using
+    S.globalConj_vertMeson hL (squareOrder_isVertString ha₀ ha hb₀ hbL)
+      (fun i hi j hj h ↦ by have := rectangleVert_inj (by omega) (by omega) h; omega) hU hψ hΩ
 
 /-- **The transformed string to the left on the square lattice.** For the horizontal string of
 `L ≥ 1` links in the row `b` from `x = (a₀ + L, b)` to the left to `y = (a₀, b)`, in the bulk
@@ -481,20 +485,9 @@ theorem globalConj_rectangleLeftMeson {a₀ b L : ℕ} (hL : L ≠ 0) (ha₀ : 0
         ((fun i ↦ ψd i * S.c (rectangleVertex m n (a₀ + L) b)) ⬝ᵥ
           (((List.range L).reverse.map fun j ↦ W (rectangleHor m n (a₀ + j) b)).prod *ᵥ
             fun i ↦ S.c (rectangleVertex m n a₀ b) * ψ i))) * Ω := by
-  have h := S.globalConj_leftMeson (hor := fun j ↦ rectangleHor m n (a₀ + j - 1) b)
-    (up := fun j ↦ rectangleVert m n (a₀ + j) b)
-    (down := fun j ↦ rectangleVert m n (a₀ + j) (b - 1))
-    (z := fun j ↦ rectangleVertex m n (a₀ + j) b) hL
-    (fun i hi j hj h ↦ by have := rectangleHor_inj (by omega) (by omega) h; omega)
-    (fun j hj ↦ by
-      simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
-      exact ⟨src_rectangleHor (by omega), dst_rectangleHor (by omega)⟩)
-    (fun j hj ↦ by
-      simp only [show a₀ + (j + 1) - 1 = a₀ + j by omega]
-      exact squareOrder_links_bulk (by omega) (by omega) hb₀ hb)
-    (squareOrder_links_left_down (by omega) haL hb₀ hb.le) hW hψ hΩ
-  simp only [show ∀ j, a₀ + (j + 1) - 1 = a₀ + j from fun j ↦ by omega, add_zero] at h
-  exact h
+  simpa only [show ∀ j, a₀ + (j + 1) - 1 = a₀ + j from fun j ↦ by omega, add_zero] using
+    S.globalConj_leftMeson hL (squareOrder_isHorString ha₀ haL hb₀ hb)
+      (fun i hi j hj h ↦ by have := rectangleHor_inj (by omega) (by omega) h; omega) hW hψ hΩ
 
 /-- **The transformed string down on the square lattice.** For the vertical string of `L ≥ 1`
 links in the column `a` from `x = (a, b₀ + L)` down to `y = (a, b₀)`, in the bulk (`0 < a < m`,
@@ -516,20 +509,9 @@ theorem globalConj_rectangleDownMeson {a b₀ L : ℕ} (ha₀ : 0 < a) (ha : a <
         ((fun i ↦ ψd i * S.c (rectangleVertex m n a (b₀ + L))) ⬝ᵥ
           (((List.range L).reverse.map fun j ↦ W (rectangleVert m n a (b₀ + j))).prod *ᵥ
             fun i ↦ S.c (rectangleVertex m n a b₀) * ψ i))) * Ω := by
-  have h := S.globalConj_downMeson (ver := fun j ↦ rectangleVert m n a (b₀ + j - 1))
-    (right := fun j ↦ rectangleHor m n a (b₀ + j))
-    (left := fun j ↦ rectangleHor m n (a - 1) (b₀ + j))
-    (z := fun j ↦ rectangleVertex m n a (b₀ + j))
-    (fun i hi j hj h ↦ by have := rectangleVert_inj (by omega) (by omega) h; omega)
-    (fun j hj ↦ by
-      simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
-      exact ⟨src_rectangleVert (by omega), dst_rectangleVert (by omega)⟩)
-    (fun j hj ↦ by
-      simp only [show b₀ + (j + 1) - 1 = b₀ + j by omega]
-      exact squareOrder_links_bulk ha₀ ha (by omega) (by omega))
-    (squareOrder_links_down (by omega) hbL) hW hψ hΩ
-  simp only [show ∀ j, b₀ + (j + 1) - 1 = b₀ + j from fun j ↦ by omega, add_zero] at h
-  exact h
+  simpa only [show ∀ j, b₀ + (j + 1) - 1 = b₀ + j from fun j ↦ by omega, add_zero] using
+    S.globalConj_downMeson (squareOrder_isVertString ha₀ ha hb₀ hbL)
+      (fun i hi j hj h ↦ by have := rectangleVert_inj (by omega) (by omega) h; omega) hW hψ hΩ
 
 end Setup
 

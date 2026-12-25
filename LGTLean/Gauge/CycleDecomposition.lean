@@ -181,12 +181,12 @@ theorem Path.exists_flow_eq (F : Finset E) :
     obtain ⟨q, hq, hq'⟩ := Path.exists_flow_eq F p
     refine ⟨.forward (Λ := Λ) e q, fun e' ↦ ?_, fun e' h ↦ ?_⟩
     · simp only [Path.flow, Pi.add_apply, hq, Pi.single_apply, Subtype.ext_iff]
-    · simp [Path.flow, hq' e' h, show e' ≠ e from fun h' ↦ h (h' ▸ e.2)]
+    · simp [Path.flow, hq' e' h, show e' ≠ e from fun h' ↦ h (h' ▸ e.property)]
   | _, _, .backward e p => by
     obtain ⟨q, hq, hq'⟩ := Path.exists_flow_eq F p
     refine ⟨.backward (Λ := Λ) e q, fun e' ↦ ?_, fun e' h ↦ ?_⟩
     · simp only [Path.flow, Pi.add_apply, Pi.neg_apply, hq, Pi.single_apply, Subtype.ext_iff]
-    · simp [Path.flow, hq' e' h, show e' ≠ e from fun h' ↦ h (h' ▸ e.2)]
+    · simp [Path.flow, hq' e' h, show e' ≠ e from fun h' ↦ h (h' ▸ e.property)]
 
 /-- **A flux on finitely many links of a lattice, finite or not, is divergence free if and only if
 it is a sum of flows of closed paths** weighted by elements of the group. -/

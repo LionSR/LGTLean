@@ -375,19 +375,19 @@ theorem exists_isAverage_awayRoots (hD : Continuous D) {q : ∀ x, Λ.Path (root
       convert hP.mul_left h using 2 with k
       simp only [Function.comp_apply, awayRoots_mul, translate_mul]
       rfl
-    have hfix : P.1 = fun g ↦ P.1 (gaugeAct (Λ := Λ) (fun x ↦ (q x).holonomy g) g) := by
+    have hfix : P.val = fun g ↦ P.val (gaugeAct (Λ := Λ) (fun x ↦ (q x).holonomy g) g) := by
       funext g
       have h := congrFun (congrArg Subtype.val (hinv fun x ↦ ((q x).holonomy g)⁻¹)) g
       have hk : (awayRoots Λ fun x ↦ ((q x).holonomy g)⁻¹)⁻¹ = fun x ↦ (q x).holonomy g := by
         funext x
         by_cases hx : root Λ x = x <;> simp [awayRoots, hx, hq]
       rw [← h]
-      change P.1 _ = P.1 _
+      change P.val _ = P.val _
       rw [hk]
     let A₀ : Subalgebra ℂ 𝓐 := Algebra.adjoin ℂ {X | ∃ (x : V)
       (p : Λ.Path (root Λ x) (root Λ x)) (a b : n), X = S.hol p a b}
     have hA₀ : S.link P ∈ A₀ := by
-      have h := comp_rootGauge_mem q P.2
+      have h := comp_rootGauge_mem q P.property
       rw [← hfix] at h
       have hle : Algebra.adjoin ℂ {f | ∃ (x : V) (p : Λ.Path (root Λ x) (root Λ x)) (a b : n),
           f = fun g ↦ D (p.holonomy g) a b} ≤

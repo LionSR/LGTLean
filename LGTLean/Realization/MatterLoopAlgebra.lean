@@ -103,7 +103,7 @@ theorem toGaugeMatterFields_fieldAlgebra :
   ext X
   constructor
   · rintro ((⟨p, rfl⟩ | ⟨t, rfl⟩) | (⟨t, rfl⟩ | ⟨t, rfl⟩))
-    · exact .inl ⟨p.1, p.2, rfl⟩
+    · exact .inl ⟨p.val, p.property, rfl⟩
     · exact t.1.elim
     · exact .inr ⟨_, m.ψ_mem_components t.1 t.2, rfl⟩
     · exact .inr ⟨_, m.ψdag_mem_components t.1 t.2, rfl⟩
@@ -196,7 +196,7 @@ theorem mem_stringAlgebra_specialUnitaryGroup_iff
     (X : (E → specialUnitaryGroup (Fin N) ℂ) → 𝓜) :
     X ∈ m.stringAlgebra Λ ↔ X ∈ m.fieldAlgebra E ∧ m.IsGaugeInvariant Λ X :=
   mem_stringAlgebra_iff m continuous_subtypeVal
-    (fun g ↦ (mem_specialUnitaryGroup_iff.mp g.2).2) (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩) X
+    (fun g ↦ (mem_specialUnitaryGroup_iff.mp g.property).2) (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩) X
 
 end Generation
 

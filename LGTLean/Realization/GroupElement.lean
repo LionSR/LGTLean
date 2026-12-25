@@ -102,30 +102,6 @@ theorem shiftEnd_mul_diagEnd (σ : G ≃ G) (f : G → 𝕜) :
   funext x
   simp
 
-omit [Group G] in
-theorem liftMatrix_mul_apply (M : Matrix n n 𝕜) (F : G → Matrix n n 𝕜) (m m' : n) :
-    (liftMatrix (Module.End 𝕜 (G →₀ 𝕜)) M *
-        Matrix.of fun a b ↦ diagEnd fun h ↦ F h a b) m m' =
-      diagEnd fun h ↦ (M * F h) m m' :=
-  Finsupp.lhom_ext fun x c ↦ by
-    simp only [Matrix.mul_apply, liftMatrix_apply, Matrix.of_apply, LinearMap.sum_apply,
-      mul_apply_eq_comp, diagEnd_single, Module.algebraMap_end_apply,
-      Finsupp.smul_single, smul_eq_mul, Finset.sum_mul, ← Finsupp.single_finsetSum]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ ↦ by ring
-
-omit [Group G] in
-theorem mul_liftMatrix_apply (M : Matrix n n 𝕜) (F : G → Matrix n n 𝕜) (m m' : n) :
-    ((Matrix.of fun a b ↦ diagEnd fun h ↦ F h a b : Matrix n n (Module.End 𝕜 (G →₀ 𝕜))) *
-        liftMatrix (Module.End 𝕜 (G →₀ 𝕜)) M) m m' =
-      diagEnd fun h ↦ (F h * M) m m' :=
-  Finsupp.lhom_ext fun x c ↦ by
-    simp only [Matrix.mul_apply, liftMatrix_apply, Matrix.of_apply, LinearMap.sum_apply,
-      mul_apply_eq_comp, diagEnd_single, Module.algebraMap_end_apply,
-      Finsupp.smul_single, smul_eq_mul, Finset.sum_mul, ← Finsupp.single_finsetSum]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ ↦ by ring
-
 omit [Group G] [DecidableEq n] in
 theorem diag_mul_diag_apply (F F' : G → Matrix n n 𝕜) (m m' : n) :
     ((Matrix.of fun a b ↦ diagEnd fun h ↦ F h a b : Matrix n n (Module.End 𝕜 (G →₀ 𝕜))) *
@@ -136,6 +112,26 @@ theorem diag_mul_diag_apply (F F' : G → Matrix n n 𝕜) (m m' : n) :
       mul_apply_eq_comp, diagEnd_single, Finset.sum_mul, ← Finsupp.single_finsetSum]
     congr 1
     exact Finset.sum_congr rfl fun k _ ↦ by ring
+
+omit [Group G] in
+/-- A matrix of scalars is a matrix of constant diagonal operators. -/
+private theorem liftMatrix_eq_diag (M : Matrix n n 𝕜) :
+    liftMatrix (Module.End 𝕜 (G →₀ 𝕜)) M = Matrix.of fun a b ↦ diagEnd fun _ ↦ M a b :=
+  Matrix.ext fun a b ↦ Finsupp.lhom_ext fun x c ↦ by simp [liftMatrix_apply]
+
+omit [Group G] in
+theorem liftMatrix_mul_apply (M : Matrix n n 𝕜) (F : G → Matrix n n 𝕜) (m m' : n) :
+    (liftMatrix (Module.End 𝕜 (G →₀ 𝕜)) M *
+        Matrix.of fun a b ↦ diagEnd fun h ↦ F h a b) m m' =
+      diagEnd fun h ↦ (M * F h) m m' := by
+  rw [liftMatrix_eq_diag, diag_mul_diag_apply]
+
+omit [Group G] in
+theorem mul_liftMatrix_apply (M : Matrix n n 𝕜) (F : G → Matrix n n 𝕜) (m m' : n) :
+    ((Matrix.of fun a b ↦ diagEnd fun h ↦ F h a b : Matrix n n (Module.End 𝕜 (G →₀ 𝕜))) *
+        liftMatrix (Module.End 𝕜 (G →₀ 𝕜)) M) m m' =
+      diagEnd fun h ↦ (F h * M) m m' := by
+  rw [liftMatrix_eq_diag, diag_mul_diag_apply]
 
 omit [Group G] [Fintype n] in
 theorem diag_one :

@@ -236,7 +236,7 @@ theorem list_prod_mul_attachKet [DecidableEq b] {ι : Type*} {W : ι → Matrix 
     {A' : ι → Matrix a a 𝕜} {v : b → 𝕜} (h : ∀ i, W i * attachKet v = attachKet v * A' i)
     (l : List ι) : (l.map W).prod * attachKet v = attachKet v * (l.map A').prod := by
   induction l with
-  | nil => simp
+  | nil => simp only [List.map_nil, List.prod_nil, Matrix.one_mul, Matrix.mul_one]
   | cons i l ih =>
     rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons, Matrix.mul_assoc, ih,
       ← Matrix.mul_assoc, h, Matrix.mul_assoc]

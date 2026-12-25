@@ -85,7 +85,7 @@ theorem mem_loopAlgebra_iff (hD : Continuous D)
     cases l with
     | path p =>
       refine Algebra.subset_adjoin ⟨x, p, funext fun g ↦ ?_⟩
-      change (∑ a, (⟨fun g ↦ D (p.holonomy g) a a, _⟩ : polynomialAlgebra D E)).1 g = _
+      change (∑ a, (⟨fun g ↦ D (p.holonomy g) a a, _⟩ : polynomialAlgebra D E)).val g = _
       rw [AddSubmonoidClass.coe_finsetSum, Finset.sum_apply]
       rfl
     | insert f => exact f.elim

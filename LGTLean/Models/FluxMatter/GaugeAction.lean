@@ -337,6 +337,26 @@ theorem isMonomialShift_wilsonLoop {x : V} (p : Λ.Path x x) :
         simp
       rw [h, Lattice.divergence_zsmul_right, p.divergence_flow_loop, sub_self, zero_smul]
 
+omit [AddCommGroup F] [DecidableEq V] [DecidableEq E] [Fintype E] in
+/-- A hop with nonzero amplitude starts from an occupied `y` and an empty `x`. -/
+theorem occ_of_hopAmp_ne_zero {x y : V} {occ : V → Bool} (h : hopAmp 𝕜 x y occ ≠ 0) :
+    occ x = false ∧ occ y = true := by
+  constructor <;> by_contra h' <;> simp [hopAmp, h'] at h
+
+omit [AddCommGroup F] [DecidableEq E] [Fintype E] in
+/-- The change of the occupations by a hop from `y` to `x`. -/
+theorem hopCfg_sub {x y : V} (hxy : x ≠ y) {occ : V → Bool} (hx : occ x = false)
+    (hy : occ y = true) (v : V) :
+    ((if hopCfg x y occ v then 1 else 0 : ℤ) - if occ v then 1 else 0) =
+      (if x = v then 1 else 0) - if y = v then 1 else 0 := by
+  by_cases hvx : x = v
+  · subst hvx
+    simp [hopCfg, hxy.symm, hx]
+  · by_cases hvy : y = v
+    · subst hvy
+      simp [hopCfg, hxy, hxy.symm, hy]
+    · simp [hopCfg, hvx, hvy, Ne.symm hvx, Ne.symm hvy]
+
 /-- **A string `ψ†_x U(p) ψ_y` keeps the Gauss defects.** -/
 theorem isMonomialShift_hopping {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
     IsMonomialShift (gaussDefects u Λ s) 0
@@ -344,27 +364,12 @@ theorem isMonomialShift_hopping {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
   IsMonomialShift.of_apply (fun q ↦ (hopCfg x y q.1, fun e ↦ q.2 e + p.flow e • u))
     (fun q ↦ hopAmp 𝕜 x y q.1) (fun q ↦ hopping_tensorBasis χ u hc Λ s hxy p q.1 q.2)
     fun q hq ↦ funext fun v ↦ by
-      have hoy : q.1 y = true := by
-        by_contra h
-        simp [hopAmp, h] at hq
-      have hox : q.1 x = false := by
-        by_contra h
-        simp [hopAmp, h] at hq
+      obtain ⟨hx, hy⟩ := occ_of_hopAmp_ne_zero hq
+      have h : (fun e ↦ q.2 e + p.flow e • u) - q.2 = fun e ↦ p.flow e • u :=
+        funext fun e ↦ add_sub_cancel_left _ _
       rw [add_zero]
       refine (gaussDefect_eq_iff u Λ s _ _ _ _ v).mpr ?_
-      have h : (fun e ↦ q.2 e + p.flow e • u) - q.2 = fun e ↦ p.flow e • u := by
-        funext e
-        simp
-      rw [h, Lattice.divergence_zsmul_right, p.divergence_flow]
-      congr 1
-      by_cases hvx : v = x
-      · rw [hvx]
-        simp [hopCfg, Ne.symm hxy, hox]
-      · by_cases hvy : v = y
-        · rw [hvy]
-          simp [hopCfg, hxy, Ne.symm hxy, hoy]
-        · simp [hopCfg, Function.update_of_ne hvx, Function.update_of_ne hvy, Ne.symm hvx,
-            Ne.symm hvy]
+      rw [h, Lattice.divergence_zsmul_right, p.divergence_flow, hopCfg_sub hxy hx hy]
 
 end FluxMatter
 

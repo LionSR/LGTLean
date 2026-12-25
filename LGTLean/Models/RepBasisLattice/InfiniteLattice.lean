@@ -321,27 +321,27 @@ Source: arXiv:1503.02312v2, lines 1078–1081. -/
 def electricFiniteFlux (hf : f J₀ = 0) : Module.End ℂ (finiteFlux d E MM J₀) where
   toFun Ψ := ⟨∑ᶠ e, (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e (electric f)
       (Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)), by
-    rw [finsum_eq_sum _ (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.2)]
-    exact Submodule.sum_mem _ fun e _ ↦ linkEmb_mem_finiteFlux C Λ matter e _ Ψ.2⟩
+    rw [finsum_eq_sum _ (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.property)]
+    exact Submodule.sum_mem _ fun e _ ↦ linkEmb_mem_finiteFlux C Λ matter e _ Ψ.property⟩
   map_add' Ψ Φ := by
     refine Subtype.ext ?_
     simp only [Submodule.coe_add, map_add]
-    exact finsum_add_distrib (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.2)
-      (finite_linkEmb_electric_ne_zero C Λ matter hf Φ.2)
+    exact finsum_add_distrib (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.property)
+      (finite_linkEmb_electric_ne_zero C Λ matter hf Φ.property)
   map_smul' c Ψ := by
     refine Subtype.ext ?_
     simp only [Submodule.coe_smul, map_smul, RingHom.id_apply]
-    exact (smul_finsum' c (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.2)).symm
+    exact (smul_finsum' c (finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.property)).symm
 
 theorem coe_electricFiniteFlux (hf : f J₀ = 0) (Ψ : finiteFlux d E MM J₀) :
     (electricFiniteFlux C Λ matter hf Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)) =
-      ∑ᶠ e, (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e (electric f) Ψ.1 :=
+      ∑ᶠ e, (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e (electric f) Ψ.val :=
   rfl
 
 theorem coe_electricFiniteFlux_eq_electric [Fintype E] (hf : f J₀ = 0)
     (Ψ : finiteFlux d E MM J₀) :
     (electricFiniteFlux C Λ matter hf Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space d)) =
-      (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).electric (fun _ ↦ electric f) Ψ.1 := by
+      (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).electric (fun _ ↦ electric f) Ψ.val := by
   rw [coe_electricFiniteFlux, finsum_eq_sum_of_fintype, GaugeSystem.electric, LinearMap.sum_apply]
 
 /-! ### Configurations of representations -/
@@ -449,12 +449,12 @@ theorem exists_configProj_ne_zero_of_mem_finiteFlux
 `Σ_e f(r_e)` of every configuration `r` occurring in the eigenvector, a finite sum. -/
 theorem eigenvalue_eq_finsum (hf : f J₀ = 0) {Ψ : finiteFlux d E MM J₀} {a : ℂ}
     (ha : electricFiniteFlux C Λ matter hf Ψ = a • Ψ) {r : E → ι}
-    (hr : configProj d MM r Ψ.1 ≠ 0) :
+    (hr : configProj d MM r Ψ.val ≠ 0) :
     {e | f (r e) ≠ 0}.Finite ∧ a = ∑ᶠ e, f (r e) := by
-  have hfin := finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.2
+  have hfin := finite_linkEmb_electric_ne_zero C Λ matter hf Ψ.property
   have hP : ∀ e, configProj d MM r
-      ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e (electric f) Ψ.1) =
-        f (r e) • configProj d MM r Ψ.1 := fun e ↦ by
+      ((GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).linkEmb e (electric f) Ψ.val) =
+        f (r e) • configProj d MM r Ψ.val := fun e ↦ by
     rw [← mul_apply_eq_comp,
       ← (commute_linkEmb_configProj Λ C matter r e (commute_electric f _)).eq,
       linkEmb_mul_configProj Λ C matter r e (electric_mul_blockProj_eq f (r e)),
@@ -466,7 +466,7 @@ theorem eigenvalue_eq_finsum (hf : f J₀ = 0) {Ψ : finiteFlux d E MM J₀} {a 
     exact (smul_ne_zero he hr) h1.symm
   refine ⟨hfin.toFinset.finite_toSet.subset hsub, ?_⟩
   rw [finsum_eq_sum_of_support_subset _ (s := hfin.toFinset) fun e he ↦ hsub e he]
-  have h2 := congrArg (fun Φ : finiteFlux d E MM J₀ ↦ configProj d MM r Φ.1) ha
+  have h2 := congrArg (fun Φ : finiteFlux d E MM J₀ ↦ configProj d MM r Φ.val) ha
   simp only [Submodule.coe_smul, map_smul] at h2
   rw [coe_electricFiniteFlux, finsum_eq_sum _ hfin, map_sum] at h2
   simp only [hP] at h2
@@ -517,7 +517,7 @@ theorem electricFiniteFlux_eq_zero_iff [Unique (d J₀)] {f : ι → ℝ} (hf : 
         a ⊗ₜ[ℂ] PiTensorProduct.tprod ℂ fun _ : E ↦ linkVacuum J₀ := by
   constructor
   · intro h
-    have hr : ∀ r : E → ι, configProj d MM r Ψ.1 ≠ 0 → r = fun _ ↦ J₀ := fun r hr ↦ by
+    have hr : ∀ r : E → ι, configProj d MM r Ψ.val ≠ 0 → r = fun _ ↦ J₀ := fun r hr ↦ by
       obtain ⟨hfin, hsum⟩ := eigenvalue_eq_finsum C Λ matter _ (a := 0)
         (h.trans (zero_smul ℂ Ψ).symm) hr
       by_contra hne
@@ -531,8 +531,8 @@ theorem electricFiniteFlux_eq_zero_iff [Unique (d J₀)] {f : ι → ℝ} (hf : 
           ⟨e, hfin.mem_toFinset.mpr (by exact_mod_cast (hpos _ he).ne'), hpos _ he⟩
       rw [finsum_eq_sum _ hfin, ← Complex.ofReal_sum] at hsum
       exact h1.ne (Complex.ofReal_injective hsum)
-    obtain ⟨R, hR⟩ := exists_eq_sum_configProj Ψ.2
-    obtain ⟨a, ha⟩ := exists_configProj_eq_tmul_of_mem_finiteFlux Ψ.2
+    obtain ⟨R, hR⟩ := exists_eq_sum_configProj Ψ.property
+    obtain ⟨a, ha⟩ := exists_configProj_eq_tmul_of_mem_finiteFlux Ψ.property
     by_cases hmem : (fun _ ↦ J₀) ∈ R
     · refine ⟨a, ?_⟩
       rw [← ha]
@@ -800,17 +800,17 @@ theorem exists_eigenvalue_eq_and_le_of_finiteFlux {z : G} {χ : ι → ℂ}
     (hz : ∀ J, D J z = χ J • 1) {f : ι → ℝ} {c : ℝ} (hc : 0 ≤ c) (hf : f J₀ = 0)
     (hf0 : ∀ J, 0 ≤ f J) (hfc : ∀ J, χ J ≠ 1 → c ≤ f J) {x y : V} {ω : ℂ} (hω : ω ≠ 1) (φ : V → ℤ)
     (hφ : ∀ e, |φ (Λ.src e) - φ (Λ.dst e)| ≤ 1) {Ψ : finiteFlux d E MM J₀}
-    (hΨ : ∀ v g, GaugeSystem.tensorGauge Λ (fun _ ↦ C.gaugeLink) matter (Pi.mulSingle v g) Ψ.1 =
-      Ψ.1)
+    (hΨ : ∀ v g, GaugeSystem.tensorGauge Λ (fun _ ↦ C.gaugeLink) matter (Pi.mulSingle v g) Ψ.val =
+      Ψ.val)
     (hx : (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb x
-      ((matter x).charge z) Ψ.1 = ω • Ψ.1)
+      ((matter x).charge z) Ψ.val = ω • Ψ.val)
     (hv : ∀ v, v ≠ x → v ≠ y → (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) matter).matterEmb v
-      ((matter v).charge z) Ψ.1 = Ψ.1)
+      ((matter v).charge z) Ψ.val = Ψ.val)
     {a : ℂ} (ha : Module.End.HasEigenvector
       (electricFiniteFlux C Λ matter (f := fun J ↦ (f J : ℂ)) (by simp [hf])) a Ψ) :
     ∃ t : ℝ, a = t ∧ c * ((φ y - φ x : ℤ) : ℝ) ≤ t := by
   classical
-  obtain ⟨r, hr⟩ := exists_configProj_ne_zero_of_mem_finiteFlux Ψ.2
+  obtain ⟨r, hr⟩ := exists_configProj_ne_zero_of_mem_finiteFlux Ψ.property
     fun h ↦ ha.2 (Subtype.ext h)
   obtain ⟨hfin, hsum⟩ := eigenvalue_eq_finsum C Λ matter _
     (Module.End.mem_eigenspace_iff.mp ha.1) hr

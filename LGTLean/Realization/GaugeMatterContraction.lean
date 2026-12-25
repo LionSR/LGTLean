@@ -64,6 +64,7 @@ def factor {L A C : Type} (K : L → Matrix (Fin N) (Fin N) 𝓐) (v : A → �
     (x : L → Fin N) (y : L ⊕ C → Fin N) : L ⊕ (A ⊕ C) → 𝓐 :=
   Sum.elim (fun i ↦ K i (x i) (y (.inl i))) (Sum.elim v fun β ↦ u β (y (.inr β)))
 
+set_option linter.longDeclaration false in
 /-- **Closed lines contracted with each other and with matter fields.** The column indices of the
 lines `K_i` and the indices of the multiplets `u_β` are matched by `σ` with the row indices of the
 lines and with free indices `c`. If the contractions without lines are polynomials in the loops,
