@@ -3212,6 +3212,12 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   in `Net/SiteAction.lean`, `Realization/LoopOperator.lean`, `Realization/LoopPotential.lean`,
   `Realization/InfiniteLattice.lean`, `Realization/CompactUnitaryLink.lean`). What is proved, what
   is open and what is known: `docs/infinite_lattice_simulation.md`
+- [x] real-time correlation functions `ω(A τ_t(B))` in the interacting vacuum in infinite volume at
+  strong coupling, on a finite register whose initial state is the ground vector of the cut
+  Hamiltonian (`Models/YangMills/VacuumCorrelation.lean`, `exists_register_vacuumCorrelation`); the
+  vacuum with a cutoff of the electric energy, uniformly in the volume
+  (`Reduction/ProductVacuum/HeightCutoff.lean`, `Models/YangMills/VacuumHeightCutoff.lean`)
+- [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
 Notes for whoever continues:

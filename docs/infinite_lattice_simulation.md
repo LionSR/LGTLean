@@ -47,6 +47,32 @@ on the volume: `U(1)` (`LGTLean/Models/FluxMatter/LightConeSimulation.lean`) and
 (`LGTLean/Models/SU2Lattice/LightConeSimulation.lean`), with product formulas of any order and with
 unbounded observables such as the electric energy.
 
+## Correlation functions in the interacting vacuum
+
+At strong coupling, `160 e N (d-1) |β| ≤ ρ c a` with `ρ < 1` (`IsUniformStrongCoupling`, `N` the
+size of the matrices, `c` the gap of the electric energy of a link), and with constant couplings,
+the vacuum `ω` in infinite volume can take the place of the initial states above
+(`LGTLean/Models/YangMills/VacuumCorrelation.lean`, namespace `LGT.YangMills.IsLinkBasis`):
+
+- `exists_isCutoffVacuum`: the ground vector `χ` of the Hamiltonian on the links of the box
+  `[-L, L]^d` with heights at most `N` satisfies
+  `|ω(O) - ⟨χ, O χ⟩| ≤ 8 (√2 e^{1/4})^{|A|} ‖O‖ (ρ^m + ρ^{N+1})` for `O` on the links in `A`, at a
+  distance `m` from the boundary;
+- `exists_register_vacuumCorrelation`: for given `T`, `ε`, a size `r` of the supports and a number
+  `j` there are a box and cutoffs with
+  `|ω(A τ_t(B)) - ⟨e^{-itH_reg} A† χ, B e^{-itH_reg} χ⟩| ≤ ε ‖A‖ ‖B‖` for `|t| ≤ T`. The explicit
+  error is in `norm_vacuumCorrelation_sub_register_le`;
+- `exists_height`: the assumptions on the heights hold for every compact matrix group.
+
+`A†` has to raise the heights by at most `j`, as Wilson loops and functions of the electric fields
+do; `B` is arbitrary. The comparison of the vacua with and without the cutoff is
+`LGTLean/Reduction/ProductVacuum/HeightCutoff.lean`: the iterates of the cluster equation agree up to
+the order of the cutoff, and the Schwarz lemma turns this into `ρ^{N+1}`, uniformly in the volume.
+
+The side of the box and the cutoff `N` are of the order `ℓ^d`, `ℓ = O(T + r + log(1/ε))`, because the
+state is compared on the whole light cone. The preparation of `χ` on a quantum computer is not
+included, strong coupling is a hypothesis, and the lattice spacing is fixed.
+
 ## What is not proved
 
 - **Matter in infinite volume.** The Jordan–Wigner representation depends on an order of the
@@ -59,7 +85,8 @@ unbounded observables such as the electric energy.
   (`finite_linkHeight_le`), and no formula for it is proved.
 - **State preparation, and other states.** The initial states are vectors of the register, extended
   by a fixed configuration of the representation basis outside. They have a bounded electric
-  energy on every link of the ball. The interacting vacuum is not of this form.
+  energy on every link of the ball. The interacting vacuum is treated at strong coupling only, by the
+  ground vector of the register.
 - **Gauge invariance** of the initial states is not assumed, and the circuit is not claimed to
   preserve it exactly.
 - **Optimal numbers of steps.** The bound of `N` uses the norms of all terms.
