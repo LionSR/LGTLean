@@ -18,9 +18,9 @@ ground state with a gap `Δ > 0` on the gauge-invariant states, and the electric
 is larger than `ε` with probability at most `1/4`, then the entropy of the fermions and the links of
 every `a × b` rectangle is at most `C (a + b)`.
 
-**Both properties of `Ψ` are hypotheses.** For commuting matter and couplings with a period the
-second one follows from the first (`LGTLean/Examples/TorusUnitCell.lean`); for fermions this is not
-proved here.
+**Both properties of `Ψ` are hypotheses here.** For couplings with a period the second one follows
+from the first, see `LGTLean/Examples/TorusFermionAreaLaw.lean`, and
+`LGTLean/Examples/TorusUnitCell.lean` for commuting matter.
 
 *Proof.* The folded torus is a lattice that is placed in the plane
 (`LGT.YangMills.MatterLattice.exists_isPlacedLattice_rectangle`), and the area law for fermions on

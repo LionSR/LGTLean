@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.TruncationOrder
-import LGTLean.Reduction.WeakCouplingGroundState
+import LGTLean.Reduction.ProductSymmetry
 import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
 
 /-!
@@ -23,7 +23,10 @@ with a bond space of dimension at most `4 (1 + 2 (e k d Z^k / z^r)^M)`
 (`LGT.FermionicPEPS.exists_groundVector_fermionicNetwork`). There is no cutoff of the states of a
 site in the hypotheses or in the bounds; the heights of the states of `φ` are at most `r M`.
 
-The network does not refer to a symmetry. That `φ` is invariant under a gauge group is not proved.
+The vector `φ` is fixed by every family of product symmetries of the Hamiltonian
+(`LGT.LocalCutoff.IsProductSymmetry`), abelian or not, for which the states of a site are a union of
+finite blocks. For a gauge theory these are the gauge transformations. The invariance is that of the
+state `φ`; the individual tensors are not shown to transform covariantly.
 -/
 
 open Filter Finset ManyBody Topology LGT.ProductVacuum LGT.LocalCutoff LGT.FluxTail LGT.FermionFock
@@ -112,7 +115,9 @@ hypotheses of `LGT.LocalCutoff.IsLocalFor.exists_isGappedGroundState` hold for t
 of the fermions, let every term act on sites that are connected by the bonds of `Λ`, let a site be
 in a common term with at most `N ≥ 1` sites, itself included, and let `lam ρ N e^{1/2} ≤ 1/3`,
 `lam ≥ 1`. Let every term raise the total height `Σ_s f(x_s)` by at most `r`, `f o = 0`, and let
-`Σ_a z^{f a} ≤ Z` for a number `0 < z ≤ 1`. -/
+`Σ_a z^{f a} ≤ Z` for a number `0 < z ≤ 1`. Let `W g`, `g ∈ 𝒢`, be product symmetries that commute
+with the terms, such that every finite set of states of a site is in a finite union of blocks of
+their matrices. Then the vectors near `Ω` are fixed by all `W g`. The family may be empty. -/
 theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
     (hσ : IsLocalFor (siteFactor (o := fun _ ↦ o) p hp)
       (ProductVacuum.parity (X := fun _ : 𝕊 ↦ κ) p) S T) (hρ0 : 0 < ρ) (hρ : ρ < 1)
@@ -122,13 +127,17 @@ theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
     (hlam : 1 ≤ lam) (hq : lam * ρ * N * Real.exp (1 / 2) ≤ 1 / 3) {f : κ → ℕ} (hfo : f o = 0)
     {r : ℕ} (hr1 : 1 ≤ r)
     (hr : ∀ i x y, T i (ketL2 y) x ≠ 0 → ∑ s, f (x s) ≤ ∑ s, f (y s) + r) {z Z : ℝ} (hz : 0 < z)
-    (hz1 : z ≤ 1) (hZ : ∀ t : Finset κ, ∑ a ∈ t, z ^ f a ≤ Z) :
+    (hz1 : z ≤ 1) (hZ : ∀ t : Finset κ, ∑ a ∈ t, z ^ f a ≤ Z) {𝒢 : Type*}
+    {W : 𝒢 → ConfigL2 𝕊 κ →L[ℂ] ConfigL2 𝕊 κ} {w : 𝒢 → 𝕊 → Matrix κ κ ℂ}
+    (hW : ∀ g, IsProductSymmetry (siteFactor (o := fun _ ↦ o) p hp) u (W g) (w g))
+    (hWT : ∀ g i, Commute (W g) (T i))
+    (hblock : ∀ t : Finset κ, ∃ t', t ⊆ t' ∧ ∀ g e a b, w g e a b ≠ 0 → (a ∈ t' ↔ b ∈ t')) :
     ∃ (Ω : ConfigL2 𝕊 κ) (E₀ : ℝ), FluxTail.IsGappedGroundState (fun k ↦ ∑ s, u s (k s))
         (∑ i, T i) Ω E₀ (Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d) ∧
       ∀ (M : ℕ) (δ : ℝ), 0 < δ → ∃ φ : ConfigL2 𝕊 κ,
         ‖φ - Ω‖ ≤ Real.exp (Fintype.card 𝕊 * ((Real.exp (1 / (2 * k)) - 1) / lam ^ (M + 1))) - 1 +
           δ ∧ (∀ x, φ x ≠ 0 → ∀ s, f (x s) ≤ r * M) ∧
-        HasFermionicNetwork Λ p n
+        (∀ g, W g φ = φ) ∧ HasFermionicNetwork Λ p n
           (4 * (1 + 2 * (Real.exp 1 * k * d * (Z ^ k / z ^ r)) ^ M)) φ := by
   obtain ⟨Ω, E₀, χ, hΩ, hlim, hχ⟩ := hσ.exists_isGappedGroundState hρ0 hρ h hsa hT
   refine ⟨Ω, E₀, hΩ, fun M δ hδ ↦ ?_⟩
@@ -140,8 +149,11 @@ theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
     have h1 := hlim.pow 2
     rw [one_pow] at h1
     exact h1.eventually_const_le (by nlinarith)
-  obtain ⟨s, hs⟩ := hev.exists
-  obtain ⟨hχ1, w, hw⟩ := hχ s
+  obtain ⟨s₀, hs₀⟩ := eventually_atTop.1 hev
+  obtain ⟨s, hs₀s, hsW⟩ := hblock (insert o s₀)
+  have hs := hs₀ s ((subset_insert o s₀).trans hs₀s)
+  have hos : insert o s = s := insert_eq_of_mem (hs₀s (mem_insert_self o s₀))
+  obtain ⟨hχ1, w', hw⟩ := hχ s
   set ι := boxIncl (boxConfig fun _ : 𝕊 ↦ insert o s) with hι
   obtain ⟨y, hy, hyΩ⟩ := exists_phase_norm_sub_le hΩ.norm_eq_one
     (((ι).norm_map _).trans hχ1) hε0 hs
@@ -169,13 +181,13 @@ theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
       (dressingWith ((siteFactor (o := fun _ ↦ o) p hp).restrict (fun _ ↦ insert o s)
         (incl_boxVacuum o s)) (fun e (a : (insert o s : Finset κ)) ↦ u e a) (boxTerm T ρ o s)
           fun _ ↦ (ρ : ℂ))) (ket (boxVacuum o s))) with hΩ₀
-  have hχw : χ s = w • Ω₀ := funext hw
-  have herr' : ‖WithLp.toLp 2 (w • ψ) - WithLp.toLp 2 (χ s)‖ ≤
+  have hχw : χ s = w' • Ω₀ := funext hw
+  have herr' : ‖WithLp.toLp 2 (w' • ψ) - WithLp.toLp 2 (χ s)‖ ≤
       Real.exp (Fintype.card 𝕊 * ((Real.exp (1 / (2 * k)) - 1) / lam ^ (M + 1))) - 1 := by
-    have h1 : ‖w‖ * ‖WithLp.toLp 2 Ω₀‖ = 1 := by
+    have h1 : ‖w'‖ * ‖WithLp.toLp 2 Ω₀‖ = 1 := by
       rwa [hχw, WithLp.toLp_smul, norm_smul] at hχ1
     rw [hχw, ← WithLp.toLp_sub, ← smul_sub, WithLp.toLp_smul, norm_smul]
-    refine (mul_le_mul_of_nonneg_left herr (norm_nonneg w)).trans (le_of_eq ?_)
+    refine (mul_le_mul_of_nonneg_left herr (norm_nonneg w')).trans (le_of_eq ?_)
     rw [mul_left_comm, h1, mul_one]
   obtain ⟨m, C, hm, hloc, hnet⟩ := exists_projectedState_eq_truncatedVacuum (n := n)
     (o := (⟨o, mem_insert_self o s⟩ : ↥(insert o s))) (p := fun t (a : ↥(insert o s)) ↦ p t a) hp
@@ -185,14 +197,14 @@ theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
       (ht := fun _ a ↦ f a) (fun _ ↦ hfo) hr1 hhigh hc₁1 hx) hz hz1 (Z := Z) (by
         have h5 := hZ (insert o s)
         rwa [← Finset.sum_coe_sort] at h5) M
-  refine ⟨y • ι (WithLp.toLp 2 (w • ψ)), ?_, fun x hx ↦ ?_, ?_⟩
-  · calc _ ≤ ‖y • ι (WithLp.toLp 2 (w • ψ)) - y • ι (WithLp.toLp 2 (χ s))‖ +
+  refine ⟨y • ι (WithLp.toLp 2 (w' • ψ)), ?_, fun x hx ↦ ?_, fun g ↦ ?_, ?_⟩
+  · calc _ ≤ ‖y • ι (WithLp.toLp 2 (w' • ψ)) - y • ι (WithLp.toLp 2 (χ s))‖ +
           ‖y • ι (WithLp.toLp 2 (χ s)) - Ω‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ ≤ _ := by
         rw [← smul_sub, ← map_sub, norm_smul, hy, one_mul, LinearIsometry.norm_map]
         exact add_le_add herr' hyδ
   · -- the heights
-    have h1 : ι (WithLp.toLp 2 (w • ψ)) x ≠ 0 := fun h0 ↦ hx (by
+    have h1 : ι (WithLp.toLp 2 (w' • ψ)) x ≠ 0 := fun h0 ↦ hx (by
       rw [lp.coeFn_smul, Pi.smul_apply, h0, smul_zero])
     obtain ⟨x', rfl⟩ : x ∈ Set.range (boxConfig fun _ : 𝕊 ↦ insert o s) :=
       not_not.1 fun h2 ↦ h1 (boxIncl_apply_of_notMem _ _ h2)
@@ -200,10 +212,13 @@ theorem exists_groundVector_fermionicNetwork (Λ : Lattice 𝕊 𝔹)
     exact height_le_of_truncatedVacuum_ne_zero hwp hch hc₁1 hρ0.le hρ (ht := fun _ a ↦ f a)
       (r := r) (fun _ ↦ hfo) (fun j x hx ↦ hwp.sum_height_le_of_dressingCoeff_ne_zero hch
         (ht := fun _ a ↦ f a) (fun _ ↦ hfo) hr1 hhigh hc₁1 hx) (right_ne_zero_of_mul h1)
-  · have h1 : y • ι (WithLp.toLp 2 (w • ψ)) = (y * w) • ι (WithLp.toLp 2 ψ) := by
+  · -- the symmetries
+    rw [WithLp.toLp_smul, map_smul, map_smul, map_smul, (hW g).apply_truncatedVacuum (hWT g) hσ hρ0
+      hρ h hT (fun e a b hab ↦ by rw [hos]; exact hsW g e a b hab) hc₁1]
+  · have h1 : y • ι (WithLp.toLp 2 (w' • ψ)) = (y * w') • ι (WithLp.toLp 2 ψ) := by
       rw [WithLp.toLp_smul, map_smul, smul_smul]
     rw [h1]
-    exact hasFermionicNetwork_boxIncl hm hloc hnet (y * w)
+    exact hasFermionicNetwork_boxIncl hm hloc hnet (y * w')
 
 end FermionicPEPS
 

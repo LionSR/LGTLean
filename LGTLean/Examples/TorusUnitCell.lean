@@ -71,6 +71,36 @@ theorem injective_mul_cast {L ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
   rw [Nat.mod_eq_of_lt (h1 i), Nat.mod_eq_of_lt (h1 j)] at h2
   exact Fin.ext (Nat.eq_of_mul_eq_mul_left hℓ h2)
 
+/-- **The translations by the multiples of the period**, one for every unit cell. -/
+def cellVector {L : ℕ} (ℓ : ℕ) (w : Fin (L / ℓ) × Fin (L / ℓ)) : ZMod L × ZMod L :=
+  ℓ • ((w.1.val : ZMod L), (w.2.val : ZMod L))
+
+theorem injective_cellVector {L ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
+    Function.Injective (cellVector (L := L) ℓ) := fun w w' h ↦ by
+  have hs (w : Fin (L / ℓ) × Fin (L / ℓ)) : cellVector (L := L) ℓ w =
+      (((ℓ * w.1.val : ℕ) : ZMod L), ((ℓ * w.2.val : ℕ) : ZMod L)) := by
+    simp [cellVector, nsmul_eq_mul]
+  rw [hs, hs, Prod.mk.injEq] at h
+  exact Prod.ext (injective_mul_cast hℓ h.1) (injective_mul_cast hℓ h.2)
+
+/-- There are `ℓ²` vertices in a unit cell. -/
+theorem card_torus_eq_mul_card_cells {L ℓ : ℕ} [NeZero L] (hℓ : ℓ ∣ L) :
+    (Fintype.card (ZMod L × ZMod L) : ℝ) =
+      (ℓ : ℝ) ^ 2 * Fintype.card (Fin (L / ℓ) × Fin (L / ℓ)) := by
+  rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_fin]
+  have h1 : (L : ℝ) = ℓ * (L / ℓ : ℕ) := by exact_mod_cast (Nat.mul_div_cancel' hℓ).symm
+  push_cast
+  conv_lhs => rw [h1]
+  ring
+
+/-- There are three plaquettes and links for every vertex. -/
+theorem card_torus_loops_eq {L : ℕ} [NeZero L] :
+    (Fintype.card (ZMod L × ZMod L ⊕ (ZMod L × ZMod L) × Bool) : ℝ) =
+      3 * Fintype.card (ZMod L × ZMod L) := by
+  rw [Fintype.card_sum, Fintype.card_prod (ZMod L × ZMod L) Bool, Fintype.card_bool]
+  push_cast
+  ring
+
 variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
   [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
   [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
@@ -103,29 +133,14 @@ theorem _root_.LGT.YangMills.IsLinkBasis.mean_electric_energy_torus_le_of_isPeri
   obtain ⟨C₁, hC₁, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
   have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₁ hb.casimir_eq hCD
   have hℓ1 : 1 ≤ ℓ := Nat.pos_of_dvd_of_pos hℓ (by omega)
-  -- the translations by the multiples of the period
-  let s (w : Fin (L / ℓ) × Fin (L / ℓ)) : ZMod L × ZMod L :=
-    ℓ • ((w.1.val : ZMod L), (w.2.val : ZMod L))
-  have hs (w) : s w = (((ℓ * w.1.val : ℕ) : ZMod L), ((ℓ * w.2.val : ℕ) : ZMod L)) := by
-    simp [s, nsmul_eq_mul]
-  have hinj : Function.Injective s := fun w w' h0 ↦ by
-    rw [hs, hs, Prod.mk.injEq] at h0
-    exact Prod.ext (injective_mul_cast hℓ1 h0.1) (injective_mul_cast hℓ1 h0.2)
-  refine h.mean_electric_energy_le_of_cells (isSquareLattice_squareTorus hL)
+  exact h.mean_electric_energy_le_of_cells (isSquareLattice_squareTorus hL)
     (fun g ↦ (hb.isAdjoint_translations g).1) (fun g ↦ (hb.isAdjoint_translations g).2) hT
     hb.casimir_eq hf hb.vacuum hb.ev_vacuum hev hb.finite ha₀ hB hΔ hχ0 hχ
-    (fun w ↦ isLatticeSymmetry_squareTorus (s w)) (fun w v ↦ hper.matter _ v)
+    (fun w ↦ isLatticeSymmetry_squareTorus (cellVector ℓ w)) (fun w v ↦ hper.matter _ v)
     (fun w e ↦ hper.electric _ e.1 e.2) (fun w p ↦ hper.plaquette _ p)
-    (fun w e ↦ hper.hopping _ e.1 e.2) (fun w v ↦ hper.mass _ v) (le_of_eq ?_) (le_of_eq ?_) hΩ e
-    fun w w' h0 ↦ hinj (add_left_cancel (congrArg Prod.fst h0))
-  · rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_fin]
-    have h1 : (L : ℝ) = ℓ * (L / ℓ : ℕ) := by exact_mod_cast (Nat.mul_div_cancel' hℓ).symm
-    push_cast
-    conv_lhs => rw [h1]
-    ring
-  · rw [Fintype.card_sum, Fintype.card_prod (ZMod L × ZMod L) Bool, Fintype.card_bool]
-    push_cast
-    ring
+    (fun w e ↦ hper.hopping _ e.1 e.2) (fun w v ↦ hper.mass _ v)
+    (card_torus_eq_mul_card_cells hℓ).le card_torus_loops_eq.le hΩ e
+    fun w w' h0 ↦ injective_cellVector hℓ1 (add_left_cancel (congrArg Prod.fst h0))
 
 /-- **The area law on the torus for couplings with a period, from a gap on the gauge-invariant
 states.** For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every period `ℓ` there is

@@ -243,7 +243,8 @@ For `SU(3)` no element of the group acts as the fermion parity: `D(z) = -1` has 
 links around it. A gauge-invariant state can have three quarks, an odd number, at one vertex and no flux on its links, so the string `∏ τ_z` cannot be
 written with link operators, and `W` does not exist. The `ℤ₂` extension of the same source (`LGTLean/Gauge/Z2Extension.lean`,
 `Reduction/FermionElimination/Z2Equivalence.lean`) adds a qubit to every link, for every group. It does not fit the weak-coupling theorem as it stands: the
-qubits have no energy of their own, so the lowest state of a link is degenerate.
+qubits have no energy of their own, so the lowest state of a link is degenerate. For the theorem from a gap on the gauge-invariant states, at any coupling and any mass, this is no obstacle, and there the extension
+is used: `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`, `physical_gap.md`.
 
 **The strings need not be absorbed. The gap and the area law are proved in Lean for every compact matrix group with a gap `c` of the electric energy of a link, `SU(3)` included, on every
 finite lattice whose plaquettes have four different links** (`LGT.YangMills.IsLinkBasis.exists_groundVector_fermions`, `LGTLean/Examples/CompactGroupFermionExpansion.lean`). Let at most `d` plaquettes and
@@ -267,6 +268,6 @@ dimension `D ≥ 2`, the condition is `2560 e D² N² max(1/(2g²), t₀) ≤ mi
    (`Reduction/CutProducts.lean`, `Models/YangMills/FermionCut.lean`). The number of states of a link does not enter.
 4. **No cutoff, any order.** The ground vectors between finitely many states of the links converge, and the bound of the Schmidt coefficients passes to the limit (`Reduction/WeakCouplingGroundState.lean`). The ground vectors for two orders are related by the sign of the reordering, since they are unique.
 
-*What is not claimed.* The condition is one of strong coupling and heavy fermions at a fixed lattice spacing, sufficient and not sharp. Nothing is said about light fermions or a continuum limit. The approximation by projected entangled pair states above is proved
-only if a central element acts as the parity; for `SU(3)` it is open here. Two short web searches (2026-12-25) found no area law for a lattice gauge theory with fermions in more than one dimension of space at strong coupling; this is no evidence that there is none.
+*What is not claimed.* The condition is one of strong coupling and heavy fermions at a fixed lattice spacing, sufficient and not sharp. Nothing is said here about light fermions, for which the gap is a hypothesis (`physical_gap.md`), or about a continuum limit. The approximation by projected entangled pair states above is proved
+only if a central element acts as the parity; for every `N`, at strong coupling with heavy fermions, the expansion gives a fermionic network (`LGT.YangMills.exists_groundVector_fermionicNetwork_specialUnitary`, `peps_from_expansion.md`). Two short web searches (2026-12-25) found no area law for a lattice gauge theory with fermions in more than one dimension of space at strong coupling; this is no evidence that there is none.
 The mechanism, an expansion about a product state, is standard.

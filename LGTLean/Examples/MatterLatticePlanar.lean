@@ -431,13 +431,13 @@ theorem IsBoundedLatticeMatter.conj_gauge_massUnitary
 
 /-- **The gauge transformations and the signs of the idle factors** are a family of symmetries of
 the Hamiltonian with gauge-invariant close terms, for links and vertices with positions in the
-plane. -/
-theorem IsBoundedLatticeMatter.isUnitaryProductFamily
+plane, and for energies that the translations of a link preserve. -/
+theorem IsBoundedLatticeMatter.isUnitaryProductFamily_of_translate
     (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
-    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
-    [DecidableEq ι] {T : ι → lieAlgebra D} (hT : IsColourBasis T)
-    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) {f : κ → ℕ} {b₀ : ℕ}
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hev : ∀ g g' k l, b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0 → ev k = ev l)
+    {f : κ → ℕ} {b₀ : ℕ}
     (hΛ : IsPlacement Λ pos b₀)
     (hX : IsGaugeCloseTerms b bm Λ matter o μ₀ pos f S X X' N N' k d R)
     (hfev : ∀ x y, ev x = ev y → f x = f y) {𝔅 : PlanarBounds} (hR : 2 ≤ 𝔅.R) (hn : 3 ≤ 𝔅.n) :
@@ -445,7 +445,7 @@ theorem IsBoundedLatticeMatter.isUnitaryProductFamily
       (fun x : κ × m ↦ f x.1) (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0)
       (symmetryFamily b bm Λ matter o μ₀) (symmetrySites Λ) := by
   have hX₁ := hX.toIsCloseTerms.add_mass (b := b) (bm := bm) M₁ M
-  refine MatterSites.isUnitaryProductFamily hl hr h.unitary hT hev (fun x y ↦ hfev _ _)
+  refine MatterSites.isUnitaryProductFamily_of_translate hl hr h.unitary hev (fun x y ↦ hfev _ _)
     (fun s x y hxy ↦ by simp only [hxy]) o μ₀ (fun g p ↦ ?_) (fun s p ↦ ?_)
     (fun w s hs s' hs' ↦ (hΛ.edist_symmetrySites_le w s hs s' hs').trans (by exact_mod_cast hR))
     fun s ↦ (card_symmetrySites_le s).trans hn
@@ -462,6 +462,23 @@ theorem IsBoundedLatticeMatter.isUnitaryProductFamily
     · rcases p with p | v
       exacts [(hX.idle s p).2, (commute_idleSign o μ₀ s).2 v _]
 
+/-- **The gauge transformations and the signs of the idle factors** are a family of symmetries of
+the Hamiltonian with gauge-invariant close terms, for links and vertices with positions in the
+plane. -/
+theorem IsBoundedLatticeMatter.isUnitaryProductFamily
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹)) {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {T : ι → lieAlgebra D} (hT : IsColourBasis T)
+    (hev : ∀ k, casimir T (b k) = (ev k : ℂ) • b k) {f : κ → ℕ} {b₀ : ℕ}
+    (hΛ : IsPlacement Λ pos b₀)
+    (hX : IsGaugeCloseTerms b bm Λ matter o μ₀ pos f S X X' N N' k d R)
+    (hfev : ∀ x y, ev x = ev y → f x = f y) {𝔅 : PlanarBounds} (hR : 2 ≤ 𝔅.R) (hn : 3 ≤ 𝔅.n) :
+    IsUnitaryProductFamily (b.tensorProduct bm) 𝔅 pos (allTerm b bm β t M M₁ X X')
+      (fun x : κ × m ↦ f x.1) (fun s x ↦ electricWeight a a₀ s * ev x.1 + 0)
+      (symmetryFamily b bm Λ matter o μ₀) (symmetrySites Λ) :=
+  h.isUnitaryProductFamily_of_translate hl hr (eq_of_translate_ne_zero hT hev) hΛ hX hfev hR hn
+
 omit [Fintype Pq] in
 /-- The idle factors of the vertices in a physical state. -/
 theorem fst_eq_of_mem_physicalSubspace {ψ : ConfigL2 (E ⊕ V) (κ × m)}
@@ -472,14 +489,15 @@ theorem fst_eq_of_mem_physicalSubspace {ψ : ConfigL2 (E ⊕ V) (κ × m)}
   simp only [idleValue, Sum.elim_inr, ite_eq_right h0]
   norm_num
 
-/-- **The ground state for the Hamiltonian with idle factors.** The mass is a part of the bounded
-terms, and the idle factors have an energy that vanishes on the physical states. -/
+/-- **The ground state for the Hamiltonian with idle factors**, on a subspace of the physical
+states. The mass is a part of the bounded terms, and the idle factors have an energy that vanishes
+on the physical states. -/
 theorem IsBoundedLatticeMatter.isGappedGroundStateOn
     (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
-    (hev0 : ev o = 0) {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ Δ : ℝ}
-    (hΩ : IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀)
-      (latticeEnergy ev a M) (∑ p, couplingTerm X X' β t p) Ω E₀ Δ) :
-    IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀)
+    (hev0 : ev o = 0) {K : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × m))}
+    (hK : K ≤ physicalSubspace b bm Λ matter o μ₀) {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ Δ : ℝ}
+    (hΩ : IsGappedGroundStateOn K (latticeEnergy ev a M) (∑ p, couplingTerm X X' β t p) Ω E₀ Δ) :
+    IsGappedGroundStateOn K
       (fun k ↦ ∑ s, (electricWeight a a₀ s * ev (k s).1 + 0))
         (∑ p, allTerm b bm β t M M₁ X X' p) Ω E₀ Δ := by
   rw [sum_allTerm]
@@ -489,7 +507,7 @@ theorem IsBoundedLatticeMatter.isGappedGroundStateOn
   · rw [Fintype.sum_sum_type, latticeEnergy]
     have h1 : ∑ v, (electricWeight a a₀ (.inr v) * ev (k (.inr v)).1 + 0) = 0 :=
       Finset.sum_eq_zero fun v _ ↦ by
-        rw [fst_eq_of_mem_physicalSubspace hψ hk v, hev0, mul_zero, add_zero]
+        rw [fst_eq_of_mem_physicalSubspace (hK hψ) hk v, hev0, mul_zero, add_zero]
     rw [h1]
     simp [electricWeight]
 
@@ -586,7 +604,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_planar_of_placed [Finite m]
         physicalSubspace b bm Λ matter o μ₀ :=
     SetLike.ext fun ψ ↦ (hfam.mem_invariantSubspace_iff hP).trans
       (mem_physicalSubspace_iff hl hr h.unitary o μ₀).symm
-  have hΩ' := h.isGappedGroundStateOn hb.ev_vacuum hΩ
+  have hΩ' := h.isGappedGroundStateOn hb.ev_vacuum le_rfl hΩ
   rw [← hK] at hΩ'
   refine ⟨hP, fun p ↦ ?_, hfam.isPlanarSymmetry hP, hΩ', fun s ↦ ?_⟩
   · exact ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h.norm_coupling_le p) le_rfl

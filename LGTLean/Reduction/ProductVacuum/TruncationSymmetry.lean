@@ -10,10 +10,11 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 # The truncated polymer expansion is invariant under the symmetries
 
 Let `W = ⊗_e w_e` be a product of one-site matrices that fix the vacuum, preserve the energies of
-the sites and commute with every term of the perturbation. Then `W` fixes the dressing `T(c)`, every
-coefficient `T⁽ⁿ⁾`, and the function of every polymer, because it does not change the set of excited
-sites and the cover of a polymer depends on this set only. So **the truncation of the dressed vacuum
-to clusters of order at most `M` is invariant as well**
+the sites and the exchange factor of the excitations, for fermions the parities, and commute with
+every term of the perturbation. Then `W` fixes the dressing `T(c)`, every coefficient `T⁽ⁿ⁾`, and
+the function of every polymer, because it does not change the set of excited sites and the cover of
+a polymer depends on this set only. So **the truncation of the dressed vacuum to clusters of order
+at most `M` is invariant as well**
 (`LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`), and no projection onto the
 invariant vectors is needed.
 
@@ -33,7 +34,9 @@ open ExchangeFactor
 
 variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Fintype (X e)]
   [∀ e, DecidableEq (X e)] {o : Config X} {ι : Type*} [Fintype ι]
-  {S : ι → Finset E} {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
+  {S : ι → Finset E} {σ : ExchangeFactor o} {ε : ∀ e, X e → ℝ}
+  {A : ι → Matrix (Config X) (Config X) ℂ} {Δ v : ℝ} {k d : ℕ}
+  {Q : Type*} [AddCommGroup Q] {χ : Config X → Q}
   {w : ∀ e, Matrix (X e) (X e) ℂ} {c : ι → ℂ} {ρ : ℝ} {M : ℕ}
 
 /-- A product matrix that fixes the vacuum does not change the set of excited sites. -/
@@ -71,46 +74,47 @@ theorem FixesVacuum.mulVec_part (hw : FixesVacuum o w) {T : Config X → ℂ}
   rw [h1, hT]
   rfl
 
-variable (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
-  (hΦ : ∀ i, Commute (Matrix.piKronecker w) (Φ.term i))
+variable (hw : FixesVacuum o w) (hσ : σ.IsPreservedBy w)
+  (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b) (hA : ∀ i, Commute (Matrix.piKronecker w) (A i))
 
-include hw hε hΦ
+include hw hσ hε hA
 
-theorem mulVec_clusterIterate (c : ι → ℂ) (n : ℕ) :
-    Matrix.piKronecker w *ᵥ clusterIterate o ε Φ n c = clusterIterate o ε Φ n c := by
+theorem mulVec_clusterIterateWith (c : ι → ℂ) (n : ℕ) :
+    Matrix.piKronecker w *ᵥ clusterIterateWith σ ε A n c = clusterIterateWith σ ε A n c := by
   induction n with
   | zero => exact Matrix.mulVec_zero _
   | succ n ih =>
-    rw [clusterIterate_succ]
-    exact mulVec_clusterStep hw hε (Commute.sum_right _ _ _ fun i _ ↦ (hΦ i).smul_right (c i)) ih
+    rw [clusterIterateWith_succ]
+    exact mulVec_clusterStep hw hσ hε (Commute.sum_right _ _ _ fun i _ ↦ (hA i).smul_right (c i)) ih
 
 namespace IsWeakPerturbationIn
 
 /-- **The dressing is invariant.** -/
 theorem mulVec_dressing {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) (hc : ‖c‖ < 1) :
-    Matrix.piKronecker w *ᵥ dressingWith (.trivial o) ε Φ.term c =
-      dressingWith (.trivial o) ε Φ.term c := by
-  have h1 := h.tendsto_clusterIterate hc
+    (h : IsWeakPerturbationIn σ p ε S A Δ v k d) (hch : IsCentralCharge σ A χ) (hc : ‖c‖ < 1) :
+    Matrix.piKronecker w *ᵥ dressingWith σ ε A c =
+      dressingWith σ ε A c := by
+  have h1 := h.tendsto_clusterIterateWith hch hc
   have h2 : Continuous fun T : Config X → ℂ ↦ Matrix.piKronecker w *ᵥ T :=
     continuous_const.matrix_mulVec continuous_id
   refine tendsto_nhds_unique ((h2.tendsto _).comp h1) (h1.congr fun n ↦ ?_)
-  exact (mulVec_clusterIterate hw hε hΦ c n).symm
+  exact (mulVec_clusterIterateWith hw hσ hε hA c n).symm
 
 /-- **The coefficients of the dressing are invariant.** -/
 theorem mulVec_dressingCoeff {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) (hc : ‖c‖ ≤ 1) (n : ℕ) :
-    Matrix.piKronecker w *ᵥ dressingCoeff (.trivial o) ε Φ.term c n =
-      dressingCoeff (.trivial o) ε Φ.term c n := by
+    (h : IsWeakPerturbationIn σ p ε S A Δ v k d) (hch : IsCentralCharge σ A χ)
+    (hc : ‖c‖ ≤ 1) (n : ℕ) :
+    Matrix.piKronecker w *ᵥ dressingCoeff σ ε A c n =
+      dressingCoeff σ ε A c n := by
   let L : (Config X → ℂ) →L[ℂ] (Config X → ℂ) := LinearMap.toContinuousLinearMap
     ((Matrix.piKronecker w).mulVecLin - LinearMap.id)
   have hL : ∀ T, L T = Matrix.piKronecker w *ᵥ T - T := fun T ↦ rfl
   rw [← sub_eq_zero, ← hL]
   funext x
-  have h1 := h.norm_apply_dressingCoeff_le (isCentralCharge_trivial _) hc
+  have h1 := h.norm_apply_dressingCoeff_le hch hc
     ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Config X ↦ ℂ) x).comp L) (r := 1 / 2)
     (M := 0) (by norm_num) (by norm_num) (fun z hz ↦ by
-      rw [ContinuousLinearMap.comp_apply, hL, h.mulVec_dressing hw hε hΦ (norm_smul_lt_one hc
+      rw [ContinuousLinearMap.comp_apply, hL, h.mulVec_dressing hw hσ hε hA hch (norm_smul_lt_one hc
         (by rw [hz]; norm_num)), sub_self, map_zero, norm_zero]) n
   rw [zero_div] at h1
   exact norm_le_zero_iff.1 h1
@@ -119,33 +123,33 @@ variable [DecidableEq ι]
 
 /-- **The truncated dressed vacuum is invariant.** -/
 theorem mulVec_truncatedVacuum
-    (h : IsWeakPerturbationIn (.trivial o) 2 ε S Φ.term Δ v k d) (hc : ‖c‖ ≤ 1) (hρ0 : 0 ≤ ρ)
-    (hρ : ρ < 1) :
-    Matrix.piKronecker w *ᵥ truncatedVacuum S (.trivial o) ε Φ.term c ρ M =
-      truncatedVacuum S (.trivial o) ε Φ.term c ρ M := by
+    (h : IsWeakPerturbationIn σ 2 ε S A Δ v k d) (hch : IsCentralCharge σ A χ)
+    (hc : ‖c‖ ≤ 1) (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) :
+    Matrix.piKronecker w *ᵥ truncatedVacuum S σ ε A c ρ M =
+      truncatedVacuum S σ ε A c ρ M := by
   classical
   set W := Matrix.piKronecker w with hW
-  have hord : ∀ n, W *ᵥ orderPart (.trivial o) ε Φ.term c ρ M n =
-      orderPart (.trivial o) ε Φ.term c ρ M n := fun n ↦ by
-    have h1 := h.mulVec_dressingCoeff hw hε hΦ hc
+  have hord : ∀ n, W *ᵥ orderPart σ ε A c ρ M n =
+      orderPart σ ε A c ρ M n := fun n ↦ by
+    have h1 := h.mulVec_dressingCoeff hw hσ hε hA hch hc
     rw [orderPart]
     split_ifs
     · rw [Matrix.mulVec_smul, h1]
-    · rw [Matrix.mulVec_sub, h.mulVec_dressing hw hε hΦ (norm_smul_lt_one hc (by
+    · rw [Matrix.mulVec_sub, h.mulVec_dressing hw hσ hε hA hch (norm_smul_lt_one hc (by
         rwa [Complex.norm_real, Real.norm_of_nonneg hρ0])), Matrix.mulVec_sum]
       congr 1
       exact Finset.sum_congr rfl fun j _ ↦ by rw [Matrix.mulVec_smul, h1]
   have hpol : ∀ γ, Commute (ofMatrix W)
-      (CreationAlgebra.val (.trivial o) (polymerElem (.trivial o) ε Φ.term c ρ M γ)) :=
+      (CreationAlgebra.val σ (polymerElem σ ε A c ρ M γ)) :=
     fun γ ↦ by
-      rw [polymerElem, CreationAlgebra.val_of (isCentralFun_trivial _)]
-      exact commute_ofMatrix_piKronecker_creation hw (hw.mulVec_part (hord γ.2) γ.1)
-  have hprod : ∀ F : Finset (Finset E × ℕ), W *ᵥ CreationAlgebra.vec (.trivial o)
-      (∏ γ ∈ F, polymerElem (.trivial o) ε Φ.term c ρ M γ) = CreationAlgebra.vec (.trivial o)
-        (∏ γ ∈ F, polymerElem (.trivial o) ε Φ.term c ρ M γ) := fun F ↦ by
+      rw [polymerElem, CreationAlgebra.val_of (isCentralFun_polymerFun h hch hc hρ0 hρ _)]
+      exact commute_ofMatrix_piKronecker_creation hw hσ (hw.mulVec_part (hord γ.2) γ.1)
+  have hprod : ∀ F : Finset (Finset E × ℕ), W *ᵥ CreationAlgebra.vec σ
+      (∏ γ ∈ F, polymerElem σ ε A c ρ M γ) = CreationAlgebra.vec σ
+        (∏ γ ∈ F, polymerElem σ ε A c ρ M γ) := fun F ↦ by
     have h1 : Commute (ofMatrix W)
-        (CreationAlgebra.val (.trivial o)
-          (∏ γ ∈ F, polymerElem (.trivial o) ε Φ.term c ρ M γ)) := by
+        (CreationAlgebra.val σ
+          (∏ γ ∈ F, polymerElem σ ε A c ρ M γ)) := by
       induction F using Finset.induction_on with
       | empty =>
         rw [Finset.prod_empty, map_one]
