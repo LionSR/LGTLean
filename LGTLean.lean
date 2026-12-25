@@ -17,8 +17,8 @@ import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ChargeConcavity
-import LGTLean.Examples.OneLink.ChargeWeight
 import LGTLean.Examples.OneLink.ChargeSlope
+import LGTLean.Examples.OneLink.ChargeWeight
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.CriticalLine
 import LGTLean.Examples.OneLink.Defs
@@ -31,6 +31,7 @@ import LGTLean.Examples.OneLink.FreeEnergy
 import LGTLean.Examples.OneLink.GroupComparison
 import LGTLean.Examples.OneLink.HaarIntegral
 import LGTLean.Examples.OneLink.HaarMoment
+import LGTLean.Examples.OneLink.HaarSource
 import LGTLean.Examples.OneLink.HankelToda
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LimitCoeff
@@ -38,6 +39,7 @@ import LGTLean.Examples.OneLink.PartitionSum
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit
+import LGTLean.Examples.OneLink.SourceShift
 import LGTLean.Examples.OneLink.TransitionOrder
 import LGTLean.Examples.OneLink.UnitaryCharacter
 import LGTLean.Examples.PEPS.ClebschGordanVertex

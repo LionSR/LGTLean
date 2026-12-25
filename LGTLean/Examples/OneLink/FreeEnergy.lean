@@ -22,8 +22,9 @@ The limit of a single term is only available for `x > 0`. Charges with `q / N �
 the concavity of `log T_N(q)` in `q`: `log T_N(0) ≤ 2 log T_N(p) - log T_N(2 p)`
 (`LGT.OneLink.logTerm_zero_le`).
 
-Not proved here: that the supremum is attained as `x → 0` exactly below the critical line
-`critical_line` of the source, and the order of the transition.
+That the supremum is the limit `x → 0` exactly up to the critical line `critical_line` of the source
+is in `LGTLean.Examples.OneLink.CriticalLine`, the order of the transition in
+`LGTLean.Examples.OneLink.TransitionOrder`.
 -/
 
 open Finset PowerSeries Filter

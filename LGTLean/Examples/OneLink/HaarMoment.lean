@@ -256,7 +256,7 @@ theorem hasFullCommutant_incl (hN : 0 < N) : HasFullCommutant (incl N) := by
 section Moments
 
 /-- The label with `q` more full columns. -/
-private theorem exists_shift {r : ℕ} (q : ℕ) (l : IrrepLabel (Equiv.Perm (Fin r)))
+theorem exists_shift {r : ℕ} (q : ℕ) (l : IrrepLabel (Equiv.Perm (Fin r)))
     (hl : HasRows N l) : ∃ l' : IrrepLabel (Equiv.Perm (Fin (r + q * N))), HasRows N l' ∧
       part N l' = fun i ↦ part N l i + q := by
   refine exists_part_eq (fun i j hij ↦ Nat.add_le_add_right (antitone_part l hij) q) ?_
@@ -360,9 +360,12 @@ theorem integral_trace_pow [IsProbabilityMeasure μ] (hN : 0 < N) (r q : ℕ) :
   integral_trace_pow_of μ continuous_incl incl_mem (hasFullCommutant_incl hN) r q
     fun g ↦ by rw [det_incl, one_pow]
 
-/-- The moments with `a ≢ b` modulo `N` vanish: the center of `SU(N)`. -/
-theorem integral_trace_pow_eq_zero (hN : 0 < N) {a b : ℕ} (hab : ¬ a ≡ b [MOD N]) :
-    ∫ g : SUN N, (incl N g).trace ^ a * star ((incl N g).trace ^ b) ∂μ = 0 := by
+/-- The moments with `a ≢ b` modulo `N` of two functions of opposite charge under the center of
+`SU(N)` vanish. -/
+theorem integral_pow_mul_pow_eq_zero (hN : 0 < N) {f k : SUN N → ℂ}
+    (hf : ∀ (c g : SUN N) (ζ : ℂ), incl N c = ζ • 1 → f (c * g) = ζ * f g)
+    (hk : ∀ (c g : SUN N) (ζ : ℂ), incl N c = ζ • 1 → k (c * g) = star ζ * k g)
+    {a b : ℕ} (hab : ¬ a ≡ b [MOD N]) : ∫ g : SUN N, f g ^ a * k g ^ b ∂μ = 0 := by
   have hprim := Complex.isPrimitiveRoot_exp N hN.ne'
   set ζ := Complex.exp (2 * Real.pi * Complex.I / N) with hζ
   have hζN : ζ ^ N = 1 := hprim.pow_eq_one
@@ -379,22 +382,16 @@ theorem integral_trace_pow_eq_zero (hN : 0 < N) {a b : ℕ} (hab : ¬ a ≡ b [M
       simp only [star_smul, star_one, smul_mul_smul_comm, hζζ, mul_one, one_smul]
     · simp [hζN]
   let c : SUN N := ⟨ζ • 1, hc⟩
-  have htr (g : SUN N) : (incl N (c * g)).trace = ζ * (incl N g).trace := by
-    have : incl N (c * g) = ζ • incl N g := by
-      rw [map_mul]
-      change (ζ • (1 : Matrix (Fin N) (Fin N) ℂ)) * incl N g = _
-      rw [smul_mul_assoc, Matrix.one_mul]
-    rw [this, trace_smul, smul_eq_mul]
-  set I := ∫ g : SUN N, (incl N g).trace ^ a * star ((incl N g).trace ^ b) ∂μ with hI
+  set I := ∫ g : SUN N, f g ^ a * k g ^ b ∂μ with hI
   have h1 : I = ζ ^ a * star ζ ^ b * I := by
     have h2 := integral_mul_left_eq_self (μ := μ)
-      (fun g : SUN N ↦ (incl N g).trace ^ a * star ((incl N g).trace ^ b)) c
+      (fun g : SUN N ↦ f g ^ a * k g ^ b) c
     calc I = _ := h2.symm
       _ = ζ ^ a * star ζ ^ b * I := by
         rw [hI, ← integral_const_mul]
         congr 1
         funext g
-        rw [htr, mul_pow, mul_pow, star_mul', star_pow]
+        rw [hf c g ζ rfl, hk c g ζ rfl, mul_pow, mul_pow]
         ring
   have hne : ζ ^ a * star ζ ^ b ≠ 1 := by
     intro h2
@@ -408,6 +405,16 @@ theorem integral_trace_pow_eq_zero (hN : 0 < N) {a b : ℕ} (hab : ¬ a ≡ b [M
     exact hab (Nat.modEq_iff_dvd.mpr ((hprim.zpow_eq_one_iff_dvd _).mp h5))
   have h5 : (ζ ^ a * star ζ ^ b - 1) * I = 0 := by linear_combination -h1
   exact (mul_eq_zero.mp h5).resolve_left (sub_ne_zero.mpr hne)
+
+/-- The moments with `a ≢ b` modulo `N` vanish: the center of `SU(N)`. -/
+theorem integral_trace_pow_eq_zero (hN : 0 < N) {a b : ℕ} (hab : ¬ a ≡ b [MOD N]) :
+    ∫ g : SUN N, (incl N g).trace ^ a * star ((incl N g).trace ^ b) ∂μ = 0 := by
+  have htr (c g : SUN N) (ζ : ℂ) (h : incl N c = ζ • 1) :
+      (incl N (c * g)).trace = ζ * (incl N g).trace := by
+    rw [map_mul, h, smul_mul_assoc, Matrix.one_mul, trace_smul, smul_eq_mul]
+  simp only [star_pow]
+  exact integral_pow_mul_pow_eq_zero μ hN htr
+    (k := fun g ↦ star (incl N g).trace) (fun c g ζ h ↦ by rw [htr c g ζ h, star_mul']) hab
 
 end SU
 

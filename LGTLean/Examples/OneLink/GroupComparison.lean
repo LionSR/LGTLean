@@ -13,7 +13,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 For `A = e^μ` and `B = e^{-μ}` the one-link integral of arXiv:2008.00773 is, over `SU(N)`, the sum
 `Σ_{q ∈ ℤ} (N h / 2)^{|q| N} e^{N μ q} A_N(|q|) H_N(h, |q|)` (equation `SUN_integral_1`), and over
 `U(N)` its term `q = 0`. Both are taken here as definitions (`LGT.OneLink.sunSeries`,
-`LGT.OneLink.unValue`); their identification with group integrals is not formalized.
+`LGT.OneLink.unValue`); they are identified with the Haar integrals in
+`LGTLean.Examples.OneLink.HaarIntegral`.
 
 If `0 ≤ h` and `h e^{1 + |μ|} < 2`, the quotient of the two tends to `1`
 (`LGT.OneLink.tendsto_sunSeries_div`), so that the two groups have the same limit of

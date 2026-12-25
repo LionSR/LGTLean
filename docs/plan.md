@@ -1641,8 +1641,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The `SU(N)` one-link integral at large `N` (2008.00773 `Hfunct_res`): the Toda equation in
   `N`, the convergence of every coefficient in `h` and of the function at fixed real `h`
   (`Examples/OneLink/`, `LGT.OneLink.tendsto_coeff_log_seriesH`, `tendsto_log_seriesH_rpow`), and
-  the `SU(N)` free energy as a supremum over the charge (`tendsto_log_sunSeries`); the critical
-  line is open; record in `docs/conjectures/sun_one_link_large_n.md`
+  the `SU(N)` free energy as a supremum over the charge (`tendsto_log_sunSeries`), its critical line
+  (`freeEnergy_eq_iff`), the third-order transition (`tendsto_third_right`) and the identification
+  with the Haar integrals (`integral_exp_eq_sunSeries`); record in `docs/conjectures/sun_one_link_large_n.md`
 
 Notes for whoever continues:
 

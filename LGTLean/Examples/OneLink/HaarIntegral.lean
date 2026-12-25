@@ -37,62 +37,60 @@ variable {N : ℕ}
 
 section Series
 
-variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
-  [BorelSpace G] (μ : Measure G) [IsProbabilityMeasure μ] {D : G →* Matrix (Fin N) (Fin N) ℂ}
-  (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup (Fin N) ℂ)
+variable {G : Type*} [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
 
-include hU in
-omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
-theorem norm_trace_le (g : G) : ‖(D g).trace‖ ≤ N := by
-  calc ‖(D g).trace‖ ≤ ∑ i, ‖D g i i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i : Fin N, (1 : ℝ) :=
-        sum_le_sum fun i _ ↦ norm_apply_le_one_of_mem_unitaryGroup (hU g) i i
-    _ = N := by simp
-
-include hD hU in
-/-- Termwise integration of the double exponential series. -/
-theorem hasSum_integral_exp (α β : ℂ) :
+/-- Termwise integration of a double exponential series. -/
+theorem hasSum_integral_exp {f k : G → ℂ} (hf : Continuous f) (hk : Continuous k) (α β : ℂ) :
     HasSum (fun p : ℕ × ℕ ↦ α ^ p.1 * β ^ p.2 / (p.1 ! * p.2 !) *
-        ∫ g, (D g).trace ^ p.1 * star ((D g).trace ^ p.2) ∂μ)
-      (∫ g, Complex.exp (α * (D g).trace + β * star (D g).trace) ∂μ) := by
-  have htr : Continuous fun g ↦ (D g).trace := hD.matrix_trace
+        ∫ g, f g ^ p.1 * k g ^ p.2 ∂μ)
+      (∫ g, Complex.exp (α * f g + β * k g) ∂μ) := by
+  obtain ⟨Rf, hRf⟩ := isCompact_univ.exists_bound_of_continuousOn hf.continuousOn
+  obtain ⟨Rk, hRk⟩ := isCompact_univ.exists_bound_of_continuousOn hk.continuousOn
+  let R : ℝ := |Rf| + |Rk|
+  have hR : 0 ≤ R := by positivity
+  have hfR (g : G) : ‖f g‖ ≤ R := (hRf g trivial).trans
+    ((le_abs_self _).trans (le_add_of_nonneg_right (abs_nonneg _)))
+  have hkR (g : G) : ‖k g‖ ≤ R := (hRk g trivial).trans
+    ((le_abs_self _).trans (le_add_of_nonneg_left (abs_nonneg _)))
   let F : ℕ × ℕ → G → ℂ := fun p g ↦
-    α ^ p.1 * β ^ p.2 / (p.1 ! * p.2 !) * ((D g).trace ^ p.1 * star ((D g).trace ^ p.2))
-  have hFc (p) : Continuous (F p) := continuous_const.mul ((htr.pow _).mul (htr.pow _).star)
+    α ^ p.1 * β ^ p.2 / (p.1 ! * p.2 !) * (f g ^ p.1 * k g ^ p.2)
+  have hFc (p) : Continuous (F p) := continuous_const.mul ((hf.pow _).mul (hk.pow _))
   have hFi (p) : Integrable (F p) μ := integrable_of_continuous' μ (hFc p)
   have hbound (p : ℕ × ℕ) (g : G) : ‖F p g‖ ≤
-      (‖α‖ * N) ^ p.1 / p.1 ! * ((‖β‖ * N) ^ p.2 / p.2 !) := by
-    have h1 := norm_trace_le hU g
-    simp only [F, norm_mul, norm_div, norm_pow, norm_star, Complex.norm_natCast]
-    calc ‖α‖ ^ p.1 * ‖β‖ ^ p.2 / (p.1 ! * p.2 !) * (‖(D g).trace‖ ^ p.1 * ‖(D g).trace‖ ^ p.2)
-        ≤ ‖α‖ ^ p.1 * ‖β‖ ^ p.2 / (p.1 ! * p.2 !) * ((N : ℝ) ^ p.1 * (N : ℝ) ^ p.2) := by gcongr
+      (‖α‖ * R) ^ p.1 / p.1 ! * ((‖β‖ * R) ^ p.2 / p.2 !) := by
+    have h1 := hfR g
+    have h2 := hkR g
+    simp only [F, norm_mul, norm_div, norm_pow, Complex.norm_natCast]
+    calc ‖α‖ ^ p.1 * ‖β‖ ^ p.2 / (p.1 ! * p.2 !) * (‖f g‖ ^ p.1 * ‖k g‖ ^ p.2)
+        ≤ ‖α‖ ^ p.1 * ‖β‖ ^ p.2 / (p.1 ! * p.2 !) * (R ^ p.1 * R ^ p.2) := by gcongr
       _ = _ := by rw [mul_pow, mul_pow]; field_simp
   have hmaj : Summable fun p : ℕ × ℕ ↦
-      (‖α‖ * N) ^ p.1 / p.1 ! * ((‖β‖ * N) ^ p.2 / p.2 !) :=
+      (‖α‖ * R) ^ p.1 / p.1 ! * ((‖β‖ * R) ^ p.2 / p.2 !) :=
     (Real.summable_pow_div_factorial _).mul_of_nonneg (Real.summable_pow_div_factorial _)
       (fun _ ↦ by positivity) fun _ ↦ by positivity
   have hsum : Summable fun p ↦ ∫ g, ‖F p g‖ ∂μ := by
     refine Summable.of_nonneg_of_le (fun p ↦ integral_nonneg fun g ↦ norm_nonneg _)
       (fun p ↦ ?_) hmaj
     calc ∫ g, ‖F p g‖ ∂μ
-        ≤ ∫ _g : G, (‖α‖ * N) ^ p.1 / p.1 ! * ((‖β‖ * N) ^ p.2 / p.2 !) ∂μ :=
+        ≤ ∫ _g : G, (‖α‖ * R) ^ p.1 / p.1 ! * ((‖β‖ * R) ^ p.2 / p.2 !) ∂μ :=
           integral_mono (hFi p).norm (integrable_const _) (hbound p)
       _ = _ := by simp
   have h := hasSum_integral_of_summable_integral_norm hFi hsum
   have e1 (p : ℕ × ℕ) : ∫ g, F p g ∂μ = α ^ p.1 * β ^ p.2 / (p.1 ! * p.2 !) *
-      ∫ g, (D g).trace ^ p.1 * star ((D g).trace ^ p.2) ∂μ := integral_const_mul _ _
-  have e2 (g : G) : ∑' p, F p g = Complex.exp (α * (D g).trace + β * star (D g).trace) := by
-    have h1 := NormedSpace.expSeries_div_hasSum_exp (α * (D g).trace)
-    have h2 := NormedSpace.expSeries_div_hasSum_exp (β * star (D g).trace)
+      ∫ g, f g ^ p.1 * k g ^ p.2 ∂μ := integral_const_mul _ _
+  have e2 (g : G) : ∑' p, F p g = Complex.exp (α * f g + β * k g) := by
+    have h1 := NormedSpace.expSeries_div_hasSum_exp (α * f g)
+    have h2 := NormedSpace.expSeries_div_hasSum_exp (β * k g)
     have h3 := h1.mul h2 (by
-      refine (Summable.mul_of_nonneg (f := fun n : ℕ ↦ ‖(α * (D g).trace) ^ n / (n ! : ℂ)‖)
-        (g := fun n : ℕ ↦ ‖(β * star (D g).trace) ^ n / (n ! : ℂ)‖)
+      refine (Summable.mul_of_nonneg (f := fun n : ℕ ↦ ‖(α * f g) ^ n / (n ! : ℂ)‖)
+        (g := fun n : ℕ ↦ ‖(β * k g) ^ n / (n ! : ℂ)‖)
         (NormedSpace.norm_expSeries_div_summable _) (NormedSpace.norm_expSeries_div_summable _)
         (fun _ ↦ norm_nonneg _) fun _ ↦ norm_nonneg _).of_norm_bounded fun p ↦ ?_
       rw [norm_mul])
     rw [Complex.exp_add, Complex.exp_eq_exp_ℂ, ← h3.tsum_eq]
     refine tsum_congr fun p ↦ ?_
-    simp only [F, mul_pow, star_pow]
+    simp only [F, mul_pow]
     field_simp
   simp only [e1, e2] at h
   exact h
@@ -157,33 +155,35 @@ private theorem hasSum_charge (h m : ℝ) (q : ℤ) : HasSum (fun r : ℕ ↦
   have h2 : ((r + q.natAbs * N)! : ℝ) ≠ 0 := by positivity
   field_simp
 
-section Haar
+section General
 
-variable [MeasurableSpace (SUN N)] [BorelSpace (SUN N)] (μ : Measure (SUN N))
-  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+variable {G : Type*} [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] (μ : Measure G) [IsProbabilityMeasure μ]
 
-/-- **The `SU(N)` one-link integral**: equation `Z_quark` of arXiv:2008.00773 at `C = 1` equals
-equation `SUN_integral_1`. -/
-theorem integral_exp_eq_sunSeries (hN : 0 < N) (h m : ℝ) :
-    ∫ g : SUN N, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * (incl N g).trace +
-      Real.exp (-m) * star (incl N g).trace)) ∂μ = (sunSeries N h m : ℂ) := by
+/-- An integral of exponential type with the moments `Q_N(r, q)` of the trace over `SU(N)` is the
+sum over the charge. -/
+theorem integral_exp_eq_sunSeries_of_moments (hN : 0 < N) {f k : G → ℂ} (hf : Continuous f)
+    (hk : Continuous k)
+    (hM0 : ∀ a b : ℕ, ¬ a ≡ b [MOD N] → ∫ g, f g ^ a * k g ^ b ∂μ = 0)
+    (hM1 : ∀ r q : ℕ, ∫ g, f g ^ (r + q * N) * k g ^ r ∂μ = (coeffQ N r q : ℂ))
+    (hM2 : ∀ r q : ℕ, ∫ g, f g ^ r * k g ^ (r + q * N) ∂μ = (coeffQ N r q : ℂ)) (h m : ℝ) :
+    ∫ g, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * f g + Real.exp (-m) * k g)) ∂μ =
+      (sunSeries N h m : ℂ) := by
   set c : ℝ := N * h / 2 with hc
-  have h1 := hasSum_integral_exp μ (continuous_incl (N := N)) incl_mem
-    ((c * Real.exp m : ℝ) : ℂ) ((c * Real.exp (-m) : ℝ) : ℂ)
-  have e0 (g : SUN N) : Complex.exp (((c * Real.exp m : ℝ) : ℂ) * (incl N g).trace +
-      ((c * Real.exp (-m) : ℝ) : ℂ) * star (incl N g).trace) =
-      Complex.exp ((c : ℂ) * (Real.exp m * (incl N g).trace +
-        Real.exp (-m) * star (incl N g).trace)) := by
+  have h1 := hasSum_integral_exp μ hf hk ((c * Real.exp m : ℝ) : ℂ) ((c * Real.exp (-m) : ℝ) : ℂ)
+  have e0 (g : G) : Complex.exp (((c * Real.exp m : ℝ) : ℂ) * f g +
+      ((c * Real.exp (-m) : ℝ) : ℂ) * k g) =
+      Complex.exp ((c : ℂ) * (Real.exp m * f g + Real.exp (-m) * k g)) := by
     congr 1; push_cast; ring
   simp only [e0] at h1
   -- only `a ≡ b` modulo `N` contributes
   rw [← (powers_injective hN).hasSum_iff (fun p hp ↦ by
     have : ¬ p.1 ≡ p.2 [MOD N] := fun h ↦ hp (mem_range_powers h)
-    rw [integral_trace_pow_eq_zero μ hN this, mul_zero])] at h1
+    rw [hM0 _ _ this, mul_zero])] at h1
   -- the terms
   have hterm (q : ℤ) (r : ℕ) : ((fun p : ℕ × ℕ ↦ ((c * Real.exp m : ℝ) : ℂ) ^ p.1 *
       ((c * Real.exp (-m) : ℝ) : ℂ) ^ p.2 / (p.1 ! * p.2 !) *
-        ∫ g : SUN N, (incl N g).trace ^ p.1 * star ((incl N g).trace ^ p.2) ∂μ) ∘ powers N) (q, r) =
+        ∫ g, f g ^ p.1 * k g ^ p.2 ∂μ) ∘ powers N) (q, r) =
       ((c ^ (2 * r + q.natAbs * N) * Real.exp (N * m * q) /
         (r ! * (r + q.natAbs * N)!) * coeffQ N r q.natAbs : ℝ) : ℂ) := by
     have hexp (n : ℕ) (x : ℝ) : Real.exp x ^ n = Real.exp (n * x) := (Real.exp_nat_mul x n).symm
@@ -196,7 +196,7 @@ theorem integral_exp_eq_sunSeries (hN : 0 < N) (h m : ℝ) :
             Real.exp (N * m * q) := by
           rw [← Real.exp_add]; congr 1; push_cast; rw [eq]; ring
         rw [mul_pow, mul_pow, hexp, hexp, ← this]; ring
-      simp only [Function.comp_apply, powers, hq, ite_true, integral_trace_pow μ hN]
+      simp only [Function.comp_apply, powers, hq, ite_true, hM1]
       rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_mul, e1]
       push_cast
       ring
@@ -208,16 +208,7 @@ theorem integral_exp_eq_sunSeries (hN : 0 < N) (h m : ℝ) :
             Real.exp (N * m * q) := by
           rw [← Real.exp_add]; congr 1; push_cast; rw [eq]; ring
         rw [mul_pow, mul_pow, hexp, hexp, ← this]; ring
-      have e2 : ∫ g : SUN N, (incl N g).trace ^ r *
-          star ((incl N g).trace ^ (r + q.natAbs * N)) ∂μ = (coeffQ N r q.natAbs : ℂ) := by
-        have h2 := congrArg star (integral_trace_pow μ hN r q.natAbs)
-        rw [Complex.star_def, ← integral_conj, Complex.conj_ofReal] at h2
-        rw [← h2]
-        congr 1
-        funext g
-        simp only [map_mul, Complex.star_def, Complex.conj_conj]
-        ring
-      simp only [Function.comp_apply, powers, hq, ite_false, e2]
+      simp only [Function.comp_apply, powers, hq, ite_false, hM2]
       rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_mul, e1]
       push_cast
       ring
@@ -225,6 +216,32 @@ theorem integral_exp_eq_sunSeries (hN : 0 < N) (h m : ℝ) :
     ((Complex.hasSum_ofReal.mpr (hasSum_charge (N := N) h m q)).congr_fun fun r ↦ by
       rw [hterm q r])
   rw [sunSeries, Complex.ofReal_tsum, h2.tsum_eq]
+
+end General
+
+section Haar
+
+variable [MeasurableSpace (SUN N)] [BorelSpace (SUN N)] (μ : Measure (SUN N))
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+
+/-- **The `SU(N)` one-link integral**: equation `Z_quark` of arXiv:2008.00773 at `C = 1` equals
+equation `SUN_integral_1`. -/
+theorem integral_exp_eq_sunSeries (hN : 0 < N) (h m : ℝ) :
+    ∫ g : SUN N, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * (incl N g).trace +
+      Real.exp (-m) * star (incl N g).trace)) ∂μ = (sunSeries N h m : ℂ) := by
+  have htr : Continuous fun g : SUN N ↦ (incl N g).trace := continuous_incl.matrix_trace
+  refine integral_exp_eq_sunSeries_of_moments μ hN htr
+    (k := fun g ↦ star (incl N g).trace) (continuous_star.comp htr) (fun a b hab ↦ ?_)
+    (fun r q ↦ ?_) (fun r q ↦ ?_) h m
+  · simpa only [star_pow] using integral_trace_pow_eq_zero μ hN hab
+  · simpa only [star_pow] using integral_trace_pow μ hN r q
+  · have h2 := congrArg star (integral_trace_pow μ hN r q)
+    rw [Complex.star_def, ← integral_conj, Complex.conj_ofReal] at h2
+    rw [← h2]
+    congr 1
+    funext g
+    simp only [map_mul, map_pow, Complex.star_def, Complex.conj_conj]
+    exact mul_comm _ _
 
 /-- The integral at `μ = 0`, with a positive integrand. -/
 theorem integral_exp_re_eq_sunSeries (hN : 0 < N) (h : ℝ) :
@@ -253,12 +270,20 @@ noncomputable def inclU (N : ℕ) : unitaryGroup (Fin N) ℂ →* Matrix (Fin N)
 
 variable (μ : Measure (unitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
 
-private theorem hasFullCommutant_inclU : HasFullCommutant (inclU N) :=
+theorem continuous_inclU : Continuous (inclU N) := continuous_subtype_val
+
+theorem inclU_mem (g) : inclU N g ∈ unitaryGroup (Fin N) ℂ := g.2
+
+theorem hasFullCommutant_inclU : HasFullCommutant (inclU N) :=
   fun _ _ hX U hU ↦ hX ⟨U, hU⟩
 
 omit [IsProbabilityMeasure μ] in
-private theorem integral_trace_pow_U_eq_zero {a b : ℕ} (hab : a ≠ b) :
-    ∫ g, (inclU N g).trace ^ a * star ((inclU N g).trace ^ b) ∂μ = 0 := by
+/-- The moments with `a ≠ b` of two functions of opposite charge under the center of `U(N)`
+vanish. -/
+theorem integral_pow_mul_pow_U_eq_zero {f k : unitaryGroup (Fin N) ℂ → ℂ}
+    (hf : ∀ (c g) (ζ : ℂ), inclU N c = ζ • 1 → f (c * g) = ζ * f g)
+    (hk : ∀ (c g) (ζ : ℂ), inclU N c = ζ • 1 → k (c * g) = star ζ * k g)
+    {a b : ℕ} (hab : a ≠ b) : ∫ g, f g ^ a * k g ^ b ∂μ = 0 := by
   -- multiplication by a root of unity of order `a + b + 1`
   have hn : a + b + 1 ≠ 0 := by omega
   have hprim := Complex.isPrimitiveRoot_exp (a + b + 1) hn
@@ -273,22 +298,16 @@ private theorem integral_trace_pow_U_eq_zero {a b : ℕ} (hab : a ≠ b) :
   have hc : ζ • (1 : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ := by
     rw [mem_unitaryGroup_iff]
     simp only [star_smul, star_one, smul_mul_smul_comm, hζζ, mul_one, one_smul]
-  have htr (g) : (inclU N (⟨ζ • 1, hc⟩ * g)).trace = ζ * (inclU N g).trace := by
-    have : inclU N (⟨ζ • 1, hc⟩ * g) = ζ • inclU N g := by
-      rw [map_mul]
-      change (ζ • (1 : Matrix (Fin N) (Fin N) ℂ)) * inclU N g = _
-      rw [smul_mul_assoc, Matrix.one_mul]
-    rw [this, trace_smul, smul_eq_mul]
-  set I := ∫ g, (inclU N g).trace ^ a * star ((inclU N g).trace ^ b) ∂μ with hI
+  set I := ∫ g, f g ^ a * k g ^ b ∂μ with hI
   have h1 : I = ζ ^ a * star ζ ^ b * I := by
     have h2 := integral_mul_left_eq_self (μ := μ)
-      (fun g ↦ (inclU N g).trace ^ a * star ((inclU N g).trace ^ b)) ⟨ζ • 1, hc⟩
+      (fun g ↦ f g ^ a * k g ^ b) ⟨ζ • 1, hc⟩
     calc I = _ := h2.symm
       _ = ζ ^ a * star ζ ^ b * I := by
         rw [hI, ← integral_const_mul]
         congr 1
         funext g
-        rw [htr, mul_pow, mul_pow, star_mul', star_pow]
+        rw [hf ⟨ζ • 1, hc⟩ g ζ rfl, hk ⟨ζ • 1, hc⟩ g ζ rfl, mul_pow, mul_pow]
         ring
   have hne : ζ ^ a * star ζ ^ b ≠ 1 := by
     intro h2
@@ -300,36 +319,51 @@ private theorem integral_trace_pow_U_eq_zero {a b : ℕ} (hab : a ≠ b) :
   have h5 : (ζ ^ a * star ζ ^ b - 1) * I = 0 := by linear_combination -h1
   exact (mul_eq_zero.mp h5).resolve_left (sub_ne_zero.mpr hne)
 
-/-- **The `U(N)` one-link integral** is the term of charge zero, for every `μ`. -/
-theorem integral_exp_eq_unValue (h m : ℝ) :
-    ∫ g, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * (inclU N g).trace +
-      Real.exp (-m) * star (inclU N g).trace)) ∂μ = (unValue N h : ℂ) := by
+omit [μ.IsMulLeftInvariant] in
+/-- An integral of exponential type with the moments `δ_{ab} Q_N(a, 0)` of the trace over `U(N)`
+is the term of charge zero. -/
+theorem integral_exp_eq_unValue_of_moments {f k : unitaryGroup (Fin N) ℂ → ℂ} (hf : Continuous f)
+    (hk : Continuous k) (hM0 : ∀ a b : ℕ, a ≠ b → ∫ g, f g ^ a * k g ^ b ∂μ = 0)
+    (hM1 : ∀ r : ℕ, ∫ g, f g ^ r * k g ^ r ∂μ = (coeffQ N r 0 : ℂ)) (h m : ℝ) :
+    ∫ g, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * f g + Real.exp (-m) * k g)) ∂μ =
+      (unValue N h : ℂ) := by
   set c : ℝ := N * h / 2 with hc
-  have hcont : Continuous (inclU N) := continuous_subtype_val
-  have hmem (g) : inclU N g ∈ unitaryGroup (Fin N) ℂ := g.2
-  have h1 := hasSum_integral_exp μ hcont hmem
-    ((c * Real.exp m : ℝ) : ℂ) ((c * Real.exp (-m) : ℝ) : ℂ)
-  have e0 (g) : Complex.exp (((c * Real.exp m : ℝ) : ℂ) * (inclU N g).trace +
-      ((c * Real.exp (-m) : ℝ) : ℂ) * star (inclU N g).trace) =
-      Complex.exp ((c : ℂ) * (Real.exp m * (inclU N g).trace +
-        Real.exp (-m) * star (inclU N g).trace)) := by
+  have h1 := hasSum_integral_exp μ hf hk ((c * Real.exp m : ℝ) : ℂ) ((c * Real.exp (-m) : ℝ) : ℂ)
+  have e0 (g) : Complex.exp (((c * Real.exp m : ℝ) : ℂ) * f g +
+      ((c * Real.exp (-m) : ℝ) : ℂ) * k g) =
+      Complex.exp ((c : ℂ) * (Real.exp m * f g + Real.exp (-m) * k g)) := by
     congr 1; push_cast; ring
   simp only [e0] at h1
   have hinj : Function.Injective fun r : ℕ ↦ (r, r) := fun a b h ↦ congrArg Prod.fst h
   rw [← hinj.hasSum_iff (fun p hp ↦ by
     have : p.1 ≠ p.2 := fun h ↦ hp ⟨p.1, Prod.ext rfl h⟩
-    rw [integral_trace_pow_U_eq_zero μ this, mul_zero])] at h1
+    rw [hM0 _ _ this, mul_zero])] at h1
   have h2 := Complex.hasSum_ofReal.mpr (hasSum_charge (N := N) h 0 0)
   rw [sunTerm_zero] at h2
   refine h1.unique (h2.congr_fun fun r ↦ ?_)
-  have h3 := integral_trace_pow_of μ hcont hmem hasFullCommutant_inclU r 0 fun g ↦ pow_zero _
-  rw [zero_mul, add_zero] at h3
   have e1 : (c * Real.exp m) ^ r * (c * Real.exp (-m)) ^ r = c ^ (2 * r) := by
     rw [← mul_pow, mul_mul_mul_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one, ← sq,
       pow_mul]
-  simp only [Function.comp_apply, h3]
+  simp only [Function.comp_apply, hM1]
   rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_mul, e1]
   simp [hc]
+
+/-- **The `U(N)` one-link integral** is the term of charge zero, for every `μ`. -/
+theorem integral_exp_eq_unValue (h m : ℝ) :
+    ∫ g, Complex.exp ((N * h / 2 : ℝ) * (Real.exp m * (inclU N g).trace +
+      Real.exp (-m) * star (inclU N g).trace)) ∂μ = (unValue N h : ℂ) := by
+  have hcont : Continuous fun g ↦ (inclU N g).trace :=
+    (continuous_inclU (N := N)).matrix_trace
+  have htr (c g) (ζ : ℂ) (h : inclU N c = ζ • 1) :
+      (inclU N (c * g)).trace = ζ * (inclU N g).trace := by
+    rw [map_mul, h, smul_mul_assoc, Matrix.one_mul, trace_smul, smul_eq_mul]
+  refine integral_exp_eq_unValue_of_moments μ hcont (k := fun g ↦ star (inclU N g).trace)
+    (continuous_star.comp hcont) (fun a b hab ↦ integral_pow_mul_pow_U_eq_zero μ htr
+      (fun c g ζ h ↦ by rw [htr c g ζ h, star_mul']) hab) (fun r ↦ ?_) h m
+  have h3 := integral_trace_pow_of μ continuous_inclU inclU_mem hasFullCommutant_inclU r 0
+    fun g ↦ pow_zero _
+  rw [zero_mul, add_zero] at h3
+  simpa only [star_pow] using h3
 
 /-- The `U(N)` integral at `μ = 0`, with a positive integrand. -/
 theorem integral_exp_re_eq_unValue (h : ℝ) :

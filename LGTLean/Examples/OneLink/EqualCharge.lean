@@ -23,8 +23,8 @@ integral depends on `C` only through `μ + N⁻¹ Σ_i log c_i` (text before equ
 `A = B = 1`, and the two limits agree for every `h`
 (`LGT.OneLink.tendsto_log_sunSeriesDiag_sub`), although `Re A = C ≠ C⁻¹ = Re B`, for
 instance for `C = diag(2, 1/2, 2, 1/2, …)` (`LGT.OneLink.altEigenvalue`). So `Re A = Re B` is not
-the only case. The source's formula is taken as the definition of the integral here; it is not
-derived from the Haar measure.
+the only case. The source's formula is taken as the definition of the integral here; it is derived
+from the Haar measure in `LGTLean.Examples.OneLink.HaarSource`.
 -/
 
 open Finset PowerSeries Filter
