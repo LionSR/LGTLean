@@ -20,8 +20,8 @@ states. Then the entropy of the outgoing links of the vertices of a square of si
 not on `L` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`). The coupling need not be
 strong, and nothing is assumed about the states with charges.
 
-The entropy of a density operator on an infinite-dimensional space is not defined in this library.
-The statement is made for every finite section: let `Ω_K` be the restriction of `Ω` to the
+The entropy of `Ω` itself is treated in `LGTLean/Examples/CompactQEDEntropy.lean`. The statement here
+is made for every finite section: let `Ω_K` be the restriction of `Ω` to the
 configurations with fluxes in a finite set `K`, and `p = ‖Ω_K‖²`. Then `p` times the entropy of
 `Ω_K / ‖Ω_K‖` is at most `C r^(1 + e₀)`. As `K` grows, `p` tends to one. The entropy is that of the
 tensor product of the spaces of the links.

@@ -128,9 +128,9 @@ with three observations.
    gives the entropy. This replaces a flux tail.
 
 The cutoff is removed at fixed `L` (`LGT.FluxTail.exists_isGapped_boxMatrix`), so no relation between the
-cutoff and `L` is used. The entropy on an infinite-dimensional space is not defined in the library: the
-statement bounds `p S(Ω_K / √p)`, `p = ‖Ω_K‖²`, for every restriction `Ω_K` to finitely many fluxes, and
-`p → 1`.
+cutoff and `L` is used. The statement bounds `p S(Ω_K / √p)`, `p = ‖Ω_K‖²`, for every restriction
+`Ω_K` to finitely many fluxes, and `p → 1`. The same bound for the entropy of `Ω` itself is
+`LGT.CompactQED.exists_fluxEntropy_le_rpow`.
 
 *The Gauss law.* The projection onto the states without charge at a vertex is an average of products of
 phases, and their number grows with the cutoff. Instead the Hamiltonian is given the term
@@ -259,7 +259,8 @@ and `Δ` only. To be done:
    other links can be raised without changing the dimension of the space of `B`. The mutual informations
    `I(B : J)` differ by at most `n^{-s}` as well, for every set `J` of links disjoint from `B`, of any
    size. The exponent `s` is arbitrary; `n₀` and the penalty depend on it. It remains to use this at every
-   scale, for the regions of the proof. The entropy of `Ω` itself is not defined in the library.
+   scale, for the regions of the proof. The same holds for the entropy of `Ω` itself
+   (`LGT.CompactQED.exists_abs_fluxEntropy_logHeight_sub_le`).
 3. A check that no constant of the later steps is exponential in the number of states, in the number of
    constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
@@ -339,7 +340,8 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 (`LGTLean/Examples/CompactQEDAreaLawReduction.lean`): for the ground state of compact QED with a gap, restricted to fluxes
 `|l_e| ≤ M_e` with a weight of at most `1/4` outside, `RoughScanBound`, `SharpScanBound` and `Amplification` imply
 `S(A) ≤ C |∂A|`, with `C` independent of `L` and of the heights `M`. The entropy of a vertex, the initial bound
-`C₀ r^{1 + e₀}` and the connectedness of the lattice are proved there. It is an implication and not an area law.
+`C₀ r^{1 + e₀}` and the connectedness of the lattice are proved there. It is an implication and not an area law. With the three bounds for
+all large `M` the conclusion holds for the entropy of the ground state itself (`LGT.CompactQED.exists_fluxEntropy_le_of_scan`).
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a
