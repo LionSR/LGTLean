@@ -483,6 +483,7 @@ import LGTLean.Models.Z2Staircase.ProductCertificates
 import LGTLean.Models.Z2Staircase.ProductState
 import LGTLean.Models.Z2Stark.Defs
 import LGTLean.Models.Z2Stark.FourSites
+import LGTLean.Models.Z2Stark.ProductState
 import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression

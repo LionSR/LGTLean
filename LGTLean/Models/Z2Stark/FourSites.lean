@@ -109,8 +109,9 @@ private theorem block_basisVec {b b' : Config 4} {l : Fin 4} {s k : ℤ}
     (h3 : ∑ j, sgn (b.1 j) = k) (h4 : sgn (b.1 l) * sgn (!b.2 l) = s) :
     block p *ᵥ basisVec b = ((-p.h * k : ℝ) : ℂ) • basisVec b +
       ((p.J + p.lam * (p.α₁ - p.α₂) / 2 * s : ℝ) : ℂ) • basisVec b' := by
-  rw [block, basisVec, blockPart_mulVec_single (by norm_num) (isSplitting_starkWeight (by norm_num)), h1,
-    sum_singleton, h2, linkEnergy, hopAmp, ← h3, ← h4, basisVec]
+  rw [block, basisVec, blockPart_mulVec_single (by norm_num)
+    (isSplitting_starkWeight (by norm_num)), h1, sum_singleton, h2, linkEnergy, hopAmp, ← h3, ← h4,
+    basisVec]
   push_cast
   rfl
 
@@ -240,8 +241,8 @@ open FourSites
 /-- **The local symmetry `W_j` is not conserved at times of the order `V`, for the initial state of
 the source on the ring with four sites.** Let `λ ≠ 0`, `h ≠ 0`, `J ≠ λ (α₁ - α₂) / 2`, `α₃ ≠ 0` and
 `α₁ + α₂ ≠ -2`. For the faulty theory `H₀ + λ H₁ + V Σ_j j (W_j - 1)` and the domain wall there are
-constants `s, a > 0` such that for all large `V` the leaving probability is at least `a` at all times
-between `s V / 2` and `s V`, and its mean over `[0, s V]` is at least `a / 2`. -/
+constants `s, a > 0` such that for all large `V` the leaving probability is at least `a` at all
+times between `s V / 2` and `s V`, and its mean over `[0, s V]` is at least `a / 2`. -/
 theorem exists_le_leaving_domainWall (p : Couplings) (hlam : p.lam ≠ 0) (hh : p.h ≠ 0)
     (hJ : p.J ≠ p.lam * (p.α₁ - p.α₂) / 2) (h3 : p.α₃ ≠ 0) (h12 : p.α₁ + p.α₂ ≠ -2) :
     ∃ s a V₀ : ℝ, 0 < s ∧ 0 < a ∧ 1 ≤ V₀ ∧ ∀ V, V₀ ≤ V →
