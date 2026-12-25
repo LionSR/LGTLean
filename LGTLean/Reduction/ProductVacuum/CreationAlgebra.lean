@@ -336,7 +336,8 @@ theorem opSeminorm_of_le (T : Config X → ℂ) :
     opSeminorm o (of o T) ≤ excNorm (lpSeminorm 2) o T := by
   rw [opSeminorm_apply, val_of]
   refine ContinuousLinearMap.opNorm_le_bound _ (excNorm_nonneg _ o T) fun f ↦ ?_
-  exact (isExcitationNorm_lpSeminorm 2 (.trivial o)).seminorm_creation_le T
+  exact (isExcitationNorm_lpSeminorm 2 (.trivial o)).seminorm_creation_le
+    (ExchangeFactor.isCentralFun_trivial T)
     (WithLp.toLp 1 (WithLp.ofLp f))
 
 omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] in

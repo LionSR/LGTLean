@@ -351,7 +351,7 @@ theorem isExcitationNorm_lpSeminorm : IsExcitationNorm σ (lpSeminorm p) where
   ket_le := (blockNorm_vacuum p o ▸ blockNorm_eq_norm p o (I := excited o o) fun x hx ↦ by
     by_contra h
     exact hx (by rw [ket_apply, ite_eq_right fun h' ↦ h (by rw [h'])])).symm.le
-  creation_le _ T f hT := norm_toLp_creation_le p σ hT f
+  creation_le _ T f _ hT := norm_toLp_creation_le p σ hT f
   energy_le ε Δ hΔ h0 hε I f hI hf := by
     have hc : (0 : ℝ) < Δ * I.card := mul_pos hΔ (by exact_mod_cast hI.card_pos)
     have h1 : ‖WithLp.toLp p ((((Δ * I.card)⁻¹ : ℝ) : ℂ) • f)‖ =
@@ -372,7 +372,8 @@ theorem isExcitationNorm_lpSeminorm : IsExcitationNorm σ (lpSeminorm p) where
 theorem blockNorm_creation_le (T : Config X → ℂ) (f : L1 (Config X)) :
     blockNorm p o (WithLp.ofLp (creation σ T f)) ≤
       blockNorm p o T * blockNorm p o (WithLp.ofLp f) :=
-  (isExcitationNorm_lpSeminorm p σ).excNorm_creation_le T f
+  excNorm_creation_le_of_part (fun I f ↦ norm_toLp_creation_le p σ (I := I)
+    (fun _ hx ↦ (ite_ne_right_iff.mp hx).1) f) f
 
 /-- The norm of a creation operator. -/
 theorem blockOpNorm_creation_le (T : Config X → ℂ) :

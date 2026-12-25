@@ -19,7 +19,8 @@ norm
 properties of `ν` (`LGT.ProductVacuum.IsExcitationNorm`):
 
 * it bounds the values of a function, and is at most one on the vacuum;
-* `ν(a†(T) f) ≤ ν(T) ν(f)` if `T` has one set of excited sites;
+* `ν(a†(T) f) ≤ ν(T) ν(f)` if `T` has one set of excited sites and is central for the exchange
+  factor, for fermions a function on the configurations of even parity;
 * the division by the energy, on the functions with the set `I` of excited sites, has norm at most
   `1/(Δ |I|)` if every excitation costs at least `Δ`.
 
@@ -36,7 +37,8 @@ This file mentions no gauge theory; it belongs in QICLean.
 
 ## Main results
 
-* `LGT.ProductVacuum.IsExcitationNorm.creation_le` — `‖a†(T) f‖ ≤ ‖T‖ ‖f‖` for all `T` and `f`.
+* `LGT.ProductVacuum.IsExcitationNorm.excNorm_creation_le` — `‖a†(T) f‖ ≤ ‖T‖ ‖f‖` for central
+  `T` and all `f`.
 * `LGT.ProductVacuum.excNorm_conjExp_le`, `LGT.ProductVacuum.excNorm_conjExp_sub_le` — conjugation
   by exponentials.
 -/
@@ -328,8 +330,8 @@ structure IsExcitationNorm (σ : ExchangeFactor o) (ν : Seminorm ℂ (L1 (Confi
   apply_le : ∀ (f : L1 (Config X)) x, ‖f x‖ ≤ ν f
   /-- The vacuum has norm at most one. -/
   ket_le : ν (ket o) ≤ 1
-  /-- Creation by a function with one set of excited sites. -/
-  creation_le : ∀ (I : Finset E) (T : Config X → ℂ) (f : L1 (Config X)),
+  /-- Creation by a central function with one set of excited sites. -/
+  creation_le : ∀ (I : Finset E) (T : Config X → ℂ) (f : L1 (Config X)), σ.IsCentralFun T →
     (∀ x, T x ≠ 0 → excited o x = I) → ν (creation σ T f) ≤ ν (WithLp.toLp 1 T) * ν f
   /-- Division by the energy, if every excitation costs at least `Δ`. -/
   energy_le : ∀ (ε : ∀ e, X e → ℝ) (Δ : ℝ), 0 < Δ → (∀ e, ε e (o e) = 0) →
@@ -375,9 +377,11 @@ theorem excited_of_creation_ne_zero [∀ e, Fintype (X e)] {T : Config X → ℂ
   have h4 := h1 e
   grind [join]
 
-/-- **`‖a†(T) f‖ ≤ ‖T‖ ‖f‖`.** -/
-theorem IsExcitationNorm.excNorm_creation_le (h : IsExcitationNorm σ ν) (T : Config X → ℂ)
-    (f : L1 (Config X)) : excNorm ν o (WithLp.ofLp (creation σ T f)) ≤
+/-- `‖a†(T) f‖ ≤ ‖T‖ ‖f‖`, if this holds for the seminorm and the parts of `T`. -/
+theorem excNorm_creation_le_of_part {T : Config X → ℂ}
+    (h : ∀ I (f : L1 (Config X)), ν (creation σ (part o I T) f) ≤
+      ν (WithLp.toLp 1 (part o I T)) * ν f) (f : L1 (Config X)) :
+    excNorm ν o (WithLp.ofLp (creation σ T f)) ≤
       excNorm ν o T * excNorm ν o (WithLp.ofLp f) := by
   have h1 : creation σ T f = ∑ I, ∑ J, creation σ (part o I T)
       (WithLp.toLp 1 (part o J (WithLp.ofLp f))) := by
@@ -400,18 +404,31 @@ theorem IsExcitationNorm.excNorm_creation_le (h : IsExcitationNorm σ ν) (T : C
   refine (excNorm_sum_le ν o _ _).trans (Finset.sum_le_sum fun J _ ↦ ?_)
   rw [excNorm_eq ν o (I := I ∪ J) fun z hz ↦
     excited_of_creation_ne_zero σ (h4 I T) (h4 J (WithLp.ofLp f)) hz]
-  exact h.creation_le I _ _ (h4 I T)
+  exact h I _
 
-/-- **`ν(a†(T) f) ≤ ‖T‖ ν(f)`** for all `T` and `f`. -/
-theorem IsExcitationNorm.seminorm_creation_le (h : IsExcitationNorm σ ν) (T : Config X → ℂ)
-    (f : L1 (Config X)) : ν (creation σ T f) ≤ excNorm ν o T * ν f := by
+omit [∀ e, Fintype (X e)] in
+/-- The parts of a central function are central. -/
+theorem _root_.LGT.ProductVacuum.ExchangeFactor.IsCentralFun.part {T : Config X → ℂ}
+    (hT : σ.IsCentralFun T) (I : Finset E) : σ.IsCentralFun (part o I T) :=
+  hT.mono fun _ hx ↦ (ite_ne_right_iff.mp hx).2
+
+/-- **`‖a†(T) f‖ ≤ ‖T‖ ‖f‖`** for central `T`. -/
+theorem IsExcitationNorm.excNorm_creation_le (h : IsExcitationNorm σ ν) {T : Config X → ℂ}
+    (hT : σ.IsCentralFun T) (f : L1 (Config X)) :
+    excNorm ν o (WithLp.ofLp (creation σ T f)) ≤ excNorm ν o T * excNorm ν o (WithLp.ofLp f) :=
+  excNorm_creation_le_of_part (fun I f ↦
+    h.creation_le I _ f (hT.part I) fun _ hx ↦ (ite_ne_right_iff.mp hx).1) f
+
+/-- **`ν(a†(T) f) ≤ ‖T‖ ν(f)`** for central `T` and all `f`. -/
+theorem IsExcitationNorm.seminorm_creation_le (h : IsExcitationNorm σ ν) {T : Config X → ℂ}
+    (hT : σ.IsCentralFun T) (f : L1 (Config X)) : ν (creation σ T f) ≤ excNorm ν o T * ν f := by
   have h2 : creation σ T = ∑ I, creation σ (part o I T) := by
     conv_lhs => rw [← sum_part o T]
     exact map_sum (AddMonoidHom.mk' (creation σ) (creation_add σ)) _ _
   rw [h2, sum_apply, excNorm, Finset.sum_mul]
   refine (Finset.le_sum_of_subadditive ν (map_zero ν).le (map_add_le_add ν) _ _).trans
     (Finset.sum_le_sum fun I _ ↦ ?_)
-  exact h.creation_le I _ _ fun x hx ↦ (ite_ne_right_iff.mp hx).1
+  exact h.creation_le I _ _ (hT.part I) fun x hx ↦ (ite_ne_right_iff.mp hx).1
 
 theorem IsExcitationNorm.norm_apply_le (h : IsExcitationNorm σ ν) (f : Config X → ℂ)
     (x : Config X) : ‖f x‖ ≤ excNorm ν o f := by
