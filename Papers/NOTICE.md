@@ -144,6 +144,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1702.08838v1](https://arxiv.org/abs/1702.08838v1) | Finite-representation approximation of lattice gauge theories at the continuum limit with tensor networks | B. Buyens, S. Montangero, J. Haegeman, F. Verstraete, K. Van Acoleyen | `paperSMEB.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1903.10048v2](https://arxiv.org/abs/1903.10048v2) | Approximating local properties by tensor network states with constant bond dimension | Y. Huang | `jrnl.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2611.17936v1](https://arxiv.org/abs/2611.17936v1) | Efficient representations by PEPS: critical free-fermion and chiral topological states | I. Cirac, R. Trivedi | `main.tex` | CC BY 4.0 |
+| [arXiv:1312.1183v1](https://arxiv.org/abs/1312.1183v1) | Remarks on entanglement entropy for gauge fields | H. Casini, M. Huerta, J. A. Rosabal | `gemarina.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1510.07455v2](https://arxiv.org/abs/1510.07455v2) | Aspects of Entanglement Entropy for Gauge Theories | R. M. Soni, S. P. Trivedi | `reviseddraft.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1511.04369v2](https://arxiv.org/abs/1511.04369v2) | The entanglement of distillation for gauge theories | K. Van Acoleyen, N. Bultinck, J. Haegeman, M. Marien, V. B. Scholz, F. Verstraete | `paperdistillable.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
