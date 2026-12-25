@@ -817,6 +817,8 @@ import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
+import LGTLean.Net.InvariantFilter.PatchMinimum
+import LGTLean.Net.InvariantFilter.PatchStationarity
 import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
 import LGTLean.Net.InvariantFilter.ProductSymmetry
