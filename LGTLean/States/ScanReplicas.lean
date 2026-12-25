@@ -95,7 +95,8 @@ theorem designatedSupport_anchor (i : κ) :
   have h : setEdist (planeDomainGraph Λ) S₀ (t.anchor i) ≤ r₀ := (setEdist_le_edist hy).trans hd
   have htop : setEdist (planeDomainGraph Λ) S₀ (t.anchor i) ≠ ⊤ :=
     ne_top_of_le_ne_top (ENat.natCast_ne_top r₀) h
-  have hn : (setEdist (planeDomainGraph Λ) S₀ (t.anchor i)).toNat ≤ r₀ := ENat.toNat_le_of_le_natCast h
+  have hn : (setEdist (planeDomainGraph Λ) S₀ (t.anchor i)).toNat ≤ r₀ :=
+    ENat.toNat_le_of_le_natCast h
   rw [designatedSupport, ite_eq_right htop, truncationRadius, max_eq_left (by omega)]
 
 /-- A near term acts on its designated support. -/
