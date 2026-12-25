@@ -834,6 +834,7 @@ import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.MinMaxSpectrum
 import LGTLean.Net.MinMaxValue
 import LGTLean.Net.ModulusTrial
+import LGTLean.Net.NearProductState
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
@@ -1447,6 +1448,7 @@ import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
 import LGTLean.States.AmplificationStatement
+import LGTLean.States.AncillaNearProduct
 import LGTLean.States.AreaLawInterface
 import LGTLean.States.AreaLawScan
 import LGTLean.States.BNTExpansion
