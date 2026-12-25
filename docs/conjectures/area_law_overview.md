@@ -33,7 +33,8 @@ condition, the open lattice and the formal proof.
 excited configurations and `a†` the operator that creates them. Split `T = T_A + T_B + T_×`, `T_×` the configurations with excitations on both sides of the cut, and let `K = Σ |T_×(y)|`. The operators
 that create one configuration commute, are partial isometries and are products over the cut. So `φ = e^{a†(T_A + T_B)} |o⟩` is a product vector with `‖φ‖ ≤ e^K ‖Ω‖`, the sum of the Schmidt coefficients of
 `Ω/‖Ω‖` is at most `e^{2K}`, and `S ≤ S_{1/2} ≤ 4K`, in every dimension of space and for any number of states of a link. **The gap in the argument is the bound `K ≤ c |∂A|`**, an `ℓ¹` bound of `T`
-that decays with the size of an excitation; for a nonabelian group it is not proved here. A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is
+that decays with the size of an excitation; for a nonabelian group it is not proved here. (A way to it, on paper: measure `T` on a set of links by the projective tensor norm over all links. A plaquette term is a sum of `N⁴`
+products of contractions of single links, and so is `e^{-t H_E}`, so these operators are bounded in this norm whatever the number of states of a link.) A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is
 a sketch only.
 
 So the theorems at strong coupling show that the hypotheses of the general theorem are not empty. **The weight is on the implication from the gap, at every coupling where there is one.**
@@ -60,6 +61,7 @@ specific heat see `area_law_result.md`.
 - **The constants depend on the coupling.** They do not depend on `L`, at fixed `N` and `g`. Nothing is uniform for `g → ∞` or as the gap closes.
 - **The lattice.** The links are those that begin at the `L × L` vertices, with ends among `(L+1) × (L+1)`. The `2L` links that leave the square lie in no plaquette, and the Gauss law at their ends forces them into
   the constant function. So `Ω` is the ground state of the ordinary open `L × L` lattice with its `(L-1)²` plaquettes, times `2L` links without flux.
-- **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. For the entropy of the gauge-invariant operators see
-  `area_law_gauge_algebra.md`.
+- **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. The same bounds are proved for
+  the algebra of the gauge-invariant operators of the region, as an infimum over complete measurements by its minimal projections (`LGTLean/Examples/GaugeAlgebraAreaLaw.lean`). For `U(1)` this is proved to be the
+  same number; for a nonabelian group its identification with the entropy of the state on the algebra is on paper (`area_law_gauge_algebra.md`).
 - **Not covered**: a proof of the gap at weak coupling, the continuum limit, three space dimensions, light matter, fermions (`area_law_matter.md`).

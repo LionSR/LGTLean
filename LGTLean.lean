@@ -62,6 +62,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
@@ -606,6 +607,7 @@ import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
+import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
@@ -676,6 +678,9 @@ import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
+import LGTLean.Net.AlgebraEntropy
+import LGTLean.Net.AlgebraEntropyLower
+import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AveragedGenerator
@@ -713,6 +718,7 @@ import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.DegreePart
+import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
@@ -763,6 +769,7 @@ import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
+import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
@@ -1412,6 +1419,7 @@ import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HypercubicEnergyDensity
+import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LipschitzODE
