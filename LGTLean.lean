@@ -933,6 +933,7 @@ import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
+import LGTLean.Net.ProductTerms.RotationEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
 import LGTLean.Net.ProductTerms.SiteEntropy
 import LGTLean.Net.ProductTerms.SubvolumeLaw

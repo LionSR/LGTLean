@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.ProductTerms.BufferDiscount
+import LGTLean.Net.ProductTerms.RotationEntropy
 import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 import QICLean.ManyBody.Entropy.Template.TwoFamilies
@@ -62,6 +63,12 @@ namespace LGT
 
 namespace SubvolumeLaw
 
+/-- The finite-range interactions on a finite set `Λ` of the plane, with `q x` states at the site
+`x`: one term for each support of range `R`. For a constant `q` this is QICLean's
+`ManyBody.PlaneInteraction`. -/
+abbrev SiteInteraction (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (R : ℕ) :=
+  Interaction (fun x : ↥Λ ↦ Fin (q x)) (fun X : AdmissibleSupport Λ R ↦ X.val)
+
 /-! ### The constants of the buffer -/
 
 /-- The constant `1 + K log² (e N)`, with `K = 8 (R + 1) 2^(2R(R+1))`, of the bound
@@ -98,7 +105,8 @@ theorem bufferConst_nonneg (R N : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ
   unfold bufferConst
   positivity
 
-variable {Λ : Finset (ℤ × ℤ)} {q R N : ℕ} {J Δ E₀ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
+variable {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} {R N : ℕ} {J Δ E₀ : ℝ}
+  {Ω : EuclideanSpace ℂ (∀ x, Fin (q x))}
   {A : Finset ↥Λ} {D₀ : ℕ}
 
 /-! ### The discount for a rectangle -/
@@ -108,8 +116,8 @@ private theorem condEntropy_le_of_constants (hΔ : 0 < Δ) {Zmin : ℝ} (hZ4 : 4
     (hZT : 128 * Real.sqrt ((1 + J / Δ) * budgetConst R N) ≤ Zmin) {Cpad : ℕ}
     (hCR : R + 2 < Cpad)
     (hCZ : (2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * Zmin) ≤ Cpad + 1)
-    (hRD₀ : R < D₀) (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+    (hRD₀ : R < D₀) (h : SiteInteraction Λ q R)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r)
@@ -344,8 +352,8 @@ from the boundary of `A`, `D₀ > 2R + 10`, and `Q₀` a rectangle of side at mo
 dilation by `paddingConst r` lies in `Q`. Then `S(X | T) ≤ S(X)/2 + bufferConst r` for
 `X = A ∩ Q₀` and `T` the part of `A` in the dilation outside `Q₀`. The constants depend on `R`, `N`
 and `J / Δ` only. -/
-theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀) (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+theorem condEntropy_le (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀) (h : SiteInteraction Λ q R)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
     {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) {r : ℕ} (hr : 1 ≤ r) {Q₀ : IntRect}
@@ -388,7 +396,7 @@ theorem card_rectRegion_le {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (Q : In
 
 /-- The largest entropy of `Ω` on the regions `A ∩ Q`, for the rectangles `Q` of side at most `r` at
 a distance more than `D₀ size(Q)` from the boundary of `A`. -/
-def boxSup (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (A : Finset ↥Λ) (D₀ r : ℕ) : ℝ :=
+def boxSup (Ω : EuclideanSpace ℂ (∀ x, Fin (q x))) (A : Finset ↥Λ) (D₀ r : ℕ) : ℝ :=
   sSup {s | ∃ Q : IntRect, IsSafe Λ A D₀ Q ∧ Q.size ≤ r ∧
     s = ManyBody.regionEntropy Ω (rectRegion A Q)}
 
@@ -546,7 +554,7 @@ theorem regionEntropy_le_of_children {Cpad : ℕ} {Cbuf : ℝ} (hCbuf : 0 ≤ Cb
     simp only [good, Finset.mem_filter, Finset.mem_univ, true_and] at hi
     exact hbuf Q hsafe r hr (ch i) (IntRect.size_child_le _ _ hr)
       (IntRect.child_dilate_subset hr hi.1.2 hi.2.2 hi.1.1 hi.2.1)
-  have key := regionEntropy_biUnion_le_rotations Ω hΩ Xs hdisj col hcol good T
+  have key := SubvolumeLaw.regionEntropy_biUnion_le_rotations Ω hΩ Xs hdisj col hcol good T
     (Cbuf * r) hT hbuf'
   rw [hunion] at key
   -- bounds on the children
@@ -682,10 +690,10 @@ an interaction of range `R` with product terms with constants `J` and `N` on a f
 of the square lattice, and let the entropy of every site be at most `s`. Then the entropy of `Ω` on
 `A ∩ Q` is at most `constant R N J Δ s * size(Q)^(1 + exponent R N J Δ)`, for every region `A` and
 every rectangle `Q` at a distance more than `D₀ size(Q)`, `D₀ > 2R + 10`, from the boundary of `A`.
-Neither the number `q` of states of a site nor the on-site terms enter the constants. -/
+Neither the numbers `q x` of states of the sites nor the on-site terms enter the constants. -/
 theorem regionEntropy_le_constant_mul_rpow (hΔ : 0 < Δ) (hD₀ : 2 * R + 10 < D₀)
-    (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N)
+    (h : SiteInteraction Λ q R)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N)
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {s : ℝ} (hs : 0 ≤ s)
     (hsite : ∀ x, ManyBody.regionEntropy Ω {x} ≤ s) {Q : IntRect} (hsafe : IsSafe Λ A D₀ Q) :
@@ -743,11 +751,10 @@ theorem constant_le (R N : ℕ) {J Δ s : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hs
 /-- **A sub-volume law in the plane, without the local dimension.** For every range `R`, number `N`,
 bound `J > 0` and gap `Δ > 0` there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the following property. Let
 `H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square lattice, with any
-number
-`q` of states of a site, whose terms across a cut have norm at most `J` and are sums of at most `N²`
-products of norm at most `J`, **the on-site terms being arbitrary**. Let `Ω` be its unique ground
-state, with gap `Δ`, and let the entropy of every single site be at most `s`. Then for every
-rectangle `Q` of side `r`
+numbers `q x` of states of the sites, whose terms across a cut have norm at most `J` and are sums of
+at most `N²` products of norm at most `J`, **the on-site terms being arbitrary**. Let `Ω` be its
+unique ground state, with gap `Δ`, and let the entropy of every single site be at most `s`. Then
+for every rectangle `Q` of side `r`
 
 `S(Λ ∩ Q) ≤ C (1 + s) r^(1 + e₀)`.
 
@@ -755,9 +762,9 @@ The trivial bound is `s r²`. Only a global gap is assumed. The number of states
 on-site terms and the size of `Λ` do not enter `C` and `e₀`. -/
 theorem exists_regionEntropy_le_rpow (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ) :
     ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q : ℕ) (h : PlaneInteraction Λ q R),
-        HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+      ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (h : SiteInteraction Λ q R),
+        HasProductTerms (n := q) h.term (fun X ↦ X.1) J N →
+        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (∀ x, Fin (q x))), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
           ∀ s : ℝ, 0 ≤ s → (∀ x, ManyBody.regionEntropy Ω {x} ≤ s) → ∀ Q : IntRect,
             ManyBody.regionEntropy Ω (rectRegion Finset.univ Q) ≤
