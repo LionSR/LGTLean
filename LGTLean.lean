@@ -576,6 +576,7 @@ import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.ChannelMass
+import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
@@ -670,6 +671,7 @@ import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
+import LGTLean.Net.ChargeCost
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnSum

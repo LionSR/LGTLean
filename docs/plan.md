@@ -2847,6 +2847,9 @@ Stage 16, started:
   UniformCutoff}.lean`, `Gauge/LinkTail.lean`, `Examples/FluxTailU1.lean`, `Models/{YangMills,SU2Lattice}/FluxTail.lean`)
 - [x] the least energy of the pure theory is attained on the gauge-invariant states at every coupling
   (`Models/YangMills/{Diamagnetic,InvariantVacuum}.lean`)
+- [x] the energy of a large colour charge, without a cutoff and for every compact gauge group, with constants that depend on the
+  links at the vertex only (`Net/ChargeCost.lean`, `Models/YangMills/ChargeCost.lean`, `LGT.YangMills.charge_cost`; for `SU(2)`
+  `spin_charge_cost_physical`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
 - [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and
