@@ -2890,8 +2890,11 @@ Stage 16, started:
   `Reduction/ProductVacuum/SelectionRule.lean`, the last to be moved to QICLean)
 - [x] a perimeter law for products of phases in the ground state of a weakly perturbed product vacuum with finitely many states at a site, uniform in the
   number of sites (`Reduction/ProductVacuum/{PolymerGas,HardCoreGas,DressedOverlap,DiagonalConjugation,PerimeterLaw}.lean`, to be moved to QICLean)
-- [ ] the Wilson loops of the `ℤ₂` theory in `2+1` dimensions: the perimeter law at weak coupling through the duality, the area law at strong
-  coupling, and the two in one theorem with the gaps
+- [x] the Wilson loops of the `ℤ₂` theory in `2+1` dimensions on the open rectangle: the perimeter law at weak coupling through the duality, the
+  area law at strong coupling, and the two in one theorem with the gaps on the gauge-invariant states
+  (`Examples/Z2Square/WilsonLoops.lean`, `Reduction/ProductVacuum/FlipModel.lean`, the last to be moved to QICLean; note
+  `docs/conjectures/z2_perimeter_law.md`)
+- [ ] the same for `ℤ_N`, on the torus and in infinite volume
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
