@@ -58,7 +58,7 @@ theorem det_exp_of_skewAdjoint {X : Matrix n n ℂ} (hX : star X = -X) :
   let U : unitaryGroup n ℂ := hH.eigenvectorUnitary
   have hU : IsUnit (U : Matrix n n ℂ) := ⟨Unitary.toUnits U, rfl⟩
   have hUinv : (U : Matrix n n ℂ)⁻¹ = star (U : Matrix n n ℂ) :=
-    Matrix.inv_eq_left_inv U.2.1
+    Matrix.inv_eq_left_inv U.property.1
   have hspec : X = (U : Matrix n n ℂ) *
       diagonal (fun i ↦ Complex.I * (hH.eigenvalues i : ℂ)) * (U : Matrix n n ℂ)⁻¹ := by
     have h : H = (U : Matrix n n ℂ) * diagonal (fun i ↦ (hH.eigenvalues i : ℂ)) *
@@ -69,7 +69,7 @@ theorem det_exp_of_skewAdjoint {X : Matrix n n ℂ} (hX : star X = -X) :
     rfl
   have htr : X.trace = ∑ i, Complex.I * (hH.eigenvalues i : ℂ) := by
     conv_lhs => rw [hspec]
-    rw [trace_mul_comm, ← mul_assoc, hUinv, U.2.1, one_mul, trace_diagonal]
+    rw [trace_mul_comm, ← mul_assoc, hUinv, U.property.1, one_mul, trace_diagonal]
   rw [htr, Complex.exp_sum]
   conv_lhs => rw [hspec]
   rw [Matrix.exp_conj _ _ hU, Matrix.exp_diagonal, det_mul_right_comm,
@@ -139,7 +139,7 @@ def entry (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n) : polynomialAlgebra (
   ∑ d, ∑ c, (P a c * Q d b) • ⟨fun g ↦ linkVar o g c d, linkVar_mem o c d⟩
 
 theorem entry_apply (o : E × Bool) (P Q : Matrix n n ℂ) (a b : n)
-    (g : E → specialUnitaryGroup n ℂ) : (entry o P Q a b).1 g = (P * linkVar o g * Q) a b := by
+    (g : E → specialUnitaryGroup n ℂ) : (entry o P Q a b).val g = (P * linkVar o g * Q) a b := by
   simp only [entry, Matrix.mul_apply, Finset.sum_mul, AddSubmonoidClass.coe_finsetSum,
     Finset.sum_apply, SetLike.val_smul, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -179,7 +179,7 @@ theorem unique (h : IsLinkDerivation e Z d) (h' : IsLinkDerivation e Z d') : d =
 
 theorem add (h : IsLinkDerivation e Z d) (h' : IsLinkDerivation e Z' d') :
     IsLinkDerivation e (Z + Z') (d + d') := fun o a b ↦ by
-  rw [Derivation.add_apply, h, h']
+  rw [add_apply, h, h']
   split_ifs
   · refine Subtype.ext (funext fun g ↦ ?_)
     simp only [Subalgebra.coe_add, Pi.add_apply, entry_apply, side]
@@ -188,7 +188,7 @@ theorem add (h : IsLinkDerivation e Z d) (h' : IsLinkDerivation e Z' d') :
 
 theorem smul (h : IsLinkDerivation e Z d) (c : ℂ) : IsLinkDerivation e (c • Z) (c • d) :=
   fun o a b ↦ by
-    rw [Derivation.smul_apply, h]
+    rw [smul_apply, h]
     split_ifs
     · refine Subtype.ext (funext fun g ↦ ?_)
       simp only [Subalgebra.coe_add, Pi.add_apply, entry_apply, side, SetLike.val_smul,
@@ -198,7 +198,7 @@ theorem smul (h : IsLinkDerivation e Z d) (c : ℂ) : IsLinkDerivation e (c • 
 
 theorem zero : IsLinkDerivation e (0 : Matrix n n ℂ × Matrix n n ℂ) 0 := fun o a b ↦ by
   have : ∀ s, side (0 : Matrix n n ℂ × Matrix n n ℂ) s = 0 := fun s ↦ by cases s <;> simp [side]
-  rw [Derivation.zero_apply, this]
+  rw [zero_apply, this]
   split_ifs
   · exact Subtype.ext (funext fun g ↦ by simp [entry_apply])
   · rfl
@@ -311,7 +311,7 @@ theorem hasDerivAt_linkVar (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : Is
 /-- The derivative of a polynomial along `linkCurve` is a polynomial. -/
 theorem exists_hasDerivAt (e : E) {X Y : Matrix n n ℂ} (hX : IsSu X) (hY : IsSu Y)
     (p : polynomialAlgebra (suRep n) E) : ∃ q : polynomialAlgebra (suRep n) E,
-      ∀ g, HasDerivAt (fun t ↦ p.1 (linkCurve e hX hY t g)) (q.1 g) 0 := by
+      ∀ g, HasDerivAt (fun t ↦ p.val (linkCurve e hX hY t g)) (q.val g) 0 := by
   have hp : p ∈ Algebra.adjoin ℂ {p : polynomialAlgebra (suRep n) E |
       ∃ (o : E × Bool) (a b : n), p = entry o 1 1 a b} := by
     rw [adjoin_entry]
@@ -345,7 +345,7 @@ theorem exists_isLinkDerivation_of_isSu (e : E) {X Y : Matrix n n ℂ} (hX : IsS
   classical
   choose d hd using exists_hasDerivAt e hX hY
   have huniq : ∀ (p q : polynomialAlgebra (suRep n) E),
-      (∀ g, HasDerivAt (fun t ↦ p.1 (linkCurve e hX hY t g)) (q.1 g) 0) → d p = q := fun p q h ↦
+      (∀ g, HasDerivAt (fun t ↦ p.val (linkCurve e hX hY t g)) (q.val g) 0) → d p = q := fun p q h ↦
     Subtype.ext (funext fun g ↦ (hd p g).unique (h g))
   refine ⟨Derivation.mk'
     { toFun := d
@@ -355,7 +355,8 @@ theorem exists_isLinkDerivation_of_isSu (e : E) {X Y : Matrix n n ℂ} (hX : IsS
   · have := (hd p g).mul (hd p' g)
     rw [linkCurve_zero] at this
     refine this.congr_deriv ?_
-    change (d p).1 g * p'.1 g + p.1 g * (d p').1 g = p.1 g * (d p').1 g + p'.1 g * (d p).1 g
+    change (d p).val g * p'.val g + p.val g * (d p').val g =
+      p.val g * (d p').val g + p'.val g * (d p).val g
     ring
   · simp only [entry_apply, one_mul, mul_one]
     convert hasDerivAt_linkVar e hX hY o g a b using 1
@@ -496,7 +497,7 @@ variable {V : Type*} (Λ : Lattice V E)
 theorem translate_one {G : Type*} [Group G] (D : G →* Matrix n n ℂ) :
     translate D Λ 1 = AlgHom.id ℂ (polynomialAlgebra D E) := by
   refine AlgHom.ext fun p ↦ Subtype.ext (funext fun g ↦ ?_)
-  exact congrArg p.1 (funext fun e ↦ by simp [gaugeAct])
+  exact congrArg p.val (funext fun e ↦ by simp [gaugeAct])
 
 /-- The gauge transformations of the wave functions. -/
 def gaugeUnit (k : V → specialUnitaryGroup n ℂ) :
@@ -517,7 +518,7 @@ theorem translate_entry (k : V → specialUnitaryGroup n ℂ) (o : E × Bool) (P
       entry o (P * suRep n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹)
         (suRep n (k (if o.2 then Λ.dst o.1 else Λ.src o.1)) * Q) a b := by
   refine Subtype.ext (funext fun g ↦ ?_)
-  change (entry o P Q a b).1 _ = _
+  change (entry o P Q a b).val _ = _
   rw [entry_apply, entry_apply]
   have : linkVar o (gaugeAct (Λ := Λ) k⁻¹ g) =
       suRep n (k (if o.2 then Λ.src o.1 else Λ.dst o.1))⁻¹ * linkVar o g *

@@ -447,15 +447,15 @@ through the steps of a path
 (\texttt{LGTLean/Gauge/PathSteps.lean}). The rule for strings in any
 direction is \texttt{LGT.FermionElimination.LinkOrder.crossings\_xiLinks\_eq\_countP}
 and \texttt{listCrossings\_xiLinks\_eq\_countP\_corners}, with the closed
-forms \texttt{globalConj\_string\_of\_reverse\_order},
-\texttt{globalConj\_reversedString\_of\_reverse\_order} and
+forms \texttt{globalConj\_string\_of\_order},
+\texttt{globalConj\_reversedString\_of\_order} and
 \texttt{globalConj\_hopping\_of\_injective}. The bulk closed forms for strings to the left and
 down are \texttt{LGT.FermionElimination.Setup.globalConj\_leftMeson} and
 \texttt{globalConj\_downMeson} in
 \texttt{LGTLean/Reduction/FermionElimination/LeftDownTerms.lean}, with the sign factors
 \texttt{LGT.FermionElimination.xiMeson} and \texttt{xiVertMeson} of the reversed strings
-(\texttt{LGT.FermionElimination.LinkOrder.prod\_xiLinks\_horString},
-\texttt{prod\_xiLinks\_vertString} in \texttt{GlobalTerms.lean}).
+(\texttt{LGT.FermionElimination.LinkOrder.IsHorString.prod\_xiLinks},
+\texttt{IsVertString.prod\_xiLinks} in \texttt{GlobalTerms.lean}).
 The realization in a gauge system is \texttt{LGT.GaugeSystem.eliminationSetup}, with the
 transformed Hamiltonian \texttt{LGT.GaugeSystem.globalConj\_fermionicHamiltonian}, in
 \texttt{LGTLean/Reduction/FermionElimination/AuxiliaryModes.lean}; its instance for the abelian
@@ -616,15 +616,12 @@ laws \texttt{LGT.GaugeSystem.z2Extension\_gauss3\_openBulk\_iff},
 \texttt{z2Extension\_gauss3\_openBottomRight\_iff}, \texttt{z2Extension\_gauss3\_openTopLeft\_iff}
 and \texttt{z2Extension\_gauss3\_openTopRight\_iff}; the links at a vertex of the open rectangle
 are in \texttt{LGTLean/Gauge/Lattices/OpenRectangleLinks.lean}. The strings of any length on the
-torus are in \texttt{LGTLean/Reduction/FermionElimination/TorusWrappingMesons.lean}:
-\texttt{LGT.FermionElimination.torusOrder\_crossings\_hor},
-\texttt{torusOrder\_crossings\_vert},
+torus are in \texttt{LGTLean/Reduction/FermionElimination/TorusMesons.lean}:
+\texttt{LGT.FermionElimination.crossings\_of\_count},
+\texttt{crossings\_reversed\_of\_count},
 \texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapMeson},
 \texttt{globalConj\_torusWrapVertMeson}, \texttt{globalConj\_torusWilsonLoop\_hor} and
-\texttt{globalConj\_torusWilsonLoop\_vert}; those to the left and down in
-\texttt{LGTLean/Reduction/FermionElimination/TorusWrappingLeftDown.lean}:
-\texttt{LGT.FermionElimination.torusOrder\_crossings\_left},
-\texttt{torusOrder\_crossings\_down},
+\texttt{globalConj\_torusWilsonLoop\_vert}; those to the left and down are
 \texttt{LGT.FermionElimination.Setup.globalConj\_torusWrapLeftMeson},
 \texttt{globalConj\_torusWrapDownMeson}, \texttt{globalConj\_torusWilsonLoop\_left} and
 \texttt{globalConj\_torusWilsonLoop\_down}. The gauge transformations of $G$ are in

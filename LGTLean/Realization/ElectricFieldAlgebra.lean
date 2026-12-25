@@ -52,7 +52,7 @@ structure ElectricFields (F 𝓐 : Type*) [Ring 𝓐] [Algebra ℂ 𝓐] where
   /-- The gauge transformations of the operators. -/
   act : (V → G) → 𝓐 →ₐ[ℂ] 𝓐
   act_link : ∀ k (p p' : polynomialAlgebra D E),
-    (∀ g, p'.1 g = p.1 (gaugeAct (Λ := Λ) k⁻¹ g)) → act k (link p) = link p'
+    (∀ g, p'.val g = p.val (gaugeAct (Λ := Λ) k⁻¹ g)) → act k (link p) = link p'
   act_el : ∀ k f a b, act k (el f a b) =
     ∑ x, ∑ y, (D (k (loc f))⁻¹ a x * D (k (loc f)) y b) • el f x y
   el_link : ∀ f a b p, ∃ p', el f a b * link p = link p * el f a b + link p'

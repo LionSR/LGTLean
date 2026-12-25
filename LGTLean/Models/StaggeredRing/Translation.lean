@@ -130,7 +130,10 @@ background charges `s`. -/
 theorem isTranslation_fluxMatter :
     IsTranslation (FluxMatter.system χ u hc (Ring.ring N) s)
       (tensorTranslation 𝕜 (Bool →₀ 𝕜) (F →₀ 𝕜) N).toAlgHom :=
-  isTranslation_tensorTranslation _ _ (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
+  have hψ (z z' : ℤ) : (matter c z).ψ = (matter c z').ψ := rfl
+  have hψdag (z z' : ℤ) : (matter c z).ψdag = (matter c z').ψdag := rfl
+  isTranslation_tensorTranslation _ _ (fun _ ↦ hψ _ _) (fun _ ↦ hψdag _ _) (fun _ ↦ rfl)
+    fun _ ↦ rfl
 
 /-- **The shift symmetry of the lattice Schwinger model on the ring**: for hard-core fermions
 with the parity as Jordan–Wigner string, the flux of an abelian group on the links, an electric

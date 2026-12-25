@@ -28,7 +28,7 @@ energies of the gauge-invariant eigenvectors from the Gauss law:
 The gauge group, its representation, the lattice and the states of the links are arbitrary. The
 file is used for `SU(2)` in the representation basis
 (`LGTLean/Models/SU2Lattice/VacuumDressing.lean`) and for `SU(N)` on the representative functions
-(`LGTLean/Models/YangMills/VacuumDressing.lean`).
+(`LGTLean/Models/YangMills/CutoffHamiltonian.lean`).
 
 Source: the strong-coupling picture of arXiv:1503.02312v2, lines 1075–1157; the statements with a
 perturbation are ours.

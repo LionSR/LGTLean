@@ -271,9 +271,7 @@ theorem col_eq_sum (Q : Matrix (Fin 3) (Fin 3) ℂ) (β : Fin 3) :
 theorem leftRight_linkVacuum (g h : G) :
     ((normCoupling D hD).gaugeLink.leftRight (g, h) :
       Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) linkVacuum = linkVacuum := by
-  simp only [GaugeLink.leftRight_apply, Units.val_mul]
-  change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-  rw [linkVacuum, RepBasis.linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
+  rw [linkVacuum, RepBasis.linkVacuum, RepBasis.Coupling.gaugeLink_leftRight_single]
   simp [irrep_apply, rep_zero]
 
 /-- **A gauge transformation on the product state** acts by `D¹(k x)` on the charge at `x` and

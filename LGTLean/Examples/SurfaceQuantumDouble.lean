@@ -48,7 +48,7 @@ set_option maxRecDepth 100000 in
 theorem card_surfaceTuples_two :
     Nat.card {x : Fin 2 → DihedralGroup 3 × DihedralGroup 3 // surfaceRelator x = 1} = 486 := by
   rw [Nat.card_eq_fintype_card]
-  decide
+  decide +kernel
 
 /-- **There are `486` homomorphisms from the fundamental group of the surface of genus two to
 `D₃`.** -/
@@ -57,11 +57,16 @@ theorem card_hom_surfaceGroup_two : Nat.card (SurfaceGroup 2 →* DihedralGroup 
 
 set_option maxRecDepth 100000 in
 /-- **`D₃` has `116` quadruples with `⁅a₁, b₁⁆ ⁅a₂, b₂⁆ = 1` up to simultaneous conjugation**, the
-homomorphisms from the fundamental group of the surface of genus two to `D₃` up to conjugation.
-The evaluation is done by the kernel. -/
+homomorphisms from the fundamental group of the surface of genus two to `D₃` up to conjugation: by
+Burnside's lemma (`LGT.QuantumDouble.card_surfaceRepClass_mul_card`), six times their number is
+the number `696 = 486 + 3 · 16 + 2 · 81` of pairs of an element and a quadruple it commutes with,
+which is evaluated by the kernel. -/
 theorem card_surfaceRepClass_two : Nat.card (SurfaceRepClass (DihedralGroup 3) 2) = 116 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
+  have h : ∑ k : DihedralGroup 3, Fintype.card {x : Fin 2 → DihedralGroup 3 × DihedralGroup 3 //
+      surfaceRelator x = 1 ∧ conjTuple k x = x} = 116 * Fintype.card (DihedralGroup 3) := by
+    decide +kernel
+  exact Nat.eq_of_mul_eq_mul_right Fintype.card_pos
+    ((card_surfaceRepClass_mul_card (DihedralGroup 3) 2).trans h)
 
 variable (𝕜 : Type*) [CommRing 𝕜] [Nontrivial 𝕜]
 

@@ -165,10 +165,10 @@ theorem exists_eigenvalue_eq_and_le_of_finiteFlux {z : G} (hz : D z = -1) {g2 : 
     (hg : 0 ≤ g2) {x y : V} (φ : V → ℤ) (hφ : ∀ e, |φ (Λ.src e) - φ (Λ.dst e)| ≤ 1)
     {Ψ : LGT.RepBasis.finiteFlux (fun k : ℕ ↦ Fin (k + 1)) E (fun _ : V ↦ SU2Fermion.Site) 0}
     (hΨ : ∀ v g, GaugeSystem.tensorGauge Λ (fun _ ↦ (normCoupling D hD).gaugeLink)
-      (fun _ ↦ FermionFock.matter D) (Pi.mulSingle v g) Ψ.1 = Ψ.1)
-    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity Ψ.1 = -Ψ.1)
+      (fun _ ↦ FermionFock.matter D) (Pi.mulSingle v g) Ψ.val = Ψ.val)
+    (hx : (RepBasis.system D (normCoupling D hD) Λ).matterEmb x FermionFock.parity Ψ.val = -Ψ.val)
     (hv : ∀ v, v ≠ x → v ≠ y →
-      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity Ψ.1 = Ψ.1)
+      (RepBasis.system D (normCoupling D hD) Λ).matterEmb v FermionFock.parity Ψ.val = Ψ.val)
     {a : ℂ} (ha : Module.End.HasEigenvector
       (LGT.RepBasis.electricFiniteFlux (normCoupling D hD) Λ (fun _ ↦ FermionFock.matter D)
         (casimir_zero g2)) a Ψ) :

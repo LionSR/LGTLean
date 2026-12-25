@@ -150,6 +150,34 @@ theorem annihilationLeg_tensorBasis {j x : V} (p : Λ.Path j x) (occ : V → Boo
   rw [annihilationLeg, mul_apply_eq_comp, annihilate_tensorBasis, map_smul,
     wilsonLine_tensorBasis]
 
+omit [DecidableEq E] in
+/-- A product of operators which put the vertices `x i`, if they are in the state `!t`, into the
+state `t` and shift the fluxes by `f i`. -/
+private theorem list_prod_tensorBasis {ι : Type*} (t : Bool) (x : ι → V) (f : ι → E → F)
+    (W : ι → Module.End 𝕜 (StateSpace 𝕜 F V E))
+    (hW : ∀ i occ l, occ (x i) = !t →
+      W i (tensorBasis 𝕜 occ l) = tensorBasis 𝕜 (Function.update occ (x i) t) fun e ↦ l e + f i e)
+    (L : List ι) (hnd : (L.map x).Nodup) (occ : V → Bool) (hocc : ∀ i ∈ L, occ (x i) = !t)
+    (l : E → F) :
+    (L.map W).prod (tensorBasis 𝕜 occ l) =
+      tensorBasis 𝕜 (fun v ↦ if v ∈ L.map x then t else occ v)
+        fun e ↦ l e + (L.map fun i ↦ f i e).sum := by
+  induction L with
+  | nil => simp
+  | cons i L ih =>
+    rw [List.map_cons, List.nodup_cons] at hnd
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
+      ih hnd.2 fun i' h ↦ hocc i' (List.mem_cons_of_mem _ h),
+      hW _ _ _ (by rw [ite_eq_right hnd.1, hocc i List.mem_cons_self])]
+    congr 1
+    · funext v
+      by_cases hv : v = x i
+      · subst hv
+        simp
+      · simp [hv]
+    · funext e
+      rw [List.map_cons, List.sum_cons, add_assoc, add_comm (List.sum _)]
+
 /-- **The action of a creation junction**: on a state empty at the distinct starts `x_i` of its
 paths, it creates a particle at every `x_i` and raises the fluxes by `u` times the sum of the
 flows of the paths. -/
@@ -159,26 +187,11 @@ theorem creationJunction_tensorBasis {j : V} (legs : List (Σ x : V, Λ.Path x j
     creationJunction χ u hc Λ s legs (tensorBasis 𝕜 occ l) =
       tensorBasis 𝕜 (fun v ↦ if v ∈ legs.map Sigma.fst then true else occ v)
         (fun e ↦ l e + (legs.map fun q ↦ q.2.flow e).sum • u) := by
-  induction legs with
-  | nil => simp [creationJunction]
-  | cons q legs ih =>
-    rw [List.map_cons, List.nodup_cons] at hnd
-    rw [creationJunction, List.map_cons, List.prod_cons, mul_apply_eq_comp]
-    erw [ih hnd.2 fun q' h ↦ hocc q' (List.mem_cons_of_mem _ h)]
-    have hq : (if q.1 ∈ legs.map Sigma.fst then true else occ q.1) = false := by
-      simp [hnd.1, hocc q List.mem_cons_self]
-    rw [creationLeg_tensorBasis]
-    simp only [hq, Bool.false_eq_true, ↓reduceIte, one_smul]
-    congr 1
-    · funext v
-      by_cases hv : v = q.1
-      · subst hv
-        simp
-      · have hmem : v ∈ (q :: legs).map Sigma.fst ↔ v ∈ legs.map Sigma.fst := by simp [hv]
-        simp only [hmem, Function.update_of_ne hv]
-    · funext e
-      simp only [List.map_cons, List.sum_cons, add_smul]
-      abel
+  have h := list_prod_tensorBasis (𝕜 := 𝕜) true Sigma.fst
+    (fun (q : Σ x, Λ.Path x j) e ↦ q.2.flow e • u) (fun q ↦ creationLeg χ u hc Λ s q.2)
+    (fun q occ l h ↦ by
+      rw [creationLeg_tensorBasis χ u hc Λ s q.2, h]; exact one_smul _ _) legs hnd occ hocc l
+  simpa only [creationJunction, List.sum_smul, List.map_map, Function.comp_def] using h
 
 /-- **The action of an annihilation junction**: on a state occupied at the distinct ends `x_i`
 of its paths, it removes the particle at every `x_i` and raises the fluxes by `u` times the sum
@@ -189,26 +202,11 @@ theorem annihilationJunction_tensorBasis {j : V} (legs : List (Σ x : V, Λ.Path
     annihilationJunction χ u hc Λ s legs (tensorBasis 𝕜 occ l) =
       tensorBasis 𝕜 (fun v ↦ if v ∈ legs.map Sigma.fst then false else occ v)
         (fun e ↦ l e + (legs.map fun q ↦ q.2.flow e).sum • u) := by
-  induction legs with
-  | nil => simp [annihilationJunction]
-  | cons q legs ih =>
-    rw [List.map_cons, List.nodup_cons] at hnd
-    rw [annihilationJunction, List.map_cons, List.prod_cons, mul_apply_eq_comp]
-    erw [ih hnd.2 fun q' h ↦ hocc q' (List.mem_cons_of_mem _ h)]
-    have hq : (if q.1 ∈ legs.map Sigma.fst then false else occ q.1) = true := by
-      simp [hnd.1, hocc q List.mem_cons_self]
-    rw [annihilationLeg_tensorBasis]
-    simp only [hq, ↓reduceIte, one_smul]
-    congr 1
-    · funext v
-      by_cases hv : v = q.1
-      · subst hv
-        simp
-      · have hmem : v ∈ (q :: legs).map Sigma.fst ↔ v ∈ legs.map Sigma.fst := by simp [hv]
-        simp only [hmem, Function.update_of_ne hv]
-    · funext e
-      simp only [List.map_cons, List.sum_cons, add_smul]
-      abel
+  have h := list_prod_tensorBasis (𝕜 := 𝕜) false Sigma.fst
+    (fun (q : Σ x, Λ.Path j x) e ↦ q.2.flow e • u) (fun q ↦ annihilationLeg χ u hc Λ s q.2)
+    (fun q occ l h ↦ by
+      rw [annihilationLeg_tensorBasis χ u hc Λ s q.2, h]; exact one_smul _ _) legs hnd occ hocc l
+  simpa only [annihilationJunction, List.sum_smul, List.map_map, Function.comp_def] using h
 
 variable [Fintype E]
 
@@ -227,6 +225,16 @@ theorem gaussDefect_add_flow [DecidableEq E] {x y : V} (p : Λ.Path x y) (occ oc
   simp only [chargeOf, sub_smul]
   abel
 
+omit [DecidableEq E] [Fintype E] in
+/-- The change of the occupations when the vertex `x` changes to the state `t`. -/
+theorem occ_update_sub {x : V} {occ : V → Bool} {t : Bool} (h : occ x = !t) (v : V) :
+    ((if Function.update occ x t v then 1 else 0 : ℤ) - if occ v then 1 else 0) =
+      if x = v then (if t then 1 else -1) else 0 := by
+  by_cases hv : x = v
+  · subst hv
+    cases t <;> simp [h]
+  · simp [hv, Ne.symm hv]
+
 /-- **A creation leg ending at `j` shifts the Gauss defect at `j` by `u`.** -/
 theorem isMonomialShift_creationLeg {x j : V} (p : Λ.Path x j) :
     IsMonomialShift (gaussDefects u Λ s) (Pi.single j u)
@@ -234,22 +242,11 @@ theorem isMonomialShift_creationLeg {x j : V} (p : Λ.Path x j) :
   IsMonomialShift.of_apply (fun q ↦ (Function.update q.1 x true, fun e ↦ q.2 e + p.flow e • u))
     (fun q ↦ if q.1 x then 0 else 1) (fun q ↦ creationLeg_tensorBasis χ u hc Λ s p q.1 q.2)
     fun q hq ↦ funext fun v ↦ by
-      have hx : q.1 x = false := by
+      have hx : q.1 x = !true := by
         by_contra h
-        simp [h] at hq
-      simp only [gaussDefects, Pi.add_apply]
-      rw [gaussDefect_add_flow]
-      congr 1
-      by_cases hvx : v = x
-      · subst hvx
-        by_cases hvj : v = j
-        · subst hvj
-          simp [hx]
-        · simp [hx, hvj, Ne.symm hvj]
-      · by_cases hvj : v = j
-        · subst hvj
-          simp [Function.update_of_ne hvx, Ne.symm hvx]
-        · simp [Function.update_of_ne hvx, Ne.symm hvx, hvj, Ne.symm hvj]
+        exact hq (ite_eq_left (by simpa using h))
+      rw [gaussDefects, gaussDefect_add_flow, occ_update_sub hx]
+      simp [Pi.single_apply, eq_comm, gaussDefects]
 
 /-- **An annihilation leg starting at `j` shifts the Gauss defect at `j` by `-u`.** -/
 theorem isMonomialShift_annihilationLeg {j x : V} (p : Λ.Path j x) :
@@ -258,22 +255,12 @@ theorem isMonomialShift_annihilationLeg {j x : V} (p : Λ.Path j x) :
   IsMonomialShift.of_apply (fun q ↦ (Function.update q.1 x false, fun e ↦ q.2 e + p.flow e • u))
     (fun q ↦ if q.1 x then 1 else 0) (fun q ↦ annihilationLeg_tensorBasis χ u hc Λ s p q.1 q.2)
     fun q hq ↦ funext fun v ↦ by
-      have hx : q.1 x = true := by
+      have hx : q.1 x = !false := by
         by_contra h
-        simp [h] at hq
-      simp only [gaussDefects, Pi.add_apply]
-      rw [gaussDefect_add_flow]
-      congr 1
-      by_cases hvx : v = x
-      · subst hvx
-        by_cases hvj : v = j
-        · subst hvj
-          simp [hx]
-        · simp [hx, hvj, Ne.symm hvj]
-      · by_cases hvj : v = j
-        · subst hvj
-          simp [Function.update_of_ne hvx, Ne.symm hvx]
-        · simp [Function.update_of_ne hvx, Ne.symm hvx, hvj, Ne.symm hvj]
+        exact hq (ite_eq_right h)
+      rw [gaussDefects, gaussDefect_add_flow, occ_update_sub hx]
+      simp only [Pi.add_apply, Pi.single_apply, gaussDefects, eq_comm (a := v) (b := j)]
+      split_ifs <;> simp_all
 
 /-- **A creation junction of `m` paths with `m • u = 0` keeps the Gauss defects**: for `ℤ_N`
 fluxes and `N` paths it commutes with every gauge transformation. -/
@@ -346,24 +333,10 @@ theorem isMonomialShift_particleNumber_hopping {x y : V} (hxy : x ≠ y) (p : Λ
   IsMonomialShift.of_apply (fun q ↦ (hopCfg x y q.1, fun e ↦ q.2 e + p.flow e • u))
     (fun q ↦ hopAmp 𝕜 x y q.1) (fun q ↦ hopping_tensorBasis χ u hc Λ s hxy p q.1 q.2)
     fun q hq ↦ by
-      have hoy : q.1 y = true := by
-        by_contra h
-        simp [hopAmp, h] at hq
-      have hox : q.1 x = false := by
-        by_contra h
-        simp [hopAmp, h] at hq
-      have h : ∀ v, (if hopCfg x y q.1 v then 1 else 0 : ℤ) =
-          (if q.1 v then 1 else 0) + ((if v = x then 1 else 0) - if v = y then 1 else 0) := by
-        intro v
-        by_cases hvx : v = x
-        · subst hvx
-          simp [hopCfg, hxy, hox]
-        · by_cases hvy : v = y
-          · subst hvy
-            simp [hopCfg, hvx, hoy]
-          · simp [hopCfg, hvx, hvy]
-      simp only [particleNumber, h, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, sub_self, add_zero]
+      obtain ⟨hx, hy⟩ := occ_of_hopAmp_ne_zero hq
+      rw [add_zero, particleNumber, particleNumber, ← sub_eq_zero, ← Finset.sum_sub_distrib,
+        Finset.sum_congr rfl fun v _ ↦ hopCfg_sub hxy hx hy v]
+      simp
 
 /-- Wilson loops and strings `ψ†_x U(p) ψ_y` keep the particle number. -/
 theorem isMonomialShift_particleNumber_of_mem_loopStringSet
@@ -476,6 +449,14 @@ section Combinatorics
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype E] (Λ : Lattice V E)
 
+omit [DecidableEq V] in
+/-- The occupations of a vertex before and after a change of the charge by `z`. -/
+private theorem occ_of_sub_eq {o o' : Bool} {z : ℤ}
+    (h : ((if o' then 1 else 0 : ℤ) - if o then 1 else 0) = z) :
+    z = 1 ∧ o = false ∧ o' = true ∨ z = 0 ∧ o' = o ∨ z = -1 ∧ o = true ∧ o' = false := by
+  revert h
+  cases o <;> cases o' <;> simp <;> omega
+
 omit [DecidableEq V] [DecidableEq E] [Fintype E] in
 /-- A list of vertices, each carrying an element of a nonempty type, lifts to a list of pairs. -/
 theorem exists_list_sigma {P : V → Type*} (L : List V) (h : ∀ w ∈ L, Nonempty (P w)) :
@@ -487,68 +468,64 @@ theorem exists_list_sigma {P : V → Type*} (L : List V) (h : ∀ w ∈ L, Nonem
     obtain ⟨p⟩ := h w List.mem_cons_self
     exact ⟨⟨w, p⟩ :: legs, by rw [List.map_cons, hlegs]⟩
 
-/-- The divergence of the sum of the flows of paths from distinct vertices `x_i` to `j`. -/
-theorem divergence_sum_flow_to {j : V} (legs : List (Σ x : V, Λ.Path x j))
-    (hnd : (legs.map Sigma.fst).Nodup) (w : V) :
-    Λ.divergence (fun e ↦ (legs.map fun q ↦ q.2.flow e).sum) w =
-      (if w ∈ legs.map Sigma.fst then 1 else 0) - legs.length * if j = w then 1 else 0 := by
+omit [DecidableEq E] in
+/-- The divergence of a sum of fluxes, each of divergence `σ (δ_{x_i} - δ_j)` with distinct
+`x_i`. -/
+private theorem divergence_list_sum {P : V → Type*} (f : (Σ x, P x) → E → ℤ) (σ : ℤ) {j : V}
+    (hf : ∀ q w, Λ.divergence (f q) w =
+      σ * ((if q.1 = w then 1 else 0) - if j = w then 1 else 0))
+    (legs : List (Σ x, P x)) (hnd : (legs.map Sigma.fst).Nodup) (w : V) :
+    Λ.divergence (fun e ↦ (legs.map fun q ↦ f q e).sum) w =
+      σ * ((if w ∈ legs.map Sigma.fst then 1 else 0) - legs.length * if j = w then 1 else 0) := by
   induction legs with
   | nil => simp [Lattice.divergence]
   | cons q legs ih =>
     rw [List.map_cons, List.nodup_cons] at hnd
-    have h : (fun e ↦ ((q :: legs).map fun q ↦ q.2.flow e).sum) =
-        q.2.flow + fun e ↦ (legs.map fun q ↦ q.2.flow e).sum := funext fun e ↦ by simp
-    rw [h, Lattice.divergence_add, q.2.divergence_flow, ih hnd.2]
-    simp only [List.map_cons, List.mem_cons, List.length_cons]
-    by_cases hw : w = q.1
+    simp only [List.map_cons, List.sum_cons]
+    refine (Λ.divergence_add (f q) _ w).trans ?_
+    rw [hf, ih hnd.2]
+    by_cases hw : q.1 = w
     · subst hw
-      simp only [hnd.1, true_or, ↓reduceIte]
+      simp only [hnd.1, List.mem_cons, true_or, ite_true, ite_false, List.length_cons]
       push_cast
       ring
-    · simp only [Ne.symm hw, hw, false_or, ↓reduceIte]
+    · simp only [hw, Ne.symm hw, List.mem_cons, false_or, ite_false, List.length_cons]
       push_cast
       ring
+
+/-- The divergence of the sum of the flows of paths from distinct vertices `x_i` to `j`. -/
+theorem divergence_sum_flow_to {j : V} (legs : List (Σ x : V, Λ.Path x j))
+    (hnd : (legs.map Sigma.fst).Nodup) (w : V) :
+    Λ.divergence (fun e ↦ (legs.map fun q ↦ q.2.flow e).sum) w =
+      (if w ∈ legs.map Sigma.fst then 1 else 0) - legs.length * if j = w then 1 else 0 :=
+  (divergence_list_sum Λ (P := fun x ↦ Λ.Path x j) (fun q ↦ q.2.flow) 1
+    (fun q w ↦ by rw [q.2.divergence_flow, one_mul]) legs hnd w).trans (one_mul _)
 
 /-- The divergence of the sum of the flows of paths from `j` to distinct vertices `x_i`. -/
 theorem divergence_sum_flow_from {j : V} (legs : List (Σ x : V, Λ.Path j x))
     (hnd : (legs.map Sigma.fst).Nodup) (w : V) :
     Λ.divergence (fun e ↦ (legs.map fun q ↦ q.2.flow e).sum) w =
-      legs.length * (if j = w then 1 else 0) - if w ∈ legs.map Sigma.fst then 1 else 0 := by
-  induction legs with
-  | nil => simp [Lattice.divergence]
-  | cons q legs ih =>
-    rw [List.map_cons, List.nodup_cons] at hnd
-    have h : (fun e ↦ ((q :: legs).map fun q ↦ q.2.flow e).sum) =
-        q.2.flow + fun e ↦ (legs.map fun q ↦ q.2.flow e).sum := funext fun e ↦ by simp
-    rw [h, Lattice.divergence_add, q.2.divergence_flow, ih hnd.2]
-    simp only [List.map_cons, List.mem_cons, List.length_cons]
-    by_cases hw : w = q.1
-    · subst hw
-      simp only [hnd.1, true_or, ↓reduceIte]
-      push_cast
-      ring
-    · simp only [Ne.symm hw, hw, false_or, ↓reduceIte]
-      push_cast
-      ring
+      legs.length * (if j = w then 1 else 0) - if w ∈ legs.map Sigma.fst then 1 else 0 :=
+  (divergence_list_sum Λ (P := fun x ↦ Λ.Path j x) (fun q ↦ q.2.flow) (-1)
+    (fun q w ↦ by rw [q.2.divergence_flow]; ring) legs hnd w).trans (by ring)
 
 omit [DecidableEq E] in
 /-- **A charge modulo `N` is neutralized by a string or a junction.** Let `a : V → {-1, 0, 1}` be
 a change of the charges with `a ≡ div u` modulo `N` for a `ℤ_N` flux `u`, and `a v ≠ 0`. Then
-there is a path from a vertex where `a = 1` to one where `a = -1`, or `N` vertices with `a = 1`
-joined by paths to a common vertex, or `N` vertices with `a = -1` reached by paths from a common
-vertex: on the component of `v` the charges sum to zero modulo `N`. -/
+there is a path from a vertex where `a = 1` to one where `a = -1`, or `N` distinct vertices with
+`a = 1` joined by paths to a common vertex, or `N` distinct vertices with `a = -1` reached by paths
+from a common vertex: on the component of `v` the charges sum to zero modulo `N`. -/
 theorem exists_string_or_junction [Finite V] {N : ℕ} [NeZero N] (a : V → ℤ) (u : E → ZMod N)
     (ha : ∀ v, Λ.divergence u v = (a v : ZMod N)) (h1 : ∀ v, a v = 1 ∨ a v = 0 ∨ a v = -1)
     {v : V} (hv : a v ≠ 0) :
     (∃ x y, a x = 1 ∧ a y = -1 ∧ Nonempty (Λ.Path x y)) ∨
-      (∃ (j : V) (t : Finset V), t.card = N ∧ ∀ w ∈ t, a w = 1 ∧ Nonempty (Λ.Path w j)) ∨
-      (∃ (j : V) (t : Finset V), t.card = N ∧ ∀ w ∈ t, a w = -1 ∧ Nonempty (Λ.Path j w)) := by
+      (∃ (j : V) (legs : List (Σ x, Λ.Path x j)), legs.length = N ∧
+        (legs.map Sigma.fst).Nodup ∧ ∀ x ∈ legs.map Sigma.fst, a x = 1) ∨
+      (∃ (j : V) (legs : List (Σ x, Λ.Path j x)), legs.length = N ∧
+        (legs.map Sigma.fst).Nodup ∧ ∀ x ∈ legs.map Sigma.fst, a x = -1) := by
   classical
   have := Fintype.ofFinite V
   set C := Finset.univ.filter fun w ↦ Nonempty (Λ.Path v w)
-  have hsum : ∑ w ∈ C, ((a w : ℤ) : ZMod N) = 0 := by
-    rw [← Λ.sum_divergence_reachable u v]
-    exact Finset.sum_congr rfl fun w _ ↦ (ha w).symm
   by_cases hp : ∃ w ∈ C, a w = -a v
   · obtain ⟨w, hwC, hw⟩ := hp
     obtain ⟨p⟩ := (Finset.mem_filter.mp hwC).2
@@ -560,48 +537,39 @@ theorem exists_string_or_junction [Finite V] {N : ℕ} [NeZero N] (a : V → ℤ
   set P := C.filter fun w ↦ a w = a v
   have hvP : v ∈ P :=
     Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨.nil v⟩⟩, rfl⟩
-  have hsumP : ∑ w ∈ C, ((a w : ℤ) : ZMod N) = (P.card : ZMod N) * (a v : ZMod N) := by
-    rw [← Finset.sum_filter_add_sum_filter_not C fun w ↦ a w = a v]
-    have h0 : ∑ w ∈ C.filter (fun w ↦ ¬a w = a v), ((a w : ℤ) : ZMod N) = 0 :=
-      Finset.sum_eq_zero fun w hw ↦ by
-        obtain ⟨hwC, hwv⟩ := Finset.mem_filter.mp hw
-        have := hp w hwC
-        rcases h1 w with h | h | h <;> rcases h1 v with h' | h' | h' <;>
-          simp_all
-    rw [h0, add_zero, Finset.sum_congr rfl fun w hw ↦ by rw [(Finset.mem_filter.mp hw).2],
-      Finset.sum_const, nsmul_eq_mul]
+  -- the charges on the component of `v` are `0` or `a v`
+  have hC : ∀ w ∈ C, (a w : ZMod N) = if a w = a v then (a v : ZMod N) else 0 := fun w hw ↦ by
+    have := hp w hw
+    split_ifs with h
+    · rw [h]
+    · rw [show a w = 0 by have := h1 w; have := h1 v; omega, Int.cast_zero]
   have hcard : (P.card : ZMod N) = 0 := by
-    rw [hsumP] at hsum
+    have hsum : (P.card : ZMod N) * (a v : ZMod N) = 0 := by
+      rw [← nsmul_eq_mul, ← Finset.sum_const, Finset.sum_filter, ← Finset.sum_congr rfl hC,
+        ← Λ.sum_divergence_reachable u v]
+      exact Finset.sum_congr rfl fun w _ ↦ (ha w).symm
     rcases h1 v with h | h | h
     · simpa [h] using hsum
     · exact absurd h hv
     · simpa [h] using hsum
-  have hN : N ≤ P.card :=
-    Nat.le_of_dvd (Finset.card_pos.mpr ⟨v, hvP⟩) ((ZMod.natCast_eq_zero_iff _ _).mp hcard)
-  obtain ⟨t, htP, htc⟩ := Finset.exists_subset_card_eq hN
-  have hmem : ∀ w ∈ t, a w = a v ∧ Nonempty (Λ.Path v w) := fun w hw ↦ by
-    obtain ⟨hwC, hwv⟩ := Finset.mem_filter.mp (htP hw)
-    exact ⟨hwv, (Finset.mem_filter.mp hwC).2⟩
+  obtain ⟨t, htP, htc⟩ := Finset.exists_subset_card_eq
+    (Nat.le_of_dvd (Finset.card_pos.mpr ⟨v, hvP⟩) ((ZMod.natCast_eq_zero_iff _ _).mp hcard))
+  have hmem : ∀ w ∈ t, a w = a v ∧ Nonempty (Λ.Path v w) := fun w hw ↦
+    ⟨(Finset.mem_filter.mp (htP hw)).2,
+      (Finset.mem_filter.mp (Finset.mem_filter.mp (htP hw)).1).2⟩
+  have legsOf : ∀ (Q : V → Type _), (∀ w ∈ t, Nonempty (Q w)) → ∃ legs : List (Σ x, Q x),
+      legs.length = N ∧ (legs.map Sigma.fst).Nodup ∧ ∀ x ∈ legs.map Sigma.fst, a x = a v := by
+    intro Q hQ
+    obtain ⟨legs, hlegs⟩ := exists_list_sigma t.toList fun w hw ↦ hQ w (Finset.mem_toList.mp hw)
+    refine ⟨legs, ?_, hlegs ▸ t.nodup_toList, fun w hw ↦ (hmem w ?_).1⟩
+    · rw [← List.length_map (f := Sigma.fst), hlegs, Finset.length_toList, htc]
+    · rwa [hlegs, Finset.mem_toList] at hw
   rcases h1 v with h | h | h
-  · refine Or.inr (Or.inl ⟨v, t, htc, fun w hw ↦ ?_⟩)
-    obtain ⟨hwv, ⟨p⟩⟩ := hmem w hw
-    exact ⟨hwv.trans h, ⟨p.reverse⟩⟩
+  · rw [h] at legsOf
+    exact Or.inr (Or.inl ⟨v, legsOf _ fun w hw ↦ (hmem w hw).2.map Lattice.Path.reverse⟩)
   · exact absurd h hv
-  · refine Or.inr (Or.inr ⟨v, t, htc, fun w hw ↦ ?_⟩)
-    obtain ⟨hwv, hp⟩ := hmem w hw
-    exact ⟨hwv.trans h, hp⟩
-
-omit [DecidableEq V] [DecidableEq E] [Fintype E] in
-/-- Fewer vertices with a nonzero change of the charges. -/
-theorem card_filter_ne_zero_lt [Fintype V] {a a' : V → ℤ} (h : ∀ w, a' w ≠ 0 → a w ≠ 0) {x : V}
-    (hx : a x ≠ 0) (hx' : a' x = 0) :
-    (Finset.univ.filter (a' · ≠ 0)).card < (Finset.univ.filter (a · ≠ 0)).card := by
-  refine Finset.card_lt_card ⟨fun w hw ↦ ?_, fun hsub ↦ ?_⟩
-  · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    exact h w hw
-  · have := hsub (Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
-    exact this hx'
+  · rw [h] at legsOf
+    exact Or.inr (Or.inr ⟨v, legsOf _ fun w hw ↦ (hmem w hw).2⟩)
 
 end Combinatorics
 
@@ -648,26 +616,64 @@ theorem exists_mem_closure_apply_tensorBasis_loops [NeZero N]
       funext fun e ↦ by simp [nsmul_eq_mul, zsmul_eq_mul, mul_comm]
     rw [mul_apply_eq_comp, hpow, hWs, hc2, List.map_cons, List.sum_cons, add_assoc]
 
-omit [DecidableEq V] [DecidableEq E] [Fintype E] in
-/-- One step of the realization: a product `G` of generators moves the state toward the target
-and `W'` realizes the rest. -/
-theorem realize_mul {F : Type*} [AddCommGroup F] {a a' : V → ℤ} {u uG u' : E → F}
-    {W' G : Module.End 𝕜 (StateSpace 𝕜 F V E)}
-    (hW' : ∀ (occ occ' : V → Bool) (l : E → F),
-      (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a' v) →
-      ∃ ε : 𝕜, ε * ε = 1 ∧ W' (tensorBasis 𝕜 occ l) = ε • tensorBasis 𝕜 occ' (l + u'))
-    (hG : ∀ (occ occ' : V → Bool) (l : E → F),
-      (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) →
-      ∃ (σ : 𝕜) (occm : V → Bool), σ * σ = 1 ∧
-        G (tensorBasis 𝕜 occ l) = σ • tensorBasis 𝕜 occm (l + uG) ∧
-        ∀ v, ((if occ' v then 1 else 0 : ℤ) - if occm v then 1 else 0) = a' v)
-    (hu : uG + u' = u) (occ occ' : V → Bool) (l : E → F)
-    (h : ∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) :
-    ∃ ε : 𝕜, ε * ε = 1 ∧ (W' * G) (tensorBasis 𝕜 occ l) = ε • tensorBasis 𝕜 occ' (l + u) := by
-  obtain ⟨σ, occm, hσ, hGs, hm⟩ := hG occ occ' l h
-  obtain ⟨ε, hε, hWs⟩ := hW' occm occ' (l + uG) hm
+variable (𝕜) in
+/-- The operator `W` makes the transfer with change of the charges `a` and change of the fluxes
+`u`, up to a sign: `W |occ, l⟩ = ε |occ', l + u⟩` with `ε² = 1`, whenever `occ' - occ = a`. -/
+private def Realizes (W : Module.End 𝕜 (StateSpace 𝕜 (ZMod N) V E)) (a : V → ℤ)
+    (u : E → ZMod N) : Prop :=
+  ∀ (occ occ' : V → Bool) (l : E → ZMod N),
+    (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) →
+    ∃ ε : 𝕜, ε * ε = 1 ∧ W (tensorBasis 𝕜 occ l) = ε • tensorBasis 𝕜 occ' (l + u)
+
+omit [DecidableEq E] in
+/-- **One step of the realization.** Let the operator `H` make the change `b` of the charges and
+the change `uH` of the fluxes, `div uH ≡ b`, where `b` is `a` on some vertices, one of them with
+`a ≠ 0`, and zero on the others. If the transfers with fewer changes of the charges are realized,
+so is `(a, u)`. -/
+private theorem exists_realizes_of_step [Fintype V]
+    {S : Set (Module.End 𝕜 (StateSpace 𝕜 (ZMod N) V E))}
+    {a b : V → ℤ} {u uH : E → ZMod N} {H : Module.End 𝕜 (StateSpace 𝕜 (ZMod N) V E)}
+    (ha : ∀ v, Λ.divergence u v = (a v : ZMod N)) (hb : ∀ v, Λ.divergence uH v = (b v : ZMod N))
+    (hab : ∀ v, b v = 0 ∨ b v = a v) {w : V} (hw : b w ≠ 0) (hHS : H ∈ S)
+    (hH : ∀ (occ : V → Bool) (l : E → ZMod N), (∀ v, b v = 1 → occ v = false) →
+      (∀ v, b v = -1 → occ v = true) → ∃ σ : 𝕜, σ * σ = 1 ∧ H (tensorBasis 𝕜 occ l) =
+        σ • tensorBasis 𝕜 (fun v ↦ if b v = 0 then occ v else decide (b v = 1)) (l + uH))
+    (ih : ∀ (a' : V → ℤ) (u' : E → ZMod N), (∀ v, Λ.divergence u' v = (a' v : ZMod N)) →
+      (Finset.univ.filter (a' · ≠ 0)).card < (Finset.univ.filter (a · ≠ 0)).card →
+      ∃ W ∈ Submonoid.closure S, Realizes 𝕜 W a' u') :
+    ∃ W ∈ Submonoid.closure S, Realizes 𝕜 W a u := by
+  obtain ⟨W, hW, hWr⟩ := ih (a - b) (u - uH)
+    (fun v ↦ by rw [Lattice.divergence_sub, ha, hb, Pi.sub_apply, Int.cast_sub])
+    (Finset.card_lt_card ⟨fun v hv ↦ by
+      have := hab v
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Pi.sub_apply] at hv ⊢
+      omega, fun hsub ↦ by
+      have := hab w
+      have := (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ w, by omega⟩))).2
+      rw [Pi.sub_apply] at this
+      omega⟩)
+  refine ⟨W * H, Submonoid.mul_mem _ hW (Submonoid.subset_closure hHS), fun occ occ' l h ↦ ?_⟩
+  obtain ⟨σ, hσ, hHσ⟩ := hH occ l
+    (fun v hv ↦ by
+      have := hab v
+      rcases occ_of_sub_eq (h v) with h | h | h <;> first | exact h.2.1 | omega)
+    (fun v hv ↦ by
+      have := hab v
+      rcases occ_of_sub_eq (h v) with h | h | h <;> first | exact h.2.1 | omega)
+  obtain ⟨ε, hε, hWε⟩ := hWr (fun v ↦ if b v = 0 then occ v else decide (b v = 1)) occ' (l + uH)
+    fun v ↦ by
+      rw [Pi.sub_apply]
+      by_cases hv : b v = 0
+      · rw [ite_eq_left hv, h v, hv, sub_zero]
+      · rw [ite_eq_right hv, (hab v).resolve_left hv, sub_self]
+        have := (hab v).resolve_left hv
+        rcases occ_of_sub_eq (h v) with h | h | h
+        · simp [h]
+        · omega
+        · simp [h]
   refine ⟨σ * ε, by rw [mul_mul_mul_comm, hσ, hε, one_mul], ?_⟩
-  rw [mul_apply_eq_comp, hGs, map_smul, hWs, smul_smul, add_assoc, hu]
+  rw [mul_apply_eq_comp, hHσ, map_smul, hWε, smul_smul, add_assoc, add_sub_cancel]
 
 /-- **A flux transfer whose divergence is the change of the charges modulo `N` is made, up to a
 sign, by Wilson loops, strings and junctions of `N` strings.** Suppose the generators `S` contain
@@ -699,172 +705,102 @@ theorem exists_mem_closure_apply_tensorBasis_zmod [Finite V] [NeZero N]
   have := Fintype.ofFinite V
   suffices hm : ∀ m (a : V → ℤ) (u : E → ZMod N), (∀ v, Λ.divergence u v = (a v : ZMod N)) →
       (Finset.univ.filter (a · ≠ 0)).card = m →
-      ∃ W ∈ Submonoid.closure S, ∀ (occ occ' : V → Bool) (l : E → ZMod N),
-        (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) →
-        ∃ ε : 𝕜, ε * ε = 1 ∧ W (tensorBasis 𝕜 occ l) = ε • tensorBasis 𝕜 occ' (l + u) from
-    hm _ a u ha rfl
+      ∃ W ∈ Submonoid.closure S, Realizes 𝕜 W a u from hm _ a u ha rfl
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-  intro a u ha hm
-  by_cases hreal : ∃ occ₀ occ₀' : V → Bool,
-      ∀ v, ((if occ₀' v then 1 else 0 : ℤ) - if occ₀ v then 1 else 0) = a v
+  rintro a u ha rfl
+  replace ih := fun a' u' ha' hlt ↦ ih _ hlt a' u' ha' rfl
+  by_cases hreal : ∃ occ occ' : V → Bool,
+      ∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v
   swap
   · exact ⟨1, Submonoid.one_mem _, fun occ occ' l h ↦ absurd ⟨occ, occ', h⟩ hreal⟩
-  obtain ⟨occ₀, occ₀', h₀⟩ := hreal
   have h1 : ∀ v, a v = 1 ∨ a v = 0 ∨ a v = -1 := fun v ↦ by
-    have := h₀ v
-    revert this
-    cases occ₀ v <;> cases occ₀' v <;> simp <;> omega
-  have hpos : ∀ (occ occ' : V → Bool),
-      (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) →
-      ∀ v, a v = 1 → occ v = false ∧ occ' v = true := fun occ occ' h v hv ↦ by
-    have := h v
-    revert this
-    cases occ v <;> cases occ' v <;> simp <;> omega
-  have hneg : ∀ (occ occ' : V → Bool),
-      (∀ v, ((if occ' v then 1 else 0 : ℤ) - if occ v then 1 else 0) = a v) →
-      ∀ v, a v = -1 → occ v = true ∧ occ' v = false := fun occ occ' h v hv ↦ by
-    have := h v
-    revert this
-    cases occ v <;> cases occ' v <;> simp <;> omega
+    obtain ⟨occ, occ', h⟩ := hreal
+    exact (occ_of_sub_eq (h v)).imp And.left (Or.imp And.left And.left)
   by_cases hz : ∀ v, a v = 0
   · have hu : Λ.IsDivergenceFree u := fun v ↦ by rw [ha v, hz v, Int.cast_zero]
     obtain ⟨cs, hcs, -⟩ := hu.exists_eq_sum_zsmul_flow
     obtain ⟨W, hW, hWs⟩ := exists_mem_closure_apply_tensorBasis_loops χ hc Λ s S hloop cs
     refine ⟨W, hW, fun occ occ' l h ↦ ⟨1, one_mul 1, ?_⟩⟩
     have hocc : occ' = occ := funext fun v ↦ by
-      have hv := h v
-      rw [hz v] at hv
-      revert hv
-      cases occ v <;> cases occ' v <;> simp
+      have := hz v
+      rcases occ_of_sub_eq (h v) with h | h | h <;> first | exact h.2 | omega
     rw [hocc, hWs, one_smul, ← hcs]
   push Not at hz
   obtain ⟨v, hv⟩ := hz
   rcases exists_string_or_junction Λ a u ha h1 hv with
-    ⟨x, y, hx, hy, ⟨p⟩⟩ | ⟨j, t, htc, ht⟩ | ⟨j, t, htc, ht⟩
+    ⟨x, y, hx, hy, ⟨p⟩⟩ | ⟨j, legs, hlen, hnd, hlegs⟩ | ⟨j, legs, hlen, hnd, hlegs⟩
   · -- a string from a created particle to an annihilated one
     have hxy : x ≠ y := by
       rintro rfl
       omega
-    set a' : V → ℤ := fun w ↦ a w - ((if x = w then 1 else 0) - if y = w then 1 else 0)
-    set uG : E → ZMod N := fun e ↦ p.flow e • (1 : ZMod N)
-    have ha' : ∀ w, Λ.divergence (u - uG) w = (a' w : ZMod N) := fun w ↦ by
-      rw [Lattice.divergence_sub, Lattice.divergence_zsmul_right, p.divergence_flow, ha w,
-        zsmul_one]
-      simp only [a']
-      push_cast
-      ring
-    have hlt : (Finset.univ.filter (a' · ≠ 0)).card < m := hm ▸
-      card_filter_ne_zero_lt (x := x) (fun w hw h0 ↦ hw (by
-        have hwx : x ≠ w := fun h ↦ by rw [← h, hx] at h0; exact one_ne_zero h0
-        have hwy : y ≠ w := fun h ↦ by rw [← h, hy] at h0; exact neg_ne_zero.mpr one_ne_zero h0
-        simp [a', h0, hwx, hwy])) (by rw [hx]; exact one_ne_zero) (by simp [a', hx, Ne.symm hxy])
-    obtain ⟨W', hW', hW's⟩ := ih _ hlt a' (u - uG) ha' rfl
-    obtain ⟨Ws, hWsS, hWss⟩ := hstring x y p hxy
-    refine ⟨W' * Ws, Submonoid.mul_mem _ hW' (Submonoid.subset_closure hWsS),
-      realize_mul hW's (fun occ occ' l h ↦ ?_) (add_sub_cancel uG u)⟩
-    obtain ⟨hox, hox'⟩ := hpos occ occ' h x hx
-    obtain ⟨hoy, hoy'⟩ := hneg occ occ' h y hy
-    obtain ⟨σ, hσ, hWσ⟩ := hWss occ l hox hoy
-    refine ⟨σ, hopCfg x y occ, hσ, ?_, fun w ↦ ?_⟩
-    · rw [hWσ, hopping_tensorBasis χ 1 hc Λ s hxy p, hopAmp, hox, hoy]
+    obtain ⟨H, hHS, hH⟩ := hstring x y p hxy
+    refine exists_realizes_of_step Λ
+      (b := fun v ↦ (if x = v then 1 else 0) - if y = v then 1 else 0)
+      (uH := fun e ↦ p.flow e • 1) ha (fun v ↦ ?_) (fun v ↦ ?_) (w := x) (by simp [hxy.symm]) hHS
+      (fun occ l h0 h1 ↦ ?_) ih
+    · rw [Lattice.divergence_zsmul_right, p.divergence_flow, zsmul_one]
+    · by_cases hxv : x = v
+      · exact Or.inr (by rw [ite_eq_left hxv, ite_eq_right (hxv ▸ hxy.symm), ← hxv, hx, sub_zero])
+      · by_cases hyv : y = v
+        · exact Or.inr (by rw [ite_eq_right hxv, ite_eq_left hyv, ← hyv, hy, zero_sub])
+        · exact Or.inl (by rw [ite_eq_right hxv, ite_eq_right hyv, sub_zero])
+    · have hox := h0 x (by simp [hxy.symm])
+      have hoy := h1 y (by simp [hxy])
+      obtain ⟨σ, hσ, hHσ⟩ := hH occ l hox hoy
+      refine ⟨σ, hσ, hHσ.trans ?_⟩
+      rw [hopping_tensorBasis χ 1 hc Λ s hxy p, hopAmp, hox, hoy]
       simp only [↓reduceIte, Bool.false_eq_true, mul_one, one_smul]
-      rfl
-    · have hw := h w
-      by_cases hwx : w = x
-      · rw [hwx]
-        simp [hopCfg, a', hxy.symm, hox', hx]
-      · by_cases hwy : w = y
-        · rw [hwy]
-          simp [hopCfg, a', Function.update_of_ne (Ne.symm hxy), hxy, hoy', hy]
-        · simp only [hopCfg, Function.update_of_ne hwx, Function.update_of_ne hwy, a',
-            Ne.symm hwx, Ne.symm hwy, ↓reduceIte]
-          omega
+      congr 2
+      funext v
+      by_cases hxv : x = v
+      · subst hxv
+        simp [hopCfg, hxy.symm]
+      · by_cases hyv : y = v
+        · subst hyv
+          simp [hopCfg, hxy, hxy.symm]
+        · simp [hopCfg, hxv, hyv, Ne.symm hxv, Ne.symm hyv]
   · -- a creation junction of `N` strings
-    obtain ⟨legs, hlegs⟩ := exists_list_sigma (P := fun w ↦ Λ.Path w j) t.toList
-      fun w hw ↦ (ht w (Finset.mem_toList.mp hw)).2
-    have hnd : (legs.map Sigma.fst).Nodup := hlegs ▸ t.nodup_toList
-    have hlen : legs.length = N := by
-      rw [← List.length_map (f := Sigma.fst), hlegs, Finset.length_toList, htc]
-    have hmem : ∀ w, w ∈ legs.map Sigma.fst ↔ w ∈ t := fun w ↦ by
-      rw [hlegs, Finset.mem_toList]
-    set a' : V → ℤ := fun w ↦ a w - if w ∈ t then 1 else 0
-    set uG : E → ZMod N := fun e ↦ (legs.map fun q ↦ q.2.flow e).sum • (1 : ZMod N)
-    have ha' : ∀ w, Λ.divergence (u - uG) w = (a' w : ZMod N) := fun w ↦ by
-      rw [Lattice.divergence_sub, Lattice.divergence_zsmul_right,
-        divergence_sum_flow_to Λ legs hnd, ha w, zsmul_one, hlen]
-      simp only [a', hmem]
-      push_cast
-      rw [ZMod.natCast_self]
-      ring
-    obtain ⟨w₀, hw₀⟩ : t.Nonempty := Finset.card_pos.mp (htc ▸ Nat.pos_of_neZero N)
-    have hlt : (Finset.univ.filter (a' · ≠ 0)).card < m := hm ▸
-      card_filter_ne_zero_lt (x := w₀) (fun w hw h0 ↦ hw (by
-        by_cases hwt : w ∈ t
-        · rw [(ht w hwt).1] at h0
-          exact absurd h0 one_ne_zero
-        · simp [a', h0, hwt])) (by rw [(ht w₀ hw₀).1]; exact one_ne_zero)
-        (by simp [a', hw₀, (ht w₀ hw₀).1])
-    obtain ⟨W', hW', hW's⟩ := ih _ hlt a' (u - uG) ha' rfl
-    obtain ⟨Wj, hWjS, hWjs⟩ := hcreate j legs hlen hnd
-    refine ⟨W' * Wj, Submonoid.mul_mem _ hW' (Submonoid.subset_closure hWjS),
-      realize_mul hW's (fun occ occ' l h ↦ ?_) (add_sub_cancel uG u)⟩
-    have hocc : ∀ q ∈ legs, occ q.1 = false := fun q hq ↦
-      (hpos occ occ' h q.1 (ht q.1 ((hmem q.1).mp (List.mem_map_of_mem hq))).1).1
-    obtain ⟨σ, hσ, hWσ⟩ := hWjs occ l hocc
-    refine ⟨σ, fun v ↦ if v ∈ legs.map Sigma.fst then true else occ v, hσ, ?_, fun w ↦ ?_⟩
-    · rw [hWσ, creationJunction_tensorBasis χ 1 hc Λ s legs hnd occ hocc]
-      rfl
-    · have hw := h w
-      by_cases hwt : w ∈ t
-      · have := hpos occ occ' h w (ht w hwt).1
-        simp [a', hwt, (hmem w).mpr hwt, this.2, (ht w hwt).1]
-      · have hwt' : w ∉ legs.map Sigma.fst := fun h' ↦ hwt ((hmem w).mp h')
-        simp only [a', hwt, hwt', ↓reduceIte, sub_zero]
-        exact hw
+    obtain ⟨H, hHS, hH⟩ := hcreate j legs hlen hnd
+    obtain ⟨q, hq⟩ := List.exists_mem_of_length_pos (hlen ▸ Nat.pos_of_neZero N)
+    refine exists_realizes_of_step Λ (b := fun v ↦ if v ∈ legs.map Sigma.fst then 1 else 0)
+      (uH := fun e ↦ (legs.map fun q ↦ q.2.flow e).sum • 1) ha (fun v ↦ ?_) (fun v ↦ ?_)
+      (w := q.1) (by simp [List.mem_map_of_mem hq]) hHS (fun occ l h0 h1 ↦ ?_) ih
+    · rw [Lattice.divergence_zsmul_right, divergence_sum_flow_to Λ legs hnd, zsmul_one, hlen]
+      simp
+    · split_ifs with hv
+      · exact Or.inr (hlegs v hv).symm
+      · exact Or.inl rfl
+    · have hocc : ∀ q ∈ legs, occ q.1 = false := fun q hq ↦
+        h0 _ (ite_eq_left (List.mem_map_of_mem hq))
+      obtain ⟨σ, hσ, hHσ⟩ := hH occ l hocc
+      refine ⟨σ, hσ, hHσ.trans ?_⟩
+      rw [creationJunction_tensorBasis χ 1 hc Λ s legs hnd occ hocc]
+      congr 2
+      funext v
+      by_cases hv : v ∈ legs.map Sigma.fst <;>
+        simp only [hv, ite_true, ite_false, one_ne_zero, decide_true]
   · -- an annihilation junction of `N` strings
-    obtain ⟨legs, hlegs⟩ := exists_list_sigma (P := fun w ↦ Λ.Path j w) t.toList
-      fun w hw ↦ (ht w (Finset.mem_toList.mp hw)).2
-    have hnd : (legs.map Sigma.fst).Nodup := hlegs ▸ t.nodup_toList
-    have hlen : legs.length = N := by
-      rw [← List.length_map (f := Sigma.fst), hlegs, Finset.length_toList, htc]
-    have hmem : ∀ w, w ∈ legs.map Sigma.fst ↔ w ∈ t := fun w ↦ by
-      rw [hlegs, Finset.mem_toList]
-    set a' : V → ℤ := fun w ↦ a w + if w ∈ t then 1 else 0
-    set uG : E → ZMod N := fun e ↦ (legs.map fun q ↦ q.2.flow e).sum • (1 : ZMod N)
-    have ha' : ∀ w, Λ.divergence (u - uG) w = (a' w : ZMod N) := fun w ↦ by
-      rw [Lattice.divergence_sub, Lattice.divergence_zsmul_right,
-        divergence_sum_flow_from Λ legs hnd, ha w, zsmul_one, hlen]
-      simp only [a', hmem]
-      push_cast
-      rw [ZMod.natCast_self]
-      ring
-    obtain ⟨w₀, hw₀⟩ : t.Nonempty := Finset.card_pos.mp (htc ▸ Nat.pos_of_neZero N)
-    have hlt : (Finset.univ.filter (a' · ≠ 0)).card < m := hm ▸
-      card_filter_ne_zero_lt (x := w₀) (fun w hw h0 ↦ hw (by
-        by_cases hwt : w ∈ t
-        · rw [(ht w hwt).1] at h0
-          exact absurd h0 (neg_ne_zero.mpr one_ne_zero)
-        · simp [a', h0, hwt])) (by rw [(ht w₀ hw₀).1]; exact neg_ne_zero.mpr one_ne_zero)
-        (by simp [a', hw₀, (ht w₀ hw₀).1])
-    obtain ⟨W', hW', hW's⟩ := ih _ hlt a' (u - uG) ha' rfl
-    obtain ⟨Wj, hWjS, hWjs⟩ := hannihilate j legs hlen hnd
-    refine ⟨W' * Wj, Submonoid.mul_mem _ hW' (Submonoid.subset_closure hWjS),
-      realize_mul hW's (fun occ occ' l h ↦ ?_) (add_sub_cancel uG u)⟩
-    have hocc : ∀ q ∈ legs, occ q.1 = true := fun q hq ↦
-      (hneg occ occ' h q.1 (ht q.1 ((hmem q.1).mp (List.mem_map_of_mem hq))).1).1
-    obtain ⟨σ, hσ, hWσ⟩ := hWjs occ l hocc
-    refine ⟨σ, fun v ↦ if v ∈ legs.map Sigma.fst then false else occ v, hσ, ?_, fun w ↦ ?_⟩
-    · rw [hWσ, annihilationJunction_tensorBasis χ 1 hc Λ s legs hnd occ hocc]
-      rfl
-    · have hw := h w
-      by_cases hwt : w ∈ t
-      · have := hneg occ occ' h w (ht w hwt).1
-        simp [a', hwt, (hmem w).mpr hwt, this.2, (ht w hwt).1]
-      · have hwt' : w ∉ legs.map Sigma.fst := fun h' ↦ hwt ((hmem w).mp h')
-        simp only [a', hwt, hwt', ↓reduceIte, add_zero]
-        exact hw
+    obtain ⟨H, hHS, hH⟩ := hannihilate j legs hlen hnd
+    obtain ⟨q, hq⟩ := List.exists_mem_of_length_pos (hlen ▸ Nat.pos_of_neZero N)
+    refine exists_realizes_of_step Λ (b := fun v ↦ if v ∈ legs.map Sigma.fst then -1 else 0)
+      (uH := fun e ↦ (legs.map fun q ↦ q.2.flow e).sum • 1) ha (fun v ↦ ?_) (fun v ↦ ?_)
+      (w := q.1) (by simp [List.mem_map_of_mem hq]) hHS (fun occ l h0 h1 ↦ ?_) ih
+    · rw [Lattice.divergence_zsmul_right, divergence_sum_flow_from Λ legs hnd, zsmul_one, hlen]
+      split_ifs <;> simp
+    · split_ifs with hv
+      · exact Or.inr (hlegs v hv).symm
+      · exact Or.inl rfl
+    · have hocc : ∀ q ∈ legs, occ q.1 = true := fun q hq ↦
+        h1 _ (ite_eq_left (List.mem_map_of_mem hq))
+      obtain ⟨σ, hσ, hHσ⟩ := hH occ l hocc
+      refine ⟨σ, hσ, hHσ.trans ?_⟩
+      rw [annihilationJunction_tensorBasis χ 1 hc Λ s legs hnd occ hocc]
+      congr 2
+      funext v
+      by_cases hv : v ∈ legs.map Sigma.fst <;>
+        simp only [hv, ite_true, ite_false, neg_eq_zero, one_ne_zero, reduceCtorEq, decide_false]
 
 /-- The gauge-invariant generators of the `ℤ_N` theory with hard-core matter: Wilson loops of
 closed paths, strings `ψ†_x U(p) ψ_y` along open paths, and the creation and annihilation

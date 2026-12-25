@@ -56,6 +56,7 @@ product of all the plaquette paths is trivial (`LGT.holonomy_eq_of_openRectangle
 
 ## Main results
 
+* `LGT.FermionElimination.openOrder_xiLinks` — the links of the sign factor of every link.
 * `LGT.FermionElimination.openOrder_pathCoeff_bulk`,
   `LGT.FermionElimination.Setup.pathXi_openBulk` and the analogues for the other kinds of
   plaquettes — the coefficients and the sign factors of the plaquette paths.
@@ -269,13 +270,6 @@ def openOrder : LinkOrder (openRectangle m n) where
     (openOrder m n).links (some x) = [openRight x, openUp x, openLeft x, openDown x] :=
   rfl
 
-/-- The links of the sign factor of `ℓ` from the orders at its ends. -/
-theorem LinkOrder.xiLinks_eq_of {V E : Type*} {Λ : Lattice V E} (O : LinkOrder Λ)
-    [DecidableEq E] {ℓ : E} {x y : V} (hs : Λ.src ℓ = x) (hd : Λ.dst ℓ = y)
-    {Bx Ax By Ay : List E} (hx : O.links x = Bx ++ ℓ :: Ax) (hy : O.links y = By ++ ℓ :: Ay) :
-    O.xiLinks ℓ = Ax ++ Ay := by
-  rw [LinkOrder.xiLinks, hs, hd, O.after_eq hx, O.after_eq hy]
-
 /-- The crossings of a path of two links. -/
 theorem listCrossings_two {ι : Type*} [DecidableEq ι] (L : ι → List ι) (a b : ι) :
     listCrossings L [a, b] = (L b).count a := by
@@ -286,314 +280,93 @@ theorem listCrossings_three {ι : Type*} [DecidableEq ι] (L : ι → List ι) (
     listCrossings L [a, b, c] = (L b ++ L c).count a + (L c).count b := by
   simp [listCrossings]
 
-/-- The links of the sign factors at the bottom boundary plaquette `i` (`sgnfactors`, lines
-244–255). -/
-theorem openOrder_bottom_data (i : Fin m) : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inr (.inr (.inr i.castSucc))) = .inr (.inr (.inr i.succ)) :: A ∧
-    (openOrder m n).xiLinks (.inl (.inl (i, 0))) = [openUp (i.castSucc, 0),
-      openLeft (i.castSucc, 0), .inr (.inr (.inr i.castSucc)), .inr (.inr (.inr i.succ))] ∧
-    (openOrder m n).xiLinks (.inr (.inr (.inr i.succ))) = A ∧
-    (.inr (.inr (.inr i.castSucc)) : OpenRectangleLink m n) ∉ A ∧
-    (.inl (.inl (i, 0)) : OpenRectangleLink m n) ∉ A ∧
-    [.inl (.inl (i, 0)), openUp (i.castSucc, 0), openLeft (i.castSucc, 0),
-      (.inr (.inr (.inr i.castSucc)) : OpenRectangleLink m n)].Nodup ∧
-    (.inr (.inr (.inr i.succ)) : OpenRectangleLink m n) ∉ [openUp (i.castSucc, 0),
-      openLeft (i.castSucc, 0), .inr (.inr (.inr i.castSucc))] := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_bottom (m := m) (n := n) i
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have nd0 := nodup_openLinks (m := m) (n := n) (i.castSucc, 0)
-  simp only [openRight_castSucc, openDown_zero] at nd0
-  have hx0 := (openOrder m n).notMem_links (z := some (i.castSucc, 0))
-    (ℓ := .inr (.inr (.inr i.succ))) (by simp [Lattice.withOutside])
-    (by simp [Lattice.withOutside, Fin.ext_iff])
-  simp only [openOrder_links_some, openRight_castSucc, openDown_zero] at hx0
-  have hA : ∀ ℓ ∈ A, ℓ ∈ outsideLinks m n := fun ℓ h ↦ by rw [hn]; simp [h]
-  have h0 : (openOrder m n).links (some (i.castSucc, 0)) = [.inl (.inl (i, 0)),
-      openUp (i.castSucc, 0), openLeft (i.castSucc, 0), .inr (.inr (.inr i.castSucc))] := by
-    simp
-  have h1 : (openOrder m n).links (some (i.succ, 0)) = [openRight (i.succ, 0),
-      openUp (i.succ, 0), .inl (.inl (i, 0)), .inr (.inr (.inr i.succ))] := by
-    simp
-  refine ⟨A, ?_, ?_, ?_, ?_, fun h ↦ ?_, nd0, fun h ↦ hx0 (List.mem_cons_of_mem _ h)⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (i.castSucc, 0)) rfl rfl
-      (Bx := B) (by simpa using hn) (By := [_, _, _]) (Ay := []) (by rw [h0]; rfl)]
-    simp
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (i.castSucc, 0)) (y := some (i.succ, 0))
-      rfl rfl (Bx := []) (by rw [h0]; rfl) (By := [_, _]) (by rw [h1]; rfl)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (i.succ, 0)) rfl rfl
-      (Bx := B ++ [_]) (by simpa using hn) (By := [_, _, _]) (Ay := []) (by rw [h1]; rfl)]
-    simp
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
-  · simpa [mem_outsideLinks_iff, Lattice.withOutside] using hA _ h
+/-- The links of the sign factor of `ℓ` from the vertices at its ends. -/
+theorem LinkOrder.xiLinks_eq_after {V E : Type*} {Λ : Lattice V E} (O : LinkOrder Λ)
+    [DecidableEq E] {ℓ : E} {x y : V} (hs : Λ.src ℓ = x) (hd : Λ.dst ℓ = y) :
+    O.xiLinks ℓ = O.after x ℓ ++ O.after y ℓ := by
+  rw [LinkOrder.xiLinks, hs, hd]
 
-/-- The links of the sign factors at the top boundary plaquette `i` (`sgnfactors`, lines
-244–255). -/
-theorem openOrder_top_data (i : Fin m) : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inl (.inl (i, Fin.last n))) = [.inr (.inl (.inr i.castSucc)),
-      openLeft (i.castSucc, Fin.last n), openDown (i.castSucc, Fin.last n),
-      openDown (i.succ, Fin.last n)] ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inr i.succ))) = .inl (.inl (i, Fin.last n)) ::
-      openDown (i.succ, Fin.last n) :: .inr (.inl (.inr i.castSucc)) :: A ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inr i.castSucc))) =
-      openLeft (i.castSucc, Fin.last n) :: openDown (i.castSucc, Fin.last n) :: A ∧
-    (.inr (.inl (.inr i.succ)) : OpenRectangleLink m n) ∉ A ∧
-    (.inl (.inl (i, Fin.last n)) : OpenRectangleLink m n) ∉ A ∧
-    [.inl (.inl (i, Fin.last n)), .inr (.inl (.inr i.castSucc)),
-      openLeft (i.castSucc, Fin.last n),
-      (openDown (i.castSucc, Fin.last n) : OpenRectangleLink m n)].Nodup ∧
-    [openRight (i.succ, Fin.last n), .inr (.inl (.inr i.succ)), .inl (.inl (i, Fin.last n)),
-      (openDown (i.succ, Fin.last n) : OpenRectangleLink m n)].Nodup ∧
-    (.inr (.inl (.inr i.succ)) : OpenRectangleLink m n) ∉
-      [openLeft (i.castSucc, Fin.last n), openDown (i.castSucc, Fin.last n)] := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_top (m := m) (n := n) i
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (i.castSucc, Fin.last n)) = [.inl (.inl (i, Fin.last n)),
-      .inr (.inl (.inr i.castSucc)), openLeft (i.castSucc, Fin.last n),
-      openDown (i.castSucc, Fin.last n)] := by
-    simp
-  have h1 : (openOrder m n).links (some (i.succ, Fin.last n)) = [openRight (i.succ, Fin.last n),
-      .inr (.inl (.inr i.succ)), .inl (.inl (i, Fin.last n)), openDown (i.succ, Fin.last n)] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (i.castSucc, Fin.last n))
-  have nd1 := (openOrder m n).nodup_links (some (i.succ, Fin.last n))
-  have hx0 := (openOrder m n).notMem_links (z := some (i.castSucc, Fin.last n))
-    (ℓ := .inr (.inl (.inr i.succ))) (by simp [Lattice.withOutside, Fin.ext_iff])
-    (by simp [Lattice.withOutside])
-  rw [h0] at nd0 hx0
-  rw [h1] at nd1
-  have hA : ∀ ℓ ∈ A, ℓ ∈ outsideLinks m n := fun ℓ h ↦ by rw [hn]; simp [h]
-  refine ⟨A, ?_, ?_, ?_, ?_, fun h ↦ ?_, nd0, nd1,
-    fun h ↦ hx0 (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h))⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (i.castSucc, Fin.last n))
-      (y := some (i.succ, Fin.last n)) rfl rfl (Bx := []) (by rw [h0]; rfl) (By := [_, _])
-      (by rw [h1]; rfl)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (i.succ, Fin.last n)) (y := none) rfl rfl
-      (Bx := [_]) (by rw [h1]; rfl) (By := B) (by simpa using hn)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (i.castSucc, Fin.last n)) (y := none) rfl rfl
-      (Bx := [_]) (by rw [h0]; rfl) (By := B ++ [_]) (by simpa using hn)]
-    rfl
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
-  · simpa [mem_outsideLinks_iff, Lattice.withOutside] using hA _ h
+/-- The links after two adjacent links `a`, `b` of `LGT.outsideLinks`: `b` and the links `A` after
+`b`, among which are neither `a` and `b` nor a link of the rectangle. -/
+theorem openOrder_after_outside {a b : OpenRectangleLink m n}
+    (h : ∃ B A, outsideLinks m n = B ++ a :: b :: A) :
+    ∃ A, (openOrder m n).after none a = b :: A ∧ (openOrder m n).after none b = A ∧
+      a ≠ b ∧ a ∉ A ∧ b ∉ A ∧ ∀ e, (.inl e : OpenRectangleLink m n) ∉ A := by
+  obtain ⟨B, A, h⟩ := h
+  have nd := h ▸ nodup_outsideLinks (m := m) (n := n)
+  have nd := nd.of_append_right
+  simp only [List.nodup_cons, List.mem_cons, not_or] at nd
+  refine ⟨A, (openOrder m n).after_eq h,
+    (openOrder m n).after_eq (B := B ++ [a]) (by simpa using h), nd.1.1, nd.1.2, nd.2.1,
+    fun e he ↦ ?_⟩
+  have hout : (.inl e : OpenRectangleLink m n) ∈ outsideLinks m n := by simp [h, he]
+  simp [mem_outsideLinks_iff, Lattice.withOutside] at hout
 
-/-- The links of the sign factors at the left boundary plaquette `j` (`sgnfactors`, lines
-244–255). -/
-theorem openOrder_left_data (j : Fin n) : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inr (.inr (.inl j.castSucc))) = A ++ [openDown (0, j.castSucc)] ∧
-    (openOrder m n).xiLinks (.inl (.inr (0, j))) =
-      [.inr (.inr (.inl j.castSucc)), openDown (0, j.castSucc)] ∧
-    (openOrder m n).xiLinks (.inr (.inr (.inl j.succ))) =
-      .inr (.inr (.inl j.castSucc)) :: (A ++ [.inl (.inr (0, j))]) ∧
-    (.inr (.inr (.inl j.castSucc)) : OpenRectangleLink m n) ∉ A ∧
-    (.inl (.inr (0, j)) : OpenRectangleLink m n) ∉ A ∧
-    (.inr (.inr (.inl j.castSucc)) : OpenRectangleLink m n) ≠ openDown (0, j.castSucc) := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_left (m := m) (n := n) j
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (0, j.castSucc)) = [openRight (0, j.castSucc),
-      .inl (.inr (0, j)), .inr (.inr (.inl j.castSucc)), openDown (0, j.castSucc)] := by
-    simp
-  have h1 : (openOrder m n).links (some (0, j.succ)) = [openRight (0, j.succ),
-      openUp (0, j.succ), .inr (.inr (.inl j.succ)), .inl (.inr (0, j))] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (0, j.castSucc))
-  rw [h0] at nd0
-  have hA : ∀ ℓ ∈ A, ℓ ∈ outsideLinks m n := fun ℓ h ↦ by rw [hn]; simp [h]
-  refine ⟨A, ?_, ?_, ?_, ?_, fun h ↦ ?_, ?_⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (0, j.castSucc)) rfl rfl
-      (Bx := B ++ [_]) (by simpa using hn) (By := [_, _]) (by rw [h0]; rfl)]
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (0, j.castSucc)) (y := some (0, j.succ))
-      rfl rfl (Bx := [_]) (by rw [h0]; rfl) (By := [_, _, _]) (Ay := []) (by rw [h1]; rfl)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (0, j.succ)) rfl rfl
-      (Bx := B) (by simpa using hn) (By := [_, _]) (by rw [h1]; rfl)]
-    rfl
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
-  · simpa [mem_outsideLinks_iff, Lattice.withOutside] using hA _ h
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0
-    exact nd0.2.2.1
+/-- The links after the link to the right in the order at a vertex of the rectangle. -/
+theorem openOrder_after_right (x : Fin (m + 1) × Fin (n + 1)) :
+    (openOrder m n).after (some x) (openRight x) = [openUp x, openLeft x, openDown x] :=
+  (openOrder m n).after_eq (B := []) rfl
 
-/-- The links of the sign factors at the right boundary plaquette `j` (`sgnfactors`, lines
-244–255). -/
-theorem openOrder_right_data (j : Fin n) : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inl (.inr (Fin.last m, j))) =
-      [openLeft (Fin.last m, j.castSucc), openDown (Fin.last m, j.castSucc)] ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inl j.succ))) = openUp (Fin.last m, j.succ) ::
-      openLeft (Fin.last m, j.succ) :: .inl (.inr (Fin.last m, j)) :: A ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inl j.castSucc))) = .inl (.inr (Fin.last m, j)) ::
-      openLeft (Fin.last m, j.castSucc) :: openDown (Fin.last m, j.castSucc) ::
-        .inr (.inl (.inl j.succ)) :: A ∧
-    (.inr (.inl (.inl j.succ)) : OpenRectangleLink m n) ∉ A ∧
-    (.inl (.inr (Fin.last m, j)) : OpenRectangleLink m n) ∉ A ∧
-    [.inr (.inl (.inl j.castSucc)), .inl (.inr (Fin.last m, j)),
-      openLeft (Fin.last m, j.castSucc),
-      (openDown (Fin.last m, j.castSucc) : OpenRectangleLink m n)].Nodup ∧
-    [.inr (.inl (.inl j.succ)), openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ),
-      (.inl (.inr (Fin.last m, j)) : OpenRectangleLink m n)].Nodup ∧
-    (.inr (.inl (.inl j.succ)) : OpenRectangleLink m n) ∉
-      [openLeft (Fin.last m, j.castSucc), openDown (Fin.last m, j.castSucc)] ∧
-    (.inr (.inl (.inl j.castSucc)) : OpenRectangleLink m n) ∉
-      [openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ)] := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_right (m := m) (n := n) j
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (Fin.last m, j.castSucc)) = [.inr (.inl (.inl j.castSucc)),
-      .inl (.inr (Fin.last m, j)), openLeft (Fin.last m, j.castSucc),
-      openDown (Fin.last m, j.castSucc)] := by
-    simp
-  have h1 : (openOrder m n).links (some (Fin.last m, j.succ)) = [.inr (.inl (.inl j.succ)),
-      openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ), .inl (.inr (Fin.last m, j))] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (Fin.last m, j.castSucc))
-  have nd1 := (openOrder m n).nodup_links (some (Fin.last m, j.succ))
-  have hx0 := (openOrder m n).notMem_links (z := some (Fin.last m, j.castSucc))
-    (ℓ := .inr (.inl (.inl j.succ))) (by simp [Lattice.withOutside, Fin.ext_iff])
-    (by simp [Lattice.withOutside])
-  have hx1 := (openOrder m n).notMem_links (z := some (Fin.last m, j.succ))
-    (ℓ := .inr (.inl (.inl j.castSucc))) (by simp [Lattice.withOutside, Fin.ext_iff])
-    (by simp [Lattice.withOutside])
-  rw [h0] at nd0 hx0
-  rw [h1] at nd1 hx1
-  have hA : ∀ ℓ ∈ A, ℓ ∈ outsideLinks m n := fun ℓ h ↦ by rw [hn]; simp [h]
-  refine ⟨A, ?_, ?_, ?_, ?_, fun h ↦ ?_, nd0, nd1,
-    fun h ↦ hx0 (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)), fun h ↦ hx1 ?_⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, j.castSucc))
-      (y := some (Fin.last m, j.succ)) rfl rfl (Bx := [_]) (by rw [h0]; rfl)
-      (By := [_, _, _]) (Ay := []) (by rw [h1]; rfl)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, j.succ)) (y := none) rfl rfl
-      (Bx := []) (by rw [h1]; rfl) (By := B ++ [_]) (by simpa using hn)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, j.castSucc)) (y := none) rfl rfl
-      (Bx := []) (by rw [h0]; rfl) (By := B) (by simpa using hn)]
-    rfl
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
-  · simpa [mem_outsideLinks_iff, Lattice.withOutside] using hA _ h
-  · simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢
-    tauto
+/-- The links after the link up in the order at a vertex of the rectangle. -/
+theorem openOrder_after_up (x : Fin (m + 1) × Fin (n + 1)) :
+    (openOrder m n).after (some x) (openUp x) = [openLeft x, openDown x] :=
+  (openOrder m n).after_eq (B := [_]) rfl
 
-/-- The links of the sign factors at the corner plaquette at `(0, 0)` (`sgnfactors`,
-lines 244–255). -/
-theorem openOrder_bottomLeft_data : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inr (.inr (.inl 0))) = .inr (.inr (.inr 0)) ::
-      (A ++ [.inr (.inr (.inr 0))]) ∧
-    (openOrder m n).xiLinks (.inr (.inr (.inr 0))) = A ∧
-    (.inr (.inr (.inl 0)) : OpenRectangleLink m n) ∉ A := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_bottomLeft (m := m) (n := n)
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (0, 0)) = [openRight (0, 0), openUp (0, 0),
-      .inr (.inr (.inl 0)), .inr (.inr (.inr 0))] := by
-    simp
-  refine ⟨A, ?_, ?_, ?_⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (0, 0)) rfl rfl
-      (Bx := B) (by simpa using hn) (By := [_, _]) (by rw [h0]; rfl)]
-    rfl
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (0, 0)) rfl rfl
-      (Bx := B ++ [_]) (by simpa using hn) (By := [_, _, _]) (Ay := []) (by rw [h0]; rfl)]
-    simp
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
+/-- The link after the link to the left in the order at a vertex of the rectangle. -/
+theorem openOrder_after_left (x : Fin (m + 1) × Fin (n + 1)) :
+    (openOrder m n).after (some x) (openLeft x) = [openDown x] :=
+  (openOrder m n).after_eq (B := [_, _]) rfl
 
-/-- The links of the sign factors at the corner plaquette at `(m, 0)` (`sgnfactors`,
-lines 244–255). -/
-theorem openOrder_bottomRight_data : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inr (.inr (.inr (Fin.last m)))) = .inr (.inl (.inl 0)) :: A ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inl 0))) = openUp (Fin.last m, 0) ::
-      openLeft (Fin.last m, 0) :: .inr (.inr (.inr (Fin.last m))) :: A ∧
-    (.inr (.inr (.inr (Fin.last m))) : OpenRectangleLink m n) ∉ A ∧
-    [.inr (.inl (.inl 0)), openUp (Fin.last m, 0), openLeft (Fin.last m, 0),
-      (.inr (.inr (.inr (Fin.last m))) : OpenRectangleLink m n)].Nodup := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_bottomRight (m := m) (n := n)
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (Fin.last m, 0)) = [.inr (.inl (.inl 0)),
-      openUp (Fin.last m, 0), openLeft (Fin.last m, 0), .inr (.inr (.inr (Fin.last m)))] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (Fin.last m, 0))
-  rw [h0] at nd0
-  refine ⟨A, ?_, ?_, ?_, nd0⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (Fin.last m, 0)) rfl rfl
-      (Bx := B) (by simpa using hn) (By := [_, _, _]) (Ay := []) (by rw [h0]; rfl)]
-    simp
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, 0)) (y := none) rfl rfl
-      (Bx := []) (by rw [h0]; rfl) (By := B ++ [_]) (by simpa using hn)]
-    rfl
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
+/-- The link down comes last in the order at a vertex of the rectangle. -/
+theorem openOrder_after_down (x : Fin (m + 1) × Fin (n + 1)) :
+    (openOrder m n).after (some x) (openDown x) = [] :=
+  (openOrder m n).after_eq (B := [_, _, _]) rfl
 
-/-- The links of the sign factors at the corner plaquette at `(0, n)` (`sgnfactors`,
-lines 244–255). -/
-theorem openOrder_topLeft_data : ∃ A : List (OpenRectangleLink m n),
-    (openOrder m n).xiLinks (.inr (.inr (.inl (Fin.last n)))) =
-      A ++ [openDown (0, Fin.last n)] ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inr 0))) = .inr (.inr (.inl (Fin.last n))) ::
-      openDown (0, Fin.last n) :: .inr (.inr (.inl (Fin.last n))) :: A ∧
-    (.inr (.inr (.inl (Fin.last n))) : OpenRectangleLink m n) ∉ A ∧
-    (.inr (.inr (.inl (Fin.last n))) : OpenRectangleLink m n) ≠ openDown (0, Fin.last n) := by
-  obtain ⟨B, A, hn⟩ := outsideLinks_topLeft (m := m) (n := n)
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  rw [hn] at nd
-  have h0 : (openOrder m n).links (some (0, Fin.last n)) = [openRight (0, Fin.last n),
-      .inr (.inl (.inr 0)), .inr (.inr (.inl (Fin.last n))), openDown (0, Fin.last n)] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (0, Fin.last n))
-  rw [h0] at nd0
-  refine ⟨A, ?_, ?_, ?_, ?_⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := none) (y := some (0, Fin.last n)) rfl rfl
-      (Bx := B ++ [_]) (by simpa using hn) (By := [_, _]) (by rw [h0]; rfl)]
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (0, Fin.last n)) (y := none) rfl rfl
-      (Bx := [_]) (by rw [h0]; rfl) (By := B) (by simpa using hn)]
+/-- **The links of the sign factors on the open rectangle** (`sgnfactors`, lines 244–255), for the
+horizontal and the vertical links of the rectangle, the links leaving it to the right and upwards,
+and the links entering it from the left and from below. -/
+theorem openOrder_xiLinks :
+    (∀ i b, (openOrder m n).xiLinks (.inl (.inl (i, b))) = [openUp (i.castSucc, b),
+        openLeft (i.castSucc, b), openDown (i.castSucc, b), openDown (i.succ, b)]) ∧
+      (∀ a j, (openOrder m n).xiLinks (.inl (.inr (a, j))) =
+        [openLeft (a, j.castSucc), openDown (a, j.castSucc)]) ∧
+      (∀ y, (openOrder m n).xiLinks (.inr (.inl (.inl y))) =
+        [openUp (Fin.last m, y), openLeft (Fin.last m, y), openDown (Fin.last m, y)] ++
+          (openOrder m n).after none (.inr (.inl (.inl y)))) ∧
+      (∀ x, (openOrder m n).xiLinks (.inr (.inl (.inr x))) =
+        [openLeft (x, Fin.last n), openDown (x, Fin.last n)] ++
+          (openOrder m n).after none (.inr (.inl (.inr x)))) ∧
+      (∀ y, (openOrder m n).xiLinks (.inr (.inr (.inl y))) =
+        (openOrder m n).after none (.inr (.inr (.inl y))) ++ [openDown (0, y)]) ∧
+      ∀ x, (openOrder m n).xiLinks (.inr (.inr (.inr x))) =
+        (openOrder m n).after none (.inr (.inr (.inr x))) := by
+  refine ⟨fun i b ↦ ?_, fun a j ↦ ?_, fun y ↦ ?_, fun x ↦ ?_, fun y ↦ ?_, fun x ↦ ?_⟩
+  · have h := openOrder_after_right (m := m) (i.castSucc, b)
+    have h' := openOrder_after_left (m := m) (i.succ, b)
+    rw [openRight_castSucc] at h
+    rw [openLeft_succ] at h'
+    rw [LinkOrder.xiLinks_eq_after _ (x := some (i.castSucc, b)) (y := some (i.succ, b)) rfl
+      rfl, h, h']
     rfl
-  · simp only [List.nodup_append, List.nodup_cons, List.mem_cons] at nd
-    tauto
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0
-    exact nd0.2.2.1
-
-/-- The links of the sign factors at the corner plaquette at `(m, n)` (`sgnfactors`,
-lines 244–255). -/
-theorem openOrder_topRight_data : ∃ A : List (OpenRectangleLink m n),
-    outsideLinks m n = .inr (.inl (.inr (Fin.last m))) :: A ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inl (Fin.last n)))) = [.inr (.inl (.inr (Fin.last m))),
-      openLeft (Fin.last m, Fin.last n), openDown (Fin.last m, Fin.last n)] ∧
-    (openOrder m n).xiLinks (.inr (.inl (.inr (Fin.last m)))) =
-      openLeft (Fin.last m, Fin.last n) :: openDown (Fin.last m, Fin.last n) :: A ∧
-    A.Nodup ∧ (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∈ A ∧
-    (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∉
-      [openLeft (Fin.last m, Fin.last n), openDown (Fin.last m, Fin.last n)] := by
-  obtain ⟨A, hn⟩ := outsideLinks_topRight (m := m) (n := n)
-  obtain ⟨B, hl⟩ := outsideLinks_last (m := m) (n := n)
-  have nd := nodup_outsideLinks (m := m) (n := n)
-  have h0 : (openOrder m n).links (some (Fin.last m, Fin.last n)) =
-      [.inr (.inl (.inl (Fin.last n))), .inr (.inl (.inr (Fin.last m))),
-        openLeft (Fin.last m, Fin.last n), openDown (Fin.last m, Fin.last n)] := by
-    simp
-  have nd0 := (openOrder m n).nodup_links (some (Fin.last m, Fin.last n))
-  rw [h0] at nd0
-  have hmem : (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∈ A := by
-    have h : (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∈ outsideLinks m n := by
-      rw [hl]; simp
-    rw [hn] at h
-    simpa using h
-  refine ⟨A, hn, ?_, ?_, ?_, hmem, ?_⟩
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, Fin.last n)) (y := none) rfl rfl
-      (Bx := []) (by rw [h0]; rfl) (By := B) (Ay := []) (by simpa using hl)]
-    simp
-  · rw [(openOrder m n).xiLinks_eq_of (x := some (Fin.last m, Fin.last n)) (y := none) rfl rfl
-      (Bx := [_]) (by rw [h0]; rfl) (By := []) (by simpa using hn)]
+  · have h := openOrder_after_up (n := n) (a, j.castSucc)
+    have h' := openOrder_after_down (n := n) (a, j.succ)
+    rw [openUp_castSucc] at h
+    rw [openDown_succ] at h'
+    rw [LinkOrder.xiLinks_eq_after _ (x := some (a, j.castSucc)) (y := some (a, j.succ)) rfl rfl,
+      h, h']
     rfl
-  · rw [hn] at nd
-    exact (List.nodup_cons.1 nd).2
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0 ⊢
-    exact ⟨nd0.1.2.1, nd0.1.2.2⟩
+  · have h := openOrder_after_right (m := m) (Fin.last m, y)
+    rw [openRight_last] at h
+    rw [LinkOrder.xiLinks_eq_after _ (x := some (Fin.last m, y)) (y := none) rfl rfl, h]
+  · have h := openOrder_after_up (n := n) (x, Fin.last n)
+    rw [openUp_last] at h
+    rw [LinkOrder.xiLinks_eq_after _ (x := some (x, Fin.last n)) (y := none) rfl rfl, h]
+  · have h := openOrder_after_left (m := m) (0, y)
+    rw [openLeft_zero] at h
+    rw [LinkOrder.xiLinks_eq_after _ (x := none) (y := some (0, y)) rfl rfl, h]
+  · have h := openOrder_after_down (n := n) (x, 0)
+    rw [openDown_zero] at h
+    rw [LinkOrder.xiLinks_eq_after _ (x := none) (y := some (x, 0)) rfl rfl, h, List.append_nil]
 
 /-- **The coefficient of the bottom boundary plaquette** `i`, the path from the outside vertex
 along the links entering `(i, 0)` and `(i + 1, 0)` from below, is `i`: one crossing of sign
@@ -601,105 +374,91 @@ factors, `(-i)^3` and one link followed backwards. Source: arXiv:1805.05347, `Ur
 (lines 244–255) and appendix B (lines 584–615). -/
 theorem openOrder_pathCoeff_bottom (i : Fin m) :
     (openOrder m n).pathCoeff (openRectanglePlaquette (.bottom i)).2 = Complex.I := by
-  obtain ⟨A, -, h2, h3, hA1, hAa, nd0, hx⟩ := openOrder_bottom_data (m := m) (n := n) i
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0 hx
+  obtain ⟨A, h, h', hne, ha, -, hA⟩ := openOrder_after_outside (outsideLinks_bottom (n := n) i)
   rw [LinkOrder.pathCoeff]
   change (-1 : ℂ) ^ listCrossings _ [_, _, _] * (-Complex.I) ^ 3 * (-1) ^ 1 = _
-  rw [listCrossings_three, h2, h3]
-  simp [List.count_eq_zero_of_not_mem, hA1, hAa, nd0, hx]
+  simp [listCrossings_three, openOrder_xiLinks, h', List.count_eq_zero_of_not_mem, hne, ha, hA]
   linear_combination (-Complex.I) * Complex.I_sq
 
 /-- **The coefficient of the top boundary plaquette** `i`, the path from `(i, n)` to the right
 and back along the links leaving the top row at `i + 1` and `i`, is `i`. -/
 theorem openOrder_pathCoeff_top (i : Fin m) :
     (openOrder m n).pathCoeff (openRectanglePlaquette (.top i)).2 = Complex.I := by
-  obtain ⟨A, -, h2, h3, hA1, hAa, nd0, nd1, hx⟩ := openOrder_top_data (m := m) (n := n) i
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0 nd1 hx
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette (.top i)).2.linkList = 1 by
-    change listCrossings _ [_, _, _] = 1
-    rw [listCrossings_three, h2, h3]
-    simp [List.count_eq_zero_of_not_mem, hA1, hAa, nd0, nd1, hx]]
-  change (-1 : ℂ) ^ 1 * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  obtain ⟨A, h, h', -, ha, -, hA⟩ := openOrder_after_outside (outsideLinks_top (n := n) i)
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _, _] * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  simp [listCrossings_three, openOrder_xiLinks, h, h', List.count_eq_zero_of_not_mem, ha, hA]
   linear_combination (-Complex.I) * Complex.I_sq
 
 /-- **The coefficient of the left boundary plaquette** `j`, the path from the outside vertex
 along the links entering `(0, j)` and `(0, j + 1)` from the left, is `i`. -/
 theorem openOrder_pathCoeff_left (j : Fin n) :
     (openOrder m n).pathCoeff (openRectanglePlaquette (.left j)).2 = Complex.I := by
-  obtain ⟨A, -, h2, h3, hA1, hAa, hne⟩ := openOrder_left_data (m := m) (n := n) j
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette (.left j)).2.linkList = 3 by
-    change listCrossings _ [_, _, _] = 3
-    rw [listCrossings_three, h2, h3]
-    simp [List.count_eq_zero_of_not_mem, hA1, hAa, Ne.symm hne]]
-  change (-1 : ℂ) ^ 3 * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  obtain ⟨A, h, h', -, -, hb, hA⟩ := openOrder_after_outside (outsideLinks_left (m := m) j)
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _, _] * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  simp [listCrossings_three, openOrder_xiLinks, h, List.count_eq_zero_of_not_mem, hb, hA]
   linear_combination (-Complex.I) * Complex.I_sq
 
 /-- **The coefficient of the right boundary plaquette** `j`, the path from `(m, j)` up and back
 along the links leaving the right column at `j + 1` and `j`, is `i`. -/
 theorem openOrder_pathCoeff_right (j : Fin n) :
     (openOrder m n).pathCoeff (openRectanglePlaquette (.right j)).2 = Complex.I := by
-  obtain ⟨A, -, h2, h3, hA1, hAa, nd0, nd1, hx, -⟩ := openOrder_right_data (m := m) (n := n) j
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0 nd1 hx
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette (.right j)).2.linkList = 3 by
-    change listCrossings _ [_, _, _] = 3
-    rw [listCrossings_three, h2, h3]
-    simp [List.count_eq_zero_of_not_mem, hA1, hAa, nd0, nd1, Ne.symm hx.1, Ne.symm hx.2]]
-  change (-1 : ℂ) ^ 3 * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  obtain ⟨A, h, h', -, -, hb, hA⟩ := openOrder_after_outside (outsideLinks_right (m := m) j)
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _, _] * (-Complex.I) ^ 3 * (-1) ^ 1 = _
+  simp [listCrossings_three, openOrder_xiLinks, h, h', List.count_eq_zero_of_not_mem, hb, hA]
   linear_combination (-Complex.I) * Complex.I_sq
 
 /-- **The coefficient of the corner plaquette at `(0, 0)`** is `1`. -/
 theorem openOrder_pathCoeff_bottomLeft :
     (openOrder m n).pathCoeff (openRectanglePlaquette .bottomLeft).2 = 1 := by
-  obtain ⟨A, -, h2, hA⟩ := openOrder_bottomLeft_data (m := m) (n := n)
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette .bottomLeft).2.linkList = 0 by
-    change listCrossings _ [_, _] = 0
-    rw [listCrossings_two, h2]
-    simp [List.count_eq_zero_of_not_mem, hA]]
-  change (-1 : ℂ) ^ 0 * (-Complex.I) ^ 2 * (-1) ^ 1 = _
-  linear_combination (-1 : ℂ) * Complex.I_sq
+  obtain ⟨A, h, h', -, ha, -⟩ :=
+    openOrder_after_outside (outsideLinks_bottomLeft (m := m) (n := n))
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _] * (-Complex.I) ^ 2 * (-1) ^ 1 = _
+  simp [listCrossings_two, openOrder_xiLinks, h', List.count_eq_zero_of_not_mem, ha]
 
 /-- **The coefficient of the corner plaquette at `(m, 0)`** is `1`. -/
 theorem openOrder_pathCoeff_bottomRight :
     (openOrder m n).pathCoeff (openRectanglePlaquette .bottomRight).2 = 1 := by
-  obtain ⟨A, -, h2, hA, nd0⟩ := openOrder_bottomRight_data (m := m) (n := n)
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_or, or_false] at nd0
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette .bottomRight).2.linkList = 1 by
-    change listCrossings _ [_, _] = 1
-    rw [listCrossings_two, h2]
-    simp [List.count_eq_zero_of_not_mem, hA, nd0]]
-  change (-1 : ℂ) ^ 1 * (-Complex.I) ^ 2 * (-1) ^ 0 = _
-  linear_combination (-1 : ℂ) * Complex.I_sq
+  obtain ⟨A, h, h', -, ha, -⟩ :=
+    openOrder_after_outside (outsideLinks_bottomRight (m := m) (n := n))
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _] * (-Complex.I) ^ 2 * (-1) ^ 0 = _
+  simp [listCrossings_two, openOrder_xiLinks, h', List.count_eq_zero_of_not_mem, ha]
 
 /-- **The coefficient of the corner plaquette at `(0, n)`** is `-1`. -/
 theorem openOrder_pathCoeff_topLeft :
     (openOrder m n).pathCoeff (openRectanglePlaquette .topLeft).2 = -1 := by
-  obtain ⟨A, -, h2, hA, hne⟩ := openOrder_topLeft_data (m := m) (n := n)
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette .topLeft).2.linkList = 2 by
-    change listCrossings _ [_, _] = 2
-    rw [listCrossings_two, h2]
-    simp [List.count_eq_zero_of_not_mem, hA, Ne.symm hne]]
-  change (-1 : ℂ) ^ 2 * (-Complex.I) ^ 2 * (-1) ^ 0 = _
-  linear_combination Complex.I_sq
+  obtain ⟨A, h, h', -, -, hb, -⟩ :=
+    openOrder_after_outside (outsideLinks_topLeft (m := m) (n := n))
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _] * (-Complex.I) ^ 2 * (-1) ^ 0 = _
+  simp [listCrossings_two, openOrder_xiLinks, h, List.count_eq_zero_of_not_mem, hb]
+
+/-- At the top right corner the order of the outside vertex is broken: the link leaving `(m, n)`
+upwards comes first and the link leaving it to the right comes last in `LGT.outsideLinks`. -/
+theorem openOrder_after_topRight : ∃ A : List (OpenRectangleLink m n),
+    outsideLinks m n = .inr (.inl (.inr (Fin.last m))) :: A ∧
+    (openOrder m n).after none (.inr (.inl (.inr (Fin.last m)))) = A ∧
+    (openOrder m n).after none (.inr (.inl (.inl (Fin.last n)))) = [] ∧ A.Nodup ∧
+    (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∈ A := by
+  obtain ⟨A, hn⟩ := outsideLinks_topRight (m := m) (n := n)
+  obtain ⟨B, hl⟩ := outsideLinks_last (m := m) (n := n)
+  have hmem : (.inr (.inl (.inl (Fin.last n))) : OpenRectangleLink m n) ∈ outsideLinks m n := by
+    simp [hl]
+  exact ⟨A, hn, (openOrder m n).after_eq (B := []) hn, (openOrder m n).after_eq hl,
+    (List.nodup_cons.1 (hn ▸ nodup_outsideLinks (m := m) (n := n))).2, by simpa [hn] using hmem⟩
 
 /-- **The coefficient of the corner plaquette at `(m, n)`** is `-1`. -/
 theorem openOrder_pathCoeff_topRight :
     (openOrder m n).pathCoeff (openRectanglePlaquette .topRight).2 = -1 := by
-  obtain ⟨A, -, -, h2, hnd, hA, hx⟩ := openOrder_topRight_data (m := m) (n := n)
-  simp only [List.mem_cons, List.not_mem_nil, not_or, or_false] at hx
-  rw [LinkOrder.pathCoeff, show listCrossings (openOrder m n).xiLinks
-      (openRectanglePlaquette .topRight).2.linkList = 1 by
-    change listCrossings _ [_, _] = 1
-    rw [listCrossings_two, h2]
-    simp only [List.count_cons, beq_iff_eq, Ne.symm hx.1, Ne.symm hx.2, ite_false, add_zero]
-    exact @List.count_eq_one_of_mem _ instBEqOfDecidableEq _ _ _ hnd hA]
-  change (-1 : ℂ) ^ 1 * (-Complex.I) ^ 2 * (-1) ^ 1 = _
-  linear_combination Complex.I_sq
+  obtain ⟨A, hn, h, h', hnd, hA⟩ := openOrder_after_topRight (m := m) (n := n)
+  rw [LinkOrder.pathCoeff]
+  change (-1 : ℂ) ^ listCrossings _ [_, _] * (-Complex.I) ^ 2 * (-1) ^ 1 = _
+  simp [listCrossings_two, openOrder_xiLinks, h,
+    @List.count_eq_one_of_mem _ instBEqOfDecidableEq _ _ _ hnd hA]
 
 /-- The order at the four corners of a plaquette of the rectangle, in the form of
 `LGT.FermionElimination.LinkOrder.plaquette_xiLinks`. -/
@@ -743,6 +502,16 @@ theorem openOrder_pathCoeff_bulk (p : Fin m × Fin n) :
 
 namespace Setup
 
+/-- **The sign factor of a path from the numbers of its links**: links occurring an even number of
+times in the lists of `sgnfactors` cancel. -/
+theorem pathXi_eq_prod_of_count {V E : Type*} {Λ : Lattice V E} [DecidableEq E] {O : LinkOrder Λ}
+    {R : Type*} [Ring R] (S : Setup O R) [BEq E] [LawfulBEq E] {x y : V} (p : Λ.Path x y)
+    (M D : List E)
+    (h : ∀ e, (p.linkList.flatMap O.xiLinks).count e = M.count e + 2 * D.count e) :
+    S.pathXi p = (M.map S.P).prod :=
+  S.parity.prod_map_eq_of_perm (D := D) (List.perm_iff_count.2 fun e ↦ by
+    rw [h, List.count_append, List.count_append, two_mul])
+
 variable {R : Type*} [Ring R] (S : Setup (openOrder m n) R)
 
 /-- **The sign factor of the bottom boundary plaquette** `i` is `ξ = P_{v'} P_e P_f`, with `v'` the
@@ -752,52 +521,41 @@ theorem pathXi_openBottom (i : Fin m) :
     S.pathXi (openRectanglePlaquette (.bottom i)).2 =
       S.P (.inr (.inr (.inr i.castSucc))) * S.P (openUp (i.castSucc, 0)) *
         S.P (openLeft (i.castSucc, 0)) := by
-  obtain ⟨A, h1, h2, h3, -⟩ := openOrder_bottom_data (m := m) (n := n) i
-  rw [Setup.pathXi]
-  change (([_, _, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2, h3]
-  rw [show S.P (.inr (.inr (.inr i.castSucc))) * S.P (openUp (i.castSucc, 0)) *
-      S.P (openLeft (i.castSucc, 0)) = ([.inr (.inr (.inr i.castSucc)), openUp (i.castSucc, 0),
-        openLeft (i.castSucc, 0)].map S.P).prod by simp [mul_assoc]]
-  refine S.parity.prod_map_eq_of_perm (D := .inr (.inr (.inr i.succ)) :: A) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_bottom (n := n) i)
+  refine (S.pathXi_eq_prod_of_count _
+    [.inr (.inr (.inr i.castSucc)), openUp (i.castSucc, 0), openLeft (i.castSucc, 0)]
+    (.inr (.inr (.inr i.succ)) :: A) fun e ↦ ?_).trans (by simp [mul_assoc])
+  change ([_, _, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h', openDown_zero,
+    List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the top boundary plaquette** `i` is `P_a`, with `a` the link from `(i, n)`
 to `(i + 1, n)`. Source: arXiv:1805.05347, `sgnfactors` (lines 244–255). -/
 theorem pathXi_openTop (i : Fin m) :
     S.pathXi (openRectanglePlaquette (.top i)).2 = S.P (.inl (.inl (i, Fin.last n))) := by
-  obtain ⟨A, h1, h2, h3, -⟩ := openOrder_top_data (m := m) (n := n) i
-  rw [Setup.pathXi]
-  change (([_, _, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2, h3]
-  rw [show S.P (.inl (.inl (i, Fin.last n))) = ([.inl (.inl (i, Fin.last n))].map S.P).prod by
-    simp]
-  refine S.parity.prod_map_eq_of_perm (D := .inr (.inl (.inr i.castSucc)) ::
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_top (n := n) i)
+  refine (S.pathXi_eq_prod_of_count _ [.inl (.inl (i, Fin.last n))]
+    (.inr (.inl (.inr i.castSucc)) ::
     openLeft (i.castSucc, Fin.last n) :: openDown (i.castSucc, Fin.last n) ::
-      openDown (i.succ, Fin.last n) :: A) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+      openDown (i.succ, Fin.last n) :: A) fun e ↦ ?_).trans (by simp)
+  change ([_, _, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h',
+    openLeft_succ, openUp_last, List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the left boundary plaquette** `j` is `P_a`, with `a` the link from `(0, j)`
 to `(0, j + 1)`. Source: arXiv:1805.05347, `sgnfactors` (lines 244–255). -/
 theorem pathXi_openLeft (j : Fin n) :
     S.pathXi (openRectanglePlaquette (.left j)).2 = S.P (.inl (.inr (0, j))) := by
-  obtain ⟨A, h1, h2, h3, -⟩ := openOrder_left_data (m := m) (n := n) j
-  rw [Setup.pathXi]
-  change (([_, _, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2, h3]
-  rw [show S.P (.inl (.inr (0, j))) = ([.inl (.inr (0, j))].map S.P).prod by simp]
-  refine S.parity.prod_map_eq_of_perm
-    (D := openDown (0, j.castSucc) :: .inr (.inr (.inl j.castSucc)) :: A) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_left (m := m) j)
+  refine (S.pathXi_eq_prod_of_count _ [.inl (.inr (0, j))]
+    (openDown (0, j.castSucc) ::
+    .inr (.inr (.inl j.castSucc)) :: A) fun e ↦ ?_).trans (by simp)
+  change ([_, _, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h',
+    openLeft_zero, openDown_succ, List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the right boundary plaquette** `j` is `P_r P_e P_f`, with `r` the link
 leaving `(m, j + 1)` to the right and `e`, `f` the links up from and into `(m, j + 1)` from the
@@ -806,34 +564,27 @@ theorem pathXi_openRight (j : Fin n) :
     S.pathXi (openRectanglePlaquette (.right j)).2 =
       S.P (.inr (.inl (.inl j.succ))) * S.P (openUp (Fin.last m, j.succ)) *
         S.P (openLeft (Fin.last m, j.succ)) := by
-  obtain ⟨A, h1, h2, h3, -⟩ := openOrder_right_data (m := m) (n := n) j
-  rw [Setup.pathXi]
-  change (([_, _, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2, h3]
-  rw [show S.P (.inr (.inl (.inl j.succ))) * S.P (openUp (Fin.last m, j.succ)) *
-      S.P (openLeft (Fin.last m, j.succ)) = ([.inr (.inl (.inl j.succ)),
-        openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ)].map S.P).prod by
-    simp [mul_assoc]]
-  refine S.parity.prod_map_eq_of_perm (D := .inl (.inr (Fin.last m, j)) ::
-    openLeft (Fin.last m, j.castSucc) :: openDown (Fin.last m, j.castSucc) :: A) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_right (m := m) j)
+  refine (S.pathXi_eq_prod_of_count _ [.inr (.inl (.inl j.succ)),
+    openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ)]
+    (.inl (.inr (Fin.last m, j)) ::
+    openLeft (Fin.last m, j.castSucc) :: openDown (Fin.last m, j.castSucc) :: A) fun e ↦ ?_).trans
+      (by simp [mul_assoc])
+  change ([_, _, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h',
+    openUp_castSucc, openDown_succ, List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the corner plaquette at `(0, 0)`** is `1`. Source: arXiv:1805.05347,
 `sgnfactors` (lines 244–255). -/
 theorem pathXi_openBottomLeft : S.pathXi (openRectanglePlaquette .bottomLeft).2 = 1 := by
-  obtain ⟨A, h1, h2, -⟩ := openOrder_bottomLeft_data (m := m) (n := n)
-  rw [Setup.pathXi]
-  change (([_, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2]
-  refine (S.parity.prod_map_eq_of_perm (l' := []) (D := .inr (.inr (.inr 0)) :: A) ?_).trans
-    (by simp)
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_bottomLeft (m := m) (n := n))
+  refine (S.pathXi_eq_prod_of_count _ []
+    (.inr (.inr (.inr 0)) :: A) fun e ↦ ?_).trans (by simp)
+  change ([_, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h', openDown_zero,
+    List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the corner plaquette at `(m, 0)`** is `P_a P_b P_e P_f`, with `a` the link
 entering `(m, 0)` from below, `b` the link leaving it to the right and `e`, `f` the links up from
@@ -842,49 +593,38 @@ theorem pathXi_openBottomRight :
     S.pathXi (openRectanglePlaquette .bottomRight).2 =
       S.P (.inr (.inr (.inr (Fin.last m)))) * S.P (.inr (.inl (.inl 0))) *
         S.P (openUp (Fin.last m, 0)) * S.P (openLeft (Fin.last m, 0)) := by
-  obtain ⟨A, h1, h2, -⟩ := openOrder_bottomRight_data (m := m) (n := n)
-  rw [Setup.pathXi]
-  change (([_, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2]
-  rw [show S.P (.inr (.inr (.inr (Fin.last m)))) * S.P (.inr (.inl (.inl 0))) *
-      S.P (openUp (Fin.last m, 0)) * S.P (openLeft (Fin.last m, 0)) =
-        ([.inr (.inr (.inr (Fin.last m))), .inr (.inl (.inl 0)), openUp (Fin.last m, 0),
-          openLeft (Fin.last m, 0)].map S.P).prod by
-    simp [mul_assoc]]
-  refine S.parity.prod_map_eq_of_perm (D := A) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_bottomRight (m := m) (n := n))
+  refine (S.pathXi_eq_prod_of_count _ [.inr (.inr (.inr (Fin.last m))),
+    .inr (.inl (.inl 0)), openUp (Fin.last m, 0), openLeft (Fin.last m, 0)]
+    A fun e ↦ ?_).trans (by simp [mul_assoc])
+  change ([_, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h', openDown_zero,
+    List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the corner plaquette at `(0, n)`** is `1`. Source: arXiv:1805.05347,
 `sgnfactors` (lines 244–255). -/
 theorem pathXi_openTopLeft : S.pathXi (openRectanglePlaquette .topLeft).2 = 1 := by
-  obtain ⟨A, h1, h2, -⟩ := openOrder_topLeft_data (m := m) (n := n)
-  rw [Setup.pathXi]
-  change (([_, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2]
-  refine (S.parity.prod_map_eq_of_perm (l' := [])
-    (D := openDown (0, Fin.last n) :: .inr (.inr (.inl (Fin.last n))) :: A) ?_).trans (by simp)
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, h, h', -⟩ := openOrder_after_outside (outsideLinks_topLeft (m := m) (n := n))
+  refine (S.pathXi_eq_prod_of_count _ []
+    (openDown (0, Fin.last n) ::
+    .inr (.inr (.inl (Fin.last n))) :: A) fun e ↦ ?_).trans (by simp)
+  change ([_, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h', openLeft_zero,
+    List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of the corner plaquette at `(m, n)`** is the product of the operators `P` of
 all the dangling links. Source: arXiv:1805.05347, `sgnfactors` (lines 244–255). -/
 theorem pathXi_openTopRight :
     S.pathXi (openRectanglePlaquette .topRight).2 = ((outsideLinks m n).map S.P).prod := by
-  obtain ⟨A, hn, h1, h2, -⟩ := openOrder_topRight_data (m := m) (n := n)
-  rw [Setup.pathXi, hn]
-  change (([_, _].flatMap _).map _).prod = _
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, h1, h2]
-  refine S.parity.prod_map_eq_of_perm
-    (D := [openLeft (Fin.last m, Fin.last n), openDown (Fin.last m, Fin.last n)]) ?_
-  rw [← Multiset.coe_eq_coe]
-  simp only [List.cons_append, List.nil_append, ← Multiset.coe_add, ← Multiset.cons_coe,
-    ← Multiset.singleton_add]
-  abel
+  obtain ⟨A, hn, h, h', -⟩ := openOrder_after_topRight (m := m) (n := n)
+  refine S.pathXi_eq_prod_of_count _ _
+    [openLeft (Fin.last m, Fin.last n), openDown (Fin.last m, Fin.last n)] fun e ↦ ?_
+  change ([_, _].flatMap _).count e = _
+  simp only [List.flatMap_cons, List.flatMap_nil, openOrder_xiLinks, h, h', hn, openUp_last,
+    List.count_append, List.count_cons, List.count_nil]
+  ring
 
 /-- **The sign factor of a bulk plaquette of the open rectangle** is `ξ_p = P_a P_b P_e P_f`, with
 the labels of Fig. 2d, at every plaquette of the rectangle: at the upper and left boundary `e`
@@ -933,11 +673,11 @@ theorem smul_pauliX_mul_pauliZ (e : E) {XM W : Q} (hMZ : Commute XM (q e pauliZ)
 
 include hq in
 /-- `∏_M X` commutes with `Z_e` for `e ∉ M`. -/
-theorem commute_prod_pauliX {M : List E} {e : E} (he : e ∉ M) :
+theorem commute_prod_pauliX {M : List E} {e : E} (he : ∀ e' ∈ M, e' ≠ e) :
     Commute (M.map fun e' ↦ q e' pauliX).prod (q e pauliZ) :=
   Commute.list_prod_left _ _ fun y hy ↦ by
     obtain ⟨e', he', rfl⟩ := List.mem_map.1 hy
-    exact hq (fun h ↦ he (by subst h; exact he')) _ _
+    exact hq (he e' he') _ _
 
 include hq in
 /-- `X_a X_b (∏_M X) Z_a Z_b = -Y_a Y_b ∏_M X` for distinct `a`, `b` and `∏_M X` commuting
@@ -1040,8 +780,6 @@ theorem z2Extension_gauss3_openBottom_iff (i : Fin m)
         ↑(GS.z2EliminationSetup hJW q hq (openOrder m k)).globalUnit * Ψ ↔
       physEmb (𝒜 ⊗[ℂ] Q) (Option (Fin (m + 1) × Fin (k + 1))) (OpenRectangleLink m k)
         (1 ⊗ₜ zString q (openRectanglePlaquette (.bottom i)).2) * Ψ = Ψ := by
-  obtain ⟨A, -, -, -, -, -, nd0, hx⟩ := openOrder_bottom_data (m := m) (n := k) i
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at nd0 hx
   refine GS.z2Extension_gauss3_iff_of_pathXi hJW q hq (openOrder m k) _
     (M := [.inr (.inr (.inr i.castSucc)), openUp (i.castSucc, 0), openLeft (i.castSucc, 0)])
     (by rw [Setup.pathXi_openBottom]; simp [mul_assoc]) ?_ hΨ
@@ -1049,9 +787,9 @@ theorem z2Extension_gauss3_openBottom_iff (i : Fin m)
   change Complex.I • (q _ pauliX * ([openUp (i.castSucc, 0), openLeft (i.castSucc, 0)].map
     fun e ↦ q e pauliX).prod * (q _ pauliZ * (q _ pauliZ * (q _ pauliZ * 1)))) = _
   refine (smul_pauliX_mul_pauliZ q _ ?_ ?_).trans ?_
-  · exact commute_prod_pauliX q hq (by grind)
-  · exact (commute_prod_pauliX q hq (by grind)).mul_right
-      ((commute_prod_pauliX q hq (by grind)).mul_right
+  · exact commute_prod_pauliX q hq (by simp)
+  · exact (commute_prod_pauliX q hq (by simp)).mul_right
+      ((commute_prod_pauliX q hq (by simp)).mul_right
         (Commute.one_right _))
   · simp [mul_assoc]
 
@@ -1113,8 +851,6 @@ theorem z2Extension_gauss3_openRight_iff (j : Fin k)
         ↑(GS.z2EliminationSetup hJW q hq (openOrder m k)).globalUnit * Ψ ↔
       physEmb (𝒜 ⊗[ℂ] Q) (Option (Fin (m + 1) × Fin (k + 1))) (OpenRectangleLink m k)
         (1 ⊗ₜ zString q (openRectanglePlaquette (.right j)).2) * Ψ = Ψ := by
-  obtain ⟨A, -, -, -, -, -, -, nd1, -, hx⟩ := openOrder_right_data (m := m) (n := k) j
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at nd1 hx
   refine GS.z2Extension_gauss3_iff_of_pathXi hJW q hq (openOrder m k) _
     (M := [.inr (.inl (.inl j.succ)), openUp (Fin.last m, j.succ), openLeft (Fin.last m, j.succ)])
     (by rw [Setup.pathXi_openRight]; simp [mul_assoc]) ?_ hΨ
@@ -1123,9 +859,9 @@ theorem z2Extension_gauss3_openRight_iff (j : Fin k)
     openLeft (Fin.last m, j.succ)].map fun e ↦ q e pauliX).prod *
       (q _ pauliZ * (q _ pauliZ * (q _ pauliZ * 1)))) = _
   refine (smul_pauliX_mul_mul_pauliZ q _ (hq (by simp) _ _) ?_ ?_ ?_).trans ?_
-  · exact commute_prod_pauliX q hq (by grind)
-  · exact commute_prod_pauliX q hq (by grind)
-  · exact (commute_prod_pauliX q hq (by grind)).mul_right
+  · exact commute_prod_pauliX q hq (by simp)
+  · exact commute_prod_pauliX q hq (by simp)
+  · exact (commute_prod_pauliX q hq (by simp)).mul_right
       (Commute.one_right _)
   · simp [mul_assoc]
 
@@ -1162,8 +898,6 @@ theorem z2Extension_gauss3_openBottomRight_iff
         -(↑(GS.z2EliminationSetup hJW q hq (openOrder m k)).globalUnit * Ψ) ↔
       physEmb (𝒜 ⊗[ℂ] Q) (Option (Fin (m + 1) × Fin (k + 1))) (OpenRectangleLink m k)
         (1 ⊗ₜ zString q (openRectanglePlaquette .bottomRight).2) * Ψ = Ψ := by
-  obtain ⟨A, -, -, -, nd0⟩ := openOrder_bottomRight_data (m := m) (n := k)
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at nd0
   refine GS.z2Extension_gauss3_neg_iff_of_pathXi hJW q hq (openOrder m k) _
     (M := [.inr (.inr (.inr (Fin.last m))), .inr (.inl (.inl 0)), openUp (Fin.last m, 0),
       openLeft (Fin.last m, 0)])
@@ -1173,8 +907,8 @@ theorem z2Extension_gauss3_openBottomRight_iff
     openLeft (Fin.last m, 0)].map fun e ↦ q e pauliX).prod) * (q _ pauliZ * (q _ pauliZ * 1))) = _
   rw [one_smul, mul_one]
   refine (pauliX_pauliZ_pair q hq (by simp) ?_ ?_).trans ?_
-  · exact commute_prod_pauliX q hq (by grind)
-  · exact commute_prod_pauliX q hq (by grind)
+  · exact commute_prod_pauliX q hq (by simp)
+  · exact commute_prod_pauliX q hq (by simp)
   · simp [mul_assoc]
 
 /-- **The transformed dual Gauss law at the corner plaquette at `(0, n)`**: with `l` the link

@@ -88,7 +88,7 @@ variable {I W : Type*} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
 
 /-- A family of indices of the strands, grouped by the vertices of the strands. -/
 def fiberEquiv (n : Type*) (s : I → W) : (I → n) ≃ ∀ w, {i // s i = w} → n where
-  toFun x _ i := x i.1
+  toFun x _ i := x i.val
   invFun z i := z (s i) ⟨i, rfl⟩
   left_inv _ := rfl
   right_inv z := by
@@ -226,7 +226,7 @@ theorem mem_span_matching_of_commute (hSU : ∀ U ∈ specialUnitaryGroup n ℂ,
   refine Submodule.sum_mem _ fun τ _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
   refine ⟨(Equiv.sigmaFiberEquiv s).symm.trans
     ((Equiv.sigmaCongrRight τ).trans (Equiv.sigmaFiberEquiv s)),
-    fun i ↦ (τ (s i) ⟨i, rfl⟩).2, ?_⟩
+    fun i ↦ (τ (s i) ⟨i, rfl⟩).property, ?_⟩
   ext y x
   simp only [L, LinearEquiv.coe_toLinearMap, coe_reindexLinearEquiv, reindex_apply, Equiv.symm_symm,
     submatrix_apply, matching, Matrix.of_apply, Finset.prod_ite_zero, Finset.prod_const_one]
@@ -263,7 +263,7 @@ theorem polynomialAlgebra_gaugeAct (k : V → G) {f : (E → G) → ℂ} (hf : f
 variable (D Λ) in
 /-- The gauge transformation of the polynomial functions of the links. -/
 def translate (k : V → G) : polynomialAlgebra D E →ₐ[ℂ] polynomialAlgebra D E where
-  toFun p := ⟨fun g ↦ p.1 (gaugeAct (Λ := Λ) k⁻¹ g), polynomialAlgebra_gaugeAct _ p.2⟩
+  toFun p := ⟨fun g ↦ p.val (gaugeAct (Λ := Λ) k⁻¹ g), polynomialAlgebra_gaugeAct _ p.property⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -273,7 +273,7 @@ def translate (k : V → G) : polynomialAlgebra D E →ₐ[ℂ] polynomialAlgebr
 theorem translate_mul (h k : V → G) (p : polynomialAlgebra D E) :
     translate D Λ (h * k) p = translate D Λ h (translate D Λ k p) := by
   refine Subtype.ext (funext fun g ↦ ?_)
-  exact congrArg p.1 (funext fun e ↦ by simp [gaugeAct, mul_assoc])
+  exact congrArg p.val (funext fun e ↦ by simp [gaugeAct, mul_assoc])
 
 /-- The gauge transformations of a polynomial are a finite combination with continuous
 coefficients. -/
