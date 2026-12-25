@@ -7,7 +7,7 @@ state with a gap of at least `(4/5) Δ₀` on all states. It is gauge invariant,
 every size of the lattice and without a cutoff. No gap and no penalty is assumed. An example are hard-core bosons in the representation of the group
 (`isMassive_hardCore`). **The same with fermions is proved in Lean if the fermion parity is a gauge transformation**, for example for `SU(N)` with `N` even, with the gap
 on the gauge-invariant states: `LGT.YangMills.IsLinkBasis.exists_groundState_fermions` and `LGT.YangMills.exists_fermionEntropy_le_specialUnitary`, see the section on fermions.
-**For odd `N`, in particular `SU(3)`, the area law with fermions is open here.** Everything else in this file is a plan; nothing is proved in Lean unless a declaration is named.
+**For every `N`, `SU(3)` included, the gap on all states and the area law with heavy fermions are proved in Lean on every finite lattice, in any dimension of space**, by an expansion: `LGT.YangMills.IsLinkBasis.exists_groundVector_fermions`, see the last section. Everything else in this file is a plan; nothing is proved in Lean unless a declaration is named.
 The pure theory is in `area_law_compact_group.md`, the general theory in `area_law_general.md`.
 
 **The Hamiltonian.** `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_v m_v + Σ_h t_h ψ†_x U_e ψ_y` on the square lattice, for a compact
@@ -99,7 +99,7 @@ gauge-invariant states, and the entropy of the fermions and the links of every s
 cutoff. `Examples/SpecialUnitaryFermions.lean` states it for `SU(N)`, `N` even, with the fermions of the library in the defining representation and no other
 hypothesis than the bounds of the couplings. `Examples/StaggeredFermionAreaLaw.lean` has masses of either sign, such as staggered ones, by a relabelling of the states of the vertices with a negative mass,
 and the Kogut–Susskind couplings in terms of `g`: `exists_hasFermionAreaLaw_specialUnitary` for `SU(N)`, `N` even, `exists_hasFermionAreaLaw_unitary` for `U(N)`, `N ≥ 1`, and
-`exists_hasFermionAreaLaw` for a compact matrix group with a link gap and a parity element. Not covered: odd `N` for `SU(N)`; states with static charges; light fermions.
+`exists_hasFermionAreaLaw` for a compact matrix group with a link gap and a parity element. Not covered by this theorem: odd `N` for `SU(N)`, for which see the last section; states with static charges; light fermions.
 
 Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
 along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in
@@ -235,12 +235,36 @@ of the particle or the creation operator of the hole `(v, a)`, up to a constant 
 *What is not claimed.* The exponent `w` is very large. The tensors are even, but they are not shown to be symmetric under a group action on the bonds; for commuting matter see `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq`. The bounds are uniform in the size of the lattice at fixed
 couplings, and nothing is said about a continuum limit.
 
-### Odd `N`: open
+### Every `N`, by the exchange factor
 
 For `SU(3)` no element of the group acts as the fermion parity: `D(z) = -1` has determinant `-1`. The parity of a vertex is then not a function of the
 links around it. A gauge-invariant state can have three quarks, an odd number, at one vertex and no flux on its links, so the string `∏ τ_z` cannot be
 written with link operators, and `W` does not exist. The `ℤ₂` extension of the same source (`LGTLean/Gauge/Z2Extension.lean`,
-`Reduction/FermionElimination/Z2Equivalence.lean`) adds a qubit to every link, for every group. **It does not fit the weak-coupling theorem as it stands**: the
-qubits have no energy of their own, so the lowest state of a link is degenerate, and the constraint of no `ℤ₂` flux selects a superposition of all loop patterns, not a
-product state. One would need the stability of the gap of that commuting Hamiltonian, or an argument that uses the equivalence with the
-fermionic theory. The gap on all states is known for `SU(3)` by the theorem with the exchange factor quoted above; the area law is open in this plan.
+`Reduction/FermionElimination/Z2Equivalence.lean`) adds a qubit to every link, for every group. It does not fit the weak-coupling theorem as it stands: the
+qubits have no energy of their own, so the lowest state of a link is degenerate.
+
+**The strings need not be absorbed. The gap and the area law are proved in Lean for every compact matrix group with a gap `c` of the electric energy of a link, `SU(3)` included, on every
+finite lattice whose plaquettes have four different links** (`LGT.YangMills.IsLinkBasis.exists_groundVector_fermions`, `LGTLean/Examples/CompactGroupFermionExpansion.lean`). Let at most `d` plaquettes and
+hopping terms involve a given link or vertex, `Δ ≤ a_e c`, the energy of a vertex have one lowest state, gauge invariant, with the others at least `Δ` above it, and `|β_p|, |t_e| ≤ B`. If
+
+`640 e d² N² B ≤ Δ`,
+
+there is a normalized gauge-invariant ground vector, unique up to a factor, with the gap `(4/5) Δ` **on all states**, with or without static charges, and `S(A) ≤ |∂A|/(8 d)` for every set `A` of vertices. The entropy is that
+of the von Neumann algebra of the fermions at the vertices of `A` and the links that begin there, for the strings of any order of the vertices. `∂A` is the set of the links and vertices of
+the region in a common term with one outside. For `SU(N)`, every `N ≥ 2`, with masses of either sign, `|m_v| ≥ M₀`, `|t_e| ≤ t₀` and the Kogut–Susskind couplings on the open and the periodic hypercubic lattice of
+dimension `D ≥ 2`, the condition is `2560 e D² N² max(1/(2g²), t₀) ≤ min(M₀, (g²/2) C_F)`, with `d = 2D` (`exists_groundVector_fermions_hypercubic_specialUnitary`).
+
+*Proof.* It is the expansion of `area_law_expansion_nonabelian.md` with the exchange factor `σ` of the fermions.
+
+1. **Locality.** The parity of a state of a vertex is counted from its lowest state, so with a negative mass it counts the holes. The hopping terms with their strings commute with the creation of even excitations elsewhere, and
+   are local for `σ` (`Models/YangMills/FermionLocality.lean`). The dressing `T` is even (`Reduction/ProductVacuum/ExchangeDressing.lean`).
+2. **The cut.** Let the vertices of `A` come first. For configurations `x`, `y` without a common excited site `σ(x, y) = σ_A(x_A, y_A) σ_B(x_B, y_B) (-1)^{p(x_B) p(y_A)}`. If `x` is even, `p(x_B) = p(x_A)`, and `σ_A(x_A, y_A) (-1)^{p(x_A) p(y_A)}` is
+   the exchange factor of the opposite order on `A`. So `σ` is a product of factors of the two sides (`factorsAlong_fermionic`, `Reduction/ProductVacuum/FermionicCut.lean`), and `‖a†(T) f‖₁ ≤ ‖T‖₁ ‖f‖₁` holds in the trace norm across the cut
+   for even `T`. No splitting of `T` by the parities of its two parts is needed.
+3. **The terms.** A string is a product of signs of single vertices, so a hopping term is a sum of `N²` products of two contractions, one for each side of the cut. Its norm in the trace norm of the blocks is at most `4 N² |t|`, as for a plaquette
+   (`Reduction/CutProducts.lean`, `Models/YangMills/FermionCut.lean`). The number of states of a link does not enter.
+4. **No cutoff, any order.** The ground vectors between finitely many states of the links converge, and the bound of the Schmidt coefficients passes to the limit (`Reduction/WeakCouplingGroundState.lean`). The ground vectors for two orders are related by the sign of the reordering, since they are unique.
+
+*What is not claimed.* The condition is one of strong coupling and heavy fermions at a fixed lattice spacing, sufficient and not sharp. Nothing is said about light fermions or a continuum limit. The approximation by projected entangled pair states above is proved
+only if a central element acts as the parity; for `SU(3)` it is open here. Two short web searches (2026-12-25) found no area law for a lattice gauge theory with fermions in more than one dimension of space at strong coupling; this is no evidence that there is none.
+The mechanism, an expansion about a product state, is standard.

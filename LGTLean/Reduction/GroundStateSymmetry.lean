@@ -140,40 +140,48 @@ variable {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
   {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {u : 𝔼 → κ → ℝ} {o : κ}
   {Δ v ρ : ℝ} {k d : ℕ}
 
-/-- **The ground state at weak coupling has the symmetries of the product state.** Under the
-hypotheses of `LGT.LocalCutoff.exists_isGappedGroundState_of_isWeakCoupling` there is a ground state
-with the gap `δ` that is fixed by every isometry `W` that commutes with `Σ_p T_p` and with the
-projections onto the level sets of `Σ_e u_e`, and that fixes the state `o` at all sites. -/
-theorem exists_isGappedGroundState_of_isWeakCoupling_symm (hρ0 : 0 < ρ) (hρ : ρ < 1)
+/-- Terms with a common factor. -/
+theorem IsLocalFor.smul [DecidableEq κ] {σ : ExchangeFactor fun _ : 𝔼 ↦ o} {Q : Type*}
+    [AddCommGroup Q] {q : (𝔼 → κ) → Q} (h : IsLocalFor σ q S T) (z : ℂ) :
+    IsLocalFor σ q S fun p ↦ z • T p where
+  join_eq := h.join_eq
+  isCentral := h.isCentral
+  eq_of_ne_zero p x y hxy := h.eq_of_ne_zero p x y fun h0 ↦ hxy (by
+    change z * T p (ketL2 y) x = 0
+    rw [h0, mul_zero])
+  isLocal s p := (h.isLocal s p).smul z
+
+/-- **The ground state at weak coupling has the symmetries of the product state**, for terms that
+are local for an exchange factor: a ground state with the gap `δ` is fixed by every isometry `W`
+that commutes with `Σ_p T_p` and with the projections onto the level sets of `Σ_e u_e`, and that
+fixes the state `o` at all sites. -/
+theorem IsLocalFor.map_eq [DecidableEq κ] {σ : ExchangeFactor fun _ : 𝔼 ↦ o} {Q : Type*}
+    [AddCommGroup Q] {q : (𝔼 → κ) → Q} (hσ : IsLocalFor σ q S T) (hρ0 : 0 < ρ) (hρ : ρ < 1)
     (h : IsWeakCoupling (fun _ : 𝔼 ↦ o) u S Δ (√2 ^ k * v) k d)
-    (hmem : ∀ p, T p ∈ (configNet 𝔼 κ).region (S p)) (hsa : ∀ p, IsSelfAdjoint (T p))
-    (hT : ∀ p, ‖T p‖ ≤ ρ * v) :
-    ∃ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ), FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e))
-      (∑ p, T p) Ω E₀ (Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d) ∧
-      ∀ W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) →
-        (∀ (c : ℝ) ψ, FluxTail.cut {k : 𝔼 → κ | ∑ e, u e (k e) = c} (W ψ) =
-          W (FluxTail.cut {k | ∑ e, u e (k e) = c} ψ)) →
-        Commute W (∑ p, T p) → W (ketL2 fun _ ↦ o) = ketL2 (fun _ ↦ o) → W Ω = Ω := by
-  classical
+    (hsa : ∀ p, IsSelfAdjoint (T p)) (hT : ∀ p, ‖T p‖ ≤ ρ * v) {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}
+    (hΩ : FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀
+      (Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d))
+    {W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ)
+    (hWd : ∀ (c : ℝ) ψ, FluxTail.cut {k : 𝔼 → κ | ∑ e, u e (k e) = c} (W ψ) =
+      W (FluxTail.cut {k | ∑ e, u e (k e) = c} ψ))
+    (hWT : Commute W (∑ p, T p)) (hWo : W (ketL2 fun _ ↦ o) = ketL2 (fun _ ↦ o)) : W Ω = Ω := by
   set δ := Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d with hδdef
   have hδ : 0 < δ := h.gapConstant_pos
   -- the ground states along the path
   have hpath (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) : ∃ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ),
       FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) ((t : ℂ) • ∑ p, T p) Ω E₀ δ := by
     rw [Finset.smul_sum]
-    refine exists_isGappedGroundState_of_isWeakCoupling (T := fun p ↦ (t : ℂ) • T p) hρ0 hρ h
-      (fun p ↦ Subalgebra.smul_mem _ (hmem p) _) (fun p ↦ ?_) fun p ↦ ?_
-    · exact IsSelfAdjoint.smul (by rw [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal])
-        (hsa p)
-    · refine (norm_smul_le _ _).trans ?_
+    have h2 : ∀ p, IsSelfAdjoint ((t : ℂ) • T p) := fun p ↦
+      IsSelfAdjoint.smul (by rw [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal]) (hsa p)
+    have h3 : ∀ p, ‖(t : ℂ) • T p‖ ≤ ρ * v := fun p ↦ by
+      refine (norm_smul_le _ _).trans ?_
       rw [Complex.norm_real, Real.norm_of_nonneg h0]
       exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans (hT p)
+    obtain ⟨Ω, E₀, -, hΩ, -⟩ := (hσ.smul (t : ℂ)).exists_isGappedGroundState hρ0 hρ h h2 h3
+    exact ⟨Ω, E₀, hΩ⟩
   obtain ⟨N, hN⟩ := exists_nat_gt (‖∑ p, T p‖ / δ)
   have hN0 : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
   rw [div_lt_iff₀ hδ] at hN
-  obtain ⟨Ω, E₀, hΩ⟩ := hpath 1 zero_le_one le_rfl
-  rw [Complex.ofReal_one, one_smul] at hΩ
-  refine ⟨Ω, E₀, hΩ, fun W hWi hWd hWT hWo ↦ ?_⟩
   have key (i : ℕ) (hi : i ≤ N) : ∀ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ),
       FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (((i / N : ℝ) : ℂ) • ∑ p, T p) Ω E₀ δ →
         W Ω = Ω := by
@@ -209,6 +217,25 @@ theorem exists_isGappedGroundState_of_isWeakCoupling_symm (hρ0 : 0 < ρ) (hρ :
       exact hN
   refine key N le_rfl Ω E₀ ?_
   rwa [div_self hN0.ne', Complex.ofReal_one, one_smul]
+
+/-- **The ground state at weak coupling has the symmetries of the product state.** Under the
+hypotheses of `LGT.LocalCutoff.exists_isGappedGroundState_of_isWeakCoupling` there is a ground state
+with the gap `δ` that is fixed by every isometry `W` that commutes with `Σ_p T_p` and with the
+projections onto the level sets of `Σ_e u_e`, and that fixes the state `o` at all sites. -/
+theorem exists_isGappedGroundState_of_isWeakCoupling_symm (hρ0 : 0 < ρ) (hρ : ρ < 1)
+    (h : IsWeakCoupling (fun _ : 𝔼 ↦ o) u S Δ (√2 ^ k * v) k d)
+    (hmem : ∀ p, T p ∈ (configNet 𝔼 κ).region (S p)) (hsa : ∀ p, IsSelfAdjoint (T p))
+    (hT : ∀ p, ‖T p‖ ≤ ρ * v) :
+    ∃ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ), FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e))
+      (∑ p, T p) Ω E₀ (Δ - 2 * Real.exp 1 * (√2 ^ k * v) * d) ∧
+      ∀ W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, (∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ) →
+        (∀ (c : ℝ) ψ, FluxTail.cut {k : 𝔼 → κ | ∑ e, u e (k e) = c} (W ψ) =
+          W (FluxTail.cut {k | ∑ e, u e (k e) = c} ψ)) →
+        Commute W (∑ p, T p) → W (ketL2 fun _ ↦ o) = ketL2 (fun _ ↦ o) → W Ω = Ω := by
+  classical
+  obtain ⟨Ω, E₀, hΩ⟩ := exists_isGappedGroundState_of_isWeakCoupling hρ0 hρ h hmem hsa hT
+  exact ⟨Ω, E₀, hΩ, fun W h1 h2 h3 h4 ↦
+    (isLocalFor_trivial hmem).map_eq hρ0 hρ h hsa hT hΩ h1 h2 h3 h4⟩
 
 end LocalCutoff
 

@@ -15,6 +15,7 @@ import LGTLean.Examples.CompactGroupExpansionAreaLaw
 import LGTLean.Examples.CompactGroupExpansionPEPS
 import LGTLean.Examples.CompactGroupExpansionSymmetricPEPS
 import LGTLean.Examples.CompactGroupFermionAreaLaw
+import LGTLean.Examples.CompactGroupFermionExpansion
 import LGTLean.Examples.CompactGroupFermionPEPS
 import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
@@ -638,12 +639,15 @@ import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionAlgebra
+import LGTLean.Models.YangMills.FermionCut
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionGauss
+import LGTLean.Models.YangMills.FermionLocality
 import LGTLean.Models.YangMills.FermionModes
 import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
+import LGTLean.Models.YangMills.FermionTerms
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
@@ -1370,6 +1374,7 @@ import LGTLean.Reduction.CompactGroupRotation
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.CutProducts
 import LGTLean.Reduction.Digital.ControlledGaugeMatter
 import LGTLean.Reduction.Digital.CouplingRamp
 import LGTLean.Reduction.Digital.DigitalLocalObservable

@@ -3357,7 +3357,11 @@ fermions, if a central element of the group acts as the fermion parity (`Example
 (`Examples/{SpecialUnitaryFermions,StaggeredFermionAreaLaw}.lean`). In these cases the ground state is near a gauge-invariant
 fermionic projected entangled pair state (`Examples/{CompactGroupFermionPEPS,StaggeredFermionPEPS}.lean`,
 `Gauge/ContractionSign.lean`, `States/PEPS/Fermionic/{TensorNetwork,Fermionization}.lean`); left are light matter
-(`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
+(`docs/conjectures/physical_gap.md`) and the fermionic network for `SU(3)`. **For every compact matrix group, `SU(3)` included, the gap on all
+states and the area law with heavy fermions are proved on every finite lattice, in any dimension of space, by an expansion**
+(`Examples/CompactGroupFermionExpansion.lean`, `Models/YangMills/{FermionLocality,FermionCut,FermionTerms}.lean`,
+`docs/conjectures/area_law_matter.md`); the general parts, the expansion for an exchange factor
+(`Reduction/ProductVacuum/{ExchangeDressing,FermionicCut}.lean`, `Reduction/CutProducts.lean`), are to be moved to QICLean. For light matter, where the gap is one on the
 gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
 (`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis. **For planar Hamiltonians with a local symmetry the area law follows from the gap on the invariant
 functions and a bound of every height with probability `3/4`** (`Reduction/{PlanarSymmetry,GroundStateBoxOn,CoarseHeight}.lean`, `Net/InvariantFilter/`,
