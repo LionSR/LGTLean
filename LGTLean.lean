@@ -1568,11 +1568,14 @@ import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
+import LGTLean.States.PEPS.GaugeInvariantApproximation
 import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.InformationReset
+import LGTLean.States.PEPS.InvariantProjection
+import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
 import LGTLean.States.PEPS.PlanarApproximation

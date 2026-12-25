@@ -1,23 +1,25 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status, 2026-12-25: (P) and (P″) without gauge invariance are proved in Lean, given the gap for (P) and without a hypothesis for (P″).** See "What is
-proved". **(P′), a gauge-invariant PEPS, is not proved**; step IV is a paper argument. For the literature see the last section. The file name and the
-order of the sections are those of the plan.
+**Status, 2026-12-25: proved in Lean**, with the error `3/L`: (P′), a gauge-invariant PEPS, given the gap, and (P″), for `SU(N)` at strong coupling, without a
+hypothesis on the gap. See "What is proved". For the literature see the last section. The order of the sections is that of the plan.
 
 ## What is proved
 
-`Examples/CompactGroupPEPS.lean`, by the general theorem `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`) for planar Hamiltonians
-on the links with any set of states of a link.
+`Examples/CompactGroupPEPS.lean`.
 
-- `LGT.YangMills.IsLinkBasis.exists_hasNearbyPEPS_of_physical_gap`: (P). `L ≥ 2`, `Ω` gauge invariant with `H Ω = E₀ Ω` and a gap `Δ` on the gauge-invariant
-  algebraic states (**hypothesis**). Then `HasNearbyPEPS s A w (2/L) Ω`: a unit vector `χ` within `2/L` of `Ω`, on the states `s` of a link with
-  `E² ≤ C ⌈log (L + h₀)⌉²`, is a multiple of the vector of a PEPS on the vertices with bond dimensions at most `A L^w`. `C, h₀, A, w` depend on the group
-  and its representation, `a₀, a₁, B, Δ` only. The cutoff is `⌈log (L + h₀)⌉` and not `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered.
-- `LGT.YangMills.IsLinkBasis.exists_groundVector_hasNearbyPEPS`: the same at strong coupling, `160 e N B < a₀ c`, without a hypothesis on the gap.
-- `LGT.YangMills.exists_hasNearbyPEPS_specialUnitary`: (P″) without gauge invariance, `SU(N)`, `160 e N < g⁴ C_F`.
+- `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap`: (P′). `L ≥ 2`, `Ω` gauge invariant with `H Ω = E₀ Ω` and a gap `Δ` on the gauge-invariant
+  algebraic states (**hypothesis**). Then `HasInvariantPEPS b s A w (3/L) Ω`: a unit vector `χ` within `3/L` of `Ω`, on the states `s` of a link with
+  `E² ≤ C ⌈log (L + h₀)⌉²`, invariant under all gauge transformations at the vertices, is a multiple of the vector of a PEPS on the vertices with bond
+  dimensions at most `A L^w`. `C, h₀, A, w` depend on the group and its representation, `a₀, a₁, B, Δ` only. The cutoff is `⌈log (L + h₀)⌉` and not
+  `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered. Without gauge invariance the error is `3/(2 L)` (`exists_hasNearbyPEPS_of_physical_gap`).
+- `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling, `160 e N B < a₀ c`, without a hypothesis on the gap.
+- `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: (P″), `SU(N)`, `160 e N < g⁴ C_F`.
+- `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
+  states of a link, from a gap on all states.
 
-The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
-a factor; it is a statement about polynomial growth and not a practical bound.
+**Limits.** The vector of the network is gauge invariant; that its tensors can be chosen symmetric under an action of the group on the bonds is not
+shown. The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
+a factor: this is a statement about polynomial growth and not a practical bound. Errors below the order of `1/L` are not treated.
 
 ## Target
 
@@ -108,13 +110,14 @@ unique ground state with gap `Δ` of a Hamiltonian with product terms (`IsProduc
 of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. Its application to `Φ` is `exists_hasPEPSApproximation_link`; the number of
 states `q` is a power of `L` there, which is enough.
 
-**IV. Gauge invariance.** As in `area_law_2d.md`, "On paper only". `P = ∏_v P_v` is the projection onto Gauss' law. It commutes with the cutoff, `P Ω = Ω` and
-`‖P‖ ≤ 1`, so for the PEPS vector `ψ` of (P) `‖P ψ - Ω‖ ≤ ‖ψ - Ω‖`, and normalizing at most doubles the error. `P_v` acts on the two links of `v` and
-on one link of each of the vertices to the left and below. Expanded in the matrix units of these two links it is a network with one bond from
-`v` to each of the two vertices, of dimension at most `|K|²`, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
-multiplied by at most `|K|²`, a power of `log L`.** *Paper argument; to do.* It is not a constant factor, but the bound stays polynomial.
+**IV. Gauge invariance. Proved**: `LGT.LocalCutoff.HasNearbyPEPS.exists_invariant` (`States/PEPS/GaugeInvariantApproximation.lean`), from the general statements
+`LGT.PEPS.exists_tensor_mulVec` (`LocalOperator.lean`) and `exists_invariant_tensor` (`InvariantProjection.lean`). `P = ∏_v P_v` is the projection onto Gauss' law.
+It commutes with the cutoff, `P Ω = Ω` and `‖P‖ ≤ 1`, so `P` does not increase the distance from `Ω`, and normalizing at most doubles the error. `P_v` commutes
+with all operators on the other links, so it acts on the links at `v` only, that is, on `v` and on the vertices to the left and below. Expanded in the matrix units of these two
+vertices it is a network with one bond from `v` to each of them, and every edge of the lattice is used by one `P_v` only. **The bond dimension is
+multiplied by at most `|K|⁴`**, which is a power of `L` by the bound used. Matrix units of the single links would give `|K|²`.
 
-**V. `SU(N)` at strong coupling. Proved**, without gauge invariance.
+**V. `SU(N)` at strong coupling. Proved.**
 
 ## The error
 
@@ -206,7 +209,7 @@ those of the Lean proof and differ from the ones above.
 2. I2. Done.
 3. I1 and III. Done, for one vector.
 4. 0, 0′ and V. Done.
-5. IV. Open in Lean.
+5. IV. Done.
 
 ## Relation to the literature
 

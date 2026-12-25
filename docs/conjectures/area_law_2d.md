@@ -402,6 +402,10 @@ left and below. So it is a tensor network operator with bonds from `v` to these
 two vertices, of dimension at most `q²`, the dimension of the operators on one
 link. Every edge of the lattice is used by one `P_v` only.
 
+In Lean, with `q⁴` in place of `q²` and for any finite set of states of a link:
+`LGT.LocalCutoff.HasNearbyPEPS.exists_invariant`, see `peps_without_cutoff.md`.
+It has not been applied to the theorems (b) here.
+
 ## Open
 
 * The gap of compact QED for `g⁴ < 40 e`, uniformly in the size of the lattice. It is the only hypothesis

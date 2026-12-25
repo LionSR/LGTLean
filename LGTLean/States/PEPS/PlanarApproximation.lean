@@ -17,10 +17,10 @@ of at most `N` products, and let `Ω` be a normalized ground state with a gap `�
 the number of states of a link with height at most `M` be at most `C e^(a M)`.
 
 **For every `L ≥ 2` there is a unit vector `Φ` on the states with heights of at most
-`⌈log (L + h₀)⌉`, within `1/L` of `Ω`, which is within `1/L` of a projected entangled pair state on
+`⌈log (L + h₀)⌉`, within `1/L²` of `Ω`, which is within `1/L` of a projected entangled pair state on
 the vertices of bond dimension at most `A L^c`**
 (`LGT.LocalCutoff.exists_hasPEPSApproximation_link`, and `LGT.LocalCutoff.exists_hasNearbyPEPS` for
-`Ω` itself, with the error `2/L`). The numbers `h₀`, `A` and `c` depend on the
+`Ω` itself, with the error `3/(2 L)`). The numbers `h₀`, `A` and `c` depend on the
 bounds of the Hamiltonian, on `Δ`, `C` and `a` only. The physical space of a vertex is that of its
 two outgoing links, and the heights are cut off at the order of `log L`.
 
@@ -255,7 +255,7 @@ with the bounds `D` on the links of the `L × L` square lattice, `L ≥ 2`, with
 of a link. Let every term be a sum of at most `N` products of contractions of the links with
 coefficients of at most `J`, and let the number of states with height at most `M` be at most
 `C e^(a M)`. Then there is a unit vector `Φ` on the states with heights of at most
-`⌈log (L + h₀)⌉`, with `‖Ω - Φ‖ ≤ 1/L`, that is within `1/L`, up to a phase, of the normalized
+`⌈log (L + h₀)⌉`, with `‖Ω - Φ‖ ≤ 1/L²`, that is within `1/L`, up to a phase, of the normalized
 vector of a projected entangled pair state on the vertices, with the two outgoing links of a vertex
 as its physical space, and with bond dimensions at most `A L^c`.
 
@@ -273,7 +273,7 @@ theorem exists_hasPEPSApproximation_link (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
       ∃ Φ : EuclideanSpace ℂ (Config fun _ : Link L ↦ states f (uniformHeight (L + h₀))),
         ‖Φ‖ = 1 ∧
         ‖Ω - boxIncl (boxConfig fun _ : Link L ↦ states f (uniformHeight (L + h₀))) Φ‖ ≤
-          (L : ℝ)⁻¹ ∧
+          ((L : ℝ) ^ 2)⁻¹ ∧
         HasPEPSApproximation A c L (Fintype.card (states f (uniformHeight (L + h₀))) ^ 2)
           (blockVector Φ) := by
   classical
@@ -316,8 +316,11 @@ theorem exists_hasPEPSApproximation_link (D : PlanarBounds) (hR : 1 ≤ D.R) (J 
     refine inv_anti₀ (by linarith) ?_
     calc (n : ℝ) = n ^ 1 := (pow_one _).symm
       _ ≤ n ^ 200 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have hnL : (n : ℝ)⁻¹ ≤ (L : ℝ)⁻¹ := inv_anti₀ (by linarith) (by rw [hn]; push_cast; linarith)
-  refine ⟨Φ, hΦ, hd.trans (hinv.trans hnL), ?_⟩
+  have hinv2 : ((n : ℝ) ^ 200)⁻¹ ≤ ((L : ℝ) ^ 2)⁻¹ := by
+    have hLn : (L : ℝ) ≤ n := by rw [hn]; push_cast; linarith
+    refine inv_anti₀ (by positivity) ((pow_le_pow_left₀ (by linarith) hLn 2).trans ?_)
+    exact pow_le_pow_right₀ (by linarith) (by norm_num)
+  refine ⟨Φ, hΦ, hd.trans hinv2, ?_⟩
   have hbounds := HB hne (preconnected_rectangularDomain L) hS h hprod hΩ n hext
     (fun _ ↦ states f (uniformHeight n)) Φ hΦ
     (hd.trans (hinv.trans (by rw [one_div]; exact inv_anti₀ two_pos hnR))) hclose
@@ -402,6 +405,12 @@ def HasNearbyPEPS {κ : Type} [DecidableEq κ] {L : ℕ} (s : Finset κ) (A c ε
     ‖Ω - boxIncl (boxConfig fun _ : Link L ↦ s) χ‖ ≤ ε ∧ blockVector χ = z • pepsVector B ∧
     (∀ e, 0 < B.bondDim e) ∧ ∀ e, (B.bondDim e : ℝ) ≤ A * (L : ℝ) ^ c
 
+theorem HasNearbyPEPS.mono {κ : Type} [DecidableEq κ] {L : ℕ} {s : Finset κ} {A c ε ε' : ℝ}
+    {Ω : ConfigL2 (Link L) κ} (h : HasNearbyPEPS s A c ε Ω) (hε : ε ≤ ε') :
+    HasNearbyPEPS s A c ε' Ω := by
+  obtain ⟨χ, B, z, h1, h2, h3⟩ := h
+  exact ⟨χ, B, z, h1, h2.trans hε, h3⟩
+
 /-- An approximation of a vector near `Ω` is one of `Ω`. -/
 theorem hasNearbyPEPS_of_hasPEPSApproximation {κ : Type} [DecidableEq κ] {L : ℕ} {s : Finset κ}
     {A c δ : ℝ} {Ω : ConfigL2 (Link L) κ} {Φ : EuclideanSpace ℂ (Config fun _ : Link L ↦ ↥s)}
@@ -434,9 +443,9 @@ theorem hasNearbyPEPS_of_hasPEPSApproximation {κ : Type} [DecidableEq κ] {L : 
         ((LinearIsometry.norm_map _ _).trans_le h1))
 
 /-- **Projected entangled pair states near a gapped ground state without a cutoff.** This is
-`LGT.LocalCutoff.exists_hasPEPSApproximation_link` for `Ω` itself: a unit vector within `2/L` of
-`Ω`, on states with heights of at most `⌈log (L + h₀)⌉`, is a multiple of a projected entangled
-pair state with bond dimensions at most `A L^c`. **The gap `Δ` is a hypothesis.** -/
+`LGT.LocalCutoff.exists_hasPEPSApproximation_link` for `Ω` itself: a unit vector within
+`3/(2 L)` of `Ω`, on states with heights of at most `⌈log (L + h₀)⌉`, is a multiple of a projected
+entangled pair state with bond dimensions at most `A L^c`. **The gap `Δ` is a hypothesis.** -/
 theorem exists_hasNearbyPEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : ℕ) {Δ : ℝ}
     (hΔ : 0 < Δ) (C : ℝ) (a : ℕ) :
     ∃ (h₀ : ℕ) (A c : ℝ), 0 < A ∧ 0 < c ∧ ∀ {κ : Type} [DecidableEq κ] {P : Type*} [Fintype P]
@@ -446,12 +455,23 @@ theorem exists_hasNearbyPEPS (D : PlanarBounds) (hR : 1 ≤ D.R) (J : ℝ) (N : 
       (∀ p, HasSiteProducts (S p) (T p) J N) →
       (∀ M : ℕ, ((states f M).card : ℝ) ≤ C * Real.exp (a * M)) →
       FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
-      HasNearbyPEPS (states f (uniformHeight (L + h₀))) A c (2 / L) Ω := by
+      HasNearbyPEPS (states f (uniformHeight (L + h₀))) A c (3 / (2 * L)) Ω := by
   obtain ⟨h₀, A, c, hA, hc, H⟩ := exists_hasPEPSApproximation_link D hR J N hΔ C a
-  refine ⟨h₀, A, c, hA, hc, fun hL h hprod hcard hΩ ↦ ?_⟩
+  refine ⟨h₀, A, c, hA, hc,
+    fun {κ _ P _ L T S f u o Ω E₀} hL h hprod hcard hΩ ↦ ?_⟩
   obtain ⟨Φ, -, hd, hP⟩ := H hL h hprod hcard hΩ
-  have h1 := hasNearbyPEPS_of_hasPEPSApproximation hd hP
-  rwa [← two_mul, ← div_eq_mul_inv] at h1
+  refine (hasNearbyPEPS_of_hasPEPSApproximation hd hP).mono ?_
+  have hLR : (2 : ℝ) ≤ L := by exact_mod_cast hL
+  have h1 : ((L : ℝ) ^ 2)⁻¹ ≤ 1 / 2 * (L : ℝ)⁻¹ := by
+    rw [sq, mul_inv]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    rw [one_div]
+    exact inv_anti₀ two_pos hLR
+  have h2 : 3 / (2 * (L : ℝ)) = 1 / 2 * (L : ℝ)⁻¹ + (L : ℝ)⁻¹ := by
+    field_simp
+    ring
+  rw [h2]
+  linarith
 
 end LocalCutoff
 
