@@ -690,6 +690,7 @@ import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
 import LGTLean.Net.CompactResolvent
 import LGTLean.Net.ConditionalProjection
+import LGTLean.Net.ConfigEntropy
 import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ConvolutionPower
@@ -930,6 +931,7 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
+import LGTLean.Net.ProductTerms.GroupedSubvolumeLaw
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
@@ -1008,6 +1010,7 @@ import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.SiteGrouping
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
@@ -1404,6 +1407,7 @@ import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PlanarSubvolume
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductVacuum.Analytic

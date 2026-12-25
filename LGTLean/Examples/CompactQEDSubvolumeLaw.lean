@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDChargePenalty
 import LGTLean.Examples.StrongCouplingAreaLawUntruncated
+import LGTLean.Net.ConfigEntropy
 import LGTLean.Net.ProductTerms.RestrictEntropy
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.States.PEPS.SubvolumeGauge
@@ -158,13 +159,8 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {B : Finset E}
 /-- The weighted entropy of a unit vector is its entropy. -/
 theorem weightedEntropy_cutMatrix_of_norm_eq_one {X : E → Type*} [∀ e, Fintype (X e)]
     [∀ e, DecidableEq (X e)] {χ : EuclideanSpace ℂ (Config X)} (hχ : ‖χ‖ = 1) :
-    weightedEntropy (cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ))) = regionEntropy χ B := by
-  have h := ProductVacuum.regionState_eq_cutMatrix (A := B) χ
-  have h1 : (cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ)) *
-      (cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ)))ᴴ).trace.re = 1 := by
-    rw [← h, trace_regionState_eq_one hχ, Complex.one_re]
-  rw [weightedEntropy, h1, Real.negMulLog_one, sub_zero, regionEntropy]
-  exact (vonNeumannEntropy_congr h _ _).symm
+    weightedEntropy (cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ))) = regionEntropy χ B :=
+  weightedEntropy_cutCoeffs B hχ
 
 /-- The restriction to fewer fluxes does not increase the weighted entropy. -/
 theorem weightedEntropy_restrictVector_boxIncl_le {K K' : Finset ℤ} (hK : K ⊆ K')
@@ -261,19 +257,9 @@ theorem sq_mul_regionEntropy_eq {X : E → Type*} [∀ e, Fintype (X e)] [∀ e,
     (v : L1 (Config X)) {n : ℝ} (hn : 0 < n) (hv : n = ‖WithLp.toLp 2 (WithLp.ofLp v)‖) :
     n ^ 2 * regionEntropy (((n⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp v)) B =
       weightedEntropy (cutMatrix B v) := by
-  set χ := ((n⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp v) with hχ
-  have hχ1 : ‖χ‖ = 1 := by
-    rw [hχ, norm_smul, Complex.norm_real, norm_inv, Real.norm_of_nonneg hn.le, ← hv,
-      inv_mul_cancel₀ hn.ne']
-  have h2 : cutMatrix B v = (n : ℂ) • cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ)) := by
-    ext a b
-    rw [Matrix.smul_apply, cutMatrix, cutMatrix, of_apply, of_apply, hχ]
-    change v ((cutEquiv X B).symm (a, b)) =
-      (n : ℂ) * (((n⁻¹ : ℝ) : ℂ) * v ((cutEquiv X B).symm (a, b)))
-    rw [← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hn.ne', Complex.ofReal_one, one_mul]
-  have h3 := ProductVacuum.regionState_eq_cutMatrix (A := B) χ
-  rw [h2, weightedEntropy_smul (by rw [← h3, trace_regionState_eq_one hχ1])]
-  rw [regionEntropy, vonNeumannEntropy_congr h3 _ (isHermitian_mul_conjTranspose_self _)]
+  subst hv
+  rw [Complex.ofReal_inv]
+  exact sq_mul_regionEntropy_normalize B (norm_pos_iff.1 hn)
 
 end Sections
 
