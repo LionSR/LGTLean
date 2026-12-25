@@ -3308,8 +3308,9 @@ the later steps are generalized to sites of different dimensions as a pilot
 the proof for spins are met when the dimensions grow with a power of `log n`
 (`States/{BootstrapScales,CollarScales}.lean`). The amplification is proved,
 for a state with a family of local constraints on sites of different dimensions
-(`States/{AmplificationStatement,AmplificationPadding}.lean`). Left: the scan for such a state
-(`States/ScanStatement.lean`, plan in `docs/conjectures/area_law_scan.md`), hence the area law with a constant independent of the
+(`States/{AmplificationStatement,AmplificationPadding}.lean`). The scan is proved
+for such a state as well, with the gap as a hypothesis (`States/{ScanStatement,ScanProof}.lean`, record in
+`docs/conjectures/area_law_scan.md`). Left: the two bounds of the bootstrap and of the collar from the scan, hence the area law with a constant independent of the
 cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
 Outside the scope and the stages, at the request of the repository owner:

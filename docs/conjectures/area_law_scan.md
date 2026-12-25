@@ -1,9 +1,10 @@
 # The two statements that carry the strict area law
 
-**Status.** (Amp\*) is proved in Lean (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is stated in Lean
-(`LGT.AreaLawInterface.ScanStatement`) and **not proved**. Both are formulated from the formalized proof for spins in TNLean,
-for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the gap (Scan\*) is the
-only open input that is known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** Both are proved in Lean: (Amp\*) as `LGT.AreaLawInterface.amplificationAt`, (Scan\*) as
+`LGT.AreaLawInterface.scanStatement`. They are formulated from the formalized proof for spins in TNLean,
+for one unit vector and a finite family of local terms, on sites of different dimensions. The step from (Scan\*) to the
+bounds `RoughScanBound` and `SharpScanBound` below is an argument on paper. The two statements were the
+two inputs that the strict area law of compact QED (`area_law_2d.md`) needed besides the gap:
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -64,9 +65,9 @@ the sites, the terms, `Ψ`, `T`, `A` and the eigenvectors; the sequence of label
 (a) holds with `η` in place of the remainders, and (b), (c) hold at every stage, with the same `δ`. The dimension of
 the whole system enters the size of `k` and nothing else. So no statement may tie `k` to `n`.
 
-*In Lean.* `LGT.AreaLawInterface.ScanStatement` (`LGTLean/States/ScanStatement.lean`) is a definition of this statement;
-**nothing is proved about it**, also not for one `q`: the theorems of TNLean are for the ground state of a Hamiltonian,
-and a family of terms as here does not follow from them. Three points differ from the text above.
+*In Lean.* `LGT.AreaLawInterface.ScanStatement` (`LGTLean/States/ScanStatement.lean`) is the definition of this statement,
+and `LGT.AreaLawInterface.scanStatement` (`LGTLean/States/ScanProof.lean`) its proof. The gap of the sum of the terms is a
+hypothesis. Three points differ from the text above.
 
 - The terms are given in two families: `t_i` with an anchor within distance `r₀` of `S₀`, on the ball of radius `r₀`,
   and terms outside `S₀`. The scan runs over the first family. At most `μ₀` anchors at a site are asked for in this
@@ -169,7 +170,20 @@ the theorems for one `q`; the module docstrings say so.
 | b, upper bounds | `ActualSharpUpper` | `SharpUpper`; the choice of the labels is `SchmidtBellPrevector`, in place of `GlobalSchmidtBell` of QICLean |
 | d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
 | d, energy | `GenericChargeEnergy` | `ChargeEnergyScales`; the threshold does not depend on the dimensions |
-| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
+| e, assembly | `SourceSelectedSharpComparison`, the sharp comparison | `States/ScanSharp.lean` |
+| e, assembly | `SourceRoughSelection`, and the choice of the stage | `States/ScanThresholds.lean`, `States/ScanRough.lean`: (a), (b); `States/ScanProof.lean`: (Scan\*) |
+
+*Part (c) of the conclusion of (Scan\*) is proved* (`exists_sharp_scanOf` in `LGTLean/States/ScanSharp.lean`), for the scan of
+the statement and in its form. The constants `C`, `k` and the threshold for `n` depend on the exponents, `B₀` and `b` only. For
+all large numbers of replicas the comparison holds at every stage and every `p`, with the excess `δ` of the energy at that point.
+The hypothesis on the state is its gap, in the form of `LocalTerms`. The objects that both halves use are in
+`LGTLean/States/ScanReplicas.lean`, the scales in `ScanScales.lean`.
+
+*Parts (a) and (b)* hold at one stage and one `p` for all large numbers of replicas (`eventually_exists_rough` in
+`LGTLean/States/ScanRough.lean`), with the same `δ` and tree. So one number of replicas serves for (a), (b) and (c), and
+**(Scan\*) is proved** (`scanStatement` in `LGTLean/States/ScanProof.lean`). TNLean fixes the radius
+`r₀ = ⌈C_r (log n)²⌉` with a constant `C_r`; for `r₀ ≤ B₀ (log n)^b` with any `b` its thresholds are used with
+`C_r = r₀ / (log n)²`, which depends on `n` (`LGTLean/States/ScanThresholds.lean`, `exists_scanThresholds`).
 
 `exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
 the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
@@ -245,7 +259,7 @@ same is proved for the collar bound (`LGT.CollarScales.exists_collarThreshold_le
 (`LGT.CollarScales.exists_amplificationThreshold_le`), there with an arbitrary prefactor and rate of the omission
 estimate, bounded by a power of `log n`, and a fixed decay. So the order of the constants is not an obstacle, once
 the theorems are stated with the thresholds as they are and with the coefficient of the budget as an argument.
-These are statements about numbers; the theorems for sites of different dimensions are not proved.
+These are statements about numbers; `LGTLean/States/ScanProof.lean` uses such thresholds for (Scan\*).
 
 The derivations of (R) and (Col) from (Scan\*) also have one `Fin q` in TNLean, in some 12 files. They are arguments about a
 state and can be proved in LGTLean.

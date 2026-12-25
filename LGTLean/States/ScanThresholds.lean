@@ -17,12 +17,13 @@ bounded by a power of `log n`.
 
 ## Main definitions
 
-* `LGT.AreaLawInterface.ScanScales` — the inequalities between the scales `m = ⌊n^μ⌋`, `D = ⌈n^κ⌉`,
-  `L = ⌊n^(1-ℓ)⌋`, `K = L / (8 m)` and `r₀`, and the threshold for the energy of a charge.
+* `LGT.AreaLawInterface.ScanThresholds` — the inequalities between the scales `m = ⌊n^μ⌋`,
+  `D = ⌈n^κ⌉`, `L = ⌊n^(1-ℓ)⌋`, `K = L / (8 m)` and `r₀`, and the threshold for the energy of a
+  charge.
 
 ## Main results
 
-* `LGT.AreaLawInterface.exists_scanScales` — **these inequalities hold for all large
+* `LGT.AreaLawInterface.exists_scanThresholds` — **these inequalities hold for all large
   `n`**, uniformly in `r₀`, `μ₀` and `q₀`, and the two coefficients in the bounds of the scan are
   at most `C (log n)^k`.
 
@@ -57,7 +58,7 @@ theorem radiusConstant_pos {r₀ n : ℕ} (hr : 1 ≤ r₀) (hn : 1 ≤ Real.log
 
 /-- **The scales of the scan** at `n`, for terms of radius `r₀` with at most `μ₀` anchors at a
 site. -/
-structure ScanScales (F : ScannerExponents) (C_T P : ℝ) (n r₀ μ₀ : ℕ) : Prop where
+structure ScanThresholds (F : ScannerExponents) (C_T P : ℝ) (n r₀ μ₀ : ℕ) : Prop where
   two_le : 2 ≤ n
   one_le_log : 1 ≤ Real.log n
   eight_le_K : 8 ≤ F.K n
@@ -118,9 +119,9 @@ private theorem polyLog_transportLogDimBound {q r : σ → ℕ}
   simpa only [Nat.cast_pow, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] using
     ((((PolyLog.const hN 2).mul hr).add hN (.const hN 1)).pow hN 2)
 
-private theorem eventually_scanScales (F : ScannerExponents) (C_T P : ℝ) {r m : σ → ℕ}
+private theorem eventually_scanThresholds (F : ScannerExponents) (C_T P : ℝ) {r m : σ → ℕ}
     (hr : PolyLog l N fun x ↦ (r x : ℝ)) (hr1 : ∀ᶠ x in l, 1 ≤ r x) (hm1 : ∀ᶠ x in l, 1 ≤ m x) :
-    ∀ᶠ x in l, ScanScales F C_T P (N x) (r x) (m x) := by
+    ∀ᶠ x in l, ScanThresholds F C_T P (N x) (r x) (m x) := by
   have hC := polyLog_radiusConstant hN hr
   have hA : PolyLog l N fun x ↦ 117 * Real.exp 1 * (m x : ℝ) / (2 * (3 * m x)) := by
     refine (PolyLog.const hN (117 * Real.exp 1 / 6)).mono ?_
@@ -155,14 +156,14 @@ end PolyLog
 
 /-- **The scales of the scan for all large `n`.** For all bounds `B (log n)^b` there are `C ≥ 0`,
 `k` and `N` such that at every `n ≥ N`, for all `r₀, μ₀, q₀ ≥ 1` with
-`r₀, μ₀, log q₀ ≤ B (log n)^b`, the inequalities `ScanScales` hold, the coefficient of the energy of
-a charge is at most `C (log n)^k`, and so is the coefficient `|C_ent| ℓ^{e_ent}` of the entropy,
-where `ℓ = 1 + (2 r₀ + 1)² log q₀`. -/
-theorem exists_scanScales (F : ScannerExponents) (C_T P Cent eent Cen een B : ℝ) (b : ℕ) :
+`r₀, μ₀, log q₀ ≤ B (log n)^b`, the inequalities `ScanThresholds` hold, the coefficient of the
+energy of a charge is at most `C (log n)^k`, and so is the coefficient `|C_ent| ℓ^{e_ent}` of the
+entropy, where `ℓ = 1 + (2 r₀ + 1)² log q₀`. -/
+theorem exists_scanThresholds (F : ScannerExponents) (C_T P Cent eent Cen een B : ℝ) (b : ℕ) :
     ∃ (C : ℝ) (k N : ℕ), 0 ≤ C ∧ ∀ n : ℕ, N ≤ n → ∀ r₀ μ₀ q₀ : ℕ, 1 ≤ r₀ → 1 ≤ μ₀ → 1 ≤ q₀ →
       (r₀ : ℝ) ≤ B * Real.log n ^ b → (μ₀ : ℝ) ≤ B * Real.log n ^ b →
       Real.log q₀ ≤ B * Real.log n ^ b →
-      ScanScales F C_T P n r₀ μ₀ ∧
+      ScanThresholds F C_T P n r₀ μ₀ ∧
         actualChargeEnergyCoefficient q₀ (radiusConstant r₀ n) μ₀ Cen een *
           Real.log n ^ transportLogExponent een (een + 1 / 8) ≤ C * Real.log n ^ k ∧
         |Cent| * transportLogDimBound q₀ r₀ ^ eent ≤ C * Real.log n ^ k := by
@@ -191,9 +192,9 @@ theorem exists_scanScales (F : ScannerExponents) (C_T P Cent eent Cen een B : �
     Cen een).mul ((polyLog_log hN).rpow hN hexp)
   obtain ⟨C₂, k₂, hC₂, h2⟩ := (PolyLog.const hN |Cent|).mul
     ((polyLog_transportLogDimBound hN hq hr).rpow hN (le_max_right eent 0))
-  have h3 := eventually_scanScales hN F C_T P hr (hS.mono fun x hx ↦ hx.1.1)
+  have h3 := eventually_scanThresholds hN F C_T P hr (hS.mono fun x hx ↦ hx.1.1)
     (hS.mono fun x hx ↦ hx.1.2.1)
-  have h4 : ∀ᶠ x in l, ScanScales F C_T P x.1 x.2.1 x.2.2.1 ∧
+  have h4 : ∀ᶠ x in l, ScanThresholds F C_T P x.1 x.2.1 x.2.2.1 ∧
       actualChargeEnergyCoefficient x.2.2.2 (radiusConstant x.2.1 x.1) x.2.2.1 Cen een *
         Real.log x.1 ^ transportLogExponent een (een + 1 / 8) ≤
           (C₁ + C₂) * Real.log x.1 ^ max k₁ k₂ ∧
