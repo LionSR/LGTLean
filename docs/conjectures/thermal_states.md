@@ -34,6 +34,8 @@ Let `ρ` be the Gibbs state on the gauge-invariant states, `ρ = P e^{-βH}/tr(P
 
 `C` depends on `N`, `d`, `ℓ`, `g`, `β`, `m₀` and `t₀`, and not on `L` or `A`. Nothing is assumed about the state. For a compact group and any lattice with enough symmetries: `LGT.YangMills.IsLinkBasis.exists_physicalThermalState`. As in section 1 the entropies are those of the sites in the order in which `A` comes first, and `C` grows as the temperature goes to zero.
 
+**The idle factors do not enter.** The physical states have every idle factor in its idle state (`LGT.YangMills.MatterSites.physicalSubspace`), and the eigenvalue equation in the theorem is that of `H` itself, with the energies `LGT.YangMills.MatterLattice.latticeEnergy` of the links and the matter. So the three entropies are those of the gauge theory, unlike in section 1.
+
 **The steps.**
 
 1. *The trial state.* The product `ρ_A ⊗ ρ_{Aᶜ}` is not gauge invariant, so it is not allowed. Let `k` run over the sectors of the gauge transformations, with the weights `p_k` and the multiplicities `d_k`, and let `σ = ⊕_k p_k ρ̂_A^k ⊗ |Φ_k⟩⟨Φ_k| ⊗ ρ̂_{Aᶜ}^k` with the maximally entangled invariant vectors `Φ_k`. It is gauge invariant and has the marginals of `ρ`. The variational principle gives `I(A : Aᶜ) ≤ 2 β ‖C‖ + H(p) + 2 Σ_k p_k log d_k` (`LGT.IsThermalFamily.marginalEntropy_add_le_of_symmetry`). In Lean the sectors of the two sides are those of one symmetry `U ⊕ V̄` of `ℓ²(X ⊕ Y)`, so that they match (`LGT.commute_partSymmetry_iff`).
