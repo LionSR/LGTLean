@@ -187,6 +187,7 @@ import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Models.SU2Lattice.InfiniteVolume
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Rotation

@@ -84,6 +84,17 @@ theorem card_hypercubicOpenSquare_le (L d : ℕ) :
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     exact mul_le_of_le_one_right (div_nonneg (zero_le_mul_pred d) zero_le_two) h2
 
+/-- The number of links is at most `d L^d`. -/
+theorem card_hypercubicOpenLink_le (L d : ℕ) :
+    (Fintype.card (HypercubicOpenLink L d) : ℝ) ≤ d * (L : ℝ) ^ d := by
+  rw [card_hypercubicOpenLink]
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · simp
+  · have h1 : (L - 1) * L ^ (d - 1) ≤ L ^ d := by
+      calc _ ≤ L * L ^ (d - 1) := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
+        _ = L ^ d := mul_pow_sub_one hd.ne' L
+    exact_mod_cast Nat.mul_le_mul_left d h1
+
 /-- The squares of the lattice of side `k L` in no block of side `L` are at most
 `d (d - 1) (k L)^d / L`. -/
 theorem card_hypercubicOpenSquare_sub_le {k L : ℕ} (hL : 0 < L) (hk : 0 < k) :

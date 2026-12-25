@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.PathSteps
+import LGTLean.Gauge.TensorSystem
 import LGTLean.Reduction.EnergyDensityGauge
 
 /-!
@@ -27,12 +28,14 @@ with odd occupation whose order is different.
 
 ## Main results
 
-* `LGT.GaugeSystem.orderSign_conj_interactionOp` — the magnetic and hopping terms for two orders.
+* `LGT.GaugeSystem.isUniform_tensor` — tensor products of the same link and matter spaces.
+* `LGT.GaugeSystem.orderOp_mul_interactionOp_mul` — the magnetic and hopping terms for two orders.
 * `LGT.GaugeSystem.groundEnergyOn_interactionOp_eq_of_order` — **the energy does not depend on the
   order of the vertices**.
 -/
 
 open Matrix ManyBody
+open scoped TensorProduct
 
 noncomputable section
 
@@ -101,6 +104,36 @@ structure IsUniform (S : GaugeSystem Λ D (fun _ ↦ AL) (fun _ ↦ AM) (Module.
   matterEmb : ∀ v a x, S.matterEmb v a (b x) =
     (η a (x.1 v)).sum fun y c ↦ c • b (Function.update x.1 v y, x.2)
 
+/-- **Tensor products of the same link and matter spaces** are uniform in the product of bases. -/
+theorem isUniform_tensor [Finite V] [Finite E] {ML MM : Type*} [AddCommGroup ML] [Module ℂ ML]
+    [AddCommGroup MM] [Module ℂ MM] (Λ : Lattice V E) (ℓ : GaugeLink D (Module.End ℂ ML))
+    (μ : Matter D (Module.End ℂ MM)) (bM : Module.Basis Y ℂ MM) (bL : Module.Basis Z ℂ ML) :
+    (tensor Λ (fun _ ↦ ℓ) (fun _ ↦ μ)).IsUniform
+      ((Basis.piTensorProduct fun _ : V ↦ bM).tensorProduct
+        (Basis.piTensorProduct fun _ : E ↦ bL)) ℓ μ
+      (fun a z ↦ bL.repr (a (bL z))) (fun a y ↦ bM.repr (a (bM y))) := by
+  have hb : ∀ x : (V → Y) × (E → Z), (Basis.piTensorProduct fun _ : V ↦ bM).tensorProduct
+      (Basis.piTensorProduct fun _ : E ↦ bL) x = PiTensorProduct.tprod ℂ (fun v ↦ bM (x.1 v)) ⊗ₜ[ℂ]
+        PiTensorProduct.tprod ℂ (fun e ↦ bL (x.2 e)) := fun x ↦ by
+    rw [Module.Basis.tensorProduct_apply', Basis.piTensorProduct_apply, Basis.piTensorProduct_apply]
+  refine ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun e a x ↦ ?_, fun v a x ↦ ?_⟩
+  · rw [hb, tensor_linkEmb_tprod]
+    conv_lhs => rw [← bL.linearCombination_repr (a (bL (x.2 e))), Finsupp.linearCombination_apply]
+    rw [Finsupp.sum, MultilinearMap.map_update_sum, TensorProduct.tmul_sum]
+    refine Finset.sum_congr rfl fun z _ ↦ ?_
+    beta_reduce
+    rw [MultilinearMap.map_update_smul, TensorProduct.tmul_smul, hb]
+    congr 3
+    exact (Function.comp_update (fun s ↦ bL s) x.2 e z).symm
+  · rw [hb, tensor_matterEmb_tprod]
+    conv_lhs => rw [← bM.linearCombination_repr (a (bM (x.1 v))), Finsupp.linearCombination_apply]
+    rw [Finsupp.sum, MultilinearMap.map_update_sum, TensorProduct.sum_tmul]
+    refine Finset.sum_congr rfl fun y _ ↦ ?_
+    beta_reduce
+    rw [MultilinearMap.map_update_smul, ← TensorProduct.smul_tmul', hb]
+    congr 3
+    exact (Function.comp_update (fun s ↦ bM s) x.1 v y).symm
+
 namespace IsUniform
 
 variable {S : GaugeSystem Λ D (fun _ ↦ AL) (fun _ ↦ AM) (Module.End ℂ M)}
@@ -120,6 +153,21 @@ theorem creation_apply (v : V) (j : n) : S.creation v j = S.matterEmb v (μ.ψda
 
 theorem annihilation_apply (v : V) (j : n) : S.annihilation v j = S.matterEmb v (μ.ψ j) :=
   congrArg (fun μ' : Matter D AM ↦ S.matterEmb v (μ'.ψ j)) (hS.matter v)
+
+/-- An operator of a link without matrix element between two states with the label `z₀`. -/
+theorem indexUnit_mul_linkEmb_mul [DecidableEq Z] {a : AL} {z₀ : Z} (ha : ρ a z₀ z₀ = 0) (e : E) :
+    indexUnit b e z₀ z₀ * S.linkEmb e a * indexUnit b e z₀ z₀ = 0 := b.ext fun x ↦ by
+  rw [Module.End.mul_apply, Module.End.mul_apply, indexUnit_basis, LinearMap.zero_apply]
+  split_ifs with hx
+  · rw [← hx, Function.update_eq_self, hS.linkEmb, map_finsuppSum]
+    refine Finset.sum_eq_zero fun z hz ↦ ?_
+    have h0 : z ≠ x.2 e := by
+      rintro rfl
+      rw [← hx] at ha
+      exact Finsupp.mem_support_iff.1 hz ha
+    beta_reduce
+    rw [map_smul, indexUnit_basis, ite_eq_right (by simpa using h0), smul_zero]
+  · rw [map_zero, map_zero]
 
 variable {τ : AM} {ε : Y → ℂ} (hτ : ∀ y, η τ y = Finsupp.single y (ε y))
 

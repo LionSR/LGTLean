@@ -127,8 +127,9 @@ theorem card_links_hypercubicOpenSquare (p : HypercubicOpenSquare L d) :
 
 end Lattice
 
-/-! ### The squares and links in no block -/
+/-! ### The links in no block -/
 
+/-- **There are `d (1 - 1/L) L^d` links.** -/
 theorem card_hypercubicOpenLink_eq (hL : 0 < L) :
     (Fintype.card (HypercubicOpenLink L d) : ℝ) = d * (1 - 1 / L) * (L : ℝ) ^ d := by
   have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
@@ -139,23 +140,12 @@ theorem card_hypercubicOpenLink_eq (hL : 0 < L) :
     rw [Nat.succ_sub_one, pow_succ, Nat.cast_one]
     field_simp
 
-theorem card_hypercubicOpenLink_le (L d : ℕ) :
-    (Fintype.card (HypercubicOpenLink L d) : ℝ) ≤ d * (L : ℝ) ^ d := by
-  rcases Nat.eq_zero_or_pos L with rfl | hL
-  · have : IsEmpty (HypercubicOpenLink 0 d) := ⟨fun p ↦ absurd p.2 (Nat.not_lt_zero _)⟩
-    rw [Fintype.card_eq_zero, Nat.cast_zero]
-    positivity
-  · have h4 : 0 ≤ 1 / (L : ℝ) := by positivity
-    rw [card_hypercubicOpenLink_eq hL]
-    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (Nat.cast_nonneg _) (by linarith))
-      (by positivity)
-
 /-- The links of the lattice of side `k L` in no block of side `L` are at most `d (k L)^d / L`. -/
 theorem card_hypercubicOpenLink_sub_le (hL : 0 < L) (k d : ℕ) :
     (Fintype.card (HypercubicOpenLink (k * L) d) : ℝ) -
         (k : ℝ) ^ d * Fintype.card (HypercubicOpenLink L d) ≤ d / L * ((k * L : ℕ) : ℝ) ^ d := by
   rw [card_hypercubicOpenLink_eq hL]
-  refine (sub_le_sub_right (card_hypercubicOpenLink_le (k * L) d) _).trans (le_of_eq ?_)
+  refine (sub_le_sub_right (FluxTail.card_hypercubicOpenLink_le (k * L) d) _).trans (le_of_eq ?_)
   rw [Nat.cast_mul, mul_pow]
   ring
 
@@ -265,7 +255,8 @@ theorem cubeEnergy_le_mul (hφ0 : φ z₀ = 0) (hw0 : w y₀ = 0) {k L N : ℕ} 
     (h N).isInvertible (h N).isJWString (h N).isCAR y₀ (h N).exists_linkEmb (h N).indexUnit_mul_U
     Lattice.card_links_hypercubicOpenSquare (d₀ := -(w₀ * (N : ℝ) ^ d))
     (neg_le_uniformDiag hw hφ)
-    (fun x hx hx' ↦ (uniformDiag_eq_sum_blocks hφ0 hw0 hk hx hx').le) (fun x _ hx' hx1 e ↦ ?_) ⟨(fun _ ↦ y₀, fun _ ↦ z₀), fun _ ↦ hz₀⟩
+    (fun x hx hx' ↦ (uniformDiag_eq_sum_blocks hφ0 hw0 hk hx hx').le) (fun x _ hx' hx1 e ↦ ?_)
+    ⟨(fun _ ↦ y₀, fun _ ↦ z₀), fun _ ↦ hz₀⟩
   · rwa [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow] at h1
   · by_cases he : e ∈ Set.range (hypercubicOpenBlockLink (d := d) hk)
     · obtain ⟨⟨i, e⟩, rfl⟩ := he
