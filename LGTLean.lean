@@ -918,6 +918,7 @@ import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.PoissonWordOmissionSites
 import LGTLean.Net.PolymerSums
+import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
