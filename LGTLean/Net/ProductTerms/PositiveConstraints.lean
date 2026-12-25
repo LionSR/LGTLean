@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.MatrixNet
 import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
@@ -39,6 +40,9 @@ The statements mention no gauge theory and belong in QICLean.
 * `LGT.ProductTerms.copies_le` — the number of constraints at a site, for a cutoff that grows with
   the logarithm of the distance.
 * `LGT.ProductTerms.exists_positiveConstraints_onsite` — **the positive constraints**.
+* `LGT.ProductTerms.exists_positiveConstraints_onsite_of_commute` — the constraints from a gap on
+  the range of a projection that commutes with all terms, such as that onto the gauge-invariant
+  states.
 
 ## References
 
@@ -296,19 +300,24 @@ theorem copies_le {K : V → Matrix (Config X) (Config X) ℂ} {J v b d D : ℝ}
   calc _ ≤ v * (1 + b) ^ 2 / J * P + 2 * P := by linarith
     _ = _ := by rw [hP]; ring
 
-/-- **Positive constraints in the presence of large on-site terms.** Let `H = ∑_x K_x + ∑_j h_j` be
-as in `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`, with `‖h_j‖ ≤ J`, and let
-`Ω` be a unit vector with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`. Then there are
+/-- **Positive constraints in the presence of large on-site terms, from a gap on a subspace.** Let
+`H = ∑_x K_x + ∑_j h_j` be as in
+`LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`, with `‖h_j‖ ≤ J`, and let `Ω` be
+a unit vector with `H Ω = E₀ Ω`. Let `P` be a projection that commutes with all `K_x` and `h_j`,
+with `P Ω = Ω`, and let `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)` **on the range of `P`**. Then there are
 `m_x = ⌈‖K_x‖ / J⌉ + 1` operators for every site `x` and one for every `j` with the following
 properties.
 
 * They are positive, at most one, and annihilate `Ω`.
-* Their sum is at least `(Δ / c) (1 - |Ω⟩⟨Ω|)`, with `c = positiveNormalization p (Δ/2) J`.
+* Their sum is at least `(H - E₀) / c`, with `c = positiveNormalization p (Δ/2) J`.
+* For every operator `W` with `1 - P ≤ W`, their sum and `W` add up to at least
+  `min (Δ / c) 1 · (1 - |Ω⟩⟨Ω|)` on all states.
 * They are localized near `x`, and near the anchor `a_j`, up to `C₃ e^{-c₃ l^α}` at the radius `l`.
 
 **The constants `c`, `C₃` and `c₃` do not depend on the `K_x`**, which enter through the number
 `m_x` of operators at a site only. -/
-theorem exists_positiveConstraints_onsite {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
+theorem exists_positiveConstraints_onsite_of_commute {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} (hJ : 0 < J)
+    (hΔ : 0 < Δ)
     {G : SimpleGraph V} (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (a : κ → V) (ha : ∀ k, a k ∈ T k) {R : ℕ}
     (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R) {vR : ℕ}
@@ -320,12 +329,17 @@ theorem exists_positiveConstraints_onsite {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} 
     {K : V → Matrix (Config X) (Config X) ℂ} (hK : ∀ x, K x ∈ supportedOperators X {x})
     (hKs : ∀ x, (K x).IsHermitian) {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1)
     (hHΩ : (∑ x, K x + ∑ k, Φ.term k) *ᵥ WithLp.ofLp Ω = (E₀ : ℂ) • WithLp.ofLp Ω)
-    (hgap : ((∑ x, K x + ∑ k, Φ.term k) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef) :
+    {P : Matrix (Config X) (Config X) ℂ} (hP : P.IsHermitian) (hP2 : P * P = P)
+    (hPΩ : P *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω) (hKP : ∀ x, Commute (K x) P)
+    (hΦP : ∀ k, Commute (Φ.term k) P)
+    (hgap : (P * ((∑ x, K x + ∑ k, Φ.term k) - (E₀ : ℂ) • 1 -
+      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))) * P).PosSemidef) :
     ∃ k : (Σ x, Fin (copies K J x)) ⊕ κ → Matrix (Config X) (Config X) ℂ,
       (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
-      ((Δ / positiveNormalization p (Δ / 2) J : ℝ) : ℂ) •
-        (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ ∑ i, k i ∧
+      (positiveNormalization p (Δ / 2) J)⁻¹ • ((∑ x, K x + ∑ k, Φ.term k) - (E₀ : ℂ) • 1) ≤
+        ∑ i, k i ∧
+      (∀ W, 1 - P ≤ W → ((min (Δ / positiveNormalization p (Δ / 2) J) 1 : ℝ) : ℂ) •
+        (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ ∑ i, k i + W) ∧
       ∀ i (l : ℕ), ‖k i - regionExpectation
           (graphBall G (Sum.elim (fun y ↦ y.1) a i) l) (k i)‖ ≤
         positiveConstraintLocalityConst p Δ J (localizationPrefactor R Kg kg) (1 / 2) *
@@ -362,8 +376,16 @@ theorem exists_positiveConstraints_onsite {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} 
   have hHh : H.IsHermitian := by
     rw [← hsum, IsHermitian, conjTranspose_sum]
     exact Finset.sum_congr rfl fun i _ ↦ hhh i
-  obtain ⟨hk, hle, hgapk⟩ := positive_replacement hp hΔ hΩ hHΩ hgap h hhh hhJ hsum
-  refine ⟨_, hk, hgapk.trans hle, fun i l ↦ ?_⟩
+  have hhP : ∀ i, Commute (h i) P := by
+    rintro (y | k)
+    · exact (hKP y.1).smul_left _
+    · exact hΦP k
+  obtain ⟨hk, hle⟩ := positive_replacement_of_commute hp hΔ hΩ hHΩ hP hP2 hPΩ hgap h hhh hhJ hsum
+    hhP
+  refine ⟨_, fun i ↦ ⟨(hk i).1, (hk i).2.1, (hk i).2.2.1⟩, hle, fun W hW ↦
+    smul_one_sub_le_sum_add hP hP2 hPΩ hΩ (positiveNormalization_pos p (Δ / 2) J) hgap
+      (Finset.sum_nonneg fun i _ ↦ (hk i).1) (Commute.sum_left _ _ _ fun i _ ↦ (hk i).2.2.2) hle hW,
+    fun i l ↦ ?_⟩
   -- the sites of a term
   obtain ⟨S, hS, hhS⟩ : ∃ S : Finset V, (∀ x ∈ S, G.edist (Sum.elim (fun y ↦ y.1) a i) x ≤ R) ∧
       h i ∈ supportedOperators X S := by
@@ -388,6 +410,51 @@ theorem exists_positiveConstraints_onsite {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} 
     (fun Y hY ↦ isHermitian_regionExpectation (D := B) hY) hfix (Nat.cast_nonneg l)
     fun t ↦ norm_heisenberg_sub_regionExpectation_le_onsite Φ hHerm hDiam hCard hBudget hGrowth
       hK hKs hS hhS l t
+
+/-- **Positive constraints in the presence of large on-site terms.** Let `H = ∑_x K_x + ∑_j h_j` be
+as in `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`, with `‖h_j‖ ≤ J`, and let
+`Ω` be a unit vector with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`. Then there are
+`m_x = ⌈‖K_x‖ / J⌉ + 1` operators for every site `x` and one for every `j` with the following
+properties.
+
+* They are positive, at most one, and annihilate `Ω`.
+* Their sum is at least `(Δ / c) (1 - |Ω⟩⟨Ω|)`, with `c = positiveNormalization p (Δ/2) J`.
+* They are localized near `x`, and near the anchor `a_j`, up to `C₃ e^{-c₃ l^α}` at the radius `l`.
+
+**The constants `c`, `C₃` and `c₃` do not depend on the `K_x`**, which enter through the number
+`m_x` of operators at a site only. -/
+theorem exists_positiveConstraints_onsite {p : ℕ} (hp : 1 ≤ p) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
+    {G : SimpleGraph V} (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (a : κ → V) (ha : ∀ k, a k ∈ T k) {R : ℕ}
+    (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R) {vR : ℕ}
+    (hCard : ∀ k, (T k).card ≤ vR) {b₀ : ℝ}
+    (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j ↦ x ∈ T j), ‖Φ.term j‖ ≤ b₀) {Kg : ℝ} {kg : ℕ}
+    (hGrowth : ∀ x (d : ℕ),
+      ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
+    (hΦJ : ∀ k, ‖Φ.term k‖ ≤ J)
+    {K : V → Matrix (Config X) (Config X) ℂ} (hK : ∀ x, K x ∈ supportedOperators X {x})
+    (hKs : ∀ x, (K x).IsHermitian) {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1)
+    (hHΩ : (∑ x, K x + ∑ k, Φ.term k) *ᵥ WithLp.ofLp Ω = (E₀ : ℂ) • WithLp.ofLp Ω)
+    (hgap : ((∑ x, K x + ∑ k, Φ.term k) - (E₀ : ℂ) • 1 -
+      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef) :
+    ∃ k : (Σ x, Fin (copies K J x)) ⊕ κ → Matrix (Config X) (Config X) ℂ,
+      (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
+      ((Δ / positiveNormalization p (Δ / 2) J : ℝ) : ℂ) •
+        (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ ∑ i, k i ∧
+      ∀ i (l : ℕ), ‖k i - regionExpectation
+          (graphBall G (Sum.elim (fun y ↦ y.1) a i) l) (k i)‖ ≤
+        positiveConstraintLocalityConst p Δ J (localizationPrefactor R Kg kg) (1 / 2) *
+          Real.exp (-(positiveConstraintLocalityRate p Δ (localizationVelocity R vR b₀) (1 / 2) *
+            (l : ℝ) ^ kernelExponent p)) := by
+  obtain ⟨k, hk, hle, -, htail⟩ := exists_positiveConstraints_onsite_of_commute hp hJ hΔ Φ hHerm
+    a ha hDiam hCard hBudget hGrowth hΦJ hK hKs hΩ hHΩ isHermitian_one (Matrix.one_mul 1)
+    (Matrix.one_mulVec _) (fun x ↦ Commute.one_right _) (fun j ↦ Commute.one_right _)
+    (by rwa [Matrix.one_mul, Matrix.mul_one])
+  refine ⟨k, hk, le_trans ?_ hle, htail⟩
+  have hc := positiveNormalization_pos p (Δ / 2) J
+  have h1 := smul_le_smul_of_nonneg_left (Matrix.le_iff.2 hgap) (inv_nonneg.2 hc.le)
+  convert h1 using 1
+  rw [← Complex.coe_smul, smul_smul, ← Complex.ofReal_mul, inv_mul_eq_div]
 
 end ProductTerms
 
