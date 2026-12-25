@@ -967,6 +967,8 @@ import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EssentialSelfAdjoint
+import LGTLean.Net.EulerianCount
+import LGTLean.Net.EulerianRelations
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
