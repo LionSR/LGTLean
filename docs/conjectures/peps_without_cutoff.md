@@ -1,7 +1,7 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status: a plan of 2026-12-25. The target is not proved.** Step II is. Declarations that are named exist. Everything marked *to do* or
-*paper argument* has no proof in Lean. No literature search was made, so nothing is said about novelty.
+**Status: a plan of 2026-12-25. The target is not proved.** Steps I2 and II are. Declarations that are named exist. Everything marked *to do* or
+*paper argument* has no proof in Lean. For the literature see the last section.
 
 ## Target
 
@@ -47,7 +47,7 @@ With heights `h = O(log L)`, `q` is a power of `log L`: the number of states of 
 | Prefactor of the bond dimension, `pepsLargeSizePrefactorOf` | a fixed power of `q` and of `D` | a power of `log L`, harmless | nothing to do |
 | Sizes `L < L₀`, exact network | `q^(L₀²)` | bounded, if `L₀` does not grow | nothing to do |
 | (I2), threshold | `1 + log q` | harmless | nothing to do |
-| (I2), width `C_p`, hence `D`, **in the exponent** | the velocity, proportional to `J` | exponent grows like a power of `log L` | the velocity and the swap see the terms on several sites only: **I2 below** |
+| (I2), width `C_p`, hence `D`, **in the exponent** | the velocity, proportional to `J` | exponent grows like a power of `log L` | the velocity and the swap see the terms on several sites only: **I2, proved** |
 | (I1), `C₁`, `K`, **in the size threshold** `exp(max(S, e^K)/D)` | closed forms of `q`, `J` | the condition `L ≥ L₀(q, J)` may fail for every `L` | the bounds of the scan and the amplification have constants without `q` and without the on-site norm: **I1 below** |
 | (II), area law constant, **in the exponent** | closed form of `q`, `J` | grows | `LGT.LocalCutoff.exists_configEntropy_le` |
 | (II), filter exponent `κ = √(Δ/(1024 C_E))`, `1/κ` **in the exponent** | `C_E` proportional to `q^(4R(R+1)) J` | exponent grows like a power of `log L` | number of products `N²` in place of `q^(4R(R+1))`, and no on-site terms: **II below** |
@@ -76,7 +76,10 @@ the conditions on the distance from it are empty. TNLean derives (I1) from the s
 In small cells TNLean uses `log q`; there the entropy of a site is to be used, which is bounded without a cutoff
 (`exists_configEntropy_le_rpow` for a single position).
 
-**I2. The reset.** The proof is written out in the section "The information reset with on-site terms apart" below. *Paper argument; to do in Lean.*
+**I2. The reset. Proved**, given the gap: `LGT.ProductTerms.information_reset_onsite` and `IsProductTermGroundState.squareResetBound`
+(`States/PEPS/InformationReset.lean`). The terms on two or more sites have norm at most `J`, the terms on one site are arbitrary. The width
+`onsiteResetWidth R J Δ p` does not depend on `q`, and the threshold `onsiteResetThreshold q R J Δ p` depends on it through `1 + log q`. The proof is
+written out in the section "The information reset with on-site terms apart" below.
 
 **II. The patches. Proved**, given the gap and the area law for squares: `LGT.ProductTerms.adaptivePatchSupply`
 (`States/PEPS/PatchSupply.lean`). The exponent `patchExponent R N J Δ B₀ p C_A` contains neither the number `q` of states of a site nor
@@ -112,12 +115,11 @@ read. The way around is a version for one state, in the terms of `LGT.AreaLawInt
 stated here with a note, as was done for the scan. It is a rewriting of about 700 lines and not a new argument. **If it fails, the reason would
 be a use of `log q` that the site entropies do not replace.**
 
-The risk seemed to be in I2, that some error there is multiplied by the norm of the Hamiltonian. By the reading above it is not. What remains is
-that the private lemma of QICLean has to be stated here again for a Hamiltonian with on-site terms apart.
+The risk seemed to be in I2, that some error there is multiplied by the norm of the Hamiltonian. By the proof below it is not.
 
 ## The information reset with on-site terms apart
 
-*Status: a paper argument, following TNLean's proof of its Lemma 3.3 (read in Lean: `Information/RangeInformationReset.lean`,
+*Status: proved in Lean, with `J` in place of `b₀`, that is, `b₀ ≤ μ J`. The text was written before; it follows TNLean's proof of its Lemma 3.3 (read in Lean: `Information/RangeInformationReset.lean`,
 `DoubledHamiltonian/{RangeResetUnitary,SwappedPlaneInteraction,SupportedPhysicalBufferGaussian}.lean`, and QICLean's
 `ManyBody/Hamiltonian/PlaneLocalization.lean`, `ManyBody/Dynamics/DisjointRelativeEvolution.lean`). New is only the bookkeeping of the on-site terms.*
 
@@ -182,14 +184,14 @@ cores the marginal of `Ψ`, with the information `I(A₀ : C₀)` of the first c
 information. By continuity `I(A₀ : C₀) ≤ C' L^(-r/2) (1 + |Λ| log q)`. This is the only place where `q` occurs, and gives the factor `1 + log q` in `L₀`. With
 `r = 2p + 10` the claim follows, and `C_p = κ + 1 + R`. ∎
 
-**What has to be done in Lean.** Step 5 for a region (the library has it for a ball); step 6 again, since QICLean's lemma with the
-localization as a hypothesis is private; step 2 for `K_x` apart from the `h_j`; steps 3 and 7 are used as they are. The statement will
-be one for a single state with the bounds as hypotheses, which contains TNLean's.
+**In Lean.** Step 2 is `swapped_doubled_boundary_bound_onsite`, step 5 `region_localization_onsite`, step 6 `supported_gaussian_integral_onsite`
+(`Net/ProductTerms/RegionLocalization.lean`) and `reset_unitary_onsite`; steps 3 and 7 are used as they are in TNLean. The constants are
+those of the Lean proof and differ from the ones above.
 
 ## Order
 
 1. II. Done.
-2. I2: the localization for a region, then the supported Gaussian estimate, then `SquareResetBound`.
+2. I2. Done.
 3. I1, 0 and 0′; then III. This gives (P) and, with V, the case of `SU(N)`.
 4. IV.
 

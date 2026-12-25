@@ -936,6 +936,7 @@ import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
+import LGTLean.Net.ProductTerms.RegionLocalization
 import LGTLean.Net.ProductTerms.RestrictEntropy
 import LGTLean.Net.ProductTerms.RotationEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
@@ -1572,6 +1573,7 @@ import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
+import LGTLean.States.PEPS.InformationReset
 import LGTLean.States.PEPS.LogHeightCutoff
 import LGTLean.States.PEPS.PatchSupply
 import LGTLean.States.PEPS.RegionUnion
