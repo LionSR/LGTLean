@@ -150,10 +150,27 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
-*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
+*Open.* The rest of the scan between this theorem and (Scan\*). When the plan was made it used 16 more files of TNLean with one `Fin q`, about
 6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
 new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
 theorems for one `q`; until then the module docstrings say so.
+
+*Proved for sites of different dimensions so far*, besides the transport. In the last column, files of
+`LGTLean/States/PEPS/SiteDimensions/`.
+
+| File of TNLean or QICLean | General version |
+|---|---|
+| `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
+| `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector` | `RoughLowerPrevector`, `SharpLowerPrevector` |
+| `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
+| `ActualSharpUpper`, `ActualSharpComparison` | `SharpUpper`, `SharpComparison` |
+| `GlobalSchmidtBell` (the lemma used by the scan) | `SchmidtBellPrevector` |
+
+`exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
+the labels and the sharp upper estimate, which are both there, and TNLean does not use it.
+
+The parts as planned:
 
 | Part | Files | Remark |
 |---|---|---|

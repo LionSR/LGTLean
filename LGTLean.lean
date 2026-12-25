@@ -1538,11 +1538,14 @@ import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
+import LGTLean.States.PEPS.SiteDimensions.EndpointRoughBudget
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
+import LGTLean.States.PEPS.SiteDimensions.LowDefectMass
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
 import LGTLean.States.PEPS.SiteDimensions.RoughLowerPrevector
 import LGTLean.States.PEPS.SiteDimensions.RoundTransport
 import LGTLean.States.PEPS.SiteDimensions.ScanRounds
+import LGTLean.States.PEPS.SiteDimensions.SchmidtBellPrevector
 import LGTLean.States.PEPS.SiteDimensions.SharpComparison
 import LGTLean.States.PEPS.SiteDimensions.SharpLowerPrevector
 import LGTLean.States.PEPS.SiteDimensions.SharpUpper
