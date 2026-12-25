@@ -110,7 +110,9 @@ The values `j (j + 1)` for `SU(2)` are in `Realization/SU2ElectricValues.lean`.
 Needed: `#{k | ev_k ≤ r} ≤ K (1 + r)^a` for some `K`, `a`. It gives `∑_k e^{-β ev_k} < ∞` and at most `C log (1 + M)` for the logarithm
 of the number of states with `√(E²)` at most of order `M`.
 
-- `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`; elementary.
+- `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`. **Proved** for every eigenbasis of `E²`, with
+  `∑_k e^{-β ev_k} ≤ ∑_J (J + 1)² e^{-β J (J + 2) / 4}` for `β > 0`: `LGT.SU2Irreps.exists_spin_of_eigenbasis`,
+  `LGT.SU2Irreps.sum_exp_neg_le`.
 - General `G`: `exists_finiteDimensional_casimir_le` gives a finite number and no rate. *Paper argument for a rate:* its proof uses
   a neighbourhood of the identity on which `Re ⟨f, L_h f⟩ ≥ 1/2` for normalized `f` with `E² f ≤ r f`. Since `‖f - L_h f‖ ≤ |X| √r ‖f‖`
   up to a constant for `h = exp X`, one can take the ball of radius `c / √r`, whose Haar measure is at least `c' r^{-dim G / 2}`.
@@ -186,7 +188,8 @@ translation into a ground vector of the closed operator, in the form in which st
    (iii) for min–max values.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
-4. **The initial bound**: the plaquette as `2 N⁴` products, the penalty as `2 r + 1`; the sub-volume law
+4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
+   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `2 r + 1`; the sub-volume law
    (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`) with an exponent that depends on `N`, `r`, `Δ`.
 5. **The entropies**: `CutoffEntropy` and `Entropy` for index sets with heights. This part mentions no gauge theory and should be
    stated so, with `ℤ` as an instance.
