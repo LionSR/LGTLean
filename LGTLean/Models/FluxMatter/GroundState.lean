@@ -23,7 +23,9 @@ The weight of the ground state on the configurations with `|l_e| ≥ 2Λ₀` for
 `8 |E| exp(-4 Λ₀ arsinh(g² Λ₀ / (4 √(2n + 4 κ g²))))` for links in at most `n` plaquettes and
 hopping amplitudes `|t_e| ≤ κ` (`LGT.FluxMatter.norm_cut_compl_box_sq_le_of_isGappedGroundState`):
 this is the flux tail of `LGT.FluxMatter.tsum_flux_tail_le` for a window of width zero, summed over
-the links.
+the links. For a ground state in a given sector of static charges, which need not have the least
+energy on the whole space, the same bound holds for `g² Λ₀² / 4` at least the difference `ω` of the
+two energies (`LGT.FluxMatter.norm_cut_compl_box_sq_le_of_eigen`).
 
 The Hamiltonian is that of arXiv:1503.02312, lines 450–530; the statements are the library's own.
 
@@ -37,7 +39,8 @@ The Hamiltonian is that of arXiv:1503.02312, lines 450–530; the statements are
   Hamiltonian conserves the static charges.
 * `LGT.FluxMatter.exists_staticCharge_of_isGappedGroundState` — **a gapped ground state satisfies
   Gauss' law**.
-* `LGT.FluxMatter.norm_cut_compl_box_sq_le_of_isGappedGroundState` — **its weight outside a flux
+* `LGT.FluxMatter.norm_cut_compl_box_sq_le_of_eigen`,
+  `LGT.FluxMatter.norm_cut_compl_box_sq_le_of_isGappedGroundState` — **its weight outside a flux
   box**.
 -/
 
@@ -122,11 +125,43 @@ theorem exists_staticCharge_of_isGappedGroundState {Ω : ℓ²((V → Bool) × (
   hΩ.exists_charge hΔ (staticCharge Λ) (staticCharge_perm Λ plaq g m t)
 
 variable {Λ plaq g m t} in
-/-- **The weight of the ground state outside a flux box.** Let `Ω` be a normalized ground state of
-`U(1)` gauge theory with fermions on an arbitrary finite lattice, without truncation, let every link
-lie in at most `n` plaquettes, each passing it at most once, and let `|t_e| ≤ κ`. The weight of `Ω`
-on the configurations with `|l_e| ≥ 2Λ₀` for at least one link is at most
+/-- **The weight of an eigenstate outside a flux box.** Let `Ω` be a normalized solution of
+`H Ω = E₀ Ω` for `U(1)` gauge theory with fermions on an arbitrary finite lattice, without
+truncation, let every link lie in at most `n` plaquettes, each passing it at most once, and let
+`|t_e| ≤ κ`. Let the energy be at least `E₀ - ω` on the whole space, with `ω ≤ g² Λ₀² / 4`. The
+weight of `Ω` on the configurations with `|l_e| ≥ 2Λ₀` for at least one link is at most
 `8 |E| exp(-4 Λ₀ arsinh(g² Λ₀ / (4 √(2n + 4 κ g²))))`. The library's own statement. -/
+theorem norm_cut_compl_box_sq_le_of_eigen (hg : g ≠ 0) {Ω : ℓ²((V → Bool) × (E → ℤ), ℂ)}
+    {E₀ ω : ℝ} (hnorm : ‖Ω‖ = 1) (heigen : ∀ c, (hopData Λ plaq g m t).act Ω c = E₀ * Ω c)
+    (hE : (hopData Λ plaq g m t).IsLowerBound (E₀ - ω))
+    (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n : ℕ}
+    (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n) {κ : ℝ}
+    (hκ : ∀ e, ‖t e‖ ≤ κ) (hv : 0 < n + κ) {Λ₀ : ℕ} (hΛ₀ : 0 < Λ₀) (hω : ω ≤ g ^ 2 * Λ₀ ^ 2 / 4) :
+    ‖cut (box (fun (e : E) (c : (V → Bool) × (E → ℤ)) ↦ c.2 e) Λ₀)ᶜ Ω‖ ^ 2 ≤
+      8 * Fintype.card E *
+        Real.exp (-(4 * Λ₀ * Real.arsinh (g ^ 2 * Λ₀ / (4 * √(2 * n + 4 * κ * g ^ 2))))) := by
+  have ho : Orthonormal ℂ fun _ : Unit ↦ Ω :=
+    ⟨fun _ ↦ hnorm, fun i j hij ↦ (hij (Subsingleton.elim i j)).elim⟩
+  have hE' : (hopData Λ plaq g m t).IsLowerBound (E₀ - max ω 0) := fun y ↦
+    (mul_le_mul_of_nonneg_right (sub_le_sub_left (le_max_left ω 0) E₀)
+      (tsum_nonneg fun _ ↦ sq_nonneg _)).trans (hE y)
+  have hW := isWindow_span (hopData Λ plaq g m t) ho (ε := fun _ ↦ E₀) (fun _ ↦ heigen)
+    (E₀ := E₀ - max ω 0) (ω := max ω 0) (fun _ ↦ sub_le_self _ (le_max_right ω 0))
+    (fun _ ↦ (sub_add_cancel E₀ _).ge) (le_max_right ω 0)
+  refine (norm_sq_cut_le_sum (S := fun e ↦ {c : (V → Bool) × (E → ℤ) | 2 * (Λ₀ : ℤ) ≤ |c.2 e|})
+    (fun c hc ↦ ?_) Ω).trans ?_
+  · simpa [box, not_forall, not_lt] using hc
+  · refine (Finset.sum_le_card_nsmul Finset.univ _ _ fun e _ ↦ ?_).trans_eq
+      (by rw [Finset.card_univ, nsmul_eq_mul, mul_comm (8 : ℝ), mul_assoc])
+    rw [norm_cut_sq]
+    refine (tsum_flux_tail_le hg hE' hW e (fun p ↦ hflow p e) (hn e) (hκ e) hv hΛ₀
+      (max_le hω (by positivity)) (Submodule.subset_span ⟨(), rfl⟩)).trans_eq ?_
+    rw [hnorm, one_pow, mul_one]
+
+variable {Λ plaq g m t} in
+/-- **The weight of the ground state outside a flux box**: the bound of
+`LGT.FluxMatter.norm_cut_compl_box_sq_le_of_eigen` for a ground state with a gap `Δ ≥ 0` on the
+whole space, with no condition on the size of the box. -/
 theorem norm_cut_compl_box_sq_le_of_isGappedGroundState (hg : g ≠ 0)
     {Ω : ℓ²((V → Bool) × (E → ℤ), ℂ)} {E₀ Δ : ℝ} (hΔ : 0 ≤ Δ)
     (hΩ : (hopData Λ plaq g m t).IsGappedGroundState Ω E₀ Δ)
@@ -135,20 +170,9 @@ theorem norm_cut_compl_box_sq_le_of_isGappedGroundState (hg : g ≠ 0)
     (hκ : ∀ e, ‖t e‖ ≤ κ) (hv : 0 < n + κ) {Λ₀ : ℕ} (hΛ₀ : 0 < Λ₀) :
     ‖cut (box (fun (e : E) (c : (V → Bool) × (E → ℤ)) ↦ c.2 e) Λ₀)ᶜ Ω‖ ^ 2 ≤
       8 * Fintype.card E *
-        Real.exp (-(4 * Λ₀ * Real.arsinh (g ^ 2 * Λ₀ / (4 * √(2 * n + 4 * κ * g ^ 2))))) := by
-  have ho : Orthonormal ℂ fun _ : Unit ↦ Ω :=
-    ⟨fun _ ↦ hΩ.norm_eq_one, fun i j hij ↦ (hij (Subsingleton.elim i j)).elim⟩
-  have hW := isWindow_span (hopData Λ plaq g m t) ho (ε := fun _ ↦ E₀) (fun _ ↦ hΩ.eigen)
-    (E₀ := E₀) (ω := 0) (fun _ ↦ le_rfl) (fun _ ↦ (add_zero E₀).ge) le_rfl
-  refine (norm_sq_cut_le_sum (S := fun e ↦ {c : (V → Bool) × (E → ℤ) | 2 * (Λ₀ : ℤ) ≤ |c.2 e|})
-    (fun c hc ↦ ?_) Ω).trans ?_
-  · simpa [box, not_forall, not_lt] using hc
-  · refine (Finset.sum_le_card_nsmul Finset.univ _ _ fun e _ ↦ ?_).trans_eq
-      (by rw [Finset.card_univ, nsmul_eq_mul, mul_comm (8 : ℝ), mul_assoc])
-    rw [norm_cut_sq]
-    refine (tsum_flux_tail_le hg (hΩ.isLowerBound hΔ) hW e (fun p ↦ hflow p e) (hn e) (hκ e) hv hΛ₀
-      (by positivity) (Submodule.subset_span ⟨(), rfl⟩)).trans_eq ?_
-    rw [hΩ.norm_eq_one, one_pow, mul_one]
+        Real.exp (-(4 * Λ₀ * Real.arsinh (g ^ 2 * Λ₀ / (4 * √(2 * n + 4 * κ * g ^ 2))))) :=
+  norm_cut_compl_box_sq_le_of_eigen hg hΩ.norm_eq_one hΩ.eigen (ω := 0)
+    (by rw [sub_zero]; exact hΩ.isLowerBound hΔ) hflow hn hκ hv hΛ₀ (by positivity)
 
 end FluxMatter
 

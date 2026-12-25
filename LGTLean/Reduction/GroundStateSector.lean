@@ -30,7 +30,17 @@ of configurations the function `y_S = 1_S (u - c_S Ω)`, with `c_S` such that `y
 supported, and since `(H - E₀) (u - c_S Ω) = r`, the diagonal term drops out of the energy of `y_S`:
 `Δ ‖y_S‖² ≤ Re ⟨y_S, r⟩ - Re ⟨y_S, T 1_{Sᶜ} (u - c_S Ω)⟩`. The last term tends to zero as `S` grows.
 
+A gap in one sector only, with no condition on the energy of the others, is
+`LGT.FluxTail.HopData.IsGappedGroundStateOn`; adding a constant to the diagonal term outside the
+sector gives a Hamiltonian with a gap on the whole space and the same ground state.
+
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
+
+## Main definitions
+
+* `LGT.FluxTail.HopData.IsGappedGroundStateOn` — a gapped ground state among the functions supported
+  in a set of configurations.
+* `LGT.FluxTail.HopData.penalize` — the Hamiltonian with a constant added outside a set.
 
 ## Main results
 
@@ -43,6 +53,11 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 * `LGT.FluxTail.HopData.IsGappedGroundState.exists_charge` — the same for weighted permutations.
 * `LGT.FluxTail.HopData.IsGappedGroundState.of_sector` — conversely, a gap in one sector, and energy
   at least `E₀ + Δ` in the others, give a gap.
+* `LGT.FluxTail.HopData.IsGappedGroundStateOn.penalize` — a gap in one sector is a gap on the whole
+  space for a Hamiltonian that penalizes the other sectors.
+* `LGT.FluxTail.HopData.isLowerBound_of_le_diag`,
+  `LGT.FluxTail.HopData.IsGappedGroundStateOn.le_diag_add` — a lower bound of the energy, and an
+  upper bound of the ground state energy of a sector.
 -/
 
 open scoped ENNReal ComplexConjugate lp InnerProductSpace
@@ -336,6 +351,157 @@ theorem HopData.IsGappedGroundState.of_sector [Fintype K] {𝓗 : HopData X K} {
       by_cases hx : G x = s <;> simp [hx]
     rw [𝓗.form_filter_add (fun x ↦ G x = s) (fun k x ↦ by rw [hG]), h3, mul_add]
     exact add_le_add h1 h2
+
+/-! ### A gap in one sector -/
+
+section Sector
+
+variable [Fintype K]
+
+/-- `Ω` is **a normalized ground state with gap `Δ` among the functions supported in the set `A`**
+of configurations: `‖Ω‖ = 1`, `H Ω = E₀ Ω`, `Ω` vanishes outside `A`, and
+`⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for every finitely supported `y` that vanishes outside `A` and is
+orthogonal to `Ω`. In a gauge theory `A` is the set of configurations that satisfy Gauss' law, and
+nothing is assumed of the energy of the states that violate it. -/
+structure HopData.IsGappedGroundStateOn (𝓗 : HopData X K) (A : Set X) (Ω : ℓ²(X, ℂ)) (E₀ Δ : ℝ) :
+    Prop where
+  norm_eq_one : ‖Ω‖ = 1
+  eigen : ∀ x, 𝓗.act Ω x = E₀ * Ω x
+  eq_zero : ∀ x ∉ A, Ω x = 0
+  gap : ∀ y : X →₀ ℂ, (∀ x ∉ A, y x = 0) → ∑ x ∈ y.support, conj (Ω x) * y x = 0 →
+    (E₀ + Δ) * ∑' x, ‖y x‖ ^ 2 ≤ 𝓗.form y
+
+/-- A gapped ground state on the whole space that is supported in `A` is one among the functions
+supported in `A`. -/
+theorem HopData.IsGappedGroundState.on {𝓗 : HopData X K} (h : 𝓗.IsGappedGroundState Ω E₀ Δ)
+    {A : Set X} (hA : ∀ x ∉ A, Ω x = 0) : 𝓗.IsGappedGroundStateOn A Ω E₀ Δ :=
+  ⟨h.norm_eq_one, h.eigen, hA, fun y _ ↦ h.gap y⟩
+
+open Classical in
+/-- The Hamiltonian with the energy `W` added to the configurations outside `A`. -/
+def HopData.penalize (𝓗 : HopData X K) (A : Set X) (W : ℝ) : HopData X K where
+  diag x := 𝓗.diag x + if x ∈ A then 0 else W
+  perm := 𝓗.perm
+  coeff := 𝓗.coeff
+  bound := 𝓗.bound
+  norm_coeff_le := 𝓗.norm_coeff_le
+
+omit [Fintype K] in
+theorem HopData.penalize_diag_of_mem (𝓗 : HopData X K) {A : Set X} (W : ℝ) {x : X} (hx : x ∈ A) :
+    (𝓗.penalize A W).diag x = 𝓗.diag x := by
+  simp [HopData.penalize, hx]
+
+omit [Fintype K] in
+theorem HopData.penalize_diag_of_notMem (𝓗 : HopData X K) {A : Set X} (W : ℝ) {x : X}
+    (hx : x ∉ A) : (𝓗.penalize A W).diag x = 𝓗.diag x + W := by
+  simp [HopData.penalize, hx]
+
+theorem HopData.hoppingPart_penalize (𝓗 : HopData X K) (A : Set X) (W : ℝ) :
+    hoppingPart (𝓗.penalize A W) = hoppingPart 𝓗 :=
+  rfl
+
+/-- **A gap in one sector is a gap on the whole space for a Hamiltonian that penalizes the other
+sectors.** Let the hopping terms preserve the set `A`, let `Ω` be a ground state with gap `Δ` among
+the functions supported in `A`, and let `E₁` be a lower bound of the energy on the whole space. If
+`W ≥ E₀ + Δ - E₁`, then `Ω` is a ground state with gap `Δ` of the Hamiltonian with the energy `W`
+added outside `A`. -/
+theorem HopData.IsGappedGroundStateOn.penalize {𝓗 : HopData X K} {A : Set X}
+    (h : 𝓗.IsGappedGroundStateOn A Ω E₀ Δ) (hA : ∀ k x, 𝓗.perm k x ∈ A ↔ x ∈ A) {E₁ W : ℝ}
+    (hE : 𝓗.IsLowerBound E₁) (hW : E₀ + Δ ≤ E₁ + W) :
+    (𝓗.penalize A W).IsGappedGroundState Ω E₀ Δ := by
+  have hsum (y : X →₀ ℂ) (f : X → ℝ) : Summable fun x ↦ f x * ‖y x‖ ^ 2 :=
+    summable_of_hasFiniteSupport (y.support.finite_toSet.subset fun x hx ↦ by
+      by_contra h
+      exact hx (by simp [Finsupp.notMem_support_iff.1 h]))
+  refine HopData.IsGappedGroundState.of_sector (G := fun x ↦ x ∈ A) (s := True)
+    (fun k x ↦ propext (hA k x)) h.norm_eq_one (fun x ↦ ?_)
+    (fun x hx ↦ h.eq_zero x fun hx' ↦ hx (eq_true hx')) (fun y hy horth ↦ ?_) fun y hy ↦ ?_
+  · rw [← h.eigen x]
+    by_cases hx : x ∈ A
+    · change (((𝓗.penalize A W).diag x : ℝ) : ℂ) * Ω x + _ = _
+      rw [𝓗.penalize_diag_of_mem W hx]
+      rfl
+    · change (((𝓗.penalize A W).diag x : ℝ) : ℂ) * Ω x + _ = ((𝓗.diag x : ℝ) : ℂ) * Ω x + _
+      rw [h.eq_zero x hx, mul_zero, mul_zero]
+      rfl
+  · have hy' (x) (hx : x ∉ A) : y x = 0 := hy x fun h' ↦ hx (of_eq_true h')
+    refine (h.gap y hy' horth).trans_eq ?_
+    refine congrArg (· + _) (tsum_congr fun x ↦ ?_)
+    by_cases hx : x ∈ A
+    · rw [𝓗.penalize_diag_of_mem W hx]
+    · rw [hy' x hx]
+      simp
+  · have h1 : (𝓗.penalize A W).form y = 𝓗.form y + W * ∑' x, ‖y x‖ ^ 2 := by
+      have h2 : ∑' x, (𝓗.penalize A W).diag x * ‖y x‖ ^ 2 =
+          ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 + W * ∑' x, ‖y x‖ ^ 2 := by
+        rw [← tsum_mul_left, ← (hsum y _).tsum_add (hsum y fun _ ↦ W)]
+        refine tsum_congr fun x ↦ ?_
+        by_cases hx : x ∈ A
+        · rw [hy x (eq_true hx)]
+          simp
+        · rw [𝓗.penalize_diag_of_notMem W hx, add_mul]
+      rw [HopData.form, HopData.form, h2, add_right_comm]
+      rfl
+    have h3 : 0 ≤ ∑' x, ‖y x‖ ^ 2 := tsum_nonneg fun _ ↦ sq_nonneg _
+    rw [h1]
+    nlinarith [hE y, mul_le_mul_of_nonneg_right hW h3]
+
+/-- **A lower bound of the energy**: if the diagonal term is at least `d₀` and the hopping part has
+norm at most `τ`, the energy is at least `d₀ - τ`. -/
+theorem HopData.isLowerBound_of_le_diag (𝓗 : HopData X K) {d₀ τ : ℝ} (hd : ∀ x, d₀ ≤ 𝓗.diag x)
+    (hτ : ‖hoppingPart 𝓗‖ ≤ τ) : 𝓗.IsLowerBound (d₀ - τ) := fun y ↦ by
+  have hy : (Function.support y).Finite := by
+    simp [Finsupp.fun_support_eq]
+  set Y : ℓ²(X, ℂ) := ⟨fun x ↦ y x, memℓp_two_iff.2 (summable_of_hasFiniteSupport
+    (hy.subset fun x hx hx' ↦ hx (by simp [hx'])))⟩ with hY
+  have h1 : d₀ * ∑' x, ‖y x‖ ^ 2 ≤ ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 := by
+    rw [← tsum_mul_left]
+    refine Summable.tsum_le_tsum (fun x ↦ mul_le_mul_of_nonneg_right (hd x) (sq_nonneg _)) ?_ ?_
+    · exact (summable_norm_sq Y).mul_left d₀
+    · exact summable_of_hasFiniteSupport (hy.subset fun x hx hx' ↦ hx (by simp [hx']))
+  have h2 : ‖(⟪Y, hoppingPart 𝓗 Y⟫_ℂ).re‖ ≤ τ * ‖Y‖ ^ 2 := by
+    refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+    calc ‖Y‖ * ‖hoppingPart 𝓗 Y‖ ≤ ‖Y‖ * (τ * ‖Y‖) :=
+          mul_le_mul_of_nonneg_left ((hoppingPart 𝓗).le_of_opNorm_le hτ Y) (norm_nonneg _)
+      _ = τ * ‖Y‖ ^ 2 := by ring
+  have h3 : 𝓗.form y = ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 + (⟪Y, hoppingPart 𝓗 Y⟫_ℂ).re := form_eq 𝓗 Y
+  have h4 : ∑' x, ‖y x‖ ^ 2 = ‖Y‖ ^ 2 := tsum_norm_sq Y
+  rw [h3]
+  rw [h4] at h1 ⊢
+  have h5 := (abs_le.1 h2).1
+  linarith
+
+/-- **An upper bound of the ground state energy of a sector**: if the hopping part has norm at most
+`τ`, the ground state energy of the sector `A` is at most `d(x) + τ` for every configuration
+`x ∈ A`. -/
+theorem HopData.IsGappedGroundStateOn.le_diag_add {𝓗 : HopData X K} {A : Set X}
+    (h : 𝓗.IsGappedGroundStateOn A Ω E₀ Δ) (hΔ : 0 ≤ Δ) (hA : ∀ k x, 𝓗.perm k x ∈ A ↔ x ∈ A)
+    {E₁ τ : ℝ} (hE : 𝓗.IsLowerBound E₁) (hτ : ‖hoppingPart 𝓗‖ ≤ τ) {x : X} (hx : x ∈ A) :
+    E₀ ≤ 𝓗.diag x + τ := by
+  classical
+  have h1 := (h.penalize hA hE (W := E₀ + Δ - E₁) (by linarith)).isLowerBound hΔ
+    (Finsupp.single x 1)
+  set Y : ℓ²(X, ℂ) := lp.single 2 x (1 : ℂ) with hY
+  have hYx : ((Finsupp.single x 1 : X →₀ ℂ) : X → ℂ) = Y := by
+    funext z
+    rw [hY, lp.single_apply, Finsupp.single_apply]
+    by_cases hz : z = x
+    · subst hz
+      simp
+    · simp [hz, Ne.symm hz]
+  have hYn : ‖Y‖ = 1 := by
+    rw [hY, lp.norm_single (by norm_num), norm_one]
+  have hsum (f : X → ℝ) : ∑' z, f z * ‖Y z‖ ^ 2 = f x := by
+    rw [tsum_eq_single x fun z hz ↦ by simp [hY, lp.single_apply, hz]]
+    simp [hY]
+  rw [hYx, tsum_norm_sq, hYn, one_pow, mul_one, form_eq, hsum, hoppingPart_penalize,
+    𝓗.penalize_diag_of_mem _ hx] at h1
+  refine h1.trans (add_le_add_right ?_ _)
+  refine (Complex.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+  rw [hYn, one_mul]
+  exact ((hoppingPart 𝓗).le_of_opNorm_le hτ Y).trans_eq (by rw [hYn, mul_one])
+
+end Sector
 
 end FluxTail
 
