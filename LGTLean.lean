@@ -481,6 +481,9 @@ import LGTLean.Models.Z2Staircase.FourSitesMomentumPi
 import LGTLean.Models.Z2Staircase.FourSitesMomentumZero
 import LGTLean.Models.Z2Staircase.ProductCertificates
 import LGTLean.Models.Z2Staircase.ProductState
+import LGTLean.Models.Z2Stark.Defs
+import LGTLean.Models.Z2Stark.FourSites
+import LGTLean.Models.Z2Stark.Resonance
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
@@ -560,6 +563,7 @@ import LGTLean.Net.Leakage.Monomial
 import LGTLean.Net.Leakage.OddObservable
 import LGTLean.Net.Leakage.Resonance
 import LGTLean.Net.Leakage.ResonanceOrder
+import LGTLean.Net.Leakage.ResonantTransition
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
 import LGTLean.Net.Leakage.SecondOrderResonance
