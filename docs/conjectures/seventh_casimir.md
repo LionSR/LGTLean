@@ -20,9 +20,12 @@ the authors believe, without a proof, that in every sector
 
 | Claim | Status |
 |---|---|
-| 1, in every sector, with a kernel of dimension exactly one | proved on paper below; Lean in progress |
-| 2 for sectors of dimension two | proved on paper: it follows from 1 |
+| 1, in every sector, with a kernel of dimension exactly one | proved in Lean: `isLeast_eigenvalue` and `finrank_sector_inf_ker` in `LGTLean/Models/SU3Vertex/SeventhCasimir.lean` |
+| 2 for sectors of dimension two | proved in Lean: `finrank_sector_inf_eigenspace_le_one` in `SectorInvariance.lean` |
 | 2 in general | open; numerical evidence only |
+
+In Lean the sector is the span of its naive kets inside the full Fock space, and `C_T` is an operator on
+that space; `seventhCasimir_mem_sector` proves that it preserves every sector.
 
 ## Proof of the first claim
 
@@ -49,6 +52,8 @@ which has `det b = 0`, `det a = 1` and all `N_IJ ≠ 0` for `I ≠ J`. Then
 
 So `(T_A T_B)†` does not map onto the sector, and `T_A T_B`, hence `C_T`, has a nonzero
 kernel there. As `C_T ≥ 0`, its lowest eigenvalue is zero. For `t < 0` exchange `a` and `b`.
+The Lean proof finds a `v` with `T_B v = 0`, by the same argument for `T_B† T_B` alone, which acts on
+functions `(det a)^t F(N)` by the chain rule.
 
 The kernel has dimension one: modulo `J`,
 `det a · det b = N_12 N_23 N_31 + N_13 N_21 N_32`, and two neighbouring kets of a sector

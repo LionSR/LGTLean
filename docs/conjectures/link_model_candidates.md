@@ -18,7 +18,7 @@ of a computation; no later proof was found.
 
 There are two claims.
 
-1. *The lowest eigenvalue is zero.* There is a proof on paper, for every sector; see
+1. *The lowest eigenvalue is zero.* Proved in Lean, for every sector; see
    `seventh_casimir.md`.
 2. *The spectrum is nondegenerate.* Open. It holds numerically (floating point, from
    exact rational matrices) in all 1102 sectors of dimension at least two with

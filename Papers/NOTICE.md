@@ -154,8 +154,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1312.1183v1](https://arxiv.org/abs/1312.1183v1) | Remarks on entanglement entropy for gauge fields | H. Casini, M. Huerta, J. A. Rosabal | `gemarina.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1510.07455v2](https://arxiv.org/abs/1510.07455v2) | Aspects of Entanglement Entropy for Gauge Theories | R. M. Soni, S. P. Trivedi | `reviseddraft.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1511.04369v2](https://arxiv.org/abs/1511.04369v2) | The entanglement of distillation for gauge theories | K. Van Acoleyen, N. Bultinck, J. Haegeman, M. Marien, V. B. Scholz, F. Verstraete | `paperdistillable.tex` | non-exclusive-distrib 1.0 |
-| [arXiv:2407.19181v2](https://arxiv.org/abs/2407.19181v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory: I. Hilbert space of a trivalent vertex | S. V. Kadam, A. Naskar, I. Raychowdhury, J. R. Stryker | `part-1_arxiv-v2.tex` | CC BY 4.0 |
-| [arXiv:2512.11796v2](https://arxiv.org/abs/2512.11796v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory, II: Operator representation for the trivalent vertex | S. V. Kadam, A. Naskar, I. Raychowdhury, J. R. Stryker | `part-2.tex` | CC BY 4.0 |
+| [arXiv:2407.19181v2](https://arxiv.org/abs/2407.19181v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory: I. Hilbert space of a trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-1_arxiv-v2.tex` | CC BY 4.0 |
+| [arXiv:2512.11796v2](https://arxiv.org/abs/2512.11796v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory, II: Operator representation for the trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-2.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
