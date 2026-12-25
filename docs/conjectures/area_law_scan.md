@@ -1,11 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** (Amp\*) is proved in Lean if all sites have the same dimension
-(`LGT.AreaLawInterface.amplificationAt_const`), and for sites of different dimensions under the additional hypotheses
-`g ≤ 1`, `1 ≤ μ`, `1 ≤ ν` (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is not proved for sites
-of different dimensions. They are formulated from the
-formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
-different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** (Amp\*) is proved in Lean (`LGT.AreaLawInterface.amplificationAt`). (Scan\*) is stated in Lean
+(`LGT.AreaLawInterface.ScanStatement`) and **not proved**. Both are formulated from the formalized proof for spins in TNLean,
+for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the gap (Scan\*) is the
+only open input that is known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -19,7 +17,7 @@ have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have th
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
 the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
-`LGT.CompactQED.exists_regionEntropy_le_of_scan_of_amplification`). The end of the proof is
+`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
@@ -157,17 +155,21 @@ energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`
 (`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
 comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
 
-*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
-new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
-theorems for one `q`; until then the module docstrings say so.
+*The rest of the scan* between this theorem and (Scan\*) uses 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are new files in
+`LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the theorems for one
+`q`; until then the module docstrings say so.
 
-| Part | Files | Remark |
+| Part | Files of TNLean | General version |
 |---|---|---|
-| c | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | changes of coordinates; the only place where dependent types may be a difficulty |
-| b | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance`, `ActualEndpointRoughBudget`, `ActualSharpUpper`, `ActualScanMeasures` | mostly calls of general lemmas |
-| d | `GenericChargeEnergy`, `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | comparisons and numbers |
-| e | `SourceRoughSelection`, `SourceSelectedSharpComparison` | the assembly, (Scan\*) itself |
+| near labels | – | `NearTerms`, `ScanRounds` |
+| c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| b, rounds | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance` | `ChargeSelection`, `EnergyBalance` |
+| b, upper bounds | `ActualSharpUpper` | `SharpUpper`, except the choice of the labels |
+| b, upper bounds | `ActualEndpointRoughBudget`, `ActualScanMeasures` | open |
+| d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
+| d, energy | `GenericChargeEnergy` | open |
+| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
 
 *Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
 as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
