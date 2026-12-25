@@ -1,6 +1,6 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25; step 2, the charges, is proved for min–max values. Nothing in this file is proved in
+**Status: a plan of 2026-12-25; step 2, the charges, and step 3, the cutoffs, are proved. Nothing in this file is proved in
 Lean unless a declaration is named.** The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
@@ -185,8 +185,14 @@ So only the charges with `q` below a bound that depends on `g`, `Δ` and `D` are
 (`Models/YangMills/ChargePenalty.lean`), for min–max values on the algebraic states. Hypothesis: the second min–max value of `H`
 on the gauge-invariant states is at least `E₀ + Δ`, with `E₀` the first one. Then for `λ ≥ 32 Δ` the first min–max value of the
 Hamiltonian with the penalty on **all** states is `E₀`, and the second one is at least `E₀ + Δ`. The set `s` depends on `G`, `D`, `Δ`
-and bounds for the number of link ends at a vertex and for the sum of `1/a_e` over them. What is left of step 2 is the
-translation into a ground vector of the closed operator, in the form in which steps 3 to 7 use it.
+and bounds for the number of link ends at a vertex and for the sum of `1/a_e` over them. The same holds for a ground vector
+on `ℓ²(links → κ)` (`LGT.YangMills.IsLinkBasis.exists_finset_isGappedGroundState`, `Models/YangMills/PenaltyOperator.lean`): if `Ω` is a
+normalized gauge-invariant vector with `H Ω = E₀ Ω` and `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for the gauge-invariant algebraic
+states, then `E₀` is a lower bound on all states and `Ω` is a ground state of `H + R` with the gap `Δ` on all states. The penalty `R`
+is bounded, self-adjoint and commutes with every cutoff of the electric energies. With step 3 this gives the cut-off Hamiltonian on
+the square lattice from the gap on the gauge-invariant states alone,
+`LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap` (`States/PEPS/CompactGroupCutoffGap.lean`). For the later steps it is
+still to be stated that `Θ_v(h)` belongs to the algebra of the links at `v` and is one product over them.
 
 ## Order of the steps
 
@@ -194,8 +200,7 @@ translation into a ground vector of the closed operator, in the form in which st
 
 1. **The number of states** below an energy. `SU(2)`, then general `G`.
 2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
-   (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved,
-   (iii) for min–max values.
+   (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
