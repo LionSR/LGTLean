@@ -515,7 +515,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 18 | `Net/`: `PeriodicFunctions` | `Analysis/Norm/`, with `LocalNet.periodic` in `ManyBody/Sites/` | 17 | none |
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
-| 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `LocalChargeOrder`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
+| 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `DrivenChargeOrder`, `LocalChargeOrder`, `DrivenSymmetry`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
 | 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
 | 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
@@ -1273,8 +1273,8 @@ Stage 9:
   with `U(1)` and `SU(2)` as instances (`Models/*/UntruncatedLocalObservable.lean`)
 - [x] the same for product formulas of any order `p` over any number of parts, on states with moments
   of order `p`: the terms outside any set `R` enter by their weights in the light cone alone, with no
-  hypothesis on the charges that they change (`ManyBody.ChargeSteps.norm_inner_formula_pow_sub_le`,
-  `norm_inner_formula_pow_sub_le_volume`, `norm_inner_suzuki_pow_sub_le_volume`,
+  hypothesis on the charges that they change (`ManyBody.WeightedSteps.norm_inner_formula_pow_sub_le`,
+  `ManyBody.ChargeSteps.norm_inner_formula_pow_sub_le_volume`, `norm_inner_suzuki_pow_sub_le_volume`,
   `Net/ProductFormula/LocalOrder.lean`, `LocalUnboundedOrder.lean`, `LocalChargeOrder.lean`, move to
   QICLean); lattice gauge theory with fermions and any gauge group
   (`GaugeSystem.IsUnitary.norm_inner_formula_pow_sub_untruncated_le`,
@@ -1317,8 +1317,18 @@ Stage 9:
   observable for time-independent `H` is an instance
   (`Net/Leakage/DrivenDiagonal.lean`, `Net/ProductFormula/StepGrowth.lean`, `DrivenWeights.lean`,
   `DrivenUnbounded.lean`, `LocalWeightedStep.lean`, `DrivenLocalOrder.lean`; move to QICLean)
-- [ ] time-dependent couplings of the Kogut–Susskind models: an electric energy `g(s)² E²` that is
-  not bounded, and the Gauss law in every step
+- [x] time-dependent couplings of the Kogut–Susskind models with fermions, for any gauge group, with
+  electric energies `f_e(s) F_e` that are not bounded: the error of a product formula of any order
+  for the state (`GaugeSystem.IsUnitary.norm_sub_drivenFormula_untruncated_le`) and for a local
+  observable without the volume (`….norm_inner_drivenFormula_sub_untruncated_le`), and the Gauss law,
+  exact for the solution and in every step (`….driven_gauge_eq_smul`, `….driven_mem_sectorL2`); the
+  number of steps for a linear ramp of the coupling (`….norm_sub_drivenFormula_ramp_le`,
+  `….norm_inner_drivenFormula_sub_ramp_le`); `U(1)` and `SU(2)` as instances
+  (`Net/ProductFormula/DrivenChargeOrder.lean`, `DrivenSymmetry.lean`, move to QICLean;
+  `Reduction/Digital/DrivenGauge.lean`, `CouplingRamp.lean`, `Models/FluxMatter/Driven.lean`,
+  `Models/SU2Lattice/Driven.lean`)
+- [ ] the adiabatic theorem with explicit constants for a ramp of the coupling from the
+  strong-coupling vacuum
 
 Examples (`docs/examples.md` is the index; every worked example of the sources gets a file):
 
