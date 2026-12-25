@@ -14,3 +14,11 @@ of about ten papers. It is not complete.
 | Virial coefficients of lattice dimer models are positive | Butera, Pernici, arXiv:1502.06734 | Counting problem on graphs, not a gauge theory |
 | Volume independence through the variables `x` and `θ̃` for 2+1-dimensional `SU(N)` theory on a twisted torus | arXiv:1807.03481 and references there | Not a statement about a finite object |
 | Positivity of improved gauge actions with negative rectangle coefficients | several, for example hep-lat/0511016 | The loss of positivity at finite spacing is known; no precise open statement found |
+
+A second search on the same day looked at sign problems, strong coupling and dual representations.
+
+| Claim | Source | Remark |
+|---|---|---|
+| Three finite sums over winding numbers for the quark number density of one-dimensional `SU(3)` QCD, derived in three ranges of `μ`, "are identical over the complete `μ`-range", for every `N_f` | Bloch, Bruckmann, Wettig, arXiv:1307.1416, App. `app:nP`; verified there for `N_f = 1, 2` | **Chosen, proved.** See `winding_sums.md` |
+| "the positivity of all diagrammatic weights even for `N_f > 3`" for strongly coupled scalar QCD after the integration over the links | Bruckmann, Wellnhofer, arXiv:1710.08243 | Open. Exact evaluation of about 10⁵ small random networks (baryon loops for `N_f = 5, 6`; baryon loops with single meson lines for `N_f = 4`) gave only positive weights. No proof |
+| The dual representation of strong coupling QCD with abelian color fluxes "admits a fermion bag simulation" | arXiv:1712.07546 | Not a precise statement |

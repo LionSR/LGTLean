@@ -1654,6 +1654,9 @@ Outside the scope and the stages, at the request of the repository owner:
 - [x] `CenterSubsets/`: the weights of the center subsets of `SU(3)` configurations with staggered
   quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexamples on
   the lattices `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
+- [x] `Euclidean/WindingSums.lean`: three finite sums over windings for the quark number density of
+  one-dimensional `SU(3)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416;
+  self-contained, record in `docs/conjectures/winding_sums.md`
 
 Notes for whoever continues:
 

@@ -325,3 +325,8 @@ Notes:
   conjectures `Δ_N^(1) > 0` for all `N ≥ 2`. Proved for the one-loop formula of
   its Lemma `lem:polmatch`; the lemma itself, which identifies the limit of the
   physical mass difference with the formula, is not formalized.
+- `winding_sums_eigenvalues.tex` (scope restriction, open): arXiv:1307.1416
+  conjectures that three finite sums for the quark number density of
+  one-dimensional `SU(3)` QCD are identical. Proved for every number of flavors
+  with the average in the eigenvalue representation of the source; the Weyl
+  integration formula behind it is not formalized.
