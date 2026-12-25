@@ -198,8 +198,8 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
   · rw [Matrix.mulVec_smul]
     congr 1
     refine hw.mulVec_truncatedVacuum (fixesVacuum_cutoffGauge Λ hcut hT
-      (fun k hk ↦ (hev0 k).1 hk ▸ hb.vacuum) hev0 g) (fun e k k' hk ↦ ?_) (fun p ↦ ?_)
-      hc₁1 hρ0.le hρ
+      (fun k hk ↦ (hev0 k).1 hk ▸ hb.vacuum) hev0 g) ExchangeFactor.isPreservedBy_trivial
+      (fun e k k' hk ↦ ?_) (fun p ↦ ?_) (isCentralCharge_trivial _) hc₁1 hρ0.le hρ
     · rw [cutoffEnergy, cutoffEnergy, ev_eq_of_cutoffGauge_ne_zero Λ hcut hT hk]
     · exact ((commute_cutoffGauge_cutoffLoop Λ hcut hF g _).smul_right _).add_right
         ((commute_cutoffGauge_cutoffLoop Λ hcut hF g _).smul_right _)

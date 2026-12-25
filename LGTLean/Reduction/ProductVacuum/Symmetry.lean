@@ -24,6 +24,11 @@ vector of a larger space `M ⊗ ℂ^Ω`, on which the symmetry acts by `Q ⊗ W`
 factor: `1 ⊗ S⁻¹` commutes with `Q ⊗ W`. For a gauge theory `W` is the action of a gauge
 transformation on the links and `Q` its action on the matter.
 
+For excitations with an exchange factor `σ`, such as fermions, `W` is an endomorphism of the algebra
+of excitations if the matrices `w_e` do not change the factor
+(`LGT.ProductVacuum.ExchangeFactor.IsPreservedBy`). For fermions this is so if they preserve the
+parity at every site.
+
 This file mentions no gauge theory; it belongs in QICLean. The method is that of
 `LGTLean/Reduction/ProductVacuum/Gap.lean`.
 
@@ -31,6 +36,8 @@ This file mentions no gauge theory; it belongs in QICLean. The method is that of
 
 * `LGT.ProductVacuum.FixesVacuum` — one-site matrices that fix the vacuum states and preserve the
   excited states.
+* `LGT.ProductVacuum.ExchangeFactor.IsPreservedBy` — one-site matrices that preserve the exchange
+  factor.
 * `LGT.ProductVacuum.IsSymmetricDressing` — a dressing of the vacuum by a matrix that commutes with
   a set of symmetries.
 
@@ -118,7 +125,19 @@ structure FixesVacuum (w : ∀ e, Matrix (X e) (X e) ℂ) : Prop where
   /-- Excited states have no component on the vacuum state. -/
   apply_left : ∀ e a, w e (o e) a = if a = o e then 1 else 0
 
+omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
+variable {o} in
+/-- **One-site matrices that preserve the exchange factor**: the factor is the same for any
+configurations between which their product has a matrix element. -/
+def ExchangeFactor.IsPreservedBy (σ : ExchangeFactor o) (w : ∀ e, Matrix (X e) (X e) ℂ) : Prop :=
+  ∀ x x' y y' : Config X, (∀ e, w e (x' e) (x e) ≠ 0) → (∀ e, w e (y' e) (y e) ≠ 0) →
+    σ.factor x' y' = σ.factor x y
+
 variable {o} {w : ∀ e, Matrix (X e) (X e) ℂ}
+
+omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
+theorem ExchangeFactor.isPreservedBy_trivial : (ExchangeFactor.trivial o).IsPreservedBy w :=
+  fun _ _ _ _ _ _ ↦ rfl
 
 omit [DecidableEq E] in
 private theorem prod_ite_zero' {p : E → Prop} [∀ e, Decidable (p e)] [Decidable (∀ e, p e)]
@@ -200,41 +219,58 @@ private theorem sum_sum_config (hw : FixesVacuum o w) (x y z : Config X) :
   rw [prod_ite_zero', Matrix.piKronecker_apply]
   rfl
 
-/-- **A product matrix that fixes the vacuum is an endomorphism of the algebra of excitations**:
-`W a†(T) = a†(W T) W`. -/
-theorem ofMatrix_piKronecker_mul_creation (hw : FixesVacuum o w) (T : Config X → ℂ) :
-    ofMatrix (Matrix.piKronecker w) * creation (.trivial o) T =
-      creation (.trivial o) (Matrix.piKronecker w *ᵥ T) * ofMatrix (Matrix.piKronecker w) := by
+variable {σ : ExchangeFactor o}
+
+/-- **A product matrix that fixes the vacuum and preserves the exchange factor is an endomorphism
+of the algebra of excitations**: `W a†(T) = a†(W T) W`. -/
+theorem ofMatrix_piKronecker_mul_creation (hw : FixesVacuum o w) (hσ : σ.IsPreservedBy w)
+    (T : Config X → ℂ) :
+    ofMatrix (Matrix.piKronecker w) * creation σ T =
+      creation σ (Matrix.piKronecker w *ᵥ T) * ofMatrix (Matrix.piKronecker w) := by
   refine ext_ket fun y ↦ ?_
   ext z
-  set W := Matrix.piKronecker w
-  have hl : (ofMatrix W * creation (.trivial o) T) (ket y) z =
-      ∑ x, T x * if Apart o x y then W z (join o x y) else 0 := by
+  set W := Matrix.piKronecker w with hW
+  have hne : ∀ {x x' : Config X}, W x' x ≠ 0 → ∀ e, w e (x' e) (x e) ≠ 0 := fun {x x'} h e ↦ by
+    rw [hW, Matrix.piKronecker_apply] at h
+    exact Finset.prod_ne_zero_iff.1 h e (Finset.mem_univ e)
+  have hl : (ofMatrix W * creation σ T) (ket y) z =
+      ∑ x, T x * σ.factor x y * if Apart o x y then W z (join o x y) else 0 := by
     rw [mul_apply_eq_comp, creation_ket, map_sum]
     simp only [WithLp.ofLp_sum, Finset.sum_apply, map_smul, PiLp.smul_apply, smul_eq_mul,
-      create_trivial_ket]
+      create_ket]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     split_ifs
-    · rw [ofMatrix_ket_apply]
+    · rw [map_smul, PiLp.smul_apply, ofMatrix_ket_apply, smul_eq_mul, mul_assoc]
     · simp
-  have hr : (creation (.trivial o) (W *ᵥ T) * ofMatrix W) (ket y) z =
-      ∑ y', ∑ x', W y' y * ((W *ᵥ T) x' * if Apart o x' y' ∧ join o x' y' = z then 1 else 0) := by
-    rw [mul_apply_eq_comp, apply_eq_sum (creation (.trivial o) (W *ᵥ T))]
+  have hr : (creation σ (W *ᵥ T) * ofMatrix W) (ket y) z =
+      ∑ y', ∑ x', W y' y * ((W *ᵥ T) x' *
+        (σ.factor x' y' * if Apart o x' y' ∧ join o x' y' = z then 1 else 0)) := by
+    rw [mul_apply_eq_comp, apply_eq_sum (creation σ (W *ᵥ T))]
     simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
-      ofMatrix_ket_apply, creation_ket, Finset.mul_sum, create_trivial_ket]
+      ofMatrix_ket_apply, creation_ket, Finset.mul_sum, create_ket]
     refine Finset.sum_congr rfl fun y' _ ↦ Finset.sum_congr rfl fun x' _ ↦ ?_
     congr 2
     by_cases h : Apart o x' y'
-    · rw [ite_eq_left h, ket_apply]
+    · rw [ite_eq_left h, PiLp.smul_apply, smul_eq_mul, ket_apply]
+      congr 1
       exact if_congr ⟨fun h' ↦ ⟨h, h'.symm⟩, fun h' ↦ h'.2.symm⟩ rfl rfl
-    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h h'.1, PiLp.zero_apply]
+    · rw [ite_eq_right h, ite_eq_right fun h' ↦ h h'.1, PiLp.zero_apply, mul_zero]
   rw [hl, hr, Finset.sum_congr rfl fun x _ ↦
-    congrArg (T x * ·) (sum_sum_config hw x y z).symm, Finset.sum_comm]
+    congrArg (T x * σ.factor x y * ·) (sum_sum_config hw x y z).symm, Finset.sum_comm]
   simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun x' _ ↦ ?_
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun y' _ ↦ Finset.sum_congr rfl fun x _ ↦ by ring
+  refine Finset.sum_congr rfl fun y' _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [← hW]
+  by_cases hx : W x' x = 0
+  · rw [hx]
+    ring
+  by_cases hy : W y' y = 0
+  · rw [hy]
+    ring
+  rw [hσ x x' y y' (hne hx) (hne hy)]
+  ring
 
 /-- A product matrix that fixes the vacuum fixes the vacuum configuration. -/
 theorem FixesVacuum.piKronecker_mulVec_vacuum (hw : FixesVacuum o w) :
@@ -252,10 +288,10 @@ theorem ofMatrix_piKronecker_vacuum (hw : FixesVacuum o w) :
   rw [prod_ite_zero', Finset.prod_const_one]
   exact if_congr funext_iff.symm rfl rfl
 
-theorem commute_ofMatrix_piKronecker_creation (hw : FixesVacuum o w) {T : Config X → ℂ}
-    (hT : Matrix.piKronecker w *ᵥ T = T) :
-    Commute (ofMatrix (Matrix.piKronecker w)) (creation (.trivial o) T) := by
-  have h := ofMatrix_piKronecker_mul_creation hw T
+theorem commute_ofMatrix_piKronecker_creation (hw : FixesVacuum o w) (hσ : σ.IsPreservedBy w)
+    {T : Config X → ℂ} (hT : Matrix.piKronecker w *ᵥ T = T) :
+    Commute (ofMatrix (Matrix.piKronecker w)) (creation σ T) := by
+  have h := ofMatrix_piKronecker_mul_creation hw hσ T
   rwa [hT] at h
 
 /-! ### Symmetric dressings -/
@@ -322,13 +358,14 @@ variable {ι : Type*} [Fintype ι] {S : ι → Finset E}
   {k d : ℕ}
 
 /-- **The cluster equation preserves the functions fixed by a symmetry.** -/
-theorem mulVec_clusterStep (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
+theorem mulVec_clusterStep (hw : FixesVacuum o w) (hσ : σ.IsPreservedBy w)
+    (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
     (hΦ : Commute (Matrix.piKronecker w) (∑ i, A i)) {T : Config X → ℂ}
     (hT : Matrix.piKronecker w *ᵥ T = T) :
-    Matrix.piKronecker w *ᵥ clusterStep ε (.trivial o) A T = clusterStep ε (.trivial o) A T := by
+    Matrix.piKronecker w *ᵥ clusterStep ε σ A T = clusterStep ε σ A T := by
   set W := Matrix.piKronecker w with hW
-  have hcomm : Commute (conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i))) (ofMatrix W) :=
-    commute_conjExp (commute_ofMatrix_piKronecker_creation hw hT).symm (by
+  have hcomm : Commute (conjExp (creation σ T) (ofMatrix (∑ i, A i))) (ofMatrix W) :=
+    commute_conjExp (commute_ofMatrix_piKronecker_creation hw hσ hT).symm (by
       have := congrArg ofMatrix hΦ.eq
       rw [ofMatrix_mul, ofMatrix_mul] at this
       exact this.symm)
@@ -365,7 +402,8 @@ theorem IsDressing.exists_isSymmetricDressing {H : Matrix (Config X) (Config X) 
   refine ⟨S, ?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
     hT.gap n lam φ hφ hlam hne fun x hxs ↦ hx x ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
-    exact commute_toMatrix (commute_ofMatrix_piKronecker_creation (h𝒲 w hw) (hTL w hw)).exp_right
+    exact commute_toMatrix (commute_ofMatrix_piKronecker_creation (h𝒲 w hw)
+      ExchangeFactor.isPreservedBy_trivial (hTL w hw)).exp_right
   · rw [hψ, hT.apply_vacuum, ket_apply, ite_eq_left rfl]
   · rw [hψ, hT.mulVec_eq]
   · rw [hψ]
@@ -393,7 +431,8 @@ theorem IsWeakPerturbationIn.exists_isSymmetricDressing {p : ℝ≥0∞} [Fact (
       zero_mem' := fun _ _ ↦ Matrix.mulVec_zero _
       smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
     (fun T _ ↦ ExchangeFactor.isCentralFun_trivial T)
-    fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw) (hε w hw) (hΦ w hw) (hT w hw)
+    fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw)
+      ExchangeFactor.isPreservedBy_trivial (hε w hw) (hΦ w hw) (hT w hw)
   obtain ⟨S, hS⟩ := hT.exists_isSymmetricDressing 𝒲 h𝒲 hTL
   exact ⟨S, E₀, hS⟩
 
