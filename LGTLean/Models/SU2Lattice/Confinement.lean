@@ -11,6 +11,78 @@ import LGTLean.Reduction.StaticCharges
 
 /-!
 # Confinement of half-integer static charges in `SU(2)` lattice gauge theory at strong coupling
+
+The Hamiltonian is that of Kogut and Susskind on an arbitrary finite lattice,
+`H = (g²/2) Σ_e j_e (j_e + 1) + Σ_p (β_p tr W_p + h.c.) + Σ_v m_v n_v`,
+with all spins `j_e` on the links and two-component fermions at the vertices that do not hop
+(`t = 0`), so that their occupations `n_v` are conserved and the fermions are static sources.
+Every loop `p` has at most `k` links, every link lies in at most `n` of the loops, and
+`|β_p| ≤ β₀`. The masses `m_v` are arbitrary.
+
+**The charge.** The centre `±1` of `SU(2)` commutes with the traces of the Wilson loops. The charge
+of the centre at the vertex `v` is the parity of `Σ_e 2 j_e`, the sum over the links at `v`
+(`LGT.SU2Lattice.Untruncated.centreCharge`); `H` conserves it. By Gauss' law it is one exactly at
+the vertices with a static charge of half-integer spin. The estimates below use only this
+`ℤ/2`-valued charge and no other part of Gauss' law; they hold for every state with the given
+charge of the centre, hence for the gauge-invariant states with static charges of the given
+parities (`LGT.SU2Lattice.Untruncated.mem_centreSector_of_gauge` for fermions as sources).
+
+**The result.** Let `32 (k + 2) e n √8^k β₀ < 3 g²`, `e` Euler's number, and put
+`κ = 3 g²/8 - 4 e n √8^k β₀ > 0`. Let `E₀` be the least energy over all static charges. The energy
+of every state with the charge `q` of the centre is at least `E₀ + κ N(q)`, `N(q)` the least
+number of links in a set with the boundary `q` modulo two. If `q` is one at `x` and `y` and zero at
+all other vertices, the energy is at least `E₀ + κ (ϕ(y) - ϕ(x))` for every function `ϕ` that
+changes by at most one along a link. On the open hypercubic lattice `(Fin L)^d` with one coupling
+`β` for all plaquettes, `n = 2 (d - 1)` and `k = 4`, this is
+
+`E ≥ E₀ + (3 g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` for `8192 e (d - 1) |β| < g²`,
+
+for all `L`, all dimensions `d` and any distance: **a linear potential, with a string tension not
+less than `3 g²/8 - 512 e (d - 1) |β|`**. Neither the size of the lattice nor a bound on the spins
+enters, and the statements hold equally for the theory truncated to `2 j_e ≤ M`, `M ≤ ∞`, with the
+ground state energy of the truncated theory.
+
+*The proof.* The magnetic terms have columns with sums of absolute values at most `2 √8^k β₀` in the
+orthonormal basis `|j, m, m'⟩`, since a matrix element of a link variable sends a basis vector to a
+combination of at most two others of norm at most one. The convergent expansion of
+`LGTLean/Reduction/ClusterEquation.lean` gives the ground state of the sector without charges and
+shows that a state of charge `q` has at least the energy
+`E₀ + min_l (Σ_e (g²/2) j_e (j_e + 1) - 4 e n √8^k β₀ |l|)`, the minimum over the configurations `l`
+of the same charge, `|l|` the number of links with `j_e ≠ 0`. Every such link costs at least
+`(g²/2)(3/4)`, and the links with half-integer spin have the boundary `q` modulo two.
+
+Confinement of static quarks at strong coupling is due to K. G. Wilson, Phys. Rev. D 10 (1974) 2445,
+and, in the Hamiltonian formulation, to J. Kogut and L. Susskind, Phys. Rev. D 11 (1975) 395, who
+find the energy `(3 g²/8) |x - y|` to leading order in strong coupling. The theorems here are not
+stated in these papers. The constants are not optimal.
+
+**Not claimed.** The bounds are lower bounds; no upper bound on the potential is proved here except
+for `β = 0` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`). The comparison is with the least
+energy over all static charges, which is that of the sector where the charge of the centre vanishes
+(`groundEnergy_centreSector_zero`); that it is attained by a gauge-invariant state without charges
+is not proved. Static charges of integer spin are not confined by these arguments, since their
+charge of the centre is zero. Nothing is claimed for weak coupling or for the continuum limit.
+
+## Main definitions
+
+* `LGT.SU2Lattice.Untruncated.centreCharge` — the charge of the centre.
+* `LGT.SU2Lattice.Untruncated.centreSector` — the configurations with a given charge of the centre
+  and a bound on the spins.
+
+## Main results
+
+* `LGT.SU2Lattice.Untruncated.isWeaklyCoupled` — the theory is weakly coupled in the sense of
+  `LGT.IsWeaklyCoupled`, uniformly in the volume.
+* `LGT.SU2Lattice.Untruncated.groundEnergy_centreSector_zero` — the lowest energy has no
+  half-integer charges.
+* `LGT.SU2Lattice.Untruncated.add_mul_card_le_energy` — **the energy of a charge of the centre**.
+* `LGT.SU2Lattice.Untruncated.add_mul_sub_le_energy` — **the linear potential** on a general
+  lattice.
+* `LGT.SU2Lattice.Untruncated.add_mul_sub_le_energy_of_gauge` — the same for gauge-invariant states
+  with two static fermions.
+* `LGT.SU2Lattice.Untruncated.add_mul_l1Dist_le_energy`,
+  `LGT.SU2Lattice.Untruncated.add_mul_l1Dist_le_energy_of_gauge` — the same on the hypercubic
+  lattice in any dimension.
 -/
 
 open ManyBody Matrix
