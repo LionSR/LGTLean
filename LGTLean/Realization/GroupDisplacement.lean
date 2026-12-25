@@ -36,8 +36,11 @@ This file mentions no gauge field; it is stated with the representations of
 
 * `LGT.RepFunctions.exists_isOneParameter_of_tendsto` — tangent directions of a compact group
   generate one-parameter groups.
-* `LGT.RepFunctions.exists_forall_mem_of_isOneParameter` — the statement for the balls of a length
-  on the group.
+* `LGT.RepFunctions.exists_forall_mem_ball_of_isOneParameter` — the statement for the balls of a
+  length on the group, with the radius `C ‖D(g) - 1‖`;
+  `LGT.RepFunctions.exists_forall_mem_of_isOneParameter` with radius one.
+* `LGT.RepFunctions.exists_norm_sub_le_mul` — the elements `g` near the identity move `f` by at most
+  `C ‖D(g) - 1‖ q(f)`.
 * `LGT.RepFunctions.eventually_norm_sub_le` — the elements near the identity move `f` by at most
   `ε q(f)`.
 * `LGT.RepFunctions.exists_openSubgroup_norm_sub_le`.
@@ -166,19 +169,20 @@ section Balls
 variable [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
 
 open scoped Matrix.Norms.L2Operator in
-/-- **A neighbourhood of the identity lies in the ball of radius one**, for every family of sets
-`B r` that behaves like the balls of a length on the group, if the one-parameter groups move at most
-with the speed `K ‖X‖`. -/
-theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
+/-- **A length on the group is at most linear near the identity**: for every family of sets `B r`
+that behaves like the balls of a length on the group, if the one-parameter groups move at most with
+the speed `K ‖X‖`, an element `g` near the identity lies in the ball of radius `C ‖D(g) - 1‖`. -/
+theorem exists_forall_mem_ball_of_isOneParameter (hD : Continuous D)
     (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {B : ℝ → Set G} (hmono : Monotone B)
     (hmul : ∀ {r s : ℝ} {g h : G}, g ∈ B r → h ∈ B s → g * h ∈ B (r + s))
     (hclosed : IsClosed {p : ℝ × G | p.2 ∈ B p.1}) (hker : ∀ g, D g = 1 → g ∈ B 0) {K : ℝ}
     (hK : 0 ≤ K) (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ, γ s ∈ B (K * |s| * ‖X‖)) :
-    ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ B 1 := by
-  by_contra! hcon
-  choose g hg hgn using fun k : ℕ ↦ hcon (1 / ((k : ℝ) + 1)) (by positivity)
+    ∃ C > 0, ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ B (C * ‖D g - 1‖) := by
   set C := 2 * (K + 1) with hC
   have hC0 : 0 < C := by positivity
+  refine ⟨C, hC0, ?_⟩
+  by_contra! hcon
+  choose g hg hgn using fun k : ℕ ↦ hcon (1 / ((k : ℝ) + 1)) (by positivity)
   -- the compact set of small motions
   let S : Set (ℝ × G) := {p | p.1 ∈ Set.Icc (0 : ℝ) 1 ∧ p.2 ∈ B p.1}
   have hS : IsCompact S := by
@@ -195,10 +199,11 @@ theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
   choose p hpS hpmin using fun k ↦ hS.exists_isMinOn ⟨_, h01⟩ (hJ k).continuousOn
   let u : ℕ → G := fun k ↦ (p k).2⁻¹ * g k
   let a : ℕ → ℝ := fun k ↦ ‖D (u k) - 1‖
-  have hle : ∀ k, C * a k + (p k).1 ≤ C * (1 / ((k : ℝ) + 1)) := fun k ↦ by
+  have hle' : ∀ k, C * a k + (p k).1 ≤ C * ‖D (g k) - 1‖ := fun k ↦ by
     have h1 : J k (p k) ≤ J k (0, 1) := hpmin k h01
-    simp only [J, inv_one, one_mul, add_zero] at h1
-    exact h1.trans (mul_le_mul_of_nonneg_left (hg k).le hC0.le)
+    simpa only [J, inv_one, one_mul, add_zero] using h1
+  have hle : ∀ k, C * a k + (p k).1 ≤ C * (1 / ((k : ℝ) + 1)) := fun k ↦
+    (hle' k).trans (mul_le_mul_of_nonneg_left (hg k).le hC0.le)
   have hlim : Tendsto (fun k : ℕ ↦ C * (1 / ((k : ℝ) + 1))) atTop (𝓝 0) := by
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
   have hr0 : Tendsto (fun k ↦ (p k).1) atTop (𝓝 0) :=
@@ -217,7 +222,10 @@ theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
     have h1 : D (u k) = 1 := sub_eq_zero.1 (norm_eq_zero.1 h)
     have h2 := hmul (hpS k).2 (hker _ h1)
     rw [show (p k).2 * u k = g k from mul_inv_cancel_left _ _, add_zero] at h2
-    exact hmono (hpS k).1.2 h2
+    refine hmono ?_ h2
+    have h3 := hle' k
+    have h4 : 0 ≤ C * a k := mul_nonneg hC0.le (norm_nonneg _)
+    linarith
   -- the direction of the rest
   have hYs : ∀ k, (a k)⁻¹ • (D (u k) - 1) ∈ Metric.sphere (0 : Matrix n n ℂ) 1 := fun k ↦ by
     rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, Real.norm_of_nonneg (ha k).le]
@@ -263,6 +271,22 @@ theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
     h3.trans (add_le_add_left (mul_le_mul_of_nonneg_left h5 hC0.le) _)
   rw [hC] at h6
   nlinarith [ha j]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **A neighbourhood of the identity lies in the ball of radius one**, for every family of sets
+`B r` that behaves like the balls of a length on the group, if the one-parameter groups move at most
+with the speed `K ‖X‖`. -/
+theorem exists_forall_mem_of_isOneParameter (hD : Continuous D)
+    (hU : ∀ g, D g ∈ unitaryGroup n ℂ) {B : ℝ → Set G} (hmono : Monotone B)
+    (hmul : ∀ {r s : ℝ} {g h : G}, g ∈ B r → h ∈ B s → g * h ∈ B (r + s))
+    (hclosed : IsClosed {p : ℝ × G | p.2 ∈ B p.1}) (hker : ∀ g, D g = 1 → g ∈ B 0) {K : ℝ}
+    (hK : 0 ≤ K) (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ, γ s ∈ B (K * |s| * ‖X‖)) :
+    ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ B 1 := by
+  obtain ⟨C, hC, δ, hδ, h⟩ :=
+    exists_forall_mem_ball_of_isOneParameter hD hU hmono hmul hclosed hker hK hflow
+  refine ⟨min δ C⁻¹, by positivity, fun g hg ↦ hmono ?_ (h g (hg.trans_le (min_le_left _ _)))⟩
+  rw [← mul_inv_cancel₀ hC.ne']
+  exact mul_le_mul_of_nonneg_left (hg.le.trans (min_le_right _ _)) hC.le
 
 end Balls
 
@@ -317,6 +341,19 @@ theorem exists_forall_mem_smallMotions (hD : Continuous D) (hU : ∀ g, D g ∈ 
       γ s ∈ smallMotions L q (K * |s| * ‖X‖)) :
     ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → g ∈ smallMotions L q 1 :=
   exists_forall_mem_of_isOneParameter hD hU (fun _ _ h ↦ smallMotions_mono hq h)
+    (mul_mem_smallMotions hL) (isClosed_smallMotions hLc)
+    (fun g hg ↦ mem_smallMotions_zero (hker g hg)) hK hflow
+
+open scoped Matrix.Norms.L2Operator in
+include hq hL in
+/-- **The elements `g` near the identity move every vector `f` by at most `C ‖D(g) - 1‖ q(f)`**, if
+the one-parameter groups move it at most with the speed `K ‖X‖ q(f)`. -/
+theorem exists_norm_sub_le_mul (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    (hLc : ∀ f, Continuous fun g ↦ L g f) (hker : ∀ g, D g = 1 → L g = 1) {K : ℝ} (hK : 0 ≤ K)
+    (hflow : ∀ X γ, IsOneParameter D X γ → ∀ s : ℝ,
+      γ s ∈ smallMotions L q (K * |s| * ‖X‖)) :
+    ∃ C > 0, ∃ δ > 0, ∀ g, ‖D g - 1‖ < δ → ∀ f, ‖L g f - f‖ ≤ C * ‖D g - 1‖ * q f :=
+  exists_forall_mem_ball_of_isOneParameter hD hU (fun _ _ h ↦ smallMotions_mono hq h)
     (mul_mem_smallMotions hL) (isClosed_smallMotions hLc)
     (fun g hg ↦ mem_smallMotions_zero (hker g hg)) hK hflow
 

@@ -70,8 +70,9 @@ of a gapped ground state is a lower bound (`LGT.PlanarLinks.exists_isGapped_boxM
 to raise the heights by at most one. The gap on a subspace does not enter the frame. For compact QED the penalty is a
 diagonal term, and the statement allows for this: the diagonal term in the gap need not be `Σ_e u_e`.
 
-The instance uses `LGT.YangMills.IsLinkBasis`, which has a gap of `E²` above the constant function. For a group with several
-components a version without this field is needed; the frame itself asks for one state of bounded energy only.
+**Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
+the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact
+matrix group (`LGT.YangMills.exists_isLinkBasis_zero`). The frame asks for one state of bounded energy only.
 
 ## What the library has already for every compact group
 
@@ -113,12 +114,12 @@ of the number of states with `√(E²)` at most of order `M`.
 - `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`. **Proved** for every eigenbasis of `E²`, with
   `∑_k e^{-β ev_k} ≤ ∑_J (J + 1)² e^{-β J (J + 2) / 4}` for `β > 0`: `LGT.SU2Irreps.exists_spin_of_eigenbasis`,
   `LGT.SU2Irreps.sum_exp_neg_le`.
-- General `G`: `exists_finiteDimensional_casimir_le` gives a finite number and no rate. *Paper argument for a rate:* its proof uses
-  a neighbourhood of the identity on which `Re ⟨f, L_h f⟩ ≥ 1/2` for normalized `f` with `E² f ≤ r f`. Since `‖f - L_h f‖ ≤ |X| √r ‖f‖`
-  up to a constant for `h = exp X`, one can take the ball of radius `c / √r`, whose Haar measure is at least `c' r^{-dim G / 2}`.
-  Bessel's inequality then bounds the number by a multiple of `r^{dim G / 2}`. A lower bound of the Haar measure of small balls is
-  the missing lemma. It can be replaced by a covering argument: finitely many translates of the ball cover `G`, and their
-  number is at most polynomial in `√r`.
+- General `G`: **proved** for every compact group with a continuous unitary representation `D` by `N × N` matrices, also with several
+  components: `#{k | ev_k ≤ r} ≤ K (max r 1)^(2 N²)` for every orthonormal eigenbasis (`LGT.RepFunctions.exists_card_casimir_le`), and
+  `∑_k e^{-β ev_k} ≤ Z` for every `β > 0` (`LGT.RepFunctions.exists_sum_exp_casimir_le`, `Realization/CasimirCounting.lean`). The exponent
+  is not optimal. An element `h` near the identity moves `f` by at most `C ‖D(h) - 1‖ ⟨f, E² f⟩^{1/2}`
+  (`LGT.RepFunctions.exists_haarInner_le_mul`); the ball `‖D(h) - 1‖ ≤ ρ` has the Haar measure at least `c ρ^(2 N²)`, by a grid in the matrix
+  entries (`LGT.RepFunctions.exists_le_measureReal_ball`); Bessel's inequality then bounds the number of the eigenfunctions.
 
 ### Step 2. The states with static charges
 
@@ -207,7 +208,7 @@ and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
 | Tail of the electric energy | not an obstacle: proved for every compact group, `infDist_link_le`, uniformly in the volume |
 | Charges do not lower the energy | not an obstacle: proved, `minMaxValue_physical_zero_eq_leastEnergy`. Pure theory only |
 | Cost of a large charge, general `G` | not an obstacle: proved, `LGT.YangMills.charge_cost` |
-| Number of states, general `G` | needs a new quantitative lemma; for `SU(2)` elementary |
+| Number of states, general `G` | not an obstacle: proved, `LGT.RepFunctions.exists_card_casimir_le` |
 | Amount of work | largest in the passage from `HopData` to a plaquette operator, steps 3, 5 and 6 |
 
 **Limits of the statement.** The pure theory only: with matter `minMaxValue_physical_zero_eq_leastEnergy` is not available, since
