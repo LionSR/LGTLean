@@ -71,7 +71,7 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 
 ### 2.1 Suspected
 
-**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error (`bezc20_theta_modular.tex`; the corrected relation is proved for every `g`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5–A9 are undecided.
+**Decided in Lean**: A1 and A2 are errors (`docs/paper-gaps/bezc20_coulomb_energy.tex`), A4 is an error (`bezc20_theta_modular.tex`; the corrected relation is proved for every `g`), A3 is a convention (`bezc20_plaquette_constraint.tex`). A5, A6 and A7 are errors (`bezc20_poisson_summation_electric.tex`, `bezc20_half_shift_phase.tex`, `bezc20_magnetic_second_moment.tex`), decided in the printed form on the torus in `Examples/PeriodicGaussianSums.lean`; A6 and A7 at `γ^I = 0`. A8 and A9 are undecided.
 
 **A1. `bezc20_torus_poisson_prefactor.tex`, `\gapnote{local-correction}{open}`.** Lines 632–634 and 653–657. (n)
 - Printed: for `Q : P → ℝ` with `Σ Q = 0`, the solution of `−Δφ = Q` is `φ(x) = (1/L) Σ_y Q(y) Σ_{k≠0} [k·(x−y)]/D(k)`; the same prefactor in the solution of `−Δε = rot E`, `rot E(x) = E_2(x+e_1) − E_2(x) − E_1(x+e_2) + E_1(x)`.
@@ -99,23 +99,23 @@ Format: file name and proposed verdict; printed; proposed; reason for doubt; the
 - Reason: Mathlib states the case `g = 1` with `exp(−πi z²/τ)`.
 - Lean: `g = 1`. Mathlib's `jacobiTheta₂_functional_equation (z τ : ℂ) : jacobiTheta₂ z τ = 1/(-I*τ)^(1/2) * cexp (-π*I*z^2/τ) * jacobiTheta₂ (z/τ) (-1/τ)` is the corrected form (in `Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean`). Refutation of the print: some `z, τ` with `Im τ > 0`, `jacobiTheta₂ (z/τ) (−1/τ) ≠ 0` and `z²τ − z²/τ ∉ 2ℤ`. The case `τ = i`, `z` real and small, suffices once the theta value is shown to be nonzero (at `z = 0` it is a sum of positive terms; use continuity). The following formulas of the paper (after 275) do not carry the misprint.
 
-**A5. `bezc20_poisson_summation_electric.tex`, `\gapnote{local-correction}{open}`.** Lines 306–312, second form of `elinfinitesum`. (n)
+**A5. `bezc20_poisson_summation_electric.tex`, `\gapnote{local-correction}{resolved}`.** Lines 306–312, second form of `elinfinitesum`. (n)
 - Printed: `⟨|N_k|²⟩ = (1/2π) γ_k⁻¹ (4 − 2cos(2πk₁/L) − 2cos(2πk₂/L)) − γ_k⁻² ⟨|N_k − ε_k|²⟩'`, with `⟨·⟩'` the average over `ℤ^P/ℤ(1,…,1)` with weight `exp(−π Σ_k |N_k − ε_k|²/γ_k)`.
 - Proposed: without the factor `(4 − 2cos − 2cos)`.
 - Reason: the first form has no lattice Laplacian in it; that factor belongs to the electric energy, where it stands outside the average (line 301).
-- Lean, one variable: for `γ > 0`, `ε ∈ ℝ`, `(Σ_n n² e^{2πiεn} e^{−πγn²})/(Σ_n e^{2πiεn} e^{−πγn²}) = 1/(2πγ) − γ⁻² (Σ_n (n−ε)² e^{−π(n−ε)²/γ})/(Σ_n e^{−π(n−ε)²/γ})`. It is the logarithmic `γ`-derivative of the functional equation, so `jacobiTheta₂` and `hasDerivAt_jacobiTheta₂_snd` serve. The one-variable identity shows only that no further factor arises; the printed formula itself concerns `L² − 1` coupled variables. To decide it exactly, take `L = 2` and one `k`.
+- Lean: done for every `L`, all widths `γ_k = γ_{−k} > 0` and every real `ε` (`electric_eq`). The print is wrong at every `k ≠ 0` with `4 − 2cos − 2cos ≠ 1` (`electric_ne_printed`), and for `L ≥ 2` there is one (`exists_symbol_ne_one`).
 
-**A6. `bezc20_half_shift_phase.tex`, `\gapnote{local-correction}{open}`.** Lines 315, 811, 842. (n)
+**A6. `bezc20_half_shift_phase.tex`, `\gapnote{local-correction}{resolved}`.** Lines 315, 811, 842. (n)
 - Printed: `½^p_k = (1/2L) e^{−ip·k}`, inserted into `N_k − ε_k − ½^p_k`, with `N_k = L⁻¹ Σ_p e^{ip·k} N_p` (line 194).
 - Proposed: `½^p_k = (1/2L) e^{+ip·k}`.
 - Reason: it should be the transform of the configuration `½δ_p`, which arises from `(−1)^{N_p} = e^{2πi·½·N_p}`.
-- Lean: with `F f k = L⁻¹ Σ_q [q·k] f(q)`, `F (½ δ_p) k = (1/2L)[p·k]` (one `simp`), and `F(½δ_p) ≠` the printed vector for `L = 3`, `p = (1,0)`. In formulas with `ε = 0` and `γ^I = 0` the sign may be harmless by the reflection `N ↦ −N`; the note should say so.
+- Lean: done at `γ^I = 0`. The corrected form holds for every `ε` (`magnetic_eq`); the printed one fails for every `p ≠ −p` with `ε = −½δ_{−p}` (`exists_magnetic_ne_printed`). For `ε = 0` and `γ^I = 0` the sign is harmless by the reflection `N_p ↦ N_{−p}`.
 
-**A7. `bezc20_magnetic_second_moment.tex`, `\gapnote{local-correction}{open}`.** Lines 890–891 (same summation as A5). (n)
+**A7. `bezc20_magnetic_second_moment.tex`, `\gapnote{local-correction}{resolved}`.** Lines 890–891 (same summation as A5). (n)
 - Printed: the second form of `⟨(−1)^{N_p} |N_k|² cosh(π Σ Re N_{k'} b^p_{k'})⟩` has two terms, both with prefactor `−γ_k⁻²`.
 - Proposed: a third term `+(1/2πγ_k) ⟨(−1)^{N_p} cosh(…)⟩`.
 - Reason: for `b = 0` and without `(−1)^{N_p}` it must reduce to A5, whose term `1/(2πγ_k)` is absent.
-- Lean: the one-variable identity of A5 with `ε` replaced by the complex number `ε + ½ + ib/2`; same proof.
+- Lean: done at `γ^I = 0` (`magnetic_moment_eq`); there the print fails at `p = 0` for every `L`, `ε` and `k ≠ 0` (`magnetic_moment_ne_printed`). The formula with `cosh` for `γ^I ≠ 0` is not formalized; it needs the complex shift `ε + ½ + ib/2`, which `ManyBody.GaussianSum.IsDualPair.exists_tsum_eq` allows.
 
 **A8. `bezc20_gram_matrix_sign.tex`, `\gapnote{local-correction}{open}`.** Line 903. (n)
 - Printed: `(1−r²)(1−r'²) − 4rr' + 2ir(1−r'²) − 2ir'(1−r²)`, `r = γ^I_k/γ^R_k`, `r' = γ^I_{k'}/γ^R_{k'}`.
@@ -194,8 +194,8 @@ Slips: 131 "clockwise" for a counterclockwise formula; 802 `ψ_x` for `ψ_x†`.
 | 5 | Coulomb bound `Σ E² ≥ Σ E_L²` for `div E = Q` | proved: `sum_sq_coulombField_le` |
 | 6 | The same on any finite cell complex: `H¹` in place of the windings [not in paper] | open |
 | 7 | The magnetic basis: the Fourier transform is unitary from `ℓ²(ℤ^P/ℤ(1,…,1))` onto the square-integrable functions of the plaquette angles with `Σ_pθ_p = 0`; `U_p` becomes multiplication by `e^{iθ_p}` and `L_p − L_{p'}` a differential operator (lines 152–178, 207–211; used in the paper without a statement) | done: `Realization/MagneticBasis.lean` for every free group of fluxes of finite rank, `Examples/CompactQEDMagnetic.lean` for the torus; for `ℤ_N` and any incidence matrix `Reduction/FluxDuality.lean` |
-| 8 | Poisson summation for a positive definite quadratic form on `ℤ^g` with a complex shift, and its first two moments; decides A4 for every `g`, A5, A6 and A7 | the summation formula is done for every `g` and every complex symmetric matrix with positive definite real part (`Net/PoissonSummation.lean`), which gives the corrected form of A4; the moments are open |
+| 8 | Poisson summation for a positive definite quadratic form on `ℤ^g` with a complex shift, and its first two moments; decides A4 for every `g`, A5, A6 and A7 | the summation formula is done for every `g` and every complex symmetric matrix with positive definite real part (`Net/PoissonSummation.lean`), which gives the corrected form of A4; the first two moments in `Net/PoissonMoments.lean`, the lattice of sum zero and its dual in `Net/ZeroSumLattice.lean`, and A5–A7 in `Examples/PeriodicGaussianSums.lean` are done |
 
 ## 5. Verdict
 
-The appendix of paper A is formalized (1–5). The magnetic basis (7) is done. Open and of theoretical interest: the moments in 8, then 6. A8 and A9 concern only the variational calculation; A8 is an algebraic identity, A9 a missing static term. Paper B is numerical; its exact content is a symmetric one-particle spectrum on a bipartite lattice (contained in `Realization/StaggeredDirac.lean` at zero mass) and the Heisenberg model at second order for two flavours at half filling, for which the paper refers to the literature.
+The appendix of paper A is formalized (1–5). The magnetic basis (7) and the Poisson summation (8) are done. Open and of theoretical interest: 6. A8 and A9 concern only the variational calculation; A8 is an algebraic identity, A9 a missing static term. Paper B is numerical; its exact content is a symmetric one-particle spectrum on a bipartite lattice (contained in `Realization/StaggeredDirac.lean` at zero mass) and the Heisenberg model at second order for two flavours at half filling, for which the paper refers to the literature.

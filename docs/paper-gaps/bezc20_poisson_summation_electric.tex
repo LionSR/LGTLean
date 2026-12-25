@@ -1,0 +1,83 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Lattice Laplacian in the Low-Width Form of the Electric Energy}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+On an $L\times L$ torus the source~\cite{Bender2020Real}, file \texttt{main.tex},
+uses the Fourier components
+$N_{\mathbf k}=\frac1L\sum_{\mathbf p}e^{i\mathbf p\mathbf k}N_{\mathbf p}$
+(line 194), widths $\gamma_{\mathbf k}=\gamma_{-\mathbf k}>0$ and a real
+configuration $\epsilon_{\mathbf p}$. Write
+\begin{align}
+  \langle O\rangle&=\frac{\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
+    O\,e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
+    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}}
+   {\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
+    e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
+    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}},\\
+  S(O)&=\sum_{N\in\mathbb Z^{L^2}/\mathbb Z(1,\dots,1)}O\,
+    e^{-\pi\sum_{\mathbf k\neq0}\gamma_{\mathbf k}^{-1}
+      |N_{\mathbf k}-\epsilon_{\mathbf k}|^2}.
+\end{align}
+The label \texttt{elinfinitesum}, lines 306--312, gives for the first average
+\begin{align}
+  \langle|N_{\mathbf k}|^2\rangle
+  =\frac{1}{2\pi\gamma_{\mathbf k}}
+    \Bigl(4-2\cos\frac{2\pi k_1}{L}-2\cos\frac{2\pi k_2}{L}\Bigr)
+   -\frac{1}{\gamma_{\mathbf k}^2}
+    \frac{S(|N_{\mathbf k}-\epsilon_{\mathbf k}|^2)}{S(1)} .
+  \label{eq:printed}
+\end{align}
+
+\section{Corrected statement}
+
+For every $L$, all widths, every $\epsilon$ and every $\mathbf k\neq0$,
+\begin{align}
+  \langle|N_{\mathbf k}|^2\rangle
+  =\frac{1}{2\pi\gamma_{\mathbf k}}
+   -\frac{1}{\gamma_{\mathbf k}^2}
+    \frac{S(|N_{\mathbf k}-\epsilon_{\mathbf k}|^2)}{S(1)} .
+  \label{eq:corrected}
+\end{align}
+This is the second derivative in the shift of the Poisson summation formula
+between the configurations of sum zero and the configurations modulo
+constants. The left side contains no lattice Laplacian. That factor belongs to
+the electric energy (line 301), where it already stands in front of the
+average.
+
+Comparing the two formulas, (\ref{eq:printed}) holds at $\mathbf k\neq0$
+exactly if $4-2\cos\frac{2\pi k_1}{L}-2\cos\frac{2\pi k_2}{L}=1$. For $L\ge2$ it
+therefore fails at $\mathbf k=(1,0)$ or at $\mathbf k=(1,1)$, where the factor is
+twice as large, whatever the widths and $\epsilon$ are.
+
+\section{Lean declarations}
+
+In \path{LGTLean/Examples/PeriodicGaussianSums.lean}:
+\path{LGT.PeriodicGaussian.electric_eq},
+\path{LGT.PeriodicGaussian.electric_ne_printed},
+\path{LGT.PeriodicGaussian.exists_symbol_ne_one}. The summation formula for a
+symmetric matrix on an arbitrary finite set is
+\path{ManyBody.GaussianSum.IsDualPair.exists_tsum_eq} in
+\path{LGTLean/Net/ZeroSumLattice.lean}.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}

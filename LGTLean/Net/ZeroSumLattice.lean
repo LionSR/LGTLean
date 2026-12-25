@@ -148,6 +148,25 @@ theorem coordMatrix_mulVec_intVec (n : {p // p ≠ p₀} → ℤ) :
   · simp only [intVec]
     exact_mod_cast (zeroSumEquiv p₀ n).property
 
+theorem dotProduct_coord (n : {p // p ≠ p₀} → ℤ) (Y : P → ℂ) :
+    intVec n ⬝ᵥ ((coordMatrix p₀)ᵀ *ᵥ Y) = intVec (zeroSumEquiv p₀ n).val ⬝ᵥ Y := by
+  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, coordMatrix_mulVec_intVec,
+    dotProduct_comm]
+
+theorem wave_coord (G : Matrix P P ℂ) (X : P → ℂ) (n : {p // p ≠ p₀} → ℤ) :
+    wave ((coordMatrix p₀)ᵀ * G * coordMatrix p₀) ((coordMatrix p₀)ᵀ *ᵥ X) n =
+      wave G X (zeroSumEquiv p₀ n).val := by
+  rw [wave, wave, dotProduct_coord, dotProduct_coordMatrix, coordMatrix_mulVec_intVec]
+
+theorem coord_add (X : P → ℂ) (q : ModConst P) :
+    (coordMatrix p₀)ᵀ *ᵥ X + intVec (-modConstEquiv p₀ q) =
+      (coordMatrix p₀)ᵀ *ᵥ (X - intVec q.out) := by
+  rw [transpose_coordMatrix_mulVec, transpose_coordMatrix_mulVec]
+  ext i
+  simp only [intVec, Pi.add_apply, Pi.neg_apply, Pi.sub_apply, modConstEquiv_apply]
+  push_cast
+  ring
+
 namespace IsDualPair
 
 variable {G H : Matrix P P ℂ} (h : IsDualPair G H)
@@ -188,6 +207,25 @@ theorem dotProduct_inv (X Y : P → ℂ) :
     rw [← h2, mulVec_mulVec, nonsing_inv_mul _ (h.isGaussian p₀).isUnit_det, one_mulVec]
   rw [h3, mulVec_transpose, ← dotProduct_mulVec, h1]
 
+theorem dual_coord (X : P → ℂ) (q : ModConst P) :
+    dual ((coordMatrix p₀)ᵀ * G * coordMatrix p₀) ((coordMatrix p₀)ᵀ *ᵥ X)
+      (-modConstEquiv p₀ q) = dualTerm H X q.out := by
+  rw [dual, dualTerm, coord_add, h.dotProduct_inv, ← neg_sub (intVec _) X, mulVec_neg,
+    neg_dotProduct, dotProduct_neg, neg_neg]
+
+omit [DecidableEq P] in
+/-- Both sums converge absolutely. -/
+theorem summable [Nonempty P] (X : P → ℂ) : (Summable fun N : ZeroSum P ↦ wave G X N.val) ∧
+    Summable fun q : ModConst P ↦ dualTerm H X q.out := by
+  classical
+  let p₀ := Classical.arbitrary P
+  have hA := h.isGaussian p₀
+  constructor
+  · rw [← (zeroSumEquiv p₀).summable_iff]
+    exact (hA.summable_wave _).congr (wave_coord p₀ G X)
+  · exact (((modConstEquiv p₀).trans (Equiv.neg _)).summable_iff.mpr
+      (hA.summable_dual ((coordMatrix p₀)ᵀ *ᵥ X))).congr (h.dual_coord p₀ X)
+
 omit [DecidableEq P] in
 /-- **Poisson summation between the vectors of sum zero and the vectors modulo constants**, with
 the second moments. -/
@@ -202,24 +240,10 @@ theorem exists_tsum_eq [Nonempty P] : ∃ c : ℂ, c ≠ 0 ∧ ∀ X : P → ℂ
   have hA := h.isGaussian p₀
   obtain ⟨c, hc, hc1⟩ := hA.exists_tsum_eq
   refine ⟨c, fun h0 ↦ by simp [h0] at hc, fun X ↦ ?_⟩
-  have hN : ∀ (n : {p // p ≠ p₀} → ℤ) (Y : P → ℂ), intVec n ⬝ᵥ ((coordMatrix p₀)ᵀ *ᵥ Y) =
-      intVec (zeroSumEquiv p₀ n).val ⬝ᵥ Y := fun n Y ↦ by
-    rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, coordMatrix_mulVec_intVec,
-      dotProduct_comm]
-  have hw : ∀ n, wave ((coordMatrix p₀)ᵀ * G * coordMatrix p₀) ((coordMatrix p₀)ᵀ *ᵥ X) n =
-      wave G X (zeroSumEquiv p₀ n).val := fun n ↦ by
-    rw [wave, wave, hN, dotProduct_coordMatrix, coordMatrix_mulVec_intVec]
-  have hM : ∀ q : ModConst P, (coordMatrix p₀)ᵀ *ᵥ X +
-      intVec (-modConstEquiv p₀ q) = (coordMatrix p₀)ᵀ *ᵥ (X - intVec q.out) := fun q ↦ by
-    rw [transpose_coordMatrix_mulVec, transpose_coordMatrix_mulVec]
-    ext i
-    simp only [intVec, Pi.add_apply, Pi.neg_apply, Pi.sub_apply, modConstEquiv_apply]
-    push_cast
-    ring
-  have hd : ∀ q : ModConst P, dual ((coordMatrix p₀)ᵀ * G * coordMatrix p₀)
-      ((coordMatrix p₀)ᵀ *ᵥ X) (-modConstEquiv p₀ q) = dualTerm H X q.out := fun q ↦ by
-    rw [dual, dualTerm, hM, h.dotProduct_inv, ← neg_sub (intVec _) X, mulVec_neg, neg_dotProduct,
-      dotProduct_neg, neg_neg]
+  have hN := dotProduct_coord p₀ (P := P)
+  have hw := wave_coord p₀ G X
+  have hM := coord_add p₀ X
+  have hd := h.dual_coord p₀ X
   let e := (modConstEquiv p₀).trans (Equiv.neg _)
   have hD : ∑' m, dual ((coordMatrix p₀)ᵀ * G * coordMatrix p₀) ((coordMatrix p₀)ᵀ *ᵥ X) m =
       ∑' q : ModConst P, dualTerm H X q.out := (e.tsum_eq _).symm.trans (tsum_congr hd)

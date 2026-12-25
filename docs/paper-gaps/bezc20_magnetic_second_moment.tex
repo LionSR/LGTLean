@@ -1,0 +1,90 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Missing Term in the Magnetic Second Moment}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+On an $L\times L$ torus the source~\cite{Bender2020Real}, file \texttt{main.tex},
+uses the Fourier components
+$N_{\mathbf k}=\frac1L\sum_{\mathbf p}e^{i\mathbf p\mathbf k}N_{\mathbf p}$
+(line 194), widths $\gamma_{\mathbf k}=\gamma_{-\mathbf k}>0$ and a real
+configuration $\epsilon_{\mathbf p}$. Write
+\begin{align}
+  \langle O\rangle&=\frac{\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
+    O\,e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
+    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}}
+   {\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
+    e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
+    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}},\\
+  S(O)&=\sum_{N\in\mathbb Z^{L^2}/\mathbb Z(1,\dots,1)}O\,
+    e^{-\pi\sum_{\mathbf k\neq0}\gamma_{\mathbf k}^{-1}
+      |N_{\mathbf k}-\epsilon_{\mathbf k}|^2}.
+\end{align}
+The formula in lines 888--892 for
+$\langle(-1)^{N_{\mathbf p}}|N_{\mathbf k}|^2\cosh(\cdots)\rangle$ has, in the
+form for small widths, two terms, both with the prefactor
+$-\gamma_{\mathbf k}^{-2}$. For $\gamma^I_{\mathbf k}=0$ the factor $\cosh$ is one,
+the first of them vanishes, and the print reads
+\begin{align}
+  \langle(-1)^{N_{\mathbf p}}|N_{\mathbf k}|^2\rangle
+  =-\frac{1}{\gamma_{\mathbf k}^2S(1)}\sum_N
+    e^{-\pi\sum_{\mathbf k'\neq0}\gamma_{\mathbf k'}^{-1}
+      |N_{\mathbf k'}-\epsilon_{\mathbf k'}-\frac12{}^{\mathbf p}_{\mathbf k'}|^2}
+    \bigl|N_{\mathbf k}-\epsilon_{\mathbf k}
+      -\tfrac12{}^{\mathbf p}_{\mathbf k}\bigr|^2 .
+  \label{eq:printed}
+\end{align}
+
+\section{Corrected statement}
+
+The term
+\begin{align}
+  +\frac{1}{2\pi\gamma_{\mathbf k}}\langle(-1)^{N_{\mathbf p}}\rangle
+  \label{eq:missing}
+\end{align}
+is missing on the right of~(\ref{eq:printed}). It is the term
+$\frac{1}{2\pi\gamma_{\mathbf k}}$ of the average without
+$(-1)^{N_{\mathbf p}}$
+(\path{docs/paper-gaps/bezc20_poisson_summation_electric.tex}). With it the
+formula holds for every $L$, all widths, every $\epsilon$, every $\mathbf p$ and
+every $\mathbf k\neq0$, if $\frac12{}^{\mathbf p}_{\mathbf k}$ has the phase of
+\path{docs/paper-gaps/bezc20_half_shift_phase.tex}.
+
+At $\mathbf p=0$ that phase does not matter. By the summation formula
+$\langle(-1)^{N_{\mathbf p}}\rangle$ is a quotient of two sums of positive terms,
+so that~(\ref{eq:missing}) is positive, and~(\ref{eq:printed}) is wrong at
+$\mathbf p=0$ for every $L$, all widths, every $\epsilon$ and every
+$\mathbf k\neq0$.
+
+\section{What is formalized}
+
+The corrected formula and the refutation for $\gamma^I_{\mathbf k}=0$. For
+$\gamma^I_{\mathbf k}\neq0$ the same derivation gives the missing term with the
+factor $\cosh$ in the average. This is not formalized.
+
+\section{Lean declarations}
+
+In \path{LGTLean/Examples/PeriodicGaussianSums.lean}:
+\path{LGT.PeriodicGaussian.magnetic_moment_eq},
+\path{LGT.PeriodicGaussian.magnetic_moment_ne_printed}.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}
