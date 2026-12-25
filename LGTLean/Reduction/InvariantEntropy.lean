@@ -104,18 +104,18 @@ variable [DecidableEq 𝔼]
 
 /-- **The density operator commutes with the factor on `B` of a symmetry.** The factor `U₂` outside
 `B` is an isometry and drops out of the norm. -/
-theorem commute_densityOperator_of_norm {X Y Z : Type*} (e : X × Y ≃ Z) {Ω : ℓ²(Z, ℂ)}
+theorem commute_densityOperator_of_norm {X Y Z : Type*} (e : Z ≃ Y × X) {Ω : ℓ²(Z, ℂ)}
     {θ : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hθ : θ ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)))
     (h : ∀ T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ),
       ‖ampliation e T Ω‖ = ‖ampliation e T (ampliation e θ Ω)‖) :
-    Commute θ (LGT.densityOperator (sliceL2 e Ω)) := by
-  set ρ := LGT.densityOperator (sliceL2 e Ω)
-  have hψ := (hasSum_sq_norm_sliceL2 e Ω).summable
+    Commute θ (LGT.densityOperator fun y ↦ sliceL2 e y Ω) := by
+  set ρ := LGT.densityOperator fun y ↦ sliceL2 e y Ω
+  have hψ := (hasSum_norm_sliceL2_sq e Ω).summable
   have h1 : ∀ x, (⟪x, ρ x⟫_ℂ).re = (⟪star θ x, ρ (star θ x)⟫_ℂ).re := fun x ↦ by
     by_cases hx : x = 0
     · simp [hx]
     have hx' : ‖x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 hx)
-    have h2 : ∀ x', HasSum (fun y ↦ ‖InnerProductSpace.rankOne ℂ x x' (sliceL2 e Ω y)‖ ^ 2)
+    have h2 : ∀ x', HasSum (fun y ↦ ‖InnerProductSpace.rankOne ℂ x x' (sliceL2 e y Ω)‖ ^ 2)
         ((⟪x', ρ x'⟫_ℂ).re * ‖x‖ ^ 2) := fun x' ↦ by
       refine ((LGT.hasSum_sq_norm_inner hψ x').mul_right (‖x‖ ^ 2)).congr_fun fun y ↦ ?_
       rw [InnerProductSpace.rankOne_apply, norm_smul, mul_pow]
@@ -172,7 +172,7 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
   have hρ₀ : ∀ θ ∈ unitary (ℓ²({e // e ∈ B} → κ, ℂ) →L[ℂ] ℓ²({e // e ∈ B} → κ, ℂ)),
       ∀ U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
       (∀ O ∈ (configNet 𝔼 κ).region B, Commute U₂ O) → ampliation e θ * U₂ ∈ 𝒰 →
-        Commute θ (LGT.densityOperator (sliceL2 e Ω)) := by
+        Commute θ (LGT.densityOperator fun y ↦ sliceL2 e y Ω) := by
     intro θ hθ U₂ hU₂ hU₂' hU
     have hiso : ∀ (V : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ), V ∈ unitary _ → ∀ f, ‖V f‖ = ‖f‖ :=
       fun V hV f ↦ ContinuousLinearMap.norm_map_of_mem_unitary hV f
@@ -190,12 +190,12 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
       _ = ‖(U₂ * (ampliation e T * ampliation e θ)) Ω‖ := by
           rw [← mul_assoc, ← map_mul, (hU₂' _ (ampliation_mem_region B _)).eq]
       _ = ‖ampliation e T (ampliation e θ Ω)‖ := hiso _ hU₂ _
-  have hρ : ∀ θ ∈ 𝒢, Commute θ (LGT.densityOperator (sliceL2 e Ω)) := by
+  have hρ : ∀ θ ∈ 𝒢, Commute θ (LGT.densityOperator fun y ↦ sliceL2 e y Ω) := by
     rintro θ ⟨hθ, U₂, hU₂, hU₂', h | h⟩
     · exact hρ₀ θ hθ U₂ hU₂ hU₂' h
     · have h1 := hρ₀ _ (Unitary.star_mem hθ) U₂ hU₂ hU₂' h
-      have h2 : IsSelfAdjoint (LGT.densityOperator (sliceL2 e Ω)) :=
-        (LGT.isPositive_densityOperator (hasSum_sq_norm_sliceL2 e Ω).summable).isSelfAdjoint
+      have h2 : IsSelfAdjoint (LGT.densityOperator fun y ↦ sliceL2 e y Ω) :=
+        (LGT.isPositive_densityOperator (hasSum_norm_sliceL2_sq e Ω).summable).isSelfAdjoint
       have h3 := h1.star_star
       rwa [star_star, h2.star_eq] at h3
   refine algebraEntropy_le_entanglementEntropy e hΩ h𝒢 hρ (fun T hT ↦ ?_) fun a ha ↦ ?_

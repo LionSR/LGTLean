@@ -113,7 +113,7 @@ theorem negMulLog_natCast_mul_le (m : ℕ) {r : ℝ} (hr : 0 ≤ r) :
 
 section Bound
 
-variable {X Y Z : Type*} (e : X × Y ≃ Z)
+variable {X Y Z : Type*} (e : Z ≃ Y × X)
 
 /-- **The upper bound for an algebra of the operators on one factor.** Let `𝒜` consist of the
 operators `T ⊗ 1` for which `T` commutes with the set `𝒢` of operators on `ℓ²(X)`. If `𝒢` contains
@@ -121,14 +121,14 @@ the adjoints of its elements and commutes with the density operator of the unit 
 entropy of `Ω` on `𝒜` is at most the entropy of `Ω` between the two factors. -/
 theorem algebraEntropy_le_entanglementEntropy {Ω : ℓ²(Z, ℂ)} (hΩ : ‖Ω‖ = 1)
     {𝒢 : Set (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))} (h𝒢 : ∀ g ∈ 𝒢, star g ∈ 𝒢)
-    (hρ : ∀ g ∈ 𝒢, Commute g (LGT.densityOperator (sliceL2 e Ω)))
+    (hρ : ∀ g ∈ 𝒢, Commute g (LGT.densityOperator fun y ↦ sliceL2 e y Ω))
     {𝒜 : Subalgebra ℂ (ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ))}
     (hmem : ∀ T, (∀ g ∈ 𝒢, Commute g T) → ampliation e T ∈ 𝒜)
     (hex : ∀ a ∈ 𝒜, ∃ T, (∀ g ∈ 𝒢, Commute g T) ∧ ampliation e T = a) :
-    algebraEntropy 𝒜 Ω ≤ LGT.SiteEntropy.entanglementEntropy fun x y ↦ Ω (e (x, y)) := by
+    algebraEntropy 𝒜 Ω ≤ LGT.SiteEntropy.entanglementEntropy fun x y ↦ Ω (e.symm (y, x)) := by
   classical
-  have hψ : HasSum (fun y ↦ ‖sliceL2 e Ω y‖ ^ 2) 1 := by
-    simpa [hΩ] using hasSum_sq_norm_sliceL2 e Ω
+  have hψ : HasSum (fun y ↦ ‖sliceL2 e y Ω‖ ^ 2) 1 := by
+    simpa [hΩ] using hasSum_norm_sliceL2_sq e Ω
   have hY : Nonempty Y := by
     by_contra h
     rw [not_nonempty_iff] at h
@@ -161,7 +161,7 @@ theorem algebraEntropy_le_entanglementEntropy {Ω : ℓ²(Z, ℂ)} (hΩ : ‖Ω�
       exact (Submodule.starProjection_apply_eq_zero_iff _).2
         ((hort j i h.symm) (Submodule.starProjection_apply_mem _ _))
     rw [← map_mul, h1, map_zero]
-  have hS : LGT.SiteEntropy.entanglementEntropy (fun x y ↦ Ω (e (x, y))) =
+  have hS : LGT.SiteEntropy.entanglementEntropy (fun x y ↦ Ω (e.symm (y, x))) =
       ∑' q : Σ i, Fin (Module.finrank ℂ (W i)), ENNReal.ofReal (Real.negMulLog (r q.1)) := by
     refine LGT.SiteEntropy.entanglementEntropy_eq_tsum (fun q ↦ (hr q.1).le) hp hu.orthonormal
       (hu.orthonormal_partner hψ.summable) fun x y ↦ ?_
