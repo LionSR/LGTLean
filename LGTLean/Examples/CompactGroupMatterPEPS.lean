@@ -21,8 +21,10 @@ sites are the links and the vertices, and a link has infinitely many states.
   as the physical space, on the states of the links with `E² ≤ C ⌈log (L + 1 + h₀)⌉²`. Its bond
   dimensions are at most `A (L + 1)^w`, **and it is invariant under all gauge transformations of
   the links and the matter**. **The gap is a hypothesis.**
-* `LGT.YangMills.IsLinkBasis.exists_groundState_matter_hasGaussPEPS`: the same at strong coupling
-  and for heavy matter, `320 e N B < Δ₀`, **without a hypothesis on the gap**.
+* `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms`: the same for any terms that are close
+  (`LGT.YangMills.MatterSites.IsCloseTerms`).
+* `LGT.YangMills.IsLinkBasis.exists_groundState_matter_hasGaussPEPS`: the first statement at strong
+  coupling and for heavy matter, `320 e N B < Δ₀`, **without a hypothesis on the gap**.
 
 The vertices on the upper and right edges of the square have fewer than two outgoing links. The
 states of the sites at a vertex are labelled in any way by numbers below `|s|³`, for `s` the states
@@ -176,6 +178,106 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
   {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
 
+/-- **Gauge-invariant projected entangled pair states for close terms, from a gap.** There is a
+height of the states of a link, given by `C > 0`, with the following property. For all bounds
+`0 < a₀ ≤ a₁`, `B` and `0 ≤ Δ₀ ≤ M₁` of the couplings and of the masses, all numbers `N'`, `d` and
+`R ≥ 1` and every `Δ > 0` there are `h₀`, `A` and `w` as follows. Let `L ≥ 1`, let the couplings and
+the matter satisfy `LGT.YangMills.MatterSites.IsMassive` with these numbers, and let the terms be
+close (`LGT.YangMills.MatterSites.IsCloseTerms`). Let `Ω` be a normalized ground state with a gap
+`Δ` on all states that is fixed by all gauge transformations and in which the idle factors are in
+their idle states. Then `Ω` is within
+`3/(2 (L + 1))` of a vector as in `LGT.YangMills.MatterSites.HasGaussPEPS`, with bond dimensions at
+most `A (L + 1)^w` and with `E² ≤ C ⌈log (L + 1 + h₀)⌉²` on every link.
+
+**The gap `Δ` is a hypothesis.** The constants do not depend on `L`, on the couplings and the matter
+within the bounds or on `Ω`. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms [Finite m]
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m) :
+    ∃ C : ℝ, 0 < C ∧ IsUnitaryLink b (fun k ↦ casimirHeight C (ev k)) (linkU D) (linkUrev D) ∧
+    ∀ {a₀ a₁ B Δ₀ M₁ : ℝ} (N' k d : ℕ) {R : ℕ}, 1 ≤ R → 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → 0 ≤ Δ₀ →
+      Δ₀ ≤ M₁ → ∀ {Δ : ℝ}, 0 < Δ → ∃ (h₀ : ℕ) (A w : ℝ), 0 < A ∧ 0 < w ∧ ∀ {L : ℕ}
+      {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
+      {t : Link L → ℂ} {M : Vertex L → m → ℝ} {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
+      {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)}
+      {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E₀ : ℝ},
+      1 ≤ L → IsMassive bm matter a β t M μ₀ a₀ a₁ B Δ₀ M₁ →
+      IsCloseTerms (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n) N' k d R →
+      FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (k s))
+        (∑ p, couplingTerm X X' β t p) Ω E₀ Δ →
+      (∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω) →
+      (∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) →
+      ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} →
+          ↥(states (fun x : κ × m ↦ casimirHeight C (ev x.1)) (uniformHeight (L + 1 + h₀)))) ↪
+          Fin (Fintype.card (states (fun x : κ × m ↦ casimirHeight C (ev x.1))
+            (uniformHeight (L + 1 + h₀))) ^ 3),
+        HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
+  classical
+  have _ := Fintype.ofFinite m
+  have _ : Nonempty m := ⟨μ₀⟩
+  have hev (k : κ) : 0 ≤ ev k :=
+    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
+  obtain ⟨C, hC, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  refine ⟨C, hC, isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC hb.casimir_eq hCD,
+    fun {a₀ a₁ B Δ₀ M₁} N' k d₀ {R} hR ha₀ ha₁ hB hΔ₀ hM₁ {Δ} hΔ ↦ ?_⟩
+  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
+  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
+  obtain ⟨K, hK⟩ := hb.exists_card_states_le hT hC
+  set d := 4 * Fintype.card n ^ 2 with hd
+  set K' : ℝ := K * Fintype.card m with hK'
+  have hKs (M : ℕ) : ((states (fun x : κ × m ↦ casimirHeight C (ev x.1)) M).card : ℝ) ≤
+      K' * Real.exp (d * M) := by
+    have h1 : ((states (fun x : κ × m ↦ casimirHeight C (ev x.1)) M).card : ℝ) ≤
+        ((states (fun k ↦ casimirHeight C (ev k)) M).card : ℝ) * Fintype.card m := by
+      exact_mod_cast card_states_fst_le (f := fun k ↦ casimirHeight C (ev k))
+    calc _ ≤ _ := h1
+      _ ≤ K * Real.exp (d * M) * Fintype.card m := by
+        gcongr
+        exact hK M
+      _ = _ := by rw [hK']; ring
+  obtain ⟨h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS
+    (matterBounds (Fintype.card n) (Fintype.card m) d₀ R hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z)
+    hR B (2 * N') hΔ 3 K' d
+  set W : ℝ := max K' 1 * (Real.exp 1 * (1 + h₀)) ^ d with hW
+  have hW0 : 0 < W := by positivity
+  refine ⟨h₀, W ^ 6 * A, 6 * d + w, by positivity, by positivity, ?_⟩
+  intro L matter a β t M S X X' Ω E₀ hL h hX hΩ hinv hidle j
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  have hgood : ∀ k, Ω k ≠ 0 → ∀ e, IsIdle o μ₀ e (k e) := fun k hk e ↦ by
+    rw [← idleValue_eq_one_iff]
+    by_contra h1
+    exact hk (hidle k e h1)
+  have hLR : (2 : ℝ) ≤ ((L + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ hL
+  have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le
+    (h.isPlanarHamiltonian hev hb.ev_vacuum hC ha₀ ha₁ hB hΔ₀ hM₁ hX hZ')
+    (fun p ↦ ((hX.isSiteTerm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl) hKs hΩ
+    (IsIdle o μ₀) hgood j
+  obtain ⟨χ, P, z, h1, h2, h3, h4, h5, h6, h7⟩ := hnear.exists_invariant card_siteVertex_le
+    hΩ.norm_eq_one (by rw [div_lt_one (by positivity)]; linarith) hgood
+    (S := gaussSites (squareLinks L)) (fun v ↦ hub (Nat.succ_pos L) (outer v))
+    (fun v ↦ wings (Nat.succ_pos L) (outer v))
+    (fun v u hu ↦ adj_hub_of_mem_wings (Nat.succ_pos L) hu)
+    (fun v v' e he he' ↦ outer_injective (eq_of_isSpoke (Nat.succ_pos L) he he'))
+    (fun v e he ↦ siteVertex_mem he)
+    (Θ := fun v g ↦ gaugeL2 b bm (squareLinks L) matter (Pi.mulSingle v g))
+    (fun v g ↦ vertexGaugeL2_mem hl hr h.unitary v g)
+    (fun v g ↦ ⟨g⁻¹, by rw [adjoint_gaugeL2 hl hr h.unitary, Pi.mulSingle_inv]⟩)
+    (fun v v' hv g g' ↦ commute_vertexGaugeL2 hl hr h.unitary hv g g')
+    (fun v g ψ ↦ cut_box_gaugeL2 hl hr h.unitary hT hb.casimir_eq _ (fun k k' hk ↦ by
+      rw [BoxEntropy.mem_range_boxConfig, BoxEntropy.mem_range_boxConfig]
+      exact forall_congr' fun e ↦ mem_states_congr (by rw [hk e])) ψ)
+    (fun v g k k' hk e ↦ by
+      rw [← idleValue_eq_one_iff, ← idleValue_eq_one_iff,
+        idleValue_eq_of_gaugeL2_ne_zero hl hr h.unitary o μ₀ _ hk])
+    (fun v g ↦ hinv _)
+  refine ⟨χ, P, z, h1, h2, fun k hk e ↦ idleValue_eq_one_iff.2 (h3 k hk e), h4, h5,
+    fun e ↦ (h6 e).trans ?_, fun g ↦ ?_⟩
+  · refine pow_mul_rpow_le hA.le ?_ (by linarith)
+    rw [Fintype.card_coe]
+    exact card_le_of_card_states_le (by omega) (hKs _)
+  · exact gaugeL2_eq_of_vertex hl hr h.unitary h7 g
+
 /-- **Gauge-invariant projected entangled pair states for a compact gauge group with matter, from a
 gap.** For all bounds `0 < a₀ ≤ a₁`, `B` and `0 ≤ Δ₀ ≤ M₁` of the couplings and of the masses and
 every `Δ > 0` there are `C > 0`, `h₀`, `A` and `w` with the following property. Let `L ≥ 1`, and let
@@ -205,73 +307,10 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap [Finite m]
           Fin (Fintype.card (states (fun x : κ × m ↦ casimirHeight C (ev x.1))
             (uniformHeight (L + 1 + h₀))) ^ 3),
         HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
-  classical
-  have _ := Fintype.ofFinite m
-  have _ : Nonempty m := ⟨μ₀⟩
-  have hev (k : κ) : 0 ≤ ev k :=
-    casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
-  obtain ⟨C, hC, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC hb.casimir_eq hCD
-  obtain ⟨Z, hZ⟩ := exists_sum_exp_casimir_le μ hD hU hT ha₀
-  have hZ' := hZ hb.haarInner_eq hb.casimir_eq
-  obtain ⟨K, hK⟩ := hb.exists_card_states_le hT hC
-  set d := 4 * Fintype.card n ^ 2 with hd
-  set K' : ℝ := K * Fintype.card m with hK'
-  have hKs (M : ℕ) : ((states (fun x : κ × m ↦ casimirHeight C (ev x.1)) M).card : ℝ) ≤
-      K' * Real.exp (d * M) := by
-    have h1 : ((states (fun x : κ × m ↦ casimirHeight C (ev x.1)) M).card : ℝ) ≤
-        ((states (fun k ↦ casimirHeight C (ev k)) M).card : ℝ) * Fintype.card m := by
-      exact_mod_cast card_states_fst_le (f := fun k ↦ casimirHeight C (ev k))
-    calc _ ≤ _ := h1
-      _ ≤ K * Real.exp (d * M) * Fintype.card m := by
-        gcongr
-        exact hK M
-      _ = _ := by rw [hK']; ring
-  obtain ⟨h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS
-    (matterBounds (Fintype.card n) (Fintype.card m) 4 2 hC ha₀ ha₁ hB (hΔ₀.trans hM₁) Z)
-    one_le_two B
-    (2 * termProducts (Fintype.card n)) hΔ 3 K' d
-  set W : ℝ := max K' 1 * (Real.exp 1 * (1 + h₀)) ^ d with hW
-  have hW0 : 0 < W := by positivity
-  refine ⟨C, h₀, W ^ 6 * A, 6 * d + w, hC, by positivity, by positivity, ?_⟩
-  intro L matter a β t M Ω E₀ hL h hΩ hinv hidle j
-  have hterm := isSiteTerm_termEnd (bm := bm) (matter := matter) hf h.unitary
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have hgood : ∀ k, Ω k ≠ 0 → ∀ e, IsIdle o μ₀ e (k e) := fun k hk e ↦ by
-    rw [← idleValue_eq_one_iff]
-    by_contra h1
-    exact hk (hidle k e h1)
-  have hLR : (2 : ℝ) ≤ ((L + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ hL
-  have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le
-    (h.isPlanarHamiltonian hev hb.ev_vacuum hC ha₀ ha₁ hB hΔ₀ hM₁
-      (isCloseTerms_termEnd hf h.unitary) hZ')
-    (fun p ↦ ((hterm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl) hKs hΩ
-    (IsIdle o μ₀) hgood j
-  obtain ⟨χ, P, z, h1, h2, h3, h4, h5, h6, h7⟩ := hnear.exists_invariant card_siteVertex_le
-    hΩ.norm_eq_one (by rw [div_lt_one (by positivity)]; linarith) hgood
-    (S := gaussSites (squareLinks L)) (fun v ↦ hub (Nat.succ_pos L) (outer v))
-    (fun v ↦ wings (Nat.succ_pos L) (outer v))
-    (fun v u hu ↦ adj_hub_of_mem_wings (Nat.succ_pos L) hu)
-    (fun v v' e he he' ↦ outer_injective (eq_of_isSpoke (Nat.succ_pos L) he he'))
-    (fun v e he ↦ siteVertex_mem he)
-    (Θ := fun v g ↦ gaugeL2 b bm (squareLinks L) matter (Pi.mulSingle v g))
-    (fun v g ↦ vertexGaugeL2_mem hl hr h.unitary v g)
-    (fun v g ↦ ⟨g⁻¹, by rw [adjoint_gaugeL2 hl hr h.unitary, Pi.mulSingle_inv]⟩)
-    (fun v v' hv g g' ↦ commute_vertexGaugeL2 hl hr h.unitary hv g g')
-    (fun v g ψ ↦ cut_box_gaugeL2 hl hr h.unitary hT hb.casimir_eq _ (fun k k' hk ↦ by
-      rw [BoxEntropy.mem_range_boxConfig, BoxEntropy.mem_range_boxConfig]
-      exact forall_congr' fun e ↦ mem_states_congr (by rw [hk e])) ψ)
-    (fun v g k k' hk e ↦ by
-      rw [← idleValue_eq_one_iff, ← idleValue_eq_one_iff,
-        idleValue_eq_of_gaugeL2_ne_zero hl hr h.unitary o μ₀ _ hk])
-    (fun v g ↦ hinv _)
-  refine ⟨χ, P, z, h1, h2, fun k hk e ↦ idleValue_eq_one_iff.2 (h3 k hk e), h4, h5,
-    fun e ↦ (h6 e).trans ?_, fun g ↦ ?_⟩
-  · refine pow_mul_rpow_le hA.le ?_ (by linarith)
-    rw [Fintype.card_coe]
-    exact card_le_of_card_states_le (by omega) (hKs _)
-  · exact gaugeL2_eq_of_vertex hl hr h.unitary h7 g
+  obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms hT hTh bm μ₀
+  obtain ⟨h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n)) 4 4 one_le_two ha₀ ha₁ hB hΔ₀
+    hM₁ hΔ
+  exact ⟨C, h₀, A, w, hC, hA, hw, fun hL h hΩ ↦ H hL h (isCloseTerms_termEnd hf h.unitary) hΩ⟩
 
 /-- **Gauge-invariant projected entangled pair states for a compact gauge group with massive matter
 at strong coupling, without a hypothesis on the gap.** Let `b` be an eigenbasis of the electric

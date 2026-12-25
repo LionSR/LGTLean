@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.PenaltyOperator
+import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Net.SiteProducts
 import LGTLean.States.PEPS.GaugeInvariance
 
@@ -116,22 +117,47 @@ theorem IsLinkBasis.repr_eq_zero_of_commute [IsFiniteMeasure μ]
   rw [h4, map_smul, Finsupp.smul_apply, smul_eq_mul] at h5
   exact hi (hs j i (Complex.ofReal_injective (mul_right_cancel₀ h h5)) hj)
 
-/-- **The translations of a link on finitely many states.** Let `s` contain with a state all states
-of the same electric energy. The left and right translations act on the functions on `s` by
+/-- **A set of states of a link is invariant** if its span is invariant under the left and the right
+translations. -/
+structure IsInvariantStates (b : Module.Basis κ ℂ (Space D)) (s : Finset κ) : Prop where
+  /-- The left translations preserve the span. -/
+  left : ∀ g, ∀ j ∈ s, ∀ i ∉ s, b.repr (leftHom D g (b j)) i = 0
+  /-- The right translations preserve the span. -/
+  right : ∀ g, ∀ j ∈ s, ∀ i ∉ s, b.repr (rightHom D g (b j)) i = 0
+
+/-- A set of states that contains all states with the energies of its elements is invariant. -/
+theorem IsLinkBasis.isInvariantStates [DecidableEq ι] (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) {s : Finset κ} (hs : ∀ k k', ev k = ev k' → k ∈ s → k' ∈ s) :
+    IsInvariantStates b s where
+  left g _ hj _ hi := hb.repr_eq_zero_of_commute hs (commute_casimir_leftHom hT g) hj hi
+  right g _ hj _ hi := hb.repr_eq_zero_of_commute hs (commute_casimir_rightHom T g) hj hi
+
+/-- A linear map that preserves the span of the basis vectors in `s`. -/
+theorem repr_apply_eq_zero {b : Module.Basis κ ℂ (Space D)} {s : Finset κ}
+    {A : Module.End ℂ (Space D)} (hA : ∀ j ∈ s, ∀ i ∉ s, b.repr (A (b j)) i = 0) {x : Space D}
+    (hx : ∀ i ∉ s, b.repr x i = 0) : ∀ i ∉ s, b.repr (A x) i = 0 := fun i hi ↦ by
+  rw [← b.linearCombination_repr x, Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_sum,
+    Finsupp.finsetSum_apply]
+  refine Finset.sum_eq_zero fun j _ ↦ ?_
+  rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul]
+  by_cases hj : j ∈ s
+  · rw [hA j hj i hi, mul_zero]
+  · rw [hx j hj, zero_mul]
+
+/-- **The translations of a link on finitely many states.** Let the span of `s` be invariant under
+the translations. The left and right translations act on the functions on `s` by
 commuting continuous unitary representations `Lk` and `Rk` of the group. -/
 theorem IsLinkBasis.exists_cutoffTranslations [DecidableEq ι] [DecidableEq κ]
     (hb : IsLinkBasis μ hD hU T b ev o c)
-    (hT : IsColourBasis T) {s : Finset κ} (hs : ∀ k k', ev k = ev k' → k ∈ s → k' ∈ s) :
+    {s : Finset κ} (hs : IsInvariantStates b s) :
     ∃ Lk Rk : G →* Matrix ↥s ↥s ℂ,
       (∀ g, Lk g = cutoffMatrix b s (leftHom D g)) ∧
       (∀ g, Rk g = cutoffMatrix b s (rightHom D g)) ∧ Continuous Lk ∧ Continuous Rk ∧
       (∀ g, Lk g ∈ unitaryGroup ↥s ℂ) ∧ (∀ g, Rk g ∈ unitaryGroup ↥s ℂ) ∧
       ∀ g h, Commute (Lk g) (Rk h) := by
   have hμ : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
-  have hl (g : G) : ∀ j ∈ s, ∀ i ∉ s, b.repr (leftHom D g (b j)) i = 0 := fun j hj i hi ↦
-    hb.repr_eq_zero_of_commute hs (commute_casimir_leftHom hT g) hj hi
-  have hr (g : G) : ∀ j ∈ s, ∀ i ∉ s, b.repr (rightHom D g (b j)) i = 0 := fun j hj i hi ↦
-    hb.repr_eq_zero_of_commute hs (commute_casimir_rightHom T g) hj hi
+  have hl := hs.left
+  have hr := hs.right
   obtain ⟨Lk, hL1, hL2, hL3⟩ := exists_cutoffRep b s (leftHom D) hl (hasContinuousOrbits_leftHom hD)
     fun g f f' ↦ by
       rw [← hb.haarInner_eq, ← hb.haarInner_eq, ← haarInner_leftHom μ hD hU g f,
@@ -148,8 +174,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] (
 
 omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
 /-- A gauge transformation acts on the vectors on `s` through the matrices of the translations. -/
-theorem IsLinkBasis.repr_gauge_configBasis [DecidableEq κ] (hb : IsLinkBasis μ hD hU T b ev o c)
-    {s : Finset κ} (hs : ∀ k k', ev k = ev k' → k ∈ s → k' ∈ s)
+theorem repr_gauge_configBasis [DecidableEq κ] {s : Finset κ} (hs : IsInvariantStates b s)
     {Lk Rk : G →* Matrix ↥s ↥s ℂ} (hLk : ∀ g, Lk g = cutoffMatrix b s (leftHom D g))
     (hRk : ∀ g, Rk g = cutoffMatrix b s (rightHom D g)) (k : V → G) (τ τ' : E → ↥s) :
     (configBasis b V E).repr (((system Λ (noMatter V D)).gauge k : Module.End ℂ _)
@@ -163,15 +188,13 @@ theorem IsLinkBasis.repr_gauge_configBasis [DecidableEq κ] (hb : IsLinkBasis μ
     rfl
   rw [h1, repr_gauge_pureBasis]
   refine Finset.prod_congr rfl fun e _ ↦ ?_
-  rw [hLk, hRk, ← cutoffMatrix_mul b s _ fun j hj i hi ↦
-    hb.repr_eq_zero_of_commute hs (commute_casimir_rightHom T _) hj hi]
+  rw [hLk, hRk, ← cutoffMatrix_mul b s _ (hs.right _)]
   rfl
 
 /-- **Gauge invariance of a vector on `s`** is that of its coefficients under the matrices of the
 translations. -/
 theorem IsLinkBasis.forall_gaugeOp_iff [DecidableEq ι] [DecidableEq κ]
-    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) {s : Finset κ}
-    (hs : ∀ k k', ev k = ev k' → k ∈ s → k' ∈ s)
+    (hb : IsLinkBasis μ hD hU T b ev o c) {s : Finset κ} (hs : IsInvariantStates b s)
     {Lk Rk : G →* Matrix ↥s ↥s ℂ} (hLk : ∀ g, Lk g = cutoffMatrix b s (leftHom D g))
     (hRk : ∀ g, Rk g = cutoffMatrix b s (rightHom D g)) (χ : EuclideanSpace ℂ (E → ↥s)) :
     (∀ k, PEPS.gaugeOp Λ (fun _ ↦ (1 : G →* Matrix Unit Unit ℂ)) (fun _ ↦ Lk) (fun _ ↦ Rk) k
@@ -211,7 +234,7 @@ theorem IsLinkBasis.forall_gaugeOp_iff [DecidableEq ι] [DecidableEq κ]
     rw [PEPS.gaugeOp_eq_applyProduct, PEPS.applyProduct_apply, Fintype.sum_unique, hx, map_sum,
       map_sum, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun τ' _ ↦ ?_
-    rw [map_smul, map_smul, Finsupp.smul_apply, hb.repr_gauge_configBasis Λ hs hLk hRk,
+    rw [map_smul, map_smul, Finsupp.smul_apply, repr_gauge_configBasis Λ hs hLk hRk,
       smul_eq_mul, mul_comm]
     simp
   have h2 (v : V) (g : G) : vertexGaugeL2 b Λ v g (boxIncl (boxConfig fun _ : E ↦ s) χ) =
@@ -234,8 +257,14 @@ theorem IsLinkBasis.forall_gaugeOp_iff [DecidableEq ι] [DecidableEq κ]
       rw [map_smul, map_smul, Finsupp.smul_apply]
       refine smul_eq_zero_of_right _ ?_
       by_contra h3
-      have h4 := hb.ev_eq_of_repr_vertexGauge_ne_zero Λ hT v g h3
-      exact hy ⟨fun e ↦ ⟨y e, hs _ _ (h4 e) (τ' e).property⟩, rfl⟩
+      rw [repr_vertexGauge_configBasis] at h3
+      refine hy ⟨fun e ↦ ⟨y e, by_contra fun h4 ↦ ?_⟩, rfl⟩
+      refine Finset.prod_ne_zero_iff.1 h3 e (Finset.mem_univ e) ?_
+      rw [vertexLink, mul_apply_eq_comp]
+      refine repr_apply_eq_zero (hs.left _) (repr_apply_eq_zero (hs.right _) fun i hi ↦ ?_) _ h4
+      rw [Module.Basis.repr_self, Finsupp.single_eq_of_ne fun h5 ↦ hi (by
+        rw [h5]
+        exact (τ' e).property)]
   · intro h k
     have h3 : x ∈ (system Λ (noMatter V D)).physical :=
       (mem_physical_iff_vertexGauge Λ x).2 fun v g ↦ toL2_injective _ (h v g)

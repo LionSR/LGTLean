@@ -194,28 +194,46 @@ and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` 
 
 ### Tensor networks for the fermionic state
 
-**Status: a paper argument, unrefereed, not in Lean. The sign statement (T) was also checked by a computer enumeration on lattices of up to 4 × 3 vertices with random orders and
-random configurations.**
+**Status: proved in Lean**, for the same Hamiltonians and under the same condition `43264 e N B < Δ₀` as the area law, without a hypothesis on the gap
+(`LGT.YangMills.IsLinkBasis.exists_groundState_hasFermionicPEPS`; for `SU(N)` with `N` even, for `U(N)`, and for masses of either sign
+`LGT.YangMills.exists_hasFermionicPEPS_specialUnitary`, `exists_hasFermionicPEPS_unitary`).
 
-*What the theorem for commuting matter gives.* `LGT.LocalCutoff.exists_hasNearbySitePEPS` is stated for planar Hamiltonians with product terms, so it should apply to `H̃` and approximate `Ω̃` by a
-projected entangled pair state. This application has not been written down in Lean. It is a statement on `Ω̃`, **not on `Ψ = W Ω̃`**: `W` couples links that are far apart, so that `Ψ` is not in this way a
+*Step 1, a network for `Ω̃`.* `H̃` is a planar Hamiltonian with product terms, so the theorem for commuting matter applies. `Ω̃` is within `3/(2 (L + 1))` of a gauge-invariant
+vector that is a projected entangled pair state with bond dimensions at most `A (L + 1)^w` (`exists_dressed_hasGaussPEPS`; for any close terms
+`exists_hasGaussPEPS_closeTerms`). This is a statement on `Ω̃`, **not on `Ψ = W Ω̃`**: `W` couples links that are far apart, so that `Ψ` is not in this way a
 projected entangled pair state of the ordered (Jordan–Wigner) tensor product.
 
-*What it should give for `Ψ`: a fermionic projected entangled pair state.* Let every bond carry the bit `p_e` of its link, and put a virtual fermion mode at both ends of the
-link `e`, occupied if `p_e = 1`. Let `c_v = 1` for all `v`, so that in a gauge-invariant state the fermion number at `v` is `Σ_{e ∋ v} p_e` mod 2. Then the tensors of a gauge-invariant network are even, and
-they define commuting operators with the physical and the virtual modes. Contract the virtual modes of every link.
+*Definition of a fermionic network.* It is the one the library had, `LGT.FermionicPEPS`, after Zohar and Cirac, with the trivial group (`FermionicNetwork`): modes of physical
+fermions at the vertices and of virtual fermions at both ends of every link, all on one Fock space; at every vertex an even operator of the modes there; on every link an even operator of its virtual modes. The
+operators of the vertices act on the vacuum, then those of the links, and then the virtual modes are projected on their vacuum. Even operators at different places commute, so **no order of
+the vertices enters**. From a tensor of numbers `C_x(S, B)` that vanishes for an odd number of occupied modes one gets such a network (`ofTensors`), with the pairing
+`Σ_A (∏_A c†_out ∏_A c†_in)†` on the links.
 
-* **(T)** The sign of this contraction, relative to the ordered physical modes, is `W = (-1)^{q(p)}` times signs that are functions of the parities at one vertex.
+*Step 2, the sign (T).* Let `p_e` be the parity of the virtual modes of the link `e`, and create the physical modes in the order of the vertices
+(`occupiedState`; these states are orthonormal, and the operators of the fermions act on them with the Jordan–Wigner strings: `fockInner_occupiedState`, `cdag_occupiedState`, `c_occupiedState`).
 
-*Argument.* Moving the physical modes to the front gives `(-1)^{K(K-1)/2}`, `K` the number of the vertices with an odd fermion number. `K` is even, since every link has two ends, so this is `(-1)^{K/2} = Π_v i^{n_v}`, with
-`n_v ∈ {0, 1}` the parity at `v`. Pairing the virtual modes gives a sign `-1` for every two occupied links that cross as chords in the order of the vertices. For links without a common vertex this is interlacing, the form `M` above. For links
-with a common vertex, and for the orientation of a link, it is a function of the parities at that vertex or on that link.
+* **(T)** The sign of the contraction is `W = ∏ (-1)^{p_e p_f}`, over the interlaced pairs of links, times a function of the parities at each single vertex (`LGT.Lattice.paritySign_reorderParity_eq`,
+  `LGT.FermionicPEPS.projectedState_ofTensors`), on every finite lattice and for every order of its vertices.
 
-The signs at a vertex can be absorbed in its tensor. So a gauge-invariant network for `Ω̃` of bond dimension `D` gives a fermionic network for `Ψ`, with bond dimension at most `2 D`: the factor 2 is needed if the bond does not show
-`p_e` at both ends. `W` is unitary, so the error is the same. Unlike `W`, the fermionic network does not refer to an order of the vertices.
+*Proof.* Two products of homogeneous elements in different orders differ by `(-1)^{Σ π_i π_j}`, over the pairs in the opposite order (`LGT.prod_eq_paritySign_smul`). One product runs over the vertices, with the physical fermion of parity
+`n_v = Σ_{e ∋ v} p_e` first and then the ends of links at `v`. The other has all physical fermions first, in the order of the vertices, and then the pairs of ends of each link. The exponent is a quadratic form in `p`
+(`reorderParity_eq_sum`). Take two links `e`, `f` without a common vertex. An end of `e` and an end of `f` are moved past the physical fermion which the other carries in one of the two orders, for each of the four pairs of ends: this is even. The ends of the links are moved past each other
+for each end of `f` that comes before an end of `e`: this is odd if and only if the links interlace (`orderCount_add_orderCount`). All other coefficients belong to one link or to two links with a common vertex.
 
-*What is open here:* the signs `c_v = -1`, which occur for `U(N)` with odd `N` and a negative mass and make the tensor of such a vertex odd; a definition of fermionic networks in Lean that contains this case and the
-statement (T); the application of the approximation theorem to `H̃`.
+*Step 3, from a network with parities to a fermionic one* (`projectedState_fermionize`). In a gauge-invariant state the number of occupied modes at `v` is `Σ_{e ∋ v} p_e` mod 2 (`IsFermionic.mul_prod_crossing_eq_one`). The virtual modes at an end of a link carry the state of the bond and the parity
+`p_e` of the link: the states of the bond are embedded in the sets of modes with an even and with an odd number of elements. The tensors are then even, and the local signs are absorbed. The tensor of a vertex depends on the states of its outgoing links only, and the pairing does not depend on the gauge field
+(`exists_fermionicNetwork`). The dimension of the bond space, the Fock space of the virtual modes at one end, is at most `4 D`. `W` is unitary and commutes with the gauge transformations, so the error is the same and the vector of the fermionic network is gauge invariant (`HasGaussPEPS.fermionic`).
+
+*The signs `c_v = -1`.* For `U(N)` with odd `N` and a negative mass `z` acts at the vertex as `-(-1)^{ψ†ψ}`. The number of **holes** then has the parity `Σ_{e ∋ v} p_e` (`holeParity_eq`). So the fermion modes of the network are the particles at the
+vertices with `m_v ≥ 0` and the holes at those with `m_v < 0`.
+
+**The operators of the Hamiltonian in these modes** (`Models/YangMills/FermionModes.lean`): let `J` send a configuration to the same configuration of the gauge field, tensored with
+the state in which the modes are created in the order of the vertices. `J` is injective, it carries the operators of the gauge field to themselves (`modeMap_link`), and it carries `ψ_{v,a}` with its Jordan–Wigner string to the annihilation operator
+of the particle or the creation operator of the hole `(v, a)`, up to a constant sign for each mode (`modeMap_jwAnnihilation`, `modeMap_jwCreation`, `isModeSite_hole`). So the hopping terms are `Σ_{ij} W(p)_{ij} ⊗ Ψ†_{x,i} Ψ_{y,j}`, without strings
+(`modeMap_fermionHopping_hole`). For a hole the sign depends on the colour `a` as well as on the vertex: it is `(-1)^{#{b < a}}` times the product of `c_w` over the vertices `w` before `v`.
+
+*What is not claimed.* The exponent `w` is very large. The tensors are even, but they are not shown to be symmetric under a group action on the bonds; for commuting matter see `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq`. The bounds are uniform in the size of the lattice at fixed
+couplings, and nothing is said about a continuum limit.
 
 ### Odd `N`: open
 

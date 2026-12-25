@@ -2884,6 +2884,17 @@ Stage 16, started:
   the infinite lattice; independence of the basis of a link (`Models/YangMills/{InfiniteVolumeTheory,InfiniteVolumeClassical,
   GaugeInvariantVectors,GaugeInvariantSector,LinkBasisChange,QuasiLocalBasisChange}.lean`, `Net/{GappedForm,InvariantSector}.lean`,
   `Reduction/ProductVacuum/SiteBasisChange.lean`)
+- [x] the area law of the Wilson loops in the vacuum of the pure theory at strong coupling, in any dimension `d ≥ 2`, on open lattices uniformly in
+  the size and in infinite volume, for `SU(N)`, `U(N)` and every compact matrix group with an element represented by a scalar other than one; an upper
+  bound (`Models/YangMills/{CenterSymmetry,WilsonLoopCells,WilsonLoopAreaLaw}.lean`, `Gauge/Lattices/PlaneWinding.lean`,
+  `Reduction/ProductVacuum/SelectionRule.lean`, the last to be moved to QICLean)
+- [x] a perimeter law for products of phases in the ground state of a weakly perturbed product vacuum with finitely many states at a site, uniform in the
+  number of sites (`Reduction/ProductVacuum/{PolymerGas,HardCoreGas,DressedOverlap,DiagonalConjugation,PerimeterLaw}.lean`, to be moved to QICLean)
+- [x] the Wilson loops of the `ℤ₂` theory in `2+1` dimensions on the open rectangle: the perimeter law at weak coupling through the duality, the
+  area law at strong coupling, and the two in one theorem with the gaps on the gauge-invariant states
+  (`Examples/Z2Square/WilsonLoops.lean`, `Reduction/ProductVacuum/FlipModel.lean`, the last to be moved to QICLean; note
+  `docs/conjectures/z2_perimeter_law.md`)
+- [ ] the same for `ℤ_N`, on the torus and in infinite volume
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
@@ -3343,15 +3354,27 @@ commuting matter at strong coupling the gap, the area law and the gauge-invarian
 (`Examples/{CompactGroupMatter,CompactGroupMatterPEPS}.lean`), and the gap on the gauge-invariant states and the area law for heavy
 fermions, if a central element of the group acts as the fermion parity (`Examples/{CompactGroupFermions,CompactGroupFermionAreaLaw}.lean`,
 `Gauge/SignDressing.lean`), such as for `U(N)` and for `SU(N)` with `N` even
-(`Examples/{SpecialUnitaryFermions,StaggeredFermionAreaLaw}.lean`); for commuting
-matter at any coupling the area law follows from a gap on the gauge-invariant states and a bound of the electric energy of the
-links (`Examples/CompactGroupMatterPhysicalGap.lean`, `docs/conjectures/physical_gap.md`); left are both hypotheses for light matter and `SU(3)` (`docs/conjectures/area_law_matter.md`).
+(`Examples/{SpecialUnitaryFermions,StaggeredFermionAreaLaw}.lean`). In these cases the ground state is near a gauge-invariant
+fermionic projected entangled pair state (`Examples/{CompactGroupFermionPEPS,StaggeredFermionPEPS}.lean`,
+`Gauge/ContractionSign.lean`, `States/PEPS/Fermionic/{TensorNetwork,Fermionization}.lean`); left are light matter
+(`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
+gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
+(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis. **For planar Hamiltonians with a local symmetry the area law follows from the gap on the invariant
+functions and a bound of every height with probability `3/4`** (`Reduction/{PlanarSymmetry,GroundStateBoxOn,CoarseHeight}.lean`, `Net/InvariantFilter/`,
+`States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`); the instance is a compact matrix group with commuting matter at any coupling
+(`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`); left is the second
+hypothesis on a torus, from the translations and the uniqueness of the ground state.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group
 (`docs/conjectures/area_law_gauge_algebra.md`). At strong coupling the area law is proved in every dimension of space,
 for every compact matrix group and every finite lattice, by an expansion (`Examples/CompactGroupExpansionAreaLaw.lean`,
 `Reduction/ProductVacuum/{ExcitationNorm,CutExcitationNorm,CutAreaLaw}.lean`, `docs/conjectures/area_law_expansion_nonabelian.md`).
+By the same expansion the ground state has, for every accuracy `ε`, a gauge-invariant tensor network of bond dimension polynomial in the number of the
+links over `ε`, in any dimension (`Examples/CompactGroupExpansionPEPS.lean`, `Net/{PolymerSums,PolymerTruncation,PolymerClusters,ClusterCounting}.lean`,
+`Reduction/ProductVacuum/{DressingOrders,CreationAlgebra,PolymerExpansion,TruncationSymmetry}.lean`, `States/PEPS/{ClusterNetwork,ExpansionNetwork}.lean`,
+`docs/conjectures/peps_from_expansion.md`), with explicit constants for `SU(N)`
+(`Models/YangMills/DegreeBasis.lean`, `Net/FilteredBasis.lean`) and with symmetric tensors (`Examples/CompactGroupExpansionSymmetricPEPS.lean`); left are heavy fermions and the infinite volume.
 **What is claimed of these results and what is not is in `docs/conjectures/area_law_overview.md`**: the weight is on the implication from the gap; at strong coupling simpler proofs exist or are expected.
 
 Outside the scope and the stages, at the request of the repository owner:
@@ -3394,3 +3417,10 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
   and the need for non-Clifford stabilizers
 - [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
   rotation is invertible; to move to QICLean
+
+The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
+[`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
+bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
+every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
+the other eigenvalues in sectors of dimension at least three.
+`Net/PolynomialFock.lean` is to be moved to QICLean.

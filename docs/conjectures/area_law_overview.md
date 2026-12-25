@@ -12,6 +12,7 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|
 | `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
 | the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
+| the same from a gap on the functions invariant under a local symmetry, with every height at most a constant with probability `3/4` as a hypothesis | `LGT.LocalCutoff.exists_configEntropy_le_of_height_le` |
 | PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
 | the same with a tensor on every vertex and link and every tensor symmetric under the group | `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap` |
 | the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
@@ -36,7 +37,7 @@ condition, the open lattice and the formal proof.
 (`LGTLean/Examples/StrongCouplingAreaLawUntruncated.lean`). For every compact matrix group on **any finite lattice, in any dimension of space**, it is
 `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion` (`LGTLean/Examples/CompactGroupExpansionAreaLaw.lean`), with `S(A) ≤ |∂A|/(8 d)`, `d` the number of plaquettes at a link; for `SU(N)` on the hypercubic
 lattice of dimension `D` the condition is `2560 e (D-1)² N² ≤ g⁴ C_F`. The proof is `area_law_expansion_nonabelian.md`: the ground state is `Ω = e^{a†(T)} |o⟩`, and the part of `T` across the cut is small in the trace norm.
-It does not use a gap as a hypothesis, and it says nothing beyond strong coupling. A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is a sketch only.
+It does not use a gap as a hypothesis, and it says nothing beyond strong coupling. The same expansion gives gauge-invariant networks of bond dimension `1 + 2 (K/ε)^w`, `K` the number of links, for every accuracy `ε` and in any dimension (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`, `peps_from_expansion.md`), with an explicit `w → 0` as `g → ∞`, also with symmetric tensors (`LGT.YangMills.exists_groundVector_symmetricNetwork_hypercubic`).
 
 So the theorems at strong coupling show that the hypotheses of the general theorem are not empty. **The weight is on the implication from the gap, at every coupling where there is one.**
 
@@ -56,6 +57,9 @@ specific heat see `area_law_result.md`.
 
 ## What a reader should know before using the statements
 
+- **The area law here is one of the entropy, not of the Wilson loops.** A gap alone is not expected to give an area law of the Wilson loops: theories with a finite gauge group are believed to have a gap
+  at weak coupling and not to confine (arXiv:2006.16229, `main.tex`, line 520). For the Wilson loops an area law is proved at strong coupling only, by a separate argument with the centre of the group
+  (`LGT.YangMills.wilsonLoop_area_law_specialUnitary`).
 - **The bound for the PEPS is asymptotic.** The exponent `w` is at least `685013510424821760`, the congestion of the routing in TNLean's proof. An exact network of the state has a bond dimension
   of at most `q^{O(L²)}`, `q` the number of states of a vertex, which is below `A L^w` until `L` is of the order `10⁸` (an estimate). So the theorem says that the growth is polynomial, and nothing about lattices that anyone simulates.
 - **The physical space of a tensor grows** like a power of `log L`, with the cutoff of the links. The family does not have a fixed local dimension.
@@ -66,5 +70,5 @@ specific heat see `area_law_result.md`.
   the algebra of the gauge-invariant operators of the region, as an infimum over complete measurements by its minimal projections (`LGTLean/Examples/GaugeAlgebraAreaLaw.lean`). For `U(1)` this is proved to be the
   same number; for a nonabelian group its identification with the entropy of the state on the algebra is on paper (`area_law_gauge_algebra.md`).
 - **Fermions**: at strong coupling and with a large mass the gap on the gauge-invariant states and the area law are proved for a group with a central element that acts as the fermion parity
-  (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `area_law_matter.md`), with `SU(N)`, `N` even, and `U(N)` as explicit cases (`LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary`). Fermions with odd `N` for `SU(N)`, such as `SU(3)`, are not covered.
+  (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `area_law_matter.md`), with `SU(N)`, `N` even, and `U(N)` as explicit cases (`LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary`). In the same cases the ground state is within `3/(2 (L + 1))` of a gauge-invariant **fermionic** projected entangled pair state with bond spaces of dimension at most `A (L + 1)^w` (`exists_hasFermionicPEPS_specialUnitary`, `exists_hasFermionicPEPS_unitary`). Fermions with odd `N` for `SU(N)`, such as `SU(3)`, are not covered.
 - **Not covered**: a proof of the gap at weak coupling, the continuum limit, the implication from a gap in three space dimensions, light matter.
