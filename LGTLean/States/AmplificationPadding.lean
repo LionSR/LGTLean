@@ -12,7 +12,7 @@ import LGTLean.States.AmplificationStatement
 `LGT.AreaLawInterface.isNearProduct_of_amplification` is the amplification step of the area law for
 a state and a family of local constraints if all sites have the same number `q` of states, with a
 conclusion and with constants in which `q` does not occur. Here the numbers `q_v` depend on the site
-(`LGT.AreaLawInterface.amplification_of_siteDimensions`).
+(`LGT.AreaLawInterface.amplificationAt`).
 
 **The proof is by padding.** Let `N = ∏_v q_v`. Every site gets an additional factor of dimension
 `N / q_v` in a fixed state, so that all sites have `N` states (`LGTLean.Net.PaddedSites`). The
@@ -23,16 +23,17 @@ configurations of the lattice, but it does not occur in the conclusion, that the
 close to a product state. The partial trace over the additional factors gives the same for `Ω`, and
 only then the dimension of `X` is used.
 
-**The hypotheses `g ≤ 1`, `1 ≤ μ`, `1 ≤ ν`** are not in `LGT.AreaLawInterface.AmplificationAt`. They
-are used for the constraints `p_v`: a violation of `p_v` costs the energy one, which is at least `g`
-for `g ≤ 1`, and the numbers of constraints at a site increase by one, which is at most a factor
-two for `1 ≤ μ` and `1 ≤ ν`. This doubles the constants `A` and `v₁`; the constant `24 (1 + C₂)` is
-unchanged. A family with a gap `g > 1` has the gap `1` as well
-(`LGT.AreaLawInterface.ConstraintFamily.ofGapLE`). The statement without the three
-hypotheses, for sites of different dimensions, is not proved here.
+**The hypotheses `g ≤ 1`, `1 ≤ μ`, `1 ≤ ν`** of `LGT.AreaLawInterface.AmplificationAt` are used for
+the constraints `p_v`: a violation of `p_v` costs the energy one, which is at least `g`, and the
+numbers of constraints at a site increase by one, which is at most a factor two. This doubles the
+constants `A` and `v₁`; the constant `24 (1 + C₂)` is unchanged. A family with a gap `g > 1` has the
+gap `1` as well (`LGT.AreaLawInterface.ConstraintFamily.ofGapLE`).
 
-The remaining hypotheses are those of `LGT.AreaLawInterface.AmplificationAt`; in particular the
-three conditions on the time and the radius are assumed.
+## Main results
+
+* `LGT.AreaLawInterface.amplificationAt` — the amplification for given numbers of states.
+* `LGT.AreaLawInterface.amplificationStatement` — **the statement (Amp*)**. The three conditions on
+  the time and the radius are hypotheses in it.
 -/
 
 open Matrix MeasureTheory QuantumCircuit ManyBody TNLean.PEPS.AreaLaw
@@ -129,42 +130,15 @@ theorem ConstraintFamily.count_padded (F : ConstraintFamily Ω κ g C c α) (hC 
   · exact Finset.mem_singleton.2 (Finset.mem_filter.1 h).2
   · exact Finset.mem_filter.2 ⟨Finset.mem_univ v, Finset.mem_singleton.1 h⟩
 
-/-- **The amplification for sites of different dimensions.** The site `v` has `q v` states. Let `Ω`
-be a unit vector with a family of constraints of gap `g ≤ 1` and tails `C e^{-c l^α}`, and
-`X ⊆ S₀` sets of sites with `∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints are anchored at a
-site within distance `r` of `S₀`, and at most `ν e^{θ d(x, s)^α}` at every site `x`, for `s ∈ S₀`,
-with `θ = min (c / 2) (c / (4 · 2^α)) / 2` and `1 ≤ μ`, `1 ≤ ν`. Let the spectra on `X`, `S₀ ∖ X`
-and `S₀` have the tails of `LGT.AreaLawInterface.AmplificationAt`, and let the three conditions on
-the time `t` and the radius `r` hold, with the constants `2 A` and `2 v₁` in place of `A` and `v₁`
-of `LGT.AreaLawInterface.amplificationAt_const`. Then every part of `X` has mutual information at most
-`24 (1 + C₂) n^{-M}` with every set outside the `2 r`-neighborhood of `S₀`.
-
-The constants depend on `C`, `c` and `α` only: not on the region, on the numbers `q v`, `μ` or
-`ν`. -/
-theorem amplification_of_siteDimensions (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) {C c α : ℝ} (hC : 0 ≤ C)
-    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) (κ : Type) [Fintype κ] (g : ℝ) (hg : g ≤ 1)
-    (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))) (hΩ : ‖Ω‖ = 1) (F : ConstraintFamily Ω κ g C c α)
-    (X S₀ : Finset ↥Λ) (hXS : X ⊆ S₀) (M n r : ℕ) (t w μ ν C₂ : ℝ) (hn : 2 ≤ n) (ht : 0 ≤ t)
-    (hw : 0 ≤ w) (hμ : 1 ≤ μ) (hν : 1 ≤ ν) (hdim : ∑ v ∈ X, Real.log (q v) ≤ C₂ * (n : ℝ) ^ 2)
-    (hnear : ∀ x ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r, (F.count x : ℝ) ≤ μ)
-    (hgrow : ∀ x, ∀ s ∈ S₀, (planeDomainGraph Λ).Reachable x s → (F.count x : ℝ) ≤
-      ν * Real.exp (min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2 *
-        ((planeDomainGraph Λ).dist x s : ℝ) ^ α))
-    (htyp : ∀ B ∈ ({X, S₀ \ X, S₀} : Finset (Finset ↥Λ)),
-      Entropy.surprisalTail (regionState_isHermitian (X := fun v ↦ Fin (q v)) B Ω).eigenvalues
-        (regionEntropy (X := fun v ↦ Fin (q v)) Ω B) w ≤ ((n : ℝ) ^ (2 * (4 * (M + 2))))⁻¹) :
-    let M₀ := Real.exp ((regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X S₀ᶜ + 3 * w) / 2)
-    M₀ ^ 2 * Real.exp (-(g * t)) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
-    2 * amplificationPrefactorAt C c α * ν * t * S₀.card * M₀ *
-        Real.exp ((2 * channelEventRowConstant C 2 1 c α * μ + 1) * t -
-          growthOmissionExponent c α * (r : ℝ) ^ α) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
-    2 * amplificationPrefactorAt C c α * μ * t * S₀.card * (1 + (r : ℝ)) ^ 2 * M₀ *
-      Real.exp (-(c / 2 * (r : ℝ) ^ α)) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
-    ∀ X' ⊆ X, ∀ J : Finset ↥Λ,
-      Disjoint J (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)) →
-        regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X' J ≤
-          24 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹ := by
-  intro M₀ h1 h2 h3 X' hX' J hJ
+/-- **The amplification for sites of different dimensions**, with the constants `2 A` and `2 v₁` in
+place of the constants `A` and `v₁` of `LGT.AreaLawInterface.amplificationAt_const`, and with the
+same `γ`. They depend on `C`, `c` and `α` only: not on the region or on the numbers `q v`. -/
+theorem amplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+    (hα : 0 < α) (hα₁ : α ≤ 1) :
+    AmplificationAt Λ q C c α (2 * amplificationPrefactorAt C c α)
+      (2 * channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
+  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn hg ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
+    X' hX' J hJ
   -- the additional factors
   have hq : ∀ v, 0 < q v := fun v ↦ by
     rcases Nat.eq_zero_or_pos (q v) with h0 | h0
@@ -221,6 +195,14 @@ theorem amplification_of_siteDimensions (Λ : Finset (ℤ × ℤ)) (q : ↥Λ �
       (9 * (n : ℝ) ^ (-((4 * (M + 2) : ℕ) : ℝ) / 2)) :=
     IsNearProduct.of_paddedVector (Z := fun _ ↦ Fin N) hXJ hΩ hnp
   exact hnp'.regionMutualInformation_le_inv_pow hΩ hXJ (by omega) hdim X' hX'
+
+/-- **The statement (Amp*) holds**: the amplification for all regions of the plane and all numbers
+of states at the sites, with constants that depend on the tails of the constraints only. -/
+theorem amplificationStatement : AmplificationStatement := fun C c α hC hc hα hα₁ ↦
+  ⟨_, _, _, mul_nonneg zero_le_two (add_nonneg (growthOmissionPrefactor_nonneg _ _ _ _)
+      (by positivity)),
+    mul_nonneg zero_le_two (channelEventRowConstant_nonneg zero_le_one C 2 c α),
+    growthOmissionExponent_pos hc α, fun Λ q ↦ amplificationAt Λ q hC hc hα hα₁⟩
 
 end AreaLawInterface
 

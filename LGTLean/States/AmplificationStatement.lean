@@ -23,10 +23,10 @@ the choice has to satisfy are hypotheses.
 
 **What is proved, and what is not.** The statement is proved if all sites have the same number of
 states (`LGT.AreaLawInterface.amplificationAt_const`), with constants that do not depend on this
-number. For sites of different dimensions it is proved under the additional hypotheses `g ≤ 1`,
-`1 ≤ μ` and `1 ≤ ν`, with other constants, in `LGTLean.States.AmplificationPadding`; as stated here
-it is **not proved**. It is the statement (Amp*) of `docs/conjectures/area_law_scan.md`. The proof for one dimension is that of TNLean with two changes:
-the omission of the distant constraints is estimated by
+number. The general case, the statement (Amp*) of `docs/conjectures/area_law_scan.md`, is proved
+from it in `LGTLean.States.AmplificationPadding`, with other constants
+(`LGT.AreaLawInterface.amplificationStatement`). The proof for one dimension is that of TNLean with
+two changes: the omission of the distant constraints is estimated by
 `ManyBody.domainConstraintWord_omission_of_growth`, and the retained constraints are counted at the
 sites near `S₀` only.
 
@@ -87,9 +87,9 @@ def ConstraintFamily.count {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ}
 constraints with the tails `C e^{-c l^α}`, and with the constants `A`, `v₁`, `γ` in the three
 conditions on the time `t` and the radius `r`.
 
-Let `Ω` be a unit vector with a family of constraints of gap `g`, and `X ⊆ S₀` sets of sites, with
-`∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints are anchored at a site within distance `r` of
-`S₀`, and at most `ν e^{θ d(x, s)^α}` at every site `x`, for `s ∈ S₀`, with
+Let `Ω` be a unit vector with a family of constraints of gap `g ≤ 1`, and `X ⊆ S₀` sets of sites,
+with `∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints, `μ ≥ 1`, are anchored at a site within
+distance `r` of `S₀`, and at most `ν e^{θ d(x, s)^α}`, `ν ≥ 1`, at every site `x`, for `s ∈ S₀`, with
 `θ = min (c / 2) (c / (4 · 2^α)) / 2`. The states on `X`, `S₀ ∖ X` and `S₀` have weight at most
 `n^{-2K}` on the eigenvalues `p` with `|- log p - S| > w`, `K = 4 (M + 2)`. With
 `M₀ = e^{(I(X : S₀ᶜ) + 3 w) / 2}` the three errors are at most `n^{-3K}`. Then every part of `X` has
@@ -98,7 +98,7 @@ mutual information at most `24 (1 + C₂) n^{-M}` with every set outside the `2 
 def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v₁ γ : ℝ) : Prop :=
   ∀ (κ : Type) [Fintype κ] (g : ℝ) (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))), ‖Ω‖ = 1 →
   ∀ (F : ConstraintFamily Ω κ g C c α) (X S₀ : Finset ↥Λ), X ⊆ S₀ →
-  ∀ (M n r : ℕ) (t w μ ν C₂ : ℝ), 2 ≤ n → 0 ≤ t → 0 ≤ w → 0 ≤ μ → 0 ≤ ν →
+  ∀ (M n r : ℕ) (t w μ ν C₂ : ℝ), 2 ≤ n → g ≤ 1 → 0 ≤ t → 0 ≤ w → 1 ≤ μ → 1 ≤ ν →
     ∑ v ∈ X, Real.log (q v) ≤ C₂ * (n : ℝ) ^ 2 →
     (∀ x ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r, (F.count x : ℝ) ≤ μ) →
     (∀ x, ∀ s ∈ S₀, (planeDomainGraph Λ).Reachable x s → (F.count x : ℝ) ≤
@@ -118,8 +118,9 @@ def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v�
         regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X' J ≤ 24 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹
 
 /-- **The statement (Amp*)**: the amplification for all regions of the plane and all numbers of
-states at the sites, with constants that depend on the tails of the constraints only. **It is not
-proved**; the case of one number of states is `LGT.AreaLawInterface.amplificationAt_const`. -/
+states at the sites, with constants that depend on the tails of the constraints only. The case of
+one number of states is `LGT.AreaLawInterface.amplificationAt_const`, and the statement is proved in
+`LGT.AreaLawInterface.amplificationStatement`. -/
 def AmplificationStatement : Prop :=
   ∀ C c α : ℝ, 0 ≤ C → 0 < c → 0 < α → α ≤ 1 → ∃ A v₁ γ : ℝ, 0 ≤ A ∧ 0 ≤ v₁ ∧ 0 < γ ∧
     ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ), AmplificationAt Λ q C c α A v₁ γ
@@ -470,10 +471,10 @@ theorem amplificationAt_const (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ
     (hα : 0 < α) (hα₁ : α ≤ 1) :
     AmplificationAt Λ (fun _ ↦ q) C c α (amplificationPrefactorAt C c α)
       (channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
-  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
+  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn _ ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
     X' hX' J hJ
   have h4 := isNearProduct_of_amplification Λ q hC hc hα hα₁ κ g Ω hΩ F X S₀ hXS M n r t w μ ν hn ht
-    hw hμ hν hnear hgrow htyp h1 h2 h3 J hJ
+    hw (zero_le_one.trans hμ) (zero_le_one.trans hν) hnear hgrow htyp h1 h2 h3 J hJ
   exact h4.regionMutualInformation_le_inv_pow hΩ ((hJ.mono_right
     (hXS.trans subset_graphNeighborhood)).symm) (by omega) hdim X' hX'
 

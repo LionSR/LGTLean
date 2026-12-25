@@ -8,6 +8,10 @@ from a reading of the formalized proof for spins (`AmplificationProof`, `Amplifi
 TNLean, `PoissonWord/LocalConstraintProducts` in QICLean). The gap is a hypothesis. It is the third of the open
 statements listed in `area_law_2d.md` under "What is left".
 
+**Update.** The statement on local constraints from which (Amp) was derived is now proved
+(`LGT.AreaLawInterface.amplificationStatement`), so (Amp) follows from the gap alone, by
+`LGT.CompactQED.exists_amplification`. The gap remains a hypothesis.
+
 ## The statement
 
 Setting and notation of `area_law_bootstrap.md`: `𝒢(g, Δ)` is the set of pairs `(L, Ω)` of a lattice and a ground

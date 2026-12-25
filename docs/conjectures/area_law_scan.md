@@ -1,11 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** (Amp\*) is proved in Lean if all sites have the same dimension
-(`LGT.AreaLawInterface.amplificationAt_const`), and for sites of different dimensions under the additional hypotheses
-`g ≤ 1`, `1 ≤ μ`, `1 ≤ ν` (`LGT.AreaLawInterface.amplification_of_siteDimensions`). (Scan\*) is not proved for sites
-of different dimensions. They are formulated from the
-formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
-different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+**Status.** **(Amp\*) is proved in Lean** (`LGT.AreaLawInterface.amplificationStatement`). (Scan\*) is not proved for
+sites of different dimensions. They are formulated from the formalized proof for spins in TNLean, for one unit
+vector and a finite family of local terms, on sites of different dimensions. Together with the gap, (Scan\*) is the
+only open input that is known for the strict area law of compact QED (`area_law_2d.md`):
 
 - the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
   from **(Scan\*)**, by arguments about the entropies of a state;
@@ -65,6 +63,17 @@ the sites, the terms, `Ψ`, `T`, `A` and the eigenvectors; the sequence of label
 (a) holds with `η` in place of the remainders, and (b), (c) hold at every stage, with the same `δ`. The dimension of
 the whole system enters the size of `k` and nothing else. So no statement may tie `k` to `n`.
 
+*In Lean.* `LGT.AreaLawInterface.ScanStatement` (`LGTLean/States/ScanStatement.lean`) is a definition of this statement;
+**nothing is proved about it**, also not for one `q`: the theorems of TNLean are for the ground state of a Hamiltonian,
+and a family of terms as here does not follow from them. Three points differ from the text above.
+
+- The terms are given in two families: `t_i` with an anchor within distance `r₀` of `S₀`, on the ball of radius `r₀`,
+  and terms outside `S₀`. The scan runs over the first family. At most `μ₀` anchors at a site are asked for in this
+  family only, and nothing for the second.
+- All coefficients (`C (log n)^{C_l}`, `G`, `B_m / (n D)`) are the same `C (log n)^k`, with `C`, `k` depending on
+  `F, P, g', C_T, B₀, b`.
+- The tree is any tree on the terminal partitions.
+
 ## (Amp\*)
 
 *Data.* `Λ`, `q v` as above; a unit vector `Ω`; a finite family with anchors, `0 ≤ k_i ≤ 1`, `k_i Ω = 0`,
@@ -89,8 +98,7 @@ statement for one region and one function `q`. It asks for `∑_{v ∈ X} log q_
 `|X| λ₀ ≤ C₂ n²`, which is weaker. **It is proved for a constant `q`**, for every `α` with `0 < α ≤ 1` and every family of
 constraints, with `v₁`, `γ₀` the constants of the omission estimate, `A` its prefactor plus `2 √C₃`, all independent
 of `q`. The proof is that of TNLean with the omission estimate for a growing number of constraints and with the
-retained constraints counted near `S₀` only. So the hypotheses of (Amp\*) suffice, and what is open is the
-dependence of the dimension on the site.
+retained constraints counted near `S₀` only. The general case is proved from it by padding, see the next section.
 
 *For compact QED.* `LGT.AreaLawInterface.AmplificationStatement` is (Amp\*) for all regions and all `q`. **It implies
 the amplification bound for the ground state of compact QED** with a gap, with a threshold that depends on `g`, `Δ` and
@@ -100,8 +108,8 @@ the input constant only: `LGT.CompactQED.exists_amplification`. So this derivati
 
 `LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
 contain `q`. **For sites of different dimensions it follows by padding the sites to one dimension**
-(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplification_of_siteDimensions`), if `g ≤ 1`,
-`1 ≤ μ` and `1 ≤ ν`, with `2 A` and `2 v₁` in place of `A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
+(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplificationAt`), with `2 A` and `2 v₁` in place of
+`A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
 
 1. Let `N = ∏ q v`, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and
    add at every site the constraint `1 - |0⟩⟨0|` of the second factor (`LGTLean/Net/PaddedSites.lean`).
@@ -117,9 +125,9 @@ contain `q`. **For sites of different dimensions it follows by padding the sites
 
 `N` depends on the size of the lattice, and it enters no estimate. No file of QICLean or TNLean is changed.
 
-**The three hypotheses.** For `g > 1` one would need `⌈g⌉` copies of the new constraints, and `μ + ⌈g⌉` is not bounded by a
-constant times `μ`. A family with a gap `g > 1` has the gap `1` too, and then the condition on the time has to hold
-with `g = 1`. Whether the three hypotheses can be removed is open.
+**The hypotheses `g ≤ 1`, `1 ≤ μ`, `1 ≤ ν`** are needed for this proof. For `g > 1` one would need `⌈g⌉` copies of the
+new constraints, and `μ + ⌈g⌉` is not bounded by a constant times `μ`. A family with a gap `g > 1` has the gap `1` too,
+and then the condition on the time has to hold with `g = 1`.
 
 A second route to item 2, for the operators only, is `LGTLean/Net/PoissonWordOmissionSites.lean`: the omission and the
 truncation of distant channels for sites of different dimensions
