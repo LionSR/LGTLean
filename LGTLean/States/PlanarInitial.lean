@@ -402,8 +402,9 @@ theorem exists_configEntropy_le_rpow (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ 
   set s₀ : ℝ := max 0 (2 * D.β * (D.degree * D.strength) + D.b * Real.log D.Z)
   have hs₀ : 0 ≤ s₀ := le_max_left _ _
   obtain ⟨he0, he1⟩ := SubvolumeLaw.exponent_pos_and_lt_one D.R N' J' (Δ / 2)
-  obtain ⟨hc0, hc1⟩ := SubvolumeLaw.constant_le D.R N' hJ'.le hΔ2 hs₀
-  set C := SubvolumeLaw.constant D.R N' J' (Δ / 2) 1 * (1 + s₀)
+  obtain ⟨hc0, hc1⟩ := SubvolumeLaw.constant_le D.R N' hJ'.le hΔ2 hs₀ le_rfl
+  rw [add_zero] at hc1
+  set C := SubvolumeLaw.constant D.R N' J' (Δ / 2) 1 0 * (1 + s₀)
   have hC : 0 ≤ C := by positivity
   obtain ⟨n₀, H⟩ := exists_abs_regionEntropy_posHeight_sub_le D hΔ 1
   refine ⟨C + 1, SubvolumeLaw.exponent D.R N' J' (Δ / 2), by positivity, he0, he1,
