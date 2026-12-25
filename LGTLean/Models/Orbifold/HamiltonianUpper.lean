@@ -134,16 +134,12 @@ theorem formOf_mul_le (hW : ∀ Y, 0 ≤ W Y) (hWc : Continuous W) (hf : IsTest 
         normSqF μ (fun Y ↦ (1 - s * χ Y ^ 2) * f Y)) := by rw [hnorm]
   linarith
 
-/-- The energy of `χ² f` is bounded by that of `f`, with a constant that depends on `χ` only. -/
-theorem exists_formOf_sq_mul_le (hχ : IsTest χ) : ∃ M : ℝ, 0 ≤ M ∧
-    ∀ W : (L → Matrix n n ℂ) → ℝ, (∀ Y, 0 ≤ W Y) → Continuous W →
-      ∀ f : (L → Matrix n n ℂ) → ℝ, IsTest f →
-        formOf μ W (fun Y ↦ χ Y ^ 2 * f Y) ≤ M * (formOf μ W f + normSqF μ f) := by
-  obtain ⟨A, hA⟩ := hχ.hasCompactSupport.exists_bound_of_continuous hχ.contDiff.continuous
-  obtain ⟨D, hD⟩ := (hasCompactSupport_sqF_grad hχ.hasCompactSupport).exists_bound_of_continuous
-    (continuous_sqF_grad hχ.contDiff)
+/-- The energy of `χ² f` is bounded by that of `f`, in terms of bounds of `χ` and its gradient. -/
+theorem formOf_sq_mul_le (hχ : IsTest χ) {A D : ℝ} (hA : ∀ Y, ‖χ Y‖ ≤ A)
+    (hD : ∀ Y, ‖sqF (grad χ Y)‖ ≤ D) (hW : ∀ Y, 0 ≤ W Y) (hWc : Continuous W) (hf : IsTest f) :
+    formOf μ W (fun Y ↦ χ Y ^ 2 * f Y) ≤
+      (2 * (A ^ 2) ^ 2 + 4 * A ^ 2 * D) * (formOf μ W f + normSqF μ f) := by
   have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
-  refine ⟨2 * (A ^ 2) ^ 2 + 4 * A ^ 2 * D, by positivity, fun W hW hWc f hf ↦ ?_⟩
   have h2 := hf.mul_left (hχ.contDiff.pow 2)
   have hg2 : ∀ Y, grad (fun Y ↦ χ Y ^ 2) Y = (2 * χ Y) • grad χ Y := fun Y ↦ by
     have := grad_one_sub_sq hχ.contDiff (-1) 0 Y
@@ -175,6 +171,18 @@ theorem exists_formOf_sq_mul_le (hχ : IsTest χ) : ∃ M : ℝ, 0 ≤ M ∧
   have p3 : 0 ≤ A ^ 2 * D * (1 / 2 * sqF (grad f Y) + W Y * f Y ^ 2) :=
     mul_nonneg (by positivity) (add_nonneg (by positivity) (mul_nonneg (hW Y) (sq_nonneg _)))
   nlinarith
+
+/-- The energy of `χ² f` is bounded by that of `f`, with a constant that depends on `χ` only. -/
+theorem exists_formOf_sq_mul_le (hχ : IsTest χ) : ∃ M : ℝ, 0 ≤ M ∧
+    ∀ W : (L → Matrix n n ℂ) → ℝ, (∀ Y, 0 ≤ W Y) → Continuous W →
+      ∀ f : (L → Matrix n n ℂ) → ℝ, IsTest f →
+        formOf μ W (fun Y ↦ χ Y ^ 2 * f Y) ≤ M * (formOf μ W f + normSqF μ f) := by
+  obtain ⟨A, hA⟩ := hχ.hasCompactSupport.exists_bound_of_continuous hχ.contDiff.continuous
+  obtain ⟨D, hD⟩ := (hasCompactSupport_sqF_grad hχ.hasCompactSupport).exists_bound_of_continuous
+    (continuous_sqF_grad hχ.contDiff)
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
+  exact ⟨2 * (A ^ 2) ^ 2 + 4 * A ^ 2 * D, by positivity, fun W hW hWc f hf ↦
+    formOf_sq_mul_le hχ hA hD hW hWc hf⟩
 
 /-! ### Invariant nearly optimal functions -/
 
