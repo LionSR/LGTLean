@@ -238,7 +238,8 @@ variable {P : Type*} [Fintype P]
 
 /-- **`1 - cos θ_p` on the product basis states**: `cos θ_p` is half the sum of the two shifts of
 the electric fields by the flow of the plaquette. -/
-theorem fermionMagneticEnergy_tensorBasis [Finite V] [Nonempty Φ] (gmag : ℝ) (s : V → Finset Φ) (l : E → ℤ) :
+theorem fermionMagneticEnergy_tensorBasis [Finite V] [Nonempty Φ] (gmag : ℝ) (s : V → Finset Φ)
+    (l : E → ℤ) :
     fermionMagneticEnergy c Λ bg plaq gmag (tensorBasis ℂ s l) =
       (gmag : ℂ) • ∑ p, (tensorBasis ℂ s l - (1 / 2 : ℂ) •
         (tensorBasis ℂ s (l + (plaq p).2.flow) + tensorBasis ℂ s (l - (plaq p).2.flow))) := by

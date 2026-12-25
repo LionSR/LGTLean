@@ -2934,10 +2934,20 @@ Stage 16, started:
   (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, `docs/conjectures/gap_and_confinement.md`)
 - [x] the bound `I(A:C|B) ≥ log |Z| - 4 √δ log(e |Z|)` for a state with a symmetry that is a product over three parts, for matrices
   (`Net/RedundantInformation.lean`, `Entropy.log_card_sub_le_condMutualInfo_of_charges`, to be moved to QICLean)
-- [ ] its instance for the 't Hooft loops of a finite gauge group, with a solvable example in each phase
+- [x] the same for regions of a finite system, and the converse: without the term, for some `z ≠ 1` every state with a charge is seen on `A ∪ B` or `B ∪ C`
+  (`Net/RegionRedundantInformation.lean`, to be moved to QICLean)
+- [x] `I(A:C|B) ≥ log |Z(G)|` for the 't Hooft loops of a finite gauge group at the deconfined fixed point, on every finite lattice
+  (`Models/PureGauge/DeconfinedInformation.lean`), in an annulus on the torus for all ground states of the quantum double (`Examples/TorusDeconfinedInformation.lean`);
+  zero for the electric vacuum, where every charge is seen
+- [ ] the same away from the two fixed points, and for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
   moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
+- [x] the same with matter that commutes at different vertices, for every mass and electric coupling, for a gauge-invariant operator and any other operator, and the
+  decay of the meson correlations (`Examples/MatterClustering.lean`, from a gap on a subspace, `Reduction/ConfigClusteringOn.lean`, to be moved to QICLean)
+- [x] the same with fermions, for a gauge group with a parity element: mesons `ψ†_x U(path) ψ_y` with their strings, Wilson loops, and the operators that these and the
+  gauge-invariant operators that commute with the sign of the links generate (`Examples/FermionClustering.lean`)
+- [ ] every gauge-invariant operator that is even in the fermions of a region, and gauge groups without a parity element
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
@@ -3306,6 +3316,20 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] whether a plaquette has the mass of the whole theory
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
+- [x] `Realization/QSixJ.lean`, `Models/QKogutSusskind/`, `Examples/QKogutSusskindLimit.lean`: the
+  low spectrum and the ground states of `SU(2)_k` gauge theories converge to those of the `SU(2)`
+  Kogut–Susskind model as `k → ∞` (arXiv:2304.02527), the eigenvalues at the rate `1/k²`, and the
+  limit is nondegenerate at strong coupling; record in `docs/conjectures/su2k_limit.md`
+- [x] `Torelon/`: the one-loop splitting of the torelon polarizations is positive for all `N ≥ 2`,
+  conjectured in arXiv:2612.00849 (Euclidean, one-loop formula taken as the definition);
+  self-contained, record in `docs/conjectures/torelon_splitting.md`
+- [x] `CenterSubsets/`: the weights of the center subsets of `SU(3)` configurations with staggered
+  quarks are not all positive, against the conjecture of arXiv:1508.03522; counterexamples on
+  the lattices `N_t × 2^d` with even `N_t ≥ 4` and `d ≥ 2` (Euclidean); self-contained, record in `docs/conjectures/center_subsets.md`
+- [x] `Euclidean/WindingSums.lean`: three finite sums over windings for the quark number density of
+  one-dimensional `SU(N_c)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416 for
+  `SU(3)`;
+  self-contained, record in `docs/conjectures/winding_sums.md`
 
 Notes for whoever continues:
 
@@ -3412,7 +3436,7 @@ functions and a bound of every height with probability `3/4`** (`Reduction/{Plan
 (`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`). The same two hypotheses give nearby gauge-invariant projected entangled pair states
 (`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`), and the area law and fermionic projected entangled pair states with fermions of any mass at any coupling
 for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,CompactGroupFermionPhysicalGapPEPS,SpecialUnitaryLightFermions}.lean`,
-`LGT.YangMills.exists_lightFermions_specialUnitary`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
+`LGT.YangMills.exists_lightFermions_specialUnitary`; the area law also on the open square with all links between neighbours, `Examples/OpenSquare{Placed,Filled,LightFermions}.lean`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
 (`Examples/{CompactGroupSignFermions,CompactGroupSignFermionAreaLaw,SpecialUnitaryLightFermionAreaLaw}.lean`, `Models/YangMills/{SignCover,SignIsometry,SignStates,SignEntropy,FluxSymmetry}.lean`,
 `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`); the general parts (`Net/BranchEntropy.lean`, `Reduction/{InvolutionFamily,GroundStateIsometry,GroundStateSectorOn}.lean`, `States/PEPS/SquareClosedLinks.lean`) are to be
 moved to QICLean. **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the
@@ -3423,10 +3447,16 @@ with a parity element the area law on the torus is proved with the second hypoth
 `Models/YangMills/FermionDressing.lean`). The open square and the torus are cases of the theorems for lattices placed in the plane, with one definition of the terms.
 With a parity element the area law for fermions on the torus follows from the gap alone (`Examples/{TorusFermionEnergy,TorusFermionAreaLaw}.lean`,
 `Models/YangMills/FermionTranslation.lean`, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus`);
-left are fermions on the torus for the other groups, and tensor networks for the groups without a parity element.
+**for every compact matrix group, `SU(3)` included, it follows from the gap alone as well** (`Examples/{PlaneEdgeField,PlacedFermionTerms,PlacedFermionGap,PlacedFermionAreaLaw,OpenSquarePlane,TorusEveryGroup}.lean`,
+`Reduction/{EdgeSymmetry,EdgeSymmetryFactors,EdgeSymmetryFamily,EdgeLift,EdgeDressing,PositionSign,PositionParity,PositionParityGap,PositionParityEntropy}.lean`, `Models/YangMills/PositionTerms.lean`, `Gauge/LocalHopping.lean`,
+`LGT.YangMills.exists_fermionEntropy_le_torus_specialUnitary`), by an auxiliary `ℤ₂` field on the edges of the plane; the general statement is for lattices placed in a region of the plane without holes;
+left are the corollary on the open square for odd `N`, one treatment of the auxiliary field instead of two (`SignIsometry` and `EdgeLift`), tensor networks on the torus, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
+they are proved (`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
 At a temperature above zero the mutual information obeys an area law without a gap, on all states of the links and vertices
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
-the gauge-invariant states and tensor networks are next, see `docs/conjectures/thermal_states.md`.
+on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,
+`Models/YangMills/GaugeThermal.lean`, `Examples/{CompactGroupPhysicalThermal,SpecialUnitaryPhysicalThermal}.lean`, `LGT.YangMills.exists_physicalThermalState_specialUnitary`);
+tensor networks for the thermal state are on paper only, see `docs/conjectures/thermal_states.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre

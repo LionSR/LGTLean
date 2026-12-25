@@ -719,6 +719,23 @@ theorem isAdjoint_idleSign (o : κ) (μ₀ : m) (s : E ⊕ V) :
     rw [mul_apply_eq_comp, idleSign_basis, map_smul, idleSign_basis, smul_smul, one_apply_eq_self]
     rcases idleValue_cases o μ₀ s k with h1 | h1 <;> simp [h1]
 
+/-- The signs of the idle factors are bounded on the square-summable functions. -/
+theorem isL2Bounded_idleSign (o : κ) (μ₀ : m) (s : E ⊕ V) :
+    IsL2Bounded (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s) 1 :=
+  isL2Bounded_of_mem_isometrySubmonoid
+    ((isAdjoint_idleSign o μ₀ s).1.mem_isometrySubmonoid (isAdjoint_idleSign o μ₀ s).2)
+
+/-- The sign of an idle factor multiplies every component by its value. -/
+theorem extendL2_idleSign_apply (o : κ) (μ₀ : m) (s : E ⊕ V) (ψ : ConfigL2 (E ⊕ V) (κ × m))
+    (k : E ⊕ V → κ × m) :
+    extendL2 (configBasisL2 (E ⊕ V) (κ × m)) (idleSign b bm o μ₀ s) ψ k =
+      idleValue o μ₀ s k * ψ k := by
+  have h3 : idleSign b bm o μ₀ s =
+      diagonalEnd (configBasisL2 (E ⊕ V) (κ × m)) (idleValue o μ₀ s) :=
+    (configBasisL2 (E ⊕ V) (κ × m)).ext fun k ↦ by rw [idleSign_basis, diagonalEnd_basis]
+  rw [h3, extendL2_diagonalEnd_apply (C := 1) zero_le_one fun k ↦ ?_]
+  rcases idleValue_cases o μ₀ s k with h | h <;> simp [h]
+
 /-- **A vector that is fixed by the signs of the idle factors vanishes unless every idle factor is
 in its idle state.** -/
 theorem eq_zero_of_idleSign {o : κ} {μ₀ : m} {s : E ⊕ V} {Ω : ConfigL2 (E ⊕ V) (κ × m)}

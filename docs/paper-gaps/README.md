@@ -698,6 +698,22 @@ Notes:
   on min-max values of the energy forms, with and without the Gauss law, without a rate.
 - `mih26_continuous_time.tex` (scope restriction, open): the limit of continuous time of the
   transfer matrix is proved for the energies, as max-min values, not for the resolvents.
+- `zgz23_su2k_limit.tex` (scope restriction, open): the claim of arXiv:2304.02527
+  that `SU(2)_k` gauge theories converge to the `SU(2)` Kogut–Susskind model as
+  `k → ∞` names no mode of convergence. Proved on every finite trivalent
+  lattice: every eigenvalue tends to the min–max value of the `SU(2)`
+  Hamiltonian, and nondegenerate ground states converge up to phases. The
+  `SU(2)` Hamiltonian is given by its matrix elements in the spin network basis.
+  The printed Racah formula `eq:Racah` has `j₆` for `j₅` in its last factor.
+- `torelon_one_loop_splitting.tex` (scope restriction, open): arXiv:2612.00849
+  conjectures `Δ_N^(1) > 0` for all `N ≥ 2`. Proved for the one-loop formula of
+  its Lemma `lem:polmatch`; the lemma itself, which identifies the limit of the
+  physical mass difference with the formula, is not formalized.
+- `winding_sums_eigenvalues.tex` (scope restriction, open): arXiv:1307.1416
+  conjectures that three finite sums for the quark number density of
+  one-dimensional `SU(3)` QCD are identical. Proved for every number of flavors
+  with the average in the eigenvalue representation of the source; the Weyl
+  integration formula behind it is not formalized.
 - `bcv21_polyakov_real_action.tex` (scope restriction, open): the large-`N` limit of the lattice
   Polyakov-loop model of arXiv:2111.00474 is proved at zero chemical potential, for the quadratic
   action with nonnegative couplings on a fixed finite set of sites.

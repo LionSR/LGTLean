@@ -86,8 +86,8 @@ theorem vertexSign_eq_zmodSign (ε : Link L → Bool) (x : Fin (L + 1) × Fin (L
   rw [zmodSign_add]
   congr 1 <;> split_ifs <;> cases h : ε e <;> simp [bitSign, zmodSign, bitVector, h]
 
-theorem pathBits_cast {x y x' y' : Fin (L + 1) × Fin (L + 1)} (h : x = x') (h' : y = y')
-    (p : (squareLinks L).Path x y) : pathBits (p.cast h h') = pathBits p := by
+theorem pathBits_cast {V E : Type*} [DecidableEq E] {Λ : Lattice V E} {x y x' y' : V}
+    (h : x = x') (h' : y = y') (p : Λ.Path x y) : pathBits (p.cast h h') = pathBits p := by
   subst h h'
   rfl
 

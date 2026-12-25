@@ -34,7 +34,8 @@ the terms do not act; it is on one side of the cut. The region of `A` consists o
 `A` and the links that begin there, with the Jordan–Wigner order in which `A` comes first.
 
 **What is not proved.** The bound grows as the temperature goes to zero; nothing is said about
-ground states. The Gibbs state of the gauge-invariant functions is not treated here.
+ground states. For the Gibbs state on the gauge-invariant functions see
+`LGTLean/Examples/CompactGroupPhysicalThermal.lean`.
 -/
 
 open Finset ManyBody Matrix MeasureTheory LGT.RepFunctions

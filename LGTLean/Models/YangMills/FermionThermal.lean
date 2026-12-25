@@ -175,6 +175,58 @@ variable (h : IsFermionMatter bm matter τ q) (hU : IsUnitaryLink b f (linkU D) 
 
 include h hU
 
+/-- A term is an operator on every set `S` of sites that contains its sites and, for every vertex of
+`S`, the vertices before it that are not in a set `K` before all vertices of `S`. -/
+theorem fermionCoupling_mem_region_of {r : V ↪ ℕ} {p : P ⊕ E} {S : Finset (E ⊕ V)} {K : Finset V}
+    (hK : ∀ x, .inr x ∈ S → x ∉ K ∧ K ⊆ rankBelow r x ∧ ∀ v ∈ rankBelow r x, v ∉ K → .inr v ∈ S)
+    (hS : fermionSites plaq p ⊆ S) :
+    fermionCoupling b bm Λ matter τ r plaq β t p ∈ (configNet (E ⊕ V) (κ × m)).region S := by
+  let _ := rankOrder r
+  suffices h1 : IsBoundedLocal S (Sum.elim β t p • fermionTerm b bm Λ matter τ r plaq p +
+      star (Sum.elim β t p) • fermionTermAdjoint b bm Λ matter τ r plaq p) from h1.choose_spec.2.2
+  have hloop : ∀ {x : V} (c : Λ.Path x x), (∀ e ∈ c.links, .inl e ∈ S) →
+      IsBoundedLocal S ((𝐒).wilsonLoop c) := fun c hc ↦
+    isBoundedLocal_sum _ fun i _ ↦ isBoundedLocal_wilsonLine hU c hc i i
+  have hhop : ∀ {x y : V} (c : Λ.Path x y), .inr x ∈ S → .inr y ∈ S →
+      (∀ e ∈ c.links, .inl e ∈ S) → IsBoundedLocal S ((𝐒).fermionHopping τ c) :=
+    fun {x y} c hx hy hc ↦ isBoundedLocal_fermionHopping h.mul_self h.isAdjoint_string hU
+      h.unitary r c (hK x hx).1 hx hy hc (hK x hx).2.1 (hK y hy).2.1
+      (hK x hx).2.2 (hK y hy).2.2
+  refine IsBoundedLocal.add (.smul ?_ _) (.smul ?_ _)
+  · rcases p with p | e
+    · exact hloop _ fun e he ↦ hS (Finset.mem_map_of_mem _ he)
+    · refine hhop (.forward e (.nil _)) (hS (by simp [fermionSites, hopSites]))
+        (hS (by simp [fermionSites, hopSites])) fun e' he' ↦ hS ?_
+      obtain rfl : e' = e := by simpa [Lattice.Path.links] using he'
+      simp [fermionSites, hopSites]
+  · rcases p with p | e
+    · exact hloop _ fun e he ↦ hS (Finset.mem_map_of_mem _
+        (by rwa [Lattice.Path.links_reverse] at he))
+    · refine hhop (.backward e (.nil _)) (hS (by simp [fermionSites, hopSites]))
+        (hS (by simp [fermionSites, hopSites])) fun e' he' ↦ hS ?_
+      obtain rfl : e' = e := by simpa [Lattice.Path.links] using he'
+      simp [fermionSites, hopSites]
+
+/-- **The terms on one side of the cut are operators on this side**, in an order in which the
+vertices of `A` come first, for every set `S` of sites with the vertices `A`. -/
+theorem fermionCoupling_mem_region' {r : V ↪ ℕ} {A : Finset V}
+    (hA : ∀ v ∈ A, ∀ w ∉ A, r v < r w) {S : Finset (E ⊕ V)} (hSA : ∀ v, .inr v ∈ S ↔ v ∈ A)
+    (p : P ⊕ E) :
+    (fermionSites plaq p ⊆ S → fermionCoupling b bm Λ matter τ r plaq β t p ∈
+        (configNet (E ⊕ V) (κ × m)).region S) ∧
+    (fermionSites plaq p ⊆ Sᶜ → fermionCoupling b bm Λ matter τ r plaq β t p ∈
+        (configNet (E ⊕ V) (κ × m)).region Sᶜ) := by
+  constructor
+  · refine h.fermionCoupling_mem_region_of hU (K := ∅) fun x hx ↦
+      ⟨Finset.notMem_empty x, Finset.empty_subset _, fun v hv _ ↦ ?_⟩
+    rw [hSA] at hx ⊢
+    by_contra hvA
+    exact (hA x hx v hvA).not_gt (Finset.mem_filter.1 hv).2
+  · refine h.fermionCoupling_mem_region_of hU (K := A) fun x hx ↦ ?_
+    rw [Finset.mem_compl, hSA] at hx
+    refine ⟨hx, fun v hv ↦ Finset.mem_filter.2 ⟨Finset.mem_univ v, hA v hv x hx⟩, fun v _ hvA ↦ ?_⟩
+    rwa [Finset.mem_compl, hSA]
+
 /-- **The terms on one side of the cut are operators on this side**, in an order in which the
 vertices of `A` come first: the terms on the vertices of `A` and the links that begin there, and
 those on the vertices of the complement and the links that begin there. -/
@@ -185,47 +237,8 @@ theorem fermionCoupling_mem_region {r : V ↪ ℕ} {A : Finset V}
         (configNet (E ⊕ V) (κ × m)).region (regionSites Λ A)) ∧
     (fermionSites plaq p ⊆ (regionSites Λ A)ᶜ →
       fermionCoupling b bm Λ matter τ r plaq β t p ∈
-        (configNet (E ⊕ V) (κ × m)).region (regionSites Λ A)ᶜ) := by
-  -- both parts at once
-  have key : ∀ (S : Finset (E ⊕ V)) (K : Finset V), (∀ x, .inr x ∈ S → x ∉ K ∧
-      K ⊆ rankBelow r x ∧ ∀ v ∈ rankBelow r x, v ∉ K → .inr v ∈ S) →
-      fermionSites plaq p ⊆ S → fermionCoupling b bm Λ matter τ r plaq β t p ∈
-        (configNet (E ⊕ V) (κ × m)).region S := by
-    intro S K hK hS
-    let _ := rankOrder r
-    suffices h1 : IsBoundedLocal S (Sum.elim β t p • fermionTerm b bm Λ matter τ r plaq p +
-        star (Sum.elim β t p) • fermionTermAdjoint b bm Λ matter τ r plaq p) from h1.choose_spec.2.2
-    have hloop : ∀ {x : V} (c : Λ.Path x x), (∀ e ∈ c.links, .inl e ∈ S) →
-        IsBoundedLocal S ((𝐒).wilsonLoop c) := fun c hc ↦
-      isBoundedLocal_sum _ fun i _ ↦ isBoundedLocal_wilsonLine hU c hc i i
-    have hhop : ∀ {x y : V} (c : Λ.Path x y), .inr x ∈ S → .inr y ∈ S →
-        (∀ e ∈ c.links, .inl e ∈ S) → IsBoundedLocal S ((𝐒).fermionHopping τ c) :=
-      fun {x y} c hx hy hc ↦ isBoundedLocal_fermionHopping h.mul_self h.isAdjoint_string hU
-        h.unitary r c (hK x hx).1 hx hy hc (hK x hx).2.1 (hK y hy).2.1
-        (hK x hx).2.2 (hK y hy).2.2
-    refine IsBoundedLocal.add (.smul ?_ _) (.smul ?_ _)
-    · rcases p with p | e
-      · exact hloop _ fun e he ↦ hS (Finset.mem_map_of_mem _ he)
-      · refine hhop (.forward e (.nil _)) (hS (by simp [fermionSites, hopSites]))
-          (hS (by simp [fermionSites, hopSites])) fun e' he' ↦ hS ?_
-        obtain rfl : e' = e := by simpa [Lattice.Path.links] using he'
-        simp [fermionSites, hopSites]
-    · rcases p with p | e
-      · exact hloop _ fun e he ↦ hS (Finset.mem_map_of_mem _
-          (by rwa [Lattice.Path.links_reverse] at he))
-      · refine hhop (.backward e (.nil _)) (hS (by simp [fermionSites, hopSites]))
-          (hS (by simp [fermionSites, hopSites])) fun e' he' ↦ hS ?_
-        obtain rfl : e' = e := by simpa [Lattice.Path.links] using he'
-        simp [fermionSites, hopSites]
-  constructor
-  · refine key _ ∅ fun x hx ↦ ⟨Finset.notMem_empty x, Finset.empty_subset _, fun v hv _ ↦ ?_⟩
-    rw [inr_mem_regionSites] at hx ⊢
-    by_contra hvA
-    exact (hA x hx v hvA).not_gt (Finset.mem_filter.1 hv).2
-  · refine key _ A fun x hx ↦ ?_
-    rw [Finset.mem_compl, inr_mem_regionSites] at hx
-    refine ⟨hx, fun v hv ↦ Finset.mem_filter.2 ⟨Finset.mem_univ v, hA v hv x hx⟩, fun v _ hvA ↦ ?_⟩
-    rwa [Finset.mem_compl, inr_mem_regionSites]
+        (configNet (E ⊕ V) (κ × m)).region (regionSites Λ A)ᶜ) :=
+  h.fermionCoupling_mem_region' hU hA (fun _ ↦ inr_mem_regionSites) p
 
 /-- The norm of a term. -/
 theorem norm_fermionCoupling_le' (r : V ↪ ℕ) {B : ℝ} (hβ : ∀ p, ‖β p‖ ≤ B) (ht : ∀ e, ‖t e‖ ≤ B)
@@ -243,6 +256,41 @@ variable (b bm Λ matter τ) in
 /-- The eigenvectors in the order in which the vertices of `A` come first. -/
 def reorderedFamily (r : V ↪ ℕ) (A : Finset V) (ψ : η → ConfigL2 (E ⊕ V) (κ × m)) (k : η) :
     ConfigL2 (E ⊕ V) (κ × m) := reorderL2 b bm Λ matter τ r (firstRank r A) (ψ k)
+
+/-- The eigenvectors in the new order are a Gibbs state of the Hamiltonian in the new order. -/
+theorem isThermalFamily_reorder (r : V ↪ ℕ) (A : Finset V)
+    (hψ : IsThermalFamily (fun k ↦ ∑ s, u s (k s))
+      (∑ p, fermionCoupling b bm Λ matter τ r plaq β t p) β₀ ψ lam w z) :
+    IsThermalFamily (fun k ↦ ∑ s, u s (k s))
+      (∑ p, fermionCoupling b bm Λ matter τ (firstRank r A) plaq β t p) β₀
+      (reorderedFamily b bm Λ matter τ r A ψ) lam w z := by
+  classical
+  set r' := firstRank r A with hr'
+  set R := reorderL2 b bm Λ matter τ r r' with hR
+  have hRi : ∀ x y, ⟪R x, R y⟫_ℂ = ⟪x, y⟫_ℂ :=
+    reorderL2_isometry h.string_apply h.mul_self h.isAdjoint_string r r'
+  have hRx : ∀ x k, R x k = orderValue q r r' k * x k :=
+    reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string r r'
+  exact
+    { orthonormal := by
+        have h2 := hψ.orthonormal
+        rw [orthonormal_iff_ite] at h2 ⊢
+        intro i j
+        exact (hRi _ _).trans (h2 i j)
+      eigen := fun k x ↦ by
+        have h2 : (∑ p, fermionCoupling b bm Λ matter τ r' plaq β t p) * R =
+            R * ∑ p, fermionCoupling b bm Λ matter τ r plaq β t p := by
+          rw [Finset.sum_mul, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun p _ ↦ h.fermionCoupling_reorderL2 hU r r' p
+        have h3 := DFunLike.congr_fun h2 (ψ k)
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at h3
+        change _ * R (ψ k) x + (∑ p, fermionCoupling b bm Λ matter τ r' plaq β t p) (R (ψ k)) x =
+          _ * R (ψ k) x
+        rw [h3, hRx, hRx]
+        linear_combination orderValue q r r' x * hψ.eigen k x
+      pos := hψ.pos
+      weight_eq := hψ.weight_eq
+      hasSum := hψ.hasSum }
 
 open Classical in
 /-- The plaquettes and hopping terms that act on sites of the region of `A` and on others. -/
@@ -273,28 +321,7 @@ theorem thermal_siteEntropy_add_le (r : V ↪ ℕ)
     reorderL2_reorderL2 h.string_apply h.mul_self h.isAdjoint_string r r'
   have hRi : ∀ x y, ⟪R x, R y⟫_ℂ = ⟪x, y⟫_ℂ :=
     reorderL2_isometry h.string_apply h.mul_self h.isAdjoint_string r r'
-  have hRx : ∀ x k, R x k = orderValue q r r' k * x k :=
-    reorderL2_apply h.string_apply h.mul_self h.isAdjoint_string r r'
-  -- the family in the new order
-  have h1 : IsThermalFamily (fun k ↦ ∑ s, u s (k s))
-      (∑ p, fermionCoupling b bm Λ matter τ r' plaq β t p) β₀ (fun k ↦ R (ψ k)) lam w z :=
-    { orthonormal := by
-        have h2 := hψ.orthonormal
-        rw [orthonormal_iff_ite] at h2 ⊢
-        intro i j
-        rw [hRi, h2]
-      eigen := fun k x ↦ by
-        have h2 : (∑ p, fermionCoupling b bm Λ matter τ r' plaq β t p) * R =
-            R * ∑ p, fermionCoupling b bm Λ matter τ r plaq β t p := by
-          rw [Finset.sum_mul, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun p _ ↦ h.fermionCoupling_reorderL2 hU r r' p
-        have h3 := DFunLike.congr_fun h2 (ψ k)
-        rw [mul_apply_eq_comp, mul_apply_eq_comp] at h3
-        rw [h3, hRx, hRx]
-        linear_combination orderValue q r r' x * hψ.eigen k x
-      pos := hψ.pos
-      weight_eq := hψ.weight_eq
-      hasSum := hψ.hasSum }
+  have h1 := h.isThermalFamily_reorder hU r A hψ
   have h2 := h1.siteEntropy_add_le (fun x ↦ by
       have h3 := hψ1 (R x)
       have h4 : ‖R x‖ ^ 2 = ‖x‖ ^ 2 := by
@@ -303,7 +330,8 @@ theorem thermal_siteEntropy_add_le (r : V ↪ ℕ)
         exact_mod_cast h5
       rw [h4] at h3
       refine h3.congr_fun fun k ↦ ?_
-      rw [← hRi (ψ k), hR2]) hu (fun p ↦ h.isSelfAdjoint hU r' p) hβ₀ (regionSites Λ A)
+      rw [← hRi (ψ k), hR2]
+      rfl) hu (fun p ↦ h.isSelfAdjoint hU r' p) hβ₀ (regionSites Λ A)
     (C := crossingTerms plaq A) fun p hp ↦ by
       have h3 := h.fermionCoupling_mem_region (β := β) (t := t) (plaq := plaq) hU
         (firstRank_lt r A) p
