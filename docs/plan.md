@@ -3367,8 +3367,13 @@ gauge-invariant states only, the sub-volume law from a gap on the vectors invari
 functions and a bound of every height with probability `3/4`** (`Reduction/{PlanarSymmetry,GroundStateBoxOn,CoarseHeight}.lean`, `Net/InvariantFilter/`,
 `States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`); the instance is a compact matrix group with commuting matter at any coupling
 (`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`). The same two hypotheses give nearby gauge-invariant projected entangled pair states
-(`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`); left is the second
-hypothesis on a torus, from the translations and the uniqueness of the ground state.
+(`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`), and the area law and fermionic projected entangled pair states with fermions of any mass at any coupling
+for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,CompactGroupFermionPhysicalGapPEPS,SpecialUnitaryLightFermions}.lean`,
+`LGT.YangMills.exists_lightFermions_specialUnitary`). **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the
+ground state, and the area law for rectangles follows by folding the torus into the plane (`Examples/{TorusMatterAreaLaw,MatterLatticePlanar}.lean`,
+`Models/YangMills/{MatterLattice,MatterLatticeMeanEnergy}.lean`, `Gauge/Lattices/{TorusFolding,TorusFoldingPlane}.lean`,
+`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`); also for couplings with a period (`Examples/TorusUnitCell.lean`); left are fermions on the torus, `SU(N)` with `N` odd and light fermions, and one
+definition of the terms for the open square and general lattices in place of two.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre

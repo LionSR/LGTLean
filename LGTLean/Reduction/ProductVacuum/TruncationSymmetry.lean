@@ -11,10 +11,10 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 
 Let `W = ⊗_e w_e` be a product of one-site matrices that fix the vacuum, preserve the energies of
 the sites and the exchange factor of the excitations, for fermions the parities, and commute with
-every term of the perturbation. Then `W` fixes the dressing `T(c)`, every coefficient `T⁽ⁿ⁾`, and the
-function of every polymer, because it does not change the set of excited sites and the cover of a
-polymer depends on this set only. So **the truncation of the dressed vacuum
-to clusters of order at most `M` is invariant as well**
+every term of the perturbation. Then `W` fixes the dressing `T(c)`, every coefficient `T⁽ⁿ⁾`, and
+the function of every polymer, because it does not change the set of excited sites and the cover of
+a polymer depends on this set only. So **the truncation of the dressed vacuum to clusters of order
+at most `M` is invariant as well**
 (`LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`), and no projection onto the
 invariant vectors is needed.
 

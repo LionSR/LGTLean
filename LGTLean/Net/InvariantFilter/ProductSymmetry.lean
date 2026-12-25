@@ -40,7 +40,8 @@ def ofProducts (𝒰 : W → Set (∀ e, Matrix (X e) (X e) ℂ)) (S : W → Fin
     (hu : ∀ w, ∀ m ∈ 𝒰 w, ∀ e, (m e)ᴴ * m e = 1)
     (hstar : ∀ w, ∀ m ∈ 𝒰 w, (fun e ↦ (m e)ᴴ) ∈ 𝒰 w)
     (hone : ∀ w, ∀ m ∈ 𝒰 w, ∀ e ∉ S w, m e = 1)
-    (hcomm : ∀ w w', w ≠ w' → ∀ m ∈ 𝒰 w, ∀ m' ∈ 𝒰 w', ∀ e, Commute (m e) (m' e)) :
+    (hcomm : ∀ w w', w ≠ w' → ∀ m ∈ 𝒰 w, ∀ m' ∈ 𝒰 w',
+      Commute (piKronecker m) (piKronecker m')) :
     LocalSymmetry X W where
   carrier w := piKronecker '' 𝒰 w
   region := S
@@ -72,11 +73,7 @@ def ofProducts (𝒰 : W → Set (∀ e, Matrix (X e) (X e) ℂ)) (S : W → Fin
       simp only [h1, piKronecker_one]
   commute := by
     rintro w w' hw _ ⟨m, hm, rfl⟩ _ ⟨m', hm', rfl⟩
-    change piKronecker m * piKronecker m' = piKronecker m' * piKronecker m
-    rw [piKronecker_mul, piKronecker_mul]
-    congr 1
-    funext e
-    exact (hcomm w w' hw m hm m' hm' e).eq
+    exact hcomm w w' hw m hm m' hm'
 
 /-- Commutation of matrices is preserved by a change of the index set. -/
 theorem _root_.Matrix.commute_reindex_iff {m n : Type*} [Fintype m] [Fintype n] (e : m ≃ n)

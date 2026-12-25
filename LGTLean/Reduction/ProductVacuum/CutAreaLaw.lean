@@ -233,18 +233,6 @@ section Product
 variable {σ : ExchangeFactor o} {σA : ExchangeFactor fun e : {e // e ∈ A} ↦ o e}
   {σB : ExchangeFactor fun e : {e // e ∉ A} ↦ o e}
 
-omit [∀ e, Fintype (X e)] [DecidableEq E] [Fintype E] in
-/-- The vacuum on the left has the factor one. -/
-theorem _root_.LGT.ProductVacuum.ExchangeFactor.factor_vacuum_left (σ : ExchangeFactor o)
-    (y : Config X) : σ.factor o y = 1 := by
-  classical
-  have hl : ∀ z, Apart o o z := fun z e ↦ Or.inl rfl
-  have h1 := σ.cocycle o o y (hl o) (hl y) (hl y)
-  have h2 : join o o y = y := by rw [join_comm o (hl y), join_vacuum]
-  rw [h2, join_vacuum, σ.factor_vacuum, one_mul] at h1
-  have h3 : σ.factor o y ≠ 0 := norm_ne_zero_iff.1 (by rw [σ.norm_factor]; exact one_ne_zero)
-  exact (mul_eq_right₀ h3).1 h1
-
 /-- Creation by the vacuum is the identity. -/
 theorem creation_ket_vacuum (σ : ExchangeFactor o) : creation σ (WithLp.ofLp (ket o)) = 1 := by
   refine ext_ket fun y ↦ ?_

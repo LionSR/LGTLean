@@ -43,16 +43,6 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
 /-! ### Central configurations -/
 
 omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
-/-- The creation of the vacuum configuration has the factor one. -/
-theorem ExchangeFactor.factor_vacuum_left (σ : ExchangeFactor o) (y : Config X) :
-    σ.factor o y = 1 := by
-  have h1 := σ.cocycle o o y (fun _ ↦ .inl rfl) (fun _ ↦ .inl rfl) fun _ ↦ .inl rfl
-  have h2 : join o o y = y := funext fun e ↦ by simp [join]
-  rw [h2, σ.factor_vacuum, one_mul, join_vacuum] at h1
-  have h3 : σ.factor o y ≠ 0 := fun h0 ↦ by simpa [h0] using σ.norm_factor o y
-  exact mul_left_cancel₀ h3 (h1.trans (mul_one _).symm)
-
-omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
 theorem ExchangeFactor.isCentral_vacuum (σ : ExchangeFactor o) : σ.IsCentral o := fun y _ ↦ by
   rw [σ.factor_vacuum_left, σ.factor_vacuum]
 

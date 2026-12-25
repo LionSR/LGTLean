@@ -42,7 +42,8 @@ on the group and the matter only.
 
 **What is not proved.** The state of the network is gauge invariant; the individual tensors are not
 shown to transform covariantly. The condition is one of strong coupling and heavy fermions at a
-fixed lattice spacing, sufficient and not sharp. Nothing is said about light fermions, smaller `g` or a continuum limit.
+fixed lattice spacing, sufficient and not sharp. Nothing is said about light fermions, smaller `g`
+or a continuum limit.
 -/
 
 open Finset ManyBody Matrix MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum

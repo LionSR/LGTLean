@@ -51,6 +51,66 @@ namespace MatterSites
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
 
+/-- **Gauge-invariant projected entangled pair states for gauge-invariant close terms, from a gap on
+the gauge-invariant states.** This is
+`LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap` for any terms that are gauge
+invariant and close (`LGT.YangMills.MatterSites.IsGaugeCloseTerms`), with a height of the states of
+a link that does not depend on the bounds. -/
+theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_closeTerms_of_physical_gap [Finite m]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {ι : Type*} [Fintype ι] [DecidableEq ι] {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m) :
+    ∃ C : ℝ, 0 < C ∧ IsUnitaryLink b (fun k ↦ casimirHeight C (ev k)) (linkU D) (linkUrev D) ∧
+      ∀ (N' k d R : ℕ), 2 ≤ d → 2 ≤ R →
+      ∀ {a₀ a₁ B M₁ Δ : ℝ}, 0 < a₀ → a₀ ≤ a₁ → 0 ≤ B → 0 < Δ → ∀ ε : ℝ,
+      ∃ (K h₀ : ℕ) (A w : ℝ), 0 < A ∧ 0 < w ∧ ∀ {L : ℕ}
+      {matter : Vertex L → Matter D (Module.End ℂ Mm)} {a : Link L → ℝ} {β : Corner L → ℂ}
+      {t : Link L → ℂ} {M : Vertex L → m → ℝ} {S : Corner L ⊕ Link L → Finset (Link L ⊕ Vertex L)}
+      {X X' : Corner L ⊕ Link L → Module.End ℂ ((Link L ⊕ Vertex L → κ × m) →₀ ℂ)}
+      {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × m)} {E₀ : ℝ},
+      1 ≤ L → IsBoundedMatter bm matter a β t M a₀ a₁ B M₁ →
+      IsGaugeCloseTerms b bm matter o μ₀ (fun k ↦ casimirHeight C (ev k)) S X X' (Fintype.card n)
+        N' k d R →
+      IsGappedGroundStateOn (physicalSubspace b bm (squareLinks L) matter o μ₀)
+        (physicalEnergy ev a M) (∑ p, couplingTerm X X' β t p) Ω E₀ Δ →
+      (∀ e : Link L, ‖cut {k : Link L ⊕ Vertex L → κ × m | ε < ev (k (.inl e)).1} Ω‖ ^ 2 ≤ 1 / 4) →
+      ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} →
+          ↥(states (fun x : κ × m ↦ casimirHeight C (ev x.1))
+            ((K + 1) * uniformHeight (L + 1 + h₀) + K))) ↪
+          Fin (Fintype.card (states (fun x : κ × m ↦ casimirHeight C (ev x.1))
+            ((K + 1) * uniformHeight (L + 1 + h₀) + K)) ^ 3),
+        HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
+  classical
+  have _ := Fintype.ofFinite m
+  have _ : Nonempty m := ⟨μ₀⟩
+  obtain ⟨C, hC, hf, H₁⟩ := hb.exists_planar_of_physical_gap hT hTh bm μ₀
+  refine ⟨C, hC, hf, fun N' k d' R hd hR {a₀ a₁ B M₁ Δ} ha₀ ha₁ hB hΔ ε ↦ ?_⟩
+  obtain ⟨𝔅, m₀, hR', H₁⟩ := H₁ N' k d' R hd hR (M₁ := M₁) ha₀ ha₁ hB ε
+  obtain ⟨K₀, d, hKs⟩ := hb.exists_card_states_fst_le (m := m) hT hC
+  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS_of_height_le 𝔅 (by omega) (max B M₁)
+    (2 * max N' 1) hΔ m₀ 3 K₀ d
+  set K₁ : ℝ := K₀ * Real.exp (d * K) with hK₁
+  set W : ℝ := max K₁ 1 * (Real.exp 1 * (1 + h₀)) ^ (d * (K + 1)) with hW
+  have hW0 : 0 < W := by positivity
+  refine ⟨K, h₀, W ^ 6 * A, 6 * (d * (K + 1) : ℕ) + w, by positivity, by positivity, ?_⟩
+  intro L matter a β t M S X X' Ω E₀ hL h hX hΩ hε j
+  obtain ⟨hP, hprod, hU, hΩ', h0⟩ := H₁ h hX hΩ hε
+  have hinv : ∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω := hΩ.mem.1
+  have hidle : ∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0 := hΩ.mem.2
+  have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le hP hprod hKs hU hΩ'
+    h0 (IsIdle o μ₀) (isIdle_of_ne_zero hidle) j
+  refine hasGaussPEPS_of_nearby hb hT h.unitary hL hA.le
+    (card_le_of_card_states_le (by omega) ((hKs _).trans (le_of_eq ?_))) hΩ.norm_eq_one hinv hidle
+    hnear
+  rw [hK₁, mul_assoc, ← Real.exp_add]
+  congr 2
+  push_cast
+  ring
+
 /-- **Gauge-invariant projected entangled pair states for a compact gauge group with matter, from a
 gap on the gauge-invariant states.** Let `b` be an eigenbasis of the electric energy of a link of a
 compact matrix group. For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`, every gap `Δ > 0` and every `ε` there
@@ -90,31 +150,11 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap [Fi
           Fin (Fintype.card (states (fun x : κ × m ↦ casimirHeight C (ev x.1))
             ((K + 1) * uniformHeight (L + 1 + h₀) + K)) ^ 3),
         HasGaussPEPS b bm matter o μ₀ j A w (3 / (2 * (L + 1 : ℕ))) Ω := by
-  classical
-  have _ := Fintype.ofFinite m
-  have _ : Nonempty m := ⟨μ₀⟩
-  obtain ⟨C, hC, H₁⟩ := hb.exists_planar_of_physical_gap hT hTh bm μ₀
-  obtain ⟨𝔅, m₀, hR, H₁⟩ := H₁ (M₁ := M₁) ha₀ ha₁ hB ε
-  obtain ⟨K₀, d, hKs⟩ := hb.exists_card_states_fst_le (m := m) hT hC
-  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := exists_hasNearbySitePEPS_of_height_le 𝔅 (by omega) (max B M₁)
-    (2 * max (termProducts (Fintype.card n)) 1) hΔ m₀ 3 K₀ d
-  set K₁ : ℝ := K₀ * Real.exp (d * K) with hK₁
-  set W : ℝ := max K₁ 1 * (Real.exp 1 * (1 + h₀)) ^ (d * (K + 1)) with hW
-  have hW0 : 0 < W := by positivity
-  refine ⟨C, K, h₀, W ^ 6 * A, 6 * (d * (K + 1) : ℕ) + w, hC, by positivity, by positivity, ?_⟩
-  intro L matter a β t M Ω E₀ hL h hΩ hε j
-  obtain ⟨hP, hprod, hU, hΩ', h0⟩ := H₁ h hΩ hε
-  have hinv : ∀ g, gaugeL2 b bm (squareLinks L) matter g Ω = Ω := hΩ.mem.1
-  have hidle : ∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0 := hΩ.mem.2
-  have hnear := H (L := L + 1) (vtx := siteVertex) (by omega) card_siteVertex_le hP hprod hKs hU hΩ'
-    h0 (IsIdle o μ₀) (isIdle_of_ne_zero hidle) j
-  refine hasGaussPEPS_of_nearby hb hT h.unitary hL hA.le
-    (card_le_of_card_states_le (by omega) ((hKs _).trans (le_of_eq ?_))) hΩ.norm_eq_one hinv hidle
-    hnear
-  rw [hK₁, mul_assoc, ← Real.exp_add]
-  congr 2
-  push_cast
-  ring
+  obtain ⟨C, hC, hf, H⟩ := hb.exists_hasGaussPEPS_closeTerms_of_physical_gap hT hTh bm μ₀
+  obtain ⟨K, h₀, A, w, hA, hw, H⟩ := H (termProducts (Fintype.card n)) 4 4 2 (by norm_num) le_rfl
+    (M₁ := M₁) ha₀ ha₁ hB hΔ ε
+  exact ⟨C, K, h₀, A, w, hC, hA, hw, fun hL h hΩ hε ↦
+    H hL h (isGaugeCloseTerms_termEnd h.unitary hf o μ₀) hΩ hε⟩
 
 end MatterSites
 

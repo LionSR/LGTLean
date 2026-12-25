@@ -194,6 +194,8 @@ and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` 
 
 ### Tensor networks for the fermionic state
 
+**Fermions of any mass at any coupling**, from a gap on the gauge-invariant states and a bound of the electric energy of every link: `physical_gap.md`, section "Fermions".
+
 **Status: proved in Lean**, for the same Hamiltonians and under the same condition `43264 e N B < Δ₀` as the area law, without a hypothesis on the gap
 (`LGT.YangMills.IsLinkBasis.exists_groundState_hasFermionicPEPS`; for `SU(N)` with `N` even, for `U(N)`, and for masses of either sign
 `LGT.YangMills.exists_hasFermionicPEPS_specialUnitary`, `exists_hasFermionicPEPS_unitary`).

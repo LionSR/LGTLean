@@ -236,6 +236,17 @@ theorem mem_physicalSubspace_iff (o : κ) (μ₀ : m) {ψ : ConfigL2 (E ⊕ V) (
       dsimp only at h1
       exact eq_zero_of_idleSign h1 hk
 
+omit hl hr hM in
+/-- The members of the family are products of operators on the sites. -/
+theorem isSiteProduct_of_mem_symmetryFamily (o : κ) (μ₀ : m) :
+    ∀ w, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ w, IsSiteProduct (b.tensorProduct bm) a.1 a.2 := by
+  rintro (v | s) a ha
+  · obtain ⟨g, rfl⟩ := ha
+    exact isSiteProduct_gauge _
+  · obtain rfl := ha
+    have h1 := IsSiteProduct.siteAction (B := b.tensorProduct bm) s (idleFactor b bm o μ₀ s)
+    rcases s with e | v <;> exact h1
+
 /-- **The gauge transformations and the signs of the idle factors are a family of products of
 unitary operators**, if they commute with the terms and if the energies and the height are functions
 of the electric energy. -/
@@ -252,13 +263,7 @@ theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T :
     (hn : ∀ s, (Finset.univ.filter fun w ↦ s ∈ symmetrySites Λ w).card ≤ 𝔅.n) :
     IsUnitaryProductFamily (b.tensorProduct bm) 𝔅 pos Tm f u
       (symmetryFamily b bm Λ matter o μ₀) (symmetrySites Λ) where
-  product := by
-    rintro (v | s) a ha
-    · obtain ⟨g, rfl⟩ := ha
-      exact isSiteProduct_gauge _
-    · obtain rfl := ha
-      have h1 := IsSiteProduct.siteAction (B := b.tensorProduct bm) s (idleFactor b bm o μ₀ s)
-      rcases s with e | v <;> exact h1
+  product := isSiteProduct_of_mem_symmetryFamily o μ₀
   adjoint := by
     rintro (v | s) a ha
     · obtain ⟨g, rfl⟩ := ha
@@ -346,7 +351,10 @@ theorem isUnitaryProductFamily {ι P : Type*} [Fintype ι] [DecidableEq ι] {T :
         exact commute_idleFactor_gaugeFactor o μ₀ t g
       · rw [Pi.mulSingle_eq_of_ne ht]
         exact Commute.one_left _
-    rintro (v | s) (v' | s') hw a ha a' ha' t
+    intro w w' hw a ha a' ha'
+    refine (isSiteProduct_of_mem_symmetryFamily o μ₀ w a ha).commute
+      (isSiteProduct_of_mem_symmetryFamily o μ₀ w' a' ha') fun t ↦ ?_
+    rcases w with v | s <;> rcases w' with v' | s'
     · obtain ⟨g, rfl⟩ := ha
       obtain ⟨g', rfl⟩ := ha'
       have h2 := (Pi.mulSingle_commute (f := fun _ : V ↦ G) (fun h0 ↦ hw (by rw [h0]) : v ≠ v')

@@ -18,6 +18,8 @@ import LGTLean.Examples.CompactGroupFermionAreaLaw
 import LGTLean.Examples.CompactGroupFermionExpansion
 import LGTLean.Examples.CompactGroupFermionExpansionPEPS
 import LGTLean.Examples.CompactGroupFermionPEPS
+import LGTLean.Examples.CompactGroupFermionPhysicalGap
+import LGTLean.Examples.CompactGroupFermionPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
@@ -95,6 +97,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ClosedForm
 import LGTLean.Examples.OneLink.Defs
@@ -204,6 +207,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpecialUnitaryFermions
+import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
@@ -231,6 +235,8 @@ import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
+import LGTLean.Examples.TorusMatterAreaLaw
+import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
@@ -270,6 +276,7 @@ import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FlowDecomposition
+import LGTLean.Gauge.FluxCondition
 import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxCutoff
 import LGTLean.Gauge.FluxTruncation
@@ -323,6 +330,8 @@ import LGTLean.Gauge.Lattices.SquareTorusString
 import LGTLean.Gauge.Lattices.SquareTorusSymmetry
 import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
+import LGTLean.Gauge.Lattices.TorusFolding
+import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusSublattices
 import LGTLean.Gauge.Leafless
 import LGTLean.Gauge.Link
@@ -688,6 +697,8 @@ import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.MatterLattice
+import LGTLean.Models.YangMills.MatterLatticeMeanEnergy
 import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.MatterSitesGauss
 import LGTLean.Models.YangMills.MatterSitesSymmetry
@@ -709,6 +720,8 @@ import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.Screening
+import LGTLean.Models.YangMills.SignCover
+import LGTLean.Models.YangMills.SignIsometry
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
@@ -748,6 +761,7 @@ import LGTLean.Net.BasisL2
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
@@ -1116,6 +1130,7 @@ import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.SiteContraction
 import LGTLean.Net.SiteGeneration
 import LGTLean.Net.SiteProducts
+import LGTLean.Net.SiteRelabelling
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
@@ -1338,6 +1353,8 @@ import LGTLean.Realization.SU2TorusCharge
 import LGTLean.Realization.SU2Unitarity
 import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.ScalarMatter
+import LGTLean.Realization.SignExtension
+import LGTLean.Realization.SignExtensionLink
 import LGTLean.Realization.SmallCouplingLoops
 import LGTLean.Realization.SpecialLinearCasimir
 import LGTLean.Realization.SpecialOrthogonalGap
@@ -1506,6 +1523,8 @@ import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
+import LGTLean.Reduction.GroundStateInvariance
+import LGTLean.Reduction.GroundStateIsometry
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
@@ -1530,6 +1549,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ProductGroundGap
+import LGTLean.Reduction.ProductState
 import LGTLean.Reduction.ProductSymmetry
 import LGTLean.Reduction.ProductVacuum.Analytic
 import LGTLean.Reduction.ProductVacuum.BlockNorm
@@ -1750,6 +1770,7 @@ import LGTLean.States.PEPS.SiteDimensions.SharpComparison
 import LGTLean.States.PEPS.SiteDimensions.SharpLowerPrevector
 import LGTLean.States.PEPS.SiteDimensions.SharpUpper
 import LGTLean.States.PEPS.SiteDimensions.StatusMoments
+import LGTLean.States.PEPS.SquareClosedLinks
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.StrongCouplingPEPS
