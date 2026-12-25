@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.YangMills.ClassicalStrongCoupling
+import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Net.SchriefferWolff.SimpleLevels
