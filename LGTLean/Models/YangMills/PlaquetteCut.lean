@@ -15,8 +15,8 @@ representation of dimension `N` of a compact group, between finitely many states
 `A` be a set of links. In the norm `Σ_I ‖P_I f‖_1` of the functions of the configurations, with the
 trace norm across the cut along `A` and `P_I f` the part with the set `I` of excited links, this
 operator has norm at most `8 N² |β|`
-(`LGT.YangMills.IsLinkBasis.excNorm_cut_cutoffInteraction_le`). **The number of states of a link does
-not enter.**
+(`LGT.YangMills.IsLinkBasis.excNorm_cut_cutoffInteraction_le`). **The number of states of a link
+does not enter.**
 
 *Proof.* The trace of the product of the four link matrices is the sum over four indices of products
 of matrix elements, one for each link. The matrix elements `C_{ij}` of a link satisfy
@@ -74,9 +74,9 @@ theorem sum_norm_sq_path_le {C₀ C₁ C₂ : n → n → 𝓗 →L[ℂ] 𝓗} {
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   ring
 
-/-- **Four matrices along a cycle, of which one is trivial.** If one of the four matrices has all its
-entries equal to `1`, the sum over the four indices of the squares of the norms is bounded by the
-product of the column bounds, `N` for the trivial one. -/
+/-- **Four matrices along a cycle, of which one is trivial.** If one of the four matrices has all
+its entries equal to `1`, the sum over the four indices of the squares of the norms is bounded by
+the product of the column bounds, `N` for the trivial one. -/
 theorem sum_norm_sq_cycle_le {C : Fin 4 → n → n → 𝓗 →L[ℂ] 𝓗} {c : Fin 4 → ℝ}
     (h : ∀ a, HasColumnBound (C a) (c a))
     (hcomm : ∀ a b, a ≠ b → ∀ i j i' j', Commute (C a i j) (C b i' j')) {a : Fin 4}
@@ -167,6 +167,12 @@ theorem norm_compressMatrix_mulVec_le {A B : Type*} [Fintype A] (j : A ↪ B)
     ← Finset.sum_map Finset.univ j fun k ↦ ‖O (finiteL2 j g) k‖ ^ 2]
   exact (FluxTail.summable_norm_sq _).sum_le_tsum _ fun _ _ ↦ sq_nonneg _
 
+theorem compressMatrix_add_smul {A B : Type*} (j : A ↪ B) (z w : ℂ)
+    (O O' : ℓ²(B, ℂ) →L[ℂ] ℓ²(B, ℂ)) : compressMatrix j (z • O + w • O') =
+      z • compressMatrix j O + w • compressMatrix j O' := by
+  ext x y
+  rfl
+
 /-- **The matrix of a product of an operator on `A` and an operator on the complement.** -/
 theorem compressMatrix_mul_of_mem {A : Finset E} {O O' : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}
     (hO : O ∈ (configNet E κ).region A) (hO' : O' ∈ (configNet E κ).region Aᶜ) (s : Finset κ)
@@ -185,13 +191,32 @@ theorem compressMatrix_mul_of_mem {A : Finset E} {O O' : ConfigL2 E κ →L[ℂ]
   · refine (mem_configNet_region_iff.1 hO').2 _ _ _ _ (fun e he ↦ ?_) (fun e he ↦ ?_)
       (fun e he ↦ ?_) fun e he ↦ ?_
     · have h := Finset.mem_compl.1 he
-      rw [sideStates_of_pos o _ h, Finset.piecewise_eq_of_notMem _ _ _ h]; rfl
+      rw [sideStates_of_pos (P := (· ∉ A)) o _ h, Finset.piecewise_eq_of_notMem _ _ _ h]; rfl
     · have h := Finset.mem_compl.1 he
-      rw [sideStates_of_pos o _ h]; rfl
+      rw [sideStates_of_pos (P := (· ∉ A)) o _ h]; rfl
     · have h : e ∈ A := by simpa using he
       rw [Finset.piecewise_eq_of_mem _ _ _ h]
     · have h : ¬ e ∉ A := by simpa using he
-      rw [sideStates_of_neg o _ h, sideStates_of_neg o _ h]
+      rw [sideStates_of_neg (P := (· ∉ A)) o _ h, sideStates_of_neg (P := (· ∉ A)) o _ h]
+
+/-- `LGT.ProductVacuum.excNorm_cut_mulVec_le` for sites with the same finite set of states. -/
+theorem excNorm_cut_of_products [DecidableEq κ] {s : Finset κ}
+    {o' : Config fun _ : E ↦ s} {A : Finset E}
+    {W : Matrix (Config fun _ : E ↦ s) (Config fun _ : E ↦ s) ℂ} {I : Type*} [Fintype I]
+    {M : I → Matrix (Config fun _ : {e // e ∈ A} ↦ s) (Config fun _ : {e // e ∈ A} ↦ s) ℂ}
+    {M' : I → Matrix (Config fun _ : {e // e ∉ A} ↦ s) (Config fun _ : {e // e ∉ A} ↦ s) ℂ}
+    (hW : ∀ x y, W x y =
+      ∑ q, M q (fun e ↦ x e) (fun e ↦ y e) * M' q (fun e ↦ x e) fun e ↦ y e) {S : Finset E}
+    (hM : ∀ q x y, M q x y ≠ 0 → ∀ e : {e // e ∈ A}, e.val ∉ S → x e = y e)
+    (hM' : ∀ q x y, M' q x y ≠ 0 → ∀ e : {e // e ∉ A}, e.val ∉ S → x e = y e) {k : ℕ}
+    (hS : S.card ≤ k) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hMα : ∀ g, ∑ q, ‖WithLp.toLp 2 (M q *ᵥ g)‖ ^ 2 ≤ (α * ‖WithLp.toLp 2 g‖) ^ 2)
+    (hMβ : ∀ g, ∑ q, ‖WithLp.toLp 2 (M' q *ᵥ g)‖ ^ 2 ≤ (β * ‖WithLp.toLp 2 g‖) ^ 2)
+    (f : Config (fun _ : E ↦ s) → ℂ) :
+    excNorm (cutSeminorm (fun _ : E ↦ s) A) o' (W *ᵥ f) ≤
+      √2 ^ k * (α * β) * excNorm (cutSeminorm (fun _ : E ↦ s) A) o' f :=
+  excNorm_cut_mulVec_le hW (fun q x y hxy e he ↦ by rw [hM q x y hxy e he])
+    (fun q x y hxy e he ↦ by rw [hM' q x y hxy e he]) hS hα hβ hMα hMβ f
 
 end Compress
 
@@ -287,6 +312,203 @@ theorem IsLinkBasis.loopOperator_eq_sum (P : E → Prop) [DecidablePred P] (t : 
     (((h2 2 0 (by decide) k l i j).mul_right (h2 2 1 (by decide) k l j k)).symm).mul_mul_mul_comm,
     ((((h2 3 0 (by decide) l i i j).mul_right (h2 3 1 (by decide) l i j k)).mul_right
       (h2 3 2 (by decide) l i k l)).symm).mul_mul_mul_comm]
+
+/-- The product of the matrix elements of the links that satisfy `P`, along a cycle of four links
+with the indices `q`. -/
+def IsLinkBasis.cycleOperator (P : E → Prop) [DecidablePred P] (t : Fin 4 → E × Bool)
+    (q : n × n × n × n) : ConfigL2 E κ →L[ℂ] ConfigL2 E κ :=
+  hb.sideOperator P (t 0) q.1 q.2.1 * hb.sideOperator P (t 1) q.2.1 q.2.2.1 *
+    hb.sideOperator P (t 2) q.2.2.1 q.2.2.2 * hb.sideOperator P (t 3) q.2.2.2 q.1
+
+theorem IsLinkBasis.cycleOperator_mem (P : E → Prop) [DecidablePred P] (t : Fin 4 → E × Bool)
+    {B : Finset E} (h : ∀ a, P (t a).1 → (t a).1 ∈ B) (q : n × n × n × n) :
+    hb.cycleOperator P t q ∈ (configNet E κ).region B :=
+  mul_mem (mul_mem (mul_mem (hb.sideOperator_mem _ (h 0) _ _) (hb.sideOperator_mem _ (h 1) _ _))
+    (hb.sideOperator_mem _ (h 2) _ _)) (hb.sideOperator_mem _ (h 3) _ _)
+
+/-- The number of values of the four indices that the links outside `P` leave free. -/
+def cycleWeight (n : Type*) [Fintype n] (P : E → Prop) [DecidablePred P] (t : Fin 4 → E × Bool) :
+    ℝ := ∏ a, if P (t a).1 then 1 else (Fintype.card n : ℝ)
+
+omit [Fintype E] [DecidableEq E] in
+theorem cycleWeight_nonneg (P : E → Prop) [DecidablePred P] (t : Fin 4 → E × Bool) :
+    0 ≤ cycleWeight n P t :=
+  Finset.prod_nonneg fun a _ ↦ by split_ifs <;> positivity
+
+omit [Fintype E] [DecidableEq E] in
+theorem cycleWeight_mul (P : E → Prop) [DecidablePred P] (t : Fin 4 → E × Bool) :
+    cycleWeight n P t * cycleWeight n (fun e ↦ ¬ P e) t = (Fintype.card n : ℝ) ^ 4 := by
+  rw [cycleWeight, cycleWeight, ← Finset.prod_mul_distrib]
+  have h1 : ∀ a, (if P (t a).1 then 1 else (Fintype.card n : ℝ)) *
+      (if ¬ P (t a).1 then 1 else (Fintype.card n : ℝ)) = Fintype.card n := fun a ↦ by
+    by_cases ha : P (t a).1 <;> simp [ha]
+  simp only [h1, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
+/-- The products on one side, between finitely many states. -/
+theorem IsLinkBasis.sum_norm_sq_cycleOperator_le (s : Finset κ) (P : E → Prop) [DecidablePred P]
+    [Fintype (Config fun _ : {e // P e} ↦ s)]
+    (t : Fin 4 → E × Bool) (ht : Function.Injective fun a ↦ (t a).1) (h : ∃ a, ¬ P (t a).1)
+    (g : Config (fun _ : {e // P e} ↦ s) → ℂ) :
+    ∑ q, ‖WithLp.toLp 2 (compressMatrix (sideStates o s P) (hb.cycleOperator P t q) *ᵥ g)‖ ^ 2 ≤
+      (√(cycleWeight n P t) * ‖WithLp.toLp 2 g‖) ^ 2 := by
+  obtain ⟨a, ha⟩ := h
+  rw [mul_pow, Real.sq_sqrt (cycleWeight_nonneg P t), ← norm_finiteL2 (sideStates o s P) g]
+  refine (Finset.sum_le_sum fun q _ ↦ pow_le_pow_left₀ (norm_nonneg _)
+    (norm_compressMatrix_mulVec_le (sideStates o s P) (hb.cycleOperator P t q) g) 2).trans ?_
+  exact sum_norm_sq_cycle_le (C := fun a ↦ hb.sideOperator P (t a))
+    (fun a ↦ hb.hasColumnBound_sideOperator P (t a)) (fun a a' h i j i' j' ↦
+      hb.commute_sideOperator P P (fun h' ↦ h (ht h')) i j i' j') (a := a)
+      (fun i j ↦ by rw [sideOperator, ite_eq_right ha]) (ite_eq_right ha) _
+
+/-- The products on one side act on the links of the cycle only. -/
+theorem IsLinkBasis.eq_of_cycleOperator_ne_zero (P : E → Prop) [DecidablePred P]
+    (t : Fin 4 → E × Bool) (q : n × n × n × n) {s : Finset κ}
+    {x y : Config fun _ : {e // P e} ↦ s}
+    (hxy : compressMatrix (sideStates o s P) (hb.cycleOperator P t q) x y ≠ 0) (e : {e // P e})
+    (he : e.val ∉ Finset.univ.image fun a ↦ (t a).1) : x e = y e := by
+  by_contra hne
+  refine hxy ((mem_configNet_region_iff.1 (hb.cycleOperator_mem P t
+    (fun a _ ↦ Finset.mem_image_of_mem (fun a ↦ (t a).1) (Finset.mem_univ a)) q)).1 _ _
+      ⟨e, he, ?_⟩)
+  rw [sideStates_of_pos o _ e.property, sideStates_of_pos o _ e.property]
+  exact fun h ↦ hne (Subtype.ext h)
+
+/-- The matrix of the Wilson loop of four different links as a sum of products across a cut. -/
+theorem IsLinkBasis.compressMatrix_loopOperator (t : Fin 4 → E × Bool)
+    (ht : Function.Injective fun a ↦ (t a).1) (A : Finset E) (s : Finset κ)
+    (x y : Config fun _ : E ↦ s) :
+    compressMatrix (linkStates E s) (hb.loopOperator [t 0, t 1, t 2, t 3]) x y =
+      ∑ q, compressMatrix (sideStates o s (· ∈ A)) (hb.cycleOperator (· ∈ A) t q) (fun e ↦ x e)
+          (fun e ↦ y e) *
+        compressMatrix (sideStates o s (· ∉ A)) (hb.cycleOperator (· ∉ A) t q) (fun e ↦ x e)
+          fun e ↦ y e := by
+  have h1 : hb.loopOperator [t 0, t 1, t 2, t 3] =
+      ∑ q, hb.cycleOperator (· ∈ A) t q * hb.cycleOperator (· ∉ A) t q :=
+    hb.loopOperator_eq_sum (· ∈ A) t ht
+  have h2 : compressMatrix (linkStates E s) (hb.loopOperator [t 0, t 1, t 2, t 3]) x y =
+      ∑ q, compressMatrix (linkStates E s)
+        (hb.cycleOperator (· ∈ A) t q * hb.cycleOperator (· ∉ A) t q) x y := by
+    rw [h1]
+    simp only [compressMatrix_apply, _root_.sum_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [h2]
+  exact Finset.sum_congr rfl fun q _ ↦ compressMatrix_mul_of_mem o
+    (hb.cycleOperator_mem (· ∈ A) t (fun _ h ↦ h) q)
+      (hb.cycleOperator_mem (· ∉ A) t (fun _ h ↦ Finset.mem_compl.2 h) q) s x y
+
+/-- **A Wilson loop of four different links that lie on both sides of the cut**, between finitely
+many states, in the trace norm of the blocks: the bound is `4 N²`. -/
+theorem IsLinkBasis.excNorm_cut_loop_le (t : Fin 4 → E × Bool)
+    (ht : Function.Injective fun a ↦ (t a).1) {A : Finset E} (h₁ : ∃ a, (t a).1 ∈ A)
+    (h₂ : ∃ a, (t a).1 ∉ A) [DecidableEq κ] (s : Finset κ) (ho : o ∈ s)
+    (f : Config (fun _ : E ↦ s) → ℂ) :
+    excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s))
+        (compressMatrix (linkStates E s) (hb.loopOperator [t 0, t 1, t 2, t 3]) *ᵥ f) ≤
+      √2 ^ 4 * (Fintype.card n : ℝ) ^ 2 *
+        excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s)) f := by
+  have h3 : √(cycleWeight n (· ∈ A) t) * √(cycleWeight n (· ∉ A) t) =
+      (Fintype.card n : ℝ) ^ 2 := by
+    rw [← Real.sqrt_mul (cycleWeight_nonneg _ t), cycleWeight_mul (· ∈ A) t,
+      show (Fintype.card n : ℝ) ^ 4 = ((Fintype.card n : ℝ) ^ 2) ^ 2 by ring,
+      Real.sqrt_sq (by positivity)]
+  have ha := hb.sum_norm_sq_cycleOperator_le s (· ∈ A) t ht h₂
+  have hb' := hb.sum_norm_sq_cycleOperator_le s (· ∉ A) t ht (by simpa using h₁)
+  have hla := fun q (x y : Config fun _ : {e // e ∈ A} ↦ s) hxy e he ↦
+    hb.eq_of_cycleOperator_ne_zero (· ∈ A) t q (x := x) (y := y) hxy e he
+  have hlb := fun q (x y : Config fun _ : {e // e ∉ A} ↦ s) hxy e he ↦
+    hb.eq_of_cycleOperator_ne_zero (· ∉ A) t q (x := x) (y := y) hxy e he
+  have hV := hb.compressMatrix_loopOperator t ht A s
+  have hS : (Finset.univ.image fun a ↦ (t a).1).card ≤ 4 := Finset.card_image_le
+  have hα := Real.sqrt_nonneg (cycleWeight n (· ∈ A) t)
+  have hβ := Real.sqrt_nonneg (cycleWeight n (· ∉ A) t)
+  rw [← h3]
+  exact excNorm_cut_of_products (o' := fun _ : E ↦ (⟨o, ho⟩ : s))
+    (M := fun q ↦ compressMatrix (sideStates o s (· ∈ A)) (hb.cycleOperator (· ∈ A) t q))
+    (M' := fun q ↦ compressMatrix (sideStates o s (· ∉ A)) (hb.cycleOperator (· ∉ A) t q))
+    hV hla hlb hS hα hβ ha hb' f
+
+variable {V P : Type*} {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ}
+
+/-- A list of four steps along different links as a function. -/
+private theorem exists_steps {l : List (E × Bool)} (hl : (l.map Prod.fst).Nodup)
+    (h4 : (l.map Prod.fst).toFinset.card = 4) : ∃ t : Fin 4 → E × Bool,
+      l = [t 0, t 1, t 2, t 3] ∧ Function.Injective fun a ↦ (t a).1 := by
+  rw [List.toFinset_card_of_nodup hl, List.length_map] at h4
+  obtain ⟨a, b, c, d, rfl⟩ := List.length_eq_four.1 h4
+  refine ⟨![a, b, c, d], rfl, ?_⟩
+  simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+    or_false, not_or] at hl
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all
+
+include hb in
+/-- **The magnetic energy of a plaquette with four different links in the trace norm across a cut**,
+between finitely many states of the links: the bound is `4 · 2 N² B` for `|β_p| ≤ B`, whatever the
+cut and the number of the states. -/
+theorem IsLinkBasis.excNorm_cut_cutoffInteraction_le [Finite V] [DecidableEq κ] [Nonempty n]
+    {p : P} (hp : (plaq p).2.linkList.Nodup) (h4 : (plaq p).2.links.card = 4) {B : ℝ}
+    (hβ : ‖β p‖ ≤ B) (s : Finset κ) (ho : o ∈ s) (A : Finset E)
+    (f : Config (fun _ : E ↦ s) → ℂ) :
+    excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s))
+        ((cutoffInteraction Λ b s plaq β).term p *ᵥ f) ≤
+      √2 ^ 4 * (2 * (Fintype.card n : ℝ) ^ 2 * B) *
+        excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s)) f := by
+  have hB : 0 ≤ B := (norm_nonneg _).trans hβ
+  have hN1 : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos (α := n)
+  by_cases hs : (plaq p).2.links ⊆ A ∨ (plaq p).2.links ⊆ Aᶜ
+  · refine excNorm_cut_mulVec_le_of_subset ((cutoffInteraction Λ b s plaq β).mem p) hs h4.le
+      ((norm_cutoffInteraction_le Λ s μ hD hU hb.haarInner_eq plaq β p).trans ?_) f
+    calc 2 * ‖β p‖ * Fintype.card n ≤ 2 * B * (Fintype.card n : ℝ) ^ 2 := by
+          gcongr
+          exact le_self_pow₀ hN1 two_ne_zero
+      _ = 2 * (Fintype.card n : ℝ) ^ 2 * B := by ring
+  have hmem : ∀ e, e ∈ (plaq p).2.links ↔ e ∈ (plaq p).2.steps.map Prod.fst := fun e ↦
+    Lattice.Path.mem_links_iff _
+  have hlinks : ((plaq p).2.steps.map Prod.fst).toFinset = (plaq p).2.links := by
+    ext e
+    rw [List.mem_toFinset, hmem]
+  push Not at hs
+  obtain ⟨e₁, he₁, he₁A⟩ := Finset.not_subset.1 hs.2
+  obtain ⟨e₂, he₂, he₂A⟩ := Finset.not_subset.1 hs.1
+  have he₁A' : e₁ ∈ A := by simpa using he₁A
+  -- a list of four steps along the links of the plaquette
+  have key : ∀ l : List (E × Bool), (l.map Prod.fst).Nodup →
+      (l.map Prod.fst).toFinset = (plaq p).2.links →
+      excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s))
+          (compressMatrix (linkStates E s) (hb.loopOperator l) *ᵥ f) ≤
+        √2 ^ 4 * (Fintype.card n : ℝ) ^ 2 *
+          excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s)) f := by
+    intro l hl hl'
+    obtain ⟨t, rfl, ht⟩ := exists_steps hl (by rw [hl', h4])
+    have h5 : ∀ e ∈ (plaq p).2.links, ∃ a, (t a).1 = e := fun e he ↦ by
+      rw [← hl', List.mem_toFinset] at he
+      simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with h | h | h | h
+      exacts [⟨0, h.symm⟩, ⟨1, h.symm⟩, ⟨2, h.symm⟩, ⟨3, h.symm⟩]
+    obtain ⟨a₁, ha₁⟩ := h5 e₁ he₁
+    obtain ⟨a₂, ha₂⟩ := h5 e₂ he₂
+    exact hb.excNorm_cut_loop_le t ht ⟨a₁, ha₁ ▸ he₁A'⟩ ⟨a₂, ha₂ ▸ he₂A⟩ s ho f
+  have hrev : (reverseSteps (plaq p).2.steps).map Prod.fst =
+      ((plaq p).2.steps.map Prod.fst).reverse := by
+    rw [reverseSteps, List.map_reverse, List.map_map]
+    rfl
+  have h1 := key _ hp hlinks
+  have h2 := key (reverseSteps (plaq p).2.steps) (by rw [hrev]; exact List.nodup_reverse.2 hp)
+    (by rw [hrev, List.toFinset_reverse, hlinks])
+  set K := excNorm (cutSeminorm (fun _ : E ↦ s) A) (fun _ : E ↦ (⟨o, ho⟩ : s)) f
+  have hK : 0 ≤ K := excNorm_nonneg _ _ _
+  have h3 : (cutoffInteraction Λ b s plaq β).term p *ᵥ f =
+      β p • (compressMatrix (linkStates E s) (hb.loopOperator (plaq p).2.steps) *ᵥ f) +
+        star (β p) • (compressMatrix (linkStates E s)
+          (hb.loopOperator (reverseSteps (plaq p).2.steps)) *ᵥ f) := by
+    rw [hb.cutoffInteraction_term, IsLinkBasis.magneticOperator, compressMatrix_add_smul,
+      Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec]
+  rw [h3]
+  refine (excNorm_add_le _ _ _ _).trans ?_
+  rw [excNorm_smul, excNorm_smul, norm_star]
+  have h5 := mul_le_mul hβ h1 (excNorm_nonneg _ _ _) hB
+  have h6 := mul_le_mul hβ h2 (excNorm_nonneg _ _ _) hB
+  refine (add_le_add h5 h6).trans (le_of_eq ?_)
+  ring
 
 end Plaquette
 
