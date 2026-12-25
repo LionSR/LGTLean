@@ -64,6 +64,7 @@ import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNLimitGauss
 import LGTLean.Examples.ZNLimitSpectrum
+import LGTLean.Examples.ZNLocal
 import LGTLean.Examples.ZNSquare
 import LGTLean.Gauge.AuxiliaryField
 import LGTLean.Gauge.CentralParity
@@ -345,6 +346,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LocalCircuit
+import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders

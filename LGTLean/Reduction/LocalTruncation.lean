@@ -57,6 +57,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 * `LGT.FluxTail.hop` — a hopping term `A_k + A_k†`.
 * `LGT.FluxTail.IsLocalHop` — the locality of a Hamiltonian in a net of local algebras.
 * `LGT.FluxTail.simulator` — the Hamiltonian of the simulator.
+* `LGT.FluxTail.registerHamiltonian` — the simulator without errors of the terms.
 
 ## Main results
 
@@ -242,8 +243,8 @@ def siteOp (m : E → X → ℤ) (φ : E → ℤ → ℝ) (M : ℕ) (e : E) : �
   mulOp (siteEnergy m φ M e) _ (abs_siteEnergy_le m φ M e)
 
 omit [DecidableEq E] [Fintype K] in
-theorem IsLocalHop.siteOp_mem (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) (e : E) :
-    siteOp m φ M e ∈ 𝔄.region {e} :=
+theorem IsLocalHop.siteOp_mem (h : IsLocalHop 𝔄 𝓗 m φ S) {ψ : E → ℤ → ℝ} (M : ℕ) (e : E) :
+    siteOp m ψ M e ∈ 𝔄.region {e} :=
   h.mulOp_mem {e} _ _ _ fun x y hxy ↦ by
     rw [siteEnergy, siteEnergy, hxy e (mem_singleton_self e)]
 
@@ -298,6 +299,21 @@ theorem commute_cut_simulator (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k
     (M : ℕ) : Commute (cut (localBox m univ M)) (simulator h hN M) :=
   (Commute.sum_right _ _ _ fun _ _ ↦ commute_mulOp _ _ _ _).add_right
     (Commute.sum_right _ _ _ fun k _ ↦ h.commute_cut_conj M (add_mem (h.hop_mem k) (hN k)))
+
+/-- **The truncated Hamiltonian** `Σ_e 1_{|m_e| < M} φ_e(m_e) + Σ_k P_k h_k P_k`, the simulator
+without errors of the terms. -/
+def registerHamiltonian (𝓗 : HopData X K) (m : E → X → ℤ) (φ : E → ℤ → ℝ) (S : K → Finset E)
+    (M : ℕ) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
+  ∑ e, siteOp m φ M e + ∑ k, cut (localBox m (S k) M) * hop 𝓗 k * cut (localBox m (S k) M)
+
+omit [DecidableEq E] in
+theorem simulator_zero_eq (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) :
+    simulator h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) M = registerHamiltonian 𝓗 m φ S M := by
+  rw [simulator, LocalNet.Interaction.hamiltonian, registerHamiltonian]
+  congr 1
+  refine sum_congr rfl fun k _ ↦ ?_
+  change cut _ * (hop 𝓗 k + 0) * cut _ = _
+  rw [add_zero]
 
 /-! ### The energy outside the register -/
 
@@ -496,7 +512,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
   have hLR : ∀ k (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)), A ∈ 𝔄.region (S k) → ∀ s ∈ Set.uIcc 0 t,
       ‖⁅A, conjEvolution T (t - s) O'⁆‖ ≤ 2 * ‖A‖ * ‖O‖ * y k := fun k A hA s hs ↦ by
     have h1 := (simTerms h hN M).norm_lie_conjEvolution_le (isSelfAdjoint_simTerms h hN hNs M)
-      (h.siteOp_mem M) (fun e ↦ isSelfAdjoint_mulOp _ _ _) hspeed hA hO'm R (t - s)
+      (h.siteOp_mem (ψ := φ) M) (fun e ↦ isSelfAdjoint_mulOp _ _ _) hspeed hA hO'm R (t - s)
     refine h1.trans (mul_le_mul (mul_le_mul_of_nonneg_left hO'n (by positivity)) ?_
       (by positivity) (by positivity))
     have h2 : |t - s| ≤ |t| := by

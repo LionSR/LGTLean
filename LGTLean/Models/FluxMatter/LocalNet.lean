@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.FluxTail
 import LGTLean.Reduction.LinkNet
+import LGTLean.Reduction.UniformTrotter.FluxShift
 
 /-!
 # The bounded local operators of a gauge theory with fermions

@@ -1774,6 +1774,13 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `norm_local_observable_sub_circuit_le_of_register`): the number of levels and the number of steps
   do not depend on the volume; for `U(1)`, pure and with fermions
   (`Examples/CompactQEDLocal.lean`, `Models/FluxMatter/LocalObservable.lean`)
+- [x] two theories that agree at small levels (`Reduction/LocalComparison.lean`,
+  `norm_local_observable_sub_local_observable_le`): both are compared with the same truncated
+  Hamiltonian, and errors of the on-site energies are errors of added local terms (to QICLean)
+- [x] `ℤ_N` in place of `U(1)` for the dynamics of local observables (`Examples/ZNLocal.lean`,
+  `LGT.ZNLimit.norm_local_observable_sub_le`): with `λ = g²/δ²`, the order `N` of the group for a
+  given time and accuracy does not depend on the volume, `N = O(ε^{-1/2} log(1/ε)²)`
+- [ ] the same with matter
 - [ ] the same for `SU(2)`
 - [ ] the limit of infinite volume of the untruncated dynamics on local observables
 

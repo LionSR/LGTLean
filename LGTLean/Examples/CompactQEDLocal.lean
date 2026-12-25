@@ -89,7 +89,7 @@ theorem flow_eq_zero {p : P} {e : E} (he : e ∉ plaquetteLinks plaq p) : (plaq 
 omit [Fintype P] in
 /-- **The Hamiltonian of compact QED is local** in the net of the bounded operators on the links. -/
 theorem isLocalHop (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) :
-    IsLocalHop (linkNet E) (hopData Λ plaq g) (fun e l ↦ l e) (fun _ z ↦ g ^ 2 / 2 * (z : ℝ) ^ 2)
+    IsLocalHop (linkNet E ℤ) (hopData Λ plaq g) (fun e l ↦ l e) (fun _ z ↦ g ^ 2 / 2 * (z : ℝ) ^ 2)
       (plaquetteLinks plaq) where
   diag_eq l := by
     change g ^ 2 / 2 * ∑ e, (l e : ℝ) ^ 2 = _
@@ -101,28 +101,9 @@ theorem isLocalHop (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) :
   eq_of_notMem p e he l := by
     change l e + (plaq p).2.flow e = l e
     rw [flow_eq_zero he, add_zero]
-  mulOp_mem Y G C hG h := by
-    refine mem_linkRegion.2 ⟨fun G' C' hG' _ ↦ commute_mulOp _ _ _ _, fun v hv ↦ ?_⟩
-    refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
-    change shift v (mulOp G C hG ψ) l = mulOp G C hG (shift v ψ) l
-    rw [shift_apply, mulOp_apply, mulOp_apply, shift_apply, translate_eq_add,
-      h (l + v) l fun e he ↦ by rw [Pi.add_apply, hv e he, add_zero]]
-  hop_mem p := by
-    refine mem_linkRegion.2 ⟨fun G C hG h ↦ ?_, fun v _ ↦ ?_⟩
-    · have h1 : ∀ l, G (l + (plaq p).2.flow) = G l := fun l ↦ h _ _ fun e he ↦ by
-        rw [Pi.add_apply, flow_eq_zero he, add_zero]
-      have h2 : ∀ l, G (l + -(plaq p).2.flow) = G l := fun l ↦ h _ _ fun e he ↦ by
-        rw [Pi.add_apply, Pi.neg_apply, flow_eq_zero he, neg_zero, add_zero]
-      refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
-      change mulOp G C hG (hop _ p ψ) l = hop _ p (mulOp G C hG ψ) l
-      rw [mulOp_apply, FluxTail.hop_apply, FluxTail.hop_apply, mulOp_apply, mulOp_apply]
-      simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, h1, h2]
-      ring
-    · refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
-      change shift v (hop _ p ψ) l = hop _ p (shift v ψ) l
-      rw [shift_apply, FluxTail.hop_apply, FluxTail.hop_apply, shift_apply, shift_apply]
-      simp only [translate_eq_add]
-      simp only [hopData, Equiv.coe_addRight, Equiv.addRight_symm, add_right_comm]
+  mulOp_mem Y G C hG h := mulOp_mem_linkRegion hG h
+  hop_mem p := hopOp_addRight_add_adjoint_mem_linkRegion _ ((hopData Λ plaq g).norm_coeff_le p 0)
+    fun _ he ↦ flow_eq_zero he
 
 omit [Fintype P] in
 theorem card_plaquetteLinks_le (hq : ∀ p, (plaq p).2.length ≤ q) (p : P) :
@@ -164,12 +145,12 @@ The size of the lattice does not enter. -/
 theorem norm_local_observable_sub_le (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
     (hn : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n)
     (hq : ∀ p, (plaq p).2.length ≤ q) {N : P → ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)}
-    (hN : ∀ p, N p ∈ (linkNet E).region (plaquetteLinks plaq p)) (hNs : ∀ p, IsSelfAdjoint (N p))
+    (hN : ∀ p, N p ∈ (linkNet E ℤ).region (plaquetteLinks plaq p)) (hNs : ∀ p, IsSelfAdjoint (N p))
     {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : ∀ p, ‖N p‖ ≤ δ) {u h : ℝ → ℓ²(E → ℤ, ℂ)}
     (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
     (hh : ∀ t l, h t l = (hopData Λ plaq g).act (u t) l) {a : ℕ}
     (h0 : ∀ e l, (a : ℤ) ≤ |l e| → u 0 l = 0) (D : ℕ) {Y : Finset E}
-    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E).region Y) (t : ℝ) :
+    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E ℤ).region Y) (t : ℝ) :
     ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0)
         (conjEvolution (simulator (isLocalHop (g := g) hflow) hN (a + D + 1)) t
           (cut (localBox (fun e l ↦ l e) Y (a + D + 1)) * O *
@@ -198,7 +179,7 @@ theorem norm_local_observable_sub_le_of_register (hflow : ∀ p e, |(plaq p).2.f
     (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
     (hh : ∀ t l, h t l = (hopData Λ plaq g).act (u t) l) {a : ℕ}
     (h0 : ∀ e l, (a : ℤ) ≤ |l e| → u 0 l = 0) {Y : Finset E}
-    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E).region Y) (t : ℝ) {ε : ℝ}
+    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E ℤ).region Y) (t : ℝ) {ε : ℝ}
     (hε : 0 < ε) {D : ℕ} (hD : (4 * (n * q) ^ 3 + 2 * (n * q)) * (|t| / g ^ 2) + 2 * Real.log
       (1 + (2 * √(2 * Y.card) + 8 * (n * Y.card) * √q * (|t| / g ^ 2)) / ε) ≤ D) :
     ‖inner ℂ (u t) (O (u t)) - inner ℂ (u 0)
@@ -240,7 +221,7 @@ theorem norm_local_observable_sub_circuit_le_of_register
     (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
     (hh : ∀ t l, h t l = (hopData Λ plaq g).act (u t) l) {a : ℕ}
     (h0 : ∀ e l, (a : ℤ) ≤ |l e| → u 0 l = 0) {Y : Finset E}
-    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E).region Y) {l : List P}
+    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E ℤ).region Y) {l : List P}
     (hl : l.Nodup) (hl' : ∀ p, p ∈ l) {t ε : ℝ} (ht : 0 ≤ t) (hε : 0 < ε) {D : ℕ}
     (hD : (4 * (q * n) ^ 3 + 2 * (q * n)) * (1 / g ^ 2 * t) + 2 * Real.log
       (1 + (2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * (1 / g ^ 2 * t)) / ε) ≤ D)

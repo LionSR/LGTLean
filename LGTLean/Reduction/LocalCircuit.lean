@@ -196,16 +196,6 @@ theorem isSelfAdjoint_siteOp (m : E → X → ℤ) (φ : E → ℤ → ℝ) (M :
     IsSelfAdjoint (siteOp m φ M e) :=
   isSelfAdjoint_mulOp _ _ _
 
-omit [DecidableEq E] in
-theorem simulator_zero_eq (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) :
-    simulator h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) M = ∑ e, siteOp m φ M e +
-      ∑ k, cut (localBox m (S k) M) * hop 𝓗 k * cut (localBox m (S k) M) := by
-  rw [simulator, LocalNet.Interaction.hamiltonian]
-  congr 1
-  refine sum_congr rfl fun k _ ↦ ?_
-  change cut _ * (hop 𝓗 k + 0) * cut _ = _
-  rw [add_zero]
-
 omit [DecidableEq E] [Fintype K] in
 /-- **The circuit preserves the register** `|m_e| < M` for all `e`. -/
 theorem commute_cut_circuit (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) (l : List K) (τ : ℝ) :
@@ -251,7 +241,7 @@ theorem norm_iterate_productStep_sub_simulator_le (h : IsLocalHop 𝔄 𝓗 m φ
   have hPn : ∀ k, ‖cut (localBox m (S k) M) * hop 𝓗 k * cut (localBox m (S k) M)‖ ≤ J := fun k ↦
     (norm_conj_cut_le _ _).trans ((norm_hop_le 𝓗 k).trans (hJ k))
   have h2 := LocalNet.norm_iterate_productStep_sub_le (𝔄 := 𝔄) (γ := J * (q * ω))
-    (fun e ↦ h.siteOp_mem M e) (isSelfAdjoint_siteOp m φ M) hP
+    (fun e ↦ h.siteOp_mem (ψ := φ) M e) (isSelfAdjoint_siteOp m φ M) hP
     (isSelfAdjoint_cut_hop 𝓗 m S M) hJ0 hPn (by positivity)
     (fun k ↦ (norm_lie_siteOp_le h hω0 hω hq k).trans
       (mul_le_mul_of_nonneg_right (hJ k) (by positivity)))
