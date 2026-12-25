@@ -18,10 +18,11 @@ on `SU(N)^L`: half the squared gradient along the group plus `S`
 (`LGT.Orbifold.tendsto_groundEnergy_sub`). The subtracted energy is the zero-point energy of the
 scalars.
 
-**Scope restriction (ground energy):** arXiv:2506.00755v4 states the limit for the Hamiltonian. Here
-it is proved for the infima of the energy forms over compactly supported `C¹` functions, without a
-rate. The Gauss law is imposed in `LGTLean.Models.Orbifold.GaugeInvariantEnergy`. Excited
-levels and the dynamics are not treated. See `docs/paper-gaps/bhm25_ground_energy.tex`.
+**Scope restriction (ground energy):** arXiv:2506.00755v4 states the limit for the Hamiltonian.
+Here it is proved for the infima of the energy forms over compactly supported `C¹` functions,
+without a rate. The Gauss law is imposed in `LGTLean.Models.Orbifold.GaugeInvariantEnergy`. For the
+excited levels see `LGTLean.Models.Orbifold.Levels`; the dynamics are not treated. See
+`docs/paper-gaps/bhm25_ground_energy.tex`.
 -/
 
 open Matrix MeasureTheory Set Filter Topology

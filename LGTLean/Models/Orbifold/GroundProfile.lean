@@ -243,7 +243,8 @@ theorem trunc_nonneg {η x : ℝ} (hx : 0 ≤ x) : 0 ≤ trunc η x :=
 theorem trunc_le {η x : ℝ} (hx : 0 ≤ x) : trunc η x ≤ x := by
   have h := intervalIntegral.integral_mono_on (a := 0) (b := x) (μ := volume) hx
     ((contDiff_truncDeriv (m := 0) η).continuous.intervalIntegrable _ _)
-    (continuous_const.intervalIntegrable (μ := volume) _ _ : IntervalIntegrable (fun _ ↦ (1 : ℝ)) _ _ _)
+    (continuous_const.intervalIntegrable (μ := volume) _ _ :
+      IntervalIntegrable (fun _ ↦ (1 : ℝ)) _ _ _)
     fun y _ ↦ truncDeriv_le_one η y
   simpa [trunc] using h
 

@@ -10,11 +10,11 @@ import LGTLean.Models.Orbifold.LevelsUpper
 /-!
 # The infinite-mass limit of all levels of the orbifold Hamiltonian
 
-For finitely many links and every `k`, the `k`-th min-max value of the orbifold form minus the ground
-energy of the scalars converges, as the masses tend to infinity at a fixed ratio, to the `k`-th
-min-max value of the Kogut–Susskind form (`LGT.Orbifold.tendsto_orbifoldLevel_sub`). In particular
-the excitation energies converge (`LGT.Orbifold.tendsto_orbifoldLevel_excitation`). For the
-potentials of arXiv:2506.00755v4 on a finite spatial lattice this is
+For finitely many links and every `k`, the `k`-th min-max value of the orbifold form minus the
+ground energy of the scalars converges, as the masses tend to infinity at a fixed ratio, to the
+`k`-th min-max value of the Kogut–Susskind form (`LGT.Orbifold.tendsto_orbifoldLevel_sub`). In
+particular the excitation energies converge (`LGT.Orbifold.tendsto_orbifoldLevel_excitation`). For
+the potentials of arXiv:2506.00755v4 on a finite spatial lattice this is
 `LGT.Orbifold.tendsto_orbifold_level`.
 
 **Scope restriction (levels):** arXiv:2506.00755v4 states the limit for the Hamiltonian. Here it is
@@ -67,16 +67,17 @@ theorem exists_re_entry_eq {i₀ i₁ : n} (h : i₀ ≠ i₁) {y : ℝ} (hy : y
   · rw [det_diagonal, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i₀),
       ← Finset.mul_prod_erase _ _ (Finset.mem_erase.2 ⟨h.symm, Finset.mem_univ i₁⟩),
       Finset.prod_eq_one]
-    · simp only [d, if_true, if_neg h.symm, mul_one]
+    · simp only [d, ite_true, ite_eq_right h.symm, mul_one]
       exact hzz
     · intro j hj
       have h1 := Finset.mem_erase.1 hj
       have h2 := Finset.mem_erase.1 h1.2
-      simp only [d, if_neg h1.1, if_neg h2.1]
+      simp only [d, ite_eq_right h1.1, ite_eq_right h2.1]
   · change (diagonal d i₀ i₀).re = y
     simp [d, hz]
 
-/-- For `N ≥ 2` and at least one link the Kogut–Susskind form has trial spaces of every dimension. -/
+/-- For `N ≥ 2` and at least one link the Kogut–Susskind form has trial spaces of every
+dimension. -/
 theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : ∀ Y, 0 ≤ S Y)
     (hSc : Continuous S) (k : ℕ) :
     ∃ e φ, IsTrial {φ | ContDiff ℝ 1 φ} (ksForm (L := L) ν S) (ksNorm ν) k e φ := by
@@ -100,8 +101,8 @@ theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : �
       have h1 := congrArg (fun q : Polynomial ℝ ↦ q.coeff i) h0
       simp only [p, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
         Polynomial.coeff_zero] at h1
-      rw [Finset.sum_eq_single i (fun j _ hj ↦ if_neg fun h' ↦ hj (Fin.ext h')) (by simp),
-        if_pos rfl] at h1
+      rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Fin.val_inj, hj])
+        (by simp), Finsupp.single_eq_same] at h1
       exact h1
     obtain ⟨y, hy, hyp⟩ : ∃ y ∈ Icc (-1 : ℝ) 1, p.eval y ≠ 0 := by
       by_contra hno
@@ -113,7 +114,7 @@ theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : �
     have hcc : Continuous fun u : L → specialUnitaryGroup n ℂ ↦ combo c φ (coeLinks u) ^ 2 :=
       ((ContDiff.sum fun i _ ↦ contDiff_const.mul (hφ i) :
         ContDiff ℝ 1 (combo c φ)).continuous.comp continuous_coeLinks).pow 2
-    refine hcc.integral_pos_of_hasCompactSupport_nonneg_nonzero
+    refine hcc.integral_pos_of_hasCompactSupport_nonneg_ne_zero
       (HasCompactSupport.of_compactSpace _) (fun u ↦ sq_nonneg _) (x := fun _ ↦ g) ?_
     have h1 : x (coeLinks fun _ ↦ g) = y := hg
     rw [hp, h1]

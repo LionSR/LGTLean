@@ -41,6 +41,8 @@ loops.
 | **Hamiltonian, one `U(1)` link.** For `-½ Δ + (m²/8) (\|z\|² - 1)²` on `ℂ`, the lowest level of angular momentum `ℓ`, as an infimum of Rayleigh quotients, lies above that of angular momentum `0` by `ℓ²/2 + O(1/m)` | `LGT.Orbifold.OneLink.exists_abs_level_sub_le` |
 | **Hamiltonian, ground energy, any `SU(N)`, finite lattice with plaquettes.** The infimum of the orbifold form minus the same infimum without the magnetic terms tends to the infimum of the Kogut–Susskind form, at a fixed ratio of the masses | `LGT.Orbifold.tendsto_orbifold_groundEnergy`; for any continuous potential `S ≥ 0`, `LGT.Orbifold.tendsto_groundEnergy_sub` |
 | **The same with the Gauss law of `SU(N)`.** All infima over gauge-invariant functions; the shifts of the lattice commute | `LGT.Orbifold.tendsto_orbifold_gaugeGroundEnergy`; on any finite oriented graph with a gauge-invariant potential, `LGT.Orbifold.tendsto_gaugeGroundEnergy_sub` |
+| **Hamiltonian, every level, `SU(N)` with `N ≥ 2`, finite lattice with plaquettes.** For every `k`, the `k`-th min-max value of the orbifold form minus the ground energy of the scalars tends to the `k`-th min-max value of the Kogut–Susskind form, at a fixed ratio of the masses | `LGT.Orbifold.tendsto_orbifold_level`; for any continuous potential `S ≥ 0`, `LGT.Orbifold.tendsto_orbifoldLevel_sub` |
+| The excitation energies converge | `LGT.Orbifold.tendsto_orbifoldLevel_excitation` |
 | The Gauss law does not change either infimum | `LGT.Orbifold.gaugeGroundEnergy_eq`, `LGT.Orbifold.gaugeKogutSusskindEnergy_eq` |
 
 So the claim of Section 3.3 holds, and so does the power assumed in Section 4.1, for fixed ratio of the
@@ -86,6 +88,24 @@ The polar decomposition is not used as a change of variables.
 The Euclidean formulation is used only in this directory. The two files `Net/Laplace*.lean` mention
 no gauge theory and belong in QICLean or Mathlib.
 
+- *Every level* (`LinkProfile`, `GroundProfile`, `ZeroPointEnergy`, `LocalMeasure`, `Localize`,
+  `Levels*.lean`, `Net/Divergence`, `Net/BallPoincare`). The upper bound is that of the ground energy,
+  uniformly on the unit sphere of a trial space. The lower bound also needs that an excitation of the
+  scalars costs an energy that tends to infinity:
+  1. An explicit function `Φ` of `Z Z† - 1` and `Im det Z` solves `½ |∇Φ|² = V` near the group up to
+     third order, so `exp (-t Φ)` is the ground state of `-½ Δ + t² V` to leading order and its energy
+     is `t e₀ + o(t)`. Both bounds are proved.
+  2. If the energy of `ψ` exceeds the ground energy by a bounded amount, then
+     `∫ |∇ψ + t ψ ∇Φ|² = o(t) ‖ψ‖²`.
+  3. Let `a(u)` be the component of `ψ` along `exp (-t Φ)` in a ball of radius of order `t^(-1/2)`
+     around `u`. The Poincaré inequality on the ball costs a factor `O(1/t)`, so by step 2 the norm of
+     `a` is almost that of `ψ`. The Haar measure of small balls enters only through a doubling bound.
+  4. By the inequality of Cauchy and Schwarz the electric energy of `a` is at most the energy of `ψ`
+     along the group, which is at most its energy above the ground energy. The map from `ψ` to `a` is
+     linear, so trial spaces go to trial spaces.
+
+  No tubular coordinates and no spectral theorem are used.
+
 ### Relation to the theorems on strong constraints
 
 R. Froese and I. Herbst, arXiv:math-ph/9909007v2, Section 4 (`quantum.tex`), was read on 2026-12-25.
@@ -106,7 +126,7 @@ of the scalar and the mean curvature. `quantum2` averages `H_B` over the normal 
 - On paper: `SU(N)^L` acts on itself transitively by isometries of the ambient space, so `K` is constant
   on `SU(N)^L`. This is why subtracting one number, the energy of the scalars, suffices.
 
-What the Lean theorems add is the statement for the lowest energy with the potentials of the source,
+What the Lean theorems add is the statement for the energy levels with the potentials of the source,
 and the complete proof. The introduction there names further work on the large-`λ` expansion
 (Tolar; da Costa; Helffer and Sjöstrand, for the ground state), which was not read.
 
@@ -143,12 +163,12 @@ One `U(1)` link, `m (E_1 - E_0 - ½)`: 1.666, 1.577, 1.537, 1.518, 1.509 for
 
 ## 5. Open
 
-- **The rest of the Hamiltonian statement.** Proved is the limit of the lowest energy, for infima of
-  Rayleigh quotients, with or without the Gauss law, and without a rate. Open are excited levels, for which one
-  also needs that the first excitation of the scalars costs an energy that tends to infinity; the
-  dynamics; and the identification with spectra of self-adjoint operators. Section 3 of the source has
-  `m^(-1/2)` for the width of the wave function and states no error of the energies. For one `U(1)`
-  link the energy differences converge like `1/m`; the proof for `SU(N)` gives no such rate.
+- **The rest of the Hamiltonian statement.** Proved is the limit of every min-max value of the energy
+  forms on real functions, without a rate. Open are the excited levels with the Gauss law (the lowest
+  energy is proved with it); the identification of the min-max values with eigenvalues of self-adjoint
+  operators; the dynamics; and a rate. Section 3 of the source has `m^(-1/2)` for the width of the
+  wave function and states no error of the energies. For one `U(1)` link the energy differences
+  converge like `1/m`; the proof for `SU(N)` gives no such rate.
 - The Euclidean theorem does not imply the Hamiltonian one: its constant is not uniform as
   `a_t → 0`, and the powers differ, `1/m²` against `1/m`.
 - A coefficient `γ` tuned with the mass, as `γ_c(m²)` in Section 4.2 of the source. The theorems have `γ` fixed.

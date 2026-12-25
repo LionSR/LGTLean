@@ -6,7 +6,7 @@
 
 \input{command}
 
-\title{The Infinite-Mass Limit of the Orbifold Ground Energy}
+\title{The Infinite-Mass Limit of the Orbifold Energy Levels}
 \author{}
 \date{2026-12-25}
 
@@ -29,16 +29,18 @@ Let $E(m)$ be the infimum of the Rayleigh quotients of the orbifold Hamiltonian,
 $E_0(m)$ that of the same expression without the magnetic terms, and
 $E_{\mathrm{KS}}$ that of the Kogut--Susskind form on $SU(N)^{L}$. The formal
 statement is $E(m)-E_0(m)\to E_{\mathrm{KS}}$ on every finite lattice, at a fixed
-ratio of the two squared masses. It restricts the claim of the source as follows.
+ratio of the two squared masses. The same holds for every min-max value $E_k(m)$ in
+place of $E(m)$, with the same $E_0(m)$, for $N\ge 2$. It restricts the claim of the source as follows.
 \begin{itemize}
-\item It concerns the lowest energy only. Excited levels and the dynamics are not
+\item It concerns the min-max values of the energy forms. The dynamics are not
 treated.
 \item The infima are taken over real, compactly supported $C^1$ functions of the
 complex links, and over restrictions of $C^1$ functions to the group. No
 self-adjoint operator is constructed, and the identification of the infima with
 the bottom of a spectrum is not formalized.
 \item The Gauss law is imposed as invariance of the functions under $SU(N)$ at every
-vertex; the infima are the same with and without it.
+vertex; the infima are the same with and without it. For the excited levels it is
+not imposed.
 \item There is no rate, and no uniformity in the volume or the lattice spacing.
 \item The linear term \texttt{eq:H\_add\_linear} is absent.
 \end{itemize}
@@ -51,6 +53,8 @@ arbitrary continuous nonnegative potential, and
 source. On gauge-invariant functions they are
 \texttt{LGT.Orbifold.tendsto\_gaugeGroundEnergy\_sub} and
 \texttt{LGT.Orbifold.tendsto\_orbifold\_gaugeGroundEnergy}; the last one assumes that
-the shifts of the lattice commute, as on a torus.
+the shifts of the lattice commute, as on a torus. For every min-max value they are
+\texttt{LGT.Orbifold.tendsto\_orbifoldLevel\_sub} and
+\texttt{LGT.Orbifold.tendsto\_orbifold\_level}.
 
 \end{document}

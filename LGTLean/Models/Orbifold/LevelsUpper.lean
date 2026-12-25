@@ -11,8 +11,8 @@ import LGTLean.Models.Orbifold.MinMax
 
 From a trial space of the Kogut–Susskind form one gets a trial space of the orbifold form: the
 functions on the group are extended to the complex links and multiplied by one nearly optimal
-invariant function of the scalars. At large mass the energy above the ground energy of the scalars is
-almost the Kogut–Susskind energy, uniformly on the unit sphere of the trial space
+invariant function of the scalars. At large mass the energy above the ground energy of the scalars
+is almost the Kogut–Susskind energy, uniformly on the unit sphere of the trial space
 (`LGT.Orbifold.eventually_exists_isTrial`).
 -/
 

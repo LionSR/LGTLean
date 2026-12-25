@@ -14,8 +14,8 @@ For the potential `V = ‖Z Zᴴ - 1‖² + κ |det Z - 1|²` of a link, the fun
 
 with constants `α`, `β`, `γ` that depend on `κ` and `N` solves the eikonal equation
 `½ |∇Φ|² = V` near `SU(N)` up to an error of third order in the distance
-(`LGT.Orbifold.exists_eikonal`). So `exp (-t Φ)` is the ground state of the scalars at large mass, to
-leading order.
+(`LGT.Orbifold.exists_eikonal`). So `exp (-t Φ)` is the ground state of the scalars at large mass,
+to leading order.
 -/
 
 open Matrix MeasureTheory Set Filter Topology

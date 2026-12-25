@@ -2710,8 +2710,10 @@ fixed ratio of the masses (`LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_
 minus that of the scalars, tends to the lowest energy of the Kogut–Susskind form
 (`LGT.Orbifold.tendsto_orbifold_groundEnergy`, `Models/Orbifold/HamiltonianLattice.lean`), also on
 gauge-invariant functions (`Models/Orbifold/GaugeInvariantLattice.lean`), and for one
-`U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`); both are
-statements on infima of Rayleigh quotients. Left: excited levels, the dynamics and a rate for `SU(N)`.
+`U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`). For `SU(N)`,
+`N ≥ 2`, every min-max value converges (`LGT.Orbifold.tendsto_orbifold_level`, `Models/Orbifold/Levels.lean`).
+All are statements on quadratic forms. To be moved to QICLean as well: `Net/Divergence.lean` and
+`Net/BallPoincare.lean`. Left: excited levels with the Gauss law, the dynamics and a rate for `SU(N)`.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.

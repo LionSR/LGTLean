@@ -579,5 +579,5 @@ Notes:
   infinite-mass limit of arXiv:2506.00755 is formalized for one link with gauge group `U(1)`, as a
   statement on infima of Rayleigh quotients, with an error of order `1/m`.
 - `bhm25_ground_energy.tex` (scope restriction, open): the Hamiltonian form of the infinite-mass
-  limit of arXiv:2506.00755 is formalized for the lowest energy on a finite lattice, as a statement
-  on infima of Rayleigh quotients, with and without the Gauss law, without a rate.
+  limit of arXiv:2506.00755 is formalized for every energy level on a finite lattice, as a statement
+  on min-max values of the energy forms, without a rate; the Gauss law only for the lowest energy.

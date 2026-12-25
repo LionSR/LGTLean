@@ -12,8 +12,9 @@ Every integral over the links near `SU(N)^L` is the average over the group of in
 ball around the identity with a weight (`LGT.Orbifold.integral_weight_act`,
 `LGT.Orbifold.integral_ballWeight_act`). The weight is the inverse of the Haar measure of the group
 elements that move a point into the ball. It varies at most by a factor that does not depend on the
-radius (`LGT.Orbifold.hits_le`, `LGT.Orbifold.le_hits`), since the Haar measure of a small ball grows
-at most by the factor `5 ^ D` when the radius is doubled (`LGT.Orbifold.measure_nearOne_two_mul_le`).
+radius (`LGT.Orbifold.hits_le`, `LGT.Orbifold.le_hits`), since the Haar measure of a small ball
+grows at most by the factor `5 ^ D` when the radius is doubled
+(`LGT.Orbifold.measure_nearOne_two_mul_le`).
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -310,7 +311,8 @@ theorem hits_le {r : ℝ} (hr : 0 < r) (Y : L → Matrix n n ℂ) :
     rw [mem_ofPred_eq, mem_closedBall_iff_norm] at hu
     rw [mem_closedBall_iff_norm] at hv
     change ‖coeLinks u - oneLinks‖ ≤ 2 * r
-    have h1 : coeLinks u - oneLinks = (act u (act v Y) - oneLinks) - act u (act v Y - oneLinks) := by
+    have h1 : coeLinks u - oneLinks =
+        (act u (act v Y) - oneLinks) - act u (act v Y - oneLinks) := by
       rw [act_sub, act_oneLinks]; abel
     rw [h1]
     refine (norm_sub_le _ _).trans ?_
