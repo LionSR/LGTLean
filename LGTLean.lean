@@ -638,6 +638,8 @@ import LGTLean.Net.ProductFormula.UnboundedOrder
 import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
+import LGTLean.Net.ProductTerms.BufferDiscount
+import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
