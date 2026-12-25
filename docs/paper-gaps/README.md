@@ -714,7 +714,15 @@ Notes:
   one-dimensional `SU(3)` QCD are identical. Proved for every number of flavors
   with the average in the eigenvalue representation of the source; the Weyl
   integration formula behind it is not formalized.
+<<<<<<< HEAD
 - `smp12_ssla26_dimer_cut_weights.tex` (scope restriction, open): the formula for the largest
   boundary probability of dimers on a cylinder in arXiv:1108.1699 and arXiv:2601.15377 is proved for
   the square lattice, and the inequality behind it for the triangular lattice with equal weights at
   the cut. The diagonal weight `t ≠ 0, 1` and the horizontal weight `α ≠ 1` of the sources are missing.
+=======
+- `dual_weights_resolved_terms.tex` (scope restriction, open): arXiv:1811.02817
+  states that the terms `W(n, n̄, {λ_ℓ})` of its equation `final_form` are
+  nonnegative. The formalization defines the term by the central projector of
+  `λ_ℓ` at every link and finds a negative one for `U(2)` and `d ≥ 3`. That this
+  is the printed sum over `a_ℓ, b_ℓ` is shown on paper only.
+>>>>>>> origin/claude/octonion-linearization

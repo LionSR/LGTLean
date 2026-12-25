@@ -1,6 +1,31 @@
 # Signs of the dual weights of pure Yang–Mills theory
 
-**Status: refuted by a paper argument with an exact computer evaluation; not formalized.**
+**Status: refuted.** Proved in Lean for every `SU(N)`, `N ≥ 2`, on every periodic lattice of dimension
+`d ≥ 4` and extent `L ≥ 3`: some `W(n, n̄)` equals `-N^{-33}`, so some term `W(n, n̄, λ)` is negative. Proved in
+Lean for `U(2)` and `SU(2)` and `d ≥ 3`: some term `W(n, n̄, λ)` equals `-2^{-17}`. The same for `U(3)`, `U(4)`,
+`U(5)` with four cubes is a paper argument with a numerical check.
+
+| Statement | Declaration in `LGTLean/DualWeights/` |
+|---|---|
+| `∫ tr(UA) tr(U⁻¹B) dU = tr(AB)/N` | `integral_trace_mul_trace_inv` |
+| `∫ tr(U²) (tr U)^{N-2} dU = -1` | `integral_trace_sq` |
+| Gluing of words along a link | `integral_merge`, `integral_glue` |
+| `W(n, n̄)` of equation `Yang_exp` | `weight` |
+| The surface, and that it is glued to the word `c c` | `surface`, `glues_surface` |
+| `W(n, n̄) = -N^{-33}` for all `N ≥ 2` | `weight_occupation` |
+| `SU(2)`, `SU(3)`, with occupation numbers `0` and `1` | `exists_weight_two`, `exists_weight_three` |
+| Not all `W(n, n̄)` are nonnegative | `not_weight_nonneg` |
+
+| The irreducible representations as blocks of the group algebra; they sum to `1` | `Block`, `sum_block` |
+| `W(n, n̄, λ)` of equation `final_form`, for `SU(N)` and `U(N)` | `resolvedWeight`, `unitaryResolvedWeight` |
+| `∑_λ W(n, n̄, λ) = W(n, n̄)` for `SU(N)` | `sum_resolvedWeight` |
+| Some `W(n, n̄, λ)` is negative, `SU(N)`, `N ≥ 2`, `d ≥ 4` | `exists_resolvedWeight_neg` |
+| `W(n, n̄, λ) = -2^{-17}`, `SU(2)`, `d ≥ 3`, occupation numbers `0` and `1` | `resolvedWeight_cubes` |
+| The same for `U(2)` | `unitaryResolvedWeight_cubes` |
+
+No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. The definition of
+`W(n, n̄, λ)` inserts the central projector of `λ_ℓ` at every link. That this is the sum over `a_ℓ, b_ℓ` printed in
+the source is shown on paper in `docs/paper-gaps/dual_weights_resolved_terms.tex`.
 
 ## The claim
 
@@ -72,18 +97,65 @@ The surface, as (base site; directions of the plaquette), directions `1, …, 4`
 (1,-1,-1,1; 2,3), (1,-1,0,0; 3,4), (1,-1,0,1; 2,3), (1,-1,1,0; 2,4), (1,0,-1,0; 2,3), (1,0,-1,0; 3,4),
 (1,0,0,0; 2,3), (1,0,0,1; 2,3), (1,0,1,0; 2,4), (1,1,0,0; 3,4).
 
+## Three dimensions
+
+**The terms with fixed `λ`.** Take three elementary cubes that meet at a site `x` and pairwise share a link at
+`x`, for example those with corners `(0,0,0)`, `(1,1,0)`, `(1,0,1)`, with `x = (1,1,1)`. Let `n` and `n̄` be `1` on
+the 18 plaquettes of their boundaries, oriented outwards. The three shared links have `d_ℓ = 2`, the other links
+`d_ℓ = 1`. For `d_ℓ = 2` the irreducible representations of `S_2` are one-dimensional, and the link integral is
+`∑_λ P_λ ⊗ P_λ / D_λ` with the projector `P_λ` on symmetric or antisymmetric tensors. At `x` the color lines of
+the three cubes give the trace of `P_λ P_λ' P_λ''` on `(ℂ^N)^{⊗3}`, each factor on two of the tensor factors; at the
+far end of a shared link they give `tr P_λ = D_λ`. For `N = 2` and three antisymmetric projectors
+
+`tr(P_12 P_13 P_23) = (8 - 3·4 + 3·2 - 4)/8 = -1/4`,
+
+and the 30 other links and 15 other corners give `2^{15 - 30}`. Hence `W(n, n̄, λ) = -2^{-17}`, at order `β^{18}`.
+With four cubes, every two of which share a link at `x` (24 plaquettes, six shared links, all antisymmetric), the
+trace is negative for `N = 2, 3, 4, 5` and positive for `N = 6`. So the printed inequality `final_form` fails for
+`d = 3`. The full contraction over color indices, in floating point and without gauge fixing, gives
+
+| `N` | Cubes | `W(n, n̄, λ)`, all `λ_ℓ` antisymmetric | `W(n, n̄)` |
+|---|---|---|---|
+| 2 | 3 | `-7.62939453125e-06 = -2^{-17}` | `2^{-12}` |
+| 2 | 4 | `-1.19209e-07` | `2^{-16}` |
+| 3 | 3 | `0` | `3^{-12}` |
+| 3 | 4 | `-2.15098e-10` | `3^{-16}` |
+| 4 | 4 | `-1.36424e-12` | `4^{-16}` |
+| 5 | 4 | `-1.31072e-14` | `5^{-16}` |
+
+**The sum over `λ`.** In these examples `W(n, n̄)` is positive, and no negative `W(n, n̄)` is known for `d = 3`.
+For `SU(2)` on `3 × 3 × 3` sites a random search that minimizes `W / ∑ |terms|` found only `W > 0`, with
+the smallest ratio `0.998`: about 600 000 steps with occupation numbers up to 2 and 13 000 with numbers up to 3,
+repeated visits and steps skipped for their size included. The terms are those of the expansion of the
+plaquette traces in characters, and some of them are negative. 
+
+A second search used `SU(2)` with occupation numbers `0` and `1` on larger boxes. The occupied plaquettes are then
+the boundary of a set of cubes, and every link has two or four of them. The integral over a link with four is a
+combination of two pairings, so `W` is a contraction of tensors with bonds of dimension two; it was evaluated in
+floating point, without sampling error. An annealing search that lowers `W` relative to the contraction with
+absolute values met only `W > 0`: 54 000 steps on `2³` cubes, 15 000 on `3³` and 13 000 on `4³`, repeated visits
+included. In 20 random sets of cubes in the `4³` box `W` was a power of two within rounding. This is not general:
+for the checkerboard of 32 cubes `W = 2^{-127.927}`. No proof of positivity was found.
+
+Whether `W(n, n̄) ≥ 0` holds for `d = 3` is open,
+and with it the claim "after contracting the tensor network" in three dimensions.
+
 ## Consequences and limits
 
 - Pure Yang–Mills theory in this representation has negative terms in four dimensions, before and after the
   contraction over `λ`. They appear at order `β^{34}` or lower; the order is not claimed to be minimal, and
   nothing is said about how severe the sign problem is.
-- The argument needs a one-sided curve on a surface that is embedded up to touching at sites. In three
-  dimensions a projective plane does not embed, and the claim is open there.
-- One search in December 2026 found no published discussion of negative weights of this kind. It is well known
-  that nonorientable surfaces enter the strong coupling expansion for `SU(2)`; the search was not thorough.
+- The argument for `W(n, n̄)` needs a one-sided curve on a surface that is embedded up to touching at sites. In three
+  dimensions a projective plane does not embed.
 
-## Plan for a formal proof
+## What was known
 
-`SU(2)` first: only `∫ dU U_{ij} Ū_{kl} = δδ/2` and `tr C² = (tr C)² - 2` are needed. State the gluing lemma for
-words in the links, let the kernel check the order of the 33 gluings, and conclude `W = -2^{-33}` for the
-integral over the Haar measure of the links. For `SU(3)` one needs in addition `∫ dU (tr U)³ = 1`.
+- Nonorientable surfaces in the strong coupling expansion for `SU(2)` are well known.
+- Negative terms are known in other dual forms of `SU(2)` gauge theory. C. Gattringer and C. Marchis,
+  arXiv:1609.00124, give a term of order `β⁴` with a negative sign in the expansion in abelian color cycles. In the
+  spin foam form in three dimensions the `18j` symbol takes negative values; see J. W. Cherrington,
+  J. D. Christensen and I. Khavkine, arXiv:0705.2629, and N. D. Hari Dass and D.-S. Shin, hep-lat/0011038, and for
+  four dimensions J. W. Cherrington, arXiv:0910.1890.
+- These are terms of finer or different expansions and do not contradict the claim discussed here. Searches in
+  December 2026 found no published statement that `W(n, n̄)` or `W(n, n̄, λ)` can be negative; they were not
+  exhaustive.
