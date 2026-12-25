@@ -59,6 +59,7 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
@@ -167,6 +168,7 @@ import LGTLean.Models.FluxMatter.LocalNet
 import LGTLean.Models.FluxMatter.LocalObservable
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
+import LGTLean.Models.FluxMatter.Screening
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
 import LGTLean.Models.FluxMatter.StrongCoupling
@@ -415,6 +417,7 @@ import LGTLean.Reduction.LocalDynamics
 import LGTLean.Reduction.LocalShiftSystem
 import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PositiveGroundState

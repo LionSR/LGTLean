@@ -1942,7 +1942,18 @@ theory these are the classical strong-coupling expansions):
   quasi-polynomial bond dimension for its ground state with no hypothesis on the gap
   (`States/GroundStateMPS/SchwingerStrongCoupling.lean`,
   `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_strongCoupling`)
-- [ ] the breaking of the string between static charges by dynamical matter
+- [x] the comparison of the least energies of two sectors that differ by a local change of the
+  configurations (`Reduction/LocalTransfer.lean`,
+  `LGT.FluxTail.HopData.IsLocalTransfer.groundEnergy_le`) (to QICLean)
+- [x] `U(1)` with fermions at every coupling `g ≠ 0`, on every finite lattice and for all masses: a
+  pair of static charges costs at most the masses and `(Σ_{e at x or y} |t_e|) √((1 - w)/w)`, `w` the
+  probability that `x` is empty and `y` occupied (`Models/FluxMatter/Screening.lean`,
+  `LGT.FluxMatter.groundEnergy_pair_le`), and since the sum of `w` over all pairs is fixed by Gauss'
+  law, a fraction of the pairs that does not depend on the volume is screened
+  (`LGT.FluxMatter.le_card_screened`); for lattice QED with staggered fermions there is no linear
+  potential in any dimension (`Examples/StaggeredQEDScreening.lean`)
+- [ ] all pairs of static charges, at strong coupling
+- [ ] the same for non-abelian gauge groups with matter in the fundamental representation
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
 - [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 
