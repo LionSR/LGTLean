@@ -649,6 +649,7 @@ import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
+import LGTLean.Models.YangMills.DressingHeights
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
@@ -917,6 +918,7 @@ import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.PoissonWordOmissionSites
+import LGTLean.Net.ClusterCounting
 import LGTLean.Net.PolymerClusters
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
@@ -1631,6 +1633,7 @@ import LGTLean.States.PEPS.Fermionic.SymmetryCompact
 import LGTLean.States.PEPS.Fermionic.Transfer
 import LGTLean.States.PEPS.Fermionic.TransferGauge
 import LGTLean.States.PEPS.Fermionic.Unroll
+import LGTLean.States.PEPS.ExpansionNetwork
 import LGTLean.States.PEPS.FinsumMatrix
 import LGTLean.States.PEPS.GappedPlanarGauge
 import LGTLean.States.PEPS.GaugeCorollaries
