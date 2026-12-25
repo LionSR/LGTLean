@@ -400,7 +400,7 @@ theorem fluxWeight_half (ε : ZMod L × ZMod L → ℝ) (p : ZMod L × ZMod L)
   ring
 
 /-- **The magnetic energy** for `γ^I = 0`: the second form of `maginfinitesum` of
-arXiv:2006.10038v2, line 313, with the Fourier components `(2L)⁻¹ e^{+i p·k}` of `½ δ_p`. -/
+arXiv:2006.10038v2, line 312, with the Fourier components `(2L)⁻¹ e^{+i p·k}` of `½ δ_p`. -/
 theorem magnetic_eq (ε : ZMod L × ZMod L → ℝ) (p : ZMod L × ZMod L) :
     (∑' N : ZeroSum (ZMod L × ZMod L), (-1) ^ (N.val p) * fluxWeight γ ε N.val) /
       ∑' N : ZeroSum (ZMod L × ZMod L), fluxWeight γ ε N.val =
