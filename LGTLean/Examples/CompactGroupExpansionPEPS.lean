@@ -185,7 +185,8 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
       rwa [← Finset.sum_coe_sort] at h5) M
   set Ω₀ := WithLp.ofLp (NormedSpace.exp (creation (.trivial oE)
     (dressing oE (cutoffEnergy s ev a) Φ fun _ : P ↦ (ρ : ℂ))) (ket oE)) with hΩ₀
-  refine ⟨_, u • Ω₀, u • truncatedVacuum oE (cutoffEnergy s ev a) Φ c₁ ρ M, 𝓛,
+  refine ⟨_, u • Ω₀, u • truncatedVacuum (fun p ↦ (plaq p).2.links) (.trivial oE)
+    (cutoffEnergy s ev a) Φ.term c₁ ρ M, 𝓛,
     clusterLink ⟨o, ho⟩ 𝓛 K, u, hr1, hr2, hr3, fun x ↦ ?_,
     fun e ↦ (hcard e).trans (le_of_eq ?_), fun g ↦ ?_,
     fun x hx ↦ hheight x fun h0 ↦ hx (by rw [Pi.smul_apply, h0, smul_zero]), ?_⟩
@@ -201,9 +202,11 @@ theorem IsLinkBasis.exists_cutoff_network [DecidableEq κ] [μ.IsMulLeftInvarian
     · rw [cutoffEnergy, cutoffEnergy, ev_eq_of_cutoffGauge_ne_zero Λ hcut hT hk]
     · exact ((commute_cutoffGauge_cutoffLoop Λ hcut hF g _).smul_right _).add_right
         ((commute_cutoffGauge_cutoffLoop Λ hcut hF g _).smul_right _)
-  · have h5 := norm_truncatedVacuum_sub_le (M := M) hw hc₁1 (Nat.le_add_left 1 (3 * d))
+  · have h5 := norm_truncatedVacuum_sub_le (M := M) hw (isCentralCharge_trivial _) hc₁1
+      (Nat.le_add_left 1 (3 * d))
       (fun e ↦ by convert card_neighbours_le h4 hs.card_le e) hρ0.le hlam hq
-    rw [hcρ, ← hΩ₀] at h5
+    rw [hcρ] at h5
+    change ‖WithLp.toLp 2 (_ - Ω₀)‖ ≤ _ * ‖WithLp.toLp 2 Ω₀‖ at h5
     rw [← smul_sub, WithLp.toLp_smul, norm_smul]
     have h6 : ‖u‖ * ‖WithLp.toLp 2 Ω₀‖ = 1 := by
       rwa [WithLp.toLp_smul, norm_smul] at hr1
