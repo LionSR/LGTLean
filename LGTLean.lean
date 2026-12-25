@@ -465,6 +465,8 @@ import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GaugeElectric
+import LGTLean.Models.YangMills.GaugeInvariantSector
+import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaussLaw
@@ -472,13 +474,16 @@ import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
 import LGTLean.Models.YangMills.HilbertSpace
 import LGTLean.Models.YangMills.InfiniteVolume
+import LGTLean.Models.YangMills.InfiniteVolumeClassical
 import LGTLean.Models.YangMills.InfiniteVolumeCore
 import LGTLean.Models.YangMills.InfiniteVolumeDynamics
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Models.YangMills.InfiniteVolumeHamiltonian
+import LGTLean.Models.YangMills.InfiniteVolumeTheory
 import LGTLean.Models.YangMills.InvariantVacuum
 import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
+import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopOperator
@@ -492,6 +497,7 @@ import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
 import LGTLean.Models.YangMills.PlaquettePotential
+import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaticCharges
@@ -554,6 +560,7 @@ import LGTLean.Net.GNSFlow
 import LGTLean.Net.GNSHamiltonian
 import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
+import LGTLean.Net.GappedForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GeneratorGap
@@ -567,6 +574,7 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InterlacedDrive
+import LGTLean.Net.InvariantSector
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LatticePowerSum
@@ -1096,6 +1104,7 @@ import LGTLean.Reduction.ProductVacuum.L1Operator
 import LGTLean.Reduction.ProductVacuum.Locality
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
+import LGTLean.Reduction.ProductVacuum.SiteBasisChange
 import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting

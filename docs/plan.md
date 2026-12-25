@@ -2716,7 +2716,13 @@ Stage 16, started:
   eigenvalue of its closure, and the rest of the spectrum lies in `[(4/5) c a, ∞)` (`Net/{OnSiteDynamics,GNSFlow,GroundFlow,
   VacuumLimit,LocalCore}.lean`, `Models/YangMills/{InfiniteVolumeDynamics,InfiniteVolumeCore}.lean`)
 - [ ] the static potential in infinite volume: the bounds of finite volume hold for the lower and upper limits over open boxes
-  (`Models/YangMills/StaticPotentialBoxes.lean`); open: the limit itself; the larger gap `4δ` on the gauge-invariant sector
+  (`Models/YangMills/StaticPotentialBoxes.lean`), and so do those of the string tension; open: the limit in the volume (needs
+  that the charged ground vectors stay near the charges), translation invariance, and the limit of `V(R)/R`
+- [x] the theory on `ℤ^d` for `SU(N)`, `U(N)`, `SO(N)`, `Sp(N)` with explicit constants; the gap `4δ` on the gauge-invariant sector of
+  the infinite lattice; independence of the basis of a link (`Models/YangMills/{InfiniteVolumeTheory,InfiniteVolumeClassical,
+  GaugeInvariantVectors,GaugeInvariantSector,LinkBasisChange,QuasiLocalBasisChange}.lean`, `Net/{GappedForm,InvariantSector}.lean`,
+  `Reduction/ProductVacuum/SiteBasisChange.lean`)
+- [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
 - [x] the same for the spin basis of `SU(2)` (`Realization/SpinRepresentative.lean`, `Models/SU2Lattice/SpinPicture.lean`)

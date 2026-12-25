@@ -271,17 +271,44 @@ section StrongCoupling
 variable {a : ℝ} {β : ℂ} {ρ : ℝ} (hs : IsUniformStrongCoupling (Fintype.card n) d c a β ρ)
 
 include hs in
-/-- **The vacuum in infinite volume is a limit of vacua** of the open lattices on `[-L, L]^d`, with
-converging dynamics; the commutators with the Hamiltonian and the gap are those of the finite
-lattices. -/
-theorem IsLinkBasis.exists_isVacuumLimit :
-    ∃ (Ω : ℕ → ConfigL2 (IntLink d) κ) (N : ℕ → UnitaryFlow (ConfigL2 (IntLink d) κ)),
+/-- **The vacuum in infinite volume is the limit of the vacua `Ω_L`** of the open lattices on
+`[-L, L]^d`, with converging dynamics; the commutators with the Hamiltonian and the gap are those of
+the finite lattices. The vectors `Ω_L` and the unitary groups `U_L = e^{-itH_L}` are those of the
+finite lattices, embedded in the square-summable functions of the configurations on `ℤ^d`. -/
+theorem IsLinkBasis.exists_isVacuumLimit_boxes :
+    ∃ (E₀ : ℕ → ℝ) (Ω : ∀ L : ℕ, ℓ²(((Fin d → Fin (2 * L + 1)) → Unit) ×
+        (HypercubicOpenLink (2 * L + 1) d → κ), ℂ))
+      (U : ∀ L : ℕ, UnitaryFlow ℓ²(((Fin d → Fin (2 * L + 1)) → Unit) ×
+        (HypercubicOpenLink (2 * L + 1) d → κ), ℂ)),
+      (∀ L, IsGroundVector
+        (pureBasis b (Fin d → Fin (2 * L + 1)) (HypercubicOpenLink (2 * L + 1) d))
+        (pureHamiltonian T (hypercubicOpen (2 * L + 1) d) (fun _ ↦ a)
+          (hypercubicOpenSquares (2 * L + 1) d) fun _ ↦ β) (E₀ L) (Ω L)) ∧
+      (∀ L, IsGeneratedBy (pureBasis b (Fin d → Fin (2 * L + 1)) (HypercubicOpenLink (2 * L + 1) d))
+        (U L) (pureHamiltonian T (hypercubicOpen (2 * L + 1) d) (fun _ ↦ a)
+          (hypercubicOpenSquares (2 * L + 1) d) fun _ ↦ β)) ∧
       IsVacuumLimit atTop (quasiLocalStarAlgebra (IntLink d) κ).subtype
-        (hb.infiniteVolumeFunctional hs) (hb.infiniteVolumeDynamics d a β) Ω N ∧
-      ∀ p ∈ hb.localCommutators d a β, ∀ᶠ L in atTop,
-        (p.1.val (Ω L), p.2.val (Ω L)) ∈ (N L).generator.graph ∧
-        ((N L).gapIntegral (4 / 5 * (c * a))
-          (p.1.val (Ω L) - ⟪Ω L, p.1.val (Ω L)⟫_ℂ • Ω L)).im ≤ 0 := by
+        (hb.infiniteVolumeFunctional hs) (hb.infiniteVolumeDynamics d a β)
+        (fun L ↦ embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+          (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L))
+        (fun L ↦ (hb.regionFlow d a β (boxLinks (fun _ ↦ -(L : ℤ)) (2 * L + 1))).rotate (E₀ L)) ∧
+      ∀ p ∈ hb.localCommutators d a β, ∀ᶠ L : ℕ in atTop,
+        (p.1.val (embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+            (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L)),
+          p.2.val (embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+            (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L))) ∈
+          ((hb.regionFlow d a β (boxLinks (fun _ ↦ -(L : ℤ)) (2 * L + 1))).rotate
+            (E₀ L)).generator.graph ∧
+        (((hb.regionFlow d a β (boxLinks (fun _ ↦ -(L : ℤ)) (2 * L + 1))).rotate
+          (E₀ L)).gapIntegral (4 / 5 * (c * a))
+          (p.1.val (embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+              (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L)) -
+            ⟪embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+                (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L),
+              p.1.val (embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+                (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L))⟫_ℂ •
+              embedL2 (placeLinks o (Fin d → Fin (2 * L + 1))
+                (openLinkEmb (fun _ ↦ -(L : ℤ)) (2 * L + 1))) (Ω L))).im ≤ 0 := by
   classical
   choose E₀ Ω hΩ hexp using hb.exists_openVacuumExpectation_eq (d := d) hs
   have hH := fun L : ℕ ↦ isDiagonalAddTerms_couplingHamiltonian
@@ -297,12 +324,12 @@ theorem IsLinkBasis.exists_isVacuumLimit :
     rw [hN, UnitaryFlow.rotate_apply, UnitaryFlow.rotate_apply, map_smul, ← hb.embedL2_flow (hUH L)]
   have h0 : ∀ L, (Ω L, 0) ∈ ((U L).rotate (E₀ L)).generator.graph := fun L ↦
     (hΩ L).mem_generator_graph (hUH L)
-  refine ⟨fun L ↦ J L (Ω L), N, ⟨fun L ↦ ?_, fun L t ↦ ?_, fun X ↦ ?_, fun t X ↦ ?_,
+  refine ⟨E₀, Ω, U, hΩ, hUH, ⟨fun L ↦ ?_, fun L t ↦ ?_, fun X ↦ ?_, fun t X ↦ ?_,
     hb.infiniteVolumeDynamics_zero a β, hb.infiniteVolumeDynamics_add a β⟩, ?_⟩
   · rw [LinearIsometry.norm_map, (hΩ L).norm_eq_one]
   · rw [← hJN, UnitaryFlow.mem_generator_graph_zero_iff.1 (h0 L)]
   · exact (hb.tendsto_openVacuumExpectation hs X.property).congr fun L ↦ hexp L X.val
-  · simp only [hN, UnitaryFlow.conj_rotate]
+  · simp only [UnitaryFlow.conj_rotate]
     exact (hb.tendsto_infiniteVolumeDynamics a β t X).comp tendsto_boxLinks
   rintro ⟨O, C⟩ hp
   obtain ⟨B, hO, K, hK, hC⟩ := hp
@@ -341,6 +368,21 @@ theorem IsLinkBasis.exists_isVacuumLimit :
     rw [← UnitaryFlow.gapIntegral_map (hJN L), map_sub, map_smul,
       ← LinearIsometry.inner_map_map (J L)] at h3
     rwa [hJ, hOJ] at h3
+
+include hs in
+/-- **The vacuum in infinite volume is a limit of vacua** of the open lattices on `[-L, L]^d`, with
+converging dynamics; the commutators with the Hamiltonian and the gap are those of the finite
+lattices. -/
+theorem IsLinkBasis.exists_isVacuumLimit :
+    ∃ (Ω : ℕ → ConfigL2 (IntLink d) κ) (N : ℕ → UnitaryFlow (ConfigL2 (IntLink d) κ)),
+      IsVacuumLimit atTop (quasiLocalStarAlgebra (IntLink d) κ).subtype
+        (hb.infiniteVolumeFunctional hs) (hb.infiniteVolumeDynamics d a β) Ω N ∧
+      ∀ p ∈ hb.localCommutators d a β, ∀ᶠ L in atTop,
+        (p.1.val (Ω L), p.2.val (Ω L)) ∈ (N L).generator.graph ∧
+        ((N L).gapIntegral (4 / 5 * (c * a))
+          (p.1.val (Ω L) - ⟪Ω L, p.1.val (Ω L)⟫_ℂ • Ω L)).im ≤ 0 := by
+  obtain ⟨E₀, Ω, U, -, -, h, h1⟩ := hb.exists_isVacuumLimit_boxes hs
+  exact ⟨_, _, h, h1⟩
 
 include hs in
 /-- **The vacuum is invariant under the dynamics**: `ω(τ_t(X)) = ω(X)`. -/
