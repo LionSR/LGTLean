@@ -1742,6 +1742,27 @@ pure gauge theory):
   configurations with integer fluxes and matter (`Reduction/UniformTrotter/DiagonalConjugation.lean`,
   `FluxHopping.lean`): the error constants contain no power of `1/g` (to QICLean)
 
+- [x] the untruncated dynamics exists (`Reduction/Propagator.lean`): for an unbounded diagonal `d`
+  and a bounded self-adjoint `V` on `ℓ²(X)`, `e^{−it(d+V)}` is a strongly continuous unitary group
+  with generator `d + V` on the domain of `d`, and `U(t)ψ` is the only solution of the Schrödinger
+  equation for `ψ` in the domain (`existsUnique_solution`); `HopData.hasDerivAt_propagator` and
+  `HopData.propagator_act` give the solution that the theorems on flux tails, spreading and local
+  observables start from. Global Picard–Lindelöf for Lipschitz fields in
+  `Reduction/LipschitzODE.lean` (to Mathlib; the rest to QICLean)
+- [x] applied to compact QED (`Examples/CompactQEDDynamics.lean`), `U(1)` with fermions
+  (`Models/FluxMatter/Dynamics.lean`) and `SU(2)` with fermions
+  (`Models/SU2Lattice/Dynamics.lean`): the solution exists for every state with a square-summable
+  `H_E ψ`, its generator on finite support is the Hamiltonian of the library, and for the two `U(1)`
+  theories the dynamics keeps the Gauss law and the flux of a link spreads at a finite rate for
+  every state
+- [x] the product formula for a general initial state (`norm_trotter_propagator_sub_le` in
+  `Examples/CompactQEDTrotter.lean` and `Models/FluxMatter/Trotter.lean`,
+  `norm_circuit_propagator_sub_le` in `Models/FluxMatter/TrotterCircuit.lean`): the energies above
+  the ground state are replaced by `‖(H + |P|/g²)ψ‖/‖ψ‖` at time 0; the bound is uniform in the
+  coupling for states for which this quantity is
+- [ ] the simulation on a finite register for a general initial state of bounded flux
+- [ ] the theorems on local observables stated for the propagator in place of a given solution
+
 Matrix product states for ground states of untruncated theories
 
 - [x] gapped ground state of `d + T` on `ℓ²(X)` truncated to a finite box

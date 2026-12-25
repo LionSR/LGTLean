@@ -385,6 +385,28 @@ theorem norm_evolution {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} (ho
       Complex.norm_exp_ofReal_mul_I]
   rw [norm_mul, norm_mul, this, this]
 
+/-- A constant added to the energies in `Σ_j ε_j c_j(t) ψ_j`. -/
+theorem evolution_add_const_mul {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ)) (ε : ι → ℝ) (c : ι → ℂ)
+    (b t : ℝ) : evolution ψ ε (fun j ↦ ((ε j + b : ℝ) : ℂ) * c j) t =
+      evolution ψ ε (fun j ↦ ε j * c j) t + (b : ℂ) • evolution ψ ε c t := by
+  rw [evolution, evolution, evolution, Finset.smul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [smul_smul, ← add_smul]
+  congr 1
+  push_cast
+  ring
+
+/-- The combination of orthonormal vectors with coefficients multiplied by numbers of modulus at
+most `a` is at most `a` times as long. -/
+theorem norm_evolution_mul_le {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ)
+    (ε : ι → ℝ) (c : ι → ℂ) {α : ι → ℝ} {a : ℝ} (h0 : 0 ≤ a) (ha : ∀ j, |α j| ≤ a) (t : ℝ) :
+    ‖evolution ψ ε (fun j ↦ α j * c j) t‖ ≤ a * ‖evolution ψ ε c t‖ := by
+  refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
+  rw [mul_pow, evolution, evolution, norm_sq_sum_smul ho, norm_sq_sum_smul ho, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  rw [mul_assoc, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (ha j) 2) (by positivity)
+
 /-- **The evolution solves the Schrödinger equation** `u' = -i h`, `h = Σ_j ε_j c_j(t) ψ_j`. -/
 theorem hasDerivAt_evolution {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ)) (ε : ι → ℝ) (c : ι → ℂ)
     (t : ℝ) : HasDerivAt (evolution ψ ε c)

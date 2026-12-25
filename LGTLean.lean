@@ -1,5 +1,6 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDCircuit
+import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDLocal
@@ -129,6 +130,7 @@ import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
+import LGTLean.Models.FluxMatter.Dynamics
 import LGTLean.Models.FluxMatter.EnergyDensity
 import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.FermionSpinRepresentation
@@ -172,6 +174,7 @@ import LGTLean.Models.SU2Chain.FermionElimination
 import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
+import LGTLean.Models.SU2Lattice.Dynamics
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxEnergy
 import LGTLean.Models.SU2Lattice.FluxTail
@@ -356,12 +359,14 @@ import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.LinkNet
+import LGTLean.Reduction.LipschitzODE
 import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalComparison
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PositiveGroundState
+import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries

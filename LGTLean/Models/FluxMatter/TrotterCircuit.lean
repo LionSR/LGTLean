@@ -31,7 +31,9 @@ With the error of the product formula the circuit of `r` steps, `t = rτ`, `n q 
 
 on every evolution `u` of energy at most `ω` above the ground state
 (`LGT.FluxMatter.norm_circuit_evolution_sub_le`). For `g ≤ 1` the number of gates for a given error
-does not depend on the coupling.
+does not depend on the coupling. For a general initial state `ψ` in the domain of `H`, compared with
+the dynamics `e^{-i t H}` of `LGTLean/Reduction/Propagator.lean`, the bound contains
+`‖(H + |P|/g²) ψ‖ / ‖ψ‖` in the place of `ω` (`LGT.FluxMatter.norm_circuit_propagator_sub_le`).
 
 The hopping gates of links without a common vertex commute, the parity strings of the fermions
 included (`LGT.FluxMatter.commute_hoppingGate`). If the order of the links follows a proper edge
@@ -58,8 +60,11 @@ own statement.
 
 * `LGT.FluxMatter.hoppingGate_apply` — the action of a hopping gate.
 * `LGT.FluxMatter.commute_hoppingGate` — hopping gates of disjoint links commute.
-* `LGT.FluxMatter.norm_circuit_evolution_sub_le` — **the error of the circuit, uniformly in the
+* `LGT.FluxMatter.norm_circuitStep_pow_sub_le` — the error of the splitting of the hopping terms.
+* `LGT.FluxMatter.norm_circuit_propagator_sub_le` — **the error of the circuit, uniformly in the
   coupling**.
+* `LGT.FluxMatter.norm_circuit_evolution_sub_le` — the same in terms of the energies above the
+  ground state.
 -/
 
 open scoped ComplexConjugate lp
@@ -186,6 +191,63 @@ theorem circuitStep_eq {κ μ : ℝ} {hκ0 : 0 ≤ κ} {hκ : ∀ e, ‖t e‖ �
 
 variable {n q D : ℕ}
 
+/-- The error of the splitting of the hopping terms into their gates, `r` steps. -/
+theorem norm_circuitStep_pow_sub_le {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
+    (hμ0 : 0 ≤ μ) (hμ : ∀ v, |m v| ≤ μ) (hD : ∀ e, (Finset.univ.filter fun e' ↦
+      ¬Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V)).card ≤ D)
+    {lE lK : List E} (hE : lE.Nodup) (hE' : ∀ e, e ∈ lE) (hK : lK.Nodup) (hK' : ∀ e, e ∈ lK)
+    {lV : List V} (hV : lV.Nodup) (hV' : ∀ v, v ∈ lV) {lP : List P} (hP : lP.Nodup)
+    (hP' : ∀ p, p ∈ lP) {τ : ℝ} (hτ : 0 ≤ τ) (r : ℕ) (ψ : ℓ²((V → Bool) × (E → ℤ), ℂ)) :
+    ‖(circuitStep Λ plaq g m t lE lV lP lK τ ^ r) ψ -
+        (strangStep (hopData Λ plaq g m t).diag (hoppingPart (hopData Λ plaq g m t)) τ ^ r) ψ‖ ≤
+      r * τ * τ ^ 2 * (2 / 3 * D ^ 2 * κ ^ 3 * Fintype.card E) * ‖ψ‖ := by
+  have h := (matterHopping Λ m t hκ0 hκ hμ0 hμ).norm_pow_hopCircuit_sub_le
+    (isLocal_matterHopping hD) hK hK' (hopData Λ plaq g m t).diag
+    (norm_expI_apply (isSelfAdjoint_sum Finset.univ fun p _ ↦
+      isSelfAdjoint_cellEnergy g (plaq p).2.flow) τ) τ r ψ
+  rw [← circuitStep_eq hE hE' hV hV' hP hP', op_matterHopping, ← strangStep_eq,
+    abs_of_nonneg hτ] at h
+  refine h.trans (le_of_eq ?_)
+  change r * (2 / 3 * Fintype.card E * D ^ 2 * κ ^ 3 * τ ^ 3) * _ = _
+  ring
+
+/-- **The error of the digital simulation of `U(1)` gauge theory with fermions, for a general
+initial state.** Under the hypotheses of `LGT.FluxMatter.norm_trotter_propagator_sub_le`, let one
+step be the circuit of the gates of single links, vertices, plaquettes and hops, each kind in any
+order, and let `U(s) = e^{-i s H}` be the dynamics with no truncation of the fluxes. For `ψ` in the
+domain of `H` with `‖(H + |P|/g²) ψ‖ ≤ 𝓔 ‖ψ‖`, `r` steps with `n q τ ≤ 1` satisfy, for
+`Γ = max(1, g²)`,
+
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (rτ) τ² ((nq/2 + κ (nq/2 + Γ + 4μ² + κ) + D κ² (1 + 2μ + κ))
+  (𝓔 + κ |E| + μ |V| + Γ (|E| + q |P|) / 2) + (2/3) D² κ³ |E|) ‖ψ‖`.
+
+The last term is the error of the splitting of the hopping terms; it does not contain the
+coupling. The bound is the library's own statement. -/
+theorem norm_circuit_propagator_sub_le (hg : g ≠ 0) {κ μ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
+    (hμ0 : 0 ≤ μ) (hμ : ∀ v, |m v| ≤ μ) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) (hn1 : 1 ≤ n)
+    (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n) (hq2 : 2 ≤ q)
+    (hq : ∀ p, (plaq p).2.length ≤ q) (hD : ∀ e, (Finset.univ.filter fun e' ↦
+      ¬Disjoint {Λ.src e, Λ.dst e} ({Λ.src e', Λ.dst e'} : Finset V)).card ≤ D)
+    {ψ h : ℓ²((V → Bool) × (E → ℤ), ℂ)} (hh : ∀ x, h x = (hopData Λ plaq g m t).act ψ x) {𝓔 : ℝ}
+    (h𝓔 : 0 ≤ 𝓔) (hE𝓔 : ‖h + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • ψ‖ ≤ 𝓔 * ‖ψ‖) {τ : ℝ}
+    (hτ : 0 ≤ τ) (hτ1 : n * q * τ ≤ 1)
+    {lE lK : List E} (hE : lE.Nodup) (hE' : ∀ e, e ∈ lE) (hK : lK.Nodup) (hK' : ∀ e, e ∈ lK)
+    {lV : List V} (hV : lV.Nodup) (hV' : ∀ v, v ∈ lV) {lP : List P} (hP : lP.Nodup)
+    (hP' : ∀ p, p ∈ lP) (r : ℕ) :
+    ‖(circuitStep Λ plaq g m t lE lV lP lK τ ^ r) ψ -
+        (hopData Λ plaq g m t).propagator (r * τ) ψ‖ ≤
+      r * τ * τ ^ 2 * ((n * q / 2 + κ * (n * q / 2 + max 1 (g ^ 2) + 4 * μ ^ 2 + κ) +
+          D * κ ^ 2 * (1 + 2 * μ + κ)) *
+        (𝓔 + κ * Fintype.card E + μ * Fintype.card V +
+          max 1 (g ^ 2) * (Fintype.card E + q * Fintype.card P) / 2) +
+            2 / 3 * D ^ 2 * κ ^ 3 * Fintype.card E) * ‖ψ‖ := by
+  have h2 := norm_trotter_propagator_sub_le hg hκ0 hκ hμ0 hμ hflow hn1 hn hq2 hq hD hh h𝓔 hE𝓔 hτ
+    hτ1 r
+  have h3 := norm_circuitStep_pow_sub_le (plaq := plaq) (g := g) hκ0 hκ hμ0 hμ hD hE hE' hK hK' hV
+    hV' hP hP' hτ r ψ
+  refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h3 h2).trans (le_of_eq ?_))
+  ring
+
 /-- **The error of the digital simulation of `U(1)` gauge theory with fermions, uniformly in the
 coupling.** Under the hypotheses of `LGT.FluxMatter.norm_trotter_evolution_sub_le`, let one step be
 the circuit of the gates of single links, vertices, plaquettes and hops, each kind in any order.
@@ -217,15 +279,9 @@ theorem norm_circuit_evolution_sub_le (hg : g ≠ 0) {E₀ ω κ μ : ℝ}
             ‖evolution ψ ε c 0‖ := by
   have h2 := norm_trotter_evolution_sub_le hg hE₀ hκ0 hκ hμ0 hμ hflow hn1 hn hq2 hq hD hω ho hε h1
     c hτ hτ1 r
-  have h3 := (matterHopping Λ m t hκ0 hκ hμ0 hμ).norm_pow_hopCircuit_sub_le
-    (isLocal_matterHopping hD) hK hK' (hopData Λ plaq g m t).diag
-    (norm_expI_apply (isSelfAdjoint_sum Finset.univ fun p _ ↦
-      isSelfAdjoint_cellEnergy g (plaq p).2.flow) τ)
-    τ r (evolution ψ ε c 0)
-  rw [← circuitStep_eq hE hE' hV hV' hP hP', op_matterHopping, ← strangStep_eq,
-    abs_of_nonneg hτ] at h3
+  have h3 := norm_circuitStep_pow_sub_le (plaq := plaq) (g := g) hκ0 hκ hμ0 hμ hD hE hE' hK hK' hV
+    hV' hP hP' hτ r (evolution ψ ε c 0)
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h3 h2).trans (le_of_eq ?_))
-  change r * (2 / 3 * Fintype.card E * D ^ 2 * κ ^ 3 * τ ^ 3) * _ + _ = _
   ring
 
 end FluxMatter

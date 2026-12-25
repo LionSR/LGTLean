@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.UniformTrotter.DiagonalPhase
+import LGTLean.Reduction.Propagator
 
 /-!
 # One step of the second-order product formula with an unbounded diagonal part
@@ -226,31 +226,19 @@ theorem strangStep_add_const (f : X → ℝ) (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(
       ← NormedSpace.algebraMap_exp_comm, ← Complex.exp_eq_exp_ℂ, ← Algebra.smul_def, expI]
   rw [strangStep, strangStep, h, mul_smul_comm, smul_mul_assoc]
 
-/-- A constant added to `B` and to the energies does not change the error of the product
-formula. -/
-theorem norm_strangStep_add_const_pow_sub (f : X → ℝ) (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (b τ : ℝ)
-    {ι : Type*} [Fintype ι] (ψ : ι → ℓ²(X, ℂ)) (ε : ι → ℝ) (c : ι → ℂ) (r : ℕ) :
-    ‖(strangStep f (B + (b : ℂ) • 1) τ ^ r) (evolution ψ (fun j ↦ ε j + b) c 0) -
-        evolution ψ (fun j ↦ ε j + b) c (r * τ)‖ =
-      ‖(strangStep f B τ ^ r) (evolution ψ ε c 0) - evolution ψ ε c (r * τ)‖ := by
-  have hev : ∀ t : ℝ, evolution ψ (fun j ↦ ε j + b) c t =
-      Complex.exp (-Complex.I * b * t) • evolution ψ ε c t := fun t ↦ by
-    rw [evolution, evolution, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [smul_smul, mul_left_comm, ← Complex.exp_add]
-    congr 3
-    push_cast
-    ring
+/-- A constant added to `B` does not change the error of the product formula. -/
+theorem norm_strangStep_add_const_pow_sub (f : X → ℝ) {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hB : IsSelfAdjoint B) {b : ℝ} (hb : IsSelfAdjoint (B + (b : ℂ) • 1)) (τ : ℝ) (ψ : ℓ²(X, ℂ))
+    (r : ℕ) : ‖(strangStep f (B + (b : ℂ) • 1) τ ^ r) ψ - propagator f hb (r * τ) ψ‖ =
+      ‖(strangStep f B τ ^ r) ψ - propagator f hB (r * τ) ψ‖ := by
   have hp : Complex.exp (-Complex.I * b * τ) ^ r =
       Complex.exp (((-(b * (r * τ)) : ℝ) : ℂ) * Complex.I) := by
     rw [← Complex.exp_nat_mul]
     congr 1
     push_cast
     ring
-  rw [strangStep_add_const, smul_pow, hev, hev, smul_apply, hp, Complex.ofReal_zero, mul_zero,
-    Complex.exp_zero, one_smul,
-    show -Complex.I * b * ((r * τ : ℝ) : ℂ) = ((-(b * (r * τ)) : ℝ) : ℂ) * Complex.I by
-      push_cast; ring, ← smul_sub, norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  rw [strangStep_add_const, smul_pow, smul_apply, hp, propagator_add_const hB hb, ← smul_sub,
+    norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
 
 /-! ### Sums of weighted translations -/
 

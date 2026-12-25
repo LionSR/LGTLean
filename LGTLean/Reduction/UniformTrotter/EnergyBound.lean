@@ -54,25 +54,6 @@ theorem IsMul.inner_eq {ψ φ ψ' φ' : ℓ²(X, ℂ)} (h : IsMul f ψ φ) (h' :
   rw [h x, h' x, map_mul, Complex.conj_ofReal]
   ring
 
-/-- If `h` is bounded by a constant plus a multiple of `|f|`, the domain of `f` lies in the domain
-of `h`. -/
-theorem IsMul.exists_of_le {h : X → ℝ} {ψ φ : ℓ²(X, ℂ)} (H : IsMul f ψ φ) {C C' : ℝ}
-    (hle : ∀ x, |h x| ≤ C + C' * |f x|) : ∃ η, IsMul h ψ η := by
-  have hm : Memℓp (fun x ↦ (h x : ℂ) * ψ x) 2 := by
-    rw [memℓp_two_iff]
-    refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun x ↦ ?_)
-      (((summable_norm_sq ψ).mul_left (2 * C ^ 2)).add
-        ((summable_norm_sq φ).mul_left (2 * C' ^ 2)))
-    rw [H x, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-      Real.norm_eq_abs, mul_pow, mul_pow]
-    have h1 : |h x| ^ 2 ≤ 2 * C ^ 2 + 2 * C' ^ 2 * |f x| ^ 2 :=
-      (pow_le_pow_left₀ (abs_nonneg _) (hle x) 2).trans
-        (by nlinarith [sq_nonneg (C - C' * |f x|)])
-    calc |h x| ^ 2 * ‖ψ x‖ ^ 2 ≤ (2 * C ^ 2 + 2 * C' ^ 2 * |f x| ^ 2) * ‖ψ x‖ ^ 2 :=
-          mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ = _ := by ring
-  exact ⟨⟨_, hm⟩, fun x ↦ rfl⟩
-
 /-- **A weighted sum of translations is bounded by the weights after translation.** Let `ω_k ≥ 0`
 and `Σ_k ω_k ≤ G`, and let `Σ_k G(σ_k⁻¹ y) ω_k(σ_k⁻¹ y) ≤ M(y)²`. Then
 `‖Σ_k ω_k |u ∘ σ_k|‖ ≤ ‖M u‖`. -/

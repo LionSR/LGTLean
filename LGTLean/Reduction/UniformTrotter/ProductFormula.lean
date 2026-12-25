@@ -17,16 +17,16 @@ link. At most `n` loops contain a link, a loop has at most `q ≥ 2` links, and 
 `S(τ) = e^{-i τ (A + M) / 2} e^{-i τ (B + K)} e^{-i τ (A + M) / 2}`.
 
 Let `κ` bound the hopping amplitudes, `δ` the change of `M` in a hop, and let a hop commute with
-all but `D` others. For a combination `u` of eigenvectors of `A + M + B + K` with energies at most
-`𝓔` in absolute value, and `n q τ ≤ 1`,
+all but `D` others. Let `H = A + M + B + K` and `U(t) = e^{-i t H}` (`LGT.propagator`). For a
+state `ψ` in the domain of `H` with `‖H ψ‖ ≤ 𝓔 ‖ψ‖`, and `n q τ ≤ 1`,
 
-`‖S(τ)^r u(0) - u(rτ)‖ ≤ (rτ) τ² ((nq/2) 𝓜 +
-  (κ (nq/2 + max(1, g²) + δ² + κ) + D κ² (1 + δ + κ)) (𝓜 + max(1, g²) |E|/2)) ‖u(0)‖`,
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (rτ) τ² ((nq/2) 𝓜 +
+  (κ (nq/2 + max(1, g²) + δ² + κ) + D κ² (1 + δ + κ)) (𝓜 + max(1, g²) |E|/2)) ‖ψ‖`,
 
 `𝓜 = 𝓔 + ‖M‖ + |E| κ + max(1, g²) qN/2`
-(`LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_evolution_sub_le`). Without the potential and
-the hopping terms this is `(nq/2) (rτ) τ² (𝓔 + max(1, g²) qN/2) ‖u(0)‖`
-(`LGT.UniformTrotter.norm_strangStep_pow_evolution_sub_le`). No power of `1/g` occurs, and the
+(`LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_propagator_sub_le`). Without the potential and
+the hopping terms this is `(nq/2) (rτ) τ² (𝓔 + max(1, g²) qN/2) ‖ψ‖`
+(`LGT.UniformTrotter.norm_strangStep_pow_propagator_sub_le`). No power of `1/g` occurs, and the
 fluxes are not truncated. The bound by the norms of the nested commutators grows as `1/g²`,
 because `[B, [B, A]]` has a norm of this order, and with a truncation of the fluxes at `Λ` the
 other nested commutator contributes a power of `Λ`.
@@ -42,8 +42,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.UniformTrotter.exists_secondDifference` — the second differences of the electric energy.
 * `LGT.UniformTrotter.norm_strangStep_sub_le_of_energy` — the error of one step.
-* `LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_evolution_sub_le` — the error of `r` steps.
-* `LGT.UniformTrotter.norm_strangStep_pow_evolution_sub_le` — the same without hopping terms.
+* `LGT.UniformTrotter.FluxHopping.norm_strangStep_pow_propagator_sub_le` — the error of `r` steps.
+* `LGT.UniformTrotter.norm_strangStep_pow_propagator_sub_le` — the same without hopping terms.
 -/
 
 open scoped ENNReal ComplexConjugate lp
@@ -677,55 +677,43 @@ theorem FluxHopping.neg_le_eigenvalue (𝓚 : FluxHopping E X) {ψ : ℓ²(X, �
   refine le_of_mul_le_mul_right ?_ (by have := norm_pos_iff.2 h0; positivity : 0 < ‖ψ‖ ^ 2)
   linarith
 
-/-- **The error of the product formula with hopping terms, uniformly in the coupling.** Let `ψ_j` be
-orthonormal eigenvectors of `A + M + B + K` in `ℓ²(X)`, with energies `|ε_j| ≤ 𝓔`, and let
-`u(t) = Σ_j c_j e^{-i ε_j t} ψ_j`. Let `κ` bound the hopping amplitudes, `δ` the change of the
-potential in a hop, and let every hop commute with all but `D` others. Then `r` steps
+/-- **The error of the product formula with hopping terms, uniformly in the coupling.** Let `ψ` lie
+in the domain of `H = A + M + B + K`, with `‖H ψ‖ ≤ 𝓔 ‖ψ‖`, and let `U(t) = e^{-i t H}`. Let `κ`
+bound the hopping amplitudes, `δ` the change of the potential in a hop, and let every hop commute
+with all but `D` others. Then `r` steps
 `S(τ) = e^{-i τ (A + M) / 2} e^{-i τ (B + K)} e^{-i τ (A + M) / 2}`, `n q τ ≤ 1`, satisfy
 
-`‖S(τ)^r u(0) - u(rτ)‖ ≤ (rτ) τ² ((nq/2) 𝓜 +
-  (κ (nq/2 + max(1, g²) + δ² + κ) + D κ² (1 + δ + κ)) (𝓜 + max(1, g²) |E|/2)) ‖u(0)‖`,
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (rτ) τ² ((nq/2) 𝓜 +
+  (κ (nq/2 + max(1, g²) + δ² + κ) + D κ² (1 + δ + κ)) (𝓜 + max(1, g²) |E|/2)) ‖ψ‖`,
 
-`𝓜 = 𝓔 + ‖M‖ + |E| κ + max(1, g²) qN/2`. -/
-theorem FluxHopping.norm_strangStep_pow_evolution_sub_le (𝓚 : FluxHopping E X) {D : ℕ}
+`𝓜 = 𝓔 + ‖M‖ + |E| κ + max(1, g²) qN/2`. The norm of `H U(t) ψ = U(t) H ψ` does not change in time,
+so that the condition on `ψ` holds along the whole evolution. -/
+theorem FluxHopping.norm_strangStep_pow_propagator_sub_le (𝓚 : FluxHopping E X) {D : ℕ}
     (h𝓚 : 𝓚.IsLocal D) (hg : g ≠ 0) (hw : IsSparse w n q) (hn : 1 ≤ n) (hq : 2 ≤ q)
-    {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ) {ε : ι → ℝ}
-    (hε : ∀ j x, 𝓚.energy g x * ψ j x + 𝓚.boundedPart w g (ψ j) x = ε j * ψ j x) {𝓔 𝓜 : ℝ}
-    (h𝓔 : 0 ≤ 𝓔) (hε𝓔 : ∀ j, |ε j| ≤ 𝓔) (h𝓜 : 𝓜 = 𝓔 + 𝓚.potBound + Fintype.card E * 𝓚.bound +
-      max 1 (g ^ 2) * (q * Fintype.card P / 2)) (c : ι → ℂ) {τ : ℝ} (hτ : 0 ≤ τ)
-    (hτ1 : n * q * τ ≤ 1) (r : ℕ) :
-    ‖(strangStep (𝓚.energy g) (𝓚.boundedPart w g) τ ^ r) (evolution ψ ε c 0) -
-        evolution ψ ε c (r * τ)‖ ≤
+    {ψ h : ℓ²(X, ℂ)} (hh : ∀ x, h x = 𝓚.energy g x * ψ x + 𝓚.boundedPart w g ψ x) {𝓔 𝓜 : ℝ}
+    (h𝓔 : 0 ≤ 𝓔) (hE : ‖h‖ ≤ 𝓔 * ‖ψ‖) (h𝓜 : 𝓜 = 𝓔 + 𝓚.potBound + Fintype.card E * 𝓚.bound +
+      max 1 (g ^ 2) * (q * Fintype.card P / 2)) {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : n * q * τ ≤ 1)
+    (r : ℕ) :
+    ‖(strangStep (𝓚.energy g) (𝓚.boundedPart w g) τ ^ r) ψ -
+        propagator (𝓚.energy g) (𝓚.isSelfAdjoint_boundedPart (w := w) (g := g)) (r * τ) ψ‖ ≤
       r * τ * τ ^ 2 * (n * q / 2 * 𝓜 +
         (𝓚.bound * (n * q / 2 + max 1 (g ^ 2) + 𝓚.stepBound ^ 2 + 𝓚.bound) +
           D * 𝓚.bound ^ 2 * (1 + 𝓚.stepBound + 𝓚.bound)) *
-            (𝓜 + max 1 (g ^ 2) * Fintype.card E / 2)) * ‖evolution ψ ε c 0‖ := by
-  have hsolve := linear_evolution (ε := ε) (ψ := ψ)
-    (A := fun χ x ↦ 𝓚.energy g x * χ x + 𝓚.boundedPart w g χ x) (fun c x ↦ by
-      simp only [map_sum, map_smul, sum_smul_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun i _ ↦ by ring) hε c
-  have hv : ∀ t, evolution ψ ε (fun j ↦ ε j * c j) t =
-      (evolution ψ ε (fun j ↦ ε j * c j) t - 𝓚.boundedPart w g (evolution ψ ε c t)) +
-        𝓚.boundedPart w g (evolution ψ ε c t) := fun t ↦ (sub_add_cancel _ _).symm
-  have hnorm : ∀ t, ‖evolution ψ ε (fun j ↦ ε j * c j) t‖ ≤ 𝓔 * ‖evolution ψ ε c t‖ := fun t ↦ by
-    refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
-    rw [mul_pow, evolution, evolution, norm_sq_sum_smul ho, norm_sq_sum_smul ho, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    rw [mul_assoc, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hε𝓔 j) 2) (by positivity)
-  have h := norm_strangStep_pow_sub_le (f := 𝓚.energy g) (B := 𝓚.boundedPart w g)
+            (𝓜 + max 1 (g ^ 2) * Fintype.card E / 2)) * ‖ψ‖ := by
+  set U := propagator (𝓚.energy g) (𝓚.isSelfAdjoint_boundedPart (w := w) (g := g)) with hU
+  have h1 := norm_strangStep_pow_sub_le (f := 𝓚.energy g) (B := 𝓚.boundedPart w g)
     𝓚.isSelfAdjoint_boundedPart (norm_strangStep_sub_le_of_energy 𝓚 hg hw hn hq h𝓚
-      (u := evolution ψ ε c)
-      (v := fun t ↦ evolution ψ ε (fun j ↦ ε j * c j) t - 𝓚.boundedPart w g (evolution ψ ε c t))
+      (u := fun t ↦ U t ψ) (v := fun t ↦ U t h - 𝓚.boundedPart w g (U t ψ))
       (fun t ↦ by
-        rw [← hv]
-        exact hasDerivAt_evolution ψ ε c t)
+        rw [sub_add_cancel]
+        exact hasDerivAt_propagator _ hh t)
       (fun t x ↦ by
-        rw [lp.coeFn_sub, Pi.sub_apply, hsolve]
-        ring) h𝓔 (fun t ↦ by
-        rw [← hv]
-        exact hnorm t) (fun t ↦ (norm_evolution ho ε c t).le) h𝓜 hτ hτ1) r
-  exact h.trans (le_of_eq (by ring))
+        rw [lp.coeFn_sub, Pi.sub_apply, hU, propagator_apply_of_domain _ hh, add_sub_cancel_right])
+      h𝓔 (fun t ↦ by
+        rw [sub_add_cancel, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
+        exact hE) (fun t ↦ (LinearIsometryEquiv.norm_map _ _).le) h𝓜 hτ hτ1) r
+  rw [hU, propagator_zero, ← hU] at h1
+  exact h1.trans (le_of_eq (by ring))
 
 /-! ### The case without hopping terms -/
 
@@ -751,24 +739,23 @@ theorem eigenvalue_nonneg {ψ : ℓ²(X, ℂ)} (h0 : ψ ≠ 0) {ε : ℝ}
   change -((0 : ℝ) + Fintype.card E * 0) ≤ ε at h
   simpa using h
 
-/-- **The error of the product formula, uniformly in the coupling.** Let `ψ_j` be orthonormal
-eigenvectors of `A + B` in `ℓ²(X)`, with energies `|ε_j| ≤ 𝓔`, and let
-`u(t) = Σ_j c_j e^{-i ε_j t} ψ_j`. Then `r` steps of length `τ`, `n q τ ≤ 1`, satisfy
+/-- **The error of the product formula, uniformly in the coupling.** Let `ψ` lie in the domain of
+`H = A + B`, with `‖H ψ‖ ≤ 𝓔 ‖ψ‖`, and let `U(t) = e^{-i t H}`. Then `r` steps of length `τ`,
+`n q τ ≤ 1`, satisfy
 
-`‖S(τ)^r u(0) - u(rτ)‖ ≤ (nq/2) (rτ) τ² (𝓔 + max(1, g²) qN/2) ‖u(0)‖`. -/
-theorem norm_strangStep_pow_evolution_sub_le (hg : g ≠ 0) (hw : IsSparse w n q) (hn : 1 ≤ n)
-    (hq : 2 ≤ q) {ι : Type*} [Fintype ι] {ψ : ι → ℓ²(X, ℂ)} (ho : Orthonormal ℂ ψ)
-    {ε : ι → ℝ} (hε : ∀ j x, electricEnergy g x * ψ j x + magneticEnergy w g (ψ j) x =
-      ε j * ψ j x) {𝓔 : ℝ} (h𝓔 : 0 ≤ 𝓔) (hε𝓔 : ∀ j, |ε j| ≤ 𝓔) (c : ι → ℂ) {τ : ℝ} (hτ : 0 ≤ τ)
-    (hτ1 : n * q * τ ≤ 1) (r : ℕ) :
-    ‖(strangStep (electricEnergy g) (magneticEnergy w g) τ ^ r) (evolution ψ ε c 0) -
-        evolution ψ ε c (r * τ)‖ ≤
-      n * q / 2 * (r * τ) * τ ^ 2 * (𝓔 + max 1 (g ^ 2) * (q * Fintype.card P / 2)) *
-        ‖evolution ψ ε c 0‖ := by
-  have h := (0 : FluxHopping E X).norm_strangStep_pow_evolution_sub_le isLocal_zero hg hw hn hq ho
-    (by simpa only [energy_zero, boundedPart_zero] using hε) h𝓔 hε𝓔 rfl c hτ hτ1 r
-  rw [energy_zero, boundedPart_zero] at h
-  refine h.trans (le_of_eq ?_)
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (nq/2) (rτ) τ² (𝓔 + max(1, g²) qN/2) ‖ψ‖`. -/
+theorem norm_strangStep_pow_propagator_sub_le (hg : g ≠ 0) (hw : IsSparse w n q) (hn : 1 ≤ n)
+    (hq : 2 ≤ q) (hB : IsSelfAdjoint (magneticEnergy (X := X) w g)) {ψ h : ℓ²(X, ℂ)}
+    (hh : ∀ x, h x = electricEnergy g x * ψ x + magneticEnergy w g ψ x) {𝓔 : ℝ} (h𝓔 : 0 ≤ 𝓔)
+    (hE : ‖h‖ ≤ 𝓔 * ‖ψ‖) {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : n * q * τ ≤ 1) (r : ℕ) :
+    ‖(strangStep (electricEnergy g) (magneticEnergy w g) τ ^ r) ψ -
+        propagator (electricEnergy g) hB (r * τ) ψ‖ ≤
+      n * q / 2 * (r * τ) * τ ^ 2 * (𝓔 + max 1 (g ^ 2) * (q * Fintype.card P / 2)) * ‖ψ‖ := by
+  have h1 := (0 : FluxHopping E X).norm_strangStep_pow_propagator_sub_le isLocal_zero hg hw hn hq
+    (by simpa only [energy_zero, boundedPart_zero] using hh) h𝓔 hE rfl hτ hτ1 r
+  rw [propagator_congr (energy_zero g) (boundedPart_zero w g) _ hB, energy_zero,
+    boundedPart_zero] at h1
+  refine h1.trans (le_of_eq ?_)
   change r * τ * τ ^ 2 * (n * q / 2 * (𝓔 + 0 + Fintype.card E * 0 +
     max 1 (g ^ 2) * (q * Fintype.card P / 2)) + (0 * (n * q / 2 + max 1 (g ^ 2) + 0 ^ 2 + 0) +
       ((1 : ℕ) : ℝ) * 0 ^ 2 * (1 + 0 + 0)) * _) * _ = _

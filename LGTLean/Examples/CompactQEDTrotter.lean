@@ -31,7 +31,10 @@ let the plaquettes have at most `q` links, and let `n q τ ≤ 1`. Then `r` step
 of order `t^{3/2} (nq)^{1/2} ((ω + |E| + q|P|)/ε)^{1/2}` for every `g ≤ 1`, with no truncation of
 the fluxes. The energy of the ground state enters through a trial state:
 `E₀ + |P|/g² ≤ |E|/2 + (3/2) q |P|` for every coupling
-(`LGT.CompactQED.lowerBound_add_le`).
+(`LGT.CompactQED.lowerBound_add_le`). For a state `ψ` in the domain of `H` that is not a combination
+of eigenvectors, the same bound holds against the dynamics `e^{-i t H}` of
+`LGTLean/Reduction/Propagator.lean`, with `𝓔 = ‖(H + |P|/g²) ψ‖ / ‖ψ‖` in the place of the energies
+(`LGT.CompactQED.norm_trotter_propagator_sub_le`).
 
 One step is exactly a circuit of commuting gates on single links, `e^{-i τ g² l_e² / 4}`, and on
 single plaquettes, `e^{i τ (U_p + U_p†)/(2g²)}` (`LGT.CompactQED.strangStep_eq_gates`), so the
@@ -49,7 +52,9 @@ two evolutions is that of the digital simulation of arXiv:1607.03656.
 
 * `LGT.CompactQED.hoppingPart_add_eq` — `H_B + |P|/g²` as a sum of squares.
 * `LGT.CompactQED.lowerBound_add_le` — the energy of the ground state, uniformly in `g`.
-* `LGT.CompactQED.norm_trotter_evolution_sub_le` — **the error of the product formula**.
+* `LGT.CompactQED.norm_trotter_propagator_sub_le` — **the error of the product formula**.
+* `LGT.CompactQED.norm_trotter_evolution_sub_le` — the same in terms of the energies above the
+  ground state.
 * `LGT.CompactQED.strangStep_eq_gates` — one step as a circuit of gates.
 -/
 
@@ -93,6 +98,40 @@ theorem lowerBound_add_le (hg : g ≠ 0) {E₀ : ℝ} (hE : (hopData Λ plaq g).
     (fun _ ↦ le_rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun p hp ↦ absurd (Set.mem_range_self p) hp
 
 omit [Fintype V] [DecidableEq V] in
+/-- **The error of the product formula for compact QED, for a general initial state.** Let `H` be
+the Kogut–Susskind Hamiltonian, with no truncation of the fluxes, and `U(t) = e^{-i t H}`. Let `ψ`
+lie in its domain, with `‖(H + |P|/g²) ψ‖ ≤ 𝓔 ‖ψ‖`; the constant makes the magnetic term
+nonnegative, and the ground state has `𝓔 ≤ |E|/2 + (3/2) q |P|` for every coupling
+(`LGT.CompactQED.lowerBound_add_le`). Let every link lie in at most `n ≥ 1` plaquettes, each passing
+it at most once, and let the plaquettes have at most `q ≥ 2` links. Then `r` steps
+`S(τ) = e^{-i τ H_E / 2} e^{-i τ H_B} e^{-i τ H_E / 2}` with `n q τ ≤ 1` satisfy
+
+`‖S(τ)^r ψ - U(rτ) ψ‖ ≤ (nq/2) (rτ) τ² (𝓔 + max(1, g²) q |P| / 2) ‖ψ‖`. -/
+theorem norm_trotter_propagator_sub_le (hg : g ≠ 0) (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
+    (hn1 : 1 ≤ n) (hn : ∀ e, (Finset.univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n)
+    (hq2 : 2 ≤ q) (hq : ∀ p, (plaq p).2.length ≤ q) {ψ h : ℓ²(E → ℤ, ℂ)}
+    (hh : ∀ l, h l = (hopData Λ plaq g).act ψ l) {𝓔 : ℝ} (h𝓔 : 0 ≤ 𝓔)
+    (hE : ‖h + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • ψ‖ ≤ 𝓔 * ‖ψ‖) {τ : ℝ} (hτ : 0 ≤ τ)
+    (hτ1 : n * q * τ ≤ 1) (r : ℕ) :
+    ‖(strangStep (hopData Λ plaq g).diag (hoppingPart (hopData Λ plaq g)) τ ^ r) ψ -
+        (hopData Λ plaq g).propagator (r * τ) ψ‖ ≤
+      n * q / 2 * (r * τ) * τ ^ 2 * (𝓔 + max 1 (g ^ 2) * (q * Fintype.card P / 2)) * ‖ψ‖ := by
+  have hb := hoppingPart_add_eq Λ plaq g
+  have hB : IsSelfAdjoint (hoppingPart (hopData Λ plaq g) +
+      ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1) := by
+    rw [hb]
+    exact isSelfAdjoint_magnetic
+  rw [← norm_strangStep_add_const_pow_sub _ (isSelfAdjoint_hoppingPart _) hB]
+  have hh' : ∀ l, (h + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • ψ) l = electricEnergy g l * ψ l +
+      (hoppingPart (hopData Λ plaq g) + ((Fintype.card P / g ^ 2 : ℝ) : ℂ) • 1) ψ l := fun l ↦ by
+    rw [lp.coeFn_add, Pi.add_apply, hh, act_eq, add_apply, lp.coeFn_add, Pi.add_apply]
+    exact add_assoc _ _ _
+  revert hB hh'
+  rw [hb]
+  exact fun hB hh' ↦ norm_strangStep_pow_propagator_sub_le hg
+    (PureFlux.isSparse_flow hflow hn hq) hn1 hq2 hB hh' h𝓔 hE hτ hτ1 r
+
+omit [Fintype V] [DecidableEq V] in
 /-- **The error of the product formula for compact QED, uniformly in the coupling.** Let `ψ_j` be
 orthonormal eigenvectors of the Kogut–Susskind Hamiltonian, with no truncation of the fluxes, with
 energies `ε_j ≤ E₀ + ω`, `E₀` a lower bound of the energy, and let
@@ -131,13 +170,13 @@ theorem norm_trotter_evolution_sub_le (hg : g ≠ 0) {E₀ ω : ℝ}
   have hle : ∀ j, ε j + b ≤ ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P := fun j ↦ by
     linarith [h1 j]
   have hge : ∀ j, 0 ≤ ε j + b := fun j ↦ eigenvalue_nonneg (ho.ne_zero j) (hε' j)
-  have h := norm_strangStep_pow_evolution_sub_le hg hw hn1 hq2 ho hε'
-    (𝓔 := ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P) (by positivity)
-    (fun j ↦ by rw [abs_of_nonneg (hge j)]; exact hle j) c hτ hτ1 r
-  rw [← hb', norm_strangStep_add_const_pow_sub] at h
-  have hinit : ‖evolution ψ (fun j ↦ ε j + b) c 0‖ = ‖evolution ψ ε c 0‖ := by
-    simp [evolution]
-  rw [hinit] at h
+  have h := norm_trotter_propagator_sub_le hg hflow hn1 hn hq2 hq (ψ := evolution ψ ε c 0)
+    (act_evolution _ hε c 0) (𝓔 := ω + Fintype.card E / 2 + 3 / 2 * q * Fintype.card P)
+    (by positivity) (by
+      rw [← evolution_add_const_mul]
+      exact norm_evolution_mul_le ho ε c (by positivity)
+        (fun j ↦ by rw [abs_of_nonneg (hge j)]; exact hle j) 0) hτ hτ1 r
+  rw [HopData.propagator_evolution hε] at h
   refine h.trans (le_of_eq ?_)
   ring
 
