@@ -49,8 +49,8 @@ theorem scanStatement : ScanStatement := by
   obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
   obtain ⟨C₁, k₁, N₁, hC₁, h1⟩ := exists_scanThresholds F C_T P Cent eent Cen een B₀ b
   obtain ⟨C₂, k₂, N₂, hC₂, h2⟩ := exists_sharp_scanOf F hg hB₀ b
-  refine ⟨min ct (1 / 2), C₁ + C₂ + 1, max k₁ k₂, max N₁ N₂, lt_min hct (by norm_num), by positivity,
-    ?_⟩
+  refine ⟨min ct (1 / 2), C₁ + C₂ + 1, max k₁ k₂, max N₁ N₂, lt_min hct (by norm_num),
+    by positivity, ?_⟩
   intro n hn Λ q Ψ A T hT r₀ μ₀ κ κ' _ _ _ e t lam₀ b_sh E hin hr₀ hμ₀ hlam0 hlam₀ W p₀ p₁ η hW
     hsmall hp₀ hp₀₁ hp₁ hη
   have hq : ∀ v, NeZero (q v) := neZero_of_norm_eq_one hin.norm_eq_one

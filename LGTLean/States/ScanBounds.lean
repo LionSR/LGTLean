@@ -396,9 +396,9 @@ theorem exists_scan_at_scale (F : ScannerExponents) {g P e ω ζ x B₀ : ℝ} (
 /-! ### The first use -/
 
 /-- **The bound of the entropy of the target from the statement of the scan.** For `2 · 10⁻⁶ < e₀`
-and all bounds `B₀ (log n)^b` of the data there are `a` and `N` such that every vector with the
-input of the scan and with terms as in `LGT.AreaLawInterface.ScanTerms` satisfies
-`S(T) ≤ a (1 + c) n^(1 + (1 - ℓ) η)` for `n ≥ N(c)`. The gap `g` of the terms is
+and all bounds `B₀ (log n)^b` of the data there is `N` such that every vector with the input of the
+scan and with terms as in `LGT.AreaLawInterface.ScanTerms` satisfies
+`S(T) ≤ 38 (1 + c) n^(1 + (1 - ℓ) η)` for `n ≥ N(c)`. The gap `g` of the terms is
 a hypothesis. -/
 theorem exists_regionEntropy_target_le {e₀ g B₀ : ℝ} (b : ℕ)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀1 : e₀ < 1) (hg : 0 < g) (hB₀ : 0 ≤ B₀) :

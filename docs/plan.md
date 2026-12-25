@@ -3311,8 +3311,9 @@ the proof for spins are met when the dimensions grow with a power of `log n`
 for a state with a family of local constraints on sites of different dimensions
 (`States/{AmplificationStatement,AmplificationPadding}.lean`). The scan is proved
 for such a state as well, with the gap as a hypothesis (`States/{ScanStatement,ScanProof}.lean`, record in
-`docs/conjectures/area_law_scan.md`). Left: the two bounds of the bootstrap and of the collar from the scan, hence the area law with a constant independent of the
-cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
+`docs/conjectures/area_law_scan.md`), and so are its two uses, for terms whose data are powers of `log n`
+(`States/ScanBounds.lean`). Left: their application to the ground state of compact QED, hence the area law with a constant independent of the
+cutoff beyond strong coupling (summary and literature in `docs/conjectures/area_law_result.md`); `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
 Outside the scope and the stages, at the request of the repository owner:
 

@@ -181,3 +181,28 @@ dynamics of Hamiltonian lattice gauge theory, found the following.
   observables, that is independent of the volume or holds in infinite volume. This says only what
   these searches returned. Each of the two parts of the proof is known, and their combination may be
   regarded as known to experts.
+
+**The gap from correlation functions.** Searches of the web in December 2026, for energy gaps from real-time correlation
+functions, filtered time series, quantum subspace methods, monotone effective masses and upper bounds for the gap in infinite
+volume, found the following. The sources cited here were opened; the searches were not exhaustive.
+
+- **Gaps from filtered time series are known.** Lee, Scott and Scarola, arXiv:2212.14039, multiply the time series by a
+  filter such as `e^{-ηt}` and read the gap from a peak of the Fourier transform. Sun, Vilchez-Estevez, Vedral, Boothroyd and Kim,
+  arXiv:2305.07649, sample the times of the evolution of observables from a probability distribution, and bound the time and
+  the number of measurements for one transition energy (Proposition `prop:transition_energy`); the bound contains the
+  coherence of the transition and its distance from the others. Averages over random times as in `gapAverage` are of this kind.
+- **The mass gap from real time.** Bedaque, Murairi, Rupak and Simonyan, arXiv:2512.21282, propose to read the mass gap from the
+  oscillation of one observable, for a lattice sigma model in 1+1 dimensions on quantum hardware and in simulations.
+- **Upper bounds that converge.** In Euclidean time the effective mass is the power iteration for the transfer matrix
+  (Wagman, arXiv:2406.20009). The bounds `m_n` are a power iteration as well, for the function `(1 + H²/μ²)^{-1}` of the
+  Hamiltonian in place of the transfer matrix, and at real times. That such bounds decrease and converge is not a new idea.
+- **Bounds in infinite volume.** Xu, Schötz, Wang, Magron, Klep, Fawzi and Renou, arXiv:2606.03836, treat lattice systems with
+  finite-dimensional sites and finite-range interactions. A hierarchy of semidefinite programs gives certified upper bounds
+  that decrease to the bulk gap (Theorem `thm:CompletenessSDPHierarchy`), without a ground state as an input. No general algorithm
+  gives convergent lower bounds, and no convergent algorithm for upper bounds has a computable rate (Corollary
+  `cor:BulkGapNoConvergenceRate`). This concerns all Hamiltonians of a class, and not a single model with a known gap. It agrees
+  with the two restrictions above: the number `n` in `exists_register_channelMass` is not explicit, and there is no lower
+  bound from finitely many values.
+- The searches found no statement for the untruncated Kogut–Susskind Hamiltonian in infinite volume that derives an upper bound
+  for the gap, or the mass in a channel, from the correlation functions of a finite register with an error bound. This says only
+  what these searches returned. Its parts, a truncation, a filter and a variational bound, are each of a known type.
