@@ -257,6 +257,7 @@ import LGTLean.Gauge.FundamentalGroup
 import LGTLean.Gauge.GaussGenerator
 import LGTLean.Gauge.GlobalSymmetry
 import LGTLean.Gauge.HermitianCouplings
+import LGTLean.Gauge.Interlacing
 import LGTLean.Gauge.JordanWigner
 import LGTLean.Gauge.KogutSusskind
 import LGTLean.Gauge.Lattice
@@ -322,6 +323,7 @@ import LGTLean.Gauge.PlanarHeatBathGap
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.RectangleIntegration
 import LGTLean.Gauge.ShortestPath
+import LGTLean.Gauge.SignDressing
 import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
@@ -874,6 +876,7 @@ import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites
+import LGTLean.Net.PairSign
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
