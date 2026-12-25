@@ -285,7 +285,8 @@ variable [MeasurableSpace (Matrix.specialUnitaryGroup n ℂ)]
 
 /-- **The Wilson loops of `SU(N)`** in the vacuum at strong coupling, `N ≥ 2`, `d ≥ 2`,
 `320 e N² (d - 1) < (N² - 1) g⁴`: the exponent is the number of the cells of a coordinate plane
-around which the projection of the line winds a number of times not divisible by `N`. -/
+around which the projection of the line winds a number of times not divisible by `N`; for `SU(2)`
+these are the cells with an odd winding number. -/
 theorem norm_loop_le_specialUnitary (hω : IsInfiniteVolumeVacuum hb g2 ρ Δ Δ₀ ω)
     (hT : IsColourBasis T) (hg : 0 < g2)
     (h : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * (d - 1 : ℕ) <

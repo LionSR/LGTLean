@@ -3348,7 +3348,9 @@ commuting matter at strong coupling the gap, the area law and the gauge-invarian
 fermions, if a central element of the group acts as the fermion parity (`Examples/{CompactGroupFermions,CompactGroupFermionAreaLaw}.lean`,
 `Gauge/SignDressing.lean`), such as for `U(N)` and for `SU(N)` with `N` even
 (`Examples/{SpecialUnitaryFermions,StaggeredFermionAreaLaw}.lean`); left are light matter
-(`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`).
+(`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
+gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
+(`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis; the area law is not.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
 the formula of this entropy over the sectors of the electric centre for a nonabelian group

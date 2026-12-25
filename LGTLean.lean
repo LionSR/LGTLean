@@ -795,6 +795,10 @@ import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
+import LGTLean.Net.InvariantFilter.Optimum
+import LGTLean.Net.InvariantFilter.Pins
+import LGTLean.Net.InvariantFilter.Stationarity
+import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
@@ -1490,6 +1494,7 @@ import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
+import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
 import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator

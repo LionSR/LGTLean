@@ -4,13 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Batteries.Tactic.OpenPrivate
-import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+import LGTLean.Net.FilteredSurprisal
+import LGTLean.Net.InvariantFilter.Pins
 
 /-!
 # The entropy discount from a buffer, without the local dimension
 
-Let `H = ∑_i h_i` be a Hamiltonian on finitely many sites with a unique ground state `Ω` and a gap
-`Δ`. QICLean's `Entropy.two_mul_condEntropy_le`, Lemma 3.2 of the area-law manuscript, bounds the
+Let `H = ∑_i h_i` be a Hamiltonian on finitely many sites with an eigenvector `Ω` and a gap `Δ`.
+QICLean's `Entropy.two_mul_condEntropy_le`, Lemma 3.2 of the area-law manuscript, bounds the
 entropy of a region conditioned on a buffer around it. Its error depends on a bound of the norms of
 all terms and on the dimensions of their supports. This file states the same bound for terms that
 are sums of few products across every cut:
@@ -25,11 +26,17 @@ terms (`LGT.ProductTerms.two_mul_condEntropy_le`). For a rotor, a boson or the l
 theory, the interaction is a sum of products of bounded operators, while the on-site energy is
 unbounded and the dimension is that of a cutoff.
 
-The proof is that of QICLean with two changes. The estimate of the energy of the optimal filters
-uses the sharp form `a² ∑ ‖c‖ ‖d‖` of the conjugation bound, which holds for every decomposition
-into products. In the moment bound for the marginal, a term on one side of the cut is replaced by
-many equal fractions of itself, each of norm at most `J`: a term on one side does not contribute to
-the error, so their number does not matter.
+**The gap is assumed on the vectors that are invariant under an on-site symmetry only**
+(`Entropy.HasInvariantGap`), such as the gauge-invariant states. The filters of the proof are then
+invariant filters, and the bound contains the cost of the symmetry on the region
+(`Entropy.HasInvariantPins`), which vanishes for the trivial symmetry. See
+`LGTLean/Net/InvariantFilter/`.
+
+The proof is that of QICLean with two further changes. The estimate of the energy of the optimal
+filters uses the sharp form `a² ∑ ‖c‖ ‖d‖` of the conjugation bound, which holds for every
+decomposition into products. In the moment bound for the marginal, a term on one side of the cut is
+replaced by many equal fractions of itself, each of norm at most `J`: a term on one side does not
+contribute to the error, so their number does not matter.
 
 The statements mention no gauge theory. They belong in QICLean, next to
 `QICLean/ManyBody/Entropy/Filter/BufferDiscount.lean`, and are stated here while their form is
@@ -58,9 +65,7 @@ open Matrix Entropy
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator
 
 open private abs_re_inner_sub_chain_conj_le_of_local_bound re_inner_sub_le_of_term_bounds
-  normalized_chain_data_of_max from QICLean.ManyBody.Entropy.Filter.ChainEnergy
-open private sqrt_mul_chainOptimum_succ_le_of_max_energy from
-  QICLean.ManyBody.Entropy.Filter.Prefix
+  from QICLean.ManyBody.Entropy.Filter.ChainEnergy
 
 noncomputable section
 
@@ -97,6 +102,7 @@ theorem cutLogBudget_const {κ : Type*} (Cr : Finset κ) (N : ℕ) :
   rw [Entropy.cutLogBudget, Finset.sum_const, nsmul_eq_mul, budget]
 
 variable {h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} {S : ι → Finset V} {J : ℝ} {N : ℕ}
+  {G : ManyBody.OnsiteSymmetry fun v ↦ Fin (n v)}
   {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} {E₀ Δ : ℝ}
 
 /-! ### Terms on one side of a cut -/
@@ -118,14 +124,14 @@ theorem isOneSided_zero : (0 : Matrix (α × β) (α × β) ℂ).IsOneSided :=
 
 /-- **The moment bound without a norm bound on the terms on one side.** This is QICLean's
 `Entropy.log_surprisalMoment_eigenvalues_le`, where the bound `J` of the norm is assumed for the
-crossing terms only. A term on one side is replaced by `K` copies of its `K`-th part. -/
+crossing terms only, and the gap for the functions of the marginal only. A term on one side is
+replaced by `K` copies of its `K`-th part. -/
 theorem log_surprisalMoment_eigenvalues_le {k : ι → Matrix (α × β) (α × β) ℂ} {Cr : Finset ι}
     {Ψ : EuclideanSpace ℂ (α × β)} {ρ : Matrix α α ℂ} (hherm : ∀ i, (k i).IsHermitian)
     (hJ : 0 < J) (hN : 1 ≤ N) (hnorm : ∀ i ∈ Cr, ‖k i‖ ≤ J) (hone : ∀ i ∉ Cr, (k i).IsOneSided)
     (hcross : ∀ i ∈ Cr, (k i).HasProductDecomposition J (N ^ 2)) (hΨ : ‖Ψ‖ = 1) (hΔ : 0 < Δ)
     (heig : toEuclideanLin (∑ i, k i) Ψ = (E₀ : ℂ) • Ψ)
-    (hgap : ((∑ i, k i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ)))).PosSemidef)
+    (hgap : HasMarginalGap (∑ i, k i) Ψ ρ E₀ Δ)
     (hρdef : partialTraceRight (vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) = ρ)
     (hρ : ρ.IsHermitian) {u : ℝ} (hu : |u| ≤ tailRadius (J / Δ) (budget Cr.card N)) :
     Real.log (surprisalMoment hρ.eigenvalues u) ≤
@@ -158,7 +164,8 @@ theorem log_surprisalMoment_eigenvalues_le {k : ι → Matrix (α × β) (α × 
   have hcard : budget Cr.card N = Entropy.cutLogBudget Cr' fun _ ↦ N := by
     rw [cutLogBudget_const, Finset.card_map]
   rw [hcard] at hu ⊢
-  refine Entropy.log_surprisalMoment_eigenvalues_le (h := k') (Cr := Cr') (dim := fun _ ↦ N)
+  refine Entropy.log_surprisalMoment_eigenvalues_le_of_marginalGap (h := k') (Cr := Cr')
+    (dim := fun _ ↦ N)
     ?_ hJ.le ?_ ?_ (fun _ _ ↦ hN) ?_ hΨ hΔ (by rw [hsum]; exact heig) (by rw [hsum]; exact hgap)
     hρdef hρ hu
   · rintro (i | p)
@@ -198,11 +205,11 @@ end OneSided
 /-! ### The norm of one filter -/
 
 /-- **The norm of one filter.** This is QICLean's `Entropy.norm_localLift_sq_le_exp` with the budget
-of `HasProductTerms`. -/
-theorem norm_place_sq_le_exp (hh : HasProductTerms h S J N) (hΩ : ‖Ω‖ = 1) (hΔ : 0 < Δ)
+of `HasProductTerms` and a gap on the invariant vectors. -/
+theorem norm_place_sq_le_exp (hh : HasProductTerms h S J N) (hΩ : ‖Ω‖ = 1)
+    (hΩG : G.IsInvariantVector Ω) (hΔ : 0 < Δ)
     (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hgap : HasInvariantGap G (∑ i, h i) Ω E₀ Δ)
     {B : Finset V} {f a : ℝ} (hf : 0 < f) (ha : 0 < a) (ha2 : a ≤ 1 / 2)
     {L : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) ℂ} (hL : IsFeasibleFilter f a L)
@@ -253,14 +260,21 @@ theorem norm_place_sq_le_exp (hh : HasProductTerms h S J N) (hΩ : ‖Ω‖ = 1)
           (ManyBody.cutEquiv (fun v ↦ Fin (n v)) B σ₀).1)
     (hh.decomposition B) hΩ' hΔ
     (by rw [hsum, ← cutVector_toEuclideanLin, heig]; rfl)
-    (by
-      have h1 := (posSemidef_submatrix_equiv
-        (ManyBody.cutEquiv (fun v ↦ Fin (n v)) B).symm).mpr hgap
-      convert h1 using 1
-      rw [hsum]
-      ext a b
-      simp [ManyBody.cutOperator, reindex_apply, Matrix.sub_apply,
-        Matrix.smul_apply, Matrix.one_apply, vecMulVec_apply])
+    (fun g ↦ by
+      -- the vectors `g(ρ) Ω` are invariant
+      have h1 := hgap _ (((hΩG.regionState B).cfc hρ g).place_apply hΩG)
+      have h2 : toEuclideanLin (cfc g ρ ⊗ₖ (1 : Matrix ((v : {v // v ∉ B}) → Fin (n v))
+          ((v : {v // v ∉ B}) → Fin (n v)) ℂ)) (ManyBody.cutVector B Ω) =
+          ManyBody.cutVector B (toEuclideanLin (ManyBody.place B (cfc g ρ)) Ω) := by
+        rw [cutVector_toEuclideanLin, ManyBody.cutOperator_place]
+      have h3 (a b : EuclideanSpace ℂ (∀ v, Fin (n v))) :
+          ⟪ManyBody.cutVector B a, ManyBody.cutVector B b⟫_ℂ = ⟪a, b⟫_ℂ :=
+        LinearIsometryEquiv.inner_map_map (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
+          (ManyBody.cutEquiv (fun v ↦ Fin (n v)) B)) a b
+      intro y
+      have h4 : y = _ := h2
+      rw [h4, hsum, ← cutVector_toEuclideanLin, norm_cutVector, h3, h3]
+      exact h1)
     hρdef hρ (u := -a / (1 - a)) (by
       rw [abs_div, abs_neg, abs_of_pos ha, abs_of_pos h1a]; exact hu)
   have hK : 0 ≤ Real.exp 1 * (J / Δ) * budget (ManyBody.crossingTerms S B).card N := by
@@ -339,17 +353,19 @@ theorem re_inner_sub_le_of_chain (hh : HasProductTerms h S J N) (D : ℕ → Fin
   ring
 
 /-- **The energy of the optimal nested filters**, with the number of products across a cut in place
-of the dimension of the supports. This is QICLean's `Entropy.re_inner_sub_le_of_max_sharp`. -/
+of the dimension of the supports, for filters that are optimal among the invariant ones. For the
+trivial symmetry this is QICLean's `Entropy.re_inner_sub_le_of_max_sharp`. -/
 theorem re_inner_sub_le_of_max (hh : HasProductTerms h S J N) (D : ℕ → Finset V)
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
     (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
     (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) (hΩ : Ω ≠ 0) (σ₀ : ∀ v, Fin (n v))
+    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) (hKG : ∀ j : Fin m, G.IsInvariant (D j) (K j))
+    (hΩ : Ω ≠ 0) (hΩG : G.IsInvariantVector Ω) (σ₀ : ∀ v, Fin (n v))
     (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
+      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) → (∀ j : Fin m, G.IsInvariant (D j) (K' j)) →
       ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
         ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
     (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
@@ -358,23 +374,35 @@ theorem re_inner_sub_le_of_max (hh : HasProductTerms h S J N) (D : ℕ → Finse
     let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
     (⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀ ≤
       ∑ j : Fin m, a j ^ 2 * ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)) := by
-  obtain ⟨hunit, hφ, hcl, hinv⟩ :=
-    normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
   intro ψ φ
-  exact re_inner_sub_le_of_chain hh D hD K hunit hφ a ha1 hcl σ₀ hsingle
-    (toEuclideanLin_conj_apply_eq heig hinv _)
+  have hψ : ψ ≠ 0 := toEuclideanLin_liftProd_chainList_ne_zero D hf hK _ hΩ
+  have hunit : ∀ i, IsUnit (K i).det := fun i ↦
+    (Matrix.isUnit_iff_isUnit_det _).mp ((hK i).posDef (hf i)).isUnit
+  have hc : (((‖ψ‖⁻¹ : ℝ)) : ℂ) ≠ 0 := by
+    rw [Complex.ofReal_ne_zero]; exact inv_ne_zero (norm_ne_zero_iff.mpr hψ)
+  have hφ : ‖φ‖ = 1 := by
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hψ)]
+  have hinv : liftProdInv (chainList D K fun _ ↦ True) *
+      liftProd (chainList D K fun _ ↦ True) = 1 := by
+    refine liftProdInv_mul_liftProd_of_isUnit fun p hp ↦ ?_
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hp
+    exact hunit i
+  exact re_inner_sub_le_of_chain hh D hD K hunit hφ a ha1
+    (fun j ↦ clipped_smul hc
+      (forall_clipped_of_max_invariant D hD f a hf ha hcard K hK hKG hΩ hΩG σ₀ hmax j))
+    σ₀ hsingle (toEuclideanLin_conj_apply_eq heig hinv _)
 
 /-- **The norm of nested filters.** If the energy budget is at most `E < Δ` and every filter on
-`D k` has norm at most `x k`, then a product of nested filters has norm at most
-`∏ x k / √(1 - E/Δ) ^ m`. -/
+`D k` has norm at most `x k`, then a product of nested invariant filters has norm at most
+`∏ x k / √(1 - E/Δ) ^ m`. The gap `Δ` is that on the invariant vectors. -/
 theorem pow_sqrt_mul_norm_le (hh : HasProductTerms h S J N) (D : ℕ → Finset V)
     (hD : ∀ i j, i ≤ j → D i ⊆ D j) (a : ℕ → ℝ) (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2)
-    (hΩ : ‖Ω‖ = 1)
+    (hΩ : ‖Ω‖ = 1) (hΩG : G.IsInvariantVector Ω)
     (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ D j) ∧ ∃ v ∈ S i, v ∉ D j) →
       ((∃ v ∈ S i, v ∈ D j') ∧ ∃ v ∈ S i, v ∉ D j') → j = j')
     (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hgap : HasInvariantGap G (∑ i, h i) Ω E₀ Δ)
     {E : ℝ} (hEΔ : E < Δ) (hE : ∑ j ∈ Finset.range m,
       a j ^ 2 * ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)) ≤ E)
     {x : ℕ → ℝ} (hx0 : ∀ k, 0 ≤ x k)
@@ -382,62 +410,41 @@ theorem pow_sqrt_mul_norm_le (hh : HasProductTerms h S J N) (D : ℕ → Finset 
       ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ≤ x k)
     {K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ}
-    (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
+    (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j))
+    (hKG : ∀ j : Fin m, G.IsInvariant (D j) (K j)) :
     √(1 - E / Δ) ^ m * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤
       ∏ k ∈ Finset.range m, x k := by
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
-  have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
-      ⟨fun v ↦ σ₀ v⟩
-  have hcardpos : ∀ j, (0 : ℝ) < Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦ by
-    have := hne j
-    exact_mod_cast Fintype.card_pos
-  have hs : 0 < √(1 - E / Δ) := Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)
-  have hsm : 0 < √(1 - E / Δ) ^ m := pow_pos hs m
-  rw [mul_comm, ← le_div_iff₀ hsm]
-  refine norm_le_of_forall_floor D a (fun j ↦ (ha j).le) (fun j ↦ hne j) Ω
-    (fun δ hδ0 hδ1 K' hK' ↦ ?_) hK
-  set f : ℕ → ℝ := fun j ↦ δ / Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-  have hf : ∀ j, 0 < f j := fun j ↦ div_pos hδ0 (hcardpos j)
-  have hcard : ∀ j, Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1 := fun j ↦ by
-    simp only [f]
-    rw [mul_div_cancel₀ _ (hcardpos j).ne']
-    exact hδ1
+  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp fun h0 : WithLp.ofLp Ω = 0 ↦
+    hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
   have hterm : ∀ j, 0 ≤ a j ^ 2 * ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)) :=
     fun j ↦ by have := hh.pos.le; positivity
-  have hstep : ∀ k < m, √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤
-      x k * chainOptimum D f a k Ω := fun k hk ↦ by
-    refine sqrt_mul_chainOptimum_succ_le_of_max_energy D f a hf (fun j ↦ (ha j).le) hcard hΩ hΔ
-      hgap (fun K hK hmax ↦ ?_) (hx k hk (f k) (hf k))
-    have hen := re_inner_sub_le_of_max hh D (m := k + 1) (fun i j hij ↦ hD i j hij)
-      (fun j ↦ f j) (fun j ↦ a j) (fun j ↦ hf j) (fun j ↦ ha j) (fun j ↦ by linarith [ha2 j])
-      (fun j ↦ hcard j) K hK hΩ0 σ₀ hmax (fun i j hj j' hj' ↦ Fin.ext
-        (hsingle i j j' (mem_splitIndices.mp hj) (mem_splitIndices.mp hj'))) heig
-    rw [Fin.sum_univ_eq_sum_range (fun j ↦ a j ^ 2 *
-      ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)))] at hen
-    exact hen.trans ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hk)
-      fun j _ _ ↦ hterm j).trans hE)
-  have hopt := pow_mul_le_prod_of_step (N := fun k ↦ chainOptimum D f a k Ω) (Real.sqrt_nonneg _)
-    hx0 (m := m) hstep
-  simp only [chainOptimum_zero, hΩ, one_mul] at hopt
-  rw [le_div_iff₀ hsm, mul_comm]
-  exact (mul_le_mul_of_nonneg_left (norm_le_chainOptimum D f a (fun j ↦ (hf j).le)
-    (fun j ↦ (ha j).le) (fun j ↦ hne j) (fun j ↦ (hcard j).le) Ω hK') hsm.le).trans hopt
+  refine pow_sqrt_mul_norm_le_of_invariantGap D a ha hΩ hΩG hΔ hgap hEΔ
+    (fun f hf hcard k hk K hK hKG hmax ↦ ?_) hx0 (fun k hk f hf L hL _ ↦ hx k hk f hf L hL) hK hKG
+  have hen := re_inner_sub_le_of_max hh D (m := k + 1) (fun i j hij ↦ hD i j hij)
+    (fun j ↦ f j) (fun j ↦ a j) (fun j ↦ hf j) (fun j ↦ ha j) (fun j ↦ by linarith [ha2 j])
+    (fun j ↦ hcard j) K hK hKG hΩ0 hΩG σ₀ hmax (fun i j hj j' hj' ↦ Fin.ext
+      (hsingle i j j' (mem_splitIndices.mp hj) (mem_splitIndices.mp hj'))) heig
+  rw [Fin.sum_univ_eq_sum_range (fun j ↦ a j ^ 2 *
+    ((ManyBody.crossingTerms S (D j)).card * (N ^ 2 * J)))] at hen
+  exact hen.trans ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hk)
+    fun j _ _ ↦ hterm j).trans hE)
 
 /-! ### The discount -/
 
-/-- **The entropy discount from a buffer, without the local dimension.** Let `Ω` be a unit ground
-vector with gap `Δ` of `∑ i, h i`, where `h` has product terms with constants `J` and `N`. Let `X`
-be a region, `T 0 ⊆ T 1 ⊆ ⋯` regions disjoint from `X`, every support split by at most one of the
-regions `X ∪ T j`, and `k j` the number of terms across the boundary of `X ∪ T j`. Let the weights
-`0 < a j ≤ 1/2` have sum two, let `∑ j, a j² k j N² J ≤ E < Δ`, and let `a j / (1 - a j)` be at most
-`1 / (32 √((1 + J/Δ) (1 + k j log² (e N))))`. Then, for a region `T'` that contains all `T j` and is
-disjoint from `X`,
+/-- **The entropy discount from a buffer, without the local dimension.** Let the unit
+vector `Ω` be an eigenvector with gap `Δ` of `∑ i, h i`, where `h` has product terms with constants
+`J` and `N`. Let `X` be a region, `T 0 ⊆ T 1 ⊆ ⋯` regions disjoint from `X`, every support
+split by at most one of the regions `X ∪ T j`, and `k j` the number of terms across the boundary of
+`X ∪ T j`. Let the weights `0 < a j ≤ 1/2` have sum two, let `∑ j, a j² k j N² J ≤ E < Δ`, and let
+`a j / (1 - a j)` be at most `1 / (32 √((1 + J/Δ) (1 + k j log² (e N))))`. Then, for a region `T'`
+that contains all `T j` and is disjoint from `X`,
 
-`2 (S(X ∪ T') - S(T')) ≤ S(X) + ∑ j, 1024 e (J/Δ) (1 + k j log² (e N)) a j² - m log (1 - E/Δ)`.
+`2 (S(X ∪ T') - S(T')) ≤ S(X) + ∑ j, 1024 e (J/Δ) (1 + k j log² (e N)) a j² - m log (1 - E/Δ) + δ`.
+
+**The gap is assumed on the vectors that are invariant under an on-site symmetry `G`**, `Ω` being
+one of them, and `δ` is the cost of the symmetry on `X` (`Entropy.HasInvariantPins`). For a gap on
+all vectors take the trivial symmetry, with `δ = 0` (`Entropy.hasInvariantPins_trivial`).
 
 Neither the dimension of a site nor the norm of the on-site terms occurs. This is QICLean's
 `Entropy.two_mul_condEntropy_le`, Lemma 3.2 of the area-law manuscript, under the hypotheses of
@@ -445,11 +452,11 @@ Neither the dimension of a site nor the norm of the on-site terms occurs. This i
 theorem two_mul_condEntropy_le (hh : HasProductTerms h S J N) (X : Finset V) (T : ℕ → Finset V)
     (hT : ∀ i j, i ≤ j → T i ⊆ T j) (hXT : ∀ j, Disjoint X (T j)) (a : ℕ → ℝ)
     (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2) (hΩ : ‖Ω‖ = 1)
+    (hΩG : G.IsInvariantVector Ω) {δ : ℝ} (hpin : HasInvariantPins G Ω X δ)
     (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ X ∪ T j) ∧ ∃ v ∈ S i, v ∉ X ∪ T j) →
       ((∃ v ∈ S i, v ∈ X ∪ T j') ∧ ∃ v ∈ S i, v ∉ X ∪ T j') → j = j')
     (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hgap : HasInvariantGap G (∑ i, h i) Ω E₀ Δ)
     {E : ℝ} (hEΔ : E < Δ) (hE : ∑ j ∈ Finset.range m,
       a j ^ 2 * ((ManyBody.crossingTerms S (X ∪ T j)).card * (N ^ 2 * J)) ≤ E)
     (hu : ∀ j < m, a j / (1 - a j) ≤
@@ -459,7 +466,7 @@ theorem two_mul_condEntropy_le (hh : HasProductTerms h S J N) (X : Finset V) (T 
     2 * (ManyBody.regionEntropy Ω (X ∪ T') - ManyBody.regionEntropy Ω T') ≤
       ManyBody.regionEntropy Ω X + ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (J / Δ) *
         budget (ManyBody.crossingTerms S (X ∪ T j)).card N * a j ^ 2 -
-        m * Real.log (1 - E / Δ) := by
+        m * Real.log (1 - E / Δ) + δ := by
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
   have hcoord : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
   obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
@@ -471,7 +478,7 @@ theorem two_mul_condEntropy_le (hh : HasProductTerms h S J N) (X : Finset V) (T 
   have hx : ∀ k < m, ∀ f, 0 < f → ∀ L, IsFeasibleFilter f (a k) L →
       ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ≤ x k := by
     intro k hk f hf L hL
-    have h2 := norm_place_sq_le_exp hh hΩ hΔ heig hgap hf (ha k) (ha2 k) hL (hu k hk)
+    have h2 := norm_place_sq_le_exp hh hΩ hΩG hΔ heig hgap hf (ha k) (ha2 k) hL (hu k hk)
     have hxk : x k ^ 2 = Real.exp (c k) := by
       simp only [x]
       rw [← Real.exp_natCast_mul]
@@ -486,15 +493,15 @@ theorem two_mul_condEntropy_le (hh : HasProductTerms h S J N) (X : Finset V) (T 
   have hB0 : 0 < B := div_pos (Finset.prod_pos fun k _ ↦ hx0 k) (pow_pos hs m)
   have hB : ∀ K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) →
+      (∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) → (∀ j : Fin m, G.IsInvariant (D j) (K j)) →
       ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤ B := by
-    intro K hK
+    intro K hK hKG
     have h1 := pow_sqrt_mul_norm_le hh D
-      (fun i j hij ↦ Finset.union_subset_union le_rfl (hT i j hij)) a ha ha2 hΩ hsingle hΔ heig hgap
-      hEΔ hE (fun k ↦ (hx0 k).le) hx hK
+      (fun i j hij ↦ Finset.union_subset_union le_rfl (hT i j hij)) a ha ha2 hΩ hΩG hsingle hΔ heig
+      hgap hEΔ hE (fun k ↦ (hx0 k).le) hx hK hKG
     rw [hBdef, le_div_iff₀ (pow_pos hs m), mul_comm]
     exact h1
-  have hup := neg_two_mul_log_le_entropy σ₀ X T hT hXT a ha m hΩ hB0 hB
+  have hup := neg_two_mul_log_le_entropy_of_pins σ₀ X T hT hXT a ha m hmass hΩ hΩG hpin hB0 hB
   have hlogB : Real.log B = ∑ k ∈ Finset.range m, c k / 2 - m * (Real.log (1 - E / Δ) / 2) := by
     rw [hBdef, Real.log_div (Finset.prod_pos fun k _ ↦ hx0 k).ne' (pow_pos hs m).ne',
       Real.log_prod (fun k _ ↦ (hx0 k).ne'), Real.log_pow, Real.log_sqrt
