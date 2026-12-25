@@ -2857,8 +2857,11 @@ Stage 16, started:
   the gauge-invariant states, which is a hypothesis (`Models/YangMills/PenaltyOperator.lean`,
   `States/PEPS/CompactGroupCutoffGap.lean`, `exists_isGapped_boxMatrix_of_physical_gap`)
 - [x] at strong coupling this hypothesis holds for every compact group with a gap of `E²` above the constants, uniformly in `L`:
-  `160 e N B < a₀ c` on the square lattice, for `SU(N)` `160 e N < g⁴ C_F` with the gap `(2/5) g² C_F`
-  (`Models/YangMills/StrongCouplingGroundVector.lean`, `Examples/CompactGroupStrongCouplingGap.lean`)
+  `160 e N B < a₀ c` on the square lattice, and `20 N B ≤ a₀ c` for a representation of dimension `N ≥ 2` with scalar
+  commutant; for `SU(N)` this is `20 N ≤ g⁴ C_F`, with a gap of at least `(8/25) g² C_F`
+  (`Models/YangMills/{StrongCouplingGroundVector,VacuumLink,FillingCoupling}.lean`,
+  `Reduction/ProductVacuum/{FillingBound,FillingGap}.lean`, `Examples/CompactGroupStrongCouplingGap.lean`,
+  `docs/conjectures/compact_group_gap.md`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
 - [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and

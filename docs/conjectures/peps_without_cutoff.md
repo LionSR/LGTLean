@@ -12,7 +12,7 @@ The setting of `area_law_compact_group.md`: the pure theory of a compact matrix 
 vertices, with the two outgoing links of a vertex as its physical space and the states of a link of height at most `h = ⌈log (3 L)⌉`
 (electric energy `O(log² L)`), with bond dimension at most `C L^c`, whose normalized vector is within `2/L` of `Ω`, up to a phase.
 
-**(P′)** The same with a gauge-invariant PEPS. **(P″)** For `SU(N)` with `160 e N < g⁴ C_F` both without a hypothesis on the gap.
+**(P′)** The same with a gauge-invariant PEPS. **(P″)** For `SU(N)` with `20 N ≤ g⁴ C_F` both without a hypothesis on the gap.
 
 The error `L^(-s)`, or any `ε < 1/L`, is a separate question, see "The error".
 

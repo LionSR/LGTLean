@@ -1,6 +1,10 @@
 # The strong-coupling gap for a compact gauge group in 2+1 dimensions: the constant
 
-**Status, 2026-12-25.** On paper, by us and unrefereed. A statement is in Lean only where a declaration is named.
+**Status, 2026-12-25: Theorem 1 is proved in Lean** for `10 d N B ≤ Δ`, on every lattice without loops, double links and triangles whose
+plaquettes have four different links, with at most `d` plaquettes at a link, and for every representation of dimension `N ≥ 2` with scalar commutant:
+`LGT.YangMills.IsLinkBasis.exists_groundVector_of_vacuumLinks`. On the square lattice `d = 2`, and for `SU(N)` this is `g⁴ C_F ≥ 20 N`:
+`LGT.YangMills.exists_isGappedGroundState_specialUnitary`, and with the area law `LGT.YangMills.exists_configEntropy_le_specialUnitary`.
+The rest of this file is on paper, by us and unrefereed, except where a declaration is named. The table of the declarations is at the end.
 
 The Hamiltonian is `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)`, `N ≥ 2`, on the `L × L` square lattice with open
 boundary. `C_F = (N² - 1)/(2N)`, and `κ = |β|/(a c) = 1/(g⁴ C_F)` is the ratio of the coupling `|β| = 1/(2g²)` of a plaquette to the least
@@ -8,12 +12,12 @@ energy `Δ = (g²/2) C_F` of an excited link. All statements are uniform in `L`.
 
 | | Condition | For `SU(2)` |
 |---|---|---|
-| Before, in Lean: `LGT.YangMills.exists_isGappedGroundState_specialUnitary` | `g⁴ C_F > 160 e N = 434.9 N` | `g⁴ > 1160` |
+| Before, for every compact matrix group with a link gap: `LGT.YangMills.IsLinkBasis.exists_groundVector_square` | `g⁴ C_F > 160 e N = 434.9 N` | `g⁴ > 1160` |
 | **(a)** The same proof with careful counting | `g⁴ C_F ≥ 155.5 N` | `g⁴ ≥ 415` |
-| **(b)** The method of `compact_qed_gap.md` with gauge-invariant functions and operator norms (Theorem 1) | `g⁴ C_F ≥ 20 N` | `g⁴ ≥ 53.4` |
+| **(b)** The method of `compact_qed_gap.md` with gauge-invariant functions and operator norms (Theorem 1, in Lean) | `g⁴ C_F ≥ 20 N` | `g⁴ ≥ 53.4` |
 
-The conditions are sufficient. They come from the estimates and not from the model. Nothing here concerns weak coupling, the continuum limit
-or 3+1 dimensions, and (b) does not become a proof at small `g` by better counting: for `κ → ∞` the ground state is not near the product
+The conditions are sufficient. They come from the estimates and not from the model. Nothing here concerns weak coupling or the continuum
+limit. On a cubic lattice in `D` space dimensions the theorem in Lean applies with `d = 2(D - 1)`, also at strong coupling and at a fixed spacing only. (b) does not become a proof at small `g` by better counting: for `κ → ∞` the ground state is not near the product
 vacuum.
 
 ## (a) Where the factor `160 e` is lost
@@ -109,7 +113,7 @@ charges, for every `L`. Among the gauge-invariant states it is four times as lar
 
 `g⁴ C_F ≥ 20 N`,
 
-*and then `1 - 4κμ ≥ 3/5`.*
+*and then `1 - 4κμ ≥ 16/25`, with `μ = (9/5) N`.*
 
 *Proof.* The equation is `ε(x) T(x) = - ⟨x| ∑_p F_p |o⟩`, `ε(x) ≥ Δ |x|` with `|x|` the number of excited links. So the new `t_e` is at most `1/Δ` times the norm of the part of
 `∑_p F_p|o⟩` with `e` excited. The two plaquettes that contain `e` give `4|β| q⁴`. If `e` is not in `p`, let `n_e` be the projection on the states with `e` excited. It commutes with `V_p`,
@@ -120,7 +124,8 @@ excited or the term vanishes, and the cutoff commutes with the gauge transformat
 `LGTLean/Models/YangMills/StrongCouplingGroundVector.lean`. For the gap, `e^(-T) H e^T - E₀ - ε` maps `f` to
 `∑_p [F_p, a†(f)]|o⟩`, with norm at most `4|β| μ ‖ |x| f ‖`. The rest is as in `LGTLean/Reduction/ProductVacuum/Gap.lean`.
 
-*Numbers.* With `r = 3/(5N)`, `σ = 3/(20N)`. All of `σ θ^i`, `1 ≤ i ≤ 4`, decrease with `N`, so `N = 2` is the worst case. There `q⁴ + μ r = 2.944 ≤ 3` and `4κμ ≤ 0.348`. ∎
+*Numbers.* With `r = 3/(5N)`, `σ = 3/(20N)`. All of `σ θ^i`, `1 ≤ i ≤ 4`, decrease with `N`, so `N = 2` is the worst case. There the least `μ` is `3.48`, with `q⁴ + μ r = 2.944 ≤ 3`.
+For all `N ≥ 2` one can take `μ = (9/5) N`; then `q⁴ + μ r ≤ 1.902 + 1.08 ≤ 3` and `4κμ ≤ 9/25`. ∎
 
 *The best that (1), (A), (B) give*, by a scan over `r`: `κ⁻¹ = 39.24` for `N = 2`, `51.24` for `N = 3`, and `κ⁻¹/N → 13.6` for large `N`. For `N = 1` it is `28.1`, against `19` in
 `compact_qed_gap.md`; the difference is `√(1 + τ²)` per link in place of `τ`, the price of operator norms.
@@ -129,3 +134,19 @@ excited or the term vanishes, and the cutoff commutes with the gauge transformat
 
 - Lemma 1 is used as `N^(j/4)`, although the bound is 1 for `j ≤ 3`. For large `N` the condition should be of order `κ⁻¹ ~ 1` from the terms with `j ≤ 3`; the term `j = 4` alone gives the factor `N`.
 - The counting lemma `2n - 3` of `compact_qed_gap.md` uses only the set of links and holds for gauge-invariant functions. Here `2n` is used.
+
+## Declarations
+
+| Step | Declaration |
+|---|---|
+| Lemma 1: a loop is an isometry when one of its links is without flux; it excites that link | `LGT.YangMills.IsLinkBasis.norm_loopOperator_of_vacuum`, `…loopOperator_apply_eq_zero_of_vacuum` (`Models/YangMills/VacuumLink.lean`) |
+| (1) | `LGT.ProductVacuum.isFilling_two`, `LGT.YangMills.IsLinkBasis.isFilling_cutoffInteraction` |
+| Lemma 2 | `LGT.ProductVacuum.blockNorm_weigh_exp_creation_le` |
+| (A), (B) | `LGT.ProductVacuum.IsFilling.blockNorm_conjExp_ket_le`, `….blockNorm_commutator_le_of_block` |
+| `n_e F_p|o⟩ = [F_p, a†(T')]|o⟩` | `LGT.ProductVacuum.weigh_conjExp_creation_ket` |
+| At least four links | `LGT.YangMills.IsLinkBasis.four_le_card_of_mem_cutoffInvariants` |
+| The fixed point and the gap | `LGT.ProductVacuum.IsFillingPerturbation.exists_isDressing` |
+| The numbers | `LGT.YangMills.exists_isFillingBounds_plaquette` |
+| The limit without a cutoff | `LGT.YangMills.IsLinkBasis.exists_groundVector_of_vacuumLinks` |
+
+Not in Lean: the table of (a), the constants of the scan over `r`, the factor four for the gauge-invariant states, and the remarks on the obstacle.

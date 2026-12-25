@@ -130,17 +130,20 @@ theorem exists_isometry_configBasis (b : Module.Basis κ ℂ (Space D)) :
   rw [toL2_basis_eq_ketL2, embedL2_ketL2, h2, toL2_basis_eq_ketL2]
   rfl
 
-/-- **The ground vector at strong coupling.** There is a normalized gauge-invariant vector `Ω` with
-`H Ω = E₀ Ω` and the gap `δ = Δ - 2 e 2^{k/2} v d > 0` on all states. The numbers do not depend on
-the size of the lattice. -/
-theorem IsLinkBasis.exists_groundVector_of_isStrongCoupling
-    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) (hc : 0 < c) {ρ : ℝ}
-    (hρ0 : 0 < ρ) (hρ : ρ < 1) {Δ v : ℝ} {k d : ℕ} (ha : ∀ e, 0 < a e)
-    (hs : IsStrongCoupling Λ (Fintype.card n) a plaq (fun p ↦ (ρ : ℂ)⁻¹ * β p) c Δ v k d) :
+/-- **The ground vector as a function of the configurations of the links.** If the ground vector is
+gauge invariant and has a gap `δ` on all states, then there is a normalized gauge-invariant vector
+`Ω` of `ℓ²(E → κ)` with `H Ω = E₀ Ω` and this gap. -/
+theorem IsLinkBasis.exists_groundVector_of_gap (hb : IsLinkBasis μ hD hU T b ev o c) (hc : 0 < c)
+    (ha : ∀ e, 0 < a e) {δ : ℝ}
+    (h : ∀ (E₀ : ℝ) (Ω : ℓ²((V → Unit) × (E → κ), ℂ)),
+      IsGroundVector (pureBasis b V E) (pureHamiltonian T Λ a plaq β) E₀ Ω →
+      Ω ∈ gaugeFixedL2 b Λ ∧ ∀ x, E₀ * ‖toL2 (pureBasis b V E) x‖ ^ 2 +
+        δ * (‖toL2 (pureBasis b V E) x‖ ^ 2 - ‖⟪Ω, toL2 (pureBasis b V E) x⟫_ℂ‖ ^ 2) ≤
+          (basisInner (pureBasis b V E) x (pureHamiltonian T Λ a plaq β x)).re) :
     ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧ (∀ v g, vertexGaugeL2 b Λ v g Ω = Ω) ∧
       (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
         (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) Ω k = E₀ * Ω k) ∧
-      ∀ y, E₀ * ‖toL2 (configBasis b V E) y‖ ^ 2 + linkGap Δ v k d *
+      ∀ y, E₀ * ‖toL2 (configBasis b V E) y‖ ^ 2 + δ *
           (‖toL2 (configBasis b V E) y‖ ^ 2 - ‖⟪Ω, toL2 (configBasis b V E) y⟫_ℂ‖ ^ 2) ≤
         energyForm (fun k ↦ ∑ e, a e * ev (k e))
           (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (toL2 (configBasis b V E) y) := by
@@ -149,7 +152,8 @@ theorem IsLinkBasis.exists_groundVector_of_isStrongCoupling
   obtain ⟨E₀, Ω, hΩ⟩ := hb.exists_isGroundVector (V := V) (E := E) (Λ := Λ) (a := a) (plaq := plaq)
     (β := β) hc.le ha
   obtain ⟨I, hI⟩ := exists_isometry_configBasis (V := V) (E := E) b
-  have hfix := mem_gaugeFixedL2.1 (hb.gaugeL2_groundVector hT hc hρ0 hρ hs hΩ)
+  obtain ⟨hinv, hgap⟩ := h E₀ Ω hΩ
+  have hfix := mem_gaugeFixedL2.1 hinv
   refine ⟨I Ω, E₀, (I.norm_map Ω).trans hΩ.norm_eq_one, fun w g ↦ ?_, fun k ↦ ?_, fun y ↦ ?_⟩
   · have key : ∀ f, vertexGaugeL2 b Λ w g (I f) = I (gaugeL2 b Λ (Pi.mulSingle w g) f) := fun f ↦
       (denseRange_toL2 (pureBasis b V E)).induction_on
@@ -176,7 +180,25 @@ theorem IsLinkBasis.exists_groundVector_of_isStrongCoupling
     simp only [Set.mem_ofPred_eq, map_smul, inner_ketL2] at h1
     exact h1
   · rw [hb.energyForm_toL2_coupling, ← hI, I.norm_map, I.inner_map_map]
-    exact hb.gap_groundVector hc hρ0 hρ hs hΩ y
+    exact hgap y
+
+/-- **The ground vector at strong coupling.** There is a normalized gauge-invariant vector `Ω` with
+`H Ω = E₀ Ω` and the gap `δ = Δ - 2 e 2^{k/2} v d > 0` on all states. The numbers do not depend on
+the size of the lattice. -/
+theorem IsLinkBasis.exists_groundVector_of_isStrongCoupling
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T) (hc : 0 < c) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hρ : ρ < 1) {Δ v : ℝ} {k d : ℕ} (ha : ∀ e, 0 < a e)
+    (hs : IsStrongCoupling Λ (Fintype.card n) a plaq (fun p ↦ (ρ : ℂ)⁻¹ * β p) c Δ v k d) :
+    ∃ (Ω : ConfigL2 E κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧ (∀ v g, vertexGaugeL2 b Λ v g Ω = Ω) ∧
+      (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
+        (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) Ω k = E₀ * Ω k) ∧
+      ∀ y, E₀ * ‖toL2 (configBasis b V E) y‖ ^ 2 + linkGap Δ v k d *
+          (‖toL2 (configBasis b V E) y‖ ^ 2 - ‖⟪Ω, toL2 (configBasis b V E) y⟫_ℂ‖ ^ 2) ≤
+        energyForm (fun k ↦ ∑ e, a e * ev (k e))
+          (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (toL2 (configBasis b V E) y) := by
+  have _ : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
+  exact hb.exists_groundVector_of_gap hc ha fun E₀ Ω hΩ ↦
+    ⟨hb.gaugeL2_groundVector hT hc hρ0 hρ hs hΩ, hb.gap_groundVector hc hρ0 hρ hs hΩ⟩
 
 end YangMills
 

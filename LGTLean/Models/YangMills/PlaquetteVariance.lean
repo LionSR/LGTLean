@@ -192,7 +192,7 @@ variable (hb : IsLinkBasis μ hD hU T b ev o c)
 include hb
 
 /-- A link variable applied to the state without flux is orthogonal to this state. -/
-private theorem IsLinkBasis.basisInner_stepMatrix_vacuum
+theorem IsLinkBasis.basisInner_stepMatrix_vacuum
     (hinv : ∀ v : n → ℂ, (∀ g, D g *ᵥ v = v) → v = 0) (r : Bool) (i j : n) :
     basisInner b (b o) (stepMatrix D r i j (b o)) = 0 := by
   obtain ⟨z, hz, h1⟩ := hb.exists_vacuum_eq
@@ -204,7 +204,7 @@ private theorem IsLinkBasis.basisInner_stepMatrix_vacuum
 
 /-- The states created by the entries of a link variable from the state without flux are
 orthogonal, with the squared norm `1 / N`. -/
-private theorem IsLinkBasis.basisInner_stepMatrix_stepMatrix
+theorem IsLinkBasis.basisInner_stepMatrix_stepMatrix
     (hcomm : ∀ X : Matrix n n ℂ, (∀ g, D g * X = X * D g) → X ∈ Set.range (Matrix.scalar n))
     (r : Bool) (i j k l : n) :
     basisInner b (stepMatrix D r i j (b o)) (stepMatrix D r k l (b o)) =
@@ -232,12 +232,13 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   (hb : IsLinkBasis μ hD hU T b ev o c)
 
 /-- The matrix elements of `X† Y` in a basis vector. -/
-private theorem star_mul_apply_ketL2 (X Y : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (x y : 𝔼 → κ) :
+theorem star_mul_apply_ketL2 (X Y : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (x y : 𝔼 → κ) :
     (star X * Y) (ketL2 y) x = ⟪X (ketL2 x), Y (ketL2 y)⟫_ℂ := by
   rw [← inner_ketL2]
   exact ContinuousLinearMap.adjoint_inner_right X _ _
 
-private theorem IsLinkBasis.inner_linkOperator_ketL2 (t : 𝔼 × Bool) (i j k m : n) (x y : 𝔼 → κ)
+/-- The scalar products of the images of basis vectors under a link variable. -/
+theorem IsLinkBasis.inner_linkOperator_ketL2 (t : 𝔼 × Bool) (i j k m : n) (x y : 𝔼 → κ)
     [Decidable (∀ s ∉ ({t.1} : Finset 𝔼), x s = y s)] :
     ⟪hb.linkOperator t i j (ketL2 x), hb.linkOperator t k m (ketL2 y)⟫_ℂ =
       if ∀ s ∉ ({t.1} : Finset 𝔼), x s = y s then
@@ -290,27 +291,30 @@ theorem IsLinkBasis.conjTranspose_lineOperator_mul (l : List (𝔼 × Bool)) :
     rw [h2, Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ (hb.linkOperator t),
       h1, Matrix.one_mul, ih]
 
+/-- **The columns of the product of the link variables of a path are isometries.** -/
+theorem IsLinkBasis.sum_norm_sq_lineOperator (l : List (𝔼 × Bool)) (j : n) (x : ConfigL2 𝔼 κ) :
+    ∑ k, ‖hb.lineOperator l k j x‖ ^ 2 = ‖x‖ ^ 2 := by
+  have h2 := congrFun (congrFun (hb.conjTranspose_lineOperator_mul l) j) j
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h2
+  have h3 := congrArg (fun X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ (⟪x, X x⟫_ℂ).re) h2
+  simp only [_root_.sum_apply, inner_sum, Complex.re_sum] at h3
+  have h4 : ∀ k, (⟪x, ((hb.lineOperator l).conjTranspose j k * hb.lineOperator l k j) x⟫_ℂ).re =
+      ‖hb.lineOperator l k j x‖ ^ 2 := fun k ↦ by
+    have h5 : ⟪x, ((hb.lineOperator l).conjTranspose j k * hb.lineOperator l k j) x⟫_ℂ =
+        ⟪hb.lineOperator l k j x, hb.lineOperator l k j x⟫_ℂ :=
+      ContinuousLinearMap.adjoint_inner_right (hb.lineOperator l k j) _ _
+    rw [h5]
+    exact inner_self_eq_norm_sq (𝕜 := ℂ) _
+  rw [Finset.sum_congr rfl fun k _ ↦ h4 k] at h3
+  exact h3.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
+
 /-- The entries of the product of the link variables of a path are contractions. -/
 theorem IsLinkBasis.norm_lineOperator_le_one (l : List (𝔼 × Bool)) (i j : n) :
     ‖hb.lineOperator l i j‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ ?_
   rw [one_mul]
   refine le_of_sq_le_sq ?_ (norm_nonneg x)
-  have h1 : ∑ k, ‖hb.lineOperator l k j x‖ ^ 2 = ‖x‖ ^ 2 := by
-    have h2 := congrFun (congrFun (hb.conjTranspose_lineOperator_mul l) j) j
-    rw [Matrix.mul_apply, Matrix.one_apply_eq] at h2
-    have h3 := congrArg (fun X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ (⟪x, X x⟫_ℂ).re) h2
-    simp only [_root_.sum_apply, inner_sum, Complex.re_sum] at h3
-    have h4 : ∀ k, (⟪x, ((hb.lineOperator l).conjTranspose j k * hb.lineOperator l k j) x⟫_ℂ).re =
-        ‖hb.lineOperator l k j x‖ ^ 2 := fun k ↦ by
-      have h5 : ⟪x, ((hb.lineOperator l).conjTranspose j k * hb.lineOperator l k j) x⟫_ℂ =
-          ⟪hb.lineOperator l k j x, hb.lineOperator l k j x⟫_ℂ :=
-        ContinuousLinearMap.adjoint_inner_right (hb.lineOperator l k j) _ _
-      rw [h5]
-      exact inner_self_eq_norm_sq (𝕜 := ℂ) _
-    rw [Finset.sum_congr rfl fun k _ ↦ h4 k] at h3
-    exact h3.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
-  rw [← h1]
+  rw [← hb.sum_norm_sq_lineOperator l j x]
   exact Finset.single_le_sum (f := fun k ↦ ‖hb.lineOperator l k j x‖ ^ 2)
     (fun k _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
@@ -330,7 +334,8 @@ private theorem mul_apply_ketL2_self {A A' : Finset 𝔼} (hA : Disjoint A A')
 
 variable {t : 𝔼 × Bool} {l : List (𝔼 × Bool)}
 
-private theorem IsLinkBasis.loopOperator_cons :
+/-- A Wilson loop by the entries of its first link. -/
+theorem IsLinkBasis.loopOperator_cons :
     hb.loopOperator (t :: l) =
       ∑ p : n × n, hb.linkOperator t p.1 p.2 * hb.lineOperator l p.2 p.1 := by
   rw [Fintype.sum_prod_type, loopOperator, Matrix.trace, lineOperator, List.map_cons,

@@ -3,7 +3,7 @@
 **Status, 2026-12-25: the target below is proved in Lean**, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`
 (`Examples/CompactGroupAreaLaw.lean`), for every compact matrix group. **The gap on the gauge-invariant states is a hypothesis.** At
 strong coupling it is not needed: `LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le`, and for `SU(N)` with
-`160 e N < g⁴ C_F` `LGT.YangMills.exists_configEntropy_le_specialUnitary`. The file was written before the proof, as a plan, and later
+`20 N ≤ g⁴ C_F` `LGT.YangMills.exists_configEntropy_le_specialUnitary`. The file was written before the proof, as a plan, and later
 sections use the words of a plan. Nothing in it is proved in Lean unless a declaration is named. The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
@@ -51,11 +51,12 @@ These are the hypotheses of `IsLinkBasis.exists_configEntropy_le_of_physical_gap
 
    `C` depends on `G`, `D`, the electric energy `E²`, `a₀`, `a₁`, `B` and `Δ` only.
 2. **`SU(N)`, `N ≥ 2`, at strong coupling, without a hypothesis on the gap** (`exists_configEntropy_le_specialUnitary`). Let
-   `a_e = g²/2`, `β_p = -1/(2 g²)` and `160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, independent of `L` and `A`, such that
-   for every `L` there is a gapped physical ground state `Ω` with the gap `(2/5) g² C_F`; its energy `E₀` is the lowest energy on all
+   `a_e = g²/2`, `β_p = -1/(2 g²)` and `20 N ≤ g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, independent of `L` and `A`, such that
+   for every `L` there is a gapped physical ground state `Ω` with the gap `(g²/2) C_F - (18/5) N/g² ≥ (8/25) g² C_F`; its energy `E₀` is the lowest energy on all
    states, with or without static charges; every normalized eigenvector `Ω'` of `H` with the energy `E₀` is `z Ω` with `|z| = 1`; and
    `configEntropy Ω' (sitesOver linkPos A) ≤ C |∂A|` for every such vector `Ω'` and every `A`. The same holds for every compact matrix group with a
-   gap `c > 0` of `E²` above the constant functions, if `160 e N B < a₀ c` (`IsLinkBasis.exists_groundVector_configEntropy_le`).
+   gap `c > 0` of `E²` above the constant functions, if `160 e N B < a₀ c` (`IsLinkBasis.exists_groundVector_configEntropy_le`), and if `20 N B ≤ a₀ c` for a
+   representation of dimension `N ≥ 2` with scalar commutant (`IsLinkBasis.exists_groundVector_configEntropy_le_of_scalar_commutant`).
 
 *Uniqueness in 2.* At strong coupling the gap inequality holds for **all** algebraic states `y`, not only for the gauge-invariant ones
 (`LGT.YangMills.IsLinkBasis.exists_groundVector_square`). So `Ω` is a gapped ground state of `H` on all states, and every square-summable
@@ -244,8 +245,10 @@ products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenalty`, `Models/Yan
 **The hypothesis holds at strong coupling. Proved in Lean** (`Examples/CompactGroupStrongCouplingGap.lean`): for a compact group with a
 gap `c > 0` of `E²` above the constants, `a_e ≥ a₀`, `|β_p| ≤ B` and `160 e N B < a₀ c`, the theory on the `L × L` square lattice has a
 gauge-invariant ground vector with a gap of at least `(4/5) a₀ c` on all states, for every `L`
-(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`, `…exists_isGappedGroundState_square`). For `SU(N)` with the Kogut–Susskind
-couplings the condition is `160 e N < g⁴ C_F` (`LGT.YangMills.exists_isGappedGroundState_specialUnitary`). It is sufficient and not
+(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`, `…exists_isGappedGroundState_square`). If the commutant of the
+representation is the scalars and `N ≥ 2`, then `20 N B ≤ a₀ c` is enough, with the gap `a₀ c - (36/5) N B`
+(`…exists_groundVector_square_of_scalar_commutant`, proof in `compact_group_gap.md`). For `SU(N)` with the Kogut–Susskind
+couplings this is `20 N ≤ g⁴ C_F` (`LGT.YangMills.exists_isGappedGroundState_specialUnitary`). It is sufficient and not
 sharp; for smaller `g` the gap stays a hypothesis.
 
 ## Order of the steps
