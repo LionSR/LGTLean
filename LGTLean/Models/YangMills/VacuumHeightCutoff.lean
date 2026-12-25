@@ -19,12 +19,12 @@ vector of the compression of `H` to `s` differ by at most
 
 `4 (√2^{|A|} ‖O‖) e^{|A|/k} ρ^{N+1}`
 
-(`LGT.YangMills.IsLinkBasis.norm_vacuumState_sub_vacuumExpectation_le`). The constant does not depend
-on the lattice. The lattice spacing is fixed, and strong coupling is a hypothesis.
+(`LGT.YangMills.IsLinkBasis.norm_vacuumState_sub_vacuumExpectation_le`). The constant does not
+depend on the lattice. The lattice spacing is fixed, and strong coupling is a hypothesis.
 
 *Proof.* A link variable raises the height by at most one, and the statement on a larger finite set
-of states is `LGT.ProductVacuum.IsHeightCutoff.norm_vacuumExpectation_sub_le`. The expectation values
-on growing sets converge to those of the vacuum.
+of states is `LGT.ProductVacuum.IsHeightCutoff.norm_vacuumExpectation_sub_le`. The expectation
+values on growing sets converge to those of the vacuum.
 -/
 
 open Filter ManyBody MeasureTheory Topology
@@ -58,7 +58,7 @@ theorem height_le_of_cutoffLoop_ne_zero (h : IsUnitaryLink b f (linkU D) (linkUr
 def cutoffInclusion (E : Type*) {s₁ s : Finset κ} (hs : s₁ ⊆ s) (_ : E) : s₁ ↪ s :=
   ⟨fun k ↦ ⟨k.val, hs k.property⟩, fun _ _ h ↦ Subtype.ext (congrArg (fun k : s ↦ k.val) h)⟩
 
-variable {P : Type*} [Fintype P] {plaq : P → Σ x : V, Λ.Path x x}
+variable {P : Type*} {plaq : P → Σ x : V, Λ.Path x x}
 
 /-- **The Hamiltonian on a smaller cutoff**, which contains all states of height at most `N`. -/
 theorem isHeightCutoff_cutoffInteraction (h : IsUnitaryLink b f (linkU D) (linkUrev D)) {o : κ}
