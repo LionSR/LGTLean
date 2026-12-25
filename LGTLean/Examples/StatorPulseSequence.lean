@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.SpinDecoupling
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import QICLean.Algebra.SpinCover.Basic
@@ -174,9 +175,6 @@ def control (r : ℕ) : Matrix (Fin (r + 1) → Fin 2) (Fin (r + 1) → Fin 2) �
 theorem commute_siteOp_of_ne {k : ℕ} {i j : Fin k} (h : i ≠ j) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     Commute (siteOp i A) (siteOp j B) :=
   commute_partialTensor (Finset.disjoint_singleton.mpr h) _ _
-
-theorem pauli_mul_self (a : Fin 3) : pauli a * pauli a = 1 := by
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
 
 theorem link_mul_self (a : Fin 3) (j : Fin r) : link r a j * link r a j = 1 := by
   rw [link, siteOp_mul_siteOp, pauli_mul_self, siteOp_one]
