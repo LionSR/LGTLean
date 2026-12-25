@@ -521,6 +521,88 @@ theorem excNorm_cut_mulVec_le {V : Matrix (Config X) (Config X) ℂ} {κ : Type*
         Finset.sum_le_sum fun I _ ↦ key' I
     _ = _ := by rw [← Finset.mul_sum]; rfl
 
+open scoped Matrix.Norms.L2Operator in
+/-- **A term on one side of the cut**: a matrix that is supported on a set `s` of at most `k` sites
+on one side of the cut, of operator norm at most `v`, has norm at most `2^{k/2} v` in the norm
+`Σ_I ‖P_I f‖_1`. -/
+theorem excNorm_cut_mulVec_le_of_subset {V : Matrix (Config X) (Config X) ℂ} {s : Finset E}
+    (hV : V ∈ supportedOperators X s) (hs : s ⊆ A ∨ s ⊆ Aᶜ) {k : ℕ} (hk : s.card ≤ k) {v : ℝ}
+    (hv : ‖V‖ ≤ v) (f : Config X → ℂ) :
+    excNorm (cutSeminorm X A) o (V *ᵥ f) ≤ √2 ^ k * v * excNorm (cutSeminorm X A) o f := by
+  classical
+  have hv0 : 0 ≤ v := (norm_nonneg V).trans hv
+  obtain ⟨hV1, hV2⟩ := mem_supportedOperators_iff.1 hV
+  have hglue : ∀ (a : RegionConfig X A) (b : ComplConfig X A) (e : E),
+      (cutEquiv X A).symm (a, b) e = if h : e ∈ A then a ⟨e, h⟩ else b ⟨e, h⟩ := fun _ _ _ ↦ rfl
+  rcases hs with hs | hs
+  · let j : RegionConfig X A → Config X := fun x ↦ (cutEquiv X A).symm (x, fun e ↦ o e)
+    have hj : Function.Injective j := (cutEquiv X A).symm.injective.comp (Prod.mk_left_injective _)
+    have hK : ‖V.submatrix j j‖ ≤ v := (l2_opNorm_submatrix_le_of_injective _ hj hj).trans hv
+    have h := excNorm_cut_mulVec_le (o := o) (V := V) (κ := Unit) (a := fun _ ↦ V.submatrix j j)
+      (b := fun _ ↦ 1) (fun x y ↦ ?_) (s := s) (fun _ x y hxy e he ↦ ?_) (fun _ x y hxy e he ↦ ?_)
+      hk hv0 zero_le_one (fun g ↦ ?_) (fun h ↦ by simp) f
+    · rwa [mul_one] at h
+    · rw [Fintype.sum_unique, submatrix_apply, Matrix.one_apply]
+      split_ifs with hxy
+      · rw [mul_one]
+        have hside : ∀ e, e ∉ A → x e = y e := fun e he ↦ congrFun hxy ⟨e, he⟩
+        by_cases hall : ∀ e ∉ s, x e = y e
+        · refine hV2 _ _ _ _ (fun e he ↦ ?_) (fun e he ↦ ?_) hall fun e he ↦ ?_
+          · simp [j, hglue, hs he]
+          · simp [j, hglue, hs he]
+          · by_cases heA : e ∈ A <;> simp [j, hglue, heA, hall e he]
+        · push Not at hall
+          obtain ⟨e, he, hne⟩ := hall
+          have heA : e ∈ A := by_contra fun h ↦ hne (hside e h)
+          rw [hV1 x y ⟨e, he, hne⟩, hV1 _ _ ⟨e, he, by simpa [j, hglue, heA] using hne⟩]
+      · rw [mul_zero]
+        obtain ⟨e, he⟩ := Function.ne_iff.1 hxy
+        exact hV1 x y ⟨e, fun h ↦ e.property (hs h), he⟩
+    · have h1 : j x e = j y e := by
+        by_contra hne
+        exact hxy (hV1 _ _ ⟨e, he, hne⟩)
+      have h2 : x e = y e := by simpa [j, hglue] using h1
+      rw [h2]
+    · rw [Matrix.one_apply] at hxy
+      rw [(ite_ne_right_iff.1 hxy).1]
+    · rw [Fintype.sum_unique]
+      exact pow_le_pow_left₀ (norm_nonneg _) (((V.submatrix j j).l2_opNorm_mulVec
+        (WithLp.toLp 2 g)).trans (by gcongr)) 2
+  · let j : ComplConfig X A → Config X := fun x ↦ (cutEquiv X A).symm (fun e ↦ o e, x)
+    have hj : Function.Injective j := (cutEquiv X A).symm.injective.comp (Prod.mk_right_injective _)
+    have hK : ‖V.submatrix j j‖ ≤ v := (l2_opNorm_submatrix_le_of_injective _ hj hj).trans hv
+    have h := excNorm_cut_mulVec_le (o := o) (V := V) (κ := Unit) (a := fun _ ↦ 1)
+      (b := fun _ ↦ V.submatrix j j) (fun x y ↦ ?_) (s := s) (fun _ x y hxy e he ↦ ?_)
+      (fun _ x y hxy e he ↦ ?_)
+      hk zero_le_one hv0 (fun h ↦ by simp) (fun g ↦ ?_) f
+    · rwa [one_mul] at h
+    · rw [Fintype.sum_unique, submatrix_apply, Matrix.one_apply]
+      split_ifs with hxy
+      · rw [one_mul]
+        have hside : ∀ e, e ∈ A → x e = y e := fun e he ↦ congrFun hxy ⟨e, he⟩
+        by_cases hall : ∀ e ∉ s, x e = y e
+        · refine hV2 _ _ _ _ (fun e he ↦ ?_) (fun e he ↦ ?_) hall fun e he ↦ ?_
+          · simp [j, hglue, Finset.mem_compl.1 (hs he)]
+          · simp [j, hglue, Finset.mem_compl.1 (hs he)]
+          · by_cases heA : e ∈ A <;> simp [j, hglue, heA, hall e he]
+        · push Not at hall
+          obtain ⟨e, he, hne⟩ := hall
+          have heA : e ∉ A := fun h ↦ hne (hside e h)
+          rw [hV1 x y ⟨e, he, hne⟩, hV1 _ _ ⟨e, he, by simpa [j, hglue, heA] using hne⟩]
+      · rw [zero_mul]
+        obtain ⟨e, he⟩ := Function.ne_iff.1 hxy
+        exact hV1 x y ⟨e, fun h ↦ Finset.mem_compl.1 (hs h) e.property, he⟩
+    · rw [Matrix.one_apply] at hxy
+      rw [(ite_ne_right_iff.1 hxy).1]
+    · have h1 : j x e = j y e := by
+        by_contra hne
+        exact hxy (hV1 _ _ ⟨e, he, hne⟩)
+      have h2 : x e = y e := by simpa [j, hglue, e.property] using h1
+      rw [h2]
+    · rw [Fintype.sum_unique]
+      exact pow_le_pow_left₀ (norm_nonneg _) (((V.submatrix j j).l2_opNorm_mulVec
+        (WithLp.toLp 2 g)).trans (by gcongr)) 2
+
 end ProductVacuum
 
 end LGT

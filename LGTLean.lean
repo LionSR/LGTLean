@@ -646,6 +646,7 @@ import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.PlanarConfinement
+import LGTLean.Models.YangMills.PlaquetteCut
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
@@ -1438,7 +1439,9 @@ import LGTLean.Reduction.ProductVacuum.Analytic
 import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
+import LGTLean.Reduction.ProductVacuum.CutAreaLaw
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
+import LGTLean.Reduction.ProductVacuum.CutExcitationNorm
 import LGTLean.Reduction.ProductVacuum.CutNorm
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
