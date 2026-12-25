@@ -3,6 +3,7 @@ import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
+import LGTLean.Examples.CompactQEDInfiniteVolume
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDPhysicalEnergy
 import LGTLean.Examples.CompactQEDPlaquette
