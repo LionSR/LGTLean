@@ -17,7 +17,8 @@ have to give) and `SharpScanBound` (what (a) and (c) have to give). Both have th
 of `T` and the entropies of the target and of the shells. The ground states of gapped spin systems satisfy both
 (`exists_roughScanBound`, `exists_sharpScanBound`). For compact QED these two bounds are open; the other hypotheses of
 the theorem are proved, the amplification from (Amp\*) (`LGT.CompactQED.exists_regionEntropy_le_of_scan`,
-`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`). The end of the proof is
+`LGT.CompactQED.exists_regionEntropy_le_of_scanBounds`,
+`LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` for the entropy of `Ω` itself). The end of the proof is
 in Lean as well: `LGT.AreaLawInterface.exists_regionEntropy_le`,
 `LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
 `LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
