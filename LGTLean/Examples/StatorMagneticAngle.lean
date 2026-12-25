@@ -73,7 +73,7 @@ theorem isStatorEigenpair_shift_add_adjoint {Q : Matrix a a ℂ} (hU : Qᴴ * Q 
 
 /-- **The rotation of the control by the angle `θ` evolves the stator with `Q + Q†` for the time
 `θ`.** With `Q = Q_□` and `θ = λ_B τ` this is the magnetic evolution of one plaquette. Source:
-arXiv:1607.03656, lines 137–143, where the angle is printed as `2 λ_B τ`. -/
+arXiv:1607.03656, lines 138–143, where the angle is printed as `2 λ_B τ`. -/
 theorem exp_shift_add_adjoint_mul_stator {Q : Matrix a a ℂ} (hU : Qᴴ * Q = 1) (hQ : Q ^ N = 1)
     (c : ℂ) (θ : ℝ) :
     ((1 : Matrix a a ℂ) ⊗ₖ exp ((-(θ * Complex.I)) • (zmodShift ℂ N + (zmodShift ℂ N)ᴴ))) *

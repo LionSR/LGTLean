@@ -110,7 +110,7 @@ theorem sum_partialSum_sq (Q : Fin (L + 1) → A) :
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [Module A E] [IsScalarTower ℝ A E]
 
 /-- **The electric energy on states of zero total charge** is a linear potential between the
-charges, with the strength `g²/4`, for commuting charges. Source: arXiv:1811.04899, lines 98–102,
+charges, with the strength `g²/4`, for commuting charges. Source: arXiv:1811.04899, lines 96–102,
 where `V` is printed without the coupling. -/
 theorem electricEnergy_smul (g : ℝ) {Q : Fin (L + 1) → A} (hQ : ∀ n m, Commute (Q n) (Q m))
     {ψ : E} (hψ : (∑ n, Q n) • ψ = 0) :
