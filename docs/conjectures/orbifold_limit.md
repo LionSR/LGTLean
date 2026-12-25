@@ -42,7 +42,8 @@ loops.
 | **Hamiltonian, ground energy, any `SU(N)`, finite lattice with plaquettes.** The infimum of the orbifold form minus the same infimum without the magnetic terms tends to the infimum of the Kogut–Susskind form, at a fixed ratio of the masses | `LGT.Orbifold.tendsto_orbifold_groundEnergy`; for any continuous potential `S ≥ 0`, `LGT.Orbifold.tendsto_groundEnergy_sub` |
 | **The same with the Gauss law of `SU(N)`.** All infima over gauge-invariant functions; the shifts of the lattice commute | `LGT.Orbifold.tendsto_orbifold_gaugeGroundEnergy`; on any finite oriented graph with a gauge-invariant potential, `LGT.Orbifold.tendsto_gaugeGroundEnergy_sub` |
 | **Hamiltonian, every level, `SU(N)` with `N ≥ 2`, finite lattice with plaquettes.** For every `k`, the `k`-th min-max value of the orbifold form minus the ground energy of the scalars tends to the `k`-th min-max value of the Kogut–Susskind form, at a fixed ratio of the masses | `LGT.Orbifold.tendsto_orbifold_level`; for any continuous potential `S ≥ 0`, `LGT.Orbifold.tendsto_orbifoldLevel_sub` |
-| The excitation energies converge | `LGT.Orbifold.tendsto_orbifoldLevel_excitation` |
+| **Every level with the Gauss law of `SU(N)`.** The same with min-max values over gauge-invariant functions on both sides, `N ≥ 2` | `LGT.Orbifold.tendsto_orbifold_gaugeLevel`; on any finite oriented graph for which the Kogut–Susskind side has a trial space, `LGT.Orbifold.tendsto_gaugeOrbifoldLevel_sub` |
+| The excitation energies converge (without the Gauss law) | `LGT.Orbifold.tendsto_orbifoldLevel_excitation` |
 | The Gauss law does not change either infimum | `LGT.Orbifold.gaugeGroundEnergy_eq`, `LGT.Orbifold.gaugeKogutSusskindEnergy_eq` |
 
 So the claim of Section 3.3 holds, and so does the power assumed in Section 4.1, for fixed ratio of the
@@ -106,6 +107,11 @@ no gauge theory and belong in QICLean or Mathlib.
 
   No tubular coordinates and no spectral theorem are used.
 
+- *Every level with the Gauss law* (`GaugeInvariantLevels.lean`). Both maps, from functions of the
+  complex links to functions on the group and back, are equivariant under matrices from both sides,
+  so they keep gauge invariance. The powers of a Wilson loop around the lattice give invariant trial
+  spaces of every dimension.
+
 ### Relation to the theorems on strong constraints
 
 R. Froese and I. Herbst, arXiv:math-ph/9909007v2, Section 4 (`quantum.tex`), was read on 2026-12-25.
@@ -164,11 +170,12 @@ One `U(1)` link, `m (E_1 - E_0 - ½)`: 1.666, 1.577, 1.537, 1.518, 1.509 for
 ## 5. Open
 
 - **The rest of the Hamiltonian statement.** Proved is the limit of every min-max value of the energy
-  forms on real functions, without a rate. Open are the excited levels with the Gauss law (the lowest
-  energy is proved with it); the identification of the min-max values with eigenvalues of self-adjoint
+  forms on real functions, with and without the Gauss law, without a rate. Open are the identification of the min-max values with eigenvalues of self-adjoint
   operators; the dynamics; and a rate. Section 3 of the source has `m^(-1/2)` for the width of the
   wave function and states no error of the energies. For one `U(1)` link the energy differences
-  converge like `1/m`; the proof for `SU(N)` gives no such rate.
+  converge like `1/m`; the proof for `SU(N)` gives no such rate:
+  its error is `C(R) δ + O(1/R)` with `C(R)` exponential in `R`, where `R` is the squared radius of the
+  balls in units of `1/t` and `δ` the relative error of the zero-point energy.
 - The Euclidean theorem does not imply the Hamiltonian one: its constant is not uniform as
   `a_t → 0`, and the powers differ, `1/m²` against `1/m`.
 - A coefficient `γ` tuned with the mass, as `γ_c(m²)` in Section 4.2 of the source. The theorems have `γ` fixed.

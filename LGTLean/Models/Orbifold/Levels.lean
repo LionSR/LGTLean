@@ -18,9 +18,10 @@ the potentials of arXiv:2506.00755v4 on a finite spatial lattice this is
 `LGT.Orbifold.tendsto_orbifold_level`.
 
 **Scope restriction (levels):** arXiv:2506.00755v4 states the limit for the Hamiltonian. Here it is
-proved for the min-max values of the energy forms on real functions, without a rate and without the
-Gauss law; the identification with eigenvalues of self-adjoint operators and the dynamics are not
-treated. See `docs/paper-gaps/bhm25_ground_energy.tex`.
+proved for the min-max values of the energy forms on real functions, without a rate. The Gauss law
+is imposed in `LGTLean.Models.Orbifold.GaugeInvariantLevels`. The identification with eigenvalues of
+self-adjoint operators and the dynamics are not treated. See
+`docs/paper-gaps/bhm25_ground_energy.tex`.
 -/
 
 open Matrix MeasureTheory Set Filter Topology
@@ -43,10 +44,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {L : Type*} [Fintype L] [Decida
 
 /-! ### Trial spaces of the Kogut–Susskind form -/
 
-/-- A special unitary matrix with a prescribed real number in `[-1, 1]` as real part of a diagonal
-entry. -/
+/-- A special unitary matrix with a prescribed real number `y` in `[-1, 1]` as real part of a
+diagonal entry, and with `Re Tr = 2 y + N - 2`. -/
 theorem exists_re_entry_eq {i₀ i₁ : n} (h : i₀ ≠ i₁) {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) :
-    ∃ g : specialUnitaryGroup n ℂ, ((g : Matrix n n ℂ) i₀ i₀).re = y := by
+    ∃ g : specialUnitaryGroup n ℂ, ((g : Matrix n n ℂ) i₀ i₀).re = y ∧
+      (trace (g : Matrix n n ℂ)).re = 2 * y + (Fintype.card n - 2) := by
   set z : ℂ := ⟨y, √(1 - y ^ 2)⟩ with hz
   have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
   have hzz : z * star z = 1 := by
@@ -60,7 +62,7 @@ theorem exists_re_entry_eq {i₀ i₁ : n} (h : i₀ ≠ i₁) {y : ℝ} (hy : y
     · exact hzz
     · rw [star_star, mul_comm]; exact hzz
     · simp
-  refine ⟨⟨diagonal d, mem_specialUnitaryGroup_iff.2 ⟨?_, ?_⟩⟩, ?_⟩
+  refine ⟨⟨diagonal d, mem_specialUnitaryGroup_iff.2 ⟨?_, ?_⟩⟩, ?_, ?_⟩
   · rw [mem_unitaryGroup_iff, star_eq_conjTranspose, diagonal_conjTranspose, diagonal_mul_diagonal,
       ← diagonal_one]
     exact congrArg _ (funext hd)
@@ -75,6 +77,18 @@ theorem exists_re_entry_eq {i₀ i₁ : n} (h : i₀ ≠ i₁) {y : ℝ} (hy : y
       simp only [d, ite_eq_right h1.1, ite_eq_right h2.1]
   · change (diagonal d i₀ i₀).re = y
     simp [d, hz]
+  · change (trace (diagonal d)).re = _
+    have h1 : ∀ j, d j = 1 + ((if j = i₀ then z - 1 else 0) +
+        if j = i₁ then star z - 1 else 0) := fun j ↦ by
+      simp only [d]
+      by_cases h0 : j = i₀
+      · have h2 : j ≠ i₁ := fun h' ↦ h (h0.symm.trans h')
+        simp [h0, h]
+      · by_cases h2 : j = i₁ <;> simp [h0, h2, h.symm]
+    rw [trace_diagonal, Finset.sum_congr rfl fun j _ ↦ h1 j, Finset.sum_add_distrib,
+      Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ i₀, Finset.sum_ite_eq' Finset.univ i₁]
+    simp [hz]
+    ring
 
 /-- The powers of a function that takes infinitely many values on the group span trial spaces of the
 Kogut–Susskind form. -/
@@ -126,7 +140,7 @@ theorem exists_isTrial_ks [Nontrivial n] [Nonempty L] [ν.IsHaarMeasure] (hS : �
     exact Complex.reCLM.contDiff.comp h1
   obtain ⟨e, he⟩ := exists_isTrial_pow ν hS hSc k hx
     ((Icc_infinite (by norm_num : (-1 : ℝ) < 1)).mono fun y hy ↦ by
-      obtain ⟨g, hg⟩ := exists_re_entry_eq h hy
+      obtain ⟨g, hg, -⟩ := exists_re_entry_eq h hy
       exact ⟨fun _ ↦ g, hg⟩)
   exact ⟨e, _, he⟩
 

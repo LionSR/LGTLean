@@ -2713,7 +2713,9 @@ gauge-invariant functions (`Models/Orbifold/GaugeInvariantLattice.lean`), and fo
 `U(1)` link every level converges with error `O(1/m)` (`Models/Orbifold/OneLinkRotor.lean`). For `SU(N)`,
 `N ≥ 2`, every min-max value converges (`LGT.Orbifold.tendsto_orbifold_level`, `Models/Orbifold/Levels.lean`).
 All are statements on quadratic forms. To be moved to QICLean as well: `Net/Divergence.lean` and
-`Net/BallPoincare.lean`. Left: excited levels with the Gauss law, the dynamics and a rate for `SU(N)`.
+`Net/BallPoincare.lean`. With the Gauss law on both sides
+this is `LGT.Orbifold.tendsto_orbifold_gaugeLevel` (`Models/Orbifold/GaugeInvariantLevels.lean`). Left: the
+dynamics and a rate for `SU(N)`.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.

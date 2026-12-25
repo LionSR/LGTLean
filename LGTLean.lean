@@ -312,6 +312,7 @@ import LGTLean.Models.Orbifold.DeterminantDensity
 import LGTLean.Models.Orbifold.Diamagnetic
 import LGTLean.Models.Orbifold.GaugeInvariantEnergy
 import LGTLean.Models.Orbifold.GaugeInvariantLattice
+import LGTLean.Models.Orbifold.GaugeInvariantLevels
 import LGTLean.Models.Orbifold.GroundProfile
 import LGTLean.Models.Orbifold.GroundScaling
 import LGTLean.Models.Orbifold.GroupGradient
