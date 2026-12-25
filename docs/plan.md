@@ -2914,10 +2914,20 @@ Stage 16, started:
   (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, `docs/conjectures/gap_and_confinement.md`)
 - [x] the bound `I(A:C|B) ≥ log |Z| - 4 √δ log(e |Z|)` for a state with a symmetry that is a product over three parts, for matrices
   (`Net/RedundantInformation.lean`, `Entropy.log_card_sub_le_condMutualInfo_of_charges`, to be moved to QICLean)
-- [ ] its instance for the 't Hooft loops of a finite gauge group, with a solvable example in each phase
+- [x] the same for regions of a finite system, and the converse: without the term, for some `z ≠ 1` every state with a charge is seen on `A ∪ B` or `B ∪ C`
+  (`Net/RegionRedundantInformation.lean`, to be moved to QICLean)
+- [x] `I(A:C|B) ≥ log |Z(G)|` for the 't Hooft loops of a finite gauge group at the deconfined fixed point, on every finite lattice
+  (`Models/PureGauge/DeconfinedInformation.lean`), in an annulus on the torus for all ground states of the quantum double (`Examples/TorusDeconfinedInformation.lean`);
+  zero for the electric vacuum, where every charge is seen
+- [ ] the same away from the two fixed points, and for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
   moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
+- [x] the same with matter that commutes at different vertices, for every mass and electric coupling, for a gauge-invariant operator and any other operator, and the
+  decay of the meson correlations (`Examples/MatterClustering.lean`, from a gap on a subspace, `Reduction/ConfigClusteringOn.lean`, to be moved to QICLean)
+- [x] the same with fermions, for a gauge group with a parity element: mesons `ψ†_x U(path) ψ_y` with their strings, Wilson loops, and the operators that these and the
+  gauge-invariant operators that commute with the sign of the links generate (`Examples/FermionClustering.lean`)
+- [ ] every gauge-invariant operator that is even in the fermions of a region, and gauge groups without a parity element
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)

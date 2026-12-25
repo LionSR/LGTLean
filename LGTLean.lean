@@ -86,6 +86,7 @@ import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D3QuantumDoubleCubic
 import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DihedralDigital
+import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -110,6 +111,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
@@ -256,6 +258,7 @@ import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThetaModular
+import LGTLean.Examples.TorusDeconfinedInformation
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusFermionEnergy
@@ -555,6 +558,7 @@ import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureFlux.Trotter
 import LGTLean.Models.PureFlux.VacuumEnergy
 import LGTLean.Models.PureFlux.WeightedLinks
+import LGTLean.Models.PureGauge.DeconfinedInformation
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
 import LGTLean.Models.PureGauge.MagneticGroundSpace
@@ -1174,6 +1178,7 @@ import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RedundantInformation
+import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
@@ -1515,6 +1520,7 @@ import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
 import LGTLean.Reduction.ConfigClustering
+import LGTLean.Reduction.ConfigClusteringOn
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
