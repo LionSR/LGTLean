@@ -268,33 +268,11 @@ theorem siteNorm_clusterStep_le (h : IsShiftPerturbation o ε S A q Δ c τ k d 
   set w : Finset E → ℝ := fun I ↦ if e ∈ I then 1 else 0 with hwdef
   set M : ℝ := (1 + 2 * τ) * (1 + τ * (1 + τ)) ^ (k - 1) with hM
   have hM0 : 0 ≤ M := by positivity
-  have hsum : WithLp.ofLp (conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i)) (ket o)) =
-      ∑ i, F i := by
-    rw [ofMatrix_sum, conjExp_sum]
-    simp only [sum_apply, WithLp.ofLp_sum, hF]
   -- the energy compensates the number of excited sites
   have h1 : Δ * siteNorm o 1 (clusterStep ε (.trivial o) A T) e ≤
       ∑ i, blockNorm 1 o (weigh o w (F i)) := by
-    rw [siteNorm, blockNorm_one_eq, Finset.mul_sum]
-    calc _ ≤ ∑ x, ∑ i, ‖weigh o w (F i) x‖ := by
-          refine Finset.sum_le_sum fun x _ ↦ ?_
-          simp only [weigh, hwdef]
-          by_cases hx : e ∈ excited o x
-          · have hxo : x ≠ o := fun h0 ↦ (mem_excited o).1 hx (congrFun h0 e)
-            have hpos := hw.energy_pos hxo
-            have hE := hw.mul_card_le_energy x
-            simp only [ite_eq_left hx, Complex.ofReal_one, one_mul]
-            rw [clusterStep, hsum, norm_mul, norm_div, norm_neg, Complex.norm_real,
-              Complex.norm_real, Real.norm_natCast, Real.norm_of_nonneg hpos.le]
-            refine le_trans ?_ (by
-              rw [Finset.sum_apply]
-              exact norm_sum_le _ _ : ‖(∑ i, F i) x‖ ≤ _)
-            rw [← mul_assoc, mul_div_assoc', div_le_iff₀ hpos, mul_comm ‖_‖]
-            exact mul_le_mul_of_nonneg_right hE (norm_nonneg _)
-          · simp [hx]
-      _ = _ := by
-          rw [Finset.sum_comm]
-          simp only [blockNorm_one_eq]
+    rw [← le_inv_mul_iff₀ hΔ]
+    exact hw.siteNorm_clusterStep_le_sum T e
   have h2 : ∀ i, blockNorm 1 o (weigh o w (F i)) ≤
       c * (1 + τ * (1 + τ)) ^ k * (if e ∈ S i then 1 else 0) +
         c * M * blockNorm 1 o (weigh o w (near o (S i) T)) := by
