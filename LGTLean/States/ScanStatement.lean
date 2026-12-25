@@ -18,7 +18,7 @@ stated twice, for the bootstrap and for the collar bound, for the ground state o
 This file contains **one statement for both uses** (`LGT.AreaLawInterface.ScanStatement`), for a
 unit vector and a finite family of local terms, with a number of states that depends on the site.
 
-**It is a definition; the statement is not proved here**, also not for one number of states. It is
+**It is a definition**; the statement is proved in `LGTLean/States/ScanProof.lean`. It is
 the statement (Scan*) of `docs/conjectures/area_law_scan.md`.
 
 ## How the statement is related to TNLean
@@ -220,7 +220,8 @@ def ScanConclusion {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} (Ψ : Euclidea
 bounds `B₀ (log n)^b` of the data near the region, there are constants `c_t > 0`, `C ≥ 0`, `k` and
 a threshold `N` such that the conclusion holds at every scale `n ≥ N`, for all regions, vectors,
 families of terms and dimensions, all weights `W ≥ 1` with `(W / K) (1 + (2 r₀ + 1)² λ₀) ≤ c_t`, all
-intervals `[p₀, p₁]` and all errors `η > 0`. **It is not proved.** -/
+intervals `[p₀, p₁]` and all errors `η > 0`. It is proved in
+`LGT.AreaLawInterface.scanStatement`. -/
 def ScanStatement : Prop :=
   ∀ (F : ScannerExponents) (P g C_T B₀ : ℝ) (b : ℕ), 0 < g → 0 ≤ C_T → 0 ≤ B₀ →
   ∃ (ct C : ℝ) (k N : ℕ), 0 < ct ∧ 0 ≤ C ∧ ∀ n : ℕ, N ≤ n →

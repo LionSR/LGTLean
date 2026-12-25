@@ -1567,11 +1567,13 @@ import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
 import LGTLean.States.ScanEntropies
+import LGTLean.States.ScanProof
 import LGTLean.States.ScanReplicas
+import LGTLean.States.ScanRough
 import LGTLean.States.ScanScales
 import LGTLean.States.ScanSharp
 import LGTLean.States.ScanStatement
-import LGTLean.States.ScanTheorem
+import LGTLean.States.ScanThresholds
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
