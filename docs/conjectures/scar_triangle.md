@@ -128,4 +128,6 @@ does not hold in that generality. The argument there treats one plaquette at a t
 
 ## Open
 
-* Uniqueness of the triplet for lattices other than `4 × 4`, where there are three.
+* Uniqueness of the triplet for lattices other than `4 × 4`, where there are three. The reduction to
+  common spanning trees, further numerical evidence and the generalization to other lattices and
+  surfaces are in [`cell_complex_scars.md`](cell_complex_scars.md).

@@ -28,8 +28,8 @@ the directions, has many linear factors (`ManyBody.ColumnChain.card_le_weight`),
 and the chains end at this pair (`ManyBody.ColumnChain.ends_of_pair`).
 
 The argument is written out in `docs/conjectures/scar_triangle.md`. The consequence for functions of
-spin configurations is in `LGTLean/Net/ColumnChainDegree.lean`. The file mentions no gauge theory and
-is to be moved to QICLean.
+spin configurations is in `LGTLean/Net/ColumnChainDegree.lean`. The file mentions no gauge theory
+and is to be moved to QICLean.
 
 ## Main results
 
