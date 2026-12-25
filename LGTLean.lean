@@ -1206,6 +1206,7 @@ import LGTLean.Realization.SU2Haar
 import LGTLean.Realization.SU2Irreps
 import LGTLean.Realization.SU2LinkCommute
 import LGTLean.Realization.SU2Normalization
+import LGTLean.Realization.SU2PartitionFunction
 import LGTLean.Realization.SU2PeterWeyl
 import LGTLean.Realization.SU2PeterWeylDense
 import LGTLean.Realization.SU2RegularRep
