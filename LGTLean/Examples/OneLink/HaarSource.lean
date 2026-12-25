@@ -227,8 +227,8 @@ theorem tendsto_log_integral_alt_U (hh : 0 < h) (μ : ∀ N, Measure (unitaryGro
   simpa only [neg_zero, Real.exp_zero, Complex.ofReal_one, one_mul, Function.comp_def] using h4
 
 /-- **`Re A = Re B` is not sufficient**, `SU(N)` side, `N = 4 n`: at `A = i e^m`, `B = -i e^{-m}`,
-where `Re A = Re B = 0`, the limit is `freeEnergy h m`. For `h ≥ 1` and `m ≠ 0` it is strictly larger
-than the `U(N)` limit `LGT.OneLink.tendsto_log_integral_I_U`, by
+where `Re A = Re B = 0`, the limit is `freeEnergy h m`. For `h ≥ 1` and `m ≠ 0` it is strictly
+larger than the `U(N)` limit `LGT.OneLink.tendsto_log_integral_I_U`, by
 `LGT.OneLink.freeEnergy_lt_of_one_le`. -/
 theorem tendsto_log_integral_I_SU (hh : 0 < h) (m : ℝ)
     [∀ N, MeasurableSpace (SUN N)] [∀ N, BorelSpace (SUN N)] (μ : ∀ N, Measure (SUN N))
