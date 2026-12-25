@@ -632,6 +632,7 @@ import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
+import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
@@ -1013,6 +1014,7 @@ import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
+import LGTLean.Net.SiteContraction
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
@@ -1446,6 +1448,7 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SiteResolution
+import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
