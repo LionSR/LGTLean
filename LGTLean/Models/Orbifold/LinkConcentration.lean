@@ -56,7 +56,8 @@ variable (μ : Measure (Matrix n n ℂ)) [μ.IsAddHaarMeasure]
 theorem integrable_linkWeight {α β : ℝ} (hα : 1 ≤ α) (hβ : 0 ≤ β) :
     Integrable (linkWeight α β) μ := by
   refine ((integrable_exp_neg_mul_norm_sq μ two_pos).const_mul
-    (Real.exp (3 * ‖(1 : Matrix n n ℂ)‖ ^ 2))).mono' (continuous_linkWeight α β).aestronglyMeasurable
+    (Real.exp (3 * ‖(1 : Matrix n n ℂ)‖ ^ 2))).mono'
+    (continuous_linkWeight α β).aestronglyMeasurable
     (Eventually.of_forall fun Z ↦ ?_)
   rw [Real.norm_eq_abs, abs_of_pos (linkWeight_pos _ _ _), ← Real.exp_add]
   refine Real.exp_le_exp.2 ?_
@@ -165,15 +166,195 @@ theorem exists_finite_unitary_cover {δ : ℝ} (hδ : 0 < δ) :
     exact (h4.trans (h1.trans (min_le_left _ _))).trans_lt (half_lt_self hr)
   choose! f hf1 hf2 using hmove
   have hcomp : IsCompact {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 ≤ s ^ 2} := isCompact_defect_le _
-  obtain ⟨t, ht, htc⟩ := hcomp.elim_nhds_subcover'
+  obtain ⟨t, ht⟩ := hcomp.elim_nhds_subcover'
     (fun Z _ ↦ {Y : Matrix n n ℂ | ‖(f Z * Y).det - 1‖ ^ 2 < δ}) fun Z hZ ↦
       (isOpen_lt (continuous_norm_det_sq.comp (continuous_const.mul continuous_id))
         continuous_const).mem_nhds (hf2 Z hZ)
   classical
-  refine ⟨s ^ 2, by positivity, t.image fun Z ↦ f Z, fun U hU ↦ ?_, fun Z hZ ↦ ?_⟩
+  refine ⟨s ^ 2, by positivity, t.image fun Z ↦ f Z.val, fun U hU ↦ ?_, fun Z hZ ↦ ?_⟩
   · obtain ⟨Z, -, rfl⟩ := Finset.mem_image.1 hU
     exact hf1 Z Z.property
   · obtain ⟨Y, hY, hYZ⟩ := mem_iUnion₂.1 (ht hZ)
     exact ⟨f Y, Finset.mem_image_of_mem _ hY, hYZ⟩
+
+/-- Left multiplication by a unitary matrix preserves integrals. -/
+theorem integral_unitary_mul {U : Matrix n n ℂ} (hU : Uᴴ * U = 1) (f : Matrix n n ℂ → ℝ) :
+    ∫ Z, f (U * Z) ∂μ = ∫ Z, f Z ∂μ := by
+  have hι : IsUnitaryHom (unitaryGroup n ℂ).subtype :=
+    ⟨fun g ↦ mul_eq_one_comm.1 (mem_unitaryGroup_iff.1 g.property)⟩
+  let g : unitaryGroup n ℂ := ⟨U, mem_unitaryGroup_iff.2 (mul_eq_one_comm.1 hU)⟩
+  exact (measurePreserving_linearIsometryEquiv μ (mulLeftIsometry hι g)).integral_comp
+    (mulLeftIsometry hι g).toHomeomorph.measurableEmbedding f
+
+theorem integrable_unitary_mul {U : Matrix n n ℂ} (hU : Uᴴ * U = 1) {f : Matrix n n ℂ → ℝ}
+    (hf : Integrable f μ) : Integrable (fun Z ↦ f (U * Z)) μ := by
+  have hι : IsUnitaryHom (unitaryGroup n ℂ).subtype :=
+    ⟨fun g ↦ mul_eq_one_comm.1 (mem_unitaryGroup_iff.1 g.property)⟩
+  let g : unitaryGroup n ℂ := ⟨U, mem_unitaryGroup_iff.2 (mul_eq_one_comm.1 hU)⟩
+  have h := measurePreserving_linearIsometryEquiv μ (mulLeftIsometry hι g)
+  exact h.integrable_comp_of_integrable hf
+
+/-- The mass near the unitary group is, uniformly in `α`, at most `exp (β δ)` times the mass with
+the determinant term. -/
+theorem exists_near_unitary_le {δ : ℝ} (hδ : 0 < δ) :
+    ∃ δ' : ℝ, 0 < δ' ∧ ∃ M : ℝ, 0 ≤ M ∧ ∀ α β : ℝ, 1 ≤ α → 0 ≤ β →
+      ∫ Z in {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 ≤ δ'}, linkWeight α 0 Z ∂μ ≤
+        M * Real.exp (β * δ) * linkIntegral μ α β := by
+  obtain ⟨δ', hδ', t, ht, hcov⟩ := exists_finite_unitary_cover (n := n) hδ
+  refine ⟨δ', hδ', t.card, by positivity, fun α β hα hβ ↦ ?_⟩
+  set T := {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 ≤ δ'} with hT
+  have hTm : MeasurableSet T := (isCompact_defect_le _).measurableSet
+  have hi := integrable_linkWeight μ hα hβ
+  have hsum : Integrable (fun Z ↦ ∑ U ∈ t, Real.exp (β * δ) * linkWeight α β (U * Z)) μ :=
+    integrable_finsetSum _ fun U hU ↦ (integrable_unitary_mul μ (ht U hU).1 hi).const_mul _
+  have h0 : ∀ Z, 0 ≤ ∑ U ∈ t, Real.exp (β * δ) * linkWeight α β (U * Z) := fun Z ↦
+    Finset.sum_nonneg fun U _ ↦ mul_nonneg (Real.exp_pos _).le (linkWeight_pos _ _ _).le
+  calc ∫ Z in T, linkWeight α 0 Z ∂μ
+      ≤ ∫ Z in T, ∑ U ∈ t, Real.exp (β * δ) * linkWeight α β (U * Z) ∂μ := by
+        refine setIntegral_mono_on (integrable_linkWeight μ hα le_rfl).integrableOn
+          hsum.integrableOn hTm fun Z hZ ↦ ?_
+        obtain ⟨U, hU, hUZ⟩ := hcov Z hZ
+        refine le_trans ?_ (Finset.single_le_sum
+          (f := fun U ↦ Real.exp (β * δ) * linkWeight α β (U * Z)) (fun U _ ↦
+            mul_nonneg (Real.exp_pos _).le (linkWeight_pos _ _ _).le) hU)
+        rw [linkWeight, linkWeight, ← Real.exp_add, norm_defect_unitary_mul (ht U hU).2]
+        refine Real.exp_le_exp.2 ?_
+        linarith [mul_le_mul_of_nonneg_left hUZ.le hβ]
+    _ ≤ ∫ Z, ∑ U ∈ t, Real.exp (β * δ) * linkWeight α β (U * Z) ∂μ :=
+        setIntegral_le_integral hsum (Eventually.of_forall h0)
+    _ = _ := by
+        rw [integral_finsetSum _ fun U hU ↦
+          (integrable_unitary_mul μ (ht U hU).1 hi).const_mul _]
+        have : ∀ U ∈ t, ∫ Z, Real.exp (β * δ) * linkWeight α β (U * Z) ∂μ =
+            Real.exp (β * δ) * linkIntegral μ α β := fun U hU ↦ by
+          rw [integral_const_mul, integral_unitary_mul μ (ht U hU).1]; rfl
+        rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul, mul_assoc]
+
+theorem exists_far_det_le {δ : ℝ} (hδ : 0 < δ) {b : ℝ} (hb : 0 ≤ b) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ α β : ℝ, b + 1 ≤ α → 0 ≤ β →
+      ∫ Z in {Z : Matrix n n ℂ | δ ≤ ‖Z.det - 1‖ ^ 2}, linkWeight (α - b) β Z ∂μ ≤
+        C * Real.exp (-(β * (δ / 2))) * linkIntegral μ α β := by
+  obtain ⟨δ', hδ', M, hM0, hM⟩ := exists_near_unitary_le μ (half_pos hδ)
+  set A := ∫ Z, linkWeight 1 0 Z ∂μ with hA
+  have hA0 : 0 ≤ A := integral_nonneg fun _ ↦ (linkWeight_pos _ _ _).le
+  set S := {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 ≤ δ' / 2} with hS
+  have hSfin : μ S ≠ ⊤ := (isCompact_defect_le _).measure_lt_top.ne
+  set m := μ.real S with hm
+  have hm0 : 0 < m := by
+    refine ENNReal.toReal_pos (ne_of_gt ?_) hSfin
+    have hopen : IsOpen {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 < δ' / 2} :=
+      isOpen_lt continuous_norm_defect_sq continuous_const
+    exact (hopen.measure_pos μ ⟨1, by simp [defect, hδ']⟩).trans_le
+      (measure_mono fun Z (hZ : ‖defect Z‖ ^ 2 < δ' / 2) ↦
+        show ‖defect Z‖ ^ 2 ≤ δ' / 2 from hZ.le)
+  refine ⟨(Real.exp (b * δ') + A / m * Real.exp ((b + 1) * δ')) * M, by positivity,
+    fun α β hα hβ ↦ ?_⟩
+  have hα1 : 1 ≤ α := by linarith
+  have hα0 : 0 ≤ α := by linarith
+  set T := {Z : Matrix n n ℂ | ‖defect Z‖ ^ 2 ≤ δ'} with hT
+  have hTm : MeasurableSet T := (isCompact_defect_le _).measurableSet
+  set R := ∫ Z in T, linkWeight α 0 Z ∂μ with hR
+  have hiα := integrable_linkWeight μ hα1 (le_refl 0)
+  have hib := integrable_linkWeight μ (by linarith : 1 ≤ α - b) (le_refl 0)
+  have hR1 : Real.exp (-(α * (δ' / 2))) * m ≤ R := by
+    have hST : S ⊆ T := fun Z (hZ : ‖defect Z‖ ^ 2 ≤ δ' / 2) ↦
+      show ‖defect Z‖ ^ 2 ≤ δ' by linarith
+    calc _ = ∫ _Z in S, Real.exp (-(α * (δ' / 2))) ∂μ := by
+          rw [setIntegral_const, smul_eq_mul, mul_comm]
+      _ ≤ ∫ Z in S, linkWeight α 0 Z ∂μ := by
+          refine setIntegral_mono_on (integrableOn_const hSfin) hiα.integrableOn
+            (isCompact_defect_le _).measurableSet fun Z hZ ↦ Real.exp_le_exp.2 ?_
+          have hZ' : ‖defect Z‖ ^ 2 ≤ δ' / 2 := hZ
+          linarith [mul_le_mul_of_nonneg_left hZ' hα0]
+      _ ≤ _ := setIntegral_mono_set hiα.integrableOn
+          (Eventually.of_forall fun _ ↦ (linkWeight_pos _ _ _).le) (Eventually.of_forall hST)
+  have hR0 : 0 ≤ R := le_trans (by positivity) hR1
+  -- all of the mass, without the determinant term
+  have h1 : ∫ Z, linkWeight (α - b) 0 Z ∂μ ≤
+      (Real.exp (b * δ') + A / m * Real.exp ((b + 1) * δ')) * R := by
+    rw [← integral_add_compl hTm hib, add_mul]
+    refine add_le_add ?_ ?_
+    · rw [hR, ← integral_const_mul]
+      refine setIntegral_mono_on hib.integrableOn (hiα.const_mul _).integrableOn hTm
+        fun Z hZ ↦ ?_
+      have hZ' : ‖defect Z‖ ^ 2 ≤ δ' := hZ
+      rw [linkWeight, linkWeight, ← Real.exp_add]
+      refine Real.exp_le_exp.2 ?_
+      linarith [mul_le_mul_of_nonneg_left hZ' hb]
+    · have h2 : ∫ Z in Tᶜ, linkWeight (α - b) 0 Z ∂μ ≤ Real.exp (-((α - b - 1) * δ')) * A := by
+        rw [hA, ← integral_const_mul]
+        have hi1 := (integrable_linkWeight μ (le_refl 1) (le_refl 0)).const_mul
+          (Real.exp (-((α - b - 1) * δ')))
+        refine (setIntegral_mono_on hib.integrableOn hi1.integrableOn hTm.compl
+          fun Z hZ ↦ ?_).trans (setIntegral_le_integral hi1 (Eventually.of_forall fun Z ↦
+            mul_nonneg (Real.exp_pos _).le (linkWeight_pos _ _ _).le))
+        have hZ' : δ' ≤ ‖defect Z‖ ^ 2 := (not_le.1 hZ).le
+        rw [linkWeight, linkWeight, ← Real.exp_add]
+        refine Real.exp_le_exp.2 ?_
+        linarith [mul_le_mul_of_nonneg_left hZ' (by linarith : 0 ≤ α - b - 1)]
+      refine h2.trans ?_
+      have h3 : Real.exp (-((α - b - 1) * δ')) ≤
+          Real.exp ((b + 1) * δ') * Real.exp (-(α * (δ' / 2))) := by
+        rw [← Real.exp_add]
+        refine Real.exp_le_exp.2 ?_
+        nlinarith
+      calc _ ≤ Real.exp ((b + 1) * δ') * Real.exp (-(α * (δ' / 2))) * A := by gcongr
+        _ = A / m * Real.exp ((b + 1) * δ') * (Real.exp (-(α * (δ' / 2))) * m) := by field_simp
+        _ ≤ _ := by gcongr
+  have h2 : ∫ Z in {Z : Matrix n n ℂ | δ ≤ ‖Z.det - 1‖ ^ 2}, linkWeight (α - b) β Z ∂μ ≤
+      Real.exp (-(β * δ)) * ∫ Z, linkWeight (α - b) 0 Z ∂μ := by
+    rw [← integral_const_mul]
+    refine (setIntegral_mono_on
+      (integrable_linkWeight μ (by linarith) hβ).integrableOn (hib.const_mul _).integrableOn
+      (measurableSet_det_ge δ) fun Z hZ ↦ ?_).trans
+      (setIntegral_le_integral (hib.const_mul _) (Eventually.of_forall fun Z ↦
+        mul_nonneg (Real.exp_pos _).le (linkWeight_pos _ _ _).le))
+    have hZ' : δ ≤ ‖Z.det - 1‖ ^ 2 := hZ
+    rw [linkWeight, linkWeight, ← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    linarith [mul_le_mul_of_nonneg_left hZ' hβ]
+  have hD0 : 0 ≤ linkIntegral μ α β := (linkIntegral_pos μ hα1 hβ).le
+  set c := Real.exp (b * δ') + A / m * Real.exp ((b + 1) * δ') with hc
+  have hc0 : 0 ≤ c := by positivity
+  calc _ ≤ Real.exp (-(β * δ)) * (c * (M * Real.exp (β * (δ / 2)) * linkIntegral μ α β)) :=
+        h2.trans (by gcongr; exact h1.trans (by gcongr; exact hM α β hα1 hβ))
+    _ = c * M * (Real.exp (-(β * δ)) * Real.exp (β * (δ / 2))) * linkIntegral μ α β := by ring
+    _ = _ := by rw [← Real.exp_add]; ring_nf
+
+/-! ### Concentration -/
+
+/-- **Concentration of one link**: the part of the mean of `exp (b ‖Z Zᴴ - 1‖²)` far from the
+special unitary group tends to zero when both masses tend to infinity, independently. -/
+theorem tendsto_farIntegral_div [Nonempty n] {δ : ℝ} (hδ : 0 < δ) {b : ℝ} (hb : 0 ≤ b) :
+    Tendsto (fun p : ℝ × ℝ ↦ farIntegral μ δ b p.1 p.2 / linkIntegral μ p.1 p.2)
+      (atTop ×ˢ atTop) (𝓝 0) := by
+  obtain ⟨C₁, -, h1⟩ := exists_far_defect_le μ hδ b
+  obtain ⟨C₂, -, h2⟩ := exists_far_det_le μ hδ hb
+  have hexp : Tendsto (fun x : ℝ ↦ Real.exp (-(x * (δ / 2)))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_mul_const (half_pos hδ))
+  have hlim : Tendsto (fun p : ℝ × ℝ ↦ C₁ * Real.exp (-(p.1 * (δ / 2))) +
+      C₂ * Real.exp (-(p.2 * (δ / 2)))) (atTop ×ˢ atTop) (𝓝 0) := by
+    simpa using ((hexp.comp tendsto_fst).const_mul C₁).add ((hexp.comp tendsto_snd).const_mul C₂)
+  refine squeeze_zero' ?_ ?_ hlim
+  · filter_upwards [(eventually_ge_atTop 1).prod_mk (eventually_ge_atTop 0)] with p hp
+    exact div_nonneg (integral_nonneg fun _ ↦ (linkWeight_pos _ _ _).le)
+      (linkIntegral_pos μ hp.1 hp.2).le
+  · filter_upwards [(eventually_ge_atTop (b + 1)).prod_mk (eventually_ge_atTop 1)] with p hp
+    obtain ⟨hp1, hp2⟩ := hp
+    have hβ0 : (0 : ℝ) ≤ p.2 := by linarith
+    rw [div_le_iff₀ (linkIntegral_pos μ (by linarith) hβ0), add_mul]
+    refine le_trans ?_ (add_le_add (h1 p.1 p.2 hp1 (by linarith) (by linarith) hp2)
+      (h2 p.1 p.2 hp1 hβ0))
+    have hint : ∀ s : Set (Matrix n n ℂ), IntegrableOn (linkWeight (p.1 - b) p.2) s μ :=
+      fun s ↦ (integrable_linkWeight μ (by linarith) hβ0).integrableOn
+    set S₁ := {Z : Matrix n n ℂ | δ ≤ ‖defect Z‖ ^ 2} with hS₁
+    set S₂ := {Z : Matrix n n ℂ | δ ≤ ‖Z.det - 1‖ ^ 2} with hS₂
+    have hU : {Z : Matrix n n ℂ | δ ≤ ‖defect Z‖ ^ 2 ∨ δ ≤ ‖Z.det - 1‖ ^ 2} = S₁ ∪ S₂ := rfl
+    rw [farIntegral, hU]
+    rw [← union_sdiff_self, setIntegral_union disjoint_sdiff_right
+      ((measurableSet_det_ge δ).diff (measurableSet_defect_ge δ)) (hint _) (hint _)]
+    refine add_le_add le_rfl (setIntegral_mono_set (hint _)
+      (Eventually.of_forall fun _ ↦ (linkWeight_pos _ _ _).le) (Eventually.of_forall ?_))
+    exact sdiff_subset
 
 end LGT.Orbifold

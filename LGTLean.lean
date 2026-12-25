@@ -307,8 +307,12 @@ import LGTLean.Models.FluxMatter.Z2SpinOperators
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.Orbifold.Action
+import LGTLean.Models.Orbifold.Determinant
+import LGTLean.Models.Orbifold.DeterminantDensity
 import LGTLean.Models.Orbifold.InfiniteMass
+import LGTLean.Models.Orbifold.JointLimit
 import LGTLean.Models.Orbifold.LinkCertificate
+import LGTLean.Models.Orbifold.LinkConcentration
 import LGTLean.Models.Orbifold.LinkDerivative
 import LGTLean.Models.Orbifold.LinkOrbit
 import LGTLean.Models.Orbifold.LinkPotential
