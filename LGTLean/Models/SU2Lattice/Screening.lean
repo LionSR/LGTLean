@@ -27,7 +27,8 @@ the sum over the links at `v`: the element `-1` of the centre at `v` acts by `(-
 law it is zero in the gauge-invariant states, and one at the vertices with a static charge of
 half-integer spin (`LGT.SU2Lattice.Untruncated.mem_staticSector_of_isCovariant`). Let `E(q)` be the
 least energy of the states with the charge `q`
-(`LGT.SU2Lattice.Untruncated.staticSector`). Then
+(`LGT.SU2Lattice.Untruncated.staticSector`), which include states with static charges of integer
+spin. Then
 
 `|E(q) - E(q')| ≤ Σ_{v : q_v ≠ q'_v} (|m_v| + Σ_{e at v} |t_e|)`
 
@@ -58,16 +59,17 @@ states is at least that of the gauge-invariant states plus
 *The proof.* For every state `Ψ` with charge `q` the four states `ψ†_{x,a} Ψ`, `ψ_{x,a} Ψ`, `a = 1,
 2`, have the charge `q + δ_x`. The electric and magnetic terms and the terms of the fermions away
 from `x` commute with `ψ†_{x,a}` and `ψ_{x,a}` up to signs that cancel, so that only the mass of `x`
-and the hopping terms of the links at `x` change the energy: the norms squared of the four states add
-up to `2 ‖Ψ‖²` and their energies to at most `2 (⟨Ψ, H Ψ⟩ + (|m_x| + Σ_{e at x} |t_e|) ‖Ψ‖²)`
-(`LGTLean/Reduction/FermionScreening.lean`), so that one of them has the energy that is claimed.
+and the hopping terms of the links at `x` change the energy: the norms squared of the four states
+add up to `2 ‖Ψ‖²` and their energies to at most
+`2 (⟨Ψ, H Ψ⟩ + (|m_x| + Σ_{e at x} |t_e|) ‖Ψ‖²)` (`LGTLean/Reduction/FermionScreening.lean`), so
+that one of them has an energy within the bound.
 One uses the creation and the annihilation operators together since nothing is known about the
 occupation of `x` in the state `Ψ`.
 
 **Consistency with confinement.** In `LGTLean/Models/SU2Lattice/Confinement.lean` the fermions do
 not hop, `t = 0`, and the charge that is fixed there is that of the links alone, `Σ_e 2 j_e mod 2`:
-the occupations are conserved and the fermions are static charges themselves. Two unpaired fermions at
-`x` and `y` in a gauge-invariant state have a string between them and an energy that grows with
+the occupations are conserved and the fermions are static charges themselves. Two unpaired fermions
+at `x` and `y` in a gauge-invariant state have a string between them and an energy that grows with
 the distance. Here `q` is the only static datum, and for `t = 0` the bound
 `E(q + δ_x + δ_y) ≤ E(q) + |m_x| + |m_y|` is the energy of a state with one more or one less fermion
 at each of the vertices `x` and `y`, which binds to the static charge there without a string. For
@@ -165,8 +167,9 @@ theorem mem_centreSector_iff {q : V → ZMod 2} {M : ℕ∞}
 theorem siteSign_eq (y : Unit ⊕ Fin 2 ⊕ Unit) : siteSign y = (-1 : ℂ) ^ siteOccupation y := by
   rcases y with _ | _ | _ <;> simp [siteSign, siteOccupation]
 
+omit [Fintype V] [Fintype E] in
 /-- The parity of a vertex on a basis state. -/
-theorem matterEmb_parity_orthoBasis (v : V)
+theorem matterEmb_parity_orthoBasis [Finite V] [Finite E] (v : V)
     (s : (V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1))) :
     (RepBasis.system D (normCoupling D hD) Λ).matterEmb v SU2Fermion.parity (orthoBasis V E s) =
       siteSign (s.1 v) • orthoBasis V E s := by
@@ -197,11 +200,11 @@ theorem FermionStep.mem_staticSector {x : V} {M : ℕ∞} {q : V → ZMod 2}
   have h1 : centreCharge Λ s.2 = centreCharge Λ s'.2 := by simp only [centreCharge, h.1]
   rw [h1, h.2 v, ← add_assoc, hs.2 v, Pi.add_apply, Pi.single_apply]
 
-omit [LinearOrder V] in
+omit [LinearOrder V] [Fintype V] [Fintype E] in
 /-- An operator that commutes with the operators of the links and with the parities of the vertices
 `v ≠ x`, and anticommutes with the parity of `x`, changes the parity of the number of fermions at
 `x` and no spin. -/
-theorem elementsIn_fermionStep {x : V}
+theorem elementsIn_fermionStep [Finite V] [Finite E] {x : V}
     {A : Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)}
     (h1 : ∀ e a, Commute ((RepBasis.system D (normCoupling D hD) Λ).linkEmb e a) A)
     (h2 : ∀ v, v ≠ x →
@@ -264,8 +267,9 @@ private theorem parity_mul_jw [Finite E] {x : V} {X : Module.End ℂ SU2Fermion.
   rw [← mul_assoc, h1.eq, mul_assoc, mul_assoc, ← map_mul, ← map_mul, hX, map_neg]
   exact _root_.mul_neg ((RepBasis.system D (normCoupling D hD) Λ).jwString _ x) _
 
+omit [Fintype E] in
 /-- `ψ†_{x,a}` changes the parity of the number of fermions at `x` and no spin. -/
-theorem elementsIn_jwCreation (x : V) (a : Fin 2) :
+theorem elementsIn_jwCreation [Finite E] (x : V) (a : Fin 2) :
     ElementsIn (orthoBasis V E) (FermionStep x)
       ((RepBasis.system D (normCoupling D hD) Λ).jwCreation (fun _ ↦ SU2Fermion.parity) x a) :=
   elementsIn_fermionStep
@@ -274,8 +278,9 @@ theorem elementsIn_jwCreation (x : V) (a : Fin 2) :
       (N := fun _ ↦ SU2Fermion.parity) (fun _ ↦ Commute.refl _) hv a)
     (parity_mul_jw ((SU2Fermion.isJWString_parity D).anticomm_ψdag a))
 
+omit [Fintype E] in
 /-- `ψ_{x,a}` changes the parity of the number of fermions at `x` and no spin. -/
-theorem elementsIn_jwAnnihilation (x : V) (a : Fin 2) :
+theorem elementsIn_jwAnnihilation [Finite E] (x : V) (a : Fin 2) :
     ElementsIn (orthoBasis V E) (FermionStep x)
       ((RepBasis.system D (normCoupling D hD) Λ).jwAnnihilation (fun _ ↦ SU2Fermion.parity) x a) :=
   elementsIn_fermionStep

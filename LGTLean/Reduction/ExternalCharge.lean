@@ -19,10 +19,10 @@ that the family transforms with `R`,
 `Θ(g) Φ_i = Σ_j R(g)_{ji} Φ_j`
 
 (`LGT.GaugeSystem.IsCovariant`). We call this a state with the external charges `R`; the charges
-themselves transform with the dual representation, which for `SU(2)` is equivalent. The Hamiltonian does not act on the charges, so that the energy is `Σ_i ⟨Φ_i, H Φ_i⟩` and the
-norm squared `Σ_i ‖Φ_i‖²`. The least energy with external charges `R` is
-`LGT.GaugeSystem.staticEnergy`; for the trivial representation on `ℂ` it is the least energy of the
-gauge-invariant states.
+themselves transform with the dual representation, which for `SU(2)` is equivalent. The Hamiltonian
+does not act on the charges, so that the energy is `Σ_i ⟨Φ_i, H Φ_i⟩` and the norm squared
+`Σ_i ‖Φ_i‖²`. The least energy with external charges `R` is `LGT.GaugeSystem.staticEnergy`; for the
+trivial representation on `ℂ` it is the least energy of the gauge-invariant states.
 
 **Screening.** The fermions `ψ†_{x,a}` transform with `D(g_x)`, the `ψ_{x,a}` with the dual
 representation. If `Φ` is a state with the external charges `R`, then `ψ†_{x,a} Φ_i` is a state with
@@ -283,14 +283,16 @@ private theorem mul_submatrix_one [DecidableEq I] (σ : I' ≃ I) (A : Matrix I 
   simp [one_apply]
 
 /-- The names of the components do not matter. -/
-theorem staticEnergy_submatrix [DecidableEq I] [DecidableEq I'] (σ : I' ≃ I) :
-    S.staticEnergy b H T (fun g ↦ (R g).submatrix σ σ) = S.staticEnergy b H T R :=
-  (staticEnergy_congr (submatrix_one_mul σ).1 (submatrix_one_mul σ).2 fun g ↦
+theorem staticEnergy_submatrix (σ : I' ≃ I) :
+    S.staticEnergy b H T (fun g ↦ (R g).submatrix σ σ) = S.staticEnergy b H T R := by
+  classical
+  exact (staticEnergy_congr (submatrix_one_mul σ).1 (submatrix_one_mul σ).2 fun g ↦
     mul_submatrix_one σ (R g)).symm
 
-theorem HasStates.submatrix [DecidableEq I] [DecidableEq I'] (h : S.HasStates b R T)
-    (σ : I' ≃ I) : S.HasStates b (fun g ↦ (R g).submatrix σ σ) T :=
-  h.intertwine (submatrix_one_mul σ).1 fun g ↦ mul_submatrix_one σ (R g)
+theorem HasStates.submatrix (h : S.HasStates b R T) (σ : I' ≃ I) :
+    S.HasStates b (fun g ↦ (R g).submatrix σ σ) T := by
+  classical
+  exact h.intertwine (submatrix_one_mul σ).1 fun g ↦ mul_submatrix_one σ (R g)
 
 variable (D) in
 /-- **Two external charges** in the representation `D`, one at each of the vertices `x` and `y`. -/
@@ -471,12 +473,13 @@ theorem min_staticEnergy_le (hR : S.HasStates b R T) :
 /-- **External charges in a representation that is equivalent to its dual are screened** by the
 fermions, at every coupling: one further charge at `x` costs at most the energy
 `|m_x| + Σ_{e at x} |t_e|`. -/
-theorem staticEnergy_kronecker_le [DecidableEq I] {C : Matrix n n ℂ} (hC : C * Cᴴ = 1)
+theorem staticEnergy_kronecker_le {C : Matrix n n ℂ} (hC : C * Cᴴ = 1)
     (hC' : Cᴴ * C = 1) (hD : ∀ g, (D g⁻¹)ᵀ * C = C * D g) (hR : S.HasStates b R T) :
     S.HasStates b (fun g ↦ R g ⊗ₖ D (g x)) T ∧
       S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (fun g ↦ R g ⊗ₖ D (g x)) ≤
         S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T R +
           screeningCost Λ m t x := by
+  classical
   have h3 : ((1 : Matrix I I ℂ) ⊗ₖ C) * ((1 : Matrix I I ℂ) ⊗ₖ C)ᴴ = 1 := by
     rw [conjTranspose_kronecker, ← mul_kronecker_mul, hC, conjTranspose_one, Matrix.one_mul,
       one_kronecker_one]
