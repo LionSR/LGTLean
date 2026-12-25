@@ -155,6 +155,10 @@ The proof: the penalty for static charges turns the gap into one on all states; 
 on-site terms do not enter (`ManyBody.exists_clustering_onsite`); and the box is removed at a fixed lattice (`LGT.FluxTail.exists_clustering`, for any Hamiltonian of this form, no gauge theory). No placement
 in the plane is needed.
 
+**With matter** the centre does not commute with the hopping terms, and the statement on winding loops is lost, but not the clustering
+(`LGT.YangMills.IsLinkBasis.exists_clustering_matter`, matter that commutes at different vertices). There the penalty is not used: one of the two operators is gauge invariant, so its evolution does not
+see a multiple of `1 - P`, `P` the projection onto the physical states. For the mesons `ψ†_x U(path) ψ_y` see `LGT.YangMills.IsLinkBasis.exists_meson_correlation_le`.
+
 **What it says.** A lower bound of perimeter type, `|⟨W(y)† W(y')⟩| ≥ e^{-c M}` uniformly in `r`, is excluded as soon as `r` exceeds a multiple of `M`. The bound is not an
 area law, which would be `e^{-σ M r}`. In a deconfined theory the hypothesis is expected to fail: `T` has different eigenvalues on nearly degenerate ground states. So the uniform gap on the torus *is*
 an assumption against deconfinement, unlike the gap on the open square, where `ℤ₂` has a uniform gap and a perimeter law (`LGT.Z2.gap_and_wilsonLoops`,

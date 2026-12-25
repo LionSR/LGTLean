@@ -102,6 +102,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.OneLink.ClosedForm
@@ -1423,6 +1424,7 @@ import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
 import LGTLean.Reduction.ConfigClustering
+import LGTLean.Reduction.ConfigClusteringOn
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation

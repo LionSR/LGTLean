@@ -2904,6 +2904,9 @@ Stage 16, started:
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
   moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
+- [x] the same with matter that commutes at different vertices, for every mass and electric coupling, for a gauge-invariant operator and any other operator, and the
+  decay of the meson correlations (`Examples/MatterClustering.lean`, from a gap on a subspace, `Reduction/ConfigClusteringOn.lean`, to be moved to QICLean)
+- [ ] the same with fermions, for a gauge group with a parity element
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)

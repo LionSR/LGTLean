@@ -128,7 +128,8 @@ private theorem norm_inner_sub_inner_le {𝓗 : Type*} [NormedAddCommGroup 𝓗]
   rw [hφ] at h3
   linarith
 
-private theorem norm_covariance_sub_le {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
+/-- The covariance of two operators changes by at most `6 ‖B‖ ‖X‖ ‖Ω - φ‖` between unit vectors. -/
+theorem norm_covariance_sub_le {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProductSpace ℂ 𝓗]
     {Ω φ : 𝓗} (hΩ : ‖Ω‖ = 1) (hφ : ‖φ‖ = 1) (B X : 𝓗 →L[ℂ] 𝓗) :
     ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
       ‖⟪φ, (B * X) φ⟫_ℂ - ⟪φ, B φ⟫_ℂ * ⟪φ, X φ⟫_ℂ‖ + 6 * ‖B‖ * ‖X‖ * ‖Ω - φ‖ := by

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.LocalNetPropagation
 import LGTLean.Net.MatrixNet
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
@@ -21,6 +22,9 @@ operator on the sites in `Z`, where `d ≥ r ≥ 1`.
 * **Clustering** (`ManyBody.exists_clustering_onsite`): if `H` has a unique ground state `Φ`, with a
   gap `Δ`, then `|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖X‖ ‖B‖ e^{-κ r}`, with `C` and `κ > 0` that
   depend on `Δ` and `v` only.
+* **Clustering with a gap on a sector** (`ManyBody.exists_clustering_onsite_of_commute`): the same
+  if only `H + Q` has the gap, for a matrix `Q` that commutes with `H` and with `B`, such as a
+  penalty for the vectors outside of an invariant subspace. `Q` need not be local.
 
 **The norms of the on-site terms, the numbers of sites and of states and the dimension do not
 enter.** The first is the bound of `LGTLean/Net/GraphLiebRobinson.lean`, in the form that is needed
@@ -307,13 +311,56 @@ private theorem norm_covariance_le {n : Type*} [Fintype n] [DecidableEq n] {H : 
   calc _ ≤ (2 * ‖B‖) * ‖X‖ * c := by gcongr
     _ = _ := by ring
 
-/-- **Exponential clustering with on-site terms of any size.** For every gap `Δ > 0` and every
-`v > 0` there are `C` and `κ > 0` such that: let `H = ∑_x D_x + ∑_k h_k` be a Hermitian matrix of a
-system with finitely many sites and states, `D_x` on the site `x` and `h_k` on `S k`, with `v` at
-least the sum of `‖h_k‖` over the terms that meet a given one, and with a unique ground state `Φ`,
-`‖Φ‖ = 1`, and the gap `Δ`. Let `d` change by at most one within the support of a term. For `B` on
-sites with `d = 0` and `X` on sites `Z` with `d ≥ r ≥ 1`,
-`|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ r}` in the state `Φ`. -/
+/-- **Exponential clustering with a further part of the Hamiltonian that commutes with the rest.**
+For every `Δ > 0` and `v > 0` there are `C` and `κ > 0` such that: let `H = ∑_x D_x + ∑_k h_k` be a
+Hermitian matrix of a system with finitely many sites and states, `D_x` on the site `x` and `h_k` on
+`S k`, with `v` at least the sum of `‖h_k‖` over the terms that meet a given one. Let `Q` be a
+Hermitian matrix that commutes with `H`, and let `H + Q` have a unique ground state `Φ`, `‖Φ‖ = 1`,
+with the gap `Δ`. Let `d` change by at most one within the support of a term. For `B` on sites with
+`d = 0` **that commutes with `Q`**, and `X` on sites `Z` with `d ≥ r ≥ 1`,
+`|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ r}` in the state `Φ`. Neither the locality nor the
+norm of `Q` enters, and nothing else is asked of `X`. -/
+theorem exists_clustering_onsite_of_commute {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
+    ∃ C κ : ℝ, 0 < C ∧ 0 < κ ∧ ∀ {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
+      {𝒳 : V → Type*} [∀ x, Fintype (𝒳 x)] [∀ x, DecidableEq (𝒳 x)]
+      {S : K → Finset V} {D : V → Matrix (Config 𝒳) (Config 𝒳) ℂ}
+      {h : K → Matrix (Config 𝒳) (Config 𝒳) ℂ} {Q : Matrix (Config 𝒳) (Config 𝒳) ℂ},
+      (∀ x, D x ∈ supportedOperators 𝒳 {x}) →
+      (∀ x, (D x).IsHermitian) → (∀ k, h k ∈ supportedOperators 𝒳 (S k)) →
+      (∀ k, (h k).IsHermitian) → (∀ j, ∑ k ∈ near S j, ‖h k‖ ≤ v) → Q.IsHermitian →
+      Commute (∑ x, D x + ∑ k, h k) Q →
+      ∀ {E₀ : ℝ} {Φ : EuclideanSpace ℂ (Config 𝒳)}, IsGapped (∑ x, D x + ∑ k, h k + Q) E₀ Δ →
+      groundSpace (∑ x, D x + ∑ k, h k + Q) E₀ = Submodule.span ℂ {Φ} → ‖Φ‖ = 1 →
+      ∀ {d : V → ℕ}, (∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) →
+      ∀ {Y Z : Finset V}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
+      ∀ {B X : Matrix (Config 𝒳) (Config 𝒳) ℂ}, B ∈ supportedOperators 𝒳 Y → Commute B Q →
+        X ∈ supportedOperators 𝒳 Z →
+        ‖⟪Φ, toEuclideanCLM (𝕜 := ℂ) (B * X) Φ⟫_ℂ -
+          ⟪Φ, toEuclideanCLM (𝕜 := ℂ) B Φ⟫_ℂ * ⟪Φ, toEuclideanCLM (𝕜 := ℂ) X Φ⟫_ℂ‖ ≤
+          C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r) := by
+  have hw : 0 < 2 * Real.exp 1 * v := by positivity
+  obtain ⟨C, κ, hC, hκ, hrate⟩ := exists_gaussian_cost_le Δ (2 * Real.exp 1 * v) hΔ hw
+  refine ⟨2 * C, κ, by positivity, hκ, ?_⟩
+  intro V K _ _ _ 𝒳 _ _ S D h Q hD hDs hh hhs hv hQ hHQ E₀ Φ hgap hline hΦ d hd Y Z hY r hr hZ B X
+    hB hBQ hX
+  obtain ⟨p, T, hp, hT, hcost⟩ := hrate Z.card (by positivity) r (by exact_mod_cast hr)
+  have hB₀ : centeredObservable Φ B ∈ supportedOperators 𝒳 Y :=
+    centeredObservable_mem Φ (S := (supportedOperators 𝒳 Y).toSubalgebra.toSubmodule)
+      (one_mem (supportedOperators 𝒳 Y)) hB
+  have hB₀Q : Commute (centeredObservable Φ B) Q :=
+    hBQ.sub_left ((Commute.one_left Q).smul_left _)
+  have hH : (∑ x, D x + ∑ k, h k).IsHermitian :=
+    IsHermitian.add (isSelfAdjoint_sum _ fun x _ ↦ hDs x) (isSelfAdjoint_sum _ fun k _ ↦ hhs k)
+  have hflow (t : ℝ) : heisenbergEvolution (∑ x, D x + ∑ k, h k + Q) t (centeredObservable Φ B) =
+      heisenbergEvolution (∑ x, D x + ∑ k, h k) t (centeredObservable Φ B) :=
+    SpectralFilter.hermitianUnitaryPath_add_conj hHQ hB₀Q t
+  refine (norm_covariance_le (hH.add hQ) hΔ hw (by positivity) hp hT (by positivity) hcost hgap
+    hline hΦ fun t ↦ ?_).trans (le_of_eq (by ring))
+  rw [hflow]
+  exact norm_heisenberg_commutator_le_onsite hD hDs hh hhs hv0 hv hd hY hr hZ hB₀ hX t
+
+/-- **Exponential clustering with on-site terms of any size**: the case `Q = 0` of
+`ManyBody.exists_clustering_onsite_of_commute`, for all operators. -/
 theorem exists_clustering_onsite {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     ∃ C κ : ℝ, 0 < C ∧ 0 < κ ∧ ∀ {V K : Type*} [Fintype V] [DecidableEq V] [Fintype K]
       {𝒳 : V → Type*} [∀ x, Fintype (𝒳 x)] [∀ x, DecidableEq (𝒳 x)]
@@ -330,18 +377,11 @@ theorem exists_clustering_onsite {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
         ‖⟪Φ, toEuclideanCLM (𝕜 := ℂ) (B * X) Φ⟫_ℂ -
           ⟪Φ, toEuclideanCLM (𝕜 := ℂ) B Φ⟫_ℂ * ⟪Φ, toEuclideanCLM (𝕜 := ℂ) X Φ⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ * r) := by
-  have hw : 0 < 2 * Real.exp 1 * v := by positivity
-  obtain ⟨C, κ, hC, hκ, hrate⟩ := exists_gaussian_cost_le Δ (2 * Real.exp 1 * v) hΔ hw
-  refine ⟨2 * C, κ, by positivity, hκ, ?_⟩
+  obtain ⟨C, κ, hC, hκ, H⟩ := exists_clustering_onsite_of_commute hΔ hv0
+  refine ⟨C, κ, hC, hκ, ?_⟩
   intro V K _ _ _ 𝒳 _ _ S D h hD hDs hh hhs hv E₀ Φ hgap hline hΦ d hd Y Z hY r hr hZ B X hB hX
-  obtain ⟨p, T, hp, hT, hcost⟩ := hrate Z.card (by positivity) r (by exact_mod_cast hr)
-  have hB₀ : centeredObservable Φ B ∈ supportedOperators 𝒳 Y :=
-    centeredObservable_mem Φ (S := (supportedOperators 𝒳 Y).toSubalgebra.toSubmodule)
-      (one_mem (supportedOperators 𝒳 Y)) hB
-  have hH : (∑ x, D x + ∑ k, h k).IsHermitian :=
-    IsHermitian.add (isSelfAdjoint_sum _ fun x _ ↦ hDs x) (isSelfAdjoint_sum _ fun k _ ↦ hhs k)
-  refine (norm_covariance_le hH hΔ hw (by positivity) hp hT (by positivity) hcost hgap hline hΦ
-    (norm_heisenberg_commutator_le_onsite hD hDs hh hhs hv0 hv hd hY hr hZ hB₀ hX)).trans
-    (le_of_eq (by ring))
+  rw [← add_zero (∑ x, D x + ∑ k, h k)] at hgap hline
+  exact H hD hDs hh hhs hv isHermitian_zero (Commute.zero_right _) hgap hline hΦ hd hY hr hZ hB
+    (Commute.zero_right _) hX
 
 end ManyBody
