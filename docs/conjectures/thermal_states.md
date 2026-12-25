@@ -29,7 +29,17 @@ Let `P` be the projection onto the gauge-invariant states and `ρ = P e^{-βH}/t
 
 `I(A : Aᶜ) ≤ 4 β N B |∂A| + H(p) + 2 Σ_k p_k log d_k`.
 
-The last two terms are bounded by a constant times `|∂A|` if the mean electric energy of the links at the boundary is bounded. **Not in Lean:** the trial state, its entropy, and the bound of the mean energy.
+**The trial state in eigenvectors.** `ρ_A` commutes with the gauge transformations of its side, so its eigenspaces split into irreducible subspaces `W_i` with eigenvalues `r_i` (`LGT.exists_isEigenfamily_irreducible`), and those of `ρ_{Aᶜ}` into `W'_j` with `r'_j`. Write `i ∼ j` if `W'_j ⊗ W_i` contains an invariant vector. It is then unique up to a factor, and by Schur's lemma its marginals are maximally mixed; let `Φ_ij` be the unit vector and `d` the common dimension. The eigenvectors of `σ` are the `Φ_ij` with `i ∼ j`, with the weights `q_ij = d² r_i r'_j / p_k`, `k` the sector of `i`. As `∑_j q_ij = d r_i` and `∑_i q_ij = d r'_j`, the means of all operators on one side are those in `ρ`, and the entropy is as stated.
+
+**The sum of the last two terms** is `Σ_k p_k log(d_k²/p_k)`. Let `K` be the space of the functions of the links that cross the cut, `E_∂` their electric energy, `Π_k` the projection onto the sector `k` in `K`, and `ω_k = tr(e^{-s E_∂} Π_k)`, `s > 0`. Let `e_k` be the least energy at which the sector `k` occurs in `K`. It occurs there with multiplicity at least `d_k`: `k` is contained in a product `⊗_e J_e^*` of the representations on one end of the links, and the other ends contribute the factor `∏_e d_{J_e} ≥ d_k`. So `ω_k ≥ d_k² e^{-s e_k}`, and by the concavity of the logarithm
+
+`Σ_k p_k log(d_k²/p_k) ≤ s Σ_k p_k e_k + log Σ_k ω_k ≤ s tr(ρ E_∂) + |∂A| log z(s)`,
+
+`z(s) = Σ_J d_J² e^{-s c_J}` the partition function of one link, which is finite (`LGT.RepFunctions.exists_sum_exp_casimir_le`), and `|∂A|` here at least the number of the links across the cut. No Casimir operator of several links at a vertex is needed.
+
+**The mean energy.** The variational principle at the inverse temperature `β/2` gives `(β/2) tr(ρ H) ≤ log Z(β/2) - log Z(β)`. The first partition function is at most `e^{β ‖T‖/2}` times the product of those of the sites, and the second is at least `e^{-β h}`, `h` the energy of a gauge-invariant state without flux, if there is one. So the mean of the total electric energy is at most a constant times the volume, and on a torus with translation-invariant couplings that of every link is bounded.
+
+**Not in Lean:** all of this section except the variational principle, the existence of the Gibbs state on the invariant subspace, and the two results named above.
 
 ## 3. Tensor networks for the Gibbs state (open)
 
