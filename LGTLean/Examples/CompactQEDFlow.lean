@@ -462,8 +462,8 @@ theorem IsSolution.exists_extension (hρ : IsHalfSystem ρ) {a b : ℝ} (hab : a
   simp [zParam]
 
 /-- **Conservation of the energy**: the variational energy is constant along a solution of the
-equations of motion on an open interval. Source: arXiv:2006.10038v2, lines 487 and 535, where this is
-checked numerically. -/
+equations of motion on an open interval. Source: arXiv:2006.10038v2, lines 487 and 535, where
+this is checked numerically. -/
 theorem IsSolution.varEnergy_eq (hρ : IsHalfSystem ρ) {a b : ℝ}
     (H : IsSolution e ε ρ (Set.Ioo a b) g h) (EC : ℝ) {s t : ℝ} (hs : s ∈ Set.Ioo a b)
     (ht : t ∈ Set.Ioo a b) : varEnergy e EC (g s) (h s) ε = varEnergy e EC (g t) (h t) ε := by
