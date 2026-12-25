@@ -3313,7 +3313,10 @@ moved to TNLean); the scan of a collar and its two uses
 a vector on infinitely many configurations (`Net/EntanglementEntropy.lean`, `Examples/CompactQEDEntropy.lean`).
 
 Towards a compact gauge group (`docs/conjectures/area_law_compact_group.md`) the energy of a large colour charge is
-bounded below (`Models/YangMills/ChargeCost.lean`). Left: the gap of compact QED for `g⁴ < 40 e` (on paper it is proved for
+bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log n` holds given a gap on all states
+(`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`). It is the case of a statement on local terms
+that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
+moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 40 e` (on paper it is proved for
 `g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open); the area law for
 `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
