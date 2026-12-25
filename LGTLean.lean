@@ -13,6 +13,7 @@ import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDOperator
 import LGTLean.Examples.CompactQEDState
 import LGTLean.Examples.CompactQEDStateEnergy
+import LGTLean.Examples.CompactQEDSubvolumeLaw
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.ConstrainedTheta
 import LGTLean.Examples.CubicSelfDuality
@@ -1124,6 +1125,7 @@ import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
 import LGTLean.States.PEPS.StrongCouplingPEPS
+import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.Transport
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

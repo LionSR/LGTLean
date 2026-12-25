@@ -30,7 +30,8 @@ link by one unit commutes with the plaquette terms, so that the energy of a stat
 `D (⟨y, H y⟩ - E₀ ‖y‖²) ≥ (g²/2) (2 |ρ_v| - D) ‖y‖²`
 
 (`LGT.CompactQED.mul_sub_le_form_of_divergence`), where `E₀` is the least energy. That the least
-energy is attained without charges is `LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`.
+energy is attained without charges is
+`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`.
 
 ## Main definitions
 
@@ -261,7 +262,8 @@ theorem isLowerBound_of_isGappedGroundStateOn (hg : g ≠ 0) {Ω : ℓ²(E → �
       basisInner (fluxBasis ℤ E) y (hamiltonianKS Λ plaq g y) =
         ∑ l ∈ y.support, conj (y l) * hamiltonianKS Λ plaq g y l := fun y ↦
     ⟨norm_toL2_sq y y.support subset_rfl, rfl⟩
-  have hall : (hopData Λ plaq g).IsLowerBound (leastEnergy Λ plaq g) := isLowerBound_iff.2 fun y ↦ by
+  have hall : (hopData Λ plaq g).IsLowerBound (leastEnergy Λ plaq g) :=
+    isLowerBound_iff.2 fun y ↦ by
     have h1 := leastEnergy_mul_le (Λ := Λ) (plaq := plaq) (g := g) y
     rwa [(hrepr y).1, (hrepr y).2] at h1
   -- the energy without charges is at least `E₀`

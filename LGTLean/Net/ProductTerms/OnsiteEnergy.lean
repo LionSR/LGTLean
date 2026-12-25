@@ -78,7 +78,8 @@ the terms across a cut have norm at most `J` and be sums of at most `N²` produc
 
 `S(Λ ∩ Q) ≤ C r^(1 + e₀)`.
 
-Only a global gap is assumed. Neither `q`, nor the largest on-site energy, nor the size of `Λ` enters
+Only a global gap is assumed. Neither `q`, nor the largest on-site energy, nor the size of `Λ`
+enters
 `C` and `e₀`. -/
 theorem exists_regionEntropy_le_rpow_of_onsite (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
     {β : ℝ} (hβ : 0 ≤ β) (Z : ℝ) :

@@ -2708,7 +2708,11 @@ state (`Reduction/ProductVacuum/{CutNorm,EntropyBound}.lean`, to be moved to QIC
 (`Examples/StrongCouplingAreaLawUntruncated.lean`). On the square lattice a gap implies an area law
 and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPlanarGauge.lean`),
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
-depend on the cutoff. Left: `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
+depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
+obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
+with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); it follows from a
+general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Left: the
+area law with a constant independent of the cutoff beyond strong coupling, `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.

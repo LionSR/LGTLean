@@ -94,10 +94,7 @@ states only needs a penalty for the Gauss law first; this is not done.
 
 ## Without a cutoff, at any coupling with a gap: a sub-volume law
 
-**Status, 2026-12-25: the last two rows of the table are written and not yet checked by Lean**
-(`States/PEPS/SubvolumeGauge.lean`, `Examples/CompactQEDSubvolumeLaw.lean`; they are not imported by
-`LGTLean.lean`). The other statements compile, with no `sorry`; the first was checked to use only the axioms
-`propext`, `Classical.choice`, `Quot.sound`.
+No `sorry`; only the axioms `propext`, `Classical.choice`, `Quot.sound`.
 
 **What is proved.** Assume a unique ground state with a global gap `Δ`. Then the entropy of a square of
 side `r` is at most `C r^(1 + e₀)` with `e₀ < 1`, and `C`, `e₀` depend neither on the number of states of

@@ -182,7 +182,8 @@ theorem expect_diagonal (f : Config X → ℝ) :
 `∑ i, h i ≥ E₀`. Let `h i₀` be a function `f` of the state of the site `x` that vanishes at `o`, and
 let the norms of the other terms that act on `x` sum to at most `k`. Then the expectation of `f` is
 at most `2 k`. -/
-theorem sum_mul_norm_sq_le [DecidableEq ι] (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
+theorem sum_mul_norm_sq_le [DecidableEq ι]
+    (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
     (heig : toEuclideanLin (∑ i, h i) χ = (E₀ : ℂ) • χ)
     (hpos : ((∑ i, h i) - (E₀ : ℂ) • 1).PosSemidef) {o : X x} {f : X x → ℝ} (hf0 : f o = 0)
     {i₀ : ι} (hi₀ : h i₀ = diagonal fun σ ↦ (f (σ x) : ℂ)) {k : ℝ}
@@ -305,7 +306,8 @@ theorem sum_mul_norm_sq_le [DecidableEq ι] (hsupp : ∀ i, h i ∈ supportedOpe
 that act on it and by the partition function of its on-site energy: under the hypotheses of
 `sum_mul_norm_sq_le`, for every `β ≥ 0`, `S(x) ≤ 2 β k + log ∑ a, exp (-β f a)`. Neither the number
 of states of the site nor a gap enters. -/
-theorem regionEntropy_singleton_le [DecidableEq ι] (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
+theorem regionEntropy_singleton_le [DecidableEq ι]
+    (hsupp : ∀ i, h i ∈ supportedOperators X (S i)) (hχ : ‖χ‖ = 1)
     (heig : toEuclideanLin (∑ i, h i) χ = (E₀ : ℂ) • χ)
     (hpos : ((∑ i, h i) - (E₀ : ℂ) • 1).PosSemidef) {o : X x} {f : X x → ℝ} (hf0 : f o = 0)
     {i₀ : ι} (hi₀ : h i₀ = diagonal fun σ ↦ (f (σ x) : ℂ)) {k : ℝ}

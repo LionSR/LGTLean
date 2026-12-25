@@ -23,12 +23,12 @@ The area law `LGT.PlanarLinks.exists_areaLaw_of_gapped` has the better power of 
 that depends on the cutoff.
 
 The Hamiltonian may contain a term `λ (1 - Re ∏_e φ_e(l_e))` for every vertex, with phases `φ_e` on
-the links that begin or end there. With `φ_e(l) = exp(± 2π i l / K)` it penalizes static charges that
-are not multiples of `K`; `LGTLean/Examples/CompactQEDSubvolumeLaw.lean` uses it to pass to the
+the links that begin or end there. With `φ_e(l) = exp(± 2π i l / K)` it penalizes static charges
+that are not multiples of `K`; `LGTLean/Examples/CompactQEDSubvolumeLaw.lean` uses it to pass to the
 states that obey the Gauss law.
 
-**Scope.** The gap, uniform in the size of the lattice, is a hypothesis on all states of the links. The
-regions are squares and rectangles of vertices with their outgoing links.
+**Scope.** The gap, uniform in the size of the lattice, is a hypothesis on all states of the links.
+The regions are squares and rectangles of vertices with their outgoing links.
 
 ## Main definitions
 
@@ -71,16 +71,16 @@ section Abelian
 variable {F : Type} [AddCommGroup F] [DecidableEq F] {A : Finset F}
 
 /-- The links that begin or end at a vertex. -/
-def star (x : Fin (L + 1) × Fin (L + 1)) : Finset (Link L) :=
+def vertexStar (x : Fin (L + 1) × Fin (L + 1)) : Finset (Link L) :=
   Finset.univ.filter fun e ↦ (squareLinks L).src e = x ∨ (squareLinks L).dst e = x
 
 theorem mem_vertices_star {x : Fin (L + 1) × Fin (L + 1)} {u : SquareLatticeVertex L L} :
-    rectangleSiteEquiv L L u ∈ vertices (star x) ↔
+    rectangleSiteEquiv L L u ∈ vertices (vertexStar x) ↔
       ((u.1 : ℕ) = x.1 ∧ (u.2 : ℕ) = x.2) ∨ ((u.1 : ℕ) + 1 = x.1 ∧ (u.2 : ℕ) = x.2) ∨
         ((u.1 : ℕ) = x.1 ∧ (u.2 : ℕ) + 1 = x.2) := by
   have h0 := squareLinks_dst_zero u
   have h1 := squareLinks_dst_one u
-  simp only [vertices, Finset.mem_image, star, Finset.mem_filter, Finset.mem_univ, true_and,
+  simp only [vertices, Finset.mem_image, vertexStar, Finset.mem_filter, Finset.mem_univ, true_and,
     EmbeddingLike.apply_eq_iff_eq]
   constructor
   · rintro ⟨⟨v, b⟩, he, rfl⟩
@@ -108,10 +108,10 @@ theorem mem_vertices_star {x : Fin (L + 1) × Fin (L + 1)} {u : SquareLatticeVer
 
 /-- The vertices of the links at a vertex are within distance two of each other. -/
 theorem isAdmissibleSupport_star {x : Fin (L + 1) × Fin (L + 1)}
-    (hx : (vertices (star x)).Nonempty) :
-    IsAdmissibleSupport (rectangularDomain L L) 2 (vertices (star x)) := by
+    (hx : (vertices (vertexStar x)).Nonempty) :
+    IsAdmissibleSupport (rectangularDomain L L) 2 (vertices (vertexStar x)) := by
   -- a vertex that is equal or adjacent to all of them
-  obtain ⟨c, hc⟩ : ∃ c : SquareLatticeVertex L L, ∀ y ∈ vertices (star x),
+  obtain ⟨c, hc⟩ : ∃ c : SquareLatticeVertex L L, ∀ y ∈ vertices (vertexStar x),
       ∃ w : (planeDomainGraph (rectangularDomain L L)).Walk y (rectangleSiteEquiv L L c),
         w.length ≤ 1 := by
     obtain ⟨y₀, hy₀⟩ := hx
@@ -150,8 +150,9 @@ theorem isAdmissibleSupport_star {x : Fin (L + 1) × Fin (L + 1)}
 
 /-- A set of at least two vertices belongs to the links of at most one vertex. -/
 theorem eq_of_vertices_star_eq {x x' : Fin (L + 1) × Fin (L + 1)}
-    (h : vertices (star x) = vertices (star x')) {y z : ↥(rectangularDomain L L)}
-    (hy : y ∈ vertices (star x)) (hz : z ∈ vertices (star x)) (hyz : y ≠ z) : x = x' := by
+    (h : vertices (vertexStar x) = vertices (vertexStar x')) {y z : ↥(rectangularDomain L L)}
+    (hy : y ∈ vertices (vertexStar x)) (hz : z ∈ vertices (vertexStar x)) (hyz : y ≠ z) :
+    x = x' := by
   obtain ⟨u, rfl⟩ := (rectangleSiteEquiv L L).surjective y
   obtain ⟨v, rfl⟩ := (rectangleSiteEquiv L L).surjective z
   have huv : ¬((u.1 : ℕ) = v.1 ∧ (u.2 : ℕ) = v.2) := fun h' ↦
@@ -165,7 +166,7 @@ theorem eq_of_vertices_star_eq {x x' : Fin (L + 1) × Fin (L + 1)}
   have h3 := mem_vertices_star.1 (h ▸ hy)
   have h4 := mem_vertices_star.1 (h ▸ hz)
   -- the vertices themselves belong to the sets
-  have h5 : ∀ {a b : Fin (L + 1) × Fin (L + 1)}, vertices (star a) = vertices (star b) →
+  have h5 : ∀ {a b : Fin (L + 1) × Fin (L + 1)}, vertices (vertexStar a) = vertices (vertexStar b) →
       (a.1 : ℕ) < L → (a.2 : ℕ) < L → (a.1 : ℕ) ≤ b.1 ∧ (a.2 : ℕ) ≤ b.2 := by
     intro a b hab ha ha'
     have h6 := (mem_vertices_star (x := a) (u := (⟨a.1, ha⟩, ⟨a.2, ha'⟩))).2 (Or.inl ⟨rfl, rfl⟩)
@@ -210,11 +211,11 @@ def pairPhase (A : Finset F) (φ : Link L → F → ℂ) (u : ↥(rectangularDom
     (s : Fin (Fintype.card A ^ 2)) : ℂ :=
   ∏ b, φ ((rectangleSiteEquiv L L).symm u, b) ((pairEquiv A).symm s b : A)
 
-/-- The data of the terms at the vertices: `φ x e` is a phase, trivial if `e` neither begins nor ends
-at `x`, and trivial for the flux zero. -/
+/-- The data of the terms at the vertices: `φ x e` is a phase, trivial if `e` neither begins nor
+ends at `x`, and trivial for the flux zero. -/
 structure IsVertexPhase (φ : Fin (L + 1) × Fin (L + 1) → Link L → F → ℂ) : Prop where
   norm_le : ∀ x e a, ‖φ x e a‖ ≤ 1
-  eq_one : ∀ x, ∀ e ∉ star x, ∀ a, φ x e a = 1
+  eq_one : ∀ x, ∀ e ∉ vertexStar x, ∀ a, φ x e a = 1
   zero : ∀ x e, φ x e 0 = 1
 
 omit [DecidableEq F] in
@@ -225,7 +226,8 @@ theorem norm_pairPhase_le {φ : Link L → F → ℂ} (hφ : ∀ e a, ‖φ e a�
 
 omit [DecidableEq F] in
 theorem pairPhase_eq_one {φ : Fin (L + 1) × Fin (L + 1) → Link L → F → ℂ} (hφ : IsVertexPhase φ)
-    {x : Fin (L + 1) × Fin (L + 1)} {u : ↥(rectangularDomain L L)} (hu : u ∉ vertices (star x))
+    {x : Fin (L + 1) × Fin (L + 1)} {u : ↥(rectangularDomain L L)}
+    (hu : u ∉ vertices (vertexStar x))
     (s : Fin (Fintype.card A ^ 2)) : pairPhase A (φ x) u s = 1 :=
   Finset.prod_eq_one fun b _ ↦ hφ.eq_one x _ (fun he ↦ hu (by
     have := Finset.mem_image_of_mem (fun e : Link L ↦ rectangleSiteEquiv L L e.1) he
@@ -240,7 +242,8 @@ def abelianInteraction (A : Finset F) (f : F → ℝ) (c : ℝ) (w : Corner L �
   term T := ∑ x with {x} = T.1, diagonal (fun σ ↦ (pairEnergy A f (σ x) : ℂ)) +
     ∑ p with vertices (plaquette p).links = T.1,
       (c : ℂ) • (relMatrix (shiftRel A (w p)) + (relMatrix (shiftRel A (w p)))ᴴ) +
-    ∑ x with vertices (star x) = T.1, diagonal fun σ ↦ (phaseEnergy lam (pairPhase A (φ x)) σ : ℂ)
+    ∑ x with vertices (vertexStar x) = T.1,
+      diagonal fun σ ↦ (phaseEnergy lam (pairPhase A (φ x)) σ : ℂ)
   mem T := by
     refine add_mem (add_mem (sum_mem fun x hx ↦ ?_) (sum_mem fun p hp ↦ ?_)) (sum_mem fun x hx ↦ ?_)
     · rw [← (Finset.mem_filter.1 hx).2]
@@ -258,13 +261,16 @@ def abelianInteraction (A : Finset F) (f : F → ℝ) (c : ℝ) (w : Corner L �
         simp only [h2, add_zero]
         exact ⟨fun h ↦ (pairEquiv A).symm.injective (funext fun b ↦ Subtype.ext (h b)),
           fun h b ↦ by rw [h]⟩
-      exact Subalgebra.smul_mem _ (add_mem h1 (star_mem h1)) _
+      have h3 : (relMatrix (shiftRel A (w p)))ᴴ ∈
+          supportedOperators _ (vertices (plaquette p).links) :=
+        ProductTerms.conjTranspose_mem h1
+      exact Subalgebra.smul_mem _ (add_mem h1 h3) _
     · rw [← (Finset.mem_filter.1 hx).2]
       refine diagonal_mem_supportedOperators fun σ τ h ↦ ?_
       rw [phaseEnergy, phaseEnergy]
       congr 4
       refine Finset.prod_congr rfl fun u _ ↦ ?_
-      by_cases hu : u ∈ vertices (star x)
+      by_cases hu : u ∈ vertices (vertexStar x)
       · rw [h u hu]
       · rw [pairPhase_eq_one hφ hu, pairPhase_eq_one hφ hu]
 
@@ -278,7 +284,7 @@ variable (A f lam φ) in
 links of which begin there. -/
 def siteEnergy (x : ↥(rectangularDomain L L)) (s : Fin (Fintype.card A ^ 2)) : ℝ :=
   pairEnergy A f s +
-    ∑ y with vertices (star y) = {x}, phaseEnergy lam (pairPhase A (φ y)) fun _ ↦ s
+    ∑ y with vertices (vertexStar y) = {x}, phaseEnergy lam (pairPhase A (φ y)) fun _ ↦ s
 
 theorem abelianInteraction_site (x : ↥(rectangularDomain L L)) :
     (abelianInteraction A f c w hw lam φ hφ).term (site 2 x) =
@@ -293,7 +299,7 @@ theorem abelianInteraction_site (x : ↥(rectangularDomain L L)) :
   simp only [abelianInteraction]
   rw [h1, h2, Finset.sum_singleton, Finset.sum_empty, add_zero]
   have h3 : ∀ y ∈ Finset.univ.filter (fun y : Fin (L + 1) × Fin (L + 1) ↦
-      vertices (star y) = (site 2 x).1),
+      vertices (vertexStar y) = (site 2 x).1),
       (diagonal fun σ : ↥(rectangularDomain L L) → Fin (Fintype.card A ^ 2) ↦
         (phaseEnergy lam (pairPhase A (φ y)) σ : ℂ)) =
         diagonal fun σ ↦ (phaseEnergy lam (pairPhase A (φ y)) (fun _ ↦ σ x) : ℂ) := fun y hy ↦ by
@@ -302,7 +308,7 @@ theorem abelianInteraction_site (x : ↥(rectangularDomain L L)) :
     rw [phaseEnergy, phaseEnergy]
     congr 4
     refine Finset.prod_congr rfl fun u _ ↦ ?_
-    by_cases hu : u ∈ vertices (star y)
+    by_cases hu : u ∈ vertices (vertexStar y)
     · rw [(Finset.mem_filter.1 hy).2] at hu
       rw [Finset.mem_singleton.1 hu]
     · rw [pairPhase_eq_one hφ hu, pairPhase_eq_one hφ hu]
@@ -334,7 +340,11 @@ theorem hasProductTerms_abelianInteraction (hlam : 0 ≤ lam) :
       Finset.filter_eq_empty_iff.2 fun x _ h ↦ by
         rw [← h, Finset.mem_singleton] at hy hz
         exact hyz (hy.trans hz.symm)
-    refine ⟨_, _, by simp only [abelianInteraction]; rw [h1, Finset.sum_empty, zero_add], ?_, ?_⟩
+    refine ⟨∑ p with vertices (plaquette p).links = T.1,
+        (c : ℂ) • (relMatrix (shiftRel A (w p)) + (relMatrix (shiftRel A (w p)))ᴴ),
+      ∑ x with vertices (vertexStar x) = T.1,
+        diagonal fun σ ↦ (phaseEnergy lam (pairPhase A (φ x)) σ : ℂ),
+      by simp only [abelianInteraction]; rw [h1, Finset.sum_empty, zero_add], ?_, ?_⟩
     · rcases (Finset.univ.filter fun p : Corner L ↦
         vertices (plaquette p).links = T.1).eq_empty_or_nonempty with h2 | ⟨p, hp⟩
       · exact Or.inl (by rw [h2, Finset.sum_empty])
@@ -343,7 +353,7 @@ theorem hasProductTerms_abelianInteraction (hlam : 0 ≤ lam) :
           ((Finset.mem_filter.1 hp').2.trans (Finset.mem_filter.1 hp).2.symm)⟩,
           Finset.sum_singleton]
     · rcases (Finset.univ.filter fun x : Fin (L + 1) × Fin (L + 1) ↦
-        vertices (star x) = T.1).eq_empty_or_nonempty with h2 | ⟨x, hx⟩
+        vertices (vertexStar x) = T.1).eq_empty_or_nonempty with h2 | ⟨x, hx⟩
       · exact Or.inl (by rw [h2, Finset.sum_empty])
       · refine Or.inr ⟨x, ?_⟩
         have hx' := (Finset.mem_filter.1 hx).2
@@ -427,12 +437,13 @@ theorem hamiltonian_abelianInteraction {T : Module.End ℂ ((Link L → F) →�
     · simp only [Finset.sum_filter]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun x _ ↦ ?_
-      by_cases hx : (vertices (star x)).Nonempty
+      by_cases hx : (vertices (vertexStar x)).Nonempty
       · rw [Finset.sum_eq_single ⟨_, isAdmissibleSupport_star hx⟩]
         · rw [ite_eq_left rfl]
         · exact fun T _ hne ↦ ite_eq_right fun h ↦ hne (Subtype.ext h.symm)
         · exact fun h ↦ absurd (Finset.mem_univ _) h
-      · rw [Finset.sum_eq_zero fun T _ ↦ ite_eq_right fun h ↦ hx (h ▸ T.2.1)]
+      · rw [Finset.sum_eq_zero fun T _ ↦ ite_eq_right fun h ↦
+          hx (by rw [h]; exact T.2.1)]
         symm
         rw [← diagonal_zero]
         congr 1
@@ -466,8 +477,9 @@ theorem hamiltonian_abelianInteraction {T : Module.End ℂ ((Link L → F) →�
       simp only [diagonal_apply_eq, Finsupp.single_eq_same, mul_one]
       rw [← Complex.ofReal_sum]
       congr 1
-      rw [← (rectangleSiteEquiv L L).sum_comp, Fintype.sum_prod_type]
-      rfl
+      rw [← (rectangleSiteEquiv L L).sum_comp]
+      exact (Fintype.sum_prod_type fun e : Link L ↦
+        f (((planeEquiv L A).symm σ e : A) : F)).symm
     · have h2 : ¬ (fun e ↦ (((planeEquiv L A).symm τ e : A) : F)) =
           fun e ↦ (((planeEquiv L A).symm σ e : A) : F) := fun h ↦
         hστ ((planeEquiv L A).symm.injective (funext fun e ↦ Subtype.ext (congrFun h e).symm))
@@ -489,11 +501,14 @@ theorem hamiltonian_abelianInteraction {T : Module.End ℂ ((Link L → F) →�
       rw [← Complex.ofReal_sum]
       congr 1
       refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [phaseEnergy, ← (rectangleSiteEquiv L L).prod_comp, Fintype.prod_prod_type]
-      congr 4
-      refine Finset.prod_congr rfl fun v _ ↦ ?_
-      rw [pairPhase, Equiv.symm_apply_apply]
-      rfl
+      have h2 : ∏ u, pairPhase A (φ x) u (σ u) =
+          ∏ e, φ x e (((planeEquiv L A).symm σ e : A) : F) := by
+        rw [← (rectangleSiteEquiv L L).prod_comp]
+        refine Eq.trans (Finset.prod_congr rfl fun v _ ↦ ?_) (Fintype.prod_prod_type
+          fun e : Link L ↦ φ x e (((planeEquiv L A).symm σ e : A) : F)).symm
+        rw [pairPhase, Equiv.symm_apply_apply]
+        rfl
+      rw [phaseEnergy, h2]
     · have h2 : ¬ (fun e ↦ (((planeEquiv L A).symm τ e : A) : F)) =
           fun e ↦ (((planeEquiv L A).symm σ e : A) : F) := fun h ↦
         hστ ((planeEquiv L A).symm.injective (funext fun e ↦ Subtype.ext (congrFun h e).symm))

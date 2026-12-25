@@ -16,9 +16,9 @@ Compact QED on the `L × L` square lattice acts on the square-summable functions
 fluxes of the links, with no truncation. Let `Ω` be its ground state among the states without static
 charges, those that obey the Gauss law, and let the energy have a gap `Δ` above it among these
 states. Then the entropy of the outgoing links of the vertices of a square of side `r` is at most
-`C r^(1 + e₀)`, with `e₀ < 1`, where `C` and `e₀` depend on the coupling `g ≠ 0` and on `Δ` only, not
-on `L` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`). The coupling need not be strong, and
-nothing is assumed about the states with charges.
+`C r^(1 + e₀)`, with `e₀ < 1`, where `C` and `e₀` depend on the coupling `g ≠ 0` and on `Δ` only,
+not on `L` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`). The coupling need not be
+strong, and nothing is assumed about the states with charges.
 
 The entropy of a density operator on an infinite-dimensional space is not defined in this library.
 The statement is made for every finite section: let `Ω_K` be the restriction of `Ω` to the
@@ -28,14 +28,15 @@ tensor product of the spaces of the links.
 
 *Proof.* A penalty for static charges that is a sum of few products of phases makes `Ω` the ground
 state on all fluxes, with the same gap (`LGT.CompactQED.isGappedGroundState_penalized`). The
-Hamiltonian with the penalty, cut to the fluxes `|l_e| ≤ M`, keeps the gap `Δ / 2` for large `M`, and
-its ground state tends to `Ω` (`LGT.FluxTail.exists_isGapped_boxMatrix`). The sub-volume law
+Hamiltonian with the penalty, cut to the fluxes `|l_e| ≤ M`, keeps the gap `Δ / 2` for large `M`,
+and its ground state tends to `Ω` (`LGT.FluxTail.exists_isGapped_boxMatrix`). The sub-volume law
 `LGT.PlanarLinks.exists_regionEntropy_le_rpow_abelian` holds with constants that do not depend on
 `M`. A local restriction does not increase the entropy in the weighted form
 (`LGT.SiteEntropy.entropy_submatrix_le`), and for a fixed set `K` the entropy is continuous.
 
-**Scope restriction (sub-volume law):** this is not an area law, since `1 + e₀ > 1`. The gap, uniform
-in the size of the lattice, is a hypothesis. See `docs/paper-gaps/area_law_subvolume.tex` and
+**Scope restriction (sub-volume law):** this is not an area law, since `1 + e₀ > 1`. The gap,
+uniform in the size of the lattice, is a hypothesis. See `docs/paper-gaps/area_law_subvolume.tex`
+and
 `docs/conjectures/area_law_2d.md`.
 
 ## Main results
@@ -88,8 +89,8 @@ theorem configMatrix_hamiltonianKS_eq_boxMatrix (K : Finset ℤ) :
   · have h3 : windowEmb E K j ≠ windowEmb E K i := fun h ↦ hij ((windowEmb E K).injective h).symm
     simp [hij, h3]
 
-/-- The Hamiltonian with the penalty for static charges and the fluxes cut off at a finite set `K`, as
-the matrix of the untruncated Hamiltonian on a box. -/
+/-- The Hamiltonian with the penalty for static charges and the fluxes cut off at a finite set `K`,
+as the matrix of the untruncated Hamiltonian on a box. -/
 theorem configMatrix_penalized_eq_boxMatrix (lam : ℝ) (k : ℕ) (K : Finset ℤ) :
     configMatrix K (hamiltonianKS Λ plaq g +
         diagEnd fun l ↦ ((chargePenalty Λ lam k l : ℝ) : ℂ)) =
@@ -140,7 +141,9 @@ theorem tendsto_norm_cut_window (Ω : ℓ²(E → ℤ, ℂ)) :
   have h4 : Tendsto (fun M : ℕ ↦
       ‖cut (Set.range (windowEmb E (Finset.Icc (-(M : ℤ)) M)))ᶜ Ω‖ ^ 2) atTop (𝓝 0) := by
     simp only [h1, h2]
-    simpa using h3.const_sub (‖Ω‖ ^ 2)
+    have h5 := h3.const_sub (‖Ω‖ ^ 2)
+    rw [sub_self] at h5
+    exact h5
   have h5 := (Real.continuous_sqrt.tendsto _).comp h4
   simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using h5
 
@@ -194,7 +197,8 @@ theorem continuousOn_weightedEntropy_cutMatrix {X : E → Type*} [∀ e, Fintype
       {v | ‖WithLp.toLp 2 (WithLp.ofLp v)‖ ≤ 1} := by
   have hc : Continuous fun v : L1 (Config X) ↦ cutMatrix B v * (cutMatrix B v)ᴴ := by
     have h1 : Continuous fun v : L1 (Config X) ↦ cutMatrix B v :=
-      continuous_matrix fun a b ↦ (continuous_apply _).comp (PiLp.continuous_ofLp 1 _)
+      continuous_matrix fun a b ↦
+        (continuous_apply ((cutEquiv X B).symm (a, b))).comp (PiLp.continuous_ofLp 1 _)
     exact h1.matrix_mul h1.matrix_conjTranspose
   have htr : ∀ v : L1 (Config X), (cutMatrix B v * (cutMatrix B v)ᴴ).trace.re =
       ‖WithLp.toLp 2 (WithLp.ofLp v)‖ ^ 2 := fun v ↦ by
@@ -217,6 +221,59 @@ theorem continuousOn_weightedEntropy_cutMatrix {X : E → Type*} [∀ e, Fintype
     exact (Finset.single_le_sum (fun j _ ↦ hpos.eigenvalues_nonneg j) (Finset.mem_univ i)).trans h2
   · exact (Real.continuous_negMulLog.comp
       (Complex.continuous_re.comp (continuous_id.matrix_trace.comp hc))).continuousOn
+
+/-- **A bound of the entropy passes to a limit**, on every finite section: if the unit vector `Ω` is
+approximated by unit vectors of finitely many fluxes of entropy at most `c`, then the weighted
+entropy of its restriction to the fluxes in `K` is at most `c`. -/
+theorem weightedEntropy_restrictVector_le_of_approx {Ω : ℓ²(E → ℤ, ℂ)} (hΩ : ‖Ω‖ = 1)
+    {K : Finset ℤ} {c : ℝ}
+    (h : ∀ δ : ℝ, 0 < δ → ∃ (K' : Finset ℤ) (Φ : EuclideanSpace ℂ (Config fun _ : E ↦ K')),
+      K ⊆ K' ∧ ‖Φ‖ = 1 ∧ regionEntropy Φ B ≤ c ∧ ‖Ω - boxIncl (windowEmb E K') Φ‖ < δ) :
+    weightedEntropy (cutMatrix B (restrictVector K Ω)) ≤ c := by
+  have hcr : Continuous fun v : ℓ²(E → ℤ, ℂ) ↦ restrictVector K v := by
+    refine (PiLp.continuous_toLp 1 _).comp (continuous_pi fun y ↦ ?_)
+    exact (lp.evalCLM ℂ (fun _ : E → ℤ ↦ ℂ) 2 (windowEmb E K y)).continuous
+  have hcont : ContinuousOn (fun v : ℓ²(E → ℤ, ℂ) ↦
+      weightedEntropy (cutMatrix B (restrictVector K v))) {v | ‖v‖ ≤ 1} := by
+    have hmaps : Set.MapsTo (fun v : ℓ²(E → ℤ, ℂ) ↦ restrictVector K v) {v | ‖v‖ ≤ 1}
+        {v : L1 (Config fun _ : E ↦ K) | ‖WithLp.toLp 2 (WithLp.ofLp v)‖ ≤ 1} := fun v hv ↦ by
+      have h1 : WithLp.toLp 2 (WithLp.ofLp (restrictVector K v)) = boxRestr (windowEmb E K) v := rfl
+      rw [Set.mem_ofPred_eq, h1]
+      exact (norm_boxRestr_le (windowEmb E K) v).trans hv
+    exact (continuousOn_weightedEntropy_cutMatrix (B := B) (X := fun _ : E ↦ K)).comp
+      hcr.continuousOn hmaps
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, hball⟩ := Metric.continuousWithinAt_iff.1
+    (hcont Ω (show ‖Ω‖ ≤ 1 from hΩ.le)) ε hε
+  obtain ⟨K', Φ, hK, hΦ, hS, hd⟩ := h δ hδ
+  have h4 := hball (x := boxIncl (windowEmb E K') Φ)
+    (show ‖_‖ ≤ (1 : ℝ) by rw [LinearIsometry.norm_map, hΦ])
+    (by rw [dist_comm, dist_eq_norm]; exact hd)
+  rw [Real.dist_eq] at h4
+  have h5 := (weightedEntropy_restrictVector_boxIncl_le (B := B) hK Φ).trans
+    ((weightedEntropy_cutMatrix_of_norm_eq_one hΦ).trans_le hS)
+  have h6 := (abs_lt.1 h4).1
+  linarith
+
+/-- The weighted entropy of a finite section is its weight times the entropy of the normalized
+section. -/
+theorem sq_mul_regionEntropy_eq {X : E → Type*} [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)]
+    (v : L1 (Config X)) {n : ℝ} (hn : 0 < n) (hv : n = ‖WithLp.toLp 2 (WithLp.ofLp v)‖) :
+    n ^ 2 * regionEntropy (((n⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp v)) B =
+      weightedEntropy (cutMatrix B v) := by
+  set χ := ((n⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp v) with hχ
+  have hχ1 : ‖χ‖ = 1 := by
+    rw [hχ, norm_smul, Complex.norm_real, norm_inv, Real.norm_of_nonneg hn.le, ← hv,
+      inv_mul_cancel₀ hn.ne']
+  have h2 : cutMatrix B v = (n : ℂ) • cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ)) := by
+    ext a b
+    rw [Matrix.smul_apply, cutMatrix, cutMatrix, of_apply, of_apply, hχ]
+    change v ((cutEquiv X B).symm (a, b)) =
+      (n : ℂ) * (((n⁻¹ : ℝ) : ℂ) * v ((cutEquiv X B).symm (a, b)))
+    rw [← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hn.ne', Complex.ofReal_one, one_mul]
+  have h3 := ProductVacuum.regionState_eq_cutMatrix (A := B) χ
+  rw [h2, weightedEntropy_smul (by rw [← h3, trace_regionState_eq_one hχ1])]
+  rw [regionEntropy, vonNeumannEntropy_congr h3 _ (isHermitian_mul_conjTranspose_self _)]
 
 end Sections
 
@@ -263,22 +320,22 @@ theorem card_star_le {L : ℕ} (x : Fin (L + 1) × Fin (L + 1)) :
   omega
 
 /-- The phases `exp (± 2π i l / k)` of the penalty for static charges. -/
-def chargePhase (L k : ℕ) (x : Fin (L + 1) × Fin (L + 1)) (e : Link L) (a : ℤ) : ℂ :=
+def penaltyPhase (L k : ℕ) (x : Fin (L + 1) × Fin (L + 1)) (e : Link L) (a : ℤ) : ℂ :=
   Complex.exp ((2 * Real.pi / k * (((if (squareLinks L).src e = x then a else 0) -
     if (squareLinks L).dst e = x then a else 0 : ℤ) : ℝ) : ℝ) * Complex.I)
 
-theorem isVertexPhase_chargePhase (L k : ℕ) : IsVertexPhase (chargePhase L k) where
+theorem isVertexPhase_penaltyPhase (L k : ℕ) : IsVertexPhase (penaltyPhase L k) where
   norm_le x e a := (Complex.norm_exp_ofReal_mul_I _).le
   eq_one x e he a := by
     have h1 : ¬(squareLinks L).src e = x ∧ ¬(squareLinks L).dst e = x := by
-      simpa [PlanarLinks.star] using he
-    simp [chargePhase, h1.1, h1.2]
-  zero x e := by simp [chargePhase]
+      simpa [PlanarLinks.vertexStar] using he
+    simp [penaltyPhase, h1.1, h1.2]
+  zero x e := by simp [penaltyPhase]
 
-theorem re_prod_chargePhase {L k : ℕ} (x : Fin (L + 1) × Fin (L + 1)) (l : Link L → ℤ) :
-    (∏ e, chargePhase L k x e (l e)).re =
+theorem re_prod_penaltyPhase {L k : ℕ} (x : Fin (L + 1) × Fin (L + 1)) (l : Link L → ℤ) :
+    (∏ e, penaltyPhase L k x e (l e)).re =
       Real.cos (2 * Real.pi * (squareLinks L).divergence l x / k) := by
-  simp only [chargePhase]
+  simp only [penaltyPhase]
   rw [← Complex.exp_sum, ← Finset.sum_mul, ← Complex.ofReal_sum, Complex.exp_ofReal_mul_I_re,
     ← Finset.mul_sum]
   congr 1
@@ -359,12 +416,12 @@ theorem exists_entropy_restrictVector_le_rpow {g : ℝ} (hg : g ≠ 0) {Δ : ℝ
     rw [← configMatrix_penalized_eq_boxMatrix] at hgap hspan
     refine ⟨Φ, hΦ, ?_, hdist⟩
     refine H L _ (Finset.mem_Icc.2 ⟨by omega, by omega⟩) (fun p ↦ (plaquette p).flow)
-      (chargePhase L k) _ (fun p e he ↦ (plaquette p).flow_eq_zero_of_notMem_links he)
-      (isVertexPhase_chargePhase L k) ?_ E Φ hΦ hgap hspan Q
+      (penaltyPhase L k) _ (fun p e he ↦ (plaquette p).flow_eq_zero_of_notMem_links he)
+      (isVertexPhase_penaltyPhase L k) ?_ E Φ hΦ hgap hspan Q
     refine congrArg₂ _ ?_ (congrArg _ (funext fun l ↦ ?_))
     swap
     · rw [chargePenalty, Finset.mul_sum]
-      simp only [re_prod_chargePhase]
+      simp only [re_prod_penaltyPhase]
     rw [hamiltonianKS_eq, ← diagEnd_const_mul]
     simp only [plaquettes, Complex.ofReal_sum, Complex.ofReal_mul, Finset.mul_sum,
       Complex.ofReal_pow, Complex.ofReal_intCast]
@@ -373,53 +430,16 @@ theorem exists_entropy_restrictVector_le_rpow {g : ℝ} (hg : g ≠ 0) {Δ : ℝ
     have h2 : a.natAbs ≤ M := (Finset.le_sup (f := Int.natAbs) ha).trans hM
     rw [Finset.mem_Icc]
     omega
-  -- the finite section of the untruncated ground state is a limit
-  have hle1 : ∀ v : ℓ²(Link L → ℤ, ℂ), ‖v‖ ≤ 1 →
-      ‖WithLp.toLp 2 (WithLp.ofLp (restrictVector K v))‖ ≤ 1 := fun v hv ↦
-    (norm_boxRestr_le (windowEmb (Link L) K) v).trans hv
-  have hlim : weightedEntropy (cutMatrix B (restrictVector K Ω)) ≤
-      C * (Q.size : ℝ) ^ (1 + e₀) := by
-    have hcr : Continuous fun v : ℓ²(Link L → ℤ, ℂ) ↦ restrictVector K v := by
-      refine (PiLp.continuous_toLp 1 _).comp (continuous_pi fun y ↦ ?_)
-      exact (lp.evalCLM ℂ (fun _ : Link L → ℤ ↦ ℂ) 2 (windowEmb (Link L) K y)).continuous
-    have hcont : ContinuousOn (fun v : ℓ²(Link L → ℤ, ℂ) ↦
-        weightedEntropy (cutMatrix B (restrictVector K v))) {v | ‖v‖ ≤ 1} :=
-      continuousOn_weightedEntropy_cutMatrix.comp hcr.continuousOn fun v hv ↦ hle1 v hv
-    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-    obtain ⟨δ, hδ, hball⟩ := Metric.continuousWithinAt_iff.1
-      (hcont Ω (show ‖Ω‖ ≤ 1 from hΩ'.norm_eq_one.le)) ε hε
-    have h2 : ∀ᶠ M : ℕ in atTop,
-        2 * ‖cut (Set.range (windowEmb (Link L) (Finset.Icc (-(M : ℤ)) M)))ᶜ Ω‖ *
-          (1 + 2 * τ / Δ) < δ := by
-      have h3 := (hη.const_mul 2).mul_const (1 + 2 * τ / Δ)
-      rw [mul_zero, zero_mul] at h3
-      exact h3.eventually (gt_mem_nhds hδ)
-    obtain ⟨M, ⟨Φ, hΦ, hS, hd⟩, hK, hM⟩ := (hex.and (hKM.and h2)).exists
-    have h4 := hball (x := boxIncl (windowEmb (Link L) _) Φ)
-      (show ‖_‖ ≤ (1 : ℝ) by rw [LinearIsometry.norm_map, hΦ])
-      (by rw [dist_comm, dist_eq_norm]; exact hd.trans_lt hM)
-    rw [Real.dist_eq] at h4
-    have h5 := (weightedEntropy_restrictVector_boxIncl_le (B := B) hK Φ).trans
-      ((weightedEntropy_cutMatrix_of_norm_eq_one hΦ).trans_le hS)
-    have h6 := (abs_lt.1 h4).1
-    linarith
-  -- the normalized section
-  set ψ := WithLp.toLp 2 (WithLp.ofLp (restrictVector K Ω)) with hψ
-  set χ := ((n⁻¹ : ℝ) : ℂ) • ψ with hχ
-  have hχ1 : ‖χ‖ = 1 := by
-    rw [hχ, norm_smul, Complex.norm_real, norm_inv, Real.norm_of_nonneg hn.le, ← hnK,
-      inv_mul_cancel₀ hn.ne']
-  have h2 : cutMatrix B (restrictVector K Ω) =
-      (n : ℂ) • cutMatrix B (WithLp.toLp 1 (WithLp.ofLp χ)) := by
-    ext a b
-    rw [Matrix.smul_apply, cutMatrix, cutMatrix, of_apply, of_apply, hχ]
-    change _ = (n : ℂ) • (((n⁻¹ : ℝ) : ℂ) • _)
-    rw [smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hn.ne', Complex.ofReal_one, one_smul]
-    rfl
-  have h3 := ProductVacuum.regionState_eq_cutMatrix (A := B) χ
-  rw [h2, weightedEntropy_smul (by rw [← h3, trace_regionState_eq_one hχ1])] at hlim
-  rw [regionEntropy, vonNeumannEntropy_congr h3 _ (isHermitian_mul_conjTranspose_self _)]
-  exact hlim
+  rw [sq_mul_regionEntropy_eq _ hn hnK]
+  refine weightedEntropy_restrictVector_le_of_approx hΩ'.norm_eq_one fun δ hδ ↦ ?_
+  have h2 : ∀ᶠ M : ℕ in atTop,
+      2 * ‖cut (Set.range (windowEmb (Link L) (Finset.Icc (-(M : ℤ)) M)))ᶜ Ω‖ *
+        (1 + 2 * τ / Δ) < δ := by
+    have h3 := (hη.const_mul 2).mul_const (1 + 2 * τ / Δ)
+    rw [mul_zero, zero_mul] at h3
+    exact h3.eventually (gt_mem_nhds hδ)
+  obtain ⟨M, ⟨Φ, hΦ, hS, hd⟩, hK, hM⟩ := (hex.and (hKM.and h2)).exists
+  exact ⟨_, Φ, hK, hΦ, hS, hd.trans_lt hM⟩
 
 end CompactQED
 

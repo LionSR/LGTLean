@@ -118,7 +118,8 @@ theorem weightedEntropy_smul {M : Matrix m n ℂ} (hM : (M * Mᴴ).trace = 1) (r
     simp [sq]
   unfold weightedEntropy
   rw [vonNeumannEntropy_congr h1 _ ((isHermitian_mul_conjTranspose_self M).smul
-    (k := ((r ^ 2 : ℝ) : ℂ)) (isSelfAdjoint_iff.mpr (by rw [RCLike.star_def, Complex.conj_ofReal]))),
+    (k := ((r ^ 2 : ℝ) : ℂ))
+    (isSelfAdjoint_iff.mpr (by rw [RCLike.star_def, Complex.conj_ofReal]))),
     vonNeumannEntropy_smul (posSemidef_self_mul_conjTranspose M) hM, h1, trace_smul, hM,
     smul_eq_mul, mul_one, Complex.ofReal_re]
   ring

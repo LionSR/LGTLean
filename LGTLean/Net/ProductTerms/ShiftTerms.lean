@@ -114,6 +114,16 @@ theorem relMatrix_mem {r : ∀ v, X v → X v → Prop} {D : Finset W}
     · rw [eq_iff_iff, hD v hv, hD v hv]
       exact ⟨fun _ ↦ h4 v hv, fun _ ↦ h3 v hv⟩
 
+/-- The adjoint of an operator on a region acts on this region. -/
+theorem conjTranspose_mem {D : Finset W} {M : Matrix (∀ v, X v) (∀ v, X v) ℂ}
+    (hM : M ∈ ManyBody.supportedOperators X D) : Mᴴ ∈ ManyBody.supportedOperators X D := by
+  obtain ⟨h1, h2⟩ := ManyBody.mem_supportedOperators_iff.1 hM
+  refine ManyBody.mem_supportedOperators_iff.2
+    ⟨fun σ τ ⟨v, hv, hne⟩ ↦ ?_, fun σ τ σ' τ' h3 h4 h5 h6 ↦ ?_⟩
+  · rw [conjTranspose_apply, h1 _ _ ⟨v, hv, hne.symm⟩, star_zero]
+  · rw [conjTranspose_apply, conjTranspose_apply, h2 _ _ _ _ h4 h3 (fun v hv ↦ (h5 v hv).symm)
+      fun v hv ↦ (h6 v hv).symm]
+
 end General
 
 section Cut
