@@ -192,6 +192,31 @@ most `r log 2`: with `ρ_b` the states of `A` for the values `b` of the bits, wi
 (`LGT.SiteEntropy.entanglementEntropy_controlled_le`, `LGT.YangMills.MatterSites.configEntropy_signL2_le`),
 and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` and its complement.
 
+### Tensor networks for the fermionic state
+
+**Status: a paper argument, unrefereed, not in Lean. The sign statement (T) was also checked by a computer enumeration on lattices of up to 4 × 3 vertices with random orders and
+random configurations.**
+
+*What the theorem for commuting matter gives.* `LGT.LocalCutoff.exists_hasNearbySitePEPS` is stated for planar Hamiltonians with product terms, so it should apply to `H̃` and approximate `Ω̃` by a
+projected entangled pair state. This application has not been written down in Lean. It is a statement on `Ω̃`, **not on `Ψ = W Ω̃`**: `W` couples links that are far apart, so that `Ψ` is not in this way a
+projected entangled pair state of the ordered (Jordan–Wigner) tensor product.
+
+*What it should give for `Ψ`: a fermionic projected entangled pair state.* Let every bond carry the bit `p_e` of its link, and put a virtual fermion mode at both ends of the
+link `e`, occupied if `p_e = 1`. Let `c_v = 1` for all `v`, so that in a gauge-invariant state the fermion number at `v` is `Σ_{e ∋ v} p_e` mod 2. Then the tensors of a gauge-invariant network are even, and
+they define commuting operators with the physical and the virtual modes. Contract the virtual modes of every link.
+
+* **(T)** The sign of this contraction, relative to the ordered physical modes, is `W = (-1)^{q(p)}` times signs that are functions of the parities at one vertex.
+
+*Argument.* Moving the physical modes to the front gives `(-1)^{K(K-1)/2}`, `K` the number of the vertices with an odd fermion number. `K` is even, since every link has two ends, so this is `(-1)^{K/2} = Π_v i^{n_v}`, with
+`n_v ∈ {0, 1}` the parity at `v`. Pairing the virtual modes gives a sign `-1` for every two occupied links that cross as chords in the order of the vertices. For links without a common vertex this is interlacing, the form `M` above. For links
+with a common vertex, and for the orientation of a link, it is a function of the parities at that vertex or on that link.
+
+The signs at a vertex can be absorbed in its tensor. So a gauge-invariant network for `Ω̃` of bond dimension `D` gives a fermionic network for `Ψ`, with bond dimension at most `2 D`: the factor 2 is needed if the bond does not show
+`p_e` at both ends. `W` is unitary, so the error is the same. Unlike `W`, the fermionic network does not refer to an order of the vertices.
+
+*What is open here:* the signs `c_v = -1`, which occur for `U(N)` with odd `N` and a negative mass and make the tensor of such a vertex odd; a definition of fermionic networks in Lean that contains this case and the
+statement (T); the application of the approximation theorem to `H̃`.
+
 ### Odd `N`: open
 
 For `SU(3)` no element of the group acts as the fermion parity: `D(z) = -1` has determinant `-1`. The parity of a vertex is then not a function of the
