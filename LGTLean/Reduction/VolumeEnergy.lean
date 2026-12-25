@@ -138,13 +138,14 @@ theorem abs_re_inner_hop_le (hc : 0 ≤ c) (k : K) (ψ : ℓ²(E →₀ B, ℂ))
 /-- **The energies are subadditive up to the terms between the parts.** Let the terms in the
 disjoint subsets `F₁` and `F₂` of `F` act on the links of the disjoint sets `Y₁` and `Y₂`. Then
 `E(F) ≤ E(F₁) + E(F₂) + 2c |F \ (F₁ ∪ F₂)|`: the product of two trial states is a trial state. -/
-theorem groundEnergy_le_add [DecidableEq E] [DecidableEq K] (hc : 0 ≤ c) (hφ : ∀ b, 0 ≤ φ b)
+theorem groundEnergy_le_add [DecidableEq K] (hc : 0 ≤ c) (hφ : ∀ b, 0 ≤ φ b)
     (hφ0 : φ 0 = 0) {F F₁ F₂ : Finset K} {Y Y₁ Y₂ : Finset E} (hY : ∀ k ∈ F, (w k).support ⊆ Y)
     (hY₁ : ∀ k ∈ F₁, (w k).support ⊆ Y₁) (hY₂ : ∀ k ∈ F₂, (w k).support ⊆ Y₂)
     (hF₁ : F₁ ⊆ F) (hF₂ : F₂ ⊆ F) (hF : Disjoint F₁ F₂) (hd : Disjoint Y₁ Y₂) :
     (volumeSystem φ c w F Y).groundEnergy Set.univ ≤
       (volumeSystem φ c w F₁ Y₁).groundEnergy Set.univ +
         (volumeSystem φ c w F₂ Y₂).groundEnergy Set.univ + 2 * c * (F \ (F₁ ∪ F₂)).card := by
+  classical
   set ε := (volumeSystem φ c w F Y).groundEnergy Set.univ with hε
   set r : ℝ := 2 * c * (F \ (F₁ ∪ F₂)).card with hr
   have hs := isFluxSystem_volumeSystem φ c w F Y
