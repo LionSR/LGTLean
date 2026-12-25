@@ -17,7 +17,9 @@ makes sense in infinite volume.
 
 * `|∫ f(t) (⟨ψ, A τ_t(B) ψ⟩ - ⟨ψ, A ψ⟩ ⟨ψ, B ψ⟩) dt| ≤ ε ‖A‖ ‖B‖` for every integrable `f` with
   `|∫ f(t) e^{i t a} dt| ≤ ε` for all `a ≥ m`
-  (`LGT.FluxTail.IsGappedGroundState.hasGap`, `ManyBody.HasGap`).
+  (`LGT.FluxTail.IsGappedGroundState.hasGap`, `ManyBody.HasGap`). In the same way
+  `|∫ f(t) (⟨φ, τ_t(B) ψ⟩ - ⟨ψ, B ψ⟩ ⟨φ, ψ⟩) dt| ≤ ε ‖φ‖ ‖B‖` for every vector `φ`
+  (`LGT.FluxTail.IsGappedGroundState.norm_integral_inner_heisenberg_sub_le`).
 * `⟨ψ, A* [H, A] ψ⟩ ≥ m (⟨ψ, A* A ψ⟩ - |⟨ψ, A ψ⟩|²)` for the bounded operators `A` with a bounded
   commutator `[d, A]` (`LGT.FluxTail.IsGappedGroundState.mul_variance_le`).
 
@@ -119,49 +121,32 @@ private theorem IsGappedGroundState.propagator_liftGround (h : IsGappedGroundSta
   rw [propagator_zero] at h3
   exact h3.symm
 
-/-- **The gap in terms of the dynamics.** Let `ψ` be a ground state of `d + V` with the gap `m`. For
-bounded operators `A` and `B` and every integrable `f` with `|∫ f(t) e^{i t a} dt| ≤ ε` for all
-`a ≥ m`, `|∫ f(t) (⟨ψ, A τ_t(B) ψ⟩ - ⟨ψ, A ψ⟩ ⟨ψ, B ψ⟩) dt| ≤ ε ‖A‖ ‖B‖`. -/
-theorem IsGappedGroundState.hasGap [Countable X] (h : IsGappedGroundState d V ψ E m)
-    (hV : IsSelfAdjoint V) :
-    HasGap (fun t A ↦ heisenberg d hV t A) (vectorFunctional ψ) m := by
-  intro A B f ε hf hf0
+/-- **The gap for the evolution of a vector.** Let `ψ` be a ground state of `d + V` with the gap `m`.
+For every vector `φ`, every bounded operator `B` and every integrable `f` with
+`|∫ f(t) e^{i t a} dt| ≤ ε` for all `a ≥ m`,
+`|∫ f(t) (⟨φ, τ_t(B) ψ⟩ - ⟨ψ, B ψ⟩ ⟨φ, ψ⟩) dt| ≤ ε ‖φ‖ ‖B‖`. -/
+theorem IsGappedGroundState.norm_integral_inner_heisenberg_sub_le [Countable X]
+    (h : IsGappedGroundState d V ψ E m) (hV : IsSelfAdjoint V) (φ : ℓ²(X, ℂ))
+    (B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {f : ℝ → ℂ} {ε : ℝ} (hf : Integrable f)
+    (hf0 : ∀ a : ℝ, m ≤ a → ‖∫ t, f t * Complex.exp (((t * a : ℝ) : ℂ) * Complex.I)‖ ≤ ε) :
+    ‖∫ t, f t * (inner ℂ φ (heisenberg d hV t B ψ) - inner ℂ ψ (B ψ) * inner ℂ φ ψ)‖ ≤
+      ε * (‖φ‖ * ‖B‖) := by
   have hψ : inner ℂ ψ ψ = (1 : ℂ) := by rw [inner_self_eq_norm_sq_to_K, h.norm_eq_one]; simp
-  set φ := star A ψ - inner ℂ ψ (star A ψ) • ψ with hφ
   set χ := B ψ - inner ℂ ψ (B ψ) • ψ with hχ
-  have h1 : ∀ η : ℓ²(X, ℂ), inner ℂ ψ (η - inner ℂ ψ η • ψ) = (0 : ℂ) := fun η ↦ by
-    rw [inner_sub_right, inner_smul_right, hψ, mul_one, sub_self]
-  have h1' : ∀ η : ℓ²(X, ℂ), inner ℂ (η - inner ℂ ψ η • ψ) ψ = (0 : ℂ) := fun η ↦ by
-    rw [← inner_conj_symm, h1, map_zero]
-  have h2 : ∀ η : ℓ²(X, ℂ), ‖η - inner ℂ ψ η • ψ‖ ≤ ‖η‖ := fun η ↦ by
-    refine abs_le_of_sq_le_sq' ?_ (norm_nonneg _) |>.2
-    have h3 := norm_add_sq (𝕜 := ℂ) (η - inner ℂ ψ η • ψ) (inner ℂ ψ η • ψ)
-    rw [sub_add_cancel, inner_smul_right, h1', mul_zero, map_zero, mul_zero, add_zero] at h3
-    rw [h3]
-    exact le_add_of_nonneg_right (sq_nonneg _)
-  have h3 : ∀ C : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), ‖C ψ‖ ≤ ‖C‖ := fun C ↦ by
-    simpa [h.norm_eq_one] using C.le_opNorm ψ
-  -- the correlation function
-  have h4 : ∀ t, vectorFunctional ψ (A * heisenberg d hV t B) -
-      vectorFunctional ψ A * vectorFunctional ψ B =
-        Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
-          inner ℂ φ (propagator d hV (-t) χ) := fun t ↦ by
-    have h5 : inner ℂ ψ (propagator d hV (-t) χ) = (0 : ℂ) := by
-      have h6 := (propagator d hV t).inner_map_map ψ (propagator d hV (-t) χ)
-      rw [← propagator_add, add_neg_cancel, propagator_zero, propagator_apply_of_eigen hV h.eigen,
-        inner_smul_left, h1, mul_zero] at h6
-      exact h6.symm
-    have h6 : vectorFunctional ψ A = conj (inner ℂ ψ (star A ψ)) := by
-      rw [inner_conj_symm]
-      exact (ContinuousLinearMap.adjoint_inner_left A ψ ψ).symm
-    have h7 : vectorFunctional ψ (A * heisenberg d hV t B) =
-        Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
-          inner ℂ (star A ψ) (propagator d hV (-t) (B ψ)) := by
-      change inner ℂ ψ (A (heisenberg d hV t B ψ)) = _
-      rw [heisenberg_apply_apply, propagator_apply_of_eigen hV h.eigen, map_smul, map_smul,
-        map_smul, inner_smul_right]
-      exact congrArg _ (ContinuousLinearMap.adjoint_inner_left A _ ψ).symm
-    have h8 : star A ψ = φ + inner ℂ ψ (star A ψ) • ψ := (sub_add_cancel _ _).symm
+  have h1 : inner ℂ ψ χ = (0 : ℂ) := by
+    rw [hχ, inner_sub_right, inner_smul_right, hψ, mul_one, sub_self]
+  have h1' : inner ℂ χ ψ = (0 : ℂ) := by rw [← inner_conj_symm, h1, map_zero]
+  have h2 : ‖χ‖ ≤ ‖B‖ := by
+    have h3 := norm_add_sq (𝕜 := ℂ) χ (inner ℂ ψ (B ψ) • ψ)
+    rw [hχ, sub_add_cancel, ← hχ, inner_smul_right, h1', mul_zero, map_zero, mul_zero,
+      add_zero] at h3
+    have h4 : ‖χ‖ ≤ ‖B ψ‖ := (abs_le_of_sq_le_sq' (by
+      rw [h3]
+      exact le_add_of_nonneg_right (sq_nonneg _)) (norm_nonneg _)).2
+    exact h4.trans (by simpa [h.norm_eq_one] using B.le_opNorm ψ)
+  have h4 : ∀ t, inner ℂ φ (heisenberg d hV t B ψ) - inner ℂ ψ (B ψ) * inner ℂ φ ψ =
+      Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
+        inner ℂ φ (propagator d hV (-t) χ) := fun t ↦ by
     have h9 : B ψ = χ + inner ℂ ψ (B ψ) • ψ := (sub_add_cancel _ _).symm
     have h10 : Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) *
         Complex.exp (((-(-t * E) : ℝ) : ℂ) * Complex.I) = 1 := by
@@ -169,17 +154,16 @@ theorem IsGappedGroundState.hasGap [Countable X] (h : IsGappedGroundState d V ψ
       congr 1
       push_cast
       ring
-    rw [h7, h6, vectorFunctional_apply]
-    conv_lhs => enter [1, 2]; rw [h8, h9]
-    rw [map_add, map_smul, propagator_apply_of_eigen hV h.eigen, inner_add_left, inner_add_right,
-      inner_add_right, inner_smul_right, inner_smul_right, inner_smul_left, inner_smul_left,
-      inner_smul_right, inner_smul_right, h5, h1', hψ]
-    linear_combination (conj (inner ℂ ψ (star A ψ)) * inner ℂ ψ (B ψ)) * h10
-  have h5 : ∀ t, f t * (vectorFunctional ψ (A * heisenberg d hV t B) -
-      vectorFunctional ψ A * vectorFunctional ψ B) =
-        f t * Complex.exp (((t * m : ℝ) : ℂ) * Complex.I) *
-          (Complex.exp (((-(t * (E + m)) : ℝ) : ℂ) * Complex.I) * inner ℂ φ
-            (propagator d (isSelfAdjoint_liftGround (ψ := ψ) (m := m) hV) (-t) χ)) := fun t ↦ by
+    rw [heisenberg_apply_apply, propagator_apply_of_eigen hV h.eigen, map_smul, map_smul,
+      inner_smul_right]
+    conv_lhs => enter [1, 2]; rw [h9]
+    rw [map_add, map_smul, propagator_apply_of_eigen hV h.eigen, inner_add_right, inner_smul_right,
+      inner_smul_right]
+    linear_combination (inner ℂ ψ (B ψ) * inner ℂ φ ψ) * h10
+  have h5 : ∀ t, f t * (inner ℂ φ (heisenberg d hV t B ψ) - inner ℂ ψ (B ψ) * inner ℂ φ ψ) =
+      f t * Complex.exp (((t * m : ℝ) : ℂ) * Complex.I) *
+        (Complex.exp (((-(t * (E + m)) : ℝ) : ℂ) * Complex.I) * inner ℂ φ
+          (propagator d (isSelfAdjoint_liftGround (ψ := ψ) (m := m) hV) (-t) χ)) := fun t ↦ by
     have h6 : Complex.exp (((-(t * E) : ℝ) : ℂ) * Complex.I) =
         Complex.exp (((t * m : ℝ) : ℂ) * Complex.I) *
           Complex.exp (((-(t * (E + m)) : ℝ) : ℂ) * Complex.I) := by
@@ -187,7 +171,7 @@ theorem IsGappedGroundState.hasGap [Countable X] (h : IsGappedGroundState d V ψ
       congr 1
       push_cast
       ring
-    rw [h4, h6, h.propagator_liftGround hV (h1 _)]
+    rw [h4, h6, h.propagator_liftGround hV h1]
     ring
   have h6 : Continuous fun t : ℝ ↦ Complex.exp (((t * m : ℝ) : ℂ) * Complex.I) := by fun_prop
   have h7 := norm_integral_inner_propagator_le (isSelfAdjoint_liftGround (ψ := ψ) (m := m) hV)
@@ -202,9 +186,29 @@ theorem IsGappedGroundState.hasGap [Countable X] (h : IsGappedGroundState d V ψ
         push_cast
         ring) φ χ
   simp only [← h5] at h7
-  refine h7.trans (mul_le_mul_of_nonneg_left ?_ ((norm_nonneg _).trans (hf0 m le_rfl)))
-  exact mul_le_mul ((h2 _).trans ((h3 _).trans (norm_star A).le)) ((h2 _).trans (h3 _))
-    (norm_nonneg _) (norm_nonneg _)
+  exact h7.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 (norm_nonneg _))
+    ((norm_nonneg _).trans (hf0 m le_rfl)))
+
+/-- **The gap in terms of the dynamics.** Let `ψ` be a ground state of `d + V` with the gap `m`. For
+bounded operators `A` and `B` and every integrable `f` with `|∫ f(t) e^{i t a} dt| ≤ ε` for all
+`a ≥ m`, `|∫ f(t) (⟨ψ, A τ_t(B) ψ⟩ - ⟨ψ, A ψ⟩ ⟨ψ, B ψ⟩) dt| ≤ ε ‖A‖ ‖B‖`. -/
+theorem IsGappedGroundState.hasGap [Countable X] (h : IsGappedGroundState d V ψ E m)
+    (hV : IsSelfAdjoint V) :
+    HasGap (fun t A ↦ heisenberg d hV t A) (vectorFunctional ψ) m := by
+  intro A B f ε hf hf0
+  have h1 : ∀ χ : ℓ²(X, ℂ), inner ℂ ψ (A χ) = inner ℂ (star A ψ) χ := fun χ ↦
+    (ContinuousLinearMap.adjoint_inner_left A χ ψ).symm
+  have h2 : ∀ t, f t * (vectorFunctional ψ (A * heisenberg d hV t B) -
+      vectorFunctional ψ A * vectorFunctional ψ B) = f t *
+        (inner ℂ (star A ψ) (heisenberg d hV t B ψ) -
+          inner ℂ ψ (B ψ) * inner ℂ (star A ψ) ψ) := fun t ↦ by
+    change f t * (inner ℂ ψ (A (heisenberg d hV t B ψ)) - inner ℂ ψ (A ψ) * inner ℂ ψ (B ψ)) = _
+    rw [h1, h1, mul_comm (inner ℂ ψ (B ψ))]
+  simp only [h2]
+  refine (h.norm_integral_inner_heisenberg_sub_le hV _ B hf hf0).trans
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+      ((norm_nonneg _).trans (hf0 m le_rfl)))
+  simpa [h.norm_eq_one, norm_star] using (star A).le_opNorm ψ
 
 /-- **The gap in terms of commutators.** Let `ψ` be a ground state of `H = d + V` with the gap `m`,
 and let `A` be a bounded operator with a bounded commutator `D = [d, A]`. Then
