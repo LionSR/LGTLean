@@ -10,8 +10,8 @@ import LGTLean.Models.YangMills.PlaquettePotential
 # The range and the strength of the magnetic energy in a link basis
 
 The magnetic energy of `ℤ^d` is defined in two ways: from the isometries of the link variable in a
-link basis (`LGT.YangMills.IsLinkBasis.plaquettePotential`), and as the potential of a locally finite
-family of paths (`LGT.YangMills.infiniteMagnetic`). They are equal
+link basis (`LGT.YangMills.IsLinkBasis.plaquettePotential`), and as the potential of a locally
+finite family of paths (`LGT.YangMills.infiniteMagnetic`). They are equal
 (`LGT.YangMills.IsLinkBasis.plaquettePotential_eq`). Hence the potential of a link basis has finite
 range, with the strength `4 n (d-1) |β|`, and raises the heights of the links by at most one.
 -/
@@ -81,8 +81,9 @@ theorem IsLinkBasis.magneticOperator_eq (β : ℂ) (l : List (𝔼 × Bool)) :
     hb.magneticOperator β l = LGT.loopOperator b (linkU D) (linkUrev D) β l := by
   have h1 : ∀ l : List (𝔼 × Bool), hb.loopOperator l =
       extendL2 (configBasisL2 𝔼 κ) (LGT.loopMatrix b (linkU D) (linkUrev D) l).trace := fun l ↦ by
-    rw [IsLinkBasis.loopOperator, Matrix.trace, Matrix.trace,
-      extendL2_sum _ (C := fun _ ↦ 1) fun i _ ↦
+    rw [IsLinkBasis.loopOperator, Matrix.trace, Matrix.trace]
+    simp only [Matrix.diag_apply]
+    rw [extendL2_sum _ (C := fun _ ↦ 1) fun i _ ↦
         isL2Bounded_entry (h.isAdjoint_loopMatrix l) (h.loopMatrixRev_mul l) i i]
     exact Finset.sum_congr rfl fun i _ ↦ hb.lineOperator_eq h l i i
   have h2 : LGT.loopMatrix b (linkU D) (linkUrev D) (reverseSteps l) =
@@ -93,10 +94,10 @@ theorem IsLinkBasis.magneticOperator_eq (β : ℂ) (l : List (𝔼 × Bool)) :
     refine List.map_congr_left fun t _ ↦ ?_
     rcases t with ⟨e, _ | _⟩ <;> rfl
   have h3 := h.isL2Bounded_trace_loopMatrix l
-  have h4 := h.symm.isL2Bounded_trace_loopMatrix l.reverse
-  rw [IsLinkBasis.magneticOperator, h1, h1, h2, LGT.loopOperator, loopTerm,
+  have h4 : IsL2Bounded (configBasisL2 𝔼 κ) (loopMatrixRev b (linkU D) (linkUrev D) l).trace
+      (Fintype.card n) := h.symm.isL2Bounded_trace_loopMatrix l.reverse
+  rw [IsLinkBasis.magneticOperator, h1, h1, h2, LGT.loopOperator, LGT.loopTerm,
     extendL2_add (h3.smul β) (h4.smul (star β)), extendL2_smul h3, extendL2_smul h4]
-  rfl
 
 variable {d : ℕ}
 
