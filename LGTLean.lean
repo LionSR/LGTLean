@@ -628,6 +628,7 @@ import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PolygonCell
 import LGTLean.Net.PolynomialFock
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
