@@ -4,51 +4,25 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionPhysicalGap
-import LGTLean.Examples.SquareFilled
-import LGTLean.Models.YangMills.FermionTerms
 import LGTLean.Models.YangMills.FluxSymmetry
-import LGTLean.Models.YangMills.SignEntropy
 
 /-!
-# Fermions coupled to a compact gauge group without a parity element
+# The enlarged theory with fermions on the square lattice
 
-`LGTLean/Examples/CompactGroupFermionPhysicalGap.lean` has the area law for fermions of any mass
-coupled to a compact matrix group at any coupling, from a gap on the gauge-invariant states, if the
-group has an element that acts as the parity of the fermions. `SU(3)` has none. This file proves the
-theorem for the groups on which `(g, s) ↦ s` is a representative function of `G × ℤ₂` for the
-representation `s D(g)` (`LGT.RepFunctions.HasSign`), among them `SU(N)` with odd `N`.
+In the theory of `G × ℤ₂` with fermions on the square lattice, `G` a compact matrix group, the
+element `(1, -1)` acts as the parity of the fermions, and the sign `W` removes the Jordan–Wigner
+strings as in `LGTLean/Examples/CompactGroupFermionPhysicalGap.lean`. Here the states without flux
+of the auxiliary field are added to this.
 
-**The theorem** (`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`). Let `Ψ` be a
-gauge-invariant ground state in one parity sector, with a gap `Δ > 0` **on the gauge-invariant
-states of this sector**, and let the electric energy of every link be larger than `ε` with
-probability at most `1/4`. Then the entropy of the fermions at the vertices of a set `A` and of the
-links that begin there is at most `C |∂A|`, with `C` a function of the bounds of the couplings and
-of the mass, of `Δ` and of `ε`, not of the size of the lattice, `Ψ`, `A` or the order of the
-vertices.
+* `W` maps the functions without flux to those that the dressed fluxes `W Z(p) W` fix, and
+  preserves a gap on the gauge-invariant ones
+  (`LGT.YangMills.MatterSites.isGappedGroundStateOn_squareFlat`).
+* The gauge transformations, the signs of the idle factors and the dressed fluxes are a local
+  symmetry of the Hamiltonian without strings, made of products of unitary operators of the sites
+  (`LGT.YangMills.MatterSites.exists_isUnitaryProductFamily_squareFlux`).
 
-**Which parity.** Every link of the lattice has two ends, so the hopping terms conserve the number
-of the fermions modulo two on every connected component of the lattice. The sector
-(`LGT.YangMills.MatterSites.paritySector`) fixes these numbers; on the square lattice used here they
-are the parity of the vertices that have links and that of the last corner, which has none. A gap on
-all gauge-invariant states implies the gap on a sector that contains `Ψ`
-(`LGT.YangMills.MatterSites.isGappedGroundStateOn_inf`).
-
-**There are two hypotheses on `Ψ`**, as for a group with a parity element. Neither is proved here:
-the gap, and the bound of the electric energy of the links.
-
-*Proof.* `Ψ` is mapped to the state `J Ψ` of the theory of `G × ℤ₂` with an auxiliary `ℤ₂` gauge
-field, on the gauge-invariant states of which without flux it has the same gap
-(`LGT.YangMills.MatterSites.isGappedGroundStateOn_signIsometry`). There `(1, -1)` acts as the parity
-of the fermions, and the sign `W` removes the strings. It maps the condition that the flux through a
-plaquette vanishes to one on a product of unitary operators of single links near the plaquette
-(`LGT.YangMills.MatterSites.hasUnitaryFactors_dressedFlux`), so the conditions on the states are a
-local symmetry of a planar Hamiltonian, and the area law from a gap on the invariant functions
-applies (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). The electric energy has no gap
-above the state `o` for the enlarged link, whose qubit has no energy; this is not needed. `W` costs
-`log 2` for every link of the boundary, and `J` does not decrease the entropy
-(`LGT.YangMills.MatterSites.configEntropy_le_signIsometry`).
+The area law is in `LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean`.
 -/
-
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.PlanarLinks
 open scoped InnerProductSpace lp TensorProduct ENNReal
 
@@ -65,13 +39,6 @@ open RepFunctions CompactQED GaugeSystem
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
   {κ m : Type*} {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm] {L : ℕ}
   {h : HasSign D} {b : Module.Basis κ ℂ (Space D)} {bm : Module.Basis m ℂ Mm}
-
-/-- A gap on a subspace is a gap on a smaller one that contains the ground state. -/
-theorem isGappedGroundStateOn_inf {X : Type*} {K K' : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ}
-    {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
-    (h : IsGappedGroundStateOn K d T Ω E₀ Δ) (hΩ : Ω ∈ K') :
-    IsGappedGroundStateOn (K ⊓ K') d T Ω E₀ Δ :=
-  ⟨⟨h.mem, hΩ⟩, h.norm_eq_one, h.eigen, fun y hy ↦ h.gap y hy.1⟩
 
 /-! ### The theory of `G × ℤ₂` on the square -/
 
