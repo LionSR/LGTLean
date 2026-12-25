@@ -11,6 +11,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
+import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupPEPS
@@ -194,6 +195,7 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
 import LGTLean.Examples.SpinGaugeStrongCoupling
+import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
@@ -603,6 +605,7 @@ import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
@@ -1413,6 +1416,7 @@ import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.GroundStateSymmetry
+import LGTLean.Reduction.GroundStateTransform
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.LeastSector
