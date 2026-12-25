@@ -1580,6 +1580,7 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PlanarCutoff
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
