@@ -1,6 +1,8 @@
 # The area law from a gap for infinite-dimensional sites in the plane: the statement behind compact QED
 
-**Status, 2026-12-25: a proposal, before the refactoring. Nothing in this file is proved in Lean unless a declaration is named.**
+**Status, 2026-12-25: a proposal, before the refactoring. The theorem is not proved. Proved are the decay of the weight at large
+level and the cutoff, rows A, B and D of the list** (`LGTLean/Reduction/{LocalCutoff,LocalTail}.lean`), for compact QED and for the
+plaquettes of a compact group. Nothing else in this file is proved in Lean unless a declaration is named.
 The theorem for compact QED is `LGT.CompactQED.exists_fluxEntropy_le` (`area_law_result.md`). This note states the theorem of which it
 should be an instance, and lists the places where the proof for compact QED uses more. It comes from a reading of
 `CompactQED{FluxTail,ChargePenalty,LocalCutoff,CutoffEntropy,Constraints,VertexState,SubvolumeLaw,AreaLawReduction,Entropy,Amplification,Scan}.lean`.
@@ -50,14 +52,13 @@ are then some of the `t_j`, and have to satisfy (H1), (H2) and (H4). Both known 
 
 ## One frame for abelian and nonabelian groups
 
-`HopData` (weighted permutations) is too narrow for a nonabelian plaquette, and `LGT.FluxTail.IsGappedGroundState d T Ω E₀ Δ` of
-`Reduction/GroundStateBox.lean`, a diagonal function plus **any** bounded self-adjoint operator `T`, is wide enough for both. The proposal is
-one structure on top of it, in a new file of definitions shared with the compact groups:
-
-- `X : V → Type`, `f : ∀ v, X v → ℝ`, `lev : ∀ v, X v → ℕ`, supports `S : κ → Finset V`, and `t : κ → ℓ²(∀ v, X v) →L[ℂ] ℓ²(∀ v, X v)`;
-- fields for (H1)–(H5). *Acts on `S_j`* in terms of matrix elements: `⟨x, t_j y⟩` vanishes unless `x = y` outside `S_j`, and does not
-  change if `x` and `y` are changed outside `S_j` in the same way;
-- (H6) is `IsGappedGroundState (fun x ↦ ∑ v, f v (x v)) (∑ j, t j) Ω E₀ Δ`, with no new definition.
+**The definitions are those of `LGTLean/Reduction/LocalTail.lean`.** States are `ℓ²(𝔼 → κ)`, with one set `κ` of configurations for all
+sites and a height `f : κ → ℕ`, the level of (H4). The diagonal term is `∑_e u_e(k_e)`. The terms satisfy
+`LGT.LocalCutoff.IsLocalInteraction T S f τ n`: `T_p` belongs to the algebra of the sites in `S_p`, is self-adjoint with norm at most
+`τ`, at most `n` terms act on a site, and a term raises a height by at most one. This is (H1) without the diameter, and (H4) with `D = 1`;
+a change by at most `D` becomes one for the height `⌈ℓ / D⌉` (*paper remark*). The gap is `LGT.FluxTail.IsGappedGroundState d T Ω E₀ Δ`, on
+all states. No permutation occurs. Conditions on the entropy, that is (H2), (H3), the upper bound in (H5) and the diameter, are separate
+hypotheses and not fields.
 
 Instances: a `HopData` with permutations that act on few sites; compact QED with `X v = Fin 2 → ℤ` (the two outgoing links),
 `ℓ_v = max_b abs (l_b)`, `D = 1`, `φ(h) = g² h²/2`, `f_v ≤ g² ℓ_v²`; quantum rotors, `X v = ℤ` and terms `cos(θ_x - θ_y)`; `SU(2)` in the
@@ -70,10 +71,10 @@ Kinds: *names* (only the types change), *lemma* (a short new general lemma), **a
 
 | | Place | What is used beyond the hypotheses | General version | Kind |
 |---|---|---|---|---|
-| A | `HopData.act`, `form`, `IsGappedGroundState`; `FluxTail`, `LocalCutoff`, `CutoffEntropy`, `Entropy` | configurations `E → ℤ`, hopping by permutations | the frame above. `exists_isGapped_boxMatrix_of_crossing` takes any bounded `T` already | names |
-| B | `CompactQEDFluxTail.isFluxCoordinate`, `LocalCutoff.exists_norm_cut_flux_le` | **the shift of the flux of one link commutes with all plaquette terms**, and the energy is exactly `(g²/2) l²` (`IsFluxCoordinate.exists_shift`) | the vacuum argument below | **argument** |
+| A | `HopData.act`, `form`, `IsGappedGroundState`; `FluxTail`, `LocalCutoff`, `CutoffEntropy`, `Entropy` | configurations `E → ℤ`, hopping by permutations | the frame above, used in `LocalCutoff` already; the entropies are left | names |
+| B | `CompactQEDFluxTail.isFluxCoordinate`, `LocalCutoff.exists_norm_cut_flux_le` | **the shift of the flux of one link commutes with all plaquette terms**, and the energy is exactly `(g²/2) l²` (`IsFluxCoordinate.exists_shift`) | **proved**: `LGT.LocalCutoff.exists_norm_cut_height_le`, by the vacuum argument below | done |
 | C | `LocalCutoff.heightEmb`, `logHeight`; `CutoffEntropy.HeightConfig` | the interval `[-M_e, M_e]` of `ℤ`; heights at links | the finite set of states with level at most `M_v`; heights at sites. `logHeight` depends on the vertex of the link only | names |
-| D | `LocalCutoff.exists_isGapped_boxMatrix_logHeight` | terms across the boundary of the box, found from the flow of the plaquette; the count of links | for `x` in the box and `y` outside, `⟨x, t_j y⟩ ≠ 0` implies that the level of `y` is too large at a site of `S_j`, by (H1); so the weight is at most `J ∑_{v ∈ S_j}` of the tails | lemma |
+| D | `LocalCutoff.exists_isGapped_boxMatrix_logHeight` | terms across the boundary of the box, found from the flow of the plaquette; the count of links | for `x` in the box and `y` outside, `⟨x, t_j y⟩ ≠ 0` implies that the level of `y` is too large at a site of `S_j`, by (H1); so the weight is at most `J ∑_{v ∈ S_j}` of the tails. **Proved**: `LGT.LocalCutoff.exists_isGapped_boxMatrix_of_tails` | done |
 | E | `CutoffEntropy.abs_heightState_sub_le` | `log (2 M + 1)`, summed over the heights `M + i` as `log (2 M + 3) + i` | `log` of the number of states up to `M + i`, at most `log Z + β c (1 + M + i)^a`; the sum over `i` converges for tails faster than exponential | lemma |
 | F | `AreaLawReduction.preconnected_rectangularDomain`, `rectRegion_eq_of_isSafe`; `Amplification.sufficientHeight`, `collar_eq_univ_of_le`; `Scan.dilation_eq_univ_of_le` | the `L × L` square | for a connected `Λ` with `L` its extension in the maximum distance. `rectRegion_eq_of_isSafe` is not needed: `LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow` holds for every `A` | names |
 | G | `Constraints.vertexDim`, `fluxOf`, `windowOf`, `windowEquiv`, `sum_terms_eq_boxMatrix`; `VertexState.vertexVector`, `linksOf`, `regionEntropy_vertexVector` | links are grouped into vertices | nothing to prove if the frame has sites from the start; the grouping moves to the instance, once, on the level of `ℓ²` | names |
@@ -87,36 +88,25 @@ Kinds: *names* (only the types change), *lemma* (a short new general lemma), **a
 
 `CompactQEDScan` uses compact QED through C, F, G, I and L only. `States/` (scan, amplification, bootstrap, assembly) uses none of it.
 
-### The new argument, (B): the weight at large level
+### The argument for (B)
 
-*Paper argument.* Let `P_h` be the projection onto `ℓ_v ≥ h`, `T_v` the sum of the terms that act on `v`, and `k = m J ≥ ‖T_v‖`.
-
-1. *Lower bound.* `H - f_v - T_v` does not act on the site `v`. Put `v` into the state `o_v`, with `f_v(o_v) = 0`: for every `z` on the
-   other sites `E₀ ‖z‖² ≤ ⟨z ⊗ o_v, H (z ⊗ o_v)⟩ ≤ ⟨z, (H - f_v - T_v) z⟩ + k ‖z‖²`. So `H - f_v - T_v ≥ E₀ - k`, and on the range of
-   `P_h` one has `H ≥ E₀ - 2 k + inf_{i ≥ h} φ(i)`.
-2. *Recursion.* `P_h` commutes with every term except `T_v`, so `P_h (H - E₀) P_h Ω = -P_h T_v (1 - P_h) Ω`, and by (H4) only the levels
-   in `[h - D, h)` enter: `(inf_{i ≥ h} φ(i) - 2 k) ‖P_h Ω‖ ≤ k ‖P_{h - D} Ω‖`.
-3. As `φ → ∞` the ratio of two consecutive weights tends to zero. Hence for every `s` there is `h₀`, a function of the data, `s` and `φ`, with
-   `‖P_h Ω‖ ≤ e^{-s h}` for `h ≥ h₀`.
-
-Neither a shift nor the gap is used, and the constants do not depend on `Λ`. The first step is the comparison that
-`LGT.SiteEntropy.regionEntropy_singleton_le` makes for finite dimensions. In step 2 `Ω` need not be in the domain of a form: the levels
-have to be cut above, and the cut removed. For compact QED this would replace the tail of Tong, Albert, McClean, Preskill and Su in this
-proof, with a weaker rate; the present theorem on the flux tail stays, as a stronger statement.
+Let `P_h` be the projection onto `ℓ_v ≥ h`, `T_v` the sum of the terms that act on `v`, and `k = m J ≥ ‖T_v‖`. The operator
+`H - f_v - T_v` does not act on `v`, so with the state `o_v` at `v` the least energy gives `H - f_v - T_v ≥ E₀ - k`. Hence
+`(inf_{i ≥ h} φ(i) - 2 k) ‖P_h Ω‖ ≤ k ‖P_{h - D} Ω‖`, and the weight decays faster than every exponential as `φ → ∞`. Neither a shift of the
+flux nor a gap is used, and the constants do not depend on `Λ`. This is `LGT.LocalCutoff.exists_norm_cut_height_le`; it was
+found and proved in Lean independently of this note.
 
 ## Order of the work
 
-1. The file of definitions, agreed between the abelian and the nonabelian side.
-2. (B), because it is the only new argument; if it fails in Lean, `φ` has to be restricted.
-3. D, H and I: the cutoff and the constraints. E: the entropies. K: the initial bound.
-4. F, L, J: reduction, amplification and scan, with the present files as the text.
-5. Compact QED as an instance: G once, on the level of `ℓ²`. **The present statements of `CompactQED*` stay as corollaries with their names,
+The definitions, B and D are done. Left are:
+
+1. H and I: the constraints of the Hamiltonian with cut levels, near and far from a region. E: the entropies. K: the initial bound.
+2. F, L, J: reduction, amplification and scan, with the present files as the text.
+3. Compact QED as an instance: G once, on the level of `ℓ²`. **The present statements of `CompactQED*` stay as corollaries with their names,
    and their proofs are replaced**, so that there is one proof and no second definition.
 
 ## What can fail
 
-- (B) for `Ω` with unbounded `f_v`: finite sums of `f_v(x) abs(Ω x)²` have to be justified. The same difficulty was solved in
-  `Reduction/GroundStateBox.lean`.
 - The compression of a product term (H2) for a `t_j` that is a sum of products that do not change the level by a bounded amount one by
   one. It does not matter: (H4) is asked of `t_j`, and a compression to a box of levels keeps products.
 - `Z` and `c`, `a`, `φ` have to be the same for all sites. Without this the constants would depend on `Λ`.
