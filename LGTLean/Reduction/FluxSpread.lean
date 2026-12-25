@@ -38,8 +38,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 * `LGT.FluxTail.abs_im_inner_weight_le` — the commutator of the hopping with a weight.
 * `LGT.FluxTail.norm_weight_le` — **the growth of a weight under the dynamics**.
-* `LGT.FluxTail.norm_cut_le_of_support`, `LGT.FluxTail.norm_cut_propagator_le` — **the spreading of
-  a flux**.
+* `LGT.FluxTail.norm_cut_le_of_support`, `LGT.FluxTail.norm_cut_propagator_le`,
+  `LGT.FluxTail.IsFluxCoordinate.norm_cut_propagator_le` — **the spreading of a flux**.
 -/
 
 open scoped ENNReal ComplexConjugate lp
@@ -358,6 +358,39 @@ theorem norm_cut_propagator_le {m : X → ℤ} (hm : ∀ k x, |m (𝓗.perm k x)
     · rw [cut_apply_of_mem hx]
     · rw [cut_apply_of_notMem hx, h0 x (by simpa using hx)]
   simpa only [hψ] using key ψ
+
+variable {𝓗} in
+/-- **The spreading of the flux of a link**, for a flux coordinate `m` in the sense of
+`LGT.FluxTail.IsFluxCoordinate`, `v` the total bound of the terms that change it. For every state
+`ψ ∈ ℓ²(X)` supported on `|m| < a`, whatever its energy, the part of `U(t) ψ` with `|m| ≥ a + D` has
+norm at most `√2 exp(2 sinh(1) v |t| - D) ‖ψ‖`. -/
+theorem IsFluxCoordinate.norm_cut_propagator_le {m : X → ℤ} {c v : ℝ}
+    (h : IsFluxCoordinate 𝓗 m c v) {a : ℤ} {ψ : ℓ²(X, ℂ)} (h0 : ∀ x, a ≤ |m x| → ψ x = 0) (D : ℕ)
+    (t : ℝ) : ‖cut {x | a + D ≤ |m x|} (𝓗.propagator t ψ)‖ ≤
+      √2 * Real.exp (2 * Real.sinh 1 * v * |t| - D) * ‖ψ‖ := by
+  obtain ⟨S, hS, hv⟩ := h.exists_sum_le
+  rcases isEmpty_or_nonempty X with hX | ⟨⟨x₀⟩⟩
+  · rw [show cut {x | a + D ≤ |m x|} (𝓗.propagator t ψ) = 0 from
+      lp.ext <| funext fun x ↦ hX.elim x, norm_zero]
+    positivity
+  have hv' : ∑ k ∈ S, |𝓗.bound k| ≤ v := le_trans (le_of_eq (Finset.sum_congr rfl fun k _ ↦
+    abs_of_nonneg ((norm_nonneg _).trans (𝓗.norm_coeff_le k x₀)))) hv
+  have hp := FluxTail.norm_cut_propagator_le 𝓗 (m := m)
+    (fun k x ↦ by rw [abs_sub_comm]; exact h.abs_sub_le k x) hS hv'
+    (fun x hx ↦ h0 x (hx.trans (le_abs_self _))) D t
+  have hm := FluxTail.norm_cut_propagator_le 𝓗 (m := fun x ↦ -m x)
+    (fun k x ↦ by rw [neg_sub_neg]; exact h.abs_sub_le k x) (fun k hk x ↦ by rw [hS k hk x]) hv'
+    (fun x hx ↦ h0 x (hx.trans (neg_le_abs _))) D t
+  have hsq := norm_sq_cut_le_sum (L := Bool) (B := {x | a + D ≤ |m x|})
+    (S := fun i ↦ {x | a + D ≤ if i then m x else -m x}) (fun x hx ↦ by
+      rcases le_abs.1 (show a + D ≤ |m x| from hx) with h1 | h1
+      · exact ⟨true, by simpa using h1⟩
+      · exact ⟨false, by simpa using h1⟩) (𝓗.propagator t ψ)
+  rw [Fintype.sum_bool] at hsq
+  simp only [ite_true, Bool.false_eq_true, ite_false] at hsq
+  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+  rw [mul_assoc, mul_pow, Real.sq_sqrt zero_le_two]
+  linarith [pow_le_pow_left₀ (norm_nonneg _) hp 2, pow_le_pow_left₀ (norm_nonneg _) hm 2]
 
 end FluxTail
 

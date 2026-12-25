@@ -110,16 +110,6 @@ Source: arXiv:1905.00652v2, lines 278–283. -/
 def hop (e : E) : Equiv.Perm (Config V E) :=
   Equiv.addRight (Pi.single (Λ.src e) 1 - Pi.single (Λ.dst e) 1, Pi.single e 1)
 
-/-- The divergence of the flux of one link. -/
-theorem divergence_single (e : E) (v : V) :
-    Λ.divergence (Pi.single e (1 : ℤ)) v =
-      (Pi.single (Λ.src e) 1 - Pi.single (Λ.dst e) 1 : V → ℤ) v := by
-  simp only [Lattice.divergence, Pi.sub_apply]
-  rw [Finset.sum_eq_single e (fun b _ hb ↦ by simp [Pi.single_eq_of_ne hb]) (by simp),
-    Finset.sum_eq_single e (fun b _ hb ↦ by simp [Pi.single_eq_of_ne hb]) (by simp)]
-  by_cases h1 : Λ.src e = v <;> by_cases h2 : Λ.dst e = v <;>
-    simp [h1, h2]
-
 /-- **The unitary gauge decouples the matter from the hopping term**: `𝒰 Φ† U Φ 𝒰†` is the
 link variable `U(e)` alone, which raises the flux on `e` and leaves the charges unchanged.
 Source: arXiv:1905.00652v2, lines 284–292. -/
@@ -128,8 +118,8 @@ theorem unitaryGauge_mul_hop_mul_inv (e : E) :
   ext p v
   · simp only [Equiv.Perm.mul_apply, Equiv.Perm.inv_def, unitaryGauge_symm_apply, hop,
       Equiv.coe_addRight, Prod.fst_add, Prod.snd_add, unitaryGauge_apply, Pi.add_apply,
-      Lattice.divergence_add, divergence_single, Pi.sub_apply]
-    simp only [Pi.zero_apply]
+      Lattice.divergence_add, Lattice.divergence_single, Pi.sub_apply, Pi.single_apply,
+      Pi.zero_apply, eq_comm (a := v)]
     ring
   · simp [hop, unitaryGauge_apply, unitaryGauge_symm_apply]
 

@@ -1,5 +1,6 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDCircuit
+import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
@@ -126,6 +127,7 @@ import LGTLean.Models.FiniteGroupFermion.TrotterHypercubicOpen
 import LGTLean.Models.FiniteGroupFermion.TrotterSharp
 import LGTLean.Models.FluxMatter.Defs
 import LGTLean.Models.FluxMatter.DiracSea
+import LGTLean.Models.FluxMatter.Dynamics
 import LGTLean.Models.FluxMatter.FermionElimination
 import LGTLean.Models.FluxMatter.FermionSpinRepresentation
 import LGTLean.Models.FluxMatter.FermionicInvariantOperators
