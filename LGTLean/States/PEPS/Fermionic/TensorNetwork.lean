@@ -61,6 +61,14 @@ theorem list_prod_map_smul {ι R : Type*} [Ring R] [Algebra ℂ R] (y : ι → �
     simp only [List.map_cons, List.prod_cons]
     rw [list_prod_map_smul y x L, smul_mul_smul_comm]
 
+/-- **Fermionic projected entangled pair states without a symmetry**, with the same virtual modes
+`M` at every end of a link: the group of `LGT.FermionicPEPS` is the trivial one. -/
+abbrev FermionicNetwork {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (Λ : Lattice V E) (n : V → Type*) [∀ x, Fintype (n x)] [∀ x, DecidableEq (n x)] (M : Type*)
+    [Fintype M] [DecidableEq M] : Type _ :=
+  FermionicPEPS (G := Unit) Λ (fun x ↦ (1 : Unit →* Matrix (n x) (n x) ℂ))
+    (fun _ ↦ (1 : Unit →* Matrix M M ℂ)) fun _ ↦ (1 : Unit →* Matrix M M ℂ)
+
 variable {V E : Type*} [LinearOrder V] [LinearOrder E] {n : V → Type*} [∀ x, LinearOrder (n x)]
   {M : Type*} [LinearOrder M]
 
@@ -248,11 +256,9 @@ theorem tensorOp_mem {C : ∀ x, Finset (n x) → (E × Bool → Finset M) → �
 
 variable [Fintype V]
 
-/-- **The fermionic projected entangled pair state of an even tensor**, without a symmetry: the
-group is the trivial one. -/
+/-- **The fermionic projected entangled pair state of an even tensor.** -/
 def ofTensors (C : ∀ x, Finset (n x) → (E × Bool → Finset M) → ℂ) (hC : IsEvenTensor Λ C) :
-    FermionicPEPS (G := Unit) Λ (fun x ↦ (1 : Unit →* Matrix (n x) (n x) ℂ))
-      (fun _ ↦ (1 : Unit →* Matrix M M ℂ)) fun _ ↦ (1 : Unit →* Matrix M M ℂ) where
+    FermionicNetwork Λ n M where
   A := tensorOp Λ C
   A_mem := tensorOp_mem hC
   A_invariant x g := by

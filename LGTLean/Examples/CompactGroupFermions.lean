@@ -286,6 +286,32 @@ def orderSignL2 {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
   letI := rankOrder r
   signL2 b bm (squareLinks L) matter z
 
+/-- The sign preserves the gauge-invariant vectors. -/
+theorem orderSignL2_mem_gaugeInvariantL2 {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*} {Mm : Type*} [AddCommGroup Mm]
+    [Module ℂ Mm] {L : ℕ} {b : Module.Basis κ ℂ (Space D)} {bm : Module.Basis m ℂ Mm}
+    {matter : Vertex L → Matter D (Module.End ℂ Mm)} {τ : Vertex L → Module.End ℂ Mm} {z : G}
+    {c : Vertex L → ℂ} (hF : IsFermionic bm matter τ z c)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hM : ∀ v, IsUnitaryMatter bm (matter v)) (r : Vertex L ↪ ℕ)
+    {ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × m)}
+    (hψ : ψ ∈ gaugeInvariantL2 b bm (squareLinks L) matter) :
+    orderSignL2 b bm matter z r ψ ∈ gaugeInvariantL2 b bm (squareLinks L) matter := fun g ↦ by
+  let _ := rankOrder r
+  have h0 : (siteSystem b bm (squareLinks L) matter).IsParityElement τ z c := hF.isParityElement
+  have h6 := isL2Bounded_interlacingSign (bm := bm) (Λ := squareLinks L) (matter := matter)
+    hF.mul_self hl
+  have h7 := isL2Bounded_gauge (Λ := squareLinks L) (matter := matter) hl hr hM g
+  have h8 : gaugeL2 b bm (squareLinks L) matter g * orderSignL2 b bm matter z r =
+      orderSignL2 b bm matter z r * gaugeL2 b bm (squareLinks L) matter g := by
+    change extendL2 _ _ * extendL2 _ _ = extendL2 _ _ * extendL2 _ _
+    rw [← extendL2_mul zero_le_one h7 h6, ← extendL2_mul zero_le_one h6 h7,
+      (h0.commute_interlacingSign_gauge g).eq]
+  have h9 := DFunLike.congr_fun h8 ψ
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hψ g] at h9
+  exact h9
+
 /-- **The gap with fermions at strong coupling, and the dressed ground state.** For the couplings
 and the fermions of `LGT.YangMills.IsLinkBasis.exists_groundState_fermions` and every order `r` of
 the vertices there is a unit vector `Ω` such that `W Ω` is the ground state of the Hamiltonian with
@@ -358,20 +384,7 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} 
       conj_gauge_dress hF r g (fun p ↦ (conj_gauge_fermionEnd hF r g p).2) p⟩) hl hr hT
       hb.casimir_eq hb.vacuum
   have hinv : orderSignL2 b bm matter z r Ω ∈ gaugeInvariantL2 b bm (squareLinks L) matter :=
-    fun g ↦ by
-      have h0 : (siteSystem b bm (squareLinks L) matter).IsParityElement τ z cτ :=
-        hF.isParityElement
-      have h6 := isL2Bounded_interlacingSign (bm := bm) (Λ := squareLinks L) (matter := matter)
-        hF.mul_self hl
-      have h7 := isL2Bounded_gauge (Λ := squareLinks L) (matter := matter) hl hr h.unitary g
-      have h8 : gaugeL2 b bm (squareLinks L) matter g * orderSignL2 b bm matter z r =
-          orderSignL2 b bm matter z r * gaugeL2 b bm (squareLinks L) matter g := by
-        change extendL2 _ _ * extendL2 _ _ = extendL2 _ _ * extendL2 _ _
-        rw [← extendL2_mul zero_le_one h7 h6, ← extendL2_mul zero_le_one h6 h7,
-          (h0.commute_interlacingSign_gauge g).eq]
-      have h9 := DFunLike.congr_fun h8 Ω
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, hg] at h9
-      exact h9
+    orderSignL2_mem_gaugeInvariantL2 hF hl hr h.unitary r hg
   have hT := fun ψ (hψ : ψ ∈ gaugeInvariantL2 b bm (squareLinks L) matter) ↦
     sum_fermionTerm_eq hF hf hP hl hr h.unitary r β t hψ
   have hcut := fun (y : ℝ) ψ ↦ cut_signL2 (bm := bm) (Λ := squareLinks L) (matter := matter)

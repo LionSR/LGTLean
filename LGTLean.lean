@@ -202,8 +202,10 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
 import LGTLean.Examples.SpinGaugeStrongCoupling
+import LGTLean.Examples.SquareFermionNetwork
 import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredFermionAreaLaw
+import LGTLean.Examples.StaggeredFermionPEPS
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
@@ -617,6 +619,7 @@ import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionEntropy
+import LGTLean.Models.YangMills.FermionGauss
 import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
 import LGTLean.Models.YangMills.FermionSpectrum
@@ -1605,8 +1608,10 @@ import LGTLean.States.PEPS.Fermionic.GaussianAbelian
 import LGTLean.States.PEPS.Fermionic.GaussianMultiplet
 import LGTLean.States.PEPS.Fermionic.GaussianProbability
 import LGTLean.States.PEPS.Fermionic.GaussianSymmetry
+import LGTLean.States.PEPS.Fermionic.GraphNetwork
 import LGTLean.States.PEPS.Fermionic.LocalSymmetry
 import LGTLean.States.PEPS.Fermionic.MatterPairing
+import LGTLean.States.PEPS.Fermionic.OccupiedState
 import LGTLean.States.PEPS.Fermionic.ParticleHole
 import LGTLean.States.PEPS.Fermionic.ProjectedExpectation
 import LGTLean.States.PEPS.Fermionic.Relabel
