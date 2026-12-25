@@ -119,7 +119,7 @@ theorem le_inner_electric (h0 : ∀ v, (∀ a, L a v = 0) → (∀ a, R a v = 0)
     h.left.casimir_isSymmetric.conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector
       (Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 hu1, hu0⟩))
   obtain ⟨m, rfl⟩ := Complex.conj_eq_iff_real.1 hreal
-  have hu2 : electric L R u = (l : ℂ) • (u : W) := Module.End.mem_eigenspace_iff.1 u.2
+  have hu2 : electric L R u = (l : ℂ) • (u : W) := Module.End.mem_eigenspace_iff.1 u.property
   have hu3 : casimir R u = ((l - m : ℝ) : ℂ) • (u : W) := by
     have e : casimir R u = electric L R u - casimir L u := by
       rw [electric, LinearMap.add_apply]; abel

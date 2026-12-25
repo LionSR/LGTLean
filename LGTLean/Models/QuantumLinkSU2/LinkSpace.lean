@@ -96,7 +96,8 @@ variable {T : Module.End ℂ W} {K : Submodule ℂ W}
 theorem expectations_nonempty (hK : K ≠ ⊥) : (expectations T K).Nonempty := by
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK
   exact ⟨_, ((‖v‖⁻¹ : ℝ) : ℂ) • v, K.smul_mem _ hv, by
-    rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hv0)],
+    rw [norm_smul, Complex.norm_real, norm_inv, norm_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.2 hv0)],
     rfl⟩
 
 theorem expectations_bddBelow [FiniteDimensional ℂ W] : BddBelow (expectations T K) := by

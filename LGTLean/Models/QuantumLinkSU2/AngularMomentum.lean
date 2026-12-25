@@ -97,7 +97,8 @@ theorem inner_raise (v u : W) : ⟪raise L v, u⟫_ℂ = ⟪v, lower L u⟫_ℂ 
 theorem raise_mul_lower : raise L * lower L = casimir L - L 2 * L 2 + L 2 := by
   simp only [raise, lower, casimir, add_mul, mul_sub, smul_mul_assoc, mul_smul_comm, h.r10,
     smul_sub, smul_smul, Complex.I_mul_I]
-  match_scalars <;> ring_nf <;> simp
+  match_scalars <;> ring_nf
+  simp
 
 theorem lower_mul_raise : lower L * raise L = casimir L - L 2 * L 2 - L 2 := by
   simp only [raise, lower, casimir, sub_mul, mul_add, smul_mul_assoc, mul_smul_comm, h.r10,
@@ -153,7 +154,7 @@ theorem exists_weight {l : ℝ} {v : W} (hv : v ≠ 0) (h1 : casimir L v = (l : 
     (h.symm 2).conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector
       (Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 hu1, hu0⟩))
   obtain ⟨m, rfl⟩ := Complex.conj_eq_iff_real.1 hreal
-  exact ⟨m, u, hu0, Module.End.mem_eigenspace_iff.1 u.2, hu1⟩
+  exact ⟨m, u, hu0, Module.End.mem_eigenspace_iff.1 u.property, hu1⟩
 
 /-- **The gap of the square of an angular momentum**: an eigenvalue is zero or at least `3/4`. -/
 theorem casimir_eq_zero_or_le {l : ℝ} {v : W} (hv : v ≠ 0) (h1 : casimir L v = (l : ℂ) • v) :
