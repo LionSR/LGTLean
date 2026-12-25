@@ -250,14 +250,16 @@ and `Δ` only. To be done:
    constraints at a site that depends on the site, and for one Hamiltonian in place of a supremum over all
    `‖h‖ ≤ J`.
 2. The Hamiltonian now depends on the region and on the scale. Each estimate has to be made for the
-   Hamiltonian of its scale and carried over to `Ω`. **For the entropy the transfer is proved**
+   Hamiltonian of its scale and carried over to `Ω`. **For the entropy and the mutual information the
+   transfer is proved**
    (`LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`): for a set `B` of links at distance at
    most `n` from `c`, the entropies on `B` of `Φ_n` and of the normalized restriction of `Ω` to
    `|l_e| ≤ M'_e` differ by at most `n^{-s}`, for all heights `M'` above `⌈log (n + d(e, c))⌉`, for
    `n ≥ n₀(g, Δ, s)` and every `L`. Only the tails of the links of `B` enter, because the heights of the
-   other links can be raised without changing the dimension of the space of `B`. It remains to use this
-   at every scale, for the regions of the proof; quantities other than the entropy of a region are not
-   covered. The entropy of `Ω` itself is not defined in the library.
+   other links can be raised without changing the dimension of the space of `B`. The mutual informations
+   `I(B : J)` differ by at most `n^{-s}` as well, for every set `J` of links disjoint from `B`, of any
+   size. The exponent `s` is arbitrary; `n₀` and the penalty depend on it. It remains to use this at every
+   scale, for the regions of the proof. The entropy of `Ω` itself is not defined in the library.
 3. A check that no constant of the later steps is exponential in the number of states, in the number of
    constraints at a site or in `log n` to a power above one. `area_law_log.md` lists two places where the
    constant of the theorem for spins is of this kind. The first is replaced by step 1 above. The second,
@@ -270,12 +272,16 @@ assumes at most `μ` constraints at *every* site of the domain, and `μ` enters 
 `exp (v t - γ r^α)` through `v`. With `O((log (n + d))²)` constraints at distance `d` the supremum grows with
 `L`, and so does the radius `r`. An additive error `n^{-s}` does not help.
 
-*Repair, on paper.* Take the weighted row sum with a weight `exp (b_t ρ^α)` in the distance `ρ` from the
-support, with `b_t` decreasing by a factor two over the running time `t_*`. The decrease absorbs the number of
-constraints as soon as `ρ^α ≥ C t_* (log (n + ρ))²`, that is beyond a radius `ρ₀` of order
-`(t_* (log n)²)^{1/α}`; inside it the rate is `O((log n)²)`. As `t_*` is at most `n^{1-ε}` up to
-logarithms, `ρ₀` stays below a power of `n` smaller than one when `α` is close to one, and `L` does not enter.
-This needs new versions of the weighted row, spatial omission and lattice omission lemmas.
+*Repair, proved in Lean* (`LGTLean/Net/PoissonWordOmission.lean`).
+The difference of the full and of the retained word is an integral over the time of the omitted event, and
+only retained events occur before it. So the rate `v` contains the number `μ` of the *retained* constraints at
+a site, those within the distance `r` of the support, and is linear in `μ`. The number of all constraints at
+distance `d` may grow as `ν e^{δ d^α}`, `δ` a fixed fraction of the decay rate, and enters by the prefactor
+`ν` (`ManyBody.domain_channelWordOmissionDefect_le_of_growth`, and
+`ManyBody.domainConstraintWord_omission_of_growth` for the products of the roots). `ManyBody.sq_log_add_le`
+gives `ν = O((log n)²)` for a number `O((log (n + d))²)`, and `ManyBody.exp_channelOmissionRate_le` the radius,
+`r^α ≥ (2/γ) (μ v₁ + 1) t_*`. `L` does not enter. The use of this bound in the amplification is not a part of
+the file.
 
 The exponent `α = p / (p + 1)` of the tails has to be close to one here, `p = 10⁶` in the proof for spins,
 while `p = 1` is enough for the truncation (Prop. 4.5). `exists_positiveConstraints_onsite` holds for every
@@ -288,18 +294,19 @@ proof in between. The norms are used only through the constraints: a finite fami
 `0 ≤ k_i ≤ 1`, `k_i Ω = 0`, `Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)`, and the truncation estimate of Prop. 4.5.
 
 1. Prop. 4.5 (`latticeFiniteSetTruncation_of_locality`, `card_label_shell_le`) for a number of constraints that
-   grows with the distance. **Proved here**, `LGT.ProductTerms.exists_truncation`, also for spaces of
-   different dimensions.
+   grows with the distance. **Done**, for sites of different dimensions: `LGT.ProductTerms.exists_truncation`.
 2. Lemma 3.1 for the Hamiltonian (`surprisalTail_regionState_le`), with the norms of the terms that cross the
    cut only.
 3. The terms of the scanner (`Scanner/Statuses/ActualEnergyTerms.lean`) from a family of constraints in place of a
    Hamiltonian, and their consumers.
 4. The number of constraints at the sites near the region only, in `card_chargeCandidates_le` and the histories.
    The proof counts no others.
-5. The omission estimate above.
+5. The omission estimate above. **Done** for one `q`, which does not enter the constants; its use in the
+   amplification remains.
 6. **Spaces of different dimensions at the sites.** The configurations are functions to `Fin q` with one `q` in
    47 files, about 18000 lines. One `q` for all links would bring in `log log (n + L)`. This is the
-   largest item, and is work on the statements rather than mathematics.
+   largest item, and is work on the statements rather than mathematics. It touches QICLean as well. The plan, with
+   the order of the steps, is in `area_law_site_dimensions.md`.
 
 The geometry (`BirthRegions/`, 76 files) contains no `Fin q`.
 
@@ -313,6 +320,14 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
 * `LGT.AreaLawInterface.CollarBound`: `I(A ∩ T : complement of the collar) ≤ C₁ n^{1-ε}` for the templates `T` at the
   scale `n`;
 * `LGT.AreaLawInterface.Amplification`: such a bound implies `I ≤ C₂ n^{-100}` outside a neighborhood of the collar.
+
+**What is left**, for compact QED at any coupling and with the gap as a hypothesis:
+
+1. the bootstrap round, statement (R) of `area_law_bootstrap.md`. With it the bound `E(r) ≤ C r^{1 + boxError}` follows
+   (`LGT.BootstrapScales.exists_le_rpow_of_round`);
+2. the collar bound. In the proof for spins it is derived from the bound in 1; this derivation is not repeated yet;
+3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
+   is not applied yet.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a

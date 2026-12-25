@@ -39,6 +39,8 @@ of `exists_bootstrapThreshold_le`.
 * `LGT.BootstrapScales.exists_bootstrapThreshold_le` — **the threshold of a round at the scale
   `n`**.
 * `LGT.BootstrapScales.exists_restoredBudget_le` — the constant of a round without `log q`.
+* `LGT.BootstrapScales.exists_le_rpow_of_round` — **the recursion closes**, with the round as a
+  hypothesis.
 
 ## References
 
@@ -402,6 +404,94 @@ theorem exists_restoredBudget_le {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e�
     _ ≤ _ := by
         refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hn1 ?_) h5
         nlinarith
+
+/-! ### The recursion -/
+
+/-- The constant after `k` rounds: a round sends `C` to `A (1 + C) + s N(C)² + C`. -/
+def roundConstant (s A C₀ : ℝ) (N : ℝ → ℕ) : ℕ → ℝ
+  | 0 => C₀
+  | k + 1 => A * (1 + roundConstant s A C₀ N k) + s * (N (roundConstant s A C₀ N k)) ^ 2 +
+      roundConstant s A C₀ N k
+
+theorem roundConstant_nonneg {s A C₀ : ℝ} (hs : 0 ≤ s) (hA : 0 ≤ A) (hC₀ : 0 ≤ C₀) (N : ℝ → ℕ) :
+    ∀ k, 0 ≤ roundConstant s A C₀ N k
+  | 0 => hC₀
+  | k + 1 => by
+    have := roundConstant_nonneg hs hA hC₀ N k
+    rw [roundConstant]
+    positivity
+
+/-- **The recursion of the bootstrap closes.** Let `0 < ε ≤ e₀` and `0 < θ < 1`. For all `s`, `A`,
+`C₀` and every function `N` there is a constant `C` with the following property. Let `E` be a
+function of the scale with `E(r) ≤ s r²` and `E(r) ≤ C₀ r^(1 + e₀)` for `r ≥ 1`. Suppose that a
+round is possible at every exponent `η` with `ε < η ≤ e₀`: for every `c ≥ 0`, if
+`E(r) ≤ c r^(1 + η)` for all `r ≥ 1`, then `E(r) ≤ A (1 + c) r^(1 + θ η)` for all `r ≥ N(c)`. Then
+`E(r) ≤ C r^(1 + ε)` for all `r ≥ 1`.
+
+`C` is `roundConstant s A C₀ N M`, with `M` a number of rounds that depends on `ε`, `e₀` and `θ`
+only. **The round is a hypothesis.** For compact QED without a cutoff it is the open statement (R)
+of `docs/conjectures/area_law_bootstrap.md`, with `θ = 1 - ℓ/2`. -/
+theorem exists_le_rpow_of_round {ε e₀ θ : ℝ} (hε : 0 < ε) (he₀ : 0 < e₀) (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    {s A C₀ : ℝ} (hs : 0 ≤ s) (hA : 0 ≤ A) (hC₀ : 0 ≤ C₀) (N : ℝ → ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ E : ℕ → ℝ, (∀ r, 1 ≤ r → E r ≤ s * (r : ℝ) ^ 2) →
+      (∀ r, 1 ≤ r → E r ≤ C₀ * (r : ℝ) ^ (1 + e₀)) →
+      (∀ c : ℝ, 0 ≤ c → ∀ η : ℝ, ε < η → η ≤ e₀ → (∀ r, 1 ≤ r → E r ≤ c * (r : ℝ) ^ (1 + η)) →
+        ∀ r, 1 ≤ r → N c ≤ r → E r ≤ A * (1 + c) * (r : ℝ) ^ (1 + θ * η)) →
+      ∀ r, 1 ≤ r → E r ≤ C * (r : ℝ) ^ (1 + ε) := by
+  obtain ⟨M, hM⟩ := exists_pow_lt_of_lt_one (div_pos hε he₀) hθ1
+  have hC := roundConstant_nonneg hs hA hC₀ N
+  refine ⟨roundConstant s A C₀ N M, hC M, fun E hvol hinit hround ↦ ?_⟩
+  -- after `k` rounds
+  have key : ∀ k, ∀ r, 1 ≤ r →
+      E r ≤ roundConstant s A C₀ N k * (r : ℝ) ^ (1 + max ε (θ ^ k * e₀)) := fun k ↦ by
+    induction k with
+    | zero =>
+      intro r hr
+      refine (hinit r hr).trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hr) ?_) hC₀)
+      rw [pow_zero, one_mul]
+      linarith [le_max_right ε e₀]
+    | succ k ih =>
+      intro r hr
+      have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
+      set c := roundConstant s A C₀ N k
+      have hc : 0 ≤ c := hC k
+      have hstep : roundConstant s A C₀ N (k + 1) = A * (1 + c) + s * (N c : ℝ) ^ 2 + c := rfl
+      have hP : (1 : ℝ) ≤ (r : ℝ) ^ (1 + max ε (θ ^ (k + 1) * e₀)) :=
+        Real.one_le_rpow hr1 (by have := le_max_left ε (θ ^ (k + 1) * e₀); linarith)
+      have h1 : 0 ≤ A * (1 + c) := by positivity
+      have h2 : 0 ≤ s * (N c : ℝ) ^ 2 := by positivity
+      rw [hstep]
+      rcases le_or_gt (θ ^ k * e₀) ε with hle | hlt
+      · -- the exponent is reached
+        have h3 : θ ^ (k + 1) * e₀ ≤ ε := by
+          refine le_trans ?_ hle
+          rw [pow_succ]
+          have : 0 ≤ θ ^ k * e₀ := by positivity
+          nlinarith
+        have h4 := ih r hr
+        rw [max_eq_left hle] at h4
+        rw [max_eq_left h3] at hP ⊢
+        refine h4.trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
+      · rcases le_or_gt (N c) r with hN | hN
+        · -- a round
+          have hle : θ ^ k * e₀ ≤ e₀ := mul_le_of_le_one_left he₀.le (pow_le_one₀ hθ0.le hθ1.le)
+          have h4 := hround c hc (θ ^ k * e₀) hlt hle
+            (fun r hr ↦ by simpa only [max_eq_right hlt.le] using ih r hr) r hr hN
+          refine h4.trans ((mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hr1 ?_)
+            h1).trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith)))
+          rw [← mul_assoc, ← pow_succ']
+          linarith [le_max_right ε (θ ^ (k + 1) * e₀)]
+        · -- the small scales
+          have h5 : (r : ℝ) ^ 2 ≤ (N c : ℝ) ^ 2 := by
+            have : (r : ℝ) ≤ N c := by exact_mod_cast hN.le
+            gcongr
+          calc E r ≤ s * (r : ℝ) ^ 2 := hvol r hr
+            _ ≤ s * (N c : ℝ) ^ 2 * 1 := by rw [mul_one]; gcongr
+            _ ≤ _ := mul_le_mul (by linarith) hP zero_le_one (by linarith)
+  intro r hr
+  have h := key M r hr
+  rwa [max_eq_left (by rw [← le_div_iff₀ he₀]; exact hM.le)] at h
 
 end BootstrapScales
 

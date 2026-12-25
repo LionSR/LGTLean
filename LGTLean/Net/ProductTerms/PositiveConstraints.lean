@@ -36,6 +36,8 @@ The statements mention no gauge theory and belong in QICLean.
 
 * `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite` — an evolved local operator is
   localized in a ball, with constants that do not depend on the on-site terms.
+* `LGT.ProductTerms.copies_le` — the number of constraints at a site, for a cutoff that grows with
+  the logarithm of the distance.
 * `LGT.ProductTerms.exists_positiveConstraints_onsite` — **the positive constraints**.
 
 ## References
@@ -256,6 +258,43 @@ theorem norm_heisenberg_sub_regionExpectation_le_onsite (Φ : Interaction X T)
 
 /-- The number of copies of an on-site term. -/
 def copies (K : V → Matrix (Config X) (Config X) ℂ) (J : ℝ) (x : V) : ℕ := ⌈‖K x‖ / J⌉₊ + 1
+
+/-- **The number of copies for a cutoff that grows with the logarithm of the distance.** If the norm
+of `K_x` is at most `v h²` for a height `h = ⌈log (n + D)⌉`, `D ≤ b n + d`, then the number of
+copies is at most `(v (1 + b)² / J + 2) (1 + log n)² (d + 1)²`. Here `d` is the distance of `x` from
+a region of size `n`, and `D` the distance from a point of the region. This is the hypothesis on the
+number of constraints in `LGT.ProductTerms.exists_truncation`. -/
+theorem copies_le {K : V → Matrix (Config X) (Config X) ℂ} {J v b d D : ℝ} {n : ℕ} (hJ : 0 < J)
+    (hv : 0 ≤ v) (hb : 0 ≤ b) (hd : 0 ≤ d) (hD0 : 0 ≤ D) (hD : D ≤ b * n + d) (hn : 1 ≤ n) {x : V}
+    (hK : ‖K x‖ ≤ v * (⌈Real.log (n + D)⌉₊ : ℝ) ^ 2) :
+    (copies K J x : ℝ) ≤ (v * (1 + b) ^ 2 / J + 2) * (1 + Real.log n) ^ 2 * (d + 1) ^ 2 := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hL : 0 ≤ Real.log n := Real.log_nonneg hn1
+  have hlog : Real.log (n + D) ≤ Real.log n + b + d := by
+    have h1 : (n : ℝ) + D ≤ n * ((1 + b) * (1 + d)) := by
+      nlinarith [mul_nonneg hb hd, mul_nonneg (mul_nonneg hb hd) (by linarith : (0 : ℝ) ≤ n)]
+    refine (Real.log_le_log (by linarith) h1).trans ?_
+    rw [Real.log_mul (by linarith) (by positivity), Real.log_mul (by positivity) (by positivity)]
+    have h2 := Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + b)
+    have h3 := Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + d)
+    linarith
+  have hh : (⌈Real.log (n + D)⌉₊ : ℝ) ≤ (1 + b) * (1 + Real.log n) * (d + 1) := by
+    have h1 := Nat.ceil_lt_add_one (Real.log_nonneg (by linarith : (1 : ℝ) ≤ n + D))
+    nlinarith [mul_nonneg hb hL, mul_nonneg hb hd, mul_nonneg hL hd,
+      mul_nonneg (mul_nonneg hb hL) hd]
+  set P := (1 + Real.log n) ^ 2 * (d + 1) ^ 2 with hP
+  have hP1 : 1 ≤ P := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith))
+    (one_le_pow₀ (by linarith))
+  have h4 : ‖K x‖ / J ≤ v * (1 + b) ^ 2 / J * P := by
+    rw [div_mul_eq_mul_div, div_le_div_iff_of_pos_right hJ]
+    refine hK.trans ?_
+    calc _ ≤ v * ((1 + b) * (1 + Real.log n) * (d + 1)) ^ 2 := by gcongr
+      _ = _ := by rw [hP]; ring
+  have h5 := Nat.ceil_lt_add_one (div_nonneg (norm_nonneg (K x)) hJ.le)
+  rw [copies]
+  push_cast
+  calc _ ≤ v * (1 + b) ^ 2 / J * P + 2 * P := by linarith
+    _ = _ := by rw [hP]; ring
 
 /-- **Positive constraints in the presence of large on-site terms.** Let `H = ∑_x K_x + ∑_j h_j` be
 as in `LGT.ProductTerms.norm_heisenberg_sub_regionExpectation_le_onsite`, with `‖h_j‖ ≤ J`, and let

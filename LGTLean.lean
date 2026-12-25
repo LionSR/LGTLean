@@ -910,6 +910,7 @@ import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
+import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.RegisterMatrix
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
