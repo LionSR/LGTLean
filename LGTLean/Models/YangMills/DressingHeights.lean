@@ -92,7 +92,8 @@ omit [Fintype P] in
 /-- **The total height, divided by four, bounds the order of the expansion.** -/
 theorem IsLinkBasis.isOrder_height (hfo : f o = 0) (hp : ∀ p, (plaq p).2.linkList.Nodup)
     (h4 : ∀ p, (plaq p).2.links.card = 4) (s : Finset κ) (ho : o ∈ s) :
-    IsOrder (fun _ : E ↦ (⟨o, ho⟩ : s)) (cutoffInteraction Λ b s plaq β)
+    IsOrder (fun _ : E ↦ (⟨o, ho⟩ : s)) (fun p ↦ (plaq p).2.links)
+      (cutoffInteraction Λ b s plaq β).term
       (fun x ↦ (∑ e, f (x e) + 3) / 4) (fun _ x ↦ (∑ e, f (x e) + 3) / 4) 1 0 where
   vacuum _ := by simp [hfo]
   join_le _ w y hwy _ := by
@@ -117,10 +118,12 @@ theorem IsLinkBasis.sum_height_le_of_dressingCoeff_ne_zero (hfo : f o = 0)
     (hw : IsWeakPerturbationIn (.trivial fun _ : E ↦ (⟨o, ho⟩ : s)) 2 ε (fun p ↦ (plaq p).2.links)
       (cutoffInteraction Λ b s plaq β).term Δ v k d) {z : P → ℂ} (hz : ‖z‖ ≤ 1) {j : ℕ}
     {x : Config fun _ : E ↦ s}
-    (hx : dressingCoeff (fun _ : E ↦ (⟨o, ho⟩ : s)) ε (cutoffInteraction Λ b s plaq β) z j x ≠ 0) :
+    (hx : dressingCoeff (.trivial fun _ : E ↦ (⟨o, ho⟩ : s)) ε
+      (cutoffInteraction Λ b s plaq β).term z j x ≠ 0) :
     ∑ e, f (x e) ≤ 4 * j := by
   by_contra h1
-  refine hx (hw.dressingCoeff_eq_zero (hb.isOrder_height h hfo hp h4 s ho) hz ?_)
+  refine hx (hw.dressingCoeff_eq_zero (isCentralCharge_trivial _)
+    (hb.isOrder_height h hfo hp h4 s ho) hz ?_)
   omega
 
 end YangMills
