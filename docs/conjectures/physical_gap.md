@@ -202,7 +202,7 @@ There is no condition of strong coupling or heavy fermions; the two properties o
 - **Fermions of any mass, given (M)** (`Examples/TorusFermionElectric.lean`): `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_torus_of_electric`, for a group with a parity element, any bounded couplings and masses, not necessarily periodic, and every rectangle, from the gap on the gauge-invariant states and `P(ev(k_e) > ε) ≤ 1/4` for every link. The foldings are those of `Examples/TorusPlaced.lean` (`exists_isPlacedLattice_rectangle`). That the second hypothesis follows from the first for periodic couplings is not proved in that file.
 - The translation-invariant theorem is the case `ℓ = 1` of the one with a period, and the open square and the torus are cases of the area law for placed lattices, with one definition of the terms, the bounds and the energy (`Models/YangMills/MatterLattice.lean`).
 
-*Not covered.* A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there.
+*Not covered.* A projected entangled pair state on the folded square is not one on the torus, since up to four distant vertices have the same position there. See `peps_on_torus.md`: it cannot be unfolded in general, and what a direct construction needs.
 
 ## The general theorem
 
