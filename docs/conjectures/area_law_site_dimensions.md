@@ -1,8 +1,8 @@
 # Sites of different dimensions in the two-dimensional area law
 
-**Status.** A plan of work in QICLean and TNLean. Nothing of it has been done there, and it needs the decision
-of the owner of these repositories. It serves the strict area law for compact QED without a cutoff
-(`area_law_2d.md`, route (b)), which is not proved.
+**Status.** A plan of work in QICLean and TNLean, with a pilot in LGTLean (below). Nothing has been done in
+the two repositories themselves, which needs the decision of their owner. It serves the strict area law for
+compact QED without a cutoff (`area_law_2d.md`, route (b)), which is not proved.
 
 ## Why
 
@@ -56,5 +56,52 @@ library compiles after each. This was tried on small examples only.
 mention one `Fin q`. This is an upper estimate of what changes: many of the files in QICLean prove the general
 lemma and mention `Fin q` in a corollary. The counts do not show the cost of dependent types, which a
 pilot has to measure.
+
+## The pilot
+
+Two files of step 5 and a part of step 4 are done in LGTLean, to be moved. Nothing in TNLean or QICLean was
+changed.
+
+**Lemma 3.1 with the norms of the crossing terms only** (`LGTLean/Net/CrossingTermTails.lean`, step 4).
+`LGT.CrossingTerms.surprisalTail_cut_le` and its variants assume `‖h_i‖ ≤ c₀` for the terms that cross the cut,
+`c₀ > 0`. The proof uses the theorem of QICLean as it is, for another decomposition of the Hamiltonian: a term
+that does not cross the cut is replaced by copies of `h_i / m`.
+
+**`Scanner/Statuses/ActualEnergyTerms.lean` and `ActualMarginalTails.lean`**
+(`LGTLean/States/PEPS/SiteDimensions/{EnergyTerms,MarginalTails}.lean`), for sites `Fin (q v)` and a family
+`k_i` with anchors, `0 ≤ k_i ≤ 1`, `k_i Ω = 0`, `Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)` on any finite graph.
+
+Lines of code without comments and blank lines, compared line by line:
+
+| | old | new | unchanged |
+|---|---|---|---|
+| `ActualEnergyTerms`, the operators with auxiliary factors | 85 | 85 | 71 |
+| `ActualEnergyTerms`, whole file | 181 | 170 | 82 |
+| `ActualMarginalTails` | 269 | 146 | 15 |
+
+- **Dependent types cost almost nothing here.** The proofs about the auxiliary factors are the old ones with
+  `V → Fin q` replaced by `∀ v, Fin (q v)`. No cast occurs. `Sum.elim q aux` for the dimensions reduces by
+  definition as before. No lemma of QICLean on configurations, regional states or the budget of a cut had to
+  be generalized. The truncated constraint is the general one of `LGTLean/Net/ProductTerms/`, which existed. `X := fun v ↦ Fin (q v)` has to be given by name to `regionExpectation`, `IsSupportedOn`,
+  `truncConstraint` and `exists_truncation` in some places, as the old files do with `fun _ ↦ Fin q`.
+- **The one error met** was not about dimensions: two instances of decidability in the set of sites
+  connected to the anchor. The hypothesis is now stated with `ManyBody.componentFinset`.
+- **The old definitions are special cases by `rfl`**: `LGT.SiteDimensions.truncatedEnergyTerm_eq` and
+  `energyTerms_eq`. The old theorem `surprisalTail_truncated_regionState_le` follows from the new one by an
+  application whose only work is the support of the constraints; this was compiled, and is not kept.
+- **What changes is the hypotheses, not the proofs.** The second file has few unchanged lines, because the
+  Hamiltonian, its norm bound and the constant `Δ / positiveNormalization 1 (Δ / 2) J` are replaced by the
+  family `k_i` and `g`. It becomes shorter: the two intermediate forms of the main theorem, with explicit
+  constants, are not needed. A caller that uses these constants (`truncated_regionState_moment_tail_bounds_explicit`)
+  needs a version of `LGT.ProductTerms.exists_truncation` with a named constant; that proof gives one.
+- **The dimensions near the region only**: `LGT.SiteDimensions.surprisalTail_le_of_near` bounds the budget of a
+  cut `B` with `log q₀`, `q v ≤ q₀` within distance `2 r₀` of `B`, and with the number of constraints within
+  distance `r₀`.
+
+**What the pilot does not show.** The two files do not compute with the number of states. By a text search 32
+files of `TNLean/PEPS/AreaLaw` contain `log q`, in 175 lines. There a bound on the dimension of a region has to be
+replaced by one with `q₀`, and the hypothesis that the region is near has to be carried along. The next file,
+`StatusMarginalMoments.lean`, is of this kind: its bound of the budget is stated for one `q`, a finite-range
+Hamiltonian and the supports of the scanner.
 
 After step 10 the pins move in the order QICLean, TNLean, LGTLean.
