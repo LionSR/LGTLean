@@ -134,3 +134,16 @@ The eigenvalues themselves have no closed form in general, as arXiv:2110.03521 r
 
 The three-term action was suggested by a floating-point computation in another session. It was confirmed in exact
 arithmetic for 60 kets with both signs of `t` (`numerics/cubic_operator.py`) before it was proved.
+
+## Two remarks of the source
+
+Both in `RationalOverlaps.lean`, for every sector.
+
+* *"It is perhaps not an accident that the lowest eigenvector of `C_T` … always had rational coefficients in the naive
+  basis"* (line 1043). This is a theorem, `exists_rat_seventhCasimir_eq_zero`: the overlaps of the kets are rational,
+  and a vector of a sector is annihilated by `C_T` if and only if its overlaps with the kets of the chain are
+  proportional to `1, -1, 1, …` (`seventhCasimir_eq_zero_iff_inner`). A product formula for the coefficients
+  does not exist: in lowest terms large primes occur, for example `20521` and `25411` in the sector `(4,4,4,4,4,4)`.
+* The overlaps satisfy a recurrence, from the symmetry of the cubic operator (`chainUpper_mul_inner_chainKet`), so those with
+  the first ket determine all others. No product formula is possible here either: the source's
+  `⟨ket_0|ket_0⟩ = 136512/25` in `(2,2,2,2,2,2)` contains the prime `79`.
