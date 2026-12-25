@@ -3322,7 +3322,11 @@ Towards a compact gauge group (`docs/conjectures/area_law_compact_group.md`) the
 bounded below (`Models/YangMills/ChargeCost.lean`), and the cutoff of order `log n` holds given a gap on all states
 (`Models/YangMills/LocalInteraction.lean`, `States/PEPS/CompactGroupCutoff.lean`). It is the case of a statement on local terms
 that need not be permutations, of which compact QED is an instance too (`Reduction/{LocalCutoff,LocalTail}.lean`, to be
-moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of compact QED for `g⁴ < 40 e` (on paper it is proved for
+moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). For every compact group and without a cutoff,
+a gap on the gauge-invariant states gives the sub-volume law: the entropy of the links in a square of side `r`
+is at most `C r^(1 + e₀)`, `e₀ < 1`, uniformly in the volume (`Examples/CompactGroupSubvolume.lean`), an instance
+of `Reduction/PlanarSubvolume.lean`. To be moved to QICLean: `Net/{SiteProducts,SiteGrouping,ConfigEntropy}.lean`,
+`Net/ProductTerms/{RotationEntropy,GroupedSubvolumeLaw}.lean`. Left: the gap of compact QED for `g⁴ < 40 e` (on paper it is proved for
 `g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open); the area law for
 `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 

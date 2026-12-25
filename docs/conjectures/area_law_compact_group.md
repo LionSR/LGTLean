@@ -75,11 +75,15 @@ every compact matrix group on the square lattice, with bounds that do not depend
 `LGT.YangMills.exists_isPlanarHamiltonian` (`Examples/CompactGroupPlanar.lean`). The sites of the general theory are the single links, so
 that no grouping of links into vertices is needed. The terms are the plaquettes and one operator `R_x` for every vertex. What the penalty
 `R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
-raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`), if this holds for
-`R_x`. **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
+raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`). **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
 states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
-`IsVertexTerm` and is a sum of at most `3 abs s` products, **if** a gauge transformation at a vertex is one product over the links there, in the
-sense of `ManyBody.HasSiteProducts`. **Still open for the area law:** this last statement, and the general theorem itself.
+`IsVertexTerm` and is a sum of at most `3 abs s` products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2`).
+
+**The sub-volume law follows**, for every compact matrix group and without a cutoff of the electric energy:
+`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_rpow` (`Examples/CompactGroupSubvolume.lean`). For a normalized gauge-invariant ground
+state with a gap `Δ` among the gauge-invariant states, the entropy of the links that begin in a rectangle of side `r` is at most
+`C r^(1 + e₀)`, `e₀ < 1`, with constants that depend on the group, on `Δ` and on bounds of the couplings only. The gap is a hypothesis.
+**Still open for the area law:** the general theorem of `area_law_general.md`.
 
 **Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
 the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact
@@ -207,8 +211,8 @@ products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenalty`, `Models/Yan
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
-   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `2 r + 1`; the sub-volume law
-   (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`) with an exponent that depends on `N`, `r`, `Δ`.
+   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `3 abs s`. **Proved**,
+   `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_rpow`, with an exponent that depends on `N`, `s`, `Δ` and the bounds of the couplings.
 5. **The entropies**: `CutoffEntropy` and `Entropy` for index sets with heights. This part mentions no gauge theory and should be
    stated so, with `ℤ` as an instance.
 6. **The constraints**: the interaction on vertices with their two outgoing links, `exists_positiveConstraints_onsite`, truncation.

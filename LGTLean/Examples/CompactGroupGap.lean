@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupPlanar
+import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.States.PEPS.CompactGroupCutoffGap
 
 /-!
@@ -24,13 +25,12 @@ for the violation of Gauss' law at the vertices `x`
 * `R_x` is a term at the vertex `x` in the sense of `LGT.YangMills.IsVertexTerm` with the bound
   `2 λ |s|` (`LGT.YangMills.IsLinkBasis.isVertexTerm_vertexPenaltyL2`), and a sum of at most
   `3 |s|` products of operators on single links
-  (`LGT.YangMills.hasSiteProducts_vertexPenaltyL2`);
+  (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2`);
 * `LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`: the gap on all states for the
   family `LGT.YangMills.IsLinkBasis.gaugeTerm` of the plaquettes and the penalties.
 
-**Hypotheses.** The gap on the gauge-invariant states is a hypothesis of the last statement. The
-second statement assumes that the gauge transformation `Θ_x(h)` is one product over the links that
-begin or end at `x`, in the sense of `ManyBody.HasSiteProducts`. No area law is proved here.
+**The gap on the gauge-invariant states is a hypothesis** of the last statement. No area law is
+proved here.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PlanarLinks
@@ -54,12 +54,20 @@ def vertexPenaltyL2 (b : Module.Basis κ ℂ (Space D)) (Λ : Lattice V E) (s : 
   ∑ h ∈ s, ((r : ℂ) • 1 +
     ((-(r / 2) : ℝ) : ℂ) • (vertexGaugeL2 b Λ v h + vertexGaugeL2 b Λ v h⁻¹))
 
-/-- **The penalty at a vertex is a sum of at most `3 |s|` products** over the links, if the gauge
-transformations at the vertex are one product. -/
-theorem hasSiteProducts_vertexPenaltyL2 {b : Module.Basis κ ℂ (Space D)} (Λ : Lattice V E)
-    (s : Finset G) {r : ℝ} (hr : 0 ≤ r) {v : V} {S : Finset E}
-    (hΘ : ∀ g, HasSiteProducts S (vertexGaugeL2 b Λ v g) 1 1) :
+variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)}
+  {ev : κ → ℝ} {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) (Λ : Lattice V E)
+
+include hb
+
+/-- **The penalty at a vertex is a sum of at most `3 |s|` products** of operators on single links,
+on the links that begin or end there. -/
+theorem IsLinkBasis.hasSiteProducts_vertexPenaltyL2 (s : Finset G) {r : ℝ} (hr : 0 ≤ r) {v : V}
+    {S : Finset E} (hS : ∀ e, Λ.src e = v ∨ Λ.dst e = v → e ∈ S) :
     HasSiteProducts S (vertexPenaltyL2 b Λ s r v) r (3 * s.card) := by
+  have hΘ := fun g ↦ hb.hasSiteProducts_vertexGaugeL2 Λ v g hS
   rw [mul_comm]
   refine .sum s fun g _ ↦ ?_
   have h1 : HasSiteProducts S ((r : ℂ) • (1 : ConfigL2 E κ →L[ℂ] ConfigL2 E κ)) r 1 :=
@@ -69,14 +77,6 @@ theorem hasSiteProducts_vertexPenaltyL2 {b : Module.Basis κ ℂ (Space D)} (Λ 
   refine h1.add (h2.mono subset_rfl ?_ le_rfl)
   rw [Complex.norm_real, norm_neg, Real.norm_of_nonneg (by positivity), mul_one]
   linarith
-
-variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
-  [IsTopologicalGroup G] {ι : Type*} [Fintype ι] {μ : Measure G} [IsProbabilityMeasure μ]
-  [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
-  {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)}
-  {ev : κ → ℝ} {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) (Λ : Lattice V E)
-
-include hb
 
 /-- **The sum of the penalties at the vertices is the penalty.** -/
 theorem IsLinkBasis.sum_vertexPenaltyL2 (s : Finset G) (r : ℝ) :
@@ -141,11 +141,11 @@ variable {L : ℕ}
 
 /-- **The penalties are terms at the vertices** in the sense of `LGT.YangMills.IsVertexTerm`. -/
 theorem IsLinkBasis.isVertexTerm_vertexPenaltyL2 [DecidableEq ι] (hT : IsColourBasis T) (C : ℝ)
-    (s : Finset G) {r : ℝ} (hr : 0 ≤ r)
-    (hΘ : ∀ x g, HasSiteProducts (vertexStar x) (vertexGaugeL2 b (squareLinks L) x g) 1 1) :
+    (s : Finset G) {r : ℝ} (hr : 0 ≤ r) :
     IsVertexTerm (fun k ↦ casimirHeight C (ev k)) (2 * r * s.card)
       (vertexPenaltyL2 b (squareLinks L) s r) where
-  mem x := (hasSiteProducts_vertexPenaltyL2 _ s hr (hΘ x)).mem_region
+  mem x := (hb.hasSiteProducts_vertexPenaltyL2 _ s hr fun e he ↦
+    Finset.mem_filter.2 ⟨Finset.mem_univ e, he⟩).mem_region
   isSelfAdjoint x := hb.isSelfAdjoint_vertexPenaltyL2 _ s r x
   norm_le x := hb.norm_vertexPenaltyL2_le _ s hr x
   not_raises x e N ψ := by

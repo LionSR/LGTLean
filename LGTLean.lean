@@ -11,6 +11,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupPlanar
+import LGTLean.Examples.CompactGroupSubvolume
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
