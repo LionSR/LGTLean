@@ -1,0 +1,77 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Static Part of the Mean Electric Field}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file \texttt{main.tex}, decompose the electric
+field into the curl of the plaquette field, a constant field and the Coulomb field
+$-\nabla\phi$ of the static charges (lines 680--686). For the horizontal link at $x$, with the
+plaquette $\tilde p$ above it and $q=\tilde p-e_2$, lines 842--846 print the expectation value of
+$E_{x,1}$ in a periodic Gaussian state in two forms, the second of which is
+\begin{align}
+    \langle E_{x,1}\rangle
+    =\epsilon_{\tilde p}-\epsilon_q+\langle M_q-M_{\tilde p}\rangle' ,
+    \label{eq:bezc20_ef_printed}
+\end{align}
+with the average over the integer vectors $M$ modulo the constant ones with the weight
+$e^{-\pi\sum_k|M_k-\epsilon_k|^2/\gamma_k}$.
+
+\section{Corrected statement}
+
+The two printed forms agree, for all $\gamma_k=\gamma_{-k}>0$ and all real
+$\epsilon$.\footnote{\leanid{LGT.CompactQED.electricMean_field} in
+\path{LGTLean/Examples/CompactQEDGaussian.lean}.} On all links together the right side of
+(\ref{eq:bezc20_ef_printed}) is the curl of the function $\epsilon_p-\langle M_p\rangle'$ on the
+plaquettes. It has no divergence, while the mean of a field that satisfies the Gauss law has the
+divergence $Q$. So if there are static charges, (\ref{eq:bezc20_ef_printed}) fails on some link,
+whatever the state.
+
+Let $T$ be an integer flux with divergence $Q$, such as the string between two charges, $m$ its mean
+over the links of either direction, $-\Delta\phi=Q$ and $-\Delta\epsilon=\operatorname{rot}T$. Then
+\begin{align}
+    -\nabla\phi+m+\operatorname{curl}(\epsilon-\langle M\rangle')
+    =T+\operatorname{curl}(-\langle M\rangle') ,
+    \label{eq:bezc20_ef_total}
+\end{align}
+which has the divergence $Q$.\footnote{Formal declarations, in
+\path{LGTLean/Examples/CompactQEDField.lean}:
+\leanid{LGT.CompactQED.transversalField_eq_curl},
+\leanid{LGT.CompactQED.isDivergenceFree_transversalField},
+\leanid{LGT.CompactQED.exists_transversalField_ne},
+\leanid{LGT.CompactQED.coulombField_add_transversalField} and
+\leanid{LGT.CompactQED.divergence_coulombField_add_transversalField}.} For two charges at distance
+$d$ on one row the missing part on a horizontal link is
+$-(\phi(x+e_1)-\phi(x))+d/L^2$, the field $E^C_1(x)$ of line 688.
+
+\section{Consequences}
+
+Without static charges nothing changes. The source itself describes the field on a link between the
+charges as relaxing to $E^C_1$ (line 558), which agrees with (\ref{eq:bezc20_ef_total}). The first
+printed form is taken from the source; its derivation from the wave function is not formalized.
+
+\section{Verdict}
+
+The right side of (\ref{eq:bezc20_ef_printed}) is the transversal part of the mean field. The
+Coulomb field and the constant field are to be added in the presence of static charges.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}

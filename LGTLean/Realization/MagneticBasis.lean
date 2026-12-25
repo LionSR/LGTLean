@@ -29,7 +29,7 @@ functions on the dual torus: a point `x` of `(ℝ / ℤ)^g` is the character
   (`LGT.MagneticBasis.existsUnique_angles_iff`).
 
 These statements are not taken from a source; the torus of arXiv:2006.10038 is the case
-`LGTLean.Examples.CompactQEDMagnetic`.
+`LGTLean.Examples.CompactQEDMagneticBasis`.
 -/
 
 open MeasureTheory Module UnitAddTorus

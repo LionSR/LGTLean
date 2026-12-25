@@ -55,6 +55,7 @@ namespace LGT
 namespace Schwinger
 
 open AbelianFlux HardCoreBoson FluxMatter
+open SpeciesMatter (Transports Lifts intertwine_add intertwine_sum)
 
 variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {Λ : Type*} [AddCommGroup Λ]
   (χ : Multiplicative Λ →* G →* 𝕜ˣ) (u : Λ) {c : G →* 𝕜ˣ} (hc : χ (Multiplicative.ofAdd u) = c)

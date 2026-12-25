@@ -50,6 +50,13 @@ namespace ManyBody
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] (b : Module.Basis κ ℂ M)
 
+/-- The coordinate of a square-summable function is its inner product with the basis vector. -/
+theorem inner_toL2_basis (k : κ) (ψ : ℓ²(κ, ℂ)) : ⟪toL2 b (b k), ψ⟫_ℂ = ψ k := by
+  classical
+  rw [lp.inner_eq_tsum, tsum_eq_single k fun j hj ↦ ?_]
+  · simp
+  · simp [Finsupp.single_eq_of_ne hj]
+
 /-! ### Bounded operators -/
 
 /-- The operator `A` on the space with basis `b` has norm at most `C` in the `ℓ²` norm of the

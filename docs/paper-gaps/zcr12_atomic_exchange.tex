@@ -1,0 +1,111 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Electric Energy in the Exchange Hamiltonian of Spin-One Atoms}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Zohar, Cirac and Reznik~\cite{Zohar2012SpinGauge}, file \texttt{U1.tex}, lines
+121--178, place one bosonic atom of spin one on every link of the square lattice.
+The atoms tunnel between links that share a vertex, with rates $t_\pm$ and $t_0$
+of the components $\pm1$ and $0$; the rate $t_0$ is nonzero for the links at the
+corners of plaquettes only. Two atoms on a link have the interaction energy
+$U_0+U_2$ or $U_0-2U_2$ for total spin two or zero. For
+\begin{align}
+    t_\pm & =\tfrac14\sqrt{\frac{U_0(24\lambda-5\epsilon)(\epsilon+24\lambda)}{6\epsilon}},
+          & t_0 & =\Omega\sqrt{\frac{3U_0(24\lambda-5\epsilon)}{2\epsilon(\epsilon+24\lambda)}},
+          & U_2 & =\Bigl(\tfrac14-\frac{6\lambda}{\epsilon}\Bigr)U_0,
+    \label{eq:zcr12_at_rates}
+\end{align}
+local energies with $\delta=-12\lambda-\epsilon$, and the hierarchy
+$\lambda^2/U_0,\ \Omega^2/U_0\ll\epsilon\ll\Omega\ll\lambda$, $t_0\ll t_\pm$, the
+effective Hamiltonian is printed, up to a constant, as
+\begin{align}
+    \lambda\sum_v(G_v-q_v)^2+\mu\sum_eL_{z,e}^2
+    +\Omega\sum_{\mathrm{diag}}\bigl(L_xL_x'+L_yL_y'\bigr)+O(\epsilon).
+    \label{eq:zcr12_at_printed}
+\end{align}
+
+\section{Corrected statement}
+
+Let the lattice have no loops and no parallel links, plaquettes determined by
+opposite corners, four links at every vertex and two plaquettes at every link; the
+torus with sides at least three is an example.\footnote{Formal declaration:
+\leanid{LGT.PenaltyLinks.isSquareLattice_squareTorus} in
+\path{LGTLean/Reduction/GaussPenaltyCorners.lean}.} For all rates, the effective
+Hamiltonian of second order in the tunneling is computed on the states with one
+atom on every site.\footnote{Formal declarations:
+\leanid{LGT.SpinOneBoson.interaction_virtual} and
+\leanid{LGT.SpinOneBoson.secondOrder_eq} in
+\path{LGTLean/Realization/SpinOneExchange.lean}.} For the rates
+(\ref{eq:zcr12_at_rates}) and $0<5\epsilon<24\lambda$, together with the local
+energies, it is
+\begin{align}
+    \lambda\sum_v(G_v-q_v)^2+\Bigl(\mu-\frac{\Omega^2}{\lambda}\Bigr)\sum_eL_{z,e}^2
+    +\Omega\sum_{\mathrm{diag}}\bigl(L_xL_x'+L_yL_y'\bigr)+\mathrm{const}+R .
+    \label{eq:zcr12_at_corrected}
+\end{align}
+The operator $R$ is explicit, and $\|R\|\le486\,|E|\,\epsilon$ for
+$\epsilon\le\lambda$, $|\Omega|\le\lambda$ and $|E|$ links.\footnote{Formal
+declarations: \leanid{LGT.PenaltySpin.atoms_firstEffective},
+\leanid{LGT.PenaltySpin.norm_atomError_le} and
+\leanid{LGT.PenaltySpin.norm_atoms_squareTorus_le} in
+\path{LGTLean/Examples/PenaltySpinAtomsLattice.lean}, from
+\leanid{LGT.SpinOneBoson.halfPair_eq} and
+\leanid{LGT.SpinOneBoson.norm_remainder_sub_le} in
+\path{LGTLean/Realization/SpinOneExchangeRates.lean}.}
+
+\section{The printed remainder}
+
+The term $-(\Omega^2/\lambda)\sum L_z^2$ comes from the products $t_0^2$. The
+hierarchy does not make it $O(\epsilon)$. For $\lambda=1$, $\Omega=s$,
+$\epsilon=s^3$, $U_0=s^{-4}$ all small ratios are at most $s$, and for every
+constant $C$ and all small $s$ no shift of the energy brings the effective
+Hamiltonian within $C\epsilon$ of (\ref{eq:zcr12_at_printed}) without the
+remainder.\footnote{Formal declarations:
+\leanid{LGT.PenaltySpin.scaling_hierarchy} and
+\leanid{LGT.PenaltySpin.printed_remainder_unbounded} in
+\path{LGTLean/Examples/PenaltySpinAtomsLattice.lean}.} The term is of the order
+$\Omega^2/\lambda$ of the plaquette term of the second step, so that $\mu$ has to be
+replaced by $\mu-\Omega^2/\lambda$ when the two are compared.
+
+\section{What is not affected}
+
+The rates, the energies $\delta$ and $U_2$, the penalty with the coefficient
+$\lambda$ and the exchange with the coefficient $\Omega$ are as printed.
+
+\section{Scope}
+
+The statement is about the operator of second order. An error bound for the
+spectrum of the atomic Hamiltonian is not proved. The states with one atom on every
+link are not the ground states of the interaction, since $U_0+U_2<0$ for the
+printed parameters.\footnote{Formal declaration:
+\leanid{LGT.SpinOneBoson.quintetEnergy_neg} in
+\path{LGTLean/Realization/SpinOneExchangeRates.lean}.}
+
+\section{Verdict}
+
+The structure of the effective Hamiltonian is correct. The electric energy has the
+coefficient $\mu-\Omega^2/\lambda$ instead of $\mu$; with it the remainder is
+$O(\epsilon)$.
+
+\begin{thebibliography}{1}
+\bibitem{Zohar2012SpinGauge}
+E. Zohar, J. I. Cirac and B. Reznik,
+\emph{Simulating Compact Quantum Electrodynamics with ultracold atoms: Probing
+confinement and nonperturbative effects},
+arXiv:1204.6574.
+\end{thebibliography}
+
+\end{document}

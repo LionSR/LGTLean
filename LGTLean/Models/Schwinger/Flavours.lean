@@ -53,6 +53,7 @@ namespace LGT
 namespace Schwinger
 
 open AbelianFlux FermionFock
+open SpeciesMatter (Transports IsCharge)
 
 variable {G : Type*} [Group G] {Φ : Type*} [Fintype Φ] [LinearOrder Φ]
 

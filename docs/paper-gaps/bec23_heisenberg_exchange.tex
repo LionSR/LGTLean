@@ -1,0 +1,96 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Exchange Terms of the Electric Energy at Half Filling}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bender, Emonts and Cirac~\cite{Bender2023Variational}, file \texttt{main.tex},
+express the electric energy in a reference state $|\Psi_0\rangle$ of two flavours
+with one fermion on every site by spin correlations. For a Hermitian matrix $f$
+with blocks $f_{11}$, $f_{12}$, $f_{12}^\dagger$, $f_{22}$ they print (lines
+889--901)
+\begin{align}
+    \langle(\psi^\dagger f\psi)^2\rangle
+    =\sum_{x,y}\bigl(D_{xy}+E_{xy}\bigr),
+    \label{eq:bec23_he_printed}
+\end{align}
+where, with $s_x=\langle S^z_x\rangle$, $s_{xy}=\langle S^z_xS^z_y\rangle$ and
+$p_{xy}=\langle S^+_xS^-_y\rangle$, the terms with entries of $f$ on single sites
+are
+\begin{align}
+    D_{xy}={}&\tfrac14\bigl(f_{11,xx}f_{11,yy}+f_{22,xx}f_{22,yy}
+      +2f_{11,xx}f_{22,yy}\bigr)\notag\\
+    &+s_x\bigl(f_{11,xx}f_{11,yy}-f_{22,xx}f_{22,yy}
+      +f_{11,xx}f_{22,yy}-f_{22,xx}f_{11,yy}\bigr)\notag\\
+    &+s_{xy}\bigl(f_{11,xx}f_{11,yy}+f_{22,xx}f_{22,yy}
+      -2f_{11,xx}f_{22,yy}\bigr)+2p_{xy}f_{12,xx}\overline{f_{12,yy}},
+\end{align}
+and the exchange terms are
+\begin{align}
+    E_{xy}={}&\tfrac14\bigl(|f_{11,xy}|^2+|f_{22,xy}|^2+2|f_{12,xy}|^2\bigr)\notag\\
+    &+s_{xy}\bigl(2|f_{12,xy}|^2-|f_{11,xy}|^2-|f_{22,xy}|^2\bigr)
+      -2p_{xy}f_{11,xy}f_{22,yx}.
+\end{align}
+
+\section{Corrected statement}
+
+Let $|\Psi_0\rangle\ne0$ have one fermion on every site and a definite total
+$S^z$. For every matrix $f$,
+\begin{align}
+    \langle(\psi^\dagger f\psi)^2\rangle
+    =\sum_{x,y}D_{xy}+\sum_{x\ne y}E_{xy}-2\sum_xs_x|f_{12,xx}|^2,
+    \label{eq:bec23_he_corrected}
+\end{align}
+where for a matrix that is not Hermitian $\overline{f_{12,yx}}$ is replaced by
+the entry $f_{21,xy}$. The state has expectation values only for the pairs of
+hopping terms $x\to x$, $y\to y$ and $x\to y$, $y\to x$, as in lines 885--886.
+These two cases coincide at $x=y$, which is to be counted once. The last term
+of~(\ref{eq:bec23_he_corrected}) arises because $f_{12}^\dagger$ stands to the
+left of $f_{12}$ in one of the two products, and
+$S^-_xS^+_x=S^+_xS^-_x-2S^z_x$.\footnote{Formal declarations, in
+\path{LGTLean/Realization/FermionExchange.lean}:
+\path{LGT.FermionFock.expect_oneBody_mul_oneBody},
+\path{LGT.FermionFock.expect_oneBody_mul_self_spin},
+\path{LGT.FermionFock.printed_sub_expect},
+\path{LGT.FermionFock.printed_sub_expect_one} and
+\path{LGT.FermionFock.exists_printed_ne}.}
+
+For $f=1$ the operator $\psi^\dagger f\psi$ is the number of fermions. The right
+side of~(\ref{eq:bec23_he_printed}) is then too small by twice the number of
+fermions of the first flavour, so that~(\ref{eq:bec23_he_printed}) fails on every
+nonempty lattice.
+
+\section{Consequences}
+
+The formula belongs to a proposed combination of the ansatz with another method
+for the reference state. The source evaluates its own ansatz with a Gaussian
+reference state and a different formula, lines 455--462.
+
+\section{Verdict}
+
+The exchange terms are to be summed over $x\ne y$. The term
+$-2\sum_xs_x|f_{12,xx}|^2$ is to be added; it is absent if
+$\langle S^z_x\rangle=0$ on every site, as in the ground state of the Heisenberg
+model on a finite lattice when that state is a singlet.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2023Variational}
+J. Bender, P. Emonts and J. I. Cirac,
+\emph{A variational Monte Carlo algorithm for lattice gauge theories with
+continuous gauge groups: a study of (2+1)-dimensional compact QED with dynamical
+fermions at finite density}, arXiv:2304.05916v1.
+\end{thebibliography}
+
+\end{document}

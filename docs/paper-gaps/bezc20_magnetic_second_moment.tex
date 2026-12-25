@@ -6,9 +6,9 @@
 
 \input{command}
 
-\title{The Missing Term in the Magnetic Second Moment}
+\title{The Second Moment in the Gradient of the Magnetic Energy}
 \author{}
-\date{2026-12-25}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -16,69 +16,56 @@
 
 \section{Source}
 
-On an $L\times L$ torus the source~\cite{Bender2020Real}, file \texttt{main.tex},
-uses the Fourier components
-$N_{\mathbf k}=\frac1L\sum_{\mathbf p}e^{i\mathbf p\mathbf k}N_{\mathbf p}$
-(line 194), widths $\gamma_{\mathbf k}=\gamma_{-\mathbf k}>0$ and a real
-configuration $\epsilon_{\mathbf p}$. Write
+The gradient of the magnetic energy in Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file
+\texttt{main.tex}, contains the average of $(-1)^{N_p}|N_k|^2\cosh(\pi\sum_{k'}\operatorname{Re}
+(N_{k'}b^p_{k'}))$ over the integer vectors $N$ of sum zero. Let
+$A_k=M_k-\epsilon_k-\tfrac12^p_k$ with an integer vector $M$ modulo the constant ones,
+$\vartheta=\pi\sum_k\gamma_k^{-1}\operatorname{Re}(A_kb^p_k)$, and let $\langle\cdot\rangle'_p$ be
+the sum over $M$ with the weight $e^{-\pi\sum_k(|A_k|^2-\frac14|b^p_k|^2)/\gamma_k}$, divided by
+$\sum_Me^{-\pi\sum_k|M_k-\epsilon_k|^2/\gamma_k}$. Lines 888--891 print
 \begin{align}
-  \langle O\rangle&=\frac{\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
-    O\,e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
-    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}}
-   {\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
-    e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
-    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}},\\
-  S(O)&=\sum_{N\in\mathbb Z^{L^2}/\mathbb Z(1,\dots,1)}O\,
-    e^{-\pi\sum_{\mathbf k\neq0}\gamma_{\mathbf k}^{-1}
-      |N_{\mathbf k}-\epsilon_{\mathbf k}|^2}.
-\end{align}
-The formula in lines 888--892 for
-$\langle(-1)^{N_{\mathbf p}}|N_{\mathbf k}|^2\cosh(\cdots)\rangle$ has, in the
-form for small widths, two terms, both with the prefactor
-$-\gamma_{\mathbf k}^{-2}$. For $\gamma^I_{\mathbf k}=0$ the factor $\cosh$ is one,
-the first of them vanishes, and the print reads
-\begin{align}
-  \langle(-1)^{N_{\mathbf p}}|N_{\mathbf k}|^2\rangle
-  =-\frac{1}{\gamma_{\mathbf k}^2S(1)}\sum_N
-    e^{-\pi\sum_{\mathbf k'\neq0}\gamma_{\mathbf k'}^{-1}
-      |N_{\mathbf k'}-\epsilon_{\mathbf k'}-\frac12{}^{\mathbf p}_{\mathbf k'}|^2}
-    \bigl|N_{\mathbf k}-\epsilon_{\mathbf k}
-      -\tfrac12{}^{\mathbf p}_{\mathbf k}\bigr|^2 .
-  \label{eq:printed}
+    \bigl\langle(-1)^{N_p}|N_k|^2\cosh(\dots)\bigr\rangle
+    =-\frac1{\gamma_k^2}\Bigl\langle\sin\vartheta\,\operatorname{Re}(A_kb^p_k)
+    +\cos\vartheta\,\bigl(|A_k|^2-\tfrac14|b^p_k|^2\bigr)\Bigr\rangle'_p .
+    \label{eq:bezc20_mm_printed}
 \end{align}
 
 \section{Corrected statement}
 
-The term
+For every set of plaquettes in place of $p$, all $\gamma^R_k=\gamma^R_{-k}>0$, all even $\gamma^I$,
+all real $\epsilon$ and all $k\neq0$, the right side of (\ref{eq:bezc20_mm_printed}) has the
+additional term
 \begin{align}
-  +\frac{1}{2\pi\gamma_{\mathbf k}}\langle(-1)^{N_{\mathbf p}}\rangle
-  \label{eq:missing}
+    \frac1{2\pi\gamma_k}\bigl\langle(-1)^{N_p}\cosh(\dots)\bigr\rangle .
+    \label{eq:bezc20_mm_term}
 \end{align}
-is missing on the right of~(\ref{eq:printed}). It is the term
-$\frac{1}{2\pi\gamma_{\mathbf k}}$ of the average without
-$(-1)^{N_{\mathbf p}}$
-(\path{docs/paper-gaps/bezc20_poisson_summation_electric.tex}). With it the
-formula holds for every $L$, all widths, every $\epsilon$, every $\mathbf p$ and
-every $\mathbf k\neq0$, if $\frac12{}^{\mathbf p}_{\mathbf k}$ has the phase of
-\path{docs/paper-gaps/bezc20_half_shift_phase.tex}.
+Here $\tfrac12^p_k$ has the corrected phase of the note
+\path{docs/paper-gaps/bezc20_half_shift_phase.tex}. The printed form is therefore equivalent to the
+vanishing of the average in (\ref{eq:bezc20_mm_term}). For $\gamma^I=0$ this average is a quotient
+of two sums of positive terms, so that (\ref{eq:bezc20_mm_printed}) is false for all
+$\gamma^R$, $\epsilon$, $k$ and every set of plaquettes, in particular for the plaquette at the
+origin, where the two phases of $\tfrac12^p_k$ agree.\footnote{Formal declarations, in
+\path{LGTLean/Examples/CompactQEDMagnetic.lean}:
+\leanid{LGT.CompactQED.electricMean_signCosh_mul_norm_mode_sq},
+\leanid{LGT.CompactQED.electricMean_signCosh_mul_eq_printed_iff},
+\leanid{LGT.CompactQED.electricMean_sign},
+\leanid{LGT.CompactQED.electricMean_sign_mul_ne_printed} and
+\leanid{LGT.CompactQED.printedHalfMode_zero}.}
 
-At $\mathbf p=0$ that phase does not matter. By the summation formula
-$\langle(-1)^{N_{\mathbf p}}\rangle$ is a quotient of two sums of positive terms,
-so that~(\ref{eq:missing}) is positive, and~(\ref{eq:printed}) is wrong at
-$\mathbf p=0$ for every $L$, all widths, every $\epsilon$ and every
-$\mathbf k\neq0$.
+\section{Consequences}
 
-\section{What is formalized}
+The term (\ref{eq:bezc20_mm_term}) is the counterpart of $1/(2\pi\gamma_k)$ in the second moment
+$\langle|N_k|^2\rangle$; see \path{docs/paper-gaps/bezc20_poisson_summation_electric.tex}. The
+signs of the two printed terms are correct.
 
-The corrected formula and the refutation for $\gamma^I_{\mathbf k}=0$. For
-$\gamma^I_{\mathbf k}\neq0$ the same derivation gives the missing term with the
-factor $\cosh$ in the average. This is not formalized.
+For $\gamma^I=0$ a second derivation is \leanid{LGT.PeriodicGaussian.magnetic_moment_eq} and
+\leanid{LGT.PeriodicGaussian.magnetic_moment_ne_printed} in
+\path{LGTLean/Examples/PeriodicGaussianSums.lean}.
 
-\section{Lean declarations}
+\section{Verdict}
 
-In \path{LGTLean/Examples/PeriodicGaussianSums.lean}:
-\path{LGT.PeriodicGaussian.magnetic_moment_eq},
-\path{LGT.PeriodicGaussian.magnetic_moment_ne_printed}.
+The term (\ref{eq:bezc20_mm_term}) is to be added to (\ref{eq:bezc20_mm_printed}). The corrected
+statement is formalized, and the printed one is refuted for all real parameters.
 
 \begin{thebibliography}{1}
 \bibitem{Bender2020Real}

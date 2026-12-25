@@ -56,16 +56,6 @@ theorem norm_flow_sub_flow_le_of_norm_le {G G' : A} (hG : IsSelfAdjoint G)
     _ = 2 * ‖G - G'‖ * ‖O‖ := by ring
     _ ≤ _ := by gcongr
 
-theorem flow_add_time (N : A) (s t : ℝ) (X : A) : flow N (s + t) X = flow N s (flow N t X) := by
-  let _ : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
-  have h : ∀ a b : ℝ, NormedSpace.exp ((a + b) • (Complex.I • N)) =
-      NormedSpace.exp (a • (Complex.I • N)) * NormedSpace.exp (b • (Complex.I • N)) := fun a b ↦ by
-    rw [add_smul, NormedSpace.exp_add_of_commute]
-    exact ((Commute.refl _).smul_left _).smul_right _
-  simp only [flow]
-  rw [h s t, neg_add_rev, h (-t) (-s)]
-  simp only [mul_assoc]
-
 /-- **Two evolutions that agree with a third one in every step.** Let `S j` be sets of observables
 and `N j` generators such that the evolution of the step `j` under `N j` maps `S j` into `S (j + 1)`
 and differs on `S j` from the evolutions under `G` and `G'` by at most `ε ‖O‖`. Then the evolutions

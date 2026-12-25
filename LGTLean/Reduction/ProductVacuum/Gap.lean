@@ -327,23 +327,23 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
         exact h.sum_blockNorm_near_le f
     _ = _ := by ring
 
-/-- **The dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a weak
-perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace of central functions that is
-preserved by the cluster equation. There is `T` in `L` such that `e^T` dresses the
-vacuum of `H`, with `δ = Δ - 2 e v d`. -/
-theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
-    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
-    ∃ T ∈ L, ∃ E₀, IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
-      (Δ - 2 * Real.exp 1 * v * d) T E₀ := by
+/-- **A solution of the cluster equation dresses the vacuum**: a central function `T` without vacuum
+component, with `siteNorm T ≤ 1 / (2 k)` and `ε T = -e^{-T} (Σ_p V_p) e^T |o⟩` away from the
+vacuum. -/
+theorem isDressing_of_cluster (h : IsWeakPerturbationIn σ p ε S A Δ v k d) {T : Config X → ℂ}
+    (hTc : σ.IsCentralFun T) (hT0 : T o = 0) (hT : ∀ e, siteNorm o p T e ≤ 1 / (2 * k))
+    (heq : ∀ x ≠ o, (energy ε x : ℂ) * T x =
+      -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x)) :
+    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (Δ - 2 * Real.exp 1 * v * d) T
+      (conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) o) := by
   classical
-  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hLc hL
   set C := creation σ T with hC
   set E₀ := conjExp C (ofMatrix (∑ i, A i)) (ket o) o with hE₀
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i with hH
   have hHop : ofMatrix H = diag (fun x ↦ (energy ε x : ℂ)) + ofMatrix (∑ i, A i) := by
     rw [hH, ofMatrix_add, ofMatrix_diagonal]
-  have hK := h.blockNorm_conjExp_sub_le (hLc T hTL) hT heq
+  have hK := h.blockNorm_conjExp_sub_le hTc hT heq
   rw [← hHop] at hK
   set K := conjExp C (ofMatrix H) with hKdef
   have hKvac : K (ket o) = E₀ • ket o := by
@@ -478,7 +478,7 @@ theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
     have h3 := hund lam φ hHφ
     rw [← hf, h1, map_smul, hKvac, smul_comm, ← h1] at h3
     exact hne (smul_left_injective ℂ h2 h3).symm
-  refine ⟨T, hTL, E₀, hcoef, ?_, fun φ hφ ↦ ?_, hgap⟩
+  refine ⟨hcoef, ?_, fun φ hφ ↦ ?_, hgap⟩
   · have h1 : ofMatrix H (NormedSpace.exp C (ket o)) = E₀ • NormedSpace.exp C (ket o) := by
       rw [← mul_apply_eq_comp, ← hKe, mul_apply_eq_comp, hKvac, map_smul]
     funext x
@@ -490,6 +490,18 @@ theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
       rw [← hcoef, hredress]
     rw [h1, h3, map_smul] at h2
     exact (congrArg WithLp.ofLp h2).symm
+
+/-- **The dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a weak
+perturbation, `2 e v d (k + 1) ≤ Δ`, and let `L` be a subspace of central functions that is
+preserved by the cluster equation. There is `T` in `L` such that `e^T` dresses the
+vacuum of `H`, with `δ = Δ - 2 e v d`. -/
+theorem exists_isDressing (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (L : Submodule ℂ (Config X → ℂ)) (hLc : ∀ T ∈ L, σ.IsCentralFun T)
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) :
+    ∃ T ∈ L, ∃ E₀, IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
+      (Δ - 2 * Real.exp 1 * v * d) T E₀ := by
+  obtain ⟨T, hTL, hT0, hT, heq⟩ := h.exists_cluster_solution_mem L hLc hL
+  exact ⟨T, hTL, _, h.isDressing_of_cluster (hLc T hTL) hT0 hT heq⟩
 
 /-- **The dressed vacuum of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be a
 weak perturbation, `2 e v d (k + 1) ≤ Δ`, with terms that are local for an exchange factor `σ`, and

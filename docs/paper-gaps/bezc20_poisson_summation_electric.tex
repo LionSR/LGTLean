@@ -6,9 +6,9 @@
 
 \input{command}
 
-\title{The Lattice Laplacian in the Low-Width Form of the Electric Energy}
+\title{The Second Moment of the Integer Vectors after Poisson Summation}
 \author{}
-\date{2026-12-25}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -16,62 +16,64 @@
 
 \section{Source}
 
-On an $L\times L$ torus the source~\cite{Bender2020Real}, file \texttt{main.tex},
-uses the Fourier components
-$N_{\mathbf k}=\frac1L\sum_{\mathbf p}e^{i\mathbf p\mathbf k}N_{\mathbf p}$
-(line 194), widths $\gamma_{\mathbf k}=\gamma_{-\mathbf k}>0$ and a real
-configuration $\epsilon_{\mathbf p}$. Write
+Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real}, file \texttt{main.tex},
+express the electric energy of a periodic Gaussian state on the $L\times L$ torus
+by the average
 \begin{align}
-  \langle O\rangle&=\frac{\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
-    O\,e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
-    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}}
-   {\sum_{\sum_{\mathbf p}N_{\mathbf p}=0}
-    e^{2\pi i\sum_{\mathbf p}\epsilon_{\mathbf p}N_{\mathbf p}}
-    e^{-\pi\sum_{\mathbf k}\gamma_{\mathbf k}|N_{\mathbf k}|^2}},\\
-  S(O)&=\sum_{N\in\mathbb Z^{L^2}/\mathbb Z(1,\dots,1)}O\,
-    e^{-\pi\sum_{\mathbf k\neq0}\gamma_{\mathbf k}^{-1}
-      |N_{\mathbf k}-\epsilon_{\mathbf k}|^2}.
+    \langle f\rangle=
+    \frac{\sum_Ne^{2\pi i\sum_p\epsilon_pN_p}e^{-\pi\sum_k|N_k|^2\gamma_k}f(N)}
+    {\sum_Ne^{2\pi i\sum_p\epsilon_pN_p}e^{-\pi\sum_k|N_k|^2\gamma_k}}
+    \label{eq:bezc20_ps_mean}
 \end{align}
-The label \texttt{elinfinitesum}, lines 306--312, gives for the first average
+over the integer vectors $N$ on the plaquettes with $\sum_pN_p=0$, where
+$N_k=L^{-1}\sum_pe^{ip\cdot k}N_p$. Let $\langle\cdot\rangle'$ be the average over the integer
+vectors $M$ modulo the constant ones with the weight
+$e^{-\pi\sum_k|M_k-\epsilon_k|^2/\gamma_k}$, and
+$D(k)=4-2\cos(2\pi k_1/L)-2\cos(2\pi k_2/L)$. Equation \texttt{elinfinitesum} (lines
+306--312) prints
 \begin{align}
-  \langle|N_{\mathbf k}|^2\rangle
-  =\frac{1}{2\pi\gamma_{\mathbf k}}
-    \Bigl(4-2\cos\frac{2\pi k_1}{L}-2\cos\frac{2\pi k_2}{L}\Bigr)
-   -\frac{1}{\gamma_{\mathbf k}^2}
-    \frac{S(|N_{\mathbf k}-\epsilon_{\mathbf k}|^2)}{S(1)} .
-  \label{eq:printed}
+    \langle|N_k|^2\rangle=\frac{D(k)}{2\pi\gamma_k}
+    -\frac1{\gamma_k^2}\bigl\langle|M_k-\epsilon_k|^2\bigr\rangle' .
+    \label{eq:bezc20_ps_printed}
 \end{align}
 
 \section{Corrected statement}
 
-For every $L$, all widths, every $\epsilon$ and every $\mathbf k\neq0$,
+For all $\gamma_k=\gamma_{-k}>0$, all real $\epsilon$ and all $k\neq0$,
 \begin{align}
-  \langle|N_{\mathbf k}|^2\rangle
-  =\frac{1}{2\pi\gamma_{\mathbf k}}
-   -\frac{1}{\gamma_{\mathbf k}^2}
-    \frac{S(|N_{\mathbf k}-\epsilon_{\mathbf k}|^2)}{S(1)} .
-  \label{eq:corrected}
+    \langle|N_k|^2\rangle=\frac1{2\pi\gamma_k}
+    -\frac1{\gamma_k^2}\bigl\langle|M_k-\epsilon_k|^2\bigr\rangle' .
+    \label{eq:bezc20_ps_corrected}
 \end{align}
-This is the second derivative in the shift of the Poisson summation formula
-between the configurations of sum zero and the configurations modulo
-constants. The left side contains no lattice Laplacian. That factor belongs to
-the electric energy (line 301), where it already stands in front of the
-average.
+This is Poisson summation on the lattice of integer vectors of sum zero, whose dual is the lattice
+of the integer vectors modulo the constant ones, applied to a Gaussian times a quadratic
+polynomial. No Laplacian enters. The printed (\ref{eq:bezc20_ps_printed}) at the momentum $k$ is
+therefore equivalent to $D(k)=1$. For every $L\ge2$, every $\gamma$ and every $\epsilon$ it fails at
+one of the momenta $(1,0)$ and $(1,1)$, since $D(1,1)=2D(1,0)\neq0$.\footnote{Formal declarations:
+in \path{LGTLean/Examples/ConstrainedTheta.lean}, the Poisson summation
+\leanid{LGT.ConstrainedTheta.exists_tsum_high_eq} and its moments
+\leanid{LGT.ConstrainedTheta.exists_moments}; in
+\path{LGTLean/Examples/CompactQEDGaussian.lean},
+\leanid{LGT.CompactQED.electricMean_norm_mode_sq},
+\leanid{LGT.CompactQED.electricMean_eq_printed_iff} and
+\leanid{LGT.CompactQED.exists_electricMean_ne_printed}.}
 
-Comparing the two formulas, (\ref{eq:printed}) holds at $\mathbf k\neq0$
-exactly if $4-2\cos\frac{2\pi k_1}{L}-2\cos\frac{2\pi k_2}{L}=1$. For $L\ge2$ it
-therefore fails at $\mathbf k=(1,0)$ or at $\mathbf k=(1,1)$, where the factor is
-twice as large, whatever the widths and $\epsilon$ are.
+\section{Consequences}
 
-\section{Lean declarations}
+The factor $D(k)$ belongs to the electric energy (lines 298--303), where it stands outside the
+average. The formula matters where the sums are evaluated at small $\gamma_k$, for which the source
+uses the second form.
 
-In \path{LGTLean/Examples/PeriodicGaussianSums.lean}:
-\path{LGT.PeriodicGaussian.electric_eq},
-\path{LGT.PeriodicGaussian.electric_ne_printed},
-\path{LGT.PeriodicGaussian.exists_symbol_ne_one}. The summation formula for a
-symmetric matrix on an arbitrary finite set is
-\path{ManyBody.GaussianSum.IsDualPair.exists_tsum_eq} in
+A second derivation is \leanid{LGT.PeriodicGaussian.electric_eq} and
+\leanid{LGT.PeriodicGaussian.electric_ne_printed} in
+\path{LGTLean/Examples/PeriodicGaussianSums.lean}, with the summation formula for a symmetric matrix
+on an arbitrary finite set, \leanid{ManyBody.GaussianSum.IsDualPair.exists_tsum_eq} in
 \path{LGTLean/Net/ZeroSumLattice.lean}.
+
+\section{Verdict}
+
+The factor $D(k)$ in (\ref{eq:bezc20_ps_printed}) is to be omitted. The corrected statement is
+formalized and the printed one is refuted on every torus with $L\ge2$.
 
 \begin{thebibliography}{1}
 \bibitem{Bender2020Real}

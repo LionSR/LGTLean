@@ -96,6 +96,19 @@ representative functions of $SU(N)$, without truncation.
   hypercubic lattices for $c\,g^4\ge160\,e\,N(d-1)$, with
   $\delta=\frac{g^2}{2}c-\frac{16\,e\,N(d-1)}{g^2}$ and the upper bound
   $E_0+\frac{g^2}{2}CR$.
+\item With $\operatorname{tr}(T_aT_b)=\frac12\delta_{ab}$ in the defining representation,
+  the least nonzero eigenvalue of $\mathbf{E}^2$ on one link is $\frac{N-1}{4}$ for
+  $SO(N)$, $N\ge2$, and $\frac{2N+1}{4}$ for $Sp(N)=U(2N)\cap Sp(2N,\mathbb{C})$,
+  $N\ge1$, attained by the matrix entries
+  (\leanid{LGT.RepFunctions.isLeast_casimir_eigenvalue_specialOrthogonal},
+  \leanid{LGT.RepFunctions.isLeast_casimir_eigenvalue_compactSymplectic}). With this
+  $c=C$, and with $2N$ in place of $N$ for $Sp(N)$, all statements of item~5 hold under
+  the condition and with the $\delta$ of item~8 for $Sp(N)$ and for $SO(N)$ with $N$ even. For $N$ odd the ones without charges hold; no
+  element of $SO(N)$ but the identity is represented by a number, and no lower bound
+  on $E(x,y)$ is proved
+  (\leanid{LGT.YangMills.hasMassGap_specialOrthogonal},
+  \leanid{LGT.YangMills.hasLinearPotential_specialOrthogonal},
+  \leanid{LGT.YangMills.strongCoupling_compactSymplectic}).
 \end{enumerate}
 
 \section{Deviation}
@@ -128,8 +141,8 @@ representative functions of $SU(N)$, without truncation.
   gauge transformations
   (\leanid{LGT.YangMills.topologicalClosure_map_physical_eq_physicalStateL2}).
   So for $SU(N)$ and $U(N)$ the statements hold on that space.
-\item For compact connected groups other than $SU(N)$ and $U(N)$ the gap $c>0$ of
-  one link exists, but the proof gives no value.
+\item For compact connected groups other than $SU(N)$, $U(N)$, $SO(N)$ and $Sp(N)$ in their
+  defining representations the gap $c>0$ of one link exists, but the proof gives no value.
 \end{enumerate}
 
 \section{Proof of the lower bounds}

@@ -108,6 +108,15 @@ theorem conjExp_creation_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E
   by_contra h
   exact hx (ite_eq_left ⟨e, he, h⟩)
 
+/-- The trivial exchange factor: only the part of `T` near the support of `A` contributes to
+`e^{-T} A e^T`. -/
+theorem conjExp_creation_trivial_eq {A : Matrix (Config X) (Config X) ℂ} {s : Finset E}
+    (hA : A ∈ supportedOperators X s) (T : Config X → ℂ) :
+    conjExp (creation (.trivial o) T) (ofMatrix A) =
+      conjExp (creation (.trivial o) (near o s T)) (ofMatrix A) :=
+  conjExp_creation_eq (isLocal_of_mem_supportedOperators hA)
+    (ExchangeFactor.isCentralFun_trivial T)
+
 section Norm
 
 variable (o) (p : ℝ≥0∞) [Fact (1 ≤ p)]

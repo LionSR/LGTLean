@@ -32,6 +32,7 @@ in the Abelian Gauss law) and lines 871–884 (the `ℤ_N` Gauss law).
 * `LGT.Lattice.divergence_add`, `LGT.Lattice.divergence_sub` — the divergence is additive.
 * `LGT.Lattice.divergence_sum`, `LGT.Lattice.divergence_zsmul` — the divergence is linear.
 * `LGT.Lattice.divergence_zsmul_right` — the divergence of `e ↦ k e • a` is `div k • a`.
+* `LGT.Lattice.divergence_single` — the divergence of a flux on one link.
 * `LGT.Lattice.Path.divergence_flow` — the divergence of the flow of a path is one at its start
   and minus one at its end.
 * `LGT.Lattice.sum_zsmul_divergence` — summation by parts: `Σ_v φ v • div_v l` is the sum of
@@ -99,6 +100,14 @@ theorem divergence_zsmul (n : ℤ) (l : E → X) (v : V) :
 theorem divergence_zsmul_right (k : E → ℤ) (a : X) (v : V) :
     Λ.divergence (fun e ↦ k e • a) v = Λ.divergence k v • a := by
   simp only [divergence, sub_smul, Finset.sum_smul, ite_smul, zero_smul]
+
+/-- The divergence of a flux `a` on one link: `a` at its source, minus `a` at its target. -/
+theorem divergence_single [DecidableEq E] (e : E) (a : X) (v : V) :
+    Λ.divergence (Pi.single e a) v =
+      (if Λ.src e = v then a else 0) - if Λ.dst e = v then a else 0 := by
+  rw [divergence, Finset.sum_eq_single e (fun b _ hb ↦ by rw [Pi.single_eq_of_ne hb, ite_self])
+    (by simp), Finset.sum_eq_single e (fun b _ hb ↦ by rw [Pi.single_eq_of_ne hb, ite_self])
+    (by simp), Pi.single_eq_same]
 
 /-- The divergence of the flow of a path: one at its start, minus one at its end. -/
 theorem Path.divergence_flow [DecidableEq E] {x y : V} (p : Λ.Path x y) (v : V) :

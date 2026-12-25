@@ -30,6 +30,10 @@ a function of `p` and also of `q`, and suppose that the joint weight of `p = x` 
 hypothesis of the gap criterion for two regions,
 `forall_hasEigenvalue_of_two_ground_projection_bounds` of QICLean.
 
+Without a small parameter there is Doeblin's bound: if the joint weight relative to the weight of
+the common value of `r` is at least `m` times the product of its marginals, the norm is at most
+`1 - m` (`norm_condProj_mul_condProj_sub_le_of_minorization`).
+
 This file mentions no gauge theory and belongs in QICLean.
 
 ## Main statements
@@ -178,6 +182,101 @@ theorem norm_sum_mul_le {s : Finset X} {t : Finset Y} {a : X → ℝ} {b : Y →
   rw [div_mul_eq_mul_div, le_div_iff₀ h1ε]
   nlinarith [mul_le_mul_of_nonneg_left hSS (by positivity : 0 ≤ ε * (1 + ε))]
 
+/-- **A minorized joint weight** (Doeblin). If `J ≥ 0` satisfies `m J₁(x) J₂(y) ≤ J(x, y) J₀` with
+its marginals `J₁`, `J₂` and its sum `J₀`, then a function `g` of `x` of average zero and any
+function `f` of `y` have correlation at most `1 - m`. -/
+theorem norm_sum_mul_le_of_minorization {s : Finset X} {t : Finset Y} {J : X → Y → ℝ} {m : ℝ}
+    (hJ : ∀ x ∈ s, ∀ y ∈ t, 0 ≤ J x y)
+    (h : ∀ x ∈ s, ∀ y ∈ t, m * ((∑ y ∈ t, J x y) * ∑ x ∈ s, J x y) ≤
+      J x y * ∑ x ∈ s, ∑ y ∈ t, J x y) {g : X → ℂ} {f : Y → ℂ}
+    (hg : ∑ x ∈ s, ∑ y ∈ t, (J x y : ℂ) * g x = 0) :
+    ‖∑ x ∈ s, ∑ y ∈ t, (J x y : ℂ) * (g x * f y)‖ ≤ (1 - m) *
+      (√(∑ x ∈ s, ∑ y ∈ t, J x y * ‖g x‖ ^ 2) * √(∑ x ∈ s, ∑ y ∈ t, J x y * ‖f y‖ ^ 2)) := by
+  set T := ∑ x ∈ s, ∑ y ∈ t, J x y with hT
+  have hT0 : 0 ≤ T := sum_nonneg fun x hx ↦ sum_nonneg fun y hy ↦ hJ x hx y hy
+  rcases hT0.eq_or_lt with hT' | hT'
+  · have hz : ∀ x ∈ s, ∀ y ∈ t, J x y = 0 := fun x hx y hy ↦
+      (sum_eq_zero_iff_of_nonneg fun y hy ↦ hJ x hx y hy).mp
+        ((sum_eq_zero_iff_of_nonneg fun x hx ↦ sum_nonneg fun y hy ↦ hJ x hx y hy).mp hT'.symm
+          x hx) y hy
+    have e₁ : ∑ x ∈ s, ∑ y ∈ t, (J x y : ℂ) * (g x * f y) = 0 :=
+      sum_eq_zero fun x hx ↦ sum_eq_zero fun y hy ↦ by simp [hz x hx y hy]
+    have e₂ : ∑ x ∈ s, ∑ y ∈ t, J x y * ‖g x‖ ^ 2 = 0 :=
+      sum_eq_zero fun x hx ↦ sum_eq_zero fun y hy ↦ by simp [hz x hx y hy]
+    rw [e₁, e₂]
+    simp
+  set J₁ : X → ℝ := fun x ↦ ∑ y ∈ t, J x y with hJ₁
+  set J₂ : Y → ℝ := fun y ↦ ∑ x ∈ s, J x y with hJ₂
+  set K : X → Y → ℝ := fun x y ↦ J x y - m * (J₁ x * J₂ y) / T with hK
+  have hK0 : ∀ x ∈ s, ∀ y ∈ t, 0 ≤ K x y := fun x hx y hy ↦
+    sub_nonneg.mpr ((div_le_iff₀ hT').mpr (h x hx y hy))
+  have hsJ₁ : ∑ x ∈ s, J₁ x = T := rfl
+  have hsJ₂ : ∑ y ∈ t, J₂ y = T := by rw [hT, sum_comm]
+  have hK₁ : ∀ x, ∑ y ∈ t, K x y = (1 - m) * J₁ x := fun x ↦ by
+    simp only [hK, sum_sub_distrib, ← sum_div, ← mul_sum, hsJ₂]
+    rw [mul_div_assoc, mul_div_assoc, div_self hT'.ne', mul_one, sub_mul, one_mul]
+  have hK₂ : ∀ y, ∑ x ∈ s, K x y = (1 - m) * J₂ y := fun y ↦ by
+    simp only [hK, sum_sub_distrib, ← sum_div, ← mul_sum, ← sum_mul, hsJ₁]
+    rw [mul_div_assoc, mul_comm T, mul_div_assoc, div_self hT'.ne', mul_one, sub_mul, one_mul]
+  -- subtracting the product of the marginals does not change the correlation
+  have hsub : ∑ x ∈ s, ∑ y ∈ t, (J x y : ℂ) * (g x * f y) =
+      ∑ x ∈ s, ∑ y ∈ t, (K x y : ℂ) * (g x * f y) := by
+    have hg' : ∑ x ∈ s, (J₁ x : ℂ) * g x = 0 := by
+      rw [← hg]
+      refine sum_congr rfl fun x _ ↦ ?_
+      rw [hJ₁, Complex.ofReal_sum, sum_mul]
+    have hprod : ∑ x ∈ s, ∑ y ∈ t, ((m * (J₁ x * J₂ y) / T : ℝ) : ℂ) * (g x * f y) = 0 := by
+      have : ∀ x ∈ s, ∑ y ∈ t, ((m * (J₁ x * J₂ y) / T : ℝ) : ℂ) * (g x * f y) =
+          ((J₁ x : ℂ) * g x) * ∑ y ∈ t, ((m / T : ℝ) : ℂ) * ((J₂ y : ℂ) * f y) := fun x _ ↦ by
+        rw [mul_sum]
+        refine sum_congr rfl fun y _ ↦ ?_
+        push_cast
+        ring
+      rw [sum_congr rfl this, ← sum_mul, hg', zero_mul]
+    rw [← sub_zero (∑ x ∈ s, ∑ y ∈ t, (J x y : ℂ) * (g x * f y)), ← hprod, ← sum_sub_distrib]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← sum_sub_distrib]
+    refine sum_congr rfl fun y _ ↦ ?_
+    simp only [hK]
+    push_cast
+    ring
+  have hG : ∑ x ∈ s, ∑ y ∈ t, K x y * ‖g x‖ ^ 2 =
+      (1 - m) * ∑ x ∈ s, ∑ y ∈ t, J x y * ‖g x‖ ^ 2 := by
+    rw [mul_sum]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← sum_mul, ← sum_mul, hK₁, mul_assoc]
+  have hF : ∑ x ∈ s, ∑ y ∈ t, K x y * ‖f y‖ ^ 2 =
+      (1 - m) * ∑ x ∈ s, ∑ y ∈ t, J x y * ‖f y‖ ^ 2 := by
+    rw [sum_comm, sum_comm (f := fun x y ↦ J x y * ‖f y‖ ^ 2), mul_sum]
+    refine sum_congr rfl fun y _ ↦ ?_
+    rw [← sum_mul, ← sum_mul, hK₂, mul_assoc]
+  have hm1 : 0 ≤ 1 - m := by
+    have h₀ : 0 ≤ ∑ x ∈ s, ∑ y ∈ t, K x y :=
+      sum_nonneg fun x hx ↦ sum_nonneg fun y hy ↦ hK0 x hx y hy
+    simp only [hK₁, ← mul_sum, hsJ₁] at h₀
+    exact nonneg_of_mul_nonneg_left h₀ hT'
+  rw [hsub]
+  calc ‖∑ x ∈ s, ∑ y ∈ t, (K x y : ℂ) * (g x * f y)‖
+      ≤ ∑ x ∈ s, ∑ y ∈ t, √(K x y * ‖g x‖ ^ 2) * √(K x y * ‖f y‖ ^ 2) := by
+        refine (norm_sum_le _ _).trans (sum_le_sum fun x hx ↦ ?_)
+        refine (norm_sum_le _ _).trans (sum_le_sum fun y hy ↦ le_of_eq ?_)
+        have hk := hK0 x hx y hy
+        rw [← Real.sqrt_mul (by positivity), norm_mul, norm_mul, Complex.norm_real,
+          Real.norm_of_nonneg hk,
+          show K x y * ‖g x‖ ^ 2 * (K x y * ‖f y‖ ^ 2) = (K x y * (‖g x‖ * ‖f y‖)) ^ 2 by ring,
+          Real.sqrt_sq (by positivity)]
+    _ ≤ √(∑ x ∈ s, ∑ y ∈ t, K x y * ‖g x‖ ^ 2) * √(∑ x ∈ s, ∑ y ∈ t, K x y * ‖f y‖ ^ 2) := by
+        rw [← sum_product', ← sum_product', ← sum_product']
+        have hcs := Real.sum_mul_le_sqrt_mul_sqrt (s ×ˢ t) (fun xy ↦ √(K xy.1 xy.2 * ‖g xy.1‖ ^ 2))
+          fun xy ↦ √(K xy.1 xy.2 * ‖f xy.2‖ ^ 2)
+        refine hcs.trans (le_of_eq ?_)
+        congr 2 <;> refine sum_congr rfl fun xy hxy ↦ Real.sq_sqrt ?_ <;>
+          exact mul_nonneg (hK0 _ (mem_product.mp hxy).1 _ (mem_product.mp hxy).2) (sq_nonneg _)
+    _ = _ := by
+        rw [hG, hF, Real.sqrt_mul hm1, Real.sqrt_mul hm1]
+        linear_combination √(∑ x ∈ s, ∑ y ∈ t, J x y * ‖g x‖ ^ 2) *
+          √(∑ x ∈ s, ∑ y ∈ t, J x y * ‖f y‖ ^ 2) * Real.mul_self_sqrt hm1
+
 /-! ### Conditional expectations as projections -/
 
 variable [Fintype Ω]
@@ -266,15 +365,6 @@ theorem condProj_mul_self {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) (p : Ω → X
     condProj W p * condProj W p = condProj W p :=
   condProj_mul_of_comp hW id fun _ ↦ rfl
 
-/-- A constant factor of the weight does not change the conditional expectation. -/
-theorem condProj_const_mul {W : Ω → ℝ} {κ : ℝ} (hκ : 0 < κ) (p : Ω → X) :
-    condProj (fun ω ↦ κ * W ω) p = condProj W p := by
-  ext ω ω'
-  have hf : fiberWeight (fun ω ↦ κ * W ω) p (p ω) = κ * fiberWeight W p (p ω) :=
-    (mul_sum _ _ _).symm
-  rw [condProj_apply, condProj_apply, hf, Real.sqrt_mul hκ.le, Real.sqrt_mul hκ.le,
-    mul_mul_mul_comm, Real.mul_self_sqrt hκ.le, mul_div_mul_left _ _ hκ.ne']
-
 /-- **The conditional expectation is an orthogonal projection** after conjugation with the square
 root of the weight. -/
 theorem isStarProjection_condProj {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) (p : Ω → X) :
@@ -288,6 +378,51 @@ end Projection
 section TwoRegions
 
 variable [DecidableEq X] [DecidableEq Y] [DecidableEq Z]
+
+/-- The joint weight of `p = x` and `q = y`. -/
+def jointWeight (W : Ω → ℝ) (p : Ω → X) (q : Ω → Y) (x : X) (y : Y) : ℝ :=
+  ∑ ω with p ω = x ∧ q ω = y, W ω
+
+/-- A sum over a fibre of `r` of a function of `p` and `q`, if `p` and `q` determine `r`. -/
+theorem sum_fiber [Fintype X] [Fintype Y] (W : Ω → ℝ) {p : Ω → X} {q : Ω → Y} {r : Ω → Z}
+    {c : X → Z} {c' : Y → Z} (hp : ∀ ω, r ω = c (p ω)) (hq : ∀ ω, r ω = c' (q ω)) {M : Type*}
+    [AddCommMonoid M] [Module ℝ M] (H : X → Y → M) (z : Z) :
+    ∑ ω with r ω = z, W ω • H (p ω) (q ω) =
+      ∑ x with c x = z, ∑ y with c' y = z, jointWeight W p q x y • H x y := by
+  rw [← sum_product', ← sum_fiberwise_of_maps_to (g := fun ω ↦ (p ω, q ω))
+    (t := (univ.filter fun x ↦ c x = z) ×ˢ univ.filter fun y ↦ c' y = z)]
+  · refine sum_congr rfl fun xy hxy ↦ ?_
+    obtain ⟨x, y⟩ := xy
+    obtain ⟨hx, hy⟩ : c x = z ∧ c' y = z := by simpa using hxy
+    have hset : (univ.filter fun ω ↦ r ω = z).filter (fun ω ↦ (p ω, q ω) = (x, y)) =
+        univ.filter fun ω ↦ p ω = x ∧ q ω = y := by
+      ext ω
+      simp only [mem_filter, mem_univ, true_and, Prod.mk.injEq, and_iff_right_iff_imp]
+      rintro ⟨rfl, -⟩
+      exact (hp ω).trans hx
+    rw [hset, jointWeight, sum_smul]
+    refine sum_congr rfl fun ω hω ↦ ?_
+    obtain ⟨hω₁, hω₂⟩ : p ω = x ∧ q ω = y := by simpa using hω
+    rw [hω₁, hω₂]
+  · intro ω hω
+    have hz : r ω = z := by simpa using hω
+    simp [← hp, ← hq, hz]
+
+/-- A bound of a correlation on every fibre of `r` gives the bound for the sum over the fibres. -/
+private theorem norm_sum_le_of_fiber [Finite Z] {W : Ω → ℝ} (hW : ∀ ω, 0 ≤ W ω) {r : Ω → Z}
+    {δ : ℝ} (hδ : 0 ≤ δ) {g f : Ω → ℂ}
+    (h : ∀ z, ‖∑ ω with r ω = z, W ω • (g ω * f ω)‖ ≤ δ *
+      (√(∑ ω with r ω = z, W ω * ‖g ω‖ ^ 2) * √(∑ ω with r ω = z, W ω * ‖f ω‖ ^ 2))) :
+    ‖∑ ω, W ω • (g ω * f ω)‖ ≤
+      δ * (√(∑ ω, W ω * ‖g ω‖ ^ 2) * √(∑ ω, W ω * ‖f ω‖ ^ 2)) := by
+  cases nonempty_fintype Z
+  rw [← sum_fiberwise univ r, ← sum_fiberwise univ r fun ω ↦ W ω * ‖g ω‖ ^ 2,
+    ← sum_fiberwise univ r fun ω ↦ W ω * ‖f ω‖ ^ 2]
+  refine (norm_sum_le _ _).trans ((sum_le_sum fun z _ ↦ h z).trans ?_)
+  rw [← mul_sum]
+  exact mul_le_mul_of_nonneg_left (Real.sum_sqrt_mul_sqrt_le _
+    (fun z ↦ sum_nonneg fun ω _ ↦ mul_nonneg (hW ω) (sq_nonneg _))
+    fun z ↦ sum_nonneg fun ω _ ↦ mul_nonneg (hW ω) (sq_nonneg _)) hδ
 
 /-- **Two maps with nearly independent joint weight.** Both `p : Ω → X` and `q : Ω → Y` determine
 `r : Ω → Z`, and the joint weight of `p = x` and `q = y` is `a(x) b(y) k(x, y)` with
@@ -308,7 +443,7 @@ structure IsNearProduct (W : Ω → ℝ) (p : Ω → X) (q : Ω → Y) (r : Ω �
   a_nonneg : ∀ x, 0 ≤ a x
   b_nonneg : ∀ y, 0 ≤ b y
   abs_sub_le : ∀ x y, left x = right y → |k x y - 1| ≤ ε
-  sum_eq : ∀ x y, left x = right y → ∑ ω with p ω = x ∧ q ω = y, W ω = a x * b y * k x y
+  jointWeight_eq : ∀ x y, left x = right y → jointWeight W p q x y = a x * b y * k x y
 
 namespace IsNearProduct
 
@@ -319,24 +454,9 @@ theorem sum_fiber [Fintype X] [Fintype Y] (h : IsNearProduct W p q r ε) {M : Ty
     [AddCommMonoid M] [Module ℝ M] (H : X → Y → M) (z : Z) :
     ∑ ω with r ω = z, W ω • H (p ω) (q ω) =
       ∑ x with h.left x = z, ∑ y with h.right y = z, (h.a x * h.b y * h.k x y) • H x y := by
-  rw [← sum_product', ← sum_fiberwise_of_maps_to (g := fun ω ↦ (p ω, q ω))
-    (t := (univ.filter fun x ↦ h.left x = z) ×ˢ univ.filter fun y ↦ h.right y = z)]
-  · refine sum_congr rfl fun xy hxy ↦ ?_
-    obtain ⟨x, y⟩ := xy
-    obtain ⟨hx, hy⟩ : h.left x = z ∧ h.right y = z := by simpa using hxy
-    have hset : (univ.filter fun ω ↦ r ω = z).filter (fun ω ↦ (p ω, q ω) = (x, y)) =
-        univ.filter fun ω ↦ p ω = x ∧ q ω = y := by
-      ext ω
-      simp only [mem_filter, mem_univ, true_and, Prod.mk.injEq, and_iff_right_iff_imp]
-      rintro ⟨rfl, -⟩
-      exact (h.left_apply ω).trans hx
-    rw [hset, ← h.sum_eq x y (hx.trans hy.symm), sum_smul]
-    refine sum_congr rfl fun ω hω ↦ ?_
-    obtain ⟨hω₁, hω₂⟩ : p ω = x ∧ q ω = y := by simpa using hω
-    rw [hω₁, hω₂]
-  · intro ω hω
-    have hz : r ω = z := by simpa using hω
-    simp [← h.left_apply, ← h.right_apply, hz]
+  rw [ConditionalProjection.sum_fiber W h.left_apply h.right_apply]
+  refine sum_congr rfl fun x hx ↦ sum_congr rfl fun y hy ↦ ?_
+  rw [h.jointWeight_eq x y ((mem_filter.mp hx).2.trans (mem_filter.mp hy).2.symm)]
 
 /-- The correlation of a function of `p` and a function of `q`, both of average zero on every fibre
 of `r`. -/
@@ -367,15 +487,7 @@ theorem norm_sum_mul_le [Finite X] [Finite Y] [Finite Z] (h : IsNearProduct W p 
     exact ConditionalProjection.norm_sum_mul_le (fun x _ ↦ h.a_nonneg x) (fun y _ ↦ h.b_nonneg y)
       hε hε1 (fun x hx y hy ↦ h.abs_sub_le x y
         ((mem_filter.mp hx).2.trans (mem_filter.mp hy).2.symm)) e₁.symm e₂.symm
-  have hδ : 0 ≤ ε * (1 + ε) / (1 - ε) :=
-    div_nonneg (by positivity) (sub_nonneg.mpr hε1.le)
-  rw [← sum_fiberwise univ r, ← sum_fiberwise univ r fun ω ↦ W ω * ‖g (p ω)‖ ^ 2,
-    ← sum_fiberwise univ r fun ω ↦ W ω * ‖f (q ω)‖ ^ 2]
-  refine (norm_sum_le _ _).trans ((sum_le_sum fun z _ ↦ hfib z).trans ?_)
-  rw [← mul_sum]
-  exact mul_le_mul_of_nonneg_left (Real.sum_sqrt_mul_sqrt_le _
-    (fun z ↦ sum_nonneg fun ω _ ↦ mul_nonneg (hW ω) (sq_nonneg _))
-    fun z ↦ sum_nonneg fun ω _ ↦ mul_nonneg (hW ω) (sq_nonneg _)) hδ
+  exact norm_sum_le_of_fiber hW (div_nonneg (by positivity) (sub_nonneg.mpr hε1.le)) hfib
 
 end IsNearProduct
 
@@ -466,19 +578,19 @@ private theorem condProj_mul_condProj_sub_eq {W : Ω → ℝ} (hW : ∀ ω, 0 < 
     mul_sub, hQR, hRP, hRR]
   abel
 
-/-- **Two regions.** If `p` and `q` determine `r` and their joint weight is
-`a(x) b(y) k(x, y)` with `|k - 1| ≤ ε < 1` where `x` and `y` agree on `r`, then conditioning on `p`
-and then on `q` is conditioning on `r` up to an operator of norm at most `ε (1 + ε) / (1 - ε)`. The
-factors `a` and `b` do not enter the bound. -/
-theorem norm_condProj_mul_condProj_sub_le [Finite X] [Finite Y] [Finite Z] {W : Ω → ℝ}
-    (hW : ∀ ω, 0 < W ω) {p : Ω → X} {q : Ω → Y} {r : Ω → Z} {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
-    (h : IsNearProduct W p q r ε) :
-    ‖condProj W q * condProj W p - condProj W r‖ ≤ ε * (1 + ε) / (1 - ε) := by
-  have hδ : 0 ≤ ε * (1 + ε) / (1 - ε) :=
-    div_nonneg (by positivity) (sub_nonneg.mpr hε1.le)
+/-- If every function of `p` and every function of `q`, both of average zero on the fibres of `r`,
+have correlation at most `δ`, then `‖P_q P_p - P_r‖ ≤ δ`. -/
+private theorem norm_le_of_correlation {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) {p : Ω → X} {q : Ω → Y}
+    {r : Ω → Z} (c : X → Z) (c' : Y → Z) (hp : ∀ ω, r ω = c (p ω)) (hq : ∀ ω, r ω = c' (q ω))
+    {δ : ℝ} (hδ : 0 ≤ δ)
+    (h : ∀ (g : X → ℂ) (f : Y → ℂ), (∀ z, ∑ ω with r ω = z, W ω • g (p ω) = 0) →
+      (∀ z, ∑ ω with r ω = z, W ω • f (q ω) = 0) →
+        ‖∑ ω, W ω • (g (p ω) * f (q ω))‖ ≤
+          δ * (√(∑ ω, W ω * ‖g (p ω)‖ ^ 2) * √(∑ ω, W ω * ‖f (q ω)‖ ^ 2))) :
+    ‖condProj W q * condProj W p - condProj W r‖ ≤ δ := by
   refine l2_opNorm_le_of_dotProduct hδ fun u v ↦ ?_
-  obtain ⟨g, hg, hg0⟩ := exists_eq_sqrt_mul hW h.left h.left_apply v
-  obtain ⟨f, hf, hf0⟩ := exists_eq_sqrt_mul hW h.right h.right_apply u
+  obtain ⟨g, hg, hg0⟩ := exists_eq_sqrt_mul hW c hp v
+  obtain ⟨f, hf, hf0⟩ := exists_eq_sqrt_mul hW c' hq u
   have hf0' : ∀ z, ∑ ω with r ω = z, W ω • star (f (q ω)) = 0 := fun z ↦ by
     have := congrArg star (hf0 z)
     rw [star_sum, star_zero] at this
@@ -486,7 +598,7 @@ theorem norm_condProj_mul_condProj_sub_le [Finite X] [Finite Y] [Finite Z] {W : 
     exact sum_congr rfl fun ω _ ↦ by simp
   have hsum : star u ⬝ᵥ ((condProj W q * condProj W p - condProj W r) *ᵥ v) =
       ∑ ω, W ω • (g (p ω) * star (f (q ω))) := by
-    rw [condProj_mul_condProj_sub_eq hW h.left h.right h.left_apply h.right_apply, ← mulVec_mulVec,
+    rw [condProj_mul_condProj_sub_eq hW c c' hp hq, ← mulVec_mulVec,
       dotProduct_mulVec, ← star_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct]
     refine sum_congr rfl fun ω _ ↦ ?_
     have hc : ((√(W ω) : ℝ) : ℂ) * ((√(W ω) : ℝ) : ℂ) = (W ω : ℂ) := by
@@ -495,12 +607,72 @@ theorem norm_condProj_mul_condProj_sub_le [Finite X] [Finite Y] [Finite Z] {W : 
     simp only [Complex.star_def, Complex.conj_ofReal]
     ring
   rw [hsum]
-  refine (h.norm_sum_mul_le (fun ω ↦ (hW ω).le) hε hε1 (f := fun y ↦ star (f y)) hg0
-    hf0').trans (mul_le_mul_of_nonneg_left ?_ hδ)
+  refine (h g (fun y ↦ star (f y)) hg0 hf0').trans (mul_le_mul_of_nonneg_left ?_ hδ)
   simp only [norm_star]
   rw [norm_toLp_sq hW hg, norm_toLp_sq hW hf]
   exact mul_le_mul (norm_condProj_mulVec_one_sub_le hW p r v)
     (norm_condProj_mulVec_one_sub_le hW q r u) (norm_nonneg _) (norm_nonneg _)
+
+/-- **Two regions.** If `p` and `q` determine `r` and their joint weight is
+`a(x) b(y) k(x, y)` with `|k - 1| ≤ ε < 1` where `x` and `y` agree on `r`, then conditioning on `p`
+and then on `q` is conditioning on `r` up to an operator of norm at most `ε (1 + ε) / (1 - ε)`. The
+factors `a` and `b` do not enter the bound. -/
+theorem norm_condProj_mul_condProj_sub_le [Finite X] [Finite Y] [Finite Z] {W : Ω → ℝ}
+    (hW : ∀ ω, 0 < W ω) {p : Ω → X} {q : Ω → Y} {r : Ω → Z} {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1)
+    (h : IsNearProduct W p q r ε) :
+    ‖condProj W q * condProj W p - condProj W r‖ ≤ ε * (1 + ε) / (1 - ε) :=
+  norm_le_of_correlation hW h.left h.right h.left_apply h.right_apply
+    (div_nonneg (by positivity) (sub_nonneg.mpr hε1.le)) fun _ _ hg hf ↦
+      h.norm_sum_mul_le (fun ω ↦ (hW ω).le) hε hε1 hg hf
+
+/-- **Two regions with a minorized joint weight** (Doeblin). If the joint weight of `p = x` and
+`q = y`, relative to the weight of the common value of `r`, is at least `m` times the product of
+the relative weights of `p = x` and of `q = y`, then `‖P_q P_p - P_r‖ ≤ 1 - m`. -/
+theorem norm_condProj_mul_condProj_sub_le_of_minorization [Finite X] [Finite Y] [Finite Z]
+    {W : Ω → ℝ} (hW : ∀ ω, 0 < W ω) {p : Ω → X} {q : Ω → Y} {r : Ω → Z} (c : X → Z) (c' : Y → Z)
+    (hp : ∀ ω, r ω = c (p ω)) (hq : ∀ ω, r ω = c' (q ω)) {m : ℝ} (hm : m ≤ 1)
+    (h : ∀ x y, c x = c' y → m * (fiberWeight W p x * fiberWeight W q y) ≤
+      jointWeight W p q x y * fiberWeight W r (c x)) :
+    ‖condProj W q * condProj W p - condProj W r‖ ≤ 1 - m := by
+  cases nonempty_fintype X
+  cases nonempty_fintype Y
+  cases nonempty_fintype Z
+  refine norm_le_of_correlation hW c c' hp hq (sub_nonneg.mpr hm) fun g f hg _ ↦
+    norm_sum_le_of_fiber (r := r) (fun ω ↦ (hW ω).le) (sub_nonneg.mpr hm) fun z ↦ ?_
+  have e₁ := sum_fiber W hp hq (fun x _ ↦ g x) z
+  have e₂ := sum_fiber W hp hq (fun x y ↦ g x * f y) z
+  have e₃ := sum_fiber W hp hq (fun x _ ↦ ‖g x‖ ^ 2) z
+  have e₄ := sum_fiber W hp hq (fun _ y ↦ ‖f y‖ ^ 2) z
+  have e₅ := sum_fiber W hp hq (fun _ _ ↦ (1 : ℝ)) z
+  rw [hg z] at e₁
+  simp only [Complex.real_smul] at e₁ e₂
+  simp only [smul_eq_mul, mul_one] at e₃ e₄ e₅
+  simp only [Complex.real_smul]
+  rw [e₂, e₃, e₄]
+  refine norm_sum_mul_le_of_minorization (J := jointWeight W p q)
+    (fun x _ y _ ↦ sum_nonneg fun ω _ ↦ (hW ω).le)
+    (fun x hx y hy ↦ ?_) e₁.symm
+  have hx' : c x = z := (mem_filter.mp hx).2
+  have hy' : c' y = z := (mem_filter.mp hy).2
+  have h₁ : ∑ y with c' y = z, jointWeight W p q x y = fiberWeight W p x := by
+    rw [fiberWeight, ← sum_fiberwise_of_maps_to (g := q) (t := univ.filter fun y ↦ c' y = z)]
+    · exact sum_congr rfl fun y _ ↦ by rw [filter_filter, jointWeight]
+    · intro ω hω
+      have : p ω = x := by simpa using hω
+      simp [← hq, hp, this, hx']
+  have h₂ : ∑ x with c x = z, jointWeight W p q x y = fiberWeight W q y := by
+    rw [fiberWeight, ← sum_fiberwise_of_maps_to (g := p) (t := univ.filter fun x ↦ c x = z)]
+    · refine sum_congr rfl fun x _ ↦ ?_
+      rw [filter_filter, jointWeight]
+      exact sum_congr (filter_congr fun ω _ ↦ and_comm) fun _ _ ↦ rfl
+    · intro ω hω
+      have : q ω = y := by simpa using hω
+      simp [← hp, hq, this, hy']
+  have h₃ : ∑ x with c x = z, ∑ y with c' y = z, jointWeight W p q x y = fiberWeight W r z :=
+    e₅.symm
+  rw [h₁, h₂, h₃]
+  have := h x y (hx'.trans hy'.symm)
+  rwa [hx'] at this
 
 end TwoRegions
 
