@@ -1,9 +1,10 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions
 
-**Status, 2026-12-25: proved in Lean for every compact matrix group on the `L × L` square lattice, with the gap as a hypothesis**
-(`LGT.YangMills.IsLinkBasis.exists_configEntropy_le`), **and for `SU(N)`, `N ≥ 2`, `160 e N < g⁴ C_F`, without it**
-(`LGT.YangMills.exists_configEntropy_le_specialUnitary`), both in `Examples/CompactGroupAreaLaw.lean`. The rest of this file is the plan
-that led there and the record of its steps. The arguments marked
+**Status, 2026-12-25: the target below is proved in Lean**, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`
+(`Examples/CompactGroupAreaLaw.lean`), for every compact matrix group. **The gap on the gauge-invariant states is a hypothesis.** At
+strong coupling it is not needed: `LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le`, and for `SU(N)` with
+`160 e N < g⁴ C_F` `LGT.YangMills.exists_configEntropy_le_specialUnitary`. The file was written before the proof, as a plan, and later
+sections use the words of a plan. Nothing in it is proved in Lean unless a declaration is named. The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
 
@@ -40,21 +41,21 @@ energy `E₀` and the gap `Δ` if
 - `H Ω = E₀ Ω`, with `H = ∑_e a_e ev(k_e) + ∑_p hb.magneticOperator (β p)`;
 - `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for all algebraic gauge-invariant states `y` (`GaugeSystem.physical`).
 
-These are the hypotheses of `IsLinkBasis.exists_configEntropy_le`. `linksOf A` is the set of the links that leave from the vertices in
+These are the hypotheses of `IsLinkBasis.exists_configEntropy_le_of_physical_gap`. `sitesOver linkPos A` is the set of the links that leave from the vertices in
 `A`, and `|∂A| = (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card`.
 
-1. **Every compact matrix group, given the gap** (`IsLinkBasis.exists_configEntropy_le`). For `0 < a₀ ≤ a₁`, `B ≥ 0` and `Δ > 0` there is `C ≥ 0` such that for every `L`, all
+1. **Every compact matrix group, given the gap** (`IsLinkBasis.exists_configEntropy_le_of_physical_gap`). For `0 < a₀ ≤ a₁`, `B ≥ 0` and `Δ > 0` there is `C ≥ 0` such that for every `L`, all
    `a₀ ≤ a_e ≤ a₁` and `|β_p| ≤ B`, every gapped physical ground state `Ω` with the gap `Δ` and every set `A` of vertices
 
-   `configEntropy Ω (linksOf A) ≤ C |∂A|`.
+   `configEntropy Ω (sitesOver linkPos A) ≤ C |∂A|`.
 
    `C` depends on `G`, `D`, the electric energy `E²`, `a₀`, `a₁`, `B` and `Δ` only.
 2. **`SU(N)`, `N ≥ 2`, at strong coupling, without a hypothesis on the gap** (`exists_configEntropy_le_specialUnitary`). Let
    `a_e = g²/2`, `β_p = -1/(2 g²)` and `160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, independent of `L` and `A`, such that
    for every `L` there is a gapped physical ground state `Ω` with the gap `(2/5) g² C_F`; its energy `E₀` is the lowest energy on all
    states, with or without static charges; every normalized eigenvector `Ω'` of `H` with the energy `E₀` is `z Ω` with `|z| = 1`; and
-   `configEntropy Ω' (linksOf A) ≤ C |∂A|` for every such vector `Ω'` and every `A`. The same holds for every compact matrix group with a
-   gap `c > 0` of `E²` above the constant functions, if `160 e N B < a₀ c` (`IsLinkBasis.exists_configEntropy_le_of_strong`).
+   `configEntropy Ω' (sitesOver linkPos A) ≤ C |∂A|` for every such vector `Ω'` and every `A`. The same holds for every compact matrix group with a
+   gap `c > 0` of `E²` above the constant functions, if `160 e N B < a₀ c` (`IsLinkBasis.exists_groundVector_configEntropy_le`).
 
 *Uniqueness in 2.* At strong coupling the gap inequality holds for **all** algebraic states `y`, not only for the gauge-invariant ones
 (`LGT.YangMills.IsLinkBasis.exists_groundVector_square`). So `Ω` is a gapped ground state of `H` on all states, and every square-summable
@@ -70,8 +71,8 @@ depend on the tensor product structure: it is not the entropy of the algebra of 
 
 - (Amp\*), `LGT.AreaLawInterface.exists_amplificationAt`: proved.
 - (Scan\*), `LGT.AreaLawInterface.scanStatement`: proved, and so are its two uses (`States/ScanBounds.lean`). See `area_law_scan.md`. With
-  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is stated, not proved, in
-  `area_law_general.md`.
+  them the area law for compact QED is proved (`area_law_result.md`); the general theorem behind it is
+  proved as well (`area_law_general.md`).
 - The reduction to these bounds, `LGT.AreaLawInterface.exists_regionEntropy_le_of_scan`, and `States/ScanEntropies.lean`.
 - `Net/ProductTerms`: sub-volume law, entropy of a site, positive constraints with large on-site terms. They ask for on-site
   terms that are diagonal, and for other terms of bounded norm that are sums of few products. They do not ask for
@@ -82,7 +83,7 @@ depend on the tensor product structure: it is not the entropy of the algebra of 
 - **The frame for the cutoffs**, `LGT.LocalCutoff.IsLocalInteraction` (`Reduction/{LocalCutoff,LocalTail}.lean`): see the next
   section.
 
-So the work is the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
+So the work was the part from the Hamiltonian to the constraints, the initial bound, and the passage from finite cutoffs to `Ω`.
 
 ## The cutoffs: one frame for abelian and nonabelian groups
 
@@ -117,11 +118,9 @@ that no grouping of links into vertices is needed. The terms are the plaquettes 
 `R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
 raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`). **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
 states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
-`IsVertexTerm` and is a sum of at most `3 abs s` products, because a gauge transformation at a vertex is one product over the
-links there (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenaltyL2_vertexStar`).
-
-**The area law follows** from the general theorem `LGT.LocalCutoff.exists_configEntropy_le` (`area_law_general.md`), for every compact
-matrix group and without a cutoff of the electric energy. The gap is a hypothesis, proved at strong coupling only.
+`IsVertexTerm` and is a sum of at most `3 abs s` products, because a gauge transformation at a vertex is one product over the links there
+(`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexGaugeL2`). With the general theorem `LGT.LocalCutoff.exists_configEntropy_le`
+this gives the area law. The gap on the gauge-invariant states is a hypothesis, proved at strong coupling only.
 
 **Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
 the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact

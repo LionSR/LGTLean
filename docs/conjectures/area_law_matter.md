@@ -48,7 +48,8 @@ So the penalty has to pay for the energy that violations of the Gauss law gain. 
 
 `H` commutes with all `P_v`, and such `y` for different `S` are orthogonal and span the states. So (S) and a gap `Δ` on the
 gauge-invariant states give the gap `Δ` on all states for `H + λ Σ_v (1 - P_v)` with `λ ≥ C + Δ`. We have no proof of (S). It is
-plausible, since a charge should change the energy by a bounded amount, but:
+a physical condition on the matter, static charges on `S` lower the energy by at most `C |S|`, and not expected for every Hamiltonian. For
+many it is plausible, since a charge should change the energy by a bounded amount, but:
 
 * the repair of a state at `v` by an operator on the matter at `v` costs a bounded energy (the hopping and the mass at `v`), as in
   `LGT.GaugeSystem.minMaxValueOn_withStatic_le`. It needs the matter to screen the charge. A finite `M` does not screen all charges, and for
@@ -62,6 +63,11 @@ the cost of a large charge applies to one vertex at a time. So (S) alone does no
 the cost of the charges at all vertices together, or an initial bound of the entropy that allows a number of products growing with the
 cutoff. In the pure theory this does not arise, because `C = 0`.
 
+*Another way out, on paper only.* The proof of the area law needs the gap on the space on which the approximate ground-state projection
+acts. One could use `f(H)` together with the commuting projections `P_v` in place of penalties, so that a gap on the gauge-invariant
+states suffices and (S) is not needed. The cost is the operator rank of the `P_v` at the cut, which for a compact group is finite only with a cutoff
+and grows with it. This has not been worked out.
+
 ## Proposed order
 
 1. **Strong coupling with massive matter, without penalty and without (S).** If `m_v` has one lowest state, invariant under the group, with a gap, and `t` and `β`
@@ -72,6 +78,7 @@ cutoff. In the pure theory this does not arise, because `C = 0`.
    `Models/YangMills/StrongCouplingGroundVector.lean`, and the hopping term in `IsPlanarHamiltonian`. With the general theorem this gives the area law for
    this class without a hypothesis on the gap.
 2. **The gap on all states as the hypothesis**, for any coupling: only the second part of step 1 is needed.
+   *Labels of the sites:* `κ × m` for all sites, with idle factors, whose on-site energy is at least the gap off one state.
 3. **The gap on the gauge-invariant states as the hypothesis**: needs (S), as a named hypothesis or for a class of matter in which it can be proved.
 
 **Fermions.** Matter operators at different vertices anticommute, so a hopping term is not in the algebra of its sites in
