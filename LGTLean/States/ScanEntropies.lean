@@ -337,9 +337,8 @@ theorem treeMean_preGap_bounds {Ψ : EuclideanSpace ℂ (∀ v, β v)} {S : Coll
 
 open Classical in
 /-- **The mutual information from the comparison (c)** of the scan, for one `τ`: with
-`c = w - log z` and `b` a bound of the numbers `preGap`,
-`2 I ≤ (4 S + 4 c - 2 log z) / W + (τ + δ / τ) (2 (S + c) + b) + fixed + 2 c + η`, `S` the entropy of
-the target. -/
+`c = w - log z`, `S` the entropy of the target and `b` a bound of the numbers `preGap`,
+`2 I ≤ (4 S + 4 c - 2 log z) / W + (τ + δ / τ) (2 (S + c) + b) + fixed + 2 c + η`. -/
 theorem two_mutualInformation_le_of_sharp (hT : T.Nonempty) (S : CollarScan ↥Λ κ)
     (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) (hK : 0 < S.K) (L : ℕ)
     (hL : 8 * S.K * S.m ≤ L) {Ψ : EuclideanSpace ℂ (∀ v, β v)} (hΨ : ‖Ψ‖ = 1)
