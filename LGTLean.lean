@@ -386,6 +386,11 @@ import LGTLean.Models.SU2Lattice.VacuumEnergy
 import LGTLean.Models.SU2Prepotential.Comparison
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
+import LGTLean.Models.SU3Vertex.Defs
+import LGTLean.Models.SU3Vertex.Expansion
+import LGTLean.Models.SU3Vertex.Harmonic
+import LGTLean.Models.SU3Vertex.Invariant
+import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
@@ -611,6 +616,7 @@ import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PolynomialFock
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators

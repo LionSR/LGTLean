@@ -86,6 +86,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2202.03451v3](https://arxiv.org/abs/2202.03451v3) | Scars from protected zero modes and beyond in $U(1)$ quantum link and quantum dimer models | Saptarshi Biswas, Debasish Banerjee, Arnab Sen | `QScarsv5.tex` | CC BY 4.0 |
 | [arXiv:2311.06773v1](https://arxiv.org/abs/2311.06773v1) | Sublattice scars and beyond in two-dimensional $U(1)$ quantum link lattice gauge theories | Indrajit Sau, Paolo Stornati, Debasish Banerjee, Arnab Sen | `main.tex` | CC BY 4.0 |
 | [arXiv:2603.03062v1](https://arxiv.org/abs/2603.03062v1) | Exact stabilizer scars in two-dimensional $U(1)$ lattice gauge theory | Sabhyata Gupta, Piotr Sierant, Luis Santos, Paolo Stornati | `main.tex` | CC BY 4.0 |
+| [arXiv:2407.19181v2](https://arxiv.org/abs/2407.19181v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory: I. Hilbert space of a trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-1_arxiv-v2.tex` | CC BY 4.0 |
+| [arXiv:2512.11796v2](https://arxiv.org/abs/2512.11796v2) | Loop-string-hadron approach to SU(3) lattice Yang-Mills theory, II: Operator representation for the trivalent vertex | Saurabh V. Kadam, Aahiri Naskar, Indrakshi Raychowdhury, Jesse R. Stryker | `part-2.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

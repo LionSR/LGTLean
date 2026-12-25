@@ -2717,3 +2717,9 @@ eigenvalues of `O_kin` on every complex, scars with `O_kin = -2g, …, 2g` for g
 genus `g`, and the bound on `O_kin` for sparse graphs. `Net/CellLadder.lean`, `Net/SparseGraph.lean`
 and `Net/OrthogonalPair.lean` are to be moved to QICLean. Left: the uniqueness of the triplet, the
 square torus as an instance of the general construction, and a bound for genus at least two.
+
+The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
+[`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
+bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, whose lowest eigenvalue is
+zero and nondegenerate in every sector. Left: the nondegeneracy of the other eigenvalues.
+`Net/PolynomialFock.lean` is to be moved to QICLean.
