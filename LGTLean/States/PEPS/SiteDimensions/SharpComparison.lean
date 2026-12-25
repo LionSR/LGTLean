@@ -52,8 +52,8 @@ open Classical in
 /-- **The three bounds of the norm at a charge round**, for the replica prevectors of one state `Ωt`
 and a target `X`: the rough lower comparison if `a r₀² ≤ 1/2`, and the sharp upper and lower ones if
 in addition `a √B ≤ min(c₀, 1) / 10`. The matrix `H` has the gap `g / 2` above `Ωt`, and `Ωt` has
-the moments at every status with the budget `B`; both are hypotheses. The energy `Etot` is any family of
-terms with sum `H ⊗ 1`. -/
+the moments at every status with the budget `B`; both are hypotheses. The energy `Etot` is any
+family of terms with sum `H ⊗ 1`. -/
 theorem suppliedTarget_charge_norm_bounds
     {I ι : Type} [Fintype I] [LinearOrder I] [Fintype ι]
     {Λ T : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} [∀ v, NeZero (q v)] (hT : T.Nonempty)

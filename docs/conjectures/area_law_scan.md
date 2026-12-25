@@ -155,17 +155,21 @@ energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`
 (`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
 comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
 
-*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
-6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
-new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
-theorems for one `q`; until then the module docstrings say so.
+*The rest of the scan* between this theorem and (Scan\*) uses 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are new files in
+`LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the theorems for one
+`q`; until then the module docstrings say so.
 
-| Part | Files | Remark |
+| Part | Files of TNLean | General version |
 |---|---|---|
-| c | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | changes of coordinates; the only place where dependent types may be a difficulty |
-| b | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance`, `ActualEndpointRoughBudget`, `ActualSharpUpper`, `ActualScanMeasures` | mostly calls of general lemmas |
-| d | `GenericChargeEnergy`, `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | comparisons and numbers |
-| e | `SourceRoughSelection`, `SourceSelectedSharpComparison` | the assembly, (Scan\*) itself |
+| near labels | – | `NearTerms`, `ScanRounds` |
+| c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| b, rounds | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance` | `ChargeSelection`, `EnergyBalance` |
+| b, upper bounds | `ActualSharpUpper` | `SharpUpper`, except the choice of the labels |
+| b, upper bounds | `ActualEndpointRoughBudget`, `ActualScanMeasures` | open |
+| d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
+| d, energy | `GenericChargeEnergy` | open |
+| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
 
 *Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
 as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
