@@ -404,8 +404,11 @@ diagrams from simulations and experimental proposals are not. In order of priori
    winding numbers, unique up to a constant (`Gauge/Lattices/SquareTorusHeight.lean`); the plaquette Hamiltonian is that
    of Kogut and Susskind for all static charges and winding sectors (`Examples/CompactQEDTorus.lean`). Refuted as
    printed and corrected: the prefactor `1/L`, the missing square in the Coulomb energy
-   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function for `g = 1`
-   (`bezc20_theta_modular.tex`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
+   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function
+   (`bezc20_theta_modular.tex`; the corrected relation holds for every `g`, `Net/PoissonSummation.lean`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
+   The magnetic basis: `ℓ²` of a free group of fluxes of finite rank is `L²` of a torus of plaquette
+   angles with the constraints of the lattice, and the magnetic term is a multiplication operator
+   (`Realization/MagneticBasis.lean`, `Examples/CompactQEDMagnetic.lean`).
    Open: the suspected errors A5–A9 of the notes, in the variational part.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
@@ -2343,7 +2346,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `2 ^ dim ker h`, the lowest energy of `p` fermions, and the one-body expectation values of the
   ground state (`Net/FermionOccupation.lean`, `Realization/FreeFermion.lean`); the vacuum energy and
   the chiral condensate of free staggered fermions on every finite bipartite lattice in a fixed
-  background (`Realization/StaggeredVacuum.lean`)
+  background (`Realization/StaggeredVacuum.lean`); on the open chain with an even number of sites
+  explicitly as sums over the momenta (`Examples/OpenStaggeredChain.lean`; the sign of the condensate
+  in arXiv:1310.4118 is corrected, `bccjs13_free_condensate_sign.tex`)
+- [x] Hamiltonians `Σ_p w_p(-f_p + λ f_p²)` of partial flips of configurations: at `λ = 1` the ground
+  states are the functions that are constant on the classes of configurations connected by flips, at
+  `λ > 1` those that vanish on every flippable configuration (`Net/PartialFlip.lean`), with the
+  plaquette flips of a spin-1/2 quantum link model on any graph (`Examples/QuantumLinkFlip.lean`)
+- [x] Poisson summation for Gaussian sums over `ℤ^g` with a complex symmetric matrix and a complex
+  shift (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`); open: the moments
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,

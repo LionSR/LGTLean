@@ -1,4 +1,5 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.D3
@@ -21,6 +22,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.ClockShift
@@ -86,6 +88,7 @@ import LGTLean.Examples.PenaltyPlaquetteZN
 import LGTLean.Examples.PenaltySpin
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
+import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2FluxBound
@@ -568,8 +571,11 @@ import LGTLean.Net.MinMax
 import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.OverlapBalls
+import LGTLean.Net.PartialFlip
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
+import LGTLean.Net.GaussianForm
+import LGTLean.Net.PoissonSummation
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
@@ -787,6 +793,7 @@ import LGTLean.Realization.LinkLevels
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.LinkMPO
 import LGTLean.Realization.LinkSlice
+import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
