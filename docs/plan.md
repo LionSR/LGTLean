@@ -3372,7 +3372,9 @@ for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,Com
 `LGT.YangMills.exists_lightFermions_specialUnitary`). **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the
 ground state, and the area law for rectangles follows by folding the torus into the plane (`Examples/{TorusMatterAreaLaw,MatterLatticePlanar}.lean`,
 `Models/YangMills/{MatterLattice,MatterLatticeMeanEnergy}.lean`, `Gauge/Lattices/{TorusFolding,TorusFoldingPlane}.lean`,
-`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`); also for couplings with a period (`Examples/TorusUnitCell.lean`); left are fermions on the torus, `SU(N)` with `N` odd and light fermions, and one
+`LGT.YangMills.IsLinkBasis.exists_configEntropy_le_torus`); also for couplings with a period (`Examples/TorusUnitCell.lean`); for groups without a parity element, such as `SU(3)`, the area law
+with light fermions follows from a gap on one parity sector (`Examples/CompactGroupSignFermionAreaLaw.lean`,
+`LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`); left are fermions on the torus, tensor networks for these groups, and one
 definition of the terms for the open square and general lattices in place of two.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
