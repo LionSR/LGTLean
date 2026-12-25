@@ -215,6 +215,9 @@ sources are in `docs/sources/`.
 | Sublattice scars of the quantum link model on two-coloured cell complexes: the numbers of scars increase towards `O_kin = 0`; a graph with a dual, `\|V\| = \|F\|` and a common spanning tree gives scars with `O_kin = -m, -m + 2, …, m`, `m = \|E\| - 2(\|V\| - 1)` | `LGT.QuantumLink.ColoredComplex.finrank_scars_add_two_le`, `scars_ne_bot`; [`docs/conjectures/cell_complex_scars.md`](docs/conjectures/cell_complex_scars.md) | |
 | A gap among the states without static charges implies the strict area law `S(A) ≤ C \|∂A\|` for the ground state of compact QED on the square lattice, without a cutoff of the electric flux, at every coupling, with `C` independent of the lattice; at strong coupling, `g⁴ ≥ 40 e`, the gap is proved | `LGT.CompactQED.exists_fluxEntropy_le`, `exists_fluxEntropy_le_of_strong` | the proof for spins is that formalized in TNLean; see [`docs/conjectures/area_law_result.md`](docs/conjectures/area_law_result.md) |
 
+The statements of the results that are not in the literature are written out separately, with
+Mathlib as their only import, in [`comparator/`](comparator/README.md), for `lake comparator`.
+
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
 plan and what comes next are in [`docs/plan.md`](docs/plan.md).
 

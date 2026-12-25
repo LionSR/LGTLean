@@ -8,6 +8,9 @@ of several hundred papers, searched by keyword; it is not complete.
 **Status.** *Proved* and *refuted* mean a Lean theorem without extra hypotheses. *Paper argument*
 means an unrefereed argument that is not formalized. *In work* names the branch.
 
+The statements of the new results among these are written out separately, with Mathlib as their only
+import, in [`comparator/`](../../comparator/README.md).
+
 ## Settled
 
 | Claim | Source | Status |
@@ -52,13 +55,14 @@ The statements were read against the sources; the branches were not built again 
 | The exact large-`N` form of the one-link `SU(N)` integral at fixed determinant charge `q = xN`: "It remains a challenge to prove this form rigorously" | Borisenko, Chelnokov, Voloshyn, arXiv:2008.00773, `Hfunct_res`, `QN_exact_largeN` | **Proved** in the reading that every coefficient of `N⁻² log H_N` in powers of `h` converges, for `0 ≤ x < 1`: `LGT.OneLink.tendsto_coeff_log_seriesH`. Convergence at a fixed real `h` is open. The closed form of the planar function itself also occurs in arXiv:2609.31189 and arXiv:2611.11670 | LGTLean `claude/sun-one-link-large-n` |
 | The linearization identity between two-dimensional gauge theory and an Ising or Potts model with random weights "does not remain true literally for `SU(2)` replaced by `S⁷` or `S²`" | Skopenkov, arXiv:2012.02591 | `S⁷`: **proved**, the identity fails on a polygon with 13 faces for every `β ≠ 0`: `LGT.Euclidean.OrientedTriangulation.octonion_linearization_fails`. `S²`: **refuted** if only the set of links changes, `LGT.Euclidean.OrientedTriangulation.IsDisc.s2_linearization_one`; true if the vertex units are also restricted to `i, j, k`, `LGT.Euclidean.OrientedTriangulation.s2_linearization_imaginary_fails` | LGTLean `claude/octonion-linearization` |
 | The non-local stabilizer Rényi entropy is attained at the Schmidt coefficients in decreasing binary order | Sierant, arXiv:2609.13106, `conj:cb`; used for gauge theories in arXiv:2609.28634 | **Partial**, the general conjecture is open: the case of local permutations with phases for all spectra, `StabilizerEntropy.stabilizerPurity_le_schmidtState_of_norm_eq`; all local unitaries for steps at ranks `2^k`, `StabilizerEntropy.nonlocalEntropy_eq_of_dyadic`, and for balanced cuts at ranks `2^n - 2^i`, `i ≤ n - 2`, `StabilizerEntropy.nonlocalEntropy_eq_of_codyadic` | QICLean `claude/nonlocal-magic-cb` |
-| Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | **Partial**: an area law at strong coupling for `SU(2)`, compact QED and `ℤ_N`; PEPS of polynomial bond dimension on the open square lattice, with constants that depend on the cutoff. At any coupling only under a gap on the full link space, again with constants that depend on the cutoff | LGTLean `claude/lgt-area-law-2d` |
+| Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | **Partial**: an area law at strong coupling for `SU(2)`, compact QED and `ℤ_N`; PEPS of polynomial bond dimension on the open square lattice, with constants that depend on the cutoff. At any coupling only under a gap on the full link space, again with constants that depend on the cutoff. For compact QED without a cutoff, at any coupling, **proved** given a gap among the states without static charges: `LGT.CompactQED.exists_fluxEntropy_le` (`area_law_result.md`) | LGTLean `claude/lgt-area-law-2d` |
 
 ## In work
 
 The entanglement area law in two space dimensions at any coupling, from a gap alone, with a constant
-that does not depend on the cutoff of the links, for compact QED: `area_law_2d.md`, continued on
-`claude/area-law-no-cutoff`. **Proved** so far, with the gap as a hypothesis: the weaker bound
+that does not depend on the cutoff of the links, for compact QED: `area_law_2d.md`. **It is proved
+since, given the gap** (`area_law_result.md`); the rest of this section is the record of the route
+before that. **Proved** then, with the gap as a hypothesis: the weaker bound
 `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`);
 positive constraints whose gap does not see the on-site terms
 (`LGT.ProductTerms.exists_positiveConstraints_onsite`); and a cutoff of order `log n` near a region of

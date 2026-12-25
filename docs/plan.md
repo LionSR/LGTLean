@@ -3366,3 +3366,6 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
   and the need for non-Clifford stabilizers
 - [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
   rotation is invertible; to move to QICLean
+- [x] `comparator/`: the statements of the new results in the format of `lake comparator`, each with
+  Mathlib as its only import, and their proofs from the library; criterion and scope in
+  [`comparator/README.md`](../comparator/README.md)

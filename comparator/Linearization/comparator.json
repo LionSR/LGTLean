@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Linearization.Challenge",
+  "solution_module": "Linearization.Solution",
+  "theorem_names": [
+    "LGTComparator.Linearization.OrientedTriangulation.octonionIdentity_fails",
+    "LGTComparator.Linearization.OrientedTriangulation.imaginaryIdentity_univ",
+    "LGTComparator.Linearization.OrientedTriangulation.imaginaryIdentity_imaginary_fails"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
