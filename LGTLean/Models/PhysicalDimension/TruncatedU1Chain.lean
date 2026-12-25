@@ -76,7 +76,7 @@ private lemma pow_succ_apply_eq_sum (M : Matrix α α R) (n : ℕ) (x y : α) :
   induction n generalizing x with
   | zero => simp [Fin.snoc]
   | succ n ih =>
-    rw [pow_succ', mul_apply, ← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
+    rw [pow_succ', Matrix.mul_apply, ← (Fin.consEquiv fun _ ↦ α).sum_comp, Fintype.sum_prod_type]
     refine sum_congr rfl fun z _ ↦ ?_
     rw [ih, mul_sum]
     refine sum_congr rfl fun a _ ↦ ?_

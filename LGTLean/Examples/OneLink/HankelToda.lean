@@ -81,7 +81,11 @@ theorem det_mul_det_toBlocks₁₁ (M : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) R) :
           (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) p.1 p.2).mapMatrix
           G.toBlocks₁₁ = 1 := by
         ext a b
-        simp [G, toBlocks₁₁, mvPolynomialX, one_apply, Sum.inl.injEq]
+        have h2 : (1 : Matrix (m ⊕ Fin 2) (m ⊕ Fin 2) ℤ) (Sum.inl a) (Sum.inl b) =
+            (1 : Matrix m m ℤ) a b := by
+          rw [Matrix.one_apply, Matrix.one_apply]
+          exact if_congr Sum.inl_injective.eq_iff rfl rfl
+        simpa [G, toBlocks₁₁, mvPolynomialX] using h2
       rw [this, det_one] at h1
       exact one_ne_zero h1
     have h := det_mul_det_toBlocks₁₁_of_field (G.map φ) (by
