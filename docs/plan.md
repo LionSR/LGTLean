@@ -1659,6 +1659,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the source's effective action (`LGT.OneLink.IsMinimizer.weak_iff`), and
   coexistence there at finite `N` (`exists_coexistence`); open: `lim r > 0` for `d > 4`; record in
   `docs/conjectures/simplicial_chiral_critical.md`
+- [x] The `1/d` coefficients at that point are integers to all orders
+  (`LGT.OneLink.integer_of_expansion`), with existence of the critical density for large `d`
+  (`exists_isCriticalDensity_of_le`); record in `docs/conjectures/simplicial_integer_expansion.md`
 
 Notes for whoever continues:
 

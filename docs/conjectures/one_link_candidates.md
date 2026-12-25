@@ -23,7 +23,19 @@ large `N`. The keyword search covered the TeX sources of about a dozen papers.
 | Claim | Source | Remark |
 |---|---|---|
 | The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's effective action, see `simplicial_chiral_critical.md` |
-| At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". Precise, not attempted: needs the `1/d` expansion of a singular integral equation |
+| At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". **Proved** in Lean to all orders, see `simplicial_integer_expansion.md` |
 | Chiral chains with `L ≥ 7`: `β_c < 1/2` and exponent `α = −1` | hep-lat/9609003, Section on chiral chains | "We expect"; a scenario from strong-coupling series, no solution known for `L ≥ 5` |
 | The large-`N` transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` | Green and Samuel, quoted in hep-lat/9609003 | Called a conjecture there; partial Monte Carlo support; out of reach |
 | Complex and real screening masses in three regions, with no transition between them | arXiv:2111.07103, 2311.03907 | The free-energy part is `polyakov_no_further_transition.md`; the masses come from a quadratic expansion around the saddle point |
+
+## Third search, 2026-12-25
+
+The statements that the review hep-lat/9609003 marks as numerical, expected or conjectured.
+
+| Claim | Kind of evidence there | Remark |
+|---|---|---|
+| Integer coefficients of the `1/d` expansions at the criticality of the simplicial models | fits through order 8 | **Chosen and proved**, see `simplicial_integer_expansion.md` |
+| First-order transition for `d > 4`, `r_c = a_c² > 0` | numerical | Finite-`N` coexistence is proved, see `simplicial_chiral_critical.md`. The critical integral equation has a solution with `a > 0` for `d ≥ 400000²`; the limit `N → ∞` of the minimizers is open |
+| Chiral chains with `L ≥ 7` have `β_c < 1/2` and `α = −1` | "we expect", strong-coupling series | No solution is known for `L ≥ 5`, no equation to start from |
+| Hyperscaling `2ν = 2 − α` for the double-scaling exponents of chiral chains, "expected to hold for all `L`" | numerical at `L = 4`, a few percent | `ν` is defined through complex zeros at finite `N`; no precise statement for general `L` |
+| The transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` (Green and Samuel) | partial Monte Carlo | Out of reach |
