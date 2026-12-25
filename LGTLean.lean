@@ -594,6 +594,7 @@ import LGTLean.Models.YangMills.DynamicalMatter
 import LGTLean.Models.YangMills.ElectricGap
 import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
+import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
@@ -1255,6 +1256,7 @@ import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BoxEntropy
+import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux

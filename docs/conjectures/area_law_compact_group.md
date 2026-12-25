@@ -1,4 +1,4 @@
-# A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
+# A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions
 
 **Status, 2026-12-25: the target below is proved in Lean**, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`
 (`Examples/CompactGroupAreaLaw.lean`), for every compact matrix group. **The gap on the gauge-invariant states is a hypothesis.** At
@@ -27,7 +27,45 @@ not the entropy of the algebra of gauge-invariant operators in `A`.
 
 The first case is `G = SU(2)`. A gap at all couplings is not known, and this plan does not address it. At strong coupling the
 library has a gap with constants uniform in the lattice (`LGT.YangMills.hasMassGap_of_hasLinkGap`), so that the hypothesis is not
-empty; whether its geometry and its range of couplings fit the statement above has to be checked when it is used.
+empty. On the square lattice this is `LGT.YangMills.IsLinkBasis.exists_groundVector_square`.
+
+### The two statements in the terms of the library
+
+**Both are proved**, in `Examples/CompactGroupAreaLaw.lean`.
+
+*Notation.* `hb : IsLinkBasis μ hD hU T b ev o c` is an orthonormal eigenbasis `b` of the electric energy of a link, with eigenvalues
+`ev`. A state `Ω : ConfigL2 (Link L) κ` is given by its coefficients in the product basis. `Ω` is a *gapped physical ground state* with the
+energy `E₀` and the gap `Δ` if
+
+- `‖Ω‖ = 1`, and `Θ_v(h) Ω = Ω` for all vertices `v` and `h ∈ G` (`vertexGaugeL2`);
+- `H Ω = E₀ Ω`, with `H = ∑_e a_e ev(k_e) + ∑_p hb.magneticOperator (β p)`;
+- `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for all algebraic gauge-invariant states `y` (`GaugeSystem.physical`).
+
+These are the hypotheses of `IsLinkBasis.exists_configEntropy_le_of_physical_gap`. `sitesOver linkPos A` is the set of the links that leave from the vertices in
+`A`, and `|∂A| = (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card`.
+
+1. **Every compact matrix group, given the gap** (`IsLinkBasis.exists_configEntropy_le_of_physical_gap`). For `0 < a₀ ≤ a₁`, `B ≥ 0` and `Δ > 0` there is `C ≥ 0` such that for every `L`, all
+   `a₀ ≤ a_e ≤ a₁` and `|β_p| ≤ B`, every gapped physical ground state `Ω` with the gap `Δ` and every set `A` of vertices
+
+   `configEntropy Ω (sitesOver linkPos A) ≤ C |∂A|`.
+
+   `C` depends on `G`, `D`, the electric energy `E²`, `a₀`, `a₁`, `B` and `Δ` only.
+2. **`SU(N)`, `N ≥ 2`, at strong coupling, without a hypothesis on the gap** (`exists_configEntropy_le_specialUnitary`). Let
+   `a_e = g²/2`, `β_p = -1/(2 g²)` and `160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There is `C ≥ 0`, independent of `L` and `A`, such that
+   for every `L` there is a gapped physical ground state `Ω` with the gap `(2/5) g² C_F`; its energy `E₀` is the lowest energy on all
+   states, with or without static charges; every normalized eigenvector `Ω'` of `H` with the energy `E₀` is `z Ω` with `|z| = 1`; and
+   `configEntropy Ω' (sitesOver linkPos A) ≤ C |∂A|` for every such vector `Ω'` and every `A`. The same holds for every compact matrix group with a
+   gap `c > 0` of `E²` above the constant functions, if `160 e N B < a₀ c` (`IsLinkBasis.exists_groundVector_configEntropy_le`).
+
+*Uniqueness in 2.* At strong coupling the gap inequality holds for **all** algebraic states `y`, not only for the gauge-invariant ones
+(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`). So `Ω` is a gapped ground state of `H` on all states, and every square-summable
+eigenvector with the energy `E₀` is a multiple of `Ω` (`LGT.FluxTail.IsGappedGroundState.eq_smul`); gauge invariance need not be assumed.
+
+**The entropy does not depend on the eigenbasis (proved).** `configEntropy Ω A` is defined through the coefficients in a product basis. If
+`Ω` and `Ω'` are the coefficients of one state for two link bases, then `configEntropy Ω' A = configEntropy Ω A` for every set `A` of links:
+`LGT.YangMills.IsLinkBasis.configEntropy_eq` (`Models/YangMills/EntropyBasis.lean`), from the general `LGT.BoxEntropy.configEntropy_le_of_change`
+(`Reduction/BoxEntropyBasis.lean`). So it is the entropy in the tensor product of the spaces `L²(G)` of the links. It does
+depend on the tensor product structure: it is not the entropy of the algebra of gauge-invariant operators in `A`.
 
 ## What does not know the gauge group
 
@@ -78,8 +116,7 @@ every compact matrix group on the square lattice, with bounds that do not depend
 `LGT.YangMills.exists_isPlanarHamiltonian` (`Examples/CompactGroupPlanar.lean`). The sites of the general theory are the single links, so
 that no grouping of links into vertices is needed. The terms are the plaquettes and one operator `R_x` for every vertex. What the penalty
 `R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
-raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`), if this holds for
-`R_x`. **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
+raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`). **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
 states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
 `IsVertexTerm` and is a sum of at most `3 abs s` products, because a gauge transformation at a vertex is one product over the links there
 (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexGaugeL2`). With the general theorem `LGT.LocalCutoff.exists_configEntropy_le`
@@ -221,15 +258,10 @@ sharp; for smaller `g` the gap stays a hypothesis.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
-   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `2 r + 1`; the sub-volume law
-   (`LGT.SubvolumeLaw.exists_regionEntropy_le_rpow_of_onsite`) with an exponent that depends on `N`, `r`, `Δ`.
-5. **The entropies**: `CutoffEntropy` and `Entropy` for index sets with heights. This part mentions no gauge theory and should be
-   stated so, with `ℤ` as an instance.
-6. **The constraints**: the interaction on vertices with their two outgoing links, `exists_positiveConstraints_onsite`, truncation.
-7. **The assembly**: reduction, amplification, scan.
-
-Steps 3 and 5 to 7 repeat the files for compact QED. To avoid two copies, the files should be generalized to `ℓ²(E → κ)` with heights
-and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
+   `…hasProductDecomposition_magneticOperator` for every cutoff and across every cut), the penalty as `3 abs s`. **Proved**
+   for planar Hamiltonians, `LGT.LocalCutoff.exists_configEntropy_le_rpow`.
+5. **The entropies**, 6. **the constraints** and 7. **the assembly** are done in the general frame `ℓ²(𝔼 → κ)` with heights, see the table
+   in `area_law_general.md`. No step was repeated for the group.
 
 ## Where it can fail
 
