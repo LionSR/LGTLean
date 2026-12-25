@@ -1651,4 +1651,11 @@ Notes for whoever continues:
 - `GaugeSystem.tensor_linkEmb_tensorBasis` and `GaugeSystem.tensor_matterEmb_tensorBasis` are
   the way to compute the action of any term on a product basis state.
 
+Conjectures from the literature, outside the stages (register: `docs/conjectures/README.md`):
+
+- [x] `Models/PhysicalDimension/`: dimensions of physical spaces that are not powers of 2 or `d`,
+  and the need for non-Clifford stabilizers
+- [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
+  rotation is invertible; to move to QICLean
+
 Later stages are not started.

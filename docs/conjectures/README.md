@@ -70,3 +70,4 @@ The statements were read against the sources; the branches were not built again 
 | Equal spacing of the AKLT scar tower for every extensive local Hamiltonian | arXiv:2601.14206 | Proved there for Dicke states; not a gauge theory |
 | Sharpness of the deconfinement transition of Potts lattice gauge theory | arXiv:2207.08339, `conj:sharpness` | Classical statistical mechanics |
 | Area law at every coupling, mass gap and continuum limit in four dimensions | Chatterjee, arXiv:1803.01950, `pblmarea`, `pblm1` | Out of reach of the methods here |
+| The one-loop splitting of the two torelon polarizations is positive for every size: "we conjecture that `Δ_N^{(1)} > 0` (`N ≥ 2`)" | arXiv:2612.00849, `conj:polsign` | Interval arithmetic there for seven sizes up to `N = 16`. A proof needs an error bound for the continuum limit and a finite computation |
