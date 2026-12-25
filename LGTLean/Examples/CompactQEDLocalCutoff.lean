@@ -213,8 +213,8 @@ def logHeight {L : ℕ} (n : ℕ) (c : ℤ × ℤ) (e : Link L) : ℕ :=
   linarith
 
 /-- **A cutoff of the order of `log n` near a region of size `n`, without the size of the lattice.**
-For every coupling `g ≠ 0`, every `Δ > 0` and every power `s` there are a penalty `λ ≥ 0`, `k` for
-static charges and a number `n₀` with the following property. Let `Ω` be a normalized ground state
+For every coupling `g ≠ 0` and every `Δ > 0` there is a penalty `λ ≥ 0`, `k` for static charges, and
+for every power `s` a number `n₀`, with the following property. Let `Ω` be a normalized ground state
 of the untruncated Kogut–Susskind Hamiltonian on the links of the `L × L` square lattice, for any
 `L`, among the states without static charges, with a gap `Δ` among these states. Let `c` be a point
 and `n ≥ n₀`, and cut the flux of every link `e` at `|l_e| ≤ ⌈log (n + d(e, c))⌉`. Then the
@@ -222,8 +222,8 @@ truncated Hamiltonian with the penalty has a unique ground state `Φ` on the con
 remain, with a gap of at least `Δ/2`, and `‖Ω - Φ‖ ≤ n^{-s}` for a suitable phase of `Φ`.
 
 Neither the heights near `c` nor `n₀` depend on `L`. -/
-theorem exists_isGapped_boxMatrix_logHeight {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) (s : ℕ) :
-    ∃ (lam : ℝ) (k n₀ : ℕ), 0 ≤ lam ∧ ∀ n : ℕ, n₀ ≤ n →
+theorem exists_isGapped_boxMatrix_logHeight {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
+    ∃ (lam : ℝ) (k : ℕ), 0 ≤ lam ∧ ∀ s : ℕ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
       ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
         (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
           (fluxSector (squareLinks L) 0) Ω E₀ Δ →
@@ -239,9 +239,10 @@ theorem exists_isGapped_boxMatrix_logHeight {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} 
           ‖Ω - boxIncl (heightEmb (logHeight n c)) Φ‖ ≤ ((n : ℝ) ^ s)⁻¹ := by
   obtain ⟨lam, k, hlam, hpen⟩ := exists_isGappedGroundState_penalized hg hΔ
   have hg2 : 0 < g ^ 2 := by positivity
+  refine ⟨lam, k, hlam, fun s ↦ ?_⟩
   obtain ⟨M₀, hM₀⟩ := exists_norm_cut_flux_le hg ((2 * (s + 1 + 2) : ℕ) : ℝ) two_pos
   obtain ⟨n₁, hn₁⟩ := exists_nat_ge (max (Real.exp M₀) (96 * (2 + 8 / (g ^ 2 * Δ))))
-  refine ⟨lam, k, max n₁ 1, hlam, fun n hn L Ω E₀ hsec c ↦ ?_⟩
+  refine ⟨max n₁ 1, fun n hn L Ω E₀ hsec c ↦ ?_⟩
   have hE := isLowerBound_of_isGappedGroundStateOn hg hΔ hsec
   have hact := hsec.eigen
   have hΩ := hpen L Ω E₀ hsec

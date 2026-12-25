@@ -742,8 +742,8 @@ theorem card_le_of_dist_le {L n : ℕ} (hn : 1 ≤ n) (c : ℤ × ℤ) {B : Fins
   nlinarith
 
 /-- **The entropy near a point, with constants that do not depend on the size of the lattice.** For
-every coupling `g ≠ 0`, every `Δ > 0` and every power `s` there are a penalty `λ ≥ 0`, `k` for
-static charges and a number `n₀` with the following property. Let `Ω` be a normalized ground state
+every coupling `g ≠ 0` and every `Δ > 0` there is a penalty `λ ≥ 0`, `k` for static charges, and for
+every power `s` a number `n₀`, with the following property. Let `Ω` be a normalized ground state
 of the untruncated Hamiltonian of compact QED on the `L × L` square lattice, for any `L`, among the
 states without static charges, with a gap `Δ` among these states. Let `c` be a point, `n ≥ n₀` and
 `M_e = ⌈log (n + d(e, c))⌉`. The Hamiltonian with the penalty and with the fluxes cut off at `M_e`
@@ -755,9 +755,8 @@ most `n^{-s}`.
 The same holds for the mutual information `I(B : J)`, `J` any set of links disjoint from `B`, of any
 size and at any distance. The heights `M'` are arbitrary, for example all equal to a large
 number. -/
-theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ)
-    (s : ℕ) :
-    ∃ (lam : ℝ) (k n₀ : ℕ), 0 ≤ lam ∧ ∀ n : ℕ, n₀ ≤ n →
+theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
+    ∃ (lam : ℝ) (k : ℕ), 0 ≤ lam ∧ ∀ s : ℕ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
       ∀ (L : ℕ) (Ω : ℓ²(Link L → ℤ, ℂ)) (E₀ : ℝ),
         (hopData (squareLinks L) (plaquettes L) g).IsGappedGroundStateOn
           (fluxSector (squareLinks L) 0) Ω E₀ Δ →
@@ -778,12 +777,14 @@ theorem exists_abs_regionEntropy_logHeight_sub_le {g : ℝ} (hg : g ≠ 0) {Δ :
               ∀ J : Finset (Link L), Disjoint B J →
                 |regionMutualInformation (heightState Ω M') B J - regionMutualInformation Φ B J| ≤
                   ((n : ℝ) ^ s)⁻¹ := by
+  obtain ⟨lam, k, hlam, H⟩ := exists_isGapped_boxMatrix_logHeight hg hΔ
+  refine ⟨lam, k, hlam, fun s ↦ ?_⟩
   -- the distance `n^{-2 (s + 4)}`
   set σ : ℕ := 2 * (s + 4) with hσ
-  obtain ⟨lam, k, n₁, hlam, H⟩ := exists_isGapped_boxMatrix_logHeight hg hΔ σ
+  obtain ⟨n₁, H⟩ := H σ
   obtain ⟨M₀, hM₀⟩ := exists_norm_cut_flux_le hg ((σ + 3 : ℕ) : ℝ) two_pos
   obtain ⟨n₂, hn₂⟩ := exists_nat_ge (Real.exp M₀)
-  refine ⟨lam, k, max (max n₁ n₂) 127000, hlam, fun n hn L Ω E₀ hsec c ↦ ?_⟩
+  refine ⟨max (max n₁ n₂) 127000, fun n hn L Ω E₀ hsec c ↦ ?_⟩
   have hn1 : n₁ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
   have hn2 : n₂ ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
   have hn3 : 127000 ≤ n := (le_max_right _ _).trans hn

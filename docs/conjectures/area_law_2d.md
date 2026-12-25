@@ -327,7 +327,8 @@ be proved, at every scale `n ≥ N` and with constants that depend on `g` and `�
    (`LGT.BootstrapScales.exists_le_rpow_of_round`);
 2. the collar bound. In the proof for spins it is derived from the bound in 1; this derivation is not repeated yet;
 3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
-   is not applied yet.
+   is not applied yet. The statement, and the check on paper that the radius closes, are in
+   `area_law_amplification.md`.
 
 They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
 of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a

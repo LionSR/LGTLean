@@ -25,7 +25,8 @@ Each depends on the ones before it, and all of them on `g` and `Δ` only.
    norm `J` of the plaquette and penalty terms and their sum at a vertex.
 2. The gap `γ = Δ / (2 c)` of the positive constraints, `c = positiveNormalization 1 (Δ/4) J`, and the
    constants `C₃`, `c₃` of their tails (`LGT.ProductTerms.exists_positiveConstraints_onsite` at the gap
-   `Δ/2`). They do not depend on the on-site terms.
+   `Δ/2`). They do not depend on the on-site terms. This is for `p = 1`; the amplification needs a second family
+   with `p` above `10⁵` (`area_law_amplification.md`).
 3. `C₁`, the constant of the radius `r₀ = ⌈C₁ (log n)²⌉` (`LGT.ProductTerms.exists_truncation`).
 4. `e₀ < 1` and `C₀` with `E(r) ≤ C₀ r^(1 + e₀)` (`LGT.CompactQED.exists_entropy_restrictVector_le_rpow`).
 5. `ℓ = (1 - e₀) / 200000`, `μ`, `κ`, `ν`: the exponents of `BootstrapParameters` at `e₀`. They stay fixed
