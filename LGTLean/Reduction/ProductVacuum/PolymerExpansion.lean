@@ -830,6 +830,26 @@ theorem clusterFun_ne_zero (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {J : Finset E} {y : 
       · exact Nat.le_add_left _ _
       · exact Nat.le_add_right _ _
 
+/-- **The heights of the truncated vacuum**: a height that vanishes at the vacuum and whose sum is
+at most `r n` in the order `n` of the dressing is at most `r M` at every site. -/
+theorem height_le_of_truncatedVacuum_ne_zero (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {ht : ∀ e, X e → ℕ}
+    {r : ℕ} (h0 : ∀ e, ht e (o e) = 0)
+    (hr : ∀ n x, dressingCoeff σ ε A c n x ≠ 0 → ∑ e, ht e (x e) ≤ r * n) {x : Config X}
+    (hx : truncatedVacuum S σ ε A c ρ M x ≠ 0) (e : E) : ht e (x e) ≤ r * M := by
+  classical
+  rw [truncatedVacuum_eq h hch hc hρ0 hρ] at hx
+  obtain ⟨𝒥, -, h𝒥⟩ := exists_ne_zero_of_sum_ne_zero hx
+  have h1 := (ite_ne_right_iff.1 (left_ne_zero_of_mul h𝒥)).1
+  by_cases he : x e = o e
+  · rw [he, h0]
+    exact Nat.zero_le _
+  · obtain ⟨J, hJ, heJ⟩ := mem_biUnion.1 (h1 ((mem_excited o).2 he))
+    have h2 := prod_ne_zero_iff.1 (right_ne_zero_of_mul h𝒥) J hJ
+    have h3 := (clusterFun_ne_zero h hch hc hρ0 hρ h2).2.2 ht r h0 hr
+    refine le_trans ?_ ((single_le_sum (f := fun e ↦ ht e (keep o J x e))
+      (fun _ _ ↦ Nat.zero_le _) (mem_univ e)).trans h3)
+    rw [keep, ite_eq_left (show e ∈ J from heJ)]
+
 /-- **The function of the clusters is neutral.** For fermions the clusters have an even parity. -/
 theorem clusterFun_eq_zero_of_charge (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) {J : Finset E} {y : Config X}
     (hy : χ y ≠ 0) : clusterFun S σ ε A c ρ M J y = 0 := by

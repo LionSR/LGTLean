@@ -221,20 +221,8 @@ theorem exists_gpeps_eq_truncatedVacuum (Λ : Lattice V E)
     obtain ⟨hl1, hl2⟩ := mem_filter.1 hl
     obtain ⟨⟨Q, h1, h2, h3⟩, h4⟩ := hspec l hl1
     exact ⟨⟨Q, h1, h2, h3⟩, hl2, ((hmem l).1 hl1).2.2, h4⟩
-  · -- A link that is not in the vacuum state belongs to a cluster.
-    rw [truncatedVacuum_eq h (isCentralCharge_trivial _) hc hρ0 hρ] at hx
-    obtain ⟨𝒥, -, h𝒥⟩ := exists_ne_zero_of_sum_ne_zero hx
-    have h1 := (ite_ne_right_iff.1 (left_ne_zero_of_mul h𝒥)).1
-    by_cases he : x e = o
-    · rw [he, hfo]
-      exact Nat.zero_le _
-    · obtain ⟨J, hJ, heJ⟩ := mem_biUnion.1 (h1 ((mem_excited oE).2 he))
-      have h2 := prod_ne_zero_iff.1 (right_ne_zero_of_mul h𝒥) J hJ
-      have h3 := (clusterFun_ne_zero h (isCentralCharge_trivial _) hc hρ0 hρ h2).2.2
-        (fun _ ↦ f) r (fun _ ↦ hfo) hr
-      refine le_trans ?_ ((single_le_sum (f := fun e ↦ f (keep oE J x e))
-        (fun _ _ ↦ Nat.zero_le _) (mem_univ e)).trans h3)
-      rw [keep, ite_eq_left (show e ∈ J from heJ)]
+  · exact height_le_of_truncatedVacuum_ne_zero h (isCentralCharge_trivial _) hc hρ0 hρ
+      (ht := fun _ ↦ f) (fun _ ↦ hfo) hr hx e
 
 end PEPS
 
