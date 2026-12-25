@@ -231,7 +231,7 @@ theorem dressing_conjDiag (hμ : IsSiteFactor o μ) (Φ : Interaction X S) (c : 
       siteProd μ * (clusterIterate o ε Φ (n + 1) c - clusterIterate o ε Φ n c) := fun n ↦ by
     rw [clusterIterate_conjDiag, clusterIterate_conjDiag, mul_sub]
     rfl
-  rw [dressing, funext h1, hs.tsum_mul_left]
+  rw [dressing_eq_tsum, dressing_eq_tsum, funext h1, hs.tsum_mul_left]
   rfl
 
 /-- The series of the dressing converges. -/
@@ -259,7 +259,12 @@ theorem dressing_eq_zero_of_commute {p : ENNReal} [Fact (1 ≤ p)] {Φ : Interac
     rw [Interaction.mk.injEq]
     exact h2
   have h2 : dressing o ε (conjDiag hμ Φ) c = dressing o ε Φ c := by
-    simp only [dressing, clusterIterate, h1]
+    have h4 : ∀ n, clusterIterate o ε (conjDiag hμ Φ) n c = clusterIterate o ε Φ n c := fun n ↦ by
+      induction n with
+      | zero => rw [clusterIterate_zero, clusterIterate_zero]
+      | succ n ih => rw [clusterIterate_succ, clusterIterate_succ, ih, h1]
+    rw [dressing_eq_tsum, dressing_eq_tsum]
+    simp only [h4]
   have h3 := congrFun (h2.symm.trans (dressing_conjDiag hμ Φ c (h.summable_clusterIterate_sub hc)))
     x
   have h4 : (siteProd μ x - 1) * dressing o ε Φ c x = 0 := by

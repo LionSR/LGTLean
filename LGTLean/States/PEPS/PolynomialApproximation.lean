@@ -24,9 +24,10 @@ dimension is polynomial in `L`.
 
 **Hypotheses.** Two conditions on the vector `Ω`.
 
-* `LGT.ProductTerms.IsProductTermGroundState`: `Ω` is the unique ground state, with a gap `Δ`, of a
-  Hamiltonian of range `R` whose terms across a cut are sums of at most `N²` products and have norm
-  at most `J`.
+* `LGT.ProductTerms.IsProductTermGroundState`: `Ω` is the only ground state among the vectors
+  that are invariant under a local symmetry of range `R`, with a gap `Δ` **on these vectors**, of a
+  Hamiltonian of range `R` that commutes with the symmetry and whose terms across a cut are sums of
+  at most `N²` products and have norm at most `J`. Without a symmetry this is a gap on all vectors.
 * `LGT.ProductTerms.StateBounds`: bounds of the entropy of a site, the area law, and the collar and
   amplification bounds for the set of all sites, with given constants.
 
@@ -172,11 +173,13 @@ structure StateBounds (σ C_A D₀ Ctpl C₁ C₂ : ℝ) (N₁ N₂ : ℕ) {Λ :
 
 /-- **An approximation by projected entangled pair states with a polynomial dependence on the local
 dimension.** For all constants there are `A`, `k`, `c` and `L₀` with the following property. Let `Ω`
-be a vector on the `L × L` square lattice, `L ≥ 2`, with `q ≥ 2` states at a site and
-`L ≥ L₀ (1 + log q)`. Let `Ω` be the unique ground state, with a gap `Δ`, of a Hamiltonian of range
-`R` whose terms across a cut have norm at most `J` and are sums of at most `N²` products, and let it
-satisfy `LGT.ProductTerms.StateBounds`. Then `Ω` is within `1/L`, up to a phase, of the normalized
-vector of a projected entangled pair state of bond dimension at most `A q^k L^c`.
+be a vector on the `L × L` square lattice, `L ≥ 2`, with `q ≥ 2` states at a site and `L ≥ L₀ (1 +
+log q)`. Let `Ω` be an eigenvector of a Hamiltonian of range `R` whose terms across a cut have norm
+at most `J` and are sums of at most `N²` products, invariant under a local symmetry of the
+Hamiltonian, with a gap `Δ` **on the invariant vectors**
+(`LGT.ProductTerms.IsProductTermGroundState`), and let it satisfy `LGT.ProductTerms.StateBounds`.
+Then `Ω` is within `1/L`, up to a phase, of the normalized vector of a projected entangled pair
+state of bond dimension at most `A q^k L^c`.
 
 **The constants depend neither on `q` nor on the terms on one site.** -/
 theorem exists_hasPEPSApproximation {R N : ℕ} {J Δ σ C_A D₀ Ctpl C₁ C₂ : ℝ} {N₁ N₂ : ℕ} (hR : 1 ≤ R)
@@ -220,8 +223,8 @@ theorem exists_hasPEPSApproximation {R N : ℕ} {J Δ σ C_A D₀ Ctpl C₁ C₂
     fun L Ω ↦ IsProductTermGroundState q R N J Δ L Ω ∧
       StateBounds (X := fun _ ↦ Fin q) σ C_A D₀ Ctpl C₁ C₂ N₁ N₂ (rectangleAreaLawState Ω) with hG
   have hunit : ∀ L Ω, G L Ω → ‖Ω‖ = 1 := fun L Ω h ↦ by
-    obtain ⟨⟨H, hH, E₀, h1, -⟩, -⟩ := h
-    exact (norm_rectangleAreaLawState Ω).symm.trans h1
+    obtain ⟨⟨H, W, _, 𝔏, -, -, -, E₀, h1⟩, -⟩ := h
+    exact (norm_rectangleAreaLawState Ω).symm.trans h1.norm_eq_one
   have hcell : SquareCellInformationBound q G cl Cc Kc :=
     squareCellInformationBound hσ hD₀ hCtpl (fun L Ω h ↦
       ⟨(norm_rectangleAreaLawState Ω).trans (hunit L Ω h), h.2.site_le, h.2.collar,
@@ -244,9 +247,10 @@ theorem exists_hasPEPSApproximation {R N : ℕ} {J Δ σ C_A D₀ Ctpl C₁ C₂
       ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)), G L Ω →
       AdaptivePatchSupply (cellCenterPos L) Ω (20 * D) (adaptivePatchPrefactor q (20 * D)) e
         60 L := fun L hL Ω h ↦ by
-    obtain ⟨H, hH, E₀, h1, h2, h3⟩ := h.1
-    exact AdaptivePatchSupply.cellCenterPos
-      (adaptivePatchSupply harea (by omega) hR hΔ (by linarith) (by norm_num) hL h H hH h1 h2 h3)
+    obtain ⟨H, W, _, 𝔏, hH, -, -, E₀, h1⟩ := h.1
+    exact AdaptivePatchSupply.cellCenterPos (adaptivePatchSupply_of_invariantGap harea (by omega) hR
+      hΔ (by linarith) (by norm_num) hL h H hH 𝔏.toOnsite h1.norm_eq_one h1.isInvariantVector
+      h1.eigen h1.gap)
   have hsize : pepsSizeThresholdOf (M * (1 + Real.log q)) ≤ L :=
     max_le (Nat.ceil_le.2 (max_le hqL (hM1.trans hML)))
       (Nat.ceil_le.2 (((le_max_right _ _).trans (le_max_right _ _)).trans hML))

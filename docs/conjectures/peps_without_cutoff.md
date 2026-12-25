@@ -17,6 +17,7 @@ hypothesis on the gap; and both with commuting matter. See "What is proved". For
 - **With matter** (`Examples/CompactGroupMatterPEPS.lean`): `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap`, given a gap `Δ` on all states, and
   `exists_groundState_matter_hasGaussPEPS`, at strong coupling and for heavy matter, `320 e N B < Δ₀`, without a hypothesis on the gap. The error is `3/(2 (L + 1))` on the
   `(L + 1) × (L + 1)` square of vertices, `L ≥ 1`. The physical space of a vertex is its matter and its outgoing links. See "With matter".
+  From a gap on the gauge-invariant states only and a bound of the electric energy of every link with probability `3/4`, at any coupling: `exists_hasGaussPEPS_of_physical_gap` (`Examples/CompactGroupMatterPhysicalGapPEPS.lean`), see `physical_gap.md`.
 - **For any sites at the vertices** (`States/PEPS/SiteApproximation.lean`): `LGT.LocalCutoff.exists_hasNearbySitePEPS` and `HasNearbySitePEPS.exists_invariant`. The theorems
   for the links and for the links with matter are instances.
 - `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
@@ -109,7 +110,7 @@ For the vector `Φ` of step 0 they are proved in `exists_stateBounds`, from `Sta
 `onsiteResetWidth R J Δ p` does not depend on `q`, and the threshold `onsiteResetThreshold q R J Δ p` depends on it through `1 + log q`. The proof is
 written out in the section "The information reset with on-site terms apart" below.
 
-**II. The patches. Proved**, given the gap and the area law for squares: `LGT.ProductTerms.adaptivePatchSupply`
+**II. The patches. Proved**, given the gap and the area law for squares: `LGT.ProductTerms.adaptivePatchSupply_of_invariantGap`
 (`States/PEPS/PatchSupply.lean`). The exponent `patchExponent R N J Δ B₀ p C_A` contains neither the number `q` of states of a site nor
 the on-site terms; `q` is in the prefactor `max (q^81) (1 + B₀/2)` only. Of the Hamiltonian only the energy of the optimal filters is used. On-site
 terms never cross a square, and for a term that is a sum of `N²` products across the cut the factor `q^(4R(R+1)) J` of TNLean becomes
@@ -118,7 +119,7 @@ for the truncated gauge theory (`isProductTermGroundState_embedVector`).
 
 **III. Assembly. Proved: (PV)**, `LGT.ProductTerms.exists_hasPEPSApproximation` (`States/PEPS/PolynomialApproximation.lean`). For given `R, N, J, Δ` and
 constants of the bounds there are `A, k, c, L₀` such that every vector on the `L × L` lattice with `q` states of a site and `L ≥ L₀ (1 + log q)`, which is the
-unique ground state with gap `Δ` of a Hamiltonian with product terms (`IsProductTermGroundState`) and has the bounds `StateBounds`, is within `1/L` of a PEPS
+unique ground state, with gap `Δ`, among the vectors invariant under a local symmetry, of a Hamiltonian with product terms (`IsProductTermGroundState`; without a symmetry, among all vectors) and has the bounds `StateBounds`, is within `1/L` of a PEPS
 of bond dimension at most `A q^k L^c`. The constants depend neither on `q` nor on the terms on one site. Its application to `Φ` is `exists_hasPEPSApproximation_site`; the number of
 states `q` is a power of `L` there, which is enough.
 

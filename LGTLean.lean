@@ -20,6 +20,8 @@ import LGTLean.Examples.CompactGroupFermions
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupMatterPEPS
+import LGTLean.Examples.CompactGroupMatterPhysicalGap
+import LGTLean.Examples.CompactGroupMatterPhysicalGapPEPS
 import LGTLean.Examples.CompactGroupPEPS
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactGroupStrongCouplingGap
@@ -240,6 +242,7 @@ import LGTLean.Examples.Z2Square.ToricCode
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
+import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
@@ -568,11 +571,15 @@ import LGTLean.Models.SU2Lattice.VacuumEnergy
 import LGTLean.Models.SU2Prepotential.Comparison
 import LGTLean.Models.SU2Prepotential.Defs
 import LGTLean.Models.SU2Prepotential.FluxBound
+import LGTLean.Models.SU3Vertex.CubicAction
+import LGTLean.Models.SU3Vertex.CubicNormalForm
 import LGTLean.Models.SU3Vertex.CubicOperator
+import LGTLean.Models.SU3Vertex.CubicSpectrum
 import LGTLean.Models.SU3Vertex.Defs
 import LGTLean.Models.SU3Vertex.Expansion
 import LGTLean.Models.SU3Vertex.Harmonic
 import LGTLean.Models.SU3Vertex.Invariant
+import LGTLean.Models.SU3Vertex.RationalOverlaps
 import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.Schwinger.ChainTree
@@ -674,6 +681,7 @@ import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.MatterSites
 import LGTLean.Models.YangMills.MatterSitesGauss
+import LGTLean.Models.YangMills.MatterSitesSymmetry
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
@@ -815,6 +823,9 @@ import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
 import LGTLean.Net.InvariantFilter.LocalSymmetry
 import LGTLean.Net.InvariantFilter.Optimum
+import LGTLean.Net.InvariantFilter.PatchMinimum
+import LGTLean.Net.InvariantFilter.PatchStationarity
+import LGTLean.Net.InvariantFilter.Penalty
 import LGTLean.Net.InvariantFilter.PinCost
 import LGTLean.Net.InvariantFilter.Pins
 import LGTLean.Net.InvariantFilter.ProductSymmetry
@@ -1006,8 +1017,10 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
+import LGTLean.Net.ProductTerms.DressedLocalization
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PaddedSites
+import LGTLean.Net.ProductTerms.PaddedSymmetry
 import LGTLean.Net.ProductTerms.Padding
 import LGTLean.Net.ProductTerms.PatchEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
@@ -1345,6 +1358,7 @@ import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
+import LGTLean.Reduction.CoarseHeight
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
@@ -1519,10 +1533,13 @@ import LGTLean.Reduction.ProductVacuum.DressedOverlap
 import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
+import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
+import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
+import LGTLean.Reduction.ProductVacuum.FlipModel
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
@@ -1552,6 +1569,7 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.TrialGroundState

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.CoarseHeight
 import LGTLean.States.PlanarInitial
 import LGTLean.States.PlanarScan
 
@@ -21,13 +22,15 @@ assumed about the energy of the functions that are not invariant.
 
 **Then the entropy of `Ω` on the links with positions in `A` is at most `C |∂A|` for every set `A`
 of sites**, with a constant `C` that depends on the bounds of the Hamiltonian and of the tails and
-on `Δ` only, not on `Λ` or `A`, and without a cutoff. There are three statements.
+on `Δ` only, not on `Λ` or `A`, and without a cutoff. There are four statements.
 
 * `LGT.LocalCutoff.exists_configEntropy_le_of_initial`: under the hypothesis that the entropy of `Ω`
   on rectangles of side `r` far from the boundary of `A` is at most `C₀ r^(1 + e₀)`, `e₀ < 1`.
 * `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`: if every term is a sum of at most `N`
   products of contractions of the links with coefficients of at most `J`
   (`ManyBody.HasSiteProducts`). **The number of products enters through the initial bound only.**
+* `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`: the tails follow from the gap on the
+  invariant functions, if the height of every link is at most `m₀` with probability `3/4`.
 * `LGT.LocalCutoff.exists_configEntropy_le`: the case of a gap `Δ` on all functions. The tails are
   then a theorem, and the symmetry is the one without members.
 
@@ -187,6 +190,31 @@ theorem exists_configEntropy_le_of_groundState (D : PlanarBounds) (J : ℝ) (N :
   obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_initial D hΔ m hC₀ h0 h1
     (by omega : 1 ≤ 2 * D.R + 11)
   exact ⟨C, hC, fun hΛ h hprod hΩ A ↦ H hΛ h hΩ (H₀ h hΩ hprod) A⟩
+
+/-- **The area law from a gap on the invariant functions, with bounded heights.** The tails of
+`LGT.LocalCutoff.exists_configEntropy_le_of_groundState` follow from the gap `Δ` on the invariant
+functions if the height of every link is larger than `m₀` with probability at most `1/4`
+(`LGT.LocalCutoff.exists_isPlanarGroundState_of_height_le`). `C` depends on `m₀`, not on the energy
+of a function that is not invariant.
+
+**The bound of the heights is a hypothesis on `Ω`**, next to the gap. It is not a consequence of
+the gap on the invariant functions. -/
+theorem exists_configEntropy_le_of_height_le (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ}
+    (hΔ : 0 < Δ) (m₀ : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq κ] [Fintype P]
+      {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ} {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ} {o : κ} {W : Type} [Fintype W]
+      {𝒰 : W → Set (𝔼 → Matrix κ κ ℂ)} {Sg : W → Finset 𝔼} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}
+      [Nonempty 𝔼],
+      (planeDomainGraph Λ).Preconnected → IsPlanarHamiltonian D pos T S f u o →
+      (∀ p, HasSiteProducts (S p) (T p) J N) → IsPlanarSymmetry D pos T f u 𝒰 Sg →
+      IsGappedGroundStateOn (invariantSubspace f 𝒰) (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ →
+      (∀ e, ‖cut {k : 𝔼 → κ | m₀ < f (k e)} Ω‖ ^ 2 ≤ 1 / 4) →
+      ∀ A : Finset ↥Λ, configEntropy Ω (sitesOver pos A) ≤
+        ENNReal.ofReal (C * (edgeBoundary (planeDomainGraph Λ) A).card) := by
+  obtain ⟨K, m, Hm⟩ := exists_isPlanarGroundState_of_height_le D hΔ m₀ D.tailPower
+  obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_groundState (D.coarsen K) J N hΔ m
+  exact ⟨C, hC, fun hΛ h hprod hU hΩ h0 A ↦ H hΛ (h.coarsen K) hprod (Hm h hU hΩ h0) A⟩
 
 /-- **The area law for planar Hamiltonians without a cutoff, from a gap on all functions.** For all
 bounds `D`, every `J`, `N` and every gap `Δ > 0` there is `C ≥ 0` with the following property. Let

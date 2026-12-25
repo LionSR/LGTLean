@@ -1,6 +1,8 @@
 # Is a gap on the gauge-invariant states enough? The uses of the gap, one by one
 
-**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. Not yet in Lean: the corollary for a compact group with matter from the physical gap and (M), and everything on PEPS (steps 11 and 12). The arguments of this file are paper arguments, unrefereed, unless a declaration is named. The question: the area law and the
+**Status, 2026-12-25.** Proved in Lean: **the area law for planar Hamiltonians from a gap on the functions that are invariant under a local symmetry, with exponential tails of the heights as the second hypothesis** (`LGT.LocalCutoff.exists_configEntropy_le_of_groundState`, section "The general theorem"). The theorem for a gap on all states is its case without a symmetry. The tails follow from (M) (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). **The corollary for a compact matrix group with commuting matter at every coupling** is `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` (`Examples/CompactGroupMatterPhysicalGap.lean`), with the gap on the gauge-invariant states and (M) as the two hypotheses on the ground state. **The approximation by projected entangled pair states** follows from the same two hypotheses, for planar Hamiltonians (`LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le`, section "PEPS") and for a compact matrix group with commuting matter at every coupling, where the network is gauge invariant (`LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`). The arguments of this file are paper arguments, unrefereed, unless a declaration is named.
+
+The question: the area law and the
 PEPS theorem with matter (`LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_hasGaussPEPS_of_gap`) ask for a gap on *all* states. At a general coupling only the gap on the gauge-invariant states is
 physical. `area_law_matter.md`, "The first obstacle", reduces one to the other by a condition (S), that static charges on a set `S` of vertices lower the energy by at most `C |S|`, which we cannot prove.
 
@@ -49,9 +51,9 @@ physical. It holds for links and commuting matter, and for the transformed fermi
 
 | # | Step | File | How the gap on all states enters | Physical gap enough? |
 |---|---|---|---|---|
-| 10 | One cutoff for all links | `States/UniformCutoff.lean` | as 1 and 2 | With (M) |
-| 11 | Patches | `Net/ProductTerms/PatchEnergy.lean`, `States/PEPS/PatchSupply.lean` | a product of filters `(x_j + b)^{-a/2}` on nested squares that minimizes a norm | Yes, after the same change as in 6 |
-| 12 | Information reset | `States/PEPS/InformationReset.lean`, on TNLean `reset_localized_filter_of_supported_gaussian` | gap of `K = H ⊗ 1 + 1 ⊗ H` and of `F_A K F_A` on `V (Ω ⊗ Ω)`, `V` any operator on the buffer | Yes, after a change, see "The reset". The swapped state indeed violates the Gauss law of the two copies at the boundary of `A`, but not the exchanged Gauss law |
+| 10 | One cutoff for all links | `States/UniformCutoff.lean` | as 1 and 2 | With (M). **In Lean**: `LGT.LocalCutoff.exists_uniform_cutoff` |
+| 11 | Patches | `Net/ProductTerms/PatchEnergy.lean`, `States/PEPS/PatchSupply.lean` | a product of filters `(x_j + b)^{-a/2}` on nested squares that minimizes a norm | Yes, after the same change as in 6. **In Lean**: `LGT.ProductTerms.adaptivePatchSupply_of_invariantGap`, `Net/InvariantFilter/{PatchStationarity,PatchMinimum}.lean` |
+| 12 | Information reset | `States/PEPS/InformationReset.lean`, on TNLean `reset_localized_filter_of_supported_gaussian` | gap of `K = H ⊗ 1 + 1 ⊗ H` and of `F_A K F_A` on `V (Ω ⊗ Ω)`, `V` any operator on the buffer | Yes, after a change, see "The reset". **In Lean**: `LGT.ProductTerms.information_reset_onsite`. The swapped state indeed violates the Gauss law of the two copies at the boundary of `A`, but not the exchanged Gauss law |
 | 13 | Gauge invariance of the network | `States/PEPS/InvariantSites.lean` | no gap | — |
 
 ## The cutoff
@@ -147,13 +149,29 @@ The last step is proved in Lean for planar Hamiltonians (`States/PlanarSymmetryC
 
 ## The reset
 
-Let `F` be the exchange of the copies on `A`, and `V` the operator on the buffer that TNLean chooses, with `⟨F(Ω⊗Ω), V(Ω⊗Ω)⟩` not too small. Let `Q` be the product of the projections `F (P_v ⊗ P_v) F` over the vertices `v` near the buffer. Put `V' = Q V`. Then
+The operator `V` on the buffer that TNLean chooses is not invariant under the exchanged symmetry. The way out is a penalty for the vectors that are not invariant, which drops out of the evolution of `V` except near the buffer and near the boundary of `A`.
 
-- `V'` acts on a slightly larger buffer, `‖V'‖ ≤ ‖V‖`, and the overlap is the same, since `Q F(Ω⊗Ω) = F(Ω⊗Ω)`;
-- `V'(Ω ⊗ Ω)` satisfies the exchanged Gauss law at every vertex: far from the buffer because `V` does not act there, near it by `Q`. So `F K F` has its gap there, given the physical gap of `H`;
-- with a projection also on the right, `V'' = Q V (P ⊗ P)_{near}`, the `λ`-terms cancel in `e^{i t F K_λ F} V'' e^{-i t K_λ}`. So this operator is the one for `λ = 0`, and it is local with constants independent of `λ`.
+TNLean's lemma is used as it is, for `H_λ = H + λ Σ_v (1 - P_v)` with `λ` so large that `H_λ` has the gap on all vectors. It asks, for every `V` on the buffer, for a local operator near the truncated Gaussian average of `e^{i t F K_λ F} V e^{-i t K_λ}`, `K_λ = K + λ N`. Since `K` commutes with `N`, this operator is `e^{i t F K F} V_t e^{-i t K}` with `V_t = e^{i t λ F N F} V e^{-i t λ N}`. The terms of `N` at the vertices whose sites do not meet the buffer and do not cross the boundary of `A` commute with `V` and are not changed by `F`, so they cancel in `V_t`. So `V_t` is an operator of norm at most `‖V‖` on a neighbourhood of the buffer and of the boundary of `A`, for every `λ` and `t`, and the evolution under `K` is local with constants independent of `λ`.
 
-TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so it has to be proved again with `Q`.
+The vertices whose sites cross `A` have to be counted as near: they need not meet the buffer if `A` and `C` touch.
+
+**Proved in Lean:**
+
+- `ManyBody.LocalSymmetry.penalty` and `ManyBody.IsInvariantGroundState.exists_penalty` (`Net/InvariantFilter/Penalty.lean`): local terms of range `R`, positive, that commute with each other and with `H`, vanish on `Ω`, and with which the gap `Δ` on the invariant vectors is one on all vectors. Their norm is of the order of the volume.
+- `LGT.ProductTerms.exists_supported_gaussian_integral_dressed` (`Net/ProductTerms/DressedLocalization.lean`): the localization with such terms, with constants that do not depend on their norm.
+- `LGT.ProductTerms.information_reset_onsite` (`States/PEPS/InformationReset.lean`): the reset, with a neighbourhood that is wider by `2R + 1`. The theorem for a gap on all vectors is the case without penalties.
+
+## PEPS
+
+**Proved in Lean.** `LGT.ProductTerms.IsProductTermGroundState` now asks for a gap on the invariant vectors of some local symmetry, and `exists_hasPEPSApproximation` (`States/PEPS/PolynomialApproximation.lean`) holds with it. For planar Hamiltonians without a cutoff (`States/PEPS/SiteApproximation.lean`):
+
+- `LGT.LocalCutoff.exists_hasNearbySitePEPS_of_groundState`: from the gap on the invariant functions and the tails (`IsPlanarGroundState`);
+- `LGT.LocalCutoff.exists_hasNearbySitePEPS_of_height_le`: from the gap on the invariant functions and (M) in the weak form;
+- `LGT.LocalCutoff.exists_hasNearbySitePEPS`: from a gap on all states, a corollary of the first.
+
+The number of states of a site with height at most `M` has to be at most `C e^(a M)`.
+
+*Compact matrix groups with commuting matter.* `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`: with the hypotheses of the area law `exists_configEntropy_le_matter_of_physical_gap` and `L ≥ 1`, a gauge-invariant unit vector within `3/(2 (L + 1))` of `Ω` is a multiple of a projected entangled pair state with bond dimensions at most `A (L + 1)^w`. The single tensors are not shown to be symmetric.
 
 ## The general theorem
 
@@ -164,8 +182,11 @@ TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so
 - `Ω` is a normalized invariant eigenvector with the gap `Δ` **on the invariant functions** (`IsGappedGroundStateOn`);
 - tails: `‖1_{f(k_e) > M} Ω‖ ≤ e^{-p M}` for `M ≥ m`, with `p = 8 a + 422` (`IsPlanarGroundState`).
 
-Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and `N`. No energy of a function that is not invariant occurs, neither as a hypothesis nor in `C`. For a gap on all functions the tails are a theorem (`exists_isPlanarGroundState`), and the previous theorem is a corollary; there is one proof. The tails follow from the physical gap and (M) at a small rate ("The cutoff"); the rate `p` is then reached with the height `⌊f/k⌋`. This last step is not yet in Lean.
+Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and `N`. No energy of a function that is not invariant occurs, neither as a hypothesis nor in `C`. For a gap on all functions the tails are a theorem (`exists_isPlanarGroundState`), and the previous theorem is a corollary; there is one proof. 
 
+**The tails from (M)** (`Reduction/CoarseHeight.lean`, `States/PlanarAreaLaw.lean`): `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`. The tails are replaced by the hypothesis that the height of every link is larger than `m₀` with probability at most `1/4`; `C` depends on `m₀`. By Markov's inequality this follows from a mean height of at most `m₀/4`, or from a mean energy bounded by `ε` (`norm_cut_height_sq_le_of_mean_energy`), so it is a weak form of (M). The gap on the invariant functions gives tails with a small rate ("The cutoff"), and the rate `p` is reached with the height `⌊f/(K+1)⌋`, for which the Hamiltonian is planar with the same power `a` (`IsPlanarHamiltonian.coarsen`).
+
+**Compact matrix groups with commuting matter** (`Examples/CompactGroupMatterPhysicalGap.lean`): `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`. The square lattice of any size; finitely many states of the matter at a vertex; a unitary charge; a diagonal gauge-invariant mass, bounded by `M₁`, which may have any sign and needs no lowest state; couplings `a₀ ≤ a_e ≤ a₁`, `|β_p|, |t_e| ≤ B`, with no condition of strong coupling or heavy matter. Hypotheses on `Ω`: it is an eigenvector in the physical states with a gap `Δ` on them (`physicalSubspace`), and `P(ev(k_e) > ε) ≤ 1/4` for every link, the form of (M) that is used. The gauge transformations are a local symmetry by `MatterSites.isUnitaryProductFamily` (`Models/YangMills/MatterSitesSymmetry.lean`, `Reduction/SiteProductSymmetry.lean`). The group `U(1)` is included, but (M) is not proved for it.
 
 *Data.* A planar Hamiltonian as in `LGT.LocalCutoff.IsPlanarHamiltonian`, `HasSiteProducts` for its terms, and unitary operators `Θ_v(g)`, products over sites near the position `v`, that commute for different `v`, are closed under the adjoint, and commute with the terms and with the heights.
 
@@ -179,6 +200,6 @@ Then `S(A) ≤ C |∂A|`, with `C` a function of the bounds, `Δ`, `m`, `J` and 
 2. The constraints with `1 - P_v` (step 4), and the tail of the surprisal (step 5). **Done**, before the cutoff and the plane.
 3. The filters in `𝒜_D` (step 6). **Done**, with the cost of the symmetry as a hypothesis.
    The cost for a local symmetry: **done** at the abstract level.
-4. The assembly for the area law: **done** for planar Hamiltonians with tails as a hypothesis. Next the tails from (M), and the instances. Then PEPS (steps 11 and 12).
+4. The assembly for the area law: **done** for planar Hamiltonians with (M) as a hypothesis, in the weak form of heights bounded with probability `3/4`. The instance for a compact matrix group with commuting matter: **done**. The theories without matter and with heavy matter use the case of a gap on all states of the same theorem. Then PEPS: steps 10–12, the assembly for planar Hamiltonians and the same instance: **done**. Left: fermions, and (M).
 
 If step 3 turns out too long, there is an intermediate theorem with the initial bound as a hypothesis: `LGT.LocalCutoff.exists_configEntropy_le_of_initial` with the physical gap.

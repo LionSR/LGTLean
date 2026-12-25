@@ -22,6 +22,12 @@ norm `Σ_I ‖P_I f‖_1` of the blocks.
   if it is so on products (`LGT.ProductVacuum.seminorm_map_le_mul_cutNorm`).
 * **The energy denominator.** If the energy is `α(x_A) + β(x_{A^c})` with `α ≥ α₀` and `β ≥ β₀` on
   the support of `f`, then `f / (α + β)` has norm at most `‖f‖_1 / (α₀ + β₀)`.
+* **Fermions.** For the exchange factor of fermions in an order in which `A` comes first, the
+  creation operator of an *even* function is, across the cut, a creation operator for an exchange
+  factor that is a product of one for `A` and one for the complement: in the sign
+  `(-1)^{p(x_{A^c}) p(y_A)}` the parity `p(x_{A^c})` is `p(x_A)`
+  (`LGT.ProductVacuum.ExchangeFactor.FactorsAlong`). So the trace norm has the same properties for
+  it (`LGT.ProductVacuum.isExcitationNorm_cutSeminorm_of_factorsAlong`).
 * **Terms.** If `V = Σ_i a_i ⊗ b_i` acts on at most `k` sites, `Σ_i ‖a_i u‖² ≤ a² ‖u‖²` and
   `Σ_i ‖b_i v‖² ≤ b² ‖v‖²`, then `V` has norm at most `2^{k/2} a b`
   (`LGT.ProductVacuum.excNorm_cut_mulVec_le`). The number of states of a site does not enter, and
@@ -50,9 +56,9 @@ theorem sum_cut_mul (G : RegionConfig X A → ℂ) (H : ComplConfig X A → ℂ)
   rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type', ← (cutEquiv X A).sum_comp]
   rfl
 
-private theorem ite_and_mul {P Q : Prop} [Decidable P] [Decidable Q] (a b a' b' : ℂ) :
-    (if P ∧ Q then a * b * (a' * b') * 1 else 0) =
-      (if P then a * a' * 1 else 0) * if Q then b * b' * 1 else 0 := by
+private theorem ite_and_mul {P Q : Prop} [Decidable P] [Decidable Q] (a b a' b' s t : ℂ) :
+    (if P ∧ Q then a * b * (a' * b') * (s * t) else 0) =
+      (if P then a * a' * s else 0) * if Q then b * b' * t else 0 := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
   ring
 
@@ -139,12 +145,65 @@ theorem norm_toLp_part_le {E' : Type*} [Fintype E'] [DecidableEq E'] {X' : E' �
     · exact le_rfl
     · simp
 
+/-! ### Exchange factors across a cut -/
+
+variable {σA : ExchangeFactor fun e : {e // e ∈ A} ↦ o e}
+  {σB : ExchangeFactor fun e : {e // e ∉ A} ↦ o e}
+
+omit [∀ e, Fintype (X e)] [Fintype E] [DecidableEq E] [∀ e, DecidableEq (X e)] in
+/-- The two sides of a configuration without common excited sites. -/
+theorem Apart.restrict {x y : Config X} (h : Apart o x y) (P : E → Prop) :
+    Apart (fun e : {e // P e} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) := fun e ↦ h e
+
+/-- **The product of exchange factors** for a set of sites and its complement. -/
+def ExchangeFactor.prod (σA : ExchangeFactor fun e : {e // e ∈ A} ↦ o e)
+    (σB : ExchangeFactor fun e : {e // e ∉ A} ↦ o e) : ExchangeFactor o where
+  factor x y := σA.factor (fun e ↦ x e) (fun e ↦ y e) * σB.factor (fun e ↦ x e) (fun e ↦ y e)
+  norm_factor x y := by rw [norm_mul, σA.norm_factor, σB.norm_factor, one_mul]
+  factor_vacuum x := by rw [σA.factor_vacuum, σB.factor_vacuum, one_mul]
+  cocycle x y z hxy hxz hyz := by
+    have h1 := σA.cocycle _ _ _ (hxy.restrict (· ∈ A)) (hxz.restrict (· ∈ A))
+      (hyz.restrict (· ∈ A))
+    have h2 := σB.cocycle _ _ _ (hxy.restrict (· ∉ A)) (hxz.restrict (· ∉ A))
+      (hyz.restrict (· ∉ A))
+    exact (mul_mul_mul_comm _ _ _ _).trans
+      ((congrArg₂ (· * ·) h1 h2).trans (mul_mul_mul_comm _ _ _ _))
+
+variable (A) in
+/-- **An exchange factor that factorizes along a cut** on the central configurations: for these it
+is the product of exchange factors for the two sides. Fermions have this property if the sites of
+`A` come first in their order. -/
+def ExchangeFactor.FactorsAlong (σ : ExchangeFactor o)
+    (σA : ExchangeFactor fun e : {e // e ∈ A} ↦ o e)
+    (σB : ExchangeFactor fun e : {e // e ∉ A} ↦ o e) : Prop :=
+  ∀ x, σ.IsCentral x → ∀ y, Apart o x y → σ.factor x y = (σA.prod σB).factor x y
+
+omit [Fintype E] [∀ e, Fintype (X e)] in
+variable (o A) in
+theorem factorsAlong_trivial :
+    (ExchangeFactor.trivial o).FactorsAlong A (.trivial _) (.trivial _) :=
+  fun _ _ _ _ ↦ (one_mul 1).symm
+
+/-- The creation operators of central functions see the factors on the two sides only. -/
+theorem ExchangeFactor.FactorsAlong.creation_eq {σ : ExchangeFactor o}
+    (hσ : σ.FactorsAlong A σA σB) {T : Config X → ℂ} (hT : σ.IsCentralFun T) :
+    creation σ T = creation (σA.prod σB) T := by
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  by_cases hx : T x = 0
+  · rw [hx, zero_smul, zero_smul]
+  · congr 1
+    refine ext_ket fun y ↦ ?_
+    rw [create_ket, create_ket]
+    split_ifs with hxy
+    · rw [hσ x (hT x hx) y hxy]
+    · rfl
+
 /-- **Creation of products**: `a†(g ⊗ h) (g' ⊗ h') = (a†(g) g') ⊗ (a†(h) h')`. -/
 theorem creation_cutProduct (g g' : RegionConfig X A → ℂ) (h h' : ComplConfig X A → ℂ) :
-    creation (.trivial o) (cutProduct g h) (WithLp.toLp 1 (cutProduct g' h')) =
+    creation (σA.prod σB) (cutProduct g h) (WithLp.toLp 1 (cutProduct g' h')) =
       WithLp.toLp 1 (cutProduct
-        (WithLp.ofLp (creation (.trivial fun e : {e // e ∈ A} ↦ o e) g (WithLp.toLp 1 g')))
-        (WithLp.ofLp (creation (.trivial fun e : {e // e ∉ A} ↦ o e) h (WithLp.toLp 1 h')))) := by
+        (WithLp.ofLp (creation σA g (WithLp.toLp 1 g')))
+        (WithLp.ofLp (creation σB h (WithLp.toLp 1 h')))) := by
   ext z
   have hiff : ∀ x y : Config X, (Apart o x y ∧ join o x y = z) ↔
       (Apart (fun e : {e // e ∈ A} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) ∧
@@ -157,23 +216,25 @@ theorem creation_cutProduct (g g' : RegionConfig X A → ℂ) (h h' : ComplConfi
     simp only [Apart, funext_iff, join, Subtype.forall, ← forall_and]
     refine forall_congr' fun e ↦ ?_
     by_cases he : e ∈ A <;> simp [he]
-  change creation (.trivial o) (cutProduct g h) (WithLp.toLp 1 (cutProduct g' h')) z = _ * _
+  change creation (σA.prod σB) (cutProduct g h) (WithLp.toLp 1 (cutProduct g' h')) z = _ * _
   rw [creation_apply, creation_apply, creation_apply]
   have h1 : ∀ x y : Config X, (if Apart o x y ∧ join o x y = z then
       cutProduct g h x * (WithLp.toLp 1 (cutProduct g' h')) y *
-        (ExchangeFactor.trivial o).factor x y else 0) =
+        (σA.prod σB).factor x y else 0) =
       if (Apart (fun e : {e // e ∈ A} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) ∧
         join (fun e : {e // e ∈ A} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) =
           fun e : {e // e ∈ A} ↦ z e) ∧
       (Apart (fun e : {e // e ∉ A} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) ∧
         join (fun e : {e // e ∉ A} ↦ o e) (fun e ↦ x e) (fun e ↦ y e) =
-          fun e : {e // e ∉ A} ↦ z e) then cutProduct g h x * cutProduct g' h' y * 1 else 0 :=
+          fun e : {e // e ∉ A} ↦ z e) then cutProduct g h x * cutProduct g' h' y *
+            (σA.factor (fun e ↦ x e) (fun e ↦ y e) * σB.factor (fun e ↦ x e) (fun e ↦ y e))
+          else 0 :=
     fun x y ↦ if_congr (hiff x y) rfl rfl
   simp only [h1]
   rw [← sum_cut_mul (A := A)]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [← sum_cut_mul (A := A)]
-  exact Finset.sum_congr rfl fun y _ ↦ ite_and_mul _ _ _ _
+  exact Finset.sum_congr rfl fun y _ ↦ ite_and_mul _ _ _ _ _ _
 
 /-! ### The energy denominator -/
 
@@ -308,20 +369,37 @@ theorem cutNorm_div_add_le {f : Config X → ℂ} {U : Set (RegionConfig X A)}
 
 /-! ### The trace norm as a norm of excitations -/
 
+variable (o A) in
+/-- The vacuum is a product. -/
+theorem ket_eq_cutProduct : ket o = WithLp.toLp 1 (cutProduct (A := A)
+    (WithLp.ofLp (ket fun e : {e // e ∈ A} ↦ o e))
+    (WithLp.ofLp (ket fun e : {e // e ∉ A} ↦ o e))) := by
+  ext x
+  change ket o x = _ * _
+  rw [ket_apply, ket_apply, ket_apply]
+  have h2 : x = o ↔ (fun e : {e // e ∈ A} ↦ x e) = (fun e : {e // e ∈ A} ↦ o e) ∧
+      (fun e : {e // e ∉ A} ↦ x e) = fun e : {e // e ∉ A} ↦ o e := by
+    simp only [funext_iff, Subtype.forall, ← forall_and]
+    refine forall_congr' fun e ↦ ?_
+    by_cases he : e ∈ A <;> simp [he]
+  by_cases h3 : (fun e : {e // e ∈ A} ↦ x e) = (fun e : {e // e ∈ A} ↦ o e) <;>
+    by_cases h4 : (fun e : {e // e ∉ A} ↦ x e) = (fun e : {e // e ∉ A} ↦ o e) <;>
+      simp [h2, h3, h4]
+
 /-- The creation operator as a linear function of the excitations with the set `I` of excited
 sites. -/
-private def creationPart (o : Config X) (I : Finset E) (f : L1 (Config X)) :
+private def creationPart (σ : ExchangeFactor o) (I : Finset E) (f : L1 (Config X)) :
     L1 (Config X) →ₗ[ℂ] L1 (Config X) where
-  toFun T := creation (.trivial o) (part o I (WithLp.ofLp T)) f
+  toFun T := creation σ (part o I (WithLp.ofLp T)) f
   map_add' T T' := by rw [WithLp.ofLp_add, part_add, creation_add, add_apply]
   map_smul' c T := by
     rw [WithLp.ofLp_smul, part_smul]
     simp [creation, Finset.smul_sum, smul_smul, sum_apply]
 
 /-- **The trace norm across a cut has the properties on which the perturbation theory of a product
-vacuum rests.** -/
-theorem isExcitationNorm_cutSeminorm (A : Finset E) :
-    IsExcitationNorm (.trivial o) (cutSeminorm X A) where
+vacuum rests**, for every exchange factor that factorizes along the cut. -/
+theorem isExcitationNorm_cutSeminorm_of_factorsAlong {σ : ExchangeFactor o}
+    (hσ : σ.FactorsAlong A σA σB) : IsExcitationNorm σ (cutSeminorm X A) where
   apply_le f x := by
     have h := seminorm_map_le_mul_cutNorm (A := A) (C := 1) (normSeminorm ℂ ℂ)
       (PiLp.proj 1 (fun _ : Config X ↦ ℂ) x).toLinearMap (fun g h ↦ ?_) f
@@ -331,51 +409,38 @@ theorem isExcitationNorm_cutSeminorm (A : Finset E) :
       exact mul_le_mul (PiLp.norm_apply_le (WithLp.toLp 2 g) _)
         (PiLp.norm_apply_le (WithLp.toLp 2 h) _) (norm_nonneg _) (norm_nonneg _)
   ket_le := by
-    have h1 : ket o = WithLp.toLp 1 (cutProduct (A := A)
-        (WithLp.ofLp (ket fun e : {e // e ∈ A} ↦ o e))
-        (WithLp.ofLp (ket fun e : {e // e ∉ A} ↦ o e))) := by
-      ext x
-      change ket o x = _ * _
-      rw [ket_apply, ket_apply, ket_apply]
-      have h2 : x = o ↔ (fun e : {e // e ∈ A} ↦ x e) = (fun e : {e // e ∈ A} ↦ o e) ∧
-          (fun e : {e // e ∉ A} ↦ x e) = fun e : {e // e ∉ A} ↦ o e := by
-        simp only [funext_iff, Subtype.forall, ← forall_and]
-        refine forall_congr' fun e ↦ ?_
-        by_cases he : e ∈ A <;> simp [he]
-      by_cases h3 : (fun e : {e // e ∈ A} ↦ x e) = (fun e : {e // e ∈ A} ↦ o e) <;>
-        by_cases h4 : (fun e : {e // e ∉ A} ↦ x e) = (fun e : {e // e ∉ A} ↦ o e) <;>
-          simp [h2, h3, h4]
-    rw [h1]
+    rw [ket_eq_cutProduct o A]
     refine (cutNorm_cutProduct_le _ _).trans (le_of_eq ?_)
     have h2 := (PiLp.norm_single (p := 2) (β := fun _ : RegionConfig X A ↦ ℂ)
       (fun e ↦ o e) 1).trans norm_one
     have h3 := (PiLp.norm_single (p := 2) (β := fun _ : ComplConfig X A ↦ ℂ)
       (fun e ↦ o e) 1).trans norm_one
     exact (congrArg₂ (· * ·) h2 h3).trans (one_mul 1)
-  creation_le I T f hT := by
+  creation_le I T f hTc hT := by
+    rw [hσ.creation_eq hTc]
     have h1 : ∀ (g : RegionConfig X A → ℂ) (h : ComplConfig X A → ℂ) (f : L1 (Config X)),
-        cutSeminorm X A (creation (.trivial o) (part o I (cutProduct g h)) f) ≤
+        cutSeminorm X A (creation (σA.prod σB) (part o I (cutProduct g h)) f) ≤
           ‖WithLp.toLp 2 g‖ * ‖WithLp.toLp 2 h‖ * cutNorm A f := fun g h f ↦ by
       refine seminorm_map_le_mul_cutNorm (cutSeminorm X A)
-        (creation (.trivial o) (part o I (cutProduct g h))).toLinearMap (fun g' h' ↦ ?_) f
-      change cutNorm A (creation (.trivial o) (part o I (cutProduct g h))
+        (creation (σA.prod σB) (part o I (cutProduct g h))).toLinearMap (fun g' h' ↦ ?_) f
+      change cutNorm A (creation (σA.prod σB) (part o I (cutProduct g h))
         (WithLp.toLp 1 (cutProduct g' h'))) ≤ _
       rw [part_cutProduct, creation_cutProduct]
       refine (cutNorm_cutProduct_le _ _).trans ?_
-      have h2 := (norm_toLp_creation_le 2 (.trivial fun e : {e // e ∈ A} ↦ o e)
+      have h2 := (norm_toLp_creation_le 2 σA
         (T := part (fun e ↦ o e) (I.subtype (· ∈ A)) g) (fun x hx ↦ (ite_ne_right_iff.mp hx).1)
         (WithLp.toLp 1 g')).trans
         (mul_le_mul_of_nonneg_right (norm_toLp_part_le _ _ g) (norm_nonneg _))
-      have h3 := (norm_toLp_creation_le 2 (.trivial fun e : {e // e ∉ A} ↦ o e)
+      have h3 := (norm_toLp_creation_le 2 σB
         (T := part (fun e ↦ o e) (I.subtype (· ∉ A)) h) (fun x hx ↦ (ite_ne_right_iff.mp hx).1)
         (WithLp.toLp 1 h')).trans
         (mul_le_mul_of_nonneg_right (norm_toLp_part_le _ _ h) (norm_nonneg _))
       refine (mul_le_mul h2 h3 (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
       ring
-    have h2 := seminorm_map_le_mul_cutNorm (cutSeminorm X A) (creationPart o I f)
+    have h2 := seminorm_map_le_mul_cutNorm (cutSeminorm X A) (creationPart (σA.prod σB) I f)
       (C := cutNorm A f) (fun g h ↦ (h1 g h f).trans_eq (mul_comm _ _)) (WithLp.toLp 1 T)
     have h3 : part o I T = T := by rw [part_eq o hT, ite_eq_left rfl]
-    change cutNorm A (creation (.trivial o) (part o I T) f) ≤ _ at h2
+    change cutNorm A (creation (σA.prod σB) (part o I T) f) ≤ _ at h2
     rw [h3] at h2
     exact h2.trans_eq (mul_comm _ _)
   energy_le ε Δ hΔ h0 hε I f hI hf := by
@@ -407,6 +472,12 @@ theorem isExcitationNorm_cutSeminorm (A : Finset E) :
         exact mul_pos hΔ (by exact_mod_cast hI.card_pos))
     rw [← mul_add, ← hcard] at h1
     exact h1
+
+/-- **The trace norm across a cut has the properties on which the perturbation theory of a product
+vacuum rests.** -/
+theorem isExcitationNorm_cutSeminorm (A : Finset E) :
+    IsExcitationNorm (.trivial o) (cutSeminorm X A) :=
+  isExcitationNorm_cutSeminorm_of_factorsAlong (factorsAlong_trivial o A)
 
 /-! ### Terms of an interaction -/
 

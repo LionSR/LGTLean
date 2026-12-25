@@ -12,10 +12,13 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 |---|---|
 | `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
 | the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
-| the same from a gap on the functions invariant under a local symmetry, with exponentially small probabilities of large heights as a hypothesis | `LGT.LocalCutoff.exists_configEntropy_le_of_groundState` |
+| the same from a gap on the functions invariant under a local symmetry, with every height at most a constant with probability `3/4` as a hypothesis | `LGT.LocalCutoff.exists_configEntropy_le_of_height_le` |
+| a compact matrix group with commuting matter at every coupling, from a gap on the gauge-invariant states and a bound of the electric energy of every link with probability `3/4` | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` |
 | PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
 | the same with a tensor on every vertex and link and every tensor symmetric under the group | `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap` |
 | the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
+| `S(A) ≤ C \|∂A\|` with finitely many states of commuting matter at a vertex, any coupling, from a gap on the gauge-invariant states and an electric energy of every link at most a constant with probability `3/4` as a second hypothesis | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap` |
+| PEPS for the same theory from the same two hypotheses, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
 

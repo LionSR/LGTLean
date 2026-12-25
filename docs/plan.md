@@ -2890,8 +2890,11 @@ Stage 16, started:
   `Reduction/ProductVacuum/SelectionRule.lean`, the last to be moved to QICLean)
 - [x] a perimeter law for products of phases in the ground state of a weakly perturbed product vacuum with finitely many states at a site, uniform in the
   number of sites (`Reduction/ProductVacuum/{PolymerGas,HardCoreGas,DressedOverlap,DiagonalConjugation,PerimeterLaw}.lean`, to be moved to QICLean)
-- [ ] the Wilson loops of the `ℤ₂` theory in `2+1` dimensions: the perimeter law at weak coupling through the duality, the area law at strong
-  coupling, and the two in one theorem with the gaps
+- [x] the Wilson loops of the `ℤ₂` theory in `2+1` dimensions on the open rectangle: the perimeter law at weak coupling through the duality, the
+  area law at strong coupling, and the two in one theorem with the gaps on the gauge-invariant states
+  (`Examples/Z2Square/WilsonLoops.lean`, `Reduction/ProductVacuum/FlipModel.lean`, the last to be moved to QICLean; note
+  `docs/conjectures/z2_perimeter_law.md`)
+- [ ] the same for `ℤ_N`, on the torus and in infinite volume
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)
@@ -3357,13 +3360,16 @@ fermionic projected entangled pair state (`Examples/{CompactGroupFermionPEPS,Sta
 (`docs/conjectures/physical_gap.md`) and `SU(3)` (`docs/conjectures/area_law_matter.md`). For light matter, where the gap is one on the
 gauge-invariant states only, the sub-volume law from a gap on the vectors invariant under an on-site symmetry is proved
 (`LGT.SubvolumeLaw.regionEntropy_le_constant_mul_rpow_of_invariantGap`), with a bound of the cost of the symmetry as a hypothesis. **For planar Hamiltonians with a local symmetry the area law follows from the gap on the invariant
-functions and exponentially small probabilities of large heights** (`Reduction/{PlanarSymmetry,GroundStateBoxOn}.lean`, `Net/InvariantFilter/`,
-`States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_groundState`); left are the second hypothesis from a bounded
-mean electric energy, which holds on a torus, and the instance of the gauge transformations of a compact group with matter.
+functions and a bound of every height with probability `3/4`** (`Reduction/{PlanarSymmetry,GroundStateBoxOn,CoarseHeight}.lean`, `Net/InvariantFilter/`,
+`States/{PlanarSymmetryCost,PlanarAreaLaw}.lean`, `LGT.LocalCutoff.exists_configEntropy_le_of_height_le`); the instance is a compact matrix group with commuting matter at any coupling
+(`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`). The same two hypotheses give nearby gauge-invariant projected entangled pair states
+(`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`); left is the second
+hypothesis on a torus, from the translations and the uniqueness of the ground state.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
-`Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean); left is
-the formula of this entropy over the sectors of the electric centre for a nonabelian group
-(`docs/conjectures/area_law_gauge_algebra.md`). At strong coupling the area law is proved in every dimension of space,
+`Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
+the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre
+(`Net/{SectorDecomposition,SectorEntropy,SymmetrySectors}.lean`, `Reduction/InvariantSectors.lean`, `Models/YangMills/GaugeAlgebraSectors.lean`,
+`docs/conjectures/area_law_gauge_algebra.md`); left are the existence of the sectors with matter and `d_k` as a product over the boundary vertices. At strong coupling the area law is proved in every dimension of space,
 for every compact matrix group and every finite lattice, by an expansion (`Examples/CompactGroupExpansionAreaLaw.lean`,
 `Reduction/ProductVacuum/{ExcitationNorm,CutExcitationNorm,CutAreaLaw}.lean`, `docs/conjectures/area_law_expansion_nonabelian.md`).
 By the same expansion the ground state has, for every accuracy `ε`, a gauge-invariant tensor network of bond dimension polynomial in the number of the
@@ -3418,5 +3424,6 @@ The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Verte
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
 bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
 every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
-the other eigenvalues in sectors of dimension at least three.
+the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
+is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.

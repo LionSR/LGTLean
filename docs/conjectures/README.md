@@ -77,9 +77,11 @@ The area law of `SU(N)` at strong coupling in any dimension, by the expansion: `
 
 The area law of the Wilson loops of the pure gauge theory at strong coupling, for the ground state of the untruncated Hamiltonian: `wilson_loop_area_law.md`, in Lean (`LGT.YangMills.wilsonLoop_area_law_specialUnitary`). It is not the area law of the entropy.
 
+The `ℤ₂` gauge theory in `2 + 1` dimensions with a gap in both phases, an area law of the Wilson loops in one and a perimeter law in the other: `z2_perimeter_law.md`, in Lean (`LGT.Z2.gap_and_wilsonLoops`). A known phenomenon.
+
 PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), with symmetric tensors as a corollary.
 
-The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The search that led to it: `link_model_candidates.md`.
+The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 
 ## Candidates
 

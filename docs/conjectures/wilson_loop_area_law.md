@@ -51,5 +51,6 @@ after a short search. The symmetry of the centre is the usual mechanism, and no 
 **A gap alone does not give this area law.** arXiv:2006.16229v5 derives the area law of the Euclidean
 theory from exponential decay of correlations under arbitrary boundary conditions (`main2`, lines
 517–519), and remarks after it that theories with a finite gauge group are believed to be gapped at
-large `β` and not to confine. The theorems of this library that derive an area law from a gap are
+large `β` and not to confine. In the Hamiltonian formulation, `LGT.Z2.gap_and_wilsonLoops` proves for
+`ℤ₂` in `2 + 1` dimensions that both laws occur with a gap (`z2_perimeter_law.md`). The theorems of this library that derive an area law from a gap are
 about the entropy of entanglement, not about Wilson loops.

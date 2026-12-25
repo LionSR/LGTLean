@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.InvariantFilter.PatchMinimum
 import LGTLean.Net.ProductTerms.BufferDiscount
 import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
 import QICLean.ManyBody.Hamiltonian.GroundSpace
@@ -27,6 +28,10 @@ assumed about the on-site terms (`LGT.ProductTerms.HasProductTerms`). The bound 
 (`LGT.ProductTerms.rangeNestedPatch_minimizer_energy_le`). Neither the number of states of a site
 nor the norm of the on-site terms enters.
 
+The filters minimize **among the filters that are invariant under an on-site symmetry**
+(`ManyBody.OnsiteSymmetry.invariantPatchDomain`), and `Ω` is invariant. For the trivial symmetry the
+minimum is that over all filters. The Hamiltonian need not commute with the symmetry here.
+
 The proof is that of TNLean, `PEPS/Approximation/NestedPatches/{NestedPatchEnergy,
 RangeNestedPatchEnergy}.lean`, with `LGT.ProductTerms.re_inner_sub_le_of_chain` in place of the
 bound with the dimension. The statements mention no gauge theory and belong in QICLean or TNLean.
@@ -48,24 +53,26 @@ namespace LGT
 namespace ProductTerms
 
 open Classical in
-/-- **The energy of a minimizer of the regularized patch objective** on a chain of regions `D 0 ⊆ …
+/-- **The energy of a minimizer of the regularized patch objective** among the invariant density
+matrices on a chain of regions `D 0 ⊆ …
 ⊆ D (m - 1)` with equal weights `κ / m`, `0 < κ ≤ 1`: it is at most `E₀ + ∑ j, (κ / m)² k j N² J`,
 with `k j` the number of terms that cross the boundary of `D j`, if the support of every term is
 split by at most one region. -/
 theorem regularizedPatch_minimizer_energy_le {V : Type*} [Fintype V] [LinearOrder V] {q m : ℕ}
     (hm : 0 < m) {ι : Type*} [Fintype ι] {T : ι → Matrix (V → Fin q) (V → Fin q) ℂ}
     {S : ι → Finset V} {J E₀ : ℝ} {N : ℕ} (hh : HasProductTerms (n := fun _ : V ↦ q) T S J N)
-    (Ψ : EuclideanSpace ℂ (V → Fin q)) (hΨ : ‖Ψ‖ = 1)
+    (G : OnsiteSymmetry fun _ : V ↦ Fin q) (Ψ : EuclideanSpace ℂ (V → Fin q)) (hΨ : ‖Ψ‖ = 1)
+    (hΨG : G.IsInvariantVector Ψ)
     (heig₀ : toEuclideanLin (∑ i, T i) Ψ = (E₀ : ℂ) • Ψ)
     (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
     (hsingle : ∀ i, ∀ j ∈ Entropy.splitIndices (S i) D m,
       ∀ k ∈ Entropy.splitIndices (S i) D m, j = k)
     {κ b : ℝ} (hκ : 0 < κ) (hκ₁ : κ ≤ 1) (hb : 0 < b)
     (x : ∀ j : Fin m, Matrix ((v : D j) → Fin q) ((v : D j) → Fin q) ℂ)
-    (hx : x ∈ regularizedPatchDomain (Out := fun _ : V ↦ Fin q) (fun j : Fin m ↦ D j))
+    (hx : x ∈ G.invariantPatchDomain (fun j : Fin m ↦ D j))
     (hmin : IsMinOn (regularizedPatchObjective (Out := fun _ : V ↦ Fin q)
       (fun j : Fin m ↦ D j) (fun _ ↦ κ / (m : ℝ)) b Ψ)
-      (regularizedPatchDomain (Out := fun _ : V ↦ Fin q) (fun j : Fin m ↦ D j)) x) :
+      (G.invariantPatchDomain (fun j : Fin m ↦ D j)) x) :
     let φ : EuclideanSpace ℂ (V → Fin q) :=
       normalizedRegularizedPatchOutput (Out := fun _ : V ↦ Fin q)
         (fun j : Fin m ↦ D j) (fun _ ↦ κ / (m : ℝ)) b Ψ x
@@ -76,14 +83,14 @@ theorem regularizedPatch_minimizer_energy_le {V : Type*} [Fintype V] [LinearOrde
   let a : Fin m → ℝ := fun _ ↦ κ / (m : ℝ)
   have ha : ∀ j, 0 < a j := fun _ ↦ div_pos hκ (Nat.cast_pos.mpr hm)
   have hφ : ‖φ‖ = 1 := norm_normalizedRegularizedPatchOutput
-    (Out := fun _ : V ↦ Fin q) regions a (fun j ↦ (ha j).le) hb Ψ hΨ hx
-  have hcl := exists_clipped_filter_of_isMinOn_regularizedPatchObjective
-    (n := fun _ : V ↦ q) regions hD a ha hb Ψ hΨ x hx hmin
+    (Out := fun _ : V ↦ Fin q) regions a (fun j ↦ (ha j).le) hb Ψ hΨ hx.1
+  have hcl := OnsiteSymmetry.exists_clipped_filter_of_isMinOn_invariant
+    (n := fun _ : V ↦ q) (regions := regions) hD ha hb hΨG hΨ hx hmin
   let K : (j : Fin m) → Matrix (RegionConfig (fun _ ↦ Fin q) (D j))
       (RegionConfig (fun _ ↦ Fin q) (D j)) ℂ :=
     fun j ↦ (x j + b • 1) ^ (-(a j) / 2)
   have hunit : ∀ j, IsUnit (K j).det := fun j ↦
-    (Matrix.isUnit_iff_isUnit_det _).mp (((hx j).1.add_smul_one_posDef hb).rpow _).isUnit
+    (Matrix.isUnit_iff_isUnit_det _).mp (((hx.1 j).1.add_smul_one_posDef hb).rpow _).isUnit
   have ha₁ : ∀ j, a j ≤ 1 := fun _ ↦
     (div_le_self hκ.le (by exact_mod_cast hm)).trans hκ₁
   have hφpatch := normalizedRegularizedPatchOutput_eq_patchState
@@ -142,10 +149,10 @@ theorem card_crossingTerms_rangeNestedPatch_le (Λ : Finset (ℤ × ℤ)) (R : �
     (by positivity))
 
 open Classical in
-/-- **The energy of the optimal filters on nested squares** is at most `E₀ + C κ²` with `C =
-patchEnergyConstant R N J`, for a Hamiltonian of range `R` in the plane whose terms across a cut are
-sums of at most `N²` products with the bound `J`, and an eigenvector with the eigenvalue `E₀`.
-Neither the number `q` of states of a site nor the on-site terms enter. No gap is used. -/
+/-- **The energy of the optimal invariant filters on nested squares** is at most `E₀ + C κ²` with
+`C = patchEnergyConstant R N J`, for a Hamiltonian of range `R` in the plane whose terms across a
+cut are sums of at most `N²` products with the bound `J`, and an eigenvector with the eigenvalue
+`E₀`. Neither the number `q` of states of a site nor the on-site terms enter. No gap is used. -/
 theorem rangeNestedPatch_minimizer_energy_le {Λ : Finset (ℤ × ℤ)} {q R N : ℕ} {J E₀ : ℝ}
     (H : PlaneInteraction Λ q R)
     (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) H.term (fun X ↦ X.val) J N) (hR : 1 ≤ R)
@@ -156,17 +163,19 @@ theorem rangeNestedPatch_minimizer_energy_le {Λ : Finset (ℤ × ℤ)} {q R N :
     let m := rangeNestedPatchCount R u
     let regions : Fin m → Finset ↥Λ := fun j ↦ rangeNestedPatch Λ center R u j
     let a : Fin m → ℝ := fun _ ↦ κ / (m : ℝ)
-    ∀ x : ∀ j, Matrix ((v : regions j) → Fin q) ((v : regions j) → Fin q) ℂ,
-      x ∈ regularizedPatchDomain (Out := fun _ : ↥Λ ↦ Fin q) regions →
+    ∀ (G : OnsiteSymmetry fun _ : ↥Λ ↦ Fin q), G.IsInvariantVector Ψ →
+      ∀ x : ∀ j, Matrix ((v : regions j) → Fin q) ((v : regions j) → Fin q) ℂ,
+      x ∈ G.invariantPatchDomain regions →
       IsMinOn (regularizedPatchObjective (Out := fun _ : ↥Λ ↦ Fin q) regions a b Ψ)
-        (regularizedPatchDomain (Out := fun _ : ↥Λ ↦ Fin q) regions) x →
+        (G.invariantPatchDomain regions) x →
       let φ : EuclideanSpace ℂ (↥Λ → Fin q) :=
         normalizedRegularizedPatchOutput (Out := fun _ : ↥Λ ↦ Fin q) regions a b Ψ x
       (inner ℂ φ (toEuclideanLin H.hamiltonian φ)).re - E₀ ≤ patchEnergyConstant R N J * κ ^ 2 := by
-  intro m regions a x hx hmin φ
+  intro m regions a G hΨG x hx hmin φ
   let : LinearOrder ↥Λ := (Fintype.equivFin ↥Λ).linearOrder
   let D : ℕ → Finset ↥Λ := rangeNestedPatch Λ center R u
-  have henergy := regularizedPatch_minimizer_energy_le (rangeNestedPatchCount_pos R u) hh Ψ hΨ heig
+  have henergy := regularizedPatch_minimizer_energy_le (rangeNestedPatchCount_pos R u) hh G Ψ hΨ hΨG
+    heig
     D (fun _ _ hij ↦ rangeNestedPatch_mono Λ center R u hij)
     (fun X j hj k hk ↦ Fin.ext (rangeNestedPatch_split_unique
       (fun y hy z hz ↦ abs_squareRadius_sub_le_of_isAdmissibleSupport center X.property hy hz)
