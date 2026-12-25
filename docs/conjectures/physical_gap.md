@@ -185,7 +185,25 @@ There is no condition of strong coupling or heavy fermions; the two properties o
 
 *The argument.* The sign `W` of `area_law_matter.md` maps the Hamiltonian on the physical states to one with commuting matter and close terms. `W` is diagonal, of modulus one, and commutes with the gauge transformations. So it preserves the physical states, the gap on them, and the probabilities of the heights, and the dressed terms are gauge invariant. The theorems above hold for all terms that are close, gauge invariant and do not act on the idle factors (`IsGaugeCloseTerms`, `exists_configEntropy_le_closeTerms_of_physical_gap`, `exists_hasGaussPEPS_closeTerms_of_physical_gap`), so they apply to `W Ψ`. For the entropy of `A` one uses the order of the vertices in which `A` comes first; `W` then costs `log 2` for every link of the boundary. The uniqueness of the ground state is not needed.
 
-**Not covered**: groups without a parity element, in particular `SU(3)`. The condition that the members of a local symmetry commute is only one on the products and not on the factors at a site (`IsPlanarSymmetry.commute`), so that conditions such as the absence of a `ℤ₂` flux can be added to the Gauss law.
+### Groups without a parity element, `SU(3)` included
+
+**Proved in Lean** (`Examples/CompactGroupSignFermionAreaLaw.lean`, `Examples/SpecialUnitaryLightFermionAreaLaw.lean`), if the sign `(g, s) ↦ s` is a representative function of `G × ℤ₂` for the representation `s D(g)` (`LGT.RepFunctions.HasSign`). For `SU(N)` with odd `N` it is the determinant (`LGT.RepFunctions.hasSign_of_det`).
+
+- `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`: the area law from a gap on the gauge-invariant states of one parity sector and `P(ev(k_e) > ε) ≤ 1/4` for every link.
+- `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_physical_gap_of_hasSign`: the same from a gap on all gauge-invariant states. Such a ground state lies in one parity sector (`exists_mem_paritySector`), so that this gap implies the other.
+- `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`: `SU(N)` for every `N ≥ 2`, any `g ≠ 0`, any bounded masses and hopping amplitudes.
+
+**Both properties of `Ψ`, the gap and the bound of the electric energy, are hypotheses here too.**
+
+*Which parity.* Every link has two ends, so the number of the fermions modulo two is conserved on every connected component of the lattice. The sector (`paritySector`) fixes it by signs `σ_v`: the product of the parities over a set of vertices that no link leaves is that of the `σ_v` (`prod_eq_of_mem_paritySector`). The lattice `squareLinks L` has two components, the last corner, which has no link, and all other vertices.
+
+*The argument.*
+
+1. *An auxiliary `ℤ₂` gauge field* (arXiv:1805.05347; `Gauge/Z2Extension.lean`). In the theory of `G × ℤ₂` the element `(1, -1)` acts as `σ_v` times the parity of the fermions. In the basis `ε_e ∈ {0, 1}` of the electric field of the qubits let `(J Ψ)(k, ε) = N^(-1/2) Ψ(k)` if `ε` obeys the `ℤ₂` Gauss law with the fermions of `k`, and zero otherwise, with `N` the number of the closed sets of links modulo two. `J` is an isometry from the gauge-invariant states of the sector **onto** the gauge-invariant states of the enlarged theory without `ℤ₂` flux, and `H' J = J H` (`Models/YangMills/{SignCover,SignIsometry,SignStates}.lean`). That it is onto uses that every closed set of links of the square is a sum of plaquettes (`States/PEPS/SquareClosedLinks.lean`). So the gap is the same.
+2. *The flux as a local symmetry.* The sign `W` maps the flux `Z(p)` to `± Z(p)` times parities of links that touch `p`: a product of unitary operators of single links that change only the qubits (`Models/YangMills/FluxSymmetry.lean`). These operators commute with each other, with the gauge transformations and with the dressed terms, although their factors at a common link need not commute; `IsPlanarSymmetry.commute` asks only for the products. They are added to the Gauss law (`Reduction/InvolutionFamily.lean`), and the general theorem below applies. The qubits have no energy. This is harmless: the theorem asks for finitely many states below every energy, not for a gap of a link.
+3. *The entropy.* `S(Ψ_A) ≤ S((J Ψ)_A)` for every set `A` of sites, without a boundary term (`Models/YangMills/SignEntropy.lean`): if the operators `Z` of the qubits are measured, every outcome leaves `Ψ` up to a product of parities of vertices, which is a product of signs of the two sides, and local measurements do not increase the entropy (`Net/BranchEntropy.lean`). `W` costs `log 2` for every link of the boundary, as before.
+
+**Not covered**: the approximation by projected entangled pair states for these groups, and any proof of the two hypotheses for light fermions. For a compact matrix group the sign is a character of the image of `s D(g)` whenever `-1` is not in `D(G)`, so that `HasSign` should hold for all these groups; this is not proved in Lean.
 
 ## The general theorem
 
