@@ -150,27 +150,28 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
-*Proved in Lean as well*, the first four files of part b: the selection of a charge with its entropy defect and its
-energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`, in place of `ActualRoundEntropy`,
-`ActualChargeEntropySum` and `ActualSelectedChargeEnergy`) and the error of the energy at a charge
-(`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
-comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
-
 *The rest of the scan* between this theorem and (Scan\*) uses 16 more files of TNLean with one `Fin q`, about
 6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are new files in
 `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the theorems for one
 `q`; until then the module docstrings say so.
 
-| Part | Files of TNLean | General version |
-|---|---|---|
-| near labels | – | `NearTerms`, `ScanRounds` |
-| c, coordinates | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
-| b, rounds | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance` | `ChargeSelection`, `EnergyBalance` |
-| b, upper bounds | `ActualSharpUpper` | `SharpUpper`, except the choice of the labels |
-| b, upper bounds | `ActualEndpointRoughBudget`, `ActualScanMeasures` | open |
-| d, lower bounds | `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | `RoughLowerPrevector`, `SharpLowerPrevector`, `SharpComparison` |
-| d, energy | `GenericChargeEnergy` | open |
-| e, assembly | `SourceRoughSelection`, `SourceSelectedSharpComparison` | open: (Scan\*) itself |
+| Files of TNLean or QICLean | General version |
+|---|---|
+| (scan with the near labels) | `NearTerms`, `ScanRounds` |
+| `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | `AugmentedCoordinates` |
+| `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy` | `ChargeSelection` (`exists_charge_selection_sites`) |
+| `EnergyBalance` | `EnergyBalance` (`actualCharge_energyError_le_sites`) |
+| `ActualScanMeasures` | `ScanRounds`, `RoughLowerPrevector` (mean energies), `LowDefectMass` |
+| `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector` | `RoughLowerPrevector`, `SharpLowerPrevector` |
+| `ActualEndpointRoughBudget` | `EndpointRoughBudget`, with `q v ≤ q₀` on the truncation set only |
+| `ActualSharpUpper`, `ActualSharpComparison` | `SharpUpper`, `SharpComparison` |
+| `GlobalSchmidtBell` (the lemma used by the scan) | `SchmidtBellPrevector` |
+| `GenericChargeEnergy` | **open** |
+| `SourceRoughSelection`, `SourceSelectedSharpComparison` | **open**: the assembly, (Scan\*) itself |
+
+`exists_actualScan_schmidtBellPrevector_sharp_upper` of `ActualSharpUpper` has no general version. It joins the choice of
+the labels and the sharp upper estimate, which are both there, and TNLean does not use it. The steps from the
+comparisons (b) and (c) to entropies of regions are in `LGTLean/States/ScanEntropies.lean`.
 
 *Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
 as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
