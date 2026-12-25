@@ -221,6 +221,7 @@ import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.Charge
+import LGTLean.Net.ColumnNorm
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
@@ -289,6 +290,8 @@ import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
+import LGTLean.Reduction.ClusterGroundState
+import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
