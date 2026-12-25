@@ -45,109 +45,13 @@ is the limit of these entropies.
 
 open Filter ManyBody Matrix LGT.FluxTail LGT.BoxEntropy LGT.AreaLawInterface
 open TNLean.PEPS TNLean.PEPS.AreaLaw
-open scoped lp InnerProductSpace
+open scoped lp
 
 noncomputable section
 
 namespace LGT
 
 namespace LocalCutoff
-
-/-! ### Terms that act on no link -/
-
-/-- A multiple of the identity in the bounded operator is a shift of the energy. -/
-theorem _root_.LGT.FluxTail.IsGappedGroundState.sub_smul_one {X : Type*} {d : X → ℝ}
-    {T T' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ r : ℝ}
-    (hT : T = T' + (r : ℂ) • 1) (h : FluxTail.IsGappedGroundState d T Ω E₀ Δ) :
-    FluxTail.IsGappedGroundState d T' Ω (E₀ - r) Δ where
-  norm_eq_one := h.norm_eq_one
-  eigen x := by
-    have h1 := h.eigen x
-    rw [hT] at h1
-    change (d x : ℂ) * Ω x + (T' Ω x + (r : ℂ) * Ω x) = _ at h1
-    push_cast
-    linear_combination h1
-  gap y hy hy0 := by
-    have h1 := h.gap y hy hy0
-    have h2 : (⟪y, T y⟫_ℂ).re = (⟪y, T' y⟫_ℂ).re + r * ‖y‖ ^ 2 := by
-      rw [hT]
-      change (⟪y, T' y + (r : ℂ) • y⟫_ℂ).re = _
-      rw [inner_add_right, inner_smul_right, inner_self_eq_norm_sq_to_K, Complex.add_re]
-      congr 1
-      norm_cast
-      rw [Complex.re_ofReal_mul]
-      norm_cast
-    rw [h2] at h1
-    linarith
-
-/-- An operator that acts on no site is a multiple of the identity. -/
-theorem exists_eq_smul_one_of_mem_region_empty {𝔼 κ : Type*} {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-    (hO : O ∈ (configNet 𝔼 κ).region ∅) (hsa : IsSelfAdjoint O) : ∃ r : ℝ, O = (r : ℂ) • 1 := by
-  rw [mem_configNet_region_iff] at hO
-  rcases isEmpty_or_nonempty (𝔼 → κ) with hX | ⟨⟨x₀⟩⟩
-  · exact ⟨0, ext_ketL2 fun a ↦ hX.elim a⟩
-  have h1 : O = (O (ketL2 x₀) x₀) • 1 := ext_ketL2 fun y ↦ lp.ext (funext fun x ↦ by
-    change O (ketL2 y) x = O (ketL2 x₀) x₀ * ketL2 y x
-    classical
-    rw [ketL2_apply]
-    split_ifs with hxy
-    · subst hxy
-      rw [mul_one]
-      exact hO.2 _ _ _ _ (by simp) (by simp) (by simp) (by simp)
-    · rw [mul_zero]
-      obtain ⟨e, he⟩ := Function.ne_iff.1 hxy
-      exact hO.1 _ _ ⟨e, by simp, he⟩)
-  refine ⟨(O (ketL2 x₀) x₀).re, ?_⟩
-  have h2 : ((O (ketL2 x₀) x₀).re : ℂ) = O (ketL2 x₀) x₀ := by
-    rw [← Complex.conj_eq_iff_re, ← inner_ketL2, inner_conj_symm]
-    exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 hsa) _ _
-  rw [h2]
-  exact h1
-
-/-- **Terms that act on no link may be left out**, and the others may be numbered. -/
-theorem exists_nonempty_terms {D : PlanarBounds} {Δ : ℝ} {𝔼 κ P : Type*} [Fintype 𝔼]
-    [DecidableEq 𝔼] [Fintype P] {Λ : Finset (ℤ × ℤ)} {pos : 𝔼 → ↥Λ}
-    {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ} {u : 𝔼 → κ → ℝ}
-    {o : κ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ} (h : IsPlanarHamiltonian D pos T S f u o)
-    (hΩ : FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ p, T p) Ω E₀ Δ) :
-    ∃ (m : ℕ) (g : Fin m → P) (E₁ : ℝ), (∀ i, (S (g i)).Nonempty) ∧
-      IsPlanarHamiltonian D pos (T ∘ g) (S ∘ g) f u o ∧
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (∑ i, (T ∘ g) i) Ω E₁ Δ := by
-  classical
-  let e := (Fintype.equivFin {p // (S p).Nonempty}).symm
-  let g : Fin (Fintype.card {p // (S p).Nonempty}) → P := fun i ↦ (e i).val
-  have hg : Function.Injective g := Subtype.val_injective.comp e.injective
-  have hr : ∀ p, ∃ r : ℝ, ¬(S p).Nonempty → T p = (r : ℂ) • 1 := fun p ↦ by
-    by_cases hp : (S p).Nonempty
-    · exact ⟨0, fun h ↦ (h hp).elim⟩
-    · have h1 := h.mem p
-      rw [Finset.not_nonempty_iff_eq_empty.1 hp] at h1
-      obtain ⟨r, hr⟩ := exists_eq_smul_one_of_mem_region_empty h1 (h.isSelfAdjoint p)
-      exact ⟨r, fun _ ↦ hr⟩
-  choose r hr using hr
-  have hsum : ∑ p, T p = ∑ i, (T ∘ g) i + ((∑ p with ¬(S p).Nonempty, r p : ℝ) : ℂ) • 1 := by
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ fun p ↦ (S p).Nonempty]
-    refine congrArg₂ _ ?_ ?_
-    · refine Eq.trans ?_ (e.sum_comp fun p : {p // (S p).Nonempty} ↦ T p).symm
-      exact Finset.sum_subtype _ (by simp) T
-    · rw [Finset.sum_congr rfl fun p hp ↦ hr p (Finset.mem_filter.1 hp).2, ← Finset.sum_smul,
-        Complex.ofReal_sum]
-  refine ⟨_, g, E₀ - ∑ p with ¬(S p).Nonempty, r p, fun i ↦ (e i).property, ?_,
-    hΩ.sub_smul_one hsum⟩
-  exact
-    { mem := fun i ↦ h.mem _
-      isSelfAdjoint := fun i ↦ h.isSelfAdjoint _
-      norm_le := fun i ↦ h.norm_le _
-      card_le := fun e ↦ (Finset.card_le_card_of_injOn g (fun i hi ↦ by
-        simpa using hi) hg.injOn).trans (h.card_le e)
-      raises := fun i ↦ h.raises _
-      card_pos_le := h.card_pos_le
-      edist_le := fun i ↦ h.edist_le _
-      energy_nonneg := h.energy_nonneg
-      energy_vacuum := h.energy_vacuum
-      growth_le := h.growth_le
-      energy_le := h.energy_le
-      sum_exp_le := h.sum_exp_le }
 
 /-! ### The weight outside a box -/
 
@@ -267,12 +171,7 @@ theorem exists_configEntropy_le (D : PlanarBounds) (J : ℝ) (N : ℕ) {Δ : ℝ
   obtain ⟨C, hC, H⟩ := exists_configEntropy_le_of_initial D hΔ hC₀ h0 h1
     (by omega : 1 ≤ 2 * D.R + 11)
   refine ⟨C, hC, fun {𝔼 κ P} _ _ _ {Λ pos T S f u o Ω E₀} hΛ h hprod hΩ A ↦ ?_⟩
-  refine H hΛ h hΩ (fun A Q hQ ↦ ?_) A
-  rcases isEmpty_or_nonempty 𝔼 with hE | hne
-  · rw [Finset.eq_empty_of_isEmpty (sitesOver pos _), configEntropy_empty hΩ.norm_eq_one]
-    exact zero_le
-  obtain ⟨m, g, E₁, hS, h', hΩ'⟩ := exists_nonempty_terms h hΩ
-  exact H₀ hne hS h' hΩ' (fun i ↦ hprod _) A Q hQ
+  exact H hΛ h hΩ (H₀ h hΩ hprod) A
 
 end LocalCutoff
 

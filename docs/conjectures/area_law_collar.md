@@ -1,7 +1,7 @@
 # The collar bound for compact QED without a cutoff
 
 **Status.** The collar bound is proved in Lean for the ground state of compact QED, from the second bound of the scan
-(`LGT.CompactQED.exists_sharpScanBound`) and `LGT.AreaLawInterface.collarBound_of_sharpScanBound`. The gap is a hypothesis.
+(`LGT.LocalCutoff.exists_sharpScanBound`) and `LGT.AreaLawInterface.collarBound_of_sharpScanBound`. The gap is a hypothesis.
 The argument below is the one on paper that preceded the proof. It came from a reading of the formalized proof for spins
 (`CollarEntropy/CollarInformation/` and `CollarEntropy/ChargePoints/` in TNLean): the files on the template, the final
 information and the energy were read in full; of the lemmas on transport, selection and sharp comparison only the
@@ -52,6 +52,6 @@ The smallest one needs `log n` of order `10⁸`.
 ## What is left for the strict area law
 
 (R), (Scan) and (Amp), for sites of different dimensions, with the gap as a hypothesis. The bound of the
-entropy of one vertex for `Ω^M'`, uniform in `M'`, is proved (`LGT.CompactQED.exists_vertex_bounds`). No other open input
+entropy of one vertex for `Ω^M'`, uniform in `M'`, is proved (`LGT.LocalCutoff.exists_configEntropy_le_rpow`). No other open input
 is known. The proof for spins that these
 statements generalize is complete in TNLean (`TNLean.PEPS.AreaLaw.uniformAreaLaw_closed`).

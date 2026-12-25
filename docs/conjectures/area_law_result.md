@@ -1,7 +1,7 @@
 # A gap implies the area law for compact QED in 2+1 dimensions, without a cutoff
 
 **Status, 2026-12-25. Proved in Lean**: `LGT.CompactQED.exists_fluxEntropy_le`
-(`LGTLean/Examples/CompactQEDScan.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
+(`LGTLean/Examples/CompactQEDAreaLaw.lean`), with the axioms `propext`, `Classical.choice`, `Quot.sound` only. **The gap is a
 hypothesis.** Where the gap is proved, at `g⁴ ≥ 40 e`, there is no hypothesis left
 (`LGT.CompactQED.exists_fluxEntropy_le_of_strong`). Every step below names its declaration.
 
@@ -60,17 +60,19 @@ September 24, 2026, as formalized in TNLean. *Adapted*: the argument is that of 
 | 3 | The entropy of one site is bounded through its on-site energy, in place of the logarithm of the dimension | `LGT.SiteEntropy.regionEntropy_singleton_le` | here |
 | 4 | Near a point `c`, fluxes cut at `⌈log(n + d(e, c))⌉`: gap `Δ/2`, ground state within `n^(-s)` of `Ω`, for every `L` | `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight` | here |
 | 5 | The entropies and mutual informations of `Ω` within distance `n` of `c` are those of the state with the cutoff, up to `n^(-s)` | `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le` | here |
-| 6 | Positive local constraints with a gap, with tails that do not see the on-site energies; truncated near a region | `LGT.ProductTerms.exists_positiveConstraints_onsite`, `LGT.CompactQED.exists_constraints`, `LGT.CompactQED.exists_truncated_constraints` | adapted |
+| 6 | Positive local constraints with a gap, with tails that do not see the on-site energies; truncated near a region | `LGT.ProductTerms.exists_positiveConstraints_onsite`, `LGT.LocalCutoff.IsPlanarHamiltonian.exists_constraints_of_isGapped`, `LGT.LocalCutoff.exists_scan_vector` | adapted |
 | 7 | Distant constraints can be omitted, although their number grows with the distance | `ManyBody.domainConstraintWord_omission_of_growth` | adapted |
-| 8 | Amplification for sites of different dimensions, by padding to one dimension; then for compact QED | `LGT.AreaLawInterface.amplificationAt`, `LGT.CompactQED.exists_amplification` | adapted |
+| 8 | Amplification for sites of different dimensions, by padding to one dimension; then for planar Hamiltonians | `LGT.AreaLawInterface.amplificationAt`, `LGT.LocalCutoff.exists_amplification` | adapted |
 | 9 | The transport of the scan with the terms near the region only, for sites of different dimensions | `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_sites` (in this repository) | adapted |
 | 10 | The scan of a collar, for one unit vector and a finite family of local terms with a gap | `LGT.AreaLawInterface.scanStatement` | adapted |
 | 11 | Two scan bounds imply the bootstrap to `r^(1 + 2·10⁻⁶)` and the collar bound | `LGT.AreaLawInterface.exists_safeBoxBound`, `LGT.AreaLawInterface.collarBound_of_sharpScanBound` | spins |
 | 12 | The scan statement (10), with the data of 4–6, gives `RoughScanBound` and `SharpScanBound` for the restrictions of `Ω` to all large heights, with constants that depend on `g`, `Δ` only | `LGT.AreaLawInterface.exists_regionEntropy_target_le`, `LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`, `LGT.CompactQED.exists_scan_vector`, `LGT.CompactQED.exists_roughScanBound`, `LGT.CompactQED.exists_sharpScanBound` | adapted |
 | 13 | Collar bound and amplification imply the area law, by the decomposition of the plane into two families of regions | `LGT.AreaLawInterface.exists_regionEntropy_le` | spins |
-| 14 | The entropy of `Ω`, a vector on infinitely many configurations, is the limit of the entropies with a cutoff; so the bound holds for `Ω` | `LGT.CompactQED.tendsto_regionEntropy_heightState`, `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds` | here |
+| 14 | The entropy of `Ω`, a vector on infinitely many configurations, is the limit of the entropies with a cutoff; so the bound holds for `Ω` | `LGT.BoxEntropy.tendsto_regionEntropy_boxState`, `LGT.LocalCutoff.exists_configEntropy_le_of_initial` | here |
 
-Steps 11, 13 and 14 are joined in `LGT.CompactQED.exists_fluxEntropy_le_of_scanBounds`: the two bounds of step 12 imply the theorem.
+Steps 11 to 14 are joined in `LGT.LocalCutoff.exists_configEntropy_le_of_initial`. **Steps 4 to 8 and 12 to 14 are proved for a class of planar
+Hamiltonians** (`LGT.LocalCutoff.IsPlanarHamiltonian`, `area_law_general.md`), and compact QED is an instance of the general theorem
+`LGT.LocalCutoff.exists_configEntropy_le`; only step 1 is about compact QED.
 
 **What was needed beyond the proof for spins.** The constant for spins depends on the number of states of a site and on the norm of
 all terms, on-site terms included, so a cutoff in the theorem for spins gives a constant that grows with the cutoff. The five points
