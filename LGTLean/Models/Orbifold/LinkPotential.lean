@@ -135,9 +135,11 @@ omit [DecidableEq n] in
 theorem contDiff_reTrace {f : F → Matrix n n ℂ} (hf : ContDiff ℝ m f) :
     ContDiff ℝ m fun x ↦ (trace (f x)).re := (reTraceL (n := n)).contDiff.comp hf
 
+omit [DecidableEq n] in
 theorem contDiff_inn {f g : F → Matrix n n ℂ} (hf : ContDiff ℝ m f) (hg : ContDiff ℝ m g) :
-    ContDiff ℝ m fun x ↦ inn (f x) (g x) :=
-  contDiff_reTrace ((contDiff_conjTranspose hf).mul hg)
+    ContDiff ℝ m fun x ↦ inn (f x) (g x) := by
+  classical
+  exact contDiff_reTrace ((contDiff_conjTranspose hf).mul hg)
 
 theorem contDiff_det {f : F → Matrix n n ℂ} (hf : ContDiff ℝ m f) :
     ContDiff ℝ m fun x ↦ (f x).det := by
