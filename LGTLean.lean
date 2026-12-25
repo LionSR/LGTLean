@@ -124,6 +124,7 @@ import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaticChargeSinglet
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
+import LGTLean.Examples.StrongCouplingAreaLaw
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
@@ -341,6 +342,7 @@ import LGTLean.Models.SU2Lattice.CutoffSpectrum
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DigitalLocalObservable
 import LGTLean.Models.SU2Lattice.DiracSea
+import LGTLean.Models.SU2Lattice.EntropyAreaLaw
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxCutoff
 import LGTLean.Models.SU2Lattice.FluxTail

@@ -46,6 +46,8 @@ This file mentions no gauge theory; it belongs in QICLean.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.regionEntropy_le_sum_pow` — the entropy as a sum over the
   sites of the region.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.regionEntropy_le_boundary` — the area law.
+* `LGT.ProductVacuum.IsWeakPerturbation.exists_areaLaw` — the unique ground state, its gap and the
+  area law, for the Hamiltonian without separate couplings.
 -/
 
 open ManyBody Metric
@@ -399,6 +401,96 @@ theorem IsWeakPerturbationIn.regionEntropy_le_boundary (h : IsWeakPerturbationIn
   refine (ge_of_tendsto' h1 fun M ↦ (key M).2.trans ?_).trans (le_of_eq ?_)
   · exact mul_le_mul_of_nonneg_left (sum_pow_termLevel_le hD hρ0.le hρD M) (by positivity)
   · rw [mul_zero, add_zero, ← mul_assoc, div_mul_div_comm]
+
+open Classical in
+/-- **The area law for the ground state of `Σ_e ε_e + Σ_i V_i`, uniform in the number of sites and in
+their dimensions.** Let the terms `V_i` be a weak perturbation of a product vacuum, with column sums
+at most `v`, supports of at most `k` sites and at most `d` terms at a site, and let
+`2 e v d (k + 1) ≤ ρ Δ` with `0 < ρ < 1` and `2 ρ k d ≤ 1`. If the Hamiltonian is Hermitian, it has a
+unique ground state with gap at least `Δ k / (k + 1)`, and the entropy of the ground state on every
+set `A` of sites is at most `4 ρ / k` times the number of sites of `A` in a common term with a site
+outside. The bound holds for the Rényi entropy of order `1/2`, hence for the von Neumann entropy. -/
+theorem IsWeakPerturbation.exists_areaLaw (h : IsWeakPerturbation o ε Φ Δ v k d) {ρ : ℝ}
+    (hρ0 : 0 < ρ) (hρ : ρ < 1) (hstrong : 2 * Real.exp 1 * v * d * (k + 1) ≤ ρ * Δ)
+    (hρk : 2 * ρ * (k * d) ≤ 1)
+    (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian).IsHermitian) :
+    ∃ (E₀ : ℝ) (ψ : EuclideanSpace ℂ (Config X)), ‖ψ‖ = 1 ∧
+      IsGapped (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian) E₀
+        (Δ * (k / (k + 1))) ∧
+      groundSpace (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian) E₀ =
+        Submodule.span ℂ {ψ} ∧
+      ∀ χ ∈ groundSpace (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian) E₀,
+        ‖χ‖ = 1 → ∀ A : Finset E,
+          regionEntropy χ A ≤ renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ∧
+          renyiEntropy (regionState χ A) (regionState_isHermitian A χ) (1 / 2) ≤
+            4 * ρ / k * (termBoundary S A).card := by
+  have hk : (0 : ℝ) < k := by exact_mod_cast h.one_le
+  have hΔ := h.gap_pos
+  have hρc : (ρ : ℂ) ≠ 0 := by exact_mod_cast hρ0.ne'
+  have hstrong' : 2 * Real.exp 1 * (v / ρ) * d * (k + 1) ≤ Δ := by
+    have h1 : 2 * Real.exp 1 * (v / ρ) * d * (k + 1) =
+        2 * Real.exp 1 * v * d * (k + 1) / ρ := by ring
+    rw [h1, div_le_iff₀ hρ0]
+    linarith
+  -- The interaction with terms `V_i / ρ` and the couplings `ρ`.
+  set Φ' : Interaction X S := coupled Φ fun _ ↦ (ρ : ℂ)⁻¹ with hΦ'
+  have hw : IsWeakPerturbation o ε Φ' Δ (v / ρ) k d :=
+    { h.toIsWeakCoupling with
+      nonneg := div_nonneg h.nonneg hρ0.le
+      weak := hstrong'
+      column_sum_le := fun p y ↦ by
+        simp only [hΦ', coupled_term, Matrix.smul_apply, norm_smul, norm_inv, Complex.norm_real,
+          Real.norm_of_nonneg hρ0.le]
+        rw [← Finset.mul_sum, inv_mul_eq_div]
+        exact div_le_div_of_nonneg_right (h.column_sum_le p y) hρ0.le }
+  have hΦ : coupled Φ' (fun _ ↦ (ρ : ℂ)) = Φ := by
+    refine Interaction.ext (funext fun i ↦ ?_)
+    rw [coupled_term, hΦ', coupled_term, smul_smul, mul_inv_cancel₀ hρc, one_smul]
+  have hwi := hw.isWeakPerturbationIn
+  have hc : ‖fun _ : ι ↦ (ρ : ℂ)‖ ≤ ρ := (pi_norm_le_iff_of_nonneg hρ0.le).2 fun _ ↦ by
+    rw [Complex.norm_real, Real.norm_of_nonneg hρ0.le]
+  have hT := hwi.isClusterSolution_dressing (hc.trans_lt hρ)
+  have hD := (hT.isDressing (hwi.withCouplings (hc.trans hρ.le))).isDressedVacuum
+  rw [hΦ] at hD
+  obtain ⟨hgap, hspan⟩ := hD.isGapped hH
+  set f := NormedSpace.exp (creation o (dressing o ε Φ' fun _ ↦ (ρ : ℂ))) (ket o) with hf
+  have hf0 : ‖WithLp.toLp 2 (WithLp.ofLp f)‖ ≠ 0 := norm_ne_zero_iff.2 fun h0 ↦
+    hD.ne_zero ((WithLp.toLp_eq_zero 2).1 h0)
+  have hr0 : ((‖WithLp.toLp 2 (WithLp.ofLp f)‖⁻¹ : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.2 (inv_ne_zero hf0)
+  refine ⟨_, ((‖WithLp.toLp 2 (WithLp.ofLp f)‖⁻¹ : ℝ) : ℂ) • WithLp.toLp 2 (WithLp.ofLp f), ?_,
+    hgap.mono ?_, ?_, fun χ hχ hχ1 A ↦ ?_⟩
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hf0]
+  · have h1 : 2 * Real.exp 1 * (v / ρ) * d ≤ Δ / (k + 1) := by
+      rwa [le_div_iff₀ (by positivity)]
+    have h2 : Δ * (k / (k + 1)) = Δ - Δ / (k + 1) := by
+      field_simp
+      ring
+    linarith
+  · rw [hspan, Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.2 hr0)]
+  · rw [hspan, Submodule.mem_span_singleton] at hχ
+    obtain ⟨r, rfl⟩ := hχ
+    have hcard : ∀ e, (Finset.univ.filter fun e' ↦ ∃ i, e ∈ S i ∧ e' ∈ S i).card ≤ k * d := by
+      intro e
+      calc _ ≤ ((Finset.univ.filter fun i ↦ e ∈ S i).biUnion S).card :=
+            Finset.card_le_card fun e' he' ↦ by
+              obtain ⟨i, h1, h2⟩ := (Finset.mem_filter.1 he').2
+              exact Finset.mem_biUnion.2 ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, h1⟩, h2⟩
+        _ ≤ (Finset.univ.filter fun i ↦ e ∈ S i).card * k :=
+            Finset.card_biUnion_le_card_mul _ _ _ fun i _ ↦ h.card_support_le i
+        _ ≤ d * k := Nat.mul_le_mul_right k (h.card_terms_le e)
+        _ = k * d := mul_comm _ _
+    have hρD : ρ * ((k * d : ℕ) : ℝ) ≤ 1 / 2 := by
+      push_cast
+      linarith
+    obtain ⟨h1, h2⟩ := hwi.regionEntropy_le_boundary hcard hρ0 hρ (by linarith) hc A hχ1
+      (r := r) fun x ↦ rfl
+    refine ⟨h1, h2.trans ?_⟩
+    gcongr ?_ * _
+    rw [div_le_div_iff₀ (mul_pos hk (by linarith)) hk]
+    have h3 : 0 ≤ 2 * ρ * k * (1 - 2 * (ρ * ((k * d : ℕ) : ℝ))) :=
+      mul_nonneg (by positivity) (by linarith)
+    linarith
 
 end ProductVacuum
 
