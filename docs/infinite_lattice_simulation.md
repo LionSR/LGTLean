@@ -95,6 +95,31 @@ The power of the number of gates is not optimal: it comes from the norms of all 
 side is of the order `ℓ^d`. The preparation of `χ` on a quantum computer is not
 included, strong coupling is a hypothesis, and the lattice spacing is fixed.
 
+## What the correlation functions say about the mass gap
+
+`H` is the self-adjoint Hamiltonian of the infinite lattice in the Hilbert space of `ω`, at strong
+coupling. For a local operator `B` that raises the heights by a bounded amount, such as a Wilson
+loop, let `h` be the average of the connected correlation function `ω(B† τ_t(B)) - |ω(B)|²` over the
+difference of two times, each the sum of `n` independent exponential times of rate `μ`
+(`LGTLean/Models/YangMills/GapFromRegister.lean`, `LGTLean/Net/CorrelationFilter.lean`).
+
+- **Upper bound for the gap.** A gap `D` of `H` gives `h (1 + D²/μ²)^n ≤ ω(B† B) - |ω(B)|²`
+  (`gapAverage_mul_le`). There is no assumption on the overlap of `B` with the lowest excitations.
+- **From finitely many values of the register** (`exists_register_gap`): for every `ε` there are a
+  step `τ`, a number `N` and a circuit on a finite register whose values at the times `(i-k)τ`,
+  `i, k < N`, give `h` and `ω(B† B) - |ω(B)|²` up to `ε`. If the values `h'` and `g'` satisfy
+  `g' + ε < (h' - ε)(1 + D²/μ²)^n`, then `H` has spectrum in `[(4/5) c a, D)`.
+- **With a hypothesis on the overlap** the bound is close to the excitation energy: if the component
+  of `B Ω - ω(B) Ω` in an invariant subspace of energies at most `e` has the norm squared `p`, then
+  `p ≤ (1 + e²/μ²)^n (h' + ε)`. So `1 + D²/μ²` need not exceed `(1 + e²/μ²) (g/p)^{1/n}` with
+  `g = ω(B† B) - |ω(B)|²`, up to the errors `ε`, and the last factor tends to `1` for large `n`.
+
+A lower bound for the gap cannot be read off from finitely many values: the overlap with the lowest
+excitations may be arbitrarily small. The lower bound `(4/5) c a` is the theorem on the gap at
+strong coupling. The numbers `τ` and `N` depend on `B` through the modulus of continuity of its
+correlation function and are not explicit. The lattice spacing is fixed; this says nothing about the
+continuum limit.
+
 ## What is not proved
 
 - **Matter in infinite volume.** The Jordan–Wigner representation depends on an order of the
