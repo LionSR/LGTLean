@@ -234,7 +234,8 @@ theorem hasDerivAt_realR (n q : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   have hH := seriesHt_mem_entire n q
   have h0 := (realH_pos n q ht).ne'
   have h := (hasDerivAt_evalR (theta_mem_entire hH) t).div (hasDerivAt_evalR hH t) h0
-  have h1 : d⁄dX (theta (seriesHt n q)) * seriesHt n q - theta (seriesHt n q) * d⁄dX (seriesHt n q) =
+  have h1 : d⁄dX (theta (seriesHt n q)) * seriesHt n q -
+      theta (seriesHt n q) * d⁄dX (seriesHt n q) =
       C ((n : ℝ) / (n + q)) * (seriesHt (n + 1) q * seriesHt (n - 1) q) := by
     rw [← vSeries_clear]
     apply mul_left_cancel₀ (X_ne_zero (R := ℝ))

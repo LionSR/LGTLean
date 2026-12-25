@@ -277,7 +277,8 @@ private theorem limit_eq (hx : 0 < x) (U : Ultrafilter (ℕ × ℕ × ℝ))
     field_simp
     ring
   refine ⟨hv, ?_⟩
-  have l1 : Tendsto (fun p : ℕ × ℕ × ℝ ↦ ratioY p * (ratioY p + (p.2.1 : ℝ) / p.1)) U (𝓝 (c * (c + x))) :=
+  have l1 : Tendsto (fun p : ℕ × ℕ × ℝ ↦ ratioY p * (ratioY p + (p.2.1 : ℝ) / p.1)) U
+      (𝓝 (c * (c + x))) :=
     hc.mul (hc.add (h2.mono_left hU))
   have l2 := (h3.mono_left hU).mul ((hv.const_sub 1).mul (hv'.const_sub 1))
   refine tendsto_nhds_unique l1 (l2.congr' ?_)
@@ -349,8 +350,10 @@ theorem tendsto_beta_and_v (hx : 0 < x) (hs : 0 ≤ s) {y : ℝ} (hy : 0 ≤ y)
       (hc : Tendsto ratioY U (𝓝 c)) : ∃ a ∈ Cl, ∃ b ∈ Cl,
         Tendsto (fun p : ℕ × ℕ × ℝ ↦ realV p.1 p.2.1 p.2.2) U (𝓝 (1 / (1 + (x + c + a)))) ∧
         c * (c + x) = s * (gfun (x + c + a) * gfun (x + b + c)) := by
-    obtain ⟨a, haC, ha⟩ := hex (U.map fun p : ℕ × ℕ × ℝ ↦ (p.1 - 1, p.2)) (tendsto_regime_pred.mono_left hU)
-    obtain ⟨b, hbC, hb⟩ := hex (U.map fun p : ℕ × ℕ × ℝ ↦ (p.1 + 1, p.2)) (tendsto_regime_succ.mono_left hU)
+    obtain ⟨a, haC, ha⟩ := hex (U.map fun p : ℕ × ℕ × ℝ ↦ (p.1 - 1, p.2))
+      (tendsto_regime_pred.mono_left hU)
+    obtain ⟨b, hbC, hb⟩ := hex (U.map fun p : ℕ × ℕ × ℝ ↦ (p.1 + 1, p.2))
+      (tendsto_regime_succ.mono_left hU)
     exact ⟨a, haC, b, hbC, limit_eq hx U hU (hsub haC).1 (hsub hbC).1 (hsub ⟨U, hU, hc⟩).1
       hc ha hb⟩
   have hCne : Cl.Nonempty := by
