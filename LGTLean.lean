@@ -1671,10 +1671,12 @@ import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.CutoffTranslations
 import LGTLean.States.PEPS.ExpansionNetwork
 import LGTLean.States.PEPS.Fermionic.BondProjector
+import LGTLean.States.PEPS.Fermionic.ClusterNetwork
 import LGTLean.States.PEPS.Fermionic.ClusterSign
 import LGTLean.States.PEPS.Fermionic.Defs
 import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion
+import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
 import LGTLean.States.PEPS.Fermionic.Fermionization
 import LGTLean.States.PEPS.Fermionic.Gauged
 import LGTLean.States.PEPS.Fermionic.GaugedCompact
