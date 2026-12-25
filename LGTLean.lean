@@ -380,6 +380,7 @@ import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.LeastSector
+import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LipschitzODE
