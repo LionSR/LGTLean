@@ -9,6 +9,7 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupPlanar
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
@@ -1585,6 +1586,7 @@ import LGTLean.States.PEPS.StrongCouplingPEPS
 import LGTLean.States.PEPS.SubvolumeGauge
 import LGTLean.States.PEPS.TensorState
 import LGTLean.States.PEPS.Transport
+import LGTLean.States.PlanarCutoff
 import LGTLean.States.PowerScales
 import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF

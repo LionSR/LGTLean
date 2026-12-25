@@ -65,6 +65,8 @@ that of the **links**, with a position `pos e` in `Λ` and at most `b` links at 
 theorem. (H2) is separate, as `ManyBody.HasSiteProducts`, because it enters through the initial bound only. Compact QED with its
 penalty satisfies all of them, with bounds that do not depend on `L` (`LGT.CompactQED.isPlanarHamiltonian_planarTerm`,
 `hasSiteProducts_planarTerm`, `exists_isGappedGroundState_planarTerm` in `LGTLean/Examples/CompactQEDPlanar.lean`).
+**The cutoff near a region is proved in this frame**, for every finite `Λ`: `LGT.LocalCutoff.exists_isGapped_boxMatrix_posHeight`
+in `LGTLean/States/PlanarCutoff.lean`, with heights `⌈log (n + d(e, c))⌉`.
 
 Instances: a `HopData` with permutations that act on few sites; compact QED with `X v = Fin 2 → ℤ` (the two outgoing links),
 `ℓ_v = max_b abs (l_b)`, `D = 1`, `φ(h) = g² h²/2`, `f_v ≤ g² ℓ_v²`; quantum rotors, `X v = ℤ` and terms `cos(θ_x - θ_y)`; `SU(2)` in the
