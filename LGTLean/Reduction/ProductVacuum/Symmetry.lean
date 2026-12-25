@@ -350,6 +350,30 @@ theorem mulVec_clusterStep (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 
   · rw [clusterStep, hE x y hxy]
     ring
 
+/-- **A dressing by a function fixed by product symmetries is symmetric.** -/
+theorem IsDressing.exists_isSymmetricDressing {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ}
+    {T : Config X → ℂ} {E₀ : ℂ} (hT : IsDressing (.trivial o) H δ T E₀)
+    (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
+    (hTL : ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T) :
+    ∃ S, IsSymmetricDressing o H δ (Matrix.piKronecker '' 𝒲) S E₀ := by
+  set C := creation (.trivial o) T
+  let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
+    ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
+      toMatrix_mul_toMatrix (exp_mul_exp_neg C), toMatrix_mul_toMatrix (exp_neg_mul_exp C)⟩
+  have hψ : S.val *ᵥ Pi.single o 1 = WithLp.ofLp (NormedSpace.exp C (ket o)) :=
+    toMatrix_mulVec _ _
+  refine ⟨S, ?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
+    hT.gap n lam φ hφ hlam hne fun x hxs ↦ hx x ?_⟩
+  · rintro _ ⟨w, hw, rfl⟩
+    exact commute_toMatrix (commute_ofMatrix_piKronecker_creation (h𝒲 w hw) (hTL w hw)).exp_right
+  · rw [hψ, hT.apply_vacuum, ket_apply, ite_eq_left rfl]
+  · rw [hψ, hT.mulVec_eq]
+  · rw [hψ]
+    exact hT.eq_smul
+  · change (toMatrix _ *ᵥ φ) x ≠ 0
+    rw [toMatrix_mulVec]
+    exact hxs
+
 /-- **The symmetric dressing of a weakly perturbed product vacuum.** Let `H = Σ_e ε_e + Σ_p V_p` be
 a weak perturbation, `2 e v d (k + 1) ≤ Δ`, and let `𝒲` be a set of product matrices `⊗_e w_e` that
 fix the vacuum, commute with the energies `ε_e` and with `Σ_p V_p`. There is a dressing of the
@@ -370,23 +394,8 @@ theorem IsWeakPerturbationIn.exists_isSymmetricDressing {p : ℝ≥0∞} [Fact (
       smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
     (fun T _ ↦ ExchangeFactor.isCentralFun_trivial T)
     fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw) (hε w hw) (hΦ w hw) (hT w hw)
-  set C := creation (.trivial o) T
-  let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
-    ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
-      toMatrix_mul_toMatrix (exp_mul_exp_neg C), toMatrix_mul_toMatrix (exp_neg_mul_exp C)⟩
-  have hψ : S.val *ᵥ Pi.single o 1 = WithLp.ofLp (NormedSpace.exp C (ket o)) :=
-    toMatrix_mulVec _ _
-  refine ⟨S, E₀, ?_, ?_, ?_, ?_, fun n lam φ hφ hlam hne hx ↦
-    hT.gap n lam φ hφ hlam hne fun x hxs ↦ hx x ?_⟩
-  · rintro _ ⟨w, hw, rfl⟩
-    exact commute_toMatrix (commute_ofMatrix_piKronecker_creation (h𝒲 w hw) (hTL w hw)).exp_right
-  · rw [hψ, hT.apply_vacuum, ket_apply, ite_eq_left rfl]
-  · rw [hψ, hT.mulVec_eq]
-  · rw [hψ]
-    exact hT.eq_smul
-  · change (toMatrix _ *ᵥ φ) x ≠ 0
-    rw [toMatrix_mulVec]
-    exact hxs
+  obtain ⟨S, hS⟩ := hT.exists_isSymmetricDressing 𝒲 h𝒲 hTL
+  exact ⟨S, E₀, hS⟩
 
 /-- **The symmetric dressing for bounded column sums**: the case `p = 1` of
 `LGT.ProductVacuum.IsWeakPerturbationIn.exists_isSymmetricDressing`. -/

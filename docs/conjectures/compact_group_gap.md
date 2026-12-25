@@ -114,7 +114,10 @@ charges, for every `L`. Among the gauge-invariant states it is four times as lar
 *Proof.* The equation is `ε(x) T(x) = - ⟨x| ∑_p F_p |o⟩`, `ε(x) ≥ Δ |x|` with `|x|` the number of excited links. So the new `t_e` is at most `1/Δ` times the norm of the part of
 `∑_p F_p|o⟩` with `e` excited. The two plaquettes that contain `e` give `4|β| q⁴`. If `e` is not in `p`, let `n_e` be the projection on the states with `e` excited. It commutes with `V_p`,
 and `e^(-T) n_e e^T = n_e + a†(T')`, `T'` the part of `T` with `e` excited. So `n_e F_p|o⟩ = [F_p, a†(T')]|o⟩`, and by (B) and `∑_p |I ∩ s_p| ≤ 2|I|` these plaquettes give at most
-`2|β| μ ∑_{I ∋ e} 2|I| ‖P_I T‖ ≤ 4|β| μ r`. The ball is mapped into itself; Brouwer's theorem gives a solution in `L`. For the gap, `e^(-T) H e^T - E₀ - ε` maps `f` to
+`2|β| μ ∑_{I ∋ e} 2|I| ‖P_I T‖ ≤ 4|β| μ r`. The ball is mapped into itself. Brouwer's theorem gives a solution in `L` if `L` has finite dimension. So all this is done
+for the compression of `H` to finitely many states of each link, with `E²` below a cutoff. The compression does not increase the norm in Lemma 1, a link in the vacuum is still
+excited or the term vanishes, and the cutoff commutes with the gauge transformations. So the constants do not depend on the cutoff, and the gap passes to the limit as in
+`LGTLean/Models/YangMills/StrongCouplingGroundVector.lean`. For the gap, `e^(-T) H e^T - E₀ - ε` maps `f` to
 `∑_p [F_p, a†(f)]|o⟩`, with norm at most `4|β| μ ‖ |x| f ‖`. The rest is as in `LGTLean/Reduction/ProductVacuum/Gap.lean`.
 
 *Numbers.* With `r = 3/(5N)`, `σ = 3/(20N)`. All of `σ θ^i`, `1 ≤ i ≤ 4`, decrease with `N`, so `N = 2` is the worst case. There `q⁴ + μ r = 2.944 ≤ 3` and `4κμ ≤ 0.348`. ∎

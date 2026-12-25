@@ -53,7 +53,7 @@ variable {E : Type*} [Fintype E] [DecidableEq E] {X : E → Type*} [∀ e, Finty
   [∀ e, DecidableEq (X e)] (o : Config X)
 
 /-- The squares of the norms of the blocks add up to the square of the norm. -/
-private theorem sum_norm_sq_block (g : Config X → ℂ) :
+theorem sum_norm_sq_block (g : Config X → ℂ) :
     ∑ I, ‖WithLp.toLp 2 fun x ↦ if excited o x = I then g x else 0‖ ^ 2 =
       ‖WithLp.toLp 2 g‖ ^ 2 := by
   simp only [EuclideanSpace.norm_sq_eq]
