@@ -1489,6 +1489,7 @@ import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
+import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
 import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator
