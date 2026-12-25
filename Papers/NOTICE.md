@@ -206,6 +206,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2603.15820v2](https://arxiv.org/abs/2603.15820v2) | Quantum simulation of lattice gauge theories coupled to fermionic matter via anyonic regularization | Mason L. Rhodes, Shivesh Pathak, Riley W. Chien | `main.tex` | CC BY 4.0 |
 | [arXiv:2612.02372v1](https://arxiv.org/abs/2612.02372v1) | The composition of any two PPT channels is key breaking | Siddhartha Das, Stefan Bäuml, Karol Horodecki | `main_fixed.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.41414v1](https://arxiv.org/abs/2612.41414v1) | 2N-storage Runge-Kutta methods: Relation to commutator-free Lie group methods at any order | Alexei Bazavov | `lsrk_cf.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2106.09032v1](https://arxiv.org/abs/2106.09032v1) | Gauge protection in non-Abelian lattice gauge theories | J. C. Halimeh, H. Lang, P. Hauke | `main.tex` | CC BY 4.0 |
+| [arXiv:2211.01380v2](https://arxiv.org/abs/2211.01380v2) | Large-Scale 2+1D U(1) Gauge Theory with Dynamical Matter in a Cold-Atom Quantum Simulator | J. Osborne, I. P. McCulloch, B. Yang, P. Hauke, J. C. Halimeh | `arXiv_version.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

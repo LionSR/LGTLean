@@ -862,6 +862,8 @@ import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
+import LGTLean.Models.Z2Pseudogenerator.PeriodicWeights
+import LGTLean.Models.Z2Pseudogenerator.PowerProtection
 import LGTLean.Models.Z2Pseudogenerator.Resonance
 import LGTLean.Models.Z2Pseudogenerator.Violation
 import LGTLean.Models.Z2Staircase.Action
@@ -873,6 +875,14 @@ import LGTLean.Models.Z2Staircase.FourSitesMomentumPi
 import LGTLean.Models.Z2Staircase.FourSitesMomentumZero
 import LGTLean.Models.Z2Staircase.ProductCertificates
 import LGTLean.Models.Z2Staircase.ProductState
+import LGTLean.Models.Z2Stark.Defs
+import LGTLean.Models.Z2Stark.FourSites
+import LGTLean.Models.Z2Stark.NoResonance
+import LGTLean.Models.Z2Stark.PeriodicWeights
+import LGTLean.Models.Z2Stark.PowerProtection
+import LGTLean.Models.Z2Stark.ProductState
+import LGTLean.Models.Z2Stark.Resonance
+import LGTLean.Models.Z2Stark.TranslationLimit
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
@@ -1029,6 +1039,7 @@ import LGTLean.Net.Leakage.OddObservable
 import LGTLean.Net.Leakage.PairCreation
 import LGTLean.Net.Leakage.Resonance
 import LGTLean.Net.Leakage.ResonanceOrder
+import LGTLean.Net.Leakage.ResonantTransition
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
 import LGTLean.Net.Leakage.SecondOrderResonance
@@ -1671,6 +1682,7 @@ import LGTLean.Reduction.GaussPenaltyObservables
 import LGTLean.Reduction.GaussPenaltyPairs
 import LGTLean.Reduction.GaussPenaltyPlaquetteBound
 import LGTLean.Reduction.GaussPenaltyPlaquettes
+import LGTLean.Reduction.GaussPenaltyPowers
 import LGTLean.Reduction.GaussPenaltySquareTorus
 import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
