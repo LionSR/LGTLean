@@ -34,10 +34,10 @@ section "Stators", lines 455–499: the stator (lines 458–463), its Kraus expa
 (lines 463–467), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for
 digital evolution (lines 476–499).
 
-**Scope restriction (finite dimensions):** the source works with arbitrary Hilbert spaces; here
-both spaces are finite-dimensional. The relation `H' S = S H` with `H'` Hermitian (line 479) is
-used without Hermiticity, which the identities do not need. Documented in
-`docs/paper-gaps/zfrc16_stator_plaquette.tex`.
+Here both spaces are finite-dimensional, as for the matrices of the lattice constructions; the
+statements for arbitrary Hilbert spaces, which the source allows, are in
+`LGTLean.Reduction.Digital.StatorHilbert`. The relation `H' S = S H` with `H'` Hermitian
+(line 479) is used without Hermiticity, which the identities do not need.
 
 ## Main definitions
 

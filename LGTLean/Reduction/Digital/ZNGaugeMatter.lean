@@ -226,7 +226,7 @@ theorem exp_logLink_mul_matterEmb_mul_hoppingTerm [LinearOrder V] [Fintype V] (�
       S.gaugeMatterTerm τ t t' e *
         exp ((∑ g, ℓ g • S.linkEmb e (P g)) * S.matterEmb (Λ.src e) num) := by
   rw [S.exp_logLink_mul_matterEmb_eq hP (Λ.src e) hnum ha hθ hℓ]
-  have hconj := S.conj_gaugeMatterUnit_hoppingTerm hP τ hτ he t t'
+  have hconj := (S.isGaugeMatterUnit_gaugeMatterUnit hP _).conj_hoppingTerm τ hτ he t t'
   rw [conjAlgEquiv_apply] at hconj
   set B := ∑ g, (a g)⁻¹ • S.linkEmb e (P g)
   set u := S.gaugeMatterUnit hP (Λ.src e)

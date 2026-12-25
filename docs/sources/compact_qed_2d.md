@@ -162,7 +162,7 @@ P1: `isDivergenceFree_iff`, `curl_add_loopFlux_inj`. P2: `eq_zero_of_divergence_
 | Gauge invariance of the ansatz: if `ξ(θ^g) = g ξ(θ) g†` and `Ψ_G` is invariant, the state has the charge of `Ψ_0` | asserted (287) | Fock space, gauge action in the group basis for finite `G` | a state as a function of `θ`; continuous group | medium, low value |
 | On a bipartite lattice `h_GM(θ)` anticommutes with the sublattice sign, so its spectrum is symmetric and `w_± = (w_e ± w_o)/√2` | asserted (301–309) | staggering lemmas | small matrix lemma | easy |
 | `f = V(α − e^{iξ̃} α e^{−iξ̃})V†`, `α = −iV†∂V` | derived (755–791) | none | differentiability of `V` | not needed |
-| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | `Reduction/Feshbach.lean` | the second-order computation | medium; see 4 |
+| Heisenberg model at second order for `N_f = 2` | asserted (321–323, 838–845) | `Net/Feshbach/SecondOrder.lean` | the second-order computation | medium; see 4 |
 
 "Its eigenstates are gauge-invariant" (287) means covariant: `V(θ^g) = gV(θ)` up to phases and up to a rotation in degenerate eigenspaces. `ξ̃` is not diagonal (it mixes `w_{k+}` and `w_{k−}`), so covariance of `ξ(θ)` also needs the relative phase of `w_{k±}`, fixed by the form `(w_e ± w_o)/√2`, and nondegenerate `|λ_k|`, which holds almost everywhere only. A formal statement would take the covariance as hypothesis, or define `ξ = f(h)` and `ξ = i·sign·f(h)` through the functional calculus, for which covariance is immediate [not in paper].
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.FermionFockBasis
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Twirl
 import Mathlib.LinearAlgebra.PiTensorProduct.Generators
 
@@ -38,6 +39,10 @@ vectors are eigenvectors of `θ^{n}` with eigenvalue `θ^k`, and they span the e
   are the physical states of total charge zero**, the corrected form of arXiv:1905.00652,
   lines 828–833.
 * `LGT.GaugeSystem.tensorFockEquivOfIsForest` — on a tree, the isomorphism of the source.
+
+* `LGT.GaugeSystem.iSup_auxChargeSpace_eq_top`, `LGT.GaugeSystem.iSup_auxChargeSpace_eq_top_of_fock`
+  — the spanning statements for an arbitrary realization of the observables on a complex vector
+  space.
 
 ## Deviations from the source
 
@@ -179,6 +184,92 @@ def tensorFockEquivOfIsForest (hΛ : Λ.IsForest) {r : V} (p : ∀ v, Λ.Path v 
       (GaugeSystem.tensor Λ link fun _ ↦ FermionFock.matter D).physicalChargeZero
         fun _ ↦ fockCharge D :=
   evalPhiZeroEquivOfIsForest _ _ hΛ (iSup_auxChargeSpace_tensor_fock_eq_top Λ link) p
+
+/-! ### Any realization of the observable algebra
+
+The two theorems above are about the tensor product of matter and link spaces. The hypothesis is a
+condition on every matter site also for an arbitrary representation of the observables. -/
+
+section Local
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Type*}
+  {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*} {AM : V → Type*}
+  [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra ℂ (AM v)]
+  {M : Type*} [AddCommGroup M] [Module ℂ M] (GS : GaugeSystem Λ D AL AM (Module.End ℂ M))
+  (c : ∀ v, (GS.matter v).AuxCharge circleRep) [Fintype V]
+
+/-- **The states are sums of states of definite auxiliary charges as soon as this holds on every
+matter site**: if on every site the identity is a finite sum of operators `P_k` with
+`c_v(θ) P_k = θ^k P_k`, then `⨁_q M_q = M`. -/
+theorem iSup_auxChargeSpace_eq_top (P : ∀ v, ℤ → AM v) (T : V → Finset ℤ)
+    (hT : ∀ v, ∑ k ∈ T v, P v k = 1)
+    (hP : ∀ v k (θ : Circle), ((c v).charge θ : AM v) * P v k = ((θ ^ k : Circle) : ℂ) • P v k) :
+    ⨆ q, GS.auxChargeSpace c q = ⊤ := by
+  classical
+  -- the states with definite charges at the vertices of `s`
+  let W : Finset V → Set M := fun s ↦ {φ | ∃ q : V → ℤ, ∀ v ∈ s, ∀ θ : Circle,
+    GS.matterEmb v ((c v).charge θ) φ = ((θ ^ q v : Circle) : ℂ) • φ}
+  have key : ∀ s, Submodule.span ℂ (W s) = ⊤ := fun s ↦ by
+    induction s using Finset.induction_on with
+    | empty => exact Submodule.eq_top_iff'.2 fun φ ↦ Submodule.subset_span ⟨0, by simp⟩
+    | insert v s hv ih =>
+      rw [eq_top_iff, ← ih]
+      refine Submodule.span_le.2 fun φ ⟨q, hq⟩ ↦ ?_
+      have hφ : φ = ∑ k ∈ T v, GS.matterEmb v (P v k) φ := by
+        rw [← LinearMap.sum_apply, ← map_sum, hT, map_one, one_apply_eq_self]
+      rw [SetLike.mem_coe, hφ]
+      refine Submodule.sum_mem _ fun k _ ↦ Submodule.subset_span
+        ⟨Function.update q v k, fun w hw θ ↦ ?_⟩
+      by_cases hwv : w = v
+      · subst hwv
+        rw [Function.update_self, ← mul_apply_eq_comp, ← map_mul, hP, map_smul,
+          LinearMap.smul_apply]
+      · rw [Function.update_of_ne hwv, ← mul_apply_eq_comp, (GS.matter_commute hwv _ _).eq,
+          mul_apply_eq_comp, hq w ((Finset.mem_insert.1 hw).resolve_left hwv), map_smul]
+  rw [eq_top_iff, ← key Finset.univ]
+  refine Submodule.span_le.2 fun φ ⟨q, hq⟩ ↦ Submodule.mem_iSup_of_mem q ?_
+  change GS.HasAuxCharge c q φ
+  intro a
+  rw [auxCharges_apply, MonoidHom.noncommPiCoprod_apply]
+  refine (noncommProd_apply_eq_smul _ _ _ φ (fun v ↦ ((a v ^ q v : Circle) : ℂ))
+    fun v hv ↦ hq v hv (a v)).trans ?_
+  exact congrArg (· • φ) (map_prod Circle.coeHom (fun v ↦ a v ^ q v) Finset.univ).symm
+
+end Local
+
+section Fock
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {V E : Type*}
+  {Λ : Lattice V E} {D : G →* Matrix n n ℂ} {AL : E → Type*}
+  [∀ e, Ring (AL e)] [∀ e, Algebra ℂ (AL e)] {M : Type*} [AddCommGroup M] [Module ℂ M]
+  (GS : GaugeSystem Λ D AL (fun _ ↦ Module.End ℂ (FermionFock.Fock n)) (Module.End ℂ M))
+  (c : ∀ v, (GS.matter v).AuxCharge circleRep) [Fintype V]
+
+/-- **With fermion sites every state is a sum of states of definite auxiliary charges**: if `θ`
+acts on every site by the second quantization `Λ(θ 1) = θ^{n}`, as `LGT.AuxiliaryU1.fockCharge`
+does, the occupation number basis diagonalizes the charges. Source: arXiv:1905.00652,
+lines 508–513. -/
+theorem iSup_auxChargeSpace_eq_top_of_fock
+    (hc : ∀ v θ, ((c v).charge θ : Module.End ℂ (FermionFock.Fock n)) =
+      FermionFock.secondQ (scalarRep n θ)) :
+    ⨆ q, GS.auxChargeSpace c q = ⊤ := by
+  refine GS.iSup_auxChargeSpace_eq_top c
+    (fun _ k ↦ (FermionFock.basis n).constr ℂ fun s ↦
+      if (s.card : ℤ) = k then FermionFock.basis n s else 0)
+    (fun _ ↦ (Finset.univ : Finset (Finset n)).image fun s ↦ (s.card : ℤ)) (fun _ ↦ ?_)
+    fun v k θ ↦ ?_
+  · refine (FermionFock.basis n).ext fun s ↦ ?_
+    simp only [LinearMap.sum_apply, Module.Basis.constr_basis, one_apply_eq_self]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_image_of_mem _ (Finset.mem_univ s))]
+  · refine (FermionFock.basis n).ext fun s ↦ ?_
+    rw [hc, scalarRep_apply, mul_apply_eq_comp, LinearMap.smul_apply,
+      Module.Basis.constr_basis]
+    split_ifs with h
+    · rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
+        FermionFock.secondQ_smul_one_basis, ← h, zpow_natCast, Circle.coe_pow]
+    · simp
+
+end Fock
 
 end GaugeSystem
 

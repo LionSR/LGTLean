@@ -36,13 +36,13 @@ For one normal block no phase and no permutation arises, for any group: the twis
 the same vectors as `A` at every length, so the phase of the gauge is one. The source's
 hypothesis that `G` is a connected Lie group (line 1247) is used only to remove the permutation
 `Π(g)` of blocks (`lem:PiIsRep`, lines 1551–1589) and the phases of the blocks, which do not occur
-here. The canonical form with several blocks, for a connected group, is in
-`LGTLean/States/GlobalSymmetryCF.lean`.
+here.
 
-**Scope restriction (normal tensors):** the source states Theorem `thm:GlobalSymmVirtTrans` for
-a tensor in canonical form II, `A = ⊕_j ⊕_q μ_{j,q} A_j`, and a connected Lie group. This file
-proves it for a normal tensor, the canonical form with one block (the weight cancels), and any
-group; the source's statement is proved in `LGTLean/States/GlobalSymmetryCF.lean`. See
+This file treats a normal tensor, the canonical form with one block (the weight cancels), for any
+group. Theorem `thm:GlobalSymmVirtTrans` as stated in the source, for a tensor in canonical form
+II and a connected Lie group, is
+`LGT.MPS.exists_projectiveRepresentation_of_global_invariant_of_connected`
+(`LGTLean/States/GlobalSymmetryCF.lean`). See
 `docs/paper-gaps/kmzc17_global_symmetry_virtual.tex`.
 
 The global symmetry is TNLean's `MPSTensor.IsOnSiteSymmetric A Θ`: `Θ(g) · A` generates the same

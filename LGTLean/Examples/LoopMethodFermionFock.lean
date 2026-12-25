@@ -38,12 +38,10 @@ are exactly those of the species on the plaquette, the low-energy space is `|S�
 that of `-(2 ε⁴ / Δ³)(W_□ + W_□†)` shifted by `-4 ε² / Δ + 4 ε⁴ / Δ³`, to `O(ε⁶ / Δ⁵)`
 (`LGT.LoopMethodFermion.abs_eigenvalues_fockPlaquette_two_sub_le`).
 
-**Scope restriction (finite-dimensional links):** the gauge field lives on a finite-dimensional
-space `ℂ^κ` with unitary commuting link matrices, such as `ℤ_N`; [AngMom] works with compact QED,
-whose link operators are unitary only in the idealization `N₀ → ∞` (line 1043) on an
-infinite-dimensional space. The restriction to one plaquette, the unitary abelian link
-operators and the omitted electric term are those of `LGT.LoopMethodFermion`. See
-`docs/paper-gaps/zcr13_loop_fermion_fock.tex` and `docs/paper-gaps/zcr16_penalty_second_order.tex`.
+The spectral bounds, which the source does not state, are for one plaquette and a gauge field on a
+finite-dimensional space `ℂ^κ` with unitary commuting link matrices, such as `ℤ_N`. The effective
+Hamiltonian of the source, for the fermions of the whole lattice and the full `U(1)`, is
+`LGT.LoopMethodSeries.loopMethod_torus`. See `docs/paper-gaps/zcr13_loop_fermion_fock.tex`.
 
 Sources: arXiv:1303.5040v3 (`Gauge.tex`), lines 1031–1139; arXiv:1503.02312, lines 2367–2412.
 

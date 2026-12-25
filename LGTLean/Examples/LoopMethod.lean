@@ -22,9 +22,10 @@ nonvanishing one.
 The occupations are those of bosonic modes; in the sector of the hops considered the parity
 argument does not depend on the statistics.
 
-**Scope restriction (parity only):** this file proves only the vanishing of the odd orders. That
-the fourth-order term is the plaquette interaction, with an error bound, is proved for one ancilla
-on each plaquette in `LGTLean.Examples.LoopMethodSpectrum`. See
+This file proves the vanishing of the odd orders. That the fourth-order term is the plaquette
+interaction is proved for the fermions of the source on the whole torus in
+`LGT.LoopMethodSeries.loopMethod_torus` (`LGTLean.Examples.LoopMethodFock`), and with an error bound
+for one ancilla on each plaquette in `LGTLean.Examples.LoopMethodSpectrum`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379.

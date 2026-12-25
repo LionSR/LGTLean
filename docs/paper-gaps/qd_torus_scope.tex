@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -33,7 +33,7 @@ on a closed surface. The classical reference is A.~Yu.~Kitaev, Ann.~Phys.~303
 up to gauge, on the torus the commuting pairs $(a,b)\in G\times G$ up to
 simultaneous conjugation.
 
-\section{Deviation}
+\section{Formalized statements}
 
 \begin{enumerate}
 \item The ground space of the quantum double in the gauge-invariant sector is
@@ -131,7 +131,7 @@ simultaneous conjugation.
   634--1095. The source uses the name quantum double in two dimensions only; for $d\ge3$ the
   space is the one defined in item~1.
 \item On the closed orientable surface $\Sigma_n$ of genus $n$ the dimension is
-  computed for the minimal cellulation only: the $4n$-gon with its sides
+  computed for the minimal cellulation first: the $4n$-gon with its sides
   identified in the pattern $a_1b_1a_1^{-1}b_1^{-1}\cdots a_nb_na_n^{-1}
   b_n^{-1}$, with one vertex, $2n$ links and one plaquette. A configuration is a
   $2n$-tuple of elements of $G$, it is flat when $\prod_i[a_i,b_i]=1$, and a
@@ -177,15 +177,13 @@ simultaneous conjugation.
   connected lattice, from connectivity alone. The source states no degeneracy,
   so none of this is a restriction of a source statement; Kitaev's description
   by flat connections up to gauge is $|\operatorname{Hom}(\pi_1,G)/G|$.
-  Open: the identification of $\pi_1$ with the surface group
-  $\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$ for an
-  arbitrary cellulation of $\Sigma_n$, $n\ge2$, for instance a cellulation by
-  squares; it reduces to the invariance of $\pi_1$ under the elementary moves
-  (subdividing a face by a diagonal and subdividing a link, both formalized,
-  together with their inverses, which are the same isomorphisms read
-  backwards) and an explicit sequence of moves from the given cellulation to
-  the $4n$-gon, which is not formalized; no square cellulation of $\Sigma_n$
-  for $n\ge2$ is constructed.
+  For $n\ge1$ the square cellulations of $\Sigma_n$ with $L$ rings and with every
+  side of the $4n$-gon cut into $K$ links have the surface group
+  $\langle a_1,b_1,\dots,a_n,b_n\mid\prod_i[a_i,b_i]\rangle$ as $\pi_1$, for all $K$
+  and $L$, so the dimension is that of the one-vertex cellulation. That $\pi_1$ is the
+  surface group for \emph{every} cellulation of $\Sigma_n$ is the classification of
+  the elementary moves between cellulations, a theorem of combinatorial topology
+  which no source of the library uses; it is not formalized.
 \item The comparison with the quantum double of the tensor-network library
   TNLean (the blocked model of Schuch, Cirac and P\'erez-Garc\'ia,
   arXiv:1001.3807v3, Eq.~(7.10), lines 2861--2923) is formalized on the
@@ -321,12 +319,12 @@ and \texttt{LGT.D3.finrank\_physical\_inf\_eigenspace\_magneticHamiltonian} (in
 \texttt{LGT.Z2.toricCodeGroundSpace\_eq\_physical\_inf\_eigenspace\_magneticHamiltonian}
 (in \texttt{LGTLean/Examples/Z2Square/QuantumDouble.lean}). The plaquettes of the
 square torus are the single family \texttt{LGT.squareTorusPlaquettes} (in
-\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). Elimination of
-items~5 and~6: the gauge orbits on every connected cellulation are identified
-with $\operatorname{Hom}(\pi_1,G)/G$ (item~6); what remains is an isomorphism
-of $\pi_1$ of an arbitrary cellulation of $\Sigma_n$ with the surface group,
-by a sequence of elementary moves to the $4n$-gon; the invariance of $\pi_1$
-under each elementary move (subdividing a face by a diagonal, subdividing a
-link) is formalized.
+\texttt{LGTLean/Gauge/Lattices/SquareTorus.lean}). The square
+cellulations of $\Sigma_n$ are \texttt{LGT.squareSurface} and
+\texttt{LGT.refinedSquareSurface} (in \texttt{LGTLean/Gauge/Lattices/}), with
+\texttt{LGT.QuantumDouble.refinedSquareSurfaceFundamentalGroupEquiv} and
+\texttt{LGT.QuantumDouble.finrank\_quantumDoubleGroundSpace\_refinedSquareSurface}
+(in \texttt{LGTLean/Models/PureGauge/SquareSurfaceRefinedQuantumDouble.lean}).
+Every statement of the sources is formalized with its hypotheses.
 
 \end{document}
