@@ -435,8 +435,8 @@ end IsLocalTerm
 configurations. The function `ν` is additive over the excitations; `V_i` acts on the at most `k`
 sites of `S_i` and has norm at most `v`; every site is in at most `n` of the regions. The
 configurations with the property `Q` (such as Gauss' law without charges) contain the vacuum, are
-preserved by the `V_i`, and have `ν(l) ≥ Δ` for every excited site. The coupling is weak in the sense
-that `2 (k + 2) e n v < Δ`. -/
+preserved by the `V_i`, and have `ν(l) ≥ Δ` for every excited site. The coupling is weak in the
+sense that `2 (k + 2) e n v < Δ`. -/
 structure IsClusterSystem (ν : (E → B) → ℝ) (V : ι → ClusterAlgebra E B →ₗ[ℂ] ClusterAlgebra E B)
     (S : ι → Finset E) (Q : (E → B) → Prop) (v Δ : ℝ) (n k : ℕ) : Prop where
   add : ∀ l, ∀ A ⊆ excited l, ν l = ν (restrict A l) + ν (restrict Aᶜ l)

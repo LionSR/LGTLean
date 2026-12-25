@@ -195,6 +195,8 @@ import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Models.SU2Lattice.InfiniteVolume
+import LGTLean.Models.SU2Lattice.MeanPlaquette
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Rotation
@@ -283,6 +285,8 @@ import LGTLean.Realization.SU2Wigner
 import LGTLean.Realization.SpinSU2Fermion
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BlockGauge
+import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
 import LGTLean.Reduction.ColourSinglet.Dimension
@@ -383,6 +387,7 @@ import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
 import LGTLean.Reduction.HypercubicEnergyDensity
+import LGTLean.Reduction.HypercubicGauge
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
@@ -398,6 +403,7 @@ import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
+import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation
 import LGTLean.Reduction.UniformTrotter.DiagonalPhase
