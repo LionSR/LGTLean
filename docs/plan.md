@@ -2932,7 +2932,9 @@ Stage 16, started:
 - [x] `I(A:C|B) ≥ log |Z(G)|` for the 't Hooft loops of a finite gauge group at the deconfined fixed point, on every finite lattice
   (`Models/PureGauge/DeconfinedInformation.lean`), in an annulus on the torus for all ground states of the quantum double (`Examples/TorusDeconfinedInformation.lean`);
   zero for the electric vacuum, where every charge is seen
-- [ ] the same away from the two fixed points, and for a compact group without a cutoff
+- [ ] the same in the weak-coupling phase of the `ℤ_N` theory on the open rectangle, uniformly in the volume, and visible charges at strong coupling
+  (paper proof in `docs/conjectures/topological_term_phase.md`)
+- [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
   moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
