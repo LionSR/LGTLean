@@ -76,8 +76,10 @@ every compact matrix group on the square lattice, with bounds that do not depend
 that no grouping of links into vertices is needed. The terms are the plaquettes and one operator `R_x` for every vertex. What the penalty
 `R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
 raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`), if this holds for
-`R_x`. **Still open for the area law:** the construction of `R_x` as such an operator, with the gap on all states
-(`IsGappedGroundState` for the sum of the terms), and the general theorem itself.
+`R_x`. **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
+states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
+`IsVertexTerm` and is a sum of at most `3 abs s` products, **if** a gauge transformation at a vertex is one product over the links there, in the
+sense of `ManyBody.HasSiteProducts`. **Still open for the area law:** this last statement, and the general theorem itself.
 
 **Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
 the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact
