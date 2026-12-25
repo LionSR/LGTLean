@@ -37,7 +37,7 @@ a power of 2; neither statement is proved. The other perfect powers found, for i
 `D_5(1) = 3²` and `D_9(2) = 7²`, are not powers of `d`. That the numbers for `d = 3` (OEIS A198636)
 contain no perfect power at all, as the source conjectures, is open.
 
-## Proved or refuted on other branches
+## Settled or partly settled on other branches
 
 The statements were read against the sources; the branches were not built again for this register.
 
@@ -49,13 +49,13 @@ The statements were read against the sources; the branches were not built again 
 | The orbifold lattice gives the Wilson action as the scalar mass tends to infinity | arXiv:2506.00755 (formal derivation and Monte Carlo data) | **Proved** for the Euclidean theory on a finite lattice, with error `O(1/m²)`: `LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`. Without the determinant term the limit has spatial links in `U(N)` and is not the `SU(N)` theory: `LGT.Orbifold.not_tendsto_orbifoldMean_wilsonMean`. The Hamiltonian statement is open | LGTLean `claude/orbifold-infinite-mass` |
 | Lifetime of gauge invariance under linear protection with `c_j = (-1)^{j+1}`: "no analytic proof of a renormalized gauge theory up to a timescale exponential in `V` exists" | arXiv:2104.07040 | **Settled in the worst case** for link spin 1/2: at least of order `V` in every volume, at most of order `V/λ²` on six sites: `LGT.QuantumLink.exists_noncompliant_protection`, `LGT.QuantumLink.exists_le_gaugeViolation`. The initial state of the source is open | LGTLean `claude/gauge-protection-noncompliant` |
 | The linearization identity between two-dimensional gauge theory and an Ising or Potts model with random weights "does not remain true literally for `SU(2)` replaced by `S⁷` or `S²`" | Skopenkov, arXiv:2012.02591 | `S⁷`: **proved**, the identity fails on a polygon with 13 faces for every `β ≠ 0`: `LGT.Euclidean.OrientedTriangulation.octonion_linearization_fails`. `S²`: **refuted** if only the set of links changes, `LGT.Euclidean.OrientedTriangulation.IsDisc.s2_linearization_one`; true if the vertex units are also restricted to `i, j, k`, `LGT.Euclidean.OrientedTriangulation.s2_linearization_imaginary_fails` | LGTLean `claude/octonion-linearization` |
+| The non-local stabilizer Rényi entropy is attained at the Schmidt coefficients in decreasing binary order | Sierant, arXiv:2609.13106, `conj:cb`; used for gauge theories in arXiv:2609.28634 | **Partial**, the general conjecture is open: the case of local permutations with phases for all spectra, `StabilizerEntropy.stabilizerPurity_le_schmidtState_of_norm_eq`; all local unitaries for steps at ranks `2^k`, `StabilizerEntropy.nonlocalEntropy_eq_of_dyadic`, and for balanced cuts at ranks `2^n - 2^i`, `i ≤ n - 2`, `StabilizerEntropy.nonlocalEntropy_eq_of_codyadic` | QICLean `claude/nonlocal-magic-cb` |
 | Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | **Partial**: an area law at strong coupling for `SU(2)`, compact QED and `ℤ_N`; PEPS of polynomial bond dimension on the open square lattice, with constants that depend on the cutoff. At any coupling only under a gap on the full link space, again with constants that depend on the cutoff | LGTLean `claude/lgt-area-law-2d` |
 
 ## In work
 
 | Claim | Source | Status | Branch |
 |---|---|---|---|
-| The non-local stabilizer Rényi entropy is attained at the Schmidt coefficients in decreasing binary order | Sierant, arXiv:2609.13106, `conj:cb`; used for gauge theories in arXiv:2609.28634 | Open. The case of permutations is a rearrangement inequality for the Gowers `U³` norm on `𝔽₂ⁿ`; no violation found numerically for `n ≤ 5` | QICLean `claude/nonlocal-magic-cb` |
 | The exact large-`N` form of the one-link `SU(N)` integral at fixed determinant charge `q = xN` | arXiv:2008.00773, `Hfunct_res`, `QN_exact_largeN` | Checked there to order `h^24`; idea: the Toda recursion in `N` | LGTLean `claude/sun-one-link-large-n` |
 
 ## Candidates
