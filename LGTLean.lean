@@ -179,6 +179,7 @@ import LGTLean.Models.SU2Chain.String
 import LGTLean.Models.SU2Lattice.Defs
 import LGTLean.Models.SU2Lattice.DiracSea
 import LGTLean.Models.SU2Lattice.Dynamics
+import LGTLean.Models.SU2Lattice.EnergyDensity
 import LGTLean.Models.SU2Lattice.FermionElimination
 import LGTLean.Models.SU2Lattice.FluxEnergy
 import LGTLean.Models.SU2Lattice.FluxTail
@@ -306,6 +307,8 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EnergyDensity
+import LGTLean.Reduction.EnergyDensityGauge
+import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes

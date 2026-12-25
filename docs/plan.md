@@ -1829,7 +1829,17 @@ volume
   `LGT.ZNLimit.tendsto_electricDensity_plaquetteDensity`,
   `LGT.CompactQED.countable_not_differentiableAt_energyDensity`); no rate
 - [ ] the same with fermions and for periodic boundary conditions
-- [ ] `SU(2)` in the representation basis
+- [x] labels in an arbitrary set, for example the states `|j, m, m'⟩` of a link
+  (`Reduction/EnergyDensityProduct.lean`, `LGT.FluxTail.isLocal_extend`): a term is local if it
+  commutes with the matrix units of the other indices; `LGT.FluxTail.groundEnergyOn_eq` identifies
+  the ground state energy with that of the Hamiltonian on the states of finite support (to QICLean)
+- [x] any gauge group in a representation basis (`Reduction/EnergyDensityGauge.lean`,
+  `LGT.GaugeSystem.groundEnergy_interactionOp_sub_le`), `v ≥ 2r Σ_{p ∋ e} |β_p| + 2r² |t_e|`
+- [x] `SU(2)` with fermions (`Models/SU2Lattice/EnergyDensity.lean`,
+  `LGT.SU2Lattice.Untruncated.groundEnergy_sub_le`, `groundEnergy_le_of_register`): with the spins
+  `2j ≤ M` on every link, `E₀(M) ≤ E₀ + |E| ε` for `M ≥ √(32 e v/g²) + log(1 + 4v/ε)`,
+  `v ≥ 4 Σ_{p ∋ e} |β_p| + 8 |t_e|`, uniformly in the volume and the masses
+- [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
 - [ ] the free energy density at positive temperature
 - [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
   charges (the resets do not commute with Gauss' law)

@@ -31,8 +31,8 @@ assumed, and static charges are allowed in the states. At the excluded couplings
 order transitions, the mean plaquette of the ground state in infinite volume need not be unique.
 
 At strong coupling `e ≈ -n/(4 g⁶)` with `n = d (d - 1)/2` squares per vertex, by perturbation theory
-of second order, and the formulas give the mean plaquette `n/(2 g⁴)`, as does the state of first order;
-this check is not part of the formal statements.
+of second order, and the formulas give the mean plaquette `n/(2 g⁴)`, as does the state of first
+order; this check is not part of the formal statements.
 
 The argument is that of Griffiths for the magnetization (`LGTLean/Reduction/EnergyDerivative.lean`)
 together with the joint limit of the energy density (`LGT.ZNLimit.tendsto_cubeEnergy`). It gives
