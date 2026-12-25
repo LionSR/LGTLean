@@ -23,8 +23,8 @@ integers, invariant under the symmetries of the initial state `ψ₀`:
 where `φ` is a sum of eight configurations with the charges `q_0 = 1`, `q_2 = -1` and `W` is the
 operator of second order. The vectors `χ` and `y` are given by their values on the configurations of
 the links (`LGT.QuantumLink.zeroTable`, `LGT.QuantumLink.primitiveTable`), and the equations are
-evaluated by the kernel. The criterion of `LGTLean.Models.QuantumLink.SecondOrderAmplitude` gives the
-violation. The constant `c` is small, since `⟨φ, W χ⟩ / 1470 = 3 / 490`.
+evaluated by the kernel. The criterion of `LGTLean.Models.QuantumLink.SecondOrderAmplitude` gives
+the violation. The constant `c` is small, since `⟨φ, W χ⟩ / 1470 = 3 / 490`.
 
 **Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`. See
 `docs/paper-gaps/vlhh21_noncompliant_sequence.tex`.
@@ -431,9 +431,9 @@ theorem isGaugeInvariant_sourceConfig : IsGaugeInvariant (ket (some (sourceConfi
 /-- **At mass zero the initial state of the source violates the gauge symmetry after a time of order
 `V`.** Let `H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j` be the faulty gauge theory of arXiv:2104.07040v1
 with link spin `1/2` on the ring with ten sites, with `μ = 0`, and let the initial state be that of
-the source, without particles and with alternating links. There are absolute constants `s, c > 0` such
-that for all `g` and all `J, a, λ ≠ 0` there is a `V₀` such that for `V ≥ V₀` the gauge violation is at
-least `c` at all times between `s V / (2 λ²)` and `s V / λ²`, and the mean violation `ε(t)` of
+the source, without particles and with alternating links. There are absolute constants `s, c > 0`
+such that for all `g` and all `J, a, λ ≠ 0` there is a `V₀` such that for `V ≥ V₀` the gauge violation
+is at least `c` at all times between `s V / (2 λ²)` and `s V / λ²`, and the mean violation `ε(t)` of
 `eq:violation` is at least `c / 2` at `t = s V / λ²`.
 
 So the suppression of the violation by `λ² / V²` for all times, which the source finds numerically

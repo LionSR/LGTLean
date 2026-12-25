@@ -329,6 +329,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QuantumLink.Defs
+import LGTLean.Models.QuantumLink.FourSites
 import LGTLean.Models.QuantumLink.NoncompliantProtection
 import LGTLean.Models.QuantumLink.NoncompliantResonance
 import LGTLean.Models.QuantumLink.SecondOrderAmplitude
@@ -545,6 +546,7 @@ import LGTLean.Net.Leakage.ResonanceOrder
 import LGTLean.Net.Leakage.RotatedLocalObservable
 import LGTLean.Net.Leakage.RotatedSimulation
 import LGTLean.Net.Leakage.SecondOrderResonance
+import LGTLean.Net.Leakage.SeparatedSector
 import LGTLean.Net.Leakage.StepHeight
 import LGTLean.Net.Leakage.StrongLimit
 import LGTLean.Net.Leakage.Sublinear
