@@ -653,10 +653,9 @@ Notes:
   line 6) is proved for gauge theories at strong coupling, with a constant
   independent of the volume and of the cutoff, and otherwise with the gap as a
   hypothesis and a constant that depends on the cutoff.
-- `ssbs23_triangle_relation_scope.tex` (scope restriction, open): the triangle relation of
-  arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all even dimensions for the
-  sublattice scars with the numbers of clockwise plaquettes that the source reports, and for
-  all sublattice scars for `Lx, Ly ≥ 6`. The case `Lx = 4` or `Ly = 4` is proved on paper only.
+- `ssbs23_triangle_relation_scope.tex` (scope restriction, resolved): the triangle relation of
+  arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all sublattice scars on tori with even
+  dimensions `Lx, Ly ≥ 4`. Earlier it was restricted to `Lx, Ly ≥ 6`.
 - `vlhh21_noncompliant_sequence.tex` (scope restriction, open): the quantum link
   model of arXiv:2104.07040 is formalized for the link spin `1/2` only. For the
   sequence `c_j = (-1)^{j+1}`, whose protection time the source leaves open, the

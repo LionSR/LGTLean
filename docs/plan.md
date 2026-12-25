@@ -2977,9 +2977,11 @@ done in Stage 16 are listed there; Stages 14 and 15 are not started.
 Quantum link models, an addition outside of the stages (`Models/QuantumLink/`, record and open points
 in [`conjectures/scar_triangle.md`](conjectures/scar_triangle.md)): the spin-1/2 `U(1)` model on the
 torus, its sublattice scars as states of a spin model, their charge conjugation, the triangle
-relation and an exponential number of anomalous zero modes. `Net/SpinFlipSum.lean`,
-`Net/DeterminantState.lean`, `Net/CellDegree.lean` and `Net/TorusCellDegree.lean` mention no gauge
-theory and are to be moved to QICLean once their interface is settled.
+relation for all sublattice scars on tori with even dimensions at least four, and an exponential
+number of anomalous zero modes. `Net/SpinFlipSum.lean`, `Net/DeterminantState.lean`,
+`Net/DegreePart.lean`, `Net/CellDegree.lean`, `Net/TorusCellDegree.lean`, `Net/ColumnChain.lean` and
+`Net/ColumnChainDegree.lean` mention no gauge theory and are to be moved to QICLean once their
+interface is settled.
 
 Conjectures from the literature, outside the stages (register: `docs/conjectures/README.md`):
 

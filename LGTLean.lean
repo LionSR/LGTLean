@@ -428,6 +428,7 @@ import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus
 import LGTLean.Models.QuantumLink.ShortSinglets
 import LGTLean.Models.QuantumLink.SublatticeScars
+import LGTLean.Models.QuantumLink.SublatticeTriangle
 import LGTLean.Models.QuantumLink.Triangle
 import LGTLean.Models.QuantumLink.Triplet
 import LGTLean.Models.QuantumLinkRing.Defs
@@ -602,6 +603,7 @@ import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ColumnChain
+import LGTLean.Net.ColumnChainDegree
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
@@ -618,6 +620,7 @@ import LGTLean.Net.CutoffFlow
 import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
+import LGTLean.Net.DegreePart
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction

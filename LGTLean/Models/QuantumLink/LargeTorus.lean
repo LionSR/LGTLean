@@ -4,139 +4,31 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLink.Triplet
+import LGTLean.Net.DegreePart
 import LGTLean.Net.TorusCellDegree
 
 /-!
-# The triangle relation for all sublattice scars on tori with `Lx, Ly ≥ 6`
-
-The triangle relation of `LGTLean/Models/QuantumLink/Triangle.lean` is stated for the sublattice
-scars with `O_kin = ±2` whose configurations have `h` or `h ± 1` clockwise active plaquettes,
-`h = Lx Ly / 4`. Sau, Stornati, Banerjee and Sen, arXiv:2311.06773v1, lines 721–723, observe that
-all of them are of this kind. This file proves it for `Lx, Ly ≥ 6`, for every eigenvalue of `O_kin`
-(`LGT.QuantumLink.nearEqualScars_eq_sublatticeScars`), so that the triangle relation is an
-isomorphism from all sublattice scars with `O_kin = ±2`
-(`LGT.QuantumLink.sublatticeTriangleEquiv`).
+# The numbers of clockwise plaquettes in a sublattice scar, on tori with `Lx, Ly ≥ 6`
 
 The part of a scar with `d` counterclockwise plaquettes is a homogeneous polynomial of degree `d` in
 variables attached to the active plaquettes. By `ManyBody.cellSum_eq_zero` it vanishes whenever the
 variables around an inactive plaquette are equal. The inactive plaquettes in the even rows are the
 vertices of an `Lx / 2 × Ly / 2` torus with the active plaquettes as edges, and
-`ManyBody.degreeBound_torus` gives `d ≥ h - 1`. The reversal of all orientations gives
-`d ≤ h + 1`.
+`ManyBody.degreeBound_torus` gives `d ≥ h - 1`, `h = Lx Ly / 4`. The reversal of all orientations
+gives `d ≤ h + 1`.
 
-**Scope restriction (`Lx, Ly ≥ 6`):** the source states the relation for `Ly ≥ 4`. For `Lx = 4` or
-`Ly = 4` the lattice of the vertices has double edges, and another argument is needed. See
-`docs/paper-gaps/ssbs23_triangle_relation_scope.tex`.
+For `Lx = 4` or `Ly = 4` the lattice of the vertices has double edges, and another argument is
+needed. It is in `LGTLean/Models/QuantumLink/SublatticeTriangle.lean`, together with the consequence
+for the triangle relation.
 
 ## Main results
 
-* `LGT.QuantumLink.card_bounds_of_mem_spinScars`.
-* `LGT.QuantumLink.nearEqualScars_eq_sublatticeScars`, `LGT.QuantumLink.sublatticeTriangleEquiv`.
+* `LGT.QuantumLink.le_card_of_mem_spinScars_of_six_le`.
 -/
 
 open Finset ManyBody
 
 noncomputable section
-
-namespace ManyBody
-
-variable {A : Type*} [DecidableEq A] [Fintype A]
-
-/-- The reversal of all spins commutes with the sum of the spin flips. -/
-theorem flipSum_flipAll (ψ : Finset A → ℂ) : flipSum (flipAll ψ) = flipAll (flipSum ψ) := by
-  funext σ
-  simp only [flipSum_apply, flipAll_apply]
-  refine sum_congr rfl fun a _ ↦ congrArg ψ ?_
-  ext b
-  simp only [mem_compl, mem_symmDiff, mem_singleton]
-  tauto
-
-/-- The reversal of all spins preserves the vanishing on the constant configurations. -/
-theorem VanishesOnConstant.flipAll {ι : Type*} {cell : ι → Finset A} {ψ : Finset A → ℂ}
-    (h : VanishesOnConstant cell ψ) : VanishesOnConstant cell (flipAll ψ) := fun b σ hσ ↦ by
-  refine h b σᶜ ?_
-  rcases hσ with hσ | hσ
-  · exact .inr fun a ha ↦ mem_compl.mpr (disjoint_left.mp hσ ha)
-  · exact .inl (disjoint_left.mpr fun a ha h ↦ mem_compl.mp h (hσ ha))
-
-/-- **The part of a wave function with `d` spins up as a polynomial.** -/
-def degreePart (ψ : Finset A → ℂ) (d : ℕ) : MvPolynomial (A ⊕ Empty) ℂ :=
-  ∑ τ ∈ univ.powersetCard d, MvPolynomial.C (ψ τ) * ∏ a ∈ τ, MvPolynomial.X (Sum.inl a)
-
-omit [DecidableEq A] in
-theorem eval_degreePart (ψ : Finset A → ℂ) (d : ℕ) (x : A ⊕ Empty → ℂ) :
-    MvPolynomial.eval x (degreePart ψ d) =
-      ∑ τ ∈ univ.powersetCard d, ψ τ * ∏ a ∈ τ, x (Sum.inl a) := by
-  simp [degreePart, map_sum, map_prod]
-
-omit [DecidableEq A] in
-theorem totalDegree_degreePart_le (ψ : Finset A → ℂ) (d : ℕ) :
-    (degreePart ψ d).totalDegree ≤ d := by
-  refine MvPolynomial.totalDegree_finsetSum_le fun τ hτ ↦ ?_
-  refine (MvPolynomial.totalDegree_mul _ _).trans ?_
-  rw [MvPolynomial.totalDegree_C, zero_add]
-  refine (MvPolynomial.totalDegree_finsetProd _ _).trans ?_
-  simp [(mem_powersetCard.mp hτ).2]
-
-omit [DecidableEq A] in
-theorem degreePart_ne_zero {ψ : Finset A → ℂ} {σ : Finset A} (h : ψ σ ≠ 0) :
-    degreePart ψ #σ ≠ 0 := fun h0 ↦ by
-  classical
-  have h1 := eval_degreePart ψ #σ (Sum.elim (fun a ↦ if a ∈ σ then 1 else 0) fun _ ↦ 0)
-  rw [h0, map_zero, sum_eq_single σ (fun τ hτ hne ↦ ?_) (by simp)] at h1
-  · have h2 : ∏ a ∈ σ, (Sum.elim (fun a ↦ if a ∈ σ then (1 : ℂ) else 0) (fun _ ↦ 0) :
-        A ⊕ Empty → ℂ) (Sum.inl a) = 1 := prod_eq_one fun a ha ↦ by simp [ha]
-    rw [h2, mul_one] at h1
-    exact h h1.symm
-  · obtain ⟨a, haτ, haσ⟩ : ∃ a ∈ τ, a ∉ σ := by
-      by_contra hc
-      push Not at hc
-      exact hne (eq_of_subset_of_card_le hc (mem_powersetCard.mp hτ).2.ge)
-    rw [prod_eq_zero haτ (by simp [haσ]), mul_zero]
-
-/-- If the sums over a cell vanish, the polynomial vanishes where the variables of the cell are
-equal. -/
-theorem sum_powersetCard_eq_zero {ψ : Finset A → ℂ} {c : Finset A}
-    (h : ∀ k ρ, Disjoint c ρ → cellSum c ρ k ψ = 0) (d : ℕ) {x : A → ℂ} {t : ℂ}
-    (hx : ∀ a ∈ c, x a = t) : ∑ τ ∈ univ.powersetCard d, ψ τ * ∏ a ∈ τ, x a = 0 := by
-  rw [← sum_fiberwise_of_maps_to (t := univ) (g := fun τ ↦ τ \ c) fun _ _ ↦ mem_univ _]
-  refine sum_eq_zero fun ρ _ ↦ ?_
-  by_cases hρ : Disjoint c ρ ∧ #ρ ≤ d
-  · have h1 := h (d - #ρ) ρ hρ.1
-    rw [← mul_zero ((∏ a ∈ ρ, x a) * t ^ (d - #ρ)), ← h1, cellSum, mul_sum]
-    symm
-    refine sum_nbij' (fun κ ↦ ρ ∪ κ) (fun τ ↦ τ ∩ c) ?_ ?_ ?_ ?_ ?_
-    · intro κ hκ
-      rw [mem_powersetCard] at hκ
-      have h2 : Disjoint ρ κ := (hρ.1.mono_left hκ.1).symm
-      simp only [mem_filter, mem_powersetCard, subset_univ, true_and, card_union_of_disjoint h2,
-        hκ.2]
-      refine ⟨by omega, ?_⟩
-      rw [union_sdiff_distrib, sdiff_eq_empty_iff_subset.mpr hκ.1, union_empty,
-        sdiff_eq_self_of_disjoint hρ.1.symm]
-    · intro τ hτ
-      simp only [mem_filter, mem_powersetCard, subset_univ, true_and] at hτ ⊢
-      have h2 := card_sdiff_add_card_inter τ c
-      rw [hτ.2, hτ.1] at h2
-      exact ⟨inter_subset_right, by omega⟩
-    · intro κ hκ
-      rw [mem_powersetCard] at hκ
-      rw [union_inter_distrib_right, disjoint_iff_inter_eq_empty.mp hρ.1.symm, empty_union,
-        inter_eq_left.mpr hκ.1]
-    · intro τ hτ
-      simp only [mem_filter] at hτ
-      rw [← hτ.2, sdiff_union_inter]
-    · intro κ hκ
-      rw [mem_powersetCard] at hκ
-      rw [prod_union (hρ.1.mono_left hκ.1).symm, prod_congr rfl fun a ha ↦ hx a (hκ.1 ha),
-        prod_const, hκ.2]
-      ring
-  · refine sum_eq_zero fun τ hτ ↦ absurd ?_ hρ
-    simp only [mem_filter, mem_powersetCard, subset_univ, true_and] at hτ
-    rw [← hτ.2, ← hτ.1]
-    exact ⟨disjoint_sdiff, card_le_card sdiff_subset⟩
-
-end ManyBody
 
 namespace LGT
 
@@ -254,68 +146,28 @@ theorem degreeBound_active (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) :
   · intro a ha
     simp at ha
 
-/-- **The numbers of counterclockwise and clockwise active plaquettes in a sublattice scar** differ
-by at most two, on tori with `Lx, Ly ≥ 6`. -/
-theorem card_bounds_of_mem_spinScars (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) {z : ℂ}
+/-- **The lower bound for the number of counterclockwise active plaquettes** in a sublattice scar,
+on tori with `Lx, Ly ≥ 6`. -/
+theorem le_card_of_mem_spinScars_of_six_le (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) {z : ℂ}
     {φ : Finset (Active M N c) → ℂ} (h : φ ∈ spinScars M N c z) {σ : Finset (Active M N c)}
-    (hσ : φ σ ≠ 0) : M * N / 4 ≤ #σ + 1 ∧ #σ ≤ M * N / 4 + 1 := by
-  have key {φ : Finset (Active M N c) → ℂ} (h : φ ∈ spinScars M N c z)
-      {σ : Finset (Active M N c)} (hσ : φ σ ≠ 0) : M * N / 4 ≤ #σ + 1 := by
-    have h1 := degreeBound_active (c := c) hM6 hN6 Empty (fun _ ↦ ∅) (fun k ↦ k.elim)
-      (degreePart φ #σ) (degreePart_ne_zero hσ) fun p _ x hx ↦ ?_
-    · have h2 := totalDegree_degreePart_le φ #σ
-      omega
-    · have hp : color (vertexAt c p) ≠ c := by
-        rw [color_vertexAt]
-        simp
-      rw [eval_degreePart]
-      by_cases hne : (neighbours c (vertexAt c p)).Nonempty
-      · obtain ⟨a₀, ha₀⟩ := hne
-        exact sum_powersetCard_eq_zero (c := neighbours c (vertexAt c p)) (t := x (Sum.inl a₀))
-          (fun k ρ hρ ↦ cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hp⟩ τ (.inl hτ)) k hρ) _
-          fun a ha ↦ hx _ _ ha ha₀
-      · rw [not_nonempty_iff_eq_empty] at hne
-        exact sum_powersetCard_eq_zero (c := neighbours c (vertexAt c p)) (t := 0)
-          (fun k ρ hρ ↦ cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hp⟩ τ (.inl hτ)) k hρ) _
-          fun a ha ↦ absurd ha (by simp [hne])
-  refine ⟨key h hσ, ?_⟩
-  have h1 : flipAll φ ∈ spinScars M N c z :=
-    ⟨by rw [flipSum_flipAll, h.1, map_smul], h.2.flipAll⟩
-  have h2 := key h1 (σ := σᶜ) (by rwa [flipAll_apply, compl_compl])
-  have h3 := card_compl_add_card σ
-  rw [card_active_eq] at h3
-  omega
-
-/-- **All sublattice scars have `h` or `h ± 1` clockwise active plaquettes**, `h = Lx Ly / 4`, on
-tori with even dimensions `Lx, Ly ≥ 6`. Source: arXiv:2311.06773v1, lines 721–723, an observation
-on small lattices. -/
-theorem nearEqualScars_eq_sublatticeScars (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) (z : ℂ) :
-    nearEqualScars M N c z = sublatticeScars M N c z := by
-  ext ψ
-  rw [mem_nearEqualScars_iff]
-  refine ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun σ hσ ↦ ?_⟩⟩
-  have h1 := card_bounds_of_mem_spinScars hM6 hN6 (mem_sublatticeScars_iff.mp h).2 hσ
-  omega
-
-/-- **The triangle relation for all sublattice scars**, on tori with even dimensions
-`Lx, Ly ≥ 6`: `ψ ↦ 𝒪 (ψ - 𝒞 ψ)` is a linear isomorphism from the sublattice scars with
-`O_kin = 2 ε`, `ε = ±1`, onto the sublattice scars with `O_kin = 0` and unequal numbers
-`Lx Ly / 4 ± 1`, `Lx Ly / 4 ∓ 1` of clockwise and counterclockwise active plaquettes. These spaces
-are not zero (`LGT.QuantumLink.unequalScars_ne_bot`).
-
-**Scope restriction (`Lx, Ly ≥ 6`):** conjectured in arXiv:2311.06773v1, `eq:trianglerelation` and
-lines 746–747, for `Ly ≥ 4`; see `docs/paper-gaps/ssbs23_triangle_relation_scope.tex`. -/
-def sublatticeTriangleEquiv (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) (c : ZMod 2) {ε : ℂ}
-    (hε : ε = 1 ∨ ε = -1) (p : ZMod 2) :
-    sublatticeScars M N c (2 * ε) ≃ₗ[ℂ] unequalScars M N c :=
-  (LinearEquiv.ofEq _ _ (nearEqualScars_eq_sublatticeScars hM6 hN6 _).symm).trans
-    (triangleEquiv M N c hε p)
-
-theorem coe_sublatticeTriangleEquiv (hM6 : 6 ≤ M) (hN6 : 6 ≤ N) {ε : ℂ} (hε : ε = 1 ∨ ε = -1)
-    (p : ZMod 2) (ψ : sublatticeScars M N c (2 * ε)) :
-    (sublatticeTriangleEquiv hM6 hN6 c hε p ψ).val =
-      triangleSign c (ψ.val - chiralityX p ψ.val) :=
-  rfl
+    (hσ : φ σ ≠ 0) : M * N / 4 ≤ #σ + 1 := by
+  have h1 := degreeBound_active (c := c) hM6 hN6 Empty (fun _ ↦ ∅) (fun k ↦ k.elim)
+    (degreePart φ #σ) (degreePart_ne_zero hσ) fun p _ x hx ↦ ?_
+  · have h2 := totalDegree_degreePart_le φ #σ
+    omega
+  · have hp : color (vertexAt c p) ≠ c := by
+      rw [color_vertexAt]
+      simp
+    rw [eval_degreePart]
+    by_cases hne : (neighbours c (vertexAt c p)).Nonempty
+    · obtain ⟨a₀, ha₀⟩ := hne
+      exact sum_powersetCard_eq_zero (c := neighbours c (vertexAt c p)) (t := x (Sum.inl a₀))
+        (fun k ρ hρ ↦ cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hp⟩ τ (.inl hτ)) k hρ) _
+        fun a ha ↦ hx _ _ ha ha₀
+    · rw [not_nonempty_iff_eq_empty] at hne
+      exact sum_powersetCard_eq_zero (c := neighbours c (vertexAt c p)) (t := 0)
+        (fun k ρ hρ ↦ cellSum_eq_zero h.1 (fun τ hτ ↦ h.2 ⟨_, hp⟩ τ (.inl hτ)) k hρ) _
+        fun a ha ↦ absurd ha (by simp [hne])
 
 end QuantumLink
 
