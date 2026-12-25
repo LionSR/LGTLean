@@ -272,6 +272,7 @@ import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.DivergenceFree
 import LGTLean.Gauge.FermionicKogutSusskind
 import LGTLean.Gauge.FlowDecomposition
+import LGTLean.Gauge.FluxCondition
 import LGTLean.Gauge.FluxCut
 import LGTLean.Gauge.FluxCutoff
 import LGTLean.Gauge.FluxTruncation
