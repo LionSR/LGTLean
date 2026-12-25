@@ -10,7 +10,7 @@ not exhaustive.
 | The spectrum of the vertex discretization of the `SU(2)` Laplacian converges, by an operator `Δ_P` on `L²(SU(2))` that is "a well-defined map" | Jakobs et al., arXiv:2304.02322v2, App. `app:gapconvergence` | **The argument has a gap**: no such operator exists, `LGT.Digitization.stiffness_eq_zero`. Whether the eigenvalues of the finite matrix converge is a separate question, open here |
 | "with sufficiently uniform partitionings the low lying eigenvalues of the discretised Laplace-Beltrami operator converge towards their continuum counterparts" | same, Conclusion; numerical | Open in Lean. Finite elements with a lumped mass matrix; to be compared with the literature on surface finite elements before any claim of novelty |
 | The same for the interacting Hamiltonian ("In the future we will investigate the SU(2) discretisation proposed in this paper beyond the free theory") | same; numerical study in arXiv:2503.03397 | Open. The natural statement is the convergence of the min-max values for a product of meshes with a continuous potential |
-| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | arXiv:1503.02312v2, `progrep.tex`, lines 856–866 ("tends to") | **Was already proved in this library** for plaquette terms, every level and every static charge: `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss` (`Examples/ZNLimitGauss.lean`, 2026-12-16). `LGT.Digitization.tendsto_gridLevel` is a second proof, for any continuous potential |
+| `ℤ_N` Hamiltonians converge to the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞` | arXiv:1503.02312v2, `progrep.tex`, lines 856–866 ("tends to") | **Was already proved in this library** for plaquette terms, every level and every static charge: `LGT.ZNLimit.tendsto_minMaxValue_hamiltonianZN_gauss` (`Examples/ZNLimitGauss.lean`, 2026-12-16), now with the rate `O(1/N²)` (`Examples/ZNLimitRate.lean`). `LGT.Digitization.tendsto_gridLevel` is a second proof, for any continuous potential |
 
 Not taken: the convergence of electric cutoffs, which this library already has
 (`Models/YangMills/CutoffSpectrum.lean`), and `SU(2)_k → SU(2)`, which is in the register on another
@@ -21,15 +21,22 @@ branch. No conjecture on monotonicity of the gap in the coupling was found.
 **Correction, 2026-12-26.** This section was written without knowing that the library already had the limit in
 the flux basis (`Examples/ZNLimit*.lean`). For plaquette terms `tendsto_gridLevel_plaquette` is not a new
 result. What it adds is any continuous gauge-invariant potential and Gauss's law at a chosen set of
-vertices; it has no static charges, which the earlier theorem has. Neither has a rate for the levels of the
-untruncated theory.
+vertices; it has no static charges, which the earlier theorem has.
+
+**Rate, 2026-12-25.** For plaquette terms every level of the untruncated `ℤ_N` theory with Gauss's law and static
+charges differs from that of `U(1)` by `O(1/N²)`
+(`LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`, `Examples/ZNLimitRate.lean`), and so does the gap. From
+above: `1 - cos x ≤ x²/2` on a window of fluxes that grows like `N`, and the error of the cutoff. From below: on
+the span of the first eigenvectors the electric term is bounded in norm, uniformly in `N`, which bounds the
+fourth moments of the fluxes. The constant grows with the lattice. The source states no rate. Before, the
+library had this rate for a fixed flux window only. For a general continuous potential there is no rate.
 
 `H_N = (a N² / 2) ∑_l (2 - P_l - P_lᴴ) + S` on `(ℤ_N)^L` and `H = -(a / 2) ∑_l ∂_l² + S` on the torus, with
 angles in units of `2 π`, the same continuous gauge-invariant potential `S ≥ 0`, `a > 0`, and Gauss's
 law at the vertices of any set `W`. Every min-max level of `H_N` converges to that of `H`
 (`LGT.Digitization.tendsto_gridLevel`, `Models/Digitization/TorusLevels.lean`); with plaquette terms
 this is `tendsto_gridLevel_plaquette`, and without Gauss's law `tendsto_gridLevel_empty`. The lattice
-is fixed and there is no rate. The one hypothesis on the lattice is a nonzero integer combination of
+is fixed and there is no rate for a general potential. The one hypothesis on the lattice is a nonzero integer combination of
 links without boundary in `W`; a plaquette is one.
 
 * Upper bound: `C¹` functions are sampled at the grid points, and the forms converge.
@@ -255,8 +262,9 @@ shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for
   Not covered: a normalization that depends on `g`, and an additive constant proportional to `g²`.
 * *An explicit family* (`SymmetricPower.lean`): the symmetric powers of the spinor representation, with the 4 for
   `N = 1` and the 10 for `N = 2` and dimensions that grow without bound
-  (`not_forall_tendsto_groundEnergy_rishonRep`). That their gauge-invariant states on a plaquette are not zero is a
-  hypothesis in Lean; it is seen in the table for the 4 and the 10.
+  (`not_forall_tendsto_groundEnergy_rishonRep`). On one plaquette the gauge-invariant states are not zero for
+  every `N`, so there the statement has no further hypothesis (`RishonPlaquette.lean`,
+  `not_forall_tendsto_groundEnergy_rishonRep_plaquette`).
 * *The symmetric family has the limit* (`SymmetricLimit.lean`): on a finite lattice, for closed paths that use no
   link twice, every level with Gauss's law and any static charges converges with an error `O(1/n²)`, with an
   explicit constant (`abs_symmetricLevel_sub_le`, `isBigO_symmetricLevel_sub`).
@@ -265,6 +273,43 @@ shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for
   (`hasLinkRelations_symmetric`, `isAdjoint_symmetricU`, `isAdjoint_electric_symmetric`). That this is the
   representation with highest weight `(n, 0)` follows from its dimension and the classification, which is not in
   Lean.
+
+**After subtraction of the lowest electric energy** (numerical, not in Lean). A constant proportional to `g²`
+does not repair the limit for the 4 and the 10. One plaquette with Gauss's law, first gap divided by `g²`, `H` as in
+the table above; the Kogut–Susskind value tends to 3:
+
+| `g²` | Kogut–Susskind | spinor 4 | adjoint 10 |
+|---|---|---|---|
+| 1 | 3.4263 | 1.2800 | 1.1872 |
+| 2 | 3.0290 | 0.3200 | 1.0137 |
+| 4 | 3.0018 | 0.0800 | 1.0009 |
+| 8 | 3.0001 | 0.0200 | 1.0001 |
+
+The 4 has two gauge-invariant states, with the same electric energy, so its gap is purely magnetic (`1.28 / g²`).
+The 10 has three, and the lowest, with spin 1/2 at both ends of every link, is not degenerate: Gauss's law removes
+the degeneracy of the single link, so counting the states of lowest electric energy does not distinguish the 10
+from Kogut–Susskind, but its gap does. The two are single representations. For the families `(n+k, k)` the same is
+expected from the spins `j_L + j_R ≥ k`, `|j_L - j_R| ≤ k`: at strong coupling the gap over `g²` tends to 0 for
+half-integer `k` and to 1 for integer `k ≥ 1`. This was not computed for `n > 0`.
+
+**Which `n` is needed.** First gap of one plaquette at `g² = 1`, exact value 3.42629, with Gauss's law. The
+dimension of a link is `N_r = (n+1)(n+2)(2n+3)/6`. The second and third columns are from diagonalization of the
+tridiagonal matrix above, the last two from `abs_symmetricLevel_sub_le` for both levels, which gives an error of the
+gap of at most `1837 / n²` for `n ≥ 23`.
+
+| relative error of the gap | `n` needed | `N_r` | `n` from the theorem | `N_r` |
+|---|---|---|---|---|
+| 10 % | 1 | 5 | 74 | 143450 |
+| 3 % | 4 | 55 | 134 | 829260 |
+| 1 % | 8 | 285 | 232 | 4.2 · 10⁶ |
+| 0.3 % | 16 | 1785 | 423 | 2.5 · 10⁷ |
+| 0.1 % | 28 | 8555 | 733 | 1.3 · 10⁸ |
+
+The bound of the theorem has the right power of `n` and a constant that is too large by a factor of several hundred.
+The Kogut–Susskind link with the cutoff `2j ≤ n` has the same dimension and no factor in the matrix elements; its
+relative error is 5 % for `n = 1`, `9 · 10⁻⁴` for `n = 2` (`N_r = 14`) and `4 · 10⁻⁶` for `n = 3` (`N_r = 30`). So at this
+coupling the quantum link needs a much larger link space than the cutoff for the same accuracy. The numbers are for
+one plaquette and one coupling.
 
 For `SU(N)` with rectangular tableaux of `n` columns the restriction to `U(N) × U(N)` is again a cutoff of
 `L²(U(N))` with multiplicity one. The matrix elements were not computed, except for `N = 1`, which is the spin

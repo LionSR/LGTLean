@@ -306,6 +306,7 @@ import LGTLean.Examples.ZNLimitConfinement
 import LGTLean.Examples.ZNLimitEvolution
 import LGTLean.Examples.ZNLimitGauss
 import LGTLean.Examples.ZNLimitOperator
+import LGTLean.Examples.ZNLimitRate
 import LGTLean.Examples.ZNLimitSpectrum
 import LGTLean.Examples.ZNLocal
 import LGTLean.Examples.ZNSquare
@@ -623,6 +624,7 @@ import LGTLean.Models.QuantumLinkSU2.AngularMomentum
 import LGTLean.Models.QuantumLinkSU2.LinkAlgebra
 import LGTLean.Models.QuantumLinkSU2.LinkSpace
 import LGTLean.Models.QuantumLinkSU2.NoLimit
+import LGTLean.Models.QuantumLinkSU2.RishonPlaquette
 import LGTLean.Models.QuantumLinkSU2.SymmetricAlgebra
 import LGTLean.Models.QuantumLinkSU2.SymmetricFamily
 import LGTLean.Models.QuantumLinkSU2.SymmetricLimit
