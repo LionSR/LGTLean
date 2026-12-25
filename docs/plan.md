@@ -1856,7 +1856,9 @@ volume
   `-(c/g²) Σ_p (tr W_p + h.c.)`
 - [ ] the same for the staggered mass, which needs blocks of even side
 - [ ] the energy density of `U(1)` with fermions, as an instance of `LGT.GaugeSystem.IsUniformTheory`
-- [ ] pure `SU(2)`: the least energy over all static charges is that of the gauge-invariant sector
+- [ ] pure `SU(2)` at every coupling: the least energy over all static charges is that of the
+  gauge-invariant sector (at strong coupling this is
+  `LGT.SU2Lattice.Untruncated.exists_gaugeInvariant_le`)
 - [ ] the free energy density at positive temperature
 - [x] the hard truncation `|l_e| ≤ M` within the sector without charges, from the flux tails of the
   physical ground state (`Examples/CompactQEDPhysicalRegister.lean`,
@@ -1952,8 +1954,28 @@ theory these are the classical strong-coupling expansions):
   law, a fraction of the pairs that does not depend on the volume is screened
   (`LGT.FluxMatter.le_card_screened`); for lattice QED with staggered fermions there is no linear
   potential in any dimension (`Examples/StaggeredQEDScreening.lean`)
-- [ ] all pairs of static charges, at strong coupling
-- [ ] the same for non-abelian gauge groups with matter in the fundamental representation
+- [ ] screening of all pairs of static charges, at strong coupling
+- [ ] screening for non-abelian gauge groups with matter in the fundamental representation
+- [x] sites with infinitely many labels, a spectator label and a conserved additive charge
+  (`Reduction/ClusterGroundState.lean`, `ClusterSector.lean`, `LGT.IsWeaklyCoupled`): the energy of
+  a charge (`Reduction/StaticCharges.lean`), the gap from pairs of trial states
+  (`ClusterGap.lean`, `GroundStatePairs.lean`) and the invariance of the unique ground state
+  (`ClusterInvariance.lean`) (to QICLean)
+- [x] `SU(2)` on every finite lattice, without truncation and with static fermions
+  (`Models/SU2Lattice/Confinement.lean`): for `32 (k + 2) e n √8^k |β| < 3 g²` and
+  `κ = 3g²/8 - 4 e n √8^k |β|`, a state with the charge `q` of the centre has at least the energy
+  `E₀ + κ N(q)`, `N(q)` the least number of links with boundary `q` modulo two
+  (`LGT.SU2Lattice.Untruncated.add_mul_card_le_energy`); on the open hypercubic lattice in any
+  dimension, for `8192 e (d - 1) |β| < g²`, two static charges of half-integer spin cost at least
+  `(3g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` (`add_mul_sumDist_le_energy`), and so do two static
+  fermions in a gauge-invariant state (`add_mul_sumDist_le_energy_of_gauge`)
+- [x] in the same regime a unique ground state, which is gauge invariant, with a gap of at least `κ`
+  over all static charges, uniformly in the volume (`Models/SU2Lattice/StrongCouplingGap.lean`,
+  `exists_gapped_gaugeInvariant_groundState`, `exists_gapped_groundState_hypercubic`); for the
+  theories truncated to `2j ≤ M` a lower bound of the second min-max value, uniformly in `M`
+  (`exists_add_mul_le_energy`)
+- [ ] an upper bound of the `SU(2)` potential for `β ≠ 0`; the gap within the states without
+  charges; hopping fermions
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
 - [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
 
