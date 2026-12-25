@@ -869,6 +869,7 @@ import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
+import LGTLean.Net.KernelOperator
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
 import LGTLean.Net.LaplaceResolvent
@@ -1133,7 +1134,10 @@ import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 import LGTLean.Net.SchriefferWolff.VacuumEnergy
 import LGTLean.Net.SectorDecomposition
 import LGTLean.Net.SectorEntropy
+import LGTLean.Net.SectorSeparator
+import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
+import LGTLean.Net.SeparatorThermal
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
@@ -1153,6 +1157,7 @@ import LGTLean.Net.StoneTheorem
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SymmetricBasis
+import LGTLean.Net.SymmetricThermal
 import LGTLean.Net.SymmetrySectors
 import LGTLean.Net.TailAsymptotics
 import LGTLean.Net.TensorNetwork.CyclicProduct
