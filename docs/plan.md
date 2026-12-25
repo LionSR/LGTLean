@@ -1766,6 +1766,28 @@ Matrix product states for ground states of untruncated theories
 - [ ] a flux tail in one sector of bounded static charges without the energy difference `ω`
 - [ ] the same for `SU(2)` in the basis of gauge-invariant states
 
+The ground state energy density of truncated theories, with an error that does not grow with the
+volume
+
+- [x] the general bound (`Reduction/EnergyDensity.lean`,
+  `LGT.FluxTail.Resets.IsLocal.groundEnergy_sub_le`): for bounded local terms that change the level
+  of a link by at most one, of total norm at most `v` at every link, and a diagonal term that a
+  reset of a level above `L` lowers by at least `G ≥ 4v`, `E₀ ≤ E₀(L + w) ≤ E₀ + |E| 4v (4v/G)^w`.
+  The trial state is made from any state of the untruncated theory by a channel on every link; no
+  ground state, gap or property of low-energy states is used (to QICLean)
+- [x] Hamiltonians given by permutations, two theories that agree on a register
+  (`Reduction/EnergyDensityShift.lean`) (to QICLean)
+- [x] compact QED (`Examples/CompactQEDEnergyDensity.lean`, `LGT.CompactQED.groundEnergy_sub_le`,
+  `groundEnergy_le_of_register`): `E₀(M) ≤ E₀ + |E| ε` for
+  `M ≥ √(8en)/g² + log(1 + 4n/(g²ε))`, on any finite lattice
+- [x] `ℤ_N` against `U(1)` (`LGT.ZNLimit.abs_groundEnergy_sub_le`): the energy densities differ by
+  at most `ε` for `N ≥ C(g, n) ε^{-1/2} log(1/ε)²`, uniformly in the volume
+- [x] with fermions (`Models/FluxMatter/EnergyDensity.lean`, `LGT.FluxMatter.groundEnergy_sub_le`,
+  `groundEnergy_le_of_register`): `n + 2κg²` in place of `n`, uniformly in the masses
+- [ ] `SU(2)` in the representation basis
+- [ ] the free energy density at positive temperature
+- [ ] fixed static charges (the resets do not commute with Gauss' law)
+
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
 
