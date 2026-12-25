@@ -30,7 +30,8 @@ hypotheses `LGT.Digital.HasDigitalStep` of the complete digital step are propert
 (`LGT.FiniteGroupFermion.Colour.hasDigitalStep`), as in the one-dimensional case: the controlled
 gauge transformation `𝒰_W = Σ_g |g⟩⟨g| ⊗ θ_g` of each link realizes `𝒰_W ψ†_n 𝒰_W† = ψ†_m U_mn` for
 the spinors of all colours (`LGT.GaugeSystem.IsGaugeMatterUnit.conj_hoppingTerm`),
-and the parity and the mass term are gauge invariant (`LGT.FermionFock.parity_mem_basisMatter_invariants`,
+and the parity and the mass term are gauge invariant
+(`LGT.FermionFock.parity_mem_basisMatter_invariants`,
 `LGT.FermionFock.number_mem_basisMatter_invariants`). So the result is unconditional: `n` digital
 time steps of time `t/n` act on `|ψ⟩ ⊗ |e, …, e⟩` as `e^{-iHt}` up to an error of order `1/n`
 (`LGT.Digital.norm_digitalStep_pow_mul_attachKet_sub_le`), which tends to zero

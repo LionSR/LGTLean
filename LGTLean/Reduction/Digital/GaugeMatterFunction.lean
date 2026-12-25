@@ -351,7 +351,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G]
 variable (G) in
 /-- The algebra of continuous functions on `G`, as functions. -/
 def continuousFunctions : Subalgebra ℂ (G → ℂ) :=
-  (ContinuousMap.coeFnAlgHom (α := G) (A := ℂ) ℂ).range
+  (FunLike.coeAlgHom ℂ C(G, ℂ)).range
 
 omit [Group G] [CompactSpace G] in
 theorem mem_continuousFunctions {f : G → ℂ} : f ∈ continuousFunctions G ↔ Continuous f :=
@@ -366,13 +366,13 @@ def mulFunction : continuousFunctions G →ₐ[ℂ] (Lp ℂ 2 μ →L[ℂ] Lp �
     { toFun := mulOp μ
       map_add' := fun f f' ↦ by simp only [mulOp, map_add]
       map_smul' := mulOp_smul μ } (mulOp_one μ) (mulOp_mul μ)).comp
-    (AlgEquiv.ofInjective (ContinuousMap.coeFnAlgHom (α := G) (A := ℂ) ℂ)
+    (AlgEquiv.ofInjective (FunLike.coeAlgHom ℂ C(G, ℂ))
       DFunLike.coe_injective).symm.toAlgHom
 
 theorem mulFunction_mk (f : C(G, ℂ)) (hf : (f : G → ℂ) ∈ continuousFunctions G) :
     mulFunction μ ⟨f, hf⟩ = mulOp μ f :=
   congrArg (mulOp μ) ((AlgEquiv.ofInjective
-    (ContinuousMap.coeFnAlgHom (α := G) (A := ℂ) ℂ) DFunLike.coe_injective).symm_apply_apply f)
+    (FunLike.coeAlgHom ℂ C(G, ℂ)) DFunLike.coe_injective).symm_apply_apply f)
 
 /-- **The link variable on `L²(G)` is a function of the group element.** -/
 theorem isFunctionOfGroup_gaugeLink [DecidableEq n] (D : G →* Matrix n n ℂ) (hD : Continuous D) :

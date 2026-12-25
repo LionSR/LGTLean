@@ -182,7 +182,7 @@ theorem isGappedKernel_energyKernel (hU : ∀ J g, D J g ∈ unitaryGroup (d J) 
     rw [map_mul, trace_mul_comm, ← map_mul]
     simp [← mul_assoc]
   inv g := by
-    simp only [energyKernel, star_sum, star_mul', star_trace_eq_trace_inv (hU _)]
+    simp only [energyKernel, star_sum, star_mul', ← Matrix.trace_map_inv _ (hU _ _)]
     simp
   sum_eq_zero := by
     simp only [energyKernel]

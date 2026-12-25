@@ -312,9 +312,7 @@ theorem gauge_vacuum (h₀ : ∀ g, D J₀ g = 1) {φ : ∀ v, MM v}
   · funext v
     exact hφ v (g v)
   · funext e
-    simp only [GaugeLink.leftRight_apply, Units.val_mul]
-    change leftHom _ _ (rightHom _ _ (linkVacuum J₀)) = linkVacuum J₀
-    rw [linkVacuum, rightHom_single, leftHom_single]
+    rw [linkVacuum, C.gaugeLink_leftRight_single]
     simp [h₀]
 
 /-- **The excited loop is gauge invariant**: the Wilson loop of a closed path applied to the

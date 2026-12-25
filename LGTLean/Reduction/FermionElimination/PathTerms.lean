@@ -45,7 +45,8 @@ the order of the links at the corner, whatever the directions of the steps
 right and up, a string to the right or up has `k = N - 1` and `r = 0`, coefficient `-i^N`
 (`mestr`); a string to the left or down follows every link backwards and has the incoming link
 before the outgoing one at every corner, so `k = 0`, `r = N` and the coefficient is `i^N`
-(`LGT.FermionElimination.Setup.globalConj_reversedString_of_reverse_order`). At a corner where
+(`LGT.FermionElimination.Setup.globalConj_string_of_order`,
+`LGT.FermionElimination.Setup.globalConj_reversedString_of_order`). At a corner where
 a string turns, the sign changes when it arrives from the left and turns up, arrives from below
 and turns right or left, or arrives from above and turns right; it does not change at a turn
 down, at a turn after arriving from the right, or at a left turn after arriving from above.
@@ -68,12 +69,18 @@ lines 584–615.
 * `LGT.FermionElimination.LinkOrder.crossings_xiLinks_eq_countP` — the general rule for a string
   through distinct vertices: one sign change at every corner whose incoming link comes after its
   outgoing link.
-* `LGT.FermionElimination.LinkOrder.crossings_xiLinks_eq_zero_of_reverse_order` — no sign change
-  when the incoming link comes first at every corner.
-* `LGT.FermionElimination.Setup.globalConj_string_of_injective`,
-  `LGT.FermionElimination.Setup.globalConj_string_of_reverse_order`,
-  `LGT.FermionElimination.Setup.globalConj_reversedString_of_reverse_order` — strings with the
-  sign in closed form; strings to the left and down carry `i^N`.
+* `LGT.FermionElimination.LinkOrder.crossings_xiLinks_of_order`,
+  `LGT.FermionElimination.LinkOrder.crossings_xiLinks_eq_zero_of_reverse_order` — `N - 1` sign
+  changes when the outgoing link comes first at every corner, none when the incoming one does.
+* `LGT.FermionElimination.Setup.globalConj_string_of_injective` — strings with the sign in closed
+  form.
+* `LGT.FermionElimination.Setup.globalConj_reversedString`,
+  `LGT.FermionElimination.Setup.globalConj_reversedWilsonLoop` — a string or Wilson loop followed
+  backwards has the sign factor of the one followed forwards.
+* `LGT.FermionElimination.Setup.globalConj_string_of_order`,
+  `LGT.FermionElimination.Setup.globalConj_reversedString_of_order` — if the outgoing link
+  precedes the incoming one at every inner vertex, the string carries `-i^N` and the string
+  followed backwards `i^N`.
 * `LGT.FermionElimination.Setup.globalConj_trace_path`,
   `LGT.FermionElimination.Setup.globalConj_string_path` — Wilson loops and strings of lattice
   paths.
@@ -164,8 +171,7 @@ theorem count_xiLinks_of_ends {v : ℕ → V} {ℓ : E} {r : Bool} {j : ℕ}
 `v (j + 1)`, each followed forwards or backwards, and the vertices `v 0, …, v N` are distinct,
 then the sign factors cross the earlier links once at every inner vertex `v (j + 1)` at which
 the incoming link `ℓ j` comes after the outgoing link `ℓ (j + 1)` in the order, and nowhere else.
-This generalizes `LGT.FermionElimination.LinkOrder.crossings_xiLinks_of_order` to strings in any
-direction. Source: arXiv:1805.05347, `Urtrans` (lines 244–255) and lines 609–615. -/
+Source: arXiv:1805.05347, `Urtrans` (lines 244–255) and lines 609–615. -/
 theorem crossings_xiLinks_eq_countP {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ → Bool}
     (hends : ∀ j < N, Λ.src (ℓ j) = v (if rev j then j + 1 else j) ∧
       Λ.dst (ℓ j) = v (if rev j then j else j + 1))
@@ -207,6 +213,23 @@ theorem crossings_xiLinks_eq_countP {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} 
     countP_range_eq_sum]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [hin j (by have := Finset.mem_range.mp hj; omega)]
+  simp
+
+/-- **The sign changes of a string whose outgoing link precedes its incoming link**: for a string
+through distinct vertices whose outgoing link `ℓ (j + 1)` comes before the incoming link `ℓ j` in
+the order at every inner vertex, the sign factors cross the earlier links `N - 1` times, once at
+every inner vertex. For the order `h, v, h', v'` this holds for horizontal strings to the right and
+vertical strings upwards, at the boundary included. -/
+theorem crossings_xiLinks_of_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ → Bool}
+    (hends : ∀ j < N, Λ.src (ℓ j) = v (if rev j then j + 1 else j) ∧
+      Λ.dst (ℓ j) = v (if rev j then j else j + 1))
+    (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
+    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ (j + 1) :: (M ++ ℓ j :: A)) :
+    crossings ℓ (fun j ↦ O.xiLinks (ℓ j)) N = N - 1 := by
+  rw [O.crossings_xiLinks_eq_countP hends hinj, List.countP_eq_length.2 fun j hj ↦ ?_,
+    List.length_range]
+  obtain ⟨B, M, A, h⟩ := hord j (by have := List.mem_range.mp hj; omega)
+  rw [O.after_eq h]
   simp
 
 /-- **No sign change when the incoming link comes first**: for a string through distinct
@@ -258,6 +281,15 @@ variable {Λ : Lattice V E} {O : LinkOrder Λ} {R : Type*} [Ring R] [Algebra ℂ
 
 section Sequences
 
+omit [DecidableEq E] [Fintype V] in
+/-- The ends of the links of a string followed backwards. -/
+private theorem reversed_ends {N : ℕ} {z : ℕ → V} {ℓ : ℕ → E}
+    (hends : ∀ j < N, Λ.src (ℓ j) = z j ∧ Λ.dst (ℓ j) = z (j + 1)) (j : ℕ) (hj : j < N) :
+    Λ.src (ℓ (N - (j + 1))) = z (N - (if true then j + 1 else j)) ∧
+      Λ.dst (ℓ (N - (j + 1))) = z (N - (if true then j else j + 1)) := by
+  have h := hends (N - (j + 1)) (by omega)
+  rwa [show N - (j + 1) + 1 = N - j by omega] at h
+
 /-- **The transformed string through distinct vertices, with the sign in closed form.** For a
 string of links `ℓ j` joining `v j` and `v (j + 1)`, each followed forwards or backwards (when
 `rev j`), through distinct vertices `v 0 = x, …, v N = y`,
@@ -284,16 +316,18 @@ theorem globalConj_string_of_injective {N : ℕ} {v : ℕ → V} {ℓ : ℕ → 
             (((List.range N).map W).prod *ᵥ fun m ↦ S.c (v N) * ψ m)) * Ω) := by
   rw [S.globalConj_string hends hW hψ hΩ, O.crossings_xiLinks_eq_countP hends hinj]
 
-/-- **The transformed string whose incoming link comes first at every corner**: under the
-hypotheses of `LGT.FermionElimination.Setup.globalConj_string_of_injective`, if the incoming link
-`ℓ j` comes before the outgoing link `ℓ (j + 1)` in the order at every inner vertex, the
-coefficient is `(-i)^N (-1)^r`. Source: arXiv:1805.05347, `mes0` and `mestr`, lines 303–316; an
-extension of the source (line 304). -/
-theorem globalConj_string_of_reverse_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E} {rev : ℕ → Bool}
-    (hends : ∀ j < N, Λ.src (ℓ j) = v (if rev j then j + 1 else j) ∧
-      Λ.dst (ℓ j) = v (if rev j then j else j + 1))
+/-- **The transformed string whose outgoing link precedes its incoming link.** For a string of
+`N ≥ 1` links `ℓ j` from `v j` to `v (j + 1)` through distinct vertices, with the outgoing link
+`ℓ (j + 1)` before the incoming link `ℓ j` in the order at every inner vertex,
+`Φ(ψ_x† W_0 ⋯ W_{N-1} ψ_y) Ω = -i^N ξ η_x† W_0 ⋯ W_{N-1} η_y Ω`, with `ξ` the product of the
+operators `P` over the lists `xiLinks (ℓ j)`. For the order `h, v, h', v'` this covers the
+horizontal meson `mestr` (strings to the right) and the vertical strings upwards, at the boundary
+included. Source: arXiv:1805.05347, `mes0` and `mestr`, lines 303–316; the strings other than the
+horizontal ones in the bulk are an extension of the source. -/
+theorem globalConj_string_of_order {N : ℕ} (hN : N ≠ 0) {v : ℕ → V} {ℓ : ℕ → E}
+    (hends : ∀ j < N, Λ.src (ℓ j) = v j ∧ Λ.dst (ℓ j) = v (j + 1))
     (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
-    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ j :: (M ++ ℓ (j + 1) :: A))
+    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ (j + 1) :: (M ++ ℓ j :: A))
     {W : ℕ → Matrix n n R}
     (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
     {ψd ψ : n → R}
@@ -301,39 +335,107 @@ theorem globalConj_string_of_reverse_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ 
       ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
     {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
     S.globalConj (ψd ⬝ᵥ (((List.range N).map W).prod *ᵥ ψ)) * Ω =
-      ((-Complex.I) ^ N * (-1) ^ (List.range N).countP rev) •
-        ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
-          ((fun m ↦ ψd m * S.c (v 0)) ⬝ᵥ
-            (((List.range N).map W).prod *ᵥ fun m ↦ S.c (v N) * ψ m)) * Ω) := by
-  rw [S.globalConj_string hends hW hψ hΩ,
-    O.crossings_xiLinks_eq_zero_of_reverse_order hends hinj hord, pow_zero, one_mul]
-
-/-- **The transformed string to the left or down**, `i^N`: for a string that follows every link
-`ℓ j` backwards, from `v j` to `v (j + 1)` with `ℓ j` running from `v (j + 1)` to `v j`, through
-distinct vertices, with the incoming link `ℓ j` before the outgoing link `ℓ (j + 1)` in the
-order at every inner vertex,
-`Φ(ψ_x† W_0 ⋯ W_{N-1} ψ_y) Ω = i^N ξ η_x† W_0 ⋯ W_{N-1} η_y Ω`, with `W j` such as the adjoint
-`U_{ℓ_j}†`. For the order `h, v, h', v'` and links pointing right and up these are the strings to
-the left and down, at the boundary included; their coefficient is the opposite of the `-i^N` of
-`mestr`. Source: arXiv:1805.05347, `etadef` (line 267), `mes0` and `mestr` (lines 303–316); an
-extension of the source (line 304). -/
-theorem globalConj_reversedString_of_reverse_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E}
-    (hends : ∀ j < N, Λ.src (ℓ j) = v (j + 1) ∧ Λ.dst (ℓ j) = v j)
-    (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
-    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ j :: (M ++ ℓ (j + 1) :: A))
-    {W : ℕ → Matrix n n R}
-    (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
-    {ψd ψ : n → R}
-    (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
-      ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
-    {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
-    S.globalConj (ψd ⬝ᵥ (((List.range N).map W).prod *ᵥ ψ)) * Ω =
-      Complex.I ^ N • ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
+      (-(Complex.I ^ N)) • ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
         ((fun m ↦ ψd m * S.c (v 0)) ⬝ᵥ
           (((List.range N).map W).prod *ᵥ fun m ↦ S.c (v N) * ψ m)) * Ω) := by
-  rw [S.globalConj_string_of_reverse_order (rev := fun _ ↦ true) (by simpa using hends) hinj
-    hord hW hψ hΩ, List.countP_true, List.length_range, ← mul_pow]
+  rw [S.globalConj_string (rev := fun _ ↦ false) hends hW hψ hΩ,
+    O.crossings_xiLinks_of_order (rev := fun _ ↦ false) hends hinj hord,
+    neg_one_pow_pred_mul_neg_I_pow hN]
   simp
+
+omit [DecidableEq E] [Fintype V] in
+/-- Reading `f (N - 1), …, f 0` along `List.range N`: the list `(f (N - (j + 1)))_{j < N}` is
+`(f j)_{j < N}` reversed. -/
+private theorem map_range_sub {α : Type*} (f : ℕ → α) (N : ℕ) :
+    (List.range N).map (fun j ↦ f (N - (j + 1))) = (List.range N).reverse.map f :=
+  List.ext_getElem (by simp) fun i _ _ ↦ by simp [Nat.sub_sub, Nat.add_comm]
+
+omit [Algebra ℂ R] [Fintype V] in
+/-- The sign factor of a string read backwards is that of the string. -/
+private theorem prod_xiLinks_sub (ℓ : ℕ → E) (N : ℕ) :
+    (((List.range N).flatMap fun j ↦ O.xiLinks (ℓ (N - (j + 1)))).map S.P).prod =
+      (((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod := by
+  refine S.parity.prod_map_eq_of_perm (D := []) ?_
+  rw [List.append_nil, List.append_nil, List.flatMap_def, List.flatMap_def,
+    map_range_sub fun j ↦ O.xiLinks (ℓ j), ← List.flatMap_def, ← List.flatMap_def]
+  exact (List.reverse_perm _).flatMap_right _
+
+/-- The coefficient `(-1)^k (-i)^N (-1)^N = i^N (-1)^k` of `N` links followed backwards. -/
+private theorem neg_one_pow_mul_neg_I_pow_mul_neg_one_pow (k N : ℕ) :
+    (-1 : ℂ) ^ k * (-Complex.I) ^ N * (-1) ^ N = Complex.I ^ N * (-1) ^ k := by
+  rw [mul_assoc, ← mul_pow, mul_neg_one, neg_neg, mul_comm]
+
+/-- **The transformed string followed backwards.** For links `ℓ j` from `z j` to `z (j + 1)`, the
+string from `z N` back to `z 0` with matrices `W j` such as the adjoints `U_{ℓ_j}†` satisfies
+`Φ(ψ_x† W_{N-1} ⋯ W_0 ψ_y) Ω = i^N (-1)^k ξ η_x† W_{N-1} ⋯ W_0 η_y Ω`, with `ξ` the sign factor
+of the string from `z 0` to `z N` and `k` the number of crossings of the reversed sequence of
+links. An extension of the source (line 304). Source: arXiv:1805.05347, `etadef` (line 267),
+`mes0` and `mestr` (lines 303–316). -/
+theorem globalConj_reversedString {N k : ℕ} {z : ℕ → V} {ℓ : ℕ → E}
+    (hends : ∀ j < N, Λ.src (ℓ j) = z j ∧ Λ.dst (ℓ j) = z (j + 1))
+    (hk : crossings (fun j ↦ ℓ (N - (j + 1))) (fun j ↦ O.xiLinks (ℓ (N - (j + 1)))) N = k)
+    {W : ℕ → Matrix n n R}
+    (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
+    {ψd ψ : n → R}
+    (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
+      ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
+    {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
+    S.globalConj (ψd ⬝ᵥ (((List.range N).reverse.map W).prod *ᵥ ψ)) * Ω =
+      (Complex.I ^ N * (-1) ^ k) •
+        ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
+          ((fun m ↦ ψd m * S.c (z N)) ⬝ᵥ
+            (((List.range N).reverse.map W).prod *ᵥ fun m ↦ S.c (z 0) * ψ m)) * Ω) := by
+  have h := S.globalConj_string (v := fun j ↦ z (N - j)) (rev := fun _ ↦ true)
+    (reversed_ends hends) (fun j _ ↦ hW (N - (j + 1)) (by omega)) hψ hΩ
+  rwa [hk, S.prod_xiLinks_sub, map_range_sub W, List.countP_true, List.length_range,
+    neg_one_pow_mul_neg_I_pow_mul_neg_one_pow, Nat.sub_zero, Nat.sub_self] at h
+
+/-- **The transformed Wilson loop followed backwards**, as in
+`LGT.FermionElimination.Setup.globalConj_reversedString` for a closed path. An extension of the
+source (line 304). Source: arXiv:1805.05347, `HBtr` (lines 294–302) and lines 591–615. -/
+theorem globalConj_reversedWilsonLoop {N k : ℕ} {z : ℕ → V} {ℓ : ℕ → E}
+    (hends : ∀ j < N, Λ.src (ℓ j) = z j ∧ Λ.dst (ℓ j) = z (j + 1)) (hclosed : z N = z 0)
+    (hk : crossings (fun j ↦ ℓ (N - (j + 1))) (fun j ↦ O.xiLinks (ℓ (N - (j + 1)))) N = k)
+    {W : ℕ → Matrix n n R}
+    (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
+    {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
+    S.globalConj (trace ((List.range N).reverse.map W).prod) * Ω =
+      (Complex.I ^ N * (-1) ^ k) •
+        ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
+          trace ((List.range N).reverse.map W).prod * Ω) := by
+  have h := S.globalConj_wilsonLoop (v := fun j ↦ z (N - j)) (rev := fun _ ↦ true)
+    (reversed_ends hends) (by simpa using hclosed.symm) (fun j _ ↦ hW (N - (j + 1)) (by omega)) hΩ
+  rwa [hk, S.prod_xiLinks_sub, map_range_sub W, List.countP_true, List.length_range,
+    neg_one_pow_mul_neg_I_pow_mul_neg_one_pow] at h
+
+/-- **The transformed string to the left or down**, `i^N`: under the hypotheses of
+`LGT.FermionElimination.Setup.globalConj_string_of_order` the string followed backwards, from
+`v N` to `v 0`, satisfies `Φ(ψ_x† W_{N-1} ⋯ W_0 ψ_y) Ω = i^N ξ η_x† W_{N-1} ⋯ W_0 η_y Ω`, with
+`W j` such as the adjoint `U_{ℓ_j}†`. For the order `h, v, h', v'` and links pointing right and up
+these are the strings to the left and down, at the boundary included; their coefficient is the
+opposite of the `-i^N` of `mestr`. Source: arXiv:1805.05347, `etadef` (line 267), `mes0` and
+`mestr` (lines 303–316); an extension of the source (line 304). -/
+theorem globalConj_reversedString_of_order {N : ℕ} {v : ℕ → V} {ℓ : ℕ → E}
+    (hends : ∀ j < N, Λ.src (ℓ j) = v j ∧ Λ.dst (ℓ j) = v (j + 1))
+    (hinj : ∀ i ≤ N, ∀ j ≤ N, v i = v j → i = j)
+    (hord : ∀ j, j + 1 < N → ∃ B M A, O.links (v (j + 1)) = B ++ ℓ (j + 1) :: (M ++ ℓ j :: A))
+    {W : ℕ → Matrix n n R}
+    (hW : ∀ j < N, ∀ a b, IsLinkOp S.P (ℓ j) (W j a b) ∧ S.CommutesWithModes (W j a b))
+    {ψd ψ : n → R}
+    (hψ : ∀ m, S.AnticommutesWithModes (ψd m) ∧ S.AnticommutesWithModes (ψ m) ∧
+      ∀ ℓ, Commute (ψd m) (S.P ℓ) ∧ Commute (ψ m) (S.P ℓ))
+    {Ω : R} (hΩ : ∀ r, S.ffDag r * Ω = Ω) :
+    S.globalConj (ψd ⬝ᵥ (((List.range N).reverse.map W).prod *ᵥ ψ)) * Ω =
+      Complex.I ^ N • ((((List.range N).flatMap fun j ↦ O.xiLinks (ℓ j)).map S.P).prod *
+        ((fun m ↦ ψd m * S.c (v N)) ⬝ᵥ
+          (((List.range N).reverse.map W).prod *ᵥ fun m ↦ S.c (v 0) * ψ m)) * Ω) := by
+  have hk := O.crossings_xiLinks_eq_zero_of_reverse_order (v := fun j ↦ v (N - j))
+    (rev := fun _ ↦ true) (reversed_ends hends)
+    (fun i hi j hj h ↦ by have := hinj _ (Nat.sub_le N i) _ (Nat.sub_le N j) h; omega)
+    fun j hj ↦ by
+      have h := hord (N - (j + 1 + 1)) (by omega)
+      rwa [show N - (j + 1 + 1) + 1 = N - (j + 1) by omega] at h
+  rw [S.globalConj_reversedString hends hk hW hψ hΩ, pow_zero, mul_one]
 
 end Sequences
 

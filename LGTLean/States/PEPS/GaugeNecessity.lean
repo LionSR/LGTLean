@@ -3,7 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.States.PEPS.BlockedRegion
+import LGTLean.Rep.MatrixRepresentation
+import LGTLean.States.PEPS.RegionUnion
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -83,48 +84,135 @@ universe u
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] {Λ : Lattice V E} {D : E → Type*}
   {P : V → Type u} {K : E → Type u}
 
-/-- A physical configuration of all the sites of the barycentric subdivision. -/
-abbrev SiteConfig (P : V → Type u) (K : E → Type u) := (x : V ⊕ E) → SitePhys P K x
+/-! ### Contractions with an injective tensor -/
 
-/-- The physical configuration `ω` with the configuration `φ` on the region `R`. -/
-def override (ω : SiteConfig P K) (R : Finset (V ⊕ E))
-    (φ : RegionPhys P K R) : SiteConfig P K :=
-  fun x ↦ if h : x ∈ R then φ ⟨x, h⟩ else ω x
+section Contraction
 
-theorem restrict_override (ω : SiteConfig P K) (R : Finset (V ⊕ E)) (φ : RegionPhys P K R) :
-    (fun x : {x // x ∈ R} ↦ override ω R φ x.val) = φ := by
-  funext x
-  simp [override, x.property]
+/-- **Inverting an injective tensor.** If the contractions of `f` and `f'` with a tensor `T` that
+reads the label `r γ`, injective as a map from these labels, agree, then `f` and `f'` have the
+same sums over the labels with a given `r γ`. Source: arXiv:2410.18947, `eq:25` (lines
+236–241). -/
+theorem sum_fiber_eq_of_injective {Γ C Φ : Type*} [Fintype Γ] [Fintype C] [DecidableEq C]
+    {T : Φ → C → ℂ} (hT : Function.Injective fun (c : C → ℂ) φ ↦ ∑ x, c x * T φ x) (r : Γ → C)
+    {f f' : Γ → ℂ} (h : ∀ φ, ∑ γ, T φ (r γ) * f' γ = ∑ γ, T φ (r γ) * f γ) (x : C) :
+    ∑ γ with r γ = x, f' γ = ∑ γ with r γ = x, f γ := by
+  have e : ∀ (g : Γ → ℂ) φ, ∑ x, (∑ γ with r γ = x, g γ) * T φ x = ∑ γ, T φ (r γ) * g γ := by
+    intro g φ
+    rw [← Finset.sum_fiberwise Finset.univ r]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun γ hγ ↦ by rw [(Finset.mem_filter.mp hγ).2, mul_comm]
+  exact congrFun (hT (funext fun φ ↦ ((e f' φ).trans (h φ)).trans (e f φ).symm)) x
 
-theorem restrict_override_of_disjoint (ω : SiteConfig P K) {R R' : Finset (V ⊕ E)}
-    (h : Disjoint R R') (φ : RegionPhys P K R) :
-    (fun x : {x // x ∈ R'} ↦ override ω R φ x.val) = fun x : {x // x ∈ R'} ↦ ω x.val := by
-  funext x
-  have hx : x.val ∉ R := Finset.disjoint_right.mp h x.property
-  simp [override, hx]
+/-- **Two injective tensors around a link.** Let `T₁ T' R M'` and `T₁ T R M` be contractions over
+the labels `γ` of a finite set of legs. Of the legs `i` and `j` at the two ends of `M`, only `i`
+is a leg of `T` and `T'`, which read `r₀ γ`, only `j` is one of `T₁`, which reads `r₁ γ`, and
+neither is one of `R`; the labels `r₀ γ` and `r₁ γ` determine `γ`. If `T₁` and `T'` are injective,
+`R ≠ 0` and the two contractions agree, then `M' = W M` for one matrix `W` on the leg `i`. Source:
+arXiv:2410.18947, `lem:fundamental` (lines 532–632). -/
+theorem exists_matrix_of_contraction_eq {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}
+    [∀ i, Fintype (X i)] {C₀ C₁ Φ₀ Φ₁ κ : Type*} [Fintype C₀] [Fintype C₁] {i j : I} (hij : i ≠ j)
+    {r₀ : (∀ i, X i) → C₀} {r₁ : (∀ i, X i) → C₁}
+    (hr : ∀ γ γ', r₀ γ = r₀ γ' → r₁ γ = r₁ γ' → γ = γ')
+    (hr₀ : ∀ γ y, r₀ (Function.update γ j y) = r₀ γ)
+    (hr₁ : ∀ γ γ', r₁ γ = r₁ γ' → γ j = γ' j) (hr₁i : ∀ γ x, r₁ (Function.update γ i x) = r₁ γ)
+    (hr₁j : ∀ γ γ' y, r₁ γ = r₁ γ' → r₁ (Function.update γ j y) = r₁ (Function.update γ' j y))
+    {T₁ : Φ₁ → C₁ → ℂ} (hT₁ : Function.Injective fun (c : C₁ → ℂ) φ ↦ ∑ x, c x * T₁ φ x)
+    {T T' : Φ₀ → C₀ → ℂ} (hT' : Function.Injective fun (c : C₀ → ℂ) φ ↦ ∑ x, c x * T' φ x)
+    {R : (∀ i, X i) → ℂ} {γ₀ : ∀ i, X i} (hR : R γ₀ ≠ 0)
+    (hRi : ∀ γ x, R (Function.update γ i x) = R γ) (hRj : ∀ γ y, R (Function.update γ j y) = R γ)
+    {M M' : κ → X i → X j → ℂ}
+    (h : ∀ k φ₀ φ₁, ∑ γ, T₁ φ₁ (r₁ γ) * (T' φ₀ (r₀ γ) * R γ * M' k (γ i) (γ j)) =
+      ∑ γ, T₁ φ₁ (r₁ γ) * (T φ₀ (r₀ γ) * R γ * M k (γ i) (γ j))) :
+    ∃ W : Matrix (X i) (X i) ℂ, ∀ k x y, M' k x y = ∑ z, W x z * M k z y := by
+  classical
+  -- the contraction with a vector on the leg `i`, at the labels of `γ₀` on the legs of `T₁`
+  let L (T : Φ₀ → C₀ → ℂ) : (X i → ℂ) →ₗ[ℂ] Φ₀ → ℂ :=
+    { toFun u φ := ∑ γ with r₁ γ = r₁ γ₀, T φ (r₀ γ) * R γ * u (γ i)
+      map_add' u v := by ext φ; simp [mul_add, Finset.sum_add_distrib]
+      map_smul' c u := by ext φ; simp [Finset.mul_sum, mul_left_comm] }
+  -- it does not depend on the label on the leg `j`
+  have hL : ∀ (T : Φ₀ → C₀ → ℂ) (m : X i → X j → ℂ) φ y,
+      ∑ γ with r₁ γ = r₁ (Function.update γ₀ j y), T φ (r₀ γ) * R γ * m (γ i) (γ j) =
+        L T (fun x ↦ m x y) φ := by
+    intro T m φ y
+    refine Finset.sum_nbij' (Function.update · j (γ₀ j)) (Function.update · j y) ?_ ?_ ?_ ?_ ?_ <;>
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.update_idem]
+    · intro γ hγ
+      simpa using hr₁j _ _ (γ₀ j) hγ
+    · exact fun γ hγ ↦ hr₁j _ _ y hγ
+    · intro γ hγ
+      simpa using (congrArg (Function.update γ j) (hr₁ _ _ hγ)).symm
+    · intro γ hγ
+      rw [← hr₁ _ _ hγ, Function.update_eq_self]
+    · intro γ hγ
+      have hy := hr₁ _ _ hγ
+      rw [Function.update_self] at hy
+      rw [hr₀, hRj, Function.update_of_ne hij, hy]
+  have hLM : ∀ k y, L T' (fun x ↦ M' k x y) = L T fun x ↦ M k x y := fun k y ↦ funext fun φ ↦ by
+    rw [← hL, ← hL]
+    exact sum_fiber_eq_of_injective hT₁ r₁ (h k φ) _
+  -- it is injective for `T'`
+  have hker : LinearMap.ker (L T') = ⊥ := by
+    refine LinearMap.ker_eq_bot'.mpr fun u hu ↦ funext fun x ↦ ?_
+    have h0 := sum_fiber_eq_of_injective hT' r₀ (f := 0)
+      (f' := fun γ ↦ if r₁ γ = r₁ γ₀ then R γ * u (γ i) else 0)
+      (fun φ ↦ by simpa [L, mul_assoc, Finset.sum_filter] using congrFun hu φ)
+      (r₀ (Function.update γ₀ i x))
+    rw [Finset.sum_eq_single (Function.update γ₀ i x)] at h0
+    · simpa [hr₁i, hRi, hR] using h0
+    · intro γ hγ hne
+      exact ite_eq_right fun h1 ↦ hne (hr _ _ (Finset.mem_filter.mp hγ).2 (by rw [h1, hr₁i]))
+    · simp
+  obtain ⟨ℓ, hℓ⟩ := (L T').exists_leftInverse_of_injective hker
+  refine ⟨LinearMap.toMatrix' (ℓ ∘ₗ L T), fun k x y ↦ ?_⟩
+  have e := congrFun (LinearMap.toMatrix'_mulVec (ℓ ∘ₗ L T) fun x ↦ M k x y) x
+  rw [LinearMap.comp_apply, ← hLM, ← LinearMap.comp_apply, hℓ] at e
+  exact e.symm
 
-section Finite
+end Contraction
+
+section Parts
+
+variable [Fintype E] [∀ e, Fintype (D e)] [Fintype V]
+
+/-- **The state on independent configurations of the parts.** For a partition of the sites and a
+physical configuration of every part, the state at the resulting configuration of all the sites is
+the contraction of the blocked tensors of the parts. -/
+theorem exists_gpeps_eq_sum_prod_blocked {ι : Type*} [Fintype ι] {R : ι → Finset (V ⊕ E)}
+    (hR : ∀ x, ∃! i, x ∈ R i) (φ : ∀ i, RegionPhys P K (R i)) :
+    ∃ σ τ, ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+      (B : (e : E) → K e → Matrix (D e) (D e) ℂ), gpeps Λ D A B σ τ =
+        ∑ γ : CutConfig Λ D R, ∏ i, blocked Λ D A B (R i) (φ i) (restrictCut hR γ i) := by
+  choose idx hmem huniq using id hR
+  let ω : (x : V ⊕ E) → SitePhys P K x := fun x ↦ φ (idx x) ⟨x, hmem x⟩
+  have hω : ∀ i, (fun x : {x // x ∈ R i} ↦ ω x.val) = φ i := fun i ↦ funext fun ⟨x, hx⟩ ↦ by
+    obtain rfl := huniq x i hx
+    rfl
+  exact ⟨_, _, fun A B ↦ (gpeps_eq_sum_prod_blocked Λ D R hR A B ω).trans (by simp only [hω])⟩
+
+/-- At a configuration at which the state does not vanish, there are labels on the cut endpoints
+at which no part vanishes. -/
+theorem exists_blocked_ne_zero {ι : Type*} [Finite ι] {R : ι → Finset (V ⊕ E)}
+    (hR : ∀ x, ∃! i, x ∈ R i) {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
+    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (hΨ : gpeps Λ D A B ≠ 0) :
+    ∃ (φ : ∀ i, RegionPhys P K (R i)) (γ : CutConfig Λ D R),
+      ∀ i, blocked Λ D A B (R i) (φ i) (restrictCut hR γ i) ≠ 0 := by
+  have := Fintype.ofFinite ι
+  obtain ⟨σ, hσ⟩ := Function.ne_iff.mp hΨ
+  obtain ⟨τ, hτ⟩ := Function.ne_iff.mp hσ
+  let ω : (x : V ⊕ E) → SitePhys P K x := fun x ↦ Sum.rec (motive := SitePhys P K) σ τ x
+  obtain ⟨γ, -, hγ⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+    ((gpeps_eq_sum_prod_blocked Λ D R hR A B ω).symm.trans_ne hτ)
+  exact ⟨fun _ x ↦ ω x.val, γ, fun i ↦ Finset.prod_ne_zero_iff.mp hγ i (Finset.mem_univ i)⟩
+
+end Parts
+
+/-! ### The core statement -/
+
+section Core
 
 variable [Fintype V] [Fintype E]
-
-omit [Fintype V] in
-/-- **Inverting an injective region.** If two functions `C, C'` of the configuration outside an
-injective region give the same contraction with its blocked tensor at every configuration, they
-agree. Source: arXiv:2410.18947, `eq:25` (lines 236–241). -/
-theorem eq_of_isInjectiveRegion [∀ e, Fintype (D e)]
-    {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
-    {B : (e : E) → K e → Matrix (D e) (D e) ℂ} {R : Finset (V ⊕ E)}
-    (hinj : IsInjectiveRegion Λ D A B R) {C C' : SiteConfig P K → BoundaryConfig Λ D R → ℂ}
-    (hC : ∀ ω φ, C (override ω R φ) = C ω) (hC' : ∀ ω φ, C' (override ω R φ) = C' ω)
-    (h : ∀ ω, ∑ γ, blocked Λ D A B R (fun x ↦ ω x.val) γ * C' ω γ =
-      ∑ γ, blocked Λ D A B R (fun x ↦ ω x.val) γ * C ω γ) : C' = C := by
-  funext ω
-  refine hinj (funext fun φ ↦ ?_)
-  have hφ := h (override ω R φ)
-  rw [restrict_override, hC, hC'] at hφ
-  simpa only [mul_comm] using hφ
-
-/-! ### The four parts around a link -/
 
 /-- The partition of the sites into the region `Rg` around one end of the link `e₀`, the region
 `Rs` around its other end, the remaining sites, and the link. -/
@@ -134,82 +222,24 @@ def parts (Rg Rs : Finset (V ⊕ E)) (e₀ : E) : Fin 4 → Finset (V ⊕ E) :=
 theorem parts_partition {Rg Rs : Finset (V ⊕ E)} {e₀ : E} (hdisj : Disjoint Rg Rs)
     (hg : Sum.inr e₀ ∉ Rg) (hs : Sum.inr e₀ ∉ Rs) (x : V ⊕ E) :
     ∃! i, x ∈ parts Rg Rs e₀ i := by
-  by_cases h0 : x ∈ Rg
-  · have h1 : x ∉ Rs := Finset.disjoint_left.mp hdisj h0
-    refine ⟨0, h0, fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [parts]
-  by_cases h1 : x ∈ Rs
-  · refine ⟨1, h1, fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [parts]
-  by_cases h3 : x = .inr e₀
-  · subst h3
-    refine ⟨3, by simp [parts], fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [parts]
-  · refine ⟨2, by simp [parts, h0, h1, h3], fun i hi ↦ ?_⟩
-    fin_cases i <;> simp_all [parts]
+  have : x ∈ Rg → x ∉ Rs := fun h ↦ Finset.disjoint_left.mp hdisj h
+  by_cases h0 : x ∈ Rg <;> by_cases h1 : x ∈ Rs <;> by_cases h3 : x = .inr e₀ <;>
+    simp_all [ExistsUnique, parts, Fin.forall_fin_succ]
 
 /-- Every endpoint cut by the four parts lies on the boundary of `Rg` or of `Rs`. -/
 theorem isBoundary_of_isCut_parts {Rg Rs : Finset (V ⊕ E)} {e₀ : E} {bg : Bool}
     (hgv : endSite Λ (e₀, bg) ∈ Rg) (hsv : endSite Λ (e₀, !bg) ∈ Rs) {p : Endpoint E}
     (hp : IsCut Λ (parts Rg Rs e₀) p) : IsBoundary Λ Rg p ∨ IsBoundary Λ Rs p := by
-  have h0 : ¬ IsInner Λ Rg p := hp 0
-  have h1 : ¬ IsInner Λ Rs p := hp 1
-  have h2 : ¬ IsInner Λ (parts Rg Rs e₀ 2) p := hp 2
-  by_cases hg : Sum.inr p.1 ∈ Rg ∨ endSite Λ p ∈ Rg
-  · exact .inl ⟨hg, h0⟩
-  by_cases hs : Sum.inr p.1 ∈ Rs ∨ endSite Λ p ∈ Rs
-  · exact .inr ⟨hs, h1⟩
-  exfalso
-  rw [not_or] at hg hs
-  by_cases he : p.1 = e₀
-  · obtain ⟨e, b⟩ := p
-    simp only at he
-    subst he
-    cases b <;> cases bg <;> simp_all
-  · apply h2
-    refine ⟨?_, ?_⟩
-    · simp [parts, hg.1, hs.1, he]
-    · change endSite Λ p ∈ Finset.univ.filter _
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hg.2, hs.2, by simp [endSite]⟩
+  by_contra! h
+  have h2 := hp 2
+  have hg : ¬ Touches Λ Rg p := fun ht ↦ h.1 ⟨ht, hp 0⟩
+  have hs : ¬ Touches Λ Rs p := fun ht ↦ h.2 ⟨ht, hp 1⟩
+  obtain ⟨e, b⟩ := p
+  rcases eq_or_ne e e₀ with rfl | he
+  · cases b <;> cases bg <;> simp_all [Touches]
+  · simp_all [parts, IsInner, Touches, endSite]
 
-end Finite
-
-/-- Splitting a sum over a filter according to the value of `g`. -/
-theorem sum_filter_and_mul {Γ κ : Type*} [Fintype κ] [DecidableEq κ] (s : Finset Γ)
-    (p : Γ → Prop) [DecidablePred p] (g : Γ → κ) (f : Γ → ℂ) (h : κ → ℂ) :
-    ∑ x ∈ s.filter p, f x * h (g x) =
-      ∑ j, (∑ x ∈ s.filter (fun x ↦ p x ∧ g x = j), f x) * h j := by
-  rw [← Finset.sum_fiberwise (s.filter p) g]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [Finset.filter_filter, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun x hx ↦ ?_
-  rw [(Finset.mem_filter.mp hx).2.2]
-
-/-! ### The core statement -/
-
-section Core
-
-variable [Fintype V] [Fintype E] [∀ e, Fintype (D e)]
-
-variable (Λ D) in
-/-- The blocked tensor of the part `i` of `parts Rg Rs e₀`, at the physical configuration `ω`
-and the cut labels `γ`. -/
-noncomputable def partTensor (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-    (B : (e : E) → K e → Matrix (D e) (D e) ℂ) {Rg Rs : Finset (V ⊕ E)} {e₀ : E}
-    (hR : ∀ x, ∃! i, x ∈ parts Rg Rs e₀ i) (i : Fin 4) (ω : SiteConfig P K)
-    (γ : CutConfig Λ D (parts Rg Rs e₀)) : ℂ :=
-  blocked Λ D A B (parts Rg Rs e₀ i) (fun x ↦ ω x.val) (restrictCut hR γ i)
-
-theorem partTensor_three (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-    (B : (e : E) → K e → Matrix (D e) (D e) ℂ) {Rg Rs : Finset (V ⊕ E)} {e₀ : E} (bg : Bool)
-    (hR : ∀ x, ∃! i, x ∈ parts Rg Rs e₀ i) (ω : SiteConfig P K)
-    (γ : CutConfig Λ D (parts Rg Rs e₀)) (hcg : IsCut Λ (parts Rg Rs e₀) (e₀, bg))
-    (hcs : IsCut Λ (parts Rg Rs e₀) (e₀, !bg)) :
-    partTensor Λ D A B hR 3 ω γ =
-      linkEntry bg (B e₀ (ω (.inr e₀))) (γ ⟨(e₀, bg), hcg⟩) (γ ⟨(e₀, !bg), hcs⟩) := by
-  refine (blocked_singleton_inr Λ D A B e₀ _ _).trans ?_
-  cases bg <;> rfl
+variable [∀ e, Fintype (D e)]
 
 set_option linter.longDeclaration false in
 /-- **Core of `thm:1`.** Let `Rg` and `Rs` be disjoint regions containing the two ends of the link
@@ -232,9 +262,6 @@ theorem exists_linkEntry_of_gpeps_eq
   have hR := parts_partition hdisj hg hs
   have hgRs : endSite Λ (e₀, bg) ∉ Rs := Finset.disjoint_left.mp hdisj hgv
   have hsRg : endSite Λ (e₀, !bg) ∉ Rg := Finset.disjoint_right.mp hdisj hsv
-  have hjg : endSite Λ (e₀, bg) ∉ parts Rg Rs e₀ 2 := by simp [parts, hgv]
-  have hjs : endSite Λ (e₀, !bg) ∉ parts Rg Rs e₀ 2 := by simp [parts, hsv]
-  have hje : (Sum.inr e₀ : V ⊕ E) ∉ parts Rg Rs e₀ 2 := by simp [parts]
   have hmem2 : ∀ x, x ∈ parts Rg Rs e₀ 2 ↔ x ∉ Rg ∧ x ∉ Rs ∧ x ≠ .inr e₀ := fun x ↦ by
     simp [parts]
   -- the labels of the link at its two ends
@@ -242,280 +269,47 @@ theorem exists_linkEntry_of_gpeps_eq
   let qs : {p // IsBoundary Λ (parts Rg Rs e₀ 1) p} := ⟨(e₀, !bg), Or.inr hsv, fun h ↦ hs h.1⟩
   let pg : {p // IsCut Λ (parts Rg Rs e₀) p} := ⟨qg.val, isCut_of_isBoundary hR qg.property⟩
   let ps : {p // IsCut Λ (parts Rg Rs e₀) p} := ⟨qs.val, isCut_of_isBoundary hR qs.property⟩
-  have hps : ps ≠ pg := fun h ↦ by
-    have := congrArg (fun p : {p // IsCut Λ (parts Rg Rs e₀) p} ↦ p.val.2) h
-    cases bg <;> simp [ps, pg, qs, qg] at this
-  have hps0 : ¬ IsBoundary Λ (parts Rg Rs e₀ 0) ps.val := fun h ↦ by
-    rcases h.1 with h | h
-    · exact hg h
-    · exact hsRg h
-  have hps2 : ¬ IsBoundary Λ (parts Rg Rs e₀ 2) ps.val := fun h ↦ by
-    rcases h.1 with h | h
-    · exact hje h
-    · exact hjs h
-  have hpg2 : ¬ IsBoundary Λ (parts Rg Rs e₀ 2) pg.val := fun h ↦ by
-    rcases h.1 with h | h
-    · exact hje h
-    · exact hjg h
-  -- the state as a contraction of the four parts
-  have hglue : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (ω : SiteConfig P K),
-      gpeps Λ D A B (fun v ↦ ω (.inl v)) (fun e ↦ ω (.inr e)) =
-        ∑ γ, partTensor Λ D A B hR 1 ω γ * (partTensor Λ D A B hR 0 ω γ *
-          partTensor Λ D A B hR 2 ω γ * partTensor Λ D A B hR 3 ω γ) := by
-    intro A B ω
-    rw [gpeps_eq_sum_prod_blocked Λ D _ hR]
-    refine Finset.sum_congr rfl fun γ _ ↦ ?_
-    rw [Fin.prod_univ_four]
-    simp only [partTensor]
-    ring
-  have hT1 : partTensor Λ D A' B' hR 1 = partTensor Λ D A B hR 1 := by
-    funext ω γ
-    simp only [partTensor]
-    rw [blocked_congr Λ D (R := parts Rg Rs e₀ 1)
-      (fun v hv ↦ hA v (Finset.disjoint_right.mp hdisj hv))
-      (fun e he ↦ hB e (fun h ↦ hs (h ▸ he)) (Finset.disjoint_right.mp hdisj he))]
-  have hT2 : partTensor Λ D A' B' hR 2 = partTensor Λ D A B hR 2 := by
-    funext ω γ
-    simp only [partTensor]
-    rw [blocked_congr Λ D (R := parts Rg Rs e₀ 2) (fun v hv ↦ hA v ((hmem2 _).1 hv).1)
-      (fun e he ↦ hB e (fun h ↦ ((hmem2 _).1 he).2.2 (by rw [h])) ((hmem2 _).1 he).1)]
-  have hT3 : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) ω γ,
-      partTensor Λ D A B hR 3 ω γ = linkEntry bg (B e₀ (ω (.inr e₀))) (γ pg) (γ ps) :=
-    fun A B ω γ ↦ partTensor_three A B bg hR ω γ _ _
-  -- the transformation acts on neither `Rs`, nor the rest, nor `e₀` apart from its matrix
-  have hov : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (i : Fin 4) (R : Finset (V ⊕ E))
-      (_ : Disjoint R (parts Rg Rs e₀ i)) (ω : SiteConfig P K) (φ : RegionPhys P K R),
-      partTensor Λ D A B hR i (override ω R φ) = partTensor Λ D A B hR i ω := by
-    intro A B i R hRi ω φ
-    funext γ
-    simp only [partTensor]
-    rw [restrict_override_of_disjoint ω hRi φ]
-  have hupd : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (i : Fin 4)
-      (_ : (Sum.inr e₀ : V ⊕ E) ∉ parts Rg Rs e₀ i) (ω : SiteConfig P K) (k : K e₀),
-      partTensor Λ D A B hR i (Function.update ω (.inr e₀) k) = partTensor Λ D A B hR i ω := by
-    intro A B i hi ω k
-    funext γ
-    simp only [partTensor]
-    congr 1
-    funext x
-    exact Function.update_of_ne (fun h ↦ hi (by rw [← h]; exact x.property)) _ _
-  have hd12 : Disjoint (parts Rg Rs e₀ 1) (parts Rg Rs e₀ 2) :=
-    Finset.disjoint_left.mpr fun x hx h2 ↦ ((hmem2 x).1 h2).2.1 hx
-  have hd02 : Disjoint (parts Rg Rs e₀ 0) (parts Rg Rs e₀ 2) :=
-    Finset.disjoint_left.mpr fun x hx h2 ↦ ((hmem2 x).1 h2).1 hx
-  have hd13 : Disjoint (parts Rg Rs e₀ 1) (parts Rg Rs e₀ 3) :=
-    Finset.disjoint_singleton_right.mpr hs
-  -- inverting the blocked tensor of `Rs`
-  have hfib : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (f : CutConfig Λ D (parts Rg Rs e₀) → ℂ)
-      (ω : SiteConfig P K),
-      ∑ γ, partTensor Λ D A B hR 1 ω γ * f γ =
-        ∑ γ1, blocked Λ D A B (parts Rg Rs e₀ 1) (fun x ↦ ω x.val) γ1 *
-          ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1), f γ := by
-    intro A B f ω
-    rw [← Finset.sum_fiberwise Finset.univ (fun γ ↦ restrictCut hR γ 1)]
-    refine Finset.sum_congr rfl fun γ1 _ ↦ ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun γ hγ ↦ ?_
-    simp only [partTensor, (Finset.mem_filter.mp hγ).2]
-  have hC : (fun ω γ1 ↦ ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1),
-        partTensor Λ D A' B' hR 0 ω γ * partTensor Λ D A B hR 2 ω γ *
-          partTensor Λ D A' B' hR 3 ω γ) =
-      (fun ω γ1 ↦ ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1),
-        partTensor Λ D A B hR 0 ω γ * partTensor Λ D A B hR 2 ω γ *
-          partTensor Λ D A B hR 3 ω γ) := by
-    refine eq_of_isInjectiveRegion (R := parts Rg Rs e₀ 1) hinjs (fun ω φ ↦ ?_) (fun ω φ ↦ ?_)
-      fun ω ↦ ?_
-    · simp only [hov A B 0 (parts Rg Rs e₀ 1) hdisj.symm, hov A B 2 _ hd12,
-        hov A B 3 _ hd13]
-    · simp only [hov A' B' 0 (parts Rg Rs e₀ 1) hdisj.symm, hov A B 2 _ hd12,
-        hov A' B' 3 _ hd13]
-    · have h := congrFun (congrFun heq (fun v ↦ ω (.inl v))) (fun e ↦ ω (.inr e))
-      rw [hglue, hglue, hT1, hT2, hfib, hfib] at h
-      exact h
-  -- the remaining identity is linear in the column of the link matrix
-  have hY : ∀ (T : SiteConfig P K → CutConfig Λ D (parts Rg Rs e₀) → ℂ)
-      (Bm : K e₀ → Matrix (D e₀) (D e₀) ℂ) (ω : SiteConfig P K)
-      (γ1 : BoundaryConfig Λ D (parts Rg Rs e₀ 1)),
-      ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1),
-          T ω γ * linkEntry bg (Bm (ω (.inr e₀))) (γ pg) (γ ps) =
-        ∑ a : D e₀, (∑ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a), T ω γ) *
-            linkEntry bg (Bm (ω (.inr e₀))) a (γ1 qs) := by
-    intro T Bm ω γ1
-    have hc : ∀ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1),
-        T ω γ * linkEntry bg (Bm (ω (.inr e₀))) (γ pg) (γ ps) =
-          T ω γ * linkEntry bg (Bm (ω (.inr e₀))) (γ pg) (γ1 qs) := by
-      intro γ hγ
-      rw [← (Finset.mem_filter.mp hγ).2]
-      rfl
-    rw [Finset.sum_congr rfl hc]
-    exact sum_filter_and_mul Finset.univ (fun γ ↦ restrictCut hR γ 1 = γ1)
-      (fun γ ↦ (γ pg : D e₀)) (T ω) (fun a ↦ linkEntry bg (Bm (ω (.inr e₀))) a (γ1 qs))
-  have hmain : ∀ ω γ1, ∑ a : D e₀, (∑ γ ∈ Finset.univ.filter
-        (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-          partTensor Λ D A' B' hR 0 ω γ * partTensor Λ D A B hR 2 ω γ) *
-            linkEntry bg (B' e₀ (ω (.inr e₀))) a (γ1 qs) =
-      ∑ a : D e₀, (∑ γ ∈ Finset.univ.filter
-        (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-          partTensor Λ D A B hR 0 ω γ * partTensor Λ D A B hR 2 ω γ) *
-            linkEntry bg (B e₀ (ω (.inr e₀))) a (γ1 qs) := by
-    intro ω γ1
-    have h := congrFun (congrFun hC ω) γ1
-    simp only [hT3] at h
-    rw [hY (fun ω γ ↦ partTensor Λ D A' B' hR 0 ω γ * partTensor Λ D A B hR 2 ω γ),
-      hY (fun ω γ ↦ partTensor Λ D A B hR 0 ω γ * partTensor Λ D A B hR 2 ω γ)] at h
+  have hb : ∀ (b : Bool) (i : Fin 4), Sum.inr e₀ ∉ parts Rg Rs e₀ i →
+      endSite Λ (e₀, b) ∉ parts Rg Rs e₀ i → ¬ IsBoundary Λ (parts Rg Rs e₀ i) (e₀, b) :=
+    fun b i h1 h2 h ↦ h.1.elim h1 h2
+  -- the state on independent configurations of the parts
+  obtain ⟨ρ, γ₀, hγ₀⟩ := exists_blocked_ne_zero hR hΨ
+  refine exists_matrix_of_contraction_eq (i := pg) (j := ps) (r₀ := (restrictCut hR · 0))
+    (r₁ := (restrictCut hR · 1)) (R := fun γ ↦ blocked Λ D A B _ (ρ 2) (restrictCut hR γ 2))
+    (M := fun k ↦ linkEntry bg (B e₀ k)) (M' := fun k ↦ linkEntry bg (B' e₀ k))
+    (T := blocked Λ D A B Rg)
+    (by simp [pg, ps, qg, qs]) (fun γ γ' h0 h1 ↦ funext fun p ↦ ?_)
+    (fun γ y ↦ restrictCut_update_of_not hR γ ps y 0 (hb _ 0 hg hsRg)) (fun _ _ h ↦ congrFun h qs)
+    (fun γ x ↦ restrictCut_update_of_not hR γ pg x 1 (hb _ 1 hs hgRs)) (fun γ γ' y h ↦ ?_)
+    hinjs hinjg (hγ₀ 2)
+    (fun γ x ↦ by rw [restrictCut_update_of_not hR γ pg x 2
+      (hb _ 2 (by simp [parts]) (by simp [parts, hgv]))])
+    (fun γ x ↦ by rw [restrictCut_update_of_not hR γ ps x 2
+      (hb _ 2 (by simp [parts]) (by simp [parts, hsv]))])
+    fun k φ₀ φ₁ ↦ ?_
+  · exact (isBoundary_of_isCut_parts hgv hsv p.property).elim (fun hp ↦ congrFun h0 ⟨p.val, hp⟩)
+      fun hp ↦ congrFun h1 ⟨p.val, hp⟩
+  · exact (restrictCut_update hR γ 1 qs y).trans
+      ((congrArg (Function.update · qs y) h).trans (restrictCut_update hR γ' 1 qs y).symm)
+  · let φ : ∀ i, RegionPhys P K (parts Rg Rs e₀ i)
+      | 0 => φ₀ | 1 => φ₁ | 2 => ρ 2 | 3 => linkPhys e₀ k
+    obtain ⟨σ, τ, hστ⟩ := exists_gpeps_eq_sum_prod_blocked (Λ := Λ) (D := D) hR φ
+    have hT1 : blocked Λ D A' B' (parts Rg Rs e₀ 1) = blocked Λ D A B (parts Rg Rs e₀ 1) :=
+      blocked_congr Λ D (fun v hv ↦ hA v (Finset.disjoint_right.mp hdisj hv))
+        fun e he ↦ hB e (fun h ↦ hs (h ▸ he)) (Finset.disjoint_right.mp hdisj he)
+    have hT2 : blocked Λ D A' B' (parts Rg Rs e₀ 2) = blocked Λ D A B (parts Rg Rs e₀ 2) :=
+      blocked_congr Λ D (fun v hv ↦ hA v ((hmem2 _).1 hv).1)
+        fun e he ↦ hB e (fun h ↦ ((hmem2 _).1 he).2.2 (by rw [h])) ((hmem2 _).1 he).1
+    have hT3 : ∀ (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
+        (B : (e : E) → K e → Matrix (D e) (D e) ℂ) γ, blocked Λ D A B (parts Rg Rs e₀ 3) (φ 3)
+          (restrictCut hR γ 3) = linkEntry bg (B e₀ k) (γ pg) (γ ps) := fun A B γ ↦
+      (blocked_singleton_inr_linkEntry e₀ bg _ _).trans
+        (congrArg (fun t ↦ linkEntry bg (B e₀ t) _ _) (linkPhys_apply (P := P) e₀ k (by simp)))
+    have hcomm : ∀ a b c d : ℂ, b * (a * c * d) = a * b * c * d := fun a b c d ↦ by ring
+    have h := congrFun (congrFun heq σ) τ
+    simp only [hστ, Fin.prod_univ_four, hT1, hT2, hT3] at h
+    simp only [hcomm]
     exact h
-  -- the coefficients depend neither on the configuration of `e₀` nor on the label at `Rs`
-  have hYk : ∀ (A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B₀ : (e : E) → K e → Matrix (D e) (D e) ℂ) (ω : SiteConfig P K) (k : K e₀)
-      (γ1 : BoundaryConfig Λ D (parts Rg Rs e₀ 1)) (a : D e₀),
-      ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A₀ B₀ hR 0 (Function.update ω (.inr e₀) k) γ *
-          partTensor Λ D A B hR 2 (Function.update ω (.inr e₀) k) γ =
-      ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A₀ B₀ hR 0 ω γ * partTensor Λ D A B hR 2 ω γ := by
-    intro A₀ B₀ ω k γ1 a
-    rw [hupd A₀ B₀ 0 hg, hupd A B 2 hje]
-  have hTb : ∀ (A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B₀ : (e : E) → K e → Matrix (D e) (D e) ℂ) (i : Fin 4)
-      (_ : ¬ IsBoundary Λ (parts Rg Rs e₀ i) ps.val) (ω : SiteConfig P K)
-      (γ : CutConfig Λ D (parts Rg Rs e₀)) (b : D e₀),
-      partTensor Λ D A₀ B₀ hR i ω (Function.update γ ps b) = partTensor Λ D A₀ B₀ hR i ω γ := by
-    intro A₀ B₀ i hi ω γ b
-    simp only [partTensor]
-    rw [restrictCut_update_of_not hR γ ps b i hi]
-  have hYb : ∀ (A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
-      (B₀ : (e : E) → K e → Matrix (D e) (D e) ℂ) (ω : SiteConfig P K)
-      (γ1 : BoundaryConfig Λ D (parts Rg Rs e₀ 1)) (b a : D e₀),
-      ∑ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A₀ B₀ hR 0 ω γ * partTensor Λ D A B hR 2 ω γ =
-      ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A₀ B₀ hR 0 ω γ * partTensor Λ D A B hR 2 ω γ := by
-    intro A₀ B₀ ω γ1 b a
-    have key : ∀ b b' : D e₀, ∑ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b ∧ (γ pg : D e₀) = a),
-          partTensor Λ D A₀ B₀ hR 0 ω γ * partTensor Λ D A B hR 2 ω γ =
-        ∑ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b' ∧ (γ pg : D e₀) = a),
-          partTensor Λ D A₀ B₀ hR 0 ω γ * partTensor Λ D A B hR 2 ω γ := by
-      intro b b'
-      have hmove : ∀ b b' : D e₀, ∀ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b ∧ (γ pg : D e₀) = a),
-          Function.update γ ps b' ∈ Finset.univ.filter
-            (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b' ∧ (γ pg : D e₀) = a) := by
-        intro b b' γ hγ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ ⊢
-        refine ⟨?_, ?_⟩
-        · rw [restrictCut_update hR γ 1 qs b', hγ.1, Function.update_idem]
-        · rw [Function.update_of_ne hps.symm]
-          exact hγ.2
-      have hback : ∀ b b' : D e₀, ∀ γ ∈ Finset.univ.filter
-          (fun γ ↦ restrictCut hR γ 1 = Function.update γ1 qs b ∧ (γ pg : D e₀) = a),
-          Function.update (Function.update γ ps b') ps b = γ := by
-        intro b b' γ hγ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ
-        have hb : γ ps = b := by
-          have := congrFun hγ.1 qs
-          rw [Function.update_self] at this
-          exact this
-        rw [Function.update_idem, ← hb, Function.update_eq_self]
-      refine Finset.sum_nbij' (fun γ ↦ Function.update γ ps b')
-        (fun γ ↦ Function.update γ ps b) (hmove b b') (hmove b' b) (hback b b')
-        (hback b' b) fun γ _ ↦ ?_
-      rw [hTb A₀ B₀ 0 hps0, hTb A B 2 hps2]
-    rw [key b (γ1 qs), Function.update_eq_self]
-  -- the coefficients span every vector: injectivity of the transformed region and `Ψ ≠ 0`
-  have hspan : ∀ c : D e₀ → ℂ, (∀ ω γ1, ∑ a : D e₀, (∑ γ ∈ Finset.univ.filter
-        (fun γ ↦ restrictCut hR γ 1 = γ1 ∧ (γ pg : D e₀) = a),
-          partTensor Λ D A' B' hR 0 ω γ * partTensor Λ D A B hR 2 ω γ) * c a = 0) →
-      c = 0 := by
-    intro c hc
-    funext a
-    obtain ⟨σ, hσ⟩ := Function.ne_iff.mp hΨ
-    obtain ⟨τ, hτ⟩ := Function.ne_iff.mp hσ
-    let ω₀ : SiteConfig P K := fun x ↦ Sum.rec (motive := fun x ↦ SitePhys P K x) σ τ x
-    have hω₀ : gpeps Λ D A B (fun v ↦ ω₀ (.inl v)) (fun e ↦ ω₀ (.inr e)) ≠ 0 := hτ
-    rw [hglue] at hω₀
-    obtain ⟨γ₀, -, hγ₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero hω₀
-    have h2 : partTensor Λ D A B hR 2 ω₀ γ₀ ≠ 0 := fun h ↦ hγ₀ (by rw [h]; ring)
-    have hd : (fun γg : BoundaryConfig Λ D (parts Rg Rs e₀ 0) ↦
-        ∑ γ ∈ Finset.univ.filter (fun γ ↦ restrictCut hR γ 1 =
-            restrictCut hR (Function.update γ₀ pg a) 1 ∧ restrictCut hR γ 0 = γg),
-          partTensor Λ D A B hR 2 ω₀ γ * c (γ pg)) = 0 := by
-      have hinjg' : IsInjectiveRegion Λ D A' B' (parts Rg Rs e₀ 0) := hinjg
-      refine hinjg' (funext fun φ ↦ ?_)
-      beta_reduce
-      have h := hc (override ω₀ (parts Rg Rs e₀ 0) φ) (restrictCut hR (Function.update γ₀ pg a) 1)
-      simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero]
-      rw [← h, ← sum_filter_and_mul Finset.univ
-          (fun γ ↦ restrictCut hR γ 1 = restrictCut hR (Function.update γ₀ pg a) 1)
-          (fun γ ↦ restrictCut hR γ 0) (fun γ ↦ partTensor Λ D A B hR 2 ω₀ γ * c (γ pg))
-          (blocked Λ D A' B' (parts Rg Rs e₀ 0) φ),
-        ← sum_filter_and_mul Finset.univ
-          (fun γ ↦ restrictCut hR γ 1 = restrictCut hR (Function.update γ₀ pg a) 1)
-          (fun γ ↦ (γ pg : D e₀))
-          (fun γ ↦ partTensor Λ D A' B' hR 0 (override ω₀ (parts Rg Rs e₀ 0) φ) γ *
-            partTensor Λ D A B hR 2 (override ω₀ (parts Rg Rs e₀ 0) φ) γ) c]
-      refine Finset.sum_congr rfl fun γ _ ↦ ?_
-      rw [hov A B 2 (parts Rg Rs e₀ 0) hd02]
-      simp only [partTensor, restrict_override]
-      ring
-    have hd' := congrFun hd (restrictCut hR (Function.update γ₀ pg a) 0)
-    simp only [Pi.zero_apply] at hd'
-    rw [Finset.sum_eq_single_of_mem (Function.update γ₀ pg a) (by simp) fun γ hγ hne ↦ ?_]
-      at hd'
-    · rw [Function.update_self] at hd'
-      have h2' : partTensor Λ D A B hR 2 ω₀ (Function.update γ₀ pg a) =
-          partTensor Λ D A B hR 2 ω₀ γ₀ := by
-        simp only [partTensor]
-        rw [restrictCut_update_of_not hR γ₀ pg a 2 hpg2]
-      rw [h2'] at hd'
-      exact (mul_eq_zero.mp hd').resolve_left h2
-    · exfalso
-      apply hne
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hγ
-      funext p
-      rcases isBoundary_of_isCut_parts hgv hsv p.property with hp | hp
-      · exact congrFun hγ.2 ⟨p.val, hp⟩
-      · exact congrFun hγ.1 ⟨p.val, hp⟩
-  -- every column of `B'` is one matrix applied to the same column of `B`
-  let Y' : Matrix (SiteConfig P K × BoundaryConfig Λ D (parts Rg Rs e₀ 1)) (D e₀) ℂ :=
-    fun ξ a ↦ ∑ γ ∈ Finset.univ.filter
-      (fun γ ↦ restrictCut hR γ 1 = ξ.2 ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A' B' hR 0 ξ.1 γ * partTensor Λ D A B hR 2 ξ.1 γ
-  let Y : Matrix (SiteConfig P K × BoundaryConfig Λ D (parts Rg Rs e₀ 1)) (D e₀) ℂ :=
-    fun ξ a ↦ ∑ γ ∈ Finset.univ.filter
-      (fun γ ↦ restrictCut hR γ 1 = ξ.2 ∧ (γ pg : D e₀) = a),
-        partTensor Λ D A B hR 0 ξ.1 γ * partTensor Λ D A B hR 2 ξ.1 γ
-  have hker : LinearMap.ker (Matrix.mulVecLin Y') = ⊥ := by
-    rw [LinearMap.ker_eq_bot']
-    intro c hc
-    refine hspan c fun ω γ1 ↦ ?_
-    exact congrFun hc (ω, γ1)
-  obtain ⟨ℓ, hℓ⟩ := LinearMap.exists_leftInverse_of_injective _ hker
-  refine ⟨LinearMap.toMatrix' (ℓ ∘ₗ Matrix.mulVecLin Y), fun k x y ↦ ?_⟩
-  have hcol : Matrix.mulVec Y' (fun a ↦ linkEntry bg (B' e₀ k) a y) =
-      Matrix.mulVec Y (fun a ↦ linkEntry bg (B e₀ k) a y) := by
-    funext ξ
-    obtain ⟨ω, γ1⟩ := ξ
-    have h := hmain (Function.update ω (.inr e₀) k) (Function.update γ1 qs y)
-    have hk : Function.update ω (.inr e₀) k (.inr e₀) = k := Function.update_self _ _ _
-    have hy : Function.update γ1 qs y qs = y := Function.update_self _ _ _
-    simp only [hYk, hYb, hk, hy] at h
-    simpa only [Matrix.mulVec, dotProduct, Y', Y] using h
-  calc linkEntry bg (B' e₀ k) x y
-      = (ℓ ∘ₗ Matrix.mulVecLin Y') (fun a ↦ linkEntry bg (B' e₀ k) a y) x := by rw [hℓ]; rfl
-    _ = ℓ (Matrix.mulVec Y (fun a ↦ linkEntry bg (B e₀ k) a y)) x := by
-      rw [LinearMap.comp_apply, Matrix.mulVecLin_apply, hcol]
-    _ = _ := by
-      rw [← Matrix.mulVecLin_apply, ← LinearMap.comp_apply, ← LinearMap.toMatrix'_mulVec]
-      rfl
 
 end Core
 
@@ -541,12 +335,8 @@ theorem exists_monoidHom_of_linkTensor_mul (L : G →* Matrix κ κ ℂ) (B : κ
     rw [← hW, map_one, Matrix.mul_one]
     simp [Matrix.one_apply]
   have hmul : ∀ g g', W (g * g') = W g * W g' := fun g g' ↦ uniq _ _ fun t ↦ by
-    calc B t * W (g * g') = ∑ t', L (g * g') t t' • B t' := (hW _ t).symm
-      _ = ∑ t'', L g t t'' • ∑ t', L g' t'' t' • B t' := by
-        simp_rw [map_mul, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
-        exact Finset.sum_comm
-      _ = B t * (W g * W g') := by
-        simp_rw [hW, ← Matrix.smul_mul, ← Finset.sum_mul, hW, Matrix.mul_assoc]
+    rw [← hW, map_mul, ← Matrix.sum_smul_sum_smul]
+    simp_rw [hW, ← Matrix.smul_mul, ← Finset.sum_mul, hW, Matrix.mul_assoc]
   exact ⟨{ toFun := W, map_one' := hone, map_mul' := hmul }, hW⟩
 
 /-- A transformation `L` of the physical index of `B` that moves into a matrix on the left of `B`
@@ -557,23 +347,13 @@ theorem exists_monoidHom_of_mul_linkTensor (L : G →* Matrix κ κ ℂ) (B : κ
     (hleg : ∀ W : Matrix n n ℂ, (∀ t, W * B t = 0) → W = 0)
     (h : ∀ g, ∃ W : Matrix n n ℂ, ∀ t, ∑ t', L g t t' • B t' = W * B t) :
     ∃ ρ : G →* Matrix n n ℂ, ∀ g t, ∑ t', L g t t' • B t' = ρ g⁻¹ * B t := by
-  choose W hW using h
-  have uniq : ∀ X Y : Matrix n n ℂ, (∀ t, X * B t = Y * B t) → X = Y := fun X Y hXY ↦
-    sub_eq_zero.mp (hleg _ fun t ↦ by rw [Matrix.sub_mul, hXY t, sub_self])
-  have hone : W 1 = 1 := uniq _ _ fun t ↦ by
-    rw [← hW, map_one, Matrix.one_mul]
-    simp [Matrix.one_apply]
-  have hmul : ∀ g g', W (g * g') = W g' * W g := fun g g' ↦ uniq _ _ fun t ↦ by
-    calc W (g * g') * B t = ∑ t', L (g * g') t t' • B t' := (hW _ t).symm
-      _ = ∑ t'', L g t t'' • ∑ t', L g' t'' t' • B t' := by
-        simp_rw [map_mul, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
-        exact Finset.sum_comm
-      _ = W g' * W g * B t := by
-        simp_rw [hW, ← Matrix.mul_smul, ← Matrix.mul_sum, hW, Matrix.mul_assoc]
-  refine ⟨⟨⟨fun g ↦ W g⁻¹, by simp [hone]⟩, fun g g' ↦ ?_⟩, fun g t ↦ ?_⟩
-  · simp only [mul_inv_rev, hmul]
-  · simp only [MonoidHom.coe_mk, OneHom.coe_mk, inv_inv]
-    exact hW g t
+  obtain ⟨ρ, hρ⟩ := exists_monoidHom_of_linkTensor_mul L (fun t ↦ (B t).transpose)
+    (fun W hW ↦ Matrix.transpose_eq_zero.mp (hleg _ fun t ↦ Matrix.transpose_injective
+      (by simpa using hW t)))
+    fun g ↦ (h g).elim fun W hW ↦ ⟨W.transpose, fun t ↦ by
+      simpa [Matrix.transpose_sum] using congrArg Matrix.transpose (hW t)⟩
+  exact ⟨⟨⟨fun g ↦ (ρ g⁻¹).transpose, by simp⟩, fun g g' ↦ by simp⟩, fun g t ↦
+    Matrix.transpose_injective (by simpa [Matrix.transpose_sum] using hρ g t)⟩
 
 end Representation
 
@@ -595,12 +375,12 @@ theorem siteOp_gauge_inv (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
   cases x with
   | inl v =>
     change Q v (k v)⁻¹ * Q v (k v) = 1
-    rw [← map_mul, inv_mul_cancel, map_one]
+    simp [← map_mul]
   | inr e =>
     change Rk e (k (Λ.dst e))⁻¹ * Lk e (k (Λ.src e))⁻¹ *
       (Lk e (k (Λ.src e)) * Rk e (k (Λ.dst e))) = 1
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Lk e _), ← map_mul, inv_mul_cancel, map_one,
-      Matrix.one_mul, ← map_mul, inv_mul_cancel, map_one]
+    rw [mul_assoc, ← mul_assoc (Lk e _), ← map_mul]
+    simp [← map_mul]
 
 /-- **The core statement for a gauge transformation.** Let `k` be a gauge transformation that is
 trivial outside the region `Rg` and on every link outside `Rg` except `e₀`, and let `Rg` and `Rs`
@@ -648,19 +428,14 @@ theorem exists_mul_linkTensor_of_gaugeOp_eq
     ∃ W : Matrix (D e₀) (D e₀) ℂ, ∀ t, ∑ t', Rk e₀ g t t' • B e₀ t' = W * B e₀ t := by
   have hne : Λ.src e₀ ≠ Λ.dst e₀ := fun h ↦
     Finset.disjoint_left.mp hdisj htv (by rw [← h]; exact hov)
-  have hk1 : ∀ v, v ≠ Λ.dst e₀ → (Pi.mulSingle (Λ.dst e₀) g : V → G) v = 1 := fun v hv ↦ by
-    simp [hv]
+  have hk : ∀ v, v ≠ Λ.dst e₀ → (Pi.mulSingle (Λ.dst e₀) g : V → G) v = 1 := fun _ h ↦
+    Pi.mulSingle_eq_of_ne h _
   obtain ⟨W, hW⟩ := exists_linkEntry_of_gaugeOp_eq (bg := true) Q Lk Rk hdisj ht ho htv hov
-    hinjt hinjo hΨ (Pi.mulSingle (Λ.dst e₀) g)
-    (fun v hv ↦ hk1 v fun h ↦ hv (by rw [h]; exact htv))
-    (fun e he heg ↦ ⟨hk1 _ fun h ↦ heg (hnbhd e he (Or.inl h)),
-      hk1 _ fun h ↦ heg (hnbhd e he (Or.inr h))⟩) hinv
-  refine ⟨W, fun t ↦ ?_⟩
-  ext x y
-  have h := hW t x y
-  simp only [linkEntry, Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne hne, map_one,
-    Matrix.one_mul] at h
-  rw [Matrix.mul_apply, h]
+    hinjt hinjo hΨ _ (fun v hv ↦ hk v fun h ↦ hv (by rwa [h]))
+    (fun e he heg ↦ ⟨hk _ fun h ↦ heg (hnbhd e he (.inl h)),
+      hk _ fun h ↦ heg (hnbhd e he (.inr h))⟩) hinv
+  exact ⟨W, fun t ↦ Matrix.ext fun x y ↦ by
+    rw [Matrix.mul_apply]; simpa [linkEntry, hne] using hW t x y⟩
 
 /-- **`thm:1` at the source of a link.** Let `Ro` and `Rt` be disjoint injective regions
 containing the source and the target of `e₀` but not `e₀`, with `Ro` containing every other link
@@ -681,20 +456,14 @@ theorem exists_linkTensor_mul_of_gaugeOp_eq
     ∃ W : Matrix (D e₀) (D e₀) ℂ, ∀ t, ∑ t', Lk e₀ g t t' • B e₀ t' = B e₀ t * W := by
   have hne : Λ.dst e₀ ≠ Λ.src e₀ := fun h ↦
     Finset.disjoint_left.mp hdisj hov (by rw [← h]; exact htv)
-  have hk1 : ∀ v, v ≠ Λ.src e₀ → (Pi.mulSingle (Λ.src e₀) g : V → G) v = 1 := fun v hv ↦ by
-    simp [hv]
+  have hk : ∀ v, v ≠ Λ.src e₀ → (Pi.mulSingle (Λ.src e₀) g : V → G) v = 1 := fun _ h ↦
+    Pi.mulSingle_eq_of_ne h _
   obtain ⟨W, hW⟩ := exists_linkEntry_of_gaugeOp_eq (bg := false) Q Lk Rk hdisj ho ht hov htv
-    hinjo hinjt hΨ (Pi.mulSingle (Λ.src e₀) g)
-    (fun v hv ↦ hk1 v fun h ↦ hv (by rw [h]; exact hov))
-    (fun e he heg ↦ ⟨hk1 _ fun h ↦ heg (hnbhd e he (Or.inl h)),
-      hk1 _ fun h ↦ heg (hnbhd e he (Or.inr h))⟩) hinv
-  refine ⟨W.transpose, fun t ↦ ?_⟩
-  ext y x
-  have h := hW t x y
-  simp only [linkEntry, Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne hne, map_one,
-    Matrix.mul_one] at h
-  rw [Matrix.mul_apply, h]
-  exact Finset.sum_congr rfl fun z _ ↦ mul_comm _ _
+    hinjo hinjt hΨ _ (fun v hv ↦ hk v fun h ↦ hv (by rwa [h]))
+    (fun e he heg ↦ ⟨hk _ fun h ↦ heg (hnbhd e he (.inl h)),
+      hk _ fun h ↦ heg (hnbhd e he (.inr h))⟩) hinv
+  exact ⟨W.transpose, fun t ↦ Matrix.ext fun y x ↦ by
+    rw [Matrix.mul_apply]; simpa [linkEntry, hne, mul_comm] using hW t x y⟩
 
 /-- **The representation at the target of a link** (`thm:1` with `eqB`): under the hypotheses of
 `exists_mul_linkTensor_of_gaugeOp_eq` for every group element, and if the link matrices of `e₀`

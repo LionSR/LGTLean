@@ -1288,8 +1288,6 @@ import LGTLean.Reduction.FermionElimination.SquareOrder
 import LGTLean.Reduction.FermionElimination.Statistics
 import LGTLean.Reduction.FermionElimination.TorusMesons
 import LGTLean.Reduction.FermionElimination.TorusOrder
-import LGTLean.Reduction.FermionElimination.TorusWrappingLeftDown
-import LGTLean.Reduction.FermionElimination.TorusWrappingMesons
 import LGTLean.Reduction.FermionElimination.Vertex
 import LGTLean.Reduction.FermionElimination.Z2Equivalence
 import LGTLean.Reduction.FermionElimination.Z2GaugeRange

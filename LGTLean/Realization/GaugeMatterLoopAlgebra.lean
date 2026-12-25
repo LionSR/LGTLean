@@ -404,9 +404,9 @@ theorem exists_isAverage_prod (hD : Continuous D)
   let q : {i // ¬ p i} → Prop := fun i ↦
     ∃ u, S.IsAnnihilationAt r (v i).2.1 u ∧ ∃ a, (v i).2.2 = u a
   have hq : ∀ i : {i // ¬ q i}, ∃ u, S.IsCreationAt r (v i).2.1 u ∧ ∃ b, (v i).2.2 = u b :=
-    fun i ↦ ((hv i).resolve_left i.1.2).resolve_left i.2
-  choose K hK aL bL hKv using fun i : {i // p i} ↦ i.2
-  choose uA hA aA hAv using fun i : {i // q i} ↦ i.2
+    fun i ↦ ((hv i).resolve_left i.val.property).resolve_left i.property
+  choose K hK aL bL hKv using fun i : {i // p i} ↦ i.property
+  choose uA hA aA hAv using fun i : {i // q i} ↦ i.property
   choose uC hC bC hCv using hq
   let ε : Fin L.length ≃ {i // p i} ⊕ ({i // q i} ⊕ {i // ¬ q i}) :=
     (Equiv.sumCompl p).symm.trans (Equiv.sumCongr (Equiv.refl _) (Equiv.sumCompl q).symm)

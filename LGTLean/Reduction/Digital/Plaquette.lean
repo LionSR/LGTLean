@@ -195,7 +195,7 @@ theorem isStatorEigenpair_pathCtrl {x y : V} (p : Λ.Path x y) (f : G → 𝕜) 
 variable (𝕜) in
 /-- **The magnetic operator of the control**, `Tr(Ũ + Ũ†)` with `Ũ_{mn} = Σ_h D(h)_{mn} |h⟩⟨h|`;
 the Hermitian conjugate is written with `D(h⁻¹)`, which is `D(h)†` for a unitary `D`
-(`LGT.Digital.trace_map_inv_of_mem_unitary`). Source: arXiv:1607.08121, lines 527–531 and 541. -/
+(`Matrix.trace_map_inv`). Source: arXiv:1607.08121, lines 527–531 and 541. -/
 def magneticControl {n : Type*} [Fintype n] [DecidableEq n] (D : G →* Matrix n n 𝕜) :
     Matrix G G 𝕜 :=
   diagonal fun h ↦ (D h).trace + (D h⁻¹).trace
@@ -253,14 +253,6 @@ theorem pathCtrl_squarePlaquette {L : ℕ} [NeZero L] (v : ZMod L × ZMod L) :
   simp only [squarePlaquette, pathCtrl, linkCtrl, conjTranspose_ctrlMul, Matrix.mul_one,
     Matrix.mul_assoc]
   rfl
-
-omit [DecidableEq G] [Fintype G] in
-/-- For a unitary `D(h)`, the trace of `D(h⁻¹)` is the conjugate of the trace of `D(h)`: the
-term `Tr D(h⁻¹)` of `LGT.Digital.magneticControl` is the Hermitian conjugate of `Tr D(h)`. -/
-theorem trace_map_inv_of_mem_unitary {n : Type*} [Fintype n] [DecidableEq n]
-    (D : G →* Matrix n n 𝕜) {h : G} (hD : D h ∈ unitary (Matrix n n 𝕜)) :
-    (D h⁻¹).trace = star (D h).trace := by
-  rw [D.map_inv_eq_star hD, star_eq_conjTranspose, trace_conjTranspose]
 
 end StarRing
 

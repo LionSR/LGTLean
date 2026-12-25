@@ -144,7 +144,7 @@ theorem commute_gaugeUnit_fock_iff
         ((FermionFock.matter (modeRep (suRep (Fin N)) loc)).charge k) : Module.End ℂ _) X) ↔
       X ∈ (specialUnitaryFermionFields (N := N) Λ loc).stringAlgebra := by
   rw [GaugeMatterFields.mem_stringAlgebra_iff _ continuous_subtypeVal
-    (fun g ↦ (mem_specialUnitaryGroup_iff.mp g.2).2) (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩),
+    (fun g ↦ (mem_specialUnitaryGroup_iff.mp g.property).2) (fun U hU ↦ ⟨⟨U, hU⟩, rfl⟩),
     and_iff_right hX]
   refine forall_congr' fun k ↦ ?_
   change _ ↔ conjAlgEquiv ℂ (tensorUnit _ _) X = X

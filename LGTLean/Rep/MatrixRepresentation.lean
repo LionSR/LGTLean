@@ -31,6 +31,8 @@ Fourier transform (`docs/plan.md`, section 5.3).
 * `Matrix.sum_smul_sum_smul` — the same action on families of vectors of any module composes.
 * `MonoidHom.map_inv_eq_star`, `Matrix.map_inv_apply_eq_star` — `D(g⁻¹) = D(g)†` when `D(g)` is
   unitary.
+* `Matrix.trace_map_conj`, `Matrix.trace_map_inv` — the trace is a class function, and
+  `tr D(g⁻¹) = (tr D(g))*` when `D(g)` is unitary.
 -/
 
 /-- `D(g⁻¹) = D(g)*` when `D(g)` is unitary, for a homomorphism of a group into a monoid with
@@ -60,6 +62,16 @@ theorem map_inv_apply_eq_star {G R : Type*} [Group G] [CommRing R] [StarRing R]
     (D : G →* Matrix n n R) {g : G} (h : D g ∈ unitaryGroup n R) (a b : n) :
     D g⁻¹ b a = star (D g a b) := by
   rw [D.map_inv_eq_star h, star_apply]
+
+/-- The trace of a matrix representation is a class function. -/
+theorem trace_map_conj {G : Type*} [Group G] (D : G →* Matrix n n R) (a g : G) :
+    (D (a * g * a⁻¹)).trace = (D g).trace := by
+  rw [map_mul, map_mul, trace_mul_cycle, ← map_mul, inv_mul_cancel, map_one, one_mul]
+
+/-- Where `D(g)` is unitary, `tr D(g⁻¹) = (tr D(g))*`. -/
+theorem trace_map_inv {G R : Type*} [Group G] [CommRing R] [StarRing R] (D : G →* Matrix n n R)
+    {g : G} (hD : D g ∈ unitary (Matrix n n R)) : (D g⁻¹).trace = star (D g).trace := by
+  rw [D.map_inv_eq_star hD, star_eq_conjTranspose, trace_conjTranspose]
 
 /-- Two matrix-weighted sums compose to the sum weighted by the product matrix: acting with `C`
 and then with `B` on a family `F` of vectors is acting with `B C`. -/

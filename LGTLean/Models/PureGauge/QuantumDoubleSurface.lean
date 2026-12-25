@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Models.PureGauge.QuantumDoubleTorus
+import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.GroupTheory.PresentedGroup
 
 /-!
@@ -100,6 +101,15 @@ theorem conjTuple_conjTuple (k k' : G) (x : Fin n → G × G) :
   funext i
   simp only [conjTuple, mul_inv_rev, mul_assoc]
 
+/-- The relator of a conjugated tuple is the conjugated relator. -/
+theorem surfaceRelator_conjTuple (k : G) (x : Fin n → G × G) :
+    surfaceRelator (conjTuple k x) = k * surfaceRelator x * k⁻¹ := by
+  have h : ∀ a b : G, ⁅k * a * k⁻¹, k * b * k⁻¹⁆ = MulAut.conj k ⁅a, b⁆ := fun a b ↦ by
+    rw [map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
+  simp only [surfaceRelator, conjTuple, h]
+  rw [← MulAut.conj_apply k (List.ofFn _).prod, map_list_prod, List.map_ofFn]
+  rfl
+
 variable (G n) in
 /-- Simultaneous conjugation of the `2n`-tuples whose relator is trivial. -/
 def surfaceConjSetoid : Setoid {x : Fin n → G × G // surfaceRelator x = 1} where
@@ -126,6 +136,29 @@ whose cardinality can be computed. -/
 instance [Fintype G] [DecidableEq G] : Fintype (SurfaceRepClass G n) :=
   @Quotient.fintype _ _ (surfaceConjSetoid G n) fun x y ↦
     inferInstanceAs (Decidable (∃ k : G, conjTuple k x.val = y.val))
+
+variable (G n) in
+/-- **Burnside's count of the classes of `2n`-tuples**: `|G|` times the number of classes is the
+number of pairs of an element `k` and a tuple with trivial relator which commutes with `k`. -/
+theorem card_surfaceRepClass_mul_card [Fintype G] [DecidableEq G] :
+    Nat.card (SurfaceRepClass G n) * Fintype.card G =
+      ∑ k : G, Fintype.card {x : Fin n → G × G // surfaceRelator x = 1 ∧ conjTuple k x = x} := by
+  classical
+  let act : MulAction G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    { smul k x := ⟨conjTuple k x.val, by rw [surfaceRelator_conjTuple, x.property, mul_one,
+        mul_inv_cancel]⟩
+      one_smul x := Subtype.ext (conjTuple_one x.val)
+      mul_smul k k' x := Subtype.ext (conjTuple_conjTuple k k' x.val).symm }
+  have e : SurfaceRepClass G n ≃
+      MulAction.orbitRel.Quotient G {x : Fin n → G × G // surfaceRelator x = 1} :=
+    Quotient.congr (Equiv.refl _) fun x y ↦
+      ⟨fun h ↦ let ⟨k, hk⟩ := (surfaceConjSetoid G n).symm h; ⟨k, Subtype.ext hk⟩,
+        fun ⟨k, hk⟩ ↦ (surfaceConjSetoid G n).symm ⟨k, congrArg Subtype.val hk⟩⟩
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card,
+    ← MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group]
+  exact Fintype.sum_congr _ _ fun k ↦ Fintype.card_congr <|
+    (Equiv.subtypeEquivRight fun x ↦ Subtype.ext_iff).trans
+      (Equiv.subtypeSubtypeEquivSubtypeInter _ fun x ↦ conjTuple k x = x)
 
 end Tuples
 

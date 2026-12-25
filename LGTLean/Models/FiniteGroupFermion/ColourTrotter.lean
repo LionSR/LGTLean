@@ -89,7 +89,7 @@ local notation "𝕂" => latticeModel D Λ π elec helec plaq β lamE lamGM m
 local notation "𝔼" => fun e : E ↦
   @insert V (Finset V) (@Finset.instInsert V LinearOrder.toDecidableEq) (Λ.src e) {Λ.dst e}
 
-omit [Fintype P] in
+omit [LinearOrder V] [Fintype P] in
 /-- **The mass terms of the model** are `M (-1)^{π(x)} N_x`, `N_x = Σ_m ψ†_m ψ_m`.
 arXiv:1804.02082, line 1128. -/
 theorem mass_latticeModel (v : V) :

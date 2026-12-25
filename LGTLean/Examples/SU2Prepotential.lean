@@ -107,21 +107,22 @@ theorem inv_sq_mul_inv_sq (m : ℕ) : (sq (m + 1))⁻¹ * (sq (m + 1))⁻¹ = ((
   push_cast
   rfl
 
-theorem fL_mul (X : (Fin 4 → ℕ) → ℂ) :
-    fL * diagEnd X * fL = diagEnd fun n ↦ X n / ((NL n : ℂ) + 1) := by
-  rw [fL, diagEnd_mul, diagEnd_mul]
+private theorem diagEnd_inv_sq_mul (k : (Fin 4 → ℕ) → ℕ) (X : (Fin 4 → ℕ) → ℂ) :
+    diagEnd (fun n ↦ (sq (k n + 1))⁻¹) * diagEnd X * diagEnd (fun n ↦ (sq (k n + 1))⁻¹) =
+      diagEnd fun n ↦ X n / ((k n : ℂ) + 1) := by
+  rw [diagEnd_mul, diagEnd_mul]
   congr 1
   funext n
   simp only [Pi.mul_apply]
   rw [mul_comm, ← mul_assoc, inv_sq_mul_inv_sq, div_eq_mul_inv, mul_comm]
 
+theorem fL_mul (X : (Fin 4 → ℕ) → ℂ) :
+    fL * diagEnd X * fL = diagEnd fun n ↦ X n / ((NL n : ℂ) + 1) :=
+  diagEnd_inv_sq_mul NL X
+
 theorem fR_mul (X : (Fin 4 → ℕ) → ℂ) :
-    fR * diagEnd X * fR = diagEnd fun n ↦ X n / ((NR n : ℂ) + 1) := by
-  rw [fR, diagEnd_mul, diagEnd_mul]
-  congr 1
-  funext n
-  simp only [Pi.mul_apply]
-  rw [mul_comm, ← mul_assoc, inv_sq_mul_inv_sq, div_eq_mul_inv, mul_comm]
+    fR * diagEnd X * fR = diagEnd fun n ↦ X n / ((NR n : ℂ) + 1) :=
+  diagEnd_inv_sq_mul NR X
 
 theorem natCast_add_one_ne_zero (k : ℕ) : (k : ℂ) + 1 ≠ 0 := by
   exact_mod_cast Nat.succ_ne_zero k
