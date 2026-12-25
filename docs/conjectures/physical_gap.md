@@ -13,7 +13,7 @@ physical. `area_law_matter.md`, "The first obstacle", reduces one to the other b
 
   **(M)** `⟨Ω, u_e Ω⟩ ≤ ε` for every site `e`: the mean electric energy of a link is bounded.
 
-  Given (M), the gap on the gauge-invariant states gives exponential tails of the flux, see "The cutoff".
+  Given (M), the gap on the gauge-invariant states gives exponential tails of the flux, see "The cutoff". In the general theorem it is stated for the heights, `⟨f_e⟩ ≤ ε`, with heights that may depend on the site. It is a condition next to the gap and not a part of it.
 - **So, on paper: area law and PEPS from the gap on the gauge-invariant states and (M).** For both the argument is changed in several places, and the changes are not small.
 
 (M) holds in the pure theory (its least energy is that of a gauge-invariant state) and whenever (S) holds for pairs. If all links are equivalent under symmetries of the Hamiltonian, as on a torus, it holds with
@@ -72,6 +72,27 @@ This is the inequality of the surprisal in step 5. If `f_e ≤ m` with probabili
 - The rate `t` is fixed, while the proof uses `‖1_{f_e > M} Ω‖ ≤ e^{-A M}` for any `A`. This is harmless: `⌊f_e / k⌋` is also changed by at most one, grows, and its power bound is as before. So one replaces the height by it, and nothing else changes.
 - The gap alone cannot bound `m`: it says that the flux of a link is concentrated, not where.
 - For the PEPS on the `L × L` square alone, a bound of `m` by a power of `L` would be enough for the number of states, and it holds without (M). But the constants of the area law, which the PEPS theorem uses, need (M).
+
+## Abelian groups: does (M) follow from the gap?
+
+*The idea.* For `U(1)` a term changes the flux `l_e` itself, not only `|l_e|`, by at most one, and `F(l_e) Ω` is gauge invariant. So the gap gives `Δ Var(l_e) ≤ C n τ` and exponential moments of `l_e - m_e`, `m_e` an integer next to the mean. With the height `f_e(l) = |l - m_e|`
+one has `⟨f_e⟩ ≤ ε(Δ, n, τ)`, and `#{f_e ≤ M} = 2 M + 1` whatever `m_e` is. *This part is correct*, and so are the consequences for the cutoff, the number of states, and the entropy of a site, `S(e) ≤ ⟨f_e⟩ + log Σ_l e^{-f_e(l)}`, where the energy does not enter.
+
+*What is missing: the number of the constraints.* The on-site energy enters in one more place. In `exists_positiveConstraints_onsite` a term `K_x` on one site is divided into about `‖K_x‖ / J` copies, each with its own constraint, and the scan and the amplification need at most a power of `log n` constraints at a site
+(`PlanarBounds.countConst`, from `IsPlanarHamiltonian.energy_le`). In the window `|l - m_e| ≤ M` one may subtract `a m_e²`, and what is left is `a (l - m_e)² + 2 a m_e (l - m_e)`. The first part is bounded by `a M²`, but **the slope `2 a m_e` is not bounded** by the gap.
+
+*A partial way out; paper argument.* The slopes `λ_e = 2 a_e m_e` matter only up to the Gauss law.
+
+- For a closed path `C` the Wilson loop `W_C` is unitary and gauge invariant, so `W_C Ω` and `W_C† Ω` have at least the energy `E₀`. The energy changes by `± Σ_C λ_e` up to `C₁ |C|`. So `|Σ_C λ_e| ≤ C₁ |C|` for **every** closed path.
+- Then there is a function `φ` on the vertices with `|λ_e - (dφ)_e| ≤ C₁` for every link (a potential exists, since no closed path has a negative weight for the weights `C₁ ± λ_e`).
+- By the Gauss law `Σ_e (dφ)_e l_e` is a sum `Σ_v φ_v q_v` over the charges of the matter, up to a sign. So on the gauge-invariant states `H` equals a Hamiltonian with bounded slopes on the links and the additional on-site terms `φ_v q_v`.
+
+**Without matter this removes the slopes**, and the pure `U(1)` theory needs no (M). (There (M) is proved already.) **With matter the potentials `φ_v` remain**, and we have no bound of them. Where `φ_v` is large one expects `q_v` to be almost constant, so that the term should do no harm, but this is not worked out.
+So for `U(1)` with matter the hypothesis can be weakened, from a bound of the flux to one of the slopes `λ_e` up to a gradient and of `φ`, but not removed.
+
+*`ℤ_N`.* For fixed `N` the heights are bounded and (M) is empty; the constants depend on `N`.
+
+*Nonabelian groups.* There (M) is not an artefact. The entropy of a set of links contains `⟨log dim⟩` of the representations at the cut. If the mean height of the links at the cut is large, so is this part of the entropy in general.
 
 ## The constraints
 
