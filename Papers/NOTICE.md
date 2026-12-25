@@ -50,7 +50,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2005.12688v1](https://arxiv.org/abs/2005.12688v1) | Suppressing Coherent Gauge Drift in Quantum Simulations | H. Lamm, S. Lawrence, Y. Yamauchi | `suppression.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2006.16248v2](https://arxiv.org/abs/2006.16248v2) | Faster Digital Quantum Simulation by Symmetry Protection | M. C. Tran, Y. Su, D. Carney, J. M. Taylor | `main-arxiv.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2007.00668v2](https://arxiv.org/abs/2007.00668v2) | Gauge-Symmetry Protection Using Single-Body Terms | J. C. Halimeh, H. Lang, J. Mildenberger, Z. Jiang, P. Hauke | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2104.07040v1](https://arxiv.org/abs/2104.07040v1) | Reliability of lattice gauge theories in the thermodynamic limit | M. Van Damme, H. Lang, P. Hauke, J. C. Halimeh | `dynamics.tex` | CC BY 4.0 |
 | [arXiv:2110.06942v2](https://arxiv.org/abs/2110.06942v2) | Provably accurate simulation of gauge theories and bosonic systems | Y. Tong, V. V. Albert, J. R. McClean, J. Preskill, Y. Su | `main_quantum.tex` | CC BY 4.0 |
+| [arXiv:2111.02427v2](https://arxiv.org/abs/2111.02427v2) | Stabilizing Disorder-Free Localization | J. C. Halimeh, H. Zhao, P. Hauke, J. Knolle | `arXiv_version.tex` | CC BY 4.0 |
 | [arXiv:2204.13709v1](https://arxiv.org/abs/2204.13709v1) | Stabilizing Gauge Theories in Quantum Simulators: A Brief Review | J. C. Halimeh, P. Hauke | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:gr-qc/9411007v1](https://arxiv.org/abs/gr-qc/9411007v1) | Spin Network States in Gauge Theory | J. C. Baez | `main.tex` | assumed 1991–2003 |
 | [arXiv:1001.3807v3](https://arxiv.org/abs/1001.3807v3) | PEPS as ground states: degeneracy and topology | Norbert Schuch, Ignacio Cirac, David Perez-Garcia | `paper_v3.tex` | non-exclusive-distrib 1.0 |

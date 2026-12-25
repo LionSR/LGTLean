@@ -32,7 +32,8 @@ With `q_j = [n_j] + [m_{j-1}] + [m_j] - 1` for the occupations `n`, `m ∈ {0, 1
 links, `G_j = (-1)^j q_j`, so that the noncompliant protection is `Σ_j c_j G_j = -Σ_j q_j`: a
 uniform field on all spins. It fixes the total `Σ_j q_j` only.
 
-**Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`.
+**Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`. See
+`docs/paper-gaps/vlhh21_noncompliant_sequence.tex`.
 
 ## Main definitions
 

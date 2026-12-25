@@ -575,3 +575,8 @@ Notes:
   `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
   `t² log r / r`, are false for every odd `r` at short times. The bounds with
   two terms hold.
+- `vlhh21_noncompliant_sequence.tex` (scope restriction, open): the quantum link
+  model of arXiv:2104.07040 is formalized for the link spin `1/2` only. For the
+  sequence `c_j = (-1)^{j+1}`, whose protection time the source leaves open, the
+  gauge symmetry is protected for times of order `V`, uniformly in the volume,
+  and not longer: on six sites a resonance of second order violates it.

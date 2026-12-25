@@ -4,9 +4,57 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.QuantumLink.Defs
+import LGTLean.Net.Leakage.ResonanceOrder
 
 /-!
 # The noncompliant sequence does not protect the gauge symmetry beyond times of order `V`
+
+Van Damme, Lang, Hauke and Halimeh, arXiv:2104.07040v1, protect the gauge symmetry of a quantum link
+model by `V Σ_j c_j G_j`. For compliant sequences `c_j` it is protected for times exponential in
+`V`. For the noncompliant sequence `c_j = (-1)^{j+1}` they find numerically a violation of the order
+`λ² / V²` for all times, state that no proof of a renormalized gauge theory up to exponential times
+exists (`dynamics.tex`, Section `sec:lin`), and write that "gauge breakings to high order could
+become resonant and thus spoil the gauge symmetry at fractionally large times" (Section
+`sec:timescale`).
+
+This file proves that they do, for the Hamiltonian `H₀` and the error `H₁` of the source, with link
+spin `1/2`, on the ring with six sites:
+
+* The protection is a uniform field, `Σ_j c_j G_j = -Σ_j q_j` (`LGT.QuantumLink.protection_eq`), and
+  every error term changes it by `± 2`. There is no resonance of first order.
+* In second order the pair creations on two links with a common site do not commute, and their
+  commutator `σ⁺_j σᶻ_{j+1} σ⁻_{j+2}` moves a particle by two sites without the electric field. It
+  has the strength `λ² / V` and violates Gauss's law at two sites
+  (`LGT.QuantumLink.not_commute_effectiveOrder_one`).
+* This process is resonant: there are a state `ψ` that satisfies Gauss's law and a state `φ` with
+  the charges `q_3 = 1`, `q_5 = -1` that are eigenvectors of `H₀` with one energy, for all values of
+  `J`, `a`, `μ` and `g`. In both, the assisted pair creation and annihilation interfere
+  destructively.
+* Hence the violation starting from `ψ` is at least a constant `c` at the time `s V / λ²`, where `c`
+  and `s` depend on nothing (`LGT.QuantumLink.exists_le_gaugeViolation`), and one of six product
+  states that satisfy Gauss's law has this property too, for each `V` and `t`
+  (`LGT.QuantumLink.exists_config_le_gaugeViolation`). No bound that tends to zero holds up to times
+  `T(V)` with `T(V) / V → ∞` (`LGT.QuantumLink.not_protected`).
+
+The theorem does not contradict the numerics of the source, which starts from one product state,
+without particles and with alternating links. This state is not covered here.
+`LGTLean.Models.QuantumLink.NoncompliantProtection` shows that the power of `V` is optimal.
+
+**Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`. See
+`docs/paper-gaps/vlhh21_noncompliant_sequence.tex`.
+
+## Main definitions
+
+* `LGT.QuantumLink.resonantState` — the initial state.
+* `LGT.QuantumLink.IsGaugeInvariant` — Gauss's law for a state.
+
+## Main results
+
+* `LGT.QuantumLink.hamiltonian_mulVec_physVec`, `LGT.QuantumLink.hamiltonian_mulVec_chargedVec`.
+* `LGT.QuantumLink.star_chargedVec_dotProduct_secondOrder`,
+  `LGT.QuantumLink.not_commute_effectiveOrder_one`.
+* `LGT.QuantumLink.exists_le_gaugeViolation`, `LGT.QuantumLink.exists_config_le_gaugeViolation`,
+  `LGT.QuantumLink.not_protected`.
 -/
 
 open Finset ManyBody Matrix NormedSpace LGT.PeriodicAverage WithLp
@@ -123,8 +171,8 @@ private theorem hamiltonian_mulVec {κ : Type*} [Fintype κ] {s : κ → ℤ} {f
         ((3 / 4 * (g ^ 2 * a) : ℝ) : ℂ) • (1 : Matrix (Config 6) (Config 6) ℂ) := by
     have e6 : ∑ j : Fin 6, ((g ^ 2 * a / 2 : ℝ) : ℂ) • linkZ j ^ 2 =
         ((3 / 4 * (g ^ 2 * a) : ℝ) : ℂ) • (1 : Matrix (Config 6) (Config 6) ℂ) := by
-      rw [sum_congr rfl fun j _ ↦ by rw [linkZ_sq j, smul_smul], sum_const, card_univ, Fintype.card_fin,
-        ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
+      rw [sum_congr rfl fun j _ ↦ by rw [linkZ_sq j, smul_smul], sum_const, card_univ,
+        Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
       exact congrArg (· • (1 : Matrix (Config 6) (Config 6) ℂ)) (by push_cast; ring)
     simp only [hamiltonian, hamiltonianTerm]
     rw [sum_add_distrib, sum_add_distrib, ← smul_sum, ← smul_sum, sum_add_distrib, e6]
@@ -268,6 +316,53 @@ private theorem norm_physVec_sq : ‖toLp 2 physVec‖ ^ 2 = 6 := by
     decide +kernel
   rw [h]
   norm_num
+
+/-- **The first resonant order is the second order of perturbation theory.** The effective generator
+of the order `V⁰` is `H₀`, and that of the order `V⁻¹` does not commute with the generator `G_3` of
+Gauss's law. -/
+theorem not_commute_effectiveOrder_one {J a μ g lam : ℝ} (hlam : lam ≠ 0) :
+    effectiveOrder (fun b ↦ -(totalCharge b : ℝ))
+        (hamiltonian 6 J a μ g + (lam : ℂ) • errorTerm 6) 0 = hamiltonian 6 J a μ g ∧
+      ¬Commute (effectiveOrder (fun b ↦ -(totalCharge b : ℝ))
+        (hamiltonian 6 J a μ g + (lam : ℂ) • errorTerm 6) 1) (gaussOp (3 : Fin 6)) := by
+  set n : Config 6 → ℝ := fun b ↦ -(totalCharge b : ℝ) with hn
+  set H₀ := hamiltonian 6 J a μ g
+  have hcomm : Commute (diagonalReal n) H₀ := by
+    have h := commute_protection_hamiltonian (L := 6) J a μ g
+    rwa [protection_eq] at h
+  have h0 : levelPrimitive n H₀ = 0 := by
+    ext x y
+    rw [levelPrimitive, of_apply]
+    by_cases hxy : n x = n y
+    · simp [hxy]
+    · rw [commute_diagonalReal_iff.mp hcomm x y hxy, zero_div]
+      rfl
+  refine ⟨?_, fun hc ↦ ?_⟩
+  · rw [effectiveOrder_zero, levelPart_add, levelPart_smul, levelPart_errorTerm, smul_zero,
+      add_zero, levelPart_of_commute hcomm]
+  have hD : effectiveOrder n (H₀ + (lam : ℂ) • errorTerm 6) 1 =
+      ((lam ^ 2 : ℝ) : ℂ) • levelPart n secondOrder := by
+    rw [effectiveOrder_one, levelPrimitive_add, h0, zero_add, levelPrimitive_smul, add_mul,
+      levelPart_add, mul_smul_comm, levelPart_smul, levelPart_mul_left hcomm,
+      levelPart_levelPrimitive, mul_zero, smul_zero, zero_add, smul_mul_smul_comm, levelPart_smul,
+      secondOrder]
+    push_cast
+    rw [pow_two]
+  -- the matrix element between the two gauge sectors
+  have h1 : star chargedVec ⬝ᵥ levelPart n secondOrder *ᵥ physVec = 1 := by
+    have h2 := star_dotProduct_commutator_mulVec (isHermitian_diagonalReal n)
+      (protection_mulVec (s := physSign) fun k ↦ sum_eq_zero fun j _ ↦ charge_physConfig k j)
+      (protection_mulVec (s := chargedSign) totalCharge_chargedConfig)
+      (levelPrimitive n secondOrder)
+    rw [diagonalReal_mul_levelPrimitive, sub_mulVec, dotProduct_sub, sub_eq_zero] at h2
+    exact h2.trans star_chargedVec_dotProduct_secondOrder
+  have h2 : star chargedVec ⬝ᵥ (gaussOp (3 : Fin 6) *
+      effectiveOrder n (H₀ + (lam : ℂ) • errorTerm 6) 1) *ᵥ physVec = 0 := by
+    rw [← hc.eq, ← mulVec_mulVec, gaussOp_mulVec_physVec, mulVec_zero, dotProduct_zero]
+  rw [← mulVec_mulVec, star_dotProduct_mulVec_of_isHermitian (isHermitian_gaussOp 3),
+    gaussOp_mulVec_chargedVec, star_smul, smul_dotProduct, hD, smul_mulVec, dotProduct_smul, h1]
+    at h2
+  simp [hlam] at h2
 
 /-- **The transition into the other gauge sector.** There is an absolute constant `s > 0` such that
 for all parameters with `λ ≠ 0`, for all large `V` and all times between `s V / (2 λ²)` and

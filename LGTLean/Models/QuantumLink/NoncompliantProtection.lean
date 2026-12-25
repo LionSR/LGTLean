@@ -28,7 +28,8 @@ sites there is a gauge-invariant state with a violation bounded below at a time 
 lifetime of the gauge symmetry under the noncompliant sequence, in the worst case over the
 gauge-invariant initial states and the volume, is therefore of order `V`.
 
-**Scope restriction (link spin 1/2):** as in `LGTLean.Models.QuantumLink.Defs`.
+**Scope restriction (link spin 1/2):** the source has an arbitrary link spin `S`. See
+`docs/paper-gaps/vlhh21_noncompliant_sequence.tex`.
 
 ## Main definitions
 
@@ -127,7 +128,8 @@ private theorem moveMatrix_mul_conjTranspose {C : Type*} [Fintype C] [DecidableE
     · simp [(h b c).mpr hg, hab, Ne.symm hab]
 
 theorem matterZ_eq (j : Fin L) :
-    matterZ j = matterMove j true * matterMove j false - matterMove j false * matterMove j true := by
+    matterZ j = matterMove j true * matterMove j false -
+      matterMove j false * matterMove j true := by
   have h1 : ∀ a b, setMatter j true b = some a ↔ setMatter j false a = some b :=
     setMatter_eq_some_iff j true
   rw [matterMove, matterMove, moveMatrix_mul_conjTranspose h1,
@@ -155,7 +157,8 @@ variable {Z : Finset (Fin L ⊕ Fin L)}
 theorem matterMove_mem {j : Fin L} (h : .inl j ∈ Z) (v : Bool) :
     matterMove j v ∈ (spinNet L).region Z := spinMove_mem h v
 
-theorem linkMove_mem {j : Fin L} (h : .inr j ∈ Z) (v : Bool) : linkMove j v ∈ (spinNet L).region Z :=
+theorem linkMove_mem {j : Fin L} (h : .inr j ∈ Z) (v : Bool) :
+    linkMove j v ∈ (spinNet L).region Z :=
   spinMove_mem h v
 
 theorem matterZ_mem {j : Fin L} (h : .inl j ∈ Z) : matterZ j ∈ (spinNet L).region Z := by
@@ -270,7 +273,8 @@ theorem hamiltonianTerm_mem (J a μ g : ℝ) (j : Fin L) :
     matterMove_mem (by simp [termSupport])
   have h2 : ∀ v, matterMove (j + 1) v ∈ (spinNet L).region (termSupport j) :=
     matterMove_mem (by simp [termSupport])
-  have h3 : ∀ v, linkMove j v ∈ (spinNet L).region (termSupport j) := linkMove_mem (by simp [termSupport])
+  have h3 : ∀ v, linkMove j v ∈ (spinNet L).region (termSupport j) :=
+    linkMove_mem (by simp [termSupport])
   refine add_mem (add_mem (Subalgebra.smul_mem _ (add_mem ?_ ?_) _) (Subalgebra.smul_mem _ ?_ _))
     (Subalgebra.smul_mem _ (pow_mem ?_ 2) _)
   · exact mul_mem (mul_mem (h1 _) (h3 _)) (h2 _)
@@ -285,7 +289,8 @@ theorem errorLocal_mem (j : Fin L) : errorLocal j ∈ (spinNet L).region (termSu
     matterMove_mem (by simp [termSupport])
   have h2 : ∀ v, matterMove (j + 1) v ∈ (spinNet L).region (termSupport j) :=
     matterMove_mem (by simp [termSupport])
-  have h3 : ∀ v, linkMove j v ∈ (spinNet L).region (termSupport j) := linkMove_mem (by simp [termSupport])
+  have h3 : ∀ v, linkMove j v ∈ (spinNet L).region (termSupport j) :=
+    linkMove_mem (by simp [termSupport])
   exact add_mem (add_mem (mul_mem (h1 _) (h2 _)) (mul_mem (h1 _) (h2 _)))
     (Subalgebra.smul_mem _ (Subalgebra.smul_mem _ (add_mem (h3 _) (h3 _)) _) _)
 
@@ -441,9 +446,9 @@ theorem norm_flow_sub_le_of_gaugeInvariant {J a μ g lam V : ℝ}
 /-- **The noncompliant sequence protects the gauge symmetry for times of order `V`, uniformly in the
 volume.** For all `J`, `a`, `μ`, `g`, `λ` there are constants `C` and `V₀` such that for every
 number `L` of sites, every `V ≥ V₀` and all times `t`, under
-`H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j`: every generator `G_k` changes by at most `C (1 + |t|) / V` in
-the operator norm, and the gauge violation of every normalized state that satisfies Gauss's law is
-at most `C (1 + |t|) / V`.
+`H = H₀ + λ H₁ + V Σ_j (-1)^{j+1} G_j`: every generator `G_k` changes by at most `C (1 + |t|) / V`
+in the operator norm, and the gauge violation of every normalized state that satisfies Gauss's law
+is at most `C (1 + |t|) / V`.
 
 For the same model arXiv:2104.07040v1 has the timescale `V / (V₀ L)²` for the adjusted gauge theory
 (Section `sec:lin`), which depends on the volume. By `LGT.QuantumLink.exists_le_gaugeViolation` the

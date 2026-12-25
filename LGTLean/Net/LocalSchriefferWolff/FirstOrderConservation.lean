@@ -35,13 +35,13 @@ namespace ManyBody
 open Potential
 
 variable {V : Type*} {A : Type*} [CStarAlgebra A] {𝔄 : LocalNet ℂ V A} {N : A}
-  [Fintype V] [DecidableEq V] {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A}
+  [Finite V] [DecidableEq V] {ι : Type*} [Fintype ι] {T : ι → Finset V} {h : ι → A}
   {κ₀ κ' lam J : ℝ}
 
-/-- **Conservation for times of order `λ`.** Let `N` be self-adjoint with `exp (2 π i N) = 1`, acting
-on every region through an element of the region, and let the terms `h_i`, localized in nonempty
-`T_i` and with a self-adjoint potential, satisfy `Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every
-site. If `K ∈ 𝔄(S)` commutes with `N` and with the average of every `h_i` over the period of `N`,
+/-- **Conservation for times of order `λ`.** Let `N` be self-adjoint with `exp (2 π i N) = 1`,
+acting on every region through an element of the region, and let the terms `h_i`, localized in
+nonempty `T_i` and with a self-adjoint potential, satisfy
+`Σ_{i : x ∈ T_i} e^{κ₀ |T_i|} ‖h_i‖ ≤ J` at every site. If `K ∈ 𝔄(S)` commutes with `N` and with the average of every `h_i` over the period of `N`,
 then for `λ ≥ λ₁ = 60 π e^{-κ'} J / (κ₀ - κ')` and all `t`
 `‖τ_t(K) - K‖ ≤ (λ₁ / λ) ‖K‖ (2 e^{(κ₀ - κ') |S|} + 6 |t| |S| J)`
 under `λ N + Σ_i h_i`. -/
@@ -55,6 +55,7 @@ theorem norm_flow_sub_le_of_commute_average (hN : IsSelfAdjoint N)
     ‖flow (lam • N + ∑ i, h i) t K - K‖ ≤
       energyScale J κ₀ κ' / lam * ‖K‖ *
         (2 * Real.exp ((κ₀ - κ') * #S) + 6 * |t| * #S * J) := by
+  let _ := Fintype.ofFinite V
   have he : 0 < energyScale J κ₀ κ' := by
     have h1 := sub_pos.mpr hκ
     rw [energyScale]
