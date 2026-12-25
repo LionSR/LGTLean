@@ -387,7 +387,7 @@ private theorem mul_le_penalized_of_vertexProj_eq_zero (ha : ∀ e, 0 < a e) {r 
     {d : ℕ} (hr : 32 * Δ ≤ r) (hr0 : 0 ≤ r) (hΔ : 0 ≤ Δ) (hK0 : 0 < K)
     (hK : ((K : ℂ) • (1 : Matrix n n ℂ) - ∑ c, (T c).val * (T c).val).PosSemidef)
     (hQ : ∀ q, Q ≤ q → 0 ≤ q → 1 ≤ 2 * √(K * q) / (1 + 2 * Fintype.card n * K) - K * d - w * Δ)
-    (hE₀ : E₀ = leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq))
+    (hE₀ : E₀ ≤ leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq))
     (hE : ∀ x, E₀ * (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) x x).re ≤
       (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) x
         (couplingHamiltonian Λ (noMatter V D) T a β plaq x)).re)
@@ -443,7 +443,8 @@ private theorem mul_le_penalized_of_vertexProj_eq_zero (ha : ∀ e, 0 < a e) {r 
     linarith
   · -- a large charge: the electric energy
     have h1 := charge_cost (noMatterBasis V) μ hD hU (noMatter V D) β plaq hT hTh ha hK0 hK v hq0 hz
-    rw [hlat, hlat, ← hE₀] at h1
+    rw [hlat, hlat] at h1
+    have h0 := mul_le_mul_of_nonneg_right hE₀ hN.le
     have h2 := hQ q hqQ hq0
     have h3 : (Λ.linkDegree Finset.univ v : ℝ) ≤ d := by exact_mod_cast hd
     have hw0 : 0 ≤ endWeight Λ a v := add_nonneg
@@ -454,7 +455,8 @@ private theorem mul_le_penalized_of_vertexProj_eq_zero (ha : ∀ e, 0 < a e) {r 
       have h5 := mul_le_mul_of_nonneg_left h3 hK0.le
       have h6 := mul_le_mul_of_nonneg_right hw hΔ
       linarith
-    have h5 := (mul_le_mul_of_nonneg_right h4 hN.le).trans h1
+    have h5 := (mul_le_mul_of_nonneg_right h4 hN.le).trans (h1.trans
+      (mul_le_mul_of_nonneg_left (sub_le_sub_left h0 _) hw0))
     have h6 : 0 ≤ r * ∑ v, (basisInner B z (vertexPenalty D Λ s v z)).re :=
       mul_nonneg hr0 (Finset.sum_nonneg fun v _ ↦ hpen0 v z)
     have h7 : Δ * (basisInner B z z).re ≤
@@ -468,7 +470,7 @@ private theorem mul_le_penalized_of_vertexProj_eq_zero (ha : ∀ e, 0 < a e) {r 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] in
 /-- There is a gauge-invariant state, the state without flux. -/
-private theorem minMaxBoundsOn_physical_nonempty {κ : Type*} (b : Module.Basis κ ℂ (Space D))
+theorem minMaxBoundsOn_physical_nonempty {κ : Type*} (b : Module.Basis κ ℂ (Space D))
     (H : Module.End ℂ ((⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) :
     (minMaxBoundsOn (productBasis (noMatterBasis V) fun _ : E ↦ b) H
       (system Λ (noMatter V D)).physical 0).Nonempty := by
@@ -481,6 +483,70 @@ private theorem minMaxBoundsOn_physical_nonempty {κ : Type*} (b : Module.Basis 
 
 end Bounds
 
+/-- **The penalty separates the gauge-invariant states**, for every compact gauge group and without
+a cutoff. For all `d`, `w` and `Δ ≥ 0` there is a finite set `s ⊆ G` such that on every finite
+lattice with at most `d` link ends at a vertex and sums of `1/a_e` over them of at most `w`, for all
+magnetic coefficients, every lower bound `E₀` of the least energy, and `λ ≥ 32 Δ`, the
+orthogonal projection `R` onto the gauge-invariant states commutes with the Hamiltonian with the
+penalty, and the energies on its kernel are at least `E₀ + Δ`. Every linear functional that is
+invariant under the gauge transformations has the same value at `y` and at `R y`. -/
+theorem exists_finset_penalized_projection.{uV, uE, uP} {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') (d : ℕ) (w : ℝ) {Δ : ℝ}
+    (hΔ : 0 ≤ Δ) :
+    ∃ s : Finset G, ∀ {V : Type uV} {E : Type uE} [Fintype V] [DecidableEq V] [Fintype E]
+      [DecidableEq E] (Λ : Lattice V E) {a : E → ℝ}, (∀ e, 0 < a e) →
+      (∀ v, Λ.linkDegree Finset.univ v ≤ d) → (∀ v, endWeight Λ a v ≤ w) →
+      ∀ {P : Type uP} [Fintype P] (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x) {r : ℝ},
+      32 * Δ ≤ r → ∀ {E₀ : ℝ},
+      E₀ ≤ leastEnergy (noMatterBasis V) μ (couplingHamiltonian Λ (noMatter V D) T a β plaq) →
+      ∃ R : Module.End ℂ ((⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
+        IsAdjoint (productBasis (noMatterBasis V) fun _ : E ↦ b) R R ∧ R * R = R ∧
+        Commute R (penalizedHamiltonian Λ T a β plaq s r) ∧
+        (∀ y, R y = y ↔ y ∈ (system Λ (noMatter V D)).physical) ∧
+        (∀ φ : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D) →ₗ[ℂ] ℂ,
+          (∀ v g y, φ (vertexGauge D Λ v g y) = φ y) → ∀ y, φ (R y) = φ y) ∧
+        ∀ y, R y = 0 →
+          (E₀ + Δ) * (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) y y).re ≤
+            (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) y
+              (penalizedHamiltonian Λ T a β plaq s r y)).re := by
+  obtain ⟨K, hK0, hK⟩ := exists_posSemidef_sub_sum hTh
+  obtain ⟨Q, hQ⟩ := exists_charge_threshold hK0 (Fintype.card n) d w Δ (Nat.cast_nonneg _)
+  obtain ⟨s, hs⟩ := exists_finset_vertexGauge.{_, _, uV, uE} μ hD hU hT hTh Q
+  refine ⟨s, ?_⟩
+  intro V E _ _ _ _ Λ a ha hd hw P _ β plaq r hr E₀ hE₀
+  have hE := mul_le_re_basisInner_of_le_leastEnergy (noMatterBasis V) μ hD hU (noMatter V D) β plaq
+    hT ha hb hE₀
+  have hr0 : 0 ≤ r := le_trans (by positivity) hr
+  obtain ⟨R₀, hR₀1, hR₀2, hR₀c, hR₀f, hR₀φ, hR₀b⟩ := exists_projection_of_commuting
+    (fun v ↦ isAdjoint_vertexProj Λ v μ hD hU hb) (fun v ↦ vertexProj_mul_self Λ v μ hD)
+    (fun v w ↦ commute_vertexProj Λ w μ hD fun g ↦ (commute_vertexGauge_proj μ Λ hD w v g).symm)
+    (commute_proj_penalized μ hT Λ β plaq s r hD)
+    (fun v y hy ↦ mul_le_penalized_of_vertexProj_eq_zero μ hD hU hT hTh Λ β plaq s hb ha hr hr0 hΔ
+      hK0 hK hQ hE₀ hE v (hd v) (hw v) (hs Λ v) hy) Finset.univ
+  refine ⟨R₀, hR₀1, hR₀2, hR₀c _ fun v _ ↦ commute_proj_penalized μ hT Λ β plaq s r hD v,
+    fun y ↦ ?_, fun φ hφ ↦ hR₀φ φ fun v _ y ↦ ?_, hR₀b⟩
+  · rw [hR₀f, mem_physical_iff_vertexGauge]
+    simp only [Finset.mem_univ, true_imp_iff]
+    exact forall_congr' fun v ↦ vertexProj_eq_self_iff Λ v μ hD
+  · rw [vertexProj, HasContinuousOrbits.dual_average]
+    simp [hφ]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] in
+/-- The penalty vanishes on the gauge-invariant states. -/
+theorem penalizedHamiltonian_apply_of_mem {ι P : Type*} [Fintype ι] [Fintype P]
+    {T : ι → lieAlgebra D} (Λ : Lattice V E) {a : E → ℝ} (β : P → ℂ)
+    (plaq : P → Σ x : V, Λ.Path x x) (s : Finset G) (r : ℝ)
+    {y : (⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hy : y ∈ (system Λ (noMatter V D)).physical) :
+    penalizedHamiltonian Λ T a β plaq s r y =
+      couplingHamiltonian Λ (noMatter V D) T a β plaq y := by
+  rw [penalizedHamiltonian, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
+    Finset.sum_eq_zero fun v _ ↦ vertexPenalty_apply_eq_zero Λ s
+      ((mem_physical_iff_vertexGauge Λ y).1 hy v), smul_zero, add_zero]
+
 /-- **The ground state energy and the gap with the penalty for static charges**, for every compact
 gauge group and without a cutoff. For all numbers `d`, `w`, `Δ` there is a finite set `s ⊆ G` such
 that on every finite lattice with at most `d` link ends at a vertex and with sums of `1/a_e` over
@@ -492,13 +558,13 @@ gauge-invariant states is at least `E₀ + Δ`, with the first one `E₀`, then 
 * the second one is at least `E₀ + Δ`.
 
 The gap on the gauge-invariant states is a hypothesis. -/
-theorem exists_finset_penalized_gap.{uV, uE} {ι P : Type*} [Fintype ι] [DecidableEq ι] [Fintype P]
+theorem exists_finset_penalized_gap.{uV, uE, uP} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra D} (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian)
     (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ) (d : ℕ) (w : ℝ) {Δ : ℝ} (hΔ : 0 ≤ Δ) :
     ∃ s : Finset G, ∀ {V : Type uV} {E : Type uE} [Fintype V] [DecidableEq V] [Fintype E]
       [DecidableEq E] (Λ : Lattice V E) {a : E → ℝ}, (∀ e, 0 < a e) →
       (∀ v, Λ.linkDegree Finset.univ v ≤ d) → (∀ v, endWeight Λ a v ≤ w) →
-      ∀ (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x) {r : ℝ}, 32 * Δ ≤ r →
+      ∀ {P : Type uP} [Fintype P] (β : P → ℂ) (plaq : P → Σ x : V, Λ.Path x x) {r : ℝ}, 32 * Δ ≤ r →
       let H := couplingHamiltonian Λ (noMatter V D) T a β plaq
       let H' := penalizedHamiltonian Λ T a β plaq s r
       let E₀ := minMaxValue (noMatterBasis V) μ H (system Λ (noMatter V D)).physical 0
@@ -506,16 +572,13 @@ theorem exists_finset_penalized_gap.{uV, uE} {ι P : Type*} [Fintype ι] [Decida
         E₀ + Δ ≤ e) →
       minMaxValue (noMatterBasis V) μ H' ⊤ 0 = E₀ ∧
         ∀ e ∈ rayleighBounds (noMatterBasis V) μ H' ⊤ 1, E₀ + Δ ≤ e := by
-  obtain ⟨K, hK0, hK⟩ := exists_posSemidef_sub_sum hTh
-  obtain ⟨Q, hQ⟩ := exists_charge_threshold hK0 (Fintype.card n) d w Δ (Nat.cast_nonneg _)
-  obtain ⟨s, hs⟩ := exists_finset_vertexGauge.{_, _, uV, uE} μ hD hU hT hTh Q
+  obtain ⟨κ, b, -, hb, -⟩ := exists_haar_eigenbasis μ hD hU hTh
+  obtain ⟨s, hs⟩ := exists_finset_penalized_projection.{_, _, uV, uE, uP} μ hD hU hT hTh hb d w hΔ
   refine ⟨s, ?_⟩
-  intro V E _ _ _ _ Λ a ha hd hw β plaq r hr H H' E₀ hgap
+  intro V E _ _ _ _ Λ a ha hd hw P _ β plaq r hr H H' E₀ hgap
   have hE₀ : E₀ = leastEnergy (noMatterBasis V) μ H :=
     minMaxValue_physical_zero_eq_leastEnergy μ hD hU hT ha β plaq
-  obtain ⟨κ, b, hb, hE⟩ := exists_basis_leastEnergy_le (noMatterBasis V) μ hD hU (noMatter V D) a β
-    plaq hT ha
-  rw [← hE₀] at hE
+  obtain ⟨R₀, hR₀1, hR₀2, hR₀c, hphys, -, hR₀b⟩ := hs Λ ha hd hw β plaq hr hE₀.le
   have hr0 : 0 ≤ r := le_trans (by positivity) hr
   have hray : ∀ (A : Module.End ℂ ((⨂[ℂ] _ : V, ℂ) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) L k,
       rayleighBounds (noMatterBasis V) μ A L k =
@@ -525,22 +588,15 @@ theorem exists_finset_penalized_gap.{uV, uE} {ι P : Type*} [Fintype ι] [Decida
       minMaxValue (noMatterBasis V) μ A L k =
         minMaxValueOn (productBasis (noMatterBasis V) fun _ : E ↦ b) A L k := fun A L k ↦
     congrArg sInf (hray A L k)
-  -- the projection onto the gauge-invariant states
-  obtain ⟨R₀, hR₀1, hR₀2, hR₀c, hR₀f, hR₀b⟩ := exists_projection_of_commuting
-    (fun v ↦ isAdjoint_vertexProj Λ v μ hD hU hb) (fun v ↦ vertexProj_mul_self Λ v μ hD)
-    (fun v w ↦ commute_vertexProj Λ w μ hD fun g ↦ (commute_vertexGauge_proj μ Λ hD w v g).symm)
-    (commute_proj_penalized μ hT Λ β plaq s r hD)
-    (fun v y hy ↦ mul_le_penalized_of_vertexProj_eq_zero μ hD hU hT hTh Λ β plaq s hb ha hr hr0 hΔ
-      hK0 hK hQ hE₀ hE v (hd v) (hw v) (hs Λ v) hy) Finset.univ
-  have hphys : ∀ y, R₀ y = y ↔ y ∈ (system Λ (noMatter V D)).physical := fun y ↦ by
-    rw [hR₀f, mem_physical_iff_vertexGauge]
-    simp only [Finset.mem_univ, true_imp_iff]
-    exact forall_congr' fun v ↦ vertexProj_eq_self_iff Λ v μ hD
-  have hagree : ∀ y ∈ (system Λ (noMatter V D)).physical, H' y = H y := fun y hy ↦ by
-    change (H + (r : ℂ) • ∑ v, vertexPenalty D Λ s v) y = _
-    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sum_apply,
-      Finset.sum_eq_zero fun v _ ↦ vertexPenalty_apply_eq_zero Λ s
-        ((mem_physical_iff_vertexGauge Λ y).1 hy v), smul_zero, add_zero]
+  have hE : ∀ x, E₀ * (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) x x).re ≤
+      (basisInner (productBasis (noMatterBasis V) fun _ : E ↦ b) x (H x)).re := fun x ↦ by
+    have h1 := bddBelow_rayleighBounds_of_nonneg (bM := noMatterBasis V) (μ := μ)
+      (matter := noMatter V D) (β := β) (plaq := plaq) hD hU hT (fun e ↦ (ha e).le) ⊤ 0
+    rw [hray] at h1
+    rw [hE₀, leastEnergy, hval, re_basisInner_self]
+    exact minMaxValueOn_top_mul_le h1 x
+  have hagree : ∀ y ∈ (system Λ (noMatter V D)).physical, H' y = H y := fun y hy ↦
+    penalizedHamiltonian_apply_of_mem Λ β plaq s r hy
   refine ⟨?_, fun e he ↦ ?_⟩
   · have hne : (minMaxBoundsOn (productBasis (noMatterBasis V) fun _ : E ↦ b) H
         (system Λ (noMatter V D)).physical 0).Nonempty :=
@@ -554,7 +610,7 @@ theorem exists_finset_penalized_gap.{uV, uE} {ι P : Type*} [Fintype ι] [Decida
       re_basisInner_vertexPenalty_nonneg μ hD hU hb Λ s v y)))
   · rw [hray] at he
     exact le_of_mem_minMaxBoundsOn_one hR₀1 hR₀2 hphys
-      (hR₀c H' fun v _ ↦ commute_proj_penalized μ hT Λ β plaq s r hD v) hagree hR₀b
+      hR₀c hagree hR₀b
       (fun e he ↦ hgap e (by rwa [hray])) he
 
 end YangMills

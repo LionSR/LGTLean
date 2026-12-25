@@ -458,6 +458,20 @@ theorem exists_basis_leastEnergy_le (hT : IsColourBasis T) (ha : ∀ e, 0 < a e)
   rw [leastEnergy, minMaxValue, rayleighBounds_eq bM μ hD hU hb, re_basisInner_self]
   exact minMaxValueOn_top_mul_le h1 x
 
+/-- Every number below the least energy is a lower bound of the energies, in the product basis of
+any orthonormal basis of the functions of a link. -/
+theorem mul_le_re_basisInner_of_le_leastEnergy (hT : IsColourBasis T) (ha : ∀ e, 0 < a e)
+    {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') {r : ℝ} (hr : r ≤ E₀)
+    (x : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    r * (basisInner (productBasis bM fun _ : E ↦ b) x x).re ≤
+      (basisInner (productBasis bM fun _ : E ↦ b) x (𝓗 x)).re := by
+  obtain ⟨κ', b', hb', hE'⟩ := exists_basis_leastEnergy_le bM μ hD hU matter a β plaq hT ha
+  have h1 := hE' x
+  rw [← latticeInner_eq_basisInner bM μ hD hU hb', ← latticeInner_eq_basisInner bM μ hD hU hb',
+    latticeInner_eq_basisInner bM μ hD hU hb, latticeInner_eq_basisInner bM μ hD hU hb] at h1
+  exact (mul_le_mul_of_nonneg_right hr (re_basisInner_self_nonneg x)).trans h1
+
 include hD hU in
 /-- **The energy of a large charge, for every compact gauge group.** Let `y` be a state on which the
 divergence of the electric field at `v` has the size `Σ_c 𝒢_v(T_c)² = q`. Then

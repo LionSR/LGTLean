@@ -630,6 +630,7 @@ import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
@@ -1514,6 +1515,7 @@ import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CompactGroupCutoff
+import LGTLean.States.PEPS.CompactGroupCutoffGap
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.Fermionic.BondProjector
 import LGTLean.States.PEPS.Fermionic.Defs
