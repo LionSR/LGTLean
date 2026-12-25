@@ -126,7 +126,8 @@ private theorem hamiltonian_mulVec {κ : Type*} [Fintype κ] {s : κ → ℤ} {f
       rw [sum_congr rfl fun j _ ↦ by rw [linkZ_sq j, smul_smul], sum_const, card_univ, Fintype.card_fin,
         ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
       exact congrArg (· • (1 : Matrix (Config 6) (Config 6) ℂ)) (by push_cast; ring)
-    rw [hamiltonian, sum_add_distrib, sum_add_distrib, ← smul_sum, ← smul_sum, sum_add_distrib, e6]
+    simp only [hamiltonian, hamiltonianTerm]
+    rw [sum_add_distrib, sum_add_distrib, ← smul_sum, ← smul_sum, sum_add_distrib, e6]
   rw [e5, add_mulVec, add_mulVec, smul_mulVec, smul_mulVec, smul_mulVec, add_mulVec, e1, e2, e3,
     one_mulVec, smul_smul, add_zero, smul_zero, zero_add, ← add_smul, resonantEnergy]
   congr 1
@@ -172,13 +173,15 @@ private theorem star_sum_mulVec_dotProduct (f g : Fin 6 → Config 6 → Option 
 
 private theorem errorRaise_split : errorRaise 6 = ∑ j : Fin 6, moveMatrix (pairMove j true) +
     ((1 / spinNorm : ℝ) : ℂ) • ∑ j : Fin 6, moveMatrix (setLink j true) := by
-  rw [errorRaise, sum_add_distrib, ← smul_sum]
+  simp only [errorRaise, raiseLocal]
+  rw [sum_add_distrib, ← smul_sum]
   simp only [matterMove_mul_matterMove, linkMove]
 
 private theorem errorLower_split :
     (errorRaise 6)ᴴ = ∑ j : Fin 6, moveMatrix (pairMove j false) +
       ((1 / spinNorm : ℝ) : ℂ) • ∑ j : Fin 6, moveMatrix (setLink j false) := by
-  rw [conjTranspose_errorRaise, sum_add_distrib, ← smul_sum]
+  simp only [conjTranspose_errorRaise, conjTranspose_raiseLocal]
+  rw [sum_add_distrib, ← smul_sum]
   simp only [matterMove_mul_matterMove, linkMove]
 
 private theorem pathCount_pair_pair : ∀ v v' : Bool,

@@ -243,6 +243,13 @@ theorem levelPart_add (n : ι → ℝ) (M M' : Matrix ι ι ℂ) :
   split_ifs <;> simp
 
 omit [Fintype ι] [DecidableEq ι] in
+theorem levelPart_sum {κ : Type*} (n : ι → ℝ) (s : Finset κ) (M : κ → Matrix ι ι ℂ) :
+    levelPart n (∑ k ∈ s, M k) = ∑ k ∈ s, levelPart n (M k) := by
+  ext a b
+  simp only [levelPart, of_apply, Matrix.sum_apply]
+  split_ifs <;> simp
+
+omit [Fintype ι] [DecidableEq ι] in
 theorem levelPart_sub (n : ι → ℝ) (M M' : Matrix ι ι ℂ) :
     levelPart n (M - M') = levelPart n M - levelPart n M' := by
   ext a b

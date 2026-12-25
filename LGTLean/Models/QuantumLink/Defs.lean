@@ -279,21 +279,29 @@ def spinNorm : ℝ := √(1 / 2 * (1 / 2 + 1))
 def pairHop (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
   matterMove j false * linkMove j true * matterMove (j + 1) false
 
+/-- The part of `H₀` that belongs to the site `j` and the link from `j` to `j + 1`. -/
+def hamiltonianTerm (J a μ g : ℝ) (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  ((-J / (2 * a * spinNorm) : ℝ) : ℂ) • (pairHop j + (pairHop j)ᴴ) +
+    ((μ / 2 : ℝ) : ℂ) • matterZ j + ((g ^ 2 * a / 2 : ℝ) : ℂ) • linkZ j ^ 2
+
 /-- **The Hamiltonian `H₀`** of the quantum link model with spin `1/2`. Source:
 arXiv:2104.07040v1, `eq:H0`. -/
 def hamiltonian (L : ℕ) [NeZero L] (J a μ g : ℝ) : Matrix (Config L) (Config L) ℂ :=
-  ∑ j : Fin L, (((-J / (2 * a * spinNorm) : ℝ) : ℂ) • (pairHop j + (pairHop j)ᴴ) +
-    ((μ / 2 : ℝ) : ℂ) • matterZ j + ((g ^ 2 * a / 2 : ℝ) : ℂ) • linkZ j ^ 2)
+  ∑ j : Fin L, hamiltonianTerm J a μ g j
 
 /-- **The generator `G_j` of Gauss's law.** Source: arXiv:2104.07040v1, `eq:Gj`. -/
 def gaussOp (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
   ((-1) ^ (j : ℕ) / 2 : ℂ) • ((2 : ℂ) • (linkZ (j - 1) + linkZ j) + matterZ j + 1)
 
+/-- The part of the error `H₁` that belongs to the site `j` and the link from `j` to `j + 1`. -/
+def errorLocal (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  matterMove j false * matterMove (j + 1) false + matterMove j true * matterMove (j + 1) true +
+    ((2 / spinNorm : ℝ) : ℂ) • linkX j
+
 /-- **The gauge-breaking error `H₁`**: unassisted creation and annihilation of pairs and flips of
 the links. Source: arXiv:2104.07040v1, `eq:error`. -/
 def errorTerm (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ :=
-  ∑ j : Fin L, (matterMove j false * matterMove (j + 1) false +
-    matterMove j true * matterMove (j + 1) true + ((2 / spinNorm : ℝ) : ℂ) • linkX j)
+  ∑ j : Fin L, errorLocal j
 
 /-- **The linear protection with the noncompliant sequence**, `Σ_j (-1)^{j+1} G_j`. Source:
 arXiv:2104.07040v1, `eq:LinearProtection` with `c_j = (-1)^{j+1}`. -/
@@ -398,9 +406,9 @@ theorem charge_hopMove {j : Fin L} {a b : Config L} (h : hopMove j b = some a) (
     · have h6 : k - 1 ≠ j := fun e ↦ hk' ((h5 k).mp e)
       simp [Function.update_of_ne hk, Function.update_of_ne hk', Function.update_of_ne h6]
 
-/-- **The gauge invariance of `H₀`**, `[H₀, G_k] = 0`. Source: arXiv:2104.07040v1, after `eq:Gj`. -/
-theorem commute_hamiltonian_gaussOp (J a μ g : ℝ) (k : Fin L) :
-    Commute (hamiltonian L J a μ g) (gaussOp k) := by
+/-- Every term of `H₀` is gauge invariant. -/
+theorem commute_hamiltonianTerm_gaussOp (J a μ g : ℝ) (j k : Fin L) :
+    Commute (hamiltonianTerm J a μ g j) (gaussOp k) := by
   rw [gaussOp_eq_smul]
   refine Commute.smul_right ?_ _
   set D := diagonalReal fun b : Config L ↦ (charge k b : ℝ)
@@ -417,22 +425,30 @@ theorem commute_hamiltonian_gaussOp (J a μ g : ℝ) (k : Fin L) :
   have h3 : ∀ d : Config L → ℂ, Commute (diagonal d) D := fun d ↦ by
     rw [commute_iff_eq]
     simp only [D, diagonalReal, diagonal_mul_diagonal, mul_comm]
-  refine Commute.sum_left _ _ _ fun j _ ↦ ?_
   exact ((((h1 j).add_left (h2 j)).smul_left _).add_left ((h3 _).smul_left _)).add_left
     (((h3 _).pow_left 2).smul_left _)
 
-theorem isHermitian_hamiltonian (J a μ g : ℝ) : (hamiltonian L J a μ g).IsHermitian := by
+/-- **The gauge invariance of `H₀`**, `[H₀, G_k] = 0`. Source: arXiv:2104.07040v1, after `eq:Gj`. -/
+theorem commute_hamiltonian_gaussOp (J a μ g : ℝ) (k : Fin L) :
+    Commute (hamiltonian L J a μ g) (gaussOp k) :=
+  Commute.sum_left _ _ _ fun j _ ↦ commute_hamiltonianTerm_gaussOp J a μ g j k
+
+theorem isHermitian_hamiltonianTerm (J a μ g : ℝ) (j : Fin L) :
+    (hamiltonianTerm J a μ g j).IsHermitian := by
   have h1 : ∀ d : Config L → ℂ, (∀ b, star (d b) = d b) → (diagonal d)ᴴ = diagonal d :=
     fun d h ↦ by
       rw [diagonal_conjTranspose]
       exact congrArg _ (funext h)
   have hz : ∀ j : Fin L, (matterZ j)ᴴ = matterZ j := fun j ↦ h1 _ fun b ↦ by split_ifs <;> simp
   have hl : ∀ j : Fin L, (linkZ j)ᴴ = linkZ j := fun j ↦ h1 _ fun b ↦ by split_ifs <;> simp
-  rw [Matrix.IsHermitian, hamiltonian, conjTranspose_sum]
-  refine sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.IsHermitian, hamiltonianTerm]
   simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_pow, conjTranspose_conjTranspose,
     hz, hl, RCLike.star_def, Complex.conj_ofReal]
   rw [add_comm (pairHop j)ᴴ]
+
+theorem isHermitian_hamiltonian (J a μ g : ℝ) : (hamiltonian L J a μ g).IsHermitian := by
+  rw [Matrix.IsHermitian, hamiltonian, conjTranspose_sum]
+  exact sum_congr rfl fun j _ ↦ isHermitian_hamiltonianTerm J a μ g j
 
 /-! ### The change of the total charge by the error -/
 
@@ -472,10 +488,12 @@ theorem totalCharge_setLink {j : Fin L} {v : Bool} {a b : Config L}
   rw [totalCharge_eq, totalCharge_eq, sum_update_toNat h1]
   ring
 
+/-- The part of an error term that raises the total charge by two. -/
+def raiseLocal (j : Fin L) : Matrix (Config L) (Config L) ℂ :=
+  matterMove j true * matterMove (j + 1) true + ((1 / spinNorm : ℝ) : ℂ) • linkMove j true
+
 /-- The part of the error that raises the total charge by two. -/
-def errorRaise (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ :=
-  ∑ j : Fin L, (matterMove j true * matterMove (j + 1) true +
-    ((1 / spinNorm : ℝ) : ℂ) • linkMove j true)
+def errorRaise (L : ℕ) [NeZero L] : Matrix (Config L) (Config L) ℂ := ∑ j : Fin L, raiseLocal j
 
 omit [NeZero L] in
 theorem commute_matterMove (j k : Fin L) (v : Bool) :
@@ -490,24 +508,30 @@ theorem commute_matterMove (j k : Fin L) (v : Bool) :
       simp [h1, h2, setMatter, Function.update_of_ne h, Function.update_of_ne h.symm,
         Function.update_comm h]
 
-theorem conjTranspose_errorRaise (L : ℕ) [NeZero L] :
-    (errorRaise L)ᴴ = ∑ j : Fin L, (matterMove j false * matterMove (j + 1) false +
-      ((1 / spinNorm : ℝ) : ℂ) • linkMove j false) := by
-  rw [errorRaise, conjTranspose_sum]
-  refine sum_congr rfl fun j _ ↦ ?_
-  rw [conjTranspose_add, conjTranspose_mul, conjTranspose_matterMove, conjTranspose_matterMove,
-    conjTranspose_smul, conjTranspose_linkMove, RCLike.star_def, Complex.conj_ofReal,
-    Bool.not_true, (commute_matterMove (j + 1) j false).eq]
+theorem conjTranspose_raiseLocal (j : Fin L) :
+    (raiseLocal j)ᴴ = matterMove j false * matterMove (j + 1) false +
+      ((1 / spinNorm : ℝ) : ℂ) • linkMove j false := by
+  rw [raiseLocal, conjTranspose_add, conjTranspose_mul, conjTranspose_matterMove,
+    conjTranspose_matterMove, conjTranspose_smul, conjTranspose_linkMove, RCLike.star_def,
+    Complex.conj_ofReal, Bool.not_true, (commute_matterMove (j + 1) j false).eq]
 
-theorem errorTerm_eq (L : ℕ) [NeZero L] : errorTerm L = errorRaise L + (errorRaise L)ᴴ := by
-  rw [errorTerm, conjTranspose_errorRaise, errorRaise, ← sum_add_distrib]
-  refine sum_congr rfl fun j _ ↦ ?_
-  rw [linkX, smul_smul]
+theorem conjTranspose_errorRaise (L : ℕ) [NeZero L] :
+    (errorRaise L)ᴴ = ∑ j : Fin L, (raiseLocal j)ᴴ := by
+  rw [errorRaise, conjTranspose_sum]
+
+theorem errorLocal_eq (j : Fin L) : errorLocal j = raiseLocal j + (raiseLocal j)ᴴ := by
   have h : ((2 / spinNorm : ℝ) : ℂ) * (1 / 2) = ((1 / spinNorm : ℝ) : ℂ) := by
     push_cast
     ring
-  rw [h, smul_add]
+  rw [conjTranspose_raiseLocal, errorLocal, raiseLocal, linkX, smul_smul, h, smul_add]
   abel
+
+theorem errorTerm_eq (L : ℕ) [NeZero L] : errorTerm L = errorRaise L + (errorRaise L)ᴴ := by
+  rw [errorTerm, conjTranspose_errorRaise, errorRaise, ← sum_add_distrib]
+  exact sum_congr rfl fun j _ ↦ errorLocal_eq j
+
+theorem isHermitian_errorLocal (j : Fin L) : (errorLocal j).IsHermitian := by
+  rw [errorLocal_eq, Matrix.IsHermitian, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
 
 theorem isHermitian_errorTerm (L : ℕ) [NeZero L] : (errorTerm L).IsHermitian := by
   rw [errorTerm_eq, Matrix.IsHermitian, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
@@ -531,17 +555,14 @@ theorem conjTranspose_pairHop (j : Fin L) : (pairHop j)ᴴ = moveMatrix (hopBack
     linkMove, matterMove, moveMatrix_mul, moveMatrix_mul]
   rfl
 
-/-- `[Σ_j c_j G_j, H₁⁺] = -2 H₁⁺`: the noncompliant protection gives every error term the energy
-`2 V` or `-2 V`. -/
-theorem diagonalReal_mul_errorRaise_sub (L : ℕ) [NeZero L] :
-    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * errorRaise L -
-      errorRaise L * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
-        (-2 : ℂ) • errorRaise L := by
-  rw [errorRaise, mul_sum, sum_mul, ← sum_sub_distrib, smul_sum]
-  refine sum_congr rfl fun j _ ↦ ?_
-  have h1 := diagonalReal_mul_moveMatrix_sub (f := fun b : Config L ↦
-    (setMatter (j + 1) true b).bind (setMatter j true)) (n := fun b ↦ -(totalCharge b : ℝ))
-    (r := -2) fun a b h ↦ by
+/-- **The noncompliant protection gives every error term the energy `2 V` or `-2 V`**:
+`[Σ_j c_j G_j, h⁺] = -2 h⁺`. -/
+theorem diagonalReal_mul_raiseLocal_sub (j : Fin L) :
+    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * raiseLocal j -
+      raiseLocal j * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
+        ((-2 : ℝ) : ℂ) • raiseLocal j := by
+  have h1 := diagonalReal_mul_moveMatrix_sub (f := pairMove j true)
+    (n := fun b ↦ -(totalCharge b : ℝ)) (r := -2) fun a b h ↦ by
       obtain ⟨d, h3, h4⟩ := Option.bind_eq_some_iff.mp h
       rw [totalCharge_setMatter h4, totalCharge_setMatter h3]
       push_cast
@@ -553,45 +574,49 @@ theorem diagonalReal_mul_errorRaise_sub (L : ℕ) [NeZero L] :
       push_cast
       simp
       ring
-  rw [← moveMatrix_mul] at h1
-  push_cast at h1 h2
-  rw [mul_add, add_mul, add_sub_add_comm, matterMove, matterMove, linkMove, h1, mul_smul_comm,
-    smul_mul_assoc, ← smul_sub, h2, smul_add, smul_comm]
+  rw [raiseLocal, matterMove_mul_matterMove, linkMove, mul_add, add_mul, add_sub_add_comm, h1,
+    mul_smul_comm, smul_mul_assoc, ← smul_sub, h2, smul_add, smul_comm]
 
-/-- `[Σ_j c_j G_j, H₁⁻] = 2 H₁⁻`. -/
-theorem diagonalReal_mul_conjTranspose_errorRaise_sub (L : ℕ) [NeZero L] :
-    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * (errorRaise L)ᴴ -
-      (errorRaise L)ᴴ * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
-        (2 : ℂ) • (errorRaise L)ᴴ := by
-  have h := congrArg conjTranspose (diagonalReal_mul_errorRaise_sub L)
+/-- `[Σ_j c_j G_j, h⁻] = 2 h⁻`. -/
+theorem diagonalReal_mul_conjTranspose_raiseLocal_sub (j : Fin L) :
+    (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) * (raiseLocal j)ᴴ -
+      (raiseLocal j)ᴴ * (diagonalReal fun b : Config L ↦ -(totalCharge b : ℝ)) =
+        ((2 : ℝ) : ℂ) • (raiseLocal j)ᴴ := by
+  have h := congrArg conjTranspose (diagonalReal_mul_raiseLocal_sub j)
   rw [conjTranspose_sub, conjTranspose_mul, conjTranspose_mul,
     (isHermitian_diagonalReal _).eq, conjTranspose_smul] at h
   rw [← neg_sub, h, ← neg_smul]
   simp
 
-/-- The error has no matrix element between equal values of `Σ_j c_j G_j`: there is no resonance of
-first order. -/
+/-- An error term has no matrix element between equal values of `Σ_j c_j G_j`: there is no resonance
+of first order. -/
+theorem levelPart_errorLocal (j : Fin L) :
+    levelPart (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorLocal j) = 0 := by
+  rw [errorLocal_eq, levelPart_add,
+    levelPart_of_shift (by norm_num) (diagonalReal_mul_raiseLocal_sub j),
+    levelPart_of_shift (by norm_num) (diagonalReal_mul_conjTranspose_raiseLocal_sub j), add_zero]
+
 theorem levelPart_errorTerm (L : ℕ) [NeZero L] :
     levelPart (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorTerm L) = 0 := by
-  rw [errorTerm_eq, levelPart_add,
-    levelPart_of_shift (r := -2) (by norm_num) (by
-      rw [diagonalReal_mul_errorRaise_sub]
-      norm_num),
-    levelPart_of_shift (r := 2) (by norm_num) (by
-      rw [diagonalReal_mul_conjTranspose_errorRaise_sub]
-      norm_num), add_zero]
+  rw [errorTerm, levelPart_sum]
+  exact sum_eq_zero fun j _ ↦ levelPart_errorLocal j
 
 theorem levelPrimitive_errorTerm (L : ℕ) [NeZero L] :
     levelPrimitive (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorTerm L) =
       (1 / 2 : ℂ) • errorRaise L - (1 / 2 : ℂ) • (errorRaise L)ᴴ := by
-  rw [errorTerm_eq, levelPrimitive_add,
-    levelPrimitive_of_shift (r := -2) (by
-      rw [diagonalReal_mul_errorRaise_sub]
-      norm_num),
-    levelPrimitive_of_shift (r := 2) (by
-      rw [diagonalReal_mul_conjTranspose_errorRaise_sub]
-      norm_num), sub_eq_add_neg, ← neg_smul]
-  norm_num
+  have h1 : levelPrimitive (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorRaise L) =
+      (1 / 2 : ℂ) • errorRaise L := by
+    rw [levelPrimitive_of_shift (r := -2) (by
+      rw [errorRaise, mul_sum, sum_mul, ← sum_sub_distrib, smul_sum]
+      exact sum_congr rfl fun j _ ↦ diagonalReal_mul_raiseLocal_sub j)]
+    norm_num
+  have h2 : levelPrimitive (fun b : Config L ↦ -(totalCharge b : ℝ)) (errorRaise L)ᴴ =
+      -((1 / 2 : ℂ) • (errorRaise L)ᴴ) := by
+    rw [levelPrimitive_of_shift (r := 2) (by
+      rw [conjTranspose_errorRaise, mul_sum, sum_mul, ← sum_sub_distrib, smul_sum]
+      exact sum_congr rfl fun j _ ↦ diagonalReal_mul_conjTranspose_raiseLocal_sub j), ← neg_smul]
+    norm_num
+  rw [errorTerm_eq, levelPrimitive_add, h1, h2, sub_eq_add_neg]
 
 /-- The Hamiltonian commutes with the protection. -/
 theorem commute_protection_hamiltonian (J a μ g : ℝ) :
