@@ -1971,7 +1971,23 @@ theory these are the classical strong-coupling expansions):
   and it is bounded for all pairs
 - [ ] the corrections to the static potential of the order `v²/g²`, and pairs of vertices with the
   wrong parity with the optimal constant
-- [ ] screening for non-abelian gauge groups with matter in the fundamental representation
+- [x] the energy of a state after the creation or annihilation of a fermion at a vertex, for every
+  gauge group and coupling (`Reduction/FermionAverage.lean` (to QICLean),
+  `Reduction/FermionScreening.lean`, `LGT.GaugeSystem.sum_energy_le`): the energies of the states
+  `ψ†_{x,a} Ψ`, `ψ_{x,a} Ψ` exceed that of `Ψ` in the mean by at most `|m_x| + Σ_{e at x} |t_e|`
+- [x] external charges as families of states that transform with a representation `R`
+  (`Reduction/ExternalCharge.lean`): `min (E(R ⊗ D_x), E(R ⊗ D_x*)) ≤ E(R) + |m_x| + Σ_{e at x} |t_e|`
+  for every gauge group (`LGT.GaugeSystem.min_staticEnergy_le`)
+- [x] `SU(2)` with fermions in the fundamental representation on every finite lattice without
+  self-loops, at every coupling, with and without a bound on the spins
+  (`Models/SU2Lattice/Screening.lean`): the least energies of two static charges `q`, `q'` of the
+  centre differ by at most the sum of `|m_v| + Σ_{e at v} |t_e|` over the vertices where they differ
+  (`abs_groundEnergy_staticSector_sub_le`); two external spins one half at any two vertices of the
+  hypercubic lattice cost at most `2μ + 4dκ` (`externalEnergy_pair_le_hypercubic`), while without
+  hopping and unpaired fermions they cost at least `(3g²/8 - 512 e (d - 1) |β|) Σ_i |x_i - y_i|` at
+  strong coupling (`externalEnergy_add_mul_sumDist_le`)
+- [ ] screening at a fixed number of fermions; charges `D_x ⊗ D_y*` at all pairs for groups whose
+  fundamental representation is not equivalent to its dual
 - [x] sites with infinitely many labels, a spectator label and a conserved additive charge
   (`Reduction/ClusterGroundState.lean`, `ClusterSector.lean`, `LGT.IsWeaklyCoupled`): the energy of
   a charge (`Reduction/StaticCharges.lean`), the gap from pairs of trial states
