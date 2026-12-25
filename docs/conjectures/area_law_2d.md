@@ -213,7 +213,7 @@ This route needs no further hypothesis and was chosen.
 | 4a. Positive constraints `k_i = \|M_i\| / c`, `Σ k_i ≥ (Δ/c)(1 - \|Ω⟩⟨Ω\|)` (Prop. 4.3) | **proved here**, `LGT.ProductTerms.exists_positiveConstraints_onsite`: `c` and the tails without the on-site terms; there are `⌈‖K_x‖/J⌉ + 1` constraints at the site `x` |
 | 4b. On-site terms cut at a height of order `log n` near a region of size `n` | **proved here for compact QED**, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`: gap `Δ/2`, ground state within `n^{-s}`, for every `L` |
 | 5. Truncation near a set, bootstrap, collar, amplification (Prop. 4.5, 9.5, 9.6, 10.2) | **open**: to be repeated with constants that are powers of `log n` at the scale `n`, see below |
-| 6. Geometry of the two families (Prop. 11.2) | no Hamiltonian enters |
+| 6. Geometry of the two families (Prop. 11.2) | the constants before enter through the stopping scale `S_*`, and not polynomially (`area_law_log.md`). Harmless here, where `S_*` is a function of `g` and `Δ`; not harmless for a cutoff that grows with `L` |
 
 *Step 4.* The constraints of Proposition 4.3 have a gap `Δ/c`, with `c` of the order of the largest norm
 of a term. Two changes remove the on-site terms from it.
@@ -231,6 +231,11 @@ of a term. Two changes remove the on-site terms from it.
 
 Together: near a region of size `n` a link has `O(log n)` states and `O((log n)²)` constraints, the gap of
 the sum of the constraints is a constant, and nothing depends on `L`.
+
+The round of the bootstrap is stated in `area_law_bootstrap.md`, with the proof that the recursion closes
+once the round is known. The truncation of the constraints near a set is proved for a number of constraints
+that grows with the distance (`LGT.ProductTerms.exists_truncation`), and the thresholds of the round are
+proved to be met at every large scale (`LGT.BootstrapScales.exists_bootstrapThreshold_le`).
 
 *What step 5 needs, not proved.* The truncation of the constraints near a set (Prop. 4.5) sums the tails
 over the anchors. With `O((log (n + d))²)` constraints at distance `d` the sum

@@ -901,6 +901,7 @@ import LGTLean.Net.ProductTerms.RestrictEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
 import LGTLean.Net.ProductTerms.SiteEntropy
 import LGTLean.Net.ProductTerms.SubvolumeLaw
+import LGTLean.Net.ProductTerms.TruncatedConstraints
 import LGTLean.Net.ProjectionDiagonal
 import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
@@ -1434,6 +1435,7 @@ import LGTLean.Rep.VertexSupport
 import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary
 import LGTLean.States.BasisOfNormalTensors
+import LGTLean.States.BootstrapScales
 import LGTLean.States.CompactReducibility
 import LGTLean.States.CompleteReducibility
 import LGTLean.States.GaugeFieldSpace
