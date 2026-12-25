@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.QuantumLink.NoncompliantProtection
+import LGTLean.Models.QuantumLinkRing.NoncompliantProtection
 import LGTLean.Models.Z2Stark.NoResonance
 import LGTLean.Reduction.GaussPenaltyPowers
 
