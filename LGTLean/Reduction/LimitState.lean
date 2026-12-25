@@ -50,6 +50,7 @@ The statements mention no gauge theory beyond the fluxes; the file moves to QICL
 * `LGT.FluxTail.IsTight.exists_tendsto_vectorState` — **compactness**.
 * `LGT.FluxTail.norm_limit_sub_compress_le`, `LGT.FluxTail.norm_limit_one_sub_fluxProj_le`,
   `LGT.FluxTail.IsTight.isLocallyNormal` — **the limit is locally normal**, with a rate.
+* `LGT.FluxTail.limit_mul_of_fixed`, `LGT.FluxTail.limit_mul_of_star_fixed` — symmetries.
 * `LGT.FluxTail.norm_limit_mulOp_le` — mean values of functions of the fluxes in the limit.
 -/
 
@@ -375,6 +376,28 @@ theorem norm_limit_mulOp_le {Y : Finset E} {G : X → ℝ} {K : ℝ} (hG : ∀ x
   change ‖inner ℂ (ψ i) (mulOp G K hG (ψ i))‖ = _
   rw [h1, Complex.norm_real, Real.norm_of_nonneg
     (tsum_nonneg fun x ↦ mul_nonneg (hG0 x) (sq_nonneg _))]
+
+/-- **A symmetry of the states is a symmetry of the limit**: if `G ψ_i = ψ_i` for an element `G` of
+the algebra, then `ω(A G) = ω(A)`. For example `G` is a gauge transformation at finitely many sites
+and Gauss' law holds in the states `ψ_i`. -/
+theorem limit_mul_of_fixed {G : quasiLocal (isCommutantNet c)}
+    (hG : ∀ᶠ i in l, (G : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ i) = ψ i)
+    (A : quasiLocal (isCommutantNet c)) : ω (A * G) = ω A :=
+  tendsto_nhds_unique (hlim (A * G)) ((hlim A).congr' (hG.mono fun i hi ↦ by
+    change inner ℂ (ψ i) _ = inner ℂ (ψ i) ((A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+      ((G : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ i)))
+    rw [hi]
+    rfl))
+
+/-- If `G* ψ_i = ψ_i` for an element `G` of the algebra, then `ω(G A) = ω(A)`. -/
+theorem limit_mul_of_star_fixed {G : quasiLocal (isCommutantNet c)}
+    (hG : ∀ᶠ i in l, star (G : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ i) = ψ i)
+    (A : quasiLocal (isCommutantNet c)) : ω (G * A) = ω A :=
+  tendsto_nhds_unique (hlim (G * A)) ((hlim A).congr' (hG.mono fun i hi ↦ by
+    change inner ℂ (ψ i) _ = inner ℂ (ψ i) ((G : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
+      ((A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (ψ i)))
+    rw [← ContinuousLinearMap.adjoint_inner_left]
+    exact congrArg (inner ℂ · _) hi.symm))
 
 end Limit
 

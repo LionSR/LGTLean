@@ -378,6 +378,7 @@ import LGTLean.Reduction.GroundStateExistence
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume
+import LGTLean.Reduction.InfiniteVolumeGroundState
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
