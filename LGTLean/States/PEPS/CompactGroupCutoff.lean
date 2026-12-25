@@ -29,9 +29,9 @@ is `LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap`
 (`LGTLean/States/PEPS/CompactGroupCutoffGap.lean`), which has the gap on the gauge-invariant states
 as its hypothesis.
 
-This is the statement for compact QED, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`, for a
-nonabelian group. Both are instances of `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight`. It is
-not an area law, and no gap is proved here.
+This is the cutoff of `LGT.CompactQED.exists_abs_regionEntropy_logHeight_sub_le`, for a nonabelian
+group. It is an instance of `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight`. It is not an area
+law, and no gap is proved here.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff
