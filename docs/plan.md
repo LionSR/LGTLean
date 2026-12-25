@@ -2524,7 +2524,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   weights protect for times small against `V^k`, uniformly in the length
   (`Reduction/GaussPenaltyPowers.lean`, `Models/Z2Stark/PowerProtection.lean`). Both results also
   hold for the model of arXiv:2108.02203 (`Models/Z2Pseudogenerator/PeriodicWeights.lean`,
-  `Models/Z2Pseudogenerator/PowerProtection.lean`). See
+  `Models/Z2Pseudogenerator/PowerProtection.lean`), and the second for the quantum link model of
+  arXiv:2104.07040 with every link spin (`Models/QuantumLink/SpinS.lean`) and for quantum link models
+  on any lattice (`Models/TruncatedU1/PowerProtection.lean`). See
   `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials

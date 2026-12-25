@@ -232,6 +232,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2605.22424v2](https://arxiv.org/abs/2605.22424v2) | Long-range nonstabilizerness of topologically encoded states from mutual information | David Aram Korbany, Tyler D. Ellison, David T. Stephen, Lorenzo Piroli | `draft_v8.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1501.04571v2](https://arxiv.org/abs/1501.04571v2) | Local Perturbations Perturb -Exponentially- Locally | W. De Roeck, M. Schütz | `ImpurityArxiv2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1001.0344v1](https://arxiv.org/abs/1001.0344v1) | Topological quantum order: stability under local perturbations | S. Bravyi, M. Hastings, S. Michalakis | `long_proof.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2409.04395v2](https://arxiv.org/abs/2409.04395v2) | Suppressing Gauge Drift in Quantum Simulations with Gauge Transformations | C. Ball | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

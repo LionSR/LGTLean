@@ -607,6 +607,7 @@ import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus
 import LGTLean.Models.QuantumLink.ShortSinglets
+import LGTLean.Models.QuantumLink.SpinS
 import LGTLean.Models.QuantumLink.SublatticeScars
 import LGTLean.Models.QuantumLink.SublatticeTriangle
 import LGTLean.Models.QuantumLink.Triangle
@@ -747,6 +748,7 @@ import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
+import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
