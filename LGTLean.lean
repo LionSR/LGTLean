@@ -1532,6 +1532,7 @@ import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
+import LGTLean.States.PEPS.SiteDimensions.RoundTransport
 import LGTLean.States.PEPS.SiteDimensions.StatusMoments
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector

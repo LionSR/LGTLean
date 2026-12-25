@@ -100,10 +100,10 @@ def CollarBound (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (D₀ Ct
 
 /-- **The amplification bound for a state** (Proposition 10.2): at every scale `n ≥ N`, for every
 set `T` of diameter at most `n` in the maximum distance that contains a site of `A` and is clear at
-the scale `n`, whose collar has at most `10 n²` sites and boundaries of at most `8 n` edges, a bound `C₀ n^(1-ε)` of the mutual information of the
-target and of the complement of the collar implies that every part of the target has mutual
-information at most `C n^(-100)` with every set outside the `2r`-neighborhood of the collar, for
-some `r ≤ C n^((1-ε)/α)`. -/
+the scale `n`, whose collar has at most `10 n²` sites and boundaries of at most `8 n` edges, a bound
+`C₀ n^(1-ε)` of the mutual information of the target and of the complement of the collar implies
+that every part of the target has mutual information at most `C n^(-100)` with every set outside the
+`2r`-neighborhood of the collar, for some `r ≤ C n^((1-ε)/α)`. -/
 def Amplification (Ω : EuclideanSpace ℂ (Config X)) (A : Finset ↥Λ) (C₀ C : ℝ) (N : ℕ) : Prop :=
   ∀ n : ℕ, N ≤ n → ∀ T : Finset (ℤ × ℤ), (∀ x ∈ T, ∀ y ∈ T, supDist x y ≤ n) →
     (target A T).Nonempty → IsClear A T n → (collar A T n).card ≤ 10 * n ^ 2 →

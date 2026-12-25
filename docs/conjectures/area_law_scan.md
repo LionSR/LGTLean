@@ -131,6 +131,41 @@ constraint per site suffices if `g ≤ 1`, `μ ≥ 1` and `ν ≥ 1`; this is to
 `N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
 table below need no change.
 
+## (Scan\*) without a change in QICLean and TNLean
+
+**Plan.** The transport theorem of TNLean (`FiniteFamilyTransportBound`) is stated for sites of arbitrary
+dimensions, and its energy has labels of its own. This allows a formulation in which the far sites do not enter.
+
+- *The scan has the near labels only*: those whose designated support meets `S₀`. Their anchors are within `r₀` of
+  `S₀`. So the number of constraints has to be bounded there only, and not at all depths in `[1, L]`, and the 14
+  files with the number of constraints, `AncestryCover` and `LabelPaths` are used as they are.
+- *The energy has all terms.* A site outside `S₀` has the same status at all times, so that a term whose support avoids `S₀`
+  never splits, whatever its support and the dimensions there, and does not enter the error of the energy.
+- *An upper bound `q₀`* of the dimensions within distance `2 r₀` of `S₀` suffices for the sites that move and for the
+  terms that split. `SubsystemDimension`, `SubsystemDimensionScale` and `TransportDimension` are used with `q₀`.
+
+*Proved in Lean* (`LGTLean/States/PEPS/SiteDimensions/RoundTransport.lean`): the transport for all rounds of the scan in this
+form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
+statement needed a new hypothesis.
+
+*Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
+6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
+new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
+theorems for one `q`; until then the module docstrings say so.
+
+| Part | Files | Remark |
+|---|---|---|
+| c | `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`, `AugmentedRootCompression` | changes of coordinates; the only place where dependent types may be a difficulty |
+| b | `ActualRoundEntropy`, `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`, `EnergyBalance`, `ActualEndpointRoughBudget`, `ActualSharpUpper`, `ActualScanMeasures` | mostly calls of general lemmas |
+| d | `GenericChargeEnergy`, `ActualRoughLowerPrevector`, `ActualSharpLowerPrevector`, `ActualSharpComparison` | comparisons and numbers |
+| e | `SourceRoughSelection`, `SourceSelectedSharpComparison` | the assembly, (Scan\*) itself |
+
+*Conventions for these files.* Namespace `LGT.SiteDimensions`, except for lemmas about `S : CollarScan V I` that are called
+as `S.name`. The scan is `S : CollarScan ↥Λ I`, with `I` the near labels; the dimensions are `n : ↥Λ ⊕ Bool → ℕ`, in the
+application `augmentedDims q aux`; the energy is `E : EnergyTerms (↥Λ ⊕ Bool) n ι` with its own labels `ι`; the hypotheses `hE`
+and `hdim` are those of `actualRounds_transport_sites`. The bounds are explicit in `q₀`, in the number of constraints
+and in the budget of the cuts. `augmentOperator`, `energyTerms` and `HasStatusMoments` are in the same directory.
+
 ## The reading of the proofs
 
 *(Scan\*).* The proofs of the 26 files and of the 14 with the number of constraints were read in full, for sites of
@@ -146,7 +181,7 @@ different dimensions and data that are bounded near the target only. No step fai
 *(Amp\*).* `AmplificationProof`, `AmplificationProofSteps`, `RadiusBound` and the truncation in `LocalConstraintProducts` were
 read. The other files have not had a reading of this kind.
 
-Nothing of this is compiled. The modules that are used as they are were taken from the dependency graph.
+This reading was made before the reformulation above, which avoids the first point.
 
 ## What has to change in TNLean and QICLean
 
