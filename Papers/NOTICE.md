@@ -139,6 +139,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2401.15184v4](https://arxiv.org/abs/2401.15184v4) | Entanglement Entropy of (2+1)-Dimensional SU(2) Lattice Gauge Theory on Plaquette Chains | L. Ebner, A. Schäfer, C. Seidl, B. Müller, X. Yao | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2411.02157v2](https://arxiv.org/abs/2411.02157v2) | Entanglement area law in interacting bosons from the Bose-Hubbard model to φ⁴ theory and beyond | D. Kim, T. Kuwahara | `Boson_area_law_merge.tex` | CC BY 4.0 |
 | [arXiv:2510.22788v1](https://arxiv.org/abs/2510.22788v1) | U(N) lattice Yang-Mills in the 't Hooft regime | R. Nissim | `main.tex` | CC BY-NC-ND 4.0 |
+| [arXiv:2101.05139v2](https://arxiv.org/abs/2101.05139v2) | Delocalisation and absolute-value-FKG in the solid-on-solid model | P. Lammers, S. Ott | `ms.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
