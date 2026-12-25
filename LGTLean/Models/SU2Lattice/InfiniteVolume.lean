@@ -36,8 +36,9 @@ and `t`:
 * `E(L_i, M_i)/L_i^d → e(∞)` if `L_i → ∞` and `M_i → ∞`, in any way
   (`LGT.SU2Lattice.Untruncated.tendsto_cubeEnergy_joint`).
 
-For `t = 0` and `m = 0` the fermions decouple and the statements are those for the pure gauge
-theory.
+For `t = 0` and `m = 0` the Hamiltonian acts on the links alone, the fermions decouple, and the
+statements are those for the pure gauge theory; there is no separate formal statement on a state
+space without fermions.
 
 *The fermions.* The hopping terms contain Jordan–Wigner strings along a linear order of the
 vertices. The energies do not depend on this order
