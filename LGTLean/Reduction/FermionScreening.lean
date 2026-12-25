@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Contraction
+import LGTLean.Net.MatrixElements
+import LGTLean.Reduction.ClusterInvariance
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.FermionAverage
@@ -35,6 +37,7 @@ are therefore screened by the fermions (`LGTLean/Reduction/ExternalCharge.lean`,
 
 ## Main definitions
 
+* `LGT.screeningCost` — the energy `|m_x| + Σ_{e at x} |t_e|`.
 * `LGT.GaugeSystem.hopTerm` — the term `t_e ψ† U_e ψ + h.c.` of a link.
 * `LGT.GaugeSystem.fermionHamiltonian` — the Hamiltonian.
 
@@ -53,6 +56,44 @@ noncomputable section
 namespace LGT
 
 open FluxTail
+
+/-! ### Selection rules -/
+
+section Elements
+
+variable {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M}
+  {A Q : Module.End ℂ M}
+
+/-- **A selection rule**: an operator that commutes with a diagonal operator up to a factor `c`
+multiplies the eigenvalue by `c`. -/
+theorem elementsIn_of_diagonal {q : X → ℂ} (hQ : ∀ x, Q (b x) = q x • b x) {c : ℂ}
+    (h : Q * A = c • (A * Q)) : ElementsIn b (fun x x' ↦ q x = c * q x') A := fun x x' hx ↦ by
+  have h1 := congrArg (fun y ↦ b.repr y x) (LinearMap.congr_fun h (b x'))
+  simp only [Module.End.mul_apply, LinearMap.smul_apply, hQ, map_smul, Finsupp.smul_apply,
+    smul_eq_mul, repr_of_diagonal hQ] at h1
+  rw [← mul_assoc] at h1
+  exact mul_right_cancel₀ hx h1
+
+/-- The coordinates of the image of a vector, from the matrix elements of the operator. -/
+theorem _root_.ManyBody.ElementsIn.mem_of_repr_ne_zero {r : X → X → Prop} (hA : ElementsIn b r A)
+    {T T' : Set X} (hT : ∀ x x', r x x' → x' ∈ T → x ∈ T') {Ψ : M}
+    (hΨ : ∀ x, b.repr Ψ x ≠ 0 → x ∈ T) {x : X} (hx : b.repr (A Ψ) x ≠ 0) : x ∈ T' := by
+  rw [repr_apply_eq_sum] at hx
+  obtain ⟨x', -, h⟩ := exists_ne_zero_of_sum_ne_zero hx
+  exact hT x x' (hA x x' (right_ne_zero_of_mul h)) (hΨ x' (left_ne_zero_of_mul h))
+
+end Elements
+
+/-- **The cost of a fermion at a vertex** `|m_x| + Σ_{e at x} |t_e|`: the absolute value of the mass
+at `x` and those of the hopping amplitudes of the links with an end at `x`. -/
+def screeningCost {V E : Type*} [Fintype E] [DecidableEq V] (Λ : Lattice V E) (m : V → ℝ)
+    (t : E → ℂ) (x : V) : ℝ :=
+  |m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖
+
+theorem screeningCost_nonneg {V E : Type*} [Fintype E] [DecidableEq V] (Λ : Lattice V E)
+    (m : V → ℝ) (t : E → ℂ) (x : V) : 0 ≤ screeningCost Λ m t x := by
+  rw [screeningCost]
+  positivity
 
 namespace GaugeSystem
 
@@ -345,8 +386,8 @@ theorem sum_energy_le [Fintype E] {H₀ : Module.End ℂ M} (m : V → ℝ) (t :
         (basisInner b (S.jwAnnihilation τ x a Ψ)
           (S.fermionHamiltonian τ H₀ m t (S.jwAnnihilation τ x a Ψ))).re) ≤
       Fintype.card n * ((basisInner b Ψ (S.fermionHamiltonian τ H₀ m t Ψ)).re +
-        (|m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖) * (basisInner b Ψ Ψ).re) := by
-  rw [← re_basisInner_carSum (S.isAdjoint_jwCreation hτ hψ x),
+        screeningCost Λ m t x * (basisInner b Ψ Ψ).re) := by
+  rw [screeningCost, ← re_basisInner_carSum (S.isAdjoint_jwCreation hτ hψ x),
     S.carSum_fermionHamiltonian hJ hc m t h1 h2 hloop, LinearMap.sub_apply, LinearMap.add_apply,
     map_sub, map_add, Complex.sub_re, Complex.add_re, LinearMap.smul_apply, map_nsmul,
     Complex.re_nsmul, nsmul_eq_mul, LinearMap.smul_apply, map_smul, smul_eq_mul,
@@ -380,7 +421,7 @@ theorem groundEnergyOn_le_add [Fintype E] [Nonempty n] {H₀ : Module.End ℂ M}
       ∀ s, b.repr (S.jwAnnihilation τ x a Ψ) s ≠ 0 → s ∈ T') :
     groundEnergyOn b (S.fermionHamiltonian τ H₀ m t) T' ≤
       groundEnergyOn b (S.fermionHamiltonian τ H₀ m t) T +
-        (|m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖) := by
+        screeningCost Λ m t x := by
   rw [← sub_le_iff_le_add]
   refine le_groundEnergyOn hT fun Ψ hΨ ↦ ?_
   have h3 := S.sum_energy_le hJ hc hτ hψ hadj hinv hS m t h1 h2 hloop Ψ

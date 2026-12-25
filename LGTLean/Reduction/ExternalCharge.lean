@@ -12,13 +12,14 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 **External charges.** Let `R` be a representation of the group of gauge transformations on `ℂ^I`,
 for instance `R(g) = D(g_x) ⊗ D(g_y)` for a charge in the representation `D` at each of the vertices
 `x` and `y`. A state of a gauge theory together with external charges is a family `Φ_i`, `i ∈ I`, of
-states of the gauge theory, the components of the state in a basis of the space of the charges.
-Gauss' law for the whole says that the family transforms with `R`,
+states of the gauge theory, the components of the state in a basis `e_i*` of the space of the
+charges, the dual space of `ℂ^I`. Gauss' law for the whole, that `Σ_i Φ_i ⊗ e_i*` is invariant, says
+that the family transforms with `R`,
 
 `Θ(g) Φ_i = Σ_j R(g)_{ji} Φ_j`
 
-(`LGT.GaugeSystem.IsCovariant`): then `Σ_i Φ_i ⊗ e_i*` is invariant, `e_i*` the basis of the dual
-space. The Hamiltonian does not act on the charges, so that the energy is `Σ_i ⟨Φ_i, H Φ_i⟩` and the
+(`LGT.GaugeSystem.IsCovariant`). We call this a state with the external charges `R`; the charges
+themselves transform with the dual representation, which for `SU(2)` is equivalent. The Hamiltonian does not act on the charges, so that the energy is `Σ_i ⟨Φ_i, H Φ_i⟩` and the
 norm squared `Σ_i ‖Φ_i‖²`. The least energy with external charges `R` is
 `LGT.GaugeSystem.staticEnergy`; for the trivial representation on `ℂ` it is the least energy of the
 gauge-invariant states.
@@ -51,6 +52,7 @@ is well known. The statements and constants are the library's own.
 
 * `LGT.GaugeSystem.IsCovariant.jwCreation`, `LGT.GaugeSystem.IsCovariant.jwAnnihilation` — the
   charge of a fermion.
+* `LGT.GaugeSystem.IsCovariant.wilsonLine` — the charges at the ends of a Wilson line.
 * `LGT.GaugeSystem.staticEnergy_congr` — equivalent representations have the same energy.
 * `LGT.GaugeSystem.min_staticEnergy_le` — **the screening of a charge for every gauge group**.
 * `LGT.GaugeSystem.staticEnergy_kronecker_le`, `LGT.GaugeSystem.staticEnergy_pair_le` — the same for
@@ -294,6 +296,46 @@ variable (D) in
 /-- **Two external charges** in the representation `D`, one at each of the vertices `x` and `y`. -/
 def pairCharge (x y : V) (g : V → G) : Matrix (n × n) (n × n) ℂ := D (g x) ⊗ₖ D (g y)
 
+/-- **The charges at the ends of a Wilson line**: applied to a gauge-invariant state, the Wilson
+line of a path from `x` to `y` gives a state with a charge in the dual representation `D*` at `x`
+and one in the representation `D` at `y`. -/
+theorem IsCovariant.wilsonLine {Ω : M}
+    (hΩ : ∀ g, (S.gauge g : Module.End ℂ M) Ω = Ω) {x y : V} (p : Λ.Path x y) :
+    S.IsCovariant (fun g ↦ (D (g x)⁻¹)ᵀ ⊗ₖ D (g y))
+      fun q : n × n ↦ S.wilsonLine p q.1 q.2 Ω := by
+  rintro g ⟨a, a'⟩
+  have h1 := congrFun (congrFun (S.conj_gauge_wilsonLine g p) a) a'
+  rw [AlgEquiv.mapMatrix_apply, map_apply, conjAlgEquiv_apply] at h1
+  have h2 : (S.gauge g : Module.End ℂ M) (S.wilsonLine p a a' Ω) =
+      ((S.gauge g : Module.End ℂ M) * S.wilsonLine p a a' *
+        ((S.gauge g)⁻¹ : (Module.End ℂ M)ˣ)) Ω := by
+    have h3 : (((S.gauge g)⁻¹ : (Module.End ℂ M)ˣ) : Module.End ℂ M) Ω = Ω := by
+      conv_lhs => rw [← hΩ g]
+      rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [Module.End.mul_apply, h3, Module.End.mul_apply]
+  dsimp only
+  rw [h2, h1, mul_apply, LinearMap.sum_apply, Fintype.sum_prod_type, sum_comm]
+  refine sum_congr rfl fun c' _ ↦ ?_
+  rw [mul_apply, sum_mul, LinearMap.sum_apply]
+  refine sum_congr rfl fun c _ ↦ ?_
+  rw [liftMatrix_apply, liftMatrix_apply, Module.End.mul_apply, Module.End.mul_apply,
+    Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul, smul_smul,
+    kroneckerMap_apply, transpose_apply]
+
+/-- The Wilson line of a path creates two charges at its ends from a gauge-invariant state, if the
+link variables are invertible. -/
+theorem hasStates_wilsonLine [Nonempty n] (hinv : ∀ e, (S.link e).IsInvertible) {Ω : M}
+    (hΩ0 : Ω ≠ 0) (hΩ : ∀ g, (S.gauge g : Module.End ℂ M) Ω = Ω) {x y : V} (p : Λ.Path x y)
+    (hT : ∀ i j s, b.repr (S.wilsonLine p i j Ω) s ≠ 0 → s ∈ T) :
+    S.HasStates b (fun g ↦ (D (g x)⁻¹)ᵀ ⊗ₖ D (g y)) T := by
+  refine ⟨_, IsCovariant.wilsonLine hΩ p, fun q s hs ↦ hT _ _ s hs, fun h ↦ hΩ0 ?_⟩
+  obtain ⟨a⟩ := ‹Nonempty n›
+  have h1 := congrFun (congrFun (S.wilsonLine_reverse_mul hinv p) a) a
+  rw [mul_apply, one_apply_eq] at h1
+  rw [← Module.End.one_apply (R := ℂ) Ω, ← h1, LinearMap.sum_apply]
+  exact sum_eq_zero fun c _ ↦ by
+    rw [Module.End.mul_apply, show S.wilsonLine p c a Ω = 0 from congrFun h (c, a), map_zero]
+
 /-! ### The charge of a fermion -/
 
 section Fermions
@@ -393,11 +435,10 @@ theorem min_staticEnergy_le (hR : S.HasStates b R T) :
     min (S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T fun g ↦ R g ⊗ₖ D (g x))
         (S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T fun g ↦ R g ⊗ₖ (D (g x)⁻¹)ᵀ) ≤
       S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T R +
-        (|m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖) := by
+        screeningCost Λ m t x := by
   set H := S.fermionHamiltonian τ H₀ m t
   set A := S.staticEnergy b H T fun g ↦ R g ⊗ₖ D (g x)
   set B := S.staticEnergy b H T fun g ↦ R g ⊗ₖ (D (g x)⁻¹)ᵀ
-  set C := |m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖ with hCdef
   rw [← sub_le_iff_le_add]
   refine le_staticEnergy hR fun Φ h3 h4 ↦ ?_
   have h5 := staticEnergy_mul_le hb (h3.jwCreation hinvt x) fun p ↦ hcre x p.2 _ (h4 p.1)
@@ -422,10 +463,9 @@ theorem min_staticEnergy_le (hR : S.HasStates b R T) :
   refine le_of_mul_le_mul_left ?_ hn
   have h12 : min A B * (Fintype.card n * ∑ i, (basisInner b (Φ i) (Φ i)).re) ≤
       Fintype.card n * ∑ i, (basisInner b (Φ i) (H (Φ i))).re +
-        Fintype.card n * (C * ∑ i, (basisInner b (Φ i) (Φ i)).re) := by
+        Fintype.card n * (screeningCost Λ m t x * ∑ i, (basisInner b (Φ i) (Φ i)).re) := by
     rw [← h7, mul_add]
-    refine (add_le_add (h10.trans h5) (h11.trans h6)).trans (h8.trans_eq ?_)
-    rw [hCdef]
+    refine (add_le_add (h10.trans h5) (h11.trans h6)).trans h8
   linarith
 
 /-- **External charges in a representation that is equivalent to its dual are screened** by the
@@ -436,7 +476,7 @@ theorem staticEnergy_kronecker_le [DecidableEq I] {C : Matrix n n ℂ} (hC : C *
     S.HasStates b (fun g ↦ R g ⊗ₖ D (g x)) T ∧
       S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (fun g ↦ R g ⊗ₖ D (g x)) ≤
         S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T R +
-          (|m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖) := by
+          screeningCost Λ m t x := by
   have h3 : ((1 : Matrix I I ℂ) ⊗ₖ C) * ((1 : Matrix I I ℂ) ⊗ₖ C)ᴴ = 1 := by
     rw [conjTranspose_kronecker, ← mul_kronecker_mul, hC, conjTranspose_one, Matrix.one_mul,
       one_kronecker_one]
@@ -462,8 +502,7 @@ theorem staticEnergy_pair_le {C : Matrix n n ℂ} (hC : C * Cᴴ = 1) (hC' : C�
     S.HasStates b (pairCharge D x y) T ∧
       S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (pairCharge D x y) ≤
         S.staticEnergy b (S.fermionHamiltonian τ H₀ m t) T (fun _ ↦ (1 : Matrix Unit Unit ℂ)) +
-          ((|m x| + ∑ e with Λ.src e = x ∨ Λ.dst e = x, ‖t e‖) +
-            (|m y| + ∑ e with Λ.src e = y ∨ Λ.dst e = y, ‖t e‖)) := by
+          (screeningCost Λ m t x + screeningCost Λ m t y) := by
   obtain ⟨h3, h4⟩ := staticEnergy_kronecker_le (x := x) hinvt hJ hc hτ hψ hadj hinv hS h1 h2 hloop
     hb hcre hann hC hC' hD hR
   obtain ⟨h5, h6⟩ := staticEnergy_kronecker_le (x := y) hinvt hJ hc hτ hψ hadj hinv hS h1 h2 hloop

@@ -214,6 +214,7 @@ import LGTLean.Models.SU2Lattice.MeanPlaquette
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
 import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Rotation
+import LGTLean.Models.SU2Lattice.Screening
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinTail
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
