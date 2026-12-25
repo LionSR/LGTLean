@@ -379,7 +379,8 @@ A search of the arXiv for papers with J. I. Cirac as an author and gauge theory 
 so it may miss some. Their sources have been read, except parts of the
 review arXiv:1911.00003 and the sections of arXiv:1702.05492 on its numerical results; the notes are
 `docs/sources/{gaussian_states_and_higgs,gauged_gaussian_peps,compact_qed_2d,schwinger_z2_simulation}.md`.
-A suspected error of a source becomes a paper-gap note when a Lean proof has decided it; the first is
+A suspected error of a source becomes a paper-gap note when a Lean proof has decided it (the thirteen of
+`schwinger_z2_simulation.md` are decided); the first is
 `docs/paper-gaps/sskbdc18_static_charge_singlet.tex`. Only statements that can be proved are targets; variational energies, phase
 diagrams from simulations and experimental proposals are not. In order of priority:
 
@@ -435,7 +436,10 @@ diagrams from simulations and experimental proposals are not. In order of priori
    `zwbc16_plaquette_expansion.tex`). For the
    normalized state `⟨W_P⟩ = Re(z⁴)/2 + O(z⁵)` (`Examples/PEPS/PlaquetteExpectation.lean`), an instance of a theorem on
    small-coupling expansions for every compact group (`Realization/SmallCouplingLoops.lean`). The `l × 1` loops are
-   `(4/3)(3z⁴/8)^l + O(z^{4l+2})` for real `z` and `1 ≤ l < L` (`Examples/PEPS/RectangleExpectation.lean`). Open: larger loops.
+   `(4/3)(3z⁴/8)^l + O(z^{4l+2})` for real `z` and `1 ≤ l < L` (`Examples/PEPS/RectangleExpectation.lean`). Squares: `⟨W(2×2)⟩ = 39z¹⁶/512 + O(z¹⁸)` and
+   `⟨W(3×3)⟩ = 81z²⁸/131072 + O(z³⁰)`, so that the area does not fix the order from `3×3` on; every `l×w` loop with
+   `2 ≤ l, w < L − 1` is `O(z^{3P−8})`, `P` the perimeter (`Examples/PEPS/{LoopOrder,SquareLoop,SquareLoopThree}.lean`,
+   `zwbc16_wilson_loop_orders.tex`). Open: a bound of the order from above, linear in the perimeter.
 5. [x] **Several flavours.** arXiv:1611.00705v2: the elimination of the gauge field in the Schwinger model on an open
    chain, for any species of matter with charges in an abelian group, the spin Hamiltonian
    `spin_hamiltonian_raw` for `F` flavours, and the flavour symmetry (`Models/Schwinger/{Species,Flavours,FlavourSpin}.lean`,
