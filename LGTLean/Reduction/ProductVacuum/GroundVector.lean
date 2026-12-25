@@ -55,29 +55,14 @@ theorem IsDressing.isDressedVacuum {H : Matrix (Config X) (Config X) ℂ} {δ : 
     by_contra hc'
     exact hφ (funext fun y ↦ hc y hc')
 
-/-- **The unit ground vector** `χ` of a weakly perturbed product vacuum with a Hermitian
-Hamiltonian: its expectation values are those of the dressing, and the Hamiltonian is at least
-`E + δ` on its orthogonal complement. -/
-theorem IsWeakPerturbationIn.exists_unit_groundVector
-    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
-    {c : ι → ℂ} (hc : ‖c‖ < 1)
-    (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian).IsHermitian) :
-    ∃ (E₀ : ℝ) (χ : Config X → ℂ), ‖WithLp.toLp 2 χ‖ = 1 ∧
-      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian) *ᵥ χ =
-        (E₀ : ℂ) • χ ∧
-      (∀ O, star χ ⬝ᵥ (O *ᵥ χ) = vacuumExpectation o ε Φ c O) ∧
-      ∀ φ : Config X → ℂ, E₀ * ‖WithLp.toLp 2 φ‖ ^ 2 + (Δ - 2 * Real.exp 1 * v * d) *
-          (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star χ ⬝ᵥ φ‖ ^ 2) ≤
-        (star φ ⬝ᵥ ((Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) +
-          (coupled Φ c).hamiltonian) *ᵥ φ)).re := by
-  have hT := h.isClusterSolution_dressing hc
-  have hw := h.withCouplings hc.le
-  have hD := (hT.isDressing hw).isDressedVacuum
-  have hO := hT.expectation_eq_of_isHermitian hw hH
-  set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian with hHdef
-  set δ := Δ - 2 * Real.exp 1 * v * d with hδ
-  set ψ := WithLp.ofLp (NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o)) with hψ
-  set E₀ := dressedEnergy o (coupled Φ c) (dressing o ε Φ c) with hE₀
+/-- **The unit ground vector** of a Hermitian Hamiltonian with a dressed vacuum `ψ`: a multiple of
+`ψ`, and the Hamiltonian is at least `E₀ + δ` on its orthogonal complement. -/
+theorem IsDressedVacuum.exists_unit_groundVector {Q : Type*} [AddCommGroup Q]
+    {H : Matrix (Config X) (Config X) ℂ} {δ : ℝ} {q : Config X → Q} {E₀ : ℂ} {ψ : Config X → ℂ}
+    (hD : IsDressedVacuum o H δ q E₀ ψ) (hH : H.IsHermitian) :
+    ∃ r : ℂ, ‖WithLp.toLp 2 (r • ψ)‖ = 1 ∧ H *ᵥ (r • ψ) = (E₀.re : ℂ) • r • ψ ∧
+      ∀ φ : Config X → ℂ, E₀.re * ‖WithLp.toLp 2 φ‖ ^ 2 +
+          δ * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (r • ψ) ⬝ᵥ φ‖ ^ 2) ≤ (star φ ⬝ᵥ (H *ᵥ φ)).re := by
   have hE := hD.ofReal_re hH
   have hψ0 : ‖WithLp.toLp 2 ψ‖ ≠ 0 := norm_ne_zero_iff.2 fun h0 ↦
     hD.ne_zero ((WithLp.toLp_eq_zero 2).1 h0)
@@ -89,17 +74,8 @@ theorem IsWeakPerturbationIn.exists_unit_groundVector
   have hinner : ∀ f g : Config X → ℂ,
       ⟪WithLp.toLp 2 f, WithLp.toLp 2 g⟫_ℂ = star f ⬝ᵥ g := fun f g ↦ by
     rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-  have hself : star ((r : ℂ) • ψ) ⬝ᵥ ((r : ℂ) • ψ) = 1 := by
-    rw [← hinner, inner_self_eq_norm_sq_to_K, hn]
-    simp
-  refine ⟨E₀.re, (r : ℂ) • ψ, hn, ?_, fun O ↦ ?_, fun φ ↦ ?_⟩
+  refine ⟨r, hn, ?_, fun φ ↦ ?_⟩
   · rw [Matrix.mulVec_smul, hD.mulVec_eq, hE, smul_comm]
-  · have h1 := hO O
-    rw [Matrix.mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul, h1]
-    rw [star_smul, smul_dotProduct, dotProduct_smul] at hself
-    simp only [smul_eq_mul, ← mul_assoc] at hself ⊢
-    rw [hself, one_mul]
-    rfl
   · obtain ⟨hgap, hspan⟩ := hD.isGapped hH
     have hspan' : groundSpace H E₀.re = ℂ ∙ WithLp.toLp 2 ((r : ℂ) • ψ) := by
       rw [hspan, WithLp.toLp_smul, Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.2 hr0)]
@@ -123,6 +99,42 @@ theorem IsWeakPerturbationIn.exists_unit_groundVector
       ← Complex.ofReal_mul, ← Complex.ofReal_mul] at key
     simp only [RCLike.re_to_complex, Complex.sub_re, Complex.ofReal_re] at key
     linarith
+
+/-- **The unit ground vector** `χ` of a weakly perturbed product vacuum with a Hermitian
+Hamiltonian: its expectation values are those of the dressing, and the Hamiltonian is at least
+`E + δ` on its orthogonal complement. -/
+theorem IsWeakPerturbationIn.exists_unit_groundVector
+    (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d)
+    {c : ι → ℂ} (hc : ‖c‖ < 1)
+    (hH : (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian).IsHermitian) :
+    ∃ (E₀ : ℝ) (χ : Config X → ℂ), ‖WithLp.toLp 2 χ‖ = 1 ∧
+      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian) *ᵥ χ =
+        (E₀ : ℂ) • χ ∧
+      (∀ O, star χ ⬝ᵥ (O *ᵥ χ) = vacuumExpectation o ε Φ c O) ∧
+      ∀ φ : Config X → ℂ, E₀ * ‖WithLp.toLp 2 φ‖ ^ 2 + (Δ - 2 * Real.exp 1 * v * d) *
+          (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star χ ⬝ᵥ φ‖ ^ 2) ≤
+        (star φ ⬝ᵥ ((Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) +
+          (coupled Φ c).hamiltonian) *ᵥ φ)).re := by
+  have hT := h.isClusterSolution_dressing hc
+  have hw := h.withCouplings hc.le
+  have hD := (hT.isDressing hw).isDressedVacuum
+  have hO := hT.expectation_eq_of_isHermitian hw hH
+  set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + (coupled Φ c).hamiltonian with hHdef
+  set ψ := WithLp.ofLp (NormedSpace.exp (creation (.trivial o) (dressing o ε Φ c)) (ket o)) with hψ
+  obtain ⟨r, hn, heq, hgap⟩ := hD.exists_unit_groundVector hH
+  refine ⟨_, r • ψ, hn, heq, fun O ↦ ?_, hgap⟩
+  have hinner : ∀ f g : Config X → ℂ,
+      ⟪WithLp.toLp 2 f, WithLp.toLp 2 g⟫_ℂ = star f ⬝ᵥ g := fun f g ↦ by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+  have hself : star (r • ψ) ⬝ᵥ (r • ψ) = 1 := by
+    rw [← hinner, inner_self_eq_norm_sq_to_K, hn]
+    simp
+  have h1 := hO O
+  rw [Matrix.mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul, h1]
+  rw [star_smul, smul_dotProduct, dotProduct_smul] at hself
+  simp only [smul_eq_mul, ← mul_assoc] at hself ⊢
+  rw [hself, one_mul]
+  rfl
 
 /-- **A symmetry that fixes the vacuum has expectation value one**: a matrix `W` that commutes with
 the Hamiltonian and has the matrix elements `⟨o|W|y⟩ = δ_{o y}`. -/

@@ -2857,8 +2857,11 @@ Stage 16, started:
   the gauge-invariant states, which is a hypothesis (`Models/YangMills/PenaltyOperator.lean`,
   `States/PEPS/CompactGroupCutoffGap.lean`, `exists_isGapped_boxMatrix_of_physical_gap`)
 - [x] at strong coupling this hypothesis holds for every compact group with a gap of `E²` above the constants, uniformly in `L`:
-  `160 e N B < a₀ c` on the square lattice, for `SU(N)` `160 e N < g⁴ C_F` with the gap `(2/5) g² C_F`
-  (`Models/YangMills/StrongCouplingGroundVector.lean`, `Examples/CompactGroupStrongCouplingGap.lean`)
+  `160 e N B < a₀ c` on the square lattice, and `20 N B ≤ a₀ c` for a representation of dimension `N ≥ 2` with scalar
+  commutant; for `SU(N)` this is `20 N ≤ g⁴ C_F`, with a gap of at least `(8/25) g² C_F`
+  (`Models/YangMills/{StrongCouplingGroundVector,VacuumLink,FillingCoupling}.lean`,
+  `Reduction/ProductVacuum/{FillingBound,FillingGap}.lean`, `Examples/CompactGroupStrongCouplingGap.lean`,
+  `docs/conjectures/compact_group_gap.md`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
 - [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and
@@ -3329,7 +3332,7 @@ moved to QICLean, and `States/PEPS/LogHeightCutoff.lean`). Left: the gap of comp
 `g⁴ ≥ 19`, `docs/conjectures/compact_qed_gap.md`; at every coupling it is open).
 **The area law without a cutoff for every compact matrix group on the square lattice, given a gap
 on the gauge-invariant states, is proved** (`States/PlanarAreaLaw.lean`, `Examples/CompactGroupAreaLaw.lean`); for `SU(N)` with
-`160 e N < g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
+`20 N ≤ g⁴ C_F` no hypothesis on a gap is needed (`LGT.YangMills.exists_configEntropy_le_specialUnitary`). The entropy does not
 depend on the basis of a link (`Models/YangMills/EntropyBasis.lean`, `Reduction/BoxEntropyBasis.lean`, the latter to be
 moved to QICLean). **Under the same hypotheses the ground state is within `3/L` of a gauge-invariant
 projected entangled pair state of bond dimension at most `A L^w`**, with the heights of the links cut off at the order of `log L`

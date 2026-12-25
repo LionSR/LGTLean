@@ -13,10 +13,10 @@ the same axioms:
 - *Every compact matrix group*, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap`: the pure theory on the
   `L × L` lattice, from a gap on the gauge-invariant states. **The gap is a hypothesis.** `C` depends on the group, its representation, the bounds
   of the couplings and the gap only.
-- *`SU(N)`, `N ≥ 2`, at strong coupling*, `LGT.YangMills.exists_configEntropy_le_specialUnitary`: for `160 e N < g⁴ C_F`,
-  `C_F = (N² - 1)/(2 N)`, there is for every `L` a gauge-invariant ground state with the gap `(2/5) g² C_F`; it is unique up
+- *`SU(N)`, `N ≥ 2`, at strong coupling*, `LGT.YangMills.exists_configEntropy_le_specialUnitary`: for `20 N ≤ g⁴ C_F`,
+  `C_F = (N² - 1)/(2 N)`, there is for every `L` a gauge-invariant ground state with the gap `(g²/2) C_F - (18/5) N/g² ≥ (8/25) g² C_F`; it is unique up
   to a phase and obeys the area law. There is no hypothesis on a
-  gap and no cutoff. For `SU(2)` the condition is `g⁴ > 1280 e / 3`. See `area_law_compact_group.md`.
+  gap and no cutoff. For `SU(2)` the condition is `g⁴ ≥ 160/3`. See `area_law_compact_group.md` and `compact_group_gap.md`.
 
 The rest of this note is about compact QED.
 
@@ -161,7 +161,7 @@ chains (abstract read), and the theorem in one space dimension above.
 1. **A gap of `H` uniform in `L` at every `g ≠ 0`.** With it the area law would hold at every coupling. The missing
    estimates are listed in `compact_qed_gap.md`, section 3.
 2. **A gap for nonabelian groups at weaker coupling.** The area law follows from it for every compact group; it is proved for `SU(N)` at
-   `160 e N < g⁴ C_F` only.
+   `20 N ≤ g⁴ C_F` only (`compact_group_gap.md`).
 3. **Interactions that change the on-site level by an unbounded amount**, as for bosons with hopping. The general theorem asks for a bounded change, and
    without it the logarithmic cutoff is not available (`area_law_2d.md`).
 4. **The size of `C(g, Δ)`**: is it polynomial in `1/Δ`? The proof for spins, as formalized, is far from this.

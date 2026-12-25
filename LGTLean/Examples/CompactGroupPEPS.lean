@@ -22,8 +22,10 @@ of a link.
   hypothesis.**
 * `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling,
   `160 e N B < a₀ c`, **without a hypothesis on the gap**.
+* `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS_of_scalar_commutant`: the same
+  for `20 N B ≤ a₀ c`, if the commutant of the representation is the scalars and `N ≥ 2`.
 * `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: the same for `SU(N)`, `N ≥ 2`, with the
-  Kogut–Susskind couplings, for `160 e N < g⁴ C_F`.
+  Kogut–Susskind couplings, for `20 N ≤ g⁴ C_F`.
 
 **What is not claimed.** The vector of the network is gauge invariant; the single tensors are not
 shown to be symmetric under a group action on the bonds. An error of the order of `1/L` is that of
@@ -275,15 +277,52 @@ theorem IsLinkBasis.exists_groundVector_hasInvariantPEPS [DecidableEq κ]
   obtain ⟨Ω, E₀, h1, h2, h3, h4⟩ := hb.exists_groundVector_square hT hc ha₀ hB hstrong ha hβ
   exact ⟨Ω, E₀, h1, h2, h3, h4, H hL ha ha' hβ h1 h2 h3 fun y _ ↦ h4 y⟩
 
+/-- **Gauge-invariant projected entangled pair states at strong coupling, for a representation with
+scalar commutant.** The statement of
+`LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`
+for `20 N B ≤ a₀ c`, with the gap `a₀ c - (36/5) N B ≥ (16/25) a₀ c`, if the commutant of the
+representation is the scalars and its dimension `N` is at least two. -/
+theorem IsLinkBasis.exists_groundVector_hasInvariantPEPS_of_scalar_commutant [DecidableEq κ]
+    [Nontrivial n] (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (hc : 0 < c)
+    (hcomm : ∀ X : Matrix n n ℂ, (∀ g, D g * X = X * D g) → X ∈ Set.range (Matrix.scalar n))
+    {a₀ a₁ B : ℝ} (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B)
+    (hstrong : 20 * Fintype.card n * B ≤ a₀ * c) :
+    ∃ (C : ℝ) (h₀ : ℕ) (A w : ℝ), 0 < C ∧ 0 < A ∧ 0 < w ∧
+      ∀ {L : ℕ} {a : Link L → ℝ} {β : Corner L → ℂ}, 2 ≤ L →
+        (∀ e, a₀ ≤ a e) → (∀ e, a e ≤ a₁) → (∀ p, ‖β p‖ ≤ B) →
+        ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
+          (∀ v g, vertexGaugeL2 b (squareLinks L) v g Ω = Ω) ∧
+          (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
+            (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω k = E₀ * Ω k) ∧
+          (∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
+              (a₀ * c - 36 / 5 * (Fintype.card n * B)) *
+                (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+                  ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
+            energyForm (fun k ↦ ∑ e, a e * ev (k e))
+              (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
+                (toL2 (configBasis b _ (Link L)) y)) ∧
+          HasInvariantPEPS b (states (fun k ↦ casimirHeight C (ev k)) (uniformHeight (L + h₀))) A w
+            (3 / L) Ω := by
+  have hac : 0 < a₀ * c := mul_pos ha₀ hc
+  have hΔ : 0 < a₀ * c - 36 / 5 * (Fintype.card n * B) := by linarith
+  obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ :=
+    hb.exists_hasInvariantPEPS_of_physical_gap hT hTh ha₀ ha₁ hB hΔ
+  refine ⟨C, h₀, A, w, hC, hA, hw, fun {L a β} hL ha ha' hβ ↦ ?_⟩
+  obtain ⟨Ω, E₀, h1, h2, h3, h4⟩ :=
+    hb.exists_groundVector_square_of_scalar_commutant hT hc hcomm ha₀ hB hstrong ha hβ
+  exact ⟨Ω, E₀, h1, h2, h3, h4, H hL ha ha' hβ h1 h2 h3 fun y _ ↦ h4 y⟩
+
 end General
 
 /-- **Gauge-invariant projected entangled pair states for `SU(N)` at strong coupling, without a
 cutoff and without a hypothesis on the gap.** Let `N ≥ 2` and
-`H = (g²/2) Σ_e E_e² - (1/(2 g²)) Σ_p (tr U_p + tr U_p†)`, with `160 e N < g⁴ C_F`,
+`H = (g²/2) Σ_e E_e² - (1/(2 g²)) Σ_p (tr U_p + tr U_p†)`, with `20 N ≤ g⁴ C_F`,
 `C_F = (N² - 1)/(2 N)`. There are an orthonormal eigenbasis `b` of the electric energy of a link and
 `C > 0`, `h₀`, `A`, `w` such that for every `L ≥ 2`, on the `L × L` square lattice, there are a
 normalized gauge-invariant `Ω` and a number `E₀` with `H Ω = E₀ Ω`, such that `E₀` is the lowest
-energy on all states, with or without static charges, with the gap `(2/5) g² C_F` above it, and a
+energy on all states, with or without static charges, with the gap
+`(g²/2) C_F - (18/5) N/g² ≥ (8/25) g² C_F` above it, and a
 **gauge-invariant** unit vector within `3/L` of `Ω`, on the states of the links with
 `E² ≤ C ⌈log (L + h₀)⌉²`, is a multiple of a projected entangled pair state on the vertices,
 with the two outgoing links of a vertex as its physical space and with bond dimensions at most
@@ -296,7 +335,7 @@ theorem exists_hasInvariantPEPS_specialUnitary {n : Type*} [Fintype n] [Decidabl
     [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g : ℝ}
-    (hg : 160 * Real.exp 1 * Fintype.card n < g ^ 4 * fundamentalCasimir n) :
+    (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (_ : DecidableEq κ) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n)))
       (ev : κ → ℝ) (o : κ)
       (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
@@ -307,8 +346,9 @@ theorem exists_hasInvariantPEPS_specialUnitary {n : Type*} [Fintype n] [Decidabl
           (∑ p, hb.magneticOperator (-(1 / (2 * (g : ℂ) ^ 2))) (plaquette p).steps) Ω k =
             E₀ * Ω k) ∧
         (∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
-            2 / 5 * (g ^ 2 * fundamentalCasimir n) * (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
-              ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
+            (g ^ 2 / 2 * fundamentalCasimir n - 18 / 5 * (Fintype.card n / g ^ 2)) *
+              (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+                ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
           energyForm (fun k ↦ ∑ e, g ^ 2 / 2 * ev (k e))
             (∑ p, hb.magneticOperator (-(1 / (2 * (g : ℂ) ^ 2))) (plaquette p).steps)
               (toL2 (configBasis b _ (Link L)) y)) ∧
@@ -316,25 +356,20 @@ theorem exists_hasInvariantPEPS_specialUnitary {n : Type*} [Fintype n] [Decidabl
           (3 / L) Ω := by
   classical
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hg0 : g ≠ 0 := by
     rintro rfl
-    have : (0 : ℝ) ≤ 160 * Real.exp 1 * Fintype.card n := by positivity
     norm_num at hg
     linarith
   have hg2 : 0 < g ^ 2 := by positivity
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
     specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
-  have hstrong : 160 * Real.exp 1 * Fintype.card n * (1 / (2 * g ^ 2)) <
-      g ^ 2 / 2 * fundamentalCasimir n := by
-    rw [mul_one_div, div_lt_iff₀ (by positivity)]
-    calc _ < g ^ 4 * fundamentalCasimir n := hg
-      _ = _ := by ring
-  obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ := hb.exists_groundVector_hasInvariantPEPS hT hTh hF
-    (a₀ := g ^ 2 / 2) (a₁ := g ^ 2 / 2) (B := 1 / (2 * g ^ 2)) (by positivity) le_rfl
-    (by positivity) hstrong
+  obtain ⟨hstrong, h4⟩ := kogutSusskind_strong hg0 hg
+  obtain ⟨C, h₀, A, w, hC, hA, hw, H⟩ :=
+    hb.exists_groundVector_hasInvariantPEPS_of_scalar_commutant hT hTh hF
+      (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) (a₀ := g ^ 2 / 2) (a₁ := g ^ 2 / 2)
+      (B := 1 / (2 * g ^ 2)) (by positivity) le_rfl (by positivity) hstrong
   refine ⟨κ, inferInstance, b, ev, o, hb, C, h₀, A, w, hC, hA, hw, fun L hL ↦ ?_⟩
-  have h4 : 4 / 5 * (g ^ 2 / 2 * fundamentalCasimir n) =
-      2 / 5 * (g ^ 2 * fundamentalCasimir n) := by ring
   rw [← h4]
   exact H (L := L) (a := fun _ ↦ g ^ 2 / 2) (β := fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) hL
     (fun _ ↦ le_rfl) (fun _ ↦ le_rfl) fun _ ↦ by

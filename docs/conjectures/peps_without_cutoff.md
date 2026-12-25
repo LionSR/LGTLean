@@ -13,7 +13,7 @@ hypothesis on the gap. See "What is proved". For the literature see the last sec
   dimensions at most `A L^w`. `C, h₀, A, w` depend on the group and its representation, `a₀, a₁, B, Δ` only. The cutoff is `⌈log (L + h₀)⌉` and not
   `⌈log (3 L)⌉`, so that all `L ≥ 2` are covered. Without gauge invariance the error is `3/(2 L)` (`exists_hasNearbyPEPS_of_physical_gap`).
 - `LGT.YangMills.IsLinkBasis.exists_groundVector_hasInvariantPEPS`: the same at strong coupling, `160 e N B < a₀ c`, without a hypothesis on the gap.
-- `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: (P″), `SU(N)`, `160 e N < g⁴ C_F`.
+- `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: (P″), `SU(N)`, `20 N ≤ g⁴ C_F`.
 - `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
   states of a link, from a gap on all states.
 
@@ -30,7 +30,7 @@ The setting of `area_law_compact_group.md`: the pure theory of a compact matrix 
 vertices, with the two outgoing links of a vertex as its physical space and the states of a link of height at most `h = ⌈log (3 L)⌉`
 (electric energy `O(log² L)`), with bond dimension at most `C L^c`, whose normalized vector is within `2/L` of `Ω`, up to a phase.
 
-**(P′)** The same with a gauge-invariant PEPS. **(P″)** For `SU(N)` with `160 e N < g⁴ C_F` both without a hypothesis on the gap.
+**(P′)** The same with a gauge-invariant PEPS. **(P″)** For `SU(N)` with `20 N ≤ g⁴ C_F` both without a hypothesis on the gap.
 
 The error `L^(-s)`, or any `ε < 1/L`, is a separate question, see "The error".
 

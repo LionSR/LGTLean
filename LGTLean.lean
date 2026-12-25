@@ -603,6 +603,7 @@ import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
 import LGTLean.Models.YangMills.FermionSpectrum
 import LGTLean.Models.YangMills.Fermions
+import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeElectric
@@ -669,6 +670,7 @@ import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumHeightCutoff
+import LGTLean.Models.YangMills.VacuumLink
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts

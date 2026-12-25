@@ -27,8 +27,10 @@ link spaces is used in the statements.
   coupling, without a hypothesis on the gap**, for `160 e N B < a₀ c`, with `c` a gap of `E²` above
   the constant functions and `N` the dimension of the representation. The ground vector is unique up
   to a phase among all states, and the bound holds for every normalized one.
+* `LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le_of_scalar_commutant`: the same for
+  `20 N B ≤ a₀ c`, if the commutant of the representation is the scalars and `N ≥ 2`.
 * `LGT.YangMills.exists_configEntropy_le_specialUnitary`: the same for `SU(N)`, `N ≥ 2`, with the
-  Kogut–Susskind couplings, for `160 e N < g⁴ C_F`.
+  Kogut–Susskind couplings, for `20 N ≤ g⁴ C_F`.
 
 **The entropy** is defined through the eigenbasis and does not depend on it
 (`LGT.YangMills.IsLinkBasis.configEntropy_eq`): it is that of the state in the tensor product of the
@@ -114,6 +116,69 @@ theorem IsLinkBasis.exists_configEntropy_le_of_physical_gap (hb : IsLinkBasis μ
       ha ha' hβ (hb.isVertexTerm_vertexPenaltyL2 hT M s hr))
     (hb.hasSiteProducts_gaugeTerm_vertexPenaltyL2 s hr hβ) (hs ha hΩ1 hΩg hΩe hgap) A
 
+/-- **The area law from gapped ground vectors on all states.** For bounds `0 < a₀ ≤ a₁` and `B` of
+the couplings suppose that for every `L` and all couplings within the bounds there is a normalized
+gauge-invariant vector `Ω` with `H Ω = E₀ Ω` and a gap `δ > 0` on all states, with or without static
+charges. There is `C ≥ 0` such that for every `L` and all these couplings every normalized vector
+`Ω'` with `H Ω' = E₀ Ω'` is `z Ω` with `|z| = 1`, and for every set `A` of vertices its entropy on
+the links that leave from `A` is at most `C |∂A|`. -/
+theorem IsLinkBasis.exists_configEntropy_le_of_groundVector (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian) {a₀ a₁ B δ : ℝ} (ha₀ : 0 < a₀)
+    (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B) (hΔ : 0 < δ)
+    (h : ∀ {L : ℕ} {a : Link L → ℝ} {β : Corner L → ℂ}, (∀ e, a₀ ≤ a e) → (∀ p, ‖β p‖ ≤ B) →
+      ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
+        (∀ v g, vertexGaugeL2 b (squareLinks L) v g Ω = Ω) ∧
+        (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
+          (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω k = E₀ * Ω k) ∧
+        ∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
+            δ * (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+              ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
+          energyForm (fun k ↦ ∑ e, a e * ev (k e))
+            (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
+              (toL2 (configBasis b _ (Link L)) y)) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {L : ℕ} {a : Link L → ℝ} {β : Corner L → ℂ},
+        (∀ e, a₀ ≤ a e) → (∀ e, a e ≤ a₁) → (∀ p, ‖β p‖ ≤ B) →
+        ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
+          (∀ v g, vertexGaugeL2 b (squareLinks L) v g Ω = Ω) ∧
+          (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
+            (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω k = E₀ * Ω k) ∧
+          (∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
+              δ * (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+                ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
+            energyForm (fun k ↦ ∑ e, a e * ev (k e))
+              (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
+                (toL2 (configBasis b _ (Link L)) y)) ∧
+          ∀ Ω' : ConfigL2 (Link L) κ, ‖Ω'‖ = 1 →
+            (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω' k +
+              (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω' k = E₀ * Ω' k) →
+            (∃ z : ℂ, ‖z‖ = 1 ∧ Ω' = z • Ω) ∧
+            ∀ A : Finset ↥(rectangularDomain L L),
+              configEntropy Ω' (sitesOver (linkPos (L := L)) A) ≤ ENNReal.ofReal
+                (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
+  obtain ⟨C, hC, H⟩ := hb.exists_configEntropy_le_of_physical_gap hT hTh ha₀ ha₁ hB hΔ
+  refine ⟨C, hC, fun {L a β} ha ha' hβ ↦ ?_⟩
+  obtain ⟨Ω, E₀, h1, h2, h3, h4⟩ := h ha hβ
+  refine ⟨Ω, E₀, h1, h2, h3, h4, fun Ω' h1' h3' ↦ ?_⟩
+  have hgap : FluxTail.IsGappedGroundState (fun k : Link L → κ ↦ ∑ e, a e * ev (k e))
+      (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω E₀ δ := by
+    refine ⟨h1, h3, fun y hy hy0 ↦ ?_⟩
+    obtain ⟨x, rfl⟩ := exists_toL2_eq
+      (J := configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) hy
+    have h5 := h4 x
+    rw [hy0, norm_zero] at h5
+    rw [energyForm] at h5
+    linarith
+  have hz := hgap.eq_smul hΔ h3'
+  set z := ⟪Ω, Ω'⟫_ℂ
+  have hz1 : ‖z‖ = 1 := by
+    have h5 := congrArg norm hz
+    rwa [norm_smul, h1, h1', mul_one, eq_comm] at h5
+  refine ⟨⟨z, hz1, hz⟩, H ha ha' hβ h1' (fun v g ↦ ?_) h3' fun y _ ↦ ?_⟩
+  · rw [hz, map_smul, h2]
+  · rw [hz, inner_smul_left, norm_mul, RCLike.norm_conj, hz1, one_mul]
+    exact h4 y
+
 /-- **The area law at strong coupling, without a hypothesis on the gap.** Let the electric energy
 `E²` of a link have a gap `c > 0` above the constant functions, and let `160 e N B < a₀ c`, `N` the
 size of the matrices. There is `C ≥ 0` such that for every `L`, all `a₀ ≤ a_e ≤ a₁` and all
@@ -152,38 +217,53 @@ theorem IsLinkBasis.exists_groundVector_configEntropy_le (hb : IsLinkBasis μ hD
             ∀ A : Finset ↥(rectangularDomain L L),
               configEntropy Ω' (sitesOver (linkPos (L := L)) A) ≤ ENNReal.ofReal
                 (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
-  have hΔ : 0 < 4 / 5 * (a₀ * c) := by positivity
-  obtain ⟨C, hC, H⟩ := hb.exists_configEntropy_le_of_physical_gap hT hTh ha₀ ha₁ hB hΔ
-  refine ⟨C, hC, fun {L a β} ha ha' hβ ↦ ?_⟩
-  obtain ⟨Ω, E₀, h1, h2, h3, h4⟩ := hb.exists_groundVector_square hT hc ha₀ hB hstrong ha hβ
-  refine ⟨Ω, E₀, h1, h2, h3, h4, fun Ω' h1' h3' ↦ ?_⟩
-  have hgap : FluxTail.IsGappedGroundState (fun k : Link L → κ ↦ ∑ e, a e * ev (k e))
-      (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω E₀ (4 / 5 * (a₀ * c)) := by
-    refine ⟨h1, h3, fun y hy hy0 ↦ ?_⟩
-    obtain ⟨x, rfl⟩ := exists_toL2_eq
-      (J := configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) hy
-    have h5 := h4 x
-    rw [hy0, norm_zero] at h5
-    rw [energyForm] at h5
-    linarith
-  have hz := hgap.eq_smul hΔ h3'
-  set z := ⟪Ω, Ω'⟫_ℂ
-  have hz1 : ‖z‖ = 1 := by
-    have h5 := congrArg norm hz
-    rwa [norm_smul, h1, h1', mul_one, eq_comm] at h5
-  refine ⟨⟨z, hz1, hz⟩, H ha ha' hβ h1' (fun v g ↦ ?_) h3' fun y _ ↦ ?_⟩
-  · rw [hz, map_smul, h2]
-  · rw [hz, inner_smul_left, norm_mul, RCLike.norm_conj, hz1, one_mul]
-    exact h4 y
+  exact hb.exists_configEntropy_le_of_groundVector hT hTh ha₀ ha₁ hB (by positivity)
+    fun ha hβ ↦ hb.exists_groundVector_square hT hc ha₀ hB hstrong ha hβ
+
+/-- **The area law at strong coupling, from the vacuum links of the plaquettes.** The statement of
+`LGT.YangMills.IsLinkBasis.exists_groundVector_configEntropy_le` for a representation of dimension
+`N ≥ 2` whose commutant is the scalars, under the weaker condition `20 N B ≤ a₀ c`, with the gap
+`a₀ c - (36/5) N B ≥ (16/25) a₀ c`. -/
+theorem IsLinkBasis.exists_groundVector_configEntropy_le_of_scalar_commutant [Nontrivial n]
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (hc : 0 < c)
+    (hcomm : ∀ X : Matrix n n ℂ, (∀ g, D g * X = X * D g) → X ∈ Set.range (Matrix.scalar n))
+    {a₀ a₁ B : ℝ} (ha₀ : 0 < a₀) (ha₁ : a₀ ≤ a₁) (hB : 0 ≤ B)
+    (hstrong : 20 * Fintype.card n * B ≤ a₀ * c) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {L : ℕ} {a : Link L → ℝ} {β : Corner L → ℂ},
+        (∀ e, a₀ ≤ a e) → (∀ e, a e ≤ a₁) → (∀ p, ‖β p‖ ≤ B) →
+        ∃ (Ω : ConfigL2 (Link L) κ) (E₀ : ℝ), ‖Ω‖ = 1 ∧
+          (∀ v g, vertexGaugeL2 b (squareLinks L) v g Ω = Ω) ∧
+          (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω k +
+            (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω k = E₀ * Ω k) ∧
+          (∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
+              (a₀ * c - 36 / 5 * (Fintype.card n * B)) *
+                (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+                ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
+            energyForm (fun k ↦ ∑ e, a e * ev (k e))
+              (∑ p, hb.magneticOperator (β p) (plaquette p).steps)
+                (toL2 (configBasis b _ (Link L)) y)) ∧
+          ∀ Ω' : ConfigL2 (Link L) κ, ‖Ω'‖ = 1 →
+            (∀ k, ((∑ e, a e * ev (k e) : ℝ) : ℂ) * Ω' k +
+              (∑ p, hb.magneticOperator (β p) (plaquette p).steps) Ω' k = E₀ * Ω' k) →
+            (∃ z : ℂ, ‖z‖ = 1 ∧ Ω' = z • Ω) ∧
+            ∀ A : Finset ↥(rectangularDomain L L),
+              configEntropy Ω' (sitesOver (linkPos (L := L)) A) ≤ ENNReal.ofReal
+                (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
+  have hac : 0 < a₀ * c := mul_pos ha₀ hc
+  exact hb.exists_configEntropy_le_of_groundVector hT hTh ha₀ ha₁ hB (by linarith)
+    fun ha hβ ↦ hb.exists_groundVector_square_of_scalar_commutant hT hc hcomm ha₀ hB hstrong ha hβ
 
 end General
 
 /-- **The area law for `SU(N)` at strong coupling, without a cutoff and without a hypothesis on the
 gap.** Let `N ≥ 2` and `H = (g²/2) Σ_e E_e² - (1/(2 g²)) Σ_p (tr U_p + tr U_p†)`, with
-`160 e N < g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There are an orthonormal eigenbasis `b` of the electric
+`20 N ≤ g⁴ C_F`, `C_F = (N² - 1)/(2 N)`. There are an orthonormal eigenbasis `b` of the electric
 energy of a link and `C ≥ 0` such that for every `L`, on the `L × L` square lattice, there are a
 normalized gauge-invariant `Ω` and a number `E₀` with `H Ω = E₀ Ω`, such that `E₀` is the lowest
-energy on all states, with or without static charges, with the gap `(2/5) g² C_F` above it, and
+energy on all states, with or without static charges, with the gap
+`(g²/2) C_F - (18/5) N/g² ≥ (8/25) g² C_F` above it, and
 every normalized vector `Ω'` with `H Ω' = E₀ Ω'` is `z Ω` with `|z| = 1`, and has at most the
 entropy `C |∂A|` on the links that leave from `A`, for every set `A` of vertices.
 
@@ -197,7 +277,7 @@ theorem exists_configEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidabl
     [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
     {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) {g : ℝ}
-    (hg : 160 * Real.exp 1 * Fintype.card n < g ^ 4 * fundamentalCasimir n) :
+    (hg : 20 * Fintype.card n ≤ g ^ 4 * fundamentalCasimir n) :
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
       (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
@@ -207,7 +287,8 @@ theorem exists_configEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidabl
           (∑ p, hb.magneticOperator (-(1 / (2 * (g : ℂ) ^ 2))) (plaquette p).steps) Ω k =
             E₀ * Ω k) ∧
         (∀ y, E₀ * ‖toL2 (configBasis b (Fin (L + 1) × Fin (L + 1)) (Link L)) y‖ ^ 2 +
-            2 / 5 * (g ^ 2 * fundamentalCasimir n) * (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
+            (g ^ 2 / 2 * fundamentalCasimir n - 18 / 5 * (Fintype.card n / g ^ 2)) *
+            (‖toL2 (configBasis b _ (Link L)) y‖ ^ 2 -
               ‖⟪Ω, toL2 (configBasis b _ (Link L)) y⟫_ℂ‖ ^ 2) ≤
           energyForm (fun k ↦ ∑ e, g ^ 2 / 2 * ev (k e))
             (∑ p, hb.magneticOperator (-(1 / (2 * (g : ℂ) ^ 2))) (plaquette p).steps)
@@ -221,24 +302,19 @@ theorem exists_configEntropy_le_specialUnitary {n : Type*} [Fintype n] [Decidabl
             configEntropy Ω' (sitesOver (linkPos (L := L)) A) ≤ ENNReal.ofReal
               (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  have hn : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hg0 : g ≠ 0 := by
     rintro rfl
-    have : (0 : ℝ) ≤ 160 * Real.exp 1 * Fintype.card n := by positivity
     norm_num at hg
     linarith
   have hg2 : 0 < g ^ 2 := by positivity
   obtain ⟨κ, b, ev, o, hb⟩ := exists_isLinkBasis μ continuous_specialUnitaryHom
     specialUnitaryHom_mem_unitaryGroup hT (hasLinkGap_specialUnitary hT)
-  have hstrong : 160 * Real.exp 1 * Fintype.card n * (1 / (2 * g ^ 2)) <
-      g ^ 2 / 2 * fundamentalCasimir n := by
-    rw [mul_one_div, div_lt_iff₀ (by positivity)]
-    calc _ < g ^ 4 * fundamentalCasimir n := hg
-      _ = _ := by ring
-  obtain ⟨C, hC, H⟩ := hb.exists_groundVector_configEntropy_le hT hTh hF (a₀ := g ^ 2 / 2)
+  obtain ⟨hstrong, h4⟩ := kogutSusskind_strong hg0 hg
+  obtain ⟨C, hC, H⟩ := hb.exists_groundVector_configEntropy_le_of_scalar_commutant hT hTh hF
+    (fun _ ↦ mem_range_scalar_of_commute_specialUnitary) (a₀ := g ^ 2 / 2)
     (a₁ := g ^ 2 / 2) (B := 1 / (2 * g ^ 2)) (by positivity) le_rfl (by positivity) hstrong
   refine ⟨κ, b, ev, o, hb, C, hC, fun L ↦ ?_⟩
-  have h4 : 4 / 5 * (g ^ 2 / 2 * fundamentalCasimir n) =
-      2 / 5 * (g ^ 2 * fundamentalCasimir n) := by ring
   rw [← h4]
   exact H (L := L) (a := fun _ ↦ g ^ 2 / 2) (β := fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2)))
     (fun _ ↦ le_rfl) (fun _ ↦ le_rfl) fun _ ↦ by
