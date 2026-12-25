@@ -538,6 +538,7 @@ import LGTLean.Net.Leakage.Eigenstate
 import LGTLean.Net.Leakage.EnergyBound
 import LGTLean.Net.Leakage.Evolution
 import LGTLean.Net.Leakage.Existence
+import LGTLean.Net.Leakage.FirstOrderResonance
 import LGTLean.Net.Leakage.Generator
 import LGTLean.Net.Leakage.LightConeSimulation
 import LGTLean.Net.Leakage.LightConeTruncation
