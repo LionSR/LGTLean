@@ -335,6 +335,7 @@ import LGTLean.Models.QuantumLink.NoncompliantProtection
 import LGTLean.Models.QuantumLink.NoncompliantResonance
 import LGTLean.Models.QuantumLink.SecondOrderAmplitude
 import LGTLean.Models.QuantumLink.SourceState
+import LGTLean.Models.QuantumLink.SpinS
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
@@ -408,6 +409,7 @@ import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
 import LGTLean.Models.TruncatedU1.GaussRotation
+import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
