@@ -85,8 +85,9 @@ theorem bumpKernel_biAct (δ : ℝ) (a : L → specialUnitaryGroup n ℂ) (Y : L
     change (a l : Matrix n n ℂ) * 1 * (a l : Matrix n n ℂ)ᴴ = 1
     rw [Matrix.mul_one, unitary_right]
   have h2 : sqF (biAct a a Y - oneLinks) = sqF (Y - oneLinks) := by
-    rw [← h1, ← map_sub]
-    exact sqF_biAct _ _ _
+    have h3 : biAct a a Y - oneLinks = biAct a a (Y - oneLinks) := by rw [map_sub, h1]
+    rw [h3]
+    exact sqF_biAct a a (Y - oneLinks)
   rw [bumpKernel, h2, bumpKernel]
 
 variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
