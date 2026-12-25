@@ -184,6 +184,7 @@ import LGTLean.Models.Schwinger.GaugeElimination
 import LGTLean.Models.Schwinger.GaugeFixed
 import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
+import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.Models.Schwinger.Source
 import LGTLean.Models.Schwinger.Truncation
 import LGTLean.Models.StaggeredRing.Shift
@@ -339,6 +340,7 @@ import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries

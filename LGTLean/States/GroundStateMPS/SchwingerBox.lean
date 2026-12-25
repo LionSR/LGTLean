@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.Schwinger.Fermions
+import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.States.GroundStateMPS.Chain
 
 /-!
@@ -35,7 +35,6 @@ by Gauss' law, here they are kept.
 * `LGT.GroundStateMPS.fluxBox`, `LGT.GroundStateMPS.chainConfig` — the box, and its configurations
   as those of the chain.
 * `LGT.GroundStateMPS.hopMatrix` — the hopping term of a link.
-* `LGT.GroundStateMPS.gaussSector` — the configurations that satisfy Gauss' law.
 
 ## Main results
 
@@ -53,6 +52,7 @@ namespace LGT
 namespace GroundStateMPS
 
 open FluxTail FluxMatter
+open Schwinger (gaussSector divergence_chain)
 
 /-! ### Matrices with one entry in every row and column -/
 
@@ -331,39 +331,6 @@ theorem boxMatrix_hopData :
 end Hamiltonian
 
 /-! ### Gauss' law -/
-
-/-- Gauss' law with static charges `s`: the configurations with `n_v = div_v x + s_v` at every site.
-On the open chain `div_v x = x_v - x_{v-1}`, where the flux of a missing link is zero
-(`LGT.GroundStateMPS.divergence_chain`). -/
-def gaussSector (s : Fin (L + 1) → ℤ) : Set ((Fin (L + 1) → Bool) × (Fin L → ℤ)) :=
-  {c | ∀ v, occNum c.1 v = gaussCharge (Schwinger.chain L) s c.2 v}
-
-instance (s : Fin (L + 1) → ℤ) : DecidablePred (· ∈ gaussSector s) := fun c ↦
-  inferInstanceAs (Decidable (∀ v, occNum c.1 v = gaussCharge (Schwinger.chain L) s c.2 v))
-
-/-- The divergence on the open chain: the flux on the right minus the flux on the left. -/
-theorem divergence_chain (x : Fin L → ℤ) (v : Fin (L + 1)) :
-    (Schwinger.chain L).divergence x v = (if h : v.val < L then x ⟨v.val, h⟩ else 0) -
-      if h : 0 < v.val then x ⟨v.val - 1, by omega⟩ else 0 := by
-  rw [Lattice.divergence]
-  congr 1
-  · split_ifs with h
-    · rw [Finset.sum_eq_single ⟨v.val, h⟩ (fun l _ hl ↦ ite_eq_right fun hl' ↦ hl ?_) (by simp)]
-      · exact ite_eq_left (Fin.ext rfl)
-      · exact Fin.ext (show l.val = v.val from congrArg Fin.val hl')
-    · exact Finset.sum_eq_zero fun l _ ↦ ite_eq_right fun hl ↦ h (by rw [← hl]; exact l.isLt)
-  · split_ifs with h
-    · rw [Finset.sum_eq_single ⟨v.val - 1, by omega⟩ (fun l _ hl ↦ ite_eq_right fun hl' ↦ hl ?_)
-        (by simp)]
-      · exact ite_eq_left (Fin.ext (by simp only [Fin.val_succ]; omega))
-      · refine Fin.ext ?_
-        have := congrArg Fin.val hl'
-        simp only [Fin.val_succ] at this
-        simp only
-        omega
-    · refine Finset.sum_eq_zero fun l _ ↦ ite_eq_right fun hl ↦ h ?_
-      rw [← hl, Fin.val_succ]
-      omega
 
 /-- The digit of the flux zero, for the unused flux digit of the last site. -/
 def zeroFlux (hΛ₀ : 0 < Λ₀) : Fin (4 * Λ₀ - 1) :=

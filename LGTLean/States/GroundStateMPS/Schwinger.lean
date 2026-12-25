@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.FluxMatter.GroundState
 import LGTLean.States.GroundStateMPS.BondDimension
 import LGTLean.States.GroundStateMPS.SchwingerBox
 
@@ -34,7 +33,10 @@ law.
 **The hypotheses** are `g ≠ 0`, `|t_l| ≤ κ` with `κ > 0`, and those on `Ω`: `H Ω = E₀ Ω`, `‖Ω‖ = 1`,
 Gauss' law, and `⟨y, H y⟩ ≥ (E₀ + Δ) ‖y‖²` for the finitely supported `y` orthogonal to `Ω` that
 satisfy Gauss' law with the same static charges. States with other static charges may have any
-energy.
+energy. If all `t_l` are nonzero and `0 ≤ Σ_v s_v ≤ L + 1`, such an `Ω` exists with some gap `Δ > 0`
+(`LGT.Schwinger.exists_isGappedGroundStateOn_gaussSector`), so that no hypothesis on `Ω` remains
+(`LGT.GroundStateMPS.exists_groundState_isOpenMPS_schwinger`). How the gap depends on the length and
+the couplings is not known here, and the bond dimension depends on the gap.
 
 **The growth of the bond dimension** for fixed `g`, `κ` and `Δ`, with `x = 24 (L + 1) / ε`:
 
@@ -47,9 +49,9 @@ energy.
   dimension that grows with the cutoff.
 
 On the open chain the occupations and the static charges determine the fluxes, so that finitely many
-configurations satisfy Gauss' law, all with `|x_l| ≤ L + 1 + Σ_v |s_v|`. The cutoff above grows more
-slowly with the length, as its logarithm if `ω` is replaced by `0`, and the proof does not use this
-finiteness.
+configurations satisfy Gauss' law (`LGT.Schwinger.finite_gaussSector`), all with
+`|x_l| ≤ L + 1 + Σ_v |s_v|`. The cutoff above grows more slowly with the length, as its logarithm if
+`ω` is replaced by `0`, and the approximation does not use this finiteness.
 
 **The proof.**
 
@@ -88,6 +90,8 @@ Matrix product states represent ground states faithfully: Verstraete and Cirac, 
 
 * `LGT.GroundStateMPS.exists_isOpenMPS_schwinger` — **gauge-invariant matrix product states for the
   ground state of the untruncated Schwinger model with given static charges**.
+* `LGT.GroundStateMPS.exists_groundState_isOpenMPS_schwinger` — the same without hypotheses on the
+  ground state, whose existence and gap are proved.
 * `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_of_isLowerBound` — the same with a smaller cutoff
   if the ground state energy is the least energy for all static charges.
 * `LGT.GroundStateMPS.exists_isOpenMPS_schwinger_of_isGappedGroundState` — the same for a gap on the
@@ -110,6 +114,7 @@ namespace LGT
 namespace GroundStateMPS
 
 open FluxTail TNLean.MPS.AreaLaw FluxMatter
+open Schwinger (gaussSector hopData_perm_mem_gaussSector)
 
 variable {L Λ₀ : ℕ}
 
@@ -129,14 +134,6 @@ theorem norm_hoppingPart_hopData_le (hκ : ∀ l, ‖t l‖ ≤ κ) :
   change |‖t l‖| ≤ κ
   rw [abs_norm]
   exact hκ l
-
-/-- Every hop preserves Gauss' law. -/
-theorem hopData_perm_mem_gaussSector (k : Empty ⊕ Fin L)
-    (c : (Fin (L + 1) → Bool) × (Fin L → ℤ)) :
-    (Schwinger.hopData g m t).perm k c ∈ gaussSector s ↔ c ∈ gaussSector s := by
-  have h (c) : c ∈ gaussSector s ↔ staticCharge (Schwinger.chain L) c = s :=
-    staticCharge_eq_iff.symm
-  rw [h, h, staticCharge_perm]
 
 /-- **A lower bound of the energy of the Schwinger model**, for all static charges:
 `Σ_v min(m_v, 0) - 2 L κ`. -/
@@ -433,6 +430,26 @@ theorem exists_isOpenMPS_schwinger (hg : g ≠ 0) (hκ0 : 0 < κ) (hκ : ∀ l, 
   exact exists_isOpenMPS_schwinger_of_cutoff hg hκ0 hκ hΔ hΩ hE hε hε1
     (fluxCutoff_pos L g hκ0 hΔ _ hε hε1) (le_fluxCutoff_sq L hg hκ0 hΔ _ hε hε1)
     (fluxCutoff_spec L hg hκ0 hΔ _ hε hε1)
+
+/-- **The same without hypotheses on the ground state.** Let `g ≠ 0` and `0 < |t_l| ≤ κ`, and let
+the static charges satisfy `0 ≤ Σ_v s_v ≤ L + 1`, which is the condition that some configuration
+satisfies Gauss' law. The untruncated Hamiltonian has a normalized ground state `Ω` among the
+functions that satisfy Gauss' law, with a gap `Δ > 0`, and for every `0 < ε ≤ 1` there is a matrix
+product state within `ε` of `Ω` as in `LGT.GroundStateMPS.exists_isOpenMPS_schwinger`. -/
+theorem exists_groundState_isOpenMPS_schwinger (hg : g ≠ 0) (hκ0 : 0 < κ)
+    (hκ : ∀ l, ‖t l‖ ≤ κ) (ht : ∀ l, t l ≠ 0) (m : Fin (L + 1) → ℝ) (hs : 0 ≤ ∑ v, s v)
+    (hs' : ∑ v, s v ≤ L + 1) :
+    ∃ (Ω : ℓ²((Fin (L + 1) → Bool) × (Fin L → ℤ), ℂ)) (E₀ Δ : ℝ), 0 < Δ ∧
+      (Schwinger.hopData g m t).IsGappedGroundStateOn (gaussSector s) Ω E₀ Δ ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ Ψ : ℓ²((Fin (L + 1) → Bool) × (Fin L → ℤ), ℂ),
+        ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ ε ∧ (∀ c ∉ gaussSector s, Ψ c = 0) ∧
+        (∀ c l, 2 * (fluxCutoff L g κ Δ (energyExcess m κ E₀) ε : ℤ) ≤ |c.2 l| → Ψ c = 0) ∧
+        IsOpenMPS (L + 1) (2 * (4 * fluxCutoff L g κ Δ (energyExcess m κ E₀) ε - 1))
+          (schwingerBondDim L (fluxCutoff L g κ Δ (energyExcess m κ E₀) ε) κ Δ ε)
+          (fun c ↦ Ψ (chainConfig L (fluxCutoff L g κ Δ (energyExcess m κ E₀) ε) c)) := by
+  obtain ⟨Ω, E₀, Δ, hΔ, hΩ, -⟩ := Schwinger.exists_isGappedGroundStateOn_gaussSector g m ht
+    (Schwinger.gaussSector_nonempty_iff.2 ⟨hs, hs'⟩)
+  exact ⟨Ω, E₀, Δ, hΔ, hΩ, fun ε hε hε1 ↦ exists_isOpenMPS_schwinger hg hκ0 hκ hΔ hΩ hε hε1⟩
 
 /-- **The ground state of the untruncated Schwinger model.** If the ground state energy `E₀` of the
 sector is the least energy for all static charges, the term with `ω` in the cutoff of
