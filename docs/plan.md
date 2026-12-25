@@ -1647,6 +1647,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The coefficients of the planar one-link integral count description trees (2611.11670
   `gww-tree-refinement`, `LGT.OneLink.planarCoeff_eq_sum_descriptionTrees`); record in
   `docs/conjectures/description_trees.md`
+- [x] The leading term of the `SU(N)` Weingarten function (1812.06069 `WgSUN_asymp`, false as
+  printed for `q ≥ 2`; `LGT.OneLink.weingartenSU_asymptotics`); record in
+  `docs/conjectures/weingarten_su_asymptotics.md`
 
 Notes for whoever continues:
 

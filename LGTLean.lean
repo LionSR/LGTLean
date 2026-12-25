@@ -45,6 +45,7 @@ import LGTLean.Examples.OneLink.SmallCouplingLimit
 import LGTLean.Examples.OneLink.SourceShift
 import LGTLean.Examples.OneLink.TransitionOrder
 import LGTLean.Examples.OneLink.UnitaryCharacter
+import LGTLean.Examples.OneLink.Weingarten
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
