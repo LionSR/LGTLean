@@ -430,6 +430,14 @@ theorem exists_regionEntropy_le_of_scan {s C₀ e₀ ℓ θ a : ℝ} (hs : 0 ≤
 
 /-! ### Gapped spin systems -/
 
+open Scan Scan.CollarScan in
+/-- The sites of `A` of depth between `1` and `j` are those of the shell `T_j ∖ T`. -/
+theorem positiveDepthPrefix_ambientDepth {T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
+    (A : Finset ↥Λ) (j : ℕ) :
+    positiveDepthPrefix A (fun x ↦ ambientDepth T hT x.val) (j : ℤ) =
+      target A (ambientDilation T j \ T) := by
+  rw [positiveDepthPrefix_eq_filter_ambientDilation, Int.toNat_natCast, target]
+
 section Spins
 
 open Scan Scan.CollarScan SpectralFilter
@@ -448,11 +456,6 @@ private def scanner {T : Finset (ℤ × ℤ)} (hT : T.Nonempty) (A : Finset ↥�
   D := F.D n
   r₀ := roundedLogRadius Cr n
   C₁ := C₁
-
-private theorem prefix_eq {T : Finset (ℤ × ℤ)} (hT : T.Nonempty) (A : Finset ↥Λ) (j : ℕ) :
-    positiveDepthPrefix A (fun x ↦ ambientDepth T hT x.val) (j : ℤ) =
-      target A (ambientDilation T j \ T) := by
-  rw [positiveDepthPrefix_eq_filter_ambientDilation, Int.toNat_natCast, target]
 
 private theorem nonempty_of_target {A : Finset ↥Λ} {T : Finset (ℤ × ℤ)}
     (h : (target A T).Nonempty) : T.Nonempty :=
@@ -508,7 +511,7 @@ theorem exists_roughScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ e₀ : �
       exact_mod_cast h6.trans_lt h5)
     hin.entropy_target_le (fun j hj ↦ by
       have h5 := hin.entropy_shell_le j hj
-      rw [← prefix_eq hT] at h5
+      rw [← positiveDepthPrefix_ambientDepth hT] at h5
       exact h5)
   refine key.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
   unfold bootstrapRestoredBudgetCoefficient bootstrapRestoredBudgetBaseCoefficient
@@ -560,7 +563,7 @@ theorem exists_sharpScanBound {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {J Δ : ℝ} (h
       exact_mod_cast h6.trans_lt h5)
     hin.entropy_target_le (fun j hj ↦ by
       have h5 := hin.entropy_shell_le j (hj.trans hw.le)
-      rw [← prefix_eq hT, ← hw] at h5
+      rw [← positiveDepthPrefix_ambientDepth hT, ← hw] at h5
       exact h5)).2
   rw [finalTemplateScanner_truncationSet] at key
   change 2 * regionMutualInformation Ω (target A T)
