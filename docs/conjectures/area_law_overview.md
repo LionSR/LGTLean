@@ -13,6 +13,7 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 | `S(A) ≤ C \|∂A\|`, pure theory of a compact matrix group | `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_of_physical_gap` |
 | the same for planar Hamiltonians with infinitely many states at a site | `LGT.LocalCutoff.exists_configEntropy_le` |
 | PEPS, bond dimension `A L^w`, error `3/(2 L)`, gauge invariant | `LGT.YangMills.IsLinkBasis.exists_hasInvariantPEPS_of_physical_gap` |
+| the same with a tensor on every vertex and link and every tensor symmetric under the group | `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap` |
 | the same with finitely many states of commuting matter at a vertex, from a gap on *all* states | `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_gap` |
 
 **The hypothesis can be met**: at strong coupling the gap is proved, uniformly in the lattice.
@@ -20,8 +21,10 @@ approximations by projected entangled pair states of polynomial bond dimension.*
 | Theory | Condition | Declaration |
 |---|---|---|
 | `SU(N)`, `N ≥ 2` | `20 N ≤ g⁴ C_F` | `LGT.YangMills.exists_configEntropy_le_specialUnitary`, `exists_hasInvariantPEPS_specialUnitary` |
+| compact matrix groups on any finite lattice, in any dimension of space; area law with an explicit constant | `640 e d² N² B ≤ Δ`; for `SU(N)` `2560 e (D-1)² N² ≤ g⁴ C_F` | `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`, `exists_groundVector_hypercubic_specialUnitary` |
 | compact QED | `21 ≤ g⁴` | `LGT.CompactQED.exists_fluxEntropy_le_of_le` |
 | compact group with heavy commuting matter | `320 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_matter`, `exists_groundState_matter_hasGaussPEPS` |
+| compact group with heavy fermions whose parity is a gauge transformation, such as `SU(N)` with `N` even and `U(N)`, masses of either sign; gap on the gauge-invariant states | `43264 e N B < Δ₀` | `LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary` |
 
 ## What is not the novelty
 
@@ -30,13 +33,10 @@ gapped product ground state, also with infinitely many states at a site. The Kog
 condition, the open lattice and the formal proof.
 
 **At strong coupling there are simpler ways to the area law.** For compact QED at `g⁴ ≥ 640 e` the library has one, by an expansion and with an explicit constant
-(`LGTLean/Examples/StrongCouplingAreaLawUntruncated.lean`). For `SU(N)` we expect the same. *Paper argument, with one gap:* the ground state is `Ω = e^{a†(T)} |o⟩`, `T` a function of the
-excited configurations and `a†` the operator that creates them. Split `T = T_A + T_B + T_×`, `T_×` the configurations with excitations on both sides of the cut, and let `K = Σ |T_×(y)|`. The operators
-that create one configuration commute, are partial isometries and are products over the cut. So `φ = e^{a†(T_A + T_B)} |o⟩` is a product vector with `‖φ‖ ≤ e^K ‖Ω‖`, the sum of the Schmidt coefficients of
-`Ω/‖Ω‖` is at most `e^{2K}`, and `S ≤ S_{1/2} ≤ 4K`, in every dimension of space and for any number of states of a link. **The gap in the argument is the bound `K ≤ c |∂A|`**, an `ℓ¹` bound of `T`
-that decays with the size of an excitation; for a nonabelian group it is not proved here. (A way to it, on paper: measure `T` on a set of links by the projective tensor norm over all links. A plaquette term is a sum of `N⁴`
-products of contractions of single links, and so is `e^{-t H_E}`, so these operators are bounded in this norm whatever the number of states of a link.) A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is
-a sketch only.
+(`LGTLean/Examples/StrongCouplingAreaLawUntruncated.lean`). For every compact matrix group on **any finite lattice, in any dimension of space**, it is
+`LGT.YangMills.IsLinkBasis.exists_groundVector_expansion` (`LGTLean/Examples/CompactGroupExpansionAreaLaw.lean`), with `S(A) ≤ |∂A|/(8 d)`, `d` the number of plaquettes at a link; for `SU(N)` on the hypercubic
+lattice of dimension `D` the condition is `2560 e (D-1)² N² ≤ g⁴ C_F`. The proof is `area_law_expansion_nonabelian.md`: the ground state is `Ω = e^{a†(T)} |o⟩`, and the part of `T` across the cut is small in the trace norm.
+It does not use a gap as a hypothesis, and it says nothing beyond strong coupling. A similar expansion should give PEPS of polynomial bond dimension with a much smaller exponent; this is a sketch only.
 
 So the theorems at strong coupling show that the hypotheses of the general theorem are not empty. **The weight is on the implication from the gap, at every coupling where there is one.**
 
@@ -65,6 +65,6 @@ specific heat see `area_law_result.md`.
 - **The entropy** is that of the state in the tensor product of the spaces `L²(G)` of the links, for the links that begin in a set of vertices. The same bounds are proved for
   the algebra of the gauge-invariant operators of the region, as an infimum over complete measurements by its minimal projections (`LGTLean/Examples/GaugeAlgebraAreaLaw.lean`). For `U(1)` this is proved to be the
   same number; for a nonabelian group its identification with the entropy of the state on the algebra is on paper (`area_law_gauge_algebra.md`).
-- **Fermions**: at strong coupling and with a large mass the gap and the area law are proved for a group with a central element that acts as the fermion parity (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`,
-  `area_law_matter.md`); the hypotheses on the matter have no explicit instance in Lean yet, and groups such as `SU(3)` are not covered.
-- **Not covered**: a proof of the gap at weak coupling, the continuum limit, three space dimensions, light matter.
+- **Fermions**: at strong coupling and with a large mass the gap on the gauge-invariant states and the area law are proved for a group with a central element that acts as the fermion parity
+  (`LGT.YangMills.IsLinkBasis.exists_groundState_fermions`, `area_law_matter.md`), with `SU(N)`, `N` even, and `U(N)` as explicit cases (`LGT.YangMills.exists_hasFermionAreaLaw_specialUnitary`, `exists_hasFermionAreaLaw_unitary`). Fermions with odd `N` for `SU(N)`, such as `SU(3)`, are not covered.
+- **Not covered**: a proof of the gap at weak coupling, the continuum limit, the implication from a gap in three space dimensions, light matter.

@@ -17,7 +17,7 @@ stated on the states of the link model.
 | 2 and 2a: triangle relation for all scars with `O_kin = ±2` | Lean, all even tori with `Lx, Ly ≥ 4` |
 | 2b. The three spaces of the relation are nonzero | Lean, `Lx, Ly ≥ 4` |
 | 3. At least `2^{Lx/2}` anomalous zero modes | Lean, `Ly ≥ 4` |
-| Uniqueness of the triplet beyond `4 × 4` | open; numerical on `6 × 4`, `8 × 4`, `6 × 6` |
+| Uniqueness of the triplet beyond `4 × 4` | open in general; by computer on `6 × 4`, `8 × 4`, `10 × 4`, `12 × 4`, `6 × 6`, `8 × 6` |
 
 ## Definitions
 
@@ -131,3 +131,9 @@ does not hold in that generality. The argument there treats one plaquette at a t
 * Uniqueness of the triplet for lattices other than `4 × 4`, where there are three. The reduction to
   common spanning trees, further numerical evidence and the generalization to other lattices and
   surfaces are in [`cell_complex_scars.md`](cell_complex_scars.md).
+  By computer: the functions on the configurations with `h - 1` counterclockwise plaquettes whose
+  sums over the cells vanish form a space of dimension one modulo the prime `2^31 - 19` on `6 × 4`,
+  `8 × 4`, `10 × 4`, `12 × 4`, `6 × 6` and `8 × 6`, and of dimension three on `4 × 4`. The dimension
+  modulo a prime is an upper bound for the one over `ℂ`, and the triplet exists
+  (`tripletState_ne_zero`), so it is unique on these six lattices, if the program is correct. This
+  is not in Lean.

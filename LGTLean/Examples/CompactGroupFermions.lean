@@ -279,8 +279,8 @@ def orderSignL2 {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n]
 and the fermions of `LGT.YangMills.IsLinkBasis.exists_groundState_fermions` and every order `r` of
 the vertices there is a unit vector `Ω` such that `W Ω` is the ground state of the Hamiltonian with
 fermions on the gauge-invariant states, with a gap of at least `(12/13) Δ₀` there; it is unique up
-to a factor and has the lowest energy of all gauge-invariant eigenvectors. `Ω` satisfies the area law,
-with a constant that does not depend on the lattice or on the order. -/
+to a factor and has the lowest energy of all gauge-invariant eigenvectors. `Ω` satisfies the area
+law, with a constant that does not depend on the lattice or on the order. -/
 theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_groundState {G : Type*} [Group G]
     {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*} {Mm : Type*}
     [AddCommGroup Mm] [Module ℂ Mm] [Finite m]

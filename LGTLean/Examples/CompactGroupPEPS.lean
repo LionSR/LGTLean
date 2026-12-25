@@ -27,11 +27,11 @@ of a link.
 * `LGT.YangMills.exists_hasInvariantPEPS_specialUnitary`: the same for `SU(N)`, `N ≥ 2`, with the
   Kogut–Susskind couplings, for `20 N ≤ g⁴ C_F`.
 
-**What is not claimed.** The vector of the network is gauge invariant; the single tensors are not
-shown to be symmetric under a group action on the bonds. An error of the order of `1/L` is that of
-the theorem in TNLean on which the proof rests; a smaller error is not treated. The statements are
-about a lattice at a fixed coupling, uniform in its size, and not about a continuum limit; the
-constants depend on the coupling.
+**What is not claimed.** The vector of the network is gauge invariant; symmetric single tensors are
+the subject of `LGTLean/Examples/CompactGroupSymmetricPEPS.lean`. An error of the order of `1/L` is
+that of the theorem in TNLean on which the proof rests; a smaller error is not treated. The
+statements are about a lattice at a fixed coupling, uniform in its size, and not about a continuum
+limit; the constants depend on the coupling.
 
 **The bound is asymptotic.** The exponent `w` of the proof contains the congestion
 `685013510424821760` of the routing in TNLean as a factor. An exact network for the state has a

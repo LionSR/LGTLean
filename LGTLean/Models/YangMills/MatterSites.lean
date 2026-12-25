@@ -42,8 +42,8 @@ are those of the general theory.
 
 **Hypotheses on the matter** (`LGT.YangMills.MatterSites.IsUnitaryMatter`): the gauge group acts by
 unitary operators, `ψ†_a` is the adjoint of `ψ_a`, and both are contractions, in the form of
-`ManyBody.HasDefect`. Fermions are not covered, since their operators at different vertices
-anticommute.
+`ManyBody.HasDefect`. The operators at different vertices commute here; for fermions see
+`LGTLean/Models/YangMills/FermionSites.lean`.
 -/
 
 open ManyBody MeasureTheory LGT.LocalCutoff

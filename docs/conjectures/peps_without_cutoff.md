@@ -22,8 +22,14 @@ hypothesis on the gap; and both with commuting matter. See "What is proved". For
 - `LGT.LocalCutoff.exists_hasNearbyPEPS` (`States/PEPS/PlanarApproximation.lean`): the approximation for planar Hamiltonians on the links with any set of
   states of a link, from a gap on all states.
 
-**Limits.** The vector of the network is gauge invariant; that its tensors can be chosen symmetric under an action of the group on the bonds is not
-shown. The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
+**Symmetric tensors.** For the pure theory the network can be chosen with tensors on the vertices and links that satisfy the local conditions of Zohar and Burrello, with a polynomial
+bond dimension: `LGT.YangMills.IsLinkBasis.exists_hasSymmetricPEPS_of_physical_gap`, `exists_hasSymmetricPEPS_specialUnitary` (`Examples/CompactGroupSymmetricPEPS.lean`). It follows from a general
+statement for every compact group and every finite lattice, `LGT.PEPS.exists_isSymmetric_of_gaugeOp_eq` (`States/PEPS/SymmetricTensors.lean`): if the state of any tensors is gauge invariant, it is the state of
+symmetric tensors, with bond dimensions multiplied by `|K|²`, `K` the states of a link, without injectivity. The state is its mean over the gauge transformations, and this mean factorizes over the vertices. That the projection onto the gauge-invariant space is a
+tensor network is known, arXiv:1405.4811, `gauge_magnets_prx.tex`, lines 479–535 and 620–625. For a *global* symmetry the argument fails for infinite compact groups, since the mean is over one group element.
+The representations on the bonds are not decomposed into irreducible ones, and matter is not included in the corollary.
+
+**Limits.** The proofs depend on TNLean's formalization of the approximation for spins. The exponent `w` contains TNLean's congestion number `685013510424821760` as
 a factor: this is a statement about polynomial growth and not a practical bound. An exact network has a bond dimension of at most `q^{O(L²)}`,
 which is smaller than `A L^w` until `L` is of the order `10⁸` (an estimate). See `area_law_overview.md`. Errors below the order of `1/L` are not treated.
 
