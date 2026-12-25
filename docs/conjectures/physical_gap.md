@@ -53,7 +53,7 @@ physical. It holds for links and commuting matter, and for the transformed fermi
 |---|---|---|---|---|
 | 10 | One cutoff for all links | `States/UniformCutoff.lean` | as 1 and 2 | With (M) |
 | 11 | Patches | `Net/ProductTerms/PatchEnergy.lean`, `States/PEPS/PatchSupply.lean` | a product of filters `(x_j + b)^{-a/2}` on nested squares that minimizes a norm | Yes, after the same change as in 6 |
-| 12 | Information reset | `States/PEPS/InformationReset.lean`, on TNLean `reset_localized_filter_of_supported_gaussian` | gap of `K = H ⊗ 1 + 1 ⊗ H` and of `F_A K F_A` on `V (Ω ⊗ Ω)`, `V` any operator on the buffer | Yes, after a change, see "The reset". The swapped state indeed violates the Gauss law of the two copies at the boundary of `A`, but not the exchanged Gauss law |
+| 12 | Information reset | `States/PEPS/InformationReset.lean`, on TNLean `reset_localized_filter_of_supported_gaussian` | gap of `K = H ⊗ 1 + 1 ⊗ H` and of `F_A K F_A` on `V (Ω ⊗ Ω)`, `V` any operator on the buffer | **Yes, proved in Lean**, `LGT.ProductTerms.information_reset_invariant` (`States/PEPS/InvariantReset.lean`), see "The reset". The swapped state indeed violates the Gauss law of the two copies at the boundary of `A`, but not the exchanged Gauss law |
 | 13 | Gauge invariance of the network | `States/PEPS/InvariantSites.lean` | no gap | — |
 
 ## The cutoff
@@ -149,13 +149,15 @@ The last step is proved in Lean for planar Hamiltonians (`States/PlanarSymmetryC
 
 ## The reset
 
-Let `F` be the exchange of the copies on `A`, and `V` the operator on the buffer that TNLean chooses, with `⟨F(Ω⊗Ω), V(Ω⊗Ω)⟩` not too small. Let `Q` be the product of the projections `F (P_v ⊗ P_v) F` over the vertices `v` near the buffer. Put `V' = Q V`. Then
+**Proved in Lean** (`Net/InvariantFilter/{Intertwiner,PairedCopies}.lean`, `States/PEPS/InvariantReset.lean`): `LGT.ProductTerms.information_reset_invariant`, with the width and the threshold of the statement for a gap on all vectors.
 
-- `V'` acts on a slightly larger buffer, `‖V'‖ ≤ ‖V‖`, and the overlap is the same, since `Q F(Ω⊗Ω) = F(Ω⊗Ω)`;
-- `V'(Ω ⊗ Ω)` satisfies the exchanged Gauss law at every vertex: far from the buffer because `V` does not act there, near it by `Q`. So `F K F` has its gap there, given the physical gap of `H`;
-- with a projection also on the right, `V'' = Q V (P ⊗ P)_{near}`, the `λ`-terms cancel in `e^{i t F K_λ F} V'' e^{-i t K_λ}`. So this operator is the one for `λ = 0`, and it is local with constants independent of `λ`.
+Let `F` be the exchange of the copies on `A`, `Π = P ⊗ P` with `P` the projection onto the invariant vectors, and `V` an operator on the buffer with `⟨F(Ω⊗Ω), V(Ω⊗Ω)⟩` not too small. Let `Π_n` be the product of the projections `P_v ⊗ P_v` over the *near* vertices: those whose sites meet the buffer, **and those whose sites cross `A`**, which need not meet the buffer if `A` and `C` touch. Put `V' = F Π_n F V Π_n`. Then
 
-TNLean's lemma chooses `V` itself and asks for the locality of its evolution, so it has to be proved again with `Q`.
+- `V'` acts on a slightly larger buffer, `‖V'‖ ≤ ‖V‖`, and the overlap is the same, since `F Π_n F` fixes `F(Ω⊗Ω)` and `Π_n` fixes `Ω⊗Ω`;
+- `F Π F V' = V' Π`: the sites of the other vertices are in `A` or outside of `A`, so `F` does not change their projections, and `V` commutes with them;
+- so a penalty `λ (1 - Π)` **on the two copies together** drops out of the filter between `F K F` and `K` for every `λ`. The filter is the one for `λ = 0`, which is local with constants independent of `λ`, and for large `λ` both Hamiltonians have the gap `Δ` on all vectors. (A penalty `λ (1 - P)` on each copy is not intertwined; the sum `λ Σ_v (1 - P_v)` over the vertices is.)
+
+The operator `V` is read off from TNLean's lemma for the auxiliary Hamiltonian `1 - |Ω⟩⟨Ω|`, which has a gap for every `Ω`, so that the choice of `V` is not proved a second time.
 
 ## The general theorem
 
