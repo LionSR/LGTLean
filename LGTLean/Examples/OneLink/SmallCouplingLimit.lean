@@ -268,7 +268,8 @@ theorem evalR_planar (r : Region x y s) (hx0 : 0 < x) {K : ℝ} (h0 : 0 ≤ K) (
   have hcV : ContinuousOn (fun k ↦ limitV x k * couplingK' x k) (Set.Icc 0 K) := by
     refine ((r'.absConv_u.continuousOn.comp hcont hmaps).mul
       (continuousOn_couplingK' x h1)).congr fun k hk ↦ ?_
-    rw [Pi.mul_apply, Function.comp_apply, (r.mono (hnn k hk) (hle k hk)).evalR_u hx0 hk.1 (hk1 k hk) rfl]
+    rw [Pi.mul_apply, Function.comp_apply,
+      (r.mono (hnn k hk) (hle k hk)).evalR_u hx0 hk.1 (hk1 k hk) rfl]
   -- first integration
   have hR (k : ℝ) (hk : k ∈ Set.Icc 0 K) :
       evalR (theta (planar x)) (couplingK x k) = limitR x k := by
