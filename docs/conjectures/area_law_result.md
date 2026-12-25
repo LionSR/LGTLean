@@ -14,7 +14,8 @@ the same axioms:
   `L × L` lattice, from a gap on the gauge-invariant states. **The gap is a hypothesis.** `C` depends on the group, its representation, the bounds
   of the couplings and the gap only.
 - *`SU(N)`, `N ≥ 2`, at strong coupling*, `LGT.YangMills.exists_configEntropy_le_specialUnitary`: for `160 e N < g⁴ C_F`,
-  `C_F = (N² - 1)/(2 N)`, there is a ground state with the gap `(2/5) g² C_F` for every `L`, and it obeys the area law. There is no hypothesis on a
+  `C_F = (N² - 1)/(2 N)`, there is for every `L` a gauge-invariant ground state with the gap `(2/5) g² C_F`; it is unique up
+  to a phase and obeys the area law. There is no hypothesis on a
   gap and no cutoff. For `SU(2)` the condition is `g⁴ > 1280 e / 3`. See `area_law_compact_group.md`.
 
 The rest of this note is about compact QED.

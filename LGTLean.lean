@@ -1255,6 +1255,7 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.BlockEnergy
+import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChirpedGaussLaw
@@ -1393,7 +1394,9 @@ import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
 import LGTLean.Reduction.GroundStateBox
+import LGTLean.Reduction.GroundStateLimit
 import LGTLean.Reduction.GroundStateSector
+import LGTLean.Reduction.GroundStateSymmetry
 import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.LeastSector
@@ -1455,6 +1458,7 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
 import LGTLean.Rep.ChargeScreening
