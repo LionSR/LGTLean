@@ -73,3 +73,8 @@ appears to rapidly approach `1/3`"; the caption says "a finite value close to `1
   equal to it. The same `ρ` is the growth rate `1.22` of the number of fragments, which the source reads off a plot.
 * Idea: the number of words satisfies `f(n+4) = f(n+1) + f(n)`, and the number of fragments is the sum of `f` over every
   second length. This is short.
+
+## Third search (25 December 2026)
+
+**arXiv:1101.1621v4**, local independence of polygonal cells: chosen and proved, see
+[`valence_bond_independence.md`](valence_bond_independence.md). The next candidate is **arXiv:2607.15813**, described in the same file.

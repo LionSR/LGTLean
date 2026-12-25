@@ -29,8 +29,8 @@ there for these cells and stated to be verified for `n = 3, 4, 5, 6, 7`:
 > (`lin_independence_Sep15.tex`, lines 686–689)
 
 The proof evaluates a relation on products of spinors on the inner sites. A singlet vanishes on two
-equal spinors. For a matching with at least two edges there are spinors that are equal at the ends of
-the edges outside of the matching and different at the ends of its edges; only the matchings
+equal spinors. For a matching with at least two edges there are spinors that are equal at the ends
+of the edges outside of the matching and different at the ends of its edges; only the matchings
 contained in the given one remain. For a single edge two of the spinors are chosen differently.
 
 The file mentions no gauge theory and is to be moved to QICLean.
@@ -140,17 +140,17 @@ theorem exists_factor (hn : 3 ≤ n) {M : Finset (ZMod n)} (hM : IsMatching M) (
 /-- The product of the singlets of a covering, as a multilinear form in the inner spinors. -/
 def form (hn : 3 ≤ n) (M : {M : Finset (ZMod n) // IsMatching M}) (τ : ZMod n → Bool) :
     MultilinearMap (RingHom.id ℂ) (fun _ : ZMod n ↦ Bool → ℂ) ℂ where
-  toFun y := ∏ j, factor M.1 τ y j
+  toFun y := ∏ j, factor M.val τ y j
   map_update_add' := by
     intro inst y i u v
     obtain rfl := Subsingleton.elim inst (ZMod.decidableEq n)
-    obtain ⟨c, α, β, h⟩ := exists_factor hn M.2 τ y i
+    obtain ⟨c, α, β, h⟩ := exists_factor hn M.property τ y i
     simp only [h, Pi.add_apply]
     ring
   map_update_smul' := by
     intro inst y i a u
     obtain rfl := Subsingleton.elim inst (ZMod.decidableEq n)
-    obtain ⟨c, α, β, h⟩ := exists_factor hn M.2 τ y i
+    obtain ⟨c, α, β, h⟩ := exists_factor hn M.property τ y i
     simp only [h, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
 
@@ -163,7 +163,7 @@ theorem prod_factor_single (M : Finset (ZMod n)) (s τ : ZMod n → Bool) :
     ∏ j, factor M τ (fun i ↦ Pi.single (s i) 1) j = amplitude M s τ := by
   simp only [factor, amplitude, bracket_single]
 
-/-- **Numbers on a cycle that change exactly at a given set of edges**, if there are at least two. -/
+/-- **Numbers on a cycle that change exactly at the given edges**, if there are at least two. -/
 theorem exists_colouring {M : Finset (ZMod n)} (hM : 2 ≤ #M) :
     ∃ z : ZMod n → ℂ, (∀ i, i ∉ M → z (i + 1) = z i) ∧ (∀ i ∈ M, z (i + 1) ≠ z i) ∧
       ∀ i, z i ≠ 0 := by
@@ -210,10 +210,10 @@ variable [DecidablePred (IsMatching (n := n))]
 the covering `M` is a function of the outer spins that does not depend on the covered ones. -/
 theorem eq_zero_of_sum_eq_zero (hn : 3 ≤ n)
     (ω : {M : Finset (ZMod n) // IsMatching M} → (ZMod n → Bool) → ℂ)
-    (hω : ∀ M τ τ', (∀ i, i ∈ M.1 ∨ i - 1 ∈ M.1 → τ i = τ' i) → ω M τ = ω M τ')
-    (h : ∀ s τ, ∑ M, amplitude M.1 s τ * ω M τ = 0) : ω = 0 := by
+    (hω : ∀ M τ τ', (∀ i, i ∈ M.val ∨ i - 1 ∈ M.val → τ i = τ' i) → ω M τ = ω M τ')
+    (h : ∀ s τ, ∑ M, amplitude M.val s τ * ω M τ = 0) : ω = 0 := by
   have hy (y : ZMod n → Bool → ℂ) (τ : ZMod n → Bool) :
-      ∑ M : {M : Finset (ZMod n) // IsMatching M}, (∏ j, factor M.1 τ y j) * ω M τ = 0 := by
+      ∑ M : {M : Finset (ZMod n) // IsMatching M}, (∏ j, factor M.val τ y j) * ω M τ = 0 := by
     have h1 : ∑ M : {M : Finset (ZMod n) // IsMatching M}, ω M τ • form hn M τ = 0 := by
       refine Module.Basis.ext_multilinear (fun _ ↦ Pi.basisFun ℂ Bool) fun s ↦ ?_
       simp only [sum_apply, smul_apply, form,
@@ -225,20 +225,20 @@ theorem eq_zero_of_sum_eq_zero (hn : 3 ≤ n)
       MultilinearMap.coe_mk, smul_eq_mul, zero_apply] at h2
     rw [← h2]
     exact sum_congr rfl fun M _ ↦ mul_comm _ _
-  have key (k : ℕ) : ∀ M : {M : Finset (ZMod n) // IsMatching M}, #M.1 = k → ω M = 0 := by
+  have key (k : ℕ) : ∀ M : {M : Finset (ZMod n) // IsMatching M}, #M.val = k → ω M = 0 := by
     induction k using Nat.strong_induction_on with
     | _ k ih =>
     intro M hk
     funext τ
     -- it suffices to find spinors on which only `M` and smaller matchings remain
     have fin (y : ZMod n → Bool → ℂ) (τ' : ZMod n → Bool)
-        (h1 : ∀ M', M' ≠ M → (∏ j, factor M'.1 τ' y j) = 0 ∨ ω M' = 0)
-        (h2 : (∏ j, factor M.1 τ' y j) ≠ 0) : ω M τ' = 0 := by
+        (h1 : ∀ M', M' ≠ M → (∏ j, factor M'.val τ' y j) = 0 ∨ ω M' = 0)
+        (h2 : (∏ j, factor M.val τ' y j) ≠ 0) : ω M τ' = 0 := by
       have h3 := hy y τ'
       rw [sum_eq_single M (fun M' _ hM' ↦ by rcases h1 M' hM' with h | h <;> simp [h])
         (by simp)] at h3
       exact (mul_eq_zero.mp h3).resolve_left h2
-    by_cases h1 : #M.1 = 1
+    by_cases h1 : #M.val = 1
     · obtain ⟨p, hp⟩ := card_eq_one.mp h1
       set a : Bool → ℂ := Pi.single (τ p) 1 with ha
       set τ' : ZMod n → Bool := fun i ↦ if i = p ∨ i = p + 1 then τ i else !τ p with hτ'
@@ -250,20 +250,20 @@ theorem eq_zero_of_sum_eq_zero (hn : 3 ≤ n)
         cases τ p <;> simp [singlet]
       rw [hω M τ τ' fun i hi ↦ ?_]
       · refine fin y τ' (fun M' hM' ↦ Or.inl ?_) ?_
-        · by_cases h2 : ∃ j ∈ M'.1, j ≠ p ∧ j ≠ p + 1
+        · by_cases h2 : ∃ j ∈ M'.val, j ≠ p ∧ j ≠ p + 1
           · obtain ⟨j, hj, h3, h4⟩ := h2
             refine prod_eq_zero (mem_univ j) ?_
             simp [factor, hj, hyd, h3, h4]
           · push Not at h2
-            have h3 : p ∉ M'.1 := by
+            have h3 : p ∉ M'.val := by
               intro h3
               apply hM'
               ext j
               rw [hp, mem_singleton]
               refine ⟨fun hj ↦ ?_, fun hj ↦ hj ▸ h3⟩
               by_contra h4
-              exact M'.2 p h3 (h2 j hj h4 ▸ hj)
-            have h4 : p - 1 ∉ M'.1 := by
+              exact M'.property p h3 (h2 j hj h4 ▸ hj)
+            have h4 : p - 1 ∉ M'.val := by
               intro h4
               have h5 : p - 1 ≠ p := fun h ↦ add_one_ne hn (p - 1) (by rw [sub_add_cancel, h])
               apply hp2
@@ -280,13 +280,13 @@ theorem eq_zero_of_sum_eq_zero (hn : 3 ≤ n)
             simpa [hyd, hτ', h2, h4] using hab
       · rw [hp, mem_singleton, mem_singleton, sub_eq_iff_eq_add] at hi
         simp [hτ', hi]
-    · obtain ⟨z, hz1, hz2, hz3⟩ : ∃ z : ZMod n → ℂ, (∀ i, i ∉ M.1 → z (i + 1) = z i) ∧
-          (∀ i ∈ M.1, z (i + 1) ≠ z i) ∧ ∀ i, z i ≠ 0 := by
-        rcases Nat.eq_zero_or_pos #M.1 with h2 | h2
+    · obtain ⟨z, hz1, hz2, hz3⟩ : ∃ z : ZMod n → ℂ, (∀ i, i ∉ M.val → z (i + 1) = z i) ∧
+          (∀ i ∈ M.val, z (i + 1) ≠ z i) ∧ ∀ i, z i ≠ 0 := by
+        rcases Nat.eq_zero_or_pos #M.val with h2 | h2
         · exact ⟨fun _ ↦ 1, by simp, by simp [card_eq_zero.mp h2], by simp⟩
         · exact exists_colouring (by omega)
       refine fin (fun i s ↦ if s then z i else 1) τ (fun M' hM' ↦ ?_) ?_
-      · by_cases h2 : M'.1 ⊆ M.1
+      · by_cases h2 : M'.val ⊆ M.val
         · right
           refine ih _ ?_ M' rfl
           rw [← hk]
@@ -331,7 +331,7 @@ def cellSpace [NeZero n] (M : Finset (ZMod n)) :
 the local spaces of the coverings is direct. Conjectured in arXiv:1101.1621v4, lines 686–689 of the
 source. -/
 theorem iSupIndep_cellSpace [NeZero n] (hn : 3 ≤ n) :
-    iSupIndep fun M : {M : Finset (ZMod n) // IsMatching M} ↦ cellSpace M.1 := by
+    iSupIndep fun M : {M : Finset (ZMod n) // IsMatching M} ↦ cellSpace M.val := by
   classical
   refine (iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero _).mpr fun S φ hφ h ↦ ?_
   choose! ω h1 h2 using hφ

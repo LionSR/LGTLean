@@ -2730,5 +2730,11 @@ Dimers on a cylinder (`Models/QuantumDimer/`, record in
 [`conjectures/dimer_cylinder_cut.md`](conjectures/dimer_cylinder_cut.md)): the most probable boundary
 configuration at a cut, for the square lattice and, as an inequality of partition functions, for the triangular lattice
 with equal weights at the cut. `Net/DimerReflection.lean`, `Net/ReflectionMaximum.lean` and `Net/DimerStrip.lean` are to
-be moved to QICLean. Left: different weights at the cut, and the eigenvalues of the reduced density matrix on the
-triangular lattice.
+be moved to QICLean. The largest eigenvalue of the
+reduced density matrix on the triangular lattice is identified for row weights `a ≥ 2`. Left: different weights at the
+cut, and this eigenvalue for `a < 2`.
+
+Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
+[`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
+property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
+covered by such cells. Both files are to be moved to QICLean.
