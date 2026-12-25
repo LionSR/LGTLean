@@ -56,7 +56,7 @@ theorem coe_restrict_apply (h : V.Preserves K) (t : ℝ) (x : K) :
 theorem mem_generator_graph_restrict (h : V.Preserves K) {x y : K} :
     (x, y) ∈ (V.restrict h).generator.graph ↔ ((x : E), (y : E)) ∈ V.generator.graph := by
   refine ⟨fun hxy ↦ mem_generator_graph_map (J := K.subtypeₗᵢ) (fun _ _ ↦ rfl) hxy, fun hxy ↦ ?_⟩
-  rw [mem_generator_graph, mem_generatorGraph, hasDerivAt_iff_tendsto_slope] at hxy ⊢
+  rw [mem_graph_generator, mem_generatorGraph, hasDerivAt_iff_tendsto_slope] at hxy ⊢
   exact Topology.IsInducing.subtypeVal.tendsto_nhds_iff.2 hxy
 
 theorem gapIntegral_restrict (h : V.Preserves K) (Δ : ℝ) (x : K) :
@@ -89,11 +89,11 @@ theorem map_flow_of_mem_graph [CompleteSpace E] {F : Type*} [NormedAddCommGroup 
   refine closure_minimal (t := {x | A (V t x) = W t (A x)}) (fun x hx ↦ ?_)
     (isClosed_eq (A.continuous.comp (V t).continuous) ((W t).continuous.comp A.continuous))
     (V.dense_domain_generator x)
-  have hx' := V.mem_generator_graph.1 (V.generator.mem_graph ⟨x, hx⟩)
+  have hx' := V.mem_graph_generator.1 (V.generator.mem_graph ⟨x, hx⟩)
   dsimp only at hx'
   set y := V.generator ⟨x, hx⟩
   have hA' : ∀ x y, (x, y) ∈ V.generatorGraph → (A x, A y) ∈ W.generatorGraph := fun x y h ↦ by
-    have h1 := W.mem_generator_graph.1 (hA x (Complex.I • y) (V.mem_generator_graph.2 (by
+    have h1 := W.mem_graph_generator.1 (hA x (Complex.I • y) (V.mem_graph_generator.2 (by
       rwa [smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul])))
     rwa [map_smul, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul] at h1
   have h1 : ∀ s, HasDerivAt (fun s ↦ W (-1 * s) (A (V s x))) 0 s := fun s ↦ by

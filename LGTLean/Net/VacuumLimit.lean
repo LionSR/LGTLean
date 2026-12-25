@@ -77,7 +77,7 @@ omit [CompleteSpace E] in
 /-- An isometry that intertwines two unitary groups maps the generator into the generator. -/
 theorem mem_generator_graph_map {x y : F} (h : (x, y) ∈ U.generator.graph) :
     (J x, J y) ∈ W.generator.graph := by
-  rw [mem_generator_graph] at h ⊢
+  rw [mem_graph_generator] at h ⊢
   have h1 := ((J.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt (x := U 0 x)).comp_hasDerivAt
     (0 : ℝ) (U.mem_generatorGraph.1 h)
   refine W.mem_generatorGraph.2 ?_
@@ -205,7 +205,7 @@ theorem sub_eq_integral {O C : A} (hOC : ∀ᶠ i in l, (π O (Ω i), π C (Ω i
   rw [h.zero] at h0
   refine tendsto_nhds_unique ((hlim O t).sub h0) ((h1.const_mul Complex.I).congr' ?_)
   filter_upwards [hOC] with i hi
-  rw [UnitaryFlow.mem_generator_graph, UnitaryFlow.mem_generatorGraph_iff_integral] at hi
+  rw [UnitaryFlow.mem_graph_generator, UnitaryFlow.mem_generatorGraph_iff_integral] at hi
   have h2 := (innerSL ℂ (π Y (Ω i))).intervalIntegral_comp_comm
     (((N i).continuous (-Complex.I • π C (Ω i))).intervalIntegrable (μ := volume) 0 (-t))
   simp only [innerSL_apply_apply] at h2
