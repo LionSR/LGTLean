@@ -13,11 +13,21 @@ means an unrefereed argument that is not formalized. *In work* names the branch.
 | Claim | Source | Status |
 |---|---|---|
 | The physical space of the `ℤ_N` theory with staggered fermions, `N = 2^η > 2`, has a dimension that is a power of two only for two sites: "we conjecture that `V = 2` is the only case where `D` is a power of 2 with `N > 2`" | Turco, Spagnoli, Roggero, arXiv:2607.14861, App. `app:number_physical_states` | **Proved**, for the hypercubic torus and for every connected lattice with half of the sites odd: `LGT.finrank_staggeredPhysical_hypercubicTorus_ne_two_pow`, `LGT.finrank_staggeredPhysical_ne_two_pow` |
+| The truncated `U(1)` chain with a non-periodic electric field of `d = 3` values "is expected to continue to be dimensionally incompatible with stabilizer codes" | arXiv:2602.22121, App. `app: higher dimensional counting` (numerical check for `n ≤ 10000`) | **Proved**: the dimension is never a power of 3, nor of 2: `LGT.finrank_truncatedU1Physical_ne_three_pow`, `LGT.finrank_truncatedU1Physical_ne_two_pow` |
+| "we conjecture that the qudit physical subspace dimension is also not a perfect power", for a general number `d` of field values | same | **Refuted** for `d = 5` and two cells, where the dimension is `25 = 5²`: `LGT.finrank_truncatedU1Physical_five` |
 
-The proof computes the exact power of two in `Σ_r binom(2m, m + rN)`
+**First claim.** The proof computes the exact power of two in `Σ_r binom(2m, m + rN)`
 (`LGT.exists_odd_wrappedCentralBinomial`): it is at most `m`, while the sum exceeds `2^m`. The
 paper proves the case `N > V/2` and reports a numerical check for `V ≤ 600`.
 A web search on 2026-12-24 found no earlier proof.
+
+**Second and third claims.** With `N = 2d + 1` the dimension is
+`D_d(n) = (N Σ_r binom(2n, n + rN) - 4ⁿ) / 2` (checked numerically, not formalized). For `d = 3` the
+recursion modulo `16` and modulo `819` excludes powers of 2 and of 3. For a general `d` a search
+over `d < 400`, `n ≤ 60` finds that `D_d(n)` is a power of `d` only for `(d, n) = (5, 2)`, and never
+a power of 2; neither statement is proved. The other perfect powers found, for instance
+`D_5(1) = 3²` and `D_9(2) = 7²`, are not powers of `d`. That the numbers for `d = 3` (OEIS A198636)
+contain no perfect power at all, as the source conjectures, is open.
 
 ## In work
 
@@ -35,7 +45,8 @@ A web search on 2026-12-24 found no earlier proof.
 
 | Claim | Source | Remark |
 |---|---|---|
-| No binary stabilizer code has the physical space of the truncated `U(1)` theory with a non-periodic electric field as its code space, in higher space and gauge dimensions | arXiv:2602.22121 | Proved there for two flux values in 1+1 dimensions, where the dimension is a Lucas number |
+| The truncated `U(1)` theory with a non-periodic electric field is dimensionally incompatible with stabilizer codes in higher space dimensions, and for every `d` other than the exception above | arXiv:2602.22121 | See the second and third settled claims; the case `d = 2` in 1+1 dimensions is proved in the source |
+| The dimensions for `d = 3` contain no perfect power | same | A question on exponential Diophantine equations |
 | For `d ≥ 2` and `N = 2^η`, `η > 2`, the physical space has no description by Clifford stabilizers | arXiv:2607.14861, conclusions | Same paper as the settled claim |
 | `SU(2)_k` Kogut–Susskind models converge to `SU(2)` as `k → ∞` | arXiv:2304.02527 | Exact there for one plaquette |
 | Lattice decay rule for the vacua of gapped 1+1-dimensional gauge theories: "We conjecture that this rule can be used in any gapped (1+1)D gauge theory" | arXiv:2601.16262, `sec:lattice_decay` | The count of vacua is representation theory; the continuum limit is not |

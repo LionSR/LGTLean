@@ -137,6 +137,8 @@ import LGTLean.Models.FluxMatter.TorusFermionElimination
 import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.PhysicalDimension.PowerOfTwo
+import LGTLean.Models.PhysicalDimension.SupportedFunctions
+import LGTLean.Models.PhysicalDimension.TruncatedU1Chain
 import LGTLean.Models.PhysicalDimension.WrappedBinomial
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Models.PureGauge.MagneticGroundSpace

@@ -5,11 +5,11 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.Lattices.HypercubicTorus
+import LGTLean.Models.PhysicalDimension.SupportedFunctions
 import LGTLean.Models.PhysicalDimension.WrappedBinomial
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The dimension of the physical space of a `ℤ_N` gauge theory with staggered fermions
@@ -172,25 +172,6 @@ private lemma mem_staggeredPhysical {ψ : Finset V × (E → ZMod N) → ℂ} :
     · rw [hx v, sub_self, AddChar.map_zero_eq_one, one_mul]
     · rw [h x hx, mul_zero]
 
-private lemma finrank_staggeredPhysical [Finite V] :
-    Module.finrank ℂ (staggeredPhysical Λ N odd) =
-      Nat.card {x : Finset V × (E → ZMod N) // SatisfiesGauss Λ N odd x} := by
-  classical
-  cases nonempty_fintype V
-  let e : staggeredPhysical Λ N odd ≃ₗ[ℂ]
-      ({x : Finset V × (E → ZMod N) // SatisfiesGauss Λ N odd x} → ℂ) :=
-    { toFun := fun ψ x ↦ ψ.1 x
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl
-      invFun := fun φ ↦ ⟨fun x ↦ if h : SatisfiesGauss Λ N odd x then φ ⟨x, h⟩ else 0,
-        mem_staggeredPhysical.2 fun x hx ↦ dite_eq_right hx⟩
-      left_inv := fun ψ ↦ Subtype.ext <| funext fun x ↦ by
-        by_cases h : SatisfiesGauss Λ N odd x
-        · simp [h]
-        · simp [h, mem_staggeredPhysical.1 ψ.2 x h]
-      right_inv := fun φ ↦ funext fun x ↦ by simp [x.2] }
-  rw [e.finrank_eq, Module.finrank_fintype_fun_eq_card, Nat.card_eq_fintype_card]
-
 variable [Fintype V]
 
 private lemma sum_staggeredCharge (s : Finset V) :
@@ -226,7 +207,8 @@ theorem finrank_staggeredPhysical_mul [Nonempty V] (hΛ : ∀ x y, Nonempty (Λ.
     rw [← Nat.card_sigma]
     exact Nat.card_congr
       (Equiv.subtypeProdEquivSigmaSubtype fun s l ↦ SatisfiesGauss Λ N odd (s, l))
-  rw [finrank_staggeredPhysical, hsplit, sum_mul, sum_congr rfl fun s _ ↦ hs s, ← powerset_univ,
+  rw [finrank_eq_card_of_mem_iff fun _ ↦ mem_staggeredPhysical, hsplit, sum_mul,
+    sum_congr rfl fun s _ ↦ hs s, ← powerset_univ,
     sum_powerset_apply_card fun j ↦ if j ≡ m [MOD N] then N ^ (Fintype.card E + 1) else 0,
     card_univ, hV, wrappedCentralBinomial, sum_filter, mul_sum]
   refine sum_congr rfl fun j _ ↦ ?_
