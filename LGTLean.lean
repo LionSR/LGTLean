@@ -1,11 +1,14 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDBackground
 import LGTLean.Examples.CompactQEDCircuit
 import LGTLean.Examples.CompactQEDDynamics
 import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDPhysicalEnergy
+import LGTLean.Examples.CompactQEDPhysicalFluxTail
 import LGTLean.Examples.CompactQEDPlaquette
+import LGTLean.Examples.CompactQEDStaticPotential
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
@@ -92,6 +95,7 @@ import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeSum
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicOpen
+import LGTLean.Gauge.Lattices.HypercubicOpenDistance
 import LGTLean.Gauge.Lattices.HypercubicTorus
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
@@ -379,6 +383,7 @@ import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation

@@ -1844,6 +1844,36 @@ volume
 - [ ] fixed nonzero static charges, and the hard truncation `|l_e| ≤ M` within the sector without
   charges (the resets do not commute with Gauss' law)
 
+The electric field of compact QED at every coupling, with bounds that do not depend on the volume
+(the library's own statements; all from one inequality, the diamagnetic inequality for a constant
+vector potential on the group):
+
+- [x] the diamagnetic inequality with phases (`Reduction/LeastSector.lean`,
+  `LGT.FluxTail.groundEnergy_univ_mul_le_of_phases`) (to QICLean)
+- [x] a background field does not lower the energy: `(g²/2) Σ_e (l_e - a_e)²` in place of the
+  electric energy gives a ground state energy of at least `E₀`, for all real `a`
+  (`Examples/CompactQEDBackground.lean`, `LGT.CompactQED.groundEnergy_le_background`), by the `ℤ_N`
+  theories and `N → ∞`; hence a normalized state has at least the energy
+  `E₀ + (g²/2) Σ_e ⟨l_e⟩²` (`LGT.CompactQED.sum_meanFlux_sq_le`)
+- [x] exponential moments of an observable whose mean value costs energy, in an eigenstate
+  (`Reduction/TiltedState.lean`, `LGT.FluxTail.tsum_exp_mul_le`) (to QICLean)
+- [x] the flux of a link in the physical ground state (`Examples/CompactQEDPhysicalFluxTail.lean`):
+  `⟨l_e²⟩ ≤ √n/(2g²)` and `P(|l_e| ≥ m) ≤ 2 (e√n/(g²m))^{4m}` for a link in at most `n`
+  plaquettes, with no gap, no uniqueness and no dependence on the volume
+  (`LGT.CompactQED.tsum_sq_flux_le`, `tsum_groundState_flux_tail_le`); for eigenstates of energy
+  `E₀ + ω` with a factor `e^{O(√ω)}`, and for the flux through a surface
+  (`tsum_exp_linear_le`)
+- [x] static charges (`Examples/CompactQEDStaticPotential.lean`): the energy of static charges is at
+  least their electrostatic energy on the lattice
+  (`LGT.CompactQED.add_coulomb_le_groundEnergy_charges`); on the open square lattice an isolated
+  charge `q₀` at distance `R` from all others costs at least `(g²/16) q₀² log(2R + 1)`
+  (`add_log_le_groundEnergy_charges`)
+- [ ] a linear static potential in 2 + 1 dimensions at every coupling (Göpfert and Mack prove it for
+  the Euclidean theory with the action of Villain)
+- [ ] the same with fermions: the diamagnetic inequality has no analogue for the ground state of
+  fermions
+- [ ] `SU(2)`: a background field in the representation basis
+
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
 

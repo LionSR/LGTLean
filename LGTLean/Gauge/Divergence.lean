@@ -33,6 +33,7 @@ in the Abelian Gauss law) and lines 869–876 (the `ℤ_N` Gauss law).
   and minus one at its end.
 * `LGT.Lattice.sum_zsmul_divergence` — summation by parts: `Σ_v φ v • div_v l` is the sum of
   `l e` against the change of `φ` along the links.
+* `LGT.Lattice.sum_mul_divergence` — the same for an integer flux and `φ` with values in a ring.
 -/
 
 namespace LGT
@@ -128,6 +129,20 @@ theorem sum_divergence [Fintype V] (l : E → X) : ∑ v, Λ.divergence l v = 0 
   have h := sum_zsmul_divergence (Λ := Λ) l fun _ ↦ 1
   simp only [one_smul, sub_self, zero_smul, Finset.sum_const_zero] at h
   exact h
+
+/-- **Summation by parts** with coefficients in a ring:
+`Σ_v u_v (div l)_v = Σ_e (u_{src e} - u_{dst e}) l_e` for an integer flux `l`. -/
+theorem sum_mul_divergence [Fintype V] {R : Type*} [Ring R] (l : E → ℤ) (u : V → R) :
+    ∑ v, u v * (Λ.divergence l v : ℤ) = ∑ e, (u (Λ.src e) - u (Λ.dst e)) * (l e : R) := by
+  have h : ∀ f : E → V, ∑ v, u v * ((∑ e, if f e = v then l e else 0 : ℤ) : R) =
+      ∑ e, u (f e) * (l e : R) := fun f ↦ by
+    simp_rw [Int.cast_sum, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun e _ ↦ ?_
+    rw [Finset.sum_eq_single (f e) (fun v _ hv ↦ by
+      rw [ite_eq_right hv.symm, Int.cast_zero, mul_zero]) (by simp), ite_eq_left rfl]
+  simp_rw [divergence, Int.cast_sub, mul_sub, Finset.sum_sub_distrib, h, sub_mul]
+  rw [Finset.sum_sub_distrib]
 
 end Lattice
 
