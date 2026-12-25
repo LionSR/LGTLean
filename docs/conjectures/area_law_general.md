@@ -1,8 +1,10 @@
 # The area law from a gap for infinite-dimensional sites in the plane: the statement behind compact QED
 
-**Status, 2026-12-25: a proposal, before the refactoring. The theorem is not proved. Proved are the decay of the weight at large
-level and the cutoff, rows A, B and D of the list** (`LGTLean/Reduction/{LocalCutoff,LocalTail}.lean`), for compact QED and for the
-plaquettes of a compact group. Nothing else in this file is proved in Lean unless a declaration is named.
+**Status, 2026-12-25: proved in Lean.** The theorem is `LGT.LocalCutoff.exists_configEntropy_le` in
+`LGTLean/States/PlanarAreaLaw.lean`, under (H1)–(H6). **The gap (H6) is a hypothesis.** The same file has
+`exists_configEntropy_le_of_initial`, with the initial bound `C₀ r^(1 + e₀)` as a hypothesis in place of (H2). What is left is to replace the
+proofs for compact QED by the general one (step 3 below). The file was written before the proof, as a proposal; the table and the list
+are kept as a record of where the proof for compact QED used more.
 The theorem for compact QED is `LGT.CompactQED.exists_fluxEntropy_le` (`area_law_result.md`). This note states the theorem of which it
 should be an instance, and lists the places where the proof for compact QED uses more. It comes from a reading of
 `CompactQED{FluxTail,ChargePenalty,LocalCutoff,CutoffEntropy,Constraints,VertexState,SubvolumeLaw,AreaLawReduction,Entropy,Amplification,Scan}.lean`.
@@ -104,14 +106,24 @@ Let `P_h` be the projection onto `ℓ_v ≥ h`, `T_v` the sum of the terms that 
 flux nor a gap is used, and the constants do not depend on `Λ`. This is `LGT.LocalCutoff.exists_norm_cut_height_le`; it was
 found and proved in Lean independently of this note.
 
-## Order of the work
+## Where the steps are in Lean
 
-The definitions, B and D are done. Left are:
+| Rows | File | Declarations |
+|---|---|---|
+| B, D | `Reduction/LocalTail.lean`, `Reduction/LocalCutoff.lean` | `exists_norm_cut_height_le`, `exists_isGapped_boxMatrix_of_tails` |
+| C, I | `States/PlanarCutoff.lean` | `posHeight`, `exists_isGapped_boxMatrix_posHeight` |
+| A, E, M | `Reduction/BoxEntropy.lean`, `States/PlanarEntropy.lean` | `LGT.BoxEntropy.configEntropy`, `abs_regionEntropy_boxState_sub_le`, `exists_abs_regionEntropy_posHeight_sub_le` |
+| G | `Net/GroupedSites.lean` | `ManyBody.groupEquiv`, `regionEntropy_groupVector` |
+| H, I, J | `States/PlanarConstraints.lean` | `exists_constraints_of_isGapped`, `surprisalTail_groupVector_le` |
+| K | `States/PlanarInitial.lean`, `Net/ProductTerms/SubvolumeLaw.lean` | `exists_configEntropy_le_rpow` |
+| F, L | `States/PlanarAmplification.lean`, `States/PlanarScan.lean` | `exists_amplification`, `exists_roughScanBound`, `exists_sharpScanBound` |
+| the theorem | `States/PlanarAreaLaw.lean` | `exists_configEntropy_le_of_initial`, `exists_configEntropy_le` |
 
-1. H and I: the constraints of the Hamiltonian with cut levels, near and far from a region. E: the entropies. K: the initial bound.
-2. F, L, J: reduction, amplification and scan, with the present files as the text.
-3. Compact QED as an instance: G once, on the level of `ℓ²`. **The present statements of `CompactQED*` stay as corollaries with their names,
-   and their proofs are replaced**, so that there is one proof and no second definition.
+Row K needed no padding of the sites to one dimension: the sub-volume law now allows a number of states that depends on the site. The
+count of the constraints uses `(1 + log x)^a ≤ 3 a! x²`.
+
+**Left:** compact QED as an instance. The present statements of `CompactQED*` stay as corollaries with their names, and their proofs are
+replaced, so that there is one proof and no second definition.
 
 ## What can fail
 
