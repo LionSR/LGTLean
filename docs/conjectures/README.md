@@ -75,7 +75,7 @@ The area law for the entropy of the gauge-invariant algebra of a region: `area_l
 
 The area law of `SU(N)` at strong coupling in any dimension, by the expansion: `area_law_expansion_nonabelian.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_expansion`).
 
-PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, a proof on paper; its first steps are in Lean.
+PEPS of `SU(N)` at strong coupling in any dimension from the expansion, to any accuracy: `peps_from_expansion.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_groundVector_network`), except for the value of one constant.
 
 ## Candidates
 
