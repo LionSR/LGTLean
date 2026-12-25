@@ -1533,6 +1533,7 @@ import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
+import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
 import LGTLean.States.PEPS.SiteDimensions.RoundTransport
