@@ -143,8 +143,11 @@ library (`LGT.StrongCoupling.minMaxValue_fluxSector_zero_eq_leastEnergy`). So `K
 `Δ` only.
 
 **Not proved.** The gap is a hypothesis. For compact QED in 2+1 dimensions a gap that is uniform in `L` is
-expected at every coupling and is proved in the library at strong coupling only. There the area law itself is
-proved, by (a) above. The entropy is that of the tensor product of the spaces of the links.
+expected at every coupling and is proved in the library at strong coupling only: for `40 e ≤ g⁴`, on all integer
+fluxes, with the gap `g²/2 - 4 e/g²` for every `L` (`LGT.CompactQED.exists_isGappedGroundStateOn_square`). So the
+hypothesis is not empty, and for these couplings the sub-volume law has no hypothesis
+(`LGT.CompactQED.exists_fluxEntropy_le_rpow_of_strong`). The area law itself is proved by (a) above for `640 e ≤ g⁴`; for
+`40 e ≤ g⁴ < 640 e` only the gap and the sub-volume law are. The entropy is that of the tensor product of the spaces of the links.
 
 ## The constant of the area law for spins
 

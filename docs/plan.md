@@ -3232,8 +3232,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `Models/YangMills/GapFromRegister.lean`, `exists_register_gap`)
 - [x] the mass in the channel of a local operator as the limit of these upper bounds, without an
   assumption on overlaps, and up to any accuracy from a finite register, with a cost that is not
-  controlled (`Net/ChannelMass.lean`, `Models/YangMills/ChannelMass.lean`)
-- [ ] whether a plaquette has the mass of the whole theory; its variance in the state without flux
+  controlled (`Net/ChannelMass.lean`, `Models/YangMills/{ChannelMass,PlaquetteVariance}.lean`)
+- [x] a plaquette creates a state from the vacuum, for a sufficiently strong coupling
+- [ ] whether a plaquette has the mass of the whole theory
 - [ ] the preparation of the ground vector of the register
 - [ ] the same with matter
 
@@ -3291,7 +3292,8 @@ and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPl
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
 depend on the cutoff. For compact QED without a cutoff, at every coupling, a gap among the states that
 obey the Gauss law implies the weaker sub-volume law `S ≤ C r^(1 + e₀)`, `e₀ < 1`, for squares of side `r`,
-with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); it follows from a
+with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean`); the gap holds for
+`40 e ≤ g⁴`, uniformly in the lattice (`Examples/CompactQEDStrongCouplingGap.lean`). The law follows from a
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
 the area law itself: positive constraints whose gap does not see the on-site terms
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`

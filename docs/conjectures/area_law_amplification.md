@@ -24,7 +24,7 @@ The constants, each a function of the ones before it:
 5. the power `s ≥ M + 2` of the transfer between `Ω` and `Φ_n`;
 6. `N`, which does not depend on `L`, `Ω`, `A`, `T`.
 
-**Statement (Amp).** Let `n ≥ N`, `(L, Ω) ∈ 𝒢(g, Δ)`, `A` a set of vertices, `T` a nonempty set of points of
+**Statement (Amp), open.** Let `n ≥ N`, `(L, Ω) ∈ 𝒢(g, Δ)`, `A` a set of vertices, `T` a nonempty set of points of
 diameter at most `n`, `c ∈ T`, `X = A ∩ T`, `S₀ = A ∩ T_{⌊n^(1-ε)⌋}`. Assume
 
 - `|S₀| ≤ C₀ n²`, and `X`, `S₀ ∖ X`, `S₀` have at most `C₀ n` boundary edges;

@@ -45,7 +45,8 @@ pilot for `docs/conjectures/area_law_site_dimensions.md`.
 
 ## Main results
 
-* `LGT.SiteDimensions.scanBudget_status_le` — one budget for all regions of all statuses.
+* `LGT.SiteDimensions.scanBudget_status_le_of_cut`, `LGT.SiteDimensions.scanBudget_status_le` — one
+  budget for all regions of all statuses.
 * `LGT.SiteDimensions.hasStatusMoments_of_gapped` — the moments for a given ground state of the
   truncated sum.
 * `LGT.SiteDimensions.status_moment_bounds` — **a ground state of the truncated sum close to `Ω`,
@@ -128,32 +129,31 @@ theorem scanBudget_le_of_subset (hq₀ : 1 ≤ q₀) (hμ : 0 ≤ μ) (hCr : 0 �
     (by exact_mod_cast hn) (by exact_mod_cast hDpos) h2 h1).trans ?_
   exact mul_le_mul_of_nonneg_right (by unfold statusBudgetConstant; linarith) (by positivity)
 
-/-- **One budget for all regions of all statuses**, before and after a charge. The hypotheses on the
-scales and on the geometry are those of TNLean. -/
-theorem scanBudget_status_le (hq₀ : 1 ≤ q₀) (hμ : 0 ≤ μ) (hCr : 0 ≤ Cr)
-    (hnear : NearBounds S q L q₀ μ) (hT : T.Nonempty) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = (fun x ↦ ambientDepth T hT x.val)) (hn : 2 ≤ S.n)
-    (hradius : S.r₀ = ⌈Cr * Real.log (S.n : ℝ) ^ 2⌉₊) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
+omit [∀ v, NeZero (q v)] in
+/-- A bound of the budget for the cuts inside the compact set with at most `40 n D` boundary edges
+holds for all regions of all statuses, before and after a charge. The hypotheses on the scales and
+on the geometry are those of TNLean. -/
+theorem scanBudget_status_le_of_cut {B : ℝ}
+    (hbound : ∀ Q ⊆ S.truncationSet L,
+      (edgeBoundary (planeDomainGraph Λ) Q).card ≤ 40 * S.n * S.D → scanBudget S q L Q ≤ B)
+    (hT : T.Nonempty) (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = (fun x ↦ ambientDepth T hT x.val)) (hn : 0 < S.n)
+    (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
     (hD : 4 * S.D ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
     (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
       (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
     (hclear : ∀ t ∈ T, ∀ z ∈ boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
-    let B := statusBudgetConstant q₀ μ Cr * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
     1 ≤ B ∧ ∀ (k : ℕ) (h : History S.K S.m S.M k) (g : Fin S.K),
       (k ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state h g),
         scanBudget S q L Q ≤ B) ∧
       (k + 1 ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState h g),
         scanBudget S q L Q ≤ B) := by
   classical
-  have hbound (Q : Finset ↥Λ) (hQ : Q ⊆ S.truncationSet L)
-      (hcut : (edgeBoundary (planeDomainGraph Λ) Q).card ≤ 40 * S.n * S.D) :=
-    scanBudget_le_of_subset hq₀ hμ hCr hnear hgraph hn hDpos hradius hQ hcut
   have hboundEither (Q : Finset ↥Λ)
       (hQ : Q ⊆ S.truncationSet L ∨ Qᶜ ⊆ S.truncationSet L)
       (hcut : (edgeBoundary (planeDomainGraph Λ) Q).card ≤ 40 * S.n * S.D) :
-      scanBudget S q L Q ≤
-        statusBudgetConstant q₀ μ Cr * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12) := by
+      scanBudget S q L Q ≤ B := by
     rcases hQ with hQ | hQ
     · exact hbound Q hQ hcut
     · simpa only [scanBudget, cutLogBudget_compl] using
@@ -176,6 +176,27 @@ theorem scanBudget_status_le (hq₀ : 1 ≤ q₀) (hμ : 0 ≤ μ) (hCr : 0 ≤ 
       (statusMarginalRegions_boundary S.depth (S.oldChargeState h g)
         (CollarScan.oldChargeState_cut_bounds_planeDomainGraph hT S hgraph hdepth h g (by omega) hk
           hr hDpos hD hL hrows hclear) hQ)
+
+/-- **One budget for all regions of all statuses**, before and after a charge. The hypotheses on the
+scales and on the geometry are those of TNLean. -/
+theorem scanBudget_status_le (hq₀ : 1 ≤ q₀) (hμ : 0 ≤ μ) (hCr : 0 ≤ Cr)
+    (hnear : NearBounds S q L q₀ μ) (hT : T.Nonempty) (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = (fun x ↦ ambientDepth T hT x.val)) (hn : 2 ≤ S.n)
+    (hradius : S.r₀ = ⌈Cr * Real.log (S.n : ℝ) ^ 2⌉₊) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D)
+    (hD : 4 * S.D ≤ S.m) (hL : 8 * S.K * S.m ≤ L)
+    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
+      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (hclear : ∀ t ∈ T, ∀ z ∈ boundaryEndpoints Λ S.A,
+      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) :
+    let B := statusBudgetConstant q₀ μ Cr * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+    1 ≤ B ∧ ∀ (k : ℕ) (h : History S.K S.m S.M k) (g : Fin S.K),
+      (k ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.state h g),
+        scanBudget S q L Q ≤ B) ∧
+      (k + 1 ≤ S.n * S.m → ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState h g),
+        scanBudget S q L Q ≤ B) :=
+  scanBudget_status_le_of_cut
+    (fun _ hQ hcut ↦ scanBudget_le_of_subset hq₀ hμ hCr hnear hgraph hn hDpos hradius hQ hcut)
+    hT hgraph hdepth (by omega) hr hDpos hD hL hrows hclear
 
 /-- **The moments at every status.** For the five regions of every status, before and after a
 charge, `log E e^{u K} ≤ u S + 512 e (2/g) B u²` for `|u| ≤ (32 √(1 + 2/g))⁻¹ / √B`. -/
