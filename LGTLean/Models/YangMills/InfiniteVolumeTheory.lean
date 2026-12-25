@@ -158,6 +158,15 @@ structure IsInfiniteVolumeVacuum (hb : IsLinkBasis μ hD hU T b ev o c) (g2 ρ �
   self-adjoint, `0` is a simple eigenvalue, and the rest of the spectrum is in `[Δ₀, ∞)`. -/
   isGappedOperator_sector : IsGappedOperator (UnitaryFlow.restrict preserves).generator 0 Δ₀
 
+/-- The boxes `[-L, L]^d` exhaust `ℤ^d`. -/
+theorem eventually_inBox_symmetric (y : Fin d → ℤ) (m : ℕ) :
+    ∀ᶠ L : ℕ in atTop, InBox (fun _ ↦ -(L : ℤ)) (2 * L + 1) m y := by
+  filter_upwards [eventually_ge_atTop ((Finset.univ.sup fun i ↦ (y i).natAbs) + m)] with L hL i
+  have := (Nat.add_le_add_right
+    (Finset.le_sup (f := fun i ↦ (y i).natAbs) (Finset.mem_univ i)) m).trans hL
+  push_cast
+  omega
+
 /-- The vacuum in infinite volume is unique: it is the limit of the finite lattices. -/
 theorem IsInfiniteVolumeVacuum.unique {hb : IsLinkBasis μ hD hU T b ev o c}
     {g2 ρ Δ Δ₀ ρ' Δ' Δ₀' : ℝ} {ω ω' : quasiLocalStarAlgebra (IntLink d) κ →ₚ[ℂ] ℂ}
@@ -165,20 +174,15 @@ theorem IsInfiniteVolumeVacuum.unique {hb : IsLinkBasis μ hD hU T b ev o c}
     (X : quasiLocalStarAlgebra (IntLink d) κ) : ω X = ω' X := by
   classical
   choose E₀ Ω hΩ using h.exists_groundVector
-  have h1 : ∀ y : Fin d → ℤ, ∀ m, ∀ᶠ L : ℕ in atTop, InBox (fun _ ↦ -(L : ℤ)) (2 * L + 1) m y :=
-    fun y m ↦ by
-      filter_upwards [eventually_ge_atTop ((Finset.univ.sup fun i ↦ (y i).natAbs) + m)] with L hL i
-      have := (Nat.add_le_add_right
-        (Finset.le_sup (f := fun i ↦ (y i).natAbs) (Finset.mem_univ i)) m).trans hL
-      push_cast
-      omega
   exact tendsto_nhds_unique
     (h.tendsto_vacuumState (fun L : ℕ ↦ agreesOnBox_hypercubicOpen _ (2 * L + 1))
       (fun _ ↦ length_hypercubicOpenSquares_le)
-      (fun _ ↦ card_filter_mem_links_hypercubicOpenSquares_le) (fun L ↦ hΩ _) h1 X)
+      (fun _ ↦ card_filter_mem_links_hypercubicOpenSquares_le) (fun L ↦ hΩ _)
+      eventually_inBox_symmetric X)
     (h'.tendsto_vacuumState (fun L : ℕ ↦ agreesOnBox_hypercubicOpen _ (2 * L + 1))
       (fun _ ↦ length_hypercubicOpenSquares_le)
-      (fun _ ↦ card_filter_mem_links_hypercubicOpenSquares_le) (fun L ↦ hΩ _) h1 X)
+      (fun _ ↦ card_filter_mem_links_hypercubicOpenSquares_le) (fun L ↦ hΩ _)
+      eventually_inBox_symmetric X)
 
 attribute [local irreducible] IsLinkBasis.infiniteVolumeFunctional in
 /-- **The vacuum on `ℤ^d` at strong coupling**, `d ≥ 2`: for `160 e N (d - 1) < c g⁴` there is a

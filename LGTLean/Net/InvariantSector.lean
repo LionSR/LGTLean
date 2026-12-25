@@ -80,31 +80,39 @@ theorem norm_gapIntegral_sub_le [CompleteSpace E] (W : UnitaryFlow E) (Δ : ℝ)
     ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (h1 _) (norm_nonneg _)))).trans_eq
     (by ring))
 
-/-- A bounded operator that maps the graph of the generator into itself commutes with the unitary
-group. -/
-theorem apply_comm_of_mem_graph [CompleteSpace E] {A : E →L[ℂ] E}
-    (hA : ∀ x y, (x, y) ∈ V.generator.graph → (A x, A y) ∈ V.generator.graph) (t : ℝ) (x : E) :
-    A (V t x) = V t (A x) := by
-  refine closure_minimal (t := {x | A (V t x) = V t (A x)}) (fun x hx ↦ ?_)
-    (isClosed_eq (A.continuous.comp (V t).continuous) ((V t).continuous.comp A.continuous))
+/-- **A bounded operator that maps the graph of the generator of `V` into that of `W` intertwines
+the unitary groups.** -/
+theorem map_flow_of_mem_graph [CompleteSpace E] {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] {W : UnitaryFlow F} {A : E →L[ℂ] F}
+    (hA : ∀ x y, (x, y) ∈ V.generator.graph → (A x, A y) ∈ W.generator.graph) (t : ℝ) (x : E) :
+    A (V t x) = W t (A x) := by
+  refine closure_minimal (t := {x | A (V t x) = W t (A x)}) (fun x hx ↦ ?_)
+    (isClosed_eq (A.continuous.comp (V t).continuous) ((W t).continuous.comp A.continuous))
     (V.dense_domain_generator x)
   have hx' := V.mem_generator_graph.1 (V.generator.mem_graph ⟨x, hx⟩)
   dsimp only at hx'
   set y := V.generator ⟨x, hx⟩
-  have hA' : ∀ x y, (x, y) ∈ V.generatorGraph → (A x, A y) ∈ V.generatorGraph := fun x y h ↦ by
-    have h1 := V.mem_generator_graph.1 (hA x (Complex.I • y) (V.mem_generator_graph.2 (by
+  have hA' : ∀ x y, (x, y) ∈ V.generatorGraph → (A x, A y) ∈ W.generatorGraph := fun x y h ↦ by
+    have h1 := W.mem_generator_graph.1 (hA x (Complex.I • y) (V.mem_generator_graph.2 (by
       rwa [smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul])))
     rwa [map_smul, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul] at h1
-  have h1 : ∀ s, HasDerivAt (fun s ↦ V (-1 * s) (A (V s x))) 0 s := fun s ↦ by
+  have h1 : ∀ s, HasDerivAt (fun s ↦ W (-1 * s) (A (V s x))) 0 s := fun s ↦ by
     have h2 := V.apply_mem_generatorGraph hx' s
-    have h3 := hasDerivAt_apply_comp (V := V)
+    have h3 := hasDerivAt_apply_comp (V := W)
       ((A.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (hasDerivAt_of_apply_mem h2))
       (hA' _ _ h2) (-1)
     simpa using h3
   have h2 := is_const_of_deriv_eq_zero (fun s ↦ (h1 s).differentiableAt) (fun s ↦ (h1 s).deriv) t 0
   simp only [neg_one_mul, neg_zero, UnitaryFlow.map_zero] at h2
-  change A (V t x) = V t (A x)
-  rw [← V.apply_neg_apply t (A (V t x)), h2]
+  change A (V t x) = W t (A x)
+  rw [← W.apply_neg_apply t (A (V t x)), h2]
+
+/-- A bounded operator that maps the graph of the generator into itself commutes with the unitary
+group. -/
+theorem apply_comm_of_mem_graph [CompleteSpace E] {A : E →L[ℂ] E}
+    (hA : ∀ x y, (x, y) ∈ V.generator.graph → (A x, A y) ∈ V.generator.graph) (t : ℝ) (x : E) :
+    A (V t x) = V t (A x) :=
+  map_flow_of_mem_graph hA t x
 
 end UnitaryFlow
 
