@@ -1658,6 +1658,9 @@ Outside the scope and the stages, at the request of the repository owner:
   one-dimensional `SU(N_c)` QCD agree for all `μ` and `N_f`, conjectured in arXiv:1307.1416 for
   `SU(3)`;
   self-contained, record in `docs/conjectures/winding_sums.md`
+- [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
+  weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, against arXiv:1811.02817 and arXiv:1911.08389
+  (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
 
 Notes for whoever continues:
 
