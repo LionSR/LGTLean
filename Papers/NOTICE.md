@@ -134,6 +134,11 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2406.20009v4](https://arxiv.org/abs/2406.20009v4) | Lanczos, the transfer matrix, and the signal-to-noise problem | Michael L. Wagman | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2512.21282v1](https://arxiv.org/abs/2512.21282v1) | Quantum computation of mass gap in an asymptotically free theory | Paulo F. Bedaque, Edison M. Murairi, Gautam Rupak, Valery S. Simonyan | `FuzzyTheory.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2606.03836v5](https://arxiv.org/abs/2606.03836v5) | The bulk spectral gap is certifiable from above but uncomputable from below | Xiangling Xu, Matthias Schötz, Jie Wang, Victor Magron, Igor Klep, Omar Fawzi, Marc-Olivier Renou | `manuscript_undecidable.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1409.5946v3](https://arxiv.org/abs/1409.5946v3) | Entanglement area law from specific heat capacity | F. G. S. L. Brandão, M. Cramer | `short_area_law_arxiv_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1904.03507v4](https://arxiv.org/abs/1904.03507v4) | Low-Rank Approximability and Entropy Area Laws for Ground States of Unbounded Hamiltonians | M. Ali | `ms.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2401.15184v4](https://arxiv.org/abs/2401.15184v4) | Entanglement Entropy of (2+1)-Dimensional SU(2) Lattice Gauge Theory on Plaquette Chains | L. Ebner, A. Schäfer, C. Seidl, B. Müller, X. Yao | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2411.02157v2](https://arxiv.org/abs/2411.02157v2) | Entanglement area law in interacting bosons from the Bose-Hubbard model to φ⁴ theory and beyond | D. Kim, T. Kuwahara | `Boson_area_law_merge.tex` | CC BY 4.0 |
+| [arXiv:2510.22788v1](https://arxiv.org/abs/2510.22788v1) | U(N) lattice Yang-Mills in the 't Hooft regime | R. Nissim | `main.tex` | CC BY-NC-ND 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

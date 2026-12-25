@@ -366,7 +366,16 @@ condition the ground state has only `⟨f⟩ ≤ 2 k` at a site, hence a weight 
 ## Literature for infinite-dimensional sites
 
 Searches of 2026-12-25, not exhaustive; the entries below were read as abstracts, except where a line is given. They found no area law, and no sub-volume law, for interacting
-systems in two space dimensions with infinite-dimensional sites, given only a gap.
+systems in two space dimensions with infinite-dimensional sites, given only a gap. Under other hypotheses there are such
+results, see the first entry. The comparison in detail is in `area_law_result.md`.
+
+* Brandão and Cramer, arXiv:1409.5946, Proposition `thmAreaLaw`: any dimension, unbounded Hamiltonians with interactions of
+  neighbours, translation invariance, a hypothesis on the specific heat at low temperature in place of the gap. An
+  exponential decay gives `l^(d-1) log l`, a power law gives a sub-volume law.
+* Kim and Kuwahara, arXiv:2411.02157: bosons with long-range interactions in one dimension, from a gap. The number of bosons at
+  a site is cut at a bound that grows polylogarithmically with the distance from the cut, with the gap and the ground
+  state preserved up to an error. The bounds of the boson numbers hold in every dimension. So a logarithmic cutoff that grows with the
+  distance is a known idea.
 
 * Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012: one space dimension, gauge theories and bosons.
 * Cramer, Eisert, Plenio and Dreissig, arXiv:quant-ph/0505092, and Cramer and Eisert,

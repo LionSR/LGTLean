@@ -5,6 +5,9 @@
 the formalized proof for spins (`CollarEntropy/CollarInformation/` and `CollarEntropy/ChargePoints/` in TNLean). The
 files on the template, the final information and the energy were read in full; of the lemmas on transport,
 selection and sharp comparison only the statements were read. The gap is a hypothesis.
+**Since then** the estimate (Scan) is proved in Lean (`LGT.AreaLawInterface.scanStatement`), and so is the bound that it gives for a
+unit vector with local terms near the target (`LGT.AreaLawInterface.exists_regionMutualInformation_collar_le`). Open is
+the application to the ground state of compact QED.
 
 ## The statement
 
