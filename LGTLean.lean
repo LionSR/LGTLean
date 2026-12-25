@@ -1534,6 +1534,8 @@ import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
 import LGTLean.States.PEPS.RowFiniteUnitary
 import LGTLean.States.PEPS.SiteDimensions.AugmentedCoordinates
+import LGTLean.States.PEPS.SiteDimensions.ChargeSelection
+import LGTLean.States.PEPS.SiteDimensions.EnergyBalance
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import LGTLean.States.PEPS.SiteDimensions.MarginalTails
 import LGTLean.States.PEPS.SiteDimensions.RoughLowerPrevector
@@ -1553,6 +1555,7 @@ import LGTLean.States.PureGaugeSymmetry
 import LGTLean.States.PureGaugeSymmetryCF
 import LGTLean.States.ReductionToNormal
 import LGTLean.States.ReductionToNormalBlocking
+import LGTLean.States.ScanEntropies
 import LGTLean.States.ScanStatement
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
