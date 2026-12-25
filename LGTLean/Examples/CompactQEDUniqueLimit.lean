@@ -218,6 +218,21 @@ theorem IsLatticeSymmetry.conj_term {σ : Equiv.Perm E} {π : Equiv.Perm P}
     rcases h p with h | h <;> rw [h]
     rw [sub_neg_eq_add, ← sub_eq_add_neg, add_comm (ψ (l - _))]
 
+/-- **A symmetry of the lattice maps ground states to ground states**, with the volume `π⁻¹(F)`. -/
+theorem IsVolumeGroundState.relabelLinks {σ : Equiv.Perm E} {π : Equiv.Perm P}
+    (h : IsLatticeSymmetry plaq σ π) {F : Finset P} {ψ : ℓ²(E →₀ ℤ, ℂ)}
+    (hψ : IsVolumeGroundState plaq g F ψ) :
+    IsVolumeGroundState plaq g (F.map π.symm.toEmbedding) ((permute (linkPerm σ)).symm ψ) := by
+  rw [permute_symm]
+  refine hψ.permute _ (fun l ↦ diag_linkPerm σ.symm l) ?_
+  have h2 : (permute (linkPerm σ)).conjStarAlgEquiv
+      ((plaquetteInteraction Λ plaq g).hamiltonianOn (F.map π.symm.toEmbedding)) =
+        (plaquetteInteraction Λ plaq g).hamiltonianOn F := by
+    rw [LocalNet.Interaction.hamiltonianOn, LocalNet.Interaction.hamiltonianOn, map_sum, sum_map]
+    refine sum_congr rfl fun p _ ↦ (h.conj_term _).trans ?_
+    rw [Equiv.coe_toEmbedding, Equiv.apply_symm_apply]
+  rw [← h2, conj_permute_symm_conj]
+
 /-- **Symmetries of the lattice are not broken**: the limit of infinite volume is invariant under
 every symmetry of the lattice of plaquettes. -/
 theorem IsInfiniteVolumeLimit.relabelLinks (hg : g ≠ 0) {ω : observables E →L[ℂ] ℂ}
@@ -229,14 +244,8 @@ theorem IsInfiniteVolumeLimit.relabelLinks (hg : g ≠ 0) {ω : observables E �
   -- the ground states of the transformed volumes
   have h1 : ∀ F : Finset P, IsVolumeGroundState plaq g F
       ((permute (linkPerm σ)).symm (ψ (F.map π.toEmbedding))) := fun F ↦ by
-    rw [permute_symm]
-    refine (hψ (F.map π.toEmbedding)).permute _ (fun l ↦ diag_linkPerm σ.symm l) ?_
-    have h2 : (permute (linkPerm σ)).conjStarAlgEquiv
-        ((plaquetteInteraction Λ plaq g).hamiltonianOn F) =
-          (plaquetteInteraction Λ plaq g).hamiltonianOn (F.map π.toEmbedding) := by
-      rw [LocalNet.Interaction.hamiltonianOn, LocalNet.Interaction.hamiltonianOn, map_sum, sum_map]
-      exact sum_congr rfl fun p _ ↦ h.conj_term p
-    rw [← h2, conj_permute_symm_conj]
+    have h2 := (hψ (F.map π.toEmbedding)).relabelLinks h
+    rwa [show (F.map π.toEmbedding).map π.symm.toEmbedding = F by ext p; simp] at h2
   have h3 : Tendsto (fun F : Finset P ↦ F.map π.toEmbedding) atTop atTop :=
     tendsto_atTop_atTop.2 fun G ↦ ⟨G.map π.symm.toEmbedding, fun F hF p hp ↦ mem_map_equiv.2
       (hF (mem_map_equiv.2 (by simpa using hp)))⟩

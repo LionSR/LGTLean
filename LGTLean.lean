@@ -313,6 +313,7 @@ import LGTLean.Reduction.DecayOfCorrelations
 import LGTLean.Reduction.LocalPerturbation
 import LGTLean.Reduction.InfiniteVolumeLimit
 import LGTLean.Reduction.LinkRelabelling
+import LGTLean.Reduction.VolumeEnergy
 import LGTLean.Reduction.Digital.FullStep
 import LGTLean.Reduction.Digital.GaugeMatter
 import LGTLean.Reduction.Digital.GaugeMatterStator
