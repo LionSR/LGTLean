@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.Charge
 import LGTLean.Net.LocalSchriefferWolff.FourthOrder
 import LGTLean.Net.LocalSchriefferWolff.KernelSecondOrder
 
@@ -41,7 +42,6 @@ fourth order is ours.
 
 ## Main definitions
 
-* `ManyBody.HasCharge N k X` — `[N, X] = k X`.
 * `ManyBody.ladderFourth lam D a b` — the operator displayed above.
 * `ManyBody.IsFourthOrderEffectiveHamiltonian` — an effective Hamiltonian with its fourth order.
 
@@ -65,40 +65,9 @@ section Charge
 
 variable {A : Type*} [Ring A] [Algebra ℂ A]
 
-/-- The operator `X` changes the value of `N` by `k`: `[N, X] = k X`. -/
-def HasCharge (N : A) (k : ℂ) (X : A) : Prop :=
-  ⁅N, X⁆ = k • X
-
 namespace HasCharge
 
 variable {N X Y : A} {k l q : ℂ}
-
-theorem of_commute (h : Commute N X) : HasCharge N 0 X := by
-  rw [HasCharge, zero_smul, Ring.lie_def, h.eq, sub_self]
-
-theorem commute (h : HasCharge N 0 X) : Commute N X := by
-  rw [HasCharge, zero_smul, Ring.lie_def, sub_eq_zero] at h
-  exact h
-
-protected theorem mul (hX : HasCharge N k X) (hY : HasCharge N l Y) :
-    HasCharge N (k + l) (X * Y) := by
-  rw [HasCharge, Ring.lie_def] at *
-  calc N * (X * Y) - X * Y * N = (N * X - X * N) * Y + X * (N * Y - Y * N) := by noncomm_ring
-    _ = _ := by rw [hX, hY, smul_mul_assoc, mul_smul_comm, add_smul]
-
-protected theorem sub (hX : HasCharge N k X) (hY : HasCharge N k Y) : HasCharge N k (X - Y) := by
-  rw [HasCharge, Ring.lie_def] at *
-  rw [smul_sub, ← hX, ← hY]
-  noncomm_ring
-
-protected theorem smul (hX : HasCharge N k X) (z : ℂ) : HasCharge N k (z • X) := by
-  rw [HasCharge, Ring.lie_def] at *
-  rw [mul_smul_comm, smul_mul_assoc, ← smul_sub, hX, smul_comm]
-
-protected theorem lie (hX : HasCharge N k X) (hY : HasCharge N l Y) :
-    HasCharge N (k + l) ⁅X, Y⁆ := by
-  rw [Ring.lie_def]
-  exact (hX.mul hY).sub (add_comm l k ▸ hY.mul hX)
 
 /-- An operator that changes the charge has no matrix elements within an eigenspace. -/
 theorem proj_mul_proj_eq_zero {P : A} (hX : HasCharge N k X) (hk : k ≠ 0) (h1 : N * P = q • P)
@@ -151,7 +120,7 @@ end Bracket
 section Identity
 
 variable (h1 : N * P = q • P) (h2 : P * N = q • P) (hD : Commute N D) (hDP : Commute P D)
-  (ha : HasCharge N 1 a) (hb : HasCharge N (-1) b) (hbP : b * P = 0) (hPa : P * a = 0)
+  (ha : HasCharge N (1 : ℂ) a) (hb : HasCharge N (-1 : ℂ) b) (hbP : b * P = 0) (hPa : P * a = 0)
 
 include hbP hPa
 
@@ -220,7 +189,7 @@ theorem proj_mul_ladder_mul_proj (lam : ℝ) {S : A} (hS : S = (lam : ℂ)⁻¹ 
         ((1 / 6 : ℂ) • ⁅S, ⁅S, ⁅S, D⁆⁆⁆ + (1 / 8 : ℂ) • ⁅S, ⁅S, ⁅S, a + b⁆⁆⁆) +
         (1 / 2 : ℂ) • ⁅((lam : ℂ)⁻¹ ^ 2) • (⁅a, D⁆ + ⁅b, D⁆), (lam : ℂ)⁻¹ • (⁅a, D⁆ - ⁅b, D⁆)⁆) *
       P = P * ladderFourth lam D a b * P := by
-  have hD0 := HasCharge.of_commute hD
+  have hD0 := HasCharge.of_commute (𝕜 := ℂ) hD
   have hz : ∀ {k : ℂ} {X : A}, HasCharge N k X → k ≠ 0 → P * X * P = 0 := fun h hk ↦
     h.proj_mul_proj_eq_zero hk h1 h2
   have e1 : P * ⁅a - b, D⁆ * P = 0 := by
@@ -325,11 +294,11 @@ the operator of `F(D, V)` is `ManyBody.ladderFourth` between the states of `P`. 
 theorem proj_mul_totalOn_fourthPot_mul_proj {D Ψ : Finset V → A} (hD : IsLocal 𝔄 D)
     (hΨ : IsLocal 𝔄 Ψ) {D₀ a b P : A} (hD₀ : totalOn Λ D = D₀) (hab : totalOn Λ Ψ = a + b)
     (hDN : Commute (N Λ) D₀) (ham : a ∈ 𝔄.region Λ) (hbm : b ∈ 𝔄.region Λ)
-    (ha : HasCharge (N Λ) 1 a) (hb : HasCharge (N Λ) (-1) b)
+    (ha : HasCharge (N Λ) (1 : ℂ) a) (hb : HasCharge (N Λ) (-1 : ℂ) b)
     (h1 : N Λ * P = q • P) (h2 : P * N Λ = q • P) (hDP : Commute P D₀) (hbP : b * P = 0)
     (hPa : P * a = 0) :
     P * totalOn Λ (C.fourthPot lam D Ψ) * P = P * ladderFourth lam D₀ a b * P := by
-  have hD0 := HasCharge.of_commute hDN
+  have hD0 := HasCharge.of_commute (𝕜 := ℂ) hDN
   have htot : ∀ {Φ : Finset V → A}, IsLocal 𝔄 Φ → totalOn Λ Φ ∈ 𝔄.region Λ := fun h ↦
     sum_mem fun Z hZ ↦ 𝔄.mem_region_of_subset (mem_powerset.mp hZ) (h Z)
   have hlie : ∀ {X Y : A}, X ∈ 𝔄.region Λ → Y ∈ 𝔄.region Λ → ⁅X, Y⁆ ∈ 𝔄.region Λ := fun h h' ↦ by
@@ -338,7 +307,7 @@ theorem proj_mul_totalOn_fourthPot_mul_proj {D Ψ : Finset V → A} (hD : IsLoca
   have hDm : D₀ ∈ 𝔄.region Λ := hD₀ ▸ htot hD
   -- The generators.
   have hgen : ∀ {Φ : Finset V → A} {x y : A}, IsLocal 𝔄 Φ → x ∈ 𝔄.region Λ → y ∈ 𝔄.region Λ →
-      HasCharge (N Λ) 1 x → HasCharge (N Λ) (-1) y → ∀ z : ℂ, totalOn Λ Φ = z • (x + y) →
+      HasCharge (N Λ) (1 : ℂ) x → HasCharge (N Λ) (-1 : ℂ) y → ∀ z : ℂ, totalOn Λ Φ = z • (x + y) →
       totalOn Λ (C.gen lam Φ) = ((lam : ℂ)⁻¹ * z) • (x - y) := by
     intro Φ x y hΦ hxm hym hx hy z h
     have h3 : totalOn Λ (C.gen lam Φ) = (lam : ℂ)⁻¹ • C.prim Λ (totalOn Λ Φ) := by
@@ -419,7 +388,7 @@ omit [DecidableEq V] in
 /-- The components `D`, `a`, `b` of an element `D + a + b` of `𝔄(Λ)` that change the charge by `0`,
 `1` and `- 1` belong to `𝔄(Λ)`. -/
 theorem IsLocallyGenerated.mem_region_of_hasCharge {N D a b : A} (hloc : IsLocallyGenerated 𝔄 N)
-    (hD : Commute N D) (ha : HasCharge N 1 a) (hb : HasCharge N (-1) b)
+    (hD : Commute N D) (ha : HasCharge N (1 : ℂ) a) (hb : HasCharge N (-1 : ℂ) b)
     (h : D + a + b ∈ 𝔄.region Λ) :
     D ∈ 𝔄.region Λ ∧ a ∈ 𝔄.region Λ ∧ b ∈ 𝔄.region Λ := by
   obtain ⟨M, hM, hMN⟩ := hloc Λ
@@ -428,7 +397,7 @@ theorem IsLocallyGenerated.mem_region_of_hasCharge {N D a b : A} (hloc : IsLocal
     rw [mul_sub, sub_mul, sub_eq_sub_iff_sub_eq_sub] at h3
     rw [Ring.lie_def, ← neg_sub, h3]
     exact neg_mem (sub_mem (mul_mem hX hM) (mul_mem hM hX))
-  have hD0 := HasCharge.of_commute hD
+  have hD0 := HasCharge.of_commute (𝕜 := ℂ) hD
   have hl1 : ⁅N, D + a + b⁆ = a - b := by
     calc ⁅N, D + a + b⁆ = ⁅N, D⁆ + ⁅N, a⁆ + ⁅N, b⁆ := by simp only [Ring.lie_def]; noncomm_ring
       _ = a - b := by rw [hD0, ha, hb]; module
@@ -479,7 +448,7 @@ structure IsFourthOrderEffectiveHamiltonian (𝔄 : LocalNet ℂ V A) (N : A) (T
   removes one, the operator of `K` between states without excitations is
   `ManyBody.ladderFourth lam D a b`. -/
   proj_mul_total_mul_proj : ∀ {q : ℂ} {D a b P : A}, ∑ j, h j = D + a + b → Commute N D →
-    HasCharge N 1 a → HasCharge N (-1) b → N * P = q • P → P * N = q • P → Commute P D →
+    HasCharge N (1 : ℂ) a → HasCharge N (-1 : ℂ) b → N * P = q • P → P * N = q • P → Commute P D →
     b * P = 0 → P * a = 0 → P * total K * P = P * ladderFourth lam D a b * P
   /-- **On the states without excitations** the Hamiltonian is unitarily equivalent to
   `λ q + Σ_i f_i + D + ladderFourth lam D a b`, up to
@@ -487,7 +456,7 @@ structure IsFourthOrderEffectiveHamiltonian (𝔄 : LocalNet ℂ V A) (N : A) (T
   `P` need not be the one onto an eigenspace of `N`: it commutes with what commutes with `N` and
   with every symmetry of the terms, for example with the total number of particles. -/
   norm_conj_mul_proj_sub_le : ∀ {q : ℝ} {D a b P : A}, ∑ j, h j = D + a + b → Commute N D →
-    HasCharge N 1 a → HasCharge N (-1) b → IsStarProjection P → N * P = (q : ℂ) • P →
+    HasCharge N (1 : ℂ) a → HasCharge N (-1 : ℂ) b → IsStarProjection P → N * P = (q : ℂ) • P →
     Commute P D → Commute P (∑ i, f i) →
     (∀ X, Commute N X → (∀ g, Commute g N → (∀ i, Commute g (f i)) → (∀ j, Commute g (h j)) →
       Commute g X) → Commute P X) → b * P = 0 → P * a = 0 →
@@ -615,8 +584,8 @@ theorem exists_isFourthOrderEffectiveHamiltonian :
     calc _ ≤ 1 / 20 * n ^ 2 * (energyScale J κ₀ κ' / lam) ^ 4 * (2 * J₁) := by gcongr
       _ = _ := by ring
   have hKl : IsLocal 𝔄.closure K := C.isLocal_fourthPot hD₁l hΨl
-  have hKt : ∀ {q : ℂ} {D a b P : A}, ∑ j, h j = D + a + b → Commute N D → HasCharge N 1 a →
-      HasCharge N (-1) b → N * P = q • P → P * N = q • P → Commute P D → b * P = 0 → P * a = 0 →
+  have hKt : ∀ {q : ℂ} {D a b P : A}, ∑ j, h j = D + a + b → Commute N D → HasCharge N (1 : ℂ) a →
+      HasCharge N (-1 : ℂ) b → N * P = q • P → P * N = q • P → Commute P D → b * P = 0 → P * a = 0 →
       P * total K * P = P * ladderFourth lam D a b * P := by
     intro q D a b P hab hDN ha hb h1 h2 hDP hbP hPa
     have hGt : total G = D + a + b := by rw [hGdef, total_gather, hab]
