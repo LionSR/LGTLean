@@ -390,6 +390,12 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.QuantumLink.Defs
+import LGTLean.Models.QuantumLink.LargeTorus
+import LGTLean.Models.QuantumLink.ShortSinglets
+import LGTLean.Models.QuantumLink.SublatticeScars
+import LGTLean.Models.QuantumLink.Triangle
+import LGTLean.Models.QuantumLink.Triplet
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
@@ -556,7 +562,9 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.CellDegree
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.CommutantPropagation
 import LGTLean.Net.CommutingCharges
@@ -573,6 +581,7 @@ import LGTLean.Net.CutoffFlow
 import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
+import LGTLean.Net.DeterminantState
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
@@ -841,6 +850,7 @@ import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SpectralSubspace
+import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.StatesProjection
@@ -853,6 +863,7 @@ import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.TensorSites
+import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter

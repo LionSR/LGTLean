@@ -89,6 +89,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2203.16012v2](https://arxiv.org/abs/2203.16012v2) | Entanglement area law for 1D gauge theories and bosonic systems | N. Abrahamsen, Y. Tong, N. Bao, Y. Su, N. Wiebe | `TEXT_main.tex` | CC BY 4.0 |
 | [arXiv:1206.6900v2](https://arxiv.org/abs/1206.6900v2) | Stability of the Area Law for the Entropy of Entanglement | S. Michalakis | `adiabatic_area_law.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.04479v1](https://arxiv.org/abs/2612.04479v1) | 3+1D SU(2) Yang–Mills lattice gauge theory with tree tensor networks — gauge observables, entanglement, and magic | R. G. Jha, J. I. Taher, B. N. Bakalov, A. F. Kemper | `v1.tex` | CC BY 4.0 |
+| [arXiv:2202.03451v3](https://arxiv.org/abs/2202.03451v3) | Scars from protected zero modes and beyond in $U(1)$ quantum link and quantum dimer models | Saptarshi Biswas, Debasish Banerjee, Arnab Sen | `QScarsv5.tex` | CC BY 4.0 |
+| [arXiv:2311.06773v1](https://arxiv.org/abs/2311.06773v1) | Sublattice scars and beyond in two-dimensional $U(1)$ quantum link lattice gauge theories | Indrajit Sau, Paolo Stornati, Debasish Banerjee, Arnab Sen | `main.tex` | CC BY 4.0 |
+| [arXiv:2603.03062v1](https://arxiv.org/abs/2603.03062v1) | Exact stabilizer scars in two-dimensional $U(1)$ lattice gauge theory | Sabhyata Gupta, Piotr Sierant, Luis Santos, Paolo Stornati | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
