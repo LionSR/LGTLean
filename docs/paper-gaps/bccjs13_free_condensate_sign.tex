@@ -1,0 +1,110 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sign of the Free Chiral Condensate on the Open Staggered Chain}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Ba\~nuls, Cichy, Cirac, Jansen and Saito, \emph{Matrix Product States for
+Lattice Field Theories}, arXiv:1310.4118v1, source file
+\texttt{lat13-mps.tex}, lines 141--158.
+
+The source defines the condensate as the ground state expectation value of
+\begin{equation}\label{eq:sigma}
+  \hat\Sigma=\frac{\sqrt x}{N}\sum_{n=0}^{N-1}(-1)^n\frac{1+\sigma^z_n}{2} .
+\end{equation}
+In the non-interacting case its Hamiltonian \texttt{eq:H} is
+\begin{equation}\label{eq:H}
+  H=x\sum_n\bigl[\sigma_n^+\sigma_{n+1}^-+\sigma_n^-\sigma_{n+1}^+\bigr]
+    +\frac{\mu}{2}\sum_n\bigl[1+(-1)^n\sigma_n^z\bigr],
+\end{equation}
+with the ground state energy
+$E_0=\frac{\mu}{2}N-\sum_{q=1}^{N/2}\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}$.
+It states that $\langle\hat\Sigma\rangle$ can be computed from $dE_0/d\mu$ as
+(label \texttt{eq:freecond})
+\begin{equation}\label{eq:freecond}
+  \Sigma_{\mathrm{free}}=\frac{\sqrt x}{N}\sum_{q=1}^{N/2}
+    \frac{\mu}{\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}} .
+\end{equation}
+
+\section{The deviation}
+
+The energy is right. The expectation value of~\eqref{eq:sigma} is the
+negative of~\eqref{eq:freecond}. For even $N$ one has $\sum_n(-1)^n=0$, so
+that
+\begin{equation}
+  \sum_n(-1)^n\frac{1+\sigma_n^z}{2}
+    =\frac12\sum_n(-1)^n\sigma_n^z
+    =\frac{\partial H}{\partial\mu}-\frac N2 ,
+\end{equation}
+and $dE_0/d\mu-N/2=-\sum_q\mu/\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}$.
+
+The case $N=2$. Here $\cos^2\frac\pi3=\frac14$. In the sector with one spin
+up, $H-\mu$ is
+$\bigl(\begin{smallmatrix}\mu&x\\x&-\mu\end{smallmatrix}\bigr)$, with the
+lowest eigenvalue $-\sqrt{\mu^2+x^2}$, and in its eigenvector
+$\sum_n(-1)^n\frac{1+\sigma_n^z}{2}$ has the expectation value
+$-\mu/\sqrt{\mu^2+x^2}$. For $\mu>0$ this is negative, while the sum
+in~\eqref{eq:freecond} is $+\mu/\sqrt{\mu^2+x^2}$. The ground state prefers
+the odd site, where the mass term is lower.
+
+The sign is one of convention for the condensate: with $-\hat\Sigma$ in place
+of $\hat\Sigma$ the formula~\eqref{eq:freecond} holds. The later formula
+\texttt{eq:freecondbulk} of the source has the same sign
+as~\eqref{eq:freecond}. A subtraction of the free value from the interacting
+one is unaffected if both are taken with the same sign.
+
+\section{What is formalized}
+
+The corrected statement, in the fermionic form, with
+$\frac12(1+\sigma^z_n)=\psi_n^\dagger\psi_n$. On the open chain of $N=2K$
+sites, for $\mu>0$, every real $x$, any number $C$ of colours and any
+unitary matrices on the links,
+\begin{equation}
+  \Bigl\langle\sum_n(-1)^n\psi_n^\dagger\psi_n\Bigr\rangle
+    =-C\sum_{q=1}^{N/2}\frac{\mu}{\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}}
+\end{equation}
+in the ground state, and the lowest energy of
+$\sum_{nm}\psi_n^\dagger h_{nm}\psi_m$ is
+$-C\sum_q\sqrt{\mu^2+4x^2\cos^2\frac{q\pi}{N+1}}$, which for $C=1$ is $E_0$
+without the constant $\mu N/2$ of~\eqref{eq:H}. The Hamiltonian is quadratic
+in the fermions, and the computation uses the spectral projection of $h$, not
+the derivative with respect to $\mu$.
+
+The limit $N\to\infty$ at fixed $x$ and $a=m/g$, with $\mu=2\sqrt x\,a$ (line 132)
+and an error bound,
+\begin{equation}
+  \biggl|\frac{\sqrt x}{N}\Bigl\langle\sum_n(-1)^n\psi_n^\dagger\psi_n\Bigr\rangle
+    +C\,\Sigma_{\mathrm{bulk}}(a,x)\biggr|\le\frac{3C\sqrt x}{2N},
+  \qquad
+  \Sigma_{\mathrm{bulk}}(a,x)=\frac{a}{\pi\sqrt{1+a^2/x}}\,
+    \mathrm K\Bigl(\frac{1}{1+a^2/x}\Bigr),
+\end{equation}
+where $\mathrm K(u)=\int_0^{\pi/2}(1-u\sin^2\theta)^{-1/2}d\theta$. The function
+$\Sigma_{\mathrm{bulk}}$ is the one printed in \texttt{eq:freecondbulk}. For
+$x\ge a^2$ it differs from $\frac{a}{2\pi}\log x$, the divergent term of the
+source (line 172), by at most $\frac a\pi(|\log a|+3)$.
+
+Not formalized: the Jordan--Wigner transformation from~\eqref{eq:H} to the
+fermions.
+
+\section{Lean declarations}
+
+\texttt{LGT.OpenChain.sum\_eigenvalues\_kinetic},
+\texttt{LGT.OpenChain.freeEnergy\_eq},
+\texttt{LGT.OpenChain.expect\_massSign},
+\texttt{LGT.OpenChain.abs\_expect\_massSign\_add\_le},
+\texttt{LGT.OpenChain.abs\_bulkCondensate\_sub\_log\_le}.
+
+\end{document}

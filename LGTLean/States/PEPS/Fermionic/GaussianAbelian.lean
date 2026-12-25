@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.DiagonalRep
 import LGTLean.States.PEPS.Fermionic.GaussianProbability
-import Mathlib.Analysis.Complex.Circle
 
 /-!
 # Gaussian fermionic states with diagonal representations
@@ -14,14 +14,13 @@ charges of the modes, the invariance conditions on the matrices of a Gaussian fe
 entangled pair state (`LGT.FermionicPEPS.gaussian`) are selection rules: a vertex and a link create
 only neutral pairs (`LGT.FermionicPEPS.vertexRep_diagonalRep_iff`,
 `LGT.FermionicPEPS.linkRep_diagonalRep_iff`). The lattice is an arbitrary finite graph, the group
-is arbitrary, and the phases of the modes are arbitrary characters.
+is arbitrary, and the phases of the modes are arbitrary characters (`LGT.diagonalRep`).
 
 Source: Zohar, Burrello, Wahl and Cirac, arXiv:1507.08837, `U1PEPS.tex`, Statement `th:gauss`
 (lines 301–337) and `prjinv` (lines 356–361), there for the charges `±1` of `U(1)`.
 
 ## Main definitions
 
-* `LGT.FermionicPEPS.diagonalRep` — the representation by phases on a set of modes.
 * `LGT.FermionicPEPS.modeChar` — the character of a mode.
 -/
 
@@ -34,25 +33,6 @@ namespace LGT
 namespace FermionicPEPS
 
 variable {G : Type*} [Group G]
-
-/-- The representation multiplying the mode `i` by the phase `χ i g`. -/
-def diagonalRep {l : Type*} [Fintype l] [DecidableEq l] (χ : l → G →* Circle) :
-    G →* Matrix l l ℂ where
-  toFun g := diagonal fun i ↦ (χ i g : ℂ)
-  map_one' := by simp
-  map_mul' g h := by simp
-
-theorem diagonalRep_apply {l : Type*} [Fintype l] [DecidableEq l] (χ : l → G →* Circle) (g : G) :
-    diagonalRep χ g = diagonal fun i ↦ (χ i g : ℂ) :=
-  rfl
-
-theorem diagonalRep_mem_unitaryGroup {l : Type*} [Fintype l] [DecidableEq l]
-    (χ : l → G →* Circle) (g : G) : diagonalRep χ g ∈ unitaryGroup l ℂ := by
-  rw [mem_unitaryGroup_iff, star_eq_conjTranspose, diagonalRep_apply, diagonal_conjTranspose,
-    diagonal_mul_diagonal, ← diagonal_one]
-  congr 1
-  funext i
-  simp [Complex.mul_conj]
 
 /-- A matrix is invariant under a diagonal congruence if and only if its nonzero entries are at
 the pairs with product of weights one. -/

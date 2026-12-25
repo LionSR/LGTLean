@@ -88,11 +88,11 @@ theorem massiveMatter_eq_matter (hD : ∀ g, (D g).det = 1) (m : ℝ) :
     rfl
   exact h2 h1 rfl rfl
 
-/-- **A fermion site with a mass has the gap `|m|`** above its empty or filled lowest state, which
-is gauge invariant. -/
-theorem isGappedSite_massiveMatter {m Δ : ℝ} (hΔ : 0 < Δ) (hm : Δ ≤ |m|) :
-    (massiveMatter D m).IsGappedSite (basis n) parity ((m : ℂ) • oneBody 1) (massiveVacuum n m)
-      (fun s ↦ (-1) ^ s.card) (fun s ↦ m * s.card) Δ where
+/-- A fermion site with a mass of any value is a site of canonical fermions with the energies
+`m |s|` of the occupation basis. -/
+theorem isFermionSite_massiveMatter (m : ℝ) :
+    (massiveMatter D m).IsFermionSite (basis n) parity ((m : ℂ) • oneBody 1)
+      fun s ↦ m * s.card where
   isAdjoint a u v := inner_c a u v
   isAdjoint_string := by
     refine isAdjoint_of_eigenbasis (ev := fun s ↦ (-1) ^ s.card) _ fun s ↦ ?_
@@ -117,6 +117,24 @@ theorem isGappedSite_massiveMatter {m Δ : ℝ} (hΔ : 0 < Δ) (hm : Δ ≤ |m|)
     rw [LinearMap.smul_apply, h, totalNumber_basis, smul_smul]
     push_cast
     rfl
+
+/-- The lowest state of a site with a mass is gauge invariant. -/
+theorem massiveMatter_charge_vacuum (m : ℝ) (g : G) :
+    ((massiveMatter D m).charge g : Module.End ℂ (Fock n)) (basis n (massiveVacuum n m)) =
+      basis n (massiveVacuum n m) := by
+  rcases lt_or_ge m 0 with h | h
+  · rw [massiveVacuum, ite_eq_left h, massiveMatter, staggeredMatter_charge_basis_univ,
+      ite_eq_left h, pow_one, ← Matrix.det_mul, ← map_mul, mul_inv_cancel, map_one,
+      Matrix.det_one, one_smul]
+  · rw [massiveVacuum, ite_eq_right h.not_gt, massiveMatter, basis_empty,
+      staggeredMatter_charge_one, ite_eq_right h.not_gt, pow_zero, one_smul]
+
+/-- **A fermion site with a mass has the gap `|m|`** above its empty or filled lowest state, which
+is gauge invariant. -/
+theorem isGappedSite_massiveMatter {m Δ : ℝ} (hΔ : 0 < Δ) (hm : Δ ≤ |m|) :
+    (massiveMatter D m).IsGappedSite (basis n) parity ((m : ℂ) • oneBody 1) (massiveVacuum n m)
+      (fun s ↦ (-1) ^ s.card) (fun s ↦ m * s.card) Δ where
+  toIsFermionSite := isFermionSite_massiveMatter D m
   string_apply s := involute_basis s
   le_energy s hs := by
     rcases lt_or_ge m 0 with h | h
@@ -132,13 +150,7 @@ theorem isGappedSite_massiveMatter {m Δ : ℝ} (hΔ : 0 < Δ) (hm : Δ ≤ |m|)
       have h2 : (1 : ℝ) ≤ s.card := by exact_mod_cast h1
       rw [Finset.card_empty, Nat.cast_zero, mul_zero, zero_add]
       nlinarith
-  charge_apply g := by
-    rcases lt_or_ge m 0 with h | h
-    · rw [massiveVacuum, ite_eq_left h, massiveMatter, staggeredMatter_charge_basis_univ,
-        ite_eq_left h, pow_one, ← Matrix.det_mul, ← map_mul, mul_inv_cancel, map_one,
-        Matrix.det_one, one_smul]
-    · rw [massiveVacuum, ite_eq_right h.not_gt, massiveMatter, basis_empty,
-        staggeredMatter_charge_one, ite_eq_right h.not_gt, pow_zero, one_smul]
+  charge_apply := massiveMatter_charge_vacuum D m
 
 end FermionFock
 
@@ -155,10 +167,6 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
   [DecidableEq ι]
   {T : ι → lieAlgebra D} {P : Type*}
 
-/-- The path along one link. -/
-abbrev linkPath (e : E) : Σ x y : V, Λ.Path x y :=
-  ⟨Λ.src e, Λ.dst e, .forward e (.nil _)⟩
-
 /-- **The couplings of fermions with the masses `m`**, on an arbitrary lattice: the electric
 energies `a_e E_e²`, the masses `m_v ψ†_v ψ_v` of either sign, the terms `β_p Tr U_p + h.c.` of the
 plaquettes, and the hopping terms `ε_e ψ†_x U_e ψ_y + h.c.` along every link `e` from `x` to `y`.
@@ -174,7 +182,7 @@ def massiveCouplings (hT : IsColourBasis T) (a : E → ℝ) (β : P → ℂ)
     (Matter.mem_twist_invariants _ _ (oneBody_one_mem_invariants D)) _
   plaquette := PureFlux.withReverse Λ plaq
   plaquetteCoupling := Sum.elim β fun p ↦ star (β p)
-  hop := Sum.elim (linkPath Λ) fun e ↦ ⟨Λ.dst e, Λ.src e, (linkPath Λ e).2.2.reverse⟩
+  hop := Sum.elim Λ.linkPath fun e ↦ ⟨Λ.dst e, Λ.src e, (Λ.linkPath e).2.2.reverse⟩
   hopCoupling := Sum.elim ε fun e ↦ star (ε e)
 
 variable {Λ} {hT : IsColourBasis T} {a : E → ℝ} {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x}
@@ -194,7 +202,7 @@ theorem isHermitian_massiveCouplings : (massiveCouplings Λ hT a β plaq m ε).I
     rintro (e | e)
     · exact ⟨rfl, rfl⟩
     · refine ⟨?_, (star_star _).symm⟩
-      change linkPath Λ e = ⟨_, _, (linkPath Λ e).2.2.reverse.reverse⟩
+      change Λ.linkPath e = ⟨_, _, (Λ.linkPath e).2.2.reverse.reverse⟩
       rw [Lattice.Path.reverse_reverse]
 
 variable [Fintype V] [Fintype E] [Fintype P]
@@ -235,14 +243,14 @@ theorem isWeak_massiveCouplings {Δ v : ℝ} {q z : ℕ} (hΔ : 0 < Δ) (hv : 0 
       change (plaq p).2.reverse.links.card ≤ 4
       rw [Lattice.Path.links_reverse]
       exact (plaq p).2.card_links_le_length.trans (hlen p)
-    · exact h1 (linkPath Λ e).2.2 rfl
-    · exact h1 (linkPath Λ e).2.2.reverse (Lattice.Path.length_reverse _)
+    · exact h1 (Λ.linkPath e).2.2 rfl
+    · exact h1 (Λ.linkPath e).2.2.reverse (Lattice.Path.length_reverse _)
   card_terms_le := by
     have hpl : ∀ (s : V ⊕ E) (p : P), s ∈ (∅ : Finset V).disjSum (plaq p).2.reverse.links ↔
         s ∈ (∅ : Finset V).disjSum (plaq p).2.links := fun s p ↦ by
       rw [Lattice.Path.links_reverse]
     have hlk : ∀ (s : V ⊕ E) (e : E),
-        s ∈ ({Λ.dst e, Λ.src e} : Finset V).disjSum (linkPath Λ e).2.2.reverse.links ↔
+        s ∈ ({Λ.dst e, Λ.src e} : Finset V).disjSum (Λ.linkPath e).2.2.reverse.links ↔
           s ∈ ({Λ.src e, Λ.dst e} : Finset V).disjSum {e} := fun s e ↦ by
       rw [Lattice.Path.links_reverse, Finset.pair_comm]
       rfl

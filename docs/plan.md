@@ -404,9 +404,17 @@ diagrams from simulations and experimental proposals are not. In order of priori
    winding numbers, unique up to a constant (`Gauge/Lattices/SquareTorusHeight.lean`); the plaquette Hamiltonian is that
    of Kogut and Susskind for all static charges and winding sectors (`Examples/CompactQEDTorus.lean`). Refuted as
    printed and corrected: the prefactor `1/L`, the missing square in the Coulomb energy
-   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function for `g = 1`
-   (`bezc20_theta_modular.tex`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
-   Open: the suspected errors A5–A9 of the notes, in the variational part.
+   (`bezc20_coulomb_energy.tex`), the modular relation of the theta function
+   (`bezc20_theta_modular.tex`; the corrected relation holds for every `g`, `Net/PoissonSummation.lean`); `∏_p U_p = 1` needs heights modulo constants (`bezc20_plaquette_constraint.tex`).
+   The magnetic basis: `ℓ²` of a free group of fluxes of finite rank is `L²` of a torus of plaquette
+   angles with the constraints of the lattice, and the magnetic term is a multiplication operator
+   (`Realization/MagneticBasis.lean`, `Examples/CompactQEDMagnetic.lean`).
+   The two forms of the infinite sums of the variational states, by Poisson summation between the
+   configurations of sum zero and the configurations modulo constants
+   (`Examples/PeriodicGaussianSums.lean`); three printed formulas are corrected and refuted
+   (`bezc20_poisson_summation_electric.tex`, `bezc20_half_shift_phase.tex`,
+   `bezc20_magnetic_second_moment.tex`), those with `(-1)^{N_p}` for `γ^I = 0`.
+   Open: the suspected errors A8 and A9 of the notes, in the variational part.
 4. **Fermionic projected entangled pair states with a gauge symmetry.** arXiv:1507.08837v2 (`U(1)`),
    arXiv:1607.08115v1 (`SU(2)`). First target: arXiv:1607.08115, "Truncation of the Hilbert space",
    where the links stay in `j ≤ 1/2` exactly because two virtual fermions are antisymmetric. Then the
@@ -490,7 +498,7 @@ Every file of `Net/` imports only Mathlib, QICLean and other files of `Net/`. Th
 listed here, from `Realization/`, `Rep/` and `Reduction/`, import only Mathlib, QICLean and files
 of the table, except where stated below it. None of them mentions a gauge theory in a statement. A
 row can move once the rows it names have moved, so the table is in an admissible order. Within a
-row the order is that of the imports. "Existing" names what QICLean already has: the move extends
+row the order is that of the imports. Row 35 names two theorems of files that stay. "Existing" names what QICLean already has: the move extends
 or replaces that declaration, and does not put a second one beside it.
 
 | # | Files | QICLean directory | After | Existing in QICLean |
@@ -527,6 +535,9 @@ or replaces that declaration, and does not put a second one beside it.
 | 30 | `Realization/`: `FinsuppOperator`, `Boson`, `Compression` | `Algebra/Module/`, the last `Analysis/Isometry/` | – | `Analysis/Isometry/IsometricCompression.lean` for matrices |
 | 31 | `Net/`: `FermionModes`, `FermionOccupation`, `FermionOneBody`, `CovariantShift`, `AncillaFermions`, `AncillaLoops`; `Realization/`: `FermionFock`, `FermionFockBasis`, `FermionBilinear`, `FermionFockModes`, `FermionNumber`, `FermionPairing`, `FermionNeutral`, `FermionPairingGauged`, `FermionFockMinors`, `FermionFockSign` | a new directory `Algebra/Fermion/` | 19, 22, 30 | none; QICLean has no exterior algebra |
 | 32 | `Realization/`: `FermionFockInner`, `FermionFockProduct`, `FermionFockHilbert`, `FermionExpectation`, `FermionEmbedding`, `FermionCut`, `FermionRing`, `FreeFermion`; `Realization/FermionGaussian/`, every file | a new directory `Analysis/Fermion/`, `BlockCirculant` in `Algebra/Matrix/` | 3, 26, 31 | none |
+| 33 | `Net/`: `PartialFlip` | `ManyBody/Configurations/`, the directory of row 16 | – | `Algebra/Matrix/MonomialFixedSubspace.lean`: the dimension of the common fixed subspace of monomial involutions of the whole hypercube, not of partial ones |
+| 34 | `Net/`: `GaussianForm`, `PoissonSummation`, `PoissonMoments`, `ZeroSumLattice` | a new directory `Analysis/GaussianSum/` | – | none; `Probability/PoissonWord/` concerns Poisson processes |
+| 35 | `Examples/`: from `OpenStaggeredChain` the theorem `sum_eigenvalues_eq`; from `OpenChainCondensate` the theorem `abs_sum_sub_integral_le` | `Spectral/Eigenvalue/`, `Analysis/Real/` | – | none |
 
 The free fermions of rows 31 and 32 do not import the gauge layer: the matter structures
 `FermionFock.matter` and `FermionFock.basisMatter` are in `Realization/FermionMatter.lean`, and
@@ -2353,7 +2364,18 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `2 ^ dim ker h`, the lowest energy of `p` fermions, and the one-body expectation values of the
   ground state (`Net/FermionOccupation.lean`, `Realization/FreeFermion.lean`); the vacuum energy and
   the chiral condensate of free staggered fermions on every finite bipartite lattice in a fixed
-  background (`Realization/StaggeredVacuum.lean`)
+  background (`Realization/StaggeredVacuum.lean`); on the open chain with an even number of sites
+  explicitly as sums over the momenta (`Examples/OpenStaggeredChain.lean`; the sign of the condensate
+  in arXiv:1310.4118 is corrected, `bccjs13_free_condensate_sign.tex`), the bulk limit with an error
+  `O(1/N)`, and the logarithm in the continuum limit (`Examples/OpenChainCondensate.lean`)
+- [x] Hamiltonians `Σ_p w_p(-f_p + λ f_p²)` of partial flips of configurations: at `λ = 1` the ground
+  states are the functions that are constant on the classes of configurations connected by flips, at
+  `λ > 1` those that vanish on every flippable configuration (`Net/PartialFlip.lean`), with the
+  plaquette flips of a spin-1/2 quantum link model on any graph (`Examples/QuantumLinkFlip.lean`)
+- [x] Poisson summation for Gaussian sums over `ℤ^g` with a complex symmetric matrix and a complex
+  shift, with the first and second moments (`Net/GaussianForm.lean`, `Net/PoissonSummation.lean`,
+  `Net/PoissonMoments.lean`), and between the integer vectors of sum zero and those modulo constants
+  (`Net/ZeroSumLattice.lean`)
 - [x] one unitary for all levels of an unbounded operator: a uniform gap of the levels for a bounded
   perturbation, and of their square roots for one bounded relative to the square root
   (`Net/SchriefferWolff/FactorizedResolvent.lean`, `LevelInverse.lean`, `SeparatedLevels.lean`,
@@ -2565,7 +2587,12 @@ aside):
   `p(𝒢)`, the determinant formula for Gaussian states (`Realization/FibreOperator.lean`,
   `Realization/Compact*.lean`, `States/PEPS/Fermionic/GaugedCompact.lean`); `U(1)` and `SU(2)`
   (`Examples/PEPS/GaussianU1.lean`, `GaussianSU2.lean`)
-- [ ] the unbounded electric energy of these states (`zc17_gauged_fermionic_peps.tex`)
+- [x] the unbounded electric energy of these states: they are in its domain, and its expectation
+  value is an average over `p(𝒢)` (`Realization/ElectricEnergy.lean`,
+  `States/PEPS/Fermionic/ElectricExpectation.lean`; note `zc17_gauged_fermionic_peps.tex`); the
+  values `m²` and `j (j + 1)` for `U(1)` and `SU(2)`, and the insertions `Σ_e a_e Q_e²` and
+  `Σ_e (3/4) a_e N_e (2 - N_e)` (`Realization/U1Irreps.lean`, `SU2ElectricValues.lean`,
+  `Examples/PEPS/ElectricEnergyValues.lean`)
 - [x] fermionic Gaussian states (`Realization/FermionFockInner.lean`,
   `Realization/FermionGaussian/`; 1507.08837, `app:covariance`; 1710.11013, `appd`): the inner
   product of the Fock space; covariance matrices in Dirac and Majorana form; Gaussian vectors up
@@ -2657,7 +2684,9 @@ aside):
   gauge theory, to QICLean); the electric operators act on the gauged state of a fermionic PEPS as
   insertions at the source end of the link (`States/PEPS/Fermionic/ElectricInsertion.lean`;
   1710.11013, lines 552–564)
-- [ ] the expectation value of the electric energy in the gauged state of a compact group
+- [x] the expectation value of the electric energy in the gauged state of a compact group, with the
+  instances `U(1)` and `SU(2)` (`States/PEPS/Fermionic/ElectricExpectation.lean`,
+  `Examples/PEPS/ElectricEnergyValues.lean`)
 - [ ] transfer operators with mesons and with electric operators on the links; the dependence of the
   decay rate on the distance of the lines, uniformly in the width
 - [x] for `ℤ₂` with fermions on any finite lattice, the elimination of fermions and matter as one
@@ -2732,7 +2761,17 @@ Stage 16, started:
   `Models/YangMills/DynamicalMatter.lean`, `LGT.YangMills.IsWeaklyCoupled.hasGappedVacuum`; the fermion statistics enter through
   exchange factors of the local states (`Reduction/ProductVacuum/{LocalOperators,DynamicalMatter}.lean`). The Hamiltonian
   with fermions has a compact resolvent at every coupling (`Models/YangMills/FermionSpectrum.lean`)
-- [ ] the static potential with dynamical matter is bounded (screening), at every coupling
+- [x] **the static potential with dynamical fermions is bounded (screening), at every coupling**, without truncation of the
+  links: static quarks and antiquarks at the vertices of `X` cost at most `Σ_{x ∈ X} N|m_x| + 4N Σ_e |ε_e|`, the sum over the
+  links with an end in `X`; for a pair on the hypercubic torus `E(x, y) ≤ E₀ + 2N(m₀ + 8dt)`, for every distance, `L` and `g²`
+  (`Models/YangMills/Screening.lean`, `LGT.YangMills.minMaxValue_massive_withStatic_le`,
+  `staticEnergy_specialUnitary_pair_le`). The hypothesis is that the charge is screened by the fermions of its vertex
+  (`Rep/ChargeScreening.lean`, `LGT.Matter.Screening`): true for products of quarks and antiquarks when `det D = 1`
+  (`Realization/FermionScreening.lean`, `LGT.Matter.Screening.comp`), false when a central element separates the charge from
+  the matter (`LGT.Matter.Screening.isEmpty_of_charge_eq_smul`). The Hamiltonian of staggered fermions with its signs is in
+  `Examples/StaggeredStrongCoupling.lean`
+- [ ] screening of one irreducible charge that needs the fermions of several vertices or gluons, such as the symmetric square of
+  the defining representation of `SU(N)`
 - [x] the self-adjoint Hamiltonian on the closure of the gauge-invariant states in `L²(G^E; ℂ^m)`, for every compact group with
   a continuous unitary matrix representation, any matter and all link couplings `a_e > 0`: its resolvent is compact and its
   eigenvalues, with multiplicity, are the min–max values. At strong coupling, with the constants above, `E₀` is a simple

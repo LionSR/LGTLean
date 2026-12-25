@@ -1,4 +1,5 @@
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactQEDMagnetic
 import LGTLean.Examples.CompactQEDTorus
 import LGTLean.Examples.CubicSelfDuality
 import LGTLean.Examples.D3
@@ -21,9 +22,12 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OpenChainCondensate
+import LGTLean.Examples.OpenStaggeredChain
 import LGTLean.Examples.PEPS.BCSAmplitude
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.ClockShift
+import LGTLean.Examples.PEPS.ElectricEnergyValues
 import LGTLean.Examples.PEPS.ElectricKernel
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FermionicGaugedVertex
@@ -78,6 +82,7 @@ import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
 import LGTLean.Examples.PenaltyPlaquetteRotation
+import LGTLean.Examples.PeriodicGaussianSums
 import LGTLean.Examples.PenaltyPlaquetteRotor
 import LGTLean.Examples.PenaltyPlaquetteRotorWindow
 import LGTLean.Examples.PenaltyPlaquetteSector
@@ -86,6 +91,7 @@ import LGTLean.Examples.PenaltyPlaquetteZN
 import LGTLean.Examples.PenaltySpin
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
+import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2FluxBound
@@ -100,6 +106,7 @@ import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StrongCouplingAbelian
 import LGTLean.Examples.StrongCouplingConfinement
 import LGTLean.Examples.StaggeredPhases
+import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.StrongCouplingU1Spectrum
@@ -197,6 +204,7 @@ import LGTLean.Gauge.PathSteps
 import LGTLean.Gauge.PathVertices
 import LGTLean.Gauge.PrescribedDivergence
 import LGTLean.Gauge.ShortestPath
+import LGTLean.Gauge.SiteIntertwiner
 import LGTLean.Gauge.SpanningTree
 import LGTLean.Gauge.StaticCharge
 import LGTLean.Gauge.StringEnergy
@@ -413,6 +421,7 @@ import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.Screening
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
@@ -568,8 +577,13 @@ import LGTLean.Net.MinMax
 import LGTLean.Net.MinMaxEigenvalues
 import LGTLean.Net.MinMaxProjection
 import LGTLean.Net.OverlapBalls
+import LGTLean.Net.PartialFlip
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
+import LGTLean.Net.GaussianForm
+import LGTLean.Net.PoissonMoments
+import LGTLean.Net.PoissonSummation
+import LGTLean.Net.ZeroSumLattice
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
@@ -664,6 +678,7 @@ import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.SymmetricBasis
+import LGTLean.Net.TrialTransfer
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.UnitaryCenter
@@ -706,6 +721,7 @@ import LGTLean.Realization.FermionEmbedding
 import LGTLean.Realization.FermionInvariant
 import LGTLean.Realization.FermionInvariantProduct
 import LGTLean.Realization.FermionRing
+import LGTLean.Realization.FermionScreening
 import LGTLean.Realization.LayerAverage
 import LGTLean.Realization.SpecialUnitaryFock
 import LGTLean.Realization.VectorIntegral
@@ -787,6 +803,7 @@ import LGTLean.Realization.LinkLevels
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.LinkMPO
 import LGTLean.Realization.LinkSlice
+import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
 import LGTLean.Realization.RepresentationBasis
@@ -974,6 +991,7 @@ import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
+import LGTLean.Rep.ChargeScreening
 import LGTLean.Rep.CompactGaussProjector
 import LGTLean.Rep.ConfigEmbedding
 import LGTLean.Rep.EntrywiseIntegral
@@ -1108,6 +1126,10 @@ import LGTLean.Net.StoneTheorem
 import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.WeakLimit
 import LGTLean.Realization.CompactIsotypic
+import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
 import LGTLean.Realization.RepresentativeFunctionsFourier
+import LGTLean.Realization.SU2ElectricValues
+import LGTLean.Realization.U1Irreps
+import LGTLean.States.PEPS.Fermionic.ElectricExpectation
 import LGTLean.States.PEPS.Fermionic.ElectricInsertion
