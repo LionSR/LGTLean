@@ -2906,7 +2906,9 @@ Stage 16, started:
   moved to QICLean), and the decay of winding Wilson loops on the torus (`Examples/TorusWindingLoops.lean`)
 - [x] the same with matter that commutes at different vertices, for every mass and electric coupling, for a gauge-invariant operator and any other operator, and the
   decay of the meson correlations (`Examples/MatterClustering.lean`, from a gap on a subspace, `Reduction/ConfigClusteringOn.lean`, to be moved to QICLean)
-- [ ] the same with fermions, for a gauge group with a parity element
+- [x] the same with fermions, for a gauge group with a parity element: mesons `ψ†_x U(path) ψ_y` with their strings, Wilson loops, and the operators that these and the
+  gauge-invariant operators that commute with the sign of the links generate (`Examples/FermionClustering.lean`)
+- [ ] every gauge-invariant operator that is even in the fermions of a region, and gauge groups without a parity element
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
   (`Models/PureFlux/FunctionPicture.lean`, `Examples/FluxPictureU1.lean`)

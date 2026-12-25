@@ -34,7 +34,9 @@ the matter operators.
   over the links that cross it, times a gauge transformation.
 * `LGT.GaugeSystem.exists_fermionHopping_eq`: the hopping term of fermions is `±` the one without
   strings times a string over the interval between the two vertices.
-* `LGT.GaugeSystem.IsParityElement.exists_interlacingSign_mul_fermionHopping`: the identity above.
+* `LGT.GaugeSystem.IsParityElement.exists_interlacingSign_mul_fermionHopping`: the identity above;
+  `LGT.GaugeSystem.IsParityElement.exists_interlacingSign_mul_fermionHopping_path` is the one for
+  the operator `ψ†_x U(p) ψ_y` of any path.
 * `LGT.GaugeSystem.IsParityElement.exists_interlacingSign_mul_wilsonLoop`: `W` carries a Wilson loop
   to itself times link parities of links that touch the loop, up to a sign.
 
@@ -329,6 +331,26 @@ theorem commute_interlacingSign_gauge (g : V → G) :
   · exact MonoidHom.commute_noncommPiCoprod_apply S.matterUnitHom
       (hcomm := S.matterUnitHom_pairwise) _ _ fun v ↦ commute_interlacingSign_matterEmb z v _
 
+omit [LinearOrder V] [Invertible (2 : 𝕜)] in
+/-- The parities of links commute with the gauge transformations. -/
+theorem commute_centralParityOn_gauge (s : Finset E) (g : V → G) :
+    Commute (S.centralParityOn z s) (S.gauge g).val := by
+  refine (commute_involutionProd _ fun e _ ↦ ?_).symm
+  rw [coe_gauge]
+  refine Commute.mul_left ?_ ?_
+  · refine (MonoidHom.commute_noncommPiCoprod_apply S.linkUnitHom
+      (hcomm := S.linkUnitHom_pairwise) _ (S.centralParity z e) fun e' ↦ ?_).symm
+    by_cases h' : e = e'
+    · subst h'
+      refine Commute.map (f := S.linkEmb e) (?_ : Commute _ (((S.link e).left (g (Λ.src e)) *
+        (S.link e).right (g (Λ.dst e)) : (AL e)ˣ) : AL e))
+      rw [Units.val_mul]
+      exact ((S.link e).commute_left_of_mem_center h.mem_center _).mul_right
+        ((S.link e).commute_left_right z _)
+    · exact S.link_commute h' _ _
+  · exact (MonoidHom.commute_noncommPiCoprod_apply S.matterUnitHom
+      (hcomm := S.matterUnitHom_pairwise) _ _ fun v ↦ S.link_matter_commute e v _ _).symm
+
 /-- **The sign and a Wilson line**: `W W_p = ± W_p P(p) W`, with `P(p)` the product of the parities
 of the links that interlace with an odd number of links of the path. -/
 theorem exists_interlacingSign_mul_wilsonLine {x y : V} (p : Λ.Path x y) :
@@ -442,6 +464,61 @@ theorem exists_interlacingSign_mul_wilsonLoop {x : V} (p : Λ.Path x x) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Matrix.diag_apply, h1, smul_mul_assoc, mul_assoc, h2, mul_one]
 
+/-- **The hopping term of fermions along a path is a dressed local term**, up to the sign `W` and a
+gauge transformation `𝒢_p`: `W (ψ†_x U(p) ψ_y) W = ± (ψ†_x U(p) ψ_y)^{loc} P(p) 𝒢_p`, with `P(p)` a
+product of parities of links that touch the path
+(`LGT.Lattice.Path.exists_touches_of_mem_dressing`). -/
+theorem exists_interlacingSign_mul_fermionHopping_path {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) :
+    ∃ ε : 𝕜, ε * ε = 1 ∧ S.interlacingSign z * S.fermionHopping τ p * S.interlacingSign z =
+      ε • (S.hopping p * S.centralParityOn z (p.dressing) *
+        (S.gauge fun v ↦ if v ∈ p.interval then z else 1).val) := by
+  obtain ⟨ε₁, hε₁, h1⟩ := S.exists_fermionHopping_eq τ h.string hxy p
+  obtain ⟨ε₂, hε₂, h2⟩ := h.exists_interlacingSign_mul_wilsonLine p
+  change _ = ε₁ • (_ * S.jwStringOn τ p.interval) at h1
+  rw [h.jwStringOn_eq] at h1
+  set c₀ := ∏ v ∈ p.interval, c v with hc₀
+  have hc : c₀ * c₀ = 1 := by
+    rw [hc₀, ← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun v _ ↦ h.sign_mul_self v
+  set 𝒢 := (S.gauge fun v ↦ if v ∈ p.interval then z else 1).val with h𝒢
+  set W := S.interlacingSign z with hW
+  have h3 : W * S.hopping p = ε₂ • (S.hopping p * S.centralParityOn z (p.interlaced) * W) := by
+    simp only [hopping, dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    have h4 : Commute W (S.creation x i) := commute_interlacingSign_matterEmb z x _
+    have h5 : Commute W (S.annihilation y j) := commute_interlacingSign_matterEmb z y _
+    have h6 : Commute (S.centralParityOn z (p.interlaced)) (S.annihilation y j) :=
+      S.commute_centralParityOn_matterEmb z _ y _
+    rw [← mul_assoc, h4.eq, mul_assoc, ← mul_assoc W, h2, smul_mul_assoc, mul_smul_comm]
+    congr 1
+    calc S.creation x i * (S.wilsonLine p i j * S.centralParityOn z (p.interlaced) * W *
+          S.annihilation y j)
+        = S.creation x i * (S.wilsonLine p i j * (S.centralParityOn z (p.interlaced) *
+            (W * S.annihilation y j))) := by simp only [mul_assoc]
+      _ = S.creation x i * (S.wilsonLine p i j * (S.centralParityOn z (p.interlaced) *
+            S.annihilation y j * W)) := by rw [h5.eq, mul_assoc]
+      _ = _ := by rw [h6.eq]; simp only [mul_assoc]
+  have h4 : S.centralParityOn z (p.interlaced) * S.centralParityOn z (Λ.crossing (p.interval)) =
+      S.centralParityOn z (p.dressing) := by
+    rw [centralParityOn, centralParityOn, involutionProd_mul _ h.centralParity_mul_self]
+    rfl
+  have h5 : Commute W 𝒢 := h.commute_interlacingSign_gauge _
+  have h6 : Commute W (S.centralParityOn z (Λ.crossing (p.interval))) :=
+    commute_interlacingSign_centralParityOn z _
+  refine ⟨ε₁ * c₀ * ε₂, by
+    rw [mul_mul_mul_comm, mul_mul_mul_comm ε₁, hε₁, hc, hε₂, one_mul, one_mul], ?_⟩
+  calc W * S.fermionHopping τ p * W
+      = (ε₁ * c₀) • (W * S.hopping p *
+          (S.centralParityOn z (Λ.crossing (p.interval)) * 𝒢 * W)) := by
+        rw [h1, mul_smul_comm, smul_mul_assoc, mul_smul_comm, mul_smul_comm, smul_mul_assoc,
+          smul_smul]
+        simp only [mul_assoc]
+    _ = (ε₁ * c₀ * ε₂) • (S.hopping p * S.centralParityOn z (p.interlaced) *
+          (W * W * (S.centralParityOn z (Λ.crossing (p.interval)) * 𝒢))) := by
+        rw [h3, ← (h6.mul_right h5).eq, smul_mul_assoc, smul_smul]; simp only [mul_assoc]
+    _ = _ := by
+        rw [h.interlacingSign_mul_self, one_mul, ← h4]; simp only [mul_assoc]
+
 /-- **The hopping term of fermions is a dressed local term**, up to the sign `W` and a gauge
 transformation `𝒢_e`: for a path along one link `e`, forwards or backwards,
 `W (ψ†_x U ψ_y) W = ± (ψ†_x U ψ_y)^{loc} P(e) 𝒢_e`, with `P(e)` the product of the parities of the
@@ -452,60 +529,17 @@ theorem exists_interlacingSign_mul_fermionHopping {x y : V} (hxy : x ≠ y) (p :
     ∃ ε : 𝕜, ε * ε = 1 ∧ S.interlacingSign z * S.fermionHopping τ p * S.interlacingSign z =
       ε • (S.hopping p * S.centralParityOn z (Λ.dressing e) *
         (S.gauge fun v ↦ if v ∈ Λ.interval e then z else 1).val) := by
-  obtain ⟨ε₁, hε₁, h1⟩ := S.exists_fermionHopping_eq τ h.string hxy p
-  obtain ⟨ε₂, hε₂, h2⟩ := h.exists_interlacingSign_mul_wilsonLine p
-  have hI : (Finset.univ.filter fun l ↦ min x y ≤ l ∧ l < max x y) = Λ.interval e := by
-    ext l; rw [Finset.mem_filter, he, and_iff_right (Finset.mem_univ l)]
-  rw [hI, h.jwStringOn_eq] at h1
-  set c₀ := ∏ v ∈ Λ.interval e, c v with hc₀
-  have hc : c₀ * c₀ = 1 := by
-    rw [hc₀, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun v _ ↦ h.sign_mul_self v
-  set 𝒢 := (S.gauge fun v ↦ if v ∈ Λ.interval e then z else 1).val with h𝒢
-  set W := S.interlacingSign z with hW
-  have h3 : W * S.hopping p = ε₂ • (S.hopping p * S.centralParityOn z (Λ.interlaced e) * W) := by
-    simp only [hopping, dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    have h4 : Commute W (S.creation x i) := commute_interlacingSign_matterEmb z x _
-    have h5 : Commute W (S.annihilation y j) := commute_interlacingSign_matterEmb z y _
-    have h6 : Commute (S.centralParityOn z (Λ.interlaced e)) (S.annihilation y j) :=
-      S.commute_centralParityOn_matterEmb z _ y _
-    rw [← mul_assoc, h4.eq, mul_assoc, ← mul_assoc W, h2, hp, smul_mul_assoc, mul_smul_comm]
-    congr 1
-    calc S.creation x i * (S.wilsonLine p i j * S.centralParityOn z (Λ.interlaced e) * W *
-          S.annihilation y j)
-        = S.creation x i * (S.wilsonLine p i j * (S.centralParityOn z (Λ.interlaced e) *
-            (W * S.annihilation y j))) := by simp only [mul_assoc]
-      _ = S.creation x i * (S.wilsonLine p i j * (S.centralParityOn z (Λ.interlaced e) *
-            S.annihilation y j * W)) := by rw [h5.eq, mul_assoc]
-      _ = _ := by rw [h6.eq]; simp only [mul_assoc]
-  have h4 : S.centralParityOn z (Λ.interlaced e) * S.centralParityOn z (Λ.crossing (Λ.interval e)) =
-      S.centralParityOn z (Λ.dressing e) := by
-    rw [centralParityOn, centralParityOn, involutionProd_mul _ h.centralParity_mul_self,
-      centralParityOn,
-      ← Lattice.dressing_union_interlaced]
-    congr 1
+  have h1 : p.interval = Λ.interval e := by
+    ext l; rw [Lattice.Path.mem_interval, he]
+  have h2 : p.dressing = Λ.dressing e := by
+    rw [Lattice.Path.dressing, hp, h1, ← Lattice.dressing_union_interlaced]
     have h5 := Lattice.disjoint_dressing_interlaced (Λ := Λ) e
     ext e'
     have h6 : e' ∈ Λ.dressing e → e' ∉ Λ.interlaced e := fun h' ↦ Finset.disjoint_left.1 h5 h'
     simp only [Finset.mem_symmDiff, Finset.mem_union]
     tauto
-  have h5 : Commute W 𝒢 := h.commute_interlacingSign_gauge _
-  have h6 : Commute W (S.centralParityOn z (Λ.crossing (Λ.interval e))) :=
-    commute_interlacingSign_centralParityOn z _
-  refine ⟨ε₁ * c₀ * ε₂, by
-    rw [mul_mul_mul_comm, mul_mul_mul_comm ε₁, hε₁, hc, hε₂, one_mul, one_mul], ?_⟩
-  calc W * S.fermionHopping τ p * W
-      = (ε₁ * c₀) • (W * S.hopping p *
-          (S.centralParityOn z (Λ.crossing (Λ.interval e)) * 𝒢 * W)) := by
-        rw [h1, mul_smul_comm, smul_mul_assoc, mul_smul_comm, mul_smul_comm, smul_mul_assoc,
-          smul_smul]
-        simp only [mul_assoc]
-    _ = (ε₁ * c₀ * ε₂) • (S.hopping p * S.centralParityOn z (Λ.interlaced e) *
-          (W * W * (S.centralParityOn z (Λ.crossing (Λ.interval e)) * 𝒢))) := by
-        rw [h3, ← (h6.mul_right h5).eq, smul_mul_assoc, smul_smul]; simp only [mul_assoc]
-    _ = _ := by
-        rw [h.interlacingSign_mul_self, one_mul, ← h4]; simp only [mul_assoc]
+  have h3 := h.exists_interlacingSign_mul_fermionHopping_path hxy p
+  rwa [h1, h2] at h3
 
 end IsParityElement
 

@@ -210,6 +210,64 @@ theorem exists_touches_of_mem_interlaced {x : V} (p : Λ.Path x x) {e' : E}
   push Not at hne
   exact (mem_interlaced_iff p hne).1 h Iff.rfl
 
+omit [Fintype E] [DecidableEq E] in
+/-- **The interval of a path** in the order of the vertices: from the lower end, included, to the
+upper end, not included. -/
+def interval {x y : V} (_ : Λ.Path x y) : Finset V :=
+  Finset.univ.filter fun l ↦ min x y ≤ l ∧ l < max x y
+
+omit [Fintype E] [DecidableEq E] in
+theorem mem_interval {x y : V} {p : Λ.Path x y} {l : V} :
+    l ∈ p.interval ↔ min x y ≤ l ∧ l < max x y := by
+  simp [interval]
+
+/-- **The links that dress the hopping term of a path**: those that interlace with an odd number of
+links of the path or have exactly one end in its interval, but not both. -/
+def dressing {x y : V} (p : Λ.Path x y) : Finset E :=
+  symmDiff p.interlaced (Λ.crossing p.interval)
+
+omit [Fintype V] [Fintype E] in
+/-- A path between different vertices has a link at its first vertex, and one at its last. -/
+theorem exists_mem_links_of_ne : ∀ {x y : V} (p : Λ.Path x y), x ≠ y →
+    (∃ e ∈ p.links, Λ.src e = x ∨ Λ.dst e = x) ∧ ∃ e ∈ p.links, Λ.src e = y ∨ Λ.dst e = y
+  | _, _, nil _, h => (h rfl).elim
+  | _, y, forward e p, _ => by
+    refine ⟨⟨e, Finset.mem_insert_self _ _, .inl rfl⟩, ?_⟩
+    by_cases h : Λ.dst e = y
+    · exact ⟨e, Finset.mem_insert_self _ _, .inr h⟩
+    · obtain ⟨-, e', h1, h2⟩ := exists_mem_links_of_ne p h
+      exact ⟨e', Finset.mem_insert_of_mem h1, h2⟩
+  | _, y, backward e p, _ => by
+    refine ⟨⟨e, Finset.mem_insert_self _ _, .inr rfl⟩, ?_⟩
+    by_cases h : Λ.src e = y
+    · exact ⟨e, Finset.mem_insert_self _ _, .inl h⟩
+    · obtain ⟨-, e', h1, h2⟩ := exists_mem_links_of_ne p h
+      exact ⟨e', Finset.mem_insert_of_mem h1, h2⟩
+
+/-- **The links that dress the hopping term of a path touch the path**, for every order of the
+vertices. -/
+theorem exists_touches_of_mem_dressing {x y : V} (hxy : x ≠ y) (p : Λ.Path x y) {e' : E}
+    (h : e' ∈ p.dressing) : ∃ e ∈ p.links, Λ.Touches e e' := by
+  by_contra hne
+  push Not at hne
+  obtain ⟨⟨e₁, he₁, h1⟩, e₂, he₂, h2⟩ := p.exists_mem_links_of_ne hxy
+  have h3 := hne e₁ he₁
+  have h4 := hne e₂ he₂
+  have h5 := mem_interlaced_iff p hne
+  unfold Touches at h3 h4
+  push Not at h3 h4
+  have hx1 : x ≠ Λ.src e' := by rcases h1 with h | h <;> rw [← h] <;> tauto
+  have hx2 : x ≠ Λ.dst e' := by rcases h1 with h | h <;> rw [← h] <;> tauto
+  have hy1 : y ≠ Λ.src e' := by rcases h2 with h | h <;> rw [← h] <;> tauto
+  have hy2 : y ≠ Λ.dst e' := by rcases h2 with h | h <;> rw [← h] <;> tauto
+  rw [dressing, Finset.mem_symmDiff, h5, mem_crossing] at h
+  simp only [mem_interval, Lattice.mem_interval] at h
+  rcases lt_or_gt_of_ne hx1 with h1 | h1 <;> rcases lt_or_gt_of_ne hx2 with h2 | h2 <;>
+    rcases lt_or_gt_of_ne hy1 with h3 | h3 <;> rcases lt_or_gt_of_ne hy2 with h4 | h4 <;>
+    simp only [min_le_iff, lt_max_iff, h1, h2, h3, h4, h1.le, h2.le, h3.le, h4.le, h1.not_ge,
+      h2.not_ge, h3.not_ge, h4.not_ge, h1.not_gt, h2.not_gt, h3.not_gt, h4.not_gt, or_true,
+      or_false, and_true, and_false] at h <;> tauto
+
 end Path
 
 end Order
