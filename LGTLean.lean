@@ -11,6 +11,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactGroupAreaLaw
+import LGTLean.Examples.CompactGroupExpansionAreaLaw
 import LGTLean.Examples.CompactGroupGap
 import LGTLean.Examples.CompactGroupMatter
 import LGTLean.Examples.CompactGroupPEPS

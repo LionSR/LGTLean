@@ -1,6 +1,6 @@
 # The area law of `SU(N)` at strong coupling in any dimension, by the expansion
 
-**Status, 2026-12-25: a proof on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** No search of the literature was made for this
+**Status, 2026-12-25: proved in Lean**, `LGTLean/Examples/CompactGroupExpansionAreaLaw.lean`, for any compact matrix group with a gap of the electric energy of a link, with `SU(N)` and the hypercubic lattices as corollaries. The text below is the argument on paper that the Lean proof follows. No search of the literature was made for this
 statement, so nothing is said about novelty.
 
 **Claim.** Let `H = (g²/2) ∑_e E_e² - (1/(2g²)) ∑_p (tr U_p + tr U_p†)` for `SU(N)`, `N ≥ 2`, on a finite lattice whose plaquettes have four different links, with at most `d ≥ 1` plaquettes at a link.
@@ -57,10 +57,15 @@ Schwarz lemma in the couplings of the shells. The phases of the single coefficie
 
 ## Lean
 
-| Step | Content |
+| Step | Declaration |
 |---|---|
-| 1 | The norm `‖·‖_A`, and (a), (b), (c) for finitely many states |
-| 2 | The invariance of the ball for an abstract norm with these properties; `blockNorm p` and `‖·‖_A` are the two instances. `IsWeakPerturbationIn` and its users keep their statements |
-| 3 | The decay and the entropy of the dressed vacuum in `‖·‖_A` |
-| 4 | (d) for the matrix elements of a link in a finite set of states |
-| 5 | The limit without a cutoff; `SU(N)` on a finite lattice; the hypercubic lattice |
+| The norm `‖·‖_A` and the properties (a), (b) | `LGT.ProductVacuum.IsExcitationNorm`, `LGT.ProductVacuum.isExcitationNorm_cutSeminorm` |
+| (c) | `LGT.ProductVacuum.excNorm_cut_mulVec_le` |
+| The invariance of the ball, for both norms | `LGT.ProductVacuum.IsWeakCoupling.excSiteNorm_clusterStep_le` |
+| The decay and the entropy in `‖·‖_A` | `LGT.ProductVacuum.IsWeakPerturbationIn.excNorm_dressing_far_le`, `LGT.ProductVacuum.IsWeakPerturbationIn.cutNorm_le_boundary` |
+| (d), between finitely many states of the links | `LGT.YangMills.IsLinkBasis.excNorm_cut_cutoffInteraction_le` |
+| The theorem without a cutoff | `LGT.YangMills.IsLinkBasis.exists_groundVector_expansion` |
+| `SU(N)` on any finite lattice | `LGT.YangMills.exists_groundVector_expansion_specialUnitary` |
+| The open and the periodic hypercubic lattice | `LGT.YangMills.exists_groundVector_hypercubic_specialUnitary` |
+
+The Lean statement gives the bound `exp(|∂A|/(16 d))` of the sum of the Schmidt coefficients for the restriction of `Ω` to any finite set of states of the links, the bound `|∂A|/(8 d)` of the entropy on `A`, and the same bound for the algebra of the gauge-invariant operators on `A`. The gap that it states is `(4/5) Δ`, that is `(2/5) g² C_F`, on all states. The infinite volume is not treated.

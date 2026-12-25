@@ -36,7 +36,8 @@ This file mentions no gauge theory; it belongs in QICLean.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.excSiteNorm_dressing_le` — the dressing is small in every
   norm of the blocks in which the terms are.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.excNorm_dressing_far_le` — the decay of the dressing.
-* `LGT.ProductVacuum.regionEntropy_dressed_le_excNorm` — the entropy of a dressed vacuum.
+* `LGT.ProductVacuum.cutNorm_dressed_le_excNorm` — the trace norm of a dressed
+  vacuum across the cut.
 * `LGT.ProductVacuum.IsWeakPerturbationIn.cutNorm_le_boundary` — the area law.
 -/
 
