@@ -22,7 +22,7 @@ large `N`. The keyword search covered the TeX sources of about a dozen papers.
 
 | Claim | Source | Remark |
 |---|---|---|
-| The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's saddle-point equation, see `simplicial_chiral_critical.md` |
+| The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's effective action, see `simplicial_chiral_critical.md` |
 | At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". Precise, not attempted: needs the `1/d` expansion of a singular integral equation |
 | Chiral chains with `L ≥ 7`: `β_c < 1/2` and exponent `α = −1` | hep-lat/9609003, Section on chiral chains | "We expect"; a scenario from strong-coupling series, no solution known for `L ≥ 5` |
 | The large-`N` transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` | Green and Samuel, quoted in hep-lat/9609003 | Called a conjecture there; partial Monte Carlo support; out of reach |
