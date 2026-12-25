@@ -86,6 +86,12 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2203.16012v2](https://arxiv.org/abs/2203.16012v2) | Entanglement area law for 1D gauge theories and bosonic systems | N. Abrahamsen, Y. Tong, N. Bao, Y. Su, N. Wiebe | `TEXT_main.tex` | CC BY 4.0 |
 | [arXiv:1206.6900v2](https://arxiv.org/abs/1206.6900v2) | Stability of the Area Law for the Entropy of Entanglement | S. Michalakis | `adiabatic_area_law.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.04479v1](https://arxiv.org/abs/2612.04479v1) | 3+1D SU(2) Yang–Mills lattice gauge theory with tree tensor networks — gauge observables, entanglement, and magic | R. G. Jha, J. I. Taher, B. N. Bakalov, A. F. Kemper | `v1.tex` | CC BY 4.0 |
+| [arXiv:1810.02428v2](https://arxiv.org/abs/1810.02428v2) | Quasi-Locality Bounds for Quantum Lattice Systems. Part I. Lieb-Robinson Bounds, Quasi-Local Maps, and Spectral Flow Automorphisms | B. Nachtergaele, R. Sims, A. Young | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2207.07760v3](https://arxiv.org/abs/2207.07760v3) | Thermal Area Law for Lattice Bosons | M. Lemm, O. Siebert | `BoseHubbard.tex` | CC BY 4.0 |
+| [arXiv:2103.02492v3](https://arxiv.org/abs/2103.02492v3) | An area law for 2D frustration-free spin systems | A. Anshu, I. Arad, D. Gosset | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2610.15199v2](https://arxiv.org/abs/2610.15199v2) | The Rényi area law conjecture is false below α = 1 in high dimensions | T. Kuwahara | `main.tex` | CC BY 4.0 |
+| [arXiv:quant-ph/0505092v3](https://arxiv.org/abs/quant-ph/0505092v3) | An entanglement-area law for general bosonic harmonic lattice systems | M. Cramer, J. Eisert, M. B. Plenio, J. Dreissig | `AreaTheorem_v180605_1900.tex` | assumed 1991–2003 |
+| [arXiv:quant-ph/0509167v3](https://arxiv.org/abs/quant-ph/0509167v3) | Correlations, spectral gap, and entanglement in harmonic quantum systems on generic lattices | M. Cramer, J. Eisert | `GapToNJP2.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
