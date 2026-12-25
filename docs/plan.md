@@ -3287,10 +3287,12 @@ with constants independent of the lattice (`Examples/CompactQEDSubvolumeLaw.lean
 general statement for on-site energies that grow (`Net/ProductTerms/`, to be moved to QICLean). Towards
 the area law itself: positive constraints whose gap does not see the on-site terms
 (`Net/ProductTerms/PositiveConstraints.lean`), and a cutoff of order `log n` near a region of size `n`
-that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`). The last step of the
+that does not know the size of the lattice (`Examples/CompactQEDLocalCutoff.lean`), with the
+constraints of its ground state (`Examples/CompactQEDConstraints.lean`). The last step of the
 proof for spins is stated for a state, without a Hamiltonian (`States/AreaLawInterface.lean`). Two files of
 the later steps are generalized to sites of different dimensions as a pilot
-(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). Left: the
+(`States/PEPS/SiteDimensions/`, record in `docs/conjectures/area_law_site_dimensions.md`). The open part is
+reduced, on paper, to two statements about a state and local terms (`docs/conjectures/area_law_scan.md`). Left: the
 collar bound and its amplification for the ground state, that is the later steps with these constraints, hence the area law with a constant independent of the
 cutoff beyond strong coupling; `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 

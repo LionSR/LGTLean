@@ -1,0 +1,105 @@
+# The two statements that carry the strict area law
+
+**Status.** Neither statement below is proved. They are formulated from the formalized proof for spins in TNLean,
+for one unit vector and a finite family of local terms, on sites of different dimensions. Together with the
+gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
+
+- the bootstrap round (R) of `area_law_bootstrap.md` and the collar bound (Col) of `area_law_collar.md` both follow
+  from **(Scan\*)**, by arguments about the entropies of a state;
+- the amplification of `area_law_amplification.md` follows from **(Amp\*)**.
+
+These derivations are arguments on paper. The end of the proof is in Lean: `LGT.AreaLawInterface.exists_regionEntropy_le`,
+`LGT.BootstrapScales.exists_le_rpow_of_round`, and the data for compact QED,
+`LGT.CompactQED.exists_constraints` and `LGT.CompactQED.exists_truncated_constraints`.
+
+In TNLean the scan is called once for each of the two: `sourceTarget_selected_actualCharge_rough_comparison_explicit` by
+the bootstrap, `sourceTarget_selected_actualCharge_sharp_comparison_explicit` by the collar bound. Both use the same
+state, labels and selection, and differ in the exponents and in the weight `W`.
+
+## (Scan\*)
+
+*Data.* `Λ ⊂ ℤ²` finite; sites `Fin (q v)`; a set `A`; a nonempty `T` with `|T| ≤ C_T n²`; the depth is the maximum
+distance to `T`. Exponents `F = (ℓ, κ, μ, ν, e)`, and `L`, `m`, `K`, `D` as in TNLean; a radius `r₀`; `S₀ = A ∩ T_L`; at most
+`n` points in each layer of `T` up to `L`; `T` farther than `2 L + 10 r₀` from the boundary of `A`.
+
+*Terms.* `t_i` with anchors `a_i`, `0 ≤ t_i ≤ 1`, supported on `designatedSupport S₀ r₀ a_i`. **Near `S₀` only:** at most
+`μ₀` anchors at a site, and `log q v ≤ λ₀`. `C₁ = 3 μ₀`.
+
+*State.* A unit vector `Ψ` with `Σ t_i Ψ = e Ψ`, `e ≥ 0`, `Σ t_i - e ≥ g' (1 - |Ψ⟩⟨Ψ|)`, `g' > 0`; with
+`S(A ∩ (T_j ∖ T)) ≤ B_sh` for `j ≤ L`; and a set of eigenvectors of its state on `A ∩ T`, of size `d` and mass `z > 0`.
+
+*Growth.* `μ₀, λ₀, r₀ ≤ B₀ (log n)^b`.
+
+*Conclusion.* For `n ≥ N(F, P, g', C_T, B₀, b)`, `W ≥ 1`, `a = W / K` with `a (1 + (2 r₀ + 1)² λ₀) ≤ c_t`, `0 < p₀ < p₁ < 1` and
+`η > 0` there are `δ ≥ 0` and a tree of partitions with entropies `S_ent`, `G_pre`, `G_post`, `g_max` such that
+
+- (a) `g' δ ≤ e + C W² n^ℓ D² (log n)^{C_l} (Q^{1/8} + n^{-P} + p₁) + η`, where
+  `Q = 2 (C₁ + 1) / (W n m (p₁ - p₀)) · [2 log d - log z + W (B_sh / z + 1 + 3 n D λ₀) + 2 n m G W a^{1/4}]`,
+  `G = C_ent (1 + (2 r₀ + 1)² λ₀)^{e_ent}`;
+- (b) for `W = 4`, `K ≥ 8` and all `τ ∈ (0, 1/2]`:
+  `4 S_ent - 6 (τ log d + h(τ)/a) - 6 (δ/τ) S_ent ≤ 2 log d - log z + 4 (B_sh / z + 1 + 3 n D λ₀) + η`;
+- (c) for `10 a ≤ min(1, 1 / (32 √((1 + 1/g') B_m)))` and all `τ ∈ (0, 1/2]`:
+  `2 S_ent + G_pre - G_post ≤ 2 (2 log d - log z)/W + τ G_pre + 2 τ log d + (3 + 1/a) h(τ) + 37 (512 e/g') B_m a - (log z)/a + (δ/τ) max(0, 2 S_ent + g_max) + η`,
+  where in `512 e / g'` the letter `e` is Euler's number and `B_m` bounds the budgets of the cuts.
+
+The bootstrap uses (a) and (b) with `p₀ = n^{-ν}`, `p₁ = 2 p₀`, `P = 100`; the collar bound uses (a) and (c) with `P = 1`.
+That the number of replicas can be eliminated in this form is a part of the claim; in TNLean it is a parameter.
+
+## (Amp\*)
+
+*Data.* `Λ`, `q v` as above; a unit vector `Ω`; a finite family with anchors, `0 ≤ k_i ≤ 1`, `k_i Ω = 0`,
+`Σ k_i ≥ g (1 - |Ω⟩⟨Ω|)`, and `‖k_i - E_{B(a_i, l)} k_i‖ ≤ C₃ exp(-c₃ l^α)`, `0 < α ≤ 1`. Sets `X ⊆ S₀`, `Y = S₀ ∖ X`.
+Numbers `r`, `t ≥ 0`, `M`, `n ≥ 2`, `K = 4 (M + 2)`. At most `μ₀` anchors at a site within `r` of `S₀`; at most
+`ν₀ exp(θ d(x, s)^α)` at any site `x`, for `s ∈ S₀`, `θ` as in `LGTLean/Net/PoissonWordOmission.lean`;
+`log q v ≤ λ₀` on `X` and `|X| λ₀ ≤ C₂ n²`. A width `w` such that the states on `X`, `Y`, `S₀` have weight at most
+`n^{-2K}` outside `|-log p - S| ≤ w`.
+
+*Conditions.* With `I = I(X : S₀ᶜ)` and `M₀ = exp((I + 3 w)/2)`, each of
+
+- `M₀² exp(-g t)`,
+- `A ν₀ t |S₀| M₀ exp((v₁ μ₀ + 1) t - γ₀ r^α)`,
+- `A μ₀ t |S₀| (1 + r)² M₀ exp(-(c₃/2) r^α)`
+
+is at most `n^{-3K}`; `A`, `v₁`, `γ₀` are functions of `C₃`, `c₃`, `α`.
+
+*Conclusion.* `I(X' : J) ≤ 24 (1 + C₂) n^{-M}` for all `X' ⊆ X` and all `J` disjoint from the `2r`-neighbourhood of `S₀`.
+
+## What has to change in TNLean and QICLean
+
+Counted by a walk through the dependency graph of the compiled modules from the two statements down. A file
+counts if a statement or a definition in it fixes one `Fin q` for all sites, or uses such a definition.
+
+| | files | declarations | their lines |
+|---|---|---|---|
+| (Scan\*), TNLean | 25 | 94 | 3949 |
+| (Scan\*), QICLean | 1 | 1 | 117 |
+| (Amp\*), TNLean | 7 | 55 | 1936 |
+| (Amp\*), QICLean | 16 | 78 | 1848 |
+| **total** | **49** | **228** | **7850** |
+
+In 14 more files of TNLean (`Collar/ChargeSlots`, ten in `Scanner/Histories`, three in `Scanner/Rounds`) the bound on the
+number of constraints at every site has to be restricted to the sites near the region. In most of them it is
+only passed on; in `BadHistoryProbability` the proof has to change, by a restriction to the labels that can be
+selected. The other modules in the closure, 64 in TNLean and 347 in QICLean, are used as they are.
+
+The numbers count declarations whose statement changes, and are not an estimate of the effort. Proofs with
+unchanged statements may need repairs. The present theorems for one `q` stay as special cases.
+
+**(Scan\*), TNLean.** `CollarEntropy/ChargePoints`: `ActualChargeEntropySum`, `ActualSelectedChargeEnergy`,
+`EnergyBalance`, `GenericChargeEnergy`, `RoughSelectionBudget`, `SourceRoughSelection`, `SourceSelectedSharpComparison`.
+`CollarEntropy/NormComparisons`: `ActualEndpointRoughBudget`, `ActualRoughLowerPrevector`, `ActualSharpComparison`,
+`ActualSharpLowerPrevector`, `ActualSharpUpper`, `SourceTargetSharpMoments`. `Scanner/Rounds`: `ActualRoundEntropy`,
+`ActualRoundTransport`, `ActualScanMeasures`, `AugmentedEnergyCoordinates`, `AugmentedReplicaPrevectorProperties`,
+`AugmentedRootCompression`, `TransportDimension`. `Scanner/Statuses`: `ActualEnergyTerms`, `StatusMarginalBudget`,
+`SubsystemDimension`, `SubsystemDimensionScale`, `TargetTypicalWindow`.
+**QICLean.** `Replica/LowDefect/GlobalSchmidtBell`.
+
+**(Amp\*), TNLean.** `AmplificationProof`; `Operators/RestoringOperator`: `AmplificationProofSteps`,
+`GoodRealizationUnitary`, `LatticeAncillaSites`, `LatticeAncillaTransport`, `LatticeRestoring`, `TypicalProjectors`.
+**QICLean.** `Dynamics/ChannelWord`: `ComponentOscillation`, `ExponentialShells`, `GroundVectors`, `LocalOscillation`,
+`LocalRootChannel`, `Observables`, `ShellOscillation`, `WeightedRow`; `PoissonWord`: `LatticeOmission`,
+`LocalConstraintProducts`, `Omission`, `SpatialGrowth`, `SpatialOmission`, `Thinning`; `Sites`: `SiteOscillation`,
+`SpectatorSiteExpectation`.
+
+The derivations of (R) and (Col) from (Scan\*) also have one `Fin q` in TNLean, in some 12 files. They are arguments about a
+state and can be proved in LGTLean.

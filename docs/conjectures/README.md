@@ -64,7 +64,8 @@ positive constraints whose gap does not see the on-site terms
 (`LGT.ProductTerms.exists_positiveConstraints_onsite`); and a cutoff of order `log n` near a region of
 size `n`, for every size of the lattice (`LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`). The later
 steps of the proof for spins remain to be repeated with these. The next one, the bootstrap round, is stated
-in `area_law_bootstrap.md`; it is open, and the thresholds that make its recursion close are proved. A weaker law with a power of `log L` has
+in `area_law_bootstrap.md`; it is open, and the thresholds that make its recursion close are proved. The open part
+is reduced, on paper, to two statements about a state and local terms (`area_law_scan.md`). A weaker law with a power of `log L` has
 a plan of proof on paper: `area_law_log.md`.
 
 ## Candidates
