@@ -1,6 +1,7 @@
 """The 1/d expansion of the simplicial chiral models at criticality (hep-lat/9609003, after
-beta_c d = 1): the fixed point over the integers of the system in
-LGTLean/Examples/OneLink/SimplicialExpansion.lean, against Newton solutions of the integral equation.
+beta_c d = 1): the fixed point over the integers of the system for the centre, the width and the
+moments of the density, against Newton solutions of the integral equation. That the coefficients are
+integers to all orders is proved in LGTLean/Examples/OneLink/SimplicialExpansion.lean.
 Prints the coefficients of (a_c + b_c)/2 and a_c b_c, which the source found to be integers through
 order 8."""
 import sys

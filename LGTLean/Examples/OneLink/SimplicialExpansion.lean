@@ -3,6 +3,28 @@ import LGTLean.Examples.OneLink.SimplicialDensity
 
 /-!
 # The `1/d` expansion of the simplicial chiral models at criticality
+
+hep-lat/9609003, after `β_c d = 1`: "The combinations `(a_c + b_c)/2` and `a_c b_c` admit a `1/d`
+expansion, and the coefficients of the expansion are found numerically to be integer numbers up to
+order `d ^ {-8}`." Here the coefficients are proved to be integers to all orders
+(`LGT.OneLink.exists_integer_expansion`), for the solutions `LGT.OneLink.IsCriticalDensity` of the
+critical equation whose support shrinks as `d → ∞`, which is the regime of the source's expansion.
+
+## The proof
+
+With `g = 1/d`, `c = (a + b)/2`, `(b - a)² / 64 = q = g p` and the moments `ν k` of
+`(z - c)/2`, the critical equation reads
+
+* `ν n = p (2 m n - (1 - 2 g) ⟨u ^ n K⟩)`, where `m n` are the moments of the semicircle law, which
+  are Catalan numbers times powers of `q`, and `⟨ ⟩` is the pairing of the semicircle law in `u`
+  with the density in `u'`;
+* `K = ((c + u + u') √((c + u')² - 4 q))⁻¹` has an expansion in `u`, `u'`, `q`, `c⁻¹` with integer
+  coefficients;
+* `∫ ρ(z)/z = 1` reads `c⁻¹ = 1 + 2 c⁻¹ ⟨u' / (c + 2 u')⟩`.
+
+Each right-hand side gains one order in `g`, and every division is by a function tending to `1`, so
+integer expansions of order `M` give integer expansions of order `M + 1`
+(`LGT.OneLink.CriticalFamily.order`).
 -/
 
 open Filter Asymptotics Set
@@ -737,7 +759,8 @@ theorem exists_integer_expansion : ∃ C D : ℕ → ℤ,
   obtain ⟨P, hP⟩ := exists_coeff S.tendsto_g S.g_ne
     fun M ↦ Subring.mul_mem _ (self_mem_intExp _) (S.order M).p
   have hD := (HasIntExpansion.mul S.tendsto_g hC hC).sub_const_mul 16 hP
-  refine ⟨C, _, fun n ↦ ⟨-P n, by ring⟩, fun M ↦ ?_⟩
+  refine ⟨C, fun n ↦ (∑ x ∈ Finset.antidiagonal n, C x.1 * C x.2) - 16 * P n,
+    fun n ↦ ⟨-P n, by ring⟩, fun M ↦ ?_⟩
   obtain ⟨A₁, h1⟩ := (hC M).bound
   obtain ⟨A₂, h2⟩ := (hD M).bound
   obtain ⟨s, hs, s', hs', h3⟩ := Filter.eventually_inf.1 (h1.and h2)
@@ -754,7 +777,7 @@ theorem exists_integer_expansion : ∃ C D : ℕ → ℤ,
     linarith))⟩
   have hg : S.g x = d⁻¹ := rfl
   have hc : S.c x = (a + b) / 2 := rfl
-  have hq : S.g x * S.p x = (b - a) ^ 2 / 64 := (congrFun S.q_eq x).symm
+  have hq : d⁻¹ * S.p x = (b - a) ^ 2 / 64 := (congrFun S.q_eq x).symm
   have e : ∀ (k : ℝ) (n : ℕ), k * d⁻¹ ^ n = k / d ^ n := fun k n ↦ by
     rw [inv_pow, div_eq_mul_inv]
   have hp : (0 : ℝ) < d ^ M := pow_pos hd0 M
@@ -762,9 +785,22 @@ theorem exists_integer_expansion : ∃ C D : ℕ → ℤ,
     abs_of_pos hd0] at hx
   constructor
   · exact hx.1.trans (div_le_div_of_nonneg_right (le_max_left _ _) hp.le)
-  · refine le_trans (le_of_eq ?_) (hx.2.trans (div_le_div_of_nonneg_right (le_max_right _ _) hp.le))
-    congr 2
-    push_cast
-    ring
+  · have hab' : (a + b) / 2 * ((a + b) / 2) - ((16 : ℤ) : ℝ) * ((b - a) ^ 2 / 64) = a * b := by
+      push_cast; ring
+    rw [hab'] at hx
+    exact hx.2.trans (div_le_div_of_nonneg_right (le_max_right _ _) hp.le)
+
+/-- **A misprint or a fitting error in the source.** hep-th/9508015, Section "Simplicial models at
+criticality", gives `1, 2, 2, 0, -6, -20, -48, -92` as the first coefficients of `(a + b)/2` and
+`-694` as the coefficient of `d ^ {-7}` of `a b`. By the congruence modulo `16` of
+`exists_integer_expansion` these exclude each other. The value from the exact recursion is `-696`
+(`scripts/check_simplicial_expansion.py`). -/
+theorem coeff_seven_ne {C D : ℕ → ℤ}
+    (h : ∀ n, (16 : ℤ) ∣ D n - ∑ x ∈ Finset.antidiagonal n, C x.1 * C x.2)
+    (h0 : C 0 = 1) (h1 : C 1 = 2) (h2 : C 2 = 2) (h3 : C 3 = 0) (h4 : C 4 = -6) (h5 : C 5 = -20)
+    (h6 : C 6 = -48) (h7 : C 7 = -92) : D 7 ≠ -694 := by
+  intro hD
+  have := h 7
+  simp [Finset.antidiagonal, h0, h1, h2, h3, h4, h5, h6, h7, hD] at this
 
 end LGT.OneLink
