@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.FluxMatter.LocalNet
-import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LocalCircuit
 
 /-!
 # `U(1)` gauge theory with fermions: local observables on finite registers
@@ -34,6 +34,10 @@ operator `O` on a set `Y` of vertices and links up to `‖O‖ ‖u(0)‖²` tim
 (`LGT.FluxMatter.norm_local_observable_sub_le`). Neither the size of the lattice nor the masses
 enter.
 
+The same holds for a digital simulation with one gate for every plaquette and every link: the number
+of levels and the number of steps for a given accuracy do not depend on the size of the lattice
+(`LGT.FluxMatter.norm_local_observable_sub_circuit_le_of_register`).
+
 Source of the Hamiltonian: arXiv:1503.02312, lines 450–530 and 1960–2010. The bound is the library's
 own; see `LGTLean/Reduction/LocalTruncation.lean` for its relation to the literature.
 
@@ -50,6 +54,8 @@ own; see `LGTLean/Reduction/LocalTruncation.lean` for its relation to the litera
   simulator**.
 * `LGT.FluxMatter.norm_local_observable_sub_le_of_register` — the number of levels for a given
   accuracy.
+* `LGT.FluxMatter.norm_local_observable_sub_circuit_le_of_register` — **the number of levels and of
+  steps of a digital simulation**.
 -/
 
 open scoped ComplexConjugate lp
@@ -416,6 +422,62 @@ theorem norm_local_observable_sub_le_of_register (hΛ : ∀ e, Λ.src e ≠ Λ.d
   FluxTail.norm_local_observable_sub_le_of_register (isLocalHop hΛ hflow)
     (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_termSupport_le hq3 hq) hu hh
     (eq_zero_of_le_abs_coord ha h0) hO s hε hD
+
+/-! ### Digital simulation -/
+
+/-- **One step of the circuit for `U(1)` gauge theory with fermions** on the registers `|l_e| < M`:
+the electric phase of every link and the mass phase of every vertex, and one gate
+`e^{-iτ P_k h_k P_k}` for every plaquette and every hopping term, in the order of the list `l`. -/
+def localCircuit (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ) (m : V → ℝ) (t : E → ℂ)
+    (M : ℕ) (l : List (P ⊕ E)) (τ : ℝ) :
+    ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ) :=
+  circuit (hopData Λ plaq g m t) coord (coordEnergy g m) (termSupport plaq) M l τ
+
+/-- **The digital simulation of a local observable of `U(1)` gauge theory with fermions: the number
+of levels of a link and the number of steps do not depend on the volume.** In the situation of
+`LGT.FluxMatter.norm_local_observable_sub_le` without errors of the terms, let `|m_v| ≤ μ`, and for
+`s ≥ 0` and `ε > 0` let
+
+`D ≥ (4 (qn)³ + 2 qn) J s + 2 log(1 + c/ε)`, `c = 2 √(2|Y|) + 8 n |Y| √q J s`, and
+`r ≥ s² |Y| n (4 q n J² + J q (g² M + μ)) e^{4 (qn)² J s} / ε`, `r ≥ 1`, `M = a + D + 1`.
+
+Then `r` steps of the circuit on the registers `|l_e| < M`, with the plaquette and hopping gates in
+any order, reproduce the expectation value of an even bounded operator `O` on the vertices and links
+of `Y` at the time `s` up to `2 ε ‖O‖ ‖u(0)‖²`. The gates are local in the fermions; in the
+Jordan–Wigner representation a hopping gate carries the string between the two ends of the link. -/
+theorem norm_local_observable_sub_circuit_le_of_register (hΛ : ∀ e, Λ.src e ≠ Λ.dst e)
+    (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) {n q : ℕ}
+    (hn : ∀ b, (univ.filter fun k ↦ b ∈ termSupport plaq k).card ≤ n) (hq3 : 3 ≤ q)
+    (hq : ∀ p, (plaq p).2.length ≤ q) {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ e, ‖t e‖ ≤ κ)
+    {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ v, |m v| ≤ μ) {u h : ℝ → ℓ²((V → Bool) × (E → ℤ), ℂ)}
+    (hu : ∀ s, HasDerivAt u (-Complex.I • h s) s)
+    (hh : ∀ s x, h s x = (hopData Λ plaq g m t).act (u s) x) {a : ℕ} (ha : 2 ≤ a)
+    (h0 : ∀ e x, (a : ℤ) ≤ |x.2 e| → u 0 x = 0) {Y : Finset (V ⊕ E)}
+    {O : ℓ²((V → Bool) × (E → ℤ), ℂ) →L[ℂ] ℓ²((V → Bool) × (E → ℤ), ℂ)}
+    (hO : O ∈ (matterNet V E).region Y) {l : List (P ⊕ E)} (hl : l.Nodup) (hl' : ∀ k, k ∈ l)
+    {s ε : ℝ} (hs : 0 ≤ s) (hε : 0 < ε) {D : ℕ}
+    (hD : (4 * (q * n) ^ 3 + 2 * (q * n)) * ((1 / g ^ 2 + 2 * κ) * s) + 2 * Real.log
+      (1 + (2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * ((1 / g ^ 2 + 2 * κ) * s)) / ε) ≤ D)
+    {r : ℕ} (hr1 : 1 ≤ r) (hr : s ^ 2 * (Y.card * n) * (4 * (q * n) * (1 / g ^ 2 + 2 * κ) ^ 2 +
+      (1 / g ^ 2 + 2 * κ) * (q * (g ^ 2 * (a + D + 1 : ℕ) + μ))) *
+        Real.exp (4 * (q * n) ^ 2 * (1 / g ^ 2 + 2 * κ) * s) / ε ≤ r) :
+    ‖inner ℂ (u s) (O (u s)) -
+        inner ℂ ((localCircuit Λ plaq g m t (a + D + 1) l (s / r) ^ r) (u 0))
+          ((cut (localBox coord Y (a + D + 1)) * O * cut (localBox coord Y (a + D + 1)))
+            ((localCircuit Λ plaq g m t (a + D + 1) l (s / r) ^ r) (u 0)))‖ ≤
+      2 * ε * (‖O‖ * ‖u 0‖ ^ 2) :=
+  FluxTail.norm_local_observable_sub_circuit_le_of_register (isLocalHop hΛ hflow)
+    (two_mul_bound_le hκ0 hκ) (by positivity) hn (card_termSupport_le hq3 hq) hu hh
+    (eq_zero_of_le_abs_coord ha h0) (by positivity) (fun b z z' hz hz' hzz ↦ by
+      rcases b with v | e
+      · change |m v * (z : ℝ) - m v * z'| ≤ _
+        have h1 : |(z : ℝ) - z'| ≤ 1 := by exact_mod_cast hzz
+        rw [← mul_sub, abs_mul]
+        have h2 : |m v| * |(z : ℝ) - z'| ≤ μ * 1 :=
+          mul_le_mul (hμ v) h1 (abs_nonneg _) hμ0
+        have h3 : 0 ≤ g ^ 2 * ((a + D + 1 : ℕ) : ℝ) := by positivity
+        linarith
+      · exact (abs_sq_sub_sq_le g hz hz' hzz).trans (by linarith)) hO hl hl' hs hε hD hr1 hr
 
 end FluxMatter
 

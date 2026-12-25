@@ -273,25 +273,31 @@ theorem isSelfAdjoint_simulator (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N
   (isSelfAdjoint_sum _ fun _ _ ↦ isSelfAdjoint_mulOp _ _ _).add
     (isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_simTerms h hN hNs M k)
 
-omit [DecidableEq E] in
-/-- **The register**: the simulator preserves the configurations with `|m_e| < M` for all `e`. -/
-theorem commute_cut_simulator (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈ 𝔄.region (S k))
-    (M : ℕ) : Commute (cut (localBox m univ M)) (simulator h hN M) := by
+omit [DecidableEq E] [Fintype K] in
+/-- A truncated local operator `P_Y A P_Y`, `A` localized in `Y`, preserves the configurations with
+`|m_e| < M` for all `e`. -/
+theorem IsLocalHop.commute_cut_conj (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) {Y : Finset E}
+    {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hA : A ∈ 𝔄.region Y) :
+    Commute (cut (localBox m univ M)) (cut (localBox m Y M) * A * cut (localBox m Y M)) := by
   classical
-  refine (Commute.sum_right _ _ _ fun e _ ↦ commute_mulOp _ _ _ _).add_right
-    (Commute.sum_right _ _ _ fun k _ ↦ ?_)
-  refine commute_mulOp_conj (G' := (localBox m (S k)ᶜ M).indicator 1) (C' := 1) _
-    (fun x ↦ by by_cases hx : x ∈ localBox m (S k)ᶜ M <;> simp [hx]) (fun x hx ↦ ?_)
-    (𝔄.commute_of_disjoint disjoint_compl_left (h.cut_mem (S k)ᶜ M)
-      (add_mem (h.hop_mem k) (hN k)))
-  have h1 : x ∈ localBox m univ M ↔ x ∈ localBox m (S k)ᶜ M :=
+  refine commute_mulOp_conj (G' := (localBox m Yᶜ M).indicator 1) (C' := 1) _
+    (fun x ↦ by by_cases hx : x ∈ localBox m Yᶜ M <;> simp [hx]) (fun x hx ↦ ?_)
+    (𝔄.commute_of_disjoint disjoint_compl_left (h.cut_mem Yᶜ M) hA)
+  have h1 : x ∈ localBox m univ M ↔ x ∈ localBox m Yᶜ M :=
     ⟨fun h e _ ↦ h e (mem_univ e), fun h e _ ↦ by
-      by_cases he : e ∈ S k
+      by_cases he : e ∈ Y
       · exact hx e he
       · exact h e (mem_compl.2 he)⟩
   by_cases hx1 : x ∈ localBox m univ M
   · rw [Set.indicator_of_mem hx1, Set.indicator_of_mem (h1.1 hx1)]
   · rw [Set.indicator_of_notMem hx1, Set.indicator_of_notMem fun h ↦ hx1 (h1.2 h)]
+
+omit [DecidableEq E] in
+/-- **The register**: the simulator preserves the configurations with `|m_e| < M` for all `e`. -/
+theorem commute_cut_simulator (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈ 𝔄.region (S k))
+    (M : ℕ) : Commute (cut (localBox m univ M)) (simulator h hN M) :=
+  (Commute.sum_right _ _ _ fun _ _ ↦ commute_mulOp _ _ _ _).add_right
+    (Commute.sum_right _ _ _ fun k _ ↦ h.commute_cut_conj M (add_mem (h.hop_mem k) (hN k)))
 
 /-! ### The energy outside the register -/
 
@@ -774,6 +780,37 @@ theorem norm_local_observable_sub_le_of_sparse (h : IsLocalHop 𝔄 𝓗 m φ S)
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 (abs_nonneg t)) ?_)) (by positivity))
   positivity
 
+/-- The number of levels for the accuracy `ε`, in the bound of
+`LGT.FluxTail.norm_local_observable_sub_le_of_sparse`. -/
+theorem register_bound {b y N p s ε D : ℝ} (hb0 : 0 ≤ b) (hN : 0 ≤ N) (hp : 0 ≤ p) (hs0 : 0 ≤ s)
+    (hε : 0 < ε)
+    (hD : (4 * b ^ 3 + 2 * b) * s + 2 * Real.log (1 + (2 * √(2 * y) + 8 * N * p * s) / ε) ≤ D) :
+    2 * √(2 * y) * Real.exp (Real.sinh 1 * b * s - D) +
+      8 * N * p * s * Real.exp (2 * b ^ 3 * s + (Real.sinh 1 * b * s - D) / 2) ≤ ε := by
+  set κ : ℝ := 2 * √(2 * y) + 8 * N * p * s with hκ
+  have hκ0 : 0 ≤ κ := by positivity
+  set L := Real.log (1 + κ / ε) with hL
+  have hL0 : 0 ≤ L := Real.log_nonneg (by linarith [show 0 ≤ κ / ε by positivity])
+  have hexpL : Real.exp (-L) * (1 + κ / ε) = 1 := by
+    rw [hL, Real.exp_neg, Real.exp_log (by positivity), inv_mul_cancel₀ (by positivity)]
+  have hsinh : Real.sinh 1 ≤ 2 := by
+    rw [Real.sinh_eq]
+    linarith [Real.exp_one_lt_three, Real.exp_pos (-1)]
+  have hw : Real.sinh 1 * b * s ≤ 2 * b * s := by gcongr
+  have hb3 : 0 ≤ b ^ 3 * s := by positivity
+  have h2 : Real.exp (Real.sinh 1 * b * s - D) ≤ Real.exp (-L) := Real.exp_le_exp.2 (by linarith)
+  have h3 : Real.exp (2 * b ^ 3 * s + (Real.sinh 1 * b * s - D) / 2) ≤ Real.exp (-L) :=
+    Real.exp_le_exp.2 (by linarith)
+  calc _ ≤ 2 * √(2 * y) * Real.exp (-L) + 8 * N * p * s * Real.exp (-L) := by gcongr
+    _ = κ * Real.exp (-L) := by rw [hκ]; ring
+    _ ≤ ε := by
+        have h4 : ε * Real.exp (-L) + κ * Real.exp (-L) = ε := by
+          have h5 : ε * (Real.exp (-L) * (1 + κ / ε)) = ε := by rw [hexpL, mul_one]
+          field_simp at h5
+          linarith
+        have := Real.exp_pos (-L)
+        nlinarith
+
 omit [DecidableEq K] in
 /-- **The number of levels for a given accuracy does not depend on the volume.** Let `u' = -i H u`
 in `ℓ²(X)` with `u(0)` supported on `|m_e| < a`, let every `e` belong to at most `n` supports and
@@ -796,55 +833,15 @@ theorem norm_local_observable_sub_le_of_register (h : IsLocalHop 𝔄 𝓗 m φ 
         (simulator h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _) (a + D + 1)) t
         (cut (localBox m Y (a + D + 1)) * O * cut (localBox m Y (a + D + 1))) (u 0))‖ ≤
       ε * (‖O‖ * ‖u 0‖ ^ 2) := by
-  set s : ℝ := J * |t| with hs
-  have hs0 : 0 ≤ s := by positivity
-  set κ : ℝ := 2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * s with hκ
-  have hκ0 : 0 ≤ κ := by positivity
-  set L := Real.log (1 + κ / ε) with hL
-  have hL0 : 0 ≤ L := Real.log_nonneg (by linarith [show 0 ≤ κ / ε by positivity])
-  have hexpL : Real.exp (-L) * (1 + κ / ε) = 1 := by
-    rw [hL, Real.exp_neg, Real.exp_log (by positivity), inv_mul_cancel₀ (by positivity)]
-  have hsinh : Real.sinh 1 ≤ 2 := by
-    rw [Real.sinh_eq]
-    linarith [Real.exp_one_lt_three, Real.exp_pos (-1)]
-  have hsinh0 : 0 ≤ Real.sinh 1 := (Real.sinh_pos_iff.2 one_pos).le
-  set b : ℝ := q * n with hb
-  have hb0 : 0 ≤ b := by positivity
-  have hw : Real.sinh 1 * b * s ≤ 2 * b * s := by gcongr
-  have hb3 : 0 ≤ b ^ 3 * s := by positivity
-  refine (norm_local_observable_sub_le_of_sparse h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _)
-    (fun _ ↦ IsSelfAdjoint.zero _) hJ le_rfl hJ0 (fun _ ↦ norm_zero.le) hn hq hu hg h0 D hO
-      t).trans ?_
+  have h1 := norm_local_observable_sub_le_of_sparse h (N := fun _ ↦ 0) (fun _ ↦ zero_mem _)
+    (fun _ ↦ IsSelfAdjoint.zero _) hJ le_rfl hJ0 (fun _ ↦ norm_zero.le) hn hq hu hg h0 D hO t
+  refine h1.trans ?_
   rw [mul_comm ε]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have hw' : Real.sinh 1 * (q * n) * J * |t| = Real.sinh 1 * b * s := by
-    rw [hb, hs]
-    ring
-  rw [hw']
-  have h2 : Real.exp (Real.sinh 1 * b * s - D) ≤ Real.exp (-L) :=
-    Real.exp_le_exp.2 (by linarith)
-  have h3 : Real.exp (2 * (q * n) ^ 3 * (J + 0) * |t| + (Real.sinh 1 * b * s - D) / 2) ≤
-      Real.exp (-L) := by
-    refine Real.exp_le_exp.2 ?_
-    have h4 : 2 * ((q : ℝ) * n) ^ 3 * (J + 0) * |t| = 2 * b ^ 3 * s := by
-      rw [hb, hs]
-      ring
-    rw [h4]
-    linarith
-  calc _ ≤ 2 * √(2 * Y.card) * Real.exp (-L) + |t| * (Y.card * n) *
-        (8 * J * √q * Real.exp (-L) + 0) := by
-        gcongr
-        simp
-    _ = κ * Real.exp (-L) := by
-        rw [hκ, hs]
-        ring
-    _ ≤ ε := by
-        have h4 : ε * Real.exp (-L) + κ * Real.exp (-L) = ε := by
-          have h5 : ε * (Real.exp (-L) * (1 + κ / ε)) = ε := by rw [hexpL, mul_one]
-          field_simp at h5
-          linarith
-        have := Real.exp_pos (-L)
-        nlinarith
+  refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) (register_bound (b := q * n)
+    (N := Y.card * n) (by positivity) (by positivity) (Real.sqrt_nonneg q)
+    (by positivity : 0 ≤ J * |t|) hε hD)) (by positivity)
+  simp only [mul_zero, zero_mul, add_zero, ← mul_assoc]
+  ring
 
 end FluxTail
 

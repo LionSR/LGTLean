@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Reduction.LinkNet
-import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LocalCircuit
 
 /-!
 # Compact QED: local observables on finite registers, independently of the volume
@@ -35,6 +35,10 @@ does not enter.** Without errors, `δ = 0`, the accuracy `ε` is reached with
 (`LGT.CompactQED.norm_local_observable_sub_le_of_register`), a number of levels for each link that
 is the same for every size of the lattice.
 
+The same holds for a digital simulation: with these levels, the number of steps of the first-order
+product formula for a given accuracy does not depend on the size of the lattice either
+(`LGT.CompactQED.norm_local_observable_sub_circuit_le_of_register`).
+
 The constants are those of the proof and are not optimized; in a lattice of dimension `d` the
 number of plaquettes at distance `r` grows as `r^{d-1}` and not exponentially, which this bound does
 not use.
@@ -53,6 +57,8 @@ see `LGTLean/Reduction/LocalTruncation.lean` for its relation to the literature.
   simulator**.
 * `LGT.CompactQED.norm_local_observable_sub_le_of_register` — the number of levels for a given
   accuracy.
+* `LGT.CompactQED.norm_local_observable_sub_circuit_le_of_register` — **the number of levels and of
+  steps of a digital simulation**.
 -/
 
 open scoped ComplexConjugate lp
@@ -146,9 +152,9 @@ theorem two_mul_bound_le (p : P) : 2 * |(hopData Λ plaq g).bound p| ≤ 1 / g ^
 /-- **Local observables of a truncated and noisy simulator of compact QED.** Let `u' = -i H u` for
 the Kogut–Susskind Hamiltonian of compact QED on a finite lattice, with no truncation of the fluxes,
 let `u(0)` be supported on `|l_e| < a`, let every link lie in at most `n` plaquettes, each passing
-it at most once, and let the plaquettes have at most `q` links. Let `T` be the simulator with the levels
-`|l_e| < a + D + 1` and errors `N_p` of the plaquette terms, self-adjoint operators on the links of
-`p` with `‖N_p‖ ≤ δ`. Then for every bounded operator `O` on the links of `Y`, with
+it at most once, and let the plaquettes have at most `q` links. Let `T` be the simulator with the
+levels `|l_e| < a + D + 1` and errors `N_p` of the plaquette terms, self-adjoint operators on the
+links of `p` with `‖N_p‖ ≤ δ`. Then for every bounded operator `O` on the links of `Y`, with
 `w = sinh(1) n q |t| / g²`,
 
 `|⟨u(t), O u(t)⟩ - ⟨u(0), e^{itT} O_M e^{-itT} u(0)⟩| ≤ ‖O‖ ‖u(0)‖² (2 √(2|Y|) e^{w - D} +
@@ -205,6 +211,52 @@ theorem norm_local_observable_sub_le_of_register (hflow : ∀ p e, |(plaq p).2.f
     (J := 1 / g ^ 2) two_mul_bound_le (by positivity) (card_filter_mem_plaquetteLinks_le hn)
     (card_plaquetteLinks_le hq) hu hh h0 hO t hε (le_trans (le_of_eq ?_) hD)
   rw [mul_comm (q : ℝ) n, mul_comm (Y.card : ℝ) n, one_div_mul_eq_div]
+
+/-! ### Digital simulation -/
+
+/-- **One step of the circuit for compact QED** on the registers `|l_e| < M`: the electric phase of
+every link and one gate `e^{-iτ P_p h_p P_p}` for every plaquette, in the order of the list `l`. -/
+def localCircuit (Λ : Lattice V E) (plaq : P → Σ x : V, Λ.Path x x) (g : ℝ) (M : ℕ) (l : List P)
+    (τ : ℝ) : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
+  circuit (hopData Λ plaq g) (fun e l ↦ l e) (fun _ z ↦ g ^ 2 / 2 * (z : ℝ) ^ 2)
+    (plaquetteLinks plaq) M l τ
+
+/-- **The digital simulation of a local observable of compact QED: the number of levels of a link
+and the number of steps do not depend on the volume.** Let `u' = -i H u` for the untruncated
+Kogut–Susskind Hamiltonian on a finite lattice, let `u(0)` be supported on `|l_e| < a`, let every
+link lie in at most `n` plaquettes, each passing it at most once, and let the plaquettes have at
+most `q` links. For `t ≥ 0` and `ε > 0` let
+
+`D ≥ (4 (qn)³ + 2 qn) t / g² + 2 log(1 + κ/ε)`, `κ = 2 √(2|Y|) + 8 n |Y| √q t / g²`, and
+`r ≥ t² |Y| n (4 q n / g⁴ + q M) e^{4 (qn)² t / g²} / ε`, `r ≥ 1`, `M = a + D + 1`.
+
+Then `r` steps of the circuit on the registers `|l_e| < M`, with the plaquette gates in any order,
+reproduce the expectation value of a bounded operator `O` on the links of `Y` at the time `t` up to
+`2 ε ‖O‖ ‖u(0)‖²`. -/
+theorem norm_local_observable_sub_circuit_le_of_register
+    (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1)
+    (hn : ∀ e, (univ.filter fun p ↦ (plaq p).2.flow e ≠ 0).card ≤ n)
+    (hq : ∀ p, (plaq p).2.length ≤ q) {u h : ℝ → ℓ²(E → ℤ, ℂ)}
+    (hu : ∀ t, HasDerivAt u (-Complex.I • h t) t)
+    (hh : ∀ t l, h t l = (hopData Λ plaq g).act (u t) l) {a : ℕ}
+    (h0 : ∀ e l, (a : ℤ) ≤ |l e| → u 0 l = 0) {Y : Finset E}
+    {O : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ)} (hO : O ∈ (linkNet E).region Y) {l : List P}
+    (hl : l.Nodup) (hl' : ∀ p, p ∈ l) {t ε : ℝ} (ht : 0 ≤ t) (hε : 0 < ε) {D : ℕ}
+    (hD : (4 * (q * n) ^ 3 + 2 * (q * n)) * (1 / g ^ 2 * t) + 2 * Real.log
+      (1 + (2 * √(2 * Y.card) + 8 * (Y.card * n) * √q * (1 / g ^ 2 * t)) / ε) ≤ D)
+    {r : ℕ} (hr1 : 1 ≤ r) (hr : t ^ 2 * (Y.card * n) * (4 * (q * n) * (1 / g ^ 2) ^ 2 +
+      1 / g ^ 2 * (q * (g ^ 2 * (a + D + 1 : ℕ)))) *
+        Real.exp (4 * (q * n) ^ 2 * (1 / g ^ 2) * t) / ε ≤ r) :
+    ‖inner ℂ (u t) (O (u t)) -
+        inner ℂ ((localCircuit Λ plaq g (a + D + 1) l (t / r) ^ r) (u 0))
+          ((cut (localBox (fun e (l : E → ℤ) ↦ l e) Y (a + D + 1)) * O *
+              cut (localBox (fun e (l : E → ℤ) ↦ l e) Y (a + D + 1)))
+            ((localCircuit Λ plaq g (a + D + 1) l (t / r) ^ r) (u 0)))‖ ≤
+      2 * ε * (‖O‖ * ‖u 0‖ ^ 2) :=
+  FluxTail.norm_local_observable_sub_circuit_le_of_register (isLocalHop (g := g) hflow)
+    (J := 1 / g ^ 2) two_mul_bound_le (by positivity) (card_filter_mem_plaquetteLinks_le hn)
+    (card_plaquetteLinks_le hq) hu hh h0 (by positivity)
+    (fun _ _ _ hz hz' hzz ↦ abs_sq_sub_sq_le g hz hz' hzz) hO hl hl' ht hε hD hr1 hr
 
 end CompactQED
 

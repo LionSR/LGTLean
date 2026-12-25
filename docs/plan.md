@@ -1704,9 +1704,9 @@ library's own statements; the norm bounds of `Reduction/Digital/Trotter*.lean` g
 pure gauge theory):
 
 - [x] the unitary group of an unbounded diagonal operator and one Strang step with it
-  (`Reduction/UniformTrotter/DiagonalPhase.lean`, `StrangStep.lean`): if `[f, B] = J` is bounded
-  and commutes with `B`, then `f e^{−isB} = e^{−isB}(f − isJ)` (`IsMul.expI_apply`), the
-  translation `E ↦ E + τ` of the flux by the magnetic evolution (to QICLean)
+  (`Reduction/UniformTrotter/DiagonalPhase.lean`, `StrangStep.lean`), and the conjugation of the
+  diagonal operator by a bounded evolution to second order, evaluated on the state
+  (`DiagonalConjugation.lean`, `exists_conjugation_sub_le`) (to QICLean)
 - [x] the magnetic energy bounds the squares of its derivatives
   (`Reduction/UniformTrotter/CommutingUnitaries.lean`): `‖Σ_e J_e² χ‖ ≤ 2nqβ ‖B χ‖`,
   the operator form of `sin²θ ≤ 2(1 − cos θ)` (to QICLean)
@@ -1718,8 +1718,16 @@ pure gauge theory):
   most `ω` above the ground state have error at most
   `(nq/2)(rτ)τ²(ω + |E|/2 + (3 + max(1, g²)) q|P|/2)`; one step is exactly a product of gates on
   single links and single plaquettes (`strangStep_eq_gates`)
-- [ ] the same with matter: the hopping term commutes with the magnetic term and is bounded by the
-  energy, but its commutator with the electric term needs a bound of its own
+- [x] `U(1)` with fermions on any finite lattice, untruncated (`Models/FluxMatter/Trotter.lean`,
+  `norm_trotter_evolution_sub_le`): for `|t_e| ≤ κ`, `|m_v| ≤ μ`, at most `D` links meeting a link
+  and `nqτ ≤ 1`, the error of `r` steps is at most
+  `(rτ)τ²(nq/2 + κ(nq/2 + Γ + 4μ² + κ) + Dκ²(1 + 2μ + κ))(ω + (Γ + 2κ)|E| + 2Γq|P| + 2μ|V|)`,
+  `Γ = max(1, g²)`
+- [x] the step with fermions as a circuit of link, vertex, plaquette and hopping gates
+  (`Reduction/UniformTrotter/HoppingCircuit.lean`, `Models/FluxMatter/TrotterCircuit.lean`,
+  `norm_circuit_evolution_sub_le`): the hopping gates may stand in any order and add
+  `(2/3)D²κ³|E|(rτ)τ²`; those of disjoint links commute, parity strings included
+- [ ] this circuit with fermions on a register of truncated links, uniformly in the coupling
 - [x] the flux of a link spreads at a rate that sees only the terms at the link, not the lattice,
   the diagonal term or the energy (`Reduction/FluxSpread.lean`, `norm_weight_le`,
   `norm_cut_le_of_support`) (to QICLean)
@@ -1759,7 +1767,14 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the light cone of a lattice of dimension `d`: `D = O(t + log(1/ε))` holds with a constant from
   the degree of the lattice only; the polynomial growth of balls is not used, and the factor of the
   errors `δ` is exponential in `t` where a power is expected
-- [ ] the same for product formulas, and for `SU(2)`
+- [x] the first-order product formula for local observables in a net, with one gate for each term in
+  any order (`Net/LocalProductFormula.lean`, `norm_iterate_productStep_sub_le`): the on-site terms
+  enter only through their commutators with the others (to QICLean)
+- [x] a circuit on registers against the untruncated dynamics (`Reduction/LocalCircuit.lean`,
+  `norm_local_observable_sub_circuit_le_of_register`): the number of levels and the number of steps
+  do not depend on the volume; for `U(1)`, pure and with fermions
+  (`Examples/CompactQEDLocal.lean`, `Models/FluxMatter/LocalObservable.lean`)
+- [ ] the same for `SU(2)`
 - [ ] the limit of infinite volume of the untruncated dynamics on local observables
 
 Notes for whoever continues:

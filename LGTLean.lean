@@ -201,6 +201,7 @@ import LGTLean.Net.LadderPhase
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.MatrixNet
@@ -343,6 +344,7 @@ import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.LinkNet
+import LGTLean.Reduction.LocalCircuit
 import LGTLean.Reduction.LocalObservable
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
