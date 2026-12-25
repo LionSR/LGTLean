@@ -2572,6 +2572,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the dynamics for unbounded on-site energies that are functions of the state of the site, with a bounded decaying potential
   (`Net/OnSiteDynamics.lean`)
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
+- [x] The `SU(N)` one-link integral at large `N` (2008.00773 `Hfunct_res`): the Toda equation in
+  `N` and the convergence of every coefficient in `h` (`Examples/OneLink/`,
+  `LGT.OneLink.tendsto_coeff_log_seriesH`; record in `docs/conjectures/sun_one_link_large_n.md`);
+  fixed real `h` is open
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
