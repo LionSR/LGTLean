@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors, TNLean contributors
 -/
 import LGTLean.Net.ProductTerms.CutBudget
+import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.States.PEPS.SiteDimensions.EnergyTerms
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.ManyBody.Hamiltonian.GroundSpace
@@ -37,7 +38,8 @@ This file generalizes the file of TNLean and is to be moved there, in its place.
   `LGT.SiteDimensions.surprisalTail_regionState_le` — the two bounds for a gapped ground state of
   the truncated sum.
 * `LGT.SiteDimensions.surprisalTail_le_of_near` — the tail with the data near the cut.
-* `LGT.SiteDimensions.exists_moment_tail_bounds` — **the ground state of the truncated sum, close to
+* `LGT.SiteDimensions.moment_tail_bounds_explicit`,
+  `LGT.SiteDimensions.exists_moment_tail_bounds` — **the ground state of the truncated sum, close to
   `Ω`, with both bounds for every cut**.
 
 ## References
@@ -154,6 +156,68 @@ theorem surprisalTail_le_of_near [∀ v, NeZero (q v)] [DecidableRel S.graph.Adj
 
 end GroundState
 
+/-- **The ground state of the truncated constraints and its marginals, with a named constant.** Let
+the sites `v` of a finite graph, whose balls of radius `d` have at most `K_b (d + 1)²` sites, have
+dimensions `q v`. Let `k_i` be positive contractions with `k_i Ω = 0` and `∑ k_i ≥ g (1 - |Ω⟩⟨Ω|)`,
+localized at the anchors of the scanner with tails `C e^{-c √l}`. Let a site at distance `d` from
+the compact set `S₀` anchor at most `μ (d + 1)²` of them, let `N ≥ 2` and `μ |S₀| ≤ C₀ N²`, and let
+the base radius be `⌈C₁ (log N)²⌉` with `C₁ = truncationConstant C c g K_b C₀`. Then the sum of the
+truncated constraints has a unique ground state `Ω₀`, with energy at most
+`ε = min {N^{-1000}, g/4}`, gap `g/2` and distance at most `2 √(ε/g)` from `Ω` up to a phase, and
+every marginal of `Ω₀` satisfies the bounds of Lemma 3.1. The number `N` need not be the scale `n`
+of the scanner: with a power of `n` the constraints may be more numerous. -/
+theorem moment_tail_bounds_explicit {C c g Kb C₀ : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hg : 0 < g)
+    (hKb : 0 ≤ Kb) (hC₀ : 0 ≤ C₀) :
+    ∀ {V : Type*} [Fintype V] [DecidableEq V] {I : Type*} [Fintype I] {q : V → ℕ}
+      (S : CollarScan V I) (k : I → Matrix (∀ v, Fin (q v)) (∀ v, Fin (q v)) ℂ)
+      (Ω : EuclideanSpace ℂ (∀ v, Fin (q v))), ‖Ω‖ = 1 →
+      (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) →
+      ((g : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ ∑ i, k i) →
+      (∀ i, k i ∈ supportedOperators (fun v ↦ Fin (q v))
+        (componentFinset S.graph (S.anchor i))) →
+      (∀ i (l : ℕ), ‖k i - regionExpectation (X := fun v ↦ Fin (q v))
+          (graphBall S.graph (S.anchor i) l) (k i)‖ ≤
+        C * Real.exp (-(c * (l : ℝ) ^ (1 / 2 : ℝ)))) →
+      (∀ x (d : ℕ), ((graphBall S.graph x d).card : ℝ) ≤ Kb * ((d : ℝ) + 1) ^ 2) →
+      ∀ (L : ℕ) (μ : ℝ), 0 ≤ μ →
+      (∀ x, setEdist S.graph (S.truncationSet L) x ≠ ⊤ →
+        ((Finset.univ.filter fun i ↦ S.anchor i = x).card : ℝ) ≤
+          μ * (((setEdist S.graph (S.truncationSet L) x).toNat : ℝ) + 1) ^ 2) →
+      ∀ N : ℝ, 2 ≤ N → μ * (S.truncationSet L).card ≤ C₀ * N ^ 2 →
+      S.r₀ = ⌈truncationConstant C c g Kb C₀ * Real.log N ^ 2⌉₊ →
+      let ε := min (N ^ (-1000 : ℝ)) (g / 4)
+      ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (∀ v, Fin (q v))),
+        (‖Ω₀‖ = 1 ∧ IsGapped (∑ i, truncatedEnergyTerm S k L i) e (g / 2) ∧
+          groundSpace (∑ i, truncatedEnergyTerm S k L i) e = Submodule.span ℂ {Ω₀}) ∧
+        0 ≤ e ∧ e ≤ ε ∧
+        (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
+        traceDistance (vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
+            (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤ Real.sqrt (2 * ε / g) ∧
+        (∀ (B : Finset V) (u : ℝ),
+          |u| ≤ Entropy.tailRadius (2 / g) (scanBudget S q L B) →
+          Real.log (Entropy.surprisalMoment (regionState_isHermitian B Ω₀).eigenvalues u) ≤
+            u * regionEntropy Ω₀ B +
+              512 * Real.exp 1 * (2 / g) * scanBudget S q L B * u ^ 2) ∧
+        (∀ (B : Finset V) (w : ℝ),
+          Entropy.surprisalTail (regionState_isHermitian B Ω₀).eigenvalues
+            (regionEntropy Ω₀ B) w ≤
+            min 1 (2 * Real.exp (Real.exp 1 / 2) *
+              Real.exp (-(w / (32 * Real.sqrt ((1 + 2 / g) * scanBudget S q L B)))))) := by
+  intro V _ _ I _ q S k Ω hΩ hk hsum hsupp htail hBall L μ hμ hMult N hn hcard hr ε
+  obtain ⟨-, -, e, Ω₀, hΩ₀, heig, he0, he, hpsd, hphase, htrace⟩ :=
+    truncation_explicit hC hc hg hKb hC₀ (X := fun v ↦ Fin (q v)) S.graph S.anchor k Ω hΩ hk hsum
+      htail hBall (S.truncationSet L) μ hμ hMult N hn hcard
+  rw [← hr] at heig hpsd
+  have hk' := fun i ↦ (⟨(hk i).1, (hk i).2.1⟩ : 0 ≤ k i ∧ k i ≤ 1)
+  have h0 : ‖Ω₀‖ = 1 ∧ IsGapped (∑ i, truncatedEnergyTerm S k L i) e (g / 2) ∧
+      groundSpace (∑ i, truncatedEnergyTerm S k L i) e = Submodule.span ℂ {Ω₀} := by
+    refine ((isGapped_and_groundSpace_eq_span_iff (half_pos hg) Ω₀).mp ⟨hΩ₀, ?_, hpsd⟩).2
+    rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul]
+    exact heig
+  exact ⟨e, Ω₀, h0, he0, he, hphase, htrace,
+    fun B _ hu ↦ log_surprisalMoment_regionState_le hk' hsupp L hg h0.1 h0.2.1 h0.2.2 B hu,
+    fun B w ↦ surprisalTail_regionState_le hk' hsupp L hg h0.1 h0.2.1 h0.2.2 B w⟩
+
 /-- **The ground state of the truncated constraints and its marginals.** Let `C ≥ 0`, `c > 0`,
 `g > 0`, `K_b, C₀ ≥ 0`. There is `C₁ > 0`, a function of these numbers only, with the following
 property. Let the sites `v` of a finite graph, whose balls of radius `d` have at most
@@ -202,22 +266,10 @@ theorem exists_moment_tail_bounds {C c g Kb C₀ : ℝ} (hC : 0 ≤ C) (hc : 0 <
               (regionEntropy Ω₀ B) w ≤
               min 1 (2 * Real.exp (Real.exp 1 / 2) *
                 Real.exp (-(w / (32 * Real.sqrt ((1 + 2 / g) * scanBudget S q L B)))))) := by
-  obtain ⟨C₁, hC₁, H⟩ := exists_truncation hC hc hg hKb hC₀
-  refine ⟨C₁, hC₁, ?_⟩
-  intro V _ _ I _ q S k Ω hΩ hk hsum hsupp htail hBall L μ hμ hMult hn hcard hr ε
-  obtain ⟨-, -, e, Ω₀, hΩ₀, heig, he0, he, hpsd, hphase, htrace⟩ :=
-    H (X := fun v ↦ Fin (q v)) S.graph S.anchor k Ω hΩ hk hsum htail hBall (S.truncationSet L) μ hμ
-      hMult S.n (by exact_mod_cast hn) hcard
-  rw [← hr] at heig hpsd
-  have hk' := fun i ↦ (⟨(hk i).1, (hk i).2.1⟩ : 0 ≤ k i ∧ k i ≤ 1)
-  have h0 : ‖Ω₀‖ = 1 ∧ IsGapped (∑ i, truncatedEnergyTerm S k L i) e (g / 2) ∧
-      groundSpace (∑ i, truncatedEnergyTerm S k L i) e = Submodule.span ℂ {Ω₀} := by
-    refine ((isGapped_and_groundSpace_eq_span_iff (half_pos hg) Ω₀).mp ⟨hΩ₀, ?_, hpsd⟩).2
-    rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul]
-    exact heig
-  exact ⟨e, Ω₀, h0, he0, he, hphase, htrace,
-    fun B _ hu ↦ log_surprisalMoment_regionState_le hk' hsupp L hg h0.1 h0.2.1 h0.2.2 B hu,
-    fun B w ↦ surprisalTail_regionState_le hk' hsupp L hg h0.1 h0.2.1 h0.2.2 B w⟩
+  refine ⟨truncationConstant C c g Kb C₀, truncationConstant_pos hC hc hg hKb hC₀, ?_⟩
+  intro V _ _ I _ q S k Ω hΩ hk hsum hsupp htail hBall L μ hμ hMult hn hcard hr
+  exact moment_tail_bounds_explicit hC hc hg hKb hC₀ S k Ω hΩ hk hsum hsupp htail hBall L μ hμ hMult
+    S.n (by exact_mod_cast hn) hcard hr
 
 end SiteDimensions
 

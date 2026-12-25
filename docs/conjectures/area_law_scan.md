@@ -101,5 +101,12 @@ unchanged statements may need repairs. The present theorems for one `q` stay as 
 `LocalConstraintProducts`, `Omission`, `SpatialGrowth`, `SpatialOmission`, `Thinning`; `Sites`: `SiteOscillation`,
 `SpectatorSiteExpectation`.
 
+**The order of the constants.** The pilot of `area_law_site_dimensions.md` found that this is the main work, more
+than the dependent types. TNLean fixes `q` first and then a scale `N` that depends on it, while here `λ₀` and `μ₀`
+grow with the scale `n`. The thresholds are named definitions with explicit arguments, so the question is
+whether they stay below `n` when `log q` and `μ` are bounded by a power of `log n`. For the bootstrap this is
+proved, for the definitions of TNLean as they are (`LGT.BootstrapScales.exists_bootstrapThreshold_le`). For the
+collar bound and for the amplification it is open in Lean.
+
 The derivations of (R) and (Col) from (Scan\*) also have one `Fin q` in TNLean, in some 12 files. They are arguments about a
 state and can be proved in LGTLean.
