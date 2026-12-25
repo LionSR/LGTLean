@@ -467,6 +467,7 @@ import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.Z2Staircase.Defs
 import LGTLean.Net.Adjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
@@ -542,6 +543,7 @@ import LGTLean.Net.Leakage.LightConeTruncation
 import LGTLean.Net.Leakage.LightConeUnbounded
 import LGTLean.Net.Leakage.LocalObservable
 import LGTLean.Net.Leakage.Monomial
+import LGTLean.Net.Leakage.OddObservable
 import LGTLean.Net.Leakage.Resonance
 import LGTLean.Net.Leakage.ResonanceOrder
 import LGTLean.Net.Leakage.RotatedLocalObservable
