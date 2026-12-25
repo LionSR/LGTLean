@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Models.YangMills.MatterSites
+import LGTLean.Net.EntropyZeroRows
 import LGTLean.Realization.HardCoreMultiplet
 
 /-!
@@ -30,8 +31,8 @@ is one of strong coupling **and** heavy matter. It is sufficient and not sharp.
 factor `m` of a link and the factor `κ` of a vertex are idle. They have an energy of their own, `Δ₀`
 or `a₀ ev(k)`, that vanishes on one state only. The ground state vanishes on the configurations with
 an idle factor in another state, which is part of the theorem. So it is a state of the links and the
-matter times a product state of the idle factors, which does not change the entropies; this last
-remark is not stated in Lean.
+matter times a product state of the idle factors, and its entropies are those without the idle
+factors (`LGT.YangMills.MatterSites.configEntropy_eq_active`).
 
 *The lattice.* `Link L` are the links that begin at the vertices of an `L × L` square, as in
 `LGTLean/States/PEPS/StrongCouplingPEPS.lean`, with their ends among `(L + 1) × (L + 1)` vertices.
@@ -664,6 +665,83 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_groundState_matter [Finite m]
   · refine H (preconnected_rectangularDomain (L + 1)) (h.isPlanarHamiltonian hev hb.ev_vacuum hC₁
       ha₀ ha₁ hB hΔ₀.le hM₁ hf hZ') (fun p ↦ ?_) hΩ A
     exact ((hterm p).hasSiteProducts _).mono subset_rfl (h.norm_le p) le_rfl
+
+/-! ### The entropy without the idle factors -/
+
+/-- The states of a site without the idle factor: those of the gauge field on a link and those of
+the matter at a vertex. -/
+def ActiveState.{uκ, um} (κ : Type uκ) (m : Type um) {L : ℕ} :
+    Link L ⊕ Vertex L → Type (max uκ um) :=
+  Sum.elim (fun _ ↦ ULift.{um} κ) fun _ ↦ ULift.{uκ} m
+
+/-- A state of a site, with the idle factor in its idle state. -/
+def withIdle (o : κ) (μ₀ : m) : ∀ s : Link L ⊕ Vertex L, ActiveState κ m s → κ × m
+  | .inl _, k => (ULift.down k, μ₀)
+  | .inr _, μ => (o, ULift.down μ)
+
+theorem withIdle_injective (o : κ) (μ₀ : m) (s : Link L ⊕ Vertex L) :
+    Function.Injective (withIdle (κ := κ) (m := m) o μ₀ s) := by
+  rcases s with e | v
+  · exact fun x y hxy ↦ ULift.down_injective (Prod.ext_iff.1 hxy).1
+  · exact fun x y hxy ↦ ULift.down_injective (Prod.ext_iff.1 hxy).2
+
+theorem mem_range_withIdle {o : κ} {μ₀ : m} {s : Link L ⊕ Vertex L}
+    {k : Link L ⊕ Vertex L → κ × m} (hk : idleValue o μ₀ s k = 1) :
+    k s ∈ Set.range (withIdle (κ := κ) (m := m) o μ₀ s) := by
+  rcases s with e | v
+  · refine ⟨⟨(k (.inl e)).1⟩, Prod.ext rfl ?_⟩
+    by_contra hne
+    simp only [idleValue, Sum.elim_inl] at hk
+    split_ifs at hk with h1
+    · exact hne h1.symm
+    · norm_num at hk
+  · refine ⟨⟨(k (.inr v)).2⟩, Prod.ext ?_ rfl⟩
+    by_contra hne
+    simp only [idleValue, Sum.elim_inr] at hk
+    split_ifs at hk with h1
+    · exact hne h1.symm
+    · norm_num at hk
+
+/-- A part of a configuration on which `Ω` does not vanish has its idle factors in the idle
+states. -/
+theorem mem_range_withIdle_pi {o : κ} {μ₀ : m} {Ω : (Link L ⊕ Vertex L → κ × m) → ℂ}
+    (h : ∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) {P : Link L ⊕ Vertex L → Prop}
+    {k : Link L ⊕ Vertex L → κ × m} (hk : Ω k ≠ 0) {x : {s // P s} → κ × m}
+    (hx : ∀ s : {s // P s}, k s.val = x s) :
+    x ∈ Set.range fun (a : ∀ s : {s // P s}, ActiveState κ m s.val) s ↦
+      withIdle o μ₀ s.val (a s) := by
+  have h1 (s : {s // P s}) : ∃ a, withIdle o μ₀ s.val a = x s := by
+    rw [← hx s]
+    exact mem_range_withIdle (not_not.1 fun h2 ↦ hk (h k s.val h2))
+  choose a ha using h1
+  exact ⟨a, funext ha⟩
+
+/-- **The idle factors do not change the entropy.** If `Ω` vanishes unless all idle factors are in
+their idle states, its entropy on a set `S` of sites is that of the vector with the coefficients
+`Ω(k, μ)`, `k` the states of the gauge field on the links and `μ` those of the matter at the
+vertices, without idle factors. -/
+theorem configEntropy_eq_active {o : κ} {μ₀ : m} {Ω : (Link L ⊕ Vertex L → κ × m) → ℂ}
+    (h : ∀ k s, idleValue o μ₀ s k ≠ 1 → Ω k = 0) (S : Finset (Link L ⊕ Vertex L)) :
+    configEntropy Ω S = SiteEntropy.entanglementEntropy
+      fun (x : ∀ s : {s // s ∈ S}, ActiveState κ m s.val)
+        (y : ∀ s : {s // s ∉ S}, ActiveState κ m s.val) ↦
+          splitMatrix Ω S (fun s ↦ withIdle o μ₀ s.val (x s))
+            fun s ↦ withIdle o μ₀ s.val (y s) := by
+  let i : (∀ s : {s // s ∈ S}, ActiveState κ m s.val) → {s // s ∈ S} → κ × m :=
+    fun x s ↦ withIdle o μ₀ s.val (x s)
+  let j : (∀ s : {s // s ∉ S}, ActiveState κ m s.val) → {s // s ∉ S} → κ × m :=
+    fun y s ↦ withIdle o μ₀ s.val (y s)
+  have hi : Function.Injective i := fun x y hxy ↦
+    funext fun s ↦ withIdle_injective o μ₀ s.val (congrFun hxy s)
+  have hj : Function.Injective j := fun x y hxy ↦
+    funext fun s ↦ withIdle_injective o μ₀ s.val (congrFun hxy s)
+  have h1 : ∀ x, x ∉ Set.range i → ∀ y, splitMatrix Ω S x y = 0 := fun x hx y ↦ by
+    by_contra hne
+    exact hx (mem_range_withIdle_pi h hne fun s ↦ dite_eq_left s.property)
+  have h2 : ∀ y, y ∉ Set.range j → ∀ x, splitMatrix Ω S x y = 0 := fun y hy x ↦ by
+    by_contra hne
+    exact hy (mem_range_withIdle_pi h hne fun s ↦ dite_eq_right s.property)
+  exact (SiteEntropy.entanglementEntropy_comp (splitMatrix Ω S) hi hj h1 h2).symm
 
 /-- **Hard-core bosons in the representation of the gauge group**, with a mass `M ≥ Δ₀` of a boson,
 satisfy the conditions on the matter: the hypotheses of
