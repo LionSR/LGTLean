@@ -149,6 +149,12 @@ dimensions, and its energy has labels of its own. This allows a formulation in w
 form, `actualRounds_transport_sites`, and the two remarks on the far terms. This was the place where the general
 statement needed a new hypothesis.
 
+*Proved in Lean as well*, the first four files of part b: the selection of a charge with its entropy defect and its
+energy (`exists_charge_selection_sites` in `SiteDimensions/ChargeSelection.lean`, in place of `ActualRoundEntropy`,
+`ActualChargeEntropySum` and `ActualSelectedChargeEnergy`) and the error of the energy at a charge
+(`actualCharge_energyError_le_sites` in `SiteDimensions/EnergyBalance.lean`). The steps after the scan, from its three
+comparisons to entropies of regions, are in `LGTLean/States/ScanEntropies.lean`.
+
 *Open.* The rest of the scan between this theorem and (Scan\*). It uses 16 more files of TNLean with one `Fin q`, about
 6000 lines with comments, and one general lemma in place of `GlobalSchmidtBell`. The general versions are to be
 new files in `LGTLean/States/PEPS/SiteDimensions/`. They mention no gauge theory and belong in TNLean, in place of the
