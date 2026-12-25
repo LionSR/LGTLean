@@ -1571,6 +1571,7 @@ import LGTLean.States.ScanReplicas
 import LGTLean.States.ScanScales
 import LGTLean.States.ScanSharp
 import LGTLean.States.ScanStatement
+import LGTLean.States.ScanTheorem
 import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
