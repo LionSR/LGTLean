@@ -1,6 +1,7 @@
 # Gap, entanglement and confinement in the plane
 
 **Status, 2026-12-25.** A paper note, unrefereed; nothing here is in Lean unless a declaration is named.
+In Lean: the lemma of section 2, `LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, for a compact matrix group and any finite lattice, without a cutoff.
 The setting is the pure Kogut–Susskind theory of a compact matrix group `G` with a nontrivial centre on a
 planar lattice, without a cutoff. `Ω` is the normalized gauge-invariant ground state. The question: does a gap
 together with the absence of a topological term in the entropy imply confinement?
@@ -37,7 +38,7 @@ links, so for any division of these links into three sets
 Let `A`, `B`, `C` divide an annulus that contains the links of the dual curve; `B` has two components and separates
 `A` from `C`.
 
-**Lemma.** Let `δ_AB` and `δ_BC` be the trace norms of the differences of the states of `ψ` and `Ω` on `AB`
+**Lemma** (in Lean, `LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, with the differences of the expectation values of all operators of norm at most one as `δ_AB` and `δ_BC`). Let `δ_AB` and `δ_BC` be the trace norms of the differences of the states of `ψ` and `Ω` on `AB`
 and on `BC`. Then for every operator `O` on `B` with `‖O‖ ≤ 1`
 
 `|1 - ω| · |⟨Ω, O T_A Ω⟩| ≤ δ_AB + δ_BC`.
@@ -169,7 +170,7 @@ that derives confinement of a Hamiltonian lattice gauge theory from a gap and th
 
 | | Status | Worth Lean? |
 |---|---|---|
-| Lemma of section 2 | paper proof, complete | yes, short, for every compact group and lattice |
+| Lemma of section 2 | in Lean | done |
 | `I(A:C\|B) ≥ log N` | paper proof for exact equality and finite dimension; the version with errors needs a continuity estimate with explicit constants | yes for a finite group, exact version first; for a compact group the entropies are an obstacle |
 | Conditional statement of section 4 | paper proof from a hypothesis that is not verified for any gauge theory here | not now |
 | Additive stability at strong coupling; for the solvable `ℤ₂` model | open | first on paper |

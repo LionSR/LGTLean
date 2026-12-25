@@ -2894,6 +2894,9 @@ Stage 16, started:
   area law at strong coupling, and the two in one theorem with the gaps on the gauge-invariant states
   (`Examples/Z2Square/WilsonLoops.lean`, `Reduction/ProductVacuum/FlipModel.lean`, the last to be moved to QICLean; note
   `docs/conjectures/z2_perimeter_law.md`)
+- [x] a static charge that is invisible on the two halves of an annulus forces the expectation value of every
+  dressed open 't Hooft line to vanish, for a compact matrix group without a cutoff
+  (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`, `docs/conjectures/gap_and_confinement.md`)
 - [ ] the same for `ℤ_N`, on the torus and in infinite volume
 - [ ] excited states of the gauge-invariant sector of the infinite lattice, with an upper bound of the least excitation energy
 - [x] for `U(1)`, the unitary equivalence of the flux basis with the functions of the gauge field
