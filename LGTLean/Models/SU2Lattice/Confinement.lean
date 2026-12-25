@@ -40,7 +40,10 @@ changes by at most one along a link. On the open hypercubic lattice `(Fin L)^d` 
 for all `L`, all dimensions `d` and any distance: **a linear potential, with a string tension not
 less than `3 g²/8 - 512 e (d - 1) |β|`**. Neither the size of the lattice nor a bound on the spins
 enters, and the statements hold equally for the theory truncated to `2 j_e ≤ M`, `M ≤ ∞`, with the
-ground state energy of the truncated theory.
+ground state energy of the truncated theory. The least energy `E₀` over all static charges is that
+of the vacuum: it is attained, or approached for `M = ∞`, by gauge-invariant states without charges
+(`LGTLean/Models/SU2Lattice/StrongCouplingGap.lean`), so that `E - E₀` is the energy of the two
+charges.
 
 *The proof.* The magnetic terms have columns with sums of absolute values at most `2 √8^k β₀` in the
 orthonormal basis `|j, m, m'⟩`, since a matrix element of a link variable sends a basis vector to a
@@ -57,11 +60,9 @@ find the energy `(3 g²/8) |x - y|` to leading order in strong coupling. The the
 stated in these papers. The constants are not optimal.
 
 **Not claimed.** The bounds are lower bounds; no upper bound on the potential is proved here except
-for `β = 0` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`). The comparison is with the least
-energy over all static charges, which is that of the sector where the charge of the centre vanishes
-(`groundEnergy_centreSector_zero`); that it is attained by a gauge-invariant state without charges
-is not proved. Static charges of integer spin are not confined by these arguments, since their
-charge of the centre is zero. Nothing is claimed for weak coupling or for the continuum limit.
+for `β = 0` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`). Nothing is said about static charges
+of integer spin, whose charge of the centre is zero, about weak coupling, or about the continuum
+limit.
 
 ## Main definitions
 
@@ -145,11 +146,11 @@ theorem two_mul_sqrt_two : (Fintype.card (Fin 2) : ℝ) * √2 = √8 := by
     Real.sqrt_sq (by positivity)]
   norm_num
 
-omit [LinearOrder V] in
+omit [LinearOrder V] [Fintype V] in
 /-- **`SU(2)` lattice gauge theory at strong coupling is weakly coupled**, uniformly in the size of
 the lattice and without truncation. -/
-theorem isWeaklyCoupled (hg : 0 < g2) {n k : ℕ} (hk : 0 < k) (hp : ∀ p, 0 < (plaq p).2.length)
-    (hpk : ∀ p, (plaq p).2.length ≤ k)
+theorem isWeaklyCoupled [Finite V] (hg : 0 < g2) {n k : ℕ} (hk : 0 < k)
+    (hp : ∀ p, 0 < (plaq p).2.length) (hpk : ∀ p, (plaq p).2.length ≤ k)
     (hn : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ n) {β₀ : ℝ} (hβ₀ : 0 ≤ β₀)
     (hβ : ∀ p, ‖β p‖ ≤ β₀) (hsmall : 32 * (k + 2) * Real.exp 1 * n * √8 ^ k * β₀ < 3 * g2) :
     IsWeaklyCoupled (orthoBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).magneticOp plaq β)
@@ -446,6 +447,10 @@ end Fermions
 
 section Hypercubic
 
+theorem sqrt_eight_pow_four : √8 ^ 4 = (64 : ℝ) := by
+  rw [show 4 = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]
+  norm_num
+
 variable {d L : ℕ} [LinearOrder (Fin d → Fin L)] {μ : ℝ} {β : ℂ} {q : (Fin d → Fin L) → ZMod 2}
   {M : ℕ∞} {x y : Fin d → Fin L}
 
@@ -464,17 +469,14 @@ theorem add_mul_l1Dist_le_energy (hg : 0 < g2)
           (basisInner (orthoBasis _ _) u u).re ≤
       (basisInner (orthoBasis _ _) u (hermitianHamiltonian D hD (hypercubicOpen L d)
         hypercubicOpenSquare (fun _ ↦ β) g2 (fun _ ↦ μ) (fun _ ↦ 0) u)).re := by
-  have h8 : √8 ^ 4 = (64 : ℝ) := by
-    rw [show 4 = 2 * 2 from rfl, pow_mul, Real.sq_sqrt (by norm_num)]
-    norm_num
   have h := add_mul_sub_le_energy (D := D) (hD := hD) (Λ := hypercubicOpen L d)
     (plaq := hypercubicOpenSquare) (β := fun _ ↦ β) (m := fun _ ↦ μ) hg (k := 4) (n := 2 * (d - 1))
     (by norm_num) (fun p ↦ by rw [length_hypercubicOpenSquare]; norm_num)
     (fun p ↦ (length_hypercubicOpenSquare p).le) card_filter_mem_links_hypercubicOpenSquare_le
-    (norm_nonneg β) (fun _ ↦ le_rfl) (by rw [h8]; push_cast; linarith) hx hq (l1Dist x)
-    (fun e ↦ (abs_l1Dist_sub_eq x e).le) hu
+    (norm_nonneg β) (fun _ ↦ le_rfl) (by rw [sqrt_eight_pow_four]; push_cast; linarith) hx hq
+    (l1Dist x) (fun e ↦ (abs_l1Dist_sub_eq x e).le) hu
   refine le_of_eq_of_le ?_ h
-  rw [l1Dist_self, sub_zero, h8, cubeEnergy]
+  rw [l1Dist_self, sub_zero, sqrt_eight_pow_four, cubeEnergy]
   push_cast
   ring
 

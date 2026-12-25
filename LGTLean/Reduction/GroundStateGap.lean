@@ -26,7 +26,7 @@ the functions of finite support alone.
 (`LGT.FluxTail.exists_apply_eq_groundEnergy`). If `w₁` and `w₂` are in the domain of `H`, both of
 energy less than `(E₀ + κ) ‖·‖²`, and `⟨w₁, (H - E₀ - κ) w₂⟩ = 0`, then `H - E₀ - κ` is negative
 definite on the span of their restrictions to a large finite set, against the condition on pairs
-(`LGT.FluxTail.not_lt_of_pairs`). This is applied to `ψ` and a function orthogonal to it.
+(`LGT.FluxTail.le_re_inner_of_pairs`). This is applied to `ψ` and a function orthogonal to it.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
@@ -104,13 +104,14 @@ theorem energy_add_smul (hT : IsSelfAdjoint T) {w₁ h₁ w₂ h₂ : ℓ²(X, �
   have h9 : ∀ z : ℂ, ‖z‖ ^ 2 = z.re * z.re + z.im * z.im := fun z ↦ by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
   simp only [h9, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.mul_re,
-    Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, h5, h6, h7, h8]
+    Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, h5, h6,
+    h7, h8]
   ring
 
 /-- **Two vectors of small energy.** Suppose that among the combinations of any two functions of
 finite support in `S` there is one, with coefficients not both zero, of energy at least `c ‖·‖²`.
-Let `w₁`, `w₂` be vectors in the domain of `H`, supported in `S`, with `⟨w₁, (H - c) w₂⟩ = 0`. If the
-energy of `w₁` is less than `c ‖w₁‖²`, that of `w₂` is at least `c ‖w₂‖²`. -/
+Let `w₁`, `w₂` be vectors in the domain of `H`, supported in `S`, with `⟨w₁, (H - c) w₂⟩ = 0`. If
+the energy of `w₁` is less than `c ‖w₁‖²`, that of `w₂` is at least `c ‖w₂‖²`. -/
 theorem le_re_inner_of_pairs (hT : IsSelfAdjoint T) {S : Set X} {c : ℝ}
     (hpair : ∀ y₁ ∈ trialStates S, ∀ y₂ ∈ trialStates S, ∃ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) ∧
       c * ‖a • y₁ + b • y₂‖ ^ 2 ≤ energy d T (a • y₁ + b • y₂)) {w₁ h₁ w₂ h₂ : ℓ²(X, ℂ)}

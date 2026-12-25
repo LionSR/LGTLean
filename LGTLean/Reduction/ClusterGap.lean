@@ -23,7 +23,8 @@ orthogonal to it is at least `E₁ + Δ - 2 e n v`, `E₁` its eigenvalue. Among
 states of finite support there is one orthogonal to `Ω`, for the finite set of the labels that occur
 in them; its energy is at least `E₀ + Δ - 2 e n v`, with `E₀ ≤ E₁` the least energy without
 restriction on the labels (`LGT.IsWeaklyCoupled.exists_add_mul_le`). Since the energy of the labels
-tends to infinity, this gives the ground state and its gap (`LGT.FluxTail.exists_groundState_of_pairs`).
+tends to infinity, this gives the ground state and its gap
+(`LGT.FluxTail.exists_groundState_of_pairs`).
 
 The statements mention no gauge theory; the file moves to QICLean with
 `LGTLean/Reduction/ClusterEquation.lean`.

@@ -204,6 +204,7 @@ import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.Rotation
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinTail
+import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
@@ -294,7 +295,9 @@ import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
+import LGTLean.Reduction.ClusterGap
 import LGTLean.Reduction.ClusterGroundState
+import LGTLean.Reduction.ClusterInvariance
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
@@ -390,6 +393,7 @@ import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateExistence
+import LGTLean.Reduction.GroundStateGap
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
 import LGTLean.Reduction.InfiniteVolume

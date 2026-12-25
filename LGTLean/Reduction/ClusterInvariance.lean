@@ -9,14 +9,16 @@ import LGTLean.Reduction.UniformSystem
 /-!
 # Symmetries of the ground state of a weakly coupled system
 
-Let `H = d + Σ_i A_i` be weakly coupled in the sense of `LGT.IsWeaklyCoupled`. On the states with one
-value `y₀` of the further label and the labels of the sites in a finite set `F`, the compression of
-`H` has an eigenvector `Ω` with the least energy and the vacuum component one, and it is the only
+Let `H = d + Σ_i A_i` be weakly coupled in the sense of `LGT.IsWeaklyCoupled`. On the states with
+one value `y₀` of the further label and the labels of the sites in a finite set `F`, the compression
+of `H` has an eigenvector `Ω` with the least energy and the vacuum component one, and it is the only
 eigenvector with these two properties. An operator that commutes with `H`, that does not mix these
 states with others, and that preserves the vacuum component, therefore fixes `Ω`
 (`LGT.IsWeaklyCoupled.exists_invariant_groundState`). In a lattice gauge theory these are the gauge
 transformations, if `F` is a union of irreducible representations: the ground state of the
-truncated theory is gauge invariant. No unitarity is needed.
+truncated theory is gauge invariant. No unitarity is needed. The ground state among the
+square-summable functions is not orthogonal to `Ω` for large `F`, and is fixed by the same
+symmetries if they are unitary (`LGT.extend_eq_of_commute`).
 
 If the terms `A_i` do not see the further label `y`, the least energy over all states is that of the
 states with a label `y₀` for which the energy `w(y₀)` of the label is least
@@ -31,6 +33,7 @@ The statements mention no gauge theory; the file moves to QICLean with
 
 ## Main results
 
+* `LGT.extend_eq_of_commute` — symmetries of a unique eigenvector.
 * `LGT.IsWeaklyCoupled.exists_invariant_groundState` — **the ground state is fixed by the
   symmetries that preserve the vacuum component**.
 * `LGT.IsWeaklyCoupled.groundEnergyOn_fiber_eq` — the least energy over all values of the further
@@ -64,6 +67,57 @@ theorem repr_apply_eq_zero {b : Module.Basis X ℂ M} {U : Module.End ℂ M} {T 
   by_cases h : b.repr (U (b x')) x = 0
   · rw [h, mul_zero]
   · rw [hy x' (hU x x' h hx), zero_mul]
+
+/-! ### Symmetries of square-summable eigenvectors -/
+
+section Extend
+
+open scoped lp InnerProductSpace
+
+/-- **A unique eigenvector is fixed by a symmetry that fixes a vector not orthogonal to it.** Let
+`U` be a unitary operator on the vectors of finite support, with the inverse `U'`, that commutes
+with `H` and does not mix the basis vectors of `S` with others. Let `ψ`, supported in `S`, be a
+square-summable solution of `H ψ = E₀ ψ`, of which every solution supported in `S` is a multiple.
+If `U Ω = Ω` for a vector `Ω` of finite support with `⟨ψ, Ω⟩ ≠ 0`, the extension of `U` fixes
+`ψ`. -/
+theorem extend_eq_of_commute {b : Module.Basis X ℂ M} {U U' H : Module.End ℂ M}
+    (hU : IsAdjoint b U U') (h1 : U' * U = 1) (hcomm : Commute U' H) {S : Set X}
+    (hS : ∀ x x', b.repr (U' (b x)) x' ≠ 0 → x' ∈ S → x ∈ S) {E₀ : ℝ} {ψ : ℓ²(X, ℂ)}
+    (hψS : ∀ x ∉ S, ψ x = 0) (hψ : ∀ x, actL2 b H ψ x = E₀ * ψ x)
+    (huniq : ∀ u : ℓ²(X, ℂ), (∀ x ∉ S, u x = 0) → (∀ x, actL2 b H u x = E₀ * u x) →
+      u = ⟪ψ, u⟫_ℂ • ψ) {Ω : M} (hΩ : U Ω = Ω) (h0 : ⟪ψ, toL2 b Ω⟫_ℂ ≠ 0) :
+    extend b U ψ = ψ := by
+  have hB : IsBoundedBy b U 1 := isBoundedBy_one_of_sum (ι := Unit) (A := fun _ ↦ U)
+    (A' := fun _ ↦ U') (fun _ ↦ hU) (by simpa using h1) ()
+  have hB' := hB.adjoint zero_le_one hU
+  have key : ∀ y, ⟪toL2 b y, extend b U ψ⟫_ℂ = ⟪toL2 b (U' y), ψ⟫_ℂ := fun y ↦ by
+    rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_extend zero_le_one hB hU,
+      extend_toL2 hB']
+  have hH : ∀ y, ⟪toL2 b (H y), ψ⟫_ℂ = E₀ * ⟪toL2 b y, ψ⟫_ℂ := fun y ↦ by
+    have h2 : (innerSL ℂ ψ).toLinearMap ∘ₗ toL2 b ∘ₗ H =
+        (E₀ : ℂ) • ((innerSL ℂ ψ).toLinearMap ∘ₗ toL2 b) := b.ext fun x ↦ by
+      change ⟪ψ, toL2 b (H (b x))⟫_ℂ = E₀ * ⟪ψ, toL2 b (b x)⟫_ℂ
+      rw [← inner_conj_symm, show ⟪toL2 b (H (b x)), ψ⟫_ℂ = E₀ * ψ x from hψ x,
+        ← inner_conj_symm ψ, inner_toL2_basis, map_mul, Complex.conj_ofReal]
+    have h3 : ⟪ψ, toL2 b (H y)⟫_ℂ = E₀ * ⟪ψ, toL2 b y⟫_ℂ := LinearMap.congr_fun h2 y
+    rw [← inner_conj_symm, h3, map_mul, Complex.conj_ofReal, inner_conj_symm]
+  have h2 := huniq (extend b U ψ) (fun x hx ↦ ?_) fun x ↦ ?_
+  · set c := ⟪ψ, extend b U ψ⟫_ℂ with hc
+    have h3 : c * ⟪toL2 b Ω, ψ⟫_ℂ = ⟪toL2 b Ω, ψ⟫_ℂ := by
+      rw [← inner_smul_right, ← h2, key]
+      congr 2
+      conv_lhs => rw [← hΩ, ← Module.End.mul_apply, h1, Module.End.one_apply]
+    have h4 : ⟪toL2 b Ω, ψ⟫_ℂ ≠ 0 := fun h4 ↦ h0 (by rw [← inner_conj_symm, h4, map_zero])
+    rw [h2, mul_eq_right₀ h4 |>.1 h3, one_smul]
+  · rw [← inner_toL2_basis b x, key, lp.inner_eq_tsum]
+    refine (tsum_congr fun x' ↦ ?_).trans tsum_zero
+    by_cases h3 : b.repr (U' (b x)) x' = 0
+    · rw [toL2_apply, h3, inner_zero_left]
+    · rw [hψS x' fun h4 ↦ hx (hS x x' h3 h4), inner_zero_right]
+  · rw [actL2, key, ← inner_toL2_basis b x, key,
+      show U' (H (b x)) = H (U' (b x)) from LinearMap.congr_fun hcomm.eq (b x), hH]
+
+end Extend
 
 /-! ### The spectator label -/
 
