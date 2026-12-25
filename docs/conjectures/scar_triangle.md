@@ -3,7 +3,7 @@
 Model: spin-1/2 `U(1)` quantum link model on an `Lx × Ly` torus, both even. `h = Lx Ly / 4`.
 Lean files: `LGTLean/Models/QuantumLink/`, with the parts that mention no gauge theory in
 `LGTLean/Net/SpinFlipSum.lean`, `DeterminantState.lean`, `CellDegree.lean`,
-`TorusCellDegree.lean`. All names below are in the namespace `LGT.QuantumLink`. The theorems are
+`TorusCellDegree.lean`, `DegreePart.lean`, `ColumnChain.lean`, `ColumnChainDegree.lean`. All names below are in the namespace `LGT.QuantumLink`. The theorems are
 stated on the states of the link model.
 
 ## Summary
@@ -13,7 +13,8 @@ stated on the states of the link model.
 | Reduction to a spin model | Lean, all even tori |
 | 1. `C = (-1)^h` on all scars with `O_kin = 0` | Lean, all even tori |
 | 2. Triangle relation, for scars with `h, h ± 1` clockwise plaquettes | Lean, all even tori |
-| 2a. All scars have `h, h ± 1` clockwise plaquettes | Lean for `Lx, Ly ≥ 6`; proof on paper below for `Lx = 4` or `Ly = 4` |
+| 2a. All scars have `h, h ± 1` clockwise plaquettes | Lean, all even tori with `Lx, Ly ≥ 4` |
+| 2 and 2a: triangle relation for all scars with `O_kin = ±2` | Lean, all even tori with `Lx, Ly ≥ 4` |
 | 2b. The three spaces of the relation are nonzero | Lean, `Lx, Ly ≥ 4` |
 | 3. At least `2^{Lx/2}` anomalous zero modes | Lean, `Ly ≥ 4` |
 | Uniqueness of the triplet beyond `4 × 4` | open; numerical on `6 × 4`, `8 × 4`, `6 × 6` |
@@ -54,8 +55,9 @@ Proved: `chargeConj_eq_of_mem_sublatticeScars`. For `O_kin = ±2` the value is t
   clockwise plaquettes. All even tori. The source describes the scars with `O_kin = ±2` in this way
   (lines 721–723), from the lattices it computes.
 * `nearEqualScars_ne_bot`, `unequalScars_ne_bot`: none of these spaces is zero for `Lx, Ly ≥ 4`.
-* `nearEqualScars_eq_sublatticeScars`, `sublatticeTriangleEquiv`: for `Lx, Ly ≥ 6` every scar has
-  `h` or `h ± 1` clockwise plaquettes, so the relation holds for all scars with `O_kin = ±2`.
+* `nearEqualScars_eq_sublatticeScars`, `sublatticeTriangleEquiv`: for `Lx, Ly ≥ 4` every scar has
+  `h` or `h ± 1` clockwise plaquettes, so the relation holds for all scars with `O_kin = ±2`. This is
+  the conjecture, for the even dimensions on which the two sublattices exist.
 
 **The triplet in closed form** (`tripletState`). The inactive plaquettes in even and in odd rows are
 the vertices and the faces of an `Lx/2 × Ly/2` square lattice `H` with the active plaquettes as
@@ -71,8 +73,10 @@ vertex agree. For such a polynomial, `X_a - X_b` is a factor, or `X_b` can be re
 Eliminating the vertices of a row in this way costs one degree for each; the `3 × 3` torus that
 remains is settled by a certificate with 166 nodes, checked by the kernel.
 
-**The bound for `Ly = 4`, on paper, not in Lean.** (`Lx = 4` is the same with the directions
-exchanged.) Put `N = Lx`, so `h = N`. The column `x ∈ ℤ_N` has two active plaquettes with variables
+**The bound for `Ly = 4`** (`ManyBody.ColumnChain.sub_one_le_weight`,
+`ManyBody.ColumnChain.le_card_of_cellSum_eq_zero`). (`Lx = 4` is the same with the directions
+exchanged.) The Lean proof follows these steps, with multilinear forms of the states of the columns
+in place of the polynomials. Put `N = Lx`, so `h = N`. The column `x ∈ ℤ_N` has two active plaquettes with variables
 `u_x, v_x`. The conditions are: the polynomial `p`, linear in every variable and homogeneous of
 degree `d`, vanishes for `u_x = v_x = u_{x-1} = u_{x+1}` and for `u_x = v_x = v_{x-1} = v_{x+1}`.
 Claim: `d ≥ N - 1` if `p ≠ 0`; the reversal of the spins then gives `d ≤ N + 1`.
@@ -124,5 +128,4 @@ does not hold in that generality. The argument there treats one plaquette at a t
 
 ## Open
 
-* The bound for `Lx = 4` or `Ly = 4` in Lean.
 * Uniqueness of the triplet for lattices other than `4 × 4`, where there are three.

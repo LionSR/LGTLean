@@ -575,7 +575,6 @@ Notes:
   `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
   `t² log r / r`, are false for every odd `r` at short times. The bounds with
   two terms hold.
-- `ssbs23_triangle_relation_scope.tex` (scope restriction, open): the triangle relation of
-  arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all even dimensions for the
-  sublattice scars with the numbers of clockwise plaquettes that the source reports, and for
-  all sublattice scars for `Lx, Ly ≥ 6`. The case `Lx = 4` or `Ly = 4` is proved on paper only.
+- `ssbs23_triangle_relation_scope.tex` (scope restriction, resolved): the triangle relation of
+  arXiv:2311.06773 (`eq:trianglerelation`) is formalized for all sublattice scars on tori with even
+  dimensions `Lx, Ly ≥ 4`. Earlier it was restricted to `Lx, Ly ≥ 6`.

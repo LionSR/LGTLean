@@ -12,7 +12,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source}
 
@@ -26,19 +26,22 @@ clockwise active plaquettes, $h=L_xL_y/4$, and conjectures the relation
 
 \section{Formal statement}
 
-For all even dimensions, \texttt{LGT.QuantumLink.triangleEquiv} proves the
-relation, as a linear isomorphism, for the scars with the stated numbers of
-clockwise plaquettes. That every scar has these numbers is proved for
-$L_x,L_y\ge6$ (\texttt{LGT.QuantumLink.nearEqualScars\_eq\_sublatticeScars}),
-which gives the relation for all scars
-(\texttt{LGT.QuantumLink.sublatticeTriangleEquiv}).
+For all even dimensions $L_x,L_y\ge4$ every sublattice scar has $h$ or $h\pm1$
+clockwise plaquettes
+(\texttt{LGT.QuantumLink.nearEqualScars\_eq\_sublatticeScars}), and
+\texttt{LGT.QuantumLink.sublatticeTriangleEquiv} is the relation, as a linear
+isomorphism from all scars with $\mathcal O_{\rm kin}=\pm2$. The dimensions are
+even because the two sublattices of plaquettes exist only then.
 
-\section{What is missing}
+\section{History}
 
-For $L_x=4$ or $L_y=4$ the number of clockwise plaquettes is bounded by a
-different argument, written out in
-\texttt{docs/conjectures/scar\_triangle.md} and not formalized. The degree
-bound used for $L_x,L_y\ge6$ takes only the inactive plaquettes in the even
-rows into account, and fails numerically on the $6\times4$ lattice.
+The bound on the number of clockwise plaquettes was first proved for
+$L_x,L_y\ge6$ only. That proof uses the inactive plaquettes in the even rows,
+which are not enough on the $6\times4$ lattice, where the corresponding
+statement fails numerically. For $L_x=4$ or $L_y=4$ the bound follows from a
+different argument, which uses all inactive plaquettes: the lattice is a ring
+of columns with two active plaquettes each
+(\texttt{ManyBody.ColumnChain.sub\_one\_le\_weight},
+\texttt{ManyBody.ColumnChain.le\_card\_of\_cellSum\_eq\_zero}).
 
 \end{document}

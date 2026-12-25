@@ -11,6 +11,29 @@ import Mathlib.Tactic.FieldSimp
 
 /-!
 # A ring of columns with two spins each
+
+Let `N ≥ 4` columns of two spins `u_x, v_x` form a ring, and let a multilinear form of the states of
+the columns vanish whenever `u_x, v_x` and the spins of one row in the columns `x - 1`, `x + 1` have
+the same direction (`ManyBody.ColumnChain.Condition`). If the form is not zero and is homogeneous,
+that is, nonzero only on basis states with `d` spins up, then `d ≥ N - 1`
+(`ManyBody.ColumnChain.sub_one_le_weight`).
+
+The states of a column are split into the singlet and the triplet. Among the patterns of singlets on
+which the form does not vanish, one with the smallest number of singlets, and these as close as
+possible to a fixed one, is considered. A singlet has one spin up. The triplets between two singlets
+form chains which decompose from one end into pairs with total weight two
+(`ManyBody.ColumnChain.Ends.step`, `ManyBody.ColumnChain.sum_weight_eq`). For the last interval
+either no two neighbouring triplets can have the same direction, and the form, as a polynomial in
+the directions, has many linear factors (`ManyBody.ColumnChain.card_le_weight`), or two of them can,
+and the chains end at this pair (`ManyBody.ColumnChain.ends_of_pair`).
+
+The argument is written out in `docs/conjectures/scar_triangle.md`. The consequence for functions of
+spin configurations is in `LGTLean/Net/ColumnChainDegree.lean`. The file mentions no gauge theory and
+is to be moved to QICLean.
+
+## Main results
+
+* `ManyBody.ColumnChain.sub_one_le_weight`.
 -/
 
 open Finset
