@@ -1,6 +1,6 @@
 # PEPS of polynomial bond dimension for a gauge theory without a cutoff: a plan
 
-**Status: a plan of 2026-12-25. The target is not proved.** Declarations that are named exist. Everything marked *to do* or
+**Status: a plan of 2026-12-25. The target is not proved.** Step II is. Declarations that are named exist. Everything marked *to do* or
 *paper argument* has no proof in Lean. No literature search was made, so nothing is said about novelty.
 
 ## Target
@@ -86,12 +86,12 @@ Hamiltonian occurs nowhere.** The localization is that of `LGT.ProductTerms.norm
 velocity does not see the `K_x`; there `S` lies in a ball. For a region one takes the sum over `a ∈ S` of its weights in
 `ManyBody.norm_lie_flow_onSite_le`, whose hypothesis is linear in the weight. So `C_p` and `D` do not depend on the cutoff. *Paper argument; to do.*
 
-**II. The patches.** Of the Hamiltonian only the marginal closeness of the optimal filters is used. Its proof bounds the energy of the
-filtered state by the sum over the crossing terms of `a² d² J`, `d` the dimension of the inner part of the term. On-site terms never cross.
-For a term that is a sum of `N²` products across the cut, `d² J` can be replaced by `N² J`. **For the maximizer of the area-law proof this is
-proved**: `LGT.ProductTerms.re_inner_sub_le_of_max`, with `HasProductTerms`. The patches use the minimum of a regularized objective instead,
-for which TNLean supplies the same data (commutation with the regional state and the clipping, `exists_clipped_filter_of_isMinOn_…`).
-*To do: the same proof with these data.* The hypothesis `HasProductTerms` holds for the plaquettes and the penalties on every cutoff.
+**II. The patches. Proved**, given the gap and the area law for squares: `LGT.ProductTerms.adaptivePatchSupply`
+(`States/PEPS/PatchSupply.lean`). The exponent `patchExponent R N J Δ B₀ p C_A` contains neither the number `q` of states of a site nor
+the on-site terms; `q` is in the prefactor `max (q^81) (1 + B₀/2)` only. Of the Hamiltonian only the energy of the optimal filters is used. On-site
+terms never cross a square, and for a term that is a sum of `N²` products across the cut the factor `q^(4R(R+1)) J` of TNLean becomes
+`N² J` (`rangeNestedPatch_minimizer_energy_le`, `Net/ProductTerms/PatchEnergy.lean`). The hypothesis `HasProductTerms` has to be
+checked for the truncated gauge theory; the plaquettes and the penalties are sums of few products on every cutoff.
 
 **III. Assembly.** `isAngularScale_of_bounds` and `hasPEPSApproximation_of_patchSupply` for the family that consists of the vector `Φ` at
 one `L` only; the constants do not depend on this `L`. A fixed power of `|K|` is at most `C L`. *To do.*
@@ -127,7 +127,7 @@ that the private lemma of QICLean has to be stated here again for a Hamiltonian 
 
 ## Order
 
-1. II, since most of it exists, and it removes `q` from the exponent.
+1. II. Done.
 2. I2: the localization for a region, then the supported Gaussian estimate, then `SquareResetBound`.
 3. I1, 0 and 0′; then III. This gives (P) and, with V, the case of `SU(N)`.
 4. IV.
