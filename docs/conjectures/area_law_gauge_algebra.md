@@ -1,6 +1,7 @@
 # The area law for the entropy of the gauge-invariant algebra
 
-**Status, 2026-12-25: a plan with proofs on paper, by us and unrefereed. Nothing in this file is in Lean unless a declaration is named.** The
+**Status, 2026-12-25: the inequality `S_alg(B) ≤ S_link(B)` is in Lean for a general symmetry (steps 1 to 4 of the table below). That the infimum which defines `S_alg` is the
+usual entropy (step 6) is a proof on paper, by us and unrefereed; until it is in Lean the word "entropy" for it is a claim of this note. Nothing else in this file is in Lean unless a declaration is named.** The
 sources below were opened and read at the passages cited. No search for an area law for this entropy was made, so nothing is said about novelty.
 
 The area laws of `area_law_result.md` and `area_law_compact_group.md` are about `S_link(B)`, the entropy of a set `B` of links in the tensor
@@ -49,9 +50,11 @@ the entropy is the same.
 
 ## (2) One definition of the entropy
 
-Let `𝒜` be a *-algebra of bounded operators on a Hilbert space and `Ω` a unit vector. A projection `e ≠ 0` of `𝒜` is *minimal* if `0` and `e` are the only projections of `𝒜` below it.
+Let `𝒜` be a *-algebra of bounded operators on a Hilbert space and `Ω` a unit vector. A projection `e ≠ 0` of `𝒜` is *minimal* if `e 𝒜 e = ℂ e`: for every `a ∈ 𝒜` there is a number `z` with
+`e a e = z e`. (It is not enough that `𝒜` has no projection strictly between `0` and `e`. The algebra of the multiplication operators by continuous functions on `[0, 1]` has no projections but `0` and `1`, and
+with that definition its entropy would be `0`. With the definition here it has no minimal projection, and the value is `∞`. For a von Neumann algebra the two definitions agree.)
 
-**Definition.** `S(𝒜, Ω) = inf ∑_i η(‖e_i Ω‖²)`, `η(t) = -t log t`, over all countable families of mutually orthogonal minimal projections `e_i ∈ 𝒜` with `∑_i ‖e_i Ω‖² = 1`. The value is in
+**Definition.** `S(𝒜, Ω) = inf ∑_i η(‖e_i Ω‖²)`, `η(t) = -t log t`, over all families of mutually orthogonal minimal projections `e_i ∈ 𝒜` with `∑_i ‖e_i Ω‖² = 1`. The value is in
 `[0, ∞]`, and `∞` if there is no such family.
 
 So it is the least Shannon entropy of a complete measurement by minimal projections of `𝒜`. It names no sectors, no trace and no gauge group, and has no finiteness assumption.
@@ -72,12 +75,13 @@ For `𝒜 = B(H_B) ⊗ 1` this gives `S_link(B)`.
 **Theorem.** *Let `Ω` be a unit vector with `Θ_v(g) Ω = Ω` for all `v`, `g`. Then `S(𝒜_B, Ω) ≤ S_link(B)`.*
 
 *Proof.* Let `ρ` be the density operator of `Ω` on `H_B`. `Ω` is invariant under `Θ_v^B(g) ⊗ Θ_v^{B^c}(g)`, so `ρ` commutes with `Θ_v^B(g)`. So `ρ ⊗ 1 ∈ 𝒜_B`, and the projection `P_λ` onto the
-eigenspace of `ρ` to `λ > 0` is in `𝒜_B` as well. `P_λ` has finite rank in `H_B`. So it is a finite sum of mutually orthogonal minimal projections `e` of `𝒜_B`: if `P_λ` is not minimal, split it, and the rank
-decreases. All these `e`, for all `λ > 0`, are a family as in the definition, since `‖e Ω‖² = tr(ρ e) = λ m_e`, `m_e` the rank of `e`, and `∑ λ m_e = tr ρ = 1`. Its Shannon entropy is
+eigenspace of `ρ` to `λ > 0` is in `𝒜_B` as well. `P_λ` has finite rank in `H_B`, and its range is invariant under the `Θ_v^B(g)`. So the range is a finite orthogonal sum of irreducible invariant subspaces. The projections `e` onto
+them are in `𝒜_B` and minimal, by Schur's lemma. All these `e`, for all `λ > 0`, are a family as in the definition, since `‖e Ω‖² = tr(ρ e) = λ m_e`, `m_e` the rank of `e`, and `∑ λ m_e = tr ρ = 1`. Its Shannon entropy is
 
 `∑_e η(λ m_e) = ∑_e m_e η(λ) - ∑_e λ m_e log m_e ≤ ∑_λ rank(P_λ) η(λ) = S_link(B)`. ∎
 
-The proof uses that the `Θ_v(g)` are products of unitary operators, and nothing else about the group. The difference is explicit, `∑_e λ m_e log m_e`; since `m_e = dim V_r`, it is the term with
+That `ρ` commutes with `Θ_v^B(g)` is the one place where the unitarity of the factor `Θ_v^{B^c}(g)` is used: it is traced out. The proof uses that the `Θ_v(g)` are products of unitary operators, and nothing else about the group.
+It is also enough that `Ω` is a common eigenvector of the `Θ_v(g)`. The difference is explicit, `∑_e λ m_e log m_e`; since `m_e = dim V_r`, it is the term with
 `log d` of Soni and Trivedi.
 
 **Corollary (area law).** *Under the hypotheses of each of the area laws for `S_link`, `S(𝒜_B, Ω) ≤ C |∂A|` with the same `C`:* compact QED and every compact matrix group with a gap on the gauge-invariant states,
@@ -94,18 +98,18 @@ The proof of the inequality does not become simpler for an abelian group: the gr
 
 | Step | Content | Where |
 |---|---|---|
-| 1 | `S(𝒜, Ω)` for a star subalgebra; an upper bound from any family | `Net/AlgebraEntropy.lean`, general |
-| 2 | **First obstacle.** Every unit vector of `ℓ²(X × Y)` has a Schmidt decomposition, in blocks: finite-dimensional eigenspaces of `ρ`, invariant under every unitary that commutes with `ρ`. `SchmidtEntropy.lean` computes the entropy *from* a decomposition and says that its existence is not proved | general |
-| 3 | A projection of finite rank in a star algebra is a sum of minimal ones | general |
-| 4 | The inequality for a family of product unitaries | general, on `configNet` |
+| 1 | **Done.** `S(𝒜, Ω)` for an algebra of operators; an upper bound from any family | `ManyBody.algebraEntropy`, `ManyBody.algebraEntropy_le_tsum` in `Net/AlgebraEntropy.lean` |
+| 2 | **Done.** Every vector of `ℓ²(X × Y)` has a Schmidt decomposition, also in blocks adapted to a symmetry of `ρ` | `LGT.exists_isEigenfamily`, `LGT.exists_isEigenfamily_irreducible` in `Net/DensityOperator.lean` |
+| 3 | **Done.** An invariant subspace of finite dimension is an orthogonal sum of irreducible ones; Schur's lemma | `LGT.exists_irreducible_decomposition`, `LGT.IsIrreducibleSubspace.exists_smul_eq` in `Net/IrreducibleSubspaces.lean` |
+| 4 | **Done.** The inequality for a family of product unitaries, over any sites | `ManyBody.algebraEntropy_invariantAlgebra_le` in `Reduction/InvariantEntropy.lean`; the operators `O ⊗ 1` in `Net/Ampliation.lean` |
 | 5 | The gauge transformations `vertexGaugeL2` are such products (`Models/YangMills/VertexGaugeProducts.lean`), and the phases of the divergence for compact QED; the area laws | `Examples/` |
 | 6 | The definition is the usual one: `S(B(H_B) ⊗ 1, Ω) = S_link(B)`, and equality in the abelian case. This is the lower bound in (2), Jensen's inequality for infinite sums | general |
 
-For step 2, `ρ = M M*` with `M` the operator from `ℓ²(Y)` to `ℓ²(X)` with the matrix `Ω`. `M` is a limit of operators of finite rank, so `ρ` is compact, and Mathlib has the spectral theorem for compact self-adjoint
-operators (`LinearMap.IsSymmetric.orthogonalComplement_iSup_eigenspaces_eq_bot`). What has to be written is the passage to a countable orthonormal family with `∑ λ = 1`.
+For step 2, `ρ = ∑_y |ψ_y⟩⟨ψ_y|` with the slices `ψ_y(x) = Ω(x, y)`. The sum converges in the norm because `∑_y ‖ψ_y‖² = 1`, so `ρ` is compact, and Mathlib has the spectral theorem for compact
+self-adjoint operators.
 
 ## What it will not say
 
 - Nothing about the magnetic or the trivial centre, or about the mutual information of two regions of gauge-invariant operators.
-- Nothing about matter, static charges or periodic boundaries.
+- Nothing about periodic boundaries.
 - `S_alg` is not a measure of distillable entanglement; the part `∑ p_k S(ρ_k/p_k)` is (arXiv:1511.04369v2), and it is at most `S_alg`.
