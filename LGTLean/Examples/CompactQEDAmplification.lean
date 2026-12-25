@@ -18,8 +18,8 @@ amplification of a unit vector with a family of local constraints
 of states of a vertex grows with its distance from the region, and so does the number of
 constraints.
 
-Two bounds remain in the reduction of the area law, those of the scan. So
-`LGT.CompactQED.exists_regionEntropy_le_of_scanBounds` is an implication and not an area law.
+Two bounds remain in the reduction of the area law, those of the scan. They are hypotheses here and
+are proved in `LGTLean.Examples.CompactQEDScan`.
 
 *Proof.* Let `T` be a region at the scale `n` and `c` a point of `T`. The ground state `Φ_n` of the
 Hamiltonian with the fluxes cut off at `⌈log (n + d(e, c))⌉` has the same mutual information as `Ω`
@@ -445,8 +445,7 @@ theorem exists_amplification {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) 
 
 /-- **The area law for compact QED without a cutoff, from the two bounds of the scan.**
 `LGT.CompactQED.exists_regionEntropy_le_of_scan` with the amplification bound proved. **The gap and
-the two bounds of the scan are hypotheses**, and the latter are not proved: this is an implication
-and not an area law. -/
+the two bounds of the scan are hypotheses.** -/
 theorem exists_regionEntropy_le_of_scanBounds {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ e₀ : ℝ, 0 < e₀ ∧ e₀ < 1 ∧ ∀ {ℓ θ a : ℝ}, 0 < ℓ → ℓ < 1 → 0 < θ → θ < 1 → 0 ≤ a →
       ∀ (N : ℝ → ℕ) (K : ℝ → ℝ) (N' : ℝ → ℕ),

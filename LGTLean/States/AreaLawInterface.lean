@@ -25,7 +25,8 @@ if a unit vector `Ω` on the sites of a connected region `Λ` of the plane has s
 
 **This is an implication and not an area law**: the two bounds are hypotheses. They are proved in
 TNLean for the ground state of a gapped spin system, with constants that depend on the dimension of
-a site and on the norm of the on-site terms, and are open for a gauge theory without a cutoff.
+a site and on the norm of the on-site terms, and in `LGTLean.Examples.CompactQEDScan` for compact QED
+without a cutoff, given the gap.
 
 The two bounds are asked for only where the proof uses them: for a target that contains a site of
 `A` and has distance more than `2 n^β` from the boundary of `A`. In particular `2 n^β` is then less
