@@ -5,6 +5,7 @@ import LGTLean.Examples.CompactQEDEnergyDensity
 import LGTLean.Examples.CompactQEDFluxTail
 import LGTLean.Examples.CompactQEDLocal
 import LGTLean.Examples.CompactQEDPhysicalEnergy
+import LGTLean.Examples.CompactQEDPlaquette
 import LGTLean.Examples.CompactQEDThermodynamicLimit
 import LGTLean.Examples.CompactQEDTrotter
 import LGTLean.Examples.D3
@@ -306,6 +307,7 @@ import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityShift
+import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1Physical

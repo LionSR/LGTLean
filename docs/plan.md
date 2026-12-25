@@ -1822,6 +1822,12 @@ volume
   (`LGT.ZNLimit.tendsto_cubeEnergy`, `tendsto_energyDensity`), and finite matrices give the energy
   density of infinite volume with the error `d ε + d(d-1)/(g² L)`
   (`LGT.ZNLimit.abs_cubeEnergy_div_sub_le`, `LGT.CompactQED.register_le_energyDensity`)
+- [x] the mean plaquette and the mean electric energy of approximate ground states, by Griffiths'
+  argument (`Reduction/EnergyDerivative.lean`, `LGT.tendsto_of_energyDensity`) (to QICLean): when
+  `N` and `L` tend to infinity in any way they tend to the values of compact QED in infinite volume,
+  at all couplings but countably many (`Examples/CompactQEDPlaquette.lean`,
+  `LGT.ZNLimit.tendsto_electricDensity_plaquetteDensity`,
+  `LGT.CompactQED.countable_not_differentiableAt_energyDensity`); no rate
 - [ ] the same with fermions and for periodic boundary conditions
 - [ ] `SU(2)` in the representation basis
 - [ ] the free energy density at positive temperature

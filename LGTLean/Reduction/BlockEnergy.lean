@@ -38,6 +38,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main definitions
 
 * `LGT.FluxTail.IsFluxSystem` — the Hamiltonians considered.
+* `LGT.FluxTail.meanDiag`, `LGT.FluxTail.meanShift` — the mean values of the two terms.
 * `LGT.FluxTail.IsBlockSystem` — the blocks.
 
 ## Main results
@@ -65,6 +66,16 @@ structure IsFluxSystem (𝓗 : HopData (E → B) K) (φ : B → ℝ) (c : ℝ) (
   perm : ∀ k l, 𝓗.perm k l = l + w k
   coeff : ∀ k l, 𝓗.coeff k l = ((-c : ℝ) : ℂ)
 
+omit [AddCommGroup B] in
+/-- **The mean value of `Σ_e φ(l_e)`** in a state. -/
+def meanDiag (φ : B → ℝ) (y : ℓ²(E → B, ℂ)) : ℝ :=
+  ∑' l, (∑ e, φ (l e)) * ‖y l‖ ^ 2
+
+omit [Fintype E] in
+/-- **The mean value of `Σ_k (T_{w_k} + T_{-w_k})/2`** in a state. -/
+def meanShift (w : K → E → B) (y : ℓ²(E → B, ℂ)) : ℝ :=
+  ∑ k, (∑' l, conj (y l) * y (l + w k)).re
+
 namespace IsFluxSystem
 
 variable {𝓗 : HopData (E → B) K} {φ : B → ℝ} {c : ℝ} {w : K → E → B}
@@ -84,6 +95,10 @@ theorem energy_eq (h : IsFluxSystem 𝓗 φ c w) (y : ℓ²(E → B, ℂ)) :
     refine congrArg _ (tsum_congr fun l ↦ ?_)
     rw [h.coeff, h.perm]
     ring
+
+theorem energy_eq_mean (h : IsFluxSystem 𝓗 φ c w) (y : ℓ²(E → B, ℂ)) :
+    energy 𝓗.diag (hoppingPart 𝓗) y = meanDiag φ y - 2 * c * meanShift w y :=
+  h.energy_eq y
 
 omit [Fintype K] in
 theorem zero_le_diag (h : IsFluxSystem 𝓗 φ c w) (hφ : ∀ b, 0 ≤ φ b) (l : E → B) :
@@ -137,6 +152,35 @@ theorem re_tsum_conj_mul_le {A : Type*} [AddCommGroup A] {y : A → ℂ}
   nlinarith [sq_nonneg (‖y l‖ - ‖y (l + a)‖)]
 
 end IsFluxSystem
+
+/-- **The ground state energy is a lower bound of the energy** in the whole domain of the
+Hamiltonian, the states `y` with `d y ∈ ℓ²`, whose support may be infinite. -/
+theorem HopData.groundEnergy_mul_norm_sq_le {X : Type*} (𝓗 : HopData X K) {d₀ : ℝ}
+    (hd : ∀ x, d₀ ≤ 𝓗.diag x) {y : ℓ²(X, ℂ)} (hy : Memℓp (fun x ↦ (𝓗.diag x : ℂ) * y x) 2) :
+    𝓗.groundEnergy Set.univ * ‖y‖ ^ 2 ≤ energy 𝓗.diag (hoppingPart 𝓗) y := by
+  classical
+  have h1 : energy 𝓗.diag (hoppingPart 𝓗) y = 𝓗.form y := (form_eq 𝓗 y).symm
+  have h2 : Filter.Tendsto (fun S : Finset X ↦ ∑ x ∈ S, ‖y x‖ ^ 2) Filter.atTop
+      (nhds (‖y‖ ^ 2)) := hasSum_norm_sq y
+  rw [h1]
+  refine le_of_tendsto_of_tendsto' (h2.const_mul _) (tendsto_form_indicator 𝓗 (lp.memℓp y) hy)
+    fun S ↦ ?_
+  have h3 : (Function.support ((S : Set X).indicator y)).Finite :=
+    S.finite_toSet.subset Set.support_indicator_subset
+  set Y : ℓ²(X, ℂ) := ⟨(S : Set X).indicator y, memℓp_two_iff.2 (summable_of_hasFiniteSupport
+    (h3.subset fun l hl h ↦ hl (by simp [h])))⟩
+  have h4 := groundEnergy_mul_le hd (hoppingPart 𝓗) (S := Set.univ) (y := Y)
+    ⟨h3, Set.subset_univ _⟩
+  have h5 : energy 𝓗.diag (hoppingPart 𝓗) Y = 𝓗.form Y := (form_eq 𝓗 Y).symm
+  have h6 : ‖Y‖ ^ 2 = ∑ x ∈ S, ‖y x‖ ^ 2 := by
+    rw [← tsum_norm_sq, tsum_eq_sum (s := S) fun x hx ↦ by
+      change ‖(S : Set X).indicator y x‖ ^ 2 = 0
+      rw [Set.indicator_of_notMem (by simpa using hx), norm_zero, zero_pow two_ne_zero]]
+    refine sum_congr rfl fun x hx ↦ ?_
+    change ‖(S : Set X).indicator y x‖ ^ 2 = _
+    rw [Set.indicator_of_mem (by simpa using hx)]
+  rw [h5, h6] at h4
+  exact h4
 
 /-! ### Product states -/
 
