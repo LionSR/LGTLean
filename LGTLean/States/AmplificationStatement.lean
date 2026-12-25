@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.PoissonWordOmission
+import LGTLean.States.AncillaNearProduct
 import TNLean.PEPS.AreaLaw.AmplificationProof
 
 /-!
@@ -22,9 +23,10 @@ the choice has to satisfy are hypotheses.
 
 **What is proved, and what is not.** The statement is proved if all sites have the same number of
 states (`LGT.AreaLawInterface.amplificationAt_const`), with constants that do not depend on this
-number. For sites of different dimensions it is **not proved**; it is the statement (Amp*) of
-`docs/conjectures/area_law_scan.md`. The proof for one dimension is that of TNLean with two changes:
-the omission of the distant constraints is estimated by
+number. The general case, the statement (Amp*) of `docs/conjectures/area_law_scan.md`, is proved
+from it in `LGTLean.States.AmplificationPadding`, with other constants
+(`LGT.AreaLawInterface.amplificationStatement`). The proof for one dimension is that of TNLean with
+two changes: the omission of the distant constraints is estimated by
 `ManyBody.domainConstraintWord_omission_of_growth`, and the retained constraints are counted at the
 sites near `S₀` only.
 
@@ -38,6 +40,9 @@ sites near `S₀` only.
 
 ## Main results
 
+* `LGT.AreaLawInterface.isNearProduct_of_amplification` — the amplification for sites of one
+  dimension, with the conclusion that the state of `X` and a distant set is close to a product
+  state. The dimension of the sites does not enter.
 * `LGT.AreaLawInterface.amplificationAt_const` — **the amplification for sites of one dimension**.
 
 ## References
@@ -113,8 +118,9 @@ def AmplificationAt (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (C c α A v�
         regionMutualInformation (β := fun v ↦ Fin (q v)) Ω X' J ≤ 24 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹
 
 /-- **The statement (Amp*)**: the amplification for all regions of the plane and all numbers of
-states at the sites, with constants that depend on the tails of the constraints only. **It is not
-proved**; the case of one number of states is `LGT.AreaLawInterface.amplificationAt_const`. -/
+states at the sites, with constants that depend on the tails of the constraints only. The case of
+one number of states is `LGT.AreaLawInterface.amplificationAt_const`, and the statement is proved in
+`LGT.AreaLawInterface.amplificationStatement`. -/
 def AmplificationStatement : Prop :=
   ∀ C c α : ℝ, 0 ≤ C → 0 < c → 0 < α → α ≤ 1 → ∃ A v₁ γ : ℝ, 0 ≤ A ∧ 0 ≤ v₁ ∧ 0 < γ ∧
     ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ), AmplificationAt Λ q C c α A v₁ γ
@@ -181,7 +187,7 @@ theorem constraintWord_truncation_of_near [NeZero q] {C μ c α : ℝ} (hC : 0 �
 
 omit [Fintype κ] in
 /-- The output bound on a good realization of the clocks. -/
-private theorem mutualInformation_le_of_realization [NeZero q]
+private theorem isNearProduct_of_realization [NeZero q]
     {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1)
     {X Y N J : Finset ↥Λ} (hXY : Disjoint X Y) (hXN : X ⊆ N) (hJ : Disjoint J N)
     {blank : RegionalConfiguration q X → ℂ} (hblank : ‖WithLp.toLp 2 blank‖ = 1)
@@ -203,8 +209,7 @@ private theorem mutualInformation_le_of_realization [NeZero q]
     (hkle : ∀ i, k i ≤ 1) (hkΩ : ∀ i, k i *ᵥ WithLp.ofLp Ω = 0)
     (P : κ → Prop) [DecidablePred P]
     (u : PoissonWord.Word κ) {Lt : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
-    (hLt : Lt ∈ supportedOperators (fun _ ↦ Fin q) N) {M n : ℕ} (hn1 : 1 ≤ n) {C₂ : ℝ}
-    (hdim : (X.card : ℝ) * Real.log q ≤ C₂ * (n : ℝ) ^ 2) :
+    (hLt : Lt ∈ supportedOperators (fun _ ↦ Fin q) N) {M n : ℕ} (hn1 : 1 ≤ n) :
     let I₂ := (1 : Matrix (RegionalConfiguration q X × RegionalConfiguration q X)
       (RegionalConfiguration q X × RegionalConfiguration q X) ℂ)
     let Pg := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))
@@ -222,7 +227,8 @@ private theorem mutualInformation_le_of_realization [NeZero q]
     ‖WithLp.toLp 2
         (Dl (List.ofFn u.2) - Dl ((List.ofFn u.2).filter fun i ↦ decide (P i)))‖ ≤ ε →
     M₀ * ‖Dret - Lt‖ ≤ ε →
-    ∀ X' ⊆ X, regionMutualInformation Ω X' J ≤ 8 * √9 * (1 + C₂) * ((n : ℝ) ^ M)⁻¹ := by
+    IsNearProduct (β := fun _ ↦ Fin q) Ω (X ∪ J) X J
+      (9 * (n : ℝ) ^ (-((4 * (M + 2) : ℕ) : ℝ) / 2)) := by
   intro I₂ Pg ε Dl Dret hgr hadj hXu hYu hZu
   have hε0 : 0 ≤ ε := by positivity
   have hε1 : ε ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast hn1))
@@ -268,34 +274,46 @@ private theorem mutualInformation_le_of_realization [NeZero q]
     rw [← sqrt_inv_pow_eq_rpow]
     exact hUerr.trans (unitary_error_le hε0 hε1)
   subst hφ hη
-  exact mutualInformation_le_of_ancilla_unitary hΩ hXY hXN hJ hblank hblank
-    hφ1 hη1 hUsupp hUunit hn1 le_rfl hδ hdim
+  exact isNearProduct_of_ancilla_unitary hΩ hXY hXN hJ hblank hblank hφ1 hη1 hUsupp hUunit hδ
 
 /-- The constant `A` of the amplification: the sum of the prefactors of the omission and of the
 truncation. -/
 def amplificationPrefactorAt (C c α : ℝ) : ℝ := growthOmissionPrefactor C 2 c α + 2 * √C
 
-/-- **The amplification for sites of one dimension.** The constants do not depend on the region or
-on the number of states. -/
-theorem amplificationAt_const (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
-    (hα : 0 < α) (hα₁ : α ≤ 1) :
-    AmplificationAt Λ (fun _ ↦ q) C c α (amplificationPrefactorAt C c α)
-      (channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
+/-- **The amplification for sites of one dimension, without the dimension.** Under the conditions of
+`LGT.AreaLawInterface.AmplificationAt`, except for the bound of the dimension of `X`, the state of
+`Ω` on `X` and a set `J` outside the `2 r`-neighborhood of `S₀` is within trace distance
+`9 n^{-K/2}` of a product state, `K = 4 (M + 2)`. The number `q` of states of a site does not
+enter. -/
+theorem isNearProduct_of_amplification (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ} (hC : 0 ≤ C)
+    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) (κ : Type) [Fintype κ] (g : ℝ)
+    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (F : ConstraintFamily (q := fun _ ↦ q) Ω κ g C c α) (X S₀ : Finset ↥Λ) (hXS : X ⊆ S₀)
+    (M n r : ℕ) (t w μ ν : ℝ) (hn : 2 ≤ n) (ht : 0 ≤ t) (hw : 0 ≤ w) (hμ : 0 ≤ μ) (hν : 0 ≤ ν)
+    (hnear : ∀ x ∈ graphNeighborhood (planeDomainGraph Λ) S₀ r, (F.count x : ℝ) ≤ μ)
+    (hgrow : ∀ x, ∀ s ∈ S₀, (planeDomainGraph Λ).Reachable x s → (F.count x : ℝ) ≤
+      ν * Real.exp (min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2 *
+        ((planeDomainGraph Λ).dist x s : ℝ) ^ α))
+    (htyp : ∀ B ∈ ({X, S₀ \ X, S₀} : Finset (Finset ↥Λ)),
+      Entropy.surprisalTail (regionState_isHermitian (X := fun _ ↦ Fin q) B Ω).eigenvalues
+        (regionEntropy (X := fun _ ↦ Fin q) Ω B) w ≤ ((n : ℝ) ^ (2 * (4 * (M + 2))))⁻¹) :
+    let M₀ := Real.exp ((regionMutualInformation (β := fun _ ↦ Fin q) Ω X S₀ᶜ + 3 * w) / 2)
+    M₀ ^ 2 * Real.exp (-(g * t)) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
+    amplificationPrefactorAt C c α * ν * t * S₀.card * M₀ *
+        Real.exp ((channelEventRowConstant C 2 1 c α * μ + 1) * t -
+          growthOmissionExponent c α * (r : ℝ) ^ α) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
+    amplificationPrefactorAt C c α * μ * t * S₀.card * (1 + (r : ℝ)) ^ 2 * M₀ *
+      Real.exp (-(c / 2 * (r : ℝ) ^ α)) ≤ ((n : ℝ) ^ (3 * (4 * (M + 2))))⁻¹ →
+    ∀ J : Finset ↥Λ, Disjoint J (graphNeighborhood (planeDomainGraph Λ) S₀ (2 * r)) →
+      IsNearProduct (β := fun _ ↦ Fin q) Ω (X ∪ J) X J
+        (9 * (n : ℝ) ^ (-((4 * (M + 2) : ℕ) : ℝ) / 2)) := by
   classical
-  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn _ ht hw hμ1 hν1 hdim hnear hgrow htyp M₀ h1 h2
-    h3 X' hX' J hJ
-  have hμ : 0 ≤ μ := zero_le_one.trans hμ1
-  have hν : 0 ≤ ν := zero_le_one.trans hν1
+  intro M₀ h1 h2 h3 J hJ
   have hn1 : 1 ≤ n := by omega
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hC₂ : 0 ≤ C₂ := by
-    have : 0 ≤ C₂ * (n : ℝ) ^ 2 :=
-      (Finset.sum_nonneg fun v _ ↦ Real.log_natCast_nonneg q).trans hdim
-    exact nonneg_of_mul_nonneg_left this (by positivity)
   rcases isEmpty_or_nonempty ↥Λ with hΛ | ⟨⟨v₀⟩⟩
-  · rw [Finset.eq_empty_of_isEmpty X', Finset.eq_empty_of_isEmpty J]
-    calc _ = (0 : ℝ) := by simp [regionMutualInformation, regionEntropy_empty _ Ω hΩ]
-      _ ≤ _ := by positivity
+  · rw [Finset.eq_empty_of_isEmpty X, Finset.eq_empty_of_isEmpty J, Finset.empty_union]
+    exact isNearProduct_empty (β := fun _ ↦ Fin q) hΩ (by positivity)
   have hq0 : q ≠ 0 := by
     rintro rfl
     have : IsEmpty (↥Λ → Fin 0) := ⟨fun c ↦ (c v₀).elim0⟩
@@ -443,14 +461,22 @@ theorem amplificationAt_const (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ
     exact supportedOperators_mono (Finset.coe_subset.mpr
       (Finset.disjSum_mono (hXYS ▸ hS₀N) le_rfl))
       (sum_kronecker_submatrix_ancillaSplit_mem_supportedOperators E hPR _)
-  have hfin := mutualInformation_le_of_realization hΩ hXY (hXS.trans hS₀N) hJ hblank (p := p)
+  exact isNearProduct_of_realization hΩ hXY (hXS.trans hS₀N) hJ hblank (p := p)
     (φ := φ) (η := η) rfl rfl hφ1 hη1 hRsupp hcol hM₀ hζn (k := F.term) F.le_one F.mulVec_eq_zero
-    Pr u (hLt u).2 hn1 (M := M)
-    (by simpa only [Finset.sum_const, nsmul_eq_mul] using hdim) hgr hadj hXu hYu hZu X' hX'
-  have h9 : √(9 : ℝ) = 3 := by
-    rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  rw [h9] at hfin
-  refine hfin.trans (le_of_eq (by ring))
+    Pr u (hLt u).2 hn1 (M := M) hgr hadj hXu hYu hZu
+
+/-- **The amplification for sites of one dimension.** The constants do not depend on the region or
+on the number of states. -/
+theorem amplificationAt_const (Λ : Finset (ℤ × ℤ)) (q : ℕ) {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c)
+    (hα : 0 < α) (hα₁ : α ≤ 1) :
+    AmplificationAt Λ (fun _ ↦ q) C c α (amplificationPrefactorAt C c α)
+      (channelEventRowConstant C 2 1 c α) (growthOmissionExponent c α) := by
+  intro κ _ g Ω hΩ F X S₀ hXS M n r t w μ ν C₂ hn _ ht hw hμ hν hdim hnear hgrow htyp M₀ h1 h2 h3
+    X' hX' J hJ
+  have h4 := isNearProduct_of_amplification Λ q hC hc hα hα₁ κ g Ω hΩ F X S₀ hXS M n r t w μ ν hn ht
+    hw (zero_le_one.trans hμ) (zero_le_one.trans hν) hnear hgrow htyp h1 h2 h3 J hJ
+  exact h4.regionMutualInformation_le_inv_pow hΩ ((hJ.mono_right
+    (hXS.trans subset_graphNeighborhood)).symm) (by omega) hdim X' hX'
 
 end Constant
 
