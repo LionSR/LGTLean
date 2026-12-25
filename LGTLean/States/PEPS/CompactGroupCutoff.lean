@@ -25,7 +25,9 @@ is a bounded self-adjoint operator `R` that commutes with the cutoff such that `
 of `H + R` with the gap `Δ` on *all* states. A gap of `H` among the gauge-invariant states is
 weaker: to get from it to the hypothesis one needs a penalty `R` for the violation of Gauss' law,
 built from gauge transformations, which commute with every cutoff of the electric energy. That step
-is not done here; see `docs/conjectures/area_law_compact_group.md`.
+is `LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap`
+(`LGTLean/States/PEPS/CompactGroupCutoffGap.lean`), which has the gap on the gauge-invariant states
+as its hypothesis.
 
 This is the statement for compact QED, `LGT.CompactQED.exists_isGapped_boxMatrix_logHeight`, for a
 nonabelian group. Both are instances of `LGT.PlanarLinks.exists_isGapped_boxMatrix_logHeight`. It is
