@@ -4,6 +4,9 @@
 the two repositories themselves, which needs the decision of their owner. It serves the strict area law for
 compact QED without a cutoff (`area_law_2d.md`, route (b)), which is not proved.
 
+Step 9 of the table below, the amplification, is not needed: it is proved for sites of different dimensions by
+padding, without a change of the two repositories (`area_law_scan.md`, section on (Amp\*)).
+
 ## Why
 
 At the scale `n` the flux of a link at distance `d` from the region is cut at `⌈log (n + d)⌉`, so the number of

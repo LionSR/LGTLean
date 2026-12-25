@@ -1,7 +1,9 @@
 # The two statements that carry the strict area law
 
-**Status.** Neither statement below is proved for sites of different dimensions. (Amp\*) is proved in Lean if all
-sites have the same dimension (`LGT.AreaLawInterface.amplificationAt_const`). They are formulated from the
+**Status.** (Amp\*) is proved in Lean if all sites have the same dimension
+(`LGT.AreaLawInterface.amplificationAt_const`), and for sites of different dimensions under the additional hypotheses
+`g ≤ 1`, `1 ≤ μ`, `1 ≤ ν` (`LGT.AreaLawInterface.amplification_of_siteDimensions`). (Scan\*) is not proved for sites
+of different dimensions. They are formulated from the
 formalized proof for spins in TNLean, for one unit vector and a finite family of local terms, on sites of
 different dimensions. Together with the gap they are the only open inputs that are known for the strict area law of compact QED (`area_law_2d.md`):
 
@@ -91,22 +93,27 @@ dependence of the dimension on the site.
 ## (Amp\*) without a change in QICLean and TNLean
 
 `LGT.AreaLawInterface.amplificationAt_const` proves (Amp\*) for sites of one dimension `q`, with constants that do not
-contain `q`. The dimension occurs in one hypothesis, `Σ_{v ∈ X} log q_v ≤ C₂ n²`, and this is used only in the last step,
-the continuity of the mutual information. **Plan, on paper:** reduce sites of different dimensions to this theorem.
+contain `q`. **For sites of different dimensions it follows by padding the sites to one dimension**
+(`LGTLean/States/AmplificationPadding.lean`, `LGT.AreaLawInterface.amplification_of_siteDimensions`), if `g ≤ 1`,
+`1 ≤ μ` and `1 ≤ ν`, with `2 A` and `2 v₁` in place of `A` and `v₁` and with the same `γ₀` and `24 (1 + C₂)`:
 
-1. Let `N` be a common multiple of all `q v`, for example their product, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the
-   site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and add at every site the constraints `1 - |0⟩⟨0|` of the second factor.
-2. The hypotheses carry over. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails
-   are the same; a new constraint lives on one site and has no tail; the sum has the gap `min(g, 1)`, or `g` with `⌈g⌉`
-   copies of the new constraints; the number of constraints at a site grows by a constant. The spectra of
-   the regional states change by zeros only, so entropies, tails of the surprisal and mutual informations are
-   the same.
-3. The last step has to be changed: from `‖U φ - η‖ ≤ δ` and `I_η(X : J) = 0` follows a bound of the trace
-   distance of the state on `X' ∪ J` and the product of its marginals, without any dimension. This bound passes
-   from `Ω'` to `Ω`, and there the continuity is used with the dimensions `q v`.
+1. Let `N = ∏ q v`, and `Fin N ≅ Fin (q v) × Fin (N / q v)` at the site `v`. Put `Ω' = Ω ⊗ |0…0⟩`, `k'_i = k_i ⊗ 1`, and
+   add at every site the constraint `1 - |0⟩⟨0|` of the second factor (`LGTLean/Net/PaddedSites.lean`).
+2. The entropies, the tails of the surprisal and the mutual informations are the same, since the spectra change by
+   zeros only. The normalized partial trace of `k ⊗ 1` is that of `k`, tensored with `1`, so the tails are the same. The
+   gap is still `g`, because a violation of a new constraint costs the energy `1 ≥ g`. The number of
+   constraints at a site grows by one.
+3. The dimension was used in the last step only, the continuity of the mutual information. The proof for one
+   dimension now ends before this step: the state of `Ω'` on `X ∪ J` is within trace distance `9 n^{-K/2}` of a
+   product state (`LGT.AreaLawInterface.isNearProduct_of_amplification`, `LGTLean/Net/NearProductState.lean`). The partial
+   trace over the second factors maps product states to product states, so the same holds for `Ω`, and there the
+   continuity is used with the dimensions `q v`.
 
-`N` depends on the size of the lattice, and it enters no estimate. If this works, the 23 files of (Amp\*) in the
-table below need no change.
+`N` depends on the size of the lattice, and it enters no estimate. No file of QICLean or TNLean is changed.
+
+**The three hypotheses.** For `g > 1` one would need `⌈g⌉` copies of the new constraints, and `μ + ⌈g⌉` is not bounded by a
+constant times `μ`. A family with a gap `g > 1` has the gap `1` too, and then the condition on the time has to hold
+with `g = 1`. Whether the three hypotheses can be removed is open.
 
 ## The reading of the proofs
 

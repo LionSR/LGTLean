@@ -23,8 +23,9 @@ the choice has to satisfy are hypotheses.
 
 **What is proved, and what is not.** The statement is proved if all sites have the same number of
 states (`LGT.AreaLawInterface.amplificationAt_const`), with constants that do not depend on this
-number. For sites of different dimensions it is **not proved**; it is the statement (Amp*) of
-`docs/conjectures/area_law_scan.md`. The proof for one dimension is that of TNLean with two changes:
+number. For sites of different dimensions it is proved under the additional hypotheses `g ≤ 1`,
+`1 ≤ μ` and `1 ≤ ν`, with other constants, in `LGTLean.States.AmplificationPadding`; as stated here
+it is **not proved**. It is the statement (Amp*) of `docs/conjectures/area_law_scan.md`. The proof for one dimension is that of TNLean with two changes:
 the omission of the distant constraints is estimated by
 `ManyBody.domainConstraintWord_omission_of_growth`, and the retained constraints are counted at the
 sites near `S₀` only.

@@ -844,6 +844,7 @@ import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
+import LGTLean.Net.PaddedSites
 import LGTLean.Net.PartialFlip
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
@@ -1447,6 +1448,7 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.States.AmplificationPadding
 import LGTLean.States.AmplificationStatement
 import LGTLean.States.AncillaNearProduct
 import LGTLean.States.AreaLawInterface
