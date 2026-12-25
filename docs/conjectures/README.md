@@ -37,17 +37,24 @@ a power of 2; neither statement is proved. The other perfect powers found, for i
 `D_5(1) = 3²` and `D_9(2) = 7²`, are not powers of `d`. That the numbers for `d = 3` (OEIS A198636)
 contain no perfect power at all, as the source conjectures, is open.
 
+## Proved or refuted on other branches
+
+The statements were read against the sources; the branches were not built again for this register.
+
+| Claim | Source | Result | Branch |
+|---|---|---|---|
+| Sublattice scars of the spin-1/2 `U(1)` quantum link model: the "triangle relation" for all lattices with `L_y ≥ 4`, and the charge conjugation eigenvalue `(-1)^{L_x L_y / 4}` | Sau, Stornati, Banerjee, Sen, arXiv:2311.06773 | **Proved** for all even dimensions: `LGT.QuantumLink.triangleEquiv`, `LGT.QuantumLink.chargeConj_eq_of_mem_sublatticeScars` | LGTLean `claude/lgt-scar-triangle` |
+| Exponentially many anomalous zero modes of the same model for `L_y = 4`, `L_x ≫ 1` | Biswas, Banerjee, Sen, arXiv:2202.03451 | **Proved**, at least `2^{L_x/2}` for even dimensions and `L_y ≥ 4`: `LGT.QuantumLink.two_pow_le_finrank_anomalousZeroModes` | same |
+| "All local Hamiltonians with an exponentially degenerate nullspace feature a zero mode with area-law scaling of entanglement entropy" | Karle, Serbyn, Michailidis, arXiv:2102.13633 | **Refuted** by an area-weighted Motzkin chain with free qubits, where every zero mode has half-chain entropy at least `n log 2` on `2n` sites: `ManyBody.not_areaLawZeroModeConjecture`. The form for "generic" Hamiltonians in the discussion stays open | QICLean `claude/area-law-zero-modes` |
+| The orbifold lattice gives the Wilson action as the scalar mass tends to infinity | arXiv:2506.00755 (formal derivation and Monte Carlo data) | **Proved** for the Euclidean theory on a finite lattice, with error `O(1/m²)`: `LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le`. Without the determinant term the spatial links are in `U(N)`. The Hamiltonian statement is open | LGTLean `claude/orbifold-infinite-mass` |
+| Lifetime of gauge invariance under linear protection with `c_j = (-1)^{j+1}`: "no analytic proof of a renormalized gauge theory up to a timescale exponential in `V` exists" | arXiv:2104.07040 | **Settled in the worst case** for link spin 1/2: at least of order `V` in every volume, at most of order `V/λ²` on six sites: `LGT.QuantumLink.exists_noncompliant_protection`, `LGT.QuantumLink.exists_le_gaugeViolation`. The initial state of the source is open | LGTLean `claude/gauge-protection-noncompliant` |
+| Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | **Partial**: an area law at strong coupling for `SU(2)`, compact QED and `ℤ_N`; not at every coupling with a gap and a constant independent of the cutoff | LGTLean `claude/lgt-area-law-2d` |
+
 ## In work
 
 | Claim | Source | Status | Branch |
 |---|---|---|---|
-| Sublattice scars of the spin-1/2 `U(1)` quantum link model: the "triangle relation" for all lattices with `L_y ≥ 4`, and the charge conjugation eigenvalue `(-1)^{L_x L_y / 4}` | Sau, Stornati, Banerjee, Sen, arXiv:2311.06773 | Paper argument for the eigenvalue and for a relation by `SU(2)` ladder operators, through a reduction to a Klein-type spin model; numerics on small tori | LGTLean `claude/lgt-scar-triangle` |
-| Exponentially many anomalous zero modes of the same model for `L_y = 4`, `L_x ≫ 1` | Biswas, Banerjee, Sen, arXiv:2202.03451 | Open; idea: linear independence of singlet coverings | same |
 | The non-local stabilizer Rényi entropy is attained at the Schmidt coefficients in decreasing binary order | Sierant, arXiv:2609.13106, `conj:cb`; used for gauge theories in arXiv:2609.28634 | Open. The case of permutations is a rearrangement inequality for the Gowers `U³` norm on `𝔽₂ⁿ`; no violation found numerically for `n ≤ 5` | QICLean `claude/nonlocal-magic-cb` |
-| "All local Hamiltonians with an exponentially degenerate nullspace feature a zero mode with area-law scaling of entanglement entropy" | Karle, Serbyn, Michailidis, arXiv:2102.13633 | Paper argument **against** this form: a Fredkin or Motzkin chain with a free spin at every site. The form for "generic" Hamiltonians in the discussion is not touched | QICLean `claude/area-law-zero-modes` |
-| Entanglement area law and PEPS approximation for gapped gauge theories in 2+1 dimensions | Assumed in tensor network work; proved in 1+1 dimensions in arXiv:2203.16012 | Open here; to be derived from the strong-coupling gap and TNLean's two-dimensional theorems | LGTLean `claude/lgt-area-law-2d` |
-| The orbifold lattice gives the Wilson action and the Kogut–Susskind Hamiltonian as the scalar mass tends to infinity | arXiv:2506.00755 (formal derivation and Monte Carlo data) | Open here: proof with a rate | LGTLean `claude/orbifold-infinite-mass` |
-| Lifetime of gauge invariance under linear protection with `c_j = (-1)^{j+1}`: "no analytic proof of a renormalized gauge theory up to a timescale exponential in `V` exists" | arXiv:2104.07040 | Open; second- and higher-order resonances suggest a polynomial lifetime | LGTLean `claude/gauge-protection-noncompliant` |
 | The linearization identity between two-dimensional gauge theory and an Ising or Potts model with random weights "does not remain true literally for `SU(2)` replaced by `S⁷` or `S²`" | Skopenkov, arXiv:2012.02591 | For `S⁷`, a count of signs gives a counterexample on a polygon with three inner vertices; for `S²` the identity seems to stay true | LGTLean `claude/octonion-linearization` |
 | The exact large-`N` form of the one-link `SU(N)` integral at fixed determinant charge `q = xN` | arXiv:2008.00773, `Hfunct_res`, `QN_exact_largeN` | Checked there to order `h^24`; idea: the Toda recursion in `N` | LGTLean `claude/sun-one-link-large-n` |
 
