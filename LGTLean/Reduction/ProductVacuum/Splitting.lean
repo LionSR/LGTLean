@@ -201,6 +201,39 @@ theorem conjExp_vacuum_mem (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ exci
     (hs : s ⊆ A) : conjExp (creation (.trivial o) T) (ofMatrix O) (ket o) ∈ regionVectors o A :=
   apply_mem_regionVectors (fun _ he ↦ commute_conjExp_excitedAt hT hO hs he) ket_mem_regionVectors
 
+section Exchange
+
+variable {σ : ExchangeFactor o}
+
+/-- **A local term excites sites of its side only**, for any exchange factor: if a central `T`
+connects no site of `A` with a site outside and `O` is local on `s ⊆ A`, then `e^{-T} O e^T |o⟩`
+is excited in `A` only. -/
+theorem conjExp_vacuum_mem_of_isLocal (hT : ∀ x, T x ≠ 0 → excited o x ⊆ A ∨ excited o x ⊆ Aᶜ)
+    (hTc : σ.IsCentralFun T) {O : Matrix (Config X) (Config X) ℂ} {s : Finset E}
+    (hO : IsLocal σ s O) (hs : s ⊆ A) :
+    conjExp (creation σ T) (ofMatrix O) (ket o) ∈ regionVectors o A := by
+  refine apply_mem_regionVectors (fun e he ↦ ?_) ket_mem_regionVectors
+  rw [conjExp_creation_eq hO hTc]
+  refine commute_conjExp (commute_creation_diag σ fun x hx y _ ↦ ?_) ?_
+  · rw [near_apply] at hx
+    obtain ⟨⟨e', he', hxe'⟩, hTx⟩ := ite_ne_right_iff.1 hx
+    have hxe : x e = o e := by
+      by_contra h
+      rcases hT x hTx with h1 | h1
+      · exact he (h1 ((mem_excited o).2 h))
+      · exact Finset.mem_compl.1 (h1 ((mem_excited o).2 hxe')) (hs he')
+    simp [join, hxe]
+  · refine ext_ket fun y ↦ ?_
+    ext w
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, excitedAt, diag_ket, map_smul, diag_apply,
+      PiLp.smul_apply, ofMatrix_ket_apply, smul_eq_mul]
+    by_cases h : O w y = 0
+    · rw [h, mul_zero, mul_zero]
+    · have h1 := hO.excited_iff w y h e fun h ↦ he (hs h)
+      simp only [ne_eq, h1]
+
+end Exchange
+
 /-- Couplings between `A` and its complement vanish. -/
 abbrev SplitsAt (S : ι → Finset E) (c : ι → ℂ) (A : Finset E) : Prop :=
   ∀ i, c i ≠ 0 → S i ⊆ A ∨ S i ⊆ Aᶜ
@@ -254,16 +287,38 @@ private theorem clusterIterate_eqOn (hε : energy ε o = 0) {c c' : ι → ℂ} 
 
 namespace IsWeakPerturbationIn
 
+/-- **The dressing splits with the terms**, for any exchange factor. -/
+theorem dressingWith_split {σ : ExchangeFactor o} {V : ι → Matrix (Config X) (Config X) ℂ}
+    {Q : Type*} [AddCommGroup Q] {q : Config X → Q}
+    (h : IsWeakPerturbationIn σ p ε S V Δ v k d) (hq : IsCentralCharge σ V q) {c : ι → ℂ}
+    (hc1 : ‖c‖ < 1) (hc : SplitsAt S c A) (x : Config X) (hx : dressingWith σ ε V c x ≠ 0) :
+    excited o x ⊆ A ∨ excited o x ⊆ Aᶜ := by
+  have key : ∀ n x, clusterIterateWith σ ε V n c x ≠ 0 →
+      excited o x ⊆ A ∨ excited o x ⊆ Aᶜ := fun n ↦ by
+    induction n with
+    | zero => exact fun x hx ↦ absurd rfl hx
+    | succ n ih =>
+      intro x hx
+      have hTc := hq.isCentralFun (hq.clusterIterateWith_eq_zero (ε := ε) c n)
+      rw [clusterIterateWith_succ, clusterStep_smul] at hx
+      have h1 := neg_ne_zero.1 (left_ne_zero_of_mul (div_eq_mul_inv (G := ℂ) _ _ ▸ hx))
+      obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h1
+      refine (hc i (left_ne_zero_of_mul hi)).imp (fun h' ↦ ?_) fun h' ↦ ?_
+      · exact conjExp_vacuum_mem_of_isLocal ih hTc (h.isLocal i) h' x (right_ne_zero_of_mul hi)
+      · refine conjExp_vacuum_mem_of_isLocal (A := Aᶜ) (fun y hy ↦ ?_) hTc (h.isLocal i) h' x
+          (right_ne_zero_of_mul hi)
+        simpa [or_comm] using ih y hy
+  by_contra hx'
+  refine hx (tendsto_nhds_unique
+    ((tendsto_pi_nhds.1 (h.tendsto_clusterIterateWith hq hc1)) x) ?_)
+  exact tendsto_const_nhds.congr fun n ↦ (not_not.1 fun h0 ↦ hx' (key n x h0)).symm
+
 /-- **The dressing splits with the terms.** -/
 theorem isSplit_dressing (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c : ι → ℂ}
     (hc1 : ‖c‖ < 1)
     (hc : SplitsAt S c A) : IsSplit o (coupled Φ c) (dressing o ε Φ c) A where
   term i hi := hc i fun h0 ↦ hi (by rw [coupled_term, h0, zero_smul])
-  dressing x hx := by
-    by_contra hx'
-    refine hx (tendsto_nhds_unique ((tendsto_pi_nhds.1 (h.tendsto_clusterIterate hc1)) x) ?_)
-    exact tendsto_const_nhds.congr fun n ↦ (not_not.1 fun h0 ↦
-      hx' (clusterIterate_split hc n x h0)).symm
+  dressing := h.dressingWith_split (isCentralCharge_trivial _) hc1 hc
 
 /-- The dressing in `A` depends on the terms in `A` only. -/
 theorem dressing_eqOn (h : IsWeakPerturbationIn (.trivial o) p ε S Φ.term Δ v k d) {c c' : ι → ℂ}

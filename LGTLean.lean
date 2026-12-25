@@ -1500,8 +1500,10 @@ import LGTLean.Reduction.ProductVacuum.DressedOverlap
 import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
 import LGTLean.Reduction.ProductVacuum.EntropyBound
+import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
+import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.Gap

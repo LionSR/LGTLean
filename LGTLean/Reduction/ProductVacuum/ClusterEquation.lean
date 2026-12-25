@@ -165,8 +165,8 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_vacuum_le (h : IsExcitationNor
     {T : Config X → ℂ} (hTc : σ.IsCentralFun T) (hT : excNorm ν o (near o s T) ≤ 1 / 2) :
     excNorm ν o (WithLp.ofLp (conjExp (creation σ T) (ofMatrix A) (ket o))) ≤ v * Real.exp 1 := by
   rw [conjExp_creation_eq hA hTc]
-  refine (excNorm_conjExp_le ν o (excNorm_nonneg ν o _) hv0 (h.excNorm_creation_le (near o s T)) hv
-    (ket o)).trans ?_
+  refine (excNorm_conjExp_le ν o (excNorm_nonneg ν o _) hv0
+    (h.excNorm_creation_le (T := near o s T) (hTc.weigh _)) hv (ket o)).trans ?_
   refine (mul_le_of_le_one_right (by positivity) h.excNorm_ket_le).trans ?_
   gcongr
   linarith
@@ -223,7 +223,7 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_le (h : IsExcitationNorm σ ν
   have hac : σ.IsCentralFun a := (hTc.weigh _).weigh _
   have ha0 := excNorm_nonneg ν o a
   have hbd := excNorm_conjExp_sub_le ν o (commute_creation hac b) ha0 (excNorm_nonneg ν o b) hv0
-    (h.excNorm_creation_le a) (h.excNorm_creation_le b) hv (ket o)
+    (h.excNorm_creation_le hac) (h.excNorm_creation_le (T := b) ((hTc.weigh _).weigh _)) hv (ket o)
   rw [conjExp_creation_eq hA hTc, hab, creation_add]
   have h1 : weigh o (fun I ↦ if e ∈ I then 1 else 0) (WithLp.ofLp
       (conjExp (creation σ a + creation σ b) (ofMatrix A) (ket o))) =

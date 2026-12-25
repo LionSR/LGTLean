@@ -76,15 +76,16 @@ vectors along a directed set with energies `E_i` such that
 * `E_i ‖y‖² + δ (‖y‖² - |⟨ω_i, y⟩|²) ≤ ⟨y, (d + T) y⟩` for every finitely supported `y`, for all
   large `i`.
 
-Then `d + T` has a ground state with the gap `δ`. -/
-theorem exists_isGappedGroundState_of_directed {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
+Then `d + T` has a ground state `Ω` with the gap `δ`, and `|⟨Ω, ω_i⟩| → 1`. -/
+theorem exists_isGappedGroundState_tendsto_of_directed {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
     [Nonempty ι] (hd : ∀ x, 0 ≤ d x) {ω : ι → ℓ²(X, ℂ)} {E : ι → ℝ} {δ : ℝ} (hδ : 0 < δ)
     (h1 : ∀ i, ‖ω i‖ = 1) (hE : ∀ i, energyForm d T (ω i) = E i)
     (hmono : ∀ i j, i ≤ j → E j + δ * (1 - ‖⟪ω j, ω i⟫_ℂ‖ ^ 2) ≤ E i)
     (heig : ∀ x, ∀ᶠ i in atTop, d x * ω i x + T (ω i) x = E i * ω i x)
     (hgap : ∀ y : ℓ²(X, ℂ), (Function.support y).Finite → ∀ᶠ i in atTop,
       E i * ‖y‖ ^ 2 + δ * (‖y‖ ^ 2 - ‖⟪ω i, y⟫_ℂ‖ ^ 2) ≤ energyForm d T y) :
-    ∃ (Ω : ℓ²(X, ℂ)) (E₀ : ℝ), IsGappedGroundState d T Ω E₀ δ := by
+    ∃ (Ω : ℓ²(X, ℂ)) (E₀ : ℝ), IsGappedGroundState d T Ω E₀ δ ∧
+      Tendsto (fun i ↦ ‖⟪Ω, ω i⟫_ℂ‖) atTop (𝓝 1) := by
   have hov : ∀ i j, ‖⟪ω j, ω i⟫_ℂ‖ ^ 2 ≤ 1 := fun i j ↦ by
     have := norm_inner_le_norm (𝕜 := ℂ) (ω j) (ω i)
     rw [h1, h1, one_mul] at this
@@ -136,7 +137,7 @@ theorem exists_isGappedGroundState_of_directed {ι : Type*} [Preorder ι] [IsDir
   have hcoord : ∀ x, Continuous fun f : ℓ²(X, ℂ) ↦ f x := fun x ↦ by
     simpa only [inner_ketL2, id_eq] using
       (continuous_const (y := ketL2 x)).inner (𝕜 := ℂ) continuous_id
-  refine ⟨((‖Ω₀‖⁻¹ : ℝ) : ℂ) • Ω₀, E₀, ⟨?_, fun x ↦ ?_, fun y hy hy0 ↦ ?_⟩⟩
+  refine ⟨((‖Ω₀‖⁻¹ : ℝ) : ℂ) • Ω₀, E₀, ⟨?_, fun x ↦ ?_, fun y hy hy0 ↦ ?_⟩, ?_⟩
   · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hn0.ne']
   · have h2 : Tendsto (fun i ↦ (d x : ℂ) * η i x + T (η i) x) atTop
         (𝓝 ((d x : ℂ) * Ω₀ x + T Ω₀ x)) :=
@@ -174,6 +175,30 @@ theorem exists_isGappedGroundState_of_directed {ι : Type*} [Preorder ι] [IsDir
     have h5 := pow_le_pow_left₀ (norm_nonneg _) h4 2
     have h6 := mul_le_mul_of_nonneg_left (sub_le_sub_left h5 (‖y‖ ^ 2)) hδ.le
     linarith
+  · have h2 : Tendsto (fun i ↦ ‖Ω₀‖⁻¹ * (‖η i‖⁻¹ * ‖⟪Ω₀, η i⟫_ℂ‖)) atTop
+        (𝓝 (‖Ω₀‖⁻¹ * (‖Ω₀‖⁻¹ * ‖⟪Ω₀, Ω₀⟫_ℂ‖))) :=
+      ((hΩ₀.norm.inv₀ hn0.ne').mul (tendsto_const_nhds.inner hΩ₀).norm).const_mul _
+    have h3 : ‖Ω₀‖⁻¹ * (‖Ω₀‖⁻¹ * ‖⟪Ω₀, Ω₀⟫_ℂ‖) = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm]
+      field_simp
+    rw [h3] at h2
+    refine h2.congr' ?_
+    filter_upwards [eventually_ge_atTop i₀] with i hi
+    have h4 : ‖⟪ω i, ω i₀⟫_ℂ‖ ≠ 0 := by linarith [hhalf i hi]
+    rw [hηn, hη, inner_smul_left, inner_smul_right, norm_mul, norm_mul, RCLike.norm_conj,
+      Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel_left₀ h4]
+
+/-- `LGT.FluxTail.exists_isGappedGroundState_tendsto_of_directed` without the convergence. -/
+theorem exists_isGappedGroundState_of_directed {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
+    [Nonempty ι] (hd : ∀ x, 0 ≤ d x) {ω : ι → ℓ²(X, ℂ)} {E : ι → ℝ} {δ : ℝ} (hδ : 0 < δ)
+    (h1 : ∀ i, ‖ω i‖ = 1) (hE : ∀ i, energyForm d T (ω i) = E i)
+    (hmono : ∀ i j, i ≤ j → E j + δ * (1 - ‖⟪ω j, ω i⟫_ℂ‖ ^ 2) ≤ E i)
+    (heig : ∀ x, ∀ᶠ i in atTop, d x * ω i x + T (ω i) x = E i * ω i x)
+    (hgap : ∀ y : ℓ²(X, ℂ), (Function.support y).Finite → ∀ᶠ i in atTop,
+      E i * ‖y‖ ^ 2 + δ * (‖y‖ ^ 2 - ‖⟪ω i, y⟫_ℂ‖ ^ 2) ≤ energyForm d T y) :
+    ∃ (Ω : ℓ²(X, ℂ)) (E₀ : ℝ), IsGappedGroundState d T Ω E₀ δ :=
+  let ⟨Ω, E₀, h, _⟩ := exists_isGappedGroundState_tendsto_of_directed hd hδ h1 hE hmono heig hgap
+  ⟨Ω, E₀, h⟩
 
 end FluxTail
 
