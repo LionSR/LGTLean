@@ -202,6 +202,7 @@ import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
 import LGTLean.Examples.SpinGaugeStrongCoupling
 import LGTLean.Examples.SquareLinkNeighbours
+import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
@@ -612,6 +613,7 @@ import LGTLean.Models.YangMills.ElectricSpectrum
 import LGTLean.Models.YangMills.EliminationUnitary
 import LGTLean.Models.YangMills.EntropyBasis
 import LGTLean.Models.YangMills.ExcitedLinks
+import LGTLean.Models.YangMills.FermionAlgebra
 import LGTLean.Models.YangMills.FermionEntropy
 import LGTLean.Models.YangMills.FermionSign
 import LGTLean.Models.YangMills.FermionSites
@@ -1050,6 +1052,7 @@ import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
 import LGTLean.Net.SiteContraction
+import LGTLean.Net.SiteGeneration
 import LGTLean.Net.SiteProducts
 import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator

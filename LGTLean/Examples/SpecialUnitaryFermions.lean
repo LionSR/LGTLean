@@ -108,6 +108,20 @@ end MatterSites
 
 open MatterSites
 
+/-- **`SU(N)` with `N` even has a parity element**, `-1`. -/
+theorem exists_parity_specialUnitary {n : Type*} [Fintype n] [DecidableEq n]
+    (hn : Even (Fintype.card n)) : ∃ z ∈ Subgroup.center (specialUnitaryGroup n ℂ),
+      z * z = 1 ∧ specialUnitaryHom n z = -1 := by
+  have hdet : (-1 : Matrix n n ℂ).det = 1 := by
+    rw [Matrix.det_neg, hn.neg_one_pow, Matrix.det_one, mul_one]
+  refine ⟨⟨-1, Matrix.mem_specialUnitaryGroup_iff.2 ⟨Matrix.mem_unitaryGroup_iff.2
+    (by rw [star_neg, star_one, neg_mul_neg, one_mul]), hdet⟩⟩, Subgroup.mem_center_iff.2 fun g ↦
+      Subtype.ext ?_, Subtype.ext ?_, rfl⟩
+  · change g.val * -1 = -1 * g.val
+    rw [mul_neg, neg_mul, one_mul, mul_one]
+  · change (-1 : Matrix n n ℂ) * -1 = 1
+    rw [neg_mul_neg, one_mul]
+
 /-- **The gap and the area law for `SU(N)`, `N` even, with heavy fermions at strong coupling.** Let
 `n` be the set of colours, `N = |n|` even and at least two, `0 < a₀ ≤ a₁`, `C_F = (N² - 1)/(2N)`,
 and let `M > 0` be the mass of the fermions with
@@ -159,18 +173,7 @@ theorem exists_fermionEntropy_le_specialUnitary {n : Type*} [Fintype n] [LinearO
             fermionEntropy (squareLinks L) (fun _ (s : Finset n) ↦ (-1) ^ s.card) r Ψ
               (vertexSet A) ≤ ENNReal.ofReal (C *
                 (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
-  -- the element `-1` of the center
-  have hdet : (-1 : Matrix n n ℂ).det = 1 := by
-    rw [Matrix.det_neg, hn.neg_one_pow, Matrix.det_one, mul_one]
-  let z : specialUnitaryGroup n ℂ := ⟨-1, Matrix.mem_specialUnitaryGroup_iff.2
-    ⟨Matrix.mem_unitaryGroup_iff.2 (by rw [star_neg, star_one, neg_mul_neg, one_mul]), hdet⟩⟩
-  have hz2 : z * z = 1 := Subtype.ext (by
-    change (-1 : Matrix n n ℂ) * -1 = 1
-    rw [neg_mul_neg, one_mul])
-  have hzc : z ∈ Subgroup.center (specialUnitaryGroup n ℂ) :=
-    Subgroup.mem_center_iff.2 fun g ↦ Subtype.ext (by
-      change g.val * -1 = -1 * g.val
-      rw [mul_neg, neg_mul, one_mul, mul_one])
+  obtain ⟨z, hzc, hz2, hDz⟩ := exists_parity_specialUnitary hn
   have hF : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hΔ₀ : 0 < min M (a₀ * fundamentalCasimir n) := lt_min hM (by positivity)
   have hcard : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos
@@ -181,7 +184,7 @@ theorem exists_fermionEntropy_le_specialUnitary {n : Type*} [Fintype n] [LinearO
     ((min_le_left _ _).trans (le_mul_of_one_le_right hM.le hcard)) hstrong
   refine ⟨κ, b, ev, o, hb, C, hC, fun {L a β t} h0 h1 hβ ht r ↦ ?_⟩
   exact H (isMassive_fock specialUnitaryHom_mem_unitaryGroup h0 h1 hβ ht hΔ₀.le (min_le_left _ _))
-    (isFermionic_fock hzc hz2 rfl) (fun _ s ↦ FermionFock.involute_basis s) r
+    (isFermionic_fock hzc hz2 hDz) (fun _ s ↦ FermionFock.involute_basis s) r
 
 end YangMills
 

@@ -97,8 +97,9 @@ acts on the fermions of a vertex as their parity, up to a constant sign (`LGT.Ya
 and of `a₀ c`, the Hamiltonian with canonical fermions has a gauge-invariant ground state, unique up to a factor, with a gap of at least `(12/13) Δ₀` on the
 gauge-invariant states, and the entropy of the fermions and the links of every set `A` of vertices is at most `C |∂A|`, for every size of the lattice and without a
 cutoff. `Examples/SpecialUnitaryFermions.lean` states it for `SU(N)`, `N` even, with the fermions of the library in the defining representation and no other
-hypothesis than the bounds of the couplings. Not covered: odd `N`; masses of different signs on the two sublattices, since the general theorem asks for the same lowest state at all
-vertices (a relabelling of the states of a vertex should give it; not done); states with static charges.
+hypothesis than the bounds of the couplings. `Examples/StaggeredFermionAreaLaw.lean` has masses of either sign, such as staggered ones, by a relabelling of the states of the vertices with a negative mass,
+and the Kogut–Susskind couplings in terms of `g`: `exists_hasFermionAreaLaw_specialUnitary` for `SU(N)`, `N` even, `exists_hasFermionAreaLaw_unitary` for `U(N)`, `N ≥ 1`, and
+`exists_hasFermionAreaLaw` for a compact matrix group with a link gap and a parity element. Not covered: odd `N` for `SU(N)`; states with static charges; light fermions.
 
 Matter operators at different vertices anticommute, and in two dimensions a Jordan–Wigner ordering makes a hopping term a product
 along a string, `ψ†_x U_e ψ_y = ± (local) · ∏_{x < z < y} τ_z`, `τ_z` the fermion parity at `z`. So it is not in the algebra of its sites in
@@ -170,7 +171,10 @@ change to an order in which `A` comes first.
 * `R` conjugates the fermion operators, and the Hamiltonian, of one order to those of the other (`LGT.GaugeSystem.reorderSign_mul_string`, `reorderSign_mul_fermionHopping`).
 * The entropy does not depend on the new order, as long as `A` comes first (`fermionEntropy_eq`).
 * In such an order `ψ_v`, `ψ†_v` for `v ∈ A` act on the sites of `A` only (`isBoundedLocal_string`). So `R 𝔄(A) R` is contained in the algebra of the sites of `A`.
-  **Not in Lean**: that it is all of it, up to the idle factors and closure. For the Fock space of the vertices this is the irreducibility of the canonical anticommutation relations.
+* It is all of it, if the fermion operators of a vertex generate all operators of the vertex, as in the Fock space (`fermionAlgebra_eq_region`, `Models/YangMills/FermionAlgebra.lean`). Here
+  `𝔄(A)` is the double commutant of the fermion operators with the strings of any order `r`, of the operators of the links, and of the operators on the idle factors. So
+  **`fermionEntropy` is the entropy of the state on `𝔄(A)`** (`algebraEntropy_fermionAlgebra`), in the sense of `ManyBody.algebraEntropy`: the infimum of the Shannon entropies
+  of the measurements by minimal projections of the algebra. `HasFermionAreaLaw` is stated with it.
 
 For the proof use an order in which `A` comes first. Then `W`, `H̃` and `Ω̃` depend on `A` as well. The ground states for two orders are related by `R`, since each is unique. The constant of the area law does not, since it depends on the bounds of the
 Hamiltonian only.
@@ -187,6 +191,31 @@ most `r log 2`: with `ρ_b` the states of `A` for the values `b` of the bits, wi
 
 (`LGT.SiteEntropy.entanglementEntropy_controlled_le`, `LGT.YangMills.MatterSites.configEntropy_signL2_le`),
 and `S_f(A) ≤ (C + log 2) |∂A|`. Here `|∂A|` counts the links between `A` and its complement.
+
+### Tensor networks for the fermionic state
+
+**Status: a paper argument, unrefereed, not in Lean. The sign statement (T) was also checked by a computer enumeration on lattices of up to 4 × 3 vertices with random orders and
+random configurations.**
+
+*What the theorem for commuting matter gives.* `LGT.LocalCutoff.exists_hasNearbySitePEPS` is stated for planar Hamiltonians with product terms, so it should apply to `H̃` and approximate `Ω̃` by a
+projected entangled pair state. This application has not been written down in Lean. It is a statement on `Ω̃`, **not on `Ψ = W Ω̃`**: `W` couples links that are far apart, so that `Ψ` is not in this way a
+projected entangled pair state of the ordered (Jordan–Wigner) tensor product.
+
+*What it should give for `Ψ`: a fermionic projected entangled pair state.* Let every bond carry the bit `p_e` of its link, and put a virtual fermion mode at both ends of the
+link `e`, occupied if `p_e = 1`. Let `c_v = 1` for all `v`, so that in a gauge-invariant state the fermion number at `v` is `Σ_{e ∋ v} p_e` mod 2. Then the tensors of a gauge-invariant network are even, and
+they define commuting operators with the physical and the virtual modes. Contract the virtual modes of every link.
+
+* **(T)** The sign of this contraction, relative to the ordered physical modes, is `W = (-1)^{q(p)}` times signs that are functions of the parities at one vertex.
+
+*Argument.* Moving the physical modes to the front gives `(-1)^{K(K-1)/2}`, `K` the number of the vertices with an odd fermion number. `K` is even, since every link has two ends, so this is `(-1)^{K/2} = Π_v i^{n_v}`, with
+`n_v ∈ {0, 1}` the parity at `v`. Pairing the virtual modes gives a sign `-1` for every two occupied links that cross as chords in the order of the vertices. For links without a common vertex this is interlacing, the form `M` above. For links
+with a common vertex, and for the orientation of a link, it is a function of the parities at that vertex or on that link.
+
+The signs at a vertex can be absorbed in its tensor. So a gauge-invariant network for `Ω̃` of bond dimension `D` gives a fermionic network for `Ψ`, with bond dimension at most `2 D`: the factor 2 is needed if the bond does not show
+`p_e` at both ends. `W` is unitary, so the error is the same. Unlike `W`, the fermionic network does not refer to an order of the vertices.
+
+*What is open here:* the signs `c_v = -1`, which occur for `U(N)` with odd `N` and a negative mass and make the tensor of such a vertex odd; a definition of fermionic networks in Lean that contains this case and the
+statement (T); the application of the approximation theorem to `H̃`.
 
 ### Odd `N`: open
 
