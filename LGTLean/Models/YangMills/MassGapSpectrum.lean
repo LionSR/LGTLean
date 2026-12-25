@@ -115,11 +115,11 @@ variable {MM : V → Type*} [∀ v, AddCommGroup (MM v)] [∀ v, Module ℂ (MM 
   (bM : ∀ v, Module.Basis (κM v) ℂ (MM v))
 
 /-- **Static charges in the spectrum of the self-adjoint Hamiltonian**, for a compact gauge group at
-strong coupling and matter in arbitrary representations at the vertices that admit a gauge-invariant
-state. If at least `R` links carry flux in every gauge-invariant state, the spectrum of the
-Hamiltonian on the Hilbert space of the gauge-invariant states is real, and its least point is
-`LGT.YangMills.groundEnergy`, which is at least `E₀ + δ R`, with `E₀` the vacuum energy of the pure
-theory. -/
+strong coupling and matter in arbitrary representations at the vertices, provided that a
+gauge-invariant state exists. If at least `R` links carry flux in every gauge-invariant state, the
+spectrum of the Hamiltonian on the Hilbert space of the gauge-invariant states is real, and its
+least point is `LGT.YangMills.groundEnergy`, which is at least `E₀ + δ R`, with `E₀` the vacuum
+energy of the pure theory. -/
 theorem static_spectrum (hc : HasLinkGap T c)
     (hs : IsStrongCoupling Λ (Fintype.card n) a plaq β c Δ v k d) {R : ℕ}
     (hR : ∀ A : Finset E, IsFluxSupport Λ matter T A → R ≤ A.card)

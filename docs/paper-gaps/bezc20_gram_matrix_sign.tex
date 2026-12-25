@@ -1,0 +1,82 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{A Sign in the Gram Matrix of the Periodic Gaussian States}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+For the time-dependent variational principle Bender, Emonts, Zohar and Cirac~\cite{Bender2020Real},
+file \texttt{main.tex}, need the Gram matrix $G_{kk'}$ of the derivatives of the periodic Gaussian
+state with respect to $\gamma^R_k$, projected onto the orthogonal complement of the state (lines
+489--497). With $r_k=\gamma^I_k/\gamma^R_k$ and $m_k$ the number of momenta in the class $\{k,-k\}$,
+lines 901--907 print
+\begin{align}
+    G_{kk'} & =\frac{\pi^2}4m_km_{k'}
+    \bigl(\langle|N_k|^2|N_{k'}|^2\rangle-\langle|N_k|^2\rangle\langle|N_{k'}|^2\rangle\bigr)
+    \bigl[(1-r_k^2)(1-r_{k'}^2)-4r_kr_{k'} \notag\\
+     & \quad+2ir_k(1-r_{k'}^2)-2i(1-r_k^2)r_{k'}\bigr] \notag\\
+     & \quad+\delta_{kk'}m_k\Bigl(\frac1{8(\gamma^R_k)^2}
+    -\frac\pi2\langle|N_k|^2\rangle
+    \Bigl(\frac1{\gamma^R_k}+\frac{(\gamma^I_k)^2}{(\gamma^R_k)^3}\Bigr)\Bigr) .
+    \label{eq:bezc20_gm_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The scalar product of two periodic states is a sum over the integer vectors $N$ of sum zero of
+integrals over the real vectors $x$ of sum zero (lines 212--222). In the term $N$ the mean of
+$|x_k|^2$ on the right is $\pi/(2\gamma^R_k)+\pi^2(1-ir_k)^2|N_k|^2$, and that of $|x_k-2\pi N_k|^2$
+on the left is the complex conjugate. The bracket in (\ref{eq:bezc20_gm_printed}) is therefore
+\begin{align}
+    (1+ir_k)^2(1-ir_{k'})^2
+    =(1-r_k^2)(1-r_{k'}^2)+4r_kr_{k'}+2ir_k(1-r_{k'}^2)-2i(1-r_k^2)r_{k'} .
+    \label{eq:bezc20_gm_bracket}
+\end{align}
+With this bracket (\ref{eq:bezc20_gm_printed}) holds for all $\gamma^R_k=\gamma^R_{-k}>0$, all even
+$\gamma^I$, all real $\epsilon$ and all $k,k'\neq0$, where $\delta_{kk'}$ refers to the classes
+$\{k,-k\}$. The diagonal term is the printed one.
+
+For $k=k'$ the two brackets differ by $8r_k^2$. Without static charges the variance of $|N_k|^2$ is
+positive, since the weight is positive and $|N_k|^2$ is not constant. The printed formula is then
+false at $k=k'$ whenever $\gamma^I_k\neq0$.\footnote{Formal declarations: the one-mode and the
+several-mode integrals \leanid{LGT.GaussianOverlap.integral_kernel} and
+\leanid{LGT.GaussianOverlap.integral_prod_kernel} in
+\path{LGTLean/Examples/GaussianOverlap.lean}; and in
+\path{LGTLean/Examples/CompactQEDGram.lean}
+\leanid{LGT.CompactQED.hasDerivAt_gaussian},
+\leanid{LGT.CompactQED.gram_eq},
+\leanid{LGT.CompactQED.variance_ne_zero} and
+\leanid{LGT.CompactQED.gram_ne_printed}.}
+
+\section{Consequences}
+
+The two formulas agree for $\gamma^I=0$, hence for the ground states. They differ along a real-time
+evolution, where the inverse of $G$ enters the equations of motion. The Gram matrix is defined here
+by the scalar product as the source reduces it, a sum of integrals over $\mathbb R^{L^2-1}$; the
+reduction from the integral over the angles $\theta_p$ is not formalized.
+
+\section{Verdict}
+
+The sign of $4r_kr_{k'}$ in (\ref{eq:bezc20_gm_printed}) must be $+$. The corrected formula is
+formalized, and the printed one is refuted for all parameters with $\gamma^I_k\neq0$ in the absence
+of static charges.
+
+\begin{thebibliography}{1}
+\bibitem{Bender2020Real}
+J. Bender, P. Emonts, E. Zohar and J. I. Cirac,
+\emph{Real-time dynamics in 2+1d compact QED using complex periodic Gaussian
+states}, arXiv:2006.10038v2.
+\end{thebibliography}
+
+\end{document}

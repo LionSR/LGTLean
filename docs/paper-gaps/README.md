@@ -29,6 +29,10 @@ Notes:
   is negative for a positive mass with the definition of the source; the print
   has the opposite sign. The bulk limit `eq:freecondbulk` is proved with the same
   correction and an error bound, and its logarithm for `x → ∞`.
+- `bccjk16_crossing_point.tex` (local correction, resolved): the crossing point of
+  two blocks of the Schwinger model with two flavours, from one energy in each block
+  (arXiv:1611.00705, line 195), needs the numbers of the second block in the products
+  with its chemical potentials; the printed value is off by `ν̄₀ - ν̄₁`.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
@@ -80,7 +84,9 @@ Notes:
 - `zb14_link_truncation.tex` (scope restriction, open): the truncated links of
   arXiv:1409.3085 (lines 569–573) and arXiv:1503.02312 (lines 1867–1898) stand
   for truncated theories, not for `U(1)` or `SU(2)`; lists where the cutoff is
-  exact or the bounds are uniform in it. Open: the spin-gauge model at large `ℓ`.
+  exact, the bounds are uniform in it, or the limit of a large cutoff is proved.
+  Open: changes of variables that divide by the link variable, phases away from
+  strong coupling, and the models at `J_max = 1/2`.
 - `zb14_finite_fourier_scope.tex` (scope restriction, resolved): the Fourier
   transform of arXiv:1409.3085 (lines 93–101) and Prop. 3 (lines 469–483) are
   formalized for finite groups and, with the Haar measure, for every compact
@@ -487,17 +493,26 @@ Notes:
   of the theta function in arXiv:2006.10038v2 has the factor
   `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable;
   the corrected relation is proved for every `g`.
-- `bezc20_poisson_summation_electric.tex` (local correction, resolved): the
-  low-width form of `⟨|N_k|²⟩` in arXiv:2006.10038v2, `elinfinitesum`, has no
-  factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The corrected form is proved for every
-  `L`, and the printed one fails for every `L ≥ 2` at some `k ≠ 0`.
-- `bezc20_half_shift_phase.tex` (local correction, resolved): the Fourier
-  components of `½ δ_p` in `maginfinitesum` are `e^{+ip·k}/(2L)`, not
-  `e^{-ip·k}/(2L)`. The print is refuted for every `p ≠ -p` and a suitable `ε`, at
-  `γ^I = 0`; it is harmless for `ε = 0` there.
-- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the low-width
-  form of `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` lacks the term
-  `⟨(-1)^{N_p} cosh(…)⟩/(2πγ_k)`. Corrected and refuted for `γ^I = 0`.
+- `bezc20_poisson_summation_electric.tex` (local correction, resolved): in the
+  second form of `⟨|N_k|²⟩` of arXiv:2006.10038v2 the first term is
+  `1/(2πγ_k)`, without the factor `4 - 2cos(2πk₁/L) - 2cos(2πk₂/L)`. The printed
+  form fails at some momentum on every torus with `L ≥ 2`.
+- `bezc20_half_shift_phase.tex` (local correction, resolved): the modes of the half
+  shift in the magnetic sums of arXiv:2006.10038v2 are `(1/2L) e^{+ip·k}`, not
+  `(1/2L) e^{-ip·k}`. The print gives the average at the plaquette `-p`; it is
+  refuted for two static charges, and leaves the magnetic energy unchanged for
+  `γ^I = 0`.
+- `bezc20_magnetic_second_moment.tex` (local correction, resolved): the second form of
+  `⟨(-1)^{N_p} |N_k|² cosh(…)⟩` in arXiv:2006.10038v2 lacks the term
+  `1/(2πγ_k) ⟨(-1)^{N_p} cosh(…)⟩`. The print is refuted for all real parameters.
+- `bezc20_gram_matrix_sign.tex` (local correction, resolved): the Gram matrix of the
+  tangent vectors in arXiv:2006.10038v2 has `+ 4 r_k r_{k'}`, `r_k = γ_k^I / γ_k^R`,
+  not `- 4 r_k r_{k'}`. The corrected matrix is formalized, and the print is refuted
+  on the diagonal for `γ_k^I ≠ 0` without static charges.
+- `bezc20_electric_field_static_part.tex` (local correction, resolved): the printed
+  expectation value of the electric field in arXiv:2006.10038v2 is its transversal
+  part, which has no divergence. With static charges the Coulomb field and the
+  constant field are to be added.
 - `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
   the expectation value of the mass terms needs no average over the gauge field. It
   is an average with the weight `p(G)`, since the state of the fermions depends on
@@ -539,7 +554,7 @@ Notes:
 - `zwbc16_plaquette_expansion.tex` (local-correction, resolved): for `SU(2)` a Wilson loop is
   self-adjoint, so the expansion of a plaquette in arXiv:1607.08115 counts one correction
   twice and contradicts the value `z⁴/2` that follows it. On the torus every plaquette occurs
-  once, with the coefficient `z⁴/4`.
+  once, with the coefficient `z⁴/4`, and its expectation value is `Re(z⁴)/2 + O(z⁵)`.
 - `zwbc16_wilson_line_rate.tex` (local-correction, resolved): the rate of decay of a long Wilson
   line in arXiv:1607.08115, line 1400, is not the ratio of the two largest eigenvalues of the row
   operator with the line, but the ratio of its leading eigenvalue to that of the row operator
@@ -553,6 +568,10 @@ Notes:
 - `zwbc16_bcs_sign.tex` (local-correction, resolved): with the Fourier transform of
   arXiv:1607.08115 the pairing function of the state at `x = z = 0` is
   `-2t²(sin k₁ - i sin k₂)`; the printed parent Hamiltonian belongs to this sign.
+- `zwbc16_wilson_loop_orders.tex` (clarification, resolved): arXiv:1607.08115 finds the order
+  `z^{4A}` of the area for the `1 × l` and `2 × 2` Wilson loops and says that larger loops
+  behave differently. This begins with the `3 × 3` square, which is of the order `z^28`, not
+  `z^36`; every `l × w` loop with `l, w ≥ 2` is `O(z^{3P-8})` with the perimeter `P`.
 - `zcr12c_flux_bound.tex` (false source, resolved): in the simulation of the
   `SU(2)` theory in one dimension (arXiv:1211.2241, lines 316–321 and 490–496)
   the flux is said never to exceed `j = 1/2`, and the simulation to be exact to
@@ -560,6 +579,12 @@ Notes:
   sites the flux `j = 1` occurs in the fourth order, and the two Hamiltonians
   differ there. The bound on the flux by the triangle inequality at a vertex is
   formalized on arbitrary finite lattices.
+- `zcr12_atomic_exchange.tex` (local correction, resolved): in the exchange
+  Hamiltonian of atoms of spin one with the printed rates (arXiv:1204.6574, lines
+  148–173), the electric energy has the coefficient `μ - Ω²/λ`, not `μ`, up to
+  `O(ε)`; the difference is of the order of the plaquette term of the second step.
+  The effective Hamiltonian of second order is proved on every square lattice, with
+  a remainder of norm at most `486 |E| ε`.
 - `zcr12_spin_penalty_coefficients.tex` (local correction, resolved): in the
   gauge theory of spins on the links from a Gauss-law penalty, `L_x L_x' + L_y L_y'`
   is `c† d' + h.c.` with `c = L₋/√2`, not twice that (arXiv:1204.6574, line 178);
@@ -577,3 +602,49 @@ Notes:
   `thm:Zeno` and `thm:Zeno2` of arXiv:2006.16248, proportional to
   `t² log r / r`, are false for every odd `r` at short times. The bounds with
   two terms hold.
+- `bccjs15_electric_expansion.tex` (local correction, resolved): the expansion of the
+  electric energy of the Schwinger model in the spins (arXiv:1505.00279, lines 730–736)
+  lacks the factor `¼` in front of the terms of the first order. The corrected identity
+  holds on every chain; the printed operator is a different one on every chain with a link.
+- `sbccj14_boundary_flux.tex` (local correction, resolved): arXiv:1412.0596, line 139,
+  sets `L(0) = 0` for the link to the right of the site 0. The vanishing field is the one to
+  the left of the chain; with the printed value the charge of the site 0 is missing on
+  every link.
+- `gzc17_bosonic_enhancement.tex` (local correction, resolved): the auxiliary particles
+  of arXiv:1702.05492 are bosons, and a hop into an occupied vertex has the matrix element
+  `√2`. The second-order term is `-(ε²/λ) Σ (U U† + U† U)`, twice the printed one (line
+  1091), and the plaquette has the coefficient `-11 ε⁴/λ³`, not `-(5/2) ε⁴/λ³` (lines 517
+  and 1138); the printed values belong to matrix elements equal to one.
+- `qtflag19_noise_rate.tex` (local correction, resolved): white noise coupled by
+  `√(2κ) Σ ξ G` gives the effective Hamiltonian `H - i κ Σ G²`; arXiv:1911.00003, line 999,
+  prints `κ²`, which no normalization of the noise independent of `κ` gives.
+- `bccjs13_free_condensate_sign.tex` (local correction, resolved): the condensate of the free
+  staggered chain, for the operator defined in arXiv:1310.4118, lines 143–145, is not positive
+  in any ground state with positive mass; the printed value, lines 155–158, is positive.
+- `kcb14_boson_gauge_phase.tex` (local correction, resolved): in the gauge transformation of the
+  truncated compact QED of arXiv:1407.4995, line 83, the phase of `b_{n-1}` has the wrong sign.
+- `kcb14_noise_double_sum.tex` (local correction, resolved): a change of the flux on one link
+  violates the Gauss law at both ends of the link, not at one site as in arXiv:1407.4995,
+  line 265; the constant of the estimate changes, the scaling does not.
+- `zfrc16_letter_magnetic_angle.tex` (local correction, resolved): the rotation of the control
+  that gives the magnetic evolution of a plaquette is `exp(-iλ_Bτ(Q̃ + Q̃†))`; arXiv:1607.03656,
+  line 139, has an additional factor 2 in the exponent.
+- `zfrc16_letter_plaquette_phase.tex` (local correction, resolved): the sequence for the stator of
+  a plaquette in arXiv:1607.03656, lines 277–280, contains a rotation of the control that gives a
+  relative phase `i`; without it the sequence is correct.
+- `bccjs15_purification_beta.tex` (clarification, resolved): the evolution of the vectorized
+  identity with `H ⊗ 1 + 1 ⊗ Hᵀ` reaches the thermal operator `e^{-βH}` at the time `β/2`; the
+  time is not named in arXiv:1505.00279, lines 706–722.
+- `sskbdc18_pos_coulomb_constant.tex` (local correction, resolved): the linear potential between
+  the charges in arXiv:1811.04899, line 102, lacks the factor `g²/2` of the electric term.
+- `bec23_staggered_charge.tex` (local correction, resolved): the background charge of the staggered
+  fermions in arXiv:2304.05916, line 150, stands on the even sites instead of the odd ones.
+- `bec23_isospin_sign.tex` (local correction, resolved): the isospin chemical potential in
+  arXiv:2304.05916, lines 678 and 690–694, has the wrong sign for the definitions given there.
+- `bec23_villain_sign.tex` (local correction, resolved): a sign is missing in the exponent of the
+  Villain approximation in arXiv:2304.05916, line 212.
+- `bec23_pair_rotation.tex` (local correction, resolved): the Gaussian operator of
+  arXiv:2304.05916, lines 268, 286 and 801–822, has a factor `½` too much, and the text and the
+  printed angle fill opposite eigenvectors of the hopping matrix.
+- `bec23_heisenberg_exchange.tex` (local correction, resolved): the exchange terms of the electric
+  energy at half filling in arXiv:2304.05916, lines 889–901, are to be summed over distinct sites.

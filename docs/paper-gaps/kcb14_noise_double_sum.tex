@@ -1,0 +1,89 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Sites Whose Gauss Law Is Violated by Noise on a Link}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+K\"uhn, Cirac and Ba\~nuls~\cite{Kuehn2014Quantum}, file \texttt{Qsim\_QED\_source.tex},
+estimate the violation $P=\sum_nU_n^\dagger U_n$ of the Gauss law caused by the noise
+$\lambda x(t)\sum_m(\bar L^+_m+\bar L^-_m)$ on the links. Here $U_n$ is the generator
+$G_n$ of the Gauss law of the site $n$ (truncated compact QED) or $U^{\mathbb{Z}_N}_n-1$
+($\mathbb{Z}_N$ model), and
+\begin{align}
+    G_n=L^z_n-L^z_{n-1}-\phi^\dagger_n\phi_n+\tfrac12\bigl[1-(-1)^n\bigr] ,
+    \label{eq:kcb14_noise_gauss}
+\end{align}
+with the link $n$ between the sites $n$ and $n+1$ (lines 61--65). The second-order term
+contains a sum over the sites $n$ and the links $m,k$. Line 265 states that
+$\bar L^\pm_m|\psi_0\rangle$ are eigenstates of $U_n$, ``with nonzero eigenvalue iff $m=n$'',
+and lines 255--263 reduce the sum to
+\begin{align}
+    -2\lambda^2x(t')x(t'')\sum_n\Bigl(
+    \langle\psi_0|\bar L^-_nU_n^\dagger U_n\bar L^+_n|\psi_0\rangle
+    +\langle\psi_0|\bar L^+_nU_n^\dagger U_n\bar L^-_n|\psi_0\rangle\Bigr).
+    \label{eq:kcb14_noise_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The flux on the link $m$ enters (\ref{eq:kcb14_noise_gauss}) at the sites $m$ and $m+1$. If a
+product state satisfies the Gauss law at every site and the flux on the link $m$ is changed by
+$k\neq0$, the violation at the site $v$ is nonzero if and only if $v=m$ or
+$v=m+1$.\footnote{Formal declarations: \leanid{LGT.Schwinger.gaussViolation_update},
+\leanid{LGT.Schwinger.gaussViolation_update_ne_zero_iff} in
+\path{LGTLean/Models/Schwinger/LinkNoise.lean}.} For $k=\pm1$
+\begin{align}
+    \sum_v(\text{violation at }v)^2=2,\qquad
+    \sum_v|\zeta^{\text{violation at }v}-1|^2=2\,|\zeta-1|^2\quad(|\zeta|=1).
+    \label{eq:kcb14_noise_sums}
+\end{align}
+\footnote{Formal declarations: \leanid{LGT.Schwinger.sum_gaussViolation_update_sq},
+\leanid{LGT.Schwinger.gauge_raise_tensorBasis},
+\leanid{LGT.Schwinger.sum_norm_gauge_sub_one_sq} in the same file.} The sum in the second-order
+term is therefore
+\begin{align}
+    \sum_m\sum_{n\in\{m,m+1\}}\Bigl(
+    \langle\psi_0|\bar L^-_mU_n^\dagger U_n\bar L^+_m|\psi_0\rangle
+    +\langle\psi_0|\bar L^+_mU_n^\dagger U_n\bar L^-_m|\psi_0\rangle\Bigr),
+    \label{eq:kcb14_noise_corrected}
+\end{align}
+and the two values of $n$ contribute equally.
+
+\section{Effect on the source}
+
+The printed sum (\ref{eq:kcb14_noise_printed}) contains half of the terms. The source uses only
+that the sum is $cN$ with some constant $c$ (lines 265--273), whose value it does not give. The
+dependence of the violation on $N$, $\lambda$, $t$ and $T$ is unchanged.
+
+\section{What is not formalized}
+
+The time-dependent perturbation theory is not formalized. The statements concern product
+states of the occupation and flux basis, such as the initial state of the source, with
+integer flux. In the $\mathbb{Z}_N$ model the flux is an integer modulo $N$, and the second
+sum in (\ref{eq:kcb14_noise_sums}) with $\zeta=e^{2\pi i/N}$ depends on it only modulo $N$.
+
+\section{Verdict}
+
+``Iff $m=n$'' is to be replaced by ``iff $n=m$ or $n=m+1$'', and the single sum by
+(\ref{eq:kcb14_noise_corrected}).
+
+\begin{thebibliography}{1}
+\bibitem{Kuehn2014Quantum}
+S. K\"uhn, J. I. Cirac, and M. C. Ba\~nuls,
+\emph{Quantum simulation of the Schwinger model: A study of feasibility},
+arXiv:1407.4995.
+\end{thebibliography}
+
+\end{document}

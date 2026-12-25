@@ -20,10 +20,9 @@ constant function one exponentially and uniformly on the group:
 ```
 No commutativity and no invariance of `w` under conjugation or inversion is assumed.
 
-The sum over the intermediate points of a chain with the factor `w(s_i⁻¹ s_{i+1})` on each of its
-`n + 1` links is `|G|^n w^{*(n+1)}(x⁻¹ u)`, where `x` and `u` are the end points
-(`sum_chain_eq_convPow`). In two space-time dimensions `w` is the Boltzmann factor of a plaquette
-and this is Migdal's recursion for the integration over the links inside a strip.
+In two space-time dimensions `w` is the Boltzmann factor of a plaquette, and the integration over
+the links inside a rectangle gives a convolution power with one factor for each plaquette, which is
+Migdal's recursion (`LGTLean/Gauge/RectangleIntegration.lean`).
 
 This file mentions no gauge theory and belongs in QICLean.
 
@@ -33,7 +32,7 @@ Source: A. A. Migdal, *Recursion equations in gauge field theories*, Sov. Phys. 
 ## Main statements
 
 * `LGT.ConvolutionPower.abs_convPow_succ_sub_one_le` — convergence to the constant function.
-* `LGT.ConvolutionPower.sum_chain_eq_convPow` — summation over a chain.
+* `LGT.ConvolutionPower.convPow_succ_mem_Icc` — bounds by the extreme values of `w`.
 -/
 
 open Finset
@@ -126,10 +125,30 @@ theorem convPow_one (w : G → ℝ) : convPow w 1 = w := by
   have hc : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   simp [field]
 
-theorem mean_convPow {w : G → ℝ} (hmean : mean w = 1) (n : ℕ) : mean (convPow w n) = 1 := by
+theorem mean_convPow (w : G → ℝ) (n : ℕ) : mean (convPow w n) = mean w ^ n := by
   induction n with
   | zero => simp [mean, convPow]
-  | succ n ih => rw [convPow_succ, mean_conv, hmean, ih, one_mul]
+  | succ n ih => rw [convPow_succ, mean_conv, ih, pow_succ']
+
+theorem convPow_nonneg {w : G → ℝ} (hw : ∀ g, 0 ≤ w g) (n : ℕ) (g : G) : 0 ≤ convPow w n g := by
+  induction n generalizing g with
+  | zero =>
+    simp only [convPow]
+    split_ifs <;> positivity
+  | succ n ih => exact mul_nonneg (by positivity) (sum_nonneg fun x _ ↦ mul_nonneg (hw x) (ih _))
+
+/-- **The convolution powers of a function between `α ≥ 0` and `β`**, divided by the powers of its
+mean value, are between `α` and `β`. -/
+theorem convPow_succ_mem_Icc {w : G → ℝ} {α β : ℝ} (hα : 0 ≤ α) (hw : ∀ g, α ≤ w g ∧ w g ≤ β)
+    (n : ℕ) (g : G) : convPow w (n + 1) g ∈ Set.Icc (α * mean w ^ n) (β * mean w ^ n) := by
+  have h0 := convPow_nonneg (fun g ↦ hα.trans (hw g).1) n
+  have key : ∀ r : ℝ, mean (fun x ↦ r * convPow w n (x⁻¹ * g)) = r * mean w ^ n := fun r ↦ by
+    rw [← mean_convPow, mean, mean, ← mul_sum, mul_left_comm]
+    exact congrArg (fun t ↦ r * ((Fintype.card G : ℝ)⁻¹ * t))
+      (Equiv.sum_comp ((Equiv.inv G).trans (Equiv.mulRight g)) (convPow w n))
+  rw [convPow_succ, conv_eq_mean, ← key, ← key]
+  exact ⟨mean_mono fun x ↦ mul_le_mul_of_nonneg_right (hw x).1 (h0 _),
+    mean_mono fun x ↦ mul_le_mul_of_nonneg_right (hw x).2 (h0 _)⟩
 
 /-- **Convergence of convolution powers.** If `w` has average one, `w ≥ c` and `|w - 1| ≤ M`, then
 `|w^{*(n+1)} - 1| ≤ (1 - c)^n M` at every point of the group. -/
@@ -141,7 +160,7 @@ theorem abs_convPow_succ_sub_one_le {w : G → ℝ} {c M : ℝ} (hw : ∀ g, c �
   | succ n ih =>
     have hz : mean (fun g ↦ convPow w (n + 1) g - 1) = 0 := by
       have := mean_sub (convPow w (n + 1)) fun _ ↦ 1
-      rw [mean_convPow hmean, mean_const, sub_self] at this
+      rw [mean_convPow, hmean, one_pow, mean_const, sub_self] at this
       exact this
     have h := abs_conv_le hw hmean hz ih g
     have hs : conv w (fun g ↦ convPow w (n + 1) g - 1) g = convPow w (n + 1 + 1) g - 1 := by
@@ -153,40 +172,57 @@ theorem abs_convPow_succ_sub_one_le {w : G → ℝ} {c M : ℝ} (hw : ∀ g, c �
     rw [hs] at h
     rwa [pow_succ', mul_assoc]
 
-/-- **Summation over a chain.** The sum over the `n` intermediate points of a chain from `x` to `u`
-of the product of `w(s⁻¹ s')` over its `n + 1` links is `|G|^n` times the convolution power at
-`x⁻¹ u`. -/
-theorem sum_chain_eq_convPow (w : G → ℝ) (n : ℕ) (x u : G) :
-    ∑ s : Fin n → G, ∏ i : Fin (n + 1),
-        w (((Fin.cons x s : Fin (n + 1) → G) i)⁻¹ * (Fin.snoc s u : Fin (n + 1) → G) i) =
-      (Fintype.card G : ℝ) ^ n * convPow w (n + 1) (x⁻¹ * u) := by
-  induction n generalizing x with
-  | zero => simp [convPow_one, Fin.snoc]
+omit [DecidableEq G] in
+theorem conv_assoc (f h k : G → ℝ) : conv (conv f h) k = conv f (conv h k) := by
+  funext g
+  have h₁ : ∀ x, conv f h x * k (x⁻¹ * g) =
+      ∑ y, (Fintype.card G : ℝ)⁻¹ * (f y * (h (y⁻¹ * x) * k (x⁻¹ * g))) := fun x ↦ by
+    rw [conv, mul_assoc, sum_mul, mul_sum]
+    exact sum_congr rfl fun y _ ↦ by ring
+  have h₂ : ∀ y, ∑ x, (Fintype.card G : ℝ)⁻¹ * (f y * (h (y⁻¹ * x) * k (x⁻¹ * g))) =
+      f y * conv h k (y⁻¹ * g) := fun y ↦ by
+    rw [conv, ← Equiv.sum_comp (Equiv.mulLeft y), mul_sum, mul_sum]
+    refine sum_congr rfl fun x _ ↦ ?_
+    simp only [Equiv.coe_mulLeft, inv_mul_cancel_left, mul_inv_rev, mul_assoc]
+    ring
+  rw [conv, conv, sum_congr rfl fun x _ ↦ h₁ x, sum_comm, sum_congr rfl fun y _ ↦ h₂ y]
+
+/-- The power zero is a left unit. -/
+theorem conv_convPow_zero (w h : G → ℝ) : conv (convPow w 0) h = h := by
+  funext g
+  have hc : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp [conv, convPow, hc]
+
+theorem conv_convPow (w : G → ℝ) (m n : ℕ) :
+    conv (convPow w m) (convPow w n) = convPow w (m + n) := by
+  induction m with
+  | zero => rw [conv_convPow_zero, Nat.zero_add]
+  | succ m ih => rw [convPow_succ, conv_assoc, ih, Nat.add_right_comm, convPow_succ]
+
+/-- A convolution power of a convolution power. -/
+theorem convPow_convPow (w : G → ℝ) (m n : ℕ) : convPow (convPow w m) n = convPow w (m * n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [convPow_succ, ih, conv_convPow, Nat.mul_succ, Nat.add_comm]
+
+theorem convPow_const_mul (w : G → ℝ) (κ : ℝ) (n : ℕ) (g : G) :
+    convPow (fun x ↦ κ * w x) n g = κ ^ n * convPow w n g := by
+  induction n generalizing g with
+  | zero => simp [convPow]
   | succ n ih =>
-    have hc : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-    rw [← (Fin.consEquiv fun _ : Fin (n + 1) ↦ G).sum_comp, Fintype.sum_prod_type]
-    have hstep : ∀ (y : G) (s : Fin n → G),
-        ∏ i : Fin (n + 1 + 1), w (((Fin.cons x (Fin.cons y s : Fin (n + 1) → G) :
-            Fin (n + 1 + 1) → G) i)⁻¹ *
-          (Fin.snoc (Fin.cons y s : Fin (n + 1) → G) u : Fin (n + 1 + 1) → G) i) =
-        w (x⁻¹ * y) * ∏ i : Fin (n + 1),
-          w (((Fin.cons y s : Fin (n + 1) → G) i)⁻¹ * (Fin.snoc s u : Fin (n + 1) → G) i) := by
-      intro y s
-      rw [← Fin.cons_snoc_eq_snoc_cons, Fin.prod_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ]
-    have hsum : ∀ y : G, ∑ s : Fin n → G, ∏ i : Fin (n + 1 + 1),
-        w (((Fin.cons x (Fin.cons y s : Fin (n + 1) → G) : Fin (n + 1 + 1) → G) i)⁻¹ *
-          (Fin.snoc (Fin.cons y s : Fin (n + 1) → G) u : Fin (n + 1 + 1) → G) i) =
-        (Fintype.card G : ℝ) ^ n * (w (x⁻¹ * y) * convPow w (n + 1) (y⁻¹ * u)) := by
-      intro y
-      rw [sum_congr rfl fun s _ ↦ hstep y s, ← mul_sum, ih y]
-      ring
-    refine (sum_congr rfl fun y _ ↦ hsum y).trans ?_
-    have hshift : ∑ y, w (x⁻¹ * y) * convPow w (n + 1) (y⁻¹ * u) =
-        ∑ y, w y * convPow w (n + 1) (y⁻¹ * (x⁻¹ * u)) := by
-      rw [← Equiv.sum_comp (Equiv.mulLeft x)]
-      simp [mul_assoc]
-    rw [← mul_sum, hshift, convPow_succ w (n + 1), conv, pow_succ]
-    field_simp
+    simp only [convPow_succ, conv, ih, mul_sum]
+    exact sum_congr rfl fun x _ ↦ by ring
+
+/-- The convolution powers of a class function are class functions. -/
+theorem convPow_conj {w : G → ℝ} (hw : ∀ g h, w (h * g * h⁻¹) = w g) (n : ℕ) (g h : G) :
+    convPow w n (h * g * h⁻¹) = convPow w n g := by
+  induction n generalizing g with
+  | zero => simp [convPow]
+  | succ n ih =>
+    rw [convPow_succ, conv, conv, ← Equiv.sum_comp (MulAut.conj h).toEquiv]
+    refine congrArg _ (sum_congr rfl fun x _ ↦ ?_)
+    have hx : (h * x * h⁻¹)⁻¹ * (h * g * h⁻¹) = h * (x⁻¹ * g) * h⁻¹ := by group
+    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
+    rw [hw, hx, ih]
 
 end LGT.ConvolutionPower

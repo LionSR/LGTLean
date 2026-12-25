@@ -1,0 +1,112 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Matrix Elements of Bosons in Virtual Loops}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Gonz\'alez-Cuadra, Zohar and Cirac~\cite{GonzalezCuadra2017Quantum}, file
+\texttt{NJP.tex}, obtain the plaquette interaction from virtual hops of auxiliary bosons
+$\chi_{\mathbf n}$ on the vertices. The operators $\chi^\dagger_{\mathbf n}$ and
+$\chi_{\mathbf n}$ are the bosonic creation and annihilation operators, and
+$N^\chi_{\mathbf n}=\chi^\dagger_{\mathbf n}\chi_{\mathbf n}$ is the number operator
+(line 300). The constraint and the interaction are
+\begin{align}
+    H_0&=\lambda\sum_{\mathbf n}N^\chi_{\mathbf n}(N^\chi_{\mathbf n}-1),\qquad
+    H_{\mathrm{int}}=\epsilon\sum_{\mathbf n,k}
+    \bigl(\chi^\dagger_{\mathbf n}\mathcal U^\dagger_{\mathbf n,k}\chi_{\mathbf n+\hat k}
+    +h.c.\bigr),
+    \label{eq:gzc_be_model}
+\end{align}
+and the low-energy state has one boson at every vertex. With the projection $P_0$ onto
+this state and the reduced resolvent $K$ of $H_0$, the second order is
+$-P_0H_{\mathrm{int}}KH_{\mathrm{int}}P_0$ (line 1069), and the loops in the fourth order
+come from $-P_0H_{\mathrm{int}}KH_{\mathrm{int}}KH_{\mathrm{int}}KH_{\mathrm{int}}P_0$
+(lines 1132--1140). The source gives
+\begin{align}
+    H^{(2)}&=-\frac{\epsilon^2}{2\lambda}\sum_{\mathbf n,k}
+    \bigl(\mathcal U_{\mathbf n,k}\mathcal U^\dagger_{\mathbf n,k}
+    +\mathcal U^\dagger_{\mathbf n,k}\mathcal U_{\mathbf n,k}\bigr),
+    \label{eq:gzc_be_second_printed}\\
+    H_\square&=-\frac52\,\frac{\epsilon^4}{\lambda^3}\sum
+    \bigl(\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger+h.c.\bigr)
+    \label{eq:gzc_be_fourth_printed}
+\end{align}
+in line 1091 and in lines 517, 566, 578, 632 and 1138.
+
+\section{Corrected statement}
+
+Let $w$ be the matrix element of $\chi$ between two bosons and one at a vertex, and let
+the one between one boson and none be $1$. A hop between two vertices with one boson each
+has the matrix element $w$, and the intermediate state has the energy $2\lambda$. On
+every lattice without loops and multiple links
+\begin{align}
+    H^{(2)}=-\frac{\epsilon^2w^2}{2\lambda}\sum_{\mathbf n,k}
+    \bigl(\mathcal U_{\mathbf n,k}\mathcal U^\dagger_{\mathbf n,k}
+    +\mathcal U^\dagger_{\mathbf n,k}\mathcal U_{\mathbf n,k}\bigr).
+    \label{eq:gzc_be_second_general}
+\end{align}
+The four hops along a plaquette in one direction occur in $4!$ orders. Their sum with the
+matrix elements and the energy denominators gives, on any finite set of vertices and for
+commuting operators on the four links,
+\begin{align}
+    H_\square=-\frac{w^6+3w^4+w^2}{2}\,\frac{\epsilon^4}{\lambda^3}\sum
+    \bigl(\mathcal U_1\mathcal U_2\mathcal U_3^\dagger\mathcal U_4^\dagger+h.c.\bigr).
+    \label{eq:gzc_be_fourth_general}
+\end{align}
+For bosons $w^2=2$, so the two coefficients are
+\begin{align}
+    -\frac{\epsilon^2}{\lambda}\qquad\text{and}\qquad-11\,\frac{\epsilon^4}{\lambda^3}.
+    \label{eq:gzc_be_corrected}
+\end{align}
+\footnote{Formal declarations: \leanid{LGT.LoopMethod.secondOrder_link},
+\leanid{LGT.LoopMethod.sum_loop_link}, \leanid{LGT.LoopMethod.secondOrder_coeff} and
+\leanid{LGT.LoopMethod.fourthOrder_coeff} in
+\path{LGTLean/Examples/LoopMethodBosons.lean}.}
+In particular the electric term of the second order,
+$(\epsilon^2/\lambda)\,4/(N_{0,l}(N_{0,l}+2))\sum E^2$ in lines 542 and 1091, is doubled.
+
+\section{The printed coefficients}
+
+Formulas (\ref{eq:gzc_be_second_printed}) and (\ref{eq:gzc_be_fourth_printed}) are
+(\ref{eq:gzc_be_second_general}) and (\ref{eq:gzc_be_fourth_general}) at
+$w=1$.\footnote{Formal declaration: \leanid{LGT.LoopMethod.fourthOrder_coeff_unit}; for
+nonzero link operators the two loop terms differ,
+\leanid{LGT.LoopMethod.sum_loop_link_ne_printed}.} This cannot be read as a convention for
+$\chi$: with $w=1$ the operator $\chi^\dagger\chi$ has the value $1$ in the state with two
+bosons, so it is not the number operator, and $\chi^\dagger\chi\chi^\dagger\chi-
+\chi^\dagger\chi$, which is the constraint in line 480, vanishes there. Nor is it the case
+of hard-core bosons, for which the intermediate states do not exist.
+
+\section{What follows}
+
+The couplings (lines 584--589 and 634--645) are defined through the two coefficients, so
+the same derivation gives them with (\ref{eq:gzc_be_corrected}). The form of the effective
+Hamiltonian does not change. The other coefficients of the fourth order in the source,
+such as those of $E^4$ and of the neighbouring links, also contain matrix elements between
+one and two bosons; they are not formalized.
+
+\section{Verdict}
+
+The coefficients of lines 1091 and 1138 are those of hops with all matrix elements one;
+for the bosons of the source they are the ones in (\ref{eq:gzc_be_corrected}).
+
+\begin{thebibliography}{1}
+\bibitem{GonzalezCuadra2017Quantum}
+D. Gonz\'alez-Cuadra, E. Zohar and J. I. Cirac,
+\emph{Quantum Simulation of the Abelian-Higgs Lattice Gauge Theory with Ultracold Atoms},
+arXiv:1702.05492.
+\end{thebibliography}
+
+\end{document}
