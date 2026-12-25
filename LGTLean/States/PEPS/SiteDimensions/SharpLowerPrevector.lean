@@ -82,9 +82,9 @@ theorem terminalPartition_statusMarginalMoments
   | inr s => exact (hmom s.fst.val s.snd g).right (Nat.succ_le_of_lt s.fst.isLt) U hU u hu
 
 open Classical in
-/-- **The sharp lower comparison** for `k` copies. The matrix `H` has a gap above `Ωt` by hypothesis,
-`E` is any family of terms with sum `H ⊗ 1`, and the moments of the regions are bounded by hypothesis
-with the coefficient `K` for `|v| ≤ rMom`. -/
+/-- **The sharp lower comparison** for `k` copies. The matrix `H` has a gap above `Ωt` by
+hypothesis, `E` is any family of terms with sum `H ⊗ 1`, and the moments of the regions are bounded
+by hypothesis, with the coefficient `K` for `|v| ≤ rMom`. -/
 theorem exists_scan_sharp_lower_norm
     {V I ι : Type} [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I] [Fintype ι]
     {q : V → ℕ} {d : ℕ} [∀ v, NeZero (q v)] [NeZero d] (a : ℝ) (ha : 0 < a) :

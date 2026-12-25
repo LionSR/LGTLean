@@ -1539,7 +1539,9 @@ import LGTLean.States.PEPS.SiteDimensions.MarginalTails
 import LGTLean.States.PEPS.SiteDimensions.RoughLowerPrevector
 import LGTLean.States.PEPS.SiteDimensions.RoundTransport
 import LGTLean.States.PEPS.SiteDimensions.ScanRounds
+import LGTLean.States.PEPS.SiteDimensions.SharpComparison
 import LGTLean.States.PEPS.SiteDimensions.SharpLowerPrevector
+import LGTLean.States.PEPS.SiteDimensions.SharpUpper
 import LGTLean.States.PEPS.SiteDimensions.StatusMoments
 import LGTLean.States.PEPS.SquareSummable
 import LGTLean.States.PEPS.StateVector
