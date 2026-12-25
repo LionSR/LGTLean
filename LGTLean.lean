@@ -328,6 +328,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.QuantumDimer.CylinderCut
 import LGTLean.Models.QuantumLink.CellComplex
 import LGTLean.Models.QuantumLink.Defs
 import LGTLean.Models.QuantumLink.LargeTorus
@@ -504,6 +505,7 @@ import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.DegreePart
 import LGTLean.Net.DeterminantState
+import LGTLean.Net.DimerReflection
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
@@ -665,6 +667,7 @@ import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ResolventFlow
 import LGTLean.Net.SchriefferWolff.AdjointSeries
