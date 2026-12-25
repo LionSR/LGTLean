@@ -273,6 +273,43 @@ shown. With that matrix the error times `n(n+3)` tends to 0.18, 3.03 and 2.5 for
   representation with highest weight `(n, 0)` follows from its dimension and the classification, which is not in
   Lean.
 
+**After subtraction of the lowest electric energy** (numerical, not in Lean). A constant proportional to `g²`
+does not repair the limit for the 4 and the 10. One plaquette with Gauss's law, first gap divided by `g²`, `H` as in
+the table above; the Kogut–Susskind value tends to 3:
+
+| `g²` | Kogut–Susskind | spinor 4 | adjoint 10 |
+|---|---|---|---|
+| 1 | 3.4263 | 1.2800 | 1.1872 |
+| 2 | 3.0290 | 0.3200 | 1.0137 |
+| 4 | 3.0018 | 0.0800 | 1.0009 |
+| 8 | 3.0001 | 0.0200 | 1.0001 |
+
+The 4 has two gauge-invariant states, with the same electric energy, so its gap is purely magnetic (`1.28 / g²`).
+The 10 has three, and the lowest, with spin 1/2 at both ends of every link, is not degenerate: Gauss's law removes
+the degeneracy of the single link, so counting the states of lowest electric energy does not distinguish the 10
+from Kogut–Susskind, but its gap does. The two are single representations. For the families `(n+k, k)` the same is
+expected from the spins `j_L + j_R ≥ k`, `|j_L - j_R| ≤ k`: at strong coupling the gap over `g²` tends to 0 for
+half-integer `k` and to 1 for integer `k ≥ 1`. This was not computed for `n > 0`.
+
+**Which `n` is needed.** First gap of one plaquette at `g² = 1`, exact value 3.42629, with Gauss's law. The
+dimension of a link is `N_r = (n+1)(n+2)(2n+3)/6`. The second and third columns are from diagonalization of the
+tridiagonal matrix above, the last two from `abs_symmetricLevel_sub_le` for both levels, which gives an error of the
+gap of at most `1837 / n²` for `n ≥ 23`.
+
+| relative error of the gap | `n` needed | `N_r` | `n` from the theorem | `N_r` |
+|---|---|---|---|---|
+| 10 % | 1 | 5 | 74 | 143450 |
+| 3 % | 4 | 55 | 134 | 829260 |
+| 1 % | 8 | 285 | 232 | 4.2 · 10⁶ |
+| 0.3 % | 16 | 1785 | 423 | 2.5 · 10⁷ |
+| 0.1 % | 28 | 8555 | 733 | 1.3 · 10⁸ |
+
+The bound of the theorem has the right power of `n` and a constant that is too large by a factor of several hundred.
+The Kogut–Susskind link with the cutoff `2j ≤ n` has the same dimension and no factor in the matrix elements; its
+relative error is 5 % for `n = 1`, `9 · 10⁻⁴` for `n = 2` (`N_r = 14`) and `4 · 10⁻⁶` for `n = 3` (`N_r = 30`). So at this
+coupling the quantum link needs a much larger link space than the cutoff for the same accuracy. The numbers are for
+one plaquette and one coupling.
+
 For `SU(N)` with rectangular tableaux of `n` columns the restriction to `U(N) × U(N)` is again a cutoff of
 `L²(U(N))` with multiplicity one. The matrix elements were not computed, except for `N = 1`, which is the spin
 `S = n/2`. The determinant has to be fixed by a separate term.
