@@ -24,14 +24,16 @@ operator on the states of finite support the two conditions follow if the operat
 the matrix units `|z⟩⟨z'|` of the index `e` (`LGT.FluxTail.isLocal_extend`), and the change of the
 levels is controlled by a calculus for sums and products (`LGT.FluxTail.IsBanded`).
 
-The ground state energy of `d + A` on `ℓ²` is the least energy `Re ⟨y, (d + A) y⟩` of the normalized
-states `y` of finite support (`LGT.FluxTail.groundEnergy_extend`), so that it is determined by the
+The ground state energy of `d + A` on `ℓ²` is the infimum of `Re ⟨y, (d + A) y⟩` over the
+normalized states `y` of finite support (`LGT.FluxTail.groundEnergyOn_eq`), and so determined by the
 Hamiltonian on these states, where it is defined with no analysis.
 
 The statements mention no gauge theory; the file moves to QICLean with `LGT.FluxTail`.
 
 ## Main definitions
 
+* `LGT.FluxTail.groundEnergyOn` — the ground state energy of a Hamiltonian on the states of finite
+  support.
 * `LGT.FluxTail.Resets.ofProd` — the operators `|0⟩⟨z|` in a product basis.
 * `LGT.FluxTail.indexUnit` — the matrix units `|z⟩⟨z'|` of an index.
 * `LGT.FluxTail.IsBanded` — an operator changes a level by at most a given number.
@@ -39,8 +41,7 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 ## Main results
 
 * `LGT.FluxTail.isLocal_ofProd`, `LGT.FluxTail.isLocal_extend` — the terms are local.
-* `LGT.FluxTail.groundEnergy_extend` — the ground state energy in terms of the Hamiltonian on the
-  states of finite support.
+* `LGT.FluxTail.groundEnergyOn_eq` — the ground state energy of the extension to `ℓ²`.
 -/
 
 open scoped ComplexConjugate lp
@@ -103,25 +104,32 @@ theorem mem_trialStates_iff {T : Set X} {ψ : ℓ²(X, ℂ)} :
     by_contra h
     exact hx (h1 x h)
 
-/-- **The ground state energy is the least expectation value of the Hamiltonian** `H = d + A` in the
-normalized states of finite support. -/
-theorem groundEnergy_extend {H A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) {d : X → ℝ}
-    (hH : H = diagOp b d + A) (T : Set X) :
-    groundEnergy d (extend b A) T = sInf ((fun y ↦ (basisInner b y (H y)).re) ''
-      {y | (∀ x ∉ T, b.repr y x = 0) ∧ basisInner b y y = 1}) := by
+variable (b) in
+/-- **The ground state energy of a Hamiltonian on the states of finite support**: the infimum of
+`Re ⟨y, H y⟩` over the normalized `y` with coordinates in a set `T` of basis vectors. For a
+symmetric `H` and a finite nonempty `T` this is the least eigenvalue of the compression of `H` to
+the span of `T`; for `T` the whole basis it is the energy without truncation. -/
+def groundEnergyOn (H : Module.End ℂ M) (T : Set X) : ℝ :=
+  sInf ((fun y ↦ (basisInner b y (H y)).re) ''
+    {y | (∀ x ∉ T, b.repr y x = 0) ∧ basisInner b y y = 1})
+
+/-- The ground state energy of `d + A`, `d` diagonal and `A` bounded, on the states of finite
+support is that of the extension to `ℓ²`. -/
+theorem groundEnergyOn_eq {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (d : X → ℝ)
+    (T : Set X) : groundEnergyOn b (diagOp b d + A) T = groundEnergy d (extend b A) T := by
   have hn : ∀ y, ‖toL2 b y‖ = 1 ↔ basisInner b y y = 1 := fun y ↦ by
     rw [← ofReal_re_basisInner_self, ← norm_sq_toL2]
     norm_cast
     exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).symm
-  rw [groundEnergy, hH]
+  rw [groundEnergyOn, groundEnergy]
   congr 1
   ext r
   constructor
+  · rintro ⟨y, ⟨h1, h2⟩, rfl⟩
+    exact ⟨toL2 b y, ⟨mem_trialStates_iff.2 ⟨y, h1, rfl⟩, (hn y).2 h2⟩, energy_toL2 hA d y⟩
   · rintro ⟨ψ, ⟨h1, h2⟩, rfl⟩
     obtain ⟨y, h3, rfl⟩ := (mem_trialStates_iff (b := b)).1 h1
     exact ⟨y, ⟨h3, (hn y).1 h2⟩, (energy_toL2 hA d y).symm⟩
-  · rintro ⟨y, ⟨h1, h2⟩, rfl⟩
-    exact ⟨toL2 b y, ⟨mem_trialStates_iff.2 ⟨y, h1, rfl⟩, (hn y).2 h2⟩, energy_toL2 hA d y⟩
 
 end Extend
 
@@ -170,6 +178,10 @@ theorem mul (hA : IsBanded b n c A) (hB : IsBanded b n c' B) : IsBanded b n (c +
     have h3 := hA x x₁ (right_ne_zero_of_smul h2)
     have h4 := hB x₁ x' (Finsupp.mem_support_iff.1 h1)
     omega
+
+/-- The adjoint changes the level by as much. -/
+theorem of_isAdjoint (hA : IsBanded b n c A) (h : IsAdjoint b A B) : IsBanded b n c B :=
+  fun x x' hx ↦ (hA x' x fun h' ↦ hx (by rw [← isAdjoint_iff_repr.1 h, h', star_zero])).symm
 
 end IsBanded
 
@@ -250,6 +262,28 @@ theorem repr_update_of_commute_indexUnit (h : ∀ z z', Commute A (indexUnit b e
   simp only [Module.End.mul_apply, indexUnit_basis, repr_indexUnit, ite_true,
     Function.update_self, Function.update_idem] at h2
   rwa [← hx, Function.update_eq_self] at h2
+
+/-- An operator that commutes with the matrix units of an index does not change its level. -/
+theorem IsBanded.of_commute_indexUnit (h : ∀ z z', Commute A (indexUnit b e z z')) (n : Z → ℕ) :
+    IsBanded b (fun x ↦ n (x.2 e)) 0 A := fun x x' hx ↦ by
+  simp [eq_of_commute_indexUnit h hx]
+
+/-- The adjoint of `|z⟩⟨z'|` is `|z'⟩⟨z|`. -/
+theorem isAdjoint_indexUnit (z z' : Z) : IsAdjoint b (indexUnit b e z z') (indexUnit b e z' z) := by
+  refine isAdjoint_iff_repr.2 fun x x' ↦ ?_
+  rw [repr_indexUnit, indexUnit_basis]
+  classical
+  split_ifs
+  · simp [Finsupp.single_apply, eq_comm]
+  · simp
+
+/-- The adjoint of an operator that commutes with the matrix units of an index commutes with them.
+-/
+theorem commute_indexUnit_of_isAdjoint {B : Module.End ℂ M} (hB : IsAdjoint b A B)
+    (h : ∀ z z', Commute A (indexUnit b e z z')) (z z' : Z) : Commute B (indexUnit b e z z') := by
+  have h1 := hB.mul (isAdjoint_indexUnit (b := b) (e := e) z' z)
+  rw [(h z' z).eq] at h1
+  exact (((isAdjoint_indexUnit z' z).mul hB).unique h1)
 
 end Units
 
