@@ -39,6 +39,8 @@ loops.
 | That limit is not the `SU(N)` theory: the mean of `Re det` of a link in units of the scale tends to `0`, and is `1` in the `SU(N)` theory | `LGT.Orbifold.tendsto_orbifoldMean_detObservable`, `LGT.Orbifold.wilsonMean_detObservable`, `LGT.Orbifold.not_tendsto_orbifoldMean_wilsonMean` |
 | The orbifold action on unitary links is the Wilson action plus a constant | `LGT.Orbifold.restAction_unitary` |
 
+| **Hamiltonian, one `U(1)` link.** For `-½ Δ + (m²/8) (\|z\|² - 1)²` on `ℂ`, the lowest level of angular momentum `ℓ`, as an infimum of Rayleigh quotients, lies above that of angular momentum `0` by `ℓ²/2 + O(1/m)` | `LGT.Orbifold.OneLink.exists_abs_level_sub_le` |
+
 So the claim of Section 3.3 holds, and so does the power assumed in Section 4.1, for fixed ratio of the
 masses. The limit with `m²_U(1) = 0` is a gauge theory of `SU(N)`, not of `U(N)`: the phases of the
 spatial links are dynamical but have no Gauss law, since the temporal links have determinant one.
@@ -62,6 +64,12 @@ The polar decomposition is not used as a change of variables.
   is linear in a row, which gives a bound uniform in `m²_U(1)`; finitely many unitary matrices cover
   the unitary group, which gives one uniform in `m²`.
 
+- *One `U(1)` link* (`OneLink*.lean`), by variation alone. Lower bound:
+  `|∇ψ|² ≥ |∇|ψ||² + ℓ²|ψ|²/|z|²` and `1/|z|² ≥ 1 - (|z|² - 1)`; a term linear in `|z|² - 1` only
+  shifts the radius of the circle, which a scaling of `z` undoes. Upper bound: a nearly optimal radial
+  function, cut off near the circle and multiplied by `(z/|z|)^ℓ`. The ground-state energy
+  itself is never computed, only bounded by `O(m)`.
+
 The Euclidean formulation is used only in this directory. The two files `Net/Laplace*.lean` mention
 no gauge theory and belong in QICLean or Mathlib.
 
@@ -72,8 +80,8 @@ no gauge theory and belong in QICLean or Mathlib.
   the plaquettes differ by a factor `2` at strong coupling. For `N ≥ 3` the two agree to first order.
 - **The power 1/m² needs smoothness.** `‖Z Z† - 1‖` is not `C²` on the group, vanishes there, and has
   mean of order `1/m`, by the Gaussian fluctuations normal to the group.
-- **One `U(1)` link in the Hamiltonian formulation.** For `-½ Δ + (m²/8) (|z|² - 1)²` on `ℂ`, formal
-  perturbation theory for the radius gives `⟨|z|⁻²⟩ = 1 + 3/m + O(m⁻²)`, hence
+- **The coefficient for one `U(1)` link in the Hamiltonian formulation.** The order `1/m` is proved in
+  Lean; formal perturbation theory for the radius gives `⟨|z|⁻²⟩ = 1 + 3/m + O(m⁻²)`, hence
   `E_ℓ - E_0 = (ℓ²/2) (1 + 3/m + O(m⁻²))`.
 
 ## 4. Numerical only
@@ -100,8 +108,8 @@ One `U(1)` link, `m (E_1 - E_0 - ½)`: 1.666, 1.577, 1.537, 1.518, 1.509 for
 
 - **The Hamiltonian statement** of the abstract, for the low spectrum or the dynamics on a finite
   lattice after subtraction of the ground-state energy of the scalars. Section 3 of the source has
-  `m^(-1/2)` for the width of the wave function. The example above suggests that energy differences
-  converge like `1/m`: the shift is quadratic in the width. No proof for `SU(N)` is given here. The
+  `m^(-1/2)` for the width of the wave function and states no error of the energies. For one `U(1)`
+  link the energy differences converge like `1/m`. No proof for `SU(N)`, or with plaquettes, is given here. The
   expected route: the frequencies normal to `SU(N)` and the curvature terms are constant along the
   group by invariance, and the induced metric is bi-invariant, so the effective operator is the
   Kogut–Susskind Hamiltonian plus a constant. R. Froese and I. Herbst, arXiv:math-ph/9909007,
