@@ -110,7 +110,7 @@ theorem card_reach_zero_le {n : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S
 omit [DecidableEq K] in
 /-- If every site belongs to at most `n` supports, and the supports have at most `q` sites, a
 support meets at most `q n` supports. -/
-theorem card_near_le {n q : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n)
+theorem card_near_support_le {n q : ℕ} (hn : ∀ v, (univ.filter fun k ↦ v ∈ S k).card ≤ n)
     (hq : ∀ k, (S k).card ≤ q) (k : K) : (near S k).card ≤ q * n := by
   have h1 : near S k = univ.filter fun k' ↦ ¬Disjoint (S k') (S k) :=
     filter_congr fun k' _ ↦ by rw [disjoint_comm]

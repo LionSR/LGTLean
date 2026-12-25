@@ -328,7 +328,8 @@ theorem cubeCircuit_mul_attachKet (hτ : ∀ v, sgn v ∈ (S.matter v).invariant
         (ε := fun j ↦ (cubeSite hL κ a j, μ)) (src_link_injective hL κ μ a)
         (src_link_ne_dst_link hL κ μ a) t t' s
     | false =>
-      have key := S.parallelGaugeMatter_evolution sgn hτ hQ t t' s
+      have key := S.parallelGaugeMatter_evolution sgn hτ
+        (fun e ↦ S.isGaugeMatterUnit_gaugeMatterUnit (hQ e) _) t t' s
         (Finset.univ.toList.map fun j : EvenCube hL ↦ (cubeSite hL κ a j, μ))
         (by
           rw [List.map_map]
@@ -339,7 +340,8 @@ theorem cubeCircuit_mul_attachKet (hτ : ∀ v, sgn v ∈ (S.matter v).invariant
           exact src_link_ne_dst_link hL κ μ a j j')
       simp only [List.map_map, Function.comp_def, Finset.sum_map_toList] at key
       rw [cubeCircuit]
-      simp only [Bool.false_eq_true, ite_false]
+      simp only [Bool.false_eq_true, ite_false, GaugeSystem.parallelGaugeMatterUnit, List.map_map,
+        Function.comp_def]
       rw [key, kronecker_one_mul_attachKet]
 
 include hdiag in

@@ -40,8 +40,8 @@ sectors on the torus are those of the toric code, A. Yu. Kitaev, Ann. Phys. 303 
 plaquette operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines
 593–601). Here the duality is proved, not cited.
 
-**Scope restriction (`ℤ₂`, square torus):** the sector-by-sector duality is proved for the group
-`ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
+The sector-by-sector duality is proved for the group `ℤ₂` on the `L × L` square torus. See
+`docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions
 

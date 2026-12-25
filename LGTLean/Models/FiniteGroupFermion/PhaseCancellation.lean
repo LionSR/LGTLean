@@ -155,13 +155,13 @@ def fermionNumber : FermionNumber (spinorSystem D Γ) (fun _ ↦ parityOp n) whe
   num _ := numberOp n
   pow _ := powNumber n
   commute_num _ := commute_number_parity
-  isLadder_ψdag v := isLadder_number_ψdag D (staggeredChar D Γ v)
-  isLadder_ψ v := isLadder_number_ψ D (staggeredChar D Γ v)
+  isLadder_ψdag v := isLadder_number_ψdag D (staggeredChar D Γ.parity v)
+  isLadder_ψ v := isLadder_number_ψ D (staggeredChar D Γ.parity v)
   pow_mul_pow _ := powNumber_mul_powNumber
   pow_one _ := powNumber_one
   commute_pow _ := commute_powNumber_parity
-  isPhased_ψdag v := isPhased_powNumber_ψdag D (staggeredChar D Γ v)
-  isPhased_ψ v _ a hu := isPhased_powNumber_ψ D (staggeredChar D Γ v) (inv_mul_cancel₀ hu) a
+  isPhased_ψdag v := isPhased_powNumber_ψdag D (staggeredChar D Γ.parity v)
+  isPhased_ψ v _ a hu := isPhased_powNumber_ψ D (staggeredChar D Γ.parity v) (inv_mul_cancel₀ hu) a
 
 /-- **The total number of fermions is diagonal**: it is the diagonal matrix of the total number
 of occupied colours of a configuration. Source: arXiv:1607.08121, lines 1799–1803. -/

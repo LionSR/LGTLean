@@ -71,19 +71,6 @@ namespace FluxTail
 
 variable {X K : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
 
-/-- The restrictions of a square-summable function to finite sets converge to it. -/
-theorem tendsto_cut (u : ℓ²(X, ℂ)) :
-    Tendsto (fun S : Finset X ↦ cut (S : Set X) u) atTop (𝓝 u) := by
-  classical
-  refine (lp.hasSum_single (p := 2) (by norm_num) u).congr fun S ↦ ?_
-  refine lp.ext <| funext fun x ↦ ?_
-  rw [lp.coeFn_sum, Finset.sum_apply]
-  by_cases hx : x ∈ S
-  · rw [cut_apply_of_mem (Finset.mem_coe.2 hx), Finset.sum_eq_single_of_mem x hx fun y _ hy ↦
-      lp.single_apply_ne _ _ _ hy.symm, lp.single_apply_self]
-  · rw [cut_apply_of_notMem (fun h ↦ hx (Finset.mem_coe.1 h))]
-    exact Finset.sum_eq_zero fun y hy ↦ lp.single_apply_ne _ _ _ fun h ↦ hx (h ▸ hy)
-
 theorem finite_support_cut (S : Finset X) (u : ℓ²(X, ℂ)) :
     (Function.support (cut (S : Set X) u)).Finite :=
   S.finite_toSet.subset fun _ hx ↦ by_contra fun h ↦ hx (cut_apply_of_notMem h u)

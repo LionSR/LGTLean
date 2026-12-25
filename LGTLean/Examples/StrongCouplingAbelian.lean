@@ -26,8 +26,10 @@ For two static charges `±a` at `x ≠ y` this number of links is the distance f
 distance, with a string tension at least `δ`. All constants are independent of the size of the
 lattice and of the set `K`.
 
-This file states the result for an arbitrary shift Hamiltonian; the `ℤ_N` theory and compact QED
-with a flux cutoff are `LGTLean/Examples/StrongCouplingConfinement.lean`.
+This file states the result for an arbitrary shift Hamiltonian, also with matrix elements that
+depend on the fluxes; the `ℤ_N` theory and compact QED with a flux cutoff are
+`LGTLean/Examples/StrongCouplingConfinement.lean`, theories with link operators of norm at most one
+`LGTLean/Examples/StrongCouplingWeighted.lean`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1075–1157, treat the electric
 Hamiltonian, that is the order zero in the magnetic term. The statements here are at nonzero
@@ -40,8 +42,9 @@ magnetic coupling and are not statements of the source. They concern a fixed lat
 
 ## Main results
 
-* `LGT.StrongCoupling.exists_isConfiningVacuum` — a truncated abelian theory at strong coupling
-  has one.
+* `LGT.StrongCoupling.exists_isConfiningVacuum_of_weights` — an abelian theory at strong coupling
+  has one, for link operators whose matrix elements depend on the fluxes and are bounded.
+* `LGT.StrongCoupling.exists_isConfiningVacuum` — the case of link operators that are shifts.
 * `LGT.StrongCoupling.exists_isConfiningVacuum_plaquettes` — the same for a magnetic term with both
   orientations of every plaquette.
 * `LGT.StrongCoupling.IsConfiningVacuum.mass_gap` — the gap of the sector without charges is `δ`
@@ -158,28 +161,34 @@ theorem linear_confinement [Finite V] (h : IsConfiningVacuum Λ s h0 T δ E₀ �
 
 end IsConfiningVacuum
 
-/-- **A truncated abelian theory at strong coupling has a confining vacuum.** Let `K` be a finite
-set of fluxes of a link containing `0`, `s` the configurations with all fluxes in `K`, and let `T`
-be the sum of the electric energy `Σ_e f(l_e)`, with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes
-of `K`, and of the shifts `b_p |l + w_p⟩⟨l|` by divergence-free fluxes `w_p` vanishing outside a set
-of at most `k` links, at most `d` of these sets containing any link. If `|b_p| ≤ v` and
-`2 e v d (k + 1) ≤ Δ`, the compression of `T` to `s` has a confining vacuum with
-`δ = Δ - 2 e v d`. The constants do not depend on the lattice or on `K`. -/
-theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E → F)}
-    (hs : ∀ l, l ∈ s ↔ ∀ e, l e ∈ K) (h0 : 0 ∈ s) {ι : Type*} [Fintype ι] {S : ι → Finset E}
-    {w : ι → E → F} {b : ι → ℂ} {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
-    (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) + ∑ p, b p • raise (w p))
-    (hherm : IsHermitianKernel T) {Δ v : ℝ} {k d : ℕ} (hf0 : f 0 = 0)
-    (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ) (hw : ∀ p, Λ.IsDivergenceFree (w p))
-    (hS : ∀ p, ∀ e ∉ S p, w p e = 0) (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
+/-- **An abelian theory with weighted link operators at strong coupling has a confining vacuum.**
+Let `K e` be a finite set of fluxes of the link `e` containing `0`, `s` the configurations with
+fluxes in the sets `K e`, and let `T` be the sum of the electric energy `Σ_e f_e(l_e)`, with
+`f_e(0) = 0` and `f_e ≥ Δ > 0` on the other fluxes of `K e`, and of terms `W_p |l⟩ = a_p(l) |l +
+w_p⟩`. The fluxes `w_p` are divergence free and vanish outside a set `S_p` of at most `k` links,
+`a_p(l)` depends on the fluxes of the links of `S_p` only, and at most `d` of these sets contain
+any link. If `|a_p| ≤ v` and `2 e v d (k + 1) ≤ Δ`, the compression of `T` to `s` has a confining
+vacuum with `δ = Δ - 2 e v d`. The constants do not depend on the lattice, on the sets `K e` or on
+the weights. -/
+theorem exists_isConfiningVacuum_of_weights [DecidableEq E] {K : E → Finset F}
+    {s : Finset (E → F)} (hs : ∀ l, l ∈ s ↔ ∀ e, l e ∈ K e) (h0 : 0 ∈ s) {ι : Type*} [Fintype ι]
+    {S : ι → Finset E} {w : ι → E → F} {a : ι → (E → F) → ℂ}
+    {W : ι → Module.End ℂ ((E → F) →₀ ℂ)} {f : E → F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
+    (hT : T = diagEnd (fun l ↦ ((∑ e, f e (l e) : ℝ) : ℂ)) + ∑ p, W p)
+    (hW : ∀ p l, W p (Finsupp.single l 1) = Finsupp.single (l + w p) (a p l))
+    (hherm : IsHermitianKernel T) {Δ v : ℝ} {k d : ℕ} (hf0 : ∀ e, f e 0 = 0)
+    (hf : ∀ e, ∀ x ∈ K e, x ≠ 0 → Δ ≤ f e x) (hΔ : 0 < Δ) (hw : ∀ p, Λ.IsDivergenceFree (w p))
+    (hS : ∀ p, ∀ e ∉ S p, w p e = 0)
+    (haS : ∀ p l l', (∀ e ∈ S p, l e = l' e) → a p l = a p l')
+    (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
     (hSd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d) (hv : 0 ≤ v)
-    (hb : ∀ p, ‖b p‖ ≤ v) (hweak : 2 * Real.exp 1 * v * d * (k + 1) ≤ Δ) :
+    (ha : ∀ p l, ‖a p l‖ ≤ v) (hweak : 2 * Real.exp 1 * v * d * (k + 1) ≤ Δ) :
     ∃ E₀ Ω, IsConfiningVacuum Λ s h0 (compress s T) (Δ - 2 * Real.exp 1 * v * d) E₀ Ω := by
   classical
-  have h0K : ∀ _ : E, (0 : F) ∈ K := fun e ↦ (hs 0).mp h0 e
-  let X : E → Type _ := fun _ ↦ K
+  have h0K : ∀ e : E, (0 : F) ∈ K e := fun e ↦ (hs 0).mp h0 e
+  let X : E → Type _ := fun e ↦ K e
   let o : Config X := fun e ↦ ⟨0, h0K e⟩
-  -- Configurations of the links with fluxes in `K` are the elements of `s`.
+  -- Configurations of the links with fluxes in `K e` are the elements of `s`.
   let u : Config X ≃ s :=
     { toFun x := ⟨fun e ↦ x e, (hs _).mpr fun e ↦ (x e).property⟩
       invFun l e := ⟨l.val e, (hs _).mp l.property e⟩
@@ -193,7 +202,7 @@ theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E �
     rw [ProductVacuum.mem_excited, Finset.mem_filter, and_iff_right (Finset.mem_univ e)]
     exact not_congr Subtype.ext_iff
   let Φ : Interaction X S :=
-    { term p := Matrix.of fun x y ↦ if (u y : E → F) + w p = u x then b p else 0
+    { term p := Matrix.of fun x y ↦ if (u y : E → F) + w p = u x then a p (u y) else 0
       mem p := by
         refine mem_supportedOperators_iff.mpr ⟨fun x y ⟨e, he, hne⟩ ↦ ?_,
           fun x y x' y' h1 h2 h3 h4 ↦ ?_⟩
@@ -201,16 +210,16 @@ theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E �
           have := congrFun h e
           rw [Pi.add_apply, hS p e he, add_zero] at this
           exact this.symm
-        · refine if_congr ?_ rfl rfl
+        · refine if_congr ?_ (haS p _ _ fun e he ↦ congrArg Subtype.val (h2 e he)) rfl
           rw [funext_iff, funext_iff]
           refine forall_congr' fun e ↦ ?_
           simp only [Pi.add_apply, hu]
           by_cases he : e ∈ S p
           · rw [h1 e he, h2 e he]
           · simp [hS p e he, h3 e he, h4 e he] }
-  have hweakP : ProductVacuum.IsWeakPerturbation o (fun _ a ↦ f a) Φ Δ v k d :=
-    { energy_vacuum _ := hf0
-      le_energy e a ha := hf a a.property fun h ↦ ha (Subtype.ext h)
+  have hweakP : ProductVacuum.IsWeakPerturbation o (fun e x ↦ f e x) Φ Δ v k d :=
+    { energy_vacuum e := hf0 e
+      le_energy e x ha := hf e x x.property fun h ↦ ha (Subtype.ext h)
       gap_pos := hΔ
       card_support_le := hSk
       one_le := hk
@@ -220,7 +229,7 @@ theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E �
         by_cases h : ∃ x, (u y : E → F) + w p = u x
         · obtain ⟨x, hx⟩ := h
           rw [Finset.sum_eq_single x]
-          · simpa [Φ, hx] using hb p
+          · simpa [Φ, hx] using ha p (u y)
           · intro x' _ hne
             simp only [Φ, Matrix.of_apply, norm_eq_zero]
             exact ite_eq_right fun h' ↦ hne (u.injective (Subtype.ext (h'.symm.trans hx)))
@@ -250,14 +259,15 @@ theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E �
     funext z
     simp only [q, ← h1, Lattice.divergence_add, hw p z, add_zero]
   obtain ⟨E₀, ψ, hψ⟩ := hweakP.exists_isDressedVacuum hq hΦq
-  set H := Matrix.diagonal (fun x ↦ (ProductVacuum.energy (fun _ : E ↦ fun a : K ↦ f a) x : ℂ)) +
+  set H := Matrix.diagonal
+      (fun x ↦ (ProductVacuum.energy (fun e : E ↦ fun a : K e ↦ f e a) x : ℂ)) +
     Φ.hamiltonian with hH
   -- The matrix elements of `T` between the configurations.
   have hHT : ∀ x y, H x y = T (Finsupp.single (u y : E → F) 1) (u x) := by
     intro x y
     rw [hT, hH, Matrix.add_apply, Interaction.hamiltonian, Matrix.sum_apply]
     simp only [LinearMap.add_apply, diagEnd_single, mul_one, LinearMap.sum_apply,
-      LinearMap.smul_apply, raise_single, Finsupp.smul_single, smul_eq_mul, Finsupp.add_apply,
+      hW, Finsupp.add_apply,
       Finsupp.finsetSum_apply, Finsupp.single_apply, Matrix.diagonal_apply]
     congr 1
     by_cases h : x = y
@@ -315,6 +325,30 @@ theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E �
       exact h
     · by_contra h
       exact hx (hc (u x) h)
+
+/-- **A truncated abelian theory at strong coupling has a confining vacuum.** Let `K` be a finite
+set of fluxes of a link containing `0`, `s` the configurations with all fluxes in `K`, and let `T`
+be the sum of the electric energy `Σ_e f(l_e)`, with `f(0) = 0` and `f ≥ Δ > 0` on the other fluxes
+of `K`, and of the shifts `b_p |l + w_p⟩⟨l|` by divergence-free fluxes `w_p` vanishing outside a set
+of at most `k` links, at most `d` of these sets containing any link. If `|b_p| ≤ v` and
+`2 e v d (k + 1) ≤ Δ`, the compression of `T` to `s` has a confining vacuum with
+`δ = Δ - 2 e v d`. The constants do not depend on the lattice or on `K`. -/
+theorem exists_isConfiningVacuum [DecidableEq E] {K : Finset F} {s : Finset (E → F)}
+    (hs : ∀ l, l ∈ s ↔ ∀ e, l e ∈ K) (h0 : 0 ∈ s) {ι : Type*} [Fintype ι] {S : ι → Finset E}
+    {w : ι → E → F} {b : ι → ℂ} {f : F → ℝ} {T : Module.End ℂ ((E → F) →₀ ℂ)}
+    (hT : T = diagEnd (fun l ↦ ((∑ e, f (l e) : ℝ) : ℂ)) + ∑ p, b p • raise (w p))
+    (hherm : IsHermitianKernel T) {Δ v : ℝ} {k d : ℕ} (hf0 : f 0 = 0)
+    (hf : ∀ a ∈ K, a ≠ 0 → Δ ≤ f a) (hΔ : 0 < Δ) (hw : ∀ p, Λ.IsDivergenceFree (w p))
+    (hS : ∀ p, ∀ e ∉ S p, w p e = 0) (hSk : ∀ p, (S p).card ≤ k) (hk : 1 ≤ k)
+    (hSd : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ d) (hv : 0 ≤ v)
+    (hb : ∀ p, ‖b p‖ ≤ v) (hweak : 2 * Real.exp 1 * v * d * (k + 1) ≤ Δ) :
+    ∃ E₀ Ω, IsConfiningVacuum Λ s h0 (compress s T) (Δ - 2 * Real.exp 1 * v * d) E₀ Ω := by
+  subst hT
+  exact exists_isConfiningVacuum_of_weights Λ hs h0 (S := S) (w := w) (a := fun p _ ↦ b p)
+    (W := fun p ↦ b p • raise (w p)) (f := fun _ ↦ f) rfl
+    (fun p l ↦ by rw [LinearMap.smul_apply, raise_single, Finsupp.smul_single_one])
+    hherm (fun _ ↦ hf0) (fun _ ↦ hf) hΔ hw hS (fun _ _ _ _ ↦ rfl) hSk hk hSd hv (fun p _ ↦ hb p)
+    hweak
 
 /-- **The same for the two orientations of plaquettes**: the magnetic term
 `Σ_p c (|l + w_p⟩⟨l| + |l - w_p⟩⟨l|)` counts every plaquette twice, so the smallness is

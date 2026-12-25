@@ -35,7 +35,7 @@ such `t` for every `y`, and exactly one with `t_o = 1` for a given vertex `o`.
 
 * `LGT.GaugeSystem.zeroLoop_mul_pauliZ`, `LGT.GaugeSystem.pauliZ_mul_zeroLoop`,
   `LGT.GaugeSystem.zeroLoop_mul_self` — the hypotheses on `ω` of
-  `LGT.Reduction.FermionElimination.Z2Equivalence`.
+  `LGTLean.Reduction.FermionElimination.Z2Equivalence`.
 * `LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul` — on a closed lattice, `W (1 ⊗ ω) Ψ' = 2 Ψ'`
   for `Ψ'` in the enlarged physical space.
 * `LGT.GaugeSystem.z2Average_mul_tmul_zeroLoop_mul_singleton` — with an outside vertex,

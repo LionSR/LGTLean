@@ -54,7 +54,7 @@ unique ground state (`LGTLean/Models/YangMills/StaggeredMassGap.lean`).
 Without hopping terms, and with matter on which a central element acts trivially away from the
 charges, the energy of a quark and an antiquark at strong coupling grows at least linearly with the
 distance `R`, `E ≥ E₀ + δ R` (`LGT.YangMills.add_dist_le_minMaxValue_static`,
-`LGT.YangMills.strongCoupling_hypercubicTorus`). With the fermions of this file such a bound fails
+`LGT.YangMills.strongCoupling_specialUnitary`). With the fermions of this file such a bound fails
 at every coupling for every `δ > 0` and `R > 2 N (m₀ + 8 d t) / δ`: the static potential does not
 detect confinement in the presence of matter in the defining representation. That charges of trivial
 `N`-ality can be screened by the gauge field alone is shown in `LGTLean/Examples/S3Screening.lean`
@@ -475,7 +475,7 @@ for all `x` and `y`, every `L` and every `g²`. For `SU(3)` in three dimensions 
 `6 m₀ + 144 t`.
 
 Without the fermions the energy of the pair at strong coupling is at least `E₀ + δ R` at a distance
-`R`, with `δ ≥ (4/5) (g²/2) C_F` (`LGT.YangMills.strongCoupling_hypercubicTorus`). The two
+`R`, with `δ ≥ (4/5) (g²/2) C_F` (`LGT.YangMills.strongCoupling_specialUnitary`). The two
 statements are about different Hamiltonians and do not contradict each other. -/
 theorem staticEnergy_specialUnitary_pair_le [Nonempty n]
     {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)

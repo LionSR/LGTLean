@@ -10,7 +10,7 @@ import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 /-!
 # Example: screening of adjoint charges of `SU(2)` by loops of flux
 
-`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/SU2Lattice/FluxTubeMinimal.lean`)
+`LGT.RepBasis.exists_eigenvalue_eq_and_le` (`LGTLean/Models/RepBasisLattice/FluxTubeMinimal.lean`)
 proves the assertion of arXiv:1503.02312v2, line 1136, that the flux tube minimizes the electric
 energy between two static charges, under the hypothesis that a central element acts on the charge
 at `x` by a scalar `ω ≠ 1`. `LGTLean/Examples/S3Screening.lean` shows for `S₃` that the hypothesis
@@ -58,10 +58,9 @@ representation `r`, fails for the adjoint representation of `SU(2)`; the permane
 statement assumes a central element acting nontrivially on the charge. See
 `docs/paper-gaps/zcr16_flux_tube_minimality.tex`.
 
-**Scope restriction (normalization and basis):** the link variable is that of
-`LGT.SU2Irreps.normCoupling`, as in `LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements
-use its covariance and that it sends the singlet block into the block of spin `½`. See
-`docs/paper-gaps/su2_monomial_coupling.tex`.
+The link variable is that of `LGT.SU2Irreps.normCoupling`, as in
+`LGTLean/Models/SU2Lattice/FluxTube.lean`; the statements use its covariance and that it sends the
+singlet block into the block of spin `½`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1095–1157, in particular line 1136
 and lines 1150–1157 (`E₀ = (g²/2) C₂(r) R`). The Clebsch–Gordan maps of `SU(2)` in the monomial
@@ -274,7 +273,7 @@ theorem leftRight_linkVacuum (g h : G) :
       Module.End ℂ (RepBasis.Space fun k : ℕ ↦ Fin (k + 1))) linkVacuum = linkVacuum := by
   simp only [GaugeLink.leftRight_apply, Units.val_mul]
   change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-  rw [linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
+  rw [linkVacuum, RepBasis.linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
   simp [irrep_apply, rep_zero]
 
 /-- **A gauge transformation on the product state** acts by `D¹(k x)` on the charge at `x` and
@@ -347,7 +346,7 @@ theorem fluxFree_productState (β γ : Fin 3) (s : Finset E) :
   congr 2
   funext e
   split_ifs
-  · exact blockProj_linkVacuum
+  · exact RepBasis.blockProj_linkVacuum
   · rfl
 
 omit [Fintype V] in
@@ -358,7 +357,7 @@ theorem electric_productState (g2 : ℂ) (β γ : Fin 3) :
   have he : ∀ e, (system D hD Λ x y).linkEmb e (RepBasis.electric (casimir g2))
       (productState x y β γ) = (0 : ℂ) • productState x y β γ := fun e ↦
     GaugeSystem.tensor_linkEmb_tprod_of_eq_smul _ _ _ e _ _ _
-      (by simp [electric_linkVacuum])
+      (by simp [RepBasis.electric_linkVacuum (casimir_zero g2)])
   simp only [GaugeSystem.electric, LinearMap.sum_apply, he, zero_smul, Finset.sum_const_zero]
 
 omit [Fintype V] in

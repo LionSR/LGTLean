@@ -8,44 +8,65 @@
 
 \title{The Loop Method with the Electric Term}
 \author{}
-\date{2026-12-23}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{false-source}{resolved}
 
 \section{Source}
 
 Zohar, Cirac and Reznik, Phys.\ Rev.\ A 88, 023617 (2013), arXiv:1303.5040v3,
 source file \texttt{Gauge.tex}, lines 1031--1139. The electric energy is
-$H_E=\frac{g^2}{2}\sum_{\mathbf n,k}E_{\mathbf n,k}^2$ (line 1038), the ancillary
-fermions $\psi,\chi$ hop with $H_{int}$ (lines 1042--1047), with unitary link
-operators ($N_0\to\infty$, line 1043), and are confined to their rest vertices by
-the constraint $H_C$ of strength $\lambda$ (\texttt{Hc}, lines 1049--1053). The
-perturbation is $H_1=H_E+H_{int}$ (line 1074), with $\mu=g^2/2$. The source
-asserts:
+$H_E=\mu\sum_{\mathbf n,k}E_{\mathbf n,k}^2$, $\mu=g^2/2$ (line 1037); the ancillary
+fermions $\psi,\chi$ hop with $H_{int}$ (lines 1042--1046) on unitary link
+operators ($N_0\to\infty$, line 1043) and are held at their rest vertices by the
+constraint $H_C$ of strength $\lambda$ (\texttt{Hc}, lines 1048--1052). The
+perturbation is $H_1=H_E+H_{int}$ (line 1075), and the effective Hamiltonian is the
+series of Soliverez. The source asserts:
 \begin{itemize}
 \item first order: $P_0H_1P_0=H_E$ (line 1080);
 \item second order: a constant (lines 1081--1083);
-\item third order (lines 1094--1112): the anticommutator term is
-  $-\mathcal N\frac{\epsilon^2}{\lambda^2}H_E$, the connected term gives
-  $\frac{\epsilon^2}{\lambda^2}UH_EU^\dagger$ on positive and
-  $\frac{\epsilon^2}{\lambda^2}U^\dagger H_EU$ on negative links; the $H_E$ parts
-  cancel and $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}_{\mathbf n}E$
-  remains, a constant on gauge-invariant states by the Gauss law;
-\item fourth order (lines 1115--1135): the terms with $H_E$ give constants by the
-  Gauss law and the renormalization
-  $\delta H_E=\frac{\mu^2\epsilon^2}{\lambda^3}\sum E_{\mathbf n,k}^2$, the reason for
-  the second species $\chi$; the plaquette term
+\item third order (lines 1094--1115): the $H_E$ parts cancel and
+  $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}_{\mathbf n}E$ remains at every
+  rest vertex, a constant by the Gauss law;
+\item fourth order (lines 1117--1134): constants by the Gauss law, the
+  renormalization $\delta H_E=\frac{\mu^2\epsilon^2}{\lambda^3}\sum E_{\mathbf n,k}^2$,
+  and the plaquette term
   $H_B=-\frac{2\epsilon^4}{\lambda^3}\sum(U_\square+U_\square^\dagger)$; and
   $H_{\mathrm{eff}}=H_E+\delta H_E+H_B$.
 \end{itemize}
-No error bound is printed; the derivation is the formal series of
-Soliverez.
+No error bound is stated.
 
 \section{Deviation}
 
-The formal statement is a perturbation bound in which $H_E$ is not expanded: the
+The coefficient of $\delta H_E$ is wrong in sign and size. The terms of fourth order
+with two factors $H_E$ are, for every link $e$ with $\sigma_e=1$ if it starts at a rest
+vertex and $\sigma_e=-1$ if it ends there,
+\[
+-\frac{\epsilon^2}{\lambda^3}\Bigl(U_eH_E^2U_e^\dagger-U_eH_EU_e^\dagger H_E
+-H_EU_eH_EU_e^\dagger+H_E^2\Bigr)
+=-\frac{\epsilon^2}{\lambda^3}\bigl(U_eH_EU_e^\dagger-H_E\bigr)^2
+=-\frac{\epsilon^2\mu^2}{\lambda^3}(1-2\sigma_eE_e)^2
+\]
+(written for a positive link; on a negative link $U_e$ and $U_e^\dagger$ are
+exchanged). Since $\sum_e\sigma_eE_e=\sum_{\mathbf n}\operatorname{div}_{\mathbf n}E$
+over the rest vertices, the sum over the links is
+\[
+-\frac{\epsilon^2\mu^2}{\lambda^3}\Bigl(\mathcal N+4\sum_eE_e^2
+-4\sum_{\mathbf n}\operatorname{div}_{\mathbf n}E\Bigr),
+\qquad\text{so}\qquad
+\delta H_E=-\frac{4\mu^2\epsilon^2}{\lambda^3}\sum_eE_e^2
+=-\frac{4\mu\epsilon^2}{\lambda^3}H_E .
+\]
+The electric energy is therefore reduced, not increased. The same sign follows from the
+two-level problem of one link, whose exact lower energy is
+$-\epsilon^2/(\lambda+\mu(1-2\sigma_eE_e))+O(\epsilon^4)$. The printed formula cannot be
+repaired by a constant: adding $n$ units of flux around a plaquette keeps all static
+charges and changes $\sum_eE_e^2$ by a quadratic polynomial in $n$ with leading
+coefficient $4$. The other terms of the source are correct.
+
+\paragraph{A bound for the error.} The source states none. The bound proved here does not expand $H_E$: the
 fourth-order bound for the Feshbach--Schur effective Hamiltonian is stated for
 $H=H_0+D+V$ with $D$ symmetric and commuting with $H_0$ (as $H_E$ commutes with
 $H_C$). Let $\lVert V\rVert\le v$, $\lVert D\rVert\le d$,
@@ -77,18 +98,18 @@ the square with $D-\lambda$ at the comparison level $\lambda$
 (\texttt{LGT.Feshbach.abs\_level\_sub\_level\_fourthOrder\_add\_le},
 \texttt{LGT.LoopMethodLattice.Lattice.abs\_level\_sub\_level\_electric\_le}).
 
-The restrictions: $D$ is bounded with $4(v+d)\le\Delta$, as for a finite group such
+The restrictions of the bound: $D$ is bounded with $4(v+d)\le\Delta$, as for a finite group such
 as $\mathbb Z_N$ or a truncation of the electric field of $U(1)$, while
 the source has $U(1)$ with unitary link operators and an unbounded $H_E$; the
 mixed terms $\delta H_E$ and $-\frac{2\mu\epsilon^2}{\lambda^2}\operatorname{div}E$
-are bounded, not derived; the ancillas are abstract and independent, with bounds
+are bounded there, not derived; the ancillas are abstract and independent, with bounds
 global in the lattice.
 
 In the regime of the Kogut--Susskind Hamiltonian, where the electric and the
 plaquette terms are of the same size, $d\sim v^4/\Delta^3$, and $c\le2dv$ makes
 the error $O(v^6/\Delta^5)$: the mixed terms are of order $v^6/\Delta^5$ there,
-below the plaquette term $v^4/\Delta^3$. The source's $\delta H_E$ is
-$\mu\epsilon^2/\lambda^3$ times $H_E$, and its third-order term is of order
+below the plaquette term $v^4/\Delta^3$. The corrected $\delta H_E$ is
+$-4\mu\epsilon^2/\lambda^3$ times $H_E$, and its third-order term is of order
 $\mu\epsilon^2\lVert E\rVert/\lambda^2$; both are within the error bound.
 
 On the whole torus $(\mathbb Z/L)^d$, with $L\ge6$ even, the same is proved with an
@@ -103,13 +124,28 @@ $-2\epsilon^4/\lambda^3$ for the two species of the source
 there by $\frac1{10}(\lambda_1/\lambda)^2J_0$ per vertex, with $\lambda_1$ proportional
 to $J_0+J_1$ and $J_1$ to $\sum_t|\epsilon_t|$; the restriction to a bounded $F$ remains.
 
-\section{Elimination plan}
+\section{Formal status}
 
-The mixed terms can be computed in the same framework: the third-order mixed term
-$\frac12P(VR^2[D,V]+[V,D]R^2V)P$ and the fourth-order terms with one or two
-factors $D$ are explicit, and for the commuting ancillas they reduce to the
-$UH_EU^\dagger$ terms of the source, with the divergence term constant on the
-gauge-invariant subspace by the Gauss law. The unbounded electric term needs a relative bound of $[H_E,H_{int}]$ by
-$H_E$ on the sector of bounded electric energy, in place of $\lVert D\rVert$.
+The series is formalized over any vector space, without norms
+(\texttt{LGT.EffectiveSeries}, \texttt{Reduction/EffectiveSeries.lean}), so that the link
+spaces are those of $U(1)$ with no cutoff on the flux and $H_E$ is unbounded; wave
+functions are finitely supported in the flux basis.
+\texttt{LGT.LoopMethodSeries.FluxFermions.first\_apply}, \texttt{second\_apply},
+\texttt{third\_apply} and \texttt{fourth\_apply} give the four orders on the states with
+all fermions at rest, on every finite lattice each link of which has exactly one end at
+rest. On the $L\times L$ torus with $L$ even and $L>4$,
+\texttt{FluxFermions.effective\_torus} gives, on the states with given static charges,
+$H_{\mathrm{eff}}=C+(1-4\mu\epsilon^2/\lambda^3)H_E
+-\frac{2\epsilon^4}{\lambda^3}\sum(U_\square+U_\square^\dagger)$ with the constant $C$
+computed, and \texttt{FluxFermions.not\_fourth\_eq\_printed} refutes the printed
+$\delta H_E$ for every constant. \texttt{LGT.LoopMethodSeries.loopMethod\_torus} states
+all of this for the Fock space of the fermions tensored with the flux basis, where the
+reduced resolvent of $H_C$ exists and every integer flux is carried by a nonzero state.
+For $L=4$ closed walks of four hops wind around the torus and give further terms; the
+source has the infinite lattice.
+
+The error bound for the untruncated $H_E$ is not proved: the unbounded electric term needs a
+relative bound of $[H_E,H_{int}]$ by $H_E$ on the sector of bounded electric energy, in place of
+$\lVert D\rVert$.
 
 \end{document}

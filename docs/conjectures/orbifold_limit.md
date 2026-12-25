@@ -1,0 +1,113 @@
+# The infinite-mass limit of the orbifold lattice
+
+Written 2026-12-25. Sources: G. Bergner, M. Hanada, E. Mendicelli, arXiv:2506.00755v4; H. Lamm,
+arXiv:2603.29091v3.
+
+## 1. The claim
+
+arXiv:2506.00755v4 replaces the spatial links of `SU(N)` lattice gauge theory by complex matrices `Z`
+with the flat measure and the mass terms `eq:deltaS_orbifold`.
+
+- Abstract: the Kogut–Susskind Hamiltonian "emerges naturally as the infinite scalar mass limit of
+  the orbifold lattice formulation, even at finite lattice spacing".
+- Section 3.3 sends `m²` and `m²_U(1)` to infinity in the Euclidean action `eq:4d_lattice-action` and
+  obtains "exactly the same path-integral weight and path-integral measure" as for the Wilson
+  action. The argument substitutes `W = 1`, `det U = 1`; it has no error estimate.
+- Section 4.1: the extrapolations "are performed as expansions in powers of `1/m²`".
+- Section 5: "The constraint term that enforces `det U = 1` may prove less critical than previously
+  thought, at least for pure Yang-Mills theory".
+
+arXiv:2603.29091v3 asks how the departure from `SU(N)` propagates to errors of observables.
+
+A web search on 2026-12-24 found formal derivations and Monte Carlo data, and no proof with a rate. It
+was not exhaustive.
+
+## 2. Proved in Lean
+
+All in `LGTLean/Models/Orbifold/`, for the action with the constants of the source, any finite set of
+sites with arbitrary shifts (`torusLattice` is the periodic lattice), any number of spatial
+directions, any `N ≥ 1`, any real `γ` that does not depend on the masses, and any normalization of the
+flat measure. Temporal links are in `SU(N)`, as in the source. Observables are functions of the
+spatial and temporal links bounded by `C exp (b ∑ ‖Z_l‖²)`: bounded functions, plaquettes, Polyakov
+loops.
+
+| Statement | Declaration |
+|---|---|
+| **Limit.** For continuous observables the orbifold expectation converges to the Wilson expectation with Haar measure on `SU(N)` as `m² → ∞` and `m²_U(1) → ∞`, independently of each other | `LGT.Orbifold.tendsto_orbifoldMean` |
+| **Rate.** For `C²` observables and `m²_U(1) = r m²`, `r > 0` fixed, the error is at most `C / m²` for large `m²` | `LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMean_le` |
+| **No determinant term.** For `m²_U(1) = 0` the limit, with error `C / m²`, is the same Wilson action with spatial links in `U(N)` and temporal links in `SU(N)` | `LGT.Orbifold.exists_abs_orbifoldMean_sub_wilsonMeanUnitary_le` |
+| That limit is not the `SU(N)` theory: the mean of `Re det` of a link in units of the scale tends to `0`, and is `1` in the `SU(N)` theory | `LGT.Orbifold.tendsto_orbifoldMean_detObservable`, `LGT.Orbifold.wilsonMean_detObservable`, `LGT.Orbifold.not_tendsto_orbifoldMean_wilsonMean` |
+| The orbifold action on unitary links is the Wilson action plus a constant | `LGT.Orbifold.restAction_unitary` |
+
+So the claim of Section 3.3 holds, and so does the power assumed in Section 4.1, for fixed ratio of the
+masses. The limit with `m²_U(1) = 0` is a gauge theory of `SU(N)`, not of `U(N)`: the phases of the
+spatial links are dynamical but have no Gauss law, since the temporal links have determinant one.
+
+The constant `C` is not explicit. It depends on the observable, the lattice, the spacings, the
+coupling and `r`. **Nothing here is uniform in the volume or in the lattice spacing**, so the
+cost estimates of arXiv:2603.29091 are neither confirmed nor refuted.
+
+### The proof
+
+The polar decomposition is not used as a change of variables.
+
+- *Rate* (`Net/LaplaceZeroSet.lean`). Let `V ≥ 0` vanish on an orbit of a compact group. Averaging
+  over the group reduces the claim to functions that vanish there, up to a derivative
+  `Df(x)[Q(x)]` along the displacement `Q(x)` from the orbit and an error of order `V`. For the link
+  potential `Q` is recovered from the derivative of `V`, for instance
+  `½ (Z Z† - 1) Z = ∇V / 8` for `V = ‖Z Z† - 1‖²`. Integration by parts gives
+  `t ⟨DV[X]⟩ = ⟨div X⟩`, so both the first-order term and `⟨V⟩` are `O(1/t)`.
+- *Independent masses* (`DeterminantDensity.lean`, `LinkConcentration.lean`, `JointLimit.lean`). The
+  crude Laplace estimate fails when one mass is exponentially larger than the other. The determinant
+  is linear in a row, which gives a bound uniform in `m²_U(1)`; finitely many unitary matrices cover
+  the unitary group, which gives one uniform in `m²`.
+
+The Euclidean formulation is used only in this directory. The two files `Net/Laplace*.lean` mention
+no gauge theory and belong in QICLean or Mathlib.
+
+## 3. On paper, not formalized
+
+- **Plaquettes without the determinant term.** For one plaquette with weight `exp (β Re Tr U)`,
+  `⟨Re Tr U⟩ = β ⟨(Re Tr U)²⟩₀ + O(β²)`, and `⟨(Re Tr U)²⟩₀` is `1` for `SU(2)` and `1/2` for `U(2)`:
+  the plaquettes differ by a factor `2` at strong coupling. For `N ≥ 3` the two agree to first order.
+- **The power 1/m² needs smoothness.** `‖Z Z† - 1‖` is not `C²` on the group, vanishes there, and has
+  mean of order `1/m`, by the Gaussian fluctuations normal to the group.
+- **One `U(1)` link in the Hamiltonian formulation.** For `-½ Δ + (m²/8) (|z|² - 1)²` on `ℂ`, formal
+  perturbation theory for the radius gives `⟨|z|⁻²⟩ = 1 + 3/m + O(m⁻²)`, hence
+  `E_ℓ - E_0 = (ℓ²/2) (1 + 3/m + O(m⁻²))`.
+
+## 4. Numerical only
+
+Not Monte Carlo: Bessel-function determinants, and a finite-difference radial equation.
+
+One plaquette, `⟨Re Tr U⟩ / N`:
+
+| `β` | `U(2)` | `SU(2)` | `U(3)` | `SU(3)` |
+|---|---|---|---|---|
+| 0.2 | 0.0500 | 0.0993 | 0.0333 | 0.0350 |
+| 1 | 0.2489 | 0.4331 | 0.1667 | 0.2031 |
+| 2 | 0.4745 | 0.6581 | 0.3318 | 0.4225 |
+| 4 | 0.7330 | 0.8193 | 0.6039 | 0.6777 |
+| 8 | 0.8723 | 0.9078 | 0.8092 | 0.8355 |
+
+The difference decreases towards weak coupling, which is compatible with the remark of Section 5 there and
+not elsewhere.
+
+One `U(1)` link, `m (E_1 - E_0 - ½)`: 1.666, 1.577, 1.537, 1.518, 1.509 for
+`m` = 50, 100, 200, 400, 800, consistent with `3/2`; `E_0 - m/2` tends to about `-0.375`.
+
+## 5. Open
+
+- **The Hamiltonian statement** of the abstract, for the low spectrum or the dynamics on a finite
+  lattice after subtraction of the ground-state energy of the scalars. Section 3 of the source has
+  `m^(-1/2)` for the width of the wave function. The example above suggests that energy differences
+  converge like `1/m`: the shift is quadratic in the width. No proof for `SU(N)` is given here. The
+  expected route: the frequencies normal to `SU(N)` and the curvature terms are constant along the
+  group by invariance, and the induced metric is bi-invariant, so the effective operator is the
+  Kogut–Susskind Hamiltonian plus a constant. R. Froese and I. Herbst, arXiv:math-ph/9909007,
+  treat strong constraining potentials in general; whether their theorem covers this case was not checked.
+- The Euclidean theorem does not imply the Hamiltonian one: its constant is not uniform as
+  `a_t → 0`, and the powers differ, `1/m²` against `1/m`.
+- A coefficient `γ` tuned with the mass, as `γ_c(m²)` in Section 4.2 of the source. The theorems have `γ` fixed.
+- The rate when `m²_U(1) / m²` is not constant.
+- Constants explicit in the volume, the spacing and `N`.

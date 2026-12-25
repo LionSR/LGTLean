@@ -132,7 +132,7 @@ theorem gauge_pairState (hxy : x ≠ y) (g : V → G) (u w : Fin 2 → ℂ) :
   · funext e
     simp only [GaugeLink.leftRight_apply, Units.val_mul]
     change RepBasis.leftHom _ _ (RepBasis.rightHom _ _ linkVacuum) = linkVacuum
-    rw [linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
+    rw [linkVacuum, RepBasis.linkVacuum, RepBasis.rightHom_single, RepBasis.leftHom_single]
     simp [irrep_apply, rep_zero]
 
 /-- **The string** along `p` between static charges of spin `½` at `x` and `y`:

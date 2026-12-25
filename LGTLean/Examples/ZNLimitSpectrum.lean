@@ -54,13 +54,12 @@ The variational comparison needs no bound on the difference of the two electric 
 window, where it is unbounded: off the window only the confinement of the `ℤ_N` side and the
 monotonicity of a nonnegative diagonal term under a coordinate projection are used.
 
-**Scope restriction (low spectrum as min–max values, finite lattice):** "tends to" is formalized
-as the convergence, for every `k`, of the `k`-th eigenvalue of `H_N + λ |E|` to the `k`-th
-min–max value of `H_KS` over the finitely supported wave functions, with the scaling
-`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these
-min–max values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact
-resolvent) is the analytic theory of the untruncated Hamiltonian, outside the library's scope;
-the convergence of eigenvectors and of the resolvents are not formalized. See
+The statement is, for every `k`, the convergence of the `k`-th eigenvalue of `H_N + λ |E|` to the
+`k`-th min–max value of `H_KS` over the finitely supported wave functions, with the scaling
+`λ = g² / δ²` and plaquette coupling `1 / g²` of `LGTLean.Examples.ZNLimit`. That these min–max
+values are the eigenvalues of the self-adjoint closure of `H_KS` (which has compact resolvent) is
+the analytic theory of the untruncated Hamiltonian, outside the library's scope. The convergence
+of the operators themselves is `LGTLean.Examples.ZNLimitOperator`. See
 `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the embedding along a map of basis sets, min–max values on

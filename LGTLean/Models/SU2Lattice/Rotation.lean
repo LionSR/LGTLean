@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.SU2Lattice.FluxTail
+import LGTLean.Models.SU2Lattice.LinkFluxTail
 import LGTLean.Models.YangMills.StaticFermionsUnitary
 import LGTLean.Realization.SU2Rotation
 import LGTLean.Reduction.FluxTailRotation

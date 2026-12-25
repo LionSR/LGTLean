@@ -81,13 +81,6 @@ theorem boolNot_zpow_apply (k : ℤ) (b : Bool) :
   rfl
 
 omit [DecidableEq E] in
-theorem matterRemoval_tensorBasis (occ : V → Bool) (l : E → ℤ) :
-    matterRemoval 𝕜 Λ s (tensorBasis 𝕜 occ l) =
-      tensorBasis 𝕜 (fun v ↦ if Even (gaussCharge Λ s l v) then occ v else !occ v) l := by
-  simp only [matterRemoval, tensorPerm_tensorBasis, controlledMatterPerm_apply,
-    boolNot_zpow_apply]
-
-omit [DecidableEq E] in
 /-- **`𝒰` is unitary**: it preserves the `ℓ²` pairing of the product basis. -/
 theorem tensorPairing_matterRemoval [StarRing 𝕜] (φ ψ : StateSpace 𝕜 ℤ V E) :
     tensorPairing 𝕜 (matterRemoval 𝕜 Λ s φ) (matterRemoval 𝕜 Λ s ψ) = tensorPairing 𝕜 φ ψ :=

@@ -27,8 +27,8 @@ theorems of `LGTLean/Models/YangMills/` apply, on finite lattices:
 * with the magnetic term and `g⁴ ≥ 320 e (d - 1)`, a condition that does not depend on `N`, there is
   a mass gap of at least `4 δ` and the static potential is at least `δ R`, with
   `δ = N (g²/4 - 16 e (d - 1)/g²) ≥ N g²/5`
-  (`LGT.YangMills.strongCoupling_hypercubicTorus_unitary`,
-  `LGT.YangMills.strongCoupling_hypercubicOpen_unitary`).
+  (`LGT.YangMills.strongCoupling_unitaryGroup` in
+  `LGTLean/Models/YangMills/ClassicalStrongCoupling.lean`).
 
 For `N = 1` this is compact `U(1)` theory. The generator is `1/√2`, so that `g²` is twice the
 coupling of the convention in which `E` is the integer flux. In three dimensions of space (`d = 3`)
@@ -141,12 +141,6 @@ end Static
 
 /-! ### Strong coupling with the magnetic term -/
 
-section Hypercubic
-
-variable [MeasurableSpace (unitaryGroup n ℂ)] [BorelSpace (unitaryGroup n ℂ)]
-  (μ : Measure (unitaryGroup n ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-  [μ.IsOpenPosMeasure] [Nonempty n]
-
 /-- `(g²/2) c - 16 e N m/g² = N (g²/4 - 16 e m/g²)` for `c = N/2`. -/
 theorem excitedLinkEnergy_unitary (N : ℕ) (g2 : ℝ) (m : ℕ) :
     excitedLinkEnergy N ((N : ℝ) / 2) g2 m = N * (g2 / 4 - 16 * Real.exp 1 * m / g2) := by
@@ -157,69 +151,6 @@ theorem strongCoupling_unitary (N : ℕ) {g2 : ℝ} {m : ℕ} (h : 320 * Real.ex
     160 * Real.exp 1 * N * m ≤ (N : ℝ) / 2 * g2 ^ 2 := by
   have := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ N / 2)
   linarith
-
-/-- **`U(N)` lattice gauge theory at strong coupling on the hypercubic torus** of any dimension
-`d ≥ 2` and any side `L ≥ 4`, `N ≥ 1`, without a truncation of the links. Let `g⁴ ≥ 320 e (d - 1)`
-and `δ = N (g²/4 - 16 e (d - 1)/g²)`. Then `δ ≥ N g²/5`; the ground-state energy `E₀` of the
-gauge-invariant states is that of all states; **the mass gap** is at least `4 δ`; and the energy of
-a static quark and a static antiquark at a distance `R` lies between `E₀ + δ R` and `E₀ + (g² N/4)
-R`:
-**linear confinement**. The constants do not depend on `L`. The lattice spacing is fixed; this is
-not a statement about the continuum theory. Source of the Hamiltonian: arXiv:1503.02312v2,
-`eq:KS_Ham`. -/
-theorem strongCoupling_hypercubicTorus_unitary (hT : IsColourBasis T) {L d : ℕ} [NeZero L]
-    (hL : 4 ≤ L) (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-    (hstrong : 320 * Real.exp 1 * (d - 1 : ℕ) ≤ g2 ^ 2) :
-    let Λ := hypercubicTorus L d
-    let δ := Fintype.card n * (g2 / 4 - 16 * Real.exp 1 * (d - 1 : ℕ) / g2)
-    let H := hamiltonian Λ hT g2 (hypercubicSquares L d)
-    let E₀ := groundEnergy Λ (noMatter _ (unitaryHom n)) (noMatterBasis _) μ H
-    g2 * Fintype.card n / 5 ≤ δ ∧
-      minMaxValue (noMatterBasis _) μ H ⊤ 0 = E₀ ∧
-      E₀ + 4 * δ ≤
-        minMaxValue (noMatterBasis _) μ H (system Λ (noMatter _ (unitaryHom n))).physical 1 ∧
-      ∀ (x y : Fin d → ZMod L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        groundEnergy Λ (quarkPair (unitaryHom n) x y) (pairBasis n x y) μ
-            (staticHamiltonian Λ (quarkPair (unitaryHom n) x y) T g2 (hypercubicSquares L d)) ∈
-          Set.Icc (E₀ + δ * p.length) (E₀ + g2 * Fintype.card n / 4 * p.length) := by
-  have h := strongCoupling_hypercubicTorus_of_hasLinkGap continuous_unitaryHom
-    unitaryHom_mem_unitaryGroup μ hT (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two
-    neg_one_mem_center_unitaryGroup (by norm_num) unitaryHom_neg_one hd hg
-    (strongCoupling_unitary _ hstrong) hL
-  rwa [excitedLinkEnergy_unitary,
-    show 4 / 5 * (g2 / 2 * ((Fintype.card n : ℝ) / 2)) = g2 * Fintype.card n / 5 by ring,
-    show g2 / 2 * ((Fintype.card n : ℝ) / 2) = g2 * Fintype.card n / 4 by ring] at h
-
-/-- **`U(N)` lattice gauge theory at strong coupling on the open hypercubic lattice**
-`{0, …, L - 1}^d` with `L ≥ 2`, `d ≥ 2`: the statements and the constants of
-`LGT.YangMills.strongCoupling_hypercubicTorus_unitary`. The lattice spacing is fixed; this is not a
-statement about the continuum theory. -/
-theorem strongCoupling_hypercubicOpen_unitary (hT : IsColourBasis T) {L d : ℕ}
-    (hL : 2 ≤ L) (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-    (hstrong : 320 * Real.exp 1 * (d - 1 : ℕ) ≤ g2 ^ 2) :
-    let Λ := hypercubicOpen L d
-    let δ := Fintype.card n * (g2 / 4 - 16 * Real.exp 1 * (d - 1 : ℕ) / g2)
-    let H := hamiltonian Λ hT g2 (hypercubicOpenSquares L d)
-    let E₀ := groundEnergy Λ (noMatter _ (unitaryHom n)) (noMatterBasis _) μ H
-    g2 * Fintype.card n / 5 ≤ δ ∧
-      minMaxValue (noMatterBasis _) μ H ⊤ 0 = E₀ ∧
-      E₀ + 4 * δ ≤
-        minMaxValue (noMatterBasis _) μ H (system Λ (noMatter _ (unitaryHom n))).physical 1 ∧
-      ∀ (x y : Fin d → Fin L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        groundEnergy Λ (quarkPair (unitaryHom n) x y) (pairBasis n x y) μ
-            (staticHamiltonian Λ (quarkPair (unitaryHom n) x y) T g2 (hypercubicOpenSquares L d)) ∈
-          Set.Icc (E₀ + δ * p.length) (E₀ + g2 * Fintype.card n / 4 * p.length) := by
-  have h := strongCoupling_hypercubicOpen_of_hasLinkGap continuous_unitaryHom
-    unitaryHom_mem_unitaryGroup μ hT (hasLinkGap_unitary hT) hT.sum_mul_self_eq_card_div_two
-    neg_one_mem_center_unitaryGroup (by norm_num) unitaryHom_neg_one hd hg
-    (strongCoupling_unitary _ hstrong) hL
-  rwa [excitedLinkEnergy_unitary,
-    show 4 / 5 * (g2 / 2 * ((Fintype.card n : ℝ) / 2)) = g2 * Fintype.card n / 5 by ring,
-    show g2 / 2 * ((Fintype.card n : ℝ) / 2) = g2 * Fintype.card n / 4 by ring] at h
-
-end Hypercubic
 
 end YangMills
 

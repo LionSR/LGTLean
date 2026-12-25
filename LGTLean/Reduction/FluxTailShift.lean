@@ -160,24 +160,6 @@ end Commutator
 
 /-! ### The weighted energy inequality -/
 
-/-- The finite truncations of a square-summable function converge to it. -/
-theorem tendsto_cut (u : ℓ²(X, ℂ)) :
-    Tendsto (fun S : Finset X ↦ cut (S : Set X) u) atTop (𝓝 u) := by
-  classical
-  have h := lp.hasSum_single (by norm_num) u
-  refine h.congr fun S ↦ lp.ext <| funext fun x ↦ ?_
-  rw [lp.coeFn_sum, Finset.sum_apply]
-  by_cases hx : x ∈ S
-  · rw [cut_apply_of_mem (by simpa using hx), Finset.sum_eq_single x]
-    · simp
-    · intro y _ hy
-      simp [hy.symm]
-    · exact fun h ↦ (h hx).elim
-  · rw [cut_apply_of_notMem (by simpa using hx)]
-    refine Finset.sum_eq_zero fun y hy ↦ ?_
-    have : x ≠ y := fun h ↦ hx (h ▸ hy)
-    simp [this]
-
 theorem inner_cut (S : Finset X) (u v : ℓ²(X, ℂ)) :
     inner ℂ (cut (S : Set X) u) v = ∑ x ∈ S, conj (u x) * v x := by
   rw [lp.inner_eq_tsum, tsum_eq_sum (s := S)]

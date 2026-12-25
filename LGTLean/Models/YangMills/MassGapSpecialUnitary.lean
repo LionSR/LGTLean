@@ -19,7 +19,8 @@ of side `L ≥ 4` and on the open hypercubic lattice of side `L ≥ 2`, in any d
   `g⁴ ≥ 320 e N² (D - 1)/(N² - 1)`,  `δ = (g²/2) C_F - 16 e N (D - 1)/g² ≥ (4/5) (g²/2) C_F`.
 
 Then, with `E₀` the infimum of the spectrum on all states
-(`LGT.YangMills.strongCoupling_hypercubicTorus`, `LGT.YangMills.strongCoupling_hypercubicOpen`):
+(`LGT.YangMills.strongCoupling_specialUnitary` in
+`LGTLean/Models/YangMills/ClassicalStrongCoupling.lean`):
 
 * `E₀` is the infimum of the spectrum on the gauge-invariant states;
 * the second min–max value on the gauge-invariant states is at least `E₀ + 4 δ`;
@@ -164,114 +165,9 @@ variable (n) in
 def stringGap (g2 : ℝ) (m : ℕ) : ℝ :=
   excitedLinkEnergy (Fintype.card n) (fundamentalCasimir n) g2 m
 
-/-- **`SU(N)` lattice gauge theory at strong coupling on a lattice of girth four** whose plaquettes
-have four links, at most `2 m` of them at a link. For `320 e N² m ≤ (N² - 1) g⁴` and
-`δ = (g²/2) C_F - 16 e N m/g²`, with the untruncated Kogut–Susskind Hamiltonian:
-
-1. `δ ≥ (4/5) (g²/2) C_F`;
-2. the infimum of the spectrum on all states is the ground-state energy `E₀` of the gauge-invariant
-   states;
-3. the second min–max value on the gauge-invariant states is at least `E₀ + 4 δ`;
-4. the energy of a static quark and a static antiquark joined by a shortest path of `R ≥ 1` links
-   lies between `E₀ + δ R` and `E₀ + (g²/2) C_F R`.
-
-The lattice is finite and its spacing is fixed; no constant depends on its size. -/
-theorem strongCoupling_of_girth_eq_four [Nontrivial n] (hT : IsColourBasis T)
-    (h4 : Λ.girth = 4) {plaq : P → Σ x : V, Λ.Path x x} (hlen : ∀ p, (plaq p).2.length ≤ 4) {m : ℕ}
-    (hcard : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ 2 * m) {g2 : ℝ}
-    (hg : 0 < g2)
-    (hstrong : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * m ≤
-      ((Fintype.card n : ℝ) ^ 2 - 1) * g2 ^ 2) :
-    let δ := stringGap n g2 m
-    let H := hamiltonian Λ hT g2 plaq
-    let E₀ := groundEnergy Λ (noMatter V (specialUnitaryHom n)) (noMatterBasis V) μ H
-    4 / 5 * (g2 / 2 * fundamentalCasimir n) ≤ δ ∧
-      minMaxValue (noMatterBasis V) μ H ⊤ 0 = E₀ ∧
-      E₀ + 4 * δ ≤
-        minMaxValue (noMatterBasis V) μ H (system Λ (noMatter V (specialUnitaryHom n))).physical 1 ∧
-      ∀ (x y : V) (p : Λ.Path x y), x ≠ y → (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        groundEnergy Λ (quarkPair (specialUnitaryHom n) x y) (pairBasis n x y) μ
-            (staticHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T g2 plaq) ∈
-          Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * fundamentalCasimir n * p.length) := by
-  obtain ⟨z, hz, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
-  exact strongCoupling_of_girth_eq_four_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup Λ μ hT (hasLinkGap_specialUnitary hT)
-    hT.sum_mul_self_eq_fundamentalCasimir h4 hlen hcard hg
-    ((strongCoupling_iff_specialUnitary n g2 m).1 hstrong) hz hζ hzζ
-
 end KogutSusskind
 
 end Lattice
-
-/-! ### Hypercubic lattices -/
-
-section Hypercubic
-
-variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnitaryGroup n ℂ)]
-  (μ : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-  [μ.IsOpenPosMeasure] {L d : ℕ}
-
-/-- **`SU(N)` lattice gauge theory at strong coupling on the hypercubic torus**, `N ≥ 2`, of any
-dimension `d ≥ 2` and any side `L ≥ 4`, without a truncation of the links. Let
-`g⁴ ≥ 320 e N² (d - 1)/(N² - 1)` and `δ = (g²/2) (N² - 1)/(2N) - 16 e N (d - 1)/g²`. Then
-`δ ≥ (4/5) (g²/2) (N² - 1)/(2N)`; the ground-state energy `E₀` of the gauge-invariant states is that
-of all states; **the mass gap** is at least `4 δ`; and the energy of a static quark and a static
-antiquark at a distance `R` lies between `E₀ + δ R` and `E₀ + (g²/2) R (N² - 1)/(2N)`: **linear
-confinement**. The constants do not depend on `L`. The lattice spacing is fixed; this is not a
-statement about the continuum theory. Source of the Hamiltonian: arXiv:1503.02312v2, `eq:KS_Ham`. -/
-theorem strongCoupling_hypercubicTorus [Nontrivial n] [NeZero L] (hT : IsColourBasis T)
-    (hL : 4 ≤ L) (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-    (hstrong : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * (d - 1 : ℕ) ≤
-      ((Fintype.card n : ℝ) ^ 2 - 1) * g2 ^ 2) :
-    let Λ := hypercubicTorus L d
-    let δ := stringGap n g2 (d - 1)
-    let H := hamiltonian Λ hT g2 (hypercubicSquares L d)
-    let E₀ := groundEnergy Λ (noMatter _ (specialUnitaryHom n)) (noMatterBasis _) μ H
-    4 / 5 * (g2 / 2 * fundamentalCasimir n) ≤ δ ∧
-      minMaxValue (noMatterBasis _) μ H ⊤ 0 = E₀ ∧
-      E₀ + 4 * δ ≤
-        minMaxValue (noMatterBasis _) μ H (system Λ (noMatter _ (specialUnitaryHom n))).physical 1 ∧
-      ∀ (x y : Fin d → ZMod L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        groundEnergy Λ (quarkPair (specialUnitaryHom n) x y) (pairBasis n x y) μ
-            (staticHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T g2
-              (hypercubicSquares L d)) ∈
-          Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * fundamentalCasimir n * p.length) := by
-  obtain ⟨z, hz, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
-  exact strongCoupling_hypercubicTorus_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT (hasLinkGap_specialUnitary hT)
-    hT.sum_mul_self_eq_fundamentalCasimir hz hζ hzζ hd hg
-    ((strongCoupling_iff_specialUnitary n g2 (d - 1)).1 hstrong) hL
-
-/-- **`SU(N)` lattice gauge theory at strong coupling on the open hypercubic lattice**
-`{0, …, L - 1}^d` with `L ≥ 2`, `d ≥ 2`: the statements and the constants of
-`LGT.YangMills.strongCoupling_hypercubicTorus`. The lattice spacing is fixed; this is not a
-statement about the continuum theory. -/
-theorem strongCoupling_hypercubicOpen [Nontrivial n] (hT : IsColourBasis T) (hL : 2 ≤ L)
-    (hd : 2 ≤ d) {g2 : ℝ} (hg : 0 < g2)
-    (hstrong : 320 * Real.exp 1 * (Fintype.card n : ℝ) ^ 2 * (d - 1 : ℕ) ≤
-      ((Fintype.card n : ℝ) ^ 2 - 1) * g2 ^ 2) :
-    let Λ := hypercubicOpen L d
-    let δ := stringGap n g2 (d - 1)
-    let H := hamiltonian Λ hT g2 (hypercubicOpenSquares L d)
-    let E₀ := groundEnergy Λ (noMatter _ (specialUnitaryHom n)) (noMatterBasis _) μ H
-    4 / 5 * (g2 / 2 * fundamentalCasimir n) ≤ δ ∧
-      minMaxValue (noMatterBasis _) μ H ⊤ 0 = E₀ ∧
-      E₀ + 4 * δ ≤
-        minMaxValue (noMatterBasis _) μ H (system Λ (noMatter _ (specialUnitaryHom n))).physical 1 ∧
-      ∀ (x y : Fin d → Fin L) (p : Λ.Path x y), x ≠ y →
-        (∀ q : Λ.Path x y, p.length ≤ q.length) →
-        groundEnergy Λ (quarkPair (specialUnitaryHom n) x y) (pairBasis n x y) μ
-            (staticHamiltonian Λ (quarkPair (specialUnitaryHom n) x y) T g2
-              (hypercubicOpenSquares L d)) ∈
-          Set.Icc (E₀ + δ * p.length) (E₀ + g2 / 2 * fundamentalCasimir n * p.length) := by
-  obtain ⟨z, hz, ζ, hζ, -, hzζ⟩ := exists_mem_center_specialUnitaryGroup n
-  exact strongCoupling_hypercubicOpen_of_hasLinkGap continuous_specialUnitaryHom
-    specialUnitaryHom_mem_unitaryGroup μ hT (hasLinkGap_specialUnitary hT)
-    hT.sum_mul_self_eq_fundamentalCasimir hz hζ hzζ hd hg
-    ((strongCoupling_iff_specialUnitary n g2 (d - 1)).1 hstrong) hL
-
-end Hypercubic
 
 end YangMills
 

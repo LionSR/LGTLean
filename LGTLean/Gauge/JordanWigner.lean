@@ -215,10 +215,6 @@ the naive fermions of arXiv:1503.02312v2, lines 1960–1966. For `Γ = 1` it is
 def diracHopping (Γ : Matrix n n 𝕜) {x y : V} (p : Λ.Path x y) : 𝒜 :=
   (S.jwCreation τ x ᵥ* liftMatrix 𝒜 Γ) ⬝ᵥ (S.wilsonLine p *ᵥ S.jwAnnihilation τ y)
 
-theorem diracHopping_one {x y : V} (p : Λ.Path x y) :
-    S.diracHopping τ 1 p = S.fermionHopping τ p := by
-  rw [diracHopping, map_one, vecMul_one, fermionHopping]
-
 theorem commute_jwString_matterEmb {x v : V} (h : x ≤ v) (a : AM v) :
     Commute (S.jwString τ x) (S.matterEmb v a) :=
   S.commute_jwStringOn_matterEmb τ (by

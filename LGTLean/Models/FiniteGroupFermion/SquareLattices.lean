@@ -67,7 +67,7 @@ theorem tendsto_digitalStep_rectangle (z : ℂ) :
     Tendsto (fun k : ℕ ↦ ‖digitalStep (rectangleLinks a b) (rectanglePlaquettes a b)
             (fun _ ↦ parityOp n)
             (model D (rectangleLinks a b) openPlaquette elec helec lamE lamB lamGM M)
-            (isGroupElementBasis D _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
+            (isGroupElementBasis D _ _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
           controlsKet (rectanglePlaquettes a b) G _ -
         controlsKet (rectanglePlaquettes a b) G _ *
           exp (z • (model D (rectangleLinks a b) openPlaquette elec helec lamE lamB lamGM
@@ -109,7 +109,7 @@ theorem tendsto_digitalStep_torus (z : ℂ) :
     Tendsto (fun k : ℕ ↦ ‖digitalStep (torusLinks hL) (torusPlaquettes hL)
             (fun _ ↦ parityOp n)
             (model D (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM M)
-            (isGroupElementBasis D _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
+            (isGroupElementBasis D _ _) (fun _ ↦ lamGM) (fun _ ↦ star lamGM) (z / k) ^ k *
           controlsKet (torusPlaquettes hL) G _ -
         controlsKet (torusPlaquettes hL) G _ *
           exp (z • (model D (torusLinks hL) (torusPlaquette L) elec helec lamE lamB lamGM

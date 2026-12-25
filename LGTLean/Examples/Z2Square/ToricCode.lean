@@ -29,8 +29,8 @@ Sources: Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025, 
 `Ψ_TC`, lines 262–268, and bond dimension two, line 283); Zohar and Burrello, arXiv:1409.3085v2,
 `mag` (lines 387–390) and `discmag` (lines 593–601).
 
-**Scope restriction (torus):** the ground space is described on the torus; its dimension, four,
-is `LGT.Z2.finrank_toricCodeGroundSpace` in `LGTLean/Examples/Z2Square/TorusGroundSpace.lean`.
+The ground space is described on the torus; its dimension, four, is
+`LGT.Z2.finrank_toricCodeGroundSpace` in `LGTLean/Examples/Z2Square/TorusGroundSpace.lean`.
 See `docs/paper-gaps/z2_square_scope.tex`.
 
 ## Main definitions

@@ -372,7 +372,7 @@ theorem pull_comp_flow {W : ℓ²(X', ℂ) →L[ℂ] ℓ²(X, ℂ)} {T' Z' : ℓ
       NormedSpace.exp (z • (Complex.I • T)) ∘L W := fun z ↦ comp_exp_of_comp (by
     rw [ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_smul, hT,
       ContinuousLinearMap.smul_comp, ContinuousLinearMap.smul_comp])
-  rw [flow_eq_exp, flow_eq_exp]
+  rw [flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp]
   change W ∘L ((NormedSpace.exp ((t : ℂ) • (Complex.I • T')) ∘L Z') ∘L
     NormedSpace.exp ((-t : ℂ) • (Complex.I • T'))) = _
   rw [← ContinuousLinearMap.comp_assoc, ← ContinuousLinearMap.comp_assoc, h1,

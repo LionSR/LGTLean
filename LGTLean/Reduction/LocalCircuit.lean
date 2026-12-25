@@ -246,7 +246,7 @@ theorem norm_iterate_productStep_sub_simulator_le (h : IsLocalHop 𝔄 𝓗 m φ
     (isSelfAdjoint_cut_hop 𝓗 m S M) hJ0 hPn (by positivity)
     (fun k ↦ (norm_lie_siteOp_le h hω0 hω hq k).trans
       (mul_le_mul_of_nonneg_right (hJ k) (by positivity)))
-    (card_near_le hn hq) hl hl' hZ hτ r
+    (card_near_support_le hn hq) hl hl' hZ hτ r
   rw [simulator_zero_eq]
   refine h2.trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
   have h4 : ((reach S Y 0).card : ℝ) ≤ Y.card * n := by exact_mod_cast card_reach_zero_le hn Y

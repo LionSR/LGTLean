@@ -23,12 +23,12 @@ determines its spectrum on the gauge-invariant states and bounds the first excit
 * Let `o` label the trivial representation (`LGT.IsTrivialLabel`). In every sector with a nonzero
   component of a gauge-invariant state, no vertex has exactly one end of an excited link
   (`LGT.RepBasis.isLeafless_excitedLinks_of_coeff_ne_zero`).
-* If `f` vanishes on `o` and is positive elsewhere, the states without electric energy are the
-  multiples of the vacuum `|Ω⟩`, the state without flux
-  (`LGT.RepBasis.electric_eq_zero_iff`).
-* If moreover `f ≥ c` on every other label, **every other eigenvalue on the gauge-invariant
-  states is at least `c` times the girth of the lattice**
+* If `f` vanishes on `o` and `f ≥ c` on every other label, **every other eigenvalue on the
+  gauge-invariant states is at least `c` times the girth of the lattice**
   (`LGT.RepBasis.exists_eigenvalue_eq_and_girth_le`): the excited links contain a cycle.
+
+The states without electric energy, the vacuum among them, are in
+`LGTLean/Models/RepBasisLattice/StrongCoupling.lean`.
 
 The gauge group is arbitrary, the link spaces are not truncated, and the lattice is any finite
 lattice. This is a statement at strong coupling, for `H_E` alone, on a lattice of fixed spacing.
@@ -37,10 +37,6 @@ Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 1075–1135: the stro
 Hamiltonian `H_0 = H_E`, its vacuum without flux, the excitation of a link at the cost of the
 Casimir, `N` excited links with the energy `N (g²/2) C₂(r)`, and the Gauss law restricting them.
 The source does not state the gap as a theorem.
-
-## Main definitions
-
-* `LGT.RepBasis.vacuum` — the state without flux, the constant wave function on every link.
 -/
 
 open Matrix ManyBody
@@ -186,98 +182,6 @@ theorem exists_eigenvalue_eq_and_girth_le [DecidableEq V] [Fintype V] (hD : IsTr
     ∃ t : ℝ, μ = t ∧ (t = 0 ∨ c * Λ.girth ≤ t) :=
   exists_eigenvalue_eq_and_le_of_isLeafless C Λ hD hc hf0 hfc
     (fun _ hS hne ↦ hS.girth_le_card hne) hΨ hne h
-
-/-! ### The vacuum -/
-
-variable (d V E) in
-/-- **The strong-coupling vacuum**: no flux on any link, the matrix `1` in the block of the
-trivial representation. Source: arXiv:1503.02312v2, lines 1095–1104. -/
-def vacuum (o : ι) : PureSpace d V E :=
-  basisVec ℂ (fun _ : V ↦ ()) ⊗ₜ[ℂ] PiTensorProduct.tprod ℂ fun _ : E ↦
-    (DFinsupp.single o 1 : Space d)
-
-/-- **The vacuum is gauge invariant.** -/
-theorem vacuum_mem_physical (ho : ∀ g, D o g = 1) :
-    vacuum d V E o ∈ (pureSystem C Λ).physical := by
-  rw [GaugeSystem.mem_physical_iff]
-  intro k
-  rw [vacuum, basisVec, pureSystem, matterSystem, GaugeSystem.tensor_gauge_tprod]
-  congr 2
-  funext e
-  rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
-  change leftHom D _ (rightHom D _ _) = _
-  rw [rightHom_single, leftHom_single, ho, ho]
-  simp
-
-omit [DecidableEq V] [DecidableEq E] in
-/-- For a one-dimensional trivial representation the vacuum is the basis state without flux. -/
-theorem vacuum_eq_labelBasis [Unique (d o)] :
-    vacuum d V E o = labelBasis d V E ⟨fun _ ↦ o, fun _ ↦ default⟩ := by
-  rw [labelBasis_apply, matterLabelBasis_apply, vacuum]
-  congr 2
-  funext e
-  rw [unitBasis_apply]
-  congr 1
-  ext a b
-  rw [Subsingleton.elim a default, Subsingleton.elim b default, Matrix.one_apply_eq]
-  exact (Matrix.single_apply_same _ _ _).symm
-
-omit [∀ J, Fintype (d J)] [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
-theorem vacuum_ne_zero [Finite V] [Finite E] [Nonempty (d o)] : vacuum d V E o ≠ 0 := by
-  refine tprod_tmul_tprod_ne_zero (fun v h ↦ ?_) fun e h ↦ ?_
-  · exact one_ne_zero (Finsupp.single_eq_zero.mp h)
-  · obtain ⟨a⟩ := ‹Nonempty (d o)›
-    have h' := congrFun (congrFun (DFinsupp.single_eq_zero.mp h) a) a
-    rw [Matrix.one_apply_eq] at h'
-    exact one_ne_zero h'
-
-omit [Fintype V] in
-/-- **The vacuum has no electric energy.** -/
-theorem electric_vacuum {f : ι → ℂ} (hf0 : f o = 0) :
-    (pureSystem C Λ).electric (fun _ ↦ electric f) (vacuum d V E o) = 0 := by
-  rw [GaugeSystem.electric, LinearMap.sum_apply]
-  refine Finset.sum_eq_zero fun e _ ↦ ?_
-  have h := GaugeSystem.tensor_linkEmb_tprod_of_eq_smul Λ (fun _ ↦ C.gaugeLink)
-    (fun _ ↦ Matter.trivial Dj _) e (electric f) (fun _ : V ↦ Finsupp.single () (1 : ℂ))
-    (fun _ : E ↦ (DFinsupp.single o 1 : Space d)) (c := 0)
-    (by rw [electric_single, hf0, zero_smul, zero_smul, DFinsupp.single_zero])
-  rwa [zero_smul] at h
-
-omit [Fintype V] in
-/-- **The vacuum is the unique state without electric energy**, when the trivial representation
-is one-dimensional and the energy `f` vanishes on it and is positive on every other one. The
-statement holds on the whole state space, gauge invariant or not. Source: arXiv:1503.02312v2,
-lines 1095–1104. -/
-theorem electric_eq_zero_iff [Finite V] [Unique (d o)] {f : ι → ℝ} (hf0 : f o = 0)
-    (hf : ∀ J, J ≠ o → 0 < f J) {Ψ : PureSpace d V E} :
-    (pureSystem C Λ).electric (fun _ ↦ electric fun J ↦ (f J : ℂ)) Ψ = 0 ↔
-      ∃ a : ℂ, Ψ = a • vacuum d V E o := by
-  have := Fintype.ofFinite V
-  constructor
-  · intro h
-    refine ⟨coeff (labelBasis d V E) (fun _ ↦ o) Ψ fun _ ↦ default,
-      ext_coeff (labelBasis d V E) fun j ↦ ?_⟩
-    rw [map_smul, vacuum_eq_labelBasis, basis_eq_sectorEmb]
-    by_cases hj : j = fun _ ↦ o
-    · subst hj
-      rw [coeff_sectorEmb]
-      funext a
-      rw [Subsingleton.elim a fun _ ↦ default]
-      simp
-    · rw [coeff_sectorEmb_of_ne _ (Ne.symm hj), smul_zero]
-      by_contra hj0
-      have h' := eq_sum_of_coeff_ne_zero C Λ (μ := 0) (by rw [h, zero_smul]) hj0
-      have h'' : ∑ e, f (j e) = 0 := by exact_mod_cast h'.symm
-      have hnn : ∀ J, 0 ≤ f J := fun J ↦ by
-        by_cases hJ : J = o
-        · rw [hJ, hf0]
-        · exact (hf J hJ).le
-      refine hj (funext fun e ↦ ?_)
-      by_contra he
-      exact (hf _ he).ne' ((Finset.sum_eq_zero_iff_of_nonneg fun e _ ↦ hnn (j e)).mp h'' e
-        (Finset.mem_univ e))
-  · rintro ⟨a, rfl⟩
-    rw [map_smul, electric_vacuum C Λ (by exact_mod_cast hf0), smul_zero]
 
 end RepBasis
 

@@ -1,0 +1,56 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Entanglement Area Law of Gauge Theories Is Proved at Strong
+Coupling}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Abrahamsen, Tong, Bao, Su and Wiebe, arXiv:2203.16012v2, file
+\texttt{TEXT\_main.tex}, line 6, state the conjecture that the entanglement
+entropy of the ground states of gapped local Hamiltonians scales as the
+boundary area. They prove it for gauge theories in one space dimension with
+infinite-dimensional links, given a gap. In higher dimension it is an
+assumption of the work with tensor networks.
+
+\section{Restriction}
+
+The Lean theorems without a hypothesis on the gap
+(\texttt{Models/SU2Lattice/EntropyAreaLaw}, \texttt{Examples/StrongCouplingAreaLaw},
+\texttt{Examples/StrongCouplingAreaLawUntruncated},
+\texttt{States/PEPS/StrongCouplingPEPS}) hold at strong coupling, on finite
+lattices at a fixed lattice spacing. For plaquettes of at most $k$ links, at most
+$d$ of them at a link, compact QED needs
+\begin{equation}
+  4e\,d(k+1)\le\rho\,g^4,\qquad 2\rho kd\le1,\qquad 0<\rho<1,
+\end{equation}
+and the constant of the area law is $4\rho/k$. It does not depend on the volume,
+on the dimension of space or on the cutoff of the flux. For compact QED the
+cutoff is removed; for $SU(2)$ the statement is for every cutoff of the spin,
+with the same constant. The constants of the approximation by projected
+entangled pair states depend on the cutoff.
+
+For all couplings with a gap that is uniform in the volume,
+\texttt{States/PEPS/GappedPlanarGauge} gives an area law and the approximation
+in two space dimensions, with the gap as a hypothesis and with constants that
+depend on the number of states of a link.
+
+\section{What is open}
+
+The conjecture for gapped gauge theories in two dimensions with
+infinite-dimensional links, at couplings where the expansion does not converge;
+$SU(N)$ with a constant independent of the cutoff; an approximation by projected
+entangled pair states with constants independent of the cutoff.
+
+\end{document}

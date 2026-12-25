@@ -60,7 +60,7 @@ expressed by min–max values, which are its eigenvalues by
 `docs/paper-gaps/zcr16_su2_mass_gap_confinement.tex`.
 
 For the link space of the representative functions of a compact group, and in particular of `SU(2)`,
-`LGT.YangMills.strongCoupling_hypercubicTorus` gives the same statements under the weaker condition
+`LGT.YangMills.strongCoupling_specialUnitary` gives the same statements under the weaker condition
 `g⁴ ≥ (1280/3) e (n - 1)`: there the operator norm of a Wilson loop, at most `2`, replaces the bound
 `(5/2)^k` on its column sums.
 
