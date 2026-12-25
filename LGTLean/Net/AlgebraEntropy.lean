@@ -20,10 +20,11 @@ over the families of pairwise orthogonal minimal projections `e_i` of `𝒜` wit
 `∑_i ‖e_i Ω‖² = ‖Ω‖²`. It is a number in `[0, ∞]`, and `∞` if there is no such family, for example
 for the algebra of the multiplication operators by continuous functions on an interval.
 
-For a direct sum `𝒜 = ⨁_k 1 ⊗ B(K_k)` the infimum should be the entropy
-`H(p) + ∑_k p_k S(ρ_k)` of the state of `Ω` on `𝒜`, with the weights `p_k` of the summands and the
-normalized density operators `ρ_k`. This is not proved here, not even for one summand. **What is
-proved is an upper bound.**
+For the algebra of all operators `T ⊗ 1` on one of two factors the infimum is the entanglement
+entropy `-tr ρ log ρ` of `Ω` (`ManyBody.algebraEntropy_eq_entanglementEntropy` in
+`LGTLean/Net/AlgebraEntropyLower.lean`). For a direct sum `𝒜 = ⨁_k 1 ⊗ B(K_k)` it should be the
+entropy `H(p) + ∑_k p_k S(ρ_k)` of the state of `Ω` on `𝒜`, with the weights `p_k` of the summands
+and the normalized density operators `ρ_k`. That is not proved here. This file has an upper bound.
 
 * `ManyBody.algebraEntropy_le_entanglementEntropy`: let `Ω` be a unit vector of `ℓ²(X × Y)`, and let
   `𝒜` consist of the operators `T ⊗ 1` for which `T` commutes with a set `𝒢`. If `𝒢` contains the

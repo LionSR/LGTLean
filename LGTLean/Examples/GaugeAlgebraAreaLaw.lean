@@ -30,8 +30,10 @@ are the same.
   charges; `LGT.CompactQED.exists_algebraEntropy_le_of_le` — for `21 ≤ g⁴`, without a hypothesis on
   the gap.
 
-**What is proved is a bound for the infimum `ManyBody.algebraEntropy`.** That this infimum is the
-entropy of the state on the algebra `𝒜_B`, with its electric centre, is a proof on paper; see
+**The infimum.** For compact QED `S(𝒜_B, Ω)` is the entropy of the links
+(`LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq`). For a nonabelian group a bound for the infimum
+`ManyBody.algebraEntropy` is proved; that this infimum is the entropy of the state on the algebra
+`𝒜_B`, with its electric centre, is a proof on paper, see
 `docs/conjectures/area_law_gauge_algebra.md`. All statements are about the square lattice at a fixed
 lattice spacing and not about a continuum limit.
 -/
@@ -123,12 +125,13 @@ theorem phase_divergence_mem_productUnitaries (Λ : Lattice V E) (v : V) (θ : �
     (mem_productUnitaries_of_disjoint disjoint_compl_left (phase_mem_region (hf Bᶜ) θ)
       (phase_mem_unitary _ _))
 
-/-- **The entropy of the gauge-invariant operators of a set of links is at most the entropy of the
-links**, for a state of integer fluxes with the static charges `q`. -/
-theorem algebraEntropy_gaugeAlgebra_le (Λ : Lattice V E) {Ω : ConfigL2 E ℤ} (hΩ : ‖Ω‖ = 1)
+/-- **For the gauge group `U(1)` the entropy of the gauge-invariant operators of a set of links is
+the entropy of the links**, for a state of integer fluxes with the static charges `q`. The algebra
+contains the projections onto the fluxes, so its minimal projections have rank one on the links. -/
+theorem algebraEntropy_gaugeAlgebra_eq (Λ : Lattice V E) {Ω : ConfigL2 E ℤ} (hΩ : ‖Ω‖ = 1)
     {q : V → ℤ} (hq : ∀ l ∉ fluxSector Λ q, Ω l = 0) (B : Finset E) :
-    algebraEntropy (gaugeAlgebra Λ B) Ω ≤ fluxEntropy Ω B := by
-  refine algebraEntropy_invariantAlgebra_le ?_ hΩ ?_
+    algebraEntropy (gaugeAlgebra Λ B) Ω = fluxEntropy Ω B := by
+  refine algebraEntropy_invariantAlgebra_eq ?_ hΩ ?_ ?_
   · rintro _ ⟨⟨v, θ⟩, rfl⟩
     exact phase_divergence_mem_productUnitaries Λ v θ B
   · rintro _ ⟨⟨v, θ⟩, rfl⟩
@@ -139,6 +142,17 @@ theorem algebraEntropy_gaugeAlgebra_le (Λ : Lattice V E) {Ω : ConfigL2 E ℤ} 
     · have h1 : Λ.divergence l v = q v := congrFun hl v
       rw [h1]
     · rw [hq l hl, mul_zero, mul_zero]
+  · rintro _ ⟨⟨v, θ⟩, rfl⟩ a
+    refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun l ↦ ?_)
+    obtain ⟨⟨b, a'⟩, rfl⟩ := (configSplit ℤ B).symm.surjective l
+    change phase _ θ (ampliation _ _ ψ) _ = ampliation _ _ (phase _ θ ψ) _
+    rw [phase_apply, ampliation_apply, ampliation_apply, InnerProductSpace.rankOne_apply,
+      InnerProductSpace.rankOne_apply, inner_ketL2, inner_ketL2, sliceL2_apply, sliceL2_apply,
+      phase_apply, lp.coeFn_smul, lp.coeFn_smul, Pi.smul_apply, Pi.smul_apply, ketL2_apply]
+    by_cases h : a' = a
+    · subst h
+      simp
+    · simp [h]
 
 end Algebra
 
@@ -155,7 +169,7 @@ theorem exists_algebraEntropy_le {g : ℝ} (hg : g ≠ 0) {Δ : ℝ} (hΔ : 0 < 
           (C * (edgeBoundary (planeDomainGraph (rectangularDomain L L)) A).card) := by
   obtain ⟨C, hC, H⟩ := exists_fluxEntropy_le hg hΔ
   exact ⟨C, hC, fun L Ω E₀ h A ↦
-    (algebraEntropy_gaugeAlgebra_le _ h.norm_eq_one h.eq_zero _).trans (H L Ω E₀ h A)⟩
+    (algebraEntropy_gaugeAlgebra_eq _ h.norm_eq_one h.eq_zero _).trans_le (H L Ω E₀ h A)⟩
 
 /-- **The area law for the gauge-invariant operators of compact QED for `g⁴ ≥ 21`, without a
 hypothesis on the gap.** There is `C` such that for every `L` compact QED on the `L × L` square
@@ -173,7 +187,7 @@ theorem exists_algebraEntropy_le_of_le {g : ℝ} (hg : 21 ≤ g ^ 4) :
   refine ⟨C, hC, fun L ↦ ?_⟩
   obtain ⟨Ω, E₀, h, h'⟩ := H L
   exact ⟨Ω, E₀, h, fun A ↦
-    (algebraEntropy_gaugeAlgebra_le _ h.norm_eq_one h.eq_zero _).trans (h' A)⟩
+    (algebraEntropy_gaugeAlgebra_eq _ h.norm_eq_one h.eq_zero _).trans_le (h' A)⟩
 
 end CompactQED
 
@@ -278,7 +292,7 @@ strong coupling.** The hypotheses are those of
 `A` and the links that begin there which commute with all gauge transformations. The gap is not a
 hypothesis. -/
 theorem IsLinkBasis.exists_algebraEntropy_le_matter {G : Type*} [Group G] {n : Type*} [Fintype n]
-    [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*} [DecidableEq m] {Mm : Type*}
+    [DecidableEq n] {D : G →* Matrix n n ℂ} {κ m : Type*} {Mm : Type*}
     [AddCommGroup Mm] [Module ℂ Mm] [Finite m] [TopologicalSpace G] [CompactSpace G]
     [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -300,6 +314,7 @@ theorem IsLinkBasis.exists_algebraEntropy_le_matter {G : Type*} [Group G] {n : T
           algebraEntropy (MatterSites.gaugeAlgebra b bm (squareLinks L) matter
             (sitesOver sitePos A)) Ω ≤ ENNReal.ofReal (C *
               (edgeBoundary (planeDomainGraph (rectangularDomain (L + 1) (L + 1))) A).card) := by
+  classical
   obtain ⟨C, hC, H⟩ := hb.exists_groundState_matter hT hTh bm μ₀ ha₀ ha₁ hB hΔ₀ hc hM₁ hstrong
   refine ⟨C, hC, fun h ↦ ?_⟩
   obtain ⟨Ω, E₀, h1, h2, -, h3⟩ := H h

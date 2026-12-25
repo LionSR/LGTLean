@@ -185,25 +185,30 @@ namespace IsEigenfamily
 
 variable {ι : Type*} {u : ι → 𝓗} {p : ι → ℝ}
 
+/-- The projection of a vector to the closed span of the eigenvectors, as a sum. -/
+theorem exists_hasSum_smul (h : IsEigenfamily ψ u p) (x : 𝓗) :
+    ∃ r, HasSum (fun i ↦ ⟪u i, x⟫_ℂ • u i) r ∧ ∀ i, ⟪u i, x - r⟫_ℂ = 0 := by
+  classical
+  have h1 : Summable fun i ↦ ⟪u i, x⟫_ℂ • u i := by
+    have h2 := (h.orthonormal.orthogonalFamily.summable_iff_norm_sq_summable
+      fun i ↦ ⟪u i, x⟫_ℂ).2 (by simpa using h.orthonormal.inner_products_summable (x := x))
+    simpa using h2
+  obtain ⟨r, hr⟩ := h1
+  refine ⟨r, hr, fun i ↦ ?_⟩
+  have h4 := hr.mapL (innerSL ℂ (u i))
+  have h5 : HasSum (fun j ↦ innerSL ℂ (u i) (⟪u j, x⟫_ℂ • u j)) ⟪u i, x⟫_ℂ := by
+    refine (hasSum_ite_eq i ⟪u i, x⟫_ℂ).congr_fun fun j ↦ ?_
+    rw [innerSL_apply_apply, inner_smul_right, orthonormal_iff_ite.1 h.orthonormal i j]
+    by_cases hij : j = i
+    · subst hij; simp
+    · simp [hij, Ne.symm hij]
+  rw [inner_sub_right, sub_eq_zero]
+  exact h5.unique h4
+
 /-- The expansion of the vectors in the eigenvectors. -/
 theorem hasSum_smul (h : IsEigenfamily ψ u p) (hψ : Summable fun y ↦ ‖ψ y‖ ^ 2) (y : Y) :
     HasSum (fun i ↦ ⟪u i, ψ y⟫_ℂ • u i) (ψ y) := by
-  have h1 : Summable fun i ↦ ⟪u i, ψ y⟫_ℂ • u i := by
-    have h2 := (h.orthonormal.orthogonalFamily.summable_iff_norm_sq_summable
-      fun i ↦ ⟪u i, ψ y⟫_ℂ).2 (by simpa using h.orthonormal.inner_products_summable (x := ψ y))
-    simpa using h2
-  obtain ⟨r, hr⟩ := h1
-  have h3 : ∀ i, ⟪u i, ψ y - r⟫_ℂ = 0 := fun i ↦ by
-    classical
-    have h4 := hr.mapL (innerSL ℂ (u i))
-    have h5 : HasSum (fun j ↦ innerSL ℂ (u i) (⟪u j, ψ y⟫_ℂ • u j)) ⟪u i, ψ y⟫_ℂ := by
-      refine (hasSum_ite_eq i ⟪u i, ψ y⟫_ℂ).congr_fun fun j ↦ ?_
-      rw [innerSL_apply_apply, inner_smul_right, orthonormal_iff_ite.1 h.orthonormal i j]
-      by_cases hij : j = i
-      · subst hij; simp
-      · simp [hij, Ne.symm hij]
-    rw [inner_sub_right, sub_eq_zero]
-    exact h5.unique h4
+  obtain ⟨r, hr, h3⟩ := h.exists_hasSum_smul (ψ y)
   have h6 : ⟪ψ y - r, ψ y⟫_ℂ = 0 :=
     inner_eq_zero_of_densityOperator hψ (h.apply_eq_zero _ h3) y
   have h7 : ⟪ψ y - r, r⟫_ℂ = 0 := by

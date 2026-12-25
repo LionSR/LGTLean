@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.AlgebraEntropy
+import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Reduction.BoxEntropy
 
 /-!
@@ -25,9 +25,15 @@ the unit vector `Ω` be an eigenvector of every operator of `𝒰`. Then*
 of `𝒜`, and `S_B` is the entropy `LGT.BoxEntropy.configEntropy` of the set `B` of sites.* So every
 bound for `S_B(Ω)`, for example an area law, is a bound for `S(𝒜_B, Ω)`.
 
-**What is not proved.** For an algebra `𝒜 = ⨁_k 1 ⊗ B(K_k)` the number `S(𝒜, Ω)` should be the
-entropy of the state on `𝒜`, the Shannon entropy of the sectors `k` included; see
-`docs/conjectures/area_law_gauge_algebra.md`. Here only the upper bound for the infimum is proved.
+**The infimum is the usual entropy** for the algebra of all operators on `B`: then `S(𝒜, Ω)` is
+`S_B(Ω)` (`ManyBody.algebraEntropy_region_eq`). The same holds for `𝒜_B` if it contains the
+projections onto the states of the sites of `B`
+(`ManyBody.algebraEntropy_invariantAlgebra_eq`), as for the gauge group `U(1)` in the flux basis.
+
+**What is not proved.** For an algebra `𝒜 = ⨁_k 1 ⊗ B(K_k)` with several summands of dimension
+greater than one the number `S(𝒜, Ω)` should be the entropy of the state on `𝒜`, the Shannon entropy
+of the sectors `k` included; see `docs/conjectures/area_law_gauge_algebra.md`. For these only the
+upper bound for the infimum is proved.
 
 *Proof.* Let `ρ` be the density operator of `Ω` on `ℓ²(B → κ)`, and let `U = U₁ U₂` be an operator
 of `𝒰`, with `U₁` on `B`. For an operator `O` on `B`,
@@ -100,6 +106,14 @@ def invariantAlgebra (B : Finset 𝔼) (𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] C
     Subalgebra ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :=
   (configNet 𝔼 κ).region B ⊓ Subalgebra.centralizer ℂ 𝒰
 
+private theorem nonempty_of_norm_eq_one {X : Type*} {Ω : ℓ²(X, ℂ)} (hΩ : ‖Ω‖ = 1) :
+    Nonempty X := by
+  by_contra h
+  rw [not_nonempty_iff] at h
+  have h1 : Ω = 0 := lp.ext (funext fun x ↦ h.elim x)
+  rw [h1, norm_zero] at hΩ
+  exact zero_ne_one hΩ
+
 variable [DecidableEq 𝔼]
 
 /-- **The density operator commutes with the factor on `B` of a symmetry.** The factor `U₂` outside
@@ -153,12 +167,7 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
     {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (h𝒰 : ∀ U ∈ 𝒰, U ∈ productUnitaries B)
     {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) (hfix : ∀ U ∈ 𝒰, ∃ c : ℂ, U Ω = c • Ω) :
     algebraEntropy (invariantAlgebra B 𝒰) Ω ≤ LGT.BoxEntropy.configEntropy Ω B := by
-  have hne : Nonempty (𝔼 → κ) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have h1 : Ω = 0 := lp.ext (funext fun x ↦ h.elim x)
-    rw [h1, norm_zero] at hΩ
-    exact zero_ne_one hΩ
+  have hne : Nonempty (𝔼 → κ) := nonempty_of_norm_eq_one hΩ
   have hY : Nonempty ({e // e ∉ B} → κ) := hne.map fun x e ↦ x e
   set e := configSplit κ B
   -- the factors on `B`
@@ -229,6 +238,29 @@ theorem algebraEntropy_invariantAlgebra_le {B : Finset 𝔼}
       simp only [← mul_assoc, Unitary.mul_star_self_of_mem hθ, one_mul] at h2
       rw [mul_assoc (θ * T), Unitary.star_mul_self_of_mem hθ, mul_one] at h2
       exact h2.symm
+
+/-- **The entropy on the algebra of all operators on the sites of `B` is the entropy of `B`.** -/
+theorem algebraEntropy_region_eq (B : Finset 𝔼) {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) :
+    algebraEntropy ((configNet 𝔼 κ).region B) Ω = LGT.BoxEntropy.configEntropy Ω B := by
+  have hne : Nonempty (𝔼 → κ) := nonempty_of_norm_eq_one hΩ
+  exact algebraEntropy_eq_entanglementEntropy (configSplit κ B) hΩ (ampliation_mem_region B)
+    fun _ ha ↦ exists_ampliation_eq ha
+
+/-- **Equality if the algebra contains the projections onto the states of the sites of `B`.** Under
+the hypotheses of `ManyBody.algebraEntropy_invariantAlgebra_le` let the operators of `𝒰` commute
+with the projections `|a⟩⟨a| ⊗ 1` onto the configurations `a` of `B`. Then `S(𝒜_B, Ω) = S_B(Ω)`. -/
+theorem algebraEntropy_invariantAlgebra_eq {B : Finset 𝔼}
+    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (h𝒰 : ∀ U ∈ 𝒰, U ∈ productUnitaries B)
+    {Ω : ConfigL2 𝔼 κ} (hΩ : ‖Ω‖ = 1) (hfix : ∀ U ∈ 𝒰, ∃ c : ℂ, U Ω = c • Ω)
+    (hdiag : ∀ U ∈ 𝒰, ∀ a, Commute U
+      (ampliation (configSplit κ B) (InnerProductSpace.rankOne ℂ (ketL2 a) (ketL2 a)))) :
+    algebraEntropy (invariantAlgebra B 𝒰) Ω = LGT.BoxEntropy.configEntropy Ω B := by
+  have hne : Nonempty (𝔼 → κ) := nonempty_of_norm_eq_one hΩ
+  exact (algebraEntropy_invariantAlgebra_le h𝒰 hΩ hfix).antisymm
+    (entanglementEntropy_le_algebraEntropy (configSplit κ B) hΩ
+      (fun a ↦ ⟨ampliation_mem_region B _,
+        Subalgebra.mem_centralizer_iff ℂ |>.2 fun U hU ↦ (hdiag U hU a).eq⟩)
+      fun _ ha ↦ exists_ampliation_eq ha.1)
 
 end ManyBody
 

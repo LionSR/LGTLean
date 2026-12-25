@@ -679,6 +679,7 @@ import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
+import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops

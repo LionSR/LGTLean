@@ -1,7 +1,8 @@
 # The area law for the entropy of the gauge-invariant algebra
 
-**Status, 2026-12-25: the inequality `S_alg(B) ≤ S_link(B)` is in Lean for a general symmetry, and so are the area laws for the infimum that defines `S_alg` (steps 1 to 5 of the table below). That the infimum which defines `S_alg` is the
-usual entropy (step 6) is a proof on paper, by us and unrefereed; until it is in Lean the word "entropy" for it is a claim of this note. Nothing else in this file is in Lean unless a declaration is named.** The
+**Status, 2026-12-25: in Lean, except for one formula.** Proved: `S_alg(B) ≤ S_link(B)` for a general symmetry, with the area laws that follow for `SU(N)` at strong coupling, for compact groups of
+matrices given a gap, for massive matter and for compact QED; the definition of `S_alg` gives `S_link(B)` for the algebra of all operators on `B`; equality `S_alg(B) = S_link(B)` for `U(1)`. Not in Lean: that for a
+nonabelian group the infimum which defines `S_alg` is `H(p) + ∑_k p_k S(ρ_k)`, summed over the sectors `k` of the electric centre. That is a proof on paper, by us and unrefereed. The
 sources below were opened and read at the passages cited. No search for an area law for this entropy was made, so nothing is said about novelty.
 
 The area laws of `area_law_result.md` and `area_law_compact_group.md` are about `S_link(B)`, the entropy of a set `B` of links in the tensor
@@ -103,7 +104,7 @@ The proof of the inequality does not become simpler for an abelian group: the gr
 | 3 | **Done.** An invariant subspace of finite dimension is an orthogonal sum of irreducible ones; Schur's lemma | `LGT.exists_irreducible_decomposition`, `LGT.IsIrreducibleSubspace.exists_smul_eq` in `Net/IrreducibleSubspaces.lean` |
 | 4 | **Done.** The inequality for a family of product unitaries, over any sites | `ManyBody.algebraEntropy_invariantAlgebra_le` in `Reduction/InvariantEntropy.lean`; the operators `O ⊗ 1` in `Net/Ampliation.lean` |
 | 5 | **Done.** The gauge transformations are such products, for a compact group of matrices with and without matter, and for `U(1)` in the flux basis; the area laws with the same constants | `LGT.YangMills.IsLinkBasis.algebraEntropy_gaugeAlgebra_le`, `LGT.YangMills.MatterSites.algebraEntropy_gaugeAlgebra_le` in `Models/YangMills/GaugeAlgebraEntropy.lean`; `LGT.YangMills.exists_algebraEntropy_le_specialUnitary`, `…exists_algebraEntropy_le_of_physical_gap`, `…exists_algebraEntropy_le_matter`, `LGT.CompactQED.exists_algebraEntropy_le`, `…_of_le` in `Examples/GaugeAlgebraAreaLaw.lean` |
-| 6 | The definition is the usual one: `S(B(H_B) ⊗ 1, Ω) = S_link(B)`, and equality in the abelian case. This is the lower bound in (2), Jensen's inequality for infinite sums | general |
+| 6 | **Done**, for the algebra of all operators on `B`, `S(B(H_B) ⊗ 1, Ω) = S_link(B)`, and for equality in the abelian case. The lower bound is that the spectral measurement has the least entropy. **Open in Lean:** the formula with several sectors of a nonabelian group | `LGT.IsEigenfamily.tsum_negMulLog_le`, `ManyBody.algebraEntropy_eq_entanglementEntropy` in `Net/AlgebraEntropyLower.lean`; `ManyBody.algebraEntropy_region_eq`, `ManyBody.algebraEntropy_invariantAlgebra_eq` in `Reduction/InvariantEntropy.lean`; `LGT.CompactQED.algebraEntropy_gaugeAlgebra_eq` |
 
 For step 2, `ρ = ∑_y |ψ_y⟩⟨ψ_y|` with the slices `ψ_y(x) = Ω(x, y)`. The sum converges in the norm because `∑_y ‖ψ_y‖² = 1`, so `ρ` is compact, and Mathlib has the spectral theorem for compact
 self-adjoint operators.
