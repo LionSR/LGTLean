@@ -1,3 +1,12 @@
+import LGTLean.Euclidean.ImaginaryUnits
+import LGTLean.Euclidean.LatticePolygon
+import LGTLean.Euclidean.Octonion
+import LGTLean.Euclidean.OctonionCounterexample
+import LGTLean.Euclidean.OctonionLinearization
+import LGTLean.Euclidean.QuaternionLinearization
+import LGTLean.Euclidean.SignAverage
+import LGTLean.Euclidean.SphereAverage
+import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.CompactQEDAverages

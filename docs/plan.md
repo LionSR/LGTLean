@@ -2952,6 +2952,12 @@ and an approximation by PEPS of polynomial bond dimension (`States/PEPS/GappedPl
 without a hypothesis at strong coupling (`States/PEPS/StrongCouplingPEPS.lean`); these constants
 depend on the cutoff. Left: `SU(2)` without a cutoff, `SU(N)`, a gauge-invariant PEPS in Lean.
 
+Outside the scope and the stages, at the request of the repository owner:
+
+- [x] `Euclidean/`: the linearization identity of arXiv:2012.02591 for links in `SU(2)`, `S²` and
+  `S⁷`, and its failure for `S⁷` conjectured there; self-contained, record in
+  `docs/conjectures/octonion_linearization.md`
+
 The orbifold lattice (`docs/conjectures/orbifold_limit.md`), a self-contained Euclidean addition:
 complex matrices with a mass potential in place of the spatial links of `SU(N)`. On a finite lattice
 the expectations converge to those of the Wilson action when both masses tend to infinity
