@@ -82,10 +82,10 @@ def ConstraintFamily.count {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ}
 constraints with the tails `C e^{-c l^α}`, and with the constants `A`, `v₁`, `γ` in the three
 conditions on the time `t` and the radius `r`.
 
-Let `Ω` be a unit vector with a family of constraints of gap `g ≤ 1`, and `X ⊆ S₀` sets of sites, with
-`∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints, `μ ≥ 1`, are anchored at a site within distance
-`r` of `S₀`, and at most `ν e^{θ d(x, s)^α}`, `ν ≥ 1`, at every site `x`, for `s ∈ S₀`, with
-`θ = min (c / 2) (c / (4 · 2^α)) / 2`. The states on `X`, `S₀ ∖ X` and `S₀` have weight at most
+Let `Ω` be a unit vector with a family of constraints of gap `g ≤ 1`, and `X ⊆ S₀` sets of sites,
+with `∑_{v ∈ X} log q_v ≤ C₂ n²`. At most `μ` constraints, `μ ≥ 1`, are anchored at a site within
+distance `r` of `S₀`, and at most `ν e^{θ d(x, s)^α}`, `ν ≥ 1`, at every site `x`, for `s ∈ S₀`,
+with `θ = min (c / 2) (c / (4 · 2^α)) / 2`. The states on `X`, `S₀ ∖ X` and `S₀` have weight at most
 `n^{-2K}` on the eigenvalues `p` with `|- log p - S| > w`, `K = 4 (M + 2)`. With
 `M₀ = e^{(I(X : S₀ᶜ) + 3 w) / 2}` the three errors are at most `n^{-3K}`. Then every part of `X` has
 mutual information at most `24 (1 + C₂) n^{-M}` with every set outside the `2 r`-neighborhood of
