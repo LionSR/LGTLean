@@ -9,6 +9,9 @@ import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.CompactGroupGap
+import LGTLean.Examples.CompactGroupPlanar
+import LGTLean.Examples.CompactGroupStrongCouplingGap
 import LGTLean.Examples.CompactQEDAmplification
 import LGTLean.Examples.CompactQEDAreaLawReduction
 import LGTLean.Examples.CompactQEDAverages
@@ -631,6 +634,7 @@ import LGTLean.Models.YangMills.MassGapSpectrum
 import LGTLean.Models.YangMills.ModulusEnergy
 import LGTLean.Models.YangMills.OnePlaquette
 import LGTLean.Models.YangMills.OpenChain
+import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
@@ -654,6 +658,7 @@ import LGTLean.Models.YangMills.StaticQuarks
 import LGTLean.Models.YangMills.StringTensionUpper
 import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
+import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
@@ -662,6 +667,7 @@ import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumHeightCutoff
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VertexGauge
+import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AncillaFermions
@@ -931,6 +937,7 @@ import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
+import LGTLean.Net.ProductTerms.RotationEntropy
 import LGTLean.Net.ProductTerms.ShiftTerms
 import LGTLean.Net.ProductTerms.SiteEntropy
 import LGTLean.Net.ProductTerms.SubvolumeLaw
@@ -1046,6 +1053,7 @@ import LGTLean.Realization.BackgroundExpansion
 import LGTLean.Realization.Bogoliubov
 import LGTLean.Realization.Boson
 import LGTLean.Realization.BosonMatter
+import LGTLean.Realization.CasimirCounting
 import LGTLean.Realization.CasimirCutoff
 import LGTLean.Realization.CasimirProper
 import LGTLean.Realization.ChargedScalar
@@ -1519,6 +1527,7 @@ import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CompactGroupCutoff
+import LGTLean.States.PEPS.CompactGroupCutoffGap
 import LGTLean.States.PEPS.CopyTensor
 import LGTLean.States.PEPS.Fermionic.BondProjector
 import LGTLean.States.PEPS.Fermionic.Defs

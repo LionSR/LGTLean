@@ -2853,6 +2853,12 @@ Stage 16, started:
 - [x] a bounded local penalty for static charges with finitely many products at a vertex, the same for all lattices: a gap on
   the gauge-invariant states, which is a hypothesis, becomes a gap on all states (`Models/YangMills/{VertexGauge,ChargePenalty}.lean`,
   `LGT.YangMills.exists_finset_penalized_gap`)
+- [x] the same on `ℓ²(links → κ)` for a ground vector, and the cutoff `⌈log (N + d(e, x))⌉` on the square lattice from a gap on
+  the gauge-invariant states, which is a hypothesis (`Models/YangMills/PenaltyOperator.lean`,
+  `States/PEPS/CompactGroupCutoffGap.lean`, `exists_isGapped_boxMatrix_of_physical_gap`)
+- [x] at strong coupling this hypothesis holds for every compact group with a gap of `E²` above the constants, uniformly in `L`:
+  `160 e N B < a₀ c` on the square lattice, for `SU(N)` `160 e N < g⁴ C_F` with the gap `(2/5) g² C_F`
+  (`Models/YangMills/StrongCouplingGroundVector.lean`, `Examples/CompactGroupStrongCouplingGap.lean`)
 - [x] the spin-gauge model converges to compact QED on finite lattices, eigenvalues and gap with error `O(1/ℓ²)`
   (`Examples/{SpinGaugeHamiltonian,SpinGaugeLimit}.lean`); [ ] an error of the gap uniform in the volume
 - [x] at strong coupling the spin-gauge model has a mass gap and linear confinement, with constants independent of the volume and

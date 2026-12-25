@@ -1,6 +1,6 @@
 # A gap implies the area law, without a cutoff, for a compact gauge group in 2+1 dimensions: a plan
 
-**Status: a plan of 2026-12-25; step 2, the charges, is proved for min–max values. Nothing in this file is proved in
+**Status: a plan of 2026-12-25; step 2, the charges, and step 3, the cutoffs, are proved. Nothing in this file is proved in
 Lean unless a declaration is named.** The arguments marked
 *paper argument* are ours, short and unrefereed. No literature search on the statement itself was made, so nothing is said
 about novelty.
@@ -70,8 +70,20 @@ of a gapped ground state is a lower bound (`LGT.PlanarLinks.exists_isGapped_boxM
 to raise the heights by at most one. The gap on a subspace does not enter the frame. For compact QED the penalty is a
 diagonal term, and the statement allows for this: the diagonal term in the gap need not be `Σ_e u_e`.
 
-The instance uses `LGT.YangMills.IsLinkBasis`, which has a gap of `E²` above the constant function. For a group with several
-components a version without this field is needed; the frame itself asks for one state of bounded energy only.
+**The hypotheses of the general theory** (`LGT.LocalCutoff.IsPlanarHamiltonian`, `area_law_general.md`) are proved for the pure theory of
+every compact matrix group on the square lattice, with bounds that do not depend on `L`:
+`LGT.YangMills.exists_isPlanarHamiltonian` (`Examples/CompactGroupPlanar.lean`). The sites of the general theory are the single links, so
+that no grouping of links into vertices is needed. The terms are the plaquettes and one operator `R_x` for every vertex. What the penalty
+`R_x` has to satisfy is stated in `LGT.YangMills.IsVertexTerm`: it acts on the links at `x`, is self-adjoint and bounded, and does not
+raise the electric energy of a link. Each term is a sum of a bounded number of products (`LGT.YangMills.hasSiteProducts_gaugeTerm`), if this holds for
+`R_x`. **The penalty and the gap in this form** (`Examples/CompactGroupGap.lean`): a gap `Δ` on the gauge-invariant states is a gap on all
+states for the family of the plaquettes and the penalties `R_x` (`LGT.YangMills.IsLinkBasis.exists_isGappedGroundState_gaugeTerm`). `R_x` satisfies
+`IsVertexTerm` and is a sum of at most `3 abs s` products, **if** a gauge transformation at a vertex is one product over the links there, in the
+sense of `ManyBody.HasSiteProducts`. **Still open for the area law:** this last statement, and the general theorem itself.
+
+**Groups with several components are covered.** The instance uses `LGT.YangMills.IsLinkBasis … c`, where `c` is a lower bound of `E²` on
+the states other than the constant function. The statements hold for every `c`, and for `c = 0` such a basis exists for every compact
+matrix group (`LGT.YangMills.exists_isLinkBasis_zero`). The frame asks for one state of bounded energy only.
 
 ## What the library has already for every compact group
 
@@ -113,12 +125,12 @@ of the number of states with `√(E²)` at most of order `M`.
 - `SU(2)`: `(J + 1)²` states with the value `J (J + 2) / 4`. **Proved** for every eigenbasis of `E²`, with
   `∑_k e^{-β ev_k} ≤ ∑_J (J + 1)² e^{-β J (J + 2) / 4}` for `β > 0`: `LGT.SU2Irreps.exists_spin_of_eigenbasis`,
   `LGT.SU2Irreps.sum_exp_neg_le`.
-- General `G`: `exists_finiteDimensional_casimir_le` gives a finite number and no rate. *Paper argument for a rate:* its proof uses
-  a neighbourhood of the identity on which `Re ⟨f, L_h f⟩ ≥ 1/2` for normalized `f` with `E² f ≤ r f`. Since `‖f - L_h f‖ ≤ |X| √r ‖f‖`
-  up to a constant for `h = exp X`, one can take the ball of radius `c / √r`, whose Haar measure is at least `c' r^{-dim G / 2}`.
-  Bessel's inequality then bounds the number by a multiple of `r^{dim G / 2}`. A lower bound of the Haar measure of small balls is
-  the missing lemma. It can be replaced by a covering argument: finitely many translates of the ball cover `G`, and their
-  number is at most polynomial in `√r`.
+- General `G`: **proved** for every compact group with a continuous unitary representation `D` by `N × N` matrices, also with several
+  components: `#{k | ev_k ≤ r} ≤ K (max r 1)^(2 N²)` for every orthonormal eigenbasis (`LGT.RepFunctions.exists_card_casimir_le`), and
+  `∑_k e^{-β ev_k} ≤ Z` for every `β > 0` (`LGT.RepFunctions.exists_sum_exp_casimir_le`, `Realization/CasimirCounting.lean`). The exponent
+  is not optimal. An element `h` near the identity moves `f` by at most `C ‖D(h) - 1‖ ⟨f, E² f⟩^{1/2}`
+  (`LGT.RepFunctions.exists_haarInner_le_mul`); the ball `‖D(h) - 1‖ ≤ ρ` has the Haar measure at least `c ρ^(2 N²)`, by a grid in the matrix
+  entries (`LGT.RepFunctions.exists_le_measureReal_ball`); Bessel's inequality then bounds the number of the eigenfunctions.
 
 ### Step 2. The states with static charges
 
@@ -175,8 +187,22 @@ So only the charges with `q` below a bound that depends on `g`, `Δ` and `D` are
 (`Models/YangMills/ChargePenalty.lean`), for min–max values on the algebraic states. Hypothesis: the second min–max value of `H`
 on the gauge-invariant states is at least `E₀ + Δ`, with `E₀` the first one. Then for `λ ≥ 32 Δ` the first min–max value of the
 Hamiltonian with the penalty on **all** states is `E₀`, and the second one is at least `E₀ + Δ`. The set `s` depends on `G`, `D`, `Δ`
-and bounds for the number of link ends at a vertex and for the sum of `1/a_e` over them. What is left of step 2 is the
-translation into a ground vector of the closed operator, in the form in which steps 3 to 7 use it.
+and bounds for the number of link ends at a vertex and for the sum of `1/a_e` over them. The same holds for a ground vector
+on `ℓ²(links → κ)` (`LGT.YangMills.IsLinkBasis.exists_finset_isGappedGroundState`, `Models/YangMills/PenaltyOperator.lean`): if `Ω` is a
+normalized gauge-invariant vector with `H Ω = E₀ Ω` and `E₀ ‖y‖² + Δ (‖y‖² - |⟨Ω, y⟩|²) ≤ ⟨y, H y⟩` for the gauge-invariant algebraic
+states, then `E₀` is a lower bound on all states and `Ω` is a ground state of `H + R` with the gap `Δ` on all states. The penalty `R`
+is bounded, self-adjoint and commutes with every cutoff of the electric energies. With step 3 this gives the cut-off Hamiltonian on
+the square lattice from the gap on the gauge-invariant states alone,
+`LGT.YangMills.IsLinkBasis.exists_isGapped_boxMatrix_of_physical_gap` (`States/PEPS/CompactGroupCutoffGap.lean`). `Θ_v(h)` belongs to the
+algebra of the links at `v` and is one product of contractions over them, so that the penalty at a vertex is a sum of at most `3 |s|`
+products (`LGT.YangMills.IsLinkBasis.hasSiteProducts_vertexPenalty`, `Models/YangMills/VertexGaugeProducts.lean`).
+
+**The hypothesis holds at strong coupling. Proved in Lean** (`Examples/CompactGroupStrongCouplingGap.lean`): for a compact group with a
+gap `c > 0` of `E²` above the constants, `a_e ≥ a₀`, `|β_p| ≤ B` and `160 e N B < a₀ c`, the theory on the `L × L` square lattice has a
+gauge-invariant ground vector with a gap of at least `(4/5) a₀ c` on all states, for every `L`
+(`LGT.YangMills.IsLinkBasis.exists_groundVector_square`, `…exists_isGappedGroundState_square`). For `SU(N)` with the Kogut–Susskind
+couplings the condition is `160 e N < g⁴ C_F` (`LGT.YangMills.exists_isGappedGroundState_specialUnitary`). It is sufficient and not
+sharp; for smaller `g` the gap stays a hypothesis.
 
 ## Order of the steps
 
@@ -184,8 +210,7 @@ translation into a ground vector of the closed operator, in the form in which st
 
 1. **The number of states** below an energy. `SU(2)`, then general `G`.
 2. **The charges**: (i) the finite set of `h_i`, a statement on finite-dimensional representations; (ii) the cost of a large charge;
-   (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved,
-   (iii) for min–max values.
+   (iii) the ground state with the penalty on all states, for a gap on a subspace. All three are proved.
 3. **The cutoffs (proved, see above)**: one height for all links, then the heights `⌈log (n + d(e, c))⌉`. For a plaquette term `T_p`, which commutes with
    the cutoffs outside `p`, `‖1_B T_p 1_{Bᶜ} Ω‖ ≤ ‖T_p‖ ∑_{e ∈ p} ‖1_{|e| > M_e} Ω‖`. The penalty commutes with all cutoffs.
 4. **The initial bound**: the plaquette as `2 N⁴` products (**proved**: `LGT.YangMills.IsLinkBasis.hasSiteProducts_magneticOperator`, and
@@ -207,7 +232,7 @@ and a plaquette operator, and compact QED be recovered as the case `κ = ℤ`.
 | Tail of the electric energy | not an obstacle: proved for every compact group, `infDist_link_le`, uniformly in the volume |
 | Charges do not lower the energy | not an obstacle: proved, `minMaxValue_physical_zero_eq_leastEnergy`. Pure theory only |
 | Cost of a large charge, general `G` | not an obstacle: proved, `LGT.YangMills.charge_cost` |
-| Number of states, general `G` | needs a new quantitative lemma; for `SU(2)` elementary |
+| Number of states, general `G` | not an obstacle: proved, `LGT.RepFunctions.exists_card_casimir_le` |
 | Amount of work | largest in the passage from `HopData` to a plaquette operator, steps 3, 5 and 6 |
 
 **Limits of the statement.** The pure theory only: with matter `minMaxValue_physical_zero_eq_leastEnergy` is not available, since

@@ -41,15 +41,15 @@ namespace LGT
 
 namespace SubvolumeLaw
 
-variable {Λ : Finset (ℤ × ℤ)} {q R N : ℕ} {J : ℝ}
+variable {Λ : Finset (ℤ × ℤ)} {q : ↥Λ → ℕ} {R N : ℕ} {J : ℝ}
 
 /-- The support of an on-site term. -/
 def site (R : ℕ) (x : ↥Λ) : AdmissibleSupport Λ R := ⟨{x}, isAdmissibleSupport_singleton _ _ _⟩
 
 /-- The terms that act on `x`, other than the on-site term, have total norm at most
 `2^(2R(R+1)) J`. -/
-theorem sum_norm_term_le (h : PlaneInteraction Λ q R)
-    (hh : HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N) (x : ↥Λ) :
+theorem sum_norm_term_le (h : SiteInteraction Λ q R)
+    (hh : HasProductTerms (n := q) h.term (fun X ↦ X.1) J N) (x : ↥Λ) :
     ∑ i with x ∈ i.1 ∧ i ≠ site R x, ‖h.term i‖ ≤
       ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J := by
   have hJ := hh.pos.le
@@ -71,25 +71,26 @@ theorem sum_norm_term_le (h : PlaneInteraction Λ q R)
 /-- **A sub-volume law in the plane for an on-site energy that grows.** For every range `R`, number
 `N`, bound `J > 0`, gap `Δ > 0`, and `β ≥ 0`, `Z`, there are `C ≥ 0` and `e₀ ∈ (0, 1)` with the
 following property. Let `H` be a Hamiltonian of range `R` on a finite set `Λ` of sites of the square
-lattice, with any number `q` of states of a site. Let the on-site term of the site `x` be a function
-`f x` of its state, with `f x (o x) = 0` for some state `o x` and `∑ a, exp (-β f x a) ≤ Z`, and let
-the terms across a cut have norm at most `J` and be sums of at most `N²` products of norm at most
-`J`. If `H` has a unique ground state `Ω` with gap `Δ`, then for every rectangle `Q` of side `r`
+lattice, with any numbers `q x` of states of the sites. Let the on-site term of the site `x` be a
+function `f x` of its state, with `f x (o x) = 0` for some state `o x` and
+`∑ a, exp (-β f x a) ≤ Z`, and let the terms across a cut have norm at most `J` and be sums of at most `N²` products of
+norm at most `J`. If `H` has a unique ground state `Ω` with gap `Δ`, then for every rectangle `Q` of
+side `r`
 
 `S(Λ ∩ Q) ≤ C r^(1 + e₀)`.
 
-Only a global gap is assumed. Neither `q`, nor the largest on-site energy, nor the size of `Λ`
-enters
-`C` and `e₀`. -/
+Only a global gap is assumed. Neither the `q x`, nor the largest on-site energy, nor the size of `Λ`
+enters `C` and `e₀`. -/
 theorem exists_regionEntropy_le_rpow_of_onsite (R N : ℕ) {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
     {β : ℝ} (hβ : 0 ≤ β) (Z : ℝ) :
     ∃ C e₀ : ℝ, 0 ≤ C ∧ 0 < e₀ ∧ e₀ < 1 ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q : ℕ) (h : PlaneInteraction Λ q R),
-        HasProductTerms (n := fun _ : ↥Λ ↦ q) h.term (fun X ↦ X.1) J N →
-        ∀ (o : ↥Λ → Fin q) (f : ↥Λ → Fin q → ℝ), (∀ x, f x (o x) = 0) →
+      ∀ (Λ : Finset (ℤ × ℤ)) (q : ↥Λ → ℕ) (h : SiteInteraction Λ q R),
+        HasProductTerms (n := q) h.term (fun X ↦ X.1) J N →
+        ∀ (o : ∀ x, Fin (q x)) (f : ∀ x, Fin (q x) → ℝ), (∀ x, f x (o x) = 0) →
           (∀ x, h.term (site R x) = diagonal fun σ ↦ (f x (σ x) : ℂ)) →
           (∀ x, ∑ a, Real.exp (-(β * f x a)) ≤ Z) →
-          ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+          ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (∀ x, Fin (q x))), ‖Ω‖ = 1 →
+            IsGapped h.hamiltonian E₀ Δ →
             groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ Q : IntRect,
               regionEntropy Ω (rectRegion Finset.univ Q) ≤ C * (Q.size : ℝ) ^ (1 + e₀) := by
   classical
@@ -104,7 +105,7 @@ theorem exists_regionEntropy_le_rpow_of_onsite (R N : ℕ) {J Δ : ℝ} (hJ : 0 
     (i₀ := site R x) h.mem hΩ (mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω))
     (hgap.posSemidef_sub_ground hherm hΔ.le) (hf0 x) (hf x) (sum_norm_term_le h hh x) hβ).trans ?_
   refine le_trans ?_ (le_max_right _ _)
-  have hne : Nonempty (Fin q) := ⟨o x⟩
+  have hne : Nonempty (Fin (q x)) := ⟨o x⟩
   exact add_le_add le_rfl (Real.log_le_log (Finset.sum_pos
     (fun a _ ↦ Real.exp_pos (-(β * f x a))) Finset.univ_nonempty) (hZ x))
 

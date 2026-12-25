@@ -93,6 +93,31 @@ theorem smul (h : HasSiteProducts S O J N) (c : ℂ) : HasSiteProducts S (c • 
     rw [h5, Finset.mul_sum]
     exact Finset.sum_congr rfl fun a _ ↦ (mul_assoc _ _ _).symm
 
+theorem one : HasSiteProducts S (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) 1 1 := by
+  classical
+  refine ⟨Unit, inferInstance, fun _ ↦ 1, fun _ _ ↦ 1, by simp, by simp,
+    fun _ _ ↦ ContinuousLinearMap.norm_id_le, fun _ _ _ ↦ rfl, fun x y ↦ ?_⟩
+  rw [Fintype.sum_unique, one_mul, one_apply_eq_self, ketL2_apply]
+  simp only [one_apply_eq_self, ketL2_apply]
+  rw [Fintype.prod_ite_zero]
+  simp [funext_iff]
+
+/-- **A sum of products over the sites in `S`** is an operator on these sites. -/
+theorem mem_region (h : HasSiteProducts S O J N) : O ∈ (configNet 𝔼 κ).region S := by
+  classical
+  obtain ⟨ι, _, z, K, -, -, -, h4, h5⟩ := h
+  refine mem_configNet_region_iff.2 ⟨fun x y ⟨e, he, hne⟩ ↦ ?_, fun x y x' y' hx hy hxy hxy' ↦ ?_⟩
+  · rw [h5]
+    refine Finset.sum_eq_zero fun a _ ↦ ?_
+    rw [Finset.prod_eq_zero (Finset.mem_univ e), mul_zero]
+    rw [h4 a e he, one_apply_eq_self, ketL2_apply, ite_eq_right hne]
+  · rw [h5, h5]
+    refine Finset.sum_congr rfl fun a _ ↦ congrArg (z a * ·) (Finset.prod_congr rfl fun e _ ↦ ?_)
+    by_cases he : e ∈ S
+    · rw [hx e he, hy e he]
+    · rw [h4 a e he, one_apply_eq_self, one_apply_eq_self, ketL2_apply, ketL2_apply,
+        ite_eq_left (hxy e he), ite_eq_left (hxy' e he)]
+
 /-- **The product of operators on disjoint sets of sites.** -/
 theorem mul [DecidableEq 𝔼] (h : HasSiteProducts S O J N) (h' : HasSiteProducts S' O' J' N')
     (hS : Disjoint S S') (hO : O ∈ (configNet 𝔼 κ).region S)
