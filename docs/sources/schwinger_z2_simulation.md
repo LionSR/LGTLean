@@ -17,8 +17,8 @@ Line numbers refer to `Papers/<id>/*.tex`. **Everything marked "suspected" is a 
 | T5 | No nonzero product vector obeys the Gauss law and has trivial holonomy | against 2007.11630 | proved: `Models/PureGauge/ProductStates.lean` |
 | T6 | For total charge zero, `Σ_k (Σ_{m≤k} Q_m)² = −½ Σ_{n,m} \|n−m\| Q_n Q_m` | 1811.04899 (90–102) | proved, for vector-valued charges and on trees: `treeElectric_apply_eq_coulomb`, `treeElectric_chainTree_eq_coulomb` |
 | T7 | Exact matrix product operator for `e^{−δH_z}` with bond `2L_cut + 1` | 1505.00279 (725–777) | open |
-| T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | open; section 14 |
-| T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | open; section 19 |
+| T8 | Free staggered chain: spectrum, ground-state energy, condensate, thermodynamic limit | 1310.4118 (141–175) | done except the limit `N → ∞` and the logarithm; section 14 |
+| T9 | Ground space at the point `λ = 1` of a quantum link model | 1911.00003 (573–580) | done; section 19 |
 
 ## B. Effective Hamiltonians and `Reduction/Feshbach*`, `GaussPenalty*`
 
@@ -160,9 +160,10 @@ Thermal chiral condensate at `m = 0`. `eq:H` (166–168) with boundary flux `ℓ
 ## 14. arXiv:1310.4118 (Bañuls, Cichy, Cirac, Jansen, Saito), key `bccjs13`
 
 Mass spectrum and condensate; numerical. Exact: free open chain (150–170), `E₀ = μN/2 − Σ_{q=1}^{N/2}√(μ² + 4x²cos²(qπ/(N+1)))`, `eq:freecond`, bulk limit with the elliptic integral `K`.
-**S1310.1** `bccjs13_free_condensate_sign.tex`, `\gapnote{local-correction}{open}`. Lines 145, 154–157. `Σ̂ = (√x/N)Σ_n(−1)^n(1+σ^z_n)/2`, "computed from `dE₀/dμ`", printed `Σ_free = +(√x/N)Σ_qμ/√(…)`; proposed `−`. Reason: `Σ_n(−1)^n(1+σ_n)/2 = ∂H/∂μ − N/2`, and the ground state for `μ > 0` occupies the odd sites. A definition with the opposite overall sign (particle–antiparticle order) may be intended. Lean: `N = 2`, hopping 0, `μ > 0`: the ground state is (empty, occupied), `Σ_n(−1)^n(1+σ_n)/2 = −1 = −N/2`.
-**Open.** (a) The spectrum of the free staggered chain with open ends, `±√(μ² + 4x²cos²(qπ/(N+1)))`; `Realization/StaggeredDirac.lean` has `±√(m² + y²)` with `y` an eigenvalue of the hopping term on every bipartite lattice and in every background, the spectrum of the path is missing. (b) The ground-state energy of a quadratic Fermi Hamiltonian as the sum of the negative one-particle eigenvalues; not found in the library. (c) The condensate by differentiation, its limit `N → ∞` as an integral, and the logarithm for `x → ∞`.
-**Verdict.** A target: (b) in general, then (a) and (c). It decides S1310.1.
+**S1310.1** `bccjs13_free_condensate_sign.tex`, `\gapnote{local-correction}{resolved}`. Lines 145–146, 156–157. `Σ̂ = (√x/N)Σ_n(−1)^n(1+σ^z_n)/2`, "computed from `dE₀/dμ`", printed `Σ_free = +(√x/N)Σ_qμ/√(…)`; proposed `−`. Reason: `Σ_n(−1)^n(1+σ_n)/2 = ∂H/∂μ − N/2`, and the ground state for `μ > 0` occupies the odd sites. A definition with the opposite overall sign (particle–antiparticle order) may be intended. Lean: `N = 2`, hopping 0, `μ > 0`: the ground state is (empty, occupied), `Σ_n(−1)^n(1+σ_n)/2 = −1 = −N/2`.
+**In Lean, more general.** For every Hermitian matrix `h` the lowest energy of `ψ†hψ` is the sum of the negative eigenvalues, the ground space has dimension `2 ^ dim ker h`, and the one-body expectation values are those of the spectral projection (`Realization/FreeFermion.lean`: `isLeast_freeEnergy`, `finrank_groundSpace`, `expect_oneBody_of_ground`). For staggered fermions on every finite bipartite lattice in every fixed background, with the eigenvalues `y_j` of the kinetic term, the energy is `(m Tr β − Σ_j √(m² + y_j²)) / 2` and the condensate `(Tr β − Σ_j m/√(m² + y_j²)) / 2` (`Realization/StaggeredVacuum.lean`: `freeEnergy_eq`, `expect_massSign`). On the open chain of `N` sites the eigenvalues of the hopping term are `2x cos(qπ/(N+1))` in every unitary background, for any number of colours, and for even `N` the printed sums follow, the condensate with the sign `−` (`Examples/OpenStaggeredChain.lean`: `sum_eigenvalues_kinetic`, `freeEnergy_eq`, `expect_massSign`). This decides S1310.1.
+**Open.** The limit `N → ∞` as an integral (`eq:freecondbulk`), and the logarithm for `x → ∞`.
+**Verdict.** Done except for the bulk limit.
 
 ## 15. arXiv:1611.01458 (Bañuls, Cichy, Cirac, Jansen, Kühn, Saito), key `bccjks16`
 
@@ -196,8 +197,8 @@ Review of tensor network results. Hamiltonians `eq:schwinger`, `eq:schwinger-mul
 - **S1911.3** lines 410–412: the two forms of `H_free` differ by the outer links `j = 0` and `j = L`. To prove, for one link with two fermions in the four modes: `J_L² + J_R² = (3/2)(1 − n_{L↑}n_{L↓} − n_{R↑}n_{R↓})`, hence `(g₀²/2)(…) = 2g₁²(…)`, `g₁² = (3/8)g₀²`: easy, looks right.
 - Slip: 460 "decreases with the isospin number … but decreases with `Lg`".
 **To prove (looks right).** `Tr(U₁₂U₂₃U₃₁) ∝ Γ⁰Γ⁰Γ⁰ + ΣεΓ^aΓ^bΓ^c − Σ(Γ⁰Γ^aΓ^a + …)` for `U = Γ⁰ + iΣσ^aΓ^a` (672–680): easy trace identity.
-**Open [general form not in paper].** The point `λ = 1` of the square ice (573–580): for any family of partial flips, `Σ(f² − f) ≥ 0`, and the ground space consists of the functions constant on the classes connected by flips; the equal-weight superposition of the text is unique only within one class.
-**Verdict.** The last statement is a target. The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
+**In Lean, more general.** For any finite family of partial flips with positive weights and `H(λ) = Σ w(−f + λf²)` (`Net/PartialFlip.lean`): at `λ = 1` the ground space consists of the functions constant on the classes connected by flips, so its dimension is the number of classes; the equal-weight superposition of the text (573–580) is unique only within one class. For `λ > 1` the ground space consists of the functions supported on the configurations without a flip, if there are any. For closed flows on any finite lattice with two states on a link, there is at least one ground state at `λ = 1` for every distribution of static charges (`Examples/QuantumLinkFlip.lean`).
+**Verdict.** The projector network for a finite group is in the scope of `docs/sources/gauge_invariant_peps.md`.
 
 ---
 

@@ -28,7 +28,8 @@ the closure is that of the electric and on-site energies
 determined here.
 
 A term `(φ†_v φ_v)²` is not covered, since the part of it that changes the occupations is quadratic
-in them. The lattice is finite and fixed.
+in them; for such terms with coefficients `λ_v ≥ 0` see `LGTLean/Models/ChargedScalar/Quartic.lean`,
+where the Hamiltonian has to be bounded from below. The lattice is finite and fixed.
 
 *Proof.* The hopping, pair and magnetic terms have at most two creation and annihilation operators,
 so that `LGT.BoseMatter.isSelfAdjoint_closure_fock` applies. The statements are not taken from a
@@ -84,13 +85,10 @@ theorem abs_totalOcc_hopCfg_sub_le {e : E} (he : Λ.src e ≠ Λ.dst e) {j : Boo
   obtain ⟨d, σ, τ⟩ := j
   cases σ <;> cases τ <;> norm_num [sgn]
 
-/-- **The Hamiltonian with a charged scalar field is essentially self-adjoint** on the finite
-combinations of the product states, for all real electric energies `f`, on-site energies `W` and
-pair amplitudes `r`, all complex hopping amplitudes `t` and magnetic couplings `β`, any flux group
-and any finite lattice without links from a vertex to itself. A mass term `M φ†φ` is included. -/
-theorem isSelfAdjoint_closure_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
-    IsSelfAdjoint (operatorOn (toL2 (configBasis Bool F V E))
-      (hermitianHamiltonian χ u hc Λ s plaq β f W r t)).closure := by
+/-- **The off-diagonal elements of the Hamiltonian grow at most linearly** in the occupations. -/
+theorem hasGrowth_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
+    HasGrowth (configBasis Bool F V E) (fun q e ↦ AddCommGroup.cyclicCoset u (q.2 e))
+      (fockWeight u) 1 (hermitianHamiltonian χ u hc Λ s plaq β f W r t) := by
   -- one operator of each adjoint pair: the hops in one orientation, the pair creation, the loops
   let A : (E × Bool × Bool) ⊕ (V ⊕ P) → Module.End ℂ (StateSpace Bool F V E) :=
     Sum.elim (fun j ↦ orient (t j.1) true • hopTerm χ u hc Λ s j.1 (true, j.2))
@@ -110,7 +108,7 @@ theorem isSelfAdjoint_closure_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ 
     simp only [flowTerms, A, A', Sum.elim_inl, Fintype.sum_prod_type, Fintype.sum_bool]
     abel
   rw [hermitianHamiltonian_eq, hsum]
-  refine isSelfAdjoint_closure_fock u (diagEnergy f W)
+  refine hasGrowth_fock u (diagEnergy f W)
     (a := Sum.elim (fun j q ↦ orient (t j.1) true * hopAmp Λ j.1 (true, j.2) q)
       (Sum.elim (fun v q ↦ (r v : ℂ) * (Boson.sq (q.1 v false + 1) * Boson.sq (q.1 v true + 1)))
         fun p _ ↦ β p * 1))
@@ -144,7 +142,7 @@ theorem isSelfAdjoint_closure_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ 
       ring_nf
       norm_num
     · simp
-  · rintro (⟨e, σ, τ⟩ | v | p) q
+  · rintro (⟨e, σ, τ⟩ | v | p) q <;> rw [pow_one]
     · rw [Sum.elim_inl, Sum.elim_inl, norm_mul]
       refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
       refine (norm_hopAmp_le Λ e (true, σ, τ) q).trans ?_
@@ -166,6 +164,16 @@ theorem isSelfAdjoint_closure_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ 
         (Nat.cast_nonneg (q.1 v false) : (0 : ℝ) ≤ _), (Nat.cast_nonneg (q.1 v true) : (0 : ℝ) ≤ _)]
     · simp only [Sum.elim_inr, mul_one]
       exact le_mul_of_one_le_right (norm_nonneg _) (by linarith [totalOcc_nonneg q.1])
+
+/-- **The Hamiltonian with a charged scalar field is essentially self-adjoint** on the finite
+combinations of the product states, for all real electric energies `f`, on-site energies `W` and
+pair amplitudes `r`, all complex hopping amplitudes `t` and magnetic couplings `β`, any flux group
+and any finite lattice without links from a vertex to itself. A mass term `M φ†φ` is included. -/
+theorem isSelfAdjoint_closure_hermitianHamiltonian (hloop : ∀ e, Λ.src e ≠ Λ.dst e) :
+    IsSelfAdjoint (operatorOn (toL2 (configBasis Bool F V E))
+      (hermitianHamiltonian χ u hc Λ s plaq β f W r t)).closure :=
+  (hasGrowth_hermitianHamiltonian χ u hc Λ s plaq β f W r t hloop).isSelfAdjoint_closure
+    (one_le_fockWeight u) (finite_fockWeight_le u)
 
 variable {f W} {μ : ℝ}
 

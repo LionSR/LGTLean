@@ -303,20 +303,6 @@ section Step
 variable {𝔸 T κ : Type*} [CStarAlgebra 𝔸] [Fintype T] {c : T → ℝ} {h : T → ℝ → 𝔸}
   {Y : ℕ → T → 𝔸} {τ ω L δ : ℝ} {N : ℕ} {W : T → Submodule ℂ 𝔸} {r : T → T → Prop} [DecidableRel r]
 
-/-- The integral of the bound of the primitive over a step. -/
-private theorem integral_primitive_bound (hτ : 0 < τ) :
-    ∫ s in (0 : ℝ)..τ, (ω / τ + L / 2) * (s * (τ - s)) = ω * τ ^ 2 / 6 + L * τ ^ 3 / 12 := by
-  have h1 : ∀ s, HasDerivAt (fun s : ℝ ↦ (ω / τ + L / 2) * (τ * s ^ 2 / 2 - s ^ 3 / 3))
-      ((ω / τ + L / 2) * (s * (τ - s))) s := fun s ↦ by
-    refine ((((hasDerivAt_pow 2 s).const_mul τ).div_const 2).sub
-      ((hasDerivAt_pow 3 s).div_const 3)).const_mul _ |>.congr_deriv ?_
-    push_cast
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ h1 s)
-    (Continuous.intervalIntegrable (by fun_prop) _ _)]
-  field_simp
-  ring
-
 /-- The terms related to a term, with a symmetric relation: `∑_{a, b : r a b} c_b x_a ≤ …`, once
 with the roles exchanged. -/
 private theorem sum_related_mul_add_le {x y g : T → ℝ} (hr : ∀ a b, r a b → r b a)

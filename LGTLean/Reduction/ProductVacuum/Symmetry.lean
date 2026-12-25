@@ -203,25 +203,25 @@ private theorem sum_sum_config (hw : FixesVacuum o w) (x y z : Config X) :
 /-- **A product matrix that fixes the vacuum is an endomorphism of the algebra of excitations**:
 `W a†(T) = a†(W T) W`. -/
 theorem ofMatrix_piKronecker_mul_creation (hw : FixesVacuum o w) (T : Config X → ℂ) :
-    ofMatrix (Matrix.piKronecker w) * creation o T =
-      creation o (Matrix.piKronecker w *ᵥ T) * ofMatrix (Matrix.piKronecker w) := by
+    ofMatrix (Matrix.piKronecker w) * creation (.trivial o) T =
+      creation (.trivial o) (Matrix.piKronecker w *ᵥ T) * ofMatrix (Matrix.piKronecker w) := by
   refine ext_ket fun y ↦ ?_
   ext z
   set W := Matrix.piKronecker w
-  have hl : (ofMatrix W * creation o T) (ket y) z =
+  have hl : (ofMatrix W * creation (.trivial o) T) (ket y) z =
       ∑ x, T x * if Apart o x y then W z (join o x y) else 0 := by
     rw [mul_apply_eq_comp, creation_ket, map_sum]
     simp only [WithLp.ofLp_sum, Finset.sum_apply, map_smul, PiLp.smul_apply, smul_eq_mul,
-      create_ket]
+      create_trivial_ket]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     split_ifs
     · rw [ofMatrix_ket_apply]
     · simp
-  have hr : (creation o (W *ᵥ T) * ofMatrix W) (ket y) z =
+  have hr : (creation (.trivial o) (W *ᵥ T) * ofMatrix W) (ket y) z =
       ∑ y', ∑ x', W y' y * ((W *ᵥ T) x' * if Apart o x' y' ∧ join o x' y' = z then 1 else 0) := by
-    rw [mul_apply_eq_comp, apply_eq_sum (creation o (W *ᵥ T))]
+    rw [mul_apply_eq_comp, apply_eq_sum (creation (.trivial o) (W *ᵥ T))]
     simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
-      ofMatrix_ket_apply, creation_ket, Finset.mul_sum, create_ket]
+      ofMatrix_ket_apply, creation_ket, Finset.mul_sum, create_trivial_ket]
     refine Finset.sum_congr rfl fun y' _ ↦ Finset.sum_congr rfl fun x' _ ↦ ?_
     congr 2
     by_cases h : Apart o x' y'
@@ -254,7 +254,7 @@ theorem ofMatrix_piKronecker_vacuum (hw : FixesVacuum o w) :
 
 theorem commute_ofMatrix_piKronecker_creation (hw : FixesVacuum o w) {T : Config X → ℂ}
     (hT : Matrix.piKronecker w *ᵥ T = T) :
-    Commute (ofMatrix (Matrix.piKronecker w)) (creation o T) := by
+    Commute (ofMatrix (Matrix.piKronecker w)) (creation (.trivial o) T) := by
   have h := ofMatrix_piKronecker_mul_creation hw T
   rwa [hT] at h
 
@@ -318,15 +318,16 @@ theorem le_of_forall_le (h : IsSymmetricDressing o H δ 𝒲 S E₀) {n : ℕ} (
 end IsSymmetricDressing
 
 variable {ι : Type*} [Fintype ι] {S : ι → Finset E}
-  {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ}
+  {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {A : ι → Matrix (Config X) (Config X) ℂ} {Δ v : ℝ}
+  {k d : ℕ}
 
 /-- **The cluster equation preserves the functions fixed by a symmetry.** -/
 theorem mulVec_clusterStep (hw : FixesVacuum o w) (hε : ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
-    (hΦ : Commute (Matrix.piKronecker w) Φ.hamiltonian) {T : Config X → ℂ}
+    (hΦ : Commute (Matrix.piKronecker w) (∑ i, A i)) {T : Config X → ℂ}
     (hT : Matrix.piKronecker w *ᵥ T = T) :
-    Matrix.piKronecker w *ᵥ clusterStep o ε Φ T = clusterStep o ε Φ T := by
+    Matrix.piKronecker w *ᵥ clusterStep ε (.trivial o) A T = clusterStep ε (.trivial o) A T := by
   set W := Matrix.piKronecker w with hW
-  have hcomm : Commute (conjExp (creation o T) (ofMatrix Φ.hamiltonian)) (ofMatrix W) :=
+  have hcomm : Commute (conjExp (creation (.trivial o) T) (ofMatrix (∑ i, A i))) (ofMatrix W) :=
     commute_conjExp (commute_ofMatrix_piKronecker_creation hw hT).symm (by
       have := congrArg ofMatrix hΦ.eq
       rw [ofMatrix_mul, ofMatrix_mul] at this
@@ -355,20 +356,21 @@ fix the vacuum, commute with the energies `ε_e` and with `Σ_p V_p`. There is a
 vacuum that commutes with all of them, with `δ = Δ - 2 e v d`. The bounds are uniform in the number
 of sites, of states of a site, and of terms, and no commutation among the symmetries is assumed. -/
 theorem IsWeakPerturbationIn.exists_isSymmetricDressing {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (h : IsWeakPerturbationIn o p ε Φ Δ v k d)
+    (h : IsWeakPerturbationIn (.trivial o) p ε S A Δ v k d)
     (𝒲 : Set (∀ e, Matrix (X e) (X e) ℂ)) (h𝒲 : ∀ w ∈ 𝒲, FixesVacuum o w)
     (hε : ∀ w ∈ 𝒲, ∀ e a b, w e a b ≠ 0 → ε e a = ε e b)
-    (hΦ : ∀ w ∈ 𝒲, Commute (Matrix.piKronecker w) Φ.hamiltonian) :
+    (hΦ : ∀ w ∈ 𝒲, Commute (Matrix.piKronecker w) (∑ i, A i)) :
     ∃ S E₀, IsSymmetricDressing o
-      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + Φ.hamiltonian)
+      (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i)
       (Δ - 2 * Real.exp 1 * v * d) (Matrix.piKronecker '' 𝒲) S E₀ := by
   obtain ⟨T, hTL, E₀, hT⟩ := h.exists_isDressing
     { carrier := {T | ∀ w ∈ 𝒲, Matrix.piKronecker w *ᵥ T = T}
       add_mem' := fun h1 h2 w hw ↦ by rw [Matrix.mulVec_add, h1 w hw, h2 w hw]
       zero_mem' := fun _ _ ↦ Matrix.mulVec_zero _
       smul_mem' := fun c T h1 w hw ↦ by rw [Matrix.mulVec_smul, h1 w hw] }
+    (fun T _ ↦ ExchangeFactor.isCentralFun_trivial T)
     fun T hT w hw ↦ mulVec_clusterStep (h𝒲 w hw) (hε w hw) (hΦ w hw) (hT w hw)
-  set C := creation o T
+  set C := creation (.trivial o) T
   let S : (Matrix (Config X) (Config X) ℂ)ˣ :=
     ⟨toMatrix (NormedSpace.exp C), toMatrix (NormedSpace.exp (-C)),
       toMatrix_mul_toMatrix (exp_mul_exp_neg C), toMatrix_mul_toMatrix (exp_neg_mul_exp C)⟩

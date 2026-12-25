@@ -24,6 +24,10 @@ Notes:
   hopping term while keeping the electric field operators; the formalized
   elimination of the gauge field keeps the link variable. Also records the
   identification of the couplings and what is not formalized.
+- `bccjs13_free_condensate_sign.tex` (local correction, resolved): the condensate
+  of free staggered fermions on the open chain, `eq:freecond` of arXiv:1310.4118,
+  is negative for a positive mass with the definition of the source; the print
+  has the opposite sign.
 - `kmzc17_local_symmetry_normal.tex` (scope restriction, resolved): Theorem
   `thm:TrivTensorTrans` of arXiv:1708.00362 is formalized for normal tensors
   and for a canonical form `eq:BNTexpansion` in a basis of normal tensors in
@@ -480,7 +484,8 @@ Notes:
   functions are taken on the heights modulo constants, where it is an identity.
 - `bezc20_theta_modular.tex` (local correction, resolved): the modular relation
   of the theta function in arXiv:2006.10038v2 has the factor
-  `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable.
+  `e^{-iπ z·Ω⁻¹·z}`, not `e^{-iπ z·Ω·z}`. The print is refuted in one variable;
+  the corrected relation is proved for every `g`.
 - `zc17_mass_term_average.tex` (false-source, resolved): arXiv:1710.11013 says that
   the expectation value of the mass terms needs no average over the gauge field. It
   is an average with the weight `p(G)`, since the state of the fermions depends on

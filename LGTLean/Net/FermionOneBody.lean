@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FermionOccupation
 import LGTLean.Net.LocalSchriefferWolff.KernelFourthOrder
 import Mathlib.LinearAlgebra.Matrix.Trace
 
@@ -36,7 +37,6 @@ used.
 ## Main definitions
 
 * `ManyBody.hopFourth lam p K` — the matrix displayed above.
-* `ManyBody.IsFermionModes φ cd c` — fermionic modes that commute with the image of `φ`.
 * `ManyBody.oneBody φ cd c M` — the bilinear `E(M)`.
 * `ManyBody.IsFilled cd c s P` — `P` is a projection onto states with exactly `s` occupied.
 
@@ -97,15 +97,6 @@ end Ring
 /-! ### Fermionic modes -/
 
 variable {𝒞 𝒜 X : Type*} [CommRing 𝒞] [Algebra ℂ 𝒞] [Ring 𝒜] [Algebra ℂ 𝒜] [DecidableEq X]
-
-/-- **Fermionic modes** `ψ†_x = cd x`, `ψ_x = c x` with the canonical anticommutation relations,
-which commute with the image of `φ`. -/
-structure IsFermionModes (φ : 𝒞 →ₐ[ℂ] 𝒜) (cd c : X → 𝒜) : Prop where
-  commute_cd : ∀ z x, Commute (φ z) (cd x)
-  commute_c : ∀ z x, Commute (φ z) (c x)
-  c_cd : ∀ x y, c x * cd y + cd y * c x = if x = y then 1 else 0
-  cd_cd : ∀ x y, cd x * cd y + cd y * cd x = 0
-  c_c : ∀ x y, c x * c y + c y * c x = 0
 
 /-- **`P` is a projection onto states in which exactly the modes of `s` are occupied.** -/
 structure IsFilled (cd c : X → 𝒜) (s : Finset X) (P : 𝒜) : Prop where
