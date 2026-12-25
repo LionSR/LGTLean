@@ -1473,6 +1473,7 @@ import LGTLean.Reduction.ProductVacuum.Analytic
 import LGTLean.Reduction.ProductVacuum.BlockNorm
 import LGTLean.Reduction.ProductVacuum.ClusterEquation
 import LGTLean.Reduction.ProductVacuum.ConfigAlgebra
+import LGTLean.Reduction.ProductVacuum.CreationAlgebra
 import LGTLean.Reduction.ProductVacuum.CutAreaLaw
 import LGTLean.Reduction.ProductVacuum.CutConfiguration
 import LGTLean.Reduction.ProductVacuum.CutExcitationNorm
@@ -1492,6 +1493,7 @@ import LGTLean.Reduction.ProductVacuum.L1Operator
 import LGTLean.Reduction.ProductVacuum.LocalOperators
 import LGTLean.Reduction.ProductVacuum.Locality
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
+import LGTLean.Reduction.ProductVacuum.PolymerExpansion
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
