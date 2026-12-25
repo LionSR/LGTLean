@@ -2587,9 +2587,29 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Net/OnSiteDynamics.lean`)
 - [x] `Lattice.Path.flow_append` and `flow_reverse` live in `Gauge/Lattice.lean`
 - [x] The `SU(N)` one-link integral at large `N` (2008.00773 `Hfunct_res`): the Toda equation in
-  `N` and the convergence of every coefficient in `h` (`Examples/OneLink/`,
-  `LGT.OneLink.tendsto_coeff_log_seriesH`; record in `docs/conjectures/sun_one_link_large_n.md`);
-  fixed real `h` is open
+  `N`, the convergence of every coefficient in `h` and of the function at fixed real `h`
+  (`Examples/OneLink/`, `LGT.OneLink.tendsto_coeff_log_seriesH`, `tendsto_log_seriesH_rpow`), and
+  the `SU(N)` free energy as a supremum over the charge (`tendsto_log_sunSeries`), its critical line
+  (`freeEnergy_eq_iff`), the third-order transition (`tendsto_third_right`) and the identification
+  with the Haar integrals (`integral_exp_eq_sunSeries`); record in `docs/conjectures/sun_one_link_large_n.md`
+- [x] The coefficients of the planar one-link integral count description trees (2611.11670
+  `eq:gww-tree-refinement`, `LGT.OneLink.planarCoeff_eq_sum_descriptionTrees`); record in
+  `docs/conjectures/description_trees.md`
+- [x] The leading term of the `SU(N)` Weingarten function (1812.06069 `WgSUN_asymp`, false as
+  printed for `q ≥ 2`; `LGT.OneLink.weingartenSU_asymptotics`); record in
+  `docs/conjectures/weingarten_su_asymptotics.md`
+- [x] No further transition of the `SU(N)` Polyakov-loop model above its critical surface
+  (2111.00474, action `b ρ²`, `0 ≤ b < 1`; `LGT.OneLink.analyticAt_saddleEnergy`), for the free energy
+  of the source's saddle point; record in `docs/conjectures/polyakov_no_further_transition.md`
+- [x] The Polyakov-loop models of `U(N)` and `SU(N)` on a finite lattice at `μ = 0`: the large-`N` free
+  energy is the mean-field value (`LGT.OneLink.tendsto_log_polyakov_SU`); open at `μ ≠ 0`
+- [x] The critical coupling `1/d` of the simplicial chiral models (hep-th/9508015), from
+  the source's effective action (`LGT.OneLink.IsMinimizer.weak_iff`), and
+  coexistence there at finite `N` (`exists_coexistence`); open: `lim r > 0` for `d > 4`; record in
+  `docs/conjectures/simplicial_chiral_critical.md`
+- [x] The `1/d` coefficients at that point are integers to all orders
+  (`LGT.OneLink.integer_of_expansion`), with existence of the critical density for large `d`
+  (`exists_isCriticalDensity_of_le`); record in `docs/conjectures/simplicial_integer_expansion.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):

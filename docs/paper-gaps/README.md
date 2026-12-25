@@ -698,3 +698,6 @@ Notes:
   on min-max values of the energy forms, with and without the Gauss law, without a rate.
 - `mih26_continuous_time.tex` (scope restriction, open): the limit of continuous time of the
   transfer matrix is proved for the energies, as max-min values, not for the resolvents.
+- `bcv21_polyakov_real_action.tex` (scope restriction, open): the large-`N` limit of the lattice
+  Polyakov-loop model of arXiv:2111.00474 is proved at zero chemical potential, for the quadratic
+  action with nonnegative couplings on a fixed finite set of sites.

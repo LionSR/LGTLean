@@ -186,6 +186,22 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2503.11480v2](https://arxiv.org/abs/2503.11480v2) | Matching Lagrangian and Hamiltonian Simulations in (2+1)-dimensional U(1) Gauge Theory | C. F. Groß, S. Romiti, L. Funcke, K. Jansen, A. Kan, S. Kühn, C. Urbach | `main.tex` | CC BY 4.0 |
 | [arXiv:2506.16559v1](https://arxiv.org/abs/2506.16559v1) | Obtaining continuum physics from dynamical simulations of Hamiltonian lattice gauge theories | Christopher F. Kane, Siddharth Hariprakash, Christian W. Bauer | `main_arxiv_v1.tex` | CC BY 4.0 |
 | [arXiv:2611.11534v1](https://arxiv.org/abs/2611.11534v1) | SU(2) Yang-Mills: Spectral Bounds, Vacuum Concentration, and Criteria for the Continuum Limit | Aleksandar Mihajlovic | `chapters/ham_01_temporal.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1108.2712v1](https://arxiv.org/abs/1108.2712v1) | Large Representation Recurrences in Large N Random Unitary Matrix Models | J. L. Karczmarek, G. W. Semenoff | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1307.1416v2](https://arxiv.org/abs/1307.1416v2) | Subset method for one-dimensional QCD | J. Bloch, F. Bruckmann, T. Wettig | `1dQCD.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1503.04340v3](https://arxiv.org/abs/1503.04340v3) | Discrete Abelian Gauge Theories for Quantum Simulations of QED | S. Notarnicola, E. Ercolessi, P. Facchi, G. Marmo, S. Pascazio, F. V. Pepe | `gauge_jpa_final.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1508.03522v2](https://arxiv.org/abs/1508.03522v2) | Positivity of center subsets for QCD | J. Bloch, F. Bruckmann | `z3pos.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1705.11047v4](https://arxiv.org/abs/1705.11047v4) | Phase Transitions in $Z_{n}$ Gauge Models: Towards Quantum Simulations of the Schwinger-Weyl QED | E. Ercolessi, P. Facchi, G. Magnifico, S. Pascazio, F. V. Pepe | `num_qed_PRD_21aug.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1812.06069v1](https://arxiv.org/abs/1812.06069v1) | SU(N) polynomial integrals and some applications | O. Borisenko, S. Voloshyn, V. Chelnokov | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1908.03136v2](https://arxiv.org/abs/1908.03136v2) | QCD in the heavy dense regime for general $N_c$: On the existence of quarkyonic matter | O. Philipsen, J. Scheunert | `nc.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2005.11073v1](https://arxiv.org/abs/2005.11073v1) | Dual formulations of Polyakov loop lattice models | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2102.11305v2](https://arxiv.org/abs/2102.11305v2) | Multiple phases and meromorphic deformations of unitary matrix models | L. Santilli, M. Tierz | `defGWW-final.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2111.00474v1](https://arxiv.org/abs/2111.00474v1) | The Polyakov loop models in the large N limit: Phase diagram at finite density | O. Borisenko, V. Chelnokov, S. Voloshyn | `pl_largeN.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2111.07103v1](https://arxiv.org/abs/2111.07103v1) | The 't Hooft-Veneziano limit of the Polyakov loop models | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2311.03907v1](https://arxiv.org/abs/2311.03907v1) | The Polyakov loop models in the large N limit: Correlation function and screening masses | O. Borisenko, V. Chelnokov, S. Voloshyn | `paper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2507.00689v3](https://arxiv.org/abs/2507.00689v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: U(N) case | S. Voloshyn | `main7.tex` | CC BY 4.0 |
+| [arXiv:2512.07026v3](https://arxiv.org/abs/2512.07026v3) | Polyakov loop model with exact static quark determinant in the 't Hooft-Veneziano limit: SU(N) case | S. Voloshyn | `SUN_Polyakov_v4-1.tex` | CC BY 4.0 |
+| [arXiv:2603.15820v2](https://arxiv.org/abs/2603.15820v2) | Quantum simulation of lattice gauge theories coupled to fermionic matter via anyonic regularization | M. L. Rhodes, S. Pathak, R. W. Chien | `main.tex` | CC BY 4.0 |
+| [arXiv:2612.02372v1](https://arxiv.org/abs/2612.02372v1) | The composition of any two PPT channels is key breaking | S. Das, S. Bäuml, K. Horodecki | `main_fixed.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

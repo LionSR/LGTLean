@@ -1,0 +1,53 @@
+"""Weak-coupling critical configurations of the simplicial chiral models, beta d = 1 and J = 1, by
+Newton's method: the width r = z_1^2 of the coexistence interval, against r <= 1/N for d <= 4."""
+import numpy as np
+
+
+def equations(z, d):
+    n = len(z)
+    diff, add = z[:, None] - z[None, :] + np.eye(n), z[:, None] + z[None, :]
+    pair = 2 / diff + 2 / add
+    np.fill_diagonal(pair, 0)
+    return d * z / 2 - (d / z[None, :] - d / add + pair).sum(1) / n
+
+
+def jacobian(z, d):
+    n = len(z)
+    diff, add = z[:, None] - z[None, :] + np.eye(n), z[:, None] + z[None, :]
+    m = (d / z[None, :] ** 2 - d / add**2 - 2 / diff**2 + 2 / add**2) / n
+    off = 1 - np.eye(n)
+    diag = d / 2 - (d / add**2 - (2 / diff**2 + 2 / add**2) * off).sum(1) / n
+    np.fill_diagonal(m, diag + (d / z**2 - d / (2 * z) ** 2) / n)
+    return m
+
+
+def solve(n, d):
+    for scale in (1.0, 0.6, 0.3):
+        c = np.cos(np.pi * (np.arange(n) + 0.5) / n)[::-1]
+        z = np.maximum(1 + min(0.95, 3 / np.sqrt(d)) * scale * c, 0.01) + 1e-4 * np.arange(n)
+        f = equations(z, d)
+        for _ in range(3000):
+            step, t = np.linalg.solve(jacobian(z, d), f), 1.0
+            while t > 1e-13:
+                new = z - t * step
+                if new[0] > 0 and (np.diff(new) > 0).all():
+                    g = equations(new, d)
+                    if np.linalg.norm(g) < np.linalg.norm(f):
+                        break
+                t /= 2
+            else:
+                break
+            z, f = new, g
+        if np.linalg.norm(f) < 1e-8:
+            return z
+    raise RuntimeError((n, d))
+
+
+for d in (1, 2, 3, 4, 4.5, 5, 6, 8, 12, 30):
+    row = []
+    for n in (5, 10, 20, 40, 80, 160):
+        z = solve(n, d)
+        assert abs((1 / z).mean() - 1) < 1e-6
+        assert d > 4 or z[0] ** 2 <= 1 / n
+        row.append(f"{z[0]**2:.5f}")
+    print(f"d={d}: r for N = 5, 10, ..., 160:", " ".join(row))

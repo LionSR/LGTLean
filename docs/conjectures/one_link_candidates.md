@@ -1,0 +1,41 @@
+# Candidates after the `SU(N)` one-link integral
+
+Search of 2026-12-25 for claims that their authors leave unproved, about group integrals, large-`N`
+formulas and exactly solvable lattice gauge models. The TeX sources on arXiv were searched by
+keyword; the search was not exhaustive.
+
+| Claim | Source | Remark |
+|---|---|---|
+| The numerators `B_s(z)` of the coefficients of the planar one-link integral, `R_s(u) = u B_s(−u)/(1+u)^{3s+1}`, count the description trees of type `(2,2)` with `s` edges by the statistic `ν − 2` | Voloshyn, arXiv:2611.11670, `eq:gww-tree-refinement`; arXiv:2609.31189; OEIS A336110 | **Chosen.** Stated as a conjecture, checked there for `s ≤ 9`; checked here for `s ≤ 18`. No proof found. **Proved** in Lean for every `s`, see `description_trees.md` |
+| Leading term of the `SU(N)` Weingarten function: `Wg^{N,q}(σ) = N^{−r} (N!)^{−q} (δ_{σ,1} + O(1/N))` | Borisenko, Chelnokov, Voloshyn, arXiv:1812.06069, `WgSUN_asymp` | False for `q ≥ 2`: the prefactor is `∏_{i<N} i!/(i+q)!`, for `q = 2` equal to `1/(N! (N+1)!)`; true for `q ≤ 1`. Second choice. **Refuted** in Lean for `q ≥ 2`, with the correct leading term proved, see `weingarten_su_asymptotics.md` |
+| No further phase transition of the mean-field `SU(N)` Polyakov-loop model above its critical surface: "we could not prove it analytically" | arXiv:2111.00474, text after `Fren_sun_large_beta` | Reachable with the free energy proved here, but the claim depends on the range of couplings. Third choice. **Proved** in Lean for `S_g = b ρ²`, `0 ≤ b < 1`, with the source's saddle-point free energy, see `polyakov_no_further_transition.md` |
+| Factorization of the generic discriminant of the hierarchy of differential recursions | arXiv:2609.31189, Conjecture "Universal discriminant" | Resultants of growing degree; far from the present tools |
+| Orders of the transitions of a unitary matrix model with determinant insertions, "more rigorous ways" wanted | arXiv:2102.11305, conclusions | Not one precise statement |
+| Eigenvalue-density formula for the average of characters at a large representation | arXiv:1108.2712 | Asymptotic conjecture supported by a saddle point; status after 2011 not checked |
+| Pressure `p ~ N_c` in the baryon-condensed regime of heavy dense QCD to all orders in the hopping expansion | arXiv:1908.03136 | Known through three orders; no closed statement to all orders |
+| Exact Polyakov-loop models with static determinant at large `N` | arXiv:2512.07026, arXiv:2507.00689 | Derivations by saddle point, no isolated conjecture found |
+
+## Second search, 2026-12-25
+
+The later papers of the same authors, and the literature on principal chiral and Polyakov-loop models at
+large `N`. The keyword search covered the TeX sources of about a dozen papers.
+
+| Claim | Source | Remark |
+|---|---|---|
+| The critical surface of the simplicial chiral models is `β_c = 1/d` for all `d` | hep-th/9508015, hep-lat/9609003 | Stated as a conjecture from numerics, solved there for `d ≤ 4` and `d → ∞`. **Proved** in Lean from the source's effective action, see `simplicial_chiral_critical.md` |
+| At criticality, `(a_c + b_c)/2` and `a_c b_c` have `1/d` expansions with integer coefficients | hep-lat/9609003, after `β_c d = 1` | "found numerically to be integer numbers up to order `d^{−8}`". **Proved** in Lean to all orders, see `simplicial_integer_expansion.md` |
+| Chiral chains with `L ≥ 7`: `β_c < 1/2` and exponent `α = −1` | hep-lat/9609003, Section on chiral chains | "We expect"; a scenario from strong-coupling series, no solution known for `L ≥ 5` |
+| The large-`N` transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` | Green and Samuel, quoted in hep-lat/9609003 | Called a conjecture there; partial Monte Carlo support; out of reach |
+| Complex and real screening masses in three regions, with no transition between them | arXiv:2111.07103, 2311.03907 | The free-energy part is `polyakov_no_further_transition.md`; the masses come from a quadratic expansion around the saddle point |
+
+## Third search, 2026-12-25
+
+The statements that the review hep-lat/9609003 marks as numerical, expected or conjectured.
+
+| Claim | Kind of evidence there | Remark |
+|---|---|---|
+| Integer coefficients of the `1/d` expansions at the criticality of the simplicial models | fits through order 8 | **Chosen and proved**, see `simplicial_integer_expansion.md` |
+| First-order transition for `d > 4`, `r_c = a_c² > 0` | numerical | Finite-`N` coexistence is proved, see `simplicial_chiral_critical.md`. The critical integral equation has a solution with `a > 0` for `d ≥ 400000²`; the limit `N → ∞` of the minimizers is open |
+| Chiral chains with `L ≥ 7` have `β_c < 1/2` and `α = −1` | "we expect", strong-coupling series | No solution is known for `L ≥ 5`, no equation to start from |
+| Hyperscaling `2ν = 2 − α` for the double-scaling exponents of chiral chains, "expected to hold for all `L`" | numerical at `L = 4`, a few percent | `ν` is defined through complex zeros at finite `N`; no precise statement for general `L` |
+| The transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` (Green and Samuel) | partial Monte Carlo | Out of reach |
