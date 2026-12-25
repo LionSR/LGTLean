@@ -19,7 +19,7 @@ If the representations on the links are irreducible and `L²` and `R²` differ i
 lowest energies do not converge to those of the Kogut–Susskind Hamiltonian, on any finite lattice
 with at least one link, for any sequence of such representations, on any subspaces of
 gauge-invariant states different from zero, and **for any magnetic term**
-(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy`). The last point covers every
+(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_of_isAsymmetric`). The last point covers every
 normalization of the link operators that depends on the representation but not on `g`, and every
 additive constant in the magnetic term.
 
@@ -57,6 +57,15 @@ structure LinkRep (ι : Type*) [Fintype ι] where
 def LinkRep.IsAsymmetric {ι : Type*} [Fintype ι] (ρ : LinkRep ι) : Prop :=
   IsIrreducible ρ.L ρ.R ρ.U ρ.U0 ∧ casimir ρ.L ≠ casimir ρ.R
 
+/-- No state of the link other than zero is without electric flux. -/
+def LinkRep.HasFlux {ι : Type*} [Fintype ι] (ρ : LinkRep ι) : Prop :=
+  ∀ v, (∀ a, ρ.L a v = 0) → (∀ a, ρ.R a v = 0) → v = 0
+
+/-- **An irreducible representation with `L² ≠ R²` has no state without flux.** -/
+theorem LinkRep.IsAsymmetric.hasFlux {ι : Type*} [Fintype ι] {ρ : LinkRep ι}
+    (hρ : ρ.IsAsymmetric) : ρ.HasFlux :=
+  fun _ ↦ ρ.isLinkAlgebra.eq_zero_of_singlet hρ.1 hρ.2
+
 variable {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E] [DecidableEq E]
 
 section Lattice
@@ -80,13 +89,13 @@ def gaussStates (Λ : Lattice V E) : Submodule ℂ (LatticeSpace ι) :=
   ⨅ x : V, ⨅ a : Fin 3, LinearMap.ker (∑ e with Λ.src e = x, linkOp e ((ρ e).L a) +
     ∑ e with Λ.dst e = x, linkOp e ((ρ e).R a))
 
-theorem le_inner_latticeElectric (hρ : ∀ e, (ρ e).IsAsymmetric) (ψ : LatticeSpace ι) :
+theorem le_inner_latticeElectric (hρ : ∀ e, (ρ e).HasFlux) (ψ : LatticeSpace ι) :
     3 / 4 * Fintype.card E * ‖ψ‖ ^ 2 ≤ (⟪ψ, latticeElectric ρ ψ⟫_ℂ).re := by
   rw [latticeElectric, LinearMap.sum_apply, inner_sum, Complex.re_sum]
   have h : ∑ _e : E, 3 / 4 * ‖ψ‖ ^ 2 ≤
       ∑ e, (⟪ψ, linkOp e (electric (ρ e).L (ρ e).R) ψ⟫_ℂ).re :=
     Finset.sum_le_sum fun e _ ↦ le_inner_linkOp e
-      ((ρ e).isLinkAlgebra.le_inner_electric_of_ne (hρ e).1 (hρ e).2) ψ
+      ((ρ e).isLinkAlgebra.le_inner_electric (hρ e)) ψ
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   linarith
 
@@ -99,7 +108,7 @@ theorem inner_quantumLinkHamiltonian (B : Module.End ℂ (LatticeSpace ι)) {g :
   field_simp
 
 /-- **`g² E(g)` grows with `g⁴` at least with the slope `3|E|/4`**, for every magnetic term. -/
-theorem groundEnergy_add_le (hρ : ∀ e, (ρ e).IsAsymmetric) (B : Module.End ℂ (LatticeSpace ι))
+theorem groundEnergy_add_le (hρ : ∀ e, (ρ e).HasFlux) (B : Module.End ℂ (LatticeSpace ι))
     {K : Submodule ℂ (LatticeSpace ι)} (hK : K ≠ ⊥) {g g' : ℝ} (hg' : 0 < g') (hg : g' ≤ g) :
     g' ^ 2 * groundEnergy (quantumLinkHamiltonian ρ B g') K +
         3 / 4 * Fintype.card E * (g ^ 4 - g' ^ 4) ≤
@@ -161,7 +170,8 @@ theorem abs_kogutSusskindEnergy_le [Nonempty E] {g : ℝ} (hg : 0 < g) :
     rwa [hsum, zero_sub] at h
   -- the state without flux
   have htrial : 4 * β * Fintype.card P ∈ minMaxBoundsOn (pureBasis V E)
-      (pureHamiltonian (normCoupling D hD) Λ plaq (4 * g ^ 2) β) (pureTheory D hD Λ).physical 0 := by
+      (pureHamiltonian (normCoupling D hD) Λ plaq (4 * g ^ 2) β)
+        (pureTheory D hD Λ).physical 0 := by
     refine ⟨Submodule.span ℂ {pureVacuum V E},
       (Submodule.span_singleton_le_iff_mem _ _).mpr (pureVacuum_mem_physical D hD Λ),
       finrank_span_singleton hvac, fun y hy ↦ ?_⟩
@@ -210,11 +220,11 @@ theorem abs_kogutSusskindEnergy_le [Nonempty E] {g : ℝ} (hg : 0 < g) :
 
 variable {ι : E → Type*} [∀ e, Fintype (ι e)] (ρ : ∀ e, LinkRep (ι e))
 
-/-- **The errors at two couplings cannot both be small.** For irreducible representations of the
-link algebra with `L² ≠ R²` on every link, any magnetic term `B`, and any subspace `K ≠ 0`, the
+/-- **The errors at two couplings cannot both be small.** For representations of the link
+algebra without a state of zero flux on every link, any magnetic term `B`, and any subspace `K ≠ 0`, the
 errors of the lowest energies at the couplings `g' ≤ g` satisfy
 `(3/4) |E| (g⁴ - g'⁴) - 8 |P| ≤ g² |E_B(g) - E(g)| + g'² |E_B(g') - E(g')|`. -/
-theorem defect_le [Nonempty E] (hρ : ∀ e, (ρ e).IsAsymmetric)
+theorem defect_le [Nonempty E] (hρ : ∀ e, (ρ e).HasFlux)
     (B : Module.End ℂ (LatticeSpace ι)) {K : Submodule ℂ (LatticeSpace ι)} (hK : K ≠ ⊥)
     {g g' : ℝ} (hg' : 0 < g') (hg : g' ≤ g) :
     3 / 4 * Fintype.card E * (g ^ 4 - g' ^ 4) - 8 * Fintype.card P ≤
@@ -242,7 +252,7 @@ variable {P : Type*} [Fintype P] {G : Type*} [Group G] {D : G →* Matrix (Fin 2
 
 /-- **At two couplings that are far enough from each other the lowest energies do not both converge
 to those of the Kogut–Susskind Hamiltonian.** -/
-theorem not_tendsto_groundEnergy_and [Nonempty E] (hρ : ∀ n e, (ρ n e).IsAsymmetric)
+theorem not_tendsto_groundEnergy_and [Nonempty E] (hρ : ∀ n e, (ρ n e).HasFlux)
     (B : ∀ n, Module.End ℂ (LatticeSpace (ι n))) {K : ∀ n, Submodule ℂ (LatticeSpace (ι n))}
     (hK : ∀ n, K n ≠ ⊥) {g g' : ℝ} (hg' : 0 < g') (hg : g' ≤ g)
     (hfar : 8 * (Fintype.card P : ℝ) < 3 / 4 * Fintype.card E * (g ^ 4 - g' ^ 4)) :
@@ -257,13 +267,13 @@ theorem not_tendsto_groundEnergy_and [Nonempty E] (hρ : ∀ n e, (ρ n e).IsAsy
   have h4 := ge_of_tendsto' h3 fun n ↦ defect_le hD plaq (ρ n) (hρ n) (B n) (hK n) hg' hg
   linarith
 
-/-- **`SU(2)` quantum links with `L² ≠ R²` do not have the Kogut–Susskind limit.** On a finite
-lattice with at least one link, for every sequence of irreducible representations of the link
-algebra in which `L²` and `R²` differ, every sequence of magnetic terms `B n`, so for every
+/-- **`SU(2)` quantum links without a state of zero flux do not have the Kogut–Susskind limit.** On
+a finite lattice with at least one link, for every sequence of such representations of the link
+algebra, every sequence of magnetic terms `B n`, so for every
 normalization of the link operators that depends on the representation, and all subspaces `K n ≠ 0`,
 for example the gauge-invariant states, the lowest energies do not converge at every coupling to
 the lowest energy of the Kogut–Susskind Hamiltonian. -/
-theorem not_forall_tendsto_groundEnergy [Nonempty E] (hρ : ∀ n e, (ρ n e).IsAsymmetric)
+theorem not_forall_tendsto_groundEnergy [Nonempty E] (hρ : ∀ n e, (ρ n e).HasFlux)
     (B : ∀ n, Module.End ℂ (LatticeSpace (ι n))) {K : ∀ n, Submodule ℂ (LatticeSpace (ι n))}
     (hK : ∀ n, K n ≠ ⊥) :
     ¬∀ g : ℝ, 0 < g →
@@ -281,6 +291,17 @@ theorem not_forall_tendsto_groundEnergy [Nonempty E] (hρ : ∀ n e, (ρ n e).Is
     have h4 := mul_le_mul hE h3 (by linarith) (by linarith)
     linarith
   linarith
+
+/-- **`SU(2)` quantum links with `L² ≠ R²` do not have the Kogut–Susskind limit**: the statement for
+irreducible representations of the link algebra in which the electric energies of the two ends
+differ. -/
+theorem not_forall_tendsto_groundEnergy_of_isAsymmetric [Nonempty E]
+    (hρ : ∀ n e, (ρ n e).IsAsymmetric) (B : ∀ n, Module.End ℂ (LatticeSpace (ι n)))
+    {K : ∀ n, Submodule ℂ (LatticeSpace (ι n))} (hK : ∀ n, K n ≠ ⊥) :
+    ¬∀ g : ℝ, 0 < g →
+      Tendsto (fun n ↦ groundEnergy (quantumLinkHamiltonian (ρ n) (B n) g) (K n)) l
+        (𝓝 (kogutSusskindEnergy hD plaq g)) :=
+  not_forall_tendsto_groundEnergy hD plaq ρ (fun n e ↦ (hρ n e).hasFlux) B hK
 
 end Limit
 
