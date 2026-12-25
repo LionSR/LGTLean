@@ -148,6 +148,31 @@ theorem holeParity_basis (m : ℝ) (s : Finset n) :
       (-1 : ℂ) ^ s.card • FermionFock.basis n s := FermionFock.involute_basis s
   rw [h, map_smul, Module.Basis.equiv_apply]
 
+/-- The parity is a string element of these fermions, for every gauge group. -/
+theorem isJWString_hole (m : ℝ) : (holeMatter D m).IsJWString (holeParity n m) := by
+  have h := (FermionFock.isFermionSite_massiveMatter D m).string
+  exact
+    { mul_self := by rw [holeParity, ← map_mul, h.mul_self, map_one]
+      mem_invariants := Matter.map_mem_invariants _ _ h.mem_invariants
+      anticomm_ψ := fun a ↦ by
+        rw [holeMatter_ψ, holeParity, ← map_mul, h.anticomm_ψ, map_neg, map_mul]
+      anticomm_ψdag := fun a ↦ by
+        rw [holeMatter_ψdag, holeParity, ← map_mul, h.anticomm_ψdag, map_neg, map_mul] }
+
+/-- The canonical anticommutation relations of these fermions. -/
+theorem isCAR_hole (m : ℝ) : (holeMatter D m).IsCAR := by
+  have h := (FermionFock.isFermionSite_massiveMatter D m).car
+  exact
+    { ψ_ψ := fun a b ↦ by
+        rw [holeMatter_ψ, holeMatter_ψ, ← map_mul, ← map_mul, ← map_add, h.ψ_ψ, map_zero]
+      ψdag_ψdag := fun a b ↦ by
+        rw [holeMatter_ψdag, holeMatter_ψdag, ← map_mul, ← map_mul, ← map_add,
+          h.ψdag_ψdag, map_zero]
+      ψ_ψdag := fun a b ↦ by
+        rw [holeMatter_ψ, holeMatter_ψdag, ← map_mul, ← map_mul, ← map_add, h.ψ_ψdag]
+        split_ifs
+        exacts [map_one _, map_zero _] }
+
 /-- **The fermions with masses of either sign have a parity element** if the group has one. -/
 theorem isFermionic_hole {V : Type*} (m : V → ℝ) {z : G} (hz : z ∈ Subgroup.center G)
     (hz2 : z * z = 1) (hD : D z = -1) :
@@ -162,27 +187,8 @@ theorem isFermionic_hole {V : Type*} (m : V → ℝ) {z : G} (hz : z ∈ Subgrou
   sign_mul_self v := by
     rw [← mul_pow, ← Matrix.det_mul, ← map_mul, ← mul_inv_rev, hz2, inv_one, map_one,
       Matrix.det_one, one_pow]
-  string v := by
-    have h := (FermionFock.isFermionSite_massiveMatter D (m v)).string
-    exact
-      { mul_self := by rw [holeParity, ← map_mul, h.mul_self, map_one]
-        mem_invariants := Matter.map_mem_invariants _ _ h.mem_invariants
-        anticomm_ψ := fun a ↦ by
-          rw [holeMatter_ψ, holeParity, ← map_mul, h.anticomm_ψ, map_neg, map_mul]
-        anticomm_ψdag := fun a ↦ by
-          rw [holeMatter_ψdag, holeParity, ← map_mul, h.anticomm_ψdag, map_neg, map_mul] }
-  car v := by
-    have h := (FermionFock.isFermionSite_massiveMatter D (m v)).car
-    exact
-      { ψ_ψ := fun a b ↦ by
-          rw [holeMatter_ψ, holeMatter_ψ, ← map_mul, ← map_mul, ← map_add, h.ψ_ψ, map_zero]
-        ψdag_ψdag := fun a b ↦ by
-          rw [holeMatter_ψdag, holeMatter_ψdag, ← map_mul, ← map_mul, ← map_add,
-            h.ψdag_ψdag, map_zero]
-        ψ_ψdag := fun a b ↦ by
-          rw [holeMatter_ψ, holeMatter_ψdag, ← map_mul, ← map_mul, ← map_add, h.ψ_ψdag]
-          split_ifs
-          exacts [map_one _, map_zero _] }
+  string v := isJWString_hole (m v)
+  car v := isCAR_hole (m v)
   isAdjoint v a :=
     isAdjoint_relabel _ ((FermionFock.isFermionSite_massiveMatter D (m v)).isAdjoint a)
   isAdjoint_string v :=
@@ -243,6 +249,23 @@ theorem isUnitaryMatter_hole (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (m 
     ((D g⁻¹).det ^ (if m < 0 then 1 else 0))
   rwa [star_pow, ← Matrix.det_conjTranspose, h3, Matrix.conjTranspose_conjTranspose, ← h3] at h5
 
+/-- The lowest state of a vertex is gauge invariant. -/
+theorem charge_vacuum_hole (m : ℝ) (g : G) :
+    ((holeMatter D m).charge g).val (FermionFock.basis n ∅) = FermionFock.basis n ∅ := by
+  rw [holeMatter_charge, ← holePerm_vacuum m, relabel_apply_basis,
+    FermionFock.massiveMatter_charge_vacuum D m g, Module.Basis.equiv_apply]
+
+/-- The energy of a vertex is gauge invariant. -/
+theorem commute_mass_hole (m : ℝ) (g : G) : Commute ((holeMatter D m).charge g).val
+    (diagonalEnd (FermionFock.basis n) fun s ↦ ((|m| * s.card : ℝ) : ℂ)) := by
+  rw [diagonalEnd_hole]
+  refine Commute.add_right ?_ ((Commute.one_right _).smul_right _)
+  have h2 : Commute ((FermionFock.massiveMatter D m).charge g).val
+      ((m : ℂ) • FermionFock.totalNumber n) := by
+    rw [massiveMatter_charge]
+    exact ((FermionFock.commute_totalNumber_secondQ (D g)).symm.smul_left _).smul_right _
+  exact h2.map (relabel (FermionFock.basis n) (holePerm m))
+
 /-- **Heavy fermions with masses of either sign satisfy the conditions on the matter**, if
 `Δ₀ ≤ |m_v| ≤ M`. -/
 theorem isMassive_hole {L : ℕ} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) {a : Link L → ℝ}
@@ -263,17 +286,8 @@ theorem isMassive_hole {L : ℕ} (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
   mass_le v s := mul_le_mul (hM v) (by exact_mod_cast Finset.card_le_univ s) (Nat.cast_nonneg _)
     ((abs_nonneg _).trans (hM v))
   unitary v := isUnitaryMatter_hole hU (m v)
-  charge_vacuum v g := by
-    rw [holeMatter_charge, ← holePerm_vacuum (m v), relabel_apply_basis,
-      FermionFock.massiveMatter_charge_vacuum D (m v) g, Module.Basis.equiv_apply]
-  mass_invariant v g := by
-    rw [diagonalEnd_hole]
-    refine Commute.add_right ?_ ((Commute.one_right _).smul_right _)
-    have h2 : Commute ((FermionFock.massiveMatter D (m v)).charge g).val
-        ((m v : ℂ) • FermionFock.totalNumber n) := by
-      rw [massiveMatter_charge]
-      exact ((FermionFock.commute_totalNumber_secondQ (D g)).symm.smul_left _).smul_right _
-    exact h2.map (relabel (FermionFock.basis n) (holePerm (m v)))
+  charge_vacuum v g := charge_vacuum_hole (m v) g
+  mass_invariant v g := commute_mass_hole (m v) g
 
 /-- The operators `ψ_a`, `ψ†_a` of a vertex generate all operators of the vertex. -/
 theorem adjoin_holeMatter (m : ℝ) :
