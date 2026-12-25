@@ -310,6 +310,29 @@ proof in between. The norms are used only through the constraints: a finite fami
 
 The geometry (`BirthRegions/`, 76 files) contains no `Fin q`.
 
+**The last step, without a Hamiltonian, is proved** (`LGT.AreaLawInterface.exists_regionEntropy_le`). Let `Ω` be a
+unit vector on the sites of a connected region of the plane, with arbitrary finite-dimensional spaces at the
+sites and site entropies at most `s`. If `Ω` satisfies for a set `A` the collar bound (Prop. 9.6) with constants
+`C₁`, `N₁` and the amplification bound (Prop. 10.2) with constants `C₂`, `N₂`, then `S(A) ≤ C |∂A|`, with `C` a
+function of these constants and of `s`. So two estimates of the mutual information of `Ω` are what remains to
+be proved, at every scale `n ≥ N` and with constants that depend on `g` and `Δ` only:
+
+* `LGT.AreaLawInterface.CollarBound`: `I(A ∩ T : complement of the collar) ≤ C₁ n^{1-ε}` for the templates `T` at the
+  scale `n`;
+* `LGT.AreaLawInterface.Amplification`: such a bound implies `I ≤ C₂ n^{-100}` outside a neighborhood of the collar.
+
+**What is left**, for compact QED at any coupling and with the gap as a hypothesis:
+
+1. the bootstrap round, statement (R) of `area_law_bootstrap.md`. With it the bound `E(r) ≤ C r^{1 + boxError}` follows
+   (`LGT.BootstrapScales.exists_le_rpow_of_round`);
+2. the collar bound. In the proof for spins it is derived from the bound in 1; this derivation is not repeated yet;
+3. the amplification. Its obstruction is removed by the omission lemma of `LGTLean/Net/PoissonWordOmission.lean`, which
+   is not applied yet.
+
+They are needed only for targets at distance more than `2 n^β` from `∂A`. So `2 n^β` is less than the extension
+of the lattice (`exists_lt_supDist_of_isClear`), and `Ω` may be the restriction of the ground state to fluxes below a
+height chosen for the size of the lattice, as long as `C₁`, `C₂` do not depend on this height.
+
 The example in (a) is not in conflict with this. There one interaction term raises the on-site energy by the
 amount `m`, which grows with `L`, and the weight at large on-site energy decays like `1/m²` only. In compact
 QED a plaquette changes a flux by one.

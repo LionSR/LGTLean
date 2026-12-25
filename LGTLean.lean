@@ -601,7 +601,6 @@ import LGTLean.Models.YangMills.InfiniteVolume
 import LGTLean.Models.YangMills.InfiniteVolumeClassical
 import LGTLean.Models.YangMills.InfiniteVolumeCore
 import LGTLean.Models.YangMills.InfiniteVolumeDynamics
-import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Models.YangMills.InfiniteVolumeHamiltonian
 import LGTLean.Models.YangMills.InfiniteVolumeTheory
@@ -640,9 +639,10 @@ import LGTLean.Models.YangMills.StrongCoupling
 import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
+import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
-import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VacuumHeightCutoff
+import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AncillaFermions
@@ -895,6 +895,7 @@ import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
 import LGTLean.Net.ProductTerms.BufferDiscount
+import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.OnsiteEnergy
 import LGTLean.Net.ProductTerms.PositiveConstraints
 import LGTLean.Net.ProductTerms.RestrictEntropy
@@ -1372,6 +1373,7 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GroundVector
+import LGTLean.Reduction.ProductVacuum.HeightCutoff
 import LGTLean.Reduction.ProductVacuum.InfiniteSites
 import LGTLean.Reduction.ProductVacuum.L1Operator
 import LGTLean.Reduction.ProductVacuum.LocalOperators
@@ -1383,7 +1385,6 @@ import LGTLean.Reduction.ProductVacuum.SiteHamiltonian
 import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
-import LGTLean.Reduction.ProductVacuum.HeightCutoff
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.ScalarMatterRemoval
@@ -1432,6 +1433,7 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.States.AreaLawInterface
 import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary
 import LGTLean.States.BasisOfNormalTensors
