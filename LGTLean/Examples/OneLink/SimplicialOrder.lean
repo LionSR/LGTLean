@@ -265,7 +265,7 @@ private theorem hasDerivAt_scW_dir (hN : 0 < N) (hx : ∀ i, 0 < x i) (hJ : scJ 
 
 /-- At the critical coupling a minimizer in the weak phase with `J = 1`: the condition on one
 eigenvalue. -/
-private theorem eigenvalue_condition (hN : 0 < N) (hd : 0 < d) (h : β * d = 1)
+theorem eigenvalue_condition (hN : 0 < N) (hd : 0 < d) (h : β * d = 1)
     (hm : IsMinimizer β d x) (hx : ∀ i, 0 < x i) (hJ : scJ x = 1) (k : Fin N) :
     0 ≤ -(N * d / 4) + d / 2 * ((√(x k))⁻¹ * N - (√(x k))⁻¹ * ∑ j, (√(x k) + √(x j))⁻¹) -
       2 * ∑ j ∈ univ.erase k, (x j - x k)⁻¹ := by

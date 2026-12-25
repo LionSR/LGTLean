@@ -64,7 +64,18 @@ In Lean, `LGTLean/Examples/OneLink/SimplicialOrder.lean`, for every `N ≥ 1` an
 So with `S_d` at finite `N` the transition is always of first order, and the order at `N → ∞` is decided by
 the limit of `r`. For `d ≤ 4` it is zero, at the rate `1/N` at least.
 
-**Not proved.** (a) `lim r > 0` for `d > 4`. Numerically `N r` grows for `d > 4`, and `r = 0.16` at `d = 30`,
+For large `d` it is not zero: `LGTLean/Examples/OneLink/SimplicialFirstOrder.lean`.
+
+| Statement | Declaration |
+|---|---|
+| **At `βd = 1`, for every `N ≥ 1` and `0 < s < 1`: `min x_i + r ≥ s² − 320(1+s)/(d(1−s))`** | `IsMinimizer.critical_ge` |
+| **For `d ≥ 4000`: `min x_i + r ≥ 1/100`, for every `N`** | `IsMinimizer.critical_ge_of_le` |
+| **For `d ≥ 4000` no limit of `min S_d / N²` as `N → ∞`, along any subsequence, is differentiable in `β` at `1/d`** | `not_differentiableAt_limit` |
+
+So the transition is of first order at `N = ∞` for `d ≥ 4000`, and `r_c → 1` as `d → ∞`.
+
+**Not proved.** (a) `lim r > 0` for `4 < d < 4000`; that `min S_d / N²` converges, which the last
+statement takes as a hypothesis. Numerically `N r` grows for `d > 4`, and `r = 0.16` at `d = 30`,
 `N = 160`; close to `d = 4` the limit is too small to be seen at these `N`. (b) That the minimizers at `βd = 1`
 are unique up to translation, which would turn the bound of `jump_ge` into an equality. (c) That the
 transition for `d < 4` is of third order.
@@ -72,6 +83,13 @@ transition for `d < 4` is of third order.
 **Proof of the bound.** At `βd = 1` the minimizer `w = x + r` has `J = 1`. For `z_i = √w_i` and the smallest
 `z_k`, with `τ_j = z_k/z_j`, moving all eigenvalues but `w_k` gives
 `d/2 ≤ N⁻¹ Σ_{j≠k} z_j⁻² [(d−4) − dτ_j]/(1−τ_j²) + d/(2N w_k)`. For `d ≤ 4` the sum is not positive.
+
+**Proof of the lower bound.** At the same minimizer the condition on each eigenvalue is an equality, since the
+conditions are inequalities whose sum vanishes. By convexity it gives
+`(4/N) Σ_{j≠k} 1/(w_j − w_k) ≥ d (1−z_k)/(2(1+z_k))`. Summed over a cluster of small eigenvalues with a cut-off
+function, the repulsion inside the cluster cancels. For the fraction `n_m` of eigenvalues below
+`L + a 2^{−m}`, with `d a` large, this gives `n_{m+1} ≤ n_m/4`. So `n_m ≤ 4^{−m}`, and there is no
+eigenvalue below `L`.
 
 ## The proof
 

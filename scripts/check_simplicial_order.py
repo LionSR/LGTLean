@@ -1,5 +1,6 @@
 """Weak-coupling critical configurations of the simplicial chiral models, beta d = 1 and J = 1, by
-Newton's method: the width r = z_1^2 of the coexistence interval, against r <= 1/N for d <= 4."""
+Newton's method: the width r = z_1^2 of the coexistence interval, against r <= 1/N for d <= 4
+and the lower bound uniform in N for large d."""
 import numpy as np
 
 
@@ -51,3 +52,14 @@ for d in (1, 2, 3, 4, 4.5, 5, 6, 8, 12, 30):
         assert d > 4 or z[0] ** 2 <= 1 / n
         row.append(f"{z[0]**2:.5f}")
     print(f"d={d}: r for N = 5, 10, ..., 160:", " ".join(row))
+
+# the lower bound of SimplicialFirstOrder.lean, for large d
+for d in (4000, 20000, 200000):
+    row = []
+    for n in (5, 20, 80):
+        z = solve(n, d)
+        s = np.linspace(0.01, 0.99, 99)
+        bound = (s**2 - 320 * (1 + s) / (d * (1 - s))).max()
+        assert z[0] ** 2 >= max(bound, 0.01)
+        row.append(f"{z[0]**2:.4f}")
+    print(f"d={d}: r for N = 5, 20, 80:", " ".join(row), f"against the bound {bound:.4f}")

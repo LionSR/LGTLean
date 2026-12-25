@@ -52,6 +52,7 @@ import LGTLean.Examples.OneLink.SimplicialAction
 import LGTLean.Examples.OneLink.SimplicialDensity
 import LGTLean.Examples.OneLink.SimplicialExistence
 import LGTLean.Examples.OneLink.SimplicialExpansion
+import LGTLean.Examples.OneLink.SimplicialFirstOrder
 import LGTLean.Examples.OneLink.SimplicialOrder
 import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit

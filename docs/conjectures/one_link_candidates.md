@@ -35,7 +35,7 @@ The statements that the review hep-lat/9609003 marks as numerical, expected or c
 | Claim | Kind of evidence there | Remark |
 |---|---|---|
 | Integer coefficients of the `1/d` expansions at the criticality of the simplicial models | fits through order 8 | **Chosen and proved**, see `simplicial_integer_expansion.md` |
-| First-order transition for `d > 4`, `r_c = a_c² > 0` | numerical | Finite-`N` coexistence is proved, see `simplicial_chiral_critical.md`. The critical integral equation has a solution with `a > 0` for `d ≥ 400000²`; the limit `N → ∞` of the minimizers is open |
+| First-order transition for `d > 4`, `r_c = a_c² > 0` | numerical | **Proved** in Lean for `d ≥ 4000`, uniformly in `N` (`not_differentiableAt_limit`), see `simplicial_chiral_critical.md`; open for `4 < d < 4000` |
 | Chiral chains with `L ≥ 7` have `β_c < 1/2` and `α = −1` | "we expect", strong-coupling series | No solution is known for `L ≥ 5`, no equation to start from |
 | Hyperscaling `2ν = 2 − α` for the double-scaling exponents of chiral chains, "expected to hold for all `L`" | numerical at `L = 4`, a few percent | `ν` is defined through complex zeros at finite `N`; no precise statement for general `L` |
 | The transition of the two-dimensional principal chiral model is the limit of the determinant transition of `U(N)` (Green and Samuel) | partial Monte Carlo | Out of reach |
