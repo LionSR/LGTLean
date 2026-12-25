@@ -289,6 +289,7 @@ import LGTLean.Gauge.Lattices.OpenDistance
 import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
+import LGTLean.Gauge.Lattices.PlaneWinding
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.RectangularTorusLoops
 import LGTLean.Gauge.Lattices.RectangularTorusRows
@@ -595,6 +596,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
+import LGTLean.Models.YangMills.CenterSymmetry
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ChargePenalty
@@ -695,6 +697,8 @@ import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts
 import LGTLean.Models.YangMills.WilsonConjugation
+import LGTLean.Models.YangMills.WilsonLoopAreaLaw
+import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Net.Adjoint
 import LGTLean.Net.AlgebraEntropy
 import LGTLean.Net.AlgebraEntropyLower
@@ -1485,6 +1489,7 @@ import LGTLean.Reduction.ProductVacuum.LocalOperators
 import LGTLean.Reduction.ProductVacuum.Locality
 import LGTLean.Reduction.ProductVacuum.OperatorNorm
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
+import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
 import LGTLean.Reduction.ProductVacuum.ShiftGap
 import LGTLean.Reduction.ProductVacuum.SiteBasisChange
