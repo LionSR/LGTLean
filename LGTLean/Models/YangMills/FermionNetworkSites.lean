@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.ClosedPathLinks
 import LGTLean.Models.YangMills.FermionTerms
 import LGTLean.States.PEPS.Fermionic.ExpansionNetwork
 
@@ -130,6 +131,46 @@ theorem isSiteConnected_networkSites [Fintype E] {plaq : P → Σ x : V, Λ.Path
       rcases h with rfl | rfl <;> simp [hopSites]
     exact not_disjoint_iff.2 ⟨.inr v, h4 hv, mem_biUnion.2 ⟨e', he', h4 h3⟩⟩
   · exact isSiteConnected_hopSites e
+
+open Classical in
+/-- **The number of terms at a link or vertex** of the network, from the largest number `a` of
+plaquettes at a link and the largest number `c` of links at a vertex: a plaquette at a vertex has
+two of its links there. -/
+theorem card_filter_networkSites_le [Fintype P] [Fintype E] (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
+    {plaq : P → Σ x : V, Λ.Path x x} (hp : ∀ p, (plaq p).2.linkList.Nodup) {a c d : ℕ}
+    (ha : ∀ e, (univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ a)
+    (hc : ∀ v, (univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ c) (h1 : a + 1 ≤ d)
+    (h2 : c * a + 2 * c ≤ 2 * d) (s : E ⊕ V) :
+    (univ.filter fun p ↦ s ∈ networkSites plaq p).card ≤ d := by
+  have h3 : (univ.filter fun p ↦ s ∈ networkSites plaq p) =
+      (univ.filter fun p ↦ s ∈ networkSites plaq (.inl p)).disjSum
+        (univ.filter fun e ↦ s ∈ hopSites Λ e) := by
+    ext p
+    simp only [mem_filter, mem_univ, true_and, mem_disjSum]
+    rcases p with p | e <;> simp [networkSites]
+  rw [h3, card_disjSum]
+  rcases s with e | v
+  · have h4 : (univ.filter fun e' ↦ (.inl e : E ⊕ V) ∈ hopSites Λ e') = {e} := by
+      ext e'
+      simp [hopSites, eq_comm]
+    have h5 : (univ.filter fun p ↦ (.inl e : E ⊕ V) ∈ networkSites plaq (.inl p)) =
+        univ.filter fun p ↦ e ∈ (plaq p).2.links := by
+      ext p
+      simp [networkSites, hopSites]
+    rw [h4, h5, card_singleton]
+    exact (Nat.add_le_add_right (ha e) 1).trans h1
+  · have h4 : (univ.filter fun e' ↦ (.inr v : E ⊕ V) ∈ hopSites Λ e') =
+        univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v := by
+      ext e'
+      simp [hopSites, eq_comm]
+    have h5 : (univ.filter fun p ↦ (.inr v : E ⊕ V) ∈ networkSites plaq (.inl p)) =
+        univ.filter fun p ↦ ∃ e ∈ (plaq p).2.links, Λ.src e = v ∨ Λ.dst e = v := by
+      ext p
+      simp [networkSites, hopSites, eq_comm]
+    rw [h4, h5]
+    have h6 := two_mul_card_filter_closed_le hloop plaq hp ha v (hc v)
+    have h7 := hc v
+    omega
 
 omit [DecidableEq E] in
 /-- The number of the vertices of a path. -/

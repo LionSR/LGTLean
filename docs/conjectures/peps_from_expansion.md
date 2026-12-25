@@ -125,7 +125,7 @@ gives `z = 1/(2N² + 2)`, `Z = e` and the constant `b` above.
 
 *Symmetric tensors.* The network of order `M` lives on the states of degree at most `4 M`, of which there are at most `(4M + 1)^{2N²}`, and they are invariant under the translations. So the bond dimension is multiplied by `(4M + 1)^{4N²}`, with `M = ⌈log(K/ε)/log λ⌉ - 1`.
 
-*Open*: the infinite volume; with heavy fermions (section 7) the gauge invariance of the network.
+*Open*: the infinite volume.
 
 ## 7. Heavy fermions: the signs (in Lean)
 
@@ -141,8 +141,14 @@ by the bonds of a graph, the truncated expansion is the state of a fermionic pro
 Then the Hamiltonian of `SU(N)` with fermions, without a cutoff and on any finite lattice, has a normalized gauge-invariant ground vector `Ω` with a gap on all states, and for every `0 < ε ≤ 1` a vector within `ε` of `Ω` is a multiple of the state of a fermionic projected entangled pair state
 on the links and vertices with a bond space of dimension at most `4 (1 + 2 (K/ε)^w)`, `w = log(128 e⁹ d 256^N (N²+1)⁴) / log lam`, `K` the number of links and vertices, `d` the number of terms at a site, a plaquette counted at its links and vertices. `SU(3)` is included; no element of the group has to act as the parity of the fermions.
 
-*Not proved:* that the vector near `Ω` is gauge invariant. For `σ = 1` this is `LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`; with fermions one needs that the gauge transformations commute with the creation operators of invariant functions for the fermionic exchange factor, which should hold because they preserve
-the parity at every vertex. The hypercubic lattices are not stated separately. The constants are not optimized. No search of the literature for this statement was made.
+**The vector near `Ω` is gauge invariant**, for `SU(N)` and for every compact group of matrices. A gauge transformation is a product of matrices on the sites that preserve the parity at every vertex, because the charges commute with the parity of the fermions. So it does not change the exchange factor and is an endomorphism of the algebra of excitations, `W a†(T) = a†(W T) W`
+(`LGT.ProductVacuum.ofMatrix_piKronecker_mul_creation`, for every exchange factor `σ` with `σ.IsPreservedBy w`), and fixes the truncated expansion (`LGT.ProductVacuum.IsWeakPerturbationIn.mulVec_truncatedVacuum`). The statement without a cutoff, for any family of product symmetries whose matrices have finite blocks, is `LGT.LocalCutoff.IsProductSymmetry.apply_truncatedVacuum`; the gauge transformations are such a family
+(`LGT.YangMills.MatterSites.IsFermionMatter.isProductSymmetry_gaugeL2`, `exists_finset_blocks`).
+
+**On the hypercubic lattices** of dimension `D ≥ 2`, open for `L ≥ 1` and periodic for `L ≥ 2` (`LGT.YangMills.exists_groundVector_fermionicNetwork_hypercubic`): `d = 2 D²`, so the condition is `92160 e D⁴ N² max(1/(2g²), t₀) lam ≤ min(M₀, (g²/2) C_F)` and the bond space has dimension at most `4 (1 + 2 ((D+1) L^D/ε)^w)`, `w = log(256 e⁹ D² 256^N (N²+1)⁴) / log lam`.
+The number `d` follows from the numbers of links at a vertex and of plaquettes at a link, because a closed path that uses no link twice has at least two links at each of its vertices (`LGT.Lattice.Path.two_le_card_filter_ends`).
+
+*Not proved:* that the tensors can be chosen covariant under the gauge group; only the state of the network is shown to be invariant. The constants are not optimized. No search of the literature for this statement was made.
 
 Let the sites be the vertices, with fermions, and the links, with the gauge field. **The graph of the network** has these sites as its vertices: a site is a vertex or a link of the lattice, and a bond of the network is a half link, between a link and one of its two ends. So the trees below are trees in this graph. Let the dressing be a function on configurations of even fermion number. Then the creation operators `a†(T)` of its parts commute, every cluster `J` with a configuration `y` gives an operator of even parity, `K_J(y) a†_y`, and
 `Φ_M = ∑ ∏_i (∑_y K_{J_i}(y) a†_y) |o⟩`, the sum over the sets of pairwise disjoint clusters. The question is whether this is a *fermionic* tensor network with even tensors.
