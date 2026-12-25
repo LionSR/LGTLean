@@ -249,11 +249,11 @@ theorem isLocal_interactionOp (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexU
 
 omit [DecidableEq (Y × (E → Z))] in
 /-- **The truncation error of the ground state energy per link does not depend on the volume**, for
-a gauge theory with fermions in a representation basis. Let `d` decrease by at least `G` when a
+a gauge theory with fermions in a representation basis. Let `d` decrease by at least `γ` when a
 label of level larger than `L` is replaced by the reference label, let no plaquette follow a link
-twice, and let `2 r Σ_{p ∋ e} |β_p| + 2 r² |t_e| ≤ v` for every link, `4 v ≤ G`. The ground state
+twice, and let `2 r Σ_{p ∋ e} |β_p| + 2 r² |t_e| ≤ v` for every link, `4 v ≤ γ`. The ground state
 energy with the levels `≤ L + w` exceeds that without truncation by at most
-`|E| 4 v (4 v / G)^w`. -/
+`|E| 4 v (4 v / γ)^w`. -/
 theorem groundEnergy_interactionOp_sub_le [Fintype E] [Fintype P]
     (hunit : ∀ e z z', ∃ a, S.linkEmb e a = indexUnit b e z z')
     (hU : ∀ e i j, IsBanded b (fun x ↦ lev (x.2 e)) 1 (S.U e i j)) (h0 : lev z₀ = 0)
