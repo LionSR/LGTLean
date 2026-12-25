@@ -640,3 +640,5 @@ Notes:
 - `bec23_pair_rotation.tex` (local correction, resolved): the Gaussian operator of
   arXiv:2304.05916, lines 268, 286 and 801–822, has a factor `½` too much, and the text and the
   printed angle fill opposite eigenvectors of the hopping matrix.
+- `bec23_heisenberg_exchange.tex` (local correction, resolved): the exchange terms of the electric
+  energy at half filling in arXiv:2304.05916, lines 889–901, are to be summed over distinct sites.

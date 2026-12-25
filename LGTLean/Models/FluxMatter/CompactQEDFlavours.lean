@@ -46,7 +46,7 @@ Gauss law (lines 143–155), the state `|D⟩` (lines 260–264) and the chemica
 
 ## Main results
 
-* `LGT.CompactQED.fermionHamiltonian_tensorBasis_magnetic` — the magnetic term is
+* `LGT.CompactQED.magneticTerm_tensorBasis` — the magnetic term is
   `g_mag Σ_p (1 - cos θ_p)`.
 * `LGT.CompactQED.commute_gauge_fermionHamiltonian` — **gauge invariance**.
 * `LGT.CompactQED.fermionHamiltonian_comp_closedEmbed` — **elimination of the constraints**.
