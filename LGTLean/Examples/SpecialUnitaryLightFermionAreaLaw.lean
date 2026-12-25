@@ -139,8 +139,8 @@ the `σ_v`, and the same holds for the last corner, which has no link
 
 For even `N` the Gauss law fixes the parity, and the two hypotheses on the gap are the same
 (`LGT.YangMills.MatterSites.physicalSubspace_inf_paritySector`). For odd `N` this one is weaker, and
-does not exclude that all masses vanish: of the two gauge-invariant states of the corner without
-links, the empty and the full one, only one lies in the sector. -/
+the corner is no obstruction to it when all masses vanish: of the two gauge-invariant states of the
+corner, the empty and the full one, only one lies in the sector. -/
 theorem exists_lightFermions_areaLaw_specialUnitary_of_sector_gap {n : Type*} [Fintype n]
     [LinearOrder n] [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
     [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
