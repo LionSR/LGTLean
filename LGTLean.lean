@@ -1334,6 +1334,7 @@ import LGTLean.Net.TensorNetwork.CyclicProduct
 import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.TensorSites
+import LGTLean.Net.ThermalCluster
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.TorusCellDegree
