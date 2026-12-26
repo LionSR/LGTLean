@@ -74,28 +74,28 @@ theorem matOp_ketL2_apply (M : Matrix ι ι ℂ) (i j : ι) : matOp M (ketL2 j) 
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
 /-- The matrix of an operator. -/
-def opMatrix (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) : Matrix ι ι ℂ := Matrix.of fun i j ↦ A (ketL2 j) i
+def kernelMatrix (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) : Matrix ι ι ℂ := Matrix.of fun i j ↦ A (ketL2 j) i
 
-theorem matOp_opMatrix (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) : matOp (opMatrix A) = A :=
+theorem matOp_kernelMatrix (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) : matOp (kernelMatrix A) = A :=
   ext_ketL2_apply fun x y ↦ matOp_ketL2_apply _ x y
 
-theorem opMatrix_matOp (M : Matrix ι ι ℂ) : opMatrix (matOp M) = M :=
+theorem kernelMatrix_matOp (M : Matrix ι ι ℂ) : kernelMatrix (matOp M) = M :=
   Matrix.ext fun i j ↦ matOp_ketL2_apply M i j
 
-theorem opMatrix_mul (A B : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) :
-    opMatrix (A * B) = opMatrix A * opMatrix B := by
+theorem kernelMatrix_mul (A B : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) :
+    kernelMatrix (A * B) = kernelMatrix A * kernelMatrix B := by
   ext i j
   change A (B (ketL2 j)) i = ∑ k, A (ketL2 k) i * B (ketL2 j) k
-  conv_lhs => rw [← matOp_opMatrix A, matOp_apply]
+  conv_lhs => rw [← matOp_kernelMatrix A, matOp_apply]
   rfl
 
 omit [Fintype ι] in
-theorem opMatrix_star (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) :
-    opMatrix (star A) = (opMatrix A).conjTranspose :=
+theorem kernelMatrix_star (A : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) :
+    kernelMatrix (star A) = (kernelMatrix A).conjTranspose :=
   Matrix.ext fun i j ↦ star_ketL2_apply A i j
 
 omit [Fintype ι] in
-theorem opMatrix_one [DecidableEq ι] : opMatrix (1 : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) = 1 := by
+theorem kernelMatrix_one [DecidableEq ι] : kernelMatrix (1 : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)) = 1 := by
   ext i j
   change ketL2 j i = _
   rw [ketL2_apply, Matrix.one_apply]
@@ -151,8 +151,8 @@ theorem norm_expConj_matOp_le (hρs : ∀ i j, ρ i j = ρ j i) (hN0 : 0 ≤ N)
     (hc : 0 ≤ c) (hM : ∀ i j, ‖M i j‖ ≤ c * Real.exp (-(κ * ρ i j))) {F : ι → ℝ} {m : ℝ}
     (hF : ∀ j, |F j| ≤ m) (hFρ : ∀ j k, F j - F k ≤ κ / 2 * ρ j k) :
     ‖expConj F m hF (matOp M)‖ ≤ N * c := by
-  rw [← matOp_opMatrix (expConj F m hF (matOp M))]
-  have h1 : ∀ i j, ‖opMatrix (expConj F m hF (matOp M)) i j‖ ≤
+  rw [← matOp_kernelMatrix (expConj F m hF (matOp M))]
+  have h1 : ∀ i j, ‖kernelMatrix (expConj F m hF (matOp M)) i j‖ ≤
       Real.exp (-(κ / 2 * ρ i j)) * c := fun i j ↦ by
     change ‖expConj F m hF (matOp M) (ketL2 j) i‖ ≤ _
     rw [expConj_ketL2_apply, matOp_ketL2_apply, norm_mul, Complex.norm_real,
@@ -173,15 +173,15 @@ theorem norm_expConj_matOp_le (hρs : ∀ i j, ρ i j = ρ j i) (hN0 : 0 ≤ N)
 omit [Fintype ι] in
 /-- **The root of an operator inherits its symmetry under a permutation**: a point with the last
 property in `LGT.exists_inverse_root` for an operator `g` with a symmetric matrix. -/
-theorem submatrix_opMatrix_eq_of_rootMap [Finite ι] {g u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)} {r : ℝ}
-    {π : Equiv.Perm ι} (hginv : (opMatrix g).submatrix π π = opMatrix g)
+theorem submatrix_kernelMatrix_eq_of_rootMap [Finite ι] {g u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)} {r : ℝ}
+    {π : Equiv.Perm ι} (hginv : (kernelMatrix g).submatrix π π = kernelMatrix g)
     (huM : ∀ M : Set (ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)), IsClosed M → 0 ∈ M →
       (∀ u ∈ M, ‖u‖ ≤ r → rootMap g u ∈ M) → u ∈ M) :
-    (opMatrix u).submatrix π π = opMatrix u := by
+    (kernelMatrix u).submatrix π π = kernelMatrix u := by
   classical
   have _ := Fintype.ofFinite ι
-  refine huM {u | (opMatrix u).submatrix π π = opMatrix u} ?_ ?_ fun u hu _ ↦ ?_
-  · have h1 : {u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ) | (opMatrix u).submatrix π π = opMatrix u} =
+  refine huM {u | (kernelMatrix u).submatrix π π = kernelMatrix u} ?_ ?_ fun u hu _ ↦ ?_
+  · have h1 : {u : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ) | (kernelMatrix u).submatrix π π = kernelMatrix u} =
         ⋂ i, ⋂ j, {u | ⟪ketL2 (π i), u (ketL2 (π j))⟫_ℂ = ⟪ketL2 i, u (ketL2 j)⟫_ℂ} := by
       ext u
       simp only [Set.mem_ofPred_eq, Set.mem_iInter, inner_ketL2]
@@ -190,22 +190,23 @@ theorem submatrix_opMatrix_eq_of_rootMap [Finite ι] {g u : ℓ²(ι, ℂ) →L[
     exact isClosed_iInter fun i ↦ isClosed_iInter fun j ↦
       isClosed_eq (by fun_prop) (by fun_prop)
   · ext i j; rfl
-  · have hu' : (opMatrix u).submatrix π π = opMatrix u := hu
+  · have hu' : (kernelMatrix u).submatrix π π = kernelMatrix u := hu
     have hadd : ∀ B B' : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ),
-        opMatrix (B + B') = opMatrix B + opMatrix B' := fun _ _ ↦ rfl
-    have hmul : ∀ {B B' : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)}, (opMatrix B).submatrix π π = opMatrix B →
-        (opMatrix B').submatrix π π = opMatrix B' →
-          (opMatrix (B * B')).submatrix π π = opMatrix (B * B') := fun {B B'} h h' ↦ by
-      rw [opMatrix_mul, ← Matrix.submatrix_mul_equiv _ _ _ π, h, h']
-    have hu3 : (opMatrix (1 + u)).submatrix π π = opMatrix (1 + u) := by
-      rw [hadd, opMatrix_one, Matrix.submatrix_add, Pi.add_apply, Pi.add_apply, hu']
+        kernelMatrix (B + B') = kernelMatrix B + kernelMatrix B' := fun _ _ ↦ rfl
+    have hmul : ∀ {B B' : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι, ℂ)},
+        (kernelMatrix B).submatrix π π = kernelMatrix B →
+        (kernelMatrix B').submatrix π π = kernelMatrix B' →
+          (kernelMatrix (B * B')).submatrix π π = kernelMatrix (B * B') := fun {B B'} h h' ↦ by
+      rw [kernelMatrix_mul, ← Matrix.submatrix_mul_equiv _ _ _ π, h, h']
+    have hu3 : (kernelMatrix (1 + u)).submatrix π π = kernelMatrix (1 + u) := by
+      rw [hadd, kernelMatrix_one, Matrix.submatrix_add, Pi.add_apply, Pi.add_apply, hu']
       simp
     have h1 := hmul hu' hu'
     have h2 := hmul hginv (hmul hu3 hu3)
-    change (opMatrix ((-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u))))).submatrix π π = _
+    change (kernelMatrix ((-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u))))).submatrix π π = _
     ext i j
-    change -(1 / 2) * ((opMatrix (u * u)).submatrix π π i j +
-      (opMatrix (g * ((1 + u) * (1 + u)))).submatrix π π i j) = _
+    change -(1 / 2) * ((kernelMatrix (u * u)).submatrix π π i j +
+      (kernelMatrix (g * ((1 + u) * (1 + u)))).submatrix π π i j) = _
     rw [h1, h2]
     rfl
 
@@ -290,44 +291,44 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
   have hTT : star T * T = 1 := by
     calc _ = v * (star a * a) * v := by rw [hT, star_mul, hvs]; simp only [mul_assoc]
       _ = 1 := by rw [hag, hvg, mul_assoc]; exact hu1
-  have hTM : (opMatrix T).conjTranspose * opMatrix T = 1 := by
-    rw [← opMatrix_star, ← opMatrix_mul, hTT, opMatrix_one]
+  have hTM : (kernelMatrix T).conjTranspose * kernelMatrix T = 1 := by
+    rw [← kernelMatrix_star, ← kernelMatrix_mul, hTT, kernelMatrix_one]
   -- the vectors in terms of the `f_i`
-  have hΦf : ∀ j, ∑ i, opMatrix T i j • Φ i = ∑ k, opMatrix v k j • f k := fun j ↦ by
-    simp only [hT, opMatrix_mul, ha, opMatrix_matOp, Matrix.mul_apply, hf, Finset.smul_sum,
+  have hΦf : ∀ j, ∑ i, kernelMatrix T i j • Φ i = ∑ k, kernelMatrix v k j • f k := fun j ↦ by
+    simp only [hT, kernelMatrix_mul, ha, kernelMatrix_matOp, Matrix.mul_apply, hf, Finset.smul_sum,
       Finset.sum_smul, smul_smul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun i _ ↦ by rw [mul_comm]
-  refine ⟨opMatrix T, Matrix.mem_unitaryGroup_iff'.2 hTM, fun S π z hS hz hSf j ↦ ?_,
+  refine ⟨kernelMatrix T, Matrix.mem_unitaryGroup_iff'.2 hTM, fun S π z hS hz hSf j ↦ ?_,
     fun t ε K hK ht i j ↦ ?_⟩
   · -- the Gram matrix is invariant
-    have hgram : ∀ i j, opMatrix (1 + g) i j = ⟪f i, f j⟫_ℂ := fun i j ↦ by
-      rw [← hag, opMatrix_mul, opMatrix_star, ha, opMatrix_matOp, Matrix.mul_apply, hf, hf,
-        sum_inner]
+    have hgram : ∀ i j, kernelMatrix (1 + g) i j = ⟪f i, f j⟫_ℂ := fun i j ↦ by
+      rw [← hag, kernelMatrix_mul, kernelMatrix_star, ha, kernelMatrix_matOp, Matrix.mul_apply,
+        hf, hf, sum_inner]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [inner_smul_left, hΦ.inner_right_fintype]
       rfl
-    have hginv : (opMatrix g).submatrix π π = opMatrix g := by
-      have h1 : ∀ i j, opMatrix (1 + g) (π i) (π j) = opMatrix (1 + g) i j := fun i j ↦ by
+    have hginv : (kernelMatrix g).submatrix π π = kernelMatrix g := by
+      have h1 : ∀ i j, kernelMatrix (1 + g) (π i) (π j) = kernelMatrix (1 + g) i j := fun i j ↦ by
         rw [hgram, hgram, ← hS (f i), hSf, hSf, inner_smul_left, inner_smul_right, ← mul_assoc,
           Complex.conj_mul', hz]
         simp
       ext i j
       have h2 := h1 i j
-      have h3 : ∀ i j, opMatrix (1 + g) i j = (1 : Matrix ι ι ℂ) i j + opMatrix g i j :=
-        fun i j ↦ by rw [← opMatrix_one]; rfl
+      have h3 : ∀ i j, kernelMatrix (1 + g) i j = (1 : Matrix ι ι ℂ) i j + kernelMatrix g i j :=
+        fun i j ↦ by rw [← kernelMatrix_one]; rfl
       rw [h3, h3, Matrix.one_apply, Matrix.one_apply] at h2
       simp only [π.injective.eq_iff] at h2
       exact add_left_cancel h2
-    have huinv := submatrix_opMatrix_eq_of_rootMap hginv huM
-    have hvinv : ∀ i j, opMatrix v (π i) (π j) = opMatrix v i j := fun i j ↦ by
-      have h3 : ∀ i j, opMatrix v i j = (1 : Matrix ι ι ℂ) i j + opMatrix u i j :=
-        fun i j ↦ by rw [← opMatrix_one]; rfl
+    have huinv := submatrix_kernelMatrix_eq_of_rootMap hginv huM
+    have hvinv : ∀ i j, kernelMatrix v (π i) (π j) = kernelMatrix v i j := fun i j ↦ by
+      have h3 : ∀ i j, kernelMatrix v i j = (1 : Matrix ι ι ℂ) i j + kernelMatrix u i j :=
+        fun i j ↦ by rw [← kernelMatrix_one]; rfl
       rw [h3, h3, Matrix.one_apply, Matrix.one_apply]
       simp only [π.injective.eq_iff]
       exact congrArg _ (congrFun (congrFun huinv i) j)
     rw [hΦf, hΦf, map_sum, Finset.smul_sum,
-      ← Equiv.sum_comp π fun k ↦ z • opMatrix v k (π j) • f k]
+      ← Equiv.sum_comp π fun k ↦ z • kernelMatrix v k (π j) • f k]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [map_smul, hSf, hvinv, smul_comm]
   · -- the decay
@@ -341,16 +342,17 @@ theorem exists_covariant_frame [DecidableEq ι] {H : Type*} [NormedAddCommGroup 
       linarith
     set τ := matOp t with hτ
     set D := star T * (τ - ε • 1) * T with hD
-    have h2 : ((opMatrix T).conjTranspose * t * opMatrix T) i j - (if i = j then ε else 0) =
+    have h2 : ((kernelMatrix T).conjTranspose * t * kernelMatrix T) i j - (if i = j then ε else 0) =
         D (ketL2 j) i := by
       have h3 : D = star T * τ * T - ε • 1 := by
         rw [hD, mul_sub, sub_mul, mul_smul_comm, mul_one, smul_mul_assoc, hTT]
-      have h4 : opMatrix (star T * τ * T) = (opMatrix T).conjTranspose * t * opMatrix T := by
-        rw [opMatrix_mul, opMatrix_mul, opMatrix_star, hτ, opMatrix_matOp]
+      have h4 : kernelMatrix (star T * τ * T) =
+          (kernelMatrix T).conjTranspose * t * kernelMatrix T := by
+        rw [kernelMatrix_mul, kernelMatrix_mul, kernelMatrix_star, hτ, kernelMatrix_matOp]
       rw [← h4, h3]
       change _ = (star T * τ * T) (ketL2 j) i - ε * ketL2 j i
       rw [ketL2_apply]
-      split_ifs <;> simp [opMatrix]
+      split_ifs <;> simp [kernelMatrix]
     have hTF : ∀ {F : ι → ℝ} {m : ℝ} (hF : ∀ j, |F j| ≤ m),
         (∀ j k, F j - F k ≤ κ / 2 * ρ j k) → ‖expConj F m hF T‖ ≤ 41 / 40 * (5 / 4) :=
       fun {F m} hF hFρ ↦ by

@@ -757,9 +757,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
         rw [← hω]
         exact (hZb (fun x ↦ -N A x) M (abs_neg_le (hN A)) (hNK' A)
           (by simp only [neg_neg]; exact hNK A)).1)
-      (by
-        rw [div_le_iff₀ hJ]
-        nlinarith) hΩ hE hΩe
+      (by rw [div_le_iff₀ hJ]; nlinarith) hΩ hE hΩe
     refine ⟨ζ, hζ, hζ', fun X₀ hX₀ hX₀𝒮 A hA hAs hAm α hα hAα A' φ hQφ hφ ↦
       (hcr X₀ hX₀ hX₀𝒮 A hA hAs α hα hAα A' φ hQφ hφ).trans
         (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))⟩
