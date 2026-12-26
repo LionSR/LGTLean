@@ -128,6 +128,14 @@ theorem isSelfAdjoint_chargeOp (Γ : Finset 𝔼) : IsSelfAdjoint (chargeOp hw �
   isSelfAdjoint_mulOp _ _ _
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
+theorem norm_chargeOp_le (hc₀ : 0 ≤ c₀) (Γ : Finset 𝔼) : ‖chargeOp hw Γ‖ ≤ Γ.card * c₀ := by
+  have h0 : 0 ≤ (Γ.card : ℝ) * c₀ := by positivity
+  have h1 : ‖chargeOp hw Γ‖ ≤ |(Γ.card : ℝ) * c₀| := by
+    unfold chargeOp mulOp
+    exact LinearMap.mkContinuous_norm_le _ (abs_nonneg _) _
+  rwa [abs_of_nonneg h0] at h1
+
+omit [Fintype 𝔼] [DecidableEq 𝔼] in
 theorem chargeOp_phase (Γ : Finset 𝔼) (d : (𝔼 → κ) → ℝ) (t : ℝ) (ψ : ConfigL2 𝔼 κ) :
     chargeOp hw Γ (diagonalFlow d t ψ) = diagonalFlow d t (chargeOp hw Γ ψ) :=
   lp.ext (funext fun x ↦ by

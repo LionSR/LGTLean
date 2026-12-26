@@ -2155,6 +2155,7 @@ import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.RingFilling
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
