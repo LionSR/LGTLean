@@ -1206,8 +1206,10 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
+import LGTLean.Net.LocalIntertwiner
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalOperatorEntropy
 import LGTLean.Net.LocalPerturbation
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
@@ -2067,6 +2069,7 @@ import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
+import LGTLean.States.OrderParameterAreaLaw
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CellInformation
 import LGTLean.States.PEPS.ClusterNetwork

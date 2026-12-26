@@ -64,6 +64,14 @@ theorem integrable_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 
   · rw [norm_smul, Complex.norm_real]
     exact mul_le_of_le_one_right (norm_nonneg _) (norm_relativePropagator_le hH hH' t)
 
+theorem norm_filteredIntertwiner_le {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+    {H H' : Matrix n n ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian) :
+    ‖filteredIntertwiner p s H H'‖ ≤ filterL1 p s := by
+  refine norm_integral_le_of_norm_le (integrable_spectralKernel hp hs).abs
+    (Filter.Eventually.of_forall fun t ↦ ?_)
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_of_le_one_right (abs_nonneg _) (norm_relativePropagator_le hH hH' t)
+
 /-- **The filtered intertwiner between eigenvectors**: `⟨x, K y⟩ = g(E - E') ⟨x, y⟩` for
 `H x = E x` and `H' y = E' y`. -/
 theorem inner_filteredIntertwiner {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
