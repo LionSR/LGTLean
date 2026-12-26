@@ -408,6 +408,7 @@ import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -2175,6 +2176,7 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumPenaltyGap
