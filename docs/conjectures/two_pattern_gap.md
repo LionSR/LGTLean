@@ -176,6 +176,20 @@ in place of the definition of 3.1, `P_X` on the whole Hilbert space is exactly t
 the even operators of the whole Hilbert space are the net. The smallest positive value of `H₀` is `2DJ/N` on all states and `2DJ` on the
 gauge-invariant ones (for `J` small against `E₁`), and since every step commutes with the gauge transformations, the bound of the gap holds on both with its own value.
 
+**The flux steps of 3.3 need their own scale (a correction, paper only).** The generator `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` has the norm `C x`, but it leads
+from a state whose energy inside the support can be as small as `J/N = x² E₁` to one of energy `≥ E₁`. In the norm of section 1, relative to `max(E(λ), J/N)`,
+the sum of the final energies is of size `x E₁ / (x² E₁) = 1/x`: the bound for the products in 2.4 does not apply to `S_e` with a small constant. So the
+steps are done with the electric part of the `h_e` only and with `E₁` in place of `J/N`:
+
+- In this norm `S_e`, `T_e` and (for `b ≤ K t`) the plaquettes are all of size `C x`, and 2.4 applies.
+- The projection `P^E_X` onto no flux on the links of `X` has a degenerate range. Creators `(1 - P^E_X) V P^E_X` are divided by the flux energy; each step
+  multiplies their size by `C x`, with a fixed loss of `κ`.
+- *Low to low.* The second order comes from the first step and from one link at a time: in `P^E_X S_e T_e' P^E_X` with `e ≠ e'` the flux at `e'`
+  is not removed, so this vanishes. The rest is of size `C x³ E₁`.
+- *Return to the norm of section 1.* The final energies are then resolved by the values of the `w_e` as well. There are at most `K^{|X|}` of them, which
+  costs a part of `κ`. Elements from a state with flux inside `X` keep their size, since the initial energy is `≥ E₁`; elements from low states are divided by `x² E₁`, which gives
+  `C x` for low to low and `C x^{m-1}` for low to high after `m` steps. So `m = 2` would do for low to high; four is safe.
+
 ## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
 
 Successive local block-diagonalization with bounds uniform in the volume: Fröhlich and Pizzo, arXiv:1812.02457 (chains, bounded interactions);
