@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.MesonStrings
 import LGTLean.Models.YangMills.PhysicalProjection
+import LGTLean.Models.YangMills.VacuumState
 
 /-!
 # The energy of a broken string: two heavy-light mesons
@@ -48,6 +49,31 @@ namespace YangMills
 open RepFunctions GaugeSystem StaticColour FermionFock
 
 /-! ### The projection onto the lowest state of a vertex -/
+
+/-- The product of three commuting orthogonal projections. -/
+theorem projection_mul_mul {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
+    {R A B : Module.End ℂ M} (hR : IsAdjoint b R R) (hA : IsAdjoint b A A) (hB : IsAdjoint b B B)
+    (hR2 : R * R = R) (hA2 : A * A = A) (hB2 : B * B = B) (hRA : Commute R A) (hRB : Commute R B)
+    (hAB : Commute A B) : IsAdjoint b (R * (A * B)) (R * (A * B)) ∧
+      R * (A * B) * (R * (A * B)) = R * (A * B) ∧
+      ∀ Ψ, Ψ ∈ LinearMap.range (R * (A * B)) ↔ R Ψ = Ψ ∧ A Ψ = Ψ ∧ B Ψ = Ψ := by
+  have h1 : IsAdjoint b (A * B) (A * B) := by
+    have h1 := hA.mul hB
+    rwa [hAB.symm.eq] at h1
+  have h2 : Commute R (A * B) := hRA.mul_right hRB
+  have h3 : A * B * (A * B) = A * B := by
+    rw [mul_assoc, ← mul_assoc B, hAB.symm.eq, mul_assoc A B B, hB2, ← mul_assoc, hA2]
+  refine ⟨?_, ?_, fun Ψ ↦ ⟨?_, fun ⟨h4, h5, h6⟩ ↦ ⟨Ψ, ?_⟩⟩⟩
+  · have h4 := hR.mul h1
+    rwa [← h2.eq] at h4
+  · rw [mul_assoc, ← mul_assoc (A * B), ← h2.eq, mul_assoc R (A * B), h3, ← mul_assoc, hR2]
+  · rintro ⟨Φ, rfl⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [← mul_apply_eq_comp, ← mul_assoc, hR2]
+    · rw [← mul_apply_eq_comp, ← mul_assoc, ← hRA.eq, mul_assoc, ← mul_assoc A, hA2]
+    · rw [← mul_apply_eq_comp, ← mul_assoc, ← hRB.eq, mul_assoc, ← mul_assoc B, hAB.symm.eq,
+        mul_assoc A, hB2]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, h6, h5, h4]
 
 section Projection
 
@@ -139,12 +165,38 @@ theorem commute_vertexProj_fermionicTerm {x : V}
   · have h3 : ε e = 0 → star (ε e) = 0 := fun h ↦ by rw [h, star_zero]
     exact hhop _ _ fun h ↦ ⟨fun h1 ↦ h (h3 (hε e (.inr h1))), fun h1 ↦ h (h3 (hε e (.inl h1)))⟩
 
+theorem commute_vertexProj_electric_add_mass {x : V}
+    (hε : ∀ e, Λ.src e = x ∨ Λ.dst e = x → ε e = 0) :
+    Commute (vertexProj D Λ m x)
+      (∑ e, (system Λ fun v ↦ massiveMatter D (m v)).linkEmb e
+          ((massiveCouplings Λ hT a β plaq m ε).electric e) +
+        ∑ v, (system Λ fun v ↦ massiveMatter D (m v)).matterEmb v
+          ((massiveCouplings Λ hT a β plaq m ε).mass v)) :=
+  (Commute.sum_right _ _ _ fun e _ ↦ commute_vertexProj_fermionicTerm hε (.inl e)).add_right
+    (Commute.sum_right _ _ _ fun v _ ↦ commute_vertexProj_fermionicTerm hε (.inr (.inl v)))
+
+theorem commute_vertexProj_couplings {x : V}
+    (hε : ∀ e, Λ.src e = x ∨ Λ.dst e = x → ε e = 0) :
+    Commute (vertexProj D Λ m x) (∑ i, (massiveCouplings Λ hT a β plaq m ε).fermionicTerm
+      (fun _ ↦ parity) (.inr (.inr i))) :=
+  Commute.sum_right _ _ _ fun i _ ↦ commute_vertexProj_fermionicTerm hε (.inr (.inr i))
+
 /-- The projection is gauge invariant. -/
 theorem commute_gauge_vertexProj (x : V) (g : V → G) :
     Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val (vertexProj D Λ m x) :=
   commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ)
     ((system Λ fun v ↦ massiveMatter D (m v)).conj_gauge_matterEmb_of_mem_invariants g x
       (extremeProj_mem_invariants _ D (m x)))
+
+theorem vertexProj_mem_physical (x : V)
+    {Ψ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+    (hΨ : Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical) :
+    vertexProj D Λ m x Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical := by
+  rw [GaugeSystem.mem_physical_iff] at hΨ ⊢
+  intro g
+  have h1 := LinearMap.congr_fun (commute_gauge_vertexProj (D := D) (Λ := Λ) (m := m) x g).eq Ψ
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hΨ] at h1
+  exact h1
 
 variable {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
 
@@ -220,7 +272,7 @@ def hoppingCost (x y : V) : ℝ :=
   2 * Fintype.card n *
     ∑ e with Λ.src e = x ∨ Λ.dst e = x ∨ Λ.src e = y ∨ Λ.dst e = y, ‖ε e‖
 
-variable {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+variable {κ : Type u} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ}
 
 omit [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] in
 /-- Switching off the hopping terms at two vertices changes the energy by at most their cost. -/
@@ -279,6 +331,192 @@ theorem abs_re_basisInner_sub_cut_le {a : E → ℝ}
     · simp
   have h5 := h3.abs_re_basisInner_le Ψ
   rwa [h4, LinearMap.sub_apply, map_sub, Complex.sub_re] at h5
+
+/-- The projection onto the gauge-invariant states in which two vertices are in their lowest
+states. -/
+theorem exists_projection_vertices
+    (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') (m : V → ℝ) (x y : V) :
+    ∃ Q : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
+      IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Q Q ∧ Q * Q = Q ∧
+      (∀ Ψ ∈ LinearMap.range Q, Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ∧
+        vertexProj D Λ m x Ψ = Ψ ∧ vertexProj D Λ m y Ψ = Ψ) ∧
+      (∀ Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical, vertexProj D Λ m x Ψ = Ψ →
+        vertexProj D Λ m y Ψ = Ψ → Q Ψ = Ψ) ∧
+      ∀ B, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) B B →
+        (∀ g, Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val B) →
+        Commute (vertexProj D Λ m x) B → Commute (vertexProj D Λ m y) B → Commute Q B := by
+  obtain ⟨R, hR, hR2, hRr, hRx, hRc⟩ := exists_projection_physical (Λ := Λ) (fun _ ↦ basis n) μ
+    (fun v ↦ massiveMatter D (m v)) hD hU hb
+  have hP : ∀ z, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+      (vertexProj D Λ m z) (vertexProj D Λ m z) :=
+    isAdjoint_vertexProj (D := D) (Λ := Λ) (m := m) (b := b)
+  have hRP : ∀ z, Commute R (vertexProj D Λ m z) := fun z ↦
+    hRc _ (hP z) fun _ ↦ vertexProj_mem_physical z
+  obtain ⟨h1, h2, h3⟩ := projection_mul_mul hR (hP x) (hP y)
+    hR2 (vertexProj_mul_self x) (vertexProj_mul_self y) (hRP x) (hRP y) (commute_vertexProj x y)
+  have h4 : ∀ Ψ, R Ψ = Ψ → Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical := fun Ψ h ↦
+    (SetLike.ext_iff.1 hRr Ψ).1 ⟨Ψ, h⟩
+  have h5 : ∀ B, IsAdjoint (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) B B →
+      (∀ g, Commute ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val B) → Commute R B :=
+    fun B hB hBg ↦ hRc B hB fun Ψ hΨ ↦ mem_physical_of_commute_gauge hBg hΨ
+  exact ⟨R * (vertexProj D Λ m x * vertexProj D Λ m y), h1, h2,
+    fun Ψ hΨ ↦ ⟨h4 Ψ ((h3 Ψ).1 hΨ).1, ((h3 Ψ).1 hΨ).2⟩,
+    fun Ψ hΨ hx hy ↦ LinearMap.IsIdempotentElem.mem_range_iff h2 |>.1
+      ((h3 Ψ).2 ⟨hRx Ψ hΨ, hx, hy⟩),
+    fun B hB hBg hBx hBy ↦ (h5 B hB hBg).mul_left (hBx.mul_left hBy)⟩
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] in
+/-- The electric energies and the masses are symmetric. -/
+theorem isAdjoint_electric_add_mass {P H : Type*} {MM : V → Type*} [∀ v, AddCommGroup (MM v)]
+    [∀ v, Module ℂ (MM v)] {matter : ∀ v, Matter D (Module.End ℂ (MM v))} {κM : V → Type u}
+    {bM : ∀ v, Module.Basis (κM v) ℂ (MM v)} {K : (system Λ matter).KogutSusskind P H}
+    {τ : ∀ v, Module.End ℂ (MM v)} {oM : ∀ v, κM v} {oL : E → κ} {t : ∀ v, κM v → ℂ}
+    {w : ∀ v, κM v → ℝ} {a : E → κ → ℝ} {Δ : ℝ}
+    (hg : KogutSusskind.IsGappedSites (link := fun _ : E ↦ gaugeLink D) K bM (fun _ ↦ b) τ oM oL
+      t w a Δ) :
+    IsAdjoint (productBasis bM fun _ : E ↦ b)
+      (∑ e, (system Λ matter).linkEmb e (K.electric e) +
+        ∑ v, (system Λ matter).matterEmb v (K.mass v))
+      (∑ e, (system Λ matter).linkEmb e (K.electric e) +
+        ∑ v, (system Λ matter).matterEmb v (K.mass v)) :=
+  isAdjoint_of_eigenbasis _ fun p ↦ sum_linkEmb_add_sum_matterEmb_apply Λ
+    (fun _ ↦ gaugeLink D) matter bM (fun _ ↦ b) hg.electric_apply hg.mass_apply p
+
+/-- **Trial states of the cut Hamiltonian**: its lowest energy on the gauge-invariant states in
+which the vertices `x` and `y` are in their lowest states is that on all states. -/
+theorem exists_projection_cut {a : E → ℝ} {c Δ v : ℝ} {k d : ℕ} {x y : V}
+    (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hK : IsWeaklyCoupled (massiveCouplings Λ hT a β plaq m (cutHopping Λ ε x y)) T
+      (fun _ ↦ basis n) (fun _ ↦ parity) (fun x ↦ massiveVacuum n (m x)) (fun _ s ↦ (-1) ^ s.card)
+      (fun x s ↦ m x * s.card) a c Δ v k d) :
+    ∃ Q : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)),
+      LinearMap.range Q ≠ ⊥ ∧
+      (∀ Ψ ∈ LinearMap.range Q, Ψ ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ∧
+        vertexProj D Λ m x Ψ = Ψ ∧ vertexProj D Λ m y Ψ = Ψ) ∧
+      minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+          (massiveHamiltonian hT β plaq (cutHopping Λ ε x y) a m) (LinearMap.range Q) 0 =
+        minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+          (massiveHamiltonian hT β plaq (cutHopping Λ ε x y) a m) ⊤ 0 := by
+  have hεx : ∀ e, Λ.src e = x ∨ Λ.dst e = x → cutHopping Λ ε x y e = 0 := fun e he ↦
+    ite_eq_left (by tauto)
+  have hεy : ∀ e, Λ.src e = y ∨ Λ.dst e = y → cutHopping Λ ε x y e = 0 := fun e he ↦
+    ite_eq_left (by tauto)
+  have hS := isUnitary_of_isFermionSite (Λ := Λ) μ hb.haarInner_eq
+    fun v ↦ (hK.site v).toIsFermionSite
+  have hg := isGappedSites_of_isGappedSite (o := o) hb.casimir_eq hb.ev_vacuum hb.le_ev
+    hK.isWeak.gap_pos.le hK.link_gap.pos hK.electric_eq hK.le_link hK.site
+  have hH := hS.isAdjoint_sum_couplings hK.isHermitian
+  have hτ : ∀ v, parity ∈ (massiveMatter D (m v)).invariants := fun v ↦
+    (isJWString_massiveMatter m v).mem_invariants
+  obtain ⟨Q, hQ, hQ2, hQr, hQx, hQc⟩ := exists_projection_vertices (Λ := Λ) hb.haarInner_eq m x y
+  have hvac := hQx _ (productBasis_vacuum_mem_physical (Λ := Λ) (b := b) hb.vacuum hK.site)
+    (vertexProj_vacuum x fun _ ↦ o) (vertexProj_vacuum y fun _ ↦ o)
+  have hbot : LinearMap.range Q ≠ ⊥ := fun h0 ↦
+    (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b).ne_zero
+      (fun v ↦ massiveVacuum n (m v), fun _ ↦ o) ((Submodule.mem_bot ℂ).1 (h0 ▸ ⟨_, hvac⟩))
+  have hadj := isAdjoint_electric_add_mass hg
+  have h1 := hQc _ hadj (fun g ↦ commute_gauge_electric_add_mass _ hτ g)
+    (commute_vertexProj_electric_add_mass hεx) (commute_vertexProj_electric_add_mass hεy)
+  have h2 := hQc _ hH (fun g ↦ commute_gauge_couplings _ hτ g)
+    (commute_vertexProj_couplings hεx) (commute_vertexProj_couplings hεy)
+  exact ⟨Q, hbot, hQr, hK.isWeak.minMaxValueOn_range_eq hS hg hH hQ hQ2 h1 h2 hvac⟩
+
+/-- **The energy of a broken string**: see the module docstring. -/
+theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    {a₀ C c Δ v : ℝ} (hc : HasLinkGap T c) (hΔ : 0 < Δ)
+    (ha : Δ ≤ a₀ * c) (hm : ∀ x, Δ ≤ |m x|) (hv : 0 ≤ v)
+    (hβ : ∀ p, Fintype.card n * ‖β p‖ ≤ v) (hε : ∀ e, Fintype.card n * ‖ε e‖ ≤ v) {q z : ℕ}
+    (hlen : ∀ p, (plaq p).2.length ≤ 4) (hq : ∀ e, #{p | e ∈ (plaq p).2.links} ≤ q)
+    (hz : ∀ x, #{e | x = Λ.src e ∨ x = Λ.dst e} ≤ z) (hqz : q + 1 ≤ z)
+    (hweak : 80 * Real.exp 1 * z * v ≤ Δ)
+    (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1) (htr : ∀ i, (T i).val.trace = 0)
+    {x y x' y' : V} (hxy : x ≠ y) (hx' : m x' < 0) (hy' : 0 < m y')
+    (p₁ : Λ.Path x x') (hp₁ : p₁.links.card = p₁.length)
+    (p₂ : Λ.Path y' y) (hp₂ : p₂.links.card = p₂.length) :
+    pairEnergy (fun _ ↦ basis n) μ (massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
+        (fun _ ↦ parity) x y ≤
+      minMaxValue (fun _ ↦ basis n) μ (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m)
+          (system Λ fun v ↦ massiveMatter D (m v)).physical 0 +
+        (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + 2 * hoppingCost n Λ ε x' y') := by
+  have hK := isWeaklyCoupled_massive (hT := hT) (a := fun _ : E ↦ a₀) hc hΔ (fun _ ↦ ha) hm hv hβ hε
+    hlen hq hz hqz hweak
+  have hcut : ∀ e, Fintype.card n * ‖cutHopping Λ ε x' y' e‖ ≤ v := fun e ↦ by
+    rw [cutHopping]
+    split_ifs
+    · rwa [norm_zero, mul_zero]
+    · exact hε e
+  have hK₀ := isWeaklyCoupled_massive (hT := hT) (a := fun _ : E ↦ a₀) hc hΔ (fun _ ↦ ha) hm hv hβ
+    hcut hlen hq hz hqz hweak
+  have ha₀ : 0 ≤ a₀ := (pos_of_mul_pos_left (hΔ.trans_le ha) hc.pos.le).le
+  obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ hD hU hc hT
+  have hb : IsLinkBasis μ hD hU T b ev o c :=
+    ⟨h1, h2, h4, h3, h5, finite_setOf_casimir_le hD hU hT h2⟩
+  have hev0 : ∀ k, 0 ≤ ev k := fun k ↦ by
+    by_cases hk : k = o
+    · rw [hk, h3]
+    · exact hc.pos.le.trans (h5 k hk)
+  obtain ⟨Q, hQ0, hQ, hQE⟩ := exists_projection_cut hb hK₀
+  set H := massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m with hH
+  set H₀ := massiveHamiltonian hT β plaq (cutHopping Λ ε x' y') (fun _ ↦ a₀) m with hH₀
+  set cost := hoppingCost n Λ ε x' y' with hcost
+  have hdiff := fun Ψ ↦ abs_le.1 (abs_re_basisInner_sub_cut_le (hT := hT) (β := β) (plaq := plaq)
+    (m := m) (ε := ε) (a := fun _ ↦ a₀) h1 x' y' Ψ)
+  -- the cut Hamiltonian has a lowest energy of at most the original one plus the cost
+  have hlow : minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) H₀ ⊤ 0 ≤
+      minMaxValue (fun _ ↦ basis n) μ H (system Λ fun v ↦ massiveMatter D (m v)).physical 0 +
+        cost := by
+    have h6 := hK.minMaxValue_gap μ hD hU hT
+    rw [h6.1, minMaxValue, rayleighBounds_eq _ μ hD hU h1, ← sub_le_iff_le_add]
+    have h7 : (minMaxBoundsOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) H ⊤ 0
+        ).Nonempty := by
+      have h8 := h6.2.1.mono (rayleighBounds_mono le_top)
+      rwa [rayleighBounds_eq _ μ hD hU h1] at h8
+    refine le_csInf h7 fun e he ↦ le_of_mem_minMaxBoundsOn (fun Ψ _ ↦ ?_) he
+    obtain ⟨c₀, hc₀⟩ := exists_mul_le_fermionicHamiltonian (Λ := Λ)
+      (K := massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m (cutHopping Λ ε x' y')) μ h1 h2 hev0
+      (fun _ ↦ rfl) (fun _ ↦ ha₀) fun v ↦ isFermionSite_massiveMatter D (m v)
+    have h8 := minMaxValueOn_zero_mul_le (fun Ψ _ ↦ hc₀ Ψ) (Submodule.mem_top (x := Ψ))
+    have h9 := (hdiff Ψ).1
+    rw [sub_mul]
+    linarith
+  -- the trial states
+  have hN : (0 : ℝ) < Fintype.card n ^ 2 := by
+    have : 0 < Fintype.card n := Fintype.card_pos
+    positivity
+  have key : pairEnergy (fun _ ↦ basis n) μ (massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
+      (fun _ ↦ parity) x y - (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + cost) ≤
+      minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) H₀ (LinearMap.range Q)
+        0 := by
+    obtain ⟨Ψ₀, hΨ₀, hΨ₀0⟩ := (Submodule.ne_bot_iff _).1 hQ0
+    refine le_csInf (minMaxBoundsOn_nonempty ((Submodule.span_singleton_le_iff_mem _ _).2 hΨ₀)
+      (finrank_span_singleton hΨ₀0)) fun e he ↦ le_of_mem_minMaxBoundsOn (fun Ψ hΨ ↦ ?_) he
+    obtain ⟨hΨp, hΨx, hΨy⟩ := hQ Ψ hΨ
+    have h6 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x' i Ψ
+        = 0 := fun i ↦ by
+      rw [← hΨx, ← mul_apply_eq_comp, jwCreation_mul_vertexProj hx', LinearMap.zero_apply]
+    have h7 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) y' i Ψ
+        = 0 := fun i ↦ by
+      rw [← hΨy, ← mul_apply_eq_comp, jwAnnihilation_mul_vertexProj hy'.not_gt,
+        LinearMap.zero_apply]
+    have h8 := pairEnergy_mul_le μ hD hU hT (K := massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
+      (fun _ ↦ rfl) (fun _ ↦ ha₀) (fun v ↦ isFermionSite_massiveMatter D (m v)) hxy h1
+      (isCovariant_mesons p₁ p₂ hΨp)
+    have h9 := Finset.sum_le_sum fun k (_ : k ∈ (Finset.univ : Finset (n × n))) ↦
+      (hdiff (holeString m p₁ k.1 (fermionString m p₂ k.2 Ψ))).2
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at h9
+    rw [sum_norm_mesons h1 h6 h7] at h8 h9
+    have hεx : ∀ e, Λ.src e = x' ∨ Λ.dst e = x' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
+      ite_eq_left (by tauto)
+    have hεy : ∀ e, Λ.src e = y' ∨ Λ.dst e = y' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
+      ite_eq_left (by tauto)
+    rw [sum_energy_mesons h1 hC htr h6 h7 p₁ p₂ hεx hεy hp₁ hp₂] at h9
+    rw [abs_of_neg hx', abs_of_pos hy']
+    refine le_of_mul_le_mul_left ?_ hN
+    have h10 := h8.trans (sub_le_iff_le_add.1 h9)
+    linarith
+  rw [hQE] at key
+  linarith
 
 end Bound
 
