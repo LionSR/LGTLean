@@ -3979,7 +3979,7 @@ answers a question of arXiv:2607.15813. The coverings that contain one given sin
 (`Net/EulerianFixed.lean`). These files are to be moved to QICLean.
 
 The gap at fractional filling (`Models/YangMills/TwistOperator.lean`, `Models/YangMills/FillingGap.lean`,
-`Examples/FillingGapTorus.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
+`Examples/FillingGapTorus.lean`, `Examples/HalfFillingRing.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
 a periodic direction of length `L` and a number of baryons per step that is not an integer, the gap of a gauge theory with
 `N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
 Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.

@@ -14,6 +14,8 @@ be invariant under a symmetry of the lattice that raises the coordinate by one. 
 
 For a fixed cross section, `S = A L`, this is `4 π² t₀ A/(N L)`. The bound does not contain `a`, `β` and the on-site energies. A ground state with a gap on all gauge-invariant states has a definite `Q` (`LGT.YangMills.MatterSites.exists_mem_numberSubspace`), so the bound holds for it too. In one space dimension at half filling, `2 Q = N L`, it is `4 π² |t|/(N L)`.
 
+**Without a condition on the filling.** On a ring of even length, for massless quarks and a real amplitude `t`, a charge conjugation commutes with `H` and maps `Q` quarks to `N L - Q`. So a ground state with a gap `Δ > 0` on all gauge-invariant states has `2 Q = N L` (`LGT.YangMills.IsLinkBasis.two_mul_eq_of_isGappedGroundStateOn`, on every lattice with two colours), and `Δ ≤ 4 π² |t|/(N L)` for every `N ≥ 2`, `a` and `t` (`LGT.YangMills.exists_gap_le_ring`, `LGTLean/Examples/HalfFillingRing.lean`).
+
 The usual signs of massless staggered fermions, `(-1)^{x_0 + ⋯ + x_{μ-1}}`, do not depend on the last coordinate, so that the translation in the last direction is allowed. A staggered mass is not invariant under one step. For two steps the filling at half filling is an integer and the theorem says nothing, as it must: a staggered mass opens a gap.
 
 **What it does not say.** `Δ` is the distance to the next energy, which may be that of a second vacuum. At strong coupling, `N ≥ 3`, this happens on the ring: there are two vacua with an exponentially small splitting and a gap above them ([massless_quarks_gap.md](massless_quarks_gap.md)). The two theorems agree. The bound here holds at every coupling and excludes a unique vacuum with a gap that is uniform in `L`.
