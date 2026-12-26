@@ -708,6 +708,9 @@ import LGTLean.Models.QuantumLinkSU2.SymmetricFamily
 import LGTLean.Models.QuantumLinkSU2.SymmetricLimit
 import LGTLean.Models.QuantumLinkSU2.SymmetricPower
 import LGTLean.Models.QuantumLinkSU2.SymmetricRepresentation
+import LGTLean.Models.QubitEmbedding.Algebra
+import LGTLean.Models.QubitEmbedding.Minors
+import LGTLean.Models.QubitEmbedding.SkewAdjoint
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
