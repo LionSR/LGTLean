@@ -15,7 +15,7 @@ for eta in range(2, 9):
         q, r = divmod(n, M)
         S = sum(comb(2 * n, n + k * N) for k in range(-(n // N), n // N + 1))
         h = N // 2
-        A = sum((-1) ** k * comb(2 * n, n + k * h) for k in range(-(n // h), n // h + 1))
+        A = sum((-1) ** abs(k) * comb(2 * n, n + k * h) for k in range(-(n // h), n // h + 1))
         assert v(S) == (q - 1 + s(r) if 2 * n >= N else s(n))
         assert v(A) == q + s(r)
         assert v(S) <= n and (n == 1 or S > 2 ** n)
