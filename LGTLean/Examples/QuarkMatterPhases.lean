@@ -115,6 +115,49 @@ theorem le_of_numberSector_ne_bot [μ.IsOpenPosMeasure] (hN : 3 ≤ N)
 def stairPosition (N d : ℕ) (σ M τ μc j : ℝ) : ℝ :=
   μc + 2 * d * (repulsion (Fin N) σ (2 * M) * τ ^ 4) / N * j
 
+/-- **The corners of the lowest energy** as a function of the number of the quarks, with the model
+of the site picture that gives `μ_c = M + κ₁ / N`. -/
+theorem exists_quarkEnergy_corners_model {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hN : 3 ≤ N) {d : ℕ} (hd : 1 ≤ d) :
+    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L] [Fact (1 < L)], 4 * d ∣ L →
+      ∀ (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+        {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+        {t : (Fin d → ZMod L) × Fin d → ℂ},
+      0 < a₀ → 0 < M → 0 < θ → IsStaggeredMass L d M m →
+      (∀ p, ‖β p‖ ≤ θ) → (∀ p p', p.2 = p'.2 → β p = β p') → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
+      θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
+      letI := rankOrder r
+      ∃ u s κ₁, IsTorusModel T b ev o r a₀ M θ τ m β t u s κ₁ ∧
+        |M + κ₁ / N - (M + 2 * d * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+          C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+        ∀ k ≤ 2 * d, ∃ M₁ : ℕ,
+          (M₁ : ℝ) = N * Fintype.card (Fin d → ZMod L) / 2 * (1 + k / (2 * d)) ∧
+          numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L d) m M₁ ≠ ⊥ ∧
+          ∀ N₁ : ℕ, numberSector (specialUnitaryHom (Fin N)) (hypercubicTorus L d) m N₁ ≠ ⊥ →
+            ∀ j : ℝ, j = k - 1 ∨ j = k →
+            quarkEnergy hT μ a₀ m β t M₁ +
+                stairPosition N d (a₀ * fundamentalCasimir (Fin N)) M τ (M + κ₁ / N) j * (N₁ - M₁) -
+              C₀ * θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 *
+                Fintype.card (Fin d → ZMod L) ≤ quarkEnergy hT μ a₀ m β t N₁ := by
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
+  obtain ⟨x₀, C₀, hx₀, hC₀, H⟩ := hq.exists_corners hN hd
+  refine ⟨x₀, C₀, hx₀, hC₀, ?_⟩
+  intro L _ _ hL r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
+  let _ := rankOrder r
+  obtain ⟨u, s, κ₁, hmod, hμc, H⟩ := H hL r ha₀ hM hθ hm hβ hβt ht hτ hle
+  refine ⟨u, s, κ₁, hmod, hμc, fun k hk ↦ ?_⟩
+  obtain ⟨M₁, hM₁, e₀, he₀, H⟩ := H k hk
+  have h1 := quarkEnergy_eq_sInf hT μ (a₀ := a₀) (m := m) (β := β) (t := t) hq r
+  refine ⟨M₁, hM₁, (h1 M₁).2.2 ⟨e₀, he₀⟩, fun N₁ hN₁ j hj ↦ ?_⟩
+  have h2 : quarkEnergy hT μ a₀ m β t M₁ ≤ e₀ := by
+    rw [(h1 M₁).1]
+    refine csInf_le ⟨_, fun e he ↦ H M₁ e he _ (.inr rfl)⟩ he₀
+  rw [(h1 N₁).1]
+  refine le_csInf ((h1 N₁).2.1 hN₁) fun e he ↦ le_trans ?_ (H N₁ e he j hj)
+  rw [stairPosition]
+  linarith
+
 /-- **The corners of the lowest energy** as a function of the number of the quarks. -/
 theorem exists_quarkEnergy_corners [μ.IsOpenPosMeasure] (hN : 3 ≤ N) {d : ℕ} (hd : 1 ≤ d) :
     ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L] [Fact (1 < L)]
@@ -138,23 +181,12 @@ theorem exists_quarkEnergy_corners [μ.IsOpenPosMeasure] (hN : 3 ≤ N) {d : ℕ
                 Fintype.card (Fin d → ZMod L) ≤ quarkEnergy hT μ a₀ m β t N₁ := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨κ, b, ev, o, hq⟩ := exists_quarkModel_specialUnitary hN μ hT
-  obtain ⟨x₀, C₀, hx₀, hC₀, H⟩ := hq.exists_corners hN hd
+  obtain ⟨x₀, C₀, hx₀, hC₀, H⟩ := exists_quarkEnergy_corners_model hT μ hq hN hd
   refine ⟨x₀, C₀, hx₀, hC₀, ?_⟩
   intro L _ _ i hL a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
   obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin d → ZMod L) _ Fintype.decidablePiFintype i
-  let _ := rankOrder r
-  obtain ⟨μc, hμc, H⟩ := H hL r ha₀ hM hθ hm hβ hβt ht hτ hle
-  refine ⟨μc, hμc, fun k hk ↦ ?_⟩
-  obtain ⟨M₁, hM₁, e₀, he₀, H⟩ := H k hk
-  have h1 := quarkEnergy_eq_sInf hT μ (a₀ := a₀) (m := m) (β := β) (t := t) hq r
-  refine ⟨M₁, hM₁, (h1 M₁).2.2 ⟨e₀, he₀⟩, fun N₁ hN₁ j hj ↦ ?_⟩
-  have h2 : quarkEnergy hT μ a₀ m β t M₁ ≤ e₀ := by
-    rw [(h1 M₁).1]
-    refine csInf_le ⟨_, fun e he ↦ H M₁ e he _ (.inr rfl)⟩ he₀
-  rw [(h1 N₁).1]
-  refine le_csInf ((h1 N₁).2.1 hN₁) fun e he ↦ le_trans ?_ (H N₁ e he j hj)
-  rw [stairPosition]
-  linarith
+  obtain ⟨u, s, κ₁, -, h1, h2⟩ := H hL r ha₀ hM hθ hm hβ hβt ht hτ hle
+  exact ⟨M + κ₁ / N, h1, h2⟩
 
 /-- **The vacuum, the onset and the staircase of quark matter in `SU(N)`, `N ≥ 3`, at strong
 coupling**, see the module docstring: the unique gapped ground states at half filling for
