@@ -1484,6 +1484,7 @@ import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.IsingCorrelations
+import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
