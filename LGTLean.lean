@@ -118,6 +118,7 @@ import LGTLean.Examples.StaggeredOnsager.Flavor
 import LGTLean.Examples.StaggeredOnsager.Generators
 import LGTLean.Examples.StaggeredOnsager.Majorana
 import LGTLean.Examples.StaggeredOnsager.SingleShift
+import LGTLean.Examples.StaggeredOnsager.SourceCharges
 import LGTLean.Examples.StaggeredOnsager.Taste
 import LGTLean.Examples.StaggeredOnsager.TasteAlgebra
 import LGTLean.Examples.StaggeredOnsager.ZeroModes
