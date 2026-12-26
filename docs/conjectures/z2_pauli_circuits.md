@@ -74,3 +74,5 @@ Theorem `generators` of arXiv:2603.08373v1 (`physics.tex`, line 1234) determines
 
 The theorem requires that the graph is connected and contains one of 32 graphs with six vertices, and that the exponent is at least three; short chains fall under its other cases. These conditions were not checked here, since the Lean proof does not use
 the theorem. The dimensions were also computed exactly for `N ≤ 6` (GI) and `N ≤ 4` (ZZ) by `numerics/z2_pauli_circuits.py`.
+
+The consequences for the variance of the cost function are in [`z2_circuit_variance.md`](z2_circuit_variance.md).
