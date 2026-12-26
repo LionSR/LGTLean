@@ -288,7 +288,10 @@ the weight 1, and section 8 goes through: `|F| u^W ≤ C ρ^X Z_X(u)`, with the 
    `N_X(W) u^W ≥ e^{β n} V^{-2L}`.
 4. `Z_L(u) ≤ (2L + 1) e^β`, and `Z_X(u) ≤ C_L (K Z_L(u))^n` with `K` independent of `L`, since the masks at the cuts can be closed. Together the loss is `(K (2L + 1))^n`. For `L` large this is less than `σ^{-X}`.
 
-With `σ = √ρ` the theorem follows. An earlier version of step 2 used independent blocks and Chebyshev's inequality; it is not needed.
+With `σ = √ρ` the theorem follows. The order of the constants is `η`, then `V`, then `C` and `ρ` of step 1, then `σ`, `L` and the least length `X₀`. So `ρ` depends on `η`.
+
+An earlier version of step 2 (commit 785cdcdd) used independent blocks and Chebyshev's inequality. The independent check found it correct, up to the rest of the length in the upper bound and the order of the constants, and proposed
+the same deterministic argument as above on its own.
 
 **Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `u` the part `N_X(W) u^W / Z_X(u)` decreases only like `1/√X`.
 
@@ -311,6 +314,10 @@ With `σ = √ρ` the theorem follows. An earlier version of step 2 used indepen
 The independent check found for the part of the largest class with the same word among samples with `W = 0`, circumference 4:
 0.83, 0.63, 0.40, 0.25, 0.135, 0.066, 0.025 for lengths from 10 to 180, close to `e^{-0.02 X}`; a decay like `e^{-c √X}` did not fit. The
 proved rate is far smaller: the bound of section 5 is below 1 only for `X` of order `10^{28}`.
+
+For the size of the figure in the source, 100 × 6 and `W = 0`, the independent check found by sampling that the largest set of states with the same values of all `Q_φ` has about 6 % of the states: 0.53, 0.16 and 0.059 for the
+lengths 20, 60 and 100. This agrees with the 5 % for all `Q_φ = 0` in `dynamics_candidates.md`. So the statement that a small number of very large sectors dominates (line 503) is not supported by the sampling at this size even for the
+labels of the source. This is numerics only.
 
 ## Points where a check is most useful
 
