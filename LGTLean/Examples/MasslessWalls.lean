@@ -33,9 +33,9 @@ slightly higher temperature (`LGT.IsThermalFamily.tsum_exp_mul_le`), which is th
 links (`LGT.YangMills.MatterSites.IsPatternEnergy.tsum_exp_neg_le`).
 
 *What is not stated.* Long-range order of the staggered density at positive temperature. For `D ≥ 2`
-the theorem is one input of a Peierls argument; the other one, that an event in one block has the
-probability of its periodic repetition to the power of the inverse number of blocks, is not proved
-here.
+the theorem is one input of a Peierls argument. The other one is reflection positivity of the
+distribution of the numbers of fermions, which is a hypothesis in
+`LGTLean/Examples/MasslessStaggeredOrder.lean`.
 -/
 
 open Filter ManyBody MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
