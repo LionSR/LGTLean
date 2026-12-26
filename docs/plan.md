@@ -4010,7 +4010,7 @@ Thermal states with fermions as contractions of even fermionic operators (`Gauge
 `Examples/GraphFermionNetwork.lean` with the signs of the ket and of the bra have this form, with a bond space of
 dimension at most `16 χ⁴`.
 
-Reflection positivity (`Net/ReflectionPositivity.lean`, record and next steps in
+Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, record and next steps in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
-matrices, with odd operators across the cut. Left: the two halves of a lattice gauge theory with fermions, the limit of
-the restricted Hamiltonians, chessboard and contours. The file is to be moved to QICLean.
+matrices, with odd operators across the cut, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
+the restricted Hamiltonians, the chessboard estimate on a torus and contours. The files are to be moved to QICLean.
