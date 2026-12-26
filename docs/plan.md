@@ -2106,6 +2106,15 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   finite size (`Reduction/LocalPerturbation.lean`, `Reduction/InfiniteVolumeLimit.lean`,
   `Reduction/LinkRelabelling.lean`, to QICLean; `Examples/CompactQEDUniqueLimit.lean`,
   `Examples/CompactQEDHypercubicLimit.lean`)
+- [x] truncating the flux changes the mean values of local observables in the ground state by an
+  amount independent of the volume, at strong coupling: for compact QED on the cubes `{0, …, L-1}^d`
+  and `g⁴ > 48 e (d - 1)` the ground states with `|l_e| ≤ M` and without truncation differ on the
+  operators on a set `Y` of links by at most `C |Y| ‖A‖ x^M/M!`, `x = 2(d - 1)^{1/2}/g²`, for all `L`;
+  for `ℤ_N` the same uniformly in `N` (`Reduction/GroundStateLinkTail.lean`,
+  `Reduction/WeakPerturbation.lean`, `Reduction/FluxTruncation.lean`, to QICLean;
+  `Examples/CompactQEDFluxTruncation.lean`). The constants are not optimized
+- [ ] the same at every coupling at which the gap does not depend on the volume; with matter; for
+  `SU(2)`
 - [x] the energy per site of a translation-invariant limit is `CompactQED.energyDensity`, at every
   coupling (`Reduction/VolumeEnergy.lean`, to QICLean; `Gauge/Lattices/HypercubicCube.lean`,
   `Examples/CompactQEDLocalEnergy.lean`, `Examples/CompactQEDEnergyPerSite.lean`)
