@@ -157,4 +157,4 @@ of `claude/eloquent-newton-i1a11c` left out.
   N = 2, 3), so the lattice size needs a condition. No proof for N ≥ 3 yet.
 - Precise but out of reach: arXiv:2610.00464, `conj:level-k-TQD`, the least level of the Clifford hierarchy
   for twisted quantum doubles: it quantifies over all states in a topological phase.
-- Quantum error correction, not gauge theory: 2601.00064, lines 3478–3481.
+- Quantum error correction, not gauge theory: arXiv:2601.00064, lines 3478–3481.
