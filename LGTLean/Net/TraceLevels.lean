@@ -352,7 +352,7 @@ theorem abs_log_trace_sub_le [Nonempty n] {A B : Matrix n n ℝ} (hA : A.IsHermi
 
 /-- **The levels at the top survive a perturbation with a mean that depends little on the time.**
 The numbers `e^{T (x_i - Λ')}` for the eigenvalues `x_i` of `A + x B` are close to one for exactly
-`m` of them and small for all others. -/
+`m` of them and small for all others. The sums of their powers are close to `m`. -/
 theorem exists_levels_of_mean [Nonempty n] {A B : Matrix n n ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {T x ε Λ δ δ' : ℝ} {m : ℕ} (hT : 0 ≤ T) (hx : 0 ≤ x) (hε : 0 ≤ ε)
     (h0 : ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
@@ -363,11 +363,17 @@ theorem exists_levels_of_mean [Nonempty n] {A B : Matrix n n ℝ} (hA : A.IsHerm
     ∃ (Λ' : ℝ) (S : Finset n), S.card = m ∧
       (∀ i ∈ S, (1 - Real.exp (T * (isHermitian_perturbed hA hB x).eigenvalues i - Λ')) ^ 2 ≤
         8 * δ') ∧
-      ∀ i ∉ S, Real.exp (T * (isHermitian_perturbed hA hB x).eigenvalues i - Λ') ≤ 16 * δ' := by
+      (∀ i ∉ S, Real.exp (T * (isHermitian_perturbed hA hB x).eigenvalues i - Λ') ≤ 16 * δ') ∧
+      ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
+        |∑ i, Real.exp (T * (isHermitian_perturbed hA hB x).eigenvalues i - Λ') ^ k - m| ≤ δ' := by
   set d := Real.log (NormedSpace.exp (T • (A + x • B))).trace -
     Real.log (NormedSpace.exp (T • A)).trace with hd
-  refine ⟨T * Λ + d, exists_card_eq_of_powerSums (fun i ↦ (Real.exp_pos _).le) hδ'
-    fun k hk1 hk3 ↦ ?_⟩
+  suffices hpow : ∀ k : ℕ, 1 ≤ k → k ≤ 3 → |∑ i, Real.exp (T *
+      (isHermitian_perturbed hA hB x).eigenvalues i - (T * Λ + d)) ^ k - m| ≤ δ' by
+    obtain ⟨S, h1, h2, h3⟩ :=
+      exists_card_eq_of_powerSums (fun i ↦ (Real.exp_pos _).le) hδ' hpow
+    exact ⟨T * Λ + d, S, h1, h2, h3, hpow⟩
+  intro k hk1 hk3
   have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hk3' : (k : ℝ) ≤ 3 := by exact_mod_cast hk3
   set r := Real.log (NormedSpace.exp ((k * T) • (A + x • B))).trace -

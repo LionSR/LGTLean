@@ -7,14 +7,14 @@ import LGTLean.Examples.Z2Square.FieldInterval
 import LGTLean.Examples.Z2Square.RareShells
 
 /-!
-# The toric code in two fields: topological order up to the critical point
+# The toric code in two fields: four levels and a gap up to the critical point
 
 `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on the space of all states of the links
 of the `L × L` torus, `b = 2 |β|`: the toric code in fields along two axes. For `h ≠ 0` neither the
 Gauss law nor the 't Hooft loops are conserved. Let `l` be the critical value of the `ℤ₂` gauge
 theory of `LGT.Z2.exists_topologicalOrder_iff`.
 
-* `LGT.Z2.exists_uniformTwoFieldOrder`: **for every `κ < l |β|` and every `J > 0` there is `h₀ > 0`
+* `LGT.Z2.exists_uniformTwoFieldOrder`: **for all `0 < κ < l |β|` and `J > 0` there is `h₀ > 0`
   such that for all real `h` with `|h| ≤ h₀` and all large `L` the Hamiltonian has four linearly
   independent eigenvectors with energies within `C e^{-c L}` of each other, and every eigenvector
   outside of their span has an energy that is higher by at least `g > 0`.** The constants `C`, `c`,
@@ -29,8 +29,10 @@ decay (`LGT.Z2.hasDualDecay`) and links in space are open with small probability
 starts at one scale (`LGT.Z2.hasSmallOscillation`).
 
 **Limits.** `h₀` depends on `κ`, `β` and `J`; no value is given, and it may tend to zero as `κ`
-tends to `l |β|` or `J` to zero. Nothing is said about `|h| > h₀`, about `κ ≥ l |β|` with `h ≠ 0`,
-about `J = 0`, or about the matrix elements of local operators between the four states for `h ≠ 0`.
+tends to `l |β|` or `J` to zero. Nothing is said about `|h| > h₀`, about `κ ≥ l |β|` for this
+Hamiltonian, or about `J = 0`. For `h ≠ 0` the theorem is about the levels and the gap only: nothing
+is said about the matrix elements of local operators between the four states. That topological order
+holds only for `κ < l |β|` is a statement on the gauge theory, `J = h = 0` with the Gauss law.
 The group is `ℤ₂` and the lattice a square lattice with periodic boundary conditions.
 -/
 
@@ -52,11 +54,12 @@ theorem exists_hasBoxDecay_of_criterion {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : 
     (hasSmallOscillation hκ hβ hJ h₁ M R)
   exact ⟨h₀, hh₀, H⟩
 
-/-- **The topological order of the toric code is stable in a second field, up to the critical
-point.** `l` is the critical value of the `ℤ₂` gauge theory: without the second field topological
-order holds if and only if `a < l |β|`. For every `a < l |β|` and every `J > 0` there is `h₀ > 0`
-such that with the second field `h Σ_e Z_e`, for all `|h| ≤ h₀` and with the same constants, there
-are four levels within `C e^{-c L}` and a gap `g > 0` above them, on the space of all states. -/
+/-- **The four levels and the gap of the toric code are stable in a second field, up to the critical
+point.** Let `a > 0` and `β < 0`. The number `l` is the critical value of the `ℤ₂` gauge theory: on
+its gauge-invariant states, without the terms `A_v` and `Z_e`, topological order holds if and only
+if `a < l |β|`. If this holds, then for every `J > 0` there is `h₀ > 0` such that the toric code
+with the second field `h Σ_e Z_e`, on the space of all states, has four levels within `C e^{-c L}`
+and a gap `g > 0` above them, for all `|h| ≤ h₀` and with the same constants. -/
 theorem exists_uniformTwoFieldOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, HasUniformTwoFieldOrder a (2 * |β|) J h₀) := by
