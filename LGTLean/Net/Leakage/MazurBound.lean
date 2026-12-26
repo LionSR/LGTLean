@@ -92,6 +92,7 @@ theorem trace_mul_self_nonneg {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
   rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
   exact Complex.normSq_nonneg _
 
+omit [DecidableEq ι] in
 /-- **Bessel's inequality** for the trace pairing of Hermitian matrices. -/
 theorem sum_trace_sq_div_le {κ : Type*} {A : Matrix ι ι ℂ} (hA : A.IsHermitian) (s : Finset κ)
     {I : κ → Matrix ι ι ℂ} (hI : ∀ a ∈ s, (I a).IsHermitian)
@@ -134,8 +135,8 @@ theorem sum_trace_sq_div_le {κ : Type*} {A : Matrix ι ι ℂ} (hA : A.IsHermit
   linarith
 
 /-- **Mazur's inequality for a family of observables.** The means over the time of the correlations
-`tr (X_i(t) X_j)` converge, and the matrix of the limits, as a quadratic form, is at least the one of
-the projections of the `X_i` onto any orthogonal family of conserved matrices. -/
+`tr (X_i(t) X_j)` converge, and the matrix of the limits, as a quadratic form, is at least the one
+of the projections of the `X_i` onto any orthogonal family of conserved matrices. -/
 theorem exists_tendsto_mean_trace {η : Type*} [Fintype η] (hH : H.IsHermitian)
     {X : η → Matrix ι ι ℂ} (hX : ∀ i, (X i).IsHermitian) :
     ∃ A : η → η → ℝ,
