@@ -306,11 +306,11 @@ section Box
 
 variable {a₀ l b₀ h : ℕ}
 
-private theorem inl_mem_boxLeft {i : Fin m} {b : Fin (n + 1)} :
+theorem inl_mem_boxLeft {i : Fin m} {b : Fin (n + 1)} :
     Sum.inl (i, b) ∈ boxLeft m n a₀ b₀ h ↔ (i : ℕ) + 1 = a₀ ∧ b₀ ≤ b ∧ b ≤ b₀ + h := by
   simp [boxLeft]
 
-private theorem inr_notMem_boxLeft {e : Fin (m + 1) × Fin n} :
+theorem inr_notMem_boxLeft {e : Fin (m + 1) × Fin n} :
     Sum.inr e ∉ boxLeft m n a₀ b₀ h := by simp [boxLeft]
 
 private theorem inl_mem_boxRight {i : Fin m} {b : Fin (n + 1)} :
@@ -412,6 +412,15 @@ private theorem holonomy_lineConfig_eq_one {G : Type*} [Group G] {p : Fin m × F
   simp only [h3]
   exact mul_inv_cancel _
 
+/-- The ends of the 't Hooft line on the left side are at the height of the bottom and the top. -/
+theorem lineEnds_subset {G : Type*} [Group G] [DecidableEq G] {z : Subgroup.center G}
+    {p : Fin m × Fin n} (hp : p ∈ GroupElement.lineEnds (Z2.rectanglePlaquettes m n)
+      (box m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) z) :
+    (p.2 : ℕ) + 1 = b₀ ∨ (p.2 : ℕ) = b₀ + h := by
+  by_contra h1
+  exact (Finset.mem_filter.1 hp).2 (holonomy_lineConfig_eq_one
+    (fun h2 ↦ h1 (Finset.mem_filter.1 h2).2.2) z)
+
 /-- A loop around the top of the box, that crosses its left and its right side once. -/
 private theorem exists_loop {r : ℕ} (hr : 0 < r) (ha : r + 1 ≤ a₀) (hm : a₀ + l + r + 1 ≤ m)
     (hh : 2 * r ≤ h) (hn : b₀ + h + r + 1 ≤ n) :
@@ -503,6 +512,10 @@ private theorem exists_loop {r : ℕ} (hr : 0 < r) (ha : r + 1 ≤ a₀) (hm : a
 
 end Box
 
+/-- The bound `ε = 16 (l + h + 2 r + 3) (1 + 2 (l + 2) r) e^{-r/2}`. -/
+def boxBound (l h r : ℕ) : ℝ :=
+  16 * (l + h + 2 * r + 3) * (1 + 2 * (l + 2) * r) * Real.exp (-r / 2)
+
 /-- **The topological term of the `ℤ_N` theory at weak coupling, uniformly in the volume.** Let
 `N ≥ 2` and `H = -Σ_p (W_p + W_p†) - λ Σ_e (X_e + X_e†)` on the open square lattice of
 `(m + 1) × (n + 1)` vertices, with `96 e |λ| ≤ Δ_N`, `Δ_N = 2 - 2 cos(2 π / N)`. There is a
@@ -510,9 +523,10 @@ gauge-invariant ground state `Ω`, unique among the gauge-invariant states, with
 and with the following property. Take a box of `(l + 1) × (h + 1)` vertices. Let `A` and `C` be the
 links that leave it on the right and on the left, and `B` those that leave it at the bottom and at
 the top. Let `r ≥ 1`, let `h ≥ 2 r`, and let the box have at least the distance `r + 1` from the
-left, the right and the upper boundary of the lattice; it may touch the lower one. Then
-`I(A : C | B) ≥ log N - 4 ((N - 1) ε / 2)^{1/2} log(e N)` with
-`ε = 16 (l + h + 2 r + 3) (1 + 2 (l + 2) r) e^{-r/2}`. -/
+left, the right and the upper boundary of the lattice; it may touch the lower one. Put
+`ε = 16 (l + h + 2 r + 3) (1 + 2 (l + 2) r) e^{-r/2}` (`LGT.AbelianDuality.boxBound`). Then
+`|⟨Ω, K T_C(z) Ω⟩| ≤ ε ‖K‖` for all operators `K` on `B` and `z ≠ 1`, with `T_C(z)` the 't Hooft
+line on `C`, and `I(A : C | B) ≥ log N - 4 ((N - 1) ε / 2)^{1/2} log(e N)`. -/
 theorem exists_groundState_information_rectangle (m n : ℕ) {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     {lam : ℝ} (hlam : 96 * Real.exp 1 * |lam| ≤ znGap N) :
     ∃ (Ω : EuclideanSpace ℂ (Config fun _ : RectangleLink m n ↦ Multiplicative (ZMod N)))
@@ -531,8 +545,16 @@ theorem exists_groundState_information_rectangle (m n : ℕ) {N : ℕ} [NeZero N
           ((∃ a : ℂ, ψ = a • Ω) ∧ μ = E₀) ∨ ∃ s : ℝ, μ = s ∧ E₀ + 2 * znGap N / 3 ≤ s) ∧
       ∀ a₀ l b₀ h r : ℕ, 0 < r → r + 1 ≤ a₀ → a₀ + l + r + 1 ≤ m → 2 * r ≤ h →
         b₀ + h + r + 1 ≤ n →
-        Real.log N - 4 * √((N - 1) * (16 * (l + h + 2 * r + 3) * (1 + 2 * (l + 2) * r) *
-            Real.exp (-r / 2)) / 2) * Real.log (Real.exp 1 * N) ≤
+        (∀ z : Subgroup.center (Multiplicative (ZMod N)), z ≠ 1 →
+          ∀ K : Matrix (RegionConfig (fun _ : RectangleLink m n ↦ Multiplicative (ZMod N))
+              (boxCaps m n a₀ l b₀ h))
+            (RegionConfig (fun _ : RectangleLink m n ↦ Multiplicative (ZMod N))
+              (boxCaps m n a₀ l b₀ h)) ℂ,
+          ‖⟪Ω, toEuclideanLin (place (boxCaps m n a₀ l b₀ h) K) (toEuclideanLin
+            (place (boxLeft m n a₀ b₀ h) (GroupElement.shiftMatrix (boxLeft m n a₀ b₀ h) fun e ↦
+              (GroupElement.loopConfig (squareRectangle m n) (box m n a₀ l b₀ h) z e :
+                Multiplicative (ZMod N)))) Ω)⟫_ℂ‖ ≤ boxBound l h r * ‖K‖) ∧
+        Real.log N - 4 * √((N - 1) * boxBound l h r / 2) * Real.log (Real.exp 1 * N) ≤
           conditionalMutualInformation (fun _ : RectangleLink m n ↦ Multiplicative (ZMod N)) Ω
             (boxRight m n a₀ l b₀ h) (boxLeft m n a₀ b₀ h) (boxCaps m n a₀ l b₀ h) := by
   obtain ⟨Ω, E₀, h1, h2, h3, h4, h5⟩ := exists_groundState_information (Λ := squareRectangle m n)
@@ -546,24 +568,26 @@ theorem exists_groundState_information_rectangle (m n : ℕ) {N : ℕ} [NeZero N
       push_cast
       ring
   · obtain ⟨x, y, p, q, hx, hy, hp, hq, hlen, hdist⟩ := exists_loop hr ha hm hh hn
-    have h6 := (h5 disjoint_boxRight_boxCaps disjoint_boxRight_boxLeft disjoint_boxCaps_boxLeft
-      crossing_box_subset hx hy p q hp hq (capPlaquettes m n a₀ l b₀ h)
+    obtain ⟨h11, h6⟩ := h5 disjoint_boxRight_boxCaps disjoint_boxRight_boxLeft
+      disjoint_boxCaps_boxLeft crossing_box_subset hx hy p q hp hq (capPlaquettes m n a₀ l b₀ h)
       (fun _ ↦ disjoint_links_boxCaps) (fun _ hp z ↦ holonomy_lineConfig_eq_one hp z) r hr
-      hdist).2
+      hdist
     rw [Fintype.card_multiplicative, ZMod.card, hlen] at h6
-    refine le_trans ?_ h6
+    rw [hlen] at h11
     have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
     have h7 : 0 ≤ Real.log (Real.exp 1 * N) :=
       Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one) hN1)
     have h8 : ((capPlaquettes m n a₀ l b₀ h).card : ℝ) ≤ 2 * (l + 2) := by
       exact_mod_cast card_capPlaquettes_le (m := m) (n := n) (by omega)
     have h9 : lineBound (2 * (l + h + 2 * r + 3)) (capPlaquettes m n a₀ l b₀ h).card r ≤
-        16 * (l + h + 2 * r + 3) * (1 + 2 * (l + 2) * r) * Real.exp (-r / 2) := by
-      rw [lineBound]
+        boxBound l h r := by
+      rw [lineBound, boxBound]
       push_cast
       rw [← mul_assoc 8 2, show (8 : ℝ) * 2 = 16 by norm_num]
       gcongr
     have h10 : (0 : ℝ) ≤ N - 1 := by linarith
+    refine ⟨fun z hz K ↦ (h11 z hz K).trans
+      (mul_le_mul_of_nonneg_right h9 (norm_nonneg _)), le_trans ?_ h6⟩
     gcongr
 
 end AbelianDuality

@@ -155,12 +155,13 @@ variable {A B C : Finset E} {W : Finset V}
 /-- **Every charge is visible if there is a gap on the gauge-invariant states.** Let
 `H = Σ_e T_e - Σ_p v_p(hol_p)`, with a bi-invariant Hermitian operator `T` of a link and real class
 functions `|v_p| ≤ w`, have a unique gauge-invariant ground state with a gap `δ > 0`. There is a
-gauge-invariant ground state `Ω` with the following property. Let `A`, `B`, `C` be disjoint sets of
-links that contain the links between a set `W` of vertices and its complement, and `z` in the centre
-of `G`, and let `k` be the number of the ends of the 't Hooft line `T_C(z)`. Then
-`δ (1 - |⟨Ω, T_C(z) Ω⟩|²) ≤ 2 w k`, and every `ψ` with `ψ(g) = ω ψ(z_W g)`, `|ω| ≤ 1`, that is, with
-the charge `ω` in `W`, satisfies `|1 - ω| (1 - 2 w k / δ)^{1/2} ≤ δ₁ + δ₂`, with the trace norms of
-the differences of the states of `Ω` and `ψ` on `A ∪ B` and on `B ∪ C`. -/
+gauge-invariant ground state `Ω`, such that `δ (1 - |⟨Ω, φ⟩|²)` is at most the energy of `φ` above
+the ground state for gauge-invariant unit vectors `φ`, with the following property. Let `A`, `B`,
+`C` be disjoint sets of links that contain the links between a set `W` of vertices and its
+complement, and `z` in the centre of `G`, and let `k` be the number of the ends of the 't Hooft line
+`T_C(z)`. Then `δ (1 - |⟨Ω, T_C(z) Ω⟩|²) ≤ 2 w k`, and every `ψ` with `ψ(g) = ω ψ(z_W g)`,
+`|ω| ≤ 1`, that is, with the charge `ω` in `W`, satisfies `|1 - ω| (1 - 2 w k / δ)^{1/2} ≤ δ₁ + δ₂`,
+with the trace norms of the differences of the states of `Ω` and `ψ` on `A ∪ B` and on `B ∪ C`. -/
 theorem exists_visible_charge_of_hasGroundStateGap {c : G → ℂ} {v : P → G → ℂ} {w δ : ℝ}
     (hci : ∀ g, c g⁻¹ = star (c g)) (hcc : ∀ g k, c (k * g * k⁻¹) = c g)
     (hv : ∀ p h, star (v p h) = v p h) (hvc : ∀ p h u, v p (u * h * u⁻¹) = v p h)
@@ -170,6 +171,9 @@ theorem exists_visible_charge_of_hasGroundStateGap {c : G → ℂ} {v : P → G 
     ∃ (Ω : EuclideanSpace ℂ (Config fun _ : E ↦ G)) (E₀ : ℝ), ‖Ω‖ = 1 ∧
       (∀ (k : V → G) (g : E → G), Ω (gaugeAct (Λ := Λ) k g) = Ω g) ∧
       hilbertHamiltonian c (fun g ↦ ∑ p, v p ((plaq p).2.holonomy g)) Ω = (E₀ : ℂ) • Ω ∧
+      (∀ φ ∈ gaugeInvariantVectors G Λ, ‖φ‖ = 1 → ∀ η : ℝ,
+        (⟪φ, hilbertHamiltonian c (fun g ↦ ∑ p, v p ((plaq p).2.holonomy g)) φ⟫_ℂ).re ≤ E₀ + η →
+        δ * (1 - ‖⟪Ω, φ⟫_ℂ‖ ^ 2) ≤ η) ∧
       ∀ {A B C : Finset E} {W : Finset V}, Disjoint A B → Disjoint A C → Disjoint B C →
         Λ.crossing W ⊆ A ∪ B ∪ C → ∀ z : Subgroup.center G,
         δ * (1 - ‖⟪Ω, toEuclideanLin (place C
@@ -190,7 +194,7 @@ theorem exists_visible_charge_of_hasGroundStateGap {c : G → ℂ} {v : P → G 
   obtain ⟨E₀, Ω, hΩK, hΩ, hE, H⟩ := hgap.exists_groundVector hH
     (fun _ hψ ↦ hilbertHamiltonian_mem hcc hUg hψ)
   have hinv := mem_gaugeInvariantVectors.1 hΩK
-  refine ⟨Ω, E₀, hΩ, hinv, hE, fun {A B C W} hAB hAC hBC hW z ↦ ?_⟩
+  refine ⟨Ω, E₀, hΩ, hinv, hE, H, fun {A B C W} hAB hAC hBC hW z ↦ ?_⟩
   set φ := toEuclideanLin (place C (shiftMatrix C fun e ↦ (loopConfig Λ W z e : G))) Ω with hφ
   set d := lineConfig Λ W C z with hd
   have hφg (g : E → G) : φ g = Ω fun e ↦ ((d e)⁻¹ : Subgroup.center G) * g e := by
@@ -299,6 +303,11 @@ theorem exists_visible_charge_torus (hL : 4 ≤ L) (hD : ∀ g, D g ∈ Matrix.u
       hilbertHamiltonian c (fun g ↦ ∑ p, (β : ℂ) *
         ((D ((squarePlaquette p).holonomy g)).trace +
           star (D ((squarePlaquette p).holonomy g)).trace)) Ω = (E₀ : ℂ) • Ω ∧
+      (∀ φ ∈ gaugeInvariantVectors G (squareTorus L), ‖φ‖ = 1 → ∀ η : ℝ,
+        (⟪φ, hilbertHamiltonian c (fun g ↦ ∑ p, (β : ℂ) *
+          ((D ((squarePlaquette p).holonomy g)).trace +
+            star (D ((squarePlaquette p).holonomy g)).trace)) φ⟫_ℂ).re ≤ E₀ + η →
+        δ * (1 - ‖⟪Ω, φ⟫_ℂ‖ ^ 2) ≤ η) ∧
       ∀ {A B C : Finset ((ZMod L × ZMod L) × Bool)} {W : Finset (ZMod L × ZMod L)},
         Disjoint A B → Disjoint A C → Disjoint B C → (squareTorus L).crossing W ⊆ A ∪ B ∪ C →
         ∀ z : Subgroup.center G,

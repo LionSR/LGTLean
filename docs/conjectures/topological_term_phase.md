@@ -59,7 +59,7 @@ and the gap gives `Δ (1 - |⟨Ω, T Ω⟩|²) ≤ 4 k`. The lemma of section 2 
 The argument needs no strong coupling expansion and no locality.
 
 **In Lean.** For every finite gauge group and lattice, from a gap: `LGT.GroupElement.exists_visible_charge_of_hasGroundStateGap`; at strong coupling on the torus of any size `L ≥ 4`, without a hypothesis on
-the gap: `LGT.GroupElement.exists_visible_charge_torus`. For a compact matrix group without a cutoff, from a gap: `LGT.YangMills.IsLinkBasis.norm_one_sub_mul_sqrt_le_of_gap`. There
+the gap: `LGT.GroupElement.exists_visible_charge_torus`. For the `ℤ_N` theory on the open rectangle, the model and the regions of Theorem 1, `|⟨Ω, T_C(z) Ω⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`: `LGT.AbelianDuality.exists_visible_charge_rectangle`. For a compact matrix group without a cutoff, from a gap: `LGT.YangMills.IsLinkBasis.norm_one_sub_mul_sqrt_le_of_gap`. There
 the bound is `1 - |⟨Ω, T Ω⟩|² ≤ (2 Σ_{p ∈ R} ‖M_p‖ / Δ)²`, `R` the ends and `M_p` the energy of a plaquette, which is the better one for a large gap. It comes from
 `(H - E₀) T Ω = Σ_{p ∈ R} [M_p, T] Ω` in place of the mean energy.
 
@@ -108,4 +108,4 @@ Theorem 1 is what one expects from these. A short search found no statement of i
 | The open rectangle | `LGT.AbelianDuality.flux_rectangle_surjective`, `LGT.AbelianDuality.exists_gaugeAct_of_flux_rectangle_eq_one` | |
 | Theorem 1, for all regions with a path `γ` | `LGT.AbelianDuality.exists_groundState_information` | |
 | Theorem 1, for the annulus around a box | `LGT.AbelianDuality.exists_groundState_information_rectangle` | |
-| Theorem 2 | done | |
+| Theorem 2 | `LGT.GroupElement.exists_visible_charge_of_hasGroundStateGap`, `LGT.AbelianDuality.exists_visible_charge_rectangle` | |
