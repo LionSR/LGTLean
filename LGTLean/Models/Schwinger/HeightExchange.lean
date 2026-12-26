@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 Let `P` and `Q` be integer functions on a graph and `s` an integer. Let `C` be the cluster of the
 points with `P - Q - s > 0` that are connected, through such points, to a given set `B`. Replace
 `(P, Q)` by `(P - s, Q + s)` on `C` and by `(Q, P)` outside `C`. If `P - Q` changes by at most one
-along every edge and `P - Q - s > 0` on `B`, then
+along every edge and `P - Q - s ≥ 0` on `B`, then
 
 * the increments of the two functions along every edge are unchanged or interchanged;
 * the map is injective.
@@ -114,7 +114,7 @@ theorem increments (hR : ∀ x y, R x y → R y x)
 
 /-- The cluster is recovered from the result of the exchange. -/
 theorem cluster_exchange (hD : ∀ x y, R x y → |excess s z x - excess s z y| ≤ 1)
-    (hB : ∀ x ∈ B, 0 < excess s z x) :
+    (hB : ∀ x ∈ B, 0 ≤ excess s z x) :
     cluster R B (excess (-s) (exchange R B s z)) = cluster R B (excess s z) := by
   have h1 : ∀ x ∈ cluster R B (excess s z),
       excess (-s) (exchange R B s z) x = excess s z x := by
@@ -128,9 +128,12 @@ theorem cluster_exchange (hD : ∀ x y, R x y → |excess s z x - excess s z y| 
     ring
   ext y
   constructor
-  · rintro ⟨x, hx, -, hxy⟩
+  · rintro ⟨x, hx, hx', hxy⟩
     induction hxy with
-    | refl => exact mem_cluster_of_mem hx (hB x hx)
+    | refl =>
+      by_contra hc
+      rw [h2 x hc] at hx'
+      linarith [hB x hx]
     | tail _ h ih =>
       by_contra hc
       have h3 := h.2
@@ -144,11 +147,11 @@ theorem cluster_exchange (hD : ∀ x y, R x y → |excess s z x - excess s z y| 
       have ha : a ∈ cluster R B (excess s z) := ⟨x, hx, hx', hab⟩
       exact mem_cluster_of_step ih h.1 (by rw [h1 b (mem_cluster_of_step ha h.1 h.2)]; exact h.2)
 
-/-- **The exchange is injective** on the pairs with `P - Q - s > 0` on `B`. -/
+/-- **The exchange is injective** on the pairs with `P - Q - s ≥ 0` on `B`. -/
 theorem injective {z' : S → ℤ × ℤ}
     (hD : ∀ x y, R x y → |excess s z x - excess s z y| ≤ 1)
     (hD' : ∀ x y, R x y → |excess s z' x - excess s z' y| ≤ 1)
-    (hB : ∀ x ∈ B, 0 < excess s z x) (hB' : ∀ x ∈ B, 0 < excess s z' x)
+    (hB : ∀ x ∈ B, 0 ≤ excess s z x) (hB' : ∀ x ∈ B, 0 ≤ excess s z' x)
     (h : exchange R B s z = exchange R B s z') : z = z' := by
   have hc : cluster R B (excess s z) = cluster R B (excess s z') := by
     rw [← cluster_exchange hD hB, ← cluster_exchange hD' hB', h]
@@ -275,9 +278,9 @@ theorem IsWalk.exch (h : IsWalk τ z) : IsWalk τ (exch B s z) where
     have h1 := h.step_exch (B := B) (s := s) ht
     exact (h.step t t' ht).imp h1.1 h1.2
 
-/-- **The exchange of walks is injective** when `P - Q - s > 0` on `B`. -/
+/-- **The exchange of walks is injective** when `P - Q - s ≥ 0` on `B`. -/
 theorem IsWalk.exch_injective {z' : Fin (k + 1) × Fin n → ℤ × ℤ} (h : IsWalk τ z)
-    (h' : IsWalk τ z') (hB : ∀ x ∈ B, 0 < excess s z x) (hB' : ∀ x ∈ B, 0 < excess s z' x)
+    (h' : IsWalk τ z') (hB : ∀ x ∈ B, 0 ≤ excess s z x) (hB' : ∀ x ∈ B, 0 ≤ excess s z' x)
     (heq : HeightExchange.exch B s z = HeightExchange.exch B s z') : z = z' :=
   HeightExchange.injective h.abs_excess_sub_le h'.abs_excess_sub_le hB hB' heq
 

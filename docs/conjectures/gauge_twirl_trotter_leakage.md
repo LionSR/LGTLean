@@ -2,7 +2,8 @@
 
 Source: Lee and Choi, arXiv:2606.20242v1, file `CTEM.tex`; the discussion uses Figs. 3 and 4. The candidate and
 the first analysis (an exact average only removes the interference between layers) are due to another session of
-this project. Status: proof on paper and exact computation; nothing in Lean yet.
+this project. Status: the statements on the exact average and on the angle sets are proved in Lean; the 8-qubit example is
+an exact computation outside Lean.
 
 ## The claims
 
@@ -21,6 +22,22 @@ The source inserts gauge transformations e^{−iG·a} between Trotter layers and
 | The exact average raises the order in t | false for the probability of leaving G = 0, for every circuit |
 | The four angle sets evaluate the integral exactly | false |
 | The violation in the example is of higher order with the four sets | true for some gate divisions and initial states, not for all; where it is true, it is not due to averaging |
+
+## In Lean
+
+Directory `LGTLean/Examples/GaugeTwirl/`, namespace `LGT.GaugeTwirl`. The gauge group is U(1)ⁿ with normalized Haar measure, the
+insertions are e^{−iG·a} with G_i of integer eigenvalues, there are m insertions between m + 1 arbitrary linear layers, and the
+average is the integral over all insertions at once. Unitarity of the layers and invariance of ψ are not needed.
+
+| Statement | Declaration |
+|---|---|
+| q̄ = ∑ over sequences of sectors | `Sectors.average_leak` |
+| q̄ = 0 if and only if q(a) = 0 for all a (a = 0: `Sectors.leak_zero`) | `Sectors.average_leak_eq_zero_iff` |
+| q(0) ≤ K^m q̄ | `Sectors.plainLeak_le` |
+| q(0) = O(q̄) along any filter, for layers and states depending on a parameter: no gain in the order in t | `Sectors.plainLeak_isBigO` |
+| The source's four sets give the phase −1 on (−2, 2, 0, 0); average −1, integral 0 | `phase_sourceAngles`, `average_sourceAngles_ne_integral` |
+
+Not in Lean: point 3 of the next section, and the coefficients of the 8-qubit example.
 
 ## Proof for the exact average
 

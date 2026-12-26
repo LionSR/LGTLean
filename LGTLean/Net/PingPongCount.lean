@@ -144,6 +144,16 @@ theorem NormLE.translate {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (u 
   rwa [NormLE, energy_translate]
 
 omit [Group Γ] in
+theorem NormLE.const_mul {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (b : ℝ≥0) :
+    NormLE (fun w ↦ b * f w) (b * c) := by
+  have e : energy (fun w ↦ b * f w) = ((b ^ 2 : ℝ≥0) : ℝ≥0∞) * energy f := by
+    simp only [energy, mul_pow, ENNReal.coe_mul]
+    exact ENNReal.tsum_mul_left
+  rw [NormLE, e, mul_pow, ENNReal.coe_mul]
+  gcongr
+  exact h
+
+omit [Group Γ] in
 theorem normLE_zero (c : ℝ≥0) : NormLE (fun _ : Γ ↦ 0) c := by simp [NormLE, energy]
 
 omit [Group Γ] in

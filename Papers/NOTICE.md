@@ -384,6 +384,12 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2405.14830v2](https://arxiv.org/abs/2405.14830v2) | Deep learning lattice gauge theories | Anuj Apte, Anthony Ashmore, Clay Cordova, Tzu-Chen Huang | `main.tex` | arXiv non-exclusive |
 | [arXiv:2208.03333v2](https://arxiv.org/abs/2208.03333v2) | Overcoming exponential scaling with system size in Trotter-Suzuki implementations of constrained Hamiltonians: 2+1 U(1) lattice gauge theories | Dorota M. Grabowska, Christopher Kane, Benjamin Nachman, Christian W. Bauer | `NewMain_V2.tex` | CC BY 4.0 |
 | [arXiv:2606.20242v1](https://arxiv.org/abs/2606.20242v1) | Mitigating Trotter Errors via Post-Processed Symmetry Restoration | Sangjin Lee, Sangkook Choi | `CTEM.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2111.01001v1](https://arxiv.org/abs/2111.01001v1) | Symmetric Mass Generation in Lattice Gauge Theory | Nouman Butt, Simon Catterall, Goksu Can Toga | `su2.tex` | CC BY 4.0 |
+| [arXiv:2405.19293v3](https://arxiv.org/abs/2405.19293v3) | Fault-tolerant simulation of Lattice Gauge Theories with gauge covariant codes | L. Spagnoli, A. Roggero, N. Wiebe | `main.tex` | CC BY 4.0 |
+| [arXiv:2511.13721v2](https://arxiv.org/abs/2511.13721v2) | Quantum Error Correction Codes for Truncated SU(2) Lattice Gauge Theories | Xiaojun Yao | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2608.00165v1](https://arxiv.org/abs/2608.00165v1) | Arbitrary-Distance Quantum Error Correction with Gauss's Law for $\mathbb Z_2$ Lattice Gauge Theory | Neel S. Modi, Lento Nagano, Masazumi Honda, Nobuyuki Yoshioka, Christian W. Bauer | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1911.07877v2](https://arxiv.org/abs/1911.07877v2) | Quasilocalized dynamics from confinement of quantum excitations | Alessio Lerose, Federica Maria Surace, Paolo Pietro Mazza, Gabriele Perfetto, Mario Collura, Andrea Gambassi | `arxiv_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2609.18969v1](https://arxiv.org/abs/2609.18969v1) | A Gauge Sign Rule for Quantum Rotor Networks | Swagata Acharya | `paper.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

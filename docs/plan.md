@@ -1394,6 +1394,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
+- [x] `G`-injectivity of the gauged PEPS on a connected region (`States/PEPS/GaugedRegion.lean`,
+  1407.1025 lines 189–218): on the boundary legs it holds exactly when no vertex has two of them, the
+  case its footnote excludes; with one label for every boundary vertex it always holds
+  (`LGT.PEPS.isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`;
+  `docs/paper-gaps/hvscv15_corners.tex`, record in
+  [`conjectures/gauged_peps_corners.md`](conjectures/gauged_peps_corners.md)). Open: the projector
+  formula for the gauged parent Hamiltonian
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
   matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
   and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
@@ -2562,7 +2569,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
   flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
-  on (every fragment has an exponentially small part of the states with flux zero, by a ping-pong bound in `ℓ²`,
+  on (every fragment has an exponentially small part of the states with flux zero,
+  and of those with any given flux density below the largest one, by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
@@ -2691,6 +2699,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`), for Potts-like terms; the clock-like terms of
   2512.04174 have the same ground space and a gap bound that depends on `N`; open: a uniform one; record in
   `docs/conjectures/wegner_zn_ground_states.md`
+- [x] The leakage out of the physical space for Trotter circuits with gauge transformations between the
+  layers, against claims of 2606.20242: the average over the gauge group neither removes it nor raises
+  its order (`LGT.GaugeTwirl.Sectors.plainLeak_le`), and the four sets of angles do not evaluate the
+  average (`LGT.GaugeTwirl.average_sourceAngles_ne_integral`); record in
+  `docs/conjectures/gauge_twirl_trotter_leakage.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
@@ -3827,9 +3840,12 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
   uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
-- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
-  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+- [x] `Models/Schwinger/ChargeSectorOrdering.lean`, `ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the
+  ordering of the charge sectors of the lattice Schwinger model conjectured in arXiv:2409.13510. The half `q ≥ 0`
+  holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
+  `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
+  lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
+  includes the parameters of the source, and is open for small `m > 0`; record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 
 Notes for whoever continues:

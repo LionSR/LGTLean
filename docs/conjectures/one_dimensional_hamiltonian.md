@@ -1,6 +1,7 @@
 # Hamiltonian lattice gauge theory: two printed claims
 
-Section 1: refuted in Lean for negative mass; for mass `m ≥ 0` partly proved on paper. Section 2: proved in Lean
+Section 1: the half `q ≥ 0` is proved in Lean, the half `q ≤ 0` is refuted in Lean for some
+negative masses and proved in Lean for a range of positive masses. Section 2: proved in Lean
 except for the nondegeneracy of the positive eigenvalues. Line numbers are those of the TeX sources on arXiv.
 
 ## 1. Ordering of the charge sectors of the lattice Schwinger model
@@ -41,14 +42,17 @@ more than `2r` sites, so its diagonal energy is at least `Jr + μN/2 - 2μr ≥ 
 *Computation at `a = 1/g`, not proved.* On the grid `-0.8 ≤ m/g ≤ 0` in steps of `0.05`, `N = 6` shows no violation and `N = 8` shows
 violations at `m/g = -0.4, -0.35, -0.3`.
 
-### Mass `m ≥ 0`: partly settled on paper
+### The half `q ≥ 0`, and mass `m ≥ 0`
 
-This is probably the case that the authors had in mind. The paper proofs are in `charge_sector_ordering.md`; they are not formalized and not
-independently checked.
+Mass `m ≥ 0` is probably the case that the authors had in mind. The proofs are explained in `charge_sector_ordering.md`.
 
-* `E^{(0)} < E^{(1)} < E^{(2)} < …` for every even `N` and every real `m`.
-* The half `q ≤ 0` is equivalent to `E^{(-1)} > E^{(0)}`. This holds for every even `N` at `m = 0`, and for `m > 0` if `3 m J > 2 w²`
-  (a sharper condition is in the note). At `a = 1/g` it holds for `m ≥ 0.18 g`, which includes the parameters `m = g` of the source.
+* Proved in Lean (`ChargeSectorOrdering.lean`): `E^{(q)} + J/2 ≤ E^{(q+1)}` for `0 ≤ q < N/2`, for every even `N` and every real
+  `m` (`chargeEnergy_add_half_le`). So the half `q ≥ 0` of the conjecture holds, also for negative mass.
+* Proved in Lean: the half `q ≤ 0` is equivalent to `E^{(0)} < E^{(-1)}` (`chargeEnergy_neg_ordering_iff`).
+* Proved in Lean (`ChargeSectorsPositiveMass.lean`): `E^{(0)} < E^{(-1)}` for every even `N` if `m > 0` and `3 m J > 2 w²`, that is
+  `3 m g² a³ > 1`, and under a sharper condition that at `a = 1/g` allows `m ≥ 0.18 g`. So both halves of the conjecture hold at the
+  parameters `m = g`, `a = 1/g` of the source, for every even `N` (`chargeEnergy_ordering_source`).
+* Paper proof, not formalized: `E^{(0)} < E^{(-1)}` for every even `N` at `m = 0`.
 * Open: `E^{(-1)} > E^{(0)}` for small `m > 0`. No violation was found for even `N ≤ 10`.
 
 **Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can

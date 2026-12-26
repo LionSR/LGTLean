@@ -14,11 +14,11 @@ links of the torus `(ℤ/L)^D` is at least `N² (1 - ε)` for ALL vertices `x`, 
 and `L ≥ L₀(s)`, `4 ∣ L` (`LGT.TransferMatrix.IsHeatFamily.exists_polyakov_order`).
 
 If `p_s` is the heat kernel of the electric energy of a link, this mean is `Z_{xy} / Z`, with the
-partition functions of the strong-coupling Hamiltonian `a Σ_e E_e²` at the temperature `T = a/s`
-  with
-a static quark at `x` and an antiquark at `y`, and without charges. Neither this identification nor
-the properties of the heat kernel are proved in this file: it is a theorem on a classical spin
-  model.
+partition functions of the strong-coupling Hamiltonian `a Σ_e E_e²` at the temperature `T = a/s`,
+with a static quark at `x` and an antiquark at `y`, and without charges. This file is on the
+classical spin model. The properties of the heat kernel are in
+`LGTLean/Models/TransferMatrix/HeatKernelFamily.lean`, and the gauge theory in
+`LGTLean/Examples/ElectricDeconfinement.lean`.
 -/
 
 open Matrix MeasureTheory Set Filter Topology

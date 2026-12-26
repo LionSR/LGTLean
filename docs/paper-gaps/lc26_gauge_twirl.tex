@@ -1,0 +1,50 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Averaging over Gauge Transformations between Trotter Layers}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Lee and Choi, \emph{Mitigating Trotter Errors via Post-Processed Symmetry
+Restoration}, arXiv:2606.20242v1, \texttt{CTEM.tex}. Line 334: ``a carefully
+chosen minimal set of discrete angles is sufficient to exactly evaluate the
+integral. This efficient averaging effectively projects out the
+gauge-violating Trotter errors layer-by-layer.'' Line 417: ``Because the
+post-processing strictly eliminates inter-irrep contributions, it prevents the
+wavefunction from leaking into unphysical irrep subspaces at any time scale.''
+The four sets of angles are in lines 377--380.
+
+\section{Deviation}
+
+The probability of leaving the physical sector is nonnegative for every choice
+of the angles, so its average vanishes only if it vanishes for all of them. For
+$K$ sectors and $m$ insertions the probability without insertions is at most
+$K^m$ times the average over $U(1)^n$, so the average has no higher order in
+the time. The averaged error operator commutes with the gauge group, but the
+measured value is quadratic in the circuit.
+
+In the sector with Gauss values $s=(-2,2,0,0)$ the phase $e^{-is\cdot a}$ is
+$-1$ for each of the four sets, while its integral over $U(1)^4$ is $0$.
+
+\section{Formal status}
+
+\texttt{LGT.GaugeTwirl.Sectors.average\_leak\_eq\_zero\_iff},
+\texttt{plainLeak\_le}, \texttt{plainLeak\_isBigO}, and
+\texttt{LGT.GaugeTwirl.average\_sourceAngles\_ne\_integral}. An exact
+computation for the 8-qubit circuit of the source, outside Lean, is in
+\texttt{docs/conjectures/gauge\_twirl\_trotter\_leakage.md}. It also shows that
+the four sets can raise the order of the leakage for some gate divisions and
+initial states, by a phase common to all four circuits and not by averaging.
+
+\end{document}

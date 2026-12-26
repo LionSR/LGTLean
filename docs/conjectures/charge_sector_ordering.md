@@ -1,8 +1,23 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
-Status: paper proofs, not formalized and not independently checked. Every inequality marked (N) below was compared
-with exact diagonalization for `N ≤ 8` and random `J`, `m`, without a violation. The conjecture is that of
-arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false (`one_dimensional_hamiltonian.md`).
+Status: Theorems 1 and 2, and Theorem 3 for `m > 0`, are proved in Lean. The case `m = 0` of Theorem 3 is a paper proof,
+not formalized; it was checked by a second reader, as was section 5. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
+without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
+(`one_dimensional_hamiltonian.md`).
+
+| Statement | Declaration (`LGTLean/Models/Schwinger/`) |
+|---|---|
+| `E(q) + J/2 ≤ E(q+1)` for `0 ≤ q < N/2` | `chargeEnergy_add_half_le` (`ChargeSectorOrdering.lean`) |
+| convexity of `E` | `two_mul_chargeEnergy_le` |
+| Theorem 2 | `chargeEnergy_neg_ordering_iff` |
+| Theorem 3, `m > 0` | `chargeEnergy_zero_lt_neg_one` (`ChargeSectorsPositiveMass.lean`) |
+| both halves if `3 m g² a³ > 1` | `chargeEnergy_ordering` |
+| both halves for `m = g`, `a = 1/g` | `chargeEnergy_ordering_source` |
+| (e), (f) | `windowEnergy_add_le`, `windowEnergy_add_add_le` (`HeightWindows.lean`) |
+| (d), the block bound | `windowEnergy_add_pairGain_le`, `windowEnergy_lt` (`HeightGap.lean`) |
+
+The Lean proof replaces the path integral by finite sums over walks of pairs of configurations, in which one of the two
+hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `HeightSystem.lean`, `HeightOrdering.lean`).
 
 ## Result
 
@@ -42,8 +57,10 @@ gives an inequality between sums of two lowest energies as `T → ∞`.
 ## 2. The exchange
 
 Let `P`, `Q` be two paths with the same step rule on a common interval of links, and let `C` be the union of the
-components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`). Suppose that `P - Q` has
-a constant strict sign on each end column that is used. For the shifted version below this is required of `Q - 1 - P`.
+components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`). Suppose that `P - Q ≥ 0`
+at all times on each end column that is used. For the shifted version below this is required of `Q - 1 - P`. (An earlier
+version asked for a strict sign, which fails in (e): there the two paths can be equal at the ends. Then the exchange is
+still reversible, and does nothing where they are equal.)
 
 **Lemma (exchange).** Exchanging `P` and `Q` on `C` gives two allowed paths. The map is injective, and it preserves
 the number of jumps and of particles. *Proof.* At neighbouring links the difference `P - Q` changes by at most one,
