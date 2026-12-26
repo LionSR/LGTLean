@@ -89,10 +89,10 @@ theorem Nested.eq_of_count (h : Nested v x) (h' : Nested v y) (hc : count x v = 
 theorem Nested.not_canMove (h : Nested v x) (hw : w + 1 < v) : ¬CanMove x w r := fun h1 ↦
   h1.2 (h w hw h1.1)
 
-/-- The hop of the first row that is in the strip `v + 1` and not in the strip `v`. -/
-theorem coef_ne_zero_of_min (hx : StrictAnti (level x v))
-    (hlow : ∀ r s, s ∈ x v → r ≤ s → r ∈ x v) (h : CanMove x v r)
-    (hmin : ∀ s, CanMove x v s → r ≤ s) : coef x v r ≠ 0 := by
+/-- **A box can always move to the left**: the hop of the first row that is in the strip `v + 1` and
+not in the strip `v` has an element different from zero. -/
+theorem coef_ne_zero_of_min (hx : StrictAnti (level x v)) (hx' : StrictAnti (level x (v + 1)))
+    (h : CanMove x v r) (hmin : ∀ s, CanMove x v s → r ≤ s) : coef x v r ≠ 0 := by
   refine prod_ne_zero_iff.2 fun s _ ↦ ?_
   by_cases hsr : s = r
   · rw [hsr, factor_self]
@@ -104,8 +104,8 @@ theorem coef_ne_zero_of_min (hx : StrictAnti (level x v))
     refine div_ne_zero ?_ (Int.cast_ne_zero.2 h1)
     have h5 : level x v r - level x v s + 1 ≠ 0 := by omega
     exact_mod_cast h5
-  · have h4 : s < r := lt_of_not_ge fun h5 ↦ h.2 (hlow r s h3.1 h5)
-    have h5 := hx h4
+  · have h4 := hx'.injective.ne hsr
+    rw [level_succ, level_succ x v r, ite_eq_left h3.1, ite_eq_right h.2, add_zero] at h4
     refine div_ne_zero ?_ (Int.cast_ne_zero.2 h1)
     have h6 : level x v r - level x v s - 1 ≠ 0 := by omega
     exact_mod_cast h6
@@ -135,7 +135,7 @@ theorem nested_of_ne_zero (hv : v ≤ n) {f : Chain N n k → ℂ}
       ⟨r₀, by simpa using hr₀⟩
     obtain ⟨r, hr, hmin⟩ := exists_min_image _ id hne
     have hr : CanMove x.val w r := (mem_filter.1 hr).2
-    have hc := coef_ne_zero_of_min (x.property.anti w) (hlow hx) hr fun s hs ↦
+    have hc := coef_ne_zero_of_min (x.property.anti w) (x.property.anti _) hr fun s hs ↦
       hmin s (mem_filter.2 ⟨mem_univ s, hs⟩)
     have hY := x.property.up hr (by omega) hc
     have h2 := hf w hw ⟨_, hY⟩

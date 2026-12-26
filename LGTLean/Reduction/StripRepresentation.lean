@@ -250,37 +250,6 @@ theorem range_words_eq_top (hk : k ≤ n) :
   obtain ⟨p, rfl⟩ := hf
   exact ⟨_, (number_words isHopRep (isTop hk) u p).symm⟩
 
-/-- **The hops connect all chains.** -/
-theorem connected (hk : k ≤ n) {Z : Set (Chain N n k)} (hZ : Z.Nonempty)
-    (h : ∀ v, v + 1 < n → ∀ x y, hopMatrix N n k v x y ≠ 0 → (x ∈ Z ↔ y ∈ Z)) : Z = Set.univ := by
-  have key : ∀ Z : Set (Chain N n k), top hk ∈ Z →
-      (∀ v, v + 1 < n → ∀ x y, hopMatrix N n k v x y ≠ 0 → (x ∈ Z ↔ y ∈ Z)) → Z = Set.univ := by
-    classical
-    intro Z hZ h
-    let W : Submodule ℂ (Chain N n k → ℂ) :=
-      { carrier := {f | ∀ x, x ∉ Z → f x = 0}
-        add_mem' := fun h1 h2 x hx ↦ by rw [Pi.add_apply, h1 x hx, h2 x hx, add_zero]
-        zero_mem' := fun x _ ↦ rfl
-        smul_mem' := fun c f h1 x hx ↦ by rw [Pi.smul_apply, h1 x hx, smul_zero] }
-    have hW : W = ⊤ := by
-      refine eq_top_of_stable hk (fun x hx ↦ ?_) (fun v hv f hf y hy ↦ ?_) fun u f hf x hx ↦ ?_
-      · rw [point_apply, ite_eq_right fun h' : x = top hk ↦ hx (h' ▸ hZ)]
-      · rw [returnOp_apply]
-        refine sum_eq_zero fun x _ ↦ ?_
-        by_cases h1 : hopMatrix N n k v x y = 0
-        · rw [h1, Complex.ofReal_zero, zero_mul]
-        · rw [hf x fun hx ↦ hy ((h v hv x y h1).1 hx), mul_zero]
-      · rw [numberOp, diagOp_apply, hf x hx, mul_zero]
-    refine Set.eq_univ_of_forall fun x ↦ by_contra fun hx ↦ ?_
-    have h1 : point x ∈ W := hW ▸ Submodule.mem_top
-    have h2 := h1 x hx
-    rw [point_apply, ite_eq_left rfl] at h2
-    exact one_ne_zero h2
-  by_cases h1 : top hk ∈ Z
-  · exact key Z h1 h
-  · have h2 := key Zᶜ h1 fun v hv x y hxy ↦ not_congr (h v hv x y hxy)
-    exact absurd hZ (by rw [Set.compl_univ_iff.1 h2]; exact Set.not_nonempty_empty)
-
 /-! ### The basis in another representation -/
 
 variable {κ M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis κ ℂ M}
