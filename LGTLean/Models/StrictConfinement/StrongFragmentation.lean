@@ -126,14 +126,17 @@ def tilings : ℕ → Finset (List Bool)
   | 1 => {[false]}
   | n + 2 => (tilings (n + 1)).image (false :: ·) ∪ (tilings n).image (true :: ·)
 
-theorem card_tilings_le (n : ℕ) : (tilings n).card ≤ Nat.fib (n + 1) := by
+theorem card_tilings (n : ℕ) : (tilings n).card = Nat.fib (n + 1) := by
   induction n using tilings.induct with
   | case1 => rfl
   | case2 => rfl
   | case3 n ih1 ih2 =>
-    rw [tilings, Nat.fib_add_two (n := n + 1), add_comm (Nat.fib _)]
-    exact (card_union_le _ _).trans
-      (add_le_add (card_image_le.trans ih1) (card_image_le.trans ih2))
+    rw [tilings, Nat.fib_add_two (n := n + 1), add_comm (Nat.fib _), card_union_of_disjoint,
+      card_image_of_injective _ List.cons_injective, card_image_of_injective _ List.cons_injective,
+      ih1, ih2]
+    simp only [disjoint_left, mem_image, not_exists, not_and]
+    rintro _ ⟨v, _, rfl⟩ u _
+    simp
 
 theorem false_cons_mem_tilings {n : ℕ} {w : List Bool} (h : w ∈ tilings n) :
     false :: w ∈ tilings (n + 1) := by
@@ -202,7 +205,7 @@ theorem reduced_bonds_eq_of_reachable {s s' : Config n} (h : (moveGraph n).Reach
 
 /-- Every fragment of the chain with `L = n + 3` spins has at most `F_L` configurations. -/
 theorem Fragment.dim_le (F : Fragment n) : F.dim ≤ Nat.fib (n + 3) := by
-  refine le_trans ?_ (card_tilings_le (n + 2))
+  refine le_trans ?_ (card_tilings (n + 2)).le
   rw [Fragment.dim, Nat.card_coe_set_eq, ← Set.ncard_coe_finset]
   refine Set.ncard_le_ncard_of_injOn (fun s ↦ skeleton (bonds (word s))) (fun s _ ↦ ?_) ?_
     (Finset.finite_toSet _)
