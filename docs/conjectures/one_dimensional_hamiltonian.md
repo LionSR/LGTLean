@@ -53,7 +53,9 @@ Mass `m ≥ 0` is probably the case that the authors had in mind. The proofs are
   `3 m g² a³ > 1`, and under a sharper condition that at `a = 1/g` allows `m ≥ 0.18 g`. So both halves of the conjecture hold at the
   parameters `m = g`, `a = 1/g` of the source, for every even `N` (`chargeEnergy_ordering_source`).
 * Paper proof, not formalized: `E^{(0)} < E^{(-1)}` for every even `N` at `m = 0`.
-* Open: `E^{(-1)} > E^{(0)}` for small `m > 0`. No violation was found for even `N ≤ 10`.
+* Paper proof with a certificate in rational arithmetic, not formalized: at `a = 1/g`, `E^{(0)} < E^{(-1)}` for every even `N`
+  and every `m ≥ 0` (section 7 of the note).
+* Open: `E^{(-1)} > E^{(0)}` for other `J/w` and small `m > 0`. No violation was found for even `N ≤ 10`.
 
 **Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can
 have nonzero charge for some parameters. It does not mention the conjecture. That the sectors can cross is therefore not new.
