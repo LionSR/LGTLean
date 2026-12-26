@@ -2929,6 +2929,13 @@ Stage 16, started:
   `LGT.YangMills.exists_limits_massless_torus`; compactness for tight sequences on countably many sites in
   `Reduction/{CompactStates,ConfigLimitState}.lean`, to be moved to QICLean)
 - [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
+- [x] massless quarks at low temperature: in the Gibbs state on the gauge-invariant states, for `θ ≤ x₀ a` and
+  `T ≤ j/y₀`, the mean number of links whose ends are not one empty and one full vertex is at most `ε D L^D`,
+  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
+  lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
+  `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
+- [ ] a density of such links is exponentially improbable: `⟨e^{2κ N_bad}⟩ ≤ e^{ε |Λ|}` for fixed `κ` at small `x₀`; it is
+  the input of a Peierls argument for the staggered density at positive temperature, `D ≥ 2`
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
