@@ -125,6 +125,7 @@ import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkDressing
 import LGTLean.Gauge.LinkSubdivision
+import LGTLean.Gauge.LocalParitySign
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
