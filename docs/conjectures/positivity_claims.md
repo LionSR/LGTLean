@@ -95,18 +95,37 @@ mass. There are no mesons, and every flavor current is conserved.
 same norm. So `⟨a,b⟩ = ⟨b,c⟩ = D/2` and `⟨c,a⟩ = -D/2`, and the weight is `-D⁴/8` up to a positive factor. An exact computation with
 unit Gaussian weight gives `D = 48`.
 
-**What is not refuted.**
+**The weight in the source.** Equation `partition_function_dual`, lines 113–125: a configuration is a set of exponents
+`j, k, l, n, n̄` on every link. Its weight is the integral over the scalar fields with the factor `exp(-(m² + 2d) ∑ |φ|²)` of
+the product over the links of `2 α^{3(n-n̄)} X^j Y^k Z^l Δ^n (Δ^*)^{n̄} / (g₁! g₂! j! k! l! n! n̄!)`, with `g₁ = k + 2l + n + n̄ + 1` and
+`g₂ = j + 2k + 3l + n + n̄ + 2` (lines 105–108). By lines 157–165, `Δ = (1/3!) ∑ d_{fgh}(y) d_{fgh}(x)^*` over ordered triples,
+that is, the sum over sets of three flavors with coefficient one. The multinomial expansion of `Δ^n / n!` gives the
+flavor-resolved weights with the factors `1 / ∏ n_{fgh}!`.
 
-- The conjecture can be read for the weights at given flavor-summed exponents, after the integration over the fields. In
-  the example the sum over the three pairs on every link is `tr G⁴ > 0` with the matrix `G` of the overlaps.
-- In that reading, mesons do not matter. With `Φ` the matrix of the fields of a site, `X, Y, Z` depend on `Φ Φ†` only, and
-  the determinants factor into a positive function of `Φ Φ†` and a part that depends on the flavor rotation. The sign is
-  that of a closed network of projectors on the representation of `U(N_f)` with `p` columns of length three.
-- For `N_f = 4` this projector is the symmetrizer on `p` copies of `ℂ⁴`, and the network is a sum of positive terms. So the
-  conjecture holds for `N_f = 4` in this reading. This is a proof on paper, not in Lean.
-- For `N_f = 5, 6` the networks tested numerically were all positive: up to seven sites with `p = 2` for `N_f = 5`, six
-  sites for `N_f = 6`, and up to six sites with `p = 3` for `N_f = 5` (random samples of graphs). This is open.
-- `N_f = 4` with flavor-dependent exponents was not decided.
+For the example above every link has `n = 2` with two different sets of flavors, so the link factor is `2 / (3! 4!) = 1/72`. With
+the normalized measure and `m² + 2d = 1` the weight is `24 · 24 · 48 · (-24) / 72⁴ = -2/81`, by exact integration of the monomials.
+
+**Four flavors, flavor-resolved: also negative** (exact integration, not in Lean). Take a block of `3 × 3` sites. One
+baryon runs around the eight outer sites. Three mesons `X` connect the center with three of its neighbors, and carry the
+flavors `(3,4)`, `(2,3)`, `(4,2)`, so that the baryon changes from `123` to `124` to `134` to `123`. The integrals are `6, 6, -6` at these
+three neighbors, `3` at the center and `6` at the five other sites, with the product `-5038848`. The link factors are positive. The
+examples in the source have two changes of flavor, where the signs cancel.
+
+**Flavor-summed exponents: open, and probably positive.**
+
+- Mesons do not matter for the sign. With `Φ` the matrix of the fields of a site, `X, Y, Z` depend on `Φ Φ†` only, and the
+  determinants factor into a positive function of `Φ Φ†` and a part that depends on the flavor rotation. The sign is that of
+  a closed network. Its lines carry `Λ³ℂ^{N_f}`, and at a site with `p` incoming and `p` outgoing baryons it has the projector on the
+  representation of `U(N_f)` with `p` columns of length three.
+- For `N_f = 4` this projector is the symmetrizer on `p` copies of `ℂ⁴` up to duality, and the network is a sum of positive
+  terms. So the conjecture holds for `N_f = 4` in this reading. This is a proof on paper, not in Lean.
+- For `N_f ≥ 5` no negative network was found, for `N_f = 5, 6`, `p = 2, 3` and up to eight sites, also with a search that
+  minimizes the value. The smallest value found is the dimension of the representation, for a ring with double links.
+- For `p = 2` the integral with unnormalized Gaussian fields is a polynomial in `N_f`. Written in powers of `N_f - N_c` it had only
+  nonnegative coefficients in all cases computed: `N_c = 3` with 2, 3, 4 sites (7 different polynomials) and `N_c = 2` with 3 to 6
+  sites (33 polynomials). This would imply positivity for these networks and all `N_f ≥ N_c`. It is an observation, not a proof.
+- An induction that removes one flavor at a time does not work directly: after the first step the lines have different
+  lengths, and the projector at a site is no longer determined by the types of its lines.
 
 ## Others
 
