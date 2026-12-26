@@ -560,6 +560,7 @@ import LGTLean.Examples.StringDressing
 import LGTLean.Examples.StringLifetime
 import LGTLean.Examples.StringLifetimeTorus
 import LGTLean.Examples.StringMetastable
+import LGTLean.Examples.StringOscillation
 import LGTLean.Examples.StringResonance
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StringTerms
@@ -2308,6 +2309,7 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.ArcWeight
 import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
@@ -2611,6 +2613,7 @@ import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.LowStatesCut
 import LGTLean.Reduction.LowStatesSubspace
+import LGTLean.Reduction.MatchingSum
 import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
@@ -2621,6 +2624,7 @@ import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PairChain
+import LGTLean.Reduction.PairChainOscillation
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
@@ -2792,6 +2796,7 @@ import LGTLean.Reduction.TwistedPartition
 import LGTLean.Reduction.TwistedPartitionShift
 import LGTLean.Reduction.TwoLevelOscillation
 import LGTLean.Reduction.TwoLevelResonance
+import LGTLean.Reduction.TwoLevelSupersolution
 import LGTLean.Reduction.TwoLevelSurvival
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState

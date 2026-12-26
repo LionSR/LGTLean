@@ -33,7 +33,7 @@ The errors depend neither on the time nor on the length.
 
 ## 3. Why the upper bound has no mass
 
-At the lowest order `Ω` is a sum over the orders of the `k` hops. Each term has `k - 1` energy denominators, most of them of the order of `M`, but there are many orders with several separate pairs. Pairs far from each other are independent. If their energies are treated one by one, as in the expansion in connected clusters, the sum is expected to be `θ (C θ/M)^{k-1}`, as in the lower bound. This is an expectation and not proved. The estimate above bounds the state in the norm of `ℓ²`, where many separate pairs add up, and so it cannot see this.
+At the lowest order `Ω` is a sum over the orders of the `k` hops. Each term has `k - 1` energy denominators, most of them of the order of `M`, but there are many orders with several separate pairs. Pairs far from each other are independent. If their energies are treated one by one, as in the expansion in connected clusters, the sum is expected to be `θ (C θ/M)^{k-1}`, as in the lower bound. For one colour this is proved, `LGT.FiniteGroupFermion.exists_string_oscillation`, `Ω ≤ M (7θ/M)^k`, see [`string_resonance.md`](string_resonance.md), section 3a. For `SU(N)` it is an expectation and not proved: there the elements of the hops and the energies depend on the diagrams, and the function of section 3a has to be found on the chains of diagrams. The estimate above bounds the state in the norm of `ℓ²`, where many separate pairs add up, and so it cannot see this.
 
 The bound `LGT.FiniteGroupFermion.overlap_sq_le` for one colour does not give it either: it holds for `M ≥ 240 J`, and it is `e^{-M/(400J)}` without a power of the hopping.
 
