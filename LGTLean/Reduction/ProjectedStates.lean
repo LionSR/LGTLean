@@ -49,8 +49,8 @@ theorem norm_sum_mul_le_of_decay (hρ0 : ∀ i j, 0 ≤ ρ i j) (hρt : ∀ i j 
 
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
 
-/-- **Localized projections on a band `W`** of `H = d + T`: the vectors `g_i` have projections `g'_i`
-on `W`, with `y_i = (H - ε) g'_i ∈ W`, and there is a number `ζ` with `1/2 ≤ |ζ|` such that
+/-- **Localized projections on a band `W`** of `H = d + T`: the vectors `g_i` have projections
+`g'_i` on `W`, with `y_i = (H - ε) g'_i ∈ W`, and there is a number `ζ` with `1/2 ≤ |ζ|` such that
 `|⟨g'_i, g'_j⟩ - |ζ|² δ_{ij}| ≤ η e^{-r ρ(i, j)}` and `|⟨g'_i, y_j⟩| ≤ K e^{-r ρ(i, j)}`. -/
 def HasLocalizedProjections {ι : Type*} [DecidableEq ι] (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))
     (ρ : ι → ι → ℝ) (r : ℝ) (W : Submodule ℂ ℓ²(X, ℂ)) (g : ι → ℓ²(X, ℂ)) (ε : ℂ) (η K : ℝ) :
@@ -132,8 +132,8 @@ theorem hasLocalizedProjections [DecidableEq ι] (hρ0 : ∀ i j, 0 ≤ ρ i j)
     fun Y i ↦ Submodule.sum_mem _ fun k _ ↦ Submodule.smul_mem _ _
       (Submodule.subset_span ⟨k, rfl⟩)
   have hζn : ‖starRingEnd ℂ ζ‖ ≤ 1 := by rwa [RCLike.norm_conj]
-  refine ⟨ζ, fun i ↦ ∑ k, A k i • Φ k, fun i ↦ ∑ k, c k i • Φ k, hζ', hmem A, hmem c, fun i w hw ↦ ?_,
-    fun i x ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩
+  refine ⟨ζ, fun i ↦ ∑ k, A k i • Φ k, fun i ↦ ∑ k, c k i • Φ k, hζ', hmem A, hmem c,
+    fun i w hw ↦ ?_, fun i x ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩
   · induction hw using Submodule.span_induction with
     | mem w hw =>
       obtain ⟨k, rfl⟩ := hw
