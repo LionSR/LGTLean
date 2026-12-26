@@ -35,8 +35,10 @@ the second order `t₀²/Δ'` of perturbation theory in the hopping. In the theo
 Then on every `L × L` torus there is a gauge-invariant ground state with the gap `(3/4) M₀`, and the
 entropy of the fermions and the links of every `a' × b'` rectangle is at most `C (a' + b')`, with
 `C` independent of `L`. **The gap is not a hypothesis.** For fixed `t₀` and large `g` the conditions
-hold for `M₀ ≥ c/g`, with a constant `c` that depends on `N` and `t₀`: the quarks may be as light as
-one likes, at sufficiently strong coupling.
+hold for `M₀ ≥ c/g`, with a constant `c` that depends on `N` and `t₀`: for every `δ > 0` the masses
+`|m_v| ≥ δ t₀` are allowed if `g` is large enough
+(`LGT.YangMills.exists_forall_hasTorusAreaLaw`). Masses below this bound, zero included, are not
+covered.
 
 *Proof.* A hop from a link without flux leaves flux
 (`LGT.YangMills.MatterSites.fermionCoupling_apply_eq_zero`). So from the states without flux a term
@@ -287,6 +289,52 @@ end General
 
 /-! ### `SU(N)` on the torus -/
 
+/-- **The conclusion of the theorems on light quarks**, for `SU(N)` on the `L × L` tori, a coupling
+`g`, a bound `t₀` of the hopping amplitudes, bounds `M₀ ≤ |m_v| ≤ m₁` of the masses, of either sign,
+and a period `ℓ` of the masses and the amplitudes: there are an orthonormal basis `b` of the states
+of a link, of eigenvectors of the electric energy, and `C ≥ 0`, such that for every multiple `L ≥ 2`
+of `ℓ` and every order `r` of the vertices of the torus the Hamiltonian
+
+`(g²/2) Σ_e E_e² + Σ_v m_v ψ†_v ψ_v - (1/(2 g²)) Σ_p (tr U_p + h.c.)
+  + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`,
+
+up to a constant, has a normalized gauge-invariant ground vector `Ψ`, with the gap `(3/4) M₀` on all
+states, with or without static charges, and on the gauge-invariant ones, and the entropy of the
+fermions and the links of every `a' × b'` rectangle is at most `C (a' + b')`. The states of a vertex
+with a negative mass are labelled by the holes. `C` may depend on `g`, `t₀`, `M₀`, `m₁`, `ℓ` and
+`N`, and not on `L`. -/
+def HasTorusAreaLaw {n : Type*} [Fintype n] [LinearOrder n] [Nontrivial n]
+    (μ : Measure (specialUnitaryGroup n ℂ)) [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
+    (T : ι → lieAlgebra (specialUnitaryHom n)) (g t₀ M₀ m₁ : ℝ) (ℓ : ℕ) : Prop :=
+  ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
+    (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
+    ∀ {L : ℕ} [NeZero L], 2 ≤ L → ℓ ∣ L →
+      ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ},
+      (∀ e, ‖t e‖ ≤ t₀) → (∀ v, M₀ ≤ |m v|) → (∀ v, |m v| ≤ m₁) →
+      (∀ w v i, t (v + ℓ • w, i) = t (v, i)) → (∀ w v, m (v + ℓ • w) = m v) →
+      ∀ r : ZMod L × ZMod L ↪ ℕ,
+      let matter := fun v ↦ holeMatter (specialUnitaryHom n) (m v)
+      let parity := fun v ↦ holeParity n (m v)
+      let coupling := ∑ p, couplingTerm
+        (fermionTerm b (FermionFock.basis n) (squareTorus L) matter parity r
+          (squareTorusPlaquettes L))
+        (fermionTermAdjoint b (FermionFock.basis n) (squareTorus L) matter parity r
+          (squareTorusPlaquettes L))
+        (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t p
+      ∃ (Ψ : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n)) (E₀ : ℝ),
+        FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev (fun _ ↦ g ^ 2 / 2) (g ^ 2 / 2)
+          (g ^ 2 / 2 * fundamentalCasimir n) ∅ (fun v s ↦ |m v| * s.card) s (k s)) coupling Ψ E₀
+            (3 / 4 * M₀) ∧
+        IsGappedGroundStateOn
+          (physicalSubspace b (FermionFock.basis n) (squareTorus L) matter o ∅)
+          (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ |m v| * s.card) coupling Ψ E₀
+            (3 / 4 * M₀) ∧
+        ∀ (v : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+          fermionEntropy (squareTorus L)
+            (fun v (s : Finset n) ↦ (-1) ^ ((holePerm (m v)).symm s).card) r Ψ
+            (torusRectangle v a' b') ≤ ENNReal.ofReal (C * (a' + b'))
+
 /-- **The gap and the area law for `SU(N)` with light quarks at strong coupling, on the torus**, for
 every `N ≥ 2`. Let `M₀ ≤ |m_v| ≤ m₁`, with masses of either sign, let `|t_e| ≤ t₀`, let the masses
 and the amplitudes have a period `ℓ`, for example `ℓ = 2` for staggered fermions, let
@@ -295,17 +343,9 @@ and the amplitudes have a period `ℓ`, for example `ℓ = 2` for staggered ferm
 
 `K² ≤ M₀ F`, `(1024 e N/(2 g²)) K⁴ ≤ M₀⁴ F`.
 
-There are an orthonormal basis `b` of the states of a link, of eigenvectors of the electric energy,
-and `C ≥ 0` such that for every multiple `L ≥ 2` of `ℓ` and every order `r` of the vertices of the
-`L × L` torus the Hamiltonian
-
-`(g²/2) Σ_e E_e² + Σ_v m_v ψ†_v ψ_v - (1/(2 g²)) Σ_p (tr U_p + h.c.)
-  + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`,
-
-up to a constant, has a normalized gauge-invariant ground vector `Ψ`, with the gap `(3/4) M₀` on all
-states, with or without static charges, and on the gauge-invariant ones, and the entropy of the
-fermions and the links of every `a' × b'` rectangle is at most `C (a' + b')`. The states of a vertex
-with a negative mass are labelled by the holes.
+Then on every `L × L` torus, `L` a multiple of `ℓ`, there is a gauge-invariant ground state with the
+gap `(3/4) M₀`, whose entropy on every `a' × b'` rectangle is at most `C (a' + b')`, with `C`
+independent of `L`; the precise statement is `LGT.YangMills.HasTorusAreaLaw`.
 
 **There is no hypothesis on the gap.** The amplitudes `t₀` may be much larger than the masses: for
 fixed `t₀` and large `g` the conditions allow masses of the order `1/g`. `C` depends on `g`, `t₀`,
@@ -321,34 +361,7 @@ theorem exists_fermionEntropy_le_torus_lightQuarks {n : Type*} [Fintype n] [Line
     (hK' : 1024 * Real.exp 1 * Fintype.card n * (1 / (2 * g ^ 2)) *
       (1024 * Real.exp 1 * Fintype.card n * max (1 / (2 * g ^ 2)) t₀) ^ 4 ≤
         M₀ ^ 4 * (g ^ 2 / 2 * fundamentalCasimir n)) (ℓ : ℕ) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom n))) (ev : κ → ℝ) (o : κ)
-      (_ : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir n)) (C : ℝ), 0 ≤ C ∧
-      ∀ {L : ℕ} [NeZero L], 2 ≤ L → ℓ ∣ L →
-        ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {m : ZMod L × ZMod L → ℝ},
-        (∀ e, ‖t e‖ ≤ t₀) → (∀ v, M₀ ≤ |m v|) → (∀ v, |m v| ≤ m₁) →
-        (∀ w v i, t (v + ℓ • w, i) = t (v, i)) → (∀ w v, m (v + ℓ • w) = m v) →
-        ∀ r : ZMod L × ZMod L ↪ ℕ,
-        let matter := fun v ↦ holeMatter (specialUnitaryHom n) (m v)
-        let parity := fun v ↦ holeParity n (m v)
-        let coupling := ∑ p, couplingTerm
-          (fermionTerm b (FermionFock.basis n) (squareTorus L) matter parity r
-            (squareTorusPlaquettes L))
-          (fermionTermAdjoint b (FermionFock.basis n) (squareTorus L) matter parity r
-            (squareTorusPlaquettes L))
-          (fun _ ↦ -(1 / (2 * (g : ℂ) ^ 2))) t p
-        ∃ (Ψ : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n)) (E₀ : ℝ),
-          FluxTail.IsGappedGroundState (fun k ↦ ∑ s, siteWeight ev (fun _ ↦ g ^ 2 / 2) (g ^ 2 / 2)
-            (g ^ 2 / 2 * fundamentalCasimir n) ∅ (fun v s ↦ |m v| * s.card) s (k s)) coupling Ψ E₀
-              (3 / 4 * M₀) ∧
-          IsGappedGroundStateOn
-            (physicalSubspace b (FermionFock.basis n) (squareTorus L) matter o ∅)
-            (latticeEnergy ev (fun _ ↦ g ^ 2 / 2) fun v s ↦ |m v| * s.card) coupling Ψ E₀
-              (3 / 4 * M₀) ∧
-          ∀ (v : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
-            fermionEntropy (squareTorus L)
-              (fun v (s : Finset n) ↦ (-1) ^ ((holePerm (m v)).symm s).card) r Ψ
-              (torusRectangle v a' b') ≤ ENNReal.ofReal (C * (a' + b')) := by
+    HasTorusAreaLaw μ T g t₀ M₀ m₁ ℓ := by
   classical
   have hC : 0 < fundamentalCasimir n := fundamentalCasimir_pos
   have hg2 : 0 < g ^ 2 / 2 := by positivity
@@ -422,6 +435,55 @@ theorem exists_fermionEntropy_le_torus_lightQuarks {n : Type*} [Fintype n] [Line
   rw [abs_of_nonneg (by positivity)]
   exact mul_le_mul (hm₁ v) (by exact_mod_cast Finset.card_le_univ s) (Nat.cast_nonneg _)
     ((abs_nonneg _).trans (hm₁ v))
+
+/-- **Quarks as light as one likes compared with the hopping amplitude, at sufficiently strong
+coupling.** For every `N ≥ 2`, every bound `t₀ > 0` of the hopping amplitudes and every `δ > 0`
+there is `g₀ > 0` such that for all `g ≥ g₀`, all masses with `δ t₀ ≤ |m_v| ≤ m₁` and every period
+`ℓ` the gap and the area law on the torus hold (`LGT.YangMills.HasTorusAreaLaw`), with the gap
+`(3/4) δ t₀`. `g₀` depends on `N`, `t₀` and `δ` only. -/
+theorem exists_forall_hasTorusAreaLaw {n : Type*} [Fintype n] [LinearOrder n]
+    [Nontrivial n] (μ : Measure (specialUnitaryGroup n ℂ))
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {T : ι → lieAlgebra (specialUnitaryHom n)} (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) {t₀ δ : ℝ} (ht₀ : 0 < t₀) (hδ : 0 < δ) :
+    ∃ g₀ : ℝ, 0 < g₀ ∧ ∀ g, g₀ ≤ g → ∀ (m₁ : ℝ) (ℓ : ℕ),
+      HasTorusAreaLaw μ T g t₀ (δ * t₀) m₁ ℓ := by
+  have hC : 0 < fundamentalCasimir n := fundamentalCasimir_pos
+  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+  set C := fundamentalCasimir n
+  set M := δ * t₀ with hM
+  have hM0 : 0 < M := by positivity
+  set A : ℝ := 1024 * Real.exp 1 * Fintype.card n with hA
+  have hA0 : 0 < A := by positivity
+  set K := A * t₀ with hK
+  have hK0 : 0 < K := by positivity
+  refine ⟨1 + 1 / (2 * t₀) + 2 * M / C + 2 * K ^ 2 / (M * C) + 2 * (A * K ^ 4) / (M ^ 4 * C),
+    by positivity, fun g hg m₁ ℓ ↦ ?_⟩
+  have p1 : 0 < 1 / (2 * t₀) := by positivity
+  have p2 : 0 < 2 * M / C := by positivity
+  have p3 : 0 < 2 * K ^ 2 / (M * C) := by positivity
+  have p4 : 0 < 2 * (A * K ^ 4) / (M ^ 4 * C) := by positivity
+  have g1 : 1 ≤ g := by linarith
+  have g0 : 0 < g := by linarith
+  have hgg : g ≤ g ^ 2 := by nlinarith
+  have h1 : 1 / (2 * g ^ 2) ≤ t₀ := by
+    have h : 1 / (2 * t₀) ≤ g ^ 2 := by linarith
+    rw [div_le_iff₀ (by positivity)] at h ⊢
+    linarith
+  have h2 : 1 / (2 * g ^ 2) ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    linarith
+  have key {u v : ℝ} (hv : 0 < v) (h : 2 * u / (v * C) ≤ g ^ 2) : u ≤ v * (g ^ 2 / 2 * C) := by
+    rw [div_le_iff₀ (by positivity)] at h
+    linarith
+  refine exists_fermionEntropy_le_torus_lightQuarks μ hT hTh m₁ g0.ne' hM0 ?_ ?_ ?_ ℓ
+  · have h3 := key (u := M) one_pos (by rw [one_mul]; linarith)
+    rwa [one_mul] at h3
+  · rw [max_eq_right h1]
+    exact key hM0 (by linarith)
+  · rw [max_eq_right h1]
+    refine le_trans ?_ (key (u := A * K ^ 4) (by positivity) (by linarith))
+    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hA0.le h2) (by positivity)
 
 end YangMills
 
