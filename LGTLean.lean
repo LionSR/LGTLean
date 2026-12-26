@@ -61,6 +61,7 @@ import LGTLean.Examples.OneLink.PlaquetteLoops
 import LGTLean.Examples.OneLink.PlaquettePainleve
 import LGTLean.Examples.OneLink.PolyakovLattice
 import LGTLean.Examples.OneLink.Scaling
+import LGTLean.Examples.OneLink.SchurCorner
 import LGTLean.Examples.OneLink.SchwingerDyson
 import LGTLean.Examples.OneLink.SemicircleMoment
 import LGTLean.Examples.OneLink.SimplicialAction
