@@ -629,10 +629,13 @@ theorem chargeEnergy_neg_one_lt_zero (k : ℕ) {J w m : ℝ} (hw : 0 ≤ w)
     · rcases Nat.mod_two_eq_zero_or_one (v : ℕ) with h | h <;> simp [hv, h]
   have hf : ∀ e, flux (bccjBackground 0) s₁ e = 0 := by
     intro e
+    unfold flux
     refine Finset.sum_eq_zero fun v hv ↦ ?_
-    rw [hc, ite_eq_right]
-    rintro rfl
-    exact absurd (Finset.mem_Iic.mp hv) (not_le.mpr (Fin.castSucc_lt_last e))
+    have h : v ≠ Fin.last _ := by
+      rintro rfl
+      exact absurd (Finset.mem_Iic.mp hv) (not_le.mpr (Fin.castSucc_lt_last e))
+    rw [hc, ite_eq_right_iff]
+    exact fun h' ↦ absurd h' h
   have hd : diagEnergy J m s₁ = -m * k := by
     rw [diagEnergy, sum_bccjMass]
     simp [hf, hc, apply_ite]

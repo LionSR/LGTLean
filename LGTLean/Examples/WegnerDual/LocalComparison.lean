@@ -70,13 +70,14 @@ lemma bond_trans (hN : 2 ≤ N) {l l' : Link L} {μ ν μ' ν' : Fin 3} {r r' : 
       simp only [mem_filter, mem_univ, true_and, not_not, Pi.sub_apply, sub_eq_zero] at hb hc
       by_contra hne
       refine hl' (b - c) (sub_ne_zero.2 hne) ?_
-      rw [sub_eq_add_neg, bd_add, bd_neg, Pi.add_apply, Pi.neg_apply]
-      change B b l' + -B c l' = 0
-      rw [← hb, ← hc, add_neg_cancel]
-    have := card_filter_add_card_filter_not (s := (univ : Finset (ZMod N)))
-      (fun b ↦ (σ - B b) l' ≠ 0)
+      have e : B (b - c) l' = B b l' - B c l' := by
+        rw [hB, sub_eq_add_neg, bd_add, bd_neg, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg]
+      rw [e, ← hb, ← hc, sub_self]
+    have : #{b | (σ - B b) l' ≠ 0} + #{b | ¬ (σ - B b) l' ≠ 0} = #(univ : Finset (ZMod N)) :=
+      card_filter_add_card_filter_not (s := (univ : Finset (ZMod N))) fun b ↦ (σ - B b) l' ≠ 0
     rw [card_univ, ZMod.card] at this
-    have h3 : (N : ℝ) ≤ #{b | (σ - B b) l' ≠ 0} + 1 := by exact_mod_cast (by omega)
+    have h3' : N ≤ #{b | (σ - B b) l' ≠ 0} + 1 := by omega
+    have h3 : (N : ℝ) ≤ #{b | (σ - B b) l' ≠ 0} + 1 := by exact_mod_cast h3'
     have h4 : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   set X : ZMod N → (Link L → ZMod N) → ℝ := fun b σ ↦
@@ -112,7 +113,7 @@ lemma bond_trans (hN : 2 ≤ N) {l l' : Link L} {μ ν μ' ν' : Fin 3} {r r' : 
   have hsum : N / 2 * bond l μ ν r ψ ≤
       3 * (N * bond l μ' ν' r' ψ + N * bond l' μ ν r ψ + N * bond l μ' ν' r' ψ) := by
     calc _ = ∑ a, ∑ σ, N / 2 * (if σ l = 0 then 0 else ‖ψ σ - ψ (σ - P a)‖ ^ 2) := by
-          rw [bond, mul_sum]; simp only [mul_sum]
+          rw [bond, mul_sum]; simp only [mul_sum]; rfl
       _ ≤ ∑ a, ∑ σ, ∑ b, 3 * (X b σ + Y a (σ - B b) + X b (σ - P a)) :=
           sum_le_sum fun a _ ↦ sum_le_sum fun σ _ ↦ key a σ
       _ = ∑ a : ZMod N, ∑ b, ∑ σ, 3 * (X b σ + Y a (σ - B b) + X b (σ - P a)) :=
@@ -152,7 +153,8 @@ lemma bd_translate (μ ν : Fin 3) (r : Site L) (a : ZMod N) (l : Link L) (x : S
     bd μ ν (r + x) a (l.1 + x, l.2) = bd μ ν r a l := by
   have h (i : Fin 3) (y : Site L) : ((l.1 + x, l.2) = (y + x, i)) = (l = (y, i)) := by
     rw [Prod.ext_iff, Prod.ext_iff]; simp
-  rw [bd_apply, bd_apply, add_right_comm r x, add_right_comm r x, h, h, h, h]
+  rw [bd_apply, bd_apply, add_right_comm r x, add_right_comm r x]
+  simp only [h]
 
 lemma Cost.swap {n : ℕ} {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Cost N n l μ ν r) :
     Cost N n l ν μ r :=

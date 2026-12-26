@@ -12,8 +12,8 @@ import LGTLean.Models.TransferMatrix.PolyakovOrder
 
 The pure `SU(N)` theory on the torus `(ℤ/L)^d`, `d ≥ 2`, with the Gauss law, **without the magnetic
 term**, `H = a Σ_e E_e²`, and without a cutoff of the links. For every `ε > 0` there is
-`s₀ > 0` such that for all temperatures `T = 1/β₀` with `β₀ a ≤ s₀`, all large `L` with `4 ∣ L`, and **all** pairs
-of vertices `x`, `y`,
+`s₀ > 0` such that for all temperatures `T = 1/β₀` with `β₀ a ≤ s₀`, all large `L` with `4 ∣ L`, and
+**all** pairs of vertices `x`, `y`,
 
 `Z_{xy} / Z ≥ N² (1 - ε)`
 

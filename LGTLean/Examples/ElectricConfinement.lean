@@ -20,8 +20,8 @@ finite lattice with at most `k` links at a vertex, and for all vertices `x`, `y`
 `|Z_{xy}| ≤ 4 N² (C e^{-s c₀})^{ℓ(x)} Z`
 
 (`LGT.YangMills.exists_norm_staticPartition_electric_le`) for every function `ℓ` of the vertices
-with `ℓ(y) = 0` that changes by at most one along a link, such as the distance to `y`. For `a_e = a` the
-free energy of a static quark and an antiquark at the distance `r` is at least
+with `ℓ(y) = 0` that changes by at most one along a link, such as the distance to `y`. For `a_e = a`
+the free energy of a static quark and an antiquark at the distance `r` is at least
 `(a c₀ - T log C) r - T log (4 N²)` (`LGT.YangMills.le_staticFreeEnergy_of_le`): it grows linearly,
 and the lower bound of the string tension tends to `a c₀` for `T → 0`. For `SU(N)` the gap is
 `c₀ = C_F = (N² - 1)/(2N)`.
