@@ -200,6 +200,7 @@ theorem exists_insertion_influence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ}
   classical
   obtain ⟨k₀, H⟩ := exists_influence_le hκ.le hb hJ hh hC₀ hc₀ hC hθ
   obtain ⟨C', c', hC', hc', R₀, H⟩ := H (max k₀ (r + 1)) (le_max_left _ _)
+  replace H := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell
   set k := max k₀ (r + 1) with hk
   have hrk : r < k := le_max_right k₀ (r + 1)
   refine ⟨3 ^ (2 * (2 * r ^ 2)) * C', c', by positivity, hc', max R₀ (k + 1),
@@ -250,7 +251,7 @@ theorem exists_insertion_influence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ}
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
       · obtain ⟨x, hx, h1⟩ := (exists_common_cell (m := m) hkR ha hb (if e.2 then 0 else 1)).1
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
-  have h1 := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell R hRR L m hm s hs n hn o φ (3 ^ (2 * (2 * r ^ 2)))
+  have h1 := H R hRR L m hm s hs n hn o φ (3 ^ (2 * (2 * r ^ 2)))
     (fun O O' hO ↦ by
       rw [hφG]
       refine hG _ _ ?_
