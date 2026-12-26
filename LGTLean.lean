@@ -1162,6 +1162,7 @@ import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
+import LGTLean.Models.YangMills.PositiveWaves
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.ReflectedGauge
@@ -1744,6 +1745,7 @@ import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
+import LGTLean.Net.TracePositivity
 import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
@@ -2277,6 +2279,8 @@ import LGTLean.Reduction.PositionParityThermal
 import LGTLean.Reduction.PositionSign
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.PositiveGroundState
+import LGTLean.Reduction.PositiveResolvent
+import LGTLean.Reduction.PositiveTrace
 import LGTLean.Reduction.ProductGroundGap
 import LGTLean.Reduction.ProductState
 import LGTLean.Reduction.ProductSymmetry
