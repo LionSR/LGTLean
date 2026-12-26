@@ -141,6 +141,8 @@ that occur in gauge-invariant states. With `y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`,
   `[E₀, E₀ + y j]` and the gap `(1 - B w) Δ₀ j` above `E₀`;
 * the mean of `a E_e²` is bounded in every normalized state of their span, by a number of the order
   `ρ j + τ a`;
+* the span has one orthonormal basis `φ_0`, `φ_1` in which for every vertex `v` the matrix of the
+  density `n_v / N` is that of the two patterns up to `B w + 4 y / ((1 - B w) Δ₀) + 8 τ`;
 * for every vertex the span has an orthonormal basis in which the form of the density `n_v / N` is
   diagonal, and its two values `m`, `1 - m` satisfy
   `(2 m - 1)² ≥ 1 - 4 ((2 (1 + 3 ρ/κ₀) w + y) / ((1 - B w) Δ₀) + ρ + 24 τ)`. -/
@@ -189,6 +191,12 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
           a * ∑' x : E ⊕ V → κ × Finset n, ev (x (.inl e)).1 * ‖φ x‖ ^ 2 ≤
             9 * (ρ * j) + 1100 * τ * Real.exp (wallRate (Fintype.card n) κ₀ * 3) *
               (3 * (ρ * j) / (wallRate (Fintype.card n) κ₀ - 4) + a * c / 4)) ∧
+        (∃ φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n), Orthonormal ℂ φ ∧
+          (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+          ∀ (v : V) {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
+            (∀ ψ x, N₀ ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) → ∀ i j,
+              ‖⟪φ i, N₀ (φ j)⟫_ℂ - if i = j ∧ (s v ^^ i) = true then 1 else 0‖ ≤
+                B * w + 4 * y / ((1 - B * w) * Δ₀) + 8 * τ) ∧
         ∀ (v₀ : V) {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
           (∀ ψ x, N₀ ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
           ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
@@ -236,8 +244,8 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     exact nonneg_of_mul_nonneg_left ((mul_nonneg h1 hθ.le).trans hwall) ha
   have hy0 : 0 ≤ y := by rw [hy]; positivity
   have hρ0 : 0 ≤ ρ := by rw [hρ]; positivity
-  obtain ⟨Ψ, En, E₀, hΨ, hloc, hord⟩ := H (α := a) (η := y * j / 2) (Δ₀ := Δ₀ * j)
-    (fockSign V n) r hE hs hconn htr ha (fun e k ↦ by rw [hm.add_eq]) hCj hCjF hW hWs
+  obtain ⟨Ψ, En, E₀, hΨ, hloc, ⟨χ, hχ, hχs, hbas⟩, hord⟩ := H (α := a) (η := y * j / 2)
+    (Δ₀ := Δ₀ * j) (fockSign V n) r hE hs hconn htr ha (fun e k ↦ by rw [hm.add_eq]) hCj hCjF hW hWs
     hWw hw0 hw (by positivity) hΔ (by rw [hJN, hy]; ring) (by
       have := mul_lt_mul_of_pos_right hyΔ hj0
       linarith)
@@ -305,7 +313,31 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       ∃ χ ∈ Submodule.span ℂ (Set.range Ψ), star U χ = φ := fun φ hφ ↦ by
     rw [span_range_apply] at hφ
     exact hφ
-  refine ⟨_, _, _, h2, fun φ hφ hφ1 e ↦ ?_, fun v₀ N₀ hN₀ ↦ ?_⟩
+  -- the densities in the transformed frame
+  have hUC : U * Cj = Cj * U := by
+    have h3 := hUN ∅ Cj fun X _ O hO ↦ (h𝒞W X O hO Cj (Set.mem_insert _ _)).symm
+    rw [Finset.card_empty, Nat.cast_zero, mul_zero, zero_mul] at h3
+    exact sub_eq_zero.1 (norm_le_zero_iff.1 h3)
+  have hdens : ∀ (v₀ : V)
+      {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
+      (∀ ψ x, N₀ ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
+      IsSelfAdjoint (U * N₀ * star U) ∧ ‖U * N₀ * star U - N₀‖ ≤ 8 * τ ∧
+        U * N₀ * star U * Cj = Cj * (1 - U * N₀ * star U) := by
+    intro v₀ N₀ hN₀
+    have hNC : N₀ * Cj = Cj * (1 - N₀) := mul_eq_mul_one_sub hN₀ fun x y hxy ↦ by
+      rw [← add_div, div_eq_one_iff_eq hN.ne']
+      exact_mod_cast hCj.card_add x y hxy v₀
+    have hUN' : ‖U * N₀ - N₀ * U‖ ≤ 8 * τ := by
+      have h3 := hUN {.inr v₀} N₀ fun X hX O hO ↦
+        (commute_density r hN₀ (fun h0 ↦ hX ⟨_, Finset.mem_inter.2
+          ⟨h0, Finset.mem_singleton_self _⟩⟩) hO).symm
+      rw [Finset.card_singleton, Nat.cast_one, mul_one] at h3
+      exact h3.trans (mul_le_of_le_one_right (by positivity) (norm_le_one_of_density hN₀))
+    exact conj_properties hUu.2 hUu.1 (isSelfAdjoint_of_density hN₀) hUN' hUC hNC
+  refine ⟨_, _, _, h2, fun φ hφ hφ1 e ↦ ?_, ⟨fun i ↦ star U (χ i),
+    ⟨fun i ↦ (hUnorm _).trans (hχ.1 i), fun i j hij ↦
+      (inner_star_apply hUu.2 _ _).trans (hχ.2 hij)⟩, fun i ↦ ?_, fun v₀ N₀ hN₀ i j ↦ ?_⟩,
+    fun v₀ N₀ hN₀ ↦ ?_⟩
   · obtain ⟨χ, hχ, rfl⟩ := hspan φ hφ
     rw [hUnorm] at hφ1
     set ρJ := ρ * j
@@ -379,40 +411,24 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
       (by positivity)) h11
     exact mul_le_mul_of_nonneg_left hcard (by linarith)
-  · -- the density in the transformed frame
-    have hf0 : ∀ x : E ⊕ V → κ × Finset n, 0 ≤ ((x (.inr v₀)).2.card / Fintype.card n : ℝ) :=
-      fun x ↦ by positivity
-    have hf1 : ∀ x : E ⊕ V → κ × Finset n, ((x (.inr v₀)).2.card / Fintype.card n : ℝ) ≤ 1 :=
-      fun x ↦ (div_le_one hN).2 (by exact_mod_cast (x (.inr v₀)).2.card_le_univ)
-    have hN1 : ‖N₀‖ ≤ 1 := by
-      refine N₀.opNorm_le_bound zero_le_one fun ψ ↦ ?_
-      rw [one_mul]
-      refine lp.norm_mono two_ne_zero fun x ↦ ?_
-      rw [hN₀, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hf0 x)]
-      exact mul_le_of_le_one_left (norm_nonneg _) (hf1 x)
-    have hNs : IsSelfAdjoint N₀ := by
-      rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
-      intro ψ χ
-      change ⟪N₀ ψ, χ⟫_ℂ = ⟪ψ, N₀ χ⟫_ℂ
-      rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-      refine tsum_congr fun x ↦ ?_
-      rw [hN₀, hN₀]
-      simp only [RCLike.inner_apply, map_mul, Complex.conj_ofReal]
-      ring
-    have hUC : U * Cj = Cj * U := by
-      have h3 := hUN ∅ Cj fun X _ O hO ↦ (h𝒞W X O hO Cj (Set.mem_insert _ _)).symm
-      rw [Finset.card_empty, Nat.cast_zero, mul_zero, zero_mul] at h3
-      exact sub_eq_zero.1 (norm_le_zero_iff.1 h3)
-    have hNC : N₀ * Cj = Cj * (1 - N₀) := mul_eq_mul_one_sub hN₀ fun x y hxy ↦ by
-      rw [← add_div, div_eq_one_iff_eq hN.ne']
-      exact_mod_cast hCj.card_add x y hxy v₀
-    have hUN' : ‖U * N₀ - N₀ * U‖ ≤ 8 * τ := by
-      have h3 := hUN {.inr v₀} N₀ fun X hX O hO ↦
-        (commute_density r hN₀ (fun h0 ↦ hX ⟨_, Finset.mem_inter.2
-          ⟨h0, Finset.mem_singleton_self _⟩⟩) hO).symm
-      rw [Finset.card_singleton, Nat.cast_one, mul_one] at h3
-      exact h3.trans (mul_le_of_le_one_right (by positivity) hN1)
-    obtain ⟨h3, h4, h5⟩ := conj_properties hUu.2 hUu.1 hNs hUN' hUC hNC
+  · rw [span_range_apply]
+    exact ⟨_, hχs i, rfl⟩
+  · -- the basis near the patterns
+    have h3 : ⟪star U (χ i), N₀ (star U (χ j))⟫_ℂ =
+        ⟪χ i, N₀ (χ j)⟫_ℂ + ⟪χ i, (U * N₀ * star U - N₀) (χ j)⟫_ℂ := by
+      rw [← inner_add_right, sub_apply, add_sub_cancel]
+      exact ContinuousLinearMap.adjoint_inner_left U _ _
+    have h4 : ‖⟪χ i, (U * N₀ * star U - N₀) (χ j)⟫_ℂ‖ ≤ 8 * τ := by
+      refine (norm_inner_le_norm _ _).trans ?_
+      rw [hχ.1 i, one_mul]
+      refine ((U * N₀ * star U - N₀).le_opNorm _).trans ?_
+      rw [hχ.1 j, mul_one]
+      exact (hdens v₀ hN₀).2.1
+    rw [h3, add_sub_right_comm]
+    refine (norm_add_le _ _).trans (add_le_add ((hbas v₀ hN₀ i j).trans (le_of_eq ?_)) h4)
+    rw [← mul_div_mul_right (4 * y) ((1 - B * w) * Δ₀) hj0.ne']
+    congr 2 <;> ring
+  · obtain ⟨h3, h4, h5⟩ := hdens v₀ hN₀
     obtain ⟨φ, m, hφ, hφs, hφN, hφm⟩ := hord v₀ hN₀ h3 h4 h5
     obtain ⟨h6, h7, h8⟩ := exists_diagonal_of_conj hUu.2 hφ hφs hφN
     refine ⟨_, m, h6, h7, h8, fun i j hij ↦ ⟨(hφm i j hij).1,
