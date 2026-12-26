@@ -149,6 +149,8 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
+import LGTLean.Examples.LoopLawElectric
+import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBosons
 import LGTLean.Examples.LoopMethodBound
@@ -1118,7 +1120,6 @@ import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
-import LGTLean.Models.YangMills.LoopWeight
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
@@ -1582,6 +1583,7 @@ import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
+import LGTLean.Net.ProductSum
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.DressedLocalization
