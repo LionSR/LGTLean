@@ -354,7 +354,28 @@ For every range `r ≥ 1`, with `n_c = 1 / (r + 1)`, in the limit `L → ∞` at
 
 So `β = 1`, with the amplitude `2 / n_c`.
 
-Status: a proof on paper and numerics, nothing in Lean.
+**Proved in Lean** (`LGTLean/Models/EastModel/`), for every range `r ≥ 1` and the average of the source over all
+configurations with a fixed number of particles:
+
+| Statement | Theorem |
+|---|---|
+| The hops conserve the records of the walk | `Connected.isRecord_iff` |
+| The sites determined by the records are frozen | `IsHoleSite.frozen`, `IsFirstSite.frozen` |
+| No others, except near the right end of the chain | `Frozen.isHoleSite_or`, `Frozen.isFirstSite_or` |
+| Number of frozen sites up to an error at the right end, for each configuration | `le_numFrozen_add`, `numFrozen_le` |
+| Limit `max 0 (1 - (n / n_c)²)` for `N_L / L → n < 1` | `tendsto_frozenFraction` |
+| `n_c = 1 / (r + 1)` and `β = 1` with the amplitude `2 / n_c`, as consequences | `frozenLimit_eq_zero_iff`, `tendsto_frozenLimit_div` |
+
+The error of the average number of frozen sites is at most of the order `√L`, relative to the average
+number of records (`abs_avg_numFrozen_sub_le`). The model is one of particles with a kinetic
+constraint and not a gauge theory. The distribution `P(l)` and the exponent `ν` are not in Lean, and
+neither is the version with independent sites.
+
+An independent enumeration by another session, for `r = 1` and `n = 0.4`, gives `0.760, 0.603, 0.540,
+0.505` for `L = 5, 10, 15, 20`, with an extrapolation near `0.35`: the corrections for short chains are
+large.
+
+The sketch that led to the proof:
 
 - Let a walk go up by `r` at a particle and down by `1` at a hole. An allowed hop from or to the site
   `l` does not change the set of records, the sites where the walk is lower than ever before: the

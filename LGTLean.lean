@@ -545,6 +545,9 @@ import LGTLean.Models.Digitization.TorusLevels
 import LGTLean.Models.Digitization.TorusLower
 import LGTLean.Models.Digitization.TorusWave
 import LGTLean.Models.Digitization.VertexForm
+import LGTLean.Models.EastModel.Average
+import LGTLean.Models.EastModel.Count
+import LGTLean.Models.EastModel.FreezingTransition
 import LGTLean.Models.EastModel.Frozen
 import LGTLean.Models.EastModel.Records
 import LGTLean.Models.FiniteGroupFermion.Colour

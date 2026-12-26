@@ -2540,6 +2540,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the pair-flip model on rectangles of the square lattice, arXiv:2108.10324 (`Models/PairFlip/`):
   apart from the frozen configurations there is one fragment for each value of the charges, which the
   source calls likely. See `docs/conjectures/dynamics_candidates.md`
+- [x] the freezing transition of the particle-conserving East model, arXiv:2307.01993
+  (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
+  frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
