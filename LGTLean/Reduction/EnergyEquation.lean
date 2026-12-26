@@ -398,8 +398,16 @@ theorem linearTerm_mem {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL
   · rw [ite_eq_right h1]
     exact Submodule.zero_mem _
 
+/-- The terms of the series for the solution of the linear equation. -/
+def solutionTerm (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :
+    ℕ → Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ
+  | 0 => fun Z ↦ invEnergy h I Z J hJ hh * K Z
+  | j + 1 => fun Z ↦ -(invEnergy h I Z J hJ hh * linearTerm h I V (solutionTerm hJ hh V K j) Z)
+
 /-- **The solution of the linear equation, in the same norm.** `𝒞_Z` are closed spaces of admissible
-operators that contain the terms of the equation. -/
+operators that contain the terms of the equation. The solution is the sum of an explicit series, so
+that it has the symmetries of the equation. -/
 theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {v k : Finset 𝔼 → ℝ} {c a a' n : ℝ} (hc : 0 ≤ c) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty)
@@ -423,7 +431,8 @@ theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
       (∀ X, patternCut h I X * O X = 0) ∧
       (∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * n) ∧
       (∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z)) ∧
-      ∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0 := by
+      (∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) ∧
+      ∀ Z, HasSum (fun j ↦ solutionTerm (I := I) hJ hh V K j Z) (O Z) := by
   classical
   let R := fun Z ↦ invEnergy h I Z J hJ hh
   have hPR : ∀ Z, patternCut h I Z * R Z = 0 := fun Z ↦ by
@@ -556,7 +565,8 @@ theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
     rw [h5] at h4
     rw [mul_sub, sub_eq_add_neg, ← h4]
     abel
-  refine ⟨O, t, hmem, fun X ↦ ⟨h𝒞a X _ (hmem X), ?_, fun b ↦ ?_⟩, hPO, fun e ↦ ?_, heq, fun Z ↦ ?_⟩
+  refine ⟨O, t, hmem, fun X ↦ ⟨h𝒞a X _ (hmem X), ?_, fun b ↦ ?_⟩, hPO, fun e ↦ ?_, heq, fun Z ↦ ?_,
+    fun Z ↦ ?_⟩
   · refine ((hO X).mul_right (patternCut h I X)).unique ?_
     simp only [fun j ↦ ((hgood j).2.1 X).mul_pattern]
     exact hO X
@@ -569,6 +579,16 @@ theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
     have h2 : HasSum (fun j : ℕ ↦ (1 / 2 : ℝ) ^ j * n) (2 * n) := hasSum_geometric_two.mul_right n
     exact hasSum_le (fun j ↦ hsize j e) h1 h2
   · rw [mul_sub, hPK, hPT, sub_zero]
+  · have h1 : ∀ j, solutionTerm hJ hh V K j = (p j).1 := fun j ↦ by
+      induction j with
+      | zero => exact (funext hp₀K).symm
+      | succ j ih =>
+        rw [hpS]
+        refine funext fun X ↦ ?_
+        rw [(hnext _ (hgood j)).2.1 X, ← ih]
+        rfl
+    simp only [h1]
+    exact hO Z
 
 end Solution
 

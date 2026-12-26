@@ -2562,6 +2562,7 @@ import LGTLean.Reduction.PairChain
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
+import LGTLean.Reduction.PatternBalance
 import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternLevels
@@ -2684,6 +2685,7 @@ import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.StrongProductFormula
 import LGTLean.Reduction.SubspaceGroundEnergy
+import LGTLean.Reduction.SymmetricStage
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.Thermal.AreaLaw
 import LGTLean.Reduction.Thermal.FluxEntropy
