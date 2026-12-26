@@ -1828,6 +1828,7 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.ColumnBound
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
@@ -1896,11 +1897,14 @@ import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EncodeRange
+import LGTLean.Reduction.EnergyColumn
+import LGTLean.Reduction.EnergyCreator
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
 import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
+import LGTLean.Reduction.EnergyEquation
 import LGTLean.Reduction.ExternalCharge
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
