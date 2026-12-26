@@ -325,7 +325,6 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | topological order for `h = 0`, `l` | `HasTopologicalOrder`, `exists_topologicalOrder_iff` | `Examples/Z2Square/` |
 | Theorem A | `exists_uniformTwoFieldOrder` | `Examples/Z2Square/TwoFieldOrder.lean` |
 | Theorem A′ (E for one `κ > 0`) | `exists_stableLocalOrder` | `Examples/Z2Square/StableLocalOrder.lean` |
-| Section 9, steps 1–5 | 1: `exists_eq_squareOperator`; 2: `Matrix.IsHermitian.sq_element_le`; 3, (9.2): `LGT.SpinClusters.mean_insertion`, `LGT.SpinClusters.mean_abs_insertion_le`; 4: `variance_le`; 5: `exists_influence_le`, `exists_cell_covariance_le` | `Examples/Z2Square/SquareAlgebra.lean`, `Net/LevelBlocks.lean`, `Net/ClusterInsertion.lean`, `Examples/Z2Square/InsertedTrace.lean`, `Examples/Z2Square/CellCorrelation.lean` |
 | Theorem E in the rectangle, corollary | `HasTwoFieldLocalOrder`, `exists_twoFieldLocalOrder_rectangle`, `exists_twoFieldLocalPhases` | `Examples/Z2Square/LocalOrderPhases.lean` |
 | Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
 | Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |
