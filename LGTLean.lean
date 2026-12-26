@@ -126,6 +126,7 @@ import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeOrderParameter
+import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -416,6 +417,7 @@ import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
