@@ -3,8 +3,8 @@
 Source: arXiv:1707.09625 (E. Alfinito, M. Beccaria), Eqs. (3.43), (3.47), (3.57) and TeX lines 1189–1193: "the starting
 point is an educated guess for the `g` dependence of the coefficients […] Such expressions should be proved rigorously".
 
-**Status.** Eq. (3.43) is proved in Lean for the integral itself, as an asymptotic expansion at fixed `g > 1` to every
-order. Eqs. (3.47) and (3.57) are proved in Lean for the formal series only.
+**Status.** All three equations are proved in Lean for the averages over `U(N)`, as asymptotic expansions at fixed `g > 1`
+to every order.
 
 **Notation.** `x = N g`, `h = 1/x`, `ξ = N/x = 1/g`, `s = √(1−ξ)`, `D_N = det I_{i−j}(x)`, `E_N = det I_{i−j+1}(x)`,
 `α_N = E_N/D_N`, `g > 1`.
@@ -28,8 +28,7 @@ The source obtains the expansion from the recursion of Periwal and Shevitz as a 
 `α²α(ξ+h)α(ξ−h) = (1−ξ)² − h²/4` has no top term of order larger than two. At `ξ = 0` the equation forces `α² = 1`, so `Y` is
 divisible by `ξ`. These three facts bound the numerator. For `W_3` and the pair the last cancellation is not needed.
 
-**What enters by definition.** `W_3` and the pair are expressed by `Y` and `α²` through the loop equations. For `W_3` this is
-the exact relation printed in the source after Eq. (2.7). The loop equations are not derived in Lean from the integral.
+`W_3` and the pair are expressed by `Y` and `α²` through the loop equations, which are proved for the integral below.
 
 ## Proved in Lean: exact identities at finite `N`
 
@@ -42,7 +41,15 @@ For `x > 0`, file `Examples/OneLink/PlaquettePainleve.lean`:
 * `⟨Re Tr U⟩ = (x/2)(1−α_N²)(1+α_{N+1}α_{N−1})` for the Haar integral over `U(N)` (`integral_re_trace`);
 * the Toda equation `(x⟨Tr U⟩)' = x(1−α_N²)` (`hasDerivAt_mul_plaqW`).
 
-The first three are classical. No source was found for the fourth in this form; no search was made that would exclude one.
+Loop equations, `N` the size, `⟨·⟩` the average with weight `exp(x Re Tr U)`: the Schwinger–Dyson equation for left
+translations by `exp(tX)` (`schwinger_dyson`), and from it
+
+* `⟨Tr U²⟩ = N − (2N/x)⟨Tr U⟩`, Eq. (2.7) of the source (`plaqAvg_sq`);
+* `⟨(Tr U)²⟩ = ⟨Tr U⟩² + 1 − α_N² − 2⟨Tr U⟩/x` (`plaqAvg_trace_sq`);
+* `⟨Tr U³⟩ = ⟨Tr U⟩ − (2/x)(N⟨Tr U²⟩ + ⟨(Tr U)²⟩)` (`plaqAvg_cube`);
+* `⟨Tr U Tr U²⟩ = N⟨Tr U⟩ − (2/x)(N⟨(Tr U)²⟩ + ⟨Tr U²⟩)` (`plaqAvg_pair`).
+
+The first three identities of the first list and the loop equations are classical. No source was found for the fourth identity in this form; no search was made that would exclude one.
 
 ## Proved in Lean: the expansion is asymptotic
 
@@ -60,6 +67,9 @@ File `Examples/OneLink/GenusAsymptotics.lean`. For fixed `g > 1` and every `P`, 
    `n = N` the second term is exponentially small.
 4. The exact formula for `⟨Re Tr U⟩` transfers the expansion.
 
+The expansions of `α_N`, `α_{N±1}` and the exact formulas give Eqs. (3.47) and (3.57) in the same way, file
+`Examples/OneLink/LoopAsymptotics.lean` (`Genus.exists_cubic_expansion`, `Genus.exists_pair_expansion`).
+
 ## Numerical only
 
 `scripts/check_gww_genus_expansion.py`: the identities at two points; the coefficients of `W_1` for `p = 2, …, 5` and those of
@@ -67,7 +77,5 @@ File `Examples/OneLink/GenusAsymptotics.lean`. For fixed `g > 1` and every `P`, 
 
 ## Open
 
-* Eqs. (3.47) and (3.57) for the integral. They would follow from the expansion of `α_N` once the loop equations for
-  `⟨Tr U³⟩` and `⟨Tr U Tr U²⟩_c` are derived in Lean.
 * Uniformity as `g → 1`, explicit constants, the expansion of `log D_N`, and the exponentially small corrections.
 * The corresponding forms for `W_k`, `k ≥ 4`, which the source mentions without writing them.
