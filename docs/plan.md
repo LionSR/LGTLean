@@ -4068,6 +4068,10 @@ effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with posit
 momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
 limit.
 
+**Reduced staggered fermions with gauge group `SU(2) × SU(2)`** (`Models/ReducedStaggered/`, same record): the Pfaffian of
+arXiv:2111.01001v1, stated there to be generically positive, changes sign when both groups are gauged
+(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). Left: positivity when one group is gauged.
+
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
 (`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`, `Models/TimeEvolutionFermion/`); the canonical
