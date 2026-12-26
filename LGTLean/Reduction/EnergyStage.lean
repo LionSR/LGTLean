@@ -133,43 +133,31 @@ def stepFirst (V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ
     ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
   commFamily (stepGenerator O) V Z + (linearTerm h I V O Z + star (linearTerm h I V O Z))
 
-/-- **The conjugation of one step**, for a solution `O` of the linear equation: the new terms are
-`V_X`, those of the first order `Q_X`, which vanish on the patterns, and those of higher order
-`T₁ X + T₂ X`, which are given by series of commutators. -/
-theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
-    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty)
-    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
-    (hu : u ≤ δ / 300)
+/-- The size of the terms of the first order of a step, without the factor `A ≤ 1 / 4`. -/
+theorem first_size {A u δ : ℝ} (hA : A ≤ 1 / 4) (hu : 0 ≤ u) (hδ : 0 < δ) :
+    56 * (A * (u / δ)) ≤ 14 * u / δ := by
+  have h1 : 0 ≤ u / δ := by positivity
+  have h2 : 14 * u / δ = 14 * (u / δ) := by ring
+  rw [h2]
+  nlinarith
+
+/-- **The terms of the first order of a step** for creators `O_X` of the size `r`: they vanish on
+the patterns, and their size contains the size `A` of the stage as a factor. The creators need not
+solve an equation. -/
+theorem IsStage.exists_stepFirst (hs : IsStage h I J 𝒞 c A u V K v k)
+    (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hI : ∀ b, (I b).Nonempty) {δ r : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : δ ≤ c) (hA0 : 0 ≤ A)
+    (hr0 : 0 ≤ r)
     {O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {t : Finset 𝔼 → B → ℝ}
     (hOm : ∀ X, O X ∈ 𝒞 X) (hOc : ∀ X, IsCreator h I X (O X) (t X))
     (hPO : ∀ X, patternCut h I X * O X = 0)
-    (hOw : ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u))
-    (hOe : ∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z))
-    (hOp : ∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) :
-    ∃ (T₁ T₂ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q τ : Finset 𝔼 → ℝ),
-      IsBoundedFamily h I J 𝒞 (stepFirst h I V O) q ∧ (∀ X, IsSelfAdjoint (stepFirst h I V O X)) ∧
-      (∀ X, stepFirst h I V O X * patternCut h I X = 0) ∧ HasWeight (c - δ) q (14 * u / δ) ∧
-      IsBoundedFamily h I J 𝒞 (fun X ↦ T₁ X + T₂ X) τ ∧ (∀ X, IsSelfAdjoint (T₁ X + T₂ X)) ∧
-      HasWeight (c - δ - δ) τ (4800 * u ^ 2 / δ ^ 2) ∧
-      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1 + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
-        (commFamily (stepGenerator O))^[n + 1]
-          (fun Z ↦ stepFirst h I V O Z - (K Z + star (K Z))) X) (T₁ X)) ∧
-      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
-        (commFamily (stepGenerator O))^[n + 1] (fun Z ↦ K Z + star (K Z)) X) (T₂ X)) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) (exp (∑ X, stepGenerator O X))
-        (∑ X, V X + ∑ X, (K X + star (K X)))
-        (∑ X, V X + ∑ X, stepFirst h I V O X + ∑ X, (T₁ X + T₂ X)) ∧
-      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, exp (∑ X, stepGenerator O X) ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) (exp (∑ X, stepGenerator O X)) ∧
-      IsNearlyLocal 𝒞 (8 * u) (exp (∑ X, stepGenerator O X)) := by
+    (hOw : ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * r)) :
+    ∃ q : Finset 𝔼 → ℝ, IsBoundedFamily h I J 𝒞 (stepFirst h I V O) q ∧
+      (∀ X, IsSelfAdjoint (stepFirst h I V O X)) ∧
+      (∀ X, stepFirst h I V O X * patternCut h I X = 0) ∧
+      HasWeight (c - δ) q (56 * (A * (r / δ))) := by
   classical
   have hc0 : 0 ≤ c := by linarith
-  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
-    rcases hh b x with h0 | h0
-    exacts [h0.ge, hJ.le.trans h0]
-  have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
-  have hmaxJ : ∀ l : B → ℝ, 0 ≤ max (labelEnergy l) J := fun l ↦ hJ.le.trans (le_max_right _ _)
   have hVa : ∀ X, IsAdmissible h I X (V X) := fun X ↦ h𝒞.admissible X _ (hs.bounded.mem X)
   have hPV : ∀ X, patternCut h I X * V X = 0 := fun X ↦ by
     have h1 := congrArg star (hs.mul_pattern X)
@@ -186,7 +174,6 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     rw [Finset.union_comm]
     exact h𝒞.mul_mem Y X (by rwa [Finset.inter_comm]) _ (hs.bounded.mem Y) _ hT
   let L := linearTerm h I V O
-  let M := fun X ↦ K X - L X
   let S := stepGenerator O
   let o : Finset 𝔼 → ℝ := fun X ↦ 2 * ((∑ b, t X b) / J)
   let l : Finset 𝔼 → ℝ := fun X ↦ linearSize I v t X / J
@@ -202,20 +189,19 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
   have hSo : ∀ X, HasRaise h I J X (S X) (o X) := fun X ↦ (hOc X).hasRaise (hPO X) hJ hh
   have hLm : ∀ X, L X ∈ 𝒞 X := linearTerm_mem hJ hh hI hVa hs.bounded.column hv0 hs.mul_pattern
     hOc h𝒞V hOm
-  have how : HasWeight c o (4 * u) := fun e ↦ by
-    have h1 : HasWeight c (fun X ↦ ∑ b, t X b) (2 * (J * u)) := hOw
+  have how : HasWeight c o (4 * r) := fun e ↦ by
+    have h1 : HasWeight c (fun X ↦ ∑ b, t X b) (2 * (J * r)) := hOw
     have h2 := (h1.const_mul (r := 2 / J) (by positivity)) e
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_)) (h2.trans (le_of_eq ?_))
     · simp only [o]; ring
     · field_simp; ring
-  have hlw : HasWeight c l u := fun e ↦ by
-    have h1 : HasWeight c (linearSize I v t) ((A + A) * (2 * (J * u))) :=
+  have hlw : HasWeight c l (4 * A * r) := fun e ↦ by
+    have h1 : HasWeight c (linearSize I v t) ((A + A) * (2 * (J * r))) :=
       sum_linearSize_le hc0 hI hv0 (fun X b ↦ (hOc X).nonneg b) hvw hvw' hOw hA0 (by positivity)
     have h2 := (h1.const_mul (r := J⁻¹) (by positivity)) e
-    refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_)) (h2.trans ?_)
+    refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_)) (h2.trans (le_of_eq ?_))
     · simp only [l]; ring
-    · have h3 : J⁻¹ * ((A + A) * (2 * (J * u))) = 4 * A * u := by field_simp; ring
-      rw [h3]; nlinarith
+    · field_simp; ring
   -- the terms of first order
   let Q := stepFirst h I V O
   let q : Finset 𝔼 → ℝ := fun Z ↦ 6 * commSize o v Z + 2 * l Z
@@ -233,8 +219,6 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     refine (hasColumn_linearTerm hJ hh hVa hs.bounded.column hv0 hs.mul_pattern hOc Z).mono
       fun _ ↦ le_of_eq ?_
     simp only [l]; field_simp
-  have hKcol : ∀ Z, HasEnergyColumn h I J Z (K Z + star (K Z)) (2 * k Z) := fun Z ↦
-    hcreator (hs.creator_nonneg Z) (hs.creator_mul Z) (hs.creator_column Z)
   have hcomm := hs.bounded.comm h𝒞.toIsLocalSpace hJ hSm ho0 hSo
   have hq0 : ∀ Z, 0 ≤ q Z := fun Z ↦
     add_nonneg (hcomm.nonneg Z) (mul_nonneg zero_le_two (hl0 Z))
@@ -288,16 +272,90 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     rw [add_mul, add_mul, h1, hLZ, linearTerm_mul_patternCut]
     change -L Z + (L Z + 0) = 0
     rw [add_zero, neg_add_cancel]
-  have hqw : HasWeight (c - δ) q (14 * u / δ) := fun e ↦ by
-    have h1 := ((hasWeight_commSize (c := c) (by linarith) hδ ho0 hv0 how hvw (by positivity)
-      hA0).const_mul (r := 6) (by norm_num)).add ((hlw.mono hl0 (by linarith : c - δ ≤ c)
-        le_rfl).const_mul (r := 2) (by norm_num))
-    refine (h1 e).trans ?_
-    have h2 : u ≤ u / δ := by rw [le_div_iff₀ hδ]; nlinarith
-    have h3 : 6 * (2 * (4 * u) * A / δ) = 48 * A * (u / δ) := by ring
-    have h4 : 14 * u / δ = 14 * (u / δ) := by ring
-    have h5 : 0 ≤ u / δ := by positivity
-    rw [h3, h4]; nlinarith
+  refine ⟨q, hQb, hQs, hQP, fun e ↦ ?_⟩
+  have h1 := ((hasWeight_commSize (c := c) (by linarith) hδ ho0 hv0 how hvw (by positivity)
+    hA0).const_mul (r := 6) (by norm_num)).add ((hlw.mono hl0 (by linarith : c - δ ≤ c)
+      le_rfl).const_mul (r := 2) (by norm_num))
+  refine (h1 e).trans ?_
+  have h2 : r ≤ r / δ := by rw [le_div_iff₀ hδ]; nlinarith
+  have h3 : 6 * (2 * (4 * r) * A / δ) = 48 * (A * (r / δ)) := by ring
+  have h4 := mul_le_mul_of_nonneg_left h2 hA0
+  rw [h3]; linarith
+
+/-- **The conjugation of one step**, for a solution `O` of the linear equation: the new terms are
+`V_X`, those of the first order `Q_X`, which vanish on the patterns, and those of higher order
+`T₁ X + T₂ X`, which are given by series of commutators. -/
+theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
+    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
+    (hu : u ≤ δ / 300)
+    {O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {t : Finset 𝔼 → B → ℝ}
+    (hOm : ∀ X, O X ∈ 𝒞 X) (hOc : ∀ X, IsCreator h I X (O X) (t X))
+    (hPO : ∀ X, patternCut h I X * O X = 0)
+    (hOw : ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u))
+    (hOe : ∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z))
+    (hOp : ∀ Z, patternCut h I Z * (K Z - linearTerm h I V O Z) = 0) :
+    ∃ (T₁ T₂ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q τ : Finset 𝔼 → ℝ),
+      IsBoundedFamily h I J 𝒞 (stepFirst h I V O) q ∧ (∀ X, IsSelfAdjoint (stepFirst h I V O X)) ∧
+      (∀ X, stepFirst h I V O X * patternCut h I X = 0) ∧
+      HasWeight (c - δ) q (56 * (A * (u / δ))) ∧
+      IsBoundedFamily h I J 𝒞 (fun X ↦ T₁ X + T₂ X) τ ∧ (∀ X, IsSelfAdjoint (T₁ X + T₂ X)) ∧
+      HasWeight (c - δ - δ) τ (4800 * u ^ 2 / δ ^ 2) ∧
+      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1 + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+        (commFamily (stepGenerator O))^[n + 1]
+          (fun Z ↦ stepFirst h I V O Z - (K Z + star (K Z))) X) (T₁ X)) ∧
+      (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+        (commFamily (stepGenerator O))^[n + 1] (fun Z ↦ K Z + star (K Z)) X) (T₂ X)) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) (exp (∑ X, stepGenerator O X))
+        (∑ X, V X + ∑ X, (K X + star (K X)))
+        (∑ X, V X + ∑ X, stepFirst h I V O X + ∑ X, (T₁ X + T₂ X)) ∧
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, exp (∑ X, stepGenerator O X) ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) (exp (∑ X, stepGenerator O X)) ∧
+      IsNearlyLocal 𝒞 (8 * u) (exp (∑ X, stepGenerator O X)) := by
+  classical
+  have hc0 : 0 ≤ c := by linarith
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
+  have hmaxJ : ∀ l : B → ℝ, 0 ≤ max (labelEnergy l) J := fun l ↦ hJ.le.trans (le_max_right _ _)
+  have hv0 := hs.bounded.nonneg
+  let L := linearTerm h I V O
+  let M := fun X ↦ K X - L X
+  let S := stepGenerator O
+  let o : Finset 𝔼 → ℝ := fun X ↦ 2 * ((∑ b, t X b) / J)
+  have ht0 : ∀ X, 0 ≤ ∑ b, t X b := fun X ↦ Finset.sum_nonneg fun b _ ↦ (hOc X).nonneg b
+  have ho0 : ∀ X, 0 ≤ o X := fun X ↦ mul_nonneg zero_le_two (div_nonneg (ht0 X) hJ.le)
+  have hSm : ∀ X, S X ∈ 𝒞 X := fun X ↦
+    Submodule.sub_mem _ (hOm X) (h𝒞.star_mem X _ (hOm X))
+  have hSs : ∀ X, star (S X) = -S X := fun X ↦ by
+    change star (O X - star (O X)) = -(O X - star (O X))
+    rw [star_sub, star_star]; abel
+  have hSo : ∀ X, HasRaise h I J X (S X) (o X) := fun X ↦ (hOc X).hasRaise (hPO X) hJ hh
+  have how : HasWeight c o (4 * u) := fun e ↦ by
+    have h1 : HasWeight c (fun X ↦ ∑ b, t X b) (2 * (J * u)) := hOw
+    have h2 := (h1.const_mul (r := 2 / J) (by positivity)) e
+    refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_)) (h2.trans (le_of_eq ?_))
+    · simp only [o]; ring
+    · field_simp; ring
+  -- the terms of first order
+  let Q := stepFirst h I V O
+  obtain ⟨q, hQb, hQs, hQP, hqw'⟩ :=
+    hs.exists_stepFirst h𝒞 hJ hh hI hδ hδ1 (by linarith) hA0 hu0 hOm hOc hPO hOw
+  have hq0 := hQb.nonneg
+  -- a creator and its adjoint relative to the energy
+  have hcreator : ∀ {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {r : ℝ}, 0 ≤ r →
+      T * patternCut h I X = T → HasColumn (energyLabel h I X) 1 T (fun _ ↦ r * J) →
+        HasEnergyColumn h I J X (T + star T) (2 * r) := by
+    intro X T r hr hTP hT
+    have h1 := hasColumn_star hTP (mul_nonneg hr hJ.le) (g := 1) zero_le_one hT
+    refine (HasColumn.add hT h1 fun _ ↦ zero_le_one).mono fun l ↦ ?_
+    rw [Pi.one_apply, one_mul]
+    nlinarith [mul_le_mul_of_nonneg_left (le_max_right (labelEnergy l) J) hr]
+  have hKcol : ∀ Z, HasEnergyColumn h I J Z (K Z + star (K Z)) (2 * k Z) := fun Z ↦
+    hcreator (hs.creator_nonneg Z) (hs.creator_mul Z) (hs.creator_column Z)
+  have hqw := hqw'.mono hq0 le_rfl (first_size hA hu0 hδ)
   -- the interaction in the first series
   let W := fun Z ↦ Q Z - (K Z + star (K Z))
   let w : Finset 𝔼 → ℝ := fun Z ↦ q Z + 2 * k Z
@@ -455,7 +513,7 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
       (ContinuousLinearMap.apply ℂ (ConfigL2 𝔼 κ) ψ)
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦
       Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (h2 n))
-  refine ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, ⟨hTm, hτ0, hTc⟩, fun Z ↦ (hT₁a Z).add (hT₂a Z), hτw,
+  refine ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw', ⟨hTm, hτ0, hTc⟩, fun Z ↦ (hT₁a Z).add (hT₂a Z), hτw,
     hT₁s, hT₂s, ⟨hU, fun ψ φ hφ x ↦ ?_, hback⟩, hinvar,
     (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how (by positivity)
       hsmall).mono (by linarith) ?_,
@@ -515,8 +573,11 @@ theorem norm_sum_large_le {R : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] Config
     mul_le_mul_of_nonneg_left (hτw e') (Real.exp_pos _).le).trans (le_of_eq ?_)
   rw [Finset.card_univ, nsmul_eq_mul]
 
-/-- **One step.** -/
-theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
+/-- **One step, with the terms.** The conclusions of `LGT.PatternGap.IsStage.exists_next`, with the
+solution `O` of the linear equation and the series `T₁`, `T₂` of
+`LGT.PatternGap.IsStage.exists_step` from which the new stage is made. -/
+theorem IsStage.exists_next_explicit (hs : IsStage h I J 𝒞 c A u V K v k)
+    (h𝒞 : IsPatternSpace h I 𝒞 n₀)
     (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
     (hu : u ≤ δ / 300) :
@@ -528,14 +589,31 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
         ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U := by
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U ∧
+      (∃ y : Finset 𝔼 → ℝ, IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y ∧
+        HasWeight (c - 3 * δ) y (56 * (A * (u / δ)) + 2 * (4800 * u ^ 2 / δ ^ 2))) ∧
+      ∃ (O T₁ T₂ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (t : Finset 𝔼 → B → ℝ),
+        (∀ X, O X ∈ 𝒞 X) ∧ (∀ X, IsCreator h I X (O X) (t X)) ∧
+        (∀ X, patternCut h I X * O X = 0) ∧
+        (∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 2 * (J * u)) ∧
+        (∀ Z, O Z = invEnergy h I Z J hJ hh * (K Z - linearTerm h I V O Z)) ∧
+        (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1 + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (commFamily (stepGenerator O))^[n + 1]
+            (fun Z ↦ stepFirst h I V O Z - (K Z + star (K Z))) X) (T₁ X)) ∧
+        (∀ X, HasSum (fun n : ℕ ↦ ((((n + 1).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (commFamily (stepGenerator O))^[n + 1] (fun Z ↦ K Z + star (K Z)) X) (T₂ X)) ∧
+        (∀ X, K' X = creatorPart h I X (T₁ X + T₂ X)) ∧
+        ∀ X, X.card < n₀ → ∃ e : ℝ, T₁ X + T₂ X = (e : ℂ) • 1 + (K' X + star (K' X)) +
+          (V' X - V X - stepFirst h I V O X) := by
   classical
   have hv0 := hs.bounded.nonneg
   obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp, -⟩ :=
     hs.exists_solution h𝒞 hJ hh hI (by linarith) hA0 hA hu0
-  obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, hTb, hTs, hτw, -, -, hequiv, hinvar, hquasi, hnear⟩ :=
+  obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw', hTb, hTs, hτw, hT₁s, hT₂s, hequiv, hinvar, hquasi,
+    hnear⟩ :=
     hs.exists_step h𝒞 hJ hh hI hδ hδ1 hc hA0 hA hu0 hu hOm hOc hPO hOw hOe hOp
   have hq0 := hQb.nonneg
+  have hqw := hqw'.mono hq0 le_rfl (first_size hA hu0 hδ)
   have hτ0 := hTb.nonneg
   have hTm := hTb.mem
   have hTc := hTb.column
@@ -602,9 +680,47 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
     push_cast
     rw [Finset.sum_smul]
     abel
-  refine ⟨_, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum, ?_, hinvar, hquasi, hnear⟩
-  rw [h2]
-  exact hequiv
+  refine ⟨_, ∑ Z, R Z, ∑ Z, e Z, V', K', v', τ, hstage, hRsum, ?_, hinvar, hquasi, hnear,
+    ⟨fun Z ↦ q Z + 2 * τ Z, ?_, ?_⟩, O, T₁, T₂, t, hOm, hOc, hPO, hOw, hOe, hT₁s, hT₂s,
+    fun _ ↦ rfl, fun Z hZ ↦ ⟨e Z, ?_⟩⟩
+  · rw [h2]
+    exact hequiv
+  · have h3 : (fun X ↦ V' X - V X) = fun X ↦ Q X + N X := funext fun X ↦ by
+      change V X + Q X + N X - V X = _
+      abel
+    rw [h3]
+    exact ⟨fun Z ↦ Submodule.add_mem _ (hQb.mem Z) (hNm Z),
+      fun Z ↦ add_nonneg (hq0 Z) (mul_nonneg zero_le_two (hτ0 Z)),
+      fun Z ↦ (HasColumn.add (hQb.column Z) (hNc Z) fun _ ↦ zero_le_one).mono
+        fun l ↦ le_of_eq (by ring)⟩
+  · exact (hqw'.mono hq0 (by linarith) le_rfl).add
+      ((hτw.mono hτ0 (by linarith) le_rfl).const_mul (by norm_num))
+  · have h3 := hTe Z
+    rw [hR0 Z hZ, add_zero] at h3
+    refine h3.trans (congrArg _ ?_)
+    change N Z = V Z + Q Z + N Z - V Z - Q Z
+    abel
+
+/-- **One step.** The last statement bounds the difference of the new terms and the old ones: its
+size contains the factor `A` or a second power of `u`. -/
+theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
+    (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 3 * δ ≤ c) (hA0 : 0 ≤ A) (hA : A ≤ 1 / 4) (hu0 : 0 ≤ u)
+    (hu : u ≤ δ / 300) :
+    ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
+      (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
+      IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) (4800 * u ^ 2 / δ ^ 2) V' K' v' k' ∧
+      ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * (4800 * u ^ 2 / δ ^ 2))) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
+        ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U ∧
+      ∃ y : Finset 𝔼 → ℝ, IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y ∧
+        HasWeight (c - 3 * δ) y (56 * (A * (u / δ)) + 2 * (4800 * u ^ 2 / δ ^ 2)) := by
+  obtain ⟨U, R, E, V', K', v', k', h1, h2, h3, h4, h5, h6, h7, -⟩ :=
+    hs.exists_next_explicit h𝒞 hJ hh hI hn₀ hδ hδ1 hc hA0 hA hu0 hu
+  exact ⟨U, R, E, V', K', v', k', h1, h2, h3, h4, h5, h6, h7⟩
 
 end PatternGap
 
