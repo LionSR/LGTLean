@@ -110,6 +110,7 @@ import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
+import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
@@ -1081,6 +1082,7 @@ import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
 import LGTLean.Net.CutoffFlow
 import LGTLean.Net.CutoffHeight
@@ -1935,6 +1937,7 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
@@ -1966,6 +1969,7 @@ import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FermionNet
+import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
 import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap

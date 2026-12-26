@@ -27,6 +27,9 @@ Let `f` be the kernel of QICLean whose Fourier transform is one at `0` and vanis
   `W` to `W`.** The energies in `W` are less than `c - s`, where `c` is a lower bound of the energy
   of the vectors that are orthogonal to `W`.
 
+* `ManyBody.UnitaryFlow.inner_filter_of_mem_graph`: the matrix elements of `Ã` between eigenvectors
+  are those of `A` times the Fourier transform of `f` at the difference of the energies.
+
 *Proof of the first statement.* For a bounded `H` this is the functional calculus: `u = g(H - E) b`,
 and `|ω| |g(ω)| ≤ s |g(ω)|`. In the form `‖e^{-ihH} u - e^{-ihE} u‖ ≤ s |h| ‖u‖` it passes to the
 strong limit of the unitary groups. A vector with a Lipschitz orbit is in the domain of the
@@ -423,6 +426,31 @@ theorem filter_apply_of_mem_graph {w : E} (hw : (w, (E₁ : ℂ) • w) ∈ V.ge
   rw [filter_apply, filterVec]
   refine integral_congr_ae (.of_forall fun t ↦ ?_)
   simp only [conj_apply, V.apply_of_mem_graph hw, map_smul, smul_smul]
+
+include hp hs in
+/-- **The filtered operator between eigenvectors**: `⟨v, Ã w⟩ = g(E' - E₁) ⟨v, A w⟩` for
+`H v = E' v` and `H w = E₁ w`, with the Fourier transform `g` of the filter. -/
+theorem inner_filter_of_mem_graph {v w : E} {E' : ℝ}
+    (hv : (v, (E' : ℂ) • v) ∈ V.generator.graph) (hw : (w, (E₁ : ℂ) • w) ∈ V.generator.graph) :
+    ⟪v, V.filter (integrable_spectralKernel hp hs) A w⟫_ℂ =
+      (spectralCutoff p s (E' - E₁) : ℂ) * ⟪v, A w⟫_ℂ := by
+  rw [inner_filter, ← integral_spectralKernel_mul_exp hp hs (E' - E₁), ← integral_mul_const]
+  refine integral_congr_ae (.of_forall fun t ↦ ?_)
+  have h1 : ⟪v, V.conj t A w⟫_ℂ = Complex.exp (t * E' * Complex.I) *
+      (Complex.exp (-(t * E₁) * Complex.I) * ⟪v, A w⟫_ℂ) := by
+    have h2 := V.inner_apply_left t v (A (V t w))
+    rw [conj_apply, ← h2, V.apply_of_mem_graph hv, V.apply_of_mem_graph hw, map_smul,
+      inner_smul_left, inner_smul_right, ← Complex.exp_conj]
+    congr 2
+    simp [Complex.conj_ofReal]
+  have h2 : Complex.exp (t * ((E' - E₁ : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (t * E' * Complex.I) * Complex.exp (-(t * E₁) * Complex.I) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  simp only [h1, h2]
+  ring
 
 /-- A closed subspace that is invariant under the group contains the filtered vectors of its
 vectors. -/
