@@ -276,6 +276,23 @@ theorem field_sub_le {x y s : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hs : 0 ≤ s)
   have h5 : 0 ≤ s * x := mul_nonneg hs hx
   nlinarith [sq_nonneg s, mul_nonneg h4 h5]
 
+/-- The same with the factor `1 - s²`, which is of the order of the time step for the couplings
+`s = e^{-2 Δ κ}` in time. -/
+theorem field_sub_le_mul {x y s : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hs : 0 ≤ s) (hs1 : s ≤ 1) :
+    (y + s) / (1 + s * y) - (x + s) / (1 + s * x) ≤ (1 - s ^ 2) * (y - x) := by
+  have hy := hx.trans hxy
+  have h1 : 1 ≤ 1 + s * x := by linarith [mul_nonneg hs hx]
+  have h2 : 1 ≤ 1 + s * y := by linarith [mul_nonneg hs hy]
+  have h0 : 0 ≤ (1 - s ^ 2) * (y - x) :=
+    mul_nonneg (sub_nonneg.2 (pow_le_one₀ hs hs1)) (sub_nonneg.2 hxy)
+  have h3 : (y + s) / (1 + s * y) - (x + s) / (1 + s * x) =
+      ((1 - s ^ 2) * (y - x)) / ((1 + s * y) * (1 + s * x)) := by
+    rw [div_sub_div _ _ (by linarith) (by linarith)]
+    congr 1
+    ring
+  rw [h3]
+  exact div_le_self h0 (one_le_mul_of_one_le_of_one_le h2 h1)
+
 /-- The mean with the coupling `t e₀` of the observed product and the mean without it. -/
 theorem coupledMean_eq_field (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (e₀ : E) :
     coupledMean S t (spin (S e₀)) =
@@ -338,6 +355,29 @@ theorem coupledMean_field_sub_le (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t
   rw [coupledMean_eq_field (fun e ↦ (ht e).trans (htt e)) ht1, coupledMean_eq_field ht htl, he₀]
   exact field_sub_le (coupledMean_nonneg h0 (fun e ↦ (h1 e).trans (h2 e)) (isPositive_spin _))
     (coupledMean_spin_mono h0 h1 h2 _) (ht e₀)
+
+/-- The same with the factor `1 - t²`, `t` the coupling of the observed product. -/
+theorem coupledMean_field_sub_le_mul (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t' e)
+    (ht1 : ∀ e, t' e ≤ 1) {e₀ : E} (he₀ : t' e₀ = t e₀) :
+    coupledMean S t' (spin (S e₀)) - coupledMean S t (spin (S e₀)) ≤ (1 - t e₀ ^ 2) *
+      (coupledMean S (Function.update t' e₀ 0) (spin (S e₀)) -
+        coupledMean S (Function.update t e₀ 0) (spin (S e₀))) := by
+  have htl : ∀ e, t e ≤ 1 := fun e ↦ (htt e).trans (ht1 e)
+  have h0 : ∀ e, 0 ≤ Function.update t e₀ 0 e := fun e ↦ by
+    rw [Function.update_apply]
+    split_ifs
+    exacts [le_rfl, ht e]
+  have h1 : ∀ e, Function.update t e₀ 0 e ≤ Function.update t' e₀ 0 e := fun e ↦ by
+    rw [Function.update_apply, Function.update_apply]
+    split_ifs
+    exacts [le_rfl, htt e]
+  have h2 : ∀ e, Function.update t' e₀ 0 e ≤ 1 := fun e ↦ by
+    rw [Function.update_apply]
+    split_ifs
+    exacts [zero_le_one, ht1 e]
+  rw [coupledMean_eq_field (fun e ↦ (ht e).trans (htt e)) ht1, coupledMean_eq_field ht htl, he₀]
+  exact field_sub_le_mul (coupledMean_nonneg h0 (fun e ↦ (h1 e).trans (h2 e)) (isPositive_spin _))
+    (coupledMean_spin_mono h0 h1 h2 _) (ht e₀) (htl e₀)
 
 end LGT.SpinClusters
 

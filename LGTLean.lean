@@ -1572,11 +1572,13 @@ import LGTLean.Net.DensityOperator
 import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
+import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
+import LGTLean.Net.DualClusters
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
