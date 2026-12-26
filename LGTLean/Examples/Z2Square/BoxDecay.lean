@@ -21,7 +21,9 @@ classical model of the toric code in two fields, from two statements about boxes
 * `LGT.Z2.exists_twoFieldOrder_of_shells`: **so they imply the four levels in the two fields for
   every `a < l |β|`, every `J > 0` and all small `λ`.**
 
-**Neither of the two statements is proved here.** So this file is a reduction.
+**Neither of the two statements is proved here.** So this file is a reduction. They are proved in
+`LGT.Z2.exists_hasRareBadShells` and `LGT.Z2.hasSmallOscillation`, and the theorem without
+hypotheses is `LGT.Z2.exists_uniformTwoFieldOrder` (`LGTLean/Examples/Z2Square/TwoFieldOrder.lean`).
 
 *Proof.* `LGT.CubicCells.openProb_sub_le_exp_depth` for the probabilities of the open elements, with
 the weights `t (1 - t)`. The probability that a link is open gives its mean if its coupling is not
@@ -259,7 +261,7 @@ open scoped Classical in
 /-- **Shells that are not good are rare** (Lemma 15 of section 4.5 of
 `docs/conjectures/z2_phase_diagram.md`), for the numbers `m + 1` of steps for a unit of time with
 `m ∈ M`, for the second field in `(0, h]`, for shells in any box and with any values outside. This
-is a hypothesis; it is **not proved here**. -/
+is a hypothesis here, proved in `LGT.Z2.exists_hasRareBadShells`. -/
 def HasRareBadShells (M : Set ℕ) (κ b J h : ℝ) : Prop :=
   ∃ C₀ c₀ : ℝ, 0 ≤ C₀ ∧ 0 < c₀ ∧ ∃ s₁ : ℕ, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ)
     (x : BoxVertex n) (k : ℕ), s₁ ≤ k → IsDeep 2 (m + 1) x (2 * k) → ∀ η,
@@ -271,7 +273,7 @@ def HasRareBadShells (M : Set ℕ) (κ b J h : ℝ) : Prop :=
 
 /-- **The influence of the surface of a box of one size** (Lemma 17 of section 4.5 of
 `docs/conjectures/z2_phase_diagram.md`): on a cell with its corner in the middle of the box, with
-`k` blocks to each side. This is a hypothesis; it is **not proved here**. -/
+`k` blocks to each side. This is a hypothesis here, proved in `LGT.Z2.hasSmallOscillation`. -/
 def HasSmallOscillation (M : Set ℕ) (κ b J h : ℝ) : Prop :=
   ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∃ k₁ : ℕ, ∀ k ≥ k₁, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
     ∀ i : BoxPlaq (ballSides 2 (m + 1) k) ⊕ BoxLink (ballSides 2 (m + 1) k),
@@ -609,8 +611,8 @@ theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b
 
 /-- **The second field up to the critical point, from the two hypotheses on shells.** `l` is the
 critical value of the `ℤ₂` gauge theory. The hypotheses `LGT.Z2.HasRareBadShells` and
-`LGT.Z2.HasSmallOscillation`, for infinitely many time steps, are not proved here, so this is not a
-proof of topological order for `h > 0`. -/
+`LGT.Z2.HasSmallOscillation`, for infinitely many time steps, are not proved here; the theorem
+without them is `LGT.Z2.exists_uniformTwoFieldOrder`. -/
 theorem exists_twoFieldOrder_of_shells : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J h : ℝ, 0 < J → 0 < h → ∀ M : Set ℕ, (∃ᶠ m in atTop, m ∈ M) →
