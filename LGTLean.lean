@@ -202,7 +202,9 @@ import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
+import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingSharpness
+import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -557,10 +559,12 @@ import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
+import LGTLean.Examples.TorusSeam
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
+import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryLogarithm
@@ -1975,6 +1979,7 @@ import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TracePositivity
+import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
