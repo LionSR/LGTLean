@@ -42,16 +42,16 @@ section Conj
 variable {X : Type*} {F : X → ℝ} {M : ℝ}
 
 /-- Multiplication by `e^F` for a bounded function `F`. -/
-def expOp (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
+def weightOp (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M) : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
   mulOp (fun x ↦ Real.exp (F x)) (Real.exp M) fun x ↦ by
     rw [Real.abs_exp]
     exact Real.exp_le_exp.2 ((le_abs_self _).trans (hF x))
 
 @[simp]
-theorem expOp_apply (hF : ∀ x, |F x| ≤ M) (ψ : ℓ²(X, ℂ)) (x : X) :
-    expOp F M hF ψ x = (Real.exp (F x) : ℂ) * ψ x := rfl
+theorem weightOp_apply (hF : ∀ x, |F x| ≤ M) (ψ : ℓ²(X, ℂ)) (x : X) :
+    weightOp F M hF ψ x = (Real.exp (F x) : ℂ) * ψ x := rfl
 
-theorem norm_expOp_le (hF : ∀ x, |F x| ≤ M) : ‖expOp F M hF‖ ≤ Real.exp M :=
+theorem norm_weightOp_le (hF : ∀ x, |F x| ≤ M) : ‖weightOp F M hF‖ ≤ Real.exp M :=
   norm_mulOp_le _ _ _ (Real.exp_pos _).le
 
 theorem mulOp_ketL2 {G : X → ℝ} {C : ℝ} (hG : ∀ x, |G x| ≤ C) (y : X) :
@@ -64,15 +64,15 @@ theorem mulOp_ketL2 {G : X → ℝ} {C : ℝ} (hG : ∀ x, |G x| ≤ C) (y : X) 
   · rw [h]
   · rw [mul_zero, mul_zero]
 
-theorem expOp_mul_neg (hF : ∀ x, |F x| ≤ M) (hF' : ∀ x, |-F x| ≤ M) :
-    expOp F M hF * expOp (fun x ↦ -F x) M hF' = 1 := by
+theorem weightOp_mul_neg (hF : ∀ x, |F x| ≤ M) (hF' : ∀ x, |-F x| ≤ M) :
+    weightOp F M hF * weightOp (fun x ↦ -F x) M hF' = 1 := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
   change (Real.exp (F x) : ℂ) * ((Real.exp (-F x) : ℂ) * ψ x) = ψ x
   rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
     Complex.ofReal_one, one_mul]
 
-theorem expOp_neg_mul (hF : ∀ x, |F x| ≤ M) (hF' : ∀ x, |-F x| ≤ M) :
-    expOp (fun x ↦ -F x) M hF' * expOp F M hF = 1 := by
+theorem weightOp_neg_mul (hF : ∀ x, |F x| ≤ M) (hF' : ∀ x, |-F x| ≤ M) :
+    weightOp (fun x ↦ -F x) M hF' * weightOp F M hF = 1 := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
   change (Real.exp (-F x) : ℂ) * ((Real.exp (F x) : ℂ) * ψ x) = ψ x
   rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, neg_add_cancel, Real.exp_zero,
@@ -86,27 +86,27 @@ theorem abs_neg_le (hF : ∀ x, |F x| ≤ M) (x : X) : |-F x| ≤ M := by
 algebra of the operators. -/
 def expConj (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M) :
     (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) →+* (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) where
-  toFun A := expOp F M hF * A * expOp (fun x ↦ -F x) M (abs_neg_le hF)
-  map_one' := by rw [mul_one, expOp_mul_neg]
+  toFun A := weightOp F M hF * A * weightOp (fun x ↦ -F x) M (abs_neg_le hF)
+  map_one' := by rw [mul_one, weightOp_mul_neg]
   map_mul' A B := by
     simp only [mul_assoc]
-    rw [← mul_assoc (expOp (fun x ↦ -F x) M _) (expOp F M hF), expOp_neg_mul, one_mul]
+    rw [← mul_assoc (weightOp (fun x ↦ -F x) M _) (weightOp F M hF), weightOp_neg_mul, one_mul]
   map_zero' := by rw [mul_zero, zero_mul]
   map_add' A B := by rw [mul_add, add_mul]
 
 theorem expConj_eq (hF : ∀ x, |F x| ≤ M) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
-    expConj F M hF A = expOp F M hF * A * expOp (fun x ↦ -F x) M (abs_neg_le hF) := rfl
+    expConj F M hF A = weightOp F M hF * A * weightOp (fun x ↦ -F x) M (abs_neg_le hF) := rfl
 
 theorem continuous_expConj (hF : ∀ x, |F x| ≤ M) : Continuous (expConj F M hF) := by
-  change Continuous fun A ↦ expOp F M hF * A * expOp (fun x ↦ -F x) M (abs_neg_le hF)
+  change Continuous fun A ↦ weightOp F M hF * A * weightOp (fun x ↦ -F x) M (abs_neg_le hF)
   fun_prop
 
 /-- **The matrix elements of a conjugate.** -/
 theorem expConj_ketL2_apply (hF : ∀ x, |F x| ≤ M) (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (x y : X) :
     expConj F M hF A (ketL2 y) x = (Real.exp (F x - F y) : ℂ) * A (ketL2 y) x := by
-  have h1 : expOp (fun x ↦ -F x) M (abs_neg_le hF) (ketL2 y) =
+  have h1 : weightOp (fun x ↦ -F x) M (abs_neg_le hF) (ketL2 y) =
       (Real.exp (-F y) : ℂ) • ketL2 y := mulOp_ketL2 _ y
-  change (Real.exp (F x) : ℂ) * A (expOp (fun x ↦ -F x) M (abs_neg_le hF) (ketL2 y)) x = _
+  change (Real.exp (F x) : ℂ) * A (weightOp (fun x ↦ -F x) M (abs_neg_le hF) (ketL2 y)) x = _
   rw [h1, map_smul]
   change (Real.exp (F x) : ℂ) * ((Real.exp (-F y) : ℂ) * A (ketL2 y) x) = _
   rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, sub_eq_add_neg]
@@ -125,7 +125,7 @@ theorem norm_expConj_le (hF : ∀ x, |F x| ≤ M) (A : ℓ²(X, ℂ) →L[ℂ] �
     ‖expConj F M hF A‖ ≤ Real.exp (2 * M) * ‖A‖ := by
   rw [expConj_eq]
   refine (norm_mul_le _ _).trans ((mul_le_mul ((norm_mul_le _ _).trans
-    (mul_le_mul_of_nonneg_right (norm_expOp_le hF) (norm_nonneg _))) (norm_expOp_le _)
+    (mul_le_mul_of_nonneg_right (norm_weightOp_le hF) (norm_nonneg _))) (norm_weightOp_le _)
       (norm_nonneg _) (by positivity)).trans (le_of_eq ?_))
   rw [two_mul, Real.exp_add]
   ring
