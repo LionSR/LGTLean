@@ -65,6 +65,26 @@ private theorem reindex_unit {X I : Type*} [Fintype I] {Φ : I × Unit → ℓ²
   congr 1
   exact g.surjective.range_comp Φ
 
+/-- The projections without the index that takes one value. -/
+private theorem projections_unit {X I : Type*} [DecidableEq I] [DecidableEq (I × Unit)] {d : X → ℝ}
+    {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {ρ : I → I → ℝ} {W W' W'' : Submodule ℂ ℓ²(X, ℂ)}
+    {gs : I × Unit → ℓ²(X, ℂ)} {E₀ a c K K' x θ : ℝ} (hc : 4 * c = 3) (hK : K ≤ K') (hx : 0 ≤ x)
+    (hθ : 0 ≤ θ) (hW : W = W'') (hW' : W' = W'')
+    (h : HasLocalizedProjections d B (fun i j ↦ ρ i.1 j.1) (1 / 2 / 2) W' gs
+      ((E₀ + 4 * a * c : ℝ) : ℂ) (K * x) (K * θ)) :
+    HasLocalizedProjections d B ρ (1 / 4) W (fun p ↦ gs (p, ())) ((E₀ + 3 * a : ℝ) : ℂ) (K' * x)
+      (K' * θ) := by
+  have h1 : 4 * a * c = 3 * a := by rw [mul_right_comm, hc]
+  rw [h1, show (1 / 2 / 2 : ℝ) = 1 / 4 by norm_num] at h
+  obtain ⟨ζ, g', y, h1, h2, h3, h4, h5, h6, h7⟩ := h.mono (mul_le_mul_of_nonneg_right hK hx)
+    (mul_le_mul_of_nonneg_right hK hθ)
+  rw [hW, ← hW']
+  refine ⟨ζ, fun p ↦ g' (p, ()), fun p ↦ y (p, ()), h1, fun p ↦ h2 _, fun p ↦ h3 _, fun p ↦ h4 _,
+    fun p ↦ h5 _, fun p q ↦ ?_, fun p q ↦ h7 _ _⟩
+  have h8 := h6 (p, ()) (q, ())
+  simp only [Prod.mk.injEq, and_true] at h8
+  exact h8
+
 private theorem energies_le {E E₀ a θ K c : ℝ} (hc : 4 * c = 3) (ha : 0 < a) (hK : 0 < K)
     (hθ : 0 < θ) (h : |E - E₀ - 4 * a * c| ≤ K * (θ / a) * (4 * a * c)) :
     |E - E₀ - 3 * a| ≤ 3 * K * θ := by
@@ -237,6 +257,13 @@ structure IsLinkBasis.IsGlueballBand (β : {μν : Fin D × Fin D // μν.1 < μ
       (hypercubicSquares L D q).2.links then 0
       else ((-(2 * (β p.2).re * (2 * (β q.2).re) / (21 * a)) : ℝ) : ℂ))‖ ≤
     K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist p.1 q.1 / 4))
+  /-- The projections of the created states `tr U_p Ψ_0` on the band are localized, with scalar
+  products and matrix elements of `H - E_0 - 3 a` that decay like `e^{-dist / 4}`. -/
+  projections : HasLocalizedProjections (fun x ↦ ∑ e, a * ev (x e))
+    (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+    (fun p q : PlaquetteIndex L D ↦ ((hypercubicNeighbours L D).dist p.1 q.1 : ℝ)) (1 / 4)
+    (Submodule.span ℂ (Set.range Φ)) (fun p ↦ hb.loopOperator (orientedSteps p false) (Ψ 0))
+    ((E 0 + 3 * a : ℝ) : ℂ) (K * (θ / a)) (K * θ)
 
 end Pairs
 
@@ -281,7 +308,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
   obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
-    hreal⟩ :=
+    hreal, hpr⟩ :=
     H hL ha hθ hθx hβ (m := m) (by rw [hm]; convert (mul_one _).symm)
   have hc3' : 4 * fundamentalCasimir (Fin 2) = 3 := by
     rw [fundamentalCasimir_two]; norm_num
@@ -289,6 +316,9 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   have h15' := hopping_le (β := β) (a := a) (K := K) (K' := 3 * K) (y := θ ^ 3 / a ^ 2) (t := t)
     (e := ((E 0 + 4 * a * fundamentalCasimir (Fin 2) : ℝ) : ℂ)) hb hT hgapT.pos hc3' hL ha
     (by linarith) (by positivity) (fun i j ↦ by convert h16 i j)
+  have hpr' := projections_unit (K := K) (K' := 3 * K) (x := θ / a) (θ := θ)
+    (ρ := fun p q : PlaquetteIndex L D ↦ ((hypercubicNeighbours L D).dist p.1 q.1 : ℝ))
+    hc3' (by linarith) (by positivity) hθ.le (reindex_unit h6 h7 h8 h9).2.1 h7 hpr
   obtain ⟨J, j1, j2, j3, j4, j5⟩ := exists_conjugation_two (L := L) hb hT β a
   obtain ⟨k1, k2, k3, k4⟩ := reindex_unit h6 h7 h8 h9
   refine ⟨Ψ, E, fun p ↦ Φ (p, ()), .of fun p q ↦ t (p, ()) (q, ()), lam, ?_⟩
@@ -310,7 +340,8 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
       diagonal := fun p ↦ diagonal_le hc3' hK hθ (by rw [SimpleGraph.dist_self, Nat.cast_zero])
         ((congrArg (fun z ↦ ‖t (p, ()) (p, ()) - z‖) (ite_eq_left rfl).symm).trans_le
           (h10 (p, ()) (p, ())))
-      hopping := h15' }
+      hopping := h15'
+      projections := hpr' }
 
 end Family
 

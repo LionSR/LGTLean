@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Reduction.BandCovariance
+import LGTLean.Reduction.ProjectedStates
 
 /-!
 # A basis of the band of glueballs that is covariant under translations
@@ -363,6 +364,50 @@ private theorem exists_covariant_plaquette_basis {X : Type*} {d : X → ℝ}
   have h10 : 1 / 2 / 2 * ρ i j = ρ i j / 4 := by ring
   rwa [h10] at h9
 
+/-- All energies of the band lie below the gap. -/
+private theorem energy_lt {m : ℕ} {E : Fin (m + 1) → ℝ} {a c g x : ℝ} (ha : 0 < a) (hc : 0 < c)
+    (hg : 0 < g) (hx : x < 1) (hsm : x * (8 * c + g) ≤ g / 2)
+    (hE : ∀ k, k ≠ 0 → |E k - E 0 - 4 * a * c| ≤ x * (4 * a * c)) (k : Fin (m + 1)) :
+    E k < E 0 + (1 - x) * (a * (4 * c + g)) := by
+  by_cases hk : k = 0
+  · have h8 : 0 < (1 - x) * (a * (4 * c + g)) := mul_pos (by linarith) (by positivity)
+    rw [hk]
+    linarith
+  · exact (energy_order ha hc hg hsm (hE k hk)).2
+
+open Classical in
+/-- The projections of vectors that are localized at the plaquettes. -/
+private theorem hasLocalizedProjections_plaquettes {X : Type*} {d : X → ℝ}
+    {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {L D : ℕ} [NeZero L] [Fact (1 < L)] {S : Type*} [Fintype S]
+    {Φ gs : PlaquetteIndex L D × S → ℓ²(X, ℂ)}
+    {t : Matrix (PlaquetteIndex L D × S) (PlaquetteIndex L D × S) ℂ} {ε ζ : ℂ} {K₁ a θ : ℝ}
+    (hΦ : Orthonormal ℂ Φ)
+    (hHΦ : ∀ j x, (d x : ℂ) * Φ j x + T (Φ j) x = ∑ i, t i j * Φ i x)
+    (htε : ∀ i j, ‖t i j - if i = j then ε else 0‖ ≤
+      K₁ * θ * Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2)))
+    (hζ : 1 / 2 ≤ ‖ζ‖) (hζ' : ‖ζ‖ ≤ 1)
+    (hgs : ∀ i j, ‖⟪Φ j, gs i⟫_ℂ - if j = i then ζ else 0‖ ≤ K₁ * (θ / a) *
+      Real.exp (-(1 / 2 * ((hypercubicNeighbours L D).dist j.1.1 i.1.1 : ℝ))))
+    (hsm : plaquetteSum D (Fintype.card S) * (K₁ * (θ / a)) ≤ 1 / 80) (hK₁ : 0 < K₁) (ha : 0 < a)
+    (hθ : 0 < θ) :
+    HasLocalizedProjections d T
+      (fun i j : PlaquetteIndex L D × S ↦ ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ))
+      (1 / 2 / 2) (Submodule.span ℂ (Set.range Φ)) gs ε (3 * K₁ * (θ / a)) (3 * K₁ * θ) := by
+  have h := hasLocalizedProjections (d := d) (T := T) (κ := 1 / 2)
+    (N := plaquetteSum D (Fintype.card S)) (η := K₁ * (θ / a)) (K := K₁ * θ)
+    (ρ := fun i j : PlaquetteIndex L D × S ↦ ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ))
+    (fun i j ↦ Nat.cast_nonneg _) (fun i j ↦ by simp only [SimpleGraph.dist_comm])
+    (fun i j k ↦ by
+      have h1 := (reachable_hypercubicNeighbours i.1.1 j.1.1).dist_triangle_left k.1.1
+      exact_mod_cast h1)
+    (by norm_num) (fun i ↦ sum_exp_dist_plaquette_le (S := S) i.1.1) hΦ hHΦ (by positivity)
+    (fun i j ↦ by
+      have h1 := htε i j
+      rwa [show ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ) / 2 =
+        1 / 2 * ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ) by ring] at h1)
+    hζ hζ' (by positivity) hgs (by linarith)
+  rwa [← mul_assoc, ← mul_assoc] at h
+
 open Classical in
 /-- **A basis of the band of glueballs that is covariant under translations.** The setting is that
 of `LGT.YangMills.exists_glueball_basis`. Let the defining representation have the least energy `c`,
@@ -383,7 +428,9 @@ for `L ≥ 5` and `0 < θ ≤ x₀ a`, `|β_{μν}| ≤ θ`, there are eigenvect
   `K (θ³ / a²) e^{-dist(i, j) / 4}`;
 * if there is an antiunitary operator `J` with `J² = 1` that preserves the gauge-invariant states
   and commutes with `H` and with the operators `tr U_p` of the orientations in `S`, then `t` is
-  real. -/
+  real;
+* the projections of the created states `tr U_p Ψ_0` on the band have scalar products, and matrix
+  elements of `H - E_0 - 4 a c`, that decay like `e^{-dist / 4}` (`LGT.HasLocalizedProjections`). -/
 theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
     (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)
@@ -447,7 +494,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
                 (hb.loopOperator (orientedSteps j.1 (r j.2)) (ketL2 fun _ ↦ o))‖ ≤
             K * (θ ^ 3 / a ^ 2) *
               Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4))) ∧
-        ∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →ₗ⋆[ℂ]
+        (∀ J : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J) →ₗ⋆[ℂ]
             ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
           (∀ u w, ⟪J u, J w⟫_ℂ = ⟪w, u⟫_ℂ) → (∀ w, J (J w) = w) →
           (∀ w ∈ invariantLinks b (hypercubicTorus L D),
@@ -459,7 +506,13 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
               hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (J w) x) →
           (∀ (p : PlaquetteIndex L D) s w, J (hb.loopOperator (orientedSteps p (r s)) w) =
             hb.loopOperator (orientedSteps p (r s)) (J w)) →
-          ∀ i j, (t i j).im = 0 := by
+          ∀ i j, (t i j).im = 0) ∧
+        HasLocalizedProjections (fun x ↦ ∑ e, a * C (x e).1)
+          (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+          (fun i j : PlaquetteIndex L D × S ↦ ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ))
+          (1 / 2 / 2) (Submodule.span ℂ (Set.range Φ))
+          (fun i ↦ hb.loopOperator (orientedSteps i.1 (r i.2)) (Ψ 0)) ((E 0 + 4 * a * c : ℝ) : ℂ)
+          (K * (θ / a)) (K * θ) := by
   obtain ⟨x₁, K₁, hx₁, hK₁, H⟩ :=
     exists_glueball_frame hc hR hb hℓ hO hfin hA hg0 hg hgap hCA hCA' D
   obtain ⟨K₂, hK₂, H₂⟩ :=
@@ -469,10 +522,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have hN1 : 1 ≤ N := one_le_plaquetteSum _ _
   set K₃ : ℝ := K₁ + 28 * (N * K₁ * (N * (K₁ + K₂))) with hK₃
   set K : ℝ := 2 * (N * K₁) + K₃ with hK
-  have hKK : K₁ ≤ K := by
-    have : 0 ≤ K₃ := by positivity
-    rw [hK]
-    nlinarith
+  have hKK : K₁ ≤ K := by nlinarith [show 0 ≤ K₃ by positivity]
   refine ⟨min (min x₁ 1) (min (1 / (80 * N * K₁)) (g / (2 * K₁ * (8 * c + g)))), K, by positivity,
     by positivity, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
@@ -492,7 +542,7 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
     linarith
   obtain ⟨hwF, hw, hQw, hwx, hwc⟩ := plaquetteState_basis (L := L) (D := D) (r := r) hL hc hR hb hO
     hA hg0 hg hgap hCA hCA' hCT ha hS (hn L hL) (horth L hL)
-  obtain ⟨Ψ, E, Φ, t, hΨF, hΨ, hΨE, hEk, hγ, -, hΦ, hspan, hHΦ, ht, htε, ht2, ζ, hζ, -, hcr⟩ :=
+  obtain ⟨Ψ, E, Φ, t, hΨF, hΨ, hΨE, hEk, hγ, -, hΦ, hspan, hHΦ, ht, htε, ht2, ζ, hζ, hζ', hcr⟩ :=
     H (β := fun p ↦ β p.2) hL ha hθ hθ₁ (fun p ↦ hβ p.2) hm (pl := Prod.fst)
       (by rw [hm, Fintype.card_prod, hS]) hwF hw hQw hwx hwc
   set F := invariantLinks b (hypercubicTorus L D) with hF
@@ -505,13 +555,8 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
   have hKs : K₁ * (θ / a) ≤ 1 / 80 := (le_mul_of_one_le_left (by positivity) hN1).trans hsm₁
   have hE0 : ∀ k, k ≠ 0 → E k ≠ E 0 := fun k hk ↦
     (energy_order ha hc hg0 hsm₂ (hEk k hk)).1
-  have hEγ : ∀ k, E k < E 0 + (1 - K₁ * (θ / a)) * (a * (4 * c + g)) := fun k ↦ by
-    by_cases hk : k = 0
-    · have h8 : 0 < (1 - K₁ * (θ / a)) * (a * (4 * c + g)) :=
-        mul_pos (by linarith) (by positivity)
-      rw [hk]
-      linarith
-    · exact (energy_order ha hc hg0 hsm₂ (hEk k hk)).2
+  have hEγ : ∀ k, E k < E 0 + (1 - K₁ * (θ / a)) * (a * (4 * c + g)) :=
+    energy_lt ha hc hg0 (by linarith) hsm₂ hEk
   have hShH : ∀ (v : Fin D → ZMod L)
       (ψ z : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)),
       (∀ x, z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * ψ x + B ψ x) →
@@ -549,13 +594,12 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
     have : 0 ≤ K₃ * θ := by positivity
     rw [hK]
     linarith
-  have h10 : K₃ ≤ K := by
-    rw [hK]
-    exact le_add_of_nonneg_left (by positivity)
+  have h10 : K₃ ≤ K := le_add_of_nonneg_left (by positivity)
   refine ⟨Ψ, E, Φ', t', lam, hΨF, hΨ, hΨE, fun k hk ↦ (hEk k hk).trans (by gcongr),
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right (by gcongr) (sq_nonneg _)).trans
       (hγ w hw z hz hwΨ), h1, h2.trans hspan, h4, h3, fun i j ↦ ?_, hlam1, hShΨ, h6, h7,
-    fun hz₁ hz₂ i j ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_⟩
+    fun hz₁ hz₂ i j ↦ ?_, fun J hJ hJJ hJF hJH hJW ↦ ?_,
+    ?_⟩
   · have h11 := (h5 i j).trans (mul_le_mul_of_nonneg_right h9 (Real.exp_pos _).le)
     convert h11
   · have hf := H₂ (β := fun p ↦ β p.2) hL ha hθ (fun p ↦ hβ p.2) hm (pl := Prod.fst)
@@ -575,6 +619,18 @@ theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepB
       exact hJΨ w hw
     · change J (hb.loopOperator _ (Ψ 0)) = z • hb.loopOperator _ (Ψ 0)
       rw [hJW, hJ0, map_smul]
+  · rw [h2]
+    have h11 := hasLocalizedProjections_plaquettes (S := S)
+      (d := fun x : (Fin D → ZMod L) × Fin D → Σ J, d J × d J ↦ ∑ e, a * C (x e).1) (T := B)
+      (ε := ((E 0 + 4 * a * c : ℝ) : ℂ)) hΦ hHΦ (fun i j ↦ by convert htε i j) hζ hζ'
+      (fun i j ↦ by convert hgs i j) hsm₁ hK₁ ha hθ
+    have h12 : 3 * K₁ ≤ K := by
+      rw [hK, hK₃]
+      have : K₁ ≤ N * K₁ := le_mul_of_one_le_left hK₁.le hN1
+      have : 0 ≤ 28 * (N * K₁ * (N * (K₁ + K₂))) := by positivity
+      linarith
+    convert h11.mono (mul_le_mul_of_nonneg_right h12 hθa.le)
+      (mul_le_mul_of_nonneg_right h12 hθ.le)
 
 end YangMills
 

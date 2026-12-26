@@ -10,8 +10,8 @@ import Mathlib.Analysis.Complex.Basic
 # Families of vectors in different Hilbert spaces with a common local description
 
 Let `H_i` be Hilbert spaces, `𝒜` a vector space of "local operators" and `v_i : 𝒜 → H_i` linear
-maps, `v_i(X) = X Ω_i`, such that the scalar products `⟨v_i(X), v_i(Y)⟩` converge along a filter. This is
-the situation of the ground states `Ω_i` of finite volumes that converge to a state of the infinite
+maps, `v_i(X) = X Ω_i`, such that the scalar products `⟨v_i(X), v_i(Y)⟩` converge along a filter. This
+is the situation of the ground states `Ω_i` of finite volumes that converge to a state of the infinite
 volume. A family of vectors `y_i ∈ H_i` is *asymptotically local* if for every `ε > 0` there is an
 `X ∈ 𝒜` with `‖y_i - v_i(X)‖ ≤ ε` eventually (`LGT.IsAsymptoticallyLocal`).
 
