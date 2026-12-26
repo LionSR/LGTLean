@@ -138,6 +138,8 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
+import LGTLean.Examples.LoopLawElectric
+import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBosons
 import LGTLean.Examples.LoopMethodBound
@@ -441,6 +443,7 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusTermBalls
@@ -1123,6 +1126,7 @@ import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.ReflectedGauge
 import LGTLean.Models.YangMills.ReflectedLattice
+import LGTLean.Models.YangMills.ReflectedLoops
 import LGTLean.Models.YangMills.ReflectedSquares
 import LGTLean.Models.YangMills.ReflectedTrace
 import LGTLean.Models.YangMills.RegisterSize
@@ -1343,6 +1347,7 @@ import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
 import LGTLean.Net.KernelReflection
+import LGTLean.Net.KernelSampling
 import LGTLean.Net.KernelTorusOrder
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
@@ -1540,6 +1545,7 @@ import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
+import LGTLean.Net.ProductSum
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.DressedLocalization

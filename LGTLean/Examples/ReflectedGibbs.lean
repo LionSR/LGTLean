@@ -253,23 +253,6 @@ theorem gaugeL2_boxSites [DecidableEq ι] (hT : IsColourBasis T)
 
 end Box
 
-/-- The parity commutes with the functions of the occupied modes. -/
-theorem parityMatrix_mul_diagonal {n V : Type*} [Fintype n] [LinearOrder n] [Fintype V]
-    [DecidableEq V] (f : (V → Finset n) → ℂ) :
-    parityMatrix n V * diagonal f = diagonal f * parityMatrix n V := by
-  have h : fockMatrix (parity : Module.End ℂ (Fock n)) = diagonal fun s ↦ (-1 : ℂ) ^ s.card := by
-    ext s t
-    rw [fockMatrix_apply, parity_apply, involute_basis, map_smul, Finsupp.smul_apply,
-      (basis n).repr_self, Finsupp.single_apply, diagonal_apply]
-    by_cases hst : s = t
-    · simp [hst]
-    · simp [hst, Ne.symm hst]
-  rw [parityMatrix]
-  simp only [h, piKronecker_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext s
-  exact mul_comm _ _
-
 /-- The electric energy below the cutoff is gauge invariant. -/
 theorem commute_gaugeBox_linkEnergy {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     {D : G →* Matrix n n ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {r : ℝ}

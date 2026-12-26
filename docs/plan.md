@@ -2949,6 +2949,16 @@ Stage 16, started:
   (`Examples/ThermalStaggeredTransition.lean`,
   `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
   a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+- [x] the Polyakov loops of the pure theory with the magnetic term, one coefficient `β ≤ 0`, matrices of determinant one, `L`
+  even: reflection positivity of their law `Z(g) = Tr (e^{-β₀ H} Γ(g))` at every temperature, without a cutoff
+  (`Examples/LoopLawReflection.lean`, `LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`; below a cutoff
+  `Examples/TorusReflectedLoops.lean`, on a lattice with a reflection `Models/YangMills/ReflectedLoops.lean`; integrals of
+  positive definite kernels in `Net/KernelSampling.lean`, to be moved to QICLean)
+- [x] the law of the Polyakov loops of the electric energy alone is a product over the links, `Z(g) = Π_e K_{β₀ a_e}(g_v, g_w)`,
+  `K_s(x, y) = ∫ p_s(x u y⁻¹ u⁻¹) du` with the kernel `p_s` of `e^{-s E²}`, on every finite lattice and for every compact matrix
+  group (`Examples/LoopLawElectric.lean`, `LGT.YangMills.loopPartition_electric`)
+- [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
+  order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
   `Examples/ThermalDisorderTorus.lean`
 - [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state
