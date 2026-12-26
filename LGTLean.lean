@@ -981,6 +981,8 @@ import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
+import LGTLean.Models.Schwinger.ChargeSectors
+import LGTLean.Models.Schwinger.ChargeSectorsTenSites
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
