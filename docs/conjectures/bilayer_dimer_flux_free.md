@@ -263,6 +263,47 @@ Let the circumference be `2r ≥ 4`. The letters `a_φ`, `a_ψ` commute for `|φ
   generators. The eight words `w w`, `w` a word of three letters `x` or `y`, satisfy Lemma 1 with the same proof, since no two neighbouring letters are inverse. So
   the pieces with inverse words are not needed.
 
+## 10. Finite flux density: assessment, not in Lean
+
+**Target.** Let `r ≥ 2` and `η > 0`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `|W| ≤ (1 - η) X` and every fragment `F` with flux `W`,
+`|F| ≤ C ρ^X N_X(W)`. For `W/X = 0.4` and circumference 6 this is the strong fragmentation that the source finds at finite flux density (lines 497–506); `W = 0` is
+section 9. The source argues with sampled distributions of the single `Q_φ` and the assumption that they are independent (line 491).
+
+**Why section 9 is not enough.** It gives `|F| ≤ C ρ^X N_X` with a `ρ` very close to 1. At finite density `N_X(W) / N_X` is exponentially small itself, for circumference 6 and
+`W/X = 0.4` about `e^{-0.92 X}`.
+
+**Step 1, a tilt.** Give every state the weight `e^{λW}`, and let `Z_X(λ) = Σ_W N_X(W) e^{λW}`. The windows have flux 0, so all eight have the weight 1, and section 8
+goes through with the weights: `|F| e^{λW} ≤ C ρ^X Z_X(λ)`, with the same `C` and `ρ < 1` for all `|λ| ≤ Λ`.
+
+**Step 2, a good `λ`.** Needed: for every `ε > 0`, for `X` large and all `|W| ≤ (1 - η) X`, some `|λ| ≤ Λ(η)` with `N_X(W) e^{λW} ≥ e^{-εX} Z_X(λ)`.
+
+1. Fix an even length `L`. For a target `μ`, `|μ| ≤ 1 - η/2`, choose `λ` such that the mean of the flux of a closed state of length `L` with the weights `e^{λW}` is `μ L`. It exists since
+   the mean is continuous in `λ` and comes close to `±L`. For `|λ| ≥ Λ(η)` the mean is outside of the allowed range, for all large `L`, so `|λ| ≤ Λ(η)` does not depend on `L`.
+2. Take `n` such states one after the other, independent with these weights. The fluxes add up. By Chebyshev the sum is within `2 L √n` of `n μ L` with a probability of at
+   least 3/4.
+3. A piece of length `O(√X)` corrects the flux to the exact value `W`: two columns can have any flux from `-2` to `2`. This costs a factor `e^{O(√X)}`; `μ` is chosen with the length of this piece taken into account.
+4. So `N_X(W) e^{λW} ≥ e^{-O(√X)} Z_L(λ)^n`. On the other side `Z_{nL}(λ) ≤ (K Z_L(λ))^n`, where `K` does not depend on `L`: the masks at the `n - 1` cuts are closed as in Lemma 4.
+   Together the loss is `e^{-X (log K) / L - O(√X)}`. Choose `L` with `(log K) / L < ε`.
+
+With `ε = ½ log(1/ρ)` the target follows. This has not been checked by anyone else.
+
+**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `λ` the part `N_X(W) e^{λW} / Z_X(λ)`, which step 2 bounds below by `e^{-εX}`, decreases only like `1/√X`.
+
+| `Y` | `W/X` | `X = 20` | `X = 40` | `X = 80` | `log(N_X(W)/N_X)/X` at `X = 80` |
+|---|---|---|---|---|---|
+| 4 | 0.4 | 0.202 | 0.144 | 0.102 | -0.583 |
+| 6 | 0.4 | 0.241 | 0.171 | 0.121 | -0.916 |
+| 6 | 0.8 | 0.245 | 0.175 | 0.124 | -3.066 |
+
+`N_X(W)` was log-concave in `W` in all these cases. If this were proved, step 2 would be shorter; the argument above does not use it.
+
+**What it would and would not show.** It is the statement on the fragments, which is what "strongly fragmented" refers to. The source also says that every set of states with given values of all
+`Q_φ` is exponentially small. Such a set is a union of fragments, so this is stronger and does not follow. The free group is of no use for it, since the `Q_φ` commute; it would need the
+different argument that at finite flux the windows are spread over a number of values of `φ` proportional to `X`. The second global charge `𝒬` is not fixed here, as in line 490 of the source.
+
+**Size in Lean**, estimated from sections 7 to 9 (2100 lines): 700 to 1000 lines. Step 1 about 200, by adding weights to `LargestFragment.lean`; the choice of `λ` about 200; independent blocks and
+Chebyshev about 250; correction and conclusion about 250. No new finite checks.
+
 ## Sampling
 
 The independent check found for the part of the largest class with the same word among samples with `W = 0`, circumference 4:
