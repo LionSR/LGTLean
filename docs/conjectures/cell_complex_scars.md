@@ -115,7 +115,7 @@ trees `D`. The equations that remain are `Σ_e p(D' ∪ e) = 0` for the sets `D'
   2. *Numerics* (`numerics/triplet_smoothing.py`, modulo a prime, random maps with 3 to 6 vertices without loops or edges with the same face on both sides): no nonzero solution is killed by both smoothings, except on some maps on which the space of solutions has dimension six.
      A single smoothing does kill solutions in some cases.
   3. *Missing:* a proof of the statement on both smoothings, and a class of maps that contains the tori with `Lx, Ly ≥ 6`, on which the solution is unique, and in which such `v, w` exist until finitely many maps are left. In the maps found, uniqueness fails only if some set `W` of vertices with
-     `2 ≤ |W| ≤ |V| - 2` has a cut of four edges, or if `|V| = 3`. Smoothing at a triangle creates such cuts, so the vertices have to be chosen with care.
+     `2 ≤ |W| ≤ |V| - 2` has a cut of four edges, or if `|V| ≤ 3`. Smoothing at a triangle creates such cuts, so the vertices have to be chosen with care.
 * The equations with two terms alone do not connect all common spanning trees, so the uniqueness does
   not follow from local exchanges of two edges.
 
