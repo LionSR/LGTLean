@@ -1178,6 +1178,7 @@ import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
+import LGTLean.States.PEPS.GaugedRegion
 import LGTLean.States.PEPS.GaugedRegionMap
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry

@@ -54,6 +54,7 @@ Extraction from A = /home/user/lgtlean/Papers/1407.1025/gauge_manualbib.tex and 
   - Γ excludes the gauge spaces on ∂Γ; Γ° is the interior; each v∈ΔΓ=Γ∖Γ° is assumed to have exactly one edge in ∂Γ (footnote: the corner case is ignored — "avoided on the hexagonal lattice but not on the square lattice").
   - Boundary vectors Φ̃_{i,{g_v}}=φ̃_i⊗|g_{v_e}) map to explicit bulk states Φ_{i,{g_v}} (A:193–199).
   - "One can show" these are orthogonal unless {g'_v}={g_v g}, with overlap u_{ii'}(g) (A:200–204).
+  - Settled in Lean, corners included: `States/PEPS/GaugedRegion.lean`, `docs/paper-gaps/hvscv15_corners.tex`.
   - Conclusion: the preimage of each bulk state is its G-orbit under ⊗_{e∈∂Γ}V_e(g)⊗R'_e(g), "in line with the concept of G-injectivity" (A:205–209). No pseudo-inverse is constructed.
 - **Parent Hamiltonian** (A:191, 209–228):
   - h^m_Γ=1−Σ|φ_i⟩⟨φ_i|;
@@ -112,7 +113,7 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 7. **Partial-trace inverse of 𝒢_Γ on symmetric operators** (A:133–137). Asserted. Formalized as a compression (`ungauge_operatorGauging_tmul_vacuum`, `injOn_operatorGauging`).
 8. **Minimal-coupling formula for hopping terms** (A:237–241). Asserted. Formalized (`gaugingMap_matterHopping`).
 9. **Virtual V⊗R' invariance of B_v, B_e and Ψ(B)=Gψ(A)** (A:173–188), given `eq:intertwiner`. Asserted. Formalized for finite G (`gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`); scope `hvscv15_gauging_normalization.tex`.
-10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched.
+10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched. Formalized for finite G on connected regions, with the corner case (`isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`); `hvscv15_corners.tex`.
 11. **Gauged parent Hamiltonian identities and the plaquette form** (A:209–228). Sketched.
 12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted. Formalized (`Examples/Z2GaugeHiggs.lean`); the gauged state is the generic gauging map (`LGT.Z2GaugeHiggs.gaugeAverage_vacuum_eq_gaugingMap`, `cnot_gaugingMap_plus`).
 13. **B: û group law and neighbour commutation under ω≡1 plus |v⟩, Z_g** (B:709–842). Pictorial proof.

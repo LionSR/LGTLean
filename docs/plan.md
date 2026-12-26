@@ -1338,6 +1338,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 145–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
+- [x] `G`-injectivity of the gauged PEPS on a connected region (`States/PEPS/GaugedRegion.lean`,
+  1407.1025 lines 189–218): on the boundary legs it holds exactly when no vertex has two of them, the
+  case its footnote excludes; with one label for every boundary vertex it always holds
+  (`LGT.PEPS.isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`;
+  `docs/paper-gaps/hvscv15_corners.tex`, record in
+  [`conjectures/gauged_peps_corners.md`](conjectures/gauged_peps_corners.md)). Open: the projector
+  formula for the gauged parent Hamiltonian
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
   matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
   and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
