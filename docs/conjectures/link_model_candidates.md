@@ -20,7 +20,7 @@ There are two claims.
 
 1. *The lowest eigenvalue is zero.* Proved in Lean, for every sector; see
    `seventh_casimir.md`.
-2. *The spectrum is nondegenerate.* Open. It holds numerically (floating point, from
+2. *The spectrum is nondegenerate.* Proved in dimension at most two (Lean) and in dimensions three and four (computer algebra); open in general. It holds numerically (floating point, from
    exact rational matrices) in all 1102 sectors of dimension at least two with
    `1 ≤ p_I, q_I ≤ 6`, up to exchange of the legs and conjugation.
 

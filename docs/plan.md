@@ -2721,7 +2721,7 @@ square torus as an instance of the general construction, and a bound for genus a
 The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
 bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
-every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
+every sector and whose lowest eigenvalue is zero and nondegenerate there. It is nondegenerate in dimensions three and four by computer algebra. Left: the nondegeneracy of
 the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
