@@ -107,7 +107,7 @@ def at' (ends : E → Bool → V) (d : E × Bool) : V :=
   ends d.1 d.2
 
 /-- **A graph with four edge ends at every vertex.** -/
-def IsFourRegular [DecidableEq E] (ends : E → Bool → V) : Prop :=
+def IsFourRegular (ends : E → Bool → V) : Prop :=
   ∀ v, #{d : E × Bool | at' ends d = v} = 4
 
 omit [Fintype E] in
