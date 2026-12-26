@@ -263,6 +263,75 @@ theorem IsRing.two_mul_le_energy {G : Type*} [Group G] {n : Type*} [Fintype n] [
       (Finset.sum_pair hne').symm
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ ↦ hpos i
 
+section Diagonal
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+  {D : G →* Matrix n n ℂ} {κ ι V E : Type*} [Fintype ι] [DecidableEq V] [DecidableEq E]
+  [Fintype V] [Fintype E] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+  {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
+  {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ} {Λ : Lattice V E}
+  {u : Bool → E → κ → ℝ} {Ji m₀ a₀ C J J₂ h W : ℝ} {s : V → Bool}
+
+/-- **The phases of the energies of both scales** preserve the gauge-invariant states. -/
+theorem phase_wall_mem_physicalSubspace (hb : IsLinkBasis μ hD hU T b ev o c)
+    (htr : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x) ∧
+      Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x)) (θ : ℝ)
+    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hψ : ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) :
+    phase (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x) θ ψ ∈
+      physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ := by
+  classical
+  have : Nonempty κ := ⟨o⟩
+  have hsym := fun U hU' ↦ isNumberSymmetry_of_mem_freeSymmetries (Λ := Λ) (o := o) (u := u) hU hb
+    htr (U := U) hU'
+  have hgauge : ∀ g, gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g ∈
+      freeSymmetries (n := n) b Λ o := fun g ↦ .inl (.inr (.inl ⟨g, rfl⟩))
+  refine mul_mem_physicalSubspace (phase_apply _ θ) (fun g x y hxy ↦ ?_) hψ
+  have h1 : ∀ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x =
+      Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i y := fun i ↦ by
+    rcases i with i | i
+    · exact (hsym _ (hgauge g)).freeEnergy_eq i hxy
+    · exact wallEnergy_congr i fun v _ ↦ (hsym _ (hgauge g)).card_eq x y hxy v
+  rw [Finset.sum_congr rfl fun i _ ↦ h1 i]
+
+/-- **The energies of both scales tend to infinity**, together with the energies of the idle
+factors at the vertices. -/
+theorem tendsto_wall_energy (hc : 0 ≤ c) (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hmod : IsFreeModel o u Ji m₀ s a₀ C ev n T Λ J) (hJ₂0 : 0 ≤ J₂) (hJh : J₂ ≤ h / 2)
+    (hJW : J₂ ≤ W - h / 2) :
+    Tendsto (fun x : E ⊕ V → κ × Finset n ↦
+      ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x +
+        ∑ v, ev (x (.inr v)).1) cofinite atTop := by
+  have hJ := hmod.pos
+  have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
+    by_cases hk : k = o
+    · rw [hk, hb.ev_vacuum]
+    · exact hc.trans (hb.le_ev k hk)
+  refine tendsto_atTop_mono (fun x ↦ ?_) (tendsto_idleEnergy (E := E) (V := V) (m := Finset n)
+    (a := fun _ ↦ a₀) (M := fun _ _ ↦ 0) (M₁ := 0) hmod.coupling_pos (fun _ ↦ le_rfl) (by simp)
+    hev hb.finite)
+  refine add_le_add_left ?_ _
+  have h1 : ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x =
+      ∑ i, freeEnergy o u s m₀ Ji i x + ∑ i, wallEnergy Λ s J₂ h W i x :=
+    Fintype.sum_sum_type _
+  have h2 : 0 ≤ ∑ v, (if s v then m₀ * (Fintype.card n - ((x (.inr v)).2.card : ℝ)) else 0) :=
+    Finset.sum_nonneg fun v _ ↦ by
+      split_ifs
+      · refine mul_nonneg (hJ.le.trans hmod.le_mass) (sub_nonneg.2 ?_)
+        exact_mod_cast (x (.inr v)).2.card_le_univ
+      · exact le_rfl
+  have h3 : 0 ≤ ∑ c, if idleValue o ∅ c x = 1 then 0 else Ji := Finset.sum_nonneg fun c _ ↦ by
+    split_ifs
+    exacts [le_rfl, hJ.le.trans hmod.le_idle]
+  have h4 : 0 ≤ ∑ i, wallEnergy Λ s J₂ h W i x := Finset.sum_nonneg fun i _ ↦
+    wallEnergy_nonneg hJ₂0 hJh hJW i x
+  rw [MatterLattice.latticeEnergy, h1, sum_freeEnergy hmod.add_eq]
+  simp only [Finset.sum_const_zero, add_zero]
+  linarith
+
+end Diagonal
+
 /-- **The low states of the second problem**: terms of the size `a₃` relative to the energies of
 both scales leave two low states with the gap `2 (1 - ε) J₂`. -/
 theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
@@ -328,23 +397,14 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
   -- the gauge-invariant states
   set K := physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ with hK
   have hKc : IsClosed (K : Set (ConfigL2 (E ⊕ V) (κ × Finset n))) := isClosed_physicalSubspace
-  have hsym := fun U hU' ↦ isNumberSymmetry_of_mem_freeSymmetries (Λ := Λ) (o := o) (u := u) hU hb
-    htr (U := U) hU'
-  have hgauge : ∀ g, gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g ∈
-      freeSymmetries (n := n) b Λ o := fun g ↦ .inl (.inr (.inl ⟨g, rfl⟩))
   have hfree : ∀ {X : Finset (E ⊕ V)} {A}, A ∈ wallSpace b Λ o u Ji m₀ s J₂ h W r X →
       A ∈ freeSpace b Λ o u Ji m₀ s r X := fun {X A} hA ↦ by
     exact mem_freeSpace_of_wallSpace r hA
   have hnum : ∀ M₁, IsClosed (numberSubspace κ V E (Finset.card : Finset n → ℕ) M₁ :
       Set (ConfigL2 (E ⊕ V) (κ × Finset n))) := isClosed_numberSubspace
   set h₂ := Sum.elim (freeEnergy (n := n) o u s m₀ Ji) (wallEnergy Λ s J₂ h W) with hh₂
-  have hphaseK : ∀ s, ∀ ψ ∈ K, phase (fun x ↦ ∑ b, h₂ b x) s ψ ∈ K := fun s ψ hψ ↦ by
-    refine mul_mem_physicalSubspace (phase_apply _ s) (fun g x y hxy ↦ ?_) hψ
-    have h1 : ∀ i, h₂ i x = h₂ i y := fun i ↦ by
-      rcases i with i | i
-      · exact (hsym _ (hgauge g)).freeEnergy_eq i hxy
-      · exact wallEnergy_congr i fun v _ ↦ (hsym _ (hgauge g)).card_eq x y hxy v
-    rw [Finset.sum_congr rfl fun i _ ↦ h1 i]
+  have hphaseK : ∀ s, ∀ ψ ∈ K, phase (fun x ↦ ∑ b, h₂ b x) s ψ ∈ K := fun s ψ hψ ↦
+    phase_wall_mem_physicalSubspace hb htr s hψ
   have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
     by_cases hk : k = o
     · rw [hk, hb.ev_vacuum]
@@ -353,27 +413,7 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
   have hbox : ∀ M, ∀ ψ ∈ K, cut (MatterLattice.energyBox E V (Finset n) ev M) ψ ∈ K := fun M ψ hψ ↦
     MatterLattice.cut_energyBox_mem_physicalSubspace hl hr hMat hT hb.casimir_eq M hψ
   let d' : (E ⊕ V → κ × Finset n) → ℝ := fun x ↦ ∑ b, h₂ b x + ∑ v, ev (x (.inr v)).1
-  have hd' : Tendsto d' cofinite atTop := by
-    refine tendsto_atTop_mono (fun x ↦ ?_) (tendsto_idleEnergy (E := E) (V := V) (m := Finset n)
-      (a := fun _ ↦ a₀) (M := fun _ _ ↦ 0) (M₁ := 0) hmod.coupling_pos (fun _ ↦ le_rfl) (by simp)
-      hev hb.finite)
-    refine add_le_add_left ?_ _
-    have h1 : ∑ b, h₂ b x = ∑ i, freeEnergy o u s m₀ Ji i x + ∑ i, wallEnergy Λ s J₂ h W i x :=
-      Fintype.sum_sum_type _
-    have h2 : 0 ≤ ∑ v, (if s v then m₀ * (Fintype.card n - ((x (.inr v)).2.card : ℝ)) else 0) :=
-      Finset.sum_nonneg fun v _ ↦ by
-        split_ifs
-        · refine mul_nonneg (hJ.le.trans hmod.le_mass) (sub_nonneg.2 ?_)
-          exact_mod_cast (x (.inr v)).2.card_le_univ
-        · exact le_rfl
-    have h3 : 0 ≤ ∑ c, if idleValue o ∅ c x = 1 then 0 else Ji := Finset.sum_nonneg fun c _ ↦ by
-      split_ifs
-      exacts [le_rfl, hJ.le.trans hmod.le_idle]
-    have h4 : 0 ≤ ∑ i, wallEnergy Λ s J₂ h W i x := Finset.sum_nonneg fun i _ ↦
-      wallEnergy_nonneg hJ₂0.le hJh hJW i x
-    rw [MatterLattice.latticeEnergy, h1, sum_freeEnergy hmod.add_eq]
-    simp only [Finset.sum_const_zero, add_zero]
-    linarith
+  have hd' : Tendsto d' cofinite atTop := tendsto_wall_energy hc hb hmod hJ₂0.le hJh hJW
   have hdd : ∀ x ∈ {x : E ⊕ V → κ × Finset n | ∀ v, (x (.inr v)).1 = o},
       d' x = ∑ b, h₂ b x := by
     intro x hx

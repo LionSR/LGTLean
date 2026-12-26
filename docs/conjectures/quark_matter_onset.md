@@ -170,14 +170,31 @@ which depend on `N` and `ε` only, such that for `θ ≤ x₀ Δ`, `Δ = min(σ,
 
 The bound on the couplings depends on the position in the window: with `τ = ρθ`, `W = Rτ⁴`, it is `θ ≤ x₀ ε' ρ⁴ R Δ⁴`, linear in the distance `ε'` from the ends.
 
-**On the Hilbert space** (`LGT.YangMills.exists_crystal_spectrum`, `LGTLean/Examples/QuarkMatterCrystalSpectrum.lean`): under the same conditions the closed Hamiltonian `H - μ𝒩` on the gauge-invariant states has exactly two eigenvalues, counted with multiplicity, below `E₀ + (1 - ε) D`; they lie in
+**On the Hilbert space** (`LGT.YangMills.exists_crystal_spectrum`, `LGTLean/Examples/QuarkMatterCrystalSpectrum.lean`): under the same conditions, with `θ = τ` since there are no plaquettes, the closed Hamiltonian `H - μ𝒩` on the gauge-invariant states has exactly two eigenvalues, counted with multiplicity, below `E₀ + (1 - ε) D`; they lie in
 `[E₀, E₀ + 6 L e^{-L/4} D]`, and the rest of the spectrum is in `[E₀ + (1 - ε) D, ∞)`. The lowest energies satisfy `E₀ ≤ E(Q) - μQ ≤ E₀ + 6 L e^{-L/4} D` for `Q = 3NL/4` and `E(N₁) - μN₁ ≥ E₀ + (1 - ε) D` for every other `N₁`.
 
-**An odd ring: half a baryon** (`LGT.YangMills.exists_half_baryon`, `LGTLean/Examples/QuarkMatterHalfBaryon.lean`). For `L ≡ 2` modulo `4` the empty sublattice has the odd number `L/2` of vertices, the alternating filling does not close, and at least one wall is forced. For `ε, ε' > 0`,
-`8 L e^{-L/4} ≤ ε ε'`, `θ ≤ x₀ Δ` and `θ⁵/Δ⁴ ≤ x₀ W`, with constants that depend on `N`, `ε`, `ε'` only: for `ε'W ≤ h ≤ (1 - ε')W` the ground state has exactly `3NL/4 - N/2` quarks and every other number of quarks is higher by at least `(1 - ε) min(h, W - h)`;
-for `(1 + ε')W ≤ h ≤ (2 - ε')W` it has exactly `3NL/4 + N/2`, and the others are higher by at least `(1 - ε) min(h - W, 2W - h)`. The proof does not use a filling without energy: every set smaller than the ring has two alternating fillings (`LGT.PatternGap.IsLocallyBalanced`), and in
-every sector the energies are those of the walls up to a factor `1 ± ε` and an exponentially small error (`LGT.YangMills.MatterSites.exists_wall_bounds`). *Not shown:* that `μ_c`, a number for each `L`, is the same for `L ≡ 0` and `L ≡ 2` modulo `4`; without it the comparison of the two
-rings at the same `μ`, and so the reading of `∓N/2` as the charge of a wall, is an interpretation and not a theorem. Nor is anything shown on the energies of the about `L/2` states with one wall among each other, or on `|h - W| < ε'W`.
+**Rings of all even lengths at the same `μ`: half a baryon** (`LGT.YangMills.exists_half_baryon`, `LGTLean/Examples/QuarkMatterHalfBaryon.lean`). For `L ≡ 2` modulo `4` the empty sublattice has the odd number `L/2` of vertices, the alternating filling does not close, and at least one wall is forced. For `ε, ε' > 0`,
+`τ ≤ x₀ Δ` and `τ⁵/Δ⁴ ≤ x₀ W`, with constants that depend on `N`, `ε`, `ε'` only, there is **one onset `μ_c = μ_c(a₀, M, τ)` for all even `L > 4` with `8 L e^{-L/4} ≤ ε ε'`**, such that
+
+- for `4 ∣ L` and `ε'W ≤ h ≤ (2 - ε')W` the ground state has exactly `3NL/4` quarks, and every other number of quarks is higher by at least `(1 - ε) min(h, 2W - h)`;
+- for `L ≡ 2` modulo `4` and `ε'W ≤ h ≤ (1 - ε')W` it has exactly `3NL/4 - N/2` quarks, and the others are higher by at least `(1 - ε) min(h, W - h)`;
+- for `L ≡ 2` modulo `4` and `(1 + ε')W ≤ h ≤ (2 - ε')W` it has exactly `3NL/4 + N/2`, and the others are higher by at least `(1 - ε) min(h - W, 2W - h)`.
+
+So at the same chemical potential the forced wall changes the number of quarks by `∓ N/2` against the density `3N/4` of the crystal. The proof does not use a filling without energy: every set smaller than the ring has two alternating fillings (`LGT.PatternGap.IsLocallyBalanced`), and in
+every sector the energies are those of the walls up to a factor `1 ± ε` and an exponentially small error (`LGT.YangMills.MatterSites.exists_wall_bounds`).
+
+*Why `μ_c` does not depend on `L`* (`LGT.YangMills.IsQuarkLinkBasis.exists_onset`, `LGTLean/Examples/QuarkMatterOnsetRing.lean`). `μ_c = M + κ₁/N`, `κ₁` the energy of one full vertex of `A` in the orders two to four. These orders are sums over single links and pairs of links that share a vertex, so only the two
+links at the vertex and their two neighbours contribute: four links and five vertices, a part of every ring with `L ≥ 5`. The effective terms of a part of a system are those of the whole system between states that are fixed outside the part (`LGT.PatternGap.IsSubsystem.effectiveTerms`); the
+Jordan–Wigner strings of the vertices outside give each vertex a sign, which is a phase of the hopping amplitudes and drops out (`LGT.YangMills.MatterSites.couplingEnergy_map_eq`). The argument holds on every lattice without plaquettes
+(`LGT.YangMills.MatterSites.fillingEnergy_oneFilled_sub_map`).
+
+**The states with one wall** (`LGT.YangMills.exists_wall_spectrum`, `LGTLean/Examples/QuarkMatterWallBand.lean`). Let `L ≡ 2` modulo `4`, `ε < 1/2`, and let the other conditions be as above. With `D = min(h, W - h)` for `ε'W ≤ h ≤ (1 - ε')W` and `D = min(h - W, 2W - h)` for `(1 + ε')W ≤ h ≤ (2 - ε')W` the closed
+Hamiltonian `H - μ𝒩` on the gauge-invariant states has **exactly `L/2` eigenvalues, counted with multiplicity, below `E₀ + (1 - ε) D`**; they lie in `[E₀, E₀ + ε D]`, and the rest of the spectrum is in `[E₀ + (1 - ε) D, ∞)`. The proof: a filling with one wall is given by the position of the wall, and
+every other filling has an energy that is higher by at least `D` (`LGT.YangMills.MatterSites.exists_empty_wall_states`, `exists_full_wall_states`); the minimax principle carries the number of the lowest configurations over to the Hamiltonian (`LGT.PatternGap.IsTransform.exists_isGappedGroundSpaceOn_level`).
+
+The theorems on the two eigenvalues for `4 ∣ L`, on the numbers of quarks and on the states with one wall are stated with the same number `μ_c = LGT.YangMills.quarkOnset`.
+
+*Not shown:* the splitting of the `L/2` energies inside `[E₀, E₀ + ε D]`, that is the motion of a wall; the density of quarks around a wall; and `|h - W| < ε'W`.
 
 *Not in Lean:* the order of the two states is stated in the site picture only; limit states for `L → ∞` are not formulated.
 The rest of this section is the argument as it was written on paper, with notes on what is in Lean.

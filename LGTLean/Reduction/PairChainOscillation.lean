@@ -91,15 +91,8 @@ theorem sum_occ {M : Type*} [AddCommMonoid M] (g : ℕ → M) :
       ∑ v ∈ range (2 * m + 1 + 1), if Occ d v then g v else 0 := by
     rw [← Fin.sum_univ_eq_sum_range (fun v ↦ if Occ d v then g v else 0)]
     exact sum_congr rfl fun v _ ↦ by simp only [occ_iff]
-  have h2 : ∀ n : ℕ, ∀ G : ℕ → M, ∑ v ∈ range (2 * n), G v =
-      ∑ i ∈ range n, G (2 * i) + ∑ i ∈ range n, G (2 * i + 1) := fun n G ↦ by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, sum_range_succ, sum_range_succ, ih,
-        sum_range_succ, sum_range_succ]
-      abel
-  rw [h1, show 2 * m + 1 + 1 = 2 * (m + 1) by ring, h2, evens, odds, sum_filter, sum_filter]
+  rw [h1, show 2 * m + 1 + 1 = 2 * (m + 1) by ring, sum_range_two_mul, evens, odds,
+    sum_filter, sum_filter]
 
 theorem number_eq : number d = #(evens m d) + #(odds m d) := by
   have h1 := sum_occ (d := d) fun _ ↦ 1
@@ -120,20 +113,6 @@ theorem charge_eq (e : ℕ) : charge d e = ∑ i ∈ evens m d, (if 2 * i ≤ e 
   · refine sum_congr rfl fun j _ ↦ ?_
     rw [pow_succ, pow_mul]
     split_ifs <;> simp
-
-/-- The links between two sites. -/
-theorem sum_between {p q n : ℕ} (hp : p ≤ n) (hq : q ≤ n) :
-    ∑ e ∈ range n, |(if p ≤ e then (1 : ℤ) else 0) - if q ≤ e then 1 else 0| = len p q := by
-  have h1 : ∀ e ∈ range n, |(if p ≤ e then (1 : ℤ) else 0) - if q ≤ e then 1 else 0| =
-      if e ∈ Ico (min p q) (max p q) then 1 else 0 := fun e _ ↦ by
-    simp only [mem_Ico]
-    split_ifs <;> first | omega | simp
-  rw [sum_congr rfl h1, sum_ite_mem, inter_eq_right.2 fun e he ↦ ?_, sum_const, Nat.card_Ico,
-    len]
-  · simp only [smul_eq_mul, nsmul_eq_mul, mul_one]
-    omega
-  · have := mem_Ico.1 he
-    exact mem_range.2 (by omega)
 
 /-- **The links with a charge** are covered by the pairs of any matching. -/
 theorem card_charge_le {π : Finset (ℕ × ℕ)} (hπ : IsMatching (evens m d) (odds m d) π) :
@@ -195,9 +174,6 @@ theorem energy_ge_matching {ε : ℤ → ℝ} {a M : ℝ} (hε : IsFluxEnergy ε
 
 /-! ### The bound of the amplitudes -/
 
-/-- The weight of the pair of the quarks at `2 i` and `2 j + 1`. -/
-def pairWeight (m : ℕ) (L a θ : ℝ) (i j : ℕ) : ℝ := arc m L a θ (len (2 * i) (2 * j + 1))
-
 /-- **The bound of the amplitude of a configuration** in the string: the sum over the matchings of
 its quarks. -/
 def amplitude (m : ℕ) (L a θ : ℝ) (d : Fin (k + 1) → Bool) : ℝ :=
@@ -208,8 +184,6 @@ def demand (m : ℕ) (L a : ℝ) (π : Finset (ℕ × ℕ)) : ℝ :=
   a / 40 + ∑ p ∈ π, (2 / 5 * cost m L a (len (2 * p.1) (2 * p.2 + 1) / 2) + a / 40)
 
 variable {L a θ : ℝ}
-
-theorem pairWeight_pos (h : IsNear m L a θ) (i j : ℕ) : 0 < pairWeight m L a θ i j := h.arc_pos _
 
 /-- The configuration after a hop. -/
 theorem amplitude_flip (e : Fin (2 * m + 1)) (hd : d e.castSucc = d e.succ) :
@@ -281,23 +255,9 @@ theorem amplitude_flip (e : Fin (2 * m + 1)) (hd : d e.castSucc = d e.succ) :
       split_ifs with h <;> simp [h, hocc]
     rw [h4, h5, matchingSum_insert h2 h3]
     congr 1
-    · congr 1
-      rw [pairWeight, arc, len]
-      congr 1
-      omega
+    · rw [pairWeight_link, amplitude]
     · refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
-      congr 1
-      rw [shift, pairWeight, pairWeight]
-      rcases Nat.mod_two_eq_zero_or_one e with h | h <;>
-        rcases Nat.lt_or_ge (2 * x) (2 * y + 1) with h6 | h6
-      · rw [min_eq_left h6.le, max_eq_right h6.le, ite_eq_left (by omega)]
-        congr 2 <;> simp only [len] <;> omega
-      · rw [min_eq_right h6, max_eq_left h6, ite_eq_right (by omega)]
-        congr 2 <;> simp only [len] <;> omega
-      · rw [min_eq_left h6.le, max_eq_right h6.le, ite_eq_right (by omega), mul_comm]
-        congr 2 <;> simp only [len] <;> omega
-      · rw [min_eq_right h6, max_eq_left h6, ite_eq_left (by omega), mul_comm]
-        congr 2 <;> simp only [len] <;> omega
+      rw [pairWeight_mul_pairWeight]
 
 /-- **The hops need a part of the energy of the pairs.** -/
 theorem sum_flip_le (h : IsNear m L a θ) :
@@ -307,8 +267,8 @@ theorem sum_flip_le (h : IsNear m L a θ) :
   set E := evens m d
   set O := odds m d
   set P : ℕ → ℕ → ℝ := fun x y ↦ matchingSum (pairWeight m L a θ) (E.erase x) (O.erase y) with hP
-  have hP0 : ∀ x y, 0 ≤ P x y := fun x y ↦ matchingSum_nonneg fun i j ↦ (pairWeight_pos h i j).le
-  have hf0 : 0 ≤ amplitude m L a θ d := matchingSum_nonneg fun i j ↦ (pairWeight_pos h i j).le
+  have hP0 : ∀ x y, 0 ≤ P x y := fun x y ↦ matchingSum_nonneg fun i j ↦ (h.pairWeight_pos i j).le
+  have hf0 : 0 ≤ amplitude m L a θ d := matchingSum_nonneg fun i j ↦ (h.pairWeight_pos i j).le
   let lo : ℕ → ℕ → ℕ := fun x y ↦ min (2 * x) (2 * y + 1)
   let hi : ℕ → ℕ → ℕ := fun x y ↦ max (2 * x) (2 * y + 1)
   -- one hop
@@ -428,7 +388,7 @@ theorem demand_le (h : IsNear m L a θ) {ε : ℤ → ℝ} {M E₀ : ℝ} (hM : 
   rw [← hM] at e1 e2
   have ha := h.pos
   have hL := h.mass_ge
-  have hr : (1 : ℝ) ≤ #π := by exact_mod_cast card_pos.2 (nonempty_iff_ne_empty.2 h0)
+  have hr : (1 : ℝ) ≤ #π := by exact_mod_cast card_pos.2 (nonempty_of_ne_empty h0)
   have hpar : ∀ p ∈ π, len (2 * p.1) (2 * p.2 + 1) ≤ 2 * m + 1 ∧
       (len (2 * p.1) (2 * p.2 + 1) = 2 * m + 1 → p = (0, m)) := fun p hp ↦ by
     obtain ⟨g1, g2⟩ := hπ.mem p hp
@@ -543,7 +503,7 @@ theorem sum_hopMatrix_mul_le (h : IsNear m L a θ) {w : Fin (2 * m + 1) → ℝ}
         (∏ p ∈ π, pairWeight m L a θ p.1 p.2) * demand m L a π := by
   refine le_trans ?_ (sum_flip_le h)
   have h0 : ∀ d : Fin (2 * m + 1 + 1) → Bool, 0 ≤ amplitude m L a θ d := fun d ↦
-    matchingSum_nonneg fun i j ↦ (pairWeight_pos h i j).le
+    matchingSum_nonneg fun i j ↦ (h.pairWeight_pos i j).le
   simp only [hopMatrix, sum_mul]
   rw [sum_comm, mul_sum]
   refine sum_le_sum fun e _ ↦ ?_
@@ -567,7 +527,7 @@ theorem amplitude_super (h : IsNear m L a θ) {ε : ℤ → ℝ} {M E₀ : ℝ} 
         amplitude m L a θ x.val * (energy ε M x.val - E₀) := by
     rw [amplitude, matchingSum, sum_mul]
     refine sum_le_sum fun π hπ ↦ mul_le_mul_of_nonneg_left ?_
-      (prod_nonneg fun p _ ↦ (pairWeight_pos h _ _).le)
+      (prod_nonneg fun p _ ↦ (h.pairWeight_pos _ _).le)
     have hπ := mem_matchings.1 hπ
     refine demand_le h hM hε hπ hE (fun g ↦ h0 ?_) fun g ↦ h1 ?_
     · refine evens_odds_empty (eq_empty_of_forall_notMem fun i hi ↦ ?_)
@@ -615,7 +575,7 @@ theorem flow_broken_le (h : IsNear m L a θ) {w : Fin (2 * m + 1) → ℝ} (hw :
   rw [← amplitude_broken, ← hx, amplitude, matchingSum, mul_sum]
   exact sum_le_sum fun π hπ ↦ by
     rw [mul_comm]
-    exact mul_le_mul_of_nonneg_right (h1 π hπ) (prod_nonneg fun p _ ↦ (pairWeight_pos h _ _).le)
+    exact mul_le_mul_of_nonneg_right (h1 π hπ) (prod_nonneg fun p _ ↦ (h.pairWeight_pos _ _).le)
 
 /-! ### The oscillation -/
 
@@ -668,11 +628,8 @@ theorem exists_oscillation (hk : k % 2 = 1) (hk3 : 3 ≤ k) {ε : ℤ → ℝ} {
   have hself : ham ε w M S S = (2 * m + 1 : ℕ) * a := by
     rw [ham_self, hSval, path_zero, energy_string hε]
   have hE0 : E ≤ (2 * m + 1 : ℕ) * a := by
-    have g3 := h3.ground.le (Pi.single S 1)
-    rw [single_dotProduct, Pi.single_eq_same, one_mul, mul_one, mulVec_single_one,
-      single_dotProduct, one_mul] at g3
     rw [← hself]
-    exact g3
+    exact h3.ground.le_apply_self S
   have hlast := hnear.weight_last_le rfl
   have hsmall : (7 * θ / M) ^ (2 * m + 1) ≤ 1 := by
     refine pow_le_one₀ (by positivity) ((div_le_one hM0).2 ?_)
@@ -682,7 +639,7 @@ theorem exists_oscillation (hk : k % 2 = 1) (hk3 : 3 ≤ k) {ε : ℤ → ℝ} {
       rw [ham_ne w hxy]
       exact neg_nonpos.2 (hopMatrix_nonneg (fun e ↦ (hwpos e).le) x y)) h3.ground h0 h3.next h3.le
     h3.ne heq (f := fun x ↦ amplitude m (2 * M) a θ x.val)
-    (fun x ↦ matchingSum_nonneg fun i j ↦ (pairWeight_pos hnear i j).le)
+    (fun x ↦ matchingSum_nonneg fun i j ↦ (hnear.pairWeight_pos i j).le)
     (by rw [hSval, amplitude_string])
     (by rw [hBval, amplitude_broken]; linarith)
     (fun x hx hx' ↦ amplitude_super hnear rfl hε hw hE0

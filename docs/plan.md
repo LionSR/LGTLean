@@ -3107,6 +3107,12 @@ Stage 16, started:
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
+- [ ] the four levels for a second field `h Σ_e Z_e` at every `a < l |β|` and `J > 0`. In Lean only the reduction to one
+  estimate, `LGT.Z2.HasBoxDecay`: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}`
+  between free and fixed links at the boundary. It implies four levels within `C e^{-cL}` and a uniform gap on the space of
+  all states (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`, `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel}.lean`,
+  `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
+  `docs/conjectures/z2_phase_diagram.md`
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
   (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
@@ -4463,9 +4469,10 @@ string with two quarks and is open; record in [`conjectures/sun_string_breaking.
 At the resonance the string breaks and forms again, at all times, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`; near it
 the formula of Rabi holds (`Reduction/{TwoLevelOscillation,StringOscillation,StripStringOscillation}.lean`,
 `Examples/SUNStringOscillation.lean`, `LGT.FermionChain.exists_string_oscillation`, `LGT.FermionChain.exists_string_rabi`). `Ω` is
-bounded from both sides by the power `k` of the hopping. For one colour `Ω ≤ M (7 θ / M)^k`, so that `Ω` is known up to `C^k`
+bounded from both sides. For one colour `Ω ≤ M (7 θ / M)^k`, so that `Ω` is known up to `C^k`
 (`Reduction/{ArcWeight,MatchingSum,TwoLevelSupersolution,PairChainOscillation}.lean`, `Examples/StringOscillation.lean`,
-`LGT.FiniteGroupFermion.exists_string_oscillation`). Open: this upper bound, with the mass in the place of the energy of one link, for `SU(N)`; record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
+`LGT.FiniteGroupFermion.exists_string_oscillation`). The same holds for
+`SU(N)`, `Ω ≤ M (7 N θ / M)^k` (`Reduction/{StripStringAmplitude,StripStringOscillation}.lean`); record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
 For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
 filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
 `LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in

@@ -204,6 +204,18 @@ theorem exists_wallSum_eq (hA : ∃ v, s v = false)
     have h5 : fullNeighbours Λ s (fun v ↦ !ν v) z₁ = 2 := by omega
     exact ⟨fun v ↦ !ν v, by omega, by rw [h1, h5]; rfl⟩
 
+/-- **The alternating filling has no walls.** -/
+theorem IsRing.wallSum_eq_zero {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀) :
+    wallSum Λ s h W ν₀ = 0 :=
+  Finset.sum_eq_zero fun z _ ↦ by
+    split_ifs with hz
+    · obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
+      have h1 : fullNeighbours Λ s ν₀ (fullEnd Λ s (e₁ v)) = 1 := by
+        rw [hR.fullNeighbours_eq ν₀ hv, hR.alternating v hv]
+        cases ν₀ v <;> simp
+      rw [h1]; rfl
+    · rfl
+
 end Count
 
 section Configurations
@@ -297,10 +309,11 @@ theorem le_sum_energy_of_mem (hb : IsLinkBasis μ hD hU T b ev o c) {z₀ : G} {
 
 end Configurations
 
-/-- **The energies in the sectors with a given number of fermions, on a ring.** See the module
-docstring. The constants depend on the number `N`, the largest number `q` of links at a vertex, and
-`ε`; the hypotheses are those of `LGT.YangMills.MatterSites.exists_wall_terms`. -/
-theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+/-- **The Hamiltonian on a ring as the energies of the walls**: two unitary operators `U` and `U₂`
+bring the Hamiltonian to the form `E₀ + e₀ + ∑ (energies of the walls)`, up to a relative error
+`r' ≤ ε` and the error `η`. The constants depend on the number `N`, the largest number `q` of links
+at a vertex, and `ε`; the hypotheses are those of `LGT.YangMills.MatterSites.exists_wall_terms`. -/
+theorem exists_wall_transform {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
     [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -308,9 +321,8 @@ theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [Linear
     {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
     {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
     (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
-    (hdet : ∀ g, (D g).det = 1) {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n))
-    (hz₀ : D z₀ = ζ • 1) (hN : 3 ≤ Fintype.card n) (q : ℕ) {ε : ℝ} (hε : 0 < ε)
-    (hε1 : ε ≤ 1) :
+    {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n))
+    (hz₀ : D z₀ = ζ • 1) (hN : 3 ≤ Fintype.card n) (q : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ a₁ c₀ : ℝ, 0 < a₁ ∧ 0 ≤ c₀ ∧ a₁ ≤ 1 / 10 ^ 4 ∧ ∀ {V E P : Type*} [DecidableEq V]
       [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [IsEmpty P] {Λ : Lattice V E}
       {u : Bool → E → κ → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
@@ -332,18 +344,30 @@ theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [Linear
         e₀ + ∑ z, if s z = true then wallValue h W (fullNeighbours Λ s ν z) else 0) →
       ∀ {η : ℝ}, η = 3 * J₂ * Fintype.card (E ⊕ V) *
         Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) →
-      ∃ E₀ : ℝ, (∀ ν : V → Bool, HasTrialState
-          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
-            numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s ν))
-          (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
-          (∑ i, quarkTerm b Λ plaq β t r i) (E₀ + (1 + ε) * wallSum Λ s h W ν + η)) ∧
-        ∀ (M : ℕ) (m : ℝ), 0 ≤ m → m ≤ J →
-          (∀ ν : V → Bool, Fintype.card n * fullNumber s ν = M → m ≤ wallSum Λ s h W ν) →
-          HasEnergyBound
-            (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
-              numberSubspace κ V E Finset.card M)
-            (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
-            (∑ i, quarkTerm b Λ plaq β t r i) (E₀ + (1 - ε) * m - η) := by
+      ∃ (E₀ r' : ℝ) (U T₁ Q U₂ A' : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ]
+          ConfigL2 (E ⊕ V) (κ × Finset n)) (Vt : OpFamily (E ⊕ V) (κ × Finset n)),
+        0 ≤ r' ∧ r' ≤ ε ∧ (∀ Y, Vt Y ∈ wallSpace b Λ o u Ji m₀ s J₂ h W r Y) ∧
+        (∀ Y, IsSelfAdjoint (Vt Y)) ∧
+        IsEquivalent (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x) U
+          (∑ i, quarkTerm b Λ plaq β t r i + Q) T₁ ∧
+        (∀ F : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n)),
+          IsClosed (F : Set (ConfigL2 (E ⊕ V) (κ × Finset n))) →
+          (∀ X, ∀ A ∈ freeSpace b Λ o u Ji m₀ s r X, ∀ ψ ∈ F, A ψ ∈ F) →
+          (∀ ψ ∈ F, U ψ ∈ F) ∧ ∀ ψ ∈ F, star U ψ ∈ F) ∧
+        (∀ (ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) (x : E ⊕ V → κ × Finset n),
+          ((∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ) : ℝ) : ℂ) * ψ x +
+            (∑ i, quarkTerm b Λ plaq β t r i) ψ x =
+          ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x +
+            (∑ i, quarkTerm b Λ plaq β t r i + Q) ψ x + ((0 : ℝ) : ℂ) * ψ x) ∧
+        (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+          ∀ x, ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x + T₁ ψ x =
+            ((∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x : ℝ) : ℂ) * ψ x +
+              (∑ Y, Vt Y) ψ x + e₀ * ψ x) ∧
+        IsTransform (Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W))
+          (Sum.elim freeSupport (scaleSupport Λ s)) J₂ (wallSpace b Λ o u Ji m₀ s J₂ h W r) Vt 1 η
+          r' U₂ E₀ ∧
+        IsEquivalent (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x)
+          U₂ (∑ Y, Vt Y) A' := by
   obtain ⟨a₂, C₂, ha₂, hC₂, -, H⟩ := exists_equivalent_of_splitting (κ₀ := 1) one_pos
     (Cs := 3 + (1 + q : ℕ) * Real.exp (1 * (1 + 2 * q : ℕ))) (by
       have h1 : 0 ≤ ((1 + q : ℕ) : ℝ) * Real.exp (1 * (1 + 2 * q : ℕ)) := by positivity
@@ -404,6 +428,70 @@ theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [Linear
       hWs hWp hJ₂0 hn₀ 1)
     hV hVs hVi hvw ha₃0.le (min_le_left _ _)
   rw [← hη] at hT₂
+  exact ⟨E₀, C₂ * a₃, U, T₁, Q, U₂, A', Vt, mul_nonneg hC₂ ha₃0.le, hCa₃, hV.mem, hVs, hUeq, hUF,
+    hback, hagree, hT₂, hU₂⟩
+
+/-- **The energies in the sectors with a given number of fermions, on a ring.** See the module
+docstring. The constants depend on the number `N`, the largest number `q` of links at a vertex, and
+`ε`; the hypotheses are those of `LGT.YangMills.MatterSites.exists_wall_terms`. -/
+theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+    [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
+    (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hdet : ∀ g, (D g).det = 1) {z₀ : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n))
+    (hz₀ : D z₀ = ζ • 1) (hN : 3 ≤ Fintype.card n) (q : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1) :
+    ∃ a₁ c₀ : ℝ, 0 < a₁ ∧ 0 ≤ c₀ ∧ a₁ ≤ 1 / 10 ^ 4 ∧ ∀ {V E P : Type*} [DecidableEq V]
+      [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [IsEmpty P] {Λ : Lattice V E}
+      {u : Bool → E → κ → ℝ} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ}
+      {Ji m₀ a₀ C J : ℝ} {s : V → Bool} (r : V ↪ ℕ)
+      (hm : IsFreeModel o u Ji m₀ s a₀ C ev n T Λ J),
+      (∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x) ∧
+        Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x)) →
+      (∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ q) →
+      ∀ {σV : Equiv.Perm V} {σE : Equiv.Perm E} {σP : Equiv.Perm P} {e₁ e₂ : V → E},
+      MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP → IsWallRing Λ s σV e₁ e₂ →
+      (∃ v, s v = false) →
+      (∀ g e k, u g (σE e) k = u g e k) → (∀ e, t (σE e) = t e) →
+      ∀ {τ : Finset (E ⊕ V) → ℝ} {a : ℝ},
+      IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
+        (∑ i, couplingFamily b Λ plaq β t r i) τ → HasWeight c₀ τ a → 0 ≤ a → a ≤ a₁ →
+      ∀ {ξ J₂ h W e₀ : ℝ}, Fintype.card n * |ξ| ≤ a₁ * J → 0 < J₂ → J₂ ≤ a₁ * J →
+      J₂ ≤ h / 2 → J₂ ≤ W - h / 2 → a ^ 5 * J ≤ a₁ * J₂ →
+      (∀ ν : V → Bool, fillingEnergy b plaq β t r hm ν - ξ * (Fintype.card n * fullNumber s ν) =
+        e₀ + ∑ z, if s z = true then wallValue h W (fullNeighbours Λ s ν z) else 0) →
+      ∀ {η : ℝ}, η = 3 * J₂ * Fintype.card (E ⊕ V) *
+        Real.exp (-(1 / 2 * Fintype.card {v // s v = false})) →
+      ∃ E₀ : ℝ, (∀ ν : V → Bool, HasTrialState
+          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+            numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s ν))
+          (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
+          (∑ i, quarkTerm b Λ plaq β t r i) (E₀ + (1 + ε) * wallSum Λ s h W ν + η)) ∧
+        ∀ (M : ℕ) (m : ℝ), 0 ≤ m → m ≤ J →
+          (∀ ν : V → Bool, Fintype.card n * fullNumber s ν = M → m ≤ wallSum Λ s h W ν) →
+          HasEnergyBound
+            (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+              numberSubspace κ V E Finset.card M)
+            (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
+            (∑ i, quarkTerm b Λ plaq β t r i) (E₀ + (1 - ε) * m - η) := by
+  obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H⟩ := exists_wall_transform hb hUl hζ hz₀ hN q hε
+  refine ⟨a₁, c₀, ha₁, hc₀, ha₁', ?_⟩
+  intro V E P _ _ _ _ _ _ Λ u plaq β t Ji m₀ a₀ C J s r hmod htr hq σV σE σP e₁ e₂ hσ hR hA hu ht
+    τ a hTb hτ ha0 ha ξ J₂ h W e₀ hξ hJ₂0 hJ₂J hJh hJW haJ₂ hΦ η hη
+  classical
+  have hJ := hmod.pos
+  have hh0 : 0 < h / 2 := hJ₂0.trans_le hJh
+  have hW0 : 0 < W - h / 2 := hJ₂0.trans_le hJW
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  have hWp := isPatternSpace_wall (Λ := Λ) (o := o) (m₀ := m₀) (Ji := Ji) (s := s) (D₀ := J₂)
+    (h := h) (W := W) r hU hb htr
+  obtain ⟨E₀, r', U, T₁, Q, U₂, A', Vt, -, hr', -, -, hUeq, hUF, hback, hagree, hT₂, hU₂⟩ :=
+    H r hmod htr hq hσ hR hA hu ht hTb hτ ha0 ha hξ hJ₂0 hJ₂J hJh hJW haJ₂ hΦ hη
   -- the sectors
   set K := physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ with hK
   have hKc : ∀ M : ℕ, IsClosed ((K ⊓ numberSubspace κ V E Finset.card M : Submodule ℂ _) :
@@ -432,14 +520,14 @@ theorem exists_wall_bounds {G : Type*} [Group G] {n : Type*} [Fintype n] [Linear
     have h2 := (((h1.congr_on fun ψ hψ ↦ hagree ψ hψ.1).of_isEquivalent hUeq
       (hUF _ (hKc _) (hKf _)).2).congr_on fun ψ _ ↦ hback ψ)
     refine h2.mono ?_
-    linarith [mul_le_mul_of_nonneg_right hCa₃ (hwpos ν')]
+    linarith [mul_le_mul_of_nonneg_right hr' (hwpos ν')]
   · have h1 := hT₂.hasEnergyBound (F := K ⊓ numberSubspace κ V E Finset.card M)
-      (hCa₃.trans hε1) (hKc M) (hKw M) (m := m) fun χ hχ x hx ↦
+      (hr'.trans hε1) (hKc M) (hKw M) (m := m) fun χ hχ x hx ↦
         le_sum_energy_of_mem hb hζ hz₀ hmod hJ₂0.le hh0.le hW0.le hmJ hmν hχ hx
     have h2 := (((h1.congr_on fun ψ hψ ↦ hagree ψ hψ.1).of_isEquivalent hUeq
       (hUF _ (hKc _) (hKf _)).1).congr_on fun ψ _ ↦ hback ψ)
     refine h2.mono ?_
-    linarith [mul_le_mul_of_nonneg_right hCa₃ hm0]
+    linarith [mul_le_mul_of_nonneg_right hr' hm0]
 
 end MatterSites
 

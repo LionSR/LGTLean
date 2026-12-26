@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.QuarkMatterCrystal
+import LGTLean.Examples.QuarkMatterOnsetRing
 import LGTLean.Examples.SiteLowStates
 
 /-!
@@ -14,10 +15,12 @@ The model is that of `LGTLean/Examples/QuarkMatterCrystal.lean`: `SU(N)`, `N ≥
 `σ = a C_F`, `Δ = min(σ, M)`, `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`.
 
 `LGT.YangMills.exists_crystal_spectrum`: for every `ε > 0` there are `x₀, C₀ > 0`, which depend on
-`N` and `ε` only, such that for `θ ≤ x₀ Δ`, `6 L e^{-L/4} < 1 - ε` and hopping amplitudes that are
-invariant under the translation by two sites there is `μ_c` with
-`|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ θ⁴ / Δ³` and the following property. Let `h = N (μ - μ_c)` be in
-the window `ε' W ≤ h ≤ (2 - ε') W`, `θ⁵ / Δ⁴ ≤ x₀ ε' W`, and `D₀ = min(h, 2 W - h)`. Then
+`N` and `ε` only, with the following property. Let `|t_e| = τ ≤ x₀ Δ`, and let `μ_c` be the onset
+`LGT.YangMills.quarkOnset`, which depends on `a`, `M` and `τ` and not on `L`; it satisfies
+`|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`. Let `h = N (μ - μ_c)` be in the window
+`ε' W ≤ h ≤ (2 - ε') W`, `τ⁵ / Δ⁴ ≤ x₀ ε' W`, and `D₀ = min(h, 2 W - h)`. Then for every `L` with
+`4 ∣ L` and `6 L e^{-L/4} < 1 - ε`, and hopping amplitudes that are invariant under the translation
+by two sites,
 
 * **the closed Hamiltonian `H - μ 𝒩` on the Hilbert space of the gauge-invariant states, for all
   numbers of quarks together, has exactly two eigenvalues, counted with multiplicity, below
@@ -117,21 +120,23 @@ theorem IsQuarkLinkBasis.hasLowEigenspace_torus [μ.IsOpenPosMeasure] [Nontrivia
 /-- **The spectrum of the crystal of quark matter in one dimension**, for `SU(N)`, `N ≥ 3`, on the
 Hilbert space of the gauge-invariant states. See the module docstring. -/
 theorem exists_crystal_spectrum [μ.IsOpenPosMeasure] (hN : 3 ≤ N) {ε : ℝ} (hε : 0 < ε) :
-    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {L : ℕ} [NeZero L] [Fact (1 < L)]
-      [LinearOrder (Fin 1 → ZMod L)], 4 ∣ L → 6 * L * Real.exp (-(L / 4)) < 1 - ε →
-      ∀ {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
-        (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
-        {t : (Fin 1 → ZMod L) × Fin 1 → ℂ},
-      0 < a₀ → 0 < M → 0 < θ → IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
-      (∀ v j, t (v + (fun _ ↦ 2), j) = t (v, j)) →
-      θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
-      ∃ μc : ℝ, |μc - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
-          C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
-        ∀ {s h W ε' : ℝ}, h = N * (s - μc) →
+    ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {a₀ M τ : ℝ}, 0 < a₀ → 0 < M → 0 < τ →
+      τ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
+      |quarkOnset hN hT μ a₀ M τ - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+          C₀ * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+        ∀ {s h W ε' : ℝ}, h = N * (s - quarkOnset hN hT μ a₀ M τ) →
         W = repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4 →
         ε' * W ≤ h → h ≤ (2 - ε') * W →
-        θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 ≤ x₀ * (ε' * W) →
-        0 < min h (2 * W - h) ∧ ∃ (E₀ : ℝ) (Q : ℕ), 4 * Q = 3 * N * L ∧
+        τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 ≤ x₀ * (ε' * W) →
+        0 < min h (2 * W - h) ∧
+        ∀ {L : ℕ} [NeZero L] [Fact (1 < L)] [LinearOrder (Fin 1 → ZMod L)], 4 ∣ L →
+          6 * L * Real.exp (-(L / 4)) < 1 - ε →
+        ∀ {m : (Fin 1 → ZMod L) → ℝ}
+          (β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ)
+          {t : (Fin 1 → ZMod L) × Fin 1 → ℂ},
+        IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) →
+        (∀ v j, t (v + (fun _ ↦ 2), j) = t (v, j)) →
+        ∃ (E₀ : ℝ) (Q : ℕ), 4 * Q = 3 * N * L ∧
           HasLowEigenspace (closedOperator (fun _ : Fin 1 → ZMod L ↦ basis (Fin N)) μ
               continuous_specialUnitaryHom
               (massiveHamiltonian (Λ := hypercubicTorus L 1) hT β (hypercubicSquares L 1) t
@@ -146,24 +151,46 @@ theorem exists_crystal_spectrum [μ.IsOpenPosMeasure] (hN : 3 ≤ N) {ε : ℝ} 
             E₀ + (1 - ε) * min h (2 * W - h) ≤ quarkEnergy hT μ a₀ m β t N₁ - s * N₁ := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, hq⟩ := exists_quarkModel_specialUnitary hN μ hT
-  obtain ⟨x₀, C₀, hx₀, hC₀, H⟩ := hq.exists_crystal hN hT hε
-  refine ⟨x₀, C₀, hx₀, hC₀, ?_⟩
-  intro L _ _ i hL hLε a₀ M θ τ m β t ha₀ hM hθ hm ht hτ htr hle
-  obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin 1 → ZMod L) _ Fintype.decidablePiFintype i
-  let _ := rankOrder r
-  obtain ⟨μc, hμc, H₁⟩ := H hL hLε r β ha₀ hM hθ hm ht hτ htr hle
-  refine ⟨μc, hμc, fun {s h W ε'} hh hW hlow hup hrep ↦ ?_⟩
+  obtain ⟨κ, b, ev, o, w, κ₀, hq, hκ₀, hon⟩ := exists_quarkOnset_eq hN hT μ
+  obtain ⟨x₁, hx₁, H⟩ := hq.exists_crystal_ring hN hT hε
+  set K := couplingConstant N 1 4 with hK
+  have hK0 : 0 < K := lt_of_lt_of_le (by
+    have : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+    positivity) (le_couplingConstant (by norm_num))
+  refine ⟨min x₁ (1 / (1600 * K)), 384 * 10 ^ 5 * K ^ 4, by positivity, by positivity, ?_⟩
+  intro a₀ M τ ha₀ hM hτ hle
   have hΔ : 0 < min (a₀ * fundamentalCasimir (Fin N)) M :=
     lt_min (mul_pos ha₀ fundamentalCasimir_pos) hM
-  have hpos : 0 < min h (2 * W - h) := by
-    have h1 : 0 < θ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 := by positivity
-    have h2 := pos_of_mul_pos_right (h1.trans_le hrep) hx₀.le
-    exact lt_min (by linarith) (by linarith)
-  obtain ⟨Ψ, E', E₀, hΨ, ⟨Q, hQ, hΨQ⟩, -⟩ := H₁ hh hW hlow hup hrep
+  have hle' := hle.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hΔ.le)
+  refine ⟨abs_quarkOnset_sub_le hN hT μ ha₀ hM hτ hle', fun {s h W ε'} hh hW hlow hup hrep ↦ ?_⟩
+  rw [hon] at hh
+  have hW0 : 0 < ε' * W := by
+    have h1 : 0 < τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 := by positivity
+    exact pos_of_mul_pos_right (h1.trans_le hrep) (by positivity)
+  have hD : ε' * W ≤ min h (2 * W - h) := le_min hlow (by linarith)
+  refine ⟨hW0.trans_le hD, ?_⟩
+  intro L _ _ i hL hLε m β t hm ht htr
   have hε1 : 0 < 1 - ε := lt_of_le_of_lt (by positivity) hLε
-  exact ⟨hpos, E₀, Q, hQ, hq.hasLowEigenspace_torus hT μ r ha₀ (mul_pos hε1 hpos).le two_pos hΨQ
-    hΨ⟩
+  have hL5 : 5 ≤ L := by
+    by_contra hL5
+    have h4 : L = 4 := by
+      have := Nat.le_of_dvd (NeZero.pos L) hL
+      omega
+    rw [h4] at hLε
+    have h1 : (1 : ℝ) / 3 ≤ Real.exp (-1) := by
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ (Real.exp_pos 1) (Real.exp_one_lt_d9.le.trans (by norm_num))
+    norm_num at hLε
+    linarith
+  obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin 1 → ZMod L) _ Fintype.decidablePiFintype i
+  let _ := rankOrder r
+  obtain ⟨s₀, hmod⟩ := hκ₀ hL5 r (β := β) ha₀ hM hτ hm ht le_rfl hle'
+  subst hW
+  obtain ⟨Ψ, E', E₀, hΨ, ⟨Q, hQ, hΨQ⟩, -⟩ := H hL hLε r ha₀ hM hτ hτ.le le_rfl
+    (hle.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hΔ.le)) hmod htr hh
+    (hrep.trans (mul_le_mul (min_le_left _ _) hD hW0.le hx₁.le))
+  exact ⟨E₀, Q, hQ, hq.hasLowEigenspace_torus hT μ r ha₀
+    (mul_pos hε1 (hW0.trans_le hD)).le two_pos hΨQ hΨ⟩
 
 end YangMills
 

@@ -41,19 +41,21 @@ tasks:
     why: Extends rigorous stability of the toric code phase from a single axis into the two-field phase diagram up to l.
     adds: Perturbative stability around the exact critical-point deconfined phase.
   - id: lgt-quark-crystal-wall
-    title: Baryon number of a wall between the two crystals of strong-coupling SU(N) quark matter
+    title: Local structure of a wall between the two crystals of strong-coupling SU(N) quark matter
     kind: formal
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/quark_matter_onset.md
     summary: >-
       The library proves that on a ring with 4 | L the SU(N) theory with N >= 3 has on the k = 1 plateau exactly two
       states below a uniform gap, both with 3NL/4 quarks (LGT.YangMills.exists_crystal_spectrum), and that they carry the
       alternating order (LGT.YangMills.IsQuarkLinkBasis.exists_crystal). On a ring with L = 2 mod 4 the alternating
-      filling does not close and one wall is forced; the ground state has exactly 3NL/4 - N/2 or 3NL/4 + N/2 quarks
-      (LGT.YangMills.exists_half_baryon). The onset mu_c in these theorems is a number for each L. To compare the two
-      rings at the same chemical potential, and so to say that the wall carries half a baryon, it must not depend on L.
-      Done when: Lean proves both theorems with one mu_c for all L above a fixed length.
+      filling does not close and one wall is forced; at the same chemical potential, with one onset mu_c for all L, the
+      ground state has exactly 3NL/4 - N/2 or 3NL/4 + N/2 quarks: half a baryon (LGT.YangMills.exists_half_baryon).
+      The Hamiltonian has exactly L/2 eigenvalues, one for each position of the wall, below a gap that does not depend on
+      L (LGT.YangMills.exists_wall_spectrum). Nothing is proved on where the missing or additional quarks are.
+      Done when: Lean proves that the space of the L/2 low states has an orthonormal basis of states with a wall at a
+      given position, in which the numbers of quarks away from the wall are those of the two crystals.
     why: Shows an excitation of dense quark matter with a fraction of the baryon number.
-    adds: Independence of fourth-order coefficients from the size of the lattice.
+    adds: Local observables in a low-energy space whose dimension grows with the size of the system.
   - id: lgt-su3-seventh-casimir
     title: Nondegeneracy of the seventh Casimir operator at a trivalent SU(3) vertex
     kind: formal
