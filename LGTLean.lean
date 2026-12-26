@@ -628,7 +628,9 @@ import LGTLean.HeavyDense.Pressure
 import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
+import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
