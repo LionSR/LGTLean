@@ -1,7 +1,7 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
 Status: Theorems 1 and 2, and Theorem 3 for `m > 0`, are proved in Lean. The case `m = 0` of Theorem 3 is a paper proof,
-not formalized. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
+not formalized; it was checked by a second reader, as was section 5. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
 without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
 (`one_dimensional_hamiltonian.md`).
 
