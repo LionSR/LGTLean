@@ -615,6 +615,12 @@ import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.WilsonWeights
 import LGTLean.Gauge.Z2Extension
+import LGTLean.HeavyDense.FermionInvariants
+import LGTLean.HeavyDense.HoppingExpansion
+import LGTLean.HeavyDense.LargeColorLimit
+import LGTLean.HeavyDense.Pressure
+import LGTLean.HeavyDense.SaturatedDeterminant
+import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BilayerDimer.FrozenFamily
 import LGTLean.Models.BilayerDimer.Subcharges
