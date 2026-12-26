@@ -1,7 +1,10 @@
 # Massless staggered quarks at strong coupling: two vacua and a gap
 
 **Status, 2026-12-26.** The case of zero mass is not proved. In Lean are the abstract theorem on the gap above several local patterns (`LGT.PatternGap.exists_gap`, [two_pattern_gap.md](two_pattern_gap.md)), the theorem on product vacua with two scales
-that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`), and the case of masses that are small against the hopping but not against `J` (section 4.7). The rest is a paper analysis, unrefereed.
+that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`), and the case of masses that are small against the hopping but not against `J` (section 4.7).
+Also in Lean: the unitary that turns the Hamiltonian with massless quarks into walls with small local corrections, with a constant that does not depend on the size of the lattice
+(`LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`), and the two low states with a gap for a Hamiltonian of that form (`LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`).
+Not in Lean: the hypotheses of the two for `SU(N)` on the torus, and the statement for the original Hamiltonian. The rest is a paper analysis, unrefereed.
 For zero mass the proof of [two_pattern_gap.md](two_pattern_gap.md) replaces 4.4 and 4.5: it uses no walls as variables, no spin networks and no signs, and treats all `N ≥ 3` at once. The route of 4.4 and 4.5, with the signs of 4.5, remains as a second one.
 The effective model of sections 2 and 3 is computed and checked numerically.
 
