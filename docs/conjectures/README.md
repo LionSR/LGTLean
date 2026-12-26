@@ -111,7 +111,7 @@ Gap, topological entanglement and confinement in the plane: `gap_and_confinement
 
 The topological term of the `ℤ_N` theory at weak coupling, `96 e |λ| ≤ 2 - 2 cos(2π/N)`: `topological_term_phase.md`, a proof, in Lean for the open rectangle, from a twist along a loop, uniform in the volume, and a short argument that at strong coupling every charge is visible.
 
-The `N²` nearly degenerate ground states of the `ℤ_N` theory on the torus for `96 e |λ| ≤ 2 - 2 cos(2π/N)`, with a gap above them and no local observable that distinguishes them, uniform in the volume: `torus_degeneracy.md`, a paper proof, not in Lean.
+The `N²` nearly degenerate ground states of the `ℤ_N` theory on the torus for `96 e |λ| ≤ 2 - 2 cos(2π/N)`, with a gap above them and no local observable that distinguishes them, uniform in the volume: `torus_degeneracy.md`, proved in Lean (`LGT.AbelianDuality.exists_topological_degeneracy_torus`).
 
 The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 

@@ -2987,7 +2987,10 @@ Stage 16, started:
   both to be moved to QICLean. See `docs/conjectures/topological_term_phase.md`
 - [x] the same number at strong coupling: for the same model and regions `|⟨T_C(z)⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`, while it is exponentially small at
   weak coupling (`Examples/RectangleVisibleCharge.lean`); that `I(A:C|B)` is small there is not proved
-- [ ] the same on the torus, where the duality holds sector by sector, and for a nonabelian finite group
+- [x] the topological degeneracy on the torus for `96 e |λ| ≤ 2 - 2 cos(2π/N)`, uniformly in the volume: `N²` gauge-invariant energies in an exponentially small
+  interval, the others at least `4 Δ_N / 3` above, and no local operator that tells the states apart (`Examples/TorusTopologicalDegeneracy.lean`, from
+  `Models/PureGauge/TopologicalSectors.lean`, for every finite abelian group); see `docs/conjectures/torus_degeneracy.md`
+- [ ] the bound of `I(A:C|B)` on the torus, and both for a nonabelian finite group
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
