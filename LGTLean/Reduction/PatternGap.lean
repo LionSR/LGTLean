@@ -314,14 +314,23 @@ theorem labelEnergy_energyLabel (hpos : ∀ b x, 0 ≤ h b x) (X : Finset 𝔼) 
     split_ifs
     exacts [abs_of_nonneg (hpos b x), abs_zero]
 
-/-- **The quadratic form of the operators that vanish on the patterns.** -/
-theorem IsStage.abs_inner_le (hs : IsStage h I J 𝒞 c A u V K v k)
-    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hJ : 0 < J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c)
-    {χ : ConfigL2 𝔼 κ} (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
-    |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| ≤ A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
-  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
-    rcases hh b x with h0 | h0
-    exacts [h0.ge, hJ.le.trans h0]
+/-- The energy inside `X` of a wave function is summable if the energy is. -/
+theorem summable_labelEnergy (hpos : ∀ b x, 0 ≤ h b x) {χ : ConfigL2 𝔼 κ}
+    (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) (X : Finset 𝔼) :
+    Summable fun x ↦ labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2 := by
+  refine Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (labelEnergy_nonneg _) (sq_nonneg _))
+    (fun x ↦ mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) hχ
+  rw [labelEnergy_energyLabel hpos]
+  refine Finset.sum_le_sum fun b _ ↦ ?_
+  split_ifs
+  exacts [le_rfl, hpos b x]
+
+/-- **The energies inside the sets with the weight `v`** are at most `A` times the energy. -/
+theorem sum_mul_labelEnergy_le (hpos : ∀ b x, 0 ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c)
+    (hv0 : ∀ X, 0 ≤ v X) (hv : HasWeight c v A) {χ : ConfigL2 𝔼 κ}
+    (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
+    ∑ X, v X * ∑' x, labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2 ≤
+      A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
   have hsum : ∀ b, Summable fun x ↦ h b x * ‖χ x‖ ^ 2 := fun b ↦
     Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _))
       (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x)
@@ -337,13 +346,8 @@ theorem IsStage.abs_inner_le (hs : IsStage h I J 𝒞 c A u V K v k)
     exact Finset.sum_congr rfl fun b _ ↦ by split_ifs <;> simp
   have hb0 : ∀ b, 0 ≤ ∑' x, h b x * ‖χ x‖ ^ 2 := fun b ↦
     tsum_nonneg fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)
-  calc |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| = |∑ X, (⟪χ, V X χ⟫_ℂ).re| := by
-        rw [_root_.sum_apply, inner_sum, Complex.re_sum]
-    _ ≤ ∑ X, v X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun X _ ↦ ?_)
-        have h1 := PatternGap.abs_inner_le hh (hs.isSelfAdjoint X) (hs.bounded.column X)
-          (hs.bounded.nonneg X) (hs.mul_pattern X) (hE X).summable
-        rwa [(hE X).tsum_eq] at h1
+  calc _ = ∑ X, v X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) :=
+        Finset.sum_congr rfl fun X _ ↦ by rw [(hE X).tsum_eq]
     _ = ∑ b, (∑ X, if I b ⊆ X then v X else 0) * ∑' x, h b x * ‖χ x‖ ^ 2 := by
         simp only [Finset.mul_sum, Finset.sum_mul]
         rw [Finset.sum_comm]
@@ -351,23 +355,44 @@ theorem IsStage.abs_inner_le (hs : IsStage h I J 𝒞 c A u V K v k)
     _ ≤ ∑ b, A * ∑' x, h b x * ‖χ x‖ ^ 2 := by
         refine Finset.sum_le_sum fun b _ ↦ mul_le_mul_of_nonneg_right ?_ (hb0 b)
         obtain ⟨e, he⟩ := hI b
-        refine le_trans ?_ (hs.weight e)
+        refine le_trans ?_ (hv e)
         rw [Finset.sum_filter]
         refine Finset.sum_le_sum fun X _ ↦ ?_
-        have hv := hs.bounded.nonneg X
-        have h1 : v X ≤ Real.exp (c * X.card) * ((1 + X.card) * v X) := by
-          have h2 : v X ≤ (1 + X.card) * v X := by
-            nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card) hv]
-          exact h2.trans (le_mul_of_one_le_left (mul_nonneg (by positivity) hv)
-            (Real.one_le_exp (by positivity)))
+        have h1 : v X ≤ Real.exp (c * X.card) * v X :=
+          le_mul_of_one_le_left (hv0 X) (Real.one_le_exp (by positivity))
         by_cases hb : I b ⊆ X
         · rw [ite_eq_left hb, ite_eq_left (hb he)]; exact h1
         · rw [ite_eq_right hb]
           split_ifs
-          exacts [hv.trans h1, le_rfl]
+          exacts [(hv0 X).trans h1, le_rfl]
     _ = A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
         rw [← Finset.mul_sum, ← Summable.tsum_finsetSum fun b _ ↦ hsum b]
         simp only [Finset.sum_mul]
+
+/-- **The quadratic form of a family of operators that vanish on the patterns.** -/
+theorem IsBoundedFamily.abs_inner_sum_le (hV : IsBoundedFamily h I J 𝒞 V v)
+    (hVs : ∀ X, IsSelfAdjoint (V X)) (hVP : ∀ X, V X * patternCut h I X = 0)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hJ : 0 < J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c)
+    (hv : HasWeight c v A) {χ : ConfigL2 𝔼 κ}
+    (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
+    |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| ≤ A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  rw [_root_.sum_apply, inner_sum, Complex.re_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun X _ ↦ ?_).trans
+    (sum_mul_labelEnergy_le hpos hI hc hV.nonneg hv hχ))
+  exact PatternGap.abs_inner_le hh (hVs X) (hV.column X) (hV.nonneg X) (hVP X)
+    (summable_labelEnergy hpos hχ X)
+
+/-- **The quadratic form of the operators that vanish on the patterns.** -/
+theorem IsStage.abs_inner_le (hs : IsStage h I J 𝒞 c A u V K v k)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hJ : 0 < J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c)
+    {χ : ConfigL2 𝔼 κ} (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
+    |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| ≤ A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 :=
+  hs.bounded.abs_inner_sum_le hs.isSelfAdjoint hs.mul_pattern hh hJ hI hc
+    (hs.weight.of_le fun X ↦ by
+      nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card) (hs.bounded.nonneg X)]) hχ
 
 /-- **A local observable in a state with a small transformed energy.** Let `U` be unitary and
 quasi-local, and let `A ∈ 𝒞_{X₀}` be self-adjoint, vanish on the patterns of `X₀ ≠ ∅` and have the

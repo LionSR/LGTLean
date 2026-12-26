@@ -96,8 +96,8 @@ degeneracy. The densities alone need less: an energy bound `E(N₀) - μN₀ =` 
 The steps of such a proof, for all `d`, `N ≥ 3`, equal `|β_p|`, on the gauge-invariant states:
 
 1. One local Schrieffer–Wolff step above a degenerate low space with all terms up to the fourth order explicit and a remainder of the fifth order, uniform in the volume, with unbounded electric energy. **In Lean**: `LGT.PatternGap.exists_flux_step_fourth`.
-2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order. Open.
-3. The energies are bounded from below and above by those of the effective operator on the states without excitations, up to the remainder. Open.
+2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order. **In Lean**: `LGT.PatternGap.exists_effective_fourth`, with the explicit terms `LGT.PatternGap.effectiveTerms`; it holds for every perturbation without elements between the states without energy, so also for `N = 2`.
+3. The energies are bounded from below and above by those of the effective operator on the states without excitations, up to the remainder. **In Lean** for the general lattice system: `LGT.PatternGap.exists_effective_form` (`H ≥ (1 - 100 a) H₀ + ∑_X P_X F_X P_X - O(θ⁵)|V|`, and equality up to the error on the images of the states without energy). Open: the step from the terms `P_X F_X P_X` in the presence of excitations to the minimum over the states without excitations.
 4. The fourth-order terms on these states: functions of one `b_x`, left as numbers, and `W b_x b_x'` for the pairs with a common neighbour. Open.
 5. The minimum of the convex function of section 4, and the arrangements with `n_z = k` on the torus with `4d | L`. Open.
 
