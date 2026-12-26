@@ -6,7 +6,38 @@ Authors: LGTLean contributors
 import LGTLean.Net.KernelReflection
 
 /-!
-# Draft1
+# Reflection positivity and the gradients of a phase, for kernels of heat type
+
+Let `K(x, y) = ∫ κ(x, u) κ(y, u) dμ(u)` be a kernel as in `LGTLean/Net/KernelReflection.lean`, and
+`χ` a phase, `|χ(x)| = 1`. The kernel is **of heat type** (`LGT.IsPhaseKernel`) if there is a
+function `ζ` with `|ζ|² = Λ` constant and
+
+`∫ κ(x, u) κ(y, u) ζ(u) dμ(u) = χ(x) χ(y) K(x, y)`.
+
+For the heat kernel `K(x, y) = p_s(x ȳ)` of `U(1)` this holds with `χ(x) = x`, `ζ(u) = e^s u²` and
+`Λ = e^{2s}` (`LGTLean/Net/CircleHeatKernel.lean`).
+
+On a finite graph let `W(g) = Π_{(x, y)} K(g_x, g_y)`, and for a real function `h` of the vertices
+let `A_h = Σ_{(x, y)} (h_x - h_y) (χ(g_x) - χ(g_y))` (`LGT.gradSum`). Let a reflection exchange `H`
+and its complement, and let `h₁`, `h₂` be the two functions that are invariant under it and agree
+with `h` on `H` and on the complement (`LGT.foldFun`). Then
+(`LGT.IsPhaseKernel.integral_sq_gradSum_le`)
+
+`2 ∫ W |A_h|² ≤ ∫ W |A_{h₁}|² + ∫ W |A_{h₂}|² + 2 (Λ - 1) Σ_{cut links} (h_x - h_y)² ∫ W`.
+
+*Proof.* Let `P`, `Q` be the sums of `h` and of its reflection over the links in `H`, `D = P - Q`,
+and `δ_e` the gradient of `h` on a cut link, with the end `t_e` in `H` and the variable `u_e` of the
+square root `κ`. For `F = D + Σ_e δ_e (χ(g_{t_e}) - ζ(u_e) χ(g_{t_e})‾)` the integral of
+`F(g, u) F(g ∘ R, u)‾` is nonnegative, before the integration over `u`
+(`LGT.IsLinkKernel.reflection_square`). The integration over `u` replaces `ζ(u_e) χ(g_{t_e})‾` by
+`χ` at the other end of the link, up to the term with `Λ - 1`
+(`LGT.IsPhaseKernel.integral_cut_linear`).
+
+The Gaussian domination of Fröhlich, Simon and Spencer uses a factor `e^{J Re χ(x) χ(y)‾}` of the
+kernel. The heat kernel of `U(1)` is not such a factor times a kernel of positive type, since its
+Fourier coefficients decrease faster than those of `e^{J cos θ}`.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset
@@ -38,9 +69,9 @@ variable (hK : IsPhaseKernel μ K κ χ ζ Λ)
 
 include hK
 
-omit [Fintype V] in
+omit hK [Fintype V] in
 /-- The integral of a product of functions of the variables of the cut links. -/
-theorem integral_cut_prod (src dst : E → V) (H : V → Prop) [DecidablePred H] [DecidableEq E]
+theorem _root_.LGT.integral_cut_prod (src dst : E → V) (H : V → Prop) [DecidablePred H] [DecidableEq E]
     (g g' : V → X)
     {φ : E → X → ℂ} {m : E → ℂ}
     (h0 : ∀ e, (H (src e) ↔ H (dst e)) → φ e = 1 ∧ m e = 1)
@@ -109,12 +140,12 @@ theorem integral_cut_linear (src dst : E → V) (H : V → Prop) [DecidablePred 
     simpa only [map_mul, Complex.conj_ofReal] using h1
   -- the moments
   have m0 : ∫ u, c u ∂Measure.pi (fun _ : E ↦ μ) = N := by
-    have h := hK.integral_cut_prod src dst H g g' (φ := fun _ ↦ 1) (m := fun _ ↦ 1)
+    have h := integral_cut_prod (μ := μ) (K := K) (κ := κ) src dst H g g' (φ := fun _ ↦ 1) (m := fun _ ↦ 1)
       (fun _ _ ↦ ⟨rfl, rfl⟩) fun e _ ↦ by simp only [Pi.one_apply, mul_one, one_mul]; exact hK1 _ _
     simp only [Pi.one_apply, prod_const_one, mul_one, one_mul] at h
     exact h
   have m1 : ∀ v ∈ C, ∫ u, c u * ζ (u v) ∂Measure.pi (fun _ : E ↦ μ) = z v * N := fun v hv ↦ by
-    have h := hK.integral_cut_prod src dst H g g'
+    have h := integral_cut_prod (μ := μ) (K := K) (κ := κ) src dst H g g'
       (φ := fun e x ↦ if e = v then ζ x else 1) (m := fun e ↦ if e = v then z e else 1)
       (fun e he ↦ by
         have hev : e ≠ v := fun h ↦ (hmem v).1 hv (h ▸ he)
@@ -138,7 +169,7 @@ theorem integral_cut_linear (src dst : E → V) (H : V → Prop) [DecidablePred 
         simp only [hζ1, hz1, ite_true]
         rw [integral_mul_const, m0]
         ring
-      · have h := hK.integral_cut_prod src dst H g g'
+      · have h := integral_cut_prod (μ := μ) (K := K) (κ := κ) src dst H g g'
           (φ := fun e x ↦ (if e = v then ζ x else 1) * if e = w then conj (ζ x) else 1)
           (m := fun e ↦ (if e = v then z e else 1) * if e = w then conj (z e) else 1)
           (fun e he ↦ by
@@ -613,7 +644,8 @@ theorem integral_square_nonneg (hR : IsLinkReflection src dst R ρ H) (hΛ : 1 �
     exact Complex.ofReal_re r
   rw [← h1] at hr
   refine hr.trans (integral_mono ((hW.mul hΘb).integrable _).re ?_ fun g ↦ ?_)
-  · have h2 := ((hW.mul (hD.add (IsBddMeas.const (((Λ - 1) * ∑ e ∈ C, δ e ^ 2 : ℝ) : ℂ)))).integrable
+  · have h2 := ((hW.mul (hD.add
+      (IsBddMeas.const (((Λ - 1) * ∑ e ∈ C, δ e ^ 2 : ℝ) : ℂ)))).integrable
       (Measure.pi fun _ : V ↦ μ)).re
     refine h2.congr (.of_forall fun g ↦ ?_)
     change ((kernelWeight K src dst g : ℂ) * _).re = _

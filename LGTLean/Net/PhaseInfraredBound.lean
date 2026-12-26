@@ -9,7 +9,28 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Draft
+# An infrared bound for kernels of heat type
+
+Let `K` be a kernel of heat type for a phase `χ`, with the constant `Λ ≥ 1` (`LGT.IsPhaseKernel`),
+and `W(g) = Π_{(x, y)} K(g_x, g_y)` on a finite graph with finitely many reflections such that every
+link is cut by one of them.
+
+* **The infrared bound** (`LGT.IsPhaseKernel.infrared_bound`): for every real function `h` of the
+  vertices `⟨|Σ_{(x, y)} (h_x - h_y)(χ(g_x) - χ(g_y))|²⟩ ≤ (Λ - 1) Σ_{(x, y)} (h_x - h_y)²`.
+* The same for every function `f` of the links in the place of the gradient of `h`
+  (`LGT.IsPhaseKernel.integral_sq_flow_le`), since only the gradient part of `f` contributes
+  (`LGT.exists_gradient`). If `f` is a flow from `x` to `y` this bounds `⟨|χ(g_x) - χ(g_y)|²⟩`.
+
+*Proof.* If the bound holds with a constant `λ ≥ Λ - 1` for all `h`, then one reflection
+(`LGT.IsPhaseKernel.integral_sq_gradSum_le`) gives it with `λ` on the links that are not cut and
+`Λ - 1` on the cut links. The mean over the `N` reflections improves `λ` to
+`λ - (λ - (Λ - 1))/N` (`LGT.le_of_forall_improve`). No maximizer is needed.
+
+For the heat kernel of `U(1)` at the time `s` it is `Λ - 1 = e^{2s} - 1`, which is `2s` to first
+order, as in the Gaussian approximation. Infrared bounds from reflection positivity are due to
+Fröhlich, Simon and Spencer, for models with a Gaussian interaction of the spins.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter
@@ -109,8 +130,8 @@ theorem le_of_forall_improve {A B b : ℝ} {N : ℕ} (hN : 0 < N)
       ring
   have h2 : Tendsto (fun n : ℕ ↦ (b + (l₀ - b) * q ^ n) * B) atTop
       (𝓝 ((b + (l₀ - b) * 0) * B)) :=
-    ((tendsto_const_nhds.add ((tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul _))).mul_const
-      _
+    (tendsto_const_nhds.add
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul _)).mul_const _
   rw [mul_zero, add_zero] at h2
   exact ge_of_tendsto' h2 fun n ↦ hP _ (h1 n)
 
