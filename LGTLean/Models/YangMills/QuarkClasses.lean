@@ -127,10 +127,10 @@ theorem isIrreducible_holeRep [Nonempty n] (hU : ∀ g, D g ∈ unitaryGroup n �
           rw [hX, hSS, Matrix.mul_one]; simp only [Matrix.mul_assoc]
         _ = _ := by rw [← h1]; simp only [Matrix.mul_assoc]
   refine ⟨c, ?_⟩
-  have h1 : (scalar n c : Matrix n n ℂ) = S * (scalar n c : Matrix n n ℂ) * S := by
+  have h1 : (Matrix.scalar n c : Matrix n n ℂ) = S * (Matrix.scalar n c : Matrix n n ℂ) * S := by
     rw [scalar_apply, ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one,
       Matrix.smul_mul, hSS]
-  calc (scalar n c : Matrix n n ℂ) = S * (S * X * S) * S := by rw [h1, hc]
+  calc (Matrix.scalar n c : Matrix n n ℂ) = S * (S * X * S) * S := by rw [h1, hc]
     _ = (S * S) * X * (S * S) := by simp only [Matrix.mul_assoc]
     _ = X := by rw [hSS, Matrix.one_mul, Matrix.mul_one]
 

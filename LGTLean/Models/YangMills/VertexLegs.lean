@@ -93,6 +93,41 @@ theorem nonempty_equiv_of_mul_eq (hA : (mulVecRepresentation A).IsIrreducible)
   rw [not_nonempty_iff] at h
   exact h0 (FiniteFourier.eq_zero_of_isEmpty_equiv A B hF)
 
+/-- The matrix of an equivalence. -/
+theorem exists_mul_eq_of_equiv [Nonempty M]
+    (h : Nonempty ((mulVecRepresentation A).Equiv (mulVecRepresentation B))) :
+    ∃ F : Matrix N M ℂ, F ≠ 0 ∧ ∀ g, B g * F = F * A g := by
+  obtain ⟨χ⟩ := h
+  refine ⟨LinearMap.toMatrix' χ.toLinearEquiv.toLinearMap, fun h0 ↦ ?_, fun g ↦ ?_⟩
+  · have h1 : χ.toLinearEquiv.toLinearMap = 0 := LinearMap.toMatrix'.injective (by
+      rw [h0, map_zero])
+    obtain ⟨a⟩ := ‹Nonempty M›
+    have h2 := LinearMap.congr_fun h1 (Pi.single a 1)
+    have h3 := congrFun (χ.toLinearEquiv.injective (h2.trans (map_zero χ.toLinearEquiv).symm)) a
+    rw [Pi.single_eq_same] at h3
+    exact one_ne_zero h3
+  · refine Matrix.toLin'.injective (LinearMap.ext fun w ↦ ?_)
+    change (B g * LinearMap.toMatrix' χ.toLinearEquiv.toLinearMap).mulVecLin w =
+      (LinearMap.toMatrix' χ.toLinearEquiv.toLinearMap * A g).mulVecLin w
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
+    exact (LinearMap.congr_fun (χ.toIntertwiningMap.isIntertwining' g) w).symm
+
+/-- Equivalent representations have equivalent complex conjugates. -/
+theorem nonempty_equiv_conjRep [Nonempty M] (hAu : ∀ g, A g ∈ unitaryGroup M ℂ)
+    (hBu : ∀ g, B g ∈ unitaryGroup N ℂ) (hA : (mulVecRepresentation A).IsIrreducible)
+    (hB : (mulVecRepresentation B).IsIrreducible)
+    (h : Nonempty ((mulVecRepresentation A).Equiv (mulVecRepresentation B))) :
+    Nonempty ((mulVecRepresentation (conjRep A)).Equiv (mulVecRepresentation (conjRep B))) := by
+  obtain ⟨F, hF0, hF⟩ := exists_mul_eq_of_equiv h
+  refine nonempty_equiv_of_mul_eq (isIrreducible_conjRep hAu hA) (isIrreducible_conjRep hBu hB)
+    (F := F.map star) (fun g ↦ ?_) fun h0 ↦ hF0 ?_
+  · ext i j
+    have h1 := congrArg star (congrFun (congrFun (hF g) i) j)
+    simpa [Matrix.mul_apply] using h1
+  · ext i j
+    have h1 := congrFun (congrFun h0 i) j
+    rwa [Matrix.map_apply, Matrix.zero_apply, star_eq_zero] at h1
+
 /-- **Two intertwiners of irreducible unitary representations are proportional.** -/
 theorem cross_eq (hA : (mulVecRepresentation A).IsIrreducible)
     (hB : (mulVecRepresentation B).IsIrreducible) (hAu : ∀ g, A g ∈ unitaryGroup M ℂ)
@@ -289,6 +324,82 @@ theorem pair_matrix_eq (hb : IsIrrepBasis R b) (hu : u ∈ Y) (hw : w ∈ Y) (hu
   simp only [conjRep_apply, star_star]
 
 end Fixed
+
+/-- **Exchange of the indices at a vertex** between two invariant states. -/
+theorem legs_cross {ψ φ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
+    (hψ : ∀ h, partialL2 b bm Λ matter Y (Pi.mulSingle v h) ψ = ψ)
+    (hφ : ∀ h, partialL2 b bm Λ matter Y (Pi.mulSingle v h) φ = φ) (hb : IsIrrepBasis R b)
+    (hu : u ∈ Y) (hw : w ∈ Y) (huw : u ≠ w) {ι₁ ι₁' : N → (Σ J, d J × d J) × m}
+    {ι₂ ι₂' : M → (Σ J, d J × d J) × m} {B₁ : G →* Matrix N N ℂ} {B₂ : G →* Matrix M M ℂ}
+    (hB₁ : ∀ g, B₁ g ∈ unitaryGroup N ℂ) (hB₂ : ∀ g, B₂ g ∈ unitaryGroup M ℂ)
+    (hi₁ : (mulVecRepresentation B₁).IsIrreducible) (hi₂ : (mulVecRepresentation B₂).IsIrreducible)
+    (h₁ : IsLeg b bm Λ matter v u ι₁ B₁) (h₂ : IsLeg b bm Λ matter v w ι₂ B₂)
+    (h₁' : IsLeg b bm Λ matter v u ι₁' B₁) (h₂' : IsLeg b bm Λ matter v w ι₂' B₂)
+    (hn : IsNeutralAt R bm Λ matter v ((Y.erase u).erase w) ∅ x)
+    (hn' : IsNeutralAt R bm Λ matter v ((Y.erase u).erase w) ∅ y) (a a' : N) (c c' : M) :
+    ψ (Function.update (Function.update x w (ι₂ c)) u (ι₁ a)) *
+        φ (Function.update (Function.update y w (ι₂' c')) u (ι₁' a')) =
+      ψ (Function.update (Function.update x w (ι₂ c')) u (ι₁ a')) *
+        φ (Function.update (Function.update y w (ι₂' c)) u (ι₁' a)) :=
+  cross_eq (isIrreducible_conjRep hB₂ hi₂) hi₁ (conjRep_mem_unitaryGroup hB₂) hB₁
+    (pair_matrix_eq hl hr hM hψ hb hu hw huw hB₁ hB₂ h₁ h₂ hn)
+    (pair_matrix_eq hl hr hM hφ hb hu hw huw hB₁ hB₂ h₁' h₂' hn') a a' c c'
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [TopologicalSpace G] [IsTopologicalGroup G]
+  [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
+/-- The value of a rotated state. -/
+theorem partialL2_apply (h : G) (ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m))
+    (z : E ⊕ V → (Σ J, d J × d J) × m) :
+    partialL2 b bm Λ matter Y (Pi.mulSingle v h) ψ z =
+      ⟪partialL2 b bm Λ matter Y (Pi.mulSingle v h⁻¹) (ketL2 z), ψ⟫_ℂ := by
+  rw [← star_partialL2_single hl hr hM, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_left, inner_ketL2]
+
+/-- **A state whose values are an intertwiner of the two indices is invariant** at a configuration. -/
+theorem partialL2_apply_eq_of_legs {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
+    (hb : IsIrrepBasis R b) (hu : u ∈ Y) (hw : w ∈ Y) (huw : u ≠ w)
+    {ι₁ : N → (Σ J, d J × d J) × m} {ι₂ : M → (Σ J, d J × d J) × m} {B₁ : G →* Matrix N N ℂ}
+    {B₂ : G →* Matrix M M ℂ} (hB₁ : ∀ g, B₁ g ∈ unitaryGroup N ℂ)
+    (hB₂ : ∀ g, B₂ g ∈ unitaryGroup M ℂ) (h₁ : IsLeg b bm Λ matter v u ι₁ B₁)
+    (h₂ : IsLeg b bm Λ matter v w ι₂ B₂)
+    (hn : IsNeutralAt R bm Λ matter v ((Y.erase u).erase w) ∅ x) {F : Matrix N M ℂ}
+    (hF : ∀ g, B₁ g * F = F * conjRep B₂ g) {k : ℂ}
+    (hψ : ∀ a c, ψ (Function.update (Function.update x w (ι₂ c)) u (ι₁ a)) = k * F a c)
+    (h : G) (a : N) (c : M) :
+    partialL2 b bm Λ matter Y (Pi.mulSingle v h) ψ
+        (Function.update (Function.update x w (ι₂ c)) u (ι₁ a)) =
+      ψ (Function.update (Function.update x w (ι₂ c)) u (ι₁ a)) := by
+  rw [partialL2_apply hl hr hM, partialL2_ketL2_legs hl hr hM hb hu hw huw h₁ h₂ hn, sum_inner]
+  simp only [sum_inner, inner_smul_left, inner_ketL2, hψ]
+  have h1 : ∀ a', starRingEnd ℂ (B₁ h⁻¹ a' a) = B₁ h a a' := fun a' ↦ by
+    rw [map_inv_apply_eq_star _ (hB₁ h)]
+    exact star_star _
+  have h2 : ∀ c', starRingEnd ℂ (B₂ h⁻¹ c' c) = B₂ h c c' := fun c' ↦ by
+    rw [map_inv_apply_eq_star _ (hB₂ h)]
+    exact star_star _
+  have h3 : B₁ h * F * (B₂ h)ᵀ = F := by
+    rw [hF, Matrix.mul_assoc]
+    have h4 : conjRep B₂ h * (B₂ h)ᵀ = 1 := by
+      have h5 := Matrix.mem_unitaryGroup_iff.1 (conjRep_mem_unitaryGroup hB₂ h)
+      rw [← h5]
+      congr 1
+      ext i j
+      simp [Matrix.star_apply]
+    rw [h4, Matrix.mul_one]
+  have h4 := congrFun (congrFun h3 a) c
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul] at h4
+  rw [← h4, Finset.mul_sum, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c' _ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a' _ ↦ ?_
+  rw [map_mul, h1, h2]
+  ring
+
+/-- A state is invariant at a neutral configuration. -/
+theorem partialL2_apply_eq_of_neutral (ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m))
+    (hb : IsIrrepBasis R b) (hn : IsNeutralAt R bm Λ matter v Y ∅ x) (h : G) :
+    partialL2 b bm Λ matter Y (Pi.mulSingle v h) ψ x = ψ x := by
+  rw [partialL2_apply hl hr hM, partialL2_ketL2_neutral hl hr hM hb hn, inner_ketL2]
 
 end MatterSites
 
