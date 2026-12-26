@@ -665,7 +665,8 @@ theorem HasTwoFieldLocalOrder.not_spreads {κ b J h : ℝ} (H : HasTwoFieldLocal
 
 /-- **No low state is prepared by a circuit of bounded depth.** For all `s`, `D` and all large `L`,
 every unit vector in the span of the four low states has at least the distance `1 / (2 L)` from
-every state that a circuit of depth `D` with gates on squares of side `s` makes of a product state. -/
+every state that a circuit of depth `D` with gates on squares of side `s` makes of a product state.
+-/
 theorem HasTwoFieldLocalOrder.not_circuit {κ b J h : ℝ} (H : HasTwoFieldLocalOrder κ b J h) :
     ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∃ L₁ : ℕ → ℕ → ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
       ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),

@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q` for abelian groups, is a complete proof **on paper**; no independent reader has checked it, and nothing of it is in Lean.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, a jump of the slope at finite large `q` for abelian groups, is a complete proof **on paper**; no independent reader has checked it, and only its last step, Lemma 3.2, which is independent of the model, is in Lean.
 
 **Result.** *For large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -35,7 +35,7 @@ Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellm
 
 ## 3. A jump at finite `q`
 
-**Status of this section: a complete proof on paper for abelian `G`, not read by anyone else, not in Lean.** The step where it could fail, the entropy of the interfaces, is 3.4; a reader may start there.
+**Status of this section: a complete proof on paper for abelian `G`, not read by anyone else, and not in Lean except for Lemma 3.2.** The step where it could fail, the entropy of the interfaces, is 3.4; a reader may start there.
 
 **Theorem 3.1 (paper).** *There are functions `ε(q) → 0`, `q → ∞`, and a number `q₀` such that for every abelian group with `q ≥ q₀` elements and every `b > 0` the limit `e(a) = lim_{L→∞} E₀(L)/L²` exists and is concave in `a`, and there is a number `a_c` with*
 
@@ -158,19 +158,15 @@ So the finite law `ρ` is enough; no law of paths is needed in the chessboard es
 
 ### 3.6 From coexistence to the jump
 
-Let `Y = (1/(2NT)) Σ_e ∫ δ_e(t) dt ∈ [0, 1]`. By 3.5, `⟨Y(1 - Y)⟩_a ≤ 2κ`. With `η = √(4κ) ≤ 1/8` we have `y(1 - y) ≥ η/2` for `η ≤ y ≤ 1 - η`, so `P_a(η < Y < 1 - η) ≤ 4κ/η = η`.
+Let `Y = (1/(2NT)) Σ_e ∫ δ_e(t) dt ∈ [0, 1]`. By 3.5, `⟨Y(1 - Y)⟩_a ≤ 2κ`. Let `g_L(a) = (1/(NT)) log Z(a)`, `g_L → g`, `g(a) = 2a + b - e(a)`.
 
-Let `g_L(a) = (1/(NT)) log Z(a)`. It is convex, `g_L → g`, `g(a) = 2a + b - e(a)`, and `g_L'(a) = 2⟨Y⟩_a`.
+**Lemma 3.2 (Lean: `LGT.PressureJump.exists_jump`, `Net/PressureJump.lean`).** *Let `ν_n` be finite measures on `[0, 1]`, `V_n → ∞`, `Z_n(a) = ∫ e^{aV_n y} dν_n(y)`, and let `V_n⁻¹ log Z_n(a) → f(a)` for all `a` in an interval `(A, B)`. Let `0 < η < 1/2`, and for every such `a` let `⟨y(1 - y)⟩ ≤ η²/2` in the law `Z_n(a)⁻¹ e^{aV_n y} ν_n`, for large `n`. Then there is `c ∈ [A, B]` such that all slopes `(f(y) - f(x))/(y - x)` with `x < y < c` are at most `η`, and all with `c < x < y` are at least `1 - η`.*
 
-**Claim.** *Where `g` is differentiable, `b/4 < a < b`, `g'(a)/2 ∉ (2η, 1 - 2η)`.*
+*Proof.* `y(1 - y) ≥ η/2` for `η ≤ y ≤ 1 - η`, so at every `a` the law gives at least the weight `1/4` to `y ≥ 1 - η` or to `y ≤ η`. One of the two happens for infinitely many `n`. In the first case `Z_n(a + δ) ≥ e^{δV_n(1 - η)} Z_n(a)/4` for these `n`, so `f(a + δ) - f(a) ≥ (1 - η) δ` for all `δ > 0`: call `a` *up*. In the second case `f(a) - f(a - δ) ≤ ηδ` in the same way. Since `η < 1 - η`, all points after a point that is up are up. Let `c` be the infimum of these. ∎
 
-*Proof.* Let `y = g'(a)/2 ∈ (2η, 1 - 2η)`. By convexity `⟨Y⟩_a → y` for `L → ∞`. Since `⟨Y⟩ ≤ η + η + P_a(Y ≥ 1 - η)`, there is `c > 0` with `P_a(Y ≥ 1 - η) ≥ c` for all large `L`, and in the same way `P_a(Y ≤ η) ≥ c`. For `δ > 0`
+Neither convexity nor differentiability is needed. In the application `V = 2NT`, `ν` is the image under `Y` of the path measure at `a = 0`, since `∫ Σ_e δ_e(t) dt = 2NT Y`, and `f = g/2`. By 3.5 the hypothesis holds with `η = √(4κ)`, for `b/4 < a < b`. So the slopes of `g` are at most `2η` before a point `a_c ∈ [b/4, b]`, and at least `2(1 - η)` after it.
 
-`Z(a + δ)/Z(a) = ⟨e^{2NTδ Y}⟩_a ≥ c e^{2NTδ(1 - η)}`,
-
-so `g(a + δ) - g(a) ≥ 2δ(1 - η)`, and `g'(a) ≥ 2(1 - η)`. This contradicts `y < 1 - 2η`. ∎
-
-`g` is convex, so `g'` increases where it exists, which is almost everywhere. Hence there is one point `a_c ∈ [b/4, b]` with `g'/2 ≤ 2η` before and `≥ 1 - 2η` after it. That it is inside and not at an end, and `|a_c - b/2| ≤ C b/√q`, follows from section 2: its lower bound `λ_max(M_a)/N ≤ max(2a, b) + √(2ab/q)`, `≥ max(2a, b)` holds for the Potts model with the same proof, and the slope of the convex function `g` between `max(2a,b)` and `max(2a,b) + √(2ab/q)` is at most `C'b/(√q (b/2 - a))` for `a < b/2`, and at least `2 - C'b/(√q(a - b/2))` for `a > b/2`. Since `e' = 2 - g'`, Theorem 3.1 follows with `ε = 4η`. ∎
+*The place of `a_c`.* By the same proof as in section 2, `max(2a, b) ≤ λ_max(M_a)/N ≤ max(2a, b) + √(2ab/q)`, so also `max(2a,b) ≤ g(a) ≤ max(2a,b) + √(2ab/q)`. The convex function `g` has therefore slopes of at most `(g(b/2) - g(a))/(b/2 - a) ≤ (b/√q)/(b/2 - a)` before `a < b/2`, and of at least `2 - (b/√q)/(a - b/2)` after `a > b/2`. This excludes that `a_c` is an end of the interval, extends the statement on the slopes to all `a > 0`, and gives `|a_c - b/2| ≤ C b/√q`. Since `e' = 2 - g'`, Theorem 3.1 follows with `ε = 2η`. ∎
 
 ### 3.7 Two questions
 
@@ -183,7 +179,7 @@ so `g(a + δ) - g(a) ≥ 2δ(1 - η)`, and `g'(a) ≥ 2(1 - η)`. This contradic
 1. The duality in 3.1 for the energy per area, or first the theorem for the Potts model alone.
 2. The expansion (3.1). *In discrete time:* `(1 + Δa δ)` on links and `(1 + Δb E)` on sites with `Δ = τ/r`, `r → ∞`, so that all sums are finite; (3.2)–(3.7) are finite inequalities with constants that do not depend on `r`, and `ρ` is the limit by the product formula. Every `R_j` and every slab consists of steps, and `(1 + Δa)^{|R_j|/Δ} ≤ e^{a|R_j|}` goes in the right direction. For `Z` from below use the trial states for the exact operator.
 3. Reflection positivity 3.2 of the marginal: the present `LGT.IsReflectedLaw` is shown for product kernels; here it is the conditional independence of two halves.
-4. 3.5 and 3.6: short.
+4. 3.5 and the place of `a_c`: short. Lemma 3.2 is done.
 
 ## 4. What this does not give
 
