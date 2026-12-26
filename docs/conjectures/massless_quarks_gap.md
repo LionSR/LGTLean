@@ -1,7 +1,7 @@
 # Massless staggered quarks at strong coupling: two vacua and a gap
 
 **Status, 2026-12-26.** Paper analysis, unrefereed; nothing here is in Lean. The effective model of sections 2 and 3 is computed and checked numerically. The theorem of section 4 has a proof in outline: the estimates are named and their sizes checked,
-but no constant is worked out, and for odd `N` one step (4.5) is only sketched. It answers questions of the integration session on the first case of the area law with massless quarks.
+but no constant is worked out, and for odd `N` one step (4.5) is only sketched. Sections 4.4 and 4.5 are replaced by `two_pattern_gap.md`, which has a paper proof of the convergence for even and odd `N`.
 
 ## 1. Model and claim
 
