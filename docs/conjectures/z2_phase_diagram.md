@@ -338,8 +338,8 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 | Lemma | Depends on | In Lean |
 |---|---|---|
 | 1 Trotter limit, with links in time and `Z_e` | – | no; for the dual model `LGT.Ising.tendsto_signedStep` |
-| 2 sandwich | Griffiths | no; the inequality is in `Net/IsingCorrelations.lean` |
-| 3 field on `e` | – | no |
+| 2 sandwich | 4, 5 | **yes**: `LGT.SpinClusters.IsBox.coupledMean_mem_Icc` (`Net/BoxMeans.lean`), for a box in a torus `LGT.CubicCells.torus_mean_mem_Icc` (`Net/CubicCells.lean`) |
+| 3 field on `e` | 2 | **yes**: `LGT.SpinClusters.coupledMean_field_sub_le` |
 | 4 representation | – | **yes**, for any sets of spins: `LGT.SpinClusters.coupledMean_eq` |
 | 5 one element, Holley, FKG | submodular rank | **yes**: `one_sub_mul_weight_insert`, `holley`, `sum_mul_le_of_values` (`Net/SpinClusters.lean`) |
 | 6 linking | – | no |
