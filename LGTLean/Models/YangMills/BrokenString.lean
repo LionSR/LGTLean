@@ -290,6 +290,212 @@ theorem massiveHamiltonian_mul_jwCreation (i : n) :
 
 end Operators
 
+/-! ### A hole and a fermion with a string -/
+
+section Mesons
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G →* Matrix n n ℂ}
+  {V E : Type*} [LinearOrder V] [Fintype V] [DecidableEq E] [Fintype E] {Λ : Lattice V E}
+  {m : V → ℝ}
+
+variable (m) in
+/-- A hole at `z`, joined by a string along `p` to a colour index at `u`. -/
+def holeString {u z : V} (p : Λ.Path u z) :
+    n → Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
+  (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p *ᵥ
+    (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z
+
+variable (m) in
+/-- A fermion at `z`, joined by a string along `p` to a colour index at `u`. -/
+def fermionString {z u : V} (p : Λ.Path z u) :
+    n → Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :=
+  (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z ᵥ*
+    (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p
+
+/-- The gauge transformations of a hole with a string. -/
+theorem gauge_holeString {u z : V} (p : Λ.Path u z) (g : V → G) (i : n)
+    (Ψ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val (holeString m p i Ψ) =
+      ∑ k, D (g u)⁻¹ i k • holeString m p k
+        (((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val Ψ) := by
+  set S := system Λ fun v ↦ massiveMatter D (m v) with hS
+  have h1 : conjAlgEquiv ℂ (S.gauge g) (holeString m p i) =
+      (liftMatrix _ (D (g u)⁻¹) *ᵥ holeString m p) i := by
+    have h2 := S.conj_gauge_jwAnnihilation (τ := fun _ ↦ parity)
+      (fun v ↦ (isJWString_massiveMatter m v).mem_invariants) g z
+    have h3 : conjAlgEquiv ℂ (S.gauge g) (holeString m p i) =
+        ((conjAlgEquiv ℂ (S.gauge g)).mapMatrix (S.wilsonLine p) *ᵥ
+          (conjAlgEquiv ℂ (S.gauge g) ∘ S.jwAnnihilation (fun _ ↦ parity) z)) i := by
+      simp only [holeString, Matrix.mulVec, dotProduct, map_sum, map_mul, Function.comp_apply,
+        AlgEquiv.mapMatrix_apply, Matrix.map_apply, hS]
+    rw [h3, h2, S.conj_gauge_wilsonLine, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+      GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.mul_one, ← Matrix.mulVec_mulVec]
+    rfl
+  rw [conjAlgEquiv_apply, Units.mul_inv_eq_iff_eq_mul] at h1
+  refine (LinearMap.congr_fun h1 Ψ).trans ?_
+  rw [mul_apply_eq_comp, Matrix.mulVec, dotProduct, LinearMap.sum_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ by
+    rw [liftMatrix_apply, mul_apply_eq_comp, Module.algebraMap_end_apply]
+
+/-- The gauge transformations of a fermion with a string. -/
+theorem gauge_fermionString {z u : V} (p : Λ.Path z u) (g : V → G) (j : n)
+    (Ψ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    ((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val (fermionString m p j Ψ) =
+      ∑ k, D (g u) k j • fermionString m p k
+        (((system Λ fun v ↦ massiveMatter D (m v)).gauge g).val Ψ) := by
+  set S := system Λ fun v ↦ massiveMatter D (m v) with hS
+  have h1 : conjAlgEquiv ℂ (S.gauge g) (fermionString m p j) =
+      (fermionString m p ᵥ* liftMatrix _ (D (g u))) j := by
+    have h2 := S.conj_gauge_jwCreation (τ := fun _ ↦ parity)
+      (fun v ↦ (isJWString_massiveMatter m v).mem_invariants) g z
+    have h3 : conjAlgEquiv ℂ (S.gauge g) (fermionString m p j) =
+        ((conjAlgEquiv ℂ (S.gauge g) ∘ S.jwCreation (fun _ ↦ parity) z) ᵥ*
+          (conjAlgEquiv ℂ (S.gauge g)).mapMatrix (S.wilsonLine p)) j := by
+      simp only [fermionString, Matrix.vecMul, dotProduct, map_sum, map_mul, Function.comp_apply,
+        AlgEquiv.mapMatrix_apply, Matrix.map_apply, hS]
+    rw [h3, h2, S.conj_gauge_wilsonLine, Matrix.vecMul_vecMul, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, GaugeLink.liftMatrix_mul_liftMatrix_inv, Matrix.one_mul,
+      ← Matrix.vecMul_vecMul]
+    rfl
+  rw [conjAlgEquiv_apply, Units.mul_inv_eq_iff_eq_mul] at h1
+  refine (LinearMap.congr_fun h1 Ψ).trans ?_
+  rw [mul_apply_eq_comp, Matrix.vecMul, dotProduct, LinearMap.sum_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ by
+    rw [liftMatrix_apply, ← Algebra.commutes, mul_apply_eq_comp, Module.algebraMap_end_apply]
+
+variable [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] {μ : Measure G} [IsFiniteMeasure μ] [μ.IsMulLeftInvariant]
+  {hD : Continuous D} {hU : ∀ g, D g ∈ unitaryGroup n ℂ}
+  {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ι → lieAlgebra D} {P : Type*} [Fintype P]
+  {hT : IsColourBasis T} {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x} {ε : E → ℂ}
+  {κ : Type*} {b : Module.Basis κ ℂ (Space D)}
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] in
+theorem sum_reverse_mul_wilsonLine {x y : V} (p : Λ.Path x y) :
+    ∑ q : n × n, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse q.2 q.1 *
+      (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p q.1 q.2 = Fintype.card n • 1 := by
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  have h4 : ∀ j, ∑ i, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse j i *
+      (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p i j = 1 := fun j ↦ by
+    have h4 := congrFun (congrFun ((system Λ fun v ↦ massiveMatter D (m v)).wilsonLine_reverse_mul
+      (fun _ ↦ gaugeLink_isInvertible D) p) j) j
+    rwa [Matrix.mul_apply, Matrix.one_apply_eq] at h4
+  simp only [h4]
+  rw [Finset.sum_const, Finset.card_univ]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] in
+/-- The Hamiltonian and a number, conjugated by a string. -/
+theorem sum_reverse_mul_massiveHamiltonian_mul {a₀ C : ℂ} {a : E → ℝ} (ha : ∀ e, (a e : ℂ) = a₀)
+    (hC : ∑ i, (T i).val * (T i).val = C • 1) (htr : ∀ i, (T i).val.trace = 0) {x y : V}
+    (p : Λ.Path x y) (hp : p.links.card = p.length) (z : ℂ) :
+    ∑ q : n × n, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse q.2 q.1 *
+        (massiveHamiltonian hT β plaq ε a m + z • 1) *
+          (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p q.1 q.2 =
+        Fintype.card n • (massiveHamiltonian hT β plaq ε a m + (a₀ * C * p.length + z) • 1) := by
+  have h1 := sum_reverse_mul_wilsonLine (D := D) (m := m) p
+  have h2 := sum_reverse_mul_fermionicHamiltonian_mul
+    (K := massiveCouplings Λ hT a β plaq m ε) (τ := fun _ ↦ parity) (a₀ := a₀)
+    (fun e ↦ by rw [← ha e]; rfl) hC htr p hp
+  have h3 : ∑ q : n × n, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse q.2 q.1 *
+      (z • 1) * (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p q.1 q.2 =
+        z • (Fintype.card n • 1) := by
+    rw [← h1, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun q _ ↦ by rw [mul_smul_comm, mul_one, smul_mul_assoc]
+  simp only [mul_add, add_mul, Finset.sum_add_distrib]
+  rw [h3]
+  refine (congrArg (· + _) h2).trans ?_
+  rw [smul_comm z, ← nsmul_add, add_smul (a₀ * C * p.length) z, add_assoc]
+
+variable (hb : ∀ f f', haarInner μ hD hU f f' = basisInner b f f') {z : V}
+  {Ψ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)}
+
+include hb
+
+/-- The energy `X` of a hole with a string, if `X` moves past the hole. -/
+theorem sum_basisInner_holeString_of_mul
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path u z) {X X' : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ]
+      (⨂[ℂ] _ : E, Space D))}
+    (hX : ∀ i, X * (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z i =
+      (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z i * X') :
+    ∑ i, basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (holeString m p i Ψ)
+        (X (holeString m p i Ψ)) =
+      basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ
+        ((∑ q : n × n, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse q.2 q.1 *
+          X' * (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p q.1 q.2) Ψ) := by
+  have hS := isUnitary_of_isFermionSite (Λ := Λ) μ hb fun v ↦ isFermionSite_massiveMatter D (m v)
+  have hJ := isJWString_massiveMatter (D := D) m
+  have hc := isCAR_massiveMatter (D := D) m
+  rw [Fintype.sum_prod_type, ← sum_basisInner_multiplet
+    (c := (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z)
+    (d := (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z)
+    (V := fun a i ↦ (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse a i)
+    (fun i a ↦ isAdjoint_wilsonLine (fun _ ↦ basis n) μ hD hU Λ _ hb p i a)
+    (fun i ↦ hS.isAdjoint_jwAnnihilation z i)
+    (fun a i j ↦ ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwAnnihilation
+      _ p i j z a).symm)
+    (fun a i j ↦ ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwAnnihilation
+      _ p.reverse i j z a).symm) hX fun i j ↦ ?_]
+  · refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have h1 : holeString m p i Ψ = ∑ j, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p i j
+        ((system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z j Ψ) := by
+      rw [holeString, Matrix.mulVec, dotProduct, LinearMap.sum_apply]
+      rfl
+    rw [h1]
+  · have h1 := LinearMap.congr_fun (((system Λ fun v ↦ massiveMatter D (m v)).isCARFamily hJ hc
+      z).c_d j i) Ψ
+    rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, hΨ, map_zero, zero_add] at h1
+    rw [h1]
+    by_cases hij : i = j
+    · subst hij
+      simp
+    · simp [hij, Ne.symm hij]
+
+/-- The energy `X` of a fermion with a string, if `X` moves past the fermion. -/
+theorem sum_basisInner_fermionString_of_mul
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path z u) {X X' : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ]
+      (⨂[ℂ] _ : E, Space D))}
+    (hX : ∀ i, X * (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z i =
+      (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z i * X') :
+    ∑ i, basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (fermionString m p i Ψ)
+        (X (fermionString m p i Ψ)) =
+      basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ
+        ((∑ q : n × n, (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse q.2 q.1 *
+          X' * (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p q.1 q.2) Ψ) := by
+  have hS := isUnitary_of_isFermionSite (Λ := Λ) μ hb fun v ↦ isFermionSite_massiveMatter D (m v)
+  have hJ := isJWString_massiveMatter (D := D) m
+  have hc := isCAR_massiveMatter (D := D) m
+  rw [Fintype.sum_prod_type, Finset.sum_comm, ← sum_basisInner_multiplet
+    (c := (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z)
+    (d := (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z)
+    (W := fun i a ↦ (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p a i)
+    (V := fun a i ↦ (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p.reverse i a)
+    (fun i a ↦ isAdjoint_wilsonLine (fun _ ↦ basis n) μ hD hU Λ _ hb p a i)
+    (fun i ↦ (hS.isAdjoint_jwAnnihilation z i).symm)
+    (fun a i j ↦ ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwCreation
+      _ p j i z a).symm)
+    (fun a i j ↦ ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwCreation
+      _ p.reverse j i z a).symm) hX fun i j ↦ ?_]
+  · refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have h1 : fermionString m p i Ψ = ∑ j,
+        (system Λ fun v ↦ massiveMatter D (m v)).wilsonLine p j i
+          ((system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z j Ψ) := by
+      rw [fermionString, Matrix.vecMul, dotProduct, LinearMap.sum_apply]
+      exact Finset.sum_congr rfl fun j _ ↦ LinearMap.congr_fun
+        ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwCreation _ p j i z j
+          ).eq.symm Ψ
+    rw [h1]
+  · have h1 := LinearMap.congr_fun (((system Λ fun v ↦ massiveMatter D (m v)).isCARFamily hJ hc
+      z).c_d i j) Ψ
+    rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, hΨ, map_zero, add_zero] at h1
+    rw [h1]
+    split_ifs <;> simp
+
+end Mesons
+
 end YangMills
 
 end LGT
