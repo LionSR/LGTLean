@@ -17,9 +17,9 @@ a polynomial in `X_1, …, X_N` (`slotPoly`).  Then `F_i(J a) = J_i F_i(a)`, whe
 `J = ∑_{k ≤ m} (k, m+1)` is the Jucys–Murphy element and on the right `J_i` is the Cherednik operator
 (`slotPoly_starElement`).
 
-With `G_b = ∑_k Tr (ρ(a) (E_{bi})_k (E_{ib})_{m+1} ∏_{c ≠ k} X_c)` one has `F_i(J a) = ∑_b X_b G_b`,
-`G_i = ∂_i F_i(a)`, and `F_i(a) - F_b(a) = (X_i - X_b) G_b` because `ρ(a)` commutes with the diagonal
-action of `E_{bi}`.
+With `G_b = ∑_k Tr (ρ(a) (E_{bi})_k (E_{ib})_{m+1} ∏_{c ≠ k} X_c)` one has
+`F_i(J a) = ∑_b X_b G_b`, `G_i = ∂_i F_i(a)`, and `F_i(a) - F_b(a) = (X_i - X_b) G_b` because `ρ(a)` commutes with the
+diagonal action of `E_{bi}`.
 -/
 
 open Finset Matrix PermutationRepresentation TensorPower
