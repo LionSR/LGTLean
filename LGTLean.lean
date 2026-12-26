@@ -2241,7 +2241,10 @@ import LGTLean.Reduction.EdgeString
 import LGTLean.Reduction.EdgeSymmetry
 import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
+import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveSeries
+import LGTLean.Reduction.EffectiveSymmetry
+import LGTLean.Reduction.EffectiveWords
 import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EncodeRange
 import LGTLean.Reduction.EnergyColumn
