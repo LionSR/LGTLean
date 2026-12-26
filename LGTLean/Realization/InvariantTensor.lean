@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Realization.SpecialLinearCasimir
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Trace
+import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # Invariant tensors of `sl_N` from the size of the Casimir operators
@@ -188,6 +189,15 @@ theorem IsUnits.trace_eq_zero [Fintype n] [FiniteDimensional ℂ A] (he : IsUnit
     rwa [he.comm, ite_eq_left_of_eq_true _ _ (eq_self i), ite_eq_right fun h ↦ hij h.symm,
       sub_zero] at h2
 
+omit [Fintype n] in
+/-- The units on an invariant subspace. -/
+theorem IsUnits.restrict (he : IsUnits e) {p : Submodule ℂ A}
+    (hp : ∀ i j, ∀ f ∈ p, e i j f ∈ p) : IsUnits fun i j ↦ (e i j).restrict (hp i j) where
+  comm i j k l := by
+    refine LinearMap.ext fun x ↦ Subtype.ext ?_
+    have h := LinearMap.congr_fun (he.comm i j k l) x.val
+    split_ifs at h ⊢ <;> exact h
+
 /-- **Invariant tensors.** If the sum of the Casimir numbers is less than `N` and the weights of the
 tensor product are integers, there is a nonzero invariant vector in the tensor product. -/
 theorem exists_invariant_tensor [FiniteDimensional ℂ A] [FiniteDimensional ℂ B] [Nontrivial A]
@@ -312,6 +322,54 @@ theorem exists_invariant_tensor [FiniteDimensional ℂ A] [FiniteDimensional ℂ
     rw [Module.finrank_tensorProduct]
     exact Nat.mul_pos Module.finrank_pos Module.finrank_pos)
   exact absurd (le_of_mul_le_mul_right hbound hpos) (not_le.2 hcc)
+
+/-- The inclusion of the tensor product of two subspaces. -/
+noncomputable def tensorIncl (p q : Submodule ℂ A) : p ⊗[ℂ] q →ₗ[ℂ] A ⊗[ℂ] A :=
+  TensorProduct.map p.subtype q.subtype
+
+theorem tensorIncl_injective (p q : Submodule ℂ A) : Function.Injective (tensorIncl p q) :=
+  TensorProduct.map_injective_of_flat_flat _ _ (Submodule.subtype_injective _)
+    (Submodule.subtype_injective _)
+
+/-- **Invariant tensors of two invariant subspaces.** -/
+theorem exists_invariant_tensorIncl (he : IsUnits e) (htr : ∑ i, e i i = 0) {p q : Submodule ℂ A}
+    [FiniteDimensional ℂ p] [FiniteDimensional ℂ q] [Nontrivial p] [Nontrivial q]
+    (hp : ∀ i j, ∀ f ∈ p, e i j f ∈ p) (hq : ∀ i j, ∀ f ∈ q, e i j f ∈ q) {c c' : ℝ}
+    (hc : ∀ f ∈ p, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = (c : ℂ) • f)
+    (hc' : ∀ f ∈ q, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = (c' : ℂ) • f)
+    (hcc : c + c' < Fintype.card n)
+    (hint : ∀ i, ∀ t : p ⊗[ℂ] q, tensorIncl p q t ≠ 0 → ∀ z : ℂ,
+      tensorUnits e e i i (tensorIncl p q t) = z • tensorIncl p q t → ∃ k : ℤ, z = k) :
+    ∃ t : p ⊗[ℂ] q, tensorIncl p q t ≠ 0 ∧ ∀ i j, tensorUnits e e i j (tensorIncl p q t) = 0 := by
+  have hdiag : ∀ i j t, tensorIncl p q (tensorUnits (fun i j ↦ (e i j).restrict (hp i j))
+      (fun i j ↦ (e i j).restrict (hq i j)) i j t) =
+        tensorUnits e e i j (tensorIncl p q t) := fun i j t ↦ by
+    induction t using TensorProduct.induction_on with
+    | zero => simp
+    | tmul f w => rfl
+    | add x y hx hy => simp only [map_add, hx, hy]
+  have hrestr : ∀ (r : Submodule ℂ A) (hr : ∀ i j, ∀ f ∈ r, e i j f ∈ r) (c : ℝ),
+      (∀ f ∈ r, (1 / 2 : ℂ) • ∑ i, ∑ j, e i j (e j i f) = (c : ℂ) • f) →
+      (1 / 2 : ℂ) • ∑ i, ∑ j, (e i j).restrict (hr i j) * (e j i).restrict (hr j i) =
+        (c : ℂ) • 1 := fun r hr c hc ↦ by
+    refine LinearMap.ext fun f ↦ Subtype.ext ?_
+    refine Eq.trans ?_ (hc f.val f.2)
+    simp only [LinearMap.smul_apply, LinearMap.sum_apply, Submodule.coe_smul, Submodule.coe_sum]
+    rfl
+  have htrace : ∀ (r : Submodule ℂ A) (hr : ∀ i j, ∀ f ∈ r, e i j f ∈ r),
+      ∑ i, (e i i).restrict (hr i i) = 0 := fun r hr ↦ by
+    refine LinearMap.ext fun f ↦ Subtype.ext ?_
+    refine Eq.trans ?_ (LinearMap.congr_fun htr f.val)
+    simp only [LinearMap.sum_apply, Submodule.coe_sum]
+    rfl
+  have hinj := tensorIncl_injective p q
+  have hne : ∀ t : p ⊗[ℂ] q, t ≠ 0 → tensorIncl p q t ≠ 0 := fun t ht h ↦
+    ht (hinj (h.trans (LinearMap.map_zero _).symm))
+  obtain ⟨t, ht0, ht⟩ := exists_invariant_tensor (he.restrict hp) (he.restrict hq)
+    (htrace p hp) (htrace q hq) (hrestr p hp c hc) (hrestr q hq c' hc') hcc
+    fun i t ht z hz ↦ hint i t (hne t ht) z (by
+      rw [← hdiag, hz, LinearMap.map_smul])
+  exact ⟨t, hne t ht0, fun i j ↦ by rw [← hdiag, ht, LinearMap.map_zero]⟩
 
 end SpecialLinear
 
