@@ -488,6 +488,37 @@ theorem div_mem_levelBounds (hs : s < 1) (he : e ∈ levelBounds K d T k) :
 
 end IsRelativeTransform
 
+/-- If `d` vanishes on a vector of `K`, zero is a bound of its lowest level. -/
+theorem zero_mem_levelBounds {v : ℓ²(X, ℂ)} (hv : v ∈ K) (hv0 : v ≠ 0)
+    (hdv : ∀ x, (d x : ℂ) * v x = 0) : (0 : ℝ) ∈ levelBounds K d 0 0 := by
+  have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+  refine ⟨fun _ ↦ v, LinearIndependent.of_subsingleton 0 hv0, fun _ ↦ hv, fun w hw ↦ ⟨0, ?_, ?_⟩⟩
+  · rw [Set.range_const, Submodule.mem_span_singleton] at hw
+    obtain ⟨c, rfl⟩ := hw
+    intro x
+    change (0 : ℂ) = d x * (c * v x) + 0
+    linear_combination -c * hdv x
+  · simp
+
+/-- **The lowest level of a transformed energy.** If `d ≥ 0` vanishes on a vector of `K`, the lowest
+level of `d + T` is `E` up to the error `η`. -/
+theorem IsRelativeTransform.abs_level_zero_sub_le {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {E s η : ℝ}
+    (hU : IsRelativeTransform K d T U E s η) (hd : ∀ x, 0 ≤ d x) (hs0 : 0 ≤ s) (hs : s < 1)
+    {v : ℓ²(X, ℂ)} (hv : v ∈ K) (hv0 : v ≠ 0) (hdv : ∀ x, (d x : ℂ) * v x = 0) :
+    |level K d T 0 - E| ≤ η := by
+  have h00 := zero_mem_levelBounds hv hv0 hdv
+  rw [abs_le]
+  constructor
+  · refine le_sub_iff_add_le'.2 (le_csInf ⟨_, hU.add_mem_levelBounds hs0 h00⟩ fun e he ↦ ?_)
+    have h2 : 0 ≤ (e - E + η) / (1 - s) :=
+      le_of_mem_levelBounds (b := fun _ ↦ 0) (fun w _ _ z hz ↦ by
+        have h1 := neg_norm_mul_le hd hz
+        rwa [norm_zero, sub_zero] at h1) (hU.div_mem_levelBounds hs he)
+    rw [le_div_iff₀ (by linarith), zero_mul] at h2
+    linarith
+  · have := level_le hd (hU.add_mem_levelBounds hs0 h00)
+    linarith
+
 /-- **All levels at once.** Let `d ≥ 0` vanish on a vector of `K`, and suppose that for every
 `η > 0` there is a transformation of `d + T` with the relative bound `s < 1` and the error `η`. Then
 `|E_k - E_0 - e_k| ≤ s e_k` for every `k`, for the levels `E_k` of `d + T` and `e_k` of `d`. -/
@@ -495,32 +526,13 @@ theorem abs_level_sub_le (hd : ∀ x, 0 ≤ d x) {s : ℝ} (hs0 : 0 ≤ s) (hs :
     (h : ∀ η : ℝ, 0 < η → ∃ U E, IsRelativeTransform K d T U E s η) {v : ℓ²(X, ℂ)} (hv : v ∈ K)
     (hv0 : v ≠ 0) (hdv : ∀ x, (d x : ℂ) * v x = 0) (hne : (levelBounds K d 0 k).Nonempty) :
     |level K d T k - level K d T 0 - level K d 0 k| ≤ s * level K d 0 k := by
-  have h00 : (0 : ℝ) ∈ levelBounds K d 0 0 := by
-    have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
-    refine ⟨fun _ ↦ v, LinearIndependent.of_subsingleton 0 hv0, fun _ ↦ hv, fun w hw ↦ ⟨0, ?_, ?_⟩⟩
-    · rw [Set.range_const, Submodule.mem_span_singleton] at hw
-      obtain ⟨c, rfl⟩ := hw
-      intro x
-      change (0 : ℂ) = d x * (c * v x) + 0
-      linear_combination -c * hdv x
-    · simp
-  have hpos : ∀ {j : ℕ} {e : ℝ}, e ∈ levelBounds K d 0 j → 0 ≤ e := fun he ↦
-    le_of_mem_levelBounds (b := fun _ ↦ 0) (fun w _ _ z hz ↦ by
-      have h1 := neg_norm_mul_le hd hz
-      rwa [norm_zero, sub_zero] at h1) he
+  have h00 := zero_mem_levelBounds hv hv0 hdv
   have key : ∀ η : ℝ, 0 < η →
       level K d T k - level K d T 0 ≤ (1 + s) * level K d 0 k + η ∧
         (1 - s) * level K d 0 k - η ≤ level K d T k - level K d T 0 := by
     intro η hη
     obtain ⟨U, E, hU⟩ := h (η / 2) (by positivity)
-    have h1 : level K d T 0 ≤ E + η / 2 := by
-      have := level_le hd (hU.add_mem_levelBounds hs0 h00)
-      linarith
-    have h2 : E - η / 2 ≤ level K d T 0 :=
-      le_csInf ⟨_, hU.add_mem_levelBounds hs0 h00⟩ fun e he ↦ by
-        have h3 := hpos (hU.div_mem_levelBounds hs he)
-        rw [le_div_iff₀ (by linarith), zero_mul] at h3
-        linarith
+    obtain ⟨h2, h1⟩ := abs_le.1 (hU.abs_level_zero_sub_le hd hs0 hs hv hv0 hdv)
     have h3 : (level K d T k - E - η / 2) / (1 + s) ≤ level K d 0 k :=
       le_csInf hne fun e he ↦ by
         rw [div_le_iff₀ (by linarith)]
