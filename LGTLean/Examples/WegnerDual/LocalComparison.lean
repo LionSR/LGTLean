@@ -58,7 +58,7 @@ lemma sq_three (x y z : ℂ) : ‖x + y + z‖ ^ 2 ≤ 3 * (‖x‖ ^ 2 + ‖y�
 /-- **The catalyst, with constants.** -/
 lemma bond_trans (hN : 2 ≤ N) {l l' : Link L} {μ ν μ' ν' : Fin 3} {r r' : Site L}
     (hl' : ∀ a : ZMod N, a ≠ 0 → bd μ' ν' r' a l' ≠ 0) (h1 : ∀ a : ZMod N, bd μ ν r a l = 0)
-    (h2 : ∀ a : ZMod N, bd μ' ν' r' a l = 0) (ψ : Wave L N) :
+    (ψ : Wave L N) :
     bond l μ ν r ψ ≤ 12 * bond l μ' ν' r' ψ + 6 * bond l' μ ν r ψ := by
   classical
   set B := bd μ' ν' r' (A := ZMod N) with hB
@@ -70,13 +70,14 @@ lemma bond_trans (hN : 2 ≤ N) {l l' : Link L} {μ ν μ' ν' : Fin 3} {r r' : 
       simp only [mem_filter, mem_univ, true_and, not_not, Pi.sub_apply, sub_eq_zero] at hb hc
       by_contra hne
       refine hl' (b - c) (sub_ne_zero.2 hne) ?_
-      rw [sub_eq_add_neg, bd_add, bd_neg, Pi.add_apply, Pi.neg_apply]
-      change B b l' + -B c l' = 0
+      have e : B (b - c) = B b + -B c := by rw [hB, sub_eq_add_neg, bd_add, bd_neg]
+      rw [e, Pi.add_apply, Pi.neg_apply]
       rw [← hb, ← hc, add_neg_cancel]
     have := card_filter_add_card_filter_not (s := (univ : Finset (ZMod N)))
       (fun b ↦ (σ - B b) l' ≠ 0)
     rw [card_univ, ZMod.card] at this
-    have h3 : (N : ℝ) ≤ #{b | (σ - B b) l' ≠ 0} + 1 := by exact_mod_cast (by omega)
+    have h3 : (N : ℝ) ≤ #{b | (σ - B b) l' ≠ 0} + 1 := by
+      exact_mod_cast this.symm.le.trans (Nat.add_le_add_left hle _)
     have h4 : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   set X : ZMod N → (Link L → ZMod N) → ℝ := fun b σ ↦
@@ -112,7 +113,7 @@ lemma bond_trans (hN : 2 ≤ N) {l l' : Link L} {μ ν μ' ν' : Fin 3} {r r' : 
   have hsum : N / 2 * bond l μ ν r ψ ≤
       3 * (N * bond l μ' ν' r' ψ + N * bond l' μ ν r ψ + N * bond l μ' ν' r' ψ) := by
     calc _ = ∑ a, ∑ σ, N / 2 * (if σ l = 0 then 0 else ‖ψ σ - ψ (σ - P a)‖ ^ 2) := by
-          rw [bond, mul_sum]; simp only [mul_sum]
+          rw [bond, mul_sum]; simp only [mul_sum]; rfl
       _ ≤ ∑ a, ∑ σ, ∑ b, 3 * (X b σ + Y a (σ - B b) + X b (σ - P a)) :=
           sum_le_sum fun a _ ↦ sum_le_sum fun σ _ ↦ key a σ
       _ = ∑ a : ZMod N, ∑ b, ∑ σ, 3 * (X b σ + Y a (σ - B b) + X b (σ - P a)) :=
@@ -150,9 +151,10 @@ lemma IsCorner.add {μ ν : Fin 3} {r c : Site L} (h : IsCorner μ ν r c) (x : 
 omit [∀ i, NeZero (L i)] [NeZero N] in
 lemma bd_translate (μ ν : Fin 3) (r : Site L) (a : ZMod N) (l : Link L) (x : Site L) :
     bd μ ν (r + x) a (l.1 + x, l.2) = bd μ ν r a l := by
-  have h (i : Fin 3) (y : Site L) : ((l.1 + x, l.2) = (y + x, i)) = (l = (y, i)) := by
+  have h (i : Fin 3) (y : Site L) : (l.1 + x, l.2) = (y + x, i) ↔ l = (y, i) := by
     rw [Prod.ext_iff, Prod.ext_iff]; simp
-  rw [bd_apply, bd_apply, add_right_comm r x, add_right_comm r x, h, h, h, h]
+  rw [bd_apply, bd_apply, add_right_comm r x, add_right_comm r x]
+  simp only [h]
 
 lemma Cost.swap {n : ℕ} {l : Link L} {μ ν : Fin 3} {r : Site L} (h : Cost N n l μ ν r) :
     Cost N n l ν μ r :=
@@ -222,7 +224,7 @@ lemma Cost.hop (hN : 2 ≤ N) {n : ℕ} {l₀ : Link L} {μ ν l : Fin 3} {r r' 
   have h3 (x : Site L) := bond_trans (l := (l₀.1 + x, l₀.2)) (l' := (b + x, μ)) (μ := ν) (ν := l)
     (r := r + x) (μ' := μ) (ν' := ν) (r' := r' + x) hN
     (fun a ha ↦ by rw [bd_translate μ ν r' a (b, μ) x]; exact hne a ha)
-    (fun a ↦ by rw [bd_translate]; exact hl a) (fun a ↦ by rw [bd_translate]; exact h.1 a) ψ
+    (fun a ↦ by rw [bd_translate]; exact hl a) ψ
   have h4 := sum_le_sum fun x (_ : x ∈ univ) ↦ h3 x
   rw [sum_add_distrib, ← mul_sum, ← mul_sum] at h4
   have h5 : (1 : ℝ) ≤ 18 ^ n := one_le_pow₀ (by norm_num)
