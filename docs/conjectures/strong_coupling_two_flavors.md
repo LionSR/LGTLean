@@ -121,14 +121,31 @@ such rule, see the next section.
 The model of a site is carried over: six flavor labels `u, d, s, u', d', s'`, 18 modes, `B = k - 3`, dimensions
 `1, 56, 490, 980, 490, 56, 1`. The comparison with the path integral of a site was made for two flavors only.
 
-**Lean** (`LGTLean/StrongCoupling/ThreeFlavors.lean`). Two sites, both with baryon number zero, and four exchanges of light
-pions have the weight `-160/9` (`strangeWeight_exchanges`). The numbers of quarks with the labels `s, s'` at the sites are
-fixed: `(0, 0)` at the first and `(3, 0)` at the second site. They are conserved, and the weight is summed over all hadron
-states with these numbers. The same product of four operators has the trace `36` or `-40` for the two contents
-(`trace_lightPionProduct_sign`). The reason is that a filled or empty label is a color singlet, so that the light quarks
-alone form a two-flavor site with a baryon number that need not be zero.
+**Lean, sum over all hadron states** (`LGTLean/StrongCoupling/ThreeFlavorsPlaquette.lean`).
 
-**Exact computation, not in Lean: the sum over all hadron states of a site.** The word
+| Statement | Declaration |
+|---|---|
+| Four sites on a square, all with `B = 0`, and 36 exchanges between neighbors have the weight `-2²⁴/3¹⁷` | `weight₃_plaquette` |
+| For `B = -1, 0, 1` no signs of the pion operators make all traces over a site nonnegative | `exists_neg_of_signs` |
+
+A weight is a product of traces and does not depend on a basis. The second statement is about signs of the operators
+only and says nothing about other bases, which the first one covers.
+
+*Proof.* At `B = 0` a site has nine quarks. Nine operators that move a quark from an unprimed to a primed label annihilate
+every state except the one with all unprimed labels filled, so a product that contains them has rank one
+(`trace_pionProduct₃`). The amplitude to the state with all primed labels filled is, up to a positive factor, the
+coefficient of a monomial in `det(x)³` with a `3 × 3` matrix `x` of variables. The products of the three positive and of the
+three negative terms of a `3 × 3` determinant are equal, so no signs of the variables make all terms positive. For
+`2 × 2` this is possible, in agreement with the rule for two flavors.
+
+**Lean, fixed strange content** (`LGTLean/StrongCoupling/ThreeFlavors.lean`). Two sites, both with baryon number zero, and
+four exchanges of light pions have the weight `-160/9` (`strangeWeight_exchanges`), if the numbers of quarks with the labels
+`s, s'` are `(0, 0)` at the first and `(3, 0)` at the second site. They are conserved, and the weight is not summed over them.
+The same product of four operators has the trace `36` or `-40` for the two contents (`trace_lightPionProduct_sign`): a
+filled or empty label is a color singlet, so the light quarks alone form a two-flavor site with a baryon number that need
+not be zero.
+
+**Exact computation, not in Lean: shorter examples.** The word
 `E_{ia'} E_{jb'} E_{a'j} E_{b'i}` has the traces `10, -161, -588, -161, 10` for `k = 1, …, 5`. By flavor symmetry this holds for all
 nine four-cycles of the graph `K_{3,3}` of the labels. If signs of the operators made all traces nonnegative, `E_{ab}` and
 `E_{ba}` would have the same sign, and the product around every four-cycle would be `-1`. But the three four-cycles of
@@ -155,6 +172,15 @@ they were not exhaustive.
 **The sign rule.** No source for it was found. It contradicts the sentence of arXiv:2112.11875, line 526, that in a closed
 charged meson loop "the total weight remains positive", only when baryons are present; without baryons it confirms it.
 W. Unger, PoS LATTICE2023 176, repeats that there is no sign problem at nonzero baryon and isospin density.
+
+**More than two flavors.** No source was found that states positivity for a specific three-flavor weight, but
+arXiv:2112.11875 claims it by implication. Its abstract, line 22, says that the generalizations, among them "the flavor
+dependence", allow investigations "that are sign problem-free". Line 364: "Only the non-trivial contribution … and its
+generalizations for N_f > 2 induce minus signs. Those link states can be resummed and diagonalized". Line 371: "All states …
+for N_f = 2, 3 contribute with a weight 1, although some dimer-based link weights are negative." The explicit statement in
+line 164, "remains sign problem-free", is for `N_f = 2` only. Line 371 is about static states, which is consistent with the
+model; the conclusion that no signs remain fails for three flavors. arXiv:2212.11328, line 216, gives `d = 2074` hadron states
+for `N_f = 3`, which is the sum of the dimensions above.
 
 **The site states.** B. Bringoltz and B. Svetitsky, hep-lat/0211018, treat the Hamiltonian theory at strong coupling. Their site
 states are color singlets in the representation with `N_c` columns and a number of rows fixed by the baryon number, as

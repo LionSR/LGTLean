@@ -2540,6 +2540,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the pair-flip model on rectangles of the square lattice, arXiv:2108.10324 (`Models/PairFlip/`):
   apart from the frozen configurations there is one fragment for each value of the charges, which the
   source calls likely. See `docs/conjectures/dynamics_candidates.md`
+- [x] the freezing transition of the particle-conserving East model, arXiv:2307.01993
+  (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
+  frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -2648,6 +2652,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); the three series are
   asymptotic to the averages to every order at fixed `g > 1` (`LGT.OneLink.Genus.exists_wilson_expansion`,
   `exists_cubic_expansion`, `exists_pair_expansion`); record in `docs/conjectures/gww_genus_expansion.md`
+- [x] The character expansion of the pair correlator of the Itzykson–Zuber integral, the link correlator of
+  the Kazakov–Migdal model, proposed in 2611.34829 (`LGT.OneLink.hasSum_pairTerm`); record in
+  `docs/conjectures/iz_pair_correlator.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
@@ -2991,7 +2998,10 @@ Stage 16, started:
   both to be moved to QICLean. See `docs/conjectures/topological_term_phase.md`
 - [x] the same number at strong coupling: for the same model and regions `|⟨T_C(z)⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`, while it is exponentially small at
   weak coupling (`Examples/RectangleVisibleCharge.lean`); that `I(A:C|B)` is small there is not proved
-- [ ] the same on the torus, where the duality holds sector by sector, and for a nonabelian finite group
+- [x] the topological degeneracy on the torus for `96 e |λ| ≤ 2 - 2 cos(2π/N)`, uniformly in the volume: `N²` gauge-invariant energies in an exponentially small
+  interval, the others at least `4 Δ_N / 3` above, and no local operator that tells the states apart (`Examples/TorusTopologicalDegeneracy.lean`, from
+  `Models/PureGauge/TopologicalSectors.lean`, for every finite abelian group); see `docs/conjectures/torus_degeneracy.md`
+- [ ] the bound of `I(A:C|B)` on the torus, and both for a nonabelian finite group
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
@@ -3559,6 +3569,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
+- [x] `DualWeights/ScalarBaryons.lean`: scalar QCD at strong coupling with `N_f ≥ 5` flavors has a
+  negative weight for given baryon flavors on the links, against the conjecture of arXiv:1710.08243
+  (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
   derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
@@ -3720,7 +3733,7 @@ At a temperature above zero the mutual information obeys an area law without a g
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
 on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,
 `Models/YangMills/GaugeThermal.lean`, `Examples/{CompactGroupPhysicalThermal,SpecialUnitaryPhysicalThermal}.lean`, `LGT.YangMills.exists_physicalThermalState_specialUnitary`);
-tensor networks for the thermal state are on paper only, see `docs/conjectures/thermal_states.md`.
+the thermal state on the gauge-invariant states is within `ε` of a gauge-invariant tensor network with a bond dimension that is quasi-polynomial in the size of the lattice, without a cutoff, for matter operators that commute at different vertices (`Net/{OperatorNetwork,PolymerNetwork,ThermalCluster,ThermalNetwork,SquareRootDistance,ThermalCutoff,ThermalCompression}.lean`, `Reduction/{ThermalNetworkCutoff,ThermalNetworkBound}.lean`, `Models/YangMills/SymmetryProjections.lean`, `States/PEPS/{OperatorNetwork,LatticeBonds}.lean`, `Examples/CompactGroupThermalNetwork.lean`, `LGT.YangMills.IsLinkBasis.exists_thermal_network`); with fermions this is on paper only, see `docs/conjectures/thermal_states.md`.
 The same bounds hold for the algebra of the gauge-invariant operators of a region (`Examples/GaugeAlgebraAreaLaw.lean`,
 `Net/{Ampliation,DensityOperator,IrreducibleSubspaces,AlgebraEntropy,AlgebraEntropyLower}.lean`, to be moved to QICLean), and for
 the gauge field of a compact matrix group this entropy is the sum over the sectors of the electric centre
@@ -3798,6 +3811,11 @@ projections of `L`, `R`, `U`, `U†` to a finite set of representations. With al
 `LGT.BosonPauli.card_pauli_momentum`), as conjectured in arXiv:2505.02553v3. The files mention no gauge theory and
 are to be moved to QICLean.
 
+**Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
+arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
+(`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
+`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
 
@@ -3846,6 +3864,12 @@ cut, and this eigenvalue for `a < 2`.
 Dimers and loops on a torus (`Models/QuantumDimer/DimerLoop.lean`, record in
 [`conjectures/dimer_loop_moves.md`](conjectures/dimer_loop_moves.md)): the plaquette moves connect every flux sector that is not
 extreme, a statement given without proof in arXiv:2305.07012, and a frozen extreme sector. `Net/HeightMoves.lean` is to be moved to QICLean.
+
+Variational circuits for the `ℤ₂` gauge theory on a ring (`Models/Z2Ring/`, record in
+[`conjectures/z2_ansatz_lie_algebra.md`](conjectures/z2_ansatz_lie_algebra.md)): the Lie algebra generated by the hopping and mass terms on the
+subspace of the initial state is `su(2)^{⊕⌈N/4⌉}` for every even `N ≥ 4`, a statement read off numerical data in arXiv:2606.05719.
+`Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean` and
+`Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence

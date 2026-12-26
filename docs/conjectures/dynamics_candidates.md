@@ -354,7 +354,28 @@ For every range `r ≥ 1`, with `n_c = 1 / (r + 1)`, in the limit `L → ∞` at
 
 So `β = 1`, with the amplitude `2 / n_c`.
 
-Status: a proof on paper and numerics, nothing in Lean.
+**Proved in Lean** (`LGTLean/Models/EastModel/`), for every range `r ≥ 1` and the average of the source over all
+configurations with a fixed number of particles:
+
+| Statement | Theorem |
+|---|---|
+| The hops conserve the records of the walk | `Connected.isRecord_iff` |
+| The sites determined by the records are frozen | `IsHoleSite.frozen`, `IsFirstSite.frozen` |
+| No others, except near the right end of the chain | `Frozen.isHoleSite_or`, `Frozen.isFirstSite_or` |
+| Number of frozen sites up to an error at the right end, for each configuration | `le_numFrozen_add`, `numFrozen_le` |
+| Limit `max 0 (1 - (n / n_c)²)` for `N_L / L → n < 1` | `tendsto_frozenFraction` |
+| `n_c = 1 / (r + 1)` and `β = 1` with the amplitude `2 / n_c`, as consequences | `frozenLimit_eq_zero_iff`, `tendsto_frozenLimit_div` |
+
+The error of the average number of frozen sites is at most of the order `√L`, relative to the average
+number of records (`abs_avg_numFrozen_sub_le`). The model is one of particles with a kinetic
+constraint and not a gauge theory. The distribution `P(l)` and the exponent `ν` are not in Lean, and
+neither is the version with independent sites.
+
+An independent enumeration by another session, for `r = 1` and `n = 0.4`, gives `0.760, 0.603, 0.540,
+0.505` for `L = 5, 10, 15, 20`, with an extrapolation near `0.35`: the corrections for short chains are
+large.
+
+The sketch that led to the proof:
 
 - Let a walk go up by `r` at a particle and down by `1` at a hole. An allowed hop from or to the site
   `l` does not change the set of records, the sites where the walk is lower than ever before: the
@@ -396,3 +417,168 @@ What is known:
   their joint eigenvalues distinguish all patterns.
 - arXiv:2604.15820, line 176: all fragments of the spin-1 dipole-conserving chain are not yet
   characterized. This is a question and not a claim.
+
+## arXiv:2311.06773 (version 1) and arXiv:2202.03451 (version 3): sublattice scars of the U(1) quantum link model
+
+**Status: not pursued here.** Claims 1 to 3 are already proved in Lean on the branch `claude/lgt-scar-triangle`
+(`two_pow_le_finrank_anomalousZeroModes`, `sublatticeTriangleEquiv`, `chargeConj_eq_of_mem_sublatticeScars`), the
+triangle relation for all scars with `O_kin = ±2`. The section is kept for the SU(2) structure, which is on paper
+only and may bear on the dimensions of the three spaces of scars, which are open there.
+
+The model is the spin-1/2 U(1) quantum link model on a periodic `L_x × L_y` lattice, both even, with
+`H = O_kin + λ O_pot`. Here `O_pot` counts the flippable plaquettes and `O_kin` flips them. A sublattice
+scar is an eigenvector of `O_kin` for which all plaquettes of one sublattice are flippable (active) and
+none of the other (inactive). Line numbers refer to `main.tex` of arXiv:2311.06773 unless stated otherwise.
+
+**The claims:**
+
+1. arXiv:2202.03451, `QScarsv5.tex`, lines 1534–1537: "We conjecture that the `U(1)` quantum link model also
+   hosts an exponential number of anomalous zero modes when `L_x ≫ 1` and `L_y = 4`".
+2. Lines 746–747: "We conjecture that such a 'triangle relation' exists for all `(L_x, L_y)` lattices with
+   `L_y ≥ 4`". The relation is `O (ψ_{+2} - C_α ψ_{+2}) ∝ ψ_{s,0}` (equation `trianglerelation`), where
+   `ψ_{+2}` is a scar with `O_kin = 2`, `ψ_{s,0}` a scar with `O_kin = 0` whose configurations have unequal
+   numbers of clockwise and anticlockwise active plaquettes, `C_α` a chirality operator, and `O` a sign that
+   depends on which of the two numbers is larger.
+3. Lines 606–608: the scars that are not products of singlets also have the charge conjugation
+   `(-1)^{L_x L_y / 4}`, "though we do not have an analytic proof in this case".
+4. Lines 714–716: "it is striking that the degeneracy of sublattice scars with `O_kin = +2 (-2)` equals"
+   that of the scars `ψ_{s,0}`.
+
+### Proposal: the scars form representations of SU(2)
+
+Every link belongs to exactly one active plaquette. So the configurations with all active plaquettes
+flippable are the choices of an orientation for each of them, that is `n = L_x L_y / 2` spins 1/2, and
+Gauss's law holds for all of them. On these, `O_kin` acts through the active plaquettes as `-2 S^x`,
+with `S` the total spin. An inactive plaquette is flippable exactly if its four neighbours have the same
+orientation.
+
+Let `L_x, L_y ≥ 4`, so that these four are distinct, and let `W` be the space of states in which the four
+spins around each inactive plaquette have no component
+of total spin 2. It is invariant under SU(2), as for the ground states of a Klein model.
+
+**The scars with `O_kin = 2m` are the vectors of `W` with `S^x = -m`.** One direction is immediate, since a
+state without spin 2 on four spins has no component with all four equal. For the other, an
+eigenvector of `S^x` is multiplied by a phase under rotations about the `x` axis. So it has no component
+with the four spins all up along any axis orthogonal to `x`, and these vectors span the space of spin 2.
+
+Consequences, on paper:
+
+- **Claim 3**, for all scars and all lattices. Charge conjugation is the product of the `σ^x`, up to
+  the convention of the source for its sign, and has the value `(-1)^{n/2 + m}` on a scar with `O_kin = 2m`.
+  For `m = 0` this is `(-1)^{L_x L_y / 4}`; for `m = ±1` it is `-1` for `L_y = 4` and `+1` for `6 × 6`, as in lines
+  749–751.
+- **Claim 2**, on every lattice on which `W` has no spin `≥ 2`, that is without scars with `O_kin = ±4`. Then
+  `S^z` maps the scars with `O_kin = 2` injectively into those with `O_kin = 0`. If their configurations have
+  only `S^z ∈ {0, ±1}`, as in the source, this map is the left side of the relation, up to a factor.
+  A vector of spin 1 has only these values, so the condition follows from the first one.
+- **Claim 4**, under the same condition: both numbers count the triplets in `W`.
+- **Claim 1**, for every even `L_y ≥ 4`. Divide the lattice into `L_x / 2` vertical strips of width 2. The
+  active plaquettes of a strip form a cycle of length `L_y` with two coverings by singlets of neighbours,
+  which are linearly independent. Every inactive plaquette has three consecutive members of a cycle
+  among its neighbours, so it contains a singlet and has no spin 2. The products over the strips are
+  `2^{L_x/2}` linearly independent scars with `O_kin = 0` and `O_pot = L_x L_y / 2`.
+
+**What is new and what is not.** The products of singlets are those of arXiv:2311.06773 (lines 495–524), which
+counts the coverings by strips, finds the rank for small lattices by calculation and calls the result
+a lower bound. Only the proof of linear independence would be new for claim 1. The invariance
+under SU(2), and with it claims 2 to 4, was not found in arXiv:2202.03451, 2311.06773, 2603.03062 or 2403.08892
+by keyword, nor by two web searches. The searches do not exclude it.
+
+**Open:**
+
+- that `W` has no spin `≥ 2` on any lattice with `L_x, L_y ≥ 4`; without this, claim 2 is proved only under a
+  condition;
+- that `W` contains a triplet for all `L_x, L_y ≥ 4`; if it has none, claim 2 is empty;
+- that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522).
+
+**Numerics.** The dimensions of the spaces of scars with `O_kin = 0, 2, 4` are:
+
+| Lattice | `O_kin = 0` | `O_kin = 2` | `O_kin = 4` | Source, `O_kin = 0` |
+|---|---|---|---|---|
+| `4 × 2`, `6 × 2`, `8 × 2` | 2 | 0 | 0 | 2 |
+| `4 × 4` | 13 | 3 | 0 | 10 + 0 + 3 |
+| `6 × 4` | 23 | 1 | 0 | 19 + 3 + 1 |
+| `8 × 4` | 53 | 1 | 0 | 35 + 17 + 1 |
+
+The first two rows, the value of charge conjugation and the relation between the scars for `4 × 4` are
+checked by `scripts/sublattice_scars.py`. The rows `6 × 4` and `8 × 4` come from a separate program that is
+not in the repository. A run for `6 × 6` did not finish, so there the absence of spin 2 is unchecked.
+
+## arXiv:2508.03802 (version 1): fragmentation of the cubic dimer model
+
+**Status: candidate, on paper and by exact counting. Nothing in this section is in Lean.** Line numbers
+refer to `arXiv.tex`.
+
+The model is the spin-1/2 U(1) quantum link model on the cubic lattice with staggered static charges. In
+the sector of maximal winding along `z` the fluxes between the layers are frozen, and the states are
+stacks of dimer coverings of `L_z` tori of size `L × L`, with `L` even. The winding numbers of each layer are
+conserved, and only their sums are winding numbers of the lattice (lines 466–498).
+
+**The claims**, with `N_largest` the largest fragment and `N_total` the dimension of the sector with
+winding numbers `(0, 0, W_z^max)`, `L_z = L`, and `n_0`, `n_1` the numbers of coverings of a layer with
+winding `(0, 0)` and `(1, 0)`:
+
+1. lines 633–638: "in the thermodynamic limit, 2D lattice planes in the following five winding number
+   sectors `(0,0)`, `(0,±1)` and `(±1,0)` have the same number of Fock states", and "`n_1 ≈ n_0`"; the same in
+   the appendix from line 1358 on;
+2. lines 641–646: hence `N_largest / N_total < e^{-L ln(5)/2}` as `L → ∞`;
+3. lines 660–666: the leading correction to the entropy density "will also go as `O(α / L²)`, where `α` has a
+   weaker dependence on `L` than a logarithm". The fragmentation is weak.
+
+### Proposal: claims 1 and 2 are false, and `α` is a constant
+
+- `n_1 / n_0 → e^{-π/2} = 0.2079`, and not `1`.
+- With `θ = Σ_{w ∈ ℤ} e^{-π w² / 2}`, `N_largest / N_total = (θ² + o(1))^{-L}` and `θ² = 2.0150 < √5 = 2.2361`. So for
+  large `L` the ratio is larger than the claimed upper bound, by a factor that grows exponentially.
+- `α` tends to the constant `ln θ² = 0.7006`. The conclusion of weak fragmentation remains.
+
+**On paper**, from two known theorems:
+
+- arXiv:1310.2603, Theorem `t:gaussian.intro` (line 899): the winding of a random dimer covering of a large torus
+  is asymptotically a discrete Gaussian with the weight `exp(-(π/2) (e - μ)ᵗ Σ⁻¹ (e - μ))`. By its formula `Σ` has
+  the determinant 1. On an `L × L` torus the symmetry under quarter turns and reflections makes `Σ` the
+  identity, and the symmetry `e → -e` gives `μ = 0`. So `n_w / n_0 → e^{-π |w|² / 2}` and `Σ_w n_w / n_0 → θ²`.
+- Then `N_total ≤ (Σ_w n_w)^L = n_0^L (θ² + o(1))^L`, which already contradicts claim 2. The opposite bound is
+  the local limit theorem for a sum of `L` independent windings with total zero, up to a power of `L`.
+- arXiv:1601.06354, Corollary `fluxconec` (`flipconnectorus.tex`, line 620): the coverings of a torus with a given
+  flux in the interior of the allowed region are connected by flips, and by line 7 of the same file those with
+  a flux on the boundary allow no flip. So the stack of layers with winding `(0, 0)` is one fragment,
+  and the largest one for large `L`. The source checks connectivity in examples only.
+
+**Exact counts** (`scripts/cubic_dimer_layers.py`, transfer matrix in integers):
+
+| `L` | coverings of a layer | `n_0` | `n_1 / n_0` | `Σ n_w / n_0` | `N_largest / N_total` | `5^{-L/2}` |
+|---|---|---|---|---|---|---|
+| 2 | 8 | 4 | 0.2500 | 2.0000 | 0.800 | 0.200 |
+| 4 | 272 | 132 | 0.2424 | 2.0606 | 0.377 | 0.0400 |
+| 6 | 90176 | 44176 | 0.2262 | 2.0413 | 0.148 | 0.0080 |
+| 8 | 311853312 | 153722916 | 0.2179 | 2.0287 | 0.0511 | 0.0016 |
+
+The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
+
+**What Lean could reach.**
+
+- Without further hypotheses: the layers and their conserved windings; `N_total` as a sum over the
+  windings of the layers; `N_total ≤ (Σ_w n_w)^L`; the failure of claim 2 at any fixed `L` that can be counted.
+- The asymptotic statement needs the limit `Σ_w n_w / n_0 → θ²`, or at least a bound below `√5` for infinitely many
+  `L`. That is Kasteleyn's formula on the torus with its asymptotics, which is a large project. Until then
+  the refutation in Lean would have this limit as an explicit hypothesis.
+
+What is known: two web searches found no correction of these claims. The published version is Phys. Rev. D,
+DOI 10.1103/4kzq-t1zs; it was not opened, and it could differ from version 1.
+
+### Reserve: strong fragmentation from strict confinement (arXiv:1912.04300, version 3)
+
+Line numbers refer to `manuscript_v3.tex`. The spin chain with the moves `0100 ↔ 0010`, `1011 ↔ 1101` is the
+limit of strong confinement of a `ℤ₂` gauge theory with fermionic matter in one dimension. Lines 118–119, from
+the numerical values in a figure: "the ratio of the dimension of the largest emergent subsector within the
+largest `(n_DW, S^z)` sector to that of the whole sector decreases exponentially with `L`".
+
+- On paper, for all `L` and without hypotheses: on the bonds the moves are `110 ↔ 011`, so a fragment is
+  given by the string left after deleting pairs `11`. A fragment with `j` pairs and `z` zeros has at most
+  `C(z + j, j)` states, and `z + 2 j ≤ L - 1`. So every fragment has at most a Fibonacci number of states, of order
+  `1.618^L`, while the largest sector has at least `2^{L-2} / L²`. The ratio is `O(L² 0.809^L)`.
+- Exact enumeration for `L ≤ 18`: the largest fragment has `max_j C(L - 1 - j, j)` states, and the largest sector
+  for `L = 18` has 4410 states, as in the source; the ratio falls from `0.33` at `L = 8` to `0.050` at `L = 18`.
+- This can be proved completely in Lean. It is less new: the reduction to strings is standard for
+  diffusing dimers, and the source has the root configurations.

@@ -53,8 +53,8 @@ theorem connected_right {l p : ℕ} (hlL : l < L) (hS : l ∈ T) (hS' : l + 1 �
 theorem connected_left {l p : ℕ} (hlL : l < L) (hS : l ∉ T) (hS' : l + 1 ∈ T) (hp : p ∈ T)
     (hp0 : 1 ≤ p) (hpl : p < l) (hlp : l ≤ p + r) :
     Connected r L T (insert l (T.erase (l + 1))) := by
-  refine .symm _ _
-    (.rel _ _ ⟨l, by omega, hlL, mem_insert_self _ _, ?_, ⟨p, ?_, hp0, hpl, hlp⟩, ?_⟩)
+  refine .symm _ _ (.rel _ _ ⟨l, by omega, hlL, mem_insert_self _ _, ?_,
+    ⟨p, ?_, hp0, hpl, hlp⟩, ?_⟩)
   · simp
   · rw [mem_insert, mem_erase]
     exact .inr ⟨by omega, hp⟩

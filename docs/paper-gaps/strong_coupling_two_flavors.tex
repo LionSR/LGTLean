@@ -64,9 +64,9 @@ The same model with the six labels $u,d,u',d',s,s'$ is used for three flavors
 (\texttt{LGTLean/StrongCoupling/ThreeFlavors.lean}). There the weight is summed
 over the hadron states of a site with given numbers of quarks with the labels
 $s,s'$, which the exchange of light pions conserves, and not over these numbers.
-So the negative weight without baryons is one of a fixed content of strange
-quarks at every site. The sum over the contents was evaluated numerically only,
-see \texttt{docs/conjectures/strong\_coupling\_two\_flavors.md}.
+So the negative weight without baryons in that file is one of a fixed content of
+strange quarks at every site. A weight that is negative after the sum over all
+hadron states is in \texttt{LGTLean/StrongCoupling/ThreeFlavorsPlaquette.lean}.
 
 \section{Verification}
 
@@ -80,5 +80,11 @@ $\sqrt6/3$, and for $B=\pm1$ the printed values $2/\sqrt5$ and $-\sqrt3/6$ do
 not occur between normalized states of the model. The source does not state the
 normalization of its states. The theorems therefore concern the model derived
 above, not the matrices of the source.
+
+\paragraph{Three flavors.}
+The files \texttt{ForcedTrace}, \texttt{ThreeFlavors} and \texttt{ThreeFlavorsPlaquette} use the
+same model with six flavor labels and 18 modes. The derivation does not depend on the
+number of flavors, but the numerical evaluation of the site integrals was not repeated
+for three flavors.
 
 \end{document}

@@ -62,10 +62,6 @@ theorem fibreCard_pos : 0 < fibreCard Φ :=
 
 variable {Φ}
 
-theorem card_fibre (hΦ : Function.Surjective Φ) (u : Y) :
-    (Finset.univ.filter fun g ↦ Φ g = u).card = fibreCard Φ :=
-  MonoidHom.card_fiber_eq_of_mem_range Φ (hΦ u) (hΦ 1)
-
 theorem pullback_entry (g : M) (u : Y) :
     pullback Φ g u = if Φ g = u then (((Real.sqrt (fibreCard Φ))⁻¹ : ℝ) : ℂ) else 0 :=
   rfl
@@ -77,18 +73,27 @@ theorem conjTranspose_pullback_apply (u : Y) (g : M) :
   · exact Complex.conj_ofReal _
   · exact star_zero _
 
-theorem conjTranspose_pullback_mul (hΦ : Function.Surjective Φ) :
-    (pullback Φ)ᴴ * pullback Φ = 1 := by
+theorem card_fibre_of_mem {u : Y} (hu : u ∈ Set.range Φ) :
+    (Finset.univ.filter fun g ↦ Φ g = u).card = fibreCard Φ :=
+  MonoidHom.card_fiber_eq_of_mem_range Φ hu ⟨1, map_one Φ⟩
+
+/-- The isometry is a partial isometry in general: its initial space are the functions on the
+range. -/
+theorem conjTranspose_pullback_mul_eq [DecidablePred (· ∈ Set.range Φ)] :
+    (pullback Φ)ᴴ * pullback Φ = diagonal fun u ↦ if u ∈ Set.range Φ then 1 else 0 := by
   ext u w
   simp only [Matrix.mul_apply, conjTranspose_pullback_apply, pullback_entry, ite_mul, zero_mul]
   rw [← Finset.sum_filter]
   by_cases h : u = w
   · subst h
     rw [Finset.sum_congr rfl fun g hg ↦ congrArg _ (ite_eq_left (Finset.mem_filter.1 hg).2),
-      Finset.sum_const, card_fibre hΦ, one_apply_eq, nsmul_eq_mul, ← Complex.ofReal_mul, ← mul_inv,
-      Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_inv, Complex.ofReal_natCast]
-    exact mul_inv_cancel₀ (by exact_mod_cast (fibreCard_pos Φ).ne')
-  · rw [one_apply_ne h]
+      Finset.sum_const, diagonal_apply_eq]
+    split_ifs with hu
+    · rw [card_fibre_of_mem hu, nsmul_eq_mul, ← Complex.ofReal_mul, ← mul_inv,
+        Real.mul_self_sqrt (Nat.cast_nonneg _), Complex.ofReal_inv, Complex.ofReal_natCast]
+      exact mul_inv_cancel₀ (by exact_mod_cast (fibreCard_pos Φ).ne')
+    · rw [Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun g _ hg ↦ hu ⟨g, hg⟩), zero_smul]
+  · rw [diagonal_apply_ne _ h]
     refine Finset.sum_eq_zero fun g hg ↦ ?_
     rw [ite_eq_right fun h1 ↦ h ((Finset.mem_filter.1 hg).2.symm.trans h1), mul_zero]
 
@@ -131,21 +136,49 @@ theorem inner_pullback_mul (A : Matrix M M ℂ) (f : EuclideanSpace ℂ Y) :
   rw [mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
 
 omit [DecidableEq M] in
-theorem norm_pullback_apply (hΦ : Function.Surjective Φ) (f : EuclideanSpace ℂ Y) :
-    ‖toEuclideanLin (pullback Φ) f‖ = ‖f‖ := by
+/-- The map preserves the norm of the functions that vanish outside the range. -/
+theorem norm_pullback_apply_of_support {f : EuclideanSpace ℂ Y}
+    (hf : ∀ u ∉ Set.range Φ, f u = 0) : ‖toEuclideanLin (pullback Φ) f‖ = ‖f‖ := by
   classical
   have h := inner_pullback_mul (Φ := Φ) 1 f
-  rw [Matrix.mul_one, conjTranspose_pullback_mul hΦ, toLpLin_one, toLpLin_one, LinearMap.id_apply,
-    LinearMap.id_apply] at h
+  have h1 : toEuclideanLin ((pullback Φ)ᴴ * pullback Φ) f = f := by
+    ext u
+    rw [conjTranspose_pullback_mul_eq]
+    refine (mulVec_diagonal _ _ _).trans ?_
+    split_ifs with hu
+    · exact one_mul _
+    · rw [zero_mul]; exact (hf u hu).symm
+  rw [Matrix.mul_one, h1, toLpLin_one, LinearMap.id_apply] at h
   rw [@norm_eq_sqrt_re_inner ℂ, h, ← @norm_eq_sqrt_re_inner ℂ]
 
-theorem norm_compress_le (hΦ : Function.Surjective Φ) (A : Matrix M M ℂ) :
-    ‖(pullback Φ)ᴴ * A * pullback Φ‖ ≤ ‖A‖ := by
+omit [DecidableEq M] in
+theorem norm_pullback_apply (hΦ : Function.Surjective Φ) (f : EuclideanSpace ℂ Y) :
+    ‖toEuclideanLin (pullback Φ) f‖ = ‖f‖ :=
+  norm_pullback_apply_of_support fun u hu ↦ (hu (hΦ u)).elim
+
+omit [DecidableEq M] in
+theorem norm_pullback_apply_le (f : EuclideanSpace ℂ Y) :
+    ‖toEuclideanLin (pullback Φ) f‖ ≤ ‖f‖ := by
+  classical
+  set f' : EuclideanSpace ℂ Y := WithLp.toLp 2 fun u ↦ if u ∈ Set.range Φ then f u else 0
+  have h1 : toEuclideanLin (pullback Φ) f = toEuclideanLin (pullback Φ) f' := by
+    ext g
+    rw [pullback_apply, pullback_apply]
+    exact congrArg _ (ite_eq_left ⟨g, rfl⟩).symm
+  rw [h1, norm_pullback_apply_of_support fun u hu ↦ ite_eq_right hu, EuclideanSpace.norm_eq,
+    EuclideanSpace.norm_eq]
+  refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun u _ ↦ ?_)
+  change ‖if u ∈ Set.range Φ then f u else 0‖ ^ 2 ≤ _
+  split_ifs
+  · exact le_rfl
+  · rw [norm_zero, zero_pow two_ne_zero]; positivity
+
+theorem norm_compress_le (A : Matrix M M ℂ) : ‖(pullback Φ)ᴴ * A * pullback Φ‖ ≤ ‖A‖ := by
   have h1 : ‖pullback Φ‖ ≤ 1 := by
     rw [l2_opNorm_def]
     refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ ?_
     rw [one_mul]
-    exact (norm_pullback_apply hΦ f).le
+    exact norm_pullback_apply_le f
   have h2 : ‖(pullback Φ)ᴴ‖ ≤ 1 := (l2_opNorm_conjTranspose _).trans_le h1
   calc _ ≤ ‖(pullback Φ)ᴴ‖ * ‖A‖ * ‖pullback Φ‖ :=
         (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (l2_opNorm_mul _ _) (norm_nonneg _))
@@ -314,6 +347,32 @@ theorem norm_dualTerm_le (c : G → ℂ) (e : E) : ‖dualTerm plaq c e‖ ≤ �
   (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ (norm_smul_le _ _).trans
     (mul_le_of_le_one_right (norm_nonneg _) (norm_translation_le _)))
 
+/-- **The kinetic energy of a link in the dual model with a phase**, `Σ_h c(h) η(h_e) T(Φ(h_e))`,
+for a character `η` of the configurations. -/
+def phasedTerm (η : (E → G) →* ℂ) (c : G → ℂ) (e : E) :
+    Matrix (Config fun _ : P ↦ G) (Config fun _ : P ↦ G) ℂ :=
+  dualTerm plaq (fun h ↦ c h * η (Pi.mulSingle e h)) e
+
+omit [DecidableEq P] in
+theorem phasedTerm_one (c : G → ℂ) (e : E) : phasedTerm plaq 1 c e = dualTerm plaq c e := by
+  simp [phasedTerm]
+
+omit [DecidableEq E] in
+/-- A character of absolute value one at the inverse. -/
+theorem map_inv_eq_star {M : Type*} [Group M] {η : M →* ℂ} (hη : ∀ g, ‖η g‖ = 1) (g : M) :
+    η g⁻¹ = star (η g) := by
+  have h1 : η g ≠ 0 := norm_ne_zero_iff.1 (by rw [hη]; exact one_ne_zero)
+  refine mul_left_cancel₀ h1 ?_
+  rw [← map_mul, mul_inv_cancel, map_one, Complex.star_def, Complex.mul_conj,
+    Complex.normSq_eq_norm_sq, hη]
+  simp
+
+omit [DecidableEq P] in
+theorem isHermitian_phasedTerm {η : (E → G) →* ℂ} (hη : ∀ g, ‖η g‖ = 1) {c : G → ℂ}
+    (hc : ∀ g, c g⁻¹ = star (c g)) (e : E) : (phasedTerm plaq η c e).IsHermitian :=
+  isHermitian_dualTerm plaq (fun g ↦ by
+    rw [hc, Pi.mulSingle_inv, map_inv_eq_star hη, star_mul']) e
+
 variable {θ : (P → G) →* ℂ}
 
 /-- The multiplication by a character of the fluxes. -/
@@ -343,13 +402,64 @@ theorem twist_translation (hθ : ∀ u, ‖θ u‖ = 1) (s : P → G) :
     exact (congrArg _ (twist_mul_conj hθ w)).trans (mul_one _)
   · simp
 
+/-- The twist of the dual terms is a phase. -/
 theorem twist_dualTerm (hθ : ∀ u, ‖θ u‖ = 1) (c : G → ℂ) (e : E) :
-    twist θ * dualTerm plaq c e * (twist θ)ᴴ =
-      ∑ h, (c h * θ (flux plaq (Pi.mulSingle e h))) •
-        translation (flux plaq (Pi.mulSingle e h)) := by
-  rw [dualTerm, Finset.mul_sum, Finset.sum_mul]
+    twist θ * dualTerm plaq c e * (twist θ)ᴴ = phasedTerm plaq (θ.comp (flux plaq)) c e := by
+  rw [phasedTerm, dualTerm, dualTerm, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun h _ ↦ ?_
   rw [Matrix.mul_smul, Matrix.smul_mul, twist_translation hθ, smul_smul]
+  rfl
+
+/-- The complex conjugate of a character. -/
+def conjChar {M : Type*} [Monoid M] (η : M →* ℂ) : M →* ℂ :=
+  (starRingEnd ℂ : ℂ →* ℂ).comp η
+
+/-- The function `g ↦ η(g) |ker Φ|^{-1/2} f(Φ(g))` of the configurations, for a character `η`. -/
+def phasedPullback [Fintype E] (η : (E → G) →* ℂ) :
+    EuclideanSpace ℂ (Config fun _ : P ↦ G) →ₗ[ℂ] EuclideanSpace ℂ (Config fun _ : E ↦ G) :=
+  toEuclideanLin (diagonal η) ∘ₗ toEuclideanLin (pullback (flux plaq))
+
+theorem phasedPullback_apply [Fintype E] (η : (E → G) →* ℂ)
+    (f : EuclideanSpace ℂ (Config fun _ : P ↦ G)) (g : E → G) :
+    phasedPullback plaq η f g = η g * toEuclideanLin (pullback (flux plaq)) f g := by
+  rw [phasedPullback, LinearMap.comp_apply]
+  exact mulVec_diagonal _ _ _
+
+/-- **The dual Hamiltonian with phases**: on the functions `η(g) f(Φ(g))` the Hamiltonian of the
+gauge theory is the dual one with the phases of the complex conjugate of `η`. -/
+theorem hilbertHamiltonian_phasedPullback [Fintype E] {η : (E → G) →* ℂ} (hη : ∀ g, ‖η g‖ = 1)
+    (c : G → ℂ) (v : P → G → ℝ) (f : EuclideanSpace ℂ (Config fun _ : P ↦ G)) :
+    GroupElement.hilbertHamiltonian c (fun g : E → G ↦ ∑ p, (v p ((plaq p).2.holonomy g) : ℂ))
+        (phasedPullback plaq η f) =
+      phasedPullback plaq η (toEuclideanLin
+        (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a) (phasedTerm plaq (conjChar η) c))
+          f - (∑ p, (v p 1 : ℂ)) • f) := by
+  ext g
+  rw [GroupElement.hilbertHamiltonian_apply, phasedPullback_apply, phasedPullback_apply,
+    pullback_apply, pullback_apply, PiLp.sub_apply, PiLp.smul_apply]
+  have h1 (e : E) : siteHop c e (WithLp.ofLp (phasedPullback plaq η f)) g =
+      η g * ((((Real.sqrt (fibreCard (flux (G := G) plaq)))⁻¹ : ℝ) : ℂ) *
+        toEuclideanLin (phasedTerm plaq (conjChar η) c e) f (flux plaq g)) := by
+    rw [phasedTerm, dualTerm, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
+      Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun h _ ↦ ?_
+    rw [map_smul, LinearMap.smul_apply, PiLp.smul_apply, translation_apply, smul_eq_mul]
+    refine (congrArg _ (phasedPullback_apply plaq _ _ _)).trans ?_
+    rw [pullback_apply, map_mul η, map_mul (flux (G := G) plaq),
+      Pi.mulSingle_inv, map_inv_eq_star hη, map_inv (flux (G := G) plaq)]
+    change _ = η g * (_ * (c h * star (η (Pi.mulSingle e h)) * _))
+    ring
+  have h2 : toEuclideanLin (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
+      (phasedTerm plaq (conjChar η) c)) f (flux plaq g) =
+        (∑ p, ((v p 1 : ℂ) - v p ((plaq p).2.holonomy g))) * f (flux plaq g) +
+          ∑ e, toEuclideanLin (phasedTerm plaq (conjChar η) c e) f (flux plaq g) := by
+    rw [ProductVacuum.twistHamiltonian, map_add, LinearMap.add_apply, PiLp.add_apply, map_sum,
+      LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
+    congr 1
+    refine (mulVec_diagonal _ _ _).trans ?_
+    simp [ProductVacuum.energy, flux_apply]
+  simp only [h1, h2, smul_eq_mul, ← Finset.mul_sum, Finset.sum_sub_distrib]
+  ring
 
 /-- **The dual Hamiltonian**: the isometry intertwines the Hamiltonian of the gauge theory with the
 sum of the energies of the fluxes and of the dual kinetic terms. -/
@@ -360,29 +470,14 @@ theorem hilbertHamiltonian_pullback [Fintype E] (c : G → ℂ) (v : P → G →
       toEuclideanLin (pullback (flux plaq)) (toEuclideanLin
         (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a) (dualTerm plaq c)) f -
           (∑ p, (v p 1 : ℂ)) • f) := by
-  ext g
-  rw [GroupElement.hilbertHamiltonian_apply, pullback_apply, pullback_apply, PiLp.sub_apply,
-    PiLp.smul_apply]
-  have h1 (e : E) : siteHop c e (WithLp.ofLp (toEuclideanLin (pullback (flux plaq)) f)) g =
-      (((Real.sqrt (fibreCard (flux (G := G) plaq)))⁻¹ : ℝ) : ℂ) *
-        toEuclideanLin (dualTerm plaq c e) f (flux plaq g) := by
-    rw [dualTerm, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun h _ ↦ ?_
-    rw [map_smul, LinearMap.smul_apply, PiLp.smul_apply, translation_apply, smul_eq_mul]
-    refine (congrArg _ (pullback_apply _ _)).trans ?_
-    rw [map_mul, Pi.mulSingle_inv, map_inv]
-    ring
-  have h2 : toEuclideanLin (ProductVacuum.twistHamiltonian (fun p a ↦ v p 1 - v p a)
-      (dualTerm plaq c)) f (flux plaq g) =
-        (∑ p, ((v p 1 : ℂ) - v p ((plaq p).2.holonomy g))) * f (flux plaq g) +
-          ∑ e, toEuclideanLin (dualTerm plaq c e) f (flux plaq g) := by
-    rw [ProductVacuum.twistHamiltonian, map_add, LinearMap.add_apply, PiLp.add_apply, map_sum,
-      LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply]
-    congr 1
-    refine (mulVec_diagonal _ _ _).trans ?_
-    simp [ProductVacuum.energy, flux_apply]
-  simp only [h1, h2, smul_eq_mul, ← Finset.mul_sum, Finset.sum_sub_distrib]
-  ring
+  have h := hilbertHamiltonian_phasedPullback plaq (η := 1) (by simp) c v f
+  have h1 (f) : phasedPullback plaq (1 : (E → G) →* ℂ) f =
+      toEuclideanLin (pullback (flux plaq)) f := by
+    ext g
+    rw [phasedPullback_apply, MonoidHom.one_apply, one_mul]
+  have h2 : conjChar (1 : (E → G) →* ℂ) = 1 := MonoidHom.ext fun _ ↦ map_one (starRingEnd ℂ)
+  have h3 : phasedTerm plaq 1 c = dualTerm plaq c := funext fun e ↦ phasedTerm_one plaq c e
+  rwa [h1, h1, h2, h3] at h
 
 end Dual
 
