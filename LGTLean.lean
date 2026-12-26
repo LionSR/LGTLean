@@ -340,6 +340,8 @@ import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredFermionPEPS
 import LGTLean.Examples.StaggeredFlavours
+import LGTLean.Examples.StaggeredOnsager.Charges
+import LGTLean.Examples.StaggeredOnsager.Taste
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
