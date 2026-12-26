@@ -26,8 +26,9 @@ and `⟨Tr U Tr U²⟩_c = -2 ξ V` with `V` the series `pairSer`.
 * `cubic_zero`, `pair_zero` : their planar terms.
 
 As in `LGTLean.Examples.OneLink.GenusForm` these are statements about the formal series.  The loop
-equations are taken from the source and enter through the definitions of the two series; they are
-not derived here from the integral.
+equations enter through the definitions of the two series.  They are proved for the integral in
+`LGTLean.Examples.OneLink.PlaquetteLoops`, and the expansions of the averages themselves in
+`LGTLean.Examples.OneLink.LoopAsymptotics`.
 -/
 
 open scoped LaurentPolynomial Polynomial
