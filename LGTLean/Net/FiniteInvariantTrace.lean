@@ -182,13 +182,16 @@ theorem meanMatrix_mulVec_of_fixed {x : M} (hx : ∀ g, A g x = x) :
 
 variable {J : Type*} [Fintype J] {φ : J → M} {ω : J → ℝ}
 
-/-- **The trace over the fixed vectors of a finite group** is the mean of the twisted traces. -/
-theorem IsFixedEigenbasis.sum_exp (h : IsFixedEigenbasis b A H φ ω)
-    (hA : ∀ g x y, basisInner b (A g x) (A g y) = basisInner b x y) (β : ℝ) :
-    ∑ j, (Real.exp (-(β * ω j)) : ℂ) = (Fintype.card K : ℂ)⁻¹ *
-      ∑ g, (NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) *
-        LinearMap.toMatrix b b (A g)).trace := by
-  classical
+/-- The Gibbs operator on the fixed vectors in the eigenbasis: with the matrix `Y` of the
+coefficients of the vectors `φ_j`, `e^{-β H} P = Y e^{-β ω} Y†` and `Y† Y = 1`. -/
+theorem IsFixedEigenbasis.exp_mul_meanMatrix (h : IsFixedEigenbasis b A H φ ω)
+    (hA : ∀ g x y, basisInner b (A g x) (A g y) = basisInner b x y) (β : ℝ) [DecidableEq J] :
+    NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) * meanMatrix b A =
+        (.of fun i j ↦ b.repr (φ j) i : Matrix I J ℂ) *
+          diagonal (fun j ↦ (Real.exp (-(β * ω j)) : ℂ)) *
+            (.of fun i j ↦ b.repr (φ j) i : Matrix I J ℂ)ᴴ ∧
+      (.of fun i j ↦ b.repr (φ j) i : Matrix I J ℂ)ᴴ *
+        (.of fun i j ↦ b.repr (φ j) i : Matrix I J ℂ) = 1 := by
   set Y : Matrix I J ℂ := .of fun i j ↦ b.repr (φ j) i with hY
   set P := meanMatrix b A with hP
   have hPh : Pᴴ = P := isHermitian_meanMatrix hA
@@ -260,11 +263,51 @@ theorem IsFixedEigenbasis.sum_exp (h : IsFixedEigenbasis b A H φ ω)
     rw [← Complex.ofReal_exp] at h2
     rw [Matrix.mul_diagonal, mul_comm]
     exact h2
-  have h1 : (Fintype.card K : ℂ)⁻¹ * ∑ g, (NormedSpace.exp (-((β : ℂ) • X)) *
-      LinearMap.toMatrix b b (A g)).trace = (NormedSpace.exp (-((β : ℂ) • X)) * P).trace := by
-    rw [hP, meanMatrix, mul_smul_comm, trace_smul, smul_eq_mul, Matrix.mul_sum, trace_sum]
-  rw [h1, ← hYP, ← Matrix.mul_assoc, hexp, trace_mul_comm, ← Matrix.mul_assoc, hYY,
-    Matrix.one_mul, trace_diagonal]
+  exact ⟨by rw [← hYP, ← Matrix.mul_assoc, hexp], hYY⟩
+
+/-- **The trace of an operator over the fixed vectors of a finite group.** -/
+theorem IsFixedEigenbasis.sum_exp_inner (h : IsFixedEigenbasis b A H φ ω)
+    (hA : ∀ g x y, basisInner b (A g x) (A g y) = basisInner b x y) (β : ℝ)
+    (O : Module.End ℂ M) :
+    ∑ j, (Real.exp (-(β * ω j)) : ℂ) * basisInner b (φ j) (O (φ j)) = (Fintype.card K : ℂ)⁻¹ *
+      ∑ g, (LinearMap.toMatrix b b O * NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) *
+        LinearMap.toMatrix b b (A g)).trace := by
+  classical
+  obtain ⟨h1, -⟩ := h.exp_mul_meanMatrix hA β
+  set Y : Matrix I J ℂ := .of fun i j ↦ b.repr (φ j) i with hY
+  have h2 : (Fintype.card K : ℂ)⁻¹ * ∑ g, (LinearMap.toMatrix b b O *
+      NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) *
+        LinearMap.toMatrix b b (A g)).trace = (LinearMap.toMatrix b b O *
+          (NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) * meanMatrix b A)).trace := by
+    rw [meanMatrix, mul_smul_comm, mul_smul_comm, trace_smul, smul_eq_mul, Matrix.mul_sum,
+      Matrix.mul_sum, trace_sum]
+    simp only [Matrix.mul_assoc]
+  rw [h2, h1, Matrix.mul_assoc, ← Matrix.mul_assoc (LinearMap.toMatrix b b O), trace_mul_comm,
+    Matrix.mul_assoc, trace]
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.diag_apply, diagonal_mul]
+  congr 1
+  rw [Matrix.mul_apply, basisInner_eq_sum b (Finset.subset_univ _)]
+  refine sum_congr rfl fun i _ ↦ ?_
+  have h3 := congrFun (LinearMap.toMatrix_mulVec_repr b b O (φ j)) i
+  rw [← h3]
+  rfl
+
+/-- **The trace over the fixed vectors of a finite group** is the mean of the twisted traces. -/
+theorem IsFixedEigenbasis.sum_exp (h : IsFixedEigenbasis b A H φ ω)
+    (hA : ∀ g x y, basisInner b (A g x) (A g y) = basisInner b x y) (β : ℝ) :
+    ∑ j, (Real.exp (-(β * ω j)) : ℂ) = (Fintype.card K : ℂ)⁻¹ *
+      ∑ g, (NormedSpace.exp (-((β : ℂ) • LinearMap.toMatrix b b H)) *
+        LinearMap.toMatrix b b (A g)).trace := by
+  classical
+  have h1 := h.sum_exp_inner hA β 1
+  simp only [LinearMap.toMatrix_one, Matrix.one_mul] at h1
+  rw [← h1]
+  refine sum_congr rfl fun j _ ↦ ?_
+  have h2 := h.orthonormal j j
+  rw [ite_eq_left rfl] at h2
+  change _ = _ * basisInner b (φ j) (φ j)
+  rw [h2, mul_one]
 
 /-- **An orthonormal basis of eigenvectors of the fixed vectors exists** if `H` is symmetric and
 commutes with the group. -/

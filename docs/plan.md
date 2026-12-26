@@ -3010,6 +3010,14 @@ Stage 16, started:
   without a condition on the determinant (`Examples/FiniteGroupMagnetic.lean`,
   `LGT.GroupElement.exists_magnetic_deconfinement_of_isIrreducible`): reflection positivity for the links `ℂ[G]` in
   `Net/{GroupFold,TorusFold}.lean`, the comparison with the electric kernel in `Net/TwistedComparison.lean`, to be moved to QICLean
+- [x] an area law of the spatial Wilson loops at every `T ≥ |β|/ε₀`, for every `a/T ≥ 0` and `β` of either sign, for a finite group
+  and a `D` with a nontrivial central character (`Examples/{ThermalWilsonLoops,ThermalWilsonLoopsTorus}.lean`,
+  `LGT.GroupElement.exists_norm_thermal_wilsonLoop_le` on every finite lattice, `hasSpatialAreaLaw` on the torus), and for the
+  same couplings as deconfinement of static charges at high temperature (`exists_deconfinement_and_areaLaw`). The expansion
+  is in `Net/SurfaceExpansion.lean` for independent variables in any finite measure spaces, the products of the Trotter formula
+  as sums over paths in `Net/PathTrace.lean`, both to be moved to QICLean, and the area of a rectangle modulo `m` in
+  `Gauge/Lattices/TorusRectangleArea.lean`
+- [ ] the same area law for `SU(N)`, with the measure of the paths of the electric energy in `Net/SurfaceExpansion.lean`
 - [ ] the low-temperature half for a finite group with the magnetic term
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
