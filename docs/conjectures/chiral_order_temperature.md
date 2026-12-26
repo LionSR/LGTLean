@@ -66,6 +66,24 @@ A sign on all links through a plane can be moved by a gauge transformation, and 
 
 `numerics/reflection_positivity_z2_ladder.py`: the `ℤ₂` gauge theory with one colour on a ring of four rungs, 4096 gauge-invariant states, over all functions of the occupations and the electric fields in the left half. With flux `π` for the fermions and `β_p < 0`: positive (`1.4 · 10⁻⁶`, with a mass `6.4 · 10⁻⁷`). With `β_p > 0`, or without the staggering signs: not positive (`-1.0 · 10⁻⁴`). Reversing both gives a unitarily equivalent model, as it must. With the Gauss law without background charge even the symmetry under `Θ` fails; this is the condition of 2.2.
 
+### 2.5 The statement for the torus
+
+This is the target of step 1 for the chessboard estimate. **It is not proved in Lean.** The lattice is the torus `(ℤ/L)^D` with `4 ∣ L` and the squares `μ < ν`, each once.
+
+> **Conditions.** `det D = 1`. Real amplitudes `t(x, μ) = θ (-1)^{x_1 + ⋯ + x_{μ-1}}`, times `-1` for the links with `x_μ = L - 1`, for every direction `μ`. **One real coupling `β ≤ 0` for all squares.** The mass is zero or staggered, `m (-1)^x n_x`.
+
+Let `ϑ` be the reflection `x_i ↦ 2c + 1 - x_i` for a direction `i` and any `c`, which cuts the links in the direction `i` that begin at `x_i = c` and at `x_i = c + L/2`. For a configuration `n` of the occupation numbers let `(ϑn)_x = N - n_{ϑx}`. Then for every complex function `f` of the occupation numbers with `c < x_i ≤ c + L/2`
+
+`E(f(n) f(ϑn)‾) ≥ 0`
+
+in the Gibbs state on the gauge-invariant states. For real `f`, `g` of that half it follows that `E(f(n) g(ϑn)) = E(g(n) f(ϑn))` and `E(f(n) g(ϑn))² ≤ E(f(n) f(ϑn)) E(g(n) g(ϑn))`. The order of the vertices in the Jordan–Wigner representation does not matter, since a change of it multiplies the wave functions by signs.
+
+*The condition on `β` is a restriction of the final theorem.* `β ≤ 0` in `+ β Σ_p (tr U_p + h.c.)` is the sign of the Wilson action. For `β > 0` the argument fails with flux `π`, and in the `ℤ₂` example of 2.4 the positivity is false.
+
+*The signs of `t` are also restricted.* Up to a gauge transformation by signs, the conditions are a product `-1` around every square and around every straight closed line. For even `N` the second one can be dropped by a transformation with the center.
+
+*Numerical check.* `numerics/reflection_positivity_torus.py`, one colour of free fermions on the `4 × 4` torus, two directions with two planes each: positive with these signs for all planes (`4.1 · 10⁻⁶`, with a staggered mass `1.6 · 10⁻⁶`). Not positive with periodic amplitudes (`-1.8 · 10⁻⁴`), nor without the flux `π` (`-7.0 · 10⁻⁵`). If one direction is antiperiodic and the other periodic, exactly the reflections of the first one are positive.
+
 ## 3. Chessboard and contours
 
 ### 3.1 Blocks
