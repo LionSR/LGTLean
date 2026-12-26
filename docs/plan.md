@@ -3082,10 +3082,12 @@ Stage 16, started:
   `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
   (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
   `Net/IsingCorrelations.lean`)
-- [x] `ℤ₂` with the magnetic term at zero temperature, `D = 2`: one number `l ∈ (0, ∞)` with linear confinement for
-  `a > l |β|` and none for `a < l |β|`, and a bounded energy of two static charges for `a ≤ |β|/64`:
-  `LGT.GroupElement.exists_zeroTemperature_threshold` (`Examples/IsingGauge{Duality,DualEnergies,Plane,Bounded,WeakElectric,ZeroTemperature}.lean`,
-  `Examples/{AnisotropicIsing,SeamBox}.lean`, `Net/{SeamCluster,SpinChains}.lean`); open: a bounded energy up to `l`
+- [x] `ℤ₂` with the magnetic term at zero temperature, `D = 2`: one sharp transition at `a = l |β|`, `l ∈ (0, ∞)`, with a
+  bounded energy of two static charges below it and linear confinement on large tori above it:
+  `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`Examples/IsingGauge{Duality,DualEnergies,Plane,Bounded,WeakElectric,ZeroTemperature,Linear}.lean`,
+  `Examples/{AnisotropicIsing,SeamBox,SpaceTimeExcess,SpaceTimeOrder}.lean`,
+  `Net/{SeamCluster,SpinChains,SignedIsing,SeamEnergy,LadderExcess,BoundaryCost}.lean`; note `docs/conjectures/z2_quantum_transition.md`);
+  open: a linear bound uniform in `L` for all `a > l |β|`; `D ≥ 3`
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4397,6 +4399,11 @@ A quench from the bare string, for a finite gauge group on any finite lattice (`
 second order in the hopping, the energy of the gauge field is conserved up to that order, and on a chain with one energy for
 every flux the string keeps almost all of its links (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`). Open: a single link, other
 groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/bare_string_quench.md).
+
+At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at a time that is exponential in the mass
+(`Reduction/{TwoLevelResonance,PairChain}.lean`, `Examples/{PairChainStates,StringResonance}.lean`,
+`LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Away from it the
+string stays for all times (`Reduction/PairChainStability.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

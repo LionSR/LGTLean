@@ -24,10 +24,11 @@ import LGTLean.Examples.IsingGaugeWeakElectric
 strong electric term is `LGT.GroupElement.hasMagneticStringTension`. The bounded energy is that of
 `LGTLean/Examples/IsingGaugeWeakElectric.lean`.
 
-**Scope.** For `|β|/64 < a < l |β|` only the absence of a linear bound that is uniform in `L` is
-proved, not that the energy is bounded; see `docs/conjectures/z2_quantum_transition.md`. Nothing is
-proved at `a = l |β|`. That the theory has a deconfined and a confined phase is well known; the
-threshold is expected to be that of the quantum Ising model on the square lattice.
+**Scope.** Here only the absence of a linear bound that is uniform in `L` is proved for
+`|β|/64 < a < l |β|`. That the energy is bounded up to a sharp critical value, with linear
+confinement on large tori above it, is `LGT.GroupElement.exists_sharp_zeroTemperature_transition`
+in `LGTLean/Examples/IsingGaugeLinear.lean`. Whether the two numbers agree is not known here: above
+the critical value the linear bound is not proved to be uniform in `L`.
 -/
 
 open Finset Filter
@@ -214,7 +215,7 @@ charges at `x ≠ y`
 * for `a < l |β|` there is no such bound;
 * for `a ≤ |β|/64` the energy is bounded: `E_{xy} - E₀ ≤ C` for all `L`, `x` and `y`.
 
-Between `|β|/64` and `l |β|` it is not proved here that the energy is bounded. -/
+See `LGT.GroupElement.exists_sharp_zeroTemperature_transition` for the sharp transition. -/
 theorem exists_zeroTemperature_threshold : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (l * |β| < a → HasLinearEnergy 2 a β) ∧ (a < l * |β| → ¬ HasLinearEnergy 2 a β) ∧
       (64 * a ≤ |β| → HasBoundedEnergy a β) := by
