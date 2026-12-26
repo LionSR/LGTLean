@@ -9,7 +9,7 @@ N_c-scaling of the pressure beyond baryon onset, p ∼ N_c. … Stability of thi
 hold to any order in the hopping expansion, and thus for all current quark masses." The same in arXiv:1912.01724, lines
 478–483 ("this suggests to hold to all orders in the hopping expansion, and then would be a genuine effect beyond
 saturation"), and in arXiv:2011.00504, line 403. The setting is lattice QCD with `N_f` flavors of Wilson quarks at strong
-coupling, `β = 0`, with `h₁ = (2κ e^{aμ})^{N_τ} > 1` and `N_c → ∞`. The table in line 883 gives for `N_f = 2`
+coupling, `β = 0`, with `h₁ = (2κ e^{aμ})^{N_τ} > 1` and `N_c → ∞`. The table there (arXiv:1908.03136, line 883) gives for `N_f = 2`
 `a⁴p ∼ (4 ln h₁ / N_τ) N_c`, `-12 κ² N_c`, `+198 κ⁴ N_c`.
 
 ## Findings

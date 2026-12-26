@@ -34,9 +34,9 @@ The operators are dependent, and the number of terms can be reduced:
 The relation (`sum_operator_moved`) exchanges the indices of a block with one more index. It holds
 because a tensor that is antisymmetric in `N + 1` indices with `N` values vanishes.
 
-**Scope restriction (the number for general `q, p`):** the smallest number of terms is computed for
-`q = p = 1` only. That the sum over `ρ` is the integral over the link is a theorem of the source and
-is not proved here. See `docs/conjectures/positivity_claims.md`.
+**What is not proved.** The smallest number of terms is computed for `q = p = 1` only.
+That the sum over `ρ` is the integral over the link is a theorem of the source and is not proved
+here. See `docs/conjectures/positivity_claims.md`.
 -/
 
 open Finset
