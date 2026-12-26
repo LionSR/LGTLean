@@ -331,6 +331,8 @@ import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
+import LGTLean.Examples.SelectedVacuum
+import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionPEPS
@@ -1830,6 +1832,7 @@ import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.CutProducts
 import LGTLean.Reduction.DegenerateGroundSpace
+import LGTLean.Reduction.DiagonalLowStates
 import LGTLean.Reduction.Digital.ControlledGaugeMatter
 import LGTLean.Reduction.Digital.CouplingRamp
 import LGTLean.Reduction.Digital.DigitalLocalObservable
