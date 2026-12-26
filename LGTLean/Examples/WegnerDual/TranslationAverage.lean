@@ -43,7 +43,7 @@ lemma proj_apply (G : AddSubgroup X) (ψ : EuclideanSpace ℂ X) (σ : X) :
     proj G ψ σ = (Fintype.card G : ℂ)⁻¹ * ∑ g : G, ψ (σ - g) := rfl
 
 open Classical in
-omit [AddCommGroup X] in
+omit [AddCommGroup X] [Fintype X] in
 lemma ind_apply (s : Set X) (ψ : EuclideanSpace ℂ X) (σ : X) :
     ind s ψ σ = if σ ∈ s then ψ σ else 0 := rfl
 
@@ -58,7 +58,8 @@ lemma proj_eq_self {G : AddSubgroup X} {ψ : EuclideanSpace ℂ X}
     (h : ∀ g ∈ G, ∀ σ, ψ (σ - g) = ψ σ) : proj G ψ = ψ := by
   classical
   ext σ
-  rw [proj_apply, sum_congr rfl fun g _ ↦ h g g.2 σ]
+  have h1 : ∑ g : G, ψ (σ - g) = ∑ _g : G, ψ σ := sum_congr rfl fun g _ ↦ h g.1 g.2 σ
+  rw [proj_apply, h1]
   simp
 
 lemma proj_mul_of_le {G H : AddSubgroup X} (h : G ≤ H) : proj H * proj G = proj H := by
@@ -87,10 +88,13 @@ lemma proj_comm (G H : AddSubgroup X) : Commute (proj G) (proj H) := by
 lemma proj_sup (G H : AddSubgroup X) : proj (G ⊔ H) = proj G * proj H := by
   have h1 : proj (G ⊔ H) * (proj G * proj H) = proj (G ⊔ H) := by
     rw [← mul_assoc, proj_mul_of_le le_sup_left, proj_mul_of_le le_sup_right]
-  rw [← h1]
-  refine LinearMap.ext fun ψ ↦ proj_eq_self fun g hg ↦ ?_
-  induction hg using AddSubgroup.closure_induction with
-  | _ => sorry
+  refine h1.symm.trans (LinearMap.ext fun ψ ↦ ?_)
+  refine proj_eq_self fun g hg σ ↦ ?_
+  obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.1 hg
+  rw [← sub_sub]
+  have e : (proj G * proj H) ψ = proj H (proj G ψ) := LinearMap.congr_fun (proj_comm G H).eq ψ
+  rw [e, proj_sub H _ hb, ← e]
+  exact proj_sub G _ ha σ
 
 lemma proj_isSymmetricProjection (G : AddSubgroup X) : (proj G).IsSymmetricProjection := by
   classical
@@ -100,7 +104,7 @@ lemma proj_isSymmetricProjection (G : AddSubgroup X) : (proj G).IsSymmetricProje
   rw [sum_comm, sum_comm (s := univ (α := X))]
   refine Fintype.sum_equiv (Equiv.neg G) _ _ fun g ↦ ?_
   refine Fintype.sum_equiv (Equiv.subRight (g : X)) _ _ fun σ ↦ ?_
-  simp [mul_left_comm, mul_comm]
+  simp [mul_left_comm, mul_assoc]
 
 omit [AddCommGroup X] in
 lemma ind_isSymmetricProjection (s : Set X) : (ind s).IsSymmetricProjection := by
@@ -111,7 +115,7 @@ lemma ind_isSymmetricProjection (s : Set X) : (ind s).IsSymmetricProjection := b
     refine sum_congr rfl fun σ _ ↦ ?_
     split_ifs <;> simp
 
-omit [AddCommGroup X] in
+omit [AddCommGroup X] [Fintype X] in
 lemma ind_comm (s t : Set X) : Commute (ind s) (ind t) := by
   classical
   refine LinearMap.ext fun ψ ↦ ?_
