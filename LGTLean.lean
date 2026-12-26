@@ -1308,6 +1308,7 @@ import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
@@ -2092,6 +2093,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DirectRotationFeshbach
+import LGTLean.Reduction.DominatedSemigroup
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EdgeDressing
 import LGTLean.Reduction.EdgeLift
@@ -2205,6 +2207,7 @@ import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
+import LGTLean.Reduction.GaussianShift
 import LGTLean.Reduction.GradedFamily
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
