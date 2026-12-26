@@ -539,3 +539,10 @@ right-handed fermions (lines 2600–2612); the spin field is neutral. The source
 * What it means for the source. The weight of `E` in a gauge field is complex, so its simulations at `g₀ = 0` do not extend
   as they are; reweighting is needed. The construction needs `⟨1⟩_M ≠ 0` for all admissible fields. It is real; whether it
   is always positive is open.
+* Search for a zero of `⟨1⟩_M` (numerical, no proof). The quantity `R[U] = ∫ det / ∫ |det|` has the sign of `⟨1⟩_M`, and
+  `∫ |det| > 0` since the determinant is `1` for a constant `E`. It was minimized over the links by random descent, from the
+  counterexample above, flat fields, constant flux and random fields, for `m₀` between `0.5` and `1.8`, with `|F| < 0.4` and
+  without a bound on `F`, down to gaps of `H_w` of about `0.02`. The final fields were checked with independent samples. The
+  least value was `0.9998` on `3 × 3` (15 starts) and `0.9997` on `4 × 4` (12 starts, statistical error up to `0.0006`). On
+  `5 × 5` and `6 × 6`, for eight fields without minimization, it was at least `0.999` (error up to `0.002`). So no sign change was
+  found and the minimum is far from zero. This does not exclude one on much larger lattices.
