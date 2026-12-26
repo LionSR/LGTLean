@@ -469,6 +469,7 @@ import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.Connected
@@ -1057,6 +1058,7 @@ import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ChargePenalty
 import LGTLean.Models.YangMills.ChargeSector
+import LGTLean.Models.YangMills.ChargedBasis
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
