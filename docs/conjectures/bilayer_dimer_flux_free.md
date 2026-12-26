@@ -10,6 +10,7 @@ circumference 6 of the figure in arXiv:2011.10055.
 | **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
+| `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
 
 Not in Lean: the explicit constants of sections 3 to 5, and the sectors with other values of `W` and `𝒬`.
 
@@ -18,8 +19,9 @@ Not in Lean: the explicit constants of sections 3 to 5, and the sectors with oth
 and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragmented" is used for a largest sector that is exponentially suppressed
 (line 506).
 
-**Independent check.** Another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
-did not read sections 6 to 9; sections 7 to 9 are covered by Lean.
+**Independent checks.** One session compared the definitions in Lean (states, flips, `W`, `𝒬`, fragments, the sector) with the source at commit 010031d1, when they
+were restricted to circumference 4 in part, and found that they agree; it also read sections 7 and 8. Before that, another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
+did not read sections 6 to 9. Sections 7 to 9 are covered by Lean.
 
 Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
 arXiv:2011.10055.
@@ -232,7 +234,8 @@ product, and `N_k(m) = Σ_h P_k(m, h)`. Suppose `‖P_k(m)‖ ≤ c N_k(m)` in `
 
 - `P_{j+k}(m)` is the sum over the fillings `q` of `j` columns of the translates of `P_k(m_q)`, with `m_q` the mask at the end of `q`. So
   `‖P_{j+k}(m)‖ ≤ c N_{j+k}(m)`.
-- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. By Lemma 1 they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
+- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. They have flux 0, so their elements `e_b` lie in `Γ` and carry the same power `t^0`. Lemma 1 holds for
+  such elements acting on `ℓ²(Γ ⋊ ℤ)`, which is a sum of copies of `ℓ²(Γ)`, one for each power of `t`. So they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
   `‖P_{18+k}(∅)‖ ≤ c (N_{18+k}(∅) - 2 N_k(∅))`.
 - Every `m` that occurs has a filling of two columns that leads to `∅`. So `‖P_{20+k}(m)‖ ≤ c (N_{20+k}(m) - 2 N_k(∅))`.
 - `N_{20+k}(m) ≤ D N_k(∅)` with a constant `D`, for `k ≥ 2`.
