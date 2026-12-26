@@ -297,6 +297,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2611.34829v1](https://arxiv.org/abs/2611.34829v1) | Character expansion of the Itzykson-Zuber pair correlator | Alexei Morozov, Hasib Sifat | `Final_IZ_Letter_006.tex` | CC BY 4.0 |
 | [arXiv:2612.07961v1](https://arxiv.org/abs/2612.07961v1) | Tensor diagrams and Ward identities in unitary matrix models | Alexei Morozov, Hasib Sifat | `UMM_008.tex` | CC BY 4.0 |
 | [arXiv:2612.16307v1](https://arxiv.org/abs/2612.16307v1) | Itzykson-Zuber correlators: Ward identities and non-symmetric functions | Yaroslav Drachov, Alexei Morozov | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2104.06423v1](https://arxiv.org/abs/2104.06423v1) | Permanent of random matrices from representation theory: moments, numerics, concentration, and comments on hardness of boson-sampling | Sepehr Nezami | `general.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

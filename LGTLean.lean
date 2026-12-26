@@ -2231,12 +2231,14 @@ import LGTLean.States.UniformCutoff
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
 import LGTLean.StrongCoupling.Fermions
+import LGTLean.StrongCoupling.ForcedTrace
 import LGTLean.StrongCoupling.HadronStates
 import LGTLean.StrongCoupling.HadronTrace
 import LGTLean.StrongCoupling.NegativeWeight
 import LGTLean.StrongCoupling.PositiveBasis
 import LGTLean.StrongCoupling.SignRule
 import LGTLean.StrongCoupling.ThreeFlavors
+import LGTLean.StrongCoupling.ThreeFlavorsPlaquette
 import LGTLean.StrongCoupling.ZeroDensity
 import LGTLean.SubsetMethod.Certificates
 import LGTLean.SubsetMethod.Determinant
