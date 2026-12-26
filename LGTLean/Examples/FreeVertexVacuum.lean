@@ -3,9 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.FreeVertexScaleSpace
-import LGTLean.Reduction.DiagonalPenalty
-import LGTLean.Reduction.EffectiveStages
+import LGTLean.Examples.FreeVertexTwoScales
 import LGTLean.Reduction.VacuumTransport
 
 /-!
@@ -179,126 +177,33 @@ theorem exists_scaled_terms {G : Type*} [Group G] {n : Type*} [Fintype n] [Linea
             ((fillingEnergy b plaq β t r hm (nearFilling g x) +
               ξ * ((totalNumber Finset.card x : ℝ) -
                 Fintype.card n * fullNumber s (nearFilling g x)) : ℝ) : ℂ) * ψ x := by
-  -- the constants
-  set M := Fintype.card n + 1 with hM
-  set c' : ℝ := 1 + 2 * Real.log M with hc'
-  have hlog : 0 ≤ Real.log M := Real.log_natCast_nonneg _
-  set R : ℕ := 1 + q + (1 + q) * (1 + q) with hR
-  set c₁ : ℝ := R * c' with hc₁
-  have hc'0 : 0 ≤ c' := by positivity
-  have hc₁0 : 0 ≤ c₁ := by positivity
-  set m : ℕ := 3 + (1 + q) * (1 + q) with hmdef
-  have hm1 : (1 : ℝ) ≤ m := by rw [hmdef]; push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) q]
-  set S : ℝ := m * (Real.exp c₁ + 3 * 10 ^ 11) with hS
-  have hS0 : 0 < S := by positivity
-  refine ⟨min (1 / 10 ^ 4) (a₃ / S), c₁ + 8, lt_min (by norm_num) (by positivity), by positivity,
-    min_le_left _ _, ?_⟩
-  set a₁ := min (1 / 10 ^ 4) (a₃ / S) with ha₁
-  have ha₁0 : 0 < a₁ := lt_min (by norm_num) (by positivity)
-  have ha₁S : S * a₁ ≤ a₃ := by
-    calc S * a₁ ≤ S * (a₃ / S) := mul_le_mul_of_nonneg_left (min_le_right _ _) hS0.le
-      _ = a₃ := by field_simp
+  obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H⟩ := exists_scaled_terms_of hb hUl hζ hz₀ hN
+    (1 + q + (1 + q) * (1 + q)) (3 + (1 + q) * (1 + q)) (by omega) ha₃0
+  refine ⟨a₁, c₀, ha₁, hc₀, ha₁', ?_⟩
   intro V E P _ _ _ _ _ Λ u plaq β t Ji m₀ a₀ C J s r hmod htr hsp hq τ a hTb hτ ha0 ha g ξ D₁ W
-    hξ hD₁ hDJ hW haD haW
-  classical
-  let _ := rankOrder r
-  have : Nonempty κ := ⟨o⟩
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have hJ := hmod.pos
-  have ha4 : a ≤ 1 / 10 ^ 4 := ha.trans (min_le_left _ _)
-  have ha4' : a ^ 4 ≤ (1 / 10 ^ 4) ^ 4 := pow_le_pow_left₀ ha0 ha4 4
-  -- the first scale
-  have h𝒞 := isPatternSpace_free (Ji := Ji) (m₀ := m₀) (s := s) (Λ := Λ) (o := o) hl hr hU r htr
-  obtain ⟨hTP, hT₀⟩ := patternPart_couplingFamily r hmod hU hUl hb hsp (β := β) (t := t)
-  have hTs := isSelfAdjoint_couplingFamily hU r hUl (Finset.univ : Finset (P ⊕ E)) (b := b)
-    (Λ := Λ) (plaq := plaq) (β := β) (t := t)
-  set F := effectiveTerms freeSupport hJ (hmod.eq_zero_or_le (n := n))
-    (∑ i, couplingFamily b Λ plaq β t r i) with hF
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hℓ, hℓw, hUeq, hUF, -⟩ := exists_effective_stage (δ := 1)
-    h𝒞 hJ (hmod.eq_zero_or_le (n := n)) hTb hTs hTP hT₀ hτ ha0 one_pos ha4 (by linarith)
-  obtain ⟨w, hw0, hw, hww⟩ := exists_norm_patternPart_effectiveTerms_le (δ := 1) h𝒞 hJ
-    (hmod.eq_zero_or_le (n := n)) hTb hTs hTP hT₀ hτ ha0 one_pos (by linarith) (by linarith)
-  rw [show c₁ + 8 - 8 * 1 = c₁ by ring] at hs hℓw
-  have hww' : HasWeight c₁ w (7 * a) := hww.mono hw0 (by linarith) (by rw [div_one]; nlinarith)
-  -- the diagonal operators
-  set εf : Finset (E ⊕ V) → ℝ := fun X ↦
-    w X + ∑ v with ({.inr v} : Finset (E ⊕ V)) = X, Fintype.card n * |ξ| / J with hεf
-  have hx0 : 0 ≤ Fintype.card n * |ξ| / J := by positivity
-  have hεf0 : ∀ X, 0 ≤ εf X := fun X ↦ add_nonneg (hw0 X) (Finset.sum_nonneg fun _ _ ↦ hx0)
-  have hεfJ : ∀ X, 0 ≤ εf X * J := fun X ↦ mul_nonneg (hεf0 X) hJ.le
-  have hεw : HasWeight c₁ εf (7 * a + Real.exp c₁ * (Fintype.card n * |ξ| / J)) := by
-    have h1 := hasWeight_termFamily (s := fun v : V ↦ ({.inr v} : Finset (E ⊕ V))) (k := 1) (d := 1)
-      (fun v ↦ (Finset.card_singleton _).le) (fun c ↦ Finset.card_le_one.2 fun v hv v' hv' ↦ by
-        have h2 := Finset.mem_singleton.1 (Finset.mem_filter.1 hv).2
-        have h3 := Finset.mem_singleton.1 (Finset.mem_filter.1 hv').2
-        exact Sum.inr.inj (h2.symm.trans h3)) hc₁0 hx0
-    simp only [Nat.cast_one, mul_one, one_mul] at h1
-    exact hww'.add h1
-  let O : Finset (E ⊕ V) → ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n) :=
-    fun X ↦ mulOp (localEnergy b plaq β t g r hmod ξ X) (εf X * J)
-      (abs_localEnergy_le r hmod ξ hw X)
-  have hO : ∀ X ψ x, O X ψ x = (localEnergy b plaq β t g r hmod ξ X x : ℂ) * ψ x :=
-    fun X ψ x ↦ rfl
-  have hOs : ∀ X, IsSelfAdjoint (O X) := fun X ↦ isSelfAdjoint_mulOp _ _ _
-  -- the second scale
-  set J₂ := min D₁ W with hJ₂
-  have hJ₂0 : 0 < J₂ := lt_min hD₁ hW
-  have hJ₂J : J₂ ≤ J := (min_le_left _ _).trans hDJ
-  have haJ₂ : a ^ 5 * J ≤ a₁ * J₂ := by
-    rcases min_choice D₁ W with h | h
-    · rw [hJ₂, h]; exact haD
-    · rw [hJ₂, h]; exact haW
-  have h𝒞₂ := hmod.isPatternSpace_scale r hU hb htr (g := g) (W := W) hD₁.ne' 0
-  have hNc : ∀ X : Finset (E ⊕ V), c' * (nearSites Λ s X).card ≤ c₁ * X.card := fun X ↦ by
-    have h1 : ((nearSites Λ s X).card : ℝ) ≤ R * X.card := by
-      exact_mod_cast card_nearSites_le hq X
-    calc c' * (nearSites Λ s X).card ≤ c' * (R * X.card) := mul_le_mul_of_nonneg_left h1 hc'0
-      _ = c₁ * X.card := by rw [hc₁]; ring
-  obtain ⟨v, hV, hVs, hvw⟩ := hs.exists_second_scale (w := scaleEnergy Λ s g D₁ W)
-    (I' := scaleSupport Λ s) (F := F) (O := O) (f := w) (ε := εf) (N := nearSites Λ s) (J₂ := J₂)
-    (c' := c') (m := m) (M := M)
-    (fun X A hA ↦ isAdmissible_of_mem_fermionRegion r ((mem_freeSpace r).1 hA).1) hJ hJ₂0
-    (hmod.eq_zero_or_le (n := n)) h𝒞₂ (fun X A hA ↦ mem_scaleSpace r hA)
-    (isWallRefinement_scaleEnergy hmod.nonneg hD₁.le hW.le) (Nat.succ_pos _)
-    (effectiveTerms_mem_freeSpace r hmod hU hUl hb htr)
-    (isSelfAdjoint_effectiveTerms hJ hmod.eq_zero_or_le hTs) hL hw0 hw hww' hℓ0 hℓ hℓw
-    (fun X ↦ mem_scaleSpace_of_localEnergy r hmod hU hUl hb htr ξ (hO X)) hOs hO hεf0
-    (fun X ↦ norm_mulOp_le _ _ _ (hεfJ X)) hεw subset_nearSites hNc (exists_near hq)
-    (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
-  -- the size of the terms
-  have hsize : m * (8 * a + 7 * a + (7 * a + Real.exp c₁ * (Fintype.card n * |ξ| / J))) +
-      2 * (m * (10 ^ 11 * (a / 1) ^ 4 * a)) * J / J₂ +
-        m * (3 * 10 ^ 9 * (a / 1) ^ 4 * a) * J / J₂ ≤ a₃ := by
-    have h1 : Fintype.card n * |ξ| / J ≤ a₁ := (div_le_iff₀ hJ).2 hξ
-    have h2 : a ^ 5 * J / J₂ ≤ a₁ := (div_le_iff₀ hJ₂0).2 haJ₂
-    have h3 : m * (8 * a + 7 * a + (7 * a + Real.exp c₁ * (Fintype.card n * |ξ| / J))) +
-        2 * (m * (10 ^ 11 * (a / 1) ^ 4 * a)) * J / J₂ +
-          m * (3 * 10 ^ 9 * (a / 1) ^ 4 * a) * J / J₂ =
-        m * (22 * a + Real.exp c₁ * (Fintype.card n * |ξ| / J) +
-          (2 * 10 ^ 11 + 3 * 10 ^ 9) * (a ^ 5 * J / J₂)) := by ring
-    rw [h3]
-    refine le_trans ?_ ha₁S
-    rw [hS, mul_assoc]
-    refine mul_le_mul_of_nonneg_left ?_ (by linarith)
-    have h4 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos c₁).le
-    linarith
-  have hvw' : HasWeight 1 v a₃ := hvw.mono hV.nonneg (by rw [hc']; linarith) hsize
-  have hsum : ∑ X, (∑ i, couplingFamily b Λ plaq β t r i) X = ∑ i, quarkTerm b Λ plaq β t r i :=
-    sum_couplingFamily_apply r Finset.univ
-  rw [hsum] at hUeq
-  refine ⟨U, _, _, v, hV, hVs, hvw', hUeq, fun K₁ h1 h2 ↦ ⟨hUF K₁ h1 h2,
-    star_apply_mem_of_forall h𝒞.star_mem hUF h1 h2⟩, fun ψ hψ x ↦ ?_⟩
-  have h2 : ∀ X, secondTerm (freeEnergy o u s m₀ Ji) freeSupport (nearSites Λ s) T' F O X ψ =
-      T' X ψ - O X ψ := fun X ↦ secondTerm_apply
-    (patternPart_effectiveTerms_apply r hmod hU hUl hb hζ hz₀ htr hN ξ (hO X) hψ)
-  have h3 : (∑ X, O X ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) x =
-      ((∑ X, localEnergy b plaq β t g r hmod ξ X x : ℝ) : ℂ) * ψ x := by
-    rw [lp.coeFn_sum, Finset.sum_apply, Complex.ofReal_sum, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun X _ ↦ hO X ψ x
-  rw [← sum_localEnergy, ← h3, sum_enlarge, _root_.sum_apply, _root_.sum_apply,
-    Finset.sum_congr rfl fun X _ ↦ h2 X, Finset.sum_sub_distrib, lp.coeFn_sub, Pi.sub_apply,
-    sub_add_cancel]
+    hξ hD₁ _ hW haD haW
+  have hcl : classSpace Set.univ (freeSpace (n := n) b Λ o u Ji m₀ s r) =
+      freeSpace b Λ o u Ji m₀ s r := funext fun X ↦ classSpace_of_mem (Set.mem_univ X)
+  obtain ⟨U, T', Vt, v, h1, h2, h3, h4, h5, h6, -⟩ := H r hmod htr hsp
+    (w := scaleEnergy Λ s g D₁ W) (I' := scaleSupport Λ s) (J₂ := min D₁ W)
+    (𝒞' := scaleSpace b Λ o u Ji m₀ s g D₁ W r) (𝒮 := Set.univ) (N := nearSites Λ s)
+    (scaleEnergy_nonneg hD₁.le hW.le) (fun i _ _ h ↦ scaleEnergy_congr i h)
+    (hmod.isPatternSpace_scale r hU hb htr (g := g) (W := W) hD₁.ne' 0)
+    (fun _ _ _ _ _ ↦ Set.mem_univ _) (fun _ ↦ Set.mem_univ _)
+    (fun X A hA ↦ mem_scaleSpace r (classSpace_le X hA))
+    (fun X _ A e hA he ↦ by
+      let _ := rankOrder r
+      refine diagonal_mem_symmetricSpace (Set.mem_univ _) hA (fun x y hxy ↦ ?_)
+        fun U hU' x y hxy ↦ ?_
+      · rw [he x y fun v hv ↦ by rw [hxy _ (subset_nearSites X hv)]]
+      · rw [he x y fun v _ ↦ (isNumberSymmetry_of_mem_freeSymmetries hU hb htr hU').card_eq x y hxy
+          v])
+    withLinks_subset_nearSites (card_nearSites_le hq) (exists_near hq) (by rwa [hcl]) hτ ha0 ha
+    (g := g) hξ (lt_min hD₁ hW) (by
+      rcases min_choice D₁ W with h | h
+      · rw [h]; exact haD
+      · rw [h]; exact haW)
+  exact ⟨U, T', Vt, v, h1, h2, h3, h4, h5, h6⟩
 
 /-- **The ground state of the second problem**: terms of the size `a₃` relative to the energies of
 both scales leave the uniform state with the gap `(1 - ε) D₁`. -/
