@@ -173,14 +173,16 @@ Deconfinement at positive temperature for the pure `SU(N)` theory, `D ≥ 2`: `d
 
 The quantum phase transition of the `ℤ₂` gauge theory in two space dimensions at zero temperature: `z2_quantum_transition.md`. In Lean it is sharp: there is one number `l ∈ (0, ∞)` such that the energy of two static charges is bounded for every `a < l |β|`, on all tori, and grows at least linearly with their distance for every `a > l |β|`, on large tori (`LGT.GroupElement.exists_sharp_zeroTemperature_transition`).
 
+The topological order of the `ℤ₂` gauge theory in two space dimensions up to its critical point, four exponentially close levels and a gap above them, and the toric code in a field along one axis: `toric_code_critical_point.md`, a paper argument, not in Lean.
+
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
 
-Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
-
 The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`).
 
+The ground state of the `SU(2)` gauge theory with fermions on an open chain is unique, for all couplings and without a cutoff: `su2_chain_ground_state.md`, in Lean (`LGT.SU2OpenChain.exists_unique_groundState`); `SU(N)` is a paper argument.
+Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
 The particle spectrum at strong coupling: `particle_spectrum.md`. In Lean every level of the pure `SU(N)` theory is that of the electric energy up to a relative error of the order `θ/a`, uniformly in the volume and in the level (`LGT.YangMills.exists_spectrum_specialUnitary`); the band of glueballs is on paper.
 
 String breaking in the static potential of `SU(N)` with staggered quarks at strong coupling: `static_string_breaking.md`. In Lean, without a cutoff and with constants independent of the volume, the distance and the ratio of the mass and the string tension: `(1 - δ) min(σ r, 2M) ≤ E(x, y) - E₀ ≤ min(σ r, 2M + 2σ + 16 N d θ)` (`LGT.YangMills.exists_quark_string_breaking`).

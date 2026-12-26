@@ -399,6 +399,39 @@ theorem exists_filling_torus (hL : 4 * d ∣ L) {k : ℕ} (hk : k ≤ 2 * d) :
           Finset.mem_coe.2 (Finset.mem_filter.1 (Finset.mem_coe.1 he)).1)).symm
     _ = k := by rw [h2, card_filter_label hε2 hk]
 
+/-- **Full vertices without a common neighbour**: for `4 d ∣ L` and `4 d B ≤ |V|` there is a filling
+with `B` full vertices of `A` such that every vertex has at most one full neighbour. -/
+theorem exists_filling_of_card (hL : 4 * d ∣ L) (hL3 : 3 ≤ L)
+    (hB : 2 * (Finset.univ.filter fun v ↦ s v = true).card = Fintype.card (Fin d → ZMod L)) {B : ℕ}
+    (hBV : 4 * d * B ≤ Fintype.card (Fin d → ZMod L)) :
+    ∃ ν : (Fin d → ZMod L) → Bool, freeNumber s ν = B ∧
+      ∑ z, ((fullNeighbours (hypercubicTorus L d) s ν z).choose 2 : ℝ) = 0 := by
+  classical
+  have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
+  obtain ⟨ν, hν⟩ := exists_filling_torus hs hL (k := 1) (by omega)
+  have h1 := (sum_choose_two_of_forall_eq hs (card_freeEnd_torus hs hL3) hν).2
+  have h2 : B ≤ freeNumber s ν := by
+    refine Nat.le_of_mul_le_mul_left (c := 4 * d) ?_ (by omega)
+    refine hBV.trans (le_of_eq ?_)
+    rw [← hB, ← one_mul (Finset.card _), ← h1]
+    ring
+  obtain ⟨S, hS, hSB⟩ := Finset.exists_subset_card_eq h2
+  refine ⟨fun v ↦ decide (v ∈ S), ?_, Finset.sum_eq_zero fun z _ ↦ ?_⟩
+  · rw [← hSB, freeNumber]
+    refine congrArg Finset.card (Finset.ext fun v ↦ ?_)
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨(Finset.mem_filter.1 (hS h)).2.1, h⟩⟩
+  · have h3 : fullNeighbours (hypercubicTorus L d) s (fun v ↦ decide (v ∈ S)) z ≤ 1 := by
+      by_cases hz : s z = true
+      · rw [← hν z hz]
+        refine Finset.card_le_card fun e he ↦ ?_
+        obtain ⟨-, h4, h5⟩ := Finset.mem_filter.1 he
+        exact Finset.mem_filter.2 ⟨Finset.mem_univ _, h4,
+          (Finset.mem_filter.1 (hS (of_decide_eq_true h5))).2.2⟩
+      · rw [fullNeighbours_eq_zero hs (by simpa using hz)]
+        exact zero_le_one
+    rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
+
 end Filling
 
 end MatterSites

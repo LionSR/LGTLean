@@ -96,6 +96,38 @@ theorem IsFreeModel.le_sum_energies (hD₁ : 0 < D₁) (hDJ : D₁ ≤ J) (hW : 
     exact ⟨.inr (.inl (freeEnd Λ s e)), hoff _ (s_freeEnd hm.bipartite e)
       (Finset.mem_filter.1 he).2.2⟩
 
+omit [LinearOrder n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [DecidableEq E] in
+/-- The deviations in the state of a filling. -/
+theorem isOff_fillingState [Nonempty n] (ν : V → Bool) {v : V} (hv : s v = false) :
+    isOff g (fillingState n E o s fun v ↦ ν v ^^ g) v = ν v := by
+  have hN : Fintype.card n ≠ 0 := Fintype.card_ne_zero
+  change decide ((fill n (s v || (ν v ^^ g))).card ≠ patternCard n g) = ν v
+  rw [hv, Bool.false_or, card_fill, patternCard]
+  cases ν v <;> cases g <;> simp [hN, hN.symm]
+
+include hm in
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+/-- **The energies of both scales in the state of a filling.** -/
+theorem IsFreeModel.sum_energies_fillingState [Nonempty n] (ν : V → Bool) :
+    ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i
+      (fillingState n E o s fun v ↦ ν v ^^ g) =
+        D₁ * freeNumber s ν + W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ) := by
+  have h1 : ∑ i, freeEnergy (n := n) o u s m₀ Ji i (fillingState n E o s fun v ↦ ν v ^^ g) = 0 :=
+    Finset.sum_eq_zero fun i _ ↦ (isFreeVacuum_fillingState _).freeEnergy_eq_zero hm.vacuum i
+  have h2 : freeNumber s (isOff g (fillingState n E o s fun v ↦ ν v ^^ g)) = freeNumber s ν :=
+    congrArg Finset.card (Finset.filter_congr fun v _ ↦ and_congr_right fun hv ↦ by
+      rw [isOff_fillingState ν hv])
+  have h3 : ∀ z, fullNeighbours Λ s (isOff g (fillingState n E o s fun v ↦ ν v ^^ g)) z =
+      fullNeighbours Λ s ν z := fun z ↦
+    congrArg Finset.card (Finset.filter_congr fun e _ ↦ and_congr_right fun _ ↦ by
+      rw [isOff_fillingState ν (s_freeEnd hm.bipartite e)])
+  rw [Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr]
+  rw [h1, zero_add, sum_scaleEnergy, h2]
+  simp only [h3]
+
 end Model
 
 /-- **The terms at the second scale.** The constants depend on the number `N`, the largest number
@@ -296,7 +328,13 @@ theorem exists_groundState_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [
         IsGappedGroundStateOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x)
-          (∑ Y, Vt Y) Ω E₀ ((1 - ε) * D₁) := by
+          (∑ Y, Vt Y) Ω E₀ ((1 - ε) * D₁) ∧
+        ∀ ν : V → Bool, HasTrialState
+          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+            numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s fun v ↦ ν v ^^ g))
+          (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x)
+          (∑ Y, Vt Y) (E₀ + (1 + ε) * (D₁ * freeNumber s ν +
+            W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ)) + ε * D₁) := by
   obtain ⟨a₂, C₂, ha₂, hC₂, hCa₂, H⟩ := exists_isGappedGroundStateOn_of_pattern (κ₀ := 1) one_pos
   set a₃ := min a₂ (ε / (2 * (C₂ + 1))) with ha₃
   have ha₃0 : 0 < a₃ := lt_min ha₂ (by positivity)
@@ -389,7 +427,8 @@ theorem exists_groundState_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [
   have hket : (ketL2 (uniformState n E o s g) : ConfigL2 (E ⊕ V) (κ × Finset n)) ∈ K' :=
     ketL2_fillingState_mem hU hb hdet fun _ ↦ g
   have hCa : C₂ * a₃ ≤ 1 / 2 := by linarith
-  obtain ⟨Ω, hΩ, E₀, hE₀⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K) (F' := K')
+  obtain ⟨Ω, hΩ, E₀, hE₀, htrial⟩ := H
+    (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K) (F' := K')
     (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o}) (D := MatterLattice.energyBox E V (Finset n) ev)
     (Δ₀ := D₁) hJ₂0 hn₀ (fun i x ↦ by
       rcases i with i | i
@@ -413,10 +452,26 @@ theorem exists_groundState_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [
       · rw [hx, h0]; simp
       · exact mul_le_mul_of_nonneg_right (hmod.le_sum_energies hD₁ hDJ hW.le hx) (sq_nonneg _))
     rfl (by nlinarith)
-  refine ⟨Ω, hΩ, E₀, hE₀.mem, hE₀.norm_eq_one, hE₀.eigen, fun y hy hfin h0 ↦ ?_⟩
-  refine le_trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) (hE₀.gap y hy hfin h0)
-  have h1 := mul_le_mul_of_nonneg_right hCa₃ hD₁.le
-  nlinarith
+  have hC1 := mul_le_mul_of_nonneg_right hCa₃ hD₁.le
+  refine ⟨Ω, hΩ, E₀, ⟨hE₀.mem, hE₀.norm_eq_one, hE₀.eigen, fun y hy hfin h0 ↦ ?_⟩, fun ν ↦ ?_⟩
+  · refine le_trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) (hE₀.gap y hy hfin h0)
+    nlinarith
+  · have h1 := htrial (K ⊓ numberSubspace κ V E Finset.card
+        (Fintype.card n * fullNumber s fun v ↦ ν v ^^ g)) (hKc.inter (hnum _))
+      (fun X A hA ψ hψ ↦ ⟨freeSpace_apply_mem_physicalSubspace hl hr hU r (hfree hA) hψ.1,
+        freeSpace_apply_mem_numberSubspace hl r (hfree hA) hψ.2⟩) _
+      (ketL2_fillingState_mem hU hb hdet fun v ↦ ν v ^^ g)
+    refine h1.mono ?_
+    have h2 := hmod.sum_energies_fillingState (g := g) (D₁ := D₁) (W := W) ν
+    have h3 : 0 ≤ D₁ * freeNumber s ν + W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ) := by
+      positivity
+    rw [hh₂, h2]
+    have h4 : C₂ * a₃ * (D₁ * freeNumber s ν +
+        W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ)) ≤ ε * (D₁ * freeNumber s ν +
+          W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ)) :=
+      mul_le_mul_of_nonneg_right (by linarith) h3
+    have h5 : 0 < ε * D₁ := mul_pos hε hD₁
+    linarith
 
 /-- **The uniform ground states.** See the module docstring. The constants depend on the number `N`,
 the largest number `q` of links at a vertex, and `ε`. The hypotheses are:
@@ -428,7 +483,8 @@ the largest number `q` of links at a vertex, and `ε`. The hypotheses are:
 
 `Ω` is the ground state of `H₀ + ∑_i t_i - ξ n` on all gauge-invariant states, `n` the number of the
 fermions, with the gap `(1 - ε) D₁`, and it has `N K` fermions, `K` the number of the full vertices
-of the uniform state. -/
+of the uniform state. For every filling there is a trial state with its number of fermions and an
+energy above that of `Ω` by at most `1 + ε` times that of the filling, and `ε D₁`. -/
 theorem exists_uniform_groundState {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -461,7 +517,13 @@ theorem exists_uniform_groundState {G : Type*} [Group G] {n : Type*} [Fintype n]
         IsGappedGroundStateOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
-          (∑ i, quarkTerm b Λ plaq β t r i) Ω E₀ ((1 - ε) * D₁) := by
+          (∑ i, quarkTerm b Λ plaq β t r i) Ω E₀ ((1 - ε) * D₁) ∧
+        ∀ ν : V → Bool, HasTrialState
+          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+            numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s fun v ↦ ν v ^^ g))
+          (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
+          (∑ i, quarkTerm b Λ plaq β t r i) (E₀ + (1 + ε) * (D₁ * freeNumber s ν +
+            W * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ)) + ε * D₁) := by
   obtain ⟨a₃, ha₃, H₂⟩ := exists_groundState_scale hT hc hb hdet hε hε1
   obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H₁⟩ := exists_scaled_terms hb hUl hζ hz₀ hN q ha₃
   refine ⟨a₁, c₀, ha₁, hc₀, ha₁', ?_⟩
@@ -470,7 +532,7 @@ theorem exists_uniform_groundState {G : Type*} [Group G] {n : Type*} [Fintype n]
   classical
   obtain ⟨U, T', Vt, v, hV, hVs, hvw, hUeq, hUF, hT'⟩ :=
     H₁ r hmod htr hsp hq hTb hτ ha0 ha (g := g) hξ hD₁ hDJ hW haD haW
-  obtain ⟨Ω, hΩ, E₀, hE₀⟩ := H₂ r hmod htr hD₁ hDJ hW hV hVs hvw
+  obtain ⟨Ω, hΩ, E₀, hE₀, htrial⟩ := H₂ r hmod htr hD₁ hDJ hW hV hVs hvw
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hMat := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
@@ -521,8 +583,9 @@ theorem exists_uniform_groundState {G : Type*} [Group G] {n : Type*} [Fintype n]
   obtain ⟨hUK, hUK'⟩ := hUF K isClosed_physicalSubspace fun X A hA ψ hψ ↦
     freeSpace_apply_mem_physicalSubspace hl hr hU r hA hψ
   -- the Hamiltonian after the four steps
-  have hE₁ := hE₀.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x) (T := T' + Q)
-    (E' := e₀) fun ψ hψ x ↦ by
+  have hagree : ∀ ψ ∈ K, ∀ x, ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x + (T' + Q) ψ x =
+      ((∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x : ℝ) : ℂ) * ψ x +
+        (∑ Y, Vt Y) ψ x + e₀ * ψ x := fun ψ hψ x ↦ by
       have h3 : ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W) i x =
           ∑ i, freeEnergy o u s m₀ Ji i x + ∑ i, scaleEnergy Λ s g D₁ W i x :=
         Fintype.sum_sum_type _
@@ -537,18 +600,34 @@ theorem exists_uniform_groundState {G : Type*} [Group G] {n : Type*} [Fintype n]
       rw [hT' ψ hψ x, h5, h3, hQ]
       push_cast
       ring
+  have hE₁ := hE₀.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x) hagree
   -- the original Hamiltonian
   have hE₂ := hE₁.of_isEquivalent (hUeq.add_commute hUQ) hUK hUK' hfin
     MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hbox
+  have hback : ∀ (ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) (x : E ⊕ V → κ × Finset n),
+      ((∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ) : ℝ) : ℂ) * ψ x +
+        (∑ i, quarkTerm b Λ plaq β t r i) ψ x =
+      ((∑ i, freeEnergy o u s m₀ Ji i x : ℝ) : ℂ) * ψ x +
+        (∑ i, quarkTerm b Λ plaq β t r i + Q) ψ x + ((0 : ℝ) : ℂ) * ψ x := fun ψ x ↦ by
+    change _ = _ + ((∑ i, quarkTerm b Λ plaq β t r i) ψ x + Q ψ x) + _
+    rw [hQ]
+    push_cast
+    ring
   have hE₃ := hE₂.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x -
-    ξ * (totalNumber Finset.card x : ℕ)) (T := ∑ i, quarkTerm b Λ plaq β t r i) (E' := 0)
-      fun ψ _ x ↦ by
-        change _ = _ + ((∑ i, quarkTerm b Λ plaq β t r i) ψ x + Q ψ x) + _
-        rw [hQ]
-        push_cast
-        ring
-  exact ⟨star U Ω, ⟨hE₂.mem, (hUF _ (hnum _) fun X A hA ψ hψ ↦
-    freeSpace_apply_mem_numberSubspace hl r hA hψ).2 _ hΩ.2⟩, _, hE₃⟩
+    ξ * (totalNumber Finset.card x : ℕ)) (T := ∑ i, quarkTerm b Λ plaq β t r i)
+      fun ψ _ x ↦ hback ψ x
+  refine ⟨star U Ω, ⟨hE₂.mem, (hUF _ (hnum _) fun X A hA ψ hψ ↦
+    freeSpace_apply_mem_numberSubspace hl r hA hψ).2 _ hΩ.2⟩, E₀ + e₀ + 0, hE₃,
+    fun ν ↦ ?_⟩
+  have h1 := (htrial ν).congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x)
+    fun ψ hψ x ↦ hagree ψ hψ.1 x
+  have hUN' := (hUF (numberSubspace κ V E Finset.card (Fintype.card n * fullNumber s fun v ↦
+    ν v ^^ g)) (hnum _) fun X A hA ψ hψ ↦ freeSpace_apply_mem_numberSubspace hl r hA hψ).2
+  have h2 := (h1.of_isEquivalent (hUeq.add_commute hUQ) fun ψ hψ ↦
+    ⟨hUK' ψ hψ.1, hUN' ψ hψ.2⟩).congr_on (E' := 0) (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x -
+        ξ * (totalNumber Finset.card x : ℕ)) (T := ∑ i, quarkTerm b Λ plaq β t r i)
+          fun ψ _ x ↦ hback ψ x
+  exact h2.mono (le_of_eq (by ring))
 
 end MatterSites
 
