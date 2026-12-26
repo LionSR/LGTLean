@@ -14,8 +14,8 @@ representation, on the open chain with the sites `0, …, L`, without a cutoff o
 
 `H = Σ_e κ_e E_e² + Σ_v m_v ψ†_v ψ_v + Σ_e (ε_e ψ†_e U_e ψ_{e+1} + h.c.)`
 
-(`LGT.SU2OpenChain.hamiltonian`). In every sector of the gauge-invariant states with a given number `K`
-of fermions the lowest eigenvalue is simple and is separated by a gap from the others
+(`LGT.SU2OpenChain.hamiltonian`). In every sector of the gauge-invariant states with a given number
+`K` of fermions the lowest eigenvalue is simple and is separated by a gap from the others
 (`LGT.SU2OpenChain.exists_unique_groundState`). The real numbers `κ_e` and `m_v` are arbitrary, and
 the `ε_e` are arbitrary complex numbers different from zero: there is no assumption of a strong
 coupling. The gap depends on the length `L`; there is no statement about it.
@@ -382,8 +382,8 @@ of which there is at most one at each end. A site outside the interval has a con
 of fermions; with one fermion it is a static charge. For `l = 0` and `r = L` there are no such
 sites. The `κ_e` and `m_v` are arbitrary real numbers. If the sector is not zero, its lowest
 eigenvalue `E` is simple, all other eigenvalues are at least `E + Δ` with a `Δ > 0`, and the ground
-state has a nonzero overlap with the states `LGT.SU2OpenChain.fluxState` of all paths of electric fluxes
-in the sector. -/
+state has a nonzero overlap with the states `LGT.SU2OpenChain.fluxState` of all paths of electric
+fluxes in the sector. -/
 theorem exists_unique_groundState (ht : IsColourBasis t) (κ : Fin L → ℝ) (m : Fin (L + 1) → ℝ)
     {ε : Fin L → ℂ} {l r K : ℕ} {ν : ℕ → ℕ} (hl : l ≤ 1) (hr : r ≤ L) (hr' : L ≤ r + 1)
     (hε : ∀ e : Fin L, l ≤ e → (e : ℕ) < r → ε e ≠ 0)
