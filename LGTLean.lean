@@ -180,7 +180,9 @@ import LGTLean.Examples.FreeVertexTranslation
 import LGTLean.Examples.FreeVertexTwoScales
 import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
+import LGTLean.Examples.FreeVertexWallEnergies
 import LGTLean.Examples.FreeVertexWallSpace
+import LGTLean.Examples.FreeVertexWallTerms
 import LGTLean.Examples.FreeVertexWalls
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
@@ -476,6 +478,7 @@ import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkMatterCrystal
 import LGTLean.Examples.QuarkMatterCrystalSpectrum
 import LGTLean.Examples.QuarkMatterDensity
+import LGTLean.Examples.QuarkMatterHalfBaryon
 import LGTLean.Examples.QuarkMatterPhases
 import LGTLean.Examples.QuarkMatterRing
 import LGTLean.Examples.QuarkMatterStaircase
@@ -2722,6 +2725,7 @@ import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
 import LGTLean.Reduction.SecondScale
+import LGTLean.Reduction.SectorBounds
 import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister

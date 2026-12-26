@@ -173,6 +173,12 @@ The bound on the couplings depends on the position in the window: with `τ = ρ�
 **On the Hilbert space** (`LGT.YangMills.exists_crystal_spectrum`, `LGTLean/Examples/QuarkMatterCrystalSpectrum.lean`): under the same conditions the closed Hamiltonian `H - μ𝒩` on the gauge-invariant states has exactly two eigenvalues, counted with multiplicity, below `E₀ + (1 - ε) D`; they lie in
 `[E₀, E₀ + 6 L e^{-L/4} D]`, and the rest of the spectrum is in `[E₀ + (1 - ε) D, ∞)`. The lowest energies satisfy `E₀ ≤ E(Q) - μQ ≤ E₀ + 6 L e^{-L/4} D` for `Q = 3NL/4` and `E(N₁) - μN₁ ≥ E₀ + (1 - ε) D` for every other `N₁`.
 
+**An odd ring: half a baryon** (`LGT.YangMills.exists_half_baryon`, `LGTLean/Examples/QuarkMatterHalfBaryon.lean`). For `L ≡ 2` modulo `4` the empty sublattice has the odd number `L/2` of vertices, the alternating filling does not close, and at least one wall is forced. For `ε, ε' > 0`,
+`8 L e^{-L/4} ≤ ε ε'`, `θ ≤ x₀ Δ` and `θ⁵/Δ⁴ ≤ x₀ W`, with constants that depend on `N`, `ε`, `ε'` only: for `ε'W ≤ h ≤ (1 - ε')W` the ground state has exactly `3NL/4 - N/2` quarks and every other number of quarks is higher by at least `(1 - ε) min(h, W - h)`;
+for `(1 + ε')W ≤ h ≤ (2 - ε')W` it has exactly `3NL/4 + N/2`, and the others are higher by at least `(1 - ε) min(h - W, 2W - h)`. The proof does not use a filling without energy: every set smaller than the ring has two alternating fillings (`LGT.PatternGap.IsLocallyBalanced`), and in
+every sector the energies are those of the walls up to a factor `1 ± ε` and an exponentially small error (`LGT.YangMills.MatterSites.exists_wall_bounds`). *Not shown:* that `μ_c`, a number for each `L`, is the same for `L ≡ 0` and `L ≡ 2` modulo `4`; without it the comparison of the two
+rings at the same `μ`, and so the reading of `∓N/2` as the charge of a wall, is an interpretation and not a theorem. Nor is anything shown on the energies of the about `L/2` states with one wall among each other, or on `|h - W| < ε'W`.
+
 *Not in Lean:* the order of the two states is stated in the site picture only; limit states for `L → ∞` are not formulated.
 The rest of this section is the argument as it was written on paper, with notes on what is in Lean.
 
