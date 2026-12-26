@@ -28,7 +28,8 @@ link is cut by one of them.
 
 For the heat kernel of `U(1)` at the time `s` it is `Λ - 1 = e^{2s} - 1`, which is `2s` to first
 order, as in the Gaussian approximation. Infrared bounds from reflection positivity are due to
-Fröhlich, Simon and Spencer, for models with a Gaussian interaction of the spins.
+J. Fröhlich, B. Simon and T. Spencer, Commun. Math. Phys. 50, 79 (1976), which was not read; the
+proof here is not taken from it.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/

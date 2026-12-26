@@ -71,9 +71,8 @@ include hK
 
 omit hK [Fintype V] in
 /-- The integral of a product of functions of the variables of the cut links. -/
-theorem _root_.LGT.integral_cut_prod (src dst : E → V) (H : V → Prop) [DecidablePred H] [DecidableEq E]
-    (g g' : V → X)
-    {φ : E → X → ℂ} {m : E → ℂ}
+theorem _root_.LGT.integral_cut_prod (src dst : E → V) (H : V → Prop) [DecidablePred H]
+    [DecidableEq E] (g g' : V → X) {φ : E → X → ℂ} {m : E → ℂ}
     (h0 : ∀ e, (H (src e) ↔ H (dst e)) → φ e = 1 ∧ m e = 1)
     (h1 : ∀ e, ¬ (H (src e) ↔ H (dst e)) → ∫ u, ((κ (g (cutEnd src dst H e)) u *
       κ (g' (cutEnd src dst H e)) u : ℝ) : ℂ) * φ e u ∂μ =
@@ -140,7 +139,8 @@ theorem integral_cut_linear (src dst : E → V) (H : V → Prop) [DecidablePred 
     simpa only [map_mul, Complex.conj_ofReal] using h1
   -- the moments
   have m0 : ∫ u, c u ∂Measure.pi (fun _ : E ↦ μ) = N := by
-    have h := integral_cut_prod (μ := μ) (K := K) (κ := κ) src dst H g g' (φ := fun _ ↦ 1) (m := fun _ ↦ 1)
+    have h := integral_cut_prod (μ := μ) (K := K) (κ := κ) src dst H g g' (φ := fun _ ↦ 1)
+      (m := fun _ ↦ 1)
       (fun _ _ ↦ ⟨rfl, rfl⟩) fun e _ ↦ by simp only [Pi.one_apply, mul_one, one_mul]; exact hK1 _ _
     simp only [Pi.one_apply, prod_const_one, mul_one, one_mul] at h
     exact h
