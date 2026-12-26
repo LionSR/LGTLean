@@ -4050,9 +4050,10 @@ Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, `
 `Realization/SplitLink.lean`, `Realization/MirrorLink.lean`, `Realization/MirrorVertex.lean`, `Realization/MirrorFermions.lean`,
 `Realization/MirrorHalf.lean`, `Reduction/ThermalCutoffLimit.lean`, `Models/YangMills/BoxSites.lean`,
 `Models/YangMills/ReflectedLattice.lean`, `Models/YangMills/ReflectedTrace.lean`,
-`Models/YangMills/ReflectedGauge.lean`, `Net/GroupProjection.lean`, `Net/ReflectionProjection.lean`,
+`Models/YangMills/ReflectedGauge.lean`, `Models/YangMills/ReflectedSquares.lean`, `Examples/ReflectedGibbs.lean`,
+`Net/GroupProjection.lean`, `Net/ReflectionProjection.lean`,
 `Realization/CutLinkDirection.lean`, `Realization/MirrorPhase.lean`,
 `Net/GluedHalves.lean`, `Realization/CutLink.lean`, record and next steps in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
-matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, two halves joined by cut sites, a cut link below an energy cutoff, and the chessboard estimate on a cycle. Below the cutoff the terms of the Hamiltonian of a lattice with a reflection are put together
-(`LatticeReflection.trace_exp_nonneg`). Left: the reflections of a torus with its squares as an instance, the chessboard estimate on a torus and contours. The files in `Net` are to be moved to QICLean.
+matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, two halves joined by cut sites, a cut link below an energy cutoff, and the chessboard estimate on a cycle. The Gibbs state of a lattice gauge theory with massless fermions on a finite lattice with a reflection is reflection
+positive (`IsGaugeGibbs.nonneg_of_reflection`), if the squares have the form of a hypothesis. Left: the reflections of a torus with its squares as an instance, the chessboard estimate on a torus and contours. The files in `Net` are to be moved to QICLean.

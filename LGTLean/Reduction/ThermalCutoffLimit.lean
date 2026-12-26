@@ -27,6 +27,8 @@ open scoped InnerProductSpace lp ComplexOrder
 
 noncomputable section
 
+universe w
+
 namespace LGT
 
 namespace IsThermalFamily
@@ -90,7 +92,7 @@ theorem exists_finset_weight_le (h : IsThermalFamily u T β ψ lam p z) {t : ℝ
 /-- **Positivity from truncated Hamiltonians.** -/
 theorem nonneg_of_cutoffs (h : IsThermalFamily u T β ψ lam p z) (hu : ∀ x, 0 ≤ u x)
     (hT : IsSelfAdjoint T) (hβ : 0 < β) {O : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)}
-    (hA : ∀ F : Finset Z, ∃ (A : Type) (_ : Fintype A) (_ : DecidableEq A) (j : A ↪ Z)
+    (hA : ∀ F : Finset Z, ∃ (A : Type w) (_ : Fintype A) (_ : DecidableEq A) (j : A ↪ Z)
       (P : Matrix A A ℂ), (∀ x ∈ F, (∃ k, ψ k x ≠ 0) → x ∈ Set.range j) ∧ P.IsHermitian ∧
         P * P = P ∧ Commute P (diagonal (fun a ↦ (u (j a) : ℂ)) + compressMatrix j T) ∧
         (∀ k, P *ᵥ (fun a ↦ ψ k (j a)) = fun a ↦ ψ k (j a)) ∧

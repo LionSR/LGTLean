@@ -356,6 +356,7 @@ import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
+import LGTLean.Examples.ReflectedGibbs
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2FluxBound
@@ -1092,6 +1093,7 @@ import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
 import LGTLean.Models.YangMills.ReflectedGauge
 import LGTLean.Models.YangMills.ReflectedLattice
+import LGTLean.Models.YangMills.ReflectedSquares
 import LGTLean.Models.YangMills.ReflectedTrace
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
@@ -1813,6 +1815,7 @@ import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.MirrorFermions
 import LGTLean.Realization.MirrorHalf
 import LGTLean.Realization.MirrorLink
+import LGTLean.Realization.MirrorOccupation
 import LGTLean.Realization.MirrorPhase
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral

@@ -1,6 +1,12 @@
 # Chiral order at positive temperature for massless staggered quarks
 
-**Status, 2026-12-26.** The claim of section 1 is a paper argument, unrefereed, and depends on the bound (P) of section 4, which is not proved in this note. In Lean: reflection positivity of traces for a lattice gauge theory with fermions below an energy cutoff, with the form of the squares in the two halves as a hypothesis, the gauge projection, the limit of the cutoff in general form, and the chessboard estimate on a cycle (section 6). Nothing else of this note is in Lean.
+**Status, 2026-12-26.** The claim of section 1 is not proved in full. In Lean are
+
+* the bound (P) of section 4 on the number of bad links (`LGT.YangMills.exists_exp_badLink_le_torus`);
+* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` **under the hypothesis** that the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
+* reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links, for a finite lattice with a reflection whose squares have the form that is needed (`LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, section 6).
+
+Missing in Lean is that the torus with the amplitudes of 2.5 is such a lattice. Until then the long-range order is conditional. The text of sections 1 to 5 is the paper argument from before these proofs.
 
 **Correction (2026-12-26).** The first version of section 4 used the Golden–Thompson inequality in the wrong direction. It says `tr e^{A+B} ≤ tr (e^A e^B)`, so `tr (e^{-βH} e^{sN}) ≤ tr e^{-βH + sN}` does not follow, and the bound `q → 0` as `βJ → ∞` at fixed `a` had no proof. The error was in the proposal, was repeated here, and was found in the parallel work on step 4. That step has been replaced by (P), in which `q` is small because `θ/a` is small.
 
@@ -141,7 +147,7 @@ These are the values that `κ - ε` has to exceed, rounded up; they are not opti
 
 **(P)** *For every `κ`, `ε > 0` there are `x₁(κ, D, N) > 0` and `b₀` such that for `θ ≤ x₁ a` and `βJ ≥ b₀`, on the gauge-invariant states and uniformly in the volume, `⟨P⟩_β ≤ e^{-(2 κ c - ε) V}` for every event `P` in the occupations `n_x` in which at least `c V` links are bad.*
 
-This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and is worked on separately. It is **not proved here**; sections 1 and 3 assume it. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
+This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and has been proved separately, in the form `LGT.YangMills.exists_exp_badLink_le_torus`. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
 
 `N = 2` is excluded here only, and has to be: the second order is then a Heisenberg antiferromagnet with a continuous symmetry, and there is no order at `T > 0` to be expected for `D = 2`.
 
@@ -205,9 +211,13 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 `LGTLean/Models/YangMills/ReflectedGauge.lean`: `LGT.YangMills.LatticeReflection.exists_gaugeProjection`, for a gauge group with matrices of determinant one the projection onto the gauge-invariant states below the cutoff is `P_L ⊗ P̄_L` with an even projection `P_L` of the left half. The general statements are in `Net/GroupProjection.lean` (the projection onto the vectors fixed by a group of unitary matrices is a finite combination of the group elements) and `Net/ReflectionProjection.lean`.
 
-Not in Lean: the squares and the reflections of the torus as an instance, and with them the statement of 2.5.
+`LGTLean/Examples/ReflectedGibbs.lean`: `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, **reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links**, for functions of the occupied modes of the left half, on every finite lattice with a reflection. One species of massless fermions, `det D = 1`, `β ≤ 0`, the conditions of 2.1 on the amplitudes. That the squares have the required form is a hypothesis (`HasReflectedSquares`).
 
-`LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
+`LGTLean/Models/YangMills/ReflectedSquares.lean`: the mirror images of squares, and the squares through the cut in the required form.
+
+Not in Lean: the reflections of the torus as an instance, with its squares and amplitudes and an adapted order of the vertices, and with them the statement of 2.5.
+
+`LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. The estimate for the cubes of a torus is `LGT.IsTorusReflectionPositive.sum_cubes_pow_le` in `LGTLean/Net/TorusReflection.lean`.
 
 ## 7. Sources
 
