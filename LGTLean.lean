@@ -1525,6 +1525,7 @@ import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
 import LGTLean.Net.CenteredPrimitive
+import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
