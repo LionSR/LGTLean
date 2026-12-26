@@ -119,6 +119,8 @@ import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FillingGapTorus
+import LGTLean.Examples.FillingIndex
+import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -147,6 +149,8 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MassiveVacuum
+import LGTLean.Examples.MassiveVacuumTorus
 import LGTLean.Examples.MasslessRelativeBound
 import LGTLean.Examples.MasslessThermal
 import LGTLean.Examples.MasslessVacua
@@ -310,6 +314,7 @@ import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
+import LGTLean.Examples.PatternMassTerms
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
 import LGTLean.Examples.PatternTorus
@@ -1059,6 +1064,8 @@ import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PatternEnergy
+import LGTLean.Models.YangMills.PatternMass
+import LGTLean.Models.YangMills.PatternMassSpace
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
@@ -1163,6 +1170,7 @@ import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChargeTransport
+import LGTLean.Net.Chessboard
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1498,6 +1506,7 @@ import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
+import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
@@ -2211,6 +2220,7 @@ import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumExchange
+import LGTLean.Reduction.VacuumExchangeSpace
 import LGTLean.Reduction.VacuumGrading
 import LGTLean.Reduction.VacuumPair
 import LGTLean.Reduction.VacuumPairGap

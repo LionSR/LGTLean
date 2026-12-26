@@ -369,6 +369,102 @@ theorem IsPatternEnergy.pattern_eq_zero (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e
 
 omit hE
 
+/-! ### The patterns on a support -/
+
+include hE in
+/-- **A configuration without energy inside a support** is one of the patterns there. -/
+theorem IsPatternEnergy.eq_or_eq_pattern (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+    {X : Finset (E ⊕ V)} (hX : X ∈ linkSupports Λ) {x : E ⊕ V → κ × Finset n}
+    (hx : ∀ b, patternSupport Λ b ⊆ X → patternEnergy Λ o u J Ji b x = 0) :
+    (∀ s ∈ X, x s = pattern o c s) ∨ ∀ s ∈ X, x s = pattern o (fun v ↦ !c v) s := by
+  classical
+  obtain ⟨F, hF, rfl⟩ := hX
+  have hlink := fun e he ↦ hE.of_eq_zero (hx (.inl (e, false))
+    (Finset.subset_biUnion_of_mem (hopSites Λ) he))
+  have hidle : ∀ s ∈ F.biUnion (hopSites Λ), idleValue o ∅ s x = 1 := fun s hs ↦ by
+    have h1 := hx (.inr s) (Finset.singleton_subset_iff.2 hs)
+    by_contra h2
+    rw [patternEnergy, ite_eq_right h2] at h1
+    linarith [hE.div_pos, hE.div_le_idle]
+  have hinl : ∀ e ∈ F, x (.inl e) = (o, ∅) := fun e he ↦
+    Prod.ext (hlink e he).1 (idleValue_inl_eq_one.1 (hidle _ (inl_mem_biUnion.2 he)))
+  have hinr : ∀ v, (.inr v : E ⊕ V) ∈ F.biUnion (hopSites Λ) → (x (.inr v)).1 = o :=
+    fun v hv ↦ idleValue_inr_eq_one.1 (hidle _ hv)
+  have hends {P : V → Prop} (h1 : ∀ e ∈ F, P (Λ.src e) ∧ P (Λ.dst e)) (v : V)
+      (hv : (.inr v : E ⊕ V) ∈ F.biUnion (hopSites Λ)) : P v := by
+    obtain ⟨e, he, h2⟩ := Finset.mem_biUnion.1 hv
+    rcases inr_mem_hopSites.1 h2 with rfl | rfl
+    exacts [(h1 e he).1, (h1 e he).2]
+  -- the vertices that agree with the first pattern
+  have key := hF.2 {v | (x (.inr v)).2 = fill n (c v)} fun e he ↦ by
+    obtain ⟨-, f, h1, h2⟩ := hlink e he
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hc, h1, h2, fill_inj, fill_inj, Bool.not_inj_iff]
+  refine key.imp (fun h1 s hs ↦ ?_) fun h1 s hs ↦ ?_
+  · rcases s with e | v
+    · exact hinl e (inl_mem_biUnion.1 hs)
+    · refine Prod.ext (hinr v hs) (hends (P := fun v ↦ (x (.inr v)).2 = fill n (c v))
+        (fun e he ↦ ⟨h1 e he, ?_⟩) v hs)
+      obtain ⟨-, f, h2, h3⟩ := hlink e he
+      have h4 : (x (.inr (Λ.src e))).2 = fill n (c (Λ.src e)) := h1 e he
+      rw [h2, fill_inj] at h4
+      rw [h3, hc, h4]
+  · rcases s with e | v
+    · exact hinl e (inl_mem_biUnion.1 hs)
+    · refine Prod.ext (hinr v hs) (hends (P := fun v ↦ (x (.inr v)).2 = fill n !c v)
+        (fun e he ↦ ?_) v hs)
+      obtain ⟨-, f, h2, h3⟩ := hlink e he
+      have h4 : ¬(x (.inr (Λ.src e))).2 = fill n (c (Λ.src e)) := h1 e he
+      rw [h2, fill_inj, ← Ne, ← Bool.eq_not] at h4
+      rw [h2, h3, hc, h4]
+      exact ⟨rfl, rfl⟩
+
+include hE in
+/-- **The boundary of a support**: one pattern inside a support with fewer sites than there are
+vertices and the other one outside have a wall. -/
+theorem IsPatternEnergy.exists_piecewise_ne_zero [Fintype V]
+    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    {X : Finset (E ⊕ V)} (hX : X ∈ linkSupports Λ) (hcard : X.card < Fintype.card V) :
+    ∃ b, patternEnergy Λ o u J Ji b
+      (X.piecewise (pattern (n := n) o fun v ↦ !c v) (pattern o c)) ≠ 0 := by
+  classical
+  obtain ⟨F, hF, rfl⟩ := hX
+  -- a link that leaves the support
+  set X := F.biUnion (hopSites Λ) with hX
+  obtain ⟨e₀, he₀⟩ := hF.1
+  have hin : (.inr (Λ.src e₀) : E ⊕ V) ∈ X :=
+    Finset.mem_biUnion.2 ⟨e₀, he₀, inr_mem_hopSites.2 (.inl rfl)⟩
+  obtain ⟨w, hw⟩ : ∃ w : V, (.inr w : E ⊕ V) ∉ X := by
+    by_contra! hall
+    refine hcard.not_ge ?_
+    rw [← Finset.card_univ, ← Finset.card_map (Function.Embedding.inr : V ↪ E ⊕ V)]
+    refine Finset.card_le_card fun s hs ↦ ?_
+    obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hs
+    exact hall v
+  obtain ⟨e, he⟩ : ∃ e, ¬((.inr (Λ.src e) : E ⊕ V) ∈ X ↔ (.inr (Λ.dst e) : E ⊕ V) ∈ X) := by
+    by_contra! hall
+    rcases hconn {v | (.inr v : E ⊕ V) ∈ X} hall with h1 | h1
+    exacts [hw (h1 w), h1 _ hin]
+  refine ⟨.inl (e, false), ?_⟩
+  set y := X.piecewise (pattern (n := n) o fun v ↦ !c v) (pattern o c) with hy
+  have h0 : (y (.inl e)).1 = o := by
+    by_cases h1 : (.inl e : E ⊕ V) ∈ X
+    · rw [hy, Finset.piecewise_eq_of_mem _ _ _ h1]; rfl
+    · rw [hy, Finset.piecewise_eq_of_notMem _ _ _ h1]; rfl
+  have h3 : ∃ f, (y (.inr (Λ.src e))).2 = fill n f ∧ (y (.inr (Λ.dst e))).2 = fill n f := by
+    by_cases h1 : (.inr (Λ.src e) : E ⊕ V) ∈ X
+    · have h2 : (.inr (Λ.dst e) : E ⊕ V) ∉ X := fun h3 ↦ he ⟨fun _ ↦ h3, fun _ ↦ h1⟩
+      rw [hy, Finset.piecewise_eq_of_mem _ _ _ h1, Finset.piecewise_eq_of_notMem _ _ _ h2]
+      exact ⟨!c (Λ.src e), rfl, congrArg (fill n) (hc e)⟩
+    · have h2 : (.inr (Λ.dst e) : E ⊕ V) ∈ X := by_contra fun h3 ↦
+        he ⟨fun h4 ↦ (h1 h4).elim, fun h4 ↦ (h3 h4).elim⟩
+      rw [hy, Finset.piecewise_eq_of_notMem _ _ _ h1, Finset.piecewise_eq_of_mem _ _ _ h2]
+      exact ⟨c (Λ.src e), rfl, congrArg (fill n) (by beta_reduce; rw [hc, Bool.not_not])⟩
+  obtain ⟨f, h4, h5⟩ := h3
+  change u false e _ + J * wallEnergy _ _ _ ≠ 0
+  rw [h0, hE.vacuum, zero_add, h4, h5]
+  exact mul_ne_zero hE.pos.ne' (wallEnergy_fill_self f)
+
 /-! ### The charge conjugation -/
 
 omit [Nonempty n] in
@@ -505,81 +601,8 @@ theorem IsConjugationOp.isPatternSpace [Fintype V] [Fintype E] (hC : IsConjugati
       eq_or_eq := ?_
       separates := ?_
       map := hC.map_pattern hE }
-  · rintro _ ⟨F, hF, rfl⟩ - x hx
-    have hlink := fun e he ↦ hE.of_eq_zero (hx (.inl (e, false))
-      (Finset.subset_biUnion_of_mem (hopSites Λ) he))
-    have hidle : ∀ s ∈ F.biUnion (hopSites Λ), idleValue o ∅ s x = 1 := fun s hs ↦ by
-      have h1 := hx (.inr s) (Finset.singleton_subset_iff.2 hs)
-      by_contra h2
-      rw [patternEnergy, ite_eq_right h2] at h1
-      linarith [hE.div_pos, hE.div_le_idle]
-    have hinl : ∀ e ∈ F, x (.inl e) = (o, ∅) := fun e he ↦
-      Prod.ext (hlink e he).1 (idleValue_inl_eq_one.1 (hidle _ (inl_mem_biUnion.2 he)))
-    have hinr : ∀ v, (.inr v : E ⊕ V) ∈ F.biUnion (hopSites Λ) → (x (.inr v)).1 = o :=
-      fun v hv ↦ idleValue_inr_eq_one.1 (hidle _ hv)
-    have hends {P : V → Prop} (h1 : ∀ e ∈ F, P (Λ.src e) ∧ P (Λ.dst e)) (v : V)
-        (hv : (.inr v : E ⊕ V) ∈ F.biUnion (hopSites Λ)) : P v := by
-      obtain ⟨e, he, h2⟩ := Finset.mem_biUnion.1 hv
-      rcases inr_mem_hopSites.1 h2 with rfl | rfl
-      exacts [(h1 e he).1, (h1 e he).2]
-    -- the vertices that agree with the first pattern
-    have key := hF.2 {v | (x (.inr v)).2 = fill n (c v)} fun e he ↦ by
-      obtain ⟨-, f, h1, h2⟩ := hlink e he
-      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hc, h1, h2, fill_inj, fill_inj, Bool.not_inj_iff]
-    refine key.imp (fun h1 s hs ↦ ?_) fun h1 s hs ↦ ?_
-    · rcases s with e | v
-      · exact hinl e (inl_mem_biUnion.1 hs)
-      · refine Prod.ext (hinr v hs) (hends (P := fun v ↦ (x (.inr v)).2 = fill n (c v))
-          (fun e he ↦ ⟨h1 e he, ?_⟩) v hs)
-        obtain ⟨-, f, h2, h3⟩ := hlink e he
-        have h4 : (x (.inr (Λ.src e))).2 = fill n (c (Λ.src e)) := h1 e he
-        rw [h2, fill_inj] at h4
-        rw [h3, hc, h4]
-    · rcases s with e | v
-      · exact hinl e (inl_mem_biUnion.1 hs)
-      · refine Prod.ext (hinr v hs) (hends (P := fun v ↦ (x (.inr v)).2 = fill n !c v)
-          (fun e he ↦ ?_) v hs)
-        obtain ⟨-, f, h2, h3⟩ := hlink e he
-        have h4 : ¬(x (.inr (Λ.src e))).2 = fill n (c (Λ.src e)) := h1 e he
-        rw [h2, fill_inj, ← Ne, ← Bool.eq_not] at h4
-        rw [h2, h3, hc, h4]
-        exact ⟨rfl, rfl⟩
-  · rintro _ ⟨F, hF, rfl⟩ hcard
-    -- a link that leaves the support
-    set X := F.biUnion (hopSites Λ) with hX
-    obtain ⟨e₀, he₀⟩ := hF.1
-    have hin : (.inr (Λ.src e₀) : E ⊕ V) ∈ X :=
-      Finset.mem_biUnion.2 ⟨e₀, he₀, inr_mem_hopSites.2 (.inl rfl)⟩
-    obtain ⟨w, hw⟩ : ∃ w : V, (.inr w : E ⊕ V) ∉ X := by
-      by_contra! hall
-      refine hcard.not_ge ?_
-      rw [← Finset.card_univ, ← Finset.card_map (Function.Embedding.inr : V ↪ E ⊕ V)]
-      refine Finset.card_le_card fun s hs ↦ ?_
-      obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hs
-      exact hall v
-    obtain ⟨e, he⟩ : ∃ e, ¬((.inr (Λ.src e) : E ⊕ V) ∈ X ↔ (.inr (Λ.dst e) : E ⊕ V) ∈ X) := by
-      by_contra! hall
-      rcases hconn {v | (.inr v : E ⊕ V) ∈ X} hall with h1 | h1
-      exacts [hw (h1 w), h1 _ hin]
-    refine ⟨.inl (e, false), ?_⟩
-    set y := X.piecewise (pattern (n := n) o fun v ↦ !c v) (pattern o c) with hy
-    have h0 : (y (.inl e)).1 = o := by
-      by_cases h1 : (.inl e : E ⊕ V) ∈ X
-      · rw [hy, Finset.piecewise_eq_of_mem _ _ _ h1]; rfl
-      · rw [hy, Finset.piecewise_eq_of_notMem _ _ _ h1]; rfl
-    have h3 : ∃ f, (y (.inr (Λ.src e))).2 = fill n f ∧ (y (.inr (Λ.dst e))).2 = fill n f := by
-      by_cases h1 : (.inr (Λ.src e) : E ⊕ V) ∈ X
-      · have h2 : (.inr (Λ.dst e) : E ⊕ V) ∉ X := fun h3 ↦ he ⟨fun _ ↦ h3, fun _ ↦ h1⟩
-        rw [hy, Finset.piecewise_eq_of_mem _ _ _ h1, Finset.piecewise_eq_of_notMem _ _ _ h2]
-        exact ⟨!c (Λ.src e), rfl, congrArg (fill n) (hc e)⟩
-      · have h2 : (.inr (Λ.dst e) : E ⊕ V) ∈ X := by_contra fun h3 ↦
-          he ⟨fun h4 ↦ (h1 h4).elim, fun h4 ↦ (h3 h4).elim⟩
-        rw [hy, Finset.piecewise_eq_of_notMem _ _ _ h1, Finset.piecewise_eq_of_mem _ _ _ h2]
-        exact ⟨c (Λ.src e), rfl, congrArg (fill n) (by beta_reduce; rw [hc, Bool.not_not])⟩
-    obtain ⟨f, h4, h5⟩ := h3
-    change u false e _ + J * wallEnergy _ _ _ ≠ 0
-    rw [h0, hE.vacuum, zero_add, h4, h5]
-    exact mul_ne_zero hE.pos.ne' (wallEnergy_fill_self f)
+  · exact fun X hX _ x hx ↦ hE.eq_or_eq_pattern hc hX hx
+  · exact fun X hX hcard ↦ hE.exists_piecewise_ne_zero hc hconn hX hcard
 
 omit hE
 
