@@ -107,7 +107,8 @@ section Fixed
 variable {K : Type*} [Group K] {M : Type*} [AddCommGroup M] [Module ℂ M]
   {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **An orthonormal basis of the vectors fixed by a group of operators, of eigenvectors of `H`.** -/
+/-- **An orthonormal basis of the vectors fixed by a group of operators, of eigenvectors of `H`.**
+-/
 structure IsFixedEigenbasis (b : Module.Basis I ℂ M) (A : K → Module.End ℂ M)
     (H : Module.End ℂ M) {J : Type*} (φ : J → M) (ω : J → ℝ) : Prop where
   orthonormal : ∀ i j, basisInner b (φ i) (φ j) = open scoped Classical in if i = j then 1 else 0

@@ -20,7 +20,7 @@ Let `c` be a real class function on a finite group `G` with `c(g⁻¹) = c(g)` a
 * `p_s ≥ 0` for `s ≥ 0` if `c(g) ≤ 0` for `g ≠ 1`, that is
   `h = Σ_g w(g) (1 - Θ_g)` with `w ≥ 0` (`LGT.ClassHeat.weight_nonneg`). This is a condition on the
   electric energies of the irreducible representations. It can fail, for example for the energy
-  `k²`, `|k| ≤ N/2`, on `ℤ_N`;
+  `k²`, `|k| ≤ N/2`, on `ℤ_N`, `N ≥ 4`;
 * `p_s(g) → δ_{g,1}` for `s → 0`.
 
 The **loop kernel** `K_s(x, y) = Σ_u p_s(x u y⁻¹ u⁻¹)` (`LGT.ClassHeat.loop`) is the trace of
@@ -101,7 +101,8 @@ theorem exp_apply_nonneg (A : Matrix ι ι ℝ) (hA : ∀ i j, i ≠ j → 0 ≤
       exact Finset.sum_nonneg fun l _ ↦ mul_nonneg (ih i l) (hB0 l j)
   have h1 : 0 ≤ NormedSpace.exp B i j := by
     have h2 := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) B
-    refine ((h2.map (Matrix.entryLinearMap ℝ ℝ i j) (continuous_id.matrix_elem i j))).nonneg fun m ↦ ?_
+    refine (h2.map (Matrix.entryLinearMap ℝ ℝ i j)
+      (continuous_id.matrix_elem i j)).nonneg fun m ↦ ?_
     exact mul_nonneg (by positivity) (hpow m i j)
   have h2 : NormedSpace.exp A = Real.exp (-k) • NormedSpace.exp B := by
     have h3 : A = (-k) • (1 : Matrix ι ι ℝ) + B := by rw [hB]; module

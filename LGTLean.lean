@@ -140,6 +140,9 @@ import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
+import LGTLean.Examples.FiniteGroupInstances
+import LGTLean.Examples.FiniteGroupPartition
+import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -1286,6 +1289,8 @@ import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
+import LGTLean.Net.ClassHeatKernel
+import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
@@ -1353,6 +1358,8 @@ import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredFlow
 import LGTLean.Net.FilteredIntertwiner
 import LGTLean.Net.FilteredSurprisal
+import LGTLean.Net.FiniteInvariantTrace
+import LGTLean.Net.FiniteKernelOrder
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
@@ -1378,6 +1385,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean

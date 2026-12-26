@@ -17,9 +17,10 @@ Let `W` be a reflection positive weight of the configurations `g : (ℤ/L)^D →
   probability of `g_x ∈ A`, `g_y ∉ A` is small, for all vertices `x`, `y` and uniformly in `L`.
   This is `LGT.IsReflectedLaw.law_order` for the symbol "in `A` or not"; there is no third symbol.
 * **Phases with too small a weight** (`LGT.IsLinkKernel.sum_mem_le`): if `K ≤ k₀` on `C`, and the
-  weight per vertex `|C| k₀^D` is smaller than the one of a single value `p` with `K(p, p) ≥ k`, then
-  the probability of `g_x ∈ C` is small for large `L`. The vertices outside `C` are either a positive
-  fraction, which is excluded by the first statement, or few, which is excluded by the volume.
+  weight per vertex `|C| k₀^D` is smaller than the one of a single value `p` with `K(p, p) ≥ k`,
+  then the probability of `g_x ∈ C` is small for large `L`. The vertices outside `C` are either a
+  positive fraction, which is excluded by the first statement, or few, which is excluded by the
+  volume.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/

@@ -16,8 +16,8 @@ all vertices `x` and `y`, `g_x` and `g_y` are the **same central element** up to
 
 *Proof.* `K_0(x, y)` is the order of the centralizer if `x` and `y` are conjugate and zero
 otherwise, so there are no walls between different conjugacy classes. A class with `a ≥ 2` elements
-has the weight `a (|G|/a)^D / |G| ≤ |G|^{D-1} / 2` per vertex and a central element `|G|^{D-1}`. This
-is where `D ≥ 2` is needed. So the noncentral classes are excluded by
+has the weight `a (|G|/a)^D / |G| ≤ |G|^{D-1} / 2` per vertex and a central element `|G|^{D-1}`.
+This is where `D ≥ 2` is needed. So the noncentral classes are excluded by
 `LGT.IsLinkKernel.sum_mem_le`, although their weight per vertex can be as large as one half of that
 of a central element.
 
