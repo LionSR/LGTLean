@@ -770,3 +770,8 @@ Notes:
   formalized proof is another one, for every `N ≥ 2` and all extents at least
   `6`, with a constant that depends on neither for Potts-like terms, and on `N`
   for the authors' clock-like terms (arXiv:2512.04174, line 957).
+- `lc26_gauge_twirl.tex` (false-source, resolved): arXiv:2606.20242 states that
+  averaging over gauge transformations between Trotter layers removes the
+  leakage out of the physical space (lines 334, 417), and that four sets of
+  angles evaluate the average exactly (lines 334, 377–380). Both are false as
+  stated; the formalized statements are the correct bounds.

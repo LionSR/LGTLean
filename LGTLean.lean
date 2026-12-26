@@ -147,6 +147,8 @@ import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeInvariantEigenbasis
 import LGTLean.Examples.GaugeInvariantPartition
 import LGTLean.Examples.GaugeOrderParameter
+import LGTLean.Examples.GaugeTwirl.Angles
+import LGTLean.Examples.GaugeTwirl.Leakage
 import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
