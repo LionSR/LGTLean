@@ -40,7 +40,8 @@ product formula. The trace is then a double integral of two bounded kernels
 positive weights. The magnetic factors of the plaquettes are close to one, for any number of steps,
 and the expansion of `LGTLean/Reduction/ChargedPathKernels.lean` applies. At the end `ε → 0`.
 
-**Scope.** `|β_p| / T` is small. There is no statement on the continuum limit.
+**Scope.** `|β_p| / T` is small. For `|β_p| / a_e` small and every temperature see
+`LGTLean/Examples/SpatialAreaLawAllTemperatures.lean`. There is no statement on the continuum limit.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions Filter Topology LGT.FluxTail
