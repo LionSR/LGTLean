@@ -78,3 +78,17 @@ appears to rapidly approach `1/3`"; the caption says "a finite value close to `1
 
 **arXiv:1101.1621v4**, local independence of polygonal cells: chosen and proved, see
 [`valence_bond_independence.md`](valence_bond_independence.md). The next candidate is **arXiv:2607.15813**, described in the same file.
+
+## Fourth search (26 December 2026)
+
+Quantum dimer and loop models, height representations and valence bond states. arXiv queries gave 267 further papers; the sources of 63
+of them were searched for conjectures and for statements without proof, and the hits were read.
+
+1. **arXiv:2305.07012v3**, local moves of the dimer-loop model (lines 668–670): chosen, true for all fluxes that are not extreme, false for some extreme ones; see
+   [`dimer_loop_moves.md`](dimer_loop_moves.md).
+2. arXiv:2404.18447v2, random quantum satisfiability with dimer coverings (`Conclusion.tex`, line 9): "Numerical observations seem to indicate that more is true, namely if the
+   degree of variable nodes is less than `k`, the dimension of the zero-energy eigenspace is the same whether we sample only within product-form projectors or general
+   projectors. Establishing this fact rigorously […] is an open problem." Precise and finite, but not a gauge theory.
+3. arXiv:2206.06472v5 lists open problems on trimer covers of the triangular grid; they are enumeration problems.
+
+In the other papers the word refers to phase diagrams, universality classes or conjectures of others.
