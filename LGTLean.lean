@@ -125,6 +125,7 @@ import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
+import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
