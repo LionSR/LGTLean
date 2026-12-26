@@ -40,6 +40,7 @@ model: Zohar and Burrello, arXiv:1409.3085v2, lines 460–573.
 
 * `LGT.SU2Lattice.Untruncated.tsum_spin_tail_le` — **the exponential tail of the spin**.
 * `LGT.SU2Lattice.Untruncated.isEnergyBound_neg` — the energy is bounded below.
+* `LGT.SU2Lattice.Untruncated.norm_cut_compl_spinBox_le` — the weight beyond the cutoff.
 * `LGT.SU2Lattice.Untruncated.finite_spinBox` — the truncated theory is finite-dimensional.
 * `LGT.SU2Lattice.Untruncated.norm_evolution_sub_cutoff_le` — **the error of the cutoff in the
   dynamics of low-energy states**.
@@ -221,6 +222,18 @@ theorem isAdjoint_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P �
     simp only [star_star] at h2
     rwa [add_comm (∑ e, star (t e) • _)] at h2
 
+/-- **A hopping term is bounded by four**, along any path. -/
+theorem isBoundedBy_fermionHopping {x y : V} (p : Λ.Path x y) : IsBoundedBy (orthoBasis V E)
+    ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ SU2Fermion.parity) p) 4 := by
+  have h := GaugeSystem.isBoundedBy_fermionHopping _
+    (τ := fun _ ↦ SU2Fermion.parity) (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
+    (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v)
+    (fun _ ↦ SU2Fermion.isJWString_parity D) (fun _ ↦ SU2Fermion.isCAR D)
+    (isAdjoint_Urev (hD := hD) (Λ := Λ)) (fun _ ↦ normCoupling_isInvertible hD) p
+  rw [Fintype.card_fin] at h
+  convert h using 1
+  norm_num
+
 /-- **The magnetic and hopping terms are bounded**, by `4 Σ_p |β_p| + 8 Σ_e |t_e|`. -/
 theorem isBoundedBy_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) :
     IsBoundedBy (orthoBasis V E) (interactionTerm D hD Λ plaq β t) (interactionBound β t) := by
@@ -230,23 +243,14 @@ theorem isBoundedBy_interactionTerm (plaq : P → Σ x : V, Λ.Path x x) (β : P
   have hl : ∀ {x : V} (p : Λ.Path x x), IsBoundedBy (orthoBasis V E)
       ((RepBasis.system D (normCoupling D hD) Λ).wilsonLoop p) 2 := fun p ↦ by
     simpa using GaugeSystem.isBoundedBy_wilsonLoop _ hU (fun _ ↦ normCoupling_isInvertible hD) p
-  have hh : ∀ {x y : V} (p : Λ.Path x y), IsBoundedBy (orthoBasis V E)
-      ((RepBasis.system D (normCoupling D hD) Λ).fermionHopping (fun _ ↦ SU2Fermion.parity) p)
-      4 := fun p ↦ by
-    have h := GaugeSystem.isBoundedBy_fermionHopping _
-      (τ := fun _ ↦ SU2Fermion.parity) (fun v ↦ isAdjoint_matterEmb isAdjoint_parity v)
-      (fun v a ↦ isAdjoint_matterEmb (isAdjoint_cdag a) v)
-      (fun _ ↦ SU2Fermion.isJWString_parity D) (fun _ ↦ SU2Fermion.isCAR D) hU
-      (fun _ ↦ normCoupling_isInvertible hD) p
-    rw [Fintype.card_fin] at h
-    convert h using 1
-    norm_num
   have h := ((IsBoundedBy.sum Finset.univ fun p _ ↦ ((hl (plaq p).2).smul (β p)).add
       ((hl (plaq p).2.reverse).smul (star (β p)))).add
     ((IsBoundedBy.sum Finset.univ fun e _ ↦
-        (hh (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))).smul (t e)).add
+        (isBoundedBy_fermionHopping (D := D) (hD := hD)
+          (.forward e (.nil (Λ.dst e)) : Λ.Path (Λ.src e) (Λ.dst e))).smul (t e)).add
       (IsBoundedBy.sum Finset.univ fun e _ ↦
-        (hh (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))).smul (star (t e)))))
+        (isBoundedBy_fermionHopping (D := D) (hD := hD)
+          (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))).smul (star (t e)))))
   have hc : interactionBound β t = ∑ p, (‖β p‖ * 2 + ‖star (β p)‖ * 2) +
       (∑ e, ‖t e‖ * 4 + ∑ e, ‖star (t e)‖ * 4) := by
     simp only [interactionBound, norm_star, Finset.sum_add_distrib, ← Finset.sum_mul]
@@ -352,6 +356,38 @@ theorem abs_diagEnergy_le (g2 : ℝ) (m : V → ℝ) {Λ₀ : ℕ} :
   exact mul_le_mul_of_nonneg_left (mul_le_mul (by linarith) (by linarith) (by positivity)
     (by positivity)) (by positivity)
 
+/-- **The weight of a low-energy state beyond the cutoff.** In the setting of
+`LGT.SU2Lattice.Untruncated.tsum_spin_tail_le`, with `v ≥ 4 (Σ_{p ∋ l} |β_p| + |t_l|)` for every
+link `l`, the part of `ψ ∈ W` on the basis states with `j_e ≥ 2Λ₀` for some link has the norm at
+most `√(96 |E|) exp(-2Λ₀ arsinh(√(g²/(4v)) Λ₀ / 8)) ‖ψ‖`. -/
+theorem norm_cut_compl_spinBox_le {plaq : P → Σ x : V, Λ.Path x x}
+    (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) {β : P → ℂ} {g2 : ℝ} (hg : 0 < g2)
+    {m : V → ℝ} {t : E → ℂ} {E₀ ω : ℝ}
+    (hE : IsEnergyBound (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
+    {W : Submodule ℂ ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    (hW : IsWindow (actL2 (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
+    {v : ℝ} (hv : 0 < v)
+    (hlv : ∀ l, 4 * (∑ p, (if l ∈ (plaq p).2.links then ‖β p‖ else 0) + ‖t l‖) ≤ v) {Λ₀ : ℕ}
+    (hΛ₀ : 0 < Λ₀) (hω : ω ≤ g2 * Λ₀ ^ 2 / 16)
+    {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    (hψ : ψ ∈ W) :
+    ‖cut (spinBox V E Λ₀)ᶜ ψ‖ ≤ √(96 * Fintype.card E) *
+      Real.exp (-(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ := by
+  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+  refine (norm_sq_cut_le_sum (S := fun e ↦ {x | 4 * Λ₀ ≤ (x.2 e).1}) (fun x hx ↦ ?_) ψ).trans ?_
+  · simpa [spinBox, not_forall, not_lt] using hx
+  · refine (Finset.sum_le_card_nsmul Finset.univ _
+      (96 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2)
+      fun e _ ↦ ?_).trans_eq ?_
+    · rw [norm_cut_sq]
+      exact tsum_spin_tail_le hp hg hE hW e hv (hlv e) hΛ₀ hω hψ
+    · rw [Finset.card_univ, nsmul_eq_mul, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+        ← Real.exp_nat_mul]
+      push_cast
+      rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) =
+        -(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) by ring]
+      ring
+
 variable (D hD Λ) in
 /-- **The Hamiltonian with cutoff**: the Kogut–Susskind Hamiltonian `1_B H 1_B` of `SU(2)` with
 fermions, truncated to the finitely many basis states with `j_e < 2Λ₀` on every link. -/
@@ -394,20 +430,7 @@ theorem norm_evolution_sub_cutoff_le {plaq : P → Σ x : V, Λ.Path x x}
     (hermitianHamiltonian D hD Λ plaq β g2 m t)) (fun c x ↦ actL2_sum _ _ c ψ x) ho hε h0 h1 hω0
   refine norm_evolution_sub_truncatedOp_le (isSelfAdjoint_extend hn hb hs) (norm_extend_le hn hb)
     (actL2_eq_of_isAdjoint hn hb hs hermitianHamiltonian_orthoBasis) _ _ ho hε (fun χ hχ ↦ ?_) c s
-  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-  refine (norm_sq_cut_le_sum (S := fun e ↦ {x | 4 * Λ₀ ≤ (x.2 e).1}) (fun x hx ↦ ?_) χ).trans ?_
-  · simpa [spinBox, not_forall, not_lt] using hx
-  · refine (Finset.sum_le_card_nsmul Finset.univ _
-      (96 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖χ‖ ^ 2)
-      fun e _ ↦ ?_).trans_eq ?_
-    · rw [norm_cut_sq]
-      exact tsum_spin_tail_le hp hg hE hW e hv (hlv e) hΛ₀ hω hχ
-    · rw [Finset.card_univ, nsmul_eq_mul, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
-        ← Real.exp_nat_mul]
-      push_cast
-      rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) =
-        -(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) by ring]
-      ring
+  exact norm_cut_compl_spinBox_le hp hg hE hW hv hlv hΛ₀ hω hχ
 
 end Untruncated
 
