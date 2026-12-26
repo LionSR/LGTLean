@@ -17,19 +17,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The inequalities of Griffiths for the Ising model on a finite graph
+# The inequalities of Griffiths for products of spins on a finite set
 
-Spins `σ_v = ±1` at the vertices of a finite graph with links `e` from `src e` to `dst e`, and the
-weight `Π_e (1 + t_e σ_{src e} σ_{dst e})`, `0 ≤ t_e ≤ 1`; for `t_e = tanh K_e` this is the Ising
-model with the ferromagnetic couplings `K_e`, up to a constant. Let `f` and `g` be combinations of
-the products `σ_A = Π_{v ∈ A} σ_v` with nonnegative coefficients (`LGT.Ising.IsPositive`).
+Spins `σ_v = ±1`, `v ∈ V`, finite sets `S_e ⊆ V`, `e ∈ E`, and the weight
+`Π_e (1 + t_e Π_{v ∈ S_e} σ_v)`, `0 ≤ t_e ≤ 1` (`LGT.Ising.coupledWeight`); for `t_e = tanh K_e`
+this is `exp Σ_e K_e Π_{v ∈ S_e} σ_v` with couplings `K_e ≥ 0`, up to a constant. Let `f` and `g` be
+combinations of the products `σ_A = Π_{v ∈ A} σ_v` with nonnegative coefficients
+(`LGT.Ising.IsPositive`).
 
-* `Σ_σ f(σ) w(σ) ≥ 0` (`LGT.Ising.sum_mul_weight_nonneg`), the first inequality.
-* `⟨f g⟩ ≥ ⟨f⟩ ⟨g⟩` (`LGT.Ising.sum_mul_sum_le`), the second inequality.
-* `⟨f⟩` increases with every `t_e` (`LGT.Ising.mean_mono`).
+* `Σ_σ f(σ) w(σ) ≥ 0` (`LGT.Ising.sum_mul_coupledWeight_nonneg`), the first inequality.
+* `⟨f g⟩ ≥ ⟨f⟩ ⟨g⟩` (`LGT.Ising.sum_mul_sum_coupledWeight_le`), the second inequality.
+* `⟨f⟩` increases with every `t_e` (`LGT.Ising.coupledMean_mono`).
+
+**The Ising model** on a finite graph with links `e` from `src e` to `dst e` is the case
+`Π_e (1 + t_e σ_{src e} σ_{dst e})` (`LGT.Ising.weight`, `LGT.Ising.mean`).
 
 *Proof.* The second inequality by Ginibre's duplicate variables: with `τ = σ η`,
-`(1 + t σ_e)(1 + t σ_e η_e) = 1 + t² η_e + t (1 + η_e) σ_e` has nonnegative coefficients in `σ` for
+`(1 + t σ_S)(1 + t σ_S η_S) = 1 + t² η_S + t (1 + η_S) σ_S` has nonnegative coefficients in `σ` for
 every fixed `η`. For the third, `1 + t' x` is a positive multiple of `(1 + t x)(1 + r x)`,
 `r = (t' - t)/(1 - t t')`, for `x = ±1`. No derivative is used.
 
@@ -84,6 +88,10 @@ omit [Fintype V] [DecidableEq V] in
 theorem abs_spin (A : Finset V) (σ : V → ℤˣ) : |spin A σ| = 1 := by
   rw [spin, abs_prod]
   exact prod_eq_one fun v _ ↦ by rcases unit_eq (σ v) with h | h <;> simp [h]
+
+omit [Fintype V] [DecidableEq V] in
+theorem spin_eq (A : Finset V) (σ : V → ℤˣ) : spin A σ = 1 ∨ spin A σ = -1 :=
+  (abs_eq zero_le_one).1 (abs_spin A σ)
 
 theorem sum_spin_nonneg (A : Finset V) : 0 ≤ ∑ σ : V → ℤˣ, spin A σ := by
   rcases A.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
@@ -165,68 +173,48 @@ theorem sum_nonneg (hf : IsPositive f) : 0 ≤ ∑ σ, f σ := by
 
 end IsPositive
 
-/-! ### The Ising model -/
+/-! ### Products of spins with couplings -/
 
-variable (src dst : E → V)
+variable (S : E → Finset V)
 
-/-- The product of the two spins of a link. -/
-def bond (e : E) (σ : V → ℤˣ) : ℝ := ((σ (src e) : ℤ) : ℝ) * ((σ (dst e) : ℤ) : ℝ)
+/-- **The weight of ferromagnetic couplings** of the products of the spins in the sets `S e`,
+`Π_e (1 + t_e σ_{S e})`. -/
+def coupledWeight (t : E → ℝ) (σ : V → ℤˣ) : ℝ := ∏ e, (1 + t e * spin (S e) σ)
 
-omit [Fintype V] [DecidableEq V] [Fintype E] in
-theorem bond_eq (e : E) (σ : V → ℤˣ) : bond src dst e σ = 1 ∨ bond src dst e σ = -1 := by
-  unfold bond
-  rcases unit_eq (σ (src e)) with h | h <;> rcases unit_eq (σ (dst e)) with h' | h' <;>
-    simp [h, h']
+/-- The mean of a function of the spins with the weight `Π_e (1 + t_e σ_{S e})`. -/
+def coupledMean (t : E → ℝ) (f : (V → ℤˣ) → ℝ) : ℝ :=
+  (∑ σ, f σ * coupledWeight S t σ) / ∑ σ, coupledWeight S t σ
 
-omit [Fintype E] in
-theorem isPositive_bond (e : E) : IsPositive (bond src dst e) := by
-  have h1 := (isPositive_spin {src e}).mul (isPositive_spin {dst e})
-  have h2 : bond src dst e = fun σ ↦ spin {src e} σ * spin {dst e} σ :=
-    funext fun σ ↦ by simp only [spin, prod_singleton, bond]
-  rwa [h2]
-
-omit [Fintype V] [DecidableEq V] [Fintype E] in
-theorem bond_mul (e : E) (σ η : V → ℤˣ) :
-    bond src dst e (σ * η) = bond src dst e σ * bond src dst e η := by
-  simp only [bond, Pi.mul_apply, Units.val_mul, Int.cast_mul]
-  ring
-
-/-- **The weight of the Ising model**, `Π_e (1 + t_e σ_{src e} σ_{dst e})`. -/
-def weight (t : E → ℝ) (σ : V → ℤˣ) : ℝ := ∏ e, (1 + t e * bond src dst e σ)
-
-/-- The mean of a function of the spins. -/
-def mean (t : E → ℝ) (f : (V → ℤˣ) → ℝ) : ℝ :=
-  (∑ σ, f σ * weight src dst t σ) / ∑ σ, weight src dst t σ
-
-variable {src dst} {t t' : E → ℝ} {f g : (V → ℤˣ) → ℝ}
+variable {S} {t t' : E → ℝ} {f g : (V → ℤˣ) → ℝ}
 
 omit [Fintype V] [DecidableEq V] in
-theorem weight_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (σ : V → ℤˣ) :
-    0 ≤ weight src dst t σ := prod_nonneg fun e _ ↦ by
-  rcases bond_eq src dst e σ with h | h <;> rw [h] <;> linarith [ht e, ht1 e]
+theorem coupledWeight_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (σ : V → ℤˣ) :
+    0 ≤ coupledWeight S t σ := prod_nonneg fun e _ ↦ by
+  rcases spin_eq (S e) σ with h | h <;> rw [h] <;> linarith [ht e, ht1 e]
 
-theorem isPositive_weight (ht : ∀ e, 0 ≤ t e) : IsPositive (weight src dst t) :=
+theorem isPositive_coupledWeight (ht : ∀ e, 0 ≤ t e) : IsPositive (coupledWeight S t) :=
   IsPositive.prod _ fun e _ ↦ (IsPositive.const zero_le_one).add
-    ((isPositive_bond src dst e).smul (ht e))
+    ((isPositive_spin (S e)).smul (ht e))
 
-theorem sum_weight_pos (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) :
-    0 < ∑ σ, weight src dst t σ := by
-  refine sum_pos' (fun σ _ ↦ weight_nonneg ht ht1 σ) ⟨1, mem_univ _, ?_⟩
-  exact prod_pos fun e _ ↦ by simp only [bond]; simp; linarith [ht e]
+theorem sum_coupledWeight_pos (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) :
+    0 < ∑ σ, coupledWeight S t σ := by
+  refine sum_pos' (fun σ _ ↦ coupledWeight_nonneg ht ht1 σ) ⟨1, mem_univ _, ?_⟩
+  exact prod_pos fun e _ ↦ by simp only [spin]; simp; linarith [ht e]
 
 /-- **The first inequality of Griffiths.** -/
-theorem sum_mul_weight_nonneg (ht : ∀ e, 0 ≤ t e) (hf : IsPositive f) :
-    0 ≤ ∑ σ, f σ * weight src dst t σ := (hf.mul (isPositive_weight ht)).sum_nonneg
+theorem sum_mul_coupledWeight_nonneg (ht : ∀ e, 0 ≤ t e) (hf : IsPositive f) :
+    0 ≤ ∑ σ, f σ * coupledWeight S t σ := (hf.mul (isPositive_coupledWeight ht)).sum_nonneg
 
-theorem mean_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f) :
-    0 ≤ mean src dst t f :=
-  div_nonneg (sum_mul_weight_nonneg ht hf) (sum_weight_pos ht ht1).le
+theorem coupledMean_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f) :
+    0 ≤ coupledMean S t f :=
+  div_nonneg (sum_mul_coupledWeight_nonneg ht hf) (sum_coupledWeight_pos ht ht1).le
 
 /-- **The second inequality of Griffiths**, for two products of spins. -/
-theorem sum_spin_mul_sum_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (A B : Finset V) :
-    (∑ σ, spin A σ * weight src dst t σ) * ∑ σ, spin B σ * weight src dst t σ ≤
-      (∑ σ, spin A σ * spin B σ * weight src dst t σ) * ∑ σ, weight src dst t σ := by
-  set w := weight src dst t with hw
+theorem sum_spin_mul_sum_coupledWeight_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1)
+    (A B : Finset V) :
+    (∑ σ, spin A σ * coupledWeight S t σ) * ∑ σ, spin B σ * coupledWeight S t σ ≤
+      (∑ σ, spin A σ * spin B σ * coupledWeight S t σ) * ∑ σ, coupledWeight S t σ := by
+  set w := coupledWeight S t with hw
   have key : (∑ σ, spin A σ * spin B σ * w σ) * ∑ σ, w σ -
       (∑ σ, spin A σ * w σ) * ∑ σ, spin B σ * w σ =
         ∑ η : V → ℤˣ, (1 - spin B η) * ∑ σ, spin A σ * spin B σ * (w σ * w (σ * η)) := by
@@ -251,32 +239,32 @@ theorem sum_spin_mul_sum_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (A 
     refine Finset.sum_nonneg fun η _ ↦ mul_nonneg ?_ ?_
     · linarith [(abs_le.1 (abs_spin B η).le).2]
     · refine IsPositive.sum_nonneg (((isPositive_spin A).mul (isPositive_spin B)).mul ?_)
-      have h2 : (fun σ ↦ w σ * w (σ * η)) = fun σ ↦ ∏ e, ((1 + t e ^ 2 * bond src dst e η) +
-          t e * (1 + bond src dst e η) * bond src dst e σ) := funext fun σ ↦ by
-        rw [hw, weight, weight, ← prod_mul_distrib]
+      have h2 : (fun σ ↦ w σ * w (σ * η)) = fun σ ↦ ∏ e, ((1 + t e ^ 2 * spin (S e) η) +
+          t e * (1 + spin (S e) η) * spin (S e) σ) := funext fun σ ↦ by
+        rw [hw, coupledWeight, coupledWeight, ← prod_mul_distrib]
         refine prod_congr rfl fun e _ ↦ ?_
-        rw [bond_mul]
-        have h3 : bond src dst e σ * bond src dst e σ = 1 := by
-          rcases bond_eq src dst e σ with h | h <;> rw [h] <;> norm_num
-        linear_combination (t e ^ 2 * bond src dst e η) * h3
+        rw [spin_mul]
+        have h3 : spin (S e) σ * spin (S e) σ = 1 := by
+          rcases spin_eq (S e) σ with h | h <;> rw [h] <;> norm_num
+        linear_combination (t e ^ 2 * spin (S e) η) * h3
       rw [h2]
       refine IsPositive.prod _ fun e _ ↦ (IsPositive.const ?_).add
-        ((isPositive_bond src dst e).smul ?_)
+        ((isPositive_spin (S e)).smul ?_)
       · have h4 := ht e
         have h5 := ht1 e
-        rcases bond_eq src dst e η with h | h <;> rw [h] <;> nlinarith
+        rcases spin_eq (S e) η with h | h <;> rw [h] <;> nlinarith
       · refine mul_nonneg (ht e) ?_
-        rcases bond_eq src dst e η with h | h <;> rw [h] <;> norm_num
+        rcases spin_eq (S e) η with h | h <;> rw [h] <;> norm_num
   linarith
 
 /-- **The second inequality of Griffiths**, `⟨f⟩ ⟨g⟩ ≤ ⟨f g⟩`. -/
-theorem sum_mul_sum_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f)
+theorem sum_mul_sum_coupledWeight_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f)
     (hg : IsPositive g) :
-    (∑ σ, f σ * weight src dst t σ) * ∑ σ, g σ * weight src dst t σ ≤
-      (∑ σ, f σ * g σ * weight src dst t σ) * ∑ σ, weight src dst t σ := by
+    (∑ σ, f σ * coupledWeight S t σ) * ∑ σ, g σ * coupledWeight S t σ ≤
+      (∑ σ, f σ * g σ * coupledWeight S t σ) * ∑ σ, coupledWeight S t σ := by
   obtain ⟨c, hc, h⟩ := hf
   obtain ⟨c', hc', h'⟩ := hg
-  set w := weight src dst t with hw
+  set w := coupledWeight S t with hw
   have e1 : ∀ c : Finset V → ℝ, ∑ σ, (∑ A, c A * spin A σ) * w σ =
       ∑ A, c A * ∑ σ, spin A σ * w σ := fun c ↦ by
     simp only [sum_mul, mul_sum]
@@ -300,24 +288,24 @@ theorem sum_mul_sum_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : Is
   refine sum_le_sum fun A _ ↦ ?_
   rw [sum_mul]
   refine sum_le_sum fun B _ ↦ ?_
-  have h1 := mul_le_mul_of_nonneg_left (sum_spin_mul_sum_le (src := src) (dst := dst) ht ht1 A B)
+  have h1 := mul_le_mul_of_nonneg_left (sum_spin_mul_sum_coupledWeight_le (S := S) ht ht1 A B)
     (mul_nonneg (hc A) (hc' B))
   calc _ = c A * c' B * ((∑ σ, spin A σ * w σ) * ∑ σ, spin B σ * w σ) := by ring
     _ ≤ _ := h1
     _ = _ := by ring
 
-theorem mean_mul_mean_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f)
+theorem coupledMean_mul_coupledMean_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f)
     (hg : IsPositive g) :
-    mean src dst t f * mean src dst t g ≤ mean src dst t fun σ ↦ f σ * g σ := by
-  have hZ := sum_weight_pos (src := src) (dst := dst) ht ht1
-  rw [mean, mean, mean, div_mul_div_comm, div_le_div_iff₀ (mul_pos hZ hZ) hZ]
+    coupledMean S t f * coupledMean S t g ≤ coupledMean S t fun σ ↦ f σ * g σ := by
+  have hZ := sum_coupledWeight_pos (S := S) ht ht1
+  rw [coupledMean, coupledMean, coupledMean, div_mul_div_comm, div_le_div_iff₀ (mul_pos hZ hZ) hZ]
   have h1 := mul_le_mul_of_nonneg_right
-    (sum_mul_sum_le (src := src) (dst := dst) ht ht1 hf hg) hZ.le
+    (sum_mul_sum_coupledWeight_le (S := S) ht ht1 hf hg) hZ.le
   linarith
 
 /-- **The means increase with the couplings.** -/
-theorem mean_mono (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t' e) (ht1 : ∀ e, t' e < 1)
-    (hf : IsPositive f) : mean src dst t f ≤ mean src dst t' f := by
+theorem coupledMean_mono (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t' e) (ht1 : ∀ e, t' e < 1)
+    (hf : IsPositive f) : coupledMean S t f ≤ coupledMean S t' f := by
   have ht' : ∀ e, 0 ≤ t' e := fun e ↦ (ht e).trans (htt e)
   have htl : ∀ e, t e < 1 := fun e ↦ (htt e).trans_lt (ht1 e)
   have hd : ∀ e, 0 < 1 - t e * t' e := fun e ↦ by nlinarith [ht e, ht' e, ht1 e, htl e]
@@ -326,36 +314,86 @@ theorem mean_mono (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t' e) (ht1 : ∀
   set α : ℝ := ∏ e, (1 - t e * t' e) / (1 - t e ^ 2) with hα
   have hq : ∀ e, 0 < 1 - t e ^ 2 := fun e ↦ by nlinarith [ht e, htl e]
   have hα0 : 0 < α := prod_pos fun e _ ↦ div_pos (hd e) (hq e)
-  have hw : ∀ σ, weight src dst t' σ = α * (weight src dst r σ * weight src dst t σ) := fun σ ↦ by
-    rw [hα, weight, weight, weight, ← prod_mul_distrib, ← prod_mul_distrib]
+  have hw : ∀ σ, coupledWeight S t' σ = α * (coupledWeight S r σ * coupledWeight S t σ) :=
+      fun σ ↦ by
+    rw [hα, coupledWeight, coupledWeight, coupledWeight, ← prod_mul_distrib, ← prod_mul_distrib]
     refine prod_congr rfl fun e _ ↦ ?_
     have h1 := (hd e).ne'
     have h2 := (hq e).ne'
     rw [hr]
     dsimp only
-    have h3 : bond src dst e σ * bond src dst e σ = 1 := by
-      rcases bond_eq src dst e σ with h | h <;> rw [h] <;> norm_num
-    set x := bond src dst e σ
+    have h3 : spin (S e) σ * spin (S e) σ = 1 := by
+      rcases spin_eq (S e) σ with h | h <;> rw [h] <;> norm_num
+    set x := spin (S e) σ
     have h4 : (1 - t e * t' e) * (1 + (t' e - t e) / (1 - t e * t' e) * x) =
         1 - t e * t' e + (t' e - t e) * x := by
       field_simp
     rw [div_mul_eq_mul_div, eq_div_iff h2, ← mul_assoc, h4]
     linear_combination (-(t' e - t e) * t e) * h3
-  have hZ := sum_weight_pos (src := src) (dst := dst) ht fun e ↦ (htl e).le
-  have hZ' := sum_weight_pos (src := src) (dst := dst) ht' fun e ↦ (ht1 e).le
-  have h1 := sum_mul_sum_le (src := src) (dst := dst) ht (fun e ↦ (htl e).le) hf
-    (isPositive_weight (src := src) (dst := dst) hr0)
-  rw [mean, mean, div_le_div_iff₀ hZ hZ']
-  have e1 : ∑ σ, weight src dst t' σ = α * ∑ σ, weight src dst r σ * weight src dst t σ := by
+  have hZ := sum_coupledWeight_pos (S := S) ht fun e ↦ (htl e).le
+  have hZ' := sum_coupledWeight_pos (S := S) ht' fun e ↦ (ht1 e).le
+  have h1 := sum_mul_sum_coupledWeight_le (S := S) ht (fun e ↦ (htl e).le) hf
+    (isPositive_coupledWeight (S := S) hr0)
+  rw [coupledMean, coupledMean, div_le_div_iff₀ hZ hZ']
+  have e1 : ∑ σ, coupledWeight S t' σ = α * ∑ σ, coupledWeight S r σ * coupledWeight S t σ := by
     rw [mul_sum]
     exact sum_congr rfl fun σ _ ↦ hw σ
-  have e2 : ∑ σ, f σ * weight src dst t' σ =
-      α * ∑ σ, f σ * weight src dst r σ * weight src dst t σ := by
+  have e2 : ∑ σ, f σ * coupledWeight S t' σ =
+      α * ∑ σ, f σ * coupledWeight S r σ * coupledWeight S t σ := by
     rw [mul_sum]
     exact sum_congr rfl fun σ _ ↦ by rw [hw]; ring
   rw [e1, e2]
   have h2 := mul_le_mul_of_nonneg_left h1 hα0.le
   linarith
+
+/-! ### The Ising model -/
+
+variable (src dst : E → V)
+
+/-- The product of the two spins of a link. -/
+def bond (e : E) : (V → ℤˣ) → ℝ := spin ({src e} ∆ {dst e})
+
+/-- **The weight of the Ising model**, `Π_e (1 + t_e σ_{src e} σ_{dst e})`. -/
+def weight (t : E → ℝ) : (V → ℤˣ) → ℝ := coupledWeight (fun e ↦ {src e} ∆ {dst e}) t
+
+/-- The mean of a function of the spins. -/
+def mean (t : E → ℝ) (f : (V → ℤˣ) → ℝ) : ℝ := coupledMean (fun e ↦ {src e} ∆ {dst e}) t f
+
+omit [Fintype V] [Fintype E] in
+theorem bond_apply (e : E) (σ : V → ℤˣ) :
+    bond src dst e σ = ((σ (src e) : ℤ) : ℝ) * ((σ (dst e) : ℤ) : ℝ) := by
+  rw [bond, ← spin_mul_spin]
+  simp only [spin, prod_singleton]
+
+omit [Fintype V] in
+theorem weight_apply (t : E → ℝ) (σ : V → ℤˣ) :
+    weight src dst t σ = ∏ e, (1 + t e * bond src dst e σ) := rfl
+
+theorem mean_eq (t : E → ℝ) (f : (V → ℤˣ) → ℝ) :
+    mean src dst t f = (∑ σ, f σ * weight src dst t σ) / ∑ σ, weight src dst t σ := rfl
+
+variable {src dst} {t t' : E → ℝ} {f g : (V → ℤˣ) → ℝ}
+
+omit [Fintype V] in
+theorem weight_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (σ : V → ℤˣ) :
+    0 ≤ weight src dst t σ := coupledWeight_nonneg ht ht1 σ
+
+theorem sum_weight_pos (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) :
+    0 < ∑ σ, weight src dst t σ := sum_coupledWeight_pos ht ht1
+
+theorem mean_nonneg (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f) :
+    0 ≤ mean src dst t f := coupledMean_nonneg ht ht1 hf
+
+/-- **The second inequality of Griffiths** for the Ising model, `⟨f⟩ ⟨g⟩ ≤ ⟨f g⟩`. -/
+theorem sum_mul_sum_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : IsPositive f)
+    (hg : IsPositive g) :
+    (∑ σ, f σ * weight src dst t σ) * ∑ σ, g σ * weight src dst t σ ≤
+      (∑ σ, f σ * g σ * weight src dst t σ) * ∑ σ, weight src dst t σ :=
+  sum_mul_sum_coupledWeight_le ht ht1 hf hg
+
+/-- **The means of the Ising model increase with the couplings.** -/
+theorem mean_mono (ht : ∀ e, 0 ≤ t e) (htt : ∀ e, t e ≤ t' e) (ht1 : ∀ e, t' e < 1)
+    (hf : IsPositive f) : mean src dst t f ≤ mean src dst t' f := coupledMean_mono ht htt ht1 hf
 
 end LGT.Ising
 

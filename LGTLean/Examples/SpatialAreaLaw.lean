@@ -33,8 +33,8 @@ in the Gibbs state on the gauge-invariant states
 *Proof.* For every gauge transformation `g` the trace `Tr (e^{-H/T} Γ(g) W_C)` is compared with
 `Tr (e^{-H/T} Γ(g))` (`LGT.YangMills.IsPureThermal.norm_twistedPartition_loop_le`), and the mean
 over `g` gives the gauge-invariant states (`LGTLean/Reduction/InvariantTraceObservable.lean`). A
-factor `e^{-ε H_E}` is inserted into the trace, and `e^{-H/T}` is replaced by the products of the product
-formula. The trace is then a double integral of two bounded kernels
+factor `e^{-ε H_E}` is inserted into the trace, and `e^{-H/T}` is replaced by the products of the
+product formula. The trace is then a double integral of two bounded kernels
 (`LGTLean/Reduction/KernelTraces.lean`), and an integral over closed paths of the links with
 positive weights. The magnetic factors of the plaquettes are close to one, for any number of steps,
 and the expansion of `LGTLean/Reduction/ChargedPathKernels.lean` applies. At the end `ε → 0`.

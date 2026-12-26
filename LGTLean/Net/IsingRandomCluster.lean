@@ -185,11 +185,11 @@ theorem mean_pair_eq_clusterMean {t a : E → ℝ} (ht : ∀ e, t e < 1)
   classical
   have hw : ∀ σ : V → ℤˣ, Ising.weight src dst t σ = (∏ e, (1 - t e)) *
       ∏ e, (1 + a e * if σ ∈ equalEnds src dst e then 1 else 0) := fun σ ↦ by
-    rw [Ising.weight, ← prod_mul_distrib]
+    rw [Ising.weight_apply, ← prod_mul_distrib]
     refine prod_congr rfl fun e _ ↦ ?_
     have h1 := ha e
     have hb : bond src dst e σ = if σ ∈ equalEnds src dst e then 1 else -1 := by
-      rw [bond, mem_equalEnds]
+      rw [bond_apply, mem_equalEnds]
       split_ifs with h
       · rw [h, unit_sq]
       · rcases Int.units_eq_one_or (σ (src e)) with h2 | h2 <;>
@@ -204,7 +204,7 @@ theorem mean_pair_eq_clusterMean {t a : E → ℝ} (ht : ∀ e, t e < 1)
   have h3 : ∀ H, trivOn (1 : (V → ℤˣ) →* ℤˣ) H = 1 := fun H ↦ ite_eq_left fun _ _ ↦ rfl
   simp only [h3, one_mul, MonoidHom.one_apply, Units.val_one, Int.cast_one, Subgroup.mem_top,
     filter_true] at h1 h2
-  rw [mean, clusterMean, ← h1, ← h2]
+  rw [mean_eq, clusterMean, ← h1, ← h2]
   simp only [hw]
   have h4 : ∀ σ : V → ℤˣ, spin {x} σ * spin {y} σ = ((((at' x * at' y) σ : ℤˣ) : ℤ) : ℝ) :=
     fun σ ↦ by
