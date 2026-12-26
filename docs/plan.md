@@ -2912,6 +2912,11 @@ Stage 16, started:
   gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
   `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
+- [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
+  of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
+  `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`)
+- [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
+  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
 - [x] the same on every connected lattice with two colours (`LGT.YangMills.exists_hasTwoVacua_specialUnitary`), and
   **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
   vacua and all their superpositions, with a constant that does not depend on `L`
@@ -3973,7 +3978,7 @@ answers a question of arXiv:2607.15813. The coverings that contain one given sin
 (`Net/EulerianFixed.lean`). These files are to be moved to QICLean.
 
 The gap at fractional filling (`Models/YangMills/TwistOperator.lean`, `Models/YangMills/FillingGap.lean`,
-`Examples/FillingGapTorus.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
+`Examples/FillingGapTorus.lean`, `Examples/HalfFillingRing.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
 a periodic direction of length `L` and a number of baryons per step that is not an integer, the gap of a gauge theory with
 `N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
 Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.

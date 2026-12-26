@@ -125,6 +125,7 @@ import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
+import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
@@ -2081,7 +2082,9 @@ import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
+import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
