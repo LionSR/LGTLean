@@ -246,9 +246,6 @@ def truncCell (g : ℝ) (v : E → ℤ) (M : ℕ) : ℓ²(E → ℤ, ℂ) →L[�
 def truncGate (g : ℝ) (v : E → ℤ) (M : ℕ) (s : ℝ) : ℓ²(E → ℤ, ℂ) →L[ℂ] ℓ²(E → ℤ, ℂ) :=
   expI (truncCell g v M) s
 
-theorem isSelfAdjoint_cut {X : Type*} (B : Set X) : IsSelfAdjoint (cut B) :=
-  isSelfAdjoint_mulOp _ _ _
-
 theorem isSelfAdjoint_truncCell (g : ℝ) (v : E → ℤ) (M : ℕ) :
     IsSelfAdjoint (truncCell g v M) := by
   have h := (isSelfAdjoint_cellEnergy g v).conjugate (cut (cell v M))

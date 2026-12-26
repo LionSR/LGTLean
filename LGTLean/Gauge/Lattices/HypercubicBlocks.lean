@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.FluxTube
 import Mathlib.Algebra.BigOperators.Intervals
@@ -35,6 +36,7 @@ squares are links and squares, and the flow of a translated square is the transl
 
 * `LGT.card_hypercubicOpenSquare` — the number of squares.
 * `LGT.flow_hypercubicOpenBlockSquare` — the flow of a translated square.
+* `LGT.divergence_eq_zero_of_blocks` — fluxes without divergence in every block have none.
 -/
 
 open Finset
@@ -77,16 +79,38 @@ theorem abs_flow_hypercubicOpenPlaquette_le (p : HypercubicOpenPlaquetteIndex L 
     split_ifs <;> simp_all
   exact key _ _ _ _ h1 h2
 
-/-- Every link lies in at most `4 (d - 1)` squares. -/
+/-- **Every link lies in at most `2 (d - 1)` squares**, since the two orientations of a square are
+two of at most `4 (d - 1)` plaquettes with orientation. -/
 theorem card_filter_flow_hypercubicOpenSquare_le (e : HypercubicOpenLink L d) :
     (univ.filter fun p : HypercubicOpenSquare L d ↦
-      (hypercubicOpenSquare p).2.flow e ≠ 0).card ≤ 4 * (d - 1) := by
-  refine le_trans ?_ (card_filter_mem_links_hypercubicOpenPlaquette_le e)
-  refine card_le_card_of_injOn Subtype.val (fun p hp ↦ ?_) Subtype.val_injective.injOn
-  have h1 := (mem_filter.1 hp).2
-  refine mem_filter.2 ⟨mem_univ _, ?_⟩
-  by_contra h
-  exact h1 (Lattice.Path.flow_eq_zero_of_notMem_links _ h)
+      (hypercubicOpenSquare p).2.flow e ≠ 0).card ≤ 2 * (d - 1) := by
+  classical
+  set A := univ.filter fun p : HypercubicOpenSquare L d ↦ (hypercubicOpenSquare p).2.flow e ≠ 0
+  have hmem : ∀ p ∈ A, e ∈ (hypercubicOpenPlaquette p.1).links := fun p hp ↦ by_contra fun h ↦
+    (mem_filter.1 hp).2 (Lattice.Path.flow_eq_zero_of_notMem_links _ h)
+  have hdisj : Disjoint (A.image Subtype.val)
+      (A.image fun p ↦ hypercubicOpenPlaquetteSwap p.1) := by
+    refine disjoint_left.2 fun q h1 h2 ↦ ?_
+    obtain ⟨p, -, rfl⟩ := mem_image.1 h1
+    obtain ⟨p', -, h3⟩ := mem_image.1 h2
+    have h4 := p.2
+    rw [← h3] at h4
+    exact lt_asymm h4 p'.2
+  have h1 : (A.image Subtype.val ∪ A.image fun p ↦ hypercubicOpenPlaquetteSwap p.1) ⊆
+      univ.filter fun p ↦ e ∈ (hypercubicOpenPlaquette p).links := by
+    refine union_subset (image_subset_iff.2 fun p hp ↦ ?_) (image_subset_iff.2 fun p hp ↦ ?_)
+    · exact mem_filter.2 ⟨mem_univ _, hmem p hp⟩
+    · refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      have h2 := hmem p hp
+      rw [links_hypercubicOpenPlaquette] at h2 ⊢
+      change e ∈ ({p.1.link₄, p.1.link₃, p.1.link₂, p.1.link₁} : Finset _)
+      simp only [mem_insert, mem_singleton] at h2 ⊢
+      tauto
+  have h2 := (card_le_card h1).trans (card_filter_mem_links_hypercubicOpenPlaquette_le e)
+  rw [card_union_of_disjoint hdisj, card_image_of_injective _ Subtype.val_injective,
+    card_image_of_injective _ fun p p' h ↦ Subtype.val_injective
+      (involutive_hypercubicOpenPlaquetteSwap.injective h)] at h2
+  omega
 
 /-! ### Translates -/
 
@@ -284,5 +308,45 @@ theorem card_hypercubicOpenSquare (hL : 0 < L) :
   rw [Fintype.card_congr e, Fintype.card_sigma, Nat.cast_sum,
     sum_congr rfl fun q _ ↦ card_filter_succ_lt_two q.2.ne hL, sum_const, card_univ, nsmul_eq_mul]
   linear_combination ((1 - 1 / (L : ℝ)) ^ 2 * (L : ℝ) ^ d / 2) * h1
+
+/-! ### Gauss' law -/
+
+/-- **Gauss' law in blocks**: a flux that vanishes outside the blocks and has no divergence in every
+block has no divergence on the lattice. -/
+theorem divergence_eq_zero_of_blocks (h : k * L ≤ M) {l : HypercubicOpenLink M d → ℤ}
+    (h0 : ∀ e ∉ Set.range (hypercubicOpenBlockLink (d := d) h), l e = 0)
+    (hl : ∀ i v, (hypercubicOpen L d).divergence
+      (fun e ↦ l (hypercubicOpenBlockLink h (i, e))) v = 0) (v : Fin d → Fin M) :
+    (hypercubicOpen M d).divergence l v = 0 := by
+  have key : ∀ s : HypercubicOpenLink M d → (Fin d → Fin M),
+      ∑ e, (if s e = v then l e else 0) = ∑ i, ∑ e : HypercubicOpenLink L d,
+        if s (hypercubicOpenBlockLink h (i, e)) = v then l (hypercubicOpenBlockLink h (i, e))
+          else 0 := fun s ↦ by
+    rw [← Fintype.sum_prod_type' (f := fun i (e : HypercubicOpenLink L d) ↦
+      if s (hypercubicOpenBlockLink h (i, e)) = v then l (hypercubicOpenBlockLink h (i, e)) else 0)]
+    exact (Fintype.sum_of_injective _ (injective_hypercubicOpenBlockLink h) _ _
+      (fun e he ↦ by rw [h0 e he, ite_self]) fun p ↦ rfl).symm
+  rw [Lattice.divergence, key, key, ← sum_sub_distrib]
+  refine sum_eq_zero fun i _ ↦ ?_
+  have hsrc : ∀ e : HypercubicOpenLink L d,
+      (hypercubicOpen M d).src (hypercubicOpenBlockLink h (i, e)) =
+        hypercubicOpenBlock h i ((hypercubicOpen L d).src e) := fun _ ↦ rfl
+  have hdst : ∀ e : HypercubicOpenLink L d,
+      (hypercubicOpen M d).dst (hypercubicOpenBlockLink h (i, e)) =
+        hypercubicOpenBlock h i ((hypercubicOpen L d).dst e) := fun e ↦
+    hypercubicOpenStep_block h i e.1.1 e.1.2 e.2 _
+  by_cases hv : ∃ x, hypercubicOpenBlock h i x = v
+  · obtain ⟨x, rfl⟩ := hv
+    have hx : ∀ x', hypercubicOpenBlock h i x' = hypercubicOpenBlock h i x ↔ x' = x := fun x' ↦
+      ⟨fun he ↦ (hypercubicOpenBlock_inj h he).2, fun he ↦ he ▸ rfl⟩
+    refine Eq.trans ?_ (hl i x)
+    exact congrArg₂ (· - ·)
+      (sum_congr rfl fun e _ ↦ ite_congr (propext ((hsrc e).congr_left.trans (hx _)))
+        (fun _ ↦ rfl) fun _ ↦ rfl)
+      (sum_congr rfl fun e _ ↦ ite_congr (propext ((hdst e).congr_left.trans (hx _)))
+        (fun _ ↦ rfl) fun _ ↦ rfl)
+  · have hx : ∀ x', hypercubicOpenBlock h i x' ≠ v := fun x' he ↦ hv ⟨x', he⟩
+    rw [sum_eq_zero fun e _ ↦ ite_eq_right fun he ↦ hx _ ((hsrc e).symm.trans he),
+      sum_eq_zero fun e _ ↦ ite_eq_right fun he ↦ hx _ ((hdst e).symm.trans he), sub_zero]
 
 end LGT

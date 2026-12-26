@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_papers import PAPERS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-IDENT = re.compile(r"(?:arXiv:)?\b(\d{4}\.\d{4,5}|gr-qc/\d{7})(?:v(\d+))?\b")
+IDENT = re.compile(r"(?:arXiv:)?\b(\d{4}\.\d{4,5}|(?:gr-qc|hep-lat|hep-th)/\d{7})(?:v(\d+))?\b")
 LABEL = re.compile(
     r"`((?:eq|thm|lem|prop|cor|def|sec|app|fig|tab|theorem|lemma|prob|ass|rem|ex): ?[^`\s]+(?: [^`\s]+)*)`")
 DIRECT = re.compile(r"\)?,?\s+(?:Eq\.|eq\.|equations?|Theorem|Lemma)?\s*`([A-Za-z][\w: \-+*']*)`((?:(?:,|\s+and|,\s+and)\s+`[A-Za-z][\w: \-+*']*`)*)")

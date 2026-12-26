@@ -210,8 +210,8 @@ variable [DecidablePred (IsMatching (n := n))]
 /-- **Independence of the coverings of a polygonal cell, for amplitudes.** The site `i` of the cycle
 is joined to the outer site `o i`, and outer sites may coincide: for every edge of the cycle one of
 its ends must have an outer site that is not joined to any site off the edge. The coefficient
-`ω M` of the covering `M` is a function of the outer spins that does not depend on the covered ones.
--/
+`ω M` of the covering `M` is a function of the outer spins that does not depend on the covered
+ones. -/
 theorem eq_zero_of_sum_eq_zero {O : Type*} (hn : 3 ≤ n) (o : ZMod n → O)
     (ho : ∀ p, (∀ i, i ≠ p → i ≠ p + 1 → o i ≠ o p) ∨ ∀ i, i ≠ p → i ≠ p + 1 → o i ≠ o (p + 1))
     (ω : {M : Finset (ZMod n) // IsMatching M} → (O → Bool) → ℂ)

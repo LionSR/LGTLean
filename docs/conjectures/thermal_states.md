@@ -34,6 +34,8 @@ Let `ρ` be the Gibbs state on the gauge-invariant states, `ρ = P e^{-βH}/tr(P
 
 `C` depends on `N`, `d`, `ℓ`, `g`, `β`, `m₀` and `t₀`, and not on `L` or `A`. Nothing is assumed about the state. For a compact group and any lattice with enough symmetries: `LGT.YangMills.IsLinkBasis.exists_physicalThermalState`. As in section 1 the entropies are those of the sites in the order in which `A` comes first, and `C` grows as the temperature goes to zero.
 
+**Staggered quarks with flavours and a chemical potential** (`LGT.YangMills.exists_physicalThermalState_staggered`, `Examples/StaggeredFlavours.lean`). The same for `N_f ≥ 1` flavours with the masses `(-1)^v M_f - μ_f` on `(ℤ_L)^d`, `L` even, with amplitudes of period two that do not depend on the flavour: `ρ = P e^{-β(H₀ - Σ_f μ_f Q_f)}/Z`, with the number `Q_f` of the fermions of the flavour `f`. `C` is uniform in `M_f`, `μ_f` and `t_e` within given bounds. Masses `m_{vf}` of any period: `LGT.YangMills.exists_physicalThermalState_flavours`. There is no hypothesis on the state.
+
 **The idle factors do not enter.** The physical states have every idle factor in its idle state (`LGT.YangMills.MatterSites.physicalSubspace`), and the eigenvalue equation in the theorem is that of `H` itself, with the energies `LGT.YangMills.MatterLattice.latticeEnergy` of the links and the matter. So the three entropies are those of the gauge theory, unlike in section 1.
 
 **The steps.**

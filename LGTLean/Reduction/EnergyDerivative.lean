@@ -29,6 +29,11 @@ limit. No gap and no uniqueness of the ground state is used.
 function on an interval is differentiable outside a countable set
 (`LGT.countable_not_differentiableAt_of_concaveOn`).
 
+For a Hamiltonian that is a linear function of several couplings, the limits of the energy densities
+of the terms are the partial derivatives of `e`, where they exist
+(`LGT.tendsto_of_energyDensity_line`), and on every line of couplings all but countably many points
+are such (`LGT.concaveOn_energyDensity`, `LGT.countable_not_differentiableAt_line`).
+
 The statements mention no gauge theory; the file moves to QICLean.
 
 ## Main results
@@ -37,6 +42,8 @@ The statements mention no gauge theory; the file moves to QICLean.
   `LGT.countable_not_differentiableAt_of_concaveOn` — the points where a convex function is not
   differentiable.
 * `LGT.tendsto_of_supergradient` — the convergence of the slopes.
+* `LGT.tendsto_of_energyDensity_line`, `LGT.concaveOn_energyDensity`,
+  `LGT.countable_not_differentiableAt_line` — several couplings.
 * `LGT.tendsto_of_energyDensity` — **the convergence of the electric and the magnetic energy**.
 * `LGT.countable_not_differentiableAt_energyDensity` — the exceptional couplings are countable.
 -/
@@ -148,6 +155,69 @@ theorem tendsto_of_supergradient {G : I → ℝ → ℝ} {G₀ σ : ℝ → ℝ}
     linarith
   · filter_upwards [hle] with i h
     linarith [h g hg]
+
+/-! ### Several couplings -/
+
+section Couplings
+
+variable {W : Type*} [AddCommGroup W] [Module ℝ W] {ℰ : I → W → ℝ} {e : W → ℝ}
+
+/-- **Expectation values from the energy density, with several couplings.** Let `ℰ_i(p) → e(p)` for
+the couplings on a line through `p` near `p`, and let `F_i(p)` be the energy density of a state as a
+linear function of the couplings: `ℰ_i ≤ F_i` near `p` on the line, with equality up to `δ_i → 0` at
+`p`. If `e` has the derivative `e'` at `p` in the direction `q`, then `F_i(q) → e'`. -/
+theorem tendsto_of_energyDensity_line {F : I → W →ₗ[ℝ] ℝ} {p q : W} {e' : ℝ} {δ : I → ℝ}
+    {T : Set ℝ} (hT : T ∈ 𝓝 0)
+    (hlim : ∀ s ∈ T, Tendsto (fun i ↦ ℰ i (p + s • q)) l (𝓝 (e (p + s • q))))
+    (he : HasDerivAt (fun s : ℝ ↦ e (p + s • q)) e' 0)
+    (hle : ∀ᶠ i in l, ∀ s ∈ T, ℰ i (p + s • q) ≤ F i (p + s • q))
+    (hge : ∀ᶠ i in l, F i p ≤ ℰ i p + δ i) (hδ : Tendsto δ l (𝓝 0)) :
+    Tendsto (fun i ↦ F i q) l (𝓝 e') := by
+  have h := (tendsto_of_supergradient (l := l) (G := fun i s ↦ ℰ i (p + s • q)) (σ := fun s ↦ s)
+    (D := fun i ↦ F i q) (Q := fun i ↦ -F i p) hT hlim he (hasDerivAt_id 0) one_pos (by
+      filter_upwards [hle] with i h s hs
+      refine (h s hs).trans (le_of_eq ?_)
+      rw [map_add, map_smul, smul_eq_mul]
+      ring) (by
+      filter_upwards [hge] with i h
+      simpa using h) hδ).1
+  rwa [div_one] at h
+
+/-- **The energy density is concave in the couplings**, as a limit of infima of linear functions. -/
+theorem concaveOn_energyDensity [l.NeBot] {S : Set W} (hS : Convex ℝ S)
+    (hlim : ∀ p ∈ S, Tendsto (fun i ↦ ℰ i p) l (𝓝 (e p)))
+    (h : ∀ i, ∀ p ∈ S, ∀ η > 0, ∃ F : W →ₗ[ℝ] ℝ, (∀ q ∈ S, ℰ i q ≤ F q) ∧ F p ≤ ℰ i p + η) :
+    ConcaveOn ℝ S e := by
+  refine ⟨hS, fun x hx y hy a b ha hb hab ↦ ?_⟩
+  have hz := hS hx hy ha hb hab
+  refine le_of_tendsto_of_tendsto' (((hlim x hx).const_mul a).add ((hlim y hy).const_mul b))
+    (hlim _ hz) fun i ↦ le_of_forall_pos_le_add fun η hη ↦ ?_
+  obtain ⟨F, h1, h2⟩ := h i _ hz η hη
+  refine le_trans (add_le_add (mul_le_mul_of_nonneg_left (h1 x hx) ha)
+    (mul_le_mul_of_nonneg_left (h1 y hy) hb)) (le_trans (le_of_eq ?_) h2)
+  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- **On every line of couplings the energy density is differentiable at all points but countably
+many.** -/
+theorem countable_not_differentiableAt_line {S : Set W} (he : ConcaveOn ℝ S e) (p q : W)
+    (hS : IsOpen {s : ℝ | p + s • q ∈ S}) :
+    {s : ℝ | p + s • q ∈ S ∧ ¬DifferentiableAt ℝ (fun s : ℝ ↦ e (p + s • q)) s}.Countable := by
+  have h1 : ConcaveOn ℝ {s : ℝ | p + s • q ∈ S} fun s : ℝ ↦ e (p + s • q) := by
+    refine ⟨fun x hx y hy a b ha hb hab ↦ ?_, fun x hx y hy a b ha hb hab ↦ ?_⟩
+    · have h2 := he.1 hx hy ha hb hab
+      rw [Set.mem_ofPred_eq]
+      convert h2 using 1
+      rw [smul_add, smul_add, add_add_add_comm, ← add_smul, hab, one_smul, smul_smul, smul_smul,
+        ← add_smul, smul_eq_mul, smul_eq_mul]
+    · refine (he.2 hx hy ha hb hab).trans (le_of_eq (congrArg e ?_))
+      rw [smul_add, smul_add, add_add_add_comm, ← add_smul, hab, one_smul, smul_smul, smul_smul,
+        ← add_smul, smul_eq_mul, smul_eq_mul]
+  have h2 := countable_not_differentiableAt_of_concaveOn h1
+  rwa [hS.interior_eq] at h2
+
+end Couplings
+
+/-! ### The Kogut–Susskind parametrization -/
 
 /-- **The electric and the magnetic energy from the energy density.** Let `e_i(t) → e(t)` for every
 `t > 0`, let `e` have the derivative `e'` at `g > 0`, and let `D_i`, `Q_i` satisfy

@@ -234,6 +234,9 @@ theorem cut_apply_of_mem {B : Set X} {x : X} (hx : x ∈ B) (ψ : ℓ²(X, ℂ))
 theorem cut_apply_of_notMem {B : Set X} {x : X} (hx : x ∉ B) (ψ : ℓ²(X, ℂ)) : cut B ψ x = 0 := by
   simp [cut, hx]
 
+theorem isSelfAdjoint_cut (B : Set X) : IsSelfAdjoint (cut B) :=
+  isSelfAdjoint_mulOp _ _ _
+
 /-- The restrictions of a square-summable function to finite sets converge to it. -/
 theorem tendsto_cut (u : ℓ²(X, ℂ)) :
     Tendsto (fun S : Finset X ↦ cut (S : Set X) u) atTop (𝓝 u) := by

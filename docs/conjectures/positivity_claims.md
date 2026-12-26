@@ -3,7 +3,7 @@
 Search of 2026-12-26 for statements that a representation of a lattice gauge theory has positive weights or
 no sign problem. It covered `hep-lat` abstracts and the TeX sources of about 60 papers on dual, flux, subset, fermion
 bag and tensor network formulations. It is not complete. Line numbers refer to the TeX sources on arXiv. Nothing
-on this page is formalized.
+on this page is formalized, except where a separate record is named.
 
 ## Two-flavor lattice QCD at strong coupling in continuous time
 
@@ -43,8 +43,8 @@ and `E_{d'u}`. This changes the trace at a site by a sign, and the product of th
 basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
 The upper half of the states has not been treated.
 
-**Status.** Refuted numerically with small exact integers, on the identification above; no search result discusses
-negative weights at nonzero baryon number. How often they occur in the simulations of the source is not known.
+**Status.** Refuted, with proofs in Lean on the identification above. See `strong_coupling_two_flavors.md`, also for the
+size of the effect.
 
 ## Center subsets in one-dimensional QCD with several flavors
 
@@ -61,7 +61,24 @@ analysis for `N_f = 2`. arXiv:1310.6645, line 201, repeats the threshold as a fa
 
 **Numerical test.** Minimization of the sum divided by the sum of absolute values gives `0.605`, `0.335` and `0.034` for
 `N_f = 3, 4, 5`, the last two at `P = diag(1,-1,-1)` up to a center element, `A = 2`, `μ = 0.962`, and `-0.270` for `N_f = 6`. So
-the claim appears to be true, and `N_f = 5` is close to the boundary.
+the claim appeared to be true, and `N_f = 5` is close to the boundary.
+
+**Status: proved in Lean** (`LGTLean/SubsetMethod/`), for `N_f = 1, …, 5`, with the Haar average not involved: the
+statement is pointwise in `P`.
+
+| Statement | Declaration |
+|---|---|
+| The determinant in the eigenvalues of `P`; the two inequalities for `tr P` | `diracDet_eq_prod`, `neg_le_re_cube`, `deltoid_le` |
+| The weight `σ(Ω_P)` | `subsetWeight` |
+| `σ(Ω_P)` as a polynomial | `subsetWeight_eq` |
+| `σ(Ω_P) > 0` for `N_f ≤ 5`, all `P ∈ SU(3)`, all real `μ`, all masses | `subsetWeight_pos` |
+| `σ(Ω_P) = -193393034` for `N_f = 6`, zero mass, `P = diag(1,-1,-1)`, `cosh(3μ/T) = 9` | `exists_subsetWeight_neg` |
+
+*Proof.* The weight is a polynomial in `A`, `cosh(3μ/T)`, `|tr P|²` and `Re (tr P)³`. Shifted to the corner `A = 2`,
+`cosh(3μ/T) = 1`, and with the slack of the inequality for `Re (tr P)³` as a variable, it has only nonnegative coefficients
+for `|tr P| ≥ 1` and, in the Bernstein form, for `|tr P| ≤ 1`. For `N_f = 5` one part is a quintic in
+`cosh(3μ/T) - 1`, which is a sum of a square and positive terms. The positive factor `2^{-3 N_t N_f}` of the source is left
+out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 
 ## Others
 

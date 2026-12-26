@@ -23,7 +23,9 @@ conditional mutual information `I(A : C | B)` of the regional states
   `η² |1 - ω| ≤ 8 (|Z| - 1) log(e |Z|)² (δ₁ + δ₂)`, where `δ₁`, `δ₂` are the trace norms of the
   differences of the states of `Ω` and `ψ` on `A ∪ B` and on `B ∪ C`. Such a charge can be seen on
   one of these two regions.
-* `ManyBody.norm_one_sub_le_of_charge`: if `t_z Ω = Ω`, then `|1 - ω| ≤ δ₁ + δ₂`.
+* `ManyBody.norm_one_sub_mul_norm_inner_le`: such a vector satisfies
+  `|1 - ω| |⟨Ω, t_z Ω⟩| ≤ δ₁ + δ₂`, so `|1 - ω| ≤ δ₁ + δ₂` if `t_z Ω = Ω`
+  (`ManyBody.norm_one_sub_le_of_charge`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -379,6 +381,22 @@ theorem exists_visible_charge [Nontrivial Z] (hAB : Disjoint A B) (hAC : Disjoin
         (mul_nonneg (mul_nonneg (by norm_num) (by linarith)) (sq_nonneg _))
 
 omit [Fintype Z] [DecidableEq Z] in
+/-- **A unitary with a mean value makes the charge visible**: every vector `ψ` with
+`t_z ψ = ω u_z ψ`, `|ω| ≤ 1`, satisfies `|1 - ω| |⟨Ω, t_z Ω⟩| ≤ δ₁ + δ₂`. -/
+theorem norm_one_sub_mul_norm_inner_le (hAB : Disjoint A B) (hAC : Disjoint A C)
+    (hBC : Disjoint B C) (ht : IsUnitaryFamily t) (hu : IsUnitaryFamily u) {z : Z}
+    (h : toEuclideanLin (place C (t z)) Ω = toEuclideanLin (place (A ∪ B) (u z)) Ω)
+    {ψ : EuclideanSpace ℂ (Config β)} {ω : ℂ} (hω : ‖ω‖ ≤ 1)
+    (hψ : toEuclideanLin (place C (t z)) ψ = ω • toEuclideanLin (place (A ∪ B) (u z)) ψ) :
+    ‖1 - ω‖ * ‖⟪Ω, toEuclideanLin (place C (t z)) Ω⟫_ℂ‖ ≤ annulusDistance A B C Ω ψ := by
+  refine le_trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    (mul_traceNorm_le_annulusDistance hAB hAC hBC ht hu h hω hψ)
+  have h1 := trace_tracedState_threeState hAB hAC hBC Ω (t z) 1
+  rw [Matrix.mul_one, place_one, toLpLin_one, LinearMap.id_apply] at h1
+  rw [← h1]
+  exact norm_trace_le_traceNorm _
+
+omit [Fintype Z] [DecidableEq Z] in
 /-- **A unitary with a definite value makes the charge visible**: if even `t_z Ω = Ω`, then every
 vector `ψ` with `t_z ψ = ω u_z ψ`, `|ω| ≤ 1`, satisfies `|1 - ω| ≤ δ₁ + δ₂`. -/
 theorem norm_one_sub_le_of_charge (hAB : Disjoint A B) (hAC : Disjoint A C)
@@ -388,12 +406,9 @@ theorem norm_one_sub_le_of_charge (hAB : Disjoint A B) (hAC : Disjoint A C)
     {ψ : EuclideanSpace ℂ (Config β)} {ω : ℂ} (hω : ‖ω‖ ≤ 1)
     (hψ : toEuclideanLin (place C (t z)) ψ = ω • toEuclideanLin (place (A ∪ B) (u z)) ψ) :
     ‖1 - ω‖ ≤ annulusDistance A B C Ω ψ := by
-  have h2 := mul_traceNorm_le_annulusDistance hAB hAC hBC ht hu h hω hψ
-  have h3 : tracedState (t z) (threeState hAB hAC hBC Ω) = regionState Ω B := by
-    refine eq_of_forall_trace_mul_eq fun K ↦ ?_
-    rw [trace_tracedState_threeState, h1, inner_place]
-  rwa [h3, traceNorm_eq_re_trace_of_posSemidef (regionState_posSemidef B Ω),
-    trace_regionState_eq_one hΩ, Complex.one_re, mul_one] at h2
+  have h2 := norm_one_sub_mul_norm_inner_le hAB hAC hBC ht hu h hω hψ
+  have h3 : ⟪Ω, Ω⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hΩ]; simp
+  rwa [h1, h3, norm_one, mul_one] at h2
 
 end Group
 

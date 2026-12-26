@@ -3,8 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Net.GroundStateClustering
-import LGTLean.Reduction.BoxCompression
+import LGTLean.Reduction.SiteNet
 
 /-!
 # Exponential clustering without a cutoff
@@ -44,27 +43,8 @@ theorem compressMatrix_boxConfig_mul [DecidableEq E] {A A' : Finset E} (hA : Dis
     {O O' : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hO : O ∈ (configNet E κ).region A)
     (hO' : O' ∈ (configNet E κ).region A') (s : E → Finset κ) :
     compressMatrix (boxConfig s) (O * O') =
-      compressMatrix (boxConfig s) O * compressMatrix (boxConfig s) O' := by
-  classical
-  ext x y
-  set z : ∀ e, s e := A.piecewise y x with hz
-  have hzz : boxConfig s z = A.piecewise (boxConfig s y) (boxConfig s x) := funext fun e ↦ by
-    by_cases he : e ∈ A <;> simp [boxConfig, hz, he]
-  rw [Matrix.mul_apply, compressMatrix_apply, configNet_mul_apply hA hO hO', ← hzz,
-    Finset.sum_eq_single z]
-  · rfl
-  · intro w _ hw
-    obtain ⟨e, he⟩ := Function.ne_iff.1 hw
-    rw [compressMatrix_apply, compressMatrix_apply]
-    by_cases heA : e ∈ A
-    · rw [(mem_configNet_region_iff.1 hO').1 _ _ ⟨e, Finset.disjoint_left.1 hA heA, fun h ↦ he ?_⟩,
-        mul_zero]
-      rw [hz, Finset.piecewise_eq_of_mem _ _ _ heA]
-      exact Subtype.ext h
-    · rw [(mem_configNet_region_iff.1 hO).1 _ _ ⟨e, heA, fun h ↦ he ?_⟩, zero_mul]
-      rw [hz, Finset.piecewise_eq_of_notMem _ _ _ heA]
-      exact (Subtype.ext h).symm
-  · exact fun h ↦ absurd (Finset.mem_univ _) h
+      compressMatrix (boxConfig s) O * compressMatrix (boxConfig s) O' :=
+  LGT.FluxTail.isSiteNet_configNet.compressMatrix_mul hA hO hO' s
 
 end ManyBody
 
