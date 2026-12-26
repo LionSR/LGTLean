@@ -131,6 +131,61 @@ theorem levelBounds_nonempty_of_le {j : ℕ} (hjk : j ≤ k) (h : (levelBounds K
   rintro _ ⟨i, rfl⟩
   exact ⟨_, rfl⟩
 
+/-- An orthonormal family of `k + 1` vectors of `K` in the domain gives a bound at level `k`. -/
+theorem levelBounds_nonempty_of_orthonormal {a z : Fin (k + 1) → ℓ²(X, ℂ)} (ha : Orthonormal ℂ a)
+    (haK : ∀ i, a i ∈ K) (hz : ∀ i x, z i x = d x * a i x) : (levelBounds K d 0 k).Nonempty := by
+  refine ⟨∑ i, ‖z i‖, a, ha.linearIndependent, haK, fun w hw ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hw
+  refine ⟨∑ i, c i • z i, fun x ↦ ?_, ?_⟩
+  · rw [lp.coeFn_sum, lp.coeFn_sum, Finset.sum_apply, Finset.sum_apply, Finset.mul_sum]
+    change _ = _ + (0 : ℂ)
+    rw [add_zero]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    change c i * z i x = d x * (c i * a i x)
+    rw [hz]
+    ring
+  · set w := ∑ i, c i • a i with hw'
+    have hc : ∀ i, ‖c i‖ ≤ ‖w‖ := fun i ↦ by
+      have h1 : ⟪a i, w⟫_ℂ = c i := ha.inner_right_fintype c i
+      rw [← h1]
+      simpa [ha.1 i] using norm_inner_le_norm (𝕜 := ℂ) (a i) w
+    have h2 : ‖∑ i, c i • z i‖ ≤ ∑ i, ‖w‖ * ‖z i‖ :=
+      norm_sum_le_of_le _ fun i _ ↦ by
+        rw [norm_smul]
+        exact mul_le_mul_of_nonneg_right (hc i) (norm_nonneg _)
+    rw [← Finset.mul_sum] at h2
+    refine ((Complex.re_le_norm _).trans (norm_inner_le_norm _ _)).trans ?_
+    calc ‖w‖ * ‖∑ i, c i • z i‖ ≤ ‖w‖ * (‖w‖ * ∑ i, ‖z i‖) :=
+          mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
+      _ = _ := by ring
+
+/-- A further vector of `K` in the domain, orthogonal to `k` orthonormal eigenvectors, gives a bound
+at level `k`. -/
+theorem levelBounds_nonempty_of_eigen {Ψ : Fin k → ℓ²(X, ℂ)} {E : Fin k → ℝ}
+    (hΨK : ∀ j, Ψ j ∈ K) (hΨ : Orthonormal ℂ Ψ)
+    (hE : ∀ j x, d x * Ψ j x + T (Ψ j) x = E j * Ψ j x) {w z : ℓ²(X, ℂ)} (hw : w ∈ K)
+    (hw0 : w ≠ 0) (hwΨ : ∀ j, ⟪Ψ j, w⟫_ℂ = 0) (hz : ∀ x, z x = d x * w x + T w x) :
+    (levelBounds K d 0 k).Nonempty := by
+  have hn : ‖w‖ ≠ 0 := norm_ne_zero_iff.2 hw0
+  refine levelBounds_nonempty_of_orthonormal
+    (a := (Fin.snoc Ψ (((‖w‖⁻¹ : ℝ) : ℂ) • w) : Fin (k + 1) → ℓ²(X, ℂ)))
+    (z := (Fin.snoc (fun j ↦ (E j : ℂ) • Ψ j - T (Ψ j))
+      (((‖w‖⁻¹ : ℝ) : ℂ) • (z - T w)) : Fin (k + 1) → ℓ²(X, ℂ)))
+    (orthonormal_snoc hΨ ?_ fun j ↦ ?_) (fun j ↦ ?_) fun j x ↦ ?_
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hn]
+  · rw [inner_smul_right, hwΨ, mul_zero]
+  · refine Fin.lastCases ?_ (fun j ↦ ?_) j
+    · rw [Fin.snoc_last]; exact K.smul_mem _ hw
+    · rw [Fin.snoc_castSucc]; exact hΨK j
+  · refine Fin.lastCases ?_ (fun j ↦ ?_) j
+    · rw [Fin.snoc_last, Fin.snoc_last]
+      change ((‖w‖⁻¹ : ℝ) : ℂ) * (z x - T w x) = d x * (((‖w‖⁻¹ : ℝ) : ℂ) * w x)
+      rw [hz]
+      ring
+    · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
+      change (E j : ℂ) * Ψ j x - T (Ψ j) x = d x * Ψ j x
+      linear_combination -hE j x
+
 /-! ### The levels are the eigenvalues -/
 
 /-- `n` orthonormal eigenvectors whose energies are the first `n` levels, below all other energies.
@@ -232,6 +287,112 @@ theorem exists_eigenvectors_level [K.HasOrthogonalProjection] {m : ℝ} (hm : �
     change ((‖w‖⁻¹ : ℝ) : ℂ) * z x = d x * (((‖w‖⁻¹ : ℝ) : ℂ) * w x) + ((‖w‖⁻¹ : ℝ) : ℂ) * T w x
     rw [hz]
     ring
+
+/-! ### The levels of a diagonal operator with a band -/
+
+/-- A vector without components of an energy below `γ` has an energy of at least `γ`. -/
+theorem mul_norm_sq_le_of_forall {γ : ℝ} {w z : ℓ²(X, ℂ)}
+    (hz : ∀ x, z x = d x * w x + (0 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) w x)
+    (hw : ∀ x, w x ≠ 0 → γ ≤ d x) : γ * ‖w‖ ^ 2 ≤ (⟪w, z⟫_ℂ).re := by
+  have hz' : ∀ x, z x = d x * w x := fun x ↦ by simpa using hz x
+  have hs : Summable fun x ↦ d x * ‖w x‖ ^ 2 := by
+    refine (Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) w z)).summable.congr fun x ↦ ?_
+    rw [hz' x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+      ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [← tsum_diag_eq_inner hz', ← tsum_norm_sq, ← tsum_mul_left]
+  refine Summable.tsum_le_tsum (fun x ↦ ?_) ((FluxTail.summable_norm_sq w).mul_left _) hs
+  by_cases h0 : w x = 0
+  · rw [h0]; simp
+  · exact mul_le_mul_of_nonneg_right (hw x h0) (sq_nonneg _)
+
+/-- **The levels of a diagonal operator with a band.** Let `d ≥ 0`, let `v` be a vector of `K`
+without energy, and let `u_i`, `i < m`, be vectors of `K` with the energy `ε ≥ 0`, all independent.
+Let the energy be at least `ε` on the vectors of `K` orthogonal to `v`, and at least `γ` on those
+orthogonal to `v` and to all `u_i`. Then `e_0 = 0`, `e_1 = … = e_m = ε` and `γ ≤ e_{m+1}`. -/
+theorem level_of_band (hd : ∀ x, 0 ≤ d x) {v : ℓ²(X, ℂ)} {m : ℕ} {u : Fin m → ℓ²(X, ℂ)}
+    {ε γ : ℝ} (hε : 0 ≤ ε) (hv : v ∈ K) (hu : ∀ i, u i ∈ K)
+    (hli : LinearIndependent ℂ (Fin.cons v u : Fin (m + 1) → ℓ²(X, ℂ)))
+    (hdv : ∀ x, (d x : ℂ) * v x = 0) (hdu : ∀ i x, (d x : ℂ) * u i x = ε * u i x)
+    (h1 : ∀ w ∈ K, ⟪v, w⟫_ℂ = 0 → ∀ x, w x ≠ 0 → ε ≤ d x)
+    (h2 : ∀ w ∈ K, ⟪v, w⟫_ℂ = 0 → (∀ i, ⟪u i, w⟫_ℂ = 0) → ∀ x, w x ≠ 0 → γ ≤ d x) :
+    (∀ j ≤ m, (levelBounds K d 0 j).Nonempty) ∧ level K d 0 0 = 0 ∧
+      (∀ j, 1 ≤ j → j ≤ m → level K d 0 j = ε) ∧
+      ((levelBounds K d 0 (m + 1)).Nonempty → γ ≤ level K d 0 (m + 1)) := by
+  have hall : ∀ i, (Fin.cons v u : Fin (m + 1) → ℓ²(X, ℂ)) i ∈ K := fun i ↦ by
+    refine Fin.cases ?_ (fun i ↦ ?_) i
+    · rw [Fin.cons_zero]; exact hv
+    · rw [Fin.cons_succ]; exact hu i
+  -- the energies are zero or `ε`, so at most `ε`
+  have hmem : ε ∈ levelBounds K d 0 m := by
+    refine ⟨_, hli, hall, fun w hw ↦ ?_⟩
+    have h3 : ∃ s : ℓ²(X, ℂ), ∃ c : ℂ, w = c • v + s ∧ ∀ x, (d x : ℂ) * s x = ε * s x := by
+      rw [Fin.range_cons, Submodule.span_insert, Submodule.mem_sup] at hw
+      obtain ⟨y, hy, s, hs, rfl⟩ := hw
+      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
+      refine ⟨s, c, rfl, fun x ↦ ?_⟩
+      induction hs using Submodule.span_induction with
+      | mem s hs => obtain ⟨i, rfl⟩ := hs; exact hdu i x
+      | zero => simp
+      | add s t _ _ hs ht =>
+        rw [lp.coeFn_add, Pi.add_apply, mul_add, hs, ht, mul_add]
+      | smul c s _ hs =>
+        change (d x : ℂ) * (c * s x) = ε * (c * s x)
+        linear_combination c * hs
+    obtain ⟨s, c, rfl, hs⟩ := h3
+    have hz : ∀ x, ((ε : ℂ) • s) x = d x * (c • v + s) x := fun x ↦ by
+      change (ε : ℂ) * s x = d x * (c * v x + s x)
+      rw [mul_add, hs]
+      linear_combination -c * hdv x
+    refine ⟨(ε : ℂ) • s, fun x ↦ by rw [hz]; simp, ?_⟩
+    have hle : ∀ x, (c • v + s) x ≠ 0 → d x ≤ ε := fun x hx ↦ by
+      by_contra hlt
+      have h4 : s x = 0 := by
+        have h5 : ((d x - ε : ℝ) : ℂ) * s x = 0 := by push_cast; linear_combination hs x
+        exact (mul_eq_zero.1 h5).resolve_left
+          (Complex.ofReal_ne_zero.2 (sub_ne_zero.2 (not_le.1 hlt).ne'))
+      have h5 : v x = 0 := (mul_eq_zero.1 (hdv x)).resolve_left
+        (Complex.ofReal_ne_zero.2 (hε.trans_lt (not_le.1 hlt)).ne')
+      refine hx ?_
+      change c * v x + s x = 0
+      rw [h4, h5, mul_zero, add_zero]
+    rw [← tsum_diag_eq_inner hz, ← tsum_norm_sq, ← tsum_mul_left]
+    refine Summable.tsum_le_tsum (fun x ↦ ?_) ?_
+      ((FluxTail.summable_norm_sq (c • v + s)).mul_left _)
+    · by_cases h0 : (c • v + s) x = 0
+      · rw [h0]; simp
+      · exact mul_le_mul_of_nonneg_right (hle x h0) (sq_nonneg _)
+    · refine (Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) (c • v + s)
+        ((ε : ℂ) • s))).summable.congr fun x ↦ ?_
+      rw [hz x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+        ← Complex.ofReal_mul, Complex.ofReal_re]
+  have hne : ∀ j ≤ m, (levelBounds K d 0 j).Nonempty := fun j hj ↦
+    levelBounds_nonempty_of_le hj ⟨_, hmem⟩
+  have hmono : ∀ j ≤ m, ε ∈ levelBounds K d 0 j := fun j hj ↦ by
+    obtain ⟨a, ha, haK, hae⟩ := hmem
+    have h3 : j + 1 ≤ m + 1 := Nat.succ_le_succ hj
+    refine ⟨fun i ↦ a (Fin.castLE h3 i), ha.comp _ (Fin.castLE_injective h3), fun i ↦ haK _,
+      fun w hw ↦ hae w (Submodule.span_mono ?_ hw)⟩
+    rintro _ ⟨i, rfl⟩
+    exact ⟨_, rfl⟩
+  refine ⟨hne, le_antisymm (level_le hd ?_) ?_, fun j hj1 hjm ↦
+    le_antisymm (level_le hd (hmono j hjm)) ?_, fun hm ↦ ?_⟩
+  · have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+    have hv0 : v ≠ 0 := by simpa using hli.ne_zero 0
+    refine ⟨fun _ ↦ v, LinearIndependent.of_subsingleton 0 hv0, fun _ ↦ hv, fun w hw ↦ ⟨0, ?_, ?_⟩⟩
+    · rw [Set.range_const, Submodule.mem_span_singleton] at hw
+      obtain ⟨c, rfl⟩ := hw
+      intro x
+      change (0 : ℂ) = d x * (c * v x) + 0
+      linear_combination -c * hdv x
+    · simp
+  · exact le_level_of_orthogonal (b := fun _ ↦ 0)
+      (fun w _ _ z hz ↦ mul_norm_sq_le_of_forall hz fun x _ ↦ hd x) (hne 0 (Nat.zero_le _))
+  · exact le_level_of_orthogonal (b := fun _ ↦ v) (fun w hw h0 z hz ↦
+      mul_norm_sq_le_of_forall hz (h1 w hw (h0 ⟨0, hj1⟩))) (hne j hjm)
+  · refine le_level_of_orthogonal (b := (Fin.cons v u : Fin (m + 1) → ℓ²(X, ℂ)))
+      (fun w hw h0 z hz ↦ mul_norm_sq_le_of_forall hz (h2 w hw ?_ fun i ↦ ?_)) hm
+    · simpa using h0 0
+    · simpa using h0 i.succ
 
 /-! ### All levels at once -/
 
