@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The first argument recorded there, for `J ≥ J₀`, is wrong at step 6 and is not used. Section 5 (the diagram in two fields) is **proved in Lean** as far as it goes, `LGT.Z2.exists_twoFieldPhases` and `LGT.Z2.exists_twoFieldOrder_rectangle`. No human expert has read the proofs.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field): the theorem of 4.4 is **proved in Lean** for every `J > 0`, `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), with the main estimate by the proof in 4.5 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). The proof in linear order and the diagram in two fields are in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument, for `J ≥ J₀`, is wrong and is recorded in section 6 only. No human expert has read the proofs.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -52,7 +52,7 @@ Not proved: the flux energy `σL` for odd `L` and `a > l|β|`.
 2. In the dual model `ψ_s` is the ground state with antiperiodic boundary conditions. An average over the flips of some spins at the time zero takes out links in time there. In a box around the region the signs can be removed, so the models for `s` and `1` differ by a positive factor that depends on the spins outside the box only (`LGT.Ising.abs_signedMean_sub_le`).
 3. For any such factor the expectation of a function of the spins in `A`, `|f| ≤ 1`, differs by at most `4 Σ_{a ∈ A} ⟨σ_a⟩`, where all spins outside the box are `+1` (`LGT.Ising.abs_weightedMean_sub_le`, from the four functions theorem). This decays by the finite criterion (`LGT.Ising.plusMean_box_le`).
 
-No mixing for twisted signs (step 4 of section 4.2) is needed for this. The constant `C_n` grows exponentially with `n`, so this is a statement for regions of a fixed size, not yet for all operators of norm one on regions of a size proportional to `L`. That products of `X_e` and `W_p` span the gauge-invariant operators of a contractible region is not proved here.
+No mixing for twisted signs is needed for this. The constant `C_n` grows exponentially with `n`, so this is a statement for regions of a fixed size, not yet for all operators of norm one on regions of a size proportional to `L`. That products of `X_e` and `W_p` span the gauge-invariant operators of a contractible region is not proved here.
 
 ## 3. Paper check: the gap in the confined phase
 
@@ -94,114 +94,7 @@ For small `a` *and* `λ` (compared with `b` and `J`) this is a theorem, arXiv:10
 
 The proof is that of 4.4 with the estimate in one box from 4.5. `λ₀` can be chosen for all `a ≤ a₀ < l|β|` at once, see section 5. *Limits:* no value of `λ₀`, which may tend to `0` for `a → l|β|` and for `J → 0`; for `λ ≠ 0` the theorem is about the levels and the gap; that the four states look alike locally is proved for `λ = 0` only, in the gauge theory. The converse, no topological order for `a ≥ l|β|`, is proved for the gauge theory (`J = λ = 0`, with the Gauss law).
 
-The rest of 4.1, 4.2 and 4.3 is about an earlier argument, for large `J` only, which is wrong at one step. It is kept because it shows where such arguments fail.
-
-**Claim of the earlier argument.** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
-
-The sign of `λ` plays no role: conjugation with the product of all `X_e` changes it and leaves the other terms. So let `λ ≥ 0`; then all weights below are positive, and this is used.
-
-**Status.** The claim follows from the theorem above, but the argument in 4.2 does not prove it: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1).
-
-*The error.* Step 6 (a) says that a block `B` of the complement contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`. Step 5 (b), which is used for it, needs the same fixed spins after the flip that identifies the signs, and the complement also has the spins of the other tubes of `G` as fixed spins. If the surface of `γ` passes between two tubes of `G`, the flip changes the spins of one of them, and the block between them contributes a constant, however far `T` is.
-
-*Counterexample to the step.* Let `γ` be a horizontal loop around a disc of `A` plaquettes, and let `G` consist of small tubes that cover a fixed part of the disc from above and from below, one block apart, with the spins `+1` above and `-1` below. At `a = 0` each covered column gives `sinh(bℓ)` without `γ` and `cosh(bℓ)` with it, so `Z_V^γ/Z_V` is `coth(bℓ)^{A'}` with `A'` proportional to `A`, up to a factor close to one. This is larger than every `C(ℓ)^{|T|} ε^{-|T|}`, since `|T|` grows like the length of `γ` only. So the supremum of the odds over all `G` cannot be summed over large loops. In step 7 (a) the same happens for two static lines at a large distance.
-
-*What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. Another argument that avoids the tubes is in 4.4. A second possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
-
-*Smaller corrections to 4.2, from the same check.* They are not yet made in the text below.
-
-* Step 1: the winding in space of `Γ` is even because the trace is periodic in time.
-* (2.1) needs a bounded number of time intervals of `D` over each point of space.
-* Step 5 (b): `d` has to stay below a fixed fraction of `M`. The sides of the blocks have to be allowed in `[ℓ, 2ℓ]`.
-* Step 6 (a): a horizontal loop needs reversed links in time. Their weight at fixed spins is not bounded uniformly in the time step, so they have to be moved into the complement. The factor `(Cε)^k` should be `(Cε)^{k/2}`.
-* Step 6 (c): the weight in (6.1) should be `Σ_{B ⊂ T} e^{θ' d(B, x_0)}`. The first application fails near the seam of `σ`; the seam has to be moved to a distance `M/2` from `q`.
-* Step 7 (b): a gap alone is not enough with `2^{L²}` states. In Lean the sum over the states is bounded by `LGT.Ising.exists_twistedTrace_pow_le`, `LGT.Ising.exists_le_twistedTrace` and `LGT.Ising.twistedTrace_le`.
-
-### 4.2 The argument, with a wrong step 6
-
-*Conventions.* Time is discrete with the step `1/(m + 1)`, and all constants are independent of `m`, `L` and the inverse temperature `u`. Distances in time are measured in units of time. `C_1, C_2, …` depend on `a, b`; constants that also depend on the block size `ℓ` are written `C(ℓ)` and may change from line to line. A sum over sites on a face in space carries the coupling `~ a/(m + 1)` of the links through it, so it is an integral over the time. The *oscillation* `osc_x(g)` is the largest change of `g` if the spin at `x` is flipped.
-
-**1. The classical model.** A configuration is a set `Γ` of closed lines, the paths of the charges, with the weight `λ` for each step in space (`λ/(m + 1)` per time step) and `e^{-2J}` for a unit of time on each line, and spins `s` on the plaquettes with the weight of the dual Ising model with reversed signs on a surface that ends on `Γ`. `Γ` is a boundary mod 2, since `Π_v A_v = 1`. The eight holonomies `σ` are the signs around the torus: `Tr e^{-uH_λ} = ½ Σ_σ Z^σ(u)`.
-
-**2. Pairs of spins.** For every domain `D` with trivial signs, all fixed spins outside and all fields, the influence of the spin at `z` on that at `x` is at most `4 e^{-κ|x - z|}`. *In Lean:* `LGT.Ising.exists_mixing`. If `z` is a fixed spin outside `D`, coupled to `D` by a link of coupling `t`, the influence is at most `2t` times the correlation without fields of `x` with the inner end, summed over these links. Let `I_D(x, z)` be this bound. Then for all `x ∈ D`
-
-`Σ_{z ∉ D} I_D(x, z) ≤ C_1`, and `Σ_{z ∉ D} I_D(x, z) ≤ C_1 r² e^{-κ dist(x, D^c)}` if `D` is contained in a ball of radius `r`. (2.1)
-
-A flip of one fixed spin upwards moves the measure on `D` upwards in the sense of FKG. In a monotone coupling the probability that the spins at `x` differ is half the difference of the means. So for every function `g` of all spins the conditional mean `K_D g` given the spins outside `D` satisfies
-
-`osc_z(K_D g) ≤ osc_z(g) + Σ_{x ∈ D} osc_x(g) I_D(x, z)` for `z ∉ D`, and `osc_x(K_D g) = 0` for `x ∈ D`. (2.2)
-
-**3. The tube.** Divide space-time into blocks of side `ℓ`. The tube `T(Γ)` consists of all blocks that `Γ` meets and their neighbours; its connected components are the tubes `T_i`, and `γ_i` is the part of `Γ` in `T_i`. Outside `T(Γ)` the signs are trivial in every ball of radius `r < ℓ/2`: a closed path in the ball bounds a disc in the ball, and if a line of `Γ` met the disc, the path would be at a distance of at most `2r < ℓ` from this line, hence in the tube.
-
-**4. Lemma (mixing in the complement).** There are `r`, `θ > 0`, `C_2` that depend on `a, b` only, such that for `ℓ > 2r`, for every domain `W` in which the signs are trivial in balls of radius `r`, and any spins outside, `|E_W^τ g - E_W^{τ'} g| ≤ Σ_{x ∈ W} osc_x(g) J(x, z)`, if `τ, τ'` differ at `z` only, with `Σ_z J(x, z) e^{θ|x - z|} ≤ C_2`.
-
-*Proof.* Let `K_c` be the conditional mean for `D_c = W ∩ B_r(c)`. The measure `E_W` is invariant under `K_c`. Let `P_t` be the semigroup in which every `K_c` acts at the rate 1, `c` in a lattice of centres of spacing 1 (in space and time), and `ν` the number of centres in a ball of radius `r`, up to a bounded factor. For `x ∈ W` the rate at which `osc_x` is removed is `ν`. The oscillation at `x` creates by (2.2) and (2.1) oscillations outside `D_c` with the total rate `Σ_{c : x ∈ D_c} min(C_1, C_1 r² e^{-κ dist(x, ∂B_r(c))})`; spins outside `B_r(c)` count here, and spins of `W^c` inside the ball only receive. The centres with `dist(x, ∂B_r(c)) ≤ (3 log r)/κ` are a fraction `C log r/(κ r)` of all, the others give at most `C_1 r^{-1} ν`. The spins of `W^c` inside `B_r(c)` are fixed and never removed; what is created there is counted once and does not spread. So the total oscillation in `W` satisfies `dO/dt ≤ -(1 - C log r/r) ν O ≤ -(ν/2) O` for `r` large. With the weight `e^{θ|x - x_0|}`, `θ = 1/(8r)`, the creation grows by at most a factor `e^{2rθ} < 2`, and `dO_θ/dt ≤ -(ν/4) O_θ`. Hence `P_t g` tends to the constant `E_W g` in `W`, and the oscillation created at the fixed spin `z` is at most `∫_0^∞ Σ_c Σ_x osc_x(P_t g) I_{D_c}(x, z) dt`. For `osc(g)` concentrated at `x_0` this is `J(x_0, z)`, and the sum with the weights is at most `C_1 ν · 2 · 4/ν`. ∎
-
-*(The fixed spins inside a ball are the point where all finite domains are needed in step 2. `dist` in (2.1) is the distance to the boundary of the ball only for the spins `z` outside the ball; for `z ∈ W^c ∩ B_r(c)` one uses the first bound in (2.1).)*
-
-**5. Lemma (block by block).** Let `W` be a union of blocks as in step 4, with fixed spins outside. Order all blocks of the torus and let `W_B` be the part of `W` before `B`. Then `log Z_W = Σ_{B ⊂ W} log R_B`, `R_B = E_{W_B}[h_B]`, where `h_B` is the sum over the spins in `B` of the weight of `B` and of its links to `W_B` and to fixed spins. Here `W_B` has free boundary conditions towards `W ∖ W_B`.
-
-(a) `e^{-C(ℓ)} ≤ h_B/ĥ ≤ e^{C(ℓ)}` for a constant `ĥ`, and `Σ_x osc_x(h_B) ≤ C(ℓ) ĥ`.
-
-(b) Consider two such systems that agree, up to a flip of spins, in the ball of radius `d` around `B`: the same blocks, the same fixed spins, and signs with the same products on closed paths in the ball. Then `|log R_B - log R'_B| ≤ C(ℓ) e^{-θd}`.
-
-*Proof of (b).* Let `D` be the part of `W_B` in blocks at a distance of at most `d - 2ℓ` from `B`. Both `R_B` and `R'_B` are averages of `E_D[h_B]` over spins next to `D`, after the flip that identifies the signs. By step 4 and (a), `E_D[h_B]` changes by at most `Σ_x osc_x(h_B) Σ_z J(x, z) ≤ C(ℓ) ĥ e^{-θ(d - 4ℓ)}` between any two choices of these spins. For small `d` use (a). ∎
-
-**6. The gas of tubes.** A *label* `g = (T, γ, s_T)` is a tube with its lines and its spins. A configuration is a set `G` of labels with tubes that do not touch, and the spins in the complement are summed. Let `π^σ` be the probability distribution on the sets `G` given by the weights, and `o_g(G)` the odds of `g` if the other labels are `G`. We keep only labels with a diameter less than `M/4`, `M = min(L, u)`; the others are treated in step 7. Such a `T` lies in a ball without holonomy, so `γ` can be removed without a change of `σ`.
-
-(a) *Odds.* `o_g(G) ≤ ô_g`, with `Σ_{g : T ∋ B} ô_g e^{|T|} ≤ ε'`, where `ε' → 0` for `ε = λ ℓ³ + ℓ² e^{-2Jℓ} → 0` at fixed `ℓ`; and `ô_g` contains at least a factor `λ²`, uniformly for bounded `λ`.
-
-*Proof.* Without `g` the spins in `T` are summed, so `o_g(G) = P_G(s_T) · ρ(γ) · (w^γ/w^0)(s_T) · (Z_V^γ/Z_V)(s_T)`. Here `P_G` is the distribution of the spins in `T` for `G` without `g`, `ρ(γ)` the weight of the lines, `w` the weight in `T`, and `Z_V` the sum over the complement of all tubes, with the holonomy around `γ` in `Z_V^γ`. All links with changed signs can be chosen in `T` and on a surface in `V`. First, `w^γ/w^0 ≤ C(ℓ)^{|T|}`, since the reversed links are links in space with the total coupling `C a ℓ³` per block. Second, by step 5 (b) each block `B` of `V` contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`: a closed path in a ball that does not meet `T` is not linked with `γ`. The sum over `B` is at most `C(ℓ)|T|`. Third, `P_G(s_T) ≤ C(ℓ)^{|T|} P^{ref}(s_T)` for a fixed product measure `P^{ref}` over the blocks. Finally the integral of `ρ` over all `γ` with a given set of `k` blocks met by `γ` is at most `(C ε)^k`, since each of these blocks contains a step in space or is crossed in time, and `|T| ≤ 27 k`. A closed line of a diameter less than `u` has at least two steps in space. Choose `ε` small after `ℓ`, and sum over connected sets of blocks. ∎
-
-(b) *Influence.* If `g'` does not touch `g`, then `|log o_g(G ∪ g') - log o_g(G)| ≤ C(ℓ) |T_g| e^{-θ d(g, g')/4}` for every `G`.
-
-*Proof.* This is a mixed second difference of `log Z` in the presence of `g` and of `g'`. The weights inside the tubes cancel. In the sum of step 5 the term of a block `B` changes by at most `C(ℓ) e^{-θ d(B, g)}` if `g` is added, for `B ⊄ T_g`, and similarly for `g'`. So the mixed difference is at most `2 C(ℓ) e^{-θ max(d(B, g), d(B, g'))}`, also for the blocks of `T_g` or `T_{g'}`, which occur in two of the four terms only. Since `max ≥ (d + d')/2 ≥ d/4 + d(g, g')/4 - C ℓ`, the sum over `B` gives the claim. ∎
-
-(c) *Comparison.* Let `c(g', g)` be the largest change of the probability `o_g/(1 + o_g)` if `g'` is added. By (a) and (b) it is at most `ô_g` if `g` and `g'` touch, and at most `ô_g C(ℓ)|T_g| e^{-θ d(g, g')/4}` otherwise. With the weights `u(g) = |T_g| e^{θ' d(g, x_0)}` and small `θ' < θ/8`,
-
-`Σ_g c(g', g) u(g) ≤ C(ℓ) ε' u(g') ≤ ½ u(g')`. (6.1)
-
-This is the condition of Dobrushin in the form for the expected number of disagreements. Let every label be updated at the rate 1 from its conditional distribution, for two processes with the distributions `π` and `π'` with the maximal coupling of each update. Then the mean of `Σ u(g)` over the labels in which they differ, `Δ(t)`, satisfies `dΔ/dt ≤ -½Δ + Σ_g u(g) δ_g`, where `δ_g` bounds the difference of the conditional probabilities of `g` in the two models. So `Δ ≤ 2 Σ_g u(g) δ_g` in the limit. ∎
-
-*Two applications.* Let `N_q` be the number of steps in space in the block `q`.
-
-* `π^σ` and `π^1`: by step 5 (b) `δ_g ≤ ô_g C(ℓ)|T_g| e^{-θM/4}`, since a closed path that sees `σ` has a length of at least `M`. So `|E^σ N_q - E^1 N_q| ≤ C(ℓ) λ² e^{-cM}`.
-* Two circles in time of the lengths `u` and `u' > u`, `σ = 1`, identified in a window around `q` of the length `u/2`: `δ_g ≤ ô_g` outside the window or for `T_g` close to its ends, and `δ_g ≤ ô_g C(ℓ) |T_g| e^{-θ d}` inside, `d` the distance to the ends. With the decreasing weight `u(g) = |T_g| e^{-θ' d(g, q)}`, for which (6.1) holds as well, `|E_u N_q - E_{u'} N_q| ≤ C(ℓ) λ² e^{-cM}` if `u ≤ L`. The labels with a diameter between the two cutoffs are included: their `ô_g` is at most `ε'^{M/(4ℓ)}`.
-
-(`E N_q` counts labels with the weight of their steps in `q`; the number of steps of a label in a block has all exponential moments with respect to `ô`, which is included in (a) by a factor `2^{#steps}`.)
-
-**7. The trace.** Let `Z̃^σ(u, λ)` be the partition function with labels of a diameter less than `M/4` only.
-
-(a) *Long labels.* `|Z^σ_{all} - Z̃^σ| ≤ C(ℓ) L² (1 + u) e^{-cM} max_{σ'} Z̃^{σ'}`. Proof: remove all long labels at once. The bound of step 6 (a) holds for the set of all of them, with a possible change of `σ`: their union is a boundary, and the signs on the surface can be removed outside the tubes up to a holonomy around the torus. The sum over sets of long labels is at most `exp(C L² u ε'^{M/(4ℓ)}) - 1`.
-
-(b) *At `λ = 0`* there are no labels in `Z̃^σ`, since a line without a step in space winds around the time. So `Z̃^σ(u, 0)` is the partition function of the pure Ising model, `Z̃^σ(u, 0) = e^{-uE_0}(1 + δ)`, `|δ| ≤ C L² (1 + u) e^{-cM}`. For `σ` in space alone this is in Lean, `LGT.Ising.exists_low_spectrum`, with `u ≥ K log L`; for `σ` in time it holds since the lowest state is even.
-
-(c) *The derivative.* `λ ∂_λ log Z̃^σ(u, λ) = Σ_q E^σ N_q`. By step 6 and translation invariance, for `K log L ≤ u ≤ L`, with a number `e(λ)` that may depend on `L`,
-
-`|∂_λ log Z̃^σ(u, λ) - u e(λ)| ≤ C(ℓ) λ L² (1 + u) e^{-cu}`.
-
-Integrate from `0` to `λ`. With (a), (b), for one number `E = E(λ, L)` and `K log L ≤ u ≤ L`
-
-`Tr e^{-uH_λ} = 4 e^{-uE} (1 + δ(u))`, `|δ(u)| ≤ C(ℓ) L² (1 + u) e^{-cu}`. (7.1)
-
-**8. The levels.** Let `x_i` be the eigenvalues minus `E`, `x_0` the lowest, and `F(u) = Σ_i e^{-u x_i} = 4(1 + δ(u))` for `K log L ≤ u ≤ L`. For `3u ≤ L`
-
-`½ Σ_{ij} e^{-u(x_i + x_j)} (e^{-u x_i} - e^{-u x_j})² = F(u) F(3u) - F(2u)² ≤ C max(|δ(u)|, |δ(2u)|, |δ(3u)|)`. (8.1)
-
-Also `F(2u) ≤ e^{-u x_0} F(u)`, so `e^{-u x_0} ≥ 1/2`. With `y_j(u) = e^{-u(x_j - x_0)} ∈ (0, 1]` the terms with `i = 0` give `y_j (1 - y_j)² ≤ C max |δ|`.
-
-*The gap.* Take `u₁ = 2K log L`; then `|δ(u)| ≤ L^{-K'}` for `u ≥ u₁/2`, with `K' → ∞` for `K → ∞`. Each `y_j(u₁)` is at least `1 - C L^{-K'/2}` or at most `C L^{-K'}`. In the second case `x_j - x_0 ≥ (K' log L - C)/u₁ ≥ K'/(4K) =: g`. The sum of `y_j(u₁) = y_j(u₁/2)²` over the levels of the second kind is at most `max_j y_j(u₁/2) · Σ_j y_j(u₁/2) ≤ C L^{-K'/2}`. Since `Σ_j y_j(u₁)` is within `o(1)` of `4 e^{u₁ x_0}` and the levels of the first kind contribute `1 - o(1)` each, their number `n` satisfies `n = 4 e^{u₁ x_0} + o(1)`. The same at `2u₁` gives `n = 4 e^{2u₁ x_0} + o(1)`, so `e^{u₁x_0} → 1` and `n = 4`.
-
-*The splitting.* For `u = L/3` and the four levels, `y_j(u)` is close to `1` at `u₁`, is continuous in `u`, and by (8.1) never takes a value near `1/2` for `u₁ ≤ u ≤ L/3`; so `y_j(L/3) ≥ 1/2`. So `(1 - y_j)² ≤ C L³ e^{-cL/3}` and `x_j - x_0 ≤ C e^{-c'L}`. ∎
-
-### 4.3 What the earlier argument uses, and what fails
-
-* *From the literature:* the inequality of Ding, Song and Sun, now in Lean for every finite graph: `LGT.Ising.influence_le`, `LGT.Ising.covariance_le` (`Net/InfluenceInequality.lean`). *From the library:* the finite criterion for every `a < l|β|`, the decay for all domains and all fields uniformly in the time step, `LGT.Ising.exists_mixing` (`Examples/IsingMixing.lean`), and the pure model in step 7 (b).
-* *Not in Lean:* steps 3 to 8 of this argument. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
-* *What fails:* step 6 (a) and what depends on it, see 4.1.
-* *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. The argument of 4.4 does not need it. `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
-
-Two searches found no theorem of this kind for all `a < l|β|`, which is no evidence that there is none. The theorems they found start from a frustration-free Hamiltonian with commuting or general terms (arXiv:1001.0344; arXiv:1109.1588, abstract only). That the two regions beyond the topological phase are connected (Fradkin and Shenker) is a separate statement about large fields and is not used.
+The proof in linear order, without the parts of this note that are not used, is in [`z2_two_fields.md`](z2_two_fields.md). An earlier argument that is wrong at one step is recorded in section 6. The numbers 4.2 and 4.3 are not used any more; the numbers of the lemmas in 4.4 and 4.5 are those that the Lean files cite.
 
 ### 4.4 A second argument, without tubes, for every `J > 0`
 
@@ -467,18 +360,22 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 
 ## 5. The other parts of the diagram in two fields
 
-`H(κ, b, J, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on all states of the links of the `L × L` torus, as in section 4. All statements of this section are **proved in Lean**.
+See [`z2_two_fields.md`](z2_two_fields.md), sections 1 and 8: rectangles around both axes, duality, strong fields, the gauge theory with dynamical charges, and the gap on the way (`LGT.Z2.exists_twoFieldPhases`, `LGT.Z2.exists_higgsPhases`, `LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`).
 
-**Strong fields.** If `√(κ² + h²) > 96 e (|b| + |J|)`, there is one ground state on every torus, and all other energies are higher by at least `√(κ² + h²)` (`LGT.Z2.hasUniqueGap_of_lt`, `Examples/Z2Square/TrivialPhase.lean`). *Proof.* The rotation of every link that maps `-κ X - h Z` to `√(κ² + h²) diag(-1, 1)` keeps the products `W_p` and `A_v` products over four links, so the system is weakly coupled. ∎ The arcs of large radius join the confinement region (`κ` large) to the Higgs region (`h` large). Four almost degenerate levels are excluded there (`LGT.Z2.HasUniqueGap.not_hasTwoFieldOrder`).
+## 6. Record: an earlier argument that is wrong
 
-**Duality.** Hadamard matrices at all links and the map to the dual lattice give a unitary operator `D` with `H(h, J, b, κ) D = D (H(κ, b, J, h) + (h - κ)|E|)` (`LGT.Z2.twoFieldHamiltonian_dualEquiv`, `Examples/Z2Square/TwoFieldDuality.lean`). The symmetry of the diagram is known (arXiv:0804.3175, lines 262–269, for the classical model). So a theorem near the axis `h = 0` gives one near the axis `κ = 0`, and there is topological order on `κ = 0`, `0 ≤ h < l J/2`, `b > 0`.
+This was sections 4.1 to 4.3 of this note. The full text of its eight steps is in the history of the file, up to commit b8730887. It is not used anywhere. What is kept here shows where such arguments fail.
 
-**A rectangle around each axis** (`LGT.Z2.exists_twoFieldOrder_rectangle`, `Examples/Z2Square/TwoFieldPhases.lean`). For `b, J > 0` and every `κ₀ < l b/2` there is `h₀ > 0` with topological order for all `|κ| ≤ κ₀`, `|h| ≤ h₀`. *Proof.* This is the theorem of 4.4 with `λ₀` independent of `κ ≤ κ₀`. The finite criterion at `κ₀` holds for all smaller `κ` with the same box and the same time steps, since the correlations of the dual spins grow with `κ`. The constants of Lemmas 9, 15 and 17 depend on `κ` only through this box, and those of Lemma 16 only through an upper bound of `κ`. The product of all `X_e` changes the sign of `h`, and by the duality the sign of `κ` can be changed too. ∎ By the duality the same holds around the axis `κ = 0`, with `l J/2`.
+*The idea.* The charges form closed lines `Γ` in space and time, enclosed in tubes made of blocks of the side `ℓ`. Tubes that do not touch form a gas; the odds of one tube `T` with the lines `γ`, given all others, are to be small, `(Cε)^k` for `k` blocks met by `γ`, uniformly in the set `G` of the other tubes. `Z_V` is the sum over the dual spins in the complement `V` of all tubes, `Z_V^γ` the same with reversed signs on a surface that ends on `γ`. A cluster argument in the form of Dobrushin then gives (3.1) of `z2_two_fields.md`.
 
-**Together** (`LGT.Z2.exists_twoFieldPhases`): for `b, J > 0` the interior of the set of the points `(κ, h)` with topological order contains the segments `h = 0`, `|κ| < l b/2` and `κ = 0`, `|h| < l J/2`; the set is disjoint from the strong fields, it is symmetric under both reflections, and every connected set of parameters that joins the two meets its boundary.
+**Claim of the earlier argument.** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
 
-**The gauge theory with dynamical charges.** On a finite graph let `σ_v` be a qubit at every vertex and `H_H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v σ^x_v - h Σ_e σ^z Z_e σ^z`, with the Gauss law `σ^x_v A_v = 1`: a Kogut–Susskind Hamiltonian with Higgs matter (`LGT.Z2.higgsCouplings`, `Examples/Z2Square/HiggsModel.lean`). The unitary gauge `(U φ)(m, g) = φ(m · g)` maps all states of the links onto the gauge-invariant states, preserves the norm up to a constant, and carries `H(κ, b, J, h)` to `H_H` (`LGT.Z2.range_unitaryGauge`, `LGT.Z2.sum_norm_sq_unitaryGauge`, `LGT.Z2.hamiltonian_unitaryGauge`, for every finite graph). So on the torus (`LGT.Z2.exists_higgsPhases`, `Examples/Z2Square/HiggsPhases.lean`): the deconfined phase of the pure gauge theory survives dynamical charges, `|h| ≤ h₀`, for all `|κ| ≤ κ₀ < l b/2`; and the confinement region (`κ` large) and the Higgs region (`h` large) are joined by arcs with one gauge-invariant ground state and a uniform gap. This is a finite-volume Hamiltonian form of the diagram of Fradkin and Shenker (Phys. Rev. D 19, 3682, abstract).
+The sign of `λ` plays no role: conjugation with the product of all `X_e` changes it and leaves the other terms. So let `λ ≥ 0`; then all weights below are positive, and this is used.
 
-**The uniform gap breaks on every path** (`Examples/Z2Square/GapClosing.lean`). Let `S` be a connected set of parameters with a point of topological order and a point `q` in the strong fields. For every `0 < δ ≤ |q|` and all large `L` there is a point of `S` at which the two lowest energies, with multiplicity, have exactly the distance `δ` (`LGT.Z2.exists_firstGap_eq`; for the gauge theory `LGT.Z2.exists_higgs_firstGap_eq`). If `S` is compact, there is a point `r ∈ S` such that for no constants `C, c > 0, g > 0, L₀` all points of a neighbourhood of `r` in `S` have, for every `L ≥ L₀`, either the four levels or one ground state with these constants (`LGT.Z2.exists_not_uniform`). *Proof.* The two lowest energies are continuous in `(κ, h)` for fixed `L`; their distance is at most `2C e^{-cL}` at one end and at least `|q|` at the other. For the second statement use a finite cover of `S` and a small `δ`. ∎
+**Status.** The claim follows from the theorem in 4.1, but the argument did not prove it: the step that bounds the odds of a tube (step 6 (a)) is wrong, and all later ones rest on it.
 
-**Not proved:** that the gap closes at a point of `S` in the limit `L → ∞`, or that an energy is singular there (the point with the distance `δ` may depend on `L`); a value of `h₀`; anything about the points between the neighbourhood of the axes and the strong fields, where Monte Carlo data for the classical model show a first-order transition on a part of the self-dual line (arXiv:0804.3175, Fig. 1); local operators that distinguish the phases for `h ≠ 0`.
+*The error.* Step 6 (a) said that a block `B` of the complement contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`. The mixing of the dual spins, which is used for it, needs the same fixed spins after the flip that identifies the signs, and the complement also has the spins of the other tubes of `G` as fixed spins. If the surface of `γ` passes between two tubes of `G`, the flip changes the spins of one of them, and the block between them contributes a constant, however far `T` is.
+
+*Counterexample to the step.* Let `γ` be a horizontal loop around a disc of `A` plaquettes, and let `G` consist of small tubes that cover a fixed part of the disc from above and from below, one block apart, with the spins `+1` above and `-1` below. At `a = 0` each covered column gives `sinh(bℓ)` without `γ` and `cosh(bℓ)` with it, so `Z_V^γ/Z_V` is `coth(bℓ)^{A'}` with `A'` proportional to `A`, up to a factor close to one. This is larger than every `C(ℓ)^{|T|} ε^{-|T|}`, since `|T|` grows like the length of `γ` only. So the supremum of the odds over all `G` cannot be summed over large loops. The same happens for two static lines at a large distance.
+
+*What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. The arguments of 4.4 and 4.5 avoid the tubes. A second possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
