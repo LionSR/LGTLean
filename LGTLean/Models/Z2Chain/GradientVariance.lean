@@ -20,11 +20,16 @@ the ladder, the lattice of the source, is in `LGTLean/Models/Z2Ladder/GradientVa
 325), the links start in the state `|+⟩` (line 334) and the cost is the energy (line 386). The
 theorem holds for every order of the gates in a layer and for every occupation of the sites in the
 initial state. The source does not state the distribution of the angles; here they are independent
-and uniform on `[0, 2 π]`. The penalty terms of the source are constant on a sector of the Gauss
-law, which GI preserves, and are left out.
+and uniform on `[0, 2 π]`, which is consistent with its data. The penalty terms of the source are
+constant on a sector of the Gauss law, which GI preserves, and are left out.
+
+The bond has to be in the interior: at an end of the chain the electric term and the mass term agree
+on a sector of the Gauss law up to a sign, and their sum has the coefficient `μ ± M / 2`, which can
+vanish.
 
 The title of the source claims that the circuit is free of barren plateaus, and the evidence is
-numerical. The bound proves this at every fixed depth. It does not hold for deep circuits: see
+numerical and for the ladder. The bound proves this at every fixed depth for the angles named above.
+It does not hold for deep circuits: see
 `docs/conjectures/z2_circuit_variance.md`.
 -/
 
@@ -149,10 +154,11 @@ theorem exists_gate {l : Fin m} (h0 : 0 < l.val) (h1 : l.val + 1 < m) (i : Term 
     rw [hl, termString, FormTwo.zero_B]
     decide
 
-/-- **No barren plateau at fixed depth, on the chain.** For the circuit GI with any number of
-layers, each of which contains every gate once in any order, for independent uniform angles, and
-for a hopping gate `k` on a bond `l` in the interior, the variance of the derivative of the energy
-with respect to the angle of `k` is at least `μ² 4 ^ (-L)`, with `L` the number of layers. -/
+/-- **No barren plateau at fixed depth for the hopping angles in the interior of the chain.** For
+the circuit GI with any number of layers, each of which contains every gate once in any order, for
+independent uniform angles, and for a hopping gate `k` on a bond `l` in the interior, the variance
+of the derivative of the energy with respect to the angle of `k` is at least `μ² 4 ^ (-L)`, with
+`L` the number of layers. -/
 theorem variance_chain_ge (t M μ : ℝ) (σ : Fin (m + 1) → ZMod 2) (layers : List (List (Gate m)))
     (hl : ∀ l ∈ layers, l.Nodup ∧ ∀ x, x ∈ l) {l : Fin m} (h0 : 0 < l.val) (h1 : l.val + 1 < m)
     (k : Fin layers.flatten.length)

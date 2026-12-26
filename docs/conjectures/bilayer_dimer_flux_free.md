@@ -1,20 +1,32 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Checked independently** by another session, by hand and with its own programs: the proof for circumference 4 (sections 0 to 5) was
-found correct. Section 6 was only run again. Sections 7 and 8 were added after this check.
+**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 11 and without explicit constants. This includes the
+circumference 6 of the figure in arXiv:2011.10055.
 
-**Status: proved in Lean for circumference 4**, in the form of sections 7 and 8 and without explicit constants:
-
-| Statement | Theorem in `LGTLean/Models/BilayerDimer/` |
+| Statement (`N_X` the number of states of length `X`; constants depend on `r`) | Theorem in `LGTLean/Models/BilayerDimer/` |
 |---|---|
-| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every length `X` | `exists_card_fragment_le` |
-| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states, for `X ≥ 4` | `card_state_le_sector` |
-| **Every fragment has at most `C (X + 1)³ ρ^X` times the number of states of this sector**, for `X ≥ 4` | `exists_card_fragment_le_sector` |
+| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every `X` | `exists_card_fragment_le` |
+| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
+| **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
+| **Finite flux: for `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
+| `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
 
-Not in Lean: the explicit constants of sections 3 to 5, the sectors with other values of `W` and `𝒬`, and circumference 6 (section 6).
+Not in Lean: the explicit constants of sections 3 to 5, and the sectors with `W ≠ 0` and a given `𝒬`.
 
-The model and the literature are in `dynamics_candidates.md`, section on arXiv:2011.10055.
+**The geometry is that of the source** (`main.tex`): a cylinder with open ends in `x` and a finite circumference `L_y` (line 490; the figure has
+`L_x = 100`, `L_y = 6`, line 497), the flips in all elementary plaquettes of the bilayer lattice, between the layers too (`eq:2`, `eq:14`, `eq:15`),
+and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragmented" is used for a largest sector that is exponentially suppressed
+(line 506).
+
+**Independent checks.** One session compared the definitions in Lean (states, flips, `W`, `𝒬`, fragments, the sector) with the source at commit 010031d1, when they
+were restricted to circumference 4 in part, and found that they agree; it also read sections 7 and 8. Before that, another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
+did not read sections 6 to 9. Sections 7 to 11 are covered by Lean.
+
+Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
+arXiv:2011.10055.
 
 ## Statement
 
@@ -224,18 +236,158 @@ product, and `N_k(m) = Σ_h P_k(m, h)`. Suppose `‖P_k(m)‖ ≤ c N_k(m)` in `
 
 - `P_{j+k}(m)` is the sum over the fillings `q` of `j` columns of the translates of `P_k(m_q)`, with `m_q` the mask at the end of `q`. So
   `‖P_{j+k}(m)‖ ≤ c N_{j+k}(m)`.
-- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. By Lemma 1 they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
+- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. They have flux 0, so their elements `e_b` lie in `Γ` and carry the same power `t^0`. Lemma 1 holds for
+  such elements acting on `ℓ²(Γ ⋊ ℤ)`, which is a sum of copies of `ℓ²(Γ)`, one for each power of `t`. So they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
   `‖P_{18+k}(∅)‖ ≤ c (N_{18+k}(∅) - 2 N_k(∅))`.
 - Every `m` that occurs has a filling of two columns that leads to `∅`. So `‖P_{20+k}(m)‖ ≤ c (N_{20+k}(m) - 2 N_k(∅))`.
 - `N_{20+k}(m) ≤ D N_k(∅)` with a constant `D`, for `k ≥ 2`.
 
 So `‖P_{20+k}(m)‖ ≤ c (1 - 2/D) N_{20+k}(m)`, and by induction `|F| ≤ ‖P_X(∅)‖ ≤ (1 - 2/D)^{⌊(X-2)/20⌋} N_X`. ∎
 
+## 9. Every even circumference
+
+Let the circumference be `2r ≥ 4`. The letters `a_φ`, `a_ψ` commute for `|φ - ψ| < r`. Section 8 needs only the following.
+
+- *Closing.* Let `m` be a mask that occurs in a state, so that some columns lead from `∅` to `m`. The condition on a column is symmetric under a reflection
+  in `x`, so the reflected columns lead from `m` to `∅`. There are finitely many masks, and columns with only dimers between the layers can be added. So one even
+  number of columns suffices for all masks. No list of the masks is needed.
+- *The piece.* Three columns, with `y = 0, …, 2r - 1`:
+
+| column | to the right, layer 0 | to the right, layer 1 | `b_0` | `b_1` | `h` |
+|---|---|---|---|---|---|
+| 0 | `0, …, 2r-3` | `1, …, 2r-2` | `2r-2` | `2r-1` | – |
+| 1 | `2r-2` | `0` | – | – | `2r-1` |
+| 2 | – | – | odd `y ≠ 2r-3` | odd `y < 2r-3`, and `2r-2` | `2r-3` |
+
+  It is closed, has flux 0, and at an even position the word `a_1 a_0^{-1}`. A fourth column with only dimers between the layers makes the length even.
+- *The second piece.* `r` winding loops before it and `r` in the other direction after it give `a_{r+1} a_r^{-1}`.
+- *The words.* Put all letters except `a_1` and `a_{r+1}` equal to 1; these two do not commute, and `x = a_1 a_0^{-1}`, `y = a_{r+1} a_r^{-1}` become free
+  generators. The eight words `w w`, `w` a word of three letters `x` or `y`, satisfy Lemma 1 with the same proof, since no two neighbouring letters are inverse. So
+  the pieces with inverse words are not needed.
+
+## 10. Finite flux density
+
+**Theorem** (Lean: `exists_card_fragment_le_flux`, `FiniteFlux.lean`). Let `r ≥ 2` and `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X` and every fragment `F` with a flux
+`|W| ≤ (1 - η) X`, `|F| ≤ C ρ^X N_X(W)`.
+
+For `W/X = 0.4` and circumference 6 this is the conclusion of the source at finite flux density (lines 497–506). What it is not is stated at the end of this section.
+
+**Why section 9 is not enough.** It gives `|F| ≤ C ρ^X N_X` with a `ρ` very close to 1. At finite density `N_X(W) / N_X` is exponentially small itself, for circumference 6 and
+`W/X = 0.4` about `e^{-0.92 X}`.
+
+**Step 1, a weight** (Lean: `exists_card_fragment_mul_le`). Give every state the weight `u^W`, `u > 0`, and let `Z_X(u) = Σ_W N_X(W) u^W`. The windows have flux 0, so all eight have
+the weight 1, and section 8 goes through: `|F| u^W ≤ C ρ^X Z_X(u)`, with the same `C` and `ρ < 1` for all `u` with `u, u^{-1} ≤ V`.
+
+**Step 2, the right `u`** (Lean: `exists_weight`, `FluxCount.lean`). There is `V = V(η)` such that for every `σ < 1`, for `X` large and all `|W| ≤ (1 - η) X`, some `u` with `u, u^{-1} ≤ V` has
+`N_X(W) u^W ≥ σ^X Z_X(u) / C`.
+
+1. Fix an even `L`, let `n` be about `X/L`, and `j = ⌊W/n⌋`, so `|j + ½| ≤ (1 - η/4) L`. Among all lines through two points of the graph of `g(k) = log N_L(k)`, `|k| ≤ L`, one with `k₁ ≤ j` and one with
+   `k₂ > j`, take one with the largest value at `j + ½`. It lies above the whole graph: a point above it would give a line with a larger value. Let `s` be its slope and `u = e^{-s}`. So `N_L(k) u^k ≤ e^β` for all `k`,
+   with equality for `k₁` and `k₂`.
+2. `0 ≤ g ≤ L D` with `D` independent of `L`, and `j + ½` is at least `(η/4) L` away from `±L`. So `|s| ≤ 4 D / η`.
+3. `W = a k₁ + b k₂ + δ` with `a + b = n` and `0 ≤ δ < k₂ - k₁ ≤ 2L`. So `a` blocks with the flux `k₁`, `b` blocks with `k₂`, and a rest of length between `2L` and `3L` with the flux `δ` have the flux `W`. This gives
+   `N_X(W) u^W ≥ e^{β n} V^{-2L}`.
+4. `Z_L(u) ≤ (2L + 1) e^β`, and `Z_X(u) ≤ C_L (K Z_L(u))^n` with `K` independent of `L`, since the masks at the cuts can be closed. Together the loss is `(K (2L + 1))^n`. For `L` large this is less than `σ^{-X}`.
+
+With `σ = √ρ` the theorem follows. The order of the constants is `η`, then `V`, then `C` and `ρ` of step 1, then `σ`, `L` and the least length `X₀`. So `ρ` depends on `η`.
+
+An earlier version of step 2 (commit 785cdcdd) used independent blocks and Chebyshev's inequality. The independent check found it correct, up to the rest of the length in the upper bound and the order of the constants, and proposed
+the same deterministic argument as above on its own.
+
+**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `u` the part `N_X(W) u^W / Z_X(u)` decreases only like `1/√X`.
+
+| `Y` | `W/X` | `X = 20` | `X = 40` | `X = 80` | `log(N_X(W)/N_X)/X` at `X = 80` |
+|---|---|---|---|---|---|
+| 4 | 0.4 | 0.202 | 0.144 | 0.102 | -0.583 |
+| 6 | 0.4 | 0.241 | 0.171 | 0.121 | -0.916 |
+| 6 | 0.8 | 0.245 | 0.175 | 0.124 | -3.066 |
+
+**What it does not show.**
+
+- The source goes by another route: it samples the single `Q_φ`, takes them as independent (line 491), and concludes that every set of states with given values of all `Q_φ` is exponentially small (line 506). Such a
+  set is a union of fragments, so this intermediate claim is stronger than the theorem. The free group is of no use for it, since the `Q_φ` commute. It is proved in section 11 in another way, for fluxes proportional to the length.
+- Only the flux is fixed, as in line 490 of the source, and not the second global charge `𝒬`. For `W = 0` both are fixed in section 7.
+- `C` and `ρ` depend on `r` and `η` and are not explicit. Nothing is said for `|W|/X → 1`, or for a circumference that grows with `X`.
+
+## 11. The sets with given `Q_φ` at finite flux
+
+**Theorem** (Lean: `exists_card_labels_le`, `LabelSets.lean`, with the signed sums in `SignedSum.lean`). The intermediate claim of the source (line 506). Let `r ≥ 2`, `ε > 0`, `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `ε X ≤ |W| ≤ (1 - η) X`, and all values
+`q = (q_φ)`, the number of states with flux `W` and `Q_φ = q_φ` for all `φ` is at most `C ρ^X N_X(W)`.
+
+**Numerics** (`scripts/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
+last case, where the samples do not decide it:
+
+| `X` | `Y = 4` | `-log(share)/X` | `Y = 6` | `-log(share)/X` |
+|---|---|---|---|---|
+| 10 | 0.635 | 0.046 | 0.336 | 0.109 |
+| 20 | 0.420 | 0.043 | 0.110 | 0.110 |
+| 40 | 0.174 | 0.044 | 0.013 | 0.109 |
+| 60 | 0.073 | 0.044 | 0.0015 (6 samples) | 0.108 |
+| 80 | 0.026 | 0.046 | 0.0005 (2 samples) | – |
+
+Exact enumeration for `Y = 4`, `W = X/2`, `X = 2, 4, 6, 8, 10`: 0.889, 0.831, 0.762, 0.699, 0.641.
+
+**Argument.** Take `W > 0`; the exchange of the layers gives `W < 0`. Use the weights `u^W` with `u, u^{-1} ≤ V(η)` of section 10.
+
+1. *Signs.* For `z : ℤ → {±1}` let `χ_z(s) = Π_φ z_φ^{Q_φ(s)}`. If `s` has the labels `q`, then `χ_z(s) χ_z(q) = 1` for all `z`; the average over `z` of `χ_z(s) χ_z(q)` is 1 if all `Q_φ(s) - q_φ` are even, and 0 otherwise. So the number of
+   states with the labels `q` and the flux `W`, times `u^W`, is at most the average over `z` of `|T(z)|`, where `T(z) = Σ_{s, W(s) = W} u^W χ_z(s)`. Only the finitely many `z_φ` with `|φ| ≤ X` matter.
+2. *Two windows.* The piece of section 9 with its fourth column (4 columns, closed, flux 0) and four columns with only dimers between the layers can be exchanged. If the window begins at the chirality `φ`, the first has the factor `z_{φ+1} z_φ`
+   in `χ_z`, the second has the factor 1. So **the two contributions cancel if `z_{φ+1} = -z_φ`**.
+3. *Levels.* Let `B = c + 4`, where `c` is the closing length, and let `ℓ_j = 4Bj`, for `j ≥ 1` with `ℓ_j + 2B ≤ W`. There are at least `W/(4B) - 2` such `j`. Read the state in blocks of `B` columns. The chirality at the ends of the blocks begins with
+   0, ends near `W`, and changes by at most `B` in a block. So for every `j` there is a first block that begins at a chirality in `[ℓ_j, ℓ_j + B)`. In this block `c` columns can lead to the empty mask, and then one of the two windows follows, which begins at
+   a chirality in `I_j = [ℓ_j - B, ℓ_j + 2B)`. The sets `I_j ∪ (I_j + 1)` are disjoint for different `j`.
+4. *Bound for given signs.* Let `g_j(z) = θ` if `z_{φ+1} = -z_φ` for all `φ ∈ I_j`, and `g_j(z) = 1` otherwise, with `θ = θ(r, V) < 1` as in section 8. Then `|T(z)| ≤ Z_X(u) Π_j g_j(z)`. Proof by induction on the number of blocks that are left, for the sums `T_k(m, h)` over the
+   fillings after the mask `m` at the chirality `h`. The claim is `|T_k(m, h)| ≤ Z_k(m) Π_{i ≥ j} g_i(z)` for all `h < ℓ_j + B`.
+   If `h < ℓ_j`, the next block ends below `ℓ_j + B`, and the claim for the same `j` applies to all fillings. If `h ≥ ℓ_j`, the next block ends below `ℓ_j + 2B ≤ ℓ_{j+1} + B`, and the claim for `j + 1` applies; if `g_j(z) = θ`, the two windows cancel, and the sum of the absolute values
+   of the others is at most `θ Z_k(m) Π_{i > j} g_i(z)`, as in section 8. At the end no level can be left, or `T = 0`, since `W` is not reached.
+5. *Average.* The `g_j` depend on disjoint sets of signs, so the average of the product is the product of the averages. Each average is `κ = 1 - 2^{-3B} (1 - θ) < 1`. So the number in step 1 is at most `κ^{W/(4B) - 2} Z_X(u) ≤ C κ^{ε X/(4B)} Z_X(u)`.
+6. By `exists_weight` there is `u` with `N_X(W) u^W ≥ σ^X Z_X(u) / C'` for any `σ < 1` chosen before. Take `σ = κ^{ε/(8B)}`. ∎
+
+So no bound for the number of heights with a window is needed: the levels are fixed, and a path from 0 to `W` has to pass all of them. The rate is again far from the real one.
+In Lean only the signs near the levels vary, and the average in step 1 is the orthogonality of characters.
+
+**Remarks.**
+
+- It implies the theorem of section 10 for `|W| ≥ ε X`, since a set of labels is a union of fragments. It does not use the free group, and only the parities of the `Q_φ`.
+- `ε > 0` is needed for the statement, see section 12.
+- The window has to begin at an even position, where the piece has the letters `a_{φ+1} a_φ^{-1}`; at an odd one it has `a_{φ-1}^{-1} a_φ`. This is so, since `B` and `c` are even.
+
+**Independent check.** Another session examined steps 1 to 6 on paper and found no gap. Its sampled rates are 0.044–0.045 for circumference 4 and 0.109–0.113 for circumference 6.
+
+## 12. The sets with given `Q_φ` without flux: not exponentially small
+
+**Status: argument on paper, not in Lean.** It was proposed by the session that made the independent checks, and checked here step by step.
+
+**Claim.** Let `r ≥ 2`. There is `C` such that for every `X ≥ 2` some set of states with `W = 0` and given values of all `Q_φ` has at least the part `exp(-C √X log X)` of the states with `W = 0`.
+
+1. Let `L` be even. Then `N_{2L}(0) ≥ Σ_W N_L(W) N_L(-W) = Σ_W N_L(W)² ≥ N_L² / (2L + 1)`, by the exchange of the layers and Cauchy–Schwarz.
+2. Let `X = 2L n + t`, `0 ≤ t < 2L`. Take `n` closed states of length `2L` with flux 0, one after the other, and `t` columns with only dimers between the layers. This gives at least `N_{2L}(0)^n ≥ (N_L² / (2L + 1))^n` states with `W = 0`.
+3. `N_X ≤ (K N_L)^{2n} D^t` with `K` independent of `L` (`stateSum_blocks_le` with `u = 1`). So these states are at least the part `(K² (2L + 1))^{-n} D^{-2L}` of all `N_X ≥ N_X(0)` states.
+4. In a block the chirality at the height 0 begins and ends with 0 and changes by at most 1 in a column, so it is at most `L` in absolute value. At other heights it differs by at most `r`. So `Q_φ = 0` for `|φ| > L + r`, and `|Q_φ| ≤ 2r X`. These states have at most
+   `(4 r X + 1)^{2(L + r) + 1}` different sets of labels, and one of them has at least the average number of states.
+5. The logarithm of the loss is of the order `(X / L) log L + L log X`. With `L` of the order `√X` this is `O(√X log X)`. ∎
+
+**Consequences.**
+
+- The theorem of section 11 is false at `W = 0`. This is not an error of the source, which claims line 506 at finite flux only. What the source sees in the labels without flux (line 503), that they do not show an exponential suppression, is correct in the limit of large length. The conclusion on the fragments
+  is not, since the labels are too coarse.
+- **One set of labels can contain exponentially many fragments.** With `exists_card_fragment_le_flux_zero`, the set of the claim has at least `c ρ^{-X} exp(-C √X log X)` fragments. This is stronger than the families of `exists_frozen_family` and `exists_flux_free_family` as a statement on the labels, for every even circumference from 4 on.
+
+**The exponent.** The heuristic picture is a lamplighter walk, with a return probability of about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`, and leaves only about `h` labels free. This is a heuristic and not proved. In step 2 the blocks return to 0 at
+fixed places, which costs more than to stay in a strip. The samples up to `X = 80` do not decide the exponent.
+
+**For Lean** the weaker form is enough for both consequences: for every `σ < 1` there is `c > 0` such that for all `X` some set of labels has at least the part `c σ^X`. There `L` is fixed, and the number of sets of labels is a polynomial in `X`. Estimated 200 to 300 lines, with the
+corollary on the number of fragments.
+
 ## Sampling
 
 The independent check found for the part of the largest class with the same word among samples with `W = 0`, circumference 4:
 0.83, 0.63, 0.40, 0.25, 0.135, 0.066, 0.025 for lengths from 10 to 180, close to `e^{-0.02 X}`; a decay like `e^{-c √X}` did not fit. The
 proved rate is far smaller: the bound of section 5 is below 1 only for `X` of order `10^{28}`.
+
+For the size of the figure in the source, 100 × 6 and `W = 0`, the independent check found by sampling that the largest set of states with the same values of all `Q_φ` has about 6 % of the states: 0.53, 0.16 and 0.059 for the
+lengths 20, 60 and 100. This agrees with the 5 % for all `Q_φ = 0` in `dynamics_candidates.md`. So the statement that a small number of very large sectors dominates (line 503) is not supported by the sampling at this size even for the
+labels of the source. This is numerics only.
 
 ## Points where a check is most useful
 

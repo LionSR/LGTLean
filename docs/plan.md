@@ -1394,6 +1394,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
+- [x] `G`-injectivity of the gauged PEPS on a connected region (`States/PEPS/GaugedRegion.lean`,
+  1407.1025 lines 189–218): on the boundary legs it holds exactly when no vertex has two of them, the
+  case its footnote excludes; with one label for every boundary vertex it always holds
+  (`LGT.PEPS.isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`;
+  `docs/paper-gaps/hvscv15_corners.tex`, record in
+  [`conjectures/gauged_peps_corners.md`](conjectures/gauged_peps_corners.md)). Open: the projector
+  formula for the gauged parent Hamiltonian
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
   matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
   and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
@@ -2561,8 +2568,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
-  flux and subcharges zero; strong fragmentation without flux at circumference 4 (every fragment has an
-  exponentially small part of the states with both global charges zero, by a ping-pong bound in `ℓ²`,
+  flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
+  on (every fragment has an exponentially small part of the states with flux zero,
+  and of those with any given flux density below the largest one; so has every set of states with
+  given subcharges at finite flux; by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
@@ -2685,6 +2694,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   conjectured in 2612.10180 for `d > 4` (`LGT.StaggeredOnsager.numberFlavor_even`,
   `numberFlavor_odd`, `span_charges`); open in Lean: the type of the whole algebra, periodic in `d`
   mod 8; record in `docs/conjectures/staggered_onsager_flavor.md`
+- [x] The `ℤ_N` gauge theory in 3+1 dimensions with a Wegner-dual deformation, stated without proof in
+  2409.10612: `N³ + 1` ground states exactly when at most one extent is `1`
+  (`LGT.WegnerDual.finrank_groundSpace_iff`), and a gap independent of `N` and of the extents, all at
+  least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`), for Potts-like terms; the clock-like terms of
+  2512.04174 have the same ground space and a gap bound that depends on `N`; open: a uniform one; record in
+  `docs/conjectures/wegner_zn_ground_states.md`
+- [x] The leakage out of the physical space for Trotter circuits with gauge transformations between the
+  layers, against claims of 2606.20242: the average over the gauge group neither removes it nor raises
+  its order (`LGT.GaugeTwirl.Sectors.plainLeak_le`), and the four sets of angles do not evaluate the
+  average (`LGT.GaugeTwirl.average_sourceAngles_ne_integral`); record in
+  `docs/conjectures/gauge_twirl_trotter_leakage.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
@@ -2993,6 +3013,18 @@ Stage 16, started:
   `β ≤ 0`, and under reflection positivity otherwise (`Examples/ThermalPhases.lean`,
   `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_transition_torus`, `exists_order_and_disorder_torus`); one definition of
   the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
+- [x] pure theory without a cutoff, any compact matrix group and finite lattice: `Tr (e^{-H/T} Γ(g)) ≥ 0` for every gauge
+  transformation, and `e^{-M/T} ≤ Tr (e^{-H/T} Γ(g)) / Tr (e^{-H_E/T} Γ(g)) ≤ e^{M/T}` in the form without the quotient,
+  `M = Σ_p 2 |β_p| N` (`Models/YangMills/PositiveWaves.lean`, `LGT.YangMills.IsPureThermal.loopPartition_nonneg`, `re_loopPartition_mem_Icc`),
+  from the diamagnetic inequality, without kernels: semigroups that preserve a cone and traces of positive operators
+  (`Net/TracePositivity.lean`, `Reduction/{PositiveResolvent,PositiveTrace}.lean`)
+- [x] deconfinement at high temperature with the magnetic term: `SU(N)`, `a > 0`, one coefficient `β ≤ 0` of any size, `(ℤ/L)^D`,
+  `D ≥ 2`, without a cutoff; for `T ≥ T₀(a, β)` and `L ≥ L₀(T)`, `4 ∣ L`, `F(x, y) ≤ -T log (N² (1 - ε))` for all vertices
+  (`Examples/MagneticDeconfinement.lean`, `LGT.YangMills.exists_deconfinement_temperature`, `exists_staticFreeEnergy_le`,
+  for the energies on the gauge-invariant states `Examples/MagneticDeconfinementTrace.lean`,
+  `LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`;
+  record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
+- [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
@@ -3805,10 +3837,13 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
   uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
-- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
-  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; `m ≥ 0` is open, record in
-  `docs/conjectures/one_dimensional_hamiltonian.md`
+- [x] `Models/Schwinger/ChargeSectorOrdering.lean`, `ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the
+  ordering of the charge sectors of the lattice Schwinger model conjectured in arXiv:2409.13510. The half `q ≥ 0`
+  holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
+  `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
+  lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
+  includes the parameters of the source, and is open for small `m > 0`; record in
+  `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 
 Notes for whoever continues:
 
@@ -4034,6 +4069,10 @@ effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with posit
 momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
 limit.
 
+**Reduced staggered fermions with gauge group `SU(2) × SU(2)`** (`Models/ReducedStaggered/`, same record): the Pfaffian of
+arXiv:2111.01001v1, stated there to be generically positive, changes sign when both groups are gauged
+(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). Left: positivity when one group is gauged.
+
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
 (`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`, `Models/TimeEvolutionFermion/`); the canonical
@@ -4073,8 +4112,8 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
 The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
 bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
-every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
-the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
+every sector and whose lowest eigenvalue is zero and nondegenerate there. It is nondegenerate in dimensions three and four by computer algebra. Left: the nondegeneracy of
+the other eigenvalues in sectors of dimension at least five. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
@@ -4098,6 +4137,11 @@ mass term for the family `A`, and the family `D`.
 `Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean`,
 `Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
+
+The `ℤ₄` gauge theory on an open rectangle (`Examples/Z4Square.lean`, record in
+[`conjectures/z4_two_copies_of_z2.md`](conjectures/z4_two_copies_of_z2.md)): it is unitarily equivalent to two copies of the
+`ℤ₂` theory at half the energy, as conjectured in arXiv:2503.20566. `Gauge/Lattices/RectangleHeights.lean` has the duality of
+fluxes and heights for every abelian group. Left: the torus, sector by sector.
 
 Pauli circuits for the `ℤ₂` gauge theory on an open chain (`Models/Z2Chain/`, record in
 [`conjectures/z2_pauli_circuits.md`](conjectures/z2_pauli_circuits.md)): the Lie algebras of the two circuits of arXiv:2507.19203

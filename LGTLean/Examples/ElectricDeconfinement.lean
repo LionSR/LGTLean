@@ -31,9 +31,9 @@ Polyakov loops (`LGT.YangMills.loopPartition_eq_kernelWeight`), the heat kernel 
 **Scope.** There is no magnetic term, so this is the theory at infinite coupling in units of the
 electric energy, at `T` large compared with `a`. Nothing is said on low temperatures, hence nothing
 on a transition, and nothing on the continuum limit. `Z = ∫ Z(g) dg` and
-`Z_{xy} = ∫ tr g_x (tr g_y)* Z(g) dg` are the definitions; that these averages over the gauge
-transformations are traces over the states with the Gauss law without and with the charges is not
-proved in Lean.
+`Z_{xy} = ∫ tr g_x (tr g_y)* Z(g) dg` are the definitions; they are traces over the states with the
+Gauss law without and with the charges (`LGTLean/Examples/GaugeInvariantPartition.lean`), and for
+the theorem in this form see `LGTLean/Examples/ElectricDeconfinementTrace.lean`.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.TransferMatrix

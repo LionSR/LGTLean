@@ -21,7 +21,8 @@ The elements may be different ones in every factor, as long as each family plays
 the difference to a bound for a random walk.
 
 An example are the eight words `x^{±1} y^{±1} x^{±1} y^{±1} x^{±1} y^{±1}` in a free group in which
-the first three and the last three exponents are the same (`pingPong_eightWord`).
+the first three and the last three exponents are the same (`pingPong_eightWord`), or the eight words
+`w w`, where `w` has three letters `x` or `y` (`pingPong_positiveWord`).
 
 These statements mention no gauge theory. They belong in QICLean and are here until the interface is
 settled by their use for the bilayer dimer model.
@@ -141,6 +142,16 @@ theorem NormLE.mono {f : Γ → ℝ≥0} {c d : ℝ≥0} (h : NormLE f c) (hcd :
 theorem NormLE.translate {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (u : Γ) :
     NormLE (fun w ↦ f (u⁻¹ * w)) c := by
   rwa [NormLE, energy_translate]
+
+omit [Group Γ] in
+theorem NormLE.const_mul {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (b : ℝ≥0) :
+    NormLE (fun w ↦ b * f w) (b * c) := by
+  have e : energy (fun w ↦ b * f w) = ((b ^ 2 : ℝ≥0) : ℝ≥0∞) * energy f := by
+    simp only [energy, mul_pow, ENNReal.coe_mul]
+    exact ENNReal.tsum_mul_left
+  rw [NormLE, e, mul_pow, ENNReal.coe_mul]
+  gcongr
+  exact h
 
 omit [Group Γ] in
 theorem normLE_zero (c : ℝ≥0) : NormLE (fun _ : Γ ↦ 0) c := by simp [NormLE, energy]
@@ -328,6 +339,55 @@ theorem pingPong_eightWord : PingPong eightWord := by
     rcases toWord_letter_mul (false, b) (mk [(true, c)] * g) with h2 | h2
     · exact ⟨_, toWord_letter_mul_of_ne (l := (true, a)) h2 (by simp)⟩
     rcases toWord_letter_mul (true, a) (mk [(false, b)] * (mk [(true, c)] * g)) with h3 | h3
+    · exact ⟨_, h3⟩
+    · rw [h2, h3] at h1
+      exact absurd ⟨_, h1⟩ hg
+
+theorem toWord_letter_mul_of_not_inv {l m : Bool × Bool} {L : List (Bool × Bool)}
+    {g : FreeGroup Bool} (hg : g.toWord = m :: L) (h : m ≠ (l.1, !l.2)) :
+    (mk [l] * g).toWord = l :: m :: L := by
+  rcases toWord_letter_mul l g with h' | h'
+  · rw [h', hg]
+  · rw [hg] at h'
+    exact absurd (List.head_eq_of_cons_eq h') h
+
+/-- The word `w w` for a word `w` of three letters, without inverses. -/
+def positiveWord (b : Bool × Bool × Bool) : FreeGroup Bool :=
+  of b.1 * (of b.2.1 * (of b.2.2 * (of b.1 * (of b.2.1 * of b.2.2))))
+
+theorem positiveWord_injective : Function.Injective positiveWord := by
+  have h : ∀ b b' : Bool × Bool × Bool,
+      (positiveWord b).toWord = (positiveWord b').toWord → b = b' := by decide
+  exact fun b b' e ↦ h b b' (congrArg toWord e)
+
+/-- **The eight words without inverses play ping-pong**, for the same reason as the words with
+signs. -/
+theorem pingPong_positiveWord : PingPong positiveWord := by
+  refine ⟨fun b ↦ {g | ∃ L, g.toWord = (b.1, true) :: (b.2.1, true) :: (b.2.2, true) :: L},
+    fun b ↦ {g | ∃ L, g.toWord = (b.2.2, false) :: (b.2.1, false) :: (b.1, false) :: L},
+    ?_, ?_, ?_⟩
+  · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ g ⟨L, h⟩ ⟨L', h'⟩
+    rw [h] at h'
+    simp_all
+  · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ g ⟨L, h⟩ ⟨L', h'⟩
+    rw [h] at h'
+    simp_all
+  · rintro ⟨a, b, c⟩ g hg
+    have ho (x : Bool) : of x = mk [(x, true)] := rfl
+    simp only [positiveWord, mul_assoc, ho]
+    suffices H : ∃ L, (mk [(a, true)] * (mk [(b, true)] * (mk [(c, true)] * g))).toWord =
+        (a, true) :: L by
+      obtain ⟨L, hL⟩ := H
+      have h1 := toWord_letter_mul_of_not_inv (l := (c, true)) hL (by simp)
+      have h2 := toWord_letter_mul_of_not_inv (l := (b, true)) h1 (by simp)
+      have h3 := toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)
+      exact ⟨_, h3⟩
+    rcases toWord_letter_mul (c, true) g with h1 | h1
+    · have h2 := toWord_letter_mul_of_not_inv (l := (b, true)) h1 (by simp)
+      exact ⟨_, toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)⟩
+    rcases toWord_letter_mul (b, true) (mk [(c, true)] * g) with h2 | h2
+    · exact ⟨_, toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)⟩
+    rcases toWord_letter_mul (a, true) (mk [(b, true)] * (mk [(c, true)] * g)) with h3 | h3
     · exact ⟨_, h3⟩
     · rw [h2, h3] at h1
       exact absurd ⟨_, h1⟩ hg

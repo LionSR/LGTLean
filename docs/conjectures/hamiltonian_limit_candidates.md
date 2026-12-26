@@ -514,7 +514,7 @@ not claim positivity at finite `y`, so nothing in the source is refuted. The que
 * Left: a bound on the phase for large `y`, which would make the empirical statement of the source precise. A later paper on
   a related model, arXiv:1211.6947v3, also reports a complex phase and tunes the couplings to reduce it.
 
-**9. The model of item 6 in a nonzero gauge field: positivity fails, the partition function stays real.** Kikukawa,
+**9. The model of item 6 in a nontrivial gauge field: positivity fails, the partition function stays real.** Kikukawa,
 arXiv:1710.11101v4, `mirrorGWF2-replace3.tex`. The charges are `+1` for the four left-handed and `-1` for the four
 right-handed fermions (lines 2600–2612); the spin field is neutral. The source claims positivity only for `g₀ = 0` (lines
 3417–3427), so nothing in it is refuted. The basis `u` depends on the links `U` through the overlap operator.
@@ -529,10 +529,14 @@ right-handed fermions (lines 2600–2612); the spin field is neutral. The source
   `±1` it is `≥ 0` for every `N` and `E` (`exists_det_vectorSpin_eq_ofReal_of_real_links`), if `H_w` has no zero mode.
 * **Counterexample on `3 × 3`, the smallest square lattice where one can exist** (numerical, 50 digits, not in Lean).
   `m₀ = 1`; constant links `U(x, 0) = e^{0.68 i/3}`, `U(x, 1) = e^{-1.04 i/3}`, so the field strength is zero and the field is
-  admissible; `E(x)` proportional to the integer vectors below, for `x = (0,0), (0,1), (0,2), (1,0), …`:
+  admissible; the effect comes from the Wilson lines around the torus, not from a nonzero field strength; `E(x)` proportional to the integer vectors below, for `x = (0,0), (0,1), (0,2), (1,0), …`:
   `(-62,1,54,13,39,-40)`, `(-39,-3,-34,-12,-79,-31)`, `(24,-50,34,-71,-4,28)`, `(-47,22,-66,4,-6,54)`, `(25,-12,-25,43,-74,-37)`,
   `(29,10,-2,68,-2,-67)`, `(59,-1,-47,-45,42,21)`, `(41,84,-13,26,13,10)`, `(3,-58,63,15,-26,42)`. The determinant is
   `-1.548413064·10⁻¹⁰ - 1.171117662·10⁻¹⁰ i`. Its modulus is small, since the phase is large only near the zeros.
+  The value does not depend on the orthonormal basis: `u ↦ u Q` multiplies the determinant by a power of `|det Q| = 1`. The
+  quotient of the original weight of the source at `E` and at the constant field `E^a = δ^{a6}` is this determinant, so no
+  phase convention independent of `E` makes the weight nonnegative. Another session of this project reproduced the value
+  independently from the formulas of the source.
 * Numerical: for random links and spin fields the phase is mild, with mean at least `0.999` on `3 × 3` and `0.99` on `4 × 4`,
   and the partition function was positive in the eight gauge fields tried. The determinant was real whenever the `E(x)`
   span at most five dimensions; a violation needs six independent directions.
@@ -546,3 +550,34 @@ right-handed fermions (lines 2600–2612); the spin field is neutral. The source
   least value was `0.9998` on `3 × 3` (15 starts) and `0.9997` on `4 × 4` (12 starts, statistical error up to `0.0006`). On
   `5 × 5` and `6 × 6`, for eight fields without minimization, it was at least `0.999` (error up to `0.002`). So no sign change was
   found and the minimum is far from zero. This does not exclude one on much larger lattices.
+
+## Fifth search: claims of a positive determinant or Pfaffian
+
+2026-12-26. The TeX sources of 911 further arXiv papers on two-colour and adjoint QCD, Majorana and Kramers positivity,
+Wilson, twisted-mass and domain-wall fermions, theta terms, quantum link models and fermion bags, found by keyword. The
+search is not complete.
+
+**10. Reduced staggered fermions with gauge group `SU(2) × SU(2)`: the Pfaffian changes sign (Lean).** Butt, Catterall and
+Toga, arXiv:2111.01001v1, `su2.tex`, lines 262–272: the eigenvalues come in quartets, and "This ensures that the Pfaffian
+that results after fermion integration is generically real positive definite. We have verified that this is indeed the case
+by computing the latter for ensembles of small lattice size", with a footnote: a sign change is "logically possible", but
+"we have not seen any sign of this in our simulations". Both groups are gauged with `β_H = β_G` (line 317).
+
+* In Lean (`LGTLean/Models/ReducedStaggered/`): the claim fails when both groups are gauged. On the `2⁴` lattice, antiperiodic in
+  one direction, with `φ = 0`, there are link fields in `SU(2) × SU(2)`, different from `1` on five links, whose Pfaffian is
+  minus that of the trivial field, which is not zero (`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). On an explicit path
+  between the two fields the Pfaffian vanishes (`LGT.ReducedStaggered.exists_pfaffian_eq_zero`). The operator
+  `LGT.ReducedStaggered.fermionMatrix` is transcribed from `covdif`; the source does not state the boundary condition.
+* Reason. In the real basis `ψ = ∑ σ_A χ_A` of the source the matrix is real and antisymmetric, so all its eigenvalues are
+  imaginary: the exception named in the footnote is the general case. With links diagonal in this basis the matrix is a
+  sum of four staggered matrices with `±1` links; their determinants are `256, 256, 256, -256`.
+* The lattice of extent two is special, since the two neighbours of a site in one direction coincide. Numerically the sign
+  changes in the same way on `2³ × 4` and `4⁴`.
+* Numerical. For independent uniformly random links about half of the Pfaffians are negative on `2⁴` and `2³ × 4`. In a
+  quenched ensemble on `4⁴` with `φ = 0` and `β_G = β_H = β` the mean sign was `-0.17, 0, 0, 0.67, 1` at `β = 1, 1.8, 2.2, 2.6, 3` (24
+  configurations each, error about `0.2` where the sign fluctuates). With the weight `|Pf|` and the Yukawa field at
+  `λ = 0.5` on `2⁴` it was `0.07, 1.0, 0.53` at `β = 1, 1.8, 2.5`, in short single runs that are not reliable individually.
+* What it means. The algorithm of the source uses `|Pf|`, in a range of `β` where the sign is not constant in the tests
+  above. This does not show that the condensate reported there is wrong; its simulations were not repeated.
+* No mention of the sign was found in one web search and in the later papers at hand that cite the source.
+* If only one of the two groups is gauged, the Pfaffian was positive in all tests. A proof is in preparation.

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.ElectricTransition
 import LGTLean.Examples.GaugeInvariantEigenbasis
+import LGTLean.Examples.MagneticDeconfinement
 import LGTLean.Realization.HypercubicWindings
 
 /-!
@@ -90,8 +91,8 @@ theorem exists_electric_deconfinement_gaugeInvariant [Nonempty n] {d : ℕ} (hd 
   refine ⟨s₀, hs₀, fun s hs hss ↦ ?_⟩
   obtain ⟨L₀, hL₀⟩ := h s hs hss
   refine ⟨L₀, fun L _ hL h4 P J₀ J _ plaq a β₀ x y φ₀ φ ω₀ ω ha hβ₀ hsa hxy hφ₀ hφ ↦ ?_⟩
-  obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT (hb.ev_nonneg_of_isHermitian hTh)
-    plaq (fun _ ↦ ha) (fun _ ↦ 0) hβ₀
+  obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT (hypercubicTorus L d) plaq
+    (fun _ ↦ ha) (fun _ ↦ 0) hβ₀
   obtain ⟨l⟩ := hypercubicTorus_connected (L := L) x y
   obtain ⟨h1, h2⟩ := hL₀ L hL h4 hth ha hβ₀ hsa x y
   have := hφ₀.nonempty hb pureVacuum_ne_zero (pureVacuum_mem_physical _)
@@ -131,8 +132,8 @@ theorem exists_electric_confinement_gaugeInvariant [Nontrivial n] (hc : 0 < c₀
             ∑' i, Real.exp (-(β₀ * ω₀ i))) := by
   obtain ⟨C, hC, h⟩ := exists_le_staticFreeEnergy_electric hb hT hTh hc d
   refine ⟨C, hC, fun L _ P J₀ J _ plaq a β₀ x y φ₀ φ ω₀ ω ha hβ₀ hs hxy hφ₀ hφ ↦ ?_⟩
-  obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT (hb.ev_nonneg_of_isHermitian hTh)
-    plaq (fun _ ↦ ha) (fun _ ↦ 0) hβ₀
+  obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT (hypercubicTorus L d) plaq
+    (fun _ ↦ ha) (fun _ ↦ 0) hβ₀
   obtain ⟨l⟩ := hypercubicTorus_connected (L := L) x y
   rw [← hth.staticFreeEnergy_eq hxy l hφ₀ hφ]
   exact h L hth ha hβ₀ hs x y (hth.staticPartition_pos hT hc (fun _ ↦ ha) hxy l).1
