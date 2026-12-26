@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels and the band of glueballs in Lean** (sections 1–3); the dispersion relation (section 4) is open. No novelty is claimed for the levels (section 5).
+Status: **the levels and the band of glueballs in Lean** (sections 1–3); for the band as a one-particle space with exponentially decaying hopping there is a paper argument (section 4), and the dispersion relation is open. No novelty is claimed for the levels (section 5).
 
 ## 1. All levels at once
 
@@ -38,9 +38,18 @@ A Casimir number can belong to many representations, so a plaquette is not bound
 
 The theorem is a statement on eigenvalues in a finite volume. It does not show that the states of the band are localized excitations that move.
 
-## 4. Open
+## 4. The band as a one-particle space (paper argument; only step 3 is in Lean)
 
-Quarks: the lowest mesons, and the sector with one more baryon. With translation invariance: the band as a dispersion relation, an effective hopping of glueballs with decaying amplitudes, uniformly in the volume, and scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
+**Claim.** In the setting of section 3 there is an orthonormal basis `φ_i` of the spectral subspace of the band, labelled by the plaquettes with an orientation, with `|⟨φ_i, H φ_j⟩ - (E_0 + 4 a C_F) δ_ij| ≤ K θ e^{-c dist(i,j)}`, uniformly in `L`.
+
+1. *After the transformation* of section 1, `H' = U (H - E) U* = H₀ + Σ_X W_X + D`. Every `W_X` vanishes on the states without energy in `X`, from both sides, and is small relative to the energy in `X`, with a weight `e^{κ|X|}`. `‖D‖ ≤ η`, with `η → 0` for `n₀ → ∞` at a fixed volume.
+2. *Weights.* The recursion has to be done with connected sets `X` only; the spaces of operators allow this, since the union of two connected sets that meet is connected. Let `F_i(x)` be the least number of sites in a connected set that contains `i` and all excited sites of `x`. If `⟨x, W_X y⟩ ≠ 0`, then `X` contains excited sites of `x` and of `y`, and `x = y` outside `X`, so `|F_i(x) - F_i(y)| ≤ |X|`. For a fixed configuration outside `X` the conjugation with `e^{εF_i}` changes a norm at most by the factor `e^{ε|X|}`. So `e^{εF_i} (Σ_X W_X) e^{-εF_i}` has the same bound relative to `H₀` with other constants, for `ε < κ`. `F_i` is bounded at a fixed volume, so the conjugate of `D` is as small as one likes, too.
+3. *The graph.* Let `Q` be the projection on the unperturbed band. There `H₀ = ε₀ = 4 a C_F` exactly. The range of `Q + X`, `X = (1 - Q) X Q`, is invariant if `X = S (X Q W (Q + X) - W (Q + X))`, `S = (H₀ - ε₀)⁻¹ (1 - Q)`. After multiplication with powers of `H₀ + J` this is `y = T y Q w (Q + y) - S' w (Q + y)` with `‖S'‖, ‖T‖ ≤ q`, `‖w‖ ≤ s`, and it has a solution with `‖y‖ ≤ 4 q s` if `8 q s ≤ 1`. The weights `e^{εF_i}` commute with `H₀` and `Q`, so all conjugates of `y` have the same bound (`LGT.exists_bandGraph_conj`, `Reduction/BandGraph.lean`). No resolvent on a contour is needed.
+4. *The hopping matrix.* `H' (Q + X) = (Q + X) h̃`, `h̃ = ε₀ Q + Q W (Q + X)`. On the state `i` of the band `F_i` has its least value, so the elements of `h̃` and of `X* X` decay like `e^{-ε dist(i,j)}`. Then `h = (1 + X*X)^{1/2} h̃ (1 + X*X)^{-1/2}`, with the power series of the roots, which has to be estimated with the conjugates by `e^{ε' dist(i, ·)}`. The eigenvalues of `h̃` are near `ε₀`, so by section 3 the range of `Q + X` is the spectral subspace of the band.
+
+**A dispersion relation** needs in addition a basis that is covariant under translations; `U` is not known to commute with them. One route is to project the states `b_i Ω`, `b_i` the local operator that creates a plaquette, on the band. Not checked.
+
+**Open**: quarks, with the lowest mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
 
 ## 5. What is known
 
