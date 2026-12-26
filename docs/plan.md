@@ -2963,7 +2963,8 @@ Stage 16, started:
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
-  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`)
+  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
+  transition in the mass (`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
