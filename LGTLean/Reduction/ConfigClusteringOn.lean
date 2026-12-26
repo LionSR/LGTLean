@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.GroundStateBoxOn
+import LGTLean.Reduction.SiteNet
 
 /-!
 # Exponential clustering from a gap on a subspace, without a cutoff
@@ -24,13 +25,16 @@ sites `Z` with `d' ≥ r ≥ 1`, `d'` a distance as in `LGTLean/Reduction/Config
 `|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ r}`,
 
 with `C`, `κ > 0` that depend on `Δ` and on the bound `v` of the terms only
-(`LGT.FluxTail.exists_clustering_on`). Nothing is assumed about the energies of the vectors that are
-not in `K`, and the projection need not be a product of local operators.
+(`LGT.FluxTail.exists_clustering_on`). The operators need not act on tensor factors: the theorem
+holds for every net whose operators leave the sites outside their region unchanged
+(`LGT.FluxTail.exists_clustering_on_net`), such as the even operators of fermions. Nothing is
+assumed about the energies of the vectors that are not in `K`, and the projection need not be a
+product of local operators.
 
 *Proof.* On a box that preserves `K`, the matrix `H_B` commutes with the projection `P`, and
 `H_B + λ (1 - P)` has a gap on all vectors for large `λ`
 (`LGT.FluxTail.exists_isGapped_add_penalty`). The evolution of `B` does not see `λ (1 - P)`, so the
-propagation bound for `H_B` is enough (`ManyBody.exists_clustering_onsite_of_commute`). The number
+propagation bound for `H_B` is enough (`ManyBody.exists_clustering_onsite_net`). The number
 `λ` depends on the box, and enters no estimate.
 
 The file mentions no gauge theory and belongs in QICLean.
@@ -171,18 +175,22 @@ end Projection
 
 /-- **Exponential clustering from a gap on a subspace, without a cutoff.** For every `Δ > 0` and `v
 > 0` there are `C` and `κ₀ > 0` such that: let `H = ∑_e u_e(x_e) + ∑_k T_k` on `ℓ²(𝔼 → κ)`, `𝔼`
-finite, with bounded self-adjoint operators `T_k` on the sites in `S k` and with `v` at least the
+finite, with bounded self-adjoint operators `T_k` in the region `S k` **of any net of operators that
+leave the other sites unchanged** (`LGT.FluxTail.IsSiteNet`), such as the operators on the sites or
+the even operators of fermions, and with `v` at least the
 sum of `‖T_k‖` over the terms that meet a given one. Let `K` be a closed subspace whose projection
 commutes with the `T_k`, stable under the restrictions to the levels of `∑_e u_e(x_e)` and to
 finite boxes outside of which `Ω` is as small as one likes. Let `Ω` be a normalized ground state in
 `K` with the gap `Δ` on `K`. Let `d` change by at most one within the support of a term. For `B` on
 sites with `d = 0` that commutes with the projection onto `K`, and `X` on sites `Z` with `d ≥ r ≥
 1`, `|⟨Ω, B X Ω⟩ - ⟨Ω, B Ω⟩ ⟨Ω, X Ω⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ₀ r}`. -/
-theorem exists_clustering_on {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
+theorem exists_clustering_on_net {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     ∃ C κ₀ : ℝ, 0 < C ∧ 0 < κ₀ ∧ ∀ {𝔼 κ ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype ι]
+      {𝔄 : LocalNet ℂ 𝔼 (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {S : ι → Finset 𝔼} {T : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {u : 𝔼 → κ → ℝ}
       {K : Submodule ℂ (ConfigL2 𝔼 κ)} [K.HasOrthogonalProjection]
-      {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, (∀ k, T k ∈ (configNet 𝔼 κ).region (S k)) →
+      {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, IsSiteNet 𝔄 →
+      (∀ k, T k ∈ 𝔄.region (S k)) →
       (∀ k, IsSelfAdjoint (T k)) → (∀ j, ∑ k ∈ near S j, ‖T k‖ ≤ v) →
       (∀ k, Commute K.starProjection (T k)) →
       (∀ c, ∀ ψ ∈ K, cut {k | ∑ e, u e (k e) = c} ψ ∈ K) →
@@ -191,14 +199,14 @@ theorem exists_clustering_on {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
       IsGappedGroundStateOn K (fun k ↦ ∑ e, u e (k e)) (∑ k, T k) Ω E₀ Δ →
       ∀ {d : 𝔼 → ℕ}, (∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) →
       ∀ {Y Z : Finset 𝔼}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
-      ∀ {B X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}, B ∈ (configNet 𝔼 κ).region Y →
-        Commute K.starProjection B → X ∈ (configNet 𝔼 κ).region Z →
+      ∀ {B X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}, B ∈ 𝔄.region Y →
+        Commute K.starProjection B → X ∈ 𝔄.region Z →
         ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * r) := by
   classical
-  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := exists_clustering_onsite_of_commute (half_pos hΔ) hv0
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := exists_clustering_onsite_net (half_pos hΔ) hv0
   refine ⟨C, κ₀, hC, hκ₀, ?_⟩
-  intro 𝔼 κ ι _ _ _ S T u K _ Ω E₀ hT hTs hv hTK huK hbox hΩ d hd Y Z hY r hr hZ B X hB hBK hX
+  intro 𝔼 κ ι _ _ _ 𝔄 S T u K _ Ω E₀ h𝔄 hT hTs hv hTK huK hbox hΩ d hd Y Z hY r hr hZ B X hB hBK hX
   have hYZ : Disjoint Y Z := Finset.disjoint_left.2 fun x h1 h2 ↦ by
     have h3 := hZ x h2
     have h4 := hY x h1
@@ -266,22 +274,21 @@ theorem exists_clustering_on {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
   obtain ⟨l, hgap', hline⟩ :=
     exists_isGapped_add_penalty hHh hPh hP2 hHP (half_pos hΔ) hΦ1 hPΦ hΦe hgap
   rw [he, boxMatrix_eq_sum, ← he] at hgap' hline hHP
-  have h1 := H (𝒳 := fun e ↦ s e) (S := S)
+  have h1 := H (𝔄 := h𝔄.boxNet s) (S := S)
     (D := fun e ↦ diagonal fun x : Config (fun e ↦ s e) ↦ (u e (x e) : ℂ))
     (h := fun k ↦ compressMatrix e (T k)) (Q := (l : ℂ) • (1 - P))
-    (fun e ↦ diagonal_mem_supportedOperators fun x y h ↦ by
-      rw [h e (Finset.mem_singleton_self e)])
+    (fun e ↦ h𝔄.diagonal_mem s e (u e))
     (fun e ↦ isHermitian_diagonal_of_self_adjoint _ (funext fun _ ↦ Complex.conj_ofReal _))
-    (fun k ↦ compressMatrix_boxConfig_mem (hT k) s)
+    (fun k ↦ h𝔄.compressMatrix_mem (hT k) s)
     (fun k ↦ by
       rw [IsHermitian, conjTranspose_compressMatrix, ← ContinuousLinearMap.star_eq_adjoint,
         (hTs k).star_eq])
     (fun j ↦ (Finset.sum_le_sum fun k _ ↦ norm_compressMatrix_le _ _).trans (hv j))
     ((isHermitian_one.sub hPh).smul (Complex.conj_ofReal l))
     (((Commute.one_right _).sub_right hHP).smul_right _) hgap' hline hΦ1
-    hd hY hr hZ (compressMatrix_boxConfig_mem hB s)
-    (((Commute.one_right _).sub_right (hcomp hBK)).smul_right _) (compressMatrix_boxConfig_mem hX s)
-  rw [← compressMatrix_boxConfig_mul hYZ hB hX, ← inner_boxIncl_apply, ← inner_boxIncl_apply,
+    hd hY hr hZ (h𝔄.compressMatrix_mem hB s)
+    (((Commute.one_right _).sub_right (hcomp hBK)).smul_right _) (h𝔄.compressMatrix_mem hX s)
+  rw [← h𝔄.compressMatrix_mul hYZ hB hX, ← inner_boxIncl_apply, ← inner_boxIncl_apply,
     ← inner_boxIncl_apply] at h1
   have h2 := norm_covariance_sub_le hΩ.norm_eq_one
     (((boxIncl (boxConfig s)).norm_map Φ).trans hΦ1) B X
@@ -293,6 +300,28 @@ theorem exists_clustering_on {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     refine (mul_le_mul_of_nonneg_left hdist (by positivity)).trans (le_of_eq ?_)
     rw [ha]
     ring
+
+/-- **Exponential clustering from a gap on a subspace, without a cutoff**, for the operators on the
+sites: `LGT.FluxTail.exists_clustering_on_net` for the net of the operators on tensor factors. -/
+theorem exists_clustering_on {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
+    ∃ C κ₀ : ℝ, 0 < C ∧ 0 < κ₀ ∧ ∀ {𝔼 κ ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype ι]
+      {S : ι → Finset 𝔼} {T : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {u : 𝔼 → κ → ℝ}
+      {K : Submodule ℂ (ConfigL2 𝔼 κ)} [K.HasOrthogonalProjection]
+      {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, (∀ k, T k ∈ (configNet 𝔼 κ).region (S k)) →
+      (∀ k, IsSelfAdjoint (T k)) → (∀ j, ∑ k ∈ near S j, ‖T k‖ ≤ v) →
+      (∀ k, Commute K.starProjection (T k)) →
+      (∀ c, ∀ ψ ∈ K, cut {k | ∑ e, u e (k e) = c} ψ ∈ K) →
+      (∀ η : ℝ, 0 < η → ∃ s : 𝔼 → Finset κ, ‖cut (Set.range (boxConfig s))ᶜ Ω‖ < η ∧
+        ∀ ψ ∈ K, cut (Set.range (boxConfig s)) ψ ∈ K) →
+      IsGappedGroundStateOn K (fun k ↦ ∑ e, u e (k e)) (∑ k, T k) Ω E₀ Δ →
+      ∀ {d : 𝔼 → ℕ}, (∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) →
+      ∀ {Y Z : Finset 𝔼}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
+      ∀ {B X : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}, B ∈ (configNet 𝔼 κ).region Y →
+        Commute K.starProjection B → X ∈ (configNet 𝔼 κ).region Z →
+        ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
+          C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * r) := by
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := exists_clustering_on_net hΔ hv0
+  exact ⟨C, κ₀, hC, hκ₀, H isSiteNet_configNet⟩
 
 end FluxTail
 

@@ -25,8 +25,10 @@ the representation. **The masses and the electric couplings do not enter**, in a
 For the operators `ψ†_x U(path) ψ_y` (`LGT.YangMills.MatterSites.meson`) this is the exponential
 decay of the meson correlations, `LGT.YangMills.IsLinkBasis.exists_meson_correlation_le`.
 
-A theorem for arbitrary gauge-invariant terms on the sites, for use with fermions, is
-`LGT.YangMills.IsLinkBasis.exists_clustering_of_terms`.
+A theorem for arbitrary gauge-invariant terms on the sites is
+`LGT.YangMills.IsLinkBasis.exists_clustering_of_terms`. It holds for every net whose operators leave
+the other sites unchanged (`LGT.YangMills.IsLinkBasis.exists_clustering_of_net`), such as the even
+operators of fermions.
 
 **The gap is a hypothesis.** It may fail, for example for light matter.
 
@@ -289,24 +291,27 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {ev : κ → ℝ} {o : κ} {c : ℝ}
 
 /-- **Exponential clustering from a gap on the gauge-invariant states, for arbitrary
-gauge-invariant terms.** For all `Δ > 0` and `v > 0` there are `C` and `κ₀ > 0` such that: let
-`H = ∑_e a_e E_e² + ∑_x M_x + ∑_j F_j` on a finite lattice, with real `a_e`, gauge-invariant real
-functions `M_x` of the state of the matter, and bounded self-adjoint gauge-invariant operators `F_j`
-on the sites in `S j`, with `v` at least the sum of `‖F_j‖` over the terms that meet a given one.
-Let `Ω` be a normalized gauge-invariant ground state with **(hypothesis)** the gap `Δ` on the
-gauge-invariant states. Let `d` change by at most one within the sites of a term. For a
-gauge-invariant `B` on sites with `d = 0` and any bounded `X` on sites `Z` with `d ≥ r ≥ 1`,
+gauge-invariant terms in a net.** For all `Δ > 0` and `v > 0` there are `C` and `κ₀ > 0` such that:
+let `H = ∑_e a_e E_e² + ∑_x M_x + ∑_j F_j` on a finite lattice, with real `a_e`, gauge-invariant
+real functions `M_x` of the state of the matter, and bounded self-adjoint gauge-invariant operators
+`F_j` in the regions `S j` of a net `𝔄` whose operators leave the other sites unchanged
+(`LGT.FluxTail.IsSiteNet`), such as the operators on the sites or the even operators of fermions,
+with `v` at least the sum of `‖F_j‖` over the terms that meet a given one. Let `Ω` be a normalized
+gauge-invariant ground state with **(hypothesis)** the gap `Δ` on the gauge-invariant states. Let
+`d` change by at most one within the sites of a term. For a gauge-invariant `B` on sites with `d =
+0` and any bounded `X` on sites `Z` with `d ≥ r ≥ 1`,
 `|⟨Ω, B X Ω⟩ - ⟨Ω, B Ω⟩ ⟨Ω, X Ω⟩| ≤ C (|Z| + 1) ‖B‖ ‖X‖ e^{-κ₀ r}`. -/
-theorem IsLinkBasis.exists_clustering_of_terms (hb : IsLinkBasis μ hD hU T b ev o c)
+theorem IsLinkBasis.exists_clustering_of_net (hb : IsLinkBasis μ hD hU T b ev o c)
     (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m)
     {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
     ∃ C κ₀ : ℝ, 0 < C ∧ 0 < κ₀ ∧ ∀ {V E J : Type*} [Fintype V] [DecidableEq V] [Fintype E]
       [DecidableEq E] [Fintype J] {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)}
+      {𝔄 : LocalNet ℂ (E ⊕ V) (ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m))}
       {a : E → ℝ} {M : V → m → ℝ} {S : J → Finset (E ⊕ V)}
       {F : J → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
-      {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ}, (∀ x, IsUnitaryMatter bm (matter x)) →
+      {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ}, IsSiteNet 𝔄 → (∀ x, IsUnitaryMatter bm (matter x)) →
       (∀ x g, Commute ((matter x).charge g).val (diagonalEnd bm fun ν ↦ (M x ν : ℂ))) →
-      (∀ j, F j ∈ (configNet (E ⊕ V) (κ × m)).region (S j)) → (∀ j, IsSelfAdjoint (F j)) →
+      (∀ j, F j ∈ 𝔄.region (S j)) → (∀ j, IsSelfAdjoint (F j)) →
       (∀ j, IsPhysicalOperator b bm Λ matter o μ₀ (F j)) →
       (∀ j, ∑ k ∈ near S j, ‖F k‖ ≤ v) →
       IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
@@ -314,8 +319,8 @@ theorem IsLinkBasis.exists_clustering_of_terms (hb : IsLinkBasis μ hD hU T b ev
       ∀ {d : E ⊕ V → ℕ}, (∀ j, ∀ x ∈ S j, ∀ y ∈ S j, d x ≤ d y + 1) →
       ∀ {Y Z : Finset (E ⊕ V)}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
       ∀ {B X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)},
-        B ∈ (configNet (E ⊕ V) (κ × m)).region Y → IsPhysicalOperator b bm Λ matter o μ₀ B →
-        X ∈ (configNet (E ⊕ V) (κ × m)).region Z →
+        B ∈ 𝔄.region Y → IsPhysicalOperator b bm Λ matter o μ₀ B →
+        X ∈ 𝔄.region Z →
         ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * r) := by
   classical
@@ -324,17 +329,17 @@ theorem IsLinkBasis.exists_clustering_of_terms (hb : IsLinkBasis μ hD hU T b ev
   have hr (g) := (hb.isAdjoint_translations g).2
   have hev (k : κ) : 0 ≤ ev k :=
     casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq k
-  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := FluxTail.exists_clustering_on hΔ hv0
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := FluxTail.exists_clustering_on_net hΔ hv0
   refine ⟨C, κ₀, hC, hκ₀, ?_⟩
-  intro V E J _ _ _ _ _ Λ matter a M S F Ω E₀ hM hmass hF hFs hFp hv hΩ d hd Y Z hY r hr1 hZ B X hB
-    hBp hX
+  intro V E J _ _ _ _ _ Λ matter 𝔄 a M S F Ω E₀ h𝔄 hM hmass hF hFs hFp hv hΩ d hd Y Z hY r hr1
+    hZ B X hB hBp hX
   set u : E ⊕ V → κ × m → ℝ := Sum.elim (fun e x ↦ a e * ev x.1) fun x y ↦ M x y.2 with hu
   have hen : latticeEnergy ev a M = fun k : E ⊕ V → κ × m ↦ ∑ s, u s (k s) := by
     funext k
     rw [Fintype.sum_sum_type]
     rfl
   rw [hen] at hΩ
-  refine H (u := u) (K := physicalSubspace b bm Λ matter o μ₀) hF hFs hv
+  refine H (u := u) (K := physicalSubspace b bm Λ matter o μ₀) h𝔄 hF hFs hv
     (fun j ↦ (hFp j).commute_starProjection hl hr hM) (fun c ψ hψ ↦ ?_) (fun η hη ↦ ?_) hΩ hd hY hr1
     hZ hB (hBp.commute_starProjection hl hr hM) hX
   · have h1 := cut_latticeEnergy_mem_physicalSubspace hl hr hM hT hb.casimir_eq a hmass c hψ
@@ -356,6 +361,33 @@ theorem IsLinkBasis.exists_clustering_of_terms (hb : IsLinkBasis μ hD hU T b ev
       exact mem_ball_iff_norm'.1 hj
     · rw [hbox]
       exact cut_energyBox_mem_physicalSubspace hl hr hM hT hb.casimir_eq j hψ
+
+/-- **Exponential clustering from a gap on the gauge-invariant states, for arbitrary
+gauge-invariant terms on the sites**: `LGT.YangMills.IsLinkBasis.exists_clustering_of_net` for the
+net of the operators on tensor factors. -/
+theorem IsLinkBasis.exists_clustering_of_terms (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m)
+    {Δ v : ℝ} (hΔ : 0 < Δ) (hv0 : 0 < v) :
+    ∃ C κ₀ : ℝ, 0 < C ∧ 0 < κ₀ ∧ ∀ {V E J : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+      [DecidableEq E] [Fintype J] {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)}
+      {a : E → ℝ} {M : V → m → ℝ} {S : J → Finset (E ⊕ V)}
+      {F : J → ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
+      {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ}, (∀ x, IsUnitaryMatter bm (matter x)) →
+      (∀ x g, Commute ((matter x).charge g).val (diagonalEnd bm fun ν ↦ (M x ν : ℂ))) →
+      (∀ j, F j ∈ (configNet (E ⊕ V) (κ × m)).region (S j)) → (∀ j, IsSelfAdjoint (F j)) →
+      (∀ j, IsPhysicalOperator b bm Λ matter o μ₀ (F j)) →
+      (∀ j, ∑ k ∈ near S j, ‖F k‖ ≤ v) →
+      IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
+        (∑ j, F j) Ω E₀ Δ →
+      ∀ {d : E ⊕ V → ℕ}, (∀ j, ∀ x ∈ S j, ∀ y ∈ S j, d x ≤ d y + 1) →
+      ∀ {Y Z : Finset (E ⊕ V)}, (∀ y ∈ Y, d y = 0) → ∀ {r : ℕ}, 1 ≤ r → (∀ z ∈ Z, r ≤ d z) →
+      ∀ {B X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)},
+        B ∈ (configNet (E ⊕ V) (κ × m)).region Y → IsPhysicalOperator b bm Λ matter o μ₀ B →
+        X ∈ (configNet (E ⊕ V) (κ × m)).region Z →
+        ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
+          C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * r) := by
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := hb.exists_clustering_of_net hT hTh bm μ₀ hΔ hv0
+  exact ⟨C, κ₀, hC, hκ₀, H isSiteNet_configNet⟩
 
 /-- **Exponential clustering with dynamical matter that commutes at different vertices, without a
 cutoff.** For all `Δ > 0`, `β₀` and `q` there are `C` and `κ₀ > 0` such that: on a finite lattice
