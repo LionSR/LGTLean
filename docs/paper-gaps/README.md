@@ -314,3 +314,7 @@ Notes:
   (`TrotterHypercubicOpen.lean`); for `d = 1` with `L` even, where the two
   classes differ in size, the meeting pairs are counted as pairs. The count of
   all meeting triples (`μ = 16d - 22`) is evaluated only at `d = 2`.
+- `ms26_pair_correlator_index.tex` (local correction, resolved): the formula
+  `master201` of arXiv:2611.34829 prints the index `i` on both factors; the
+  second is defined with `Y_{jj}` and carries `j` in the formalization, as in
+  line 296 of the source.

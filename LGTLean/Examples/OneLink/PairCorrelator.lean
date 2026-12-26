@@ -218,7 +218,10 @@ theorem continuous_izTrace (x y : Fin N → ℂ) : Continuous fun U : unitaryGro
 /-- **The character expansion of the Itzykson–Zuber pair correlator** (arXiv:2611.34829, Eq.
 `master201`): the integral `∫ U_{ij} (U†)_{ji} exp (Tr (X U Y U†)) dU` over `U(N)`, `X = diag x`,
 `Y = diag y`, is the sum over the partitions `λ ≠ ∅` with at most `N` rows, ordered by their size,
-and over their corners. -/
+and over their corners.
+
+**Local fix (index of the second factor):** the source prints `P^{(i)}(Y)`, defined with `Y_{jj}`; here
+it is `P^{(j)}(Y)`, see `docs/paper-gaps/ms26_pair_correlator_index.tex`. -/
 theorem hasSum_pairTerm (μ : Measure (unitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (x y : Fin N → ℂ) (i j : Fin N) :
     HasSum (fun n ↦ pairTerm i j x y (n + 1))

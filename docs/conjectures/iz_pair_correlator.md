@@ -20,7 +20,7 @@ not prove this formula. The search for other proofs was short: three keyword que
 `λ` nonempty with at most `N` rows, `d_λ = f^λ/|λ|!`, `f^λ` the number of standard tableaux, and `P^{(i)}_{λμ}` the component of
 `∂s_λ/∂x_i` of eigenvalue `c(λ/μ)` (column minus row) for `J_i = x_i ∂_i + Σ_{a≠i} x_a/(x_i−x_a) (1 − P_{ia})`. All other matrix
 elements vanish by invariance under diagonal unitaries. (The source writes the upper index `i` on both factors; the
-definition of the second one uses `j`.)
+definition of the second one uses `j`, see `docs/paper-gaps/ms26_pair_correlator_index.tex`.)
 
 This is the link correlator of the Kazakov–Migdal model of induced lattice gauge theory.
 
