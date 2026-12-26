@@ -20,8 +20,9 @@ values of the `Q_φ`, for the circumference 6, that "the Hilbert space is only w
 without flux (line 503).
 
 **Scope restriction (circumference 4):** the circumference 6 of the figure in the source is not
-treated here; see `docs/conjectures/bilayer_dimer_flux_free.md` for an argument on paper. Nothing is
-said for a circumference that grows with the length.
+treated here; see `docs/paper-gaps/bilayer_dimer_flux_free_sector.tex`, and
+`docs/conjectures/bilayer_dimer_flux_free.md` for an argument on paper. Nothing is said for a
+circumference that grows with the length.
 
 **The lower bound for the sector.** If a closed state follows another one, `W` and `𝒬` add up, since
 the charges of a closed state add up to zero (`sum_charge_eq_zero`). The exchange of the layers

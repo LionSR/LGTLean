@@ -718,6 +718,10 @@ Notes:
   boundary probability of dimers on a cylinder in arXiv:1108.1699 and arXiv:2601.15377 is proved for
   the square lattice, and the inequality behind it for the triangular lattice with equal weights at
   the cut. The diagonal weight `t ≠ 0, 1` and the horizontal weight `α ≠ 1` of the sources are missing.
+- `bilayer_dimer_flux_free_sector.tex` (scope restriction, open): arXiv:2011.10055 concludes that the
+  bilayer dimer model without flux is only weakly fragmented, for the circumference 6. On the
+  cylinder of circumference 4 every fragment is proved to have an exponentially small part of the
+  states without flux. The circumference 6 is on paper only.
 - `dual_weights_resolved_terms.tex` (scope restriction, open): arXiv:1811.02817
   states that the terms `W(n, n̄, {λ_ℓ})` of its equation `final_form` are
   nonnegative. The formalization defines the term by the central projector of
