@@ -54,6 +54,7 @@ import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
+import LGTLean.Examples.PEPS.UntruncatedGroundState
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
@@ -527,6 +528,7 @@ import LGTLean.States.GroundStatePEPS.GaussLaw
 import LGTLean.States.GroundStatePEPS.Grid
 import LGTLean.States.GroundStatePEPS.LocalConstraint
 import LGTLean.States.GroundStatePEPS.PolynomialPEPS
+import LGTLean.States.GroundStatePEPS.SmallSquares
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF

@@ -35,6 +35,7 @@ theory; the file moves to QICLean with `LGT.FluxTail`.
 
 * `LGT.FluxTail.IsGappedGroundState.norm_vectorFunctional_sub_le_of_apply` — a perturbation that is
   small in the ground state.
+* `LGT.norm_vectorFunctional_sub_le_of_norm_sub` — mean values in two vectors that are close.
 * `LGT.norm_vectorFunctional_sub_le_sqrt` — **many local perturbations that are small in the ground
   states**.
 -/
@@ -145,6 +146,23 @@ theorem IsGappedGroundState.norm_vectorFunctional_sub_le_of_apply
   linarith
 
 end FluxTail
+
+/-- The mean values of a bounded operator in two unit vectors `ψ` and `φ` differ by at most
+`2 ‖ψ - φ‖ ‖A‖`. -/
+theorem norm_vectorFunctional_sub_le_of_norm_sub {𝓗 : Type*} [NormedAddCommGroup 𝓗]
+    [InnerProductSpace ℂ 𝓗] {ψ φ : 𝓗} (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (A : 𝓗 →L[ℂ] 𝓗) :
+    ‖vectorFunctional ψ A - vectorFunctional φ A‖ ≤ 2 * ‖ψ - φ‖ * ‖A‖ := by
+  have h1 : vectorFunctional ψ A - vectorFunctional φ A =
+      inner ℂ (ψ - φ) (A ψ) + inner ℂ φ (A (ψ - φ)) := by
+    rw [vectorFunctional_apply, vectorFunctional_apply, inner_sub_left, map_sub, inner_sub_right]
+    ring
+  have h2 : ‖(inner ℂ (ψ - φ) (A ψ) : ℂ)‖ ≤ ‖ψ - φ‖ * ‖A‖ :=
+    (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
+      ((A.le_opNorm ψ).trans_eq (by rw [hψ, mul_one])) (norm_nonneg _))
+  have h3 : ‖(inner ℂ φ (A (ψ - φ)) : ℂ)‖ ≤ ‖A‖ * ‖ψ - φ‖ :=
+    (norm_inner_le_norm _ _).trans (by rw [hφ, one_mul]; exact A.le_opNorm _)
+  rw [h1]
+  exact (norm_add_le _ _).trans (by linarith)
 
 section Net
 

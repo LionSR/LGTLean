@@ -47,11 +47,10 @@ the exponential of the distance from `Y` is bounded by embedding the cube in `�
 
 *Limits.* The theorem is one at strong coupling. The condition on `g` ensures that all Hamiltonians
 between `H_M` and `H` have a gap independent of the volume; it is not optimal, and neither is `C`.
-Nothing is said about weak coupling or about a continuum limit. The distance of the vectors `Φ` and
-`Ω` is not bounded uniformly in the volume. A truncation that grows with the logarithm of the volume
-is known for the whole state (arXiv:2110.06942), whose outlook asks for a bound for local
-observables; the statement here, for the ground state, its proof and its constants are the library's
-own.
+Nothing is said about weak coupling or about a continuum limit, and no bound of `‖Φ - Ω‖`
+independent of the volume is claimed. A truncation that grows with the logarithm of the volume is
+known for the whole state (arXiv:2110.06942), whose outlook asks for a bound for local observables;
+the statement here, for the ground state, its proof and its constants are the library's own.
 
 The Hamiltonian is that of arXiv:1503.02312, `eq:abKS` (line 726), and that of `ℤ_N` is that of
 `LGTLean/Examples/ZNLimit.lean`.
@@ -227,16 +226,17 @@ theorem mul_norm_sq_le_of_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι] 
   simp only [Complex.coe_algebraMap, h3, h4] at h1
   linarith
 
-/-- **Truncating the flux of an abelian gauge theory on a cube.** Let `d ≥ 2`, `c ≥ 0` and `48 e (d
-- 1) c < Δ`. There is a number `C`, that depends on `d`, `c` and `Δ` only, with the following
-property. Let the fluxes have values in a countable commutative group `G`, let `φ(b) ≥ Δ |b|` be the
-electric energy of a link, `|·|` a size as in `LGT.FluxTail.IsFluxEnergy`, and let `φ(b) ≥ f(j) > 0`
-for `|b| ≥ j ≥ 1`. Let `H = Σ_e φ(l_e) - c Σ_p (T_{w_p} + T_{w_p}†)` on the cube `{0, …, L - 1}^d`,
-where `w_p` vanishes off the links of the square `p` and has size at most one on them. Let the
-finite set `R ∋ 0` contain all `b` with `|b| ≤ M`. Let `Ω` be the ground state of `H` and `Φ` a
-normalized eigenvector with the least eigenvalue of the matrix of `H` between the configurations
-with values in `R`. For every bounded operator `A` localized on a set `Y` of links `|⟨Φ, A Φ⟩ - ⟨Ω,
-A Ω⟩| ≤ C |Y| ‖A‖ (Π_{j=1}^M 4 (d - 1) c/f(j))^{1/2}`. -/
+/-- **Truncating the flux of an abelian gauge theory on a cube.** Let `d ≥ 2`, `c ≥ 0` and
+`48 e (d - 1) c < Δ`. There is a number `C`, that depends on `d`, `c` and `Δ` only, with the
+following property. Let the fluxes have values in a countable commutative group `G`, let
+`φ(b) ≥ Δ |b|` be the electric energy of a link, `|·|` a size as in `LGT.FluxTail.IsFluxEnergy`, and
+let `φ(b) ≥ f(j) > 0` for `|b| ≥ j ≥ 1`. Let `H = Σ_e φ(l_e) - c Σ_p (T_{w_p} + T_{w_p}†)` on the
+cube `{0, …, L - 1}^d`, where `w_p` vanishes off the links of the square `p` and has size at most
+one on them. Let the finite set `R ∋ 0` contain all `b` with `|b| ≤ M`. Let `Ω` be the ground state
+of `H` and `Φ` a normalized eigenvector with the least eigenvalue of the matrix of `H` between the
+configurations with values in `R`. For every bounded operator `A` localized on a set `Y` of links
+
+`|⟨Φ, A Φ⟩ - ⟨Ω, A Ω⟩| ≤ C |Y| ‖A‖ (Π_{j=1}^M 4 (d - 1) c/f(j))^{1/2}`. -/
 theorem exists_norm_vectorFunctional_boxIncl_sub_le (hd : 2 ≤ d) {c Δ : ℝ} (hc : 0 ≤ c)
     (hΔ : 0 < Δ) (hsmall : 48 * Real.exp 1 * (d - 1 : ℕ) * c < Δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (G : Type) [AddCommGroup G] [Countable G] [DecidableEq G] (φ : G → ℝ)
@@ -409,9 +409,9 @@ theorem exists_isGapped_fluxBoxHamiltonian (hd : 2 ≤ d)
 
 /-- **Truncating the flux changes the mean values of local observables by an amount independent of
 the volume.** Let `d ≥ 2` and `g⁴ > 48 e (d - 1)`. There is a number `C`, that depends on `d` and
-`g` only, with the following property. Let `Ω` be the ground state of compact QED on the cube `{0,
-…, L - 1}^d`, with no truncation of the fluxes, and `Φ` the ground state for the fluxes `|l_e| ≤ M`.
-For every set `Y` of links and every bounded operator `A` localized on `Y`
+`g` only, with the following property. Let `Ω` be the ground state of compact QED on the cube
+`{0, …, L - 1}^d`, with no truncation of the fluxes, and `Φ` the ground state for the fluxes
+`|l_e| ≤ M`. For every set `Y` of links and every bounded operator `A` localized on `Y`
 
 `|⟨Φ, A Φ⟩ - ⟨Ω, A Ω⟩| ≤ C |Y| ‖A‖ x^M/M!`,  `x = 2 (d - 1)^{1/2}/g²`,
 

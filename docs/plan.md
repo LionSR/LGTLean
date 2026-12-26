@@ -2068,8 +2068,15 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   for `ℤ_N` and for `U(1)` with truncated fluxes (`Examples/PEPS/GaugeTheoryGroundStates.lean`). The
   input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
   modules of TNLean to the import closure of the library, which are compiled on the first build
-- [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
-  and with the norm of the on-site terms; with matter; for nonabelian groups
+- [x] the same states for local observables of the untruncated flux: for compact QED on the open square
+  with `g⁴ > 48 e`, every `ε > 0` and every `n`, gauge-invariant projected entangled pair states with
+  the fluxes `|l_e| ≤ M` of bond dimension at most `C L^κ`, for all `L ≥ 1`, whose mean values of
+  operators on at most `n` links are those of the untruncated ground state up to `ε ‖A‖`
+  (`Examples/PEPS/UntruncatedGroundState.lean`, `States/GroundStatePEPS/SmallSquares.lean`). `M`, `C`
+  and `κ` depend on `ε` and `n`; no bound of `C` and `κ` in terms of them is stated
+- [ ] the same for the untruncated flux in the norm of the states, and at every coupling with a gap:
+  the constants of the input grow with the dimension of a site and with the norm of the on-site terms;
+  with matter; for nonabelian groups
 - [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
   with the plaquettes of second order in the effective theory; a constant that does not grow with the
   truncation of the electric energy; fermions; nonabelian groups
