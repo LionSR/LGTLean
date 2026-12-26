@@ -30,7 +30,7 @@ to point down. Here `L = n + 3`, there are `n + 1` free spins, and the sums are 
 of neighbouring free spins, that is over `2 ≤ i ≤ L - 2`.
 
 **Local fix (range of the sum):** the source prints the upper limit `L - 1`, for which the term
-would act on a spin `L + 1`.
+would act on a spin `L + 1`. See `docs/paper-gaps/ylgi19_strict_confinement_range.tex`.
 
 The number of domain walls and the magnetization are conserved
 (`domainWalls_eq_of_adj`, `magnetization_eq_of_adj`). A *fragment* is a connected component of the

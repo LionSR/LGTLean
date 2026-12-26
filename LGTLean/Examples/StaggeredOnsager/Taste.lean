@@ -85,17 +85,17 @@ def velocity (𝕜 : Type*) [CommRing 𝕜] (S : Parity d) : Matrix (Parity d) (
 
 lemma taste_mul_apply (S : Parity d) (M : Matrix (Parity d) (Parity d) 𝕜) (r q : Parity d) :
     (taste 𝕜 S * M) r q = sgn 𝕜 (twist S r) * M (r + S) q := by
-  simp [taste, mul_apply]
+  simp [taste, Matrix.mul_apply]
 
 lemma velocity_mul_apply (S : Parity d) (M : Matrix (Parity d) (Parity d) 𝕜) (r q : Parity d) :
     (velocity 𝕜 S * M) r q = sgn 𝕜 (twist r S) * M (r + S) q := by
-  simp [velocity, mul_apply]
+  simp [velocity, Matrix.mul_apply]
 
 @[simp] lemma taste_zero : taste 𝕜 (0 : Parity d) = 1 := by
-  ext r q; simp [taste, one_apply, eq_comm]
+  ext r q; simp [taste, Matrix.one_apply, eq_comm]
 
 @[simp] lemma velocity_zero : velocity 𝕜 (0 : Parity d) = 1 := by
-  ext r q; simp [velocity, one_apply, eq_comm]
+  ext r q; simp [velocity, Matrix.one_apply, eq_comm]
 
 lemma taste_mul_taste (S T : Parity d) :
     taste 𝕜 S * taste 𝕜 T = sgn 𝕜 (twist T S) • taste 𝕜 (S + T) := by
@@ -162,7 +162,7 @@ theorem eq_sum_taste {M : Matrix (Parity d) (Parity d) 𝕜}
       (Commute.sum_left _ _ _ fun T _ ↦ (taste_commute_velocity T S).smul_left _)
   refine sub_eq_zero.1 (Matrix.ext fun S q ↦ ?_)
   have h := congrFun₂ (hc S).eq 0 q
-  rw [velocity_mul_apply, mul_apply] at h
+  rw [velocity_mul_apply, Matrix.mul_apply] at h
   change N S q = 0
   rw [← one_mul (N S q), ← sgn_zero, ← twist_zero_left S, ← zero_add S, ← zero_add S]
   simp only [h0, zero_mul, sum_const_zero] at h

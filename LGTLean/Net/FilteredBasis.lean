@@ -34,19 +34,19 @@ section Filtered
 variable {M : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M]
 
 /-- The part of the step `h` of a filtration that is orthogonal to the previous step. -/
-def layer (F : ℕ → Submodule ℂ M) : ℕ → Submodule ℂ M
+def filtrationLayer (F : ℕ → Submodule ℂ M) : ℕ → Submodule ℂ M
   | 0 => F 0
   | h + 1 => F (h + 1) ⊓ (F h)ᗮ
 
 variable {F : ℕ → Submodule ℂ M} {T : M →ₗ[ℂ] M}
 
-theorem layer_le (h : ℕ) : layer F h ≤ F h := by
+theorem filtrationLayer_le (h : ℕ) : filtrationLayer F h ≤ F h := by
   cases h with
   | zero => exact le_rfl
   | succ h => exact inf_le_left
 
-theorem inner_eq_zero_of_mem_layer (hF : Monotone F) {h j : ℕ} (hj : j < h) {x y : M}
-    (hx : x ∈ layer F h) (hy : y ∈ F j) : ⟪x, y⟫_ℂ = 0 := by
+theorem inner_eq_zero_of_mem_filtrationLayer (hF : Monotone F) {h j : ℕ} (hj : j < h) {x y : M}
+    (hx : x ∈ filtrationLayer F h) (hy : y ∈ F j) : ⟪x, y⟫_ℂ = 0 := by
   cases h with
   | zero => omega
   | succ h => exact (Submodule.mem_orthogonal' _ _).1 hx.2 y (hF (Nat.lt_succ_iff.1 hj) hy)
@@ -59,9 +59,9 @@ theorem exists_orthonormal_eigenbasis_filtered (hT : T.IsSymmetric) (hF : Monoto
       (∀ k, T (b k) = (ev k : ℂ) • b k) ∧ (∀ k, b k ∈ F (f k)) ∧
       ∀ h, ∀ x ∈ F h, ∀ k, h < f k → b.repr x k = 0 := by
   classical
-  have hGfin : ∀ h, FiniteDimensional ℂ (layer F h) := fun h ↦
-    Submodule.finiteDimensional_of_le (layer_le h)
-  have hGinv : ∀ h, ∀ x ∈ layer F h, T x ∈ layer F h := fun h x hx ↦ by
+  have hGfin : ∀ h, FiniteDimensional ℂ (filtrationLayer F h) := fun h ↦
+    Submodule.finiteDimensional_of_le (filtrationLayer_le h)
+  have hGinv : ∀ h, ∀ x ∈ filtrationLayer F h, T x ∈ filtrationLayer F h := fun h x hx ↦ by
     cases h with
     | zero => exact hinv 0 x hx
     | succ h =>
@@ -70,20 +70,20 @@ theorem exists_orthonormal_eigenbasis_filtered (hT : T.IsSymmetric) (hF : Monoto
       exact (Submodule.mem_orthogonal _ _).1 hx.2 _ (hinv h u hu)
   let u := fun h ↦ (hT.restrict_invariant (hGinv h)).eigenvectorBasis rfl
   let e := fun h ↦ (hT.restrict_invariant (hGinv h)).eigenvalues rfl
-  let v : (Σ h, Fin (Module.finrank ℂ (layer F h))) → M := fun k ↦ (u k.1 k.2 : M)
-  have hvmem : ∀ k, v k ∈ layer F k.1 := fun k ↦ (u k.1 k.2).property
+  let v : (Σ h, Fin (Module.finrank ℂ (filtrationLayer F h))) → M := fun k ↦ (u k.1 k.2 : M)
+  have hvmem : ∀ k, v k ∈ filtrationLayer F k.1 := fun k ↦ (u k.1 k.2).property
   have hv : Orthonormal ℂ v := by
     rw [orthonormal_iff_ite]
     rintro ⟨h, i⟩ ⟨h', i'⟩
     obtain hlt | rfl | hlt := lt_trichotomy h h'
     · rw [ite_eq_right fun h0 ↦ hlt.ne (congrArg Sigma.fst h0), ← inner_conj_symm,
-        inner_eq_zero_of_mem_layer hF hlt (hvmem ⟨h', i'⟩) (layer_le _ (hvmem ⟨h, i⟩)), map_zero]
+        inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h', i'⟩) (filtrationLayer_le _ (hvmem ⟨h, i⟩)), map_zero]
     · have h1 := orthonormal_iff_ite.1 (u h).orthonormal i i'
       refine (Submodule.coe_inner _ _ _).symm.trans (h1.trans (if_congr ?_ rfl rfl))
       simp
     · rw [ite_eq_right fun h0 ↦ hlt.ne' (congrArg Sigma.fst h0)]
-      exact inner_eq_zero_of_mem_layer hF hlt (hvmem ⟨h, i⟩) (layer_le _ (hvmem ⟨h', i'⟩))
-  have hG : ∀ h, layer F h ≤ Submodule.span ℂ (Set.range v) := fun h x hx ↦ by
+      exact inner_eq_zero_of_mem_filtrationLayer hF hlt (hvmem ⟨h, i⟩) (filtrationLayer_le _ (hvmem ⟨h', i'⟩))
+  have hG : ∀ h, filtrationLayer F h ≤ Submodule.span ℂ (Set.range v) := fun h x hx ↦ by
     have h1 := (u h).sum_repr ⟨x, hx⟩
     have h2 : x = ∑ i, (u h).repr ⟨x, hx⟩ i • v ⟨h, i⟩ := by
       have h3 := congrArg Subtype.val h1
@@ -97,7 +97,7 @@ theorem exists_orthonormal_eigenbasis_filtered (hT : T.IsSymmetric) (hF : Monoto
     | succ h ih =>
       intro x hx
       have h1 : ((F h).starProjection x) ∈ F h := Submodule.starProjection_apply_mem _ _
-      have h2 : x - (F h).starProjection x ∈ layer F (h + 1) :=
+      have h2 : x - (F h).starProjection x ∈ filtrationLayer F (h + 1) :=
         ⟨sub_mem hx (hF (Nat.le_succ h) h1), Submodule.sub_starProjection_mem_orthogonal x⟩
       rw [← add_sub_cancel ((F h).starProjection x) x]
       exact add_mem (ih h1) (hG _ h2)
@@ -112,13 +112,13 @@ theorem exists_orthonormal_eigenbasis_filtered (hT : T.IsSymmetric) (hF : Monoto
     exact congrArg Subtype.val
       ((hT.restrict_invariant (hGinv k.1)).apply_eigenvectorBasis rfl k.2)
   · rw [hb]
-    exact layer_le _ (hvmem k)
+    exact filtrationLayer_le _ (hvmem k)
   · have h1 := eq_basisInner b (B := innerₛₗ ℂ) fun i j ↦ by
       simpa using orthonormal_iff_ite.1 hbo i j
     have h2 : ⟪b k, x⟫_ℂ = basisInner b (b k) x :=
       LinearMap.congr_fun (LinearMap.congr_fun h1 (b k)) x
     rw [← basisInner_basis_left, ← h2, hb]
-    exact inner_eq_zero_of_mem_layer hF hk (hvmem k) hx
+    exact inner_eq_zero_of_mem_filtrationLayer hF hk (hvmem k) hx
 
 end Filtered
 

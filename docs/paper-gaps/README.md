@@ -745,3 +745,6 @@ Notes:
   `master201` of arXiv:2611.34829 prints the index `i` on both factors; the
   second is defined with `Y_{jj}` and carries `j` in the formalization, as in
   line 296 of the source.
+- `ylgi19_strict_confinement_range.tex` (local correction, resolved): the sum in the
+  Hamiltonian of arXiv:1912.04300 runs to `L - 1`, where the term acts on a spin
+  outside of the chain; the formalization stops at `L - 2`.
