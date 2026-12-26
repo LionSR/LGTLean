@@ -163,18 +163,40 @@ theorem exists_common_insertion {R m k : ℕ} (hk : 0 < k) (hkR : k < R) (κ b J
       rw [h2]
       rfl
 
-/-- **The mean in the classical model does not depend on the volume and the place**, up to an
-exponentially small error. -/
-theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ : 0 < κ)
+/-- The probabilities on the torus are in `[0, 1]`. -/
+theorem gridProb_mem {L : ℕ} [NeZero L] {n m : ℕ} {κ b J s : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
+    (hJ : 0 ≤ J) (hs : 0 ≤ s) : (∀ e, 0 ≤ couplingProb (gridCoupling L n κ b J s m) e) ∧
+      ∀ e, couplingProb (gridCoupling L n κ b J s m) e ≤ 1 := by
+  have hδ : (0 : ℝ) ≤ 1 / ((m : ℝ) + 1) := by positivity
+  have h1 : ∀ e, 0 ≤ gridCoupling L n κ b J s m e ∧ gridCoupling L n κ b J s m e ≤ 1 := by
+    rintro (⟨x, i⟩ | ⟨x, i⟩)
+    exacts [plaqCoupling_mem (mul_nonneg hδ hκ) (mul_nonneg hδ hb) i,
+      linkCoupling_mem (mul_nonneg hδ hJ) (mul_nonneg hδ hs) i]
+  exact ⟨couplingProb_nonneg (fun e ↦ (h1 e).1) fun e ↦ (h1 e).2,
+    couplingProb_le_one (fun e ↦ (h1 e).1) fun e ↦ (h1 e).2⟩
+
+/-- **The influence of everything outside of a box around a pattern of links on its insertion** is
+exponentially small in the half side `R` of the box. -/
+theorem exists_insertion_influence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ : 0 < κ)
     (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ)
     (hbad : RareInnerShellsWith C₀ c₀ M κ b J h) (hcell : CellDecayWith C θ M κ b J h) (r : ℕ) :
     ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ R₀ : ℕ, ∀ R ≥ R₀, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
-      ∀ P Q : Finset ((ℕ × ℕ) × Bool), (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) → ∃ y : ℝ,
-      ∀ (L : ℕ) [NeZero L] (n : ℕ), (∀ j, boxSides R m j + 1 ≤ timeSides L n j) →
-      ∀ v : ZMod L × ZMod L,
-        |SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
-          (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v)) (Q.image (linkAt v))
-            0 0) - y| ≤ C' * Real.exp (-(c' * R)) := by
+      ∀ P Q : Finset ((ℕ × ℕ) × Bool), (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) →
+      ∃ G : Finset (BoxPlaq (boxSides R m) ⊕ BoxLink (boxSides R m)) → ℝ,
+      ∀ (L : ℕ) [NeZero L] (n : ℕ) (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j)
+        (v : ZMod L × ZMod L),
+        (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v)) (Q.image (linkAt v)) 0 0 =
+          fun O ↦ G (innerPart (cellPlace hn (boxOrigin R m v 0)) O)) ∧
+        ∀ η, |SpinClusters.mean (torusSet (timeSides L n))
+            (outerValues (univ.map (cellPlace hn (boxOrigin R m v 0)))
+              (couplingProb (gridCoupling L n κ b J s m)) η)
+            (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v))
+              (Q.image (linkAt v)) 0 0) -
+          SpinClusters.mean (torusSet (timeSides L n))
+            (outerValues (univ.map (cellPlace hn (boxOrigin R m v 0)))
+              (couplingProb (gridCoupling L n κ b J s m)) ∅)
+            (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v))
+              (Q.image (linkAt v)) 0 0)| ≤ C' * Real.exp (-(c' * R)) := by
   classical
   obtain ⟨k₀, H⟩ := exists_influence_le hκ.le hb hJ hh hC₀ hc₀ hC hθ
   obtain ⟨C', c', hC', hc', R₀, H⟩ := H (max k₀ (r + 1)) (le_max_left _ _)
@@ -187,8 +209,7 @@ theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : �
   have hkR : k < R := (le_max_right _ _).trans hR
   obtain ⟨G, hG, hGL⟩ := exists_common_insertion (m := m) (by omega) hkR κ b J s P Q fun e he ↦
     ⟨(hPQ e he).1.trans hrk, (hPQ e he).2.trans hrk⟩
-  refine ⟨SpinClusters.mean (boxSet (boxSides R m)) (boxProb (boxSides R m) κ b J s m) G,
-    fun L _ n hn v ↦ ?_⟩
+  refine ⟨G, fun L _ n hn v ↦ ?_⟩
   set o := boxOrigin (n := n) R m v 0
   set t := gridCoupling L n κ b J s m with ht
   have hδ : (0 : ℝ) ≤ 1 / ((m : ℝ) + 1) := by positivity
@@ -240,16 +261,41 @@ theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : �
         exact ite_eq_left (hin e' (mem_union_left _ he')).1) fun e he ↦ by
         obtain ⟨e', he', rfl⟩ := mem_image.1 he
         exact ite_eq_left (hin e' (mem_union_right _ he')).2).trans hpow)
+  exact ⟨hφG, fun η ↦ (h1 η).trans (le_of_eq (by ring))⟩
+
+/-- **The mean in the classical model does not depend on the volume and the place**, up to an
+exponentially small error. -/
+theorem exists_insertion_independence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ : 0 < κ)
+    (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ)
+    (hbad : RareInnerShellsWith C₀ c₀ M κ b J h) (hcell : CellDecayWith C θ M κ b J h) (r : ℕ) :
+    ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ R₀ : ℕ, ∀ R ≥ R₀, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
+      ∀ P Q : Finset ((ℕ × ℕ) × Bool), (∀ e ∈ P ∪ Q, e.1.1 < r ∧ e.1.2 < r) → ∃ y : ℝ,
+      ∀ (L : ℕ) [NeZero L] (n : ℕ), (∀ j, boxSides R m j + 1 ≤ timeSides L n j) →
+      ∀ v : ZMod L × ZMod L,
+        |SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (gridCoupling L n κ b J s m))
+          (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v)) (Q.image (linkAt v))
+            0 0) - y| ≤ C' * Real.exp (-(c' * R)) := by
+  obtain ⟨C', c', hC', hc', R₀, H⟩ :=
+    exists_insertion_influence hκ hb hJ hh hC₀ hc₀ hC hθ hbad hcell r
+  refine ⟨C', c', hC', hc', R₀, fun R hR m hm s hs P Q hPQ ↦ ?_⟩
+  obtain ⟨G, H⟩ := H R hR m hm s hs P Q hPQ
+  refine ⟨SpinClusters.mean (boxSet (boxSides R m)) (boxProb (boxSides R m) κ b J s m) G,
+    fun L _ n hn v ↦ ?_⟩
+  obtain ⟨hφG, h1⟩ := H L n hn v
+  obtain ⟨hP0, hP1⟩ := gridProb_mem (L := L) (n := n) (m := m) hκ.le hb hJ hs.1.le
   have h2 := abs_mean_sub_outer_le (S := torusSet (timeSides L n)) _ hP0 hP1 h1
   have h3 : SpinClusters.mean (torusSet (timeSides L n))
-      (outerValues (univ.map (cellPlace hn o)) (couplingProb t) ∅) φ =
+      (outerValues (univ.map (cellPlace hn (boxOrigin R m v 0)))
+        (couplingProb (gridCoupling L n κ b J s m)) ∅)
+        (localInsertion (gridCoupling L n κ b J s m) (P.image (linkAt v)) (Q.image (linkAt v))
+          0 0) =
         SpinClusters.mean (boxSet (boxSides R m)) (boxProb (boxSides R m) κ b J s m) G := by
-    rw [hφG, (isBox hn o).mean_outer_empty]
+    rw [hφG, (isBox hn _).mean_outer_empty]
     congr 1
     funext e
     rcases e with p | l <;> rfl
   rw [← h3]
-  exact h2.trans (le_of_eq (by ring))
+  exact h2
 
 /-! ### The quantum system -/
 
