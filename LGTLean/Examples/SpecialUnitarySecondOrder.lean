@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.DualWeights.SpecialUnitaryHaar
 import LGTLean.Models.QubitEmbedding.MinorAction
-import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.HoppingGenerator
 
 /-!
 # The second order of the hopping term for `SU(N)`, `N ≥ 3`
@@ -19,7 +19,9 @@ The orthogonal projection of the untruncated link space of `SU(N)` onto the cons
 * `∫ U_{ab} conj(U_{cd}) = δ_{ac} δ_{bd} / N`, `LGT.DualWeights.integral_entry_mul_conj`.
 
 The states `U_{ab} |0⟩` have the electric energy of one link in the fundamental representation
-(`LGT.RepFunctions.casimir_mul_linkU_mul_constProj`). Hence the formula
+(`LGT.RepFunctions.casimir_mul_linkU_mul_constProj`), and the conditions
+`LGT.GaugeLink.IsFluxEnergy` on the first generator hold
+(`LGT.RepFunctions.isFluxEnergy_constProj`). Hence the formula
 `P T_e² P = (|t_e|² / N) (n_x (N - n_y) + n_y (N - n_x)) P` of
 `LGTLean/Reduction/SecondOrderHopping.lean` holds for fermions in the fundamental representation of
 `SU(N)`, `N ≥ 3`, on the untruncated link space. For `N = 2` the integral `∫ U_{ab} U_{cd}` does not
@@ -100,6 +102,44 @@ theorem casimir_mul_linkUrev_mul_constProj {T : ι → lieAlgebra D} {C : ℂ}
   have h : constProj μ hD = vacuumProj D * constProj μ hD :=
     LinearMap.ext fun f ↦ by simp [constProj_apply]
   rw [h, ← mul_assoc, casimir_mul_linkUrev_mul_vacuumProj hC, smul_mul_assoc, mul_assoc]
+
+/-- **Integration by parts for the electric energy**, `∫ u E² f = ∫ (E² u) f`. -/
+theorem integral_mul_casimir [μ.IsMulLeftInvariant] (T : ι → lieAlgebra D) (u f : Space D) :
+    integral μ hD (u * casimir T f) = integral μ hD (casimir T u * f) := by
+  have h1 : ∀ (X : lieAlgebra D) (u f : Space D),
+      integral μ hD (u * leftGen D X f) = -integral μ hD (leftGen D X u * f) := fun X u f ↦ by
+    have h2 := integral_leftGen μ hD X (u * f)
+    rw [leftGen_mul, map_add, mul_comm f] at h2
+    linear_combination h2
+  rw [casimir_apply, casimir_apply, Finset.mul_sum, Finset.sum_mul, map_sum, map_sum]
+  exact Finset.sum_congr rfl fun a _ ↦ by rw [h1, h1, neg_neg]
+
+/-- **The electric energy of one link in the representation `D`**: for `K = r E²` and
+`Σ_a T_a T_a = C` the energy of one flux quantum is `r C`. -/
+theorem isFluxEnergy_constProj [μ.IsMulLeftInvariant] {T : ι → lieAlgebra D} {C : ℂ}
+    (hC : ∑ e, (T e).val * (T e).val = C • 1) (r : ℂ) :
+    (gaugeLink D).IsFluxEnergy (constProj μ hD) (r • casimir T) (r * C) := by
+  have h1 : ∀ w : Space D, casimir T w = C • w →
+      constProj μ hD * Algebra.lmul ℂ (Space D) w * (r • casimir T) =
+        (r * C) • (constProj μ hD * Algebra.lmul ℂ (Space D) w) := fun w hw ↦
+    LinearMap.ext fun f ↦ by
+      change constProj μ hD (w * (r • casimir T f)) = (r * C) • constProj μ hD (w * f)
+      rw [mul_smul_comm, map_smul, constProj_apply, integral_mul_casimir, hw, smul_mul_assoc,
+        map_smul, constProj_apply, smul_eq_mul, map_mul, ← Algebra.smul_def, smul_smul]
+  refine ⟨LinearMap.ext fun f ↦ ?_, LinearMap.ext fun f ↦ ?_, fun a b ↦ ?_, fun a b ↦ ?_,
+    fun a b ↦ h1 _ (casimir_coeff_of_eq_smul hC a b),
+    fun a b ↦ h1 _ (casimir_coeffInv_of_eq_smul hC a b)⟩
+  · change r • casimir T (algebraMap ℂ (Space D) _) = 0
+    rw [casimir_algebraMap, smul_zero]
+  · change constProj μ hD (r • casimir T f) = 0
+    have h2 := integral_mul_casimir μ hD T 1 f
+    rw [one_mul, show casimir T (1 : Space D) = 0 by simpa using casimir_algebraMap T 1, zero_mul,
+      map_zero] at h2
+    rw [map_smul, constProj_apply, h2, map_zero, smul_zero]
+  · rw [gaugeLink_U, smul_mul_assoc, ← mul_assoc, casimir_mul_linkU_mul_constProj μ hD hC,
+      smul_smul]
+  · rw [gaugeLink_Urev, smul_mul_assoc, ← mul_assoc, casimir_mul_linkUrev_mul_constProj μ hD hC,
+      smul_smul]
 
 end General
 

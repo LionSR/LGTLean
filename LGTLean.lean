@@ -2000,6 +2000,7 @@ import LGTLean.Reduction.GroupFourierNorm
 import LGTLean.Reduction.HeightConcentration
 import LGTLean.Reduction.HeightGrowth
 import LGTLean.Reduction.HeisenbergPicture
+import LGTLean.Reduction.HoppingGenerator
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge
 import LGTLean.Reduction.InfiniteVolume
