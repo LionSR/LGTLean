@@ -22,7 +22,8 @@ the authors believe, without a proof, that in every sector
 |---|---|
 | 1, in every sector, with a kernel of dimension exactly one | proved in Lean: `isLeast_eigenvalue` and `finrank_sector_inf_ker` in `LGTLean/Models/SU3Vertex/SeventhCasimir.lean` |
 | 2 for sectors of dimension two | proved in Lean: `finrank_sector_inf_eigenspace_le_one` in `SectorInvariance.lean` |
-| 2 in general | open; numerical evidence only |
+| 2 for sectors of dimension three and four | computer algebra, exact, all sectors: `numerics/seventh_casimir_symbolic.py`; not in Lean |
+| 2 in general | open; follows from the total positivity below, which is tested in 2033 sectors |
 
 In Lean the sector is the span of its naive kets inside the full Fock space, and `C_T` is an operator on
 that space; `seventhCasimir_mem_sector` proves that it preserves every sector.
@@ -62,6 +63,35 @@ differ by exchanging one of these products for the other. So modulo the range of
 
 In particular a sector of dimension two has the eigenvalues `0 < λ`, so the second claim
 holds there.
+
+## Dimensions three and four
+
+Let `V_n` be a sector with `n + 1` naive kets and `D = T_A† T_B† : V_{n-1} → V_n`. Modulo `J`, `D` is the multiplication with `L†₁₂L†₂₃L†₃₁ + L†₁₃L†₂₁L†₃₂`, so `D e_k = f_k + f_{k+1}` in the naive kets. As `C_T = D D†` on `V_n`, its positive eigenvalues, with multiplicities, are the eigenvalues of `M = D†D` on `V_{n-1}`, all positive. So the
+second claim for dimension `n + 1` says that `M` has a simple spectrum in dimension `n`.
+
+**`M` has a closed form for all sectors.** With `a = (ℓ₁₂, ℓ₂₃, ℓ₃₁)`, `b = (ℓ₂₁, ℓ₃₂, ℓ₁₃)` and `t`, the coefficient of the ket `(a + j, b - j)` in `M (a, b)` vanishes for `|j| > 4`, and otherwise is a polynomial divided by the product of
+`p_I + q_I + 2` and `p_I + q_I + 3`, `I = 1, 2, 3`, with the labels of the sector `V_{n-1}`. For `j > 0` the numerator is the product of the falling factorials of length `j` of `b₁, b₂, b₃` and a polynomial `r_j(a, b, t)`; for `j < 0` the same holds with `a`.
+All coefficients of `r_j` are nonnegative for `|j| ≤ 2` and `|j| = 4`, and nonpositive for `|j| = 3`; the constant terms do not vanish. Computed in exact arithmetic with symbolic quanta and compared with the matrices of `seventh_casimir.py`.
+
+* *Dimension three.* `M` is a `2 × 2` matrix with positive off-diagonal entries, so its eigenvalues are distinct.
+* *Dimension four.* `M` is a `3 × 3` matrix with positive entries, and all its `2 × 2` minors, as polynomials in the quanta of the sector (up to 1.9 million terms), have nonnegative coefficients and a positive constant term. By Perron's theorem for `M` and for its second
+  compound the largest eigenvalue `λ₁` and the largest product `λ₁λ₂` are simple, so `λ₁ > λ₂ > λ₃`.
+
+The entries for `|j| = 3` are negative, so this argument does not extend to dimension five in the naive basis.
+
+## A stronger statement that implies the claim
+
+The cubic operator `X` below has a simple spectrum in every sector. **Conjecture.** *Let the eigenvectors of `X` in `V_{n-1}` and in `V_n` be ordered by the eigenvalue. With suitable signs of the eigenvectors, the `(n+1) × n` matrix `D̂` of `D` between them is strictly totally positive: all its minors are positive.*
+
+It implies the second claim in every sector: with normalized eigenvectors `M` has the matrix `D̂ᵀD̂`, which is strictly totally positive by the formula of Cauchy and Binet, and such a matrix has simple positive eigenvalues by the theorem of Gantmacher and Krein. It would also give the number of sign changes of the eigenvectors in the
+basis of eigenvectors of `X`.
+
+*Evidence* (`numerics/seventh_casimir_total_positivity.py`): true in all 2033 sectors tested, with up to 13 kets and quanta up to about 70, by the criterion of Gasca and Peña, in floating point with 120 digits. In the sectors where all minors were computed, the matrix of the left eigenvectors of `X` in the naive basis, the inverse Gram matrix, and the Gram
+matrix after the signs `(-1)^{i+j}`, are strictly totally positive as well, after signs and, for the first, a reversal of the order.
+
+*What does not work so far.* The factorizations `D̂ = V⁻¹ D G'⁻¹ W⁻ᵀ N'` and `D̂ = N⁻¹ Vᵀ G D W`, with the Gram matrices `G, G'` and the matrices `V, W` of eigenvectors, have totally positive factors only up to signs that do not match, so Cauchy–Binet cannot be applied to them. The eigenvalues of `X` at the two levels do not interlace in general.
+There is the exact relation `X D - D X = D (α - β k) - γ S`, with `k` the index of the ket, `S e_k = f_{k+1}` and constants `α`, `β`, `γ` of the sector, `β = 4 (2Σa + 2Σb + 6n + 3t + 3)` and `γ = 4 (t + 1)(Σa + Σb + 3n + t + 2)` for the smallest quanta `a, b`; its consequences for a degenerate eigenspace are
+tautological. The Krylov determinants of `C_T` for the obvious starting vectors contain large primes, so they have no product formula.
 
 ## The second claim
 
