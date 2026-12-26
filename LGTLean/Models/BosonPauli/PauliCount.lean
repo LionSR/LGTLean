@@ -32,8 +32,8 @@ occurs in `x̂` if the number of its factors `Y` is even and in `p̂` if it is o
 satisfy `n_{Q+1} = 2^Q + 2 n_Q`.
 
 The upper bound, by the same counting of the strings that can occur, is in
-arXiv:2110.00968v2, `main.tex`, line 553, where the count is stated for `x̂ ⊗ x̂`; that the coefficients do not cancel in
-the sum over the levels is not discussed there.
+arXiv:2110.00968v2, `main.tex`, line 554, where the count is stated for `x̂ ⊗ x̂`; that the
+coefficients do not cancel in the sum over the levels is not discussed there.
 
 ## Reference
 
@@ -420,7 +420,8 @@ theorem trace_band (α β : ℂ) (σ : Fin Q → Pauli) :
   rw [h1]
   simp only [Finset.sum_add_distrib]
   rw [Finset.sum_comm (f := fun i j : ℕ ↦
-      if i = j + 1 then β * (√(i : ℝ) : ℂ) * entry σ i j else 0), raise, hk, Nat.add_sub_cancel, sum_band fun i j : ℕ ↦ α * (√(j : ℝ) : ℂ) * entry σ i j,
+      if i = j + 1 then β * (√(i : ℝ) : ℂ) * entry σ i j else 0), raise, hk, Nat.add_sub_cancel,
+    sum_band fun i j : ℕ ↦ α * (√(j : ℝ) : ℂ) * entry σ i j,
     sum_band fun j i : ℕ ↦ β * (√(i : ℝ) : ℂ) * entry σ i j, ← Finset.sum_add_distrib,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
