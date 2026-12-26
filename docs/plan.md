@@ -2862,6 +2862,15 @@ Stage 16, started:
   disjoint sets are switched off differ by at most `C ρⁿ`, by the Schwarz lemma; for the two sectors
   of a broken symmetry `n` is of the order of the volume
   (`Reduction/ProductVacuum/EnergySplitting.lean`, `LGT.ProductVacuum.IsTwoScale.norm_energy_sub_le`)
+- [x] **the gap with quarks much lighter than the hopping amplitude, without a hypothesis on the gap**: on
+  every finite lattice, without a cutoff, for a compact group whose representation has no invariant
+  vectors, if `t₀² ≪ m F` and `B₁ t₀⁴ ≪ m⁴ F`, `F` the energy of a link with flux and `B₁` the
+  magnetic coupling, the gap is at least `(3/4) m` on all states
+  (`Examples/LightQuarks.lean`, `LGT.YangMills.IsLinkBasis.exists_groundVector_lightFermions`;
+  `Reduction/TwoScaleGroundState.lean`, to be moved to QICLean;
+  `Models/YangMills/FermionVacuumLink.lean`). For `SU(N)`, `N ≥ 2`, on the torus, with masses of
+  either sign, the area law follows (`LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`);
+  for fixed `t₀` and large `g` the masses may be of the order `1/g`
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

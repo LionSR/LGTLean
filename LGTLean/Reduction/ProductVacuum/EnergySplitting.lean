@@ -118,7 +118,7 @@ configuration without zeros, with `w(o) = 1` and `A'_i = w A_i w⁻¹` for all t
 the energies of the two dressed vacua differ by at most `3 e η Δ N ρⁿ`, `N` the number of terms. -/
 theorem IsTwoScale.norm_energy_sub_le {σ σ' : ExchangeFactor o} {ε : ∀ e, X e → ℝ}
     {S : ι → Finset E} {A A' : ι → Matrix (Config X) (Config X) ℂ} {heavy : Finset E}
-    {Δ Δ' α β γ ω η ρ : ℝ} {k d : ℕ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {Δ Δ' ω η ρ : ℝ} {α β γ : ι → ℝ} {k d : ℕ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
     (h : IsTwoScale σ ε S (fun i ↦ (ρ : ℂ)⁻¹ • A i) heavy Δ Δ' α β γ ω η k d)
     (h' : IsTwoScale σ' ε S (fun i ↦ (ρ : ℂ)⁻¹ • A' i) heavy Δ Δ' α β γ ω η k d) (hη : 0 ≤ η)
     {Q Q' : Type*} [AddCommGroup Q] [AddCommGroup Q'] {q : Config X → Q} {q' : Config X → Q'}
