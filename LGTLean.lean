@@ -485,8 +485,10 @@ import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.Z2Chain.Generated
+import LGTLean.Models.Z2Chain.GradientVariance
 import LGTLean.Models.Z2Chain.LieAlgebra
 import LGTLean.Models.Z2Chain.Strings
+import LGTLean.Models.Z2Ladder.GradientVariance
 import LGTLean.Models.Z2Ring.Control
 import LGTLean.Models.Z2Ring.LieAlgebra
 import LGTLean.Models.Z2Ring.LinkControl
@@ -651,6 +653,7 @@ import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
+import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
 import LGTLean.Net.PauliSectors
 import LGTLean.Net.PauliString

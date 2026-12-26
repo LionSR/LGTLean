@@ -2754,6 +2754,11 @@ classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `N
 `Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
 be moved to QICLean.
 
+Barren plateaus of the same circuits (`Models/Z2Chain/GradientVariance.lean`, `Models/Z2Ladder/GradientVariance.lean`, record in
+[`conjectures/z2_circuit_variance.md`](conjectures/z2_circuit_variance.md)): at fixed depth the variance of the derivative of the
+energy has a lower bound that does not depend on the size, on the chain and on the ladder. For deep circuits the variance
+decreases exponentially, on paper. Left: the other angles of GI, and the circuit ZZ. `Net/PauliCircuit.lean` is to be moved to QICLean.
+
 Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
 [`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle
 they generate all of `⊕_k so(D_k)`, in particular on a ring with one bond between next nearest neighbours, a numerical observation of
