@@ -131,20 +131,22 @@ theorem sum_scaleEnergy (x : E ⊕ V → κ × Finset n) : ∑ i, scaleEnergy Λ
   rfl
 
 omit [LinearOrder n] in
-/-- **The second scale refines the first one**: the numbers of the fermions determine it. -/
-theorem isWallRefinement_scaleEnergy (hnn : ∀ i (x : E ⊕ V → κ × Finset n),
-    0 ≤ freeEnergy o u s m₀ Ji i x) (hD₁ : 0 ≤ D₁) (hW : 0 ≤ W) :
-    IsWallRefinement (withZero (freeEnergy (n := n) o u s m₀ Ji) (V ⊕ V))
-      (Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W))
-      (Sum.elim freeSupport (scaleSupport Λ s)) (Fintype.card n + 1) where
+/-- **Energies of the numbers of the fermions refine the first scale.** -/
+theorem isWallRefinement_of_card {B' : Type*} {w : B' → (E ⊕ V → κ × Finset n) → ℝ}
+    {I' : B' → Finset (E ⊕ V)} (hnn : ∀ i (x : E ⊕ V → κ × Finset n),
+    0 ≤ freeEnergy o u s m₀ Ji i x) (hw : ∀ i x, 0 ≤ w i x)
+    (hwc : ∀ i x y, (∀ v, .inr v ∈ I' i → (x (.inr v)).2.card = (y (.inr v)).2.card) →
+      w i x = w i y) :
+    IsWallRefinement (withZero (freeEnergy (n := n) o u s m₀ Ji) B')
+      (Sum.elim (freeEnergy o u s m₀ Ji) w)
+      (Sum.elim freeSupport I') (Fintype.card n + 1) where
   nonneg i x := by
     rcases i with i | i
     exacts [hnn i x, le_rfl]
   le i x := by
     rcases i with i | i
     · exact le_rfl
-    · rcases scaleEnergy_eq_zero_or_le (Λ := Λ) (s := s) (g := g) le_rfl hD₁ hW i x with h | h
-      exacts [h.ge, h]
+    · exact hw i x
   exists_label X := by
     let φ : (X → Fin (Fintype.card n + 1)) ≃ Fin (Fintype.card (X → Fin (Fintype.card n + 1))) :=
       Fintype.equivFin _
@@ -154,13 +156,23 @@ theorem isWallRefinement_scaleEnergy (hnn : ∀ i (x : E ⊕ V → κ × Finset 
         congrArg Fin.val (congrFun (φ.injective h2) ⟨c, hc⟩)
       rcases i with i | i
       · exact congrFun h1 (.inl i)
-      · by_cases hi : Sum.elim (freeSupport (E := E)) (scaleSupport Λ s) (.inr i) ⊆ X
+      · by_cases hi : Sum.elim (freeSupport (E := E)) I' (.inr i) ⊆ X
         · exact (ite_eq_left hi).trans
-            ((scaleEnergy_congr i fun v hv ↦ h3 _ (hi hv)).trans (ite_eq_left hi).symm)
+            ((hwc i _ _ fun v hv ↦ h3 _ (hi hv)).trans (ite_eq_left hi).symm)
         · exact (ite_eq_right hi).trans (ite_eq_right hi).symm
     · rcases i with i | i
       · exact congrFun h1 (.inl i)
       · simp only [energyLabel, Sum.elim_inr]
+
+omit [LinearOrder n] in
+/-- **The second scale refines the first one**: the numbers of the fermions determine it. -/
+theorem isWallRefinement_scaleEnergy (hnn : ∀ i (x : E ⊕ V → κ × Finset n),
+    0 ≤ freeEnergy o u s m₀ Ji i x) (hD₁ : 0 ≤ D₁) (hW : 0 ≤ W) :
+    IsWallRefinement (withZero (freeEnergy (n := n) o u s m₀ Ji) (V ⊕ V))
+      (Sum.elim (freeEnergy o u s m₀ Ji) (scaleEnergy Λ s g D₁ W))
+      (Sum.elim freeSupport (scaleSupport Λ s)) (Fintype.card n + 1) :=
+  isWallRefinement_of_card hnn (fun i x ↦ (scaleEnergy_eq_zero_or_le (Λ := Λ) (s := s) (g := g)
+    le_rfl hD₁ hW i x).elim (fun h ↦ h.ge) id) fun i _ _ h ↦ scaleEnergy_congr i h
 
 /-! ### The uniform state -/
 
