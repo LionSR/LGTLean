@@ -5,8 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.SiteRelabelling
-import LGTLean.Reduction.PatternBalance
-import LGTLean.Reduction.TwoPatterns
+import LGTLean.Reduction.PatternClass
 
 /-!
 # The two alternating states of a ring
@@ -173,28 +172,8 @@ theorem cut_apply {J : ℝ} (hJ : J ≠ 0) {X : Finset (Site M)} (hXc : X.card <
     refine Eq.trans (map_zero (patternCut (bondEnergy J) bond X)) ?_
     simp
   obtain ⟨hA1, hA2, -⟩ := (mem_symmetricSpace hX).1 hA
-  refine lp.ext (funext fun y ↦ ?_)
-  rw [patternCut, labelCut_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
-  by_cases hyx : y = x
-  · subst hyx
-    rw [ite_eq_left, ite_eq_left rfl, mul_one]
-    · exact apply_self_congr hA1 hxq
-    · funext i
-      rw [energyLabel]
-      split_ifs with hi
-      exacts [hx i hi, rfl]
-  rw [ite_eq_right hyx, mul_zero]
-  split_ifs with hy
-  swap
-  · rfl
-  by_contra hne
-  have hout : ∀ e ∉ X, y e = x e := fun e he ↦ by
-    by_contra h1
-    exact hne (apply_eq_zero_of_mem_fermionRegion hA1 ⟨e, he, h1⟩)
-  have hy' : ∀ i, bond i ⊆ X → y i ≠ y (i + 1) := fun i hi ↦ by
-    have h1 := congrFun hy i
-    rw [energyLabel, ite_eq_left hi] at h1
-    exact (bondEnergy_eq_zero hJ).1 h1
+  refine patternCut_apply_of_separates hA1 hA2 hx hxq fun y hyx hout hy ↦ ?_
+  have hy' : ∀ i, bond i ⊆ X → y i ≠ y (i + 1) := fun i hi ↦ (bondEnergy_eq_zero hJ).1 (hy i hi)
   have hx' : ∀ i, bond i ⊆ X → x i ≠ x (i + 1) := fun i hi ↦ (bondEnergy_eq_zero hJ).1 (hx i hi)
   -- the two configurations are opposite on `X`
   have hopp : ∀ e ∈ X, y e = !x e := by
@@ -218,9 +197,8 @@ theorem cut_apply {J : ℝ} (hJ : J ≠ 0) {X : Finset (Site M)} (hXc : X.card <
     have h2 : X = Finset.univ := Finset.eq_univ_iff_forall.2 (eq_univ_of_forall h1 he₀)
     rw [h2, Finset.card_univ, ZMod.card] at hXc
     exact lt_irrefl _ hXc
-  have h1 := hA2 e (fun h2 ↦ he' (h2 (by simp [bond]))) y x hne
-  rw [bondEnergy, bondEnergy, hopp e he, hout _ he'] at h1
-  revert h1
+  refine ⟨e, fun h2 ↦ he' (h2 (by simp [bond])), ?_⟩
+  rw [bondEnergy, bondEnergy, hopp e he, hout _ he']
   cases x e <;> cases x (e + 1) <;> simp [hJ, hJ.symm]
 
 omit [NeZero M] in

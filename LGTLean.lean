@@ -171,6 +171,7 @@ import LGTLean.Examples.FreeVertexPairs
 import LGTLean.Examples.FreeVertexScale
 import LGTLean.Examples.FreeVertexScaleSpace
 import LGTLean.Examples.FreeVertexSecondOrder
+import LGTLean.Examples.FreeVertexStars
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Examples.FreeVertexTorus
 import LGTLean.Examples.FreeVertexUniform
@@ -1983,6 +1984,7 @@ import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.StaggeredDensity
+import LGTLean.Net.StarCover
 import LGTLean.Net.State
 import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
@@ -2305,13 +2307,13 @@ import LGTLean.Reduction.ClusterRemoval
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ClusterSystemGap
 import LGTLean.Reduction.CoarseHeight
+import LGTLean.Reduction.ColourChain
+import LGTLean.Reduction.ColourChainBasis
 import LGTLean.Reduction.ColourSinglet.Dimension
 import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
-import LGTLean.Reduction.ColourChain
-import LGTLean.Reduction.ColourChainBasis
 import LGTLean.Reduction.ColumnBound
 import LGTLean.Reduction.ColumnReach
 import LGTLean.Reduction.ColumnRelabel
@@ -2587,6 +2589,7 @@ import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBalance
 import LGTLean.Reduction.PatternBasis
+import LGTLean.Reduction.PatternClass
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.PatternTransport
