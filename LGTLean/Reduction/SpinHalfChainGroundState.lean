@@ -507,17 +507,18 @@ theorem basisInner_hop_reverse {s s' : ℕ → Site} (hs : IsPath N s) (hs' : Is
   rw [← isAdjoint_fermionHop hb, ← star_basisInner, Complex.star_def, Complex.conj_eq_iff_im]
   exact (Complex.nonneg_iff.1 h1).2.symm
 
-/-- **The matrix elements of the hopping terms** between the states of different paths are
-nonpositive, up to the phases of the paths, and the terms do not cancel. -/
-theorem phase_mul_basisInner_hopping (t : ℕ → ℂ) {s s' : ℕ → Site} (hs : IsPath N s)
+/-- **The matrix elements of the hopping terms** between the states of different paths: up to the
+phases of the paths they are the elements of the hops in both directions, with the absolute values
+of the amplitudes and the opposite sign. -/
+theorem phase_mul_basisInner_hopping_eq (t : ℕ → ℂ) {s s' : ℕ → Site} (hs : IsPath N s)
     (hs' : IsPath N s') :
-    ∃ R : ℝ, 0 ≤ R ∧ pathPhase t N s' * basisInner b (pathState cd Ω e N s')
-        (hopping cd c e N t (pathState cd Ω e N s)) * conj (pathPhase t N s) = -(R : ℂ) ∧
-      ∀ k, k + 2 ≤ N → t k ≠ 0 →
-        (basisInner b (pathState cd Ω e N s')
-            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s)) ≠ 0 ∨
-          basisInner b (pathState cd Ω e N s)
-            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s')) ≠ 0) → R ≠ 0 := by
+    pathPhase t N s' * basisInner b (pathState cd Ω e N s')
+        (hopping cd c e N t (pathState cd Ω e N s)) * conj (pathPhase t N s) =
+      -((∑ k ∈ Finset.range (N - 1), ‖t k‖ *
+        ((basisInner b (pathState cd Ω e N s')
+            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s))).re +
+          (basisInner b (pathState cd Ω e N s)
+            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s'))).re) : ℝ) : ℂ) := by
   set X : ℕ → ℂ := fun k ↦ basisInner b (pathState cd Ω e N s')
     (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s)) with hX
   set Y : ℕ → ℂ := fun k ↦ basisInner b (pathState cd Ω e N s)
@@ -551,31 +552,51 @@ theorem phase_mul_basisInner_hopping (t : ℕ → ℂ) {s s' : ℕ → Site} (hs
     push_cast
     rw [← (hre (hX0 k hk)).1, ← (hre (hY0 k hk)).1]
     ring
-  have hR0 : ∀ k ∈ Finset.range (N - 1), 0 ≤ ‖t k‖ * ((X k).re + (Y k).re) := fun k hk ↦ by
+  have h1 : basisInner b (pathState cd Ω e N s') (hopping cd c e N t (pathState cd Ω e N s)) =
+      ∑ k ∈ Finset.range (N - 1), (t k * X k + conj (t k) * Y k) := by
+    rw [hopping, LinearMap.sum_apply, map_sum]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hk : k + 2 ≤ N := by
       have := Finset.mem_range.1 hk
       omega
-    exact mul_nonneg (norm_nonneg _) (add_nonneg (hre (hX0 k hk)).2 (hre (hY0 k hk)).2)
-  refine ⟨∑ k ∈ Finset.range (N - 1), ‖t k‖ * ((X k).re + (Y k).re), Finset.sum_nonneg hR0, ?_,
+    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, map_add, map_smul,
+      map_smul, basisInner_hop_reverse hb h he hs hs' hk, smul_eq_mul, smul_eq_mul]
+  rw [h1, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl hterm, Finset.sum_neg_distrib,
+    Complex.ofReal_sum]
+
+/-- **The matrix elements of the hopping terms** between the states of different paths are
+nonpositive, up to the phases of the paths, and the terms do not cancel. -/
+theorem phase_mul_basisInner_hopping (t : ℕ → ℂ) {s s' : ℕ → Site} (hs : IsPath N s)
+    (hs' : IsPath N s') :
+    ∃ R : ℝ, 0 ≤ R ∧ pathPhase t N s' * basisInner b (pathState cd Ω e N s')
+        (hopping cd c e N t (pathState cd Ω e N s)) * conj (pathPhase t N s) = -(R : ℂ) ∧
+      ∀ k, k + 2 ≤ N → t k ≠ 0 →
+        (basisInner b (pathState cd Ω e N s')
+            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s)) ≠ 0 ∨
+          basisInner b (pathState cd Ω e N s)
+            (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s')) ≠ 0) → R ≠ 0 := by
+  have hre : ∀ {z : ℂ}, 0 ≤ z → 0 ≤ z.re := fun {z} hz ↦ (Complex.nonneg_iff.1 hz).1
+  have hR0 : ∀ k ∈ Finset.range (N - 1), 0 ≤ ‖t k‖ *
+      ((basisInner b (pathState cd Ω e N s')
+          (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s))).re +
+        (basisInner b (pathState cd Ω e N s)
+          (fermionHop cd c (e k) (e (k + 1)) (pathState cd Ω e N s'))).re) := fun k hk ↦ by
+    have hk : k + 2 ≤ N := by
+      have := Finset.mem_range.1 hk
+      omega
+    exact mul_nonneg (norm_nonneg _) (add_nonneg (hre (basisInner_hop hb h he hs hs' hk).1)
+      (hre (basisInner_hop hb h he hs' hs hk).1))
+  refine ⟨_, Finset.sum_nonneg hR0, phase_mul_basisInner_hopping_eq hb h he t hs hs',
     fun k hk htk hXY hR ↦ ?_⟩
-  · have h1 : basisInner b (pathState cd Ω e N s') (hopping cd c e N t (pathState cd Ω e N s)) =
-        ∑ k ∈ Finset.range (N - 1), (t k * X k + conj (t k) * Y k) := by
-      rw [hopping, LinearMap.sum_apply, map_sum]
-      refine Finset.sum_congr rfl fun k hk ↦ ?_
-      have hk : k + 2 ≤ N := by
-        have := Finset.mem_range.1 hk
-        omega
-      rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, map_add, map_smul,
-        map_smul, basisInner_hop_reverse hb h he hs hs' hk, smul_eq_mul, smul_eq_mul]
-    rw [h1, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl hterm, Finset.sum_neg_distrib,
-      Complex.ofReal_sum]
-  · have h1 := (Finset.sum_eq_zero_iff_of_nonneg hR0).1 hR k (Finset.mem_range.2 (by omega))
-    have h2 := (mul_eq_zero.1 h1).resolve_left (norm_ne_zero_iff.2 htk)
-    obtain ⟨g1, g2⟩ := hre (hX0 k hk)
-    obtain ⟨g3, g4⟩ := hre (hY0 k hk)
-    rcases hXY with h3 | h3
-    · exact h3 (g1.trans (by rw [show (X k).re = 0 by linarith, Complex.ofReal_zero]))
-    · exact h3 (g3.trans (by rw [show (Y k).re = 0 by linarith, Complex.ofReal_zero]))
+  have h1 := (Finset.sum_eq_zero_iff_of_nonneg hR0).1 hR k (Finset.mem_range.2 (by omega))
+  have h2 := (mul_eq_zero.1 h1).resolve_left (norm_ne_zero_iff.2 htk)
+  have g1 := (basisInner_hop hb h he hs hs' hk).1
+  have g2 := (basisInner_hop hb h he hs' hs hk).1
+  have g3 := hre g1
+  have g4 := hre g2
+  rcases hXY with h3 | h3
+  · exact h3 (Complex.ext (by rw [Complex.zero_re]; linarith) (Complex.nonneg_iff.1 g1).2.symm)
+  · exact h3 (Complex.ext (by rw [Complex.zero_re]; linarith) (Complex.nonneg_iff.1 g2).2.symm)
 
 /-- **The ground state of a chain of fermions of spin one half is unique.** The hops have nonzero
 amplitudes, of any size and phase, on the links from `l` to `r` and vanish on the others, with at

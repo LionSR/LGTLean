@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.TwoLevelResonance
+import LGTLean.Reduction.StringBreaking
 
 /-!
 # A chain on which pairs are created: the resonance of the full and the broken string
@@ -18,10 +18,12 @@ each end none does.
 
 * `LGT.PairChain.energy_ge`: near `2 M = k a` **all other configurations have a higher energy**, by
   `a / 2`.
-* `LGT.PairChain.form_ham_ge`: the hops are bounded by a part of the mass and the constant
-  `8 k θ² / M`, which is of the order `θ² / a` at the resonance, for every length.
+* `LGT.PairChain.isModel`: the chain is an instance of `LGT.StringBreaking.IsModel`.
 * `LGT.PairChain.exists_breaking`: **at resonance the string breaks**, for `θ ≤ a / 20` and every
   odd `k ≥ 3`, at a time of at most `π k / (θ₀ (θ₀ / (5 M))^{k - 1})`.
+* `LGT.PairChain.survival_ge`: **away from the resonance the string without quarks stays for all
+  times** if `2 M` differs from its energy `k a` at least by `Δ ≫ θ² / a`, for `2 M ≥ (k - 1/4) a`.
+  The bounds do not depend on the length `k`.
 -/
 
 open Finset Matrix
@@ -542,35 +544,6 @@ theorem sum_hopMatrix_le {w : Fin k → ℝ} {θ η : ℝ} (hη : 0 < η) (hw : 
         ring
 
 omit hε in
-/-- **The form of the Hamiltonian** is at least the energy without a part of the mass of the
-neighbouring pairs, minus `8 k θ² / M`. -/
-theorem form_ham_ge {w : Fin k → ℝ} {θ : ℝ} (hM : 0 < M) (hθ : 0 < θ) (hw : ∀ e, 0 ≤ w e)
-    (hw' : ∀ e, w e ≤ θ) (y : Conf k → ℝ) :
-    ∑ x, (energy ε M x.1 - M / 8 * pairs x.1) * y x ^ 2 - 8 * k * θ ^ 2 / M * (y ⬝ᵥ y) ≤
-      y ⬝ᵥ ham ε w M *ᵥ y := by
-  have h1 := sum_hopMatrix_le (η := 8 * θ / M) (by positivity) hw hw' y
-  have h2 : y ⬝ᵥ ham ε w M *ᵥ y = ∑ x, energy ε M x.1 * y x ^ 2 -
-      ∑ x, ∑ z, hopMatrix w x z * (y x * y z) := by
-    rw [dotProduct, ← sum_sub_distrib]
-    refine sum_congr rfl fun x _ ↦ ?_
-    have h3 : ∑ z, (if x = z then energy ε M x.1 else 0) * y z = energy ε M x.1 * y x := by simp
-    simp only [mulVec, dotProduct, ham, of_apply, sub_mul, sum_sub_distrib]
-    rw [h3, mul_sub, mul_sum]
-    congr 1
-    · ring
-    · exact sum_congr rfl fun z _ ↦ by ring
-  have h3 : θ / (8 * θ / M) = M / 8 := by field_simp
-  have h4 : θ * (8 * θ / M) * k = 8 * k * θ ^ 2 / M := by ring
-  rw [h3, h4] at h1
-  have h5 : ∑ x : Conf k, (M / 8 * pairs x.1 + 8 * k * θ ^ 2 / M) * y x ^ 2 =
-      ∑ x : Conf k, M / 8 * pairs x.1 * y x ^ 2 + 8 * k * θ ^ 2 / M * (y ⬝ᵥ y) := by
-    rw [dotProduct, mul_sum, ← sum_add_distrib]
-    exact sum_congr rfl fun x _ ↦ by ring
-  rw [h5] at h1
-  simp only [sub_mul, sum_sub_distrib]
-  linarith
-
-omit hε in
 /-- **The ground state is positive on every configuration.** -/
 theorem groundState_pos {w : Fin k → ℝ} (hw : ∀ e, 0 < w e) {E : ℝ} {φ : Conf k → ℝ}
     (hφ : IsGroundState (ham ε w M) E φ) (h0 : ∀ x, 0 ≤ φ x) (x : Conf k) : 0 < φ x := by
@@ -606,6 +579,107 @@ omit hε in
 theorem pathConf_val (hk : k % 2 = 1) {i : ℕ} (hi : i ≤ k) : (pathConf hk i).1 = path k i := by
   rw [pathConf, dite_eq_left hi]
 
+/-- Above the resonance the string without quarks has the lowest energy. -/
+theorem energy_ge_of_le (hk : 2 ≤ k) (ha : 0 < a) {Δ : ℝ} (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
+    (hM : k * a + Δ ≤ 2 * M) {d : Fin (k + 1) → Bool} (hd : Reach d) (h0 : d ≠ path k 0) :
+    k * a + Δ ≤ energy ε M d - M / 8 * pairs d := by
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hka : 2 * a ≤ k * a := by gcongr
+  have hM0 : 0 < M := by linarith
+  have hsum : 0 ≤ ∑ e : Fin k, ε (charge d e) := sum_nonneg fun e _ ↦ hε.nonneg _
+  have hpn : (pairs d : ℝ) ≤ number d := by exact_mod_cast pairs_le_number d
+  have hn0 : number d ≠ 0 := fun h ↦ h0 (by rw [path_zero]; exact eq_of_number_eq_zero h)
+  have hn1 := hd.number_ne_one
+  rw [energy]
+  rcases Nat.lt_or_ge 2 (number d) with hn | hn
+  · have hn' : (3 : ℝ) ≤ number d := by exact_mod_cast hn
+    have h2 : M / 8 * pairs d ≤ M / 8 * number d := by gcongr
+    have h3 : M * 3 ≤ M * number d := by gcongr
+    linarith
+  · have hn2 : number d = 2 := by omega
+    obtain ⟨i, j, hij, h2, h3⟩ := hd.number_eq_two hn2
+    have hij' : i.1 < j.1 := hij
+    have hj : j.1 ≤ k := Nat.lt_succ_iff.1 j.2
+    have hzero : ∀ e : Fin k, ¬(i.1 ≤ e.1 ∧ e.1 < j.1) → ε (charge d e) = a := fun e he ↦ by
+      rw [h3, ite_eq_right he, hε.zero]
+    rw [hn2] at hpn ⊢
+    push_cast at hpn ⊢
+    by_cases hadj : j.1 = i.1 + 1
+    · have h4 : (k - 1) * a ≤ ∑ e : Fin k, ε (charge d e) := by
+        rw [← add_sum_erase _ _ (mem_univ (⟨i.1, by omega⟩ : Fin k))]
+        have h5 : ∑ e ∈ univ.erase (⟨i.1, by omega⟩ : Fin k), ε (charge d e) = (k - 1) * a := by
+          rw [sum_congr rfl fun e he ↦ hzero e fun h ↦ ne_of_mem_erase he (Fin.ext (by
+              change e.1 = i.1
+              omega)), sum_const, card_erase_of_mem (mem_univ _), card_univ,
+            Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega), Nat.cast_one]
+        rw [h5]
+        linarith [hε.nonneg (charge d i.1)]
+      have h5 : M / 8 * pairs d ≤ M / 8 * 2 := by gcongr
+      linarith
+    · have h4 : pairs d = 0 := card_eq_zero.2 (filter_eq_empty_iff.2 fun e _ he ↦ by
+        have h5 := (h2 _).1 he.1
+        have h6 := (h2 _).1 he.2
+        simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at h5 h6
+        omega)
+      rw [h4, Nat.cast_zero, mul_zero, sub_zero]
+      linarith
+
+/-- **The chain of pairs is a model of a string that breaks.** -/
+theorem isModel (hk : k % 2 = 1) (hk3 : 3 ≤ k) (ha : 0 < a) {w : Fin k → ℝ} {θ : ℝ}
+    (hw₀ : ∀ e, 0 ≤ w e) (hw : ∀ e, w e ≤ θ) :
+    StringBreaking.IsModel (fun x : Conf k ↦ ∑ e : Fin k, ε (charge x.1 e))
+      (fun x : Conf k ↦ (number x.1 : ℝ)) (fun x : Conf k ↦ (pairs x.1 : ℝ))
+      (Matrix.of (hopMatrix w)) (pathConf hk 0) (pathConf hk k) k a θ := by
+  have hS : (pathConf hk 0).1 = path k 0 := pathConf_val hk (by omega)
+  have hB : (pathConf hk k).1 = path k k := pathConf_val hk le_rfl
+  have hSB : pathConf hk 0 ≠ pathConf hk k := fun h ↦ by
+    have h1 := path_injOn hk (show 0 ≤ k by omega) (show k ≤ k from le_rfl)
+      (by rw [← hS, ← hB, h])
+    omega
+  have hnS : number (path k 0) = 0 := by rw [path_zero]; simp [number]
+  refine ⟨fun x y ↦ hopMatrix_symm w x y, fun x y ↦ hopMatrix_nonneg hw₀ x y,
+    fun x ↦ hopMatrix_self w x, hSB, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun {η} hη y ↦
+      ?_, fun {M} hM {x} hx hx' ↦ ?_, fun {M Δ} hΔ hΔa hM {x} hx ↦ ?_⟩
+  · change hopMatrix w _ _ = 0
+    refine sum_eq_zero fun e _ ↦ ite_eq_right fun h ↦ ?_
+    have h3 := h.2
+    rw [hS, hB, path_zero] at h3
+    have h4 : ∀ v : Fin (k + 1), v.1 = 0 ∨ v.1 = k → v.1 = e.1 ∨ v.1 = e.1 + 1 := fun v hv ↦ by
+      by_contra hc
+      have h5 := congrFun h3 v
+      have h6 : ¬(v = e.castSucc ∨ v = e.succ) := by
+        simpa only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] using hc
+      rw [flip, ite_eq_right h6, path, ite_eq_left hk, decide_eq_false_iff_not] at h5
+      exact h5 hv
+    have h5 := h4 0 (Or.inl rfl)
+    have h6 := h4 (Fin.last k) (Or.inr rfl)
+    rw [Fin.val_zero] at h5
+    rw [Fin.val_last] at h6
+    omega
+  · have h1 := energy_string (k := k) (M := 0) hε
+    rw [energy, zero_mul, add_zero] at h1
+    rw [hS, path_zero]
+    exact h1
+  · rw [hS, hnS, Nat.cast_zero]
+  · rw [hS, path_zero]
+    simp [pairs]
+  · have h1 := energy_broken (M := 0) hε hk
+    rw [energy, zero_mul, add_zero, mul_zero] at h1
+    rw [hB]
+    exact h1
+  · rw [hB, number_path_last hk, Nat.cast_ofNat]
+  · rw [hB, Nat.cast_eq_zero]
+    refine card_eq_zero.2 (filter_eq_empty_iff.2 fun e _ he ↦ ?_)
+    have h1 := he.1
+    have h2 := he.2
+    simp only [path, hk, ite_true, decide_eq_true_eq, Fin.val_castSucc, Fin.val_succ] at h1 h2
+    omega
+  · exact sum_hopMatrix_le hη hw₀ hw y
+  · exact energy_ge hε hk hk3 ha hM x.2 (fun h ↦ hx (Subtype.ext (h.trans hS.symm)))
+      fun h ↦ hx' (Subtype.ext (h.trans hB.symm))
+  · exact energy_ge_of_le hε (by omega) ha hΔ hΔa hM x.2 fun h ↦
+      hx (Subtype.ext (h.trans hS.symm))
+
 /-- **At resonance the string breaks.** On a chain with an odd number `k ≥ 3` of links with the
 electric energy `a`, let the hopping amplitudes satisfy `0 < θ₀ ≤ w_e ≤ θ ≤ a / 20`. There are a
 mass
@@ -621,171 +695,31 @@ theorem exists_breaking (hk : k % 2 = 1) (hk3 : 3 ≤ k) (ha : 0 < a) {w : Fin k
       t ≤ Real.pi * k / (θ₀ * (θ₀ / (5 * M)) ^ (k - 1)) ∧
       1 - 228 * (θ / a) ^ 2 ≤ ‖NormedSpace.exp ((t : ℂ) • (-Complex.I •
         (ham ε w M).map Complex.ofReal)) (pathConf hk k) (pathConf hk 0)‖ := by
-  have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk3
-  have hka : 3 * a ≤ k * a := by gcongr
   have hwpos : ∀ e, 0 < w e := fun e ↦ hθ₀.trans_le (hw₀ e)
-  have hθpos : 0 < θ := (hwpos ⟨0, by omega⟩).trans_le (hw _)
-  set δ := 40 * θ ^ 2 / a with hδ
-  have hδa : δ * a = 40 * θ ^ 2 := by rw [hδ]; field_simp
-  have hδ0 : 0 < δ := by positivity
-  have hδ1 : δ ≤ a / 10 := by
-    rw [hδ, div_le_iff₀ ha]
-    nlinarith
-  have hS : (pathConf hk 0).1 = path k 0 := pathConf_val hk (by omega)
-  have hB : (pathConf hk k).1 = path k k := pathConf_val hk le_rfl
-  have hSB : pathConf hk 0 ≠ pathConf hk k := fun h ↦ by
-    have h1 := path_injOn hk (show 0 ≤ k by omega) (show k ≤ k from le_rfl)
-      (by rw [← hS, ← hB, h])
-    omega
-  have hneg : ∀ M, ∀ x y : Conf k, x ≠ y → ham ε w M x y ≤ 0 := fun M x y h ↦ by
-    rw [ham_ne w h]
-    exact neg_nonpos.2 (hopMatrix_nonneg (fun e ↦ (hwpos e).le) x y)
-  have hdS : ∀ M, ham ε w M (pathConf hk 0) (pathConf hk 0) = k * a := fun M ↦ by
-    rw [ham_self, hS, path_zero, energy_string hε]
-  have hdB : ∀ M, ham ε w M (pathConf hk k) (pathConf hk k) = 2 * M := fun M ↦ by
-    rw [ham_self, hB, energy_broken hε hk]
-  let W : ℝ → Conf k → ℝ := fun M x ↦ energy ε M x.1 - M / 8 * pairs x.1
-  have hpS : pairs (path k 0) = 0 := by rw [path_zero]; simp [pairs]
-  have hpB : pairs (path k k) = 0 := card_eq_zero.2 (filter_eq_empty_iff.2 fun e _ he ↦ by
-    have h1 := he.1
-    have h2 := he.2
-    simp only [path, hk, ite_true, decide_eq_true_eq, Fin.val_castSucc, Fin.val_succ] at h1 h2
-    omega)
-  have hWS : ∀ M, W M (pathConf hk 0) = ham ε w M (pathConf hk 0) (pathConf hk 0) := fun M ↦ by
-    simp only [W]
-    rw [ham_self, hS, hpS, Nat.cast_zero, mul_zero, sub_zero]
-  have hWB : ∀ M, W M (pathConf hk k) = ham ε w M (pathConf hk k) (pathConf hk k) := fun M ↦ by
-    simp only [W]
-    rw [ham_self, hB, hpB, Nat.cast_zero, mul_zero, sub_zero]
-  -- near the resonance
-  have hnear : ∀ {M}, |2 * M - k * a| ≤ δ → 0 < M ∧ 8 * k * θ ^ 2 / M ≤ 9 / 20 * δ ∧
-      (∀ x, x ≠ pathConf hk 0 → x ≠ pathConf hk k →
-        max (ham ε w M (pathConf hk 0) (pathConf hk 0))
-          (ham ε w M (pathConf hk k) (pathConf hk k)) + a / 2 ≤ W M x) := fun {M} hM ↦ by
-    obtain ⟨h1, h2⟩ := abs_le.1 hM
-    have hM0 : 0 < M := by linarith
-    refine ⟨hM0, ?_, fun x hx hx' ↦ ?_⟩
-    · rw [div_le_iff₀ hM0]
-      have h3 : 8 * k * θ ^ 2 = k * a * δ / 5 := by
-        rw [mul_assoc (k : ℝ), mul_comm a, hδa]
-        ring
-      have h4 : k * a ≤ 9 / 4 * M := by linarith
-      rw [h3]
-      nlinarith
-    · rw [hdS, hdB]
-      refine energy_ge hε hk hk3 ha (by rw [abs_sub_comm]; linarith) x.2 (fun h ↦ hx ?_)
-        fun h ↦ hx' ?_
-      · exact Subtype.ext (h.trans hS.symm)
-      · exact Subtype.ext (h.trans hB.symm)
-  -- the energy of the ground state
-  have hle : ∀ {M E φ}, IsGroundState (ham ε w M) E φ → ∀ x, E ≤ ham ε w M x x :=
-    fun {M E φ} hφ x ↦ by
-    have h1 := hφ.le (Pi.single x 1)
-    rwa [single_dotProduct, Pi.single_eq_same, one_mul, mul_one, mulVec_single_one,
-      single_dotProduct, one_mul] at h1
-  have hge : ∀ {M E φ}, |2 * M - k * a| ≤ δ → IsGroundState (ham ε w M) E φ →
-      k * a * φ (pathConf hk 0) ^ 2 + 2 * M * φ (pathConf hk k) ^ 2 +
-        (max (k * a) (2 * M) + a / 2) * (1 - φ (pathConf hk 0) ^ 2 - φ (pathConf hk k) ^ 2) -
-          9 / 20 * δ ≤ E := fun {M E φ} hM hφ ↦ by
-    obtain ⟨hM0, h1, h2⟩ := hnear hM
-    have h3 := weight_le hSB (form_ham_ge hM0 hθpos (fun e ↦ (hwpos e).le) hw) (hWS M) (hWB M) h2
-      hφ.normalized
-    rw [hφ.eigen, dotProduct_smul, hφ.normalized, smul_eq_mul, mul_one, hdS, hdB] at h3
-    linarith
-  have hsum2 : ∀ {M E φ}, IsGroundState (ham ε w M) E φ →
-      φ (pathConf hk 0) ^ 2 + φ (pathConf hk k) ^ 2 ≤ 1 := fun {M E φ} hφ ↦ by
-    rw [← hφ.normalized, dotProduct, ← add_sum_erase _ _ (mem_univ (pathConf hk 0)),
-      ← add_sum_erase _ _ (mem_erase.2 ⟨hSB.symm, mem_univ (pathConf hk k)⟩)]
-    have : 0 ≤ ∑ x ∈ (univ.erase (pathConf hk 0)).erase (pathConf hk k), φ x * φ x :=
-      sum_nonneg fun x _ ↦ mul_self_nonneg _
-    nlinarith
-  have hcont : Continuous fun M ↦ ham ε w M := by
-    refine continuous_matrix fun x y ↦ ?_
-    simp only [ham, of_apply, energy]
-    split_ifs <;> fun_prop
-  -- the mass at which the two weights are equal
-  obtain ⟨M, hMI, E, φ, hφ, h0, heq⟩ := exists_isGroundState_eq (S := pathConf hk 0)
-    (B := pathConf hk k) hcont (fun M ↦ isSymm_ham w) hneg
-    (m₁ := (k * a - δ) / 2) (m₂ := (k * a + δ) / 2) (by linarith)
-    (fun E φ hφ hpos ↦ by
-      by_contra! h
-      have h1 := hge (M := (k * a - δ) / 2) (by rw [abs_le]; constructor <;> linarith) hφ
-      have h2 := hle hφ (pathConf hk k)
-      have h3 := pow_lt_pow_left₀ h (hpos _) two_ne_zero
-      have h4 := hsum2 hφ
-      rw [hdB] at h2
-      rw [max_eq_left (by linarith)] at h1
-      nlinarith)
-    (fun E φ hφ hpos ↦ by
-      by_contra! h
-      have h1 := hge (M := (k * a + δ) / 2) (by rw [abs_le]; constructor <;> linarith) hφ
-      have h2 := hle hφ (pathConf hk 0)
-      have h3 := pow_lt_pow_left₀ h (hpos _) two_ne_zero
-      have h4 := hsum2 hφ
-      rw [hdS] at h2
-      rw [max_eq_right (by linarith)] at h1
-      nlinarith)
-  have hM : |2 * M - k * a| ≤ δ := by
-    rw [abs_le]
-    constructor <;> linarith [hMI.1, hMI.2]
-  obtain ⟨hM0, h1, h2⟩ := hnear hM
-  obtain ⟨hM1, hM2⟩ := abs_le.1 hM
-  have hEge : k * a - 2 * δ ≤ E := by
-    have h3 := hge hM hφ
-    have h4 := hsum2 hφ
-    have h5 := le_max_left (k * a) (2 * M)
-    nlinarith [sq_nonneg (φ (pathConf hk k))]
-  have hq : (|k * a - 2 * M| / 2 + 8 * k * θ ^ 2 / M) / (a / 2) ≤ 76 * (θ / a) ^ 2 := by
-    rw [div_le_iff₀ (by positivity), abs_sub_comm]
-    have h3 : 76 * (θ / a) ^ 2 * (a / 2) = 19 / 20 * δ := by
-      rw [hδ]
-      field_simp
-      norm_num
-    rw [h3]
-    linarith
-  have hθa : (θ / a) ^ 2 ≤ (1 / 20) ^ 2 := by
-    refine pow_le_pow_left₀ (by positivity) ?_ 2
-    rw [div_le_iff₀ ha]
-    linarith
-  obtain ⟨t, ht0, ht, hamp⟩ := exists_transition (isSymm_ham w) hφ (groundState_pos hwpos hφ h0)
-    (hneg M) (k := k) (by omega) (p := pathConf hk) (fun i hi j hj h ↦ path_injOn hk hi hj (by
-      rw [← pathConf_val hk hi, ← pathConf_val hk hj, h])) hθ₀ (R := 5 * M) (by positivity)
+  exact (isModel hε hk hk3 ha (fun e ↦ (hwpos e).le) hw).exists_breaking hk3 ha
+    ((hwpos ⟨0, by omega⟩).trans_le (hw _)) hθ hθ₀ (p := pathConf hk)
+    (fun i hi j hj h ↦ path_injOn hk hi hj (by
+      rw [← pathConf_val hk hi, ← pathConf_val hk hj, h])) rfl rfl
     (fun i hi ↦ by
       have h3 := path_succ hk hi
       have h4 := pathConf_val hk hi.le
       have h5 := pathConf_val hk (Nat.succ_le_of_lt hi)
-      have h6 : pathConf hk i ≠ pathConf hk (i + 1) := fun h ↦ by
-        have := path_injOn hk (show i ≤ k by omega) (show i + 1 ≤ k by omega)
-          (by rw [← h4, ← h5, h])
-        omega
-      rw [ham_ne w h6]
-      exact neg_le_neg ((hw₀ _).trans (le_hopMatrix (fun e ↦ (hwpos e).le)
-        (by rw [h4]; exact h3.1) (by rw [h4]; exact h5.trans h3.2))))
-    (fun i hi ↦ by
-      have h3 := energy_path_le (k := k) hε hM0.le i
-      rw [ham_self, pathConf_val hk hi]
-      linarith) heq (by
-      rw [ham_ne w hSB]
-      refine neg_eq_zero.2 (sum_eq_zero fun e _ ↦ ite_eq_right fun h ↦ ?_)
-      have h3 := h.2
-      rw [hS, hB, path_zero] at h3
-      have h4 : ∀ v : Fin (k + 1), v.1 = 0 ∨ v.1 = k → v.1 = e.1 ∨ v.1 = e.1 + 1 := fun v hv ↦ by
-        by_contra hc
-        have h5 := congrFun h3 v
-        have h6 : ¬(v = e.castSucc ∨ v = e.succ) := by
-          simpa only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] using hc
-        rw [flip, ite_eq_right h6, path, ite_eq_left hk, decide_eq_false_iff_not] at h5
-        exact h5 hv
-      have h5 := h4 0 (Or.inl rfl)
-      have h6 := h4 (Fin.last k) (Or.inr rfl)
-      rw [Fin.val_zero] at h5
-      rw [Fin.val_last] at h6
-      omega) (g := a / 2) (by positivity) (κ := 8 * k * θ ^ 2 / M) (by positivity)
-    (form_ham_ge hM0 hθpos (fun e ↦ (hwpos e).le) hw) (hWS M) (hWB M) h2 rfl
-    (by rw [hdS, hdB]; exact hq.trans (by linarith))
-  refine ⟨M, t, hM, ht0, ht, le_trans ?_ hamp⟩
-  rw [hdS, hdB]
-  linarith
+      exact (hw₀ _).trans (le_hopMatrix (fun e ↦ (hwpos e).le)
+        (by rw [h4]; exact h3.1) (by rw [h4]; exact h5.trans h3.2)))
+    (fun {M} hM i hi ↦ by
+      rw [pathConf_val hk hi]
+      exact energy_path_le hε hM i) fun hφ h0 ↦ groundState_pos hwpos hφ h0
+
+/-- **Away from the resonance the string stays for all times.** Let the hopping amplitudes satisfy
+`0 ≤ w_e ≤ θ`, `k ≥ 3` odd, `0 < Δ ≤ a / 4`, and `2 M ≥ k a + Δ` or `k a - a / 4 ≤ 2 M ≤ k a - Δ`.
+Then the amplitude to find the string without quarks unchanged is at least `1 - 72 θ² / (a Δ)` at
+every time. -/
+theorem survival_ge (hk : k % 2 = 1) (hk3 : 3 ≤ k) (ha : 0 < a) {w : Fin k → ℝ} {θ Δ : ℝ}
+    (hθ : 0 < θ) (hw₀ : ∀ e, 0 ≤ w e) (hw : ∀ e, w e ≤ θ) (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
+    (hM : k * a + Δ ≤ 2 * M ∨ k * a - a / 4 ≤ 2 * M ∧ 2 * M ≤ k * a - Δ) (T : ℝ) :
+    1 - 72 * (θ ^ 2 / (a * Δ)) ≤ ‖NormedSpace.exp ((T : ℂ) • (-Complex.I •
+      (ham ε w M).map Complex.ofReal)) (pathConf hk 0) (pathConf hk 0)‖ :=
+  (isModel hε hk hk3 ha hw₀ hw).survival_ge hk3 ha hθ hΔ hΔa hM T
 
 end PairChain
 

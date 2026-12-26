@@ -57,4 +57,4 @@ With several flavours at a vertex, on a ring or in more dimensions the argument 
 
 ## 7. Open
 
-The signs for `SU(N)` in Lean; the time of the breaking of the string for `SU(2)` at resonance, for which the positivity is the first step (`string_resonance.md` has it for one colour and a finite group).
+The signs for `SU(N)` in Lean. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).
