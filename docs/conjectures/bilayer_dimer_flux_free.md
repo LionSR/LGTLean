@@ -1,5 +1,8 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
+**Checked independently** by another session, by hand and with its own programs: the proof for circumference 4 (sections 0 to 5) was
+found correct. Section 6 was only run again. Sections 7 and 8 were added after this check.
+
 **Status: argument on paper, with finite checks by computer.** In Lean are Fact 0 and section 2 (Lemmas 1 and 2, with
 `Γ` replaced by a quotient, see there). Sections 1 (for the windows of 18 columns), 3, 4 and 5 are not in Lean, and so the claim is not.
 Written to be checked by someone who has not seen the rest. The model and the literature are in
@@ -31,7 +34,12 @@ dimers in the layer `z` on the link from `(x, y)` to `(x, y + 1)`, `h(x, y)` the
   `Γ = ⟨ a_φ, φ ∈ ℤ | a_φ a_ψ = a_ψ a_φ for |φ - ψ| ≤ 1 ⟩`.
 
 **Fact 0** (Lean: `Flip.word_eq`, `Connected.word_eq`, `IsState.abs_chirality_sub_lt`). The order in one column does not
-matter, and `w` is constant on every fragment.
+matter, and `w` is constant on every fragment. For the order: from one site of a column to the next, `φ` changes by at most 1, and
+it does not change on the step to a site with a dimer between the layers, since no dimer arrives there from the left. So the
+letters of two sites at distance 2 differ by at most 1 in `φ`.
+
+The flips are those of two parallel dimers in the plaquettes of the lattice. For circumference 4 the four sites around the cylinder
+in one layer and one column form a closed walk of length 4 too. This is not a plaquette: a move there would change `W`.
 
 A *mask* is a set of the 8 sites of a column. For a state let `M_x` be the set of sites `(y, z)` with a dimer from `x` to
 `x + 1`, `M_{-1} = M_{X-1} = ∅`. Let `T(m, m')` be the number of ways to fill one column with the mask `m` coming from the
@@ -175,6 +183,51 @@ What changes:
 
 Other circumferences were not checked. Circumference and length going to infinity together is not covered: `p` depends on the
 circumference.
+
+## 7. The sector with the global charge zero
+
+The source has a second global conserved quantity, `𝒬` (`eq:S3.5`), with `𝒬 = Σ_φ φ Q_φ` (line 366). Fragmentation is defined relative
+to the sectors of all global symmetries, so the comparison should be with the states with `W = 0` and a given `𝒬`.
+
+**Lemma 5.** `N_X(W = 0, 𝒬 = 0) ≥ N_X / poly(X)`.
+
+*Proof.* A closed stretch of columns has as many sites of one sublattice as of the other in one layer, and every dimer in the layer
+covers one of each. So the charges of its dimers between the layers add up to 0. If a closed state `s'` follows a closed
+state `s`, all chiralities of `s'` increase by `W(s)`, which changes `𝒬` by `W(s) · 0`. So `W` and `𝒬` are additive (for `s'` counted with the
+signs of its position). Let the length `L` of `s` be even. The exchange of the layers changes the sign of `W` and of `𝒬`. So
+`N_{2L}(0, 0) ≥ Σ_{W, 𝒬} N_L(W, 𝒬)² ≥ N_L² / K_L`, where `K_L` is the number of values of `(W, 𝒬)`. There are at most 4 charges in a
+column, and `|φ| ≤ L`, so `K_L ≤ (2L + 1)(8L² + 1)`. Up to three columns with only dimers between the layers give the other lengths.
+The upper bound for `N_X` is as in Lemma 4. ∎
+
+So in the sector `W = 0`, `𝒬 = 0` every fragment has an exponentially small part, too: the bound for `|F| / N_X` below is divided by
+the part of the sector.
+
+## 8. A shorter proof of the main bound
+
+This form needs no marked windows and no minimum over 70 × 70 pairs, gives a better rate, and is the one for Lean. It bounds `|F| / N_X` for every
+fragment, whatever its flux; sections 4 and 7 then give the part of a sector.
+
+Let `H = Γ ⋊ ℤ` with a generator `t`, `t a_φ t^{-1} = a_{φ+1}`. A column with the mask `m` on its left has the element
+`h = (Π_y a_{r(y)}^{ε}) t^{d}`, where `r(y) = φ(x, y) - φ(x, 0)` depends only on `m` and the parity of `x`, and `d` is the change of
+`φ(·, 0)`. The product of the elements of all columns is `w(s) t^{W}`, which is constant on fragments.
+
+For a mask `m`, let `P_k(m, ·)` be the function on `H` that counts the fillings of the last `k` columns with `m` on the left by their
+product, and `N_k(m) = Σ_h P_k(m, h)`. Suppose `‖P_k(m)‖ ≤ c N_k(m)` in `ℓ²(H)` for all `m`.
+
+- `P_{j+k}(m)` is the sum over the fillings `q` of `j` columns of the translates of `P_k(m_q)`, with `m_q` the mask at the end of `q`. So
+  `‖P_{j+k}(m)‖ ≤ c N_{j+k}(m)`.
+- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. By Lemma 1 they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
+  `‖P_{18+k}(∅)‖ ≤ c (N_{18+k}(∅) - 2 N_k(∅))`.
+- Every `m` that occurs has a filling of two columns that leads to `∅`. So `‖P_{20+k}(m)‖ ≤ c (N_{20+k}(m) - 2 N_k(∅))`.
+- `N_{20+k}(m) ≤ D N_k(∅)` with a constant `D`, for `k ≥ 2`.
+
+So `‖P_{20+k}(m)‖ ≤ c (1 - 2/D) N_{20+k}(m)`, and by induction `|F| ≤ ‖P_X(∅)‖ ≤ (1 - 2/D)^{⌊(X-2)/20⌋} N_X`. ∎
+
+## Sampling
+
+The independent check found for the part of the largest class with the same word among samples with `W = 0`, circumference 4:
+0.83, 0.63, 0.40, 0.25, 0.135, 0.066, 0.025 for lengths from 10 to 180, close to `e^{-0.02 X}`; a decay like `e^{-c √X}` did not fit. The
+proved rate is far smaller: the bound of section 5 is below 1 only for `X` of order `10^{28}`.
 
 ## Points where a check is most useful
 
