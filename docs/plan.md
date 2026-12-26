@@ -1684,8 +1684,8 @@ Outside the scope and the stages, at the request of the repository owner:
   `docs/conjectures/positivity_claims.md`
 - [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
   of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; `m ≥ 0` is open, record in
-  `docs/conjectures/one_dimensional_hamiltonian.md`
+  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+  `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 - [x] `Examples/SU3VertexCasimir.lean`: the operator `C_T` of the `SU(3)` trivalent vertex of arXiv:2407.19181 has
   zero as simple lowest eigenvalue in every sector; nondegeneracy of the positive eigenvalues is open; self-contained,
   record in `docs/conjectures/one_dimensional_hamiltonian.md`
