@@ -116,6 +116,25 @@ theorem latticeEnergy_sub (x : E ⊕ V → κ × Finset n) :
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun v _ ↦ sub_mul _ _ _
 
+/-- A trial state for the masses `m_v - s` with `N₁` fermions gives a mean energy for the masses
+`m_v`. -/
+theorem _root_.LGT.FluxTail.HasTrialState.mem_quarkEnergies {e : ℝ}
+    (h : HasTrialState (physicalSubspace b (basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+        numberSubspace κ V E Finset.card N₁)
+      (MatterLattice.latticeEnergy ev (fun _ ↦ a₀) fun v S ↦ (m v - s) * S.card)
+      (∑ i, quarkTerm b Λ plaq β t r i) e) :
+    ∃ e' ∈ quarkEnergies b ev o Λ plaq β t a₀ m r N₁, e' ≤ e + s * N₁ := by
+  obtain ⟨ψ, hψ, hψ1, φ, hφ, hle⟩ := h
+  refine ⟨_, ⟨ψ, hψ, hψ1, φ + ((s * N₁ : ℝ) : ℂ) • ψ, fun x ↦ ?_, rfl⟩, ?_⟩
+  · change φ x + ((s * N₁ : ℝ) : ℂ) * ψ x = _
+    rw [hφ, latticeEnergy_sub]
+    by_cases hx : MatterSites.totalNumber Finset.card x = N₁
+    · rw [hx]; push_cast; ring
+    · rw [hψ.2 x hx]; ring
+  · rw [add_right_comm, inner_add_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ1,
+      Complex.add_re]
+    simpa using hle
+
 include hΩ hQ
 
 /-- **The energies of the states with another number of fermions** are above the gap. -/

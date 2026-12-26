@@ -47,5 +47,5 @@ dimensions, and arXiv:2504.13760 on a `ℤ₂` chain. The first states resonance
 
 - Masses with `2M < (L - 1/4) a`. There the string can break in its interior, with resonances at `2M = (L - 2j) a` in the energies without hopping.
 - Strings longer than `2M/a`: breaks at many places are possible.
-- More than one colour, and so `SU(N)`; compact groups without a cutoff. The part on the chain of pairs (`LGT.PairChain.exists_breaking`) allows different energies of the fluxes, at most `a`.
+- `SU(N)`, `N ≥ 3`. For `SU(2)` without a cutoff see [`su2_string_breaking.md`](su2_string_breaking.md). The part on the chain of pairs (`LGT.PairChain.exists_breaking`) allows different energies of the fluxes, at most `a`.
 - The logarithm: whether `log(M/θ)` belongs to the exponent of the lower bound as well.

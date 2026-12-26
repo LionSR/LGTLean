@@ -1,6 +1,6 @@
 # Topological order of the ℤ₂ gauge theory up to the critical point
 
-Status: **paper argument; the comparison of the traces in section 4 is in Lean for the classical model (`LGT.Ising.circleSum_pow_le`), the rest is not.** It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`), which are in Lean.
+Status: **proved in Lean**, for the gauge theory (`LGT.Z2.exists_sharp_topologicalOrder`) and for the toric code in a field on the space of all states (`LGT.Z2.exists_toricCodeOrder`). It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`). The sections below are the argument on paper; section 7 lists the Lean statements and where they differ.
 
 ## 1. Setting and claim
 
@@ -11,9 +11,9 @@ Status: **paper argument; the comparison of the traces in section 4 is in Lean f
 1. `0 ≤ E_h - E_0 ≤ C L e^{-cL}` for the four sectors;
 2. all other energies are at least `E_0 + g`.
 
-**Corollary (toric code in a field along one axis).** `H' = H - J Σ_v A_v`, `J > 0`, `A_v` the product of the `X_e` at `v`, on the full space of the links. The `A_v` commute with `H`. For every set of charges `α` the lowest energy of `H` is at least `E_0`, and `H' - H` is at least `4J` higher than without charges. So `H'` has exactly four energies below `E_0 - J L² + min(g, 4J)`, and these are exponentially close.
+**Corollary (toric code in a field along one axis).** `H' = H - J Σ_v A_v`, `J > 0`, `A_v` the product of the `X_e` at `v`, on the full space of the links. The `A_v` commute with `H`. For every set of charges `α` the lowest energy of `H` is at least `E_0`, and `H' - H` is at least `4J` higher than without charges. So `H'` has exactly four energies below `E_0 - J L² + min(g, 4J)`, and these are exponentially close. (Lean uses the cruder `2J`; the gap is an unspecified constant there.)
 
-**What is not claimed.** That the four levels split for `a > l |β|`. Above `l` only linear confinement on large tori is proved. The circuit argument for the splitting would need the order of the dual spins at distances of the order of `L`.
+**What is not claimed.** That the four levels split for `a > l |β|`. This was open when the note was written. It is now proved for even `L`: the sectors with a flux have an energy of at least `E_0 + σL`, see `z2_phase_diagram.md`.
 
 ## 2. Notation
 
@@ -70,11 +70,17 @@ Only partition functions are used, no correlations in the twisted sectors. The c
 | 0.2 | 0.024 | 0.024 | 0.044 | 2.540 |
 | 0.5 | 1.021 | 1.021 | 1.412 | 2.292 |
 
-*Literature.* The map of the toric code in such a field to the quantum Ising model is well known: S. Trebst, P. Werner, M. Troyer, K. Shtengel, C. Nayak, arXiv:cond-mat/0609048; A. Hamma, D. A. Lidar, arXiv:quant-ph/0607145 (titles checked, not read for this note). For weak local perturbations the stability of the four levels and of the gap is a theorem of S. Bravyi, M. B. Hastings and S. Michalakis, arXiv:1001.0344. The sharpness of the quantum Ising model is that of arXiv:0901.0328. The preprint arXiv:2612.38475 (December 2026) proves rapid mixing of a quantum Gibbs sampler for the quantum Ising model in its whole disordered phase; a search of its source found no statement on the gap of the Hamiltonian or on sectors. Three searches found no theorem on the four levels and the gap up to the critical point. This is no evidence that there is none; that exponential decay in imaginary time gives a gap is standard.
+*Literature.* For weak coupling the library has the degeneracy for every `ℤ_N`, uniformly in the volume, with explicit constants (`Examples/TorusTopologicalDegeneracy.lean`). The map of the toric code in such a field to the quantum Ising model is well known: S. Trebst, P. Werner, M. Troyer, K. Shtengel, C. Nayak, arXiv:cond-mat/0609048; A. Hamma, D. A. Lidar, arXiv:quant-ph/0607145 (titles checked, not read for this note). For weak local perturbations the stability of the four levels and of the gap is a theorem of S. Bravyi, M. B. Hastings and S. Michalakis, arXiv:1001.0344. The sharpness of the quantum Ising model is that of arXiv:0901.0328. The preprint arXiv:2612.38475 (December 2026) proves rapid mixing of a quantum Gibbs sampler for the quantum Ising model in its whole disordered phase; a search of its source found no statement on the gap of the Hamiltonian or on sectors. Three searches found no theorem on the four levels and the gap up to the critical point. This is no evidence that there is none; that exponential decay in imaginary time gives a gap is standard.
 
-## 7. What Lean needs
+## 7. The Lean statements
 
-1. The lemma of section 4. Done for the classical model on circles with `N` and `q N` steps: `LGT.Ising.circleSum_pow_le` (`Examples/CircleTrace.lean`), with the effect of a slice of fixed spins (`LGT.Ising.plusMean_slice_le`) and the comparison of the correlations (`LGT.Ising.mean_circle_le`) in `Examples/BoundaryDecay.lean`. The limits of small time steps and of long circles are missing.
-2. The seam around the torus, a variant of `LGT.Ising.exp_mul_le_seam`.
-3. The exact number four. The bounds of `Examples/IsingGaugeDuality.lean` hold up to factors like `2^{|P|}`, which is not enough. The duality of the Hamiltonians, sector by sector, is in Lean (`LGT.Z2.hamiltonian_comp_torusDualityMap`, `LGT.Z2.torusDualityEquiv`), so the traces of the four sectors can be taken there; the Trotter formula for the twisted Ising Hamiltonians is missing.
-4. The corollary for the full space, with the lowest energy for any set of charges.
+* *Section 2.* The trace of the Ising model with signs is an exact limit of classical partition functions, with no factors that depend on the volume: `LGT.Ising.tendsto_twistedTrace` (`Examples/TwistedIsingTrace.lean`). The criterion below `l`: `LGT.GroupElement.hasFiniteCriterion_of_lt` (`Examples/IsingCriterionPhase.lean`).
+* *Section 3.* `LGT.Ising.exp_mul_le_torusSeam` (`Examples/TorusSeam.lean`), with squares of the side `2d + 1`, `2(d + 1) ≤ L`.
+* *Section 4.* The effect of a slice of fixed spins `LGT.Ising.plusMean_slice_le`, the correlations on two circles `LGT.Ising.mean_circle_le` (`Examples/BoundaryDecay.lean`), the partition functions `LGT.Ising.circleSum_pow_le` (`Examples/CircleTrace.lean`), the limit of small time steps `LGT.Ising.exists_twistedTrace_pow_le` (`Examples/IsingTraceBounds.lean`).
+* *Section 5.* `LGT.TraceSpectrum.exists_time`, `LGT.TraceSpectrum.exists_top_of_trace_le` (`Net/TraceSpectrum.lean`), and for the four Ising models `LGT.Ising.exists_low_spectrum` (`Examples/IsingLowSpectrum.lean`). This holds on the full space of the spins. That the lowest state is even under the flip of all spins is the argument of Perron and Frobenius, `Matrix.IsHermitian.top_comp_eq` (`Net/SimpleTopEigenvalue.lean`).
+* *The gauge theory.* The duality of the Hamiltonians sector by sector (`Examples/Z2Square/TorusDuality.lean`) and the change of basis `LGT.Z2.dualFourier_twistedDualHamiltonian` (`Examples/Z2Square/DualFourier.lean`) give `LGT.Z2.hasTopologicalOrder_of_criterion` (`Examples/Z2Square/TopologicalOrder.lean`).
+* *The full space.* `LGT.Z2.exists_physical_le` and `LGT.Z2.hasToricCodeOrder_of` (`Examples/Z2Square/ToricCodeField.lean`).
+
+Two remarks on the form. The spectrum is described by four linearly independent eigenvectors and the statement that every eigenvector with an energy below `E_0 + g` is a combination of them. The static charges are those of the theory with the group written as `Multiplicative (ZMod 2)`, the four levels those of the theory with the group `{±1}`; both are tied to the same Ising model, but there is no Lean theorem that identifies the two Hamiltonians.
+
+Open: `D ≥ 3`; a field along a second axis, where the charges move; any rate for `g` as `a → l |β|`.

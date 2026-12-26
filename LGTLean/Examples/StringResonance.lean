@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PairChainStates
-import LGTLean.Reduction.PairChainStability
+import LGTLean.Reduction.PairChain
 
 /-!
 # The string breaks at resonance, at an exponentially long time

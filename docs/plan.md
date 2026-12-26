@@ -3088,6 +3088,20 @@ Stage 16, started:
   `Examples/{AnisotropicIsing,SeamBox,SpaceTimeExcess,SpaceTimeOrder}.lean`,
   `Net/{SeamCluster,SpinChains,SignedIsing,SeamEnergy,LadderExcess,BoundaryCost}.lean`; note `docs/conjectures/z2_quantum_transition.md`);
   open: a linear bound uniform in `L` for all `a > l |β|`; `D ≥ 3`
+- [x] topological order of the `ℤ₂` gauge theory, `D = 2`, for all `a < l |β|`: four levels that are exponentially close
+  in `L` and a uniform gap, `LGT.Z2.exists_sharp_topologicalOrder` (`Examples/Z2Square/TopologicalOrder.lean`), and for
+  the toric code in a field along one axis on the space of all states, `LGT.Z2.exists_toricCodeOrder`
+  (`Examples/Z2Square/ToricCodeField.lean`); without gauge theory `Examples/{BoundaryDecay,CircleTrace,TwistedIsingTrace,TorusSeam,IsingTraceBounds,IsingLowSpectrum}.lean`,
+  `Net/{JoinedExcess,TraceSpectrum,SimpleTopEigenvalue}.lean`, which belong in QICLean; note
+  `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`, a field along a second axis
+- [x] both phases of the `ℤ₂` gauge theory, `D = 2`, with one critical value: `LGT.Z2.exists_sharp_phases`
+  (`Examples/Z2Square/PhaseDiagram.lean`): the electric flux around an even torus costs at least `σL` for all `a > l |β|`,
+  and the energy of one reversed plaquette is uniform below `l |β|` and at most `C L^{-1/2}` at and above it; without gauge
+  theory `Examples/Ising{FieldTrace,Susceptibility,OddLevel,Infrared,TorusOrder,FluxTension}.lean`,
+  `Net/{FieldResponse,ColumnInfrared,BlockShift}.lean`, which belong in QICLean; note `docs/conjectures/z2_phase_diagram.md`;
+  topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
+  `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
+  `a > l |β|`, a second field
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4389,6 +4403,16 @@ On the chain a long meson without static charges is frozen: the quark, the hole 
 exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_frozen_meson_specialUnitary`); record in
 [`conjectures/frozen_mesons.md`](conjectures/frozen_mesons.md).
 
+All levels above one pattern (`Reduction/PatternLevels.lean`, `LGT.PatternGap.exists_levels`): the levels of the Hamiltonian are
+those of the unperturbed energy up to a relative error, uniformly in the volume and in the level. For the pure gauge theory at
+strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Examples/PureGaugeSpectrum.lean`
+(`LGT.YangMills.exists_spectrum_specialUnitary`). The isolated band of glueballs of `SU(N)` on the torus, uniformly in the volume:
+`Examples/GlueballBand.lean` (`LGT.YangMills.exists_glueball_band`). It has an orthonormal basis labelled by the plaquettes and
+the orientations, in which the Hamiltonian is a hopping matrix with exponentially decaying elements
+(`LGT.YangMills.exists_glueball_particle`; without gauge theory `Reduction/BandLocality.lean`,
+`LGT.PatternGap.exists_local_band`). Next: its dispersion relation; record in
+[`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
+
 The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
 `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
@@ -4403,7 +4427,24 @@ groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/b
 At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at a time that is exponential in the mass
 (`Reduction/{TwoLevelResonance,PairChain}.lean`, `Examples/{PairChainStates,StringResonance}.lean`,
 `LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Away from it the
-string stays for all times (`Reduction/PairChainStability.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
+string stays for all times (`Reduction/{StringBreaking,TwoLevelSurvival}.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
+
+For `SU(2)` with one flavour on an open chain the ground state is unique in every sector of the number of fermions, without a
+cutoff and for all couplings (`Reduction/{PositiveFamily,SpinHalfChain*}.lean`,
+`Models/YangMills/{InvariantTransvections,SpinHalfFermions}.lean`, `Examples/SU2ChainGroundState.lean`,
+`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. The same
+holds for `SU(N)`, every `N` (`Net/HopRepresentation.lean`, `Reduction/{Strip*,ColourChain*}.lean`,
+`Models/YangMills/FermionChain.lean`, `Examples/SUNChainGroundState.lean`, `LGT.FermionChain.exists_unique_groundState`),
+record in [`conjectures/sun_chain_ground_state.md`](conjectures/sun_chain_ground_state.md);
+record for `SU(2)` in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md). From it follows the breaking of the
+string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for all times next to it
+(`Reduction/{SpinHalfChainNorm,SpinHalfString,SpinHalfStringBreaking}.lean`, `Examples/SU2StringBreaking.lean`,
+`LGT.SU2OpenChain.exists_string_breaking`); record in
+[`conjectures/su2_string_breaking.md`](conjectures/su2_string_breaking.md).
+For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
+filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
+`LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in
+[`conjectures/su2_chain_vacuum.md`](conjectures/su2_chain_vacuum.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
