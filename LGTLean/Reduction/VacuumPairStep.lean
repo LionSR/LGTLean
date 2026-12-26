@@ -288,7 +288,9 @@ theorem IsPairStage.exists_next (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V 
         ((E : ℂ) • 1 + R + (∑ X, withShift h I q V' d' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 4 * δ) (1600 * (u / (θ * δ ^ 2))) U := by
+      IsQuasiLocal h I J 𝒞 c (c - 4 * δ) (1600 * (u / (θ * δ ^ 2))) U ∧
+      ∀ ρ, 4 * δ ≤ ρ → ρ ≤ c →
+        IsNormLocal 𝒞 ρ (ρ - 4 * δ) (1600 * (u / (θ * δ ^ 2))) (star U) := by
   obtain ⟨U, Q, T, g, τ, hQ, hQs, hQL, hQg, hgw, hT, hTs, hTe, hTg, hτw, hU, hF, hUQ⟩ :=
     hs.exists_conjugation h𝒞 hp hC hJ hθ hθ1 hμ hI hδ hδ1 hc hA0 hA hu0 hu
   set x := u / (θ * δ ^ 2) with hx
@@ -447,6 +449,24 @@ private theorem step_quasi {x y p : ℝ} (hx : 0 ≤ x) (hx1 : 1600 * x ≤ 1 / 
         add_le_add le_rfl (mul_le_mul hyx (by linarith) (by linarith) (by positivity))
     _ ≤ _ := by nlinarith
 
+/-- The inverse of one more step is quasi-local in the norm. -/
+private theorem step_norm {U U₁ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {c' δ p X y r : ℝ} (hδ : 0 < δ)
+    (hp0 : 0 < p) (hp1 : p ≤ 1)
+    (hN₁ : ∀ ρ, 4 * (δ * p) ≤ ρ → ρ ≤ c' + 8 * δ * p →
+      IsNormLocal 𝒞 ρ (ρ - 4 * (δ * p)) y (star U₁))
+    (hN : ∀ ρ, 8 * δ * (1 - p) ≤ ρ → ρ ≤ c' + 8 * δ * p →
+      IsNormLocal 𝒞 ρ (ρ - 8 * δ * (1 - p)) X (star U))
+    (hy : 0 ≤ y) (hX : 0 ≤ X) (hr : X + y * (1 + X) ≤ r) (ρ : ℝ)
+    (hρ : 8 * δ * (1 - p / 2) ≤ ρ) (hρc : ρ ≤ c' + 8 * δ * (p / 2)) :
+    IsNormLocal 𝒞 ρ (ρ - 8 * δ * (1 - p / 2)) r (star (U₁ * U)) := by
+  have hδp : 0 < δ * p := mul_pos hδ hp0
+  have h3 : 0 ≤ δ * (1 - p) := mul_nonneg hδ.le (by linarith)
+  have h1 := hN₁ ρ (by linarith) (by linarith)
+  have h2 := hN (ρ - 4 * (δ * p)) (by linarith) (by linarith)
+  rw [star_mul]
+  exact (IsQuasiLocal.mul h2 h1 (by linarith) (by linarith) hy).mono (by linarith)
+    (le_trans (le_of_eq (by ring)) hr)
+
 /-- **Finitely many steps.** -/
 theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
     (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
@@ -467,7 +487,10 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocal h I J 𝒞 (c' + 8 * δ) (c' + 8 * δ * (1 / 2) ^ n)
-        (4000 * (u / (θ * δ ^ 2)) * (1 - (1 / 2) ^ n)) U := by
+        (4000 * (u / (θ * δ ^ 2)) * (1 - (1 / 2) ^ n)) U ∧
+      ∀ ρ, 8 * δ * (1 - (1 / 2) ^ n) ≤ ρ → ρ ≤ c' + 8 * δ * (1 / 2) ^ n →
+        IsNormLocal 𝒞 ρ (ρ - 8 * δ * (1 - (1 / 2) ^ n))
+          (4000 * (u / (θ * δ ^ 2)) * (1 - (1 / 2) ^ n)) (star U) := by
   have hmonoStage : ∀ {c₁ c₂ A₁ A₂ u₁ u₂ : ℝ} {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
       {d v r k : Finset 𝔼 → ℝ}, IsPairStage h I J μ Sm Λ 𝒞 C c₁ A₁ u₁ V K d v r k → c₂ ≤ c₁ →
         A₁ ≤ A₂ → u₁ ≤ u₂ → IsPairStage h I J μ Sm Λ 𝒞 C c₂ A₂ u₂ V K d v r k :=
@@ -480,10 +503,11 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
   induction n with
   | zero =>
     refine ⟨1, 0, 0, V, K, d, v, r, k, hmonoStage hs (by simpa using hc) (by simp) (by simp),
-      by simp, fun _ ↦ rfl, ?_, fun F _ _ ψ hψ ↦ hψ, isQuasiLocal_one hJ (by simp)⟩
+      by simp, fun _ ↦ rfl, ?_, fun F _ _ ψ hψ ↦ hψ, isQuasiLocal_one hJ (by simp),
+      fun ρ _ _ ↦ by rw [star_one]; exact isQuasiLocal_one one_pos (by simp)⟩
     simpa using IsEquivalent.refl
   | succ n ih =>
-    obtain ⟨U, R, E, V', K', d', v', r', k', hs', hR, hR0, hU, hF, hQ⟩ := ih
+    obtain ⟨U, R, E, V', K', d', v', r', k', hs', hR, hR0, hU, hF, hQ, hN⟩ := ih
     set p : ℝ := (1 / 2) ^ n with hpdef
     have hp0 : 0 < p := by positivity
     have hp1 : p ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
@@ -496,7 +520,7 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
     have hδp : 0 < δ * p := mul_pos hδ hp0
     rw [h32, hp2n] at hs'
     have hp2 : p ^ 2 ≤ 1 := pow_le_one₀ hp0.le hp1
-    obtain ⟨U₁, R₁, E₁, V₁, K₁, d₁, v₁, r₁, k₁, hs₁, hR₁, hR₁0, hU₁, hF₁, hQ₁⟩ :=
+    obtain ⟨U₁, R₁, E₁, V₁, K₁, d₁, v₁, r₁, k₁, hs₁, hR₁, hR₁0, hU₁, hF₁, hQ₁, hN₁⟩ :=
       hs'.exists_next (δ := δ * p) h𝒞 hp hC hJ hθ hθ1 hμ hI hn₀ hδp (by nlinarith) (by nlinarith)
         (add_nonneg hA0 (mul_nonneg (by positivity) (by linarith)))
         (le_trans (add_le_add le_rfl (mul_le_of_le_one_right (by positivity)
@@ -517,7 +541,7 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
     have hU₁n := norm_unitary_conj_le hU₁.mem_unitary
     refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, d₁, v₁, r₁, k₁, hstage, ?_, fun h0 ↦ by
       rw [hR0 h0, hR₁0 h0, mul_zero, zero_mul, add_zero], ?_,
-      fun F hFc hF' ψ hψ ↦ hF₁ F hFc hF' _ (hF F hFc hF' ψ hψ), ?_⟩
+      fun F hFc hF' ψ hψ ↦ hF₁ F hFc hF' _ (hF F hFc hF' ψ hψ), ?_, fun ρ hρ hρc ↦ ?_⟩
     · refine (norm_add_le _ _).trans ((add_le_add ((hU₁n R).trans hR) hR₁').trans (le_of_eq ?_))
       rw [hhalf]; ring
     · exact hU.trans_const hU₁
@@ -525,6 +549,9 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
       refine (hQ₁.mul hQ (by nlinarith) (by nlinarith) h0).mono (by rw [hhalf]) ?_
       rw [hhalf]
       exact step_quasi hx0 z5 (by positivity) z4 hp0 hp1
+    · rw [hhalf] at hρ hρc ⊢
+      exact step_norm hδ hp0 hp1 hN₁ hN (by positivity) (mul_nonneg (by positivity) (by linarith))
+        (step_quasi hx0 z5 (by positivity) z4 hp0 hp1) ρ hρ hρc
 
 end PatternGap
 

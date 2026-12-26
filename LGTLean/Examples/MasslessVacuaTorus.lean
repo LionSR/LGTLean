@@ -191,7 +191,7 @@ theorem commute_splitEnergy_of_commute {G : Type*} [Group G] {n : Type*} [Fintyp
   exacts [(hX.sub_right hX').smul_right _, hX'.smul_right _]
 
 /-- The bounds of the couplings. -/
-private theorem coupling_bounds {c W w Δ₀ a θ : ℝ} (hc : 0 < c) (hW : 0 < W) (hΔ₀ : 2 ≤ Δ₀)
+theorem coupling_bounds {c W w Δ₀ a θ : ℝ} (hc : 0 < c) (hW : 0 < W) (hΔ₀ : 2 ≤ Δ₀)
     (ha : 0 < a) (hθ : 0 < θ) (hθa : θ ≤ min (w / W) (min 1 (c ^ 2 / (4 * Δ₀))) * a) :
     W * (θ / a) ≤ w ∧ 0 < θ ^ 2 / (a * c) ∧ θ ^ 2 / (a * c) = (θ / a) ^ 2 / c * a ∧ θ / a ≤ 1 ∧
       Δ₀ * (θ ^ 2 / (a * c)) ≤ a * c / 4 := by
@@ -369,6 +369,80 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
     have h11 := abs_nonneg (m i - m j)
     nlinarith
 
+/-- **The Hamiltonian of `SU(N)`, `N ≥ 3`, with massless quarks** satisfies the conditions of the
+general theorems on every lattice with two colours: there is an eigenbasis `b` of the electric
+energy of a link with labels of the flux, and for real hopping amplitudes and real coefficients of
+the plaquettes there is a charge conjugation that commutes with all terms. The plaquettes have four
+different links, different ones for different plaquettes. -/
+theorem exists_quarkModel_specialUnitary {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ)
+      (u₀ : κ → ℝ),
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir (Fin N)) ∧
+      (∃ f : κ → ℕ, IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
+        (linkUrev (specialUnitaryHom (Fin N)))) ∧
+      IsFluxLabel b ev o (fundamentalCasimir (Fin N)) (4 * N ^ 2) u₀ ∧
+      (gaugeLink (specialUnitaryHom (Fin N))).IsFluxFree
+        (constProj μ (continuous_specialUnitaryHom (n := Fin N))) ∧
+      ∀ {V E P : Type} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P]
+        {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool}
+        {a : ℝ} (r : V ↪ ℕ), (∀ e, s (Λ.dst e) = !s (Λ.src e)) →
+        (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, 2 ≤ (plaq p).2.links.card) →
+        (∀ p p', (plaq p).2.links = (plaq p').2.links → p = p') →
+        0 < a → (∀ e, star (t e) = t e) → (∀ p, star (β p) = β p) →
+        IsQuarkModel (Fin N) T plaq o ev (fun _ ↦ a) (splitEnergy (fun _ ↦ a) ev u₀)
+          (fundamentalCasimir (Fin N)) (a * fundamentalCasimir (Fin N) / 4) ∧
+        (∀ f (e : E) g,
+          Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+            (leftHom (specialUnitaryHom (Fin N)) g) ∧
+          Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+            (rightHom (specialUnitaryHom (Fin N)) g)) ∧
+        ∃ Cj : ConfigL2 (E ⊕ V) (κ × Finset (Fin N)) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset (Fin N)),
+          IsConjugationOp o (splitEnergy (fun _ ↦ a) ev u₀) Cj ∧
+          (∀ ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) Λ
+              (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅,
+            Cj ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) Λ
+              (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅) ∧
+          ∀ i, Commute Cj (quarkTerm b Λ plaq β t r i) := by
+  have : NeZero N := ⟨by omega⟩
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
+  obtain ⟨κ, b, ev, o, u₀, hb, hUl, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
+  refine ⟨κ, b, ev, o, u₀, hb, hUl, hu, hQ, ?_⟩
+  intro V E P _ _ _ _ _ Λ plaq β t s a r hs hnd h2 hinj ha ht hβ
+  set C := fundamentalCasimir (Fin N) with hCdef
+  have hC : 0 < C := fundamentalCasimir_pos
+  obtain ⟨f₀, hUl⟩ := hUl
+  have hm := isQuarkModel_splitEnergy (Λ := Λ) (plaq := plaq) hb hC hu
+    hT.sum_mul_self_eq_fundamentalCasimir hC ha hnd h2 hinj
+  have htr : ∀ f (e : E) g,
+      Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+      (leftHom (specialUnitaryHom (Fin N)) g) ∧
+        Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
+          (rightHom (specialUnitaryHom (Fin N)) g) := fun f _ g ↦
+    have : Fact (1 < 2) := ⟨one_lt_two⟩
+    (hmodel 2 1 a ha).2 f (0, 0) g
+  have hne : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by
+    have h1 := hs e
+    rw [← h] at h1
+    cases h2 : s (Λ.src e) <;> simp [h2] at h1
+  -- the charge conjugation
+  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hUl (fun g ↦ g.2.2) Λ r plaq
+    hβ ht isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
+    (η := fun v ↦ if s v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
+    (u := splitEnergy (fun _ ↦ a) ev u₀) fun f e ↦
+      commute_splitEnergy_of_commute hb.casimir_eq (commute_dualLink_casimir _ hT) hdual _ f e
+  have hCt : ∀ i, Commute Cj (quarkTerm b Λ plaq β t r i) := by
+    rintro (p | e)
+    · exact hCp p
+    · refine hCe e (hne e) ?_
+      rw [hs]
+      cases s (Λ.src e) <;> simp
+  exact ⟨hm, htr, Cj, hCj, hCjF, hCt⟩
+
 /-- **`SU(N)`, `N ≥ 3`, with massless quarks on every large lattice with two colours.** There is an
 eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for all numbers `k`, `d`, `q`,
 `w ≥ 1`, `K ≥ 1` and `0 < ε < 1` there are `x₀ > 0` and `n₀` with the following property. Let the
@@ -411,7 +485,7 @@ theorem exists_hasTwoVacua_specialUnitary {N : ℕ} (hN : 3 ≤ N)
           ((1 - ε) * (w * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
+  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := exists_quarkModel_specialUnitary hN μ hT
   refine ⟨κ, b, ev, o, hb, ?_⟩
   intro k d q w K ε hw hK hε hε1
   set C := fundamentalCasimir (Fin N) with hCdef
@@ -422,31 +496,7 @@ theorem exists_hasTwoVacua_specialUnitary {N : ℕ} (hN : 3 ≤ N)
   refine ⟨x₀, n₀, hx₀, ?_⟩
   intro V E P _ _ _ _ _ _ Λ plaq β t s a θ r hn hcard hs hconn hnd hp h2 hinj hk hd hwall ha hθ hθa
     ht hteq hβ hβle
-  have hm := isQuarkModel_splitEnergy (Λ := Λ) (plaq := plaq) hb hC hu
-    hT.sum_mul_self_eq_fundamentalCasimir hC ha hnd h2 hinj
-  have htr : ∀ f (e : E) g,
-      Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
-      (leftHom (specialUnitaryHom (Fin N)) g) ∧
-        Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
-          (rightHom (specialUnitaryHom (Fin N)) g) := fun f _ g ↦
-    have : Fact (1 < 2) := ⟨one_lt_two⟩
-    (hmodel 2 1 a ha).2 f (0, 0) g
-  have hne : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by
-    have h1 := hs e
-    rw [← h] at h1
-    cases h2 : s (Λ.src e) <;> simp [h2] at h1
-  -- the charge conjugation
-  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hUl (fun g ↦ g.2.2) Λ r plaq
-    hβ ht isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
-    (η := fun v ↦ if s v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
-    (u := splitEnergy (fun _ ↦ a) ev u₀) fun f e ↦
-      commute_splitEnergy_of_commute hb.casimir_eq (commute_dualLink_casimir _ hT) hdual _ f e
-  have hCt : ∀ i, Commute Cj (quarkTerm b Λ plaq β t r i) := by
-    rintro (p | e)
-    · exact hCp p
-    · refine hCe e (hne e) ?_
-      rw [hs]
-      cases s (Λ.src e) <;> simp
+  obtain ⟨hm, htr, Cj, hCj, hCjF, hCt⟩ := hmodel (β := β) (t := t) r hs hnd h2 hinj ha ht hβ
   -- the energy above the patterns
   have hNF : (0 : ℝ) < Fintype.card (Fin N) := by exact_mod_cast Fintype.card_pos
   have hj0 : 0 < θ ^ 2 / (a * C) := by positivity

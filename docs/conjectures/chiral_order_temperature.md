@@ -58,11 +58,31 @@ On a ring the plane has a second intersection, where the left end of a link is i
 
 A sign on all links through a plane can be moved by a gauge transformation, and commutes with all `n_x`. For even `N` it is absorbed by the center element `-1` of `SU(N)`, so for even `N` there is no condition. For odd `N` it is a twist by the baryon number, and a true condition.
 
+*What this means for `SU(3)`.* The contours need lengths divisible by four (section 3), so the result would be one for antiperiodic real amplitudes on tori with `L ≡ 0 mod 4`. The sign sits on one hyperplane of links in each direction, and a gauge transformation moves it anywhere. So the Hamiltonian near a given region is the usual one, and a limit of these states along `L → ∞` would be a state of the infinite lattice with long-range order for the usual local terms. That it is an equilibrium state (KMS) of the infinite system, and that periodic boundary conditions have the same limit, would have to be proved.
+
 ### 2.4 Numerical check
 
 `numerics/reflection_positivity_ring.py`: free fermions on rings with 4 and 6 sites. The matrix `tr(e^{-βH} A_i Θ(A_j))` over all even monomials of the left half is positive for antiperiodic `iθ` (smallest eigenvalues `2.6 · 10⁻³` and `3.0 · 10⁻⁶`, with a staggered mass `1.9 · 10⁻³` and `1.3 · 10⁻⁶`) and not for periodic `iθ` (`-4.6 · 10⁻²`, `-7.4 · 10⁻²`).
 
 `numerics/reflection_positivity_z2_ladder.py`: the `ℤ₂` gauge theory with one colour on a ring of four rungs, 4096 gauge-invariant states, over all functions of the occupations and the electric fields in the left half. With flux `π` for the fermions and `β_p < 0`: positive (`1.4 · 10⁻⁶`, with a mass `6.4 · 10⁻⁷`). With `β_p > 0`, or without the staggering signs: not positive (`-1.0 · 10⁻⁴`). Reversing both gives a unitarily equivalent model, as it must. With the Gauss law without background charge even the symmetry under `Θ` fails; this is the condition of 2.2.
+
+### 2.5 The statement for the torus
+
+This is the target of step 1 for the chessboard estimate. **It is not proved in Lean.** The lattice is the torus `(ℤ/L)^D` with `4 ∣ L` and the squares `μ < ν`, each once.
+
+> **Conditions.** `det D = 1`. Real amplitudes `t(x, μ) = θ (-1)^{x_1 + ⋯ + x_{μ-1}}`, times `-1` for the links with `x_μ = L - 1`, for every direction `μ`. **One real coupling `β ≤ 0` for all squares.** The mass is zero or staggered, `m (-1)^x n_x`.
+
+Let `ϑ` be the reflection `x_i ↦ 2c + 1 - x_i` for a direction `i` and any `c`, which cuts the links in the direction `i` that begin at `x_i = c` and at `x_i = c + L/2`. For a configuration `n` of the occupation numbers let `(ϑn)_x = N - n_{ϑx}`. Then for every complex function `f` of the occupation numbers with `c < x_i ≤ c + L/2`
+
+`E(f(n) f(ϑn)‾) ≥ 0`
+
+in the Gibbs state on the gauge-invariant states. For real `f`, `g` of that half it follows that `E(f(n) g(ϑn)) = E(g(n) f(ϑn))` and `E(f(n) g(ϑn))² ≤ E(f(n) f(ϑn)) E(g(n) g(ϑn))`. The order of the vertices in the Jordan–Wigner representation does not matter, since a change of it multiplies the wave functions by signs.
+
+*The condition on `β` is a restriction of the final theorem.* `β ≤ 0` in `+ β Σ_p (tr U_p + h.c.)` is the sign of the Wilson action. For `β > 0` the argument fails with flux `π`, and in the `ℤ₂` example of 2.4 the positivity is false.
+
+*The signs of `t` are also restricted.* Up to a gauge transformation by signs, the conditions are a product `-1` around every square and around every straight closed line. For even `N` the second one can be dropped by a transformation with the center.
+
+*Numerical check.* `numerics/reflection_positivity_torus.py`, one colour of free fermions on the `4 × 4` torus, two directions with two planes each: positive with these signs for all planes (`4.1 · 10⁻⁶`, with a staggered mass `1.6 · 10⁻⁶`). Not positive with periodic amplitudes (`-1.8 · 10⁻⁴`), nor without the flux `π` (`-7.0 · 10⁻⁵`). If one direction is antiperiodic and the other periodic, exactly the reflections of the first one are positive.
 
 ## 3. Chessboard and contours
 
@@ -76,7 +96,7 @@ For the links of the direction `μ` that begin at an even `x_μ` take these link
 
 For a bad pair `(k, l)` let `P_{kl}` be the event that every block has this pair, with the reflections. All `V/2` links in the blocks are bad. The next link in the direction `μ` has the occupations `(l, N - l)`, and the links in the other directions `(k, N - k)` and `(l, N - l)`: they are good if and only if `k`, `l ∈ {0, N}`. So
 
-**at least `c V` links are bad in `P_{kl}`, with `c = 1/2`**, and exactly `V/2` for `(N, N)` and `(0, 0)`. If `k` or `l` is not in `{0, N}`, there are more.
+**at least `c V` links are bad in `P_{kl}`, with `c = 1/2`**, and exactly `V/2` for `(N, N)` and `(0, 0)`. Here `V` is the number of vertices; for the number `D V` of links the same constant is `1/(2D)`. If `k` or `l` is not in `{0, N}`, there are more.
 
 There are `(N + 1)² - 2` bad pairs. The chessboard estimate gives for every set `γ₀` of links in one class
 
@@ -133,7 +153,7 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 1. finite matrices, with fermions (done);
 2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint (done);
-3. the two halves of a lattice with a plane, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering;
+3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. The mirror image of one half with its fermions and links, with the Jordan–Wigner strings, is done. Left: the lattice itself, that is the terms of `H` as couplings of two halves with cut links in both directions, and the projection onto the gauge-invariant states;
 4. the limit;
 5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
 
@@ -145,7 +165,23 @@ The states of a link are infinitely many. The restriction to a box of electric e
 * `LGT.IsReflectionPositive.trace_exp_mul_nonneg`: `tr (e^{-βH} P (B ⊗ B̄)) ≥ 0`.
 * `LGT.IsReflectionPositive.trace_exp_fermion_nonneg`: the same with the couplings `± i A_c F ⊗ Ā_c` of odd operators, for even `P` and `B`.
 
-`LGTLean/Realization/SplitLink.lean`, for one link: `LGT.RepFunctions.splitLink` is `f ↦ f(U₁ U₂)` on representative functions, an isometry (`basisInner_splitLink`) onto the functions invariant at the midpoint (`mem_range_splitLink`), with `U = U₁ U₂` (`splitLink_coeff`) and `E² = E₁² = E₂²` (`splitLink_casimir`). The two halves of a lattice are not in Lean.
+`LGTLean/Realization/SplitLink.lean`, for one link: `LGT.RepFunctions.splitLink` is `f ↦ f(U₁ U₂)` on representative functions, an isometry (`basisInner_splitLink`) onto the functions invariant at the midpoint (`mem_range_splitLink`), with `U = U₁ U₂` (`splitLink_coeff`) and `E² = E₁² = E₂²` (`splitLink_casimir`).
+
+`LGTLean/Realization/MirrorLink.lean`: the mirror image of a link, `f ↦ conj f` or `f(U) ↦ conj f(U⁻¹)` followed by conjugation of the coefficients in the orthonormal basis, is unitary and maps the link variable, the translations and `E²` to the operators with the complex conjugate matrices of the corresponding operators of the left half (`IsMirror.mirrorLink`).
+
+`LGTLean/Realization/MirrorVertex.lean`: the exchange of particles and holes at a vertex, `Θ ψ_a = ± ψ†_a Θ` with either sign, is an isometry and maps the gauge transformation by `D`, `det D = 1`, to the one with the complex conjugate matrix (`mirrorVertex_mul_secondQ`, `conjEnd_secondQ`). This is where the condition on the determinant enters.
+
+`LGTLean/Net/ReflectionTransfer.lean`: `LGT.trace_exp_nonneg_of_intertwines`, reflection positivity with fermions for a system that is embedded in two halves by an isometry `W` with `W W* = Σ Q ⊗ Q̄`.
+
+`LGTLean/Net/GluedHalves.lean`: `LGT.trace_exp_nonneg_of_gluing`, reflection positivity for two parts with the states `X` joined by cut sites, with an exponent of operators of either part, an energy of the cut sites, even couplings `Σ B_α ⊗ Z_{αβ} ⊗ B'_β` and odd ones `± i Σ A_α f ⊗ Z_{αβ} ⊗ A'_β`. The operators `Z_{αβ}` of the cut sites have to be split as `Σ_k z_{αk} ⊗ z̄_{βk}`; products over several cut sites are again split (`LGT.IsSplitBy.pi`).
+
+`LGTLean/Realization/CutLink.lean`: for a link of a compact matrix group, restricted to the states with electric energy at most `r`, the splitting is an isometry `w` without an error of the cutoff (`cutMatrix_conjTranspose_mul_self`), the restricted link variables are split (`isSplitBy_linkU`), `E²` acts on either half, and `w w* = Σ Q ⊗ Q̄` (`exists_cutMatrix_mul_conjTranspose`).
+
+`LGTLean/Realization/MirrorFermions.lean`: for the fermions of the vertices of one half, ordered by a rank, the product `Θ` of the exchanges of particles and holes satisfies `Θ ψ_{v,a} = ψ†_{v,a} Θ` with one sign for all vertices (`mirrorVertices_mul_c`), also for odd `N`, where the strings contribute signs.
+
+`LGTLean/Realization/MirrorHalf.lean`: the mirror image of one half of a lattice below the energy cutoff is unitary (`mirrorHalf_conjTranspose_mul_self`). The relation `B̄ M = M B'` (`LGT.IsReflected`) is compatible with sums and products, and holds for `ψ`, `ψ†`, the link variables, `E²` and the gauge transformations of determinant one, also for reversed links.
+
+These hypotheses have not been put together for the Hamiltonian of a lattice: the two halves of a lattice are not in Lean.
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
 

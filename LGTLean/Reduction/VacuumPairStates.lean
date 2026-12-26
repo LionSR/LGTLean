@@ -54,8 +54,9 @@ orthonormal eigenvectors `Ψ_i` in `F`, `i ∈ ι`, and a unitary operator `U` s
 
 * the eigenvalues are in `[E₀, E₀ + (1 + C₀ α) m + 2 η]`, and `H ≥ E₀ + (1 - C₀ α) Δ₀` on the
   finitely supported functions in `F` that are orthogonal to all `Ψ_i`;
-* `U` is quasi-local with the size `C₀ α`, and for every `w` in the span of the `Ψ_i` the energy
-  `H₀` in the state `U w` is at most `((1 + C₀ α) m + 2 η) / (1 - C₀ α) ‖w‖²`. -/
+* `U` is quasi-local with the size `C₀ α` and preserves `F`, and for every `w` in the span of the
+  `Ψ_i` the energy `H₀` in the state `U w` is at most
+  `((1 + C₀ α) m + 2 η) / (1 - C₀ α) ‖w‖²`. -/
 theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ)
     (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ C₀ * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼]
@@ -86,6 +87,7 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
       ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ) (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
         IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ ((1 + C₀ * α) * m + 2 * η)
           ((1 - C₀ * α) * Δ₀) ∧ IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U ∧
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧ (∀ ψ ∈ F, U ψ ∈ F) ∧
         ∀ w ∈ Submodule.span ℂ (Set.range Ψ),
           Summable (fun x ↦ (∑ b, h b x) * ‖U w x‖ ^ 2) ∧
           (1 - C₀ * α) * ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2 ≤
@@ -192,7 +194,7 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
       rw [hUnorm] at h4
       have h5 := (abs_le.1 h3).1
       nlinarith [mul_le_mul_of_nonneg_left h4 (by linarith : 0 ≤ 1 - C₀ * α)])
-  refine ⟨Ψ, E', E - η, U, ?_, hQ, fun w hw ↦ ?_⟩
+  refine ⟨Ψ, E', E - η, U, ?_, hQ, hU, hUF F hFc hF𝒞, fun w hw ↦ ?_⟩
   · convert hΨ using 1 <;> ring
   · obtain ⟨z, -, hz, hzE⟩ := exists_energy_le_of_mem_span hΨ.orthonormal hΨ.eigen
       (μ := E + (1 + C₀ * α) * m + η) (fun j ↦ by linarith [hΨ.energy_le j]) hw
