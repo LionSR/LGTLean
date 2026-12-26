@@ -1,34 +1,56 @@
-# The form of the genus expansion of `W_1` in the gapped phase
+# The form of the genus expansions in the gapped phase of the Gross–Witten–Wadia model
 
-Source: arXiv:1707.09625, Eq. (3.43) and TeX lines 1189–1193: "the starting point is an educated guess for the `g`
-dependence of the coefficients […] Such expressions should be proved rigorously".
+Source: arXiv:1707.09625 (E. Alfinito, M. Beccaria), Eqs. (3.43), (3.47), (3.57) and TeX lines 1189–1193: "the starting
+point is an educated guess for the `g` dependence of the coefficients […] Such expressions should be proved rigorously".
 
-**Status.** Paper argument, unrefereed, for the formal series; not in Lean. Two exact identities used in it are checked
-numerically and are of a known kind, not derived here.
+**Status.** All three forms are proved in Lean for the formal series, to all orders. The exact finite-`N` identities behind
+the series for `⟨Tr U⟩` are proved in Lean for the integral. That the formal series is asymptotic to the integral is open here.
 
-**Claim.** For `p ≥ 2` the coefficient of `N^{−2p}` in `W_1 = ⟨Tr U⟩/N` is `(g−1)^{2−3p} Σ_{n≤p−2} c_{p,n} g^n`.
+**Notation.** `x = N g`, `h = 1/x`, `ξ = N/x = 1/g`, `s = √(1−ξ)`, `D_N = det I_{i−j}(x)`, `E_N = det I_{i−j+1}(x)`,
+`α_N = E_N/D_N`, `g > 1`.
 
-**Notation.** `x = N g`, `ξ = N/x = 1/g`, `h = 1/x`, `α_n = E_n/D_n` with `D_n = det I_{j−k}(x)`, `E_n = det I_{j−k+1}(x)`.
-Formally `α_N = Σ h^{2p} a_p(ξ)`, `α_{N±1}` the same at `ξ ± h`, and `a_0 = s = √(1−ξ)`.
+## Proved in Lean: the formal series
 
-**Identities.** (1) `(1−α_N²)(α_{N+1}+α_{N−1}) = 2(N/x) α_N`. (2) `d/dx (x ⟨Tr U⟩) = x (1−α_N²)`.
-(3) `⟨Tr U⟩ = (x/2)(1−α_N²)(1+α_{N+1}α_{N−1})`.
+The source obtains the expansion from the recursion of Periwal and Shevitz as a formal series in `1/N`. In that sense, with
+`α_N = α(ξ, h)`, `α_{N±1} = α(ξ ± h, h)`:
 
-**Argument.**
+| Statement | Declaration |
+|---|---|
+| `(1−α²)(α(ξ+h) + α(ξ−h)) = 2ξα`, `α(ξ, 0) = s`, has exactly one formal solution | `Genus.isGenusSolution_genusSol`, `Genus.IsGenusSolution.unique` |
+| Eq. (3.43), `W_1 = ⟨Tr U⟩/N`: the coefficient of `N^{−2p}`, `p ≥ 2`, is `P(g)/(g−1)^{3p−2}`, `deg P ≤ p−2` | `Genus.genus_form` |
+| its terms `1 − 1/(2g)` and `−1/(8g(g−1))`; the odd orders vanish | `Genus.genus_zero`, `genus_one`, `genus_odd` |
+| Eq. (3.47), `W_3 = ⟨Tr U³⟩/N`: for `p ≥ 1`, `P(g)/((g−1)^{3p−2} g³)`, `deg P ≤ p+1`; the planar term | `Genus.cubic_form`, `cubic_zero` |
+| Eq. (3.57), `⟨Tr U Tr U²⟩_c`: for `p ≥ 1`, `P(g)/((g−1)^{3p−1} g³)`, `deg P ≤ p`; the planar term | `Genus.pair_form`, `pair_zero` |
 
-1. The equation for `a_p` from (1) is linear with the coefficient `−4s²`. So `a_p` is an odd Laurent polynomial in `s`. Counting
-   weights, `a_p = O(s^{1−6p})` at `s → 0` and `O(s^{1−4p})` at `s → ∞`. At `ξ = 0` equation (1) forces `α² = 1`. Hence the
-   coefficient of `h^{2p}` in `α_N²` is `b_p = ξ q_p(ξ)/(1−ξ)^{3p−1}` with `deg q_p ≤ p−1`.
-2. By (2) at fixed `N`, the coefficient of `N^{−2p}` in `W_1` is, up to sign, `ξ ∫_0^ξ η^{2p−3} b_p(η) dη`. With `v = η/(1−η)` the
-   integrand is a polynomial in `v` with powers from `2p−2` to `3p−3`. So the coefficient is `(1−ξ)^{2−3p}` times a combination of
-   `ξ^{2p}, …, ξ^{3p−1}`. The claim is that `ξ^{3p−1}` is absent; this is the cancellation at `g = 0`.
-3. **The cancellation.** The coefficient of `ξ^{3p−1}` is the leading behaviour at `ξ → ∞`, and by (3) it comes from
-   `−α_N² α_{N+1} α_{N−1}`. At leading order (1) reads `α_N α_{N+1} + α_N α_{N−1} = −2ξ`. As a formal series `α_N α_{N+1}` is a function
-   `u` at `ξ + h/2`, and `u(ξ+h/2) + u(ξ−h/2) = −2ξ` has the unique solution `u = −ξ`. So `α_N² α_{N+1}α_{N−1} = ξ² − h²/4`: only the
-   orders `p = 0, 1` occur. This is also why the coefficient for `p = 1`, `−1/(8g(g−1))`, does not have the general form.
+**Argument.** The coefficient of `h^m` in `α` is a combination of `s^k`, `k` odd, `1−3m ≤ k ≤ 1−2m`. Put
+`⟨Tr U⟩ = Y/(2h)`, `Y = (1−α²)(1 + α(ξ+h)α(ξ−h))`. Lower weights: second differences gain two units. Upper weights: with
+`u = α(ξ)α(ξ+h)` the equation gives `u(ξ) + u(ξ−h) = 2(1−ξ)` at top weight, so `u = 1−ξ−h/2` there and
+`α²α(ξ+h)α(ξ−h) = (1−ξ)² − h²/4` has no top term of order larger than two. At `ξ = 0` the equation forces `α² = 1`, so `Y` is
+divisible by `ξ`. These three facts bound the numerator. For `W_3` and the pair the last cancellation is not needed.
 
-**Check.** `scripts/check_gww_genus_expansion.py`: the identities at two points; the coefficients for `p = 2, …, 5` have the
-claimed form and equal those printed in Eq. (3.15) of the source.
+**What enters by definition.** `W_3` and the pair are expressed by `Y` and `α²` through the loop equations. For `W_3` this is
+the exact relation printed in the source after Eq. (2.7). The loop equations are not derived in Lean from the integral.
 
-**What Lean would need.** The formal statement alone (the series solution of (1), then `W_1` defined by (3)) is algebra. The
-identities (2), (3) for the determinants, and that the formal series is the asymptotic expansion of `W_1`, are separate and longer.
+## Proved in Lean: exact identities at finite `N`
+
+For `x > 0`, file `Examples/OneLink/PlaquettePainleve.lean`:
+
+* `D_{N+2} D_N = D_{N+1}²(1 − α_{N+1}²)` (`plaqD_mul`);
+* discrete Painlevé II, `(1−α_N²)(α_{N+1}+α_{N−1}) = (2N/x) α_N` (`plaqAlpha_painleve`), from the orthogonal polynomials of
+  the weight (`reflCoeff_painleve`, `toepAlpha_painleve`, for any symmetric sequence with the Bessel recursion);
+* the Schur flow `α_N' = (1−α_N²)(α_{N−1}−α_{N+1})/2` (`hasDerivAt_plaqAlpha`);
+* `⟨Re Tr U⟩ = (x/2)(1−α_N²)(1+α_{N+1}α_{N−1})` for the Haar integral over `U(N)` (`integral_re_trace`);
+* the Toda equation `(x⟨Tr U⟩)' = x(1−α_N²)` (`hasDerivAt_mul_plaqW`).
+
+The first three are classical. No source was found for the fourth in this form; no search was made that would exclude one.
+
+## Numerical only
+
+`scripts/check_gww_genus_expansion.py`: the identities at two points; the coefficients of `W_1` for `p = 2, …, 5` and those of
+`W_3` and the pair for `p = 0, …, 3` equal the ones printed in the source.
+
+## Open
+
+* The asymptotic statement: for fixed `g > 1` the integral has the expansion given by the formal series as `N → ∞`. What is
+  missing is an a priori expansion of `α_N` with remainder; the recursion then determines its coefficients.
+* The corresponding forms for `W_k`, `k ≥ 4`, which the source mentions without writing them.

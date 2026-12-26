@@ -1667,6 +1667,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The master field of the Gross–Witten–Wadia model (1705.06542 `eq:master-wind`), with the error bound
   `k − 1` for every positive weight (`LGT.OneLink.norm_traceAverage_pow_sub_le`); record in
   `docs/conjectures/gww_master_field.md`
+- [x] The form of the genus expansions of the same model at `g > 1` (1707.09625, Eqs. (3.43), (3.47), (3.57)),
+  for the formal series, to all orders (`LGT.OneLink.Genus.genus_form`, `cubic_form`, `pair_form`), and the
+  exact finite-`N` identities behind it: discrete Painlevé II, Schur flow, Toda, and `⟨Tr U⟩` by reflection
+  coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); open: that the formal series is
+  asymptotic to the integral; record in `docs/conjectures/gww_genus_expansion.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in

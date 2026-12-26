@@ -13,16 +13,18 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 The Wilson loop of the one-plaquette integral of `U(N)` is
 `⟨Tr U⟩ = (x / 2)(1 - α_N²)(1 + α_{N+1} α_{N-1})`, exactly at finite `N`
-(`LGT.OneLink.integral_re_trace` in `LGTLean.Examples.OneLink.PlaquettePainleve`).  With `h = 1/x`,
-`ξ = N/x = 1/g` and the formal solution `α` of discrete Painlevé II, the coefficient of `N^{-m}` in `⟨Tr U⟩ / N` is
-`(ξ^{m-1} / 2) Y_m`, where `Y = (1 - α²)(1 + α(ξ + h) α(ξ - h)) = ∑ Y_m h^m`.
+(`LGT.OneLink.integral_re_trace` in `LGTLean.Examples.OneLink.PlaquettePainleve`).  With
+`h = 1/x`, `ξ = N/x = 1/g` and the formal solution `α` of discrete Painlevé II, the coefficient of
+`N^{-m}` in `⟨Tr U⟩ / N` is `(ξ^{m-1} / 2) Y_m`, where
+`Y = (1 - α²)(1 + α(ξ + h) α(ξ - h)) = ∑ Y_m h^m`.
 
 * `genus_form` : for `p ≥ 2` there is a polynomial `P` of degree at most `p - 2` such that the
   coefficient of `N^{-2p}` equals `P(g) / (g - 1)^{3p-2}` for every `g > 1`.
 * `genus_zero`, `genus_one`, `genus_odd` : the coefficients of `N^0` and `N^{-2}` are
   `1 - 1/(2g)` and `-1/(8 g (g - 1))`, and those of odd order vanish.
 
-Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, stated there as an observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
+Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, stated there as an
+observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
 expressions should be proved rigorously".  As in the source, `W_1` is the formal series obtained
 from the recursion of Periwal and Shevitz.  That this series is asymptotic to the integral as
 `N → ∞` at fixed `g > 1` is **not** proved here.
