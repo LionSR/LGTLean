@@ -178,6 +178,67 @@ theorem commute_hermitianCoupling (i j : P ⊕ E)
       simpa only [couplingSupport, Sum.elim_inr, toLeft_disjSum] using hv
     exact GaugeSystem.commute_hopTerm_hopTerm (isJWString_massiveMatter m) h2 h1
 
+/-- Different terms have different links. -/
+theorem link_ne_of_ne
+    (hlen : ∀ p, (plaq p).2.links.card = (plaq p).2.length) (hlen2 : ∀ p, 2 ≤ (plaq p).2.length)
+    (hinj : Function.Injective fun p ↦ (plaq p).2.links) {i j : P ⊕ E} (hij : i ≠ j) :
+    ¬∀ e, ((.inr e : V ⊕ E) ∈ couplingSupport Λ plaq i ↔
+      (.inr e : V ⊕ E) ∈ couplingSupport Λ plaq j) := by
+  have h1 : ∀ p e, ¬∀ e', (e' ∈ (plaq p).2.links ↔ e' = e) := fun p e h ↦ by
+    have h2 : (plaq p).2.links = {e} := Finset.ext fun e' ↦ by rw [h, mem_singleton]
+    have h3 := hlen p
+    rw [h2, card_singleton] at h3
+    have := hlen2 p
+    omega
+  intro h
+  rcases i with p | e <;> rcases j with q | f <;>
+    simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inr_mem_disjSum,
+      mem_singleton] at h
+  · exact hij (congrArg _ (hinj (Finset.ext h)))
+  · exact h1 p f h
+  · exact h1 q e fun e' ↦ (h e').symm
+  · exact hij (congrArg _ ((h e).1 rfl))
+
+/-- A term acts on at most four links and vertices. -/
+theorem card_couplingSupport_le (hlen : ∀ p, (plaq p).2.links.card = (plaq p).2.length)
+    (hlen4 : ∀ p, (plaq p).2.length ≤ 4) : ∀ i, (couplingSupport Λ plaq i).card ≤ 4 := by
+  rintro (p | e)
+  · refine (Finset.card_disjSum _ _).trans_le ((zero_add _).trans_le ?_)
+    rw [hlen]
+    exact hlen4 p
+  · refine (Finset.card_disjSum _ _).trans_le ?_
+    have := Finset.card_le_two (a := Λ.src e) (b := Λ.dst e)
+    rw [card_singleton]
+    omega
+
+/-- The strength of the terms at a link or vertex. -/
+theorem sum_couplingBound_le [Fintype P] {v : ℝ} (hβ : ∀ p, Fintype.card n * ‖β p‖ ≤ v)
+    (ht : ∀ e, Fintype.card n * ‖t e‖ ≤ v) (hv : 0 ≤ v) {q z : ℕ}
+    (hq : ∀ e, #{p | e ∈ (plaq p).2.links} ≤ q)
+    (hz : ∀ x, #{e | x = Λ.src e ∨ x = Λ.dst e} ≤ z) (hqz : q + 1 ≤ z) :
+    ∀ s, ∑ i with s ∈ couplingSupport Λ plaq i, couplingBound n β t i ≤ 2 * z * v := by
+  intro s
+  have h1 : ∀ i, couplingBound n β t i ≤ 2 * v := by
+    rintro (p | e) <;> simp only [couplingBound, Sum.elim_inl, Sum.elim_inr]
+    · linarith [hβ p]
+    · linarith [ht e]
+  have h2 : #{i | s ∈ couplingSupport Λ plaq i} ≤ z := by
+    rw [card_filter_sumType]
+    rcases s with x | e
+    · simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inl_mem_disjSum,
+        Finset.notMem_empty, mem_insert, mem_singleton, Finset.filter_false, card_empty, zero_add]
+      exact hz x
+    · simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inr_mem_disjSum,
+        mem_singleton]
+      have h3 : #{f | e = f} = 1 := by
+        rw [Finset.filter_eq, ite_eq_left (Finset.mem_univ e), card_singleton]
+      rw [h3]
+      exact (Nat.add_le_add_right (hq e) 1).trans hqz
+  calc _ ≤ ∑ i with s ∈ couplingSupport Λ plaq i, 2 * v := Finset.sum_le_sum fun i _ ↦ h1 i
+    _ = #{i | s ∈ couplingSupport Λ plaq i} * (2 * v) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ z * (2 * v) := by gcongr
+    _ = 2 * z * v := by ring
+
 end Terms
 
 section Energy
@@ -312,21 +373,7 @@ theorem isSecondOrderPerturbation [Fintype P] (hb : IsLinkBasis μ hD hU T b ev 
       obtain ⟨e, he⟩ := Finset.card_pos.1 h1
       exact ⟨e, by simpa [couplingSupport] using he⟩
     · exact ⟨e, by simp [couplingSupport]⟩
-  have hsupp : ∀ i j, i ≠ j → ¬∀ e, ((.inr e : V ⊕ E) ∈ couplingSupport Λ plaq i ↔
-      (.inr e : V ⊕ E) ∈ couplingSupport Λ plaq j) := by
-    have h1 : ∀ p e, ¬∀ e', (e' ∈ (plaq p).2.links ↔ e' = e) := fun p e h ↦ by
-      have h2 : (plaq p).2.links = {e} := Finset.ext fun e' ↦ by rw [h, mem_singleton]
-      have h3 := hlen p
-      rw [h2, card_singleton] at h3
-      have := hlen2 p
-      omega
-    rintro (p | e) (q | f) hij h <;>
-      simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inr_mem_disjSum,
-        mem_singleton] at h
-    · exact hij (congrArg _ (hinj (Finset.ext h)))
-    · exact h1 p f h
-    · exact h1 q e fun e' ↦ (h e').symm
-    · exact hij (congrArg _ ((h e).1 rfl))
+  have hsupp := fun i j ↦ link_ne_of_ne (Λ := Λ) (i := i) (j := j) hlen hlen2 hinj
   refine
     { energy_vacuum := ?_, le_energy := ?_, gap_pos := hΔ,
       mem_localAlgebra := hermitianCoupling_mem_localAlgebra o
@@ -366,35 +413,8 @@ theorem isSecondOrderPerturbation [Fintype P] (hb : IsLinkBasis μ hD hU T b ev 
     by_contra h
     refine hsupp i j hij fun e ↦ ?_
     rw [← (hkey i x (Finsupp.mem_support_iff.1 hx)).1 e, (hkey j x (right_ne_zero_of_mul h)).1 e]
-  · rintro (p | e)
-    · refine (Finset.card_disjSum _ _).trans_le ((zero_add _).trans_le ?_)
-      rw [hlen]
-      exact hlen4 p
-    · refine (Finset.card_disjSum _ _).trans_le ?_
-      have := Finset.card_le_two (a := Λ.src e) (b := Λ.dst e)
-      rw [card_singleton]
-      omega
-  · intro s
-    have h1 : ∀ i, couplingBound n β t i ≤ 2 * v := by
-      rintro (p | e) <;> simp only [couplingBound, Sum.elim_inl, Sum.elim_inr]
-      · linarith [hβ p]
-      · linarith [ht e]
-    have h2 : #{i | s ∈ couplingSupport Λ plaq i} ≤ z := by
-      rw [card_filter_sumType]
-      rcases s with x | e
-      · simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inl_mem_disjSum,
-          Finset.notMem_empty, mem_insert, mem_singleton, Finset.filter_false, card_empty, zero_add]
-        exact hz x
-      · simp only [couplingSupport, Sum.elim_inl, Sum.elim_inr, Finset.inr_mem_disjSum,
-          mem_singleton]
-        have h3 : #{f | e = f} = 1 := by
-          rw [Finset.filter_eq, ite_eq_left (Finset.mem_univ e), card_singleton]
-        rw [h3]
-        exact (Nat.add_le_add_right (hq e) 1).trans hqz
-    calc _ ≤ ∑ i with s ∈ couplingSupport Λ plaq i, 2 * v := Finset.sum_le_sum fun i _ ↦ h1 i
-      _ = #{i | s ∈ couplingSupport Λ plaq i} * (2 * v) := by rw [sum_const, nsmul_eq_mul]
-      _ ≤ z * (2 * v) := by gcongr
-      _ = 2 * z * v := by ring
+  · exact card_couplingSupport_le hlen hlen4
+  · exact sum_couplingBound_le hβ ht hv hq hz hqz
   · have : 0 ≤ z * v := by positivity
     linarith
   · push_cast

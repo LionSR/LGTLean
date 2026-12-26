@@ -213,12 +213,11 @@ theorem IsOutside.exists_mem_closure (hA : IsOutside b exc k₀ 𝒜) {Z : Finse
     rw [extendL2_mul hC hC' hD']
     exact mul_mem h3 h4
 
-/-- **The vacuum configuration is a local vacuum** of the diagonal energy, with the given operators
-outside every region. -/
-theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc k₀ Δ)
-    (hA : IsOutside b exc k₀ 𝒜) :
-    IsLocalVacuumNet (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ
-      (outsideOperators b exc 𝒜) where
+/-- **A diagonal energy with the gap `Δ` for every excited site has a local vacuum.** There may be
+other configurations without an excited site. -/
+theorem isLocalVacuum_diagonalOperator (b : Module.Basis κ ℂ M) [Fintype Λ]
+    (hadd : ∀ k (s : Finset Λ), (∀ l ∈ s, exc l k) → ω k₀ + Δ * #s ≤ ω k) :
+    IsLocalVacuum (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ where
   isStarProjection Z := isStarProjection_starProjection
   norm_sub_sq_le Z x := by
     classical
@@ -243,7 +242,7 @@ theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc 
       refine sum_congr rfl fun l _ ↦ ?_
       rw [sub_vacuumProj_apply]
       by_cases h2 : exc l k <;> simp [h2]
-    have h2 := h.add_le k (univ.filter fun l ↦ exc l k) fun l hl ↦ (mem_filter.mp hl).2
+    have h2 := hadd k (univ.filter fun l ↦ exc l k) fun l hl ↦ (mem_filter.mp hl).2
     have h3 : (⟪x k, y k⟫_ℂ).re = ω k * ‖x k‖ ^ 2 := by
       rw [hxy, ← smul_eq_mul, inner_smul_right, Complex.re_ofReal_mul, re_inner_self]
     rw [h1, h3]
@@ -262,6 +261,14 @@ theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc 
     split_ifs with h1
     · rw [h1]
     · simp
+
+/-- **The vacuum configuration is a local vacuum** of the diagonal energy, with the given operators
+outside every region. -/
+theorem IsVacuumConfig.isLocalVacuumNet [Fintype Λ] (h : IsVacuumConfig ω exc k₀ Δ)
+    (hA : IsOutside b exc k₀ 𝒜) :
+    IsLocalVacuumNet (diagonalOperator ω) (vacuumProj exc) (toL2 b (b k₀)) (ω k₀) Δ
+      (outsideOperators b exc 𝒜) where
+  toIsLocalVacuum := isLocalVacuum_diagonalOperator b h.add_le
   anti {Z Z'} hZ := by
     rintro _ (⟨A, hA', rfl⟩ | ⟨W, hW, rfl⟩)
     · exact .inl ⟨A, hA.anti hZ hA', rfl⟩
