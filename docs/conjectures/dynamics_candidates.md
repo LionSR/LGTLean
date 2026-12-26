@@ -815,12 +815,14 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 | **Every even circumference `2r ≥ 4`: every fragment has at most the part `C ρ^X`, `ρ < 1`, of the states with `W = 0`** | `exists_card_fragment_le_flux_zero` |
 | The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
 | **Finite flux density: for `|W| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
+| **For `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most the part `C ρ^X` of the states with flux `W`** | `exists_card_labels_le` |
+| At `W = 0` some set of states with given `Q_φ` has at least the part `c σ^X`, for every `σ < 1`, and some such set contains at least `c τ^X` fragments, `τ > 1` | `exists_large_label_set`, `exists_many_fragments` |
 
 The family shows that the labels are incomplete without flux. The next two lines are strong fragmentation without flux at fixed circumference, in the
 geometry and with the comparison of the source (lines 490 and 506). They include its circumference 6, where the source concludes weak fragmentation from
 the labels (lines 497 and 503). They are about the limit of large length; the constants depend on the circumference and are not explicit.
-The last line is the conclusion of the source at finite flux (lines 497–506), by another route and for the fragments. The source's intermediate claim, that every set of states with given values of all `Q_φ` is
-exponentially small (line 506), is stronger and is not proved. Only `W` is fixed there.
+The two lines on finite flux are the two statements of the source (lines 497–506), on the fragments and on the sets of states with given `Q_φ`, by other routes. Only `W` is fixed there, and the second one needs a flux proportional to
+the length.
 
 *Argument*, in full with all constants in `docs/conjectures/bilayer_dimer_flux_free.md`: windows of the cylinder in which the
 state is one of eight closed pieces without flux occur with a positive density. Exchanging these pieces for each other changes nothing
@@ -858,3 +860,66 @@ circumference 6 from a program that is not in the repository:
 - arXiv:2405.08273 and arXiv:2604.12907: in the passages on counting, which were read for this search, the
   number of fragments is given as exponential or by a lower bound, so that finer components do no harm.
 - arXiv:2604.15820: the source says itself that its labels do not distinguish all fragments.
+
+## Fragments of the quantum drums (arXiv:2208.13800v3), candidate
+
+Found on 2026-12-26 in a search for counts of Hilbert-space fragments argued by numerics or heuristics. Nothing is proved
+in Lean yet. Line numbers refer to `2dmodel_v4.tex`.
+
+**Model.** Particles on an `L × L` square lattice with open boundary, no two on neighbouring sites, with ring exchange on
+elementary plaquettes. A "drum" is the fragment of a reference state: particles at `x - y ≡ c (mod 4)` for the
+"checkerboard drum", `x - y ≡ c (mod 3)` for the "close packed drum". With `φ` the golden ratio:
+
+| Claim, "when `L ≫ 1`" | Lines | Argument given |
+|---|---|---|
+| Close packed: `(φ^{1/6})^{L²} < N < 4[(φ^{1/6})^{L²} + (2^{1/9})^{L²}]`, so `N ~ (1.08351…)^{L²}` | 2403–2415 | "all the Fock states can be generated (in fact, overcounted) by considering all combinations of such parallel wires as well as their perpendicular counterparts and the simultaneously flippable elementary plaquettes and their lattice translations" (2397–2401) |
+| Checkerboard: `(φ^{1/4})^{L²} < N < 4 (φ^{1/4})^{L²}`, so `N ~ (1.12784…)^{L²}` | 2339–2349 | "All the Fock states of this drum can be generated (in fact, overcounted) by considering simultaneous fluctuations of wires along either of the diagonal directions" (2333–2335) |
+| The checkerboard drum "generates the largest Hilbert space fragment for this model" | 2466–2469, 3739 | It maximizes the number of states of parallel wires |
+
+arXiv:2612.27851v1 (`Main_SciPost_LaTeX.tex`) repeats both growth rates as "shown" (line 277). Its table of fragment
+dimensions for `L = 6, …, 12` (lines 324–342) agrees with the numbers below. It gives 50146287 states for the
+close packed drum at `L = 12`, where the upper bound is 676872; the paper does not comment on this.
+
+**Proposal 1: the close packed bound is false.** The count leaves out states in which wires of different directions
+fluctuate in different regions.
+
+- By exhaustive search the largest of the three fragments is above the printed upper bound from `L = 7` on:
+
+  | `L` | 6 | 7 | 8 | 9 |
+  |---|---|---|---|---|
+  | fragment | 89 | 473 | 2696 | 22530 |
+  | printed upper bound | 135.8 | 377.8 | 1231.0 | 4698.9 |
+
+- *All large `L`, argument on paper with one finite count.* In a `6 × 6` block keep the last row and column, and everything
+  outside, in the reference state. The other `25` sites then have `24` reachable states (search). Blocks of this
+  kind do not influence each other, because each block only borders on frozen rows and columns. So `N ≥ 24^{n²}` for `L = 6n`,
+  against `4 (17.95^{n²} + 16^{n²})` for the printed bound: it fails for every `n ≥ 3`, and the growth rate is
+  at least `ln 24 / 36 = 0.0883`, not `ln φ / 6 = 0.0802`. A `9 × 9` block has 2328 states and gives `0.0957`.
+
+In Lean this needs only the reachability of 24 explicit states of a small block and the product over blocks.
+
+**Proposal 2: the checkerboard bound is false, and the drum is a quantum dimer model.** Colour the plaquettes of the infinite
+lattice by the parity of `x + y`. In this drum all moves occur on one colour. A move changes no particle
+number on the other colour, also on the plaquettes cut by the boundary, and there the number is `0` or `1`. Take the plaquettes with
+one particle as vertices and the sites as edges: the states become perfect matchings of a part of a square lattice, and
+the moves become the flips of two parallel dimers. This gives an injective map into matchings; that all matchings
+are reached is checked by search for `L = 4, …, 8`, not proved here.
+
+- Counted as matchings, the fragment is above the printed upper bound for every even `L` computed from `14` to `34`:
+  `75303043200 > 6.96 · 10^{10}` at `L = 14`. At `L = 10` and `12` it is below.
+- If all matchings are reached, the growth rate for large `L` is that of dimers in the bulk, `G / (2π) = 0.1458` for each site (`G` Catalan's
+  constant), if the boundary has no influence; the printed one is `ln φ / 4 = 0.1203`. The factor is `1.157`, not `1.128`.
+- *Route to a proof.* A strip of two rows of vertices is the wire of the source and gives exactly `ln φ / 4`. Strips of four rows give a
+  larger rate (`4 × 10` vertices have 18061 matchings, and `ln 18061 / 80 = 0.1225`). So a product of strips suffices.
+
+**Not contradicted.** Strong fragmentation itself: the source compares with the entropy constant `κ ≈ 1.503` of hard squares (lines
+1974–1983), and `1.157 < 1.503`. That the checkerboard drum is the largest fragment is unproved: the argument compares
+only states of parallel wires. For `L = 7, …, 11` the close packed drum is the larger of the two (table of arXiv:2612.27851).
+
+**Numerics.** `scripts/quantum_drum_dimers.py` reproduces the numbers of this section, except the table of arXiv:2612.27851.
+
+### Reserve
+
+arXiv:2210.02469 (dipole-conserving chain, not a gauge theory), file `main.tex`: the fragment of the uniform state "is precisely the
+LKS at n = 1" (line 219), the largest one, "checked by explicit numerical enumeration" for `L ≤ 15` (line 220). No idea for a proof, and later
+literature was not searched.

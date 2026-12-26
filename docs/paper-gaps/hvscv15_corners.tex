@@ -1,0 +1,131 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{$\mathsf G$-Injectivity of a Gauged Region: Corners and Scope}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Haegeman, Van Acoleyen, Schuch, Cirac and Verstraete, arXiv:1407.1025v2, file
+\texttt{gauge\_manualbib.tex}, lines 189--209, show that gauging an injective
+projected entangled pair state with tensors $A$ gives a $\mathsf G$-injective
+one with tensors $B$: on a region $\Gamma$ without the gauge fields of the
+edges in $\partial\Gamma$ there is a map $B_\Gamma^{(-1)}$ with
+$B_\Gamma^{(-1)}B_\Gamma=\int\mathrm dg\,\bigotimes_{e\in\partial\Gamma}
+V_e(g)\otimes R'_e(g)$ (definition on line 1273). The footnote on line 193
+reads: ``For simplicity, we ignore the corner case where a vertex
+$v\in\Delta\Gamma$ has more than one edge $e\in\partial\Gamma$, as this brings
+along additional complications with the injectivity construction. This corner
+case can be avoided on the hexagonal lattice but not on the square lattice.''
+The footnote is repeated in the bibliography, lines 998--1004.
+
+The region is described on line 193: ``For the gauged PEPS with tensors $B$,
+we choose $\Gamma$ such that it excludes the physical spaces of the gauge
+fields on the edges $e\in\partial\Gamma$. We denote by $\Gamma^\circ$ the set
+of vertices in the interior of $\Gamma$, \emph{i.e.} those vertices for which
+all edges and neighbouring vertices are also contained in $\Gamma$. The
+vertices in the set $\Delta\Gamma=\Gamma\setminus\Gamma^\circ$ are on the
+(inside) boundary and have one edge $e\in\partial\Gamma$'', where the footnote
+is attached. The boundary states are
+$|\tilde\Phi_{i,\{g_v\}})=|\tilde\phi_i)\bigotimes|g_{v_e})_e$, ``where every
+edge $e$ has a one to one correspondence with a vertex
+$v_e\in\Delta\Gamma$'', and the bulk states are
+\begin{equation}
+  \ket{\Phi_{i,\{g_v\}}}=\prod_{v\in\Delta\Gamma}U_v(g_v)
+  \bigotimes_{e'\in E_v^+\cap\Gamma}R_e(g_v)
+  \bigotimes_{e\in E_v^-\cap\Gamma}L_e(g_v)
+  \prod_{v'\in\Gamma^\circ}P_{v'}\ket{\phi_i}\bigotimes_{e\in\Gamma}\ket1_e
+\end{equation}
+(lines 194--199). Line 200 continues: ``One can show that
+$\langle\Phi_{i,\{g_v\}}|\Phi_{i',\{g_v'\}}\rangle=0$ if there is no
+$g\in\mathsf G$ such that $\{g_v'\}=\{g_vg\}$.''
+
+Williamson, Bultinck, Mari\"en, \c{S}ahino\u{g}lu, Haegeman and Verstraete,
+arXiv:1412.5604v3, file \texttt{SPT.tex}, lines 1339--1370, prove the claim
+through $G_{\mathcal R}^\dagger G_{\mathcal R}$ for a region $\mathcal R$ that
+is assumed to be connected (line 1362) and does not contain the edges in
+$\partial\mathcal R$ (line 1341). The corners are not mentioned. The graphs are
+trivalent (line 186). Line 1342 adds that the proof ``is easily adapted to the
+case where the edge degrees of freedom are `doubled' and absorbed into the
+neighboring vertex degrees of freedom''.
+
+\section{Deviation}
+
+\paragraph{Corners.} The label of a vertex is copied to all its legs, so
+$B_\Gamma$ annihilates every boundary vector supported on labels that differ on
+two legs at one vertex, while the average over $\mathsf G$ does not. In the
+second source the step that fails is
+$\sum_h\bigotimes_{e\in\partial\mathcal R}|h_{v_e})(h_{v_e}g|
+=\bigotimes_eR_e(g)$, which needs the vertices $v_e$ of the legs to be
+distinct. For connected $\Gamma$, injective $A_\Gamma$, a nontrivial finite
+group and nonzero virtual spaces, $B_\Gamma$ is $\mathsf G$-injective on the
+legs if and only if no vertex has two legs. Its rank is
+$|\mathsf G|^{|\Delta\Gamma|-1}\dim\mathbb V_{\partial\Gamma}$, and the
+dimension of the invariant vectors is
+$|\mathsf G|^{|\partial\Gamma|-1}\dim\mathbb V_{\partial\Gamma}$. For the
+$\mathbb Z_2$ product state these are $1$ and $8$ for a vertex with four legs,
+and $8$ and $128$ for a plaquette of the square lattice. A vertex with three
+legs, a region of a trivalent graph, has $1$ and $4$; this contradicts the
+claim of the second source for the region as it defines it.
+
+\paragraph{Regions with their boundary edges.} In the variant of line 1342 of
+the second source the region also contains $|k_{v_e}\kappa_e^{-1}\rangle$ for
+every $e\in\partial\mathcal R$, with $\kappa_e$ the label of the leg. These
+labels and those of the edges in the region determine all $k_v$ and $\kappa_e$
+up to one common right factor, and $\mathsf G$-injectivity on the legs holds
+with corners. A second copy of an edge label inside the region changes nothing.
+So the claim fails for the region as printed and holds for the variant.
+
+\paragraph{What the source concedes.} The first source assumes one leg for
+every boundary vertex, says that it leaves out the other case, and says that
+this case cannot be avoided on the square lattice. Its claim is therefore not
+contradicted by the above. It speaks of ``additional complications with the
+injectivity construction'' and does not say whether $\mathsf G$-injectivity
+fails. Not in the source are the equivalence, that is, the failure at every
+corner, the two dimensions, and the statement below, which covers corners.
+
+\paragraph{Corrected statement.} Let $J$ be the isometry that copies one label
+for every vertex in $\Delta\Gamma$ to the legs at the vertex. Then
+$B_\Gamma J$ is $\mathsf G$-injective on every connected region with injective
+$A_\Gamma$, with or without corners. The range of $B_\Gamma$, and with it the
+parent Hamiltonian of lines 209--218 of the first source, is not affected: it
+consists of the states without flux in $\Gamma$ that satisfy the Gauss law at
+the vertices without legs and whose value at the link labels of $k$ lies in
+$U(k)$ applied to the range of $A_\Gamma$.
+
+\paragraph{Scope.} The sources allow compact groups, for which
+$\mathbb C[\mathsf G]$ is infinite dimensional. The formalization treats finite
+groups with the normalized counting measure. It assumes that $A_\Gamma$ is
+injective on the whole boundary space and that the virtual action is a product
+over the legs (in \texttt{GaugedRegion.lean}). The second source also allows
+matrix product operators that do not factorize, with $A_{\mathcal R}$ injective
+only on the support of a projector; that case is not covered.
+
+\section{Formal status}
+
+In \texttt{LGTLean/States/PEPS/GaugedRegion.lean},
+\texttt{LGT.PEPS.isGInjective\_blockedMap\_gauged\_iff},
+\texttt{LGT.PEPS.isGInjective\_blockedMap\_gauged\_comp\_mergeLabels} and
+\texttt{LGT.PEPS.finrank\_range\_blockedMap\_gauged} are the statements above
+for the blocked tensor of the gauged tensors, with the intertwining condition
+assumed at the vertices only. In
+\texttt{LGTLean/States/PEPS/GaugedRegionMap.lean},
+\texttt{LGT.PEPS.mem\_range\_gaugedRegionMap\_iff} describes the range, and
+\texttt{LGTLean/Examples/PEPS/GaugedCorner.lean} has the examples, and
+\texttt{LGT.PEPS.isGInjective\_withBoundaryLinks} is the statement for regions
+with their boundary edges, all oriented outwards, for the explicit map and not for
+the library's blocked tensor. The
+formula $1-h_\Gamma^{(\mathrm{g,m})}=\mathscr G_\Gamma[1-h_\Gamma^{(\mathrm m)}]
+\prod_{v\in\Gamma^\circ}P_v$ as an equation of projectors is not formalized.
+
+\end{document}

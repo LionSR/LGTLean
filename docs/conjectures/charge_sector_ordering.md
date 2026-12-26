@@ -1,10 +1,20 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
-Status: Theorems 1 and 2 are proved in Lean, `LGTLean/Models/Schwinger/ChargeSectorOrdering.lean`:
-`chargeEnergy_add_half_le` (`E(q) + J/2 ≤ E(q+1)`), `chargeEnergy_lt_succ`, `two_mul_chargeEnergy_le` (convexity) and
-`chargeEnergy_neg_ordering_iff`. Theorem 3 is a paper proof, not formalized. Every inequality marked (N) below was compared
-with exact diagonalization for `N ≤ 8` and random `J`, `m`, without a violation. The conjecture is that of
-arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false (`one_dimensional_hamiltonian.md`).
+Status: Theorems 1 and 2, and Theorem 3 for `m > 0`, are proved in Lean. The case `m = 0` of Theorem 3 is a paper proof,
+not formalized; it was checked by a second reader, as was section 5. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
+without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
+(`one_dimensional_hamiltonian.md`).
+
+| Statement | Declaration (`LGTLean/Models/Schwinger/`) |
+|---|---|
+| `E(q) + J/2 ≤ E(q+1)` for `0 ≤ q < N/2` | `chargeEnergy_add_half_le` (`ChargeSectorOrdering.lean`) |
+| convexity of `E` | `two_mul_chargeEnergy_le` |
+| Theorem 2 | `chargeEnergy_neg_ordering_iff` |
+| Theorem 3, `m > 0` | `chargeEnergy_zero_lt_neg_one` (`ChargeSectorsPositiveMass.lean`) |
+| both halves if `3 m g² a³ > 1` | `chargeEnergy_ordering` |
+| both halves for `m = g`, `a = 1/g` | `chargeEnergy_ordering_source` |
+| (e), (f) | `windowEnergy_add_le`, `windowEnergy_add_add_le` (`HeightWindows.lean`) |
+| (d), the block bound | `windowEnergy_add_pairGain_le`, `windowEnergy_lt` (`HeightGap.lean`) |
 
 The Lean proof replaces the path integral by finite sums over walks of pairs of configurations, in which one of the two
 hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `HeightSystem.lean`, `HeightOrdering.lean`).
@@ -21,7 +31,10 @@ hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `Heig
 At `a = 1/g`, that is `J = w = g/2`, the condition of Theorem 3 is satisfied for `m ≥ 0.18 g`. So the conjecture holds
 at the parameters `m = g`, `a = 1/g` of the source for every even `N`.
 
-**Open:** `E(-1) > E(0)` for `m > 0` below the bound of Theorem 3.
+* **Theorem 4 (section 7).** For `J = w`, that is `a = 1/g`: `E(-1) > E(0)` for every even `N` and every `m ≥ 0`. This is a paper
+  proof with a certificate in rational arithmetic; it is not formalized and not independently checked.
+
+**Open:** `E(-1) > E(0)` for small `m > 0` and general `J/w`. Section 7 gives numerical evidence that the same method works for `J ≥ 0.3 w`.
 
 ## 1. Paths
 
@@ -160,3 +173,71 @@ this method alone does not reach `m = 0`.
   because the exchange with shift gives `F_N(-1) ≥ F_N[c = (1, 0, …, 0)]`, with `J (L_0 - 1)²` in place of `J L_0²`.
 
 A pointwise comparison of the mean heights for `k` and `-1-k` is false: for `m ≥ 0` it is violated numerically.
+
+## 7. A certificate on the last sites
+
+**Idea.** Take the ground state of charge `-1`. A map on the last `r` sites that keeps the height at the cut turns it into states of charge
+`0`, whose energy is at least `F_N`. The part of the state that the map does not use is bounded by the energies of the shorter chain.
+
+**Setting.** Let `r` be odd and `n = N - r`. Cut at the link `n - 1`, with height `x`. A configuration consists of a *core* `L_{-1}, …, L_{n-2}` and a
+right path from `x` to the end. Let `V_y` be the space spanned by the right paths that end at `y`, and `H_y` the operator on `V_y` with the costs
+`J L²` of the links `n-1, …, N-2`, the costs `m` of the last `r` sites and the hops of the links `n-1, …, N-2`, including those that change `x`.
+
+**Bounds for the core.** Let `a_x = A_n(0→x)`. By the exchange with shift `s = |x|`, whose proof is the same for every `s ≥ 0`,
+
+    a_x ≥ (F_{N-r+1} + F_{N-r-1})/2 + (J/2) c_x,   c_x = x² for x ≤ 0,   c_x = (x-1)² - 1 for x ≥ 1.
+
+(For `x ≤ -1` the cost at the link `n - 1` is `Q²` before and `(Q + x)²` after, with `Q ∈ {-x, 1-x}`; for `x ≥ 1` it is `Q²` before and `(Q + x)²` after, with
+`Q ∈ {-x, 1-x}`. For `x = 1` the difference of the paths on this link can be zero, and only the weak sign holds.) Also
+`F_{N-s} ≥ F_N - F_s`, by a product trial state, and `-F_s` is at least minus the energy of any trial state. So `a_x ≥ F_N + b_x` with
+
+    b_x = β + (J/2) c_x,   β = -(t_{r-1} + t_{r+1})/2,
+
+where `t_s = t_s(J, w, m)` is the energy of a fixed trial state, linear in `J, w, m`.
+
+**Certificate.** Let `Λ` be a completely positive map `Λ(Y) = Σ_i K_i^T Y K_i` from operators on `V_0` to operators on `V_{-1}`, where every `K_i` keeps `x`,
+and suppose `P = 1 - Λ(1) ≥ 0`. If
+
+    M = H_{-1} - Λ(H_0) + b P ≥ δ,   b = diag(b_x),
+
+then `E(-1) ≥ E(0) + δ` for every even `N ≥ r + 1`.
+
+*Proof.* Let `ψ` be a normalized state of charge `-1`. For each `i`, `K_i ψ` has charge `0`, so its energy is at least `F_N ‖K_i ψ‖²`. Subtract these
+inequalities from the energy of `ψ`. The terms that act on the core commute with `K_i`, and what is left of them is their value in `P`, which is at
+least `⟨(F_N + b) P⟩`. The remaining terms act on the right path for a fixed core. Hence `⟨ψ, H ψ⟩ - F_N ≥ Σ_c ⟨ψ_c, M ψ_c⟩`, where `ψ_c` is the vector of the
+amplitudes with core `c`, equal to zero where the core and the right path do not fit. This is at least `δ`. ∎
+
+**The case `J = w`.** The matrix `M` is linear in `(J, w, m)` for a fixed `Λ` and fixed trial states. So it is enough to check it at the two ends of an
+interval of `m`. For `r = 3`, in units `J = w = 1`, there is one `Λ` with `M > 1/100` at `m = 0` and at `m = 7/10`. For `m > 2/3`, Theorem 3 applies.
+For `N = 2` see section 4. This proves Theorem 4.
+
+The trial states have the amplitudes `(5, 10)` for `s = 2` and `(1, 2, 4, 4, 10, 3)` for `s = 4`, on the spin configurations in lexicographic order of the
+positions of the occupied sites, and `β = -(203/730) J + (466/365) w - (198/365) m`. The matrix of `Λ` on the pairs of a path to `-1` and a path to `0` with the same `x`
+is `1/100` times the matrix below: `Λ(Y)_{ab} = Σ_{c,d} C_{(a,c),(b,d)} Y_{cd}`. The conditions `C > 0`, `P > 0` and `M > 1/100` were verified by exact elimination in rational arithmetic.
+
+    pairs (x; path to -1 | path to 0), in this order:
+    (-1; -1 -1 -1 | -1 0 0), (-1; -1 0 -1 | -1 0 0), (-1; -2 -1 -1 | -1 0 0),
+    (0; 0 0 -1 | 0 0 0), (0; 0 0 -1 | 0 1 0), (0; 0 0 -1 | -1 0 0),
+    (0; -1 -1 -1 | 0 0 0), (0; -1 -1 -1 | 0 1 0), (0; -1 -1 -1 | -1 0 0),
+    (0; -1 0 -1 | 0 0 0), (0; -1 0 -1 | 0 1 0), (0; -1 0 -1 | -1 0 0),
+    (1; 0 0 -1 | 1 1 0), (1; 0 0 -1 | 0 0 0), (1; 0 0 -1 | 0 1 0)
+
+      33  -12   -4    3    1    1    3    1    5    3    2    2    0    5    2
+     -12   37   -1   33   16    9   10    3    6   22   12   22    3   39   21
+      -4   -1   47    0    0    0    0    0    0   -1    0    0    0    0    0
+       3   33    0   55   23   15    5    1    7   12   10   23    4   51   27
+       1   16    0   23   17    7    3    1    4    8    0   11    2   24   13
+       1    9    0   15    7   10    1    0    2    4    3    2    1   15    8
+       3   10    0    5    3    1   32    7    9    6    5    9    1   12    6
+       1    3    0    1    1    0    7   17    3    4   -3    3    0    4    2
+       5    6    0    7    4    2    9    3   19    7    4    1    1   10    6
+       3   22   -1   12    8    4    6    4    7   36   14   21    3   27   15
+       2   12    0   10    0    3    5   -3    4   14   16   10    1   15    8
+       2   22    0   23   11    2    9    3    1   21   10   28    3   30   16
+       0    3    0    4    2    1    1    0    1    3    1    3    5    5    3
+       5   39    0   51   24   15   12    4   10   27   15   30    5   64   31
+       2   21    0   27   13    8    6    2    6   15    8   16    3   31   22
+
+**Other values of `J/w`, floating point only.** The best `δ` from the semidefinite program is positive for `r = 3` at `J/w = 0.65, 0.7, 1, 1.5, 2, 3, 5, 10` with one
+`Λ` for `0 ≤ m ≤ 2w²/(3J)`, and for `r = 5` at `J/w = 0.3, 0.4, 0.6` and `m = 0`. It is negative for `r = 3`, `J/w = 0.6` and for `r = 5`, `J/w = 0.2`. For comparison, at `a = 1/g`
+and `m = 0` the gap `E(-1) - E(0)` is `0.2079, 0.1889, 0.1852, 0.1844, 0.1843` in units of `g` for `N = 4, 6, 8, 10, 12`, and it increases with `m`.

@@ -15,10 +15,12 @@ finite group `G` at every vertex. Gauging it for `G = ℤ₂` gives the smallest
 
 * one vertex of the square lattice, with its four legs: the blocked tensor has rank `1`, and the
   invariant boundary vectors have dimension `8` (`LGT.GaugedCorner.vertex`);
+* one vertex of a trivalent graph: rank `1` against `4` (`LGT.GaugedCorner.trivalentVertex`);
 * a plaquette of the square lattice, four vertices with two boundary legs each: the rank is `8`,
   and the invariant boundary vectors have dimension `128` (`LGT.GaugedCorner.plaquette`).
 
-For a `G`-injective map the two numbers are equal. The source, arXiv:1407.1025v2, excludes these
+For a `G`-injective map the two numbers are equal. The map used here is the blocked tensor of the
+gauged state by `LGT.PEPS.curryPhys_comp_blockedMap`. The source, arXiv:1407.1025v2, excludes these
 regions in a footnote (line 193).
 -/
 
@@ -61,6 +63,26 @@ abbrev Z2 := Multiplicative (ZMod 2)
 
 /-- The region of one vertex, without links. -/
 def vertexLattice : Lattice Unit Empty := ⟨Empty.elim, Empty.elim⟩
+
+/-- **One vertex with three legs**, a region of a trivalent graph: rank `1`, invariant boundary
+vectors of dimension `4`, not `G`-injective on the legs. This contradicts the claim of
+arXiv:1412.5604v3, lines 1350–1352, for a region without its boundary edges (line 1341), the
+trivalent graphs being those of its line 186. -/
+theorem trivalentVertex :
+    let B := gaugedRegionMap vertexLattice regularMatter (plus Z2 Unit) fun _ : Fin 3 ↦ ()
+    let ρ : Representation ℂ Z2 ((Fin 3 → Z2) → ℂ) := boundaryRep (Fin 3) (trivial ℂ Z2 ℂ)
+    Module.finrank ℂ (LinearMap.range B) = 1 ∧ Module.finrank ℂ ρ.invariants = 4 ∧
+      ¬ IsGInjective ρ B := by
+  have hΛ : ∀ x y : Unit, Nonempty (vertexLattice.Path x y) := fun x _ ↦ ⟨.nil x⟩
+  have hU : ∀ (g : Z2) (w : ℂ), regularMatter (fun _ ↦ g) (plus Z2 Unit w) =
+      plus Z2 Unit (trivial ℂ Z2 ℂ g w) := fun g w ↦ regularMatter_plus _ w
+  refine ⟨?_, ?_, ?_⟩
+  · rw [finrank_range_gaugedRegionMap hΛ hU plus_injective, Set.range_const]
+    simp
+  · rw [finrank_invariants_boundaryRep]
+    simp
+  · rw [isGInjective_gaugedRegionMap_iff hΛ hU plus_injective]
+    exact fun h ↦ absurd (@h 0 1 rfl) (by decide)
 
 /-- **One vertex with four legs**: the blocked tensor of the gauged `ℤ₂` product state has rank
 `1`, the invariant boundary vectors have dimension `8`, and it is not `G`-injective on the legs. -/

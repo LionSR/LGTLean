@@ -1,7 +1,7 @@
 # Hamiltonian lattice gauge theory: two printed claims
 
 Section 1: the half `q ≥ 0` is proved in Lean, the half `q ≤ 0` is refuted in Lean for some
-negative masses and partly proved on paper for `m ≥ 0`. Section 2: proved in Lean
+negative masses and proved in Lean for a range of positive masses. Section 2: proved in Lean
 except for the nondegeneracy of the positive eigenvalues. Line numbers are those of the TeX sources on arXiv.
 
 ## 1. Ordering of the charge sectors of the lattice Schwinger model
@@ -49,9 +49,18 @@ Mass `m ≥ 0` is probably the case that the authors had in mind. The proofs are
 * Proved in Lean (`ChargeSectorOrdering.lean`): `E^{(q)} + J/2 ≤ E^{(q+1)}` for `0 ≤ q < N/2`, for every even `N` and every real
   `m` (`chargeEnergy_add_half_le`). So the half `q ≥ 0` of the conjecture holds, also for negative mass.
 * Proved in Lean: the half `q ≤ 0` is equivalent to `E^{(0)} < E^{(-1)}` (`chargeEnergy_neg_ordering_iff`).
-* Paper proof, not formalized: `E^{(0)} < E^{(-1)}` holds for every even `N` at `m = 0`, and for `m > 0` if `3 m J > 2 w²`
-  (a sharper condition is in the note). At `a = 1/g` it holds for `m ≥ 0.18 g`, which includes the parameters `m = g` of the source.
-* Open: `E^{(-1)} > E^{(0)}` for small `m > 0`. No violation was found for even `N ≤ 10`.
+* Proved in Lean (`ChargeSectorsPositiveMass.lean`): `E^{(0)} < E^{(-1)}` for every even `N` if `m > 0` and `3 m J > 2 w²`, that is
+  `3 m g² a³ > 1`, and under a sharper condition that at `a = 1/g` allows `m ≥ 0.18 g`. So both halves of the conjecture hold at the
+  parameters `m = g`, `a = 1/g` of the source, for every even `N` (`chargeEnergy_ordering_source`).
+* Paper proof, not formalized: `E^{(0)} < E^{(-1)}` for every even `N` at `m = 0`.
+* Paper proof with a certificate in rational arithmetic, not formalized: at `a = 1/g`, `E^{(0)} < E^{(-1)}` for every even `N`
+  and every `m ≥ 0` (section 7 of the note).
+* Open: `E^{(-1)} > E^{(0)}` for other `J/w` and small `m > 0`. No violation was found for even `N ≤ 10`.
+
+**The source's figure.** The numbers in the source's figure of the energies are reproduced by the Hamiltonian without the
+electric energy of the last link, not by the printed one. So the counterexamples refute the conjecture for the Hamiltonian as
+printed, and not the numerics of the source. Without the last link no violation is known; at `a = 1/g` there is a paper proof for
+every even `N` and every real `m`, see `charge_sector_last_link.md`.
 
 **Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can
 have nonzero charge for some parameters. It does not mention the conjecture. That the sectors can cross is therefore not new.

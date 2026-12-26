@@ -31,6 +31,8 @@ lattice. This file settles that case, for a connected region `Γ` and injective 
 * with one label for every boundary *vertex* instead of every leg, `G`-injectivity holds with
   corners as well (`LGT.PEPS.isGInjective_gaugedRegionMap_comp_mergeLabels`): `B_Γ` is preceded by
   the isometry `|k⟩ ↦ |k … k⟩` onto the legs at each vertex;
+* a region that contains its boundary links is `G`-injective on the legs also with corners
+  (`LGT.PEPS.isGInjective_withBoundaryLinks`);
 * the rank of `B_Γ` is `|G|^{|ΔΓ|-1} dim W`, with `ΔΓ` the set of vertices with a boundary leg,
   while the invariant boundary vectors have dimension `|G|^{|∂Γ|-1} dim W`
   (`LGT.PEPS.finrank_range_gaugedRegionMap`, `LGT.PEPS.finrank_invariants_boundaryRep`);
@@ -44,7 +46,10 @@ lattice. This file settles that case, for a connected region `Γ` and injective 
 
 Source: arXiv:1407.1025v2, lines 189–212: the claim of `G`-injectivity (line 189), the region and
 the footnote on corners (line 193), the orthogonality of the bulk states (lines 200–204), and the
-parent Hamiltonian (lines 209–218). The definition of `G`-injectivity is on line 1273.
+parent Hamiltonian (lines 209–218). The definition of `G`-injectivity is on line 1273. The proof of
+`G`-injectivity through `G_Γ† G_Γ`, for a connected region and without mention of corners, is in
+arXiv:1412.5604v3, lines 1339–1370; its first steps are those of
+`LGT.PEPS.gaugedRegionMap_gaugeAct`.
 
 ## Main definitions
 
@@ -322,6 +327,67 @@ theorem isGInjective_gaugedRegionMap_comp_mergeLabels [Nonempty V]
   exact isGInjective_gaugedRegionMap hΛ hU hT hfoot'
 
 end Merge
+
+/-! ### Regions that contain their boundary links -/
+
+/-- The region with its boundary links: every leg `i` becomes a link from its vertex `foot i` to a
+new vertex `i`. -/
+def withBoundaryLinks (Λ : Lattice V E) (foot : ι → V) : Lattice (V ⊕ ι) (E ⊕ ι) where
+  src := Sum.elim (Sum.inl ∘ Λ.src) (Sum.inl ∘ foot)
+  dst := Sum.elim (Sum.inl ∘ Λ.dst) Sum.inr
+
+omit [Fintype V] [DecidableEq V] [Fintype E] in
+/-- A connected region stays connected with its boundary links. -/
+theorem nonempty_path_withBoundaryLinks (hΛ : ∀ x y : V, Nonempty (Λ.Path x y)) (foot : ι → V)
+    (x y : V ⊕ ι) : Nonempty ((withBoundaryLinks Λ foot).Path x y) := by
+  -- Links to and from the new vertices, and paths inside the region.
+  have out : ∀ {z} (i : ι), (withBoundaryLinks Λ foot).Path (.inr i) z →
+      (withBoundaryLinks Λ foot).Path (.inl (foot i)) z := fun i p ↦
+    .forward (Λ := withBoundaryLinks Λ foot) (.inr i) p
+  have back : ∀ {z} (i : ι), (withBoundaryLinks Λ foot).Path (.inl (foot i)) z →
+      (withBoundaryLinks Λ foot).Path (.inr i) z := fun i p ↦
+    .backward (Λ := withBoundaryLinks Λ foot) (.inr i) p
+  have lift : ∀ {a b : V} {z}, Λ.Path a b → (withBoundaryLinks Λ foot).Path (.inl b) z →
+      Nonempty ((withBoundaryLinks Λ foot).Path (.inl a) z) := by
+    intro a b z p q
+    induction p with
+    | nil _ => exact ⟨q⟩
+    | forward e _ ih =>
+      obtain ⟨p'⟩ := ih q
+      exact ⟨.forward (Λ := withBoundaryLinks Λ foot) (.inl e) p'⟩
+    | backward e _ ih =>
+      obtain ⟨p'⟩ := ih q
+      exact ⟨.backward (Λ := withBoundaryLinks Λ foot) (.inl e) p'⟩
+  have toEnd : ∀ a : V, Nonempty ((withBoundaryLinks Λ foot).Path (.inl a) y) := by
+    intro a
+    rcases y with b | j
+    · exact lift (hΛ a b).some (.nil _)
+    · exact lift (hΛ a (foot j)).some (out j (.nil _))
+  rcases x with a | i
+  · exact toEnd a
+  · exact ⟨back i (toEnd (foot i)).some⟩
+
+/-- The labels of the vertices of the region among those of the region with its legs. -/
+def restrictLabels (ι : Type*) : (V ⊕ ι → G) →* (V → G) where
+  toFun k := k ∘ Sum.inl
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+/-- **A region that contains its boundary links is `G`-injective on the legs, with or without
+corners.** The link of the leg `i` carries `k(foot i) κ_i⁻¹`, with `κ_i` the label of the leg, and
+the matter is acted on by the labels `k` of the vertices only. This is the variant of
+arXiv:1412.5604v3, line 1342, in which the edge degrees of freedom are doubled and absorbed into
+the vertices, with all boundary links oriented outwards. The factor in front is
+`|G|^{-(|V|+|ι|)}`. -/
+theorem isGInjective_withBoundaryLinks [Fintype ι] [DecidableEq ι] [Nonempty V]
+    (hΛ : ∀ x y : V, Nonempty (Λ.Path x y))
+    {ρ : Representation ℂ G W} (hU : ∀ g w, U (fun _ ↦ g) (T w) = T (ρ g w))
+    (hT : Function.Injective T) (foot : ι → V) :
+    IsGInjective (boundaryRep ι ρ)
+      (gaugedRegionMap (withBoundaryLinks Λ foot)
+        (U.comp (restrictLabels ι)) T Sum.inr) :=
+  isGInjective_gaugedRegionMap (nonempty_path_withBoundaryLinks hΛ foot)
+    (fun g w ↦ hU g w) hT Sum.inr_injective
 
 /-! ### The range -/
 

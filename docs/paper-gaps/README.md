@@ -19,6 +19,19 @@ truncated link space.
 
 Notes:
 
+- `clll24_local_kl_count.tex` (false source, resolved): in arXiv:2402.16780
+  the code distance is `min(4, L)`, not 4, on the periodic lattice. The local
+  KL error set used for the fidelity "lower bound" (line 401) contains two
+  patterns with the same syndrome, so it is not correctable. The MED set is
+  correctable (computer check).
+- `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
+  bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
+  dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,
+  and `(D+1)N` for `d = 3`.
+- `srw24_css_hamming_length.tex` (local correction, resolved): in the proof
+  of Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293 the `r` of
+  eq. `rlog` is not an integer (`M = 64` needs `127` qubits); the lemma holds
+  with an inner code of disjoint affine `3`-flats, `n ≤ M + 2 log₂ M + 17`.
 - `bccj13_schwinger_link_variable.tex` (local correction, resolved): the spin
   Hamiltonian `eq:Hspin` of arXiv:1305.3765 omits the link variable in its
   hopping term while keeping the electric field operators; the formalized
@@ -128,6 +141,10 @@ Notes:
   with finite bond dimension the state is an invariant vector for arbitrary matter
   and link spaces and any group (`LGT.PEPS.tensorState_mem_physical`);
   the converse theorems and the group averages are for finite index sets.
+- `hvscv15_corners.tex` (local correction, resolved): the blocked tensor of a gauged projected
+  entangled pair state on a connected region is `G`-injective on the boundary legs exactly when no
+  vertex has two of them (arXiv:1407.1025, which sets corners aside in a footnote; arXiv:1412.5604,
+  whose proof does not mention them). With one label for every boundary vertex it always is.
 - `hvscv15_gauging_normalization.tex` (local correction, resolved): the identity
   `G†G = ∫dg U(g)` of arXiv:1407.1025 (lines 105–118, 143) holds with the factor
   `|G|^{1-|V|}` for an orthonormal group-element basis, and only on a connected
@@ -775,3 +792,14 @@ Notes:
   leakage out of the physical space (lines 334, 417), and that four sets of
   angles evaluate the average exactly (lines 334, 377–380). Both are false as
   stated; the formalized statements are the correct bounds.
+- `schwinger_charge_sectors.tex` (scope restriction, open): arXiv:2409.13510 conjectures that the
+  lowest energies of the charge sectors of the lattice Schwinger model increase with `|q|`, for every
+  mass. False for some `m < 0`. Proved for even `N` and `3 m g² a³ > 1`; open for small `m > 0`.
+- `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
+  bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
+  dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,
+  and `(D+1)N` for `d = 3`.
+- `srw24_css_hamming_length.tex` (local correction, resolved): in the proof
+  of Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293 the `r` of
+  eq. `rlog` is not an integer (`M = 64` needs `127` qubits); the lemma holds
+  with an inner code of disjoint affine `3`-flats, `n ≤ M + 2 log₂ M + 17`.

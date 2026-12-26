@@ -543,7 +543,7 @@ or replaces that declaration, and does not put a second one beside it.
 | 19 | `Net/`: `ConnectedColouring`, `CommutingCharges` | `ManyBody/Dynamics/` | 12, 17 | the counts of connected sets it imports (`ConnectedSetCount`, `GraphGrowth`) |
 | 20 | `Net/LocalSchriefferWolff/`: `Potential`, `Family`, `Exponential`, `Iteration`, `Covariance`, `Theorem`, `Weights`; `Net/`: `DrivenEvolution`, `AveragedGenerator`, `FlowComparison`, `LiebRobinson`, `LightCone`, `OverlapBalls`, `QuasiLocal`, `CommutantPropagation`, `QuasiLocalDynamics`, `QuasiLocalPropagator` | `ManyBody/Hamiltonian/` for `LocalSchriefferWolff/`, `ManyBody/Dynamics/` for the rest | 11, 12, 17, 19 | `ManyBody/Dynamics/GraphPropagation.lean` (`exists_graph_lieb_robinson`, `norm_heisenberg_commutator_le_graphDistance`): the bound for matrices, a time-independent Hamiltonian and the graph distance; compare the constants, and derive it from the bound on a net if they allow. `MatrixEvolution.exists_solution` for a bounded continuously differentiable family of matrices; `DrivenEvolution` treats bounded measurable families in a C*-algebra. `ManyBody/Hamiltonian/InteractionPicture.lean` for matrices. TNLean, not QICLean, has the quasi-local algebra of a spin system (`SpinSystem.QuasiLocalAlgebra`), an instance of `QuasiLocal` |
 | 21 | `Net/Leakage/`: `DrivenDiagonal`; `Net/ProductFormula/`: `Conjugation`, `OnSiteObservable`, `LocalInterlacing`, `InvariantObservable`, `SymmetryProtection`, `InterlacedObservable`, `LocalGroupProtection`, `LocalUnbounded`, `Weights`, `PowerMoments`, `StepGrowth`, `UnboundedOrder`, `DrivenWeights`, `DrivenUnbounded`, `ChargeOrder`, `LocalOrder`, `LocalWeightedStep`, `DrivenLocalOrder`, `StepObservable`, `LocalObservable`, `DrivenTerms`, `LightConeObservable`, `LocalChargeSteps`, `LocalUnboundedOrder`, `DrivenChargeOrder`, `LocalChargeOrder`, `DrivenSymmetry`, `QuadraticPhases`, `ChirpedSteps`, `FreeStep`, `ChirpedEvolution`; `Net/`: `LatticeShell`, `LatticePowerSum`, `LightConeHamiltonian`, `LightConeSteps`; `Net/ProductFormula/`: `LightConeHamiltonian` | `ManyBody/Dynamics/` | 11–13, 16, 17, 19, 20 | none |
-| 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `FirstOrderConservation`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
+| 22 | `Net/LocalSchriefferWolff/`: `Solutions`, `Conservation`, `DrivenSplitting`, `Driven`, `LocalObservables`, `ChargelessStates`, `InfiniteSolutions`, `SeveralCharges`, `LocalTerms`, `FirstOrderConservation`, `LocalObservablesOptimality`, `InfiniteDynamics`, `InfiniteVolume`, `DrivenDynamics`, `DrivenInfiniteVolume`, `RegionSplitting`, `RegionComparison`, `SecondOrder`, `FourthOrder`, `KernelSecondOrder`, `KernelFourthOrder`; `Net/`: `CenteredPrimitive`; `Net/LocalSchriefferWolff/`: `CenteredDrive`; `Net/`: `InterlacedDrive`; `Net/LocalSchriefferWolff/`: `InterlacedProtection`; `Net/ProductFormula/`: `AlternatingSchedule`, `ZenoShortTime` | `ManyBody/Hamiltonian/`, `CenteredPrimitive` `Analysis/Calculus/` | 11–13, 17–20 | none |
 | 23 | `Net/Leakage/`: `Window`, `WindowNet`, `EnergyBound`, `DigitalLocalObservable`, `RotatedSimulation`, `RotatedLocalObservable`, `TotalError`, `LightConeTruncation`, `LightConeSimulation`, `LightConeUnbounded`, `KickedResonance`, `SecondOrderResonance`, `ResonanceOrder`, `SeparatedSector`, `OddObservable`, `FirstOrderResonance`, `ShiftDecomposition`; `Net/ProductFormula/`: `ChirpedCharges`, `ChirpedProjections` | `ManyBody/Configurations/` | 16, 17, 19–21 | none |
 | 24 | `Net/`: `DominantEigenvalue`, `LineInsertion` | `Spectral/Radius/` | – | `Spectral/Radius/PowerDecay.lean`, `Spectral/Radius/NonnegativeSpectralRadius.lean`: decay of powers below spectral radius one, and the Perron–Frobenius eigenvector of a nonnegative matrix |
 | 25 | `Net/`: `ConditionalProjection`, `ConvolutionPower`, `ChainMixing` | `Probability/` | – | none |
@@ -1394,6 +1394,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the gauged PEPS of a finite group (`States/PEPS/Gauging.lean`, 1407.1025 lines 147–188):
   `B_v` and `B_e`, their virtual invariance under `V ⊗ R'`, and `Ψ(B) = G ψ(A)`
   (`LGT.PEPS.gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`)
+- [x] `G`-injectivity of the gauged PEPS on a connected region (`States/PEPS/GaugedRegion.lean`,
+  1407.1025 lines 189–218): on the boundary legs it holds exactly when no vertex has two of them, the
+  case its footnote excludes; with one label for every boundary vertex it always holds
+  (`LGT.PEPS.isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`;
+  `docs/paper-gaps/hvscv15_corners.tex`, record in
+  [`conjectures/gauged_peps_corners.md`](conjectures/gauged_peps_corners.md)). Open: the projector
+  formula for the gauged parent Hamiltonian
 - [x] the `ℤ₂` gauge–Higgs example is an instance of the group-element gauge system with Higgs
   matter (`LGT.GroupElement.higgsMatter`, `LGT.Z2GaugeHiggs.system`): its Gauss operator, `P_v`
   and `∏_v P_v` are the generic gauge transformation, `gaussProjector` and `gaugeProjector`;
@@ -2477,6 +2484,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   any finite lattice and on the hypercubic torus: any finite group, abelian or not, with `1 - P_v`
   (`Models/FiniteGroupFermion/GaussProtection.lean`, `GaussProtectionHypercubic.lean`), and `U(1)`
   with a flux cutoff (`Models/TruncatedU1/`, scope restriction `truncated_u1_protection.tex`)
+- [x] slow creation of quarks: for heavy staggered fermions with a finite gauge group on the torus, any state
+  without quarks, for example with a string of flux of any length, has a dressed state in which the
+  mean number of quarks at every vertex stays small for times exponential in `M`, uniformly in the volume
+  (`Net/LocalSchriefferWolff/ChargelessStates.lean`, `Models/FiniteGroupFermion/QuarkNumber.lean`)
+- [ ] the same for a compact gauge group without a cutoff of the electric energy
 - [x] the driven version of 1509.05386 (`thm: main`, slow heating) for bounded measurable periodic
   drives on any net, through the same recursion (`Net/PeriodicFunctions.lean`,
   `Net/DrivenEvolution.lean`, `Net/LocalSchriefferWolff/Driven.lean`)
@@ -2563,7 +2575,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
   flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
   on (every fragment has an exponentially small part of the states with flux zero,
-  and of those with any given flux density below the largest one, by a ping-pong bound in `ℓ²`,
+  and of those with any given flux density below the largest one; so has every set of states with
+  given subcharges at finite flux, but not without flux; by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
@@ -2987,6 +3000,17 @@ Stage 16, started:
   (`Examples/GaugeInvariantPartition.lean`; existence of the eigenvectors, positivity and the limit `T → 0` on a fixed lattice in
   `Examples/GaugeInvariantEigenbasis.lean`; both phases of the electric Hamiltonian of `SU(N)` in these terms in
   `Examples/ElectricDeconfinementTrace.lean`). `Reduction/{FiniteSectors,InvariantTrace}.lean` are to be moved to QICLean
+- [x] the electric Hamiltonian of a **finite** gauge group `G` on `(ℤ/L)^d`, `d ≥ 2`, with the link space `ℂ[G]`: linear confinement at
+  low temperature for a charge with a nontrivial central character, and deconfinement at high temperature for the electric
+  energies `Σ_g w(g) (1 - Θ_g)`, `w ≥ 0`, for the same couplings and on the gauge-invariant states
+  (`Examples/FiniteGroupTransition.lean`, `LGT.GroupElement.exists_transition`; `ℤ_N` and `Q₈` in
+  `Examples/FiniteGroupInstances.lean`). The energy `k²` on `ℤ_N`, `N ≥ 4`, is covered at low temperature only.
+  `Net/{ClassHeatKernel,ClassKernelOrder,FiniteKernelOrder,FiniteInvariantTrace,GroupLaplacian}.lean` are to be moved to QICLean
+- [x] the high-temperature half with the magnetic term `β Σ_p (tr U_p + h.c.)`, `β ≤ 0`, for a finite group and an irreducible `D`,
+  without a condition on the determinant (`Examples/FiniteGroupMagnetic.lean`,
+  `LGT.GroupElement.exists_magnetic_deconfinement_of_isIrreducible`): reflection positivity for the links `ℂ[G]` in
+  `Net/{GroupFold,TorusFold}.lean`, the comparison with the electric kernel in `Net/TwistedComparison.lean`, to be moved to QICLean
+- [ ] the low-temperature half for a finite group with the magnetic term
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
@@ -3016,7 +3040,11 @@ Stage 16, started:
   for the energies on the gauge-invariant states `Examples/MagneticDeconfinementTrace.lean`,
   `LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`;
   record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
-- [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
+- [x] linear confinement for `|β_p|/ε₀ ≤ T ≤ a_e/y₀`, uniformly in the volume, for every compact matrix group with a central
+  `ω 1`, `ω ≠ 1` (`Examples/MagneticConfinement.lean`, `LGT.YangMills.exists_norm_staticPartition_window_le`; the expansion with
+  static matter in `Reduction/ThermalCharges.lean`), and with it both phases of `SU(N)` for one pair `(a, β)`, `|β| ≤ x₀ a`
+  (`Examples/MagneticTransition.lean`, `LGT.YangMills.exists_magnetic_transition`)
+- [ ] the same for all `T ≤ a/y₀`, down to `T → 0` at fixed `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
@@ -3833,8 +3861,18 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   ordering of the charge sectors of the lattice Schwinger model conjectured in arXiv:2409.13510. The half `q ≥ 0`
   holds for every even number of sites and every mass (with `HeightExchange`, `WalkEnergy`, `HeightSystem`,
   `HeightOrdering`); the half `q ≤ 0` is equivalent to one inequality, which fails for some negative masses, also on the
-  lattice of the source. For `m ≥ 0` that inequality is partly proved on paper, record in
+  lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
+  includes the parameters of the source, and is open for small `m > 0`; record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
+- [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
+  `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`
+  (`Examples/GaussLawCode.lean`; note `mnhyb26_gauss_code_dimensions.tex`)
+- [x] arXiv:2402.16780 for `ℤ₂`: the distance on the `3 × 3` torus is three, not four, and the
+  local KL set behind the fidelity "lower bound" (line 401) is not correctable
+  (`Examples/GaugeRedundancyThreshold.lean`; note `clll24_local_kl_count.tex`)
+- [x] Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293, corrected: CSS codes
+  `[[n, dN, ≥ 3]]` with `n ≤ M + 2 log₂ M + 17`, `M = N + dN`; eq. `rlog` gives no integer `r`
+  for `M = 64` (`Examples/GaussLawCSS.lean`; note `srw24_css_hamming_length.tex`)
 
 Notes for whoever continues:
 
@@ -4059,6 +4097,13 @@ whether the partition function is positive in every gauge field.
 effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
 momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
 limit.
+
+**Reduced staggered fermions with gauge group `SU(2) × SU(2)`** (`Models/ReducedStaggered/`, same record): the Pfaffian of
+arXiv:2111.01001v1, stated there to be generically positive, changes sign when both groups are gauged
+(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). With one gauged group it has one sign
+(`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`), and so has the Pfaffian of one doublet with a staggered mass
+(`LGT.ReducedStaggered.exists_pfaffian_doublet_eq`), as arXiv:1810.00853v1 and arXiv:1112.1855v2 found in simulations. To be
+moved to QICLean: `Models/ReducedStaggered/QuaternionicPfaffian.lean`.
 
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field

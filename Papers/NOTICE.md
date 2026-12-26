@@ -388,6 +388,19 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2405.19293v3](https://arxiv.org/abs/2405.19293v3) | Fault-tolerant simulation of Lattice Gauge Theories with gauge covariant codes | L. Spagnoli, A. Roggero, N. Wiebe | `main.tex` | CC BY 4.0 |
 | [arXiv:2511.13721v2](https://arxiv.org/abs/2511.13721v2) | Quantum Error Correction Codes for Truncated SU(2) Lattice Gauge Theories | Xiaojun Yao | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2608.00165v1](https://arxiv.org/abs/2608.00165v1) | Arbitrary-Distance Quantum Error Correction with Gauss's Law for $\mathbb Z_2$ Lattice Gauge Theory | Neel S. Modi, Lento Nagano, Masazumi Honda, Nobuyuki Yoshioka, Christian W. Bauer | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1911.07877v2](https://arxiv.org/abs/1911.07877v2) | Quasilocalized dynamics from confinement of quantum excitations | Alessio Lerose, Federica Maria Surace, Paolo Pietro Mazza, Gabriele Perfetto, Mario Collura, Andrea Gambassi | `arxiv_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2609.18969v1](https://arxiv.org/abs/2609.18969v1) | A Gauge Sign Rule for Quantum Rotor Networks | Swagata Acharya | `paper.tex` | CC BY 4.0 |
+| [arXiv:1810.00853v1](https://arxiv.org/abs/1810.00853v1) | Simulations of SU(2) lattice gauge theory with dynamical reduced staggered fermions | Simon Catterall, Nouman Butt | `SU2.tex` | arXiv nonexclusive |
+| [arXiv:1112.1855v2](https://arxiv.org/abs/1112.1855v2) | Non-abelian gauged NJL models on the lattice | Simon Catterall, Richard Galvez, Jay Hubisz, Dhagash Mehta, Aarti Veernala | `4fermiPRD.tex` | arXiv nonexclusive |
+| [arXiv:2208.04182v4](https://arxiv.org/abs/2208.04182v4) | Discrete Abelian lattice gauge theories on a ladder and their dualities with quantum clock models | Sunny Pradhan, Andrea Maroncelli, Elisa Ercolessi | `main.tex` | CC BY 4.0 |
+| [arXiv:2512.14833v2](https://arxiv.org/abs/2512.14833v2) | Sign-problem landscape of dimer, loop, and ground state sectors of a U(1) quantum link model | Pallabi Dey, Debasish Banerjee, Emilie Huffman | `letterV3_noblue.tex` | CC BY 4.0 |
+| [arXiv:2602.22332v1](https://arxiv.org/abs/2602.22332v1) | Interplay of Gauss Law and the fermion sign problem in quantum link models with dynamical matter | Pallabi Dey, Debasish Banerjee, Emilie Huffman | `meron.tex` | CC BY 4.0 |
+| [arXiv:2510.20893v3](https://arxiv.org/abs/2510.20893v3) | $\mathbb{Z}_2$ lattice gauge theories: fermionic gauging, transmutation, and Kramers-Wannier dualities | Lei Su | `Z2_lattice_gauge_theories.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2402.16780v1](https://arxiv.org/abs/2402.16780v1) | Quantum error thresholds for gauge-redundant digitizations of lattice field theories | M. Carena, H. Lamm, Y.-Y. Li, W. Liu | `main.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [arXiv:2208.13800v3](https://arxiv.org/abs/2208.13800v3) | Strong Hilbert space fragmentation via emergent quantum drums in two dimensions | A. Chattopadhyay, B. Mukherjee, K. Sengupta, A. Sen | `2dmodel_v4.tex` | CC BY 4.0 |
+| [arXiv:2612.27851v1](https://arxiv.org/abs/2612.27851v1) | Quantum chaos in two-dimensional constrained systems with subsystem symmetries | A. Panda, A. Chattopadhyay, A. Sen, K. Sengupta | `Main_SciPost_LaTeX.tex` | CC BY 4.0 |
+| [arXiv:1112.3588v1](https://arxiv.org/abs/1112.3588v1) | On the sign problem in 2D lattice super Yang--Mills | Simon Catterall, Richard Galvez, Anosh Joseph, Dhagash Mehta | `signv1.tex` | arXiv nonexclusive |
+| [arXiv:1501.06706v1](https://arxiv.org/abs/1501.06706v1) | Lattice simulations of G_2-QCD at finite density | Bjoern H. Wellegehausen, Lorenz von Smekal | `paper.tex` | arXiv nonexclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
