@@ -35,12 +35,13 @@ variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 →
   {a q : 𝔼 → κ} {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J θ μ τ o : ℝ}
   {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
+  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ} {ω : B → ℝ}
 
 /-- **A symmetry that exchanges the vacuum `a` and the false vacuum `q`.** The unitary operator `C`
 maps the configurations with the label `k` inside a small set `X` to those with the label `f X k`.
-The energies that vanish on `q` do not change, and the whole energy changes by at most `μ |X|`. -/
-structure IsExchange (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (μ : ℝ) (a q : 𝔼 → κ)
+The changes of the energies from `a` become those from `q`, and the whole energy changes by at most
+`μ |X|`. -/
+structure IsExchange (ω : B → ℝ) (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (μ : ℝ) (a q : 𝔼 → κ)
     (Sm : Finset 𝔼 → Prop) (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
     (C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (f : Finset 𝔼 → (B → ℝ) → B → ℝ) : Prop where
   mem_unitary : C ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
@@ -50,13 +51,13 @@ structure IsExchange (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (
     labelCut (energyLabel h I X) (f X k)
   involutive : ∀ X, Function.Involutive (f X)
   vacuum : ∀ X, Sm X → f X (energyLabel h I X a) = energyLabel h I X q
-  excess : ∀ X, Sm X → ∀ k b, excessAt h q (f X k) b = excessAt h q k b
-  energy : ∀ X, Sm X → ∀ x, |labelEnergy (f X (energyLabel h I X x)) -
-    labelEnergy (energyLabel h I X x)| ≤ μ * X.card
+  excess : ∀ X, Sm X → ∀ k b, excessAt ω h I q X (f X k) b = excessAt ω h I a X k b
+  energy : ∀ X, Sm X → ∀ x, |weightedEnergy ω (f X (energyLabel h I X x)) -
+    weightedEnergy ω (energyLabel h I X x)| ≤ μ * X.card
 
 namespace IsExchange
 
-variable (hC : IsExchange h I μ a q Sm 𝒞 C f)
+variable (hC : IsExchange ω h I μ a q Sm 𝒞 C f)
 
 include hC
 
@@ -83,7 +84,7 @@ theorem conj_vacCut (hX : Sm X) : conj C (vacCut h I a X) = vacCut h I q X := by
 theorem conj_vacCut' (hX : Sm X) : conj C (vacCut h I q X) = vacCut h I a X := by
   rw [vacCut, hC.cut X hX, hC.vacuum' hX]; rfl
 
-theorem conj_lowCut (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (hne : X.Nonempty) :
+theorem conj_lowCut (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (hne : X.Nonempty) :
     conj C (lowCut h I Λ X) = lowCut h I Λ X := by
   classical
   by_cases hS : X ∈ 𝒮
@@ -128,11 +129,33 @@ theorem hasColumn_const (hX : Sm X)
     (hT : HasColumn (energyLabel h I X) 1 T fun _ ↦ o) :
     HasColumn (energyLabel h I X) 1 (conj C T) fun _ ↦ o := hC.hasColumn hX hT
 
-theorem max_le (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (x : 𝔼 → κ) :
+/-- The excess from `q` after the exchange is the excess from `a`. -/
+theorem excess_eq (hX : Sm X) (l : B → ℝ) :
+    PatternGap.excess ω h I q X (f X l) = PatternGap.excess ω h I a X l :=
+  Finset.sum_congr rfl fun b _ ↦ hC.excess X hX l b
+
+/-- The energy without weights changes by at most `J`. -/
+theorem labelEnergy_le (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (l : B → ℝ) :
+    labelEnergy (f X l) ≤ labelEnergy l + J := by
+  refine le_trans ?_ (add_le_add le_rfl (hp.cap X hX))
+  rw [labelEnergy, labelEnergy, labelEnergy, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun b _ ↦ ?_
+  have h1 := hC.excess X hX l b
+  rw [excessAt, excessAt, hp.label_zero X, Pi.zero_apply, sub_zero] at h1
+  have h2 : 0 < |ω b| := one_pos.trans_le ((hp.one_le b).trans (le_abs_self _))
+  have h3 := mul_left_cancel₀ h2.ne' h1
+  have h4 := abs_sub_abs_le_abs_sub (f X l b) (energyLabel h I X q b)
+  linarith
+
+theorem le_labelEnergy (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (l : B → ℝ) :
+    labelEnergy l ≤ labelEnergy (f X l) + J := by
+  have h1 := hC.labelEnergy_le hp hX (f X l)
+  rwa [hC.involutive X] at h1
+
+theorem max_le (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) (x : 𝔼 → κ) :
     max (labelEnergy (f X (energyLabel h I X x))) J ≤
       2 * max (labelEnergy (energyLabel h I X x)) J := by
-  have h1 := (abs_le.1 (hC.energy X hX x)).2
-  have h2 := hp.mass_small X hX
+  have h1 := hC.labelEnergy_le hp hX (energyLabel h I X x)
   have h3 := le_max_left (labelEnergy (energyLabel h I X x)) J
   have h4 := le_max_right (labelEnergy (energyLabel h I X x)) J
   have h5 := labelEnergy_nonneg (energyLabel h I X x)
@@ -172,7 +195,7 @@ theorem hasColumn_of_occur_left {g g' w : (B → ℝ) → ℝ} (hT : HasColumn (
     rw [h2, zero_mul, zero_mul, norm_zero, mul_zero, mul_zero]
 
 /-- **The bound relative to the energy.** -/
-theorem hasEnergyColumn (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
+theorem hasEnergyColumn (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
     (hτ : 0 ≤ τ) (hT : HasEnergyColumn h I J X T τ) :
     HasEnergyColumn h I J X (conj C T) (2 * τ) :=
   hasColumn_of_occur (hC.hasColumn hX hT)
@@ -180,7 +203,7 @@ theorem hasEnergyColumn (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 <
     fun l ↦ mul_nonneg (by positivity) (hJ.le.trans (le_max_right _ _))
 
 /-- **Operators that raise the energy by a bounded amount.** -/
-theorem hasRaise (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
+theorem hasRaise (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX : Sm X)
     (ho : 0 ≤ o) (hT : HasRaise h I J X T o) : HasRaise h I J X (conj C T) (3 * o) where
   column := (hC.hasColumn_const hX hT.column).mono fun _ ↦ by linarith
   energy := by
@@ -199,8 +222,7 @@ theorem hasRaise (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX
     have h5 : HasColumn (energyLabel h I X) labelEnergy (conj C T)
         fun l ↦ o * max (labelEnergy (f X l)) J + J * o :=
       hasColumn_of_occur_left h3 fun x ↦ by
-        have h6 := (abs_le.1 (hC.energy X hX x)).1
-        have h7 := hp.mass_small X hX
+        have h6 := hC.le_labelEnergy hp hX (energyLabel h I X x)
         linarith
     refine hasColumn_of_occur h5 (fun x ↦ ?_) fun l ↦
       mul_nonneg (by positivity) (hJ.le.trans (le_max_right _ _))
@@ -209,17 +231,17 @@ theorem hasRaise (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hX
     linarith
 
 /-- **Creators from the vacuum become creators from the false vacuum.** -/
-theorem isCreatorAt (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hX : Sm X) {t : B → ℝ}
-    (hadm : IsAdmissible h I X (conj C T)) (hT : IsCreatorAt h I a X T t) :
-    IsCreatorAt h I q X (conj C T) t where
+theorem isCreatorAt (hX : Sm X) {t : B → ℝ}
+    (hadm : IsAdmissible h I X (conj C T)) (hT : IsCreatorAt ω h I a X T t) :
+    IsCreatorAt ω h I q X (conj C T) t where
   admissible := hadm
   mul_vac := by rw [← hC.conj_vacCut hX, ← conj_mul hC.star_mul_self, hT.mul_vac]
   column b := by
     have h1 := hC.hasColumn hX (hT.column b)
     refine hasColumn_of_occur_left h1 fun x ↦ ?_
-    rw [← hC.excess X hX (energyLabel h I X x) b, excessAt, excessAt, ite_eq_left (hp.zero b)]
-    split_ifs
-    exacts [le_rfl, abs_nonneg _]
+    have h2 := hC.excess X hX (f X (energyLabel h I X x)) b
+    rw [hC.involutive X] at h2
+    exact h2.le
 
 end IsExchange
 

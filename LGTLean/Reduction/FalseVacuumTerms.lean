@@ -65,7 +65,7 @@ variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : 
   {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {ω : B → ℝ}
   {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {d v r k : Finset 𝔼 → ℝ} {c A u : ℝ}
 
 omit [Fintype 𝔼] [Fintype B] in
@@ -80,7 +80,7 @@ theorem vacCut_ketL2 (p : 𝔼 → κ) (X : Finset 𝔼) : vacCut h I p X (ketL2
 /-- **The terms on large sets.** There are self-adjoint operators `G_X ∈ 𝒞_X`, which vanish on the
 small sets, such that `q` is an eigenvector of the interaction of the stage minus `∑_X G_X`. -/
 theorem IsPairStage.exists_falseVacuum_terms (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) :
+    (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) :
     ∃ G : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
       (∀ X, G X ∈ 𝒞 X) ∧ (∀ X, IsSelfAdjoint (G X)) ∧ (∀ X, Sm X → G X = 0) ∧
       (∀ X, ‖G X‖ ≤ 3 * (v X * max (labelEnergy (energyLabel h I X q)) J)) ∧
@@ -164,11 +164,11 @@ theorem sum_norm_le_of_large {G : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] Con
 
 /-- **A false vacuum that is an eigenvector up to exponentially small local terms.** For all
 `κ₀ > 0` and `0 < θ ≤ 1` there are `a₀ > 0` and `C₀ ≥ 0` with the following property. Let `h`, `𝒞`,
-`V`, `μ > 0`, `α ≤ a₀` and `η` be as in `LGT.PatternGap.exists_vacuum_transform`. Let the energy of
+`V`, `μ > 0`, `α ≤ a₀` and `η` be as in `LGT.PatternGap.exists_vacuum_transform`. Let `∑ h_b` on
 the false vacuum `q` inside `X` be at most `J |X|`, and let all sets with fewer than `n` sites be
-small. Then for `H = ∑_b h_b + ∑_X V_X` there are a unitary operator `U`, a number `E`, self-adjoint
-operators `G_X ∈ 𝒞_X` and an operator `W` with `‖W‖ ≤ η` such that `Φ = U* 1_q` satisfies
-`H Φ = E Φ + U* (∑_X G_X + W) U Φ`, and
+small. Then for `H = ∑_b ω_b h_b + ∑_X V_X` there are a unitary operator `U`, a number `E`,
+self-adjoint operators `G_X ∈ 𝒞_X` and an operator `W` with `‖W‖ ≤ η` such that `Φ = U* 1_q`
+satisfies `H Φ = E Φ + U* (∑_X G_X + W) U Φ`, and
 
 `∑_{X ∋ e} e^{3 κ₀ |X| / 8} ‖G_X‖ ≤ C₀ α J e^{-κ₀ n / 8}`
 
@@ -176,13 +176,13 @@ for every site `e`. `U` is quasi-local relative to the energies, and `U*` is qua
 norm at the rates between `κ₀ / 4` and `κ₀ / 2`. -/
 theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ} {n₀ n : ℕ}
-      {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+      [Fintype B] {ω : B → ℝ} {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ}
+      {n₀ n : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {α η : ℝ},
-      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀ →
-      IsVacuumPair h I J θ μ a q 𝒮 Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
+      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀ →
+      IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ → IsExchange ω h I μ a q Sm 𝒞 C f →
       IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) → V ∅ = 0 →
       (∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X)) →
       HasWeight κ₀ v α → 0 ≤ α → α ≤ a₀ → 0 < η →
@@ -197,7 +197,7 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
           (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
         (∀ X, G X ∈ 𝒞 X) ∧ (∀ X, IsSelfAdjoint (G X)) ∧
         HasWeight (3 * κ₀ / 8) (fun X ↦ ‖G X‖) (C₀ * α * J * Real.exp (-(κ₀ / 8 * n))) ∧ ‖W‖ ≤ η ∧
-        (∀ x, (∑ b, h b x : ℝ) * star U (ketL2 q) x + (∑ X, V X) (star U (ketL2 q)) x =
+        (∀ x, (∑ b, ω b * h b x : ℝ) * star U (ketL2 q) x + (∑ X, V X) (star U (ketL2 q)) x =
           E * star U (ketL2 q) x +
             (star U * (∑ X, G X + W) * U) (star U (ketL2 q)) x) ∧
         IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U ∧
@@ -215,8 +215,8 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
   set C₀ : ℝ := 3 * b₀ + 4000 / (θ * δ ^ 2) with hC₀
   refine ⟨min (θ ^ 2 * δ ^ 4 / 12000000000) (θ / (32 * b₀)), C₀,
     lt_min (by positivity) (by positivity), by positivity, ?_⟩
-  intro 𝔼 κ B _ _ _ h I a q J μ n₀ n 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw
-    hα0 hα hη hη' hqJ hn
+  intro 𝔼 κ B _ _ _ ω h I a q J μ n₀ n 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg
+    hw hα0 hα hη hη' hqJ hn
   classical
   have hα1 : 12000000000 * α ≤ θ ^ 2 * δ ^ 4 := by
     have h1 := hα.trans (min_le_left _ _)
@@ -238,7 +238,8 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
   obtain ⟨G, hG, hGs, hG0, hGn, hGq⟩ := hs'.exists_falseVacuum_terms h𝒞 hp
   have hv0 := hs'.bounded.nonneg
   have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).2
-  refine ⟨U, W, E + ∑ b, h b q + ∑ X, d' X, G, hU.mem_unitary, hF, hG, hGs, ?_, hW, fun x ↦ ?_,
+  refine ⟨U, W, E + ∑ b, ω b * h b q + ∑ X, d' X, G, hU.mem_unitary, hF, hG, hGs, ?_, hW,
+    fun x ↦ ?_,
     hQ.mono le_rfl hC1, fun ρ hρ hρc ↦ (hN ρ hρ hρc).mono le_rfl hC1⟩
   · -- the weight
     have h1 : HasWeight (κ₀ / 2) (fun X ↦ 3 * J * ((1 + X.card) * v' X)) (3 * J * (b₀ * α)) :=
@@ -261,8 +262,9 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
       _ ≤ 3 * b₀ * (α * J) + 4000 / (θ * δ ^ 2) * (α * J) := by linarith
       _ = C₀ * α * J := by rw [hC₀]; ring
   · -- the eigenvalue equation
-    have h1 := hU.star_apply (χ := ketL2 q) (ξ := ((∑ b, h b q : ℝ) : ℂ) • ketL2 q) (fun y ↦ by
-      change ((∑ b, h b q : ℝ) : ℂ) * ketL2 q y = _
+    have h1 := hU.star_apply (χ := ketL2 q) (ξ := ((∑ b, ω b * h b q : ℝ) : ℂ) • ketL2 q)
+      (fun y ↦ by
+      change ((∑ b, ω b * h b q : ℝ) : ℂ) * ketL2 q y = _
       by_cases hy : y = q
       · rw [hy]
       · rw [ketL2_apply, ite_eq_right hy, mul_zero, mul_zero]) x

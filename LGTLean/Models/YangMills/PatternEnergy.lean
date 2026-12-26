@@ -419,12 +419,12 @@ theorem IsPatternEnergy.eq_or_eq_pattern (hc : ∀ e, c (Λ.dst e) = !c (Λ.src 
       exact ⟨rfl, rfl⟩
 
 include hE in
-/-- **The boundary of a support**: one pattern inside a support with fewer sites than there are
-vertices and the other one outside have a wall. -/
-theorem IsPatternEnergy.exists_piecewise_ne_zero [Fintype V]
+/-- **The boundary of a support**: one pattern inside a support that does not contain all vertices
+and the other one outside have a wall. -/
+theorem IsPatternEnergy.exists_piecewise_ne_zero_of_notMem
     (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
     (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
-    {X : Finset (E ⊕ V)} (hX : X ∈ linkSupports Λ) (hcard : X.card < Fintype.card V) :
+    {X : Finset (E ⊕ V)} (hX : X ∈ linkSupports Λ) {w : V} (hw : (.inr w : E ⊕ V) ∉ X) :
     ∃ b, patternEnergy Λ o u J Ji b
       (X.piecewise (pattern (n := n) o fun v ↦ !c v) (pattern o c)) ≠ 0 := by
   classical
@@ -434,13 +434,6 @@ theorem IsPatternEnergy.exists_piecewise_ne_zero [Fintype V]
   obtain ⟨e₀, he₀⟩ := hF.1
   have hin : (.inr (Λ.src e₀) : E ⊕ V) ∈ X :=
     Finset.mem_biUnion.2 ⟨e₀, he₀, inr_mem_hopSites.2 (.inl rfl)⟩
-  obtain ⟨w, hw⟩ : ∃ w : V, (.inr w : E ⊕ V) ∉ X := by
-    by_contra! hall
-    refine hcard.not_ge ?_
-    rw [← Finset.card_univ, ← Finset.card_map (Function.Embedding.inr : V ↪ E ⊕ V)]
-    refine Finset.card_le_card fun s hs ↦ ?_
-    obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hs
-    exact hall v
   obtain ⟨e, he⟩ : ∃ e, ¬((.inr (Λ.src e) : E ⊕ V) ∈ X ↔ (.inr (Λ.dst e) : E ⊕ V) ∈ X) := by
     by_contra! hall
     rcases hconn {v | (.inr v : E ⊕ V) ∈ X} hall with h1 | h1
@@ -464,6 +457,23 @@ theorem IsPatternEnergy.exists_piecewise_ne_zero [Fintype V]
   change u false e _ + J * wallEnergy _ _ _ ≠ 0
   rw [h0, hE.vacuum, zero_add, h4, h5]
   exact mul_ne_zero hE.pos.ne' (wallEnergy_fill_self f)
+
+include hE in
+/-- **The boundary of a support** with fewer sites than there are vertices. -/
+theorem IsPatternEnergy.exists_piecewise_ne_zero [Fintype V]
+    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    {X : Finset (E ⊕ V)} (hX : X ∈ linkSupports Λ) (hcard : X.card < Fintype.card V) :
+    ∃ b, patternEnergy Λ o u J Ji b
+      (X.piecewise (pattern (n := n) o fun v ↦ !c v) (pattern o c)) ≠ 0 := by
+  obtain ⟨w, hw⟩ : ∃ w : V, (.inr w : E ⊕ V) ∉ X := by
+    by_contra! hall
+    refine hcard.not_ge ?_
+    rw [← Finset.card_univ, ← Finset.card_map (Function.Embedding.inr : V ↪ E ⊕ V)]
+    refine Finset.card_le_card fun s hs ↦ ?_
+    obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hs
+    exact hall v
+  exact hE.exists_piecewise_ne_zero_of_notMem hc hconn hX hw
 
 /-! ### The charge conjugation -/
 
