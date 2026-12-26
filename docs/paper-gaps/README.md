@@ -347,3 +347,6 @@ Notes:
   `C_T` of the `SU(3)` trivalent vertex has lowest eigenvalue zero and nondegenerate spectrum in every
   sector. Proved: the lowest eigenvalue is zero and simple. Nondegeneracy of the others is proved only in
   dimension at most two.
+- `schwinger_charge_sectors.tex` (scope restriction, open): arXiv:2409.13510 conjectures that the
+  lowest energies of the charge sectors of the lattice Schwinger model increase with `|q|`, for every
+  mass. False for some `m < 0`. Proved for even `N` and `3 m g² a³ > 1`; open for small `m > 0`.

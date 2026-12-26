@@ -1,10 +1,20 @@
 # The ordering of the charge sectors for `m ≥ 0`: a self-contained note
 
-Status: Theorems 1 and 2 are proved in Lean, `LGTLean/Models/Schwinger/ChargeSectorOrdering.lean`:
-`chargeEnergy_add_half_le` (`E(q) + J/2 ≤ E(q+1)`), `chargeEnergy_lt_succ`, `two_mul_chargeEnergy_le` (convexity) and
-`chargeEnergy_neg_ordering_iff`. Theorem 3 is a paper proof, not formalized. Every inequality marked (N) below was compared
-with exact diagonalization for `N ≤ 8` and random `J`, `m`, without a violation. The conjecture is that of
-arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false (`one_dimensional_hamiltonian.md`).
+Status: Theorems 1 and 2, and Theorem 3 for `m > 0`, are proved in Lean. The case `m = 0` of Theorem 3 is a paper proof,
+not formalized. Every inequality marked (N) below was compared with exact diagonalization for `N ≤ 8` and random `J`, `m`,
+without a violation. The conjecture is that of arXiv:2409.13510, `main.tex`, lines 375–379; for `m < 0` it is false
+(`one_dimensional_hamiltonian.md`).
+
+| Statement | Declaration (`LGTLean/Models/Schwinger/`) |
+|---|---|
+| `E(q) + J/2 ≤ E(q+1)` for `0 ≤ q < N/2` | `chargeEnergy_add_half_le` (`ChargeSectorOrdering.lean`) |
+| convexity of `E` | `two_mul_chargeEnergy_le` |
+| Theorem 2 | `chargeEnergy_neg_ordering_iff` |
+| Theorem 3, `m > 0` | `chargeEnergy_zero_lt_neg_one` (`ChargeSectorsPositiveMass.lean`) |
+| both halves if `3 m g² a³ > 1` | `chargeEnergy_ordering` |
+| both halves for `m = g`, `a = 1/g` | `chargeEnergy_ordering_source` |
+| (e), (f) | `windowEnergy_add_le`, `windowEnergy_add_add_le` (`HeightWindows.lean`) |
+| (d), the block bound | `windowEnergy_add_pairGain_le`, `windowEnergy_lt` (`HeightGap.lean`) |
 
 The Lean proof replaces the path integral by finite sums over walks of pairs of configurations, in which one of the two
 hops or both stay in every step (`HeightExchange.lean`, `WalkEnergy.lean`, `HeightSystem.lean`, `HeightOrdering.lean`).
