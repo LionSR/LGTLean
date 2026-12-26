@@ -30,8 +30,9 @@ antiperiodic boundary conditions. The statements for the Ising model are
 `LGT.Ising.exists_sharp_oddGap` and `LGT.Ising.flux_tension_of_lt`.
 
 **Scope.** Two space dimensions and the group `ℤ₂`. The flux energy is proved for even `L`, since
-the infrared bound uses reflections. It is not proved that there is no topological order at the
-critical point itself, nor that the even states have a gap for `κ > l |β|`. The identification with
+the infrared bound uses reflections. That there is no topological order at the critical point itself
+is `LGT.Z2.exists_topologicalOrder_iff` (`LGTLean/Examples/Z2Square/CriticalPoint.lean`). It is not
+proved that the even states have a gap for `κ > l |β|`. The identification with
 the charges of `LGT.GroupElement.HasLinearEnergyLimit` is that of
 `LGTLean/Examples/Z2Square/TopologicalOrder.lean`.
 -/
