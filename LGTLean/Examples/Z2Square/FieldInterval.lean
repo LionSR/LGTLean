@@ -98,15 +98,15 @@ theorem twoFieldHamiltonian_flipLinks (κ b J h : ℝ) (φ : 𝓗) :
   rw [Equiv.neg_apply, linkFun_flipLinks, neg_neg, ← twoFieldMatrix_neg κ b J h (-g) g', neg_neg]
 
 /-- Eigenvectors below a gap are carried over by an equivalence that intertwines two operators. -/
-theorem exists_levels_of_equiv {ι E : Type*} [AddCommMonoid E] [Module ℂ E] {T T' : E → E}
+theorem levels_of_equiv {ι E : Type*} [AddCommMonoid E] [Module ℂ E] {T T' : E → E}
     (F : E ≃ₗ[ℂ] E) (hF : ∀ φ, T' (F φ) = F (T φ)) {ψ : ι → E} {e : ι → ℝ} {x₀ : ℝ}
     (h1 : LinearIndependent ℂ ψ) (h2 : ∀ i, T (ψ i) = (e i : ℂ) • ψ i)
     (h3 : ∀ φ, φ ≠ 0 → ∀ μ : ℂ, T φ = μ • φ →
       ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range ψ) ∨ x₀ ≤ x)) :
-    ∃ ψ' : ι → E, LinearIndependent ℂ ψ' ∧ (∀ i, T' (ψ' i) = (e i : ℂ) • ψ' i) ∧
+    LinearIndependent ℂ (fun i ↦ F (ψ i)) ∧ (∀ i, T' (F (ψ i)) = (e i : ℂ) • F (ψ i)) ∧
       ∀ φ, φ ≠ 0 → ∀ μ : ℂ, T' φ = μ • φ →
-        ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range ψ') ∨ x₀ ≤ x) := by
-  refine ⟨fun i ↦ F (ψ i), h1.map_injOn F.toLinearMap F.injective.injOn, fun i ↦ ?_,
+        ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range fun i ↦ F (ψ i)) ∨ x₀ ≤ x) := by
+  refine ⟨h1.map_injOn F.toLinearMap F.injective.injOn, fun i ↦ ?_,
     fun φ hφ μ hμ ↦ ?_⟩
   · rw [hF, h2, map_smul]
   · obtain ⟨φ', rfl⟩ := F.surjective φ
@@ -121,9 +121,9 @@ theorem exists_levels_of_equiv {ι E : Type*} [AddCommMonoid E] [Module ℂ E] {
 theorem hasFourLevels_neg {κ b J h C c g : ℝ} (H : HasFourLevels L κ b J h C c g) :
     HasFourLevels L κ b J (-h) C c g := by
   obtain ⟨E₀, E, ψ, h1, h2, h3⟩ := H
-  obtain ⟨ψ', h4, h5, h6⟩ := exists_levels_of_equiv flipLinks
+  obtain ⟨h4, h5, h6⟩ := levels_of_equiv flipLinks
     (twoFieldHamiltonian_flipLinks κ b J h) h1 (fun i ↦ (h2 i).1) h3
-  exact ⟨E₀, E, ψ', h4, fun i ↦ ⟨h5 i, (h2 i).2⟩, h6⟩
+  exact ⟨E₀, E, _, h4, fun i ↦ ⟨h5 i, (h2 i).2⟩, h6⟩
 
 /-! ### An interval of the second field -/
 

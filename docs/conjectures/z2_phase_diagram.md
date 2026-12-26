@@ -465,6 +465,20 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 | estimate in one box | 13 to 17 | **yes**: `LGT.Z2.exists_hasBoxDecay_of_criterion` (`Examples/Z2Square/TwoFieldOrder.lean`, assembling `LGT.Z2.exists_hasBoxDecay` and `LGT.Z2.exists_twoFieldOrder_of_shells` from `Examples/Z2Square/BoxDecay.lean`) |
 | the theorem of 4.4 | all of the above | **yes**: `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`) and on rectangles around both axes `LGT.Z2.exists_twoFieldOrder_rectangle`, `LGT.Z2.exists_twoFieldPhases` (`Examples/Z2Square/TwoFieldPhases.lean`) |
 
+### 4.6 Local operators between the four states
+
+**Status.** Everything below except the covariance estimate (3) is in Lean. The final statement is in Lean with (3) as the hypothesis `LGT.Z2.HasCellCovariance`: `LGT.Z2.exists_lowStates_local_of_covariance` (`Examples/Z2Square/LocalOperators.lean`). For one operator `Z_e` it holds without a hypothesis (`LGT.Z2.exists_lowStates_link`).
+
+**Statement.** Let `κ < l b/2`, `J > 0` and `|h| ≤ h₀`. For every `r` there are `C_r`, `c_r > 0` such that for every product `O = Π_{e ∈ G} Z_e Π_{e ∈ F} X_e` with links in a square of side `r`, and the four low states `ψ_i`, `|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ C_r e^{-c_r L}` with a number `z`. For linear combinations the errors add up with the absolute values of the coefficients.
+
+*Proof.* (1) *Two times.* Let `E = e^{-LH}`. The sum of `e^{-L(E_i + E_j)} |⟨ψ_i, O ψ_j⟩ - z δ_{ij}|²` over all levels is `Tr(O E Oᵀ E) - 2z Tr(O E²) + z² Tr E²`. With `z = Tr(O E²)/Tr E²` it is `Tr E²` times the variance of `O` at two times. The four low levels have weights of order one, so a small variance is enough; the dimension does not occur (`Matrix.IsHermitian.sq_element_le`, `Net/LevelBlocks.lean`).
+
+(2) *Operators as functions of cells.* In the classical model with the time step `Δ`, `Z_e` is the spin of a link. `X_e` between two time slices reverses the sign of the coupling `t` of the plaquette above `e`, which is the factor `(1 - ts)/(1 + ts)`, `s` the product of its spins. Given the spins, a cell with the coupling `t` is open with the probability `2t/(1 + t)` if `s = 1`, and closed if `s = -1`, independently of the others. So `s` is the conditional mean of the function that is `1/t` if the cell is open and `-1` if not, and `(1 - ts)/(1 + ts)` that of the function that is `(1 + t)/(1 - t)` if it is closed and `-1` if not (`LGT.SpinClusters.mean_insertion`, `Net/ClusterInsertion.lean`). These values are of the order `1/Δ`, but the mean absolute value of a product of `k` such functions is at most `3^k`, for all conditional laws given other cells (`mean_abs_insertion_le`): a cell is open with the probability at most `2t`, and closed with the probability at most `1 - t`, given the others. For `Δ → 0` the means converge to the traces in (1) (`LGT.Z2.tendsto_trace_word`, `LGT.Z2.variance_le`, `Examples/Z2Square/InsertedTrace.lean`).
+
+(3) *Covariance.* Let `φ`, `φ'` be the functions for `O` at the time `0` and for `Oᵀ` at the time `L`. Then `E[φφ'] = E[φ' E[φ | cells outside a box around the square]]`, and by the shells of 4.5 the inner mean depends on the outside only up to `3^k C e^{-cL}`. Smallness of the oscillation at one scale is not needed again, only Lemmas 14 to 16.
+
+(4) *All fields.* The variance is continuous in `h` for fixed `L`, which gives `h = 0`, and the product of all `X_e` changes the sign of `h`. ∎
+
 ## 5. The other parts of the diagram in two fields
 
 `H(κ, b, J, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on all states of the links of the `L × L` torus, as in section 4. All statements of this section are **proved in Lean**.

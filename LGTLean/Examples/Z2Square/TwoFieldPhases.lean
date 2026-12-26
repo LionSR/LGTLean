@@ -63,6 +63,23 @@ theorem exists_hasBoxDecay_of_criterion_uniform {κ₀ β J : ℝ} (hκ₀ : 0 �
   exact ⟨h₀, hh₀, fun κ hκ ↦ H κ hκ _ (hM.mono fun m ↦ isGoodStep_mono hκ.1 hκ.2 hβ)
     (hbad κ _ hκ.1 (hdual hκ.1 hβ)) (hosc κ hκ.1)⟩
 
+/-- **The influence of the boundary on every cell of every box**, for all `κ ≤ κ₀` with the same
+constants, the same interval of the second field and the same time steps, which are infinitely
+many. -/
+theorem exists_cellDecayWith_of_criterion {κ₀ β J : ℝ} (hκ₀ : 0 ≤ κ₀) (hβ : β < 0)
+    (hJ : 0 < J) (h : HasFiniteCriterion κ₀ β) :
+    ∃ M : Set ℕ, (∃ᶠ m in atTop, m ∈ M) ∧ ∃ h₀ > 0, ∃ C θ : ℝ, 0 ≤ C ∧ 0 < θ ∧
+      ∀ κ ∈ Icc 0 κ₀, CellDecayWith C θ M κ (-(2 * β)) J h₀ := by
+  obtain ⟨M, R, hM⟩ := hasFiniteCriterion_iff.1 h
+  have hb : 0 < -(2 * β) := by linarith
+  obtain ⟨C₁, κ₁, hC₁, hκ₁, hdual⟩ := exists_dualDecayWith M R
+  obtain ⟨h₁, hh₁, C₀, c₀, hC₀, hc₀, hbad⟩ := exists_rareBadShellsWith hb hJ hC₁ hκ₁
+  obtain ⟨C, c, hC, hc, hosc⟩ := exists_smallOscillationWith hβ hJ h₁ M R
+  obtain ⟨h₀, hh₀, -, C', θ, hC', hθ, H⟩ :=
+    exists_hasCellDecay_uniform hκ₀ hb.le hJ.le hh₁ hC₀ hc₀ hC hc 1 1
+  exact ⟨{m | IsGoodStep κ₀ β M R m}, hM, h₀, hh₀, C', θ, hC', hθ, fun κ hκ m hm ↦
+    H κ hκ _ (hbad κ _ hκ.1 (hdual hκ.1 hβ)) (hosc κ hκ.1) m (isGoodStep_mono hκ.1 hκ.2 hβ hm)⟩
+
 /-- The sign of the second field. -/
 theorem HasTwoFieldOrder.neg_right {κ b J h : ℝ} (H : HasTwoFieldOrder κ b J h) :
     HasTwoFieldOrder κ b J (-h) := by

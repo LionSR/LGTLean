@@ -3107,6 +3107,10 @@ Stage 16, started:
   `Examples/{IsingLocalStates,BoxDecay}.lean`, `Net/BoundaryInfluence.lean`); open: a constant that is uniform for all
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
+- [ ] the same for the four levels with a second field `h ≠ 0`, for all operators on a square of fixed size. In Lean from one
+  hypothesis on the classical model, the decay of the covariance of functions of cells at two times
+  (`LGT.Z2.exists_lowStates_local_of_covariance`, `Examples/Z2Square/{LocalOperators,InsertedTrace}.lean`,
+  `Net/ClusterInsertion.lean`); without it for one operator `Z_e` (`LGT.Z2.exists_lowStates_link`)
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -4445,9 +4449,9 @@ matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion
 (`Examples/GlueballHopping.lean`, `LGT.YangMills.exists_glueball_hopping`; without gauge theory `Reduction/SecondOrderBand.lean`),
 and in two dimensions the dispersion relation, with its minimum at the momentum zero (`Examples/GlueballSquareLattice.lean`,
 `LGT.YangMills.exists_glueball_dispersion_square`), which converges in infinite volume to an analytic function of the momentum
-with values in the spectrum of the infinite system (`Examples/{GlueballInfiniteDispersion,GlueballSpectrum}.lean`,
+with values in the spectrum of the infinite system in the gauge-invariant sector (`Examples/{GlueballInfiniteDispersion,GlueballSpectrum}.lean`,
 `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
-`Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,WavePacket}.lean`). Next: three dimensions, the second-order mass for `SU(2)`; record in
+`Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). Next: three dimensions, the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
