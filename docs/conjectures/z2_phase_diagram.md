@@ -106,7 +106,7 @@ The sign of `λ` plays no role: conjugation with the product of all `X_e` change
 
 ### 4.3 What is used, and what is open
 
-* *From the literature:* the inequality of Ding, Song and Sun (step 2). *From the library:* the finite criterion for every `a < l|β|`. The library does not contain step 2; it is a self-contained next step.
+* *From the literature:* the inequality of Ding, Song and Sun (step 2). *From the library:* the finite criterion for every `a < l|β|`, and the inequality itself with the decay for all domains and all fields, uniformly in the time step: `LGT.Ising.influence_le`, `LGT.Ising.covariance_le` (`Net/InfluenceInequality.lean`), `LGT.Ising.exists_mixing` (`Examples/IsingMixing.lean`). The integration over the fields, which gives the mixed differences of `log Z_V`, is not in Lean.
 * *Standard but not carried out:* the condition of Dobrushin and Shlosman in continuous time (step 4), and the convergence with interactions of several tubes (step 6). These are the places where an error would most likely be.
 * *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. **Open.** `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
 * *In Lean* steps 4 to 6 would be a large project. Step 7 is short, and steps 1 and 3 resemble what is there.
