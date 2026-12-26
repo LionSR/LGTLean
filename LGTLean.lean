@@ -191,6 +191,7 @@ import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballBand
+import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
@@ -667,6 +668,7 @@ import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
 import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
+import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFlow
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Lattices.HypercubicOpen
@@ -1288,8 +1290,10 @@ import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
+import LGTLean.Models.YangMills.GlueballDispersion
 import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GlueballParticle
+import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
@@ -2281,10 +2285,12 @@ import LGTLean.Realization.VectorIntegral
 import LGTLean.Realization.WeightGap
 import LGTLean.Realization.WilsonLoopAlgebra
 import LGTLean.Reduction.AddedTerms
+import LGTLean.Reduction.BandCovariance
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.BandGraph
 import LGTLean.Reduction.BandLocality
 import LGTLean.Reduction.BandSpan
+import LGTLean.Reduction.BlochMatrix
 import LGTLean.Reduction.BlockEnergy
 import LGTLean.Reduction.BlockGauge
 import LGTLean.Reduction.BlockOperators
