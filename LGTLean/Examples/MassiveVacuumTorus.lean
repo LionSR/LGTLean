@@ -188,6 +188,26 @@ private theorem two_state_sizes {ε t p Q Δ : ℝ} (hε : 0 < ε) (ht0 : 0 ≤ 
   have h3 : t * Δ ≤ ε / 4 * Δ := mul_le_mul_of_nonneg_right ht hΔ.le
   linarith
 
+/-- The sizes for the filling of a vertex. -/
+private theorem density_sizes {ε t e y j Δ D₀ T : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (ht0 : 0 ≤ t)
+    (he : 1 ≤ e) (ht : t * e ≤ ε / 24) (hj : 0 < j) (hΔ : 0 < Δ) (hy0 : 0 ≤ y) (hy : y ≤ ε / 4)
+    (hyΔ : y * j ≤ ε / 2 * Δ) (hD₀ : D₀ = y * j / (1 - t)) (hT : T ≤ ε / 48) :
+    D₀ / Δ + t * e * (4 * D₀ / (1 / 2 * j) + 1) + 8 * T ≤ ε := by
+  have ht1 : t ≤ 1 / 24 := by nlinarith
+  have h0 : 0 ≤ y * j := by positivity
+  have h1 : D₀ ≤ 24 / 23 * (y * j) := by
+    rw [hD₀, div_le_iff₀ (by linarith)]
+    nlinarith
+  have h2 : D₀ / Δ ≤ 12 / 23 * ε := by
+    rw [div_le_iff₀ hΔ]; linarith
+  have h3 : 4 * D₀ / (1 / 2 * j) ≤ 48 / 23 := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have h4 : 0 ≤ D₀ := by rw [hD₀]; exact div_nonneg h0 (by linarith)
+  have h5 : t * e * (4 * D₀ / (1 / 2 * j) + 1) ≤ ε / 24 * (48 / 23 + 1) :=
+    mul_le_mul ht (by linarith) (by positivity) (by positivity)
+  linarith
+
 /-- **The low states of quarks with a small mass on every large lattice with two colours.** For a
 compact group with a representation of determinant one and the moments of the link variable of
 `SU(N)`, `N ≥ 3`, for all numbers `k`, `d`, `q`, `K ≥ 1`, `Δ₁ ≥ 1` and `0 < ε < 1` there are
@@ -196,7 +216,8 @@ compact group with a representation of determinant one and the moments of the li
 of the configurations other than the two patterns, and let `0 < θ ≤ x₀ a`, `0 < m ≤ x₀ θ`. Then
 
 * if `12 q e^{-|V|/2} j ≤ ε m N`, there is one ground state on the gauge-invariant states with the
-  gap `(1 - ε) min (Δ₁ j) (m N |V|)`;
+  gap `(1 - ε) min (Δ₁ j) (m N |V|)`, and at every vertex the mean of the number `δ_v` of the
+  fermions or holes that the filling `s` does not have is at most `ε N`;
 * if `m N |V| ≤ (1 - ε) Δ₁ j`, there are two orthonormal eigenvectors with energies within
   `(1 + ε) m N |V| + 6 q |V| e^{-|V|/2} j`, and all other energies are at least `(1 - ε) Δ₁ j` above
   the lower end of this interval. -/
@@ -238,7 +259,8 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
             (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
             (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy n m s))
             (∑ i, quarkTerm b Λ plaq β t r i) Ψ E₀
-            ((1 - ε) * min (Δ₁ * j) (m * Fintype.card n * Fintype.card V))) ∧
+            ((1 - ε) * min (Δ₁ * j) (m * Fintype.card n * Fintype.card V)) ∧
+          ∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε * Fintype.card n) ∧
       (m * Fintype.card n * Fintype.card V ≤ (1 - ε) * (Δ₁ * j) →
         ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (En : Bool → ℝ) (E₀ : ℝ),
           IsGappedGroundSpaceOn
@@ -261,12 +283,22 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
     positivity
   set S := 1100 * τ₀ * (2 * d * Real.exp (wallRate (Fintype.card n) κ₁ * 3)) with hS
   have hS0 : 0 ≤ S := by positivity
-  obtain ⟨e₀, x₀, he00, he1, hx00, hconst⟩ := exists_mass_constants hB hw₀ hW0 hS0 hN0 hc hΔ₁ hε
+  have he3 : 1 ≤ Real.exp (1 * 3) := Real.one_le_exp (by norm_num)
+  obtain ⟨e₀, x₁, he00, he1, hx10, hconst⟩ := exists_mass_constants hB hw₀ hW0 hS0 hN0 hc hΔ₁
+    (ε := ε / (6 * Real.exp (1 * 3))) (by positivity)
+  set x₀ : ℝ := min x₁ (ε / (48 * (τ₀ + 1))) with hx₀
+  have hx00 : 0 < x₀ := lt_min hx10 (by positivity)
   obtain ⟨n₀, hn₀⟩ := exists_volume q (w := ε / 4) (by positivity)
   refine ⟨x₀, n₀, hx00, ?_⟩
   intro V E P _ _ _ _ _ _ Λ plaq β t s u a θ m j Cj r hn hcard hm hut htr hs hconn hp hCj hCt ha hθ
     hθa hm0 hmθ hteq hβle hk hd hj hwall
-  obtain ⟨hWθ, hj0, hjle', hσα⟩ := hconst ha hθ hθa hm0 hmθ hj
+  obtain ⟨hWθ, hj0, hjle', hσα⟩ := hconst ha hθ
+    (hθa.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)) hm0
+    (hmθ.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hθ.le)) hj
+  have hτx : τ₀ * (θ / a) ≤ ε / 48 := by
+    have h1 : θ / a ≤ ε / (48 * (τ₀ + 1)) := ((div_le_iff₀ ha).2 hθa).trans (min_le_right _ _)
+    calc τ₀ * (θ / a) ≤ (τ₀ + 1) * (ε / (48 * (τ₀ + 1))) := by gcongr; linarith
+      _ = ε / 48 := by field_simp
   have hwalls := hwall hjle'
   set J := Fintype.card n * θ ^ 2 / (a * c) with hJ
   have hJj : J = Fintype.card n * j := by rw [hJ, hj]; ring
@@ -279,10 +311,12 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
     Δ₁ * j ≤ ∑ b, patternEnergy Λ o u J (a * c / 4) b x) ↦
       min_le_sum_massEnergy hE hs hconn hm0.le hx
   -- the sizes
-  obtain ⟨hα0, hαw, hBα⟩ := hσα (1100 * (τ₀ * (θ / a)) *
+  obtain ⟨hα0, hαw, hBα'⟩ := hσα (1100 * (τ₀ * (θ / a)) *
     (2 * d * Real.exp (wallRate (Fintype.card n) κ₁ * 3) * (m * Fintype.card n)) / j)
       (by rw [hS]; ring)
   have hBα0 := mul_nonneg hB hα0
+  have hBα := hBα'.trans (div_le_div_of_nonneg_right (div_le_self hε.le (by linarith))
+    (by norm_num : (0 : ℝ) ≤ 4))
   have hexp : -(1 / 2 * (Fintype.card V : ℝ)) = -(Fintype.card V / 2) := by ring
   have hyε := hn₀ _ hn
   rw [hexp] at hyε
@@ -296,9 +330,9 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
   · intro hsmall
     have hΔ0 : 0 < min (Δ₁ * j) (m * Fintype.card n * Fintype.card V) :=
       lt_min hΔj (by positivity)
-    obtain ⟨h1, h2⟩ := one_state_sizes hε hε1 hBα hΔ0
-      (error_le_min hε hj0 hV.le hΔ₁ hyε hsmall) rfl
-    obtain ⟨Ψ, En, E₀, h⟩ := H (w := e₀) (ι₀ := Unit) (z := fun _ ↦ false) (m₀ := 0)
+    have herr := error_le_min hε hj0 hV.le hΔ₁ hyε hsmall
+    obtain ⟨h1, h2⟩ := one_state_sizes hε hε1 hBα hΔ0 herr rfl
+    obtain ⟨Ψ, En, E₀, h, hdens⟩ := H (w := e₀) (ι₀ := Unit) (z := fun _ ↦ false) (m₀ := 0)
       (η := 3 * (Fintype.card (E ⊕ V) : ℝ) * Real.exp (-(1 / 2 * Fintype.card V)) * j)
       (Δ₀ := min (Δ₁ * j) (m * Fintype.card n * Fintype.card V)) r hm hut htr hs hconn hp hCj hCt
       ha hθ hteq hβle hK hk hd rfl hWθ he1 rfl hj hjle hm0 rfl rfl hαw
@@ -307,13 +341,20 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
     have h4 := h.isGappedGroundStateOn_inf (S := ⊤) (j := ()) trivial
       fun i hi ↦ absurd (Subsingleton.elim i ()) hi
     rw [inf_top_eq, mul_zero, zero_add, hηy] at h4
-    exact ⟨_, _, h4.of_le h2⟩
+    refine ⟨_, _, h4.of_le h2, fun v ↦ ?_⟩
+    have h5 := (hdens _ rfl (fun _ ↦ rfl) () v).trans (density_sizes hε hε1 hBα0 he3
+      ((mul_le_mul_of_nonneg_right hBα' (by positivity)).trans (le_of_eq (by field_simp; norm_num)))
+      hj0 hΔ0 (by positivity) hyε herr (by rw [mul_zero, zero_add, hηy]) hτx)
+    rw [← div_le_iff₀ hN0]
+    refine le_trans (le_of_eq ?_) h5
+    rw [div_eq_inv_mul, ← tsum_mul_left]
+    exact tsum_congr fun x ↦ by ring
   · intro hsmall
     have hQ0 : (0 : ℝ) ≤ m * Fintype.card n * Fintype.card V := by positivity
     have hp' : 6 * (q * Fintype.card V : ℝ) * Real.exp (-(Fintype.card V / 2)) * j ≤
         ε / 4 * (Δ₁ * j) :=
       mul_le_mul hyε (le_mul_of_one_le_left hj0.le hΔ₁) hj0.le (by positivity)
-    obtain ⟨Ψ, En, E₀, h⟩ := H (w := e₀) (ι₀ := Bool) (z := id)
+    obtain ⟨Ψ, En, E₀, h, -⟩ := H (w := e₀) (ι₀ := Bool) (z := id)
       (m₀ := m * Fintype.card n * Fintype.card V)
       (η := 3 * (Fintype.card (E ⊕ V) : ℝ) * Real.exp (-(1 / 2 * Fintype.card V)) * j)
       (Δ₀ := Δ₁ * j) r hm hut htr hs hconn hp hCj hCt
@@ -336,7 +377,8 @@ fillings other than the two patterns. Let `0 < θ ≤ x₀ a`, `0 < m ≤ x₀ �
 real coefficients, and `j = θ²/(a C_F)`. Then
 
 * if `12 q e^{-|V|/2} j ≤ ε m N`, there is one ground state on the gauge-invariant states with the
-  gap `(1 - ε) min (w N j) (m N |V|)`;
+  gap `(1 - ε) min (w N j) (m N |V|)`, and at every vertex the mean of the number of the fermions
+  differs from that of the filling `s` by at most `ε N`;
 * if `m N |V| ≤ (1 - ε) w N j`, there are two orthonormal eigenvectors with energies within
   `(1 + ε) m N |V| + 6 q |V| e^{-|V|/2} j`, and all other energies are at least `(1 - ε) w N j`
   above the lower end of this interval. -/
@@ -372,7 +414,8 @@ theorem exists_lowStates_specialUnitary_mass {N : ℕ} (hN : 3 ≤ N)
               (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
               (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
               (∑ i, quarkTerm b Λ plaq β t r i) Ψ E₀
-              ((1 - ε) * min (w * N * j) (m * N * Fintype.card V))) ∧
+              ((1 - ε) * min (w * N * j) (m * N * Fintype.card V)) ∧
+            ∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε * N) ∧
         (m * N * Fintype.card V ≤ (1 - ε) * (w * N * j) →
           ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset (Fin N))) (En : Bool → ℝ) (E₀ : ℝ),
             IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) Λ
@@ -458,7 +501,9 @@ fermions, the staggered mass `m` (`LGT.YangMills.staggeredEnergy`) and no trunca
 gauge-invariant states, and `j = θ²/(a C_F)`. Then
 
 * if `12 (D + 1) e^{-L^D/2} j ≤ ε m N`, then `H` has one ground state with the gap
-  `(1 - ε) min (2 D N j) (m N L^D)`;
+  `(1 - ε) min (2 D N j) (m N L^D)`, and at every vertex the mean number of the fermions differs by
+  at most `ε N` from that of the filling `s`, which has `N` fermions at the vertices with `s v` and
+  none at the others;
 * if `m N L^D ≤ (1 - ε) 2 D N j`, then `H` has two orthonormal eigenvectors with energies within
   `(1 + ε) m N L^D + 6 (D + 1) L^D e^{-L^D/2} j`, and all other energies are at least
   `(1 - ε) 2 D N j` above the lower end of this interval;
@@ -489,7 +534,8 @@ theorem exists_lowStates_torus_mass {N : ℕ} (hN : 3 ≤ N)
               (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
               (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
               (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) Ψ E₀
-              ((1 - ε) * min (2 * D * N * j) (m * N * L ^ D))) ∧
+              ((1 - ε) * min (2 * D * N * j) (m * N * L ^ D)) ∧
+            ∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε * N) ∧
         (m * N * L ^ D ≤ (1 - ε) * (2 * D * N * j) →
           ∃ (Ψ : Bool →
               ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N)))

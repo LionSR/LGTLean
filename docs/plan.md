@@ -2929,6 +2929,13 @@ Stage 16, started:
   `LGT.YangMills.exists_limits_massless_torus`; compactness for tight sequences on countably many sites in
   `Reduction/{CompactStates,ConfigLimitState}.lean`, to be moved to QICLean)
 - [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
+- [x] massless quarks at low temperature: in the Gibbs state on the gauge-invariant states, for `θ ≤ x₀ a` and
+  `T ≤ j/y₀`, the mean number of links whose ends are not one empty and one full vertex is at most `ε D L^D`,
+  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
+  lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
+  `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
+- [ ] a density of such links is exponentially improbable: `⟨e^{2κ N_bad}⟩ ≤ e^{ε |Λ|}` for fixed `κ` at small `x₀`; it is
+  the input of a Peierls argument for the staggered density at positive temperature, `D ≥ 2`
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -3995,14 +4002,24 @@ The same in every dimension, for a cross section of any size (`Reduction/{Charge
 [`conjectures/filling_index.md`](conjectures/filling_index.md)): for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d`
 with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
 (`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
-moved to QICLean. Left: several nearly degenerate vacua.
+moved to QICLean. With several vacua their number is a multiple of the denominator of the number of baryons per layer
+(`Reduction/{LowSpaceClustering,RingVacua}.lean`, `LGT.YangMills.IsLinkBasis.exists_dvd_card_mul_of_gap_torus`).
 
 Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,VacuumPairGap,VacuumExchangeSpace}.lean`,
 `Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
 record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md)): one vacuum with a gap
 that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
-(`LGT.YangMills.exists_lowStates_torus_mass`). Left: the density in the vacuum, its entropy, and the comparison with the
-theorems for larger masses.
+(`LGT.YangMills.exists_lowStates_torus_mass`). With a mass of either sign the staggered density
+in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
+`Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). Left: the entropy
+of the vacuum, and the comparison with the theorems for larger masses.
+
+Massless quarks at positive temperature, record in
+[`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
+temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
+matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
+with a midpoint (`Realization/SplitLink.lean`). Left: reflection positivity of the lattice theory, the exponential moment of
+the number of walls, the count of contours, and the decay of correlations at higher temperature.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
