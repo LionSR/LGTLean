@@ -91,7 +91,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2506.00755v4](https://arxiv.org/abs/2506.00755v4) | The Kogut-Susskind Hamiltonian from the orbifold lattice at finite lattice spacing | G. Bergner, M. Hanada, E. Mendicelli | `arXiv_v4.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [arXiv:2506.16559v1](https://arxiv.org/abs/2506.16559v1) | Obtaining continuum physics from dynamical simulations of Hamiltonian lattice gauge theories | Christopher F. Kane, Siddharth Hariprakash, Christian W. Bauer | `main_arxiv_v1.tex` | CC BY 4.0 |
 | [arXiv:2602.23213v3](https://arxiv.org/abs/2602.23213v3) | Scaling and Lüscher Term in a non-Abelian (2+1)d SU(2) Quantum Link Model | Paul Ludwig, Timo Jakobs, Carsten Urbach | `main.tex` | non-exclusive-distrib 1.0 |
-| [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | see arXiv |
+| [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2505.02553v3](https://arxiv.org/abs/2505.02553v3) | Exponential improvement in quantum simulations of bosons | Masanori Hanada, Shunji Matsuura, Emanuele Mendicelli, Enrico Rinaldi | `arxiv_v3.tex` | CC BY 4.0 |
 | [arXiv:hep-lat/0012014v1](https://arxiv.org/abs/hep-lat/0012014v1) | Low-Energy Effective Theories of Quantum Link and Quantum Spin Models | B. Schlittgen, U.-J. Wiese | `principal.tex` | assumed 1991-2003 |
 | [arXiv:2603.29091v3](https://arxiv.org/abs/2603.29091v3) | Ether of Orbifolds | H. Lamm | `main_revised.tex` | CC BY 4.0 |
