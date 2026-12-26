@@ -33,6 +33,7 @@ import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
 import LGTLean.Examples.OneLink.FreeEnergy
+import LGTLean.Examples.OneLink.GenusAsymptotics
 import LGTLean.Examples.OneLink.GenusExpansion
 import LGTLean.Examples.OneLink.GenusForm
 import LGTLean.Examples.OneLink.GenusLoops

@@ -3,8 +3,8 @@
 Source: arXiv:1707.09625 (E. Alfinito, M. Beccaria), Eqs. (3.43), (3.47), (3.57) and TeX lines 1189–1193: "the starting
 point is an educated guess for the `g` dependence of the coefficients […] Such expressions should be proved rigorously".
 
-**Status.** All three forms are proved in Lean for the formal series, to all orders. The exact finite-`N` identities behind
-the series for `⟨Tr U⟩` are proved in Lean for the integral. That the formal series is asymptotic to the integral is open here.
+**Status.** Eq. (3.43) is proved in Lean for the integral itself, as an asymptotic expansion at fixed `g > 1` to every
+order. Eqs. (3.47) and (3.57) are proved in Lean for the formal series only.
 
 **Notation.** `x = N g`, `h = 1/x`, `ξ = N/x = 1/g`, `s = √(1−ξ)`, `D_N = det I_{i−j}(x)`, `E_N = det I_{i−j+1}(x)`,
 `α_N = E_N/D_N`, `g > 1`.
@@ -44,6 +44,22 @@ For `x > 0`, file `Examples/OneLink/PlaquettePainleve.lean`:
 
 The first three are classical. No source was found for the fourth in this form; no search was made that would exclude one.
 
+## Proved in Lean: the expansion is asymptotic
+
+File `Examples/OneLink/GenusAsymptotics.lean`. For fixed `g > 1` and every `P`, as `N → ∞`,
+`W_1 = Σ_{p<P} w_p(g) N^{−2p} + O(N^{−2P})`, with `w_p` the coefficients of the formal series
+(`Genus.integral_re_trace_asymptotic`). With `genus_form` this is Eq. (3.43) for the Haar integral over `U(N)`
+(`Genus.exists_wilson_expansion`). The constants are not explicit and the bound is not uniform as `g → 1`.
+
+1. `0 < α_n ≤ 1` and `1 − n/x ≤ α_n` (`plaqAlpha_pos`, `plaqAlpha_le_one`, `le_plaqAlpha`): `ψ_n = 1 − n/x` is affine with
+   `ψ_n² ≤ 1 − n/x`, so `α_n/ψ_n` has no minimum below one.
+2. The formal series cut at order `L`, `φ_n`, solves the recursion up to `O(h^L)`, uniformly for `n/x ≤ 1−δ`
+   (`Genus.IsGenusSolution.residual`), and `φ_0 = 1`.
+3. `e_n = α_n − φ_n` satisfies `2λ|e_n| ≤ |e_{n+1}| + |e_{n−1}| + O(h^{L−1})`, `λ > 1`. By a discrete maximum principle
+   (`le_of_two_mul_le`) `|e_n| ≤ C h^{L−1} + C λ^{n−M}`, `M ≈ (1−δ)x` (`Genus.IsGenusSolution.exists_error_bound`). At
+   `n = N` the second term is exponentially small.
+4. The exact formula for `⟨Re Tr U⟩` transfers the expansion.
+
 ## Numerical only
 
 `scripts/check_gww_genus_expansion.py`: the identities at two points; the coefficients of `W_1` for `p = 2, …, 5` and those of
@@ -51,11 +67,7 @@ The first three are classical. No source was found for the fourth in this form; 
 
 ## Open
 
-* The asymptotic statement: for fixed `g > 1` the integral has the expansion given by the formal series as `N → ∞`.
-  Proved in Lean towards it (`Examples/OneLink/PlaquetteBounds.lean`): `0 < α_n ≤ 1` and `1 − n/x ≤ α_n` for `x > 0`
-  (`plaqAlpha_pos`, `plaqAlpha_le_one`, `le_plaqAlpha`). Plan for the rest, on paper only. Let `φ_n` be the formal series cut
-  at order `K`. It solves the recursion up to `O(h^{K+1})`, uniformly for `n/x ≤ 1−δ`, and `φ_0 = 1`. The error `e_n = α_n − φ_n`
-  satisfies `e_{n+1} + e_{n−1} = c_n e_n + O(h^{K+1})`, `c_n = 2ξ(1+α_nφ_n)/((1−α_n²)(1−φ_n²))`. By the lower bound
-  `c_n ≥ 2 + ε` for small `h`. So `|e_n| ≤ C h^{K+1} + 2 q^{M−n}`, `q < 1`, `M` the integer part of `(1−δ)x`. At `n = N` with
-  `1/g < 1−δ` the second term is exponentially small.
+* Eqs. (3.47) and (3.57) for the integral. They would follow from the expansion of `α_N` once the loop equations for
+  `⟨Tr U³⟩` and `⟨Tr U Tr U²⟩_c` are derived in Lean.
+* Uniformity as `g → 1`, explicit constants, the expansion of `log D_N`, and the exponentially small corrections.
 * The corresponding forms for `W_k`, `k ≥ 4`, which the source mentions without writing them.
