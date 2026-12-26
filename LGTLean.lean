@@ -37,6 +37,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
@@ -1369,6 +1370,7 @@ import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
 import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircleHeatKernel
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
@@ -1648,6 +1650,9 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PhaseInfraredBound
+import LGTLean.Net.PhaseReflection
+import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
@@ -1862,6 +1867,7 @@ import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
