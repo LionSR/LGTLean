@@ -30,8 +30,9 @@ starts at one scale (`LGT.Z2.hasSmallOscillation`).
 
 **Limits.** `h₀` depends on `κ`, `β` and `J`; no value is given, and it may tend to zero as `κ`
 tends to `l |β|` or `J` to zero. Nothing is said about `|h| > h₀`, about `κ ≥ l |β|` for this
-Hamiltonian, or about `J = 0`. For `h ≠ 0` the theorem is about the levels and the gap only: nothing
-is said about the matrix elements of local operators between the four states. That topological order
+Hamiltonian, or about `J = 0`. The theorem is about the levels and the gap; the matrix elements of
+local operators between the four states are in `LGT.Z2.exists_stableLocalOrder`
+(`LGTLean/Examples/Z2Square/StableLocalOrder.lean`). That topological order
 holds only for `κ < l |β|` is a statement on the gauge theory, `J = h = 0` with the Gauss law.
 The group is `ℤ₂` and the lattice a square lattice with periodic boundary conditions.
 -/

@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.PlaquettePairsSU2
+import LGTLean.Models.YangMills.PlaquetteSquareSU2
 import LGTLean.Models.YangMills.WaveConjugation
 
 /-!
@@ -203,6 +204,37 @@ private theorem hopping_le (hc : 0 < c) (hc3 : 4 * c = 3) (hL : 5 ≤ L)
     (Real.exp_pos _).le)
 
 open Classical in
+/-- **The second order of the energy of one plaquette**: `7 b_p² / (15 a) - Σ_r b_r² / (21 a)`,
+`b_r = 2 Re β_r`, where `r` ranges over the plaquettes `r ≠ p` with a link in common with `p`. -/
+def glueballSecondOrder {L D : ℕ} [NeZero L] (β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ) (a : ℝ)
+    (p : PlaquetteIndex L D) : ℝ :=
+  7 / (15 * a) * (2 * (β p.2).re) ^ 2 - ∑ r : PlaquetteIndex L D, if r ≠ p ∧
+    ¬Disjoint (hypercubicSquares L D p).2.links (hypercubicSquares L D r).2.links
+      then (2 * (β r.2).re) ^ 2 / (21 * a) else 0
+
+open Classical in
+/-- The value of the second order in the estimate of the diagonal of the hopping matrix. -/
+private theorem diagonal_second_le (hc : 0 < c) (hc3 : 4 * c = 3) (hL : 5 ≤ L)
+    {β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ} {a K K' y E₀ : ℝ} (ha : 0 < a) (hK : K ≤ K')
+    (hy : 0 ≤ y) {t : Matrix (PlaquetteIndex L D × Unit) (PlaquetteIndex L D × Unit) ℂ}
+    (h : ∀ i j, ‖t i j - (if i = j then ((E₀ + 3 * a : ℝ) : ℂ) else 0) -
+      secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * c))
+        (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+          (fun _ ↦ o) (hb.loopOperator (orientedSteps i.1 false) (ketL2 fun _ ↦ o))
+          (hb.loopOperator (orientedSteps j.1 false) (ketL2 fun _ ↦ o))‖ ≤ K * y *
+            Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4)))
+    (p : PlaquetteIndex L D) :
+    ‖t (p, ()) (p, ()) - ((E₀ + 3 * a + glueballSecondOrder β a p : ℝ) : ℂ)‖ ≤ K' * y := by
+  have h1 := hb.secondForm_self_two hT hc (by omega) (fun p ↦ β p.2) p ha
+  rw [IsLinkBasis.squareState] at h1
+  have h2 := h (p, ()) (p, ())
+  dsimp only at h2
+  rw [ite_eq_left rfl, hc3, mul_comm a 3, h1, SimpleGraph.dist_self, Nat.cast_zero, zero_div,
+    neg_zero, Real.exp_zero, mul_one] at h2
+  refine (le_of_eq (congrArg norm ?_)).trans (h2.trans (mul_le_mul_of_nonneg_right hK hy))
+  rw [glueballSecondOrder, Complex.ofReal_add, sub_sub]
+
+open Classical in
 /-- **The band of one glueball of `SU(2)`** on the torus of period `L`, for the Hamiltonian
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` with couplings that depend on the directions of a
 plaquette only: the ground state `Ψ_0` and the states `Ψ_1, …, Ψ_m` of one glueball with their
@@ -252,6 +284,9 @@ structure IsLinkBasis.IsGlueballBand (β : {μν : Fin D × Fin D // μν.1 < μ
   shift_matrix : ∀ v p q, t (plaquetteShift v p) (plaquetteShift v q) = t p q
   /-- The diagonal of `t` is `E_0 + 3 a` up to the first order. -/
   diagonal : ∀ p, ‖t p p - ((E 0 + 3 * a : ℝ) : ℂ)‖ ≤ K * θ
+  /-- **The diagonal of `t` up to the third order.** -/
+  diagonal_second : ∀ p, ‖t p p - ((E 0 + 3 * a + glueballSecondOrder β a p : ℝ) : ℂ)‖ ≤
+    K * (θ ^ 3 / a ^ 2)
   /-- **The hopping**: between different plaquettes `t` is `-(2 Re β_p) (2 Re β_q) / (21 a)` if they
   have a common link and zero otherwise, up to the third order. -/
   hopping : ∀ p q, p ≠ q → ‖t p q - (if Disjoint (hypercubicSquares L D p).2.links
@@ -317,6 +352,13 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   have h15' := hopping_le (β := β) (a := a) (K := K) (K' := 3 * K) (y := θ ^ 3 / a ^ 2) (t := t)
     (e := ((E 0 + 4 * a * fundamentalCasimir (Fin 2) : ℝ) : ℂ)) hb hT hgapT.pos hc3' hL ha
     (by linarith) (by positivity) (fun i j ↦ by convert h16 i j)
+  have h15'' := diagonal_second_le (β := β) (a := a) (K := K) (K' := 3 * K) (y := θ ^ 3 / a ^ 2)
+    (t := t) (E₀ := E 0) hb hT hgapT.pos hc3' hL ha (by linarith) (by positivity)
+    (fun i j ↦ by
+      have h17 := h16 i j
+      rw [show E 0 + 4 * a * fundamentalCasimir (Fin 2) = E 0 + 3 * a by
+        rw [mul_right_comm, hc3']] at h17
+      convert h17)
   have hpr' := projections_unit (K := K) (K' := 3 * K) (x := θ / a) (θ := θ)
     (ρ := fun p q : PlaquetteIndex L D ↦ ((hypercubicNeighbours L D).dist p.1 q.1 : ℝ))
     hc3' (by linarith) (by positivity) hθ.le (reindex_unit h6 h7 h8 h9).2.1 h7 hpr
@@ -341,6 +383,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
       diagonal := fun p ↦ diagonal_le hc3' hK hθ (by rw [SimpleGraph.dist_self, Nat.cast_zero])
         ((congrArg (fun z ↦ ‖t (p, ()) (p, ()) - z‖) (ite_eq_left rfl).symm).trans_le
           (h10 (p, ()) (p, ())))
+      diagonal_second := h15''
       hopping := h15'
       projections := hpr' }
 

@@ -250,6 +250,7 @@ the following property. Let `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and 
   is holomorphic for `|Im k_1| + |Im k_2| < 1 / 16`, real for real `k`, and has the periods `2 π`.
 * `|F(k) - 3 a| ≤ K' θ ≤ a min (1, g / 4)`, and with `h = (2 Re β)² / (21 a)`,
   `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³ / a²) (2 - cos k_1 - cos k_2)` for real `k`.
+* **The mass**: `|F(0) - (3 a + (3 / 35) (2 Re β)² / a)| ≤ K' θ³ / a²`.
 * If `21 K' θ³ < 8 a (Re β)²`, then the minimum of `F` over the real momenta lies at `k = 0`, and
   nowhere else modulo `2 π`.
 * **For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian of the infinite

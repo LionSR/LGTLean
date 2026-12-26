@@ -110,9 +110,29 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 6. *The minimum* (`LGT.abs_blochMatrix_sub_zero_le`). For a real matrix `ε(k) - ε(0) = - Σ_z t_{(z),(0)} (1 - cos(k·z))` at a real momentum, with the average over the two representatives of a component `L/2`. Since `1 - cos(k·z) ≤ 2 dist(z,0)² Σ_μ (1 - cos k_μ)`, the errors of the matrix elements add up to at most `K' (θ³/a²) Σ_μ (1 - cos k_μ)`.
 7. *All energies.* A state `Ψ_j` of the band is not orthogonal to all plane waves, so `E_j = ε(k)` for one of them. The momentum `k_1 = k_2 = 2π⌊L/2⌋/L`, where `cos ≤ 0` for `L ≥ 5`, has a larger energy than `k = 0`.
 
+8. *The diagonal and the mass* (`Models/YangMills/PlaquetteSquareSU2.lean`, `LGT.YangMills.IsLinkBasis.secondForm_self_two`; for all `D` and couplings that depend on the directions). In the formula of step 1 for `p = q` the states `W_r W_p 1` with different `r` are orthogonal. For `r = p` the state `W_p² 1` is the sum of `1` and of the state with spin `1` along `p`, which has the energy `8a`; both have the norm one, by the orthogonality of the characters (`LGT.YangMills.IsLinkBasis.norm_pairState_self`). This gives `b_p² (1/(3a) - 1/(5a))`. A plaquette `r` with a common link gives `- 8 b_r²/(21a)`, one without gives `- b_r²/(3a)`, and the energy of the ground state gives `+ b_r²/(3a)` for all `r`. So
+
+   `t_pp = E_0 + 3a + 7 b_p²/(15a) - Σ_r b_r²/(21a) + O(θ³/a²)`, the sum over the plaquettes `r ≠ p` with a link in common with `p`.
+
+   In `D = 2` there are four, so `m₀ = E_0 + 3a + (29/105) b²/a`, `b = 2 Re β`, and with the hopping the energy at rest is
+
+   `ε(0) = E_0 + 3a + (3/35) (2 Re β)²/a + O(θ³/a²)` (`LGT.YangMills.IsLinkBasis.IsGlueballBand.norm_mass_sub_le`).
+
+   So the magnetic energy raises the mass of the glueball in the second order, while the motion lowers it.
+
+**Theorem** (`LGT.YangMills.exists_glueball_rest_cubic`, `Examples/GlueballCubicLattice.lean`). Let in addition to the setting of this section `D = 3`, `b = 2 Re β`. Three orthonormal vectors `w_1, w_2, w_3` of the band are eigenvectors of `H`, the translations multiply them by the same phases as the ground state, and up to `K' θ³/a²`, uniformly in the volume, their energies are
+
+* `E_0 + 3a - (71/105) b²/a`, once;
+* `E_0 + 3a - (11/105) b²/a`, twice.
+
+*Proof.* A plaquette has a link in common with twelve others, four for each of the three pairs of directions (`Gauge/Lattices/HypercubicNeighbourCount.lean`, `LGT.card_common_link_three`). So the diagonal is `7/15 - 12/21 = -11/105` in units of `b²/a`, and `H` at the momentum zero is, up to the third order, the `3 × 3` matrix `E_0 + 3a - (11/105) b²/a - (4/21)(b²/a) J`, all elements of `J` equal to one, with the eigenvalues `3, 0, 0` of `J`. The eigenvalues of a Hermitian matrix close to this one are close to these, with the same multiplicities (`Net/NearlyRankOne.lean`, `LGT.exists_eigenvalues_near`).
+
+   The splitting is `(4/7) b²/a`. The state with the lower energy is in leading order the sum of the three directions, the other two transform as the two-dimensional representation of the cubic group. In contrast to `D = 2` the glueball at rest is lighter than `3a` in the second order.
+
 **Not shown.**
 
-* The second order of the diagonal of `t`, that is the mass, and the value of `K'`.
+* The value of `K'`.
+* In `D = 3`: that the two states with the higher energy have exactly the same energy, as the cubic symmetry suggests; the symmetry of the exact eigenvectors; the energies at other momenta, so also that the lowest energy of the band is at rest; the limit `L → ∞` of these energies.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
@@ -123,6 +143,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 * `|F(k) - 3a| ≤ K' θ ≤ a min(1, g/4)`, and with `h = (2 Re β)²/(21a)`
 
   `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³/a²) (2 - cos k_1 - cos k_2)` for real `k`.
+* `|F(0) - (3a + (3/35)(2 Re β)²/a)| ≤ K' θ³/a²`, the mass of the glueball to the second order.
 * If `21 K' θ³ < 8 a (Re β)²`, the minimum of `F` over the real momenta lies at `k = 0`, and nowhere else modulo `2π`.
 * For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian `H` of the infinite lattice in the gauge-invariant sector. `H` is the generator of the dynamics in the Hilbert space of the vacuum `Ω`, the closure of `O Ω ↦ [H, O] Ω` for local `O` (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`). The sector is the closed span of the vectors `X Ω` with gauge-invariant quasi-local `X`; there the vacuum has the energy zero, with a gap above it (`LGT.YangMills.IsLinkBasis.isGappedOperator_gaugeInvariantSector`).
 * Every other point of the spectrum of `H` in the gauge-invariant sector is `0` or at least `a (3 + g/2)`. So the lowest excitations of the infinite system are one isolated band, the range of `F`.

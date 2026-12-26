@@ -29,19 +29,20 @@ reading:
 tasks:
   # Open formalization targets building on what the library already has.
   - id: lgt-z2-second-field
-    title: Local indistinguishability of the four states of the toric code in two fields
+    title: Local indistinguishability of the states of the toric code in two fields on regions that grow with the system
     kind: formal
-    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
+    url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_two_fields.md
     summary: >-
       The library proves that topological order of the 2D Z2 gauge theory holds if and only if a < l |beta|
       (LGT.Z2.exists_topologicalOrder_iff). For the toric code with a second field h on the space of all states it proves,
-      for 0 < a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
-      all |h| <= h_0 (LGT.Z2.exists_uniformTwoFieldOrder). For h = 0 the four states are locally indistinguishable
-      (LGT.Z2.exists_localIndistinguishability). For h != 0 this is open.
-      Done when: Lean proves that for every operator O on a fixed finite set of links the matrix of O between the four
-      states is a multiple of the identity up to C_O exp(-c L), for all |h| <= h_0.
-    why: Four close levels and a gap alone do not distinguish topological order from a broken symmetry.
-    adds: Local observables in the ground space when neither the Gauss law nor the 't Hooft loops are conserved.
+      for 0 < a < l |beta|, every J > 0 and all |h| <= h_0, four exponentially close levels, a uniform gap above them,
+      and that every operator O on a square of fixed side r is a multiple of the identity between the four states up to
+      ||O|| C_r exp(-c_r L) (LGT.Z2.exists_uniformTwoFieldOrder, LGT.Z2.exists_stableLocalOrder). The constants depend
+      on r.
+      Done when: Lean proves the last statement for all squares of side r <= s L with a fixed s > 0, with an error
+      ||O|| C exp(-c L) whose constants do not depend on r.
+    why: This is the form of local topological order that theorems on stability against general perturbations use.
+    adds: Decoupling estimates for large boxes in the random-cluster representation of the toric code.
   - id: lgt-quark-crystal-wall
     title: Local structure of a wall between the two crystals of strong-coupling SU(N) quark matter
     kind: formal
@@ -87,7 +88,8 @@ tasks:
       to an analytic dispersion relation with its minimum at zero momentum
       and with values that are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
       (LGT.YangMills.exists_glueball_dispersion_infinite), leaving open that there is one state for each momentum
-      in infinite volume, and the limit and the dependence on the momentum for other N and dimensions.
+      in infinite volume. On the cubic lattice the energies of the three SU(2) states at zero momentum are known to second
+      order (LGT.YangMills.exists_glueball_rest_cubic). Also open are the limit and the dependence on the momentum for other N and dimensions.
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or that the Bloch matrix
       of the glueball converges for infinite volume for other N or dimensions.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).
