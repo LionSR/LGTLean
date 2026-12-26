@@ -14,8 +14,8 @@ several low states `Ψ_j` with energies in `[E₀, E₀ + δ]`, `δ < Δ`, and t
 that are orthogonal to all of them have an energy of at least `E₀ + Δ`
 (`LGT.FluxTail.IsGappedGroundSpaceOn`). **If the `Ψ_j` have different parities `s_j` of the number
 of the fermions, every normalized vector in their span satisfies the area law**, up to the factor
-`q` and the additional entropy `q log q`, with the number `q` of the low states. Since `s_j = ±1` there
-are at most two of them; they need not have the same energy.
+`q` and the additional entropy `q log q`, with the number `q` of the low states. Since `s_j = ±1`
+there are at most two of them; they need not have the same energy.
 
 * `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parities`: compact matrix groups, on a
   lattice that is placed in the plane;
