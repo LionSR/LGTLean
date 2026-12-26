@@ -2769,6 +2769,7 @@ import LGTLean.Reduction.StripHops
 import LGTLean.Reduction.StripPaths
 import LGTLean.Reduction.StripRepresentation
 import LGTLean.Reduction.StripString
+import LGTLean.Reduction.StripStringAmplitude
 import LGTLean.Reduction.StripStringBreaking
 import LGTLean.Reduction.StripStringOscillation
 import LGTLean.Reduction.StripTop
