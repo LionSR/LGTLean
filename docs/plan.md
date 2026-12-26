@@ -2553,6 +2553,14 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   part of the largest fragment decays with a smaller rate than the source claims is conditional on the
   limit of the windings of dimers on a torus (arXiv:1310.2603), a named hypothesis `WindingLimit`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] fragments of the tile chain of the six-vertex ladder, arXiv:2602.10205 (`Models/TileChain/`):
+  `2^ℓ` on the open chain and `2^ℓ + ℓ - 1` on the ring, where the source counts `∼ 1.62^ℓ` values of its
+  conserved quantities; the largest fragment; no ground state on the ring has a tile `T`. The step
+  from the six-vertex model to the tiles is not formalized. See `docs/conjectures/dynamics_candidates.md`
+- [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
+  the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
+  length `4n`, so that these labels do not determine the fragments. For simply connected regions this
+  is known from arXiv:1404.6509. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
