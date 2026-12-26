@@ -252,6 +252,7 @@ import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
