@@ -412,6 +412,7 @@ import LGTLean.Reduction.FluxTailDynamics
 import LGTLean.Reduction.FluxTailGauge
 import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
+import LGTLean.Reduction.GappedVacuum
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
