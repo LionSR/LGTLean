@@ -56,6 +56,30 @@ theorem encode_diag {d : (S → α) → ℝ} {d' : (S ⊕ F → α × Bool) → 
 variable {I Q N : Type*} {plaq : Q → Σ x : P, Γ.Path x x} {U : I → ConfigL2 S α →L[ℂ] ConfigL2 S α}
   {U' : I → ConfigL2 (S ⊕ F) (α × Bool) →L[ℂ] ConfigL2 (S ⊕ F) (α × Bool)}
 
+/-- **The encoded Gibbs state is a Gibbs state**, `u' + T'` with `T' W J = W J T`. -/
+theorem isThermalFamily_encode_family {u : (S → α) → ℝ}
+    {u' : (S ⊕ F → α × Bool) → ℝ} (hu : ∀ ε k, u' (addEdges o ε k) = u k)
+    {T : ConfigL2 S α →L[ℂ] ConfigL2 S α}
+    {T' : ConfigL2 (S ⊕ F) (α × Bool) →L[ℂ] ConfigL2 (S ⊕ F) (α × Bool)}
+    (hT : ∀ ψ, T' (encode Γ w o ψ) = encode Γ w o (T ψ)) {β z : ℝ} {ψ : N → ConfigL2 S α}
+    {lam p : N → ℝ} (h : IsThermalFamily u T β ψ lam p z) (hsec : ∀ k, ψ k ∈ sector Γ w) :
+    IsThermalFamily u' T' β (fun k ↦ encode Γ w o (ψ k)) lam p z := by
+  classical
+  refine { orthonormal := ?_, eigen := fun k K ↦ ?_, pos := h.pos, weight_eq := h.weight_eq,
+           hasSum := h.hasSum }
+  · rw [orthonormal_iff_ite]
+    intro i j
+    rw [inner_encode (hsec i)]
+    exact orthonormal_iff_ite.1 h.orthonormal i j
+  · have h1 := encode_diag (Γ := Γ) (w := w) hu (ψ := ψ k) (η := (lam k : ℂ) • ψ k - T (ψ k))
+      (fun j ↦ by
+        rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+        linear_combination -h.eigen k j) K
+    rw [map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul] at h1
+    rw [hT, ← h1]
+    ring
+
 /-- **The Gibbs state of the system with an auxiliary field.** Let `ψ_k` be an orthonormal basis of
 eigenvectors of `u + T` for the functions that the `U_i` fix, all in the sector, with the Gibbs
 weights. Then the `W J ψ_k` are such a basis for `u' + T'` and the states without strings, with the
@@ -75,20 +99,7 @@ theorem isThermalFamily_encode (hfill : IsFilledBy Γ plaq)
       ∀ x ∈ dressedSubspace Γ w o plaq U',
         HasSum (fun k ↦ ‖⟪encode Γ w o (ψ k), x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
   classical
-  refine ⟨{ orthonormal := ?_, eigen := fun k K ↦ ?_, pos := h.pos, weight_eq := h.weight_eq,
-            hasSum := h.hasSum }, fun k ↦ ?_, fun x hx ↦ ?_⟩
-  · rw [orthonormal_iff_ite]
-    intro i j
-    rw [inner_encode (hsec i)]
-    exact orthonormal_iff_ite.1 h.orthonormal i j
-  · have h1 := encode_diag (Γ := Γ) (w := w) hu (ψ := ψ k) (η := (lam k : ℂ) • ψ k - T (ψ k))
-      (fun j ↦ by
-        rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-        linear_combination -h.eigen k j) K
-    rw [map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
-      smul_eq_mul] at h1
-    rw [hT, ← h1]
-    ring
+  refine ⟨isThermalFamily_encode_family hu hT h hsec, fun k ↦ ?_, fun x hx ↦ ?_⟩
   · change dress Γ (dress Γ (lift Γ w o (ψ k))) ∈ liftedSubspace Γ w o plaq U'
     rw [dress_dress]
     exact lift_mem_liftedSubspace hU (hψ k)

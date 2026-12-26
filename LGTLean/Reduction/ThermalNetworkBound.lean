@@ -480,7 +480,7 @@ theorem exists_network_thermal_bound_of_loc (Δ q r a : ℕ) {J z₀ e₀ : ℝ}
       (∀ x, (∀ i, P i x = x) → HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
       ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
       ∃ (s : 𝔼 → Finset κ) (σ Q : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
-        (∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e) ∧ σ.PosSemidef ∧
+        (∀ e, ∀ x ∈ s e, ∀ y, u e y ≤ u e x → y ∈ s e) ∧ σ.PosSemidef ∧
         (Q * σ).trace = 1 ∧ Commute Q σ ∧
         IsFixedProjectionOf (fun i ↦ compressMatrix (boxConfig s) (P i)) Q ∧
         (∀ i ∈ loc, compressMatrix (boxConfig s) (P i) * σ = σ) ∧ HasOperatorNetwork inc d σ ∧
@@ -557,7 +557,8 @@ theorem exists_network_thermal_bound_of_loc (Δ q r a : ℕ) {J z₀ e₀ : ℝ}
     hRq hr hPP hPT hPu hβ h hPψ hcomp (s := s)
     hlevel hD1 hsD' ht0 ht1 htail (half_pos hε)
     (by linarith) hn heven hβn (le_trans (by gcongr) herr)
-  refine ⟨s, σ, Q, d, hlevel, hσ, hσ1, hQσ, hQ, hPσ, hnet,
+  refine ⟨s, σ, Q, d, fun e x hx y hxy ↦ (hs e y).2 (hxy.trans ((hs e x).1 hx)), hσ, hσ1, hQσ, hQ,
+    hPσ, hnet,
     fun b ↦ le_trans (by exact_mod_cast hd b) hbond,
     fun O x hx ↦ (hO O hx).trans ?_⟩
   have h1 : 2 * √(2 * t + β * ‖∑ k, T k‖ * √t) ≤ ε / 2 := le_trans (by gcongr) hcut
@@ -624,7 +625,8 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
   have h1 : Q * σ = σ := hQ.mul_of_forall fun i ↦ hPσ i (mem_univ i)
   rw [h1] at hσ1
   simp only [h1] at hO
-  exact ⟨s, σ, d, hlevel, hσ, hσ1, fun i ↦ hPσ i (mem_univ i), hnet, hd, hO⟩
+  exact ⟨s, σ, d, fun e x hx y hxy ↦ hlevel e x hx y hxy.ge, hσ, hσ1, fun i ↦ hPσ i (mem_univ i),
+    hnet, hd, hO⟩
 
 /-! ### Approximation by a network -/
 
