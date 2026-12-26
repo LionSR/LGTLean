@@ -163,6 +163,7 @@ import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.FreeVertexBounds
 import LGTLean.Examples.FreeVertexCoefficients
+import LGTLean.Examples.FreeVertexCrystal
 import LGTLean.Examples.FreeVertexDensity
 import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
@@ -178,6 +179,8 @@ import LGTLean.Examples.FreeVertexTranslation
 import LGTLean.Examples.FreeVertexTwoScales
 import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
+import LGTLean.Examples.FreeVertexWallSpace
+import LGTLean.Examples.FreeVertexWalls
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
 import LGTLean.Examples.FrozenMeson
