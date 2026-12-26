@@ -2915,12 +2915,13 @@ Stage 16, started:
 - [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
   of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
   `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`)
-- [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
-  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
-- [x] the same on every connected lattice with two colours (`LGT.YangMills.exists_hasTwoVacua_specialUnitary`), and
+- [x] a vacuum and a false vacuum with a small mass: the general theorem (`Reduction/VacuumPairStates.lean`,
+  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`) and its hypotheses for quarks (`Examples/MassiveVacuumTorus.lean`)
+- [x] the same on every connected lattice with two colours
+  (`LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_specialUnitary`), and
   **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
   vacua and all their superpositions, with a constant that does not depend on `L`
-  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
+  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_massless_squareTorus`)
 - [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
   `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
   `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
@@ -4027,8 +4028,14 @@ that does not close with the mass, or a vacuum and a false vacuum in a small vol
 in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
 `Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). The area
 law holds on the square torus with constants independent of the mass and the volume
-(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
-with the theorems for larger masses, which use holes at the vertices with a negative mass.
+(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`,
+`LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_mass_squareTorus`). The theorems for larger masses label the vertices with a
+negative mass by holes; the unitary operator between the two forms is a permutation of the configurations
+(`Net/StateRelabelling.lean`, `Models/YangMills/VertexRelabelling.lean`, `Examples/StaggeredHoles.lean`). So there is one
+theorem on the gap and the area law on the square torus for all masses `0 ≤ m ≤ m₁` at strong coupling, for couplings with an
+even period (`Examples/StaggeredAreaLaw.lean`, `LGT.YangMills.exists_areaLaw_staggered_squareTorus`). Left: the area law
+without the periodicity for masses that are not small, and constants that are uniform for `m₁ → ∞`.
+`Net/StateRelabelling.lean` is to be moved to QICLean.
 
 The lifetime of the false vacuum (`Reduction/{NormLocal,FalseVacuumTerms,MetastableDynamics}.lean`), general theorems without
 a gauge theory: a state near the false vacuum is an exact eigenvector up to local terms that are exponentially small in the

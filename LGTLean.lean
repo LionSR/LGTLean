@@ -386,9 +386,11 @@ import LGTLean.Examples.SpinGaugeStrongCoupling
 import LGTLean.Examples.SquareFermionNetwork
 import LGTLean.Examples.SquareFilled
 import LGTLean.Examples.SquareLinkNeighbours
+import LGTLean.Examples.StaggeredAreaLaw
 import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredFermionPEPS
 import LGTLean.Examples.StaggeredFlavours
+import LGTLean.Examples.StaggeredHoles
 import LGTLean.Examples.StaggeredOnsager.Charges
 import LGTLean.Examples.StaggeredOnsager.Clifford
 import LGTLean.Examples.StaggeredOnsager.Dimensions
@@ -1131,6 +1133,7 @@ import LGTLean.Models.YangMills.VacuumLink
 import LGTLean.Models.YangMills.VacuumState
 import LGTLean.Models.YangMills.VertexGauge
 import LGTLean.Models.YangMills.VertexGaugeProducts
+import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
@@ -1621,6 +1624,7 @@ import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.State
+import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.SubspaceEnergy

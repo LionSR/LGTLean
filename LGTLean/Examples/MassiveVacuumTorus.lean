@@ -551,7 +551,8 @@ theorem IsLinkBasis.exists_lowStates_mass {G : Type*} [Group G] {n : Type*} [Fin
 
 /-- **The low states of `SU(N)` with quarks of a small mass on every large lattice with two
 colours.** The conditions on the lattice are those of
-`LGT.YangMills.exists_hasTwoVacua_specialUnitary`: it is connected, with a two-colouring `s`, at
+`LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_specialUnitary`: it is connected, with a
+two-colouring `s`, at
 least `n₀` vertices and `q` links and vertices for each vertex; the supports of the terms have at
 most `k` sites and a site is in at most `d` of them; and at least `w` links have equal ends for all
 fillings other than the two patterns. Let `0 < θ ≤ x₀ a`, `0 < m ≤ x₀ θ`, `|t_e| = θ`,
@@ -568,61 +569,59 @@ real coefficients, and `j = θ²/(a C_F)`. Then
   differs from that of this filling by at most `ε N` at every vertex;
 * in the first case for the ground state, and in the second one for all normalized states of the
   span, the mean of the Casimir operator `E_e²` is at most `ε` on every link. -/
-theorem exists_lowStates_specialUnitary_mass {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_lowStates_specialUnitary_mass {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
-      ∀ (k d q : ℕ) {w K ε : ℝ}, 1 ≤ w → 1 ≤ K → 0 < ε → ε < 1 →
-      ∃ (x₀ : ℝ) (n₀ : ℕ), 0 < x₀ ∧ ∀ {V E P : Type} [DecidableEq V] [DecidableEq E]
-        [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
-        {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool} {a θ m j : ℝ}
-        (r : V ↪ ℕ), n₀ ≤ Fintype.card V → Fintype.card (E ⊕ V) = q * Fintype.card V →
-        (∀ e, s (Λ.dst e) = !s (Λ.src e)) →
-        (∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A) →
-        (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, (plaq p).2.steps.length = 4) →
-        (∀ p, 2 ≤ (plaq p).2.links.card) →
-        (∀ p p', (plaq p).2.links = (plaq p').2.links → p = p') →
-        (∀ i, (quarkSites Λ plaq i).card ≤ k) →
-        (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
-        (∀ m : V → ℕ, (∀ v, m v = 0 ∨ m v = N) → (∃ v, m v ≠ if s v then N else 0) →
-          (∃ v, m v ≠ if s v then 0 else N) →
-            w ≤ ∑ e, wallEnergy N (m (Λ.src e)) (m (Λ.dst e))) →
-        0 < a → 0 < θ → θ ≤ x₀ * a → 0 < m → m ≤ x₀ * θ → (∀ e, star (t e) = t e) →
-        (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
-        j = θ ^ 2 / (a * fundamentalCasimir (Fin N)) →
-        (12 * q * Real.exp (-(Fintype.card V / 2)) * j ≤ ε * (m * N) →
-          ∃ (Ψ : ConfigL2 (E ⊕ V) (κ × Finset (Fin N))) (E₀ : ℝ),
-            IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis (Fin N)) Λ
-              (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
-              (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
-              (∑ i, quarkTerm b Λ plaq β t r i) Ψ E₀
-              ((1 - ε) * min (w * N * j) (m * N * Fintype.card V)) ∧
-            (∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε * N) ∧
-            ∀ e, Summable (fun x : E ⊕ V → κ × Finset (Fin N) ↦ ev (x (.inl e)).1 * ‖Ψ x‖ ^ 2) ∧
-              ∑' x : E ⊕ V → κ × Finset (Fin N), ev (x (.inl e)).1 * ‖Ψ x‖ ^ 2 ≤ ε) ∧
-        (m * N * Fintype.card V ≤ (1 - ε) * (w * N * j) →
-          ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset (Fin N))) (En : Bool → ℝ) (E₀ : ℝ),
-            IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) Λ
-              (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
-              (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
-              (∑ i, quarkTerm b Λ plaq β t r i) Ψ En E₀
-              ((1 + ε) * (m * N * Fintype.card V) +
-                6 * (q * Fintype.card V) * Real.exp (-(Fintype.card V / 2)) * j)
-              ((1 - ε) * (w * N * j)) ∧
-            (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 → ∀ e,
-              Summable (fun x : E ⊕ V → κ × Finset (Fin N) ↦ ev (x (.inl e)).1 * ‖w x‖ ^ 2) ∧
-              ∑' x : E ⊕ V → κ × Finset (Fin N), ev (x (.inl e)).1 * ‖w x‖ ^ 2 ≤ ε) ∧
-            (m * N * Fintype.card V ≤ ε / 8 * (w * N * j) →
-              ∀ f, ∃ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 ∧
-                ∀ v, ∑' x, defect (fun v ↦ s v ^^ f) v x * ‖w x‖ ^ 2 ≤ ε * N)) := by
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
+    ∀ (k d q : ℕ) {w K ε : ℝ}, 1 ≤ w → 1 ≤ K → 0 < ε → ε < 1 →
+    ∃ (x₀ : ℝ) (n₀ : ℕ), 0 < x₀ ∧ ∀ {V E P : Type} [DecidableEq V] [DecidableEq E]
+      [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
+      {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool} {a θ m j : ℝ}
+      (r : V ↪ ℕ), n₀ ≤ Fintype.card V → Fintype.card (E ⊕ V) = q * Fintype.card V →
+      (∀ e, s (Λ.dst e) = !s (Λ.src e)) →
+      (∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A) →
+      (∀ p, (plaq p).2.linkList.Nodup) → (∀ p, (plaq p).2.steps.length = 4) →
+      (∀ p, 2 ≤ (plaq p).2.links.card) →
+      (∀ p p', (plaq p).2.links = (plaq p').2.links → p = p') →
+      (∀ i, (quarkSites Λ plaq i).card ≤ k) →
+      (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
+      (∀ m : V → ℕ, (∀ v, m v = 0 ∨ m v = N) → (∃ v, m v ≠ if s v then N else 0) →
+        (∃ v, m v ≠ if s v then 0 else N) →
+          w ≤ ∑ e, wallEnergy N (m (Λ.src e)) (m (Λ.dst e))) →
+      0 < a → 0 < θ → θ ≤ x₀ * a → 0 < m → m ≤ x₀ * θ → (∀ e, star (t e) = t e) →
+      (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
+      j = θ ^ 2 / (a * fundamentalCasimir (Fin N)) →
+      (12 * q * Real.exp (-(Fintype.card V / 2)) * j ≤ ε * (m * N) →
+        ∃ (Ψ : ConfigL2 (E ⊕ V) (κ × Finset (Fin N))) (E₀ : ℝ),
+          IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis (Fin N)) Λ
+            (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
+            (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
+            (∑ i, quarkTerm b Λ plaq β t r i) Ψ E₀
+            ((1 - ε) * min (w * N * j) (m * N * Fintype.card V)) ∧
+          (∀ v, ∑' x, defect s v x * ‖Ψ x‖ ^ 2 ≤ ε * N) ∧
+          ∀ e, Summable (fun x : E ⊕ V → κ × Finset (Fin N) ↦ ev (x (.inl e)).1 * ‖Ψ x‖ ^ 2) ∧
+            ∑' x : E ⊕ V → κ × Finset (Fin N), ev (x (.inl e)).1 * ‖Ψ x‖ ^ 2 ≤ ε) ∧
+      (m * N * Fintype.card V ≤ (1 - ε) * (w * N * j) →
+        ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset (Fin N))) (En : Bool → ℝ) (E₀ : ℝ),
+          IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) Λ
+            (fun _ : V ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
+            (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s))
+            (∑ i, quarkTerm b Λ plaq β t r i) Ψ En E₀
+            ((1 + ε) * (m * N * Fintype.card V) +
+              6 * (q * Fintype.card V) * Real.exp (-(Fintype.card V / 2)) * j)
+            ((1 - ε) * (w * N * j)) ∧
+          (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 → ∀ e,
+            Summable (fun x : E ⊕ V → κ × Finset (Fin N) ↦ ev (x (.inl e)).1 * ‖w x‖ ^ 2) ∧
+            ∑' x : E ⊕ V → κ × Finset (Fin N), ev (x (.inl e)).1 * ‖w x‖ ^ 2 ≤ ε) ∧
+          (m * N * Fintype.card V ≤ ε / 8 * (w * N * j) →
+            ∀ f, ∃ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 ∧
+              ∀ v, ∑' x, defect (fun v ↦ s v ^^ f) v x * ‖w x‖ ^ 2 ≤ ε * N)) := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
-  refine ⟨κ, b, ev, o, hb, ?_⟩
+  obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
   intro k d q w K ε hw hK hε hε1
   set C := fundamentalCasimir (Fin N) with hCdef
   have hC : 0 < C := fundamentalCasimir_pos
@@ -632,31 +631,7 @@ theorem exists_lowStates_specialUnitary_mass {N : ℕ} (hN : 3 ≤ N)
   refine ⟨x₀, n₀, hx₀, ?_⟩
   intro V E P _ _ _ _ _ _ Λ plaq β t s a θ m j r hn hcard hs hconn hnd hp h2 hinj hk hd hwall ha hθ
     hθa hm0 hmθ ht hteq hβ hβle hj
-  have hm := isQuarkModel_splitEnergy (Λ := Λ) (plaq := plaq) hb hC hu
-    hT.sum_mul_self_eq_fundamentalCasimir hC ha hnd h2 hinj
-  have htr : ∀ f (e : E) g,
-      Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
-      (leftHom (specialUnitaryHom (Fin N)) g) ∧
-        Commute (diagonalEnd b fun k ↦ (splitEnergy (fun _ ↦ a) ev u₀ f e k : ℂ))
-          (rightHom (specialUnitaryHom (Fin N)) g) := fun f _ g ↦
-    have : Fact (1 < 2) := ⟨one_lt_two⟩
-    (hmodel 2 1 a ha).2 f (0, 0) g
-  have hne : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by
-    have h1 := hs e
-    rw [← h] at h1
-    cases h2 : s (Λ.src e) <;> simp [h2] at h1
-  -- the charge conjugation
-  obtain ⟨Cj, hCj, -, hCp, hCe⟩ := hb.exists_isConjugationOp hT hUl (fun g ↦ g.2.2) Λ r plaq
-    hβ ht isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
-    (η := fun v ↦ if s v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
-    (u := splitEnergy (fun _ ↦ a) ev u₀) fun f e ↦
-      commute_splitEnergy_of_commute hb.casimir_eq (commute_dualLink_casimir _ hT) hdual _ f e
-  have hCt : ∀ i, Commute Cj (quarkTerm b Λ plaq β t r i) := by
-    rintro (p | e)
-    · exact hCp p
-    · refine hCe e (hne e) ?_
-      rw [hs]
-      cases s (Λ.src e) <;> simp
+  obtain ⟨hm, htr, Cj, hCj, -, hCt⟩ := hmodel (β := β) (t := t) r hs hnd h2 hinj ha ht hβ
   -- the energy above the patterns
   have hNF : (0 : ℝ) < Fintype.card (Fin N) := by exact_mod_cast Fintype.card_pos
   have hj0 : 0 < θ ^ 2 / (a * C) := by positivity
@@ -742,7 +717,9 @@ theorem exists_lowStates_torus_mass {N : ℕ} (hN : 3 ≤ N)
               ((1 - ε) * (2 * D * N * j))) ∧
         (12 * (D + 1) * Real.exp (-(L ^ D / 2)) * j ≤ ε * (m * N) ∨
           m * N * L ^ D ≤ (1 - ε) * (2 * D * N * j)) := by
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_lowStates_specialUnitary_mass hN μ hT
+  obtain ⟨κ, b, ev, o, hq⟩ := exists_quarkModel_specialUnitary hN μ hT
+  have hb := hq.isLinkBasis
+  have H := hq.exists_lowStates_specialUnitary_mass hN hT
   refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε hε1 ↦ ?_⟩
   have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
   have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
