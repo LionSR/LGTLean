@@ -1030,6 +1030,7 @@ import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.Models.Schwinger.HeightExchange
 import LGTLean.Models.Schwinger.HeightOrdering
 import LGTLean.Models.Schwinger.HeightSystem
+import LGTLean.Models.Schwinger.HeightWindows
 import LGTLean.Models.Schwinger.LinearPotential
 import LGTLean.Models.Schwinger.LinkNoise
 import LGTLean.Models.Schwinger.Source

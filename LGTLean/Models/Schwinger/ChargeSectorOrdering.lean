@@ -87,7 +87,7 @@ theorem heights_mem (s : Fin (2 * k + 1 + 1) → Bool) :
     simp only [endValue]
     split_ifs with h
     · exact heights_zero s h
-    · exact heights_last s (by simp only [ends] at hj; omega)
+    · exact heights_last s (by simp only [ends, window] at hj; omega)
 
 /-- The spins of a height configuration. -/
 def spins (L : Fin (2 * k + 3 + 1) → ℤ) (v : Fin (2 * k + 1 + 1)) : Bool :=
@@ -146,13 +146,13 @@ theorem potential_heights (J m : ℝ) (s : Fin (2 * k + 1 + 1) → Bool) :
   have h1 : ∑ j, weight k j * heights s j ^ 2 = ∑ e, flux (bccjBackground 0) s e ^ 2 := by
     rw [Fin.sum_univ_succ (n := 2 * k + 3), Fin.sum_univ_castSucc (n := 2 * k + 2),
       Fin.sum_univ_castSucc (n := 2 * k + 1)]
-    have e1 : weight k 0 = 0 := by simp [weight]
-    have e2 : weight k (Fin.last (2 * k + 2)).succ = 0 := by simp [weight]
-    have e3 : weight k (Fin.last (2 * k + 1)).castSucc.succ = 0 := by simp [weight]
+    have e1 : weight k 0 = 0 := by simp [weight, windowWeight]
+    have e2 : weight k (Fin.last (2 * k + 2)).succ = 0 := by simp [weight, windowWeight]
+    have e3 : weight k (Fin.last (2 * k + 1)).castSucc.succ = 0 := by simp [weight, windowWeight]
     rw [e1, e2, e3, zero_mul, zero_mul, zero_mul, add_zero, add_zero, zero_add]
     refine sum_congr rfl fun e _ ↦ ?_
     have e4 : weight k e.castSucc.castSucc.succ = 1 := by
-      simp only [weight, Fin.val_succ, Fin.val_castSucc]
+      simp only [weight, windowWeight, Fin.val_succ, Fin.val_castSucc]
       rw [ite_eq_left (by omega)]
     have e5 : heights s e.castSucc.castSucc.succ = flux (bccjBackground 0) s e := by
       rw [heights, flux, ← sum_filter]

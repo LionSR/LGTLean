@@ -91,13 +91,14 @@ def system (J m : ℝ) (F : Fin (M + 1) → Prop) (f u : Fin (M + 1) → ℤ) :
   V a := potential J m u a.1
 
 /-- A pair `(P', Q')` obtained from `(P, Q)` by the exchange with shift `s` on the columns
-`c`. The columns in `b` belong to `c`, and `c` contains the neighbours of its members at which
+`c`. The columns in `b` with `P - Q - s > 0` belong to `c`, and `c` contains the neighbours of its
+members at which
 `P - Q - s > 0`. -/
 structure Slice (b : Fin (M + 1) → Prop) (s : ℤ) (P Q P' Q' : Fin (M + 1) → ℤ)
     (c : Fin (M + 1) → Prop) : Prop where
   steps₁ : Steps P
   steps₂ : Steps Q
-  mem : ∀ j, b j → c j
+  mem : ∀ j, b j → 0 < P j - Q j - s → c j
   pos : ∀ j, c j → 0 < P j - Q j - s
   near : ∀ i j, c i → Near i j → 0 < P j - Q j - s → c j
   on : ∀ j, c j → P' j = P j - s ∧ Q' j = Q j + s
@@ -127,8 +128,9 @@ theorem energy_add_le {J m w : ℝ} (hJ : 0 ≤ J) (hw : 0 ≤ w)
     [Fintype (Conf F₁ f₁)] [Fintype (Conf F₂ f₂)] [Fintype (Conf F₃ f₃)] [Fintype (Conf F₄ f₄)]
     [Nonempty (Conf F₁ f₁)] [Nonempty (Conf F₂ f₂)] [Nonempty (Conf F₃ f₃)]
     [Nonempty (Conf F₄ f₄)] (b : Fin (M + 1) → Prop) (s g : ℤ)
-    (hb : ∀ P Q : Fin (M + 1) → ℤ, (∀ j, F₁ j → P j = f₁ j) → (∀ j, F₂ j → Q j = f₂ j) →
-      ∀ j, b j → 0 < P j - Q j - s)
+    (hb : ∀ P Q : Fin (M + 1) → ℤ, Steps P → Steps Q → (∀ j, F₁ j → P j = f₁ j) →
+      (∀ j, F₂ j → Q j = f₂ j) →
+      ∀ j, b j → 0 ≤ P j - Q j - s)
     (hout : ∀ P Q P' Q' c, (∀ j, F₁ j → P j = f₁ j) → (∀ j, F₂ j → Q j = f₂ j) →
       Slice b s P Q P' Q' c →
       (∀ j, F₃ j → P' j = f₃ j) ∧ (∀ j, F₄ j → Q' j = f₄ j) ∧
@@ -167,13 +169,13 @@ theorem energy_add_le {J m w : ℝ} (hJ : 0 ≤ J) (hw : 0 ≤ w)
     · left
       simp only [Z, h1]
     · exact .inr (hhop _ _ h1)
-  have hB : ∀ z, ∀ x ∈ B, 0 < excess s (Z z) x := fun z x hx ↦
-    hb _ _ (z x.1).1.2.2 (z x.1).2.2.2 x.2 hx
+  have hB : ∀ z, ∀ x ∈ B, 0 ≤ excess s (Z z) x := fun z x hx ↦
+    hb _ _ (z x.1).1.2.1 (z x.1).2.2.1 (z x.1).1.2.2 (z x.1).2.2.2 x.2 hx
   -- the slices of the exchange
   have hslice : ∀ z ∈ W, ∀ t, Slice b s (z t).1.1 (z t).2.1 (fun j ↦ (E z (t, j)).1)
       (fun j ↦ (E z (t, j)).2) fun j ↦ (t, j) ∈ cluster Edge B (excess s (Z z)) := by
     intro z hz t
-    refine ⟨(z t).1.2.1, (z t).2.2.1, fun j hj ↦ mem_cluster_of_mem hj (hB z (t, j) hj),
+    refine ⟨(z t).1.2.1, (z t).2.2.1, fun j hj hj' ↦ mem_cluster_of_mem hj hj',
       fun j hj ↦ (pos_of_mem_cluster hj : 0 < excess s (Z z) (t, j)), fun i j hi hij hj ↦
         mem_cluster_of_step hi (.inl ⟨rfl, hij⟩) hj, fun j hj ↦ ?_, fun j hj ↦ ?_⟩
     · exact ⟨congrArg Prod.fst (exchange_of_mem hj), congrArg Prod.snd (exchange_of_mem hj)⟩
