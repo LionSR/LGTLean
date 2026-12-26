@@ -3067,7 +3067,12 @@ Stage 16, started:
   (`Examples/IsingGauge.lean`, `Examples/IsingSharpness.lean`; the Ising model without gauge theory in
   `Net/IsingCorrelations.lean`, `Net/IsingSimonLieb.lean`, `Net/RandomCluster.lean`, `Net/IsingRandomCluster.lean`,
   `Net/IsingWiredFree.lean`, which belong in QICLean)
-- [ ] the bound above `T_c` uniform in the distance up to the order of `L`; `ℤ₂` with the magnetic term; other groups
+- [x] `ℤ₂` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical coupling
+  `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
+  (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
+  `Net/IsingCorrelations.lean`)
+- [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
+  for `ℤ₂` with `β ≠ 0`; the monotonicity for `U(1)` by Ginibre's inequality; other groups
 - [ ] confinement at low temperature for larger `|β|/a`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature

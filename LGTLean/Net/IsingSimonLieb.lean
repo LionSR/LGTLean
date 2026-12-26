@@ -122,7 +122,7 @@ theorem bdry_symmDiff (F F' : Finset E) :
 
 omit [Fintype E] [DecidableEq E] in
 theorem chi_ends (e : E) (σ : V → ℤˣ) : chi (ends src dst e) σ = bond src dst e σ := by
-  rw [ends, chi_add, chi_single, chi_single, bond]
+  rw [ends, chi_add, chi_single, chi_single, bond_apply]
 
 omit [Fintype E] in
 theorem chi_bdry (F : Finset E) (σ : V → ℤˣ) :
@@ -142,7 +142,7 @@ theorem sum_chi_mul_weight (t : E → ℝ) (α : V → ZMod 2) :
       Fintype.card (V → ℤˣ) * loopSum src dst t α := by
   have h1 : ∀ σ, chi α σ * weight src dst t σ =
       ∑ F : Finset E, (∏ e ∈ F, t e) * chi (α + bdry src dst F) σ := fun σ ↦ by
-    rw [weight, prod_one_add, mul_sum, powerset_univ]
+    rw [weight_apply, prod_one_add, mul_sum, powerset_univ]
     refine sum_congr rfl fun F _ ↦ ?_
     rw [prod_mul_distrib, chi_add, chi_bdry]
     ring
@@ -173,7 +173,7 @@ theorem mean_pair (x y : V) : mean src dst t (fun σ ↦ spin {x} σ * spin {y} 
   have h3 : ∀ σ : V → ℤˣ, chi (Pi.single x 1 + Pi.single y 1) σ = spin {x} σ * spin {y} σ :=
     fun σ ↦ by rw [chi_add, chi_single, chi_single, spin, spin, prod_singleton, prod_singleton]
   simp only [h3] at h1
-  rw [mean, h1, h2, mul_div_mul_left _ _ hc]
+  rw [mean_eq, h1, h2, mul_div_mul_left _ _ hc]
 
 theorem loopSum_nonneg (ht : ∀ e, 0 ≤ t e) (α : V → ZMod 2) : 0 ≤ loopSum src dst t α :=
   sum_nonneg fun _ _ ↦ prod_nonneg fun e _ ↦ ht e

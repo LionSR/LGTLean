@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.FiniteGroupInstances
+import LGTLean.Examples.FiniteGroupMagneticTransition
 import LGTLean.Net.IsingCorrelations
 
 /-!
@@ -161,12 +161,15 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {
   {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index Unit → ℂ)) ⊗[ℂ]
     (⨂[ℂ] _ : E, (Multiplicative (ZMod 2) →₀ ℂ))} {ω₀ : J₀ → ℝ} {ω : J → ℝ}
 
-omit [Fintype V] [DecidableEq V] [DecidableEq E] in
+omit [Fintype V] [DecidableEq E] in
 /-- The weight of the Polyakov loops is that of the Ising model with `tanh K = e^{-2 s}`. -/
 theorem loopWeight_eq (s : ℝ) (g : V → Multiplicative (ZMod 2)) :
     loopWeight Λ (ClassHeat.laplace (cyclicWeight 2)) s g =
       Ising.weight Λ.src Λ.dst (fun _ ↦ Real.exp (-(2 * s))) fun v ↦ signEquiv (g v) :=
-  prod_congr rfl fun _ _ ↦ loop_cyclicWeight_two _ _ _
+  prod_congr rfl fun e _ ↦ by
+    rw [loop_cyclicWeight_two]
+    exact congrArg (fun r ↦ 1 + Real.exp (-(2 * s)) * r)
+      (Ising.bond_apply Λ.src Λ.dst e fun v ↦ signEquiv (g v)).symm
 
 /-- **Two static charges of the `ℤ₂` theory are two spins of the Ising model**:
 `Z_{xy} = ⟨σ_x σ_y⟩ Z` and `Z > 0`, `tanh K = e^{-2 a/T}`, on every finite lattice. -/
@@ -204,7 +207,7 @@ theorem IsPairEnergies.sum_exp_eq_mean (hβ : 0 ≤ β₀ * a) (hxy : x ≠ y)
     push_cast
     rfl
   refine ⟨by rw [h1]; exact mul_pos hq0 hZ, ?_⟩
-  rw [h3, h1, Ising.mean, div_mul_eq_mul_div, eq_div_iff hZ.ne']
+  rw [h3, h1, Ising.mean_eq, div_mul_eq_mul_div, eq_div_iff hZ.ne']
   ring
 
 /-! ### The critical temperature -/
@@ -218,8 +221,9 @@ def torusCorrelation (d L : ℕ) [NeZero L] (t : ℝ) (x y : Fin d → ZMod L) :
 
 /-- **The free energy of two static charges grows at least linearly** in their distance, uniformly
 in the size of the torus: `Z_{xy} ≤ C e^{-σ |x-y|} Z` for some `C, σ > 0`, every `L` and all
-`x ≠ y`, for the `ℤ₂` theory with the coupling `a` at the temperature `T`. -/
-def IsConfining (d : ℕ) (a T : ℝ) : Prop :=
+`x ≠ y`, for the `ℤ₂` theory `H = a Σ_e (1 - Θ_e) + β Σ_p (tr U_p + h.c.)` at the temperature
+`T`. -/
+def IsConfining (d : ℕ) (a β T : ℝ) : Prop :=
   ∃ C σ : ℝ, 0 < C ∧ 0 < σ ∧ ∀ (L : ℕ) [NeZero L] {x y : Fin d → ZMod L}, x ≠ y →
     ∀ {J₀ J : Type} [Fintype J₀] [Fintype J]
       {φ₀ : J₀ → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
@@ -227,10 +231,8 @@ def IsConfining (d : ℕ) (a T : ℝ) : Prop :=
       {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index Unit → ℂ)) ⊗[ℂ]
         (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (Multiplicative (ZMod 2) →₀ ℂ))}
       {ω₀ : J₀ → ℝ} {ω : J → ℝ},
-      IsPureEnergies (hypercubicTorus L d) (cyclicCharge 2)
-        (ClassHeat.laplace (cyclicWeight 2)) a φ₀ ω₀ →
-      IsPairEnergies (hypercubicTorus L d) (cyclicCharge 2)
-        (ClassHeat.laplace (cyclicWeight 2)) a x y φ ω →
+      IsTorusEnergies L d (cyclicCharge 2) (cyclicWeight 2) a β φ₀ ω₀ →
+      IsTorusPairEnergies L d (cyclicCharge 2) (cyclicWeight 2) a β x y φ ω →
         ∑ j, Real.exp (-(T⁻¹ * ω j)) ≤ C * Real.exp (-(σ * YangMills.latticeDist y x)) *
           ∑ i, Real.exp (-(T⁻¹ * ω₀ i))
 
@@ -250,6 +252,24 @@ theorem Decays.mono {d : ℕ} {t t' : ℝ} (h : Decays d t') (ht : 0 ≤ t) (htt
   obtain ⟨C, σ, hC, hσ, h⟩ := h
   exact ⟨C, σ, hC, hσ, fun L _ x y hxy ↦
     (torusCorrelation_mono ht htt ht' x y).trans (h L hxy)⟩
+
+/-- Without the magnetic term the energies are those of the electric Hamiltonian. -/
+theorem isTorusEnergies_zero {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*}
+    [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {w : G → ℝ} {d L : ℕ} [NeZero L] {a : ℝ}
+    {J : Type*} {φ : J → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
+      (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))} {ω : J → ℝ} :
+    IsTorusEnergies L d D w a 0 φ ω ↔
+      IsPureEnergies (hypercubicTorus L d) D (ClassHeat.laplace w) a φ ω := by
+  rw [IsTorusEnergies, ksHamiltonian, Complex.ofReal_zero, zero_smul, add_zero]
+
+theorem isTorusPairEnergies_zero {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*}
+    [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {w : G → ℝ} {d L : ℕ} [NeZero L] {a : ℝ}
+    {x y : Fin d → ZMod L} {J : Type*}
+    {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index n → ℂ)) ⊗[ℂ]
+      (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))} {ω : J → ℝ} :
+    IsTorusPairEnergies L d D w a 0 x y φ ω ↔
+      IsPairEnergies (hypercubicTorus L d) D (ClassHeat.laplace w) a x y φ ω := by
+  rw [IsTorusPairEnergies, ksHamiltonian, Complex.ofReal_zero, zero_smul, add_zero]
 
 /-- Eigenbases of the two spaces exist. -/
 theorem exists_energies_two (d L : ℕ) [NeZero L] (a : ℝ) (x y : Fin d → ZMod L) :
@@ -277,19 +297,20 @@ theorem exists_energies_two (d L : ℕ) [NeZero L] (a : ℝ) (x y : Fin d → ZM
 
 /-- Confinement is the decay of the correlations of the Ising model with `tanh K = e^{-2a/T}`. -/
 theorem isConfining_iff {d : ℕ} {a T : ℝ} (ha : 0 < a) (hT : 0 < T) :
-    IsConfining d a T ↔ Decays d (Real.exp (-(2 * (T⁻¹ * a)))) := by
+    IsConfining d a 0 T ↔ Decays d (Real.exp (-(2 * (T⁻¹ * a)))) := by
   have hs : 0 ≤ T⁻¹ * a := by positivity
   constructor
   · rintro ⟨C, σ, hC, hσ, h⟩
     refine ⟨C, σ, hC, hσ, fun L _ x y hxy ↦ ?_⟩
     obtain ⟨J₀, J, _, _, φ₀, φ, ω₀, ω, h₀, h₁⟩ := exists_energies_two d L a x y
     obtain ⟨hZ, h2⟩ := IsPairEnergies.sum_exp_eq_mean hs hxy h₀ h₁
-    have h3 := h L hxy h₀ h₁
+    have h3 := h L hxy (isTorusEnergies_zero.2 h₀) (isTorusPairEnergies_zero.2 h₁)
     rw [h2] at h3
     exact le_of_mul_le_mul_right h3 hZ
   · rintro ⟨C, σ, hC, hσ, h⟩
     refine ⟨C, σ, hC, hσ, fun L _ x y hxy J₀ J _ _ φ₀ φ ω₀ ω h₀ h₁ ↦ ?_⟩
-    obtain ⟨hZ, h2⟩ := IsPairEnergies.sum_exp_eq_mean hs hxy h₀ h₁
+    obtain ⟨hZ, h2⟩ := IsPairEnergies.sum_exp_eq_mean hs hxy (isTorusEnergies_zero.1 h₀)
+      (isTorusPairEnergies_zero.1 h₁)
     rw [h2]
     exact mul_le_mul_of_nonneg_right (h L hxy) hZ.le
 
@@ -371,7 +392,7 @@ tori `(ℤ/L)^d`, `d ≥ 2`, with the electric energy `H = a Σ_e (1 - Θ_e)`, t
 * for `T > T_c` it does not. -/
 theorem exists_criticalTemperature {d : ℕ} (hd : 2 ≤ d) :
     ∃ r : ℝ, 0 < r ∧ ∀ {a T : ℝ}, 0 < a → 0 < T →
-      (T < r * a → IsConfining d a T) ∧ (r * a < T → ¬ IsConfining d a T) := by
+      (T < r * a → IsConfining d a 0 T) ∧ (r * a < T → ¬ IsConfining d a 0 T) := by
   obtain ⟨⟨s₁, hs₁, h1⟩, s₂, hs₂, h2⟩ := exists_decays_two hd
   set A : Set ℝ := {s | 0 < s ∧ Decays d (Real.exp (-(2 * s)))} with hA
   have hlt : ∀ s, 0 < s → Real.exp (-(2 * s)) < 1 := fun s hs ↦

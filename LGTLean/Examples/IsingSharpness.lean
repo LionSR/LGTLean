@@ -882,9 +882,9 @@ namespace LGT.GroupElement
 
 /-- **The free energy of two static charges stays bounded** at every fixed distance in the limit of
 large tori, with one bound for all distances: there is `c > 0` such that for every displacement `δ`
-and all large `L`, `Z_{xy} ≥ c Z` for `y = x + δ ≠ x`, for the `ℤ₂` theory with the coupling `a` at
-the temperature `T`. -/
-def IsDeconfining (d : ℕ) (a T : ℝ) : Prop :=
+and all large `L`, `Z_{xy} ≥ c Z` for `y = x + δ ≠ x`, for the `ℤ₂` theory
+`H = a Σ_e (1 - Θ_e) + β Σ_p (tr U_p + h.c.)` at the temperature `T`. -/
+def IsDeconfining (d : ℕ) (a β T : ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ δ : Fin d → ℤ, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
     ∀ {x y : Fin d → ZMod L}, y = x + Ising.castVec L δ → x ≠ y →
     ∀ {J₀ J : Type} [Fintype J₀] [Fintype J]
@@ -893,10 +893,8 @@ def IsDeconfining (d : ℕ) (a T : ℝ) : Prop :=
       {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index Unit → ℂ)) ⊗[ℂ]
         (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (Multiplicative (ZMod 2) →₀ ℂ))}
       {ω₀ : J₀ → ℝ} {ω : J → ℝ},
-      IsPureEnergies (hypercubicTorus L d) (cyclicCharge 2)
-        (ClassHeat.laplace (cyclicWeight 2)) a φ₀ ω₀ →
-      IsPairEnergies (hypercubicTorus L d) (cyclicCharge 2)
-        (ClassHeat.laplace (cyclicWeight 2)) a x y φ ω →
+      IsTorusEnergies L d (cyclicCharge 2) (cyclicWeight 2) a β φ₀ ω₀ →
+      IsTorusPairEnergies L d (cyclicCharge 2) (cyclicWeight 2) a β x y φ ω →
         c * ∑ i, Real.exp (-(T⁻¹ * ω₀ i)) ≤ ∑ j, Real.exp (-(T⁻¹ * ω j))
 
 /-- **One sharp deconfinement transition for the `ℤ₂` gauge theory.** On the tori `(ℤ/L)^d`,
@@ -905,13 +903,14 @@ number `r > 0`, dependent on `d` only, such that with `T_c = r a`
 
 * for every `0 < T < T_c` the free energy of two static charges grows at least linearly in their
   distance, uniformly in `L`;
-* for every `T > T_c` it stays bounded in the limit of large tori, with one bound for all
-  distances. -/
+* for every `T > T_c` it does not, and stays bounded in the limit of large tori, with one bound for
+  all distances. -/
 theorem exists_sharp_transition {d : ℕ} (hd : 2 ≤ d) :
     ∃ r : ℝ, 0 < r ∧ ∀ {a T : ℝ}, 0 < a → 0 < T →
-      (T < r * a → IsConfining d a T) ∧ (r * a < T → IsDeconfining d a T) := by
+      (T < r * a → IsConfining d a 0 T) ∧
+        (r * a < T → ¬ IsConfining d a 0 T ∧ IsDeconfining d a 0 T) := by
   obtain ⟨r, hr, h⟩ := exists_criticalTemperature hd
-  refine ⟨r, hr, fun {a T} ha hT ↦ ⟨(h ha hT).1, fun hlt ↦ ?_⟩⟩
+  refine ⟨r, hr, fun {a T} ha hT ↦ ⟨(h ha hT).1, fun hlt ↦ ⟨(h ha hT).2 hlt, ?_⟩⟩⟩
   obtain ⟨T₀, hT₀, hT₀T⟩ := exists_between hlt
   have hT₀0 : 0 < T₀ := (mul_pos hr ha).trans hT₀
   have h1 : ¬ Decays d (Real.exp (-(2 * (T₀⁻¹ * a)))) := fun h2 ↦
@@ -924,7 +923,8 @@ theorem exists_sharp_transition {d : ℕ} (hd : 2 ≤ d) :
   refine ⟨c, hc, fun δ ↦ ?_⟩
   obtain ⟨L₀, h4⟩ := h3 δ
   refine ⟨L₀, fun L _ hL x y hy hxy J₀ J _ _ φ₀ φ ω₀ ω h₀ h₅ ↦ ?_⟩
-  obtain ⟨hZ, h6⟩ := IsPairEnergies.sum_exp_eq_mean hs.le hxy h₀ h₅
+  obtain ⟨hZ, h6⟩ := IsPairEnergies.sum_exp_eq_mean hs.le hxy (isTorusEnergies_zero.1 h₀)
+    (isTorusPairEnergies_zero.1 h₅)
   rw [h6]
   refine mul_le_mul_of_nonneg_right ?_ hZ.le
   have h7 := h4 L hL x
