@@ -1850,6 +1850,7 @@ import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsOrder
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
+import LGTLean.Net.ProductDomination
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
