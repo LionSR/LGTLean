@@ -1662,7 +1662,7 @@ Outside the scope and the stages, at the request of the repository owner:
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
-  nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875; the model of a site is
+  nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
   derived on paper; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
 - [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
   `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in

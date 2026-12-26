@@ -37,11 +37,7 @@ The sign does not disappear in the sum over the baryon numbers of both sites at 
 the summed weight is negative for `μ_B/T = 0.1` and larger values. In random samples with three or four sites the
 summed weight was negative in some configurations already for `μ_B = 0`.
 
-**Without baryons** no negative weight was found: about 350 000 random closed sequences for `SU(3)` on two, three and four
-sites, and about 240 000 for `SU(2)` on three, four and six sites. A possible proof: reverse the sign of `E_{ud'}`
-and `E_{d'u}`. This changes the trace at a site by a sign, and the product of these signs over the lattice is `1`. In the
-basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
-The upper half of the states has not been treated.
+**Without baryons** all weights are nonnegative; this is proved, together with a rule for the sign of every weight.
 
 **Status.** Refuted, with proofs in Lean on the identification above. See `strong_coupling_two_flavors.md`, also for the
 size of the effect.
