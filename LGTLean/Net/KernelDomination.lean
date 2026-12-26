@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.DominatedFunctions
+import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -23,7 +24,7 @@ Let a Hilbert space be identified with `L²(ρ)`, for a finite measure `ρ` on `
 This file mentions no gauge theory; it belongs in QICLean.
 -/
 
-open MeasureTheory
+open MeasureTheory Filter Topology
 open scoped InnerProductSpace ComplexOrder
 
 noncomputable section
@@ -46,6 +47,32 @@ theorem integrable_bounded_mul {Y : Type*} [MeasurableSpace Y] {π : Measure Y} 
   hF.bdd_mul hφ.aestronglyMeasurable (.of_forall hC)
 
 theorem integrable_coe (f : Lp ℂ 2 ρ) : Integrable f ρ := (Lp.memLp f).integrable one_le_two
+
+/-- A bounded function multiplies the vectors with a bound on the norm. -/
+theorem norm_le_of_mul {f f' : 𝓗} {m : X → ℝ} {C : ℝ} (hC : ∀ x, |m x| ≤ C)
+    (h : J f' =ᵐ[ρ] fun x ↦ (m x : ℂ) * J f x) : ‖f'‖ ≤ C * ‖f‖ := by
+  rw [← J.norm_map, ← J.norm_map f]
+  refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
+  filter_upwards [h] with x hx
+  rw [hx, norm_mul, Complex.norm_real]
+  exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
+
+variable (J) in
+/-- **Multiplication by a bounded measurable function.** -/
+theorem exists_multiplication {m : X → ℝ} (hm : Measurable m) {C : ℝ} (hC : ∀ x, |m x| ≤ C) :
+    ∃ B : 𝓗 →L[ℂ] 𝓗, ∀ f, J (B f) =ᵐ[ρ] fun x ↦ (m x : ℂ) * J f x := by
+  have hmem : MemLp (fun x ↦ (m x : ℂ)) ⊤ ρ :=
+    .of_bound (Complex.measurable_ofReal.comp hm).aestronglyMeasurable C
+      (.of_forall fun x ↦ by rw [Complex.norm_real]; exact hC x)
+  refine ⟨(J.symm : Lp ℂ 2 ρ →L[ℂ] 𝓗) ∘L
+    (ContinuousLinearMap.mul ℂ ℂ).holderL ρ ⊤ 2 2 hmem.toLp ∘L (J : 𝓗 →L[ℂ] Lp ℂ 2 ρ),
+      fun f ↦ ?_⟩
+  change J (J.symm _) =ᵐ[ρ] _
+  rw [J.apply_symm_apply]
+  filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r := 2) hmem.toLp (J f),
+    hmem.coeFn_toLp] with x h1 h2
+  rw [← h2]
+  exact h1
 
 namespace HasKernel
 
@@ -98,6 +125,70 @@ theorem mul (h : HasKernel J A K) (h' : HasKernel J A' K') (hb : Measurable b) {
     exact integrable_bounded_mul (C := C₁ * (C * C₂)) (Complex.measurable_ofReal.comp
       (hm.comp ((measurable_const.prodMk measurable_snd).prodMk measurable_fst)))
       (fun q ↦ by rw [Complex.norm_real]; exact hbd _ _ _) h1
+
+/-- An operator has a kernel if it acts by the kernel on vectors with a dense span. -/
+theorem of_span {ι : Type*} {e : ι → 𝓗} (hK : Measurable (Function.uncurry K))
+    (hC : ∃ C, ∀ x y, |K x y| ≤ C) (hd : ∀ f, f ∈ closure (Submodule.span ℂ (Set.range e) : Set 𝓗))
+    (h : ∀ i, J (A (e i)) =ᵐ[ρ] fun x ↦ ∫ y, (K x y : ℂ) * J (e i) y ∂ρ) : HasKernel J A K := by
+  refine ⟨hK, hC, fun f ↦ ?_⟩
+  obtain ⟨C, hC⟩ := hC
+  have hKx : ∀ x, Measurable fun y ↦ (K x y : ℂ) := fun x ↦
+    Complex.measurable_ofReal.comp (hK.comp (measurable_const.prodMk measurable_id))
+  have hKC : ∀ x y, ‖(K x y : ℂ)‖ ≤ C := fun x y ↦ by
+    rw [Complex.norm_real]
+    exact hC x y
+  have hint : ∀ x (f : 𝓗), Integrable (fun y ↦ (K x y : ℂ) * J f y) ρ := fun x f ↦
+    integrable_bounded_mul (hKx x) (hKC x) (integrable_coe _)
+  have hinn : ∀ x, ∃ w : 𝓗, ∀ f, ∫ y, (K x y : ℂ) * J f y ∂ρ = ⟪w, f⟫_ℂ := fun x ↦ by
+    have hmem : MemLp (fun y ↦ (K x y : ℂ)) 2 ρ :=
+      .of_bound (hKx x).aestronglyMeasurable C (.of_forall (hKC x))
+    refine ⟨J.symm hmem.toLp, fun f ↦ ?_⟩
+    rw [← J.inner_map_map, J.apply_symm_apply, L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hmem.coeFn_toLp] with y hy
+    rw [hy, RCLike.inner_apply, mul_comm]
+    change _ = _ * star (K x y : ℂ)
+    rw [Complex.star_def, Complex.conj_ofReal]
+  -- finite combinations
+  have h1 : ∀ f ∈ Submodule.span ℂ (Set.range e),
+      J (A f) =ᵐ[ρ] fun x ↦ ∫ y, (K x y : ℂ) * J f y ∂ρ := fun f hf ↦ by
+    induction hf using Submodule.span_induction with
+    | mem f hf =>
+      obtain ⟨i, rfl⟩ := hf
+      exact h i
+    | zero =>
+      rw [map_zero, map_zero]
+      filter_upwards [Lp.coeFn_zero ℂ 2 ρ] with x hx
+      obtain ⟨w, hw⟩ := hinn x
+      have h2 := hw 0
+      rw [map_zero, inner_zero_right] at h2
+      rw [hx, h2]
+      rfl
+    | add f f' _ _ h2 h3 =>
+      rw [map_add, map_add]
+      filter_upwards [h2, h3, Lp.coeFn_add (J (A f)) (J (A f'))] with x h4 h5 h6
+      obtain ⟨w, hw⟩ := hinn x
+      rw [h6, Pi.add_apply, h4, h5, hw, hw, hw, inner_add_right]
+    | smul r f _ h2 =>
+      rw [map_smul, map_smul]
+      filter_upwards [h2, Lp.coeFn_smul r (J (A f))] with x h4 h6
+      obtain ⟨w, hw⟩ := hinn x
+      rw [h6, Pi.smul_apply, h4, hw, hw, inner_smul_right, smul_eq_mul]
+  -- limits
+  obtain ⟨F, hF, hFf⟩ := mem_closure_iff_seq_limit.1 (hd f)
+  have h2 := tendstoInMeasure_of_tendsto_Lp
+    (((J.continuous.comp A.continuous).tendsto f).comp hFf)
+  obtain ⟨ns, hns, h3⟩ := h2.exists_seq_tendsto_ae
+  have h4 : ∀ᵐ x ∂ρ, ∀ n, J (A (F n)) x = ∫ y, (K x y : ℂ) * J (F n) y ∂ρ :=
+    ae_all_iff.2 fun n ↦ h1 _ (hF n)
+  filter_upwards [h3, h4] with x h5 h6
+  obtain ⟨w, hw⟩ := hinn x
+  rw [hw]
+  refine tendsto_nhds_unique h5 ?_
+  have h7 := ((innerSL ℂ w).continuous.tendsto f).comp (hFf.comp hns.tendsto_atTop)
+  refine h7.congr fun n ↦ ?_
+  change ⟪w, F (ns n)⟫_ℂ = J (A (F (ns n))) x
+  rw [h6, hw]
 
 section Average
 
