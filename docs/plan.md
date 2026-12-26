@@ -4430,8 +4430,11 @@ string stays for all times (`Reduction/{StringBreaking,TwoLevelSurvival}.lean`).
 For `SU(2)` with one flavour on an open chain the ground state is unique in every sector of the number of fermions, without a
 cutoff and for all couplings (`Reduction/{PositiveFamily,SpinHalfChain*}.lean`,
 `Models/YangMills/{InvariantTransvections,SpinHalfFermions}.lean`, `Examples/SU2ChainGroundState.lean`,
-`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. Open: `SU(N)`;
-record in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md). From it follows the breaking of the
+`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. The same without static
+charges holds for `SU(N)`, every `N` (`Net/HopRepresentation.lean`, `Reduction/{Strip*,ColourChain*}.lean`,
+`Models/YangMills/FermionChain.lean`, `Examples/SUNChainGroundState.lean`, `LGT.FermionChain.exists_unique_groundState`),
+record in [`conjectures/sun_chain_ground_state.md`](conjectures/sun_chain_ground_state.md);
+record for `SU(2)` in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md). From it follows the breaking of the
 string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for all times next to it
 (`Reduction/{SpinHalfChainNorm,SpinHalfString,SpinHalfStringBreaking}.lean`, `Examples/SU2StringBreaking.lean`,
 `LGT.SU2OpenChain.exists_string_breaking`); record in

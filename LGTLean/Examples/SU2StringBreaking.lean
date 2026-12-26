@@ -49,7 +49,7 @@ namespace LGT
 
 namespace SU2OpenChain
 
-open RepFunctions YangMills SpinHalfChain SpinHalfString
+open RepFunctions YangMills FermionChain SpinHalfChain SpinHalfString
 open Schwinger (chain chainTree)
 
 variable {k p : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -87,7 +87,7 @@ def brokenState (k p : ℕ) : (⨂[ℂ] _ : Fin (k + 2 + 1), FermionFock.Fock (F
   dressed (k + 2) (unitState k (broken k p))
 
 /-- The gauge-invariant states with one fermion at each static charge and with half filling. -/
-abbrev stringSector (k : ℕ) := physicalSector (k + 2) 1 (k + 1) (k + 3) 1
+abbrev stringSector (k : ℕ) := physicalSector (N := 2) (k + 2) 1 (k + 1) (k + 3) 1
 
 /-! ### The matrix of the Hamiltonian -/
 

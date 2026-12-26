@@ -35,7 +35,7 @@ namespace LGT
 
 namespace SU2OpenChain
 
-open RepFunctions YangMills SpinHalfChain
+open RepFunctions YangMills FermionChain SpinHalfChain
 open Schwinger (chain chainTree)
 
 variable {L : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]

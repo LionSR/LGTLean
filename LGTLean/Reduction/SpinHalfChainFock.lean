@@ -33,9 +33,9 @@ noncomputable section
 
 variable {F V : Type*} [AddCommGroup F] [Module ℂ F]
 
-/-- The canonical anticommutation relations of fermions with two components at the vertices `V`,
+/-- The canonical anticommutation relations of fermions with components `α` at the vertices `V`,
 with the state `Ω` as their only state without fermions. -/
-structure IsFermion (cd c : V → Fin 2 → Module.End ℂ F) (Ω : F) : Prop where
+structure IsFermion {α : Type*} (cd c : V → α → Module.End ℂ F) (Ω : F) : Prop where
   c_cd : ∀ u v a b, u ≠ v ∨ a ≠ b → c u a * cd v b = -(cd v b * c u a)
   c_cd_self : ∀ v a, c v a * cd v a = 1 - cd v a * c v a
   cd_cd : ∀ u v a b, cd u a * cd v b = -(cd v b * cd u a)
