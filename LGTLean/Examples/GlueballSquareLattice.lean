@@ -8,6 +8,21 @@ import LGTLean.Reduction.BlochNearest
 
 /-!
 # The dispersion relation of the glueball of `SU(2)` in two dimensions
+
+`LGT.YangMills.exists_glueball_dispersion_square`: on the square lattice with periodic boundary
+conditions, for `SU(2)` and at strong coupling, the energies of the states of one glueball are the
+values of one entire function `ε(k)` at the momenta of the torus, and
+
+`ε(k) = m - 2 h (cos k_1 + cos k_2) + O(θ³ / a²)`, `h = (2 Re β)² / (21 a)`,
+
+with a constant that does not depend on the volume. So the energies of the band are not all equal if
+`θ / a` is small compared with `(Re β / θ)²`, and the energy grows from the momentum zero up to the
+error of the third order.
+
+The estimates are those of the hopping matrix (`LGT.YangMills.exists_glueball_hopping`), summed over
+the torus. What is not shown: that the minimum of `ε` lies exactly at `k = 0`; the terms of the third
+order could move it by a momentum of the order `(θ / a)^{1/2}`, since it is not shown that `ε` is an
+even function. A comparison of the functions `ε` of two volumes is not made either.
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.RepFunctions
@@ -216,6 +231,76 @@ theorem IsLinkBasis.IsGlueballBand.exists_le_energy_sub (hL : 5 ≤ L) (hK : 0 �
   nlinarith
 
 end Band
+
+/-- **The dispersion relation of the glueball of `SU(2)` on the square lattice.** There are an
+orthonormal basis `b` of the functions of a link and constants `x₀, K, g > 0` and `K'` with the following
+property. On the torus of period `L ≥ 5` and dimension two let `β` be the coupling of all plaquettes,
+`0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let `H = a Σ_e E_e² + Σ_p (β tr U_p + h.c.)`. Then there
+are the states `Ψ_0, …, Ψ_m` with the energies `E_0, …, E_m`, and the basis `Φ_p` of the span of
+`Ψ_1, …, Ψ_m` with the hopping matrix `t`, as in `LGT.YangMills.exists_glueball_hopping`, and the
+entire function `ε = LGT.YangMills.glueballEnergy t` of `k ∈ ℂ²` satisfies, with
+`h = (2 Re β)² / (21 a)` and the real number `m_0 = LGT.YangMills.bandCentre t`,
+
+* `ε(k)` is real for real `k`, and `|m_0 - (E_0 + 3 a)| ≤ K θ`;
+* `|ε(k) - (m_0 - 2 h (cos k_1 + cos k_2))| ≤ K' θ³ / a²` for `|Im k_1| + |Im k_2| ≤ 1 / 8`;
+* at a momentum of the torus the plane wave of the states `Φ_p` is an eigenvector of `H` with the
+  eigenvalue `ε(k)`, and `ε(k)` is one of the energies `E_1, …, E_m`;
+* `ε(k) - ε(0) ≥ 2 h (2 - cos k_1 - cos k_2) - 2 K' θ³ / a²` for real `k`;
+* if `21 K' θ³ < 8 a (Re β)²`, then the energies `E_1, …, E_m` are not all equal. -/
+theorem exists_glueball_dispersion_square
+    (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+    (R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d) {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
+    ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
+      (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
+        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+      IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
+      ∀ {L : ℕ} [NeZero L] {β : ℂ} {a θ : ℝ} {m : ℕ},
+        5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
+        m = Fintype.card (PlaquetteIndex L 2) →
+        ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+          (E : Fin (m + 1) → ℝ)
+          (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+          (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
+          hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam ∧
+          Differentiable ℂ (glueballEnergy t) ∧
+          (∀ k, (∀ μ, (k μ).im = 0) → (glueballEnergy t k).im = 0) ∧
+          |bandCentre t - (E 0 + 3 * a)| ≤ K * θ ∧
+          (∀ k, ∑ μ, |(k μ).im| ≤ 1 / 8 → ‖glueballEnergy t k - ((bandCentre t : ℂ) -
+            2 * (((2 * β.re) ^ 2 / (21 * a) : ℝ) : ℂ) *
+              (Complex.cos (k 0) + Complex.cos (k 1)))‖ ≤ K' * (θ ^ 3 / a ^ 2)) ∧
+          (∀ (χ : AddChar (Fin 2 → ZMod L) ℂ) (k : Fin 2 → ℂ),
+            (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
+            (∀ x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * (∑ y, χ y • Φ (y, squareDirections)) x +
+              (∑ p : PlaquetteIndex L 2, hb.magneticOperator β (hypercubicSquares L 2 p).2.steps)
+                (∑ y, χ y • Φ (y, squareDirections)) x =
+                  glueballEnergy t k * (∑ y, χ y • Φ (y, squareDirections)) x) ∧
+            ∃ j : Fin m, glueballEnergy t k = E j.succ) ∧
+          (∀ k : Fin 2 → ℝ, 2 * ((2 * β.re) ^ 2 / (21 * a)) *
+              (2 - Real.cos (k 0) - Real.cos (k 1)) - 2 * (K' * (θ ^ 3 / a ^ 2)) ≤
+            (glueballEnergy t fun μ ↦ k μ).re - (glueballEnergy t 0).re) ∧
+          (21 * K' * θ ^ 3 < 8 * a * β.re ^ 2 → ∃ i j : Fin m, E i.succ < E j.succ) := by
+  obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_hopping μ R hT 2
+  refine ⟨b, C, o, hb, hR, x₀, K, K * distanceSum 2 (1 / 8), g, hx₀, hK, hg, ?_⟩
+  intro L _ β a θ m hL ha hθ hθx hβ hm
+  obtain ⟨Ψ, E, Φ, t, lam, h⟩ := H (β := fun _ ↦ β) hL ha hθ hθx (fun _ ↦ hβ) hm
+  refine ⟨Ψ, E, Φ, t, lam, h, differentiable_glueballEnergy, fun k hk ↦ h.energy_im hk,
+    h.abs_bandCentre_sub_le, fun k hk ↦ h.norm_glueballEnergy_sub_le (by omega) hK.le hθ.le hk,
+    fun χ k hk ↦ ⟨h.energy_planeWave hk, h.exists_energy_eq hk⟩,
+    h.le_energy_sub (by omega) hK.le hθ.le, fun hs ↦ ?_⟩
+  obtain ⟨i, j, hij⟩ := h.exists_le_energy_sub hL hK.le hθ.le ha
+  refine ⟨i, j, ?_⟩
+  have h1 : 0 < 4 * glueballHopping β a -
+      2 * (K * distanceSum 2 (1 / 8) * (θ ^ 3 / a ^ 2)) := by
+    have h2 : 4 * glueballHopping β a - 2 * (K * distanceSum 2 (1 / 8) * (θ ^ 3 / a ^ 2)) =
+        2 / (21 * a ^ 2) * (8 * a * β.re ^ 2 - 21 * (K * distanceSum 2 (1 / 8)) * θ ^ 3) := by
+      rw [glueballHopping]
+      field_simp
+      ring
+    rw [h2]
+    exact mul_pos (by positivity) (sub_pos.2 hs)
+  linarith
 
 end YangMills
 

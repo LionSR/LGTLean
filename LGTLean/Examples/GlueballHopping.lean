@@ -7,7 +7,27 @@ import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.PlaquettePairsSU2
 
 /-!
-# The glueball of `SU(2)` moves
+# The hopping of the glueball of `SU(2)`
+
+`LGT.YangMills.exists_glueball_hopping`: for `SU(2)`, at strong coupling and for couplings that
+depend on the directions of the plaquettes only, the band of one glueball has an orthonormal basis
+`Φ_p`, one state for each plaquette, in which the matrix `t` of the Hamiltonian is, for `p ≠ q`,
+
+* `t_{pq} = -(2 Re β_p) (2 Re β_q) / (21 a)` if the plaquettes `p` and `q` have a common link,
+* `t_{pq} = 0` otherwise,
+
+up to an error `K (θ³ / a²) e^{-dist(p, q) / 4}` with a constant `K` that depends on the dimension
+only. So the glueball moves from a plaquette to the plaquettes that have a link in common with it.
+
+The value is that of the second order of perturbation theory. The glueball at `q` can disappear and
+one appear at `p`, in either order: by way of the state without flux with the denominator `-3 a`, or
+by way of the state of both plaquettes, with the denominator `3 a` if they have no common link. The
+two terms then cancel. If there is a common link, its two fluxes combine to spin `0` or spin `1`, the
+denominators are `3 a / 2` and `7 a / 2`, and `(1/4) / (3 a / 2) + (3/4) / (7 a / 2) - 1 / (3 a) =
+1 / (21 a)` remains (`LGTLean/Models/YangMills/PlaquettePairsSU2.lean`).
+
+In two dimensions the matrix gives the dispersion relation
+(`LGTLean/Examples/GlueballSquareLattice.lean`).
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -22,6 +42,7 @@ namespace YangMills
 
 open MatterSites
 
+/-- The quadratic Casimir operator of spin `1/2` is `3/4`. -/
 theorem fundamentalCasimir_two : fundamentalCasimir (Fin 2) = 3 / 4 := by
   rw [fundamentalCasimir, Fintype.card_fin]
   norm_num
@@ -251,7 +272,15 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
 
 end Family
 
-/-- **The hopping of the glueball of `SU(2)`.** -/
+/-- **The hopping of the glueball of `SU(2)`.** There are an orthonormal basis `b` of the functions
+of a link, the matrix elements of the irreducible representations `J` with the electric energies
+`C(J)`, and constants `x₀, K, g > 0` that depend on the dimension `D` only, with the following
+property. On the hypercubic torus of period `L ≥ 5` let the coupling `β_{μν}` of a plaquette depend
+on its directions only, and let `0 < a`, `0 < θ ≤ x₀ a` and `|β_{μν}| ≤ θ`. Then the band of one
+glueball has the properties listed in `LGT.YangMills.IsLinkBasis.IsGlueballBand`. In particular the
+Hamiltonian has in an orthonormal basis of the band, one state for each plaquette, the matrix
+elements `-(2 Re β_p) (2 Re β_q) / (21 a)` between plaquettes with a common link and `0` between the
+other ones, up to `K (θ³ / a²) e^{-dist(p, q) / 4}`. -/
 theorem exists_glueball_hopping
     [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)] [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
