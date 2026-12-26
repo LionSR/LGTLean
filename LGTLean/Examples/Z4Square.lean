@@ -39,7 +39,8 @@ conjecture for the Hamiltonian follows from the duality and the decoupling.
 **Scope restriction (open rectangle):** the statement is for open boundaries, as in the source. On
 a torus the correspondence of fluxes and heights fails, because of the fluxes around the torus and
 the constraint on the plaquettes. A computation on the torus with `2 × 2` plaquettes found that the
-energies of the ground states agree there and the spectra do not. See `docs/paper-gaps/z4_square_scope.tex`.
+energies of the ground states agree there and the spectra do not. See
+`docs/paper-gaps/z4_square_scope.tex`.
 
 The result was checked on `1 × 2` and `2 × 2` plaquettes by exact diagonalization.
 
