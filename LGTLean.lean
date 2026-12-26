@@ -977,6 +977,7 @@ import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
 import LGTLean.Models.YangMills.BoxComparison
+import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
@@ -1088,6 +1089,7 @@ import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.ReflectedLattice
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
@@ -1685,6 +1687,7 @@ import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.ConjugateDerivative
 import LGTLean.Realization.ConjugateLink
 import LGTLean.Realization.CutLink
+import LGTLean.Realization.CutLinkDirection
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
@@ -1801,6 +1804,7 @@ import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.MirrorFermions
 import LGTLean.Realization.MirrorHalf
 import LGTLean.Realization.MirrorLink
+import LGTLean.Realization.MirrorPhase
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
 import LGTLean.Realization.NaiveFermion
@@ -2224,6 +2228,7 @@ import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
+import LGTLean.Reduction.ThermalCutoffLimit
 import LGTLean.Reduction.ThermalExchange
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
