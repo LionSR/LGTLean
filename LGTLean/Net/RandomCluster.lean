@@ -3,22 +3,33 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Basic.Real.Basic
 import Mathlib.Combinatorics.SetFamily.FourFunctions
 import Mathlib.GroupTheory.Index
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Sets of open links with weights that count the elements of a finite abelian group
+# Random-cluster weights for subgroups of a finite abelian group
 
-Let `𝒢` be a finite abelian group, for example the spin configurations of a finite graph, with a
-subgroup `K e` for every link `e`, for example the configurations with equal spins at its two ends,
-and let `D ≤ 𝒢`. A set `ω` of open links has the weight `Π_{e ∈ ω} a_e` times the number of elements
-of `D ∩ ⋂_{e ∈ ω} K e` (`LGT.RandomCluster.weight`), `a_e ≥ 0`.
+Let `𝒢` be a finite abelian group, `K_e`, `e ∈ E`, subgroups, one for every link, and `D` a
+subgroup. A set `ω` of open links has the weight
 
-* **Stochastic domination** (`LGT.RandomCluster.sum_mul_weight_mul_le`). For `D' ≤ D` the mean of an
-  increasing nonnegative function of `ω` is at least as large with `D'` as with `D`. This follows
-  from `|H| |H'| ≤ |H ∩ H'| |K|` for subgroups `H, H' ≤ K` and the four functions theorem.
-* The dependence on one coupling is linear (`LGT.RandomCluster.sum_mul_weight_eq`).
+`w_D(ω) = Π_{e ∈ ω} a_e · |D ∩ ⋂_{e ∈ ω} K_e|`, `a_e ≥ 0` (`LGT.RandomCluster.weight`).
+
+For spins `±1` at the vertices of a graph, with `K_e` the configurations with equal spins at the
+ends of `e`, this is the random-cluster model with two colours, and a smaller `D` describes spins
+that are fixed at a boundary. The number of clusters is not needed.
+
+* **Stochastic domination** (`LGT.RandomCluster.sum_mul_weight_mul_le`): for `D' ≤ D` the mean of an
+  increasing function is at least as large for `D'`. This is Holley's inequality of Mathlib, with
+  `|H| |H'| ≤ |H ∩ H'| |K|` for subgroups `H, H' ≤ K` (`LGT.RandomCluster.card_mul_card_le`).
+* The sum over the sets with and without a link (`LGT.RandomCluster.sum_mul_weight_eq`).
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/

@@ -5,28 +5,37 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.RandomCluster
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# The random-cluster form of the Ising model, and the order parameter above the critical coupling
+# The order parameter of the Ising model above the critical coupling
 
-The Ising model of `LGTLean/Net/IsingCorrelations.lean` as a model of open links, with the weights
-of `LGTLean/Net/RandomCluster.lean`, `𝒢` the spin configurations and `K e` those with equal spins at
-the ends of `e`.
+The Ising model of `LGTLean/Net/IsingCorrelations.lean` on a finite graph, in random clusters
+(`LGTLean/Net/RandomCluster.lean`), with `1 + a_e = (1 + t_e)/(1 - t_e)`, `t_e = tanh K_e`.
 
-* `⟨σ_x σ_y⟩` is the probability that `x` and `y` are joined by open links, with
-  `1 + a_e = (1 + t_e)/(1 - t_e)` (`LGT.Ising.mean_pair_eq_clusterMean`).
-* **A differential inequality** (`LGT.Ising.exists_hasDerivAt_joined`), all `a_e = s`. Let `θ(s)` be
-  the probability that `x` is joined to a set `B` of vertices with the spin `+1`. If for every set
-  `S` with `x ∈ S`, `S ∩ B = ∅`, the correlations inside `S` from `x` to the links that leave `S`
-  have at least the sum one, then `θ' ≥ (1 - θ)/(2 + s)`.
-* So `θ(s₂) ≥ min(1/2, (s₂ - s₁)/(2 (2 + s₂)))` if this holds on `[s₁, s₂]`, on every finite graph
+* The correlation `⟨σ_x σ_y⟩` is the probability that `σ_x σ_y = 1` for all configurations that are
+  compatible with the open links (`LGT.Ising.mean_pair_eq_clusterMean`).
+* Let the spins be `+1` on a set `B`, let all `a_e = s`, and let `θ(s)` be the probability that `x`
+  is joined to `B`, which is the mean of `σ_x` (`LGT.Ising.joined`). Suppose that for every set
+  `S ∋ x` that does not meet `B` the correlations inside `S` from `x` to the links that leave `S`
+  have at least the sum one. Then `θ' ≥ (1 - θ)/(2 + s)` (`LGT.Ising.exists_hasDerivAt_joined`), so
+  `θ` is bounded below by a positive number that does not depend on the graph
   (`LGT.Ising.le_joined`).
 
-The argument is that of Duminil-Copin and Tassion for the sharpness of the transition, for finite
-graphs: one conditions on the set of the vertices that are not joined to `B`, inside which the model
-has free boundary conditions (`LGT.Ising.sum_unforced_eq`).
+*Proof.* The derivative of `θ` in the coupling of one link is a covariance. By stochastic domination
+it is at least `1/(2 + s)` times the probability that the link is closed and would join `x` to `B`
+if it were open. Let `𝒮` be the set of the vertices that are not joined to `B`
+(`LGT.Ising.unforced`). Given `𝒮 = S`, the links that leave `S` are closed, and the model inside `S`
+is free (`LGT.Ising.sum_unforced_trivOn`).
+
+## Source
+
+H. Duminil-Copin, V. Tassion, arXiv:1502.03050v3. The argument is the one of the source for
+Bernoulli percolation (Lemma `lem:meanField`) with the independence replaced by stochastic
+domination. For the Ising model the source uses random currents and has a better inequality for `θ²`
+(Theorem `thm:Ising`, first item), which is not proved here.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
@@ -120,7 +129,7 @@ theorem sum_character (χ : (V → ℤˣ) →* ℤˣ) (H : Subgroup (V → ℤˣ
       refine (sum_equiv (Equiv.mulRight τ) (fun σ ↦ ?_) fun σ _ ↦ rfl).symm
       simp only [mem_filter, mem_univ, true_and, Equiv.coe_mulRight]
       exact (H.mul_mem_cancel_right hτ).symm
-    simp only [map_mul, h1, Units.val_mul, Units.val_neg, Units.val_one, mul_neg, mul_one,
+    simp only [map_mul, h1, Units.val_neg, mul_neg, mul_one,
       Int.cast_neg, sum_neg_distrib] at h2
     rw [zero_mul]
     linarith
@@ -408,8 +417,8 @@ theorem sum_unforced_trivOn {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) (hSB : Disjo
     exacts [ha e, le_rfl]
   have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) ha' ⊤
   have hc : (Nat.card (plus S) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  have h1 := sum_unforced_eq (src := src) (dst := dst) a hSB
-    fun ω ↦ trivOn χ (comp (equalEnds src dst) ⊤ ω)
+  have h1 := sum_unforced_eq (src := src) (dst := dst) a hSB fun ω ↦
+    trivOn χ (comp (equalEnds src dst) ⊤ ω)
   have h2 := sum_unforced_eq (src := src) (dst := dst) a hSB fun _ ↦ 1
   simp only [one_mul] at h2
   refine mul_right_cancel₀ hc ?_
@@ -541,8 +550,8 @@ theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
     rw [sum_mul, sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx], sum_comm]
     exact sum_congr rfl fun e _ ↦ sum_unforced_trivOn ha hSB _
   rw [h3, h4]
-  exact le_mul_of_one_le_left
-    (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _) (hψ S hx hSB)
+  exact le_mul_of_one_le_left (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _)
+    (hψ S hx hSB)
 
 end Pivotal
 

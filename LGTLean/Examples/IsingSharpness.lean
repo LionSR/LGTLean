@@ -7,7 +7,46 @@ import LGTLean.Examples.IsingGauge
 import LGTLean.Net.IsingWiredFree
 
 /-!
-# Placeholder
+# One sharp deconfinement transition for the `ℤ₂` gauge theory
+
+The pure `ℤ₂` gauge theory with the Gauss law and the electric energy `H = a Σ_e (1 - Θ_e)`,
+`a > 0`, without the magnetic term, on the tori `(ℤ/L)^d`, `d ≥ 2`. Let `Z` be the partition
+function on the gauge-invariant states and `Z_{xy}` that with static charges at `x ≠ y`. There is
+`T_c`, a multiple of `a` by a positive number that depends on `d` only, such that
+(`LGT.GroupElement.exists_sharp_transition`)
+
+* for **every** `T < T_c`: `Z_{xy} ≤ C e^{-σ |x-y|} Z`, `σ > 0`, uniformly in `L`;
+* for **every** `T > T_c` there is `c > 0` such that for every displacement `δ` and all
+  `L ≥ L₀(δ)`: `Z_{xy} ≥ c Z`, `y = x + δ`. `4 ∣ L` is not needed.
+
+*Proof.* `Z_{xy}/Z = ⟨σ_x σ_y⟩` in the Ising model with `tanh K = e^{-2a/T}`
+(`LGTLean/Examples/IsingGauge.lean`), so this is the sharpness of its transition.
+
+1. Let `φ` be `tanh K` times the sum of the correlations inside a set `S ∋ x` of a box from `x` to
+   the links that leave `S`. If `φ < 1` for one set, the inequality of Simon and Lieb gives the
+   exponential decay on every torus (`LGT.Ising.decays_of_exitSum_lt`).
+2. If the correlations do not decay at `K₀`, then `φ ≥ 1` for all sets at every `K ≥ K₀`, and for
+   `K > K₀` the mean of `σ_x` with the spins `+1` on the hyperplanes `v_i = 0` of the torus is at
+   least `c₁ > 0`, for all `L` (`LGT.Ising.le_joined`).
+3. At some coupling between two given ones the hyperplanes change the correlations of neighbours by
+   `O(1/L)` in the mean over the torus, and so those at a fixed displacement
+   (`LGT.Ising.exists_shiftExcess_le`). The torus is invariant under translations, so
+   `⟨σ_x σ_{x+δ}⟩ ≥ c₁² - O(1/L)` there, and at larger couplings by the inequality of Griffiths
+   (`LGT.Ising.exists_order_of_not_decays`).
+
+## Source
+
+H. Duminil-Copin, V. Tassion, arXiv:1502.03050v3: the criterion with `φ` and Theorem `thm:Ising`,
+for the infinite volume with the spins `+1` at infinity; the theorem was first proved by Aizenman,
+Barsky and Fernández, as stated there. The proofs here are not those of the source for the Ising
+model: sets of links take the place of the backbone, and random clusters that of the random
+currents. The bound `⟨σ₀⟩⁺ ≥ √((β² - β_c²)/β²)` of the source is not proved. That the transition of
+the gauge theory is one of spins with a global symmetry is standard.
+
+**Scope.** The bound above `T_c` is for every fixed displacement in the limit of large tori, not
+uniform for `|x-y|` of the order of `L`; that is known here at high temperature only, for `4 ∣ L`
+(`LGT.GroupElement.exists_transition_zmod`). Nothing is said at `T = T_c`, nor on the value of
+`T_c`. There is no magnetic term.
 -/
 
 open Finset LGT.RandomCluster
@@ -351,8 +390,8 @@ theorem latticeDist_outEnd_le {S : Finset (Fin d → ZMod L)} (x : Fin d → ZMo
   · exact h1.1
 
 /-- **The finite criterion for exponential decay.** If in one box the correlations inside a set `S`
-from a vertex `x₀ ∈ S` to the links that leave `S` have a sum less than `1/t`, the correlations decay
-exponentially, uniformly in the size of the torus. -/
+from a vertex `x₀ ∈ S` to the links that leave `S` have a sum less than `1/t`, the correlations
+decay exponentially, uniformly in the size of the torus. -/
 theorem decays_of_exitSum_lt {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) {M : ℕ} [NeZero M]
     {S : Finset (Fin d → ZMod M)} (hS : Disjoint S (planes M d)) {x₀ : Fin d → ZMod M}
     (hx₀ : x₀ ∈ S) (h : t * exitSum M d t S x₀ < 1) : Decays d t := by
@@ -515,7 +554,7 @@ def linkExcess (M d : ℕ) [NeZero M] (s : ℝ) : ℝ :=
 
 theorem at'_mul_self {V : Type*} [Fintype V] [DecidableEq V] (v : V) :
     (at' v * at' v : (V → ℤˣ) →* ℤˣ) = 1 :=
-  MonoidHom.ext fun σ ↦ Int.units_mul_self _
+  MonoidHom.ext fun _ ↦ Int.units_mul_self _
 
 theorem sum_excess_shift_le {s : ℝ} (hs : 0 < s) (i : Fin d) (δ : Fin d → ZMod M) :
     ∑ u, excess (tsrc M d) (tdst M d) (fun _ ↦ s) (plus (planes M d)) ⊤
@@ -636,7 +675,8 @@ theorem exists_shiftExcess_le {s₁ : ℝ} (hs₁ : 0 < s₁) (δ : Fin d → �
 
 theorem card_planes_le : #(planes M d) * M ≤ d * M ^ d := by
   classical
-  have h1 : planes M d ⊆ univ.biUnion fun i : Fin d ↦ univ.filter fun v : Fin d → ZMod M ↦ v i = 0 :=
+  have h1 : planes M d ⊆ univ.biUnion fun i : Fin d ↦
+      univ.filter fun v : Fin d → ZMod M ↦ v i = 0 :=
     fun v hv ↦ by
       obtain ⟨i, hi⟩ := (mem_filter.1 hv).2
       exact mem_biUnion.2 ⟨i, mem_univ _, mem_filter.2 ⟨mem_univ _, hi⟩⟩
