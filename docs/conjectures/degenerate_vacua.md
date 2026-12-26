@@ -90,10 +90,40 @@ because `|B_r| ≤ C (1 + r)²` and `‖D_r‖²` decays faster than every power
   `h_j = λ (Q Y² Q + y₀² (1 - Q))`, `λ = 8 Δ/ε²`.
 
   Then `h_j` commutes with `Q`, equals the number `λ y₀²` on the range of `1 - Q`, and `0 ≤ h_j ≤ λ y₀²`. **`h_j ≥ (λ/2) Y²` for every `M₀`**: `‖Y φ‖² ≤ 2 ‖Y Q φ‖² + 2 y₀² ‖(1 - Q) φ‖²`. So the lower bound of the energy needs no bound of the heights. The upper bound, for `v_j` only, is `⟨v_j, h_j v_j⟩ ≤ 2 λ ‖Y v_j‖² + 3 λ y₀² ‖(1 - Q) v_j‖²`, and the last term is small for a large `M₀` by (M) for `W` and Markov's inequality, since `S` has a bounded number of links. `λ y₀²` does not depend on `M₀`.
-- *`log d` in step 3.* It is replaced by the entropies of the links in `χ` and in `D_r χ`. For these one needs moments of the heights in `V(t) χ`. A bounded term raises a height by at most one, so `‖e^{s f_e} V(t) χ‖ ≤ e^{c|t|} ‖e^{s f_e} χ‖`; with the decay of `f̂` the tails of `D_r χ` are stretched exponentials, and all powers of the heights have bounded means.
+- *`log d` in step 3.* It is replaced by moments of the heights, see the next section.
 - *Fermions.* `A` is even, so `Ã`, `a_j` and `K` are, and they are local in the same sense as the terms of `H`.
 
 These four points were thought through less carefully than the case of spins.
+
+### Step 3 with infinitely many states at a site
+
+*Paper argument.* Let `χ` be the unique ground state of `H_j = H + h_j` on the physical states, `u = K χ ∈ W`, and `K = Σ_r D_r` with `D_r` on the ball `B_r`, `‖D_r‖ ≤ d_r = C e^{-c r^α}`. Let `f_e` be the height of the site `e`. A term changes a height by at most one and has norm at most `τ`, at most `n` terms act on a site, and the on-site energy satisfies `u_e ≤ c (1 + f_e)^a` and `tr e^{-β u_e} ≤ Z`. For a vector `y` that is not normalized let `S(R; y)` be `‖y‖²` times the entropy of the normalized vector. **Claim:** `S(R; u) ≤ C (S(R; χ) + 1)`.
+
+*(a) What is needed.* As for spins, `S(R; D_r χ)` is at most `S(R ∖ B_r; D_r χ) + S(R ∩ B_r; D_r χ)`. The first summand is at most `d_r² S(R ∖ B_r; χ)`, which does not use the number of states, and `S(R ∖ B_r; χ) ≤ S(R; χ) + S(R ∩ B_r; χ)`. By the variational principle for the entropy,
+
+`S(R ∩ B_r; y) ≤ Σ_{e ∈ B_r} (β ⟨y, u_e y⟩ + ‖y‖² log Z)`.
+
+So it is enough that `⟨χ, u_e χ⟩` is bounded and that **`⟨D_r χ, u_e D_r χ⟩ ≤ C d_r` for `e ∈ B_r`**. Then all sums over `r` converge as before, since `|B_r| ≤ C (1 + r)²` and `d_r` decays faster than every power.
+
+*(b) The heights in `χ`.* By (M) and the gap of `H_j` on the physical states, `‖1_{f_e > M} χ‖ ≤ C e^{-s M}` for some `s > 0` that does not depend on `L` ("The cutoff" in `physical_gap.md`; `LGT.LocalCutoff.exists_norm_cut_height_sq_le`). So `‖e^{s' f_e} χ‖ ≤ C` for `s' < s`.
+
+*(c) The evolution raises the heights slowly.* Let `F = min(f_e, m)`. The on-site energies commute with `F`. A term `T` at `e` is the sum of its parts `T^{(k)}` that change `F` by `k`, and `e^{s' F} T e^{-s' F}` has norm at most `C τ e^{s'}`, for each `m`. So `e^{s' F} e^{itH_r} e^{-s' F}` solves the same equation with a perturbation of norm at most `C n τ e^{s'}`, and its norm is at most `e^{v |t|}` with `v = C n τ e^{s'}`. The same holds for `H_j` restricted to `B_r`: `h_j` maps the configurations with heights at most `M₀` in its ball to themselves and is a number on the others, so that `‖e^{s' F} h_j e^{-s' F}‖ ≤ e^{s' M₀} ‖h_j‖`. With `m → ∞`, for `V_r(t) = e^{itH_r} e^{-itH_{j,r}}`,
+
+`‖e^{s' f_e} V_r(t) χ‖ ≤ C e^{v |t|}`, uniformly in `r` and `L`.
+
+*(d) The tails of `D_r χ`.* `D_r = ∫ f̂(t) e^{it(E' - E₀)} (V_r(t) - V_{r-1}(t)) dt` with `|f̂(t)| ≤ C e^{-c |t|^α}`. For `|t| ≤ s' M / (2 v)` use (c), and for larger `|t|` the decay of `f̂`:
+
+`‖1_{f_e > M} D_r χ‖ ≤ C e^{-s' M/2} + C e^{-c' M^α} ≤ C e^{-c'' M^α}`, uniformly in `r`.
+
+On the other hand this norm is at most `d_r`. **The square is at most the product of the two bounds**, `‖1_{f_e > M} D_r χ‖² ≤ C d_r e^{-c'' M^α}`. Hence `⟨D_r χ, u_e D_r χ⟩ ≤ C d_r Σ_M (2 + M)^a e^{-c'' M^α} = C' d_r`, which is (a). ∎
+
+`K_r` must here be the integral of the evolutions *with the terms in `B_r`*, and not a conditional expectation as for spins: there is no normalized trace on the operators of a link, and (c) uses the form of `V_r(t)`. That `V_r(t)` is near `V(t)` is the propagation bound for the evolved `h_j`, which does not see the on-site energies.
+
+*Fermions.* `D_r` is even, so in an order of the vertices in which `R ∖ B_r` comes first and then `B_r`, it has no strings outside of `B_r` and acts on the second factor only. In the entropy of `R ∩ B_r` the order does not matter for (a), because the bound uses the heights only, which are diagonal, and the finite number of states of the matter.
+
+*What does not work.* If one cuts off the heights in `B_r` at a level `M_r` that grows with `r`, the differences `Q_{r+1} K_{r+1} - Q_r K_r` are small on `χ` but not in norm. Then the factor `d_r²` in the first bound of (a) is lost: the state of `R ∖ B_r` conditioned on a rare event in `B_r` may have a large entropy.
+
+*For Lean.* The entropy inequalities in (a) hold for vectors cut off to finite boxes, where they are in QICLean, and pass to the limit by `LGT.BoxEntropy.tendsto_regionEntropy_boxState`; a cutoff by a box does not increase the weighted entropy. The variational bound is `LGT.siteEntropy_le_of_energy`.
 
 ## Theorem B: low states in different sectors of an on-site symmetry
 
@@ -129,5 +159,5 @@ For vacua that are the same on all balls of polylogarithmic radius the constrain
 
 1. Lemmas 1 and 2, Theorem B for the fermion parity, and Theorem A for spins are **done**.
 2. The area law for `H` with a finite family of additional bounded, even and gauge-invariant terms on balls, for lattices placed in the plane. For fermions this goes through the sign dressing, which is written for the Kogut–Susskind terms. **This is the largest piece.** The torus then follows by folding.
-3. The steps on filtered operators without a bound of the number of states of a link: the penalty with a cutoff of the heights, and the moments of the heights in step 3.
+3. The steps on filtered operators without a bound of the number of states of a link: the filter, the penalty with a cutoff of the heights, and step 3 with the moments of the heights ("Step 3 with infinitely many states at a site").
 4. (M) for `W` on the torus.
