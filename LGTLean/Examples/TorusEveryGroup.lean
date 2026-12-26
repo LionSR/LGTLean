@@ -6,7 +6,6 @@ Authors: LGTLean contributors
 import LGTLean.Examples.OpenSquareLightFermions
 import LGTLean.Examples.OpenSquarePlane
 import LGTLean.Examples.PlacedFermionAreaLaw
-import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
 import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusPlaced
 

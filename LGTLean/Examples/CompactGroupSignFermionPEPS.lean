@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionPEPS
-import LGTLean.Examples.CompactGroupSignFermionAreaLaw
+import LGTLean.Examples.CompactGroupSignFermionPlanar
 import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.States.PEPS.Fermionic.SumNetwork
 
@@ -31,7 +31,7 @@ connected component of the lattice. **The odd sector is not covered**: the netwo
 even tensors, and the state of such a network has an even number of fermions.
 
 **Both properties of `Ψ` are hypotheses**, as for the area law in
-`LGTLean/Examples/CompactGroupSignFermionAreaLaw.lean`. The exponent `w` is very large.
+`LGTLean/Examples/PlacedFermionAreaLaw.lean`. The exponent `w` is very large.
 
 *Proof.* The state `W J Ψ` of the theory of `G × ℤ₂` without strings is a ground state of a planar
 Hamiltonian with a gap on the functions that a planar symmetry fixes

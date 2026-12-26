@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupSignFermionPEPS
-import LGTLean.Examples.SpecialUnitaryLightFermionAreaLaw
+import LGTLean.Examples.SpecialUnitaryLightFermions
+import LGTLean.Models.YangMills.ParitySectorGauss
 
 /-!
 # Fermionic projected entangled pair states for `SU(N)` with fermions of any mass
@@ -107,7 +108,8 @@ theorem exists_lightFermions_hasFermionicPEPS_specialUnitary {n : Type*} [Fintyp
       (FermionFock.basis n) ∅ hs (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
     refine ⟨κ, b, ev, o, hb, C₁, K, h₀, A, w, hC₁, hA, hw,
       fun {L t m} hL ht hm r Ψ E₀ hΨ hε ↦ ?_⟩
-    have hF := isFermionMatter_fock (L := L) (specialUnitaryHom_mem_unitaryGroup (n := n))
+    have hF := isFermionMatter_fock_lattice (V := Vertex L)
+      (specialUnitaryHom_mem_unitaryGroup (n := n))
     have h1 := isFermionic_fock (V := Vertex L) hz hz2 hDz
     have h0 : Ψ ≠ 0 := norm_pos_iff.1 (by rw [hΨ.norm_eq_one]; exact one_pos)
     have h2 := physicalSubspace_inf_paritySector h1 hs hF.string_apply
@@ -125,7 +127,7 @@ theorem exists_lightFermions_hasFermionicPEPS_specialUnitary {n : Type*} [Fintyp
       (M₁ := m₁ * Fintype.card n) hg2 le_rfl hB hΔ ε
     exact ⟨κ, b, ev, o, hb, C₁, K, h₀, A, w, hC₁, hA, hw, fun hL ht hm r Ψ E₀ hΨ hε ↦
       H hL (isBoundedMatter_kogutSusskind ht hm)
-        (isFermionMatter_fock specialUnitaryHom_mem_unitaryGroup) (fun _ ↦ one_mul 1)
+        (isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup) (fun _ ↦ one_mul 1)
         (fun _ _ ↦ (one_mul _).symm) r hΨ hε⟩
 
 end YangMills
