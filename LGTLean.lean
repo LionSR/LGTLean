@@ -1253,6 +1253,7 @@ import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GeneratorGap
 import LGTLean.Net.GibbsState
+import LGTLean.Net.GluedHalves
 import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundStateClustering
@@ -1666,6 +1667,7 @@ import LGTLean.Realization.ConfigurationMatrix
 import LGTLean.Realization.ConfigurationValue
 import LGTLean.Realization.ConjugateDerivative
 import LGTLean.Realization.ConjugateLink
+import LGTLean.Realization.CutLink
 import LGTLean.Realization.CutoffFlux
 import LGTLean.Realization.DiagonalRep
 import LGTLean.Realization.ElectricEnergy
