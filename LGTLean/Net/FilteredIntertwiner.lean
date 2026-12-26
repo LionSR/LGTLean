@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FilterTail
 import LGTLean.Net.VacuumPenalty
 import QICLean.Spectral.Filter.FilterLocality
 
@@ -128,18 +129,6 @@ theorem norm_filteredIntertwiner_sub_map_le {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (
     ‖filteredIntertwiner p s H H' - L (filteredIntertwiner p s H H')‖ ≤
       filterLocalityConst p s C c *
         Real.exp (-(filterLocalityRate p s v c * l ^ kernelExponent p)) := by
-  have htail := abs_spectralKernel_le_kernelTailConst hp hs
-  set K₀ := kernelTailConst p s
-  have hK₀ : 0 < K₀ := kernelTailConst_pos hs
-  set I := ∫ t : ℝ, 1 / (1 + |t|) ^ 2
-  set cf := kernelDecayRate p s
-  have hcf : 0 < cf := kernelDecayRate_pos hp hs
-  set α := kernelExponent p
-  have hα : 0 < α := kernelExponent_pos hp
-  have hα1 : α ≤ 1 := kernelExponent_le_one p
-  set T := c * l / (2 * v) with hTdef
-  have hT : 0 ≤ T := by positivity
-  set ε := Real.exp (-(cf / 2 * T ^ α)) with hε
   set τ := relativePropagator H H'
   set Lc := LinearMap.toContinuousLinearMap L
   have hLc : ∀ X, Lc X = L X := fun X ↦ rfl
@@ -151,62 +140,11 @@ theorem norm_filteredIntertwiner_sub_map_le {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (
     congr 1
     funext t
     rw [hLc, map_smul, smul_sub]
-  set g : ℝ → ℝ := fun t ↦ C * Real.exp (-(c * l / 2)) * |spectralKernel p s t| +
-    2 * K₀ * ε * (1 / (1 + |t|) ^ 2) with hg
-  have hpt : ∀ t, ‖(spectralKernel p s t : ℂ) • (τ t - L (τ t))‖ ≤ g t := by
-    intro t
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    have hf0 := abs_nonneg (spectralKernel p s t)
-    have hb := hτ t
-    rcases le_or_gt |t| T with ht | ht
-    · have hmin : min 2 (C * Real.exp (v * |t| - c * l)) ≤ C * Real.exp (-(c * l / 2)) := by
-        refine (min_le_right _ _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hC)
-        have h1 : v * |t| ≤ v * T := mul_le_mul_of_nonneg_left ht hv.le
-        have hvT : v * T = c * l / 2 := by rw [hTdef]; field_simp
-        linarith
-      have h2 : 0 ≤ 2 * K₀ * ε * (1 / (1 + |t|) ^ 2) := by positivity
-      have h3 := mul_le_mul_of_nonneg_left (hb.trans hmin) hf0
-      simp only [hg]
-      linarith
-    · have hft := htail t T hT ht.le
-      have h3 : |spectralKernel p s t| * ‖τ t - L (τ t)‖ ≤ (K₀ / (1 + |t|) ^ 2 * ε) * 2 :=
-        mul_le_mul hft (hb.trans (min_le_left _ _)) (norm_nonneg _) (by positivity)
-      have h2 : 0 ≤ C * Real.exp (-(c * l / 2)) * |spectralKernel p s t| := by positivity
-      have he : K₀ / (1 + |t|) ^ 2 * ε * 2 = 2 * K₀ * ε * (1 / (1 + |t|) ^ 2) := by ring
-      simp only [hg]
-      linarith
-  have hgint : Integrable g := ((integrable_spectralKernel hp hs).abs.const_mul _).add
-    (integrable_inv_one_add_abs_sq.const_mul _)
-  have hmain : ‖filteredIntertwiner p s H H' - L (filteredIntertwiner p s H H')‖ ≤
-      C * Real.exp (-(c * l / 2)) * filterL1 p s + filterTailConst p s * ε := by
-    rw [hrepr]
-    refine (norm_integral_le_of_norm_le hgint (Filter.Eventually.of_forall hpt)).trans_eq ?_
-    simp only [hg]
-    rw [integral_add ((integrable_spectralKernel hp hs).abs.const_mul _)
-      (integrable_inv_one_add_abs_sq.const_mul _), integral_const_mul, integral_const_mul]
-    simp only [filterL1, filterTailConst]
-    ring
-  -- the two exponentials
-  refine hmain.trans ?_
-  rw [filterLocalityConst, filterLocalityRate]
-  set c₂ := min (c / 2) (cf / 2 * (c / (2 * v)) ^ α)
-  have hl' : 0 ≤ l ^ α := Real.rpow_nonneg hl _
-  have e1 : Real.exp (-(c * l / 2)) ≤ Real.exp (c / 2) * Real.exp (-(c₂ * l ^ α)) := by
-    rw [← Real.exp_add]
-    refine Real.exp_le_exp.mpr ((neg_mul_le_sub_mul_rpow hc.le hl hα hα1).trans ?_)
-    have h1 : c₂ * l ^ α ≤ c / 2 * l ^ α := mul_le_mul_of_nonneg_right (min_le_left _ _) hl'
-    linarith
-  have e2 : ε ≤ Real.exp (-(c₂ * l ^ α)) := by
-    refine Real.exp_le_exp.mpr (neg_le_neg ?_)
-    rw [hTdef, show c * l / (2 * v) = c / (2 * v) * l by ring,
-      Real.mul_rpow (by positivity) hl, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (min_le_right _ _) hl'
-  have hf1 := filterL1_nonneg p s
-  have hf2 := filterTailConst_nonneg p hs
-  calc C * Real.exp (-(c * l / 2)) * filterL1 p s + filterTailConst p s * ε
-      ≤ C * (Real.exp (c / 2) * Real.exp (-(c₂ * l ^ α))) * filterL1 p s +
-          filterTailConst p s * Real.exp (-(c₂ * l ^ α)) := by gcongr
-    _ = _ := by ring
+  rw [hrepr]
+  refine (norm_integral_le_of_norm_le (integrable_abs_spectralKernel_mul_min hp hs hC v c l)
+    (.of_forall fun t ↦ ?_)).trans (integral_abs_spectralKernel_mul_le hp hs hC hv hc hl)
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (hτ t) (abs_nonneg _)
 
 /-! ### The image in the space of low states -/
 
