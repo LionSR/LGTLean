@@ -275,7 +275,7 @@ theorem prod_le_mean (hp : ∀ e, 0 ≤ p e) (hp1 : ∀ e, p e ≤ 1) (F : Finse
       have h3 : ∏ e ∈ univ \ O, (if e ∈ F then 0 else 1 - t e) = 0 :=
         prod_eq_zero (Finset.mem_sdiff.2 ⟨mem_univ e, heO⟩) (ite_eq_left he)
       rw [ite_eq_right h2, mul_zero, h3, mul_zero]
-    by_cases h2 : F ⊆ O
+  · by_cases h2 : F ⊆ O
     · rw [ite_eq_left h2, ite_eq_left (h2.trans h)]
     · rw [ite_eq_right h2]
       split_ifs <;> norm_num
