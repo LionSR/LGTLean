@@ -1154,6 +1154,7 @@ import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
+import LGTLean.Net.ChargeTransport
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1845,6 +1846,8 @@ import LGTLean.Reduction.BoxCompression
 import LGTLean.Reduction.BoxEntropy
 import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChargeConjugation
+import LGTLean.Reduction.ChargeEnds
+import LGTLean.Reduction.ChargeIndex
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
