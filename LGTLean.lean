@@ -1606,6 +1606,7 @@ import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
+import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
@@ -1863,6 +1864,7 @@ import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
+import LGTLean.Net.PlaquetteSteps
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
@@ -2072,6 +2074,7 @@ import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.StoquasticGroundState
+import LGTLean.Net.SubBoxDual
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
