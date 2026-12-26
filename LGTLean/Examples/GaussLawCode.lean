@@ -27,8 +27,9 @@ once the 2D case is understood, and we do not write it explicitly here."
 
 This file proves the lower bound in every dimension `D ≥ 2`: if every nonzero codeword has
 weight at least `d`, then
-`8 n_out ≥ ((2D + 3) d + (d mod 2)) N`, `N` the number of sites. For `D = 2` this is the bound of
-`thm:optimal2D` (`n_out ≥ 7dN/8`, and `(7d+1)N/8` for odd `d`). For `d = 3` the minimal length is
+`8 n_out ≥ ((2D + 3) d + (d mod 2)) N`, `N` the number of sites. For `D = 2` this is the bound on
+`n_out` in the proof of `thm:optimal2D` (`n_out ≥ 7dN/8`, and `(7d+1)N/8` for odd `d`); the
+theorem itself concerns the rate `k/n` of the concatenated quantum code and its attainment. For `d = 3` the minimal length is
 `(D + 1) N`, attained by the uncopied lattice (`p = q = 1`), which has distance exactly three when
 every side has at least three sites.
 
@@ -45,7 +46,9 @@ The result and its proof were found by another session of the project; the recor
 **Scope.** Only the bound is proved for `D ≥ 3`; its sharpness for `D ≥ 3` is not claimed here.
 The hypotheses are weaker than the source's: every side `L μ ≥ 2` (the source assumes
 `N_μ ≥ d` and `N_μ` even, `sec3.tex` lines 328–331), and only the link multiplicities are assumed
-positive; the distance enters only through `d ≤ wt(x)` for nonzero codewords.
+positive; the distance enters only through `d ≤ wt(x)` for nonzero codewords. The definition
+allows `p_n = 0`, which the source excludes (positive integers, line 208): then there is no
+constraint at `n`, so the code differs from the source's there; the bound holds all the same.
 
 ## Main results
 
@@ -103,7 +106,8 @@ theorem card_bit : Fintype.card (Bit p q) = numBits p q := by
 /-- **The classical Gauss's law code**: the assignments `x ∈ 𝔽₂^n` with
 `S^{(a)}_n + Σ_μ (L^{(b_μ)}_{n,μ} + L^{(c_μ)}_{n-μ̂,μ}) = 0` for every site `n`, every
 representative `a` and all sequences of representatives `b`, `c`. Source: arXiv:2608.00165v1,
-`sections/sec3.tex`, Definition `def:gaussclassical`, lines 207–223. -/
+`sections/sec3.tex`, Definition `def:gaussclassical`, lines 207–223. The source takes `p` and
+`q` positive (line 208); for `p_n = 0` the definition here imposes no constraint at `n`. -/
 def code : Submodule (ZMod 2) (Bit p q → ZMod 2) where
   carrier := {x | ∀ (n : Site L) (a : Fin (p n)) (b : ∀ μ, Fin (q n μ))
     (c : ∀ μ, Fin (q (n - unit L μ) μ)),
@@ -325,8 +329,9 @@ private theorem plaquette_ineq (D d v l : ℕ) (hD : 1 ≤ D) (h₁ : 4 * d ≤ 
 
 /-- **The length bound in `D ≥ 2` dimensions.** If every nonzero codeword of the classical Gauss's
 law code has weight at least `d`, then `8 n_out ≥ ((2D + 3) d + (d mod 2)) N`. For `D = 2` this is
-the bound of arXiv:2608.00165v1, `sections/sec3.tex`, Theorem `thm:optimal2D` (lines 429–445),
-in the form `n_out ≥ 7dN/8`, `(7d+1)N/8` for odd `d` (`appendices/A.tex`, lines 92–142); the
+the bound on `n_out` in the proof of arXiv:2608.00165v1, `sections/sec3.tex`, Theorem
+`thm:optimal2D` (lines 429–445): `n_out ≥ 7dN/8`, `(7d+1)N/8` for odd `d` (`appendices/A.tex`,
+lines 92–142); the theorem itself bounds the rate `k/n` of the concatenated quantum code. The
 source leaves `D ≥ 3` unwritten (line 340). -/
 theorem le_eight_mul_numBits (hD : 2 ≤ D) (hL : ∀ μ, 2 ≤ L μ) (hq : ∀ n μ, 0 < q n μ) {d : ℕ}
     (hd : IsDistanceAtLeast p q d) :
@@ -558,8 +563,9 @@ theorem isDistanceAtLeast_one_three (hL : ∀ μ, 3 ≤ L μ) :
 
 /-- **Distance three.** Every code has `n_out ≥ (D + 1) N`, and the uncopied code (`p = q = 1`)
 has distance exactly three and length `(D + 1) N` when every side has at least three sites: the
-minimal length for `d = 3` is `(D + 1) N`. For `D = 2` this is the case `d = 3` of
-arXiv:2608.00165v1, Theorem `thm:optimal2D` (`appendices/A.tex`, lines 67–71). -/
+minimal length for `d = 3` is `(D + 1) N`. For `D = 2` this is the bound `n_out ≥ 3N` in
+the case `d = 3` of the proof of arXiv:2608.00165v1, Theorem `thm:optimal2D` (`appendices/A.tex`,
+lines 67–71). -/
 theorem minimal_numBits_distance_three (hD : 0 < D) (hL : ∀ μ, 3 ≤ L μ) :
     (∀ (p : Site L → ℕ) (q : Site L → Fin D → ℕ), (∀ n, 0 < p n) → (∀ n μ, 0 < q n μ) →
       (D + 1) * Fintype.card (Site L) ≤ numBits p q) ∧
