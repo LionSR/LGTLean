@@ -12,25 +12,23 @@ import LGTLean.Net.KernelDecay
 
 The pure gauge theory of a compact group `G` of unitary matrices with the Hamiltonian
 `H = Σ_e a_e E_e²`, `a_e > 0`, on a finite lattice, **without the magnetic term** and without a
-  cutoff
-of the links. Let `G` contain a multiple `ω 1 ≠ 1` of the identity, for example the centre of
-`SU(N)`, `N ≥ 2`. For every `0 < q ≤ 1` and `k` there is `y₀` such that at all temperatures
-`T = 1/β₀` with `β₀ a_e ≥ y₀`, on every finite lattice with at most `k` links at a vertex, and for
-  all
-vertices `x`, `y`,
+cutoff of the links. Let `G` contain a multiple `ω 1 ≠ 1` of the identity, for example the centre of
+`SU(N)`, `N ≥ 2`, and let `c₀ > 0` be the gap of the electric energy `E²` of a link. For every `k`
+there is `C` such that at a temperature `T = 1/β₀` with `β₀ a_e ≥ s`, `C e^{-s c₀} ≤ 1`, on every
+finite lattice with at most `k` links at a vertex, and for all vertices `x`, `y`,
 
-`|Z_{xy}| ≤ 4 N² q^{ℓ(x)} Z`
+`|Z_{xy}| ≤ 4 N² (C e^{-s c₀})^{ℓ(x)} Z`
 
 (`LGT.YangMills.exists_norm_staticPartition_electric_le`) for every function `ℓ` of the vertices
-with
-`ℓ(y) = 0` that changes by at most one along a link, such as the distance to `y`. So the free energy
-of a static quark and an antiquark grows at least linearly with their distance, with the slope
-`T log (1/q)` (`LGT.YangMills.le_staticFreeEnergy_of_le`).
+with `ℓ(y) = 0` that changes by at most one along a link, such as the distance to `y`. For `a_e = a` the
+free energy of a static quark and an antiquark at the distance `r` is at least
+`(a c₀ - T log C) r - T log (4 N²)` (`LGT.YangMills.le_staticFreeEnergy_of_le`): it grows linearly,
+and the lower bound of the string tension tends to `a c₀` for `T → 0`. For `SU(N)` the gap is
+`c₀ = C_F = (N² - 1)/(2N)`.
 
 *Proof.* `Z(g) = Π_e K_e(g_v, g_w)` (`LGT.YangMills.loopPartition_electric`) with
-`|K_e - 1| ≤ Σ_{k ≠ o} e^{-β₀ a_e ev_k}`, which is small at low temperatures, and
-`K_e(z x, z y) = K_e(x, y)` for a central `z`. The decay of the correlations is
-`LGT.norm_integral_mul_prod_le`.
+`|K_e - 1| ≤ Σ_{k ≠ o} e^{-β₀ a_e ev_k} ≤ M e^{-β₀ a_e c₀}`, and `K_e(z x, z y) = K_e(x, y)` for a
+central `z`. The decay of the correlations is `LGT.norm_integral_mul_prod_le`.
 
 **Scope.** There is no magnetic term, so this is the theory at infinite coupling in units of the
 electric energy.
@@ -44,30 +42,23 @@ namespace LGT
 
 namespace YangMills
 
-/-- The choice of the constants of the expansion. -/
-theorem exists_expansion_constant (k : ℕ) {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) :
-    ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ (1 + 4 * δ) ^ k ≤ 1 + q ∧ 1 / 2 ≤ (1 - δ) ^ k := by
+/-- The constants of the expansion for `q = 8 (k + 1) δ`. -/
+theorem expansion_constants (k : ℕ) {δ : ℝ} (h0 : 0 < δ) (h : 8 * (k + 1) * δ ≤ 1) :
+    δ < 1 ∧ (1 + 4 * δ) ^ k ≤ 1 + 8 * (k + 1) * δ ∧ 1 / 2 ≤ (1 - δ) ^ k := by
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  set δ := q / (8 * (k + 1)) with hδ
-  have h0 : 0 < δ := by positivity
-  have h1 : 8 * (k * δ) ≤ q := by
-    rw [hδ, ← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ (by positivity)]
-    nlinarith
-  have h2 : δ ≤ 1 / 8 := by
-    rw [hδ, div_le_iff₀ (by positivity)]
-    nlinarith
-  refine ⟨δ, h0, by linarith, ?_, ?_⟩
+  have hkδ : 0 ≤ k * δ := by positivity
+  refine ⟨by nlinarith, ?_, ?_⟩
   · have h3 : (1 + 4 * δ) ^ k ≤ Real.exp (4 * (k * δ)) := by
       calc _ ≤ Real.exp (4 * δ) ^ k :=
             pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (4 * δ)]) k
         _ = _ := by rw [← Real.exp_nat_mul]; congr 1; ring
     have h4 : 0 ≤ 4 * (k * δ) := by positivity
-    have h5 := Real.abs_exp_sub_one_le (x := 4 * (k * δ)) (by rw [abs_of_nonneg h4]; linarith)
+    have h5 := Real.abs_exp_sub_one_le (x := 4 * (k * δ)) (by rw [abs_of_nonneg h4]; nlinarith)
     rw [abs_of_nonneg h4] at h5
-    linarith [le_abs_self (Real.exp (4 * (k * δ)) - 1)]
-  · have h3 := one_add_mul_le_pow (a := -δ) (by linarith) k
+    nlinarith [le_abs_self (Real.exp (4 * (k * δ)) - 1)]
+  · have h3 := one_add_mul_le_pow (a := -δ) (by nlinarith) k
     rw [← sub_eq_add_neg] at h3
-    linarith
+    nlinarith
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ]
@@ -121,16 +112,16 @@ theorem continuous_electricLinkWeight {s : ℝ} (hs : 0 < s) :
   exact h3.congr fun p ↦ (hasSum_electricLinkWeight hb hT hs p.1 p.2).tsum_eq
 
 include hT in
-/-- **The weight of a link is close to one at low temperatures.** -/
-theorem exists_norm_electricLinkWeight_sub_one_le (hc : 0 < c₀) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ y₀ : ℝ, 0 < y₀ ∧ ∀ s, y₀ ≤ s → ∀ x y, ‖electricLinkWeight hb s x y - 1‖ ≤ δ := by
+/-- **The weight of a link is close to one at low temperatures**: `|K_s - 1| ≤ M e^{-s c₀}` for
+`s ≥ 1`, with the gap `c₀` of the electric energy of a link. -/
+theorem exists_norm_electricLinkWeight_sub_one_le :
+    ∃ M : ℝ, 0 < M ∧ ∀ s, 1 ≤ s → ∀ x y,
+      ‖electricLinkWeight hb s x y - 1‖ ≤ M * Real.exp (-(s * c₀)) := by
   classical
   have hs1 := summable_exp_ev hb hT one_pos
   set M := ∑' k, Real.exp (-(1 * ev k)) with hM
   have hM0 : 0 < M := hs1.tsum_pos (fun _ ↦ (Real.exp_pos _).le) o (Real.exp_pos _)
-  refine ⟨1 + M / (c₀ * δ), by positivity, fun s hs x y ↦ ?_⟩
-  have hs' : M / (c₀ * δ) ≤ s - 1 := by linarith
-  have hs1' : 1 ≤ s := by linarith [show 0 < M / (c₀ * δ) by positivity]
+  refine ⟨Real.exp c₀ * M, by positivity, fun s hs1' x y ↦ ?_⟩
   have h1 := hasSum_electricLinkWeight hb hT (one_pos.trans_le hs1') x y
   -- the constant function
   have ho : (Real.exp (-(s * ev o)) : ℂ) *
@@ -157,14 +148,8 @@ theorem exists_norm_electricLinkWeight_sub_one_le (hc : 0 < c₀) {δ : ℝ} (h�
         (norm_repr_leftHom_rightHom_le hb _ _ k)).trans (Real.exp_le_exp.2 ?_)
       nlinarith [mul_le_mul_of_nonneg_left (hb.le_ev k hk) (sub_nonneg.2 hs1')]
   refine (tsum_of_norm_bounded (hs1.hasSum.mul_left _) hbd).trans ?_
-  rw [← hM]
-  have h3 : M / δ ≤ Real.exp ((s - 1) * c₀) := by
-    have h4 : M / δ ≤ (s - 1) * c₀ := by
-      calc M / δ = M / (c₀ * δ) * c₀ := by field_simp
-        _ ≤ _ := mul_le_mul_of_nonneg_right hs' hc.le
-    linarith [Real.add_one_le_exp ((s - 1) * c₀)]
-  rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
-  rwa [div_le_iff₀ hδ] at h3
+  rw [← hM, show -((s - 1) * c₀) = c₀ + -(s * c₀) by ring, Real.exp_add]
+  exact le_of_eq (by ring)
 
 end Link
 
@@ -176,28 +161,48 @@ variable [SecondCountableTopology G] (hb : IsLinkBasis μ hD hU T b ev o c₀) (
 include hT hTh hinj in
 /-- **Linear confinement at low temperature for the electric Hamiltonian.** Let `G` be a compact
 group of unitary matrices that contains `ω 1` for a number `ω ≠ 1`, with a gap `c₀ > 0` of the
-electric energy of a link. For every `0 < q ≤ 1` and `k` there is `y₀ > 0` such that the following
-holds for `H = Σ_e a_e E_e²` on every finite lattice with at most `k` links at a vertex, without a
-cutoff of the links, at every inverse temperature `β₀` with `β₀ a_e ≥ y₀` for all links: `Z > 0`,
-  and
-`|Z_{xy}| ≤ 4 N² q^{ℓ(x)} Z` for all vertices `x`, `y` and every `ℓ` with `ℓ(y) = 0` that changes by
-at most one along a link. -/
+electric energy of a link. For every `k` there is `C > 0` such that the following holds for
+`H = Σ_e a_e E_e²` on every finite lattice with at most `k` links at a vertex, without a cutoff of
+the links. Let `β₀ a_e ≥ s` for all links, with `C e^{-s c₀} ≤ 1`. Then `Z > 0`, and
+
+`|Z_{xy}| ≤ 4 N² (C e^{-s c₀})^{ℓ(x)} Z`
+
+for all vertices `x`, `y` and every `ℓ` with `ℓ(y) = 0` that changes by at most one along a link. -/
 theorem exists_norm_staticPartition_electric_le [Nonempty n] (hc : 0 < c₀) {z₀ : G} {ω : ℂ}
-    (hz₀ : D z₀ = ω • 1) (hω : ω ≠ 1) (k : ℕ) {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) :
-    ∃ y₀ : ℝ, 0 < y₀ ∧ ∀ {V E P η : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-      [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ} {β₀ : ℝ}
+    (hz₀ : D z₀ = ω • 1) (hω : ω ≠ 1) (k : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V E P η : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+      [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ} {β₀ s : ℝ}
       {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ},
       (∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ k) →
       IsPureThermal hb Λ plaq a (fun _ ↦ 0) β₀ ψ lam p z → (∀ e, 0 < a e) → 0 < β₀ →
-      (∀ e, y₀ ≤ β₀ * a e) →
+      (∀ e, s ≤ β₀ * a e) → C * Real.exp (-(s * c₀)) ≤ 1 →
         0 < (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re ∧
         ∀ (x y : V) (ℓ : V → ℕ), ℓ y = 0 →
           (∀ e, ℓ (Λ.src e) ≤ ℓ (Λ.dst e) + 1 ∧ ℓ (Λ.dst e) ≤ ℓ (Λ.src e) + 1) →
-          ‖staticPartition μ b Λ β₀ ψ lam x y‖ ≤ 4 * (Fintype.card n : ℝ) ^ 2 * q ^ ℓ x *
-            (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re := by
-  obtain ⟨δ, hδ, hδ1, hδ2, hδ3⟩ := exists_expansion_constant k hq hq1
-  obtain ⟨y₀, hy₀, hy⟩ := exists_norm_electricLinkWeight_sub_one_le hb hT hc hδ
-  refine ⟨y₀, hy₀, fun {V E P η} _ _ _ _ _ {Λ plaq a β₀ ψ lam p z} hdeg h ha hβ₀ hs ↦ ?_⟩
+          ‖staticPartition μ b Λ β₀ ψ lam x y‖ ≤
+            4 * (Fintype.card n : ℝ) ^ 2 * (C * Real.exp (-(s * c₀))) ^ ℓ x *
+              (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re := by
+  obtain ⟨M, hM, hy⟩ := exists_norm_electricLinkWeight_sub_one_le hb hT
+  refine ⟨8 * (k + 1) * M + Real.exp c₀, by positivity,
+    fun {V E P η} _ _ _ _ _ {Λ plaq a β₀ s ψ lam p z} hdeg h ha hβ₀ hs hq1 ↦ ?_⟩
+  set q := (8 * (k + 1) * M + Real.exp c₀) * Real.exp (-(s * c₀)) with hqdef
+  have hq : 0 < q := by positivity
+  set δ := M * Real.exp (-(s * c₀)) with hδdef
+  have hδ : 0 < δ := by positivity
+  have hδq : 8 * (k + 1) * δ ≤ q := by
+    rw [hqdef, hδdef, add_mul, ← mul_assoc]
+    exact le_add_of_nonneg_right (by positivity)
+  have hs1 : 1 ≤ s := by
+    have h1 : Real.exp (c₀ + -(s * c₀)) ≤ 1 := by
+      rw [Real.exp_add]
+      refine le_trans ?_ hq1
+      rw [hqdef, add_mul]
+      exact le_add_of_nonneg_left (by positivity)
+    rw [Real.exp_le_one_iff] at h1
+    by_contra! h2
+    nlinarith
+  obtain ⟨hδ1, hδ2, hδ3⟩ := expansion_constants k hδ (hδq.trans hq1)
+  replace hδ2 := hδ2.trans (by linarith : 1 + 8 * (k + 1) * δ ≤ 1 + q)
   set K : E → G → G → ℝ := fun e x y ↦ (electricLinkWeight hb (β₀ * a e) x y).re with hKdef
   have hpos := fun e ↦ mul_pos hβ₀ (ha e)
   have hKc : ∀ e x y, electricLinkWeight hb (β₀ * a e) x y = (K e x y : ℂ) := fun e x y ↦
@@ -205,7 +210,8 @@ theorem exists_norm_staticPartition_electric_le [Nonempty n] (hc : 0 < c₀) {z�
   have hKm : ∀ e, Measurable (Function.uncurry (K e)) := fun e ↦
     (Complex.continuous_re.comp (continuous_electricLinkWeight hb hT (hpos e))).measurable
   have hK : ∀ e x y, |K e x y - 1| ≤ δ := fun e x y ↦ by
-    have h1 := hy _ (hs e) x y
+    have h1 := (hy _ (hs1.trans (hs e)) x y).trans (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right (hs e) hc.le))) hM.le)
     rw [hKc, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real] at h1
     exact h1
   have hZ : ∀ g, loopPartition b Λ β₀ ψ lam g =

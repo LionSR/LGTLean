@@ -31,12 +31,14 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 
 7. **The heat kernel is a heat family** (`LGT.TransferMatrix.isHeatFamily_heatDensity`): the hypotheses of item 2 hold for the kernel of `e^{-s E²}` on `SU(N)`.
 8. **Deconfinement at high temperature** (`LGT.YangMills.exists_electric_deconfinement`, `LGT.YangMills.exists_staticFreeEnergy_electric_le`). For `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 1`, on `(ℤ/L)^D`, `D ≥ 2`: for every `ε > 0` there is `s₀` such that for `a/T = s ≤ s₀` and `L ≥ L₀(s)`, `4 ∣ L`, one has `Z_{xy} ≥ N² (1 - ε) Z` and `F(x, y) ≤ -T log (N² (1 - ε))` for ALL vertices.
-9. **Confinement at low temperature** (`LGT.YangMills.exists_norm_staticPartition_electric_le`). For `H = Σ_e a_e E_e²` of a compact matrix group that contains `ω 1` with `ω ≠ 1` and has a gap of the electric energy of a link, on every finite lattice with at most `k` links at a vertex: for every `0 < q ≤ 1` there is `y₀` such that for `a_e/T ≥ y₀` one has `|Z_{xy}| ≤ 4 N² q^{|x-y|} Z`. So `F` grows at least linearly, if `Z_{xy} > 0` (`LGT.YangMills.le_staticFreeEnergy_of_le`).
+9. **Confinement at low temperature** (`LGT.YangMills.exists_norm_staticPartition_electric_le`). For `H = Σ_e a_e E_e²` of a compact matrix group that contains `ω 1` with `ω ≠ 1` and has the gap `c₀` of `E²` on a link, on every finite lattice with at most `k` links at a vertex: there is `C(k)` such that for `a_e/T ≥ s`, `C e^{-s c₀} ≤ 1`, one has `|Z_{xy}| ≤ 4 N² (C e^{-s c₀})^{|x-y|} Z`. For `SU(N)` on the torus and `Z_{xy} > 0` this is `F(x, y) ≥ (a c₀ - T log C) |x - y| - T log (4 N²)` (`LGT.YangMills.exists_le_staticFreeEnergy_electric`), with `c₀ = C_F` allowed. This is a lower bound of the string tension; that the tension is at most `a C_F` is not in Lean.
+10. **Both phases** (`LGT.YangMills.exists_electric_transition`): existence of the Gibbs state, item 9 and item 8 with `ε = 1/2`, for `SU(N)`, `N ≥ 2`, `D ≥ 2`.
+11. **Laws with a magnetic term, conditionally** (`LGT.TransferMatrix.IsHeatFamily.exists_polyakov_order_law`): item 2 for every reflection positive law `W` with `C₁^{L^D} Π K_s ≤ W ≤ C₂^{L^D} Π K_s`, `C₂ ≤ B C₁`, with `s₀` depending on `B`, but not on `W`.
 
 ## 3. What is missing
 
 * **The identification** of `Z = ∫ Z(g) dg` and `Z_{xy}` with the traces of `e^{-H/T}` over the states with the Gauss law, without and with the static charges. In Lean these integrals are the definitions.
-* **Plaquettes.** For `Z(g)` with a magnetic term `Z(g) ≥ 0` and the comparison with `Π K_s` are not proved. With them, item 4 gives the high-temperature statement for a small ratio of the magnetic term to `T`. There is no statement on the continuum limit.
+* **Plaquettes.** For `Z(g)` with a magnetic term `Z(g) ≥ 0` and the comparison with `Π K_s` are not proved. With them, item 11 gives the high-temperature statement for a small ratio of the magnetic term to `T`. There is no statement on the continuum limit.
 * **One transition.** Nothing is proved between `a/T = s₀` and `a/T = y₀`, and nothing on the order of the transition. The order of the limits is part of item 8: the size `L₀(s)` depends on the temperature, and `4 ∣ L`.
 * **Groups that contain the phases.** For `U(N)` in `D = 2` a logarithmic lower bound on `F` at every temperature is expected. Not started.
 

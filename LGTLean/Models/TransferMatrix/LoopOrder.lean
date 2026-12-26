@@ -250,6 +250,78 @@ theorem IsHeatFamily.exists_bad_le {δ₁ : ℝ}
       exact hbad y (hnear hy) x
     · exact absurd hxy (by rw [hx, hy]; exact fun h ↦ h (Or.inr ⟨rfl, rfl⟩))
 
+/-- **Order for a law comparable with the loop kernel at small `s`.** The statement of
+`LGT.TransferMatrix.IsHeatFamily.exists_loop_order` for every reflection positive law `W` with
+`C₁^{L^D} Π K_s ≤ W ≤ C₂^{L^D} Π K_s`, `C₂ ≤ B C₁`. The number `s₀` depends on `B`, but
+not on `W`. -/
+theorem IsHeatFamily.exists_loop_order_law {D : ℕ} (hD : 2 ≤ D) {δ₁ : ℝ}
+    (hδ₁ : ∀ z ∈ Subgroup.center (specialUnitaryGroup n ℂ),
+      ∀ w ∈ Subgroup.center (specialUnitaryGroup n ℂ), z ≠ w → δ₁ ≤ dist1 (z * w⁻¹))
+    {δ : ℝ} (hδ : 0 < δ) (hδ4 : 4 * δ ≤ δ₁) {ε : ℝ} (hε : 0 < ε) {B : ℝ} (hB : 0 < B) :
+    ∃ s₀ : ℝ, 0 < s₀ ∧ ∀ s, 0 < s → s ≤ s₀ → ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → 4 ∣ L →
+      ∀ W : ((Fin D → ZMod L) → specialUnitaryGroup n ℂ) → ℝ, IsReflectedLaw ν W →
+      ∀ C₁ C₂ : ℝ, 0 < C₁ → 0 ≤ C₂ → C₂ ≤ B * C₁ →
+      (∀ g, C₁ ^ L ^ D * kernelWeight (loopKernel ν p s) torusSrc torusDst g ≤ W g) →
+      (∀ g, W g ≤ C₂ ^ L ^ D * kernelWeight (loopKernel ν p s) torusSrc torusDst g) →
+      ∀ c : (Fin D → ZMod L) → Bool, (∀ x i, c (x + Pi.single i 1) = !c x) →
+        ∀ z ∈ Subgroup.center (specialUnitaryGroup n ℂ), ∀ x y : Fin D → ZMod L,
+          0 < ∫ g, W g ∂Measure.pi (fun _ : Fin D → ZMod L ↦ ν) ∧
+          1 - ε ≤ (∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν)⁻¹ *
+            ∫ g, W g *
+              ((1 - ((centerSymbol δ z (g x) : ℕ) : ℝ)) * (1 - ((centerSymbol δ z (g y) : ℕ) : ℝ)))
+                ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν := by
+  obtain ⟨e, c₁, C, he, hc₁, hC, hest⟩ := hp.exists_estimates
+  set r : ℝ := min (1 / (16 * Real.exp 1)) (ε / (256 * Real.exp 1 * D + 4)) with hr
+  have hr0 : 0 < r := by positivity
+  have hr1 : 16 * Real.exp 1 * r ≤ 1 := by
+    have h1 : r ≤ 1 / (16 * Real.exp 1) := min_le_left _ _
+    rwa [le_div_iff₀ (by positivity), mul_comm] at h1
+  have hr2 : (256 * Real.exp 1 * D + 4) * r ≤ ε := by
+    have h1 : r ≤ ε / (256 * Real.exp 1 * D + 4) := min_le_right _ _
+    rwa [le_div_iff₀ (by positivity), mul_comm] at h1
+  set θ : ℝ := min 1 (r ^ 2 * c₁ / (B * 2 ^ (2 * D + 1))) with hθ
+  have hθ0 : 0 < θ := by positivity
+  obtain ⟨s₀, hs₀, hs₀1, hbad⟩ := hp.exists_bad_le hδ₁ hδ hδ4 (pow_pos hθ0 (2 ^ (D + 1)))
+  refine ⟨s₀, hs₀, fun s hs hss ↦ ?_⟩
+  obtain ⟨hlow, hvol, -⟩ := hest s hs (hss.trans hs₀1)
+  obtain ⟨L₀, hL₀⟩ := pow_unbounded_of_one_lt (p s 1) one_lt_two
+  have hM1 := hp.one_le hs
+  have hM0 : 0 < p s 1 := one_pos.trans_le hM1
+  refine ⟨L₀, fun L _ hL hL4 W hWr C₁ C₂ hC₁ hC₂ hCB hW₁ hW₂ c hc z hz x y ↦ ?_⟩
+  have hv0 : 0 < ν.real (groupBall (n := n) (e * √s)) :=
+    groupBall_pos ν (mul_pos he (Real.sqrt_pos.2 hs))
+  have key := hWr.law_order (hp.isLinkKernel hs) (σ := centerSymbol δ z)
+    (measurable_centerSymbol δ z) c hC₁ hC₂ hW₁ hW₂ hL4 hD hc hM1 (hp.loopKernel_le hs) hθ0.le
+    (min_le_left _ _)
+    (fun x y h ↦ hbad s hs hss z hz x y h) (isClosed_groupBall _).measurableSet hv0 le_rfl
+    (half_pos hM0) hlow (hL₀.le.trans (pow_le_pow_right₀ one_le_two hL)) hr0.le hr1 ?_ x y
+  · exact ⟨key.1, le_trans (by linarith) key.2⟩
+  · have h1 : θ * (B * 2 ^ (2 * D + 1)) ≤ r ^ 2 * c₁ := by
+      have : θ ≤ r ^ 2 * c₁ / (B * 2 ^ (2 * D + 1)) := min_le_right _ _
+      rwa [le_div_iff₀ (by positivity)] at this
+    obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
+    have h2 : 2 ^ (2 * (d + 1) + 1) = (2 : ℝ) ^ (d + 1 + 1) * 2 ^ (d + 1) := by
+      rw [← pow_add]
+      congr 1
+      ring
+    rw [Nat.add_sub_cancel, div_pow]
+    have h3 : B * (2 ^ (d + 1 + 1) * θ * p s 1 ^ d) * 2 ^ (d + 1) ≤
+        r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) * p s 1 ^ (d + 1)) := by
+      calc _ = θ * (B * 2 ^ (2 * (d + 1) + 1)) * p s 1 ^ d := by rw [h2]; ring
+        _ ≤ r ^ 2 * c₁ * p s 1 ^ d := by gcongr
+        _ ≤ r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) * p s 1) * p s 1 ^ d := by gcongr
+        _ = _ := by ring
+    have h4 : B * (2 ^ (d + 1 + 1) * θ * p s 1 ^ d) ≤
+        r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) * (p s 1 ^ (d + 1) / 2 ^ (d + 1))) := by
+      rw [← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ (by positivity)]
+      exact h3
+    calc _ ≤ B * C₁ * (2 ^ (d + 1 + 1) * θ * p s 1 ^ d) :=
+          mul_le_mul_of_nonneg_right hCB (by positivity)
+      _ = C₁ * (B * (2 ^ (d + 1 + 1) * θ * p s 1 ^ d)) := by ring
+      _ ≤ C₁ * (r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) *
+            (p s 1 ^ (d + 1) / 2 ^ (d + 1)))) := mul_le_mul_of_nonneg_left h4 hC₁.le
+      _ = _ := by ring
+
 /-- **Order of the Polyakov loops at small `s`.** Let `D ≥ 2` and let `p` be a heat family on
 `SU(N)` with the loop kernel `K_s`. For every `ε > 0` and every small `δ > 0` there is `s₀` such
 that for `0 < s ≤ s₀`, all large `L` with `4 ∣ L`, every central element `z` and ALL vertices `x`,
@@ -270,47 +342,11 @@ theorem IsHeatFamily.exists_loop_order {D : ℕ} (hD : 2 ≤ D) {δ₁ : ℝ}
             ∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g *
               ((1 - ((centerSymbol δ z (g x) : ℕ) : ℝ)) * (1 - ((centerSymbol δ z (g y) : ℕ) : ℝ)))
                 ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν := by
-  obtain ⟨e, c₁, C, he, hc₁, hC, hest⟩ := hp.exists_estimates
-  set r : ℝ := min (1 / (16 * Real.exp 1)) (ε / (256 * Real.exp 1 * D + 4)) with hr
-  have hr0 : 0 < r := by positivity
-  have hr1 : 16 * Real.exp 1 * r ≤ 1 := by
-    have h1 : r ≤ 1 / (16 * Real.exp 1) := min_le_left _ _
-    rwa [le_div_iff₀ (by positivity), mul_comm] at h1
-  have hr2 : (256 * Real.exp 1 * D + 4) * r ≤ ε := by
-    have h1 : r ≤ ε / (256 * Real.exp 1 * D + 4) := min_le_right _ _
-    rwa [le_div_iff₀ (by positivity), mul_comm] at h1
-  set θ : ℝ := min 1 (r ^ 2 * c₁ / 2 ^ (2 * D + 1)) with hθ
-  have hθ0 : 0 < θ := by positivity
-  obtain ⟨s₀, hs₀, hs₀1, hbad⟩ := hp.exists_bad_le hδ₁ hδ hδ4 (pow_pos hθ0 (2 ^ (D + 1)))
+  obtain ⟨s₀, hs₀, h⟩ := hp.exists_loop_order_law hD hδ₁ hδ hδ4 hε one_pos
   refine ⟨s₀, hs₀, fun s hs hss ↦ ?_⟩
-  obtain ⟨hlow, hvol, -⟩ := hest s hs (hss.trans hs₀1)
-  obtain ⟨L₀, hL₀⟩ := pow_unbounded_of_one_lt (p s 1) one_lt_two
-  have hM1 := hp.one_le hs
-  have hM0 : 0 < p s 1 := one_pos.trans_le hM1
-  refine ⟨L₀, fun L _ hL hL4 c hc z hz x y ↦ ?_⟩
-  have hv0 : 0 < ν.real (groupBall (n := n) (e * √s)) :=
-    groupBall_pos ν (mul_pos he (Real.sqrt_pos.2 hs))
-  have key := (hp.isLinkKernel hs).kernel_order (L := L) (σ := centerSymbol δ z)
-    (measurable_centerSymbol δ z) c hL4 hD hc hM1 (hp.loopKernel_le hs) hθ0.le (min_le_left _ _)
-    (fun x y h ↦ hbad s hs hss z hz x y h) (isClosed_groupBall _).measurableSet hv0 le_rfl
-    (half_pos hM0) hlow (hL₀.le.trans (pow_le_pow_right₀ one_le_two hL)) hr0.le hr1 ?_ x y
-  · exact ⟨key.1, le_trans (by linarith) key.2⟩
-  · have h1 : θ * 2 ^ (2 * D + 1) ≤ r ^ 2 * c₁ := by
-      have : θ ≤ r ^ 2 * c₁ / 2 ^ (2 * D + 1) := min_le_right _ _
-      rwa [le_div_iff₀ (by positivity)] at this
-    obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
-    have h2 : 2 ^ (2 * (d + 1) + 1) = (2 : ℝ) ^ (d + 1 + 1) * 2 ^ (d + 1) := by
-      rw [← pow_add]
-      congr 1
-      ring
-    rw [Nat.add_sub_cancel, div_pow]
-    have h3 : (2 : ℝ) ^ (d + 1 + 1) * θ * p s 1 ^ d * 2 ^ (d + 1) ≤
-        r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) * p s 1 ^ (d + 1)) := by
-      calc _ = θ * 2 ^ (2 * (d + 1) + 1) * p s 1 ^ d := by rw [h2]; ring
-        _ ≤ r ^ 2 * c₁ * p s 1 ^ d := by gcongr
-        _ ≤ r ^ 2 * (ν.real (groupBall (n := n) (e * √s)) * p s 1) * p s 1 ^ d := by gcongr
-        _ = _ := by ring
-    rw [← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ (by positivity)]
-    exact h3
+  obtain ⟨L₀, hL₀⟩ := h s hs hss
+  refine ⟨L₀, fun L _ hL hL4 ↦ hL₀ L hL hL4 _ ((hp.isLinkKernel hs).isReflectedLaw
+    ((even_iff_two_dvd).2 ((by norm_num : 2 ∣ 4).trans hL4))) 1 1 one_pos zero_le_one (by norm_num)
+    (fun g ↦ by rw [one_pow, one_mul]) fun g ↦ by rw [one_pow, one_mul]⟩
 
 end LGT.TransferMatrix
