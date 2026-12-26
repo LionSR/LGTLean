@@ -1860,6 +1860,7 @@ import LGTLean.Net.SchriefferWolff.UnboundedFoldyWouthuysen
 import LGTLean.Net.SchriefferWolff.UnboundedOperator
 import LGTLean.Net.SchriefferWolff.VacuumConfigurations
 import LGTLean.Net.SchriefferWolff.VacuumEnergy
+import LGTLean.Net.SeamCluster
 import LGTLean.Net.SectorDecomposition
 import LGTLean.Net.SectorEntropy
 import LGTLean.Net.SectorSeparator
