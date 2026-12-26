@@ -159,16 +159,16 @@ diagonal in the quark numbers, also at coloured vertices. **In Lean** for `SU(N)
 space: `P T_e² P = (|t|²/N) [n_x (N - n_y) + n_y (N - n_x)] P` (`LGTLean/Reduction/SecondOrderHopping.lean`,
 `corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Examples/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
 only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The first generator is explicit, `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` with
-`[H_E, S_e] = T_e P_e + P_e T_e` on the whole space (`LGTLean/Reduction/HoppingGenerator.lean`, `electric_lie_hopGenerator`). The series, the later steps and
-their bounds are not in Lean.
+`[H_E, S_e] = T_e P_e + P_e T_e` on the whole space (`LGTLean/Reduction/HoppingGenerator.lean`, `electric_lie_hopGenerator`). The steps and
+their bounds are in Lean as well, see the end of this section.
 
 **The operator `C` needs real coefficients.** It maps `t_e ψ†_x U_e ψ_y + h.c.` to the same term with the complex conjugate of `t_e`, and
 `β tr U_p + β̄ tr U_p†` to the term with `β̄`. So `t_e` and `β_p` have to be real and the lattice bipartite; staggered signs `±1` are allowed.
 **In Lean** (`LGTLean/Examples/ChargeConjugation.lean`, `IsLinkBasis.exists_chargeConjugation`): on the untruncated `ℓ²` of the
 configurations, for `SU(N)` and other compact groups with such a conjugation, there is a unitary `C` that commutes with these terms, does
 not change the electric energy of any link, and maps `n_x` to `N - n_x` at every vertex. It commutes with every `P_e`, and for `SU(N)` it maps
-the gauge transformation `ḡ` to `g`, so that it preserves the gauge-invariant states. So it has matrix elements only between configurations with the same value of every `h_e`. That the terms
-which the finitely many steps of 3.3 produce commute with `C` is not in Lean, since the steps are not. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
+the gauge transformation `ḡ` to `g`, so that it preserves the gauge-invariant states. So it has matrix elements only between configurations with the same value of every `h_e`. The terms
+which the steps of 3.3 produce commute with `C`, since they stay in the spaces of `LGTLean/Reduction/TwoPatterns.lean`. The second order is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
 
 `w_e = 1 - [n_x (N - n_y) + n_y (N - n_x)] / N² ∈ {0} ∪ [1/N, 1]`
 
@@ -176,7 +176,7 @@ in place of the definition of 3.1, `P_X` on the whole Hilbert space is exactly t
 the even operators of the whole Hilbert space are the net. The smallest positive value of `H₀` is `2DJ/N` on all states and `2DJ` on the
 gauge-invariant ones (for `J` small against `E₁`), and since every step commutes with the gauge transformations, the bound of the gap holds on both with its own value.
 
-**The flux steps of 3.3 need their own scale (a correction, paper only).** The generator `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` has the norm `C x`, but it leads
+**The flux steps of 3.3 need their own scale (a correction, now in Lean).** The generator `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` has the norm `C x`, but it leads
 from a state whose energy inside the support can be as small as `J/N = x² E₁` to one of energy `≥ E₁`. In the norm of section 1, relative to `max(E(λ), J/N)`,
 the sum of the final energies is of size `x E₁ / (x² E₁) = 1/x`: the bound for the products in 2.4 does not apply to `S_e` with a small constant. So the
 steps are done with the electric part of the `h_e` only and with `E₁` in place of `J/N`:
@@ -190,13 +190,26 @@ steps are done with the electric part of the `h_e` only and with `E₁` in place
   costs a part of `κ`. Elements from a state with flux inside `X` keep their size, since the initial energy is `≥ E₁`; elements from low states are divided by `x² E₁`, which gives
   `C x` for low to low and `C x^{m-1}` for low to high after `m` steps. So `m = 2` would do for low to high; four is safe.
 
-**The labels have to separate the representations (a second correction to 3.3, paper only).** The norm is a sum over the values of the final energies. The remark
+**The labels have to separate the representations (a second correction to 3.3, now in Lean).** The norm is a sum over the values of the final energies. The remark
 "a hop leads to at most `N` others" concerns representations, not energies: one value of `E²` can belong to several representations, and a hop from all of them
 together reaches more values. For one link this can be repaired by a count of the values near the initial one, but for a plaquette the four counts multiply. Repair:
 write the energy of a link as `E² = (E² - g) + g`, where `g` is a function of the representation, `g = 0` for the trivial one, different for different representations,
 and with values between two positive constants below `C_F` otherwise. Both parts are in `{0} ∪ [c, ∞)`, their sum is unchanged, and their values determine the representation.
 The number of representations that one link variable reaches from `J` is at most `N²`: with the multiplicities `m_K` of `K` in `J ⊗ F`,
 `Σ_K m_K² = ∫ |χ_J|² |χ_F|² ≤ N² ∫ |χ_J|² = N²`. So the column sum of a hop is at most `N²` times its norm, and that of a plaquette at most `N⁸` times, uniformly.
+
+**Lean status of 3.3.** Two steps suffice. Proved without a truncation, with an explicit constant that does not contain the size of the lattice:
+
+- the steps relative to the electric energies, `LGT.PatternGap.exists_flux_steps`, and the conversion to the energies with the walls,
+  `LGT.PatternGap.exists_wall_form` (`LGTLean/Reduction/FluxWalls.lean`);
+- the labels, with at most `4 N²` reached by a link variable: `LGT.YangMills.exists_isLinkBasis_isFluxLabel`. Lean counts the two orientations and a
+  representation together with its dual, so the number is four times that of the text. For all terms the bound `(4 N² + 1)⁴` per energy is used, which is
+  far from sharp;
+- the second order, `J w_e - J` for a hop and `-2 |β_p|²/ε_p` for a plaquette, and the vanishing of the products of different terms
+  (`LGTLean/Examples/PatternCreators.lean`). Two different plaquettes must have different sets of links;
+- the result for the lattice, `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le` (`LGTLean/Examples/PatternWallsUniform.lean`).
+
+**Not yet in Lean:** the hypotheses of the last theorem put together for `SU(N)`, `N ≥ 3`, on the torus, and the final theorem on the two vacua and the gap.
 
 ## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
 
