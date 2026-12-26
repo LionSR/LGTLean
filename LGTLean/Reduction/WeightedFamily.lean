@@ -20,7 +20,7 @@ energy `H₀` with the weight `e^{ε |X|}` in the sum over the sets
 (`LGT.PatternGap.norm_inner_expConj_sum_le`). So
 `(H₀ + J)^{-1/2} e^F (∑_X V_X + W) e^{-F} (H₀ + J)^{-1/2}` has a small norm
 (`LGT.PatternGap.norm_relative_expConj_le`), as the equation for the graph of a band
-(`LGT.exists_bandGraph_conj`) requires.
+(`LGT.exists_invariant_graph`) requires.
 
 An example of a function `F` is `ε` times the least size of a connected set that contains a given
 site and all sites with energy.

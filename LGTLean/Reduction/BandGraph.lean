@@ -25,8 +25,8 @@ If `W` is only small relative to `H₀`, one multiplies with powers of the energ
 This file solves the last equation in a complete normed ring (`LGT.exists_bandGraph`). The solution
 lies in every closed set that contains zero and is preserved by the right side. So it inherits
 symmetries, invariant subspaces, and the decay that is expressed by the norms of conjugates
-`e^F y e^{-F}` (`LGT.exists_bandGraph_conj`). The operator `(1 + X* X)^{-1/2}`,
-which makes a basis of the band orthonormal, is found in the same way (`LGT.exists_inverse_root`).
+`e^F y e^{-F}` (`LGT.exists_invariant_graph`). The operator `(1 + X* X)^{-1/2}`, which makes a
+basis of the band orthonormal, is found in the same way (`LGT.exists_inverse_root`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -163,27 +163,6 @@ theorem exists_bandGraph (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖
   · exact mul_nonneg zero_le_four (mul_nonneg ((norm_nonneg _).trans hS) ((norm_nonneg _).trans hw))
   · change Continuous fun y ↦ T * y * Q * w * (Q + y) - S * w * (Q + y)
     fun_prop
-
-/-- **The decay of the graph.** Let `α` be continuous endomorphisms of the ring, for example
-conjugations with `e^F`, that fix `Q`, `S`, `T`, and with `‖α w‖ ≤ s`. Then the solution of
-`LGT.exists_bandGraph` satisfies `‖α y‖ ≤ 4 q s` for all of them. -/
-theorem exists_bandGraph_conj {J : Type*} {α : J → 𝓐 →+* 𝓐} (hα : ∀ j, Continuous (α j))
-    (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖ ≤ q) (hT : ‖T‖ ≤ q) (hqs : 8 * (q * s) ≤ 1)
-    (hαQ : ∀ j, α j Q = Q) (hαS : ∀ j, α j S = S) (hαT : ∀ j, α j T = T)
-    (hαw : ∀ j, ‖α j w‖ ≤ s) : ∃ y : 𝓐, bandMap Q w S T y = y ∧ ‖y‖ ≤ 4 * (q * s) ∧
-      (∀ j, ‖α j y‖ ≤ 4 * (q * s)) ∧ ∀ M : Set 𝓐, IsClosed M → 0 ∈ M →
-        (∀ y ∈ M, ‖y‖ ≤ 4 * (q * s) → bandMap Q w S T y ∈ M) → y ∈ M := by
-  have hr0 : 0 ≤ 4 * (q * s) :=
-    mul_nonneg zero_le_four (mul_nonneg ((norm_nonneg _).trans hS) ((norm_nonneg _).trans hw))
-  obtain ⟨y, h1, h2, h3⟩ := exists_bandGraph hQ hw hS hT hqs
-  refine ⟨y, h1, h2, fun j ↦ ?_, h3⟩
-  refine h3 {y | ‖α j y‖ ≤ 4 * (q * s)} (isClosed_le (hα j).norm continuous_const)
-    (by simpa using hr0) fun y hy _ ↦ ?_
-  have h4 : α j (bandMap Q w S T y) = bandMap Q (α j w) S T (α j y) := by
-    simp only [bandMap, map_sub, map_mul, map_add, hαQ, hαS, hαT]
-  change ‖α j (bandMap Q w S T y)‖ ≤ _
-  rw [h4]
-  exact norm_bandMap_le hQ (hαw j) hS hT hqs hy
 
 /-! ### The inverse of a square root -/
 

@@ -4405,7 +4405,10 @@ All levels above one pattern (`Reduction/PatternLevels.lean`, `LGT.PatternGap.ex
 those of the unperturbed energy up to a relative error, uniformly in the volume and in the level. For the pure gauge theory at
 strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Examples/PureGaugeSpectrum.lean`
 (`LGT.YangMills.exists_spectrum_specialUnitary`). The isolated band of glueballs of `SU(N)` on the torus, uniformly in the volume:
-`Examples/GlueballBand.lean` (`LGT.YangMills.exists_glueball_band`). Next: its dispersion relation; record in
+`Examples/GlueballBand.lean` (`LGT.YangMills.exists_glueball_band`). It has an orthonormal basis labelled by the plaquettes and
+the orientations, in which the Hamiltonian is a hopping matrix with exponentially decaying elements
+(`LGT.YangMills.exists_glueball_particle`; without gauge theory `Reduction/BandLocality.lean`,
+`LGT.PatternGap.exists_local_band`). Next: its dispersion relation; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

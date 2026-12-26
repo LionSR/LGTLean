@@ -264,46 +264,59 @@ theorem fst_eq_of_repr_leftRight_ne_zero (hR : IsIrrepBasis R b) (g h : G)
 def plaquetteStrength (N M : ℕ) (c : ℝ) : ℝ :=
   ((M + 1) ^ 4 : ℕ) ^ 8 * (2 * (N : ℝ) ^ 5) / (c / 4)
 
-/-- **All energy levels of the pure gauge theory at strong coupling.** Let `b` be an orthonormal
-basis of matrix elements of the irreducible representations `J` of the compact group, with the
-electric energies `C(J)`, `C(J) ≥ c > 0` for the nontrivial ones. There are `x₀ > 0` and `K ≥ 0`
-that depend on the group and on `q` only, with the following property. On a finite lattice let the
-plaquettes have four steps, let at most `q` of them contain a given link, and let `0 < a`,
-`|β_p| ≤ θ ≤ x₀ a`. Then the levels `E_k` of
-`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` on the gauge-invariant states, without a cutoff of the
-links, satisfy
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The energies vanish in the state without flux. -/
+theorem splitEnergy_vacuum {E : Type*} {a : ℝ} (hO : IsIrrepLabel b C ℓ o.1 c M) (i : E × Bool) :
+    splitEnergy C ℓ a i (fun _ ↦ o) = 0 := by
+  rcases i with ⟨e, _ | _⟩
+  · change a * (C o.1 - ℓ o.1) = 0
+    rw [hO.vacuum, hO.energy_vacuum, sub_self, mul_zero]
+  · change a * ℓ o.1 = 0
+    rw [hO.vacuum, mul_zero]
 
-`|E_k - E_0 - e_k| ≤ K (θ / a) e_k`
+/-- The size of the family of the plaquettes relative to `θ / a`, at most `q` of them at a link. -/
+def plaquetteFamilySize (N M q : ℕ) (c : ℝ) : ℝ :=
+  (q + 1) * Real.exp (1 * (4 : ℕ)) * plaquetteStrength N M c
 
-for the levels `e_k` of `a Σ_e E_e²`, for every `k` for which there are `k + 1` independent
-gauge-invariant states. -/
-theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
+theorem plaquetteFamilySize_pos {N M q : ℕ} (hN : 0 < N) (hc : 0 < c) :
+    0 < plaquetteFamilySize N M q c := by
+  have : (0 : ℝ) < N := by exact_mod_cast hN
+  rw [plaquetteFamilySize, plaquetteStrength]
+  positivity
+
+/-- **The plaquettes as a family of local operators relative to the electric energy**, in the form
+that the theorems on Hamiltonians above one pattern need: the energies are the two parts of the
+energies of the links, the pattern is the state without flux, and the supports are in a class `𝒮` of
+sets of links that contains the plaquettes and the unions of its sets that meet, for example all
+sets, or the connected ones. -/
+theorem exists_family_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hO : IsIrrepLabel b C ℓ o.1 c M)
-    (ho : Subsingleton (d o.1)) (q : ℕ) :
-    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ K * x₀ ≤ 1 / 4 ∧ ∀ {V E P : Type*} [Fintype V] [DecidableEq V]
-      [Fintype E] [DecidableEq E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
-      {β : P → ℂ} {a θ : ℝ}, (∀ p, (plaq p).2.steps.length = 4) →
-      (∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ q) → 0 < a → 0 ≤ θ →
-      θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
-      ∀ k : ℕ, (levelBounds (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k).Nonempty →
-        |level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
-            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) k -
-          level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
-            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) 0 -
-          level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k| ≤
-        K * (θ / a) * level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k := by
-  obtain ⟨a₀, K₀, ha₀, hK₀, hKa, H⟩ := exists_levels (κ₀ := 1) one_pos
+    (ho : Subsingleton (d o.1)) {q : ℕ} {V E P : Type*} [Fintype V] [DecidableEq V]
+    [Fintype E] [DecidableEq E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
+    {β : P → ℂ} {a θ : ℝ} (h4 : ∀ p, (plaq p).2.steps.length = 4)
+    (hq : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ q) (ha : 0 < a)
+    (hθ : 0 ≤ θ) (hβ : ∀ p, ‖β p‖ ≤ θ) {𝒮 : Set (Finset E)}
+    (h𝒮 : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮) (hplaq : ∀ p, (plaq p).2.links ∈ 𝒮) :
+    ∃ (𝒞 : Finset E → Submodule ℂ (ConfigL2 E (Σ J, d J × d J) →L[ℂ]
+        ConfigL2 E (Σ J, d J × d J)))
+      (Vt : Finset E → ConfigL2 E (Σ J, d J × d J) →L[ℂ] ConfigL2 E (Σ J, d J × d J))
+      (v : Finset E → ℝ),
+      (∀ (i : E × Bool) (x : E → Σ J, d J × d J), splitEnergy C ℓ a i x = 0 ∨
+        a * c / 4 ≤ splitEnergy C ℓ a i x) ∧
+      (∀ n₀, IsPatternSpace (splitEnergy C ℓ a) (fun i : E × Bool ↦ {i.1}) 𝒞 n₀) ∧
+      (∀ X, ∀ A ∈ 𝒞 X, ∀ x y, (∃ e ∉ X, x e ≠ y e) → A (ketL2 y) x = 0) ∧
+      (∀ X, ∀ A ∈ 𝒞 X, A ≠ 0 → X ∈ 𝒮) ∧
+      (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ invariantLinks b Λ, A ψ ∈ invariantLinks b Λ) ∧
+      IsBoundedFamily (splitEnergy C ℓ a) (fun i : E × Bool ↦ {i.1}) (a * c / 4) 𝒞 Vt v ∧
+      (∀ X, IsSelfAdjoint (Vt X)) ∧
+      HasWeight 1 v (plaquetteFamilySize (Fintype.card n) M q c * (θ / a)) ∧
+      ∑ X, Vt X = ∑ p, hb.magneticOperator (β p) (plaq p).2.steps := by
   set w := plaquetteStrength (Fintype.card n) M c with hw
+  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hw0 : 0 < w := by
-    have : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
     rw [hw, plaquetteStrength]
     positivity
-  set K₁ : ℝ := (q + 1) * Real.exp (1 * (4 : ℕ)) * w with hK₁
-  have hK₁0 : 0 < K₁ := by positivity
-  refine ⟨a₀ / K₁, K₀ * K₁, by positivity, by positivity, ?_, ?_⟩
-  · calc K₀ * K₁ * (a₀ / K₁) = K₀ * a₀ := by field_simp
-      _ ≤ 1 / 4 := hKa
-  intro V E P _ _ _ _ _ Λ plaq β a θ h4 hq ha hθ hθx hβ k hk
   classical
   have hne : Nonempty (Σ J, d J × d J) := ⟨o⟩
   -- the energies
@@ -356,10 +369,10 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
   have hr : IsOddOrder (X := fun _ : E ↦ Σ J, d J × d J) p₀ r₀ :=
     fun _ _ _ _ _ h ↦ absurd h zero_ne_one
   have h𝒞 : ∀ n₀, IsPatternSpace (splitEnergy C ℓ a) I
-      (symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ Set.univ 𝒲) n₀ := fun n₀ ↦
-    isPatternSpace_of_single (p := fun _ ↦ o) hr
+      (symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲) n₀ := fun n₀ ↦
+    isPatternSpace_of_single_of_class (p := fun _ ↦ o) h𝒮 hr
       (by rintro _ ⟨g, rfl⟩; exact linksGaugeL2_mem_unitary hb g) hhI h𝒲
-      (fun X x hx e he ↦ hℓo _ (by
+      (fun X _ x hx e he ↦ hℓo _ (by
         have h1 : a * ℓ (x e).1 = 0 := hx (e, true) (Finset.singleton_subset_iff.2 he)
         exact (mul_eq_zero.1 h1).resolve_left ha.ne')) n₀
   -- the plaquettes
@@ -371,17 +384,16 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
       (configNet E (Σ J, d J × d J)).region (plaq p).2.links := fun p ↦
     hb.magneticOperator_mem (hsteps p) _
   have hmem : ∀ p, hb.magneticOperator (β p) (plaq p).2.steps ∈
-      symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ Set.univ 𝒲 (plaq p).2.links := fun p ↦ by
+      symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲 (plaq p).2.links := fun p ↦ by
     have h1 : hb.magneticOperator (β p) (plaq p).2.steps ∈ fermionRegion p₀ r₀ (plaq p).2.links :=
       MatterSites.mem_fermionRegion_of_configNet (hreg p) fun _ _ _ _ ↦ rfl
-    refine (mem_symmetricSpace (Set.mem_univ _)).2 ⟨h1, fun i hi x y hxy ↦ ?_, ?_⟩
+    refine (mem_symmetricSpace (hplaq p)).2 ⟨h1, fun i hi x y hxy ↦ ?_, ?_⟩
     · refine hhI i x y fun e he ↦ ?_
       by_contra hne
       refine hxy (apply_eq_zero_of_mem_fermionRegion h1 ⟨e, fun h ↦ hi ?_, hne⟩)
       exact Finset.singleton_subset_iff.2 (Finset.mem_singleton.1 he ▸ h)
     · rintro _ ⟨g, rfl⟩
       exact commute_linksGaugeL2_magneticOperator hb g (β p) (plaq p)
-  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hcol : ∀ p, HasEnergyColumn (splitEnergy C ℓ a) I (a * c / 4) (plaq p).2.links
       (hb.magneticOperator (β p) (plaq p).2.steps) (w * (θ / a)) := fun p ↦ by
     have h1 : ‖hb.magneticOperator (β p) (plaq p).2.steps‖ ≤ 2 * θ * (Fintype.card n : ℝ) ^ 5 := by
@@ -427,7 +439,7 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
   have hVs : ∑ X, Vt X = ∑ p, hb.magneticOperator (β p) (plaq p).2.steps :=
     Finset.sum_fiberwise _ _ _
   have hV : IsBoundedFamily (splitEnergy C ℓ a) I (a * c / 4)
-      (symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ Set.univ 𝒲) Vt
+      (symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲) Vt
         fun X ↦ ∑ p with (plaq p).2.links = X, w * (θ / a) := by
     refine ⟨fun X ↦ Submodule.sum_mem _ fun p hp ↦ ?_,
       fun X ↦ Finset.sum_nonneg fun _ _ ↦ by positivity, fun X ↦ ?_⟩
@@ -437,31 +449,76 @@ theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b
       have h1 := hcol p
       rw [(Finset.mem_filter.1 hp).2] at h1
       exact h1
-  have hW : HasWeight 1 (fun X ↦ ∑ p with (plaq p).2.links = X, w * (θ / a)) (K₁ * (θ / a)) :=
+  have hW : HasWeight 1 (fun X ↦ ∑ p with (plaq p).2.links = X, w * (θ / a)) 
+      (plaquetteFamilySize (Fintype.card n) M q c * (θ / a)) :=
     (hasWeight_termFamily hcard hq zero_le_one (by positivity)).mono
       (fun X ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) le_rfl (by
-        rw [hK₁, mul_assoc _ w]
+        rw [plaquetteFamilySize, ← hw, mul_assoc _ w]
         gcongr
         linarith)
+  refine ⟨symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ 𝒮 𝒲, Vt, _, hh, h𝒞, fun X A hA x y hxy ↦ ?_,
+    fun X A hA hA0 ↦ ?_, fun X A hA ψ hψ ↦ ?_, hV,
+    fun X ↦ isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _, hW, hVs⟩
+  · by_cases hX : X ∈ 𝒮
+    · exact apply_eq_zero_of_mem_fermionRegion ((mem_symmetricSpace hX).1 hA).1 hxy
+    · rw [eq_zero_of_mem_symmetricSpace hX hA]
+      rfl
+  · by_contra hX
+    exact hA0 (eq_zero_of_mem_symmetricSpace hX hA)
+  · by_cases hX : X ∈ 𝒮
+    · refine mem_invariantLinks.2 fun g ↦ ?_
+      have h1 := ((mem_symmetricSpace hX).1 hA).2.2 _ ⟨g, rfl⟩
+      have h2 : linksGaugeL2 b Λ g (A ψ) = A (linksGaugeL2 b Λ g ψ) :=
+        DFunLike.congr_fun h1.eq ψ
+      rw [h2, mem_invariantLinks.1 hψ g]
+    · rw [eq_zero_of_mem_symmetricSpace hX hA]
+      exact Submodule.zero_mem _
+
+/-- **All energy levels of the pure gauge theory at strong coupling.** Let `b` be an orthonormal
+basis of matrix elements of the irreducible representations `J` of the compact group, with the
+electric energies `C(J)`, `C(J) ≥ c > 0` for the nontrivial ones. There are `x₀ > 0` and `K ≥ 0`
+that depend on the group and on `q` only, with the following property. On a finite lattice let the
+plaquettes have four steps, let at most `q` of them contain a given link, and let `0 < a`,
+`|β_p| ≤ θ ≤ x₀ a`. Then the levels `E_k` of
+`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` on the gauge-invariant states, without a cutoff of the
+links, satisfy
+
+`|E_k - E_0 - e_k| ≤ K (θ / a) e_k`
+
+for the levels `e_k` of `a Σ_e E_e²`, for every `k` for which there are `k + 1` independent
+gauge-invariant states. -/
+theorem exists_levels_pureGauge [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
+    (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hO : IsIrrepLabel b C ℓ o.1 c M)
+    (ho : Subsingleton (d o.1)) (q : ℕ) :
+    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ K * x₀ ≤ 1 / 4 ∧ ∀ {V E P : Type*} [Fintype V] [DecidableEq V]
+      [Fintype E] [DecidableEq E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
+      {β : P → ℂ} {a θ : ℝ}, (∀ p, (plaq p).2.steps.length = 4) →
+      (∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ q) → 0 < a → 0 ≤ θ →
+      θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
+      ∀ k : ℕ, (levelBounds (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k).Nonempty →
+        |level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
+            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) k -
+          level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1)
+            (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) 0 -
+          level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k| ≤
+        K * (θ / a) * level (invariantLinks b Λ) (fun x ↦ ∑ e, a * C (x e).1) 0 k := by
+  obtain ⟨a₀, K₀, ha₀, hK₀, hKa, H⟩ := exists_levels (κ₀ := 1) one_pos
+  set K₁ : ℝ := plaquetteFamilySize (Fintype.card n) M q c with hK₁
+  have hK₁0 : 0 < K₁ := plaquetteFamilySize_pos Fintype.card_pos hc
+  refine ⟨a₀ / K₁, K₀ * K₁, by positivity, by positivity, ?_, ?_⟩
+  · calc K₀ * K₁ * (a₀ / K₁) = K₀ * a₀ := by field_simp
+      _ ≤ 1 / 4 := hKa
+  intro V E P _ _ _ _ _ Λ plaq β a θ h4 hq ha hθ hθx hβ k hk
+  obtain ⟨𝒞, Vt, v, hh, h𝒞, -, -, hinv, hV, hVsa, hW, hVs⟩ := exists_family_pureGauge
+    (𝒮 := Set.univ) hc hR hb hO ho h4 hq ha hθ hβ (fun _ _ _ _ _ ↦ Set.mem_univ _)
+      fun _ ↦ Set.mem_univ _
   have hsmall : K₁ * (θ / a) ≤ a₀ := by
     have h1 : θ / a ≤ a₀ / K₁ := (div_le_iff₀ ha).2 hθx
     calc K₁ * (θ / a) ≤ K₁ * (a₀ / K₁) := mul_le_mul_of_nonneg_left h1 hK₁0.le
       _ = a₀ := by field_simp
-  have hinv : ∀ X, ∀ A ∈ symmetricSpace (splitEnergy C ℓ a) I p₀ r₀ Set.univ 𝒲 X,
-      ∀ ψ ∈ invariantLinks b Λ, A ψ ∈ invariantLinks b Λ := fun X A hA ψ hψ ↦
-    mem_invariantLinks.2 fun g ↦ by
-      have h1 := ((mem_symmetricSpace (Set.mem_univ _)).1 hA).2.2 _ ⟨g, rfl⟩
-      have h2 : linksGaugeL2 b Λ g (A ψ) = A (linksGaugeL2 b Λ g ψ) :=
-        DFunLike.congr_fun h1.eq ψ
-      rw [h2, mem_invariantLinks.1 hψ g]
-  have key := H (h := splitEnergy C ℓ a) (I := I) hJ hh hI h𝒞 hV
-    (fun X ↦ isSelfAdjoint_sum _ fun p _ ↦ hb.isSelfAdjoint_magneticOperator _ _) hW
-    (by positivity) hsmall (p := fun _ ↦ o) (F := invariantLinks b Λ) (fun i ↦ by
-      rcases i with ⟨e, _ | _⟩
-      · change a * (C o.1 - ℓ o.1) = 0
-        rw [hO.vacuum, hO.energy_vacuum, sub_self, mul_zero]
-      · change a * ℓ o.1 = 0
-        rw [hO.vacuum, mul_zero])
+  have key := H (h := splitEnergy C ℓ a) (by positivity : 0 < a * c / 4) hh
+    (fun i ↦ Finset.singleton_nonempty _) h𝒞 hV hVsa hW (by positivity) hsmall (p := fun _ ↦ o)
+    (F := invariantLinks b Λ) (splitEnergy_vacuum hO)
     isClosed_invariantLinks (ketL2_vacuum_mem_invariantLinks hb) hinv k
   simp only [hVs, sum_splitEnergy] at key
   exact (key hk).trans (le_of_eq (congrArg (· * _) (mul_assoc _ _ _).symm))
