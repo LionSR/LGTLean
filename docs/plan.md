@@ -2059,6 +2059,17 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   (`Net/AveragedEvolution.lean`, `Net/PenaltyDynamics.lean`, `Net/PenaltyStates.lean`,
   `Reduction/DiagonalPenalty.lean`, to QICLean; `Examples/EmergentGaugeInvariance.lean`), for `U(1)`
   with charged matter in `Examples/EmergentLatticeQED.lean`
+- [x] ground states in 2+1 dimensions are gauge-invariant projected entangled pair states of
+  polynomial bond dimension: for an abelian group with finitely many fluxes on a link, at every
+  coupling at which the Hamiltonian is gapped, `‖Ψ - Ω‖ ≤ 2/L` with bond dimension `C L^c` and Gauss'
+  law exactly (`States/GroundStatePEPS/*.lean`, `exists_isLinkPEPS_of_isGapped`); a gap among the
+  physical states is enough (`exists_isLinkPEPS_of_physical_gap`, `Reduction/PenalizedGap.lean`); at
+  strong coupling without hypotheses (`Reduction/RegisterGap.lean`, `exists_isLinkPEPS_strongCoupling`),
+  for `ℤ_N` and for `U(1)` with truncated fluxes (`Examples/PEPS/GaugeTheoryGroundStates.lean`). The
+  input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
+  modules of TNLean to the import closure of the library, which are compiled on the first build
+- [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
+  and with the norm of the on-site terms; with matter; for nonabelian groups
 - [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
   with the plaquettes of second order in the effective theory; a constant that does not grow with the
   truncation of the electric energy; fermions; nonabelian groups

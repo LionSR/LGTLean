@@ -45,6 +45,7 @@ import LGTLean.Examples.NaiveFermion
 import LGTLean.Examples.PEPS.ClebschGordanVertex
 import LGTLean.Examples.PEPS.FarRegionCounterexample
 import LGTLean.Examples.PEPS.FarRegionCounterexampleSource
+import LGTLean.Examples.PEPS.GaugeTheoryGroundStates
 import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
@@ -460,9 +461,11 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.RegisterGap
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
@@ -515,6 +518,11 @@ import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
+import LGTLean.States.GroundStatePEPS.GaugeTheory
+import LGTLean.States.GroundStatePEPS.GaussLaw
+import LGTLean.States.GroundStatePEPS.Grid
+import LGTLean.States.GroundStatePEPS.LocalConstraint
+import LGTLean.States.GroundStatePEPS.PolynomialPEPS
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
 import LGTLean.States.LocalSymmetryCF
