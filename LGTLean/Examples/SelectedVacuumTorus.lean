@@ -28,7 +28,8 @@ matrix group with canonical fermions, on the untruncated link spaces.
 The hypotheses on the low states have the form of the conclusions of
 `LGT.PatternGap.exists_isGappedGroundSpaceOn`.
 
-**The entropy of the `v_j` is not bounded here**, only that of the ground states `χ` of `H + h`.
+**The entropy of the `v_j` is not bounded here**, only that of the ground states `χ` of `H + h`. For
+the states of `W` see `LGTLean/Examples/VacuumAreaLawTorus.lean`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PlanarLinks LGT.TorusFolding

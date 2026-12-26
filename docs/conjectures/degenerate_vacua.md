@@ -1,6 +1,6 @@
 # The area law for several nearly degenerate ground states
 
-**Status, 2026-12-26. Theorem A is proved in Lean for spins**, that is for finitely many states at a site, a Hamiltonian of finite range on any finite region of the plane, and an order parameter on a ball of fixed radius: `LGT.exists_regionEntropy_le_of_orderParameter` (`States/OrderParameterAreaLaw.lean`). **For gauge theories Theorem A is a paper argument, unrefereed; its first step is proved in Lean without a cutoff** (`Examples/GaugeOrderParameter.lean`, see "The first step in Lean"). Theorem B is proved in Lean for the parity of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Everything else for which no declaration is named is a paper argument. The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
+**Status, 2026-12-26. Theorem A is proved in Lean for spins**, that is for finitely many states at a site, a Hamiltonian of finite range on any finite region of the plane, and an order parameter on a ball of fixed radius: `LGT.exists_regionEntropy_le_of_orderParameter` (`States/OrderParameterAreaLaw.lean`). **For gauge theories with canonical fermions on the torus Theorem A is proved in Lean too**, for every compact matrix group and without a cutoff of the link spaces: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus` (`Examples/VacuumAreaLawTorus.lean`). Its hypotheses are the gap above `W`, a bound (M) of the mean electric energy of every link in every state of `W`, and the order parameter; none of them is proved there. Theorem B is proved in Lean for the parity of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Everything else for which no declaration is named is a paper argument. The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
 
 ## The question and the verdict
 
@@ -114,11 +114,13 @@ For every compact matrix group with canonical fermions, on a finite lattice of a
 
 *On the torus* the same is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus` (`Examples/SelectedVacuumTorus.lean`), for all rectangles `a' × b'`, with the bound `C (a' + b')`. The hypotheses on the low states have the form of the conclusions of `LGT.PatternGap.exists_isGappedGroundSpaceOn`: a gap above at most `q` states whose energies lie in a window of width `δ ≤ δ₀`, and a bound of the mean electric energy of every link in every state of `W`. For two vacua, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair` asks only for two normalized states of `W` in which the expectation values of the order parameter differ by at least `ε`; the basis `v_1`, `v_2` is a conclusion. The gap, (M) and the order parameter remain hypotheses.
 
-**Not in Lean** for gauge theories: (M) from the translations of the torus, and the entropy after a nearly local operator (next section), which is the step from `χ_j` to the states in `W`.
+*The area law for all states of `W`* on the torus is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus` (`Examples/VacuumAreaLawTorus.lean`), with the same hypotheses: the entropy of every `a' × b'` rectangle is at most `C (a' + b')` in every normalized state of `W`. For two vacua, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus_pair` asks for two normalized states of `W` in which the expectation values of the order parameter differ by at least `ε`. The step from `χ_j` to `W` is the next section.
+
+**Not in Lean** for gauge theories: (M) from the translations of the torus. For the low states of `LGT.PatternGap.exists_isGappedGroundSpaceOn` a bound of the local energies is part of the conclusion.
 
 ### Step 3 with infinitely many states at a site
 
-*Paper argument.* Let `χ` be the unique ground state of `H_j = H + h_j` on the physical states, `u = K χ ∈ W`, and `K = Σ_r D_r` with `D_r` on the ball `B_r`, `‖D_r‖ ≤ d_r = C e^{-c r^α}`. Let `f_e` be the height of the site `e`. A term changes a height by at most one and has norm at most `τ`, at most `n` terms act on a site, and the on-site energy satisfies `u_e ≤ c (1 + f_e)^a` and `tr e^{-β u_e} ≤ Z`. For a vector `y` that is not normalized let `S(R; y)` be `‖y‖²` times the entropy of the normalized vector. **Claim:** `S(R; u) ≤ C (S(R; χ) + 1)`.
+*Proved in Lean, for even local terms of bosons and fermions*: `LGT.LocalCutoff.exists_signedEntropy_filterVec_le` (`Reduction/NearVacuumEntropy.lean`), and for gauge theories `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_filterVec_le` (`Examples/NearVacuumGauge.lean`). The argument is as follows. Let `χ` be the unique ground state of `H_j = H + h_j` on the physical states, `u = K χ ∈ W`, and `K = Σ_r D_r` with `D_r` on the ball `B_r`, `‖D_r‖ ≤ d_r = C e^{-c r^α}`. Let `f_e` be the height of the site `e`. A term changes a height by at most one and has norm at most `τ`, at most `n` terms act on a site, and the on-site energy satisfies `u_e ≤ c (1 + f_e)^a` and `tr e^{-β u_e} ≤ Z`. For a vector `y` that is not normalized let `S(R; y)` be `‖y‖²` times the entropy of the normalized vector. **Claim:** `S(R; u) ≤ C (S(R; χ) + 1)`.
 
 *(a) What is needed.* As for spins, `S(R; D_r χ)` is at most `S(R ∖ B_r; D_r χ) + S(R ∩ B_r; D_r χ)`. The first summand is at most `d_r² S(R ∖ B_r; χ)`, which does not use the number of states, and `S(R ∖ B_r; χ) ≤ S(R; χ) + S(R ∩ B_r; χ)`. By the variational principle for the entropy,
 
@@ -144,9 +146,14 @@ On the other hand this norm is at most `d_r`. **The square is at most the produc
 
 *What does not work.* If one cuts off the heights in `B_r` at a level `M_r` that grows with `r`, the differences `Q_{r+1} K_{r+1} - Q_r K_r` are small on `χ` but not in norm. Then the factor `d_r²` in the first bound of (a) is lost: the state of `R ∖ B_r` conditioned on a rare event in `B_r` may have a large entropy.
 
-*In Lean so far, for general terms that change the heights by at most one, fermions included.* The growth of the heights in (c): `LGT.LocalCutoff.norm_exp_height_propagator_le` for `H`, and `LGT.LocalCutoff.norm_exp_height_propagator_add_le` for `H + h_j`. The tails in (d) for a vector `∫ f(t) y(t) dt` whose integrand has these bounds, and their interpolation: `LGT.LocalCutoff.norm_cut_height_integral_le`, `LGT.LocalCutoff.norm_sq_cut_height_integral_le`. The mean energy of a site from the tails: `LGT.LocalCutoff.potentialEnergy_le_of_tails`. **Not in Lean:** the application to `D_r χ`, and the entropy sum (a).
+*Where the steps are in Lean*, for general terms that change the heights by at most one, fermions included.
 
-*For Lean.* The entropy inequalities in (a) hold for vectors cut off to finite boxes, where they are in QICLean, and pass to the limit by `LGT.BoxEntropy.tendsto_regionEntropy_boxState`; a cutoff by a box does not increase the weighted entropy. The variational bound is `LGT.siteEntropy_le_of_energy`.
+- (a) The entropy after an even operator on `B_r` and the sum over `r`: `LGT.ProductVacuum.signedEntropy_apply_le_of_energy` and `LGT.ProductVacuum.signedEntropy_sum_apply_le` (`Reduction/ProductVacuum/FermionOperatorEntropy.lean`), from the facts for sites with any number of states in `Reduction/OperatorEntropy.lean`. The entropy with the exchange sign is that of a region of the gauge theory: `LGT.YangMills.MatterSites.fermionEntropy_eq_signedEntropy`.
+- (b) `LGT.LocalCutoff.exists_norm_exp_height_le` (`Reduction/SelectedHeights.lean`). The term `h_j` may raise a height by `M₀`; it does not raise `max(f_e - M₀, 0)`, and this height is used.
+- (c) `LGT.LocalCutoff.norm_exp_height_relative_le` (`Reduction/LocalRelativeEvolution.lean`), from `LGT.LocalCutoff.norm_exp_height_propagator_le` for `H` and `LGT.LocalCutoff.norm_exp_height_propagator_add_le` for `H + h_j`.
+- (d) `LGT.LocalCutoff.potentialEnergy_localIntertwiner_sub_le`.
+- `V_r(t)` is local and near `V(t)`: `LGT.localIntertwiner_mem_region` and `LGT.norm_localIntertwiner_sub_le`. The bound is from Grönwall's inequality, so the velocity contains `‖h_j‖`; the filter decays fast enough for this.
+- Every state of `W` is a combination of the `u_j` with bounded coefficients: `LGT.FluxTail.IsGappedGroundSpaceOn.exists_eq_sum_smul_filterVec` (`Reduction/VacuumCombination.lean`).
 
 ## Theorem B: low states in different sectors of an on-site symmetry
 
@@ -180,7 +187,6 @@ For vacua that are the same on all balls of polylogarithmic radius the constrain
 
 ## What is left for a proof in Lean for gauge theories
 
-1. Lemmas 1 and 2, Theorem B for the fermion parity, and Theorem A for spins are **done**.
-2. The area law for `H` with a finite family of additional bounded, even and gauge-invariant terms on balls, for lattices placed in the plane. For fermions this goes through the sign dressing, which is written for the Kogut–Susskind terms. **This is the largest piece.** The torus then follows by folding.
-3. The steps on filtered operators without a bound of the number of states of a link: the filter, the penalty with a cutoff of the heights, and step 3 with the moments of the heights ("Step 3 with infinitely many states at a site").
-4. (M) for `W` on the torus.
+1. Lemmas 1 and 2, Theorem B for the fermion parity, Theorem A for spins, and Theorem A for gauge theories with canonical fermions on the torus, with (M) as a hypothesis, are **done**.
+2. (M) for `W` on the torus, from the translations. It is not needed where the local energies of the low states are bounded for another reason.
+3. The gap above `W` and the order parameter for a gauge theory. Both are hypotheses of the theorems.

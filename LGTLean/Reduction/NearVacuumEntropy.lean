@@ -148,9 +148,8 @@ theorem exists_signedEntropy_filterVec_le (n q N₀ M₀ ν a : ℕ) {J b s C w 
   have hlog : 0 ≤ Real.log z := Real.log_nonneg hz
   set C₂ := A * T * (b₀ + 2 * Real.log z) + T * b₁ + 2 * T + (A * T) ^ 2 with hC₂
   refine ⟨A * T + C₂, by positivity, ?_⟩
-  intro 𝔼 κ K _ _ _ _ p r _ hr S Φ d f h Y c' χ E₁ u hU hd hTh hhY hYN hh hhb hball
-    hχ hχE hχe hu0 hu
-    hus huz E₀ B
+  intro 𝔼 κ K _ _ _ _ p r _ hr S Φ d f h Y c' χ E₁ u hU hd hTh hhY hYN hh hhb hball hχ hχE hχe hu0
+    hu hus huz E₀ B
   have hαne : α ≠ 0 := hα0.ne'
   -- the radius after which all terms are taken
   obtain ⟨N, hN⟩ : ∃ N : ℕ, ((N : ℝ) + 2) ^ 2 * (((Fintype.card 𝔼 : ℝ) + 1) * δ N) ≤ 1 := by

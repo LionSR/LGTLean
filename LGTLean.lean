@@ -152,6 +152,7 @@ import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.NearVacuumGauge
 import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
@@ -413,6 +414,7 @@ import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -2147,6 +2149,7 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry
@@ -2182,6 +2185,7 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumExchange
