@@ -397,6 +397,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2602.22332v1](https://arxiv.org/abs/2602.22332v1) | Interplay of Gauss Law and the fermion sign problem in quantum link models with dynamical matter | Pallabi Dey, Debasish Banerjee, Emilie Huffman | `meron.tex` | CC BY 4.0 |
 | [arXiv:2510.20893v3](https://arxiv.org/abs/2510.20893v3) | $\mathbb{Z}_2$ lattice gauge theories: fermionic gauging, transmutation, and Kramers-Wannier dualities | Lei Su | `Z2_lattice_gauge_theories.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2402.16780v1](https://arxiv.org/abs/2402.16780v1) | Quantum error thresholds for gauge-redundant digitizations of lattice field theories | M. Carena, H. Lamm, Y.-Y. Li, W. Liu | `main.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [arXiv:2208.13800v3](https://arxiv.org/abs/2208.13800v3) | Strong Hilbert space fragmentation via emergent quantum drums in two dimensions | A. Chattopadhyay, B. Mukherjee, K. Sengupta, A. Sen | `2dmodel_v4.tex` | CC BY 4.0 |
+| [arXiv:2612.27851v1](https://arxiv.org/abs/2612.27851v1) | Quantum chaos in two-dimensional constrained systems with subsystem symmetries | A. Panda, A. Chattopadhyay, A. Sen, K. Sengupta | `Main_SciPost_LaTeX.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
