@@ -173,6 +173,8 @@ Deconfinement at positive temperature for the pure `SU(N)` theory, `D ≥ 2`: `d
 
 The quantum phase transition of the `ℤ₂` gauge theory in two space dimensions at zero temperature: `z2_quantum_transition.md`. In Lean it is sharp: there is one number `l ∈ (0, ∞)` such that the energy of two static charges is bounded for every `a < l |β|`, on all tori, and grows at least linearly with their distance for every `a > l |β|`, on large tori (`LGT.GroupElement.exists_sharp_zeroTemperature_transition`).
 
+The topological order of the `ℤ₂` gauge theory in two space dimensions up to its critical point, four exponentially close levels and a gap above them, and the toric code in a field along one axis: `toric_code_critical_point.md`, a paper argument, not in Lean.
+
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
