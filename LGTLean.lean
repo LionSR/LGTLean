@@ -150,6 +150,7 @@ import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaugeTwirl.Angles
 import LGTLean.Examples.GaugeTwirl.Leakage
 import LGTLean.Examples.GaussCells
+import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
