@@ -1319,7 +1319,10 @@ import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
+import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
+import LGTLean.Net.KernelReflection
+import LGTLean.Net.KernelTorusOrder
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
 import LGTLean.Net.LaplaceResolvent
