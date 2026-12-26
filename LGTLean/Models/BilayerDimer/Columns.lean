@@ -13,9 +13,9 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # The states of the bilayer dimer model as sequences of columns
 
-For the cylinder of circumference 4 a state of the bilayer dimer model of arXiv:2011.10055v1 is a
-sequence of columns, each of which fits to the dimers that arrive from the left (`Fits`, `IsPath`).
-In a group `H` with elements `a φ` and `t` such that `t a_φ = a_{φ+1} t`, every column has an
+For a cylinder of even circumference `2 r` a state of the bilayer dimer model of
+arXiv:2011.10055v1 is a sequence of columns, each of which fits to the dimers that arrive from the
+left (`Fits`, `IsPath`). In a group `H` with elements `a φ` and `t` such that `t a_φ = a_{φ+1} t`, every column has an
 element (`columnElt`) that depends only on the column, the dimers that arrive from the left and the
 parity of its position. The product over all columns is the ordered word of the state times the
 power `t ^ W` with the flux `W` (`pathElt_colsOf`).
@@ -31,34 +31,38 @@ namespace LGT.BilayerDimer
 
 open CubicDimer (parity)
 
+variable {r : ℕ}
+
 /-- A set of sites in one column of the two layers: those with a dimer to the next column. -/
-abbrev Mask : Type := Bool → ZMod 4 → Bool
+abbrev Mask (r : ℕ) : Type := Bool → ZMod (2 * r) → Bool
 
 /-- The dimers of one column: to the right, around the cylinder, and between the layers. -/
-abbrev Col : Type := Mask × Mask × (ZMod 4 → Bool)
+abbrev Col (r : ℕ) : Type := Mask r × Mask r × (ZMod (2 * r) → Bool)
 
-instance : DecidableEq (ZMod 4 → Bool) := fun f g ↦
+variable [NeZero r]
+
+instance : DecidableEq (ZMod (2 * r) → Bool) := fun f g ↦
   decidable_of_iff (∀ y, f y = g y) funext_iff.symm
 
-instance : DecidableEq Mask := fun f g ↦
+instance : DecidableEq (Mask r) := fun f g ↦
   decidable_of_iff (∀ z y, f z y = g z y) (by simp only [funext_iff])
 
 /-- No site. -/
-def noMask : Mask := fun _ _ ↦ false
+def noMask : Mask r := fun _ _ ↦ false
 
 /-- Every site of the column has one dimer, if dimers arrive from the left at the sites `m`. -/
-def Fits (m : Mask) (c : Col) : Prop :=
+def Fits (m : Mask r) (c : Col r) : Prop :=
   ∀ z y, (c.1 z y).toNat + (m z y).toNat + (c.2.1 z y).toNat + (c.2.1 z (y - 1)).toNat +
     (c.2.2 y).toNat = 1
 
-instance (m : Mask) (c : Col) : Decidable (Fits m c) := by unfold Fits; infer_instance
+instance (m : Mask r) (c : Col r) : Decidable (Fits m c) := by unfold Fits; infer_instance
 
 /-- Every column fits to the one before. -/
-def IsPath : Mask → List Col → Prop
+def IsPath : Mask r → List (Col r) → Prop
   | _, [] => True
   | m, c :: q => Fits m c ∧ IsPath c.1 q
 
-instance : ∀ (m : Mask) (q : List Col), Decidable (IsPath m q)
+instance : ∀ (m : Mask r) (q : List (Col r)), Decidable (IsPath m q)
   | _, [] => .isTrue trivial
   | m, c :: q => by
     have := instDecidableIsPath c.1 q
@@ -66,28 +70,30 @@ instance : ∀ (m : Mask) (q : List Col), Decidable (IsPath m q)
     infer_instance
 
 /-- The sites with a dimer to the right in the last column. -/
-def endMask : Mask → List Col → Mask
+def endMask : Mask r → List (Col r) → Mask r
   | m, [] => m
   | _, c :: q => endMask c.1 q
 
-theorem isPath_append (m : Mask) (p q : List Col) :
+omit [NeZero r] in
+theorem isPath_append (m : Mask r) (p q : List (Col r)) :
     IsPath m (p ++ q) ↔ IsPath m p ∧ IsPath (endMask m p) q := by
   induction p generalizing m with
   | nil => simp [IsPath, endMask]
   | cons c p ih => simp [IsPath, endMask, ih, and_assoc]
 
-theorem endMask_append (m : Mask) (p q : List Col) :
+omit [NeZero r] in
+theorem endMask_append (m : Mask r) (p q : List (Col r)) :
     endMask m (p ++ q) = endMask (endMask m p) q := by
   induction p generalizing m with
   | nil => rfl
   | cons c p ih => exact ih c.1
 
 /-- The sequences of `k` columns after the mask `m`. -/
-def paths : ℕ → Mask → Finset (List Col)
+def paths : ℕ → Mask r → Finset (List (Col r))
   | 0, _ => {[]}
   | k + 1, m => (univ.filter (Fits m)).biUnion fun c ↦ (paths k c.1).image (c :: ·)
 
-theorem mem_paths {k : ℕ} {m : Mask} {q : List Col} :
+theorem mem_paths {k : ℕ} {m : Mask r} {q : List (Col r)} :
     q ∈ paths k m ↔ q.length = k ∧ IsPath m q := by
   induction k generalizing m q with
   | zero =>
@@ -104,12 +110,12 @@ theorem mem_paths {k : ℕ} {m : Mask} {q : List Col} :
       · simp at hl
       · exact ⟨c, hq.1, q, ih.2 ⟨by simpa using hl, hq.2⟩, rfl⟩
 
-theorem mem_paths_of {k : ℕ} {m : Mask} {q : List Col} (h1 : q.length = k) (h2 : IsPath m q) :
+theorem mem_paths_of {k : ℕ} {m : Mask r} {q : List (Col r)} (h1 : q.length = k) (h2 : IsPath m q) :
     q ∈ paths k m := by
   rw [mem_paths]
   exact And.intro h1 h2
 
-theorem sum_paths_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (m : Mask) (F : List Col → M) :
+theorem sum_paths_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (m : Mask r) (F : List (Col r) → M) :
     ∑ q ∈ paths (k + 1) m, F q = ∑ c with Fits m c, ∑ q ∈ paths k c.1, F (c :: q) := by
   rw [paths, sum_biUnion]
   · exact sum_congr rfl fun c _ ↦ sum_image fun _ _ _ _ h ↦ List.tail_eq_of_cons_eq h
@@ -119,7 +125,7 @@ theorem sum_paths_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (m : Mask) (F : L
     obtain ⟨r', -, h⟩ := mem_image.1 hq'
     exact (List.head_eq_of_cons_eq h).symm
 
-theorem sum_paths_add {M : Type*} [AddCommMonoid M] (j k : ℕ) (m : Mask) (F : List Col → M) :
+theorem sum_paths_add {M : Type*} [AddCommMonoid M] (j k : ℕ) (m : Mask r) (F : List (Col r) → M) :
     ∑ q ∈ paths (j + k) m, F q =
       ∑ p ∈ paths j m, ∑ q ∈ paths k (endMask m p), F (p ++ q) := by
   induction j generalizing m F with
@@ -128,15 +134,15 @@ theorem sum_paths_add {M : Type*} [AddCommMonoid M] (j k : ℕ) (m : Mask) (F : 
     rw [show j + 1 + k = j + k + 1 by ring, sum_paths_succ, sum_paths_succ]
     exact sum_congr rfl fun c _ ↦ ih c.1 _
 
-theorem paths_zero (m : Mask) : paths 0 m = {[]} := rfl
+theorem paths_zero (m : Mask r) : paths 0 m = {[]} := rfl
 
 -- otherwise membership in `paths k m` with a numeral `k` is unfolded during unification
 attribute [irreducible] paths
 
 /-- **The number of states** of `k` columns to the right end, after the mask `m`. -/
-def pathCount (k : ℕ) (m : Mask) : ℕ := ∑ q ∈ paths k m, if endMask m q = noMask then 1 else 0
+def pathCount (k : ℕ) (m : Mask r) : ℕ := ∑ q ∈ paths k m, if endMask m q = noMask then 1 else 0
 
-theorem pathCount_add (j k : ℕ) (m : Mask) :
+theorem pathCount_add (j k : ℕ) (m : Mask r) :
     pathCount (j + k) m = ∑ p ∈ paths j m, pathCount k (endMask m p) := by
   rw [pathCount, sum_paths_add]
   exact sum_congr rfl fun p _ ↦ sum_congr rfl fun q _ ↦ by rw [endMask_append]
@@ -148,29 +154,32 @@ section Elt
 variable {H : Type*} [Group H] (a : ℤ → H) (t : H)
 
 /-- The sign of a site in a column with an odd position (`e = true`) or an even one. -/
-def colSgn (e : Bool) (y : ZMod 4) : ℤ := (if e then -1 else 1) * parity y
+def colSgn (e : Bool) (y : ZMod (2 * r)) : ℤ := (if e then -1 else 1) * parity y
 
 /-- The chirality at the height `y` relative to the one at the height `0`. -/
-def relChirality (e : Bool) (m : Mask) (y : ZMod 4) : ℤ :=
-  ∑ i ∈ range y.val, -(colSgn e i * (((m false (i + 1)).toNat : ℤ) - (m true (i + 1)).toNat))
+def relChirality (e : Bool) (m : Mask r) (y : ZMod (2 * r)) : ℤ :=
+  ∑ i ∈ range y.val, -(colSgn e (i : ZMod (2 * r)) *
+    (((m false (i + 1)).toNat : ℤ) - (m true (i + 1)).toNat))
 
 /-- The dimers between the layers in a column, with the relative chiralities. -/
-def columnLetters (e : Bool) (m : Mask) (c : Col) : H :=
-  ((List.range 4).map fun y : ℕ ↦ a (relChirality e m y) ^ (colSgn e y * (c.2.2 y).toNat)).prod
+def columnLetters (e : Bool) (m : Mask r) (c : Col r) : H :=
+  ((List.range (2 * r)).map fun y : ℕ ↦
+    a (relChirality e m y) ^ (colSgn e (y : ZMod (2 * r)) * (c.2.2 y).toNat)).prod
 
 /-- The change of the chirality at the height `0`. -/
-def columnShift (e : Bool) (c : Col) : ℤ :=
-  colSgn e 0 * (((c.2.1 false 0).toNat : ℤ) - (c.2.1 true 0).toNat)
+def columnShift (e : Bool) (c : Col r) : ℤ :=
+  colSgn e (0 : ZMod (2 * r)) * (((c.2.1 false 0).toNat : ℤ) - (c.2.1 true 0).toNat)
 
 /-- The element of a column. -/
-def columnElt (e : Bool) (m : Mask) (c : Col) : H := columnLetters a e m c * t ^ columnShift e c
+def columnElt (e : Bool) (m : Mask r) (c : Col r) : H := columnLetters a e m c * t ^ columnShift e c
 
 /-- The product of the elements of a sequence of columns. -/
-def pathElt : Bool → Mask → List Col → H
+def pathElt : Bool → Mask r → List (Col r) → H
   | _, _, [] => 1
   | e, m, c :: q => columnElt a t e m c * pathElt (!e) c.1 q
 
-theorem pathElt_append (e : Bool) (m : Mask) (p q : List Col) :
+omit [NeZero r] in
+theorem pathElt_append (e : Bool) (m : Mask r) (p q : List (Col r)) :
     pathElt a t e m (p ++ q) =
       pathElt a t e m p * pathElt a t (xor e (p.length % 2 = 1)) (endMask m p) q := by
   induction p generalizing e m with
@@ -187,11 +196,11 @@ theorem pathElt_append (e : Bool) (m : Mask) (p q : List Col) :
     rw [List.cons_append, pathElt, ih, pathElt, endMask, mul_assoc, h]
 
 /-- The number of states of `k` columns to the right end with the product `g`. -/
-noncomputable def eltCount (k : ℕ) (e : Bool) (m : Mask) (g : H) : ℝ≥0 := by
+noncomputable def eltCount (k : ℕ) (e : Bool) (m : Mask r) (g : H) : ℝ≥0 := by
   classical
   exact ∑ q ∈ paths k m, if endMask m q = noMask ∧ pathElt a t e m q = g then 1 else 0
 
-theorem eltCount_add (j k : ℕ) (e : Bool) (m : Mask) (g : H) :
+theorem eltCount_add (j k : ℕ) (e : Bool) (m : Mask r) (g : H) :
     eltCount a t (j + k) e m g = ∑ p ∈ paths j m,
       eltCount a t k (xor e (j % 2 = 1)) (endMask m p) ((pathElt a t e m p)⁻¹ * g) := by
   classical
@@ -207,18 +216,19 @@ end Elt
 /-! ### The columns of a state -/
 
 /-- The dimers of a state in the column `x`. -/
-def colOf (s : Occupation 4) (x : ℕ) : Col :=
+def colOf (s : Occupation (2 * r)) (x : ℕ) : Col r :=
   (fun z y ↦ decide (s.a z x y ≠ 0), fun z y ↦ decide (s.b z x y ≠ 0),
     fun y ↦ decide (s.h x y ≠ 0))
 
 /-- The sites of the column `x` with a dimer from the left. -/
-def maskOf (s : Occupation 4) (x : ℕ) : Mask := fun z y ↦ decide (left (s.a z) x y ≠ 0)
+def maskOf (s : Occupation (2 * r)) (x : ℕ) : Mask r := fun z y ↦ decide (left (s.a z) x y ≠ 0)
 
 theorem toNat_decide {n : ℕ} (h : n ≤ 1) : (decide (n ≠ 0)).toNat = n := by
   interval_cases n <;> rfl
 
-variable {X : ℕ} {s : Occupation 4}
+variable {X : ℕ} {s : Occupation (2 * r)}
 
+omit [NeZero r] in
 theorem fits_colOf (hs : IsState X s) {x : ℕ} (hx : x < X) : Fits (maskOf s x) (colOf s x) := by
   intro z y
   have h := hs.sum_eq_one z x y hx
@@ -227,10 +237,11 @@ theorem fits_colOf (hs : IsState X s) {x : ℕ} (hx : x < X) : Fits (maskOf s x)
     toNat_decide (by omega), toNat_decide (by omega)]
   exact h
 
+omit [NeZero r] in
 theorem maskOf_succ (x : ℕ) : maskOf s (x + 1) = (colOf s x).1 := rfl
 
 /-- The columns from `x` on. -/
-def colsFrom (s : Occupation 4) (x : ℕ) : ℕ → List Col
+def colsFrom (s : Occupation (2 * r)) (x : ℕ) : ℕ → List (Col r)
   | 0 => []
   | k + 1 => colOf s x :: colsFrom s (x + 1) k
 
@@ -252,18 +263,21 @@ theorem isPath_colsFrom (hs : IsState X s) (k x : ℕ) (hx : x + k ≤ X) :
     rw [h4, ← h.2, endMask]
     exact congrArg (fun m ↦ endMask m (colsFrom s (x + 1) k)) (maskOf_succ x).symm
 
+omit [NeZero r] in
 theorem maskOf_zero : maskOf s 0 = noMask := by
   funext z y
   simp [maskOf, left, noMask]
 
+omit [NeZero r] in
 theorem maskOf_length (hs : IsState X s) : maskOf s X = noMask := by
   funext z y
   rcases X with _ | X
   · simp [maskOf, left, noMask]
   · simp [maskOf, left, noMask, hs.a_eq_zero z X y le_rfl]
 
+omit [NeZero r] in
 /-- A state is determined by its columns. -/
-theorem colsFrom_injective {s s' : State X 4} (h : colsFrom s.val 0 X = colsFrom s'.val 0 X) :
+theorem colsFrom_injective {s s' : State X (2 * r)} (h : colsFrom s.val 0 X = colsFrom s'.val 0 X) :
     s = s' := by
   have key (k x : ℕ) (h : colsFrom s.val x k = colsFrom s'.val x k) :
       ∀ i < k, colOf s.val (x + i) = colOf s'.val (x + i) := by
@@ -296,22 +310,23 @@ theorem colsFrom_injective {s s' : State X 4} (h : colsFrom s.val 0 X = colsFrom
     · have h1 := hs.sum_eq_one z x y hx
       have h2 := hs'.sum_eq_one z x y hx
       exact hn (by omega) (by omega)
-        (congrFun (congrFun (congrArg (fun c : Col ↦ c.2.1) (hc x hx)) z) y)
+        (congrFun (congrFun (congrArg (fun c : Col r ↦ c.2.1) (hc x hx)) z) y)
     · rw [hs.b_eq_zero z x y (by omega), hs'.b_eq_zero z x y (by omega)]
   · funext x y
     by_cases hx : x < X
     · have h1 := hs.sum_eq_one false x y hx
       have h2 := hs'.sum_eq_one false x y hx
-      exact hn (by omega) (by omega) (congrFun (congrArg (fun c : Col ↦ c.2.2) (hc x hx)) y)
+      exact hn (by omega) (by omega) (congrFun (congrArg (fun c : Col r ↦ c.2.2) (hc x hx)) y)
     · rw [hs.h_eq_zero x y (by omega), hs'.h_eq_zero x y (by omega)]
 
 /-- The state with given columns. -/
-def ofCols (q : List Col) : Occupation 4 where
+def ofCols (q : List (Col r)) : Occupation (2 * r) where
   a z x y := if h : x < q.length then (q[x].1 z y).toNat else 0
   b z x y := if h : x < q.length then (q[x].2.1 z y).toNat else 0
   h x y := if h : x < q.length then (q[x].2.2 y).toNat else 0
 
-theorem IsPath.fits {m : Mask} {q : List Col} (hq : IsPath m q) :
+omit [NeZero r] in
+theorem IsPath.fits {m : Mask r} {q : List (Col r)} (hq : IsPath m q) :
     ∀ x (h : x < q.length), Fits (if x = 0 then m else (q[x - 1]).1) q[x] := by
   induction q generalizing m with
   | nil => intro x h; simp at h
@@ -324,7 +339,8 @@ theorem IsPath.fits {m : Mask} {q : List Col} (hq : IsPath m q) :
       · simpa using this
       · simpa using this
 
-theorem endMask_eq {m : Mask} {q : List Col} (hq : q ≠ []) :
+omit [NeZero r] in
+theorem endMask_eq {m : Mask r} {q : List (Col r)} (hq : q ≠ []) :
     endMask m q = (q[q.length - 1]'(by
       have := List.length_pos_iff.2 hq
       omega)).1 := by
@@ -336,7 +352,9 @@ theorem endMask_eq {m : Mask} {q : List Col} (hq : q ≠ []) :
     · rw [endMask, ih (by simp)]
       simp
 
-theorem isState_ofCols {q : List Col} (hq : IsPath noMask q) (he : endMask noMask q = noMask) :
+omit [NeZero r] in
+theorem isState_ofCols {q : List (Col r)} (hq : IsPath (noMask : Mask r) q)
+    (he : endMask noMask q = noMask) :
     IsState q.length (ofCols q) where
   sum_eq_one z x y hx := by
     have h := hq.fits x hx z y
@@ -352,7 +370,7 @@ theorem isState_ofCols {q : List Col} (hq : IsPath noMask q) (he : endMask noMas
     by_cases h : x < q.length
     · have h1 : x = q.length - 1 := by omega
       have hne : q ≠ [] := by rintro rfl; simp at h
-      have h2 := endMask_eq (m := noMask) hne
+      have h2 := endMask_eq (m := (noMask : Mask r)) hne
       rw [he] at h2
       subst h1
       simp only [ofCols, h, dite_true]
@@ -362,7 +380,8 @@ theorem isState_ofCols {q : List Col} (hq : IsPath noMask q) (he : endMask noMas
   b_eq_zero z x y hx := by simp [ofCols, not_lt.2 hx]
   h_eq_zero x y hx := by simp [ofCols, not_lt.2 hx]
 
-theorem colsFrom_ofCols (q : List Col) (k x : ℕ) (hx : x + k = q.length) :
+omit [NeZero r] in
+theorem colsFrom_ofCols (q : List (Col r)) (k x : ℕ) (hx : x + k = q.length) :
     colsFrom (ofCols q) x k = q.drop x := by
   induction k generalizing x with
   | zero => rw [List.drop_eq_nil_of_le (by omega)]; rfl
@@ -383,7 +402,8 @@ theorem colsFrom_ofCols (q : List Col) (k x : ℕ) (hx : x + k = q.length) :
 
 /-- **The states are the closed sequences of columns.** -/
 def stateEquiv (X : ℕ) :
-    State X 4 ≃ {q // q ∈ (paths X noMask).filter fun q ↦ endMask noMask q = noMask} where
+    State X (2 * r) ≃ {q // q ∈ (paths X (noMask : Mask r)).filter fun q ↦
+      endMask noMask q = noMask} where
   toFun s := ⟨colsFrom s.val 0 X, by
     have h := isPath_colsFrom s.property X 0 (by omega)
     rw [maskOf_zero, zero_add, maskOf_length s.property] at h
@@ -402,30 +422,31 @@ def stateEquiv (X : ℕ) :
     have h1 := mem_paths.1 (mem_filter.1 q.property).1
     exact colsFrom_ofCols _ X 0 (by simp [h1.1])
 
-noncomputable instance (X : ℕ) : Fintype (State X 4) := Fintype.ofEquiv _ (stateEquiv X).symm
+noncomputable instance (X : ℕ) : Fintype (State X (2 * r)) := Fintype.ofEquiv _ (stateEquiv X).symm
 
 /-- The number of states. -/
-theorem card_state (X : ℕ) : Fintype.card (State X 4) = pathCount X noMask := by
+theorem card_state (X : ℕ) : Fintype.card (State X (2 * r)) = pathCount X (noMask : Mask r) := by
   rw [Fintype.card_congr (stateEquiv X), Fintype.card_coe, card_filter]
   rfl
 
 /-! ### The product of the columns is the word with the flux -/
 
-theorem sgn_eq_colSgn (x : ℕ) (y : ZMod 4) : sgn x y = colSgn (decide (x % 2 = 1)) y := by
+omit [NeZero r] in
+theorem sgn_eq_colSgn (x : ℕ) (y : ZMod (2 * r)) : sgn x y = colSgn (decide (x % 2 = 1)) y := by
   rw [sgn, colSgn]
   rcases Nat.mod_two_eq_zero_or_one x with h | h
   · rw [(Nat.even_iff.2 h).neg_one_pow]; simp [h]
   · rw [(Nat.odd_iff.2 h).neg_one_pow]; simp [h]
 
-theorem chirality_eq_add_rel (hs : IsState X s) {x : ℕ} (hx : x < X) (y : ZMod 4) :
+theorem chirality_eq_add_rel (hs : IsState X s) {x : ℕ} (hx : x < X) (y : ZMod (2 * r)) :
     chirality s x y = chirality s x 0 + relChirality (x % 2 = 1) (maskOf s x) y := by
-  have key (i : ℕ) : chirality s x (i : ZMod 4) = chirality s x 0 +
-      ∑ i ∈ range i, -(colSgn (x % 2 = 1) i *
+  have key (i : ℕ) : chirality s x (i : ZMod (2 * r)) = chirality s x 0 +
+      ∑ i ∈ range i, -(colSgn (x % 2 = 1) (i : ZMod (2 * r)) *
         (((maskOf s x false (i + 1)).toNat : ℤ) - (maskOf s x true (i + 1)).toNat)) := by
     induction i with
     | zero => simp
     | succ i ih =>
-      have h := chirality_sub (m := 2) hs hx.le (i : ZMod 4)
+      have h := chirality_sub (m := r) hs hx.le (i : ZMod (2 * r))
       have h1 := hs.sum_eq_one false x (i + 1) hx
       have h2 := hs.sum_eq_one true x (i + 1) hx
       rw [sum_range_succ, ← add_assoc, ← ih, ← sgn_eq_colSgn]
@@ -476,8 +497,8 @@ theorem word_mul_pathElt (ht : ∀ φ, t * a φ = a (φ + 1) * t) (hs : IsState 
         columnWord a s x * t ^ chirality s x 0 := by
       have gen (l : List ℕ) : t ^ chirality s x 0 *
           (l.map fun y : ℕ ↦ a (relChirality (x % 2 = 1) (maskOf s x) y) ^
-            (colSgn (x % 2 = 1) y * ((colOf s x).2.2 y).toNat)).prod =
-          (l.map fun y : ℕ ↦ letter a s x (y : ZMod 4)).prod * t ^ chirality s x 0 := by
+            (colSgn (x % 2 = 1) (y : ZMod (2 * r)) * ((colOf s x).2.2 y).toNat)).prod =
+          (l.map fun y : ℕ ↦ letter a s x (y : ZMod (2 * r))).prod * t ^ chirality s x 0 := by
         induction l with
         | nil => simp
         | cons y l ihl =>
@@ -487,10 +508,10 @@ theorem word_mul_pathElt (ht : ∀ φ, t * a φ = a (φ + 1) * t) (hs : IsState 
             sgn_eq_colSgn, add_comm (relChirality _ _ _)]
           simp only [colOf]
           rw [toNat_decide (by omega)]
-      exact gen (List.range 4)
+      exact gen (List.range (2 * r))
     have h2 : columnShift (x % 2 = 1) (colOf s x) = crossing s x 0 := by
-      have h1 := hs.sum_eq_one false x 0 hx'
-      have h2 := hs.sum_eq_one true x 0 hx'
+      have h1 := hs.sum_eq_one false x (0 : ZMod (2 * r)) hx'
+      have h2 := hs.sum_eq_one true x (0 : ZMod (2 * r)) hx'
       rw [columnShift, crossing, sgn_eq_colSgn]
       simp only [colOf]
       rw [toNat_decide (by omega), toNat_decide (by omega)]
