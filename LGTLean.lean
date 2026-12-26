@@ -170,6 +170,7 @@ import LGTLean.Examples.FreeVertexEmbedding
 import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
+import LGTLean.Examples.FreeVertexOneWall
 import LGTLean.Examples.FreeVertexOrder
 import LGTLean.Examples.FreeVertexPairs
 import LGTLean.Examples.FreeVertexScale
@@ -182,6 +183,7 @@ import LGTLean.Examples.FreeVertexTranslation
 import LGTLean.Examples.FreeVertexTwoScales
 import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
+import LGTLean.Examples.FreeVertexWallBand
 import LGTLean.Examples.FreeVertexWallEnergies
 import LGTLean.Examples.FreeVertexWallSpace
 import LGTLean.Examples.FreeVertexWallTerms
@@ -487,6 +489,7 @@ import LGTLean.Examples.QuarkMatterPhases
 import LGTLean.Examples.QuarkMatterRing
 import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkMatterVacuum
+import LGTLean.Examples.QuarkMatterWallBand
 import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
@@ -2733,6 +2736,7 @@ import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
 import LGTLean.Reduction.SecondScale
 import LGTLean.Reduction.SectorBounds
+import LGTLean.Reduction.SectorLevels
 import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister

@@ -19,9 +19,9 @@ close**: there is at least one wall, two empty neighbours with the energy `h / 2
 with the energy `W - h / 2`.
 
 `LGT.YangMills.exists_half_baryon`: for all `ε, ε' > 0` there are `x₀, C₀ > 0`, which depend on `N`,
-`ε` and `ε'` only, such that for `τ ≤ x₀ Δ` there is **one number `μ_c` for the rings of all
-lengths**, `|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`, with the following property. Let
-`τ⁵ / Δ⁴ ≤ x₀ W`, let `L > 4` with `8 L e^{-L/4} ≤ ε ε'`, let the hopping amplitudes be invariant
+`ε` and `ε'` only, with the following property for `τ ≤ x₀ Δ`. Let `μ_c` be the onset
+`LGT.YangMills.quarkOnset`, **one number for the rings of all lengths**, which satisfies
+`|μ_c - M - 2 τ² / (2 M + σ)| ≤ C₀ τ⁴ / Δ³`. Let `τ⁵ / Δ⁴ ≤ x₀ W`, let `L > 4` with `8 L e^{-L/4} ≤ ε ε'`, let the hopping amplitudes be invariant
 under the translation by two sites, and let `E(N₁)` be the lowest energy of the gauge-invariant
 states with `N₁` quarks.
 
@@ -38,10 +38,10 @@ quarks by `∓ N / 2` against the density `3 N / 4` of the crystal: half a baryo
 depend on `L` is `LGT.YangMills.IsQuarkLinkBasis.exists_onset`.
 
 **What is not shown.** The charge is a difference of the total numbers of quarks; nothing is said on
-the density around a wall. The states with one wall are about `L / 2` in number, the positions of
-the wall; nothing is said on their energies among each other, nor on the region `|h - W| < ε' W`,
-where the two kinds of walls have nearly the same energy. The theorem is at strong coupling and a
-fixed lattice spacing; nothing is claimed on the continuum limit.
+the density around a wall. The low states with one wall are counted in
+`LGTLean/Examples/QuarkMatterWallBand.lean`. Nothing is said on the region `|h - W| < ε' W`, where
+the two kinds of walls have nearly the same energy. The theorem is at strong coupling and a fixed
+lattice spacing; nothing is claimed on the continuum limit.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -347,13 +347,13 @@ variable (hT : IsColourBasis T) (μ : Measure (specialUnitaryGroup (Fin N) ℂ))
 
 /-- **The number of quarks on every ring of even length, at the same chemical potential**, for
 `SU(N)`, `N ≥ 3`: `3 N L / 4` for `4 ∣ L`, and `3 N L / 4 ∓ N / 2` for `L ≡ 2` modulo `4`. The onset
-`μ_c` depends on `a₀`, `M`, `τ` and on the group, not on `L`. See the module docstring. -/
+`μ_c` is `LGT.YangMills.quarkOnset` and does not depend on `L`. See the module docstring. -/
 theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 0 < ε') :
     ∃ x₀ C₀ : ℝ, 0 < x₀ ∧ 0 < C₀ ∧ ∀ {a₀ M τ : ℝ}, 0 < a₀ → 0 < M → 0 < τ →
       τ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
-      ∃ μc : ℝ, |μc - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+      |quarkOnset hN hT μ a₀ M τ - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
           C₀ * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
-        ∀ {s h W : ℝ}, h = N * (s - μc) →
+        ∀ {s h W : ℝ}, h = N * (s - quarkOnset hN hT μ a₀ M τ) →
         W = repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4 →
         τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 ≤ x₀ * W →
         ∀ {L : ℕ} [NeZero L] [Fact (1 < L)] [LinearOrder (Fin 1 → ZMod L)], 4 < L →
@@ -386,11 +386,10 @@ theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 
                 quarkEnergy hT μ a₀ m β t N₁ - s * N₁) := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, hq⟩ := exists_quarkModel_specialUnitary hN μ hT
+  obtain ⟨κ, b, ev, o, w, κ₀, hq, hκ₀, hon⟩ := exists_quarkOnset_eq hN hT μ
   set δ := min 1 (ε * ε' / 4) with hδ
   have hδ0 : 0 < δ := by positivity
   obtain ⟨x₁, hx₁, H⟩ := hq.exists_wall_bounds_ring hN hδ0 (min_le_left _ _)
-  obtain ⟨w, κ₀, hκ₀⟩ := hq.exists_onset hN
   set K := couplingConstant N 1 4 with hK
   have hK0 : 0 < K := lt_of_lt_of_le (by
     have : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -400,26 +399,16 @@ theorem exists_half_baryon (hN : 3 ≤ N) {ε ε' : ℝ} (hε : 0 < ε) (hε' : 
   intro a₀ M τ ha₀ hM hθ hle
   have hΔ : 0 < min (a₀ * fundamentalCasimir (Fin N)) M :=
     lt_min (mul_pos ha₀ fundamentalCasimir_pos) hM
-  -- the onset, for all lengths
-  obtain ⟨μc, hμc, hμκ⟩ : ∃ μc : ℝ,
-      |μc - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
-        384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
-      (|M + κ₀ a₀ M τ / N - (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
-        384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 →
-          μc = M + κ₀ a₀ M τ / N) := by
-    by_cases h1 : |M + κ₀ a₀ M τ / N -
-        (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
-          384 * 10 ^ 5 * K ^ 4 * τ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3
-    · exact ⟨_, h1, fun _ ↦ rfl⟩
-    · exact ⟨_, by rw [sub_self, abs_zero]; positivity, fun h2 ↦ absurd h2 h1⟩
-  refine ⟨μc, hμc, fun {s h W} hh hW hrep {L} _ _ i hL4 hLε {m} β {t} hm ht htr ↦ ?_⟩
+  refine ⟨abs_quarkOnset_sub_le hN hT μ ha₀ hM hθ
+    (hle.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hΔ.le)),
+    fun {s h W} hh hW hrep {L} _ _ i hL4 hLε {m} β {t} hm ht htr ↦ ?_⟩
+  rw [hon] at hh
   have hL3 : 3 ≤ L := by omega
   obtain ⟨r, rfl⟩ := @exists_rankOrder_eq (Fin 1 → ZMod L) _ Fintype.decidablePiFintype i
   let _ := rankOrder r
   have hτ0 : 0 ≤ τ := hθ.le
   obtain ⟨s₀, hmod⟩ := hκ₀ hL4 r (β := β) ha₀ hM hθ hm ht le_rfl
     (hle.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hΔ.le))
-  obtain rfl := hμκ (by simpa using hmod.abs_onset_sub_le (by omega) ha₀ hM)
   have hθ5 : 0 < τ ^ 5 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 4 := by positivity
   have hW0 : 0 < W := pos_of_mul_pos_right (hθ5.trans_le hrep) (by positivity)
   have hs := hmod.free.bipartite
