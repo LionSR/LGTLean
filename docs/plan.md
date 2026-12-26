@@ -4456,7 +4456,10 @@ whose values are an isolated part of the spectrum of the infinite system in the 
 (`Examples/{GlueballInfiniteDispersion,GlueballSpectrum,GlueballIsolated}.lean`,
 `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
 `Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
-`3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). Next: three dimensions; record in
+`3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). In three dimensions
+the three states at rest are `3a - (71/105)(2 Re β)²/a` and twice `3a - (11/105)(2 Re β)²/a` above the vacuum
+(`Examples/GlueballCubicLattice.lean`, `LGT.YangMills.exists_glueball_rest_cubic`). Next: the dispersion relation in three
+dimensions, then quarks; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
