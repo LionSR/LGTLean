@@ -12,14 +12,15 @@ import LGTLean.Reduction.Digital.TrotterMatter
 /-!
 # What a hop and a plaquette create from the vacuum of massive fermions
 
-Consider a lattice gauge theory with fermions of masses `m_v` of either sign, on the untruncated link
-spaces. The bare vacuum has the vertices with a negative mass filled, the others empty, and no flux
-(`LGT.YangMills.bareVacuum`). Let `C` be the Casimir value of the representation of the fermions.
+Consider a lattice gauge theory with fermions of masses `m_v` of either sign, on the untruncated
+link spaces. The bare vacuum has the vertices with a negative mass filled, the others empty, and no
+flux (`LGT.YangMills.bareVacuum`). Let `C` be the Casimir value of the representation of the
+fermions.
 
 * The hopping term of a link creates states with the electric energy `C` on this link and no flux on
   the others (`LGT.YangMills.link_of_repr_hopTerm`). Their mass energy is `|m_x| + |m_y|` above the
-  vacuum (`LGT.YangMills.sum_mul_card_of_repr_fermionHopping`), and their norm squared is `|t|² N` if
-  the link joins an empty and a filled vertex, and zero otherwise
+  vacuum (`LGT.YangMills.sum_mul_card_of_repr_fermionHopping`), and their norm squared is `|t|² N`
+  if the link joins an empty and a filled vertex, and zero otherwise
   (`LGT.YangMills.basisInner_hopTerm_bareVacuum`). The norm uses the first two moments of the link
   variable of `SU(N)`, `N ≥ 3` (`LGT.GaugeLink.IsFluxFree`).
 * A plaquette excites exactly its links, each to the energy `C`, and no vertex

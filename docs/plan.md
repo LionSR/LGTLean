@@ -3017,8 +3017,20 @@ Stage 16, started:
   is in `Net/SurfaceExpansion.lean` for independent variables in any finite measure spaces, the products of the Trotter formula
   as sums over paths in `Net/PathTrace.lean`, both to be moved to QICLean, and the area of a rectangle modulo `m` in
   `Gauge/Lattices/TorusRectangleArea.lean`
-- [ ] the same area law for `SU(N)`, with the measure of the paths of the electric energy in `Net/SurfaceExpansion.lean`
-- [ ] the low-temperature half for a finite group with the magnetic term
+- [x] the same area law for a compact group with a central `ζ 1`, `ζ` a primitive root of unity, without a cutoff, couplings of any
+  phases (`Examples/SpatialAreaLaw.lean`, `LGT.YangMills.exists_norm_thermal_wilsonLoop_le`), and for `SU(N)` on the torus, together
+  with deconfinement (`Examples/SpatialAreaLawTorus.lean`, `LGT.YangMills.exists_spatial_areaLaw`,
+  `exists_deconfinement_and_areaLaw`). Path kernels with the charges of the centre in `Reduction/ChargedPathKernels.lean`, traces
+  as double integrals of two kernels in `Reduction/KernelTraces.lean`, expectation values over the invariant vectors in
+  `Reduction/InvariantTraceObservable.lean`, to be moved to QICLean
+- [ ] the spatial Wilson loops at low temperature with `β ≠ 0`, where `|β|/T` is not small
+- [x] the low-temperature half for a finite group with the magnetic term, `w ≥ 0`: a string tension for every `0 < T ≤ a/y₀` and for
+  the lowest energies, `|β| ≤ x₀ a`, `β` of either sign (`Examples/FiniteGroupStringTension.lean` on every finite lattice,
+  `Examples/FiniteGroupMagneticTransition.lean` on the torus, `LGT.GroupElement.hasMagneticStringTension`; `ℤ_N`, `Q₈`), and both
+  phases for the same couplings (`LGT.GroupElement.exists_magnetic_transition`). The path model is that of
+  `Reduction/PathPolymers.lean` (`Reduction/FinitePathCharges.lean`), the time slices are for matrices
+  (`Net/EntryDominated.lean`, `Reduction/FiniteGaugeMeans.lean`)
+- [ ] the same for electric energies with a gap whose heat kernel is not nonnegative, such as `k²` on `ℤ_N`, `N ≥ 4`
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
@@ -3057,7 +3069,17 @@ Stage 16, started:
   `LGT.YangMills.exists_norm_staticPartition_pow_le` (`Examples/MagneticKernels.lean`, `Examples/MagneticStringTension.lean`;
   without gauge theory `Reduction/PathPolymers.lean`, `Reduction/PathKernels.lean`, `Reduction/StrongProductFormula.lean`,
   `Reduction/DominatedSlices.lean`, `Net/KernelDomination.lean`, which belong in QICLean)
-- [ ] confinement at low temperature for larger `|β|/a`; one critical temperature
+- [x] one sharp critical temperature for `ℤ₂` without the magnetic term: `LGT.GroupElement.exists_sharp_transition`
+  (`Examples/IsingGauge.lean`, `Examples/IsingSharpness.lean`; the Ising model without gauge theory in
+  `Net/IsingCorrelations.lean`, `Net/IsingSimonLieb.lean`, `Net/RandomCluster.lean`, `Net/IsingRandomCluster.lean`,
+  `Net/IsingWiredFree.lean`, which belong in QICLean)
+- [x] `ℤ₂` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical coupling
+  `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
+  (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
+  `Net/IsingCorrelations.lean`)
+- [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
+  for `ℤ₂` with `β ≠ 0`; the monotonicity for `U(1)` by Ginibre's inequality; other groups
+- [ ] confinement at low temperature for larger `|β|/a`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis

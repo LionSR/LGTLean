@@ -145,7 +145,9 @@ import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FiniteGroupInstances
 import LGTLean.Examples.FiniteGroupMagnetic
+import LGTLean.Examples.FiniteGroupMagneticTransition
 import LGTLean.Examples.FiniteGroupPartition
+import LGTLean.Examples.FiniteGroupStringTension
 import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
@@ -166,6 +168,9 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
+import LGTLean.Examples.IsingGauge
+import LGTLean.Examples.IsingGaugeMagnetic
+import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
@@ -419,6 +424,8 @@ import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SpatialAreaLaw
+import LGTLean.Examples.SpatialAreaLawTorus
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermionicNetwork
 import LGTLean.Examples.SpecialUnitaryFermions
@@ -1408,6 +1415,7 @@ import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
+import LGTLean.Net.EntryDominated
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.EulerianCount
 import LGTLean.Net.EulerianCut
@@ -1489,6 +1497,10 @@ import LGTLean.Net.InvariantFilter.Symmetry
 import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
+import LGTLean.Net.IsingCorrelations
+import LGTLean.Net.IsingRandomCluster
+import LGTLean.Net.IsingSimonLieb
+import LGTLean.Net.IsingWiredFree
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
@@ -1728,6 +1740,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
@@ -2118,6 +2131,7 @@ import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChargeConjugation
 import LGTLean.Reduction.ChargeEnds
 import LGTLean.Reduction.ChargeIndex
+import LGTLean.Reduction.ChargedPathKernels
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
@@ -2281,6 +2295,8 @@ import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
 import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
+import LGTLean.Reduction.FiniteGaugeMeans
+import LGTLean.Reduction.FinitePathCharges
 import LGTLean.Reduction.FiniteSectors
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
@@ -2351,7 +2367,9 @@ import LGTLean.Reduction.InfiniteVolumeLimit
 import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.InvariantSectors
 import LGTLean.Reduction.InvariantTrace
+import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
+import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LinkNet
