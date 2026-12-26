@@ -265,7 +265,7 @@ theorem IsPatternSpace.hasStepRule (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 
   exact ⟨U, R, E, V', K', v', k', trivial, by simpa only [mul_one] using H⟩
 
 /-- The difference of two families over an intermediate one. -/
-theorem IsBoundedFamily.sub_add_sub [Fintype 𝔼]
+theorem IsBoundedFamily.sub_add_sub
     {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
     {V V' V'' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {y y' : Finset 𝔼 → ℝ}
     (hy : IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y)
@@ -302,7 +302,7 @@ private theorem difference_size {A u δ p Cs : ℝ} (hδ : 0 < δ) (hA0 : 0 ≤ 
   rw [h1, h2]
   linarith
 
-private theorem difference_weight [Fintype 𝔼] {A u δ p Cs c' : ℝ} (hδ : 0 < δ) (hA0 : 0 ≤ A)
+private theorem difference_weight {A u δ p Cs c' : ℝ} (hδ : 0 < δ) (hA0 : 0 ≤ A)
     (hu0 : 0 ≤ u) (hCs : 0 ≤ Cs) (hp0 : 0 < p) (hp1 : p ≤ 1) {y y₁ : Finset 𝔼 → ℝ}
     (hy : ∀ X, 0 ≤ y X)
     (hyw : HasWeight (c' + 6 * δ * p) y
@@ -318,8 +318,8 @@ private theorem difference_weight [Fintype 𝔼] {A u δ p Cs c' : ℝ} (hδ : 0
   exact fun e ↦ (((hyw.mono hy h1 le_rfl).add hyw₁) e).trans
     (difference_size hδ hA0 hu0 hCs hp0 hp1)
 
-/-- **Finitely many steps.** The last statement bounds the difference of the last terms and the first
-ones. -/
+/-- **Finitely many steps.** The last statement bounds the difference of the last terms and the
+first ones. -/
 theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
     {Cs c₀ : ℝ} {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
       (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}

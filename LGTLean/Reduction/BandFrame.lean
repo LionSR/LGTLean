@@ -51,6 +51,46 @@ theorem norm_star_expConj {F : X → ℝ} {M : ℝ} (hF : ∀ x, |F x| ≤ M)
   rw [← norm_star (expConj (fun x ↦ -F x) M (abs_neg_le hF) A), star_expConj]
   simp only [neg_neg]
 
+/-- **A matrix element with weights.** If `F` has the value `r` on the support of `φ` and `r'` on
+that of `ψ`, then `|⟨φ, A ψ⟩| ≤ e^{r - r'} ‖e^{-F} A e^F‖ ‖φ‖ ‖ψ‖`. -/
+theorem norm_inner_le_of_expConj {X : Type*} {F : X → ℝ} {M : ℝ} (hF : ∀ x, |F x| ≤ M)
+    (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {φ ψ : ℓ²(X, ℂ)} {r r' : ℝ} (hφ : ∀ x, φ x ≠ 0 → F x = r)
+    (hψ : ∀ x, ψ x ≠ 0 → F x = r') : ‖⟪φ, A ψ⟫_ℂ‖ ≤
+      Real.exp (r - r') * ‖expConj (fun x ↦ -F x) M (abs_neg_le hF) A‖ * ‖φ‖ * ‖ψ‖ := by
+  have h1 : weightOp (fun x ↦ -F x) M (abs_neg_le hF) φ = (Real.exp (-r) : ℂ) • φ :=
+    lp.ext (funext fun x ↦ by
+      change (Real.exp (-F x) : ℂ) * φ x = (Real.exp (-r) : ℂ) * φ x
+      by_cases h : φ x = 0
+      · rw [h, mul_zero, mul_zero]
+      · rw [hφ x h])
+  have h2 : weightOp (fun x ↦ - -F x) M (abs_neg_le (abs_neg_le hF)) ψ = (Real.exp r' : ℂ) • ψ :=
+    lp.ext (funext fun x ↦ by
+      change (Real.exp (- -F x) : ℂ) * ψ x = (Real.exp r' : ℂ) * ψ x
+      by_cases h : ψ x = 0
+      · rw [h, mul_zero, mul_zero]
+      · rw [neg_neg, hψ x h])
+  have h3 : ⟪φ, expConj (fun x ↦ -F x) M (abs_neg_le hF) A ψ⟫_ℂ =
+      (Real.exp (r' - r) : ℂ) * ⟪φ, A ψ⟫_ℂ := by
+    calc _ = ⟪weightOp (fun x ↦ -F x) M (abs_neg_le hF) φ,
+          A (weightOp (fun x ↦ - -F x) M (abs_neg_le (abs_neg_le hF)) ψ)⟫_ℂ :=
+          ((ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1
+            (isSelfAdjoint_mulOp _ _ _ : IsSelfAdjoint (weightOp (fun x ↦ -F x) M
+              (abs_neg_le hF)))) φ _).symm
+      _ = _ := by
+          rw [h1, h2, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc,
+            ← Complex.ofReal_mul, ← Real.exp_add]
+          congr 3
+          ring
+  have h4 : ⟪φ, A ψ⟫_ℂ = (Real.exp (r - r') : ℂ) *
+      ⟪φ, expConj (fun x ↦ -F x) M (abs_neg_le hF) A ψ⟫_ℂ := by
+    rw [h3, ← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, sub_add_sub_cancel, sub_self,
+      Real.exp_zero, Complex.ofReal_one, one_mul]
+  rw [h4, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+  calc _ ≤ Real.exp (r - r') * (‖φ‖ * (‖expConj (fun x ↦ -F x) M (abs_neg_le hF) A‖ * ‖ψ‖)) :=
+        mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
+          (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _))) (Real.exp_pos _).le
+    _ = _ := by ring
+
 section Frame
 
 variable {d : X → ℝ} {J ε₀ δ : ℝ}
@@ -120,6 +160,102 @@ def bandInverse (d : X → ℝ) (ε₀ δ : ℝ) (hδ : 0 < δ) (hd : ∀ x, d x
 
 theorem bandInverse_apply (hδ : 0 < δ) (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (ψ : ℓ²(X, ℂ))
     (x : X) : bandInverse d ε₀ δ hδ hd ψ x = ((d x - ε₀)⁻¹ : ℝ) * ψ x := rfl
+
+theorem rootOp_mul_bandCut (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) :
+    rootOp d J hJ hd0 * bandCut d ε₀ = (((√(ε₀ + J))⁻¹ : ℝ) : ℂ) • bandCut d ε₀ :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
+    change (((√(d x + J))⁻¹ : ℝ) : ℂ) * bandCut d ε₀ ψ x = _ * bandCut d ε₀ ψ x
+    rw [bandCut_apply]
+    split_ifs with h
+    · rw [h]
+    · rw [mul_zero, mul_zero])
+
+theorem bandCut_mul_rootOp (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) :
+    bandCut d ε₀ * rootOp d J hJ hd0 = (((√(ε₀ + J))⁻¹ : ℝ) : ℂ) • bandCut d ε₀ :=
+  ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
+    change bandCut d ε₀ (rootOp d J hJ hd0 ψ) x = _ * bandCut d ε₀ ψ x
+    rw [bandCut_apply, bandCut_apply]
+    split_ifs with h
+    · change (((√(d x + J))⁻¹ : ℝ) : ℂ) * ψ x = _
+      rw [h]
+    · rw [mul_zero])
+
+/-- **An operator between states of the band**, relative to the energy. -/
+theorem bandCut_mul_mul (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀)
+    (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) : bandCut d ε₀ * A * bandCut d ε₀ = ((ε₀ + J : ℝ) : ℂ) •
+      (bandCut d ε₀ * (rootOp d J hJ hd0 * A * rootOp d J hJ hd0) * bandCut d ε₀) := by
+  have hc0 : 0 < ε₀ + J := by linarith
+  have hrr : ((√(ε₀ + J))⁻¹ : ℝ) * (ε₀ + J) * (√(ε₀ + J))⁻¹ = 1 := by
+    rw [mul_right_comm, ← mul_inv, Real.mul_self_sqrt hc0.le, inv_mul_cancel₀ hc0.ne']
+  have h1 := rootOp_mul_bandCut (ε₀ := ε₀) hJ hd0
+  have h2 := bandCut_mul_rootOp (ε₀ := ε₀) hJ hd0
+  have h3 : bandCut d ε₀ * (rootOp d J hJ hd0 * A * rootOp d J hJ hd0) * bandCut d ε₀ =
+      (bandCut d ε₀ * rootOp d J hJ hd0) * A * (rootOp d J hJ hd0 * bandCut d ε₀) := by
+    simp only [mul_assoc]
+  rw [h3, h1, h2, smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul, smul_smul,
+    ← Complex.ofReal_mul, ← Complex.ofReal_mul, mul_comm (ε₀ + J), hrr, Complex.ofReal_one,
+    one_smul]
+
+/-- The product of two operators with the inverse of the distance between them, relative to the
+energy. -/
+theorem bandCut_mul_inverse_mul (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
+    (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (A B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
+    bandCut d ε₀ * A * bandInverse d ε₀ δ hδ hd * B * bandCut d ε₀ = ((ε₀ + J : ℝ) : ℂ) •
+      (bandCut d ε₀ * (rootOp d J hJ hd0 * A * rootOp d J hJ hd0) *
+        mulOp (bandS d J ε₀) (1 + (ε₀ + J) / δ) (abs_bandS_le hJ hε hδ hd) *
+          (rootOp d J hJ hd0 * B * rootOp d J hJ hd0) * bandCut d ε₀) := by
+  have hG : bandInverse d ε₀ δ hδ hd = rootOp d J hJ hd0 *
+      mulOp (bandS d J ε₀) (1 + (ε₀ + J) / δ) (abs_bandS_le hJ hε hδ hd) * rootOp d J hJ hd0 :=
+    ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ by
+      change ((d x - ε₀)⁻¹ : ℝ) * ψ x = ((√(d x + J))⁻¹ : ℝ) * ((bandS d J ε₀ x : ℂ) *
+        (((√(d x + J))⁻¹ : ℝ) * ψ x))
+      have h0 : 0 < d x + J := by linarith [hd0 x]
+      have h1 : (√(d x + J))⁻¹ * (bandS d J ε₀ x * (√(d x + J))⁻¹) = (d x - ε₀)⁻¹ := by
+        have h2 : (√(d x + J))⁻¹ * (√(d x + J))⁻¹ = (d x + J)⁻¹ := by
+          rw [← mul_inv, Real.mul_self_sqrt h0.le]
+        rw [mul_left_comm, h2, bandS]
+        split_ifs with h
+        · rw [h, sub_self, inv_zero, zero_mul]
+        · have := sub_ne_zero.2 h
+          field_simp
+      rw [← h1]
+      push_cast
+      ring)
+  have h1 := bandCut_mul_mul (ε₀ := ε₀) hJ hd0 hε (A * bandInverse d ε₀ δ hδ hd * B)
+  simp only [mul_assoc, hG] at h1 ⊢
+  exact h1
+
+/-- The solution of the fixed point equation, to the second order. -/
+private theorem bandMap_second {𝓐 : Type*} [NormedRing 𝓐] {Q w S T y : 𝓐} (hy : bandMap Q w S T y = y) :
+    Q * w * (Q + y) - (Q * w * Q - Q * w * S * w * Q) =
+      Q * w * (T * y * Q * w * (Q + y) - S * w * y) := by
+  have h1 : y = T * y * Q * w * (Q + y) - S * w * (Q + y) := hy.symm
+  have h2 : Q * w * (Q + y) = Q * w * Q +
+      Q * w * (T * y * Q * w * (Q + y) - S * w * (Q + y)) := by
+    rw [← h1, mul_add]
+  rw [h2]
+  noncomm_ring
+
+private theorem norm_bandMap_second_le {𝓐 : Type*} [NormedRing 𝓐] {Q w S T y : 𝓐} {q s : ℝ}
+    (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖ ≤ q) (hT : ‖T‖ ≤ q) (hsq : 8 * (q * s) ≤ 1)
+    (hy : ‖y‖ ≤ 4 * (q * s)) :
+    ‖Q * w * (T * y * Q * w * (Q + y) - S * w * y)‖ ≤ 12 * (q ^ 2 * s ^ 3) := by
+  have hq0 : 0 ≤ q := (norm_nonneg _).trans hS
+  have hs0 : 0 ≤ s := (norm_nonneg _).trans hw
+  have h1 : ‖Q + y‖ ≤ 2 := (norm_add_le _ _).trans
+    ((add_le_add hQ (hy.trans (by linarith : _ ≤ (1 : ℝ)))).trans (by norm_num))
+  have h2 : ‖T * y * Q * w * (Q + y)‖ ≤ q * (4 * (q * s)) * 1 * s * 2 :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul
+      ((norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hT hy
+        (norm_nonneg _) hq0)) hQ (norm_nonneg _) (by positivity))) hw
+          (norm_nonneg _) (by positivity))) h1 (norm_nonneg _) (by positivity))
+  have h3 : ‖S * w * y‖ ≤ q * s * (4 * (q * s)) :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hS hw
+      (norm_nonneg _) hq0)) hy (norm_nonneg _) (by positivity))
+  have h4 : ‖Q * w‖ ≤ 1 * s := (norm_mul_le _ _).trans
+    (mul_le_mul hQ hw (norm_nonneg _) zero_le_one)
+  exact ((norm_mul_le _ _).trans (mul_le_mul h4 ((norm_sub_le _ _).trans (add_le_add h2 h3))
+    (norm_nonneg _) (by positivity))).trans (le_of_eq (by ring))
 
 /-- **The invariant graph over an isolated band.** Let `R = (d + J)^{-1/2}`, `‖R K R‖ ≤ s`, and
 `8 (1 + (ε₀ + J) / δ) s ≤ 1`. There is an operator `Y` with `Q Y = 0`, `Y Q = Y` and
@@ -326,60 +462,17 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
       calc _ ≤ (ε₀ + J) * (1 * s * (1 + 1)) := mul_le_mul_of_nonneg_left h2 hc0.le
         _ = _ := by ring
     · -- the second order
-      have hG : bandInverse d ε₀ δ hδ hd = R * S * R := ContinuousLinearMap.ext fun ψ ↦
-        lp.ext (funext fun x ↦ by
-          change ((d x - ε₀)⁻¹ : ℝ) * ψ x = ((√(d x + J))⁻¹ : ℝ) * ((bandS d J ε₀ x : ℂ) *
-            (((√(d x + J))⁻¹ : ℝ) * ψ x))
-          have h0 : 0 < d x + J := by linarith [hd0 x]
-          have h1 : (√(d x + J))⁻¹ * (bandS d J ε₀ x * (√(d x + J))⁻¹) = (d x - ε₀)⁻¹ := by
-            have h2 : (√(d x + J))⁻¹ * (√(d x + J))⁻¹ = (d x + J)⁻¹ := by
-              rw [← mul_inv, Real.mul_self_sqrt h0.le]
-            rw [mul_left_comm, h2, bandS]
-            split_ifs with h
-            · rw [h, sub_self, inv_zero, zero_mul]
-            · have := sub_ne_zero.2 h
-              field_simp
-          rw [← h1]
-          push_cast
-          ring)
-      have hQKQ : Q * K * Q = ((ε₀ + J : ℝ) : ℂ) • (Q * w * Q) := by
-        have h1 : Q * w * Q = (Q * R) * K * (R * Q) := by rw [hw]; simp only [mul_assoc]
-        rw [h1, ← hcc, Complex.ofReal_mul, ← smul_smul, ← mul_smul_comm, hRQ, ← smul_mul_assoc,
-          ← smul_mul_assoc, hQR]
+      have hQKQ : Q * K * Q = ((ε₀ + J : ℝ) : ℂ) • (Q * w * Q) := bandCut_mul_mul hJ hd0 hε K
       have hQKK : Q * K * bandInverse d ε₀ δ hδ hd * K * Q =
-          ((ε₀ + J : ℝ) : ℂ) • (Q * w * S * w * Q) := by
-        have h1 : Q * w * S * w * Q = (Q * R) * K * (R * S * R) * K * (R * Q) := by
-          rw [hw]; simp only [mul_assoc]
-        rw [h1, hG, ← hcc, Complex.ofReal_mul, ← smul_smul, ← mul_smul_comm, hRQ, ← smul_mul_assoc,
-          ← smul_mul_assoc, ← smul_mul_assoc, ← smul_mul_assoc, hQR]
+          ((ε₀ + J : ℝ) : ℂ) • (Q * w * S * w * Q) :=
+        bandCut_mul_inverse_mul hJ hd0 hε hδ hd K K
       have hrest : Q * K * (Q + Y) - (Q * K * Q - Q * K * bandInverse d ε₀ δ hδ hd * K * Q) =
           ((ε₀ + J : ℝ) : ℂ) • (Q * w * (T * y * Q * w * (Q + y) - S * w * y)) := by
-        rw [hband, hQKQ, hQKK, ← smul_sub, ← smul_sub]
-        congr 1
-        have h1 : y = T * y * Q * w * (Q + y) - S * w * (Q + y) := hy.symm
-        have h2 : Q * w * (Q + y) = Q * w * Q +
-            Q * w * (T * y * Q * w * (Q + y) - S * w * (Q + y)) := by
-          rw [← h1, mul_add]
-        rw [h2]
-        noncomm_ring
+        rw [hband, hQKQ, hQKK, ← smul_sub, ← smul_sub, bandMap_second hy]
       rw [hrest, hαs, norm_smul, Complex.norm_real, Real.norm_of_nonneg hc0.le]
       simp only [map_mul, map_sub, map_add, hαQ, hαT, hαS]
-      have h1 : ‖Q + α y‖ ≤ 2 := (norm_add_le _ _).trans
-        ((add_le_add norm_bandCut_le (hαy.trans (by linarith : _ ≤ (1 : ℝ)))).trans (by norm_num))
-      have h2 : ‖T * α y * Q * α w * (Q + α y)‖ ≤ q * (4 * (q * s)) * 1 * s * 2 :=
-        (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul
-          ((norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hTn hαy
-            (norm_nonneg _) hq0)) norm_bandCut_le (norm_nonneg _) (by positivity))) hα
-              (norm_nonneg _) (by positivity))) h1 (norm_nonneg _) (by positivity))
-      have h3 : ‖S * α w * α y‖ ≤ q * s * (4 * (q * s)) :=
-        (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hSn hα
-          (norm_nonneg _) hq0)) hαy (norm_nonneg _) (by positivity))
-      have h4 : ‖Q * α w‖ ≤ 1 * s := (norm_mul_le _ _).trans
-        (mul_le_mul norm_bandCut_le hα (norm_nonneg _) zero_le_one)
-      have h5 := (norm_mul_le (Q * α w) (T * α y * Q * α w * (Q + α y) - S * α w * α y)).trans
-        (mul_le_mul h4 ((norm_sub_le _ _).trans (add_le_add h2 h3)) (norm_nonneg _)
-          (by positivity))
-      refine (mul_le_mul_of_nonneg_left h5 hc0.le).trans (le_of_eq (by ring))
+      refine (mul_le_mul_of_nonneg_left (norm_bandMap_second_le norm_bandCut_le hα hSn hTn hsq hαy)
+        hc0.le).trans (le_of_eq (by ring))
   · -- subalgebras
     have hQm : Q ∈ 𝓜 := hG (fun t ↦ if t = ε₀ then 1 else 0) 1 _
     have hSm : S ∈ 𝓜 := hG (fun t ↦ if t = ε₀ then 0 else (t + J) / (t - ε₀)) q _
@@ -441,8 +534,8 @@ private theorem norm_expConj_root_conj_le {u g k L : ℓ²(X, ℂ) →L[ℂ] ℓ
   rw [h8, map_add, h10]
   exact (norm_add_le _ _).trans ((add_le_add h9 hL).trans (second_order_size hc hs hq hΛ))
 
-/-- **The inverse root of `1 + Y* Y`** for a graph `Y` over the range of a projection `Q`. The bounds
-of the conjugates of `Y` with `e^F` and `e^{-F}` give bounds of those of the root. -/
+/-- **The inverse root of `1 + Y* Y`** for a graph `Y` over the range of a projection `Q`. The
+bounds of the conjugates of `Y` with `e^F` and `e^{-F}` give bounds of those of the root. -/
 theorem exists_graph_root {Q Y : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {σ : ℝ} (hQs : star Q = Q)
     (hYQ : Y * Q = Y) (hYn : ‖Y‖ ≤ σ) (hσ1 : σ ≤ 1 / 4) :
     ∃ u : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), star u = u ∧ Q * u = u * Q ∧
@@ -674,6 +767,73 @@ theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε�
     have hkm : k ∈ 𝓜 := 𝓜.mul_mem (𝓜.mul_mem hQm' hK) h3
     exact ⟨𝓜.mul_mem h3 hvm, 𝓜.mul_mem (𝓜.mul_mem (𝓜.mul_mem hvm (𝓜.add_mem 𝓜.one_mem hgm))
       (𝓜.add_mem (𝓜.smul_mem hQm' _) hkm)) hvm⟩
+
+/-- **The second order for a sum of operators of different orders.** Only the leading operator `A₀`
+occurs in the quadratic term, up to an error of a higher order. -/
+theorem norm_second_order_sub_le (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
+    (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) {A₀ A₁ A₂ : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {t t' : ℝ}
+    {F : X → ℝ} {M : ℝ} (hF : ∀ x, |F x| ≤ M)
+    (h₀ : ‖expConj F M hF (rootOp d J hJ hd0 * A₀ * rootOp d J hJ hd0)‖ ≤ s)
+    (h₁ : ‖expConj F M hF (rootOp d J hJ hd0 * A₁ * rootOp d J hJ hd0)‖ ≤ t)
+    (h₂ : ‖expConj F M hF (rootOp d J hJ hd0 * A₂ * rootOp d J hJ hd0)‖ ≤ t') (hts : t + t' ≤ s) :
+    ‖expConj F M hF ((bandCut d ε₀ * (A₀ + (A₁ + A₂)) * bandCut d ε₀ -
+        bandCut d ε₀ * (A₀ + (A₁ + A₂)) * bandInverse d ε₀ δ hδ hd * (A₀ + (A₁ + A₂)) *
+          bandCut d ε₀) -
+        (bandCut d ε₀ * A₀ * bandCut d ε₀ + bandCut d ε₀ * A₁ * bandCut d ε₀ -
+          bandCut d ε₀ * A₀ * bandInverse d ε₀ δ hδ hd * A₀ * bandCut d ε₀))‖ ≤
+      (ε₀ + J) * (t' + 3 * ((1 + (ε₀ + J) / δ) * (s * (t + t')))) := by
+  have hc0 : 0 < ε₀ + J := by linarith
+  have hs0 : 0 ≤ s := (norm_nonneg _).trans h₀
+  have ht0 : 0 ≤ t := (norm_nonneg _).trans h₁
+  have ht0' : 0 ≤ t' := (norm_nonneg _).trans h₂
+  set q := 1 + (ε₀ + J) / δ with hq
+  have hq0 : 0 ≤ q := by positivity
+  set R := rootOp d J hJ hd0 with hR
+  set Q := bandCut d ε₀ with hQ
+  set S := mulOp (bandS d J ε₀) q (abs_bandS_le hJ hε hδ hd) with hS
+  have hSn : ‖S‖ ≤ q := norm_mulOp_le _ _ _ hq0
+  have h3 : R * (A₀ + (A₁ + A₂)) * R = R * A₀ * R + (R * A₁ * R + R * A₂ * R) := by
+    simp only [mul_add, add_mul]
+  have e1 : ∀ A, Q * A * Q = ((ε₀ + J : ℝ) : ℂ) • (Q * (R * A * R) * Q) :=
+    fun A ↦ bandCut_mul_mul hJ hd0 hε A
+  have e2 : ∀ A, Q * A * bandInverse d ε₀ δ hδ hd * A * Q =
+      ((ε₀ + J : ℝ) : ℂ) • (Q * (R * A * R) * S * (R * A * R) * Q) :=
+    fun A ↦ bandCut_mul_inverse_mul hJ hd0 hε hδ hd A A
+  rw [e1 (A₀ + (A₁ + A₂)), e1 A₀, e1 A₁, e2 (A₀ + (A₁ + A₂)), e2 A₀, h3]
+  set w₀ := R * A₀ * R
+  set w₁ := R * A₁ * R
+  set w₂ := R * A₂ * R
+  have h4 : ((ε₀ + J : ℝ) : ℂ) • (Q * (w₀ + (w₁ + w₂)) * Q) -
+      ((ε₀ + J : ℝ) : ℂ) • (Q * (w₀ + (w₁ + w₂)) * S * (w₀ + (w₁ + w₂)) * Q) -
+        (((ε₀ + J : ℝ) : ℂ) • (Q * w₀ * Q) + ((ε₀ + J : ℝ) : ℂ) • (Q * w₁ * Q) -
+          ((ε₀ + J : ℝ) : ℂ) • (Q * w₀ * S * w₀ * Q)) = ((ε₀ + J : ℝ) : ℂ) •
+        (Q * (w₂ - (w₀ * S * (w₁ + w₂) + (w₁ + w₂) * S * (w₀ + (w₁ + w₂)))) * Q) := by
+    simp only [← smul_sub, ← smul_add]
+    congr 1
+    noncomm_ring
+  set α := expConj F M hF with hα
+  have hαs : ∀ (z : ℂ) A, α (z • A) = z • α A := fun z A ↦ by
+    rw [hα, expConj_eq, expConj_eq, mul_smul_comm, smul_mul_assoc]
+  have hαQ : α Q = Q := expConj_mulOp hF _
+  have hαS : α S = S := expConj_mulOp hF _
+  rw [h4, hαs, norm_smul, Complex.norm_real, Real.norm_of_nonneg hc0.le]
+  refine mul_le_mul_of_nonneg_left ?_ hc0.le
+  simp only [map_mul, map_sub, map_add, hαQ, hαS]
+  have h12 : ‖α w₁ + α w₂‖ ≤ t + t' := (norm_add_le _ _).trans (add_le_add h₁ h₂)
+  have h5 : ‖α w₀ + (α w₁ + α w₂)‖ ≤ 2 * s :=
+    (norm_add_le _ _).trans ((add_le_add h₀ (h12.trans hts)).trans (by linarith))
+  have h6 : ‖α w₀ * S * (α w₁ + α w₂)‖ ≤ s * q * (t + t') :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul h₀ hSn
+      (norm_nonneg _) hs0)) h12 (norm_nonneg _) (by positivity))
+  have h7 : ‖(α w₁ + α w₂) * S * (α w₀ + (α w₁ + α w₂))‖ ≤ (t + t') * q * (2 * s) :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul h12 hSn
+      (norm_nonneg _) (by positivity))) h5 (norm_nonneg _) (by positivity))
+  have h8 := (norm_sub_le (α w₂) (α w₀ * S * (α w₁ + α w₂) +
+    (α w₁ + α w₂) * S * (α w₀ + (α w₁ + α w₂)))).trans
+      (add_le_add h₂ ((norm_add_le _ _).trans (add_le_add h6 h7)))
+  refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+    norm_bandCut_le).trans ((norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
+      norm_bandCut_le).trans (h8.trans (le_of_eq (by ring))))))
 
 end Frame
 
