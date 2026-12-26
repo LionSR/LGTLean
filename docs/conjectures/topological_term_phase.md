@@ -1,6 +1,6 @@
 # The topological term in the whole weak-coupling phase of the `ℤ_N` theory
 
-**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so are steps 2 to 4 of Theorem 1 for a general weak perturbation of a product vacuum, without gauge theory; Theorem 1 is not. Otherwise nothing here is in Lean unless a declaration is named. It continues
+**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so is Theorem 1 for every finite abelian group on every lattice on which each configuration of fluxes occurs and each configuration without flux is a pure gauge (`LGT.AbelianDuality.exists_groundState_information`). That the open rectangle is such a lattice is in Lean for `N = 2` only. Otherwise nothing here is in Lean unless a declaration is named. It continues
 [gap_and_confinement.md](gap_and_confinement.md), where the bound `I(A:C|B) ≥ log N` is proved at the fixed point.
 
 ## Statement
@@ -63,6 +63,10 @@ the gap: `LGT.GroupElement.exists_visible_charge_torus`. For a compact matrix gr
 the bound is `1 - |⟨Ω, T Ω⟩|² ≤ (2 Σ_{p ∈ R} ‖M_p‖ / Δ)²`, `R` the ends and `M_p` the energy of a plaquette, which is the better one for a large gap. It comes from
 `(H - E₀) T Ω = Σ_{p ∈ R} [M_p, T] Ω` in place of the mean energy.
 
+**In Lean, with constants.** Let every link be in at most `k ≥ 2` plaquettes and every plaquette have at most `D ≥ 2` links, and let `Σ_h |c(h)|` be the bound of the kinetic energy of a link, `2 |λ|` here.
+If `2 e 2^{k/2} D (k+1) Σ_h |c(h)| ≤ Δ`, the gap is at least `Δ k/(k+1)`, and with `n` the number of the plaquettes that touch `B` or are at the ends of `T_C`, `|⟨K T_C(z)⟩| ≤ 8 |γ| (1 + n r) e^{-r/2} ‖K‖`.
+For the square lattice this is `96 e |λ| ≤ Δ_N`. The factor `N` drops out because for every `z ≠ 1` some character has `|1 - χ(z)| ≥ 1`.
+
 ## What changed against the first sketch
 
 - **No factorization.** Clustering bounds `⟨K₁ σ K₂ σ'⟩` for products. For a general `K` on `B₁ ∪ B₂` a sum over products costs a factor that is exponential in the size of `B`, and the exponential decay in `r` does not repay it.
@@ -90,11 +94,13 @@ Theorem 1 is what one expects from these. A short search found no statement of i
 
 ## Lean
 
-| Step | Exists | Missing |
+| Step | Lean | Missing |
 |---|---|---|
 | Entropy from the bound of `⟨K T_C⟩` | `ManyBody.log_card_sub_le_conditionalMutualInformation` | |
-| 1, gap | the weak-coupling theorem; the duality for `N = 2` | the duality as an isometry, for `ℤ_N` with phases |
-| 2, twist, for a general weak perturbation of a product vacuum | done, `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist` | its application to the dual model |
-| 3, chain of steps | done, `ManyBody.norm_expectation_sub_le_of_chain` | |
-| 4, commutator | done, `ManyBody.norm_lie_flow_le_of_commute` | its application to the dual model |
+| 1, duality as an isometry, for a finite abelian group | `LGT.AbelianDuality.hilbertHamiltonian_pullback` | that the open rectangle satisfies the two hypotheses, for `ℤ_N` |
+| 1, gap | `LGT.ProductVacuum.exists_ground_twistHamiltonian` | |
+| 2, twist | `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist`, `LGT.AbelianDuality.norm_one_sub_mul_norm_inner_le` | |
+| 3, chain of steps | `ManyBody.norm_expectation_sub_le_of_chain` | |
+| 4, commutator | `ManyBody.norm_lie_flow_le_of_commute` | |
+| Theorem 1 | `LGT.AbelianDuality.exists_groundState_information` | explicit annuli |
 | Theorem 2 | done | |

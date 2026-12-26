@@ -581,6 +581,7 @@ import LGTLean.Models.PureFlux.StrongCoupling
 import LGTLean.Models.PureFlux.Trotter
 import LGTLean.Models.PureFlux.VacuumEnergy
 import LGTLean.Models.PureFlux.WeightedLinks
+import LGTLean.Models.PureGauge.AbelianDuality
 import LGTLean.Models.PureGauge.DeconfinedInformation
 import LGTLean.Models.PureGauge.ElectricEnergies
 import LGTLean.Models.PureGauge.LoopNorm
@@ -599,6 +600,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.PureGauge.VisibleCharge
+import LGTLean.Models.PureGauge.WeakCouplingInformation
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices
 import LGTLean.Models.QuantumDimer.BoundaryProbability
