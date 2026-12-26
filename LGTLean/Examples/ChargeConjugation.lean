@@ -242,7 +242,8 @@ theorem exists_isChargeConjugation (Λ : Lattice V E) {θ : G →* G} (h : IsDua
         (by rw [h3, map_one])
     · exact (map_mul (matterAlg E b (FermionFock.basis n) v) _ _).symm.trans
         (by rw [h4, map_one])
-  · obtain ⟨h2, h3⟩ := commute_idleSign (V := V) (E := E) (b := b) (bm := FermionFock.basis n) o μ₀ s
+  · obtain ⟨h2, h3⟩ := commute_idleSign (V := V) (E := E) (b := b)
+      (bm := FermionFock.basis n) o μ₀ s
     exact (Finset.noncommProd_commute _ _ _ _ fun e _ ↦ h2 e _ :
       Commute _ (S.linkProd fun _ ↦ dualLink h)).mul_right
         (Finset.noncommProd_commute _ _ _ _ fun v _ ↦ h3 v _)

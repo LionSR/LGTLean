@@ -227,7 +227,8 @@ the bounds `v_X` relative to the energy, with `∑_{X ∋ e} e^{κ₀ |X|} v_X �
 `c₁ |X|` of the sets `I_b` lie in `X`. Let the isometry `Q` preserve `F`, all `V_X` and all `h_b`.
 Let `A` be the multiplication by a function `0 ≤ f ≤ 1` that commutes with `V_X` if `e ∉ X`, with
 `J (f - f²) ≤ h_{b₀}`, and let `A'` be self-adjoint, `‖A' - A‖ ≤ ε`, `A' Q = Q (1 - A')`. Then `W`
-has an orthonormal basis in which the form of `A'` is diagonal, and its two values `m₁`, `m₂` satisfy
+has an orthonormal basis in which the form of `A'` is diagonal, and its two values `m₁`, `m₂`
+satisfy
 
 `(m₁ - m₂)² ≥ 1 - 4 ((2 J (1 + ρ c₁ / κ₀) a + δ) / Δ + ρ + 3 ε)`. -/
 theorem exists_separated_values_of_isBoundedFamily (hJ : 0 < J) (hpos : ∀ b x, 0 ≤ h b x)
