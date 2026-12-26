@@ -48,24 +48,6 @@ namespace GroundStateMPS
 
 open FluxTail GaugeSystem Schwinger SU2Lattice SU2Lattice.Untruncated SU2Irreps
 
-section Extend
-
-variable {X M : Type*} [AddCommGroup M] [Module ℂ M] {b : Module.Basis X ℂ M}
-
-/-- The extension to `ℓ²` is multiplicative on bounded operators. -/
-theorem extend_mul {A A' : Module.End ℂ M} {c c' : ℝ} (hc : 0 ≤ c) (hA : IsBoundedBy b A c)
-    (hA' : IsBoundedBy b A' c') : extend b (A * A') = extend b A * extend b A' := by
-  have h : IsBoundedBy b (A * A') (c * c') := fun y ↦ by
-    rw [Module.End.mul_apply, mul_assoc]
-    exact (hA _).trans (mul_le_mul_of_nonneg_left (hA' y) hc)
-  refine ContinuousLinearMap.coeFn_injective ((denseRange_toL2 b).equalizer
-    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) (funext fun y ↦ ?_))
-  change extend b (A * A') (toL2 b y) = extend b A (extend b A' (toL2 b y))
-  rw [extend_toL2 h, extend_toL2 hA', extend_toL2 hA]
-  rfl
-
-end Extend
-
 /-! ### The gauge transformations of a vertex -/
 
 variable {G : Type*} [Group G] {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {hD : ∀ g, (D g).det = 1}

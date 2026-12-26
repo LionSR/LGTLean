@@ -76,6 +76,18 @@ theorem extend_sum {K : Type*} (s : Finset K) {A : K → Module.End ℂ M} {c : 
   rw [extend_toL2 (IsBoundedBy.sum s hA), LinearMap.sum_apply, map_sum, _root_.sum_apply]
   exact sum_congr rfl fun k hk ↦ (extend_toL2 (hA k hk) y).symm
 
+/-- The extension to `ℓ²` is multiplicative on bounded operators. -/
+theorem extend_mul {A A' : Module.End ℂ M} {c c' : ℝ} (hc : 0 ≤ c) (hA : IsBoundedBy b A c)
+    (hA' : IsBoundedBy b A' c') : extend b (A * A') = extend b A * extend b A' := by
+  have h : IsBoundedBy b (A * A') (c * c') := fun y ↦ by
+    rw [Module.End.mul_apply, mul_assoc]
+    exact (hA _).trans (mul_le_mul_of_nonneg_left (hA' y) hc)
+  refine ContinuousLinearMap.coeFn_injective ((denseRange_toL2 b).equalizer
+    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) (funext fun y ↦ ?_))
+  change extend b (A * A') (toL2 b y) = extend b A (extend b A' (toL2 b y))
+  rw [extend_toL2 h, extend_toL2 hA', extend_toL2 hA]
+  rfl
+
 /-- **The energy is the expectation value of the Hamiltonian** on the states of finite support. -/
 theorem energy_toL2 {A : Module.End ℂ M} {c : ℝ} (hA : IsBoundedBy b A c) (d : X → ℝ) (y : M) :
     energy d (extend b A) (toL2 b y) = (basisInner b y ((diagOp b d + A) y)).re := by
