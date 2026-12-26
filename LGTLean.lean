@@ -1191,6 +1191,7 @@ import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
+import LGTLean.Models.YangMills.CasimirEquality
 import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
