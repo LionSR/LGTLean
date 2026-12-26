@@ -192,8 +192,8 @@ theorem norm_sub_diag_le (Z : Finset V) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, �
 `∑_{Z ∋ x} e^{κ₀ |Z|} ‖H_Z‖ ≤ J` with `0 < J ≤ κ₀ g / 2400`, and let all sets with fewer than `m`
 sites be small. Then there are a unitary operator `U`, a self-adjoint operator `D` and a number `E'`
 such that `Φ = U* Ω` satisfies `(d + ∑_Z H_Z) Φ = E' Φ + D Φ`. For an operator `B` that commutes
-with the local operators outside `Z`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(m, g / J) / 4800} |Z| ‖B‖`, and for an
-operator `B` on `Y`, `‖U B U* - B‖ ≤ 16 (J / g) |Y| ‖B‖`. -/
+with the local operators outside `Z`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(m, g / J) / 4800} |Z| ‖B‖`, and
+for an operator `B` on `Y`, `‖U B U* - B‖ ≤ 16 (J / g) |Y| ‖B‖`. -/
 theorem exists_state (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ J : ℝ} (hκ : 0 < κ₀) (hJ : 0 < J)
     (hJg : 2400 * J ≤ κ₀ * g) (hHJ : NormLE κ₀ H J) {m : ℕ} (hm : ∀ Z : Finset V, #Z < m → Sm Z) :
     ∃ (U D : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (E' : ℝ),
