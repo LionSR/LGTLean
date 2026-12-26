@@ -22,6 +22,8 @@ of temperatures, not empty for `θ ≤ (ε₀/y₀) a`, there is no long-range o
 
 * `LGT.YangMills.IsLinkBasis.exists_covariance_le_torus`: the correlations of all even operators
   decay exponentially with the distance, for every compact group of matrices.
+* `LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass`: the same for quarks with arbitrary
+  masses, for example a staggered mass, with constants that do not depend on the masses.
 * `LGT.YangMills.exists_staggered_correlation_le_torus`: for `SU(N)`, `N ≥ 2`, and even `L` the
   staggered density `s_v = (-1)^v (2 n_v/N - 1)` has the mean zero, and
   `|⟨s_v s_w⟩| ≤ C e^{-|v - w|}`.
@@ -153,6 +155,89 @@ structure IsQuarkGibbsState {G : Type*} [Group G] {n : Type*} [Fintype n] [Linea
   complete : ∀ x ∈ physicalSubspace b (FermionFock.basis n) (hypercubicTorus L d)
     (fun _ ↦ FermionFock.matter D) o ∅, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
 
+/-- **Decay of correlations at high temperature on the torus**, for a compact gauge group and any
+fermions with nonnegative gauge-invariant masses `M_v` and a gauge-invariant basis state `μ₀` of
+energy zero. For every dimension `d` there are `ε₀`, `y₀ > 0` such that for `β₀ a ≥ y₀` and
+`β₀ |t_e|`, `β₀ |β_p| ≤ β₀ θ ≤ ε₀` the correlations in the Gibbs state decay exponentially with the
+distance `ℓ` of the regions of two even operators. The masses do not enter the constants. -/
+theorem IsLinkBasis.exists_covariance_le_torus_of_matter {G : Type*} [Group G] {n : Type*}
+    [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
+    [DecidableEq κ] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c : ℝ} (hc : 0 < c) (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D)) {m Mm : Type*} [Fintype m]
+    [DecidableEq m] [AddCommGroup Mm] [Module ℂ Mm] (bm : Module.Basis m ℂ Mm) (μ₀ : m) (d : ℕ) :
+    ∃ ε₀ y₀ : ℝ, 0 < ε₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L →
+      ∀ {matter : (Fin d → ZMod L) → Matter D (Module.End ℂ Mm)}
+        {τ : (Fin d → ZMod L) → Module.End ℂ Mm} {q : (Fin d → ZMod L) → m → ℂ}
+        {M : (Fin d → ZMod L) → m → ℝ} {a β₀ θ : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
+        {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+        {r : (Fin d → ZMod L) ↪ ℕ} {η : Type*}
+        {ψ : η → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × m)}
+        {lam p : η → ℝ} {z : ℝ},
+      IsFermionMatter bm matter τ q → (∀ v ν, 0 ≤ M v ν) → (∀ v, M v μ₀ = 0) →
+      (∀ v g, Commute ((matter v).charge g).val (diagonalEnd bm fun ν ↦ (M v ν : ℂ))) →
+      (∀ v g, ((matter v).charge g).val (bm μ₀) = bm μ₀) →
+      0 < a → 0 < β₀ → (∀ e, ‖t e‖ ≤ θ) → (∀ p, ‖β p‖ ≤ θ) → y₀ ≤ β₀ * a → β₀ * θ ≤ ε₀ →
+      IsThermalFamily (latticeEnergy ev (fun _ ↦ a) M)
+        (∑ i, fermionCoupling b bm (hypercubicTorus L d) matter τ r (hypercubicSquares L d) β t i)
+          β₀ ψ lam p z →
+      (∀ k, ψ k ∈ physicalSubspace b bm (hypercubicTorus L d) matter o μ₀) →
+      (∀ x ∈ physicalSubspace b bm (hypercubicTorus L d) matter o μ₀,
+        HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
+      ∀ {A : Fin 2 → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × m) →L[ℂ]
+          ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × m)}
+        {R : Fin 2 → Finset (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L))} {ℓ : ℕ},
+      (∀ i, A i ∈ (evenNet κ q μ₀ r).region (R i)) →
+      Disjoint (R 0) (R 1) → (∀ i, (R i).Nonempty) →
+      (∀ v ∈ (R 0).biUnion (siteEnds (hypercubicTorus L d)),
+        ∀ w ∈ (R 1).biUnion (siteEnds (hypercubicTorus L d)), ℓ ≤ latticeDist w v) →
+      ∀ {x₀₁ x₀ x₁ : ℂ}, HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, (A 0 * A 1) (ψ k)⟫_ℂ) x₀₁ →
+        HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, A 0 (ψ k)⟫_ℂ) x₀ →
+        HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, A 1 (ψ k)⟫_ℂ) x₁ →
+        ‖x₀₁ - x₀ * x₁‖ ≤ covarianceConst (2 * Fintype.card (m)) #(R 0)
+          #((R 0).biUnion (siteEnds (hypercubicTorus L d))) #(R 1)
+          #((R 1).biUnion (siteEnds (hypercubicTorus L d))) * ‖A 0‖ * ‖A 1‖ * Real.exp (-ℓ) := by
+  set ε₀ := disorderThreshold (Fintype.card n) (Fintype.card m) (12 * d ^ 2) with hε₀
+  have hm : (0 : ℝ) < Fintype.card m := by exact_mod_cast Fintype.card_pos_iff.2 ⟨μ₀⟩
+  have hε₀0 : 0 < ε₀ := by
+    rw [hε₀, disorderThreshold]
+    positivity
+  obtain ⟨y₀, hy₀, hy⟩ := hb.exists_sum_exp_le hT hc hε₀0
+  refine ⟨ε₀, y₀, hε₀0, hy₀, ?_⟩
+  intro L _ hL matter τ q M a β₀ θ t β r η ψ lam p z hF hM0 hMμ hmass hμ₀ ha hβ₀ ht hβ hya hθ hψ
+    hψP hψc A R ℓ hA hR hR0 hdist x₀₁ x₀ x₁ h₀₁ h₀ h₁
+  have : Fact (1 < L) := ⟨hL⟩
+  set Λ := hypercubicTorus L d with hΛ
+  have hW : ((R 1).biUnion (siteEnds Λ)).Nonempty := by
+    obtain ⟨s, hs⟩ := hR0 1
+    rcases s with e | v
+    · exact ⟨Λ.src e, mem_biUnion.2 ⟨_, hs, mem_insert_self _ _⟩⟩
+    · exact ⟨v, mem_biUnion.2 ⟨_, hs, mem_singleton_self v⟩⟩
+  -- the distance to the second region
+  set δ : (Fin d → ZMod L) → ℕ := fun v ↦ ((R 1).biUnion (siteEnds Λ)).inf' hW
+    fun w ↦ latticeDist w v with hδ
+  have hδ1 : ∀ {v v' : Fin d → ZMod L}, (∀ w, latticeDist w v ≤ latticeDist w v' + 1) →
+      δ v ≤ δ v' + 1 := fun {v v'} h ↦ by
+    obtain ⟨w, hw, h1⟩ := exists_mem_eq_inf' hW fun w ↦ latticeDist w v'
+    rw [hδ]
+    dsimp only
+    rw [h1]
+    exact (inf'_le _ hw).trans (h w)
+  refine hb.norm_covariance_le (a := fun _ ↦ a) (a₀ := a) (B := θ) (k := 12 * d ^ 2) (d := δ) hT hc
+    hf hF r (fun p ↦ ?_) (fun p ↦ ?_) card_filter_fermionSites_torus_le hM0 hMμ hmass hμ₀ ha
+    (fun _ ↦ le_rfl) hβ ht hβ₀ hθ (fun F ↦ ?_) hψ hψP hψc hA hR hR0
+    (fun e ↦ ⟨hδ1 fun w ↦ (latticeDist_link w e).1, hδ1 fun w ↦ (latticeDist_link w e).2⟩)
+    (fun v hv ↦ ?_) (fun v hv ↦ le_inf' hW _ fun w hw ↦ hdist v hv w hw) h₀₁ h₀ h₁
+  · rw [← card_pos, card_links_hypercubicSquares]
+    norm_num
+  · rw [card_links_hypercubicSquares]
+  · refine (sum_congr rfl fun k _ ↦ ?_).trans_le (hy (β₀ * a) hya F)
+    rw [mul_assoc]
+  · exact Nat.le_zero.1 ((inf'_le _ hv).trans_eq (latticeDist_self v))
+
 /-- **Decay of correlations at high temperature for massless quarks and a compact gauge group.** For
 every dimension `d` there are `ε₀`, `y₀ > 0` such that for `β₀ a ≥ y₀` and `β₀ |t_e|`,
 `β₀ |β_p| ≤ β₀ θ ≤ ε₀` the correlations in the Gibbs state decay exponentially with the distance
@@ -186,44 +271,12 @@ theorem IsLinkBasis.exists_covariance_le_torus {G : Type*} [Group G] {n : Type*}
         ‖x₀₁ - x₀ * x₁‖ ≤ covarianceConst (2 * Fintype.card (Finset n)) #(R 0)
           #((R 0).biUnion (siteEnds (hypercubicTorus L d))) #(R 1)
           #((R 1).biUnion (siteEnds (hypercubicTorus L d))) * ‖A 0‖ * ‖A 1‖ * Real.exp (-ℓ) := by
-  set ε₀ := disorderThreshold (Fintype.card n) (Fintype.card (Finset n)) (12 * d ^ 2) with hε₀
-  have hm : (0 : ℝ) < Fintype.card (Finset n) := by exact_mod_cast Fintype.card_pos
-  have hε₀0 : 0 < ε₀ := by
-    rw [hε₀, disorderThreshold]
-    positivity
-  obtain ⟨y₀, hy₀, hy⟩ := hb.exists_sum_exp_le hT hc hε₀0
-  refine ⟨ε₀, y₀, hε₀0, hy₀, ?_⟩
-  intro L _ hL a β₀ θ t β r η ψ lam p z ha hβ₀ ht hβ hya hθ hG A R ℓ hA hR hR0 hdist x₀₁ x₀ x₁ h₀₁
-    h₀ h₁
-  have : Fact (1 < L) := ⟨hL⟩
-  set Λ := hypercubicTorus L d with hΛ
-  have hW : ((R 1).biUnion (siteEnds Λ)).Nonempty := by
-    obtain ⟨s, hs⟩ := hR0 1
-    rcases s with e | v
-    · exact ⟨Λ.src e, mem_biUnion.2 ⟨_, hs, mem_insert_self _ _⟩⟩
-    · exact ⟨v, mem_biUnion.2 ⟨_, hs, mem_singleton_self v⟩⟩
-  -- the distance to the second region
-  set δ : (Fin d → ZMod L) → ℕ := fun v ↦ ((R 1).biUnion (siteEnds Λ)).inf' hW
-    fun w ↦ latticeDist w v with hδ
-  have hδ1 : ∀ {v v' : Fin d → ZMod L}, (∀ w, latticeDist w v ≤ latticeDist w v' + 1) →
-      δ v ≤ δ v' + 1 := fun {v v'} h ↦ by
-    obtain ⟨w, hw, h1⟩ := exists_mem_eq_inf' hW fun w ↦ latticeDist w v'
-    rw [hδ]
-    dsimp only
-    rw [h1]
-    exact (inf'_le _ hw).trans (h w)
-  have hF : IsFermionMatter (FermionFock.basis n) (fun _ : Fin d → ZMod L ↦ FermionFock.matter D)
-      (fun _ ↦ FermionFock.parity) (fockSign (Fin d → ZMod L) n) :=
-    isFermionMatter_fock_lattice hU
-  refine hb.norm_covariance_le (a := fun _ ↦ a) (a₀ := a) (M := fun _ _ ↦ 0) (B := θ)
-    (k := 12 * d ^ 2) (d := δ) hT hc hf hF r (fun p ↦ ?_) (fun p ↦ ?_)
-    card_filter_fermionSites_torus_le (fun _ _ ↦ le_rfl) (fun _ ↦ rfl) (fun _ g ↦ ?_)
-    (fun _ g ↦ ?_) ha (fun _ ↦ le_rfl) hβ ht hβ₀ hθ (fun F ↦ ?_) hG.thermal hG.physical hG.complete
-    hA hR hR0 (fun e ↦ ⟨hδ1 fun w ↦ (latticeDist_link w e).1, hδ1 fun w ↦ (latticeDist_link w e).2⟩)
-    (fun v hv ↦ ?_) (fun v hv ↦ le_inf' hW _ fun w hw ↦ hdist v hv w hw) h₀₁ h₀ h₁
-  · rw [← card_pos, card_links_hypercubicSquares]
-    norm_num
-  · rw [card_links_hypercubicSquares]
+  obtain ⟨ε₀, y₀, hε₀, hy₀, H⟩ := hb.exists_covariance_le_torus_of_matter hT hc hf
+    (FermionFock.basis n) ∅ d
+  refine ⟨ε₀, y₀, hε₀, hy₀, ?_⟩
+  intro L _ hL a β₀ θ t β r η ψ lam p z ha hβ₀ ht hβ hya hθ hG
+  refine H L hL (isFermionMatter_fock_lattice hU) (fun _ _ ↦ le_rfl) (fun _ ↦ rfl) (fun _ g ↦ ?_)
+    (fun _ g ↦ ?_) ha hβ₀ ht hβ hya hθ hG.thermal hG.physical hG.complete
   · have h8 : diagonalEnd (FermionFock.basis n) (fun _ ↦ ((0 : ℝ) : ℂ)) = 0 :=
       (FermionFock.basis n).ext fun k ↦ by rw [diagonalEnd_basis]; simp
     rw [h8]
@@ -231,9 +284,62 @@ theorem IsLinkBasis.exists_covariance_le_torus {G : Type*} [Group G] {n : Type*}
   · change FermionFock.secondQ (D g) _ = _
     have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
     rw [h2, FermionFock.secondQ_apply_one]
-  · refine (sum_congr rfl fun k _ ↦ ?_).trans_le (hy (β₀ * a) hya F)
-    rw [mul_assoc]
-  · exact Nat.le_zero.1 ((inf'_le _ hv).trans_eq (latticeDist_self v))
+
+/-- **Decay of correlations at high temperature for quarks with any masses.** The masses `M_v` are
+arbitrary real numbers, for example a staggered mass `M (-1)^v` of any size, and do not enter the
+constants. The states of a vertex with a negative mass are labelled by the holes
+(`LGT.YangMills.holeMatter`), so that the energies are `|M_v|` times the number of particles or
+holes. As on the odd sublattice of staggered fermions, a vertex with a negative mass has the inverse
+determinant as a background charge; for matrices of determinant one there is none. -/
+theorem IsLinkBasis.exists_covariance_le_torus_mass {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
+    [DecidableEq κ] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c : ℝ} (hc : 0 < c) (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
+    (hf : IsUnitaryLink b f (linkU D) (linkUrev D)) (d : ℕ) :
+    ∃ ε₀ y₀ : ℝ, 0 < ε₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L →
+      ∀ {a β₀ θ : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
+        {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+        {r : (Fin d → ZMod L) ↪ ℕ} {η : Type*}
+        {ψ : η → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n)}
+        {lam p : η → ℝ} {z : ℝ} (M : (Fin d → ZMod L) → ℝ),
+      0 < a → 0 < β₀ → (∀ e, ‖t e‖ ≤ θ) → (∀ p, ‖β p‖ ≤ θ) → y₀ ≤ β₀ * a → β₀ * θ ≤ ε₀ →
+      IsThermalFamily (latticeEnergy ev (fun _ ↦ a) fun v s ↦ |M v| * #s)
+        (∑ i, fermionCoupling b (FermionFock.basis n) (hypercubicTorus L d)
+          (fun v ↦ holeMatter D (M v)) (fun v ↦ holeParity n (M v)) r (hypercubicSquares L d) β t i)
+          β₀ ψ lam p z →
+      (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) (hypercubicTorus L d)
+        (fun v ↦ holeMatter D (M v)) o ∅) →
+      (∀ x ∈ physicalSubspace b (FermionFock.basis n) (hypercubicTorus L d)
+        (fun v ↦ holeMatter D (M v)) o ∅, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
+      ∀ {A : Fin 2 → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n) →L[ℂ]
+          ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n)}
+        {R : Fin 2 → Finset (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L))} {ℓ : ℕ},
+      (∀ i, A i ∈ (evenNet κ (fun v s ↦ (-1) ^ #((holePerm (M v)).symm s)) ∅ r).region (R i)) →
+      Disjoint (R 0) (R 1) → (∀ i, (R i).Nonempty) →
+      (∀ v ∈ (R 0).biUnion (siteEnds (hypercubicTorus L d)),
+        ∀ w ∈ (R 1).biUnion (siteEnds (hypercubicTorus L d)), ℓ ≤ latticeDist w v) →
+      ∀ {x₀₁ x₀ x₁ : ℂ}, HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, (A 0 * A 1) (ψ k)⟫_ℂ) x₀₁ →
+        HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, A 0 (ψ k)⟫_ℂ) x₀ →
+        HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, A 1 (ψ k)⟫_ℂ) x₁ →
+        ‖x₀₁ - x₀ * x₁‖ ≤ covarianceConst (2 * Fintype.card (Finset n)) #(R 0)
+          #((R 0).biUnion (siteEnds (hypercubicTorus L d))) #(R 1)
+          #((R 1).biUnion (siteEnds (hypercubicTorus L d))) * ‖A 0‖ * ‖A 1‖ * Real.exp (-ℓ) := by
+  obtain ⟨ε₀, y₀, hε₀, hy₀, H⟩ := hb.exists_covariance_le_torus_of_matter hT hc hf
+    (FermionFock.basis n) ∅ d
+  refine ⟨ε₀, y₀, hε₀, hy₀, ?_⟩
+  intro L _ hL a β₀ θ t β r η ψ lam p z M ha hβ₀ ht hβ hya hθ hψ hψP hψc A R ℓ hA hR hR0 hdist x₀₁
+    x₀ x₁ h₀₁ h₀ h₁
+  have hvac : ∀ (v : Fin d → ZMod L) (g : G), ((holeMatter D (M v)).charge g).val
+      (FermionFock.basis n ∅) = FermionFock.basis n ∅ := fun v g ↦ charge_vacuum_hole (M v) g
+  refine H L hL (M := fun v s ↦ |M v| * #s) (isFermionMatter_hole hU M)
+    (fun v s ↦ mul_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
+    (fun v ↦ by rw [card_empty, Nat.cast_zero, mul_zero])
+    (fun v g ↦ commute_mass_hole (M v) g) (fun v g ↦ ?_) ha hβ₀ ht hβ hya hθ hψ hψP hψc
+    hA hR hR0 hdist h₀₁ h₀ h₁
+  rw [hvac v g]
 
 /-! ### The staggered density -/
 
