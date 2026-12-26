@@ -1,6 +1,6 @@
 # The topological term in the whole weak-coupling phase of the `ℤ_N` theory
 
-**Status, 2026-12-25.** A paper note, unrefereed. Nothing here is in Lean unless a declaration is named. It continues
+**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean; Theorem 1 is not. Otherwise nothing here is in Lean unless a declaration is named. It continues
 [gap_and_confinement.md](gap_and_confinement.md), where the bound `I(A:C|B) ≥ log N` is proved at the fixed point.
 
 ## Statement
@@ -52,7 +52,12 @@ Hence `|⟨K T_C(z)⟩| ≤ C |γ| ‖K‖ e^{-r/ξ}` for `z ≠ 0`, for all `K`
 `T = T_C(z)` commutes with the electric energy and maps gauge-invariant states to such states. `T† H T - H` contains only the `k` plaquettes at the ends, each with norm at most `4`. So `T Ω` has an energy of at most `E₀ + 4 k`,
 and the gap gives `Δ (1 - |⟨Ω, T Ω⟩|²) ≤ 4 k`. The lemma of section 2 of [gap_and_confinement.md](gap_and_confinement.md) with `‖Tr_{AC}(T ρ)‖₁ ≥ |⟨Ω, T Ω⟩|` gives the rest. ∎
 
-The argument needs no strong coupling expansion and no locality. For a compact matrix group with a centre the constant `4` becomes `4 |β| n`, `n` the dimension of the representation, without a cutoff.
+The argument needs no strong coupling expansion and no locality.
+
+**In Lean.** For every finite gauge group and lattice, from a gap: `LGT.GroupElement.exists_visible_charge_of_hasGroundStateGap`; at strong coupling on the torus of any size `L ≥ 4`, without a hypothesis on
+the gap: `LGT.GroupElement.exists_visible_charge_torus`. For a compact matrix group without a cutoff, from a gap: `LGT.YangMills.IsLinkBasis.norm_one_sub_mul_sqrt_le_of_gap`. There
+the bound is `1 - |⟨Ω, T Ω⟩|² ≤ (2 Σ_{p ∈ R} ‖M_p‖ / Δ)²`, `R` the ends and `M_p` the energy of a plaquette, which is the better one for a large gap. It comes from
+`(H - E₀) T Ω = Σ_{p ∈ R} [M_p, T] Ω` in place of the mean energy.
 
 ## What changed against the first sketch
 
@@ -88,4 +93,4 @@ Theorem 1 is what one expects from these. A short search found no statement of i
 | 2, twist | `LGT.GroupElement.holonomy_loopConfig` and the translations | the twisted Hamiltonian |
 | 3, derivative | the Gaussian filters and the Heisenberg evolution of QICLean | the filter for `1/x`; the comparison of two ground states in small steps, instead of a derivative |
 | 4, commutator | `ManyBody.norm_lie_flow_le_exp_sub_one` | a version in which `A` commutes with the terms far from it, instead of being local |
-| Theorem 2 | gaps at strong coupling | short |
+| Theorem 2 | done | |

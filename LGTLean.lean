@@ -589,6 +589,7 @@ import LGTLean.Models.PureGauge.SquareSurfaceQuantumDouble
 import LGTLean.Models.PureGauge.SquareSurfaceRefinedQuantumDouble
 import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
+import LGTLean.Models.PureGauge.VisibleCharge
 import LGTLean.Models.QKogutSusskind.Defs
 import LGTLean.Models.QKogutSusskind.Lattices
 import LGTLean.Models.QuantumLink.CellComplex
@@ -732,6 +733,7 @@ import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
+import LGTLean.Models.YangMills.CenterVisibleCharge
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ChargePenalty
@@ -1784,6 +1786,7 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Rep.Basic
