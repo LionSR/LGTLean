@@ -2875,6 +2875,9 @@ Stage 16, started:
   `Models/YangMills/FermionVacuumLink.lean`). For `SU(N)`, `N ≥ 2`, on the torus, with masses of
   either sign, the area law follows (`LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`);
   for fixed `t₀` and large `g` the masses may be of the order `1/g`
+  (`LGT.YangMills.exists_forall_hasTorusAreaLaw`: `|m_v| ≥ δ t₀` for any `δ > 0` if `g ≥ g₀(N, t₀, δ)`)
+- [x] at least `2 D` walls for signs on the torus `(ℤ/L)^D` that are not all equal, and the energy `2 D/N`
+  for occupation numbers (`Gauge/Lattices/TorusWalls.lean`), for the two vacua of massless quarks
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

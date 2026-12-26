@@ -503,6 +503,7 @@ import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Lattices.TorusFolding
 import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusSublattices
+import LGTLean.Gauge.Lattices.TorusWalls
 import LGTLean.Gauge.Leafless
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkDressing
