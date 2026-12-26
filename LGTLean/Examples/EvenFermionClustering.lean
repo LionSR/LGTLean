@@ -37,9 +37,9 @@ the proof uses only this. Examples of gauge-invariant even operators:
   (`LGT.YangMills.MatterSites.IsFermionMatter.baryonPair_mem_evenNet`), whose correlations decay
   (`LGT.YangMills.IsLinkBasis.exists_baryonPair_correlation_le`).
 
-The theorem concerns the correlation of one pair with another pair far away. It does not bound the
-correlation `⟨B†_x B_y⟩` of a single baryon and a single antibaryon at a large distance: for an odd
-number of colours these are odd operators.
+The theorem concerns the correlation of one pair with another pair far away. The correlation `⟨B†_x
+B_y⟩` of a single baryon and a single antibaryon at a large distance, odd operators for an odd
+number of colours, is in `LGTLean/Examples/OddFermionClustering.lean`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum
@@ -142,7 +142,7 @@ theorem wilsonLoop_mem_evenNet [Nonempty κ] {x : V} (p : Λ.Path x x) :
 
 omit h hU in
 /-- The signs of the idle factors commute with the products of link and matter operators. -/
-private theorem idle_mem (s : E ⊕ V) :
+theorem idle_mem (s : E ⊕ V) :
     (∀ e A, linkAlg V b bm e A ∈ Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s}) ∧
       ∀ v A, matterAlg E b bm v A ∈ Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} := by
   obtain ⟨h1, h2⟩ := MatterSites.commute_idleSign (V := V) (E := E) (b := b) (bm := bm) o μ₀ s
@@ -150,7 +150,7 @@ private theorem idle_mem (s : E ⊕ V) :
     fun v A ↦ (Subalgebra.mem_centralizer_iff ℂ).2 (by rintro _ rfl; exact (h2 v A).eq)⟩
 
 omit h hU in
-private theorem idle_string_mem (s : E ⊕ V) (I : Finset V) :
+theorem idle_string_mem (s : E ⊕ V) (I : Finset V) :
     (𝐒).jwStringOn τ I ∈ Subalgebra.centralizer ℂ {idleSign b bm o μ₀ s} :=
   (Subalgebra.mem_centralizer_iff ℂ).2 (by
     rintro _ rfl
@@ -338,6 +338,64 @@ private theorem norm_star_le {𝓗 : Type*} [NormedAddCommGroup 𝓗] [InnerProd
 
 variable {G : Type*} [Group G]
 
+/-- **Exponential clustering with canonical fermions, for a net that contains the even operators.**
+This is `LGT.YangMills.IsLinkBasis.exists_clustering_evenFermions`, for operators `B` and `X` in any
+net that contains the even operators and leaves the other sites unchanged. -/
+theorem IsLinkBasis.exists_clustering_fermions_of_net {n : Type*} [Fintype n] [DecidableEq n]
+    {D : G →* Matrix n n ℂ} {κ m : Type*} [Finite m] {Mm : Type*} [AddCommGroup Mm] [Module ℂ Mm]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {ι : Type*} [Fintype ι]
+    [DecidableEq ι] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) (hT : IsColourBasis T)
+    (hTh : ∀ c, (T c).val.IsHermitian) (bm : Module.Basis m ℂ Mm) (μ₀ : m) (k : ℕ) {β₀ Δ : ℝ}
+    (hβ₀ : 0 ≤ β₀) (hΔ : 0 < Δ) :
+    ∃ C κ₀ : ℝ, 0 < C ∧ 0 < κ₀ ∧ ∀ {V E Pq : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+      [DecidableEq E] [Fintype Pq] {Λ : Lattice V E} {pl : Pq → Σ x : V, Λ.Path x x}
+      {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ}
+      {M : V → m → ℝ} {a₀ a₁ M₁ : ℝ} {τ : V → Module.End ℂ Mm} {q : V → m → ℂ}
+      {Ω : ConfigL2 (E ⊕ V) (κ × m)} {E₀ : ℝ},
+      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ β₀ M₁ → IsFermionMatter bm matter τ q →
+      (∀ p, (fermionSites pl p).card ≤ k) →
+      (∀ s, (Finset.univ.filter fun p ↦ s ∈ fermionSites pl p).card ≤ k) → ∀ r : V ↪ ℕ,
+      IsGappedGroundStateOn (physicalSubspace b bm Λ matter o μ₀) (latticeEnergy ev a M)
+        (∑ p, couplingTerm (fermionTerm b bm Λ matter τ r pl)
+          (fermionTermAdjoint b bm Λ matter τ r pl) β t p) Ω E₀ Δ →
+      ∀ {𝔄 : LocalNet ℂ (E ⊕ V) (ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m))},
+      IsSiteNet 𝔄 → (∀ S, (evenNet (E := E) κ q μ₀ r).region S ≤ 𝔄.region S) →
+      ∀ {d : E ⊕ V → ℕ},
+      (∀ p, ∀ x ∈ fermionSites pl p, ∀ y ∈ fermionSites pl p, d x ≤ d y + 1) →
+      ∀ {Y Z : Finset (E ⊕ V)}, (∀ y ∈ Y, d y = 0) → ∀ {ℓ : ℕ}, 1 ≤ ℓ → (∀ z ∈ Z, ℓ ≤ d z) →
+      ∀ {B X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)},
+        B ∈ 𝔄.region Y → IsPhysicalOperator b bm Λ matter o μ₀ B →
+        X ∈ 𝔄.region Z →
+        ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
+          C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * ℓ) := by
+  classical
+  have hl (g) := (hb.isAdjoint_translations g).1
+  have hr (g) := (hb.isAdjoint_translations g).2
+  have _ : Nonempty κ := ⟨o⟩
+  obtain ⟨C₀, hC₀, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₀ hb.casimir_eq hCD
+  set v : ℝ := 2 * β₀ * Fintype.card n with hv
+  have hv0 : 0 ≤ v := by positivity
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := hb.exists_clustering_of_net hT hTh bm μ₀ hΔ
+    (v := k * (k * v) + 1) (by positivity)
+  refine ⟨C, κ₀, hC, hκ₀, ?_⟩
+  intro V E Pq _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ τ q Ω E₀ h hF hk hk' r hΩ 𝔄 h𝔄 hle d hd Y
+    Z hY ℓ hℓ hZ B X hB hBp hX
+  set F := fermionCoupling b bm Λ matter τ r pl β t with hFdef
+  have hnorm (p) : ‖F p‖ ≤ v := by
+    refine (norm_extendL2_le (by positivity) (hF.isL2Bounded_smul_add hf r _ p)).trans ?_
+    have h1 := IsFermionMatter.norm_coupling_le (β := β) (t := t) h.plaquette_le h.hopping_le p
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 zero_le_two) (Nat.cast_nonneg _)
+  exact H (S := fermionSites pl) (F := F) h𝔄 h.unitary h.mass_invariant
+    (fun p ↦ hle _ (hF.fermionCoupling_mem_evenNet r hf p)) (fun p ↦ hF.isSelfAdjoint hf r p)
+    (fun p ↦ ⟨fun g ↦ hF.commute_gaugeL2 hf r hl hr g p, fun s ↦
+      hF.commute_idleSign hf r o μ₀ s p⟩) (sum_near_norm_le hv0 hnorm hk hk') hΩ hd hY hℓ hZ hB
+    hBp hX
+
 /-- **Exponential clustering with canonical fermions for every compact matrix group, without a
 cutoff.** Let `b` be an orthonormal basis of eigenvectors of the electric energy of a link. For all
 `Δ > 0`, `β₀` and `k` there are `C` and `κ₀ > 0` such that: on a finite lattice with plaquettes, let
@@ -382,29 +440,9 @@ theorem IsLinkBasis.exists_clustering_evenFermions {n : Type*} [Fintype n] [Deci
         X ∈ (evenNet (E := E) κ q μ₀ r).region Z →
         ‖⟪Ω, (B * X) Ω⟫_ℂ - ⟪Ω, B Ω⟫_ℂ * ⟪Ω, X Ω⟫_ℂ‖ ≤
           C * (Z.card + 1) * ‖B‖ * ‖X‖ * Real.exp (-κ₀ * ℓ) := by
-  classical
-  have hl (g) := (hb.isAdjoint_translations g).1
-  have hr (g) := (hb.isAdjoint_translations g).2
-  have _ : Nonempty κ := ⟨o⟩
-  obtain ⟨C₀, hC₀, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₀ hb.casimir_eq hCD
-  set v : ℝ := 2 * β₀ * Fintype.card n with hv
-  have hv0 : 0 ≤ v := by positivity
-  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := hb.exists_clustering_of_net hT hTh bm μ₀ hΔ
-    (v := k * (k * v) + 1) (by positivity)
-  refine ⟨C, κ₀, hC, hκ₀, ?_⟩
-  intro V E Pq _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ τ q Ω E₀ h hF hk hk' r hΩ d hd Y Z hY ℓ hℓ hZ
-    B X hB hBp hX
-  set F := fermionCoupling b bm Λ matter τ r pl β t with hFdef
-  have hnorm (p) : ‖F p‖ ≤ v := by
-    refine (norm_extendL2_le (by positivity) (hF.isL2Bounded_smul_add hf r _ p)).trans ?_
-    have h1 := IsFermionMatter.norm_coupling_le (β := β) (t := t) h.plaquette_le h.hopping_le p
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 zero_le_two) (Nat.cast_nonneg _)
-  exact H (S := fermionSites pl) (F := F) (isSiteNet_evenNet q μ₀ r) h.unitary h.mass_invariant
-    (fun p ↦ hF.fermionCoupling_mem_evenNet r hf p) (fun p ↦ hF.isSelfAdjoint hf r p)
-    (fun p ↦ ⟨fun g ↦ hF.commute_gaugeL2 hf r hl hr g p, fun s ↦
-      hF.commute_idleSign hf r o μ₀ s p⟩) (sum_near_norm_le hv0 hnorm hk hk') hΩ hd hY hℓ hZ hB
-    hBp hX
+  obtain ⟨C, κ₀, hC, hκ₀, H⟩ := hb.exists_clustering_fermions_of_net hT hTh bm μ₀ k hβ₀ hΔ
+  exact ⟨C, κ₀, hC, hκ₀, fun h hF hk hk' r hΩ ↦
+    H h hF hk hk' r hΩ (isSiteNet_evenNet _ μ₀ r) fun _ ↦ le_rfl⟩
 
 /-- **Exponential decay of the meson correlations with fermions, for every compact matrix group.**
 In the setting of `LGT.YangMills.IsLinkBasis.exists_clustering_evenFermions`, let `p` and `p'` be

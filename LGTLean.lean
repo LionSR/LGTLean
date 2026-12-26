@@ -136,6 +136,7 @@ import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
 import LGTLean.Examples.OneLink.ChargeSlope
@@ -272,6 +273,7 @@ import LGTLean.Examples.PEPS.U1Untruncated
 import LGTLean.Examples.PEPS.UntruncatedRepresentationBasis
 import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
+import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
@@ -1447,6 +1449,7 @@ import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
+import LGTLean.Net.SuperpositionEntropy
 import LGTLean.Net.SymmetricBasis
 import LGTLean.Net.SymmetricThermal
 import LGTLean.Net.SymmetrySectors
@@ -1726,6 +1729,7 @@ import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
 import LGTLean.Reduction.CutProducts
+import LGTLean.Reduction.DegenerateGroundSpace
 import LGTLean.Reduction.Digital.ControlledGaugeMatter
 import LGTLean.Reduction.Digital.CouplingRamp
 import LGTLean.Reduction.Digital.DigitalLocalObservable
@@ -1899,6 +1903,7 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PlanarSymmetry
