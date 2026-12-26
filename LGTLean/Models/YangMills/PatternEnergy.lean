@@ -89,6 +89,42 @@ theorem two_mul_div_le_sum_wallEnergy {D L : ℕ} [NeZero L] (hL : 2 ≤ L) {N :
       field_simp
       ring
 
+/-- **The energy of the walls of empty and full vertices** on the torus: at least `2 D` for every
+configuration other than the two patterns. -/
+theorem two_mul_le_sum_wallEnergy {D L : ℕ} [NeZero L] (hL : 2 ≤ L) {N : ℕ} (hN : 0 < N)
+    {c : (Fin D → ZMod L) → Bool} (hc : ∀ x i, c (TorusWalls.next x i) = !c x)
+    {k : (Fin D → ZMod L) → ℕ} (hk : ∀ x, k x = 0 ∨ k x = N)
+    (h0 : ∃ x, k x ≠ if c x then N else 0) (h1 : ∃ x, k x ≠ if c x then 0 else N) :
+    (2 * D : ℝ) ≤ ∑ e : (Fin D → ZMod L) × Fin D,
+      wallEnergy N (k e.1) (k (TorusWalls.next e.1 e.2)) := by
+  let s : (Fin D → ZMod L) → Bool := fun x ↦ decide (k x = if c x then N else 0)
+  have hkN : ∀ x, k x ≤ N := fun x ↦ by rcases hk x with h | h <;> omega
+  have h2 := TorusWalls.two_mul_le_card_walls hL (s := s) (by
+    obtain ⟨x, hx⟩ := h0
+    obtain ⟨y, hy⟩ := h1
+    refine ⟨x, y, ?_⟩
+    have h3 : s x = false := decide_eq_false hx
+    have h4 : s y = true := decide_eq_true (by
+      rcases hk y with h | h <;> cases h5 : c y <;> simp_all)
+    rw [h3, h4]
+    exact Bool.false_ne_true)
+  calc (2 * D : ℝ) ≤ (TorusWalls.walls s).card := by exact_mod_cast h2
+    _ = ∑ e ∈ TorusWalls.walls s, (1 : ℝ) := by simp
+    _ ≤ ∑ e ∈ TorusWalls.walls s, wallEnergy N (k e.1) (k (TorusWalls.next e.1 e.2)) := by
+        refine Finset.sum_le_sum fun e he ↦ ?_
+        have h3 : s e.1 ≠ s (TorusWalls.next e.1 e.2) := (Finset.mem_filter.1 he).2
+        have h4 : k (TorusWalls.next e.1 e.2) = k e.1 := by
+          have hc' := hc e.1 e.2
+          simp only [s, hc'] at h3
+          by_contra h4
+          refine h3 ?_
+          rcases hk e.1 with h | h <;> rcases hk (TorusWalls.next e.1 e.2) with h' | h' <;>
+            cases h5 : c e.1 <;> simp_all
+        rw [h4, wallEnergy]
+        rcases hk e.1 with h | h <;> rw [h] <;> simp
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun e _ _ ↦
+        wallEnergy_nonneg (hkN _) (hkN _)
+
 namespace MatterSites
 
 variable {V E κ n : Type*} [Fintype n] [DecidableEq V] [DecidableEq E]
@@ -586,16 +622,17 @@ end Conjugation
 include hE in
 omit [DecidableEq V] [DecidableEq E] in
 /-- **The least energy of the configurations other than the patterns**: at least `Δ`, if `Δ` is at
-most the energies of a unit of flux and of an idle factor, and `J` times the wall energy of any
-numbers of fermions other than the two patterns, in which the vertices are empty and full in
-turn. -/
+most the energies of a unit of flux and of an idle factor and, if there is no flux and the numbers
+of fermions are other than in the two patterns, `J` times the energy of the walls. -/
 theorem le_sum_patternEnergy [Fintype V] [Fintype E] (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
     {Δ : ℝ} (hΔe : Δ ≤ Je) (hΔi : Δ ≤ Ji)
-    (hwall : ∀ k : V → ℕ, (∀ v, k v ≤ Fintype.card n) →
-      (∃ v, k v ≠ if c v then Fintype.card n else 0) →
-      (∃ v, k v ≠ if c v then 0 else Fintype.card n) →
-        Δ ≤ J * ∑ e, wallEnergy (Fintype.card n) (k (Λ.src e)) (k (Λ.dst e)))
-    {x : E ⊕ V → κ × Finset n} (hx : ∃ b, patternEnergy Λ o u J Ji b x ≠ 0) :
+    {x : E ⊕ V → κ × Finset n}
+    (hwall : (∀ e, (x (.inl e)).1 = o) →
+      (∃ v, (x (.inr v)).2.card ≠ if c v then Fintype.card n else 0) →
+      (∃ v, (x (.inr v)).2.card ≠ if c v then 0 else Fintype.card n) →
+        Δ ≤ J * ∑ e, wallEnergy (Fintype.card n) (x (.inr (Λ.src e))).2.card
+          (x (.inr (Λ.dst e))).2.card)
+    (hx : ∃ b, patternEnergy Λ o u J Ji b x ≠ 0) :
     Δ ≤ ∑ b, patternEnergy Λ o u J Ji b x := by
   have h0 := fun b ↦ hE.nonneg (Λ := Λ) b x
   have hone {b} (h : Δ ≤ patternEnergy Λ o u J Ji b x) :
@@ -633,7 +670,7 @@ theorem le_sum_patternEnergy [Fintype V] [Fintype E] (hc : ∀ e, c (Λ.dst e) =
     · change u true e _ = _
       rw [hflux, hE.vacuum]
     · exact ite_eq_left (hidle s)
-  refine (hwall (fun v ↦ (x (.inr v)).2.card) (fun v ↦ Finset.card_le_univ _) ?_ ?_).trans hsum
+  refine (hwall hflux ?_ ?_).trans hsum
   · by_contra! h1
     exact hzero hc h1
   · by_contra! h1
@@ -690,10 +727,29 @@ theorem two_mul_div_le_sum_patternEnergy [NeZero L] (hL : 2 ≤ L) {n : Type*} [
     {x : ((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L) → κ × Finset n}
     (hx : ∃ b, patternEnergy (hypercubicTorus L D) o u J Ji b x ≠ 0) :
     2 * D * J / Fintype.card n ≤ ∑ b, patternEnergy (hypercubicTorus L D) o u J Ji b x := by
-  refine le_sum_patternEnergy hE hc hJe hJi (fun k hk h0 h1 ↦ ?_) hx
+  refine le_sum_patternEnergy hE hc hJe hJi (fun _ h0 h1 ↦ ?_) hx
   have h2 := two_mul_div_le_sum_wallEnergy hL (Fintype.card_pos (α := n)) (c := c)
-    (fun x i ↦ hc (x, i)) hk h0 h1
+    (fun x i ↦ hc (x, i)) (fun v ↦ (x (.inr v)).2.card_le_univ) h0 h1
   calc 2 * D * J / Fintype.card n = J * (2 * D / (Fintype.card n : ℝ)) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h2 hE.pos.le
+
+/-- **The gap of `H₀` on the torus above the gauge-invariant patterns**: if without flux every
+vertex is empty or full, every configuration other than the two patterns has at least the energy
+`2 D J`. -/
+theorem two_mul_le_sum_patternEnergy [NeZero L] (hL : 2 ≤ L) {n : Type*} [Fintype n]
+    [Nonempty n] {u : Bool → (Fin D → ZMod L) × Fin D → κ → ℝ} (hE : IsPatternEnergy n o u J Ji Je)
+    {c : (Fin D → ZMod L) → Bool}
+    (hc : ∀ e, c ((hypercubicTorus L D).dst e) = !c ((hypercubicTorus L D).src e))
+    (hJe : 2 * D * J ≤ Je) (hJi : 2 * D * J ≤ Ji)
+    {x : ((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L) → κ × Finset n}
+    (hk : (∀ e, (x (.inl e)).1 = o) → ∀ v, (x (.inr v)).2.card = 0 ∨
+      (x (.inr v)).2.card = Fintype.card n)
+    (hx : ∃ b, patternEnergy (hypercubicTorus L D) o u J Ji b x ≠ 0) :
+    2 * D * J ≤ ∑ b, patternEnergy (hypercubicTorus L D) o u J Ji b x := by
+  refine le_sum_patternEnergy hE hc hJe hJi (fun h h0 h1 ↦ ?_) hx
+  have h2 := two_mul_le_sum_wallEnergy hL (Fintype.card_pos (α := n)) (c := c)
+    (fun x i ↦ hc (x, i)) (hk h) h0 h1
+  calc 2 * D * J = J * (2 * D) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left h2 hE.pos.le
 
 end Torus
