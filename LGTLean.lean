@@ -346,6 +346,7 @@ import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
+import LGTLean.Examples.SelectedVacuumTorus
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermionicNetwork
 import LGTLean.Examples.SpecialUnitaryFermions
