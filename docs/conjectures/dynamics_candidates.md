@@ -189,3 +189,47 @@ is `1 / (√5 φ²) = 1 / 5.854…`.
   transformations cannot protect against all errors on a lattice with three or more independent `ℤ₂` factors.
 - Ranked lower, because arXiv:2006.16248 already proves bounds for Trotter errors with random and with
   repeated symmetry transformations. How far these cover the errors here was not compared in detail.
+
+## arXiv:1910.06341 (version 2): the `t-J_z` chain
+
+Line numbers refer to `sliom_0220.tex`. In the open chain the pattern of the spins of the fermions is
+conserved. `q_k` is the spin of the `k`-th fermion from the left.
+
+**The conjecture** (lines 994-998, with the numerical support in lines 1002-1006): "Our conjecture is
+that in the limit `L → ∞` the correct time average is given by restricting the sum on the right hand
+side to the set `{q_k}`, ignoring other conserved quantities", that is, the infinite-time average of
+`⟨S_j^z(t) S_i^z⟩` at infinite temperature is
+`C_ij = Σ_k ⟨S_j q_k⟩ ⟨S_i q_k⟩ / ⟨q_k²⟩`. For the sum over `i` of the squares of the difference: "this
+quantity decreases with system size, approximately as `1/L`".
+
+### Proposal: the conjecture fails at leading order in the bulk
+
+Status: a sketch on paper and numerics, nothing in Lean.
+
+- Let `A_ij` be the exact time average and `D_ij` the value from all spin patterns,
+  `D_ij = E_n Σ_k h_n(i; k) h_n(j; k)`, with `h_n(i; k) = binom(i-1, k-1) binom(L-i, n-k) / binom(L, n)` and
+  `n` binomial with the density `2/3`. The projections onto the patterns and the `q_k` are conserved,
+  and the `q_k` are combinations of the former, so `A ≥ D ≥ C` as quadratic forms, for all `t` and `J_z`,
+  without any assumption of ergodicity.
+- For `j = x L` one has `D_jj / C_jj → 1 / √(1 - x)`, so `√2` at the centre. Both decay as `L^{-1/2}`; the
+  conjectured formula has the right power but the wrong scaling function. Reason: `C` contains the
+  fluctuations of the number of fermions, and the conserved patterns fix this number.
+- Explicit missing conserved quantities: `q_k (N_F - E[N_F | N_F ≥ k])`, orthogonal to every `q_l`.
+  They alone raise the bound for `A_jj` by the factor `1 + x / 2` to leading order.
+- For the distance: with `v` the indicator of a window of `√L` sites, `⟨v, (D - C) v⟩` is of the order
+  `√L`, and `A - C ≥ D - C ≥ 0`. So the sum of squares, averaged over the `j` in the window, is at least
+  `c L^{-1/2}`, and cannot decay as `1/L`.
+- Literally, "the limit" of each term is zero on both sides in the bulk. What fails is the statement
+  at the scale `L^{-1/2}`, and the rate `1/L`. Sites at a fixed distance from the left end are not
+  affected: there `x → 0`.
+
+Numerics (`scripts/tjz_correlations.py`). Exact diagonalization, `L = 3, …, 9`, `t = 1`, `J_z = 1/4`: `A - D`
+and `D - C` have no negative eigenvalue up to rounding; at `L = 9` the site `j = 4` has `A = 0.237`,
+`D = 0.217`, `C = 0.152`. From the formulas, `D / C` at the centre is `1.436, 1.424, 1.419` for
+`L = 32, 64, 128`, and the sum of squares of `D - C` times `√L` is `0.020, 0.019, 0.019`.
+
+What is known: arXiv:2108.10324 (version 2), `draft_fragmentation.tex`, has the formula for `D_jj` and
+its asymptotics `(1/3) √(2 / (π L x (1-x)))` by a saddle point approximation (lines 1858 and 1867-1870),
+and notes that the `q_k` alone do not give the best bound. So the factor on the diagonal follows
+from it. A keyword search in that source found no statement on correlations between different sites, on the
+conjecture or on its rate, and two web searches found none either.

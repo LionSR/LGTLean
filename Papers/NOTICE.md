@@ -66,6 +66,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2404.16454v2](https://arxiv.org/abs/2404.16454v2) | Stabilizing quantum simulations of lattice gauge theories by dissipation | T. Schmale, H. Weimer | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2405.18504v3](https://arxiv.org/abs/2405.18504v3) | Symmetry-protection Zeno phase transition in monitored lattice gauge theories | M. M. Wauters, E. Ballini, A. Biella, P. Hauke | `main.tex` | CC BY 4.0 |
 | [arXiv:2409.04395v2](https://arxiv.org/abs/2409.04395v2) | Suppressing Gauge Drift in Quantum Simulations with Gauge Transformations | C. Ball | `main.tex` | CC BY 4.0 |
+| [arXiv:1910.06341v2](https://arxiv.org/abs/1910.06341v2) | Statistical localization: from strong fragmentation to strong edge modes | T. Rakovszky, P. Sala, R. Verresen, M. Knap, F. Pollmann | `sliom_0220.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2108.10324v2](https://arxiv.org/abs/2108.10324v2) | Hilbert Space Fragmentation and Commutant Algebras | S. Moudgalya, O. I. Motrunich | `draft_fragmentation.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2505.18143v1](https://arxiv.org/abs/2505.18143v1) | Statistical Localization in a Rydberg Simulator of U(1) Lattice Gauge Theory | P. R. Datla, L. Zhao, W. W. Ho, N. Klco, H. Loh | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2510.12800v3](https://arxiv.org/abs/2510.12800v3) | Prethermal gauge structure and surface growth in ℤ₂ lattice gauge theories | L. Homeier, A. Pizzi, H. Zhao, J. C. Halimeh, F. Grusdt, A. M. Rey | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2106.09032v1](https://arxiv.org/abs/2106.09032v1) | Gauge protection in non-Abelian lattice gauge theories | J. C. Halimeh, H. Lang, P. Hauke | `main.tex` | CC BY 4.0 |
