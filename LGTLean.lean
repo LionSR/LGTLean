@@ -2355,6 +2355,8 @@ import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.FluxTruncation
 import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.GapDynamics
+import LGTLean.Reduction.GappedReference
+import LGTLean.Reduction.GappedReferenceState
 import LGTLean.Reduction.GappedVacuum
 import LGTLean.Reduction.GaugeDressing
 import LGTLean.Reduction.GaussPenalty
@@ -2579,6 +2581,7 @@ import LGTLean.Reduction.TwistedPartitionShift
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua
+import LGTLean.Reduction.UnboundedSplitting
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation

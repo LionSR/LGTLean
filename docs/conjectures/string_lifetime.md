@@ -1,6 +1,6 @@
 # The string of flux is metastable in every space dimension
 
-Status: **paper argument, nothing of this note is in Lean.** The case `D = 1` is in Lean, see `string_lifetime_chain.md`
+Status: **paper argument.** In Lean is only the general recursion of section 4 (`LGT.IsGappedReference.exists_state`), not the statements on `SU(N)`. The case `D = 1` is in Lean, see `string_lifetime_chain.md`
 (`LGT.YangMills.exists_isLongLivedString_specialUnitary`). That proof needs that the energy `Δ` of a change in a small set controls the sum of all
 local changes, `excess ≤ 2 Δ`. For `D ≥ 2` this is false: a segment of the string of length `m` that is moved sideways by one has `Δ = 2 a C_F` and an excess that grows with `m`.
 
@@ -67,6 +67,8 @@ Let `H₀ = Σ_b h_b` be a sum of commuting energies of single sites, unbounded,
 `A_X = F(h_X) (1 - Π_X) V_X Π_X - h.c.`, with `h_X = Σ_{b ∈ X} h_b`, `E_X` its value in the reference, and `F(E) = 1/(E - E_X)` for `E ≥ E_X + g`, zero otherwise. Then `‖A_X‖ ≤ 2 ‖V_X‖/g`, and `[H₀, A_X] = V_X^{od}` on the sector, exactly. `H₀` enters only here. The unitary operators are exponentials of bounded operators, and
 `e^{A} H₀ e^{-A} - H₀` is bounded.
 
+In Lean (`Reduction/{UnboundedSplitting,GappedReference,GappedReferenceState}.lean`): `LGT.IsGappedReference` with the conditions of Lemmas 1 and 2, and `LGT.IsGappedReference.exists_state`: for `J ≤ κ₀ g / 2400` there is a unitary `U` such that `Φ = U* Ω` satisfies `H Φ = E Φ + D Φ`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(n₀, g/J)/4800} |Z| ‖B‖` for `B` on `Z`, and `‖U B U* - B‖ ≤ 16 (J/g) |Z| ‖B‖`.
+
 What is left of `V_X` is a multiple of the identity on the range of `Π_X`, and is bounded by `3 ‖V_X‖`. It does not become smaller. The terms `V_X^{od}` of the next step are bounded by `C (J/(g δ))` times the present ones if the decay rate is lowered by `δ`. With `δ` a large multiple of `J/g` they are halved, and `κ₀/(2δ)`, a number of order `g/J`, of such steps are possible. The terms on
 sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E Ω + (Σ_X G_X) Ω`, `Σ_{X ∋ z} e^{κ |X|} ‖G_X‖ ≤ C J e^{-c min(n₀, g/J)}`, `n₀` the size of the largest small sets, of order `M/(a C_F)`. The dynamics of local observables in `Φ = U* Ω` is that of the chain, with balls of volume `(1 + v J t)^D`.
 
@@ -74,12 +76,12 @@ sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E �
 
 * `LGT.PatternGap.exists_referenceState` cannot be used with other energies: its condition `change` bounds the excess of the energies `ω_b h_b` that form `H₀` itself, and `vacCut` projects on labels.
 * `ManyBody.LocalSplitting` (`LGTLean/Net/LocalSchriefferWolff/Iteration.lean`) has the recursion and all its bounds for linear maps `𝒟_X`, `𝒮_X` that may depend on the set `X`. The relation `[𝒟_X(V), H₀] = 0` is not needed for them (`ManyBody.LocalBlockSplitting`). The maps are here `𝒟_X(V) = V - V^{od}`, `𝒮_X(V) = ± A_X` for small `X`, and
-  `𝒟_X(V) = V`, `𝒮_X(V) = 0` for the others. What is missing is the conjugation of an *unbounded* `H₀`, which the file has as an element of the algebra.
+  `𝒟_X(V) = V`, `𝒮_X(V) = 0` for the others. The file has `H₀` as an element of the algebra; the conjugation of an *unbounded* `H₀` is `LGT.isEquivalent_rotation`.
 * `LGT.PatternGap.norm_inner_localDynamics_sub_le` gives the dynamics.
 
 ## 5. What has to be proved in Lean
 
-1. The recursion of section 4 with an unbounded `H₀`, from `ManyBody.LocalSplitting`, without gauge theory.
+1. The recursion of section 4 with an unbounded `H₀`: done.
 2. Lemma 1: the conservation of the charge under the centre for the labels, and the uniqueness of `N` among the representations with the Casimir number `C_F` and the charge one.
 3. Lemma 2 with the projections `Π_X`.
 4. The terms: hopping and plaquettes as bounded even gauge-invariant operators, and the dynamics.
