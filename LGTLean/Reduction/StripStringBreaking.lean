@@ -564,6 +564,16 @@ theorem hops_step_ge {w : ℕ → ℝ} {θ₀ : ℝ} (hθ₀ : 0 < θ₀)
   exact mul_le_mul (hw _ hL.1 hL.2) (h3.trans (le_add_of_nonneg_right (hopMatrix_nonneg _ _ _)))
     (by positivity) (hpos _ hL.1 hL.2)
 
+/-- The energies on the way from the string to the broken string. -/
+theorem electric_add_le {a a₀ : ℝ} (ha : 0 ≤ a) (ha₀ : a * boxEnergy N = a₀) {M : ℝ} (hM : 0 ≤ M)
+    {i : ℕ} (hi : i ≤ 2 * m + 1) : electric m a (sectorStep N m i).val.val +
+      M * quarkNumber m (sectorStep N m i).val.val ≤ (2 * m + 1 : ℕ) * a₀ + 4 * M := by
+  have g1 := electric_step_le (N := N) ha hi
+  rw [ha₀] at g1
+  have g2 : (quarkNumber m (step N m i).val : ℝ) ≤ 4 := by exact_mod_cast quarkNumber_step_le hi
+  change electric m a (step N m i).val + M * quarkNumber m (step N m i).val ≤ _
+  nlinarith
+
 /-- **At resonance the string breaks**, for `N ≥ 2` colours. Let the hopping amplitudes satisfy
 `0 < θ₀ ≤ w_v ≤ θ`, `N θ ≤ a₀ / 20`, with `a₀` the energy of the string on one link, and let the
 number `k = 2 m + 1` of the links be at least `3`. There are a mass `M` with
@@ -590,13 +600,8 @@ theorem exists_breaking (hN : 2 ≤ N) (hm : 1 ≤ m) (hB : HopBound N m) {a a�
   exact (isModel hN hm hB ha ha₀ ha' (fun v h1 h2 ↦ (hpos v h1 h2).le) hw).exists_breaking
     (by omega) ha' (by positivity) hθ (θ₀ := θ₀ / √N) (by positivity) (p := sectorStep N m)
     sectorStep_injOn rfl rfl
-    (fun i hi ↦ hops_step_ge hθ₀ hw₀ hi) (fun {M} hM i hi ↦ by
-      have g1 := electric_step_le (N := N) ha hi
-      rw [ha₀] at g1
-      have g2 : (quarkNumber m (step N m i).val : ℝ) ≤ 4 := by
-        exact_mod_cast quarkNumber_step_le hi
-      change electric m a (step N m i).val + M * quarkNumber m (step N m i).val ≤ _
-      nlinarith) fun hφ h0 ↦ groundState_pos hpos hφ h0
+    (fun i hi ↦ hops_step_ge hθ₀ hw₀ hi) (fun {M} hM i hi ↦ electric_add_le ha ha₀ hM hi)
+    fun hφ h0 ↦ groundState_pos hpos hφ h0
 
 /-- **Away from the resonance the string stays for all times**, for `N ≥ 2` colours. Let the hopping
 amplitudes satisfy `0 ≤ w_v ≤ θ`, `k = 2 m + 1 ≥ 3`, `0 < Δ ≤ a₀ / 4`, and `2 M ≥ k a₀ + Δ` or

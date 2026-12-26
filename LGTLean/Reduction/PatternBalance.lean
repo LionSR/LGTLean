@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.LowStatesSubspace
+import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.SymmetricStage
 
@@ -826,7 +827,9 @@ as in `LGT.PatternGap.exists_isGappedGroundSpaceOn`, and `η = 3 J |𝔼| e^{-κ
 least `E₀ + (1 - C a) Δ₀` on the vectors that are orthogonal to both; the energy inside `X₀` of a
 vector `w` in their span is at most `e^{κ₀ |X₀|} (C a J + 6 η) ‖w‖²`. Both lie in every closed
 subspace that contains the functions of the two patterns and is invariant under all `𝒞_X` and the
-phases of `H₀`, for example a sector of a symmetry. -/
+phases of `H₀`, for example a sector of a symmetry. Their span has an orthonormal basis `φ_i` with
+`‖φ_i - U* 1_{p_i}‖ ≤ 4 η / ((1 - C a) Δ₀)`, where `U` is unitary and nearly local with the size
+`C a` (`LGT.PatternGap.IsNearlyLocal`). -/
 theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ₀) (m s₀ : ℕ) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B 𝔸 Z : Type*} [Fintype 𝔼]
       [DecidableEq 𝔼] [Fintype B] [Fintype 𝔸] [Fintype Z] {h : B → (𝔼 → κ) → ℝ}
@@ -861,7 +864,12 @@ theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ
         ((∀ M, ∀ ψ ∈ F, cut (D M) ψ ∈ F) → ∀ F' : Submodule ℂ (ConfigL2 𝔼 κ),
           IsClosed (F' : Set (ConfigL2 𝔼 κ)) → ketL2 p₀ ∈ F' → ketL2 p₁ ∈ F' →
           (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F', T ψ ∈ F') →
-          (∀ s, ∀ ψ ∈ F', phase (fun x ↦ ∑ b, h b x) s ψ ∈ F') → ∀ i, Ψ i ∈ F') := by
+          (∀ s, ∀ ψ ∈ F', phase (fun x ↦ ∑ b, h b x) s ψ ∈ F') → ∀ i, Ψ i ∈ F') ∧
+        ((∀ M, ∀ ψ ∈ F, cut (D M) ψ ∈ F) → ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+          (φ : Fin 2 → ConfigL2 𝔼 κ), U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+            IsNearlyLocal 𝒞 (C * a) U ∧ Orthonormal ℂ φ ∧
+            (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+            ∀ i, ‖φ i - star U (ketL2 (![p₀, p₁] i))‖ ≤ 4 * η / ((1 - C * a) * Δ₀)) := by
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_of_splitting hκ
     (Cs := 3 + m * Real.exp (κ₀ * s₀)) (by
       have h1 : 0 ≤ (m : ℝ) * Real.exp (κ₀ * s₀) := by positivity
@@ -880,11 +888,15 @@ theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ
       rintro ⟨i, rfl⟩ b
       fin_cases i
       exacts [hp.energy_zero b, hp.energy_one b]⟩
-  obtain ⟨Ψ, E', h1, h2, -⟩ := hT.exists_isGappedGroundSpaceOn_window hκ hJ hh
+  obtain ⟨Ψ, E', h1, h2, heF, hlow⟩ := hT.exists_isGappedGroundSpaceOn_window hκ hJ hh
     (mul_nonneg hC ha0) hr1 h𝒞 hV.mem hVs hinj hpat' hFc
     (fun i ↦ by fin_cases i; exacts [hF₀, hF₁]) hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀
     (fun χ hχ hχp ↦ hgap χ hχ (hχp 0) (hχp 1)) hηΔ
-  refine ⟨Ψ, E', _, h1, h2, fun hcut F' hFc' hF₀' hF₁' hF𝒞' hphase' ↦ ?_⟩
+  refine ⟨Ψ, E', _, h1, h2, fun hcut F' hFc' hF₀' hF₁' hF𝒞' hphase' ↦ ?_, fun hcut ↦ ?_⟩
+  swap
+  · obtain ⟨φ, h3, h4, h5⟩ := h1.exists_orthonormal_near hD hDmono hDex hcut
+      (by rw [hη]; positivity) hηΔ (orthonormal_star_ketL2 hT.mem_unitary hinj) heF hlow
+    exact ⟨U, φ, hT.mem_unitary, hT.isNearlyLocal, h3, h4, h5⟩
   -- the low states of the smaller subspace
   obtain ⟨Ψ₂, E₂, h3, -⟩ := hT.exists_isGappedGroundSpaceOn_window (F := F ⊓ F') hκ hJ hh
     (mul_nonneg hC ha0) hr1 h𝒞 hV.mem hVs hinj hpat' (hFc.inter hFc')

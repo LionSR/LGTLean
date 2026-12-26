@@ -168,6 +168,7 @@ import LGTLean.Examples.FreeVertexDensity
 import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
+import LGTLean.Examples.FreeVertexOrder
 import LGTLean.Examples.FreeVertexPairs
 import LGTLean.Examples.FreeVertexScale
 import LGTLean.Examples.FreeVertexScaleSpace
@@ -495,6 +496,7 @@ import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SU2StringBreaking
 import LGTLean.Examples.SUNChainGroundState
 import LGTLean.Examples.SUNStringBreaking
+import LGTLean.Examples.SUNStringOscillation
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.ScreenedCharges
 import LGTLean.Examples.SeamBox
@@ -2735,6 +2737,7 @@ import LGTLean.Reduction.SpinHalfStringBreaking
 import LGTLean.Reduction.StageEnlarge
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StringBreaking
+import LGTLean.Reduction.StringOscillation
 import LGTLean.Reduction.StripConnected
 import LGTLean.Reduction.StripGroundState
 import LGTLean.Reduction.StripHops
@@ -2742,6 +2745,7 @@ import LGTLean.Reduction.StripPaths
 import LGTLean.Reduction.StripRepresentation
 import LGTLean.Reduction.StripString
 import LGTLean.Reduction.StripStringBreaking
+import LGTLean.Reduction.StripStringOscillation
 import LGTLean.Reduction.StripTop
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
@@ -2777,6 +2781,7 @@ import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwistedPartition
 import LGTLean.Reduction.TwistedPartitionShift
+import LGTLean.Reduction.TwoLevelOscillation
 import LGTLean.Reduction.TwoLevelResonance
 import LGTLean.Reduction.TwoLevelSurvival
 import LGTLean.Reduction.TwoPatterns

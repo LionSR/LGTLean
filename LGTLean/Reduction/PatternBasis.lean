@@ -174,6 +174,19 @@ theorem IsNearlyLocal.norm_inner_sub_le {𝔼 κ : Type*} [DecidableEq 𝔼]
   refine (norm_add₃_le).trans ?_
   linarith
 
+/-- The functions `U* 1_{p_i}` for different configurations `p_i` are orthonormal. -/
+theorem orthonormal_star_ketL2 {X ι : Type*} [DecidableEq ι] {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hU : U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) {p : ι → X} (hp : Function.Injective p) :
+    Orthonormal ℂ fun i ↦ star U (ketL2 (p i)) := by
+  classical
+  rw [orthonormal_iff_ite]
+  intro i j
+  have h1 : ⟪star U (ketL2 (p i)), star U (ketL2 (p j))⟫_ℂ =
+      ⟪ketL2 (p i), U (star U (ketL2 (p j)))⟫_ℂ := ContinuousLinearMap.adjoint_inner_left U _ _
+  have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2
+  rw [h1, hU1, inner_ketL2, ketL2_apply]
+  simp only [hp.eq_iff]
+
 /-- **A basis of the low states near the patterns.** The setting is that of
 `LGT.PatternGap.exists_isGappedGroundSpaceOn`; in addition `F` is invariant under the restrictions
 to the finite sets `D_M`. Then there are orthonormal eigenvectors `Ψ_i` as there, a unitary operator
@@ -219,16 +232,8 @@ theorem exists_orthonormal_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
   obtain ⟨Ψ, E, E₀, U, hΨ, hloc, hU, hN, heF, hlow⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp hpat
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
-  have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2
-  have he : Orthonormal ℂ fun i ↦ star U (ketL2 (p i)) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    have h1 : ⟪star U (ketL2 (p i)), star U (ketL2 (p j))⟫_ℂ =
-        ⟪ketL2 (p i), U (star U (ketL2 (p j)))⟫_ℂ := ContinuousLinearMap.adjoint_inner_left U _ _
-    rw [h1, hU1, inner_ketL2, ketL2_apply]
-    simp only [hp.eq_iff]
   obtain ⟨φ, h1, h2, h3⟩ := hΨ.exists_orthonormal_near hD hDmono hDex hDF
-    (by rw [hη]; positivity) hηΔ he heF hlow
+    (by rw [hη]; positivity) hηΔ (orthonormal_star_ketL2 hU hp) heF hlow
   exact ⟨Ψ, E, E₀, U, φ, hΨ, hU, hN, h1, h2, h3, hloc⟩
 
 /-- **Each vacuum looks like its pattern.** The setting is that of

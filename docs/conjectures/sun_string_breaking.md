@@ -33,6 +33,8 @@ A solution with `Ψ(0) = S` exists (`LGT.FermionChain.exists_isSchroedingerCurve
 
 *The rest* is the general theorem `LGT.StringBreaking.IsModel.exists_breaking` on finite real matrices, as for `SU(2)`.
 
+*For all times* see [`sun_string_oscillation.md`](sun_string_oscillation.md): at the resonance the string breaks and forms again, with the probabilities `sin²(Ωτ)` and `cos²(Ωτ)`.
+
 ## 4. Earlier work
 
 The literature was not searched for this statement. No priority is claimed.
