@@ -13,9 +13,26 @@ antiperiodic in time:
 | `a⁴p - 2 N_f N_c (ln 2κ + μ) → L⁻³ ln ∫ det(1 - κ A)^{2N_f} dU` for `μ → ∞`, fixed `N_c`, small `κ` | `tendsto_pressure` |
 | This limit is `-6 N_f N_c κ² - 33 N_f N_c κ⁴ + O(κ⁵)` | `log_hoppingIntegral_cubic` |
 
-So for `N_f = 2` the exact coefficient of `κ⁴` is `-66 N_c`, and the printed `+198 N_c` disagrees with it. Not in Lean: that the
-limit `N_c → ∞` at fixed `h₁ > 1`, which the source takes, gives the same (finding 2), and the statement to all orders
-(finding 3).
+| `N_c → ∞` at fixed `h₁ > 1`, order `κ⁰`: `ln z₀ / (N_τ N_c) → 2 N_f ln h₁ / N_τ` | `tendsto_pressureZero` |
+| `N_c → ∞` at fixed `h₁ > 1`, order `κ²`: `-(6 N_f / N_c)(z₁₁/z₀)² / N_c → -6 N_f` | `tendsto_pressureTwo` |
+
+So for `N_f = 2` the exact coefficient of `κ⁴` is `-66 N_c`, and the printed `+198 N_c` disagrees with it. The last two rows are
+the limit of the source, `N_c → ∞`, with its own formula for the free energy to order `κ²` (line 621 and following) as the
+definition. They need only that the number of `SU(N_c)` invariants of fermions with a fixed number of flavors grows at
+most like a power of `N_c` (`sum_weightOf_le`), and no large `N_c` factorization.
+
+Not in Lean: the limit `N_c → ∞` at order `κ⁴`, the derivation of the formula at order `κ²` from the determinant, and the
+statement to all orders (finding 3).
+
+## The coefficient in later papers
+
+The entry `+198 N_c` is unchanged in both versions of arXiv:1908.03136 (v1 line 875, v2 line 883) and reprinted in
+arXiv:1912.01724 (line 441) and arXiv:2011.00504 (line 316). The printed free energy is the same in v1 and v2. No erratum
+was found for the published version, JHEP 11 (2019) 022; this rests on a web search, the page of the journal was not
+read. The later texts use the entry only as evidence for the scaling `p ∼ N_c`: arXiv:1908.03136, lines 896–899,
+arXiv:1912.01724, lines 478–483, and arXiv:2011.00504, lines 351–357 ("the coefficients of all three computed orders are
+proportional to N_c"). That conclusion does not depend on its value or sign. Whether the figures for the pressure were
+made with the printed free energy cannot be seen from the sources.
 
 ## The claim
 

@@ -29,7 +29,8 @@ For `N_f = 2` these are the terms `(4 ln h₁ / N_τ) N_c` and `-12 κ² N_c` of
 
 **Scope restriction (the limit):** the source takes `N_c → ∞` at fixed `h₁ > 1`; here `μ → ∞`, that
 is `h₁ → ∞`, at fixed `N_c`. In both limits only the highest power of the fugacity remains, but for
-the limit of the source this is an argument on paper. See
+the limit of the source this is
+proved only to order `κ²`, in the effective theory (`LGTLean/HeavyDense/LargeColorLimit.lean`). See
 `docs/paper-gaps/heavy_dense_pressure.tex` and `docs/conjectures/heavy_dense_pressure.md`.
 -/
 

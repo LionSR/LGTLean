@@ -142,7 +142,9 @@ import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
+import LGTLean.HeavyDense.FermionInvariants
 import LGTLean.HeavyDense.HoppingExpansion
+import LGTLean.HeavyDense.LargeColorLimit
 import LGTLean.HeavyDense.Pressure
 import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
