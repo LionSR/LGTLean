@@ -4,157 +4,124 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.BilayerDimer.Columns
-import LGTLean.Models.BilayerDimer.WordCount
 import Mathlib.GroupTheory.SemidirectProduct
 
 /-!
 # Closed windows in the columns of the bilayer dimer model
 
-The finite facts on the cylinder of circumference 4 that are used in
+The local facts on a cylinder of even circumference `2 r ≥ 4` that are used in
 `LGTLean/Models/BilayerDimer/LargestFragment.lean`:
 
-* The set of sites with a dimer to the next column has as many sites of one sublattice as of the
-  other (`Balanced`), and from every such set two columns lead to the empty set and back
-  (`exists_closing`, `exists_opening`).
-* There are eight closed sequences of 18 columns (`windowCols`) whose elements in the group
-  `ShiftGroup` are the eight words of `windowWord`. They play ping-pong (`pingPong_shiftWord`).
+* From every set of sites with a dimer to the next column that occurs in a state (`Reachable`), a
+  fixed even number `closingLength r` of columns leads to the empty set, and back
+  (`exists_closing`, `exists_opening`). The way back is the reflected way, so no list of the sets
+  is needed.
+* There is a closed sequence of three columns without flux with the word `a_1 a_0⁻¹`
+  (`pathElt_piece`). With `r` winding loops before and after it the word is `a_{r+1} a_r⁻¹`.
+* The letters `a_1` and `a_{r+1}` need not commute. So eight closed sequences of columns of the same
+  length (`windowCols`) have the elements `w w`, for the words `w` of three letters in two free
+  generators (`pathElt_windowCols`). They play ping-pong (`pingPong_shiftWord`).
 -/
 
 open Finset
 
 namespace LGT.BilayerDimer
 
-/-! ### Two columns lead to the empty set -/
+open CubicDimer (parity)
 
-/-- As many sites of one sublattice as of the other. -/
-def Balanced (m : Mask) : Prop :=
-  (m false 0).toNat + (m false 2).toNat + (m true 1).toNat + (m true 3).toNat =
-    (m false 1).toNat + (m false 3).toNat + (m true 0).toNat + (m true 2).toNat
+variable {r : ℕ}
 
-instance (m : Mask) : Decidable (Balanced m) := by unfold Balanced; infer_instance
-
-theorem Balanced.of_fits {m : Mask} {c : Col} (hm : Balanced m) (h : Fits m c) :
-    Balanced c.1 := by
-  have e0 : (0 - 1 : ZMod 4) = 3 := by decide
-  have e1 : (1 - 1 : ZMod 4) = 0 := by decide
-  have e2 : (2 - 1 : ZMod 4) = 1 := by decide
-  have e3 : (3 - 1 : ZMod 4) = 2 := by decide
-  have f0 := h false 0
-  have f1 := h false 1
-  have f2 := h false 2
-  have f3 := h false 3
-  have t0 := h true 0
-  have t1 := h true 1
-  have t2 := h true 2
-  have t3 := h true 3
-  rw [e0] at f0 t0
-  rw [e1] at f1 t1
-  rw [e2] at f2 t2
-  rw [e3] at f3 t3
-  unfold Balanced at hm ⊢
-  omega
-
-theorem Balanced.of_isPath {m : Mask} {q : List Col} (hm : Balanced m) (h : IsPath m q) :
-    Balanced (endMask m q) := by
-  induction q generalizing m with
-  | nil => exact hm
-  | cons c q ih => exact ih (hm.of_fits h.1) h.2
-
-theorem balanced_noMask : Balanced noMask := by decide
-
-/-- The mask with the given sites. -/
-def maskMk (b : Fin 8 → Bool) : Mask := fun z y ↦
-  b ⟨y.val + if z then 4 else 0, by have := y.val_lt; split_ifs <;> omega⟩
-
-/-- A column from the bits of a number. -/
-def colOfNat (n : ℕ) : Col :=
-  (fun z y ↦ n.testBit (y.val + if z then 4 else 0),
-    fun z y ↦ n.testBit (8 + y.val + if z then 4 else 0), fun y ↦ n.testBit (16 + y.val))
-
-/-- For the balanced masks, two columns that lead to the empty set. -/
-def closingTable : List (ℕ × ℕ) :=
-  [(255, 0), (0, 0), (0, 0), (252, 256), (0, 0), (0, 0), (249, 512), (0, 0), (0, 0), (246, 2048),
-    (0, 0), (0, 0), (243, 1024), (0, 0), (0, 0), (240, 1280), (0, 0), (238, 65536), (0, 0),
-    (0, 0), (16427, 294912), (0, 0), (0, 0), (232, 66048), (0, 0), (0, 0), (0, 0), (0, 0),
-    (0, 0), (226, 66560), (0, 0), (0, 0), (0, 0), (0, 0), (221, 131072), (0, 0), (0, 0), (0, 0),
-    (0, 0), (0, 0), (16407, 532480), (0, 0), (0, 0), (212, 133120), (0, 0), (0, 0),
-    (209, 132096), (0, 0), (207, 4096), (0, 0), (0, 0), (204, 4352), (0, 0), (0, 0), (201, 4608),
-    (0, 0), (0, 0), (198, 6144), (0, 0), (0, 0), (195, 5120), (0, 0), (0, 0), (192, 5376),
-    (0, 0), (4238, 73728), (0, 0), (0, 0), (187, 262144), (0, 0), (0, 0), (184, 262400), (0, 0),
-    (0, 0), (0, 0), (0, 0), (0, 0), (178, 264192), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0),
-    (0, 0), (0, 0), (170, 327680), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0),
-    (0, 0), (0, 0), (0, 0), (159, 8192), (0, 0), (0, 0), (156, 8448), (0, 0), (0, 0),
-    (153, 8704), (0, 0), (0, 0), (150, 10240), (0, 0), (0, 0), (147, 9216), (0, 0), (0, 0),
-    (144, 9472), (0, 0), (142, 73728), (0, 0), (0, 0), (139, 266240), (0, 0), (0, 0),
-    (136, 266496), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (130, 268288), (0, 0), (0, 0), (0, 0),
-    (0, 0), (8221, 147456), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (119, 524288), (0, 0),
-    (0, 0), (116, 524544), (0, 0), (0, 0), (113, 524800), (0, 0), (111, 32768), (0, 0), (0, 0),
-    (108, 33024), (0, 0), (0, 0), (105, 33280), (0, 0), (0, 0), (102, 34816), (0, 0), (0, 0),
-    (99, 33792), (0, 0), (0, 0), (96, 34048), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0),
-    (0, 0), (0, 0), (0, 0), (0, 0), (85, 655360), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0),
-    (0, 0), (77, 163840), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (71, 528384), (0, 0), (0, 0),
-    (68, 528640), (0, 0), (0, 0), (65, 528896), (0, 0), (63, 16384), (0, 0), (0, 0), (60, 16640),
-    (0, 0), (0, 0), (57, 16896), (0, 0), (0, 0), (54, 18432), (0, 0), (0, 0), (51, 17408),
-    (0, 0), (0, 0), (48, 17664), (0, 0), (46, 81920), (0, 0), (0, 0), (43, 294912), (0, 0),
-    (0, 0), (40, 295168), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (34, 296960), (0, 0), (0, 0),
-    (0, 0), (0, 0), (29, 147456), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (23, 532480), (0, 0),
-    (0, 0), (20, 532736), (0, 0), (0, 0), (17, 532992), (0, 0), (15, 20480), (0, 0), (0, 0),
-    (12, 20736), (0, 0), (0, 0), (9, 20992), (0, 0), (0, 0), (6, 22528), (0, 0), (0, 0),
-    (3, 21504), (0, 0), (0, 0), (0, 21760)]
-
-/-- The position of a mask in the table. -/
-def maskCode (m : Mask) : ℕ :=
-  (m false 0).toNat + 2 * (m false 1).toNat + 4 * (m false 2).toNat + 8 * (m false 3).toNat +
-    16 * (m true 0).toNat + 32 * (m true 1).toNat + 64 * (m true 2).toNat + 128 * (m true 3).toNat
-
-/-- Two columns that lead to the empty set. -/
-def closing (m : Mask) : List Col :=
-  let e := closingTable.getD (maskCode m) (0, 0)
-  [colOfNat e.1, colOfNat e.2]
-
-/-- The mask with the given sites. -/
-def maskOfBits (a b c d a' b' c' d' : Bool) : Mask := fun z y ↦
-  if z then (if y = 0 then a' else if y = 1 then b' else if y = 2 then c' else d')
-  else (if y = 0 then a else if y = 1 then b else if y = 2 then c else d)
-
-theorem maskOfBits_eq (m : Mask) : m = maskOfBits (m false 0) (m false 1) (m false 2) (m false 3)
-    (m true 0) (m true 1) (m true 2) (m true 3) := by
-  funext z y
-  have hy : y = 0 ∨ y = 1 ∨ y = 2 ∨ y = 3 := by revert y; decide
-  cases z <;> rcases hy with rfl | rfl | rfl | rfl <;> rfl
-
-set_option maxRecDepth 100000 in
-theorem closing_spec : ∀ a b c d a' b' c' d' : Bool, Balanced (maskOfBits a b c d a' b' c' d') →
-    IsPath (maskOfBits a b c d a' b' c' d') (closing (maskOfBits a b c d a' b' c' d')) ∧
-      endMask (maskOfBits a b c d a' b' c' d') (closing (maskOfBits a b c d a' b' c' d')) =
-        noMask := by decide
-
-/-- From every balanced mask two columns lead to the empty mask. -/
-theorem exists_closing {m : Mask} (hm : Balanced m) : ∃ q ∈ paths 2 m, endMask m q = noMask := by
-  have h := closing_spec (m false 0) (m false 1) (m false 2) (m false 3)
-    (m true 0) (m true 1) (m true 2) (m true 3)
-  rw [← maskOfBits_eq] at h
-  exact ⟨closing m, mem_paths_of rfl (h hm).1, (h hm).2⟩
+/-! ### The empty set can be reached -/
 
 /-- The condition on a column does not change by a reflection. -/
-theorem Fits.symm {m : Mask} {c : Col} (h : Fits m c) : Fits c.1 (m, c.2) := by
+theorem Fits.symm {m : Mask r} {c : Col r} (h : Fits m c) : Fits c.1 (m, c.2) := by
   intro z y
   have := h z y
   dsimp only
   omega
 
-/-- From the empty mask two columns lead to every balanced mask. -/
-theorem exists_opening {m : Mask} (hm : Balanced m) :
-    ∃ q ∈ paths 2 noMask, endMask noMask q = m := by
-  obtain ⟨q, hq, he⟩ := exists_closing hm
-  obtain ⟨hl, hq⟩ := mem_paths.1 hq
-  obtain ⟨c, d, rfl⟩ := List.length_eq_two.1 hl
-  have hd : d.1 = noMask := he
-  have h1 : Fits noMask (c.1, d.2) := by
-    have := hq.2.1.symm
-    rwa [hd] at this
-  have h2 : IsPath noMask [(c.1, d.2), (m, c.2)] := And.intro h1 (And.intro hq.1.symm trivial)
-  exact ⟨[(c.1, d.2), (m, c.2)], mem_paths_of rfl h2, rfl⟩
+/-- The reflected sequence of columns. -/
+theorem IsPath.reverse {m : Mask r} {q : List (Col r)} (hq : IsPath m q) :
+    ∃ q' : List (Col r), q'.length = q.length ∧ IsPath (endMask m q) q' ∧
+      endMask (endMask m q) q' = m := by
+  induction q generalizing m with
+  | nil => exact ⟨[], rfl, trivial, rfl⟩
+  | cons c q ih =>
+    obtain ⟨q', h1, h2, h3⟩ := ih hq.2
+    refine ⟨q' ++ [(m, c.2)], by simp [h1], ?_, ?_⟩
+    · rw [isPath_append]
+      refine And.intro h2 (And.intro ?_ trivial)
+      change Fits (endMask (endMask c.1 q) q') _
+      rw [h3]
+      exact hq.1.symm
+    · rw [endMask_append]
+      rfl
+
+/-- The set of sites occurs in a state. -/
+def Reachable (m : Mask r) : Prop := ∃ q, IsPath noMask q ∧ endMask noMask q = m
+
+theorem reachable_noMask : Reachable (noMask : Mask r) := ⟨[], trivial, rfl⟩
+
+theorem Reachable.of_isPath {m : Mask r} {q : List (Col r)} (hm : Reachable m)
+    (h : IsPath m q) : Reachable (endMask m q) := by
+  obtain ⟨p, hp, rfl⟩ := hm
+  exact ⟨p ++ q, (isPath_append _ _ _).2 (And.intro hp h), endMask_append _ _ _⟩
+
+/-- The column with dimers between the layers only. -/
+def fullCol : Col r := (noMask, noMask, fun _ ↦ true)
+
+theorem fits_fullCol : Fits (noMask : Mask r) fullCol := by
+  intro z y
+  simp [fullCol, noMask]
+
+theorem isPath_replicate (k : ℕ) : IsPath (noMask : Mask r) (List.replicate k fullCol) ∧
+    endMask (noMask : Mask r) (List.replicate k fullCol) = noMask := by
+  induction k with
+  | zero => exact ⟨trivial, rfl⟩
+  | succ k ih => exact ⟨And.intro fits_fullCol ih.1, ih.2⟩
+
+variable [NeZero r]
+
+theorem exists_uniform_closing (r : ℕ) [NeZero r] : ∃ R : ℕ, ∀ m : Mask r, Reachable m →
+    ∃ q, q.length = 2 * R ∧ IsPath m q ∧ endMask m q = noMask := by
+  classical
+  have h (m : Mask r) : ∃ k : ℕ, Reachable m →
+      ∃ q, q.length = k ∧ IsPath m q ∧ endMask m q = noMask := by
+    by_cases hm : Reachable m
+    · obtain ⟨p, hp, rfl⟩ := hm
+      obtain ⟨q, -, h2, h3⟩ := hp.reverse
+      exact ⟨q.length, fun _ ↦ ⟨q, rfl, h2, h3⟩⟩
+    · exact ⟨0, fun h ↦ absurd h hm⟩
+  choose k hk using h
+  refine ⟨univ.sup k, fun m hm ↦ ?_⟩
+  obtain ⟨q, h1, h2, h3⟩ := hk m hm
+  have hle : k m ≤ univ.sup k := le_sup (mem_univ m)
+  obtain ⟨h4, h5⟩ := isPath_replicate (r := r) (2 * univ.sup k - k m)
+  refine ⟨q ++ List.replicate (2 * univ.sup k - k m) fullCol, ?_, ?_, ?_⟩
+  · rw [List.length_append, List.length_replicate, h1]
+    omega
+  · rw [isPath_append, h3]
+    exact And.intro h2 h4
+  · rw [endMask_append, h3, h5]
+
+/-- A number of columns that suffices to come back to the empty set. -/
+noncomputable def closingLength (r : ℕ) [NeZero r] : ℕ :=
+  2 * Classical.choose (exists_uniform_closing r)
+
+theorem even_closingLength : Even (closingLength r) := even_two_mul _
+
+theorem exists_closing {m : Mask r} (hm : Reachable m) :
+    ∃ q ∈ paths (closingLength r) m, endMask m q = noMask := by
+  obtain ⟨q, h1, h2, h3⟩ := Classical.choose_spec (exists_uniform_closing r) m hm
+  exact ⟨q, mem_paths_of h1 h2, h3⟩
+
+theorem exists_opening {m : Mask r} (hm : Reachable m) :
+    ∃ q ∈ paths (closingLength r) noMask, endMask noMask q = m := by
+  obtain ⟨q, hq, h3⟩ := exists_closing hm
+  obtain ⟨h1, h2⟩ := mem_paths.1 hq
+  obtain ⟨q', h4, h5, h6⟩ := h2.reverse
+  rw [h3] at h5 h6
+  exact ⟨q', mem_paths_of (h4.trans h1) h5, h6⟩
 
 /-! ### The group with the shift -/
 
@@ -175,122 +142,425 @@ def shiftAut : Multiplicative ℤ →* MulAut (ℤ → FreeGroup Bool) where
 /-- The letters `a_φ` together with an element `t` such that `t a_φ = a_{φ+1} t`. -/
 abbrev ShiftGroup : Type := (ℤ → FreeGroup Bool) ⋊[shiftAut] Multiplicative ℤ
 
-/-- The letter `a_φ`. -/
-def shiftLetter (φ : ℤ) : ShiftGroup := SemidirectProduct.inl (allLetters φ)
+/-- Two letters that do not commute, `a_1` and `a_{r+1}`; the other letters are left out. -/
+def generatorLetter (r : ℕ) (φ : ℤ) : FreeGroup Bool :=
+  if φ = 1 then FreeGroup.of true else if φ = r + 1 then FreeGroup.of false else 1
+
+omit [NeZero r] in
+theorem commute_generatorLetter {φ ψ : ℤ} (h : |φ - ψ| < r) :
+    Commute (generatorLetter r φ) (generatorLetter r ψ) := by
+  rw [abs_lt] at h
+  unfold generatorLetter
+  split_ifs
+  all_goals first
+    | exact Commute.refl _
+    | exact Commute.one_left _
+    | exact Commute.one_right _
+    | (exfalso; omega)
+
+/-- The letter `a_ψ`, with one copy of the free group for every shift. -/
+def copiesLetter (r : ℕ) (ψ : ℤ) : ℤ → FreeGroup Bool := fun φ ↦ generatorLetter r (ψ - φ)
+
+/-- The letter `a_φ` in the group with the shift. -/
+def shiftLetter (r : ℕ) (φ : ℤ) : ShiftGroup := SemidirectProduct.inl (copiesLetter r φ)
 
 /-- The shift `t`. -/
 def shift : ShiftGroup := SemidirectProduct.inr (Multiplicative.ofAdd 1)
 
-theorem shift_mul_letter (φ : ℤ) : shift * shiftLetter φ = shiftLetter (φ + 1) * shift := by
-  have h : shiftAut (Multiplicative.ofAdd 1) (allLetters φ) = allLetters (φ + 1) := by
+omit [NeZero r] in
+theorem shift_mul_letter (φ : ℤ) : shift * shiftLetter r φ = shiftLetter r (φ + 1) * shift := by
+  have h : shiftAut (Multiplicative.ofAdd 1) (copiesLetter r φ) = copiesLetter r (φ + 1) := by
     funext χ
-    change freeLetter (φ - (χ - 1)) = freeLetter (φ + 1 - χ)
+    change generatorLetter r (φ - (χ - 1)) = generatorLetter r (φ + 1 - χ)
     congr 1
     ring
   rw [shift, shiftLetter, shiftLetter, ← h, SemidirectProduct.inl_aut, map_inv,
     inv_mul_cancel_right]
 
-theorem commute_shiftLetter (φ ψ : ℤ) (h : |φ - ψ| < (2 : ℕ)) :
-    Commute (shiftLetter φ) (shiftLetter ψ) :=
-  (commute_allLetters φ ψ h).map SemidirectProduct.inl
+omit [NeZero r] in
+/-- The letters fulfil the condition of `Connected.word_eq`. -/
+theorem commute_shiftLetter (φ ψ : ℤ) (h : |φ - ψ| < r) :
+    Commute (shiftLetter r φ) (shiftLetter r ψ) := by
+  have h1 : Commute (copiesLetter r φ) (copiesLetter r ψ) :=
+    funext fun χ ↦ commute_generatorLetter (r := r) (φ := φ - χ) (ψ := ψ - χ)
+      (by rwa [sub_sub_sub_cancel_right])
+  exact h1.map SemidirectProduct.inl
 
-/-- The word of a window. -/
-def shiftWord : Bool × Bool × Bool → ShiftGroup :=
-  signedWord (shiftLetter 1 * (shiftLetter 0)⁻¹) (shiftLetter (-1) * (shiftLetter 0)⁻¹)
+/-- The element of a piece: `a_1 a_0⁻¹`, or the same shifted by `r`. -/
+def pieceElt (r : ℕ) (b : Bool) : ShiftGroup :=
+  if b then shiftLetter r 1 * (shiftLetter r 0)⁻¹
+  else shift ^ (r : ℤ) * (shiftLetter r 1 * (shiftLetter r 0)⁻¹) * shift ^ (-(r : ℤ))
 
-theorem shiftWord_eq (b : Bool × Bool × Bool) :
-    shiftWord b = SemidirectProduct.inl (windowWord 0 b) := by
-  obtain ⟨a, b, c⟩ := b
-  simp only [shiftWord, windowWord, signedWord, shiftLetter, zero_add, zero_sub]
-  cases a <;> cases b <;> cases c <;> simp [signed]
+/-- The element of a window. -/
+def shiftWord (r : ℕ) (b : Bool × Bool × Bool) : ShiftGroup :=
+  pieceElt r b.1 * (pieceElt r b.2.1 * (pieceElt r b.2.2 *
+    (pieceElt r b.1 * (pieceElt r b.2.1 * pieceElt r b.2.2))))
 
-theorem pingPong_shiftWord : PingPong shiftWord := by
-  obtain ⟨A, B, hA, hB, h⟩ := pingPong_windowWord 0
-  refine ⟨fun i ↦ {g | g.left ∈ A i}, fun i ↦ {g | g.left ∈ B i}, fun i j g ↦ hA i j _,
+omit [NeZero r] in
+theorem exists_pieceElt (hr : 2 ≤ r) (b : Bool) :
+    ∃ g : ℤ → FreeGroup Bool, pieceElt r b = SemidirectProduct.inl g ∧ g 0 = FreeGroup.of b := by
+  have h0 : generatorLetter r 0 = 1 := by
+    rw [generatorLetter, ite_eq_right (by norm_num), ite_eq_right (by omega)]
+  have h1 : generatorLetter r 1 = FreeGroup.of true := by rw [generatorLetter, ite_eq_left rfl]
+  have h2 : generatorLetter r r = 1 := by
+    rw [generatorLetter, ite_eq_right (by omega), ite_eq_right (by omega)]
+  have h3 : generatorLetter r (1 + r) = FreeGroup.of false := by
+    rw [generatorLetter, ite_eq_right (by omega), ite_eq_left (by ring)]
+  cases b
+  · refine ⟨copiesLetter r (1 + r) * (copiesLetter r (0 + r))⁻¹, ?_, ?_⟩
+    · have k (φ : ℤ) := zpow_mul_letter (a := shiftLetter r) shift_mul_letter (r : ℤ) φ
+      have k0 : shift ^ (r : ℤ) * (shiftLetter r 0)⁻¹ =
+          (shiftLetter r (0 + r))⁻¹ * shift ^ (r : ℤ) := by
+        rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, ← k 0, mul_inv_cancel_right]
+      simp only [pieceElt, Bool.false_eq_true, ite_false]
+      rw [← mul_assoc, k 1, mul_assoc (shiftLetter r (1 + r)), k0, mul_assoc, mul_assoc,
+        ← zpow_add, add_neg_cancel, zpow_zero, mul_one, map_mul, map_inv]
+      rfl
+    · simp [copiesLetter, h2, h3]
+  · refine ⟨copiesLetter r 1 * (copiesLetter r 0)⁻¹, ?_, ?_⟩
+    · simp [pieceElt, shiftLetter]
+    · simp [copiesLetter, h0, h1]
+
+omit [NeZero r] in
+/-- The eight elements act on one copy of the free group as the eight words `w w`. -/
+theorem exists_shiftWord (hr : 2 ≤ r) (b : Bool × Bool × Bool) :
+    ∃ g : ℤ → FreeGroup Bool, shiftWord r b = SemidirectProduct.inl g ∧
+      g 0 = positiveWord b := by
+  obtain ⟨g1, h1, k1⟩ := exists_pieceElt hr b.1
+  obtain ⟨g2, h2, k2⟩ := exists_pieceElt hr b.2.1
+  obtain ⟨g3, h3, k3⟩ := exists_pieceElt hr b.2.2
+  refine ⟨g1 * (g2 * (g3 * (g1 * (g2 * g3)))), ?_, ?_⟩
+  · simp only [shiftWord, h1, h2, h3, map_mul]
+  · simp only [Pi.mul_apply, k1, k2, k3, positiveWord]
+
+omit [NeZero r] in
+theorem pingPong_shiftWord (hr : 2 ≤ r) : PingPong (shiftWord r) := by
+  obtain ⟨A, B, hA, hB, h⟩ := pingPong_positiveWord
+  refine ⟨fun i ↦ {g | g.left 0 ∈ A i}, fun i ↦ {g | g.left 0 ∈ B i}, fun i j g ↦ hA i j _,
     fun i j g ↦ hB i j _, fun i g hg ↦ ?_⟩
-  have := h i g.left hg
-  simpa [shiftWord_eq] using this
+  obtain ⟨w, h1, h2⟩ := exists_shiftWord hr i
+  have := h i (g.left 0) hg
+  rw [← h2] at this
+  simpa [h1] using this
+
+omit [NeZero r] in
+theorem shiftWord_injective (hr : 2 ≤ r) : Function.Injective (shiftWord r) := by
+  intro b b' h
+  obtain ⟨g, h1, h2⟩ := exists_shiftWord hr b
+  obtain ⟨g', h1', h2'⟩ := exists_shiftWord hr b'
+  rw [h1, h1', SemidirectProduct.inl_inj] at h
+  exact positiveWord_injective (by rw [← h2, ← h2', h])
+
+/-! ### Closed sequences of columns -/
+
+section Closed
+
+variable {H : Type*} [Group H] {a : ℤ → H} {t : H}
+
+/-- A closed sequence of an even number of columns with the element `g`. -/
+structure ClosedPath (a : ℤ → H) (t : H) (q : List (Col r)) (g : H) : Prop where
+  isPath : IsPath noMask q
+  endMask_eq : endMask noMask q = noMask
+  even : Even q.length
+  elt : pathElt a t false noMask q = g
+
+omit [NeZero r] in
+theorem ClosedPath.append {p q : List (Col r)} {g h : H} (hp : ClosedPath a t p g)
+    (hq : ClosedPath a t q h) : ClosedPath a t (p ++ q) (g * h) where
+  isPath := by
+    rw [isPath_append, hp.endMask_eq]
+    exact And.intro hp.isPath hq.isPath
+  endMask_eq := by rw [endMask_append, hp.endMask_eq, hq.endMask_eq]
+  even := by
+    rw [List.length_append]
+    exact hp.even.add hq.even
+  elt := by
+    have h0 : ¬ p.length % 2 = 1 := by
+      have := Nat.even_iff.1 hp.even
+      omega
+    rw [pathElt_append, hp.elt, hp.endMask_eq]
+    simp [h0, hq.elt]
+
+omit [NeZero r] in
+theorem ClosedPath.nil : ClosedPath (r := r) a t [] 1 := ⟨trivial, rfl, Even.zero, rfl⟩
+
+/-- A closed sequence, repeated. -/
+def repeatCols (k : ℕ) (q : List (Col r)) : List (Col r) := (List.replicate k q).flatten
+
+omit [NeZero r] in
+theorem ClosedPath.repeat {q : List (Col r)} {g : H} (hq : ClosedPath a t q g) (k : ℕ) :
+    ClosedPath a t (repeatCols k q) (g ^ k) := by
+  induction k with
+  | zero => simpa [repeatCols] using ClosedPath.nil (r := r) (a := a) (t := t)
+  | succ k ih =>
+    have := hq.append ih
+    rw [← pow_succ'] at this
+    simpa [repeatCols, List.replicate_succ] using this
+
+/-! ### Elements of columns -/
+
+omit [NeZero r] in
+theorem prod_range_single {n : ℕ} (f : ℕ → H) (j : ℕ) (h : ∀ i < n, i ≠ j → f i = 1) :
+    ((List.range n).map f).prod = if j < n then f j else 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.prod_append, ih fun i hi ↦ h i (by omega)]
+    rcases lt_trichotomy j n with hj | rfl | hj
+    · simp [hj, show j < n + 1 by omega, h n (by omega) (by omega)]
+    · simp
+    · simp [show ¬ j < n by omega, show ¬ j < n + 1 by omega, h n (by omega) (by omega)]
+
+omit [NeZero r] in
+theorem colSgn_natCast (e : Bool) {i : ℕ} (hi : i < 2 * r) :
+    colSgn e (i : ZMod (2 * r)) = (if e then -1 else 1) * (-1) ^ i := by
+  rw [colSgn, parity, ZMod.val_natCast_of_lt hi]
+
+omit [NeZero r] in
+theorem columnLetters_eq_one {e : Bool} {m : Mask r} {c : Col r} (h : ∀ y, c.2.2 y = false) :
+    columnLetters a e m c = 1 := by
+  rw [columnLetters]
+  refine List.prod_eq_one fun g hg ↦ ?_
+  obtain ⟨y, -, rfl⟩ := List.mem_map.1 hg
+  simp [h]
+
+omit [NeZero r] in
+/-- A column with one dimer between the layers. -/
+theorem columnLetters_single {e : Bool} {m : Mask r} {c : Col r} {j : ℕ} (hj : j < 2 * r)
+    (h : ∀ y, c.2.2 y = decide (y.val = j)) : columnLetters a e m c =
+      a (relChirality e m (j : ZMod (2 * r))) ^ ((if e then -1 else 1) * (-1) ^ j : ℤ) := by
+  rw [columnLetters, prod_range_single _ j, ite_eq_left hj, h, ZMod.val_natCast_of_lt hj,
+    colSgn_natCast e hj]
+  · simp
+  · intro i hi hij
+    rw [h, ZMod.val_natCast_of_lt hi]
+    simp [hij]
+
+omit [NeZero r] in
+theorem columnElt_fullCol (e : Bool) : columnElt a t e (noMask : Mask r) fullCol = 1 := by
+  have h1 (y : ZMod (2 * r)) : relChirality e (noMask : Mask r) y = 0 := by
+    simp [relChirality, noMask]
+  have h2 (n : ℕ) (s : ℤ) : ((List.range (2 * n)).map fun i ↦ a 0 ^ (s * (-1) ^ i)).prod = 1 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, List.range_succ, List.range_succ]
+      simp only [List.map_append, List.prod_append, ih, List.map_singleton, List.prod_singleton,
+        one_mul]
+      rw [← zpow_add, pow_succ, pow_mul]
+      simp
+  have h3 : columnShift e (fullCol : Col r) = 0 := by simp [columnShift, fullCol, noMask]
+  rw [columnElt, h3, zpow_zero, mul_one, columnLetters, ← h2 r (if e then -1 else 1)]
+  congr 1
+  refine List.map_congr_left fun i hi ↦ ?_
+  rw [h1, colSgn_natCast e (List.mem_range.1 hi)]
+  simp [fullCol]
+
+omit [NeZero r] in
+theorem closedPath_full : ClosedPath a t [fullCol, (fullCol : Col r)] 1 where
+  isPath := And.intro fits_fullCol (And.intro fits_fullCol trivial)
+  endMask_eq := rfl
+  even := ⟨1, rfl⟩
+  elt := by
+    change columnElt a t false noMask fullCol * (columnElt a t true noMask fullCol * 1) = 1
+    rw [columnElt_fullCol, columnElt_fullCol, one_mul, one_mul]
+
+/-! ### Winding loops -/
+
+theorem val_sub_one (y : ZMod (2 * r)) :
+    (y - 1).val = if y.val = 0 then 2 * r - 1 else y.val - 1 := by
+  have hr : 0 < r := Nat.pos_of_ne_zero (NeZero.ne r)
+  have hy := y.val_lt
+  split_ifs with h
+  · have e : y - 1 = ((2 * r - 1 : ℕ) : ZMod (2 * r)) := by
+      rw [Nat.cast_sub (by omega), ZMod.natCast_self, (ZMod.val_eq_zero y).1 h]
+      simp
+    rw [e, ZMod.val_natCast_of_lt (by omega)]
+  · have e : y - 1 = ((y.val - 1 : ℕ) : ZMod (2 * r)) := by
+      rw [Nat.cast_sub (by omega), ZMod.natCast_zmod_val]
+      simp
+    rw [e, ZMod.val_natCast_of_lt (by omega)]
+
+theorem toNat_decide' (p : Prop) [Decidable p] : (decide p).toNat = if p then 1 else 0 := by
+  split_ifs with h <;> simp [h]
+
+/-- A column with one winding loop, in one direction or the other. -/
+def loopCol (v : Bool) : Col r :=
+  (noMask, fun z y ↦ decide ((y.val + if xor z v then 1 else 0) % 2 = 0), fun _ ↦ false)
+
+theorem fits_loopCol (v : Bool) : Fits (noMask : Mask r) (loopCol v) := by
+  intro z y
+  have hr : 0 < r := Nat.pos_of_ne_zero (NeZero.ne r)
+  have hy := y.val_lt
+  simp only [loopCol, noMask, toNat_decide', val_sub_one, Bool.toNat_false]
+  generalize y.val = k at hy
+  cases xor z v <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> split_ifs <;> omega
+
+theorem closedPath_loop (v : Bool) :
+    ClosedPath a t [loopCol v, (fullCol : Col r)] (t ^ (if v then -1 else 1 : ℤ)) where
+  isPath := And.intro (fits_loopCol v) (And.intro fits_fullCol trivial)
+  endMask_eq := rfl
+  even := ⟨1, rfl⟩
+  elt := by
+    change columnElt a t false noMask (loopCol v) * (columnElt a t true noMask fullCol * 1) = _
+    have h : columnShift false (loopCol v : Col r) = if v then -1 else 1 := by
+      have h0 : colSgn false (0 : ZMod (2 * r)) = 1 := by simp [colSgn, parity]
+      rw [columnShift, h0]
+      cases v <;> simp [loopCol]
+    rw [columnElt_fullCol, one_mul, mul_one, columnElt, columnLetters_eq_one fun _ ↦ rfl, h,
+      one_mul]
+
+/-! ### The piece with two dimers between the layers -/
+
+/-- The first column of the piece. -/
+def pieceCol₀ : Col r :=
+  (fun z y ↦ if z then decide (1 ≤ y.val ∧ y.val ≤ 2 * r - 2) else decide (y.val < 2 * r - 2),
+    fun z y ↦ decide (y.val = if z then 2 * r - 1 else 2 * r - 2), fun _ ↦ false)
+
+/-- The second column of the piece. -/
+def pieceCol₁ : Col r :=
+  (fun z y ↦ decide (y.val = if z then 0 else 2 * r - 2), noMask,
+    fun y ↦ decide (y.val = 2 * r - 1))
+
+/-- The third column of the piece. -/
+def pieceCol₂ : Col r :=
+  (noMask, fun z y ↦ if z then decide ((y.val % 2 = 1 ∧ y.val < 2 * r - 3) ∨ y.val = 2 * r - 2)
+    else decide (y.val % 2 = 1 ∧ y.val ≠ 2 * r - 3), fun y ↦ decide (y.val = 2 * r - 3))
+
+/-- **The piece**, with a column added to make the length even. -/
+def pieceCols : List (Col r) := [pieceCol₀, pieceCol₁, pieceCol₂, fullCol]
+
+theorem isPath_piece (hr : 2 ≤ r) : IsPath (noMask : Mask r) pieceCols := by
+  refine And.intro ?_ (And.intro ?_ (And.intro ?_ (And.intro fits_fullCol trivial)))
+  · intro z y
+    have hy := y.val_lt
+    cases z <;> simp only [pieceCol₀, noMask, toNat_decide', val_sub_one, Bool.toNat_false,
+      Bool.false_eq_true, ite_true, ite_false] <;> split_ifs <;> omega
+  · intro z y
+    have hy := y.val_lt
+    cases z <;> simp only [pieceCol₀, pieceCol₁, noMask, toNat_decide', Bool.toNat_false,
+      Bool.false_eq_true, ite_true, ite_false] <;> split_ifs <;> omega
+  · intro z y
+    have hy := y.val_lt
+    cases z <;> simp only [pieceCol₁, pieceCol₂, noMask, toNat_decide', val_sub_one,
+      Bool.toNat_false, Bool.false_eq_true, ite_true, ite_false] <;> split_ifs <;> omega
+
+omit [NeZero r] in
+theorem val_natCast_add_one {i : ℕ} (hi : i + 1 < 2 * r) :
+    ((i : ZMod (2 * r)) + 1).val = i + 1 := by
+  rw [← Nat.cast_succ, ZMod.val_natCast_of_lt hi]
+
+omit [NeZero r] in
+/-- The first dimer between the layers is inside one loop. -/
+theorem relChirality_piece₁ (hr : 2 ≤ r) :
+    relChirality true (pieceCol₀ : Col r).1 ((2 * r - 1 : ℕ) : ZMod (2 * r)) = 1 := by
+  rw [relChirality, ZMod.val_natCast_of_lt (by omega),
+    sum_eq_single_of_mem (2 * r - 3) (mem_range.2 (by omega))]
+  · rw [colSgn_natCast true (by omega)]
+    have h1 : (-1 : ℤ) ^ (2 * r - 3) = -1 := Odd.neg_one_pow ⟨r - 2, by omega⟩
+    have h2 := val_natCast_add_one (r := r) (i := 2 * r - 3) (by omega)
+    simp only [pieceCol₀, toNat_decide', h2, h1, Bool.false_eq_true, ite_true, ite_false]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+    norm_num
+  · intro i hi hne
+    have hi := mem_range.1 hi
+    have h2 := val_natCast_add_one (r := r) (i := i) (by omega)
+    simp only [pieceCol₀, toNat_decide', h2, Bool.false_eq_true, ite_true, ite_false]
+    split_ifs <;> first | (exfalso; omega) | simp
+
+omit [NeZero r] in
+/-- The second dimer between the layers is outside of the loop. -/
+theorem relChirality_piece₂ (hr : 2 ≤ r) :
+    relChirality false (pieceCol₁ : Col r).1 ((2 * r - 3 : ℕ) : ZMod (2 * r)) = 0 := by
+  rw [relChirality, ZMod.val_natCast_of_lt (by omega)]
+  refine sum_eq_zero fun i hi ↦ ?_
+  have hi := mem_range.1 hi
+  have h2 := val_natCast_add_one (r := r) (i := i) (by omega)
+  simp only [pieceCol₁, toNat_decide', h2, Bool.false_eq_true, ite_true, ite_false]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  simp
+
+/-- **The word of the piece** is `a_1 a_0⁻¹`. -/
+theorem pathElt_piece (hr : 2 ≤ r) : ClosedPath a t (pieceCols : List (Col r)) (a 1 * (a 0)⁻¹) where
+  isPath := isPath_piece hr
+  endMask_eq := rfl
+  even := ⟨2, rfl⟩
+  elt := by
+    change columnElt a t false noMask pieceCol₀ * (columnElt a t true (pieceCol₀ : Col r).1
+      pieceCol₁ * (columnElt a t false (pieceCol₁ : Col r).1 pieceCol₂ *
+        (columnElt a t true noMask (fullCol : Col r) * 1))) = _
+    have hv : (0 : ZMod (2 * r)).val = 0 := ZMod.val_zero
+    have s0 : columnShift false (pieceCol₀ : Col r) = 0 := by
+      simp only [columnShift, pieceCol₀, toNat_decide', hv, Bool.false_eq_true, ite_true, ite_false]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+      simp
+    have s1 : columnShift true (pieceCol₁ : Col r) = 0 := by
+      simp [columnShift, pieceCol₁, noMask]
+    have s2 : columnShift false (pieceCol₂ : Col r) = 0 := by
+      simp only [columnShift, pieceCol₂, toNat_decide', hv, Bool.false_eq_true, ite_true, ite_false]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+      simp
+    have o1 : (-1 : ℤ) ^ (2 * r - 1) = -1 := Odd.neg_one_pow ⟨r - 1, by omega⟩
+    have o3 : (-1 : ℤ) ^ (2 * r - 3) = -1 := Odd.neg_one_pow ⟨r - 2, by omega⟩
+    rw [columnElt_fullCol, columnElt, columnElt, columnElt, s0, s1, s2,
+      columnLetters_eq_one fun _ ↦ rfl,
+      columnLetters_single (j := 2 * r - 1) (by omega) fun _ ↦ rfl,
+      columnLetters_single (j := 2 * r - 3) (by omega) fun _ ↦ rfl, relChirality_piece₁ hr,
+      relChirality_piece₂ hr, o1, o3]
+    simp
 
 /-! ### The windows -/
 
-/-- The three columns of a closed piece, see `pair`. -/
-def pieceCols (v : Bool) : List Col :=
-  (List.range 3).map fun j ↦
-    (fun z y ↦ decide (baseA (xor z v) j (y + if v then 1 else 0) ≠ 0),
-      fun z y ↦ decide (baseB (xor z v) j (y + if v then 1 else 0) ≠ 0),
-      fun y ↦ decide (baseH j (y + if v then 1 else 0) ≠ 0))
+/-- The piece, or the piece between `r` winding loops in both directions, with the same length. -/
+def letterCols (b : Bool) : List (Col r) :=
+  if b then pieceCols ++ repeatCols (2 * r) [fullCol, fullCol]
+  else repeatCols r [loopCol false, fullCol] ++ pieceCols ++ repeatCols r [loopCol true, fullCol]
 
-/-- The 18 columns of a window. -/
-def windowCols (b : Bool × Bool × Bool) : List Col :=
-  pieceCols (!b.1) ++ (pieceCols b.2.1 ++ (pieceCols (!b.2.2) ++
-    (pieceCols b.1 ++ (pieceCols (!b.2.1) ++ pieceCols b.2.2))))
+omit [NeZero r] in
+theorem length_letterCols (b : Bool) : (letterCols b : List (Col r)).length = 4 * r + 4 := by
+  cases b
+  · simp [letterCols, repeatCols, pieceCols]
+    ring
+  · simp [letterCols, repeatCols, pieceCols]
+    ring
 
-theorem piece_spec : ∀ v, IsPath noMask (pieceCols v) ∧ endMask noMask (pieceCols v) = noMask ∧
-    (pieceCols v).length = 3 := by decide
+theorem closedPath_letterCols (hr : 2 ≤ r) (b : Bool) :
+    ClosedPath (shiftLetter r) shift (letterCols b : List (Col r)) (pieceElt r b) := by
+  have hp := pathElt_piece (a := shiftLetter r) (t := shift) hr
+  cases b
+  · have h1 := ((closedPath_loop (r := r) (a := shiftLetter r) (t := shift) false).repeat r).append
+      hp |>.append ((closedPath_loop (r := r) (a := shiftLetter r) (t := shift) true).repeat r)
+    have e : pieceElt r false = (shift ^ (if false then -1 else 1 : ℤ)) ^ r *
+        (shiftLetter r 1 * (shiftLetter r 0)⁻¹) * (shift ^ (if true then -1 else 1 : ℤ)) ^ r := by
+      simp only [pieceElt, Bool.false_eq_true, ite_true, ite_false, zpow_one, zpow_neg, inv_pow,
+        zpow_natCast]
+    rw [e]
+    exact h1
+  · have h1 := hp.append ((closedPath_full (r := r) (a := shiftLetter r) (t := shift)).repeat
+      (2 * r))
+    rw [one_pow, mul_one] at h1
+    exact h1
 
-theorem windowCols_mem (b : Bool × Bool × Bool) :
-    windowCols b ∈ paths 18 noMask ∧ endMask noMask (windowCols b) = noMask := by
-  have h1 (v : Bool) := (piece_spec v).1
-  have h2 (v : Bool) := (piece_spec v).2.1
-  have h3 (v : Bool) := (piece_spec v).2.2
-  refine ⟨mem_paths_of (by simp [windowCols, h3]) ?_, ?_⟩
-  · simp only [windowCols, isPath_append, h1, h2, and_self]
-  · simp only [windowCols, endMask_append, h2]
+/-- The columns of a window. -/
+def windowCols (b : Bool × Bool × Bool) : List (Col r) :=
+  letterCols b.1 ++ (letterCols b.2.1 ++ (letterCols b.2.2 ++
+    (letterCols b.1 ++ (letterCols b.2.1 ++ letterCols b.2.2))))
 
-section Piece
+/-- The number of columns of a window. -/
+def windowLength (r : ℕ) : ℕ := 6 * (4 * r + 4)
 
-variable {H : Type*} [Group H] (a : ℤ → H) (t : H)
+/-- **The windows** are closed and have the eight elements `shiftWord`. -/
+theorem closedPath_windowCols (hr : 2 ≤ r) (b : Bool × Bool × Bool) :
+    ClosedPath (shiftLetter r) shift (windowCols b : List (Col r)) (shiftWord r b) := by
+  have h := closedPath_letterCols hr
+  exact (h _).append ((h _).append ((h _).append ((h _).append ((h _).append (h _)))))
 
-theorem columnElt_eq {e : Bool} {m : Mask} {c : Col} (L : List (ℤ × ℤ))
-    (h : ((List.range 4).map fun y : ℕ ↦
-      (relChirality e m y, colSgn e y * ((c.2.2 y).toNat : ℤ))).filter (fun p ↦ p.2 ≠ 0) = L)
-    (h0 : columnShift e c = 0) : columnElt a t e m c = (L.map fun p ↦ a p.1 ^ p.2).prod := by
-  have gen (l : List (ℤ × ℤ)) : (l.map fun p ↦ a p.1 ^ p.2).prod =
-      ((l.filter fun p ↦ p.2 ≠ 0).map fun p ↦ a p.1 ^ p.2).prod := by
-    induction l with
-    | nil => rfl
-    | cons p l ih =>
-      by_cases hp : p.2 = 0
-      · rw [List.filter_cons_of_neg (by simp [hp]), List.map_cons, List.prod_cons, ih, hp]
-        simp
-      · rw [List.filter_cons_of_pos (by simp [hp]), List.map_cons, List.map_cons,
-          List.prod_cons, List.prod_cons, ih]
-  rw [columnElt, h0, zpow_zero, mul_one, columnLetters, ← h, ← gen, List.map_map]
-  rfl
+omit [NeZero r] in
+theorem length_windowCols (b : Bool × Bool × Bool) :
+    (windowCols b : List (Col r)).length = windowLength r := by
+  simp only [windowCols, List.length_append, length_letterCols, windowLength]
+  ring
 
-theorem pathElt_piece (h1 : Commute (a 1) (a 0)) (h2 : Commute (a (-1)) (a 0)) (v : Bool) :
-    pathElt a t false noMask (pieceCols v) = signed (a 1 * (a 0)⁻¹) (!v) ∧
-      pathElt a t true noMask (pieceCols v) = signed (a (-1) * (a 0)⁻¹) v := by
-  have h1' := h1.inv_left
-  have h2' := h2.inv_left
-  constructor <;> cases v <;>
-    simp only [pieceCols, List.range, List.range.loop, List.map, pathElt]
-  · rw [columnElt_eq a t [] (by decide) (by decide),
-      columnElt_eq a t [(1, 1)] (by decide) (by decide),
-      columnElt_eq a t [(0, -1)] (by decide) (by decide)]
-    simp [signed]
-  · rw [columnElt_eq a t [] (by decide) (by decide),
-      columnElt_eq a t [(1, -1)] (by decide) (by decide),
-      columnElt_eq a t [(0, 1)] (by decide) (by decide)]
-    simp [signed, h1'.eq]
-  · rw [columnElt_eq a t [] (by decide) (by decide),
-      columnElt_eq a t [(-1, -1)] (by decide) (by decide),
-      columnElt_eq a t [(0, 1)] (by decide) (by decide)]
-    simp [signed, h2'.eq]
-  · rw [columnElt_eq a t [] (by decide) (by decide),
-      columnElt_eq a t [(-1, 1)] (by decide) (by decide),
-      columnElt_eq a t [(0, -1)] (by decide) (by decide)]
-    simp [signed]
-
-end Piece
-
-/-- **The elements of the windows** are the eight words. -/
-theorem pathElt_windowCols (b : Bool × Bool × Bool) :
-    pathElt shiftLetter shift false noMask (windowCols b) = shiftWord b := by
-  have h (v : Bool) := pathElt_piece shiftLetter shift
-    (commute_shiftLetter 1 0 (by norm_num)) (commute_shiftLetter (-1) 0 (by norm_num)) v
-  have h2 (v : Bool) := (piece_spec v).2.1
-  have h3 (v : Bool) := (piece_spec v).2.2
-  simp [windowCols, pathElt_append, h2, h3, h, shiftWord, signedWord]
+end Closed
 
 end LGT.BilayerDimer

@@ -641,6 +641,7 @@ import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BilayerDimer.Columns
+import LGTLean.Models.BilayerDimer.CornerCharge
 import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FluxFreeSector
 import LGTLean.Models.BilayerDimer.FrozenFamily
