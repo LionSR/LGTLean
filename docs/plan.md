@@ -1687,7 +1687,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] The `ℤ_N` gauge theory in 3+1 dimensions with a Wegner-dual deformation, stated without proof in
   2409.10612: `N³ + 1` ground states exactly when at most one extent is `1`
   (`LGT.WegnerDual.finrank_groundSpace_iff`), and a gap independent of `N` and of the extents, all at
-  least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`); record in
+  least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`), for Potts-like terms; the clock-like terms of
+  2512.04174 have the same ground space and a gap bound that depends on `N`; open: a uniform one; record in
   `docs/conjectures/wegner_zn_ground_states.md`
 
 Notes for whoever continues:

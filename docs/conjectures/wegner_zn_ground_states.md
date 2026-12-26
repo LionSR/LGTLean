@@ -24,7 +24,11 @@ the ℤ_N Hamiltonian. It is a claim, not a conjecture.
 | H = (J/2) ∑_{ℓ⊥p} P_ℓ Q_p (`3d-deformedtH'`) | ∑_{ℓ⊥p} P_ℓ Q_p, without the factor J/2 > 0: `hamiltonian` |
 | Gauss law G_s = 1, imposed exactly | `opG`, `physical` |
 
-For N = 2 the operators on the right are those on the left. The ℤ_N Hamiltonian is our reading. The duality
+For N = 2 the operators on the right are those on the left. For general N this is the **Potts-like** version. The
+authors' own version is **clock-like**: arXiv:2512.04174, `Deformed_graph.tex` line 957, replaces P and Q by P + P† and Q + Q†
+with P = (1 − X)/2 (line 433), that is by 1 − (X + X†)/2 and 1 − (B + B†)/2; its footnote names Potts-like
+terms as an alternative. The two agree up to a factor for N = 2, 3 and differ for N ≥ 4. They have the same
+ground space (`Clock.lean`, below). The duality
 exchanges the two kinds of projections, as for N = 2; this is not formalized.
 
 ## Result on the ground space, proved in Lean
@@ -63,6 +67,17 @@ Hamiltonian with the Gauss law imposed by an energy term; the gap for lattices w
 `scripts/check_wegner_zn_ground_states.cpp`, before the proof: the classes are connected on all lattices tried with at
 most one extent 1, and not on 2×1×1, 3×1×1 and 4×1×1.
 
+## Other weights and the clock Hamiltonian, proved in Lean
+
+`hamiltonianFun L f g` = ∑_{ℓ⊥p} f(X_ℓ) g(B_p), with f, g given on the eigenvalues e^{2πik/N}, k ∈ ℤ_N.
+
+- If f and g vanish at k = 0 and are positive elsewhere, the kernel and the ground space are those of `hamiltonian`,
+  for all extents (`ker_hamiltonianFun`, `groundSpaceFun_eq`). For the authors' clock Hamiltonian, defined from X + X† and B + B†:
+  `physical_inf_ker_clockHamiltonian`, N ≥ 2. So the count N³ + 1 holds for it too.
+- If f ≥ m and g ≥ m' for k ≠ 0, the gap is at least m m' c, with c as below (`hasEigenvalue_hamiltonianFun`). For the
+  clock Hamiltonian: **at least (1 − cos(2π/N))² c for all extents ≥ 6** (`hasEigenvalue_clockHamiltonian`). It is thus gapped for
+  each fixed N, but this bound tends to 0 as N → ∞. A gap uniform in N is not proved for the authors' model.
+
 ## The gap, proved in Lean
 
 Line 500 also says that the ℤ_N model "is gapped". The N = 2 proof is in lines 386–485 and in the
@@ -72,7 +87,7 @@ appendix `sec:3d-delta` (lines 944 ff.).
 c = 1/(5250 · 18²⁸)** (`hasEigenvalue_hamiltonian`). The constant depends neither on N nor on the extents; with the
 source's normalization it is multiplied by J/2. It is about 10⁻³⁹ and has no meaning as an estimate of the
 gap. The statement holds on the full tensor product space (the source's H'') and so on the
-gauge-invariant subspace. With `finrank_groundSpace` this is the source's claim for ℤ_N, "gapped" with N³ + 1
+gauge-invariant subspace. With `finrank_groundSpace` this is the source's claim for the Potts-like Hamiltonian, "gapped" with N³ + 1
 ground states, for every sequence of lattices whose extents grow. Extents 2 to 5 are not covered for the gap.
 
 **The proof is not the source's.** The source uses overlapping cubes, the projections Π_a on their local ground

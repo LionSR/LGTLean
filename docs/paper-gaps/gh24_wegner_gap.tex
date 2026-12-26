@@ -47,12 +47,18 @@ and all extents at least $6$, that every nonzero eigenvalue of
 $\sum_{\ell\perp p} P_\ell Q_p$ is at least $1/(5250\cdot 18^{28})$, with
 $P_\ell$ and $Q_p$ the projections on $X_\ell \ne 1$ and
 $\prod_{\ell\in p} Z_\ell^{\pm1} \ne 1$. For $N = 2$ this is the operator of
-the source without the factor $J/2$. The $\mathbb Z_N$ Hamiltonian is our
-reading, as the source does not write it.
+the source without the factor $J/2$. For general $N$
+these terms are Potts-like. The authors' own version, arXiv:2512.04174,
+\texttt{Deformed\_graph.tex} line 957, is clock-like: $P_\ell$ and $Q_p$
+become $1-(X_\ell+X_\ell^\dagger)/2$ and $1-(B_p+B_p^\dagger)/2$. For it
+\texttt{physical\_inf\_ker\_clockHamiltonian} gives the same ground space, and
+\texttt{hasEigenvalue\_clockHamiltonian} the lower bound
+$(1-\cos(2\pi/N))^2/(5250\cdot 18^{28})$, which is uniform in the extents but
+tends to zero as $N\to\infty$.
 
 The proof differs from that of the source. It does not use the ground spaces
-of cubes, so the second point does not arise; the constant is explicit and
-independent of $N$; and blocks with sides $2$ and $3$ cover all extents from
+of cubes, so the second point does not arise; the constant is explicit, and
+independent of $N$ for the Potts-like terms; and blocks with sides $2$ and $3$ cover all extents from
 $6$ on. Extents below $6$ are not covered, which does not affect the
 thermodynamic limit. The variant $H'$ with the Gauss law imposed by the energy
 term $g\sum_s(1-G_s)$ is not formalized; its part $H''$ is, since the theorem

@@ -16,7 +16,8 @@ martingale method; Appendix `sec:3d-delta`), and in Section `sec:discuss` that f
 similar point. `hasEigenvalue_hamiltonian` proves the gap for the Hamiltonian of
 `LGTLean.Examples.WegnerDual.GroundSpace`: for every `N ≥ 2` and all extents at least `6`, every
 nonzero eigenvalue of `hamiltonian L N` is at least `1 / (5250 * 18 ^ 28)`. The constant does not
-depend on `N` or on the extents, and is far from optimal.
+depend on `N` or on the extents, and is far from optimal. For the clock-like Hamiltonian of
+arXiv:2512.04174 the bound depends on `N` (`hasEigenvalue_clockHamiltonian`).
 
 **Proof.** The Hamiltonian is compared with the sum of the block terms `C_b Q_b` of
 `LGTLean.Examples.WegnerDual.BlockTerms`, whose gap is `3/7`. The energy bounds this sum from above

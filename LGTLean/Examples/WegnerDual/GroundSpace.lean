@@ -22,7 +22,9 @@ P_l Q_p` with `P_l = (1 - X_l)/2`, `Q_p = (1 - ∏_{l ∈ p} Z_l)/2`, the sum ov
 and a plaquette which are orthogonal and meet at a site. Here `P_l = 1 - (1/N) ∑_k X_l^k` and `Q_p
 = 1 - (1/N) ∑_k B_p^k`, with `B_p` the product of the `Z_l^{±1}` around `p`: the projections on
 `X_l ≠ 1` and `B_p ≠ 1`. For `N = 2` these are the projections of the source. The factor `J/2 > 0`
-is left out.
+is left out. This is the Potts-like version. The authors' own `ℤ_N` version, arXiv:2512.04174,
+paragraph "Generalising to `ℤ_N` qudits", is clock-like, with `P_l + P_l†` and `Q_p + Q_p†`; it has
+the same ground space (`LGTLean.Examples.WegnerDual.Clock`).
 
 **Result.** The ground space has dimension `N³ + 1` for every `N ≥ 2` if at most one of the three
 extents is `1` (`finrank_groundSpace`).

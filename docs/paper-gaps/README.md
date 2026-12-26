@@ -323,4 +323,5 @@ Notes:
   line 500 for `ℤ_N`. The source gives no explicit constant, refers to similar
   arguments for the ground spaces of cubes, and restricts the extents. The
   formalized proof is another one, for every `N ≥ 2` and all extents at least
-  `6`, with a constant that depends on neither.
+  `6`, with a constant that depends on neither for Potts-like terms, and on `N`
+  for the authors' clock-like terms (arXiv:2512.04174, line 957).

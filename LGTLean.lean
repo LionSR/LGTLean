@@ -132,6 +132,7 @@ import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.WegnerDual.BlockTerms
 import LGTLean.Examples.WegnerDual.Blocks
+import LGTLean.Examples.WegnerDual.Clock
 import LGTLean.Examples.WegnerDual.Connected
 import LGTLean.Examples.WegnerDual.ConstrainedGap
 import LGTLean.Examples.WegnerDual.Gap
