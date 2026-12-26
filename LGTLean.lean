@@ -2147,6 +2147,7 @@ import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
 import LGTLean.Reduction.ProductVacuum.Gap
+import LGTLean.Reduction.ProductVacuum.GasCorrelation
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
