@@ -46,6 +46,14 @@ With `J` of the order of `log L` the same argument gives an energy of the flux o
 
 Not proved: the flux energy `σL` for odd `L` and `a > l|β|`.
 
+*Local indistinguishability, `a < l|β|`* (`LGT.Z2.exists_localIndistinguishability`). Let `ψ_s` be the lowest states of the four sectors and `O` a product of at most `n` operators `X_e`, `W_p` in a ball of radius `L/8`. Then `⟨ψ_s, O ψ_{s'}⟩ = 0` for `s ≠ s'`, and the expectations in normalized `ψ_s` and `ψ_1` differ by at most `C_n e^{-cL}`.
+
+1. `O` commutes with the 't Hooft loops, and the sectors are orthogonal.
+2. In the dual model `ψ_s` is the ground state with antiperiodic boundary conditions. An average over the flips of some spins at the time zero takes out links in time there. In a box around the region the signs can be removed, so the models for `s` and `1` differ by a positive factor that depends on the spins outside the box only (`LGT.Ising.abs_signedMean_sub_le`).
+3. For any such factor the expectation of a function of the spins in `A`, `|f| ≤ 1`, differs by at most `4 Σ_{a ∈ A} ⟨σ_a⟩`, where all spins outside the box are `+1` (`LGT.Ising.abs_weightedMean_sub_le`, from the four functions theorem). This decays by the finite criterion (`LGT.Ising.plusMean_box_le`).
+
+No mixing for twisted signs (step 4 of section 4.2) is needed for this. The constant `C_n` grows exponentially with `n`, so this is a statement for regions of a fixed size, not yet for all operators of norm one on regions of a size proportional to `L`. That products of `X_e` and `W_p` span the gauge-invariant operators of a contractible region is not proved here.
+
 ## 3. Paper check: the gap in the confined phase
 
 *Wanted.* For every `a > l|β|` there are `g > 0` and `L₀` such that for `L ≥ L₀` all energies in the sector without flux, except `E₀`, are at least `E₀ + g`. With section 1 this would give one ground state and a uniform gap. For `a` large compared with `|β|` this is a statement of strong coupling; the question is every `a > l|β|`.
