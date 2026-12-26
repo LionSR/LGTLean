@@ -333,6 +333,59 @@ end MatterSites
 
 open MatterSites RepFunctions
 
+/-- The density of fermions at a vertex is at most one. -/
+theorem norm_le_one_of_density {n : Type*} [Fintype n] {κ V E : Type*} {v : V}
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ψ x, A ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) : ‖A‖ ≤ 1 := by
+  refine A.opNorm_le_bound zero_le_one fun ψ ↦ ?_
+  rw [one_mul]
+  refine lp.norm_mono two_ne_zero fun x ↦ ?_
+  rw [hA, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  exact mul_le_of_le_one_left (norm_nonneg _)
+    (div_le_one_of_le₀ (by exact_mod_cast (x (.inr v)).2.card_le_univ) (by positivity))
+
+/-- The density of fermions at a vertex is self-adjoint. -/
+theorem isSelfAdjoint_of_density {n : Type*} [Fintype n] {κ V E : Type*} {v : V}
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ψ x, A ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) :
+    IsSelfAdjoint A := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro ψ χ
+  change ⟪A ψ, χ⟫_ℂ = ⟪ψ, A χ⟫_ℂ
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine tsum_congr fun x ↦ ?_
+  rw [hA, hA]
+  simp only [RCLike.inner_apply, map_mul, Complex.conj_ofReal]
+  ring
+
+/-- The two patterns of a two-colouring are different. -/
+theorem pattern_xor_injective {n : Type*} [Fintype n] [Nonempty n] {κ V E : Type*} [Nonempty V]
+    (o : κ) (c : V → Bool) :
+    Function.Injective fun f ↦ (pattern o fun v ↦ c v ^^ f : E ⊕ V → κ × Finset n) := by
+  intro f f' hff
+  obtain ⟨v⟩ : Nonempty V := inferInstance
+  have h1 := (fill_inj (n := n)).1 (congrArg Prod.snd (congrFun hff (.inr v)))
+  revert h1
+  cases c v <;> cases f <;> cases f' <;> simp
+
+/-- **The density of fermions in the two patterns** of a two-colouring `c`: the pattern `i` is full
+at the vertices with `c v ≠ i`, and the matrix elements between the two patterns vanish. -/
+theorem inner_pattern_density {n : Type*} [Fintype n] [Nonempty n] {κ V E : Type*} {o : κ}
+    {c : V → Bool} {v : V}
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ψ x, A ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) (i j : Bool) :
+    ⟪ketL2 (pattern o fun v ↦ c v ^^ i), A (ketL2 (pattern o fun v ↦ c v ^^ j))⟫_ℂ =
+      if i = j ∧ (c v ^^ i) = true then 1 else 0 := by
+  rw [inner_ketL2, hA, ketL2_apply]
+  by_cases hij : i = j
+  · subst hij
+    rw [ite_eq_left rfl, mul_one]
+    change (((fill n (c v ^^ i)).card / Fintype.card n : ℝ) : ℂ) = _
+    cases h : (c v ^^ i) <;> simp [fill]
+  · have : Nonempty V := ⟨v⟩
+    rw [ite_eq_right fun h ↦ hij (pattern_xor_injective o c h), mul_zero,
+      ite_eq_right fun h ↦ hij h.1]
+
 /-- **Two vacua above the patterns of massless staggered quarks.** Let `D` be a continuous unitary
 matrix representation of a compact group with matrices of determinant one, such as that of `SU(N)`.
 For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let
@@ -350,6 +403,10 @@ the lattice be finite, connected and with two colours, and let
 Then `H = H₀ + ∑_X W_X` has on the gauge-invariant states two orthonormal low eigenvectors with
 energies in `[E₀, E₀ + 2 η]` and the gap `(1 - C a) Δ₀` above `E₀`. In every normalized state of
 their span the mean of every `h_b` is at most `ρ J/N`, where `ρ = e^{3 κ₀} (C a + 6 η N / J)`.
+
+The span has an orthonormal basis `φ_i`, `i ∈ {0, 1}`, in which for every vertex `v` the matrix of
+the density `n_v / N` differs by at most `C a + 8 η / ((1 - C a) Δ₀)` from that in the two patterns:
+one basis for all vertices.
 
 Let `A = n_v / N` be the density of fermions at a vertex, and let `A'` be self-adjoint,
 `‖A' - A‖ ≤ ε`, and `A' Q = Q (1 - A')`. Then the span has an orthonormal basis in which the form of
@@ -398,6 +455,12 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
           Summable (fun x ↦ patternEnergy Λ o u J Ji b x * ‖φ x‖ ^ 2) ∧
           ∑' x, patternEnergy Λ o u J Ji b x * ‖φ x‖ ^ 2 ≤
             Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) * (J / Fintype.card n)) ∧
+        (∃ φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n), Orthonormal ℂ φ ∧
+          (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+          ∀ (v : V) {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
+            (∀ ψ x, A ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) → ∀ i j,
+              ‖⟪φ i, A (φ j)⟫_ℂ - if i = j ∧ (c v ^^ i) = true then 1 else 0‖ ≤
+                C * a + 8 * η / ((1 - C * a) * Δ₀)) ∧
         ∀ (v₀ : V) {A A' : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ]
             ConfigL2 (E ⊕ V) (κ × Finset n)} {ε : ℝ},
           (∀ ψ x, A ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
@@ -467,13 +530,6 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
     rw [MatterLattice.latticeEnergy, h1, h2]
     simp only [Finset.sum_const_zero, add_zero]
     linarith
-  have hinj : Function.Injective fun f ↦ (pattern o fun v ↦ c v ^^ f : E ⊕ V → κ × Finset n) := by
-    intro f f' hff
-    obtain ⟨v⟩ : Nonempty V := inferInstance
-    have h1 := congrArg Prod.snd (congrFun hff (.inr v))
-    have h2 := (fill_inj (n := n)).1 h1
-    revert h2
-    cases c v <;> cases f <;> cases f' <;> simp
   have hphase : ∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, h b x) s ψ ∈ F := by
     refine fun s ψ hψ ↦ mul_mem_physicalSubspace (phase_apply _ s) (fun g x y hxy ↦ ?_) hψ
     rw [Finset.sum_congr rfl fun b _ ↦ hgauge g x y hxy b]
@@ -506,17 +562,29 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
       by_cases hs : idleValue o ∅ s x = 1
       · rw [show h (.inr s) x = 0 from ite_eq_left hs, zero_mul]
       · rw [hidle ψ hψ x s hs, norm_zero, zero_pow two_ne_zero, mul_zero]
-  obtain ⟨Ψ, En, E₀, hΨ, hlocal⟩ := H (ι := Bool) (p := fun f ↦ pattern o fun v ↦ c v ^^ f) (F := F)
-    (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o})
+  obtain ⟨Ψ, En, E₀, φ, hΨ, hlocal, hφ, hφs, hbasis⟩ := H (ι := Bool)
+    (p := fun f ↦ pattern o fun v ↦ c v ^^ f) (F := F) (d' := d')
+    (S := {x | ∀ v, (x (.inr v)).1 = o})
     (D := MatterLattice.energyBox E V (Finset n) ev) (s := 3) hJ Fintype.card_pos hE.eq_zero_or_le
-    patternSupport_nonempty h𝒞 hW hWs hw ha0 ha hinj
+    patternSupport_nonempty h𝒞 hW hWs hw ha0 ha
+    (pattern_xor_injective o c)
     (hE.forall_eq_zero_iff hc hconn) isClosed_physicalSubspace
     (fun f ↦ ketL2_pattern_mem_physicalSubspace hl hr hU hdet hb.vacuum _)
     (fun X A hA ψ hψ ↦ apply_mem_physicalSubspace hl hr hU (h𝒞W X A hA) hψ)
     hphase hd' hdd (fun ψ hψ x hx ↦ apply_eq_zero_of_idle _ _ hψ hx) hfin
-    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hΔ₀
-    hgap hη hηΔ hcov
-  refine ⟨Ψ, En, E₀, hΨ, hlocal, ?_⟩
+    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hbox
+    hΔ₀ hgap hη hηΔ hcov
+  refine ⟨Ψ, En, E₀, hΨ, hlocal, ⟨φ, hφ, hφs, fun v A hA i j ↦ ?_⟩, ?_⟩
+  · have h1 := hbasis {.inr v} A (fun X hX O hO ↦
+      (commute_density r hA (fun h0 ↦ hX ⟨_, Finset.mem_inter.2
+        ⟨h0, Finset.mem_singleton_self _⟩⟩) hO).symm) i j
+    have h2 : ‖A‖ ≤ 1 := norm_le_one_of_density hA
+    rw [Finset.card_singleton, Nat.cast_one, mul_one, inner_pattern_density hA] at h1
+    have h3 : 0 ≤ C * a + 8 * η / ((1 - C * a) * Δ₀) := by
+      have h4 : 0 ≤ η := by rw [hη]; positivity
+      have h5 : 0 < (1 - C * a) * Δ₀ := by linarith
+      positivity
+    exact h1.trans (mul_le_of_le_one_right h3 h2)
   intro v₀ A A' ε hA hA's hε hA'Q
   obtain ⟨e, he⟩ := exists_link_of_connected hconn v₀
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos

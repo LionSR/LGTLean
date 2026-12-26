@@ -178,7 +178,9 @@ theorem IsNearlyLocal.norm_inner_sub_le {𝔼 κ : Type*} [DecidableEq 𝔼]
 `LGT.PatternGap.exists_isGappedGroundSpaceOn`; in addition `F` is invariant under the restrictions
 to the finite sets `D_M`. Then there are orthonormal eigenvectors `Ψ_i` as there, a unitary operator
 `U`, nearly local with the size `C a` (`LGT.PatternGap.IsNearlyLocal`), and an orthonormal basis
-`φ_i` of the span of the `Ψ_i` with `‖φ_i - U* 1_{p_i}‖ ≤ 4 η / ((1 - C a) Δ₀)`. -/
+`φ_i` of the span of the `Ψ_i` with `‖φ_i - U* 1_{p_i}‖ ≤ 4 η / ((1 - C a) Δ₀)`. The energies `h_b`
+near a set `X₀` are small in all low states, as in
+`LGT.PatternGap.exists_isGappedGroundSpaceOn`. -/
 theorem exists_orthonormal_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -205,14 +207,18 @@ theorem exists_orthonormal_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
           ((1 - C * a) * Δ₀) ∧
         U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧ IsNearlyLocal 𝒞 (C * a) U ∧
         Orthonormal ℂ φ ∧ (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
-        ∀ i, ‖φ i - star U (ketL2 (p i))‖ ≤ 4 * η / ((1 - C * a) * Δ₀) := by
+        (∀ i, ‖φ i - star U (ketL2 (p i))‖ ≤ 4 * η / ((1 - C * a) * Δ₀)) ∧
+        (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
+          Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
+          ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
+            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2) := by
   classical
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_isGappedGroundSpaceOn_unitary hκ
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B ι _ _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F d' S D Δ₀ η hp hpat
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
-  obtain ⟨Ψ, E, E₀, U, hΨ, -, hU, hN, heF, hlow⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp hpat hFc
-    hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
+  obtain ⟨Ψ, E, E₀, U, hΨ, hloc, hU, hN, heF, hlow⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp hpat
+    hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
   have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2
   have he : Orthonormal ℂ fun i ↦ star U (ketL2 (p i)) := by
     rw [orthonormal_iff_ite]
@@ -223,13 +229,14 @@ theorem exists_orthonormal_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
     simp only [hp.eq_iff]
   obtain ⟨φ, h1, h2, h3⟩ := hΨ.exists_orthonormal_near hD hDmono hDex hDF
     (by rw [hη]; positivity) hηΔ he heF hlow
-  exact ⟨Ψ, E, E₀, U, φ, hΨ, hU, hN, h1, h2, h3⟩
+  exact ⟨Ψ, E, E₀, U, φ, hΨ, hU, hN, h1, h2, h3, hloc⟩
 
 /-- **Each vacuum looks like its pattern.** The setting is that of
 `LGT.PatternGap.exists_orthonormal_near_patterns`. The span of the low eigenvectors `Ψ_i` has an
 orthonormal basis `φ_i` such that for every set `X₀` and every bounded operator `A` that commutes
 with the operators in `𝒞_X`, `X ∩ X₀ = ∅`,
-`|⟨φ_i, A φ_j⟩ - ⟨1_{p_i}, A 1_{p_j}⟩| ≤ (C a |X₀| + 8 η / ((1 - C a) Δ₀)) ‖A‖`. -/
+`|⟨φ_i, A φ_j⟩ - ⟨1_{p_i}, A 1_{p_j}⟩| ≤ (C a |X₀| + 8 η / ((1 - C a) Δ₀)) ‖A‖`. The energies `h_b`
+near a set are small in all low states. -/
 theorem exists_basis_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -254,21 +261,25 @@ theorem exists_basis_near_patterns {κ₀ : ℝ} (hκ : 0 < κ₀) :
         IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η)
           ((1 - C * a) * Δ₀) ∧
         Orthonormal ℂ φ ∧ (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
-        ∀ (X₀ : Finset 𝔼) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
+        (∀ (X₀ : Finset 𝔼) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
           (∀ X, ¬(X ∩ X₀).Nonempty → ∀ T ∈ 𝒞 X, Commute T A) → ∀ i j,
             ‖⟪φ i, A (φ j)⟫_ℂ - ⟪ketL2 (p i), A (ketL2 (p j))⟫_ℂ‖ ≤
-              (C * a * X₀.card + 8 * η / ((1 - C * a) * Δ₀)) * ‖A‖ := by
+              (C * a * X₀.card + 8 * η / ((1 - C * a) * Δ₀)) * ‖A‖) ∧
+        (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
+          Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
+          ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
+            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2) := by
   classical
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_orthonormal_near_patterns hκ
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B ι _ _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F d' S D Δ₀ η hp hpat
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
-  obtain ⟨Ψ, E, E₀, U, φ, hΨ, hU, hN, h1, h2, h3⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp hpat hFc
-    hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
+  obtain ⟨Ψ, E, E₀, U, φ, hΨ, hU, hN, h1, h2, h3, hloc⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha hp
+    hpat hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
   have hk : ∀ i, ‖(ketL2 (p i) : ConfigL2 𝔼 κ)‖ = 1 := fun i ↦ by
     rw [@norm_eq_sqrt_re_inner ℂ, inner_ketL2, ketL2_apply]
     simp
-  refine ⟨Ψ, E, E₀, φ, hΨ, h1, h2, fun X₀ A hA i j ↦ ?_⟩
+  refine ⟨Ψ, E, E₀, φ, hΨ, h1, h2, fun X₀ A hA i j ↦ ?_, hloc⟩
   refine (hN.norm_inner_sub_le hU hA (hk i) (hk j) (h1.1 i) (h3 i) (h3 j)).trans (le_of_eq ?_)
   ring
 

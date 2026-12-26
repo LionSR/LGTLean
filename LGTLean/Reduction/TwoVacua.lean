@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.OrderParameterValues
-import LGTLean.Reduction.PatternVacua
+import LGTLean.Reduction.PatternBasis
 
 /-!
 # The low states above two patterns that a symmetry exchanges
@@ -15,7 +15,7 @@ exchanges them.
 
 * `LGT.PatternGap.exists_isGappedGroundSpaceOn_energy_le`: the low states with the gap, and a bound
   `ρ J` of the mean of each energy `h_b` in all of them, where `ρ` is small for small `V` and a
-  large system.
+  large system, together with the basis of the low states near the patterns.
 * `LGT.PatternGap.exists_separated_values_of_isBoundedFamily`: **a function `f` of one site that
   takes almost only the values `0` and `1` in the low states, and that `Q` reflects, tells two vacua
   apart**: there is an orthonormal basis of the low space in which `f` is diagonal with two values
@@ -140,10 +140,11 @@ end FluxTail
 namespace PatternGap
 
 /-- **The low states above several patterns and the local energies in them.** The hypotheses are
-those of `LGT.PatternGap.exists_isGappedGroundSpaceOn`. Let moreover each set `I_b` lie in a
+those of `LGT.PatternGap.exists_basis_near_patterns`. Let moreover each set `I_b` lie in a
 nonempty set `X` of at most `s` sites with `1 ∈ 𝒞_X`, unless `h_b` vanishes on the configurations
 that occur in `F`. Then in every normalized low state the mean of each `h_b` is at most `ρ J` with
-`ρ = e^{κ₀ s} (C a + 6 η / J)`. -/
+`ρ = e^{κ₀ s} (C a + 6 η / J)`; the orthonormal basis `φ_i` near the patterns is that of
+`LGT.PatternGap.exists_basis_near_patterns`. -/
 theorem exists_isGappedGroundSpaceOn_energy_le {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ}
@@ -160,24 +161,29 @@ theorem exists_isGappedGroundSpaceOn_energy_le {κ₀ : ℝ} (hκ : 0 < κ₀) :
       (∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, h b x) s ψ ∈ F) →
       Tendsto d' cofinite atTop → (∀ x ∈ S, d' x = ∑ b, h b x) → (∀ ψ ∈ F, ∀ x ∉ S, ψ x = 0) →
       (∀ M, (D M).Finite) → Monotone D → (∀ x, ∃ M, x ∈ D M) →
-      0 ≤ Δ₀ →
+      (∀ M, ∀ ψ ∈ F, cut (D M) ψ ∈ F) → 0 ≤ Δ₀ →
       (∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
         Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
       η = 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) → 2 * η < (1 - C * a) * Δ₀ →
       (∀ b, (∃ X : Finset 𝔼, X.Nonempty ∧ 1 ∈ 𝒞 X ∧ I b ⊆ X ∧ X.card ≤ s) ∨
         ∀ ψ ∈ F, ∀ x, h b x * ‖ψ x‖ ^ 2 = 0) →
-      ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ),
+      ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ) (φ : ι → ConfigL2 𝔼 κ),
         IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η)
           ((1 - C * a) * Δ₀) ∧
         (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 → ∀ b,
           Summable (fun x ↦ h b x * ‖w x‖ ^ 2) ∧
-          ∑' x, h b x * ‖w x‖ ^ 2 ≤ Real.exp (κ₀ * s) * (C * a + 6 * η / J) * J) := by
-  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_isGappedGroundSpaceOn hκ
+          ∑' x, h b x * ‖w x‖ ^ 2 ≤ Real.exp (κ₀ * s) * (C * a + 6 * η / J) * J) ∧
+        Orthonormal ℂ φ ∧ (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+        ∀ (X₀ : Finset 𝔼) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
+          (∀ X, ¬(X ∩ X₀).Nonempty → ∀ T ∈ 𝒞 X, Commute T A) → ∀ i j,
+            ‖⟪φ i, A (φ j)⟫_ℂ - ⟪ketL2 (p i), A (ketL2 (p j))⟫_ℂ‖ ≤
+              (C * a * X₀.card + 8 * η / ((1 - C * a) * Δ₀)) * ‖A‖ := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_basis_near_patterns hκ
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B ι _ _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hwt ha0 ha p F d' S D Δ₀ η s
-    hp hpat hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ hcov
-  obtain ⟨Ψ, E, E₀, hΨ, hloc⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hwt ha0 ha hp hpat hFc hpF hF𝒞 hphase hd'
-    hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
+    hp hpat hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ hcov
+  obtain ⟨Ψ, E, E₀, φ, hΨ, hφ, hφs, hbasis, hloc⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hwt ha0 ha hp
+    hpat hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
     rcases hh b x with h0 | h0
     exacts [h0.ge, hJ.le.trans h0]
@@ -211,7 +217,7 @@ theorem exists_isGappedGroundSpaceOn_energy_le {κ₀ : ℝ} (hκ : 0 < κ₀) :
       refine ⟨summable_zero, ?_⟩
       rw [show ∑' x, (0 : (𝔼 → κ) → ℝ) x = 0 from tsum_zero]
       positivity
-  exact ⟨Ψ, E, E₀, hΨ, hlocal⟩
+  exact ⟨Ψ, E, E₀, φ, hΨ, hlocal, hφ, hφs, hbasis⟩
 
 section Values
 

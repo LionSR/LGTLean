@@ -2910,7 +2910,7 @@ Stage 16, started:
 - [x] **two vacua and a gap for massless quarks at strong coupling, untruncated**: for `SU(N)`, `N ≥ 3`, on `(ℤ/L)^D`,
   `D ≥ 1`, `L` even and large, real hopping amplitudes `|t_e| = θ ≤ x₀ a`, `|β_p| ≤ K θ`: two low energies on the
   gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
-  `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
+  `j = θ²/(a C_F)`, a small electric energy of every link, and the staggered density of the two vacua
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
 - [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
   of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
@@ -2921,7 +2921,9 @@ Stage 16, started:
   **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
   vacua and all their superpositions, with a constant that does not depend on `L`
   (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
-- [ ] one basis of the low space for the densities at all vertices
+- [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
+  `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
+  `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
