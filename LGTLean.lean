@@ -186,6 +186,8 @@ import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MagneticConfinement
 import LGTLean.Examples.MagneticDeconfinement
 import LGTLean.Examples.MagneticDeconfinementTrace
+import LGTLean.Examples.MagneticKernels
+import LGTLean.Examples.MagneticStringTension
 import LGTLean.Examples.MagneticTransition
 import LGTLean.Examples.MassiveFalseVacuum
 import LGTLean.Examples.MassiveQuarkAreaLaw
@@ -1464,6 +1466,7 @@ import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
+import LGTLean.Net.KernelDomination
 import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
 import LGTLean.Net.KernelReflection
@@ -2169,6 +2172,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DirectRotationFeshbach
 import LGTLean.Reduction.DominatedSemigroup
+import LGTLean.Reduction.DominatedSlices
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EdgeDressing
 import LGTLean.Reduction.EdgeLift
@@ -2345,6 +2349,8 @@ import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PathKernels
+import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
@@ -2405,6 +2411,7 @@ import LGTLean.Reduction.ProductVacuum.ParityParts
 import LGTLean.Reduction.ProductVacuum.PerimeterLaw
 import LGTLean.Reduction.ProductVacuum.PolymerExpansion
 import LGTLean.Reduction.ProductVacuum.PolymerGas
+import LGTLean.Reduction.ProductVacuum.PolymerSources
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
 import LGTLean.Reduction.ProductVacuum.RelativeGap
 import LGTLean.Reduction.ProductVacuum.SelectionRule
@@ -2440,6 +2447,7 @@ import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
+import LGTLean.Reduction.StrongProductFormula
 import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
