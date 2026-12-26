@@ -393,6 +393,228 @@ theorem response_le [Nonempty X] (h₀ : hM.eigenvalues i₀ = Λ) (hG0 : 0 < G)
   have h9 := mul_lt_mul_of_pos_left hlt hx0
   linarith
 
+/-! ### An upper bound for the trace in a field -/
+
+include hM in
+/-- **An upper bound for the response bounds the mean square.** If the trace in the field `h S` is
+at most `1 + F T h² cosh(h T s)` times that without a field, then for the top eigenvector `v`
+`‖S v‖⁴ ≤ F D`, `D` the energy of `S v` below the top: the inequality of Cauchy and Schwarz for
+`(Λ - M)^{±1/2} S v`. -/
+theorem sq_sum_sq_le [Nonempty X] (h₀ : hM.eigenvalues i₀ = Λ) (hG0 : 0 < G)
+    (hG : ∀ i, i ≠ i₀ → hM.eigenvalues i ≤ Λ - G)
+    (hv : ∀ U, hM.eigenfunction i₀ (π U) = hM.eigenfunction i₀ U)
+    (hS : ∀ U, S (π U) = -S U) {F D : ℝ} (hD0 : 0 ≤ D)
+    (hD : Λ * ∑ U, (S U * hM.eigenfunction i₀ U) ^ 2 -
+      form M (fun U ↦ S U * hM.eigenfunction i₀ U) ≤ D)
+    (hF : ∀ T : ℕ, 0 < T → ∀ h : ℝ, 0 ≤ h →
+      (NormedSpace.exp ((T : ℝ) • addField M S h)).trace ≤
+        (1 + F * T * h ^ 2 * Real.cosh (h * T * s)) * (NormedSpace.exp ((T : ℝ) • M)).trace) :
+    (∑ U, (S U * hM.eigenfunction i₀ U) ^ 2) ^ 2 ≤ F * D := by
+  classical
+  set v := hM.eigenfunction i₀ with hvdef
+  set x := ∑ U, (S U * v U) ^ 2 with hx
+  have hx0 : 0 ≤ x := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hv1 : ∑ U, v U ^ 2 = 1 := by
+    have h1 := hM.sum_eigenfunction_mul i₀ i₀
+    rw [ite_eq_left rfl] at h1
+    rw [← h1]
+    exact sum_congr rfl fun U _ ↦ sq _
+  have hzero : ∀ g : X → ℝ, (∀ U, g (π U) = -g U) → ∑ U, g U = 0 := fun g hg ↦ by
+    have h1 := Equiv.sum_comp π g
+    simp only [hg, sum_neg_distrib] at h1
+    linarith
+  have hMv : M *ᵥ v = Λ • v := by rw [hvdef, hM.mulVec_eigenfunction, h₀]
+  -- the energy of a trial function
+  have htrial : ∀ η h : ℝ, form (addField M S h) (fun U ↦ v U + η * h * (S U * v U)) ≥
+      Λ * (1 + η ^ 2 * h ^ 2 * x) + h ^ 2 * (2 * η * x - η ^ 2 * D) := fun η h ↦ by
+    have e1 : form M (fun U ↦ v U + η * h * (S U * v U)) = Λ + η ^ 2 * h ^ 2 *
+        form M (fun U ↦ S U * v U) := by
+      have h1 : (fun U ↦ v U + η * h * (S U * v U)) = v + (η * h) • fun U ↦ S U * v U := by
+        funext U
+        simp
+      have h2 : ∑ U, (S U * v U) * (Λ * v U) = 0 := hzero _ fun U ↦ by rw [hS, hv]; ring
+      have h3 : ∑ U, v U * (M *ᵥ fun U ↦ S U * v U) U = 0 := by
+        have h4 : ∑ U, v U * (M *ᵥ fun U ↦ S U * v U) U = ∑ U, (S U * v U) * (M *ᵥ v) U := by
+          simp only [mulVec, dotProduct, mul_sum]
+          rw [sum_comm]
+          refine sum_congr rfl fun U _ ↦ sum_congr rfl fun U' _ ↦ ?_
+          have h5 : M U' U = M U U' := by
+            have := hM.apply U U'
+            rwa [star_trivial] at this
+          rw [h5]
+          ring
+        rw [h4, hMv]
+        exact h2
+      have h6 : form M v = Λ := by
+        rw [form, hMv]
+        simp only [Pi.smul_apply, smul_eq_mul]
+        have h7 : ∀ U, v U * (Λ * v U) = Λ * v U ^ 2 := fun U ↦ by ring
+        rw [sum_congr rfl fun U _ ↦ h7 U, ← mul_sum, hv1, mul_one]
+      rw [h1, form, mulVec_add, mulVec_smul]
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, mul_add, sum_add_distrib]
+      have h8 : ∑ U, v U * (η * h * (M *ᵥ fun U ↦ S U * v U) U) = 0 := by
+        have : ∀ U, v U * (η * h * (M *ᵥ fun U ↦ S U * v U) U) =
+          η * h * (v U * (M *ᵥ fun U ↦ S U * v U) U) := fun U ↦ by ring
+        rw [sum_congr rfl fun U _ ↦ this U, ← mul_sum, h3, mul_zero]
+      have h9 : ∑ U, η * h * (S U * v U) * (M *ᵥ v) U = 0 := by
+        rw [hMv]
+        have : ∀ U, η * h * (S U * v U) * (Λ • v) U = η * h * ((S U * v U) * (Λ * v U)) :=
+          fun U ↦ by rw [Pi.smul_apply, smul_eq_mul]; ring
+        rw [sum_congr rfl fun U _ ↦ this U, ← mul_sum, h2, mul_zero]
+      have h10 : ∑ U, η * h * (S U * v U) * (η * h * (M *ᵥ fun U ↦ S U * v U) U) =
+          η ^ 2 * h ^ 2 * form M (fun U ↦ S U * v U) := by
+        rw [form, mul_sum]
+        exact sum_congr rfl fun U _ ↦ by ring
+      rw [h8, h9, h10]
+      change form M v + 0 + _ = _
+      rw [h6]
+      ring
+    have e2 : ∑ U, S U * (v U + η * h * (S U * v U)) ^ 2 = 2 * η * h * x := by
+      have h1 := hzero (fun U ↦ S U * v U ^ 2 + η ^ 2 * h ^ 2 * (S U ^ 3 * v U ^ 2)) fun U ↦ by
+        rw [hS, hv]; ring
+      have h2 : ∀ U, S U * (v U + η * h * (S U * v U)) ^ 2 = 2 * η * h * (S U * v U) ^ 2 +
+          (S U * v U ^ 2 + η ^ 2 * h ^ 2 * (S U ^ 3 * v U ^ 2)) := fun U ↦ by ring
+      rw [sum_congr rfl fun U _ ↦ h2 U, sum_add_distrib, h1, ← mul_sum, add_zero]
+    rw [form_addField, e1, e2]
+    have h3 := mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ η ^ 2 * h ^ 2)
+    linarith
+  have hnorm : ∀ η h : ℝ, ∑ U, (v U + η * h * (S U * v U)) ^ 2 = 1 + η ^ 2 * h ^ 2 * x :=
+    fun η h ↦ by
+      have h1 := hzero (fun U ↦ S U * v U ^ 2) fun U ↦ by rw [hS, hv]; ring
+      have h2 : ∀ U, (v U + η * h * (S U * v U)) ^ 2 = v U ^ 2 + 2 * η * h * (S U * v U ^ 2) +
+          η ^ 2 * h ^ 2 * (S U * v U) ^ 2 := fun U ↦ by ring
+      rw [sum_congr rfl fun U _ ↦ h2 U, sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, h1,
+        hv1]
+      ring
+  -- the trace is at least the exponential of the energy of the trial function
+  have hlow : ∀ η h : ℝ, ∀ T : ℕ, Real.exp (T * (Λ + h ^ 2 * (2 * η * x - η ^ 2 * D) /
+      (1 + η ^ 2 * h ^ 2 * x))) ≤ (NormedSpace.exp ((T : ℝ) • addField M S h)).trace :=
+    fun η h T ↦ by
+      have hN := isHermitian_addField hM S h
+      obtain ⟨j, hj⟩ := Finite.exists_max hN.eigenvalues
+      have hpos : 0 < 1 + η ^ 2 * h ^ 2 * x := by positivity
+      have h1 := form_le hN (Λ := hN.eigenvalues j) (G := 0) rfl
+        (fun i _ ↦ by rw [sub_zero]; exact hj i) fun U ↦ v U + η * h * (S U * v U)
+      rw [zero_mul, sub_zero, hnorm] at h1
+      have h2 := (htrial η h).le.trans h1
+      have h3 : Λ + h ^ 2 * (2 * η * x - η ^ 2 * D) / (1 + η ^ 2 * h ^ 2 * x) ≤
+          hN.eigenvalues j := by
+        have h4 : Λ + h ^ 2 * (2 * η * x - η ^ 2 * D) / (1 + η ^ 2 * h ^ 2 * x) =
+            (Λ * (1 + η ^ 2 * h ^ 2 * x) + h ^ 2 * (2 * η * x - η ^ 2 * D)) /
+              (1 + η ^ 2 * h ^ 2 * x) := by field_simp
+        rw [h4, div_le_iff₀ hpos]
+        exact h2
+      rw [hN.trace_exp_smul]
+      exact (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg T))).trans
+        (single_le_sum (f := fun i ↦ Real.exp (T * hN.eigenvalues i))
+          (fun _ _ ↦ (Real.exp_pos _).le) (mem_univ j))
+  -- `h = θ/T`
+  have key : ∀ η : ℝ, 2 * η * x - η ^ 2 * D ≤ F := by
+    intro η
+    set c := 2 * η * x - η ^ 2 * D with hc
+    have hθ : ∀ θ : ℝ, 0 < θ → c ≤ F * Real.cosh (θ * s) := fun θ hθ ↦ by
+      set N : ℝ := (Fintype.card X : ℝ) with hN
+      have hT : Tendsto (fun T : ℕ ↦ (T : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+      have hinv : Tendsto (fun T : ℕ ↦ (θ / (T : ℝ)) ^ 2) atTop (𝓝 0) := by
+        have := (tendsto_const_nhds (x := θ)).div_atTop hT
+        simpa using this.pow 2
+      have hdec : Tendsto (fun T : ℕ ↦ (T : ℝ) * Real.exp (-(G * T))) atTop (𝓝 0) := by
+        have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+          (hT.const_mul_atTop hG0)
+        have h2 := h1.const_mul G⁻¹
+        rw [mul_zero] at h2
+        refine h2.congr fun T ↦ ?_
+        simp only [Function.comp_apply, pow_one]
+        field_simp
+      have hdec' : Tendsto (fun T : ℕ ↦ Real.exp (-(G * T))) atTop (𝓝 0) :=
+        Real.tendsto_exp_neg_atTop_nhds_zero.comp (hT.const_mul_atTop hG0)
+      have hl : Tendsto (fun T : ℕ ↦ θ ^ 2 * (c / (1 + η ^ 2 * (θ / T) ^ 2 * x))) atTop
+          (𝓝 (θ ^ 2 * (c / (1 + η ^ 2 * 0 * x)))) :=
+        (tendsto_const_nhds.div (((hinv.const_mul _).mul_const _).const_add 1)
+          (by norm_num)).const_mul _
+      have hr : Tendsto (fun T : ℕ ↦ F * θ ^ 2 * Real.cosh (θ * s) * (1 + N * Real.exp (-(G * T))) +
+          N * (T * Real.exp (-(G * T)))) atTop
+            (𝓝 (F * θ ^ 2 * Real.cosh (θ * s) * (1 + N * 0) + N * 0)) :=
+        (((hdec'.const_mul _).const_add 1).const_mul _).add (hdec.const_mul _)
+      have h1 := le_of_tendsto_of_tendsto hl hr (by
+        filter_upwards [eventually_gt_atTop 0] with T hT0
+        have hT' : (0 : ℝ) < T := Nat.cast_pos.2 hT0
+        have h1 := (hlow η (θ / T) T).trans (hF T hT0 (θ / T) (by positivity))
+        have h2 : (NormedSpace.exp ((T : ℝ) • M)).trace ≤
+            Real.exp (T * Λ) * (1 + N * Real.exp (-(G * T))) := by
+          rw [hM.trace_exp_smul, ← add_sum_erase _ _ (mem_univ i₀), h₀, mul_add, mul_one]
+          refine add_le_add le_rfl ?_
+          refine (sum_le_sum (g := fun _ ↦ Real.exp (T * (Λ - G))) fun i hi ↦
+            Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (hG i (ne_of_mem_erase hi))
+              hT'.le)).trans ?_
+          rw [sum_const, nsmul_eq_mul]
+          have h3 : Real.exp (T * Λ) * (N * Real.exp (-(G * T))) =
+              N * Real.exp (T * (Λ - G)) := by
+            rw [mul_left_comm, ← Real.exp_add]
+            congr 2
+            ring
+          rw [h3]
+          refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+          exact Nat.cast_le.2 (card_le_univ _)
+        set y := c / (1 + η ^ 2 * (θ / T) ^ 2 * x) with hy
+        have h3 : Real.exp (T * (Λ + (θ / T) ^ 2 * c / (1 + η ^ 2 * (θ / T) ^ 2 * x))) =
+            Real.exp (T * Λ) * Real.exp (θ ^ 2 * y / T) := by
+          rw [← Real.exp_add]
+          congr 1
+          rw [mul_div_assoc, ← hy]
+          field_simp
+        have h4 : θ / (T : ℝ) * T * s = θ * s := by rw [div_mul_cancel₀ _ hT'.ne']
+        have h5 : F * T * (θ / (T : ℝ)) ^ 2 = F * θ ^ 2 / T := by field_simp
+        rw [h3, h4, h5] at h1
+        have hq : 0 ≤ 1 + F * θ ^ 2 / T * Real.cosh (θ * s) := by
+          by_contra! h6
+          have h7 : 0 < (NormedSpace.exp ((T : ℝ) • M)).trace := by
+            rw [hM.trace_exp_smul]
+            exact sum_pos (fun _ _ ↦ Real.exp_pos _) univ_nonempty
+          have h8 := mul_neg_of_neg_of_pos h6 h7
+          have h9 := mul_pos (Real.exp_pos (T * Λ)) (Real.exp_pos (θ ^ 2 * y / T))
+          linarith
+        have h6 := h1.trans (mul_le_mul_of_nonneg_left h2 hq)
+        have h7 : Real.exp (θ ^ 2 * y / T) ≤ (1 + F * θ ^ 2 / T * Real.cosh (θ * s)) *
+            (1 + N * Real.exp (-(G * T))) := by
+          refine le_of_mul_le_mul_left ?_ (Real.exp_pos (T * Λ))
+          linarith
+        have h8 := (Real.add_one_le_exp (θ ^ 2 * y / T)).trans h7
+        have h9 := mul_le_mul_of_nonneg_left h8 hT'.le
+        have h10 : (T : ℝ) * (θ ^ 2 * y / T + 1) = θ ^ 2 * y + T := by field_simp
+        have h11 : (T : ℝ) * ((1 + F * θ ^ 2 / T * Real.cosh (θ * s)) *
+            (1 + N * Real.exp (-(G * T)))) = T + (F * θ ^ 2 * Real.cosh (θ * s) *
+              (1 + N * Real.exp (-(G * T))) + N * (T * Real.exp (-(G * T)))) := by
+          field_simp
+          ring
+        rw [h10, h11] at h9
+        linarith)
+      have h2 : θ ^ 2 * c ≤ θ ^ 2 * (F * Real.cosh (θ * s)) := by
+        simp only [mul_zero, zero_mul, add_zero, div_one, mul_one] at h1
+        linarith
+      exact le_of_mul_le_mul_left h2 (by positivity)
+    have h1 : Tendsto (fun θ : ℝ ↦ F * Real.cosh (θ * s)) (𝓝[>] 0) (𝓝 (F * Real.cosh (0 * s))) :=
+      ((continuous_const.mul (Real.continuous_cosh.comp
+        (continuous_id.mul continuous_const))).tendsto 0).mono_left nhdsWithin_le_nhds
+    rw [zero_mul, Real.cosh_zero, mul_one] at h1
+    exact ge_of_tendsto h1 (by filter_upwards [self_mem_nhdsWithin] with θ h using hθ θ h)
+  -- the discriminant
+  rcases hD0.eq_or_lt with h1 | h1
+  · rw [← h1] at key ⊢
+    have h2 : x = 0 := by
+      by_contra hne
+      have h3 : 0 < x := lt_of_le_of_ne hx0 (Ne.symm hne)
+      have h4 := key ((F + 1) / (2 * x))
+      have h5 : 2 * ((F + 1) / (2 * x)) * x = F + 1 := by field_simp
+      rw [h5] at h4
+      linarith
+    rw [h2]
+    norm_num
+  · have h2 := key (x / D)
+    have h3 : 2 * (x / D) * x - (x / D) ^ 2 * D = x ^ 2 / D := by field_simp; ring
+    rw [h3, div_le_iff₀ h1] at h2
+    exact h2
+
 end LGT.FieldResponse
 
 end
