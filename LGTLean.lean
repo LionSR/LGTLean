@@ -1360,6 +1360,8 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HoppingGraph
+import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
