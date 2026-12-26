@@ -349,8 +349,35 @@ In Lean only the signs near the levels vary, and the average in step 1 is the or
 **Remarks.**
 
 - It implies the theorem of section 10 for `|W| ≥ ε X`, since a set of labels is a union of fragments. It does not use the free group, and only the parities of the `Q_φ`.
-- `ε > 0` is needed for this argument. At `W = 0` the largest set of labels is not expected to be exponentially small. The labels behave like the lamps of a lamplighter walk, whose return probability is about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`
-  and leaves only about `h` labels free. This is a heuristic, not a proof. In the samples at `W = 0` the value of `-log(share)/X` for `Y = 6` is 0.0325, 0.0309 and 0.0291 for `X = 40, 60, 80`, which is too little to decide it. If it is right, the labels alone cannot show strong fragmentation without flux, and the ordered word is needed there.
+- `ε > 0` is needed for the statement, see section 12.
+- The window has to begin at an even position, where the piece has the letters `a_{φ+1} a_φ^{-1}`; at an odd one it has `a_{φ-1}^{-1} a_φ`. This is so, since `B` and `c` are even.
+
+**Independent check.** Another session examined steps 1 to 6 on paper and found no gap. Its sampled rates are 0.044–0.045 for circumference 4 and 0.109–0.113 for circumference 6.
+
+## 12. The sets with given `Q_φ` without flux: not exponentially small
+
+**Status: argument on paper, not in Lean.** It was proposed by the session that made the independent checks, and checked here step by step.
+
+**Claim.** Let `r ≥ 2`. There is `C` such that for every `X ≥ 2` some set of states with `W = 0` and given values of all `Q_φ` has at least the part `exp(-C √X log X)` of the states with `W = 0`.
+
+1. Let `L` be even. Then `N_{2L}(0) ≥ Σ_W N_L(W) N_L(-W) = Σ_W N_L(W)² ≥ N_L² / (2L + 1)`, by the exchange of the layers and Cauchy–Schwarz.
+2. Let `X = 2L n + t`, `0 ≤ t < 2L`. Take `n` closed states of length `2L` with flux 0, one after the other, and `t` columns with only dimers between the layers. This gives at least `N_{2L}(0)^n ≥ (N_L² / (2L + 1))^n` states with `W = 0`.
+3. `N_X ≤ (K N_L)^{2n} D^t` with `K` independent of `L` (`stateSum_blocks_le` with `u = 1`). So these states are at least the part `(K² (2L + 1))^{-n} D^{-2L}` of all `N_X ≥ N_X(0)` states.
+4. In a block the chirality at the height 0 begins and ends with 0 and changes by at most 1 in a column, so it is at most `L` in absolute value. At other heights it differs by at most `r`. So `Q_φ = 0` for `|φ| > L + r`, and `|Q_φ| ≤ 2r X`. These states have at most
+   `(4 r X + 1)^{2(L + r) + 1}` different sets of labels, and one of them has at least the average number of states.
+5. The logarithm of the loss is of the order `(X / L) log L + L log X`. With `L` of the order `√X` this is `O(√X log X)`. ∎
+
+**Consequences.**
+
+- The theorem of section 11 is false at `W = 0`. This is not an error of the source, which claims line 506 at finite flux only. What the source sees in the labels without flux (line 503), that they do not show an exponential suppression, is correct in the limit of large length. The conclusion on the fragments
+  is not, since the labels are too coarse.
+- **One set of labels can contain exponentially many fragments.** With `exists_card_fragment_le_flux_zero`, the set of the claim has at least `c ρ^{-X} exp(-C √X log X)` fragments. This is stronger than the families of `exists_frozen_family` and `exists_flux_free_family` as a statement on the labels, for every even circumference from 4 on.
+
+**The exponent.** The heuristic picture is a lamplighter walk, with a return probability of about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`, and leaves only about `h` labels free. This is a heuristic and not proved. In step 2 the blocks return to 0 at
+fixed places, which costs more than to stay in a strip. The samples up to `X = 80` do not decide the exponent.
+
+**For Lean** the weaker form is enough for both consequences: for every `σ < 1` there is `c > 0` such that for all `X` some set of labels has at least the part `c σ^X`. There `L` is fixed, and the number of sets of labels is a polynomial in `X`. Estimated 200 to 300 lines, with the
+corollary on the number of fragments.
 
 ## Sampling
 
