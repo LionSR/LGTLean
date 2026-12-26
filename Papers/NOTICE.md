@@ -414,6 +414,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2504.13760v1](https://arxiv.org/abs/2504.13760v1) | Realizing string breaking dynamics in a $Z_2$ lattice gauge theory on quantum hardware | Constantia Alexandrou, Andreas Athenodorou, Kostas Blekos, Georgios Polykratis, Stefan Kühn | `draft.tex` | CC BY 4.0 |
 | [arXiv:2507.01950v1](https://arxiv.org/abs/2507.01950v1) | String Breaking Dynamics and Glueball Formation in a $2+1$D Lattice Gauge Theory | Kaidi Xu, Umberto Borla, Sergej Moroz, Jad C. Halimeh | `main.tex` | CC BY 4.0 |
 | [arXiv:2509.08868v2](https://arxiv.org/abs/2509.08868v2) | Real-Time String Dynamics in a $2+1$D Non-Abelian Lattice Gauge Theory: String Breaking, Glueball Formation, Baryon Blockade, and Tension Reduction | Giovanni Cataldi, Simone Orlando, Jad C. Halimeh | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1912.06133v2](https://arxiv.org/abs/1912.06133v2) | Loop, String, and Hadron Dynamics in SU(2) Hamiltonian Lattice Gauge Theories | Indrakshi Raychowdhury, Jesse R. Stryker | `lshQuantum.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2009.11802v1](https://arxiv.org/abs/2009.11802v1) | Search for Efficient Formulations for Hamiltonian Simulation of non-Abelian Lattice Gauge Theories | Zohreh Davoudi, Indrakshi Raychowdhury, Andrew Shaw | `SU_2_-LGT-for-Hamiltonian-simulation-v.1.0.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2212.04490v2](https://arxiv.org/abs/2212.04490v2) | Loop-string-hadron formulation of an SU(3) gauge theory with dynamical quarks | Saurabh V. Kadam, Indrakshi Raychowdhury, Jesse R. Stryker | `main.tex` | CC BY-NC-ND 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

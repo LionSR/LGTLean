@@ -4405,6 +4405,12 @@ At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at 
 `LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Away from it the
 string stays for all times (`Reduction/PairChainStability.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
 
+For `SU(2)` with one flavour on an open chain the ground state is unique in every sector of the number of fermions, without a
+cutoff and for all couplings (`Reduction/{PositiveFamily,SpinHalfChain*}.lean`,
+`Models/YangMills/{InvariantTransvections,SpinHalfFermions}.lean`, `Examples/SU2ChainGroundState.lean`,
+`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. Open: `SU(N)`, the
+breaking of the string for `SU(2)`; record in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md).
+
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
