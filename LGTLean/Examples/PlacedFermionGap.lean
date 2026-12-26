@@ -3,8 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.CompactGroupSignFermionAreaLaw
 import LGTLean.Examples.PlacedFermionTerms
+import LGTLean.Reduction.GroundStateSectorOn
 
 /-!
 # The gap of a gauge theory with fermions with a field on the edges of the plane

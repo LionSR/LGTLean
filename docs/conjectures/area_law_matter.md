@@ -244,7 +244,7 @@ links around it. A gauge-invariant state can have three quarks, an odd number, a
 written with link operators, and `W` does not exist. The `ℤ₂` extension of the same source (`LGTLean/Gauge/Z2Extension.lean`,
 `Reduction/FermionElimination/Z2Equivalence.lean`) adds a qubit to every link, for every group. It does not fit the weak-coupling theorem as it stands: the
 qubits have no energy of their own, so the lowest state of a link is degenerate. For the theorem from a gap on the gauge-invariant states, at any coupling and any mass, this is no obstacle, and there the extension
-is used: `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`, `physical_gap.md`.
+is used: `LGT.YangMills.exists_lightFermions_areaLaw_openSquare`, `physical_gap.md`.
 
 **The strings need not be absorbed. The gap and the area law are proved in Lean for every compact matrix group with a gap `c` of the electric energy of a link, `SU(3)` included, on every
 finite lattice whose plaquettes have four different links** (`LGT.YangMills.IsLinkBasis.exists_groundVector_fermions`, `LGTLean/Examples/CompactGroupFermionExpansion.lean`). Let at most `d` plaquettes and

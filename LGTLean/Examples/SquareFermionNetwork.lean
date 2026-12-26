@@ -86,6 +86,33 @@ def joinConfig (o : κ) (μ₀ : m) (l : Link L → κ) (S : Vertex L → m) :
     Link L ⊕ Vertex L → κ × m :=
   Sum.elim (fun e ↦ (l e, μ₀)) fun v ↦ (o, S v)
 
+/-- **The numbers of a network with other labels of the states of the vertices.** Let the injective
+maps `x_v` label the occupied modes `S` of the vertex `v` by the modes `x_v(S)`. The tensors that
+vanish on the modes that are not labels give the same numbers. -/
+theorem mul_bondSum_extend {V E n n₁ : Type*} [Fintype V] [LinearOrder V] [Fintype E]
+    [LinearOrder E] {Λ : Lattice V E} {β : E → Type*} [∀ e, Fintype (β e)]
+    {x : V → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v))
+    (t : BondTensor Λ (fun _ ↦ n) β) {y : ℂ} {φ : (V → Finset n) → ℂ}
+    (hφ : ∀ S, y * bondSum t S = φ S) (S' : V → Finset n₁) :
+    y * bondSum (Λ := Λ) (n := fun _ ↦ n₁) (β := β) (fun v ↦ Function.extend (x v) (t v) 0) S' =
+      Function.extend (fun (S : V → Finset n) v ↦ x v (S v)) φ 0 S' := by
+  have hX : Function.Injective fun (S : V → Finset n) v ↦ x v (S v) := fun S S' h ↦
+    funext fun v ↦ hx v (congrFun h v)
+  by_cases h : ∃ S : V → Finset n, (fun v ↦ x v (S v)) = S'
+  · obtain ⟨S, rfl⟩ := h
+    rw [hX.extend_apply, ← hφ]
+    simp only [bondSum, (hx _).extend_apply]
+  · rw [Function.extend_apply' _ _ _ h, Pi.zero_apply, mul_eq_zero]
+    obtain ⟨v, hv⟩ : ∃ v, ¬∃ s, x v s = S' v := by
+      by_contra h0
+      push Not at h0
+      choose S hS using h0
+      exact h ⟨S, funext hS⟩
+    refine .inr (Finset.sum_eq_zero fun α _ ↦ Finset.prod_eq_zero (Finset.mem_univ v) ?_)
+    change Function.extend (x v) (t v) 0 (S' v) _ = 0
+    rw [Function.extend_apply' _ _ _ hv]
+    rfl
+
 section Network
 
 variable {n : Type*} (o : κ) (μ₀ : Finset n) {st : Finset (κ × Finset n)} {d : ℕ}
@@ -215,27 +242,73 @@ theorem exists_fermionicNetwork_of_bondSum [Fintype n] [LinearOrder n] {Dm : Squ
     · rw [mul_zero, eq_comm, mul_eq_zero]
       exact .inr (by_contra fun h4 ↦ h3 (hG l S h4))
 
+/-- **The fermionic network of a network on the edges of the square** with parities on the links of
+the gauge field (`LGT.YangMills.MatterSites.exists_fermionicNetwork_of_bondSum`), if the parities of
+the links are those of the labels `x_v(S)` of the states of the vertices. The labels are the
+occupied modes of the fermionic network. -/
+theorem exists_labelledNetwork_of_bondSum {n₁ : Type*} [Fintype n] [Fintype n₁] [LinearOrder n₁]
+    {x : Vertex L → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v))
+    {Dm : SquareBond L → ℕ} {N : ℕ} (hN : ∀ e, Dm e ≤ 2 ^ N) (p : κ → ZMod 2) (r : Vertex L ↪ ℕ)
+    (t : (Link L → κ) → BondTensor (squareBonds L) (fun _ ↦ n) fun e ↦ Fin (Dm e))
+    (ht : ∀ l l' v, (∀ e, (squareLinks L).src e = v → l e = l' e) → t l v = t l' v)
+    {y : ℂ} {φ : (Link L → κ) → (Vertex L → Finset n) → ℂ}
+    (hφ : letI := squareBondOrder L; ∀ l S, y * bondSum (t l) S = φ l S)
+    (hG : ∀ l S, φ l S ≠ 0 →
+      ∀ v, ((x v (S v)).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e)) :
+    letI := rankOrder r
+    letI := squareBondOrder L
+    ∃ T : (Link L → κ) → FermionicNetwork (squareBonds L) (fun _ ↦ n₁) (Fin (N + 1)),
+      (∀ l l' v, (∀ e, (squareLinks L).src e = v → l e = l' e) → (T l).A v = (T l').A v) ∧
+      (∀ l l', (T l).ω = (T l').ω) ∧
+      ∀ l, y • (T l).projectedState 1 = ∑ S : Vertex L → Finset n,
+        (pairSignValue (squareLinks L).interlacedPairs (fun e ↦ paritySign (p (l e))) * φ l S) •
+          occupiedState (SquareBond L) (Fin (N + 1)) fun v ↦ x v (S v) := by
+  classical
+  let X : (Vertex L → Finset n) → Vertex L → Finset n₁ := fun S v ↦ x v (S v)
+  have hX : Function.Injective X := fun S S' h ↦ funext fun v ↦ hx v (congrFun h v)
+  have hφ' : letI := squareBondOrder L; ∀ l S',
+      y * bondSum (n := fun _ ↦ n₁) (Λ := squareBonds L) (β := fun e ↦ Fin (Dm e))
+        (fun v ↦ Function.extend (x v) (t l v) 0) S' = Function.extend X (φ l) 0 S' :=
+    let _ := squareBondOrder L
+    fun l S' ↦ mul_bondSum_extend hx (t l) (hφ l) S'
+  have hG' : ∀ l S', Function.extend X (φ l) 0 S' ≠ 0 →
+      ∀ v, ((S' v).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e) := by
+    intro l S' h
+    by_cases h4 : ∃ S, X S = S'
+    · obtain ⟨S, rfl⟩ := h4
+      rw [hX.extend_apply] at h
+      exact hG l S h
+    · exact absurd (Function.extend_apply' _ _ _ h4) h
+  obtain ⟨T, h1, h2, h3⟩ := exists_fermionicNetwork_of_bondSum (n := n₁) hN p r
+    (fun l v ↦ Function.extend (x v) (t l v) 0) (fun l l' v h ↦ by rw [ht l l' v h]) hφ' hG'
+  refine ⟨T, h1, h2, fun l ↦ (h3 l).trans (Fintype.sum_of_injective X hX _ _ (fun S' h ↦ ?_)
+    fun S ↦ ?_).symm⟩
+  · rw [Function.extend_apply' _ _ _ h, Pi.zero_apply, mul_zero, zero_smul]
+  · rw [hX.extend_apply]
+
 /-- **The fermionic network of a projected entangled pair state with parities on the links.** The
 tensor of a vertex depends on the states of its outgoing links only, and the pairing of the
-virtual modes does not depend on the states of the links. -/
-theorem exists_fermionicNetwork [Fintype n] [LinearOrder n]
+virtual modes does not depend on the states of the links. The states of a vertex are labelled by
+the occupied modes `x_v(S)` of the network, whose number has the parity of the links at `v`. -/
+theorem exists_fermionicNetwork {n₁ : Type*} [Fintype n] [Fintype n₁] [LinearOrder n₁]
+    {x : Vertex L → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v))
     {χ : EuclideanSpace ℂ (Config fun _ : Link L ⊕ Vertex L ↦ ↥st)}
     {P : Tensor (squareLatticeGraph (L + 1) (L + 1)) d} {y : ℂ}
     (hχ : embedVector j χ = y • pepsVector P) {N : ℕ} (hN : ∀ e, P.bondDim e ≤ 2 ^ N)
     (p : κ → ZMod 2)
     (hG : ∀ l S, boxIncl (boxConfig fun _ : Link L ⊕ Vertex L ↦ st) χ (joinConfig o μ₀ l S) ≠ 0 →
-      ∀ v, ((S v).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e))
+      ∀ v, ((x v (S v)).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e))
     (r : Vertex L ↪ ℕ) :
     letI := rankOrder r
     letI := squareBondOrder L
-    ∃ T : (Link L → κ) → FermionicNetwork (squareBonds L) (fun _ ↦ n) (Fin (N + 1)),
+    ∃ T : (Link L → κ) → FermionicNetwork (squareBonds L) (fun _ ↦ n₁) (Fin (N + 1)),
       (∀ l l' v, (∀ e, (squareLinks L).src e = v → l e = l' e) → (T l).A v = (T l').A v) ∧
       (∀ l l', (T l).ω = (T l').ω) ∧
       ∀ l, y • (T l).projectedState 1 = ∑ S : Vertex L → Finset n,
         (pairSignValue (squareLinks L).interlacedPairs (fun e ↦ paritySign (p (l e))) *
           boxIncl (boxConfig fun _ : Link L ⊕ Vertex L ↦ st) χ (joinConfig o μ₀ l S)) •
-            occupiedState (SquareBond L) (Fin (N + 1)) S := by
-  refine exists_fermionicNetwork_of_bondSum hN p r
+            occupiedState (SquareBond L) (Fin (N + 1)) fun v ↦ x v (S v) := by
+  refine exists_labelledNetwork_of_bondSum hx hN p r
     (fun l ↦ graphTensor P (n := fun _ ↦ n) (vertexLabel o μ₀ j l)) (fun l l' v h ↦ ?_)
     (let _ := squareBondOrder L; fun l S ↦ smul_bondSum_vertexLabel hχ l S) hG
   funext s η

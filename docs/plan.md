@@ -3436,9 +3436,10 @@ functions and a bound of every height with probability `3/4`** (`Reduction/{Plan
 (`Examples/CompactGroupMatterPhysicalGap.lean`, `LGT.YangMills.IsLinkBasis.exists_configEntropy_le_matter_of_physical_gap`). The same two hypotheses give nearby gauge-invariant projected entangled pair states
 (`States/PEPS/SiteApproximation.lean`, `Examples/CompactGroupMatterPhysicalGapPEPS.lean`, `LGT.YangMills.IsLinkBasis.exists_hasGaussPEPS_of_physical_gap`), and the area law and fermionic projected entangled pair states with fermions of any mass at any coupling
 for a group with a parity element (`Examples/{CompactGroupFermionPhysicalGap,CompactGroupFermionPhysicalGapPEPS,SpecialUnitaryLightFermions}.lean`,
-`LGT.YangMills.exists_lightFermions_specialUnitary`; the area law also on the open square with all links between neighbours, `Examples/OpenSquare{Placed,Filled,LightFermions}.lean`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
-(`Examples/{CompactGroupSignFermions,CompactGroupSignFermionAreaLaw,SpecialUnitaryLightFermionAreaLaw}.lean`, `Models/YangMills/{SignCover,SignIsometry,SignStates,SignEntropy,FluxSymmetry}.lean`,
-`LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary`); the general parts (`Net/BranchEntropy.lean`, `Reduction/{InvolutionFamily,GroundStateIsometry,GroundStateSectorOn}.lean`, `States/PEPS/SquareClosedLinks.lean`) are to be
+`LGT.YangMills.exists_lightFermions_specialUnitary`; the area law also on the open square with all links between neighbours, for every `SU(N)`, `Examples/OpenSquare{Placed,Filled,Plane,LightFermions}.lean`). For groups without a parity element, `SU(3)` included, the same two hypotheses give the area law through an auxiliary `ℤ₂` gauge field
+(`Examples/{PlacedFermionAreaLaw,OpenSquareLightFermions}.lean`, `Models/YangMills/FermionParity.lean`,
+`LGT.YangMills.exists_lightFermions_areaLaw_openSquare`), with the field on the edges of the plane; the tensor networks use a field on the links
+(`Examples/{CompactGroupSignFermions,CompactGroupSignFermionPlanar}.lean`, `Models/YangMills/{SignCover,SignIsometry,SignStates,FluxSymmetry}.lean`); the general parts (`Net/BranchEntropy.lean`, `Reduction/{InvolutionFamily,GroundStateIsometry,GroundStateSectorOn}.lean`, `States/PEPS/SquareClosedLinks.lean`) are to be
 moved to QICLean. **On the torus the second hypothesis follows from the gap**, by the translations and the uniqueness of the
 ground state, and the area law for rectangles follows by folding the torus into the plane (`Examples/{TorusMatterAreaLaw,MatterLatticePlanar}.lean`,
 `Models/YangMills/{MatterLattice,MatterLatticeMeanEnergy}.lean`, `Gauge/Lattices/{TorusFolding,TorusFoldingPlane}.lean`,
@@ -3450,8 +3451,9 @@ With a parity element the area law for fermions on the torus follows from the ga
 **for every compact matrix group, `SU(3)` included, it follows from the gap alone as well** (`Examples/{PlaneEdgeField,PlacedFermionTerms,PlacedFermionGap,PlacedFermionAreaLaw,OpenSquarePlane,TorusEveryGroup}.lean`,
 `Reduction/{EdgeSymmetry,EdgeSymmetryFactors,EdgeSymmetryFamily,EdgeLift,EdgeDressing,PositionSign,PositionParity,PositionParityGap,PositionParityEntropy}.lean`, `Models/YangMills/PositionTerms.lean`, `Gauge/LocalHopping.lean`,
 `LGT.YangMills.exists_fermionEntropy_le_torus_specialUnitary`), by an auxiliary `ℤ₂` field on the edges of the plane; the general statement is for lattices placed in a region of the plane without holes;
-left are the corollary on the open square for odd `N`, one treatment of the auxiliary field instead of two (`SignIsometry` and `EdgeLift`), tensor networks on the torus, and tensor networks for the groups without a parity element in a sector with an odd number of fermions; in the even sector
-they are proved (`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
+the gap is needed only for one parity of the number of the fermions (`Models/YangMills/FermionParity.lean`). Left are tensor networks on the torus. The area law uses the auxiliary field on the edges of the plane
+(`EdgeLift`), the tensor networks for `SU(N)` with odd `N`, on `squareLinks L`, in every parity sector, the one on the links (`SignIsometry`), since a link is a physical index of a vertex
+(`Examples/{CompactGroupSignFermionPEPS,SpecialUnitaryLightFermionPEPS}.lean`, `Models/YangMills/SignCoisometry.lean`, `States/PEPS/Fermionic/SumNetwork.lean`).
 At a temperature above zero the mutual information obeys an area law without a gap, on all states of the links and vertices
 (`Net/{ThermalFamily,ThermalEntropy,DensityExpectation}.lean`, `Reduction/{ThermalState,ThermalAreaLaw}.lean`, `Examples/CompactGroupThermal.lean`, `LGT.YangMills.exists_thermalState_specialUnitary`);
 on the gauge-invariant states it holds for lattices with translations (`Net/{KernelOperator,SectorTrial,SymmetricThermal,SectorSeparator,SeparatorThermal,PartSymmetry}.lean`, `Reduction/{SymmetricThermalAreaLaw,SiteEnergyEntropy,ThermalMeanEnergy}.lean`,

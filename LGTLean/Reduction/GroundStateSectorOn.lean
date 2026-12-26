@@ -28,6 +28,13 @@ namespace LGT
 
 namespace FluxTail
 
+/-- A gap on a subspace is a gap on a smaller one that contains the ground state. -/
+theorem IsGappedGroundStateOn.inf_right {X : Type*} {K K' : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ}
+    {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
+    (h : IsGappedGroundStateOn K d T Ω E₀ Δ) (hΩ : Ω ∈ K') :
+    IsGappedGroundStateOn (K ⊓ K') d T Ω E₀ Δ :=
+  ⟨⟨h.mem, hΩ⟩, h.norm_eq_one, h.eigen, fun y hy ↦ h.gap y hy.1⟩
+
 variable {X : Type*} {d : X → ℝ} {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
   {K : Submodule ℂ ℓ²(X, ℂ)}
 
