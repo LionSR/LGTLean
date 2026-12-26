@@ -106,6 +106,50 @@ theorem IsEquivalent.star_apply (h : IsEquivalent d U A A') {χ ξ : ℓ²(X, �
     rw [h2, lp.coeFn_add, Pi.add_apply, hξ y])
   rw [← h1, ← map_add, hU2, lp.coeFn_add, Pi.add_apply, hφ x]
 
+/-- The transform of a self-adjoint operator is self-adjoint. -/
+theorem IsEquivalent.isSelfAdjoint {𝔼 κ : Type*} {d : (𝔼 → κ) → ℝ}
+    {U A A' : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (h : IsEquivalent d U A A')
+    (hA : IsSelfAdjoint A) : IsSelfAdjoint A' := by
+  classical
+  have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 h.mem_unitary).2
+  have hin : ∀ ψ φ, ⟪star U ψ, star U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left,
+      ← ContinuousLinearMap.star_eq_adjoint, hU1]
+  have hket : ∀ y x : 𝔼 → κ, ((d y : ℂ) • ketL2 y : ConfigL2 𝔼 κ) x = d x * ketL2 y x := by
+    intro y x
+    change (d y : ℂ) * ketL2 y x = _
+    by_cases hxy : x = y
+    · rw [hxy]
+    · rw [ketL2_apply, ite_eq_right hxy, mul_zero, mul_zero]
+  choose φ hφ using fun y ↦ h.exists_star _ _ (hket y)
+  have h1 : ∀ y, φ y + A (star U (ketL2 y)) = star U ((d y : ℂ) • ketL2 y + A' (ketL2 y)) :=
+    fun y ↦ lp.ext (funext fun x ↦ by
+      rw [← h.star_apply (hket y) x, lp.coeFn_add, Pi.add_apply, hφ])
+  have h2 : ∀ x y, ⟪star U (ketL2 x), φ y⟫_ℂ + ⟪star U (ketL2 x), A (star U (ketL2 y))⟫_ℂ =
+      (d y : ℂ) * ketL2 y x + A' (ketL2 y) x := fun x y ↦ by
+    rw [← inner_add_right, h1, hin, inner_ketL2]
+    rfl
+  have h3 : ∀ x y, ⟪star U (ketL2 x), φ y⟫_ℂ =
+      (starRingEnd ℂ) ⟪star U (ketL2 y), φ x⟫_ℂ := fun x y ↦ by
+    rw [inner_conj_symm, lp.inner_eq_tsum, lp.inner_eq_tsum]
+    refine tsum_congr fun z ↦ ?_
+    rw [RCLike.inner_apply, RCLike.inner_apply, hφ, hφ, map_mul, Complex.conj_ofReal]
+    ring
+  have h4 : ∀ x y, ⟪star U (ketL2 x), A (star U (ketL2 y))⟫_ℂ =
+      (starRingEnd ℂ) ⟪star U (ketL2 y), A (star U (ketL2 x))⟫_ℂ := fun x y ↦ by
+    rw [inner_conj_symm, ← ContinuousLinearMap.adjoint_inner_left,
+      ← ContinuousLinearMap.star_eq_adjoint, hA.star_eq]
+  have h5 : ∀ x y, (d y : ℂ) * ketL2 y x = (starRingEnd ℂ) ((d x : ℂ) * ketL2 x y) := fun x y ↦ by
+    rw [map_mul, Complex.conj_ofReal, ketL2_apply, ketL2_apply]
+    by_cases hxy : x = y
+    · subst hxy; simp
+    · rw [ite_eq_right hxy, ite_eq_right (Ne.symm hxy)]; simp
+  refine ext_ketL2_apply fun x y ↦ ?_
+  rw [star_ketL2_apply]
+  have h6 := congrArg (starRingEnd ℂ) (h2 y x)
+  rw [map_add, map_add, ← h3, ← h4, ← h5, h2 x y] at h6
+  exact (add_left_cancel h6).symm
+
 end Composition
 
 namespace PatternGap
@@ -558,12 +602,13 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg h2 h1]
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
-/-- **The transformation, with bounds on both sides.** The setting is that of
-`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` such that `U`
-preserves the closed spaces that all `𝒞_X` preserve and the domain of `H₀`, `H` is `E` up to `η` on
-the functions that `U` maps to the functions on the patterns, `U` is quasi-local and nearly local,
-and `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ C a ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain of `H`. -/
-theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
+/-- **The transformation, with the transformed interaction.** The setting is that of
+`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` with the properties
+in `LGT.PatternGap.exists_transform_two_sided`, and `U H U* = E + ∑_b h_b + ∑_X V'_X + W`, where `W` is
+self-adjoint with `‖W‖ ≤ η`, and the `V'_X ∈ 𝒞_X` are self-adjoint, vanish on the patterns of `X`,
+and have bounds `v'_X` relative to the energy with `∑_{X ∋ e} e^{κ₀ |X| / 2} v'_X ≤ C a`. If the
+spaces `𝒞_X` are zero for the sets `X` outside a class, the sums are over the sets in the class. -/
+theorem exists_transform_family {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
@@ -584,7 +629,12 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
             C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
               3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
         IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U ∧
-        ∃ A', IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) A' := by
+        ∃ (W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+          (V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' : Finset 𝔼 → ℝ),
+          IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E : ℂ) • 1 + W + ∑ X, V' X) ∧
+          ‖W‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) ∧ IsSelfAdjoint W ∧
+          IsBoundedFamily h I J 𝒞 V' v' ∧ (∀ X, IsSelfAdjoint (V' X)) ∧
+          (∀ X, V' X * patternCut h I X = 0) ∧ HasWeight (κ₀ / 2) v' (C * a) := by
   -- the constants
   set m : ℝ := min κ₀ 1 with hm
   have hm0 : 0 < m := lt_min hκ one_pos
@@ -703,6 +753,18 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
     rw [add_smul]
     abel
   rw [hAA] at hU₁
+  have hWs : IsSelfAdjoint W := by
+    have h1 := hU₁.isSelfAdjoint (isSelfAdjoint_sum _ fun X _ ↦ hVs X)
+    have h2 : W = (E₀ : ℂ) • 1 + W + ∑ X, V' X - (E₀ : ℂ) • 1 - ∑ X, V' X := by abel
+    rw [h2]
+    exact (h1.sub ((show IsSelfAdjoint (E₀ : ℂ) from Complex.conj_ofReal E₀).smul (.one _))).sub
+      (isSelfAdjoint_sum _ fun X _ ↦ hs'.isSelfAdjoint X)
+  have hvw : HasWeight (κ₀ / 2) v' (C * a) := by
+    have h1 : HasWeight (κ₀ / 2 + 6 * δ * (1 / 2) ^ n) v' (C * a) := fun e' ↦
+      (hs'.weight.of_le (fun X ↦ by
+        nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card)
+          (hs'.bounded.nonneg X)]) e').trans hA'
+    exact h1.mono hs'.bounded.nonneg (le_add_of_nonneg_right (by positivity)) le_rfl
   have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).1
   have hUin : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
     rw [← ContinuousLinearMap.adjoint_inner_right]
@@ -763,7 +825,8 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
   refine ⟨U, E₀, hU.mem_unitary, hF, fun ψ hψ ↦ ?_, fun ψ φ hφ ↦ by rw [hη]; exact hform ψ φ hφ,
     (hQ.mono_left (by linarith [hc34, hm0])).mono (by
       have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
-      nlinarith) ?_, hN.mono ?_, _, hU₁⟩
+      nlinarith) ?_, hN.mono ?_, W, V', v', hU₁, by rw [hη]; exact hWn, hWs,
+      hs'.bounded, hs'.isSelfAdjoint, hs'.mul_pattern, hvw⟩
   · -- the low space
     have hV0 : (∑ X, V' X) (U ψ) = 0 := by
       rw [_root_.sum_apply]
@@ -803,6 +866,40 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
     exact (transform_size hm0 hm1 ha0 (n := n)).1
   · rw [hC]
     exact (transform_size hm0 hm1 ha0 (n := n)).2
+
+/-- **The transformation, with bounds on both sides.** The setting is that of
+`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` such that `U`
+preserves the closed spaces that all `𝒞_X` preserve and the domain of `H₀`, `H` is `E` up to `η` on
+the functions that `U` maps to the functions on the patterns, `U` is quasi-local and nearly local,
+and `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ C a ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain of `H`. -/
+theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
+      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+        (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+        (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+          Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+            C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
+              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U ∧
+        ∃ A', IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) A' := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_family hκ
+  refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
+  intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN, _, _, _, hUeq, -⟩ :=
+    H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  exact ⟨U, E, hU, hF, hlow, hform, hQ, hN, _, hUeq⟩
 
 /-- **The transformation.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
 operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
