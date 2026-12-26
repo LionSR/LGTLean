@@ -464,11 +464,12 @@ theorem exists_torus_order {a β ρ : ℝ} (ha : 0 < a) (hβ : β < 0) (hno : ¬
     have h6 := hm2 _ (hNe T m hT0) 0 p i k hi.le hk.le
     have h7 := hm2 _ (hNe T m hT0) 0 q i' k' hi'.le hk'.le
     rw [hsymm] at h7
-    have h8 := timePair_mul_le h1 h2 h3 (columnEquiv (M + 1) _ (p, 0))
-      (columnEquiv (M + 1) _ (Block.shift p i k, 0))
-        (columnEquiv (M + 1) _ (Block.shift q i' k', 0))
-    have h9 := timePair_mul_le h1 h2 h3 (columnEquiv (M + 1) _ (p, 0))
-      (columnEquiv (M + 1) _ (Block.shift q i' k', 0)) (columnEquiv (M + 1) _ (q, 0))
+    have h8 := timePair_mul_le h1 h2 h3 (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (p, 0))
+      (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (Block.shift p i k, 0))
+        (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (Block.shift q i' k', 0))
+    have h9 := timePair_mul_le h1 h2 h3 (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (p, 0))
+      (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (Block.shift q i' k', 0))
+        (columnEquiv (M + 1) (T * (m + 1) - 1 + 1) (q, 0))
     have h10 := (mul_le_mul h6 h5 (by positivity) (hc₀.le.trans h6)).trans h8
     exact (mul_le_mul h10 h7 hc₀.le ((by positivity : 0 ≤ c₀ * (c₁ / 4)).trans h10)).trans h9
   intro N _ hN u v huv
@@ -476,10 +477,12 @@ theorem exists_torus_order {a β ρ : ℝ} (ha : 0 < a) (hβ : β < 0) (hno : ¬
   have h1 := key N (hN.trans (hNe T m hT0).symm) (fun μ ↦ u (some μ)) fun μ ↦ v (some μ)
   refine h1.trans (le_of_eq ?_)
   have h2 := mean_box_add (M := sides (M + 1) N) (spaceTime (Real.tanh (a' / (m + 1)))
-    (stepTime b m)) (columnEquiv (M + 1) N (fun μ ↦ u (some μ), 0))
-      (columnEquiv (M + 1) N (fun μ ↦ v (some μ), 0)) (Pi.single none (u none))
+    (stepTime b m)) (columnEquiv (M + 1) N (fun μ ↦ u (some μ), (0 : ZMod N)))
+      (columnEquiv (M + 1) N (fun μ ↦ v (some μ), (0 : ZMod N))) 
+      (Pi.single none (u none))
   have h3 : ∀ w : Box (sides (M + 1) N), w none = u none →
-      columnEquiv (M + 1) N (fun μ ↦ w (some μ), 0) + Pi.single none (u none) = w := fun w hw ↦ by
+      columnEquiv (M + 1) N (fun μ ↦ w (some μ), (0 : ZMod N)) + Pi.single none (u none) = w :=
+    fun w hw ↦ by
     funext μ
     rcases μ with - | μ
     · rw [Pi.add_apply, Pi.single_eq_same, hw]

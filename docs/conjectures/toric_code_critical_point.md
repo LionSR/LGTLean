@@ -13,7 +13,7 @@ Status: **proved in Lean**, for the gauge theory (`LGT.Z2.exists_sharp_topologic
 
 **Corollary (toric code in a field along one axis).** `H' = H - J Σ_v A_v`, `J > 0`, `A_v` the product of the `X_e` at `v`, on the full space of the links. The `A_v` commute with `H`. For every set of charges `α` the lowest energy of `H` is at least `E_0`, and `H' - H` is at least `4J` higher than without charges. So `H'` has exactly four energies below `E_0 - J L² + min(g, 4J)`, and these are exponentially close. (Lean uses the cruder `2J`; the gap is an unspecified constant there.)
 
-**What is not claimed.** That the four levels split for `a > l |β|`. Above `l` only linear confinement on large tori is proved. The circuit argument for the splitting would need the order of the dual spins at distances of the order of `L`.
+**What is not claimed.** That the four levels split for `a > l |β|`. This was open when the note was written. It is now proved for even `L`: the sectors with a flux have an energy of at least `E_0 + σL`, see `z2_phase_diagram.md`.
 
 ## 2. Notation
 
@@ -83,4 +83,4 @@ Only partition functions are used, no correlations in the twisted sectors. The c
 
 Two remarks on the form. The spectrum is described by four linearly independent eigenvectors and the statement that every eigenvector with an energy below `E_0 + g` is a combination of them. The static charges are those of the theory with the group written as `Multiplicative (ZMod 2)`, the four levels those of the theory with the group `{±1}`; both are tied to the same Ising model, but there is no Lean theorem that identifies the two Hamiltonians.
 
-Open: `D ≥ 3`; a field along a second axis, where the charges move; the splitting of the levels above `l`; any rate for `g` as `a → l |β|`.
+Open: `D ≥ 3`; a field along a second axis, where the charges move; any rate for `g` as `a → l |β|`.

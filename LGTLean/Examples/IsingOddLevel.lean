@@ -189,8 +189,8 @@ theorem twistedMatrix_top (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ)
 
 /-! ### The sum rule -/
 
-/-- **The energy of `S ψ`** above that of the ground state `ψ`, for a function `S` that changes by at
-most `c_p` if the spin at `p` is flipped. -/
+/-- **The energy of `S ψ`** above that of the ground state `ψ`, for a function `S` that changes by
+at most `c_p` if the spin at `p` is flipped. -/
 theorem sum_rule_of_le (a : ℝ) {b : ℝ} (hb : 0 ≤ b) {Λ : ℝ}
     {v : ((Fin 2 → ZMod l) → ℤ₂) → ℝ} (hv : periodicMatrix l a b *ᵥ v = Λ • v)
     (hv1 : ∑ U, v U ^ 2 = 1) (S : ((Fin 2 → ZMod l) → ℤ₂) → ℝ) (c : (Fin 2 → ZMod l) → ℝ)
