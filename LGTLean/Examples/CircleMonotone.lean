@@ -8,7 +8,29 @@ import LGTLean.Examples.SpatialAreaLaw
 import LGTLean.Net.GinibreOrder
 
 /-!
-# Draft
+# Compact QED at positive temperature: the free energy of static charges is monotone
+
+The gauge group `U(1)` on a finite lattice without a cutoff of the links, with any set of plaquettes
+and
+
+`H = Σ_e a_e E_e² + Σ_p β_p (U_p + h.c.)`, `a_e > 0`, `β_p ≤ 0`.
+
+**Main result** (`LGT.YangMills.IsPureThermal.circle_static_mul_le`). The ratio `Z_{xy}/Z` of the
+partition functions with and without two static charges decreases with every `a_e/T` and increases
+with every `|β_p|/T`.
+
+*Proof.* `Z_{xy}` and `Z` are the integrals of `Tr (e^{-H/T} Γ(g))` over the gauge transformations
+`g`, with and without the factor `g_x ḡ_y`. A factor `e^{-ε H_E}` is inserted into the trace, and
+`e^{-H/T}` is replaced by the products of the product formula
+(`LGT.YangMills.IsPureThermal.exists_regularized`). The trace is then an integral over closed paths
+(`LGT.YangMills.IsLinkBasis.tsum_regularized_eq`), and for `U(1)` a model of angles: `g` and the
+configurations of the links at every step (`LGT.YangMills.re_integral_regTrace`). Its weights are
+heat kernels with the times `h a_e/2` and factors `e^{2 h |β_p| cos}`, and Ginibre's inequality
+applies in the form of `LGTLean/Net/GinibreOrder.lean`.
+
+The first part of the file, up to the limits, is for every compact group.
+
+For the gauge group `ℤ₂` see `LGT.GroupElement.sum_exp_pair_mul_le`.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions Filter Topology LGT.FluxTail

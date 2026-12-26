@@ -7,7 +7,23 @@ import LGTLean.Net.CircleHeatKernel
 import LGTLean.Net.Ginibre
 
 /-!
-# Draft
+# The cosine and the heat kernel of the circle in Ginibre's inequality
+
+* `cos θ`, `e^{J cos θ}`, `J ≥ 0`, and the heat kernel `p_s(θ) = Σ_n e^{-s n²} e^{i n θ}` are
+  admissible functions (`LGT.isGinibreFun_re`, `LGT.isGinibreFun_exp_re`,
+  `LGT.isGinibreFun_circleHeat`).
+* `e^{J cos θ}`, `J ≥ 0`, and `p_s` are admissible weights (`LGT.isGinibreWeight_exp_re`,
+  `LGT.isGinibreWeight_circleHeat`).
+
+The logarithm of `p_s` is not a combination of cosines with nonnegative coefficients. That `p_s` is
+admissible follows from the identity (`LGT.circleHeat_mul_circleHeat`)
+
+`p_s(x y) p_s(x y⁻¹) = p_{2s}(x²) p_{2s}(y²) + q_s(x) q_s(y)`,
+`q_s(z) = Σ_a e^{-s (2a + 1)²/2} z^{2a + 1}`,
+
+which is the sum over `n`, `m` in the order of `n + m` and `n - m`, two integers of the same parity.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter

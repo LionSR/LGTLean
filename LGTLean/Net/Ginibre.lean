@@ -11,7 +11,29 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Probability.Independence.Basic
 
 /-!
-# Draft
+# Ginibre's inequality on a compact commutative group, by kernels of positive type
+
+Let `Γ` be a compact commutative group in which every element is a square, for example a product of
+circles, with the normalized invariant measure.
+
+* A real symmetric kernel is of positive type (`LGT.IsPosKernel`) if its finite matrices are
+  positive semidefinite. Sums, products, limits and exponentials of such kernels are of positive
+  type, and so is every `f(x) f(y)`. The integral of the kernel is nonnegative
+  (`LGT.IsPosKernel.integral_nonneg`).
+* A weight `w` is admissible if `w(x y) w(x y⁻¹)` is of positive type (`LGT.IsGinibreWeight`), and
+  a function `f` if `f(x y⁻¹) - f(x y)` and `f(x y⁻¹) + f(x y)` are (`LGT.IsGinibreFun`). Both
+  classes are closed under products and under homomorphisms.
+* **Ginibre's inequality** (`LGT.ginibre_inequality`): `∫ f w ∫ g w ≤ ∫ f g w ∫ w` for an admissible
+  weight `w` and admissible functions `f`, `g`.
+
+*Proof.* `2 (∫ f g w ∫ w - ∫ f w ∫ g w) = ∫∫ (f(a) - f(b)) (g(a) - g(b)) w(a) w(b)`, and the
+substitution `a = x y`, `b = x y⁻¹`, which preserves the measure, gives the integral of a product of
+three kernels of positive type.
+
+The method of duplicate variables is that of J. Ginibre, *General formulation of Griffiths'
+inequalities*, Commun. Math. Phys. 16, 310 (1970), which was not read.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Matrix MeasureTheory Finset Filter

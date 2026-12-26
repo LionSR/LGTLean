@@ -7,7 +7,22 @@ import LGTLean.Net.CircleGinibre
 import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
-# Draft
+# Models of angles: the means are monotone in the couplings and in the times of heat kernels
+
+Let `Γ` be a compact commutative group in which every element is a square, `w` an admissible weight
+and `f` an admissible function of Ginibre's inequality (`LGTLean/Net/Ginibre.lean`).
+
+* The mean of `f` increases if `w` is multiplied by `e^{δ cos χ(x)}`, `δ ≥ 0`, with a character `χ`
+  (`LGT.integral_mul_le_of_cos`).
+* The mean of `f` with a weight `w Π_i p_{s_i}(χ_i(x))` increases if the times `s_i > 0` of the heat
+  kernels of the circle decrease (`LGT.integral_mul_le_of_heat`).
+
+*Proof of the second item.* `p_{s+δ}(z) = ∫ p_s(z ū) p_δ(u) du`, so the weight with the time `s + δ`
+is a mean over a new angle `u`. The factor `p_ε(u)` is admissible, so it increases the mean of `f`,
+and for `ε → 0` it concentrates `u` at one, where the time is `s`
+(`LGT.tendsto_integral_circleHeat`).
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter

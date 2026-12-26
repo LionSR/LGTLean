@@ -6,7 +6,22 @@ Authors: LGTLean contributors
 import LGTLean.Net.AngleMonotone
 
 /-!
-# Draft
+# An order of the weights of models of angles
+
+* `LGT.IsAngleWeight` — a continuous nonnegative weight on a commutative group, positive at one, and
+  admissible for Ginibre's inequality. Products, pull-backs under homomorphisms and integrals over
+  some of the angles (`LGT.IsAngleWeight.marginal`) are such weights.
+* `LGT.IsLessOrdered w w'` — in every model of angles with a factor `w` the means of the admissible
+  functions do not decrease when `w` is replaced by `w'`. The relation is transitive, and is
+  preserved by products, pull-backs and **integrals over some of the angles**
+  (`LGT.IsLessOrdered.marginal`).
+* The heat kernel of the circle with the larger time, and `e^{J cos θ}` with the smaller `J ≥ 0`,
+  are less ordered (`LGT.IsLessOrdered.circleHeat`, `LGT.IsLessOrdered.exp_re`).
+
+So the kernels of the products `(A B)^n A` of a product formula can be compared by induction over
+the number of steps, without a formula for the integrals over the paths.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open MeasureTheory Finset Filter Matrix
