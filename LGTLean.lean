@@ -1816,6 +1816,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PathBound
 import LGTLean.Net.PathTrace
 import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
