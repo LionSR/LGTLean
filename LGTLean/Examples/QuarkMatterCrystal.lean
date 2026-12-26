@@ -54,10 +54,11 @@ span the product of the deviations of `n_v` and `n_{v'}` from `N / 2`, in units 
 mean `± 1` of the crystals up to `8 ε` and a term that vanishes for `L → ∞`, at all distances
 (`LGT.YangMills.IsCrystalBasis.norm_inner_product_sub_le`). The `φ_i` need not be eigenvectors.
 
-**What is not shown.** The theorem is on the site picture of the states
-(`LGT.YangMills.MatterSites.physicalSubspace`), at strong coupling and a fixed lattice spacing;
-nothing is claimed on the continuum limit. In dimension one there is no magnetic energy, and nothing
-is claimed for `d ≥ 2`.
+The theorem is on the site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`). The
+spectrum of the closed Hamiltonian on the Hilbert space is in
+`LGTLean/Examples/QuarkMatterCrystalSpectrum.lean`. All is at strong coupling and a fixed lattice
+spacing; nothing is claimed on the continuum limit. In dimension one there is no magnetic energy,
+and nothing is claimed for `d ≥ 2`.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap

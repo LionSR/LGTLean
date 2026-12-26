@@ -155,7 +155,7 @@ The steps of the proof of the densities:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: the crystal at `k = 1` for the closed operator on the Hilbert space (section 6 has it on the site picture); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
 
 ## 6. The crystal for `d = 1`, `k = 1`
 
@@ -170,7 +170,10 @@ which depend on `N` and `ε` only, such that for `θ ≤ x₀ Δ`, `Δ = min(σ,
 
 The bound on the couplings depends on the position in the window: with `τ = ρθ`, `W = Rτ⁴`, it is `θ ≤ x₀ ε' ρ⁴ R Δ⁴`, linear in the distance `ε'` from the ends.
 
-*Not in Lean:* the corresponding statement for the closed operator on the Hilbert space.
+**On the Hilbert space** (`LGT.YangMills.exists_crystal_spectrum`, `LGTLean/Examples/QuarkMatterCrystalSpectrum.lean`): under the same conditions the closed Hamiltonian `H - μ𝒩` on the gauge-invariant states has exactly two eigenvalues, counted with multiplicity, below `E₀ + (1 - ε) D`; they lie in
+`[E₀, E₀ + 6 L e^{-L/4} D]`, and the rest of the spectrum is in `[E₀ + (1 - ε) D, ∞)`. The lowest energies satisfy `E₀ ≤ E(Q) - μQ ≤ E₀ + 6 L e^{-L/4} D` for `Q = 3NL/4` and `E(N₁) - μN₁ ≥ E₀ + (1 - ε) D` for every other `N₁`.
+
+*Not in Lean:* the order of the two states is stated in the site picture only; limit states for `L → ∞` are not formulated.
 The rest of this section is the argument as it was written on paper, with notes on what is in Lean.
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
