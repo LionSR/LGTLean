@@ -299,6 +299,7 @@ import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternSymmetry
+import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
@@ -2148,6 +2149,7 @@ import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
+import LGTLean.Reduction.TwoVacua
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation

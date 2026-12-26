@@ -1,0 +1,455 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.MatterClustering
+import LGTLean.Examples.PatternSymmetry
+import LGTLean.Examples.SelectedVacuum
+import LGTLean.Models.YangMills.MatterLatticeMeanEnergy
+import LGTLean.Reduction.TwoVacua
+
+/-!
+# Two vacua of massless staggered quarks, in the transformed frame
+
+Let `H₀` be the energy of the two patterns of massless staggered quarks at strong coupling
+(`LGT.YangMills.MatterSites.patternEnergy`): the electric energy, split in two parts, and the
+energies `J w_e` of the walls between vertices with equal occupation. On a connected lattice with
+two colours it vanishes on exactly two configurations without flux, the vertices of one colour full
+and those of the other empty (`LGT.YangMills.MatterSites.IsPatternEnergy.forall_eq_zero_iff`).
+
+`LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`: **`H₀ + ∑_X W_X` with small local
+gauge-invariant even operators `W_X` that commute with a charge conjugation has two low
+gauge-invariant states with a gap above them; the energy of every link is small in both, and the
+density of fermions at one vertex tells two orthonormal combinations of them apart.** All bounds are
+uniform in the lattice, except for the splitting, which decays exponentially with the number of the
+vertices.
+
+**This is not yet a theorem on the Hamiltonian of the gauge theory.** That the Kogut–Susskind
+Hamiltonian with massless quarks is unitarily equivalent to such an `H₀ + ∑_X W_X` is a hypothesis
+here; see `docs/conjectures/massless_quarks_gap.md`.
+-/
+
+open Filter ManyBody MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
+  LGT.ProductVacuum LGT.UniformTrotter
+open scoped lp InnerProductSpace TensorProduct
+
+noncomputable section
+
+namespace LGT
+
+namespace YangMills
+
+namespace MatterSites
+
+open RepFunctions
+
+/-! ### The physical states -/
+
+section Physical
+
+variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G →* Matrix n n ℂ}
+  {κ V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+  {b : Module.Basis κ ℂ (Space D)} {Λ : Lattice V E} {o : κ}
+
+local notation "𝐅" =>
+  physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅
+
+/-- **A function of the configuration that the gauge transformations preserve** maps the physical
+states to physical states. -/
+theorem mul_mem_physicalSubspace {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ]
+      ConfigL2 (E ⊕ V) (κ × Finset n)} {f : (E ⊕ V → κ × Finset n) → ℂ}
+    (hA : ∀ ψ x, A ψ x = f x * ψ x)
+    (hf : ∀ g x y, gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g
+      (ketL2 y) x ≠ 0 → f x = f y) {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hψ : ψ ∈ 𝐅) :
+    A ψ ∈ 𝐅 := by
+  refine ⟨fun g ↦ lp.ext (funext fun x ↦ ?_), fun x s hx ↦ by rw [hA, hψ.2 x s hx, mul_zero]⟩
+  rw [apply_eq_mul_of_forall_ne_zero (hf g) (hA ψ), hψ.1 g, hA]
+
+/-- **The patterns are gauge invariant** for matrices of determinant one: a full vertex has no
+charge. -/
+theorem ketL2_pattern_mem_physicalSubspace
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hdet : ∀ g, (D g).det = 1)
+    (ho : ∃ r, b o = algebraMap ℂ (Space D) r) (c : V → Bool) :
+    (ketL2 (pattern o c) : ConfigL2 (E ⊕ V) (κ × Finset n)) ∈ 𝐅 := by
+  have h1 : (MatterLattice.trialState b (FermionFock.basis n) o ∅
+      (fun v ↦ FermionFock.basis n (fill n (c v))) :
+      ConfigL2 (E ⊕ V) (κ × Finset n)) = ketL2 (pattern o c) := by
+    refine lp.ext (funext fun x ↦ ?_)
+    classical
+    rw [MatterLattice.trialState, productState_apply, ketL2_apply]
+    have h2 : ∀ s, (b.tensorProduct (FermionFock.basis n)).repr
+        (MatterLattice.trialFactor b (FermionFock.basis n) o ∅
+          (fun v ↦ FermionFock.basis n (fill n (c v))) s) (x s) =
+        if x s = pattern o c s then 1 else 0 := fun s ↦ by
+      have h3 : MatterLattice.trialFactor b (FermionFock.basis n) o ∅
+          (fun v ↦ FermionFock.basis n (fill n (c v))) s =
+          b.tensorProduct (FermionFock.basis n) (pattern o c s) := by
+        rcases s with e | v <;> rw [Module.Basis.tensorProduct_apply] <;> rfl
+      rw [h3, Module.Basis.repr_self, Finsupp.single_apply]
+      exact if_congr eq_comm rfl rfl
+    simp only [h2]
+    split_ifs with hx
+    · exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (congrFun hx s)
+    · obtain ⟨s, hs⟩ := Function.ne_iff.1 hx
+      exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
+  rw [← h1]
+  refine MatterLattice.trialState_mem_physicalSubspace hl hr
+    (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary ho fun v g ↦ ?_
+  change FermionFock.secondQ (D g) _ = _
+  rw [fill]
+  split_ifs
+  · rw [FermionFock.secondQ_basis_univ, hdet, one_smul]
+  · have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
+    rw [h2, FermionFock.secondQ_apply_one]
+
+end Physical
+
+/-! ### The patterns are the configurations without energy -/
+
+section Patterns
+
+variable {n : Type*} [Fintype n] [Nonempty n] {κ V E : Type*} {Λ : Lattice V E} {o : κ}
+  {u : Bool → E → κ → ℝ} {J Ji Je : ℝ} {c : V → Bool}
+
+/-- Every vertex of a connected lattice with at least two vertices is the end of a link. -/
+theorem exists_link_of_connected [Nontrivial V]
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A) (v : V) :
+    ∃ e, v = Λ.src e ∨ v = Λ.dst e := by
+  by_contra! h
+  obtain ⟨w, hw⟩ := exists_ne v
+  rcases hconn {v} fun e ↦ by simp [Ne.symm (h e).1, Ne.symm (h e).2] with h1 | h1
+  · exact hw (h1 w)
+  · exact h1 v rfl
+
+/-- **The configurations without energy are the two patterns.** -/
+theorem IsPatternEnergy.forall_eq_zero_iff [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
+    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    (x : E ⊕ V → κ × Finset n) : (∀ b, patternEnergy Λ o u J Ji b x = 0) ↔
+      ∃ f : Bool, pattern o (fun v ↦ c v ^^ f) = x := by
+  classical
+  constructor
+  · intro h
+    have hidle : ∀ s, idleValue o ∅ s x = 1 := fun s ↦ by
+      by_contra h0
+      have h1 : (if idleValue o ∅ s x = 1 then 0 else Ji) = 0 := h (.inr s)
+      rw [ite_eq_right h0] at h1
+      linarith [hE.div_pos, hE.div_le_idle]
+    have hlink := fun e ↦ hE.of_eq_zero (h (.inl (e, false)))
+    let g : V → Bool := fun v ↦ decide ((x (.inr v)).2 = Finset.univ)
+    have hfill : ∀ (v : V) (f : Bool), (x (.inr v)).2 = fill n f → g v = f := fun v f hf ↦ by
+      have h1 : (x (.inr v)).2 = Finset.univ ↔ f = true := by
+        rw [hf, ← fill_inj (n := n) (f := f) (f' := true)]
+        rfl
+      simp only [g, h1]
+      cases f <;> rfl
+    have hg : ∀ v, (x (.inr v)).2 = fill n (g v) := fun v ↦ by
+      obtain ⟨e, he⟩ := exists_link_of_connected hconn v
+      obtain ⟨-, f, h1, h2⟩ := hlink e
+      rcases he with rfl | rfl
+      · rw [hfill _ _ h1, h1]
+      · rw [hfill _ _ h2, h2]
+    have hg' : ∀ e, g (Λ.dst e) = !g (Λ.src e) := fun e ↦ by
+      obtain ⟨-, f, h1, h2⟩ := hlink e
+      rw [hfill _ _ h1, hfill _ _ h2]
+    have hx : ∀ f : Bool, (∀ v, g v = (c v ^^ f)) → pattern o (fun v ↦ c v ^^ f) = x := by
+      refine fun f hf ↦ funext fun s ↦ ?_
+      rcases s with e | v
+      · exact (Prod.ext (hlink e).1 (idleValue_inl_eq_one.1 (hidle (.inl e)))).symm
+      · refine (Prod.ext (idleValue_inr_eq_one.1 (hidle (.inr v))) ?_).symm
+        rw [hg, hf]
+        rfl
+    rcases hconn {v | g v = c v} (fun e ↦ by
+      simp only [Set.mem_ofPred_eq, hg', hc]
+      cases g (Λ.src e) <;> cases c (Λ.src e) <;> simp) with h1 | h1
+    · exact ⟨false, hx false fun v ↦ by rw [Bool.xor_false]; exact h1 v⟩
+    · refine ⟨true, hx true fun v ↦ ?_⟩
+      have h2 : g v ≠ c v := h1 v
+      revert h2
+      cases g v <;> cases c v <;> simp
+  · rintro ⟨f, rfl⟩ b
+    exact hE.pattern_eq_zero (fun e ↦ by
+      rw [hc, Bool.not_xor]) b
+
+/-- `f - f²` for the density `f = k/N` at one end of a link is at most the energy of the wall. -/
+theorem div_sub_sq_le_wallEnergy {N k l : ℕ} (hN : 0 < N) (hk : k ≤ N) (hl : l ≤ N) :
+    (k / N : ℝ) - (k / N : ℝ) ^ 2 ≤ wallEnergy N k l := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  have h1 : (k / N : ℝ) ≤ 1 := (div_le_one hN').2 (by exact_mod_cast hk)
+  have h2 : (l / N : ℝ) ≤ 1 := (div_le_one hN').2 (by exact_mod_cast hl)
+  have h3 : (0 : ℝ) ≤ k / N := by positivity
+  have h4 : (0 : ℝ) ≤ l / N := by positivity
+  have h5 : wallEnergy N k l = 1 - ((k / N : ℝ) * (1 - l / N) + (l / N : ℝ) * (1 - k / N)) := by
+    rw [wallEnergy]
+    field_simp
+  rw [h5]
+  nlinarith [mul_nonneg h4 (mul_nonneg h3 h3), mul_nonneg h4 (sq_nonneg (1 - (k / N : ℝ))),
+    mul_nonneg (sub_nonneg.2 h2) (sq_nonneg (1 - (k / N : ℝ))),
+    mul_nonneg h4 (sq_nonneg (k / N : ℝ))]
+
+end Patterns
+
+/-- At most `3 |X|` of the energies are inside a set `X` of sites. -/
+theorem card_patternSupport_le {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V]
+    [Fintype E] {Λ : Lattice V E} (X : Finset (E ⊕ V)) :
+    ((Finset.univ.filter fun b ↦ patternSupport Λ b ⊆ X).card : ℝ) ≤ 3 * X.card := by
+  have h1 : (Finset.univ.filter fun b ↦ patternSupport Λ b ⊆ X).card ≤
+      (X ×ˢ (Finset.univ : Finset (Option Bool))).card := by
+    refine Finset.card_le_card_of_injOn
+      (Sum.elim (fun p : E × Bool ↦ (.inl p.1, some p.2)) fun s ↦ (s, none)) (fun b hb ↦ ?_) ?_
+    · have hb' : patternSupport Λ b ⊆ X := (Finset.mem_filter.1 hb).2
+      refine Finset.mem_coe.2 (Finset.mem_product.2 ⟨?_, Finset.mem_univ _⟩)
+      rcases b with ⟨e, f⟩ | s
+      · exact hb' (inl_mem_hopSites.2 rfl)
+      · exact hb' (Finset.mem_singleton_self s)
+    · rintro (⟨e, f⟩ | s) _ (⟨e', f'⟩ | s') _ h <;> simp_all
+  rw [Finset.card_product, Finset.card_univ, Fintype.card_option, Fintype.card_bool] at h1
+  rw [mul_comm]
+  exact_mod_cast h1
+
+end MatterSites
+
+open MatterSites RepFunctions
+
+/-- **Two vacua above the patterns of massless staggered quarks.** Let `D` be a continuous unitary
+matrix representation of a compact group with matrices of determinant one, such as that of `SU(N)`.
+For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let
+the lattice be finite, connected and with two colours, and let
+
+* `H₀ = ∑_b h_b` be `LGT.YangMills.MatterSites.patternEnergy`, where the two parts of the electric
+  energy commute with the translations of the group and bound a multiple of the Casimir operator;
+* `Q` be a charge conjugation that preserves the gauge-invariant states;
+* `W_X` be self-adjoint even local operators that commute with `Q`, with the gauge transformations
+  and with the signs of the idle factors, with bounds `w_X` relative to the energy in units of
+  `J/N`, and `∑_{X ∋ s} e^{κ₀ |X|} w_X ≤ a ≤ a₀` for every site `s`;
+* `Δ₀` be a lower bound of `H₀` on the configurations other than the two patterns, and
+  `2 η < (1 - C a) Δ₀` for `η = 3 (J/N) (|E| + |V|) e^{-κ₀ |V| / 2}`.
+
+Then `H = H₀ + ∑_X W_X` has on the gauge-invariant states two orthonormal low eigenvectors with
+energies in `[E₀, E₀ + 2 η]` and the gap `(1 - C a) Δ₀` above `E₀`. In every normalized state of
+their span the mean of every `h_b` is at most `ρ J/N`, where `ρ = e^{3 κ₀} (C a + 6 η N / J)`.
+
+Let `A = n_v / N` be the density of fermions at a vertex, and let `A'` be self-adjoint,
+`‖A' - A‖ ≤ ε`, and `A' Q = Q (1 - A')`. Then the span has an orthonormal basis in which the form of
+`A'` is diagonal, and the square of the distance of its two values is at least
+`1 - 4 ((2 (J/N) (1 + 3 ρ / κ₀) a + 2 η) / ((1 - C a) Δ₀) + ρ + 3 ε)`. -/
+theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c₀ : ℝ} (hc₀ : 0 ≤ c₀) (hb : IsLinkBasis μ hD hU T b ev o c₀)
+    (hdet : ∀ g, (D g).det = 1) {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {V E : Type*} [DecidableEq V] [DecidableEq E]
+      [Fintype V] [Fintype E] [Nontrivial V] {Λ : Lattice V E} {c : V → Bool}
+      {u : Bool → E → κ → ℝ} {J Ji Je α Δ₀ η a : ℝ}
+      {Q : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+      {W : Finset (E ⊕ V) →
+        ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+      {w : Finset (E ⊕ V) → ℝ} (q : V → Finset n → ℂ) (r : V ↪ ℕ),
+      IsPatternEnergy n o u J Ji Je → (∀ e, c (Λ.dst e) = !c (Λ.src e)) →
+      (∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A) →
+      (∀ f e g, Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (leftHom D g) ∧
+        Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (rightHom D g)) →
+      0 < α → (∀ e k, α * ev k ≤ u false e k + u true e k) → IsConjugationOp o u Q →
+      (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+        Q ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) →
+      (letI := rankOrder r;
+        IsBoundedFamily (patternEnergy Λ o u J Ji) (patternSupport Λ) (J / Fintype.card n)
+          (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
+            (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ)
+            (energySymmetries b Λ o Q)) W w) →
+      (∀ X, IsSelfAdjoint (W X)) → HasWeight κ₀ w a → 0 ≤ a → a ≤ a₀ → 0 ≤ Δ₀ →
+      (∀ x : E ⊕ V → κ × Finset n, (∃ b, patternEnergy Λ o u J Ji b x ≠ 0) →
+        Δ₀ ≤ ∑ b, patternEnergy Λ o u J Ji b x) →
+      η = 3 * (J / Fintype.card n) * Fintype.card (E ⊕ V) *
+        Real.exp (-(κ₀ / 2 * Fintype.card V)) →
+      2 * η < (1 - C * a) * Δ₀ →
+      ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (En : Bool → ℝ) (E₀ : ℝ),
+        IsGappedGroundSpaceOn
+          (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
+          (fun x ↦ ∑ b, patternEnergy Λ o u J Ji b x) (∑ X, W X) Ψ En E₀ (2 * η)
+          ((1 - C * a) * Δ₀) ∧
+        (∀ φ ∈ Submodule.span ℂ (Set.range Ψ), ‖φ‖ = 1 → ∀ b,
+          Summable (fun x ↦ patternEnergy Λ o u J Ji b x * ‖φ x‖ ^ 2) ∧
+          ∑' x, patternEnergy Λ o u J Ji b x * ‖φ x‖ ^ 2 ≤
+            Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) * (J / Fintype.card n)) ∧
+        ∀ (v₀ : V) {A A' : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ]
+            ConfigL2 (E ⊕ V) (κ × Finset n)} {ε : ℝ},
+          (∀ ψ x, A ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
+          IsSelfAdjoint A' → ‖A' - A‖ ≤ ε → A' * Q = Q * (1 - A') →
+          ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
+            Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
+            (∀ i j, ⟪φ i, A' (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
+            ∀ i j, i ≠ j → 1 - 4 * ((2 * (J / Fintype.card n) *
+              (1 + Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) * 3 / κ₀) * a +
+                2 * η) / ((1 - C * a) * Δ₀) +
+              Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) + 3 * ε) ≤
+                |m i - m j| ^ 2 := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_isGappedGroundSpaceOn_energy_le hκ
+  refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
+  intro V E _ _ _ _ _ Λ c u J Ji Je α Δ₀ η a Q W w q r hE hc hconn hu hα hαu hQ hQF hW hWs hw ha0 ha
+    hΔ₀ hΔ hη hηΔ
+  classical
+  let _ := rankOrder r
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
+  have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
+    by_cases hk : k = o
+    · rw [hk, hb.ev_vacuum]
+    · exact hc₀.trans (hb.le_ev k hk)
+  set F := physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅
+    with hF
+  set h := patternEnergy (n := n) Λ o u J Ji with hh
+  have hJ : 0 < J / Fintype.card n := hE.div_pos
+  have hpos : ∀ b x, 0 ≤ h b x := hE.nonneg
+  have h𝒲 := isEnergySymmetry_of_mem (Λ := Λ) hl hr hU hu hQ
+  have h𝒞 := hQ.isPatternSpace hE h𝒲 (Set.mem_insert _ _) hc hconn q r
+  set 𝒞 := symmetricSpace h (patternSupport Λ) (vertexParity (E := E) (κ := κ) q ∅) vertexRel
+    (linkSupports Λ) (energySymmetries b Λ o Q) with h𝒞def
+  have h𝒞W : ∀ X, ∀ A ∈ 𝒞 X, ∀ U ∈ energySymmetries b Λ o Q, Commute U A := fun X A hA U hU' ↦ by
+    by_cases hX : X ∈ linkSupports Λ
+    · exact ((mem_symmetricSpace hX).1 hA).2.2 U hU'
+    · rw [eq_zero_of_mem_symmetricSpace hX hA]
+      exact Commute.zero_right _
+  have hgauge : ∀ g x y, MatterSites.gaugeL2 b (FermionFock.basis n) Λ
+      (fun _ : V ↦ FermionFock.matter D) g (ketL2 y) x ≠ 0 → ∀ b, h b x = h b y := fun g x y hxy b ↦
+    (isEnergySymmetry_gaugeL2 hl hr hU hu g).patternEnergy_eq b hxy
+  have hidle : ∀ ψ ∈ F, ∀ x s, idleValue o ∅ s x ≠ 1 → ψ x = 0 := fun ψ hψ ↦ hψ.2
+  -- the finite sets
+  have hfin := MatterLattice.finite_energyBox (E := E) (V := V) (m := Finset n) hb.finite
+  have hbox : ∀ M, ∀ ψ ∈ F, cut (MatterLattice.energyBox E V (Finset n) ev M) ψ ∈ F := fun M ψ hψ ↦
+    MatterLattice.cut_energyBox_mem_physicalSubspace hl hr hM hT hb.casimir_eq M hψ
+  -- a function that tends to infinity
+  let d' : (E ⊕ V → κ × Finset n) → ℝ := fun x ↦ ∑ b, h b x + ∑ v, ev (x (.inr v)).1
+  have hd' : Tendsto d' cofinite atTop := by
+    refine tendsto_atTop_mono (fun x ↦ ?_) (tendsto_idleEnergy (E := E) (V := V) (m := Finset n)
+      (a := fun _ ↦ α) (M := fun _ _ ↦ 0) (M₁ := 0) hα (fun _ ↦ le_rfl) (by simp) hev hb.finite)
+    refine add_le_add_left ?_ _
+    have h1 : ∑ b, h b x = ∑ p : E × Bool, h (.inl p) x + ∑ s, h (.inr s) x :=
+      Fintype.sum_sum_type _
+    have h2 : ∑ p : E × Bool, h (.inl p) x =
+        ∑ e, (h (.inl (e, true)) x + h (.inl (e, false)) x) := by
+      rw [Fintype.sum_prod_type]
+      simp
+    have h3 : 0 ≤ ∑ s, h (.inr s) x := Finset.sum_nonneg fun s _ ↦ hpos _ x
+    have h4 : ∑ e, α * ev (x (.inl e)).1 ≤ ∑ e, (h (.inl (e, true)) x + h (.inl (e, false)) x) := by
+      refine Finset.sum_le_sum fun e _ ↦ (hαu e _).trans ?_
+      change _ ≤ u true e _ + (u false e _ + J * wallEnergy _ _ _)
+      have h5 := mul_nonneg hE.pos.le (wallEnergy_nonneg
+        (x (.inr (Λ.src e))).2.card_le_univ (x (.inr (Λ.dst e))).2.card_le_univ)
+      linarith
+    rw [MatterLattice.latticeEnergy, h1, h2]
+    simp only [Finset.sum_const_zero, add_zero]
+    linarith
+  have hinj : Function.Injective fun f ↦ (pattern o fun v ↦ c v ^^ f : E ⊕ V → κ × Finset n) := by
+    intro f f' hff
+    obtain ⟨v⟩ : Nonempty V := inferInstance
+    have h1 := congrArg Prod.snd (congrFun hff (.inr v))
+    have h2 := (fill_inj (n := n)).1 h1
+    revert h2
+    cases c v <;> cases f <;> cases f' <;> simp
+  have hphase : ∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, h b x) s ψ ∈ F := by
+    refine fun s ψ hψ ↦ mul_mem_physicalSubspace (phase_apply _ s) (fun g x y hxy ↦ ?_) hψ
+    rw [Finset.sum_congr rfl fun b _ ↦ hgauge g x y hxy b]
+  have hdd : ∀ x ∈ {x : E ⊕ V → κ × Finset n | ∀ v, (x (.inr v)).1 = o}, d' x = ∑ b, h b x := by
+    intro x hx
+    have h1 : ∑ v, ev (x (.inr v)).1 = 0 :=
+      Finset.sum_eq_zero fun v _ ↦ by rw [hx v, hb.ev_vacuum]
+    change _ + _ = _
+    rw [h1, add_zero]
+  have hgap : ∀ χ ∈ F, (∀ f : Bool, χ (pattern o fun v ↦ c v ^^ f) = 0) →
+      Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+    intro χ _ hχ hsum
+    rw [← tsum_norm_sq, ← tsum_mul_left]
+    refine ((FluxTail.summable_norm_sq χ).mul_left Δ₀).tsum_le_tsum (fun x ↦ ?_) hsum
+    by_cases hx : ∃ b, h b x ≠ 0
+    · exact mul_le_mul_of_nonneg_right (hΔ x hx) (sq_nonneg _)
+    · push Not at hx
+      obtain ⟨f, rfl⟩ := (hE.forall_eq_zero_iff hc hconn x).1 hx
+      rw [hχ f]; simp
+  have hcov : ∀ b, (∃ X : Finset (E ⊕ V), X.Nonempty ∧ 1 ∈ 𝒞 X ∧ patternSupport Λ b ⊆ X ∧
+      X.card ≤ 3) ∨ ∀ ψ ∈ F, ∀ x, h b x * ‖ψ x‖ ^ 2 = 0 := by
+    intro b
+    rcases b with ⟨e, f⟩ | s
+    · have h1 : hopSites Λ e ∈ linkSupports Λ := by
+        refine ⟨{e}, ⟨Finset.singleton_nonempty e, fun A _ ↦ ?_⟩, by simp⟩
+        by_cases h2 : Λ.src e ∈ A
+        · exact .inl (by simpa using h2)
+        · exact .inr (by simpa using h2)
+      refine .inl ⟨hopSites Λ e, ⟨.inl e, inl_mem_hopSites.2 rfl⟩, ?_, subset_rfl,
+        Finset.card_le_three⟩
+      exact diagonal_mem_symmetricSpace (g := 1) h1 (fun ψ x ↦ (one_mul _).symm)
+        (fun _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
+    · refine .inr fun ψ hψ x ↦ ?_
+      by_cases hs : idleValue o ∅ s x = 1
+      · rw [show h (.inr s) x = 0 from ite_eq_left hs, zero_mul]
+      · rw [hidle ψ hψ x s hs, norm_zero, zero_pow two_ne_zero, mul_zero]
+  obtain ⟨Ψ, En, E₀, hΨ, hlocal⟩ := H (ι := Bool) (p := fun f ↦ pattern o fun v ↦ c v ^^ f) (F := F)
+    (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o})
+    (D := MatterLattice.energyBox E V (Finset n) ev) (s := 3) hJ Fintype.card_pos hE.eq_zero_or_le
+    patternSupport_nonempty h𝒞 hW hWs hw ha0 ha hinj
+    (hE.forall_eq_zero_iff hc hconn) isClosed_physicalSubspace
+    (fun f ↦ ketL2_pattern_mem_physicalSubspace hl hr hU hdet hb.vacuum _)
+    (fun X A hA ψ hψ ↦ apply_mem_physicalSubspace hl hr hU (h𝒞W X A hA) hψ)
+    hphase hd' hdd (fun ψ hψ x hx ↦ apply_eq_zero_of_idle _ _ hψ hx) hfin
+    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hΔ₀
+    hgap hη hηΔ hcov
+  refine ⟨Ψ, En, E₀, hΨ, hlocal, ?_⟩
+  intro v₀ A A' ε hA hA's hε hA'Q
+  obtain ⟨e, he⟩ := exists_link_of_connected hconn v₀
+  have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+  have hη0 : 0 ≤ η := by rw [hη]; positivity
+  refine exists_separated_values_of_isBoundedFamily hJ hpos hκ hW hWs hw (by simp) hΨ
+    (by positivity) hηΔ hfin MatterLattice.monotone_energyBox
+    (MatterLattice.exists_mem_energyBox hev) hbox (by positivity) hlocal zero_le_three
+    card_patternSupport_le (Unitary.mem_iff.1 hQ.mem_unitary).1 hQF
+    (fun X ↦ h𝒞W X _ (hW.mem X) _ (Set.mem_insert _ _))
+    (fun b x y hxy ↦ hQ.patternEnergy_eq b hxy) (.inr v₀)
+    (f := fun x ↦ (x (.inr v₀)).2.card / Fintype.card n) (b₀ := .inl (e, false)) hA
+    (fun x ↦ by positivity)
+    (fun x ↦ (div_le_one hN).2 (by exact_mod_cast (x (.inr v₀)).2.card_le_univ))
+    (fun ψ hψ ↦ mul_mem_physicalSubspace hA (fun g x y hxy ↦ ?_) hψ) (fun X hX ↦ ?_)
+    (fun x ↦ ?_) hA's hε hA'Q
+  · rw [card_eq_of_gaugeL2_ne_zero hl hr hU g hxy v₀]
+  · -- even operators of disjoint sets commute
+    have h1 : A ∈ symmetricSpace h (patternSupport Λ) (vertexParity (E := E) (κ := κ) q ∅) vertexRel
+        Set.univ ∅ {.inr v₀} :=
+      diagonal_mem_symmetricSpace (Set.mem_univ _) hA
+        (fun x y hxy ↦ by rw [hxy _ (Finset.mem_singleton_self _)]) (fun U hU' ↦ hU'.elim)
+    have h2 := ((mem_symmetricSpace (Set.mem_univ _)).1 h1).1
+    by_cases hX' : X ∈ linkSupports Λ
+    · exact (fermionNet (isOddOrder_vertexParity q ∅)).commute_of_disjoint
+        (Finset.disjoint_singleton_left.2 hX) h2 ((mem_symmetricSpace hX').1 (hW.mem X)).1
+    · rw [eq_zero_of_mem_symmetricSpace hX' (hW.mem X)]
+      exact Commute.zero_right _
+  · have hk := (x (.inr (Λ.src e))).2.card_le_univ
+    have hk' := (x (.inr (Λ.dst e))).2.card_le_univ
+    have h1 : ((x (.inr v₀)).2.card / Fintype.card n : ℝ) -
+        ((x (.inr v₀)).2.card / Fintype.card n : ℝ) ^ 2 ≤
+        wallEnergy (Fintype.card n) (x (.inr (Λ.src e))).2.card (x (.inr (Λ.dst e))).2.card := by
+      rcases he with rfl | rfl
+      · exact div_sub_sq_le_wallEnergy Fintype.card_pos hk hk'
+      · rw [wallEnergy_comm]
+        exact div_sub_sq_le_wallEnergy Fintype.card_pos hk' hk
+    have h2 := wallEnergy_nonneg hk hk'
+    have h3 : 0 ≤ u false e (x (.inl e)).1 := by
+      by_cases h4 : (x (.inl e)).1 = o
+      · rw [h4, hE.vacuum]
+      · exact hJ.le.trans (hE.div_le_electric.trans (hE.le_electric _ e _ h4))
+    have h4 : J / Fintype.card n ≤ J := div_le_self hE.pos.le (by exact_mod_cast Fintype.card_pos)
+    change _ ≤ u false e _ + J * wallEnergy _ _ _
+    exact ((mul_le_mul_of_nonneg_left h1 hJ.le).trans (mul_le_mul_of_nonneg_right h4 h2)).trans
+      (le_add_of_nonneg_left h3)
+
+end YangMills
+
+end LGT
+
+end
