@@ -645,6 +645,9 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
+import LGTLean.Examples.Z2Square.GapClosing
+import LGTLean.Examples.Z2Square.HiggsModel
+import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
@@ -1663,6 +1666,7 @@ import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteInvariantTrace
 import LGTLean.Net.FiniteKernelOrder
 import LGTLean.Net.FiniteRangeRegister
+import LGTLean.Net.FirstGap
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
 import LGTLean.Net.FlowConvergence
