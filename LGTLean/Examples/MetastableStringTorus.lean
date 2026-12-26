@@ -493,7 +493,8 @@ exponentially long in `min (M / (a C_F), a C_F / θ)`.
 
 `Ψ` is a state in which the static charges are screened by a hole and a fermion at their vertices or
 beside them. A quench from the bare string is not covered. The theorem does not say that the string
-breaks later, or what the lowest state is, and the constants are not computed. -/
+breaks later, or what the lowest state is, and the constants are not computed. The hypothesis
+`hHs` always holds, by `LGT.YangMills.isSelfAdjoint_sum_quarkTerm`. -/
 theorem exists_metastable_string_torus {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < dim)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

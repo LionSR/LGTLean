@@ -700,7 +700,10 @@ times longer than `1 / θ`. The time in which the bounds are small is exponentia
 
 **What is not covered**: a quench from the bare string, static charges that do not lie on a line
 parallel to an axis, the electric energy itself, which is not bounded, and an upper bound of the
-lifetime. -/
+lifetime.
+
+The hypothesis `hHs` always holds, by
+`LGT.YangMills.isSelfAdjoint_sum_quarkTerm`. -/
 theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < dim)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

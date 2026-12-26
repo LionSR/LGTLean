@@ -2361,6 +2361,7 @@ import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.EnergyEquation
 import LGTLean.Reduction.EnergyFamily
+import LGTLean.Reduction.EnergyLevels
 import LGTLean.Reduction.EnergyObservable
 import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
@@ -2536,6 +2537,7 @@ import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers
 import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
+import LGTLean.Reduction.PatternLevels
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenalizedGap
