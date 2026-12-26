@@ -213,8 +213,8 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   -- the unperturbed states and the frame
   obtain ⟨u, huF, hu, hux, huw⟩ :=
     exists_plaquette_states (L := L) (D := D) hL hb hR hO hA hc hg hgap hCA hCA' ha
-  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, hkd⟩ := H₂ (Γ := hypercubicNeighbours L D)
-    h4 hq links_mem_connectedLinks_hypercubicSquares ha hθ hθ₂ hβ
+  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, hkd, -⟩ := H₂
+    (Γ := hypercubicNeighbours L D) h4 hq links_mem_connectedLinks_hypercubicSquares ha hθ hθ₂ hβ
   set Q := bandCut dE (a * (4 * c)) with hQ
   have hQu : ∀ i, Q (u i) = u i := fun i ↦ lp.ext (funext fun x ↦ by
     rw [bandCut_apply]

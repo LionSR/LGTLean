@@ -2312,6 +2312,8 @@ import LGTLean.Reduction.ConnectedLinks
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
+import LGTLean.Reduction.CovariantFrame
+import LGTLean.Reduction.CreatedStates
 import LGTLean.Reduction.CutProducts
 import LGTLean.Reduction.DecayOfCorrelations
 import LGTLean.Reduction.DegenerateGroundSpace

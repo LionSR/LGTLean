@@ -19,8 +19,8 @@ representation belong to `A` and its complex conjugate `A'` only, and let the ot
   representation `A` runs around the plaquette in one or the other orientation;
 * nothing else below `a (4 c + g)`
 
-(`LGT.YangMills.electric_levels_torus`). The states with the energy `4 a c` have an orthonormal basis
-labelled by these pairs (`LGT.YangMills.exists_plaquette_states`).
+(`LGT.YangMills.electric_levels_torus`). The states with the energy `4 a c` have an orthonormal
+basis labelled by these pairs (`LGT.YangMills.exists_plaquette_states`).
 -/
 
 open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.RepFunctions
