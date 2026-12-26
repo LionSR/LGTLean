@@ -156,9 +156,16 @@ import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
+import LGTLean.Examples.FreeVertexBounds
+import LGTLean.Examples.FreeVertexCoefficients
+import LGTLean.Examples.FreeVertexDensity
 import LGTLean.Examples.FreeVertexEnergy
+import LGTLean.Examples.FreeVertexForm
+import LGTLean.Examples.FreeVertexNumber
 import LGTLean.Examples.FreeVertexPairs
+import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexSymmetry
+import LGTLean.Examples.FreeVertexTorus
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
 import LGTLean.Examples.GaugeAlgebraAreaLaw
@@ -419,6 +426,7 @@ import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.QuarkMatterDensity
+import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
@@ -2280,6 +2288,7 @@ import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveReach
+import LGTLean.Reduction.EffectiveSecondOrder
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
