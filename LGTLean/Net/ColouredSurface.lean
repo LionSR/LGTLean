@@ -14,9 +14,9 @@ variable, and let `τ` be a map of `X` that preserves the measures. The weight i
 
 `F_p = 1 + Σ_a f_{p,a}`, `|f_{p,a}| ≤ ε`,
 
-and `f_{p,a}` is multiplied by `ψ(a ∂_p(e))` if `τ` is applied to **all** variables of the colour `e`.
-Let `Φ`, `|Φ| ≤ M`, be a function of the variables in `T` with the charges `c(e)` in this sense. If
-every `j : P → A` with `c + Σ_p j_p ∂_p = 0` is nonzero for at least `N` of the `p`, then
+and `f_{p,a}` is multiplied by `ψ(a ∂_p(e))` if `τ` is applied to **all** variables of the colour
+`e`. Let `Φ`, `|Φ| ≤ M`, be a function of the variables in `T` with the charges `c(e)` in this
+sense. If every `j : P → A` with `c + Σ_p j_p ∂_p = 0` is nonzero for at least `N` of the `p`, then
 
 `|∫ Φ Π_p F_p| ≤ M q^N K^{|T|} ∫ Π_p F_p`
 
@@ -136,7 +136,8 @@ theorem integral_eq_zero {Φ : (I → X) → ℂ} {c : E → A} {T : Finset I}
   · exact integral_non_aestronglyMeasurable hmeas
   set J : Finset I := T.filter fun i ↦ col i = e with hJ
   have hmp := measurePreserving_twistOn h.preserving J
-  have h1 : ∫ x : I → X, Φ (twistOn τ J x) * ((∏ p ∈ B, F p (twistOn τ J x) : ℝ) : ℂ) ∂Measure.pi μ =
+  have h1 : ∫ x : I → X, Φ (twistOn τ J x) * ((∏ p ∈ B, F p (twistOn τ J x) : ℝ) : ℂ)
+      ∂Measure.pi μ =
       I₀ := by
     have h2 := integral_map (φ := twistOn τ J) (μ := Measure.pi μ)
       hmp.measurable.aemeasurable (f := fun x ↦ Φ x * ((∏ p ∈ B, F p x : ℝ) : ℂ))
@@ -168,7 +169,8 @@ theorem norm_integral_mul_surface_le {q K : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (
       (∀ p ∈ B, ∀ e ∈ S p, e ∈ T → e ∈ R) → ∀ (Φ : (I → X) → ℂ) (c : E → A) (N : ℕ) (M : ℝ),
       Measurable Φ → (∀ x, ‖Φ x‖ ≤ M) →
       (∀ e x, Φ (twistOn τ {i | col i = e} x) = ψ (c e) * Φ x) →
-      (∀ x y, (∀ i ∈ T, x i = y i) → Φ x = Φ y) → (∀ j : P → A, (∀ e, c e + ∑ p, j p * bd p e = 0) → N ≤ #{p | j p ≠ 0}) →
+      (∀ x y, (∀ i ∈ T, x i = y i) → Φ x = Φ y) →
+      (∀ j : P → A, (∀ e, c e + ∑ p, j p * bd p e = 0) → N ≤ #{p | j p ≠ 0}) →
       ‖∫ x, Φ x * ((∏ p ∈ B, F p x : ℝ) : ℂ) ∂Measure.pi μ‖ ≤
         M * (q ^ N * K ^ #R) * ∫ x, ∏ p ∈ B, F p x ∂Measure.pi μ := by
   classical
@@ -255,7 +257,8 @@ theorem norm_integral_mul_surface_le {q K : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (
     · -- the new observable
       have hlt : #(B \ C) < s := (card_lt_card (sdiff_ssubset hCB ⟨p₀, haC p₀ hp₀⟩)).trans_le hBs
       set j₀ : P → A := fun p ↦ (a p).getD 0 with hj₀
-      have hgc : ∀ p e x, g p (a p) (twistOn τ {i | col i = e} x) = ψ (j₀ p * bd p e) * g p (a p) x :=
+      have hgc : ∀ p e x,
+          g p (a p) (twistOn τ {i | col i = e} x) = ψ (j₀ p * bd p e) * g p (a p) x :=
         fun p e x ↦ by
           rcases hp : a p with _ | b
           · simp [hg, hj₀, hp]

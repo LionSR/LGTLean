@@ -26,8 +26,8 @@ link. The numbers of the variables and of the functions are not bounded.
 * The product of two cell kernels, with a magnetic weight between them, is a cell kernel with the
   same constants (`LGT.IsCellKernel.comp`). So the constants do not depend on the number of the
   factors, which are the time slices.
-* For a function `Φ`, `|Φ| ≤ M`, of the links in `S` whose charge needs at least `A` plaquettes to be
-  compensated, `|∫ K(x, b(x)) Φ(x) dx| ≤ M r^A 2^{|S|} ∫ K(x, b(x)) dx` for small `c₀`
+* For a function `Φ`, `|Φ| ≤ M`, of the links in `S` whose charge needs at least `A` plaquettes to
+  be compensated, `|∫ K(x, b(x)) Φ(x) dx| ≤ M r^A 2^{|S|} ∫ K(x, b(x)) dx` for small `c₀`
   (`LGT.IsCellKernel.norm_integral_le`).
 
 *Proof of the second item.* The area law for groups of variables
@@ -71,7 +71,8 @@ theorem pos (h : IsColouredWeight τ col S bd c₀ w) (c : C) (j : ZMod m) (x : 
 /-- The product of the weights is bounded and measurable. -/
 theorem integrable_prod [Fintype C] (h : IsColouredWeight τ col S bd c₀ w) {ν : Measure X}
     [IsProbabilityMeasure ν] : Integrable (fun x ↦ ∏ c, w c 0 x) (Measure.pi fun _ : I ↦ ν) := by
-  refine Integrable.of_bound (Finset.measurable_prod _ fun c _ ↦ h.measurable c 0).aestronglyMeasurable
+  refine Integrable.of_bound
+    (Finset.measurable_prod _ fun c _ ↦ h.measurable c 0).aestronglyMeasurable
     (∏ _c : C, Real.exp c₀) (.of_forall fun x ↦ ?_)
   rw [Real.norm_of_nonneg (prod_nonneg fun c _ ↦ (h.pos c 0 x).le)]
   exact prod_le_prod₀ (fun c _ ↦ (h.pos c 0 x).le) fun c _ ↦ (h.mem c 0 x).2
@@ -174,7 +175,8 @@ theorem isColouredCoupling [Fintype C] [DecidableEq C] (h : IsColouredWeight τ 
     rw [IsChargedWeight.part, norm_mul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ hm]
     refine (norm_sum_le _ _).trans ((sum_le_sum (g := fun _ ↦ Real.exp c₀ - 1) fun l _ ↦
       ?_).trans (le_of_eq ?_))
-    · rw [norm_mul, IsChargedWeight.norm_zmodChar_eq_one hζ, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_le]
+    · rw [norm_mul, IsChargedWeight.norm_zmodChar_eq_one hζ, one_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_le]
       obtain ⟨h1, h2⟩ := h.mem p l x
       have h4 := Real.add_one_le_exp (-c₀)
       have h5 := Real.add_one_le_exp c₀
@@ -376,8 +378,8 @@ variable [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
 
 /-- **The area law for a cell kernel.** Let `b_e` be maps of `Y` that lift to maps `a_e` of `X`
 commuting with `τ`, let `Φ`, `|Φ| ≤ M`, be a function of the links in `S` with the charge `d(e)`,
-such that at least `A` of the `p` are needed to compensate the charge. For small `c₀` the integral of
-`K(x, b(x)) Φ(x)` is at most `M r^A 2^{|S|}` times that of `K(x, b(x))`. -/
+such that at least `A` of the `p` are needed to compensate the charge. For small `c₀` the integral
+of `K(x, b(x)) Φ(x)` is at most `M r^A 2^{|S|}` times that of `K(x, b(x))`. -/
 theorem IsCellKernel.norm_integral_le (hτ : MeasurePreserving τ ν ν) (hπ : MeasurePreserving π ν μ)
     (hπτ : ∀ x, π (τ x) = z (π x)) {K : (E → Y) → (E → Y) → ℝ}
     (h : IsCellKernel ν π τ bd c₀ k₀ k l K) (hKm : Measurable (Function.uncurry K)) (hc0 : 0 ≤ c₀)
@@ -396,7 +398,8 @@ theorem IsCellKernel.norm_integral_le (hτ : MeasurePreserving τ ν ν) (hπ : 
   let g : (E ⊕ E) ⊕ J → J ⊕ E := Sum.elim (Sum.elim .inr .inr) .inl
   let α : (E ⊕ E) ⊕ J → X → X := Sum.elim (Sum.elim (fun _ ↦ id) a) fun _ ↦ id
   let col₂ : J ⊕ E → E := Sum.elim col id
-  have a1 := hW.comap g (α := α) (by rintro ((e | e) | j); exacts [measurable_id, ha e, measurable_id])
+  have a1 := hW.comap g (α := α)
+    (by rintro ((e | e) | j); exacts [measurable_id, ha e, measurable_id])
     (by rintro ((e | e) | j) x; exacts [rfl, haτ e x, rfl]) (col' := col₂)
     (by rintro ((e | e) | j) <;> rfl)
   set W₂ : C → ZMod m → (J ⊕ E → X) → ℝ := fun c j x ↦ W c j fun i ↦ α i (x (g i)) with hW₂
@@ -529,7 +532,7 @@ theorem measurePreserving_seedShift : MeasurePreserving (seedShift (m := m)) (se
       (ProbabilityTheory.uniformOn (Set.univ : Set (ZMod m))) := by
     refine ⟨.of_discrete, Measure.ext fun s _ ↦ ?_⟩
     rw [Measure.map_apply .of_discrete .of_discrete, ProbabilityTheory.uniformOn_univ,
-      ProbabilityTheory.uniformOn_univ, ← Set.image_add_right', 
+      ProbabilityTheory.uniformOn_univ, ← Set.image_add_right',
       Measure.count_injective_image (add_left_injective _)]
   exact (MeasurePreserving.id (volume : Measure unitInterval)).prod h1
 
@@ -585,7 +588,8 @@ theorem exists_equivariant_sampler {z : Y → Y} (hz : Measurable z) (hzm : z^[m
     | zero => intro x y; simp
     | succ n ih =>
       intro x y
-      rw [Function.iterate_succ', ← Measure.map_map hτ.measurable (hτ.measurable.iterate n), ih, hκz,
+      rw [Function.iterate_succ', ← Measure.map_map hτ.measurable (hτ.measurable.iterate n), ih,
+        hκz,
         Function.iterate_succ_apply', Function.iterate_succ_apply']
   set G : Y → Y → Seed m → Ω := fun x y h ↦
     τ^[h.2.val] (f (z^[(-h.2).val] x, z^[(-h.2).val] y) h.1) with hG
@@ -638,9 +642,9 @@ theorem exists_equivariant_sampler {z : Y → Y} (hz : Measurable z) (hzm : z^[m
 
 variable {E : Type v} [Fintype E] [DecidableEq E] {P : Type w} [Fintype P] [DecidableEq P]
 
-/-- **A slab is a cell kernel.** Let a kernel be given by paths with charges, let the integrals `q_e`
-of the weights of the paths and the magnetic factors be between `e^{-c₀}` and `e^{c₀}`. The cells are
-the links, with the functions `q_e`, and the plaquettes. -/
+/-- **A slab is a cell kernel.** Let a kernel be given by paths with charges, let the integrals
+`q_e` of the weights of the paths and the magnetic factors be between `e^{-c₀}` and `e^{c₀}`. The
+cells are the links, with the functions `q_e`, and the plaquettes. -/
 theorem IsChargedPathKernel.isCellKernel {Y : Type u} [MeasurableSpace Y] {μ : Measure Y}
     [IsProbabilityMeasure μ] {z : Y → Y} (hz : Measurable z) (hzm : z^[m] = id) {T : P → Finset E}
     {bd : P → E → ZMod m} {q : E → Y → Y → ℝ} {c : P → ℝ} {K : (E → Y) → (E → Y) → ℝ}
@@ -739,7 +743,8 @@ theorem IsChargedPathKernel.isCellKernel {Y : Type u} [MeasurableSpace Y] {μ : 
     have hmap : ∀ e, (μ.prod (seedLaw m)).map (fun η ↦ G e (u e) (v e) η.2) =
         ρ.withDensity fun ω ↦ ENNReal.ofReal (dens e ω) := fun e ↦ by
       have h1 : (fun η : Y × Seed m ↦ G e (u e) (v e) η.2) = G e (u e) (v e) ∘ Prod.snd := rfl
-      rw [h1, ← Measure.map_map (hG1 e) measurable_snd, Measure.map_snd_prod, measure_univ, one_smul, hGl]
+      rw [h1, ← Measure.map_map (hG1 e) measurable_snd, Measure.map_snd_prod, measure_univ,
+        one_smul, hGl]
     have hprob : ∀ e, IsProbabilityMeasure ((μ.prod (seedLaw m)).map
         fun η ↦ G e (u e) (v e) η.2) := fun e ↦
       Measure.isProbabilityMeasure_map_iff (hGm' e).aemeasurable |>.2 inferInstance
@@ -769,11 +774,11 @@ theorem IsChargedPathKernel.isCellKernel {Y : Type u} [MeasurableSpace Y] {μ : 
     congr 1
     exact Finset.prod_congr rfl fun e _ ↦ (mul_div_cancel₀ _ (hq0 _ _ _).ne').symm
 
-/-- **The kernels of `(A B)^n A`, as cell kernels with constants that do not depend on `n`.** Let `A`
-have a product kernel with the factors `q_e`, and let `B` be the multiplication by `Π_p w_{p,0}`. Let
-a slab consist of `n + 1` steps, such that the kernels `Q_e` of the links after `n + 1` steps are
-between `e^{-c₀}` and `e^{c₀}`, and also the magnetic factors of one slab. The kernel of the product
-of `N + 1` slabs, with a product kernel `q₁` in front, is a cell kernel. -/
+/-- **The kernels of `(A B)^n A`, as cell kernels with constants that do not depend on `n`.** Let
+`A` have a product kernel with the factors `q_e`, and let `B` be the multiplication by
+`Π_p w_{p,0}`. Let a slab consist of `n + 1` steps, such that the kernels `Q_e` of the links after
+`n + 1` steps are between `e^{-c₀}` and `e^{c₀}`, and also the magnetic factors of one slab. The
+kernel of the product of `N + 1` slabs, with a product kernel `q₁` in front, is a cell kernel. -/
 theorem HasKernel.exists_isCellKernel {Y : Type u} [MeasurableSpace Y] [StandardBorelSpace Y]
     {μ : Measure Y} [IsProbabilityMeasure μ] {𝓗 : Type*} [NormedAddCommGroup 𝓗]
     [InnerProductSpace ℂ 𝓗] {J : 𝓗 ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)} {A B : 𝓗 →L[ℂ] 𝓗}
@@ -847,7 +852,8 @@ theorem HasKernel.exists_isCellKernel {Y : Type u} [MeasurableSpace Y] [Standard
       simp only [mul_assoc]
     rw [← h2] at h1
     refine ⟨_, h1, hmeas _ h1.measurable, ?_⟩
-    have h3 := hKc.comp (μ := μ) (z := z) measurePreserving_fst (fun x ↦ rfl) hslab hKm hK₁.measurable hw hc1 hκ
+    have h3 := hKc.comp (μ := μ) (z := z) measurePreserving_fst (fun x ↦ rfl) hslab
+      hKm hK₁.measurable hw hc1 hκ
       (fun p ↦ (hT p).trans (by omega)) (by omega)
     convert h3 using 3 with x y
     obtain ⟨C, hC⟩ := hK.bounded

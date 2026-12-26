@@ -21,17 +21,17 @@ of `G` be `ζ 1` with a primitive root of unity `ζ` of the order `m`, and let `
 
 in the Gibbs state on the gauge-invariant states, for every closed path `C` whose area modulo `m` is
 at least `A` (`LGT.YangMills.exists_norm_thermal_wilsonLoop_le_of_ratio`). For `SU(N)`, `N ≥ 2`, on
-`(ℤ/L)^d`: `|⟨W_{R×S}⟩_T| ≤ N 4^{R+S} q^{R S}` (`LGT.YangMills.exists_spatial_areaLaw_of_ratio`). For
-`q < 1` the spatial string tension is at least `log (1/q) > 0`, uniformly in the temperature.
+`(ℤ/L)^d`: `|⟨W_{R×S}⟩_T| ≤ N 4^{R+S} q^{R S}` (`LGT.YangMills.exists_spatial_areaLaw_of_ratio`).
+For `q < 1` the spatial string tension is at least `log (1/q) > 0`, uniformly in the temperature.
 
 *Proof.* If `a / T` is bounded, then `|β_p| / T` is small, and this is
-`LGTLean/Examples/SpatialAreaLaw.lean`. Otherwise the time `1/T` is cut into slabs of a length of the
-order of `1/a`. In one slab the heat kernels of the links are close to one, since the electric energy
-has a gap, and the magnetic factors too. The paths in a slab are functions of independent variables,
-and the area law for groups of variables applies, a group for every link of the lattice. The charge
-of the loop can be compensated by plaquettes at any times, but plaquettes far from the time of the
-loop have to be connected to it by links with small factors, so that the number of the slabs does
-not enter (`LGTLean/Reduction/CellKernels.lean`, `LGTLean/Net/ColouredSurface.lean`).
+`LGTLean/Examples/SpatialAreaLaw.lean`. Otherwise the time `1/T` is cut into slabs of a length of
+the order of `1/a`. In one slab the heat kernels of the links are close to one, since the electric
+energy has a gap, and the magnetic factors too. The paths in a slab are functions of independent
+variables, and the area law for groups of variables applies, a group for every link of the lattice.
+The charge of the loop can be compensated by plaquettes at any times, but plaquettes far from the
+time of the loop have to be connected to it by links with small factors, so that the number of the
+slabs does not enter (`LGTLean/Reduction/CellKernels.lean`, `LGTLean/Net/ColouredSurface.lean`).
 
 **Scope.** `|β| / a` is small: the strong coupling of the Hamiltonian theory. There is no statement
 on the continuum limit, in which `|β| / a → ∞`.
@@ -203,7 +203,8 @@ for every `L ≥ 2` and every rectangle with the sides `R, S ≤ L`, `2 R S ≤ 
 
 with an orthonormal basis `φ_i` of the gauge-invariant states, of eigenvectors of `H` with the
 eigenvalues `ω_i`. Both sums converge. -/
-theorem exists_spatial_areaLaw_of_ratio [Nontrivial n] (hc₀ : 0 < c₀) (d : ℕ) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
+theorem exists_spatial_areaLaw_of_ratio [Nontrivial n] (hc₀ : 0 < c₀) (d : ℕ) {q : ℝ} (hq0 : 0 < q)
+    (hq1 : q ≤ 1) :
     ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {a β τ : ℝ}, 0 < a → |β| ≤ x₀ * a → 0 < τ → ∀ (L : ℕ) [NeZero L], 1 < L →
       ∀ {I : Type*} {φ : I → ℓ²(((Fin d → ZMod L) → Unit) × ((Fin d → ZMod L) × Fin d → κ), ℂ)}
         {ω : I → ℝ},
@@ -227,7 +228,8 @@ theorem exists_spatial_areaLaw_of_ratio [Nontrivial n] (hc₀ : 0 < c₀) (d : �
   have hm0 : 0 < orderOf ζ :=
     orderOf_pos_iff.2 (isOfFinOrder_iff_pow_eq_one.2 ⟨_, Fintype.card_pos, hpow⟩)
   have hm1 : orderOf ζ ≠ 1 := fun h ↦ hζ1 (orderOf_eq_one_iff.1 h)
-  obtain ⟨x₀, hx₀, h⟩ := exists_norm_thermal_wilsonLoop_le_of_ratio hb hc₀ hT Subtype.val_injective hm0.ne'
+  obtain ⟨x₀, hx₀, h⟩ := exists_norm_thermal_wilsonLoop_le_of_ratio hb hc₀ hT
+    Subtype.val_injective hm0.ne'
     (IsPrimitiveRoot.orderOf ζ) hz₀ (2 * (d - 1)) 4 hq0 hq1
   refine ⟨x₀, hx₀, fun {a β τ} ha hβ hτ L _ hL {I φ ω} hφ x {i j} hij {R S} hR hS hRS ↦ ?_⟩
   have : Fact (1 < L) := ⟨hL⟩

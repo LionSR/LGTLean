@@ -386,9 +386,11 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
       entry_norm_bound_of_unitary (hU _) i i).trans ?_)
     simp
-  have h1 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g (hb.loopOperator C.steps) hΦ hΦN
+  have h1 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g
+    (hb.loopOperator C.steps) hΦ hΦN
     (hb.coeFn_loopOperator hJ C)
-  have h2 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g 1 (Φ := fun _ ↦ 1) measurable_const
+  have h2 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g 1 (Φ := fun _ ↦ 1)
+    measurable_const
     (M := 1) (fun _ ↦ by simp) fun f ↦ .of_forall fun u ↦ by simp
   rw [mul_one] at h2
   rw [h1, h2]
@@ -412,15 +414,16 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
   congr 1
   have h3 : ∀ x y : E → G, ((∏ e, linkHeat hb a s e (x e) (y e)) *
       K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹) • (1 : ℂ) =
-        (((∏ e, linkHeat hb a s e (x e) (y e)) * K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹ : ℝ) : ℂ) :=
+        (((∏ e, linkHeat hb a s e (x e) (y e)) * K y fun e ↦
+          g (Λ.src e) * x e * (g (Λ.dst e))⁻¹ : ℝ) : ℂ) :=
     fun x y ↦ by rw [Complex.real_smul, mul_one]
   simp only [h3, integral_complex_ofReal]
   rw [Complex.ofReal_re]
 
-/-- **The area law for many time slabs**, with an electric step `e^{-s H_E}` inserted. A slab consists
-of `i + 1` steps of the length `h`. The magnetic factors of a slab and the heat kernels of the links
-for times that are not shorter than a slab are between `e^{-b₀}` and `e^{b₀}`. The number `N + 1` of
-the slabs does not enter the constants. -/
+/-- **The area law for many time slabs**, with an electric step `e^{-s H_E}` inserted. A slab
+consists of `i + 1` steps of the length `h`. The magnetic factors of a slab and the heat kernels of
+the links for times that are not shorter than a slab are between `e^{-b₀}` and `e^{b₀}`. The number
+`N + 1` of the slabs does not enter the constants. -/
 theorem IsLinkBasis.norm_regularized_loop_slabs_le [DecidableEq P]
     {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
     (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) (ha : ∀ e, 0 < a e)
@@ -436,7 +439,8 @@ theorem IsLinkBasis.norm_regularized_loop_slabs_le [DecidableEq P]
     (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
     (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
     (hl : ∀ p, (plaq p).2.links.card ≤ l)
-    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^ (3 * k + 2) ≤ 2) :
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^
+      (3 * k + 2) ≤ 2) :
     ‖∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y,
         ((electricStep ev a h * B) ^ (N * (i + 1) + i) * electricStep ev a h)
           ((linksGaugeL2 b Λ g * hb.loopOperator C.steps) (ketL2 y))⟫_ℂ‖ ≤
@@ -617,8 +621,8 @@ theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ pla
       (mul_div_cancel₀ β₀ (by positivity)) hs hB hζ hz hz₀ hb₀ hβ g C hA hq0 hq1 hk hl hcond
 
 /-- **The area law for a fixed gauge transformation at low temperature.** The time `β₀` is cut into
-`N + 1` slabs, so short that the magnetic factors of a slab, and so long that the heat kernels of the
-links, are between `e^{-b₀}` and `e^{b₀}`. -/
+`N + 1` slabs, so short that the magnetic factors of a slab, and so long that the heat kernels of
+the links, are between `e^{-b₀}` and `e^{b₀}`. -/
 theorem IsPureThermal.norm_twistedPartition_loop_slabs_le
     (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
     (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
@@ -631,11 +635,13 @@ theorem IsPureThermal.norm_twistedPartition_loop_slabs_le
     (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
     (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
     (hl : ∀ p, (plaq p).2.links.card ≤ l)
-    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^ (3 * k + 2) ≤ 2) :
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^
+      (3 * k + 2) ≤ 2) :
     ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
       Fintype.card n * (q ^ A * 2 ^ C.links.card) * (loopPartition b Λ β₀ ψ lam g).re := by
   classical
-  have h1 : ∀ i : ℕ, ((i : ℝ) + 1) * (β₀ / (N * (i + 1) + i + 1 : ℕ)) = β₀ / (N + 1 : ℕ) := fun i ↦ by
+  have h1 : ∀ i : ℕ, ((i : ℝ) + 1) * (β₀ / (N * (i + 1) + i + 1 : ℕ)) =
+      β₀ / (N + 1 : ℕ) := fun i ↦ by
     push_cast
     field_simp
     ring
