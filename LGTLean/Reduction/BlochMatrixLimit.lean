@@ -15,8 +15,10 @@ Let `S_i(k)` and `Y_i(k)` be matrices of a fixed size whose elements are Fourier
 the periods `P_i → ∞`, of numbers that decay exponentially and converge
 (`LGT.eventually_norm_torusSum_sub_le`). If `|v| ≤ 8 |S_i(k) v|` for all `i`, `k` and `v`, then the
 matrices `N_i(k)` with `S_i(k) N_i(k) = Y_i(k)` converge, uniformly on a strip around the real
-momenta, to one matrix `F(k)`, which is holomorphic in the strip (`LGT.exists_matrix_limit`). For
-matrices of the size one this is `LGT.exists_dispersion_limit`.
+momenta, to one matrix `F(k)`, which is holomorphic in the strip (`LGT.exists_matrix_limit`).
+
+A limit of matrices that are similar to bounded Hermitian matrices has the characteristic polynomial
+of a Hermitian matrix (`LGT.exists_hermitian_limit`).
 
 The norm of a vector is the largest absolute value of its components.
 -/
@@ -84,7 +86,7 @@ theorem differentiableOn_det {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ
   have h1 : ∀ (σ : Equiv.Perm Q) (u : Finset Q),
       DifferentiableOn ℂ (fun k ↦ ∏ q ∈ u, A k (σ q) q) s := fun σ u ↦ by
     induction u using Finset.induction_on with
-    | empty => simpa using differentiableOn_const (1 : ℂ)
+    | empty => simp
     | insert q u hq ih =>
       simp only [Finset.prod_insert hq]
       exact (h _ _).fun_mul ih
@@ -211,8 +213,8 @@ end Limit
 
 omit [DecidableEq Q] in
 /-- **The bounds for the Fourier sums of two families of vectors** on the torus, with several
-vectors at each point: `g_{(x, q)}` with almost orthogonal members and `y_{(x, q)}` with small matrix
-elements. -/
+vectors at each point: `g_{(x, q)}` with almost orthogonal members and `y_{(x, q)}` with small
+matrix elements. -/
 theorem torusSum_pair_bounds [DecidableEq Q] {D P : ℕ} [NeZero P] [Fact (1 < P)] {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] {g y : (Fin D → ZMod P) × Q → H}
     {p : (Fin D → ℤ) → Fin D → ZMod P} (hp : ∀ w, p (minRep w) = w + p 0) {ζ : ℂ} {η K : ℝ}
@@ -328,6 +330,63 @@ theorem spectrum_eq_of_charpoly_eq {M N : Matrix Q Q ℂ} (h : N.charpoly = M.ch
     spectrum ℂ N = spectrum ℂ M := by
   ext z
   rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Matrix.mem_spectrum_iff_isRoot_charpoly, h]
+
+/-- The points of the spectrum of a matrix are the zeros of a determinant. -/
+theorem mem_spectrum_iff_det {M : Matrix Q Q ℂ} {z : ℂ} :
+    z ∈ spectrum ℂ M ↔ (M - z • 1).det = 0 := by
+  rw [spectrum.mem_iff, ← IsUnit.neg_iff, neg_sub, Algebra.algebraMap_eq_smul_one,
+    Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not]
+
+/-- The eigenvalues of a matrix close to a multiple of the identity. -/
+theorem norm_sub_le_of_mem_spectrum {M : Matrix Q Q ℂ} {e z : ℂ} {δ : ℝ} (hδ : 0 ≤ δ)
+    (h : ∀ q q', ‖(M - e • 1) q q'‖ ≤ δ) (hz : z ∈ spectrum ℂ M) :
+    ‖z - e‖ ≤ Fintype.card Q * δ := by
+  obtain ⟨v, hv, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 (mem_spectrum_iff_det.1 hz)
+  have h1 := norm_mulVec_le_of_entries hδ h v
+  have h2 : (M - e • 1) *ᵥ v = (z - e) • v := by
+    rw [sub_mulVec, sub_eq_zero, smul_mulVec, one_mulVec] at hv0
+    rw [sub_mulVec, smul_mulVec, one_mulVec, hv0, sub_smul]
+  rw [h2, norm_smul] at h1
+  exact le_of_mul_le_mul_right h1 (norm_pos_iff.2 hv)
+
+open scoped ComplexOrder in
+/-- The eigenvalues of a Hermitian matrix are real. -/
+theorem im_eq_zero_of_mem_spectrum {N : Matrix Q Q ℂ} (hN : N.IsHermitian) {z : ℂ}
+    (hz : z ∈ spectrum ℂ N) : z.im = 0 := by
+  obtain ⟨v, hv, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 (mem_spectrum_iff_det.1 hz)
+  rw [sub_mulVec, sub_eq_zero, smul_mulVec, one_mulVec] at hv0
+  have h1 : star (star v ⬝ᵥ N *ᵥ v) = star v ⬝ᵥ N *ᵥ v := by
+    rw [← star_dotProduct_star, star_star, star_mulVec, hN.eq, ← dotProduct_mulVec]
+  have h2 : star v ⬝ᵥ v ≠ 0 := fun h ↦
+    hv (dotProduct_self_star_eq_zero.1 ((dotProduct_comm _ _).trans h))
+  have h3 : star (star v ⬝ᵥ v) = star v ⬝ᵥ v := by
+    rw [← star_dotProduct_star, star_star]
+  rw [hv0, dotProduct_smul, smul_eq_mul, star_mul', h3] at h1
+  exact Complex.conj_eq_iff_im.1 (mul_right_cancel₀ h2 h1)
+
+/-- **The determinant is uniformly continuous on matrices with bounded elements.** -/
+theorem exists_norm_det_sub_lt (Q : Type*) [Fintype Q] [DecidableEq Q] (R : ℝ) {ε : ℝ}
+    (hε : 0 < ε) : ∃ δ > 0, ∀ A B : Matrix Q Q ℂ, (∀ q q', ‖A q q'‖ ≤ R) →
+      (∀ q q', ‖(B - A) q q'‖ ≤ δ) → ‖B.det - A.det‖ < ε := by
+  have hc : Continuous fun A : Q → Q → ℂ ↦ (Matrix.of A).det :=
+    Continuous.matrix_det continuous_id
+  have h1 := (isCompact_closedBall (0 : Q → Q → ℂ) (|R| + 1)).uniformContinuousOn_of_continuous
+    hc.continuousOn
+  obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.1 h1 ε hε
+  refine ⟨min 1 (δ / 2), lt_min one_pos (half_pos hδ), fun A B hA hB ↦ ?_⟩
+  have h2 : ∀ {r : ℝ} {C : Q → Q → ℂ}, 0 ≤ r → (∀ q q', ‖C q q'‖ ≤ r) → ‖C‖ ≤ r :=
+    fun hr hC ↦ (pi_norm_le_iff_of_nonneg hr).2 fun q ↦ (pi_norm_le_iff_of_nonneg hr).2 (hC q)
+  rw [← dist_eq_norm]
+  refine h (fun q q' ↦ B q q') (mem_closedBall_zero_iff.2 (h2 (by positivity) fun q q' ↦ ?_))
+    (fun q q' ↦ A q q') (mem_closedBall_zero_iff.2 (h2 (by positivity) fun q q' ↦
+      (hA q q').trans (by linarith [le_abs_self R]))) ?_
+  · have h3 := norm_le_norm_add_norm_sub' (B q q') (A q q')
+    have h4 := (hB q q').trans (min_le_left _ _)
+    rw [Matrix.sub_apply] at h4
+    linarith [hA q q', le_abs_self R]
+  · refine (dist_eq_norm _ _).trans_lt ((h2 (half_pos hδ).le fun q q' ↦ ?_).trans_lt
+      (half_lt_self hδ))
+    exact (hB q q').trans (min_le_right _ _)
 
 end Hermitian
 
