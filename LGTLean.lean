@@ -1035,6 +1035,7 @@ import LGTLean.Net.EntropyZeroRows
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.EulerianCount
 import LGTLean.Net.EulerianRelations
+import LGTLean.Net.EulerianSplit
 import LGTLean.Net.ExponentialFamily
 import LGTLean.Net.FermionModes
 import LGTLean.Net.FermionOccupation
