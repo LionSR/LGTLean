@@ -166,6 +166,7 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingGauge
+import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
@@ -1488,6 +1489,7 @@ import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.IsingCorrelations
 import LGTLean.Net.IsingRandomCluster
 import LGTLean.Net.IsingSimonLieb
+import LGTLean.Net.IsingWiredFree
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
