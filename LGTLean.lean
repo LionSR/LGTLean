@@ -2064,6 +2064,7 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VacuumPenaltyGap
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist
