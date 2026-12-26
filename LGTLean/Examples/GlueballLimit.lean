@@ -214,7 +214,8 @@ theorem IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal (hP : Tendsto P l atTop
 
 end Family
 
-/-- **The scalar products of the created states on the tori converge**, for the projections `g'_p` of
+/-- **The scalar products of the created states on the tori converge**, for the projections `g'_p`
+of
 `tr U_p Ψ_0` on the band of glueballs and for `y_p = (H - E_0 - 3 a) g'_p`. -/
 theorem exists_tendsto_projections {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
     [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}

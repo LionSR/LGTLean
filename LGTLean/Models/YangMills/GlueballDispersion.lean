@@ -192,7 +192,7 @@ theorem relabelL2_torusLinkShift_mem {κ : Type*} {b : Module.Basis κ ℂ (Spac
     (torusLinkShift v) (σ := Equiv.addRight v) (src_torusLinkShift v) (dst_torusLinkShift v) hψ
 
 /-- The translations on the states that a Wilson loop creates from an eigenvector of them. -/
-private theorem IsLinkBasis.relabelL2_loopOperator_shift {κ : Type*}
+theorem IsLinkBasis.relabelL2_loopOperator_shift {κ : Type*}
     {b : Module.Basis κ ℂ (Space D₀)} {ev : κ → ℝ} {o : κ} {c : ℝ}
     (hb : IsLinkBasis μ hD hU T b ev o c) {L D : ℕ} [NeZero L] (v : Fin D → ZMod L)
     (p : PlaquetteIndex L D) (r : Bool) {Ω : ConfigL2 ((Fin D → ZMod L) × Fin D) κ} {z : ℂ}
