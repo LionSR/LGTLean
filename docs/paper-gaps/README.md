@@ -19,6 +19,19 @@ truncated link space.
 
 Notes:
 
+- `clll24_local_kl_count.tex` (false source, resolved): in arXiv:2402.16780
+  the code distance is `min(4, L)`, not 4, on the periodic lattice. The local
+  KL error set used for the fidelity "lower bound" (line 401) contains two
+  patterns with the same syndrome, so it is not correctable. The MED set is
+  correctable (computer check).
+- `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
+  bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
+  dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,
+  and `(D+1)N` for `d = 3`.
+- `srw24_css_hamming_length.tex` (local correction, resolved): in the proof
+  of Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293 the `r` of
+  eq. `rlog` is not an integer (`M = 64` needs `127` qubits); the lemma holds
+  with an inner code of disjoint affine `3`-flats, `n ≤ M + 2 log₂ M + 17`.
 - `bccj13_schwinger_link_variable.tex` (local correction, resolved): the spin
   Hamiltonian `eq:Hspin` of arXiv:1305.3765 omits the link variable in its
   hopping term while keeping the electric field operators; the formalized
