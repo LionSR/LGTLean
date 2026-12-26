@@ -53,6 +53,8 @@ namespace QuantumLink
 
 namespace SpinS
 
+open QuantumLinkRing (gaussSupport termSupport)
+
 /-! ### One spin -/
 
 /-- `σ⁺` on one site; `true` is spin up. -/

@@ -104,15 +104,15 @@ def fluxDist (N : ℕ) (e : E) (l : E → ZMod N) : ℤ :=
   |(l e).valMinAbs|
 
 /-- The electric energy of a link of the `ℤ_N` theory. -/
-def electricZN (N : ℕ) (g : ℝ) (_ : E) (z : ℤ) : ℝ :=
+def linkElectricZN (N : ℕ) (g : ℝ) (_ : E) (z : ℤ) : ℝ :=
   coupling N g * (1 - cos (2 * π / N * z))
 
 omit [Fintype E] [DecidableEq E] in
-theorem electricZN_fluxDist [NeZero N] (e : E) (l : E → ZMod N) :
-    electricZN N g e (fluxDist N e l) = coupling N g * (1 - cos (2 * π / N * (l e).val)) := by
+theorem linkElectricZN_fluxDist [NeZero N] (e : E) (l : E → ZMod N) :
+    linkElectricZN N g e (fluxDist N e l) = coupling N g * (1 - cos (2 * π / N * (l e).val)) := by
   have h1 := cos_val_intCast (N := N) (l e).valMinAbs
   rw [ZMod.coe_valMinAbs] at h1
-  rw [electricZN, h1, fluxDist, Int.cast_abs, ← abs_of_nonneg (by positivity : 0 ≤ 2 * π / N),
+  rw [linkElectricZN, h1, fluxDist, Int.cast_abs, ← abs_of_nonneg (by positivity : 0 ≤ 2 * π / N),
     ← abs_mul, cos_abs, abs_of_nonneg (by positivity)]
 
 omit [Fintype E] [DecidableEq E] in
@@ -141,12 +141,12 @@ theorem abs_fluxDist_add_sub_le [NeZero N] (e : E) (l : E → ZMod N) {w : E →
 /-- **The `ℤ_N` theory is local** in the net of the operators on the links, with the distance of the
 flux from zero as the level of a link. -/
 theorem isLocalHopZN [NeZero N] (hflow : ∀ p e, |(plaq p).2.flow e| ≤ 1) :
-    IsLocalHop (linkNet E (ZMod N)) (hopDataZN Λ plaq N g) (fluxDist N) (electricZN N g)
+    IsLocalHop (linkNet E (ZMod N)) (hopDataZN Λ plaq N g) (fluxDist N) (linkElectricZN N g)
       (CompactQED.plaquetteLinks plaq) where
   diag_eq l := by
     change coupling N g * ∑ e, (1 - cos (2 * π / N * (l e).val)) = _
     rw [mul_sum]
-    exact sum_congr rfl fun e _ ↦ (electricZN_fluxDist e l).symm
+    exact sum_congr rfl fun e _ ↦ (linkElectricZN_fluxDist e l).symm
   abs_sub_le p e l := abs_fluxDist_add_sub_le e l (hflow p e)
   eq_of_notMem p e he l := by
     change |((l e + ((plaq p).2.flow e : ZMod N))).valMinAbs| = |(l e).valMinAbs|
@@ -264,7 +264,7 @@ theorem norm_local_observable_sub_le [Fintype P] [NeZero N] (hg : g ≠ 0)
   have hb : ∀ p, 2 * |(CompactQED.hopData Λ plaq g).bound p| ≤ 1 / g ^ 2 :=
     CompactQED.two_mul_bound_le
   refine norm_local_observable_sub_local_observable_le_of_register (δ := δ) (J := 1 / g ^ 2)
-    (J₁ := 2 / g ^ 2) (r := reduce E N) (ψ := electricZN N g)
+    (J₁ := 2 / g ^ 2) (r := reduce E N) (ψ := linkElectricZN N g)
     (CompactQED.isLocalHop (g := g) hflow) (isLocalHopZN (g := g) hflow)
     hb hb hδ0 (by positivity) ?_ hε
     (CompactQED.card_filter_mem_plaquetteLinks_le hn) hq1 (CompactQED.card_plaquetteLinks_le hq)
