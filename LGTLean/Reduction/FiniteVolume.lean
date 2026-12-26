@@ -42,6 +42,8 @@ The statements mention no gauge theory; the file moves to QICLean with `LGT.Flux
 
 ## Main results
 
+* `LGT.FluxTail.IsFinsuppFluxSystem.groundEnergy_mul_norm_sq_add_le` — a lower bound of the energy
+  of a finite volume.
 * `LGT.FluxTail.IsFinsuppFluxSystem.isVolumeGroundState` — **the ground state of a finite volume**.
 * `LGT.FluxTail.IsFinsuppFluxSystem.exists_eq_extendZero` — **every ground state of a finite
   volume** is of this form.
@@ -246,11 +248,12 @@ variable {𝓗₁ : HopData (Y → B) F} (h₁ : IsFluxSystem 𝓗₁ φ c fun (
 
 include h h₁ hY
 
-/-- **The energy of the finite system is a lower bound** of the energy of `H_F` in every state of
-finite support on the infinite set of links. -/
-theorem groundEnergy_mul_norm_sq_le (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 0)
+/-- The energy of `H_F` in a state of finite support on the infinite set of links is at least the
+least energy of the finite system and the diagonal energy of the links outside `Y`. -/
+theorem groundEnergy_mul_norm_sq_add_le (hφ : ∀ b, 0 ≤ φ b)
     {y : ℓ²(E →₀ B, ℂ)} (hy : y ∈ trialStates (Set.univ : Set (E →₀ B))) :
-    𝓗₁.groundEnergy Set.univ * ‖y‖ ^ 2 ≤ energy 𝓗.diag (∑ k ∈ F, hop 𝓗 k) y := by
+    𝓗₁.groundEnergy Set.univ * ‖y‖ ^ 2 +
+      ∑' x, (𝓗.diag x - ∑ e ∈ Y, φ (x e)) * ‖y x‖ ^ 2 ≤ energy 𝓗.diag (∑ k ∈ F, hop 𝓗 k) y := by
   have hj : Function.Injective (DFunLike.coe : (E →₀ B) → E → B) := DFunLike.coe_injective
   set y' : (E → B) → ℂ := Function.extend DFunLike.coe y 0 with hy'
   have hy1 : ∀ x : E →₀ B, y' x = y x := fun x ↦ hj.extend_apply _ _ x
@@ -290,17 +293,33 @@ theorem groundEnergy_mul_norm_sq_le (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 0)
   simp only [h4] at h2
   have hs : ∀ G : (E →₀ B) → ℝ, Summable fun x ↦ G x * ‖y x‖ ^ 2 := fun G ↦
     summable_of_hasFiniteSupport (hy.1.subset fun x hx h ↦ hx (by simp [h]))
-  have h6 : ∑' x : E →₀ B, (∑ e : Y, φ (x e)) * ‖y x‖ ^ 2 ≤ ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 := by
-    classical
-    refine Summable.tsum_le_tsum (fun x ↦ mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) (hs _)
-      (hs _)
-    rw [h.diag, Finset.sum_coe_sort Y fun e ↦ φ (x e), Finsupp.sum_of_support_subset x
-      (Finset.subset_union_right (s₁ := Y)) _ fun _ _ ↦ hφ0]
-    exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun _ _ _ ↦ hφ _
+  have h6 : ∑' x : E →₀ B, (∑ e : Y, φ (x e)) * ‖y x‖ ^ 2 +
+      ∑' x, (𝓗.diag x - ∑ e ∈ Y, φ (x e)) * ‖y x‖ ^ 2 = ∑' x, 𝓗.diag x * ‖y x‖ ^ 2 := by
+    rw [← (hs _).tsum_add (hs _)]
+    refine tsum_congr fun x ↦ ?_
+    rw [Finset.sum_coe_sort Y fun e ↦ φ (x e), ← add_mul, add_sub_cancel]
   rw [energy, _root_.sum_apply, inner_sum, Complex.re_sum]
   simp only [h.re_inner_hop]
-  rw [sum_neg_distrib, ← mul_sum, ← Finset.sum_coe_sort F, ← sub_eq_add_neg]
-  exact h2.trans (sub_le_sub_right h6 _)
+  rw [sum_neg_distrib, ← mul_sum, ← Finset.sum_coe_sort F, ← sub_eq_add_neg, ← h6]
+  linarith
+
+omit h₁ hY in
+/-- The diagonal energy is at least that of the links in `Y`. -/
+theorem sum_le_diag (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 0) (x : E →₀ B) :
+    ∑ e ∈ Y, φ (x e) ≤ 𝓗.diag x := by
+  classical
+  rw [h.diag, Finsupp.sum_of_support_subset x (Finset.subset_union_right (s₁ := Y)) _
+    fun _ _ ↦ hφ0]
+  exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun _ _ _ ↦ hφ _
+
+/-- **The energy of the finite system is a lower bound** of the energy of `H_F` in every state of
+finite support on the infinite set of links. -/
+theorem groundEnergy_mul_norm_sq_le (hφ : ∀ b, 0 ≤ φ b) (hφ0 : φ 0 = 0)
+    {y : ℓ²(E →₀ B, ℂ)} (hy : y ∈ trialStates (Set.univ : Set (E →₀ B))) :
+    𝓗₁.groundEnergy Set.univ * ‖y‖ ^ 2 ≤ energy 𝓗.diag (∑ k ∈ F, hop 𝓗 k) y :=
+  (le_add_of_nonneg_right (tsum_nonneg fun x ↦ mul_nonneg
+    (sub_nonneg.2 (h.sum_le_diag hφ hφ0 x)) (sq_nonneg _))).trans
+      (h.groundEnergy_mul_norm_sq_add_le h₁ hY hφ hy)
 
 variable [DecidableEq E]
 

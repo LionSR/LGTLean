@@ -54,7 +54,8 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 * `LGT.tendstoUniformlyOn_limitDynamics` — **the limit of infinite volume**.
 * `LGT.norm_limitDynamics_sub_le` — the error of a finite volume.
 * `LGT.limitDynamics_add` — the group law.
-* `LGT.norm_lie_limitDynamics_le` — the Lieb–Robinson bound.
+* `LGT.norm_lie_localDynamics_le_of_isUniform`, `LGT.norm_lie_limitDynamics_le` — the Lieb–Robinson
+  bound.
 * `LGT.semiconjBy_limitDynamics`, `LGT.phaseConj_limitDynamics` — the symmetries.
 -/
 
@@ -118,6 +119,27 @@ theorem norm_localDynamics_sub_localDynamics_le (hΦ : Φ.IsUniform n q J) (hd :
   refine (norm_sub_le_norm_sub_add_norm_sub _ (localDynamics d hΦ.isSelfAdjoint_term
     (ball S Y R) t B) _).trans ((add_le_add h2 h1).trans (le_of_eq ?_))
   ring
+
+/-- **The Lieb–Robinson bound for a uniformly bounded interaction**, with an arbitrary on-site term
+`d` and any finite set `F` of terms: if no term reached from `Y` in fewer than `r` steps has a site
+in `Z`, then `‖[A, τ^F_t(B)]‖ ≤ 4 ‖A‖ ‖B‖ |Z| n J |t| (2 q n J |t|)^r / (r + 1)!`. -/
+theorem norm_lie_localDynamics_le_of_isUniform (hΦ : Φ.IsUniform n q J) (hd : IsOnSite 𝔄 d)
+    (hA : A ∈ 𝔄.region Z) (hB : B ∈ 𝔄.region Y) (hZY : Disjoint Z Y) (F : Finset K) {r : ℕ}
+    (hr : ∀ k ∈ ball S Y r, Disjoint (S k) Z) (t : ℝ) :
+    ‖⁅A, localDynamics d hΦ.isSelfAdjoint_term F t B⁆‖ ≤
+      4 * ‖A‖ * ‖B‖ * (Z.card * n * (J * |t|)) *
+        ((2 * (q * n) * (J * |t|)) ^ r / (r + 1).factorial) := by
+  classical
+  have hJ := hΦ.bound_nonneg
+  refine (norm_lie_localDynamics_le hΦ.isSelfAdjoint_term hd hΦ.sum_near_le (by positivity) hA hB
+    hZY F (u := Z.card * n * J) ?_ hr t).trans (le_of_eq ?_)
+  · have h3 := hΦ.sum_reach_le Z 0
+    rw [pow_zero, mul_one] at h3
+    exact (sum_le_sum_of_subset_of_nonneg (fun k hk ↦ mem_reach_zero.2 (mem_filter.1 hk).2)
+      fun _ _ _ ↦ norm_nonneg _).trans h3
+  · rw [pow_succ |t|, show 2 * ((q : ℝ) * n) * (J * |t|) = 2 * (q * n * J) * |t| by ring,
+      mul_pow _ |t|]
+    ring
 
 end Volume
 
@@ -282,6 +304,10 @@ theorem norm_limitDynamics_sub_le [DecidableEq K] [IsLocallyFinite S] (hB : B �
     ((eventually_ge_atTop F).mono fun _ hF' ↦
       norm_localDynamics_sub_localDynamics_le hΦ hd hB hF (hF.trans hF') t)
 
+theorem norm_limitDynamics (t : ℝ) (A : starQuasiLocal h𝔄) : ‖limitDynamics h𝔄 hΦ hd t A‖ = ‖A‖ :=
+  tendsto_nhds_unique (tendsto_limitDynamics h𝔄 hΦ hd t A).norm
+    (tendsto_const_nhds.congr fun F ↦ (norm_localDynamics _ F t _).symm)
+
 @[simp]
 theorem limitDynamics_zero (A : starQuasiLocal h𝔄) : limitDynamics h𝔄 hΦ hd 0 A = A :=
   Subtype.ext (limitOp_zero h𝔄 hΦ hd A.2)
@@ -339,17 +365,8 @@ theorem norm_lie_limitDynamics_le [DecidableEq K] [IsLocallyFinite S] (hA : A �
         ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))⁆) := by
     simp only [Ring.lie_def]
     exact (h1.const_mul A).sub (h1.mul_const A)
-  have hJ := hΦ.bound_nonneg
-  refine le_of_tendsto h2.norm (Eventually.of_forall fun F ↦ ?_)
-  refine (norm_lie_localDynamics_le hΦ.isSelfAdjoint_term hd hΦ.sum_near_le (by positivity) hA hB
-    hZY F (u := Z.card * n * J) ?_ hr t).trans (le_of_eq ?_)
-  · have h3 := hΦ.sum_reach_le Z 0
-    rw [pow_zero, mul_one] at h3
-    exact (sum_le_sum_of_subset_of_nonneg (fun k hk ↦ mem_reach_zero.2 (mem_filter.1 hk).2)
-      fun _ _ _ ↦ norm_nonneg _).trans h3
-  · rw [pow_succ |t|, show 2 * ((q : ℝ) * n) * (J * |t|) = 2 * (q * n * J) * |t| by ring,
-      mul_pow _ |t|]
-    ring
+  exact le_of_tendsto h2.norm (Eventually.of_forall fun F ↦
+    norm_lie_localDynamics_le_of_isUniform hΦ hd hA hB hZY F hr t)
 
 /-- **The symmetries of the Hamiltonian are symmetries of the dynamics in infinite volume.** Let the
 bounded operator `C` commute with the phases `e^{-i s d}` and with every term `h_k`, for example a

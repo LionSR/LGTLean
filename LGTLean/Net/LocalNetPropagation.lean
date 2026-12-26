@@ -51,6 +51,7 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 * `ManyBody.LocalNet.commute_flow` — on-site terms do not spread an operator.
 * `ManyBody.LocalNet.Interaction.norm_lie_flow_le` — **the Lieb–Robinson bound in a net**.
 * `ManyBody.card_reach_le` — the growth of the number of terms.
+* `ManyBody.exists_le_of_mem_ball` — the distance of the terms reached in a number of steps.
 -/
 
 open Finset
@@ -117,6 +118,30 @@ theorem mem_reach_succ {r : ℕ} {k : K} : k ∈ reach S Y (r + 1) ↔ ∃ j ∈
 
 theorem mem_ball {R : ℕ} {k : K} : k ∈ ball S Y R ↔ ∃ r, r < R ∧ k ∈ reach S Y r := by
   simp [ball]
+
+/-- **The distance of the terms reached in `r` steps.** Let `δ` satisfy the triangle inequality, and
+let any two sites of the same support have distance at most `c`. Every site of a term reached from
+`Y` in fewer than `r` steps has distance at most `c r` from a site of `Y`. -/
+theorem exists_le_of_mem_ball {δ : V → V → ℕ} (hδ : ∀ u v w, δ u w ≤ δ u v + δ v w) {c : ℕ}
+    (hS : ∀ k, ∀ v ∈ S k, ∀ w ∈ S k, δ v w ≤ c) {r : ℕ} {k : K} (hk : k ∈ ball S Y r) {v : V}
+    (hv : v ∈ S k) : ∃ y ∈ Y, δ v y ≤ c * r := by
+  have h : ∀ r, ∀ k ∈ reach S Y r, ∀ v ∈ S k, ∃ y ∈ Y, δ v y ≤ c * (r + 1) := by
+    intro r
+    induction r with
+    | zero =>
+      intro k hk v hv
+      obtain ⟨y, hy, hyY⟩ := not_disjoint_iff.1 (mem_reach_zero.1 hk)
+      exact ⟨y, hyY, by simpa using hS k v hv y hy⟩
+    | succ r ih =>
+      intro k hk v hv
+      obtain ⟨j, hj, hkj⟩ := mem_reach_succ.1 hk
+      obtain ⟨w, hw, hwk⟩ := not_disjoint_iff.1 (mem_near.1 hkj)
+      obtain ⟨y, hyY, hy⟩ := ih j hj w hw
+      refine ⟨y, hyY, (hδ v w y).trans ((add_le_add (hS k v hv w hwk) hy).trans (le_of_eq ?_))⟩
+      ring
+  obtain ⟨r', hr', hk'⟩ := mem_ball.1 hk
+  obtain ⟨y, hy, hle⟩ := h r' k hk' v hv
+  exact ⟨y, hy, hle.trans (Nat.mul_le_mul_left c hr')⟩
 
 /-- **The number of terms reached in `r` steps** is at most `N₀ b^r`. -/
 theorem card_reach_le {b : ℕ} (hb : ∀ j, (near S j).card ≤ b) (r : ℕ) :
