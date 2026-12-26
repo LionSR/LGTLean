@@ -1482,6 +1482,7 @@ import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterMatrix
+import LGTLean.Net.RelativeFlow
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ReorderingSign
 import LGTLean.Net.ResolventFlow
@@ -2052,6 +2053,7 @@ import LGTLean.Reduction.LocalDynamics
 import LGTLean.Reduction.LocalExcitation
 import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalRelativeEvolution
 import LGTLean.Reduction.LocalShiftSystem
 import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
@@ -2059,6 +2061,7 @@ import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
