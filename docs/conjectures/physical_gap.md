@@ -259,10 +259,12 @@ Of 2026-12-25, by a reader who did not write it. Read were the statements of `LG
 1. **The gap is over all numbers of fermions**, at the chemical potential contained in the `m_v`. A ground state with a fixed number of baryons that is not the lowest of all is not covered. The ground state must be unique.
 2. **The same `Δ` for all `L`.** If two vacua are nearly degenerate, as is expected for massless staggered fermions with a broken chiral symmetry, the splitting goes to zero with `L` and the hypothesis fails.
 3. `C` depends on `g` and `Δ`, with no control as `g → 0`: nothing follows for the continuum limit.
-4. The amplitudes are numbers, one species of fermions with `N` colours is at a vertex. Dirac matrices and flavours are not in the statement for `SU(N)`.
+4. The amplitudes are numbers, one species of fermions with `N` colours is at a vertex. Dirac matrices are not in the statement for `SU(N)`. Several flavours with different masses and chemical potentials, all with the same amplitudes `t_e`, are in the corollary below.
 5. **Boundary conditions.** Masses and amplitudes have the period `ℓ`. A sign on one seam does not. Antiperiodic fermions are covered in another form: the phases `ψ_v ↦ e^{iπ x/L} ψ_v` spread the sign, and `t_e` becomes `t_e e^{± iπ/L}`, which has the period of `t_e` and the same modulus (a remark on paper).
 6. **Rectangles** with `a' = L` go around the torus. The bound is `C (L + b')` also then, and for `a' = b' = L` the statement is trivial. The links of the rectangle are those that *begin* in it, not all that touch it.
 7. **`L = 2`** is allowed. Then two different links join neighbouring vertices in each direction, so this is not the `2 × 2` square with single links.
+
+**Staggered quarks with flavours and a chemical potential** (`Examples/StaggeredFlavours.lean`): `LGT.YangMills.exists_fermionEntropy_le_torus_staggered`. The theorem for `SU(N)`, `N ≥ 2`, with `N_f ≥ 1` flavours and the masses `(-1)^v M_f - μ_f`, on the `L × L` torus with `L` even and amplitudes of period two. `C` is uniform in `M_f`, `μ_f` and `t_e` within given bounds. The masses `m_{vf}` of any period: `LGT.YangMills.exists_fermionEntropy_le_torus_flavours`. The fermions have the modes colour times flavour, with the representation `D ⊗ 1`; its electric energy and trace are `E²/N_f` and `N_f tr`, which is proved in `Realization/FlavourRepresentation.lean`, so the couplings in the statement are `N_f g²/2` and `1/(2g² N_f)`. **The gap is a hypothesis**, over all fermion numbers and with a unique ground state. So a state with a broken flavour symmetry or with a finite density of baryons without a gap is not covered, and the theorem does not say for which `μ_f` there is a gap.
 
 ## The general theorem
 
