@@ -260,6 +260,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:cond-mat/0508554v3](https://arxiv.org/abs/cond-mat/0508554v3) | Solving Gapped Hamiltonians Locally | M. B. Hastings | `proj3new.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2505.02553v3](https://arxiv.org/abs/2505.02553v3) | Exponential improvement in quantum simulations of bosons | Masanori Hanada, Shunji Matsuura, Emanuele Mendicelli, Enrico Rinaldi | `arxiv_v3.tex` | CC BY 4.0 |
+| [arXiv:2110.00968v2](https://arxiv.org/abs/2110.00968v2) | Coarse grained intermolecular interactions on quantum processors | Lewis W. Anderson, Martin Kiffner, Panagiotis Kl. Barkoutsos, Ivano Tavernelli, Jason Crain, Dieter Jaksch | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
