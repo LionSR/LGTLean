@@ -357,6 +357,9 @@ Notes:
   toric-code limit (arXiv:1407.1025, lines 249–283) on the torus without the
   ground-space degeneracy; Wegner's duality, not in the sources, under two
   hypotheses on the plaquettes that hold on the open rectangle.
+- `z4_square_scope.tex` (scope restriction, open): the equivalence of the `ℤ₄`
+  theory with two copies of the `ℤ₂` theory (arXiv:2503.20566) is proved on open
+  rectangles without charges; on a torus the spectra differ.
 - `zcr16_u1_strong_coupling_gap.tex` (scope restriction, open): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
   lines 1075–1132) is formalized on finite lattices, with the gap `2g²` of

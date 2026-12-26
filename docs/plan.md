@@ -2747,6 +2747,11 @@ mass term for the family `A`, and the family `D`.
 `Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
 
+The `ℤ₄` gauge theory on an open rectangle (`Examples/Z4Square.lean`, record in
+[`conjectures/z4_two_copies_of_z2.md`](conjectures/z4_two_copies_of_z2.md)): it is unitarily equivalent to two copies of the
+`ℤ₂` theory at half the energy, as conjectured in arXiv:2503.20566. `Gauge/Lattices/RectangleHeights.lean` has the duality of
+fluxes and heights for every abelian group. Left: the torus, sector by sector.
+
 Pauli circuits for the `ℤ₂` gauge theory on an open chain (`Models/Z2Chain/`, record in
 [`conjectures/z2_pauli_circuits.md`](conjectures/z2_pauli_circuits.md)): the Lie algebras of the two circuits of arXiv:2507.19203
 for every `N`, as `sp(2^{n-1})` and as a direct sum of `su(2^{N-1})` over half of the Gauss sectors. They are consequences of the
