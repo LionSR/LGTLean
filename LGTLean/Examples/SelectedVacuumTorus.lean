@@ -15,15 +15,15 @@ The theorem of `LGTLean/Examples/SelectedVacuumAreaLaw.lean` on the `L × L` tor
 matrix group with canonical fermions, on the untruncated link spaces.
 
 * `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus`: let `H` have a gap on the
-  gauge-invariant states above finitely many nearly degenerate states with the span `W`, let the mean
-  of the electric energy of every link be bounded in every state of `W`, and let a local order
-  parameter be diagonal in an orthonormal basis `v_j` of `W` with separate values. Then for every `j`
-  there is a bounded local term `h` such that `H + h` has a unique gauge-invariant ground state `χ`
-  near `v_j`, with a gap, and the entropy of every `a' × b'` rectangle in `χ` is at most
+  gauge-invariant states above finitely many nearly degenerate states with the span `W`, let the
+  mean of the electric energy of every link be bounded in every state of `W`, and let a local order
+  parameter be diagonal in an orthonormal basis `v_j` of `W` with separate values. Then for every
+  `j` there is a bounded local term `h` such that `H + h` has a unique gauge-invariant ground state
+  `χ` near `v_j`, with a gap, and the entropy of every `a' × b'` rectangle in `χ` is at most
   `C (a' + b')`.
-* `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair`: **two vacua.** It is enough
-  that the order parameter has expectation values that differ by at least `ε` in two normalized states
-  of `W`. The basis `v_j` is then a conclusion.
+* `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair`: **two vacua.** It is
+  enough that the order parameter has expectation values that differ by at least `ε` in two
+  normalized states of `W`. The basis `v_j` is then a conclusion.
 
 The hypotheses on the low states have the form of the conclusions of
 `LGT.PatternGap.exists_isGappedGroundSpaceOn`.
@@ -31,7 +31,7 @@ The hypotheses on the low states have the form of the conclusions of
 **The entropy of the `v_j` is not bounded here**, only that of the ground states `χ` of `H + h`.
 -/
 
-open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PlanarLinks
+open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PlanarLinks LGT.TorusFolding
 open scoped InnerProductSpace lp TensorProduct ENNReal
 
 noncomputable section
@@ -82,9 +82,9 @@ theorem FluxTail.exists_diagonal_basis {Ψ : J → F} (hΨ : Orthonormal ℂ Ψ)
     simp only [σ.injective.eq_iff, mul_ite, mul_one, mul_zero]
     rfl
 
-/-- **Two vacua**: if a self-adjoint operator has expectation values that differ by at least `ε` in two
-normalized vectors of a space of dimension two, its values in the diagonal basis differ by at least
-`ε`. -/
+/-- **Two vacua**: if a self-adjoint operator has expectation values that differ by at least `ε` in
+two normalized vectors of a space of dimension two, its values in the diagonal basis differ by at
+least `ε`. -/
 theorem FluxTail.exists_separated_basis (hJ : Fintype.card J = 2) {Ψ : J → F}
     (hΨ : Orthonormal ℂ Ψ) {A : F →L[ℂ] F} (hA : IsSelfAdjoint A) {w₁ w₂ : F}
     (h₁ : w₁ ∈ Submodule.span ℂ (Set.range Ψ)) (h₂ : w₂ ∈ Submodule.span ℂ (Set.range Ψ))
@@ -159,8 +159,8 @@ local notation "𝐄" L => (ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L
 include hb hT hTh ha₀ ha₁ hB hΔ hε hθ
 
 /-- **The area law for a selected vacuum on the torus.** For all bounds `0 < a₀ ≤ a₁`, `B`, `M₁`,
-`Δ > 0`, `q`, `n₀`, `R₀`, `ε > 0`, `ε_E` and `θ > 0` there are `C ≥ 0`, `J₀`, `N` and `δ₀ > 0` with the
-following property. Let `L ≥ 2`, and let the couplings and the matter be as in
+`Δ > 0`, `q`, `n₀`, `R₀`, `ε > 0`, `ε_E` and `θ > 0` there are `C ≥ 0`, `J₀`, `N` and `δ₀ > 0` with
+the following property. Let `L ≥ 2`, and let the couplings and the matter be as in
 `LGT.YangMills.MatterLattice.IsLinkBasis.exists_fermionEntropy_le_add_torus`. Let
 
 * `H` have a gap `Δ` on the gauge-invariant states above at most `q` states `Ψ_j` with energies in
@@ -226,8 +226,8 @@ theorem IsLinkBasis.exists_fermionEntropy_le_selected_torus (q : ℕ) :
   classical
   have hev (x : κ) : 0 ≤ ev x :=
     casimir_eigenvalue_nonneg hD hU μ hTh hb.haarInner_eq hb.casimir_eq x
-  set ε' := max εE 1 with hε'
-  have hε'0 : 0 < ε' := lt_max_of_lt_right one_pos
+  obtain ⟨ε', hε'0, hε'⟩ : ∃ ε' : ℝ, 0 < ε' ∧ εE ≤ ε' :=
+    ⟨max εE 1, lt_max_of_lt_right one_pos, le_max_left _ _⟩
   obtain ⟨R, N, J₀, ε₁, ε₂, δ₀, hδ₀, H⟩ := hb.exists_selected_vacuum hT hTh bm μ₀ 4 hB hΔ
     ha₀ hε hθ q n₀ (4 * ε')
   obtain ⟨C, hC, HA⟩ := hb.exists_fermionEntropy_le_add_torus (M₁ := M₁) hT hTh bm μ₀
@@ -241,8 +241,10 @@ theorem IsLinkBasis.exists_fermionEntropy_le_selected_torus (q : ℕ) :
       ‖cut {x : (𝐄 L) → κ × m | 4 * ε' < ev (x (.inl e)).1} w‖ ^ 2 ≤ 1 / 4 := fun e w hw hw1 ↦ by
     obtain ⟨h1, h2⟩ := hM e w hw
     rw [hw1, one_pow, mul_one] at h2
-    exact norm_cut_sq_le_of_mean_energy (w := fun x : κ × m ↦ ev x.1) hε'0 (fun x ↦ hev _) (.inl e)
-      h1 (h2.trans (le_max_left _ _)) (B := {x | 4 * ε' < ev x.1}) fun x hx ↦ le_of_lt hx
+    have h3 := norm_cut_sq_le_of_mean_energy (Ω := w) (w := fun x : κ × m ↦ ev x.1) (ε := ε') hε'0
+      (fun x ↦ hev _) (.inl e) h1 (h2.trans hε') (B := {x | 4 * ε' < ev x.1})
+      fun x hx ↦ le_of_lt hx
+    exact h3
   obtain ⟨hZ, hop, ch, χ, E₁, ⟨h1, h2, h3, h4, h5, h6⟩, hχ, hov, hen⟩ := H h hF
     (fun i ↦ card_loopSites_le hΛ i) (fun x ↦ card_filter_fermionSites_squareTorus_le x) hΛ.nodup r
     hΨ hδ hJ hM' hY hA hAp hAs hA1 hv hvΨ hdiag hsep j
@@ -264,14 +266,14 @@ theorem IsLinkBasis.exists_fermionEntropy_le_selected_torus (q : ℕ) :
   exact hχ
 
 /-- **The area law for two vacua on the torus, each selected by a local term.** Let `L ≥ 2`, the
-couplings, the matter, the low states `Ψ_1`, `Ψ_2`, their span `W` and the bound of the mean electric
-energies be as in `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus`. Let the
-order parameter `A`, `‖A‖ ≤ 1`, be self-adjoint, gauge invariant and even on `n₀` links and vertices
-that paths of at most `R₀` links connect, and let `⟨w₁, A w₁⟩ - ⟨w₂, A w₂⟩ ≥ ε` for two normalized
-vectors `w₁`, `w₂` of `W`. Then there is an orthonormal basis `v_1`, `v_2` of `W` in which the
-compression of `A` is diagonal, and for each `j` a bounded local term `h` as there, such that the
-ground state `χ` of `H + h` has the gap `Δ / 2`, is near `v_j`, and satisfies the area law for all
-rectangles. -/
+couplings, the matter, the low states `Ψ_1`, `Ψ_2`, their span `W` and the bound of the mean
+electric energies be as in `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus`. Let
+the order parameter `A`, `‖A‖ ≤ 1`, be self-adjoint, gauge invariant and even on `n₀` links and
+vertices that paths of at most `R₀` links connect, and let `⟨w₁, A w₁⟩ - ⟨w₂, A w₂⟩ ≥ ε` for two
+normalized vectors `w₁`, `w₂` of `W`. Then there is an orthonormal basis `v_1`, `v_2` of `W` in
+which the compression of `A` is diagonal, and for each `j` a bounded local term `h` as there, such
+that the ground state `χ` of `H + h` has the gap `Δ / 2`, is near `v_j`, and satisfies the area law
+for all rectangles. -/
 theorem IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair :
     ∃ (C J₀ δ₀ : ℝ) (N : ℕ), 0 ≤ C ∧ 0 < δ₀ ∧
       ∀ {L : ℕ} [NeZero L], 2 ≤ L → ∀ {J : Type} [Fintype J] [DecidableEq J]
@@ -325,8 +327,8 @@ theorem IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair :
   refine ⟨C, J₀, δ₀, N, hC, hδ₀, ?_⟩
   intro L _ hL J _ _ matter a β t M τ qf Ψ En E₀ δ h hF r hΨ hδ hJ hM Y A hY hYp hA hAp hAs hA1 w₁
     w₂ h₁ h₂ hn₁ hn₂ hw
-  obtain ⟨v, mv, hv, hvΨ, hdiag, hsep⟩ := FluxTail.exists_separated_basis hJ hΨ.orthonormal hAs h₁ h₂
-    hn₁ hn₂ hw
+  obtain ⟨v, mv, hv, hvΨ, hdiag, hsep⟩ := FluxTail.exists_separated_basis hJ hΨ.orthonormal hAs h₁
+    h₂ hn₁ hn₂ hw
   exact ⟨v, mv, hv, hvΨ, hdiag, hsep, H hL h hF r hΨ hδ hJ.le hM hY hYp hA hAp hAs hA1 hv hvΨ hdiag
     hsep⟩
 
