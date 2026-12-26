@@ -558,12 +558,11 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg h2 h1]
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
-/-- **The transformation, with bounds from both sides.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
-operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
-is `E` up to `η` on the functions that `U` maps to the functions on the patterns, `U` is
-quasi-local and nearly local, and
-`(1 - C a) ⟨U ψ, H₀ U ψ⟩ - η ‖ψ‖² ≤ ⟨ψ, H ψ⟩ - E ‖ψ‖² ≤ (1 + C a) ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the
-domain of `H`, which `U*` preserves. -/
+/-- **The transformation, with bounds on both sides.** The setting is that of
+`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` such that `U`
+preserves the closed spaces that all `𝒞_X` preserve and the domain of `H₀`, `H` is `E` up to `η` on
+the functions that `U` maps to the functions on the patterns, `U` is quasi-local and nearly local,
+and `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ C a ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain of `H`. -/
 theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -581,15 +580,11 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
           ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
         (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
           Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
-          (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
-            (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 +
-              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2 ∧
-          (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 ≤
-            (1 + C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
+          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+            C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
               3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
-        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
-          ∃ φ' : ConfigL2 𝔼 κ, ∀ x, φ' x = (∑ b, h b x : ℝ) * (star U ψ) x) ∧
-        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U := by
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U ∧
+        ∃ A', IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) A' := by
   -- the constants
   set m : ℝ := min κ₀ 1 with hm
   have hm0 : 0 < m := lt_min hκ one_pos
@@ -717,10 +712,8 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
   -- the energy of the transformed state
   have hform : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
       Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
-      (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
-        (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 ∧
-      (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 ≤
-        (1 + C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 := by
+      |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+        C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 := by
     intro ψ φ hφ
     set χ := U ψ with hχ
     set ξ := U φ + U ((∑ X, V X) ψ) - ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W +
@@ -762,16 +755,15 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
         _ = _ := by ring
     have h7 : |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ C * a * D :=
       h2.trans (mul_le_mul_of_nonneg_right hA' hD0)
-    have h9 := neg_abs_le (⟪χ, W χ⟫_ℂ).re
-    have h10 := neg_abs_le (⟪χ, (∑ X, V' X) χ⟫_ℂ).re
-    have h11 := le_abs_self (⟪χ, W χ⟫_ℂ).re
-    have h12 := le_abs_self (⟪χ, (∑ X, V' X) χ⟫_ℂ).re
-    refine ⟨hχsum.summable, ?_, ?_⟩ <;> rw [h3, ← hn2] <;> linarith
+    obtain ⟨h9, h9'⟩ := abs_le.1 h6
+    obtain ⟨h10, h10'⟩ := abs_le.1 h7
+    refine ⟨hχsum.summable, ?_⟩
+    rw [h3, ← hn2, abs_le]
+    constructor <;> linarith
   refine ⟨U, E₀, hU.mem_unitary, hF, fun ψ hψ ↦ ?_, fun ψ φ hφ ↦ by rw [hη]; exact hform ψ φ hφ,
-    hU.exists_star,
     (hQ.mono_left (by linarith [hc34, hm0])).mono (by
       have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
-      nlinarith) ?_, hN.mono ?_⟩
+      nlinarith) ?_, hN.mono ?_, _, hU₁⟩
   · -- the low space
     have hV0 : (∑ X, V' X) (U ψ) = 0 := by
       rw [_root_.sum_apply]
@@ -841,8 +833,10 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_two_sided hκ
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  obtain ⟨U, E, hU, hF, hlow, hform, -, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  exact ⟨U, E, hU, hF, hlow, fun ψ φ hφ ↦ ⟨(hform ψ φ hφ).1, (hform ψ φ hφ).2.1⟩, hQ, hN⟩
+  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  refine ⟨U, E, hU, hF, hlow, fun ψ φ hφ ↦ ⟨(hform ψ φ hφ).1, ?_⟩, hQ, hN⟩
+  have h1 := (abs_le.1 (hform ψ φ hφ).2).1
+  linarith
 
 /-- **The ground states, the gap and the local observables.** For every `κ₀ > 0` there
 are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let `h_b ≥ 0` be finitely many

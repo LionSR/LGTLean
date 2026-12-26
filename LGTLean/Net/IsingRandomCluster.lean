@@ -17,18 +17,19 @@ The Ising model of `LGTLean/Net/IsingCorrelations.lean` on a finite graph, in ra
 
 * The correlation `⟨σ_x σ_y⟩` is the probability that `σ_x σ_y = 1` for all configurations that are
   compatible with the open links (`LGT.Ising.mean_pair_eq_clusterMean`).
-* Let the spins be `+1` on a set `B`, let all `a_e = s`, and let `θ(s)` be the probability that `x`
-  is joined to `B`, which is the mean of `σ_x` (`LGT.Ising.joined`). Suppose that for every set
-  `S ∋ x` that does not meet `B` the correlations inside `S` from `x` to the links that leave `S`
-  have at least the sum one. Then `θ' ≥ (1 - θ)/(2 + s)` (`LGT.Ising.exists_hasDerivAt_joined`), so
-  `θ` is bounded below by a positive number that does not depend on the graph
-  (`LGT.Ising.le_joined`).
+* Let the spins be `+1` on a set `B`, let `a_e = s c_e`, and let `θ(s)` be the probability that `x`
+  is joined to `B`, which is the mean of `σ_x` (`LGT.Ising.joinedWith`). Suppose that for every set
+  `S ∋ x` that does not meet `B` the correlations inside `S` from `x` to the links `e` that leave
+  `S`, with the factors `t_e`, have at least the sum `p`. Then `s θ' ≥ p (1 - θ)`
+  (`LGT.Ising.exists_hasDerivAt_joinedWith`), so `θ` is bounded below by a positive number that does
+  not depend on the graph and the `c_e` (`LGT.Ising.le_joinedWith`, and `LGT.Ising.le_joined` for
+  equal couplings).
 
 *Proof.* The derivative of `θ` in the coupling of one link is a covariance. By stochastic domination
-it is at least `1/(2 + s)` times the probability that the link is closed and would join `x` to `B`
-if it were open. Let `𝒮` be the set of the vertices that are not joined to `B`
-(`LGT.Ising.unforced`). Given `𝒮 = S`, the links that leave `S` are closed, and the model inside `S`
-is free (`LGT.Ising.sum_unforced_trivOn`).
+it is at least `1/(2 + a_e)`, `a_e/(2 + a_e) = t_e`, times the probability that the link is closed
+and would join `x` to `B` if it were open. Let `𝒮` be the set of the vertices that are not joined to
+`B` (`LGT.Ising.unforced`). Given `𝒮 = S`, the links that leave `S` are closed, and the model
+inside `S` is free (`LGT.Ising.sum_unforced_trivOn`).
 
 ## Source
 
@@ -448,16 +449,17 @@ theorem trivOn_at' (x : V) (ω : Finset E) [Decidable (x ∈ unforced src dst B 
     exact ite_eq_left fun σ hσ ↦ eq_one_of_notMem h hσ
 
 open scoped Classical in
-/-- **The links that decide whether `x` is joined to the boundary.** If for every set `S` with
-`x ∈ S` that does not meet `B` the correlations inside `S` from `x` to the links that leave `S` have
-at least the sum one, the expected number of closed links that would join `x` to `B` is at least the
-probability that `x` is not joined to `B`. -/
+/-- **The links that would join `x` to the boundary.** Let `τ_e ≥ 0`. If for every set `S` with
+`x ∈ S` that does not meet `B` the correlations inside `S` from `x` to the links `e` that leave `S`,
+with the factors `τ_e`, have at least the sum `p`, the expected sum of `τ_e` over the closed links
+that would join `x` to `B` is at least `p` times the probability that `x` is not joined to `B`. -/
 theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
-    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
-      clusterMean src dst (inner src dst S a) ⊤ (at' x * at' (inEnd src dst S e))) :
-    ∑ ω, (1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
+    {τ : E → ℝ} (hτ : ∀ e, 0 ≤ τ e) {p : ℝ}
+    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → p ≤ ∑ e ∈ leaving src dst S,
+      τ e * clusterMean src dst (inner src dst S a) ⊤ (at' x * at' (inEnd src dst S e))) :
+    p * ∑ ω, (1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
         RandomCluster.weight (equalEnds src dst) a (plus B) ω ≤
-      ∑ e, ∑ ω, (trivOn (at' x) (comp (equalEnds src dst) (plus B) (insert e ω)) -
+      ∑ e, τ e * ∑ ω, (trivOn (at' x) (comp (equalEnds src dst) (plus B) (insert e ω)) -
         trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
           RandomCluster.weight (equalEnds src dst) (Function.update a e 0) (plus B) ω := by
   set 𝒮 := unforced src dst B with h𝒮
@@ -514,22 +516,24 @@ theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
       · norm_num
       · exact le_rfl
     · exact mul_nonneg hmono hw0
-  refine le_trans ?_ (sum_le_sum fun e _ ↦ sum_le_sum fun ω _ ↦ hpt e ω)
+  refine le_trans ?_ (sum_le_sum fun e _ ↦
+    mul_le_mul_of_nonneg_left (sum_le_sum fun ω _ ↦ hpt e ω) (hτ e))
+  simp only [mul_sum]
   rw [sum_comm]
   -- the sum over the sets of unforced vertices
-  have h1 : ∀ ω, ∑ e, (if x ∈ 𝒮 ω ∧ e ∈ leaving src dst (𝒮 ω) then q (𝒮 ω) e ω else 0) =
-      if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0 := fun ω ↦ by
+  have h1 : ∀ ω, ∑ e, τ e * (if x ∈ 𝒮 ω ∧ e ∈ leaving src dst (𝒮 ω) then q (𝒮 ω) e ω else 0) =
+      if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), τ e * q (𝒮 ω) e ω else 0 := fun ω ↦ by
     split_ifs with h
-    · simp only [h, true_and]
+    · simp only [h, true_and, mul_ite, mul_zero]
       rw [sum_ite_mem, univ_inter]
     · simp [h]
-  have h2 : ∀ ω, (1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) * w ω =
-      if x ∈ 𝒮 ω then w ω else 0 := fun ω ↦ by
+  have h2 : ∀ ω, p * ((1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) * w ω) =
+      if x ∈ 𝒮 ω then p * w ω else 0 := fun ω ↦ by
     rw [trivOn_at' x ω]
     split_ifs <;> ring
   simp only [h1, h2]
-  rw [← sum_fiberwise univ 𝒮 fun ω ↦ if x ∈ 𝒮 ω then w ω else 0, ← sum_fiberwise univ 𝒮 fun ω ↦
-    if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0]
+  rw [← sum_fiberwise univ 𝒮 fun ω ↦ if x ∈ 𝒮 ω then p * w ω else 0, ← sum_fiberwise univ 𝒮 fun ω ↦
+    if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), τ e * q (𝒮 ω) e ω else 0]
   refine sum_le_sum fun S _ ↦ ?_
   by_cases hx : x ∈ S
   swap
@@ -542,16 +546,20 @@ theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
   · have h3 : (univ.filter fun ω ↦ 𝒮 ω = S) = ∅ := filter_eq_empty_iff.2 fun ω _ h ↦
       hSB (h ▸ disjoint_unforced ω)
     rw [h3, sum_empty, sum_empty]
-  have h3 : ∑ ω with 𝒮 ω = S, (if x ∈ 𝒮 ω then w ω else 0) = ∑ ω with 𝒮 ω = S, w ω :=
-    sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx]
-  have h4 : ∑ ω with 𝒮 ω = S, (if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0) =
-      (∑ e ∈ leaving src dst S, clusterMean src dst (inner src dst S a) ⊤
+  have h3 : ∑ ω with 𝒮 ω = S, (if x ∈ 𝒮 ω then p * w ω else 0) = p * ∑ ω with 𝒮 ω = S, w ω := by
+    rw [mul_sum]
+    exact sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx]
+  have h4 : ∑ ω with 𝒮 ω = S,
+      (if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), τ e * q (𝒮 ω) e ω else 0) =
+      (∑ e ∈ leaving src dst S, τ e * clusterMean src dst (inner src dst S a) ⊤
         (at' x * at' (inEnd src dst S e))) * ∑ ω with 𝒮 ω = S, w ω := by
     rw [sum_mul, sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx], sum_comm]
-    exact sum_congr rfl fun e _ ↦ sum_unforced_trivOn ha hSB _
+    refine sum_congr rfl fun e _ ↦ ?_
+    rw [← mul_sum, mul_assoc]
+    exact congrArg (τ e * ·) (sum_unforced_trivOn ha hSB _)
   rw [h3, h4]
-  exact le_mul_of_one_le_left (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _)
-    (hψ S hx hSB)
+  exact mul_le_mul_of_nonneg_right (hψ S hx hSB)
+    (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _)
 
 end Pivotal
 
@@ -590,51 +598,56 @@ theorem card_comp_le (D : Subgroup (V → ℤˣ)) (e : E) (ω : Finset E) :
   rw [h1, ← Subgroup.relIndex_mul_card (equalEnds src dst e) H]
   exact Nat.mul_le_mul_right _ h3
 
-/-- The sum of a function with the weights, all couplings equal to `s`. -/
-def clusterSum (src dst : E → V) (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ) (s : ℝ) : ℝ :=
-  ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω
+/-- The sum of a function with the weights, with the couplings `s c_e`. -/
+def clusterSum (src dst : E → V) (c : E → ℝ) (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ) (s : ℝ) :
+    ℝ :=
+  ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (fun e ↦ s * c e) D ω
 
-/-- The derivative of the sum in the coupling, as a sum over the links. -/
+variable {c : E → ℝ}
+
+/-- The derivative of the sum in the common factor of the couplings, as a sum over the links. -/
 theorem hasDerivAt_clusterSum (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ) {s : ℝ} (hs : 0 < s) :
-    HasDerivAt (clusterSum src dst D f) (∑ e, ∑ ω, f (insert e ω) *
-      RandomCluster.weight (equalEnds src dst) (Function.update (fun _ ↦ s) e 0)
-        (D ⊓ equalEnds src dst e) ω) s := by
+    HasDerivAt (clusterSum src dst c D f) ((∑ e, s * c e * ∑ ω, f (insert e ω) *
+      RandomCluster.weight (equalEnds src dst) (Function.update (fun e ↦ s * c e) e 0)
+        (D ⊓ equalEnds src dst e) ω) / s) s := by
   classical
-  have h1 : HasDerivAt (clusterSum src dst D f) (∑ ω, f ω * (((#ω : ℕ) * s ^ (#ω - 1)) *
-      Nat.card (comp (equalEnds src dst) D ω))) s := by
-    have h2 : clusterSum src dst D f = fun s ↦ ∑ ω, f ω * (s ^ #ω *
-        Nat.card (comp (equalEnds src dst) D ω)) := funext fun s ↦ by
-      simp only [clusterSum, RandomCluster.weight, prod_const]
+  set a : E → ℝ := fun e ↦ s * c e with ha
+  have h1 : HasDerivAt (clusterSum src dst c D f) (∑ ω, f ω * (((#ω : ℕ) * s ^ (#ω - 1)) *
+      ((∏ e ∈ ω, c e) * Nat.card (comp (equalEnds src dst) D ω)))) s := by
+    have h2 : clusterSum src dst c D f = fun s ↦ ∑ ω, f ω * (s ^ #ω *
+        ((∏ e ∈ ω, c e) * Nat.card (comp (equalEnds src dst) D ω))) := funext fun s ↦ by
+      simp only [clusterSum, RandomCluster.weight, prod_mul_distrib, prod_const, mul_assoc]
     rw [h2]
     exact HasDerivAt.fun_sum fun ω _ ↦ ((hasDerivAt_pow _ s).mul_const _).const_mul _
   convert h1 using 1
-  refine mul_left_cancel₀ hs.ne' ?_
+  rw [div_eq_iff hs.ne', mul_comm _ s]
   -- the sum over the sets that contain a link
-  have h2 : ∀ e, s * ∑ ω, f (insert e ω) *
-      RandomCluster.weight (equalEnds src dst) (Function.update (fun _ ↦ s) e 0)
+  have h2 : ∀ e, s * c e * ∑ ω, f (insert e ω) *
+      RandomCluster.weight (equalEnds src dst) (Function.update a e 0)
         (D ⊓ equalEnds src dst e) ω =
-      ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω else 0 :=
+      ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) a D ω else 0 :=
     fun e ↦ by
-      have h3 := RandomCluster.sum_mul_weight_eq (K := equalEnds src dst) (a := fun _ ↦ s) e D f
-      have h4 : ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω -
-          ∑ ω, f ω * RandomCluster.weight (equalEnds src dst)
-            (Function.update (fun _ ↦ s) e 0) D ω =
-          ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω
+      have h3 := RandomCluster.sum_mul_weight_eq (K := equalEnds src dst) (a := a) e D f
+      have h4 : ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) a D ω -
+          ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (Function.update a e 0) D ω =
+          ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) a D ω
             else 0 := by
         rw [← sum_sub_distrib]
         refine sum_congr rfl fun ω _ ↦ ?_
         split_ifs with h
-        · have h5 : ∏ i ∈ ω, Function.update (fun _ ↦ s) e 0 i = 0 :=
+        · have h5 : ∏ i ∈ ω, Function.update a e 0 i = 0 :=
             prod_eq_zero h (Function.update_self ..)
           simp only [RandomCluster.weight, h5, zero_mul, mul_zero, sub_zero]
-        · have h5 : ∏ i ∈ ω, Function.update (fun _ ↦ s) e 0 i = ∏ _i ∈ ω, s :=
+        · have h5 : ∏ i ∈ ω, Function.update a e 0 i = ∏ i ∈ ω, a i :=
             prod_congr rfl fun i hi ↦
               Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
           simp only [RandomCluster.weight, h5, sub_self]
+      change a e * _ = _
       linarith
-  rw [mul_sum, sum_congr rfl fun e _ ↦ h2 e, sum_comm, mul_sum]
+  rw [sum_congr rfl fun e _ ↦ h2 e, sum_comm, mul_sum]
   refine sum_congr rfl fun ω _ ↦ ?_
-  rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, RandomCluster.weight, prod_const]
+  rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, RandomCluster.weight]
+  simp only [ha, prod_mul_distrib, prod_const]
   rcases Nat.eq_zero_or_pos #ω with h | h
   · simp [h]
   · have h3 : s ^ #ω = s * s ^ (#ω - 1) := by rw [← pow_succ', Nat.sub_add_cancel h]
@@ -644,41 +657,43 @@ theorem hasDerivAt_clusterSum (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ
 variable {B}
 
 /-- The probability that `x` is joined to `B`, which is the mean of the spin at `x` with the spins
-`+1` on `B`. -/
-def joined (src dst : E → V) (B : Finset V) (x : V) (s : ℝ) : ℝ :=
-  clusterMean src dst (fun _ ↦ s) (plus B) (at' x)
+`+1` on `B`, with the couplings `s c_e`. -/
+def joinedWith (src dst : E → V) (c : E → ℝ) (B : Finset V) (x : V) (s : ℝ) : ℝ :=
+  clusterMean src dst (fun e ↦ s * c e) (plus B) (at' x)
 
-theorem joined_mem_Icc (x : V) {s : ℝ} (hs : 0 ≤ s) : joined src dst B x s ∈ Set.Icc 0 1 := by
-  have hw := RandomCluster.weight_nonneg (K := equalEnds src dst) (a := fun _ ↦ s)
-    (fun _ ↦ hs) (plus B)
-  have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) (a := fun _ ↦ s)
-    (fun _ ↦ hs) (plus B)
+theorem joinedWith_mem_Icc (hc : ∀ e, 0 ≤ c e) (x : V) {s : ℝ} (hs : 0 ≤ s) :
+    joinedWith src dst c B x s ∈ Set.Icc 0 1 := by
+  have ha : ∀ e, 0 ≤ s * c e := fun e ↦ mul_nonneg hs (hc e)
+  have hw := RandomCluster.weight_nonneg (K := equalEnds src dst) ha (plus B)
+  have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) ha (plus B)
   refine ⟨div_nonneg (sum_nonneg fun ω _ ↦ mul_nonneg (trivOn_nonneg _ _) (hw ω)) hZ.le, ?_⟩
   exact (div_le_one hZ).2 (sum_le_sum fun ω _ ↦
     mul_le_of_le_one_left (hw ω) (trivOn_le_one _ _))
 
-/-- **The differential inequality** of Duminil-Copin and Tassion for the random-cluster model:
-`θ' ≥ (1 - θ)/(2 + s)`, `θ` the probability that `x` is joined to `B`, if the correlations inside
-every set `S ∌ B`, `S ∋ x`, from `x` to the links that leave `S` have at least the sum one. -/
-theorem exists_hasDerivAt_joined (x : V) {s : ℝ} (hs : 0 < s)
-    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
-      clusterMean src dst (inner src dst S fun _ ↦ s) ⊤ (at' x * at' (inEnd src dst S e))) :
-    ∃ θ' : ℝ, HasDerivAt (joined src dst B x) θ' s ∧
-      (1 - joined src dst B x s) / (2 + s) ≤ θ' := by
+/-- **The differential inequality** of Duminil-Copin and Tassion for the random-cluster model with
+the couplings `a_e = s c_e`: `s θ' ≥ p (1 - θ)`, `θ` the probability that `x` is joined to `B`, if
+for every set `S ∌ B`, `S ∋ x`, the correlations inside `S` from `x` to the links that leave `S`,
+with the factors `t_e = a_e/(2 + a_e)` of these links, have at least the sum `p`. -/
+theorem exists_hasDerivAt_joinedWith (hc : ∀ e, 0 ≤ c e) (x : V) {s : ℝ} (hs : 0 < s) {p : ℝ}
+    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → p ≤ ∑ e ∈ leaving src dst S,
+      s * c e / (2 + s * c e) * clusterMean src dst (inner src dst S fun e ↦ s * c e) ⊤
+        (at' x * at' (inEnd src dst S e))) :
+    ∃ θ' : ℝ, HasDerivAt (joinedWith src dst c B x) θ' s ∧
+      p * (1 - joinedWith src dst c B x s) / s ≤ θ' := by
   classical
   set K := equalEnds src dst with hK
   set D : Subgroup (V → ℤˣ) := plus B with hD
   set f : Finset E → ℝ := fun ω ↦ trivOn (at' x) (comp K D ω) with hf
   have hfm : Monotone f := fun ω ω' h ↦ trivOn_anti _ (comp_mono le_rfl h)
   have hf0 : ∀ ω, 0 ≤ f ω := fun ω ↦ trivOn_nonneg _ _
-  set a : E → ℝ := fun _ ↦ s with ha
-  have ha0 : ∀ e, 0 ≤ a e := fun _ ↦ hs.le
+  set a : E → ℝ := fun e ↦ s * c e with ha
+  have ha0 : ∀ e, 0 ≤ a e := fun e ↦ mul_nonneg hs.le (hc e)
   have hu0 : ∀ e i, 0 ≤ Function.update a e 0 i := fun e i ↦ by
     by_cases h : i = e
     · rw [h, Function.update_self]
     · rw [Function.update_of_ne h]; exact ha0 i
-  set Z := clusterSum src dst D (fun _ ↦ 1) s with hZ
-  set N := clusterSum src dst D f s with hN
+  set Z := clusterSum src dst c D (fun _ ↦ 1) s with hZ
+  set N := clusterSum src dst c D f s with hN
   have hZ1 : Z = ∑ ω, RandomCluster.weight K a D ω := by
     rw [hZ, clusterSum]
     exact sum_congr rfl fun ω _ ↦ one_mul _
@@ -692,29 +707,32 @@ theorem exists_hasDerivAt_joined (x : V) {s : ℝ} (hs : 0 < s)
   set N0 : E → ℝ := fun e ↦ ∑ ω, f ω * RandomCluster.weight K (Function.update a e 0) D ω with hN0
   set Z0 : E → ℝ := fun e ↦ ∑ ω, (1 : ℝ) *
     RandomCluster.weight K (Function.update a e 0) D ω with hZ0'
-  have dN : HasDerivAt (clusterSum src dst D f) (∑ e, N1 e) s := hasDerivAt_clusterSum D f hs
-  have dZ : HasDerivAt (clusterSum src dst D fun _ ↦ 1) (∑ e, Z1 e) s :=
+  have dN : HasDerivAt (clusterSum src dst c D f) ((∑ e, a e * N1 e) / s) s :=
+    hasDerivAt_clusterSum D f hs
+  have dZ : HasDerivAt (clusterSum src dst c D fun _ ↦ 1) ((∑ e, a e * Z1 e) / s) s :=
     hasDerivAt_clusterSum D _ hs
-  have hj : joined src dst B x = fun s ↦
-      clusterSum src dst D f s / clusterSum src dst D (fun _ ↦ 1) s := funext fun s ↦ by
-    simp only [joined, clusterMean, clusterSum, one_mul]
+  have hj : joinedWith src dst c B x = fun s ↦
+      clusterSum src dst c D f s / clusterSum src dst c D (fun _ ↦ 1) s := funext fun s ↦ by
+    simp only [joinedWith, clusterMean, clusterSum, one_mul]
     rfl
-  have hj' : joined src dst B x s = N / Z := by rw [hj]
-  have hdiv : HasDerivAt (joined src dst B x) (((∑ e, N1 e) * Z - N * ∑ e, Z1 e) / Z ^ 2) s := by
+  have hj' : joinedWith src dst c B x s = N / Z := by rw [hj]
+  have hdiv : HasDerivAt (joinedWith src dst c B x)
+      (((∑ e, a e * N1 e) / s * Z - N * ((∑ e, a e * Z1 e) / s)) / Z ^ 2) s := by
     rw [hj]
     exact dN.div dZ hZ0.ne'
   refine ⟨_, hdiv, ?_⟩
   rw [hj', le_div_iff₀ (by positivity)]
   -- one link
-  have sN : ∀ e, N = N0 e + s * N1 e := fun e ↦
+  have sN : ∀ e, N = N0 e + a e * N1 e := fun e ↦
     RandomCluster.sum_mul_weight_eq (K := K) (a := a) e D f
-  have sZ : ∀ e, Z = Z0 e + s * Z1 e := fun e ↦
+  have sZ : ∀ e, Z = Z0 e + a e * Z1 e := fun e ↦
     RandomCluster.sum_mul_weight_eq (K := K) (a := a) e D fun _ ↦ 1
-  set p : E → ℝ := fun e ↦ ∑ ω, (f (insert e ω) - f ω) *
-    RandomCluster.weight K (Function.update a e 0) D ω with hp
-  have hp0 : ∀ e, 0 ≤ p e := fun e ↦ sum_nonneg fun ω _ ↦ mul_nonneg
+  set q : E → ℝ := fun e ↦ ∑ ω, (f (insert e ω) - f ω) *
+    RandomCluster.weight K (Function.update a e 0) D ω with hq
+  have hq0 : ∀ e, 0 ≤ q e := fun e ↦ sum_nonneg fun ω _ ↦ mul_nonneg
     (sub_nonneg.2 (hfm (subset_insert e ω))) (RandomCluster.weight_nonneg (hu0 e) D ω)
-  have hone : ∀ e, Z / (2 + s) * p e ≤ N1 e * Z - N * Z1 e := fun e ↦ by
+  have hone : ∀ e, Z / (2 + a e) * q e ≤ N1 e * Z - N * Z1 e := fun e ↦ by
+    have h0 : 0 < 2 + a e := by linarith [ha0 e]
     have h1 := RandomCluster.sum_mul_weight_mul_le (K := K) (a := Function.update a e 0) (hu0 e)
       (inf_le_left : D ⊓ K e ≤ D) (f := fun ω ↦ f (insert e ω)) (fun ω ↦ hf0 _)
       fun ω ω' h ↦ hfm (insert_subset_insert e h)
@@ -728,16 +746,16 @@ theorem exists_hasDerivAt_joined (x : V) {s : ℝ} (hs : 0 < s)
       have h4 : 0 ≤ ∏ i ∈ ω, Function.update a e 0 i := prod_nonneg fun i _ ↦ hu0 e i
       rw [RandomCluster.weight, RandomCluster.weight]
       nlinarith [mul_le_mul_of_nonneg_left h3 h4]
-    have h5 : Z / (2 + s) ≤ Z1 e := by
-      rw [div_le_iff₀ (by positivity), sZ e]
+    have h5 : Z / (2 + a e) ≤ Z1 e := by
+      rw [div_le_iff₀ h0, sZ e]
       linarith
-    have h6 : p e = (∑ ω, f (insert e ω) *
+    have h6 : q e = (∑ ω, f (insert e ω) *
         RandomCluster.weight K (Function.update a e 0) D ω) - N0 e := by
-      rw [hp, hN0]
+      rw [hq, hN0]
       dsimp only
       rw [← sum_sub_distrib]
       exact sum_congr rfl fun ω _ ↦ by ring
-    have h7 : Z1 e * p e ≤ N1 e * Z0 e - N0 e * Z1 e := by
+    have h7 : Z1 e * q e ≤ N1 e * Z0 e - N0 e * Z1 e := by
       have h8 : Z1 e = ∑ ω, RandomCluster.weight K (Function.update a e 0) (D ⊓ K e) ω :=
         sum_congr rfl fun ω _ ↦ one_mul _
       have h9 : Z0 e = ∑ ω, RandomCluster.weight K (Function.update a e 0) D ω :=
@@ -745,63 +763,108 @@ theorem exists_hasDerivAt_joined (x : V) {s : ℝ} (hs : 0 < s)
       rw [← h8, ← h9] at h1
       rw [h6]
       linarith
-    refine (mul_le_mul_of_nonneg_right h5 (hp0 e)).trans (h7.trans_eq ?_)
+    refine (mul_le_mul_of_nonneg_right h5 (hq0 e)).trans (h7.trans_eq ?_)
     rw [sN e, sZ e]
     ring
-  have hsum := sum_le_sum fun e (_ : e ∈ univ) ↦ hone e
-  rw [← mul_sum, sum_sub_distrib, ← sum_mul, ← mul_sum] at hsum
-  have hpiv : Z - N ≤ ∑ e, p e := by
-    refine le_trans (le_of_eq ?_) (sum_pivotal_ge (src := src) (dst := dst) ha0 x hψ)
+  have hsum : Z * ∑ e, a e / (2 + a e) * q e ≤
+      (∑ e, a e * N1 e) * Z - N * ∑ e, a e * Z1 e := by
+    rw [mul_sum, sum_mul, mul_sum, ← sum_sub_distrib]
+    refine sum_le_sum fun e _ ↦ ?_
+    have h1 := mul_le_mul_of_nonneg_left (hone e) (ha0 e)
+    calc _ = a e * (Z / (2 + a e) * q e) := by ring
+      _ ≤ _ := h1
+      _ = _ := by ring
+  have hpiv : p * (Z - N) ≤ ∑ e, a e / (2 + a e) * q e := by
+    refine le_trans (le_of_eq ?_) (sum_pivotal_ge (src := src) (dst := dst) ha0 x
+      (τ := fun e ↦ a e / (2 + a e)) (fun e ↦ div_nonneg (ha0 e) (by linarith [ha0 e])) hψ)
     rw [hZ1, hN, clusterSum, ← sum_sub_distrib]
-    exact sum_congr rfl fun ω _ ↦ by ring
-  have h1 := mul_le_mul_of_nonneg_left hpiv (by positivity : 0 ≤ Z / (2 + s))
-  refine le_trans (le_of_eq ?_) (h1.trans hsum)
-  field_simp
+    exact congrArg (p * ·) (sum_congr rfl fun ω _ ↦ by ring)
+  have h1 := (mul_le_mul_of_nonneg_left hpiv hZ0.le).trans hsum
+  have h2 : p * (1 - N / Z) / s * Z ^ 2 = Z * (p * (Z - N)) / s := by
+    field_simp
+  have h3 : (∑ e, a e * N1 e) / s * Z - N * ((∑ e, a e * Z1 e) / s) =
+      ((∑ e, a e * N1 e) * Z - N * ∑ e, a e * Z1 e) / s := by ring
+  rw [h2, h3]
+  exact div_le_div_of_nonneg_right h1 hs.le
 
 /-- **The order parameter is positive above the critical coupling**, uniformly in the graph: if the
-hypothesis of `LGT.Ising.exists_hasDerivAt_joined` holds on `[s₁, s₂]`, `x` is joined to `B` at `s₂`
-with at least the probability `min(1/2, (s₂ - s₁)/(2 (2 + s₂)))`. -/
-theorem le_joined (x : V) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ ≤ s₂)
-    (hψ : ∀ s ∈ Set.Icc s₁ s₂, ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
-      clusterMean src dst (inner src dst S fun _ ↦ s) ⊤ (at' x * at' (inEnd src dst S e))) :
-    min (1 / 2) ((s₂ - s₁) / (2 * (2 + s₂))) ≤ joined src dst B x s₂ := by
+hypothesis of `LGT.Ising.exists_hasDerivAt_joinedWith` holds on `[s₁, s₂]`, `x` is joined to `B` at
+`s₂` with at least the probability `min(1/2, p (s₂ - s₁)/(2 s₂))`. -/
+theorem le_joinedWith (hc : ∀ e, 0 ≤ c e) (x : V) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ ≤ s₂)
+    {p : ℝ} (hp : 0 ≤ p)
+    (hψ : ∀ s ∈ Set.Icc s₁ s₂, ∀ S : Finset V, x ∈ S → Disjoint S B → p ≤
+      ∑ e ∈ leaving src dst S, s * c e / (2 + s * c e) *
+        clusterMean src dst (inner src dst S fun e ↦ s * c e) ⊤
+          (at' x * at' (inEnd src dst S e))) :
+    min (1 / 2) (p * (s₂ - s₁) / (2 * s₂)) ≤ joinedWith src dst c B x s₂ := by
   by_contra! hlt
   obtain ⟨hlt1, hlt2⟩ := lt_min_iff.1 hlt
   have hpos : ∀ s ∈ Set.Icc s₁ s₂, 0 < s := fun s h ↦ hs₁.trans_le h.1
-  have hd := fun s (h : s ∈ Set.Icc s₁ s₂) ↦ exists_hasDerivAt_joined x (hpos s h) (hψ s h)
+  have hd := fun s (h : s ∈ Set.Icc s₁ s₂) ↦
+    exists_hasDerivAt_joinedWith hc x (hpos s h) (hψ s h)
   choose! θ' hθ hθ1 using hd
   have hIcc := fun s (h : s ∈ Set.Icc s₁ s₂) ↦
-    joined_mem_Icc (src := src) (dst := dst) (B := B) x (hpos s h).le
-  have hcont : ContinuousOn (joined src dst B x) (Set.Icc s₁ s₂) := fun s h ↦
+    joinedWith_mem_Icc (src := src) (dst := dst) (B := B) hc x (hpos s h).le
+  have hcont : ContinuousOn (joinedWith src dst c B x) (Set.Icc s₁ s₂) := fun s h ↦
     (hθ s h).continuousAt.continuousWithinAt
   have hsub : ∀ s ∈ interior (Set.Icc s₁ s₂), s ∈ Set.Icc s₁ s₂ := fun s h ↦ interior_subset h
-  have hmono : MonotoneOn (joined src dst B x) (Set.Icc s₁ s₂) :=
+  have hmono : MonotoneOn (joinedWith src dst c B x) (Set.Icc s₁ s₂) :=
     monotoneOn_of_deriv_nonneg (convex_Icc _ _) hcont
       (fun s h ↦ (hθ s (hsub s h)).differentiableAt.differentiableWithinAt) fun s h ↦ by
         rw [(hθ s (hsub s h)).deriv]
-        refine le_trans (div_nonneg ?_ ?_) (hθ1 s (hsub s h))
+        refine le_trans (div_nonneg (mul_nonneg hp ?_) ?_) (hθ1 s (hsub s h))
         · linarith [(hIcc s (hsub s h)).2]
-        · linarith [hpos s (hsub s h)]
-  set c : ℝ := 1 / (2 * (2 + s₂)) with hc
-  have h2 : 0 < 2 + s₂ := by linarith
-  have hmono2 : MonotoneOn (fun s ↦ joined src dst B x s - c * s) (Set.Icc s₁ s₂) :=
+        · exact (hpos s (hsub s h)).le
+  set k : ℝ := p / (2 * s₂) with hk
+  have h2 : 0 < s₂ := hs₁.trans_le hs
+  have hmono2 : MonotoneOn (fun s ↦ joinedWith src dst c B x s - k * s) (Set.Icc s₁ s₂) :=
     monotoneOn_of_deriv_nonneg (convex_Icc _ _) (hcont.sub (by fun_prop))
       (fun s h ↦ ((hθ s (hsub s h)).sub
-        ((hasDerivAt_id s).const_mul c)).differentiableAt.differentiableWithinAt) fun s h ↦ by
-        have h3 := (hθ s (hsub s h)).sub ((hasDerivAt_id s).const_mul c)
+        ((hasDerivAt_id s).const_mul k)).differentiableAt.differentiableWithinAt) fun s h ↦ by
+        have h3 := (hθ s (hsub s h)).sub ((hasDerivAt_id s).const_mul k)
         rw [mul_one] at h3
-        have h4 : deriv (fun s ↦ joined src dst B x s - c * s) s = θ' s - c := h3.deriv
+        have h4 : deriv (fun s ↦ joinedWith src dst c B x s - k * s) s = θ' s - k := h3.deriv
         rw [h4, sub_nonneg]
         refine le_trans ?_ (hθ1 s (hsub s h))
         have h5 := hmono (hsub s h) (Set.right_mem_Icc.2 hs) (hsub s h).2
         have h6 := hpos s (hsub s h)
-        rw [hc, div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [(hsub s h).2]
+        rw [hk, div_le_div_iff₀ (by positivity) h6]
+        have h7 : 1 / 2 ≤ 1 - joinedWith src dst c B x s := by linarith
+        have h8 : p * s ≤ p * s₂ := mul_le_mul_of_nonneg_left (hsub s h).2 hp
+        have h9 : p * (1 / 2) ≤ p * (1 - joinedWith src dst c B x s) :=
+          mul_le_mul_of_nonneg_left h7 hp
+        nlinarith
   have h3 := hmono2 (Set.left_mem_Icc.2 hs) (Set.right_mem_Icc.2 hs) hs
   dsimp only at h3
   have h4 := (hIcc s₁ (Set.left_mem_Icc.2 hs)).1
-  have h5 : (s₂ - s₁) / (2 * (2 + s₂)) = c * s₂ - c * s₁ := by rw [hc]; ring
+  have h5 : p * (s₂ - s₁) / (2 * s₂) = k * s₂ - k * s₁ := by rw [hk]; ring
   linarith
+
+/-- The probability that `x` is joined to `B` if all couplings are equal. -/
+def joined (src dst : E → V) (B : Finset V) (x : V) (s : ℝ) : ℝ :=
+  clusterMean src dst (fun _ ↦ s) (plus B) (at' x)
+
+/-- **Equal couplings**: if on `[s₁, s₂]` the correlations inside every set `S ∌ B`, `S ∋ x`, from
+`x` to the links that leave `S` have at least the sum one, `x` is joined to `B` at `s₂` with at
+least the probability `min(1/2, (s₂ - s₁) s₁/((2 + s₁) 2 s₂))`. -/
+theorem le_joined (x : V) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ ≤ s₂)
+    (hψ : ∀ s ∈ Set.Icc s₁ s₂, ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
+      clusterMean src dst (inner src dst S fun _ ↦ s) ⊤ (at' x * at' (inEnd src dst S e))) :
+    min (1 / 2) (s₁ / (2 + s₁) * (s₂ - s₁) / (2 * s₂)) ≤ joined src dst B x s₂ := by
+  have h1 := le_joinedWith (src := src) (dst := dst) (B := B) (c := fun _ ↦ 1)
+    (fun _ ↦ zero_le_one) x hs₁ hs (p := s₁ / (2 + s₁)) (by positivity)
+    fun s hs' S hx hS ↦ by
+      have h2 := hψ s hs' S hx hS
+      have h3 : 0 < s := hs₁.trans_le hs'.1
+      simp only [mul_one]
+      rw [← mul_sum]
+      have h4 : s₁ / (2 + s₁) ≤ s / (2 + s) := by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [hs'.1]
+      calc _ ≤ s / (2 + s) * 1 := by rw [mul_one]; exact h4
+        _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
+  simp only [joinedWith, mul_one] at h1
+  exact h1
 
 end Derivative
 

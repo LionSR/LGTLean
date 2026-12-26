@@ -130,7 +130,7 @@ theorem apply_colourConfig_update {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) �
     (by rw [hp.src]; exact fun h ↦ (Fin.castSucc_lt_succ (i := k)).ne (hp.injective h))
     (by rw [hp.src, hkl])
     (by rw [hp.dst, hkl]; exact fun h ↦ (Fin.castSucc_lt_succ (i := l)).ne' (hp.injective h)) hn
-    (hψ.2 k l hkl hk hl')).2 (c l.succ) (c k.castSucc) μ₀ μ₀
+    (hψ.2 _ ⟨k, l, hkl, hk, hl', rfl⟩)).2 (c l.succ) (c k.castSucc) μ₀ μ₀
   have key : ∀ a, ψ (𝐰 y (Function.update c k.succ a)) = z := fun a ↦ by
     rw [colourConfig_update_pair hs c hkl hk hl', hz, ite_eq_left rfl]
   rw [key, ← key (c k.succ), Function.update_eq_self]
@@ -160,7 +160,7 @@ theorem exists_eq_colourConfig [Nonempty (d A)] {ψ : ConfigL2 (E ⊕ V) ((Σ J,
       (by rw [hp.src]; exact fun h ↦ (Fin.castSucc_lt_succ (i := k)).ne (hp.injective h))
       (by rw [hp.src, hkl])
       (by rw [hp.dst, hkl]; exact fun h ↦ (Fin.castSucc_lt_succ (i := l)).ne' (hp.injective h)) hn
-      (hψ.2 k l hkl hk hl')).2 (q l) (a k) μ₀ μ₀
+      (hψ.2 _ ⟨k, l, hkl, hk, hl', rfl⟩)).2 (q l) (a k) μ₀ μ₀
     by_contra h0
     refine hx ?_
     have h1 := hz (a l) (q k)
@@ -370,11 +370,11 @@ theorem exists_stringProj_mul_mul (hT : T ∈ (evenNet (E := E) (Σ J, d J × d 
     (μ₀ := μ₀) (μ := μ) (X := X) hl hr hM hb hδ hμ (Pi.mulSingle v h)
   obtain ⟨z, hz⟩ := exists_apply_eq (B := 𝐏 * T * 𝐏) (t := t) (rk := rk) hl hr hM hb hp hO hc
     (mul_mem (mul_mem hPX hT) hPX) (fun v h ↦ ((hPR v h).mul_left (hTg v h)).mul_left (hPR v h))
-    (fun ψ ↦ stringProj_mem_space (T (𝐏 ψ))) fun ψ ↦ by
-      rw [star_mul, star_mul, star_stringProj, ← mul_assoc]
-      exact stringProj_mem_space (star T (𝐏 ψ))
+    (fun ψ ↦ refProj_mem_space (T (𝐏 ψ))) fun ψ ↦ by
+      rw [star_mul, star_mul, star_refProj, ← mul_assoc]
+      exact refProj_mem_space (star T (𝐏 ψ))
   obtain ⟨w, hw⟩ := exists_apply_eq (B := 𝐏) (t := t) (rk := rk) hl hr hM hb hp hO hc hPX hPR
-    stringProj_mem_space fun ψ ↦ by rw [star_stringProj]; exact stringProj_mem_space ψ
+    refProj_mem_space fun ψ ↦ by rw [star_refProj]; exact refProj_mem_space ψ
   by_cases h0 : w = 0
   · refine ⟨0, ?_⟩
     have h1 : 𝐏 = 0 := ext_ketL2_apply fun x y ↦ by
@@ -399,7 +399,7 @@ theorem isRefOn_of_isQuietOn (hTg : ∀ v h, Commute T (𝐑 (Pi.mulSingle v h))
   have hs := hp.link_injective
   have hfix : ∀ k l : Fin r, k.succ = l.castSucc → .inl (s k) ∈ X → .inl (s l) ∈ X → ∀ h,
       𝐑 (Pi.mulSingle (p k.succ) h) (T φ) = T φ := fun k l h1 h2 h3 h ↦ by
-    rw [← mul_apply_eq_comp, ← (hTg _ h).eq, mul_apply_eq_comp, hφ.2 k l h1 h2 h3 h]
+    rw [← mul_apply_eq_comp, ← (hTg _ h).eq, mul_apply_eq_comp, hφ.2 _ ⟨k, l, h1, h2, h3, rfl⟩ h]
   -- the first link of an interval
   have first : ∀ k : Fin r, .inl (s k) ∈ X → (∀ k' : Fin r, k'.succ = k.castSucc →
       .inl (s k') ∉ X) → (x (.inl (s k))).1.1 = A := fun k hk hk' ↦ by
@@ -472,20 +472,9 @@ an idle factor in `X` is not in the reference state. -/
 theorem labels_of_sub_ne_zero (hTg : ∀ v h, Commute T (𝐑 (Pi.mulSingle v h)))
     {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)} (h0 : ((1 - 𝐏) * T * 𝐏) ψ x ≠ 0) :
     ¬IsQuietOn o μ₀ μ s X x ∧ ∃ y, IsRefOn o μ₀ μ A s X y ∧ T (ketL2 y) x ≠ 0 := by
-  have hK := stringProj_mem_space (b := b) (bm := bm) (Λ := Λ) (matter := matter) (o := o)
-    (μ₀ := μ₀) (μ := μ) (A := A) (s := s) (p := p) (X := X) ψ
-  set φ := T (𝐏 ψ) with hφ
-  have hfix : ∀ k l : Fin r, k.succ = l.castSucc → .inl (s k) ∈ X → .inl (s l) ∈ X → ∀ h,
-      𝐑 (Pi.mulSingle (p k.succ) h) φ = φ := fun k l h1 h2 h3 h ↦ by
-    rw [hφ, ← mul_apply_eq_comp, ← (hTg _ h).eq, mul_apply_eq_comp, hK.2 k l h1 h2 h3 h]
-  change (φ - 𝐏 φ) x ≠ 0 at h0
-  rw [stringProj_eq_cut hl hr hM hb hδ hμ hfix, lp.coeFn_sub, Pi.sub_apply] at h0
-  have hx : ¬IsRefOn o μ₀ μ A s X x := fun h ↦ h0 (by
-    rw [cut_apply_of_mem (B := {x | IsRefOn o μ₀ μ A s X x}) h, sub_self])
-  rw [cut_apply_of_notMem (B := {x | IsRefOn o μ₀ μ A s X x}) hx, sub_zero] at h0
-  refine ⟨fun h ↦ hx (isRefOn_of_isQuietOn hl hr hM hb hp hO hc hTg hK h0 h), ?_⟩
-  obtain ⟨y, hy, hxy⟩ := exists_ne_zero_of_apply_ne_zero h0
-  exact ⟨y, hK.1 y hy, hxy⟩
+  obtain ⟨h1, h2, h3, -⟩ := exists_of_one_sub_refProj hl hr hM hb hδ
+    (P := IsRefOn o μ₀ μ A s X) (fun _ _ h hy ↦ hy.of_sameSector hμ h) hTg h0
+  exact ⟨fun h ↦ h1 (isRefOn_of_isQuietOn hl hr hM hb hp hO hc hTg (refProj_mem_space ψ) h3 h), h2⟩
 
 end MatterSites
 

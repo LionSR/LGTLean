@@ -562,6 +562,35 @@ theorem partEnergy_gap (ha : 0 < a) (hMX : a * C A * (stringCard s X + 1) ≤ M)
   calc _ = a * C A * ((stringCard s X + 1 : ℕ) : ℝ) := by push_cast; ring
     _ ≤ _ := by gcongr
 
+omit [Fintype I] [DecidableEq I] hs in
+/-- The projections fix a gauge-invariant vector with the labels of the string. -/
+theorem stringProj_apply_state {Ω : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
+    (hΩr : ∀ x, Ω x ≠ 0 → IsRefOn o μ₀ μ A s Finset.univ x)
+    (hΩg : ∀ k l : Fin r, k.succ = l.castSucc → ∀ h,
+      gaugeL2 b bm Λ matter (Pi.mulSingle (p k.succ) h) Ω = Ω) :
+    stringProj b bm Λ matter o μ₀ μ A s p X Ω = Ω := by
+  refine refProj_eq_self ⟨fun x hx ↦ (hΩr x hx).mono (Finset.subset_univ X),
+    fun v hv h ↦ ?_⟩
+  obtain ⟨k, l, hkl, hk, hl', rfl⟩ := hv
+  -- the sites outside `X` are neutral
+  have h1 : partialL2 b bm Λ matter Xᶜ (Pi.mulSingle (p k.succ) h) Ω = Ω := by
+    have h2 := (hasSum_smul_ketL2 Ω).mapL
+      (partialL2 b bm Λ matter Xᶜ (Pi.mulSingle (p k.succ) h))
+    refine h2.unique ((hasSum_smul_ketL2 Ω).congr_fun fun x ↦ ?_)
+    rw [map_smul]
+    by_cases hx : Ω x = 0
+    · rw [hx, zero_smul, zero_smul]
+    · rw [partialL2_ketL2_neutral hl hr hM hb (((hΩr x hx).mono
+        (Finset.subset_univ Xᶜ)).toIsQuietOn.isNeutralAt hp hS.trivial hS.charge _
+          fun j hj h3 ↦ ?_)]
+      refine (Finset.mem_compl.1 hj ?_).elim
+      rcases h3 with h3 | h3
+      · rw [hkl] at h3
+        rwa [Fin.castSucc_injective _ h3]
+      · rwa [Fin.succ_injective _ h3]
+  have h3 := hΩg k l hkl h
+  rwa [← partialL2_mul_compl hl hr hM X, mul_apply_eq_comp, h1] at h3
+
 /-- **A straight string of flux is a reference state with a gap.** Let `Ω` be a unit vector with the
 labels of the string on all sites that is invariant under the gauge transformations at the inner
 vertices of the string. Then every change by a gauge-invariant even operator on a set `X` with
@@ -582,7 +611,7 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
     refine mem_gaugeEvenNet.2 ⟨stringProj_mem_evenNet hl hr hM,
       commute_stringProj_gaugeL2 hl hr hM hb hS.invariant hS.eq_ref, fun x y hxy u ↦ ?_⟩
     by_cases hu : u ∈ X
-    · obtain ⟨h1, h2⟩ := isRefOn_of_stringProj_ne_zero hxy
+    · obtain ⟨h1, h2⟩ := of_refProj_ne_zero hxy
       rcases u with e | v
       · exact iff_of_true (h1.idle e hu) (h2.idle e hu)
       · exact iff_of_true (congrArg Prod.fst (h1.site v hu)) (congrArg Prod.fst (h2.site v hu))
@@ -593,8 +622,8 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
         rw [h1]
       · change (x _).1 = _ ↔ (y _).1 = _
         rw [h1]
-  star_proj _ _ := star_stringProj
-  proj_mul_self _ _ := stringProj_mul_self
+  star_proj _ _ := star_refProj
+  proj_mul_self _ _ := refProj_mul_self
   cutoff_mem X hX θ C' hθ := by
     refine mem_gaugeEvenNet.2 ⟨?_, fun g ↦ ?_, fun x y hxy u ↦ ?_⟩
     · let _ := rankOrder rk
@@ -622,34 +651,23 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
     let _ := rankOrder rk
     hxy (apply_eq_zero_of_mem_fermionRegion (mem_gaugeEvenNet.1 hT).1 ⟨u, hu, hne⟩)
   low X hX ψ x hx :=
-    ((stringProj_mem_space ψ).1 x hx).partEnergy_eq hp.link_injective hS.vacuum hS.matter_ref
-  gap X hX T hT ψ x hx := partEnergy_gap hS hl hr hM hb hp hs ha hX hT hx
+    ((refProj_mem_space ψ).1 x hx).partEnergy_eq hp.link_injective hS.vacuum hS.matter_ref
+  gap X hX T hT ψ x hx := by
+    have h1 := partEnergy_gap hS hl hr hM hb hp hs ha hX hT hx
+    exact le_trans (by linarith) (le_abs_self _)
   scalar X hX T hT := by
     obtain ⟨h1, h2, -⟩ := mem_gaugeEvenNet.1 hT
-    exact exists_stringProj_mul_mul hl hr hM hb hp hS.trivial hS.charge hS.invariant hS.eq_ref h1
-      fun v h ↦ commute_partialL2 hl hr hM hb hS.invariant hS.parity _ h1 (h2 _)
+    obtain ⟨c, hc⟩ := exists_stringProj_mul_mul hl hr hM hb hp hS.trivial hS.charge hS.invariant
+      hS.eq_ref h1 fun v h ↦ commute_partialL2 hl hr hM hb hS.invariant hS.parity _ h1 (h2 _)
+    have h3 := stringProj_apply_state (X := X) hS hl hr hM hb hp hΩr hΩg
+    refine ⟨c, ?_⟩
+    have h4 := DFunLike.congr_fun hc Ω
+    change stringProj b bm Λ matter o μ₀ μ A s p X
+      (T (stringProj b bm Λ matter o μ₀ μ A s p X Ω)) =
+        c • stringProj b bm Λ matter o μ₀ μ A s p X Ω at h4
+    rwa [h3] at h4
   norm_state := hΩ
-  proj_state X hX := by
-    refine stringProj_eq_self ⟨fun x hx ↦ (hΩr x hx).mono (Finset.subset_univ X),
-      fun k l hkl hk hl' h ↦ ?_⟩
-    -- the sites outside `X` are neutral
-    have h1 : partialL2 b bm Λ matter Xᶜ (Pi.mulSingle (p k.succ) h) Ω = Ω := by
-      have h2 := (hasSum_smul_ketL2 Ω).mapL
-        (partialL2 b bm Λ matter Xᶜ (Pi.mulSingle (p k.succ) h))
-      refine h2.unique ((hasSum_smul_ketL2 Ω).congr_fun fun x ↦ ?_)
-      rw [map_smul]
-      by_cases hx : Ω x = 0
-      · rw [hx, zero_smul, zero_smul]
-      · rw [partialL2_ketL2_neutral hl hr hM hb (((hΩr x hx).mono
-          (Finset.subset_univ Xᶜ)).toIsQuietOn.isNeutralAt hp hS.trivial hS.charge _
-            fun j hj h3 ↦ ?_)]
-        refine (Finset.mem_compl.1 hj ?_).elim
-        rcases h3 with h3 | h3
-        · rw [hkl] at h3
-          rwa [Fin.castSucc_injective _ h3]
-        · rwa [Fin.succ_injective _ h3]
-    have h3 := hΩg k l hkl h
-    rwa [← partialL2_mul_compl hl hr hM X, mul_apply_eq_comp, h1] at h3
+  proj_state X _ := stringProj_apply_state hS hl hr hM hb hp hΩr hΩg
   energy_state x hx := by
     have h1 := latticeEnergy_sub_eq (C := C) (a := a) (M := M) (δ := δ) (X := Finset.univ)
       (x := x) (y := x) fun _ _ ↦ rfl

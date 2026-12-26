@@ -17,9 +17,11 @@ couplings `J_e t_e`, `J_e = ±1`. Let `⟨·⟩` and `⟨·⟩_J` be the means.
   and `j_i = ±1` signs with the product `-1`. If `⟨σ_{k_0} σ_{k_i}⟩ ≥ m > 0` for all `i`, then
   `Σ_{i < n} (⟨σ_{k_i} σ_{k_{i+1}}⟩ - j_i ⟨σ_{k_i} σ_{k_{i+1}}⟩_J) ≥ 2 m²`.
 
-If the `σ_{k_i} σ_{k_{i+1}}` are couplings and `j_i` their signs, the second statement says that the
-reversed signs cost energy on every circuit with an odd number of them, if the spins are ordered.
-For the `ℤ₂` gauge theory see `docs/conjectures/z2_quantum_transition.md`.
+The bound for one path is `LGT.Ising.sq_mul_abs_le_sum_path`, and that for the four sides of a
+rectangle `LGT.Ising.two_mul_sq_le_of_corners`. If the `σ_{k_i} σ_{k_{i+1}}` are couplings and
+`j_i` their signs, the second statement says that the reversed signs cost energy on every circuit
+with an odd number of them, if the spins are ordered. For the `ℤ₂` gauge theory see
+`docs/conjectures/z2_quantum_transition.md`.
 
 *Proof.* For the first statement take two independent copies `σ` and `σ' = σ τ`. For fixed `τ` the
 weight of `σ` is ferromagnetic,
@@ -196,15 +198,25 @@ theorem signedMean_pairSpin_self (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) 
   simp only [signedMean_eq, pairSpin_self, one_mul]
   exact div_self (sum_pos (fun σ _ ↦ signedWeight_pos J ht ht1 σ) univ_nonempty).ne'
 
-/-- **Circuits with an odd number of reversed signs cost energy where the spins are ordered.** -/
-theorem two_mul_sq_le_sum_circuit (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) {n : ℕ} {k : ℕ → V}
-    (hk : k n = k 0) {j : ℕ → ℤˣ} (hj : ∏ i ∈ range n, j i = -1) {m : ℝ} (hm : 0 < m)
-    (hf : ∀ i ≤ n, m ≤ coupledMean S t (pairSpin (k 0) (k i))) :
-    2 * m ^ 2 ≤ ∑ i ∈ range n, (coupledMean S t (pairSpin (k i) (k (i + 1))) -
-      sgnR (j i) * signedMean S t J (pairSpin (k i) (k (i + 1)))) := by
-  set f : ℕ → ℝ := fun i ↦ coupledMean S t (pairSpin (k 0) (k i)) with hfdef
+/-- The correlation with the vertex `z` for reversed signs, in units of that without them. -/
+def twistRatio (S : E → Finset V) (t : E → ℝ) (J : E → ℤˣ) (z v : V) : ℝ :=
+  signedMean S t J (pairSpin z v) / coupledMean S t (pairSpin z v)
+
+theorem twistRatio_self (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) (z : V) :
+    twistRatio S t J z z = 1 := by
+  rw [twistRatio, coupledMean_pairSpin_self ht ht1, signedMean_pairSpin_self J ht ht1, div_one]
+
+/-- **Paths.** Along a path on which the spins are ordered the reversed signs cost at least the
+variation of the correlations with a fixed vertex. -/
+theorem sq_mul_abs_le_sum_path (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) (z : V) (k : ℕ → V)
+    (j : ℕ → ℤˣ) {m : ℝ} (hm : 0 < m) (n : ℕ)
+    (hf : ∀ i ≤ n, m ≤ coupledMean S t (pairSpin z (k i))) :
+    m ^ 2 * |sgnR (∏ i ∈ range n, j i) * twistRatio S t J z (k n) - twistRatio S t J z (k 0)| ≤
+      ∑ i ∈ range n, (coupledMean S t (pairSpin (k i) (k (i + 1))) -
+        sgnR (j i) * signedMean S t J (pairSpin (k i) (k (i + 1)))) := by
+  set f : ℕ → ℝ := fun i ↦ coupledMean S t (pairSpin z (k i)) with hfdef
   set P : ℕ → ℝ := fun i ↦ sgnR (∏ l ∈ range i, j l) with hP
-  set g : ℕ → ℝ := fun i ↦ P i * signedMean S t J (pairSpin (k 0) (k i)) with hg
+  set g : ℕ → ℝ := fun i ↦ P i * signedMean S t J (pairSpin z (k i)) with hg
   have hPs : ∀ i, P (i + 1) = P i * sgnR (j i) := fun i ↦ by
     simp only [hP, prod_range_succ, sgnR, Units.val_mul, Int.cast_mul]
   have hPa : ∀ i, |P i| = 1 := fun i ↦ by
@@ -217,9 +229,9 @@ theorem two_mul_sq_le_sum_circuit (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1)
     have h2 : m ≤ f (i + 1) := hf (i + 1) hi'
     have h3 : 0 < f i := hm.trans_le h1
     have h4 : 0 < f (i + 1) := hm.trans_le h2
-    refine le_trans ?_ (abs_sub_le_pairMean_sub (S := S) J ht ht1 (j i) (k i) (k (i + 1)) (k 0))
-    have h5 : |f i * (sgnR (j i) * signedMean S t J (pairSpin (k 0) (k (i + 1)))) -
-        f (i + 1) * signedMean S t J (pairSpin (k 0) (k i))| =
+    refine le_trans ?_ (abs_sub_le_pairMean_sub (S := S) J ht ht1 (j i) (k i) (k (i + 1)) z)
+    have h5 : |f i * (sgnR (j i) * signedMean S t J (pairSpin z (k (i + 1)))) -
+        f (i + 1) * signedMean S t J (pairSpin z (k i))| =
           f i * f (i + 1) * |g (i + 1) / f (i + 1) - g i / f i| := by
       have h6 : f i * f (i + 1) * |g (i + 1) / f (i + 1) - g i / f i| =
           |f i * f (i + 1) * (g (i + 1) / f (i + 1) - g i / f i)| := by
@@ -234,22 +246,63 @@ theorem two_mul_sq_le_sum_circuit (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1)
     exact mul_le_mul h1 h2 hm.le h3.le
   refine le_trans ?_ (sum_le_sum hstep)
   rw [← mul_sum]
-  have h1 : (2 : ℝ) ≤ ∑ i ∈ range n, |g (i + 1) / f (i + 1) - g i / f i| := by
-    refine le_trans (le_of_eq ?_) (abs_sum_le_sum_abs _ _)
-    rw [sum_range_sub (fun i ↦ g i / f i)]
-    have h2 : f 0 = 1 := coupledMean_pairSpin_self ht ht1 _
-    have h3 : f n = 1 := by
-      simp only [hfdef, hk]
-      exact h2
-    have h4 : g 0 = 1 := by
-      simp only [hg, hP, range_zero, prod_empty, signedMean_pairSpin_self J ht ht1, mul_one]
-      simp [sgnR]
-    have h5 : g n = -1 := by
-      simp only [hg, hP, hj, hk, signedMean_pairSpin_self J ht ht1, mul_one]
-      simp [sgnR]
-    rw [h2, h3, h4, h5]
-    norm_num
-  have h2 := mul_le_mul_of_nonneg_left h1 (sq_nonneg m)
+  refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg m)
+  refine le_trans (le_of_eq ?_) (abs_sum_le_sum_abs _ _)
+  rw [sum_range_sub (fun i ↦ g i / f i)]
+  have h1 : P 0 = 1 := by simp [hP, sgnR]
+  simp only [hg, h1, one_mul, twistRatio, mul_div_assoc]
+  rfl
+
+/-- **Circuits with an odd number of reversed signs cost energy where the spins are ordered.** -/
+theorem two_mul_sq_le_sum_circuit (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) {n : ℕ} {k : ℕ → V}
+    (hk : k n = k 0) {j : ℕ → ℤˣ} (hj : ∏ i ∈ range n, j i = -1) {m : ℝ} (hm : 0 < m)
+    (hf : ∀ i ≤ n, m ≤ coupledMean S t (pairSpin (k 0) (k i))) :
+    2 * m ^ 2 ≤ ∑ i ∈ range n, (coupledMean S t (pairSpin (k i) (k (i + 1))) -
+      sgnR (j i) * signedMean S t J (pairSpin (k i) (k (i + 1)))) := by
+  refine le_trans (le_of_eq ?_) (sq_mul_abs_le_sum_path J ht ht1 (k 0) k j hm n hf)
+  have h1 : sgnR (-1) = -1 := by simp [sgnR]
+  rw [hj, hk, twistRatio_self J ht ht1, h1]
+  norm_num
+  ring
+
+/-- **Rectangles.** Two paths from `z` to `b` and to `d`, and two from these to `c`, with an odd
+number of reversed signs on all four. -/
+theorem two_mul_sq_le_of_corners (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e < 1) {z b c d : V} {m : ℝ}
+    {p₁ p₂ p₃ p₄ : ℤˣ} (hp : p₁ * p₂ * (p₃ * p₄) = -1) {Γ₁ Γ₂ Γ₃ Γ₄ : ℝ}
+    (h₁ : m ^ 2 * |sgnR p₁ * twistRatio S t J z b - twistRatio S t J z z| ≤ Γ₁)
+    (h₂ : m ^ 2 * |sgnR p₂ * twistRatio S t J z c - twistRatio S t J z b| ≤ Γ₂)
+    (h₃ : m ^ 2 * |sgnR p₃ * twistRatio S t J z d - twistRatio S t J z z| ≤ Γ₃)
+    (h₄ : m ^ 2 * |sgnR p₄ * twistRatio S t J z c - twistRatio S t J z d| ≤ Γ₄) :
+    2 * m ^ 2 ≤ Γ₁ + Γ₂ + Γ₃ + Γ₄ := by
+  rw [twistRatio_self J ht ht1] at h₁ h₃
+  set qb := twistRatio S t J z b
+  set qc := twistRatio S t J z c
+  set qd := twistRatio S t J z d
+  have hmul : ∀ p q : ℤˣ, sgnR (p * q) = sgnR p * sgnR q := fun p q ↦ by
+    simp only [sgnR, Units.val_mul, Int.cast_mul]
+  have key : ∀ (p q : ℤˣ) (u : ℝ), |sgnR (p * q) * qc - 1| ≤
+      |sgnR p * u - 1| + |sgnR q * qc - u| := fun p q u ↦ by
+    have h1 : sgnR (p * q) * qc - 1 = (sgnR p * u - 1) + sgnR p * (sgnR q * qc - u) := by
+      rw [hmul]
+      ring
+    have h2 : |sgnR p| = 1 := by rcases sgnR_eq p with h | h <;> rw [h] <;> norm_num
+    rw [h1]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, h2, one_mul]
+  have h5 := key p₁ p₂ qb
+  have h6 := key p₃ p₄ qd
+  have h7 : sgnR (p₃ * p₄) = -sgnR (p₁ * p₂) := by
+    have h8 := congrArg sgnR hp
+    rw [hmul (p₁ * p₂)] at h8
+    have h9 : sgnR (-1) = -1 := by simp [sgnR]
+    rw [h9] at h8
+    rcases sgnR_eq (p₁ * p₂) with h | h <;> rw [h] at h8 ⊢ <;> linarith
+  rw [h7] at h6
+  have h8 : 2 ≤ |sgnR (p₁ * p₂) * qc - 1| + |-sgnR (p₁ * p₂) * qc - 1| := by
+    have h9 := neg_abs_le (sgnR (p₁ * p₂) * qc - 1)
+    have h10 := neg_abs_le (-sgnR (p₁ * p₂) * qc - 1)
+    linarith
+  have h9 := mul_le_mul_of_nonneg_left (h8.trans (add_le_add h5 h6)) (sq_nonneg m)
   linarith
 
 end LGT.Ising

@@ -189,13 +189,17 @@ theorem norm_sub_diag_le (Z : Finset V) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, �
     positivity
 
 /-- **A gapped reference state is locally almost an eigenvector.** Let
-`∑_{Z ∋ x} e^{κ₀ |Z|} ‖H_Z‖ ≤ J` with `0 < J ≤ κ₀ g / 2400`, and let all sets with fewer than `m`
-sites be small. Then there are a unitary operator `U`, a self-adjoint operator `D` and a number `E'`
+`∑_{Z ∋ x} e^{κ₀ |Z|} ‖H_Z‖ ≤ J` with `0 < J ≤ κ₀ g / 2400`, and let the terms be on sets of a
+family that contains the union of two of its sets if they meet, for example the connected sets. Let
+all sets of this family with fewer than `m` sites be small. Then there are a unitary operator
+`U`, a self-adjoint operator `D` and a number `E'`
 such that `Φ = U* Ω` satisfies `(d + ∑_Z H_Z) Φ = E' Φ + D Φ`. For an operator `B` that commutes
 with the local operators outside `Z`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(m, g / J) / 4800} |Z| ‖B‖`, and
 for an operator `B` on `Y`, `‖U B U* - B‖ ≤ 16 (J / g) |Y| ‖B‖`. -/
 theorem exists_state (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ J : ℝ} (hκ : 0 < κ₀) (hJ : 0 < J)
-    (hJg : 2400 * J ≤ κ₀ * g) (hHJ : NormLE κ₀ H J) {m : ℕ} (hm : ∀ Z : Finset V, #Z < m → Sm Z) :
+    (hJg : 2400 * J ≤ κ₀ * g) (hHJ : NormLE κ₀ H J) {Cn : Finset V → Prop} (hHC : SupportedOn Cn H)
+    (hCn : ∀ Z₁ Z₂, Cn Z₁ → Cn Z₂ → ¬Disjoint Z₁ Z₂ → Cn (Z₁ ∪ Z₂)) {m : ℕ}
+    (hm : ∀ Z : Finset V, #Z < m → Cn Z → Sm Z) :
     ∃ (U D : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (E' : ℝ),
       U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) ∧ IsSelfAdjoint D ∧
       (∀ W : Submodule ℂ ℓ²(X, ℂ), IsClosed (W : Set ℓ²(X, ℂ)) →
@@ -284,7 +288,11 @@ theorem exists_state (hH : IsLocal 𝔄 H) (hHs : star H = H) {κ₀ J : ℝ} (h
         split_ifs
         · rw [norm_zero]; exact norm_nonneg _
         · exact le_rfl).exp_mul .one (by linarith : 3 * κ₀ / 8 ≤ κ₀ / 2) (m := m)
-      fun Z hZ ↦ ite_eq_left (hm Z hZ)
+      fun Z hZ ↦ by
+        change (if Sm Z then 0 else Dn Z) = 0
+        split_ifs with hSm
+        · rfl
+        · exact (C.supportedOn_pairPot hHC hCn n).1 Z fun h ↦ hSm (hm Z hZ h)
     refine h1.mono ?_
     have h2 : Real.exp (-((κ₀ / 2 - 3 * κ₀ / 8) * m)) ≤ ε := by
       refine Real.exp_le_exp.2 (neg_le_neg ?_)

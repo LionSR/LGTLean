@@ -301,6 +301,13 @@ theorem stringHop_mem_fermionRegion [Nonempty (Σ J, d J × d J)] (e : Fin L) :
   quarkTerm_mem_fermionRegion (Λ := chain L) (P := Empty) (plaq := fun p ↦ p.elim)
     (β := fun p ↦ p.elim) (t := t) hU hUl r (.inr e)
 
+include hU hUl in
+/-- The sum of the hopping terms is self-adjoint. -/
+theorem isSelfAdjoint_sum_stringHop :
+    IsSelfAdjoint (∑ e, stringHop b t r e) :=
+  isSelfAdjoint_sum _ fun _ _ ↦
+    (MatterLattice.isFermionMatter_fock_lattice (V := Fin (L + 1)) hU).isSelfAdjoint hUl r _
+
 variable {C ℓ : ι → ℝ} {σ : Fin (L + 1) → Bool} {A : ι} {x y : ℕ} {a M J W θ : ℝ}
 
 include hU hUl in

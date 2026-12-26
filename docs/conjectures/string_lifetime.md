@@ -74,7 +74,7 @@ Let `H₀ = Σ_b h_b` be a sum of commuting energies of single sites, unbounded,
 `A_X = F(h_X) (1 - Π_X) V_X Π_X - h.c.`, with `h_X = Σ_{b ∈ X} h_b`, `E_X` its value in the reference, and `F(E) = 1/(E - E_X)` for `E ≥ E_X + g`, zero otherwise. Then `‖A_X‖ ≤ 2 ‖V_X‖/g`, and `[H₀, A_X] = V_X^{od}` on the sector, exactly. `H₀` enters only here. The unitary operators are exponentials of bounded operators, and
 `e^{A} H₀ e^{-A} - H₀` is bounded.
 
-In Lean (`Reduction/{UnboundedSplitting,GappedReference,GappedReferenceState}.lean`): `LGT.IsGappedReference` with the conditions of Lemmas 1 and 2, and `LGT.IsGappedReference.exists_state`: for `J ≤ κ₀ g / 2400` there is a unitary `U` such that `Φ = U* Ω` satisfies `H Φ = E Φ + D Φ`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(n₀, g/J)/4800} |Z| ‖B‖` for `B` on `Z`, and `‖U B U* - B‖ ≤ 16 (J/g) |Z| ‖B‖`.
+In Lean (`Reduction/{UnboundedSplitting,GappedReference,GappedReferenceState}.lean`): `LGT.IsGappedReference` with the conditions of Lemmas 1 and 2, and `LGT.IsGappedReference.exists_state`: for `J ≤ κ₀ g / 2400` there is a unitary `U` such that `Φ = U* Ω` satisfies `H Φ = E Φ + D Φ`, `‖[D, B]‖ ≤ 54 J e^{-κ₀ min(n₀, g/J)/4800} |Z| ‖B‖` for `B` on `Z`, and `‖U B U* - B‖ ≤ 16 (J/g) |Z| ‖B‖`. The Lean statement asks only for `|e_Z - E_Z| ≥ g`, a change of the energy of either sign, and lets the small sets be restricted to a family closed under unions of sets that meet; both are used in [`frozen_mesons.md`](frozen_mesons.md).
 
 What is left of `V_X` is a multiple of the identity on the range of `Π_X`, and is bounded by `3 ‖V_X‖`. It does not become smaller. The terms `V_X^{od}` of the next step are bounded by `C (J/(g δ))` times the present ones if the decay rate is lowered by `δ`. With `δ` a large multiple of `J/g` they are halved, and `κ₀/(2δ)`, a number of order `g/J`, of such steps are possible. The terms on
 sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E Ω + (Σ_X G_X) Ω`, `Σ_{X ∋ z} e^{κ |X|} ‖G_X‖ ≤ C J e^{-c min(n₀, g/J)}`, `n₀` the size of the largest small sets, of order `M/(a C_F)`. The dynamics of local observables in `Φ = U* Ω` is that of the chain, with balls of volume `(1 + v J t)^D`.
@@ -92,7 +92,7 @@ sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E �
 |---|---|
 | The recursion with an unbounded `H₀`, the state and its dynamics | `Reduction/{UnboundedSplitting,GappedReference,GappedReferenceState,GappedReferenceDynamics}.lean` |
 | The flow of the charge and the count of the slices | `Gauge/Lattices/StraightString.lean`, `Models/YangMills/TorusString.lean` |
-| The projection on labels and singlets, Schur's lemma at the ends | `Models/YangMills/{PartialRotation,PartialRotationSchur,ColourConfig,StringSpace,StringProjection}.lean` |
+| The projection on labels and singlets, Schur's lemma at the ends | `Models/YangMills/{PartialRotation,PartialRotationSchur,ColourConfig,ReferenceSpace,StringSpace,StringProjection}.lean` |
 | The conditions of the recursion for the string, any compact group and lattice | `Models/YangMills/StringGappedReference.lean` (`LGT.YangMills.MatterSites.isGappedReference_string`) |
 | The bare string with its static charges | `Models/YangMills/StringState.lean` |
 | The theorem on the torus and `SU(N)` | `Examples/StringLifetimeTorus.lean` |

@@ -92,8 +92,10 @@ and `ε = e^{-min(m, g / J₁) / 4800}`. There is a unit vector `Φ` such that
   have at most `b (R + 1)^p` sites; `w` is the speed `LGT.FluxTail.filterSpeed n q J`. -/
 theorem IsGappedReference.exists_metastable (hR : IsGappedReference 𝔄 d Sm g e E P E₀ Ω)
     {Ψ : 𝔄.Interaction S} {n q : ℕ} {J : ℝ} (hU : Ψ.IsUniform n q J) (hn : 0 < n) (hJ : 0 < J)
-    (hJg : 2400 * (n * Real.exp q * J) ≤ g) (hd : IsOnSite 𝔄 d) {m : ℕ}
-    (hm : ∀ Z : Finset V, #Z < m → Sm Z) :
+    (hJg : 2400 * (n * Real.exp q * J) ≤ g) (hd : IsOnSite 𝔄 d)
+    {Cn : Finset V → Prop} (hSC : ∀ k, Cn (S k))
+    (hCn : ∀ Z₁ Z₂, Cn Z₁ → Cn Z₂ → ¬Disjoint Z₁ Z₂ → Cn (Z₁ ∪ Z₂)) {m : ℕ}
+    (hm : ∀ Z : Finset V, #Z < m → Cn Z → Sm Z) :
     ∃ Φ : ℓ²(X, ℂ), ‖Φ‖ = 1 ∧ (∃ φ : ℓ²(X, ℂ), ∀ x, φ x = d x * Φ x) ∧
       (∀ W : Submodule ℂ ℓ²(X, ℂ), IsClosed (W : Set ℓ²(X, ℂ)) →
         (∀ Z, ∀ T ∈ 𝔄.region Z, ∀ ψ ∈ W, T ψ ∈ W) → Ω ∈ W → Φ ∈ W) ∧
@@ -119,7 +121,8 @@ theorem IsGappedReference.exists_metastable (hR : IsGappedReference 𝔄 d Sm g 
     (isLocal_termPotential Ψ) hHs one_pos hJ₁0 (by rwa [one_mul])
     (normLE_termPotential Ψ hJ.le hU.norm_term_le hU.card_le fun v ↦ by
       have h1 := hU.ncard_le v
-      rwa [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred] at h1) hm
+      rwa [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred] at h1) (Cn := Cn)
+    (fun Z hZ ↦ sum_eq_zero fun k hk ↦ (hZ ((mem_filter.1 hk).2 ▸ hSC k)).elim) hCn hm
   have hUs : star U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) := Unitary.star_mem hUu
   have hΦ : ‖star U Ω‖ = 1 := by
     have h1 : ⟪star U Ω, star U Ω⟫_ℂ = ⟪Ω, Ω⟫_ℂ := by
