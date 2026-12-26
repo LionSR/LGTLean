@@ -678,6 +678,7 @@ import LGTLean.Examples.Z2Square.TrivialPhase
 import LGTLean.Examples.Z2Square.TwoFieldDuality
 import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
+import LGTLean.Examples.Z2Square.VolumeLimit
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock

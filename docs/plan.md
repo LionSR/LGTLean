@@ -3112,6 +3112,9 @@ Stage 16, started:
   (`Examples/Z2Square/{StableLocalOrder,LocalOperators,SquareAlgebra,InsertedTrace,CellCorrelation}.lean`,
   `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`), and in a neighbourhood of both axes of the plane of the
   two fields: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`); open: regions with a size proportional to `L`
+- [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
+  small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`); open: that it is a ground state
+  of the dynamics of the infinite plane with a gap in its GNS representation
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an

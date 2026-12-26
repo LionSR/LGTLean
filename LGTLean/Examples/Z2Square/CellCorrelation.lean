@@ -405,12 +405,18 @@ theorem torusCorner_cellPlace {N : Fin 3 → ℕ} [∀ j, NeZero (N j)] {n : Fin
     torusCorner (cellPlace hn o e) = place o (cellCorner e) := by
   rcases e with p | l <;> rfl
 
-/-- The cells of the torus with their corner at the time `0`, near a vertex, are in the ball. -/
-theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k : ℕ} (hkR : k < R)
-    (v : ZMod L × ZMod L) {c : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)}
-    {a b : ℕ} (ha : a < k) (hb : b < k)
-    (hc : torusCorner c = atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0) :
-    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, cellPlace hn (boxOrigin R m v 0) e = c := by
+/-- **One cell of the box for all tori**: the plaquettes and links with their corner at the time
+`0`, near a vertex, are in the ball, and their cells in the box do not depend on the torus. -/
+theorem exists_common_cell {k : ℕ} (hkR : k < R) {a b : ℕ} (ha : a < k) (hb : b < k)
+    (i : Fin 3) :
+    (∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, ∀ (L : ℕ) [NeZero L] (n : ℕ)
+      (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v : ZMod L × ZMod L),
+        cellPlace hn (boxOrigin R m v 0) e =
+          .inl (atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0, i)) ∧
+    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, ∀ (L : ℕ) [NeZero L] (n : ℕ)
+      (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v : ZMod L × ZMod L),
+        cellPlace hn (boxOrigin R m v 0) e =
+          .inr (atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0, i) := by
   -- the corner in the box
   have h0 : R + a < 2 * R + 1 := by omega
   have h1 : R + b < 2 * R + 1 := by omega
@@ -419,8 +425,9 @@ theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k 
     | 0 => ⟨R + a, h0⟩
     | 1 => ⟨R + b, h1⟩
     | 2 => ⟨R * (m + 1), h2⟩
-  have hy : place (boxOrigin R m v 0) y = torusCorner c := by
-    rw [hc]
+  have hy : ∀ (L : ℕ) [NeZero L] (n : ℕ) (v : ZMod L × ZMod L),
+      place (boxOrigin (L := L) (n := n) R m v 0) y =
+        atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0 := fun L _ n v ↦ by
     funext j
     fin_cases j
     · change v.1 - ((R : ℕ) : ZMod L) + ((R + a : ℕ) : ZMod L) = v.1 + a
@@ -451,15 +458,25 @@ theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k 
     · change R + a < 2 * R; omega
     · change R + b < 2 * R; omega
     · change R * (m + 1) < 2 * R * (m + 1); omega
+  refine ⟨⟨.inl ⟨(y, i), hlt _, hlt _⟩, mem_cellsIn_inl.2 fun j ↦ ⟨hlo j, ?_⟩,
+      fun L _ n hn v ↦ congrArg Sum.inl (Prod.ext (hy L n v) rfl)⟩,
+    .inr ⟨(y, i), hlt _⟩, mem_cellsIn_inr.2 fun j ↦ ⟨hlo j, ?_⟩,
+      fun L _ n hn v ↦ congrArg Sum.inr (Prod.ext (hy L n v) rfl)⟩
+  all_goals
+    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
+    split_ifs <;> omega
+
+/-- The cells of the torus with their corner at the time `0`, near a vertex, are in the ball. -/
+theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k : ℕ} (hkR : k < R)
+    (v : ZMod L × ZMod L) {c : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)}
+    {a b : ℕ} (ha : a < k) (hb : b < k)
+    (hc : torusCorner c = atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0) :
+    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, cellPlace hn (boxOrigin R m v 0) e = c := by
   rcases c with ⟨x, i⟩ | ⟨x, i⟩
-  · refine ⟨.inl ⟨(y, i), hlt _, hlt _⟩, mem_cellsIn_inl.2 fun j ↦ ⟨hlo j, ?_⟩,
-      congrArg Sum.inl (Prod.ext hy rfl)⟩
-    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
-    split_ifs <;> omega
-  · refine ⟨.inr ⟨(y, i), hlt _⟩, mem_cellsIn_inr.2 fun j ↦ ⟨hlo j, ?_⟩,
-      congrArg Sum.inr (Prod.ext hy rfl)⟩
-    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
-    split_ifs <;> omega
+  · obtain ⟨e, he, h⟩ := (exists_common_cell (m := m) hkR ha hb i).1
+    exact ⟨e, he, (h L n hn v).trans (congrArg Sum.inl (Prod.ext hc.symm rfl))⟩
+  · obtain ⟨e, he, h⟩ := (exists_common_cell (m := m) hkR ha hb i).2
+    exact ⟨e, he, (h L n hn v).trans (congrArg Sum.inr (Prod.ext hc.symm rfl))⟩
 
 /-- The cells of the torus with their corner at a time far from `0` are not in the box. -/
 theorem notMem_box (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v v' : ZMod L × ZMod L)
@@ -488,7 +505,8 @@ theorem exists_cell_covariance_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0
     (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) (r : ℕ) :
     ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
       RareInnerShellsWith C₀ c₀ M κ b J h → CellDecayWith C θ M κ b J h →
-      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
+      ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+      ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
       ∀ (I I' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)))
         (φ φ' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ)
         (B B' : ℝ),
