@@ -137,24 +137,6 @@ theorem card_filter_fermionSites_torus_le {L D : ℕ} [NeZero L] [Fact (1 < L)]
 
 /-! ### The theorems -/
 
-/-- **The Gibbs state of massless quarks** on the torus `(ℤ/L)^D` at the inverse temperature `β₀`,
-on the gauge-invariant states: a basis `ψ_k` of eigenvectors of the Kogut–Susskind Hamiltonian
-`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.) + Σ_e (t_e ψ†_x U_e ψ_y + h.c.)`, with the eigenvalues
-`λ_k` and the weights `p_k = e^{-β₀ λ_k} / z`. -/
-structure IsQuarkGibbsState {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
-    {D : G →* Matrix n n ℂ} {κ : Type*} (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ)
-    {L d : ℕ} [NeZero L] (a : ℝ) (t : (Fin d → ZMod L) × Fin d → ℂ)
-    (β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ) (r : (Fin d → ZMod L) ↪ ℕ)
-    (β₀ : ℝ) {η : Type*}
-    (ψ : η → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n))
-    (lam p : η → ℝ) (z : ℝ) : Prop where
-  thermal : IsThermalFamily (latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-    (∑ i, quarkTerm b (hypercubicTorus L d) (hypercubicSquares L d) β t r i) β₀ ψ lam p z
-  physical : ∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) (hypercubicTorus L d)
-    (fun _ ↦ FermionFock.matter D) o ∅
-  complete : ∀ x ∈ physicalSubspace b (FermionFock.basis n) (hypercubicTorus L d)
-    (fun _ ↦ FermionFock.matter D) o ∅, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
-
 /-- **Decay of correlations at high temperature on the torus**, for a compact gauge group and any
 fermions with nonnegative gauge-invariant masses `M_v` and a gauge-invariant basis state `μ₀` of
 energy zero. For every dimension `d` there are `ε₀`, `y₀ > 0` such that for `β₀ a ≥ y₀` and
@@ -257,7 +239,8 @@ theorem IsLinkBasis.exists_covariance_le_torus {G : Type*} [Group G] {n : Type*}
         {ψ : η → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n)}
         {lam p : η → ℝ} {z : ℝ},
       0 < a → 0 < β₀ → (∀ e, ‖t e‖ ≤ θ) → (∀ p, ‖β p‖ ≤ θ) → y₀ ≤ β₀ * a → β₀ * θ ≤ ε₀ →
-      IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z →
+      IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z →
       ∀ {A : Fin 2 → ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n) →L[ℂ]
           ConfigL2 (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L)) (κ × Finset n)}
         {R : Fin 2 → Finset (((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L))} {ℓ : ℕ},
@@ -373,26 +356,79 @@ theorem abs_torusStaggeredDensity_le {κ : Type*} {L d N : ℕ} (v : Fin d → Z
       linarith
   constructor <;> linarith [show 0 ≤ 2 * (#(x (.inr v)).2 : ℝ) / N by positivity]
 
-/-- **There is no long-range order at high temperature for `SU(N)` with massless quarks.** Let
-`N ≥ 2`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for every
-dimension `d` there are `ε₀`, `y₀ > 0` and `C` with the following property. Let `L` be even, let the
-hopping amplitudes `t_e` and the coefficients `β_p` of the plaquettes on the torus `(ℤ/L)^d` be
-real, of any sign and of absolute value at most `θ`. Let the temperature `T = 1/β₀` satisfy
-
-`θ/ε₀ ≤ T ≤ a/y₀`.
-
-* The Gibbs state on the gauge-invariant states exists.
-* The staggered density `s_v` has the mean zero in it.
-* `|⟨s_v s_w⟩| ≤ C e^{-|v - w|}` for `v ≠ w`, with the distance `|v - w| = Σ_i |v_i - w_i|` on the
-  torus. `C` depends on `N` only, `ε₀` and `y₀` on `N` and `d`. -/
-theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
+/-- **The charge conjugation of `SU(N)` on the torus** for real couplings: a unitary operator that
+preserves the gauge-invariant states, commutes with the terms, and changes the electric energy not
+at all and the staggered densities by a sign. -/
+theorem exists_torus_conjugation {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (fundamentalCasimir (Fin N))) {f : κ → ℕ}
+    (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
+      (linkUrev (specialUnitaryHom (Fin N)))) {D L : ℕ} [NeZero L] (hL : Even L)
+    {t : (Fin D → ZMod L) × Fin D → ℂ}
+    {β : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ}
+    (r : (Fin D → ZMod L) ↪ ℕ) (ht : ∀ e, star (t e) = t e) (hβ : ∀ p, star (β p) = β p) (a : ℝ) :
+    ∃ C : ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N)) →L[ℂ]
+        ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N)),
+      (∀ φ χ, ⟪C φ, C χ⟫_ℂ = ⟪φ, χ⟫_ℂ) ∧
+      (∀ ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
+          (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅,
+        C ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
+          (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅) ∧
+      Commute C (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) ∧
+      (∀ x y, C (ketL2 y) x ≠ 0 → latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x =
+        latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) y) ∧
+      ∀ x y, C (ketL2 y) x ≠ 0 → ∀ (s : (Fin D → ZMod L) → Bool) v,
+        staggeredDensity N s v (x (.inr v)).2.card =
+          -staggeredDensity N s v (y (.inr v)).2.card := by
+  classical
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
+  have hs := evenVertex_dst (D := D) hL
+  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hf
+    (fun g ↦ g.property.2) (hypercubicTorus L D) r (hypercubicSquares L D) hβ ht
+    isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
+    (η := fun v ↦ if evenVertex L D v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
+    (u := fun _ _ k ↦ ev k) fun _ _ ↦ by
+      have h1 : diagonalEnd b (fun k ↦ (ev k : ℂ)) = casimir T := b.ext fun k ↦ by
+        rw [diagonalEnd_basis, hb.casimir_eq]
+      rw [h1]
+      exact commute_dualLink_casimir _ hT
+  refine ⟨Cj, fun φ χ ↦ ?_, hCjF, Commute.sum_right _ _ _ fun i _ ↦ ?_, fun x y hxy ↦ ?_,
+    fun x y hxy s v ↦ ?_⟩
+  · rw [← ContinuousLinearMap.adjoint_inner_right]
+    exact congrArg _ (DFunLike.congr_fun (Unitary.mem_iff.1 hCj.mem_unitary).1 χ)
+  · rcases i with p | e
+    · exact hCp p
+    · have h2 := hs e
+      refine hCe e (fun h ↦ ?_) ?_
+      · rw [← h] at h2
+        cases h3 : evenVertex L D ((hypercubicTorus L D).src e) <;> simp [h3] at h2
+      · rw [h2]
+        cases evenVertex L D ((hypercubicTorus L D).src e) <;> simp
+  · rw [latticeEnergy, latticeEnergy]
+    congr 1
+    exact Finset.sum_congr rfl fun e _ ↦ congrArg (a * ·) (hCj.electric x y hxy true e)
+  · have h2 := hCj.card_add x y hxy v
+    rw [Fintype.card_fin] at h2
+    exact staggeredDensity_of_add_eq (by omega) v h2
+
+/-- **There is no long-range order at high temperature for `SU(N)` with massless quarks**, for a given
+eigenbasis `b` of the electric energy of a link. See
+`LGT.YangMills.exists_staggered_correlation_le_torus`. -/
+theorem IsLinkBasis.exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (fundamentalCasimir (Fin N))) {f : κ → ℕ}
+    (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
+      (linkUrev (specialUnitaryHom (Fin N)))) :
       ∀ d : ℕ, ∃ ε₀ y₀ : ℝ, 0 < ε₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], Even L →
         ∀ {a β₀ θ : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
           {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
@@ -400,9 +436,11 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
         0 < a → 0 < β₀ → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ ≤ θ) →
         (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ θ) → y₀ ≤ β₀ * a → β₀ * θ ≤ ε₀ →
         (∃ (η : Type) (ψ : η → _) (lam p : η → ℝ) (z : ℝ),
-          IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) ∧
+          IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z) ∧
         ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ},
-          IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z →
+          IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z →
           (∀ v, configMean p ψ (torusStaggeredDensity N v) = 0) ∧
           ∀ v w, v ≠ w →
             |configMean p ψ fun x ↦ torusStaggeredDensity N v x * torusStaggeredDensity N w x| ≤
@@ -410,11 +448,8 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
   classical
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
-  obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
-    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT
-    (hasLinkGap_specialUnitary hT)
-  refine ⟨κ, b, ev, o, hb, fun d ↦ ?_⟩
-  obtain ⟨ε₀, y₀, hε₀, hy₀, H⟩ := hb.exists_covariance_le_torus hT hC hf.unitary d
+  intro d
+  obtain ⟨ε₀, y₀, hε₀, hy₀, H⟩ := hb.exists_covariance_le_torus hT hC hf d
   refine ⟨ε₀, y₀, hε₀, hy₀, ?_⟩
   intro L _ hLeven a β₀ θ t β r ha hβ₀ ht htθ hβ hβθ hya hθ
   have hL2 : 2 ≤ L := by
@@ -423,61 +458,24 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
     omega
   have : Fact (1 < L) := ⟨hL2⟩
   refine ⟨?_, ?_⟩
-  · obtain ⟨η, ψ, lam, p, z, h1, h2, h3⟩ := hb.exists_isThermalFamily hT hC hf.unitary
+  · obtain ⟨η, ψ, lam, p, z, h1, h2, h3⟩ := hb.exists_isThermalFamily hT hC hf
       (hypercubicSquares L d) β t r ha hβ₀
     exact ⟨η, ψ, lam, p, z, ⟨h1, h2, h3⟩⟩
   intro η ψ lam p z hG
-  have hs := evenVertex_dst (D := d) hLeven
   have hF : IsFermionMatter (FermionFock.basis (Fin N))
       (fun _ : Fin d → ZMod L ↦ FermionFock.matter (specialUnitaryHom (Fin N)))
       (fun _ ↦ FermionFock.parity) (fockSign (Fin d → ZMod L) (Fin N)) :=
     isFermionMatter_fock_lattice specialUnitaryHom_mem_unitaryGroup
-  -- the charge conjugation
-  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hf.unitary (fun g ↦ g.property.2)
-    (hypercubicTorus L d) r (hypercubicSquares L d) hβ ht isDualHom_specialUnitaryConj
-    continuous_specialUnitaryConj surjective_specialUnitaryConj
-    (η := fun v ↦ if evenVertex L d v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
-    (u := fun _ _ k ↦ ev k) fun _ _ ↦ by
-      have h1 : diagonalEnd b (fun k ↦ (ev k : ℂ)) = casimir T := b.ext fun k ↦ by
-        rw [diagonalEnd_basis, hb.casimir_eq]
-      rw [h1]
-      exact commute_dualLink_casimir _ hT
-  have hCt : Commute Cj
-      (∑ i, quarkTerm b (hypercubicTorus L d) (hypercubicSquares L d) β t r i) := by
-    refine Commute.sum_right _ _ _ fun i _ ↦ ?_
-    rcases i with p | e
-    · exact hCp p
-    · have h2 := hs e
-      refine hCe e (fun h ↦ ?_) ?_
-      · rw [← h] at h2
-        cases h3 : evenVertex L d ((hypercubicTorus L d).src e) <;> simp [h3] at h2
-      · rw [h2]
-        cases evenVertex L d ((hypercubicTorus L d).src e) <;> simp
-  have hCi : ∀ φ χ, ⟪Cj φ, Cj χ⟫_ℂ = ⟪φ, χ⟫_ℂ := fun φ χ ↦ by
-    rw [← ContinuousLinearMap.adjoint_inner_right]
-    exact congrArg _ (DFunLike.congr_fun (Unitary.mem_iff.1 hCj.mem_unitary).1 χ)
+  obtain ⟨C, hCi, hCjF, hCt, hCu, hCd⟩ := exists_torus_conjugation (D := d) hN hT hb hf hLeven r ht
+    hβ a
   have hmean : ∀ v, configMean p ψ (torusStaggeredDensity N v) = 0 := fun v ↦ by
     have h1 := hG.thermal.mean_eq_zero_of_exchange
-      (isSelfAdjoint_sum _ fun i _ ↦ hF.isSelfAdjoint hf.unitary r i)
+      (isSelfAdjoint_sum _ fun i _ ↦ hF.isSelfAdjoint hf r i)
       (𝓥 := physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L d)
         (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
-      hG.physical hG.complete hCi hCjF hCt (fun x y hxy ↦ ?_) (abs_torusStaggeredDensity_le v)
-      fun x y hxy ↦ ?_
-    · exact_mod_cast (hG.thermal.hasSum_configMean (abs_torusStaggeredDensity_le v)).unique h1
-    · rw [latticeEnergy, latticeEnergy]
-      congr 1
-      exact sum_congr rfl fun e _ ↦ congrArg (a * ·) (hCj.electric x y hxy true e)
-    · have h2 := hCj.card_add x y hxy v
-      rw [Fintype.card_fin] at h2
-      have h3 : (#(x (.inr v)).2 : ℝ) = N - #(y (.inr v)).2 := by
-        rw [eq_sub_iff_add_eq]
-        exact_mod_cast h2
-      have h4 : (N : ℝ) ≠ 0 := by
-        have : N ≠ 0 := by omega
-        exact_mod_cast this
-      rw [torusStaggeredDensity_eq, torusStaggeredDensity_eq, h3]
-      field_simp
-      ring
+      hG.physical hG.complete hCi hCjF hCt hCu (abs_torusStaggeredDensity_le v)
+      fun x y hxy ↦ hCd x y hxy _ v
+    exact_mod_cast (hG.thermal.hasSum_configMean (abs_torusStaggeredDensity_le v)).unique h1
   refine ⟨hmean, fun v w hvw ↦ ?_⟩
   -- the correlation
   set A : Fin 2 →
@@ -525,6 +523,48 @@ theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
         gcongr
         exacts [hAn 0, hAn 1]
     _ = _ := by rw [mul_one, mul_one]
+
+/-- **There is no long-range order at high temperature for `SU(N)` with massless quarks.** Let
+`N ≥ 2`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for every
+dimension `d` there are `ε₀`, `y₀ > 0` and `C` with the following property. Let `L` be even, let the
+hopping amplitudes `t_e` and the coefficients `β_p` of the plaquettes on the torus `(ℤ/L)^d` be
+real, of any sign and of absolute value at most `θ`. Let the temperature `T = 1/β₀` satisfy
+
+`θ/ε₀ ≤ T ≤ a/y₀`.
+
+* The Gibbs state on the gauge-invariant states exists.
+* The staggered density `s_v` has the mean zero in it.
+* `|⟨s_v s_w⟩| ≤ C e^{-|v - w|}` for `v ≠ w`, with the distance `|v - w| = Σ_i |v_i - w_i|` on the
+  torus. `C` depends on `N` only, `ε₀` and `y₀` on `N` and `d`. -/
+theorem exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir (Fin N)) ∧
+      ∀ d : ℕ, ∃ ε₀ y₀ : ℝ, 0 < ε₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], Even L →
+        ∀ {a β₀ θ : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
+          {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+          (r : (Fin d → ZMod L) ↪ ℕ),
+        0 < a → 0 < β₀ → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ ≤ θ) →
+        (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ θ) → y₀ ≤ β₀ * a → β₀ * θ ≤ ε₀ →
+        (∃ (η : Type) (ψ : η → _) (lam p : η → ℝ) (z : ℝ),
+          IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z) ∧
+        ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ},
+          IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z →
+          (∀ v, configMean p ψ (torusStaggeredDensity N v) = 0) ∧
+          ∀ v w, v ≠ w →
+            |configMean p ψ fun x ↦ torusStaggeredDensity N v x * torusStaggeredDensity N w x| ≤
+              covarianceConst (2 * 2 ^ N) 1 1 1 1 * Real.exp (-latticeDist v w) := by
+  obtain ⟨κ, b, ev, o, f, hb, hf⟩ := exists_isLinkBasis_degree μ
+    continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup hT (by
+      have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
+      exact hasLinkGap_specialUnitary hT)
+  exact ⟨κ, b, ev, o, hb, hb.exists_staggered_correlation_le_torus hN hT hf.unitary⟩
 
 end YangMills
 

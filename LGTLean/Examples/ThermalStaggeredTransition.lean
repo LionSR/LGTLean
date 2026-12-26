@@ -21,7 +21,7 @@ spacing, with the staggered mass `m ∑_v χ_v (n_v - N / 2)` of either sign
   temperature, long-range order of the staggered density at mass zero, `⟨s_v s_w⟩ ≥ 1 - δ`, implies
   that the average of the staggered density at the mass `m > 0` is at least
   `1 - δ - (2 / (m N V)) (log 2 / b₀ + D π² θ / V)`, `V = L^D`, for every even `L` and `N ≥ 2`.
-* `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`: for temperatures of at
+* `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`: for temperatures of at
   most `j / y₀`, `j = θ²/(a C_F)`, and any fixed `m ≠ 0`, the average is at least `1 - ε` for
   `m > 0` and at most `-(1 - ε)` for `m < 0` on all large tori.
 
@@ -54,18 +54,13 @@ open MatterSites RepFunctions GaugeSystem MatterLattice
 /-- **The Gibbs state with a staggered mass** `m ∑_v χ_v (n_v - N / 2)` of either sign, on the
 gauge-invariant states, `χ_v = -1` at the vertices with `s v`. For `m = 0` it is
 `LGT.YangMills.IsGaugeGibbs`. -/
-def IsStaggeredGibbs {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
+abbrev IsStaggeredGibbs {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     {D : G →* Matrix n n ℂ} {κ V E P η : Type*} [DecidableEq V] [DecidableEq E] [Fintype V]
     [Fintype E] [Fintype P] (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (Λ : Lattice V E)
     (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (a : ℝ) (r : V ↪ ℕ) (b₀ : ℝ)
     (s : V → Bool) (m : ℝ) (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n)) (lam p : η → ℝ) (z : ℝ) :
     Prop :=
-  IsThermalFamily (latticeEnergy ev (fun _ ↦ a) (staggeredField n s m))
-    (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
-  (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
-    (fun _ ↦ FermionFock.matter D) o ∅) ∧
-  ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ ↦ FermionFock.matter D) o ∅,
-    HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
+  IsFermionGibbs b ev o Λ plaq β t a r b₀ (staggeredField n s m) ψ lam p z
 
 /-- **The Gibbs state with a staggered mass exists** on every finite lattice, for a mass of either
 sign and at every temperature. -/
@@ -108,66 +103,6 @@ theorem IsLinkBasis.exists_isStaggeredGibbs {G : Type*} [Group G] {n : Type} [Fi
     ring
   rw [← h5] at h4
   exact ⟨η, ψ, _, p, _, h4, h2, h3⟩
-
-/-- **The charge conjugation of `SU(N)` on the torus** for real couplings: a unitary operator that
-preserves the gauge-invariant states, commutes with the terms, and changes the electric energy not
-at all and the staggered densities by a sign. -/
-theorem exists_torus_conjugation {N : ℕ} (hN : 2 ≤ N)
-    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) {κ : Type}
-    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-      (fundamentalCasimir (Fin N))) {f : κ → ℕ}
-    (hf : IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
-      (linkUrev (specialUnitaryHom (Fin N)))) {D L : ℕ} [NeZero L] (hL : Even L)
-    {t : (Fin D → ZMod L) × Fin D → ℂ}
-    {β : (Fin D → ZMod L) × {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ}
-    (r : (Fin D → ZMod L) ↪ ℕ) (ht : ∀ e, star (t e) = t e) (hβ : ∀ p, star (β p) = β p) (a : ℝ) :
-    ∃ C : ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N)) →L[ℂ]
-        ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) (κ × Finset (Fin N)),
-      (∀ φ χ, ⟪C φ, C χ⟫_ℂ = ⟪φ, χ⟫_ℂ) ∧
-      (∀ ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
-          (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅,
-        C ψ ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
-          (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅) ∧
-      Commute C (∑ i, quarkTerm b (hypercubicTorus L D) (hypercubicSquares L D) β t r i) ∧
-      (∀ x y, C (ketL2 y) x ≠ 0 → latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x =
-        latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) y) ∧
-      ∀ x y, C (ketL2 y) x ≠ 0 → ∀ (s : (Fin D → ZMod L) → Bool) v,
-        staggeredDensity N s v (x (.inr v)).2.card =
-          -staggeredDensity N s v (y (.inr v)).2.card := by
-  classical
-  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
-  have hs := evenVertex_dst (D := D) hL
-  obtain ⟨Cj, hCj, hCjF, hCp, hCe⟩ := hb.exists_isConjugationOp hT hf
-    (fun g ↦ g.property.2) (hypercubicTorus L D) r (hypercubicSquares L D) hβ ht
-    isDualHom_specialUnitaryConj continuous_specialUnitaryConj surjective_specialUnitaryConj
-    (η := fun v ↦ if evenVertex L D v then 1 else -1) (fun v ↦ by split_ifs <;> norm_num)
-    (u := fun _ _ k ↦ ev k) fun _ _ ↦ by
-      have h1 : diagonalEnd b (fun k ↦ (ev k : ℂ)) = casimir T := b.ext fun k ↦ by
-        rw [diagonalEnd_basis, hb.casimir_eq]
-      rw [h1]
-      exact commute_dualLink_casimir _ hT
-  refine ⟨Cj, fun φ χ ↦ ?_, hCjF, Commute.sum_right _ _ _ fun i _ ↦ ?_, fun x y hxy ↦ ?_,
-    fun x y hxy s v ↦ ?_⟩
-  · rw [← ContinuousLinearMap.adjoint_inner_right]
-    exact congrArg _ (DFunLike.congr_fun (Unitary.mem_iff.1 hCj.mem_unitary).1 χ)
-  · rcases i with p | e
-    · exact hCp p
-    · have h2 := hs e
-      refine hCe e (fun h ↦ ?_) ?_
-      · rw [← h] at h2
-        cases h3 : evenVertex L D ((hypercubicTorus L D).src e) <;> simp [h3] at h2
-      · rw [h2]
-        cases evenVertex L D ((hypercubicTorus L D).src e) <;> simp
-  · rw [latticeEnergy, latticeEnergy]
-    congr 1
-    exact Finset.sum_congr rfl fun e _ ↦ congrArg (a * ·) (hCj.electric x y hxy true e)
-  · have h2 := hCj.card_add x y hxy v
-    rw [Fintype.card_fin] at h2
-    exact staggeredDensity_of_add_eq (by omega) v h2
 
 /-- **Order at mass zero implies a staggered density for any positive mass.** The state is that on
 the torus with the mass zero (`ψ`, `p`) and with the mass `m > 0` (`φ`, `q`), for the same couplings
@@ -334,8 +269,8 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
   exact sub_le_sub_right (sub_le_sub hsq (div_le_div_of_nonneg_right hκ (by positivity))) _
 
 /-- **A first-order transition in the mass at positive temperature, if the state at mass zero is
-reflection positive.** Let `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of
-`SU(N)`, such that for `D ≥ 2`, `K ≥ 1` and `ε > 0` there are `x₀ > 0` and `y₀ > 0` with the
+reflection positive.** Let `N ≥ 3`, and let `b` be a basis of the states of a link as in
+`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `ε > 0` there are `x₀ > 0` and `y₀ > 0` with the
 following property. Let `0 < θ ≤ x₀ a`, let `b₀` be an inverse temperature with `b₀ j ≥ y₀`,
 `j = θ²/(a C_F)`, and let `m ≠ 0`. There is `L₁`, such that for all multiples `L ≥ L₁` of four, all
 real hopping amplitudes on the torus `(ℤ/L)^D` with `|t_e| = θ` and all real coefficients of the
@@ -350,14 +285,13 @@ plaquettes with `|β_p| ≤ K θ`
 The numbers `x₀` and `y₀` do not depend on `m`, so the limit points of the averaged density for
 `L → ∞` jump by at least `2 (1 - ε)` at `m = 0`. The size `L₁` depends on `m`. There is no
 truncation. -/
-theorem exists_thermal_firstOrderTransition_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
       ∀ (D : ℕ), 2 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ∃ x₀ y₀ : ℝ, 0 < x₀ ∧ 0 < y₀ ∧
         ∀ {a θ b₀ m : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
         y₀ ≤ b₀ * (θ ^ 2 / (a * fundamentalCasimir (Fin N))) → m ≠ 0 →
@@ -382,8 +316,10 @@ theorem exists_thermal_firstOrderTransition_of_reflectionPositive {N : ℕ} (hN 
             (evenVertex L D) m φ mu q w →
           (0 < m → 1 - ε ≤ (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D) ∧
           (m < 0 → (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D ≤ -(1 - ε)) := by
-  obtain ⟨κ, b, ev, o, hb, ⟨f, hf⟩, H⟩ := exists_staggered_order_of_reflectionPositive hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε ↦ ?_⟩
+  intro D hD K ε hK hε
+  have H := hq.exists_staggered_order_of_reflectionPositive hN hT
+  have hb := hq.isLinkBasis
+  obtain ⟨-, -, ⟨f, hf⟩, -⟩ := hq
   have hC : 0 < fundamentalCasimir (Fin N) := by
     have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
     exact fundamentalCasimir_pos

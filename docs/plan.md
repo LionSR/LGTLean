@@ -2932,23 +2932,23 @@ Stage 16, started:
 - [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] massless quarks at low temperature: in the Gibbs state on the gauge-invariant states, for `θ ≤ x₀ a` and
   `T ≤ j/y₀`, the mean number of links whose ends are not one empty and one full vertex is at most `ε D L^D`,
-  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
+  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`; the
   lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
   `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
 - [x] a density of such links is exponentially improbable: for every `ϑ` and `ε`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` for
   `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
-  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
+  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`; an estimate of the
   type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
 - [x] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, `4 ∣ L`, from this bound and
   chessboard estimates: if the distribution of the numbers of fermions is reflection positive, `⟨s_x s_y⟩ ≥ 1 - δ` for all
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
-  `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
+  `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
 - [x] a first-order transition in the staggered mass at positive temperature, under the same hypothesis at mass zero: for
   fixed `m ≠ 0` and large `L` the averaged staggered density is at least `1 - ε` in absolute value, with the sign of `m`
   (`Examples/ThermalStaggeredTransition.lean`,
-  `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
-  a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem,
+  long-range order implies a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
   `Examples/ThermalDisorderTorus.lean`
 - [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state
@@ -2960,6 +2960,10 @@ Stage 16, started:
   exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
   it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
   [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
+- [x] order for `T ≤ j/y₀` (under the hypothesis) and exponential decay for `θ/ε₀ ≤ T ≤ a/y₁` for the same couplings and
+  one basis of the states of a link (`Examples/ThermalPhases.lean`,
+  `LGT.YangMills.IsQuarkLinkBasis.exists_order_and_disorder_torus`); one definition of the Gibbs state with a mass function
+  (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
 - [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
   conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is

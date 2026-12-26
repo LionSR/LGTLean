@@ -2,8 +2,8 @@
 
 **Status, 2026-12-26.** The claim of section 1 is not proved in full. In Lean are
 
-* the bound (P) of section 4 on the number of bad links (`LGT.YangMills.exists_exp_badLink_le_torus`);
-* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` **under the hypothesis** that the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
+* the bound (P) of section 4 on the number of bad links (`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`);
+* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` **under the hypothesis** that the distribution of the occupation numbers is reflection positive (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
 * reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links, for a finite lattice with a reflection whose squares have the form that is needed (`LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, section 6).
 
 Missing in Lean is that the torus with the amplitudes of 2.5 is such a lattice. Until then the long-range order is conditional. The text of sections 1 to 5 is the paper argument from before these proofs.
@@ -147,7 +147,7 @@ These are the values that `κ - ε` has to exceed, rounded up; they are not opti
 
 **(P)** *For every `κ`, `ε > 0` there are `x₁(κ, D, N) > 0` and `b₀` such that for `θ ≤ x₁ a` and `βJ ≥ b₀`, on the gauge-invariant states and uniformly in the volume, `⟨P⟩_β ≤ e^{-(2 κ c - ε) V}` for every event `P` in the occupations `n_x` in which at least `c V` links are bad.*
 
-This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and has been proved separately, in the form `LGT.YangMills.exists_exp_badLink_le_torus`. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
+This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and has been proved separately, in the form `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
 
 `N = 2` is excluded here only, and has to be: the second order is then a Heisenberg antiferromagnet with a continuous symmetry, and there is no order at `T > 0` to be expected for `D = 2`.
 

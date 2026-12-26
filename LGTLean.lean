@@ -430,6 +430,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThermalDisorderTorus
+import LGTLean.Examples.ThermalPhases
 import LGTLean.Examples.ThermalStaggeredTransition
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
@@ -1047,6 +1048,7 @@ import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeAlgebraSectors
 import LGTLean.Models.YangMills.GaugeElectric
+import LGTLean.Models.YangMills.GaugeGibbs
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.GaugeProductSymmetry
