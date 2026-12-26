@@ -108,7 +108,9 @@ For every compact matrix group with canonical fermions, on a finite lattice of a
 
 *The gap of `H + h_j`* is proved in the general setting of `LGT.FluxTail.IsGappedGroundSpaceOn` (`LGT.FluxTail.IsGappedGroundSpaceOn.exists_isGappedGroundStateOn_penalty`): with `λ ≥ 4 Δ/ε²` and `σ = δ + λ η²/2 + ⟨v_j, h_j v_j⟩` there is a ground state `χ_j` on `K` with the gap `Δ - 2 σ`, and `Δ (1 - |⟨v_j, χ_j⟩|²) ≤ σ`. (M) passes from `v_j` to `χ_j` by `LGT.FluxTail.norm_sq_cut_le_of_overlap`.
 
-**Not in Lean** for gauge theories: the application of the last statement to the operators of `Examples/GaugeOrderParameter.lean`, (M) from the translations of the torus, the area law for `H + h_j`, and the entropy after a nearly local operator (next section).
+*For gauge theories* these steps are put together in `LGT.YangMills.IsLinkBasis.exists_selected_vacuum` (`Examples/SelectedVacuum.lean`): for every `j` there is a term `h_j` on a bounded number of sites such that `H + h_j` has a gauge-invariant ground state near `v_j` with the gap `Δ/2`, in which the electric energy of every link is bounded with probability `3/4`. The constants do not depend on the lattice. Hypotheses: the gap above `W`, a small `δ`, (M) in every normalized state of `W`, and an order parameter with separate values `m_j`.
+
+**Not in Lean** for gauge theories: (M) from the translations of the torus, the area law for `H + h_j`, and the entropy after a nearly local operator (next section).
 
 ### Step 3 with infinitely many states at a site
 
