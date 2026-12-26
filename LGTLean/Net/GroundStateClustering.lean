@@ -19,6 +19,8 @@ operator on the sites in `Z`, where `d ≥ r ≥ 1`.
 
 * **Propagation** (`ManyBody.norm_lie_flow_le_exp_sub_one`): with `w = 2 e v`,
   `‖[X, e^{itH} B e^{-itH}]‖ ≤ 2 ‖X‖ ‖B‖ |Z| e^{-r} (e^{w |t|} - 1)`.
+  The same with `X` that is not local, if it commutes with the terms near `B`
+  (`ManyBody.norm_lie_flow_le_of_commute`).
 * **Clustering** (`ManyBody.exists_clustering_onsite`): if `H` has a unique ground state `Φ`, with a
   gap `Δ`, then `|⟨B X⟩ - ⟨B⟩ ⟨X⟩| ≤ C (|Z| + 1) ‖X‖ ‖B‖ e^{-κ r}`, with `C` and `κ > 0` that
   depend on `Δ` and `v` only.
@@ -95,30 +97,20 @@ theorem sum_near_le_sum_sites {f : K → ℝ} (hf : ∀ k, 0 ≤ f k) (j : K) :
     (sum_filter_not_disjoint_le hf (S j))
   rw [disjoint_comm]
 
-private theorem norm_lie_flow_le_exp_sub_one_aux (hD : ∀ x, D x ∈ 𝔄.region {x})
+private theorem norm_lie_flow_le_of_commute_aux (hD : ∀ x, D x ∈ 𝔄.region {x})
     (hDs : ∀ x, IsSelfAdjoint (D x)) (hh : ∀ k, h k ∈ 𝔄.region (S k))
     (hhs : ∀ k, IsSelfAdjoint (h k)) (hv0 : 0 < v) (hv : ∀ j, ∑ k ∈ near S j, ‖h k‖ ≤ v)
-    (hd : ∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) {Y Z : Finset V} (hY : ∀ y ∈ Y, d y = 0) {r : ℕ}
-    (hr : 1 ≤ r) (hZ : ∀ z ∈ Z, r ≤ d z) {B X : 𝒜} (hB : B ∈ 𝔄.region Y) (hX : X ∈ 𝔄.region Z)
-    {t : ℝ} (ht : 0 ≤ t) :
+    (hd : ∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) {Y : Finset V} (hY : ∀ y ∈ Y, d y = 0) {r : ℕ}
+    {N : Finset K} {m : ℝ} (hN : ∀ k ∈ N, ∃ x ∈ S k, r ≤ d x) (hNm : ∑ k ∈ N, ‖h k‖ ≤ m)
+    {B X : 𝒜} (hB : B ∈ 𝔄.region Y) (hXB : ∀ t, Commute (flow (∑ x, D x) t X) B)
+    (hXh : ∀ k ∉ N, ∀ t, Commute (h k) (flow (∑ x, D x) t X)) {t : ℝ} (ht : 0 ≤ t) :
     ‖⁅X, flow (∑ x, D x + ∑ k, h k) t B⁆‖ ≤
-      2 * ‖X‖ * ‖B‖ * Z.card * Real.exp (-r) * (Real.exp (2 * Real.exp 1 * v * t) - 1) := by
+      2 * ‖X‖ * ‖B‖ * (m / v) * Real.exp (-r) * (Real.exp (2 * Real.exp 1 * v * t) - 1) := by
   classical
   set w : ℝ := 2 * Real.exp 1 * v with hw
   have hw0 : 0 < w := by positivity
-  set N : Finset K := univ.filter fun k ↦ ¬Disjoint (S k) Z with hN
   have hsum : ∑ x, D x + ∑ k, h k = ∑ x, D x + ∑ k ∈ Nᶜ, h k + ∑ k ∈ N, h k := by
     rw [add_assoc, Finset.sum_compl_add_sum]
-  -- the terms that touch `Z`
-  have hNv : ∑ k ∈ N, ‖h k‖ ≤ Z.card * v := by
-    refine (sum_filter_not_disjoint_le (fun k ↦ norm_nonneg (h k)) Z).trans ?_
-    rw [← nsmul_eq_mul]
-    refine sum_le_card_nsmul _ _ _ fun z _ ↦ ?_
-    rcases (univ.filter fun k ↦ z ∈ S k).eq_empty_or_nonempty with h2 | ⟨j, hj⟩
-    · rw [h2, sum_empty]
-      exact hv0.le
-    · refine (sum_le_sum_of_subset_of_nonneg (fun k hk ↦ ?_) fun _ _ _ ↦ norm_nonneg _).trans (hv j)
-      exact mem_near.2 (not_disjoint_iff.2 ⟨z, (mem_filter.1 hj).2, (mem_filter.1 hk).2⟩)
   have hdisj {k : K} (hk : 1 ≤ termDist S d r k) : Disjoint (S k) Y :=
     disjoint_left.2 fun x h1 h2 ↦ by
       have h3 := termDist_le (d := d) (r := r) h1
@@ -139,8 +131,8 @@ private theorem norm_lie_flow_le_exp_sub_one_aux (hD : ∀ x, D x ∈ 𝔄.regio
     refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     set m := termDist S d r k with hm
     have h2 : r ≤ m + 1 := by
-      obtain ⟨z, h2, h3⟩ := not_disjoint_iff.1 (mem_filter.1 hk).2
-      exact (hZ z h3).trans (le_termDist_add_one hd h2)
+      obtain ⟨z, h2, h3⟩ := hN k hk
+      exact h3.trans (le_termDist_add_one hd h2)
     have h3 : 0 ≤ w * s := by positivity
     rw [abs_of_nonneg hs]
     calc (2 * v * s) ^ m / m.factorial = Real.exp (-m) * ((w * s) ^ m / m.factorial) := by
@@ -154,22 +146,16 @@ private theorem norm_lie_flow_le_exp_sub_one_aux (hD : ∀ x, D x ∈ 𝔄.regio
             (by positivity) (Real.exp_pos _).le
           have : (r : ℝ) ≤ m + 1 := by exact_mod_cast h2
           linarith
-  set A : ℝ := 2 * ‖B‖ * (Z.card * v) * Real.exp (1 - r) with hA
+  set A : ℝ := 2 * ‖B‖ * m * Real.exp (1 - r) with hA
   have hφ : ∀ s, HasDerivAt (fun s ↦ A / w * Real.exp (w * s)) (A * Real.exp (w * s)) s :=
     fun s ↦ by
       refine ((((hasDerivAt_id s).const_mul w).exp).const_mul (A / w)).congr_deriv ?_
       simp only [id, mul_one]
       field_simp
-  have hZY : Disjoint Z Y := disjoint_left.2 fun x h1 h2 ↦ by
-    have h3 := hZ x h1
-    have h4 := hY x h2
-    omega
-  have hNZ {k : K} (hk : k ∈ Nᶜ) : Disjoint (S k) Z := by
-    simpa [hN] using hk
   have key := norm_lie_flow_le_add (D := ∑ x, D x) (R := ∑ k ∈ N, h k) (R' := ∑ k ∈ Nᶜ, h k)
     (A := X) (B := B) ((isSelfAdjoint_sum _ fun x _ ↦ hDs x).add
       (isSelfAdjoint_sum _ fun k _ ↦ hhs k)) (fun s ↦ Commute.sum_left _ _ _ fun k hk ↦
-        𝔄.commute_flow hD (hNZ hk) hX (hh k) s) hφ ht fun s hs ↦ by
+        hXh k (Finset.mem_compl.1 hk) s) hφ ht fun s hs ↦ by
     rw [← hsum]
     have h2 : ⁅∑ k ∈ N, h k, flow (∑ x, D x + ∑ k, h k) s B⁆ =
         ∑ k ∈ N, ⁅h k, flow (∑ x, D x + ∑ k, h k) s B⁆ := by
@@ -177,18 +163,48 @@ private theorem norm_lie_flow_le_exp_sub_one_aux (hD : ∀ x, D x ∈ 𝔄.regio
     rw [h2]
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun k hk ↦ hterm k hk s hs.1).trans ?_)
     rw [← Finset.sum_mul, ← Finset.sum_mul, ← Finset.mul_sum, hA]
-    have h3 := mul_le_mul_of_nonneg_left hNv (by positivity :
+    have h3 := mul_le_mul_of_nonneg_left hNm (by positivity :
       0 ≤ 2 * ‖B‖ * (Real.exp (1 - r) * Real.exp (w * s)))
     linarith
   rw [← hsum] at key
   refine key.trans (le_of_eq ?_)
   have h4 : ⁅flow (∑ x, D x) (-t) X, B⁆ = 0 := by
-    rw [Ring.lie_def, (𝔄.commute_flow hD hZY.symm hX hB (-t)).eq, sub_self]
+    rw [Ring.lie_def, (hXB (-t)).eq, sub_self]
   have h5 : Real.exp (1 - r) = Real.exp 1 * Real.exp (-r) := by
     rw [← Real.exp_add]
     ring_nf
   rw [h4, norm_zero, zero_add, mul_zero, Real.exp_zero, hA, h5, hw]
   field_simp
+
+/-- **Propagation for an observable that commutes with the terms near the source.** Let
+`H = ∑_x D_x + ∑_k h_k` as in `ManyBody.norm_lie_flow_le_exp_sub_one`, with `d = 0` on the sites `Y`
+of `B`. The operator `X` need **not** be local. Let its evolution under the on-site terms commute
+with `B` and with every `h_k` for `k` not in `N`, and let every term in `N` have a site with
+`d ≥ r`. If the sum of `‖h_k‖` over `N` is at most `m`, then
+`‖[X, e^{itH} B e^{-itH}]‖ ≤ 2 ‖X‖ ‖B‖ (m / v) e^{-r} (e^{2 e v |t|} - 1)`. -/
+theorem norm_lie_flow_le_of_commute (hD : ∀ x, D x ∈ 𝔄.region {x})
+    (hDs : ∀ x, IsSelfAdjoint (D x)) (hh : ∀ k, h k ∈ 𝔄.region (S k))
+    (hhs : ∀ k, IsSelfAdjoint (h k)) (hv0 : 0 < v) (hv : ∀ j, ∑ k ∈ near S j, ‖h k‖ ≤ v)
+    (hd : ∀ k, ∀ x ∈ S k, ∀ y ∈ S k, d x ≤ d y + 1) {Y : Finset V} (hY : ∀ y ∈ Y, d y = 0) {r : ℕ}
+    {N : Finset K} {m : ℝ} (hN : ∀ k ∈ N, ∃ x ∈ S k, r ≤ d x) (hNm : ∑ k ∈ N, ‖h k‖ ≤ m)
+    {B X : 𝒜} (hB : B ∈ 𝔄.region Y) (hXB : ∀ t, Commute (flow (∑ x, D x) t X) B)
+    (hXh : ∀ k ∉ N, ∀ t, Commute (h k) (flow (∑ x, D x) t X)) (t : ℝ) :
+    ‖⁅X, flow (∑ x, D x + ∑ k, h k) t B⁆‖ ≤
+      2 * ‖X‖ * ‖B‖ * (m / v) * Real.exp (-r) *
+        (Real.exp (2 * Real.exp 1 * v * |t|) - 1) := by
+  rcases le_total 0 t with ht | ht
+  · rw [abs_of_nonneg ht]
+    exact norm_lie_flow_le_of_commute_aux hD hDs hh hhs hv0 hv hd hY hN hNm hB hXB hXh ht
+  · rw [abs_of_nonpos ht]
+    have hf (s : ℝ) : flow (∑ x, -D x) s X = flow (∑ x, D x) (-s) X := by
+      rw [Finset.sum_neg_distrib, ← flow_neg_generator]
+    have h1 := norm_lie_flow_le_of_commute_aux (D := fun x ↦ -D x) (h := fun k ↦ -h k) (m := m)
+      (X := X) (fun x ↦ neg_mem (hD x)) (fun x ↦ (hDs x).neg) (fun k ↦ neg_mem (hh k))
+      (fun k ↦ (hhs k).neg) hv0 (fun j ↦ by simpa only [norm_neg] using hv j) hd hY hN
+      (by simpa only [norm_neg] using hNm) hB (fun s ↦ by rw [hf]; exact hXB _)
+      (fun k hk s ↦ by rw [hf]; exact (hXh k hk _).neg_left) (neg_nonneg.2 ht)
+    rwa [Finset.sum_neg_distrib, Finset.sum_neg_distrib, ← neg_add, flow_neg_generator,
+      neg_neg] at h1
 
 /-- **Propagation with on-site terms of any size, for all times.** Let `H = ∑_x D_x + ∑_k h_k` with
 self-adjoint terms, `D_x` on the site `x` and `h_k` on `S k`, let `v > 0` be at least the sum of
@@ -203,16 +219,27 @@ theorem norm_lie_flow_le_exp_sub_one (hD : ∀ x, D x ∈ 𝔄.region {x})
     (t : ℝ) :
     ‖⁅X, flow (∑ x, D x + ∑ k, h k) t B⁆‖ ≤
       2 * ‖X‖ * ‖B‖ * Z.card * Real.exp (-r) * (Real.exp (2 * Real.exp 1 * v * |t|) - 1) := by
-  rcases le_total 0 t with ht | ht
-  · rw [abs_of_nonneg ht]
-    exact norm_lie_flow_le_exp_sub_one_aux hD hDs hh hhs hv0 hv hd hY hr hZ hB hX ht
-  · rw [abs_of_nonpos ht]
-    have h1 := norm_lie_flow_le_exp_sub_one_aux (D := fun x ↦ -D x) (h := fun k ↦ -h k)
-      (fun x ↦ neg_mem (hD x)) (fun x ↦ (hDs x).neg) (fun k ↦ neg_mem (hh k))
-      (fun k ↦ (hhs k).neg) hv0 (fun j ↦ by simpa only [norm_neg] using hv j) hd hY hr hZ hB hX
-      (neg_nonneg.2 ht)
-    rwa [Finset.sum_neg_distrib, Finset.sum_neg_distrib, ← neg_add, flow_neg_generator,
-      neg_neg] at h1
+  classical
+  have hZY : Disjoint Z Y := disjoint_left.2 fun x h1 h2 ↦ by
+    have h3 := hZ x h1
+    have h4 := hY x h2
+    omega
+  -- the terms that touch `Z`
+  have hNv : ∑ k with ¬Disjoint (S k) Z, ‖h k‖ ≤ Z.card * v := by
+    refine (sum_filter_not_disjoint_le (fun k ↦ norm_nonneg (h k)) Z).trans ?_
+    rw [← nsmul_eq_mul]
+    refine sum_le_card_nsmul _ _ _ fun z _ ↦ ?_
+    rcases (univ.filter fun k ↦ z ∈ S k).eq_empty_or_nonempty with h2 | ⟨j, hj⟩
+    · rw [h2, sum_empty]
+      exact hv0.le
+    · refine (sum_le_sum_of_subset_of_nonneg (fun k hk ↦ ?_) fun _ _ _ ↦ norm_nonneg _).trans (hv j)
+      exact mem_near.2 (not_disjoint_iff.2 ⟨z, (mem_filter.1 hj).2, (mem_filter.1 hk).2⟩)
+  refine (norm_lie_flow_le_of_commute hD hDs hh hhs hv0 hv hd hY (r := r) (fun k hk ↦ ?_) hNv hB
+    (fun s ↦ (𝔄.commute_flow hD hZY.symm hX hB s).symm) (fun k hk s ↦ 𝔄.commute_flow hD
+      (by simpa using hk) hX (hh k) s) t).trans (le_of_eq ?_)
+  · obtain ⟨z, h2, h3⟩ := not_disjoint_iff.1 (mem_filter.1 hk).2
+    exact ⟨z, h2, hZ z h3⟩
+  · rw [mul_div_assoc, div_self hv0.ne', mul_one]
 
 end Propagation
 

@@ -1087,6 +1087,7 @@ import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalPerturbation
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
 import LGTLean.Net.LocalSchriefferWolff.Conservation

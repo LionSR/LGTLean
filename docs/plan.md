@@ -2936,7 +2936,8 @@ Stage 16, started:
   group (`Models/PureGauge/VisibleCharge.lean`), at strong coupling on the torus without a hypothesis, and for a compact group without a cutoff
   (`Models/YangMills/CenterVisibleCharge.lean`)
 - [ ] `I(A:C|B) ≥ log N - o(1)` in the weak-coupling phase of the `ℤ_N` theory on the open rectangle, uniformly in the volume
-  (paper proof in `docs/conjectures/topological_term_phase.md`)
+  (paper proof in `docs/conjectures/topological_term_phase.md`; the general part, that a chain of local changes of a gapped Hamiltonian changes the ground state
+  locally, is `Net/LocalPerturbation.lean`, to be moved to QICLean)
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
