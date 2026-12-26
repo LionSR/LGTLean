@@ -11,6 +11,8 @@ import LGTLean.Reduction.TwistedGroundState
 
 The statements of `LGTLean/Reduction/PatternTransport.lean` for one ground state on a subspace `K`:
 
+* `LGT.FluxTail.HasTrialState`, a trial state with a given bound of its mean energy, and its
+  transport;
 * two Hamiltonians that agree on `K` up to a constant have the same ground state
   (`LGT.FluxTail.IsGappedGroundStateOn.congr_on`);
 * a unitary equivalence that preserves `K` transports the ground state
@@ -31,6 +33,46 @@ namespace FluxTail
 
 variable {X : Type*} {d d₂ : X → ℝ} {T V Q U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
   {K : Submodule ℂ ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E E' Δ : ℝ}
+
+/-- **A trial state** in `K` for the Hamiltonian `d + T` with a mean energy of at most `e`. -/
+def HasTrialState (K : Submodule ℂ ℓ²(X, ℂ)) (d : X → ℝ) (T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (e : ℝ) :
+    Prop :=
+  ∃ ψ ∈ K, ‖ψ‖ = 1 ∧ ∃ φ : ℓ²(X, ℂ), (∀ x, φ x = d x * ψ x) ∧ (⟪ψ, φ + T ψ⟫_ℂ).re ≤ e
+
+theorem HasTrialState.mono {e e' : ℝ} (h : HasTrialState K d T e) (he : e ≤ e') :
+    HasTrialState K d T e' := by
+  obtain ⟨ψ, hψ, h1, φ, hφ, h2⟩ := h
+  exact ⟨ψ, hψ, h1, φ, hφ, h2.trans he⟩
+
+/-- A trial state for a Hamiltonian that agrees on `K` up to the constant `E'`. -/
+theorem HasTrialState.congr_on {e : ℝ} (h : HasTrialState K d₂ V e)
+    (hQ : ∀ ψ ∈ K, ∀ x, (d x : ℂ) * ψ x + T ψ x = d₂ x * ψ x + V ψ x + E' * ψ x) :
+    HasTrialState K d T (e + E') := by
+  obtain ⟨ψ, hψ, h1, φ, hφ, h2⟩ := h
+  refine ⟨ψ, hψ, h1, φ + V ψ + (E' : ℂ) • ψ - T ψ, fun x ↦ ?_, ?_⟩
+  · change φ x + V ψ x + E' * ψ x - T ψ x = _
+    rw [hφ]
+    linear_combination -hQ ψ hψ x
+  · rw [sub_add_cancel, inner_add_right, inner_smul_right, inner_self_eq_norm_sq_to_K, h1,
+      Complex.add_re]
+    simpa using h2
+
+/-- A trial state for a transformed Hamiltonian. -/
+theorem HasTrialState.of_isEquivalent {e : ℝ} (h : HasTrialState K d Q e)
+    (hU : IsEquivalent d U T Q) (hUK' : ∀ ψ ∈ K, star U ψ ∈ K) : HasTrialState K d T e := by
+  obtain ⟨ψ, hψ, h1, φ, hφ, h2⟩ := h
+  have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).2
+  have hUin : ∀ ψ φ, ⟪star U ψ, φ⟫_ℂ = ⟪ψ, U φ⟫_ℂ := fun ψ φ ↦
+    ContinuousLinearMap.adjoint_inner_left U φ ψ
+  obtain ⟨φ', hφ'⟩ := hU.exists_star ψ φ hφ
+  refine ⟨star U ψ, hUK' ψ hψ, ?_, φ', hφ', ?_⟩
+  · rw [ContinuousLinearMap.norm_map_of_mem_unitary (Unitary.star_mem hU.mem_unitary), h1]
+  · have h3 : U (φ' + T (star U ψ)) = φ + Q ψ := lp.ext (funext fun x ↦ by
+      have h4 := hU.isConjugate (star U ψ) φ' hφ' x
+      rw [hU1] at h4
+      rw [map_add, h4, ← hφ]
+      rfl)
+    rwa [hUin, h3]
 
 /-- **Two Hamiltonians that agree on `K`** up to the constant `E'`. -/
 theorem IsGappedGroundStateOn.congr_on (h : IsGappedGroundStateOn K d₂ V Ω E Δ)

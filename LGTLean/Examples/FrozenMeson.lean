@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MesonReference
+import LGTLean.Models.YangMills.CasimirEquality
 
 /-!
 # Confinement freezes long mesons on a chain
@@ -393,47 +394,6 @@ open MatterSites MeasureTheory RepFunctions GaugeSystem Schwinger
 
 /-! ### The gauge group `SU(N)` -/
 
-section Conjugate
-
-variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G →* Matrix n n ℂ}
-  [TopologicalSpace G]
-  {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] {R : IrrepFamily G d}
-  {b : Module.Basis (Σ J, d J × d J) ℂ (Space D)}
-
-/-- The electric energy of a representation equivalent to the complex conjugate of the defining
-one. -/
-theorem casimir_eq_of_conjRep_equiv {κ : Type*} [Fintype κ] {T : κ → lieAlgebra D} {c₀ : ℂ}
-    (hC : ∑ e, (T e).val * (T e).val = c₀ • 1) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
-    (hb : IsIrrepBasis R b) {A : ι}
-    (φ : (mulVecRepresentation (conjRep D)).Equiv (mulVecRepresentation (R.rep A))) (a c : d A) :
-    casimir T (b ⟨A, a, c⟩) = c₀ • b ⟨A, a, c⟩ := by
-  set w := φ.toLinearEquiv.symm (Pi.single a 1) with hw
-  have h1 : b ⟨A, a, c⟩ = ∑ i, ∑ j,
-      (sqrtDim d A * φ.toLinearEquiv (Pi.single i 1) c * w j) • coeff D j i := by
-    refine ext fun g ↦ ?_
-    have h2 : star (R.rep A g a c) = R.rep A g⁻¹ c a := by
-      rw [← R.star_rep_inv A g⁻¹ a c, inv_inv]
-      rfl
-    have h3 : R.rep A g⁻¹ c a = φ.toLinearEquiv (conjRep D g⁻¹ *ᵥ w) c := by
-      have h4 := LinearMap.congr_fun (φ.toIntertwiningMap.isIntertwining' g⁻¹) w
-      change φ.toLinearEquiv (conjRep D g⁻¹ *ᵥ w) = R.rep A g⁻¹ *ᵥ φ.toLinearEquiv w at h4
-      rw [h4, hw, LinearEquiv.apply_symm_apply, Matrix.mulVec_single_one]
-      rfl
-    have h5 : conjRep D g⁻¹ *ᵥ w = ∑ i, (conjRep D g⁻¹ *ᵥ w) i • Pi.single i 1 := by
-      simpa using (pi_eq_sum_univ' (conjRep D g⁻¹ *ᵥ w))
-    rw [hb.val_eq, h2, h3, h5, map_sum, Finset.sum_apply, Finset.mul_sum, RepFunctions.sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_smul, Pi.smul_apply, smul_eq_mul, RepFunctions.sum_smul_apply, Matrix.mulVec,
-      dotProduct, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [coeff_apply, conjRep_apply, map_inv_apply_eq_star _ (hU g), star_star]
-    ring
-  rw [h1]
-  simp only [map_sum, map_smul, casimir_coeff_of_eq_smul hC, Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ smul_comm _ _ _
-
-end Conjugate
-
 theorem continuous_quarkRep {G : Type*} [Group G] [TopologicalSpace G] {n : Type*} [Fintype n]
     [LinearOrder n] {D : G →* Matrix n n ℂ} (hD : Continuous D) (full : Bool) :
     Continuous (quarkRep D full) := by
@@ -475,7 +435,10 @@ electric field. The energy of the meson is not a local minimum, since a quark th
 shortens the string.
 
 **What is not covered**: a quench from the bare meson, the electric energy itself, which is not
-bounded, an upper bound of the time, and several mesons. -/
+bounded, an upper bound of the time, and several mesons.
+
+The hypothesis `hHs` always holds, by
+`LGT.YangMills.MatterSites.isSelfAdjoint_sum_stringHop`. -/
 theorem exists_frozen_meson_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

@@ -4395,6 +4395,12 @@ On the chain a long meson without static charges is frozen: the quark, the hole 
 exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_frozen_meson_specialUnitary`); record in
 [`conjectures/frozen_mesons.md`](conjectures/frozen_mesons.md).
 
+All levels above one pattern (`Reduction/PatternLevels.lean`, `LGT.PatternGap.exists_levels`): the levels of the Hamiltonian are
+those of the unperturbed energy up to a relative error, uniformly in the volume and in the level. For the pure gauge theory at
+strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Examples/PureGaugeSpectrum.lean`
+(`LGT.YangMills.exists_spectrum_specialUnitary`). Next: the band of glueballs; record in
+[`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
+
 The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
 `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
@@ -4410,6 +4416,12 @@ At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at 
 (`Reduction/{TwoLevelResonance,PairChain}.lean`, `Examples/{PairChainStates,StringResonance}.lean`,
 `LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Away from it the
 string stays for all times (`Reduction/PairChainStability.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
+
+For `SU(2)` with one flavour on an open chain the ground state is unique in every sector of the number of fermions, without a
+cutoff and for all couplings (`Reduction/{PositiveFamily,SpinHalfChain*}.lean`,
+`Models/YangMills/{InvariantTransvections,SpinHalfFermions}.lean`, `Examples/SU2ChainGroundState.lean`,
+`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. Open: `SU(N)`, the
+breaking of the string for `SU(2)`; record in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
