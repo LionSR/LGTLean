@@ -194,6 +194,7 @@ import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
+import LGTLean.Examples.IsingCriterionPhase
 import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
@@ -203,7 +204,9 @@ import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
+import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingSharpness
+import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -561,10 +564,12 @@ import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusReflectedLoops
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Examples.TorusReflectionPositivity
+import LGTLean.Examples.TorusSeam
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
+import LGTLean.Examples.TwistedIsingTrace
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.UnitaryLogarithm
@@ -585,12 +590,15 @@ import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
+import LGTLean.Examples.Z2Square.TopologicalOrder
 import LGTLean.Examples.Z2Square.ToricCode
+import LGTLean.Examples.Z2Square.ToricCodeField
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
@@ -1940,6 +1948,7 @@ import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
 import LGTLean.Net.SignedIsing
+import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
 import LGTLean.Net.SiteAction
 import LGTLean.Net.SiteAlgebras
@@ -1989,6 +1998,7 @@ import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TracePositivity
+import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant

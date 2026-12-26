@@ -3088,6 +3088,12 @@ Stage 16, started:
   `Examples/{AnisotropicIsing,SeamBox,SpaceTimeExcess,SpaceTimeOrder}.lean`,
   `Net/{SeamCluster,SpinChains,SignedIsing,SeamEnergy,LadderExcess,BoundaryCost}.lean`; note `docs/conjectures/z2_quantum_transition.md`);
   open: a linear bound uniform in `L` for all `a > l |β|`; `D ≥ 3`
+- [x] topological order of the `ℤ₂` gauge theory, `D = 2`, for all `a < l |β|`: four levels that are exponentially close
+  in `L` and a uniform gap, `LGT.Z2.exists_sharp_topologicalOrder` (`Examples/Z2Square/TopologicalOrder.lean`), and for
+  the toric code in a field along one axis on the space of all states, `LGT.Z2.exists_toricCodeOrder`
+  (`Examples/Z2Square/ToricCodeField.lean`); without gauge theory `Examples/{BoundaryDecay,CircleTrace,TwistedIsingTrace,TorusSeam,IsingTraceBounds,IsingLowSpectrum}.lean`,
+  `Net/{JoinedExcess,TraceSpectrum,SimpleTopEigenvalue}.lean`, which belong in QICLean; note
+  `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`, a field along a second axis
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
