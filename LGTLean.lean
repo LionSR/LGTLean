@@ -495,6 +495,7 @@ import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
 import LGTLean.States.GroundStateMPS.BondDimension
 import LGTLean.States.GroundStateMPS.Chain
+import LGTLean.States.GroundStateMPS.ChainHopping
 import LGTLean.States.GroundStateMPS.ConstrainedChain
 import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
