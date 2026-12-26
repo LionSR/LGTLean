@@ -143,6 +143,10 @@ import LGTLean.Examples.OneLink.EqualCharge
 import LGTLean.Examples.OneLink.Evaluation
 import LGTLean.Examples.OneLink.FixedCoupling
 import LGTLean.Examples.OneLink.FreeEnergy
+import LGTLean.Examples.OneLink.GenusExpansion
+import LGTLean.Examples.OneLink.GenusForm
+import LGTLean.Examples.OneLink.GenusLoops
+import LGTLean.Examples.OneLink.GenusShift
 import LGTLean.Examples.OneLink.GroupComparison
 import LGTLean.Examples.OneLink.HaarIntegral
 import LGTLean.Examples.OneLink.HaarMoment
@@ -153,11 +157,13 @@ import LGTLean.Examples.OneLink.KapteynZeros
 import LGTLean.Examples.OneLink.LargeN
 import LGTLean.Examples.OneLink.LatticeLimit
 import LGTLean.Examples.OneLink.LimitCoeff
+import LGTLean.Examples.OneLink.MasterField
 import LGTLean.Examples.OneLink.MeanFieldParam
 import LGTLean.Examples.OneLink.MeanFieldSaddle
 import LGTLean.Examples.OneLink.MeanFieldSolve
 import LGTLean.Examples.OneLink.OneLinkZeros
 import LGTLean.Examples.OneLink.PartitionSum
+import LGTLean.Examples.OneLink.PlaquettePainleve
 import LGTLean.Examples.OneLink.PolyakovLattice
 import LGTLean.Examples.OneLink.Scaling
 import LGTLean.Examples.OneLink.SemicircleMoment
@@ -173,6 +179,8 @@ import LGTLean.Examples.OneLink.SmallCoupling
 import LGTLean.Examples.OneLink.SmallCouplingLimit
 import LGTLean.Examples.OneLink.SourceShift
 import LGTLean.Examples.OneLink.ToeplitzBessel
+import LGTLean.Examples.OneLink.ToeplitzPainleve
+import LGTLean.Examples.OneLink.ToeplitzRefl
 import LGTLean.Examples.OneLink.TransitionOrder
 import LGTLean.Examples.OneLink.UnitaryCharacter
 import LGTLean.Examples.OneLink.Weingarten
