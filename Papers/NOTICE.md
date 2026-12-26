@@ -377,6 +377,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2411.01079v1](https://arxiv.org/abs/2411.01079v1) | Adiabatic state preparation for digital quantum simulations of QED in 1 + 1D | Matteo D'Anna, Marina Krstic Marinkovic, Joao C. Pinto Barros | `apssamp.tex` | CC BY 4.0 |
 | [arXiv:2610.27080v1](https://arxiv.org/abs/2610.27080v1) | Rényi multi-entropy of graph states and the $n -> 1$ limit | Sriram Akella, Abhijit Gadde | `main.tex` | CC BY 4.0 |
 | [arXiv:2512.04174v1](https://arxiv.org/abs/2512.04174v1) | Deformed LDPC codes with spontaneously broken non-invertible duality symmetries | Pranay Gorantla, Tzu-Chen Huang | `Deformed_graph.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2305.18541v3](https://arxiv.org/abs/2305.18541v3) | Many-body magic via Pauli-Markov chains -- from criticality to gauge theories | Poetri Sonya Tarabunga, Emanuele Tirrito, Titas Chanda, Marcello Dalmonte | `main_resub.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2409.01789v2](https://arxiv.org/abs/2409.01789v2) | Nonstabilizerness in U(1) lattice gauge theory | Pedro R. Nicácio Falcão, Poetri Sonya Tarabunga, Martina Frau, Emanuele Tirrito, Jakub Zakrzewski, Marcello Dalmonte | `Magic_LGT.tex` | CC BY 4.0 |
+| [arXiv:2503.20566v3](https://arxiv.org/abs/2503.20566v3) | Accurate Gauge-Invariant Tensor Network Simulations for Abelian Lattice Gauge Theory in (2+1)D: ground state and real-time dynamics | Yantao Wu, Wen-Yuan Liu | `main_v2.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

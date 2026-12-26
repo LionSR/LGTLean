@@ -19,13 +19,13 @@ fragment has an exponentially small part of this sector**, and so of the states 
 (`exists_card_fragment_le_sector`, `exists_card_fragment_le_flux_zero`).
 
 **Corrected (false-source, weak fragmentation without flux):** see
-`docs/paper-gaps/bilayer_dimer_flux_free_sector.tex`. The source considers a cylinder with open ends and a finite
-circumference, with the flips in all plaquettes, and compares the sectors with all states of the
-same flux (line 490). It calls the fragmentation strong if the largest part is exponentially
-suppressed (line 506). For `W = 0` it concludes from the values of the `Q_φ`, for the length 100 and
-the circumference 6, that "the Hilbert space is only *weakly fragmented*" (lines 497 and 503). The
-theorem here gives the opposite for every fixed even circumference from 4 on, for the limit of large
-length. The labels `Q_φ` do not determine the fragments; the ordered word does more.
+`docs/paper-gaps/bilayer_dimer_flux_free_sector.tex`. The source considers a cylinder with open ends
+and a finite circumference, with the flips in all plaquettes, and compares the sectors with all
+states of the same flux (line 490). It calls the fragmentation strong if the largest part is
+exponentially suppressed (line 506). For `W = 0` it concludes from the values of the `Q_φ`, for the
+length 100 and the circumference 6, that "the Hilbert space is only *weakly fragmented*" (lines 497
+and 503). The theorem here gives the opposite for every fixed even circumference from 4 on, for the
+limit of large length. The labels `Q_φ` do not determine the fragments; the ordered word does more.
 
 The constants depend on the circumference, and the rate that the proof gives is far from the actual
 one. Nothing is said for a circumference that grows with the length.

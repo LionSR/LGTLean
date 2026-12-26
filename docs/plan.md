@@ -3807,8 +3807,8 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
 - [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
   of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; `m ≥ 0` is open, record in
-  `docs/conjectures/one_dimensional_hamiltonian.md`
+  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+  `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 
 Notes for whoever continues:
 
