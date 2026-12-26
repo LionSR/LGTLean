@@ -14,7 +14,7 @@ local changes, `excess ≤ 2 Δ`. For `D ≥ 2` this is false: a segment of the 
 `r < L/2`. Let `S` be the set of the `r` links of the straight segment from `x` to `y`. The *reference* `Ω` has `δ_v = 0` everywhere, `N` on `S` and no flux elsewhere. `C_F` is the least nonzero value of
 the Casimir operator, and `N` takes this value.
 
-**Theorem.** There are `x₀, c > 0` and `v, K ≥ 0`, dependent on `N` and `D` only, such that for `|t_e|, |β_p| ≤ θ`, `0 < θ ≤ x₀ a C_F` and `M ≥ 0` there is a unit vector `Φ` in the sector of the static charges with the following properties. Let
+**Theorem.** There are `x₀, c > 0` and `v, K ≥ 0`, dependent on `N` and `D` only, such that for `|t_e|, |β_p| ≤ θ`, `0 < θ ≤ x₀ a C_F` and `M ≥ 0` there is a unit vector `Φ` in the sector of the static charges, for all colour vectors of the charges that are not zero, with the following properties. Let
 `X = e^{-c min(M/(a C_F), a C_F/θ)}`.
 
 * The mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices differs by at most `K θ/(a C_F) |Y| ‖B‖` from its mean in `Ω`, and up to the time `s` it changes by at most `K (|Y| + 1)² θ s (1 + v θ s)^D X ‖B‖`.
@@ -96,7 +96,9 @@ sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E �
 | The conditions of the recursion for the string, any compact group and lattice | `Models/YangMills/StringGappedReference.lean` (`LGT.YangMills.MatterSites.isGappedReference_string`) |
 | The bare string with its static charges | `Models/YangMills/StringState.lean` |
 | The theorem on the torus and `SU(N)` | `Examples/StringLifetimeTorus.lean` |
+| A state of less energy | `Examples/MetastableStringTorus.lean` |
 
 Open: a box with `D ≥ 2` in Lean, a quench from the bare string, the mean electric energy, an upper bound of the lifetime, and the time scale for charges that are not on one axis.
 
-That the long string is not the lowest state is a separate statement, see `string_lifetime_chain.md`, section 3.
+**The long string is not the lowest state.** `LGT.YangMills.exists_metastable_string_torus` (`Examples/MetastableStringTorus.lean`): for even `L` and a staggered filling, `θ ≤ x₀ a C_F` and `θ ≤ x₀ M`, there is a unit vector `Ψ` in the sector of the metastable string `Φ` with
+`⟨Ψ, H Ψ⟩ ≤ ⟨Φ, H Φ⟩ - (r (a C_F - K₁ θ) - 2 M - 2 a C_F - K₁ θ)`. The upper bound is `LGT.YangMills.MatterSites.exists_screened_family`, the lower bound `LGT.YangMills.IsMetastableString.le_energyForm`.

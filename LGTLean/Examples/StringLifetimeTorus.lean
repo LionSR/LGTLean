@@ -290,7 +290,8 @@ private theorem torus_sizes {k θ ε x y w s S₀ n₁ B : ℝ} {p : ℕ} (hk : 
 variable (R b) in
 /-- **A metastable string of flux** in the representation `A` on the torus, between static charges
 at the ends of the segment of length `ℓ` that starts at `x₀` in the direction `ν`. The state `Φ` is
-normalized and in the sector of the static charges. With
+normalized, in the sector of the static charges and in the domain of the energy, and its
+idle factors are in their idle states. With
 `X = e^{-c min(M / (a C(A)), a C(A) / θ)}` and a speed `w`, for all times `s ≥ 0`
 
 * the mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices changes by at
@@ -303,17 +304,18 @@ normalized and in the sector of the static charges. With
   `A` on the segment and the trivial one elsewhere. -/
 structure IsMetastableString (C : ι → ℝ) (o : Σ J, d J × d J) (A : ι)
     (f : (Fin dim → ZMod L) → Bool) (rk : (Fin dim → ZMod L) ↪ ℕ) (x₀ : Fin dim → ZMod L)
-    (ν : Fin dim) (ℓ : ℕ) (α γ : d A) (a M θ w c K : ℝ)
+    (ν : Fin dim) (ℓ : ℕ) (u u' : d A → ℂ) (a M θ w c K : ℝ)
     {Hint : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n) →L[ℂ]
       ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n)} (hHs : IsSelfAdjoint Hint)
     (Φ : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n)) : Prop where
   norm_eq_one : ‖Φ‖ = 1
+  domain : ∃ φ : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n),
+    ∀ z, φ z = torusEnergy n C f a M z * Φ z
+  idle : ∀ z, Φ z ≠ 0 → ∀ u, z ∈ idleSet o ∅ u
   chargePair : IsChargePair R b (FermionFock.basis n) (hypercubicTorus L dim)
-    (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) (Pi.single α 1)
-    (Pi.single γ 1) Φ
+    (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) u u' Φ
   near : ∃ Ω, ‖Ω‖ = 1 ∧ IsChargePair R b (FermionFock.basis n) (hypercubicTorus L dim)
-    (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) (Pi.single α 1)
-    (Pi.single γ 1) Ω ∧
+    (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) u u' Ω ∧
     (∀ z, Ω z ≠ 0 → IsRefOn o ∅ (quarkFilling n f) A (torusString x₀ ν ℓ) Finset.univ z) ∧
     ∀ Y, ∀ B ∈ (quarkNet b o (hypercubicTorus L dim) rk).region Y,
       ‖⟪Φ, B Φ⟫_ℂ - ⟪Ω, B Ω⟫_ℂ‖ ≤ K * (θ / (a * C A)) * Y.card * ‖B‖
@@ -344,12 +346,13 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
     (ha : 0 < a) (hM : 0 ≤ M) (hθ : 0 < θ) (ht : ∀ e, ‖t e‖ ≤ θ) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (hθa : 2400 * torusStrength (Fintype.card n) dim * θ ≤ a * C A)
     (f : (Fin dim → ZMod L) → Bool) (rk : (Fin dim → ZMod L) ↪ ℕ) (x₀ : Fin dim → ZMod L)
-    (ν : Fin dim) {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓL : 2 * ℓ < L) (α γ : d A)
+    (ν : Fin dim) {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓL : 2 * ℓ < L) {u u' : d A → ℂ}
+    (hu : u ≠ 0) (hu' : u' ≠ 0)
     {Hint : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n) →L[ℂ]
       ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n)}
     (hHint : Hint = ∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) β t rk i)
     (hHs : IsSelfAdjoint Hint) :
-    ∃ Φ, IsMetastableString R b C o A f rk x₀ ν ℓ α γ a M θ
+    ∃ Φ, IsMetastableString R b C o A f rk x₀ ν ℓ u u' a M θ
       (filterSpeed (12 * dim ^ 2) 4 (2 * Fintype.card n * θ))
       (1 / (4800 * torusStrength (Fintype.card n) dim))
       (Fintype.card n * (16 * torusStrength (Fintype.card n) dim +
@@ -378,7 +381,7 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
   have hp := isStringPath_torus x₀ ν (r := ℓ) (by omega : ℓ < L)
   have hstr := isStraightString_torus ℂˣ x₀ ν hℓL
   obtain ⟨Ω, hΩ, hΩs, hΩr⟩ := exists_pathState (μ₀ := (∅ : Finset n)) hl hr hM' hb hp hO
-    hE.charge hℓ α γ
+    hE.charge hℓ hu hu'
   have hv0 : torusStringVertex x₀ ν ℓ 0 = x₀ := by simp [torusStringVertex]
   have hvl : torusStringVertex x₀ ν ℓ (Fin.last ℓ) = x₀ + Pi.single ν (ℓ : ZMod L) := by
     simp [torusStringVertex]
@@ -406,7 +409,7 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
       card_le := card_fermionSites_le card_links_hypercubicSquares }
   have hJ₁ : ((12 * dim ^ 2 : ℕ) : ℝ) * Real.exp (4 : ℕ) * (2 * N * θ) = k * θ := by
     rw [hk, torusStrength]; ring
-  obtain ⟨Φ, hΦ, hΦW, hclose, hdyn⟩ := hR.exists_metastable hUn (by positivity) (by positivity)
+  obtain ⟨Φ, hΦ, hΦd, hΦW, hclose, hdyn⟩ := hR.exists_metastable hUn (by positivity) (by positivity)
     (by rw [hJ₁]; linarith) (isOnSite_quarkNet hU hl hr hb) (m := ⌊M / (a * C A)⌋₊)
     fun Z hZ ↦ by
       have h1 : stringCard (torusString x₀ ν ℓ) Z ≤ Z.card := by
@@ -475,12 +478,16 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
     rw [hK₂1]
     calc _ = 4 * K₁ * (θ * s * (1 + w * s) ^ dim * X) + 16 * k * (θ / (a * C A)) := by ring
       _ ≤ _ := by nlinarith [mul_nonneg hK₁0 h7, mul_nonneg hk0.le h8]
-  refine ⟨Φ, hΦ, ?_, ⟨Ω, hΩ, hΩs, hΩr, fun Y B hB ↦ (hclose Y B hB).trans ?_⟩,
+  refine ⟨Φ, hΦ, hΦd, mem_idleSubmodule.1 (hΦW (idleSubmodule o ∅) isClosed_idleSubmodule
+    (fun Z T hT ψ hψ ↦ apply_mem_idleSubmodule hT hψ) (mem_idleSubmodule.2 fun z hz u ↦ ?_)), ?_,
+    ⟨Ω, hΩ, hΩs, hΩr, fun Y B hB ↦ (hclose Y B hB).trans ?_⟩,
     fun Y B hB s hs ↦ (hdyn' Y B hB s hs).trans ?_, fun s hs v ↦ ?_,
     fun s hs e J hJ ↦ ?_⟩
+  · rcases u with e | v
+    · exact (hΩr z hz).idle e (Finset.mem_univ _)
+    · exact congrArg Prod.fst ((hΩr z hz).site v (Finset.mem_univ _))
   · let W := chargePairSpace R b (FermionFock.basis n) (hypercubicTorus L dim)
-      (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L))
-      (Pi.single α (1 : ℂ)) (Pi.single γ (1 : ℂ))
+      (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) u u'
     have hW : Ω ∈ W := hΩs
     exact hΦW W isClosed_chargePairSpace
       (fun Z T hT ψ hψ ↦ apply_mem_chargePairSpace (mem_gaugeEvenNet.1 hT).2.1 hψ) hW
@@ -557,10 +564,11 @@ theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unita
     (ha : 0 < a) (hM : 0 ≤ M) (hθ : 0 < θ) (ht : ∀ e, ‖t e‖ ≤ θ) (hβ : ∀ p, ‖β p‖ ≤ θ)
     (hθa : 2400 * torusStrength (Fintype.card n) dim * θ ≤ a * C A)
     (f : (Fin dim → ZMod L) → Bool) (rk : (Fin dim → ZMod L) ↪ ℕ) (x₀ : Fin dim → ZMod L)
-    (ν : Fin dim) {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓL : 2 * ℓ < L) (α γ : d A)
+    (ν : Fin dim) {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓL : 2 * ℓ < L) {u u' : d A → ℂ}
+    (hu : u ≠ 0) (hu' : u' ≠ 0)
     (hHs : IsSelfAdjoint
       (∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) β t rk i)) :
-    ∃ Φ, IsMetastableString R b C o A f rk x₀ ν ℓ α γ a M θ
+    ∃ Φ, IsMetastableString R b C o A f rk x₀ ν ℓ u u' a M θ
       (filterSpeed (12 * dim ^ 2) 4 (2 * Fintype.card n) * θ)
       (1 / (4800 * torusStrength (Fintype.card n) dim))
       (Fintype.card n * (16 * torusStrength (Fintype.card n) dim +
@@ -589,13 +597,19 @@ theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unita
       (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
   obtain ⟨Φ, H⟩ := exists_isMetastableString_aux hU hl hr hUl hb hdet hO hC₀ hA hC hz hχ
     (div_pos ha hθ) (div_nonneg hM hθ.le) one_pos (fun e ↦ hle _ (ht e)) (fun p ↦ hle _ (hβ p))
-    (by rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_one]; exact hθa) f rk x₀ ν hℓ hℓL α γ rfl hHs'
+    (by rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_one]; exact hθa) f rk x₀ ν hℓ hℓL hu hu' rfl
+    hHs'
   have h1 : M / θ / (a / θ * C A) = M / (a * C A) := by
     rw [div_mul_eq_mul_div, div_div_div_cancel_right₀ hθn]
   have h2 : a / θ * C A / 1 = a * C A / θ := by rw [div_one, div_mul_eq_mul_div]
   have h3 : 1 / (a / θ * C A) = θ / (a * C A) := by rw [div_mul_eq_mul_div, one_div_div]
-  refine ⟨Φ, H.norm_eq_one, H.chargePair, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
+  refine ⟨Φ, H.norm_eq_one, ?_, H.idle, H.chargePair, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
     fun s hs e J hJ ↦ ?_⟩
+  · obtain ⟨φ, hφ⟩ := H.domain
+    refine ⟨(θ : ℂ) • φ, fun z ↦ ?_⟩
+    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hφ, hd]
+    push_cast
+    ring
   · have h4 := H.near
     rwa [h3] at h4
   · have h4 := H.dynamics Y B hB (θ * s) (by positivity)
@@ -705,10 +719,10 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
         0 < ℓ → 2 * ℓ < L → 0 < a → 0 ≤ M → 0 < θ → θ ≤ x₀ * (a * fundamentalCasimir (Fin N)) →
         (∀ e, ‖t e‖ ≤ θ) → (∀ p, ‖β p‖ ≤ θ) →
         ∀ (f : (Fin dim → ZMod L) → Bool) (rk : (Fin dim → ZMod L) ↪ ℕ) (x : Fin dim → ZMod L)
-          (ν : Fin dim) (α γ : d A)
+          (ν : Fin dim) {u u' : d A → ℂ}, u ≠ 0 → u' ≠ 0 → ∀
           (hHs : IsSelfAdjoint (∑ i, quarkTerm (n := Fin N) b (hypercubicTorus L dim)
             (hypercubicSquares L dim) β t rk i)),
-          ∃ Φ, IsMetastableString R b C o A f rk x ν ℓ α γ a M θ
+          ∃ Φ, IsMetastableString R b C o A f rk x ν ℓ u u' a M θ
             (v * θ) c K hHs Φ := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
@@ -736,7 +750,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
       648 * torusStrength N dim * ((dim + 1) * 4 ^ dim) *
         (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim)), by positivity, by positivity,
     (filterSpeed_pos (by positivity) _ _).le, by positivity,
-    fun {L ℓ _ a M θ t β} hℓ hℓL ha hM hθ hθx ht hβ f rk x ν α γ hHs ↦ ?_⟩
+    fun {L ℓ _ a M θ t β} hℓ hℓL ha hM hθ hθx ht hβ f rk x ν u u' hu hu' hHs ↦ ?_⟩
   have h1 := exists_isMetastableString (C := C) (A := A) (o := o)
     specialUnitaryHom_mem_unitaryGroup
     (fun g ↦ (hlb.isAdjoint_translations g).1) (fun g ↦ (hlb.isAdjoint_translations g).2)
@@ -748,7 +762,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
     (hχ A hA) ha hM hθ ht hβ (by
       rw [← hCA, one_div, ← div_eq_inv_mul, le_div_iff₀ (by positivity)] at hθx
       rw [Fintype.card_fin]
-      linarith) f rk x ν hℓ hℓL α γ hHs
+      linarith) f rk x ν hℓ hℓL hu hu' hHs
   rwa [Fintype.card_fin] at h1
 
 end YangMills

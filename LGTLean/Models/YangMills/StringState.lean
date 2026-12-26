@@ -145,11 +145,47 @@ theorem isRefOn_of_pathVector_ne_zero (hs : Function.Injective s) {a q : d A}
   rw [h1]
   exact isRefOn_pathConfig hs c
 
+variable (o μ₀ μ s) in
+/-- The bare string with the colour vectors `u` and `u'` at the ends, not normalized. -/
+def pathEnds (u u' : d A → ℂ) : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m) :=
+  ∑ a, u a • ∑ q, u' q • pathVector o μ₀ μ s a q
+
 omit [DecidableEq V] [DecidableEq E] in
-theorem pathVector_ne_zero (hr' : 0 < r) (a q : d A) :
-    pathVector (V := V) o μ₀ μ s a q ≠ 0 := by
+theorem isRefOn_of_pathEnds_ne_zero (hs : Function.Injective s) {u u' : d A → ℂ}
+    {x : E ⊕ V → (Σ J, d J × d J) × m} (h : pathEnds (V := V) o μ₀ μ s u u' x ≠ 0) :
+    IsRefOn o μ₀ μ A s Finset.univ x := by
+  rw [pathEnds, lp.coeFn_sum, Finset.sum_apply] at h
+  obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply] at ha
+  obtain ⟨q, -, hq⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul ha)
+  rw [lp.coeFn_smul, Pi.smul_apply] at hq
+  exact isRefOn_of_pathVector_ne_zero hs (right_ne_zero_of_mul hq)
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [DecidableEq V] [DecidableEq E] in
+/-- The colours of the ends can be read off from the configuration. -/
+theorem ends_eq_of_pathConfig_eq (hs : Function.Injective s) (hr' : 0 < r)
+    {c c' : Fin (r + 1) → d A}
+    (h : pathConfig (V := V) o μ₀ μ s c = pathConfig o μ₀ μ s c') :
+    c 0 = c' 0 ∧ c (Fin.last r) = c' (Fin.last r) := by
+  have h1 : ∀ k : Fin r, c k.castSucc = c' k.castSucc ∧ c k.succ = c' k.succ := fun k ↦ by
+    have h2 := congrFun h (.inl (s k))
+    rw [pathConfig, pathConfig, colourConfig_on hs c (Finset.mem_univ _),
+      colourConfig_on hs c' (Finset.mem_univ _)] at h2
+    have h3 := eq_of_heq (Sigma.mk.inj (Prod.mk.inj h2).1).2
+    exact Prod.mk.inj h3
+  have h2 : (⟨r - 1, by omega⟩ : Fin r).succ = Fin.last r :=
+    Fin.ext (by simp only [Fin.val_succ, Fin.val_last]; omega)
+  have h3 := (h1 ⟨r - 1, by omega⟩).2
+  rw [h2] at h3
+  exact ⟨(h1 ⟨0, hr'⟩).1, h3⟩
+
+omit [DecidableEq V] [DecidableEq E] in
+theorem pathEnds_ne_zero (hs : Function.Injective s) (hr' : 0 < r) {u u' : d A → ℂ} (hu : u ≠ 0)
+    (hu' : u' ≠ 0) : pathEnds (V := V) o μ₀ μ s u u' ≠ 0 := by
   classical
   intro h
+  obtain ⟨a, ha⟩ := Function.ne_iff.1 hu
+  obtain ⟨q, hq⟩ := Function.ne_iff.1 hu'
   let c₀ : Fin (r + 1) → d A := Function.update (fun _ ↦ a) (Fin.last r) q
   have h0 : c₀ 0 = a ∧ c₀ (Fin.last r) = q := by
     refine ⟨Function.update_of_ne (fun h ↦ ?_) _ _, Function.update_self _ _ _⟩
@@ -157,16 +193,34 @@ theorem pathVector_ne_zero (hr' : 0 < r) (a q : d A) :
     simp at this
     omega
   let z := pathConfig (V := V) o μ₀ μ s c₀
-  have h1 : (pathVector (V := V) o μ₀ μ s a q z).re = 0 := by rw [h]; rfl
-  rw [pathVector, lp.coeFn_sum, Finset.sum_apply, Complex.re_sum] at h1
-  have h2 : ∀ c : Fin (r + 1) → d A,
-      0 ≤ (ketL2 (pathConfig (V := V) o μ₀ μ s c) z : ℂ).re := fun c ↦ by
-    rw [ketL2_apply]
-    split_ifs <;> simp
-  have h3 := (Finset.sum_eq_zero_iff_of_nonneg fun c _ ↦ h2 c).1 h1 c₀
-    (Finset.mem_filter.2 ⟨Finset.mem_univ _, h0⟩)
-  rw [ketL2_apply, ite_eq_left rfl] at h3
-  exact one_ne_zero h3
+  have h1 : ∀ a' q' : d A, (a' = a ∧ q' = q) ∨ pathVector (V := V) o μ₀ μ s a' q' z = 0 :=
+    fun a' q' ↦ or_iff_not_imp_right.2 fun h2 ↦ by
+      rw [pathVector, lp.coeFn_sum, Finset.sum_apply] at h2
+      obtain ⟨c, hc, hcz⟩ := Finset.exists_ne_zero_of_sum_ne_zero h2
+      rw [ketL2_apply] at hcz
+      have h3 := ends_eq_of_pathConfig_eq hs hr' (by_contra fun h0 ↦ hcz (ite_eq_right h0) :
+        z = pathConfig o μ₀ μ s c)
+      have h4 := (Finset.mem_filter.1 hc).2
+      exact ⟨by rw [← h4.1, ← h3.1, h0.1], by rw [← h4.2, ← h3.2, h0.2]⟩
+  have h2 : (pathVector (V := V) o μ₀ μ s a q z : ℂ) ≠ 0 := fun h3 ↦ by
+    have h4 := congrArg Complex.re h3
+    rw [pathVector, lp.coeFn_sum, Finset.sum_apply, Complex.re_sum] at h4
+    have h5 := (Finset.sum_eq_zero_iff_of_nonneg fun c _ ↦ by
+      rw [ketL2_apply]
+      split_ifs <;> simp).1 h4 c₀ (Finset.mem_filter.2 ⟨Finset.mem_univ _, h0⟩)
+    rw [ketL2_apply, ite_eq_left rfl] at h5
+    exact one_ne_zero h5
+  have h3 : pathEnds (V := V) o μ₀ μ s u u' z = u a * (u' q * pathVector o μ₀ μ s a q z) := by
+    rw [pathEnds, lp.coeFn_sum, Finset.sum_apply, Finset.sum_eq_single a (fun a' _ ha' ↦ ?_)
+      fun h ↦ (h (Finset.mem_univ a)).elim, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum,
+      Finset.sum_apply, Finset.sum_eq_single q (fun q' _ hq' ↦ ?_)
+      fun h ↦ (h (Finset.mem_univ q)).elim, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+    · rw [lp.coeFn_smul, Pi.smul_apply, (h1 a q').resolve_left fun h ↦ hq' h.2, smul_zero]
+    · rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply]
+      refine smul_eq_zero_of_right _ (Finset.sum_eq_zero fun q' _ ↦ ?_)
+      rw [lp.coeFn_smul, Pi.smul_apply, (h1 a' q').resolve_left fun h ↦ ha' h.1, smul_zero]
+  rw [h] at h3
+  exact mul_ne_zero ha (mul_ne_zero hq h2) h3.symm
 
 /-- Changing one value in all functions of a set that is closed under these changes. -/
 private theorem sum_sum_update {S C M : Type*} [Fintype S] [DecidableEq S] [Fintype C]
@@ -389,49 +443,56 @@ theorem gaugeL2_pathVector_outer {v : V} (hv : ∀ i, p i ≠ v) (h : G) (a q : 
     exact hc v h
 
 /-- **The bare string is in the sector of the static charges.** -/
-theorem isChargePair_pathVector (hr' : 0 < r) (a q : d A) :
-    IsChargePair R b bm Λ matter A (p 0) (p (Fin.last r)) (Pi.single a 1) (Pi.single q 1)
-      (pathVector o μ₀ μ s a q) where
+theorem isChargePair_pathEnds (hr' : 0 < r) (u u' : d A → ℂ) :
+    IsChargePair R b bm Λ matter A (p 0) (p (Fin.last r)) u u' (pathEnds o μ₀ μ s u u') where
   fixed v h1 h2 h := by
-    by_cases h3 : ∃ i, p i = v
-    · obtain ⟨i, rfl⟩ := h3
-      have hi0 : i ≠ 0 := fun h ↦ h1 (by rw [h])
-      have hil : i ≠ Fin.last r := fun h ↦ h2 (by rw [h])
-      obtain ⟨k, rfl⟩ := Fin.exists_succ_eq.2 hi0
-      obtain ⟨l, hl'⟩ := Fin.exists_castSucc_eq.2 hil
-      exact gaugeL2_pathVector_inner hl hr hM hb hp hO hc hl'.symm h a q
-    · push Not at h3
-      exact gaugeL2_pathVector_outer hl hr hM hb hp hO hc h3 h a q
-  left := fun w hw ↦ by
-    have h2 : ∀ a', ∑ g ∈ w.support, w g * R.rep A g a' a = 0 := fun a' ↦ by
-      have h3 := congrFun hw a'
-      simpa [Finsupp.sum, Finset.sum_apply] using h3
-    simp only [Finsupp.sum, gaugeL2_pathVector_first hl hr hM hb hp hO hc hr', Finset.smul_sum,
-      smul_smul]
+    have h4 : ∀ a q : d A, gaugeL2 b bm Λ matter (Pi.mulSingle v h)
+        (pathVector (V := V) o μ₀ μ s a q) = pathVector o μ₀ μ s a q := fun a q ↦ by
+      by_cases h3 : ∃ i, p i = v
+      · obtain ⟨i, rfl⟩ := h3
+        have hi0 : i ≠ 0 := fun h ↦ h1 (by rw [h])
+        have hil : i ≠ Fin.last r := fun h ↦ h2 (by rw [h])
+        obtain ⟨k, rfl⟩ := Fin.exists_succ_eq.2 hi0
+        obtain ⟨l, hl'⟩ := Fin.exists_castSucc_eq.2 hil
+        exact gaugeL2_pathVector_inner hl hr hM hb hp hO hc hl'.symm h a q
+      · push Not at h3
+        exact gaugeL2_pathVector_outer hl hr hM hb hp hO hc h3 h a q
+    simp only [pathEnds, map_sum, map_smul, h4]
+  left := by
+    refine sum_smul_mem_transformsLike (ψ := fun a ↦ ∑ q, u' q • pathVector o μ₀ μ s a q)
+      (fun h a ↦ ?_) u
+    simp only [map_sum, map_smul, gaugeL2_pathVector_first hl hr hM hb hp hO hc hr',
+      Finset.smul_sum]
     rw [Finset.sum_comm]
-    simp only [← Finset.sum_smul, h2, zero_smul, Finset.sum_const_zero]
-  right := fun w hw ↦ by
-    have h2 : ∀ q', ∑ g ∈ w.support, w g * star (R.rep A g q' q) = 0 := fun q' ↦ by
-      have h3 := congrFun hw q'
-      simpa [Finsupp.sum, Finset.sum_apply, conjRep] using h3
-    simp only [Finsupp.sum, gaugeL2_pathVector_last hl hr hM hb hp hO hc hr', Finset.smul_sum,
-      smul_smul]
+    exact Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun q _ ↦ smul_comm _ _ _
+  right := by
+    have h1 : pathEnds (V := V) o μ₀ μ s u u' =
+        ∑ q, u' q • ∑ a, u a • pathVector o μ₀ μ s a q := by
+      simp only [pathEnds, Finset.smul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun a _ ↦ smul_comm _ _ _
+    rw [h1]
+    refine sum_smul_mem_transformsLike (ψ := fun q ↦ ∑ a, u a • pathVector o μ₀ μ s a q)
+      (fun h q ↦ ?_) u'
+    simp only [map_sum, map_smul, gaugeL2_pathVector_last hl hr hM hb hp hO hc hr',
+      Finset.smul_sum]
     rw [Finset.sum_comm]
-    simp only [← Finset.sum_smul, h2, zero_smul, Finset.sum_const_zero]
+    exact Finset.sum_congr rfl fun q' _ ↦ Finset.sum_congr rfl fun a _ ↦ smul_comm _ _ _
 
-/-- **A unit vector with a string of flux exists** in the sector of the static charges. -/
-theorem exists_pathState (hr' : 0 < r) (a q : d A) :
+/-- **A unit vector with a string of flux exists** in the sector of the static charges, for all
+colour vectors `u`, `u'` of the charges that are not zero. -/
+theorem exists_pathState (hr' : 0 < r) {u u' : d A → ℂ} (hu : u ≠ 0) (hu' : u' ≠ 0) :
     ∃ Ω : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m), ‖Ω‖ = 1 ∧
-      IsChargePair R b bm Λ matter A (p 0) (p (Fin.last r)) (Pi.single a 1) (Pi.single q 1) Ω ∧
+      IsChargePair R b bm Λ matter A (p 0) (p (Fin.last r)) u u' Ω ∧
       ∀ x, Ω x ≠ 0 → IsRefOn o μ₀ μ A s Finset.univ x := by
-  set Ψ := pathVector (V := V) o μ₀ μ s a q with hΨ
-  have h0 : ‖Ψ‖ ≠ 0 := norm_ne_zero_iff.2 (pathVector_ne_zero hr' a q)
-  have h1 : Ψ ∈ chargePairSpace R b bm Λ matter A (p 0) (p (Fin.last r)) (Pi.single a 1)
-      (Pi.single q 1) := isChargePair_pathVector hl hr hM hb hp hO hc hr' a q
+  set Ψ := pathEnds (V := V) o μ₀ μ s u u' with hΨ
+  have h0 : ‖Ψ‖ ≠ 0 := norm_ne_zero_iff.2 (pathEnds_ne_zero hp.link_injective hr' hu hu')
+  have h1 : Ψ ∈ chargePairSpace R b bm Λ matter A (p 0) (p (Fin.last r)) u u' :=
+    isChargePair_pathEnds hl hr hM hb hp hO hc hr' u u'
   refine ⟨((‖Ψ‖⁻¹ : ℝ) : ℂ) • Ψ, ?_, Submodule.smul_mem _ _ h1, fun x hx ↦ ?_⟩
   · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ h0]
   · rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hx
-    exact isRefOn_of_pathVector_ne_zero hp.link_injective (right_ne_zero_of_mul hx)
+    exact isRefOn_of_pathEnds_ne_zero hp.link_injective (right_ne_zero_of_mul hx)
 
 end MatterSites
 

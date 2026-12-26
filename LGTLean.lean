@@ -229,6 +229,7 @@ import LGTLean.Examples.MasslessWalls
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MetastableString
+import LGTLean.Examples.MetastableStringTorus
 import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
@@ -656,7 +657,6 @@ import LGTLean.Gauge.Lattices.TorusFolding
 import LGTLean.Gauge.Lattices.TorusFoldingPlane
 import LGTLean.Gauge.Lattices.TorusIsoperimetry
 import LGTLean.Gauge.Lattices.TorusRectangleArea
-import LGTLean.Gauge.Lattices.TorusString
 import LGTLean.Gauge.Lattices.TorusSublattices
 import LGTLean.Gauge.Lattices.TorusWalls
 import LGTLean.Gauge.Leafless
@@ -1166,7 +1166,6 @@ import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
 import LGTLean.Models.YangMills.CenterVisibleCharge
-import LGTLean.Models.YangMills.CentralCharge
 import LGTLean.Models.YangMills.CentralChargeBound
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
@@ -1325,7 +1324,6 @@ import LGTLean.Models.YangMills.StringColumn
 import LGTLean.Models.YangMills.StringEnergy
 import LGTLean.Models.YangMills.StringEnergyMatter
 import LGTLean.Models.YangMills.StringFlux
-import LGTLean.Models.YangMills.StringGap
 import LGTLean.Models.YangMills.StringGappedReference
 import LGTLean.Models.YangMills.StringProjection
 import LGTLean.Models.YangMills.StringReference

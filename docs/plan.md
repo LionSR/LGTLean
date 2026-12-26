@@ -4377,12 +4377,12 @@ preserves the energies and the gauge transformations (`Models/YangMills/{SiteBri
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
 `LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
 a gap for the changes on small sets (`Reduction/GappedReference*.lean`); record in
-[`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). Open: a box with `D ≥ 2`.
-Lemma 1 of that note, for labels on the torus `(ℤ/L)^D`, `2 r < L`, is in Lean (`Models/YangMills/StringGap.lean`,
-`LGT.YangMills.exists_stringGap`), with the Gauss law of the centre for the labels (`Models/YangMills/CentralCharge.lean`), the
-combinatorics in `Gauge/Lattices/TorusString.lean`, and the fact that the defining representation of `SU(N)` is the only irreducible
+[`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). It is not the lowest state with its static charges if it is
+long (`Examples/MetastableStringTorus.lean`, `LGT.YangMills.exists_metastable_string_torus`). Open: a box with `D ≥ 2`.
+The defining representation of `SU(N)` is the only irreducible
 one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
-`LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean).
+`LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean);
+the theorem on the string does not need it.
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

@@ -94,7 +94,7 @@ theorem IsGappedReference.exists_metastable (hR : IsGappedReference 𝔄 d Sm g 
     {Ψ : 𝔄.Interaction S} {n q : ℕ} {J : ℝ} (hU : Ψ.IsUniform n q J) (hn : 0 < n) (hJ : 0 < J)
     (hJg : 2400 * (n * Real.exp q * J) ≤ g) (hd : IsOnSite 𝔄 d) {m : ℕ}
     (hm : ∀ Z : Finset V, #Z < m → Sm Z) :
-    ∃ Φ : ℓ²(X, ℂ), ‖Φ‖ = 1 ∧
+    ∃ Φ : ℓ²(X, ℂ), ‖Φ‖ = 1 ∧ (∃ φ : ℓ²(X, ℂ), ∀ x, φ x = d x * Φ x) ∧
       (∀ W : Submodule ℂ ℓ²(X, ℂ), IsClosed (W : Set ℓ²(X, ℂ)) →
         (∀ Z, ∀ T ∈ 𝔄.region Z, ∀ ψ ∈ W, T ψ ∈ W) → Ω ∈ W → Φ ∈ W) ∧
       (∀ (Y : Finset V), ∀ B ∈ 𝔄.region Y,
@@ -130,8 +130,12 @@ theorem IsGappedReference.exists_metastable (hR : IsGappedReference 𝔄 d Sm g 
     have h2 : ‖star U Ω‖ ^ 2 = 1 ^ 2 := by
       rw [← hR.norm_state, ← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ), h1]
     exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).1 h2
-  refine ⟨star U Ω, hΦ, fun W hWc hWT hΩ ↦ hW W hWc hWT Ω hΩ, fun Y B hB ↦ ?_,
-    fun Y B hB b p hb hball s hs ↦ ?_⟩
+  refine ⟨star U Ω, hΦ, ⟨(E' : ℂ) • star U Ω + D (star U Ω) -
+    (∑ Z, termPotential Ψ Z) (star U Ω), fun x ↦ ?_⟩,
+    fun W hWc hWT hΩ ↦ hW W hWc hWT Ω hΩ, fun Y B hB ↦ ?_, fun Y B hB b p hb hball s hs ↦ ?_⟩
+  · rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul]
+    exact sub_eq_of_eq_add (hE x).symm
   · have h1 : ⟪star U Ω, B (star U Ω)⟫_ℂ - ⟪Ω, B Ω⟫_ℂ = ⟪Ω, (U * B * star U - B) Ω⟫_ℂ := by
       rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left,
         ← ContinuousLinearMap.star_eq_adjoint, ← inner_sub_right]

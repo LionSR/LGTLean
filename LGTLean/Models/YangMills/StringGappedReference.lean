@@ -351,6 +351,50 @@ def gaugeEvenNet (t : V → m → ℂ) (μ₀ : m) (rk : V ↪ ℕ) :
   (evenNet (E := E) (Σ J, d J × d J) t μ₀ rk).commutant
     (Set.range (gaugeL2 b bm Λ matter) ∪ Set.range fun u ↦ cut (idleSet o μ₀ u))
 
+/-- The states with the idle factors of all sites in their idle states. -/
+def idleSubmodule (o : Σ J, d J × d J) (μ₀ : m) :
+    Submodule ℂ (ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)) :=
+  ⨅ u, LinearMap.ker (cut (idleSet o μ₀ u) - 1 : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m) →L[ℂ]
+    ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)).toLinearMap
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [DecidableEq V] [DecidableEq E] [Fintype V]
+  [Fintype E] in
+theorem mem_idleSubmodule {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)} :
+    ψ ∈ idleSubmodule o μ₀ ↔ ∀ z, ψ z ≠ 0 → ∀ u, z ∈ idleSet o μ₀ u := by
+  rw [idleSubmodule, Submodule.mem_iInf]
+  refine ⟨fun h z hz u ↦ by_contra fun hu ↦ hz ?_, fun h u ↦ ?_⟩
+  · have h1 : cut (idleSet o μ₀ u) ψ = ψ := sub_eq_zero.1 (LinearMap.mem_ker.1 (h u))
+    rw [← h1, cut_apply_of_notMem hu]
+  · refine LinearMap.mem_ker.2 (sub_eq_zero.2 (lp.ext (funext fun z ↦ ?_)))
+    change cut (idleSet o μ₀ u) ψ z = ψ z
+    by_cases hu : z ∈ idleSet o μ₀ u
+    · rw [cut_apply_of_mem hu]
+    · rw [cut_apply_of_notMem hu]
+      exact (not_ne_iff.1 fun h0 ↦ hu (h z h0 u)).symm
+
+omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] [DecidableEq V] [DecidableEq E] [Fintype V]
+  [Fintype E] in
+theorem isClosed_idleSubmodule : IsClosed ((idleSubmodule o μ₀ :
+    Submodule ℂ (ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m))) :
+      Set (ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m))) := by
+  rw [idleSubmodule, Submodule.coe_iInf]
+  exact isClosed_iInter fun u ↦ ContinuousLinearMap.isClosed_ker _
+
+omit [TopologicalSpace G] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+theorem apply_mem_idleSubmodule {T : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m) →L[ℂ]
+    ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
+    (hT : T ∈ (gaugeEvenNet b bm Λ matter o t μ₀ rk).region X)
+    {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)} (hψ : ψ ∈ idleSubmodule o μ₀) :
+    T ψ ∈ idleSubmodule o μ₀ := by
+  rw [gaugeEvenNet, LocalNet.mem_commutant_region] at hT
+  rw [idleSubmodule, Submodule.mem_iInf] at hψ ⊢
+  intro u
+  have h1 : cut (idleSet o μ₀ u) ψ = ψ := sub_eq_zero.1 (LinearMap.mem_ker.1 (hψ u))
+  have h2 : cut (idleSet o μ₀ u) (T ψ) = T (cut (idleSet o μ₀ u) ψ) :=
+    DFunLike.congr_fun (hT.2 _ (.inr ⟨u, rfl⟩)) ψ
+  rw [h1] at h2
+  exact LinearMap.mem_ker.2 (sub_eq_zero.2 h2)
+
 omit [TopologicalSpace G] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 theorem mem_gaugeEvenNet {T : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m) →L[ℂ]
     ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)} :
