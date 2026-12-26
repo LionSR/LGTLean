@@ -2017,6 +2017,7 @@ import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinChains
+import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
