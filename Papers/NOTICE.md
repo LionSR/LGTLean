@@ -298,6 +298,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2612.07961v1](https://arxiv.org/abs/2612.07961v1) | Tensor diagrams and Ward identities in unitary matrix models | Alexei Morozov, Hasib Sifat | `UMM_008.tex` | CC BY 4.0 |
 | [arXiv:2612.16307v1](https://arxiv.org/abs/2612.16307v1) | Itzykson-Zuber correlators: Ward identities and non-symmetric functions | Yaroslav Drachov, Alexei Morozov | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2104.06423v1](https://arxiv.org/abs/2104.06423v1) | Permanent of random matrices from representation theory: moments, numerics, concentration, and comments on hardness of boson-sampling | Sepehr Nezami | `general.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/0701004v2](https://arxiv.org/abs/hep-lat/0701004v2) | Chiral Lattice Gauge Theories and The Strong Coupling Dynamics of a Yukawa-Higgs Model with Ginsparg-Wilson Fermions | Joel Giedt, Erich Poppitz | `chilatt3.tex` | assumed 1991-2003 |
+| [arXiv:1710.11101v4](https://arxiv.org/abs/1710.11101v4) | Why is the mission impossible? Decoupling the mirror Ginsparg-Wilson fermions in the lattice models for two-dimensional abelian chiral gauge theories | Yoshio Kikukawa | `mirrorGWF2-replace3.tex` | arXiv nonexclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
