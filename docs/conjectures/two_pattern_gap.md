@@ -214,11 +214,11 @@ The number of representations that one link variable reaches from `J` is at most
 **Not yet in Lean:** the final theorem on the two vacua and the gap, from these statements.
 
 **Why `N = 2` is excluded.** For `SU(2)` one has `∫ U_ab U_cd = ε_ac ε_bd / 2`, and two quarks hop together. **In Lean**
-(`LGTLean/Examples/SU2SecondOrder.lean`, `corner_hopTerm_mul_hopTerm_two`, `isFluxFreeTwo_constProj`), with the baryon `B†_x = ψ†_{x0} ψ†_{x1}`,
+(`LGTLean/Examples/SU2SecondOrder.lean`, `corner_hopTerm_mul_hopTerm_two`, `isFluxFreeTwo_constProj`), with `B†_x = ψ†_{x0} ψ†_{x1}` and `B_x = ψ_{x0} ψ_{x1}`,
 
-`P T_e² P = P [ (|t|²/2) (n_x (2 - n_y) + n_y (2 - n_x)) + 2 t² B†_x B_y + 2 t̄² B†_y B_x ]`.
+`P T_e² P = P [ (|t|²/2) (n_x (2 - n_y) + n_y (2 - n_x)) - 2 t² B†_x B_y - 2 t̄² B†_y B_x ]`.
 
-*By hand, not in Lean:* on a gauge-invariant state without flux every vertex has 0 or 2 quarks, a spin 1/2. For real `t` the second order `-P T_e² P / E₁` is
+*By hand, not in Lean:* on a gauge-invariant state without flux every vertex has 0 or 2 quarks, a spin 1/2 with `S^+ = B†`, `S^- = -B`. For real `t` the second order `-P T_e² P / E₁` is
 `(t²/E₁)(4 S^z S^z - 4 S^x S^x - 4 S^y S^y - 1)`, and after a rotation by `π` about the `z` axis on one sublattice `(t²/E₁)(4 S_x · S_y - 1)`:
 the Heisenberg antiferromagnet with the coupling `4 t²/E₁`. The baryon hop is of the same order as the energy of the walls, so it is not a small perturbation
 of `H₀`, and it maps the two patterns to other states. The hypothesis of the reduction, a second order that is diagonal, is therefore false for `N = 2`.

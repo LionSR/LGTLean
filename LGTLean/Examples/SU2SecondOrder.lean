@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.SpecialUnitarySecondOrder
+import LGTLean.Gauge.Baryon
 
 /-!
 # The second order of the hopping term for `SU(2)`: baryons hop
@@ -11,14 +12,15 @@ import LGTLean.Examples.SpecialUnitarySecondOrder
 For `SU(N)`, `N ≥ 3`, the second order of the hopping term on the states of a link without flux is
 diagonal in the numbers of fermions (`LGT.GaugeSystem.corner_hopTerm_mul_hopTerm`). For `N = 2` this
 fails, since `∫ U_{ab} U_{cd} = ε_{ac} ε_{bd} / 2` is not zero: two fermions can hop together. With
-the creation operator `B†_x = ψ†_{x 0} ψ†_{x 1}` of a pair of the two colours, a baryon,
+the operators `B†_x = ψ†_{x 0} ψ†_{x 1}` and `B_x = ψ_{x 0} ψ_{x 1}` of a pair of the two colours, a
+baryon (`LGT.GaugeSystem.baryonCreation`, `LGT.GaugeSystem.baryonAnnihilation`),
 
-`P T_e² P = P ((|t|²/2) (n_x (2 - n_y) + n_y (2 - n_x)) + 2 t² B†_x B_y + 2 t̄² B†_y B_x)`
+`P T_e² P = P ((|t|²/2) (n_x (2 - n_y) + n_y (2 - n_x)) - 2 t² B†_x B_y - 2 t̄² B†_y B_x)`
 
 (`LGT.GaugeSystem.corner_hopTerm_mul_hopTerm_two`). The projection onto the constant functions of a
 link of `SU(2)` has the moments that are used (`LGT.isFluxFreeTwo_constProj`).
 
-On the states with an even number `0` or `2` of fermions at each end the operators `B†_x`, `B_x`,
+On the states with an even number `0` or `2` of fermions at each end the operators `B†_x`, `-B_x`,
 `(n_x - 1)/2` are the operators of a spin `1/2`, and for real `t` the right-hand side is
 `t² (1 - 4 S^z_x S^z_y + 4 S^x_x S^x_y + 4 S^y_x S^y_y)`. This is the exchange term of a Heisenberg
 antiferromagnet after a rotation of the spins of one sublattice, with the sign `-1/E₁` of the
@@ -63,13 +65,15 @@ variable {G : Type*} [Group G] {V E : Type*} {Λ : Lattice V E} {D : G →* Matr
   (S : GaugeSystem Λ D AL AM (Module.End ℂ M)) {τ : ∀ v, AM v} [LinearOrder V] [Fintype V]
   {e : E} {p : AL e}
 
-variable (τ) in
-/-- The creation operator of a baryon, `B†_x = ψ†_{x 0} ψ†_{x 1}`. -/
-def baryonCreation (x : V) : Module.End ℂ M := S.jwCreation τ x 0 * S.jwCreation τ x 1
-
-variable (τ) in
-/-- The annihilation operator of a baryon, `B_x = ψ_{x 1} ψ_{x 0}`. -/
-def baryonAnnihilation (x : V) : Module.End ℂ M := S.jwAnnihilation τ x 1 * S.jwAnnihilation τ x 0
+/-- The product of the operators of two colours. -/
+theorem colourProduct_fin_two {A : Type*} [Ring A] (f : Fin 2 → A) :
+    colourProduct f = f 0 * f 1 := by
+  have h : ∀ i, (Finset.univ : Finset (Fin 2)).orderEmbOfFin rfl i = Fin.cast (by simp) i :=
+    fun i ↦ (congrFun (Finset.orderEmbOfFin_unique (s := (Finset.univ : Finset (Fin 2))) rfl
+      (f := Fin.cast (by simp)) (fun _ ↦ Finset.mem_univ _) (Fin.cast_strictMono _)) i).symm
+  simp only [colourProduct, h]
+  simp
+  rfl
 
 variable (hJ : ∀ v, (S.matter v).IsJWString (τ v)) (hc : ∀ v, (S.matter v).IsCAR)
 
@@ -80,7 +84,7 @@ theorem corner_hop_mul_hop_two {x y : V} (hxy : x ≠ y) {w : Matrix (Fin 2) (Fi
     (h : ∀ a b c d, p * (w a b * w c d) * p = epsilonHalf a b c d • p) :
     S.linkEmb e p * (S.dressedHop τ x ((S.linkEmb e).mapMatrix w) y *
         S.dressedHop τ x ((S.linkEmb e).mapMatrix w) y) * S.linkEmb e p =
-      (2 : ℂ) • (S.linkEmb e p * (S.baryonCreation τ x * S.baryonAnnihilation τ y)) := by
+      (-2 : ℂ) • (S.linkEmb e p * (S.baryonCreation τ x * S.baryonAnnihilation τ y)) := by
   rw [corner_dressedHop_mul]
   simp only [h, map_smul, smul_mul_assoc, Fin.sum_univ_two, epsilonHalf]
   have h1 : ∀ a b, S.jwAnnihilation τ y b * S.jwCreation τ x a =
@@ -99,7 +103,9 @@ theorem corner_hop_mul_hop_two {x y : V} (hxy : x ≠ y) {w : Matrix (Fin 2) (Fi
           (S.jwAnnihilation τ y b * S.jwAnnihilation τ y d)) := fun a b c d ↦ by
     rw [mul_assoc, ← mul_assoc (S.jwAnnihilation τ y b), h1]
     noncomm_ring
-  simp only [h4, h2, h3, baryonCreation, baryonAnnihilation]
+  have h5 : S.jwAnnihilation τ y 1 * S.jwAnnihilation τ y 0 =
+      -(S.jwAnnihilation τ y 0 * S.jwAnnihilation τ y 1) := by rw [h3, neg_neg]
+  simp only [h4, h2, h5, baryonCreation, baryonAnnihilation, colourProduct_fin_two]
   simp
   module
 
@@ -113,8 +119,8 @@ theorem corner_hopTerm_mul_hopTerm_two (hp : (S.link e).IsFluxFreeTwo p)
             ((2 : ℂ) • 1 - S.matterEmb (Λ.dst e) (S.matter (Λ.dst e)).number) +
           S.matterEmb (Λ.dst e) (S.matter (Λ.dst e)).number *
             ((2 : ℂ) • 1 - S.matterEmb (Λ.src e) (S.matter (Λ.src e)).number)) +
-        (2 * t e ^ 2) • (S.baryonCreation τ (Λ.src e) * S.baryonAnnihilation τ (Λ.dst e)) +
-        (2 * star (t e) ^ 2) •
+        (-2 * t e ^ 2) • (S.baryonCreation τ (Λ.src e) * S.baryonAnnihilation τ (Λ.dst e)) +
+        (-2 * star (t e) ^ 2) •
           (S.baryonCreation τ (Λ.dst e) * S.baryonAnnihilation τ (Λ.src e))) := by
   have h1 := S.corner_hop_mul_reverse hJ hc he (p := p) (w := (S.link e).U) (w' := (S.link e).Urev)
     (by simpa using hp.U_Urev)
