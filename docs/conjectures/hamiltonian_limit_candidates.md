@@ -514,7 +514,7 @@ not claim positivity at finite `y`, so nothing in the source is refuted. The que
 * Left: a bound on the phase for large `y`, which would make the empirical statement of the source precise. A later paper on
   a related model, arXiv:1211.6947v3, also reports a complex phase and tunes the couplings to reduce it.
 
-**9. The model of item 6 in a nonzero gauge field: positivity fails, the partition function stays real.** Kikukawa,
+**9. The model of item 6 in a nontrivial gauge field: positivity fails, the partition function stays real.** Kikukawa,
 arXiv:1710.11101v4, `mirrorGWF2-replace3.tex`. The charges are `+1` for the four left-handed and `-1` for the four
 right-handed fermions (lines 2600–2612); the spin field is neutral. The source claims positivity only for `g₀ = 0` (lines
 3417–3427), so nothing in it is refuted. The basis `u` depends on the links `U` through the overlap operator.
@@ -529,10 +529,14 @@ right-handed fermions (lines 2600–2612); the spin field is neutral. The source
   `±1` it is `≥ 0` for every `N` and `E` (`exists_det_vectorSpin_eq_ofReal_of_real_links`), if `H_w` has no zero mode.
 * **Counterexample on `3 × 3`, the smallest square lattice where one can exist** (numerical, 50 digits, not in Lean).
   `m₀ = 1`; constant links `U(x, 0) = e^{0.68 i/3}`, `U(x, 1) = e^{-1.04 i/3}`, so the field strength is zero and the field is
-  admissible; `E(x)` proportional to the integer vectors below, for `x = (0,0), (0,1), (0,2), (1,0), …`:
+  admissible; the effect comes from the Wilson lines around the torus, not from a nonzero field strength; `E(x)` proportional to the integer vectors below, for `x = (0,0), (0,1), (0,2), (1,0), …`:
   `(-62,1,54,13,39,-40)`, `(-39,-3,-34,-12,-79,-31)`, `(24,-50,34,-71,-4,28)`, `(-47,22,-66,4,-6,54)`, `(25,-12,-25,43,-74,-37)`,
   `(29,10,-2,68,-2,-67)`, `(59,-1,-47,-45,42,21)`, `(41,84,-13,26,13,10)`, `(3,-58,63,15,-26,42)`. The determinant is
   `-1.548413064·10⁻¹⁰ - 1.171117662·10⁻¹⁰ i`. Its modulus is small, since the phase is large only near the zeros.
+  The value does not depend on the orthonormal basis: `u ↦ u Q` multiplies the determinant by a power of `|det Q| = 1`. The
+  quotient of the original weight of the source at `E` and at the constant field `E^a = δ^{a6}` is this determinant, so no
+  phase convention independent of `E` makes the weight nonnegative. Another session of this project reproduced the value
+  independently from the formulas of the source.
 * Numerical: for random links and spin fields the phase is mild, with mean at least `0.999` on `3 × 3` and `0.99` on `4 × 4`,
   and the partition function was positive in the eight gauge fields tried. The determinant was real whenever the `E(x)`
   span at most five dimensions; a violation needs six independent directions.
