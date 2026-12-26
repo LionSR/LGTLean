@@ -109,7 +109,7 @@ Let `η = 1.22074…` be the positive root of `η⁴ = η + 1` and `φ` the gold
 - the largest fragment has at most `C η^{2N}` states, and `η² = 1.4902… < φ`, so that its fraction of
   the Hilbert space is at most `C (η² / φ)^N = C (0.921…)^N`;
 - the fraction of frozen fragments converges to `1 - η⁻² = 0.32896…`, which is close to `1/3` but not
-  equal to it. This corrects the reading of the plot.
+  equal to it. This refines the reading of the plot.
 
 Proof on paper, from the formulas of the source. With `T = N + 5`, a fragment is a word of blocks of
 lengths `3` and `4` together with `k` pairs, `T = 3 q + 4 r + 2 k`. If `a_n` counts the words of length `n`,
