@@ -985,6 +985,7 @@ import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.FilteredBasis
+import LGTLean.Net.FilteredIntertwiner
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
@@ -997,6 +998,7 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
+import LGTLean.Net.GappedVacua
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
@@ -1351,6 +1353,7 @@ import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariationalPrinciple
