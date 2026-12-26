@@ -2904,6 +2904,9 @@ Stage 16, started:
 - [x] these hypotheses on the energies, the link variables and the supports for `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)^D`,
   `L ≥ 2`, with constants that depend on `N` and `D` only (`Examples/PatternTorus.lean`,
   `LGT.YangMills.MatterSites.exists_isQuarkModel_torus`)
+- [x] `SU(2)`, which is excluded there: the second order of the hopping term contains the hop of a baryon,
+  `2 t² B†_x B_y + h.c.`, and is not diagonal (`Examples/SU2SecondOrder.lean`,
+  `LGT.GaugeSystem.corner_hopTerm_mul_hopTerm_two`)
 - [ ] the two vacua and the gap of the Hamiltonian with massless quarks for `SU(N)`, `N ≥ 3`, on the torus, from the
   statements above
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is

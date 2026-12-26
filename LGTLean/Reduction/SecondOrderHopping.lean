@@ -194,7 +194,7 @@ private theorem corner_dressedHop (x y : V) (w : Matrix n n (AL e)) :
 
 /-- The product of two dressed hops between two factors `P` is the sum of the elements
 `P W_{ab} W'_{cd} P`. -/
-private theorem corner_dressedHop_mul (x y x' y' : V) (w w' : Matrix n n (AL e)) :
+theorem corner_dressedHop_mul (x y x' y' : V) (w w' : Matrix n n (AL e)) :
     S.linkEmb e p * (S.dressedHop τ x ((S.linkEmb e).mapMatrix w) y *
         S.dressedHop τ x' ((S.linkEmb e).mapMatrix w') y') * S.linkEmb e p =
       ∑ a, ∑ b, ∑ c, ∑ d, S.linkEmb e (p * (w a b * w' c d) * p) *
@@ -263,7 +263,7 @@ theorem sum_hop_mul_hop_reverse {x y : V} (hxy : x ≠ y) :
     ← Nat.cast_smul_eq_nsmul ℂ]
 
 /-- A hop and its reverse between two factors `P`. -/
-private theorem corner_hop_mul_reverse {x y : V} (hxy : x ≠ y) {w w' : Matrix n n (AL e)}
+theorem corner_hop_mul_reverse {x y : V} (hxy : x ≠ y) {w w' : Matrix n n (AL e)}
     (h : ∀ a b c d, p * (w a b * w' c d) * p =
       if a = d ∧ b = c then (Fintype.card n : ℂ)⁻¹ • p else 0) :
     S.linkEmb e p * (S.dressedHop τ x ((S.linkEmb e).mapMatrix w) y *
