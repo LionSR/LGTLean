@@ -56,12 +56,13 @@ theorem sum_negMulLog_sub_le [Nonempty J] {w : J → ℝ} (hw : ∀ j, 0 ≤ w j
   rw [h2] at h1
   linarith [le_of_mul_le_mul_left h1 (inv_pos.2 hq)]
 
-/-- **The weighted entropy of a superposition**, for matrices of coefficients with `‖M_j‖₂² ≤ 1`. -/
-theorem weightedEntropy_sum_smul_le [DecidableEq J] [Nonempty J] {z : J → ℂ}
-    (hz : ∑ j, ‖z j‖ ^ 2 ≤ 1) (M : J → Matrix m n ℂ)
-    (hM : ∀ j, (M j * (M j)ᴴ).trace.re ≤ 1) :
-    weightedEntropy (∑ j, z j • M j) ≤
-      ∑ j, weightedEntropy (M j) + Fintype.card J * Real.log (Fintype.card J) := by
+/-- **The weighted entropy of a superposition** is at most the sum of the weighted entropies and the
+entropy of the weights `p_j = tr M_j M_jᴴ`. -/
+theorem weightedEntropy_sum_smul_le_add [DecidableEq J] {z : J → ℂ} (hz : ∑ j, ‖z j‖ ^ 2 ≤ 1)
+    (M : J → Matrix m n ℂ) :
+    weightedEntropy (∑ j, z j • M j) ≤ ∑ j, weightedEntropy (M j) +
+      (∑ j, Real.negMulLog (M j * (M j)ᴴ).trace.re -
+        Real.negMulLog (∑ j, (M j * (M j)ᴴ).trace.re)) := by
   set N : Matrix m (J × n) ℂ := .of fun i p ↦ M p.1 i p.2 with hN
   set B : Matrix (J × n) n ℂ := .of fun p s ↦ if p.2 = s then z p.1 else 0 with hB
   have hNB : ∑ j, z j • M j = N * B := by
@@ -100,15 +101,25 @@ theorem weightedEntropy_sum_smul_le [DecidableEq J] [Nonempty J] {z : J → ℂ}
   have h1 := vonNeumannEntropy_sum_le Finset.univ (fun j ↦ M j * (M j)ᴴ) hpos
   have h2 : (N * Nᴴ).trace.re = ∑ j, (M j * (M j)ᴴ).trace.re := by
     rw [hsum, Matrix.trace_sum, Complex.re_sum]
-  have h3 := sum_negMulLog_sub_le fun j ↦ (Complex.le_def.1 (hpos j).trace_nonneg).1
+  simp only [weightedEntropy, Finset.sum_sub_distrib]
+  rw [vonNeumannEntropy_congr hsum _ (posSemidef_sum _ fun j _ ↦ hpos j).isHermitian, h2]
+  linarith
+
+/-- **The weighted entropy of a superposition**, for matrices of coefficients with `‖M_j‖₂² ≤ 1`. -/
+theorem weightedEntropy_sum_smul_le [DecidableEq J] [Nonempty J] {z : J → ℂ}
+    (hz : ∑ j, ‖z j‖ ^ 2 ≤ 1) (M : J → Matrix m n ℂ)
+    (hM : ∀ j, (M j * (M j)ᴴ).trace.re ≤ 1) :
+    weightedEntropy (∑ j, z j • M j) ≤
+      ∑ j, weightedEntropy (M j) + Fintype.card J * Real.log (Fintype.card J) := by
+  have h1 := weightedEntropy_sum_smul_le_add hz M
+  have h3 := sum_negMulLog_sub_le fun j ↦
+    (Complex.le_def.1 (posSemidef_self_mul_conjTranspose (M j)).trace_nonneg).1
   have h4 : ∑ j, (M j * (M j)ᴴ).trace.re ≤ Fintype.card J := by
     refine (Finset.sum_le_sum fun j _ ↦ hM j).trans ?_
     simp
   have h5 : 0 ≤ Real.log (Fintype.card J) :=
     Real.log_nonneg (by exact_mod_cast Fintype.card_pos (α := J))
   have h6 := mul_le_mul_of_nonneg_right h4 h5
-  simp only [weightedEntropy, Finset.sum_sub_distrib]
-  rw [vonNeumannEntropy_congr hsum _ (posSemidef_sum _ fun j _ ↦ hpos j).isHermitian, h2]
   linarith
 
 end Finite

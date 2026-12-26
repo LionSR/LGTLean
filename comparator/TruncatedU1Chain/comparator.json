@@ -1,0 +1,11 @@
+{
+  "challenge_module": "TruncatedU1Chain.Challenge",
+  "solution_module": "TruncatedU1Chain.Solution",
+  "theorem_names": [
+    "LGTComparator.TruncatedU1Chain.finrank_physicalSpace_ne_three_pow",
+    "LGTComparator.TruncatedU1Chain.finrank_physicalSpace_ne_two_pow",
+    "LGTComparator.TruncatedU1Chain.finrank_physicalSpace_five_two"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -37,11 +37,7 @@ The sign does not disappear in the sum over the baryon numbers of both sites at 
 the summed weight is negative for `μ_B/T = 0.1` and larger values. In random samples with three or four sites the
 summed weight was negative in some configurations already for `μ_B = 0`.
 
-**Without baryons** no negative weight was found: about 350 000 random closed sequences for `SU(3)` on two, three and four
-sites, and about 240 000 for `SU(2)` on three, four and six sites. A possible proof: reverse the sign of `E_{ud'}`
-and `E_{d'u}`. This changes the trace at a site by a sign, and the product of these signs over the lattice is `1`. In the
-basis of monomials in the four raising operators the changed operators have nonnegative entries for at most `N_c` pions.
-The upper half of the states has not been treated.
+**Without baryons** all weights are nonnegative; this is proved, together with a rule for the sign of every weight.
 
 **Status.** Refuted, with proofs in Lean on the identification above. See `strong_coupling_two_flavors.md`, also for the
 size of the effect.
@@ -87,4 +83,6 @@ out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 | "for `2³`, `2²×4`, and `2⁴` lattices the product `Z_3` subsets always give positive weights (as was verified on samples of 200 configurations)" | arXiv:1310.6645, line 272 | Proved for `N_t = 2` in arXiv:1508.03522. For `2² × 4` the counterexample in `center_subsets.md` applies at small mass |
 | Dual weights of Polyakov loop models with static quarks "appear to be strictly positive" | Borisenko, Chelnokov, Voloshyn, arXiv:2005.11073, line 48 | The text gives the reason: products of Littlewood–Richardson coefficients and Schur functions of positive arguments |
 | Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
+| The first thousand `SU(2)_k` and Laughlin theories violate the spectral criterion for sign-free Hamiltonians | arXiv:2005.05343, line 475; arXiv:2005.05566, line 1688 | Proved for all members in Lean, see `modular_spectrum.md` |
+| "Every sign-free bosonic non-Abelian topological order is compatible with time-reversal symmetry" | arXiv:2503.21925, near line 475 | A conjecture; open, not examined further |
 | Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |

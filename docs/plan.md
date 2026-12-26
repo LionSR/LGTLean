@@ -2537,6 +2537,13 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/TJz/`, `Net/Leakage/MazurBound.lean`): the spins of the fermions alone do not give them in
   the bulk to leading order, which a conjecture of the source needs in the relative sense. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] the pair-flip model on rectangles of the square lattice, arXiv:2108.10324 (`Models/PairFlip/`):
+  apart from the frozen configurations there is one fragment for each value of the charges, which the
+  source calls likely. See `docs/conjectures/dynamics_candidates.md`
+- [x] the freezing transition of the particle-conserving East model, arXiv:2307.01993
+  (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
+  frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -2640,10 +2647,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   `k − 1` for every positive weight (`LGT.OneLink.norm_traceAverage_pow_sub_le`); record in
   `docs/conjectures/gww_master_field.md`
 - [x] The form of the genus expansions of the same model at `g > 1` (1707.09625, Eqs. (3.43), (3.47), (3.57)),
-  for the formal series, to all orders (`LGT.OneLink.Genus.genus_form`, `cubic_form`, `pair_form`), and the
+  to all orders, for the formal series (`LGT.OneLink.Genus.genus_form`, `cubic_form`, `pair_form`), and the
   exact finite-`N` identities behind it: discrete Painlevé II, Schur flow, Toda, and `⟨Tr U⟩` by reflection
-  coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); open: that the formal series is
-  asymptotic to the integral; record in `docs/conjectures/gww_genus_expansion.md`
+  coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); the three series are
+  asymptotic to the averages to every order at fixed `g > 1` (`LGT.OneLink.Genus.exists_wilson_expansion`,
+  `exists_cubic_expansion`, `exists_pair_expansion`); record in `docs/conjectures/gww_genus_expansion.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
@@ -2985,6 +2993,8 @@ Stage 16, started:
   duality (`Models/PureGauge/WeakCouplingInformation.lean`, `Models/PureGauge/AbelianDuality.lean`). The parts without gauge theory are
   `Net/LocalPerturbation.lean`, a chain of local changes of a gapped Hamiltonian changes the ground state locally, and `Reduction/WeakCouplingTwist.lean`,
   both to be moved to QICLean. See `docs/conjectures/topological_term_phase.md`
+- [x] the same number at strong coupling: for the same model and regions `|⟨T_C(z)⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`, while it is exponentially small at
+  weak coupling (`Examples/RectangleVisibleCharge.lean`); that `I(A:C|B)` is small there is not proved
 - [ ] the same on the torus, where the duality holds sector by sector, and for a nonabelian finite group
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
@@ -3554,8 +3564,11 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
-  nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875; the model of a site is
-  derived on paper; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
+  nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
+  derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
+- [x] `SignProblem/`: the modular `T` matrices of `SU(2)_k`, `k ≥ 1`, and of all Laughlin phases violate
+  the spectral criterion for sign-free Hamiltonians (not a lattice gauge theory); self-contained, record in
+  `docs/conjectures/modular_spectrum.md`
 - [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
   `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in
   `docs/conjectures/positivity_claims.md`
@@ -3775,6 +3788,20 @@ relations of the link algebra (`LGT.QuantumLinkSU2.hasLinkRelations_symmetric`).
 `Net/MultiplierFormBound.lean` and `Models/QuantumLinkSU2/AngularMomentum.lean`. Left: the classification of the
 representations, `SU(N)` from `SU(2N)`, matter.
 
+**Qubit embedding algebras** (`Models/QubitEmbedding/`), after arXiv:2112.02090v1: the Lie algebra generated by the
+projections of `L`, `R`, `U`, `U†` to a finite set of representations. With all antisymmetric representations of
+`SU(N)` and `D = binom(2N,N) - 1` it is `sl(D)` for odd `N ≥ 3`, as conjectured in the source
+(`LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_sl`), and `so(D)` for even `N`, contrary to the conjecture
+(`LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_so_minorSpace`). For `Q = {1, N, N̄}` and `N ≥ 4` it is
+`so(2N²+1)`, as conjectured (`LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_so`). To be moved to QICLean:
+`SkewAdjoint.lean`, `RankTwo.lean`, `LGT.QubitEmbedding.det_submatrix_eq_of_mul_eq_one` and
+`LGT.QubitEmbedding.det_submatrix_cons`. Left: the compact real forms.
+
+**Pauli strings of a truncated boson** (`Models/BosonPauli/`): `x̂` and `p̂` on `2^Q` oscillator levels have
+`Q · 2^{Q-1}` Pauli strings for every `Q` (`LGT.BosonPauli.card_pauli_position`,
+`LGT.BosonPauli.card_pauli_momentum`), as conjectured in arXiv:2505.02553v3. The files mention no gauge theory and
+are to be moved to QICLean.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
 
@@ -3800,6 +3827,9 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
   and the need for non-Clifford stabilizers
 - [x] `Models/PlaquetteCircuit/UniformControl.lean`: the angle matrix of a uniformly controlled
   rotation is invertible; to move to QICLean
+- [x] `comparator/`: the statements of the new results in the format of `lake comparator`, each with
+  Mathlib as its only import, and their proofs from the library; criterion and scope in
+  [`comparator/README.md`](../comparator/README.md)
 
 The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
@@ -3816,6 +3846,10 @@ with equal weights at the cut. `Net/DimerReflection.lean`, `Net/ReflectionMaximu
 be moved to QICLean. The largest eigenvalue of the
 reduced density matrix on the triangular lattice is identified for row weights `a ≥ 2`. Left: different weights at the
 cut, and this eigenvalue for `a < 2`.
+
+Dimers and loops on a torus (`Models/QuantumDimer/DimerLoop.lean`, record in
+[`conjectures/dimer_loop_moves.md`](conjectures/dimer_loop_moves.md)): the plaquette moves connect every flux sector that is not
+extreme, a statement given without proof in arXiv:2305.07012, and a frozen extreme sector. `Net/HeightMoves.lean` is to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence

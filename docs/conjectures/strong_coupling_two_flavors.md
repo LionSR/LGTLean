@@ -2,7 +2,9 @@
 
 **Status: refuted for the model of the site states that is derived here on paper from the lattice action.** Proved in Lean for that model, for `SU(3)`
 and two flavors in the chiral limit: configurations of pion exchanges with negative weight exist at nonzero baryon
-number, in every basis of the hadron states, and also after the sum over the baryon numbers of all sites.
+number, in every basis of the hadron states, and also after the sum over the baryon numbers of all sites. The sign of
+every weight is known: without baryons all weights are nonnegative, and a baryon contributes a sign `-1` for every
+exchange of one of the four pions that acts at its site.
 
 ## The claim
 
@@ -29,6 +31,9 @@ The argument given is the diagonalization of the static lines and examples of ma
 | In every basis of the hadron states a sequence of intermediate states has a negative weight | `exists_path_neg` |
 | The sum over the baryon numbers of both sites is negative for `10/9 ≤ exp(μ_B/T) ≤ 39` | `summedWeight_neg` |
 | Three sites, eight exchanges, `μ_B = 0`, summed over all baryon numbers: `-368/729` | `summedWeight_chain` |
+| A basis with nonnegative matrix elements for every baryon number, up to a sign of the operators | `PositiveTable.exists_nonneg_basis` |
+| `(-1)^n` times the weight is nonnegative, for all sites, baryon numbers and exchanges | `sign_mul_weight_nonneg` |
+| All weights are nonnegative if every site has baryon number zero | `weight_nonneg_of_neutral` |
 
 No declaration uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. In the first example the traces for
 the baryon numbers `-2, …, 2` are `0, 1, -40, 36, 0` at one site and `0, 36, -40, 1, 0` at the other, and
@@ -93,13 +98,87 @@ So the sign problem is mild on these lattices. Up to the enumerated orders the s
 was not studied, and nothing is claimed about the results of the simulations in the source. What fails is the absence
 of negative weights.
 
-## Without baryons
+## The sign of every weight
 
-If every site has baryon number zero, no negative weight was found in about 350 000 random sequences for `SU(3)` and
-240 000 for `SU(2)`. A proof idea is described in `positivity_claims.md`; the question is open.
+Let `n` count, over the sites with nonzero baryon number, the exchanges of the pion with the labels `u, d'` that act at
+the site. Then `(-1)^n w ≥ 0` for every configuration on any finite set of sites, for fixed baryon numbers of the sites.
+So the claim of the source is true for this model without baryons, and with baryons the sign is explicit.
+
+*Proof.* At baryon number zero every color carries a pair of the four labels, and the hadron states are the polynomials
+of degree `N_c` in the six pairs modulo one quadratic relation (the coordinate ring of the Grassmannian of planes in
+`ℂ⁴`). After reversing the sign of `E_{ud'}` and `E_{d'u}` the relation reads `p₀ p₁ = z₁₁ z₂₂ + z₁₂ z₂₁`, and the operators act
+on the six variables with nonnegative coefficients. The monomials without `p₀ p₁` are a basis, and rewriting `p₀ p₁` keeps
+all coefficients nonnegative. For the baryon numbers `±1` the monomials in the four labels are such a basis without a
+change of sign. An exchange acts at two sites, so the two changes of sign cancel if both have baryon number zero.
+
+This argument is for every number of colors. The proof in Lean is for `SU(3)`, with the basis and the 216 relations as tables
+that the kernel checks. The choice of the pair `u, d'` is a convention; any other of the four pions gives an equivalent
+rule. For three flavors there is no
+such rule, see the next section.
+
+## Three flavors: no such rule
+
+The model of a site is carried over: six flavor labels `u, d, s, u', d', s'`, 18 modes, `B = k - 3`, dimensions
+`1, 56, 490, 980, 490, 56, 1`. The comparison with the path integral of a site was made for two flavors only.
+
+**Lean, sum over all hadron states** (`LGTLean/StrongCoupling/ThreeFlavorsPlaquette.lean`).
+
+| Statement | Declaration |
+|---|---|
+| Four sites on a square, all with `B = 0`, and 36 exchanges between neighbors have the weight `-2²⁴/3¹⁷` | `weight₃_plaquette` |
+| For `B = -1, 0, 1` no signs of the pion operators make all traces over a site nonnegative | `exists_neg_of_signs` |
+
+A weight is a product of traces and does not depend on a basis. The second statement is about signs of the operators
+only and says nothing about other bases, which the first one covers.
+
+*Proof.* At `B = 0` a site has nine quarks. Nine operators that move a quark from an unprimed to a primed label annihilate
+every state except the one with all unprimed labels filled, so a product that contains them has rank one
+(`trace_pionProduct₃`). The amplitude to the state with all primed labels filled is, up to a positive factor, the
+coefficient of a monomial in `det(x)³` with a `3 × 3` matrix `x` of variables. The products of the three positive and of the
+three negative terms of a `3 × 3` determinant are equal, so no signs of the variables make all terms positive. For
+`2 × 2` this is possible, in agreement with the rule for two flavors.
+
+**Lean, fixed strange content** (`LGTLean/StrongCoupling/ThreeFlavors.lean`). Two sites, both with baryon number zero, and
+four exchanges of light pions have the weight `-160/9` (`strangeWeight_exchanges`), if the numbers of quarks with the labels
+`s, s'` are `(0, 0)` at the first and `(3, 0)` at the second site. They are conserved, and the weight is not summed over them.
+The same product of four operators has the trace `36` or `-40` for the two contents (`trace_lightPionProduct_sign`): a
+filled or empty label is a color singlet, so the light quarks alone form a two-flavor site with a baryon number that need
+not be zero.
+
+**Exact computation, not in Lean: shorter examples.** The word
+`E_{ia'} E_{jb'} E_{a'j} E_{b'i}` has the traces `10, -161, -588, -161, 10` for `k = 1, …, 5`. By flavor symmetry this holds for all
+nine four-cycles of the graph `K_{3,3}` of the labels. If signs of the operators made all traces nonnegative, `E_{ab}` and
+`E_{ba}` would have the same sign, and the product around every four-cycle would be `-1`. But the three four-cycles of
+`K_{2,3}` contain every edge twice, so their product is `+1`. Hence no such signs exist for `|B| ≤ 1`.
+
+At `B = 0` two sites always have a nonnegative weight after this sum: by duality the two traces are equal. Three
+sites with `B = 0` can have a negative one. With the labels `0, 1, 2 | 3, 4, 5` let the operators at the middle site be
+`E_{03}, E_{51}, E_{15}, E_{31}, E_{14}, E_{40}`, the exchanges 2, 3 with one neighbor and the others with another. The traces are
+`302`, `1134` and `-21`, so the weight is `-302 · 1134 · 21 / 3⁶`, about `-9865`.
+
+The sum over the baryon numbers at `μ_B = 0` does not remove the sign: for `E_{03}, E_{31}, E_{14}, E_{40}, E_{05}, E_{50}` at the
+middle site, the last two with one neighbor and the others with another, the sums of the traces over `k` are `-86`,
+`2214` and `217`.
+
+The traces were computed with the matrices of `SU(6)` and, independently, in integers by projecting the Fock space on the
+color singlets. The size of the average sign was not studied.
 
 ## Prior work
 
 The conventional dimer form with two flavors is known to have a severe sign problem, also without baryons (cited in
 arXiv:1211.7322). Searches in December 2026 found no statement that the continuous time form has negative weights;
 they were not exhaustive.
+
+**The sign rule.** No source for it was found. It contradicts the sentence of arXiv:2112.11875, line 526, that in a closed
+charged meson loop "the total weight remains positive", only when baryons are present; without baryons it confirms it.
+W. Unger, PoS LATTICE2023 176, repeats that there is no sign problem at nonzero baryon and isospin density.
+
+**The site states.** B. Bringoltz and B. Svetitsky, hep-lat/0211018, treat the Hamiltonian theory at strong coupling. Their site
+states are color singlets in the representation with `N_c` columns and a number of rows fixed by the baryon number, as
+here.
+
+**The commutators.** arXiv:2212.11328, arXiv:2406.18721 and PoS LATTICE2023 176, equation (4), print
+`[J_i⁺, J_j⁻] = 0` for `i ≠ j`. This fails for the operators here. If the raising operators also commute among themselves, it
+would give four independent spins `3/2`, and from the vacuum a space of dimension `4⁴ = 256`, more than the 50 states with
+`B = 0`. arXiv:2406.18721, line 227 of its section on results, says that the structure of the two-flavor
+representations "still has to be determined".

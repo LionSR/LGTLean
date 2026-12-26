@@ -1,0 +1,18 @@
+{
+  "challenge_module": "QuantumLinkScars.Challenge",
+  "solution_module": "QuantumLinkScars.Solution",
+  "theorem_names": [
+    "LGTComparator.QuantumLinkScars.chargeConj_of_mem_sublatticeScars_zero",
+    "LGTComparator.QuantumLinkScars.chargeConj_of_mem_sublatticeScars_two",
+    "LGTComparator.QuantumLinkScars.triangle_relation_x",
+    "LGTComparator.QuantumLinkScars.triangle_relation_y",
+    "LGTComparator.QuantumLinkScars.unequalScars_ne_bot",
+    "LGTComparator.QuantumLinkScars.two_pow_le_finrank_anomalousZeroModes"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

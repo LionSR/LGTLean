@@ -1,0 +1,41 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Pair-Flip Model on the Square Lattice: Charges}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Moudgalya and Motrunich, arXiv:2108.10324v2,
+\texttt{draft\_fragmentation.tex}, lines 1183--1185, on the pair-flip model on
+the square lattice: ``We do not find any Krylov subspaces of larger dimensions,
+it is likely that all configurations with at least one dimer can be connected
+using the rules of Eq.~(\texttt{transitionrules}). We have numerically verified
+this for small system sizes on a square lattice.''
+
+\section{Deviation}
+
+Read for all configurations at once, the sentence contradicts the conserved
+charges $N^\alpha=\sum_j(-1)^jN^\alpha_j$ that the source introduces for every
+bipartite lattice (\texttt{eq:PFsymmetries}, lines 949--957): two configurations
+with dimers and different charges are not connected. The formalization reads it
+for each value of the charges. On the $a\times b$ square lattice with open
+boundaries and $a,b\ge2$, two configurations that both have a dimer are in the
+same fragment if and only if their charges agree
+(\texttt{rectangle\_reachable\_iff}). Configurations without a dimer are frozen
+(\texttt{not\_adj\_of\_not\_hasDimer}).
+
+The source gives the sentence as a likely statement with a numerical check. The
+theorem is for rectangles; other bipartite graphs need a condition.
+
+\end{document}
