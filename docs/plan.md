@@ -2937,10 +2937,12 @@ Stage 16, started:
 - [x] with a gap, every static charge is visible in every annulus, with a constant that depends neither on the annulus nor on the volume: for every finite gauge
   group (`Models/PureGauge/VisibleCharge.lean`), at strong coupling on the torus without a hypothesis, and for a compact group without a cutoff
   (`Models/YangMills/CenterVisibleCharge.lean`)
-- [ ] `I(A:C|B) ≥ log N - o(1)` in the weak-coupling phase of the `ℤ_N` theory on the open rectangle, uniformly in the volume
-  (paper proof in `docs/conjectures/topological_term_phase.md`; the general part, that a chain of local changes of a gapped Hamiltonian changes the ground state
-  locally, is `Net/LocalPerturbation.lean`, and the twist for weak perturbations of a product vacuum is `Reduction/WeakCouplingTwist.lean`, both to be
-  moved to QICLean)
+- [x] `I(A:C|B) ≥ log N - o(1)` for the ground state of the `ℤ_N` theory on the open rectangle, `96 e |λ| ≤ 2 - 2 cos(2π/N)`, uniformly in the volume and
+  without a hypothesis on the gap (`Examples/RectangleWeakCouplingInformation.lean`), from the theorem for a finite abelian group on every lattice with a
+  duality (`Models/PureGauge/WeakCouplingInformation.lean`, `Models/PureGauge/AbelianDuality.lean`). The parts without gauge theory are
+  `Net/LocalPerturbation.lean`, a chain of local changes of a gapped Hamiltonian changes the ground state locally, and `Reduction/WeakCouplingTwist.lean`,
+  both to be moved to QICLean. See `docs/conjectures/topological_term_phase.md`
+- [ ] the same on the torus, where the duality holds sector by sector, and for a nonabelian finite group
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
   cutoff (`Examples/CompactGroupClustering.lean`), from a statement without gauge theory (`Net/GroundStateClustering.lean`, `Reduction/ConfigClustering.lean`, to be
