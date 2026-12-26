@@ -3990,3 +3990,9 @@ a periodic direction of length `L` and a number of baryons per step that is not 
 `N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
 Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.
 `Reduction/TwistedGroundState.lean` is to be moved to QICLean.
+
+Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
+`States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
+[`conjectures/thermal_states.md`](conjectures/thermal_states.md)): the density matrices of
+`Examples/GraphFermionNetwork.lean` with the signs of the ket and of the bra have this form, with a bond space of
+dimension at most `16 χ⁴`.
