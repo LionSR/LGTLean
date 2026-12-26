@@ -1,6 +1,6 @@
 # Topological order of the ℤ₂ gauge theory up to the critical point
 
-Status: **paper argument, not in Lean.** It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`), which are in Lean.
+Status: **paper argument; the comparison of the traces in section 4 is in Lean for the classical model (`LGT.Ising.circleSum_pow_le`), the rest is not.** It uses the finite criterion and the critical value `l` of `LGT.GroupElement.exists_sharp_zeroTemperature_transition` (`z2_quantum_transition.md`), which are in Lean.
 
 ## 1. Setting and claim
 
@@ -74,7 +74,7 @@ Only partition functions are used, no correlations in the twisted sectors. The c
 
 ## 7. What Lean needs
 
-1. The lemma of section 4 for the classical model: the contraction of the slice, the comparison of the two windows and the derivative (`LGT.Ising.signed_mul_exp_le` has the same form).
+1. The lemma of section 4. Done for the classical model on circles with `N` and `q N` steps: `LGT.Ising.circleSum_pow_le` (`Examples/CircleTrace.lean`), with the effect of a slice of fixed spins (`LGT.Ising.plusMean_slice_le`) and the comparison of the correlations (`LGT.Ising.mean_circle_le`) in `Examples/BoundaryDecay.lean`. The limits of small time steps and of long circles are missing.
 2. The seam around the torus, a variant of `LGT.Ising.exp_mul_le_seam`.
 3. The exact number four. The bounds of `Examples/IsingGaugeDuality.lean` hold up to factors like `2^{|P|}`, which is not enough. The duality of the Hamiltonians, sector by sector, is in Lean (`LGT.Z2.hamiltonian_comp_torusDualityMap`, `LGT.Z2.torusDualityEquiv`), so the traces of the four sectors can be taken there; the Trotter formula for the twisted Ising Hamiltonians is missing.
 4. The corollary for the full space, with the lowest energy for any set of charges.

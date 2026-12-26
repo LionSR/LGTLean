@@ -37,12 +37,14 @@ import LGTLean.Examples.BaryonDecay
 import LGTLean.Examples.BaryonOnset
 import LGTLean.Examples.BaryonOnsetSecondOrder
 import LGTLean.Examples.BosonicLinkPhases
+import LGTLean.Examples.BoundaryDecay
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.CircleMonotone
+import LGTLean.Examples.CircleTrace
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
@@ -1582,6 +1584,7 @@ import LGTLean.Net.IsingRandomCluster
 import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.IsingWiredFree
 import LGTLean.Net.JacobiCounterexample
+import LGTLean.Net.JoinedExcess
 import LGTLean.Net.KatoRellich
 import LGTLean.Net.KernelDecay
 import LGTLean.Net.KernelDomination
