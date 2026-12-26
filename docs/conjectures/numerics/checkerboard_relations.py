@@ -83,3 +83,7 @@ def torus(a,b): return a*b,[(y*a+x,y*a+(x+1)%a) for y in range(b) for x in range
 test("K5",5,list(nx.complete_graph(5).edges));test("octahedron",6,list(nx.octahedral_graph().edges));test("K44",8,list(nx.complete_bipartite_graph(4,4).edges))
 for a,b in((2,2),(2,3),(3,3),(2,4),(3,4)):test(f"torus {a}x{b}",*torus(a,b))
 
+
+# a graph with a cut of two edges: more than V + 2 relations
+cut_graph = [(o + a, o + b) for o in (0, 5) for a in range(5) for b in range(a + 1, 5) if (a, b) != (0, 1)]
+test("two K5 without an edge", 10, cut_graph + [(0, 5), (1, 6)])

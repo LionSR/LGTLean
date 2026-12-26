@@ -101,6 +101,8 @@ The `ℤ₂` gauge theory in `2 + 1` dimensions with a gap in both phases, an ar
 
 Gap, topological entanglement and confinement in the plane: `gap_and_confinement.md`. In Lean: if a static charge is invisible on the two halves of an annulus, an open 't Hooft line with any dressing has expectation value zero (`LGT.YangMills.IsLinkBasis.norm_inner_centerLine_le`); a gap on the gauge-invariant states gives exponential clustering on every finite lattice (`LGT.YangMills.IsLinkBasis.exists_clustering`), and on a torus winding Wilson loops with mean zero and decaying correlations (`LGT.YangMills.IsLinkBasis.exists_windingLoop_correlation_le`). On paper: a deconfined static charge forces a topological term in the ground state, and without that term a charge is visible in every annulus around it. That the energy then grows needs a stability hypothesis beyond the gap.
 
+The topological term in the whole weak-coupling phase of the `ℤ_N` theory: `topological_term_phase.md`, a paper proof from a twist along a loop, uniform in the volume, and a short argument that at strong coupling every charge is visible.
+
 The seventh Casimir operator of a trivalent `SU(3)` vertex (arXiv:2407.19181): `seventh_casimir.md`. That its lowest eigenvalue is zero in every sector, and nondegenerate, is in Lean (`LGT.SU3Vertex.isLeast_eigenvalue`, `finrank_sector_inf_ker`); that the whole spectrum is nondegenerate is open in dimension at least three. The classical cubic missing-label operator is nondegenerate in every sector, in Lean (`LGT.SU3Vertex.exists_orthonormal_cubic`). The search that led to it: `link_model_candidates.md`.
 
 ## Candidates
