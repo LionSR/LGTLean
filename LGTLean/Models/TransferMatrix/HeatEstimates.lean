@@ -223,7 +223,7 @@ theorem exists_estimates : ∃ ε c C : ℝ, 0 < ε ∧ 0 < c ∧ 0 < C ∧ ∀ 
       have h7 : dist1 (x * u * y⁻¹ * u⁻¹) ^ 2 ≤ 4 * ε ^ 2 * s := by
         calc _ ≤ (2 * ε * √s) ^ 2 := pow_le_pow_left₀ (dist1_nonneg _) h6 2
           _ = _ := by rw [mul_pow, mul_pow, Real.sq_sqrt hs.le]; ring
-      have h8 := h2 s hs (x * u * y⁻¹ * u⁻¹)
+      have h8 := h2 s hs hs1 (x * u * y⁻¹ * u⁻¹)
       have h9 := h1 s hs hs1
       have h10 : 0 ≤ p s 1 := hp.nonneg s hs 1
       have h11 : C₂ * dist1 (x * u * y⁻¹ * u⁻¹) ^ 2 / s * p (s / 2) 1 ≤ p s 1 / 2 := by
