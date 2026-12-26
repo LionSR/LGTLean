@@ -1,6 +1,6 @@
 # The gap of `SU(N)` gauge theory with quarks on a ring at fractional filling
 
-**Status, 2026-12-26.** Sections 1 and 2 are proved in Lean, for every `N ≥ 2`, every coupling and no cutoff of the links: `LGT.YangMills.MatterSites.IsRingDirection.gap_le_of_not_dvd` (`LGTLean/Models/YangMills/FillingGap.lean`) for a general lattice, `LGT.YangMills.exists_gap_le_torus_of_not_dvd` and `LGT.YangMills.exists_gap_le_ring_halfFilling` (`LGTLean/Examples/FillingGapTorus.lean`) for the torus. Section 3 is open here.
+**Status, 2026-12-26.** Sections 1 and 2 are proved in Lean, for every `N ≥ 2`, every coupling and no cutoff of the links: `LGT.YangMills.MatterSites.IsRingDirection.gap_le_of_not_dvd` (`LGTLean/Models/YangMills/FillingGap.lean`) for a general lattice, `LGT.YangMills.exists_gap_le_torus_of_not_dvd` and `LGT.YangMills.exists_gap_le_ring_halfFilling` (`LGTLean/Examples/FillingGapTorus.lean`) for the torus. Section 3 is settled in [filling_index.md](filling_index.md).
 
 ## 1. Statement
 
@@ -28,7 +28,9 @@ Without the center the twist per link would be `2π/L`, with the condition that 
 
 This is the argument of Lieb, Schultz and Mattis for spin chains, applied to gauge-invariant states. Two web searches (2026-12-26) found related work on anomalies of Hamiltonian staggered fermions and on `SU(N)` chains and Kondo lattices, and no statement of this bound for a lattice gauge theory with quarks. That is no claim that it is new.
 
-## 3. Open: more than one dimension
+## 3. More than one dimension
+
+**Settled for a unique ground state** in [filling_index.md](filling_index.md), in Lean for every dimension and every coupling, by an index argument in place of the twist discussed here. What follows is the record of the question.
 
 With `L^{D-1}` sites in the cross section `S` is of order `L^D`, and the bound does not tend to zero for `D ≥ 2`. For spin systems with `SU(2)` symmetry and an odd number of spins `1/2` in the cross section Hastings, arXiv:cond-mat/0305505v6, `lsmlong.tex`, lines 63–87, states a gap of at most `c log(L)/L`. The proof uses a bound of Lieb–Robinson type and the assumed gap. Here it would need
 

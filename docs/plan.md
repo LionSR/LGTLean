@@ -2910,7 +2910,7 @@ Stage 16, started:
 - [x] **two vacua and a gap for massless quarks at strong coupling, untruncated**: for `SU(N)`, `N ≥ 3`, on `(ℤ/L)^D`,
   `D ≥ 1`, `L` even and large, real hopping amplitudes `|t_e| = θ ≤ x₀ a`, `|β_p| ≤ K θ`: two low energies on the
   gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
-  `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
+  `j = θ²/(a C_F)`, a small electric energy of every link, and the staggered density of the two vacua
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
 - [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
   of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
@@ -2921,7 +2921,14 @@ Stage 16, started:
   **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
   vacua and all their superpositions, with a constant that does not depend on `L`
   (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
-- [ ] one basis of the low space for the densities at all vertices
+- [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
+  `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
+  `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
+- [x] the two vacua on `ℤ^D`: along a sequence of even sizes they converge on the C*-algebra of the local operators to
+  two states with opposite staggered densities (`Examples/MasslessVacuaInfinite.lean`,
+  `LGT.YangMills.exists_limits_massless_torus`; compactness for tight sequences on countably many sites in
+  `Reduction/{CompactStates,ConfigLimitState}.lean`, to be moved to QICLean)
+- [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -3981,11 +3988,29 @@ The gap at fractional filling (`Models/YangMills/TwistOperator.lean`, `Models/Ya
 `Examples/FillingGapTorus.lean`, `Examples/HalfFillingRing.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
 a periodic direction of length `L` and a number of baryons per step that is not an integer, the gap of a gauge theory with
 `N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
-Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.
 `Reduction/TwistedGroundState.lean` is to be moved to QICLean.
+
+The same in every dimension, for a cross section of any size (`Reduction/{ChargeEnds,ChargeIndex,RingFilling}.lean`,
+`Examples/{FillingIndex,FillingIndexTorus}.lean`, record in
+[`conjectures/filling_index.md`](conjectures/filling_index.md)): for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d`
+with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
+(`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
+moved to QICLean. Left: several nearly degenerate vacua.
+
+Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,VacuumPairGap,VacuumExchangeSpace}.lean`,
+`Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
+record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md)): one vacuum with a gap
+that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
+(`LGT.YangMills.exists_lowStates_torus_mass`). Left: the density in the vacuum, its entropy, and the comparison with the
+theorems for larger masses.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
 [`conjectures/thermal_states.md`](conjectures/thermal_states.md)): the density matrices of
 `Examples/GraphFermionNetwork.lean` with the signs of the ket and of the bra have this form, with a bond space of
 dimension at most `16 χ⁴`.
+
+Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, record and next steps in
+[`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
+matrices, with odd operators across the cut, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
+the restricted Hamiltonians, the chessboard estimate on a torus and contours. The files are to be moved to QICLean.

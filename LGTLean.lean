@@ -149,7 +149,10 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MassiveVacuum
+import LGTLean.Examples.MassiveVacuumTorus
 import LGTLean.Examples.MasslessVacua
+import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MatterClustering
@@ -309,6 +312,7 @@ import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
+import LGTLean.Examples.PatternMassTerms
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
 import LGTLean.Examples.PatternTorus
@@ -1058,6 +1062,8 @@ import LGTLean.Models.YangMills.OpenChain
 import LGTLean.Models.YangMills.ParityBasis
 import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PatternEnergy
+import LGTLean.Models.YangMills.PatternMass
+import LGTLean.Models.YangMills.PatternMassSpace
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
@@ -1161,6 +1167,7 @@ import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChargeTransport
+import LGTLean.Net.Chessboard
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1498,6 +1505,7 @@ import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
+import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
@@ -1878,8 +1886,10 @@ import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
+import LGTLean.Reduction.CompactStates
 import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.ConfigClusteringOn
+import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation
@@ -2210,6 +2220,7 @@ import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumExchange
+import LGTLean.Reduction.VacuumExchangeSpace
 import LGTLean.Reduction.VacuumGrading
 import LGTLean.Reduction.VacuumPair
 import LGTLean.Reduction.VacuumPairGap

@@ -28,10 +28,12 @@ hypercubic torus `(ℤ/L)^D`, without a truncation of the links:
   or back, in the second order of perturbation theory;
 * in all states of the span of the two eigenvectors the mean of `E_e²` is at most `ε` for every
   link;
-* for every vertex the span has an orthonormal basis in which the density of fermions is diagonal
-  with two values `m` and `1 - m` at a distance of at least `1 - ε`: one vacuum with the vertex
-  almost empty and one with the vertex almost full, a staggered density that breaks the charge
-  conjugation.
+* **the span has one orthonormal basis `φ_A`, `φ_B` that shows the staggered density at all
+  vertices**: `⟨φ_A, n_v φ_A⟩ / N` is at least `1 - ε` on the even and at most `ε` on the odd
+  vertices, conversely for `φ_B`, and the matrix elements of `n_v / N` between the two are at most
+  `ε`. The density breaks the charge conjugation;
+* for every single vertex there is also an orthonormal basis in which the density is diagonal, with
+  two values `m` and `1 - m` at a distance of at least `1 - ε`.
 
 The coefficients `t_e` are real with any signs, the staggered signs included. The parameters are
 those of strong coupling at a fixed lattice spacing: `a = g²/2` is large compared to the hopping
@@ -70,6 +72,19 @@ theorem IsGappedGroundSpaceOn.mono {X ι : Type*} {d : X → ℝ} {T : ℓ²(X, 
   gap y hy hfin h0 := (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)).trans
     (h.gap y hy hfin h0)
 
+/-- Orthonormal vectors in the span of as many orthonormal vectors have the same span. -/
+theorem span_eq_of_orthonormal {X ι : Type*} [Finite ι] {Ψ φ : ι → ℓ²(X, ℂ)}
+    (hΨ : Orthonormal ℂ Ψ) (hφ : Orthonormal ℂ φ)
+    (h : ∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) :
+    Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) := by
+  have := Fintype.ofFinite ι
+  have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range Ψ)) :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_range Ψ)
+  refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
+  · rintro _ ⟨i, rfl⟩
+    exact h i
+  · rw [finrank_span_eq_card hΨ.linearIndependent, finrank_span_eq_card hφ.linearIndependent]
+
 end FluxTail
 
 namespace YangMills
@@ -79,6 +94,7 @@ open MatterSites RepFunctions GaugeSystem
 /-- The choice of the size `w` of the local terms for a given precision `ε`. -/
 private theorem exists_size {B w₀ C R ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w₀) (hC : 0 < C) (hR : 5 ≤ R)
     (hε : 0 < ε) (hε1 : ε < 1) : ∃ w : ℝ, 0 < w ∧ w ≤ 1 / 2 ∧ w ≤ w₀ ∧ B * w ≤ 1 / 2 ∧ B * w ≤ ε ∧
+      (B + 12) * w ≤ ε ∧
       ∀ y τ ρ Δ j : ℝ, 0 ≤ y → y ≤ w → 0 ≤ τ → τ ≤ w → ρ = Real.exp (1 * 3) * (B * w + 3 * y) →
         2 ≤ Δ → 0 ≤ j → j ≤ 1 / C →
         4 * ((2 * (1 + ρ * 3 / 1) * w + y) / ((1 - B * w) * Δ) + ρ + 24 * τ) ≤ ε ∧
@@ -89,7 +105,7 @@ private theorem exists_size {B w₀ C R ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w�
   have hg0 : 0 < g := Real.exp_pos _
   set q := e * (B + 3) with hq
   have hq0 : 0 ≤ q := by positivity
-  set Q := 2 + 2 * B + q + 4 * (33 + q) + (9 * (q / C) + 1100 * g * (3 / C + C / 4)) with hQ
+  set Q := 12 + 2 * B + q + 4 * (33 + q) + (9 * (q / C) + 1100 * g * (3 / C + C / 4)) with hQ
   have hs0 : 0 ≤ 9 * (q / C) + 1100 * g * (3 / C + C / 4) := by positivity
   have hQ0 : 0 < Q := by positivity
   set w := min w₀ (ε / Q) with hw
@@ -105,7 +121,7 @@ private theorem exists_size {B w₀ C R ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w�
   have h4 := hle q (by rw [hQ]; linarith)
   have h5 := hle (4 * (33 + q)) (by rw [hQ]; linarith)
   have h6 := hle (9 * (q / C) + 1100 * g * (3 / C + C / 4)) (by rw [hQ]; linarith)
-  refine ⟨w, hw0, by linarith, min_le_left _ _, by linarith, h3, ?_⟩
+  refine ⟨w, hw0, by linarith, min_le_left _ _, by linarith, h3, hle _ (by rw [hQ]; linarith), ?_⟩
   intro y τ ρ Δ j hy0 hy hτ0 hτ hρ hΔ hj0 hj
   have hBw : B * w ≤ 1 / 2 := by linarith
   have hρq : ρ ≤ q * w := by
@@ -201,14 +217,21 @@ lattice gauge theory with one species of massless fermions, `H = a ∑_e E_e² +
 hopping terms and the plaquettes `t_i`, there are two orthonormal eigenvectors with energies in
 `[E₀, E₀ + δ]`, and `H` is at least `E₀ + Δ` on the finitely supported gauge-invariant functions
 that are orthogonal to both. For all normalized states of their span the mean of `E_e²` is at most
-`ε` for every link. For every vertex `v` the span has an orthonormal basis in which the form of the
+`ε` for every link.
+
+**One basis for all vertices.** The span has an orthonormal basis `φ_0`, `φ_1` with
+`|⟨φ_i, (n_v / N) φ_i⟩ - 1| ≤ ε` at the vertices with `s v ≠ i`, `|⟨φ_i, (n_v / N) φ_i⟩| ≤ ε` at the
+vertices with `s v = i`, and `|⟨φ_0, (n_v / N) φ_1⟩| ≤ ε` at all vertices. The vectors `φ_i` need
+not be eigenvectors, but their mean energies are also in `[E₀, E₀ + δ]`.
+
+For every single vertex `v` the span has an orthonormal basis in which the form of the
 density `n_v / N` is diagonal, with two values that add up to one and have a distance of at least
 `1 - ε`. -/
 def HasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     {D : G →* Matrix n n ℂ} {κ V E P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V]
     [Fintype E] [Fintype P] (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (Λ : Lattice V E)
-    (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (a : ℝ) (r : V ↪ ℕ) (δ Δ ε : ℝ) :
-    Prop :=
+    (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (a : ℝ) (r : V ↪ ℕ) (s : V → Bool)
+    (δ Δ ε : ℝ) : Prop :=
   ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (En : Bool → ℝ) (E₀ : ℝ),
     IsGappedGroundSpaceOn
       (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
@@ -217,6 +240,11 @@ def HasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     (∀ φ ∈ Submodule.span ℂ (Set.range Ψ), ‖φ‖ = 1 → ∀ e,
       Summable (fun x : E ⊕ V → κ × Finset n ↦ ev (x (.inl e)).1 * ‖φ x‖ ^ 2) ∧
       ∑' x : E ⊕ V → κ × Finset n, ev (x (.inl e)).1 * ‖φ x‖ ^ 2 ≤ ε) ∧
+    (∃ φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n), Orthonormal ℂ φ ∧
+      Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
+      ∀ (v : V) {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
+        (∀ ψ x, N₀ ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) → ∀ i j,
+          ‖⟪φ i, N₀ (φ j)⟫_ℂ - if i = j ∧ (s v ^^ i) = true then 1 else 0‖ ≤ ε) ∧
     ∀ (v : V) {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
       (∀ ψ x, N₀ ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
       ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
@@ -268,7 +296,7 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
         (∃ b, patternEnergy Λ o u (Fintype.card n * θ ^ 2 / (a * c)) (a * c / 4) b x ≠ 0) →
         Δ₀ * (θ ^ 2 / (a * c)) ≤
           ∑ b, patternEnergy Λ o u (Fintype.card n * θ ^ 2 / (a * c)) (a * c / 4) b x) →
-      HasTwoVacua b ev o Λ plaq β t a r
+      HasTwoVacua b ev o Λ plaq β t a r s
         (6 * Fintype.card (E ⊕ V) * Real.exp (-(Fintype.card V / 2)) * (θ ^ 2 / (a * c)))
         ((1 - ε) * Δ₀ * (θ ^ 2 / (a * c))) ε := by
   obtain ⟨w₀, B, hw₀, hB, -, H⟩ := hb.exists_vacua_of_isQuarkModel hT hc hdet hUl hu hM hQ
@@ -276,7 +304,7 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
   have hR : 5 ≤ wallRate (Fintype.card n) 1 := by
     have h1 : 0 ≤ Real.log ((Fintype.card n + 1 : ℕ) : ℝ) := Real.log_natCast_nonneg _
     rw [wallRate]; linarith
-  obtain ⟨w, hw0, hw12, hww₀, hBw, hBε, harith⟩ := exists_size hB hw₀ hc hR hε hε1
+  obtain ⟨w, hw0, hw12, hww₀, hBw, hBε, hB12, harith⟩ := exists_size hB hw₀ hc hR hε hε1
   obtain ⟨n₀, hn₀⟩ := exists_volume q hw0
   set W := wallConstant (Fintype.card n) M k d c c K 1 with hW
   set τ₀ := termConstant (Fintype.card n) M k d c K 1 with hτ₀
@@ -303,8 +331,9 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
     push_cast; ring
   have hj1 : j ≤ a * c / 4 := by nlinarith
   have hθx : θ = θ / a * a := (div_mul_cancel₀ θ ha.ne').symm
-  obtain ⟨Ψ, En, E₀, h1, h2, h3⟩ := H (J := Fintype.card n * θ ^ 2 / (a * c)) (j := j) (Δ₀ := Δ₀)
-    (y := y) (w := w) r hm hut htr hs hconn hp hCj hCjF hCt ha hθ hteq hβle hK hk hd (by
+  obtain ⟨Ψ, En, E₀, h1, h2, ⟨χ, hχ, hχs, hbas⟩, h3⟩ := H
+    (J := Fintype.card n * θ ^ 2 / (a * c)) (j := j) (Δ₀ := Δ₀) (y := y) (w := w) r hm hut htr hs
+    hconn hp hCj hCjF hCt ha hθ hteq hβle hK hk hd (by
       rw [← hW]
       nth_rw 1 [hθx]
       rw [← mul_assoc]
@@ -316,7 +345,9 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
     exact mul_le_mul_of_nonneg_right (by linarith) hx0.le
   obtain ⟨h4, h5⟩ := harith y (τ₀ * (θ / a)) _ Δ₀ ((θ / a) ^ 2 / c) hy0 hyw hτ0 hτw rfl
     hΔ₀ (by positivity) (div_le_div_of_nonneg_right (by nlinarith) hc.le)
-  refine ⟨Ψ, En, E₀, h1.mono (le_of_eq ?_) ?_, fun φ hφ hφ1 e ↦ ?_, fun v₀ N₀ hN₀ ↦ ?_⟩
+  refine ⟨Ψ, En, E₀, h1.mono (le_of_eq ?_) ?_, fun φ hφ hφ1 e ↦ ?_,
+    ⟨χ, hχ, span_eq_of_orthonormal h1.orthonormal hχ hχs, fun v₀ N₀ hN₀ i j ↦ ?_⟩,
+    fun v₀ N₀ hN₀ ↦ ?_⟩
   · rw [hy]
     congr 3
     ring
@@ -328,6 +359,10 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h5 ha.le)
     rw [hjx]
     ring
+  · refine (hbas v₀ hN₀ i j).trans ?_
+    have h6 : 1 ≤ (1 - B * w) * Δ₀ := by nlinarith
+    have h7 : 4 * y / ((1 - B * w) * Δ₀) ≤ 4 * y := div_le_self (by positivity) h6
+    linarith
   · obtain ⟨φ, m, h6, h7, h8, h9⟩ := h3 v₀ hN₀
     refine ⟨φ, m, h6, h7, h8, fun i j hij ↦ ⟨(h9 i j hij).1, ?_⟩⟩
     have h10 := (h9 i j hij).2
@@ -370,7 +405,7 @@ theorem exists_hasTwoVacua_specialUnitary {N : ℕ} (hN : 3 ≤ N)
             w ≤ ∑ e, wallEnergy N (m (Λ.src e)) (m (Λ.dst e))) →
         0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
         (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
-        HasTwoVacua b ev o Λ plaq β t a r
+        HasTwoVacua b ev o Λ plaq β t a r s
           (6 * Fintype.card (E ⊕ V) * Real.exp (-(Fintype.card V / 2)) *
             (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
           ((1 - ε) * (w * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
@@ -444,7 +479,10 @@ property. Let `L ≥ L₀` be even, let the hopping amplitudes `t_e` on the toru
 `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real with `|β_p| ≤ K θ`.
 Then the Kogut–Susskind Hamiltonian with one species of massless fermions and no truncation has two
 vacua (`LGT.YangMills.HasTwoVacua`) on the gauge-invariant states, with a splitting of at most
-`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D N j`, `j = θ²/(a C_F)`.
+`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D N j`, `j = θ²/(a C_F)`. One basis
+`φ_0`, `φ_1` shows the staggered density: up to `ε`, `φ_0` has the density one at the vertices with
+an even sum of the coordinates (`LGT.YangMills.MatterSites.evenVertex`) and zero at the others,
+conversely for `φ_1`.
 
 `x₀` and `L₀` depend on `N`, `D`, `K` and `ε` only. -/
 theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
@@ -463,6 +501,7 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
         0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
         (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
         HasTwoVacua b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r
+          (evenVertex L D)
           (6 * ((D + 1) * L ^ D) * Real.exp (-(L ^ D / 2)) *
             (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
           ((1 - ε) * (2 * D * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
@@ -476,13 +515,13 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
   have : Fact (1 < L) := ⟨hL2⟩
   have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
   have : Nontrivial (ZMod L) := ZMod.nontrivial_iff.2 (by omega)
-  obtain ⟨s, hs⟩ := exists_twoColouring (D := D) hLeven
+  have hs := evenVertex_dst (D := D) hLeven
   have hcardV : Fintype.card (Fin D → ZMod L) = L ^ D := by simp [ZMod.card]
   have hcard : Fintype.card (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) =
       (D + 1) * Fintype.card (Fin D → ZMod L) := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
   have h := H (Λ := hypercubicTorus L D) (plaq := hypercubicSquares L D) (β := β) (t := t)
-    (s := s) r
+    (s := evenVertex L D) r
     (by rw [hcardV]; exact ((le_max_left _ _).trans hL).trans (Nat.le_self_pow (by omega) L)) hcard
     hs (MatterSites.hypercubicTorus_connected hL2) (fun p ↦ (hypercubicSquares_nodup p).1)
     (fun p ↦ (hypercubicSquares_nodup p).2)

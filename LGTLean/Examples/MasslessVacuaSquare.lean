@@ -15,7 +15,8 @@ The Kogut–Susskind Hamiltonian `H` of `SU(N)`, `N ≥ 3`, with one species of 
 spacing.
 
 * `LGT.YangMills.exists_hasTwoVacua_squareTorus`: `H` has two vacua and a gap on the gauge-invariant
-  states, the theorem of `LGTLean/Examples/MasslessVacuaTorus.lean` on `LGT.squareTorus L`.
+  states, and one basis of their span shows the staggered density at all vertices: the theorem of
+  `LGTLean/Examples/MasslessVacuaTorus.lean` on `LGT.squareTorus L`.
 * `LGT.YangMills.exists_areaLaw_massless_squareTorus`: **the two vacua and all their superpositions
   satisfy the area law**: the entropy of the fermions at the vertices of an `a' × b'` rectangle and
   of the links that begin there is at most `S (a' + b')`, where `S` does not depend on `L`.
@@ -161,7 +162,7 @@ theorem connected_squareTorus [NeZero L] (hL : 2 ≤ L) (A : Set (ZMod L × ZMod
   · simpa using h ((squareVertex L).symm v)
 
 /-- A torus of even size has a two-colouring. -/
-theorem exists_twoColouring_squareTorus (hL : Even L) : ∃ s : ZMod L × ZMod L → Bool,
+theorem exists_twoColouring_squareTorus [NeZero L] (hL : Even L) : ∃ s : ZMod L × ZMod L → Bool,
     ∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e) := by
   obtain ⟨c, hc⟩ := exists_twoColouring (D := 2) hL
   refine ⟨c ∘ (squareVertex L).symm, fun e ↦ ?_⟩
@@ -239,13 +240,8 @@ theorem densityOp_apply (v : V) (ψ : ConfigL2 (E ⊕ V) (κ × Finset n)) (x : 
     densityOp n κ E v ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x := rfl
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [LinearOrder n] in
-theorem norm_densityOp_le (v : V) : ‖densityOp n κ E v‖ ≤ 1 := by
-  refine (densityOp n κ E v).opNorm_le_bound zero_le_one fun ψ ↦ ?_
-  rw [one_mul]
-  refine lp.norm_mono two_ne_zero fun x ↦ ?_
-  rw [densityOp_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  exact mul_le_of_le_one_left (norm_nonneg _)
-    (div_le_one_of_le₀ (by exact_mod_cast (x (.inr v)).2.card_le_univ) (by positivity))
+theorem norm_densityOp_le (v : V) : ‖densityOp n κ E v‖ ≤ 1 :=
+  norm_le_one_of_density (densityOp_apply v)
 
 omit [LinearOrder n] in
 /-- The density is an even operator of its vertex. -/
@@ -314,11 +310,13 @@ theorem exists_hasTwoVacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
         (fundamentalCasimir (Fin N)) ∧
       ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧
         ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+          ∃ s : ZMod L × ZMod L → Bool,
+          (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
           ∀ {a θ : ℝ} {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
             (r : ZMod L × ZMod L ↪ ℕ),
           0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
           (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
-          HasTwoVacua b ev o (squareTorus L) (squareTorusPlaquettes L) β t a r
+          HasTwoVacua b ev o (squareTorus L) (squareTorusPlaquettes L) β t a r s
             (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) * (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
             ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
   obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_specialUnitary hN μ hT
@@ -326,11 +324,13 @@ theorem exists_hasTwoVacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
   obtain ⟨x₀, n₀, hx₀, H⟩ := H (3 * (4 + 2 * 4)) ((4 + 1) * (3 * 4)) 3 (w := 4) (by norm_num) hK hε
     hε1
   refine ⟨x₀, max n₀ 2, hx₀, ?_⟩
-  intro L _ hLeven hL a θ t β r ha hθ hθa ht hteq hβ hβle
+  intro L _ hLeven hL
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have hLn : n₀ ≤ L ^ 2 := ((le_max_left _ _).trans hL).trans (Nat.le_self_pow two_ne_zero L)
   have : Nontrivial (ZMod L) := ZMod.nontrivial_iff.2 (by omega)
   obtain ⟨s, hs⟩ := exists_twoColouring_squareTorus hLeven
+  refine ⟨s, hs, ?_⟩
+  intro a θ t β r ha hθ hθa ht hteq hβ hβle
   have hcardV : Fintype.card (ZMod L × ZMod L) = L ^ 2 := by simp [ZMod.card, sq]
   have hcard : Fintype.card ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) =
       3 * Fintype.card (ZMod L × ZMod L) := by
@@ -437,8 +437,9 @@ Hamiltonian without mass and without truncation has
   `18 L² e^{-L²/2} j` and the gap `(1 - ε) 4 N j`, `j = θ²/(a C_F)`;
 * in every normalized state of their span, for every `a' × b'` rectangle, an entropy of the fermions
   at its vertices and of the links that begin there of at most `S (a' + b')`;
-* for every vertex `v` an orthonormal basis `φ` of the span in which the form of the density
-  `n_v / N` is diagonal, with two values that add up to one and have a distance of at least `1 - ε`.
+* one orthonormal basis `φ_0`, `φ_1` of the span in which, for all vertices `v`, the matrix of the
+  density `n_v / N` is up to `ε` that of the two patterns: `φ_i` is almost full at the vertices with
+  `s v ≠ i` and almost empty at the others, where `s` is a two-colouring of the torus.
 
 `S` and `L₀` depend on `a` and `θ` as well, but `S` does not depend on `L`. -/
 theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
@@ -453,6 +454,8 @@ theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
       ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ x₀ : ℝ, 0 < x₀ ∧
         ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
         ∃ (S : ℝ) (L₀ : ℕ), 0 ≤ S ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+          ∃ s : ZMod L × ZMod L → Bool,
+          (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
           ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
             (r : ZMod L × ZMod L ↪ ℕ),
           (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
@@ -470,12 +473,12 @@ theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
               ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
                 fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
                   (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
-            ∀ v : ZMod L × ZMod L, ∃ (φ : Bool → ConfigL2
-                ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N))) (m : Bool → ℝ),
+            ∃ φ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)
+                (κ × Finset (Fin N)),
               Orthonormal ℂ φ ∧
               Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
-              (∀ i j, ⟪φ i, densityOp (Fin N) κ _ v (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-              m false + m true = 1 ∧ 1 - ε ≤ |m false - m true| := by
+              ∀ v i j, ‖⟪φ i, densityOp (Fin N) κ _ v (φ j)⟫_ℂ -
+                if i = j ∧ (s v ^^ i) = true then 1 else 0‖ ≤ ε := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_squareTorus hN μ hT
   refine ⟨κ, b, ev, o, hb, fun {K ε} hK hε hε1 ↦ ?_⟩
@@ -491,23 +494,23 @@ theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
     (B := K * θ) (by positivity) hΔ hε1' ε
   obtain ⟨n₁, hn₁⟩ := exists_volume 3 (div_pos hδ₀ hj0)
   refine ⟨S, max (max L₁ n₁) 2, hS, ?_⟩
-  intro L _ hLeven hL t β r ht hteq hβ hβle
+  intro L _ hLeven hL
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have hL1 : max L₁ n₁ ≤ L := (le_max_left _ _).trans hL
-  obtain ⟨Ψ, En, E₀, h1, h2, h3⟩ :=
-    H L hLeven ((le_max_left _ _).trans hL1) r ha hθ hθa ht hteq hβ hβle
+  obtain ⟨s, hs, H⟩ := H L hLeven ((le_max_left _ _).trans hL1)
+  refine ⟨s, hs, ?_⟩
+  intro t β r ht hteq hβ hβle
+  obtain ⟨Ψ, En, E₀, h1, h2, ⟨χ, hχ, hχs, hbas⟩, h3⟩ := H r ha hθ hθa ht hteq hβ hβle
   have hδle : 18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) * j ≤ δ₀ := by
     have h4 := hn₁ (L ^ 2) (((le_max_right _ _).trans hL1).trans (Nat.le_self_pow two_ne_zero L))
     rw [le_div_iff₀ hj0] at h4
     refine le_trans (le_of_eq ?_) h4
     push_cast
     ring_nf
-  refine ⟨Ψ, En, E₀, h1, ?_, fun v ↦ ?_⟩
-  · obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 0 (densityOp_apply 0)
-    exact HA L hL2 r (fun e ↦ (hteq e).trans_le (le_mul_of_one_le_left hθ.le hK)) hβle h1 hδle h2
-      h4 h5 h6 fun i j hij ↦ (h7 i j hij).2
-  · obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 v (densityOp_apply v)
-    exact ⟨φ, m, h4, h5, h6, h7 false true (by decide)⟩
+  refine ⟨Ψ, En, E₀, h1, ?_, χ, hχ, hχs, fun v ↦ hbas v (densityOp_apply v)⟩
+  obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 0 (densityOp_apply 0)
+  exact HA L hL2 r (fun e ↦ (hteq e).trans_le (le_mul_of_one_le_left hθ.le hK)) hβle h1 hδle h2
+    h4 h5 h6 fun i j hij ↦ (h7 i j hij).2
 
 end YangMills
 
