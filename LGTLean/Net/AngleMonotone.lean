@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.CircleGinibre
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Draft
@@ -80,7 +81,9 @@ theorem tendsto_integral_circleHeat {s t : ℝ} (hs : 0 < s) (ht : 0 < t) {ε : 
   obtain ⟨C, hC0, hC⟩ := exists_abs_circleHeat_le ht
   have hexp : ∀ r : ℝ, Tendsto (fun n ↦ Real.exp (-(ε n * r))) atTop (𝓝 1) := fun r ↦ by
     have h1 : Tendsto (fun n ↦ -(ε n * r)) atTop (𝓝 0) := by simpa using (hε0.mul_const r).neg
-    simpa using (Real.continuous_exp.tendsto 0).comp h1
+    have h2 := (Real.continuous_exp.tendsto 0).comp h1
+    rw [Real.exp_zero] at h2
+    exact h2
   -- the coefficients
   set B : ℕ → ℤ → ℂ := fun n k ↦
     ∫ u : Circle, ((circleHeat t u : ℂ) * (circleHeat (ε n) u : ℂ)) * (u : ℂ) ^ (-k) ∂ν with hB
@@ -153,6 +156,180 @@ theorem tendsto_integral_circleHeat {s t : ℝ} (hs : 0 < s) (ht : 0 < t) {ε : 
   simpa only [Function.comp_def, Complex.ofReal_re] using h2
 
 end Limit
+
+/-! ### Models of angles -/
+
+section Model
+
+variable {Γ : Type*} [CommGroup Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ] [CompactSpace Γ]
+  [SecondCountableTopology Γ] [MeasurableSpace Γ] [BorelSpace Γ] {μ : Measure Γ} [μ.IsHaarMeasure]
+  [IsProbabilityMeasure μ] {I P : Type*} [Fintype I] [Fintype P]
+
+omit [SecondCountableTopology Γ] [IsTopologicalGroup Γ] [CommGroup Γ] [BorelSpace Γ]
+  [μ.IsHaarMeasure] [IsProbabilityMeasure μ] in
+theorem integrable_of_continuous [BorelSpace Γ] [IsFiniteMeasure μ] {f : Γ → ℝ}
+    (hf : Continuous f) : Integrable f μ :=
+  hf.integrable_of_hasCompactSupport (.of_compactSpace _)
+
+/-- **The means increase with the couplings of cosines.** -/
+theorem integral_mul_le_of_cos (hsq : ∀ z : Γ, ∃ w, w * w = z) {w f : Γ → ℝ} (hwc : Continuous w)
+    (hw : IsGinibreWeight w) (hfc : Continuous f) (hf : IsGinibreFun f) (Y : P → Γ →* Circle)
+    (hY : ∀ p, Continuous (Y p)) {δ : P → ℝ} (hδ : ∀ p, 0 ≤ δ p) :
+    (∫ x, f x * w x ∂μ) * ∫ x, w x * ∏ p, Real.exp (δ p * (Y p x : ℂ).re) ∂μ ≤
+      (∫ x, f x * (w x * ∏ p, Real.exp (δ p * (Y p x : ℂ).re)) ∂μ) * ∫ x, w x ∂μ := by
+  have hgc : Continuous fun x : Γ ↦ ∏ p, Real.exp (δ p * (Y p x : ℂ).re) :=
+    continuous_finsetProd _ fun p _ ↦ Real.continuous_exp.comp (continuous_const.mul
+      (Complex.continuous_re.comp (continuous_subtypeVal.comp (hY p))))
+  have h := ginibre_inequality (μ := μ) hsq hwc hfc hgc hw hf
+    (.prod _ fun p ↦ (isGinibreFun_exp_re (hδ p)).comp (Y p))
+  have e1 : ∫ x, w x * ∏ p, Real.exp (δ p * (Y p x : ℂ).re) ∂μ =
+      ∫ x, (∏ p, Real.exp (δ p * (Y p x : ℂ).re)) * w x ∂μ :=
+    integral_congr_ae (.of_forall fun x ↦ mul_comm _ _)
+  have e2 : ∫ x, f x * (w x * ∏ p, Real.exp (δ p * (Y p x : ℂ).re)) ∂μ =
+      ∫ x, f x * (∏ p, Real.exp (δ p * (Y p x : ℂ).re)) * w x ∂μ :=
+    integral_congr_ae (.of_forall fun x ↦ by dsimp only; ring)
+  rw [e1, e2]
+  exact h
+
+/-- **The means increase if the times of heat kernels decrease.** -/
+theorem integral_mul_le_of_heat (hsq : ∀ z : Γ, ∃ w, w * w = z) {w f : Γ → ℝ}
+    (hwc : Continuous w) (hw : IsGinibreWeight w) (hfc : Continuous f) (hf : IsGinibreFun f)
+    (X : I → Γ →* Circle) (hX : ∀ i, Continuous (X i)) {s δ : I → ℝ} (hs : ∀ i, 0 < s i)
+    (hδ : ∀ i, 0 < δ i) :
+    (∫ x, f x * (w x * ∏ i, circleHeat (s i + δ i) (X i x)) ∂μ) *
+        ∫ x, w x * ∏ i, circleHeat (s i) (X i x) ∂μ ≤
+      (∫ x, f x * (w x * ∏ i, circleHeat (s i) (X i x)) ∂μ) *
+        ∫ x, w x * ∏ i, circleHeat (s i + δ i) (X i x) ∂μ := by
+  classical
+  obtain ⟨ν, _, _⟩ : ∃ ν : Measure Circle, ν.IsHaarMeasure ∧ IsProbabilityMeasure ν := by
+    refine ⟨Measure.haarMeasure ⊤, inferInstance, ⟨?_⟩⟩
+    have h := Measure.haarMeasure_self (G := Circle) (K₀ := ⊤)
+    rwa [TopologicalSpace.PositiveCompacts.coe_top] at h
+  set π := Measure.pi fun _ : I ↦ ν with hπ
+  set ε : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 1) with hε
+  have hε0 : ∀ n, 0 < ε n := fun n ↦ by rw [hε]; positivity
+  have hεl : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  -- the extended model
+  set W : Γ × (I → Circle) → ℝ := fun p ↦
+    w p.1 * ∏ i, (circleHeat (s i) (X i p.1 * (p.2 i)⁻¹) * circleHeat (δ i) (p.2 i)) with hW
+  set F : ℕ → Γ × (I → Circle) → ℝ := fun n p ↦ ∏ i, circleHeat (ε n) (p.2 i) with hF
+  have hu : ∀ i, Continuous fun p : Γ × (I → Circle) ↦ p.2 i := fun i ↦
+    (continuous_apply i).comp continuous_snd
+  have hWc : Continuous W := (hwc.comp continuous_fst).mul (continuous_finsetProd _ fun i _ ↦
+    ((continuous_circleHeat (hs i)).comp (((hX i).comp continuous_fst).mul (hu i).inv)).mul
+      ((continuous_circleHeat (hδ i)).comp (hu i)))
+  have hFc : ∀ n, Continuous (F n) := fun n ↦ continuous_finsetProd _ fun i _ ↦
+    (continuous_circleHeat (hε0 n)).comp (hu i)
+  set ev : I → Γ × (I → Circle) →* Circle := fun i ↦
+    (Pi.evalMonoidHom (fun _ : I ↦ Circle) i).comp (MonoidHom.snd Γ (I → Circle)) with hev
+  have hWg : IsGinibreWeight W := (hw.comp (MonoidHom.fst Γ (I → Circle))).mul
+    (.prod _ fun i ↦ ((isGinibreWeight_circleHeat (hs i)).comp
+      ((X i).comp (MonoidHom.fst Γ (I → Circle)) * (ev i)⁻¹)).mul
+        ((isGinibreWeight_circleHeat (hδ i)).comp (ev i)))
+  have hFg : ∀ n, IsGinibreFun (F n) := fun n ↦
+    .prod _ fun i ↦ (isGinibreFun_circleHeat (hε0 n)).comp (ev i)
+  have hcirc : ∀ z : Circle, ∃ w, w * w = z := fun z ↦ by
+    obtain ⟨θ, rfl⟩ := Circle.exp_surjective z
+    exact ⟨Circle.exp (θ / 2), by rw [← Circle.exp_add, add_halves]⟩
+  have hsq' : ∀ z : Γ × (I → Circle), ∃ w, w * w = z := by
+    rintro ⟨a, u⟩
+    obtain ⟨b, hb⟩ := hsq a
+    choose v hv using fun i ↦ hcirc (u i)
+    exact ⟨(b, v), Prod.ext hb (funext hv)⟩
+  have hgin := fun n ↦ ginibre_inequality (μ := μ.prod π) hsq' hWc (hfc.comp continuous_fst)
+    (hFc n) hWg (hf.comp (MonoidHom.fst Γ (I → Circle))) (hFg n)
+  -- the integral over the new variables
+  have hint : ∀ {G : Γ × (I → Circle) → ℝ}, Continuous G → ∀ φ : Γ → ℝ, Continuous φ →
+      ∫ p, φ p.1 * G p ∂μ.prod π = ∫ x, φ x * ∫ u, G (x, u) ∂π ∂μ := fun {G} hG φ hφ ↦ by
+    have hi : Integrable (fun p : Γ × (I → Circle) ↦ φ p.1 * G p) (μ.prod π) :=
+      ((hφ.comp continuous_fst).mul hG).integrable_of_hasCompactSupport (.of_compactSpace _)
+    rw [integral_prod _ hi]
+    exact integral_congr_ae (.of_forall fun x ↦ integral_const_mul (φ x) fun u ↦ G (x, u))
+  have hW1 : ∀ x, ∫ u, W (x, u) ∂π = w x * ∏ i, circleHeat (s i + δ i) (X i x) := fun x ↦ by
+    rw [hW]
+    dsimp only
+    rw [integral_const_mul, integral_fintype_prod_eq_prod (𝕜 := ℝ) (μ := fun _ : I ↦ ν)
+      fun i u ↦ circleHeat (s i) (X i x * u⁻¹) * circleHeat (δ i) u]
+    simp only [integral_circleHeat_mul_circleHeat (hs _) (hδ _)]
+  set A : ℕ → Γ → ℝ := fun n x ↦ ∏ i, ∫ u, circleHeat (s i) (X i x * u⁻¹) *
+    (circleHeat (δ i) u * circleHeat (ε n) u) ∂ν with hA
+  have hW2 : ∀ n x, ∫ u, F n (x, u) * W (x, u) ∂π = w x * A n x := fun n x ↦ by
+    have h1 : ∀ u : I → Circle, F n (x, u) * W (x, u) = w x * ∏ i, (circleHeat (s i)
+        (X i x * (u i)⁻¹) * (circleHeat (δ i) (u i) * circleHeat (ε n) (u i))) := fun u ↦ by
+      rw [hF, hW]
+      dsimp only
+      rw [mul_left_comm, ← prod_mul_distrib]
+      exact congrArg _ (prod_congr rfl fun i _ ↦ by ring)
+    simp only [h1]
+    rw [integral_const_mul, integral_fintype_prod_eq_prod (𝕜 := ℝ) (μ := fun _ : I ↦ ν)
+      fun i u ↦ circleHeat (s i) (X i x * u⁻¹) * (circleHeat (δ i) u * circleHeat (ε n) u)]
+  -- the limit
+  set q := ∏ i, circleHeat (δ i) 1 with hq
+  have hq0 : 0 < q := prod_pos fun i _ ↦ circleHeat_one_pos (hδ i)
+  have hAlim : ∀ x, Tendsto (fun n ↦ A n x) atTop
+      (𝓝 ((∏ i, circleHeat (s i) (X i x)) * q)) := fun x ↦ by
+    rw [hq, ← prod_mul_distrib]
+    exact tendsto_finsetProd _ fun i _ ↦ tendsto_integral_circleHeat (hs i) (hδ i) hε0 hεl _
+  choose C₁ hC₁0 hC₁ using fun i ↦ exists_abs_circleHeat_le (hs i)
+  choose C₂ hC₂0 hC₂ using fun i ↦ exists_abs_circleHeat_le (hδ i)
+  have hAb : ∀ n x, |A n x| ≤ ∏ i, C₁ i * C₂ i := fun n x ↦ by
+    rw [hA, abs_prod]
+    refine prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun i _ ↦ ?_
+    have hci : Continuous fun u : Circle ↦ C₁ i * C₂ i * circleHeat (ε n) u :=
+      continuous_const.mul (continuous_circleHeat (hε0 n))
+    have h1 : ‖∫ u, circleHeat (s i) (X i x * u⁻¹) * (circleHeat (δ i) u * circleHeat (ε n) u) ∂ν‖ ≤
+        ∫ u, C₁ i * C₂ i * circleHeat (ε n) u ∂ν :=
+      norm_integral_le_of_norm_le (hci.integrable_of_hasCompactSupport (.of_compactSpace _))
+        (.of_forall fun u ↦ by
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (circleHeat_nonneg (hε0 n) u),
+            ← mul_assoc]
+          exact mul_le_mul_of_nonneg_right (mul_le_mul (hC₁ i _) (hC₂ i _) (abs_nonneg _)
+            (hC₁0 i)) (circleHeat_nonneg (hε0 n) u))
+    rw [integral_const_mul, integral_circleHeat (hε0 n), mul_one] at h1
+    exact h1
+  have hAm : ∀ n (φ : Γ → ℝ), Continuous φ → AEStronglyMeasurable (fun x ↦ φ x * (w x * A n x)) μ :=
+    fun n φ hφ ↦ by
+      have h1 : StronglyMeasurable fun x ↦ ∫ u, F n (x, u) * W (x, u) ∂π :=
+        ((hFc n).mul hWc).stronglyMeasurable.integral_prod_right'
+      simp only [hW2] at h1
+      exact (hφ.stronglyMeasurable.mul h1).aestronglyMeasurable
+  have hlim : ∀ φ : Γ → ℝ, Continuous φ → Tendsto (fun n ↦ ∫ x, φ x * (w x * A n x) ∂μ) atTop
+      (𝓝 ((∫ x, φ x * (w x * ∏ i, circleHeat (s i) (X i x)) ∂μ) * q)) := fun φ hφ ↦ by
+    have h1 : (∫ x, φ x * (w x * ∏ i, circleHeat (s i) (X i x)) ∂μ) * q =
+        ∫ x, φ x * (w x * ((∏ i, circleHeat (s i) (X i x)) * q)) ∂μ := by
+      rw [← integral_mul_const]
+      exact integral_congr_ae (.of_forall fun x ↦ by dsimp only; ring)
+    rw [h1]
+    refine tendsto_integral_of_dominated_convergence
+      (fun x ↦ |φ x| * (|w x| * ∏ i, C₁ i * C₂ i)) (fun n ↦ hAm n φ hφ) ?_
+      (fun n ↦ .of_forall fun x ↦ ?_) (.of_forall fun x ↦ ((hAlim x).const_mul _).const_mul _)
+    · exact (hφ.abs.mul (hwc.abs.mul continuous_const)).integrable_of_hasCompactSupport
+        (.of_compactSpace _)
+    · rw [Real.norm_eq_abs, abs_mul, abs_mul]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hAb n x) (abs_nonneg _))
+        (abs_nonneg _)
+  -- the inequality in the limit
+  have h1 : ∀ n, (∫ x, f x * (w x * ∏ i, circleHeat (s i + δ i) (X i x)) ∂μ) *
+      ∫ x, 1 * (w x * A n x) ∂μ ≤ (∫ x, f x * (w x * A n x) ∂μ) *
+        ∫ x, w x * ∏ i, circleHeat (s i + δ i) (X i x) ∂μ := fun n ↦ by
+    have h2 := hgin n
+    have e1 := hint hWc f hfc
+    have hFW : Continuous fun p ↦ F n p * W p := (hFc n).mul hWc
+    have e2 := hint hFW (fun _ ↦ 1) continuous_const
+    have e3 := hint hFW f hfc
+    have e4 := hint hWc (fun _ ↦ 1) continuous_const
+    simp only [hW1, hW2, one_mul] at e1 e2 e3 e4
+    simp only [one_mul]
+    rw [← e1, ← e2, ← e3, ← e4]
+    simp only [mul_assoc] at h2 ⊢
+    exact h2
+  have h2 := le_of_tendsto_of_tendsto' ((hlim (fun _ ↦ 1) continuous_const).const_mul _)
+    ((hlim f hfc).mul_const _) h1
+  simp only [one_mul] at h2
+  refine le_of_mul_le_mul_right ?_ hq0
+  linarith
+
+end Model
 
 end LGT
 
