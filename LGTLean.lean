@@ -1213,8 +1213,10 @@ import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
 import LGTLean.Models.Z2Chain.Generated
+import LGTLean.Models.Z2Chain.GradientVariance
 import LGTLean.Models.Z2Chain.LieAlgebra
 import LGTLean.Models.Z2Chain.Strings
+import LGTLean.Models.Z2Ladder.GradientVariance
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
@@ -1525,6 +1527,7 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PauliCircuit
 import LGTLean.Net.PauliLie
 import LGTLean.Net.PauliSectors
 import LGTLean.Net.PauliString
