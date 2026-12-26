@@ -173,7 +173,8 @@ theorem exists_fermionic_thermal_network_staggered (hT : IsColourBasis T) :
       (o : κ) (_ : IsLinkBasis μ (continuous_flavourHom continuous_specialUnitaryHom)
         (flavourHom_mem_unitaryGroup specialUnitaryHom_mem_unitaryGroup) (flavourColour F T) b ev o
         (fundamentalCasimir n / Fintype.card F)),
-      ∀ {g : ℝ}, g ≠ 0 → ∀ (t₀ : ℝ) {m₀ μ₁ : ℝ}, 0 ≤ m₀ → 0 ≤ μ₁ → ∀ {d : ℕ}, 1 ≤ d → ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {g : ℝ}, g ≠ 0 → ∀ (t₀ : ℝ) {m₀ μ₁ : ℝ}, 0 ≤ m₀ → 0 ≤ μ₁ → ∀ {d : ℕ}, 1 ≤ d →
+        ∃ C : ℝ, 0 ≤ C ∧
         ∀ {L : ℕ} [NeZero L] (hL : 2 ∣ L), ∀ {t : (Fin d → ZMod L) × Fin d → ℂ}
           {M ν : F → ℝ}, (∀ e, ‖t e‖ ≤ t₀) → (∀ f, |M f| ≤ m₀) → (∀ f, |ν f| ≤ μ₁) →
         ∀ (r : (Fin d → ZMod L) ↪ ℕ) {β₀ : ℝ}, 0 < β₀ → ∃ (η : Type)

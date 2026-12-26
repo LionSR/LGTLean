@@ -2544,6 +2544,15 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/EastModel/`), a kinetically constrained model and not a gauge theory: the fraction of
   frozen sites converges to `1 - (n / n_c)²` below `n_c = 1 / (r + 1)`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] strong fragmentation from strict confinement, arXiv:1912.04300 (`Models/StrictConfinement/`): in
+  the spin chain of the strongly confined `ℤ₂` gauge theory with fermions, a fragment is at most the
+  part `(4 / φ) L² (φ / 2)^L` of the largest symmetry sector. The step from the gauge theory to the spin
+  chain is not formalized. See `docs/conjectures/dynamics_candidates.md`
+- [x] fragmentation of the cubic dimer model with maximal winding, arXiv:2508.03802
+  (`Models/CubicDimer/`): the decomposition into layers and bounds on the number of states. That the
+  part of the largest fragment decays with a smaller rate than the source claims is conditional on the
+  limit of the windings of dimers on a torus (arXiv:1310.2603), a named hypothesis `WindingLimit`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -2659,6 +2668,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
   `docs/conjectures/one_plaquette_zeros.md`
+- [x] The flavor symmetry of the Onsager charges of staggered fermions in every space dimension,
+  conjectured in 2612.10180 for `d > 4` (`LGT.StaggeredOnsager.numberFlavor_even`,
+  `numberFlavor_odd`, `span_charges`); open in Lean: the type of the whole algebra, periodic in `d`
+  mod 8; record in `docs/conjectures/staggered_onsager_flavor.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
@@ -3569,9 +3582,15 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/`: the strong coupling expansion of pure `SU(N)` Yang–Mills theory has negative
   weights `W(n, n̄)` for all `N ≥ 2` and `d ≥ 4`, and negative terms `W(n, n̄, λ)` for `U(2)` and
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
-- [x] `DualWeights/ScalarBaryons.lean`: scalar QCD at strong coupling with `N_f ≥ 5` flavors has a
-  negative weight for given baryon flavors on the links, against the conjecture of arXiv:1710.08243
+- [x] `DualWeights/ScalarBaryons.lean`, `DualWeights/ScalarMesons.lean`: scalar QCD at strong coupling
+  with `N_f ≥ 4` flavors has a negative weight for flavor-dependent exponents, against the conjecture of arXiv:1710.08243
   (Euclidean); self-contained, record in `docs/conjectures/positivity_claims.md`
+- [x] `DualWeights/ChiralModelVertex.lean`: the vertex functions of the weak coupling expansion of the
+  principal chiral model are positive, stated without proof in arXiv:1705.03368; self-contained, record
+  in `docs/conjectures/positivity_claims.md`
+- [x] `DualWeights/DecouplingOperators.lean`: the decoupling operators of `SU(N)` link integrals are
+  dependent, a question left open in arXiv:1911.08389; self-contained, record in
+  `docs/conjectures/positivity_claims.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
   derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
@@ -3814,7 +3833,17 @@ are to be moved to QICLean.
 **Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
 arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
 (`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
-`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling.
+`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling. For the mirror fermions of
+arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
+(`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
+and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
+
+**Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
+`det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
+(`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`, `Models/TimeEvolutionFermion/`); the canonical
+determinant without fermions of supersymmetric Yang–Mills quantum mechanics, arXiv:1410.0235v1, is nonnegative
+(`LGT.SYMQuantumMechanics.exists_prod_det_yukawa_eq_ofReal`). To be moved to QICLean:
+`Models/TimeEvolutionFermion/Boost.lean` and `Positivity.lean`.
 
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are not started.
@@ -3868,7 +3897,10 @@ extreme, a statement given without proof in arXiv:2305.07012, and a frozen extre
 Variational circuits for the `ℤ₂` gauge theory on a ring (`Models/Z2Ring/`, record in
 [`conjectures/z2_ansatz_lie_algebra.md`](conjectures/z2_ansatz_lie_algebra.md)): the Lie algebra generated by the hopping and mass terms on the
 subspace of the initial state is `su(2)^{⊕⌈N/4⌉}` for every even `N ≥ 4`, a statement read off numerical data in arXiv:2606.05719.
-`Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean` and
+For the families `B` and `C` of circuits of that paper, with the gauge term, it is `su(W)`, and for the family `A` it contains `su(W)`. Left: the trace of the
+mass term for the family `A`, and the family `D`.
+`Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean`,
+`Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in

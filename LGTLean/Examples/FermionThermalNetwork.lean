@@ -317,11 +317,15 @@ theorem exists_isUnitaryProductFamily_encoded (r : V ↪ ℕ) (hF : IsFermionMat
     (fun s x y hxy ↦ by simp only [hxy]) o μ₀ (fun g p ↦ p.elim) (fun s p ↦ p.elim)
     (fun w s hs s' hs' ↦ by rw [SimpleGraph.edist_self]; exact zero_le)
     fun s ↦ (card_filter_le _ _).trans (by simp only [h𝔅, matterBounds, N₀, card_univ]; omega)
+  have hstr : ∀ k, ∃ I, IsEdgeString Γ I (R k) ((R k).biUnion Γ.dressing) := fun k ↦ by
+    rcases hR k with h1 | ⟨f, h1⟩
+    · rw [h1]; exact ⟨∅, isEdgeString_empty⟩
+    · rw [h1, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
   exact isUnitaryProductFamily_enlarged (Γ := Γ)
     (w := freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q))
     (o := (o, μ₀)) (pos := pos) (plaq := plaq) (D := 𝔅) (ps' := fun _ ↦ ps₀)
     (R := R) (z := c) (uF := fun _ x ↦ a₀ * ev x.1 + 0) h₀ hYs
-    (fun p ↦ ⟨(hY p).shifts_term, (hY p).shifts_term_adjoint⟩) hR
+    (fun p ↦ ⟨(hY p).shifts_term, (hY p).shifts_term_adjoint⟩) hstr
     (fun i a' ha' p ↦ hYc p i a' ha') (fun i a' ha' ↦ (hsym i a' ha').2.freeParity) hbit hedge
     (fun i y _ y' _ ↦ by rw [SimpleGraph.edist_self]; exact zero_le)
     fun y ↦ (card_filter_le _ _).trans (by simp only [h𝔅, matterBounds, N₀, card_univ]; omega)

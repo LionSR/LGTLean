@@ -1,0 +1,46 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Lie Algebra of the Family $A$ of Circuits for the $\mathbb Z_2$ Gauge Theory on a Ring:
+the Trace of the Mass Term}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Yamanaka, Daiza, Imaizumi, Iiyama, Nagano, Sawada and Terashi,
+\emph{Symmetries and overparametrization properties of Hamiltonian variational ansatzes for the
+$(1+1)$d $\mathbb Z_2$ lattice gauge theory}, arXiv:2606.05719v1, source file \texttt{main.tex}.
+Line 548 states, from computations for $N_s=4,\dots,12$, that the dynamical Lie algebra of the
+family $A$, with the generators $H_{\mathrm{hop}}$, $H_{\mathrm g}$ and $H_{\mathrm m}$, is
+$\mathfrak u(W)$ on the subspace $W$ of the initial state, and that those of the families $B$ and
+$C$ are $\mathfrak{su}(W)$. It attributes the difference to the nonzero trace of $H_{\mathrm m}$
+on $W$ for the family $A$.
+
+\section{Deviation}
+
+In \texttt{LGTLean/Models/Z2Ring/Control.lean} the statements for the families $B$ and $C$ are proved
+for every even $N\ge2$. For the family $A$ it is proved that the Lie algebra contains
+$\mathfrak{su}(W)$. It is $\mathfrak u(W)$ if and only if $H_{\mathrm m}$ has a nonzero trace on
+$W$, since the other two generators have trace zero.
+
+The trace is not determined for general $N$. A floating-point computation gives
+$4,4,8,10,16$ for $N=4,6,8,10,12$.
+
+\section{What is missing}
+
+A proof that $\operatorname{tr}_W H_{\mathrm m}\neq0$ for every even $N\ge4$. For the families $B$
+and $C$ the reversal of the signs of the odd links maps $H_{\mathrm m}$ to its negative and
+preserves $W$. For the family $A$ it does not preserve $W$, because it does not commute with
+$H_{\mathrm g}$ up to sign.
+
+\end{document}

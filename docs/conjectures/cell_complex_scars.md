@@ -107,6 +107,15 @@ trees `D`. The equations that remain are `Σ_e p(D' ∪ e) = 0` for the sets `D'
 * *What is missing* is the structure for the torus graph: the equations at the vertices alone have a solution space of dimension
   `C(n+2, 2)`. By computer, modulo a prime, it is `45 = C(10, 2)` for the `3 × 3` torus. The general statement is false for
   matroids: the uniform matroid `U_{2,4}` has two solutions and `Λ²Z` has dimension one.
+* *An induction that would prove it.* Let the graph be 4-regular, as the torus graph is, and let `v` be a vertex with the edges `a, b, c, d` in cyclic order. For a scar `p` with `|V| - 1` spins up, as a polynomial,
+  put `X_a = X_b = α` and `X_c = X_d = β`. The result vanishes for `α = β`, so it is `(α - β) q`. Then `q` is a scar with one spin up less on the map in which `v` is smoothed: `a, b` become one edge, `c, d` another, and the
+  two faces between `b, c` and between `d, a` become one. (At these two faces the condition for the merged face follows by comparing the coefficients of `X_a, …, X_d`; this uses that `p` has degree one in each.) There are two smoothings of `v`.
+  1. If no `p ≠ 0` is killed by both smoothings of `v`, and the maps `G'` below have only the determinant state as solution, the solution on `G` is unique as well: a `p` killed by the first smoothing of `v` is mapped by each smoothing of another vertex `w` to a
+     multiple of the determinant state; if the first smoothing of `v` does not kill that state, the multiple is zero, so both smoothings of `w` kill `p`, and `p = 0`. Here `G'` is the first smoothing of `v` and the two smoothings of `w`.
+  2. *Numerics* (`numerics/triplet_smoothing.py`, modulo a prime, random maps with 3 to 6 vertices without loops or edges with the same face on both sides): no nonzero solution is killed by both smoothings, except on some maps on which the space of solutions has dimension six.
+     A single smoothing does kill solutions in some cases.
+  3. *Missing:* a proof of the statement on both smoothings, and a class of maps that contains the tori with `Lx, Ly ≥ 6`, on which the solution is unique, and in which such `v, w` exist until finitely many maps are left. In the maps found, uniqueness fails only if some set `W` of vertices with
+     `2 ≤ |W| ≤ |V| - 2` has a cut of four edges, or if `|V| ≤ 3`. Smoothing at a triangle creates such cuts, so the vertices have to be chosen with care.
 * The equations with two terms alone do not connect all common spanning trees, so the uniqueness does
   not follow from local exchanges of two edges.
 

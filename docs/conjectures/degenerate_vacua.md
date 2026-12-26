@@ -1,6 +1,6 @@
 # The area law for several nearly degenerate ground states
 
-**Status, 2026-12-26. Theorem A is proved in Lean for spins**, that is for finitely many states at a site, a Hamiltonian of finite range on any finite region of the plane, and an order parameter on a ball of fixed radius: `LGT.exists_regionEntropy_le_of_orderParameter` (`States/OrderParameterAreaLaw.lean`). **For gauge theories Theorem A is a paper argument, unrefereed.** Theorem B is proved in Lean for the parity of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Everything else for which no declaration is named is a paper argument. The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
+**Status, 2026-12-26. Theorem A is proved in Lean for spins**, that is for finitely many states at a site, a Hamiltonian of finite range on any finite region of the plane, and an order parameter on a ball of fixed radius: `LGT.exists_regionEntropy_le_of_orderParameter` (`States/OrderParameterAreaLaw.lean`). **For gauge theories Theorem A is a paper argument, unrefereed; its first step is proved in Lean without a cutoff** (`Examples/GaugeOrderParameter.lean`, see "The first step in Lean"). Theorem B is proved in Lean for the parity of the fermions on lattices placed in the plane (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Everything else for which no declaration is named is a paper argument. The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
 
 ## The question and the verdict
 
@@ -93,7 +93,26 @@ because `|B_r| ≤ C (1 + r)²` and `‖D_r‖²` decays faster than every power
 - *`log d` in step 3.* It is replaced by moments of the heights, see the next section.
 - *Fermions.* `A` is even, so `Ã`, `a_j` and `K` are, and they are local in the same sense as the terms of `H`.
 
-These four points were thought through less carefully than the case of spins.
+The third and the fourth of these points were thought through less carefully than the case of spins.
+
+### The first step in Lean
+
+For every compact matrix group with canonical fermions, on a finite lattice of any shape and dimension and on the untruncated link spaces, the following is proved with **the gap above `W` as a hypothesis** (`LGT.FluxTail.IsGappedGroundSpaceOn` on the gauge-invariant states).
+
+- `LGT.YangMills.IsLinkBasis.exists_localOrderParameter`: `Ã W ⊆ W` exactly, `⟨Ψ_i, Ã Ψ_j⟩ = g(E_i - E_j) ⟨Ψ_i, A Ψ_j⟩`, and for every `R` a self-adjoint, gauge-invariant and even `X` on the sites within `R` steps with `‖Ã - X‖ ≤ ‖A‖ C e^{-c R^α}`. The constants do not depend on the lattice, the masses and the electric couplings. Here `X` is the integral of the evolutions with all on-site energies and the terms in the ball. The on-site energies outside of the ball commute with everything in it, so this is the `X` above.
+- `LGT.YangMills.IsLinkBasis.exists_penalty_cutoff`: the term `h_j` with the cutoff `Q`, with all properties listed above. For a normalized `w ∈ W` it gives `‖(1 - Q) w‖² ≤ |Z| 16 q e^{-t (M₀ - m₀)}` if `δ ≤ Δ/4` and (M) holds **for every normalized state of `W`**: the energy of every link of the ball exceeds the level of `m₀` with probability at most `1/4`. (M) is a hypothesis.
+
+*Why `Ã W ⊆ W` without a cutoff.* The vector `u = ∫ f(t) e^{it(H - E)} b dt` satisfies `‖(H - E) u‖ ≤ s ‖u‖` for every self-adjoint `H` (`ManyBody.UnitaryFlow.exists_mem_graph_filterVec`): for a bounded `H` by the functional calculus, and in general by a strong limit of the unitary groups. If `b` is the part of `A w` orthogonal to `W`, then `u` is orthogonal to `W`, and the gap gives `u = 0`.
+
+*The tails for several vacua.* A function `g(f_e)` of a height can map one vacuum to another one. So the variance is replaced by `‖ψ‖² - ‖P_W ψ‖²`, `ψ = g(f_e) Ψ_j`, and `‖P_W ψ‖` is the overlap with a normalized vector of `W`, for which (M) is used (`LGT.LocalCutoff.exists_norm_cut_height_sq_le_of_gapAbove`).
+
+*The gap of `H + h_j`* is proved in the general setting of `LGT.FluxTail.IsGappedGroundSpaceOn` (`LGT.FluxTail.IsGappedGroundSpaceOn.exists_isGappedGroundStateOn_penalty`): with `λ ≥ 4 Δ/ε²` and `σ = δ + λ η²/2 + ⟨v_j, h_j v_j⟩` there is a ground state `χ_j` on `K` with the gap `Δ - 2 σ`, and `Δ (1 - |⟨v_j, χ_j⟩|²) ≤ σ`. (M) passes from `v_j` to `χ_j` by `LGT.FluxTail.norm_sq_cut_le_of_overlap`.
+
+*For gauge theories* these steps are put together in `LGT.YangMills.IsLinkBasis.exists_selected_vacuum` (`Examples/SelectedVacuum.lean`): for every `j` there is a term `h_j` on a bounded number of sites such that `H + h_j` has a gauge-invariant ground state near `v_j` with the gap `Δ/2`, in which the electric energy of every link is bounded with probability `3/4`. The constants do not depend on the lattice. Hypotheses: the gap above `W`, a small `δ`, (M) in every normalized state of `W`, and an order parameter with separate values `m_j`.
+
+*The area law for `H + h_j`* on lattices placed in the plane is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected` (`Examples/SelectedVacuumAreaLaw.lean`): the ground state `χ_j` of `H + h_j` satisfies the area law, with the same hypotheses. **It does not bound the entropy of `v_j`.**
+
+**Not in Lean** for gauge theories: (M) from the translations of the torus, and the entropy after a nearly local operator (next section), which is the step from `χ_j` to the states in `W`.
 
 ### Step 3 with infinitely many states at a site
 
@@ -122,6 +141,8 @@ On the other hand this norm is at most `d_r`. **The square is at most the produc
 *Fermions.* `D_r` is even, so in an order of the vertices in which `R ∖ B_r` comes first and then `B_r`, it has no strings outside of `B_r` and acts on the second factor only. In the entropy of `R ∩ B_r` the order does not matter for (a), because the bound uses the heights only, which are diagonal, and the finite number of states of the matter.
 
 *What does not work.* If one cuts off the heights in `B_r` at a level `M_r` that grows with `r`, the differences `Q_{r+1} K_{r+1} - Q_r K_r` are small on `χ` but not in norm. Then the factor `d_r²` in the first bound of (a) is lost: the state of `R ∖ B_r` conditioned on a rare event in `B_r` may have a large entropy.
+
+*In Lean so far, for general terms that change the heights by at most one, fermions included.* The growth of the heights in (c): `LGT.LocalCutoff.norm_exp_height_propagator_le` for `H`, and `LGT.LocalCutoff.norm_exp_height_propagator_add_le` for `H + h_j`. The tails in (d) for a vector `∫ f(t) y(t) dt` whose integrand has these bounds, and their interpolation: `LGT.LocalCutoff.norm_cut_height_integral_le`, `LGT.LocalCutoff.norm_sq_cut_height_integral_le`. The mean energy of a site from the tails: `LGT.LocalCutoff.potentialEnergy_le_of_tails`. **Not in Lean:** the application to `D_r χ`, and the entropy sum (a).
 
 *For Lean.* The entropy inequalities in (a) hold for vectors cut off to finite boxes, where they are in QICLean, and pass to the limit by `LGT.BoxEntropy.tendsto_regionEntropy_boxState`; a cutoff by a box does not increase the weighted entropy. The variational bound is `LGT.siteEntropy_le_of_energy`.
 

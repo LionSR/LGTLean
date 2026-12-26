@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.EdgeDressing
+import LGTLean.Reduction.EdgeString
 
 /-!
 # The conditions on the dressed states as fixed points of involutions
@@ -200,25 +201,22 @@ theorem commute_fluxEnd_idleEnd (δ : F → Bool) (y : S ⊕ F) :
       map_smul, diagonalEnd_basis, h1, smul_comm]
 
 /-- **The flips of closed sets of edges commute with the operators of the edges in the dressed
-terms**: the flips of an empty set or of one edge `f`, with the signs of the edges that dress it. -/
-theorem commute_fluxEnd_edgeEnd {δ : F → Bool} (hδ : ∀ x, vertexSign Γ δ x = 1) {R : Finset F}
-    (hR : R = ∅ ∨ ∃ f, R = {f}) :
-    Commute (fluxEnd S α Γ δ) (edgeEnd S α R (R.biUnion Γ.dressing)) := by
+terms**: the flips of the edges in `R`, with the signs of the edges in `Z`, if these absorb a string
+(`LGT.PositionParity.IsEdgeString`). -/
+theorem commute_fluxEnd_edgeEnd {δ : F → Bool} (hδ : ∀ x, vertexSign Γ δ x = 1) {I : Finset P}
+    {R Z : Finset F} (hR : IsEdgeString Γ I R Z) :
+    Commute (fluxEnd S α Γ δ) (edgeEnd S α R Z) := by
   -- the signs in terms of `W` and of the Gauss laws
-  obtain ⟨I, hI⟩ : ∃ I : Finset P, ∀ ε : F → Bool, ∏ g ∈ R.biUnion Γ.dressing, bitSign (ε g) =
-      edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ ε * ∏ x ∈ I, vertexSign Γ ε x := by
-    rcases hR with rfl | ⟨f, rfl⟩
-    · have h0 : bitsOf (∅ : Finset F) = fun _ ↦ false := funext fun f ↦ by simp [bitsOf]
-      exact ⟨∅, fun ε ↦ by rw [h0, addBits_zero, edgeSign_mul_self]; simp⟩
-    · have h0 : bitsOf ({f} : Finset F) = oneBit f := funext fun g ↦ by simp [bitsOf, oneBit]
-      refine ⟨Γ.interval f, fun ε ↦ ?_⟩
-      have h1 := edgeSign_mul_edgeSign (Γ := Γ) (S := Empty) (α := Unit)
-        (w := fun x _ ↦ vertexSign Γ ε x) (ε := ε) (k := fun _ ↦ ()) (fun _ ↦ rfl) f
-      rw [h0, Finset.singleton_biUnion, h1]
-      have h2 := edgeSign_mul_self (Γ := Γ) ε
-      have h3 := edgeSign_mul_self (Γ := Γ) (addBits ε (oneBit f))
-      linear_combination -(∏ g ∈ Γ.dressing f, bitSign (ε g)) *
-        (edgeSign Γ (addBits ε (oneBit f)) * edgeSign Γ (addBits ε (oneBit f)) * h2 + h3)
+  obtain ⟨c, hc, hI'⟩ := hR
+  have hI (ε : F → Bool) : ∏ g ∈ Z, bitSign (ε g) =
+      c * (edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ ε * ∏ x ∈ I, vertexSign Γ ε x) := by
+    have h1 := hI' ε
+    change _ = c * (edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ ε * _) at h1
+    have h2 := edgeSign_mul_self (Γ := Γ) ε
+    have h3 := edgeSign_mul_self (Γ := Γ) (addBits ε (bitsOf R))
+    rw [h1]
+    linear_combination -(∏ g ∈ Z, bitSign (ε g)) * (hc + c * c * h3 + c * c *
+      (edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ (addBits ε (bitsOf R))) * h2)
   refine (𝐂).ext fun K ↦ ?_
   have h4 : ∏ x ∈ I, vertexSign Γ (addBits (edgeBits K) δ) x =
       ∏ x ∈ I, vertexSign Γ (edgeBits K) x :=
@@ -230,7 +228,7 @@ theorem commute_fluxEnd_edgeEnd {δ : F → Bool} (hδ : ∀ x, vertexSign Γ δ
   congr 1
   have h2 := edgeSign_mul_self (Γ := Γ) (addBits (edgeBits K) (bitsOf R))
   have h3 := edgeSign_mul_self (Γ := Γ) (addBits (edgeBits K) δ)
-  linear_combination (∏ x ∈ I, vertexSign Γ (edgeBits K) x) * edgeSign Γ (edgeBits K) *
+  linear_combination c * (∏ x ∈ I, vertexSign Γ (edgeBits K) x) * edgeSign Γ (edgeBits K) *
     edgeSign Γ (addBits (edgeBits K) (addBits δ (bitsOf R))) * (h2 - h3)
 
 /-- The flips commute with the operators of the sites. -/
