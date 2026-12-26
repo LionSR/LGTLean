@@ -479,6 +479,42 @@ theorem IsStage.exists_step (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
   rw [h5, h1]
   ring
 
+omit [Fintype B] in
+/-- **The terms on large sets are exponentially small**: their sum is at most
+`J |𝔼| e^{-c n₀} θ`. -/
+theorem norm_sum_large_le {R : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {τ : Finset 𝔼 → ℝ}
+    {θ : ℝ} (hc : 0 ≤ c) (hJ : 0 ≤ J) (hn₀ : 0 < n₀) (hτ0 : ∀ Z, 0 ≤ τ Z)
+    (hR0 : ∀ Z, Z.card < n₀ → R Z = 0) (hRn : ∀ Z, ‖R Z‖ ≤ τ Z * J) (hτw : HasWeight c τ θ) :
+    ‖∑ Z, R Z‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-(c * n₀)) * θ)) := by
+  have h1 : ∀ Z, ‖R Z‖ ≤ ∑ e' ∈ Z, J * (Real.exp (-(c * n₀)) *
+      (Real.exp (c * Z.card) * τ Z)) := fun Z ↦ by
+    have hterm0 : ∀ e' ∈ Z, 0 ≤ J * (Real.exp (-(c * n₀)) * (Real.exp (c * Z.card) * τ Z)) :=
+      fun _ _ ↦ mul_nonneg hJ (mul_nonneg (Real.exp_pos _).le
+        (mul_nonneg (Real.exp_pos _).le (hτ0 Z)))
+    by_cases hZ : Z.card < n₀
+    · rw [hR0 Z hZ, norm_zero]
+      exact Finset.sum_nonneg hterm0
+    · push Not at hZ
+      obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hZ)
+      refine le_trans ?_ (Finset.single_le_sum hterm0 he')
+      refine (hRn Z).trans ?_
+      rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
+      refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hτ0 Z) (Real.one_le_exp ?_)) hJ
+      have h2 : (n₀ : ℝ) ≤ Z.card := by exact_mod_cast hZ
+      nlinarith [mul_le_mul_of_nonneg_left h2 hc]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun Z _ ↦ h1 Z).trans ?_)
+  have h3 : ∑ Z, ∑ e' ∈ Z, J * (Real.exp (-(c * n₀)) * (Real.exp (c * Z.card) * τ Z)) =
+      J * ∑ e', Real.exp (-(c * n₀)) * ∑ Z with e' ∈ Z, Real.exp (c * Z.card) * τ Z := by
+    rw [Finset.mul_sum]
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun Z ↦ e' ∈ Z)
+      fun Z e' ↦ by simp]
+  rw [h3]
+  refine mul_le_mul_of_nonneg_left ?_ hJ
+  refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-(c * n₀)) * θ) fun e' _ ↦
+    mul_le_mul_of_nonneg_left (hτw e') (Real.exp_pos _).le).trans (le_of_eq ?_)
+  rw [Finset.card_univ, nsmul_eq_mul]
+
 /-- **One step.** -/
 theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsPatternSpace h I 𝒞 n₀)
     (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
@@ -554,39 +590,8 @@ theorem IsStage.exists_next (hs : IsStage h I J 𝒞 c A u V K v k) (h𝒞 : IsP
       creator_column := fun Z ↦ hasColumn_creatorPart hJ.le (hTc Z)
       creator_weight := hτw.mono hτ0 (by linarith) le_rfl }
   -- the remainder
-  have hRsum : ‖∑ Z, R Z‖ ≤
-      J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * θ)) := by
-    have h1 : ∀ Z, ‖R Z‖ ≤ ∑ e' ∈ Z, J * (Real.exp (-((c - 3 * δ) * n₀)) *
-        (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) := fun Z ↦ by
-      have hterm0 : ∀ e' ∈ Z, 0 ≤ J * (Real.exp (-((c - 3 * δ) * n₀)) *
-          (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) := fun _ _ ↦
-        mul_nonneg hJ.le (mul_nonneg (Real.exp_pos _).le
-          (mul_nonneg (Real.exp_pos _).le (hτ0 Z)))
-      by_cases hZ : Z.card < n₀
-      · rw [hR0 Z hZ, norm_zero]
-        exact Finset.sum_nonneg hterm0
-      · push Not at hZ
-        obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hZ)
-        refine le_trans ?_ (Finset.single_le_sum hterm0 he')
-        refine (hRn Z).trans ?_
-        rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
-        refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hτ0 Z) (Real.one_le_exp ?_)) hJ.le
-        have h2 : (n₀ : ℝ) ≤ Z.card := by exact_mod_cast hZ
-        nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : 0 ≤ c - 3 * δ)]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun Z _ ↦ h1 Z).trans ?_)
-    have h3 : ∑ Z, ∑ e' ∈ Z, J * (Real.exp (-((c - 3 * δ) * n₀)) *
-        (Real.exp ((c - 3 * δ) * Z.card) * τ Z)) = J * ∑ e', Real.exp (-((c - 3 * δ) * n₀)) *
-          ∑ Z with e' ∈ Z, Real.exp ((c - 3 * δ) * Z.card) * τ Z := by
-      rw [Finset.mul_sum]
-      simp only [Finset.mul_sum]
-      rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun Z ↦ e' ∈ Z)
-        fun Z e' ↦ by simp]
-    rw [h3]
-    refine mul_le_mul_of_nonneg_left ?_ hJ.le
-    refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-((c - 3 * δ) * n₀)) * θ) fun e' _ ↦
-      mul_le_mul_of_nonneg_left (hτw.mono hτ0 (by linarith) le_rfl e')
-        (Real.exp_pos _).le).trans (le_of_eq ?_)
-    rw [Finset.card_univ, nsmul_eq_mul]
+  have hRsum := norm_sum_large_le (c := c - 3 * δ) (θ := θ) (by linarith) hJ.le hn₀ hτ0 hR0 hRn
+    (hτw.mono hτ0 (by linarith) le_rfl)
   have h2 : ((∑ Z, e Z : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ Z, R Z +
       (∑ X, V' X + ∑ X, (K' X + star (K' X))) =
         ∑ X, V X + ∑ X, stepFirst h I V O X + ∑ X, (T₁ X + T₂ X) := by

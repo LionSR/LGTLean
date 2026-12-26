@@ -553,37 +553,11 @@ theorem norm_sum_remainder_le {R : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] Co
     (hκ : 0 ≤ κ₀) (hJ : 0 ≤ J) (hn₀ : 0 < n₀) (hv : ∀ X, 0 ≤ v X)
     (hR0 : ∀ X, X.card < n₀ → R X = 0) (hRn : ∀ X, ‖R X‖ ≤ v X * J) (hw : HasWeight κ₀ v 1) :
     ‖∑ X, R X‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) := by
-  have h1 : ∀ X, ‖R X‖ ≤ ∑ e' ∈ X, J * (Real.exp (-(κ₀ / 2 * n₀)) *
-      (Real.exp (κ₀ * X.card) * v X)) := fun X ↦ by
-    have hterm0 : ∀ e' ∈ X, 0 ≤ J * (Real.exp (-(κ₀ / 2 * n₀)) *
-        (Real.exp (κ₀ * X.card) * v X)) := fun _ _ ↦
-      mul_nonneg hJ (mul_nonneg (Real.exp_pos _).le
-        (mul_nonneg (Real.exp_pos _).le (hv X)))
-    by_cases hX : X.card < n₀
-    · rw [hR0 X hX, norm_zero]
-      exact Finset.sum_nonneg hterm0
-    · push Not at hX
-      obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hX)
-      refine le_trans ?_ (Finset.single_le_sum hterm0 he')
-      refine (hRn X).trans ?_
-      rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
-      refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hv X)
-        (Real.one_le_exp ?_)) hJ
-      have h2 : (n₀ : ℝ) ≤ X.card := by exact_mod_cast hX
-      nlinarith [mul_le_mul_of_nonneg_left h2 hκ, (Nat.cast_nonneg n₀ : (0 : ℝ) ≤ n₀)]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun X _ ↦ h1 X).trans ?_)
-  have h3 : ∑ X, ∑ e' ∈ X, J * (Real.exp (-(κ₀ / 2 * n₀)) * (Real.exp (κ₀ * X.card) * v X)) =
-      J * ∑ e', Real.exp (-(κ₀ / 2 * n₀)) *
-        ∑ X with e' ∈ X, Real.exp (κ₀ * X.card) * v X := by
-    rw [Finset.mul_sum]
-    simp only [Finset.mul_sum]
-    rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun X ↦ e' ∈ X)
-      fun X e' ↦ by simp]
-  rw [h3]
-  refine mul_le_mul_of_nonneg_left ?_ hJ
-  refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-(κ₀ / 2 * n₀)) * 1) fun e' _ ↦
-    mul_le_mul_of_nonneg_left (hw e') (Real.exp_pos _).le).trans (le_of_eq ?_)
-  rw [Finset.card_univ, nsmul_eq_mul, mul_one]
+  refine (norm_sum_large_le hκ hJ hn₀ hv hR0 hRn hw).trans (mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)) hJ)
+  rw [mul_one]
+  exact Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right (by linarith)
+    (Nat.cast_nonneg _)))
 
 /-- The sizes in the final statement. -/
 private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0 : 0 ≤ a) {n : ℕ} :
