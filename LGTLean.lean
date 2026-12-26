@@ -616,6 +616,8 @@ import LGTLean.Gauge.WilsonLineAdjoint
 import LGTLean.Gauge.WilsonWeights
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.AbelianHiggs.Defs
+import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.Subcharges
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
@@ -985,7 +987,9 @@ import LGTLean.Models.TJz.Defs
 import LGTLean.Models.TJz.TimeAverage
 import LGTLean.Models.TileChain.Defs
 import LGTLean.Models.TileChain.Fragments
+import LGTLean.Models.TileChain.GroundState
 import LGTLean.Models.TileChain.Growth
+import LGTLean.Models.TileChain.Ring
 import LGTLean.Models.TimeEvolutionFermion.Boost
 import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
@@ -1174,6 +1178,9 @@ import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells
+import LGTLean.Models.Z2Chain.Generated
+import LGTLean.Models.Z2Chain.LieAlgebra
+import LGTLean.Models.Z2Chain.Strings
 import LGTLean.Models.Z2Pseudogenerator.BondAction
 import LGTLean.Models.Z2Pseudogenerator.Defs
 import LGTLean.Models.Z2Pseudogenerator.DimerState
@@ -1248,6 +1255,7 @@ import LGTLean.Net.ConfigurationSpace
 import LGTLean.Net.ConnectedColouring
 import LGTLean.Net.ControlledEntropy
 import LGTLean.Net.ConvolutionPower
+import LGTLean.Net.CornerSu
 import LGTLean.Net.CorrelationFilter
 import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
@@ -1480,6 +1488,10 @@ import LGTLean.Net.PaddedSites
 import LGTLean.Net.PairSign
 import LGTLean.Net.PartSymmetry
 import LGTLean.Net.PartialFlip
+import LGTLean.Net.PauliLie
+import LGTLean.Net.PauliSectors
+import LGTLean.Net.PauliString
+import LGTLean.Net.PauliVector
 import LGTLean.Net.PenaltyDynamics
 import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PenaltyStates
@@ -1673,6 +1685,7 @@ import LGTLean.Net.State
 import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
+import LGTLean.Net.StoquasticGroundState
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
@@ -1695,6 +1708,7 @@ import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
+import LGTLean.Net.TransvectionClosure
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
