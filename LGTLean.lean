@@ -38,7 +38,9 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.CircleCriticalCoupling
 import LGTLean.Examples.CircleDeconfinement
+import LGTLean.Examples.CircleMonotone
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
@@ -1364,6 +1366,7 @@ import LGTLean.Net.AlgebraEntropyLower
 import LGTLean.Net.Ampliation
 import LGTLean.Net.AncillaFermions
 import LGTLean.Net.AncillaLoops
+import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BallPoincare
@@ -1385,6 +1388,7 @@ import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
 import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircleGinibre
 import LGTLean.Net.CircleHeatKernel
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
@@ -1479,6 +1483,8 @@ import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GeneratorGap
 import LGTLean.Net.GibbsParts
 import LGTLean.Net.GibbsState
+import LGTLean.Net.Ginibre
+import LGTLean.Net.GinibreOrder
 import LGTLean.Net.GluedHalves
 import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.GroundFlow

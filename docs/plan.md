@@ -3086,8 +3086,12 @@ Stage 16, started:
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
   `Net/{TorusBoundary,PottsCounting,PottsOrder,TwoPhaseShift,PottsTransition,PottsWindow,PottsCharges,ProjectionKernel}.lean`,
   which belong in QICLean)
+- [x] `U(1)` in `D ≥ 3` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical
+  coupling, and a bounded free energy for `a ≤ T s₁`: `LGT.YangMills.exists_circle_criticalCoupling`
+  (`Examples/CircleMonotone.lean`, `Examples/CircleCriticalCoupling.lean`; Ginibre's inequality without gauge theory in
+  `Net/Ginibre.lean`, `Net/CircleGinibre.lean`, `Net/AngleMonotone.lean`, `Net/GinibreOrder.lean`, which belong in QICLean)
 - [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
-  for `ℤ₂` with `β ≠ 0`; the monotonicity for `U(1)` by Ginibre's inequality; other groups
+  for `ℤ₂` with `β ≠ 0`; `U(N)`, `N ≥ 2`, in `D ≥ 3`; other groups
 - [ ] confinement at low temperature for larger `|β|/a`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
