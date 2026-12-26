@@ -3077,6 +3077,15 @@ Stage 16, started:
   `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
   (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
   `Net/IsingCorrelations.lean`)
+- [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
+  `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
+  `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
+  in QICLean)
+- [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
+  `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
+  (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
+  `Net/{TorusBoundary,PottsCounting,PottsOrder,TwoPhaseShift,PottsTransition,PottsWindow,PottsCharges,ProjectionKernel}.lean`,
+  which belong in QICLean)
 - [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
   for `ℤ₂` with `β ≠ 0`; the monotonicity for `U(1)` by Ginibre's inequality; other groups
 - [ ] confinement at low temperature for larger `|β|/a`

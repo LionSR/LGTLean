@@ -26,6 +26,7 @@ import LGTLean.Euclidean.SignAverage
 import LGTLean.Euclidean.SphereAverage
 import LGTLean.Euclidean.TriangulatedDisc
 import LGTLean.Euclidean.WindingSums
+import LGTLean.Examples.AbelianFirstOrder
 import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
@@ -37,6 +38,7 @@ import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.CircleDeconfinement
 import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.ClusterDuality.Chain
 import LGTLean.Examples.ClusterDuality.SelfDual
@@ -1369,6 +1371,7 @@ import LGTLean.Net.ChargeTransport
 import LGTLean.Net.Chessboard
 import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
+import LGTLean.Net.CircleHeatKernel
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
 import LGTLean.Net.ClassHeatKernel
@@ -1648,6 +1651,9 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PhaseInfraredBound
+import LGTLean.Net.PhaseReflection
+import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
@@ -1661,6 +1667,11 @@ import LGTLean.Net.PolymerNetwork
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.PolynomialFock
+import LGTLean.Net.PottsCharges
+import LGTLean.Net.PottsCounting
+import LGTLean.Net.PottsOrder
+import LGTLean.Net.PottsTransition
+import LGTLean.Net.PottsWindow
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic
 import LGTLean.Net.ProductFormula.ChargeCommutators
@@ -1736,6 +1747,7 @@ import LGTLean.Net.ProductTerms.SubvolumeLaw
 import LGTLean.Net.ProductTerms.TruncatedConstraints
 import LGTLean.Net.ProductTerms.TruncationConstant
 import LGTLean.Net.ProjectionDiagonal
+import LGTLean.Net.ProjectionKernel
 import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
@@ -1861,7 +1873,9 @@ import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
+import LGTLean.Net.TorusBoundary
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
@@ -1873,6 +1887,7 @@ import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
 import LGTLean.Net.TwistedComparison
+import LGTLean.Net.TwoPhaseShift
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
