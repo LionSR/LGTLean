@@ -204,7 +204,26 @@ quantity decreases with system size, approximately as `1/L`".
 
 ### Proposal: the conjecture fails at leading order in the bulk
 
-Status: a sketch on paper and numerics, nothing in Lean.
+**Proved in Lean**, for the open chain, all `t` and `J_z`, at infinite temperature
+(`LGTLean/Models/TJz/`, `LGTLean/Net/Leakage/MazurBound.lean`). Write `A` for the matrix of the limits
+of the means over the time `[0, T]`, and `C` for the conjectured one.
+
+| Statement | Theorem |
+|---|---|
+| The means over the time converge; Mazur's inequality for a family of observables, for every Hermitian matrix | `ManyBody.exists_tendsto_mean_trace` |
+| The `q_k`, times functions of the number of fermions, are conserved | `commute_charge` |
+| `A - C` is at least the contribution of the `q_k (N_F - m_k)`, as a quadratic form | `exists_timeAverage` |
+| `A_jj ≥ (1 + ε / 30) C_jj` for `ε L ≤ j ≤ (1 - ε) L` and large `L` | `eventually_le_timeAverage` |
+| `Σ_{j ∈ window} Σ_i (A_ij - C_ij)² ≥ ε⁶ / (2 · 10⁹)` for windows of `60 √L / ε` to `61 √L / ε` sites in the bulk, large `L` | `eventually_le_sum_window` |
+| In each such window some `j` has `Σ_i (A_ij - C_ij)² ≥ c(ε) / √L`, so the rate `1 / L` fails | `eventually_exists_le_row` |
+
+So the conjecture fails at bulk sites in the relative sense, and the rate `1/L` fails for the mean over
+the window. The constants are not sharp. The Hamiltonian is defined by its matrix elements in the
+basis of the configurations; the passage from the fermion operators, which gives no exchange signs
+on the open chain, is a remark and not a theorem. The matrix `D` below and the sharp factor
+`1 / √(1 - x)` are not in Lean; the proof there uses the explicit conserved quantities of the third item.
+
+The sketch that led to the proof:
 
 - Let `A_ij` be the exact time average and `D_ij` the value from all spin patterns,
   `D_ij = E_n Σ_k h_n(i; k) h_n(j; k)`, with `h_n(i; k) = binom(i-1, k-1) binom(L-i, n-k) / binom(L, n)` and

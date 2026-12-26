@@ -2533,6 +2533,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   one is an exponentially small part of the space, and the fraction of frozen ones converges to
   `1 - η⁻²`; the `k`-th cluster of charges has a width of the order `√k`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] time averages of the spin correlations of the open `t-J_z` chain, arXiv:1910.06341
+  (`Models/TJz/`, `Net/Leakage/MazurBound.lean`): the spins of the fermions alone do not give them in
+  the bulk to leading order, which a conjecture of the source needs in the relative sense. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
