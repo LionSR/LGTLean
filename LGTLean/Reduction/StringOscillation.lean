@@ -23,8 +23,9 @@ times.
   `θ₀ (θ₀ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ 2 a (6 θ / (a - 12 θ))^k`.
 
 Both bounds of `Ω` are of the order `k` in the hopping amplitude. The lower one has the mass `M`, of
-the order `k a`, in the place of the energy `a` of one link in the upper one. For one colour the
-upper bound with the mass is `LGT.PairChain.exists_oscillation`.
+the order `k a`, in the place of the energy `a` of one link in the upper one. The upper
+bound with the mass needs more structure: `LGT.PairChain.exists_oscillation` for one colour and
+`LGT.StripString.exists_oscillation` for any number of colours.
 
 The statements mention no gauge theory; the file moves to QICLean.
 -/

@@ -10,9 +10,9 @@ import LGTLean.Examples.BoundaryDecay
 
 The Ising model on the torus `Π_i ℤ/L_i` with couplings that are at most those of a model with
 the finite criterion (`LGTLean/Examples/AnisotropicIsing.lean`). If all spins outside a box are
-`+1`, the mean of a spin inside is at most `2^{-n}` if its distance to the boundary of the box is at least
-`n (M_i + 1)` in every direction `i` (`LGT.Ising.plusMean_box_le`). For a hyperplane in place of the
-outside of the box this is `LGT.Ising.plusMean_slice_le`.
+`+1`, the mean of a spin inside is at most `2^{-n}` if its distance to the boundary of the box is at
+least `n (M_i + 1)` in every direction `i` (`LGT.Ising.plusMean_box_le`). For a hyperplane in place
+of the outside of the box this is `LGT.Ising.plusMean_slice_le`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/

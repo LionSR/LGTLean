@@ -629,6 +629,7 @@ import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
@@ -636,6 +637,7 @@ import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
+import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -1517,6 +1519,7 @@ import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundaryInfluence
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BoxMeans
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
@@ -1556,6 +1559,7 @@ import LGTLean.Net.CosetLength
 import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
+import LGTLean.Net.CubicCells
 import LGTLean.Net.CurveEvolution
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
@@ -2018,6 +2022,7 @@ import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinChains
+import LGTLean.Net.SpinClusters
 import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
@@ -2055,6 +2060,8 @@ import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
+import LGTLean.Net.TraceIntertwiner
+import LGTLean.Net.TraceLevels
 import LGTLean.Net.TracePositivity
 import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransvectionClosure
@@ -2768,6 +2775,7 @@ import LGTLean.Reduction.StripHops
 import LGTLean.Reduction.StripPaths
 import LGTLean.Reduction.StripRepresentation
 import LGTLean.Reduction.StripString
+import LGTLean.Reduction.StripStringAmplitude
 import LGTLean.Reduction.StripStringBreaking
 import LGTLean.Reduction.StripStringOscillation
 import LGTLean.Reduction.StripTop

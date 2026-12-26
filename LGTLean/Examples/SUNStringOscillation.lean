@@ -18,14 +18,17 @@ links with the electric energy `a E²`, no cutoff of the electric field, `C_F = 
   of two levels with a frequency `Ω` and a detuning `δ`, up to an error of the second order in the
   hopping that does not depend on the time.
 * `LGT.FermionChain.exists_string_oscillation`: **at the resonance the string breaks and forms
-  again**, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`, and `Ω` is bounded from both sides
-  by powers `k` of the hopping.
+  again**, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`, and
+
+  `θ₁ (θ₁ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ M (7 N θ / M)^k`, `θ₁ = θ₀ / √N`.
+
+So for `θ₀` and `θ` of the same order the time in which the bare string breaks is `(M / θ)^k` up to
+a factor `C^k` with `C` depending on `N`, from both sides, for the same state and the same
+observable.
 
 **What is not covered**: all that is not covered in `LGTLean/Examples/SUNStringBreaking.lean`, among
-it the other order of the staggered masses for `N ≥ 3`. The two bounds of `Ω` have the same power
-of the hopping, but they do not meet: the lower one has the mass `M`, of the order `k a C_F`, where
-the upper one has the energy `a C_F` of one link, so that their ratio grows with the length like
-`(C k)^k`, with `C` depending on `N` and `θ / θ₀`. The mass of the resonance is not computed.
+it the other order of the staggered masses for `N ≥ 3`. The constants and their dependence on `N`
+are not optimal. The mass of the resonance is not computed.
 -/
 
 open Matrix ManyBody MeasureTheory
@@ -99,7 +102,7 @@ theorem exists_string_rabi [NeZero N] (ht : IsColourBasis t) (hN : 2 ≤ N) (hm 
 `N ≥ 2`. Let `k = 2 m + 1 ≥ 3`, `0 < θ₀ ≤ |ε_e| ≤ θ` on the inner links, and `N θ ≤ a C_F / 20`.
 There are a mass `M` with `|2 M - k a C_F| ≤ 40 N² θ² / (a C_F)` and a frequency `Ω` with
 
-`θ₁ (θ₁ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ 2 a C_F (6 N θ / (a C_F - 12 N θ))^k`, `θ₁ = θ₀ / √N`,
+`θ₁ (θ₁ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ M (7 N θ / M)^k`, `θ₁ = θ₀ / √N`,
 
 such that for every solution of the Schrödinger equation in the gauge-invariant states of the sector
 that starts in the string, and at every time `τ`, the probability of the broken string is
@@ -114,8 +117,7 @@ theorem exists_string_oscillation [NeZero N] (ht : IsColourBasis t) (hN : 2 ≤ 
     ∃ M Ω : ℝ, |2 * M - (2 * m + 1 : ℕ) * (a * fundamentalCasimir (Fin N))| ≤
         40 * (N * θ) ^ 2 / (a * fundamentalCasimir (Fin N)) ∧
       θ₀ / √N * (θ₀ / √N / (5 * M)) ^ (2 * m) / (2 * (2 * m + 1 : ℕ)) ≤ Ω ∧
-      Ω ≤ 2 * (a * fundamentalCasimir (Fin N)) *
-        (6 * (N * θ) / (a * fundamentalCasimir (Fin N) - 12 * (N * θ))) ^ (2 * m + 1) ∧
+      Ω ≤ M * (7 * (N * θ) / M) ^ (2 * m + 1) ∧
       ∀ Ψ, IsSchroedingerCurve (stringHamiltonian ht a M ε) Ψ → IsString μ (Ψ 0) →
         (∀ s, Ψ s ∈ stringSector N m) → ∀ τ : ℝ,
           (∀ Φ, IsBrokenString ht μ Φ →
