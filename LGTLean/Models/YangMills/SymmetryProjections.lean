@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GaugeThermal
-import LGTLean.Net.FixedProjection
+import LGTLean.Reduction.FamilyProjection
 
 /-!
 # The projections onto the gauge-invariant states as products of local projections
@@ -24,43 +24,6 @@ open Finset ManyBody Matrix
 open scoped InnerProductSpace lp TensorProduct
 
 noncomputable section
-
-namespace ManyBody
-
-/-- The projection onto the fixed vectors does not change a function of the basis states that the
-operators do not change. -/
-theorem fixedProjection_conserve {Z : Type*} {𝒰 : Set (ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ))}
-    (h𝒰 : ∀ U ∈ 𝒰, star U ∈ 𝒰) {w : Z → ℝ}
-    (hw : ∀ U ∈ 𝒰, ∀ x y, w x ≠ w y → U (ketL2 y) x = 0) {x y : Z}
-    (h : fixedProjection 𝒰 (ketL2 y) x ≠ 0) : w x = w y := by
-  classical
-  by_contra hne
-  set g : Z → ℝ := fun x ↦ if w x = w y then 1 else 0 with hg
-  have hgC : ∀ x, |g x| ≤ 1 := fun x ↦ by
-    simp only [hg]
-    split_ifs <;> simp
-  set O := LGT.FluxTail.mulOp g 1 hgC with hO
-  have hOk : ∀ a, O (ketL2 a) = (g a : ℂ) • ketL2 a := fun a ↦ by
-    ext x
-    rw [hO, LGT.FluxTail.mulOp_apply, lp.coeFn_smul, Pi.smul_apply, ketL2_apply, smul_eq_mul]
-    by_cases hx : x = a <;> simp [hx]
-  have hcomm : ∀ U ∈ 𝒰, Commute O U := fun U hU ↦ by
-    refine ext_ketL2 fun a ↦ ?_
-    ext x
-    change O (U (ketL2 a)) x = U (O (ketL2 a)) x
-    rw [hOk, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hO, LGT.FluxTail.mulOp_apply]
-    by_cases hxa : w x = w a
-    · simp only [hg, hxa]
-    · rw [hw U hU x a hxa, mul_zero, mul_zero]
-  have h1 := congrArg (fun X : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ) ↦ X (ketL2 y) x)
-    (commute_fixedProjection h𝒰 hcomm).eq
-  change O (fixedProjection 𝒰 (ketL2 y)) x = fixedProjection 𝒰 (O (ketL2 y)) x at h1
-  rw [hOk, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hO, LGT.FluxTail.mulOp_apply] at h1
-  simp only [hg, ite_eq_right hne, ite_eq_left (rfl : w y = w y), Complex.ofReal_zero, zero_mul,
-    Complex.ofReal_one, one_mul] at h1
-  exact h h1.symm
-
-end ManyBody
 
 namespace LGT
 

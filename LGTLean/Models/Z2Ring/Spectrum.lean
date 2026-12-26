@@ -45,6 +45,10 @@ def hopMatrix : Matrix (Fin N) (Fin N) ℂ := fun a b ↦
 def oddSites : Finset (Fin N) :=
   Finset.univ.filter fun a ↦ Odd a.val
 
+/-- The even sites. -/
+def evenSites : Finset (Fin N) :=
+  Finset.univ.filter fun a ↦ ¬Odd a.val
+
 /-- The parity of the integers `r` in the momenta `π r / N`. -/
 def shift : ℕ := if Odd (N / 2) then 0 else 1
 
@@ -58,6 +62,12 @@ theorem val_add_one (a : Fin N) : (a + 1).val = if a.val + 1 = N then 0 else a.v
   split_ifs with h
   · rw [h, Nat.mod_self]
   · exact Nat.mod_eq_of_lt (by lia)
+
+theorem val_ne_add_one (h2 : 2 ≤ N) (n : Fin N) : n ≠ n + 1 := by
+  intro h
+  have h1 := congrArg Fin.val h
+  rw [val_add_one] at h1
+  split_ifs at h1 <;> lia
 
 theorem odd_add_one (hN : Even N) (a : Fin N) : Odd (a + 1).val ↔ ¬Odd a.val := by
   rw [val_add_one]

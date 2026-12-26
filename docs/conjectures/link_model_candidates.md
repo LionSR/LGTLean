@@ -110,7 +110,7 @@ The dimension […] is therefore a multiple of three and scales linearly with `N
   dimension `3, 6, 6, 9, 9, 12`. The values `27` and `9` at `N = 12` are those of the source. So `ν = ⌈N/4⌉`.
 * Chosen. Proved in Lean for all even `N ≥ 4`, with `ν = ⌈N/4⌉`; exact computation for `N ≤ 16`: [`z2_ansatz_lie_algebra.md`](z2_ansatz_lie_algebra.md).
 
-The other families of the source (lines 548–562) generate all of `u(d)`, `su(d)` or `so(d)` in the same computations. A proof for every `N` would need a controllability argument and looks much harder.
+The families `A`, `B` and `C` of the source (line 548) are treated in the same record; the family `D` (line 562) is not.
 
 **2. arXiv:2601.06010v1 (`main.tex`, lines 1520–1523).** Slow mixing of the three-dimensional `ℤ₂` gauge theory in the entire deconfined phase: "Proving
 this is an open problem we leave for future studies." The source proves it in part of the phase by a convergent expansion. Analytic, and hard.

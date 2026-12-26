@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Net.FixedProjection
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkCutoff
 import LGTLean.Reduction.ThermalState
@@ -553,6 +554,46 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
   have h1 : 2 * √(2 * t + β * ‖∑ k, T k‖ * √t) ≤ ε / 2 := le_trans (by gcongr) hcut
   calc _ ≤ ‖O‖ * (ε / 2 + ε / 2) := by gcongr
     _ = _ := by ring
+
+/-! ### Approximation by a network -/
+
+/-- **A tensor network near a state** `ρ = ∑_k p_k |ψ_k⟩⟨ψ_k|` in trace norm: a density matrix `σ`
+between finitely many states `s` of every site, invariant under the symmetries `𝒰`, with
+`|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all bounded operators `O`, that is a tensor network with the
+bonds `inc`, of bond dimension at most `χ`. -/
+def HasNetworkApproximation {𝔼 X B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] [DecidableEq B]
+    (inc : 𝔼 → B → Prop) (𝒰 : Set (ConfigL2 𝔼 X →L[ℂ] ConfigL2 𝔼 X)) {η : Type*}
+    (ψ : η → ConfigL2 𝔼 X) (p : η → ℝ) (ε χ : ℝ) : Prop :=
+  ∃ (s : 𝔼 → Finset X) (σ : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
+    σ.PosSemidef ∧ σ.trace = 1 ∧ (∀ U ∈ 𝒰, compressMatrix (boxConfig s) U * σ = σ) ∧
+    HasOperatorNetwork inc d σ ∧ (∀ b, (d b : ℝ) ≤ χ) ∧
+    ∀ (O : ConfigL2 𝔼 X →L[ℂ] ConfigL2 𝔼 X) {x : ℂ},
+      HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
+      ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖
+
+/-- A matrix that the projection onto the functions fixed by `𝒰` fixes is fixed by the elements of
+`𝒰`, on a box of level sets of energies that they do not change. -/
+theorem compressMatrix_fixedProjection_mul {𝔼 κ : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+    {u : 𝔼 → κ → ℝ} {s : 𝔼 → Finset κ} (hs : ∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e)
+    {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU : ∀ x y e, u e (x e) ≠ u e (y e) → U (ketL2 y) x = 0)
+    {𝒰 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} (hU𝒰 : U ∈ 𝒰)
+    {σ : Matrix (∀ e, s e) (∀ e, s e) ℂ}
+    (hσ : compressMatrix (boxConfig s) (fixedProjection 𝒰) * σ = σ) :
+    compressMatrix (boxConfig s) U * σ = σ := by
+  classical
+  have h4 : U * fixedProjection 𝒰 = fixedProjection 𝒰 := by
+    refine ContinuousLinearMap.ext fun x ↦ ?_
+    refine fixedProjection_apply_eq_self_iff.1 ?_ U hU𝒰
+    exact congrArg (fun X : ConfigL2 𝔼 κ →L[ℂ] _ ↦ X x)
+      (isStarProjection_fixedProjection 𝒰).isIdempotentElem.eq
+  have h5 : ∀ a, ∀ x, (∀ b, boxConfig s b ≠ x) → U (ketL2 x) (boxConfig s a) = 0 := fun a x hx ↦ by
+    by_contra h0
+    have h6 : ∀ e, u e (boxConfig s a e) = u e (x e) := fun e ↦ by
+      by_contra h7
+      exact h0 (hU _ _ e h7)
+    exact hx (fun e ↦ ⟨x e, hs e _ (a e).property _ (h6 e)⟩) rfl
+  rw [← hσ, ← Matrix.mul_assoc, ← compressMatrix_mul_of_conserve _ h5, h4]
 
 end LGT
 

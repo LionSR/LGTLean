@@ -306,6 +306,20 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1912.04300v3](https://arxiv.org/abs/1912.04300v3) | Hilbert-Space Fragmentation from Strict Confinement | Z.-C. Yang, F. Liu, A. V. Gorshkov, T. Iadecola | `manuscript_v3.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12880v1](https://arxiv.org/abs/2604.12880v1) | On the large genus of Hurwitz numbers | Davide Accadia, Danilo Lewański, Giulio Ruzza | `main_large_g.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.31266v1](https://arxiv.org/abs/2612.31266v1) | Simple real zeros of genus-zero deformed monotone Hurwitz polynomials | Bowen Zuo, Xiaojuan Luo | `real-rootedness.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2610.31653v2](https://arxiv.org/abs/2610.31653v2) | Onsager Algebras and Lattice Fermions | Ioanna Kourkoulou, David Tong | `staggering.tex` | CC BY 4.0 |
+| [arXiv:2612.10180v2](https://arxiv.org/abs/2612.10180v2) | Onsager ladders, taste-splitting mass and domain wall in Hamiltonian staggered fermions | Tatsuhiro Misumi, Tetsuya Onogi, Tatsuya Yamaoka | `main_v9.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/0310062v2](https://arxiv.org/abs/hep-lat/0310062v2) | The chiral condensate of strongly coupled QCD in the 't Hooft limit | G. Grignani, D. Marmottini, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:hep-lat/9912038v1](https://arxiv.org/abs/hep-lat/9912038v1) | The Strongly Coupled 't Hooft Model on the Lattice | F. Berruto, G. Grignani, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:2010.15337v3](https://arxiv.org/abs/2010.15337v3) | Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States | B. Nachtergaele, R. Sims, A. Young | `main.tex` | arXiv nonexclusive |
+| [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
+| [arXiv:1410.0235v1](https://arxiv.org/abs/1410.0235v1) | Loop formulation of supersymmetric Yang-Mills quantum mechanics | Kyle Steinhauer, Urs Wenger | `lfoSYMQM.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2502.14421v2](https://arxiv.org/abs/2502.14421v2) | Bootstrapping SU(3) Lattice Yang-Mills Theory | Yuanhong Guo, Zeyu Li, Gang Yang, Guorui Zhu | `BootstrapSU3_JHEP_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/0001011v5](https://arxiv.org/abs/hep-lat/0001011v5) | Determinant of a new fermionic action on a lattice - (I) | A. Takami, T. Hashimoto, M. Horibe, A. Hayashi | `fdnm_qed_all.tex` | assumed 1991-2003 |
+| [arXiv:0808.3442v3](https://arxiv.org/abs/0808.3442v3) | Generalizing the Tomboulis-Yaffe Inequality to SU(N) Lattice Gauge Theories and General Classical Spin Systems | Takuya Kanazawa | `texx.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2501.12514v3](https://arxiv.org/abs/2501.12514v3) | Global symmetries of quantum lattice models under non-invertible dualities | Weiguang Cao, Yuan Miao, Masahito Yamazaki | `revised_version.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/0003006v3](https://arxiv.org/abs/hep-lat/0003006v3) | Determinant of a new fermionic action on a lattice - (II) | A. Takami, T. Hashimoto, M. Horibe, A. Hayashi | `fdnm_su2_all.tex` | arxiv.org/licenses/assumed-1991-2003 |
+| [arXiv:1705.03368v2](https://arxiv.org/abs/1705.03368v2) | Diagrammatic Monte-Carlo for weak-coupling expansion of non-Abelian lattice field theories: large-N U(N)xU(N) principal chiral model | P. V. Buividovich, A. Davody | `pcm_wc_mspace.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2110.14009v1](https://arxiv.org/abs/2110.14009v1) | Finite-density QCD, $\mathcal{PT}$ symmetry, and dual algorithms | Moses A. Schindler, Stella T. Schindler, Michael C. Ogilvie | `ogilvie-edits.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

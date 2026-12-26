@@ -506,8 +506,9 @@ not in the repository. A run for `6 × 6` did not finish, so there the absence o
 
 ## arXiv:2508.03802 (version 1): fragmentation of the cubic dimer model
 
-**Status: candidate, on paper and by exact counting. Nothing in this section is in Lean.** Line numbers
-refer to `arXiv.tex`.
+**Status: the layers and the bounds on the number of states are proved in Lean. The refutation of claims 1
+and 2 is conditional in Lean**, on a named hypothesis that is a theorem in the literature. Line numbers refer
+to `arXiv.tex`.
 
 The model is the spin-1/2 U(1) quantum link model on the cubic lattice with staggered static charges. In
 the sector of maximal winding along `z` the fluxes between the layers are frozen, and the states are
@@ -521,7 +522,9 @@ winding `(0, 0)` and `(1, 0)`:
 1. lines 633–638: "in the thermodynamic limit, 2D lattice planes in the following five winding number
    sectors `(0,0)`, `(0,±1)` and `(±1,0)` have the same number of Fock states", and "`n_1 ≈ n_0`"; the same in
    the appendix from line 1358 on;
-2. lines 641–646: hence `N_largest / N_total < e^{-L ln(5)/2}` as `L → ∞`;
+2. lines 641–646: hence `lim N_largest / N_total < lim e^{-L ln(5)/2}`. Both limits are zero; what the argument
+   gives is a claim on the rate, `-(1/L) ln (N_largest / N_total) ≥ ln(5)/2 = 0.805` for large `L`. By lines
+   616–624 `N_largest` is the number `n_0^L` of the stacks with winding `(0, 0)` in every layer;
 3. lines 660–666: the leading correction to the entropy density "will also go as `O(α / L²)`, where `α` has a
    weaker dependence on `L` than a logarithm". The fragmentation is weak.
 
@@ -538,8 +541,8 @@ winding `(0, 0)` and `(1, 0)`:
   is asymptotically a discrete Gaussian with the weight `exp(-(π/2) (e - μ)ᵗ Σ⁻¹ (e - μ))`. By its formula `Σ` has
   the determinant 1. On an `L × L` torus the symmetry under quarter turns and reflections makes `Σ` the
   identity, and the symmetry `e → -e` gives `μ = 0`. So `n_w / n_0 → e^{-π |w|² / 2}` and `Σ_w n_w / n_0 → θ²`.
-- Then `N_total ≤ (Σ_w n_w)^L = n_0^L (θ² + o(1))^L`, which already contradicts claim 2. The opposite bound is
-  the local limit theorem for a sum of `L` independent windings with total zero, up to a power of `L`.
+- Then `N_total ≤ (Σ_w n_w)^L = n_0^L (θ² + o(1))^L`, which already contradicts claim 2. The opposite bound,
+  up to a power of `L`, is the Cauchy–Schwarz inequality for the winding of half of the layers.
 - arXiv:1601.06354, Corollary `fluxconec` (`flipconnectorus.tex`, line 620): the coverings of a torus with a given
   flux in the interior of the allowed region are connected by flips, and by line 7 of the same file those with
   a flux on the boundary allow no flip. So the stack of layers with winding `(0, 0)` is one fragment,
@@ -556,29 +559,56 @@ winding `(0, 0)` and `(1, 0)`:
 
 The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
 
-**What Lean could reach.**
+**In Lean** (`LGTLean/Models/CubicDimer/`). Without hypotheses:
 
-- Without further hypotheses: the layers and their conserved windings; `N_total` as a sum over the
-  windings of the layers; `N_total ≤ (Σ_w n_w)^L`; the failure of claim 2 at any fixed `L` that can be counted.
-- The asymptotic statement needs the limit `Σ_w n_w / n_0 → θ²`, or at least a bound below `√5` for infinitely many
-  `L`. That is Kasteleyn's formula on the torus with its asymptotics, which is a large project. Until then
-  the refutation in Lean would have this limit as an explicit hypothesis.
+| Statement | Theorem |
+|---|---|
+| With maximal winding a plaquette flip acts on one layer, and the fluxes of each layer are conserved | `IsFlip.exists_layer`, `layerFlux_eq_of_isFlip` |
+| The states of the sector are the stacks of states of the layers with total flux zero | `sectorEquiv` |
+| `n_0^{L_z}` of them have the flux zero in every layer | `card_zeroStacks` |
+| `Z^{L_z} / (a b L_z + 1)² ≤ N_total ≤ Z^{L_z}` for `L_z` even and layers of `a × b` sites with `Z` states | `layerCount_pow_le`, `card_maximalSector_le` |
+| The states with flux zero in every layer form one fragment, for `a` and `b` even | `reflTransGen_isFlip_iff` |
+| `-(1/L) ln (N_largest / N_total)` is `ln (Z / n_0)` up to `2 ln(L³ + 1) / L`, if `n_0 > 0` | `abs_rate_sub_log_le` |
+
+**Conditional** on `WindingLimit`, the limit of the windings of an `L × L` layer from arXiv:1310.2603:
+
+| Statement | Theorem |
+|---|---|
+| `n_1 / n_0 → e^{-π/2}`, against claim 1 | `tendsto_card_winding_one_div` |
+| The rate converges to `ln θ²`, and `ln θ² < ln(5)/2` | `tendsto_rate`, `log_theta_sq_lt` |
+| `N_largest / N_total ≥ e^{cL} e^{-L ln(5)/2}` for some `c > 0` and all large `L`, against claim 2 | `exists_exp_mul_le_ratio` |
+
+Not in Lean: the limit itself, which needs Kasteleyn's formula on the torus with its asymptotics, and that
+the fragment of the stacks with winding `(0, 0)` is the largest one. Its connectedness uses
+`QuantumDimer.DimerLoop.reflTransGen_move` with `M = 1`, taken over with `Net/HeightMoves.lean` from the
+branch `claude/lgt-scar-triangle` without changes.
 
 What is known: two web searches found no correction of these claims. The published version is Phys. Rev. D,
 DOI 10.1103/4kzq-t1zs; it was not opened, and it could differ from version 1.
 
-### Reserve: strong fragmentation from strict confinement (arXiv:1912.04300, version 3)
+### Strong fragmentation from strict confinement (arXiv:1912.04300, version 3)
 
 Line numbers refer to `manuscript_v3.tex`. The spin chain with the moves `0100 ↔ 0010`, `1011 ↔ 1101` is the
-limit of strong confinement of a `ℤ₂` gauge theory with fermionic matter in one dimension. Lines 118–119, from
-the numerical values in a figure: "the ratio of the dimension of the largest emergent subsector within the
-largest `(n_DW, S^z)` sector to that of the whole sector decreases exponentially with `L`".
+limit of strong confinement of a `ℤ₂` gauge theory with fermionic matter in one dimension, in second order
+in the hopping. Lines 118–119, from the numerical values in a figure: "the ratio of the dimension of the
+largest emergent subsector within the largest `(n_DW, S^z)` sector to that of the whole sector decreases
+exponentially with `L`".
 
-- On paper, for all `L` and without hypotheses: on the bonds the moves are `110 ↔ 011`, so a fragment is
-  given by the string left after deleting pairs `11`. A fragment with `j` pairs and `z` zeros has at most
-  `C(z + j, j)` states, and `z + 2 j ≤ L - 1`. So every fragment has at most a Fibonacci number of states, of order
-  `1.618^L`, while the largest sector has at least `2^{L-2} / L²`. The ratio is `O(L² 0.809^L)`.
+**Proved in Lean** (`LGTLean/Models/StrictConfinement/`), for every `L ≥ 3` and without hypotheses:
+
+| Statement | Theorem |
+|---|---|
+| The matrix elements of `eq:model` and `eq:Heff2` give the same graph of configurations | `moveGraph_adj_iff`, `moveGraph_adj_iff_effective` |
+| Domain walls and magnetization are conserved, so a fragment lies in one sector | `Fragment.exists_subset_sector` |
+| A fragment has at most `F_L ≤ φ^{L-1}` configurations (Fibonacci number, golden ratio) | `Fragment.dim_le` |
+| The largest sector has at least `2^{L-2} / L²` configurations | `two_pow_le_sectorDim` |
+| The ratio is at most `(4 / φ) L² (φ / 2)^L`, with `φ / 2 = 0.809…` | `Fragment.dim_div_sectorDim_le`, `tendsto_ratio` |
+
+- The proof: on the bonds the moves are `110 ↔ 011`, so the string left after deleting pairs `11` is conserved.
+  This reduction is standard for diffusing dimers, and the source has the equivalent root configurations.
+  What is added is the bound for all `L`.
+- Not in Lean: the exact rate of the decay, and the derivation of the spin chain from the gauge theory (the
+  duality and the Schrieffer–Wolff transformation of the source). The upper limit `L - 1` of the sum in
+  `eq:model` is read as `L - 2`, since the term would otherwise act on a spin `L + 1`.
 - Exact enumeration for `L ≤ 18`: the largest fragment has `max_j C(L - 1 - j, j)` states, and the largest sector
   for `L = 18` has 4410 states, as in the source; the ratio falls from `0.33` at `L = 8` to `0.050` at `L = 18`.
-- This can be proved completely in Lean. It is less new: the reduction to strings is standard for
-  diffusing dimers, and the source has the root configurations.

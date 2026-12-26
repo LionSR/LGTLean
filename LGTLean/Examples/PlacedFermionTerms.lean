@@ -129,6 +129,65 @@ theorem commute_symmetryFamily_hopping (o : κ) (μ₀ : m) {x y : V} (p : Λ.Pa
       (h2 _ _).mul_right ((hW i j).mul_right (h2 _ _))
 
 /-- **Every term of a gauge theory with fermions on a placed lattice is dressed by the field on the
+edges of the plane**, by the same operators for all constants `σ` that agree with `σ₀` at all
+positions except the last one. -/
+theorem exists_dressedTerm_of_agree [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : Finset (ℤ × ℤ)}
+    {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {b₀ d d' : ℕ} {Γ : Lattice P F}
+    {plaq : Q → Σ x : P, Γ.Path x x} {ctr : Q → ↥Λ'}
+    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁) {σ₀ : P → ℂ}
+    (hσ₀ : ∀ x, σ₀ x * σ₀ x = 1) {f₀ : κ → ℕ} (hU : IsUnitaryLink b f₀ (linkU D) (linkUrev D))
+    (o : κ) (μ₀ : m) (p : (Pq ⊕ E) ⊕ V) :
+    ∃ Y Y', (∀ σ : P → ℂ, (∀ x, σ x * σ x = 1) → (∀ x y, x < y → σ x = σ₀ x) →
+        IsDressed Γ (positionParity κ σ pos q) (termFlips Γ Λ pos p)
+          ((termFlips Γ Λ pos p).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ p)
+          (fullTermAdjoint b bm Λ pl matter τ M M₁ p) Y Y') ∧
+      IsSiteTerm (fun x : κ × m ↦ f₀ x.1) (dressedVertexSites Λ pl pos p) Y Y'
+        ((max (Fintype.card n) 1 : ℕ) : ℝ) (max (loopProducts (Fintype.card n)) 1) ∧
+      ∀ i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i, Commute a.1 Y ∧ Commute a.1 Y' := by
+  have hN : ((Fintype.card n : ℕ) : ℝ) ≤ ((max (Fintype.card n) 1 : ℕ) : ℝ) := by
+    exact_mod_cast le_max_left _ _
+  rcases p with (p | e) | v
+  · -- a plaquette
+    have h1 := isSiteTerm_wilsonLoop (bm := bm) (matter := matter) hU (pl p).2 (hΛ.nodup p)
+    rw [hΛ.length_eq p] at h1
+    refine ⟨_, _, fun σ hσ _ ↦ ?_, h1.mono hN ((le_max_left _ _).trans (le_max_left _ _)),
+      fun i a ha ↦ ?_⟩
+    · have h2 := isDressed_of_commute (Γ := Γ) (pos := pos) hF hσ h1.isL2Bounded
+        h1.isL2Bounded_adjoint (fun s ↦ commute_jwStringOn_wilsonLoop' s _)
+          fun s ↦ commute_jwStringOn_wilsonLoop' s _
+      exact h2
+    · rcases i with v | s
+      · obtain ⟨g, rfl⟩ := ha
+        exact ⟨commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) ((𝐒).conj_gauge_wilsonLoop _ _),
+          commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) ((𝐒).conj_gauge_wilsonLoop _ _)⟩
+      · obtain rfl := ha
+        exact commute_idleSign_loopEnd (Λ := Λ) (pl := pl) (matter := matter) o μ₀ s (.inl p)
+  · -- a hopping term
+    obtain ⟨c, c', -, -, h1, h2⟩ := exists_isDressed_hopping_of_agree (b := b) hF hσ₀ (Γ := Γ)
+      (pos := pos)
+      hU (hΛ.src_ne_dst e) (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e)
+    refine ⟨_, _, h1, h2.mono hN ((le_max_right _ _).trans (le_max_left _ _)), fun i a ha ↦ ?_⟩
+    exact ⟨(commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c,
+      (commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c'⟩
+  · -- a mass
+    have h1 := isSiteTerm_massUnitary (b := b) (bm := bm) (E := E) f₀ M₁ M v
+    refine ⟨_, _, fun σ hσ _ ↦ ?_, h1.mono (by exact_mod_cast le_max_right _ _) (le_max_right _ _),
+      fun i a ha ↦ ?_⟩
+    · have h2 := isDressed_of_commute (Γ := Γ) (pos := pos) (Λ := Λ) hF hσ h1.isL2Bounded
+        h1.isL2Bounded_adjoint (fun s ↦ commute_jwStringOn_diagonal hF s v _)
+          fun s ↦ commute_jwStringOn_diagonal hF s v _
+      exact h2
+    · rcases i with w | s
+      · obtain ⟨g, rfl⟩ := ha
+        obtain ⟨h2, h3⟩ := h.conj_gauge_massUnitary (b := b) (Λ := Λ) (Pi.mulSingle w g) v
+        exact ⟨commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) h2,
+          commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) h3⟩
+      · obtain rfl := ha
+        obtain ⟨-, h2⟩ := MatterSites.commute_idleSign (V := V) (E := E) (b := b) (bm := bm) o μ₀ s
+        exact ⟨h2 v _, h2 v _⟩
+
+/-- **Every term of a gauge theory with fermions on a placed lattice is dressed by the field on the
 edges of the plane.** -/
 theorem exists_dressedTerm [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : Finset (ℤ × ℤ)}
     {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {b₀ d d' : ℕ} {Γ : Lattice P F}
@@ -143,45 +202,8 @@ theorem exists_dressedTerm [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : Finset (�
       IsSiteTerm (fun x : κ × m ↦ f₀ x.1) (dressedVertexSites Λ pl pos p) Y Y'
         ((max (Fintype.card n) 1 : ℕ) : ℝ) (max (loopProducts (Fintype.card n)) 1) ∧
       ∀ i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i, Commute a.1 Y ∧ Commute a.1 Y' := by
-  have hN : ((Fintype.card n : ℕ) : ℝ) ≤ ((max (Fintype.card n) 1 : ℕ) : ℝ) := by
-    exact_mod_cast le_max_left _ _
-  rcases p with (p | e) | v
-  · -- a plaquette
-    have h1 := isSiteTerm_wilsonLoop (bm := bm) (matter := matter) hU (pl p).2 (hΛ.nodup p)
-    rw [hΛ.length_eq p] at h1
-    refine ⟨_, _, ?_, h1.mono hN ((le_max_left _ _).trans (le_max_left _ _)), fun i a ha ↦ ?_⟩
-    · have h2 := isDressed_of_commute (Γ := Γ) (pos := pos) hF hσ h1.isL2Bounded
-        h1.isL2Bounded_adjoint (fun s ↦ commute_jwStringOn_wilsonLoop' s _)
-          fun s ↦ commute_jwStringOn_wilsonLoop' s _
-      exact h2
-    · rcases i with v | s
-      · obtain ⟨g, rfl⟩ := ha
-        exact ⟨commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) ((𝐒).conj_gauge_wilsonLoop _ _),
-          commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) ((𝐒).conj_gauge_wilsonLoop _ _)⟩
-      · obtain rfl := ha
-        exact commute_idleSign_loopEnd (Λ := Λ) (pl := pl) (matter := matter) o μ₀ s (.inl p)
-  · -- a hopping term
-    obtain ⟨c, c', -, -, h1, h2⟩ := exists_isDressed_hopping (b := b) hF hσ (Γ := Γ) (pos := pos)
-      hU (hΛ.src_ne_dst e) (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e)
-    refine ⟨_, _, h1, h2.mono hN ((le_max_right _ _).trans (le_max_left _ _)), fun i a ha ↦ ?_⟩
-    exact ⟨(commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c,
-      (commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c'⟩
-  · -- a mass
-    have h1 := isSiteTerm_massUnitary (b := b) (bm := bm) (E := E) f₀ M₁ M v
-    refine ⟨_, _, ?_, h1.mono (by exact_mod_cast le_max_right _ _) (le_max_right _ _),
-      fun i a ha ↦ ?_⟩
-    · have h2 := isDressed_of_commute (Γ := Γ) (pos := pos) (Λ := Λ) hF hσ h1.isL2Bounded
-        h1.isL2Bounded_adjoint (fun s ↦ commute_jwStringOn_diagonal hF s v _)
-          fun s ↦ commute_jwStringOn_diagonal hF s v _
-      exact h2
-    · rcases i with w | s
-      · obtain ⟨g, rfl⟩ := ha
-        obtain ⟨h2, h3⟩ := h.conj_gauge_massUnitary (b := b) (Λ := Λ) (Pi.mulSingle w g) v
-        exact ⟨commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) h2,
-          commute_of_conjAlgEquiv_apply_eq (𝕜 := ℂ) h3⟩
-      · obtain rfl := ha
-        obtain ⟨-, h2⟩ := MatterSites.commute_idleSign (V := V) (E := E) (b := b) (bm := bm) o μ₀ s
-        exact ⟨h2 v _, h2 v _⟩
+  obtain ⟨Y, Y', h1, h2, h3⟩ := exists_dressedTerm_of_agree (b := b) hF hΛ hΓ h hσ hU o μ₀ p
+  exact ⟨Y, Y', h1 σ hσ fun _ _ _ ↦ rfl, h2, h3⟩
 
 end Terms
 

@@ -330,16 +330,21 @@ theorem pos_eq_of_mem_hopString {pos : E ⊕ V → P}
 is dressed by the flip of the edge between the positions of its ends and the signs of the edges that
 touch it. What remains is the hopping term without strings times the parities of the vertices in
 `hopString`. The theorem holds for every order of the vertices; the order by positions is needed for
-the locality only (`LGT.YangMills.MatterSites.pos_eq_of_mem_hopString`). -/
-theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ x, σ x * σ x = 1)
-    {pos : E ⊕ V → P} {f₀ : κ → ℕ}
+the locality only (`LGT.YangMills.MatterSites.pos_eq_of_mem_hopString`).
+
+The operators are the same for all constants `σ` that agree with `σ₀` at all positions except the
+last one. -/
+theorem exists_isDressed_hopping_of_agree {Γ : Lattice P F} {σ₀ : P → ℂ}
+    (hσ₀ : ∀ x, σ₀ x * σ₀ x = 1) {pos : E ⊕ V → P} {f₀ : κ → ℕ}
     (hU : IsUnitaryLink b f₀ (linkU D) (linkUrev D)) {e : E} (he : Λ.src e ≠ Λ.dst e)
     {R : Finset F} (hR : IsEdgeOf Γ Λ pos e R) :
     ∃ c c' : ℂ, c * c = 1 ∧ c' * c' = 1 ∧
-      IsDressed Γ (positionParity κ σ pos q) R (R.biUnion Γ.dressing)
-        ((𝐒).fermionHopping τ (.forward e (.nil _))) ((𝐒).fermionHopping τ (.backward e (.nil _)))
-        (c • ((𝐒).hopping (.forward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
-        (c' • ((𝐒).hopping (.backward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e))) ∧
+      (∀ σ : P → ℂ, (∀ x, σ x * σ x = 1) → (∀ x y, x < y → σ x = σ₀ x) →
+        IsDressed Γ (positionParity κ σ pos q) R (R.biUnion Γ.dressing)
+          ((𝐒).fermionHopping τ (.forward e (.nil _)))
+          ((𝐒).fermionHopping τ (.backward e (.nil _)))
+          (c • ((𝐒).hopping (.forward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
+          (c' • ((𝐒).hopping (.backward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))) ∧
       IsSiteTerm (fun a : κ × m ↦ f₀ a.1)
         (hopSites Λ e ∪ (hopString Λ pos e).map Function.Embedding.inr)
         (c • ((𝐒).hopping (.forward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
@@ -395,7 +400,7 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
   set s : ℂ := ∏ f, if bitsOf R f && bitsOf (R.biUnion Γ.dressing) f then (-1 : ℂ) else 1 with hs
   -- the two cases of the edge
   have hcase : s = u A ∧ (∀ z, vertexSign Γ (bitsOf R) z = u (verticesAt pos {z})) ∧
-      ∀ ε k, IsSolution Γ (positionParity κ σ pos q) ε k →
+      ∀ (σ : P → ℂ) ε k, IsSolution Γ (positionParity κ σ pos q) ε k →
         ∏ z ∈ IP, positionParity κ σ pos q z k = edgeSign Γ (addBits ε (bitsOf R)) *
           edgeSign Γ ε * ∏ g ∈ R.biUnion Γ.dressing, bitSign (ε g) := by
     have huz : ∀ z, u (verticesAt pos {z}) = (if pos (.inr x) = z then (-1 : ℂ) else 1) *
@@ -408,7 +413,7 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
         exact h.1.not_gt h.2
       have h0 : bitsOf (∅ : Finset F) = fun _ ↦ false := funext fun f ↦ by simp [bitsOf]
       have hA0 : A = ∅ := by rw [hA, hIP0]; simp [verticesAt]
-      refine ⟨?_, fun z ↦ ?_, fun ε k _ ↦ ?_⟩
+      refine ⟨?_, fun z ↦ ?_, fun σ ε k _ ↦ ?_⟩
       · rw [hs, hA0, h0]
         simp [u]
       · rw [h0, vertexSign_zero, huz, ← hxy, hsgn]
@@ -423,7 +428,7 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
         rcases hf0 with ⟨h3, h4⟩ | ⟨h3, h4⟩
         · rw [Lattice.interval, h3, h4]
         · rw [Lattice.interval, h3, h4, min_comm, max_comm]
-      refine ⟨?_, fun z ↦ ?_, fun ε k hk ↦ ?_⟩
+      refine ⟨?_, fun z ↦ ?_, fun σ ε k hk ↦ ?_⟩
       · have h3 : s = -1 := by
           rw [hs, Finset.prod_eq_single f (fun g _ hg ↦ by simp [bitsOf, hg]) (by simp)]
           have h4 := Lattice.self_mem_dressing hfne
@@ -477,20 +482,10 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
   -- the string over the positions between the ends, on the solutions of the Gauss law
   have hSAb : IsL2Bounded 𝐁 SA 1 := (HasDefect.of_involution
     ((hF.isUnitary (Λ := Λ) hU).isAdjoint_jwStringOn A) hAA).isL2Bounded
-  set sσ : ℂ := ∏ z ∈ IP, σ z with hsσ
+  set sσ : ℂ := ∏ z ∈ IP, σ₀ z with hsσ
   have hsσ2 : sσ * sσ = 1 := by
     rw [hsσ, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun z _ ↦ hσ z
-  have hstr : ∀ ε ψ, extendL2 𝐁 SA (cut {k | IsSolution Γ (positionParity κ σ pos q) ε k} ψ) =
-      (sσ * (edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ ε *
-        ∏ g ∈ R.biUnion Γ.dressing, bitSign (ε g))) •
-          cut {k | IsSolution Γ (positionParity κ σ pos q) ε k} ψ := fun ε ψ ↦ by
-    refine lp.ext (funext fun k ↦ ?_)
-    rw [extendL2_apply_of_eigen hSAb (jwStringOn_basis hF A), lp.coeFn_smul, Pi.smul_apply,
-      smul_eq_mul]
-    by_cases hk : k ∈ {k | IsSolution Γ (positionParity κ σ pos q) ε k}
-    · rw [prod_positionParity hσ, hsol ε k hk]
-    · rw [cut_apply_of_notMem hk, mul_zero, mul_zero]
+    exact Finset.prod_eq_one fun z _ ↦ hσ₀ z
   have hc : c₁ * sσ * (c₁ * sσ) = 1 := by linear_combination sσ * sσ * hc₁ + hsσ2
   have hnorm : ‖c₁ * sσ‖ ≤ 1 := (norm_eq_one_of_mul_self hc).le
   have hnA : ‖-u A‖ ≤ 1 := by rw [norm_neg]; exact (norm_eq_one_of_mul_self huA2).le
@@ -501,6 +496,20 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
   have hbb : IsL2Bounded 𝐁 (hb * SJ) (Fintype.card n * 1) := h0.isL2Bounded_adjoint.mul
     h0.nonneg (HasDefect.of_involution ((hF.isUnitary (Λ := Λ) hU).isAdjoint_jwStringOn J)
       ((𝐒).jwStringOn_mul_self τ hτ2 J)).isL2Bounded
+  refine ⟨c₁ * sσ, c₁ * sσ * -u A, hc, by linear_combination u A * u A * hc + huA2,
+    fun σ hσ hag ↦ ?_, hterm'⟩
+  have hIPσ : ∏ z ∈ IP, σ z = sσ := Finset.prod_congr rfl fun z hz ↦
+    hag z _ (Finset.mem_filter.1 hz).2.2
+  have hstr : ∀ ε ψ, extendL2 𝐁 SA (cut {k | IsSolution Γ (positionParity κ σ pos q) ε k} ψ) =
+      (sσ * (edgeSign Γ (addBits ε (bitsOf R)) * edgeSign Γ ε *
+        ∏ g ∈ R.biUnion Γ.dressing, bitSign (ε g))) •
+          cut {k | IsSolution Γ (positionParity κ σ pos q) ε k} ψ := fun ε ψ ↦ by
+    refine lp.ext (funext fun k ↦ ?_)
+    rw [extendL2_apply_of_eigen hSAb (jwStringOn_basis hF A), lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul]
+    by_cases hk : k ∈ {k | IsSolution Γ (positionParity κ σ pos q) ε k}
+    · rw [prod_positionParity hσ, hsol σ ε k hk, hIPσ]
+    · rw [cut_apply_of_notMem hk, mul_zero, mul_zero]
   -- the change of the parities
   have hshift : ∀ {h X : Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {c : ℂ} {C : ℝ},
       (∀ s, (𝐒).jwStringOn τ s * h = u s • (h * (𝐒).jwStringOn τ s)) →
@@ -538,9 +547,8 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
       mul_apply_eq_comp, hstr, map_smul, smul_smul, smul_smul]
     congr 1
     ring
-  refine ⟨c₁ * sσ, c₁ * sσ * -u A, hc, by linear_combination u A * u A * hc + huA2,
-    ⟨hshift hfs h1 hFb, hshift hbs h2 hBb, hshift' hfs rfl hterm'.isL2Bounded,
-      hshift' hbs rfl hterm'.isL2Bounded_adjoint, fun ε ψ ↦ ?_, fun ε ψ ↦ ?_⟩, hterm'⟩
+  refine ⟨hshift hfs h1 hFb, hshift hbs h2 hBb, hshift' hfs rfl hterm'.isL2Bounded,
+      hshift' hbs rfl hterm'.isL2Bounded_adjoint, fun ε ψ ↦ ?_, fun ε ψ ↦ ?_⟩
   · rw [happ h0.nonneg hfb h1, extendL2_smul hfb]
     rfl
   · have h3 : (𝐒).fermionHopping τ (.backward e (.nil _)) = (-c₁) • (hb * SJ * SA) := by
@@ -553,6 +561,25 @@ theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ 
       linear_combination -(c₁ * sσ) * huA2
     rw [happ (by positivity) hbb h3, h5, extendL2_smul hbb]
     rfl
+
+/-- **The hopping terms of fermions are dressed**, for one choice of the constants
+(`LGT.YangMills.MatterSites.exists_isDressed_hopping_of_agree`). -/
+theorem exists_isDressed_hopping {Γ : Lattice P F} {σ : P → ℂ} (hσ : ∀ x, σ x * σ x = 1)
+    {pos : E ⊕ V → P} {f₀ : κ → ℕ}
+    (hU : IsUnitaryLink b f₀ (linkU D) (linkUrev D)) {e : E} (he : Λ.src e ≠ Λ.dst e)
+    {R : Finset F} (hR : IsEdgeOf Γ Λ pos e R) :
+    ∃ c c' : ℂ, c * c = 1 ∧ c' * c' = 1 ∧
+      IsDressed Γ (positionParity κ σ pos q) R (R.biUnion Γ.dressing)
+        ((𝐒).fermionHopping τ (.forward e (.nil _))) ((𝐒).fermionHopping τ (.backward e (.nil _)))
+        (c • ((𝐒).hopping (.forward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
+        (c' • ((𝐒).hopping (.backward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e))) ∧
+      IsSiteTerm (fun a : κ × m ↦ f₀ a.1)
+        (hopSites Λ e ∪ (hopString Λ pos e).map Function.Embedding.inr)
+        (c • ((𝐒).hopping (.forward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
+        (c' • ((𝐒).hopping (.backward e (.nil _)) * (𝐒).jwStringOn τ (hopString Λ pos e)))
+        (Fintype.card n) (Fintype.card n * Fintype.card n) := by
+  obtain ⟨c, c', h1, h2, h3, h4⟩ := exists_isDressed_hopping_of_agree hF hσ hU he hR
+  exact ⟨c, c', h1, h2, h3 σ hσ fun _ _ _ ↦ rfl, h4⟩
 
 end MatterSites
 

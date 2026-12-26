@@ -27,13 +27,22 @@ conjectures ``that all weights are positive''.
 
 \section{Deviation}
 
-The formalization (\texttt{LGTLean/DualWeights/ScalarBaryons.lean}) fixes the flavors
-of the baryon on each link, which is the reading with flavor-dependent exponents.
-It proves a negative weight for $N_f\ge5$ (\texttt{weight\_plaquette\_neg}). The
-factor of each link that does not depend on the fields is positive and is left out.
+The formalization fixes the flavors of the baryon on each link, which is the
+reading with flavor-dependent exponents. It proves negative weights
+\begin{itemize}
+\item for $N_f\ge5$ and two baryons around one plaquette
+  (\texttt{weight\_plaquette\_neg} in \texttt{LGTLean/DualWeights/ScalarBaryons.lean},
+  without the positive factors of the links that do not depend on the fields, and
+  \texttt{resolvedWeight\_plaquette\_neg} with all factors);
+\item for $N_f\ge4$ and a baryon around a $3\times3$ block of sites with three mesons
+  (\texttt{resolvedWeight\_ring\_neg} in \texttt{LGTLean/DualWeights/ScalarMesons.lean},
+  with all factors).
+\end{itemize}
+The definition covers the configurations without the invariants $Y$ and $Z$ of the
+source, and only the sites that the baryon or a meson touches are included; every
+other site of a lattice gives a positive factor.
 
 Not decided in Lean: the weight that is summed over the flavors at fixed exponents
-$n,\bar n$ of the determinants, and $N_f=4$ with flavor-dependent exponents. See
-\texttt{docs/conjectures/positivity\_claims.md}.
+$n,\bar n$ of the determinants. See \texttt{docs/conjectures/positivity\_claims.md}.
 
 \end{document}
