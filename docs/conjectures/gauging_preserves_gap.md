@@ -1,0 +1,21 @@
+# Gauging, flat connections and the gap: three printed claims
+
+**Source.** arXiv:1412.5604v3 (Williamson, Bultinck, Mariën, Şahinoğlu, Haegeman, Verstraete), `SPT.tex`. Finite group `G`; `H_m = Σ_v h_v` symmetric with lowest eigenvalue `0`, a unique ground state and gap `Δ_m`; `H_full = H_m^𝒢 + Δ_B Σ_p (1 - B_p) + Δ_P Σ_v (1 - P_v)`.
+
+Exact checks: `numerics/gauging_gap.py`. Nothing here is in Lean yet.
+
+| Printed claim | Status |
+|---|---|
+| (1) Lines 1427–1429, a numbered claim: the class of a flat connection on a genus-`n` surface "is labeled uniquely by the conjugacy class of n pairs of group elements that commute with their neighbors", `x_i y_i = y_i x_i`, `y_i x_{i+1} = x_{i+1} y_i` | **False** for `n ≥ 2` and nonabelian `G` in the examples computed: for genus 2 there are `116` classes for `S₃` and `736` for `D₄`, and the printed labels give `73` and `496`. True for the torus and for abelian `G` |
+| (2) Line 431: `G|λ₀⟩` is the ground state "since `H_m^𝒢 ≥ 0` for `H_m ≥ 0`", and the gap satisfies `Δ_full ≥ min(Δ_m, Δ_B, Δ_P)` | **False** without a sign condition on the single terms: frustrated triangle on the sphere, `G = ℤ₂` |
+| (3) Line 1585: the same bound on every oriented surface | **False** also for frustration-free `H_m`: `3 × 3` torus, `G = ℤ₂` |
+
+**(1)** The correct condition is `∏ [x_i, y_i] = 1`, the relation of the fundamental group; this is classical. The argument in the source, lines 1430–1431, takes the group element to be constant along each of the `2n` dual loops. A loop that meets two others is cut into two segments, and flatness at the intersections allows different elements on them. The number of ground states of the gauged trivial model of genus `2` is the number of classes, so it is `116` for `S₃`, not `73`.
+
+**(2)** `H_m = Σ ZZ - (1/2) Σ X` on a triangle, shifted to ground energy `0`, with `Δ_m = 0.6458`. A flux through the triangle removes the frustration and lowers the energy by `1.0863`; it costs `2 Δ_B` on the sphere, whose two faces both see it. For `Δ_B = 0.5` the ground state has flux and energy `-0.0863`. For `Δ_B = 0.6` the state `G|λ₀⟩` is the ground state and the gap is `0.1137`, below the bound `0.6` (with `Δ_P = 1`). With field `h` and coupling `J` the energy gained is `2J - 2(√(h²+hJ+J²) - √(h²-hJ+J²))`, positive for all `h, J > 0`. The source says earlier (lines 389–391) that `Δ_B` is taken "sufficiently large"; the displayed bound then still needs a `Δ_B` large compared with the energy gained, which one expects to grow with the size for a frustrated lattice (not computed). If every `h_v ≥ 0`, in particular for a frustration-free `H_m`, the bound holds on simply connected surfaces by the source's argument (not formalized).
+
+**(3)** The flat gauge-invariant states on a torus are the invariant states of the *twisted* Hamiltonians, whose gap is not bounded by that of `H_m`. Example, in the basis of `X` with `|-⟩` a particle: on each horizontal link the term with `1` on `|+-⟩, |-+⟩`, hopping `0.8` between them and `0.4` on `|--⟩`; it is nonnegative and annihilates `|++⟩`. Then `Δ_m = 1.2`, and two particles in a row of length three have energy `0.8` when the row is twisted. `H_full` built from its definition on a `3 × 1` torus has four ground states and the gap `0.8`. On the `3 × 3` torus the same happens, also with weak terms on the vertical links: `Δ_m = 1.3000`, and the gap of the flat gauge-invariant states is `0.9832` (computed from the twisted Hamiltonians, not from `H_full`). The bound becomes true with the minimum of the gaps of the twisted Hamiltonians in place of `Δ_m`. So "gauging preserves the gap" on a torus, as a statement on phases, needs the twisted gaps to be bounded below along the path.
+
+**Scope of the correction.** The conclusion that the paper draws for simply connected surfaces and frustration-free models is not affected by (2), and its results on the torus do not use the wrong part of (1). The normalization of `𝒢` is the one with `𝒢_e[1] = 1`; the examples (2) and (3) have one link in every term, so another normalization rescales `H_m^𝒢` as a whole.
+
+**Novelty.** The labels by homomorphisms in (1) and the change of a finite-size gap by a twist in (3) are standard facts. One web search found no erratum and no later correction of these claims.
