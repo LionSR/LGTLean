@@ -39,8 +39,7 @@ strings give `2v + l ≥ 4d` and the closed string around it gives `l ≥ d`; he
 `(n, μ, σ μ)` for a fixed-point-free permutation `σ` of the directions: every site is a corner of
 `4D` of them and every link lies on four.
 
-The result and its proof were found by another session of the project; the record is
-`docs/paper-gaps/mnhyb26_gauss_code_dimensions.tex`.
+See the row on Gauss-law codes in `docs/conjectures/README.md`.
 
 **Scope.** Only the bound is proved for `D ≥ 3`; its sharpness for `D ≥ 3` is not claimed here.
 The hypotheses are weaker than the source's: every side `L μ ≥ 2` (the source assumes
