@@ -62,6 +62,7 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
 import LGTLean.Examples.StaggeredQEDStrongCoupling
+import LGTLean.Examples.StaggeredSU2GroundStateMPS
 import LGTLean.Examples.StaggeredSU2StrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap

@@ -59,9 +59,9 @@ variable {g2 κ Δ : ℝ}
 /-! ### An explicit cutoff -/
 
 /-- **The cutoff of the spins** for the accuracy `ε`: with
-`ℓ = log(192 (L + 1) (1 + 16 L κ / Δ) / ε)` it is `Λ₀ = ⌈ℓ + √(32 √(κ/g²) ℓ)⌉`, and the spins kept are `j_l < 2Λ₀`. It is the cutoff
-`LGT.GroundStateMPS.fluxCutoff` of the Schwinger model for the coupling `√g² / 2`, the bound `4κ` of
-the hopping terms and the accuracy `ε / 8`. -/
+`ℓ = log(192 (L + 1) (1 + 16 L κ / Δ) / ε)` it is `Λ₀ = ⌈ℓ + √(32 √(κ/g²) ℓ)⌉`, and the spins kept
+are `j_l < 2Λ₀`. It is the cutoff `LGT.GroundStateMPS.fluxCutoff` of the Schwinger model for the
+coupling `√g² / 2`, the bound `4κ` of the hopping terms and the accuracy `ε / 8`. -/
 def spinCutoff (L : ℕ) (g2 κ Δ ε : ℝ) : ℕ := fluxCutoff L (√g2 / 2) (4 * κ) Δ 0 (ε / 8)
 
 theorem spinCutoff_pos (L : ℕ) (g2 : ℝ) (hκ0 : 0 < κ) (hΔ : 0 < Δ) {ε : ℝ} (hε : 0 < ε)
