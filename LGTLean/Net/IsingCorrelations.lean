@@ -301,7 +301,8 @@ theorem mean_mul_mean_le (ht : ∀ e, 0 ≤ t e) (ht1 : ∀ e, t e ≤ 1) (hf : 
     mean src dst t f * mean src dst t g ≤ mean src dst t fun σ ↦ f σ * g σ := by
   have hZ := sum_weight_pos (src := src) (dst := dst) ht ht1
   rw [mean, mean, mean, div_mul_div_comm, div_le_div_iff₀ (mul_pos hZ hZ) hZ]
-  have h1 := mul_le_mul_of_nonneg_right (sum_mul_sum_le (src := src) (dst := dst) ht ht1 hf hg) hZ.le
+  have h1 := mul_le_mul_of_nonneg_right
+    (sum_mul_sum_le (src := src) (dst := dst) ht ht1 hf hg) hZ.le
   linarith
 
 /-- **The means increase with the couplings.** -/

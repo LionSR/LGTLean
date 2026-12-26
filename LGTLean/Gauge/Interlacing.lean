@@ -63,6 +63,25 @@ instance [DecidableEq V] : DecidableRel Λ.Touches := fun _ _ ↦ by
   unfold Touches
   infer_instance
 
+section Touching
+
+variable [DecidableEq V] [Fintype E]
+
+/-- The links that touch a set of links. -/
+def touching (s : Finset E) : Finset E :=
+  Finset.univ.filter fun e' ↦ ∃ e ∈ s, Λ.Touches e e'
+
+variable {Λ}
+
+theorem mem_touching {s : Finset E} {e' : E} :
+    e' ∈ Λ.touching s ↔ ∃ e ∈ s, Λ.Touches e e' := by
+  simp [touching]
+
+theorem subset_touching (s : Finset E) : s ⊆ Λ.touching s := fun e he ↦
+  mem_touching.2 ⟨e, he, Λ.touches_self e⟩
+
+end Touching
+
 section Crossing
 
 variable [DecidableEq V] [Fintype E]

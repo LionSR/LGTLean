@@ -9,8 +9,8 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # The inequality of Simon and Lieb for the Ising model on a finite graph
 
-The Ising model of `LGTLean/Net/IsingCorrelations.lean`, `0 ≤ t_e`. Let `S` be a set of vertices with
-`x ∈ S` and `z ∉ S`, and `⟨·⟩_S` the mean with the links inside `S` only. Then
+The Ising model of `LGTLean/Net/IsingCorrelations.lean`, `0 ≤ t_e`. Let `S` be a set of vertices
+with `x ∈ S` and `z ∉ S`, and `⟨·⟩_S` the mean with the links inside `S` only. Then
 
 `⟨σ_x σ_z⟩ ≤ Σ_{e = uv, u ∈ S, v ∉ S} t_e ⟨σ_x σ_u⟩_S ⟨σ_v σ_z⟩`
 
@@ -174,7 +174,8 @@ theorem loopSum_nonneg (ht : ∀ e, 0 ≤ t e) (α : V → ZMod 2) : 0 ≤ loopS
   sum_nonneg fun _ _ ↦ prod_nonneg fun e _ ↦ ht e
 
 theorem loopSum_zero_pos (ht : ∀ e, 0 ≤ t e) : 0 < loopSum src dst t 0 := by
-  refine sum_pos' (fun _ _ ↦ prod_nonneg fun e _ ↦ ht e) ⟨∅, mem_filter.2 ⟨mem_univ _, sum_empty⟩, by simp⟩
+  refine sum_pos' (fun _ _ ↦ prod_nonneg fun e _ ↦ ht e)
+    ⟨∅, mem_filter.2 ⟨mem_univ _, sum_empty⟩, by simp⟩
 
 /-! ### The first exit -/
 
