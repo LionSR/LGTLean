@@ -409,6 +409,7 @@ import LGTLean.StrongCoupling.HadronTrace
 import LGTLean.StrongCoupling.NegativeWeight
 import LGTLean.StrongCoupling.PositiveBasis
 import LGTLean.StrongCoupling.SignRule
+import LGTLean.StrongCoupling.ThreeFlavors
 import LGTLean.StrongCoupling.ZeroDensity
 import LGTLean.SubsetMethod.Certificates
 import LGTLean.SubsetMethod.Determinant

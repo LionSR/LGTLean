@@ -1663,7 +1663,7 @@ Outside the scope and the stages, at the request of the repository owner:
   `SU(2)` and `d ≥ 3`, against arXiv:1811.02817 and arXiv:1911.08389 (Euclidean); self-contained, record in `docs/conjectures/dual_yang_mills_weights.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
-  derived on paper; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
+  derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
 - [x] `SignProblem/`: the modular `T` matrices of `SU(2)_k`, `k ≥ 1`, and of all Laughlin phases violate
   the spectral criterion for sign-free Hamiltonians (not a lattice gauge theory); self-contained, record in
   `docs/conjectures/modular_spectrum.md`
