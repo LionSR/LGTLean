@@ -629,6 +629,7 @@ import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier

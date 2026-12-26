@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; an independent reader found no false step in an earlier version, and the present one has not been read again. In Lean is only the reduction to one estimate, `LGT.Z2.exists_twoFieldOrder_of_timeStability`.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; two independent readers found no false step. In Lean is only the reduction to an estimate in one box, `LGT.Z2.exists_twoFieldOrder_of_boxDecay`.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -199,7 +199,7 @@ Two searches found no theorem of this kind for all `a < l|β|`, which is no evid
 
 ### 4.4 A second argument, without tubes, for every `J > 0`
 
-**Status.** Paper proof, not in Lean. An independent reader checked an earlier version, found no false step, and asked for the points that were only sketched there, mainly in step 5. They are written out below; **this version has not been read again**. In Lean are Lemma 12 (as a reduction, with the estimate as a hypothesis) and the inputs named in the list at the end. So the claim of 4.1 is not a theorem of this library.
+**Status.** Paper proof; read by two independent readers, who found no false step. The second one checked Lemmas 4 to 11 by hand and simulated the exploration in the order used here (about 45000 runs in small boxes, without a failure). The points that they asked for are included below. Only partly checked: the exponential moment of the total progeny in Lemma 9 (i), which is a standard fact and only sketched. **In Lean** are Lemmas 1 to 5, (B1), (B2) and 12, the last one as a reduction with the estimate of Lemmas 10 and 11 as a hypothesis. So the claim of 4.1 is not a theorem of this library.
 
 **Theorem (paper).** Let `a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
 
@@ -209,7 +209,7 @@ The gap `g` of the proof tends to `0` for `J → 0`: a pair of charges costs `4J
 
 #### The classical model
 
-Let `Δ = 1/(m + 1)`. All constants `C, c, κ, …` below are independent of `m` (large, in the infinite set of `m` for which the finite criterion holds), of `L`, `R` and of `λ ∈ [0, λ₀]`. The complex has cells in space and time, with `m + 1` steps for a unit of time. A *block* is a unit cell of space times a unit of time; `d` is the maximum distance of blocks. Couplings, all `≥ 0`:
+Let `Δ = 1/(m + 1)`. All constants `C, c, κ, …` below are independent of `m` (large, in the infinite set of `m` for which the finite criterion holds), of `L`, `R` and of `λ ∈ [0, λ₀]`. The complex has cells in space and time, with `m + 1` steps for a unit of time. A *block* is a closed unit cell of space times a unit of time, so a vertex or link in a common face belongs to several blocks; `d` is the maximum distance of blocks, and a set of blocks is connected if any two are joined by steps of distance `≤ 1`. Couplings, all `≥ 0`:
 
 * plaquettes in space: `bΔ`; plaquettes in time: `K_t` with `e^{-2K_t} = tanh(aΔ)`;
 * fields on links in space: `λΔ`; on links in time: `h_t` with `e^{-2h_t} = tanh(JΔ)`.
@@ -256,7 +256,7 @@ and `e ∈ span(P, E)` if and only if there is `Γ ∈ Z(E ∪ {e})` with `e ∈
 
 *Proof.* `Z(E) = Z(E₁) ⊕ Z(E₂)`, `Z(ω) = Z(ω₁) ⊕ Z(ω₂)`, the pairing is block diagonal, so the dimension in Lemma 6 is a sum. `|vertices| - k(ω)` is the rank of the graph `ω`, which is additive too. ∎
 
-**Lemma 8 (hulls).** The hull of a set of links is the smallest box that contains it. (i) If `Γ` is a cycle in a box, there is `S` in this box with `∂S = Γ`. So `⟨Γ, c⟩ = 0` if `c` uses no plaquette of the hull. (ii) If a box `B ⊂ Λ` does not meet two opposite faces of `Λ`, `B ∩ ∂Λ` is empty or connected.
+**Lemma 8 (hulls).** The hull of a set of links is the smallest closed box that contains it, with the plaquettes in its boundary. (i) If `Γ` is a cycle in a box, there is `S` in this box with `∂S = Γ`. So `⟨Γ, c⟩ = 0` if `c` uses no plaquette of the hull. (ii) If a box `B ⊂ Λ` does not meet two opposite faces of `Λ`, `B ∩ ∂Λ` is empty or connected.
 
 #### Two dominating laws
 
@@ -265,21 +265,21 @@ and `e ∈ span(P, E)` if and only if there is `Γ ∈ Z(E ∪ {e})` with `e ∈
 
 **Lemma 9 (decay).** Let `16λ₀ < J` and `m` large.
 
-(i) Let `N_b` be the union of the clusters of `Ê` that meet the block `b` and contain a link in space, as a set of blocks. There is `κ > 0` with `E e^{4κ|N_b|} ≤ C`, and `P(N_b ≠ ∅) ≤ C λ/J`. For the set `V_b` of all blocks met by clusters that meet `b` also `E e^{4κ|V_b|} ≤ C`.
+(i) Let `N_b` be the union of the clusters of `Ê` that meet the block `b` and contain a link in space, as a set of blocks. There is `κ₀ > 0`, the same for all `λ ≤ λ₀`, with `E e^{4κ₀|N_b|} ≤ C`, and `P(N_b ≠ ∅) ≤ C λ(1 + 1/J)`. For the set `V_b` of all blocks met by clusters that meet `b` also `C₉ := sup E e^{4κ₀|V_b|} < ∞`.
 
-(ii) In the free model, for blocks `b, b'`: `φ̂^{free}(b ↔ b') ≤ C e^{-κ d(b, b')}`; and `φ̂(b ↔ o) ≤ C e^{-κ d(b, ∂Λ)}`.
+(ii) In the free model, for blocks `b, b'`: `φ̂^{free}(b ↔ b') ≤ C e^{-κ₁ d(b, b')}`; and `φ̂(b ↔ o) ≤ C e^{-κ₁ d(b, ∂Λ)}`, with `κ₁ > 0`.
 
-*Proof.* (i) From a vertex the cluster contains a segment in time, with a length that is dominated by a sum of two geometric variables with the mean about `1/J` each, since `1 - p_ℓ = tanh(JΔ)`. From each of its vertices four links in space open with the probability `1 - e^{-2λΔ} ≤ 2λΔ`. So the numbers of segments are dominated by a branching process with the mean offspring at most `8λ(2/J + Δ) < 1`, with exponential moments of the offspring, and the lengths have exponential moments. The number of the segments that meet `b` and begin there has exponential moments too. The mean number of links in space in the clusters that meet `b` is at most `C λ/J`. (ii) `φ̂(x ↔ y) = ⟨s_x s_y⟩` and `φ̂(x ↔ o)` is the mean of `s_x` with fixed spins `+1`; both decay exponentially by the finite criterion, uniformly in the time step. A block is one column of `m + 1` cubes. Each bond of the column is closed with a probability of at most `C Δ` given all others, so the column is connected with a probability of at least `c₀ > 0`, and by FKG `φ̂(x ↔ y) ≥ c₀² φ̂(b ↔ b')` for `x ∈ b`, `y ∈ b'`. ∎
+*Proof.* (i) From a vertex the cluster contains a segment in time, with a length that is dominated by a sum of two geometric variables with the mean about `1/J` each, since `1 - p_ℓ = tanh(JΔ)`. From each of its vertices four links in space open with the probability `1 - e^{-2λΔ} ≤ 2λΔ`. So the numbers of segments are dominated by a branching process with the mean offspring at most `8λ(2/J + Δ) < 1`, with exponential moments of the offspring, and the lengths have exponential moments. The number of the segments that meet `b` and begin there has exponential moments too. The mean number of links in space in the clusters that meet `b` is at most `C λ(1 + 1/J)`. (ii) `φ̂(x ↔ y) = ⟨s_x s_y⟩` and `φ̂(x ↔ o)` is the mean of `s_x` with fixed spins `+1`; both decay exponentially by the finite criterion, uniformly in the time step. A block is one column of `m + 1` cubes. Each bond of the column is closed with a probability of at most `C Δ` given all others, so the column is connected with a probability of at least `c₀ > 0`, and by FKG `φ̂(x ↔ y) ≥ c₀² φ̂(b ↔ b')` for `x ∈ b`, `y ∈ b'`. ∎
 
 #### The exploration
 
-*Terms.* `e` counts as open. A cluster of links is *cyclic* if it contains a cycle; then it contains a link in space, since the links in time over a vertex of space form a segment in `Λ`. The state of the exploration consists of
+*Terms.* `e` counts as open. A cluster of links is *cyclic* if it contains a cycle; then it contains a link in space, since the links in time over a vertex of space form a segment in `Λ`. Between two questions the state of the exploration consists of
 
 * a set `V` of vertices; exactly the links that meet `V` are revealed, in both laws, and a link that is open in `f` or in `w` and meets `V` has both ends in `V`;
 * a set `B` of plaquettes that are revealed in both laws and in a third process `ω̂`, with `ω_f ∪ ω_w ⊂ ω̂` on `B`; `A` is the set of the open bonds of `ω̂` in `B`; every bond that has a common cube, or `o`, with a bond of `A` is in `B`;
 * for each of the laws a decreasing event for the links that are not revealed.
 
-*Construction.* The three processes are built one element after the other. The next element of a law is drawn from its conditional law given its own past; the elements of the laws are coupled by a common uniform variable. The next bond of `ω̂` is drawn from `φ̂` given the past of `ω̂`, and by (B2) `ω_f ∪ ω_w ⊂ ω̂` is kept. For the links, a fresh independent link of `Ê` is drawn with the same uniform variable, and by (B1) it is open if one of the laws has the link open. Which element comes next depends on the past only. So given the whole past, the rest of each law has its conditional law given its own past.
+*Construction.* The three processes are built one element after the other. The next element of a law is drawn from its conditional law given its own past; the elements of the laws are coupled by a common uniform variable. The next bond of `ω̂` is drawn from `φ̂` given the past of `ω̂`, and by (B2) `ω_f ∪ ω_w ⊂ ω̂` is kept. For the links, a fresh independent link of `Ê` is drawn with the same uniform variable, and by (B1) it is open if one of the laws has the link open. The answer to a question, for instance the set `T_b` below, is drawn from the conditional law of the one law that is asked; the other law and the fresh links are not used for it. So during a round the two laws may have revealed different links; (B1) and (B2) are statements about one law and its own past and are not affected. Which element comes next depends on the past only. So given the whole past, the rest of each law has its conditional law given its own past.
 
 *Closing a set of vertices.* As long as a link meets the set and is not revealed in one of the laws, reveal it there. If the fresh link is open, add its other end. This adds to the set the fresh clusters of `Ê` that are attached to it.
 
@@ -303,7 +303,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 *(2) `Z(E_K)` is unlinked with `Z(ω_D)`.* A cycle of `E_K` is a sum of cycles in the sets `Q_b` and of one cycle `Γ` in the first set `V`. The hulls of `Q_b` are revealed, so Lemma 8 (i) applies. `Γ` consists of links in `∂Λ` and of its parts `Γ_j` in the attached sets, each with a diameter less than `R/4`. The boundary of `Γ_j` is an even set of points in `hull ∩ ∂Λ`, which is connected by Lemma 8 (ii). So `Γ_j` can be closed by links in `hull ∩ ∂Λ` and bounds a surface in the hull, where all bonds are revealed. What remains is a cycle in `∂Λ`. It bounds a set of plaquettes in `∂Λ`, and their bonds are bonds at `o`, which are revealed.
 
-*(3) `Z(E_D)` is unlinked with `Z(ω_K)`.* In the last round (q2) did not add a bond to `A`. So `A` is the set of the last questions, and no cyclic cluster of `E_D` has a hull with a plaquette of `A`; for the blocks `b` that were asked before other clusters were removed this remains true, since the clusters that are left did not change. Now use Lemma 8 (i) and `ω_K ⊂ A`.
+*(3) `Z(E_D)` is unlinked with `Z(ω_K)`.* In the last round (q2) did not add a bond to `A`. So `A` is the set of the last questions, and no cyclic cluster of `E_D` has a hull with a plaquette of `A`; for the blocks `b` that were asked before other clusters were removed this remains true, since `A` did not change during (q1) and closing neither cuts nor joins the clusters that are left. Now use Lemma 8 (i) and `ω_K ⊂ A`.
 
 *(4)* By Lemma 7 the law of `(E_D, ω_D)` given the past of `#` has the density `W₂(E_D, ω_D)`, restricted to the decreasing events of the past. An earlier event "no bad cluster meets `b`" refers to a smaller set `A`, so it follows from the last one. The last one is: no cyclic cluster of `E_D ∪ {e}` has a hull that contains a plaquette of `A`. `D`, `A`, `W₂` and this event are the same for `f` and `w`.
 
@@ -311,9 +311,11 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 **Lemma 11 (failure is rare).** For `λ₀` small, `P(failure) ≤ C e^{-cR}`.
 
-*Proof.* Let `g(b) = e^{-θ d(b, x₀)}`, `θ ≤ κ/2`, and `g(S) = Σ_{b ∈ S} g(b)`. Then `Σ_b e^{-κ d(b, s)} g(b) ≤ C g(s)`.
+*The constants* are chosen in this order: a provisional `λ₀ < J/16`; `κ₀` and `C₉` from Lemma 9 (i); `κ ≤ κ₀` with `κ ≤ 4κ₀²/ln C₉`; `θ > 0` with `θ ≤ κ/2` and `θ ≤ κ₁/2`; then `λ₀` is made smaller. All other constants depend on these, not on `R`, `m` or the number of rounds.
 
-*(1) One question.* Let `S` be the set of the blocks with a new plaquette of `A` since the last round. A bad cluster has a hull that meets `S`, since it was not bad before. Let `Y_b = |b ∪ Q_b|`. This is a connected set of blocks, so its hull `H_b` has a diameter of at most `Y_b` and `g(H_b) ≤ C g(b) e^{κ Y_b}` (with `θ` small compared with `κ`). If `T_b ≠ ∅`, then `Y_b ≥ d(b, S) - 1`. Given the past, `T_b ⊂ N_b(Ê)`: the function `N_b` increases in the links and (B1) holds for the rest. Closing attaches fresh clusters to the blocks of `T_b`. Explored one after the other, the numbers of their blocks are dominated by independent copies of `|V_{b'}|`, `b' ∈ b ∪ T_b`, so given `T_b` the mean of `e^{2κ|Q_b|}` is at most `ρ^{|b ∪ T_b|}` with `ρ = E e^{2κ|V_{b'}|}`. By Jensen `ρ → 1` for `κ → 0`; let `κ` be small enough that `ρ ≤ e^{2κ₀}` with the `κ₀` of Lemma 9. With the inequality of Cauchy and Schwarz `E[e^{2κY_b} 1{T_b ≠ ∅}] ≤ C P(N_b ≠ ∅)^{1/2} ≤ ε`, with `ε = C (λ/J)^{1/2}`. So
+*Proof.* Let `g(b) = e^{-θ d(b, x₀)}` and `g(S) = Σ_{b ∈ S} g(b)`. Then `Σ_b e^{-κ d(b, s)} g(b) ≤ C g(s)`, and the same with `κ₁`.
+
+*(1) One question.* Let `S` be the set of the blocks with a new plaquette of `A` since the last round. A bad cluster has a hull that meets `S`, since it was not bad before: in the round before all blocks were asked in both laws; `A` does not change during (q1); and closing a set of vertices never cuts or joins the clusters that remain. Let `Y_b = |b ∪ Q_b|`. This is a connected set of blocks, so its hull `H_b` has a diameter of at most `Y_b` and at most `Y_b³` blocks, and `g(H_b) ≤ Y_b³ e^{θY_b} g(b) ≤ C g(b) e^{κ Y_b}`. If `T_b ≠ ∅`, then `Y_b ≥ d(b, S) - 1`. Given the past, `T_b ⊂ N_b(Ê)`: the function `N_b` increases in the links and (B1) holds for the rest. Closing attaches fresh clusters to the blocks of `T_b`. Explored one after the other, the numbers of their blocks are dominated by independent copies of `|V_{b'}|`, `b' ∈ b ∪ T_b`, so given `T_b` the mean of `e^{2κ|Q_b|}` is at most `ρ^{|b ∪ T_b|}` with `ρ = E e^{2κ|V_{b'}|}`. By Jensen `ρ ≤ C₉^{κ/(2κ₀)} ≤ e^{2κ₀}` by the choice of `κ`. With the inequality of Cauchy and Schwarz `E[e^{2κY_b} 1{T_b ≠ ∅}] ≤ C P(N_b ≠ ∅)^{1/2} ≤ ε`, with `ε = C (λ(1 + 1/J))^{1/2}`. So
 
 `E[g(H_b) 1{T_b ≠ ∅}] ≤ C g(b) e^{-κ(d(b, S) - 1)} ε`, and summed over `b` and both laws, with `e^{-κ d(b, S)} ≤ Σ_{s ∈ S} e^{-κ d(b, s)}`: `E[g(H)] ≤ C₂ ε g(S)`, `H = ∪_b H_b`.
 
@@ -321,7 +323,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 *(3) All rounds.* If `S_n` is the set `S` of round `n`, then `E g(S_{n+1}) ≤ C₁C₂ε E g(S_n)`. Choose `λ₀` such that `C₁C₂ε ≤ ½`. Then `Σ_n E g(S_n) ≤ 2 E g(S₁)`. In the start a block `b` is in `S₁` if it is connected with `o`, or if it is connected in the remaining free model with the hull of a set that is attached to `∂Λ`. By Lemma 9 both have a probability of at most `C R² e^{-κ' d(b, ∂Λ)}`. So `E g(S₁) ≤ C R⁵ e^{-c' R}`, since `d(b, ∂Λ) + d(b, x₀) ≥ R/2 - 1`.
 
-*(4) The failures.* In the start: at most `C R² · R e^{-κR/4}`. In (q0): the cluster of `e` is bad only if its hull meets the new set `S_n`, so it has a diameter of at least `d(x₀, S_n) - 1`; the event "the hull of the cluster of `e` meets `S_n`" increases in the links, so given the past it has a probability of at most `C Σ_{s ∈ S_n} e^{-κ d(s, x₀)} ≤ C g(S_n)`. In (q1): if an end of `e` is added, `x₀ ∈ H`, so `g(H) ≥ 1`, and by (1) this has a probability of at most `C₂ ε g(S_n)`. The sum over all rounds is at most `C E g(S₁)`. ∎
+*(4) The failures.* In the start: at most `C R² · R e^{-κR/4}`. In (q0): the cluster of `e` is bad only if its hull meets the new set `S_n`, so it has a diameter of at least `d(x₀, S_n) - 1`; the event "the hull of the cluster of `e` meets `S_n`" increases in the links, so given the past it has a probability of at most `C Σ_{s ∈ S_n} e^{-κ₀ d(s, x₀)} ≤ C g(S_n)`. In (q1): if an end of `e` is added, `x₀ ∈ H`, so `g(H) ≥ 1`, and by (1) this has a probability of at most `C₂ ε g(S_n)`. The sum over all rounds is at most `C E g(S₁)`. ∎
 
 #### The levels
 
@@ -329,7 +331,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 *Proof.* Take `R` with `L/2 ≤ R < L`. Lemmas 2, 3, 10 and 11 give the bound for the classical model and infinitely many `m`. Lemma 1 gives the limit. ∎
 
-**Lemma 12 (from the means to the levels).** The proposition implies the theorem. **In Lean**, as `LGT.Z2.exists_twoFieldOrder_of_timeStability` (`Examples/Z2Square/SecondField.lean`); the statement of the proposition is the hypothesis `LGT.Z2.HasTimeStability`, which is **not proved in Lean**.
+**Lemma 12 (from the means to the levels).** The proposition implies the theorem. **In Lean**, as `LGT.Z2.exists_twoFieldOrder_of_timeStability` (`Examples/Z2Square/SecondField.lean`). With Lemmas 1 and 2 it is `LGT.Z2.exists_twoFieldOrder_of_boxDecay` (`Examples/Z2Square/ClassicalModel.lean`): the only hypothesis left is `LGT.Z2.HasBoxDecay`, the bound `⟨z_e⟩^w - ⟨z_e⟩^f ≤ C e^{-cR}` in one box for infinitely many time steps, that is Lemmas 3, 10 and 11. It is **not proved in Lean**.
 
 *Proof.* With `y_i = e^{-L(x_i - E)}`, for a suitable `E` and the eigenvalues `x_i` of `H_λ`, the sums of `y_i`, `y_i²`, `y_i³` are within `δ = C e^{-cL}` of `4`. For `λ = 0` this holds by the results for the dual Ising models, where all charges together contribute at most the fraction `(1 + e^{-2JL})^{L²} - 1` (`LGT.Z2.trace_chargedMatrix_le`). For `λ > 0` the slopes of `log Tr e^{-kLH_λ}` in `λ` are `kL Σ_e ⟨Z_e⟩_{L,kL,λ}`. Hence `Σ_i y_i(1 - y_i)² ≤ 4δ`, every `y_i` is close to `0` or `1`, and exactly four are close to `1`. ∎
 
@@ -337,7 +339,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 | Lemma | Depends on | In Lean |
 |---|---|---|
-| 1 Trotter limit, with links in time and `Z_e` | – | no; for the dual model `LGT.Ising.tendsto_signedStep` |
+| 1 Trotter limit, with links in time and `Z_e` | – | **yes**: `LGT.Z2.tendsto_stepMean` (`Examples/Z2Square/ClassicalModel.lean`) |
 | 2 sandwich | 4, 5 | **yes**: `LGT.SpinClusters.IsBox.coupledMean_mem_Icc` (`Net/BoxMeans.lean`), for a box in a torus `LGT.CubicCells.torus_mean_mem_Icc` (`Net/CubicCells.lean`) |
 | 3 field on `e` | 2 | **yes**: `LGT.SpinClusters.coupledMean_field_sub_le` |
 | 4 representation | – | **yes**, for any sets of spins: `LGT.SpinClusters.coupledMean_eq` |
@@ -349,11 +351,11 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 | 9 (i) independent links | – | no |
 | 9 (ii) decay | criterion, 5 | the decay of the correlations: yes; for clusters of blocks: no |
 | 10 equal laws | 6, 7, 8, B1, B2 | no |
-| 11 failure is rare | 9, 10 | no |
+| 11 failure is rare | B1, B2, 9, 10 | no |
 | 12 levels | `trace_chargedMatrix_le` | **yes** |
 
-1 to 3, 4 to 5, 6 to 8 and 9 (i) are independent of each other. For 10 and 11 no coupled random variables are needed: the state above is a finite recursion, and the statement to prove by induction on the number of unrevealed elements is `|P_f(e ∈ span | past) - P_w(e ∈ span | past)| ≤ Ψ(state)`, where `Ψ` is the probability of failure of the third process from this state. This form is a proposal and not worked out.
+1 to 3, 4 to 5, 6 to 8 and 9 (i) are independent of each other. For 10 and 11 no coupled random variables are needed: the state above is a finite recursion, and the statement to prove by induction on the number of unrevealed elements is `|P_f(e ∈ span | past) - P_w(e ∈ span | past)| ≤ Ψ(state)`. The third process has no law of its own, since the sets `T_b` come from `f` or `w`. So `Ψ` has to be an explicit potential, a constant times `g(S)` for the blocks `S` that are new, and the inequality for one round has to be proved for every past. This form is a proposal and not worked out.
 
 **What is used.** The finite criterion (`a < l|β|`), Griffiths, FKG for random clusters. Not used: the influence inequality, mixing for twisted signs, a large `J`, a bound of the perturbation by the energy.
 
-**Tests.** (F1), (F2), that is Lemmas 6 and 7, on random configurations in a box of `3 × 2 × 2` cells: 3000 and 18808 samples, no failure; linked splittings do not factorize (1192 of 1192). The independent reader simulated the exploration of the earlier version in boxes of `6³` to `8³` cells, about 12000 runs for each of two choices of `A`, without a failure. The block by block order of this version was not simulated.
+**Tests.** (F1), (F2), that is Lemmas 6 and 7, on random configurations in a box of `3 × 2 × 2` cells: 3000 and 18808 samples, no failure; linked splittings do not factorize (1192 of 1192). The two readers simulated the exploration in boxes of up to `8³` cells, the second one in the order used here (about 45000 runs, 16000 nonempty `T_b`), without a failure; their controls, with a wrong rule, fail.
