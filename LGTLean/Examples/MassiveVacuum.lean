@@ -300,9 +300,10 @@ theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] 
     (by norm_num : (0 : ℝ) ≤ 4).trans (wallRate_nonneg _ hκ₁0)
   have hUQ' := hUQ _ (isLocalSpace_massSpace_electric (Λ := Λ) (J := J) (Ji := a * c / 4)
     (q := fockSign V n) (r := r) h𝒲 hCC.1 (a * c / 4)) hle
+  have hS := hE.isSmallClass_isSmallSupport (Λ := Λ) (d := d) hs hm0 fun v ↦ hdl _
   obtain ⟨Vt, vt, hVt, hVts, hVt0, hVtg, hVtw, hUM⟩ := exists_mass_family (Λ := Λ)
     (q := fockSign V n) (r := r) (κ₀ := κ₀) hE h𝒲 hCj hs hconn (exists_link_of_connected hconn)
-    hm0 hdl hrate (hUQ'.mono (by rw [wallRate, hκ₁]; linarith) le_rfl)
+    hm0 le_rfl (one_mul m).symm hdl hS hrate (hUQ'.mono (by rw [wallRate, hκ₁]; linarith) le_rfl)
     ⟨fun X ↦ hle X (hW.mem X), hW.nonneg, hW.column⟩ hWs
     (fun X ↦ conj_eq_of_commute hCC.2 (h𝒞C X _ (hW.mem X))) (by rwa [← hκ₁]) (σ := σ)
     (by rw [hσ, hJN]) hMop
@@ -387,15 +388,22 @@ theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] 
     (D := MatterLattice.energyBox E V (Finset n) ev) (m := m₀) (Δ₀ := Δ₀) hj0 hmN Fintype.card_pos
     massSupport_nonempty (hE.isVacuumSpace (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0)
     (by
-      have h1 := hE.isVacuumPair (Λ := Λ) hs hm0 (d := d) fun v ↦ hdl _
-      rwa [hJN] at h1)
-    (hCj.isExchange (q := fockSign V n) (r := r) hE hs hm0) hVt hVts hVt0 hVtg hVtw hα0 hαw hη0
-    (.inl (le_of_eq (by rw [hη]; ring))) hinj hm₀ henergy isClosed_physicalSubspace
+      have h1 := hE.isVacuumPair (Λ := Λ) hs hm0 le_rfl (d := d) (fun v ↦ hdl _) hS
+      rwa [hJN, one_mul] at h1)
+    (by
+      have h1 := hCj.isExchange (Λ := Λ) (q := fockSign V n) (r := r) (𝒲 := 𝒲)
+        (Sm := IsSmallSupport n J m) hE hs hm0 zero_le_one
+      rwa [one_mul] at h1) hVt hVts hVt0 hVtg hVtw hα0 hαw hη0
+    (.inl (le_of_eq (by rw [hη]; ring))) hinj hm₀
+    (by simpa only [massWeight_one, one_mul] using henergy) isClosed_physicalSubspace
     (fun _ ↦ ketL2_pattern_mem_physicalSubspace hl hr hU hdet hb.vacuum _)
     (fun X A hA ψ hψ ↦ massSpace_apply_mem_physicalSubspace hl hr hU hA hψ)
-    hphase hd' hdd (fun ψ hψ x hx ↦ apply_eq_zero_of_idle _ _ hψ hx) hfin
-    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev) hgap
-    hηΔ
+    (by simpa only [massWeight_one, one_mul] using hphase) hd'
+    (by simpa only [massWeight_one, one_mul] using hdd)
+    (fun ψ hψ x hx ↦ apply_eq_zero_of_idle _ _ hψ hx) hfin
+    MatterLattice.monotone_energyBox (MatterLattice.exists_mem_energyBox hev)
+    (by simpa only [massWeight_one, one_mul] using hgap) hηΔ
+  simp only [massWeight_one, one_mul] at hΨ hen
   -- `U` and its inverse preserve the physical states
   have h𝒞F : ∀ X, ∀ O ∈ 𝒞 X, ∀ ψ ∈ F, O ψ ∈ F := fun X O hO ψ hψ ↦
     massSpace_apply_mem_physicalSubspace hl hr hU (hle X hO) hψ

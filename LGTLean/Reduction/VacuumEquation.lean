@@ -17,13 +17,14 @@ for creators `O_Z` from `p`, where `P_Z` is the projection on `p` inside `Z`, in
 exponentially weighted norm (`LGT.PatternGap.exists_linear_solutionAt`). It generalizes
 `LGT.PatternGap.exists_linear_solution` in three ways.
 
-* The energies are measured from `p`: the bounds contain only the `h_b` with `h_b(p) = 0`
-  (`LGT.PatternGap.excess`). The change of the energy contains the others too, and can be smaller
-  than the excess; it is supposed to be at least half of it.
+* The energies are measured from `p` by the sum of their changes (`LGT.PatternGap.excess`). Some of
+  the energies can decrease, so that the change of the whole energy can be smaller than the excess;
+  it is supposed to be at least half of it, for the configurations that the operators in `𝒞_X`
+  reach from `p`.
 * The operators `V_Y` are bounded by `v_Y` times the excess **plus a constant** `w_Y`. The second
   part is not paid by the energy: it costs the number `|X|` of the places where it meets a creator.
   It is allowed if the equation is restricted to a class `Sm` of small sets with
-  `|X| (∑_{Y ∋ e} w_Y) ≤ q J`. This is the case for a small mass above a false vacuum.
+  `|X| (∑_{Y ∋ e} w_Y) ≤ q J`.
 * The configurations without excitation inside `X` are given by a set `Λ X` of labels, which can
   contain other vacua than `p` and can depend on the size of `X`.
 
@@ -218,6 +219,7 @@ section Solution
 
 variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] [Fintype 𝔼] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {p : 𝔼 → κ} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)} {J : ℝ}
+  {ω : B → ℝ}
 
 open Classical in
 /-- The sum of the terms `V_Y O_X P_Z` with `X ∪ Y = Z`, for sets that meet and a small `Z`. -/
@@ -259,9 +261,10 @@ theorem hasColumn_linearTermAt {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
     {v w : Finset 𝔼 → ℝ} {t : Finset 𝔼 → B → ℝ} (hJ : 0 < J)
     (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv0 : ∀ Y, 0 ≤ v Y) (hw0 : ∀ Y, 0 ≤ w Y)
     (hSm : ∀ X Z, X ⊆ Z → Sm Z → Sm X)
-    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦ v Y * excess h p l + w Y)
-    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess h p (energyLabel h I X x))
-    (hO : ∀ X, IsCreatorAt h I p X (O X) (t X)) (hΛO : ∀ X, lowCut h I Λ X * O X = 0)
+    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦
+      v Y * excess ω h I p Y l + w Y)
+    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess ω h I p X (energyLabel h I X x))
+    (hO : ∀ X, IsCreatorAt ω h I p X (O X) (t X)) (hΛO : ∀ X, lowCut h I Λ X * O X = 0)
     (Z : Finset 𝔼) : HasColumn (energyLabel h I Z) 1 (linearTermAt h I p Sm V O Z)
       fun _ ↦ linearSizeAt I Sm J v w t Z := by
   refine HasColumn.sum (fun _ ↦ zero_le_one) _ fun X _ ↦
@@ -281,11 +284,10 @@ interaction that is not bounded by the excess is small compared with `J / |X|` f
 theorem exists_linear_solutionAt {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {v w k : Finset 𝔼 → ℝ} {c a a' n W q w₁ : ℝ} (hc : 0 ≤ c) (hJ : 0 < J)
     (hI : ∀ b, (I b).Nonempty) (hSm : ∀ X Z, X ⊆ Z → Sm Z → Sm X)
-    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess h p (energyLabel h I X x))
-    (hch : ∀ X x, energyLabel h I X x ∉ Λ X → excess h p (energyLabel h I X x) ≤
-      2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p)))
+    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess ω h I p X (energyLabel h I X x))
     (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv0 : ∀ Y, 0 ≤ v Y) (hw0 : ∀ Y, 0 ≤ w Y)
-    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦ v Y * excess h p l + w Y)
+    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦
+      v Y * excess ω h I p Y l + w Y)
     (hΛV : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
       lowCut h I Λ X * A = 0 → lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
     (ha : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * v Y ≤ a)
@@ -295,27 +297,30 @@ theorem exists_linear_solutionAt {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
     (hw₁ : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * (Y.card * w Y) ≤ w₁ * J)
     (haa : a + a' + q + w₁ ≤ 1 / 4)
     (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hch : ∀ X, ∀ A ∈ 𝒞 X, A * vacCut h I p X = A → ∀ ψ x, A ψ x ≠ 0 →
+      energyLabel h I X x ∉ Λ X → excess ω h I p X (energyLabel h I X x) ≤
+        2 * (weightedEnergy ω (energyLabel h I X x) - weightedEnergy ω (energyLabel h I X p)))
     (h𝒞 : ∀ Z, IsClosed (𝒞 Z : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)))
     (h𝒞a : ∀ Z, ∀ A ∈ 𝒞 Z, IsAdmissible h I Z A)
-    (h𝒞R : ∀ Z, ∀ A ∈ 𝒞 Z, invChange h I p Z J hJ * A ∈ 𝒞 Z)
+    (h𝒞R : ∀ Z, ∀ A ∈ 𝒞 Z, invChange ω h I p Z J hJ * A ∈ 𝒞 Z)
     (h𝒞V : ∀ X Y, (X ∩ Y).Nonempty → ∀ A ∈ 𝒞 X, V Y * A * vacCut h I p (X ∪ Y) ∈ 𝒞 (X ∪ Y))
     (hK𝒞 : ∀ Z, K Z ∈ 𝒞 Z) (hKP : ∀ Z, K Z * vacCut h I p Z = K Z)
     (hPK : ∀ Z, lowCut h I Λ Z * K Z = 0)
     (hk : ∀ Z, HasColumn (energyLabel h I Z) 1 (K Z) fun _ ↦ k Z)
     (hn : ∀ e, ∑ Z with e ∈ Z, Real.exp (c * Z.card) * k Z ≤ n) (hn0 : 0 ≤ n) :
     ∃ (O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (t : Finset 𝔼 → B → ℝ),
-      (∀ X, O X ∈ 𝒞 X) ∧ (∀ X, IsCreatorAt h I p X (O X) (t X)) ∧
+      (∀ X, O X ∈ 𝒞 X) ∧ (∀ X, IsCreatorAt ω h I p X (O X) (t X)) ∧
       (∀ X, lowCut h I Λ X * O X = 0) ∧
       (∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ 4 * n) ∧
-      (∀ Z, O Z = invChange h I p Z J hJ * (K Z - linearTermAt h I p Sm V O Z)) ∧
+      (∀ Z, O Z = invChange ω h I p Z J hJ * (K Z - linearTermAt h I p Sm V O Z)) ∧
       ∀ Z, lowCut h I Λ Z * (K Z - linearTermAt h I p Sm V O Z) = 0 := by
   classical
-  let R := fun Z ↦ invChange h I p Z J hJ
+  let R := fun Z ↦ invChange ω h I p Z J hJ
   -- the inverse of the excess does not lead to low configurations
   have hPR : ∀ Z (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ), lowCut h I Λ Z * A = 0 →
       lowCut h I Λ Z * (R Z * A) = 0 := fun Z A hA ↦ by
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-    change lowCut h I Λ Z (invChange h I p Z J hJ (A ψ)) x = 0
+    change lowCut h I Λ Z (invChange ω h I p Z J hJ (A ψ)) x = 0
     by_cases hx : energyLabel h I Z x ∈ Λ Z
     · have h1 := congrArg (fun T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ T ψ x) hA
       change lowCut h I Λ Z (A ψ) x = 0 at h1
@@ -327,13 +332,13 @@ theorem exists_linear_solutionAt {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
     lowCut_mul_linearTermAt hΛV hO Z
   -- the good families
   let Good : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) × (Finset 𝔼 → B → ℝ) → Prop := fun g ↦
-    (∀ X, g.1 X ∈ 𝒞 X) ∧ (∀ X, IsCreatorAt h I p X (g.1 X) (g.2 X)) ∧
+    (∀ X, g.1 X ∈ 𝒞 X) ∧ (∀ X, IsCreatorAt ω h I p X (g.1 X) (g.2 X)) ∧
       ∀ X, lowCut h I Λ X * g.1 X = 0
   -- the beginning
   have h0 : ∃ g, Good g ∧ (∀ X, g.1 X = R X * K X) ∧ ∀ X, ∑ b, g.2 X b ≤ 2 * k X := by
-    have h1 : ∀ X, ∃ t, IsCreatorAt h I p X (R X * K X) t ∧ ∑ b, t b ≤ 2 * k X := fun X ↦
+    have h1 : ∀ X, ∃ t, IsCreatorAt ω h I p X (R X * K X) t ∧ ∑ b, t b ≤ 2 * k X := fun X ↦
       exists_sizesAt (h𝒞a X _ (h𝒞R X _ (hK𝒞 X))) (by rw [mul_assoc, hKP])
-        (hasColumn_invChange_mul hJ (hPK X) (hch X) (hk X))
+        (hasColumn_invChange_mul hJ (hPK X) (hch X _ (hK𝒞 X) (hKP X)) (hk X))
     choose t ht htk using h1
     exact ⟨(fun X ↦ R X * K X, t), ⟨fun X ↦ h𝒞R X _ (hK𝒞 X), ht, fun X ↦ hPR X _ (hPK X)⟩,
       fun _ ↦ rfl, htk⟩
@@ -350,12 +355,12 @@ theorem exists_linear_solutionAt {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
         exact h𝒞V X Y h2 _ (hO1 X)
       · exact Submodule.zero_mem _
     have hTP := linearTermAt_mul_vacCut (h := h) (I := I) (p := p) (Sm := Sm) V O
-    have h1 : ∀ X, ∃ t', IsCreatorAt h I p X (-(R X * linearTermAt h I p Sm V O X)) t' ∧
+    have h1 : ∀ X, ∃ t', IsCreatorAt ω h I p X (-(R X * linearTermAt h I p Sm V O X)) t' ∧
         ∑ b, t' b ≤ 2 * linearSizeAt I Sm J v w t X := fun X ↦ by
       refine exists_sizesAt (h𝒞a X _ (Submodule.neg_mem _ (h𝒞R X _ (hmem X))))
         (by rw [neg_mul, mul_assoc, hTP]) fun l F ↦ ?_
       simpa only [mul_neg, neg_mul, norm_neg] using
-        hasColumn_invChange_mul hJ (hLT O hO3 X) (hch X) (hcol X) l F
+        hasColumn_invChange_mul hJ (hLT O hO3 X) (hch X _ (hmem X) (hTP X)) (hcol X) l F
     choose t' ht' htk using h1
     exact ⟨(fun X ↦ -(R X * linearTermAt h I p Sm V O X), t'),
       ⟨fun X ↦ Submodule.neg_mem _ (h𝒞R X _ (hmem X)), ht', fun X ↦ by
@@ -485,11 +490,10 @@ homogeneous equation is zero. -/
 theorem linear_solutionAt_unique {V D : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {v w : Finset 𝔼 → ℝ} {c a a' n W q w₁ : ℝ} (hc : 0 ≤ c) (hJ : 0 < J)
     (hI : ∀ b, (I b).Nonempty) (hSm : ∀ X Z, X ⊆ Z → Sm Z → Sm X)
-    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess h p (energyLabel h I X x))
-    (hch : ∀ X x, energyLabel h I X x ∉ Λ X → excess h p (energyLabel h I X x) ≤
-      2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p)))
+    (hΛ : ∀ X x, energyLabel h I X x ∉ Λ X → J ≤ excess ω h I p X (energyLabel h I X x))
     (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv0 : ∀ Y, 0 ≤ v Y) (hw0 : ∀ Y, 0 ≤ w Y)
-    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦ v Y * excess h p l + w Y)
+    (hv : ∀ Y, Sm Y → HasColumn (energyLabel h I Y) 1 (V Y) fun l ↦
+      v Y * excess ω h I p Y l + w Y)
     (hΛV : ∀ X Y, (X ∩ Y).Nonempty → Sm (X ∪ Y) → ∀ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ,
       lowCut h I Λ X * A = 0 → lowCut h I Λ (X ∪ Y) * (V Y * A) = 0)
     (ha : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * v Y ≤ a)
@@ -499,14 +503,17 @@ theorem linear_solutionAt_unique {V D : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
     (hw₁ : ∀ e, ∑ Y with e ∈ Y, Real.exp (c * Y.card) * (Y.card * w Y) ≤ w₁ * J)
     (haa : a + a' + q + w₁ ≤ 1 / 4)
     (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hch : ∀ X, ∀ A ∈ 𝒞 X, A * vacCut h I p X = A → ∀ ψ x, A ψ x ≠ 0 →
+      energyLabel h I X x ∉ Λ X → excess ω h I p X (energyLabel h I X x) ≤
+        2 * (weightedEnergy ω (energyLabel h I X x) - weightedEnergy ω (energyLabel h I X p)))
     (h𝒞 : ∀ Z, IsClosed (𝒞 Z : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)))
     (h𝒞a : ∀ Z, ∀ A ∈ 𝒞 Z, IsAdmissible h I Z A)
-    (h𝒞R : ∀ Z, ∀ A ∈ 𝒞 Z, invChange h I p Z J hJ * A ∈ 𝒞 Z)
+    (h𝒞R : ∀ Z, ∀ A ∈ 𝒞 Z, invChange ω h I p Z J hJ * A ∈ 𝒞 Z)
     (h𝒞V : ∀ X Y, (X ∩ Y).Nonempty → ∀ A ∈ 𝒞 X, V Y * A * vacCut h I p (X ∪ Y) ∈ 𝒞 (X ∪ Y))
     {t₀ : Finset 𝔼 → B → ℝ} (hn0 : 0 ≤ n) (hD𝒞 : ∀ X, D X ∈ 𝒞 X)
-    (hD : ∀ X, IsCreatorAt h I p X (D X) (t₀ X)) (hΛD : ∀ X, lowCut h I Λ X * D X = 0)
+    (hD : ∀ X, IsCreatorAt ω h I p X (D X) (t₀ X)) (hΛD : ∀ X, lowCut h I Λ X * D X = 0)
     (hDw : ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t₀ X b ≤ n)
-    (heq : ∀ Z, D Z = -(invChange h I p Z J hJ * linearTermAt h I p Sm V D Z)) (X : Finset 𝔼) :
+    (heq : ∀ Z, D Z = -(invChange ω h I p Z J hJ * linearTermAt h I p Sm V D Z)) (X : Finset 𝔼) :
     D X = 0 := by
   classical
   have hLT : ∀ Z, lowCut h I Λ Z * linearTermAt h I p Sm V D Z = 0 :=
@@ -518,20 +525,21 @@ theorem linear_solutionAt_unique {V D : Finset 𝔼 → ConfigL2 𝔼 κ →L[�
       exact h𝒞V X Y h2 _ (hD𝒞 X)
     · exact Submodule.zero_mem _
   -- the sizes can be halved again and again
-  have key : ∀ j : ℕ, ∃ t : Finset 𝔼 → B → ℝ, (∀ X, IsCreatorAt h I p X (D X) (t X)) ∧
+  have key : ∀ j : ℕ, ∃ t : Finset 𝔼 → B → ℝ, (∀ X, IsCreatorAt ω h I p X (D X) (t X)) ∧
       ∀ e, ∑ X with e ∈ X, Real.exp (c * X.card) * ∑ b, t X b ≤ (1 / 2) ^ j * n := fun j ↦ by
     induction j with
     | zero => exact ⟨t₀, hD, by simpa using hDw⟩
     | succ j ih =>
       obtain ⟨t, ht, htw⟩ := ih
       have hcol := hasColumn_linearTermAt hJ hVa hv0 hw0 hSm hv hΛ ht hΛD
-      have h1 : ∀ X, ∃ t', IsCreatorAt h I p X (D X) t' ∧
+      have h1 : ∀ X, ∃ t', IsCreatorAt ω h I p X (D X) t' ∧
           ∑ b, t' b ≤ 2 * linearSizeAt I Sm J v w t X := fun X ↦ by
         have h2 : D X * vacCut h I p X = D X := (hD X).mul_vac
         refine exists_sizesAt (hD X).admissible h2 fun l F ↦ ?_
         rw [heq X]
         simpa only [mul_neg, neg_mul, norm_neg] using
-          hasColumn_invChange_mul hJ (hLT X) (hch X) (hcol X) l F
+          hasColumn_invChange_mul hJ (hLT X)
+            (hch X _ (hmem X) (linearTermAt_mul_vacCut V D X)) (hcol X) l F
       choose t' ht' htk using h1
       refine ⟨t', ht', fun e ↦ ?_⟩
       have h3 := sum_linearSizeAt_le hc hJ hI hv0 hw0 (fun X b ↦ (ht X).nonneg b) ha ha' htw ha0

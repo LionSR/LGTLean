@@ -33,14 +33,15 @@ variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : 
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
   {V K T : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {d v r k τ : Finset 𝔼 → ℝ} {c A u δ : ℝ}
+  {ω : B → ℝ}
 
 /-! ### Parts -/
 
 omit [Fintype 𝔼] in
 /-- The columns of the low configurations. -/
-theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J)
+theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J)
     {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {t : ℝ} (ht : 0 ≤ t)
-    (hT0 : X ∉ 𝒮 → T = 0)     (hT : HasEnergyColumn h I J X T t) :
+    (hT0 : X ∉ 𝒮 → T = 0) (hT : HasEnergyColumn h I J X T t) :
     HasColumn (energyLabel h I X) 1 (T * lowCut h I Λ X) fun _ ↦ t * J := by
   classical
   by_cases hS : X ∈ 𝒮
@@ -65,8 +66,7 @@ theorem IsVacuumPair.hasColumn_mul_lowCut (hp : IsVacuumPair h I J θ μ a q �
     refine h1.trans (mul_le_mul_of_nonneg_left (max_le ?_ le_rfl) ht)
     rcases (hp.mem_iff X hS l).1 hl with rfl | ⟨hX, rfl⟩
     · rw [hp.label_zero, labelEnergy_zero]; exact hJ.le
-    · have := hp.cap_small X q hX
-      rwa [excess_self, zero_add] at this
+    · exact hp.cap X hX
   · simp only [ite_eq_right hl, mul_zero, norm_zero, Finset.sum_const_zero]
     positivity
 
@@ -96,8 +96,8 @@ theorem hasEnergyColumn_excited {X : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ
 
 /-- **A stage from a sum of local operators.** `V` and `d` are the interaction and the differences
 of an earlier stage, and `T` are further operators. -/
-theorem exists_stage (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
+theorem exists_stage (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange ω h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
     (hμ : 0 ≤ μ) (hn₀ : 0 < n₀) (hc : 0 ≤ c) (hV : IsBoundedFamily h I J 𝒞 V v)
     (hVs : ∀ X, IsSelfAdjoint (V X)) (hVL : ∀ X, V X * lowCut h I Λ X = 0)
     (hVg : ∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X))
@@ -149,9 +149,7 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
       by_cases hS : Sm X
       swap
       · rw [h4 hS, abs_zero]; exact mul_nonneg hμ (hτ0 X)
-      have hq : labelEnergy (energyLabel h I X q) ≤ J := by
-        have := hp.cap_small X q hS
-        rwa [excess_self, zero_add] at this
+      have hq : labelEnergy (energyLabel h I X q) ≤ J := hp.cap X hS
       have h15 := norm_vacCut_mul_le (q := q) (p := q) (mul_nonneg hm0 (hτ0 X)) (hTg X hS) hq
       have h16 : vacCut h I q X * (T X - conj C (T X)) * vacCut h I q X =
           (d₁ : ℂ) • vacCut h I q X := by
@@ -272,8 +270,8 @@ theorem exists_stage (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
 /-- **One step.** With `x = u / (θ δ²)` the creators of size `u` are replaced by creators of the
 size `3.6 · 10⁸ x²`. -/
 theorem IsPairStage.exists_next (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
-    (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
+    (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ)
+    (hC : IsExchange ω h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
     (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 4 * δ ≤ c)
     (hA0 : 0 ≤ A) (hA : A ≤ θ / 32) (hu0 : 0 ≤ u) (hu : 80000 * (u / (θ * δ ^ 2)) ≤ 1) :
     ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
@@ -283,7 +281,7 @@ theorem IsPairStage.exists_next (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V 
       ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 4 * δ) * n₀)) *
         (2 * (360000000 * (u / (θ * δ ^ 2)) ^ 2)))) ∧
       ((∀ X : Finset 𝔼, n₀ ≤ X.card → ¬Sm X) → R = 0) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) U
+      IsEquivalent (fun x ↦ ∑ b, ω b * h b x) U
         (∑ X, withShift h I q V d X + ∑ X, (K X + star (K X)))
         ((E : ℂ) • 1 + R + (∑ X, withShift h I q V' d' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
@@ -469,8 +467,8 @@ private theorem step_norm {U U₁ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
 
 /-- **Finitely many steps.** -/
 theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
-    (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
+    (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ)
+    (hC : IsExchange ω h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
     (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) {c' : ℝ} (hc' : 0 ≤ c')
     (hc : c' + 8 * δ ≤ c) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u) (hu : 12000000000 * u ≤ θ ^ 2 * δ ^ 4)
     (hA : A + 36000 * (u / (θ * δ ^ 3)) ≤ θ / 32) (n : ℕ) :
@@ -481,7 +479,7 @@ theorem IsPairStage.exists_iterate (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u
           V' K' d' v' r' k' ∧
       ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(c' * n₀))) * (1 - (1 / 2) ^ n) ∧
       ((∀ X : Finset 𝔼, n₀ ≤ X.card → ¬Sm X) → R = 0) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) U
+      IsEquivalent (fun x ↦ ∑ b, ω b * h b x) U
         (∑ X, withShift h I q V d X + ∑ X, (K X + star (K X)))
         ((E : ℂ) • 1 + R + (∑ X, withShift h I q V' d' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →

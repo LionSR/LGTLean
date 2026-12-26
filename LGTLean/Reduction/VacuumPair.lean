@@ -13,15 +13,20 @@ energy zero, and `q` has inside every set `X` the energy `∑_{I_b ⊆ X} h_b(q)
 number `μ`. In a lattice gauge theory `a` and `q` are the two fillings of the sublattices, and the
 energy of `q` is a small staggered mass. `a` is the vacuum and `q` a false vacuum.
 
-**On which sets `q` is low.** On a small set, `μ |X| ≤ J`, the energy of `q` is less than that of an
-excitation, and `q` is treated like a second vacuum. On a large set `q` is an excited configuration
-like the others. The structure `LGT.PatternGap.IsVacuumPair` contains the small sets `Sm` and the
-sets `Λ X` of the labels of the low configurations inside `X`.
+**On which sets `q` is low.** On a small set `q` is treated like a second vacuum. This is possible
+if the energy increases by every local change of `q` inside the set: for example if `μ |X| ≤ J`, or,
+on a lattice in `D` dimensions, if `μ |X|^{1/D} ≤ c J`, since a region with `a` inside `q` has
+walls. On a large set `q` is an excited configuration like the others. The structure
+`LGT.PatternGap.IsVacuumPair` contains the small sets `Sm` and the sets `Λ X` of the labels of the
+low configurations inside `X`.
 
 * `LGT.PatternGap.IsVacuumPair.lowCut_mul_lowCut`: a configuration that is low inside `Z` is low
   inside the subsets of `Z`.
 * `LGT.PatternGap.IsVacuumSpace`: spaces of local operators that are constants on `a` and on `q`,
-  and do not connect them unless they act on at least `n₀` sites. The two constants can differ.
+  and do not connect them unless they act on at least `n₀` sites. The two constants can differ. The
+  configurations that they reach from `q` inside a small set have a large enough energy. This is
+  not asked of all configurations inside the set: two large regions with `a`, joined by a path with
+  `q`, can have a small energy inside a set and a large boundary outside.
 * `LGT.PatternGap.IsVacuumSpace.exists_parts`: a local operator is the sum of a constant, a multiple
   `d P_q` of the projection on `q`, a remainder on at least `n₀` sites, creators and their adjoints,
   and an operator that vanishes on the low configurations.
@@ -40,35 +45,38 @@ namespace PatternGap
 
 variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
   {a q : 𝔼 → κ} {X Y Z : Finset 𝔼} {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J θ μ τ : ℝ}
-  {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+  {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)} {ω : B → ℝ}
 
 /-! ### The low configurations -/
 
-/-- **A vacuum `a` and a false vacuum `q`.** The energies vanish on `a`; on `q` they are at least
-`θ μ |X|` inside `X`, for the sets `X` in a class `𝒮`, for example connected sets. `Sm` are the
-small sets, and `Λ X` are the labels of `a` and, if `X` is small, of `q`. For the sets that are not
-in the class all labels are in `Λ X`, so that the conditions on the energy are empty. The other
-configurations have an energy of at least `θ J`, and inside a small set they have at least the
-energy `J` in the `h_b` that vanish on `q`. -/
-structure IsVacuumPair (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J θ μ : ℝ) (a q : 𝔼 → κ)
-    (𝒮 : Set (Finset 𝔼)) (Sm : Finset 𝔼 → Prop) (Λ : Finset 𝔼 → Set (B → ℝ)) : Prop where
+/-- **A vacuum `a` and a false vacuum `q`.** The energy of a configuration is `∑_b ω_b h_b`. The
+energies vanish on `a`; on `q` they are at least `θ μ |X|` inside `X`, for the sets `X` in a class
+`𝒮`, for example connected sets. `Sm` are the small sets, and `Λ X` are the labels of `a` and, if
+`X` is small, of `q`. For the sets that are not in the class all labels are in `Λ X`, so that the
+conditions on the energy are empty. The other configurations have an energy of at least `θ J`, and
+inside a small set they differ from `q` by at least `J`. The energy of `q` inside a small set is at
+most `J` if the weights are left out: with a large weight of these energies a small set can have
+any number of sites. -/
+structure IsVacuumPair (ω : B → ℝ) (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J θ μ : ℝ)
+    (a q : 𝔼 → κ) (𝒮 : Set (Finset 𝔼)) (Sm : Finset 𝔼 → Prop) (Λ : Finset 𝔼 → Set (B → ℝ)) :
+    Prop where
+  one_le : ∀ b, 1 ≤ ω b
   nonneg : ∀ b x, 0 ≤ h b x
   zero : ∀ b, h b a = 0
   small_mono : ∀ X Z, X ⊆ Z → Sm Z → Sm X
   mem_iff : ∀ X ∈ 𝒮, ∀ l, l ∈ Λ X ↔ l = energyLabel h I X a ∨ Sm X ∧ l = energyLabel h I X q
   mem_of_notMem : ∀ X ∉ 𝒮, ∀ l, l ∈ Λ X
   ne : ∀ X ∈ 𝒮, X.Nonempty → energyLabel h I X a ≠ energyLabel h I X q
-  gap : ∀ X x, energyLabel h I X x ∉ Λ X → θ * J ≤ labelEnergy (energyLabel h I X x)
-  gap_small : ∀ X x, Sm X → energyLabel h I X x ∉ Λ X → J ≤ excess h q (energyLabel h I X x)
-  change_small : ∀ X x, Sm X → energyLabel h I X x ∉ Λ X → excess h q (energyLabel h I X x) ≤
-    2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X q))
-  cap_small : ∀ X x, Sm X → labelEnergy (energyLabel h I X x) ≤ excess h q (energyLabel h I X x) + J
-  mass : ∀ X ∈ 𝒮, θ * (μ * X.card) ≤ labelEnergy (energyLabel h I X q)
-  mass_small : ∀ X : Finset 𝔼, Sm X → μ * X.card ≤ J
+  gap : ∀ X x, energyLabel h I X x ∉ Λ X → θ * J ≤ weightedEnergy ω (energyLabel h I X x)
+  gap_small : ∀ X x, Sm X → energyLabel h I X x ∉ Λ X →
+    J ≤ excess ω h I q X (energyLabel h I X x)
+  cap : ∀ X, Sm X → labelEnergy (energyLabel h I X q) ≤ J
+  mass : ∀ X ∈ 𝒮, θ * (μ * X.card) ≤ weightedEnergy ω (energyLabel h I X q)
+  mass_le : ∀ X, Sm X → X.Nonempty → μ ≤ J
 
 namespace IsVacuumPair
 
-variable (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
+variable (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ)
 
 include hp
 
@@ -77,8 +85,13 @@ theorem label_zero (X : Finset 𝔼) : energyLabel h I X a = 0 := by
   rw [energyLabel, hp.zero, ite_self]; rfl
 
 /-- The excess from the vacuum is the energy. -/
-theorem excess_eq (l : B → ℝ) : excess h a l = labelEnergy l :=
-  Finset.sum_congr rfl fun b _ ↦ by rw [excessAt, ite_eq_left (hp.zero b)]
+theorem excess_eq (X : Finset 𝔼) (l : B → ℝ) : excess ω h I a X l = weightedEnergy ω l :=
+  Finset.sum_congr rfl fun b _ ↦ by rw [excessAt, hp.label_zero X, Pi.zero_apply, sub_zero]
+
+/-- The energy inside a small set without the weights. -/
+theorem cap_small (X : Finset 𝔼) (hX : Sm X) (l : B → ℝ) :
+    labelEnergy l ≤ excess ω h I q X l + J :=
+  (labelEnergy_le_excess_add hp.one_le l).trans (add_le_add le_rfl (hp.cap X hX))
 
 theorem mem_mono (hZ : Z ∈ 𝒮) (hXZ : X ⊆ Z) {x : 𝔼 → κ} (hx : energyLabel h I Z x ∈ Λ Z) :
     energyLabel h I X x ∈ Λ X := by
@@ -99,6 +112,23 @@ theorem mem_a (X : Finset 𝔼) {l : B → ℝ} (hl : l = energyLabel h I X a) :
 theorem mem_q (hS : Sm X) {l : B → ℝ} (hl : l = energyLabel h I X q) : l ∈ Λ X := by
   by_cases hX : X ∈ 𝒮
   exacts [(hp.mem_iff X hX l).2 (.inr ⟨hS, hl⟩), hp.mem_of_notMem X hX l]
+
+/-- **Inside a small set the configurations that differ from `q` have an excess of at least
+`θ μ`.** -/
+theorem le_excess_of_ne (hθ : 0 ≤ θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ) (hS : X ∈ 𝒮) (hX : X.Nonempty)
+    (hs : Sm X) {x : 𝔼 → κ} (hx : energyLabel h I X x ≠ energyLabel h I X q) :
+    θ * μ ≤ excess ω h I q X (energyLabel h I X x) := by
+  by_cases h1 : energyLabel h I X x ∈ Λ X
+  · rcases (hp.mem_iff X hS _).1 h1 with h2 | ⟨-, h2⟩
+    · have h3 : excess ω h I q X (energyLabel h I X x) =
+          weightedEnergy ω (energyLabel h I X q) := Finset.sum_congr rfl fun b _ ↦ by
+        rw [excessAt, h2, hp.label_zero X, Pi.zero_apply, zero_sub, abs_neg]
+      rw [h3]
+      refine le_trans (mul_le_mul_of_nonneg_left (le_mul_of_one_le_right hμ ?_) hθ) (hp.mass X hS)
+      exact_mod_cast hX.card_pos
+    · exact absurd h2 hx
+  · refine le_trans ?_ (hp.gap_small X x hs h1)
+    nlinarith [hp.mass_le X hs hX]
 
 /-- For a set that is not in the class every configuration is low. -/
 theorem lowCut_of_notMem (hX : X ∉ 𝒮) : lowCut h I Λ X = 1 :=
@@ -205,8 +235,8 @@ end IsVacuumPair
 
 /-- **The spaces of local operators.** On `a` and on `q` a local operator is a constant. The two
 constants can differ. Operators on fewer than `n₀` sites do not connect `a` and `q`. -/
-structure IsVacuumSpace [Fintype 𝔼] (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (a q : 𝔼 → κ)
-    (𝒮 : Set (Finset 𝔼)) (Sm : Finset 𝔼 → Prop)
+structure IsVacuumSpace [Fintype 𝔼] [Fintype B] (ω : B → ℝ) (h : B → (𝔼 → κ) → ℝ)
+    (I : B → Finset 𝔼) (a q : 𝔼 → κ) (𝒮 : Set (Finset 𝔼)) (Sm : Finset 𝔼 → Prop)
     (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (n₀ : ℕ) :
     Prop extends IsLocalSpace h I 𝒞 where
   /-- There are no operators for the sets that are not in the class. -/
@@ -221,24 +251,30 @@ structure IsVacuumSpace [Fintype 𝔼] (h : B → (𝔼 → κ) → ℝ) (I : B 
     vacCut h I p X * A * vacCut h I p X = (c : ℂ) • vacCut h I p X ∧ (c : ℂ) • 1 ∈ 𝒞 X
   /-- An operator on few sites does not connect the vacua. -/
   offdiag : ∀ X, Sm X → X.card < n₀ → ∀ A ∈ 𝒞 X, vacCut h I a X * A * vacCut h I q X = 0
+  /-- **The change of the energy from `q`.** For a configuration that an operator on a small set
+  reaches from `q` the change of the energy is at least half of the excess. In a lattice model all
+  walls of such a configuration are inside the set. -/
+  change : ∀ X, Sm X → ∀ A ∈ 𝒞 X, A * vacCut h I q X = A → ∀ ψ x, A ψ x ≠ 0 →
+    energyLabel h I X x ≠ energyLabel h I X a → excess ω h I q X (energyLabel h I X x) ≤
+      2 * (weightedEnergy ω (energyLabel h I X x) - weightedEnergy ω (energyLabel h I X q))
 
 namespace IsVacuumSpace
 
 variable [Fintype 𝔼] {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {n₀ : ℕ}
 
-theorem vacCut_mul_mem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (p : 𝔼 → κ) (hT : T ∈ 𝒞 X) :
+theorem vacCut_mul_mem (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (p : 𝔼 → κ) (hT : T ∈ 𝒞 X) :
     vacCut h I p X * T ∈ 𝒞 X := by
   classical
   refine h𝒞.diagonal_mul X T hT _ (fun l ↦ if l = energyLabel h I X p then 1 else 0) fun ψ x ↦ ?_
   rw [vacCut, labelCut_apply]
   split_ifs <;> simp
 
-theorem mul_vacCut_mem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (p : 𝔼 → κ) (hT : T ∈ 𝒞 X) :
+theorem mul_vacCut_mem (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (p : 𝔼 → κ) (hT : T ∈ 𝒞 X) :
     T * vacCut h I p X ∈ 𝒞 X := by
   have h1 := h𝒞.star_mem X _ (h𝒞.vacCut_mul_mem p (h𝒞.star_mem X T hT))
   rwa [star_mul, star_star, star_vacCut] at h1
 
-theorem lowCut_mul_mem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hT : T ∈ 𝒞 X) :
+theorem lowCut_mul_mem (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hT : T ∈ 𝒞 X) :
     lowCut h I Λ X * T ∈ 𝒞 X := by
   classical
   refine h𝒞.diagonal_mul X T hT _ (fun l ↦ if l ∈ Λ X then 1 else 0) fun ψ x ↦ ?_
@@ -246,7 +282,7 @@ theorem lowCut_mul_mem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hT : T
   · rw [lowCut_apply_of_mem hx, one_mul]
   · rw [lowCut_apply_of_notMem hx, zero_mul]
 
-theorem mul_lowCut_mem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hT : T ∈ 𝒞 X) :
+theorem mul_lowCut_mem (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hT : T ∈ 𝒞 X) :
     T * lowCut h I Λ X ∈ 𝒞 X := by
   have h1 := h𝒞.star_mem X _ (h𝒞.lowCut_mul_mem (Λ := Λ) (h𝒞.star_mem X T hT))
   rwa [star_mul, star_star, IsVacuumPair.star_lowCut] at h1
@@ -268,7 +304,7 @@ theorem one_le_norm_vacCut (p : 𝔼 → κ) (X : Finset 𝔼) : 1 ≤ ‖vacCut
   exact le_of_mul_le_mul_right (by rwa [one_mul]) h5
 
 /-- The multiples of `1` in the space of a set that is not in the class. -/
-theorem eq_zero_of_notMem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hX : X ∉ 𝒮) {d : ℝ}
+theorem eq_zero_of_notMem (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hX : X ∉ 𝒮) {d : ℝ}
     (hd : (d : ℂ) • 1 ∈ 𝒞 X) : d = 0 := by
   have h1 := congrArg (fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 a) a)
     (h𝒞.eq_zero X hX _ hd)
@@ -277,7 +313,7 @@ theorem eq_zero_of_notMem (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hX 
   exact_mod_cast h1
 
 /-- The size of the constant on a vacuum of small energy. -/
-theorem exists_const (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hJ : 0 < J) (hT : T ∈ 𝒞 X)
+theorem exists_const (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hJ : 0 < J) (hT : T ∈ 𝒞 X)
     (hTs : IsSelfAdjoint T) (hτ : 0 ≤ τ) (hTτ : HasEnergyColumn h I J X T τ) {p : 𝔼 → κ}
     (hp : p = a ∨ p = q) (hpJ : labelEnergy (energyLabel h I X p) ≤ J) :
     ∃ c : ℝ, vacCut h I p X * T * vacCut h I p X = (c : ℂ) • vacCut h I p X ∧
@@ -294,8 +330,8 @@ open Classical in
 /-- **The parts of a local operator** on a nonempty set. The constant is the one of the vacuum `a`,
 and on a small set the multiple `d` of the projection on `q` is the difference of the constants. On
 a large set `q` is not low, and its columns are contained in `N`. -/
-theorem exists_parts (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hS : X ∈ 𝒮) (hX : X.Nonempty)
+theorem exists_parts (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hS : X ∈ 𝒮) (hX : X.Nonempty)
     (hT : T ∈ 𝒞 X)
     (hTs : IsSelfAdjoint T) (hτ : 0 ≤ τ) (hTτ : HasEnergyColumn h I J X T τ) :
     ∃ (c d : ℝ) (R N : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
@@ -375,9 +411,7 @@ theorem exists_parts (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
     noncomm_ring
   have hτJ : 0 ≤ τ * J := mul_nonneg hτ hJ.le
   by_cases hSm : Sm X
-  · have hqJ : labelEnergy (energyLabel h I X q) ≤ J := by
-      have := hp.cap_small X q hSm
-      rwa [excess_self, zero_add] at this
+  · have hqJ : labelEnergy (energyLabel h I X q) ≤ J := hp.cap X hSm
     obtain ⟨c', hc', hcm', hcτ'⟩ := h𝒞.exists_const hJ hT hTs hτ hTτ (.inr rfl) hqJ
     have hLPQ : L = P + Q := by rw [hL, hp.lowCut_eq hS hX, ite_eq_left hSm]
     set R := P * T * Q + star (P * T * Q) with hR

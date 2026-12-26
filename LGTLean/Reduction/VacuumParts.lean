@@ -34,7 +34,7 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
-  {p : 𝔼 → κ} {X : Finset 𝔼} {T O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J τ o : ℝ}
+  {p : 𝔼 → κ} {X : Finset 𝔼} {T O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {J τ o : ℝ} {ω : B → ℝ}
 
 /-! ### Adjoints -/
 
@@ -71,10 +71,10 @@ theorem hasColumn_starAt (hT : T * vacCut h I p X = T) (ho : 0 ≤ o) {g : (B �
   exacts [le_rfl, mul_nonneg hg0 ho]
 
 /-- **A creator from `p` minus its adjoint raises the energy by a bounded amount.** -/
-theorem IsCreatorAt.hasRaise {t : B → ℝ} (hO : IsCreatorAt h I p X O t) {Λ : Finset 𝔼 → Set (B → ℝ)}
-    (hP : lowCut h I Λ X * O = 0) (hJ : 0 < J)
-    (hΛ : ∀ x, energyLabel h I X x ∉ Λ X → J ≤ excess h p (energyLabel h I X x))
-    (hcap : ∀ x, labelEnergy (energyLabel h I X x) ≤ excess h p (energyLabel h I X x) + J) :
+theorem IsCreatorAt.hasRaise {t : B → ℝ} (hO : IsCreatorAt ω h I p X O t)
+    {Λ : Finset 𝔼 → Set (B → ℝ)} (hP : lowCut h I Λ X * O = 0) (hJ : 0 < J)
+    (hΛ : ∀ x, energyLabel h I X x ∉ Λ X → J ≤ excess ω h I p X (energyLabel h I X x))
+    (hcap : ∀ x, labelEnergy (energyLabel h I X x) ≤ excess ω h I p X (energyLabel h I X x) + J) :
     HasRaise h I J X (O - star O) (3 * ((∑ b, t b) / J)) := by
   have ht : 0 ≤ (∑ b, t b) / J := div_nonneg (Finset.sum_nonneg fun b _ ↦ hO.nonneg b) hJ.le
   have hp : labelEnergy (energyLabel h I X p) ≤ J := by
@@ -84,9 +84,9 @@ theorem IsCreatorAt.hasRaise {t : B → ℝ} (hO : IsCreatorAt h I p X O t) {Λ 
   have h2 := hasColumn_starAt hO.mul_vac ht (g := 1) zero_le_one h1
   have h3 := hasColumn_starAt hO.mul_vac ht (g := labelEnergy) (labelEnergy_nonneg _) h1
   have h4 : HasColumn (energyLabel h I X) labelEnergy O fun _ ↦ 2 * ∑ b, t b := fun l F ↦ by
-    have h5 : ∑ k ∈ F, excess h p k * ‖labelCut (energyLabel h I X) k * O *
+    have h5 : ∑ k ∈ F, excess ω h I p X k * ‖labelCut (energyLabel h I X) k * O *
         labelCut (energyLabel h I X) l‖ ≤ ∑ b, t b := by
-      calc _ = ∑ b, ∑ k ∈ F, excessAt h p k b * ‖labelCut (energyLabel h I X) k * O *
+      calc _ = ∑ b, ∑ k ∈ F, excessAt ω h I p X k b * ‖labelCut (energyLabel h I X) k * O *
             labelCut (energyLabel h I X) l‖ := by
             rw [Finset.sum_comm]
             exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_mul _ _ _
@@ -94,7 +94,7 @@ theorem IsCreatorAt.hasRaise {t : B → ℝ} (hO : IsCreatorAt h I p X O t) {Λ 
     have h6 := h1 l F
     simp only [Pi.one_apply, one_mul] at h6
     have h7 : ∀ k, labelEnergy k * ‖labelCut (energyLabel h I X) k * O *
-        labelCut (energyLabel h I X) l‖ ≤ excess h p k * ‖labelCut (energyLabel h I X) k * O *
+        labelCut (energyLabel h I X) l‖ ≤ excess ω h I p X k * ‖labelCut (energyLabel h I X) k * O *
           labelCut (energyLabel h I X) l‖ + J * ‖labelCut (energyLabel h I X) k * O *
             labelCut (energyLabel h I X) l‖ := fun k ↦ by
       by_cases hk : labelCut (energyLabel h I X) k * O * labelCut (energyLabel h I X) l = 0
@@ -127,12 +127,14 @@ theorem IsCreatorAt.hasRaise {t : B → ℝ} (hO : IsCreatorAt h I p X O t) {Λ 
 every matrix element multiplied by the change of the energy. -/
 theorem hasEnergyCommutator_creatorAt {M : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     (hO : IsAdmissible h I X O) (hOP : O * vacCut h I p X = O) (hpos : ∀ b x, 0 ≤ h b x)
-    (hM : ∀ x y, M (ketL2 y) x = (labelEnergy (energyLabel h I X x) -
-      labelEnergy (energyLabel h I X p) : ℝ) * O (ketL2 y) x) :
-    HasEnergyCommutator (fun x ↦ ∑ b, h b x) (O - star O) (-(M + star M)) := by
+    (hω : ∀ b, 0 ≤ ω b)
+    (hM : ∀ x y, M (ketL2 y) x = (weightedEnergy ω (energyLabel h I X x) -
+      weightedEnergy ω (energyLabel h I X p) : ℝ) * O (ketL2 y) x) :
+    HasEnergyCommutator (fun x ↦ ∑ b, ω b * h b x) (O - star O) (-(M + star M)) := by
   classical
-  have hd : ∀ x y, O (ketL2 y) x ≠ 0 → (∑ b, h b x : ℝ) = labelEnergy (energyLabel h I X x) -
-      labelEnergy (energyLabel h I X p) + ∑ b, h b y := fun x y hxy ↦ by
+  have hd : ∀ x y, O (ketL2 y) x ≠ 0 → (∑ b, ω b * h b x : ℝ) =
+      weightedEnergy ω (energyLabel h I X x) -
+      weightedEnergy ω (energyLabel h I X p) + ∑ b, ω b * h b y := fun x y hxy ↦ by
     have hy : energyLabel h I X y = energyLabel h I X p := by
       by_contra h0
       refine hxy ?_
@@ -144,15 +146,15 @@ theorem hasEnergyCommutator_creatorAt {M : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 �
         · subst hz; rw [ite_eq_right h0]; rfl
         · rw [ite_eq_right hz, ite_self]; rfl)
       rw [h1, map_zero]; rfl
-    rw [← hy, labelEnergy, labelEnergy, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    rw [← hy, weightedEnergy, weightedEnergy, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun b _ ↦ ?_
     simp only [energyLabel]
     by_cases hb : I b ⊆ X
     · rw [ite_eq_left hb, ite_eq_left hb, abs_of_nonneg (hpos b x), abs_of_nonneg (hpos b y),
-        sub_add_cancel]
+        abs_of_nonneg (hω b), sub_add_cancel]
     · rw [ite_eq_right hb, ite_eq_right hb, sub_self, zero_add, hO b hb x y hxy]
-  have h1 : ∀ x y, ((∑ b, h b x : ℝ) : ℂ) * O (ketL2 y) x =
-      O (ketL2 y) x * ((∑ b, h b y : ℝ) : ℂ) + M (ketL2 y) x := fun x y ↦ by
+  have h1 : ∀ x y, ((∑ b, ω b * h b x : ℝ) : ℂ) * O (ketL2 y) x =
+      O (ketL2 y) x * ((∑ b, ω b * h b y : ℝ) : ℂ) + M (ketL2 y) x := fun x y ↦ by
     by_cases hxy : O (ketL2 y) x = 0
     · rw [hM, hxy]; ring
     · rw [hM, hd x y hxy]; push_cast; ring

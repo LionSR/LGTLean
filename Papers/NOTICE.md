@@ -367,6 +367,15 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2409.10612v2](https://arxiv.org/abs/2409.10612v2) | Duality-preserving deformation of 3+1d lattice $\mathbb Z_2$ gauge theory with exact gapped ground states | Pranay Gorantla, Tzu-Chen Huang | `Deformed_3+1d.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2610.00464v1](https://arxiv.org/abs/2610.00464v1) | Clifford-hierarchy stabilizer formalism with applications to twisted quantum doubles | Christopher Fechisin, Kieran Cooney, Mathi Raja, Victor V. Albert, Dominic J. Williamson, Kyle Kawagoe, Seth Musser | `arXiv_v1.tex` | CC BY 4.0 |
 | [arXiv:2601.00064v3](https://arxiv.org/abs/2601.00064v3) | Pauli stabilizer formalism for topological quantum field theories and generalized statistics | Yitao Feng, Hanyu Xue, Ryohei Kobayashi, Po-Shen Hsin, Yu-An Chen | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2001.00550v3](https://arxiv.org/abs/2001.00550v3) | Cost Function Dependent Barren Plateaus in Shallow Parametrized Quantum Circuits | M. Cerezo, Akira Sone, Tyler Volkoff, Lukasz Cincio, Patrick J. Coles | `Arxiv_Final.tex` | arXiv non-exclusive |
+| [arXiv:2011.10530v2](https://arxiv.org/abs/2011.10530v2) | On barren plateaus and cost function locality in variational quantum algorithms | Alexey Uvarov, Jacob Biamonte | `main.tex` | arXiv non-exclusive |
+| [arXiv:2203.06174v1](https://arxiv.org/abs/2203.06174v1) | Quantifying the barren plateau phenomenon for a model of unstructured variational ansätze | John Napp | `main.tex` | arXiv non-exclusive |
+| [arXiv:2309.12681v3](https://arxiv.org/abs/2309.12681v3) | Tight and Efficient Gradient Bounds for Parameterized Quantum Circuits | Alistair Letcher, Stefan Woerner, Christa Zoufal | `no_bps_v2.tex` | CC BY 4.0 |
+| [arXiv:2511.13408v3](https://arxiv.org/abs/2511.13408v3) | Taming Barren Plateaus in Arbitrary Parameterized Quantum Circuits without Sacrificing Expressibility | Zhenyu Chen, Yuguo Shao, Zhengwei Liu, Zhaohui Wei | `SM/SM.tex` | arXiv non-exclusive |
+| [arXiv:1904.04266v2](https://arxiv.org/abs/1904.04266v2) | Ergodicity-breaking arising from Hilbert space fragmentation in dipole-conserving Hamiltonians | Pablo Sala, Tibor Rakovszky, Ruben Verresen, Michael Knap, Frank Pollmann | `Fractons_1D_FINAL.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2409.13510v1](https://arxiv.org/abs/2409.13510v1) | Simulating the Schwinger Model with a Regularized Variational Quantum Imaginary Time Evolution | Xiao-Wei Li, Fei Li, Jiapei Zhuang, Man-Hong Yung | `main.tex` | CC BY 4.0 |
+| [arXiv:2411.01079v1](https://arxiv.org/abs/2411.01079v1) | Adiabatic state preparation for digital quantum simulations of QED in 1 + 1D | Matteo D'Anna, Marina Krstic Marinkovic, Joao C. Pinto Barros | `apssamp.tex` | CC BY 4.0 |
+| [arXiv:2610.27080v1](https://arxiv.org/abs/2610.27080v1) | Rényi multi-entropy of graph states and the $n -> 1$ limit | Sriram Akella, Abhijit Gadde | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
