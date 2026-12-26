@@ -135,7 +135,7 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 1. finite matrices, with fermions (done);
 2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint (done);
-3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Left: the product over the sites, and the terms of `H`;
+3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. Left: the terms of `H` on a lattice, with the product of the mirror images over the links and vertices of the right half;
 4. the limit;
 5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
 
@@ -155,7 +155,11 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 `LGTLean/Net/ReflectionTransfer.lean`: `LGT.trace_exp_nonneg_of_intertwines`, reflection positivity with fermions for a system that is embedded in two halves by an isometry `W` with `W W* = Σ Q ⊗ Q̄`.
 
-The two halves of a lattice are not in Lean.
+`LGTLean/Net/GluedHalves.lean`: `LGT.trace_exp_nonneg_of_gluing`, reflection positivity for two parts with the states `X` joined by cut sites, with an exponent of operators of either part, an energy of the cut sites, even couplings `Σ B_α ⊗ Z_{αβ} ⊗ B'_β` and odd ones `± i Σ A_α f ⊗ Z_{αβ} ⊗ A'_β`. The operators `Z_{αβ}` of the cut sites have to be split as `Σ_k z_{αk} ⊗ z̄_{βk}`; products over several cut sites are again split (`LGT.IsSplitBy.pi`).
+
+`LGTLean/Realization/CutLink.lean`: for a link of a compact matrix group, restricted to the states with electric energy at most `r`, the splitting is an isometry `w` without an error of the cutoff (`cutMatrix_conjTranspose_mul_self`), the restricted link variables are split (`isSplitBy_linkU`), `E²` acts on either half, and `w w* = Σ Q ⊗ Q̄` (`exists_cutMatrix_mul_conjTranspose`).
+
+These hypotheses have not been put together for the Hamiltonian of a lattice: the two halves of a lattice are not in Lean.
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
 
