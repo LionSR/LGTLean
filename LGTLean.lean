@@ -635,6 +635,7 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
+import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian

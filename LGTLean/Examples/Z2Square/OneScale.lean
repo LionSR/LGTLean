@@ -3,23 +3,25 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.BoxDualDecay
-import LGTLean.Examples.Z2Square.ClassicalModel
+import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Net.OneScale
+import LGTLean.Net.ShellScales
 
 /-!
 # The toric code in two fields: the influence of the boundary at one scale
 
 The classical model of `LGTLean/Examples/Z2Square/ClassicalModel.lean` with the time step
-`1/(m + 1)`, in a box with the radius `r` in space and `r` units of time around a plaquette or a
-link. This is Lemma 17 of section 4.5 of `docs/conjectures/z2_phase_diagram.md`.
+`1/(m + 1)`, in a box with `r` blocks to each side of the corner of a plaquette or a link; a block
+has the side one in space and `m + 1` steps in time. This is Lemma 17 of section 4.5 of
+`docs/conjectures/z2_phase_diagram.md`.
 
-`LGT.Z2.exists_oscillation_le`: if the finite criterion holds for the pure gauge theory, that is, in
-its phase with topological order, then for infinitely many `m`, for all `r ≥ 1` and all couplings
-`s ≥ 0` of the second field, the mean of the plaquette or the link changes between free links and
-fixed links in the boundary by at most
-`3 (2r+2)³ s + 2 (2r+2)² e^{-2Jr} + 8 e^{-cr}`. The constant `c > 0` does not depend on `m`, `r`
-and `s`. So the influence is small for a large `r` and then a small `s`.
+* `LGT.Z2.oscillation_le`: for every time step with the finite criterion of the pure gauge theory
+  (`LGT.Z2.IsGoodStep`), for all `r ≥ 1` and all couplings `s ≥ 0` of the second field, the mean of
+  the plaquette or the link, without its own coupling, changes between free links and fixed links in
+  the boundary by at most
+  `3 (2r+1)³ s + (1 + e^{2J}) (2r+1)² e^{-2Jr} + 8 e^{-cr}`, `c = log 2 / (M + R + 2)`.
+* `LGT.Z2.exists_oscillation_le_pow`: so it is at most `C (s r³ + r³ e^{-c' r})`, where `C` and
+  `c' > 0` do not depend on `m`, `r` and `s`. It is small for a large `r` and then a small `s`.
 -/
 
 open Finset Filter LGT.Ising LGT.SpinClusters LGT.CubicCells
@@ -34,130 +36,93 @@ namespace LGT.Z2
 
 open GroupElement
 
-/-- The radii of the box: `r` in space and `r` units of time. -/
-def scaleRadius (r m : ℕ) : Fin 3 → ℕ
-  | 0 => r
-  | 1 => r
-  | 2 => r * (m + 1)
-
-/-- The sides of the box around a cell. -/
-def scaleSides (r m : ℕ) (j : Fin 3) : ℕ := 2 * scaleRadius r m j + 1
-
-/-- The cells at the middle of the box. -/
-def IsCentral (r m : ℕ) : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m) → Prop
-  | .inl p => ∀ j, (p.val.1 j : ℕ) = scaleRadius r m j
-  | .inr l => ∀ j, (l.val.1 j : ℕ) = scaleRadius r m j
-
-/-- The directions of the dual model: the time is `none`. -/
-def dualDirection : Fin 3 ≃ Option (Fin 2) where
-  toFun
-    | 0 => some 0
-    | 1 => some 1
-    | 2 => none
-  invFun
-    | none => 2
-    | some 0 => 0
-    | some 1 => 1
-  left_inv j := by fin_cases j <;> rfl
-  right_inv i := by
-    rcases i with - | i
-    · rfl
-    · fin_cases i <;> rfl
-
-/-- The dual of the couplings of the plaquettes. -/
-theorem dual_plaqCoupling (κ β : ℝ) (m : ℕ) (k : Fin 3) :
-    (1 - plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k) /
-      (1 + plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) k) =
-        stepPlane κ β m (dualDirection k) := by
-  have h1 : κ / ((m : ℝ) + 1) = 1 / ((m : ℝ) + 1) * κ := by ring
-  have h2 : -(2 * β) / ((m : ℝ) + 1) = 1 / ((m : ℝ) + 1) * (-(2 * β)) := by ring
-  fin_cases k
-  · change _ = spaceCoupling (κ / ((m : ℝ) + 1))
-    rw [h1]
-    rfl
-  · change _ = spaceCoupling (κ / ((m : ℝ) + 1))
-    rw [h1]
-    rfl
-  · change _ = timeCoupling (-(2 * β) / ((m : ℝ) + 1))
-    rw [h2]
-    rfl
-
-theorem scaleRadius_pos {r : ℕ} (hr : 0 < r) (m : ℕ) (j : Fin 3) : 0 < scaleRadius r m j := by
-  fin_cases j
-  exacts [hr, hr, Nat.mul_pos hr m.succ_pos]
+/-- The sides of the box with `r` blocks to each side of its middle. -/
+def scaleSides (r m : ℕ) (j : Fin 3) : ℕ := 2 * blockSide 2 (m + 1) j * r
 
 /-- The error of the inner links in units of the box. -/
-theorem linkError_le {J s : ℝ} (hs : 0 ≤ s) {r : ℕ} (m : ℕ) :
-    linkError (scaleSides r m) (scaleRadius r m 2) (Real.tanh (1 / ((m : ℝ) + 1) * s))
+theorem linkError_le {J s : ℝ} (hJ : 0 ≤ J) (hs : 0 ≤ s) {r : ℕ} (hr : 0 < r) (m : ℕ) :
+    linkError (scaleSides r m) ((m + 1) * r) (Real.tanh (1 / ((m : ℝ) + 1) * s))
       (Real.exp (-(2 * (1 / ((m : ℝ) + 1) * J)))) ≤
-        3 * (2 * r + 2) ^ 3 * s + 2 * (2 * r + 2) ^ 2 * Real.exp (-(2 * J * r)) := by
+        3 * (2 * r + 1) ^ 3 * s +
+          (1 + Real.exp (2 * J)) * (2 * r + 1) ^ 2 * Real.exp (-(2 * J * r)) := by
   have hm : (0 : ℝ) < m + 1 := by positivity
   have hd : 0 ≤ 1 / ((m : ℝ) + 1) * s := by positivity
-  have hq : Real.exp (-(2 * (1 / ((m : ℝ) + 1) * J))) ^ (r * (m + 1)) =
-      Real.exp (-(2 * J * r)) := by
-    rw [← Real.exp_natCast_mul]
+  have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  set q := Real.exp (-(2 * (1 / ((m : ℝ) + 1) * J))) with hqd
+  have hq : q ^ ((m + 1) * r) = Real.exp (-(2 * J * r)) := by
+    rw [hqd, ← Real.exp_natCast_mul]
     congr 1
     push_cast
     field_simp
-  have h2 : scaleSides r m 2 - 1 - scaleRadius r m 2 = r * (m + 1) := by
-    change 2 * (r * (m + 1)) + 1 - 1 - r * (m + 1) = _
+  have hrm : 1 ≤ (m + 1) * r := Nat.mul_pos m.succ_pos hr
+  have h2 : scaleSides r m 2 - 1 - (m + 1) * r = (m + 1) * r - 1 := by
+    change 2 * (m + 1) * r - 1 - (m + 1) * r = _
+    rw [mul_assoc]
     omega
+  have hq' : q ^ ((m + 1) * r - 1) ≤ Real.exp (2 * J) * Real.exp (-(2 * J * r)) := by
+    rw [← hq]
+    have h3 : q * Real.exp (2 * J) ≥ 1 := by
+      rw [hqd, ← Real.exp_add]
+      refine Real.one_le_exp ?_
+      have h4 : 1 / ((m : ℝ) + 1) * J ≤ J :=
+        mul_le_of_le_one_left hJ ((div_le_one hm).2 (by linarith))
+      linarith
+    calc q ^ ((m + 1) * r - 1) ≤ q ^ ((m + 1) * r - 1) * (q * Real.exp (2 * J)) :=
+          le_mul_of_one_le_right (pow_nonneg (Real.exp_pos _).le _) h3
+      _ = Real.exp (2 * J) * q ^ ((m + 1) * r - 1 + 1) := by ring
+      _ = _ := by rw [Nat.sub_add_cancel hrm]
   have hcard : (Fintype.card (BoxLink (scaleSides r m)) : ℝ) ≤
-      3 * (2 * r + 2) ^ 3 * (m + 1) := by
+      3 * (2 * r + 1) ^ 3 * (m + 1) := by
     have h3 : Fintype.card (BoxLink (scaleSides r m)) ≤
         Fintype.card (BoxVertex (scaleSides r m) × Fin 3) := Fintype.card_subtype_le _
     have h4 : Fintype.card (BoxVertex (scaleSides r m) × Fin 3) =
-        (2 * r + 1 + 1) * (2 * r + 1 + 1) * (2 * (r * (m + 1)) + 1 + 1) * 3 := by
+        (2 * 1 * r + 1) * (2 * 1 * r + 1) * (2 * (m + 1) * r + 1) * 3 := by
       rw [Fintype.card_prod, Fintype.card_pi, Fin.prod_univ_three]
       simp only [Fintype.card_fin]
       rfl
     have h5 : (Fintype.card (BoxLink (scaleSides r m)) : ℝ) ≤
-        (2 * r + 1 + 1) * (2 * r + 1 + 1) * (2 * (r * (m + 1)) + 1 + 1) * 3 := by
+        (2 * 1 * r + 1) * (2 * 1 * r + 1) * (2 * (m + 1) * r + 1) * 3 := by
       exact_mod_cast h3.trans h4.le
+    rw [mul_one] at h5
     refine h5.trans ?_
-    have hr : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    have h6 : (2 * (r * ((m : ℝ) + 1)) + 1 + 1) ≤ (2 * r + 2) * (m + 1) := by nlinarith
-    calc _ ≤ (2 * (r : ℝ) + 1 + 1) * (2 * r + 1 + 1) * ((2 * r + 2) * (m + 1)) * 3 := by gcongr
+    have h6 : 2 * ((m : ℝ) + 1) * r + 1 ≤ (2 * r + 1) * (m + 1) := by nlinarith
+    calc _ ≤ (2 * (r : ℝ) + 1) * (2 * r + 1) * ((2 * r + 1) * (m + 1)) * 3 := by gcongr
       _ = _ := by ring
   have h3 : Real.tanh (1 / ((m : ℝ) + 1) * s) ≤ 1 / ((m : ℝ) + 1) * s := tanh_le_self hd
   have h4 : 0 ≤ Real.tanh (1 / ((m : ℝ) + 1) * s) := tanh_nonneg hd
-  rw [linkError, h2, show scaleRadius r m 2 = r * (m + 1) from rfl, hq]
-  refine add_le_add ?_ (le_of_eq ?_)
-  · calc _ ≤ 3 * (2 * (r : ℝ) + 2) ^ 3 * (m + 1) * (1 / ((m : ℝ) + 1) * s) := by gcongr
+  rw [linkError, h2, hq]
+  refine add_le_add ?_ ?_
+  · calc _ ≤ 3 * (2 * (r : ℝ) + 1) ^ 3 * (m + 1) * (1 / ((m : ℝ) + 1) * s) := by gcongr
       _ = _ := by field_simp
-  · change (((2 * r + 1 + 1) * (2 * r + 1 + 1) : ℕ) : ℝ) * _ = _
+  · change (((2 * 1 * r + 1) * (2 * 1 * r + 1) : ℕ) : ℝ) * _ ≤ _
+    rw [mul_one]
     push_cast
-    ring
+    calc _ ≤ (2 * (r : ℝ) + 1) * (2 * r + 1) *
+          (Real.exp (-(2 * J * r)) + Real.exp (2 * J) * Real.exp (-(2 * J * r))) := by gcongr
+      _ = _ := by ring
 
-/-- The finite criterion at the time step `1/(m + 1)`, for a box with the sides `M + 1` in space and
-`R + 1` in time. -/
-def IsGoodStep (κ β : ℝ) (M R m : ℕ) : Prop :=
-  ∃ S : Finset (Box (sides (M + 1) ((R + 1) * (m + 1)))), Disjoint S (Ising.walls _) ∧
-    ∃ x₀ ∈ S, exitWeight _ (stepPlane κ β m) S x₀ ≤ 1 / 2
-
-theorem hasFiniteCriterion_iff {κ β : ℝ} :
-    HasFiniteCriterion κ β ↔ ∃ M R : ℕ, ∃ᶠ m : ℕ in atTop, IsGoodStep κ β M R m := Iff.rfl
+theorem collapse_zero {n : Fin 3 → ℕ} (q : Option (BoxCube n)) : collapse 0 n q = q := by
+  rcases q with - | q
+  · exact collapse_none fun ⟨_, h, _⟩ ↦ by simp at h
+  · exact collapse_some fun j ↦ ⟨Nat.zero_le _, (q j).isLt⟩
 
 /-- **The influence of the boundary at one scale**, for every time step with the finite
 criterion. -/
-theorem oscillation_le {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0) (hJ : 0 ≤ J) (M R : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ m : ℕ, IsGoodStep κ β M R m → ∀ r : ℕ, 0 < r →
-      ∀ s : ℝ, 0 ≤ s → ∀ i, IsCentral r m i →
-        oscillation (boxSet (scaleSides r m))
-          (freeCoupling (scaleSides r m)
-            (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
-            (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
-          (fixedCoupling (scaleSides r m)
-            (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
-            (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))) i ≤
-        3 * (2 * r + 2) ^ 3 * s + 2 * (2 * r + 2) ^ 2 * Real.exp (-(2 * J * r)) +
-          8 * Real.exp (-(c * r)) := by
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set K : ℕ := M + R + 2 with hK
-  have hK0 : (0 : ℝ) < K := by rw [hK]; positivity
-  refine ⟨Real.log 2 / K, by positivity,
-    fun m ⟨S, hS, x₀, hx₀, hexit⟩ r hr s hs i hi ↦ ?_⟩
+theorem oscillation_le {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 ≤ J) {M R m : ℕ}
+    (hm : IsGoodStep κ β M R m) {r : ℕ} (hr : 0 < r) {s : ℝ} (hs : 0 ≤ s)
+    (i : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m))
+    (hi : ∀ j, (cellCorner i j : ℕ) = blockSide 2 (m + 1) j * r) :
+    oscillation (boxSet (scaleSides r m))
+        (freeCoupling (scaleSides r m)
+          (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
+          (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
+        (fixedCoupling (scaleSides r m)
+          (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
+          (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))) i ≤
+      3 * (2 * r + 1) ^ 3 * s + (1 + Real.exp (2 * J)) * (2 * r + 1) ^ 2 *
+        Real.exp (-(2 * J * r)) + 8 * Real.exp (-(dualRate M R * r)) := by
+  obtain ⟨S, hS, x₀, hx₀, hexit⟩ := hm
   have hm : (0 : ℝ) < m + 1 := by positivity
   set tp := plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))) with htp
   set tl := linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s) with htl
@@ -171,112 +136,124 @@ theorem oscillation_le {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0) (hJ : 0 ≤
   have ha : ∀ i ≠ 2, tl i ≤ Real.tanh (1 / ((m : ℝ) + 1) * s) := fun i hi ↦ by
     fin_cases i
     exacts [le_rfl, le_rfl, (hi rfl).elim]
-  have herr := linkError_le (J := J) hs (r := r) m
-  have hexp0 := Real.exp_pos (-(Real.log 2 / K * r))
-  have hmid : ∀ x : BoxVertex (scaleSides r m), (∀ j, (x j : ℕ) = scaleRadius r m j) →
-      ∀ j, 0 < (x j : ℕ) ∧ (x j : ℕ) < scaleSides r m j := fun x hx j ↦ by
-    have h1 := scaleRadius_pos hr m j
-    rw [hx j, scaleSides]
+  have herr := linkError_le hJ hs hr m
+  have hexp0 := Real.exp_pos (-(dualRate M R * r))
+  have hbs : ∀ j, 0 < blockSide 2 (m + 1) j := blockSide_pos m.succ_pos
+  have hmid : ∀ j, 0 < (cellCorner i j : ℕ) ∧ (cellCorner i j : ℕ) < scaleSides r m j := fun j ↦ by
+    have h1 : 0 < blockSide 2 (m + 1) j * r := Nat.mul_pos (hbs j) hr
+    rw [hi j]
+    change _ ∧ _ < 2 * blockSide 2 (m + 1) j * r
+    rw [mul_assoc]
     omega
+  have h2 : (cellCorner i 2 : ℕ) = (m + 1) * r := hi 2
   rcases i with p | i
   swap
-  · have h1 := oscillation_link_le (fun k ↦ (hp k).le) hp1 hl hl1 ha (hmid _ hi)
-    rw [hi 2] at h1
+  · have h1 := oscillation_link_le (fun k ↦ (hp k).le) hp1 hl hl1 ha hmid
+    rw [show (i.val.1 2 : ℕ) = (m + 1) * r from h2] at h1
     exact (h1.trans herr).trans (le_add_of_nonneg_right (by positivity))
   -- a plaquette
   have hpb : ¬IsBoundaryPlaq p := fun h1 ↦ by
-    have h2 := hmid _ hi p.val.2
+    have h3 := hmid p.val.2
+    change 0 < (p.val.1 p.val.2 : ℕ) ∧ (p.val.1 p.val.2 : ℕ) < _ at h3
     rcases h1 with h1 | h1 <;> omega
-  have h1 := oscillation_plaq_le hp hp1 hl hl1 ha (hmid _ hi) hpb
-  rw [hi 2] at h1
+  have h1 := oscillation_plaq_le hp hp1 hl hl1 ha hmid hpb
+  rw [h2] at h1
   refine h1.trans (add_le_add herr ?_)
   obtain ⟨y, hy⟩ := Option.ne_none_iff_exists'.1 (not_isBoundaryPlaq_iff.1 hpb).1
-  have hyd : ∀ j, (((y j : ℕ) : ℤ) - scaleRadius r m j).natAbs ≤ 1 := fun j ↦ by
-    have h2 := cubeAt_eq_some.1 hy j
-    change ((p.val.1 j : ℕ) : ℤ) - unit p.val.2 j = _ at h2
-    rw [hi j] at h2
+  have hyd : ∀ j, blockSide 2 (m + 1) j * r ≤ (y j : ℕ) + 1 ∧
+      (y j : ℕ) ≤ blockSide 2 (m + 1) j * r := fun j ↦ by
+    have h3 := cubeAt_eq_some.1 hy j
+    change ((p.val.1 j : ℕ) : ℤ) - unit p.val.2 j = _ at h3
+    have h4 : (p.val.1 j : ℕ) = blockSide 2 (m + 1) j * r := hi j
+    rw [h4] at h3
     by_cases hj : j = p.val.2
-    · rw [hj, unit, Pi.single_eq_same] at h2
+    · rw [hj, unit, Pi.single_eq_same] at h3
       rw [hj]
       omega
-    · rw [unit, Pi.single_eq_of_ne hj] at h2
+    · rw [unit, Pi.single_eq_of_ne hj] at h3
       omega
-  set k := (r - 1) / K with hk
-  have hkr : k * K + 1 ≤ r := by
-    have h2 : k * K ≤ r - 1 := Nat.div_mul_le_self (r - 1) K
-    generalize k * K = q at h2 ⊢
-    omega
-  have hs1 := stepPlane_lt_one (a := κ) hβ m
-  have h2 := mean_exterior_le dualDirection hs1 hS hx₀ hexit (ρ := scaleRadius r m)
-    (fun _ ↦ rfl) (u := exteriorCoupling (scaleSides r m) tp p) (fun p' ↦ by
+  have h0 := stepPlane_nonneg hκ hβ.le m
+  have h3 := mean_exterior_le dualDirection h0 (stepPlane_lt_one hβ m) hS hx₀ hexit
+    (u := exteriorCoupling (scaleSides r m) tp p) (fun p' ↦ by
       unfold exteriorCoupling
       split_ifs
       · exact le_rfl
       · rw [htp, dual_plaqCoupling]
-        exact stepPlane_nonneg hκ.le hβ.le m _) (fun p' ↦ by
+        exact h0 _) (fun p' ↦ by
       unfold exteriorCoupling
       split_ifs
-      · exact stepPlane_nonneg hκ.le hβ.le m _
-      · rw [htp, dual_plaqCoupling]) k y fun j ↦ by
-      have h3 := hyd j
-      have h4 : 1 + k * (sides (M + 1) ((R + 1) * (m + 1)) (dualDirection j) + 1) ≤
-          scaleRadius r m j := by
-        have h5 : 1 + k * (M + 1 + 1) ≤ r := by
-          have : k * (M + 1 + 1) ≤ k * K := Nat.mul_le_mul_left _ (by omega)
-          omega
-        fin_cases j
-        · exact h5
-        · exact h5
-        · change 1 + k * ((R + 1) * (m + 1) + 1) ≤ r * (m + 1)
-          have h6 : k * ((R + 1) * (m + 1) + 1) ≤ k * K * (m + 1) := by
-            rw [mul_assoc]
-            refine Nat.mul_le_mul_left _ ?_
-            rw [hK]
-            nlinarith
-          have h7 : (k * K + 1) * (m + 1) ≤ r * (m + 1) := Nat.mul_le_mul_right _ hkr
-          nlinarith
-      omega
-  rw [hy]
-  have h3 : ((1 : ℝ) / 2) ^ k ≤ 4 * Real.exp (-(Real.log 2 / K * r)) := by
-    have h4 : (1 / 2 : ℝ) = Real.exp (-Real.log 2) := by
-      rw [Real.exp_neg, Real.exp_log two_pos, one_div]
-    have h5 : (4 : ℝ) = Real.exp (2 * Real.log 2) := by
-      rw [two_mul, Real.exp_add, Real.exp_log two_pos]
-      norm_num
-    rw [h4, h5, ← Real.exp_natCast_mul, ← Real.exp_add]
-    refine Real.exp_le_exp.2 ?_
-    have h6 : (r : ℝ) ≤ (k + 2) * K := by
-      have h7 : r - 1 < (k + 1) * K := by
-        rw [mul_comm]
-        exact Nat.lt_mul_div_succ (r - 1) (by omega)
-      have h8 : r ≤ (k + 2) * K := by
-        have h9 : (k + 2) * K = (k + 1) * K + K := by ring
-        rw [h9]
-        generalize (k + 1) * K = q at h7 ⊢
+      · exact h0 _
+      · rw [htp, dual_plaqCoupling]) (lo := 0) (hi := scaleSides r m) (steps_le M R m (r - 1)) y
+      (fun _ ↦ le_rfl) fun j ↦ by
+        have h4 := hyd j
+        have h5 := hbs j
+        have h6 : blockSide 2 (m + 1) j * r =
+            blockSide 2 (m + 1) j * (r - 1) + blockSide 2 (m + 1) j := by
+          rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hr]
+        change 0 + _ ≤ _ ∧ _ < 2 * blockSide 2 (m + 1) j * r
+        rw [mul_assoc]
         omega
-      exact_mod_cast h8
-    have h7 : (r : ℝ) / K ≤ k + 2 := (div_le_iff₀ hK0).2 h6
-    have h8 : Real.log 2 / K * r = Real.log 2 * (r / K) := by ring
-    rw [h8]
-    nlinarith
-  exact (mul_le_mul_of_nonneg_left (h2.trans h3) zero_le_two).trans (by linarith)
+  simp only [collapse_zero] at h3
+  have h4 : 2 * Real.exp (-(dualRate M R * (r - 1 : ℕ))) ≤
+      4 * Real.exp (-(dualRate M R * r)) := by
+    have h5 : dualRate M R ≤ Real.log 2 := by
+      refine div_le_self (Real.log_pos one_lt_two).le ?_
+      exact_mod_cast (show 1 ≤ M + R + 2 by omega)
+    calc 2 * Real.exp (-(dualRate M R * (r - 1 : ℕ)))
+        ≤ 2 * Real.exp (Real.log 2 + -(dualRate M R * r)) := by
+          refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) zero_le_two
+          rw [Nat.cast_sub hr, Nat.cast_one]
+          linarith
+      _ = _ := by
+          rw [Real.exp_add, Real.exp_log two_pos]
+          ring
+  rw [hy]
+  exact (mul_le_mul_of_nonneg_left (h3.trans ((half_pow_le M R (r - 1)).trans h4))
+    zero_le_two).trans (by linarith)
 
-/-- **The influence of the boundary at one scale**, for infinitely many time steps. -/
-theorem exists_oscillation_le {κ β J : ℝ} (hκ : 0 < κ) (hβ : β < 0) (hJ : 0 ≤ J)
-    (h : HasFiniteCriterion κ β) : ∃ c : ℝ, 0 < c ∧ ∃ᶠ m : ℕ in atTop, ∀ r : ℕ, 0 < r →
-      ∀ s : ℝ, 0 ≤ s → ∀ i, IsCentral r m i →
-        oscillation (boxSet (scaleSides r m))
-          (freeCoupling (scaleSides r m)
-            (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
-            (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
-          (fixedCoupling (scaleSides r m)
-            (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
-            (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))) i ≤
-        3 * (2 * r + 2) ^ 3 * s + 2 * (2 * r + 2) ^ 2 * Real.exp (-(2 * J * r)) +
-          8 * Real.exp (-(c * r)) := by
-  obtain ⟨M, R, hfreq⟩ := h
-  obtain ⟨c, hc, h1⟩ := oscillation_le hκ hβ hJ M R
-  exact ⟨c, hc, hfreq.mono h1⟩
+/-- **The influence of the boundary at one scale**, with fewer constants. -/
+theorem exists_oscillation_le_pow {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 < J) (M R : ℕ) :
+    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ m : ℕ, IsGoodStep κ β M R m → ∀ r : ℕ, 0 < r →
+      ∀ s : ℝ, 0 ≤ s → ∀ i : BoxPlaq (scaleSides r m) ⊕ BoxLink (scaleSides r m),
+        (∀ j, (cellCorner i j : ℕ) = blockSide 2 (m + 1) j * r) →
+          oscillation (boxSet (scaleSides r m))
+            (freeCoupling (scaleSides r m)
+              (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
+              (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
+            (fixedCoupling (scaleSides r m)
+              (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * (-(2 * β))))
+              (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))) i ≤
+          C * (s * r ^ 3 + r ^ 3 * Real.exp (-(c * r))) := by
+  set c := min (2 * J) (dualRate M R) with hc
+  refine ⟨81 + 9 * Real.exp (2 * J) + 17, c, by positivity, lt_min (by linarith) (dualRate_pos M R),
+    fun m hm r hr s hs i hi ↦ (oscillation_le hκ hβ hJ.le hm hr hs i hi).trans ?_⟩
+  have hr1 : (1 : ℝ) ≤ r := Nat.one_le_cast.2 hr
+  have h1 : Real.exp (-(2 * J * r)) ≤ Real.exp (-(c * r)) := Real.exp_le_exp.2 (by
+    have := mul_le_mul_of_nonneg_right (min_le_left (2 * J) (dualRate M R)) (Nat.cast_nonneg' r)
+    linarith)
+  have h2 : Real.exp (-(dualRate M R * r)) ≤ Real.exp (-(c * r)) := Real.exp_le_exp.2 (by
+    have := mul_le_mul_of_nonneg_right (min_le_right (2 * J) (dualRate M R)) (Nat.cast_nonneg' r)
+    linarith)
+  have h0 : 2 * (r : ℝ) + 1 ≤ 3 * r := by linarith
+  have h0' : 0 ≤ 2 * (r : ℝ) + 1 := by linarith
+  have h3 : (2 * (r : ℝ) + 1) ^ 3 ≤ 27 * (r : ℝ) ^ 3 :=
+    (pow_le_pow_left₀ h0' h0 3).trans (le_of_eq (by ring))
+  have h5 : (1 : ℝ) ≤ (r : ℝ) ^ 3 := one_le_pow₀ hr1
+  have h4 : (2 * (r : ℝ) + 1) ^ 2 ≤ 9 * (r : ℝ) ^ 3 := by
+    refine (pow_le_pow_left₀ h0' h0 2).trans ?_
+    nlinarith [mul_nonneg (sq_nonneg (r : ℝ)) (sub_nonneg.2 hr1)]
+  set e := Real.exp (-(c * r))
+  have he : 0 < e := Real.exp_pos _
+  have hE := Real.exp_pos (2 * J)
+  calc _ ≤ 3 * (27 * (r : ℝ) ^ 3) * s + (1 + Real.exp (2 * J)) * (9 * r ^ 3) * e +
+        8 * (r ^ 3 * e) := by
+        gcongr
+        exact h2.trans (le_mul_of_one_le_left he.le h5)
+    _ ≤ _ := by
+        have h6 : 0 ≤ (r : ℝ) ^ 3 * s := by positivity
+        have h7 : 0 ≤ (r : ℝ) ^ 3 * e := by positivity
+        have h8 : 0 ≤ Real.exp (2 * J) * ((r : ℝ) ^ 3 * s) := by positivity
+        nlinarith
 
 end LGT.Z2
 
