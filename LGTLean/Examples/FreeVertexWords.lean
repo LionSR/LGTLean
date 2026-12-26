@@ -351,6 +351,44 @@ variable (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
 
 include hU hUl
 
+omit hl in
+/-- The two parts of a coupling. -/
+theorem quarkTerm_eq_parts (i : P ⊕ E) : quarkTerm b Λ plaq β t r i =
+    (Sum.elim β t i : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n))
+        (fermionTerm b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
+          (fun _ ↦ FermionFock.parity) r plaq i) +
+      star (Sum.elim β t i : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n))
+        (fermionTermAdjoint b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
+          (fun _ ↦ FermionFock.parity) r plaq i) := by
+  obtain ⟨h1, h2, -⟩ := (MatterLattice.isFermionMatter_fock_lattice (V := V)
+    hU).isL2Bounded_fermionTerm (Λ := Λ) (plaq := plaq) hUl r i
+  rw [quarkTerm, fermionCoupling, hermitianTerm, extendL2_add (h1.smul _) (h2.smul _),
+    extendL2_smul h1, extendL2_smul h2]
+
+omit hU hUl in
+theorem fockTwist_mul_star {z : E → G} {ζ : V → ℂˣ} (hζ : ∀ v, ‖(ζ v : ℂ)‖ = 1) :
+    fockTwist (n := n) b Λ z ζ * star (fockTwist b Λ z ζ) = 1 :=
+  (Unitary.mem_iff.1 (twistL2_mem_unitary (bm := FermionFock.basis n)
+    (N := Finset.card) (Λ := Λ) (matter := fun _ : V ↦ FermionFock.matter D) (z := z) hl hζ)).2
+
+omit hU hUl in
+/-- The conjugate of an operator that a twist changes by a phase. -/
+theorem fockTwist_conj_extendL2 {z : E → G} {ζ : V → ℂˣ} (hζ : ∀ v, ‖(ζ v : ℂ)‖ = 1) {ω : ℂˣ}
+    {F : Module.End ℂ ((E ⊕ V → κ × Finset n) →₀ ℂ)}
+    (hF : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × Finset n)) F (Fintype.card n))
+    (hp : IsPhased (twist (FermionFock.basis n) Finset.card b Λ
+      (fun _ : V ↦ FermionFock.matter D) z ζ).val (ω : ℂ) F) :
+    fockTwist b Λ z ζ * extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F *
+      star (fockTwist b Λ z ζ) =
+        (ω : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F := by
+  have hW := isL2Bounded_twist (bm := FermionFock.basis n) (N := Finset.card) (Λ := Λ)
+    (matter := fun _ : V ↦ FermionFock.matter D) (z := z) hl hζ
+  have h5 : fockTwist b Λ z ζ * extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F =
+      (ω : ℂ) • (extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F * fockTwist b Λ z ζ) := by
+    rw [fockTwist, twistL2, ← extendL2_mul zero_le_one hW hF, hp,
+      extendL2_smul (hF.mul (Nat.cast_nonneg _) hW), extendL2_mul (Nat.cast_nonneg _) hF hW]
+  rw [h5, smul_mul_assoc, mul_assoc, fockTwist_mul_star hl hζ, mul_one]
+
 variable (Λ plaq β t) in
 /-- **A twist changes the two parts of a coupling by a phase and its inverse.** -/
 theorem exists_fockTwist_conj_quarkTerm (i : P ⊕ E) :
@@ -363,35 +401,32 @@ theorem exists_fockTwist_conj_quarkTerm (i : P ⊕ E) :
               (((twistPhase Λ plaq ζ χ i)⁻¹ : ℂˣ) : ℂ) • F' := by
   have h := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
   obtain ⟨h1, h2, -⟩ := h.isL2Bounded_fermionTerm (Λ := Λ) (plaq := plaq) hUl r i
-  have h9 : quarkTerm b Λ plaq β t r i =
-      (Sum.elim β t i : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n))
-          (fermionTerm b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
-            (fun _ ↦ FermionFock.parity) r plaq i) +
-        star (Sum.elim β t i : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n))
-          (fermionTermAdjoint b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
-            (fun _ ↦ FermionFock.parity) r plaq i) := by
-    rw [quarkTerm, fermionCoupling, hermitianTerm, extendL2_add (h1.smul _) (h2.smul _),
-      extendL2_smul h1, extendL2_smul h2]
-  refine ⟨_, _, h9, fun z ζ χ hz hζ ↦ ?_⟩
+  refine ⟨_, _, quarkTerm_eq_parts hU hUl r i, fun z ζ χ hz hζ ↦ ?_⟩
   obtain ⟨h3, h4⟩ := h.isPhased_twist (b := b) (plaq := plaq) (ζ := ζ) isNumberedMatter_fock r hz i
-  have hW2 := (Unitary.mem_iff.1 (twistL2_mem_unitary (bm := FermionFock.basis n)
-    (N := Finset.card) (Λ := Λ) (matter := fun _ : V ↦ FermionFock.matter D) (z := z) hl hζ)).2
-  have hW := isL2Bounded_twist (bm := FermionFock.basis n) (N := Finset.card) (Λ := Λ)
-    (matter := fun _ : V ↦ FermionFock.matter D) (z := z) hl hζ
-  have key : ∀ {ω : ℂˣ} {F : Module.End ℂ ((E ⊕ V → κ × Finset n) →₀ ℂ)},
-      IsL2Bounded (configBasisL2 (E ⊕ V) (κ × Finset n)) F (Fintype.card n) →
-        IsPhased (twist (FermionFock.basis n) Finset.card b Λ
-          (fun _ : V ↦ FermionFock.matter D) z ζ).val (ω : ℂ) F →
-        fockTwist b Λ z ζ * extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F *
-          star (fockTwist b Λ z ζ) =
-            (ω : ℂ) • extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F := fun {ω F} hF hp ↦ by
-    have h5 : fockTwist b Λ z ζ * extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F =
-        (ω : ℂ) • (extendL2 (configBasisL2 (E ⊕ V) (κ × Finset n)) F * fockTwist b Λ z ζ) := by
-      rw [fockTwist, twistL2, ← extendL2_mul zero_le_one hW hF, hp,
-        extendL2_smul (hF.mul (Nat.cast_nonneg _) hW), extendL2_mul (Nat.cast_nonneg _) hF hW]
-    rw [h5, smul_mul_assoc, mul_assoc, hW2, mul_one]
-  rw [h9, mul_add, add_mul, mul_smul_comm, smul_mul_assoc, key h1 h3, mul_smul_comm,
-    smul_mul_assoc, key h2 h4, smul_comm, smul_comm (star _)]
+  rw [quarkTerm_eq_parts hU hUl r i, mul_add, add_mul, mul_smul_comm, smul_mul_assoc,
+    fockTwist_conj_extendL2 hl hζ h1 h3, mul_smul_comm, smul_mul_assoc,
+    fockTwist_conj_extendL2 hl hζ h2 h4, smul_comm, smul_comm (star _)]
+
+/-- **A twist changes the coefficient of a coupling by a phase.** -/
+theorem fockTwist_conj_quarkTerm {β' : P → ℂ} {t' : E → ℂ} {z : E → G} {ζ : V → ℂˣ} {χ : E → ℂˣ}
+    (hz : ∀ e, D (z e)⁻¹ = (χ e : ℂ) • (1 : Matrix n n ℂ)) (hζ : ∀ v, ‖(ζ v : ℂ)‖ = 1) {i : P ⊕ E}
+    (hphase : ‖((twistPhase Λ plaq ζ χ i : ℂˣ) : ℂ)‖ = 1)
+    (h' : (Sum.elim β' t' i : ℂ) = ((twistPhase Λ plaq ζ χ i : ℂˣ) : ℂ) * Sum.elim β t i) :
+    fockTwist b Λ z ζ * quarkTerm b Λ plaq β t r i * star (fockTwist b Λ z ζ) =
+      quarkTerm b Λ plaq β' t' r i := by
+  have h := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
+  obtain ⟨h1, h2, -⟩ := h.isL2Bounded_fermionTerm (Λ := Λ) (plaq := plaq) hUl r i
+  have hW := fockTwist_mul_star (Λ := Λ) (z := z) hl hζ
+  obtain ⟨h3, h4⟩ := h.isPhased_twist (b := b) (plaq := plaq) (ζ := ζ) isNumberedMatter_fock r hz i
+  have key := fun {ω : ℂˣ} {F : Module.End ℂ ((E ⊕ V → κ × Finset n) →₀ ℂ)}
+    (hF : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × Finset n)) F (Fintype.card n)) ↦
+      fockTwist_conj_extendL2 (Λ := Λ) (z := z) hl hζ (ω := ω) hF
+  rw [quarkTerm_eq_parts hU hUl r i, quarkTerm_eq_parts hU hUl r i, mul_add, add_mul,
+    mul_smul_comm, smul_mul_assoc, key h1 h3, mul_smul_comm, smul_mul_assoc, key h2 h4, smul_smul,
+    smul_smul, h', star_mul']
+  refine congrArg₂ (· + ·) (congrArg (· • _) (mul_comm _ _)) (congrArg (· • _) ?_)
+  rw [Units.val_inv_eq_inv_val, Complex.star_def, ← Complex.inv_eq_conj hphase,
+    mul_comm]
 
 /-- The expectation in a configuration without flux is invariant under a twist. -/
 theorem expectation_conjFamily (ho : ∃ c, b o = algebraMap ℂ (Space D) c) {z : E → G}

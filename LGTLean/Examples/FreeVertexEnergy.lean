@@ -352,6 +352,41 @@ variable (Λ s) in
 def fullNeighbours (ν : V → Bool) (z : V) : ℕ :=
   (Finset.univ.filter fun e ↦ fullEnd Λ s e = z ∧ ν (freeEnd Λ s e) = true).card
 
+/-- **The decomposition into single couplings and pairs.** The gauge group has a central element
+that acts by a phase `ω ≠ 1` with `ω ^ N₀ = 1`. -/
+theorem fillingEnergy_eq_sum_pairs [Fintype P] [DecidableEq P] (hsp : HasSimplePlaquettes plaq)
+    {z₀ : G} {ω : ℂˣ} (hz₀ : D z₀ = (ω : ℂ) • (1 : Matrix n n ℂ)) {N₀ : ℕ} (hN₀ : N₀ ≠ 0)
+    (hω : ω ^ N₀ = 1) (hω1 : ω ≠ 1) (ν : V → Bool) :
+    fillingEnergy b plaq β t r hm ν =
+      ∑ i, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν) +
+        ∑ v ∈ Finset.powersetCard 2 Finset.univ,
+          (couplingEnergy b Λ plaq β t hm r v (fillingState n E o s ν) -
+            ∑ i ∈ v, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν)) := by
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hav := fun {i : P ⊕ E} {S : Finset (P ⊕ E)} ↦
+    isAveraged_coupling (m₀ := m₀) (Ji := Ji) (s := s) (β := β) (t := t) hl hU hUl r hsp
+      (fun g e x ↦ (htr g e x).1) hb.vacuum hz₀ hN₀ hω hω1
+      (isFreeVacuum_fillingState (n := n) (E := E) (o := o) (s := s) ν).link (i := i) (S := S)
+  have h1 := effectiveTerms_sum_eq_pairs hm.pos (hm.eq_zero_or_le (n := n))
+    (t := couplingFamily b Λ plaq β t r)
+    (L := expectation (fillingState n E o s ν)) (fun i S hi hS ↦ hav hi (.inl hS)) fun v hv ↦ by
+      by_cases h : ∃ p, .inl p ∈ v
+      · obtain ⟨p, hp⟩ := h
+        exact ⟨.inl p, hp, hav (Finset.notMem_erase _ _)
+          (.inr ⟨by rw [Finset.card_erase_of_mem hp, hv], .inl ⟨p, rfl⟩⟩)⟩
+      · obtain ⟨i, hi⟩ := Finset.card_pos.1 (by omega : 0 < v.card)
+        refine ⟨i, hi, hav (Finset.notMem_erase _ _)
+          (.inr ⟨by rw [Finset.card_erase_of_mem hi, hv], .inr fun j hj ↦ ?_⟩)⟩
+        rcases j with p | e
+        · exact absurd ⟨p, Finset.mem_of_mem_erase hj⟩ h
+        · exact ⟨e, rfl⟩
+  have h2 : ∀ i, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν) =
+      expectation (fillingState n E o s ν) (effectiveTerms freeSupport hm.pos hm.eq_zero_or_le
+        (couplingFamily b Λ plaq β t r i)) := fun i ↦ by
+    rw [couplingEnergy, Finset.sum_singleton]
+  simp only [h2]
+  exact h1
+
 /-- **The energy of a filling in the orders two to four** is a constant, a sum over the full
 vertices, and the repulsion `W τ⁴` for every pair of links from a vertex of `B` to two full
 vertices. The gauge group has a central element that acts by a phase `ω ≠ 1` with `ω ^ N₀ = 1`. -/
@@ -366,36 +401,7 @@ theorem fillingEnergy_eq [Fintype P] (hsp : HasSimplePlaquettes plaq)
         fillingEnergy b plaq β t r hm (fun _ ↦ false) else 0) +
       repulsion n (a₀ * C) m₀ * θ ^ 4 * ∑ z, ((fullNeighbours Λ s ν z).choose 2 : ℝ) := by
   classical
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  -- the decomposition
-  have hdec : ∀ ν : V → Bool, fillingEnergy b plaq β t r hm ν =
-      ∑ i, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν) +
-        ∑ v ∈ Finset.powersetCard 2 Finset.univ,
-          (couplingEnergy b Λ plaq β t hm r v (fillingState n E o s ν) -
-            ∑ i ∈ v, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν)) := fun ν ↦ by
-    have hav := fun {i : P ⊕ E} {S : Finset (P ⊕ E)} ↦
-      isAveraged_coupling (m₀ := m₀) (Ji := Ji) (s := s) (β := β) (t := t) hl hU hUl r hsp
-        (fun g e x ↦ (htr g e x).1) hb.vacuum hz₀ hN₀ hω hω1
-        (isFreeVacuum_fillingState (n := n) (E := E) (o := o) (s := s) ν).link (i := i) (S := S)
-    have h1 := effectiveTerms_sum_eq_pairs hm.pos (hm.eq_zero_or_le (n := n))
-      (t := couplingFamily b Λ plaq β t r)
-      (L := expectation (fillingState n E o s ν)) (fun i S hi hS ↦ hav hi (.inl hS)) fun v hv ↦ by
-        by_cases h : ∃ p, .inl p ∈ v
-        · obtain ⟨p, hp⟩ := h
-          exact ⟨.inl p, hp, hav (Finset.notMem_erase _ _)
-            (.inr ⟨by rw [Finset.card_erase_of_mem hp, hv], .inl ⟨p, rfl⟩⟩)⟩
-        · obtain ⟨i, hi⟩ := Finset.card_pos.1 (by omega : 0 < v.card)
-          refine ⟨i, hi, hav (Finset.notMem_erase _ _)
-            (.inr ⟨by rw [Finset.card_erase_of_mem hi, hv], .inr fun j hj ↦ ?_⟩)⟩
-          rcases j with p | e
-          · exact absurd ⟨p, Finset.mem_of_mem_erase hj⟩ h
-          · exact ⟨e, rfl⟩
-    have h2 : ∀ i, couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν) =
-        expectation (fillingState n E o s ν) (effectiveTerms freeSupport hm.pos hm.eq_zero_or_le
-          (couplingFamily b Λ plaq β t r i)) := fun i ↦ by
-      rw [couplingEnergy, Finset.sum_singleton]
-    simp only [h2]
-    exact h1
+  have hdec := fillingEnergy_eq_sum_pairs r hm hU hUl hb htr (β := β) (t := t) hsp hz₀ hN₀ hω hω1
   -- the nonlinear parts
   have hsingle : ∀ i : P ⊕ E, nonlinearPart (fun ν ↦
       couplingEnergy b Λ plaq β t hm r {i} (fillingState n E o s ν)) ν = 0 := fun i ↦ by
