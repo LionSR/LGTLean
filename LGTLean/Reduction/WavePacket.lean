@@ -11,12 +11,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Wave packets on a finite abelian group
 
 Let `g_x`, `x ∈ A`, be vectors of a Hilbert space whose scalar products are invariant under the
-translations of the finite abelian group `A`, and let `y_x` be vectors with
-`∑_x χ(x) y_x = e(χ) ∑_x χ(x) g_x` for every character `χ` of `A`: the images of the `g_x` under an
-operator with the eigenvalues `e(χ)`. If `|e(χ) - λ|² ≤ ε + C ∑_μ |χ(v_μ) - ω_μ|²` for all `χ`, then
-the wave packet `∑_x φ(x) g_x` is an approximate eigenvector with the eigenvalue `λ`, if `φ(x)` is
-nearly a plane wave with the factors `ω_μ` under the translations by `v_μ`
-(`LGT.norm_wavePacket_sq_le`). The bound does not depend on the size of `A`.
+translations of the finite abelian group `A`. If
+`|∑_x χ(x) g_x|² ≤ |A| (ε + C ∑_μ |χ(v_μ) - ω_μ|²)` for all characters `χ` of `A`, then the wave
+packet `∑_x φ(x) g_x` is small, if `φ(x)` is nearly a plane wave with the factors `ω_μ` under the
+translations by `v_μ` (`LGT.norm_wavePacket_sq_le`). The bound does not depend on the size of `A`.
+
+The use is for `g_x = (H - λ) f_x`: if the plane waves of the `f_x` are eigenvectors of `H` with
+eigenvalues that are close to `λ` for the momentum of `ω`, then `∑_x φ(x) f_x` is an approximate
+eigenvector.
 -/
 
 open Finset
@@ -92,7 +94,7 @@ theorem charSum_translate_sub (φ : A → ℂ) (v : A) (ω : ℂ) (χ : AddChar 
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   ring
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {g y : A → H}
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {g : A → H}
 
 /-- Plane waves with different characters are orthogonal. -/
 theorem inner_sum_addChar_eq_zero (hg : ∀ v x x', ⟪g (x + v), g (x' + v)⟫_ℂ = ⟪g x, g x'⟫_ℂ)
@@ -137,53 +139,36 @@ theorem norm_sum_smul_sq_of_orthogonal {I : Type*} [Fintype I] {G : I → H}
   rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_sum] at h1
   exact Complex.ofReal_injective ((Complex.ofReal_pow _ _).trans h1)
 
-/-- **A wave packet is an approximate eigenvector**, with an error that does not depend on the size
-of the group. -/
+/-- **The norm of a wave packet**, with a bound that does not depend on the size of the group. -/
 theorem norm_wavePacket_sq_le {M : Type*} [Fintype M]
-    (hg : ∀ v x x', ⟪g (x + v), g (x' + v)⟫_ℂ = ⟪g x, g x'⟫_ℂ) {B : ℝ}
-    (hgB : ∀ φ : A → ℂ, ‖∑ x, φ x • g x‖ ^ 2 ≤ B * ∑ x, ‖φ x‖ ^ 2) {e : AddChar A ℂ → ℂ}
-    (hy : ∀ χ : AddChar A ℂ, ∑ x, χ x • y x = e χ • ∑ x, χ x • g x) {z : ℂ} {ε C : ℝ}
-    {v : M → A} {ω : M → ℂ}
-    (he : ∀ χ : AddChar A ℂ, ‖e χ - z‖ ^ 2 ≤ ε + C * ∑ μ, ‖χ (v μ) - ω μ‖ ^ 2) (φ : A → ℂ) :
-    ‖∑ x, φ x • (y x - z • g x)‖ ^ 2 ≤ B * (ε * ∑ x, ‖φ x‖ ^ 2 +
-      C * ∑ μ, ∑ x, ‖φ (x - v μ) - starRingEnd ℂ (ω μ) * φ x‖ ^ 2) := by
+    (hg : ∀ v x x', ⟪g (x + v), g (x' + v)⟫_ℂ = ⟪g x, g x'⟫_ℂ) {ε C : ℝ} {v : M → A} {ω : M → ℂ}
+    (he : ∀ χ : AddChar A ℂ, ‖∑ x, χ x • g x‖ ^ 2 ≤
+      Fintype.card A * (ε + C * ∑ μ, ‖χ (v μ) - ω μ‖ ^ 2)) (φ : A → ℂ) :
+    ‖∑ x, φ x • g x‖ ^ 2 ≤ ε * ∑ x, ‖φ x‖ ^ 2 +
+      C * ∑ μ, ∑ x, ‖φ (x - v μ) - starRingEnd ℂ (ω μ) * φ x‖ ^ 2 := by
   have hA : (0 : ℝ) < Fintype.card A := Nat.cast_pos.2 Fintype.card_pos
-  have h1 : (Fintype.card A : ℂ) • ∑ x, φ x • (y x - z • g x) =
-      ∑ χ : AddChar A ℂ, (charSum φ χ * (e χ - z)) • ∑ x, χ x • g x := by
-    have h2 : ∀ χ : AddChar A ℂ, (charSum φ χ * (e χ - z)) • ∑ x, χ x • g x =
-        ∑ x, (charSum φ χ * χ x) • (y x - z • g x) := fun χ ↦ by
-      rw [mul_smul, sub_smul, ← hy, Finset.smul_sum, ← Finset.sum_sub_distrib, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      module
-    simp_rw [h2]
+  have h1 : (Fintype.card A : ℂ) • ∑ x, φ x • g x =
+      ∑ χ : AddChar A ℂ, charSum φ χ • ∑ x, χ x • g x := by
+    simp_rw [Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     simp_rw [← Finset.sum_smul, sum_charSum_mul]
-    rw [Finset.smul_sum]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [smul_smul]
   have h3 := norm_sum_smul_sq_of_orthogonal
     (G := fun χ : AddChar A ℂ ↦ ∑ x, χ x • g x)
-    (fun χ χ' h ↦ inner_sum_addChar_eq_zero hg h) fun χ ↦ charSum φ χ * (e χ - z)
+    (fun χ χ' h ↦ inner_sum_addChar_eq_zero hg h) fun χ ↦ charSum φ χ
   rw [← h1, norm_smul, Complex.norm_natCast, mul_pow] at h3
-  have h4 : ∀ χ : AddChar A ℂ, ‖∑ x, χ x • g x‖ ^ 2 ≤ B * Fintype.card A := fun χ ↦ by
-    refine (hgB χ).trans (le_of_eq ?_)
-    simp [AddChar.norm_apply]
   have h5 : ∀ μ, ∑ χ : AddChar A ℂ, ‖charSum φ χ‖ ^ 2 * ‖χ (v μ) - ω μ‖ ^ 2 =
       Fintype.card A * ∑ x, ‖φ (x - v μ) - starRingEnd ℂ (ω μ) * φ x‖ ^ 2 := fun μ ↦ by
     rw [← sum_norm_charSum_sq]
     refine Finset.sum_congr rfl fun χ _ ↦ ?_
     rw [charSum_translate_sub, norm_mul, RCLike.norm_conj, mul_pow, mul_comm]
-  have h6 : (Fintype.card A : ℝ) ^ 2 * ‖∑ x, φ x • (y x - z • g x)‖ ^ 2 ≤
-      (Fintype.card A : ℝ) ^ 2 * (B * (ε * ∑ x, ‖φ x‖ ^ 2 +
-        C * ∑ μ, ∑ x, ‖φ (x - v μ) - starRingEnd ℂ (ω μ) * φ x‖ ^ 2)) := by
+  have h6 : (Fintype.card A : ℝ) ^ 2 * ‖∑ x, φ x • g x‖ ^ 2 ≤
+      (Fintype.card A : ℝ) ^ 2 * (ε * ∑ x, ‖φ x‖ ^ 2 +
+        C * ∑ μ, ∑ x, ‖φ (x - v μ) - starRingEnd ℂ (ω μ) * φ x‖ ^ 2) := by
     rw [h3]
     calc _ ≤ ∑ χ : AddChar A ℂ, ‖charSum φ χ‖ ^ 2 *
-          (ε + C * ∑ μ, ‖χ (v μ) - ω μ‖ ^ 2) * (B * Fintype.card A) := by
-          refine Finset.sum_le_sum fun χ _ ↦ ?_
-          rw [norm_mul, mul_pow]
-          exact mul_le_mul (mul_le_mul_of_nonneg_left (he χ) (sq_nonneg _)) (h4 χ) (sq_nonneg _)
-            (mul_nonneg (sq_nonneg _) ((sq_nonneg _).trans (he χ)))
-      _ = (B * Fintype.card A) * (ε * ∑ χ : AddChar A ℂ, ‖charSum φ χ‖ ^ 2 +
+          (Fintype.card A * (ε + C * ∑ μ, ‖χ (v μ) - ω μ‖ ^ 2)) :=
+          Finset.sum_le_sum fun χ _ ↦ mul_le_mul_of_nonneg_left (he χ) (sq_nonneg _)
+      _ = Fintype.card A * (ε * ∑ χ : AddChar A ℂ, ‖charSum φ χ‖ ^ 2 +
           C * ∑ μ, ∑ χ : AddChar A ℂ, ‖charSum φ χ‖ ^ 2 * ‖χ (v μ) - ω μ‖ ^ 2) := by
           rw [Finset.sum_comm (s := (Finset.univ : Finset M)), Finset.mul_sum, Finset.mul_sum,
             ← Finset.sum_add_distrib, Finset.mul_sum]

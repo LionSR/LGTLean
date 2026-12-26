@@ -45,6 +45,9 @@ namespace YangMills
 
 open MatterSites
 
+/-- The pairs of directions of a plaquette in `D` dimensions. -/
+abbrev Directions (D : ℕ) : Type := {μν : Fin D × Fin D // μν.1 < μν.2}
+
 /-- The quadratic Casimir operator of spin `1/2` is `3/4`. -/
 theorem fundamentalCasimir_two : fundamentalCasimir (Fin 2) = 3 / 4 := by
   rw [fundamentalCasimir, Fintype.card_fin]
