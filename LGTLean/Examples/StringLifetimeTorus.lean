@@ -410,8 +410,9 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
   have hJ₁ : ((12 * dim ^ 2 : ℕ) : ℝ) * Real.exp (4 : ℕ) * (2 * N * θ) = k * θ := by
     rw [hk, torusStrength]; ring
   obtain ⟨Φ, hΦ, hΦd, hΦW, hclose, hdyn⟩ := hR.exists_metastable hUn (by positivity) (by positivity)
-    (by rw [hJ₁]; linarith) (isOnSite_quarkNet hU hl hr hb) (m := ⌊M / (a * C A)⌋₊)
-    fun Z hZ ↦ by
+    (by rw [hJ₁]; linarith) (isOnSite_quarkNet hU hl hr hb) (Cn := fun _ ↦ True)
+    (fun _ ↦ trivial) (fun _ _ _ _ _ ↦ trivial) (m := ⌊M / (a * C A)⌋₊)
+    fun Z hZ _ ↦ by
       have h1 : stringCard (torusString x₀ ν ℓ) Z ≤ Z.card := by
         refine Finset.card_le_card_of_injOn (fun k ↦ .inl (torusString x₀ ν ℓ k))
           (fun k hk ↦ (Finset.mem_filter.1 hk).2) fun k _ l _ hkl ↦
