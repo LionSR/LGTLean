@@ -3111,8 +3111,11 @@ Stage 16, started:
   estimate, `LGT.Z2.HasBoxDecay`: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}`
   between free and fixed links at the boundary. It implies four levels within `C e^{-cL}` and a uniform gap on the space of
   all states (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`, `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel}.lean`,
-  `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
-  `docs/conjectures/z2_phase_diagram.md`. Of its lemmas the linking of link clusters with dual clusters, the factorization
+  `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; paper arguments are in sections 4.4 and 4.5 of
+  `docs/conjectures/z2_phase_diagram.md`. Of 4.5 the influence of the boundary at one scale is in Lean, uniformly in the
+  time step (`LGT.Z2.exists_oscillation_le`, `Examples/Z2Square/OneScale.lean`, `Examples/BoxDualDecay.lean`,
+  `Net/{LinkRemoval,InnerLinks,MeanDuality,CollapsedGraph,OneScale}.lean`), and the iteration from this scale
+  (`LGT.SpinClusters.openProb_sub_le_exp`); that most shells decouple the inside from the outside is open in Lean. Of the other lemmas the linking of link clusters with dual clusters, the factorization
   of the weight, the surfaces in sub-boxes and the exponential moments of clusters of independent links are in Lean
   (`Net/{ClusterLinking,LinkingWeights,OuterChains,BoxHomology,BoxCells,BoxExact,BoxShell,ClusterGrowth,BoxClusterMoments}.lean`)
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
