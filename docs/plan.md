@@ -2750,5 +2750,10 @@ source (`LGT.QubitEmbedding.isEmpty_embeddingAlgebra_equiv_sl`); for `Q = {1, N,
 `Models/QubitEmbedding/SkewAdjoint.lean` and `LGT.QubitEmbedding.det_submatrix_eq_of_mul_eq_one`. Left: equality with
 `so(J)` for even `N`, and odd `N`.
 
+**Pauli strings of a truncated boson** (`Models/BosonPauli/`): `x̂` and `p̂` on `2^Q` oscillator levels have
+`Q · 2^{Q-1}` Pauli strings for every `Q` (`LGT.BosonPauli.card_pauli_position`,
+`LGT.BosonPauli.card_pauli_momentum`), as conjectured in arXiv:2505.02553v3. The files mention no gauge theory and
+are to be moved to QICLean.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.
