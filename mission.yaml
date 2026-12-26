@@ -80,6 +80,9 @@ tasks:
       a > l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_sharp_phases), leaving open the spectral gap
       within the zero-flux sector for all a > l |beta| and certified bounds on l. For pure SU(N), it proves an isolated
       one-particle glueball band with a Bloch matrix that is entire in the momentum and bounded uniformly in the volume
-      (LGT.YangMills.exists_glueball_dispersion), leaving open its infinite-volume limit and its dependence on the momentum.
-      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or that the energy of a glueball depends on its momentum.
+      (LGT.YangMills.exists_glueball_dispersion), and for SU(2) on the square lattice at strong coupling that the energy
+      depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square), leaving open the infinite-volume limit
+      and the dependence on the momentum for other N and dimensions.
+      Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or that the Bloch matrix
+      of the glueball converges for infinite volume.
     why: Closes the remaining spectral questions on the confined side of 2D Z2 and in the one-particle sector of SU(N).

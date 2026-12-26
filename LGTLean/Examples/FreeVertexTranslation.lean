@@ -37,17 +37,6 @@ section Relabel
 
 variable {𝔼 κ : Type*}
 
-theorem relabelL2_ketL2 (π : Equiv.Perm 𝔼) (y : 𝔼 → κ) :
-    (relabelL2 π (ketL2 y) : ConfigL2 𝔼 κ) = ketL2 (y ∘ π.symm) := by
-  classical
-  refine lp.ext (funext fun x ↦ ?_)
-  rw [relabelL2_apply, ketL2_apply, ketL2_apply]
-  refine if_congr ⟨?_, ?_⟩ rfl rfl
-  · rintro rfl
-    exact funext fun e ↦ by simp
-  · rintro rfl
-    exact funext fun e ↦ by simp
-
 theorem relabelL2_mul_symm (π : Equiv.Perm 𝔼) :
     (relabelL2 π * relabelL2 π.symm : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) = 1 :=
   ContinuousLinearMap.ext fun φ ↦ lp.ext (funext fun k ↦ by

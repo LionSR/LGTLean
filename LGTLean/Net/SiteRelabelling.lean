@@ -42,6 +42,10 @@ theorem relabelL2_apply (τ : Equiv.Perm 𝔼) (ψ : ConfigL2 𝔼 κ) (k : 𝔼
 theorem norm_relabelL2 (τ : Equiv.Perm 𝔼) (ψ : ConfigL2 𝔼 κ) : ‖relabelL2 τ ψ‖ = ‖ψ‖ :=
   (embedL2 (configRelabel κ τ)).norm_map ψ
 
+/-- A permutation of the sites on a basis vector. -/
+theorem relabelL2_ketL2 (τ : Equiv.Perm 𝔼) (y : 𝔼 → κ) :
+    relabelL2 τ (ketL2 y : ConfigL2 𝔼 κ) = ketL2 (y ∘ τ.symm) := embedL2_ketL2 _ _
+
 theorem inner_relabelL2 (τ : Equiv.Perm 𝔼) (ψ φ : ConfigL2 𝔼 κ) :
     inner ℂ (relabelL2 τ ψ) (relabelL2 τ φ) = inner ℂ ψ φ :=
   (embedL2 (configRelabel κ τ)).inner_map_map ψ φ
