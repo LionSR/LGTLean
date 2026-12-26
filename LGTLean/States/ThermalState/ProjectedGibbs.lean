@@ -29,8 +29,14 @@ compression commutes with sums, products and exponentials. Hence `P ρ_l(β/n)^n
 expansion for the compressed terms, and its distance to `P e^{-βH}` is small relative to
 `Tr (P e^{-βH})`.
 
+## Main definitions
+
+* `projectedGibbsState` — the thermal state `P e^{-βH} / Tr (P e^{-βH})`.
+
 ## Main results
 
+* `projectedGibbsState_eq_mul_mul_conjTranspose` — partial isometries that intertwine two
+  Hamiltonians map the thermal states to each other.
 * `ClusterExpansion.truncatedExp_mul_of_mul_eq` — the truncated expansion commutes with a matrix
   that intertwines the terms.
 * `ClusterExpansion.rectangularTraceNorm_projected_sub_le` — the error of `P ρ_l(β/n)^n`, normalized
@@ -47,6 +53,63 @@ open Finset Matrix SimpleGraph
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 noncomputable section
+
+/-! ### The thermal state of a restricted system -/
+
+section Gibbs
+
+variable {ι ι' : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
+
+/-- **The thermal state restricted to the range of a projection** `P` that commutes with the
+Hamiltonian `H`: `P e^{-βH} / Tr (P e^{-βH})`. For `P = 1` it is the Gibbs state. -/
+def projectedGibbsState (P H : Matrix ι ι ℂ) (β : ℝ) : Matrix ι ι ℂ :=
+  (P * NormedSpace.exp (-(β • H))).trace⁻¹ • (P * NormedSpace.exp (-(β • H)))
+
+/-- **Two descriptions of one restricted system have the same thermal state.** Let `W` be a partial
+isometry from the range of the projection `P = W† W` to the range of `P' = W W†` which intertwines
+the Hermitian Hamiltonians `H` and `H'` up to a constant. Then `W` maps the thermal state of `H` on
+the range of `P` to that of `H'` on the range of `P'`: the constant drops out. -/
+theorem projectedGibbsState_eq_mul_mul_conjTranspose {W : Matrix ι' ι ℂ} {P H : Matrix ι ι ℂ}
+    {P' H' : Matrix ι' ι' ℂ} (hP : Wᴴ * W = P) (hP' : W * Wᴴ = P') (hWP : W * P = W)
+    (hH : H.IsHermitian) (hH' : H'.IsHermitian) {c : ℝ}
+    (h : H' * W = W * (H + (c : ℂ) • (1 : Matrix ι ι ℂ))) (β : ℝ) :
+    projectedGibbsState P' H' β = W * projectedGibbsState P H β * Wᴴ := by
+  have hA : (H + (c : ℂ) • (1 : Matrix ι ι ℂ)).IsHermitian := by
+    refine hH.add ?_
+    rw [IsHermitian, conjTranspose_smul, conjTranspose_one, Complex.star_def, Complex.conj_ofReal]
+  -- the constant
+  have h1 : NormedSpace.exp (-(β • (H + (c : ℂ) • (1 : Matrix ι ι ℂ)))) =
+      Complex.exp (-(β * c)) • NormedSpace.exp (-(β • H)) := by
+    have h2 : -(β • (H + (c : ℂ) • (1 : Matrix ι ι ℂ))) =
+        -(β • H) + algebraMap ℂ (Matrix ι ι ℂ) (-(β * c)) := by
+      rw [Algebra.algebraMap_eq_smul_one, neg_smul, smul_add, neg_add, mul_smul]
+      rfl
+    have h3 : Commute (-(β • H)) (algebraMap ℂ (Matrix ι ι ℂ) (-(β * c))) :=
+      (Algebra.commutes _ _).symm
+    rw [h2, Matrix.exp_add_of_commute _ _ h3, Complex.exp_eq_exp_ℂ,
+      ← NormedSpace.algebraMap_exp_comm, ← Algebra.commutes, ← Algebra.smul_def]
+  -- the exponentials are intertwined
+  have h2 : NormedSpace.exp (-(β • H')) * W =
+      W * NormedSpace.exp (-(β • (H + (c : ℂ) • (1 : Matrix ι ι ℂ)))) :=
+    (mul_exp_eq_exp_mul_of_mul_eq W _ _ (by
+      rw [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_smul, Matrix.smul_mul, h])).symm
+  have h3 : P' * NormedSpace.exp (-(β • H')) =
+      Complex.exp (-(β * c)) • (W * (P * NormedSpace.exp (-(β • H))) * Wᴴ) := by
+    have h4 := congrArg conjTranspose h2
+    rw [conjTranspose_mul, conjTranspose_mul, (hA.smul (IsSelfAdjoint.all β)).neg.exp.eq,
+      (hH'.smul (IsSelfAdjoint.all β)).neg.exp.eq] at h4
+    rw [← hP', Matrix.mul_assoc, h4, h1, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_assoc W P,
+      hWP, Matrix.mul_assoc]
+  have h4 : (W * (P * NormedSpace.exp (-(β • H))) * Wᴴ).trace =
+      (P * NormedSpace.exp (-(β • H))).trace := by
+    rw [trace_mul_cycle, hP, ← Matrix.mul_assoc]
+    nth_rw 1 [← hP]
+    rw [Matrix.mul_assoc Wᴴ, hWP, hP]
+  rw [projectedGibbsState, projectedGibbsState, h3, trace_smul, h4, smul_eq_mul, mul_inv, smul_smul,
+    mul_right_comm, inv_mul_cancel₀ (Complex.exp_ne_zero _), one_mul, Matrix.mul_smul,
+    Matrix.smul_mul]
+
+end Gibbs
 
 namespace ClusterExpansion
 
@@ -124,8 +187,7 @@ theorem rectangularTraceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
       ((Real.exp (β / n * J) - 1) * Real.exp (S * J * (β / n))) ^ #C) - 1 ≤ ε) :
     (P * truncatedExp G large h (β / n) ^ n).PosSemidef ∧
       (P * truncatedExp G large h (β / n) ^ n).trace ≠ 0 ∧
-      rectangularTraceNorm ((P * NormedSpace.exp (-(β • ∑ k, h k))).trace⁻¹ •
-          (P * NormedSpace.exp (-(β • ∑ k, h k))) -
+      rectangularTraceNorm (projectedGibbsState P (∑ k, h k) β -
         (P * truncatedExp G large h (β / n) ^ n).trace⁻¹ •
           (P * truncatedExp G large h (β / n) ^ n)) ≤ 2 * ε := by
   obtain ⟨r, W, hW, rfl⟩ := hP.exists_isometry_eq
@@ -197,7 +259,7 @@ theorem rectangularTraceNorm_projected_sub_le {h : κ → Matrix ι ι ℂ}
   have hρP : (NormedSpace.exp (-(β • ∑ k, h' k))).PosSemidef :=
     Matrix.nonneg_iff_posSemidef.mp hA.isSelfAdjoint.exp_nonneg
   have hσP := posSemidef_truncatedExp_pow G large hh' (β / n) hn2
-  rw [hexp, htr, htrace, htrace]
+  rw [projectedGibbsState, hexp, htr, htrace, htrace]
   refine ⟨hσP.mul_mul_conjTranspose_same W, trace_ne_zero_of_re_trace_sqrt_sub_le hρ hε h1, ?_⟩
   have h2 := re_trace_sqrt_normalized_sub_le hρP hσP hρ hε h1
   have h3 (a b : ℂ) (A B : Matrix (Fin r) (Fin r) ℂ) :
@@ -267,8 +329,7 @@ theorem rectangularTraceNorm_projected_sub_le_of_le (hΔ : ∀ k, G.degree k ≤
     (hl : 4 * n * Fintype.card κ ≤ ε * 2 ^ l) :
     (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).PosSemidef ∧
       (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).trace ≠ 0 ∧
-      rectangularTraceNorm ((P * NormedSpace.exp (-(β • ∑ k, h k))).trace⁻¹ •
-          (P * NormedSpace.exp (-(β • ∑ k, h k))) -
+      rectangularTraceNorm (projectedGibbsState P (∑ k, h k) β -
         (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n).trace⁻¹ •
           (P * truncatedExp G (fun C ↦ l < #C) h (β / n) ^ n)) ≤ ε := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn

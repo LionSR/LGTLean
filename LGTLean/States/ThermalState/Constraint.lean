@@ -16,8 +16,8 @@ at every vertex. In a lattice gauge theory `P` is the projection to the solution
 
 `ρ_β = P e^{-βH} / Tr (P e^{-βH})`
 
-is the thermal state of the gauge theory: the state of the system which has gauge-invariant states
-only.
+is the thermal state of the gauge theory, the state of the system which has gauge-invariant states
+only (`projectedGibbsState`).
 
 **Theorem** (`TNLean.Network.exists_isNetworkOperator_projected_gibbs`). For every `β ≥ 0` and
 `0 < ε ≤ 1` there is a density matrix `σ` with `P σ = σ = σ P` and `‖σ - ρ_β‖₁ ≤ ε` which is a
@@ -86,8 +86,7 @@ theorem exists_isNetworkOperator_projected_gibbs (Φ : Interaction X T)
       IsNetworkOperator tail head pos (b * ((2 * (Δ + 2) ^ 3 * q ^ (2 * s) : ℝ) ^ l) ^ n) σ ∧
       σ.PosSemidef ∧ σ.trace = 1 ∧ P * σ = σ ∧ σ * P = σ ∧
       (∀ O, Commute O P → (∀ k, Commute O (Φ.term k)) → Commute O σ) ∧
-      rectangularTraceNorm (σ - (P * NormedSpace.exp (-(β • Φ.hamiltonian))).trace⁻¹ •
-        (P * NormedSpace.exp (-(β • Φ.hamiltonian)))) ≤ ε := by
+      rectangularTraceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε := by
   -- the number of factors
   let n : ℕ := 2 * (⌈6 * ((Δ : ℝ) + 1) ^ 2 * J * β⌉₊ + 1)
   have hn : 0 < n := by positivity
@@ -228,8 +227,7 @@ theorem exists_isNetworkOperator_projected_gibbs_rpow (Φ : Interaction X T)
         ((thermalConst Δ q s J b * (1 + β) * N / ε) ^ (thermalConst Δ q s J b * (1 + β))) σ ∧
       σ.PosSemidef ∧ σ.trace = 1 ∧ P * σ = σ ∧ σ * P = σ ∧
       (∀ O, Commute O P → (∀ k, Commute O (Φ.term k)) → Commute O σ) ∧
-      rectangularTraceNorm (σ - (P * NormedSpace.exp (-(β • Φ.hamiltonian))).trace⁻¹ •
-        (P * NormedSpace.exp (-(β • Φ.hamiltonian)))) ≤ ε :=
+      rectangularTraceNorm (σ - projectedGibbsState P Φ.hamiltonian β) ≤ ε :=
   let ⟨_, _, σ, hn, hl, h1, h2⟩ := exists_isNetworkOperator_projected_gibbs Φ hΦ hJ0 hJ hT hreg hΔ
     hq0 hq hs hN1 hN hP hP0 hcomm hb hβ hε hε1
   ⟨σ, h1.mono (mul_pow_pow_le_rpow_thermalConst hJ0 b hβ hN1 hε hε1 hn hl), h2⟩
