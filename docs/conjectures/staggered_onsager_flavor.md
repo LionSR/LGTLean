@@ -29,24 +29,54 @@ involutions, and the two families commute. A charge is an antisymmetric real mat
 of this space: Q_S has off-diagonal blocks Θ_S, −Θ_Sᵀ, and G_{S,T} has diagonal blocks
 Θ_S−Θ_Sᵀ and −(Θ_T−Θ_Tᵀ).
 
-## Answer (argument on paper; Lean status below)
+## Answer
 
-- For every d the charges Q_S, G_{S,T} span **all** antisymmetric matrices commuting with
-  every Γ_i⊗1: they generate the whole internal symmetry of the continuum kinetic term.
-- The subalgebra commuting with Q_0 is u(2ⁿ) for d=2n and u(2ⁿ⁻¹)⊕u(2ⁿ⁻¹) for d=2n−1.
-  Claim 1 is therefore true for every d, and the listed symmetry is the centralizer of
-  the particle number.
-- The whole algebra has dimension 2ᵈ + 2·#{S : |S| ≡ 2,3 mod 4}. By the classification
-  of real Clifford algebras it is, for d ≡ 0,…,7 mod 8: so, so⊕so, so, u, sp, sp⊕sp, sp, u.
-  For d=4 it is sp(4), of dimension 36, which settles claim 2.
-- Claim 3 needs more charges than it names: Q_0, Q_i, G_ij span a Lie algebra of dimension
-  1+d(d+1)/2, which is smaller than the listed one for every d≥3 (7<8, 11<16, 16<32).
-  The source itself adds Q_A for d=3 and Q_xyzw, G_{i,xyzw} for d=4.
-- The commutators of the Q_S alone give everything unless d ≡ 3 mod 4, where exactly the
-  axial charge is missing (15 of 16 for d=3).
+1. **True for every d.** All charges Q_S, G_{S,T} together span *all* antisymmetric matrices
+   commuting with every Γ_i⊗1, the whole internal symmetry of the kinetic term. Those
+   commuting with Q_0 form u(2ⁿ) for d=2n and u(2ⁿ⁻¹)⊕u(2ⁿ⁻¹) for d=2n−1. They are spanned by
+   the Q_S with Θ_S symmetric and, for Θ_S antisymmetric, by the charges acting by Θ_S on both
+   components, which are the G_{g,g⁻¹}.
+2. **Confirmed.** For d=4 the whole algebra has dimension 36, against 16 for U(1)×SU(4).
+3. **Too few charges are named.** Q_0, Q_i, G_ij span a Lie algebra of dimension at most
+   1+d(d+1)/2 < 2ᵈ for d≥3. The source itself adds Q_A for d=3, and Q_xyzw and G_{i,xyzw}
+   for d=4, in the later sections; the table refers to "a part of" the charges and is
+   not affected.
+4. The iterated commutators of the Q_g alone give the whole algebra exactly when
+   d ≢ 3 (mod 4). For d ≡ 3 (mod 4) the axial charge, a G_{g,h}, is not among them. This
+   agrees with arXiv:2610.31653 for d=3, where the axial charge is central.
 
-`scripts/check_onsager_flavor.py 5` confirms the dimensions for d≤5.
+## Proved in Lean
 
-## Lean
+Directory `LGTLean/Examples/StaggeredOnsager/`, namespace `LGT.StaggeredOnsager`.
 
-In progress.
+| Statement | Declaration |
+|---|---|
+| On (ℤ/L)ᵈ, L even, shifts commute with the kinetic operator | `hop_latticeShift` |
+| Its zero modes are the functions of the parities | `hop_eq_zero_iff` |
+| Shifts act on them by Θ_S; the kinetic operator is ∑ Γ_i ⊗ (difference in direction i) | `latticeShift_comp_parity`, `hop_mul_comp_parity` |
+| Commutators of Majorana bilinears are commutators of matrices | `bilinear_lie` |
+| The charges span the whole flavor symmetry, every d | `span_charges` |
+| Fixed particle number, d=2n: u(2ⁿ) | `numberFlavor_even` |
+| Fixed particle number, d=2n+1: u(2ⁿ)×u(2ⁿ) | `numberFlavor_odd` |
+| Dimensions 2ᵈ, 2ᵈ+2a, and 36 for d=4 | `finrank_numberFlavor`, `finrank_flavor`, `finrank_flavor_four` |
+| Single shifts do not suffice for d≥3 | `finrank_singleShift_le`, `finrank_singleShift_lt` |
+| Commutators of the Q_g | `lieSpan_chargeQ`, `axial_mem`, `axial_notMem` |
+
+The continuum limit is the source's: phases e^{ik·s} of a fixed shift tend to 1, so the
+charges act on the 2ᵈ zero modes. In Lean it is this action on the zero modes; no limit of
+Fock-space operators is taken. The isomorphisms are of Lie algebras, not of groups.
+
+## Not in Lean
+
+- The type of the whole algebra. By the classification of real Clifford algebras
+  (Cl_{d,0} ⊗ M₂(ℝ)) it is, for d ≡ 0,…,7 (mod 8): so, so⊕so, so, u, sp, sp⊕sp, sp, u; thus
+  sp(4), compact of rank 4, for d=4.
+- Which of the two factors is left- and which right-handed for d=2n−1: they are the
+  eigenspaces of the product of all the shifts.
+- Anomalies, boundary modes and interactions, which the source also discusses.
+
+## Numerical check
+
+`scripts/check_onsager_flavor.py 5` computes the dimensions for d≤5: whole algebra 2, 6, 16,
+36, 72; commutators of the Q_g 2, 6, 15, 36, 72; single shifts 2, 4, 7, 11, 16; table 2, 4,
+8, 16, 32.

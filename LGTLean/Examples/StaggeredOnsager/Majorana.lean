@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.Module
@@ -73,11 +74,10 @@ theorem bilinear_lie (hγ : ∀ x y, γ x * γ y + γ y * γ x = if x = y then 2
   simp only [smul_sub, sum_sub_distrib, Matrix.sub_apply, sub_smul, mul_apply, sum_smul, smul_sum,
     smul_smul]
   congr 1
-  · rw [sum_comm, sum_comm]
-    conv_lhs => enter [2, w]; rw [sum_comm]
+  · rw [sum_congr rfl fun z _ ↦ sum_comm, sum_comm]
+    refine sum_congr rfl fun x _ ↦ ?_
     rw [sum_comm]
-    exact sum_congr rfl fun x _ ↦ sum_congr rfl fun w _ ↦ sum_congr rfl fun z _ ↦ by
-      rw [mul_comm]
+    exact sum_congr rfl fun w _ ↦ sum_congr rfl fun z _ ↦ by rw [mul_comm]
   · exact sum_congr rfl fun z _ ↦ by rw [sum_comm]
 
 end LGT.StaggeredOnsager

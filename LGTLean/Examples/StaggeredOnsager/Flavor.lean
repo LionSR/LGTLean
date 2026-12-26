@@ -78,7 +78,8 @@ def antiHermitianProd : antiHermitian (A × B) ≃ₗ⁅ℝ⁆ antiHermitian A �
 end SkewHermitian
 
 /-- The Lie algebra `u(N)` of the unitary group `U(N)`. -/
-noncomputable abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) := antiHermitian _
+noncomputable abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) :=
+  antiHermitian _
 
 /-- The combinations of Onsager charges which commute with the particle number `Q₀`. -/
 def numberFlavor (d : ℕ) : LieSubalgebra ℝ (Bilinear d) where

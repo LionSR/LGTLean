@@ -111,6 +111,16 @@ import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SpinGauge
+import LGTLean.Examples.StaggeredOnsager.Charges
+import LGTLean.Examples.StaggeredOnsager.Clifford
+import LGTLean.Examples.StaggeredOnsager.Dimensions
+import LGTLean.Examples.StaggeredOnsager.Flavor
+import LGTLean.Examples.StaggeredOnsager.Generators
+import LGTLean.Examples.StaggeredOnsager.Majorana
+import LGTLean.Examples.StaggeredOnsager.SingleShift
+import LGTLean.Examples.StaggeredOnsager.Taste
+import LGTLean.Examples.StaggeredOnsager.TasteAlgebra
+import LGTLean.Examples.StaggeredOnsager.ZeroModes
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw

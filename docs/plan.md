@@ -1680,6 +1680,10 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in
   `docs/conjectures/one_plaquette_zeros.md`
+- [x] The flavor symmetry of the Onsager charges of staggered fermions in every space dimension,
+  conjectured in 2612.10180 for `d > 4` (`LGT.StaggeredOnsager.numberFlavor_even`,
+  `numberFlavor_odd`, `span_charges`); open in Lean: the type of the whole algebra, periodic in `d`
+  mod 8; record in `docs/conjectures/staggered_onsager_flavor.md`
 
 Notes for whoever continues:
 
