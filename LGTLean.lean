@@ -357,6 +357,7 @@ import LGTLean.Rep.KetBraSector
 import LGTLean.Rep.MatrixRepresentation
 import LGTLean.Rep.PiKroneckerRepresentation
 import LGTLean.Rep.VertexRepresentation
+import LGTLean.SignProblem.ModularSpectrum
 import LGTLean.States.BasisOfNormalTensors
 import LGTLean.States.BNTExpansion
 import LGTLean.States.BNTExpansionUnitary

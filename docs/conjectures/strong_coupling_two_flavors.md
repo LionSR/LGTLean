@@ -120,3 +120,17 @@ rule. Whether such a rule exists for three flavors was not studied.
 The conventional dimer form with two flavors is known to have a severe sign problem, also without baryons (cited in
 arXiv:1211.7322). Searches in December 2026 found no statement that the continuous time form has negative weights;
 they were not exhaustive.
+
+**The sign rule.** No source for it was found. It contradicts the sentence of arXiv:2112.11875, line 526, that in a closed
+charged meson loop "the total weight remains positive", only when baryons are present; without baryons it confirms it.
+W. Unger, PoS LATTICE2023 176, repeats that there is no sign problem at nonzero baryon and isospin density.
+
+**The site states.** B. Bringoltz and B. Svetitsky, hep-lat/0211018, treat the Hamiltonian theory at strong coupling. Their site
+states are color singlets in the representation with `N_c` columns and a number of rows fixed by the baryon number, as
+here.
+
+**The commutators.** arXiv:2212.11328, arXiv:2406.18721 and PoS LATTICE2023 176, equation (4), print
+`[J_i⁺, J_j⁻] = 0` for `i ≠ j`. This fails for the operators here. If the raising operators also commute among themselves, it
+would give four independent spins `3/2`, and from the vacuum a space of dimension `4⁴ = 256`, more than the 50 states with
+`B = 0`. arXiv:2406.18721, line 227 of its section on results, says that the structure of the two-flavor
+representations "still has to be determined".
