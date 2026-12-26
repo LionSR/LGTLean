@@ -108,11 +108,25 @@ theorem abs_bandS_le (hJ : 0 < J) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
 
 variable {K : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {s : ℝ}
 
+/-- **The inverse of the distance from the band**: the function `(d - ε₀)⁻¹`, zero for `d = ε₀`. -/
+def bandInverse (d : X → ℝ) (ε₀ δ : ℝ) (hδ : 0 < δ) (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) :
+    ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ) :=
+  mulOp (fun x ↦ (d x - ε₀)⁻¹) δ⁻¹ fun x ↦ by
+    rcases hd x with h | h
+    · rw [h, sub_self, inv_zero, abs_zero]
+      exact (inv_pos.2 hδ).le
+    · rw [abs_inv]
+      exact inv_anti₀ hδ h
+
+theorem bandInverse_apply (hδ : 0 < δ) (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (ψ : ℓ²(X, ℂ))
+    (x : X) : bandInverse d ε₀ δ hδ hd ψ x = ((d x - ε₀)⁻¹ : ℝ) * ψ x := rfl
+
 /-- **The invariant graph over an isolated band.** Let `R = (d + J)^{-1/2}`, `‖R K R‖ ≤ s`, and
 `8 (1 + (ε₀ + J) / δ) s ≤ 1`. There is an operator `Y` with `Q Y = 0`, `Y Q = Y` and
 `(d + K) (Q + Y) ψ = (Q + Y) (ε₀ Q + Q K (Q + Y)) ψ`. If `α` is a conjugation with `e^F` and
 `‖α (R K R)‖ ≤ s`, then `‖α Y‖ ≤ 4 √((ε₀ + J) / J) (1 + (ε₀ + J) / δ) s` and
-`‖α (Q K (Q + Y))‖ ≤ 2 (ε₀ + J) s`. The operator `Y` lies in every closed subalgebra that contains
+`‖α (Q K (Q + Y))‖ ≤ 2 (ε₀ + J) s`, and `Q K (Q + Y)` is `Q K Q - Q K (d - ε₀)⁻¹ K Q` up to
+`12 (ε₀ + J) (1 + (ε₀ + J) / δ)² s³`. The operator `Y` lies in every closed subalgebra that contains
 `K` and the bounded functions of `d`. -/
 theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
     (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (hs : ‖rootOp d J hJ hd0 * K * rootOp d J hJ hd0‖ ≤ s)
@@ -124,7 +138,11 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
       (∀ (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M),
         ‖expConj F M hF (rootOp d J hJ hd0 * K * rootOp d J hJ hd0)‖ ≤ s →
         ‖expConj F M hF Y‖ ≤ √((ε₀ + J) / J) * (4 * ((1 + (ε₀ + J) / δ) * s)) ∧
-        ‖expConj F M hF (bandCut d ε₀ * K * (bandCut d ε₀ + Y))‖ ≤ 2 * ((ε₀ + J) * s)) ∧
+        ‖expConj F M hF (bandCut d ε₀ * K * (bandCut d ε₀ + Y))‖ ≤ 2 * ((ε₀ + J) * s) ∧
+        ‖expConj F M hF (bandCut d ε₀ * K * (bandCut d ε₀ + Y) -
+          (bandCut d ε₀ * K * bandCut d ε₀ -
+            bandCut d ε₀ * K * bandInverse d ε₀ δ hδ hd * K * bandCut d ε₀))‖ ≤
+          12 * ((ε₀ + J) * ((1 + (ε₀ + J) / δ) ^ 2 * s ^ 3))) ∧
       ∀ 𝓜 : Subalgebra ℂ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)),
         IsClosed (𝓜 : Set (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) → K ∈ 𝓜 →
         (∀ (G : ℝ → ℝ) (C : ℝ) (hG : ∀ x, |G (d x)| ≤ C),
@@ -289,7 +307,7 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
       change ‖α (bandMap Q w S T y)‖ ≤ _
       rw [h4]
       exact norm_bandMap_le norm_bandCut_le hα hSn hTn hsq hy
-    constructor
+    refine ⟨?_, ?_, ?_⟩
     · rw [hY, hαs, map_mul, hαR, norm_smul, Complex.norm_real, Real.norm_of_nonneg hcpos.le]
       have h1 : ‖R‖ ≤ (√J)⁻¹ := norm_rootOp_le hJ hd0
       have h2 : √((ε₀ + J) / J) = c * (√J)⁻¹ := by
@@ -307,6 +325,61 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
             (by linarith))
       calc _ ≤ (ε₀ + J) * (1 * s * (1 + 1)) := mul_le_mul_of_nonneg_left h2 hc0.le
         _ = _ := by ring
+    · -- the second order
+      have hG : bandInverse d ε₀ δ hδ hd = R * S * R := ContinuousLinearMap.ext fun ψ ↦
+        lp.ext (funext fun x ↦ by
+          change ((d x - ε₀)⁻¹ : ℝ) * ψ x = ((√(d x + J))⁻¹ : ℝ) * ((bandS d J ε₀ x : ℂ) *
+            (((√(d x + J))⁻¹ : ℝ) * ψ x))
+          have h0 : 0 < d x + J := by linarith [hd0 x]
+          have h1 : (√(d x + J))⁻¹ * (bandS d J ε₀ x * (√(d x + J))⁻¹) = (d x - ε₀)⁻¹ := by
+            have h2 : (√(d x + J))⁻¹ * (√(d x + J))⁻¹ = (d x + J)⁻¹ := by
+              rw [← mul_inv, Real.mul_self_sqrt h0.le]
+            rw [mul_left_comm, h2, bandS]
+            split_ifs with h
+            · rw [h, sub_self, inv_zero, zero_mul]
+            · have := sub_ne_zero.2 h
+              field_simp
+          rw [← h1]
+          push_cast
+          ring)
+      have hQKQ : Q * K * Q = ((ε₀ + J : ℝ) : ℂ) • (Q * w * Q) := by
+        have h1 : Q * w * Q = (Q * R) * K * (R * Q) := by rw [hw]; simp only [mul_assoc]
+        rw [h1, ← hcc, Complex.ofReal_mul, ← smul_smul, ← mul_smul_comm, hRQ, ← smul_mul_assoc,
+          ← smul_mul_assoc, hQR]
+      have hQKK : Q * K * bandInverse d ε₀ δ hδ hd * K * Q =
+          ((ε₀ + J : ℝ) : ℂ) • (Q * w * S * w * Q) := by
+        have h1 : Q * w * S * w * Q = (Q * R) * K * (R * S * R) * K * (R * Q) := by
+          rw [hw]; simp only [mul_assoc]
+        rw [h1, hG, ← hcc, Complex.ofReal_mul, ← smul_smul, ← mul_smul_comm, hRQ, ← smul_mul_assoc,
+          ← smul_mul_assoc, ← smul_mul_assoc, ← smul_mul_assoc, hQR]
+      have hrest : Q * K * (Q + Y) - (Q * K * Q - Q * K * bandInverse d ε₀ δ hδ hd * K * Q) =
+          ((ε₀ + J : ℝ) : ℂ) • (Q * w * (T * y * Q * w * (Q + y) - S * w * y)) := by
+        rw [hband, hQKQ, hQKK, ← smul_sub, ← smul_sub]
+        congr 1
+        have h1 : y = T * y * Q * w * (Q + y) - S * w * (Q + y) := hy.symm
+        have h2 : Q * w * (Q + y) = Q * w * Q +
+            Q * w * (T * y * Q * w * (Q + y) - S * w * (Q + y)) := by
+          rw [← h1, mul_add]
+        rw [h2]
+        noncomm_ring
+      rw [hrest, hαs, norm_smul, Complex.norm_real, Real.norm_of_nonneg hc0.le]
+      simp only [map_mul, map_sub, map_add, hαQ, hαT, hαS]
+      have h1 : ‖Q + α y‖ ≤ 2 := (norm_add_le _ _).trans
+        ((add_le_add norm_bandCut_le (hαy.trans (by linarith : _ ≤ (1 : ℝ)))).trans (by norm_num))
+      have h2 : ‖T * α y * Q * α w * (Q + α y)‖ ≤ q * (4 * (q * s)) * 1 * s * 2 :=
+        (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul
+          ((norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hTn hαy
+            (norm_nonneg _) hq0)) norm_bandCut_le (norm_nonneg _) (by positivity))) hα
+              (norm_nonneg _) (by positivity))) h1 (norm_nonneg _) (by positivity))
+      have h3 : ‖S * α w * α y‖ ≤ q * s * (4 * (q * s)) :=
+        (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul hSn hα
+          (norm_nonneg _) hq0)) hαy (norm_nonneg _) (by positivity))
+      have h4 : ‖Q * α w‖ ≤ 1 * s := (norm_mul_le _ _).trans
+        (mul_le_mul norm_bandCut_le hα (norm_nonneg _) zero_le_one)
+      have h5 := (norm_mul_le (Q * α w) (T * α y * Q * α w * (Q + α y) - S * α w * α y)).trans
+        (mul_le_mul h4 ((norm_sub_le _ _).trans (add_le_add h2 h3)) (norm_nonneg _)
+          (by positivity))
+      refine (mul_le_mul_of_nonneg_left h5 hc0.le).trans (le_of_eq (by ring))
   · -- subalgebras
     have hQm : Q ∈ 𝓜 := hG (fun t ↦ if t = ε₀ then 1 else 0) 1 _
     have hSm : S ∈ 𝓜 := hG (fun t ↦ if t = ε₀ then 0 else (t + J) / (t - ε₀)) q _
@@ -318,13 +391,184 @@ theorem exists_invariant_graph (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 �
     exact 𝓜.sub_mem (𝓜.mul_mem (𝓜.mul_mem (𝓜.mul_mem (𝓜.mul_mem hTm hy) hQm) hwm) h1)
       (𝓜.mul_mem (𝓜.mul_mem hSm hwm) h1)
 
+/-- The conjugation with the inverse root `1 + u` of `1 + g` is close to the identity. -/
+private theorem norm_root_conj_sub_le {𝓐 : Type*} [NormedRing 𝓐] {u g k : 𝓐} {γ κ : ℝ}
+    (hone : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ γ) (hu : ‖u‖ ≤ 2 * γ) (hγ : γ ≤ 1 / 16) (hk : ‖k‖ ≤ κ) :
+    ‖(1 + u) * (1 + g) * k * (1 + u) - k‖ ≤ 7 * (γ * κ) := by
+  have hγ0 : 0 ≤ γ := (norm_nonneg _).trans hg
+  have hκ0 : 0 ≤ κ := (norm_nonneg _).trans hk
+  have hv : ‖1 + u‖ ≤ 9 / 8 := (norm_add_le _ _).trans (by linarith)
+  have hg1 : ‖1 + g‖ ≤ 17 / 16 := (norm_add_le _ _).trans (by linarith)
+  have h1 : (1 + u) * (1 + g) * k * (1 + u) - k =
+      (1 + u) * (1 + g) * k * u + (u + (1 + u) * g) * k := by noncomm_ring
+  have h2 : ‖(1 + u) * (1 + g) * k * u‖ ≤ 9 / 8 * (17 / 16) * κ * (2 * γ) :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul
+      ((norm_mul_le _ _).trans (mul_le_mul hv hg1 (norm_nonneg _) (by norm_num))) hk
+        (norm_nonneg _) (by norm_num))) hu (norm_nonneg _) (by positivity))
+  have h3 : ‖(u + (1 + u) * g) * k‖ ≤ (2 * γ + 9 / 8 * γ) * κ :=
+    (norm_mul_le _ _).trans (mul_le_mul ((norm_add_le _ _).trans (add_le_add hu
+      ((norm_mul_le _ _).trans (mul_le_mul hv hg (norm_nonneg _) (by norm_num))))) hk
+        (norm_nonneg _) (by positivity))
+  rw [h1]
+  refine (norm_add_le _ _).trans ((add_le_add h2 h3).trans ?_)
+  nlinarith [mul_nonneg hγ0 hκ0]
+
+private theorem second_order_size {c s Λ q : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) (hq : 0 ≤ q)
+    (hΛ : 1 ≤ Λ) : 7 * ((4 * (Λ * (q * s))) ^ 2 * (2 * (c * s))) + 12 * (c * (q ^ 2 * s ^ 3)) ≤
+      240 * (c * ((Λ * q) ^ 2 * s ^ 3)) := by
+  have h1 : q ^ 2 ≤ (Λ * q) ^ 2 := pow_le_pow_left₀ hq (le_mul_of_one_le_left hq hΛ) 2
+  have h2 : c * (q ^ 2 * s ^ 3) ≤ c * ((Λ * q) ^ 2 * s ^ 3) := by gcongr
+  have h3 : 0 ≤ c * ((Λ * q) ^ 2 * s ^ 3) := by positivity
+  calc _ = 224 * (c * ((Λ * q) ^ 2 * s ^ 3)) + 12 * (c * (q ^ 2 * s ^ 3)) := by ring
+    _ ≤ _ := by linarith
+
+private theorem norm_expConj_root_conj_le {u g k L : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {F : X → ℝ} {M : ℝ}
+    (hF : ∀ x, |F x| ≤ M) {c s Λ q : ℝ} (hc : 0 ≤ c) (hs : 0 ≤ s) (hq : 0 ≤ q) (hΛ : 1 ≤ Λ)
+    (hσ : 4 * (Λ * (q * s)) ≤ 1 / 4) (hg : ‖expConj F M hF g‖ ≤ (4 * (Λ * (q * s))) ^ 2)
+    (hu : ‖expConj F M hF u‖ ≤ 2 * (4 * (Λ * (q * s))) ^ 2)
+    (hk : ‖expConj F M hF k‖ ≤ 2 * (c * s))
+    (hL : ‖expConj F M hF (k - L)‖ ≤ 12 * (c * (q ^ 2 * s ^ 3))) :
+    ‖expConj F M hF ((1 + u) * (1 + g) * k * (1 + u) - L)‖ ≤
+      240 * (c * ((Λ * q) ^ 2 * s ^ 3)) := by
+  have h0 : 0 ≤ 4 * (Λ * (q * s)) := by positivity
+  have h8 : (1 + u) * (1 + g) * k * (1 + u) - L =
+      ((1 + u) * (1 + g) * k * (1 + u) - k) + (k - L) := by abel
+  have h9 := norm_root_conj_sub_le ContinuousLinearMap.norm_id_le hg hu (by nlinarith) hk
+  have h10 : expConj F M hF ((1 + u) * (1 + g) * k * (1 + u) - k) =
+      (1 + expConj F M hF u) * (1 + expConj F M hF g) * expConj F M hF k *
+        (1 + expConj F M hF u) - expConj F M hF k := by
+    simp only [map_sub, map_mul, map_add, map_one]
+  rw [h8, map_add, h10]
+  exact (norm_add_le _ _).trans ((add_le_add h9 hL).trans (second_order_size hc hs hq hΛ))
+
+/-- **The inverse root of `1 + Y* Y`** for a graph `Y` over the range of a projection `Q`. The bounds
+of the conjugates of `Y` with `e^F` and `e^{-F}` give bounds of those of the root. -/
+theorem exists_graph_root {Q Y : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {σ : ℝ} (hQs : star Q = Q)
+    (hYQ : Y * Q = Y) (hYn : ‖Y‖ ≤ σ) (hσ1 : σ ≤ 1 / 4) :
+    ∃ u : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ), star u = u ∧ Q * u = u * Q ∧
+      Commute (star Y * Y) u ∧ (1 + star Y * Y) * ((1 + u) * (1 + u)) = 1 ∧
+      (∀ (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M), ‖expConj F M hF Y‖ ≤ σ →
+        ‖expConj (fun x ↦ -F x) M (abs_neg_le hF) Y‖ ≤ σ →
+          ‖expConj F M hF (star Y * Y)‖ ≤ σ ^ 2 ∧ ‖expConj F M hF u‖ ≤ 2 * σ ^ 2) ∧
+      ∀ 𝓜 : StarSubalgebra ℂ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)),
+        IsClosed (𝓜 : Set (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) → Y ∈ 𝓜 → u ∈ 𝓜 := by
+  have hσ0 : 0 ≤ σ := (norm_nonneg _).trans hYn
+  have hσ2 : σ ^ 2 ≤ 1 / 16 := by nlinarith
+  have hσ20 : 0 ≤ σ ^ 2 := sq_nonneg σ
+  have hone : ‖(1 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+  set g := star Y * Y with hg
+  have hg0 : ‖g‖ ≤ σ ^ 2 := by
+    refine (norm_mul_le _ _).trans ?_
+    rw [norm_star, sq]
+    exact mul_le_mul hYn hYn (norm_nonneg _) hσ0
+  have hQYs : Q * star Y = star Y := by rw [← hQs, ← star_mul, hYQ]
+  have hQg : Q * g = g := by rw [hg, ← mul_assoc, hQYs]
+  have hgQ : g * Q = g := by rw [hg, mul_assoc, hYQ]
+  have hgs : star g = g := by rw [hg, star_mul, star_star]
+  obtain ⟨u, hu1, hu2, -, huM⟩ := exists_inverse_root hone hg0 (by linarith)
+  refine ⟨u, star_eq_of_rootMap hgs huM, ?_, hu2, hu1, fun F M hF h1 h2 ↦ ?_,
+    fun 𝓜 h𝓜 hY ↦ ?_⟩
+  · refine huM {u | Q * u = u * Q} (isClosed_eq (by fun_prop) (by fun_prop)) (by simp)
+      fun u hu _ ↦ ?_
+    have h3 : Commute Q u := hu
+    have h4 : Commute Q (1 + u) := (Commute.one_right Q).add_right h3
+    have h5 : Commute Q g := hQg.trans hgQ.symm
+    exact (((h3.mul_right h3).add_right (h5.mul_right (h4.mul_right h4))).smul_right
+      (-(1 / 2) : ℂ))
+  · set α := expConj F M hF with hαdef
+    have hαs : ∀ (z : ℂ) A, α (z • A) = z • α A := fun z A ↦ by
+      rw [hαdef, expConj_eq, expConj_eq, mul_smul_comm, smul_mul_assoc]
+    have hαg : ‖α g‖ ≤ σ ^ 2 := by
+      rw [hg, map_mul]
+      refine (norm_mul_le _ _).trans ?_
+      rw [norm_star_expConj, sq]
+      exact mul_le_mul h2 h1 (norm_nonneg _) hσ0
+    refine ⟨hαg, huM {u | ‖α u‖ ≤ 2 * σ ^ 2}
+      (isClosed_le (continuous_expConj hF).norm continuous_const)
+      (by simp only [Set.mem_ofPred_eq, map_zero, norm_zero]; positivity) fun u hu _ ↦ ?_⟩
+    have h4 : α (rootMap g u) = rootMap (α g) (α u) := by
+      simp only [rootMap, hαs, map_mul, map_add, map_one]
+    change ‖α (rootMap g u)‖ ≤ _
+    rw [h4]
+    exact norm_rootMap_le hone hαg (by linarith) hu
+  · have hgm : g ∈ 𝓜 := by
+      have hYs : star Y ∈ 𝓜 := star_mem hY
+      exact 𝓜.mul_mem hYs hY
+    refine huM 𝓜 h𝓜 𝓜.zero_mem fun u hu _ ↦ ?_
+    have h3 : 1 + u ∈ 𝓜 := 𝓜.add_mem 𝓜.one_mem hu
+    exact 𝓜.smul_mem (𝓜.add_mem (𝓜.mul_mem hu hu) (𝓜.mul_mem hgm (𝓜.mul_mem h3 h3))) _
+
+/-- The algebra of `LGT.exists_band_frame`: for the graph `Q + Y` over the range of the projection
+`Q` and the inverse root `v = 1 + u` of `1 + Y* Y`, the operator `Z = (Q + Y) v` satisfies
+`Z* Z = Q`, and it transforms `m = e Q + k` to `v (1 + Y* Y) m v`. -/
+private theorem frame_algebra {𝓐 : Type*} [Ring 𝓐] [StarRing 𝓐] [Algebra ℂ 𝓐] {Q Y u k : 𝓐} {e : ℂ}
+    (hQQ : Q * Q = Q) (hQs : star Q = Q) (hQY : Q * Y = 0) (hYQ : Y * Q = Y) (hus : star u = u)
+    (huQ : Q * u = u * Q) (hu2 : Commute (star Y * Y) u)
+    (hu1 : (1 + star Y * Y) * ((1 + u) * (1 + u)) = 1) (hQk : Q * k = k) (hkQ : k * Q = k) :
+    star ((Q + Y) * (1 + u)) * ((Q + Y) * (1 + u)) = Q ∧ (Q + Y) * (1 + u) * Q = (Q + Y) * (1 + u) ∧
+      Q * ((1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u)) =
+        (1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u) ∧
+      (1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u) * Q =
+        (1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u) ∧
+      (Q + Y) * (e • Q + k) * (1 + u) =
+        (Q + Y) * (1 + u) * ((1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u)) ∧
+      (1 + u) * (1 + star Y * Y) * (e • Q + k) * (1 + u) - e • Q =
+        (1 + u) * (1 + star Y * Y) * k * (1 + u) := by
+  have hYsQ : star Y * Q = 0 := by rw [← hQs, ← star_mul, hQY, star_zero]
+  have hQYs : Q * star Y = star Y := by rw [← hQs, ← star_mul, hYQ]
+  set g := star Y * Y with hg
+  have hQg : Q * g = g := by rw [hg, ← mul_assoc, hQYs]
+  have hgQ : g * Q = g := by rw [hg, mul_assoc, hYQ]
+  set v := 1 + u with hv
+  have hvs : star v = v := by rw [hv, star_add, star_one, hus]
+  have hvQ : v * Q = Q * v := by rw [hv, add_mul, mul_add, one_mul, mul_one, huQ]
+  have hvg : (1 + g) * v = v * (1 + g) := by
+    have h1 : Commute g u := hu2
+    exact ((Commute.one_left (1 + u)).add_left ((Commute.one_right g).add_right h1)).eq
+  have hinv : v * (v * (1 + g)) = 1 := by
+    rw [← hvg, ← mul_assoc, ← hvg, mul_assoc]
+    exact hu1
+  set m := e • Q + k with hm
+  have hQm : Q * m = m := by rw [hm, mul_add, mul_smul_comm, hQQ, hQk]
+  have hmQ : m * Q = m := by rw [hm, add_mul, smul_mul_assoc, hQQ, hkQ]
+  have hQg1 : Q * (1 + g) = (1 + g) * Q := by rw [mul_add, add_mul, mul_one, one_mul, hQg, hgQ]
+  have hZQ : (Q + Y) * Q = Q + Y := by rw [add_mul, hQQ, hYQ]
+  have hZs : star ((Q + Y) * v) * ((Q + Y) * v) = Q := by
+    have h1 : star (Q + Y) * (Q + Y) = Q * (1 + g) := by
+      rw [star_add, hQs, add_mul, mul_add, mul_add, hQQ, hQY, hYsQ, zero_add, add_zero, mul_add,
+        mul_one, hQg]
+    calc _ = v * (star (Q + Y) * (Q + Y)) * v := by rw [star_mul, hvs]; simp only [mul_assoc]
+      _ = v * Q * ((1 + g) * v) := by rw [h1]; simp only [mul_assoc]
+      _ = Q * (v * (v * (1 + g))) := by rw [hvQ, hvg, mul_assoc]
+      _ = Q := by rw [hinv, mul_one]
+  have hhk : v * (1 + g) * m * v - e • Q = v * (1 + g) * k * v := by
+    have h1 : v * (1 + g) * Q * v = Q := by
+      calc _ = v * ((1 + g) * Q) * v := by simp only [mul_assoc]
+        _ = v * Q * ((1 + g) * v) := by rw [← hQg1]; simp only [mul_assoc]
+        _ = Q * (v * (v * (1 + g))) := by rw [hvQ, hvg, mul_assoc]
+        _ = Q := by rw [hinv, mul_one]
+    rw [hm, mul_add (v * (1 + g)) _ k, add_mul _ _ v, mul_smul_comm, smul_mul_assoc, h1,
+      add_sub_cancel_left]
+  refine ⟨hZs, ?_, ?_, ?_, ?_, hhk⟩
+  · rw [mul_assoc, hvQ, ← mul_assoc, hZQ]
+  · calc _ = Q * v * (1 + g) * m * v := by simp only [mul_assoc]
+      _ = v * (Q * (1 + g)) * m * v := by rw [← hvQ]; simp only [mul_assoc]
+      _ = v * (1 + g) * (Q * m) * v := by rw [hQg1]; simp only [mul_assoc]
+      _ = _ := by rw [hQm]
+  · calc _ = v * (1 + g) * m * (v * Q) := by simp only [mul_assoc]
+      _ = v * (1 + g) * (m * Q) * v := by rw [hvQ]; simp only [mul_assoc]
+      _ = _ := by rw [hmQ]
+  · calc _ = (Q + Y) * (v * (v * (1 + g))) * m * v := by rw [hinv, mul_one]
+      _ = _ := by simp only [mul_assoc]
+
 /-- **An orthonormal frame of an isolated band.** Let `R = (d + J)^{-1/2}`, `‖R K R‖ ≤ s`, and
 `16 ((ε₀ + J) / J) (1 + (ε₀ + J) / δ) s ≤ 1`, and let `Q` be the projection on the functions
 supported where `d = ε₀`. There are operators `Z` and `h` with `Z* Z = Q`, `Z Q = Z`,
 `Q h = h = h Q` and `(d + K) Z ψ = Z h ψ`. If `α` is a conjugation with `e^F` such that
 `‖α (R K R)‖ ≤ s` and the same holds for `-F`, then
 `‖α (Z - Q)‖ ≤ 8 ((ε₀ + J) / J) (1 + (ε₀ + J) / δ) s` and `‖α (h - ε₀ Q)‖ ≤ 4 (ε₀ + J) s`; for
-`F = 0` these are bounds of the norms. The operators `Z` and
+`F = 0` these are bounds of the norms. Moreover, `h - ε₀ Q` is the second order
+`Q K Q - Q K (d - ε₀)⁻¹ K Q` up to an error of the order `s³`. The operators `Z` and
 `h` lie in every closed star subalgebra that contains `K` and the bounded functions of `d`. -/
 theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε₀) (hδ : 0 < δ)
     (hd : ∀ x, d x = ε₀ ∨ δ ≤ |d x - ε₀|) (hs : ‖rootOp d J hJ hd0 * K * rootOp d J hJ hd0‖ ≤ s)
@@ -338,7 +582,10 @@ theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε�
           (rootOp d J hJ hd0 * K * rootOp d J hJ hd0)‖ ≤ s →
         ‖expConj F M hF (Z - bandCut d ε₀)‖ ≤
           8 * ((ε₀ + J) / J * ((1 + (ε₀ + J) / δ) * s)) ∧
-        ‖expConj F M hF (h - (ε₀ : ℂ) • bandCut d ε₀)‖ ≤ 4 * ((ε₀ + J) * s)) ∧
+        ‖expConj F M hF (h - (ε₀ : ℂ) • bandCut d ε₀)‖ ≤ 4 * ((ε₀ + J) * s) ∧
+        ‖expConj F M hF (h - (ε₀ : ℂ) • bandCut d ε₀ - (bandCut d ε₀ * K * bandCut d ε₀ -
+            bandCut d ε₀ * K * bandInverse d ε₀ δ hδ hd * K * bandCut d ε₀))‖ ≤
+          240 * ((ε₀ + J) * (((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) ^ 2 * s ^ 3))) ∧
       ∀ 𝓜 : StarSubalgebra ℂ (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)),
         IsClosed (𝓜 : Set (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) → K ∈ 𝓜 →
         (∀ (G : ℝ → ℝ) (C : ℝ) (hG : ∀ x, |G (d x)| ≤ C),
@@ -362,104 +609,41 @@ theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε�
   have hrho : √((ε₀ + J) / J) * (4 * ((1 + (ε₀ + J) / δ) * s)) ≤ σ := by
     have h1 : √((ε₀ + J) / J) ≤ (ε₀ + J) / J := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
     nlinarith [mul_le_mul_of_nonneg_right h1 hqs0]
+  have hYn : ‖Y‖ ≤ σ := by
+    have h1 := (hYF (fun _ ↦ 0) 0 (fun _ ↦ abs_zero.le) (by rwa [expConj_zero])).1.trans hrho
+    rwa [expConj_zero] at h1
+  obtain ⟨u, hus, huQ, hu2, hu1, huF, huM⟩ := exists_graph_root hQs hYQ hYn hσ1
   set g := star Y * Y with hg
   have hone : ‖(1 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ ≤ 1 := ContinuousLinearMap.norm_id_le
-  have hgF : ∀ (F : X → ℝ) (M : ℝ) (hF : ∀ x, |F x| ≤ M), ‖expConj F M hF w‖ ≤ s →
-      ‖expConj (fun x ↦ -F x) M (abs_neg_le hF) w‖ ≤ s → ‖expConj F M hF g‖ ≤ σ / 4 :=
-    fun F M hF h1 h2 ↦ by
-      rw [hg, map_mul]
-      refine (norm_mul_le _ _).trans ?_
-      rw [norm_star_expConj]
-      refine (mul_le_mul ((hYF _ _ _ h2).1.trans hrho) ((hYF _ _ _ h1).1.trans hrho)
-        (norm_nonneg _) hσ0).trans (by nlinarith)
-  have hg0 : ‖g‖ ≤ σ / 4 := by
-    have h1 := hgF (fun _ ↦ 0) 0 (fun _ ↦ abs_zero.le) (by rwa [expConj_zero])
-      (by simp only [neg_zero]; rwa [expConj_zero])
-    rwa [expConj_zero] at h1
   have hQg : Q * g = g := by rw [hg, ← mul_assoc, hQYs]
   have hgQ : g * Q = g := by rw [hg, mul_assoc, hYQ]
-  have hgs : star g = g := by rw [hg, star_mul, star_star]
-  obtain ⟨u, hu1, hu2, -, huM⟩ := exists_inverse_root hone hg0 (by linarith)
-  have huQ : Q * u = u * Q := by
-    refine huM {u | Q * u = u * Q} (isClosed_eq (by fun_prop) (by fun_prop)) (by simp)
-      fun u hu _ ↦ ?_
-    have h3 : Commute Q u := hu
-    have h4 : Commute Q (1 + u) := (Commute.one_right Q).add_right h3
-    have h5 : Commute Q g := hQg.trans hgQ.symm
-    exact (((h3.mul_right h3).add_right (h5.mul_right (h4.mul_right h4))).smul_right
-      (-(1 / 2) : ℂ))
-  have hus : star u = u := star_eq_of_rootMap hgs huM
   set v := 1 + u with hv
-  have hvs : star v = v := by rw [hv, star_add, star_one, hus]
-  have hvQ : v * Q = Q * v := by rw [hv, add_mul, mul_add, one_mul, mul_one, huQ]
-  have hvg : (1 + g) * v = v * (1 + g) := by
-    have h1 : Commute g u := hu2
-    exact ((Commute.one_left (1 + u)).add_left ((Commute.one_right g).add_right h1)).eq
-  have hinv : v * (v * (1 + g)) = 1 := by
-    rw [← hvg, ← mul_assoc, ← hvg, mul_assoc]
-    exact hu1
   set k := Q * K * (Q + Y) with hk
   have hQk : Q * k = k := by rw [hk, ← mul_assoc, ← mul_assoc, hQQ]
   have hkQ : k * Q = k := by rw [hk, mul_assoc, add_mul, hQQ, hYQ]
+  obtain ⟨hZs, hZQ, hQh, hhQ, h3, hhk⟩ :=
+    frame_algebra (e := (ε₀ : ℂ)) hQQ hQs hQY hYQ hus huQ hu2 hu1 hQk hkQ
+  rw [← hv] at hZs hZQ
+  rw [← hg, ← hv] at hQh hhQ h3 hhk
   set m := (ε₀ : ℂ) • Q + k with hm
-  have hQm : Q * m = m := by rw [hm, mul_add, mul_smul_comm, hQQ, hQk]
-  have hmQ : m * Q = m := by rw [hm, add_mul, smul_mul_assoc, hQQ, hkQ]
-  have hQg1 : Q * (1 + g) = (1 + g) * Q := by rw [mul_add, add_mul, mul_one, one_mul, hQg, hgQ]
-  have hZQ : (Q + Y) * Q = Q + Y := by rw [add_mul, hQQ, hYQ]
-  have hZs : star ((Q + Y) * v) * ((Q + Y) * v) = Q := by
-    have h1 : star (Q + Y) * (Q + Y) = Q * (1 + g) := by
-      rw [star_add, hQs, add_mul, mul_add, mul_add, hQQ, hQY, hYsQ, zero_add, add_zero, mul_add,
-        mul_one, hQg]
-    calc _ = v * (star (Q + Y) * (Q + Y)) * v := by rw [star_mul, hvs]; simp only [mul_assoc]
-      _ = v * Q * ((1 + g) * v) := by rw [h1]; simp only [mul_assoc]
-      _ = Q * (v * (v * (1 + g))) := by rw [hvQ, hvg, mul_assoc]
-      _ = Q := by rw [hinv, mul_one]
-  have hhk : v * (1 + g) * m * v - (ε₀ : ℂ) • Q = v * (1 + g) * k * v := by
-    have h1 : v * (1 + g) * Q * v = Q := by
-      calc _ = v * ((1 + g) * Q) * v := by simp only [mul_assoc]
-        _ = v * Q * ((1 + g) * v) := by rw [← hQg1]; simp only [mul_assoc]
-        _ = Q * (v * (v * (1 + g))) := by rw [hvQ, hvg, mul_assoc]
-        _ = Q := by rw [hinv, mul_one]
-    rw [hm, mul_add (v * (1 + g)) _ k, add_mul _ _ v, mul_smul_comm, smul_mul_assoc, h1,
-      add_sub_cancel_left]
-  refine ⟨(Q + Y) * v, v * (1 + g) * m * v, hZs, ?_, ?_, ?_, fun ψ x ↦ ?_,
+  refine ⟨(Q + Y) * v, v * (1 + g) * m * v, hZs, hZQ, hQh, hhQ, fun ψ x ↦ ?_,
     fun F M hF h1 h2 ↦ ?_, fun 𝓜 h𝓜 hK hG ↦ ?_⟩
-  · rw [mul_assoc, hvQ, ← mul_assoc, hZQ]
-  · calc _ = Q * v * (1 + g) * m * v := by simp only [mul_assoc]
-      _ = v * (Q * (1 + g)) * m * v := by rw [← hvQ]; simp only [mul_assoc]
-      _ = v * (1 + g) * (Q * m) * v := by rw [hQg1]; simp only [mul_assoc]
-      _ = _ := by rw [hQm]
-  · calc _ = v * (1 + g) * m * (v * Q) := by simp only [mul_assoc]
-      _ = v * (1 + g) * (m * Q) * v := by rw [hvQ]; simp only [mul_assoc]
-      _ = _ := by rw [hmQ]
   · refine (hYH (v ψ) x).trans ?_
-    have h3 : (Q + Y) * m * v = (Q + Y) * v * (v * (1 + g) * m * v) := by
-      calc _ = (Q + Y) * (v * (v * (1 + g))) * m * v := by rw [hinv, mul_one]
-        _ = _ := by simp only [mul_assoc]
     exact congrArg (fun φ : ℓ²(X, ℂ) ↦ φ x) (DFunLike.congr_fun h3 ψ)
   · -- the bounds
     set α := expConj F M hF with hαdef
-    have hαs : ∀ (z : ℂ) A, α (z • A) = z • α A := fun z A ↦ by
-      rw [hαdef, expConj_eq, expConj_eq, mul_smul_comm, smul_mul_assoc]
     have hαQ : α Q = Q := expConj_mulOp hF _
-    have hαg : ‖α g‖ ≤ σ / 4 := hgF F M hF h1 h2
-    have hαu : ‖α u‖ ≤ 2 * (σ / 4) := by
-      refine huM {u | ‖α u‖ ≤ 2 * (σ / 4)}
-        (isClosed_le (continuous_expConj hF).norm continuous_const)
-        (by simp only [Set.mem_ofPred_eq, map_zero, norm_zero]; positivity) fun u hu _ ↦ ?_
-      have h4 : α (rootMap g u) = rootMap (α g) (α u) := by
-        simp only [rootMap, hαs, map_mul, map_add, map_one]
-      change ‖α (rootMap g u)‖ ≤ _
-      rw [h4]
-      exact norm_rootMap_le hone hαg (by linarith) hu
+    obtain ⟨hαg2, hαu2⟩ := huF F M hF ((hYF _ _ _ h1).1.trans hrho) ((hYF _ _ _ h2).1.trans hrho)
+    have hαg : ‖α g‖ ≤ σ / 4 := hαg2.trans (by nlinarith)
+    have hαu : ‖α u‖ ≤ 2 * (σ / 4) := hαu2.trans (by nlinarith)
     have hαv : ‖α v‖ ≤ 5 / 4 := by
       rw [hv, map_add, map_one]
       exact (norm_add_le _ _).trans (by linarith)
     have hαg1 : ‖α (1 + g)‖ ≤ 17 / 16 := by
       rw [map_add, map_one]
       exact (norm_add_le _ _).trans (by linarith)
-    obtain ⟨h3, h4⟩ := hYF F M hF h1
-    constructor
+    obtain ⟨h3, h4, h5⟩ := hYF F M hF h1
+    refine ⟨?_, ?_, ?_⟩
     · have h5 : (Q + Y) * v - Q = Y * v + Q * u := by
         rw [hv]
         noncomm_ring
@@ -476,15 +660,15 @@ theorem exists_band_frame (hJ : 0 < J) (hd0 : ∀ x, 0 ≤ d x) (hε : 0 ≤ ε�
         ((norm_mul_le _ _).trans (mul_le_mul hαv hαg1 (norm_nonneg _) (by norm_num))) h4
           (norm_nonneg _) (by norm_num))) hαv (norm_nonneg _) (by positivity)).trans ?_)
       nlinarith
+    · -- the second order
+      rw [hhk]
+      exact norm_expConj_root_conj_le hF hc0.le hs0 (by positivity) hΛ hσ1 hαg2 hαu2 h4 h5
   · -- subalgebras
     have hQm' : Q ∈ 𝓜 := hG (fun t ↦ if t = ε₀ then 1 else 0) 1 _
     have hYm : Y ∈ 𝓜 := hYM 𝓜.toSubalgebra h𝓜 hK hG
     have hYs : star Y ∈ 𝓜 := star_mem hYm
     have hgm : g ∈ 𝓜 := 𝓜.mul_mem hYs hYm
-    have hum : u ∈ 𝓜 := huM 𝓜 h𝓜 𝓜.zero_mem fun u hu _ ↦ by
-      have h3 : 1 + u ∈ 𝓜 := 𝓜.add_mem 𝓜.one_mem hu
-      exact 𝓜.smul_mem (𝓜.add_mem (𝓜.mul_mem hu hu)
-        (𝓜.mul_mem hgm (𝓜.mul_mem h3 h3))) _
+    have hum : u ∈ 𝓜 := huM 𝓜 h𝓜 hYm
     have hvm : v ∈ 𝓜 := 𝓜.add_mem 𝓜.one_mem hum
     have h3 : Q + Y ∈ 𝓜 := 𝓜.add_mem hQm' hYm
     have hkm : k ∈ 𝓜 := 𝓜.mul_mem (𝓜.mul_mem hQm' hK) h3
