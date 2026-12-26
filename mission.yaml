@@ -29,17 +29,19 @@ reading:
 tasks:
   # Open formalization targets building on what the library already has.
   - id: lgt-z2-second-field
-    title: Stability of 2D Z2 topological order under a second field up to the critical point
+    title: Local indistinguishability of the four states of the toric code in two fields
     kind: formal
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
-      The library proves that topological order of the 2D Z2 gauge theory and the toric code in a field along one axis
-      holds if and only if a < l |beta| (LGT.Z2.exists_topologicalOrder_iff, LGT.Z2.exists_toricCodeOrder). Stability
-      under a second field at every a < l |beta| is open. Section 4 of z2_phase_diagram.md records an argument for heavy
-      charges (J >= J_0(a, b)) and the step at which it fails.
-      Done when: Lean proves topological order with a small second field for every a < l |beta| and J >= J_0.
-    why: Extends rigorous stability of the toric code phase from a single axis into the two-field phase diagram up to l.
-    adds: Perturbative stability around the exact critical-point deconfined phase.
+      The library proves that topological order of the 2D Z2 gauge theory holds if and only if a < l |beta|
+      (LGT.Z2.exists_topologicalOrder_iff). For the toric code with a second field h on the space of all states it proves,
+      for 0 < a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
+      all |h| <= h_0 (LGT.Z2.exists_uniformTwoFieldOrder). For h = 0 the four states are locally indistinguishable
+      (LGT.Z2.exists_localIndistinguishability). For h != 0 this is open.
+      Done when: Lean proves that for every operator O on a fixed finite set of links the matrix of O between the four
+      states is a multiple of the identity up to C_O exp(-c L), for all |h| <= h_0.
+    why: Four close levels and a gap alone do not distinguish topological order from a broken symmetry.
+    adds: Local observables in the ground space when neither the Gauss law nor the 't Hooft loops are conserved.
   - id: lgt-quark-crystal-wall
     title: Local structure of a wall between the two crystals of strong-coupling SU(N) quark matter
     kind: formal
