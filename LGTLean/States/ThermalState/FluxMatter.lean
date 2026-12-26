@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.Lattices.HypercubicOpenSquareCount
+import LGTLean.Models.FluxMatter.HypercubicOpen
 import LGTLean.Models.FluxMatter.RegisterGap
 import LGTLean.Reduction.RegisterBoxMatrix
 import LGTLean.States.ThermalState.BoundedDegree
@@ -328,7 +330,8 @@ Gauss' law, within `ε` of the thermal state in trace norm, such that `θ(c) ρ(
 tensor network on the lattice of bond dimension at most `(C (1 + β) |V| / ε) ^ (C (1 + β))`, with
 the constant `C = LGT.FluxMatter.thermalFluxConst R g μ v z q b`, which does not depend on the size
 of the lattice, on `β` or on `ε`. -/
-theorem exists_isMatterNetworkOperator_of_isFluxSign [Nonempty V] [Fact ((0 : ℤ) ∈ R)]
+theorem exists_isMatterNetworkOperator_of_isFluxSign [inst : DecidableEq V] [Nonempty V]
+    [Fact ((0 : ℤ) ∈ R)]
     (h1R : (1 : ℤ) ∈ R) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {θ : (V → Bool) × (E → ℤ) → ℂ}
     {σ : P ⊕ E → (E → ℤ) → ℂ} {N : P ⊕ E → Finset E} (hσ : IsFluxSign Λ plaq (occNum s) θ σ N)
     (hN : ∀ k, N k ⊆ touching Λ plaq k) {v : ℝ} (hv : 0 ≤ v) (hgv : P → (g ^ 2)⁻¹ ≤ v)
@@ -344,6 +347,7 @@ theorem exists_isMatterNetworkOperator_of_isFluxSign [Nonempty V] [Fact ((0 : �
           (thermalFluxConst R g μ v z q b * (1 + β)))
         (Matrix.of fun c c' ↦
           θ (boxEmbedding V E R c) * ρ c c' * conj (θ (boxEmbedding V E R c'))) := by
+  obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
   classical
   have h := isLocalShiftSystem (g := g) (m := m) (t := t) hΛ hσ hgv ht
   obtain ⟨M, h1, h2, h3, h4, h5⟩ := exists_isNetworkOperator_excitation (R := R) hΛ h hN hv hμ0 hμ
@@ -414,6 +418,89 @@ theorem exists_isMatterNetworkOperator_of_isFluxSign [Nonempty V] [Fact ((0 : �
       cases i <;> rfl
     · funext i
       cases i <;> rfl
+
+/-- **The thermal state of `U(1)` gauge theory with fermions is a gauge-invariant tensor network at
+every coupling and temperature**, with the signs `LGT.FluxMatter.fluxSign` that eliminate the
+fermions on an arbitrary lattice. The hypotheses are those of
+`LGT.FluxMatter.exists_isMatterNetworkOperator_of_isFluxSign`, with `|t_e| ≤ v`; the constant is
+`C = LGT.FluxMatter.thermalFluxConst R g μ (max v (1/g²)) z q b`. -/
+theorem exists_isMatterNetworkOperator_fluxSign [inst : DecidableEq V] [Nonempty V]
+    [Fact ((0 : ℤ) ∈ R)]
+    (h1R : (1 : ℤ) ∈ R) (hΛ : ∀ e, Λ.src e ≠ Λ.dst e) {r : E → ℕ} (hr : Function.Injective r)
+    {v : ℝ} (ht : ∀ e, ‖t e‖ ≤ v) {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : ∀ x, |m x| ≤ μ) {z q b : ℕ}
+    (hz : ∀ x, #(star Λ x) ≤ z) (hq : ∀ x, #{p | (plaq p).1 = x} ≤ q)
+    (hb : ∀ p, (plaq p).2.length ≤ b) {β : ℝ} (hβ : 0 ≤ β) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ ρ : Matrix ((V → Bool) × (E → R)) ((V → Bool) × (E → R)) ℂ,
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      gaussProjection Λ s R * ρ = ρ ∧ ρ * gaussProjection Λ s R = ρ ∧
+      rectangularTraceNorm (ρ - thermalState Λ plaq g m t s R β) ≤ ε ∧
+      IsMatterNetworkOperator Λ
+        ((thermalFluxConst R g μ (max v (g ^ 2)⁻¹) z q b * (1 + β) * Fintype.card V / ε) ^
+          (thermalFluxConst R g μ (max v (g ^ 2)⁻¹) z q b * (1 + β)))
+        (Matrix.of fun c c' ↦ fluxSign Λ r (lift c.2) * ρ c c' * fluxSign Λ r (lift c'.2)) := by
+  obtain rfl : inst = LinearOrder.toDecidableEq := Subsingleton.elim _ _
+  have hsign : IsFluxSign Λ plaq (occNum s) (fun c ↦ fluxSign Λ r c.2)
+      (localSign Λ plaq (occNum s) r) (touching Λ plaq) := by
+    have h1 := isFluxSign (plaq := plaq) hΛ (occNum s) 0 hr
+    have h2 (occ : V → Bool) : chargeSign 0 occ = 1 := by simp [chargeSign]
+    simpa only [add_zero, h2, mul_one] using h1
+  obtain ⟨ρ, h1, h2, h3, h4, h5, h6⟩ := exists_isMatterNetworkOperator_of_isFluxSign (g := g)
+    (m := m) (t := t) h1R hΛ hsign (fun _ ↦ Subset.rfl)
+    (le_max_of_le_right (by positivity : 0 ≤ (g ^ 2)⁻¹)) (fun _ ↦ le_max_right v _)
+    (fun e ↦ (ht e).trans (le_max_left v _)) hμ0 hμ hz hq hb hβ hε hε1
+  have h7 (x : E → ℤ) : conj (fluxSign Λ r x) = fluxSign Λ r x := by
+    rw [fluxSign, map_zpow₀, map_neg, map_one]
+  simp only [h7] at h6
+  exact ⟨ρ, h1, h2, h3, h4, h5, h6⟩
+
+/-! ### The open hypercubic lattice -/
+
+/-- At most `d²` squares of the open hypercubic lattice start at a vertex. -/
+theorem card_filter_fst_hypercubicOpenSquare_le {L d : ℕ} [inst : DecidableEq (Fin d → Fin L)]
+    (x : Fin d → Fin L) :
+    #{p : HypercubicOpenSquare L d | (hypercubicOpenSquare p).1 = x} ≤ d ^ 2 := by
+  refine (card_le_card_of_injOn (fun p ↦ p.1.1.2.1) (t := univ) (fun _ _ ↦ mem_coe.2 (mem_univ _))
+    fun p hp p' hp' h ↦ ?_).trans_eq (by simp [sq])
+  have h1 : p.1.1.1 = x := (mem_filter.1 (mem_coe.1 hp)).2
+  have h2 : p'.1.1.1 = x := (mem_filter.1 (mem_coe.1 hp')).2
+  exact Subtype.ext (HypercubicOpenPlaquetteIndex.ext (h1.trans h2.symm) (Prod.ext_iff.1 h).1
+    (Prod.ext_iff.1 h).2)
+
+/-- **Thermal states of truncated lattice QED with fermions in `d` dimensions are gauge-invariant
+tensor networks of polynomial bond dimension, at every coupling and temperature.** Let the fluxes
+have the values `R`, a finite set that contains zero and one, and let `μ ≥ 0` and `v` be bounds of
+the masses and of the hopping amplitudes. There is a constant `C` such that for every open
+hypercubic lattice `{0, …, L - 1}^d`, for all such masses and hopping amplitudes, for all static
+charges `s_x ∈ {0, 1}`, for every inverse temperature `β ≥ 0` and every `0 < ε ≤ 1` there is a
+density matrix `ρ` that is supported on the states that obey Gauss' law, is within `ε` in trace norm
+of the thermal state of the gauge theory, and is given, up to the signs that eliminate the fermions,
+by a tensor network on the lattice of bond dimension at most
+`(C (1 + β) L^d / ε) ^ (C (1 + β))`. -/
+theorem exists_isMatterNetworkOperator_hypercubicOpen (d : ℕ) (R : Finset ℤ) [Fact ((0 : ℤ) ∈ R)]
+    (h1R : (1 : ℤ) ∈ R) (g : ℝ) {μ : ℝ} (hμ0 : 0 ≤ μ) (v : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ L : ℕ, 0 < L → ∀ [LinearOrder (Fin d → Fin L)] {m : (Fin d → Fin L) → ℝ}
+      {t : HypercubicOpenLink L d → ℂ} {s : (Fin d → Fin L) → Bool}
+      {r : HypercubicOpenLink L d → ℕ}, (∀ x, |m x| ≤ μ) → (∀ e, ‖t e‖ ≤ v) →
+      Function.Injective r → ∀ β : ℝ, 0 ≤ β → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ ρ : Matrix (((Fin d → Fin L) → Bool) × (HypercubicOpenLink L d → R))
+          (((Fin d → Fin L) → Bool) × (HypercubicOpenLink L d → R)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧ gaussProjection (hypercubicOpen L d) s R * ρ = ρ ∧
+        ρ * gaussProjection (hypercubicOpen L d) s R = ρ ∧
+        rectangularTraceNorm
+          (ρ - thermalState (hypercubicOpen L d) hypercubicOpenSquare g m t s R β) ≤ ε ∧
+        IsMatterNetworkOperator (hypercubicOpen L d)
+          ((C * (1 + β) * (L : ℝ) ^ d / ε) ^ (C * (1 + β)))
+          (Matrix.of fun c c' ↦ fluxSign (hypercubicOpen L d) r (lift c.2) * ρ c c' *
+            fluxSign (hypercubicOpen L d) r (lift c'.2)) := by
+  refine ⟨thermalFluxConst R g μ (max v (g ^ 2)⁻¹) (2 * d) (d ^ 2) 4, thermalFluxConst_pos _ _ hμ0
+    (le_max_of_le_right (by positivity : 0 ≤ (g ^ 2)⁻¹)) _ _ _, fun L hL _ m t s r hμ ht hr β hβ ε
+      hε hε1 ↦ ?_⟩
+  have : Nonempty (Fin d → Fin L) := ⟨fun _ ↦ ⟨0, hL⟩⟩
+  have h1 : ((Fintype.card (Fin d → Fin L) : ℕ) : ℝ) = (L : ℝ) ^ d := by simp
+  rw [← h1]
+  exact exists_isMatterNetworkOperator_fluxSign h1R hypercubicOpen_src_ne_dst hr ht hμ0 hμ
+    card_star_hypercubicOpen_le card_filter_fst_hypercubicOpenSquare_le
+    (fun p ↦ (length_hypercubicOpenSquare p).le) hβ hε hε1
 
 end FluxMatter
 
