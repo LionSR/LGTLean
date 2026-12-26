@@ -29,6 +29,13 @@ covers every `L` divisible by `4`.
 **The constant can be small.** It depends on `L` and the parameters, and the proof uses short times
 `s V` only. See `docs/paper-gaps/hhsahg21_pseudogenerator_sequence.tex`.
 
+**Other weights work.** For the same Hamiltonian and error the violation of every state in the target
+sector is at most `C (1 / V + |t| / V²)²` with the bounded periodic weights `1, -2, 3`
+(`exists_violation_le_periodicWeight`), and at most `2 (C (V^{1/q} / V + |t| / V^k))²`, with `C`
+independent of `L`, with the weights `5^{j mod P}`, `P ≥ q k + 1`
+(`exists_violation_le_powerWeight`). The statements are side by side in
+`docs/conjectures/stark_protection.md`.
+
 ## Numerical only
 
 `scripts/pseudogenerator_sequence.py`, with `J = 1`, `h = 0.54` and the coefficients of the source at
