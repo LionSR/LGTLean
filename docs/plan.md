@@ -4006,14 +4006,26 @@ The same in every dimension, for a cross section of any size (`Reduction/{Charge
 [`conjectures/filling_index.md`](conjectures/filling_index.md)): for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d`
 with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
 (`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
-moved to QICLean. Left: several nearly degenerate vacua.
+moved to QICLean. With several vacua their number is a multiple of the denominator of the number of baryons per layer
+(`Reduction/{LowSpaceClustering,RingVacua}.lean`, `LGT.YangMills.IsLinkBasis.exists_dvd_card_mul_of_gap_torus`).
 
 Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,VacuumPairGap,VacuumExchangeSpace}.lean`,
 `Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
 record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md)): one vacuum with a gap
 that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
-(`LGT.YangMills.exists_lowStates_torus_mass`). Left: the density in the vacuum, its entropy, and the comparison with the
-theorems for larger masses.
+(`LGT.YangMills.exists_lowStates_torus_mass`). With a mass of either sign the staggered density
+in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
+`Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). The area
+law holds on the square torus with constants independent of the mass and the volume
+(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
+with the theorems for larger masses, which use holes at the vertices with a negative mass.
+
+Massless quarks at positive temperature, record in
+[`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
+temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
+matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
+with a midpoint (`Realization/SplitLink.lean`). Left: reflection positivity of the lattice theory, the exponential moment of
+the number of walls, the count of contours, and the decay of correlations at higher temperature.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
@@ -4021,7 +4033,8 @@ Thermal states with fermions as contractions of even fermionic operators (`Gauge
 `Examples/GraphFermionNetwork.lean` with the signs of the ket and of the bra have this form, with a bond space of
 dimension at most `16 χ⁴`.
 
-Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, record and next steps in
+Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, `Net/ReflectionTransfer.lean`,
+`Realization/SplitLink.lean`, `Realization/MirrorLink.lean`, `Realization/MirrorVertex.lean`, record and next steps in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
-matrices, with odd operators across the cut, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
-the restricted Hamiltonians, the chessboard estimate on a torus and contours. The files are to be moved to QICLean.
+matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
+the restricted Hamiltonians, the chessboard estimate on a torus and contours. The files in `Net` are to be moved to QICLean.

@@ -194,6 +194,40 @@ theorem disjoint_window (a : ZMod L) {l r : ℕ} (hl : 2 * l ≤ L) (hr : 2 * r 
   rw [ringDist_add_natCast a hl, ringDist_comm (a + (l : ZMod L))] at h1
   omega
 
+variable (ρ) in
+/-- **A translation-invariant additive function of the sets of sites** has the value `g(all)/L` on
+one step of the ring. -/
+theorem eq_div_of_additive {g : Finset 𝔼 → ℝ}
+    (hadd : ∀ Γ Γ', Disjoint Γ Γ' → g (Γ ∪ Γ') = g Γ + g Γ')
+    (hg : ∀ x, g (arc ρ (x + 1) 1) = g (arc ρ x 1)) : g (arc ρ 0 1) = g Finset.univ / L := by
+  have h0 : g ∅ = 0 := by
+    have h1 := hadd ∅ ∅ (Finset.disjoint_empty_left _)
+    rw [Finset.empty_union] at h1
+    linarith
+  have h3 : ∀ m : ℕ, g (arc ρ (m : ZMod L) 1) = g (arc ρ 0 1) := by
+    intro m
+    induction m with
+    | zero => rw [Nat.cast_zero]
+    | succ m ih => rw [Nat.cast_succ, hg, ih]
+  have h2 : ∀ l : ℕ, l ≤ L → g (arc ρ 0 l) = l * g (arc ρ 0 1) := by
+    intro l
+    induction l with
+    | zero =>
+      intro _
+      have h4 : arc ρ (0 : ZMod L) 0 = ∅ := Finset.eq_empty_of_forall_notMem fun e he ↦ by
+        simp [mem_arc] at he
+      rw [h4, h0, Nat.cast_zero, zero_mul]
+    | succ l ih =>
+      intro hl
+      obtain ⟨h4, h5⟩ := arc_succ ρ 0 (by omega : l < L)
+      rw [h4, hadd _ _ h5, ih (by omega), zero_add, h3]
+      push_cast
+      ring
+  have h1 : arc ρ (0 : ZMod L) L = Finset.univ := Finset.eq_univ_of_forall fun e ↦
+    (mem_arc ρ).2 (ZMod.val_lt _)
+  have h5 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne L)
+  rw [← h1, h2 L le_rfl, mul_div_cancel_left₀ _ h5]
+
 end Ring
 
 /-! ### A charge on a ring -/
@@ -685,39 +719,14 @@ variable (h : IsChargedRing Φ u hw 𝒦 ρ φ ζ η U σ σK)
 
 include h
 
-/-- The mean charge of an arc is proportional to its length. -/
-theorem meanCharge_arc (hΩ1 : ‖Ω‖ = 1) {z : ℂ} (hUΩ : U Ω = z • Ω) {l : ℕ} (hl : l ≤ L) :
-    meanCharge w Ω (arc ρ 0 l) = l * meanCharge w Ω (arc ρ 0 1) := by
-  have h1 : ∀ x, meanCharge w Ω (arc ρ (x + 1) 1) = meanCharge w Ω (arc ρ x 1) := fun x ↦ by
+/-- The mean charge of one step is the mean charge per length. -/
+theorem meanCharge_arc_one (hΩ1 : ‖Ω‖ = 1) {z : ℂ} (hUΩ : U Ω = z • Ω) :
+    meanCharge w Ω (arc ρ 0 1) = meanCharge w Ω Finset.univ / L :=
+  eq_div_of_additive ρ (fun _ _ hd ↦ meanCharge_union hw Ω hd) fun x ↦ by
     have h2 := inner_eq_of_translate h.norm_symmetry hΩ1 hUΩ
       (h.symmetry.charge (arc ρ x 1) Ω)
     rw [map_arc h.coordinate, inner_chargeOp, inner_chargeOp] at h2
     exact_mod_cast h2.symm
-  have h3 : ∀ m : ℕ, meanCharge w Ω (arc ρ (m : ZMod L) 1) = meanCharge w Ω (arc ρ 0 1) := by
-    intro m
-    induction m with
-    | zero => rw [Nat.cast_zero]
-    | succ m ih => rw [Nat.cast_succ, h1, ih]
-  induction l with
-  | zero =>
-    have h4 : arc ρ (0 : ZMod L) 0 = ∅ := Finset.eq_empty_of_forall_notMem fun e he ↦ by
-      simp [mem_arc] at he
-    rw [h4]
-    simp [meanCharge, chargeFn]
-  | succ l ih =>
-    obtain ⟨h4, h5⟩ := arc_succ ρ 0 (by omega : l < L)
-    rw [h4, meanCharge_union hw Ω h5, ih (by omega), zero_add, h3]
-    push_cast
-    ring
-
-/-- The mean charge of one step is the mean charge per length. -/
-theorem meanCharge_arc_one (hΩ1 : ‖Ω‖ = 1) {z : ℂ} (hUΩ : U Ω = z • Ω) :
-    meanCharge w Ω (arc ρ 0 1) = meanCharge w Ω Finset.univ / L := by
-  have h1 : arc ρ (0 : ZMod L) L = Finset.univ := Finset.eq_univ_of_forall fun e ↦
-    (mem_arc ρ).2 (ZMod.val_lt _)
-  have h2 := h.meanCharge_arc hΩ1 hUΩ le_rfl
-  have h3 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne L)
-  rw [← h1, h2, mul_div_cancel_left₀ _ h3]
 
 end IsChargedRing
 

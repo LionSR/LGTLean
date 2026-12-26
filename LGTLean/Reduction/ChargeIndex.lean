@@ -16,6 +16,8 @@ Let `H = d + ∑_k h_k` have a unique ground state `Ω` on a closed subspace `�
   operator `K_i` for each end.
 * `LGT.ChargeEnds.filter_charge_apply`: **`Ω` is an eigenvector of the filtered charge**, with the
   mean charge `⟨Ω, C Ω⟩` as eigenvalue. This is where the gap enters.
+* `LGT.ChargeEnds.norm_ends_apply_sub_le`: on an eigenvector of the filtered charge the product of
+  the operators of the two ends is nearly the phase of the eigenvalue.
 * `LGT.ChargeEnds.norm_mul_sub_exp_le`: let the phase `e^{-iφ C}` be the product `ζ₁ ζ₂` of two
   operators near the ends on the vectors of `𝒦`. Then `⟨M₁⟩ ⟨M₂⟩` is nearly `e^{-iφ⟨C⟩}` in the
   state `Ω`, where `M_i` is the product of `ζ_i` and the operator of the end `i`, if `M₁` and `M₂`
@@ -257,32 +259,29 @@ theorem filter_charge_apply [𝒦.HasOrthogonalProjection] {T : ConfigL2 𝔼 κ
   congr 1
   simpa using h2
 
-/-- **The phase of the mean charge from the two ends.** Let the phase `e^{-iφ C}` of the charge of
-`Γ` be `ζ₁ ζ₂` on `𝒦`, with operators on the disjoint sets `Z₁`, `Z₂`, which contain the supports of
-the terms of `F₁` and of `F₂`. If the operators `M_i = ζ_i X_i`, with the operators `X_i` of the
-ends, are uncorrelated in `Ω` up to `η`, and the filtered charge is `C + K₁ + K₂` up to `ε`, then
-`|⟨M₁⟩ ⟨M₂⟩ - e^{-iφ⟨C⟩}| ≤ η + ε |φ|`. -/
-theorem norm_mul_sub_exp_le (h𝔄 : IsSiteNet 𝔄) (hcomm : 𝔄.IsCommutantNet) (hd : IsOnSite 𝔄 d)
+/-- **The operators of the two ends on an eigenvector of the filtered charge.** Let the phase
+`e^{-iφ C}` of the charge of `Γ` be `ζ₁ ζ₂` on `𝒦`, with operators on the disjoint sets `Z₁`, `Z₂`,
+which contain the supports of the terms of `F₁` and of `F₂`. If the filtered charge is
+`C + K₁ + K₂` up to `ε` and has the unit vector `x` as eigenvector with the eigenvalue `r`, then
+`‖M₁ M₂ x - e^{-iφr} x‖ ≤ ε |φ|`, where `M_i` is `ζ_i` times the operator of the end `i`. -/
+theorem norm_ends_apply_sub_le (h𝔄 : IsSiteNet 𝔄) (hcomm : 𝔄.IsCommutantNet) (hd : IsOnSite 𝔄 d)
     (hq : IsOnSite 𝔄 (chargeFn w Γ)) (hΦ : ∀ k, IsSelfAdjoint (Φ.term k)) {F₁ F₂ : Finset K}
     {Z₁ Z₂ : Finset 𝔼} (hF₁ : ∀ k ∈ F₁, S k ⊆ Z₁) (hF₂ : ∀ k ∈ F₂, S k ⊆ Z₂) (hZ : Disjoint Z₁ Z₂)
-    (hΩ : ‖Ω‖ = 1) (hΩK : Ω ∈ 𝒦) {φ ε η : ℝ}
+    (hΩ : ‖Ω‖ = 1) (hΩK : Ω ∈ 𝒦) {φ ε r : ℝ}
     (hfilter : (flowOn d hΦ Finset.univ).filter (integrable_spectralKernel (p := 1) le_rfl hs)
-      (chargeOp hw Γ) Ω = (meanCharge w Ω Γ : ℂ) • Ω)
+      (chargeOp hw Γ) Ω = (r : ℂ) • Ω)
     (hε : ‖(flowOn d hΦ Finset.univ).filter (integrable_spectralKernel (p := 1) le_rfl hs)
       (chargeOp hw Γ) - chargeOp hw Γ -
         (endCharge hw d hΦ hs F₁ Γ + endCharge hw d hΦ hs F₂ Γ)‖ ≤ ε)
     {ζ₁ ζ₂ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hζ₂ : ζ₂ ∈ 𝔄.region Z₂)
     (hζ : ∀ ψ ∈ 𝒦, phase (chargeFn w Γ) φ ψ = ζ₁ (ζ₂ ψ))
-    (hXK : ∀ F, ∀ ψ ∈ 𝒦, endOp hw d hΦ hs F Γ φ ψ ∈ 𝒦)
-    (hη : ‖⟪Ω, ((ζ₁ * endOp hw d hΦ hs F₁ Γ φ) * (ζ₂ * endOp hw d hΦ hs F₂ Γ φ)) Ω⟫_ℂ -
-      ⟪Ω, (ζ₁ * endOp hw d hΦ hs F₁ Γ φ) Ω⟫_ℂ * ⟪Ω, (ζ₂ * endOp hw d hΦ hs F₂ Γ φ) Ω⟫_ℂ‖ ≤ η) :
-    ‖⟪Ω, (ζ₁ * endOp hw d hΦ hs F₁ Γ φ) Ω⟫_ℂ * ⟪Ω, (ζ₂ * endOp hw d hΦ hs F₂ Γ φ) Ω⟫_ℂ -
-      Complex.exp (-(φ * meanCharge w Ω Γ) * Complex.I)‖ ≤ η + ε * |φ| := by
+    (hXK : ∀ F, ∀ ψ ∈ 𝒦, endOp hw d hΦ hs F Γ φ ψ ∈ 𝒦) :
+    ‖((ζ₁ * endOp hw d hΦ hs F₁ Γ φ) * (ζ₂ * endOp hw d hΦ hs F₂ Γ φ)) Ω -
+      Complex.exp (-(φ * r) * Complex.I) • Ω‖ ≤ ε * |φ| := by
   set K₁ := endCharge hw d hΦ hs F₁ Γ with hK₁
   set K₂ := endCharge hw d hΦ hs F₂ Γ with hK₂
   set X₁ := endOp hw d hΦ hs F₁ Γ φ with hX₁
   set X₂ := endOp hw d hΦ hs F₂ Γ φ with hX₂
-  set qm := meanCharge w Ω Γ with hqm
   have hs₁ := isSelfAdjoint_endCharge hw (d := d) hΦ hs F₁ Γ
   have hs₂ := isSelfAdjoint_endCharge hw (d := d) hΦ hs F₂ Γ
   have hs₁₂ := isSymmetric_of_isSelfAdjoint (hs₁.add hs₂)
@@ -312,31 +311,55 @@ theorem norm_mul_sub_exp_le (h𝔄 : IsSiteNet 𝔄) (hcomm : 𝔄.IsCommutantNe
     refine h1.congr_deriv ?_
     push_cast
     module
-  have hnear := P.norm_perturb_apply_sub_le hs₁₂ hder (q := qm) (ε := ε) (by
-    have h1 : -Complex.I • chargeOp hw Γ Ω - Complex.I • (K₁ + K₂) Ω + (Complex.I * qm) • Ω =
+  rw [← hVΩ]
+  exact P.norm_perturb_apply_sub_le hs₁₂ hder (q := r) (ε := ε) (by
+    have h1 : -Complex.I • chargeOp hw Γ Ω - Complex.I • (K₁ + K₂) Ω + (Complex.I * r) • Ω =
         Complex.I • ((flowOn d hΦ Finset.univ).filter
           (integrable_spectralKernel (p := 1) le_rfl hs) (chargeOp hw Γ) - chargeOp hw Γ -
             (K₁ + K₂)) Ω := by
       have h2 : ((flowOn d hΦ Finset.univ).filter
           (integrable_spectralKernel (p := 1) le_rfl hs) (chargeOp hw Γ) - chargeOp hw Γ -
-            (K₁ + K₂)) Ω = (qm : ℂ) • Ω - chargeOp hw Γ Ω - (K₁ + K₂) Ω := by
+            (K₁ + K₂)) Ω = (r : ℂ) • Ω - chargeOp hw Γ Ω - (K₁ + K₂) Ω := by
         rw [← hfilter]
         rfl
       rw [h2]
       module
     rw [h1, norm_smul, Complex.norm_I, one_mul]
     simpa [hΩ] using ContinuousLinearMap.le_of_opNorm_le _ hε Ω) φ
-  have h1 : ‖⟪Ω, ((ζ₁ * X₁) * (ζ₂ * X₂)) Ω⟫_ℂ - Complex.exp (-(φ * qm) * Complex.I)‖ ≤ ε * |φ| := by
-    have h2 : ⟪Ω, ((ζ₁ * X₁) * (ζ₂ * X₂)) Ω⟫_ℂ - Complex.exp (-(φ * qm) * Complex.I) =
-        ⟪Ω, P.perturb (K₁ + K₂) hs₁₂ φ Ω - Complex.exp (-(φ * qm) * Complex.I) • Ω⟫_ℂ := by
-      rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ, hVΩ]
+
+/-- **The phase of the mean charge from the two ends.** Let the phase `e^{-iφ C}` of the charge of
+`Γ` be `ζ₁ ζ₂` on `𝒦`, with operators on the disjoint sets `Z₁`, `Z₂`, which contain the supports of
+the terms of `F₁` and of `F₂`. If the operators `M_i = ζ_i X_i`, with the operators `X_i` of the
+ends, are uncorrelated in `Ω` up to `η`, and the filtered charge is `C + K₁ + K₂` up to `ε`, then
+`|⟨M₁⟩ ⟨M₂⟩ - e^{-iφ⟨C⟩}| ≤ η + ε |φ|`. -/
+theorem norm_mul_sub_exp_le (h𝔄 : IsSiteNet 𝔄) (hcomm : 𝔄.IsCommutantNet) (hd : IsOnSite 𝔄 d)
+    (hq : IsOnSite 𝔄 (chargeFn w Γ)) (hΦ : ∀ k, IsSelfAdjoint (Φ.term k)) {F₁ F₂ : Finset K}
+    {Z₁ Z₂ : Finset 𝔼} (hF₁ : ∀ k ∈ F₁, S k ⊆ Z₁) (hF₂ : ∀ k ∈ F₂, S k ⊆ Z₂) (hZ : Disjoint Z₁ Z₂)
+    (hΩ : ‖Ω‖ = 1) (hΩK : Ω ∈ 𝒦) {φ ε η : ℝ}
+    (hfilter : (flowOn d hΦ Finset.univ).filter (integrable_spectralKernel (p := 1) le_rfl hs)
+      (chargeOp hw Γ) Ω = (meanCharge w Ω Γ : ℂ) • Ω)
+    (hε : ‖(flowOn d hΦ Finset.univ).filter (integrable_spectralKernel (p := 1) le_rfl hs)
+      (chargeOp hw Γ) - chargeOp hw Γ -
+        (endCharge hw d hΦ hs F₁ Γ + endCharge hw d hΦ hs F₂ Γ)‖ ≤ ε)
+    {ζ₁ ζ₂ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hζ₂ : ζ₂ ∈ 𝔄.region Z₂)
+    (hζ : ∀ ψ ∈ 𝒦, phase (chargeFn w Γ) φ ψ = ζ₁ (ζ₂ ψ))
+    (hXK : ∀ F, ∀ ψ ∈ 𝒦, endOp hw d hΦ hs F Γ φ ψ ∈ 𝒦)
+    (hη : ‖⟪Ω, ((ζ₁ * endOp hw d hΦ hs F₁ Γ φ) * (ζ₂ * endOp hw d hΦ hs F₂ Γ φ)) Ω⟫_ℂ -
+      ⟪Ω, (ζ₁ * endOp hw d hΦ hs F₁ Γ φ) Ω⟫_ℂ * ⟪Ω, (ζ₂ * endOp hw d hΦ hs F₂ Γ φ) Ω⟫_ℂ‖ ≤ η) :
+    ‖⟪Ω, (ζ₁ * endOp hw d hΦ hs F₁ Γ φ) Ω⟫_ℂ * ⟪Ω, (ζ₂ * endOp hw d hΦ hs F₂ Γ φ) Ω⟫_ℂ -
+      Complex.exp (-(φ * meanCharge w Ω Γ) * Complex.I)‖ ≤ η + ε * |φ| := by
+  have h1 := norm_ends_apply_sub_le hw hs h𝔄 hcomm hd hq hΦ hF₁ hF₂ hZ hΩ hΩK hfilter hε hζ₂ hζ hXK
+  set M := (ζ₁ * endOp hw d hΦ hs F₁ Γ φ) * (ζ₂ * endOp hw d hΦ hs F₂ Γ φ)
+  have h2 : ‖⟪Ω, M Ω⟫_ℂ - Complex.exp (-(φ * meanCharge w Ω Γ) * Complex.I)‖ ≤ ε * |φ| := by
+    have h3 : ⟪Ω, M Ω⟫_ℂ - Complex.exp (-(φ * meanCharge w Ω Γ) * Complex.I) =
+        ⟪Ω, M Ω - Complex.exp (-(φ * meanCharge w Ω Γ) * Complex.I) • Ω⟫_ℂ := by
+      rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
       simp
-    rw [h2]
+    rw [h3]
     refine (norm_inner_le_norm _ _).trans ?_
-    rw [hΩ, one_mul]
-    exact hnear
+    rwa [hΩ, one_mul]
   rw [norm_sub_rev] at hη
-  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add hη h1)
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add hη h2)
 
 end ChargeEnds
 

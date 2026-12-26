@@ -1,6 +1,6 @@
 # Chiral order at positive temperature for massless staggered quarks
 
-**Status, 2026-12-26.** The claim of section 1 is a paper argument, unrefereed, and depends on the bound (P) of section 4, which is not proved in this note. In Lean: the abstract theorem on reflection positivity of traces, also with fermions, and the chessboard estimate on a cycle (section 6). Nothing else of this note is in Lean.
+**Status, 2026-12-26.** The claim of section 1 is a paper argument, unrefereed, and depends on the bound (P) of section 4, which is not proved in this note. In Lean: the abstract theorem on reflection positivity of traces, also with fermions, the splitting of one link at its midpoint, and the chessboard estimate on a cycle (section 6). Nothing else of this note is in Lean.
 
 **Correction (2026-12-26).** The first version of section 4 used the Golden–Thompson inequality in the wrong direction. It says `tr e^{A+B} ≤ tr (e^A e^B)`, so `tr (e^{-βH} e^{sN}) ≤ tr e^{-βH + sN}` does not follow, and the bound `q → 0` as `βJ → ∞` at fixed `a` had no proof. The error was in the proposal, was repeated here, and was found in the parallel work on step 4. That step has been replaced by (P), in which `q` is small because `θ/a` is small.
 
@@ -58,6 +58,8 @@ On a ring the plane has a second intersection, where the left end of a link is i
 
 A sign on all links through a plane can be moved by a gauge transformation, and commutes with all `n_x`. For even `N` it is absorbed by the center element `-1` of `SU(N)`, so for even `N` there is no condition. For odd `N` it is a twist by the baryon number, and a true condition.
 
+*What this means for `SU(3)`.* The contours need lengths divisible by four (section 3), so the result would be one for antiperiodic real amplitudes on tori with `L ≡ 0 mod 4`. The sign sits on one hyperplane of links in each direction, and a gauge transformation moves it anywhere. So the Hamiltonian near a given region is the usual one, and a limit of these states along `L → ∞` would be a state of the infinite lattice with long-range order for the usual local terms. That it is an equilibrium state (KMS) of the infinite system, and that periodic boundary conditions have the same limit, would have to be proved.
+
 ### 2.4 Numerical check
 
 `numerics/reflection_positivity_ring.py`: free fermions on rings with 4 and 6 sites. The matrix `tr(e^{-βH} A_i Θ(A_j))` over all even monomials of the left half is positive for antiperiodic `iθ` (smallest eigenvalues `2.6 · 10⁻³` and `3.0 · 10⁻⁶`, with a staggered mass `1.9 · 10⁻³` and `1.3 · 10⁻⁶`) and not for periodic `iθ` (`-4.6 · 10⁻²`, `-7.4 · 10⁻²`).
@@ -76,7 +78,7 @@ For the links of the direction `μ` that begin at an even `x_μ` take these link
 
 For a bad pair `(k, l)` let `P_{kl}` be the event that every block has this pair, with the reflections. All `V/2` links in the blocks are bad. The next link in the direction `μ` has the occupations `(l, N - l)`, and the links in the other directions `(k, N - k)` and `(l, N - l)`: they are good if and only if `k`, `l ∈ {0, N}`. So
 
-**at least `c V` links are bad in `P_{kl}`, with `c = 1/2`**, and exactly `V/2` for `(N, N)` and `(0, 0)`. If `k` or `l` is not in `{0, N}`, there are more.
+**at least `c V` links are bad in `P_{kl}`, with `c = 1/2`**, and exactly `V/2` for `(N, N)` and `(0, 0)`. Here `V` is the number of vertices; for the number `D V` of links the same constant is `1/(2D)`. If `k` or `l` is not in `{0, N}`, there are more.
 
 There are `(N + 1)² - 2` bad pairs. The chessboard estimate gives for every set `γ₀` of links in one class
 
@@ -132,8 +134,8 @@ The decay of the correlations at high temperature is a separate statement. It is
 The states of a link are infinitely many. The restriction to a box of electric energies that is the same on both halves is `p ⊗ p̄`, and it maps `B ⊗ B̄` to `(pBp) ⊗ (pBp)‾`. So the restricted Hamiltonian has the structure of 2 *exactly*, and the theorem is needed for finite matrices only. The limit is the convergence of the Gibbs states of the restricted Hamiltonians, which the library has for thermal networks. Steps, in order:
 
 1. finite matrices, with fermions (done);
-2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint;
-3. the two halves of a lattice with a plane, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering;
+2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint (done);
+3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Left: the product over the sites, and the terms of `H`;
 4. the limit;
 5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
 
@@ -144,6 +146,16 @@ The states of a link are infinitely many. The restriction to a box of electric e
 * `LGT.IsReflectionPositive.exp_add`: `exp (A ⊗ 1 + 1 ⊗ Ā + K)` is a sum of `B ⊗ B̄` if `K` is.
 * `LGT.IsReflectionPositive.trace_exp_mul_nonneg`: `tr (e^{-βH} P (B ⊗ B̄)) ≥ 0`.
 * `LGT.IsReflectionPositive.trace_exp_fermion_nonneg`: the same with the couplings `± i A_c F ⊗ Ā_c` of odd operators, for even `P` and `B`.
+
+`LGTLean/Realization/SplitLink.lean`, for one link: `LGT.RepFunctions.splitLink` is `f ↦ f(U₁ U₂)` on representative functions, an isometry (`basisInner_splitLink`) onto the functions invariant at the midpoint (`mem_range_splitLink`), with `U = U₁ U₂` (`splitLink_coeff`) and `E² = E₁² = E₂²` (`splitLink_casimir`).
+
+`LGTLean/Realization/MirrorLink.lean`: the mirror image of a link, `f ↦ conj f` or `f(U) ↦ conj f(U⁻¹)` followed by conjugation of the coefficients in the orthonormal basis, is unitary and maps the link variable, the translations and `E²` to the operators with the complex conjugate matrices of the corresponding operators of the left half (`IsMirror.mirrorLink`).
+
+`LGTLean/Realization/MirrorVertex.lean`: the exchange of particles and holes at a vertex, `Θ ψ_a = ± ψ†_a Θ` with either sign, is an isometry and maps the gauge transformation by `D`, `det D = 1`, to the one with the complex conjugate matrix (`mirrorVertex_mul_secondQ`, `conjEnd_secondQ`). This is where the condition on the determinant enters.
+
+`LGTLean/Net/ReflectionTransfer.lean`: `LGT.trace_exp_nonneg_of_intertwines`, reflection positivity with fermions for a system that is embedded in two halves by an isometry `W` with `W W* = Σ Q ⊗ Q̄`.
+
+The two halves of a lattice are not in Lean.
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
 

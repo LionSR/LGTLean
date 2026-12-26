@@ -5,7 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Models.YangMills.FillingGap
-import LGTLean.Reduction.RingFilling
+import LGTLean.Reduction.RingVacua
+import LGTLean.Reduction.TwoVacua
 
 /-!
 # The filling of a gapped gauge theory with fermions on a ring
@@ -25,16 +26,21 @@ element `Z` of the gauge group act on a fermion as the scalar `e^{iφ}`.
   law, `e^{-iφn}` for the number `n` of the fermions with one coordinate is, on the gauge-invariant
   states, a product of translations by `Z` of the links that enter and that leave these vertices
   (`LGT.YangMills.MatterSites.twist_step`).
-* `LGT.YangMills.IsLinkBasis.exists_norm_exp_filling_sub_one_le`: let `Ω` be a ground state on the
-  gauge-invariant states with `Q` fermions and with the gap `Δ` **(hypothesis)**. Then
-  `|e^{iφQ/L} - 1| ≤ C (|E| + |V| + 1) (1 + |φ|) e^{-c L^{1/2}}`, where `C`, `c` do not depend on
-  the lattice, the electric couplings and the masses.
+* `LGT.YangMills.IsLinkBasis.exists_norm_exp_card_mul_filling_sub_one_le`: **several vacua.** Let
+  `q` orthonormal eigenstates with `Q` fermions have energies in `[E₀, E₀ + δ]`, and let there be a
+  gap `Δ > 2 δ` above them on the gauge-invariant states with `Q` fermions **(hypothesis)**. Then
+  `|e^{iφqQ/L} - 1| ≤ q! q² C (|E| + |V| + 1) (1 + |φ|) e^{-c L^{1/2}}`.
+* `LGT.YangMills.IsLinkBasis.exists_norm_exp_filling_sub_one_le`: **one vacuum.** Let `Ω` be a
+  ground state on the gauge-invariant states with `Q` fermions and with the gap `Δ`
+  **(hypothesis)**. Then `|e^{iφQ/L} - 1| ≤ C (|E| + |V| + 1) (1 + |φ|) e^{-c L^{1/2}}`.
 
-For `SU(N)` with quarks, `φ = 2π/N`, and `Q/(N L)` is the number of baryons for every step. If it is
-not an integer, `e^{iφQ/L}` has a distance of at least `4/(N L)` from one, which excludes a unique
-ground state with a gap that is uniform in `L`, as long as the size of the lattice grows at most
-like a power of `L`. The theorem is a statement about the ground state if it is unique: it does not
-decide between a gap that tends to zero and several vacua, and it does not prove a gap.
+The constants `C`, `c` do not depend on the lattice, the electric couplings and the masses.
+
+For `SU(N)` with quarks, `φ = 2π/N`, and `Q/(N L)` is the number of baryons for every step. If
+`q Q/(N L)` is not an integer, `e^{iφqQ/L}` has a distance of at least `4/(N L)` from one, which
+excludes `q` vacua with a gap above them that is uniform in `L`, as long as the size of the lattice
+grows at most like a power of `L`. The theorem does not decide between a gap that tends to zero and
+another number of vacua, and it does not prove a gap.
 -/
 
 open ManyBody MeasureTheory SpectralFilter LGT.FluxTail LGT.LocalCutoff LGT.ProductVacuum
@@ -533,6 +539,166 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
   {T : ι → lieAlgebra D} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {cE : ℝ}
 
+/-- **Several vacua of a gauge theory on a ring, in every dimension and without a cutoff.** For all
+`s > 0`, `β₀` and `k` there are `C` and `c > 0` with the following property. On a finite lattice let
+the links of `S` raise the coordinate `x_v ∈ ℤ/L` of the vertices by one and let the others not
+change it; let the links of a plaquette begin at two neighbouring coordinates. Let every term have
+at most `k` links and vertices, let at most `k` terms contain a given one, and let
+`|β_p|, |t_e| ≤ β₀`. Let a symmetry of the lattice, of the matter and of the couplings raise the
+coordinate by one. Let the central element `Z` act on a fermion as the scalar `e^{iφ}`.
+
+Let `Ψ_i`, `i ∈ I`, be `q = |I|` orthonormal eigenstates among the gauge-invariant states with `Q`
+fermions, with energies in `[E₀, E₀ + δ]`, and let **(hypothesis)** the other gauge-invariant states
+with `Q` fermions have energies of at least `E₀ + Δ`, `2 δ + 2 s < Δ`. Then
+
+`|e^{iφqQ/L} - 1| ≤ q! q² C (|E| + |V| + 1) (1 + |φ|) e^{-c L^α}`,
+
+with the exponent `α = 1/2` of the filter. The constants do not depend on `q`, the lattice, the
+order `r` of the vertices, the electric couplings and the masses. -/
+theorem IsLinkBasis.exists_norm_exp_card_mul_filling_sub_one_le
+    (hb : IsLinkBasis μ hD hU T b ev o cE) (hcE : 0 < cE) (hT : IsColourBasis T)
+    (bm : Module.Basis m ℂ Mm) (μ₀ : m) (N : m → ℕ) (k : ℕ) {β₀ s : ℝ} (hβ₀ : 0 ≤ β₀)
+    (hs : 0 < s) :
+    ∃ C c' : ℝ, 0 ≤ C ∧ 0 < c' ∧ ∀ {V E Pq I : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+      [DecidableEq E] [Fintype Pq] [Fintype I] [Nonempty I] {Λ : Lattice V E}
+      {pl : Pq → Σ x : V, Λ.Path x x}
+      {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ} {β : Pq → ℂ} {t : E → ℂ}
+      {M : V → m → ℝ} {a₀ a₁ M₁ : ℝ} {τ : V → Module.End ℂ Mm} {q : V → m → ℂ} {L : ℕ} [NeZero L]
+      {c : V → ZMod L} {S : Finset E} {σV : Equiv.Perm V} {σE : Equiv.Perm E}
+      {σP : Equiv.Perm Pq} {Z : G} {ω : ℂˣ} {φ : ℝ} {Q : ℕ}
+      {Ψ : I → ConfigL2 (E ⊕ V) (κ × m)} {En : I → ℝ} {E₀ δ Δ : ℝ}, 2 * δ + 2 * s < Δ →
+      IsBoundedLatticeMatter bm matter a β t M a₀ a₁ β₀ M₁ → IsFermionMatter bm matter τ q →
+      IsNumberedMatter bm matter N → (∀ p, (fermionSites pl p).card ≤ k) →
+      (∀ s, (Finset.univ.filter fun p ↦ s ∈ fermionSites pl p).card ≤ k) →
+      (∀ e ∈ S, c (Λ.dst e) = c (Λ.src e) + 1) → (∀ e ∉ S, c (Λ.dst e) = c (Λ.src e)) →
+      (∀ p, ∃ x, ∀ e ∈ (pl p).2.links, c (Λ.src e) = x ∨ c (Λ.src e) = x + 1) →
+      IsLatticeSymmetry Λ pl σV σE σP → (∀ v, c (σV v) = c v + 1) → (∀ e, σE e ∈ S ↔ e ∈ S) →
+      (∀ v, matter (σV v) = matter v) → (∀ v, τ (σV v) = τ v) → (∀ e, a (σE e) = a e) →
+      (∀ p, β (σP p) = β p) → (∀ e, t (σE e) = t e) → (∀ v, M (σV v) = M v) →
+      Z ∈ Subgroup.center G → (ω : ℂ) = Complex.exp (φ * Complex.I) →
+      (∀ v, (matter v).charge Z = numberUnit bm N ω) → ∀ r : V ↪ ℕ,
+      IsGappedGroundSpaceOn (physicalSubspace b bm Λ matter o μ₀ ⊓ numberSubspace κ V E N Q)
+        (latticeEnergy ev a M) (∑ p, fermionCoupling b bm Λ matter τ r pl β t p) Ψ En E₀ δ Δ →
+        ‖Complex.exp ((φ * (Fintype.card I * Q / L : ℝ) : ℝ) * Complex.I) - 1‖ ≤
+          (Fintype.card I).factorial * (Fintype.card I : ℝ) ^ 2 *
+            (C * (Fintype.card (E ⊕ V) + 1) * (1 + |φ|)) *
+              Real.exp (-(c' * (L : ℝ) ^ kernelExponent 1)) := by
+  classical
+  have hl (g) := (hb.isAdjoint_translations g).1
+  have hr (g) := (hb.isAdjoint_translations g).2
+  have _ : Nonempty κ := ⟨o⟩
+  have hevn := hb.ev_nonneg hcE
+  obtain ⟨C₀, hC₀, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
+  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₀ hb.casimir_eq hCD
+  set v : ℝ := 2 * β₀ * Fintype.card n with hv
+  have hv0 : 0 ≤ v := by positivity
+  obtain ⟨B, hB⟩ := (Set.finite_range N).bddAbove
+  obtain ⟨C, c', hC, hc', H⟩ := exists_norm_exp_sum_meanCharge_sub_one_le (c₀ := (B : ℝ)) k k hv0
+    hs (Nat.cast_nonneg B)
+  refine ⟨C, c', hC, hc', ?_⟩
+  intro V E Pq I _ _ _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ τ q L _ c S σV σE σP Z ω φ Q Ψ En E₀ δ
+    Δ hsΔ h hF hN hk hk' hS hS' hplaq hσ hc hσS hm hτ ha hβ ht hM hZ hω hcharge r hΨ
+  have hw : ∀ s x, |siteNumber κ V E N s x| ≤ (B : ℝ) := by
+    rintro (e | v) x
+    · simp [siteNumber]
+    · change |(N x.2 : ℝ)| ≤ B
+      rw [Nat.abs_cast]
+      exact_mod_cast hB ⟨_, rfl⟩
+  have hring := isChargedRing (o := o) (μ₀ := μ₀) (b := b) (plaq := pl) hS hS' hplaq hF hN hw hf hl
+    hr hT hb.casimir_eq hevn hb.finite r h.mass_invariant hσ hc hσS hm hτ ha hβ ht hM hω hZ hcharge
+  -- the operators at the boundaries conserve the number of the fermions
+  have h1 : ∀ v : V, ‖((1 : V → ℂˣ) v : ℂ)‖ = 1 := fun _ ↦ by simp
+  have htw : ∀ z : E → G, Commute (chargeOp hw Finset.univ) (twistL2 bm N b Λ matter z 1) :=
+    fun z ↦ (commute_mulOp_of_phase _ fun x ↦ by
+      rw [phase_siteNumber (bm := bm) (Λ := Λ) (matter := matter) hl]
+      have h2 : ∀ v : V, ‖((if (Sum.inr v : E ⊕ V) ∈ (Finset.univ : Finset (E ⊕ V)) then expUnit x
+          else 1 : ℂˣ) : ℂ)‖ = 1 := fun v ↦ norm_ite_expUnit _ x
+      rw [Commute, SemiconjBy, ← twistL2_mul hl h1 h2, ← twistL2_mul hl h2 h1, one_mul, mul_one,
+        one_mul, mul_one]).symm
+  have hring' := hring.inf_charge (Q : ℝ) fun x ↦ ⟨htw _, htw _⟩
+  have hspace : numberSubspace κ V E N Q = chargeSpace hw (Q : ℝ) := by
+    ext ψ
+    have h2 : ∀ x : E ⊕ V → κ × m, chargeFn (siteNumber κ V E N) Finset.univ x =
+        totalNumber N x := fun x ↦ by
+      rw [chargeFn, Fintype.sum_sum_type]
+      simp [siteNumber, totalNumber]
+    rw [mem_chargeSpace]
+    constructor
+    · intro hψ
+      refine lp.ext (funext fun x ↦ ?_)
+      rw [chargeOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, h2]
+      by_cases hx : totalNumber N x = Q
+      · rw [hx]
+      · rw [hψ x hx, mul_zero, mul_zero]
+    · intro hψ x hx
+      have h3 := congrArg (fun φ : ConfigL2 (E ⊕ V) (κ × m) ↦ φ x) hψ
+      simp only [chargeOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, h2] at h3
+      refine (mul_eq_mul_right_iff.1 h3).resolve_left fun h4 ↦ hx ?_
+      exact_mod_cast h4
+  set Φ := fermionInteraction Λ pl hF hf μ₀ r β t with hΦdef
+  have hnorm (i) : ‖Φ.term i‖ ≤ v := by
+    refine (norm_extendL2_le (by positivity) (hF.isL2Bounded_smul_add hf r _ i)).trans ?_
+    have h1 := IsFermionMatter.norm_coupling_le (β := β) (t := t) h.plaquette_le h.hopping_le i
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 zero_le_two) (Nat.cast_nonneg _)
+  have hΦ : Φ.IsUniform k k v :=
+    { isSelfAdjoint_term := fun i ↦ hF.isSelfAdjoint hf r i
+      bound_nonneg := hv0
+      norm_term_le := hnorm
+      finite_setOf_mem := fun _ ↦ Set.toFinite _
+      ncard_le := fun x ↦ by
+        rw [Set.ncard_eq_toFinset_card']
+        refine le_trans (le_of_eq ?_) (hk' x)
+        congr 1
+        ext i
+        simp
+      card_le := hk }
+  -- the translation preserves the space of the vacua
+  have hbox : ∀ j, ∀ ψ ∈ physicalSubspace b bm Λ matter o μ₀ ⊓ numberSubspace κ V E N Q,
+      cut (energyBox E V m ev j) ψ ∈
+        physicalSubspace b bm Λ matter o μ₀ ⊓ numberSubspace κ V E N Q := fun j ψ hψ ↦
+    ⟨cut_energyBox_mem_physicalSubspace hl hr hF.unitary hT hb.casimir_eq j hψ.1, fun x hx ↦ by
+      by_cases hxB : x ∈ energyBox E V m ev j
+      · rw [cut_apply_of_mem hxB, hψ.2 x hx]
+      · rw [cut_apply_of_notMem hxB]⟩
+  have hδ : 0 ≤ δ := by
+    obtain ⟨i⟩ := ‹Nonempty I›
+    linarith [hΨ.le_energy i, hΨ.energy_le i]
+  have hUΨ : ∀ i, fermionSymmetry b bm Λ matter τ r σV σE (Ψ i) ∈
+      Submodule.span ℂ (Set.range Ψ) := fun i ↦ by
+    refine hΨ.mem_span_of_eigen (finite_energyBox hb.finite) monotone_energyBox
+      (exists_mem_energyBox hevn) hbox (E₁ := En i)
+      ⟨reorderL2_mem_physicalSubspace hF hl hr _ _
+        (hσ.relabelL2_mem_physicalSubspace hm hl hr hF.unitary (hΨ.mem i).1),
+        fermionSymmetry_mem_numberSubspace hF r (hΨ.mem i).2⟩
+      (by linarith [hΨ.energy_le i]) fun x ↦ ?_
+    have h2 := preservesEnergy_fermionSymmetry (b := b) (Λ := Λ) hF (ev := ev) ha hM r (Ψ i)
+      ((En i : ℂ) • Ψ i - (∑ p, fermionCoupling b bm Λ matter τ r pl β t p) (Ψ i)) (fun x ↦ by
+        have h3 := hΨ.eigen i x
+        change (En i : ℂ) * Ψ i x - _ = _
+        linear_combination -h3) x
+    rw [map_sub, map_smul, hσ.fermionSymmetry_sum hm hτ r hF hf hβ ht] at h2
+    change (En i : ℂ) * _ - _ = _ at h2
+    linear_combination -h2
+  -- the mean number of the fermions
+  have hmean : ∀ i, meanCharge (siteNumber κ V E N) (Ψ i) Finset.univ = Q := fun i ↦ by
+    have h2 := inner_chargeOp hw (Ψ i) Finset.univ
+    rw [mem_chargeSpace.1 (hspace ▸ (hΨ.mem i).2), inner_smul_right, inner_self_eq_norm_sq_to_K,
+      hΨ.orthonormal.1 i] at h2
+    have h3 : ((Q : ℝ) : ℂ) = meanCharge (siteNumber κ V E N) (Ψ i) Finset.univ := by
+      rw [← h2]
+      simp
+    exact (Complex.ofReal_injective h3).symm
+  rw [latticeEnergy_eq_sum, hspace] at hΨ
+  have hmain := H hΦ hsΔ hring' hΨ hUΨ
+  rw [Finset.sum_congr rfl fun i _ ↦ hmean i, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    at hmain
+  refine le_trans (le_of_eq ?_) hmain
+  rw [← Complex.norm_conj (Complex.exp _ - 1), map_sub, map_one, ← Complex.exp_conj, map_mul,
+    Complex.conj_ofReal, Complex.conj_I]
+  congr 3
+  push_cast
+  ring
+
 /-- **The filling of a gapped gauge theory on a ring, in every dimension and without a cutoff.** For
 all `Δ > 0`, `β₀` and `k` there are `C` and `c > 0` with the following property. On a finite lattice
 let the links of `S` raise the coordinate `x_v ∈ ℤ/L` of the vertices by one and let the others not
@@ -573,80 +739,14 @@ theorem IsLinkBasis.exists_norm_exp_filling_sub_one_le (hb : IsLinkBasis μ hD h
         ‖Complex.exp ((φ * (Q / L : ℝ) : ℝ) * Complex.I) - 1‖ ≤
           C * (Fintype.card (E ⊕ V) + 1) * (1 + |φ|) *
             Real.exp (-(c' * (L : ℝ) ^ kernelExponent 1)) := by
-  classical
-  have hl (g) := (hb.isAdjoint_translations g).1
-  have hr (g) := (hb.isAdjoint_translations g).2
-  have _ : Nonempty κ := ⟨o⟩
-  have hevn := hb.ev_nonneg hcE
-  obtain ⟨C₀, hC₀, hCD⟩ := exists_coeff_mem_casimirCutoff hb.casimir_eq
-  have hf := isUnitaryLink_linkU hD hU μ hT hb.haarInner_eq hC₀ hb.casimir_eq hCD
-  set v : ℝ := 2 * β₀ * Fintype.card n with hv
-  have hv0 : 0 ≤ v := by positivity
-  obtain ⟨B, hB⟩ := (Set.finite_range N).bddAbove
-  obtain ⟨C, c', hC, hc', H⟩ := exists_norm_exp_meanCharge_sub_one_le (c₀ := (B : ℝ)) k k hv0 hΔ
-    (Nat.cast_nonneg B)
+  obtain ⟨C, c', hC, hc', H⟩ := hb.exists_norm_exp_card_mul_filling_sub_one_le hcE hT bm μ₀ N k hβ₀
+    (by positivity : 0 < Δ / 4)
   refine ⟨C, c', hC, hc', ?_⟩
   intro V E Pq _ _ _ _ _ Λ pl matter a β t M a₀ a₁ M₁ τ q L _ c S σV σE σP Z ω φ Q Ω E₀ h hF hN hk
     hk' hS hS' hplaq hσ hc hσS hm hτ ha hβ ht hM hZ hω hcharge r hΩ hQ
-  have hw : ∀ s x, |siteNumber κ V E N s x| ≤ (B : ℝ) := by
-    rintro (e | v) x
-    · simp [siteNumber]
-    · change |(N x.2 : ℝ)| ≤ B
-      rw [Nat.abs_cast]
-      exact_mod_cast hB ⟨_, rfl⟩
-  have hring := isChargedRing (o := o) (μ₀ := μ₀) (b := b) (plaq := pl) hS hS' hplaq hF hN hw hf hl
-    hr hT hb.casimir_eq hevn hb.finite r h.mass_invariant hσ hc hσS hm hτ ha hβ ht hM hω hZ hcharge
-  set Φ := fermionInteraction Λ pl hF hf μ₀ r β t with hΦdef
-  have hnorm (i) : ‖Φ.term i‖ ≤ v := by
-    refine (norm_extendL2_le (by positivity) (hF.isL2Bounded_smul_add hf r _ i)).trans ?_
-    have h1 := IsFermionMatter.norm_coupling_le (β := β) (t := t) h.plaquette_le h.hopping_le i
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h1 zero_le_two) (Nat.cast_nonneg _)
-  have hΦ : Φ.IsUniform k k v :=
-    { isSelfAdjoint_term := fun i ↦ hF.isSelfAdjoint hf r i
-      bound_nonneg := hv0
-      norm_term_le := hnorm
-      finite_setOf_mem := fun _ ↦ Set.toFinite _
-      ncard_le := fun x ↦ by
-        rw [Set.ncard_eq_toFinset_card']
-        refine le_trans (le_of_eq ?_) (hk' x)
-        congr 1
-        ext i
-        simp
-      card_le := hk }
-  -- the ground state is an eigenvector of the translation
-  obtain ⟨z, hz, -⟩ := hΩ.exists_eigenvalue (S := fermionSymmetry b bm Λ matter τ r σV σE)
-    (B := energyBox E V m ev) (finite_energyBox hb.finite)
-    monotone_energyBox (exists_mem_energyBox hevn)
-    (fun j ψ hψ ↦ cut_energyBox_mem_physicalSubspace hl hr hF.unitary hT hb.casimir_eq j hψ) hΔ
-    (star_fermionSymmetry_mul hF r) (preservesEnergy_fermionSymmetry hF ha hM r)
-    (ContinuousLinearMap.ext fun ψ ↦ hσ.fermionSymmetry_sum hm hτ r hF hf hβ ht ψ)
-    (reorderL2_mem_physicalSubspace hF hl hr _ _
-      (hσ.relabelL2_mem_physicalSubspace hm hl hr hF.unitary hΩ.mem))
-  -- the mean number of the fermions
-  have hmean : meanCharge (siteNumber κ V E N) Ω Finset.univ = Q := by
-    have h1 : chargeOp hw Finset.univ Ω = (Q : ℂ) • Ω := lp.ext (funext fun x ↦ by
-      rw [chargeOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-      by_cases hx : totalNumber N x = Q
-      · rw [← hx]
-        congr 1
-        rw [chargeFn, Fintype.sum_sum_type]
-        simp [siteNumber, totalNumber]
-      · rw [hQ x hx, mul_zero, mul_zero])
-    have h2 := inner_chargeOp hw Ω Finset.univ
-    rw [h1, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ.norm_eq_one] at h2
-    have h3 : ((Q : ℝ) : ℂ) = meanCharge (siteNumber κ V E N) Ω Finset.univ := by
-      rw [← h2]
-      simp
-    exact (Complex.ofReal_injective h3).symm
-  rw [latticeEnergy_eq_sum] at hΩ
-  have hmain := H hΦ hring hΩ hz
-  rw [hmean] at hmain
-  refine le_trans (le_of_eq ?_) hmain
-  rw [← Complex.norm_conj (Complex.exp _ - 1), map_sub, map_one, ← Complex.exp_conj, map_mul,
-    Complex.conj_ofReal, Complex.conj_I]
-  congr 3
-  push_cast
-  ring
+  have h1 := H (I := Unit) (by linarith : 2 * (0 : ℝ) + 2 * (Δ / 4) < Δ) h hF hN hk hk' hS hS' hplaq
+    hσ hc hσS hm hτ ha hβ ht hM hZ hω hcharge r (hΩ.inf_numberSubspace hQ).isGappedGroundSpaceOn
+  simpa using h1
 
 end Theorem
 

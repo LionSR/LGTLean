@@ -1,6 +1,6 @@
 # `SU(N)` with quarks at fractional filling: no unique gapped ground state, in every dimension
 
-**Status, 2026-12-26.** Section 1 is proved in Lean, for every `N ≥ 2`, every dimension, every coupling and no cutoff of the links. It closes, for a unique ground state, the question of section 3 of [filling_gap.md](filling_gap.md). Section 4 is open.
+**Status, 2026-12-26.** Sections 1 and 4 are proved in Lean, for every `N ≥ 2`, every dimension, every coupling and no cutoff of the links. They answer the question of section 3 of [filling_gap.md](filling_gap.md). Section 5 contains remarks only.
 
 ## 1. Statement
 
@@ -20,6 +20,9 @@ be invariant under a symmetry of the lattice that raises the coordinate by one, 
 |---|---|
 | A ring with a conserved charge, no gauge theory | `LGT.ChargeEnds.exists_norm_exp_meanCharge_sub_one_le` (`LGTLean/Reduction/RingFilling.lean`) |
 | Every compact matrix group, every lattice with a periodic direction | `LGT.YangMills.IsLinkBasis.exists_norm_exp_filling_sub_one_le` (`LGTLean/Examples/FillingIndex.lean`) |
+| Several vacua, no gauge theory | `LGT.ChargeEnds.exists_norm_exp_sum_meanCharge_sub_one_le` (`LGTLean/Reduction/RingVacua.lean`) |
+| Several vacua, every compact matrix group | `LGT.YangMills.IsLinkBasis.exists_norm_exp_card_mul_filling_sub_one_le` (`LGTLean/Examples/FillingIndex.lean`) |
+| Several vacua, `SU(N)` on `(ℤ/L)^d` | `LGT.YangMills.IsLinkBasis.exists_dvd_card_mul_of_gap_torus` (`LGTLean/Examples/FillingIndexTorus.lean`) |
 | `SU(N)` on `(ℤ/L)^d` | `LGT.YangMills.IsLinkBasis.exists_norm_exp_filling_torus_le`, `LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus` (`LGTLean/Examples/FillingIndexTorus.lean`) |
 
 **Hypotheses.** The gap above one ground state on the gauge-invariant states is a hypothesis. The other conditions are on the lattice and the couplings; the torus satisfies them.
@@ -46,6 +49,29 @@ The bound of the clustering is linear in the number of the sites of one region, 
 
 One web search (2026-12-26) found no statement of this kind for an `SU(N)` lattice gauge theory with quarks. That is no claim that it is new.
 
-## 4. Open: several vacua
+## 4. Several vacua
 
-For `q ≥ 2` nearly degenerate vacua with `Q` quarks and a gap above them one expects that `q Q/(N L)` is nearly an integer. For spins with bounded terms and a charge with integer values this is arXiv:2001.06458v3, `cor:LSM` (lines 778–786), for the mean over the `q` states; it needs the gap above them and no condition on local order. The two vacua of massless quarks at strong coupling on a ring at half filling, `q = 2` and `Q/(N L) = 1/2`, agree with it. For a gauge theory it is not proved here.
+Let `q` orthonormal eigenstates among the gauge-invariant states with `Q` quarks have energies in `[E₀, E₀ + δ]`, and let all other such states have energies of at least `E₀ + Δ`, with `Δ - 2 δ ≥ 2 s > 0`. Then
+
+`|e^{2πi q Q/(N L)} - 1| ≤ q! q² C (|E| + |V| + 1) e^{-c L^{1/2}}`
+
+with `C`, `c` as before, with `s` in place of `Δ`. So on `(ℤ/L)^d`, for `L ≥ L₀(N, d, β₀, s, q)`, **the number `q` of the vacua is a multiple of the denominator of `Q/(N L)`**.
+
+- The gap is needed only among the states with `Q` quarks. States with another number of quarks may have any energy.
+- The splitting `δ` need not be small, only less than `Δ/2`. In particular it need not vanish for large `L`.
+- There is no condition on local order parameters. The vacua may be distinguished by one, as in a crystal, or not, as in a topologically ordered phase.
+- The number `q` is fixed while `L` grows: `L₀` depends on `q`.
+
+*Proof.* This is the argument of arXiv:2001.06458v3, `thm:Index` (lines 416–424), `cor:LSM` (lines 778–786), for spins with bounded terms and a charge with integer values. Let `W` be the span of the vacua and `P` its projection. The filtered charge maps `W` to `W`. The two operators `M₋`, `M₊` at the ends of the arc need not preserve `W`, not even nearly. What is needed is that `P M₋ M₊ P` is nearly `P M₋ P M₊ P`, that is, clustering relative to `W`. Then `det(P M₋ P) det(P M₊ P)` on `W` is nearly `e^{-iφ tr_W Q_Γ}`. For the arc without its first step the second determinant is the same, and so is the first, because the translation acts on `W` as a unitary matrix. The quotient is `e^{-iφ q Q/L}`.
+
+*The clustering* is `LGT.FluxTail.IsGappedGroundSpaceOn.norm_inner_mul_highPart_le_exp` (`LGTLean/Reduction/LowSpaceClustering.lean`), the analogue of `prop:clustering` of that paper (lines 356–364). The proof here avoids the smooth step function of the energy, whose Fourier transform is singular: `1/(ε + it)` and `1/(ε - it)` select the two signs of the frequencies, and their sum is the Poisson kernel, which tends to a delta function (`LGTLean/Net/PoissonFilter.lean`). So no spectral theorem for the unbounded Hamiltonian is used.
+
+**Consistency with massless quarks.** At strong coupling, `N ≥ 3`, half filling, there are two vacua with a gap above them ([massless_quarks_gap.md](massless_quarks_gap.md)). On a ring `Q/(N L) = 1/2`, so that the theorem requires an even number of vacua: `q = 2` is the smallest possible one. For a cross section with an odd number of vertices, `Q/(N L)` is a half-integer, with the same conclusion. On the torus `(ℤ/L)^D` with even `L` and `D ≥ 2` it is an integer, and the theorem gives no condition. The two vacua there are not required by it.
+
+## 5. Remarks on a finite density of baryons
+
+These are consequences in words of section 4 and expectations, no further theorems.
+
+- At a fixed number `ν = p/r` of baryons per layer, in lowest terms, there are three possibilities for large `L`: no gap that is uniform in `L`, a number of vacua that is a multiple of `r`, or a number of vacua that grows with `L`. The first includes a superfluid of baryons and a Fermi liquid, the second a crystal of baryons, with `r` positions, and a topologically ordered phase.
+- The statement holds at every coupling, so also in the regime of strong coupling, where the effective model of the baryons is a model of hard-core particles (`N` even) or fermions (`N` odd) with short-range interactions. It does not say which possibility occurs there.
+- For a density `ρ` of baryons per vertex on `(ℤ/L)^d`, `ν = ρ L^{d-1}`. If `L` is a multiple of the denominator of `ρ`, `ν` is an integer for `d ≥ 2`, and the theorem is empty. It has content for lattices whose cross section does not fit the density, for example with an odd number of vertices at half filling.
