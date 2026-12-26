@@ -115,6 +115,17 @@ So a power of `X = n(1 + β + 1/β)/ε` is enough for `E`, and at most `D₀` st
 
 **What this is not.** It is not a statement about ground states: `M` grows like `β`. No efficient contraction is claimed. For what is in Lean see the beginning of this section; the finite-dimensional method for bounded Hamiltonians is that of cluster expansions, see arXiv:1406.2973 for its use there.
 
+**From `N` to a contraction of fermionic operators (paper argument, not in Lean).** Write `ρ` as the vector `Σ ρ(k, l) |k⟩ |l⟩` with
+twice as many fermionic modes at every vertex, and give every link one virtual mode for `ε_e` and one for `ε'_e`. The contraction of the
+operators made from the tensors of `N` (`LGT.FermionicPEPS.projectedState_ofTensors`) has the sign `W(ε + ε')`, up to signs that depend on
+the bits at one vertex. By bilinearity `W(ε + ε') = W(ε) W(ε') X(ε, ε')`, where `X` is `-1` for every ordered pair of interlacing links `(a, b)` with
+`ε'_a = ε_b = 1`. The factor `X` is a sign of reordering: let `p_v`, `p'_v` be the parities of the fermions at `v` in `k` and `l`, which are the
+parities of the bits at `v`. Then `Π_{v < w} (-1)^{p'_v p_w} = X(ε, ε')` up to signs at single vertices. The reason is that for two links without a
+common vertex the number of pairs (end of `a`) `<` (end of `b`) is odd exactly if they interlace, and two links with a common vertex contribute a sign that
+the tensor of this vertex can contain. The left-hand side is the sign from the order "all modes of `k`, then all of `l`" to the order "vertex by
+vertex". So `ρ` is the contraction of even fermionic operators, with the same `N` and one sign for each vertex. For Lean the following is missing:
+this identity, and the form of the tensors with the states of the links as sites of their own.
+
 ## 4. Other work
 
 Two short searches of the web, not a survey, for thermal area laws with unbounded energies and for tensor networks of thermal lattice gauge theories. They found:
