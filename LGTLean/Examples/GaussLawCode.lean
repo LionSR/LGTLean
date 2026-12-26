@@ -29,9 +29,9 @@ This file proves the lower bound in every dimension `D ≥ 2`: if every nonzero 
 weight at least `d`, then
 `8 n_out ≥ ((2D + 3) d + (d mod 2)) N`, `N` the number of sites. For `D = 2` this is the bound on
 `n_out` in the proof of `thm:optimal2D` (`n_out ≥ 7dN/8`, and `(7d+1)N/8` for odd `d`); the
-theorem itself concerns the rate `k/n` of the concatenated quantum code and its attainment. For `d = 3` the minimal length is
-`(D + 1) N`, attained by the uncopied lattice (`p = q = 1`), which has distance exactly three when
-every side has at least three sites.
+theorem itself concerns the rate `k/n` of the concatenated quantum code and its attainment.
+For `d = 3` the minimal length is `(D + 1) N`, attained by the uncopied lattice (`p = q = 1`),
+which has distance exactly three when every side has at least three sites.
 
 The proof follows the plaquette argument of `appendices/A.tex`, lines 104–137. For a plaquette
 with site multiplicities summing to `v` and link multiplicities summing to `l`, the four one-link
