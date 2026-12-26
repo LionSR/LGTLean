@@ -17,7 +17,8 @@ classical model of the toric code in two fields, from two statements about boxes
 * `LGT.Z2.HasRareBadShells`: shells that are not good are rare (Lemma 15).
 * `LGT.Z2.HasSmallOscillation`: the influence of the surface of a box of the side `2 k` on the cell
   in its middle is at most `C (λ k³ + k³ e^{-c k})` (Lemma 17).
-* `LGT.Z2.exists_hasBoxDecay`: **both together imply `HasBoxDecay` for all small `λ ≥ 0`.**
+* `LGT.Z2.exists_hasBoxDecay`: **both together imply `HasBoxDecay` for all small `λ ≥ 0`**; in
+  `LGT.Z2.exists_hasBoxDecay_uniform` the interval is the same for all smaller electric couplings.
 * `LGT.Z2.exists_twoFieldOrder_of_shells`: **so they imply the four levels in the two fields for
   every `a < l |β|`, every `J > 0` and all small `λ`.**
 
@@ -258,12 +259,9 @@ def boxProb (n : Fin 3 → ℕ) (κ b J s : ℝ) (m : ℕ) : BoxPlaq n ⊕ BoxLi
     (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))
 
 open scoped Classical in
-/-- **Shells that are not good are rare** (Lemma 15 of section 4.5 of
-`docs/conjectures/z2_phase_diagram.md`), for the numbers `m + 1` of steps for a unit of time with
-`m ∈ M`, for the second field in `(0, h]`, for shells in any box and with any values outside. This
-is a hypothesis here, proved in `LGT.Z2.exists_hasRareBadShells`. -/
-def HasRareBadShells (M : Set ℕ) (κ b J h : ℝ) : Prop :=
-  ∃ C₀ c₀ : ℝ, 0 ≤ C₀ ∧ 0 < c₀ ∧ ∃ s₁ : ℕ, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ)
+/-- The bound of the probability that a shell is not good, with given constants. -/
+def RareBadShellsWith (C₀ c₀ : ℝ) (s₁ : ℕ) (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ)
     (x : BoxVertex n) (k : ℕ), s₁ ≤ k → IsDeep 2 (m + 1) x (2 * k) → ∀ η,
       SpinClusters.mean (boxSet n) (outerValues (ballCells 2 (m + 1) x (2 * k))
         (boxProb n κ b J s m) η) (fun O ↦
@@ -271,11 +269,16 @@ def HasRareBadShells (M : Set ℕ) (κ b J h : ℝ) : Prop :=
             goodShells (ballLo 2 (m + 1) x k) (ballHi 2 (m + 1) x k) (ballLo 2 (m + 1) x (2 * k))
               (ballHi 2 (m + 1) x (2 * k)) then 0 else 1) ≤ shellBound C₀ c₀ k
 
-/-- **The influence of the surface of a box of one size** (Lemma 17 of section 4.5 of
-`docs/conjectures/z2_phase_diagram.md`): on a cell with its corner in the middle of the box, with
-`k` blocks to each side. This is a hypothesis here, proved in `LGT.Z2.hasSmallOscillation`. -/
-def HasSmallOscillation (M : Set ℕ) (κ b J h : ℝ) : Prop :=
-  ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∃ k₁ : ℕ, ∀ k ≥ k₁, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
+/-- **Shells that are not good are rare** (Lemma 15 of section 4.5 of
+`docs/conjectures/z2_phase_diagram.md`), for the numbers `m + 1` of steps for a unit of time with
+`m ∈ M`, for the second field in `(0, h]`, for shells in any box and with any values outside. This
+is a hypothesis here, proved in `LGT.Z2.exists_hasRareBadShells`. -/
+def HasRareBadShells (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∃ C₀ c₀ : ℝ, 0 ≤ C₀ ∧ 0 < c₀ ∧ ∃ s₁ : ℕ, RareBadShellsWith C₀ c₀ s₁ M κ b J h
+
+/-- The influence of the surface of a box of one size, with given constants. -/
+def SmallOscillationWith (C c : ℝ) (k₁ : ℕ) (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∀ k ≥ k₁, ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
     ∀ i : BoxPlaq (ballSides 2 (m + 1) k) ⊕ BoxLink (ballSides 2 (m + 1) k),
       (∀ j, (cellCorner i j : ℕ) = blockSide 2 (m + 1) j * k) →
         oscillation (boxSet (ballSides 2 (m + 1) k))
@@ -284,6 +287,12 @@ def HasSmallOscillation (M : Set ℕ) (κ b J h : ℝ) : Prop :=
           (fixedCoupling _ (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b))
             (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s))) i ≤
               C * (s * k ^ 3 + k ^ 3 * Real.exp (-(c * k)))
+
+/-- **The influence of the surface of a box of one size** (Lemma 17 of section 4.5 of
+`docs/conjectures/z2_phase_diagram.md`): on a cell with its corner in the middle of the box, with
+`k` blocks to each side. This is a hypothesis here, proved in `LGT.Z2.hasSmallOscillation`. -/
+def HasSmallOscillation (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∃ k₁ : ℕ, SmallOscillationWith C c k₁ M κ b J h
 
 /-! ### The weights in a block -/
 
@@ -459,15 +468,16 @@ theorem exists_scale {C c K θ₀ h : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hK : 0 <
         C * (k ^ 3 * Real.exp (-(c * k))) * (K * k ^ 3 * Real.exp (K * θ * k)) := by rw [hA]; ring
     _ ≤ 1 := by linarith
 
-/-- **The estimate in one box**, from the two hypotheses for infinitely many time steps: it holds
-for all small values of the second field, zero included. -/
-theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b J h : ℝ} (hκ : 0 ≤ κ)
-    (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 < h) (hbad : HasRareBadShells M κ b J h)
-    (hosc : HasSmallOscillation M κ b J h) : ∃ h', 0 < h' ∧ h' ≤ h ∧ HasBoxDecay κ b J h' := by
+/-- **The estimate in one box for all `κ ≤ κ₀`**, from the two hypotheses for infinitely many time
+steps: the interval of the second field depends only on `κ₀`, on the other couplings and on the
+constants in the hypotheses. -/
+theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
+    (hJ : 0 ≤ J) (hh : 0 < h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hc : 0 < c) (s₁ k₁ : ℕ) :
+    ∃ h', 0 < h' ∧ h' ≤ h ∧ ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ, (∃ᶠ m in atTop, m ∈ M) →
+      RareBadShellsWith C₀ c₀ s₁ M κ b J h → SmallOscillationWith C c k₁ M κ b J h →
+        HasBoxDecay κ b J h' := by
   classical
-  obtain ⟨C₀, c₀, hC₀, hc₀, s₁, hbad⟩ := hbad
-  obtain ⟨C, c, hC, hc, k₁, hosc⟩ := hosc
-  set w := 2 * κ + b + 2 * J + h with hw
+  set w := 2 * κ₀ + b + 2 * J + h with hw
   have hw0 : 0 ≤ w := by positivity
   obtain ⟨θ₀, hθ₀, K, hK, s₀, key⟩ :=
     openProb_sub_le_exp_depth (C₁ := 6 * w) hC₀ hc₀ (by positivity)
@@ -481,7 +491,8 @@ theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b
   have hφ0 : 0 ≤ φ := by positivity
   set C' := Real.exp (θ * (k + 1)) + 2 * Real.exp (c₀ / 2 * k) with hC'
   have hC'0 : 0 ≤ C' := by positivity
-  refine ⟨h', hh', hh'h, C', θ, hθ, 0, fun R hR _ s hs d ↦ hM.mono fun m hm ↦ ?_⟩
+  refine ⟨h', hh', hh'h, fun κ ⟨hκ, hκκ⟩ M hM hbad hosc ↦
+    ⟨C', θ, hθ, 0, fun R hR _ s hs d ↦ hM.mono fun m hm ↦ ?_⟩⟩
   set Δ : ℝ := 1 / ((m : ℝ) + 1) with hΔ
   have hΔ0 : 0 < Δ := by positivity
   set e : BoxPlaq (boxSides R m) ⊕ BoxLink (boxSides R m) := .inr (centerLink hR m d) with he
@@ -564,6 +575,7 @@ theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b
           refine (mul_one_sub_le (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
             (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le) i).trans ?_
           have := mul_le_mul_of_nonneg_left hsh' hΔ0.le
+          have := mul_le_mul_of_nonneg_left hκκ hΔ0.le
           rw [hw]
           linarith
       refine (sum_le_card_nsmul _ _ _ h4).trans ?_
@@ -608,6 +620,16 @@ theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b
     filter_upwards [Ioc_mem_nhdsGT hh'] with s hs
     exact hpos s hs.1 hs.2
   · exact hpos s h0 hs.2
+
+/-- **The estimate in one box**, from the two hypotheses for infinitely many time steps: it holds
+for all small values of the second field, zero included. -/
+theorem exists_hasBoxDecay {M : Set ℕ} (hM : ∃ᶠ m in atTop, m ∈ M) {κ b J h : ℝ} (hκ : 0 ≤ κ)
+    (hb : 0 ≤ b) (hJ : 0 ≤ J) (hh : 0 < h) (hbad : HasRareBadShells M κ b J h)
+    (hosc : HasSmallOscillation M κ b J h) : ∃ h', 0 < h' ∧ h' ≤ h ∧ HasBoxDecay κ b J h' := by
+  obtain ⟨C₀, c₀, hC₀, hc₀, s₁, hbad⟩ := hbad
+  obtain ⟨C, c, hC, hc, k₁, hosc⟩ := hosc
+  obtain ⟨h', h1, h2, h3⟩ := exists_hasBoxDecay_uniform hκ hb hJ hh hC₀ hc₀ hC hc s₁ k₁
+  exact ⟨h', h1, h2, h3 κ ⟨hκ, le_rfl⟩ M hM hbad hosc⟩
 
 /-- **The second field up to the critical point, from the two hypotheses on shells.** `l` is the
 critical value of the `ℤ₂` gauge theory. The hypotheses `LGT.Z2.HasRareBadShells` and

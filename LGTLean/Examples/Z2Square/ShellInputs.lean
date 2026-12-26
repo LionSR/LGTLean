@@ -31,18 +31,23 @@ namespace LGT.Z2
 def plaqProb (n : Fin 3 → ℕ) (κ b : ℝ) (m : ℕ) (p : BoxPlaq n) : ℝ :=
   couplingProb (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b)) p.val.2
 
-/-- **The decay of the dual correlations** in all sub-boxes, uniformly in the time steps in `M`. -/
-def HasDualDecay (M : Set ℕ) (κ b : ℝ) : Prop :=
-  ∃ C₀ κ₁ : ℝ, 0 ≤ C₀ ∧ 0 < κ₁ ∧ ∀ m ∈ M, ∀ n lo hi : Fin 3 → ℕ, (∀ j, hi j ≤ n j) →
+/-- The decay of the dual correlations in all sub-boxes, with given constants. -/
+def DualDecayWith (C₀ κ₁ : ℝ) (M : Set ℕ) (κ b : ℝ) : Prop :=
+  ∀ m ∈ M, ∀ n lo hi : Fin 3 → ℕ, (∀ j, hi j ≤ n j) →
     HasFreeDecay 2 (m + 1) lo hi (plaqProb n κ b m) C₀ κ₁ ∧
       HasWiredDecay 2 (m + 1) lo hi (plaqProb n κ b m) C₀ κ₁
 
-/-- **The dual correlations decay** for the time steps with the finite criterion. -/
-theorem hasDualDecay {κ β : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (M R : ℕ) :
-    HasDualDecay {m | IsGoodStep κ β M R m} κ (-(2 * β)) := by
+/-- **The decay of the dual correlations** in all sub-boxes, uniformly in the time steps in `M`. -/
+def HasDualDecay (M : Set ℕ) (κ b : ℝ) : Prop :=
+  ∃ C₀ κ₁ : ℝ, 0 ≤ C₀ ∧ 0 < κ₁ ∧ DualDecayWith C₀ κ₁ M κ b
+
+/-- **The dual correlations decay** for the time steps with the finite criterion, with constants
+that depend only on the box of the criterion. -/
+theorem exists_dualDecayWith (M R : ℕ) : ∃ C₀ κ₁ : ℝ, 0 ≤ C₀ ∧ 0 < κ₁ ∧ ∀ {κ β : ℝ}, 0 ≤ κ → β < 0 →
+    DualDecayWith C₀ κ₁ {m | IsGoodStep κ β M R m} κ (-(2 * β)) := by
   have hr := dualRate_pos M R
   refine ⟨max 4 (2 * Real.exp (dualRate M R)), dualRate M R, by positivity, hr,
-    fun m hm n lo hi hn ↦ ?_⟩
+    fun {κ β} hκ hβ m hm n lo hi hn ↦ ?_⟩
   have hq : ∀ p : BoxPlaq n, 1 - plaqProb n κ (-(2 * β)) m p =
       GroupElement.stepPlane κ β m (dualDirection p.val.2) := fun p ↦
     one_sub_couplingProb_plaq κ β hκ hβ.le m p.val.2
@@ -60,12 +65,26 @@ theorem hasDualDecay {κ β : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (M R : ℕ) :
       (fun p ↦ (hq p).le) c r hc) c r hr' hc).trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)
 
+/-- The dual correlations decay for the time steps with the finite criterion. -/
+theorem hasDualDecay {κ β : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (M R : ℕ) :
+    HasDualDecay {m | IsGoodStep κ β M R m} κ (-(2 * β)) := by
+  obtain ⟨C₀, κ₁, hC₀, hκ₁, H⟩ := exists_dualDecayWith M R
+  exact ⟨C₀, κ₁, hC₀, hκ₁, H hκ hβ⟩
+
 /-- **The influence of the boundary at one scale is small** for the time steps with the finite
+criterion, with constants that do not depend on `κ`. -/
+theorem exists_smallOscillationWith {β J : ℝ} (hβ : β < 0) (hJ : 0 < J) (h : ℝ) (M R : ℕ) :
+    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ κ : ℝ, 0 ≤ κ →
+      SmallOscillationWith C c 1 {m | IsGoodStep κ β M R m} κ (-(2 * β)) J h := by
+  obtain ⟨C, c, hC, hc, h1⟩ := exists_oscillation_le_pow hβ hJ M R
+  exact ⟨C, c, hC, hc, fun κ hκ k hk m hm s hs i hi ↦ h1 κ hκ m hm k hk s hs.1.le i hi⟩
+
+/-- The influence of the boundary at one scale is small for the time steps with the finite
 criterion. -/
 theorem hasSmallOscillation {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 < J) (h : ℝ) (M R : ℕ) :
     HasSmallOscillation {m | IsGoodStep κ β M R m} κ (-(2 * β)) J h := by
-  obtain ⟨C, c, hC, hc, h1⟩ := exists_oscillation_le_pow hκ hβ hJ M R
-  exact ⟨C, c, hC, hc, 1, fun k hk m hm s hs i hi ↦ h1 m hm k hk s hs.1.le i hi⟩
+  obtain ⟨C, c, hC, hc, h1⟩ := exists_smallOscillationWith hβ hJ h M R
+  exact ⟨C, c, hC, hc, 1, h1 κ hκ⟩
 
 end LGT.Z2
 
