@@ -1524,6 +1524,7 @@ import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
 import LGTLean.Net.BadShell
+import LGTLean.Net.BadShellBound
 import LGTLean.Net.BadShellLaw
 import LGTLean.Net.BallPoincare
 import LGTLean.Net.BasisAdjoint
