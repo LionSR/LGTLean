@@ -1121,6 +1121,7 @@ import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
 import LGTLean.Net.FilteredBasis
+import LGTLean.Net.FilteredIntertwiner
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
@@ -1133,6 +1134,7 @@ import LGTLean.Net.GapAverage
 import LGTLean.Net.GapKernel
 import LGTLean.Net.GapNormBound
 import LGTLean.Net.GappedForm
+import LGTLean.Net.GappedVacua
 import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
@@ -1230,8 +1232,10 @@ import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
+import LGTLean.Net.LocalIntertwiner
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalOperatorEntropy
 import LGTLean.Net.LocalPerturbation
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
@@ -1496,6 +1500,7 @@ import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
 import LGTLean.Net.UnitaryTransport
 import LGTLean.Net.VacuumLimit
+import LGTLean.Net.VacuumPenalty
 import LGTLean.Net.ValenceBondCubic
 import LGTLean.Net.ValenceBondIndependence
 import LGTLean.Net.VariationalPrinciple
@@ -2095,6 +2100,7 @@ import LGTLean.States.MatterCoupling
 import LGTLean.States.MatterGaugeSymmetry
 import LGTLean.States.MatterTensorBlocks
 import LGTLean.States.NormalComponents
+import LGTLean.States.OrderParameterAreaLaw
 import LGTLean.States.PEPS.BlockedRegion
 import LGTLean.States.PEPS.CellInformation
 import LGTLean.States.PEPS.ClusterNetwork
