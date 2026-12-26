@@ -334,19 +334,29 @@ theorem isReal_of_isGappedKernel (h : IsGappedKernel (fun g ↦ (c g : ℂ)) γ)
     exact_mod_cast h1
   sum_eq_zero := by exact_mod_cast h.sum_eq_zero
 
+/-- The heat kernel in the complex matrices. -/
+theorem exp_convolutionMatrix (c : G → ℝ) (s : ℝ) :
+    NormedSpace.exp (-((s : ℂ) • convolutionMatrix fun g ↦ (c g : ℂ))) =
+      .of fun x y ↦ (weight c s (x * y⁻¹) : ℂ) := by
+  have h2 := NormedSpace.map_exp (Complex.ofRealHom.mapMatrix (m := G))
+    (continuous_id.matrix_map Complex.continuous_ofReal) (-(s • conv c))
+  have h3 : Complex.ofRealHom.mapMatrix (-(s • conv c)) =
+      -((s : ℂ) • convolutionMatrix fun g ↦ (c g : ℂ)) := by
+    ext a b
+    change ((-(s * c (a * b⁻¹)) : ℝ) : ℂ) = -((s : ℂ) * (c (a * b⁻¹) : ℂ))
+    push_cast
+    rfl
+  rw [← h3]
+  refine h2.symm.trans ?_
+  ext x y
+  exact congrArg (fun r : ℝ ↦ (r : ℂ)) (exp_apply_eq c s x y)
+
 /-- The heat kernel in the spectral projections. -/
 theorem weight_eq_sum {L : Type*} [Fintype L] [DecidableEq L]
     (R : SiteResolution L (fun g ↦ (c g : ℂ)) γ) (s : ℝ) (x y : G) :
     (weight c s (x * y⁻¹) : ℂ) = ∑ l, (Real.exp (-(s * R.energy l)) : ℂ) * R.proj l x y := by
   set A : Matrix G G ℂ := -((s : ℂ) • convolutionMatrix fun g ↦ (c g : ℂ)) with hA
-  have h1 : (NormedSpace.exp (-(s • conv c))).map Complex.ofRealHom = NormedSpace.exp A := by
-    have h2 := NormedSpace.map_exp (Complex.ofRealHom.mapMatrix (m := G))
-      (continuous_id.matrix_map Complex.continuous_ofReal) (-(s • conv c))
-    refine h2.trans (congrArg _ ?_)
-    ext a b
-    change ((-(s * c (a * b⁻¹)) : ℝ) : ℂ) = -((s : ℂ) * (c (a * b⁻¹) : ℂ))
-    push_cast
-    rfl
+  have h1 := (exp_convolutionMatrix c s).symm
   have h2 : ∀ l, NormedSpace.exp A * R.proj l =
       (Real.exp (-(s * R.energy l)) : ℂ) • R.proj l := fun l ↦ by
     ext a b
@@ -368,7 +378,7 @@ theorem weight_eq_sum {L : Type*} [Fintype L] [DecidableEq L]
     rw [← mul_one (NormedSpace.exp A), ← R.sum_proj, Finset.mul_sum]
     exact Finset.sum_congr rfl fun l _ ↦ h2 l
   have h4 := congrFun (congrFun (h1.trans h3) x) y
-  rw [Matrix.map_apply, exp_apply_eq, Matrix.sum_apply] at h4
+  rw [Matrix.sum_apply] at h4
   exact h4
 
 /-- The entries of the projections of a resolution. -/
