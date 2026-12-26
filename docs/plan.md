@@ -2403,7 +2403,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   from the six-vertex model to the tiles is not formalized. See `docs/conjectures/dynamics_candidates.md`
 - [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
-  length `4n`, so that these labels do not determine the fragments. For open strips with two floors
+  length `4n`, so that these labels do not determine the fragments; conservation of the
+  ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
+  flux and subcharges zero. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and

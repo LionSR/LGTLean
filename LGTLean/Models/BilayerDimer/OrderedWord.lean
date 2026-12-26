@@ -20,9 +20,9 @@ The condition is what is needed for the order inside one column not to matter: t
 the layers in one column of `2 m` sites have chiralities that differ by less than `m`
 (`IsState.abs_chirality_sub_lt`).
 
-**Earlier work.** For open strips with two floors the ordered product is the map `Φ` of de Marreiros,
-arXiv:2209.03109v3, `irregdisks.tex`, line 649, where `lem:homthinrect` shows that it is invariant
-under flips; there the letter `a_0` is left out. The version here is for the cylinder.
+**Earlier work.** For open strips with two floors the ordered product is the map `Φ` of
+de Marreiros, arXiv:2209.03109v3, `irregdisks.tex`, line 649, where `lem:homthinrect` shows that it
+is invariant under flips; there the letter `a_0` is left out. The version here is for the cylinder.
 
 That the word distinguishes more than the flux and the subcharges, also without flux, is in
 `LGTLean/Models/BilayerDimer/FluxFreeFamily.lean`.
@@ -119,8 +119,9 @@ theorem IsState.abs_chirality_sub_lt {X : ℕ} {s : Occupation (2 * m)} (hs : Is
     omega
 
 /-- The letters in one column commute. -/
-theorem IsState.commute_letter {a : ℤ → G} (ha : ∀ φ ψ : ℤ, |φ - ψ| < m → Commute (a φ) (a ψ)) {X : ℕ}
-    {s : Occupation (2 * m)} (hs : IsState X s) {x : ℕ} (hx : x < X) (y y' : ZMod (2 * m)) :
+theorem IsState.commute_letter {a : ℤ → G}
+    (ha : ∀ φ ψ : ℤ, |φ - ψ| < m → Commute (a φ) (a ψ)) {X : ℕ} {s : Occupation (2 * m)}
+    (hs : IsState X s) {x : ℕ} (hx : x < X) (y y' : ZMod (2 * m)) :
     Commute (letter a s x y) (letter a s x y') := by
   rcases Nat.eq_zero_or_pos (s.h x y) with h | h
   · rw [letter_eq_one a h]
@@ -160,8 +161,8 @@ theorem columnWord_eq_noncommProd (a : ℤ → G) (s : Occupation (2 * m)) (x : 
   congr 1
   exact hu.symm
 
-/-- If two columns have the same letters except at `y`, where the second one has no dimer between the
-layers, the letter at `y` can be taken out. -/
+/-- If two columns have the same letters except at `y`, where the second one has no dimer between
+the layers, the letter at `y` can be taken out. -/
 theorem columnWord_eq_mul {a : ℤ → G} {s s' : Occupation (2 * m)} {x : ℕ} (y : ZMod (2 * m))
     (h : ∀ y y', Commute (letter a s x y) (letter a s x y'))
     (h1 : letter a s' x y = 1) (h2 : ∀ y' ≠ y, letter a s' x y' = letter a s x y') :
