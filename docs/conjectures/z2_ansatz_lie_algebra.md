@@ -116,6 +116,13 @@ The families `B` and `C` have the same `W`: the subspace of `B` is spanned by ei
 For the family `A` the reversal does not preserve `W`. The computed traces of `H_m` for `N = 4, …, 12` are `4, 4, 8, 10, 16` (floating point); a proof that the trace is not zero for all `N` is missing. The dimensions of `W` are
 `5, 10, 20, 47, 118` for `A` and `8, 16, 36, 84, 224` for `B` and `C`, with `118` and `224` as in the table of the source.
 
+The other generators of all three families have trace zero on `W` (`trace_hop_eq_zero`, `trace_gauge_eq_zero` in `LinkTrace.lean`), so for `A` only `H_m` matters.
+
+*What is left for `A`.* `W` is contained in the space `F` of the functions of the link signs with total charge zero that are invariant under the rotations and reflections of the ring. The dimension of `F` is the number of orbits, and the
+trace of `H_m` on `F` is the sum of its values on them (`numerics/z2_ansatz_orbits.py`, exact): `5, 10, 20, 47, 118, 325, 956, 3010, 9829, 33263` and `4, 4, 8, 10, 16, 26, 48, 76, 148, 262` for `N = 4, 6, …, 22`.
+For `N ≤ 12` the dimensions agree with those computed for `W`, so `W = F` there, and the traces agree as well. It would be enough to prove `W = F` for all `N` and that the sum is positive. The first is
+the claim that the three terms have no further symmetry on `F`; the obvious argument with states of highest `H_g` fails, because there are states such as `--+--+++` on which no sign can be raised.
+
 Family `D` (`H_hop, H_g`, claimed to be `so(d_D)`): the source proves that the Lie algebra is contained in an orthogonal one and finds equality by computation. The argument above does not apply, since `E` needs `H_m`.
 
 `numerics/z2_ansatz_controllability.py` computes the multiple in step 3 exactly for `N ≤ 14`.
