@@ -12,9 +12,10 @@ Let `h_b ≥ 0` be energies of the configurations of finitely many sites that va
 configurations `p₀`, `p₁`, and let `C` be a unitary operator that preserves every `h_b` and maps
 the state at `p₀` to a multiple of the state at `p₁`, such as the exchange of particles and holes
 for the two vacua of massless staggered quarks. Consider the even operators on a set `X` of sites,
-for fermions or for spins, that commute with `C` and do not change the energies `h_b` that are not
-inside `X`, for the sets `X` of a class `𝒮` (`LGT.PatternGap.symmetricSpace`). These spaces satisfy
-the hypotheses of the theorem on the gap above several patterns (`LGT.PatternGap.exists_gap`), if
+for fermions or for spins, that commute with `C`, and possibly with other symmetries such as gauge
+transformations, and that do not change the energies `h_b` that are not inside `X`, for the sets
+`X` of a class `𝒮` (`LGT.PatternGap.symmetricSpace`). These spaces satisfy the hypotheses of the
+theorem on the gap above several patterns (`LGT.PatternGap.exists_gap`), if
 
 * every configuration without energy in a set `X ∈ 𝒮` with fewer than `n₀` sites is `p₀` or `p₁` on
   `X`, and
@@ -40,7 +41,8 @@ namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {h h' : B → (𝔼 → κ) → ℝ}
   {I I' : B → Finset 𝔼} {p : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop} [DecidableRel r]
-  {𝒮 : Set (Finset 𝔼)} {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {n₀ : ℕ} {p₀ p₁ : 𝔼 → κ}
+  {𝒮 : Set (Finset 𝔼)} {𝒲 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {n₀ : ℕ} {p₀ p₁ : 𝔼 → κ}
   {X Y : Finset 𝔼} {A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
 
 /-! ### Matrix elements of the even operators of a region -/
@@ -93,33 +95,36 @@ theorem isClosed_fermionRegion :
 /-! ### The spaces -/
 
 open Classical in
-variable (h I p r 𝒮 C) in
-/-- **The local operators with a symmetry**: for `X` in the class `𝒮` the even operators on `X` that
-commute with `C` and do not change the energies `h_b` that are not inside `X`, and zero for the
+variable (h I p r 𝒮 𝒲) in
+/-- **The local operators with symmetries**: for `X` in the class `𝒮` the even operators on `X` that
+commute with every operator in `𝒲`, such as the exchange of the patterns and the gauge
+transformations, and do not change the energies `h_b` that are not inside `X`, and zero for the
 other sets. -/
 def symmetricSpace (X : Finset 𝔼) : Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) :=
   if X ∈ 𝒮 then
-    { carrier := {A | A ∈ fermionRegion p r X ∧ IsAdmissible h I X A ∧ Commute C A}
-      zero_mem' := ⟨zero_mem _, fun _ _ _ _ hxy ↦ (hxy rfl).elim, Commute.zero_right _⟩
-      add_mem' := fun hA hA' ↦ ⟨add_mem hA.1 hA'.1, hA.2.1.add hA'.2.1, hA.2.2.add_right hA'.2.2⟩
+    { carrier := {A | A ∈ fermionRegion p r X ∧ IsAdmissible h I X A ∧ ∀ U ∈ 𝒲, Commute U A}
+      zero_mem' := ⟨zero_mem _, fun _ _ _ _ hxy ↦ (hxy rfl).elim, fun _ _ ↦ Commute.zero_right _⟩
+      add_mem' := fun hA hA' ↦ ⟨add_mem hA.1 hA'.1, hA.2.1.add hA'.2.1,
+        fun U hU ↦ (hA.2.2 U hU).add_right (hA'.2.2 U hU)⟩
       smul_mem' := fun c _ hA ↦
-        ⟨Subalgebra.smul_mem _ hA.1 c, hA.2.1.smul c, hA.2.2.smul_right c⟩ }
+        ⟨Subalgebra.smul_mem _ hA.1 c, hA.2.1.smul c, fun U hU ↦ (hA.2.2 U hU).smul_right c⟩ }
   else ⊥
 
-theorem mem_symmetricSpace (hX : X ∈ 𝒮) : A ∈ symmetricSpace h I p r 𝒮 C X ↔
-    A ∈ fermionRegion p r X ∧ IsAdmissible h I X A ∧ Commute C A := by
+theorem mem_symmetricSpace (hX : X ∈ 𝒮) : A ∈ symmetricSpace h I p r 𝒮 𝒲 X ↔
+    A ∈ fermionRegion p r X ∧ IsAdmissible h I X A ∧ ∀ U ∈ 𝒲, Commute U A := by
   rw [symmetricSpace, ite_eq_left hX]
   rfl
 
-theorem eq_zero_of_mem_symmetricSpace (hX : X ∉ 𝒮) (hA : A ∈ symmetricSpace h I p r 𝒮 C X) :
+theorem eq_zero_of_mem_symmetricSpace (hX : X ∉ 𝒮) (hA : A ∈ symmetricSpace h I p r 𝒮 𝒲 X) :
     A = 0 := by
   rwa [symmetricSpace, ite_eq_right hX, Submodule.mem_bot] at hA
 
-/-- **A function of the sites in `X` that the symmetry preserves** is in the space of `X`. -/
+/-- **A function of the sites in `X` that the symmetries preserve** is in the space of `X`. -/
 theorem diagonal_mem_symmetricSpace (hX : X ∈ 𝒮) {D : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {g : (𝔼 → κ) → ℂ} (hD : ∀ ψ x, D ψ x = g x * ψ x)
-    (hg : ∀ x y, (∀ e ∈ X, x e = y e) → g x = g y) (hC : ∀ x y, C (ketL2 y) x ≠ 0 → g x = g y) :
-    D ∈ symmetricSpace h I p r 𝒮 C X := by
+    (hg : ∀ x y, (∀ e ∈ X, x e = y e) → g x = g y)
+    (hC : ∀ U ∈ 𝒲, ∀ x y, U (ketL2 y) x ≠ 0 → g x = g y) :
+    D ∈ symmetricSpace h I p r 𝒮 𝒲 X := by
   classical
   have hel (x y : 𝔼 → κ) : D (ketL2 y) x = if x = y then g x else 0 := by
     rw [hD, ketL2_apply]
@@ -129,7 +134,7 @@ theorem diagonal_mem_symmetricSpace (hX : X ∈ 𝒮) {D : ConfigL2 𝔼 κ →L
     exact hxy ((hel x y).trans (ite_eq_right h0))
   refine (mem_symmetricSpace hX).2 ⟨mem_fermionRegion_iff.2 ⟨⟨fun x y ⟨e, _, he⟩ ↦ ?_,
     fun x y x' y' hx hy hxy hxy' ↦ ?_⟩, fun x y hxy ↦ by rw [hne hxy]⟩,
-      fun b _ x y hxy ↦ by rw [hne hxy], ?_⟩
+      fun b _ x y hxy ↦ by rw [hne hxy], fun U hU ↦ ?_⟩
   · rw [hel, ite_eq_right fun h0 ↦ he (congrFun h0 e)]
   · have h1 : x = y ↔ x' = y' := by
       constructor <;> intro h0 <;> funext e <;> by_cases he : e ∈ X
@@ -151,31 +156,31 @@ theorem diagonal_mem_symmetricSpace (hX : X ∈ 𝒮) {D : ConfigL2 𝔼 κ →L
       split_ifs with hz
       · rw [hz, mul_one]
       · rw [mul_zero])
-    change C (D (ketL2 y)) x = D (C (ketL2 y)) x
+    change U (D (ketL2 y)) x = D (U (ketL2 y)) x
     rw [h1, map_smul, hD]
-    change g y * C (ketL2 y) x = _
-    by_cases h0 : C (ketL2 y) x = 0
+    change g y * U (ketL2 y) x = _
+    by_cases h0 : U (ketL2 y) x = 0
     · rw [h0, mul_zero, mul_zero]
-    · rw [hC x y h0]
+    · rw [hC U hU x y h0]
 
 /-- **The spaces are local**: closed under adjoints and under products of sets that meet. The
 energies `h'` may be other ones than those of the definition, if an operator that changes the sites
 of a set `X ∈ 𝒮` only cannot change an energy `h'_b` that is not inside `X`. -/
 theorem isLocalSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
     (hU : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮)
-    (hC : C ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
-    (hh' : ∀ X ∈ 𝒮, ∀ A ∈ symmetricSpace h I p r 𝒮 C X, IsAdmissible h' I' X A) :
-    IsLocalSpace h' I' (symmetricSpace h I p r 𝒮 C) where
+    (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hh' : ∀ X ∈ 𝒮, ∀ A ∈ symmetricSpace h I p r 𝒮 𝒲 X, IsAdmissible h' I' X A) :
+    IsLocalSpace h' I' (symmetricSpace h I p r 𝒮 𝒲) where
   isClosed X := by
     by_cases hX : X ∈ 𝒮
     · have hc (x y : 𝔼 → κ) :
           Continuous fun A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ A (ketL2 y) x := by
         simp only [← inner_ketL2 x]
         fun_prop
-      have h1 : (symmetricSpace h I p r 𝒮 C X : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) =
+      have h1 : (symmetricSpace h I p r 𝒮 𝒲 X : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) =
           (fermionRegion p r X : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) ∩
             ({A | ∀ b, ¬I b ⊆ X → ∀ x y, h b x ≠ h b y → A (ketL2 y) x = 0} ∩
-              {A | C * A = A * C}) := by
+              {A | ∀ U ∈ 𝒲, U * A = A * U}) := by
         ext A
         rw [SetLike.mem_coe, mem_symmetricSpace hX]
         refine and_congr_right fun _ ↦ and_congr_left fun _ ↦ ?_
@@ -183,9 +188,11 @@ theorem isLocalSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) 
         exact ⟨fun h2 h3 ↦ by_contra fun h4 ↦ h3 (h2 h4),
           fun h2 h3 ↦ by_contra fun h4 ↦ h3 (h2 h4)⟩
       rw [h1]
-      refine isClosed_fermionRegion.inter (IsClosed.inter ?_ (isClosed_eq (by fun_prop)
-        (by fun_prop)))
-      simp only [Set.ofPred_forall]
+      refine isClosed_fermionRegion.inter (IsClosed.inter ?_ ?_)
+      all_goals simp only [Set.ofPred_forall]
+      swap
+      · exact isClosed_iInter fun U ↦ isClosed_iInter fun _ ↦ isClosed_eq (by fun_prop)
+          (by fun_prop)
       exact isClosed_iInter fun b ↦ isClosed_iInter fun _ ↦ isClosed_iInter fun x ↦
         isClosed_iInter fun y ↦ isClosed_iInter fun _ ↦ isClosed_eq (hc x y) continuous_const
     · rw [symmetricSpace, ite_eq_right hX]
@@ -198,9 +205,10 @@ theorem isLocalSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) 
   star_mem X A hA := by
     by_cases hX : X ∈ 𝒮
     · obtain ⟨h1, h2, h3⟩ := (mem_symmetricSpace hX).1 hA
-      refine (mem_symmetricSpace hX).2 ⟨star_mem_fermionRegion h1, h2.star, ?_⟩
-      have h4 : star A * star C = star C * star A := by rw [← star_mul, ← star_mul, h3.eq]
-      obtain ⟨h5, h6⟩ := Unitary.mem_iff.1 hC
+      refine (mem_symmetricSpace hX).2 ⟨star_mem_fermionRegion h1, h2.star, fun C hCW ↦ ?_⟩
+      have h4 : star A * star C = star C * star A := by
+        rw [← star_mul, ← star_mul, (h3 C hCW).eq]
+      obtain ⟨h5, h6⟩ := Unitary.mem_iff.1 (hC C hCW)
       calc C * star A = C * star A * (star C * C) := by rw [h5, mul_one]
         _ = C * (star A * star C) * C := by simp only [mul_assoc]
         _ = C * star C * star A * C := by rw [h4]; simp only [mul_assoc]
@@ -214,7 +222,8 @@ theorem isLocalSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) 
         obtain ⟨h1', h2', h3'⟩ := (mem_symmetricSpace hY).1 hA'
         exact (mem_symmetricSpace (hU X hX Y hY hXY)).2
           ⟨mul_mem ((fermionNet hr).mono Finset.subset_union_left h1)
-            ((fermionNet hr).mono Finset.subset_union_right h1'), h2.mul h2', h3.mul_right h3'⟩
+            ((fermionNet hr).mono Finset.subset_union_right h1'), h2.mul h2',
+            fun U hU ↦ (h3 U hU).mul_right (h3' U hU)⟩
       · rw [eq_zero_of_mem_symmetricSpace hY hA', mul_zero]
         exact zero_mem _
     · rw [eq_zero_of_mem_symmetricSpace hX hA, zero_mul]
@@ -266,20 +275,22 @@ theorem IsTwoPattern.apply_eq (hp : IsTwoPattern h I 𝒮 C p₀ p₁ n₀)
 symmetry preserves these energies. -/
 theorem diagonal_mul_mem_symmetricSpace
     (hh : ∀ b x y, (∀ e ∈ I' b, x e = y e) → h' b x = h' b y)
-    (hCh : ∀ b x y, C (ketL2 y) x ≠ 0 → h' b x = h' b y) (hA : A ∈ symmetricSpace h I p r 𝒮 C X)
+    (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h' b x = h' b y)
+    (hA : A ∈ symmetricSpace h I p r 𝒮 𝒲 X)
     {D : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {g : (B → ℝ) → ℂ}
     (hD : ∀ ψ x, D ψ x = g (energyLabel h' I' X x) * ψ x) :
-    D * A ∈ symmetricSpace h I p r 𝒮 C X := by
+    D * A ∈ symmetricSpace h I p r 𝒮 𝒲 X := by
   by_cases hX : X ∈ 𝒮
-  · have h1 : D ∈ symmetricSpace h I p r 𝒮 C X := diagonal_mem_symmetricSpace hX hD
+  · have h1 : D ∈ symmetricSpace h I p r 𝒮 𝒲 X := diagonal_mem_symmetricSpace hX hD
       (fun x y hxy ↦ congrArg g (funext fun b ↦ by
         rw [energyLabel, energyLabel]
         split_ifs with hb
         exacts [hh b x y fun e he ↦ hxy e (hb he), rfl]))
-      fun x y hxy ↦ congrArg g (funext fun b ↦ by rw [energyLabel, energyLabel, hCh b x y hxy])
+      fun U hU x y hxy ↦
+        congrArg g (funext fun b ↦ by rw [energyLabel, energyLabel, hCh U hU b x y hxy])
     obtain ⟨h2, h3, h4⟩ := (mem_symmetricSpace hX).1 h1
     obtain ⟨h2', h3', h4'⟩ := (mem_symmetricSpace hX).1 hA
-    refine (mem_symmetricSpace hX).2 ⟨mul_mem h2 h2', ?_, h4.mul_right h4'⟩
+    refine (mem_symmetricSpace hX).2 ⟨mul_mem h2 h2', ?_, fun U hU ↦ (h4 U hU).mul_right (h4' U hU)⟩
     simpa using h3.mul h3'
   · rw [eq_zero_of_mem_symmetricSpace hX hA, mul_zero]
     exact zero_mem _
@@ -291,11 +302,11 @@ do not change those that are not inside `X`. There is no condition on the patter
 `n₀ = 0`. -/
 theorem isPatternSpace_symmetricSpace_zero (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
     (hU : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮)
-    (hC : C ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
-    (hh' : ∀ X ∈ 𝒮, ∀ A ∈ symmetricSpace h I p r 𝒮 C X, IsAdmissible h' I' X A)
+    (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hh' : ∀ X ∈ 𝒮, ∀ A ∈ symmetricSpace h I p r 𝒮 𝒲 X, IsAdmissible h' I' X A)
     (hh : ∀ b x y, (∀ e ∈ I' b, x e = y e) → h' b x = h' b y)
-    (hCh : ∀ b x y, C (ketL2 y) x ≠ 0 → h' b x = h' b y) :
-    IsPatternSpace h' I' (symmetricSpace h I p r 𝒮 C) 0 where
+    (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h' b x = h' b y) :
+    IsPatternSpace h' I' (symmetricSpace h I p r 𝒮 𝒲) 0 where
   toIsLocalSpace := isLocalSpace_symmetricSpace hr hU hC hh'
   diagonal_mul _ _ hA _ _ hD := diagonal_mul_mem_symmetricSpace hh hCh hA hD
   scalar _ hX := (Nat.not_lt_zero _ hX).elim
@@ -304,11 +315,11 @@ theorem isPatternSpace_symmetricSpace_zero (hr : IsOddOrder (X := fun _ : 𝔼 �
 the gap above several patterns.** -/
 theorem isPatternSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) p r)
     (hU : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮)
-    (hC : C ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
     (hh : ∀ b x y, (∀ e ∈ I b, x e = y e) → h b x = h b y)
-    (hCh : ∀ b x y, C (ketL2 y) x ≠ 0 → h b x = h b y)
+    (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h b x = h b y) (hCW : C ∈ 𝒲)
     (hp : IsTwoPattern h I 𝒮 C p₀ p₁ n₀) :
-    IsPatternSpace h I (symmetricSpace h I p r 𝒮 C) n₀ where
+    IsPatternSpace h I (symmetricSpace h I p r 𝒮 𝒲) n₀ where
   toIsLocalSpace := isLocalSpace_symmetricSpace hr hU hC
     fun _ hX _ hA ↦ ((mem_symmetricSpace hX).1 hA).2.1
   diagonal_mul _ _ hA _ _ hD := diagonal_mul_mem_symmetricSpace hh hCh hA hD
@@ -327,7 +338,7 @@ theorem isPatternSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ
     refine ⟨(A (ketL2 p₀) p₀).re, ?_, ?_⟩
     swap
     · refine Submodule.sub_mem _ hA (Submodule.smul_mem _ _ ((mem_symmetricSpace hX).2
-        ⟨one_mem _, fun b _ x y hxy ↦ ?_, Commute.one_right C⟩))
+        ⟨one_mem _, fun b _ x y hxy ↦ ?_, fun U _ ↦ Commute.one_right U⟩))
       by_contra h0
       refine hxy ?_
       change ketL2 y x = 0
@@ -376,7 +387,7 @@ theorem isPatternSpace_symmetricSpace (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ
       rw [ite_eq_left hy, ketL2_apply, ite_eq_left rfl, mul_one]
       rcases hp.eq_or_eq X hX hXn x hy with h1 | h1
       · exact apply_self_congr hA1 h1
-      · exact (apply_self_congr hA1 h1).trans (hp.apply_eq hC hA3)
+      · exact (apply_self_congr hA1 h1).trans (hp.apply_eq (hC C hCW) (hA3 C hCW))
     · rw [ketL2_apply, ite_eq_right hxy, mul_zero]
       split_ifs with hx
       swap

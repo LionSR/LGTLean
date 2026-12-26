@@ -33,7 +33,7 @@ is needed for the gap above them (`LGT.PatternGap.exists_gap`):
   (`LGT.YangMills.MatterSites.two_mul_div_le_sum_patternEnergy`).
 
 For the steps that remove the flux the same spaces are used with the electric energies alone
-(`LGT.YangMills.MatterSites.IsConjugationOp.isPatternSpace_electric`).
+(`LGT.YangMills.MatterSites.isPatternSpace_electric`).
 
 No Gauss law is used: the states are all functions of the links and the fermions. The idle factors
 of the sites (`LGTLean/Models/YangMills/MatterSites.lean`) have an energy of their own.
@@ -340,46 +340,66 @@ omit hE
 /-! ### The charge conjugation -/
 
 omit [Nonempty n] in
+/-- **A symmetry of the energies**: a unitary operator with matrix elements only between
+configurations with the same electric energies, the same idle factors, and the same numbers of
+fermions, or the numbers `k` and `N - k` at every vertex. The gauge transformations and the charge
+conjugation are examples. -/
+structure IsEnergySymmetry (o : κ) (u : Bool → E → κ → ℝ)
+    (U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) : Prop where
+  /-- The operator is unitary. -/
+  mem_unitary : U ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))
+  /-- The electric energies do not change. -/
+  electric : ∀ x y, U (ketL2 y) x ≠ 0 → ∀ f e, u f e (x (.inl e)).1 = u f e (y (.inl e)).1
+  /-- The numbers of fermions do not change, or particles and holes are exchanged. -/
+  card_eq_or : ∀ x y, U (ketL2 y) x ≠ 0 → (∀ v, (x (.inr v)).2.card = (y (.inr v)).2.card) ∨
+    ∀ v, (x (.inr v)).2.card + (y (.inr v)).2.card = Fintype.card n
+  /-- The idle factors do not change. -/
+  idle : ∀ x y, U (ketL2 y) x ≠ 0 → ∀ s, idleValue o ∅ s x = idleValue o ∅ s y
+
+omit [DecidableEq V] [DecidableEq E] [Nonempty n] in
+/-- A symmetry preserves the energies. -/
+theorem IsEnergySymmetry.patternEnergy_eq
+    {U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hU : IsEnergySymmetry o u U) (b : E × Bool ⊕ (E ⊕ V)) {x y : E ⊕ V → κ × Finset n}
+    (hxy : U (ketL2 y) x ≠ 0) :
+    patternEnergy Λ o u J Ji b x = patternEnergy Λ o u J Ji b y := by
+  rcases b with ⟨e, _ | _⟩ | s
+  · change _ + _ = _ + _
+    rw [hU.electric x y hxy]
+    rcases hU.card_eq_or x y hxy with h | h
+    · rw [h, h]
+    · have h1 := h (Λ.src e)
+      have h2 := h (Λ.dst e)
+      have h3 : (x (.inr (Λ.src e))).2.card = Fintype.card n - (y (.inr (Λ.src e))).2.card := by
+        omega
+      have h4 : (x (.inr (Λ.dst e))).2.card = Fintype.card n - (y (.inr (Λ.dst e))).2.card := by
+        omega
+      rw [h3, h4, wallEnergy_sub_sub (Finset.card_le_univ _) (Finset.card_le_univ _)]
+  · exact hU.electric x y hxy true e
+  · rw [patternEnergy, patternEnergy, hU.idle x y hxy s]
+
+omit [Nonempty n] in
 /-- **A charge conjugation of the configurations**: a unitary operator with matrix elements only
 between configurations with the same electric energies and the same idle factors, and with the
 numbers `k` and `N - k` of fermions at every vertex. See
 `LGT.YangMills.IsLinkBasis.exists_chargeConjugation`. -/
 structure IsConjugationOp (o : κ) (u : Bool → E → κ → ℝ)
-    (C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) : Prop where
-  /-- The operator is unitary. -/
-  mem_unitary : C ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))
-  /-- The electric energies do not change. -/
-  electric : ∀ x y, C (ketL2 y) x ≠ 0 → ∀ f e, u f e (x (.inl e)).1 = u f e (y (.inl e)).1
+    (C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) : Prop
+    extends IsEnergySymmetry o u C where
   /-- Particles and holes are exchanged. -/
   card_add : ∀ x y, C (ketL2 y) x ≠ 0 → ∀ v,
     (x (.inr v)).2.card + (y (.inr v)).2.card = Fintype.card n
-  /-- The idle factors do not change. -/
-  idle : ∀ x y, C (ketL2 y) x ≠ 0 → ∀ s, idleValue o ∅ s x = idleValue o ∅ s y
 
 section Conjugation
 
 variable {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
   (hC : IsConjugationOp o u C)
+  {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
+  (h𝒲 : ∀ U ∈ 𝒲, IsEnergySymmetry o u U)
+
+section
 
 include hC
-
-omit [DecidableEq V] [DecidableEq E] [Nonempty n] in
-/-- **The charge conjugation preserves the energies.** -/
-theorem IsConjugationOp.patternEnergy_eq (b : E × Bool ⊕ (E ⊕ V)) {x y : E ⊕ V → κ × Finset n}
-    (hxy : C (ketL2 y) x ≠ 0) :
-    patternEnergy Λ o u J Ji b x = patternEnergy Λ o u J Ji b y := by
-  rcases b with ⟨e, _ | _⟩ | s
-  · have h1 := hC.card_add x y hxy (Λ.src e)
-    have h2 := hC.card_add x y hxy (Λ.dst e)
-    have h3 : (x (.inr (Λ.src e))).2.card = Fintype.card n - (y (.inr (Λ.src e))).2.card := by
-      omega
-    have h4 : (x (.inr (Λ.dst e))).2.card = Fintype.card n - (y (.inr (Λ.dst e))).2.card := by
-      omega
-    change _ + _ = _ + _
-    rw [hC.electric x y hxy, h3, h4, wallEnergy_sub_sub (Finset.card_le_univ _)
-      (Finset.card_le_univ _)]
-  · exact hC.electric x y hxy true e
-  · rw [patternEnergy, patternEnergy, hC.idle x y hxy s]
 
 include hE in
 omit [DecidableEq V] [DecidableEq E] in
@@ -423,26 +443,31 @@ theorem IsConjugationOp.map_pattern : ∃ z : ℂ, ‖z‖ = 1 ∧
   rw [h1, norm_smul, hket, mul_one] at h2
   exact h2
 
-include hE in
+end
+
+include hE h𝒲
+
 /-- **The local operators that commute with the charge conjugation cannot distinguish or connect the
 two patterns**, on the supports `LGT.YangMills.MatterSites.linkSupports` with fewer sites than there
-are vertices. The lattice is connected and two-coloured by `c`. -/
-theorem IsConjugationOp.isPatternSpace [Fintype V] [Fintype E]
-    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+are vertices. The lattice is connected and two-coloured by `c`. The operators commute with all
+elements of a set `𝒲` of symmetries of the energies that contains the charge conjugation. -/
+theorem IsConjugationOp.isPatternSpace [Fintype V] [Fintype E] (hC : IsConjugationOp o u C)
+    (hCW : C ∈ 𝒲) (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
     (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
     (q : V → Finset n → ℂ) (r : V ↪ ℕ) :
     letI := rankOrder r
     IsPatternSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
       (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
-        (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ) C) (Fintype.card V) := by
+        (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ) 𝒲) (Fintype.card V) := by
   classical
   let _ := rankOrder r
   have hc' : ∀ e, (fun v ↦ !c v) (Λ.dst e) = !(fun v ↦ !c v) (Λ.src e) := fun e ↦ by
     beta_reduce
     rw [hc]
   refine isPatternSpace_symmetricSpace (p₀ := pattern o c) (p₁ := pattern o fun v ↦ !c v)
-    (isOddOrder_vertexParity q ∅) (fun _ hX _ hY ↦ union_mem_linkSupports hX hY) hC.mem_unitary
-    (fun b x y ↦ patternEnergy_congr b) (fun b x y ↦ hC.patternEnergy_eq b)
+    (isOddOrder_vertexParity q ∅) (fun _ hX _ hY ↦ union_mem_linkSupports hX hY)
+    (fun U hU ↦ (h𝒲 U hU).mem_unitary) (fun b x y ↦ patternEnergy_congr b)
+    (fun U hU b x y ↦ (h𝒲 U hU).patternEnergy_eq b) hCW
     { energy_zero := hE.pattern_eq_zero hc
       energy_one := hE.pattern_eq_zero hc'
       eq_or_eq := ?_
@@ -524,20 +549,23 @@ theorem IsConjugationOp.isPatternSpace [Fintype V] [Fintype E]
     rw [h0, hE.vacuum, zero_add, h4, h5]
     exact mul_ne_zero hE.pos.ne' (wallEnergy_fill_self f)
 
+omit hE
+
 omit [Nonempty n] in
 /-- **The same spaces for the electric energies alone**, with `J = 0` in place of the energy of the
 walls: an operator on a union of the sites of links does not change the state of another link. This
 is used for the steps that remove the flux. -/
-theorem IsConjugationOp.isPatternSpace_electric [Fintype V] [Fintype E] (Ji' : ℝ)
+theorem isPatternSpace_electric [Fintype V] [Fintype E] (Ji' : ℝ)
     (q : V → Finset n → ℂ) (r : V ↪ ℕ) :
     letI := rankOrder r
     IsPatternSpace (patternEnergy Λ o u 0 Ji') (patternSupport Λ)
       (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
-        (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ) C) 0 := by
+        (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ) 𝒲) 0 := by
   let _ := rankOrder r
   refine isPatternSpace_symmetricSpace_zero (isOddOrder_vertexParity q ∅)
-    (fun _ hX _ hY ↦ union_mem_linkSupports hX hY) hC.mem_unitary (fun X hX A hA ↦ ?_)
-    (fun b x y ↦ patternEnergy_congr b) fun b x y ↦ hC.patternEnergy_eq b
+    (fun _ hX _ hY ↦ union_mem_linkSupports hX hY) (fun U hU ↦ (h𝒲 U hU).mem_unitary)
+    (fun X hX A hA ↦ ?_) (fun b x y ↦ patternEnergy_congr b)
+    fun U hU b x y ↦ (h𝒲 U hU).patternEnergy_eq b
   have hA1 := ((mem_symmetricSpace hX).1 hA).1
   obtain ⟨F, -, rfl⟩ := hX
   intro b hb x y hxy

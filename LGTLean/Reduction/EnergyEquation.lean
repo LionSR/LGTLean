@@ -332,6 +332,72 @@ def linearTerm (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼)
     ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
   ∑ X, ∑ Y, if X ∪ Y = Z then V Y * O X * patternCut h I Z else 0
 
+theorem linearTerm_mul_patternCut
+    (V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (Z : Finset 𝔼) :
+    linearTerm h I V O Z * patternCut h I Z = linearTerm h I V O Z := by
+  rw [linearTerm, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun X _ ↦ ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun Y _ ↦ ?_
+  split_ifs
+  · rw [mul_assoc, patternCut, labelCut_mul_self]
+  · exact zero_mul _
+
+theorem patternCut_mul_linearTerm {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hPV : ∀ Y, patternCut h I Y * V Y = 0)
+    (O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (Z : Finset 𝔼) :
+    patternCut h I Z * linearTerm h I V O Z = 0 := by
+  rw [linearTerm, Finset.mul_sum]
+  refine Finset.sum_eq_zero fun X _ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_eq_zero fun Y _ ↦ ?_
+  split_ifs with h0
+  · rw [← mul_assoc, ← mul_assoc, patternCut_mul_of_admissible_zero (hPV Y)
+      (h0 ▸ Finset.subset_union_right), zero_mul, zero_mul]
+  · exact mul_zero _
+
+/-- The size of the sum of the terms `V_Y O_X P_Z`. -/
+theorem hasColumn_linearTerm {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {v : Finset 𝔼 → ℝ} {t : Finset 𝔼 → B → ℝ} (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hVa : ∀ Y, IsAdmissible h I Y (V Y)) (hv : ∀ Y, HasEnergyColumn h I J Y (V Y) (v Y))
+    (hv0 : ∀ Y, 0 ≤ v Y) (hVP : ∀ Y, V Y * patternCut h I Y = 0)
+    (hO : ∀ X, IsCreator h I X (O X) (t X)) (Z : Finset 𝔼) :
+    HasColumn (energyLabel h I Z) 1 (linearTerm h I V O Z) fun _ ↦ linearSize I v t Z := by
+  refine HasColumn.sum (fun _ ↦ zero_le_one) _ fun X _ ↦
+    HasColumn.sum (fun _ ↦ zero_le_one) _ fun Y _ ↦ ?_
+  by_cases h1 : X ∪ Y = Z
+  · subst h1
+    simp only [ite_true]
+    exact (hO X).hasColumn_mul (hVa Y) (hv Y) (hv0 Y) hJ hh (hVP Y)
+  · simp only [ite_eq_right h1]
+    exact HasColumn.zero fun _ ↦ le_rfl
+
+/-- The terms are in the given spaces: those of disjoint sets vanish. -/
+theorem linearTerm_mem {V O : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {v : Finset 𝔼 → ℝ} {t : Finset 𝔼 → B → ℝ} (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hI : ∀ b, (I b).Nonempty) (hVa : ∀ Y, IsAdmissible h I Y (V Y))
+    (hv : ∀ Y, HasEnergyColumn h I J Y (V Y) (v Y)) (hv0 : ∀ Y, 0 ≤ v Y)
+    (hVP : ∀ Y, V Y * patternCut h I Y = 0) (hO : ∀ X, IsCreator h I X (O X) (t X))
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+    (h𝒞V : ∀ X Y, (X ∩ Y).Nonempty → ∀ A ∈ 𝒞 X, V Y * A * patternCut h I (X ∪ Y) ∈ 𝒞 (X ∪ Y))
+    (hO𝒞 : ∀ X, O X ∈ 𝒞 X) (Z : Finset 𝔼) : linearTerm h I V O Z ∈ 𝒞 Z := by
+  refine Submodule.sum_mem _ fun X _ ↦ Submodule.sum_mem _ fun Y _ ↦ ?_
+  by_cases h1 : X ∪ Y = Z
+  · subst h1
+    rw [ite_eq_left rfl]
+    by_cases h2 : (X ∩ Y).Nonempty
+    · exact h𝒞V X Y h2 _ (hO𝒞 X)
+    · have h3 : V Y * O X * patternCut h I (X ∪ Y) = 0 := by
+        refine norm_le_zero_iff.1 ((((hO X).hasColumn_mul (hVa Y) (hv Y) (hv0 Y) hJ hh
+          (hVP Y)).norm_le (l := 0) ?_).trans (le_of_eq ?_))
+        · rw [mul_assoc, patternCut, labelCut_mul_self]
+        · rw [Finset.sum_eq_zero fun b hb ↦
+            absurd ((hI b).mono (Finset.mem_filter.1 hb).2) h2, mul_zero]
+      rw [h3]
+      exact Submodule.zero_mem _
+  · rw [ite_eq_right h1]
+    exact Submodule.zero_mem _
+
 /-- **The solution of the linear equation, in the same norm.** `𝒞_Z` are closed spaces of admissible
 operators that contain the terms of the equation. -/
 theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
@@ -364,15 +430,7 @@ theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
     change labelCut _ 0 * invEnergy h I Z J hJ hh = 0
     rw [labelCut_mul_invEnergy]
     simp [labelEnergy]
-  have hPT : ∀ O Z, patternCut h I Z * linearTerm h I V O Z = 0 := fun O Z ↦ by
-    rw [linearTerm, Finset.mul_sum]
-    refine Finset.sum_eq_zero fun X _ ↦ ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_eq_zero fun Y _ ↦ ?_
-    split_ifs with h0
-    · rw [← mul_assoc, ← mul_assoc, patternCut_mul_of_admissible_zero (hPV Y)
-        (h0 ▸ Finset.subset_union_right), zero_mul, zero_mul]
-    · exact mul_zero _
+  have hPT := fun O Z ↦ patternCut_mul_linearTerm (h := h) (I := I) hPV O Z
   -- the good families
   let Good : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) × (Finset 𝔼 → B → ℝ) → Prop := fun p ↦
     (∀ X, p.1 X ∈ 𝒞 X) ∧ (∀ X, IsCreator h I X (p.1 X) (p.2 X)) ∧
@@ -389,43 +447,9 @@ theorem exists_linear_solution {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ]
   have hstep : ∀ p, Good p → ∃ p', Good p' ∧ (∀ X, p'.1 X = -(R X * linearTerm h I V p.1 X)) ∧
       ∀ X, ∑ b, p'.2 X b ≤ linearSize I v p.2 X := by
     rintro ⟨O, t⟩ ⟨hO1, hO2, hO3⟩
-    have hterm : ∀ X Y, HasColumn (energyLabel h I (X ∪ Y)) 1
-        (V Y * O X * patternCut h I (X ∪ Y)) fun _ ↦ v Y * ∑ b with I b ⊆ X ∩ Y, t X b :=
-      fun X Y ↦ (hO2 X).hasColumn_mul (hVa Y) (hv Y) (hv0 Y) hJ hh (hVP Y)
-    have hcol : ∀ Z, HasColumn (energyLabel h I Z) 1 (linearTerm h I V O Z)
-        fun _ ↦ linearSize I v t Z := fun Z ↦ by
-      refine HasColumn.sum (fun _ ↦ zero_le_one) _ fun X _ ↦
-        HasColumn.sum (fun _ ↦ zero_le_one) _ fun Y _ ↦ ?_
-      by_cases h1 : X ∪ Y = Z
-      · subst h1
-        simp only [ite_true]
-        exact hterm X Y
-      · simp only [ite_eq_right h1]
-        exact HasColumn.zero fun _ ↦ le_rfl
-    have hmem : ∀ Z, linearTerm h I V O Z ∈ 𝒞 Z := fun Z ↦ by
-      refine Submodule.sum_mem _ fun X _ ↦ Submodule.sum_mem _ fun Y _ ↦ ?_
-      by_cases h1 : X ∪ Y = Z
-      · subst h1
-        rw [ite_eq_left rfl]
-        by_cases h2 : (X ∩ Y).Nonempty
-        · exact h𝒞V X Y h2 _ (hO1 X)
-        · have h3 : V Y * O X * patternCut h I (X ∪ Y) = 0 := by
-            refine norm_le_zero_iff.1 (((hterm X Y).norm_le (l := 0) ?_).trans (le_of_eq ?_))
-            · rw [mul_assoc, patternCut, labelCut_mul_self]
-            · rw [Finset.sum_eq_zero fun b hb ↦
-                absurd ((hI b).mono (Finset.mem_filter.1 hb).2) h2, mul_zero]
-          rw [h3]
-          exact Submodule.zero_mem _
-      · rw [ite_eq_right h1]
-        exact Submodule.zero_mem _
-    have hTP : ∀ Z, linearTerm h I V O Z * patternCut h I Z = linearTerm h I V O Z := fun Z ↦ by
-      rw [linearTerm, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun X _ ↦ ?_
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun Y _ ↦ ?_
-      split_ifs
-      · rw [mul_assoc, patternCut, labelCut_mul_self]
-      · exact zero_mul _
+    have hcol := hasColumn_linearTerm hJ hh hVa hv hv0 hVP hO2
+    have hmem := linearTerm_mem hJ hh hI hVa hv hv0 hVP hO2 h𝒞V hO1
+    have hTP := linearTerm_mul_patternCut (h := h) (I := I) V O
     have h1 : ∀ X, ∃ t', IsCreator h I X (-(R X * linearTerm h I V O X)) t' ∧
         ∑ b, t' b ≤ linearSize I v t X := fun X ↦ by
       refine exists_sizes (h𝒞a X _ (Submodule.neg_mem _ (h𝒞R X _ (hmem X))))
