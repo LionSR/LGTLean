@@ -2949,6 +2949,10 @@ Stage 16, started:
   ThermalPolymerSum,GibbsParts,RegionTrace}.lean`, `Reduction/ProductVacuum/{GasCorrelation,ThermalDecay,
   FermionMatrixNet,GaussLattice}.lean`, `Examples/{GaussCells,ThermalDisorder,ThermalDisorderTorus}.lean`; record in
   [`conjectures/thermal_disorder.md`](conjectures/thermal_disorder.md))
+- [x] charged operators at positive temperature in one and two dimensions, at every coupling: `|⟨B†_v B_w⟩|` for the baryon operators decays
+  exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
+  it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
+  [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
 - [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
   conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
@@ -4044,7 +4048,7 @@ state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDy
 with a small mass (`Examples/{MassiveFalseVacuum,TorusTermBalls,FalseVacuumLifetime}.lean`,
 `LGT.YangMills.exists_falseVacuum_lifetime_torus`): for `0 < m ≤ x₀ θ` and `m N ≤ j < 4 m N L^D` there is a gauge-invariant
 state with the wrong filling at every vertex whose local means are nearly constant up to times that are exponentially long in
-`j / (m N)`, uniformly in `L`. Open: the exponent `(j / m)^D`, section 8 of
+`j / (m N)`, uniformly in `L`. Next: the exponent `(j / m)^D`, a proof on paper in section 9 of
 [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
 Massless quarks at positive temperature, record in
@@ -4054,9 +4058,10 @@ matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimat
 with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
 (`Examples/MasslessWalls.lean`), and reflection positivity of the numbers of fermions implies long-range order
 (`Examples/MasslessStaggeredOrder.lean`). The decay of
-correlations at higher temperature is proved (`Examples/ThermalDisorderTorus.lean`). Below a cutoff of the electric energy
-reflection positivity is proved for a lattice with a reflection (`Models/YangMills/ReflectedTrace.lean`), with the form of the
-magnetic energy and of the gauge projection as hypotheses. Left: these two forms, the limit of the cutoff, the torus.
+correlations at higher temperature is proved (`Examples/ThermalDisorderTorus.lean`). Reflection
+positivity of the Gibbs state on the gauge-invariant states, without a cutoff, is proved for a finite lattice with a reflection
+(`Examples/ReflectedGibbs.lean`, `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`). Left: the torus with the antiperiodic signs as
+such a lattice.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of

@@ -548,6 +548,7 @@ import LGTLean.Gauge.Lattices.SquareTorusWindings
 import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Lattices.TorusFolding
 import LGTLean.Gauge.Lattices.TorusFoldingPlane
+import LGTLean.Gauge.Lattices.TorusIsoperimetry
 import LGTLean.Gauge.Lattices.TorusSublattices
 import LGTLean.Gauge.Lattices.TorusWalls
 import LGTLean.Gauge.Leafless
@@ -2301,6 +2302,7 @@ import LGTLean.Reduction.VacuumParts
 import LGTLean.Reduction.VacuumPenaltyGap
 import LGTLean.Reduction.VacuumStage
 import LGTLean.Reduction.VariationalGap
+import LGTLean.Reduction.WallIsoperimetry
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist
 import LGTLean.Reduction.WeylPerturbation

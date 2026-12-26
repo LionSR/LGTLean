@@ -104,11 +104,11 @@ of the creators from `B` at the sets with `4 m N |X| ≤ j`; the terms of the la
 rate 5 is a choice of the constants. This is a lower bound of the lifetime. It says nothing about the decay itself, and
 nothing about uniqueness: `Φ` is one state, not a definition of the false vacuum.
 
-**Open: the exponent.** A region of `n` vertices with the filling `A` inside `B` gains the mass energy `m N n` and costs the energy of its
+**The exponent.** (See section 9 for a proof on paper of a better one.) A region of `n` vertices with the filling `A` inside `B` gains the mass energy `m N n` and costs the energy of its
 walls. The proof uses only that this is at least the energy of one wall, so a region counts as small if
 `n` is at most of the order of `j/(m N)`, and the exponent is `j/(m N)` in every dimension. On the lattice the number of walls is
 at least of the order of `n^{1-1/D}` when the region fills less than half of the torus. With this bound the regions up to
-`n ~ (j/(m N))^D` still cost energy, which suggests a lifetime `exp(c (j/(m N))^D)`. That is an expectation, not a proof: the
+`n ~ (j/(m N))^D` still cost energy, which suggests a lifetime `exp(c (j/(m N))^D)`. That is not proved in Lean: the
 hypotheses of `LGT.PatternGap.exists_falseVacuum` ask for the energy of one wall on every connected set, the denominators would
 have to be bounded by the walls of the set itself, and the terms on a set would have to lose no more than a constant
 factor for each of its vertices.
@@ -121,3 +121,37 @@ link spaces are infinite-dimensional and the electric energy is unbounded, and i
 perturbation, whereas here it is the mass alone that must be small compared with `j` for the time to be long. The general theory
 of slow heating (arXiv:1509.05386) is, by its abstract, a theory of quantum
 spin systems.
+
+## 9. The exponent `(j/m)^D`: a proof on paper, and what of it is in Lean
+
+Status: the inequality of step 1 is proved in Lean (`LGT.sum_le_mul_sum_abs_sub`, `LGTLean/Gauge/Lattices/TorusIsoperimetry.lean`;
+`LGT.sum_abs_sub_le_mul_sum_wallEnergy`, `LGTLean/Reduction/WallIsoperimetry.lean`). Steps 2 to 4 are an argument on paper, not yet
+read by a second person. The theorem in Lean still has the exponent `5 j/(4 m N)`.
+
+**Where the present proof uses that a set is small.** In `LGT.PatternGap.IsVacuumPair`: (a) `change_small`, the excess of a configuration
+inside `X` is at most twice the change of the energy from `B`; (b) `cap_small`, the energy inside `X` is at most the excess plus `J`; (c)
+`mass_small`, `μ |X| ≤ J`, which pays for the differences `d_Y` of the constants on the two patterns. There is no restriction from the
+number of the steps: the rate that is lost is summable.
+
+**1. Walls against mass.** Let the filling differ from `B` at no more than `ℓ^D / 2` vertices of the torus, `ℓ ≤ L`. Then
+`Σ_v |m_v - q_v| ≤ 2 ℓ N Σ_e w_e`, with the energy `w_e` of a wall in units of `J = N j`. So the mass `m Σ_v |m_v - q_v|` that is gained is at
+most `(2 ℓ m / j)` times the energy of the walls: at most a quarter of it for `ℓ ≤ j/(8 m)`. Call `X` small if it has at most
+`ℓ^D / 2` vertices for this `ℓ`, or if it is small in the old sense.
+
+**2. (a) is needed only for configurations that a creator reaches, and holds for them.** For an arbitrary configuration on `X` it fails: a
+set of two large balls joined by a path can show `A` on one ball and `B` on the other with a single wall inside `X`. But let `x` occur in
+`O y` with an operator `O` of the space of `X` and with `y` equal to `B` inside `X`. `O` is local, so one may take `y` equal to `B` outside `X`
+as well. `O` does not change the energies that are not inside `X`. So these are zero in `x`, all walls of `x` lie inside `X`, and step 1 applies to
+the complete boundary of the changed region.
+
+**3. (c) is needed only at the vertices that change.** `d_Y (P^B_Y - 1)` vanishes on a configuration that equals `B` on `Y`. The size of a
+creator is a sum over the labels of the final energies, not an operator norm. So the terms with `d_Y` cost for each label at
+most `μ ρ` times the number of the changed vertices, `ρ` the size of the interaction, and by step 1 at most a constant times `ρ` times the excess
+of this label. In an operator norm this step would lose a factor `|X|^{1/2}`.
+
+**4. (b) with a factor `|X|`.** The energy inside `X` is at most the excess plus `μ |X|`, and the excess of a configuration that is not low is at
+least `J`. So (b) holds with `|X| J` in place of `J` if `μ ≤ J`. The factors `|X|` are paid by the exponential weight, with a loss of the
+rate that is a part of the loss of each step.
+
+**Conclusion, on paper.** The remainder consists of terms on sets with more than `ℓ^D / 2` vertices, `ℓ` of the order of `min(j/(8 m), L)`, and has a factor
+`e^{-c ℓ^D}`: a lifetime of `exp(c (j/m)^D)` for `L ≥ j/(8 m)`, `c` dependent on `D` and `N`. This is a lower bound.
