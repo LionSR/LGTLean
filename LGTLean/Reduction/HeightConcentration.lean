@@ -22,6 +22,9 @@ invariant, so that **a gap on the gauge-invariant states suffices**. The conclus
 * the height of a site is concentrated. If it exceeds `m` with probability at most `1/4`, it
   exceeds `M` with probability at most `16 e^{-t (M - m)}`, with a rate `t > 0` that depends on `n`,
   `τ` and `Δ` only (`LGT.LocalCutoff.exists_norm_cut_height_sq_le`);
+* the same holds for each of several nearly degenerate states, if the gap is above their span `W`
+  and the bound with `m` holds in all of `W`
+  (`LGT.LocalCutoff.exists_norm_cut_height_sq_le_of_gapAbove`);
 * **where it is concentrated is not said.** A bound of `m` is a hypothesis. It follows from a bound
   of the mean energy `⟨u_e⟩` of the site, by Markov's inequality
   (`LGT.LocalCutoff.norm_cut_height_sq_le_of_mean_energy`).
@@ -86,16 +89,21 @@ theorem tendsto_cut_of_monotone {B : ℕ → Set X} (hB : ∀ M, (B M).Finite) (
   simp
 
 /-- **The variance of a bounded function is bounded by its energy**, if the gap is known for the
-finitely supported restrictions of `G Ω`. -/
-theorem mul_variance_le (heig : ∀ x, (d x : ℂ) * Ω x + T Ω x = E₀ * Ω x) {Δ : ℝ} {G : X → ℝ}
+finitely supported restrictions of `G Ω`. Here `P` is the projection onto the low states, and `δ`
+bounds the energy of `Ω` above the lowest one. -/
+theorem mul_variance_le (heig : ∀ x, (d x : ℂ) * Ω x + T Ω x = E₀ * Ω x) {δ Δ : ℝ}
+    (P : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {G : X → ℝ}
     {ψ χ : ℓ²(X, ℂ)} (hψ : ∀ x, ψ x = G x * Ω x) (hχ : ∀ x, χ x = (G x : ℂ) ^ 2 * Ω x)
     {B : ℕ → Set X} (hB : ∀ M, (B M).Finite) (hmono : Monotone B) (hex : ∀ x, ∃ M, x ∈ B M)
     (hgap : ∀ M, E₀ * ‖cut (B M) ψ‖ ^ 2 +
-      Δ * (‖cut (B M) ψ‖ ^ 2 - ‖⟪Ω, cut (B M) ψ⟫_ℂ‖ ^ 2) ≤ energyForm d T (cut (B M) ψ)) :
-    Δ * (‖ψ‖ ^ 2 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2) ≤ (⟪ψ, T ψ⟫_ℂ).re - (⟪χ, T Ω⟫_ℂ).re := by
+      Δ * (‖cut (B M) ψ‖ ^ 2 - ‖P (cut (B M) ψ)‖ ^ 2) ≤
+        energyForm d T (cut (B M) ψ) + δ * ‖cut (B M) ψ‖ ^ 2) :
+    Δ * (‖ψ‖ ^ 2 - ‖P ψ‖ ^ 2) ≤
+      (⟪ψ, T ψ⟫_ℂ).re - (⟪χ, T Ω⟫_ℂ).re + δ * ‖ψ‖ ^ 2 := by
   classical
-  have h1 (M) : Δ * (‖cut (B M) ψ‖ ^ 2 - ‖⟪Ω, cut (B M) ψ⟫_ℂ‖ ^ 2) ≤
-      (⟪cut (B M) ψ, T (cut (B M) ψ)⟫_ℂ).re - (⟪cut (B M) χ, T Ω⟫_ℂ).re := by
+  have h1 (M) : Δ * (‖cut (B M) ψ‖ ^ 2 - ‖P (cut (B M) ψ)‖ ^ 2) ≤
+      (⟪cut (B M) ψ, T (cut (B M) ψ)⟫_ℂ).re - (⟪cut (B M) χ, T Ω⟫_ℂ).re +
+        δ * ‖cut (B M) ψ‖ ^ 2 := by
     have h2 (x) : cut (B M) ψ x = (((B M).indicator G x : ℝ) : ℂ) * Ω x := by
       by_cases hx : x ∈ B M
       · rw [cut_apply_of_mem hx, Set.indicator_of_mem hx, hψ]
@@ -109,10 +117,11 @@ theorem mul_variance_le (heig : ∀ x, (d x : ℂ) * Ω x + T Ω x = E₀ * Ω x
   have hlψ := tendsto_cut_of_monotone hB hmono hex ψ
   have hlχ := tendsto_cut_of_monotone hB hmono hex χ
   refine le_of_tendsto_of_tendsto' (b := atTop) ?_ ?_ h1
-  · exact ((hlψ.norm.pow 2).sub ((tendsto_const_nhds.inner hlψ).norm.pow 2)).const_mul Δ
-  · exact ((Complex.continuous_re.tendsto _).comp
+  · exact ((hlψ.norm.pow 2).sub (((P.continuous.tendsto ψ).comp hlψ).norm.pow 2)).const_mul Δ
+  · exact (((Complex.continuous_re.tendsto _).comp
       (hlψ.inner ((T.continuous.tendsto ψ).comp hlψ))).sub
-        ((Complex.continuous_re.tendsto _).comp (hlχ.inner tendsto_const_nhds))
+        ((Complex.continuous_re.tendsto _).comp (hlχ.inner tendsto_const_nhds))).add
+          ((hlψ.norm.pow 2).const_mul δ)
 
 end Functions
 
@@ -239,6 +248,97 @@ def HasHeightGap (f : κ → ℕ) (d : (𝔼 → κ) → ℝ) (T : ConfigL2 𝔼
     (∀ k, y k = F (fun e ↦ f (k e)) * Ω k) →
       E₀ * ‖y‖ ^ 2 + Δ * (‖y‖ ^ 2 - ‖⟪Ω, y⟫_ℂ‖ ^ 2) ≤ energyForm d T y
 
+/-- **Terms that leave the states of the other sites unchanged**: this is less than
+`LGT.LocalCutoff.IsLocalInteraction`, since the matrix elements of a term may depend on the other
+sites. So it holds for the even operators of fermions, with their Jordan–Wigner strings. -/
+structure IsHeightInteraction (T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (S : P → Finset 𝔼)
+    (f : κ → ℕ) (τ : ℝ) (n : ℕ) : Prop where
+  /-- A term does not change the states of the sites outside of `S_p`. -/
+  apply_eq_zero : ∀ p {x y : 𝔼 → κ}, (∃ e ∉ S p, x e ≠ y e) → T p (ketL2 y) x = 0
+  /-- The terms are self-adjoint. -/
+  isSelfAdjoint : ∀ p, IsSelfAdjoint (T p)
+  /-- The norm of a term. -/
+  norm_le : ∀ p, ‖T p‖ ≤ τ
+  /-- The number of the terms at a site. -/
+  card_le : ∀ e, (Finset.univ.filter fun p ↦ e ∈ S p).card ≤ n
+  /-- The heights are raised by at most one. -/
+  raises : ∀ p e N ψ, cut {k : 𝔼 → κ | N < f (k e)} (T p (cut {k | f (k e) < N} ψ)) = 0
+
+omit [Fintype 𝔼] in
+theorem IsLocalInteraction.isHeightInteraction {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {S : P → Finset 𝔼} {f : κ → ℕ} {τ : ℝ} {n : ℕ} (h : IsLocalInteraction T S f τ n) :
+    IsHeightInteraction T S f τ n where
+  apply_eq_zero p {x y} hxy := (mem_configNet_region_iff.1 (h.mem p)).1 x y hxy
+  isSelfAdjoint := h.isSelfAdjoint
+  norm_le := h.norm_le
+  card_le := h.card_le
+  raises := h.raises
+
+omit [Fintype 𝔼] [DecidableEq 𝔼] in
+/-- An operator commutes with the restriction to a set of configurations, if its matrix elements
+between the set and the complement vanish. -/
+theorem cut_apply_comm_of_apply_eq_zero {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {U : Set (𝔼 → κ)}
+    (hU : ∀ x y : 𝔼 → κ, T (ketL2 y) x ≠ 0 → (x ∈ U ↔ y ∈ U)) (ψ : ConfigL2 𝔼 κ) :
+    cut U (T ψ) = T (cut U ψ) := by
+  classical
+  have key : cut U ∘L T = T ∘L cut U := ext_ketL2 fun y ↦ lp.ext (funext fun x ↦ by
+    have hy : cut U (ketL2 y) = if y ∈ U then ketL2 y else 0 := lp.ext (funext fun z ↦ by
+      by_cases hz : z ∈ U <;> by_cases hyU : y ∈ U
+      · rw [cut_apply_of_mem hz, ite_eq_left hyU]
+      · rw [cut_apply_of_mem hz, ite_eq_right hyU, ketL2_apply,
+          ite_eq_right fun h : z = y ↦ hyU (h ▸ hz)]
+        rfl
+      · rw [cut_apply_of_notMem hz, ite_eq_left hyU, ketL2_apply,
+          ite_eq_right fun h : z = y ↦ hz (h ▸ hyU)]
+      · rw [cut_apply_of_notMem hz, ite_eq_right hyU]
+        rfl)
+    change cut U (T (ketL2 y)) x = T (cut U (ketL2 y)) x
+    rw [hy]
+    by_cases h0 : T (ketL2 y) x = 0
+    · have h1 : cut U (T (ketL2 y)) x = 0 := by
+        by_cases hx : x ∈ U
+        · rw [cut_apply_of_mem hx, h0]
+        · exact cut_apply_of_notMem hx _
+      rw [h1]
+      split_ifs
+      · exact h0.symm
+      · rw [map_zero]
+        rfl
+    · by_cases hx : x ∈ U
+      · rw [cut_apply_of_mem hx, ite_eq_left ((hU x y h0).1 hx)]
+      · rw [cut_apply_of_notMem hx, ite_eq_right fun h ↦ hx ((hU x y h0).2 h), map_zero]
+        rfl)
+  exact DFunLike.congr_fun key ψ
+
+omit [Fintype 𝔼] [DecidableEq 𝔼] in
+/-- The norm of a projection is the overlap with a normalized vector of the subspace. -/
+theorem exists_norm_starProjection_eq {W : Submodule ℂ (ConfigL2 𝔼 κ)} [W.HasOrthogonalProjection]
+    {ψ : ConfigL2 𝔼 κ} (h0 : W.starProjection ψ ≠ 0) :
+    ∃ w ∈ W, ‖w‖ = 1 ∧ ‖W.starProjection ψ‖ = ‖⟪w, ψ⟫_ℂ‖ := by
+  have hn0 : (‖W.starProjection ψ‖ : ℂ) ≠ 0 := by simpa using h0
+  refine ⟨(‖W.starProjection ψ‖ : ℂ)⁻¹ • W.starProjection ψ,
+    W.smul_mem _ (W.starProjection_apply_mem ψ), ?_, ?_⟩
+  · rw [norm_smul, norm_inv, Complex.norm_real, norm_norm,
+      inv_mul_cancel₀ (norm_ne_zero_iff.2 h0)]
+  · have h5 := (Submodule.mem_orthogonal _ _).1 (W.sub_starProjection_mem_orthogonal ψ) _
+      (W.starProjection_apply_mem ψ)
+    rw [inner_sub_right, sub_eq_zero] at h5
+    rw [inner_smul_left, h5, inner_self_eq_norm_sq_to_K, map_inv₀, Complex.conj_ofReal]
+    change _ = ‖(‖W.starProjection ψ‖ : ℂ)⁻¹ * (‖W.starProjection ψ‖ : ℂ) ^ 2‖
+    rw [sq, inv_mul_cancel_left₀ hn0, Complex.norm_real, norm_norm]
+
+/-- **A gap above a space `W` of low states, for the functions of the heights.** Here `Ω` has the
+energy `E₁`, and the lowest energy may be less by `δ`: for all finitely supported `y = F Ω`, with
+`F` a real function of the heights of the sites,
+`E₁ ‖y‖² + Δ (‖y‖² - ‖P_W y‖²) ≤ ⟨y, H y⟩ + δ ‖y‖²`. For `W = ℂ Ω` and `δ = 0` this is
+`LGT.LocalCutoff.HasHeightGap`. -/
+def HasHeightGapAbove (W : Submodule ℂ (ConfigL2 𝔼 κ)) [W.HasOrthogonalProjection] (f : κ → ℕ)
+    (d : (𝔼 → κ) → ℝ) (T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (Ω : ConfigL2 𝔼 κ) (E₁ δ Δ : ℝ) :
+    Prop :=
+  ∀ (F : (𝔼 → ℕ) → ℝ) (y : ConfigL2 𝔼 κ), (Function.support y).Finite →
+    (∀ k, y k = F (fun e ↦ f (k e)) * Ω k) →
+      E₁ * ‖y‖ ^ 2 + Δ * (‖y‖ ^ 2 - ‖W.starProjection y‖ ^ 2) ≤ energyForm d T y + δ * ‖y‖ ^ 2
+
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
 theorem norm_le_mul_of_forall_norm_le {a b : ConfigL2 𝔼 κ} {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ k, ‖a k‖ ≤ C * ‖b k‖) : ‖a‖ ≤ C * ‖b‖ := by
@@ -291,28 +391,32 @@ theorem re_inner_sub_le_of_mem {f : κ → ℕ} {A : ConfigL2 𝔼 κ →L[ℂ] 
         omega) Ω)
       rw [h1, map_zero, inner_zero_right, Complex.zero_re]
 
-/-- **The height of a site is concentrated, given a gap for the functions of the heights.** For all
-bounds `τ`, `n` and every `Δ > 0` there is a rate `t > 0` with the following property. Let
-`H = Σ_e u_e(k_e) + Σ_p T_p` on `ℓ²(𝔼 → κ)` with a local interaction with these bounds, let `Ω` be a
-normalized vector with `H Ω = E₀ Ω`, and let `H` have the gap `Δ` on the functions of the heights
-times `Ω` (`LGT.LocalCutoff.HasHeightGap`). If the height of the site `e` exceeds `m` with
-probability at most `1/4` in `Ω`, then it exceeds `M` with probability at most `16 e^{-t (M - m)}`.
+/-- **The height of a site is concentrated in every low state, given a gap above the space `W` of
+the low states.** For all bounds `τ`, `n` and every `Δ > 0` there is a rate `t > 0` with the
+following property. Let `H = Σ_e u_e(k_e) + Σ_p T_p` on `ℓ²(𝔼 → κ)` with terms with these bounds
+that leave the other sites unchanged (`LGT.LocalCutoff.IsHeightInteraction`), let `Ω` be a
+normalized vector with `H Ω = E₁ Ω`, and let `H` have the gap `Δ` above `W` on the functions of the
+heights times `Ω` (`LGT.LocalCutoff.HasHeightGapAbove`), with a splitting `δ ≤ Δ / 4`.
+If the height of the site `e` exceeds `m` with probability at most `1/4` **in every
+normalized vector of `W`**, then it exceeds `M` with probability at most `16 e^{-t (M - m)}` in `Ω`.
 
-The rate depends neither on the lattice, nor on the energies `u_e`, nor on `m`. **The bound `m` is a
-hypothesis**; a gap does not say where the height is concentrated. -/
-theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (hΔ : 0 < Δ) :
+A function of the heights can map one of the low states to another one, so that the bound in `Ω`
+alone is not enough. -/
+theorem exists_norm_cut_height_sq_le_of_gapAbove {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (hΔ : 0 < Δ) :
     ∃ t : ℝ, 0 < t ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
       {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ}
-      {d : (𝔼 → κ) → ℝ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, IsLocalInteraction T S f τ n →
+      {d : (𝔼 → κ) → ℝ} {W : Submodule ℂ (ConfigL2 𝔼 κ)} [W.HasOrthogonalProjection]
+      {Ω : ConfigL2 𝔼 κ} {E₁ δ : ℝ}, IsHeightInteraction T S f τ n →
       (∀ M, {l | f l ≤ M}.Finite) → ‖Ω‖ = 1 →
-      (∀ k, (d k : ℂ) * Ω k + (∑ p, T p) Ω k = E₀ * Ω k) →
-      HasHeightGap f d (∑ p, T p) Ω E₀ Δ →
-      ∀ (e : 𝔼) (m : ℕ), ‖cut {k : 𝔼 → κ | m < f (k e)} Ω‖ ^ 2 ≤ 1 / 4 → ∀ M : ℕ,
+      (∀ k, (d k : ℂ) * Ω k + (∑ p, T p) Ω k = E₁ * Ω k) → δ ≤ Δ / 4 →
+      HasHeightGapAbove W f d (∑ p, T p) Ω E₁ δ Δ →
+      ∀ (e : 𝔼) (m : ℕ),
+        (∀ w ∈ W, ‖w‖ = 1 → ‖cut {k : 𝔼 → κ | m < f (k e)} w‖ ^ 2 ≤ 1 / 4) → ∀ M : ℕ,
         ‖cut {k : 𝔼 → κ | M < f (k e)} Ω‖ ^ 2 ≤ 16 * Real.exp (-(t * (M - m))) := by
   classical
   -- the rate
   obtain ⟨t, ht0, ht⟩ : ∃ t : ℝ, 0 < t ∧
-      n * τ * (Real.exp (t / 2) + Real.exp (-(t / 2)) - 2) ≤ 7 / 16 * Δ := by
+      n * τ * (Real.exp (t / 2) + Real.exp (-(t / 2)) - 2) ≤ 3 / 16 * Δ := by
     have h1 : Tendsto (fun t : ℝ ↦ n * τ * (Real.exp (t / 2) + Real.exp (-(t / 2)) - 2))
         (𝓝[>] 0) (𝓝 0) := by
       have h2 : Continuous fun t : ℝ ↦ n * τ * (Real.exp (t / 2) + Real.exp (-(t / 2)) - 2) := by
@@ -320,11 +424,11 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
       have h3 := h2.tendsto 0
       norm_num at h3
       exact h3.mono_left nhdsWithin_le_nhds
-    obtain ⟨t, h2, h3⟩ := ((h1.eventually (ge_mem_nhds (by positivity : 0 < 7 / 16 * Δ))).and
+    obtain ⟨t, h2, h3⟩ := ((h1.eventually (ge_mem_nhds (by positivity : 0 < 3 / 16 * Δ))).and
       self_mem_nhdsWithin).exists
     exact ⟨t, h3, h2⟩
   refine ⟨t, ht0, ?_⟩
-  intro 𝔼 κ P _ _ _ T S f d Ω E₀ hT hfin hΩ heig hgap e m hm M
+  intro 𝔼 κ P _ _ _ T S f d W _ Ω E₁ δ hT hfin hΩ heig hδ hgap e m hm M
   set s := Real.exp (t / 2) + Real.exp (-(t / 2)) - 2 with hsdef
   have hs : 0 ≤ s := by
     have h1 := Real.add_one_le_exp (t / 2)
@@ -369,7 +473,7 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
     simp only [one_smul, one_mul] at h1
     exact h1.symm)
   -- the variance
-  have hvar := mul_variance_le (T := ∑ p, T p) heig hψ hχ
+  have hvar := mul_variance_le (T := ∑ p, T p) heig W.starProjection hψ hχ
     (B := fun N ↦ {k : 𝔼 → κ | ∀ e, f (k e) ≤ N})
     (fun N ↦ by
       have := Set.Finite.pi' fun _ : 𝔼 ↦ hfin N
@@ -422,9 +526,9 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
     · refine le_of_eq (Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_)
       by_cases hij : i = j
       · rw [hij]; ring
-      · have h1 : T p (v j) = cut (L j) (T p Ω) := (cut_apply_comm (hT.mem p) (fun x y h ↦ by
+      · have h1 : T p (v j) = cut (L j) (T p Ω) := (cut_apply_comm_of_apply_eq_zero (fun x y h ↦ by
           change min (f (x e)) K = j ↔ min (f (y e)) K = j
-          rw [h e he]) Ω).symm
+          rw [by_contra fun hne ↦ h (hT.apply_eq_zero p ⟨e, he, hne⟩)]) Ω).symm
         have h2 : ⟪v i, T p (v j)⟫_ℂ = 0 := by
           rw [h1, ← inner_cut_left]
           change ⟪cut (L j) (cut (L i) Ω), _⟫_ℂ = 0
@@ -433,7 +537,7 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
             show cut (∅ : Set (𝔼 → κ)) Ω = 0 from
               lp.ext (funext fun k ↦ cut_apply_of_notMem (Set.notMem_empty k) Ω), inner_zero_left]
         rw [h2, Complex.zero_re, mul_zero]
-  have hsum : (⟪ψ, (∑ p, T p) ψ⟫_ℂ).re - (⟪χ, (∑ p, T p) Ω⟫_ℂ).re ≤ 7 / 16 * Δ * ‖ψ‖ ^ 2 := by
+  have hsum : (⟪ψ, (∑ p, T p) ψ⟫_ℂ).re - (⟪χ, (∑ p, T p) Ω⟫_ℂ).re ≤ 3 / 16 * Δ * ‖ψ‖ ^ 2 := by
     rw [_root_.sum_apply, _root_.sum_apply, inner_sum, inner_sum, Complex.re_sum, Complex.re_sum,
       ← Finset.sum_sub_distrib]
     refine (Finset.sum_le_sum fun p _ ↦ hterm p).trans ?_
@@ -444,18 +548,23 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
     calc _ ≤ (n : ℝ) * (τ * s * ‖ψ‖ ^ 2) := mul_le_mul_of_nonneg_right h1 h2
       _ = n * τ * s * ‖ψ‖ ^ 2 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right ht (sq_nonneg _)
-  -- the overlap with `Ω`
-  have h1 : 3 / 4 * ‖ψ‖ ≤ ‖⟪Ω, ψ⟫_ℂ‖ := by
+  -- the part in `W`
+  have h1 : 3 / 4 * ‖ψ‖ ≤ ‖W.starProjection ψ‖ := by
     refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    have h2 := hvar.trans hsum
-    have h3 : Δ * (9 / 16 * ‖ψ‖ ^ 2) ≤ Δ * ‖⟪Ω, ψ⟫_ℂ‖ ^ 2 := by nlinarith
+    have h2 := mul_le_mul_of_nonneg_right hδ (sq_nonneg ‖ψ‖)
+    have h3 : Δ * (9 / 16 * ‖ψ‖ ^ 2) ≤ Δ * ‖W.starProjection ψ‖ ^ 2 := by nlinarith
     have h4 := le_of_mul_le_mul_left h3 hΔ
     rw [mul_pow]
     linarith
-  have h2 : ‖⟪Ω, ψ⟫_ℂ‖ ≤ g m + 1 / 2 * ‖ψ‖ := by
+  have h2 : ‖W.starProjection ψ‖ ≤ g m + 1 / 2 * ‖ψ‖ := by
+    rcases eq_or_ne (W.starProjection ψ) 0 with h0 | h0
+    · rw [h0, norm_zero]
+      exact add_nonneg (hg0 m).le (by positivity)
+    obtain ⟨w, hwW, hw1, hwψ⟩ := exists_norm_starProjection_eq h0
+    rw [hwψ]
     set U : Set (𝔼 → κ) := {k | m < f (k e)} with hU
     have h3 : ψ = cut Uᶜ ψ + cut U ψ := by rw [← sub_cut_apply]; abel
-    have h4 : ‖cut U Ω‖ ≤ 1 / 2 := le_of_sq_le_sq (hm.trans (by norm_num)) (by norm_num)
+    have h4 : ‖cut U w‖ ≤ 1 / 2 := le_of_sq_le_sq ((hm w hwW hw1).trans (by norm_num)) (by norm_num)
     have h5 : ‖cut Uᶜ ψ‖ ≤ g m := by
       have h6 := norm_le_mul_of_forall_norm_le (a := cut Uᶜ ψ) (b := Ω) (hg0 m).le fun k ↦ by
         by_cases hk : k ∈ Uᶜ
@@ -469,7 +578,7 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
     rw [inner_add_right, ← inner_cut_left U]
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
     · refine (norm_inner_le_norm _ _).trans ?_
-      rwa [hΩ, one_mul]
+      rwa [hw1, one_mul]
     · exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right h4 (norm_nonneg _))
   have h3 : ‖ψ‖ ≤ 4 * g m := by linarith
   -- the weight above `M`
@@ -490,6 +599,35 @@ theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (h
       _ = _ := by rw [← Real.exp_add]; ring_nf
   calc _ ≤ (4 * Real.exp (-(t / 2 * (M - m)))) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h5 2
     _ = _ := by rw [mul_pow, ← Real.exp_natCast_mul]; push_cast; ring_nf
+
+/-- **The height of a site is concentrated, given a gap for the functions of the heights.** For all
+bounds `τ`, `n` and every `Δ > 0` there is a rate `t > 0` with the following property. Let
+`H = Σ_e u_e(k_e) + Σ_p T_p` on `ℓ²(𝔼 → κ)` with a local interaction with these bounds, let `Ω` be a
+normalized vector with `H Ω = E₀ Ω`, and let `H` have the gap `Δ` on the functions of the heights
+times `Ω` (`LGT.LocalCutoff.HasHeightGap`). If the height of the site `e` exceeds `m` with
+probability at most `1/4` in `Ω`, then it exceeds `M` with probability at most `16 e^{-t (M - m)}`.
+
+The rate depends neither on the lattice, nor on the energies `u_e`, nor on `m`. **The bound `m` is a
+hypothesis**; a gap does not say where the height is concentrated. -/
+theorem exists_norm_cut_height_sq_le {τ Δ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) (hΔ : 0 < Δ) :
+    ∃ t : ℝ, 0 < t ∧ ∀ {𝔼 κ P : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype P]
+      {T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {S : P → Finset 𝔼} {f : κ → ℕ}
+      {d : (𝔼 → κ) → ℝ} {Ω : ConfigL2 𝔼 κ} {E₀ : ℝ}, IsLocalInteraction T S f τ n →
+      (∀ M, {l | f l ≤ M}.Finite) → ‖Ω‖ = 1 →
+      (∀ k, (d k : ℂ) * Ω k + (∑ p, T p) Ω k = E₀ * Ω k) →
+      HasHeightGap f d (∑ p, T p) Ω E₀ Δ →
+      ∀ (e : 𝔼) (m : ℕ), ‖cut {k : 𝔼 → κ | m < f (k e)} Ω‖ ^ 2 ≤ 1 / 4 → ∀ M : ℕ,
+        ‖cut {k : 𝔼 → κ | M < f (k e)} Ω‖ ^ 2 ≤ 16 * Real.exp (-(t * (M - m))) := by
+  obtain ⟨t, ht, H⟩ := exists_norm_cut_height_sq_le_of_gapAbove hτ n hΔ
+  refine ⟨t, ht, ?_⟩
+  intro 𝔼 κ P _ _ _ T S f d Ω E₀ hT hfin hΩ heig hgap e m hm M
+  refine H (W := Submodule.span ℂ {Ω}) (δ := 0) hT.isHeightInteraction hfin hΩ heig (by positivity)
+    (fun F y hy hF ↦ ?_) e m (fun w hw hw1 ↦ ?_) M
+  · have h1 := hgap F y hy hF
+    rwa [Submodule.starProjection_unit_singleton ℂ hΩ, norm_smul, hΩ, mul_one, zero_mul, add_zero]
+  · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hw
+    rw [norm_smul, hΩ, mul_one] at hw1
+    rwa [map_smul, norm_smul, hw1, one_mul]
 
 omit [Fintype 𝔼] [DecidableEq 𝔼] in
 /-- **Markov's inequality** for a function `w ≥ 0` of the state of the site `e`: if its mean is at
