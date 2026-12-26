@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, and section 4 (a second field) is a plan. No proof is given in these two sections.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, and section 4 (a second field) is a plan. No proof is given in these two sections.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -10,13 +10,15 @@ There is one number `l ∈ (0, ∞)` with the following properties.
 
 | | `a < l\|β\|` | `a = l\|β\|` | `a > l\|β\|` |
 |---|---|---|---|
-| four low levels, uniform gap above them | yes | open | no |
+| four levels exponentially close in `L`, uniform gap above them | yes | no | no |
 | the three sectors with an electric flux around the torus | `≤ E₀ + C L e^{-cL}` | open | `≥ E₀ + σL`, large even `L` |
 | one plaquette with reversed sign, lowest energy | `≥ E₀ + g` | `≤ E₀ + C L^{-1/2}` | `≤ E₀ + C L^{-1/2}` |
 | two static charges | bounded energy | open | at least linear in the distance, on large tori |
 | gap within the sector without flux | `≥ g` | open | open, section 3 |
 
 The third row is the precise sense in which a gap closes at the critical point: every `m > 0` with `m² ⌊L/2⌋ > 64 b (2a + 1)` gives an energy of at most `E₀ + m`. A reversed plaquette is a static source of the dual spins. It exchanges the states that are even and odd under the flip of all dual spins, so the row is about the lowest odd energy of the dual Ising model, that is, about **one magnetic excitation**. In the gauge theory itself these excitations come in pairs. The row does not show that the gap above the four levels closes at `a = l|β|`; for that one would have to construct a state with two excitations far apart. The rate `L^{-1/2}` is an upper bound, not expected to be sharp.
+
+The first row says that topological order holds **if and only if** `a < l|β|`. At `a = l|β|` the splitting and the gap cannot both have the form required for topological order; the theorem does not say which of them fails, and it does not determine the spectrum there.
 
 ## 2. The proof
 
@@ -33,7 +35,16 @@ The third row is the precise sense in which a gap closes at the critical point: 
 3. The averages of the dual spins over a block and over the block of twice the size are close, and the errors can be summed over all scales. So all pairs of spins at equal times have a correlation of at least `c > 0`, at any distance on the torus (`LGT.Ising.exists_torus_order`).
 4. With antiperiodic boundary conditions the signs along every closed line around the torus have the product `-1`. So each of the `L` parallel lines costs a fixed amount when `a` is increased, and `E_h - E₀ ≥ σL` (`LGT.Ising.exists_flux_tension`, `LGT.Ising.flux_tension_of_lt`).
 
-Not proved: the flux energy for odd `L`; the absence of topological order at `a = l|β|` itself, which would need the behaviour of the order on the torus at the critical point.
+*The critical point.* Suppose that there is topological order at `a = l|β|`. The gap `g` above the four levels is a gap of the even states of the dual Ising model.
+
+1. *Four spins.* Let `G(y, J)` be the correlation of two dual spins at the distance `y` in space and `J` in time. By the inequality of Griffiths `G(y, J)²` is at most the correlation of `s_p s_q` at time zero with `s_{p+y} s_{q+y}` at the time `J`. These are even, so `G(y, J)² ≤ ⟨s_p s_q⟩ + e^{-gJ}` for **all** `p`, `q` (`LGT.Ising.HasEvenGap.groundTwo_le`).
+2. *Two cases* where the criterion fails (`LGT.Ising.exists_side_or_long_time`). In a box with the sides `2r + 1` and `2J` the sum over the links that leave it is at least `1/2`. Either `G(y, J) ≥ 1/(8L²)` for some `y`, and by step 1 all pairs of spins are correlated. Or there is a `y` with a coordinate `±r` and `G(y, 0) ≥ e^{-2bJ}/(96 L² J (a + 1))`. With reflections and the inequality of Griffiths this gives the correlation at the distance `2r` along an axis, for every `r < L/2`, and for odd `L` at all distances (`LGT.Ising.pow_le_groundPair`).
+3. The criterion is known to fail only for `a' > a`. Because of the gap the ground states at `a` and `a ± δ` differ by `O(L²δ/g)` in the square of the norm. So the correlation is at least `κ` also at `a - δ`, `δ ~ g κ²/L²`, and between `a - δ` and `a` the energy of the flux grows by at least a constant times `gκ⁴/L`.
+4. With `J = εL`, `ε` small, `κ` is at least `e^{-ε'L}` with a small `ε'`. This contradicts a splitting `C L e^{-cL}` (`LGT.Ising.eventually_lt_seam_energy`).
+
+With `J` of the order of `log L` the same argument gives an energy of the flux of at least a power of `1/L`, if the even states have a uniform gap; this form is not stated in Lean.
+
+Not proved: the flux energy `σL` for odd `L` and `a > l|β|`.
 
 ## 3. Paper check: the gap in the confined phase
 

@@ -3099,7 +3099,9 @@ Stage 16, started:
   and the energy of one reversed plaquette is uniform below `l |β|` and at most `C L^{-1/2}` at and above it; without gauge
   theory `Examples/Ising{FieldTrace,Susceptibility,OddLevel,Infrared,TorusOrder,FluxTension}.lean`,
   `Net/{FieldResponse,ColumnInfrared,BlockShift}.lean`, which belong in QICLean; note `docs/conjectures/z2_phase_diagram.md`;
-  open: the gap within the sector without flux for all `a > l |β|`, topological order at `a = l |β|`, a second field
+  topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
+  `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
+  `a > l |β|`, a second field
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
