@@ -1813,6 +1813,7 @@ import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
+import LGTLean.Net.LongClusters
 import LGTLean.Net.LowDeterminant
 import LGTLean.Net.LowEigenspace
 import LGTLean.Net.MatrixCommutant
@@ -2041,6 +2042,7 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.ShellBlocks
 import LGTLean.Net.ShellComparison
 import LGTLean.Net.ShellIteration
 import LGTLean.Net.SignedIsing
