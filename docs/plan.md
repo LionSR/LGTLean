@@ -3124,7 +3124,12 @@ Stage 16, started:
   strong fields there is one ground state with a gap (`LGT.Z2.exists_twoFieldPhases`,
   `Examples/Z2Square/{TwoFieldPhases,TwoFieldDuality,TrivialPhase}.lean`, `Reduction/Qubit{FieldGap,Duality}.lean`). Note:
   sections 4.4, 4.5 and 5 of `docs/conjectures/z2_phase_diagram.md`; open: local indistinguishability of the four states for
-  `h ≠ 0`, and the boundary of the ordered region
+  `h ≠ 0` for products of operators (for one `Z_e`: `LGT.Z2.exists_lowStates_link`, `Examples/Z2Square/LocalOrder.lean`),
+  and the boundary of the ordered region
+- [x] the same for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
+  (`Examples/Z2Square/{HiggsModel,HiggsPhases}.lean`; the unitary gauge on every finite graph), and on every path from the
+  ordered region to the strong fields the uniform gap breaks: `LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`
+  (`Examples/Z2Square/GapClosing.lean`, `Net/FirstGap.lean`); open: a gap that closes at a fixed point, order parameters
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
   (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
