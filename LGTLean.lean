@@ -647,11 +647,13 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
+import LGTLean.Examples.Z2Square.InsertedTrace
 import LGTLean.Examples.Z2Square.GapClosing
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
+import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
@@ -659,6 +661,8 @@ import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.RareShells
 import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.ShellInputs
+import LGTLean.Examples.Z2Square.SquareAlgebra
+import LGTLean.Examples.Z2Square.StableLocalOrder
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -1587,6 +1591,7 @@ import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ClusterGrowth
+import LGTLean.Net.ClusterInsertion
 import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.CollapsedGraph
