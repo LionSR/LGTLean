@@ -615,3 +615,49 @@ In Lean: `LGT.ReducedStaggered.exists_pfaffian_doublet_eq` (`LGTLean/Models/Redu
   eliminates the even sites; the Pfaffian is `det Q` for the quaternionic square root `Q` of `m² + B† B`.
 * The arguments are short and use only the pseudoreality that the authors use. The point is that they need no numerical input.
 
+
+## Sixth search: positivity claims in supersymmetric and real-representation models
+
+2026-12-26. The sources collected in the earlier searches, read again for statements that a determinant or Pfaffian is real or
+positive without a proof. Nothing in this section is in Lean yet.
+
+**12. Twisted lattice super Yang–Mills theory with vanishing scalar fields: the Pfaffian is not real positive (exact example
+for four supercharges, numerical for sixteen).** Catterall, Galvez, Joseph and Mehta, arXiv:1112.3588v1, `signv1.tex`, lines
+503–504, about the lattice theory with 16 supercharges: "it is easy to see that the Pfaffian is real positive if the lattice scalar
+fields are set to zero". In the source `𝒰_a = (1 + p_a) U_a` with `U_a` unitary, and `p_a` is identified with the scalar field,
+so vanishing scalar fields means unitary links.
+
+* 16 supercharges, five unitary links at each site, antiperiodic in one direction (numerical). For `U(3)` and `U(4)` the Pfaffian
+  relative to that of the trivial field is complex. For `U(2)` it is real, positive in all samples on one site and on two sites,
+  and it takes both signs on `2 × 2` and `2 × 3`. For links close to `1` the phase is small. The transcription
+  was checked for gauge covariance and against the free operator.
+* The reading matters. The unitary parts of the five links contain more than the gauge field: in the reduction to two
+  dimensions they include further scalars. If those are also set to `1`, so that only the two gauge links remain and the fifth link is
+  the product that closes the path, the Pfaffian was real positive for `U(3)` in all 50 samples, on one site and on `2 × 2`. In four
+  dimensions, with four gauge links and the fifth closing the path, the phase is again not trivial for `U(3)`.
+* 4 supercharges in two dimensions, the action `eq:2d-latt-action` of the same source. The two links `U_1`, `U_2` are all
+  unitary parts, so there is no ambiguity. The source claims positivity here only in the continuum limit. With unitary links the
+  determinant was real in all samples. For `N = 3` both signs occur. Exact example: on the `1 × 2` lattice, antiperiodic in the direction of extent
+  two, let `U_1` and `U_2` at the origin be the shift and clock matrices of size three and all other links `1`; the determinant is
+  `-800`, against `262144` for the trivial field. On `2 × 2` two changed links give `-58440925937664`, against
+  `26623333280885243904`. These integers were computed modulo two primes of about 60 digits.
+* For `N = 2` and 4 supercharges no negative determinant was found in 6600 random fields on `1 × 1`, `2 × 2`, `3 × 2` and
+  `3 × 3`. A proof is open.
+* The absence of a sign problem in the continuum limit, which is the conclusion of the source, is not affected: for links near `1`
+  (`exp(i h H)` with Gaussian `H` and `h ≤ 0.15`) no sign change was seen on `3 × 3` and `4 × 4`. At `h = 0.3` signs change.
+
+**13. One Dirac flavour in a real representation with a scalar diquark source: positive at every chemical potential (short proof,
+checked numerically).** Wellegehausen and von Smekal, arXiv:1501.06706v1, `paper.tex`, on `G₂` QCD. Lines 448–449, with sources: the
+Pfaffian "is not necessarily positive any longer. Nevertheless, we expect that for small values of the chemical potential the sign
+problem is not present and this expectation is confirmed in our simulations". Line 628: "At finite density we have no argument that
+the Pfaffian should remain positive if we add a diquark source".
+
+* For the scalar source `J̃`, coupled to `γ₅` and used in the simulations of the source, the Pfaffian is positive for every `μ` and
+  every `J̃ ≠ 0`. With `T = C γ₅`, a Wilson operator `D(μ)` with real orthogonal links has `D(μ)^T C = C D(-μ)` and
+  `γ₅ D(-μ) γ₅ = D(μ)†`. Eliminating one of the two blocks leaves `Cγ₅ (|J̃|² + D(μ)† D(μ))`. The second factor is positive and
+  commutes with the antiunitary map of square `-1` given by `T`, so its Pfaffian is a fixed constant times the square root of
+  `det (|J̃|² + D† D) > 0`.
+* Numerical: no negative Pfaffian in 1152 random fields with `SO(3)` and `SO(7)` links, `κ` up to `1.5` and `μ` up to `3`, and
+  the modulus agrees with the formula to `10⁻¹³` in the 132 fields where it was compared.
+* For the pseudoscalar source `J` the caution of the source is justified: negative values occur at `μ = 0` (3 of 300 for `SO(3)`,
+  5 of 60 for `SO(7)`).

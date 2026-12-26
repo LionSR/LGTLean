@@ -141,6 +141,7 @@ import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FiniteGroupInstances
+import LGTLean.Examples.FiniteGroupMagnetic
 import LGTLean.Examples.FiniteGroupPartition
 import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
@@ -736,6 +737,7 @@ import LGTLean.Models.FiniteGroupFermion.Hypercubic
 import LGTLean.Models.FiniteGroupFermion.Lattice
 import LGTLean.Models.FiniteGroupFermion.LoopMethod
 import LGTLean.Models.FiniteGroupFermion.PhaseCancellation
+import LGTLean.Models.FiniteGroupFermion.QuarkNumber
 import LGTLean.Models.FiniteGroupFermion.SquareLattices
 import LGTLean.Models.FiniteGroupFermion.TrotterClosedForm
 import LGTLean.Models.FiniteGroupFermion.TrotterHypercubic
@@ -1430,6 +1432,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
 import LGTLean.Net.GroupedSites
@@ -1533,6 +1536,7 @@ import LGTLean.Net.LocalOperatorEntropy
 import LGTLean.Net.LocalPerturbation
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.LocalSchriefferWolff.CenteredDrive
+import LGTLean.Net.LocalSchriefferWolff.ChargelessStates
 import LGTLean.Net.LocalSchriefferWolff.Conservation
 import LGTLean.Net.LocalSchriefferWolff.Covariance
 import LGTLean.Net.LocalSchriefferWolff.Driven
@@ -1811,6 +1815,7 @@ import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TracePositivity
@@ -1820,6 +1825,7 @@ import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
+import LGTLean.Net.TwistedComparison
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
