@@ -1895,6 +1895,7 @@ import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
 import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
+import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxDuality
@@ -1969,6 +1970,7 @@ import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
+import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
 import LGTLean.Reduction.PositionParityEntropy
