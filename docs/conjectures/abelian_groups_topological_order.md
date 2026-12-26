@@ -18,7 +18,7 @@
 
 ## 2. Sharpness
 
-**The number of the paper.** The random-cluster paper of Duminil-Copin, Raoufi and Tassion is arXiv:1705.03104; arXiv:1705.03580 is a paper on teaching laboratories. I read in the source the theorem on decision trees (`thm:OSSS`), the lemma on differential inequalities (`lem:technical`) and the proof of the main theorem (`thm:RCM`).
+**The source.** H. Duminil-Copin, A. Raoufi, V. Tassion, arXiv:1705.03104. I read in it the theorem on decision trees (`thm:OSSS`), the lemma on differential inequalities (`lem:technical`) and the proof of the main theorem (`thm:RCM`).
 
 *Theorem (loc. cit.).* `Var(f) ≤ Σ_e δ_e(f, T) Cov(f, ω_e)` for a monotonic measure on `{0,1}^E`, `E` finite, `f` increasing with values in `[0, 1]`, `T` a decision tree and `δ_e` the probability that it asks for `e`.
 
