@@ -104,6 +104,11 @@ theorem mem_paths {k : ℕ} {m : Mask} {q : List Col} :
       · simp at hl
       · exact ⟨c, hq.1, q, ih.2 ⟨by simpa using hl, hq.2⟩, rfl⟩
 
+theorem mem_paths_of {k : ℕ} {m : Mask} {q : List Col} (h1 : q.length = k) (h2 : IsPath m q) :
+    q ∈ paths k m := by
+  rw [mem_paths]
+  exact And.intro h1 h2
+
 theorem sum_paths_succ {M : Type*} [AddCommMonoid M] (k : ℕ) (m : Mask) (F : List Col → M) :
     ∑ q ∈ paths (k + 1) m, F q = ∑ c with Fits m c, ∑ q ∈ paths k c.1, F (c :: q) := by
   rw [paths, sum_biUnion]
@@ -122,6 +127,11 @@ theorem sum_paths_add {M : Type*} [AddCommMonoid M] (j k : ℕ) (m : Mask) (F : 
   | succ j ih =>
     rw [show j + 1 + k = j + k + 1 by ring, sum_paths_succ, sum_paths_succ]
     exact sum_congr rfl fun c _ ↦ ih c.1 _
+
+theorem paths_zero (m : Mask) : paths 0 m = {[]} := rfl
+
+-- otherwise membership in `paths k m` with a numeral `k` is unfolded during unification
+attribute [irreducible] paths
 
 /-- **The number of states** of `k` columns to the right end, after the mask `m`. -/
 def pathCount (k : ℕ) (m : Mask) : ℕ := ∑ q ∈ paths k m, if endMask m q = noMask then 1 else 0
