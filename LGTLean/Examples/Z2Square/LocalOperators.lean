@@ -214,14 +214,15 @@ theorem exists_element_local_le {κ₀ b J h₀ : ℝ} (hκ₀ : 0 < κ₀) (hb 
         ∑ i, Real.exp
         (L * (isHermitian_fieldMatrix (L := L) κ b J h).eigenvalues i - Λ) ^ 2 ≤ 5 →
       ∀ (v : ZMod L × ZMod L) (G F : Finset ((ZMod L × ZMod L) × Bool)),
-        (∀ e ∈ G ∪ F, InSquare v r e) → ∃ y : ℝ, ∀ i j,
+        (∀ e ∈ G ∪ F, InSquare v r e) → ∀ i j,
         1 / 2 ≤ Real.exp (L * (isHermitian_fieldMatrix (L := L) κ b J h).eigenvalues i - Λ) →
         1 / 2 ≤ Real.exp (L * (isHermitian_fieldMatrix (L := L) κ b J h).eigenvalues j - Λ) →
           |(isHermitian_fieldMatrix (L := L) κ b J h).element (localMatrix G F) i j -
-            if i = j then y else 0| ≤ C * Real.exp (-(c * L)) := by
+            if i = j then twoTimeMean κ b J L h (localMatrix G F) else 0| ≤
+              C * Real.exp (-(c * L)) := by
   obtain ⟨C, c, hC, hc, L₀, H⟩ := twoTimeVariance_le hκ₀ hb hJ hh₀ H r
   refine ⟨Real.sqrt (20 * C), c / 2, Real.sqrt_nonneg _, by linarith, L₀,
-    fun L _ hL κ hκ h hh Λ hΛ v G F hGF ↦ ⟨twoTimeMean κ b J L h (localMatrix G F), fun i j hi hj ↦ ?_⟩⟩
+    fun L _ hL κ hκ h hh Λ hΛ v G F hGF i j hi hj ↦ ?_⟩
   have h1 := (isHermitian_fieldMatrix (L := L) κ b J h).sq_element_le (localMatrix G F) (u := L)
     (Λ := Λ) (a := 1 / 2) (K := 5) (v := C * Real.exp (-(c * L))) (by norm_num) (by positivity) hΛ
       (H L hL κ hκ h hh v G F hGF) hi hj
@@ -285,6 +286,52 @@ def squareOperator (v : ZMod L × ZMod L) (r : ℕ)
   classical
   exact ∑ a with ∀ e ∈ a.1 ∪ a.2, InSquare v r e, x a • localProduct a.1 a.2
 
+/-- **The four low states and the values of the products**, for fields in `[0, h₀]`: the matrix of a
+product on a square of side `r` between the states is `LGT.Z2.twoTimeMean` times the identity, up to
+`C_r e^{-c_r L}`. -/
+theorem exists_lowStates_twoTimeMean {a β J h₁ : ℝ} (ha : 0 < a) (hβ : β < 0) (hJ : 0 < J)
+    (hh₁ : 0 < h₁) (hcrit : HasFiniteCriterion a β) (hcov : HasCellCovariance a (-(2 * β)) J h₁) :
+    ∃ h₀ > 0, h₀ ≤ h₁ ∧ ∃ c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∃ (C' c' : ℕ → ℝ) (L' : ℕ → ℕ),
+      (∀ r, 0 ≤ C' r) ∧ (∀ r, 0 < c' r) ∧ ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀,
+        ∃ ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool),
+          IsLowStates L a (-(2 * β)) J h 1 c g ψ ∧ ∀ r, L' r ≤ L → ∀ (v : ZMod L × ZMod L)
+            (G F : Finset ((ZMod L × ZMod L) × Bool)), (∀ e ∈ G ∪ F, InSquare v r e) → ∀ i j,
+              ‖stateInner L (ψ i) (localProduct G F (ψ j)) - if i = j then
+                (twoTimeMean a (-(2 * β)) J L h (localMatrix G F) : ℂ) else 0‖ ≤
+                  C' r * Real.exp (-(c' r * L)) := by
+  classical
+  obtain ⟨h₂, hh₂, hbox⟩ := exists_hasBoxDecay_of_criterion ha.le hβ hJ hcrit
+  have hb : 0 ≤ -(2 * β) := by linarith
+  obtain ⟨c₁, g, hc₁, hg, L₁, H₁⟩ := exists_matrixLevels_of_timeStability ha.le hβ hJ hh₂.le hcrit
+    (hasTimeStability_of_boxDecay ha.le hb hJ.le hbox)
+  choose C' c' hC' hc' L' H₂ using exists_element_local_le ha hb hJ.le hh₁ hcov
+  set b := -(2 * β)
+  refine ⟨min h₁ h₂, lt_min hh₁ hh₂, min_le_left _ _, c₁, g, hc₁, hg, L₁, C', c', L', hC', hc',
+    fun L _ hL h hh ↦ ?_⟩
+  obtain ⟨Λ, S, hcard, hnear, hfar, hsum⟩ :=
+    H₁ L hL h ⟨hh.1, hh.2.trans (min_le_right _ _)⟩
+  obtain ⟨Ψ, hΨ⟩ := exists_eigenstates (L := L) a b J h
+  let σ : Fin 4 ≃ S := (S.equivFinOfCardEq hcard).symm
+  refine ⟨fun j ↦ Ψ (σ j), ⟨fun i j ↦ ?_, -Λ / L,
+    fun j ↦ -(isHermitian_fieldMatrix (L := L) a b J h).eigenvalues (σ j),
+    fun j ↦ ⟨twoFieldHamiltonian_eigenstate hΨ _, ?_⟩,
+    fun φ hφ μ hμ ↦ mem_span_or_le hΨ hfar σ hφ hμ⟩, fun r hr v G F hGF i j ↦ ?_⟩
+  · rw [stateInner_eigenstates hΨ]
+    exact if_congr (Subtype.val_injective.eq_iff.trans σ.injective.eq_iff) rfl rfl
+  · rw [one_mul]
+    exact (hnear _ (σ j).property).1
+  · have h3 := H₂ r L hr a ⟨ha.le, le_rfl⟩ h ⟨hh.1, hh.2.trans (min_le_left _ _)⟩ Λ hsum v G F hGF
+      (σ i) (σ j) (hnear _ (σ i).property).2 (hnear _ (σ j).property).2
+    rw [stateInner_localProduct_eigenstates hΨ]
+    have h4 : (if i = j then
+        (twoTimeMean a b J L h (localMatrix G F) : ℂ) else 0) =
+        ((if (σ i : (ZMod L × ZMod L) × Bool → ℤˣ) = σ j then
+          twoTimeMean a b J L h (localMatrix G F) else 0 : ℝ) : ℂ) := by
+      rw [apply_ite Complex.ofReal, Complex.ofReal_zero]
+      exact if_congr (Subtype.val_injective.eq_iff.trans σ.injective.eq_iff).symm rfl rfl
+    rw [h4, ← Complex.ofReal_sub, Complex.norm_real]
+    exact h3
+
 /-- **The four low states and all operators on a square, from the covariance of the cells.** Let the
 finite criterion of the pure gauge theory and the estimate in one box `LGT.Z2.HasBoxDecay` hold at
 `κ`, for the fields up to `h₂`, and the hypothesis `LGT.Z2.HasCellCovariance` for all values up to
@@ -330,12 +377,13 @@ theorem exists_lowStates_local_of_covariance {κ₀ a β J h₁ h₂ : ℝ} (hκ
         exact if_congr (Subtype.val_injective.eq_iff.trans σ.injective.eq_iff) rfl rfl
       · rw [one_mul]
         exact (hnear _ (σ j).property).1
-      · obtain ⟨y, h2⟩ := H₂ r L hr a ha h ⟨hh.1, hh.2.trans (min_le_left _ _)⟩ Λ hsum v G F hGF
-        refine ⟨y, fun i j ↦ ?_⟩
-        have h3 := h2 (σ i) (σ j) (hnear _ (σ i).property).2 (hnear _ (σ j).property).2
+      · refine ⟨twoTimeMean a b J L h (localMatrix G F), fun i j ↦ ?_⟩
+        have h3 := H₂ r L hr a ha h ⟨hh.1, hh.2.trans (min_le_left _ _)⟩ Λ hsum v G F hGF
+          (σ i) (σ j) (hnear _ (σ i).property).2 (hnear _ (σ j).property).2
         rw [stateInner_localProduct_eigenstates hΨ]
-        have h4 : (if i = j then (y : ℂ) else 0) =
-            ((if (σ i : (ZMod L × ZMod L) × Bool → ℤˣ) = σ j then y else 0 : ℝ) : ℂ) := by
+        have h4 : (if i = j then (twoTimeMean a b J L h (localMatrix G F) : ℂ) else 0) =
+            ((if (σ i : (ZMod L × ZMod L) × Bool → ℤˣ) = σ j then
+              twoTimeMean a b J L h (localMatrix G F) else 0 : ℝ) : ℂ) := by
           rw [apply_ite Complex.ofReal, Complex.ofReal_zero]
           exact if_congr (Subtype.val_injective.eq_iff.trans σ.injective.eq_iff).symm rfl rfl
         rw [h4, ← Complex.ofReal_sub, Complex.norm_real]
