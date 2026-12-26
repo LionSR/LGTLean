@@ -497,6 +497,7 @@ import LGTLean.States.GroundStateMPS.BondDimension
 import LGTLean.States.GroundStateMPS.Chain
 import LGTLean.States.GroundStateMPS.ChainHopping
 import LGTLean.States.GroundStateMPS.ConstrainedChain
+import LGTLean.States.GroundStateMPS.InvariantProjection
 import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
