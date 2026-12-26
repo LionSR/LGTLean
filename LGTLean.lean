@@ -659,7 +659,10 @@ import LGTLean.Examples.Z2Square.ToricCodeField
 import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
+import LGTLean.Examples.Z2Square.TrivialPhase
+import LGTLean.Examples.Z2Square.TwoFieldDuality
 import LGTLean.Examples.Z2Square.TwoFieldOrder
+import LGTLean.Examples.Z2Square.TwoFieldPhases
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock
@@ -2795,6 +2798,8 @@ import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.ProjectedStates
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.PropagatorScale
+import LGTLean.Reduction.QubitDuality
+import LGTLean.Reduction.QubitFieldGap
 import LGTLean.Reduction.ReferenceColours
 import LGTLean.Reduction.ReferenceRecursion
 import LGTLean.Reduction.ReferenceSector
