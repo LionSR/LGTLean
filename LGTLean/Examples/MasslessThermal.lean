@@ -8,6 +8,7 @@ import LGTLean.Examples.MasslessRelativeBound
 import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Realization.CasimirPartition
+import LGTLean.Realization.FermionScreening
 import LGTLean.Reduction.ThermalRelativeBound
 
 /-!
@@ -465,6 +466,85 @@ theorem IsLinkBasis.exists_sum_mean_badLink_le {G : Type*} [Group G] {n : Type*}
   push_cast
   ring
 
+/-- **The Gibbs state exists for fermions with a mass** `M_v(n_v) ≥ 0` that depends on the number
+of fermions at a vertex: an orthonormal basis `ψ_k` of the gauge-invariant states of eigenvectors of
+the Hamiltonian, with a finite partition function. -/
+theorem IsLinkBasis.exists_isThermalFamily_mass {G : Type*} [Group G] {n : Type um} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {κ : Type uκ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
+    {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
+    {o : κ} {c : ℝ} (hc : 0 < c) (hb : IsLinkBasis μ hD hU T b ev o c)
+    {f : κ → ℕ} (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) {V : Type uV} {E : Type uE}
+    {P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [Nonempty V]
+    {Λ : Lattice V E} (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (r : V ↪ ℕ)
+    {a b₀ : ℝ} (ha : 0 < a) (hb₀ : 0 < b₀) {M : V → ℕ → ℝ} (hM : ∀ v k, 0 ≤ M v k) :
+    ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n))
+      (lam p : η → ℝ) (z : ℝ),
+      IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun v s ↦ M v s.card)
+        (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
+      (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
+        (fun _ : V ↦ FermionFock.matter D) o ∅) ∧
+      ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+        HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
+  classical
+  set B := ∑ p, ‖β p‖ + ∑ e, ‖t e‖ with hB
+  have hB1 : 0 ≤ ∑ p, ‖β p‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+  have hB2 : 0 ≤ ∑ e, ‖t e‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+  have hV : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
+  have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
+  have hvac : ∀ g, ((FermionFock.matter D).charge g).val (FermionFock.basis n ∅) =
+      FermionFock.basis n ∅ := fun g ↦ by
+    change FermionFock.secondQ (D g) _ = _
+    have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
+    rw [h2, FermionFock.secondQ_apply_one]
+  set M₁ := ∑ v, ∑ k ∈ Finset.range (Fintype.card n + 1), M v k with hM₁
+  have hM₁le : ∀ v (s : Finset n), M v s.card ≤ M₁ := fun v s ↦
+    (Finset.single_le_sum (f := fun k ↦ M v k) (fun k _ ↦ hM v k)
+      (Finset.mem_range.2 (Nat.lt_succ_of_le s.card_le_univ))).trans
+        (Finset.single_le_sum (f := fun v ↦ ∑ k ∈ Finset.range (Fintype.card n + 1), M v k)
+          (fun v _ ↦ Finset.sum_nonneg fun k _ ↦ hM v k) (Finset.mem_univ v))
+  obtain ⟨C, -, H⟩ := hb.exists_physicalThermalState (B := B) (M₁ := M₁) hT hc hUl
+    (FermionFock.basis n) ∅ ha (by positivity) hb₀ (Fintype.card V)
+      (Fintype.card (P ⊕ E) / Fintype.card V)
+  obtain ⟨η, ψ, lam, p, z, h⟩ := H (W := Unit) (Λ := Λ) (plaq := plaq) (a₁ := a) (β := β) (t := t)
+    (a := fun _ ↦ a) (M := fun v s ↦ M v s.card) (χ := fun _ ↦ FermionFock.basis n ∅)
+    (σV := fun _ ↦ 1)
+    (σE := fun _ ↦ 1) (σP := fun _ ↦ 1) hF
+    { le_electric := fun _ ↦ le_rfl
+      electric_le := fun _ ↦ le_rfl
+      plaquette_le := fun p ↦ (Finset.single_le_sum (f := fun p ↦ ‖β p‖)
+        (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ p)).trans (le_add_of_nonneg_right hB2)
+      hopping_le := fun e ↦ (Finset.single_le_sum (f := fun e ↦ ‖t e‖)
+        (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ e)).trans (le_add_of_nonneg_left hB1)
+      mass_le := fun v s ↦ by
+        rw [abs_of_nonneg (hM v _)]
+        exact hM₁le v s
+      unitary := hF.unitary
+      mass_invariant := fun v g ↦ by
+        have h8 : diagonalEnd (FermionFock.basis n) (fun s ↦ ((M v s.card : ℝ) : ℂ)) =
+            FermionFock.diagonalOp fun s ↦ ((M v s.card : ℝ) : ℂ) :=
+          (FermionFock.basis n).ext fun k ↦ by
+            rw [diagonalEnd_basis, FermionFock.diagonalOp_basis]
+        rw [h8]
+        exact FermionFock.commute_diagonalOp (FermionFock.commute_totalNumber_secondQ (D g))
+          fun s t h ↦ by rw [h] }
+    (fun v s ↦ hM v _) (fun _ ↦ (FermionFock.basis n).ne_zero ∅) (fun v g ↦ hvac g)
+    (fun _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun p ↦ by simp⟩) (fun _ _ ↦ rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (by simp)
+    (by rw [div_mul_cancel₀ _ hV.ne']) r
+  have hz : 0 < z := by
+    by_contra! hz
+    have h1 : ∀ k, p k ≤ 0 := fun k ↦ by
+      rw [h.weight_eq]
+      exact div_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hz
+    have := hasSum_le h1 h.hasSum hasSum_zero
+    linarith
+  exact ⟨η, ψ, lam, p, z, ⟨h.orthonormal, h.eigen, hz, h.weight_eq, h.hasSum⟩, h.physical,
+    h.complete⟩
+
 /-- **The Gibbs state exists** on the gauge-invariant states of every finite lattice, at every
 temperature and every coupling: there is an orthonormal basis of eigenvectors with a finite
 partition function. -/
@@ -487,50 +567,8 @@ theorem IsLinkBasis.exists_isThermalFamily {G : Type*} [Group G] {n : Type um} [
         (fun _ : V ↦ FermionFock.matter D) o ∅) ∧
       ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
         HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
-  classical
-  set B := ∑ p, ‖β p‖ + ∑ e, ‖t e‖ with hB
-  have hB1 : 0 ≤ ∑ p, ‖β p‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  have hB2 : 0 ≤ ∑ e, ‖t e‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-  have hV : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
-  have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
-  have hvac : ∀ g, ((FermionFock.matter D).charge g).val (FermionFock.basis n ∅) =
-      FermionFock.basis n ∅ := fun g ↦ by
-    change FermionFock.secondQ (D g) _ = _
-    have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
-    rw [h2, FermionFock.secondQ_apply_one]
-  obtain ⟨C, -, H⟩ := hb.exists_physicalThermalState (B := B) (M₁ := 0) hT hc hUl
-    (FermionFock.basis n) ∅ ha (by positivity) hb₀ (Fintype.card V)
-      (Fintype.card (P ⊕ E) / Fintype.card V)
-  obtain ⟨η, ψ, lam, p, z, h⟩ := H (W := Unit) (Λ := Λ) (plaq := plaq) (a₁ := a) (β := β) (t := t)
-    (a := fun _ ↦ a) (M := fun _ _ ↦ 0) (χ := fun _ ↦ FermionFock.basis n ∅) (σV := fun _ ↦ 1)
-    (σE := fun _ ↦ 1) (σP := fun _ ↦ 1) hF
-    { le_electric := fun _ ↦ le_rfl
-      electric_le := fun _ ↦ le_rfl
-      plaquette_le := fun p ↦ (Finset.single_le_sum (f := fun p ↦ ‖β p‖)
-        (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ p)).trans (le_add_of_nonneg_right hB2)
-      hopping_le := fun e ↦ (Finset.single_le_sum (f := fun e ↦ ‖t e‖)
-        (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ e)).trans (le_add_of_nonneg_left hB1)
-      mass_le := fun _ _ ↦ by simp
-      unitary := hF.unitary
-      mass_invariant := fun _ g ↦ by
-        have h8 : diagonalEnd (FermionFock.basis n) (fun _ ↦ ((0 : ℝ) : ℂ)) = 0 :=
-          (FermionFock.basis n).ext fun k ↦ by rw [diagonalEnd_basis]; simp
-        rw [h8]
-        exact Commute.zero_right _ }
-    (fun _ _ ↦ le_rfl) (fun _ ↦ (FermionFock.basis n).ne_zero ∅) (fun v g ↦ hvac g)
-    (fun _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun p ↦ by simp⟩) (fun _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (by simp)
-    (by rw [div_mul_cancel₀ _ hV.ne']) r
-  have hz : 0 < z := by
-    by_contra! hz
-    have h1 : ∀ k, p k ≤ 0 := fun k ↦ by
-      rw [h.weight_eq]
-      exact div_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hz
-    have := hasSum_le h1 h.hasSum hasSum_zero
-    linarith
-  exact ⟨η, ψ, lam, p, z, ⟨h.orthonormal, h.eigen, hz, h.weight_eq, h.hasSum⟩, h.physical,
-    h.complete⟩
+  simpa using hb.exists_isThermalFamily_mass hT hc hUl plaq β t r ha hb₀ (M := fun _ _ ↦ 0)
+    fun _ _ ↦ le_rfl
 
 /-- **The Gibbs state on the gauge-invariant states** of the Hamiltonian
 `H = a ∑_e E_e² + ∑_i t_i` with one species of massless fermions at the inverse temperature `b₀`:

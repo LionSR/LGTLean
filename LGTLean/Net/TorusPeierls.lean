@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.PlaneContours
+import LGTLean.Net.StaggeredDensity
 import LGTLean.Net.TorusReflection
 
 /-!
@@ -155,23 +156,6 @@ on the sublattice `c x = true` and `0` on the other one. -/
 def AgreesWith (c : (Fin D → ZMod L) → Bool) (n : (Fin D → ZMod L) → Fin (N + 1))
     (x : Fin D → ZMod L) : Prop := n x = if c x then Fin.last N else 0
 
-/-- **The staggered density**, a number between `-1` and `1`. -/
-noncomputable def staggeredDensity (c : (Fin D → ZMod L) → Bool) (x : Fin D → ZMod L)
-    (n : (Fin D → ZMod L) → Fin (N + 1)) : ℝ :=
-  (if c x then 1 else -1) * (2 * ((n x : ℕ) : ℝ) / N - 1)
-
-theorem abs_staggeredDensity_le (hN : 1 ≤ N) (c : (Fin D → ZMod L) → Bool) (x : Fin D → ZMod L)
-    (n : (Fin D → ZMod L) → Fin (N + 1)) : |staggeredDensity c x n| ≤ 1 := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have h1 : ((n x : ℕ) : ℝ) ≤ N := by exact_mod_cast Fin.is_le _
-  have h2 : (0 : ℝ) ≤ ((n x : ℕ) : ℝ) / N := by positivity
-  have h3 : ((n x : ℕ) : ℝ) / N ≤ 1 := (div_le_one hN').2 h1
-  have h4 : |2 * ((n x : ℕ) : ℝ) / N - 1| ≤ 1 := by
-    rw [mul_div_assoc, abs_le]
-    constructor <;> linarith
-  rw [staggeredDensity, abs_mul]
-  split_ifs <;> simpa using h4
-
 /-- A link between a vertex of agreement and a vertex of disagreement is bad. -/
 theorem isBadPair_of_not_iff (hN : 1 ≤ N) {c : (Fin D → ZMod L) → Bool}
     {n : (Fin D → ZMod L) → Fin (N + 1)} {x y : Fin D → ZMod L} (hc : c y = !c x)
@@ -189,8 +173,8 @@ theorem isBadPair_of_not_iff (hN : 1 ≤ N) {c : (Fin D → ZMod L) → Bool}
 theorem staggeredDensity_eq (hN : 1 ≤ N) {c : (Fin D → ZMod L) → Bool}
     {n : (Fin D → ZMod L) → Fin (N + 1)} {x : Fin D → ZMod L} {b : Fin (N + 1)}
     (h : ¬ IsBadPair (n x) b) :
-    (AgreesWith c n x → staggeredDensity c x n = 1) ∧
-      (¬ AgreesWith c n x → staggeredDensity c x n = -1) := by
+    (AgreesWith c n x → staggeredDensity N c x (n x) = 1) ∧
+      (¬ AgreesWith c n x → staggeredDensity N c x (n x) = -1) := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have h1 : n x = 0 ∨ n x = Fin.last N := by
     unfold IsBadPair at h
@@ -346,7 +330,7 @@ theorem IsTorusReflectionPositive.staggered_order_aux (hρ : IsTorusReflectionPo
     {c : (Fin D → ZMod (2 * (2 * ℓ))) → Bool} (hc : ∀ x i, c (x + Pi.single i 1) = !c x)
     (x y : Fin D → ZMod (2 * (2 * ℓ))) :
     1 - (256 * Real.exp 1 * D + 4) * r ≤
-      ∑ n, ρ n * (staggeredDensity c x n * staggeredDensity c y n) := by
+      ∑ n, ρ n * (staggeredDensity N c x (n x) * staggeredDensity N c y (n y)) := by
   classical
   have he : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
   have hr1' : r ≤ 1 := by nlinarith
@@ -360,14 +344,15 @@ theorem IsTorusReflectionPositive.staggered_order_aux (hρ : IsTorusReflectionPo
     simp only [mem_singleton, forall_eq, card_singleton] at h
     exact h.trans (by rw [mul_one]; nlinarith)
   have hpoint : ∀ n, ρ n - 2 * S.indicator ρ n - 2 * (E x).indicator ρ n -
-      2 * (E y).indicator ρ n ≤ ρ n * (staggeredDensity c x n * staggeredDensity c y n) :=
-    fun n ↦ by
+      2 * (E y).indicator ρ n ≤
+        ρ n * (staggeredDensity N c x (n x) * staggeredDensity N c y (n y)) := fun n ↦ by
     have h3 := hρ0 n
-    have hle : -ρ n ≤ ρ n * (staggeredDensity c x n * staggeredDensity c y n) := by
-      have h4 : |staggeredDensity c x n * staggeredDensity c y n| ≤ 1 := by
+    have hle : -ρ n ≤ ρ n * (staggeredDensity N c x (n x) * staggeredDensity N c y (n y)) := by
+      have h4 : |staggeredDensity N c x (n x) * staggeredDensity N c y (n y)| ≤ 1 := by
         rw [abs_mul]
-        exact (mul_le_mul (abs_staggeredDensity_le hN c x n) (abs_staggeredDensity_le hN c y n)
-          (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
+        exact (mul_le_mul (abs_staggeredDensity_le hN x (Fin.is_le (n x)))
+          (abs_staggeredDensity_le hN y (Fin.is_le (n y))) (abs_nonneg _)
+          zero_le_one).trans_eq (one_mul 1)
       nlinarith [(abs_le.1 h4).1]
     have hi : ∀ S : Set ((Fin D → ZMod (2 * (2 * ℓ))) → Fin (N + 1)), 0 ≤ S.indicator ρ n :=
       fun S ↦ Set.indicator_nonneg (fun n _ ↦ hρ0 n) n
@@ -417,7 +402,7 @@ theorem IsTorusReflectionPositive.staggered_order [NeZero L]
     {c : (Fin D → ZMod L) → Bool} (hc : ∀ x i, c (x + Pi.single i 1) = !c x)
     (x y : Fin D → ZMod L) :
     1 - (256 * Real.exp 1 * D + 4) * r ≤
-      ∑ n, ρ n * (staggeredDensity c x n * staggeredDensity c y n) := by
+      ∑ n, ρ n * (staggeredDensity N c x (n x) * staggeredDensity N c y (n y)) := by
   obtain ⟨ℓ, hℓ⟩ := hL
   have hL' : L = 2 * (2 * ℓ) := by omega
   have : NeZero ℓ := ⟨fun h ↦ NeZero.ne L (by rw [hℓ, h, mul_zero])⟩

@@ -276,7 +276,7 @@ theorem exists_falseVacuum_lifetime_torus {N : ℕ} (hN : 3 ≤ N)
         ∀ hHs : IsSelfAdjoint Hint,
         ∃ Φ ∈ physicalSubspace b (FermionFock.basis (Fin N)) (hypercubicTorus L D)
           (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅, ‖Φ‖ = 1 ∧
-          (∀ v, ∑' x, staggeredDensity (Fin N) s v (x (.inr v)).2 * ‖Φ x‖ ^ 2 ≤ -(1 - ε)) ∧
+          (∀ v, ∑' x, staggeredDensity N s v (x (.inr v)).2.card * ‖Φ x‖ ^ 2 ≤ -(1 - ε)) ∧
           (∀ e, Summable (fun x : ((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L) →
               κ × Finset (Fin N) ↦ ev (x (.inl e)).1 * ‖Φ x‖ ^ 2) ∧
             ∑' x : ((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L) → κ × Finset (Fin N),
@@ -414,7 +414,7 @@ theorem exists_falseVacuum_lifetime_torus {N : ℕ} (hN : 3 ≤ N)
       rw [div_eq_inv_mul, ← tsum_mul_left]
       exact tsum_congr fun x ↦ by rw [Fintype.card_fin]; ring
     have h3 := le_tsum_staggeredDensity hΦ1 h2
-    simp only [staggeredDensity_not, neg_mul, tsum_neg] at h3
+    simp only [staggeredDensity_not, neg_mul, tsum_neg, Fintype.card_fin] at h3
     linarith
   · -- the dynamics
     rw [← hHint] at heig
