@@ -133,9 +133,9 @@ open MatterSites RepFunctions GaugeSystem
 and `B ≥ 0` with the following property. Let `H = a ∑_e E_e² + ∑_i t_i` be the Hamiltonian with one
 species of massless fermions on a finite connected lattice with two colours, `|t_e| = θ`,
 `|β_p| ≤ K θ`, and let `wallConstant · θ ≤ w a` with `w ≤ w₀`, `w ≤ 1`. Let `j = θ²/(a C)`, and let
-the energy of the patterns be at least `Δ₀ j` on the configurations other than the two patterns. With
-`y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`, `ρ = e^{3 κ₀} (B w + 3 y)` and `τ = termConstant · θ / a`, if
-`y < (1 - B w) Δ₀`, then
+the energy of the patterns be at least `Δ₀ j` on the configurations other than the two patterns.
+With `y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`, `ρ = e^{3 κ₀} (B w + 3 y)` and `τ = termConstant · θ / a`,
+if `y < (1 - B w) Δ₀`, then
 
 * on the gauge-invariant states `H` has two orthonormal eigenvectors with energies in
   `[E₀, E₀ + y j]` and the gap `(1 - B w) Δ₀ j` above `E₀`;
