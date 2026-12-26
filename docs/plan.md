@@ -2652,6 +2652,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   coefficients (`LGT.OneLink.plaqAlpha_painleve`, `integral_re_trace`); the three series are
   asymptotic to the averages to every order at fixed `g > 1` (`LGT.OneLink.Genus.exists_wilson_expansion`,
   `exists_cubic_expansion`, `exists_pair_expansion`); record in `docs/conjectures/gww_genus_expansion.md`
+- [x] The character expansion of the pair correlator of the Itzykson–Zuber integral, the link correlator of
+  the Kazakov–Migdal model, proposed in 2611.34829 (`LGT.OneLink.hasSum_pairTerm`); record in
+  `docs/conjectures/iz_pair_correlator.md`
 - [x] Zeros of the `U(N)` one-plaquette partition function at complex coupling: none in Kapteyn's
   domain, for every `N` (`LGT.OneLink.integral_ne_zero_of_kapteyn_le_one`), and none on the imaginary
   axis for even `N` (`integral_exp_I_mul_pos`); open: their limit as `N → ∞`; record in

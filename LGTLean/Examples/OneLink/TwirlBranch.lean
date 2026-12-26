@@ -231,20 +231,44 @@ theorem commute_permOp_twirl {A : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ
   have h2 := commute_permOp_copyPerm_tensorPow (k := k) (star U : Matrix (Fin N) (Fin N) ℂ) σ
   exact congrFun (congrFun ((h1.mul_right hA).mul_right h2).eq x) y
 
+/-- The twirl of an operator symmetric in the first `m` slots commutes with `ℂ[S_m]`. -/
+theorem commute_twirl_restrict {B : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) → Fin N) ℂ}
+    (hB : ∀ σ : Equiv.Perm (Fin m),
+      Commute (permOp (copyPerm (Fin N) (m + 1)) (firstCopies m σ)) B)
+    (b : MonoidAlgebra ℂ (Equiv.Perm (Fin m))) :
+    Commute (unitaryTwirl B) (groupAlgebraRep (copyPerm (Fin N) (m + 1))
+      (IrrepLabel.restrictHom (firstCopies m) b)) := by
+  have h : ∀ σ, Commute (permOp ((copyPerm (Fin N) (m + 1)).comp (firstCopies m)) σ)
+      (unitaryTwirl B) := fun σ ↦ by
+    rw [permOp_comp]
+    exact commute_permOp_twirl (hB σ)
+  have h2 := commute_groupAlgebraRep_of_forall_commute _ h b
+  rw [groupAlgebraRep_comp] at h2
+  exact h2.symm
+
+theorem branchOp_eq_zero_of_not_hasRows {l : IrrepLabel (Equiv.Perm (Fin (m + 1)))}
+    (hl : ¬HasRows N l) (n : IrrepLabel (Equiv.Perm (Fin m))) : branchOp N l n = 0 := by
+  rw [branchOp, rep_branchElt, ← sum_matrixUnitOp_diag]
+  have : ∀ i, matrixUnitOp (copyPerm (Fin N) (m + 1)) l i i = 0 := fun i ↦ by
+    rw [← matrixUnitOp_mul_matrixUnitOp_self _ l i ⟨0, l.dim_pos⟩ i,
+      ← matrixUnitOp_mul_matrixUnitOp_self _ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩ i]
+    have h0 := unitOp_eq_zero_of_not_hasRows (q := N) hl
+    rw [unitOp] at h0
+    rw [h0, zero_mul, mul_zero]
+  simp [this]
+
 /-- The trace of a product with a twirl, for an operator symmetric in the first `m` slots. -/
 theorem trace_mul_twirl {A B : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) → Fin N) ℂ}
     (hB : ∀ σ : Equiv.Perm (Fin m),
       Commute (permOp (copyPerm (Fin N) (m + 1)) (firstCopies m σ)) B) :
     (A * unitaryTwirl B).trace = ∑ l, ∑ n, (branchOp N l n * A).trace * (branchOp N l n * B).trace /
       (n.dim * multiplicity (copyPerm (Fin N) (m + 1)) l) := by
-  set T := unitaryTwirl B with hTdef
-  have hT : ∀ Z ∈ commutant (copyPerm (Fin N) (m + 1)), Commute T Z :=
+  have hT : ∀ Z ∈ commutant (copyPerm (Fin N) (m + 1)), Commute (unitaryTwirl B) Z :=
     commute_of_mem_commutant_of_forall_unitary fun U hU ↦ commute_unitaryTwirl_tensorPow B hU
-  have hS : ∀ b, Commute T (groupAlgebraRep (copyPerm (Fin N) (m + 1))
-      (IrrepLabel.restrictHom (firstCopies m) b)) := fun b ↦ by
-    rw [← groupAlgebraRep_comp]
-    refine (commute_groupAlgebraRep_of_forall_commute _ (fun σ ↦ ?_) b).symm
-    exact commute_permOp_twirl (N := N) (k := m + 1) (σ := firstCopies m σ) (hB σ)
+  have hS := commute_twirl_restrict hB
+  have hTr : ∀ l n, (branchOp N l n * unitaryTwirl B).trace = (branchOp N l n * B).trace :=
+    fun l n ↦ trace_rep_mul_twirl B (branchElt l n)
+  generalize unitaryTwirl B = T at hT hS hTr ⊢
   have hone : ∑ l : IrrepLabel (Equiv.Perm (Fin (m + 1))), ∑ n, branchOp N l n = 1 := by
     simp only [branchOp]
     simp only [← map_sum, sum_branchElt]
@@ -263,15 +287,7 @@ theorem trace_mul_twirl {A B : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) → F
   have hbm1 := branchMult_eq_one_of_ne_zero hbm
   by_cases hl : HasRows N l
   swap
-  · refine hzero ?_
-    rw [branchOp, rep_branchElt, ← sum_matrixUnitOp_diag]
-    have : ∀ i, matrixUnitOp (copyPerm (Fin N) (m + 1)) l i i = 0 := fun i ↦ by
-      rw [← matrixUnitOp_mul_matrixUnitOp_self _ l i ⟨0, l.dim_pos⟩ i,
-        ← matrixUnitOp_mul_matrixUnitOp_self _ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩ i]
-      have h0 := unitOp_eq_zero_of_not_hasRows (q := N) hl
-      rw [unitOp] at h0
-      rw [h0, zero_mul, mul_zero]
-    simp [this]
+  · exact hzero (branchOp_eq_zero_of_not_hasRows hl n)
   obtain ⟨c, hc⟩ := exists_mul_branchOp hT hS hbm1
   have hn : ((n.dim : ℂ) * multiplicity (copyPerm (Fin N) (m + 1)) l) ≠ 0 :=
     mul_ne_zero (by exact_mod_cast n.dim_pos.ne') (by exact_mod_cast (multiplicity_pos hl).ne')
@@ -279,7 +295,7 @@ theorem trace_mul_twirl {A B : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) → F
       (branchOp N l n * B).trace := by
     have h3 := congrArg trace hc
     rw [trace_smul, trace_branchOp, hbm1, Nat.cast_one, mul_one, smul_eq_mul, trace_mul_comm,
-      hTdef, branchOp, trace_rep_mul_twirl] at h3
+      hTr] at h3
     exact h3.symm
   rw [hc, mul_smul_comm, trace_smul, smul_eq_mul, eq_div_iff hn, ← h2, trace_mul_comm A]
   ring
