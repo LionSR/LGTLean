@@ -1,6 +1,6 @@
 # Deconfinement at positive temperature in Hamiltonian lattice gauge theory
 
-**Status, 2026-12-26.** For the electric Hamiltonian `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 2`, **without the magnetic term**, both phases are proved in Lean, without a cutoff, in every dimension `D ≥ 2` (`LGT.YangMills.exists_electric_transition`): linear confinement of static charges at low temperature, and a free energy bounded at every distance at high temperature. That there is one critical temperature is not proved. **With the magnetic term** `β Σ_p (tr U_p + h.c.)`, for every `a > 0` and `β ≤ 0`, the high temperature phase is proved (`LGT.YangMills.exists_deconfinement_temperature`, item 15); the low temperature phase is not.
+**Status, 2026-12-26.** For the electric Hamiltonian `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 2`, **without the magnetic term**, both phases are proved in Lean, without a cutoff, in every dimension `D ≥ 2` (`LGT.YangMills.exists_electric_transition`): linear confinement of static charges at low temperature, and a free energy bounded at every distance at high temperature. That there is one critical temperature is not proved. **With the magnetic term** `β Σ_p (tr U_p + h.c.)`, for every `a > 0` and `β ≤ 0`, the high temperature phase is proved (`LGT.YangMills.exists_deconfinement_temperature`, item 15). For `|β| ≤ x₀ a` linear confinement is proved for `|β|/ε₀ ≤ T ≤ a/y₀`, so both behaviours occur for the same couplings (`LGT.YangMills.exists_magnetic_transition`, items 17 and 18); it is not proved for `T → 0` at `β ≠ 0`.
 
 ## 1. The setting
 
