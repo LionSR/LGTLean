@@ -1682,6 +1682,10 @@ Outside the scope and the stages, at the request of the repository owner:
 - [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
   `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in
   `docs/conjectures/positivity_claims.md`
+- [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
+  of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
+  source and on every even number of sites; `m ≥ 0` is open, record in
+  `docs/conjectures/one_dimensional_hamiltonian.md`
 
 Notes for whoever continues:
 

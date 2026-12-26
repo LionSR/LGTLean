@@ -31,8 +31,8 @@ Let `E^{(q)}` be the lowest energy of the sector of charge `q`. The source conje
 This file refutes `E^{(0)} < E^{(-1)}` for some negative masses, on two sites with an exact
 criterion and on every even number of sites at strong coupling. The last site has no link to its
 right, so a charge there has no electric energy. The refutation on ten sites at the lattice
-spacing of the source is in `LGTLean/Models/Schwinger/ChargeSectorsTenSites.lean`. For `m ≥ 0` nothing
-is claimed.
+spacing of the source is in `LGTLean/Models/Schwinger/ChargeSectorsTenSites.lean`. For `m ≥ 0`
+nothing is claimed.
 
 ## Main definitions
 

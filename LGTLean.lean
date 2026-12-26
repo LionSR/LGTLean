@@ -208,6 +208,7 @@ import LGTLean.Models.SU2Lattice.RepresentationBasis
 import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.Untruncated
 import LGTLean.Models.Schwinger.ChargeSectors
+import LGTLean.Models.Schwinger.ChargeSectorsTenSites
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
