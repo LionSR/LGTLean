@@ -21,6 +21,7 @@ import LGTLean.Examples.OneLink.ChargeConcavity
 import LGTLean.Examples.OneLink.ChargeSlope
 import LGTLean.Examples.OneLink.ChargeWeight
 import LGTLean.Examples.OneLink.ClosedForm
+import LGTLean.Examples.OneLink.CornerLabel
 import LGTLean.Examples.OneLink.CriticalLine
 import LGTLean.Examples.OneLink.Defs
 import LGTLean.Examples.OneLink.DescriptionTree
