@@ -102,6 +102,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2111.01001v1](https://arxiv.org/abs/2111.01001v1) | Symmetric Mass Generation in Lattice Gauge Theory | Nouman Butt, Simon Catterall, Goksu Can Toga | `su2.tex` | CC BY 4.0 |
 | [arXiv:1810.00853v1](https://arxiv.org/abs/1810.00853v1) | Simulations of SU(2) lattice gauge theory with dynamical reduced staggered fermions | Simon Catterall, Nouman Butt | `SU2.tex` | arXiv nonexclusive |
 | [arXiv:1112.1855v2](https://arxiv.org/abs/1112.1855v2) | Non-abelian gauged NJL models on the lattice | Simon Catterall, Richard Galvez, Jay Hubisz, Dhagash Mehta, Aarti Veernala | `4fermiPRD.tex` | arXiv nonexclusive |
+| [arXiv:1112.3588v1](https://arxiv.org/abs/1112.3588v1) | On the sign problem in 2D lattice super Yang--Mills | Simon Catterall, Richard Galvez, Anosh Joseph, Dhagash Mehta | `signv1.tex` | arXiv nonexclusive |
+| [arXiv:1501.06706v1](https://arxiv.org/abs/1501.06706v1) | Lattice simulations of G_2-QCD at finite density | Bjoern H. Wellegehausen, Lorenz von Smekal | `paper.tex` | arXiv nonexclusive |
 | [arXiv:hep-lat/9604002v1](https://arxiv.org/abs/hep-lat/9604002v1) | Lattice Regularization of the Chiral Schwinger Model | Christof Gattringer | `9604002.tex` | assumed 1991-2003 |
 | [arXiv:1710.11101v4](https://arxiv.org/abs/1710.11101v4) | Why is the mission impossible? Decoupling the mirror Ginsparg-Wilson fermions in the lattice models for two-dimensional abelian chiral gauge theories | Yoshio Kikukawa | `mirrorGWF2-replace3.tex` | arXiv nonexclusive |
 | [arXiv:hep-lat/0012014v1](https://arxiv.org/abs/hep-lat/0012014v1) | Low-Energy Effective Theories of Quantum Link and Quantum Spin Models | B. Schlittgen, U.-J. Wiese | `principal.tex` | assumed 1991-2003 |
