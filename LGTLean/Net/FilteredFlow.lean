@@ -468,29 +468,27 @@ theorem filterVec_mem {K : Submodule ℂ E} (hK : IsClosed (K : Set E)) (hV : V.
     exact K.zero_mem
 
 include hp hs in
-/-- **The filtered operator maps the space of low states to itself.** Let `W ⊆ K` be closed
-subspaces that are invariant under `e^{-itH}`, and let the energy of the vectors of `K` in the
-domain of `H` that are orthogonal to `W` be at least `c`. Let `w` be an eigenvector of `H` with an
-energy `E₁ < c - s`, and let `A w` lie in `K`. Then `Ã w` lies in `W`. -/
-theorem filter_mem {K W : Submodule ℂ E} [W.HasOrthogonalProjection] (hK : IsClosed (K : Set E))
-    (hWK : W ≤ K) (hVK : V.Preserves K) (hVW : V.Preserves W) {c : ℝ}
+/-- **A filtered vector is a low state**, if there is a gap above the space `W` of low states. Let
+`W ⊆ K` be closed subspaces that are invariant under `e^{-itH}`, and let the energy of the vectors
+of `K` in the domain of `H` that are orthogonal to `W` be at least `c > E₁ + s`. Then
+`∫ f(t) e^{it(H - E₁)} b dt` lies in `W` for every `b` in `K`. -/
+theorem filterVec_mem_of_gap {K W : Submodule ℂ E} [W.HasOrthogonalProjection]
+    (hK : IsClosed (K : Set E)) (hWK : W ≤ K) (hVK : V.Preserves K) (hVW : V.Preserves W) {c : ℝ}
     (hgap : ∀ x y, (x, y) ∈ V.generator.graph → x ∈ K → x ∈ Wᗮ → c * ‖x‖ ^ 2 ≤ (⟪x, y⟫_ℂ).re)
-    {w : E} (hw : (w, (E₁ : ℂ) • w) ∈ V.generator.graph) (hE : E₁ + s < c) (hAw : A w ∈ K) :
-    V.filter (integrable_spectralKernel hp hs) A w ∈ W := by
-  rw [V.filter_apply_of_mem_graph _ A hw]
+    (hE : E₁ + s < c) {b : E} (hb : b ∈ K) : V.filterVec (spectralKernel p s) E₁ b ∈ W := by
   set f := spectralKernel p s
   have hf := integrable_spectralKernel hp hs
   have hP : ∀ t x, W.starProjection (V t x) = V t (W.starProjection x) := fun t x ↦
     hVW.starProjection_apply t x
-  set u := V.filterVec f E₁ (A w - W.starProjection (A w)) with hu
-  have hsub : u = V.filterVec f E₁ (A w) - W.starProjection (V.filterVec f E₁ (A w)) := by
+  set u := V.filterVec f E₁ (b - W.starProjection b) with hu
+  have hsub : u = V.filterVec f E₁ b - W.starProjection (V.filterVec f E₁ b) := by
     have h1 := V.map_filterVec (E₁ := E₁) hf (T := 1 - W.starProjection) (fun t x ↦ by
-      simp only [sub_apply, one_apply_eq_self, hP, map_sub]) (A w)
+      simp only [sub_apply, one_apply_eq_self, hP, map_sub]) b
     simpa using h1.symm
   have huW : u ∈ Wᗮ := hsub ▸ W.sub_starProjection_mem_orthogonal _
   have huK : u ∈ K :=
-    V.filterVec_mem hK hVK (K.sub_mem hAw (hWK (W.starProjection_apply_mem _)))
-  obtain ⟨y, hy, hyn⟩ := V.exists_mem_graph_filterVec hp hs E₁ (A w - W.starProjection (A w))
+    V.filterVec_mem hK hVK (K.sub_mem hb (hWK (W.starProjection_apply_mem _)))
+  obtain ⟨y, hy, hyn⟩ := V.exists_mem_graph_filterVec hp hs E₁ (b - W.starProjection b)
   have h1 := hgap _ _ hy huK huW
   have h2 : (⟪u, y⟫_ℂ).re ≤ (E₁ + s) * ‖u‖ ^ 2 := by
     have e1 : ⟪u, y⟫_ℂ = ⟪u, y - (E₁ : ℂ) • u⟫_ℂ + ((E₁ * ‖u‖ ^ 2 : ℝ) : ℂ) := by
@@ -507,6 +505,42 @@ theorem filter_mem {K W : Submodule ℂ E} [W.HasOrthogonalProjection] (hK : IsC
   rw [hsub, sub_eq_zero] at h3
   rw [h3]
   exact W.starProjection_apply_mem _
+
+include hp hs in
+/-- **The filtered operator maps the space of low states to itself.** Let `W ⊆ K` be closed
+subspaces that are invariant under `e^{-itH}`, and let the energy of the vectors of `K` in the
+domain of `H` that are orthogonal to `W` be at least `c`. Let `w` be an eigenvector of `H` with an
+energy `E₁ < c - s`, and let `A w` lie in `K`. Then `Ã w` lies in `W`. -/
+theorem filter_mem {K W : Submodule ℂ E} [W.HasOrthogonalProjection] (hK : IsClosed (K : Set E))
+    (hWK : W ≤ K) (hVK : V.Preserves K) (hVW : V.Preserves W) {c : ℝ}
+    (hgap : ∀ x y, (x, y) ∈ V.generator.graph → x ∈ K → x ∈ Wᗮ → c * ‖x‖ ^ 2 ≤ (⟪x, y⟫_ℂ).re)
+    {w : E} (hw : (w, (E₁ : ℂ) • w) ∈ V.generator.graph) (hE : E₁ + s < c) (hAw : A w ∈ K) :
+    V.filter (integrable_spectralKernel hp hs) A w ∈ W := by
+  rw [V.filter_apply_of_mem_graph _ A hw]
+  exact V.filterVec_mem_of_gap hp hs hK hWK hVK hVW hgap hE hAw
+
+include hp hs in
+/-- **The component of a filtered vector along an eigenvector** with the energy `E'` is multiplied
+by the Fourier transform of the filter at `E' - E₁`. -/
+theorem inner_filterVec_of_mem_graph {v : E} {E' : ℝ}
+    (hv : (v, (E' : ℂ) • v) ∈ V.generator.graph) (b : E) :
+    ⟪v, V.filterVec (spectralKernel p s) E₁ b⟫_ℂ =
+      (spectralCutoff p s (E' - E₁) : ℂ) * ⟪v, b⟫_ℂ := by
+  rw [filterVec, ← integral_inner (V.integrable_filterVec (integrable_spectralKernel hp hs) E₁ b),
+    ← integral_spectralKernel_mul_exp hp hs (E' - E₁), ← integral_mul_const]
+  refine integral_congr_ae (.of_forall fun t ↦ ?_)
+  have h1 : ⟪v, V (-t) b⟫_ℂ = Complex.exp (t * E' * Complex.I) * ⟪v, b⟫_ℂ := by
+    rw [← V.inner_apply_left, V.apply_of_mem_graph hv, inner_smul_left, ← Complex.exp_conj]
+    congr 2
+    simp [Complex.conj_ofReal]
+  have h2 : Complex.exp (t * ((E' - E₁ : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (t * E' * Complex.I) * Complex.exp (-(t * E₁) * Complex.I) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  simp only [inner_smul_right, h1, h2]
+  ring
 
 end ManyBody.UnitaryFlow
 
