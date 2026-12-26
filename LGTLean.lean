@@ -655,6 +655,7 @@ import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
+import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
