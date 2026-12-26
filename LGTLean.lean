@@ -2041,6 +2041,7 @@ import LGTLean.Rep.UnitaryTensorInvariants
 import LGTLean.Rep.VertexRepresentation
 import LGTLean.Rep.VertexRescaling
 import LGTLean.Rep.VertexSupport
+import LGTLean.SignProblem.ModularSpectrum
 import LGTLean.States.AmplificationPadding
 import LGTLean.States.AmplificationScales
 import LGTLean.States.AmplificationStatement
@@ -2212,6 +2213,7 @@ import LGTLean.StrongCoupling.HadronTrace
 import LGTLean.StrongCoupling.NegativeWeight
 import LGTLean.StrongCoupling.PositiveBasis
 import LGTLean.StrongCoupling.SignRule
+import LGTLean.StrongCoupling.ThreeFlavors
 import LGTLean.StrongCoupling.ZeroDensity
 import LGTLean.SubsetMethod.Certificates
 import LGTLean.SubsetMethod.Determinant

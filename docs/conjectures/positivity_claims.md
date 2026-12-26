@@ -83,4 +83,6 @@ out. The threshold `5.11` for fictitious noninteger `N_f` is not treated.
 | "for `2³`, `2²×4`, and `2⁴` lattices the product `Z_3` subsets always give positive weights (as was verified on samples of 200 configurations)" | arXiv:1310.6645, line 272 | Proved for `N_t = 2` in arXiv:1508.03522. For `2² × 4` the counterexample in `center_subsets.md` applies at small mass |
 | Dual weights of Polyakov loop models with static quarks "appear to be strictly positive" | Borisenko, Chelnokov, Voloshyn, arXiv:2005.11073, line 48 | The text gives the reason: products of Littlewood–Richardson coefficients and Schur functions of positive arguments |
 | Baryon bag determinants are positive | Orasch, Chandrasekharan, Gattringer, Törek, arXiv:1910.09249, line 151 | Argument in arXiv:1802.09417 |
+| The first thousand `SU(2)_k` and Laughlin theories violate the spectral criterion for sign-free Hamiltonians | arXiv:2005.05343, line 475; arXiv:2005.05566, line 1688 | Proved for all members in Lean, see `modular_spectrum.md` |
+| "Every sign-free bosonic non-Abelian topological order is compatible with time-reversal symmetry" | arXiv:2503.21925, near line 475 | A conjecture; open, not examined further |
 | Complex fermion bags nearly cancel and simple bags dominate | Chandrasekharan, Li, arXiv:1008.5146 | A belief about sizes, not about a sign |

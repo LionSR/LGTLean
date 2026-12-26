@@ -113,10 +113,55 @@ change of sign. An exchange acts at two sites, so the two changes of sign cancel
 
 This argument is for every number of colors. The proof in Lean is for `SU(3)`, with the basis and the 216 relations as tables
 that the kernel checks. The choice of the pair `u, d'` is a convention; any other of the four pions gives an equivalent
-rule. Whether such a rule exists for three flavors was not studied.
+rule. For three flavors there is no
+such rule, see the next section.
+
+## Three flavors: no such rule
+
+The model of a site is carried over: six flavor labels `u, d, s, u', d', s'`, 18 modes, `B = k - 3`, dimensions
+`1, 56, 490, 980, 490, 56, 1`. The comparison with the path integral of a site was made for two flavors only.
+
+**Lean** (`LGTLean/StrongCoupling/ThreeFlavors.lean`). Two sites, both with baryon number zero, and four exchanges of light
+pions have the weight `-160/9` (`strangeWeight_exchanges`). The numbers of quarks with the labels `s, s'` at the sites are
+fixed: `(0, 0)` at the first and `(3, 0)` at the second site. They are conserved, and the weight is summed over all hadron
+states with these numbers. The same product of four operators has the trace `36` or `-40` for the two contents
+(`trace_lightPionProduct_sign`). The reason is that a filled or empty label is a color singlet, so that the light quarks
+alone form a two-flavor site with a baryon number that need not be zero.
+
+**Exact computation, not in Lean: the sum over all hadron states of a site.** The word
+`E_{ia'} E_{jb'} E_{a'j} E_{b'i}` has the traces `10, -161, -588, -161, 10` for `k = 1, …, 5`. By flavor symmetry this holds for all
+nine four-cycles of the graph `K_{3,3}` of the labels. If signs of the operators made all traces nonnegative, `E_{ab}` and
+`E_{ba}` would have the same sign, and the product around every four-cycle would be `-1`. But the three four-cycles of
+`K_{2,3}` contain every edge twice, so their product is `+1`. Hence no such signs exist for `|B| ≤ 1`.
+
+At `B = 0` two sites always have a nonnegative weight after this sum: by duality the two traces are equal. Three
+sites with `B = 0` can have a negative one. With the labels `0, 1, 2 | 3, 4, 5` let the operators at the middle site be
+`E_{03}, E_{51}, E_{15}, E_{31}, E_{14}, E_{40}`, the exchanges 2, 3 with one neighbor and the others with another. The traces are
+`302`, `1134` and `-21`, so the weight is `-302 · 1134 · 21 / 3⁶`, about `-9865`.
+
+The sum over the baryon numbers at `μ_B = 0` does not remove the sign: for `E_{03}, E_{31}, E_{14}, E_{40}, E_{05}, E_{50}` at the
+middle site, the last two with one neighbor and the others with another, the sums of the traces over `k` are `-86`,
+`2214` and `217`.
+
+The traces were computed with the matrices of `SU(6)` and, independently, in integers by projecting the Fock space on the
+color singlets. The size of the average sign was not studied.
 
 ## Prior work
 
 The conventional dimer form with two flavors is known to have a severe sign problem, also without baryons (cited in
 arXiv:1211.7322). Searches in December 2026 found no statement that the continuous time form has negative weights;
 they were not exhaustive.
+
+**The sign rule.** No source for it was found. It contradicts the sentence of arXiv:2112.11875, line 526, that in a closed
+charged meson loop "the total weight remains positive", only when baryons are present; without baryons it confirms it.
+W. Unger, PoS LATTICE2023 176, repeats that there is no sign problem at nonzero baryon and isospin density.
+
+**The site states.** B. Bringoltz and B. Svetitsky, hep-lat/0211018, treat the Hamiltonian theory at strong coupling. Their site
+states are color singlets in the representation with `N_c` columns and a number of rows fixed by the baryon number, as
+here.
+
+**The commutators.** arXiv:2212.11328, arXiv:2406.18721 and PoS LATTICE2023 176, equation (4), print
+`[J_i⁺, J_j⁻] = 0` for `i ≠ j`. This fails for the operators here. If the raising operators also commute among themselves, it
+would give four independent spins `3/2`, and from the vacuum a space of dimension `4⁴ = 256`, more than the 50 states with
+`B = 0`. arXiv:2406.18721, line 227 of its section on results, says that the structure of the two-flavor
+representations "still has to be determined".
