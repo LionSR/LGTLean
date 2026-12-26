@@ -66,7 +66,8 @@ private theorem reindex_unit {X I : Type*} [Fintype I] {Φ : I × Unit → ℓ²
   exact g.surjective.range_comp Φ
 
 /-- The projections without the index that takes one value. -/
-private theorem projections_unit {X I : Type*} [DecidableEq I] [DecidableEq (I × Unit)] {d : X → ℝ}
+private theorem projections_unit {X I : Type*} [DecidableEq I] {_ : DecidableEq (I × Unit)}
+    {d : X → ℝ}
     {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {ρ : I → I → ℝ} {W W' W'' : Submodule ℂ ℓ²(X, ℂ)}
     {gs : I × Unit → ℓ²(X, ℂ)} {E₀ a c K K' x θ : ℝ} (hc : 4 * c = 3) (hK : K ≤ K') (hx : 0 ≤ x)
     (hθ : 0 ≤ θ) (hW : W = W'') (hW' : W' = W'')
