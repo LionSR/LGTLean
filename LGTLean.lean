@@ -1259,6 +1259,7 @@ import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
 import LGTLean.Net.OnSitePropagation
 import LGTLean.Net.OperatorFlow
+import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
@@ -1278,6 +1279,7 @@ import LGTLean.Net.PoissonWordOmission
 import LGTLean.Net.PoissonWordOmissionSites
 import LGTLean.Net.PolygonCell
 import LGTLean.Net.PolymerClusters
+import LGTLean.Net.PolymerNetwork
 import LGTLean.Net.PolymerSums
 import LGTLean.Net.PolymerTruncation
 import LGTLean.Net.PolynomialFock
@@ -1460,6 +1462,7 @@ import LGTLean.Net.TensorSites
 import LGTLean.Net.ThermalCluster
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
+import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
@@ -2129,6 +2132,7 @@ import LGTLean.States.PEPS.InvariantSites
 import LGTLean.States.PEPS.LinkTensors
 import LGTLean.States.PEPS.LocalOperator
 import LGTLean.States.PEPS.LogHeightCutoff
+import LGTLean.States.PEPS.OperatorNetwork
 import LGTLean.States.PEPS.PatchSupply
 import LGTLean.States.PEPS.PlanarApproximation
 import LGTLean.States.PEPS.PolynomialApproximation

@@ -43,8 +43,8 @@ The proof of the first bound is that of
 arXiv:cond-mat/0508554v3, with the other definition. This file mentions no gauge theory and belongs
 in QICLean.
 
-**Not here:** that `ρ_l` is a tensor network. This does use that the `h_k` are local and that `H` is
-a sum of energies of the sites and of the `h_k`.
+**Not here:** that `ρ_l` is a tensor network, which does use that the `h_k` are local and that `H` is
+a sum of energies of the sites and of the `h_k`: `LGTLean/Net/ThermalNetwork.lean`.
 -/
 
 open Finset Matrix SimpleGraph
