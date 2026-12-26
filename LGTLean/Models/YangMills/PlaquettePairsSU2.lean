@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.GlueballStates
 import LGTLean.Models.YangMills.LoopPairsSU2
+import LGTLean.Reduction.EffectiveTwo
 import LGTLean.Reduction.SecondOrderBand
 
 /-!
@@ -102,15 +103,6 @@ theorem _root_.LGT.PatternGap.resolventForm_sum {X I : Type*} [Fintype I] {d : X
   rw [map_smul, inner_smul_left, inner_smul_right, inner_bandInverse, Complex.conj_ofReal]
   push_cast
   ring
-
-/-- States without a common configuration are orthogonal. -/
-theorem _root_.LGT.PatternGap.inner_eq_zero_of_support {X : Type*} {φ ψ : ℓ²(X, ℂ)}
-    (h : ∀ x, φ x ≠ 0 → ψ x ≠ 0 → False) : ⟪φ, ψ⟫_ℂ = 0 := by
-  rw [lp.inner_eq_tsum]
-  refine (tsum_congr fun x ↦ ?_).trans tsum_zero
-  by_cases hx : φ x = 0
-  · rw [hx, inner_zero_left]
-  · rw [not_not.1 fun hy ↦ h x hx hy, inner_zero_right]
 
 /-- A double sum with two terms. -/
 theorem sum_sum_eq_two {I : Type*} [Fintype I] {f : I → I → ℂ} {p q : I} (hpq : p ≠ q)
@@ -463,7 +455,7 @@ omit [μ.IsMulLeftInvariant] in
 theorem IsLinkBasis.inner_squareState_pairState (hL : 3 ≤ L) (p q r : PlaquetteIndex L D) :
     ⟪hb.squareState p, hb.pairState r q⟫_ℂ = 0 := by
   have : Fact (1 < L) := ⟨by omega⟩
-  refine inner_eq_zero_of_support fun x hx hy ↦ ?_
+  refine inner_eq_zero_of_support fun x hx ↦ by_contra fun hy ↦ ?_
   have h := Finset.ext fun e ↦ (hb.squareState_half_iff hT hx e).symm.trans
     (hb.pairState_half hT hy e)
   have h1 := congrArg Finset.card h
@@ -485,7 +477,7 @@ omit [μ.IsMulLeftInvariant] in
 theorem IsLinkBasis.inner_squareState (hL : 3 ≤ L) {p q : PlaquetteIndex L D} (hpq : p ≠ q) :
     ⟪hb.squareState p, hb.squareState q⟫_ℂ = 0 := by
   have : Fact (1 < L) := ⟨by omega⟩
-  refine inner_eq_zero_of_support fun x hx hy ↦ ?_
+  refine inner_eq_zero_of_support fun x hx ↦ by_contra fun hy ↦ ?_
   have h := Finset.ext fun e ↦ (hb.squareState_half_iff hT hx e).symm.trans
     (hb.squareState_half_iff hT hy e)
   have h1 := card_inter_links_hypercubicSquares_le hL hpq
@@ -498,7 +490,7 @@ theorem IsLinkBasis.inner_vacuum_squareState [Fact (1 < L)] (p : PlaquetteIndex 
     ⟪(ketL2 fun _ ↦ o : ConfigL2 ((Fin D → ZMod L) × Fin D) κ), hb.squareState p⟫_ℂ = 0 := by
   obtain ⟨e, he⟩ : (hypercubicSquares L D p).2.links.Nonempty := by
     rw [← Finset.card_pos, card_links_hypercubicSquares]; norm_num
-  refine inner_eq_zero_of_support fun x hx hy ↦ ?_
+  refine inner_eq_zero_of_support fun x hx ↦ by_contra fun hy ↦ ?_
   have h1 := (hb.squareState_half hT hy).1 e he
   rw [ketL2_apply] at hx
   split_ifs at hx with h
