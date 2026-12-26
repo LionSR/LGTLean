@@ -346,9 +346,9 @@ private theorem exists_label {X : Type*} [Countable X] {c : ℝ} (hc : 0 < c) {�
 /-- **A link basis with labels exists** for every compact matrix group with a faithful
 representation, a gap of the electric energy of a link and an endomorphism `θ` that exchanges the
 representation and its dual, such as `SU(N)`: a link variable reaches at most `4 N²` labels from a
-given one, and the labels do not change under the exchange or the translations. The labels are the equivalence classes
-of the irreducible representations modulo the exchange; the electric energy alone is not enough,
-because one value can belong to many representations. -/
+given one, and the labels do not change under the exchange or the translations. The labels are the
+equivalence classes of the irreducible representations modulo the exchange; the electric energy
+alone is not enough, because one value can belong to many representations. -/
 theorem exists_isLinkBasis_isFluxLabel (μ : Measure G) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (hD : Continuous D) (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (hinj : Function.Injective D) {T : ι → lieAlgebra D} (hT : IsColourBasis T) {c : ℝ}
