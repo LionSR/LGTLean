@@ -1373,6 +1373,7 @@ import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
+import LGTLean.Net.LowDeterminant
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.MatrixContraction
 import LGTLean.Net.MatrixElements
@@ -1405,6 +1406,7 @@ import LGTLean.Net.PenaltyProjection
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
 import LGTLean.Net.PoissonWordOmission
@@ -2083,6 +2085,7 @@ import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
+import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
@@ -2159,6 +2162,7 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.RingFilling
+import LGTLean.Reduction.RingVacua
 import LGTLean.Reduction.ScalarMatterRemoval
 import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
