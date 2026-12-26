@@ -8,9 +8,9 @@ import LGTLean.Models.BilayerDimer.Windows
 /-!
 # Every fragment of the bilayer dimer model has an exponentially small part of the states
 
-For the bilayer dimer model of arXiv:2011.10055v1 on a cylinder of even circumference `2 r ≥ 4` there
-are `C` and `ρ < 1`, depending on `r`, such that for every length `X` every fragment has at most
-`C ρ ^ X` times the number of all states (`exists_card_fragment_le`).
+For the bilayer dimer model of arXiv:2011.10055v1 on a cylinder of even circumference `2 r ≥ 4`
+there are `C` and `ρ < 1`, depending on `r`, such that for every length `X` every fragment has at
+most `C ρ ^ X` times the number of all states (`exists_card_fragment_le`).
 
 **Proof.** The states with a given ordered word and flux are counted by a function on the group
 `ShiftGroup`. Reading the columns from the left, the counting function for `j + k` columns is a sum

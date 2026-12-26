@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.LargestFragment
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -48,9 +49,10 @@ def totalCharge (X : ℕ) (s : Occupation (2 * r)) : ℤ :=
   ∑ x ∈ range X, ∑ y, sgn x y * s.h x y * chirality s x y
 
 /-- Neighbouring sites have opposite signs. -/
-theorem sum_sgn_mul_add (x : ℕ) (f : ZMod (2 * r) → ℤ) : ∑ y, sgn x y * (f y + f (y - 1)) = 0 := by
+theorem sum_sgn_mul_add (x : ℕ) (f : ZMod (2 * r) → ℤ) :
+    ∑ y, sgn x y * (f y + f (y - 1)) = 0 := by
   have h : ∑ y, sgn x y * f (y - 1) = -∑ y, sgn x y * f y := by
-    rw [← sum_neg_distrib, ← (Equiv.addRight (1 : ZMod (2 * r))).sum_comp]
+    rw [← sum_neg_distrib, ← Equiv.sum_comp (Equiv.addRight (1 : ZMod (2 * r)))]
     refine sum_congr rfl fun y _ ↦ ?_
     simp [sgn_add_one]
   simp only [mul_add, sum_add_distrib, h, add_neg_cancel]
@@ -60,6 +62,7 @@ theorem sum_sgn (x : ℕ) : ∑ y : ZMod (2 * r), sgn x y = 0 := by
   rw [← sum_mul] at h
   omega
 
+omit [NeZero r] in
 theorem abs_sgn (x : ℕ) (y : ZMod (2 * r)) : |sgn x y| = 1 := by
   have := congrArg abs (sgn_mul_self x y)
   rw [abs_mul, abs_one] at this
@@ -75,8 +78,8 @@ theorem sum_charge {s : Occupation (2 * r)} (hs : IsState X s) {k : ℕ} (hk : k
     have hk' : k < X := by omega
     have hl (y : ZMod (2 * r)) : left (s.a false) (k + 1) y = s.a false k y := rfl
     have f (y : ZMod (2 * r)) : sgn k y * (s.h k y : ℤ) = sgn k y -
-        sgn k y * ((s.b false k y : ℤ) + s.b false k (y - 1)) - sgn k y * (left (s.a false) k y : ℤ) -
-          sgn k y * (s.a false k y : ℤ) := by
+        sgn k y * ((s.b false k y : ℤ) + s.b false k (y - 1)) -
+          sgn k y * (left (s.a false) k y : ℤ) - sgn k y * (s.a false k y : ℤ) := by
       have h : (s.a false k y : ℤ) + left (s.a false) k y + s.b false k y +
         s.b false k (y - 1) + s.h k y = 1 := by exact_mod_cast hs.sum_eq_one false k y hk'
       linear_combination sgn k y * h
@@ -96,13 +99,16 @@ theorem sum_charge_eq_zero {s : Occupation (2 * r)} (hs : IsState X s) :
     · exact hs.a_eq_zero false X y le_rfl
   simp [this]
 
-theorem h_le_one {s : Occupation (2 * r)} (hs : IsState X s) (x : ℕ) (y : ZMod (2 * r)) : s.h x y ≤ 1 := by
+omit [NeZero r] in
+theorem h_le_one {s : Occupation (2 * r)} (hs : IsState X s) (x : ℕ) (y : ZMod (2 * r)) :
+    s.h x y ≤ 1 := by
   by_cases hx : x < X
   · have := hs.sum_eq_one false x y hx
     omega
   · rw [hs.h_eq_zero x y (by omega)]
     omega
 
+omit [NeZero r] in
 theorem abs_chirality_le {s : Occupation (2 * r)} (hs : IsState X s) (x : ℕ) (y : ZMod (2 * r)) :
     |chirality s x y| ≤ x := by
   have h1 (k : ℕ) : |crossing s k y| ≤ 1 := by
@@ -166,7 +172,9 @@ def swapLayers (s : Occupation (2 * r)) : Occupation (2 * r) where
   b z x y := s.b (!z) x y
   h x y := s.h x y
 
-theorem isState_swapLayers {s : Occupation (2 * r)} (hs : IsState X s) : IsState X (swapLayers s) where
+omit [NeZero r] in
+theorem isState_swapLayers {s : Occupation (2 * r)} (hs : IsState X s) :
+    IsState X (swapLayers s) where
   sum_eq_one z x y hx := by
     have : left ((swapLayers s).a z) x y = left (s.a (!z)) x y := by cases x <;> rfl
     rw [this]
@@ -175,6 +183,7 @@ theorem isState_swapLayers {s : Occupation (2 * r)} (hs : IsState X s) : IsState
   b_eq_zero z x y hx := hs.b_eq_zero (!z) x y hx
   h_eq_zero x y hx := hs.h_eq_zero x y hx
 
+omit [NeZero r] in
 theorem chirality_swapLayers (s : Occupation (2 * r)) (x : ℕ) (y : ZMod (2 * r)) :
     chirality (swapLayers s) x y = -chirality s x y := by
   rw [chirality, chirality, ← sum_neg_distrib]
@@ -187,22 +196,26 @@ theorem totalCharge_swapLayers (s : Occupation (2 * r)) :
   simp only [totalCharge, chirality_swapLayers, ← sum_neg_distrib]
   exact sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ by simp only [swapLayers]; ring
 
+omit [NeZero r] in
 theorem swapLayers_swapLayers (s : Occupation (2 * r)) : swapLayers (swapLayers s) = s := by
   simp [swapLayers]
 
 /-! ### Two states, one after the other -/
 
 /-- The state `s'` after the state `s`. -/
-def join (L : ℕ) (s s' : Occupation (2 * r)) : Occupation (2 * r) := glue L 2 fun i ↦ if i = 0 then s else s'
+def join (L : ℕ) (s s' : Occupation (2 * r)) : Occupation (2 * r) :=
+  glue L 2 fun i ↦ if i = 0 then s else s'
 
 section join
 
 variable {L : ℕ} {s s' : Occupation (2 * r)}
 
+omit [NeZero r] in
 theorem isState_join (hL : 0 < L) (hs : IsState L s) (hs' : IsState L s') :
     IsState (L * 2) (join L s s') :=
   isState_glue hL fun i ↦ by split_ifs <;> assumption
 
+omit [NeZero r] in
 theorem crossing_join (hL : Even L) {j : ℕ} (hj : j < L) (y : ZMod (2 * r)) :
     crossing (join L s s') j y = crossing s j y ∧
       crossing (join L s s') (L + j) y = crossing s' j y := by
@@ -214,6 +227,7 @@ theorem crossing_join (hL : Even L) {j : ℕ} (hj : j < L) (y : ZMod (2 * r)) :
   rw [mul_one] at h1
   exact ⟨by simpa [join] using h0, by simpa [join] using h1⟩
 
+omit [NeZero r] in
 theorem chirality_join (hL : Even L) {j : ℕ} (hj : j ≤ L) (y : ZMod (2 * r)) :
     chirality (join L s s') j y = chirality s j y ∧
       chirality (join L s s') (L + j) y = flux L s y + chirality s' j y := by
@@ -224,6 +238,7 @@ theorem chirality_join (hL : Even L) {j : ℕ} (hj : j ≤ L) (y : ZMod (2 * r))
   exact congrArg (chirality s L y + ·)
     (sum_congr rfl fun k hk ↦ (crossing_join hL (by have := mem_range.1 hk; omega) y).2)
 
+omit [NeZero r] in
 theorem h_join {j : ℕ} (hj : j < L) (y : ZMod (2 * r)) :
     (join L s s').h j y = s.h j y ∧ (join L s s').h (L + j) y = s'.h j y := by
   have h0 := glue_h (p := fun i ↦ if i = 0 then s else s') (show 0 < 2 by norm_num) hj y
@@ -232,6 +247,7 @@ theorem h_join {j : ℕ} (hj : j < L) (y : ZMod (2 * r)) :
   rw [mul_one] at h1
   exact ⟨by simpa [join] using h0, by simpa [join] using h1⟩
 
+omit [NeZero r] in
 theorem flux_join (hL : Even L) :
     flux (L * 2) (join L s s') = flux L s + flux L s' := by
   funext y
@@ -267,6 +283,7 @@ theorem totalCharge_join (hL : Even L) (hs : IsState L s) (hs' : IsState L s') :
     rw [sum_congr rfl h1, sum_add_distrib, ← mul_sum, sum_charge_eq_zero hs', mul_zero, zero_add,
       totalCharge]
 
+omit [NeZero r] in
 theorem join_injective {s₁ s₂ s₁' s₂' : State L (2 * r)}
     (h : join L s₁.val s₂.val = join L s₁'.val s₂'.val) : s₁ = s₁' ∧ s₂ = s₂' := by
   have ext' {s s' : State L (2 * r)} (h : ∀ j < L, (∀ z y, s.val.a z j y = s'.val.a z j y) ∧
@@ -317,7 +334,9 @@ def extend (X : ℕ) (s : Occupation (2 * r)) : Occupation (2 * r) where
   b z x y := s.b z x y
   h x y := if x = X then 1 else s.h x y
 
-theorem isState_extend {s : Occupation (2 * r)} (hs : IsState X s) : IsState (X + 1) (extend X s) where
+omit [NeZero r] in
+theorem isState_extend {s : Occupation (2 * r)} (hs : IsState X s) :
+    IsState (X + 1) (extend X s) where
   sum_eq_one z x y hx := by
     have hl : left ((extend X s).a z) x y = left (s.a z) x y := rfl
     rw [hl]
@@ -335,6 +354,7 @@ theorem isState_extend {s : Occupation (2 * r)} (hs : IsState X s) : IsState (X 
     have : x ≠ X := by omega
     simp [extend, this, hs.h_eq_zero x y (by omega)]
 
+omit [NeZero r] in
 theorem flux_extend {s : Occupation (2 * r)} (hs : IsState X s) :
     flux (X + 1) (extend X s) = flux X s := by
   funext y
@@ -389,7 +409,8 @@ theorem card_sector_mono {X X' : ℕ} (h : X ≤ X') : #(sector (r := r) X) ≤ 
 
 /-- **Two states with the same charges give a state in the sector.** -/
 theorem card_sq_le_sector {L : ℕ} (hL : Even L) (hL0 : 0 < L) :
-    Fintype.card (State L (2 * r)) ^ 2 ≤ (2 * L + 1) * (4 * r * L ^ 2 + 1) * #(sector (r := r) (L * 2)) := by
+    Fintype.card (State L (2 * r)) ^ 2 ≤
+      (2 * L + 1) * (4 * r * L ^ 2 + 1) * #(sector (r := r) (L * 2)) := by
   classical
   let K : Finset (ℤ × ℤ) := Icc (-(L : ℤ)) L ×ˢ Icc (-(2 * r * (L : ℤ) ^ 2)) (2 * r * (L : ℤ) ^ 2)
   have hK : #K = (2 * L + 1) * (4 * r * L ^ 2 + 1) := by
@@ -537,7 +558,8 @@ theorem card_sector_pos (X : ℕ) : 1 ≤ #(sector (r := r) X) := by
     refine filter_true_of_mem fun s _ ↦ ?_
     simp [charges, flux, chirality, totalCharge]
   rw [h, card_univ, card_state]
-  simp [pathCount, paths_zero, endMask]
+  rw [pathCount, paths_zero, sum_singleton]
+  exact (ite_eq_left (show endMask (noMask : Mask r) [] = noMask from rfl)).ge
 
 /-- **The sector without flux and with global charge zero is large**: it has at least the part
 `1 / (A (X + 1) ^ 3)` of all states. -/
@@ -600,7 +622,9 @@ theorem exists_card_fragment_le_sector (hr : 2 ≤ r) : ∃ C ρ : ℝ, 0 < ρ �
           gcongr
           exact le_abs_self C
       _ = |C| * A * (((X : ℝ) + 1) ^ 3 * ρ ^ X) * S := by ring
-      _ ≤ |C| * A * (D * σ ^ X) * S := by gcongr; exact hσ X
+      _ ≤ |C| * A * (D * σ ^ X) * S :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hσ X) (by positivity))
+            (Nat.cast_nonneg _)
       _ = _ := by ring
   exact ⟨|C| * A * D, σ, hσ0, hσ1, fun X s ↦ (h X s).trans (key X _ _ (hA X))⟩
 

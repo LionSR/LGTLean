@@ -1,20 +1,28 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Checked independently** by another session, by hand and with its own programs: the proof for circumference 4 (sections 0 to 5) was
-found correct. Section 6 was only run again. Sections 7 and 8 were added after this check.
+**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 9 and without explicit constants. This includes the
+circumference 6 of the figure in arXiv:2011.10055.
 
-**Status: proved in Lean for circumference 4**, in the form of sections 7 and 8 and without explicit constants:
-
-| Statement | Theorem in `LGTLean/Models/BilayerDimer/` |
+| Statement (`N_X` the number of states of length `X`; constants depend on `r`) | Theorem in `LGTLean/Models/BilayerDimer/` |
 |---|---|
-| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every length `X` | `exists_card_fragment_le` |
-| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states, for `X ≥ 4` | `card_state_le_sector` |
-| **Every fragment has at most `C (X + 1)³ ρ^X` times the number of states of this sector**, for `X ≥ 4` | `exists_card_fragment_le_sector` |
+| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every `X` | `exists_card_fragment_le` |
+| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 
-Not in Lean: the explicit constants of sections 3 to 5, the sectors with other values of `W` and `𝒬`, and circumference 6 (section 6).
+Not in Lean: the explicit constants of sections 3 to 5, and the sectors with other values of `W` and `𝒬`.
 
-The model and the literature are in `dynamics_candidates.md`, section on arXiv:2011.10055.
+**The geometry is that of the source** (`main.tex`): a cylinder with open ends in `x` and a finite circumference `L_y` (line 490; the figure has
+`L_x = 100`, `L_y = 6`, line 497), the flips in all elementary plaquettes of the bilayer lattice, between the layers too (`eq:2`, `eq:14`, `eq:15`),
+and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragmented" is used for a largest sector that is exponentially suppressed
+(line 506).
+
+**Independent check.** Another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
+did not read sections 6 to 9; sections 7 to 9 are covered by Lean.
+
+Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
+arXiv:2011.10055.
 
 ## Statement
 
@@ -230,6 +238,27 @@ product, and `N_k(m) = Σ_h P_k(m, h)`. Suppose `‖P_k(m)‖ ≤ c N_k(m)` in `
 - `N_{20+k}(m) ≤ D N_k(∅)` with a constant `D`, for `k ≥ 2`.
 
 So `‖P_{20+k}(m)‖ ≤ c (1 - 2/D) N_{20+k}(m)`, and by induction `|F| ≤ ‖P_X(∅)‖ ≤ (1 - 2/D)^{⌊(X-2)/20⌋} N_X`. ∎
+
+## 9. Every even circumference
+
+Let the circumference be `2r ≥ 4`. The letters `a_φ`, `a_ψ` commute for `|φ - ψ| < r`. Section 8 needs only the following.
+
+- *Closing.* Let `m` be a mask that occurs in a state, so that some columns lead from `∅` to `m`. The condition on a column is symmetric under a reflection
+  in `x`, so the reflected columns lead from `m` to `∅`. There are finitely many masks, and columns with only dimers between the layers can be added. So one even
+  number of columns suffices for all masks. No list of the masks is needed.
+- *The piece.* Three columns, with `y = 0, …, 2r - 1`:
+
+| column | to the right, layer 0 | to the right, layer 1 | `b_0` | `b_1` | `h` |
+|---|---|---|---|---|---|
+| 0 | `0, …, 2r-3` | `1, …, 2r-2` | `2r-2` | `2r-1` | – |
+| 1 | `2r-2` | `0` | – | – | `2r-1` |
+| 2 | – | – | odd `y ≠ 2r-3` | odd `y < 2r-3`, and `2r-2` | `2r-3` |
+
+  It is closed, has flux 0, and at an even position the word `a_1 a_0^{-1}`. A fourth column with only dimers between the layers makes the length even.
+- *The second piece.* `r` winding loops before it and `r` in the other direction after it give `a_{r+1} a_r^{-1}`.
+- *The words.* Put all letters except `a_1` and `a_{r+1}` equal to 1; these two do not commute, and `x = a_1 a_0^{-1}`, `y = a_{r+1} a_r^{-1}` become free
+  generators. The eight words `w w`, `w` a word of three letters `x` or `y`, satisfy Lemma 1 with the same proof, since no two neighbouring letters are inverse. So
+  the pieces with inverse words are not needed.
 
 ## Sampling
 

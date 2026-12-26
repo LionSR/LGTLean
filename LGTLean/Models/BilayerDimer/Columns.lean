@@ -13,12 +13,12 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # The states of the bilayer dimer model as sequences of columns
 
-For a cylinder of even circumference `2 r` a state of the bilayer dimer model of
-arXiv:2011.10055v1 is a sequence of columns, each of which fits to the dimers that arrive from the
-left (`Fits`, `IsPath`). In a group `H` with elements `a φ` and `t` such that `t a_φ = a_{φ+1} t`, every column has an
-element (`columnElt`) that depends only on the column, the dimers that arrive from the left and the
-parity of its position. The product over all columns is the ordered word of the state times the
-power `t ^ W` with the flux `W` (`pathElt_colsOf`).
+For a cylinder of even circumference `2 r` a state of the bilayer dimer model of arXiv:2011.10055v1
+is a sequence of columns, each of which fits to the dimers that arrive from the left (`Fits`,
+`IsPath`). In a group `H` with elements `a φ` and `t` such that `t a_φ = a_{φ+1} t`, every column
+has an element (`columnElt`) that depends only on the column, the dimers that arrive from the left
+and the parity of its position. The product over all columns is the ordered word of the state times
+the power `t ^ W` with the flux `W` (`pathElt_colsOf`).
 
 This is the form in which the number of states with a given word is estimated in
 `LGTLean/Models/BilayerDimer/LargestFragment.lean`.
