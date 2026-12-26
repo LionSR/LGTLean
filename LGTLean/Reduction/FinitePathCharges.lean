@@ -14,9 +14,9 @@ import LGTLean.Reduction.PathPolymers
 Let `G` be a finite group and `U : E → G` the configurations on the links of a finite graph. Let
 `A = -s Σ_e h_e + Σ_p v_p` with the electric energy `h` of a real class function `c`, `c(g) ≤ 0` for
 `g ≠ 1`, and functions `v_p` of the links in `T p`, and let `S(g)` be the gauge transformations.
-Let the heat kernel satisfy `||G| p_s - 1| ≤ δ`, let `e^{|v_p|} - 1 ≤ θ`, with small `δ` and `θ`, and
-let `φ` and `ψ` be functions on `G`, `|φ|, |ψ| ≤ 1`, that are multiplied by numbers `≠ 1` under a
-central element. Then every matrix element of `e^A Σ_g φ(g_x) ψ(g_y) S(g)` is at most
+Let the heat kernel satisfy `||G| p_s - 1| ≤ δ`, let `e^{|v_p|} - 1 ≤ θ`, with small `δ` and `θ`,
+and let `φ` and `ψ` be functions on `G`, `|φ|, |ψ| ≤ 1`, that are multiplied by numbers `≠ 1` under
+a central element. Then every matrix element of `e^A Σ_g φ(g_x) ψ(g_y) S(g)` is at most
 `C e^{-|x-y|}` times that of `e^A Σ_g S(g)`, with an absolute constant `C`
 (`LGT.GroupFold.entryDominated_charges`).
 

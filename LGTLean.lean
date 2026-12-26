@@ -142,7 +142,9 @@ import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FiniteGroupInstances
 import LGTLean.Examples.FiniteGroupMagnetic
+import LGTLean.Examples.FiniteGroupMagneticTransition
 import LGTLean.Examples.FiniteGroupPartition
+import LGTLean.Examples.FiniteGroupStringTension
 import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
@@ -1382,6 +1384,7 @@ import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
 import LGTLean.Net.EntropyZeroRows
+import LGTLean.Net.EntryDominated
 import LGTLean.Net.EssentialSelfAdjoint
 import LGTLean.Net.EulerianCount
 import LGTLean.Net.EulerianCut
@@ -2249,6 +2252,8 @@ import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
 import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
+import LGTLean.Reduction.FiniteGaugeMeans
+import LGTLean.Reduction.FinitePathCharges
 import LGTLean.Reduction.FiniteSectors
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
