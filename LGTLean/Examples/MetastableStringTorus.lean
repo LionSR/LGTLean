@@ -333,8 +333,8 @@ end Torus
 
 /-- **The state with two screened charges on the torus.** There is a lower bound `E₁` of the
 energies of the states with idle factors in their idle states, and for all vertices `x ≠ Y` there
-is a unit vector `Ψ` in the sector of static charges in the fundamental representation at `x` and its
-conjugate at `Y`, whose energy is at most `E₁ + 2 M + 2 a C_F + (16 D N + 1) θ`. -/
+is a unit vector `Ψ` in the sector of static charges in the fundamental representation at `x` and
+its conjugate at `Y`, whose energy is at most `E₁ + 2 M + 2 a C_F + (16 D N + 1) θ`. -/
 theorem exists_screened_state_torus {N dim L : ℕ} [NeZero L] (hN : 2 ≤ N) (hdim : 0 < dim)
     (hL : 1 < L)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
