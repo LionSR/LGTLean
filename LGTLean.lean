@@ -471,10 +471,12 @@ import LGTLean.Examples.U1Square
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.Connected
+import LGTLean.Examples.WegnerDual.ConstrainedGap
 import LGTLean.Examples.WegnerDual.GroundSpace
 import LGTLean.Examples.WegnerDual.Homology
 import LGTLean.Examples.WegnerDual.Moves
 import LGTLean.Examples.WegnerDual.Shape
+import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
