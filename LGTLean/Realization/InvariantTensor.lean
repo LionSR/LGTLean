@@ -307,7 +307,8 @@ theorem exists_invariant_tensor [FiniteDimensional ℂ A] [FiniteDimensional ℂ
     rw [← LinearMap.charpoly_natDegree C, IsAlgClosed.card_roots_eq_natDegree]
   have hbound : (Fintype.card n : ℝ) * C.charpoly.roots.card ≤ (C.charpoly.roots.sum).re := by
     have h1 : ∀ z ∈ C.charpoly.roots, (Fintype.card n : ℝ) ≤ z.re := fun z hz ↦
-      hre z ((Module.End.hasEigenvalue_iff_isRoot_charpoly C z).2 (Polynomial.isRoot_of_mem_roots hz))
+      hre z ((Module.End.hasEigenvalue_iff_isRoot_charpoly C z).2
+        (Polynomial.isRoot_of_mem_roots hz))
     generalize C.charpoly.roots = R at h1
     induction R using Multiset.induction_on with
     | empty => simp

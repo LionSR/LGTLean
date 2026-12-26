@@ -14,22 +14,22 @@ import Mathlib.Tactic.Ring
 # A straight string of flux on the torus is a local minimum of the energy
 
 The links of the torus `(ℤ/L)^D` carry labels, with an energy `c ≥ 0` and a charge `κ` in an abelian
-group. The label `O` has energy and charge zero, all others have at least the energy `c₁ > 0`, and `F`
-is the only label with the charge `κ_F ≠ 0` and an energy below `c₁ + c₂`. The *reference* is `F` on
-the `r` links of a straight segment in the direction `i₀` and `O` elsewhere.
+group. The label `O` has energy and charge zero, all others have at least the energy `c₁ > 0`, and
+`F` is the only label with the charge `κ_F ≠ 0` and an energy below `c₁ + c₂`. The *reference* is
+`F` on the `r` links of a straight segment in the direction `i₀` and `O` elsewhere.
 
-Let `lam`, `lam'` be two configurations of labels that agree outside a set `X` of links, let `lam` be
-the reference in `X`, **and let both be arbitrary outside `X`**. Let `kap' - kap`, the difference of
-the charges, have no divergence. If `2 r < L`, then `lam' = lam`, or the energy of `lam'` is higher
-by at least `min(c₁, c₂)` (`LGT.TorusString.eq_or_le_sum`).
+Let `lam`, `lam'` be two configurations of labels that agree outside a set `X` of links, let `lam`
+be the reference in `X`, **and let both be arbitrary outside `X`**. Let `kap' - kap`, the difference
+of the charges, have no divergence. If `2 r < L`, then `lam' = lam`, or the energy of `lam'` is
+higher by at least `min(c₁, c₂)` (`LGT.TorusString.eq_or_le_sum`).
 
 *Proof.* The flux `w` of the difference of the charges through the planes `x_{i₀} = t` does not
 depend on `t`. If `w = 0`, a plane in which the link of the string is in `X` contains a link of `X`
-with a label `≠ O`, so the energy does not decrease. If it increases by less than `min(c₁, c₂)`, there
-is exactly one such link in each of these planes and none elsewhere, with the label `F`. If it is not
-the link of the string, the difference of the charges continues along its line through all planes,
-also those outside the segment. If `w ≠ 0`, there is a link with a label `≠ O` in each of the `L - r`
-planes outside the segment.
+with a label `≠ O`, so the energy does not decrease. If it increases by less than `min(c₁, c₂)`,
+there is exactly one such link in each of these planes and none elsewhere, with the label `F`. If it
+is not the link of the string, the difference of the charges continues along its line through all
+planes, also those outside the segment. If `w ≠ 0`, there is a link with a label `≠ O` in each of
+the `L - r` planes outside the segment.
 
 The file belongs to the paper argument `docs/conjectures/string_lifetime.md` (Lemma 1).
 -/
@@ -303,7 +303,8 @@ theorem eq_or_le_sum (hc0 : c O = 0) (hcF : c F = c₁) (hc1 : 0 < c₁) (hc : �
   have hline : ∀ v, j (v, i₀) = j (v - Pi.single i₀ 1, i₀) := fun v ↦ by
     have h2 := hdiv v
     rw [div, sum_eq_single i₀ (fun i _ hi ↦ by
-      rw [hdir (v, i) hi, hdir (v - Pi.single i 1, i) hi, sub_zero]) (fun h ↦ (h (mem_univ _)).elim), sub_eq_zero] at h2
+      rw [hdir (v, i) hi, hdir (v - Pi.single i 1, i) hi, sub_zero])
+      (fun h ↦ (h (mem_univ _)).elim), sub_eq_zero] at h2
     exact h2
   have hline' : ∀ (n : ℕ) v, j (v, i₀) = j (v - n • Pi.single i₀ 1, i₀) := fun n ↦ by
     induction n with

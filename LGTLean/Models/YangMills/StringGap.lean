@@ -13,21 +13,22 @@ import LGTLean.Realization.FundamentalUniqueness
 
 `SU(N)`, `N ≥ 2`, on the torus `(ℤ/L)^D`, `D ≥ 1`, without a cutoff of the links, with matter at the
 vertices. The unperturbed energy is `H₀ = a Σ_e C(J_e) + M Σ_v δ_v`, with the Casimir number `C` of
-the representation `J_e` on the link and the deviation `δ_v ≥ 0` of the matter from a reference state,
-which is a singlet of the centre. The *reference* has `δ_v = 0`, the fundamental representation on
-the `r` links of a straight segment in the direction `i₀`, `2 r < L`, and no flux elsewhere.
+the representation `J_e` on the link and the deviation `δ_v ≥ 0` of the matter from a reference
+state, which is a singlet of the centre. The *reference* has `δ_v = 0`, the fundamental
+representation on the `r` links of a straight segment in the direction `i₀`, `2 r < L`, and no flux
+elsewhere.
 
 Let `x` and `x'` be configurations with nonzero amplitudes in two states that have the same static
 charges, or are gauge invariant. Let `x` and `x'` agree outside a set `X` of links and a set `Y` of
-vertices, where they are **arbitrary**, and let `x` be the reference in `X` and `Y`. There is `δ₀ > 0`,
-which depends on `N` only, such that the representations and the deviations of `x'` and `x` are the
-same, or
+vertices, where they are **arbitrary**, and let `x` be the reference in `X` and `Y`. There is
+`δ₀ > 0`, which depends on `N` only, such that the representations and the deviations of `x'` and
+`x` are the same, or
 
 `H₀(x') - H₀(x) ≥ a min(C_F, δ₀)`,
 
-if `a C_F |X ∩ S| + a min(C_F, δ₀) ≤ M`, with the number `|X ∩ S|` of the links of the segment in `X`
-(`LGT.YangMills.exists_stringGap`). This is Lemma 1 of `docs/conjectures/string_lifetime.md`, on the
-torus.
+if `a C_F |X ∩ S| + a min(C_F, δ₀) ≤ M`, with the number `|X ∩ S|` of the links of the segment in
+`X` (`LGT.YangMills.exists_stringGap`). This is Lemma 1 of `docs/conjectures/string_lifetime.md`, on
+the torus.
 
 *Proof.* The Gauss law of the centre (`LGTLean/Models/YangMills/CentralCharge.lean`), the uniqueness
 of the fundamental representation (`LGTLean/Realization/FundamentalUniqueness.lean`) and the
@@ -134,14 +135,14 @@ theorem exists_second_gap {c : ℝ}
 
 /-- **Local changes of a straight string of flux cost energy.** Let `N ≥ 2`, let `A` be the
 fundamental representation in a complete family of irreducible representations of `SU(N)`, and let
-`o` be the state of a link without flux. There is `δ₀ > 0` with the following property on every torus
-`(ℤ/L)^D`. Let `S` be a straight segment of `r` links, `2 r < L`, and let `ψ`, `ψ'` be states that the
-central gauge rotations `e^{2πi/N}` at the vertices `v` multiply by the same numbers `s_v`, such as
-gauge-invariant states and states with static charges. Let the configurations `x`, `x'` have nonzero
-amplitudes in `ψ` and `ψ'`, and agree outside sets `X` of links and `Y` of vertices. In `X` let `x`
-have the representation `A` on the links of `S` and no flux elsewhere, and in `Y` let `x` have matter
-without deviation, `δ_v = 0`. If `a C_F |X ∩ S| + a min(C_F, δ₀) ≤ M`, then `x'` has the same
-representations and deviations as `x`, or
+`o` be the state of a link without flux. There is `δ₀ > 0` with the following property on every
+torus `(ℤ/L)^D`. Let `S` be a straight segment of `r` links, `2 r < L`, and let `ψ`, `ψ'` be states
+that the central gauge rotations `e^{2πi/N}` at the vertices `v` multiply by the same numbers `s_v`,
+such as gauge-invariant states and states with static charges. Let the configurations `x`, `x'` have
+nonzero amplitudes in `ψ` and `ψ'`, and agree outside sets `X` of links and `Y` of vertices. In `X`
+let `x` have the representation `A` on the links of `S` and no flux elsewhere, and in `Y` let `x`
+have matter without deviation, `δ_v = 0`. If `a C_F |X ∩ S| + a min(C_F, δ₀) ≤ M`, then `x'` has the
+same representations and deviations as `x`, or
 
 `a Σ_{e ∈ X} (C(x'_e) - C(x_e)) + M Σ_{v ∈ Y} (δ_v(x') - δ_v(x)) ≥ a min(C_F, δ₀)`.
 
@@ -156,7 +157,8 @@ theorem exists_stringGap (hN : 2 ≤ N) (hb : IsIrrepBasis R b) (hT : IsColourBa
       [Module ℂ Mm] {bm : Module.Basis m ℂ Mm}
       {matter : (Fin D → ZMod L) → Matter D₀ (Module.End ℂ Mm)}
       (_ : ∀ g, IsAdjoint b (leftHom D₀ g) (leftHom D₀ g⁻¹))
-      (_ : ∀ g, IsAdjoint b (rightHom D₀ g) (rightHom D₀ g⁻¹)) (_ : ∀ v, IsUnitaryMatter bm (matter v))
+      (_ : ∀ g, IsAdjoint b (rightHom D₀ g) (rightHom D₀ g⁻¹))
+      (_ : ∀ v, IsUnitaryMatter bm (matter v))
       {χ : (Fin D → ZMod L) → m → ℂ}
       (_ : ∀ v ν, ((matter v).charge z₀).val (bm ν) = χ v ν • bm ν)
       {dev : (Fin D → ZMod L) → m → ℝ} (_ : ∀ v ν, dev v ν = 0 ∧ χ v ν = 1 ∨ 1 ≤ dev v ν)

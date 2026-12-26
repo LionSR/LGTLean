@@ -11,15 +11,15 @@ import LGTLean.Net.WeightVectors
 # The Gauss law of the centre for the labels of the links
 
 Let `z` be an element of the gauge group that acts on every irreducible representation `J` by a
-number `φ_J`, that is an element of the centre, and on the basis states `ν` of the matter at a vertex
-`v` by numbers `χ_v(ν)`. In the representation basis the gauge rotation by `z` at `v` is diagonal, with
-the value
+number `φ_J`, that is an element of the centre, and on the basis states `ν` of the matter at a
+vertex `v` by numbers `χ_v(ν)`. In the representation basis the gauge rotation by `z` at `v` is
+diagonal, with the value
 
 `Π_{e : src e = v} φ_{J_e} Π_{e : dst e = v} conj φ_{J_e} χ_v(ν_v)`
 
 (`LGT.YangMills.MatterSites.gaugeL2_mulSingle_centre`). So in every configuration in which a
-gauge-invariant state, or a state with a static charge, has a nonzero amplitude, this product is one,
-or the number by which `z` acts on the static charge
+gauge-invariant state, or a state with a static charge, has a nonzero amplitude, this product is
+one, or the number by which `z` acts on the static charge
 (`LGT.YangMills.MatterSites.centrePhase_eq_of_ne_zero`). For `SU(N)` this is the conservation of the
 `N`-ality.
 -/
@@ -55,7 +55,8 @@ variable {z : G} {φ : ι → ℂ} (hφ : ∀ J, R.rep J z = φ J • 1)
 
 omit [Fintype V] [Fintype E] in
 include hφ in
-theorem linkAlg_centre_basis (hb : IsIrrepBasis R b) (e : E) (p q : Prop) [Decidable p] [Decidable q]
+theorem linkAlg_centre_basis (hb : IsIrrepBasis R b) (e : E) (p q : Prop)
+    [Decidable p] [Decidable q]
     (x : E ⊕ V → (Σ J, d J × d J) × m) :
     linkAlg V b bm e (leftHom D (if p then z else 1) * rightHom D (if q then z else 1))
         (configBasisL2 (E ⊕ V) ((Σ J, d J × d J) × m) x) =

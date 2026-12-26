@@ -9,18 +9,18 @@ import LGTLean.Realization.InvariantTensor
 /-!
 # The fundamental representation is the only one with its Casimir number and its triality
 
-Let `z` be the element `e^{2πi/N} 1` of the centre of `SU(N)`, `N ≥ 2`. An irreducible representation
-`J` of `SU(N)` with the electric energy `C_F = (N² - 1)/(2N)` on which `z` acts by `e^{2πi/N}` is the
-defining representation (`LGT.RepFunctions.eq_fundamental_of_casimir_eq`).
+Let `z` be the element `e^{2πi/N} 1` of the centre of `SU(N)`, `N ≥ 2`. An irreducible
+representation `J` of `SU(N)` with the electric energy `C_F = (N² - 1)/(2N)` on which `z` acts by
+`e^{2πi/N}` is the defining representation (`LGT.RepFunctions.eq_fundamental_of_casimir_eq`).
 
 *Proof.* Let `A` be the space of the matrix elements of `J`, on which the left electric fields act,
 and `B` that of the functions `U_{ab}`, on which `z` acts by `e^{-2πi/N}`. The weights of a function
 are determined modulo integers by the action of `z` (`LGT.RepFunctions.iSup_weight_inf_centre`), so
 those of `A ⊗ B` are integers. The Casimir numbers add up to `2 C_F = N - 1/N < N`. By
 `LGT.SpecialLinear.exists_invariant_tensor` there is a nonzero invariant tensor in `A ⊗ B`. As a
-function `F(g, g')` it depends only on `g⁻¹ g'`, and this makes a function in `A` a combination of the
-`(U⁻¹)_{ab}`, which are matrix elements of the conjugate of the defining representation, as those of
-`J` are of the conjugate of `J`.
+function `F(g, g')` it depends only on `g⁻¹ g'`, and this makes a function in `A` a combination of
+the `(U⁻¹)_{ab}`, which are matrix elements of the conjugate of the defining representation, as
+those of `J` are of the conjugate of `J`.
 
 No theorem on highest weights is needed. The file mentions no gauge theory except for its names, and
 belongs in QICLean.
@@ -49,7 +49,8 @@ def isotypic (b : Module.Basis (Σ J, d J × d J) ℂ (Space D)) (J : ι) : Subm
 theorem mem_isotypic_iff {J : ι} {f : Space D} :
     f ∈ isotypic b J ↔ ∀ k, b.repr f k ≠ 0 → k.1 = J := by
   rw [isotypic, Module.Basis.mem_span_image]
-  exact ⟨fun h k hk ↦ h (Finsupp.mem_support_iff.2 hk), fun h k hk ↦ h k (Finsupp.mem_support_iff.1 hk)⟩
+  exact ⟨fun h k hk ↦ h (Finsupp.mem_support_iff.2 hk),
+    fun h k hk ↦ h k (Finsupp.mem_support_iff.1 hk)⟩
 
 theorem basis_mem_isotypic (k : Σ J, d J × d J) : b k ∈ isotypic b k.1 :=
   Submodule.subset_span ⟨k, rfl, rfl⟩
@@ -323,19 +324,19 @@ def diagField (X : lieAlgebra D₀) : Module.End ℂ (Space D₀ ⊗[ℂ] Space 
   TensorProduct.map (leftGen D₀ X) 1 + TensorProduct.map 1 (leftGen D₀ X)
 
 /-- The value of a tensor of two functions at two points. -/
-def evalTwo (g g' : specialUnitaryGroup (Fin N) ℂ) : Space D₀ ⊗[ℂ] Space D₀ →ₗ[ℂ] ℂ :=
+def evalTensor (g g' : specialUnitaryGroup (Fin N) ℂ) : Space D₀ ⊗[ℂ] Space D₀ →ₗ[ℂ] ℂ :=
   TensorProduct.lift (LinearMap.mk₂ ℂ (fun f w : Space D₀ ↦ f.val g * w.val g')
     (fun _ _ _ ↦ add_mul _ _ _) (fun _ _ _ ↦ mul_assoc _ _ _) (fun _ _ _ ↦ mul_add _ _ _)
     fun _ _ _ ↦ mul_left_comm _ _ _)
 
 omit [NeZero N] in
-theorem evalTwo_tmul (g g' : specialUnitaryGroup (Fin N) ℂ) (f w : Space D₀) :
-    evalTwo g g' (f ⊗ₜ w) = f.val g * w.val g' := rfl
+theorem evalTensor_tmul (g g' : specialUnitaryGroup (Fin N) ℂ) (f w : Space D₀) :
+    evalTensor g g' (f ⊗ₜ w) = f.val g * w.val g' := rfl
 
 omit [NeZero N] in
 /-- A tensor of functions is determined by its values. -/
-theorem eq_zero_of_evalTwo {κ : Type*} (b : Module.Basis κ ℂ (Space D₀))
-    {t : Space D₀ ⊗[ℂ] Space D₀} (h : ∀ g g', evalTwo g g' t = 0) : t = 0 := by
+theorem eq_zero_of_evalTensor {κ : Type*} (b : Module.Basis κ ℂ (Space D₀))
+    {t : Space D₀ ⊗[ℂ] Space D₀} (h : ∀ g g', evalTensor g g' t = 0) : t = 0 := by
   classical
   obtain ⟨c, rfl⟩ := (TensorProduct.equivFinsuppOfBasisRight b).symm.surjective t
   have h0 : (TensorProduct.equivFinsuppOfBasisRight (M := Space D₀) b).symm c =
@@ -361,7 +362,7 @@ def mulTranslate (h : specialUnitaryGroup (Fin N) ℂ) : Space D₀ ⊗[ℂ] Spa
 
 omit [NeZero N] in
 theorem mulTranslate_apply (h g : specialUnitaryGroup (Fin N) ℂ) (t : Space D₀ ⊗[ℂ] Space D₀) :
-    (mulTranslate h t).val g = evalTwo g (g * h) t := by
+    (mulTranslate h t).val g = evalTensor g (g * h) t := by
   induction t using TensorProduct.induction_on with
   | zero => simp
   | tmul f w => rfl
@@ -481,10 +482,10 @@ theorem exists_invariant_tensor_functions (hN : 2 ≤ N) {κ : Type*} [Fintype �
 
 omit [NeZero N] in
 /-- **An invariant tensor of functions depends on `g⁻¹ g'` only.** -/
-theorem evalTwo_mul_left {κ : Type*} [Fintype κ]
+theorem evalTensor_mul_left {κ : Type*} [Fintype κ]
     [DecidableEq κ] {T : κ → lieAlgebra D₀} (hT : IsColourBasis T) {t : Space D₀ ⊗[ℂ] Space D₀}
     (ht : ∀ i j, diagField (tracelessUnit i j) t = 0) (g h : specialUnitaryGroup (Fin N) ℂ) :
-    evalTwo g (g * h) t = evalTwo 1 h t := by
+    evalTensor g (g * h) t = evalTensor 1 h t := by
   have h1 : ∀ i j, leftGen D₀ (tracelessUnit i j) (mulTranslate h t) = 0 := fun i j ↦ by
     rw [leftGen_mulTranslate, ht, map_zero]
   have h2 : casimir T (mulTranslate h t) = 0 := by
@@ -506,21 +507,23 @@ theorem eq_fundamental_of_tensor {ι : Type*} {d : ι → Type*}
     (φ : (mulVecRepresentation D₀).Equiv (mulVecRepresentation (R.rep A)))
     {p q : Submodule ℂ (Space D₀)} (hp : p ≤ isotypic b J) (hq : q ≤ coeffSpace N) {t : p ⊗[ℂ] q}
     (ht0 : tensorIncl p q t ≠ 0)
-    (hinv : ∀ g h, evalTwo g (g * h) (tensorIncl p q t) =
-      evalTwo 1 h (tensorIncl p q t)) : J = A := by
+    (hinv : ∀ g h, evalTensor g (g * h) (tensorIncl p q t) =
+      evalTensor 1 h (tensorIncl p q t)) : J = A := by
   classical
-  obtain ⟨g₀, g₁, hg⟩ : ∃ g g', evalTwo g g' (tensorIncl p q t) ≠ 0 := by
+  obtain ⟨g₀, g₁, hg⟩ : ∃ g g', evalTensor g g' (tensorIncl p q t) ≠ 0 := by
     by_contra! h
-    exact ht0 (eq_zero_of_evalTwo b h)
+    exact ht0 (eq_zero_of_evalTensor b h)
   -- the function `g ↦ F(g, g₁)` belongs to both representations
-  have h1 : ∀ t, ∃ θ ∈ isotypic b J, ∀ g, θ.val g = evalTwo g g₁ (tensorIncl p q t) := fun t ↦ by
+  have h1 : ∀ t, ∃ θ ∈ isotypic b J, ∀ g, θ.val g = evalTensor g g₁ (tensorIncl p q t) := fun t ↦ by
     induction t using TensorProduct.induction_on with
     | zero => exact ⟨0, zero_mem _, fun g ↦ by rw [LinearMap.map_zero, LinearMap.map_zero]; rfl⟩
-    | tmul f w => exact ⟨w.val.val g₁ • f.val, Submodule.smul_mem _ _ (hp f.2), fun g ↦ mul_comm _ _⟩
+    | tmul f w => exact ⟨w.val.val g₁ • f.val, Submodule.smul_mem _ _ (hp f.2),
+      fun g ↦ mul_comm _ _⟩
     | add x y hx hy =>
       obtain ⟨θ, hθ, h2⟩ := hx
       obtain ⟨θ', hθ', h3⟩ := hy
-      exact ⟨θ + θ', add_mem hθ hθ', fun g ↦ by rw [LinearMap.map_add, LinearMap.map_add, ← h2, ← h3]; rfl⟩
+      exact ⟨θ + θ', add_mem hθ hθ', fun g ↦ by
+        rw [LinearMap.map_add, LinearMap.map_add, ← h2, ← h3]; rfl⟩
   have h2 : ∀ w ∈ coeffSpace N, ∃ θ ∈ isotypic b A, ∀ g, θ.val g = w.val (g⁻¹ * g₁) :=
     fun w hw ↦ by
       induction hw using Submodule.span_induction with
@@ -538,7 +541,8 @@ theorem eq_fundamental_of_tensor {ι : Type*} {d : ι → Type*}
       | smul r x _ hx =>
         obtain ⟨θ, hθ, h2⟩ := hx
         exact ⟨r • θ, Submodule.smul_mem _ _ hθ, fun g ↦ by rw [smul_apply, smul_apply, h2]⟩
-  have h3 : ∀ t, ∃ θ ∈ isotypic b A, ∀ g, θ.val g = evalTwo 1 (g⁻¹ * g₁) (tensorIncl p q t) := fun t ↦ by
+  have h3 : ∀ t, ∃ θ ∈ isotypic b A, ∀ g, θ.val g = evalTensor 1 (g⁻¹ * g₁) (tensorIncl p q t) :=
+      fun t ↦ by
     induction t using TensorProduct.induction_on with
     | zero => exact ⟨0, zero_mem _, fun g ↦ by rw [LinearMap.map_zero, LinearMap.map_zero]; rfl⟩
     | tmul f w =>
@@ -547,7 +551,8 @@ theorem eq_fundamental_of_tensor {ι : Type*} {d : ι → Type*}
     | add x y hx hy =>
       obtain ⟨θ, hθ, h2⟩ := hx
       obtain ⟨θ', hθ', h3⟩ := hy
-      exact ⟨θ + θ', add_mem hθ hθ', fun g ↦ by rw [LinearMap.map_add, LinearMap.map_add, ← h2, ← h3]; rfl⟩
+      exact ⟨θ + θ', add_mem hθ hθ', fun g ↦ by
+        rw [LinearMap.map_add, LinearMap.map_add, ← h2, ← h3]; rfl⟩
   obtain ⟨θ, hθ, h4⟩ := h1 t
   obtain ⟨θ', hθ', h5⟩ := h3 t
   have h6 : θ = θ' := ext fun g ↦ by
@@ -626,7 +631,7 @@ theorem eq_fundamental_of_spaces (hN : 2 ≤ N) {ι : Type*} {d : ι → Type*}
     (hf₀' : f₀ ≠ 0) : J = A := by
   have : Nontrivial p := ⟨⟨⟨f₀, hf₀⟩, 0, fun h ↦ hf₀' (congrArg Subtype.val h)⟩⟩
   obtain ⟨t, ht0, ht⟩ := exists_invariant_tensor_functions hN hT hz₀ hA hB hcasA hcasB hzA hzB
-  exact eq_fundamental_of_tensor hb φ hp hq ht0 fun g h ↦ evalTwo_mul_left hT ht g h
+  exact eq_fundamental_of_tensor hb φ hp hq ht0 fun g h ↦ evalTensor_mul_left hT ht g h
 
 /-- **The fundamental representation is determined by its Casimir number and its triality.** Let
 `N ≥ 2`, and let `A` be the member of a complete family of irreducible representations of `SU(N)`
@@ -643,7 +648,8 @@ theorem eq_fundamental_of_casimir_eq (hN : 2 ≤ N) {ι : Type*} {d : ι → Typ
     (hz : R.rep J z₀ = rootN N • 1) : J = A := by
   obtain ⟨x₀⟩ := nonempty_of_isIrreducible _ (R.irreducible J)
   refine eq_fundamental_of_spaces hN hb hT φ hz₀ (p := isotypic b J) (q := coeffSpace N) le_rfl
-    le_rfl (fun i j f hf ↦ leftGen_mem_isotypic hb _ hf) (fun i j f hf ↦ leftGen_mem_coeffSpace _ hf)
+    le_rfl (fun i j f hf ↦ leftGen_mem_isotypic hb _ hf)
+    (fun i j f hf ↦ leftGen_mem_coeffSpace _ hf)
     (casimir_of_mem_isotypic hC hJ) (casimir_of_mem_coeffSpace hT)
     (leftHom_centre_of_mem_isotypic hb hz) (leftHom_centre_of_mem_coeffSpace hz₀)
     (basis_mem_isotypic ⟨J, x₀, x₀⟩) (b.ne_zero _)
