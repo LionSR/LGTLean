@@ -474,6 +474,7 @@ theorem act_sub_eq_frozenEnergy (h : IsLocalHop 𝔄 𝓗 m φ S) (M : ℕ) {ψ 
     ← sum_siteEnergy_add_frozenEnergy m φ M x, Complex.ofReal_add]
   ring
 
+omit [DecidableEq E] in
 /-- The error for a given tail, with the distances cut off at `R`. -/
 private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈ 𝔄.region (S k))
     (hNs : ∀ k, IsSelfAdjoint (N k)) {J δ : ℝ} (hJ : ∀ k, ‖hop 𝓗 k‖ ≤ J) (hδ0 : 0 ≤ δ)
@@ -595,6 +596,7 @@ private theorem error_aux (h : IsLocalHop 𝔄 𝓗 m φ S) (hN : ∀ k, N k ∈
       (mul_le_mul_of_nonneg_left (sum_sqrt_pow_div_factorial_depth_le hb hx0 R) (by positivity))
       (mul_le_mul_of_nonneg_left (sum_pow_div_factorial_depth_le hb hx0 R) (by positivity))
 
+omit [DecidableEq E] in
 /-- **The error of a local observable for a given flux tail.** Let `u' = -i H u` with `‖u(s)‖ ≤ U`,
 and let the part of `u(s)` with `|m_e| ≥ M - 1` have norm at most `η` for every `e` and every `s`
 between `0` and `t`, with `√q η ≤ θ² U`. Then the simulator `T` with the levels `|m_e| < M` and
@@ -661,6 +663,7 @@ theorem norm_local_observable_sub_le_of_tail (h : IsLocalHop 𝔄 𝓗 m φ S)
     show 2 * (b : ℝ) ^ 2 * (J + δ) * |t| = b * x by rw [hx]; ring]
   ring
 
+omit [DecidableEq E] in
 /-- **The error of a local observable does not depend on the volume.** Let `u' = -i H u` in
 `ℓ²(X)`, let `u(0)` be supported on the configurations with `|m_e| < a` for all `e`, and let
 `‖h_k‖ ≤ J`, where `H = Σ_e φ_e(m_e) + Σ_k h_k` has the locality of `LGT.FluxTail.IsLocalHop`, every
@@ -684,6 +687,7 @@ theorem norm_local_observable_sub_le (h : IsLocalHop 𝔄 𝓗 m φ S)
           (8 * J * √q * Real.exp (2 * b ^ 3 * (J + δ) * |t| +
               (Real.sinh 1 * b * J * |t| - D) / 2) +
             2 * δ * Real.exp (2 * b ^ 2 * (J + δ) * |t|))) := by
+  classical
   -- the norm is conserved
   have hU : ∀ s, ‖u s‖ ≤ ‖u 0‖ := fun s ↦ by
     have h1 := norm_weight_le 𝓗 (f := fun _ ↦ 0) (C := 0) (fun _ ↦ le_rfl) (w := fun _ ↦ 0)
@@ -791,8 +795,8 @@ theorem norm_local_observable_sub_le_of_sparse (h : IsLocalHop 𝔄 𝓗 m φ S)
               (Real.sinh 1 * (q * n) * J * |t| - D) / 2) +
             2 * δ * Real.exp (2 * (q * n) ^ 2 * (J + δ) * |t|))) := by
   classical
-  have h1 := norm_local_observable_sub_le h hN hNs hJ hδ0 hJ0 hδ hq (card_near_support_le hn hq) hu hg h0 D
-    hO t
+  have h1 := norm_local_observable_sub_le h hN hNs hJ hδ0 hJ0 hδ hq (card_near_support_le hn hq)
+    hu hg h0 D hO t
   push_cast at h1
   have h2 : ((reach S Y 0).card : ℝ) ≤ Y.card * n := by exact_mod_cast card_reach_zero_le hn Y
   refine h1.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
