@@ -46,14 +46,15 @@ theorem couplingProb_exp (x : ℝ) :
 
 /-! ### The shells -/
 
-/-- **Bad shells are rare**, if the dual correlations decay. -/
-theorem exists_hasRareBadShells {M : Set ℕ} {κ b J : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b) (hJ : 0 < J)
-    (H : HasDualDecay M κ b) : ∃ h > 0, HasRareBadShells M κ b J h := by
+/-- **Bad shells are rare**, if the dual correlations decay, with constants that depend on `κ` and
+on the time steps only through those of the decay. -/
+theorem exists_rareBadShellsWith {b J C₁ κ₁ : ℝ} (hb : 0 < b) (hJ : 0 < J) (hC₁ : 0 ≤ C₁)
+    (hκ₁ : 0 < κ₁) : ∃ h > 0, ∃ C₀ c₀ : ℝ, 0 ≤ C₀ ∧ 0 < c₀ ∧ ∀ (κ : ℝ) (M : Set ℕ), 0 ≤ κ →
+      DualDecayWith C₁ κ₁ M κ b → RareBadShellsWith C₀ c₀ 1 M κ b J h := by
   classical
-  obtain ⟨C₁, κ₁, hC₁, hκ₁, H⟩ := H
   obtain ⟨s₀, C, c, hs₀, hC, hc, hmain⟩ :=
     exists_notGood_le hJ (β := 2 * b) (by positivity) hC₁ hκ₁ 5
-  refine ⟨s₀, hs₀, C, c, hC.le, hc, 1, fun m hm s hs n x k hk hx η ↦ ?_⟩
+  refine ⟨s₀, hs₀, C, c, hC.le, hc, fun κ M hκ H m hm s hs n x k hk hx η ↦ ?_⟩
   have hm0 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
   have hy : 0 < 1 / ((m : ℝ) + 1) := by positivity
   have hp := plaqCoupling_mem (κ := 1 / ((m : ℝ) + 1) * κ) (b := 1 / ((m : ℝ) + 1) * b)
@@ -134,5 +135,12 @@ theorem exists_hasRareBadShells {M : Set ℕ} {κ b J : ℝ} (hκ : 0 ≤ κ) (h
       rw [one_sub_couplingProb_tanh]
       push_cast
       ring_nf
+
+/-- **Bad shells are rare**, if the dual correlations decay. -/
+theorem exists_hasRareBadShells {M : Set ℕ} {κ b J : ℝ} (hκ : 0 ≤ κ) (hb : 0 < b) (hJ : 0 < J)
+    (H : HasDualDecay M κ b) : ∃ h > 0, HasRareBadShells M κ b J h := by
+  obtain ⟨C₁, κ₁, hC₁, hκ₁, H⟩ := H
+  obtain ⟨h, hh, C₀, c₀, hC₀, hc₀, h1⟩ := exists_rareBadShellsWith hb hJ hC₁ hκ₁
+  exact ⟨h, hh, C₀, c₀, hC₀, hc₀, 1, h1 κ M hκ H⟩
 
 end LGT.Z2
