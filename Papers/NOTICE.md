@@ -357,6 +357,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2405.08273v2](https://arxiv.org/abs/2405.08273v2) | From the Quantum Breakdown Model to the Lattice Gauge Theory | Y.-M. Hu, B. Lian | `revised_manuscript.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12907v1](https://arxiv.org/abs/2604.12907v1) | Hilbert Space Fragmentation from Generalized Symmetries | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
 | [arXiv:1211.6947v3](https://arxiv.org/abs/1211.6947v3) | On the decoupling of mirror fermions | Chen Chen, Joel Giedt, Erich Poppitz | `gw345_rev2.tex` | arXiv nonexclusive |
+| [arXiv:1912.12102v2](https://arxiv.org/abs/1912.12102v2) | Domino tilings of cylinders: the domino group and connected components under flips | Nicolau C. Saldanha | `regulardisk.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2209.03109v3](https://arxiv.org/abs/2209.03109v3) | 3D domino tilings: irregular disks and connected components under flips | Raphael de Marreiros | `irregdisks.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2605.00979v2](https://arxiv.org/abs/2605.00979v2) | Universality of Quantum Gates in Particle and Symmetry Constrained Subspaces | Andreas Stergiou, Nicolas PD Sawaya | `lie_qc.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
