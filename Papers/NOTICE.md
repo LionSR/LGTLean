@@ -392,6 +392,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2609.18969v1](https://arxiv.org/abs/2609.18969v1) | A Gauge Sign Rule for Quantum Rotor Networks | Swagata Acharya | `paper.tex` | CC BY 4.0 |
 | [arXiv:1810.00853v1](https://arxiv.org/abs/1810.00853v1) | Simulations of SU(2) lattice gauge theory with dynamical reduced staggered fermions | Simon Catterall, Nouman Butt | `SU2.tex` | arXiv nonexclusive |
 | [arXiv:1112.1855v2](https://arxiv.org/abs/1112.1855v2) | Non-abelian gauged NJL models on the lattice | Simon Catterall, Richard Galvez, Jay Hubisz, Dhagash Mehta, Aarti Veernala | `4fermiPRD.tex` | arXiv nonexclusive |
+| [arXiv:2208.04182v4](https://arxiv.org/abs/2208.04182v4) | Discrete Abelian lattice gauge theories on a ladder and their dualities with quantum clock models | Sunny Pradhan, Andrea Maroncelli, Elisa Ercolessi | `main.tex` | CC BY 4.0 |
+| [arXiv:2512.14833v2](https://arxiv.org/abs/2512.14833v2) | Sign-problem landscape of dimer, loop, and ground state sectors of a U(1) quantum link model | Pallabi Dey, Debasish Banerjee, Emilie Huffman | `letterV3_noblue.tex` | CC BY 4.0 |
+| [arXiv:2602.22332v1](https://arxiv.org/abs/2602.22332v1) | Interplay of Gauss Law and the fermion sign problem in quantum link models with dynamical matter | Pallabi Dey, Debasish Banerjee, Emilie Huffman | `meron.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

@@ -1,0 +1,71 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauss's Law Codes in Three and More Dimensions: the Length Bound}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Modi, Nagano, Honda, Yoshioka and Bauer, \emph{Arbitrary-Distance Quantum
+Error Correction with Gauss's Law for $\mathbb Z_2$ Lattice Gauge Theory},
+arXiv:2608.00165v1, file \texttt{sections/sec3.tex}. The classical Gauss's
+law code copies the site bit $S_{\mathbf n}$ $p_{\mathbf n}$ times and the link
+bit $L_{\mathbf n,\mu}$ $q_{\mathbf n,\mu}$ times, positive integers, and keeps
+the assignments satisfying the Gauss law for every choice of representatives
+(Definition \texttt{def:gaussclassical}, lines 207--223), on the periodic
+lattice $\Lambda=\prod_\mu[0,N_\mu)$ (\texttt{sections/sec2.tex}, lines
+572--575). Its length is $n_{\mathrm{out}}=\sum p+\sum q$; its distance is the
+minimal weight of an open or closed flux string (Lemma
+\texttt{lem:gaussdistance}, lines 254--288). The minimal length for distance
+$d$ is determined for $D=1$ and $D=2$ (Theorems \texttt{thm:optimal1D},
+\texttt{thm:optimal2D}, lines 351--364 and 429--445; proofs in
+\texttt{appendices/A.tex}, lines 5--149): $n_{\mathrm{out}}/N=(d+1)/2$ for
+$D=1$, and for $D=2$ it is $3$ for $d=3$, $7d/8$ for even $d$ and $(7d+1)/8$
+for odd $d>3$. Line 340: ``The extension to higher dimensions follows
+straightforwardly once the 2D case is understood, and we do not write it
+explicitly here.''
+
+\section{Statement}
+
+For every $D\ge2$: if every nonzero codeword has weight at least $d$, then
+\[
+  8\,n_{\mathrm{out}}\ \ge\ \bigl((2D+3)d+(d\bmod 2)\bigr)N .
+\]
+For $d=3$ the minimal length is $(D+1)N$. By a computation the bound is sharp for $D=3$ and
+$4\le d\le9$ by integer programming ($n_{\mathrm{out}}/N=4.5$, $5.75$, $6.75$,
+$8$, $9$, $10.25$).
+
+\emph{Proof.} For a plaquette let $v$ be the sum of its four site
+multiplicities and $l$ that of its four link multiplicities. The four one-link
+strings give $2v+l\ge4d$ and the closed string around the plaquette gives
+$l\ge d$, hence $2v+2Dl\ge(2D+3)d$, and the left side is even. Sum over the
+$DN$ plaquettes $(\mathbf n,\mu,\sigma\mu)$, $\sigma$ a fixed-point-free
+permutation of the directions: every site is a corner of $4D$ of them and every
+link lies on four, so the left side sums to $8D\,n_{\mathrm{out}}$. For $D=2$
+this is the argument of \texttt{appendices/A.tex}, lines 104--137.
+
+\section{Formal status}
+
+\texttt{LGTLean/Examples/GaussLawCode.lean}. The code is
+\texttt{LGT.GaussLawCode.code}, Definition \texttt{def:gaussclassical} with
+all representatives, on $\prod_\mu\mathbb Z/L_\mu$.
+\texttt{le\_eight\_mul\_numBits} proves the bound for $D\ge2$, every
+$L_\mu\ge2$ and positive link multiplicities, from ``every nonzero codeword has
+weight at least $d$''; these hypotheses are weaker than the source's
+($N_\mu\ge d$, $N_\mu$ even, lines 328--331).
+\texttt{minimal\_numBits\_distance\_three} proves $n_{\mathrm{out}}\ge(D+1)N$
+for positive multiplicities and that $p=q=1$ has distance exactly three when
+every $L_\mu\ge3$. The sharpness of the bound for $D\ge3$ and the integer
+programs are not formalized.
+
+\end{document}
