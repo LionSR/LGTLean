@@ -1968,9 +1968,12 @@ import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
+import LGTLean.Reduction.FluxConversion
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSpread
+import LGTLean.Reduction.FluxStep
+import LGTLean.Reduction.FluxSteps
 import LGTLean.Reduction.FluxTail
 import LGTLean.Reduction.FluxTailBasis
 import LGTLean.Reduction.FluxTailDynamics
