@@ -4009,8 +4009,17 @@ Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,Va
 `Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
 record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md)): one vacuum with a gap
 that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
-(`LGT.YangMills.exists_lowStates_torus_mass`). Left: the density in the vacuum, its entropy, and the comparison with the
-theorems for larger masses.
+(`LGT.YangMills.exists_lowStates_torus_mass`). With a mass of either sign the staggered density
+in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
+`Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). Left: the entropy
+of the vacuum, and the comparison with the theorems for larger masses.
+
+Massless quarks at positive temperature, record in
+[`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
+temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
+matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
+with a midpoint (`Realization/SplitLink.lean`). Left: reflection positivity of the lattice theory, the exponential moment of
+the number of walls, the count of contours, and the decay of correlations at higher temperature.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of

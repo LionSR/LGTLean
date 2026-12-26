@@ -314,6 +314,7 @@ import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
+import LGTLean.Examples.PatternMassDensity
 import LGTLean.Examples.PatternMassTerms
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
@@ -395,6 +396,7 @@ import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
 import LGTLean.Examples.StaggeredQEDStrongCoupling
 import LGTLean.Examples.StaggeredStrongCoupling
+import LGTLean.Examples.StaggeredTransition
 import LGTLean.Examples.StarBonds
 import LGTLean.Examples.StaticChargeSinglet
 import LGTLean.Examples.StatorMagneticAngle
@@ -2193,6 +2195,7 @@ import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
+import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalMeanEnergy
@@ -2223,6 +2226,7 @@ import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
 import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
+import LGTLean.Reduction.VacuumDensity
 import LGTLean.Reduction.VacuumEquation
 import LGTLean.Reduction.VacuumExchange
 import LGTLean.Reduction.VacuumExchangeSpace
