@@ -1,6 +1,6 @@
 # The ground state of the `SU(2)` chain with fermions is unique
 
-Status: **proved in Lean** for the group `SU(2)`, one flavour, an open chain, no cutoff of the electric field. `LGT.SU2OpenChain.exists_unique_groundState` (`LGTLean/Examples/SU2ChainGroundState.lean`). `SU(N)`, `N ≥ 3`: a paper argument, section 5.
+Status: **proved in Lean** for the group `SU(2)`, one flavour, an open chain, no cutoff of the electric field. `LGT.SU2OpenChain.exists_unique_groundState` (`LGTLean/Examples/SU2ChainGroundState.lean`). `SU(N)` without static charges: also in Lean, section 5.
 
 ## 1. What is proved
 
@@ -43,9 +43,9 @@ and by zero on all others (`LGT.SpinHalfChain.hop_state`). The reversed hop is t
 
 If no fermion can hop to the left, the path is `F…F0…0`, or `F…FU…U0…0`, or `F…FD…D0…0` between the given ends, and the number of fermions and the spins at the ends determine which one (`LGT.SpinHalfChain.eq_of_stuck`). So every path is connected with this one. The theorem of Perron and Frobenius gives the claim (`LGT.exists_unique_groundState_of_family`, where the signs are a hypothesis on a family of orthogonal vectors).
 
-## 5. `SU(N)`: not in Lean
+## 5. `SU(N)`
 
-The operators `E_{vw} = Σ_a c†_{va} c_{wa}` represent `gl_{L+1}` and commute with the charges. The basis in which the numbers and the squares of the charges of the initial parts are diagonal is the Gelfand–Tsetlin basis for `gl_1 ⊂ gl_2 ⊂ …`, and there `E_{v,v+1}` has nonnegative elements. This is standard in representation theory; the sources were not opened, and it is not used in Lean. It was compared with numerical matrices for `SU(2)`, `L ≤ 5`, and `SU(3)`, `L ≤ 3`, at one number of fermions for each `L`: the labels are not degenerate, all states are connected, and no element has a wrong phase. This is a test and no proof.
+Without static charges the theorem is proved in Lean for every `SU(N)`, with a basis of chains of Young diagrams: [`sun_chain_ground_state.md`](sun_chain_ground_state.md). For `SU(2)` the present proof gives more: static charges, the overlaps with all states of the flux basis, and an explicit form of the states.
 
 With several flavours at a vertex, on a ring or in more dimensions the argument fails: the hops can close loops around which the phases do not cancel, or the labels do not determine the state.
 
@@ -57,4 +57,4 @@ With several flavours at a vertex, on a ring or in more dimensions the argument 
 
 ## 7. Open
 
-The signs for `SU(N)` in Lean. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).
+Static charges for `SU(N)`, `N ≥ 3`. For massless fermions the ground state is unique among all numbers of fermions together: [`su2_chain_vacuum.md`](su2_chain_vacuum.md); with a staggered mass this is open. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).

@@ -37,44 +37,48 @@ open RepFunctions SpinHalfChain SU2Irreps
 
 variable {G : Type*} [Group G] {V : Type*} [LinearOrder V] [Fintype V]
 
+section Colours
+
+variable {n : Type*} [Fintype n] [LinearOrder n]
+
 section
 
-variable (V) (D : G →* Matrix (Fin 2) (Fin 2) ℂ)
+variable (V) (D : G →* Matrix n n ℂ)
 
 /-- The creation operator with its string. -/
-def jwCd (v : V) (a : Fin 2) : Module.End ℂ (⨂[ℂ] _ : V, FermionFock.Fock (Fin 2)) :=
+def jwCd (v : V) (a : n) : Module.End ℂ (⨂[ℂ] _ : V, FermionFock.Fock n) :=
   (matterSystem (fermions V D)).jwCreation (fun _ ↦ FermionFock.parity) v a
 
 /-- The annihilation operator with its string. -/
-def jwC (v : V) (a : Fin 2) : Module.End ℂ (⨂[ℂ] _ : V, FermionFock.Fock (Fin 2)) :=
+def jwC (v : V) (a : n) : Module.End ℂ (⨂[ℂ] _ : V, FermionFock.Fock n) :=
   (matterSystem (fermions V D)).jwAnnihilation (fun _ ↦ FermionFock.parity) v a
 
 /-- The state without fermions. -/
-def emptyState : ⨂[ℂ] _ : V, FermionFock.Fock (Fin 2) := PiTensorProduct.tprod ℂ fun _ ↦ 1
+def emptyState : ⨂[ℂ] _ : V, FermionFock.Fock n := PiTensorProduct.tprod ℂ fun _ ↦ 1
 
 /-- The product of the occupation bases of the vertices. -/
 def occupationBasis :
-    Module.Basis (V → Finset (Fin 2)) ℂ (⨂[ℂ] _ : V, FermionFock.Fock (Fin 2)) :=
-  Basis.piTensorProduct fun _ ↦ FermionFock.basis (Fin 2)
+    Module.Basis (V → Finset n) ℂ (⨂[ℂ] _ : V, FermionFock.Fock n) :=
+  Basis.piTensorProduct fun _ ↦ FermionFock.basis n
 
 end
 
-variable {D : G →* Matrix (Fin 2) (Fin 2) ℂ}
+variable {D : G →* Matrix n n ℂ}
 
 /-- Two operators at one vertex have no string. -/
-theorem jwCd_mul_jwC (v : V) (a a' : Fin 2) :
+theorem jwCd_mul_jwC (v : V) (a a' : n) :
     jwCd V D v a * jwC V D v a' = siteEnd v (FermionFock.cdag a * FermionFock.c a') :=
   (matterSystem (fermions V D)).jw_same (fun _ ↦ FermionFock.parity)
     (fun _ ↦ FermionFock.parity_mul_self) v _ _
 
 omit [LinearOrder V] in
-theorem isAdjoint_c (a : Fin 2) :
-    IsAdjoint (FermionFock.basis (Fin 2)) (FermionFock.c a) (FermionFock.cdag a) :=
+theorem isAdjoint_c (a : n) :
+    IsAdjoint (FermionFock.basis n) (FermionFock.c a) (FermionFock.cdag a) :=
   fun u v ↦ FermionFock.inner_c a u v
 
 omit [LinearOrder V] in
 theorem isAdjoint_parity :
-    IsAdjoint (FermionFock.basis (Fin 2)) FermionFock.parity FermionFock.parity := fun u v ↦ by
+    IsAdjoint (FermionFock.basis n) FermionFock.parity FermionFock.parity := fun u v ↦ by
   have h1 := FermionFock.fockInner_parity_left u v
   rwa [FermionFock.fockInner_eq_basisInner] at h1
 
@@ -83,13 +87,13 @@ theorem isUnitary_matterSystem : (matterSystem (fermions V D)).IsUnitary
   link_adjoint e := e.elim
   link_invertible e := e.elim
   link_transpose e := e.elim
-  matter_adjoint _ a := (isAdjoint_c a).siteEnd (b := fun _ : V ↦ FermionFock.basis (Fin 2))
-  string_adjoint _ := isAdjoint_parity.siteEnd (b := fun _ : V ↦ FermionFock.basis (Fin 2))
+  matter_adjoint _ a := (isAdjoint_c a).siteEnd (b := fun _ : V ↦ FermionFock.basis n)
+  string_adjoint _ := isAdjoint_parity.siteEnd (b := fun _ : V ↦ FermionFock.basis n)
   string _ := FermionFock.isJWString_parity D
   car _ := FermionFock.isCAR D
 
 /-- The operators with strings are adjoint to each other. -/
-theorem isAdjoint_jw (v : V) (a : Fin 2) :
+theorem isAdjoint_jw (v : V) (a : n) :
     IsAdjoint (occupationBasis V) (jwC V D v a) (jwCd V D v a) :=
   isUnitary_matterSystem.isAdjoint_jwAnnihilation v a
 
@@ -117,27 +121,27 @@ theorem isFermion_jw : IsFermion (jwCd V D) (jwC V D) (emptyState V) where
     exact (congrArg ((matterSystem (fermions V D)).jwString (fun _ ↦ FermionFock.parity) v)
       h1).trans (map_zero _)
   ne_zero h := by
-    have h1 : basisInner (occupationBasis V) (emptyState V) (emptyState V) = 1 := by
+    have h1 : basisInner (occupationBasis V (n := n)) (emptyState V) (emptyState V) = 1 := by
       rw [occupationBasis, emptyState, basisInner_piTensorProduct_tprod]
       exact Finset.prod_eq_one fun _ _ ↦ FermionFock.inner_one_one
     rw [h, map_zero] at h1
     exact zero_ne_one h1
   unique ψ hψ := by
-    have h1 : ∀ S : V → Finset (Fin 2), S ≠ (fun _ ↦ ∅) → (occupationBasis V).repr ψ S = 0 := by
+    have h1 : ∀ S : V → Finset n, S ≠ (fun _ ↦ ∅) → (occupationBasis V).repr ψ S = 0 := by
       intro S hS
       obtain ⟨v, hv⟩ := Function.ne_iff.1 hS
       obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.1 hv
       have h2 : (jwCd V D v a * jwC V D v a) (occupationBasis V S) = occupationBasis V S := by
         rw [jwCd_mul_jwC, occupationBasis, Basis.piTensorProduct_apply, siteEnd_tprod]
-        have h3 : (FermionFock.cdag a * FermionFock.c a) (FermionFock.basis (Fin 2) (S v)) =
-            FermionFock.basis (Fin 2) (S v) := by
+        have h3 : (FermionFock.cdag a * FermionFock.c a) (FermionFock.basis n (S v)) =
+            FermionFock.basis n (S v) := by
           have h4 := FermionFock.number_basis a (S v)
           rwa [ite_eq_left ha] at h4
         rw [h3, Function.update_eq_self]
       rw [← basisInner_basis_left, ← h2, mul_apply_eq_comp, (isAdjoint_jw v a).symm, hψ v a,
         map_zero]
     refine Submodule.mem_span_singleton.2 ⟨(occupationBasis V).repr ψ fun _ ↦ ∅, ?_⟩
-    have h2 : occupationBasis V (fun _ ↦ ∅) = emptyState V := by
+    have h2 : occupationBasis V (n := n) (fun _ ↦ ∅) = emptyState V := by
       rw [occupationBasis, Basis.piTensorProduct_apply, emptyState]
       simp only [FermionFock.basis_empty]
     rw [← h2]
@@ -146,6 +150,10 @@ theorem isFermion_jw : IsFermion (jwCd V D) (jwC V D) (emptyState V) where
     split_ifs with h3
     · rw [← h3, smul_eq_mul, mul_one]
     · rw [smul_zero, h1 S (Ne.symm h3)]
+
+end Colours
+
+variable {D : G →* Matrix (Fin 2) (Fin 2) ℂ}
 
 /-- The number of fermions of a vertex. -/
 theorem siteNumber_jw (v : V) :
