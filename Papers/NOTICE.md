@@ -388,6 +388,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2405.19293v3](https://arxiv.org/abs/2405.19293v3) | Fault-tolerant simulation of Lattice Gauge Theories with gauge covariant codes | L. Spagnoli, A. Roggero, N. Wiebe | `main.tex` | CC BY 4.0 |
 | [arXiv:2511.13721v2](https://arxiv.org/abs/2511.13721v2) | Quantum Error Correction Codes for Truncated SU(2) Lattice Gauge Theories | Xiaojun Yao | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2608.00165v1](https://arxiv.org/abs/2608.00165v1) | Arbitrary-Distance Quantum Error Correction with Gauss's Law for $\mathbb Z_2$ Lattice Gauge Theory | Neel S. Modi, Lento Nagano, Masazumi Honda, Nobuyuki Yoshioka, Christian W. Bauer | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1911.07877v2](https://arxiv.org/abs/1911.07877v2) | Quasilocalized dynamics from confinement of quantum excitations | Alessio Lerose, Federica Maria Surace, Paolo Pietro Mazza, Gabriele Perfetto, Mario Collura, Andrea Gambassi | `arxiv_v2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2609.18969v1](https://arxiv.org/abs/2609.18969v1) | A Gauge Sign Rule for Quantum Rotor Networks | Swagata Acharya | `paper.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
