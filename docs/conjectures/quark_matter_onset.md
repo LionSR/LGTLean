@@ -99,6 +99,10 @@ effective Hamiltonian to fourth order with an error that is extensive and unifor
 - de Forcrand and Fromm, arXiv:0907.1915v2: one flavour of massless staggered quarks on a Euclidean lattice at infinite coupling, by Monte Carlo. At `T = 0` the transition to the dense phase is strongly first order. The
   measured potential of two baryons has a strong attraction for nearest neighbours, explained by an excluded volume for the mesons, and a slight repulsion at distance `a√2`. Near `μ_c` with a large staggered mass the
   added baryons all sit on `A`, so the attractive distance does not occur, and `a√2` is one of the two distances (with `2a`) at which the repulsion of section 3 acts. The two models differ in mass and in the treatment of time.
+- Tomboulis, arXiv:1304.4678v2 and arXiv:1403.0664v2: `SU(N_c)` with `N_f` flavours of **massless** staggered quarks on a Euclidean lattice. A cluster expansion is proved to converge for
+  sufficiently large `μ` and sufficiently small `β`, at every temperature, uniformly in the volume (inequality (3.17) of the second paper), so there is no spontaneous breaking of chiral symmetry there. This is an earlier
+  rigorous result on the dense side at strong coupling, the counterpart of `hasGappedVacuum_chemicalPotential_filled` in section 1. It has no statement on the value of `μ` at which the dense phase begins, on the energies, or
+  on small `μ`; the mass is zero and time is discrete with the spacing of space. The introduction, inequalities (3.15) to (3.18) and section 4 of the second paper were read, of the first the abstract.
 - Bringoltz and Svetitsky, arXiv:hep-lat/0211018v2: the effective Hamiltonian at strong coupling and nonzero baryon density, a generalized antiferromagnet, in a `1/N_c` expansion.
 - Bringoltz, arXiv:hep-lat/0612010v1: the effective action at nonzero chemical potential suggests a crystal, a chiral density wave, which mean-field theory finds unstable.
 
