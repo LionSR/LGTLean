@@ -2734,6 +2734,10 @@ be moved to QICLean. The largest eigenvalue of the
 reduced density matrix on the triangular lattice is identified for row weights `a ≥ 2`. Left: different weights at the
 cut, and this eigenvalue for `a < 2`.
 
+Dimers and loops on a torus (`Models/QuantumDimer/DimerLoop.lean`, record in
+[`conjectures/dimer_loop_moves.md`](conjectures/dimer_loop_moves.md)): the plaquette moves connect every flux sector that is not
+extreme, a statement given without proof in arXiv:2305.07012, and a frozen extreme sector. `Net/HeightMoves.lean` is to be moved to QICLean.
+
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
 property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph

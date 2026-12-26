@@ -330,6 +330,7 @@ import LGTLean.Models.PureGauge.StrongCouplingGap
 import LGTLean.Models.PureGauge.TorusVortices
 import LGTLean.Models.QuantumDimer.BoundaryProbability
 import LGTLean.Models.QuantumDimer.CylinderCut
+import LGTLean.Models.QuantumDimer.DimerLoop
 import LGTLean.Models.QuantumDimer.TriangularCut
 import LGTLean.Models.QuantumDimer.TriangularDensity
 import LGTLean.Models.QuantumLink.CellComplex
@@ -546,6 +547,7 @@ import LGTLean.Net.GroundVectorLimit
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
 import LGTLean.Net.HeatBathHamiltonian
+import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
 import LGTLean.Net.InterlacedDrive
