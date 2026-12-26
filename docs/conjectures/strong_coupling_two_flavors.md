@@ -173,6 +173,15 @@ they were not exhaustive.
 charged meson loop "the total weight remains positive", only when baryons are present; without baryons it confirms it.
 W. Unger, PoS LATTICE2023 176, repeats that there is no sign problem at nonzero baryon and isospin density.
 
+**More than two flavors.** No source was found that states positivity for a specific three-flavor weight, but
+arXiv:2112.11875 claims it by implication. Its abstract, line 22, says that the generalizations, among them "the flavor
+dependence", allow investigations "that are sign problem-free". Line 364: "Only the non-trivial contribution … and its
+generalizations for N_f > 2 induce minus signs. Those link states can be resummed and diagonalized". Line 371: "All states …
+for N_f = 2, 3 contribute with a weight 1, although some dimer-based link weights are negative." The explicit statement in
+line 164, "remains sign problem-free", is for `N_f = 2` only. Line 371 is about static states, which is consistent with the
+model; the conclusion that no signs remain fails for three flavors. arXiv:2212.11328, line 216, gives `d = 2074` hadron states
+for `N_f = 3`, which is the sum of the dimensions above.
+
 **The site states.** B. Bringoltz and B. Svetitsky, hep-lat/0211018, treat the Hamiltonian theory at strong coupling. Their site
 states are color singlets in the representation with `N_c` columns and a number of rows fixed by the baryon number, as
 here.
