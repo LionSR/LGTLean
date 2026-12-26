@@ -2754,6 +2754,11 @@ classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `N
 `Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
 be moved to QICLean.
 
+Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
+[`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle
+they generate all of `⊕_k so(D_k)`, in particular on a ring with one bond between next nearest neighbours, a numerical observation of
+arXiv:2610.07173. Left: connected graphs without a triangle. Both files are to be moved to QICLean.
+
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
 property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
