@@ -168,6 +168,7 @@ gauge-invariant ones (for `J` small against `E₁`), and since every step commut
 Successive local block-diagonalization with bounds uniform in the volume: Fröhlich and Pizzo, arXiv:1812.02457 (chains, bounded interactions);
 Del Vecchio, Fröhlich, Pizzo and Rossi, arXiv:1908.07450 (chains, unbounded interactions), arXiv:1908.07486 (chains, analytic in the coupling,
 nondegenerate ground state), arXiv:2007.07667 (higher dimension). Theorem A is of this kind. In arXiv:2007.07667 the unperturbed Hamiltonian is a
-sum of terms on single sites with a product vacuum; unbounded interactions are deferred there to a paper in preparation (`main.tex`, line 492,
+sum of terms on single sites with a product vacuum (a parenthesis says that the methods extend to degenerate ground states);
+unbounded interactions are deferred there to a paper in preparation (`main.tex`, line 492,
 not looked up). Theorem A differs in the unperturbed Hamiltonian, which has the terms `h_b` on pairs of sites and a local ground space of
 dimension two, and in the norm. The theorems were not compared line by line.
