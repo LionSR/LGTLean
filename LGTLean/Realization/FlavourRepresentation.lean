@@ -301,6 +301,7 @@ def flavourColour (T : ι → lieAlgebra D) (a : ι) : lieAlgebra (flavourHom F 
   (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) • flavourLie F (T a)
 
 variable (F) in
+omit [LinearOrder F] [Nonempty F] in
 theorem sq_inv_sqrt_card :
     (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) * (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) =
       (Fintype.card F : ℂ)⁻¹ := by
@@ -322,10 +323,8 @@ theorem isHermitian_flavourColour (hTh : ∀ a, (T a).val.IsHermitian) (a : ι) 
     rfl
   · simp
 
-variable [Fintype ι]
-
 /-- The generators `T_a ⊗ 1 / √N_f` have the normalization `tr(T_a T_b) = δ_{ab}/2`. -/
-theorem IsColourBasis.flavourColour [DecidableEq ι] (hT : IsColourBasis T) :
+theorem IsColourBasis.flavourColour [Finite ι] [DecidableEq ι] (hT : IsColourBasis T) :
     IsColourBasis (flavourColour F T) where
   trace_mul a b := by
     have hN : (Fintype.card F : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
@@ -333,6 +332,7 @@ theorem IsColourBasis.flavourColour [DecidableEq ι] (hT : IsColourBasis T) :
       sq_inv_sqrt_card, ← map_mul, trace_smul, trace_flavourMatrix, hT.trace_mul, smul_eq_mul,
       ← mul_assoc, inv_mul_cancel₀ hN, one_mul]
   span_eq := by
+    cases nonempty_fintype ι
     have hs : (((√(Fintype.card F))⁻¹ : ℝ) : ℂ) ≠ 0 := fun h ↦ by
       have h1 := sq_inv_sqrt_card F
       rw [h, mul_zero, eq_comm, inv_eq_zero] at h1
@@ -346,6 +346,8 @@ theorem IsColourBasis.flavourColour [DecidableEq ι] (hT : IsColourBasis T) :
     rw [map_sum]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
     rw [RepFunctions.flavourColour, smul_smul, mul_assoc, inv_mul_cancel₀ hs, mul_one, map_smul]
+
+variable [Fintype ι]
 
 /-- **The electric energy with the normalized generators of `D ⊗ 1` is `E² / N_f`.** -/
 theorem casimir_flavourColour (T : ι → lieAlgebra D) (f : Space D) :
