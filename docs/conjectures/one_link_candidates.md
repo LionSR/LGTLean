@@ -115,3 +115,25 @@ for conjectures.
 - Not pursued: 2412.01886 (statistics of excitations and cohomology of Eilenberg–MacLane
   spaces), 2608.12455 (Conjecture 1, line 1000, fermionic symmetries in 2+1 dimensions),
   2611.22928 (non-invertible cellular automata, line 1343, partly proved in a companion paper).
+
+## Ninth search, 2026-12-26: lattice chiral symmetry and anomalies, 2022–2026
+
+Sixteen arXiv queries, 241 results; the TeX of about 40 papers searched for conjectures and open
+questions.
+
+- **Answered for the named cluster with a shifted duality:** arXiv:2612.39163, line 2481; see
+  `kw_nonpalindromic_unit_cell.md`. It concerns a spin chain, not a gauge theory.
+- Too broad or physical to settle: 2501.10862, line 1021 (shift and time-reversal anomalies against
+  gravitational anomalies); 2505.20436, lines 1861–1878 (propagator zeros in symmetric mass
+  generation); 2507.21209 (classification of lattice anomalies).
+
+## Tenth search, 2026-12-26: dualities and non-invertible symmetries of lattice gauge theories
+
+Eighteen arXiv queries (two failed), 185 results; the TeX of 34 papers searched.
+
+- **Already proved elsewhere:** arXiv:2607.14861, lines 347, 1256 and 1189 (number of physical states;
+  non-Clifford stabilizers), both in Lean on the branch `claude/eloquent-newton-i1a11c`; see
+  `physical_states_power_of_two.md` for a second proof of the first.
+- Not a precise statement: 2409.10612, line 506 (the nine-fold degeneracy "should be applicable to a much
+  broader class"); 2507.16966, lines 886, 1147, 1460 (equivalence in the continuum limit); 2510.18689, line 699
+  (modulated symmetries from anomalies of higher-form symmetries).

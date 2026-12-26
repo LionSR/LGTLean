@@ -36,6 +36,9 @@ import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
 import LGTLean.Examples.ClassPreservingWilsonLoops
+import LGTLean.Examples.ClusterDuality.Chain
+import LGTLean.Examples.ClusterDuality.SelfDual
+import LGTLean.Examples.ClusterDuality.TwistedAlgebra
 import LGTLean.Examples.CompactGroupAreaLaw
 import LGTLean.Examples.CompactGroupClustering
 import LGTLean.Examples.CompactGroupExpansionAreaLaw
