@@ -1785,7 +1785,16 @@ Matrix product states for ground states of untruncated theories
   dimension is at most `exp(C log³ x)` for bounded masses and reference fluxes, and
   `x^{C log log x}` for the least energy
 - [ ] a flux tail in one sector of bounded static charges without the energy difference `ω`
-- [ ] the same for `SU(2)` in the basis of gauge-invariant states
+- [x] `SU(2)` with fermions on the open chain, untruncated, in the representation basis
+  (`States/GroundStateMPS/{SU2,SU2Gauge,SU2StrongCoupling}.lean`): if the ground state is gauge
+  invariant with a gap `Δ` over all static charges, a gauge-invariant matrix product state within `ε`
+  of it, with spins `j_l < 2Λ₀`, `Λ₀ = O(log x)`, and bond dimension `x^{C log log x}`,
+  `x = 24(L+1)/ε` (`exists_isOpenMPS_su2`); at strong coupling with no hypothesis on the gap
+  (`exists_isOpenMPS_su2_strongCoupling`)
+- [x] chains of sites and links without a local law (`UnconstrainedChain.lean`), and the projection of
+  a matrix product state onto the vectors fixed by vertex symmetries, with `q²` times the bond
+  dimension, for an arbitrary group (`InvariantProjection.lean`, `SymmetricChain.lean`) (to TNLean)
+- [ ] matrix product states for `SU(2)` from a gap among the gauge-invariant states only
 
 The ground state energy density of truncated theories, with an error that does not grow with the
 volume
@@ -2006,8 +2015,18 @@ theory these are the classical strong-coupling expansions):
   `exists_gapped_gaugeInvariant_groundState`, `exists_gapped_groundState_hypercubic`); for the
   theories truncated to `2j ≤ M` a lower bound of the second min-max value, uniformly in `M`
   (`exists_add_mul_le_energy`)
-- [ ] an upper bound of the `SU(2)` potential for `β ≠ 0`; the gap within the states without
-  charges; hopping fermions
+- [x] `SU(2)` with hopping fermions and masses `|m_v| ≥ M > 0`, untruncated
+  (`Models/SU2Lattice/HoppingGap.lean`, `Examples/StaggeredSU2StrongCoupling.lean`): with
+  `Δ = min(M, 3g²/8)` a unique gauge-invariant ground state with a gap uniform in the volume, on every
+  finite graph without self-loops (`exists_gapped_groundState_hopping`); on the open hypercubic
+  lattice, for `128|β_p| ≤ v`, `8√2|t_e| ≤ v` and `16 d(4d+1)(2d-1) e v < Δ`, the gap is at least
+  `Δ - 8d(2d-1) e v` over all static charges and twice that among the gauge-invariant states; on the
+  open chain `160√2 e t₀ < Δ` and the gap `Δ - 32√2 e t₀`. The strings of signs are absorbed into the
+  basis states by Gauss' law (`Gauge/LocalParitySign.lean`, `Reduction/HoppingMatter.lean`), and the
+  cluster expansion with matter is in `Reduction/{ClusterMatter,ClusterMatterSector,GappedVacuum}.lean`
+  (to QICLean)
+- [ ] an upper bound of the `SU(2)` potential for `β ≠ 0`; the exact gap within the states without
+  charges; `SU(2)` with massless hopping fermions
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
 - [x] pure `U(1)`: exponential decay of correlations, uniformly in the volume, and the state in
   infinite volume with its gap, see the end of this section

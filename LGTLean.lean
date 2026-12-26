@@ -74,6 +74,8 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
 import LGTLean.Examples.StaggeredQEDStrongCoupling
+import LGTLean.Examples.StaggeredSU2GroundStateMPS
+import LGTLean.Examples.StaggeredSU2StrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
@@ -138,6 +140,7 @@ import LGTLean.Gauge.Lattices.SurfacePolygon
 import LGTLean.Gauge.Link
 import LGTLean.Gauge.LinkDressing
 import LGTLean.Gauge.LinkSubdivision
+import LGTLean.Gauge.LocalParitySign
 import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterMap
 import LGTLean.Gauge.PathSteps
@@ -151,6 +154,7 @@ import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
+import LGTLean.Gauge.TouchingCount
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Colour
@@ -226,6 +230,7 @@ import LGTLean.Models.SU2Lattice.FluxTube
 import LGTLean.Models.SU2Lattice.FluxTubeExpectation
 import LGTLean.Models.SU2Lattice.FluxTubeMinimal
 import LGTLean.Models.SU2Lattice.FluxTubeNonzero
+import LGTLean.Models.SU2Lattice.HoppingGap
 import LGTLean.Models.SU2Lattice.InfiniteVolume
 import LGTLean.Models.SU2Lattice.MeanPlaquette
 import LGTLean.Models.SU2Lattice.OperatorSpinNetwork
@@ -336,6 +341,8 @@ import LGTLean.Reduction.ClusterGap
 import LGTLean.Reduction.ClusterGroundState
 import LGTLean.Reduction.ClusterInvariance
 import LGTLean.Reduction.ClusterMatrixGap
+import LGTLean.Reduction.ClusterMatter
+import LGTLean.Reduction.ClusterMatterSector
 import LGTLean.Reduction.ClusterRemoval
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ClusterSystemGap
@@ -438,6 +445,7 @@ import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.FluxTruncation
 import LGTLean.Reduction.GapDynamics
+import LGTLean.Reduction.GappedVacuum
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
 import LGTLean.Reduction.GroundStateBox
@@ -447,6 +455,7 @@ import LGTLean.Reduction.GroundStateLinkTail
 import LGTLean.Reduction.GroundStatePairs
 import LGTLean.Reduction.GroundStateSector
 import LGTLean.Reduction.HeisenbergPicture
+import LGTLean.Reduction.HoppingMatter
 import LGTLean.Reduction.HypercubicEnergyDensity
 import LGTLean.Reduction.HypercubicGauge
 import LGTLean.Reduction.InfiniteVolume
@@ -525,12 +534,19 @@ import LGTLean.States.GlobalSymmetry
 import LGTLean.States.GlobalSymmetryCF
 import LGTLean.States.GroundStateMPS.BondDimension
 import LGTLean.States.GroundStateMPS.Chain
+import LGTLean.States.GroundStateMPS.ChainHopping
 import LGTLean.States.GroundStateMPS.ConstrainedChain
+import LGTLean.States.GroundStateMPS.InvariantProjection
 import LGTLean.States.GroundStateMPS.LocalConstraint
 import LGTLean.States.GroundStateMPS.OnsiteBond
+import LGTLean.States.GroundStateMPS.SU2
+import LGTLean.States.GroundStateMPS.SU2Gauge
+import LGTLean.States.GroundStateMPS.SU2StrongCoupling
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
+import LGTLean.States.GroundStateMPS.SymmetricChain
+import LGTLean.States.GroundStateMPS.UnconstrainedChain
 import LGTLean.States.GroundStatePEPS.Fermions
 import LGTLean.States.GroundStatePEPS.GaugeTheory
 import LGTLean.States.GroundStatePEPS.GaussLaw

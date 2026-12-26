@@ -40,7 +40,7 @@ shift is cut off at the boundary of the register, that is, connects `l` with `l 
 have values in `R` on the links that `w_k` changes (`LGT.FluxTail.registerBox`). This is a local
 condition, so that `H = H' + Σ_k D_k` with local terms `D_k`, bounded by `2c`. Restore the `D_k` one
 by one. All the intermediate Hamiltonians have the gap `m`
-(`LGT.FluxTail.exists_isGappedGroundState_shiftTerm`), as the expansion of
+(`LGT.FluxTail.exists_isGappedGroundState_cutShiftTerm`), as the expansion of
 `LGTLean/Reduction/LocalShiftSystem.lean` allows coefficients that depend on the variables. By
 `LGT.norm_vectorFunctional_sub_le_sqrt` the change of the mean value of `A` due to `D_k` is at most
 a multiple of the square root of `‖D_k ψ‖` times the exponential of the distance, where `ψ` is the
@@ -61,8 +61,8 @@ theorem. The statements mention no gauge theory; the file moves to QICLean with 
 
 * `LGT.FluxTail.IsGappedGroundState.vectorFunctional_eq` — the mean values in a gapped ground state
   are determined by the Hamiltonian.
-* `LGT.FluxTail.exists_isGappedGroundState_shiftTerm` — the gap does not depend on where the shifts
-  are cut off.
+* `LGT.FluxTail.exists_isGappedGroundState_cutShiftTerm` — the gap does not depend on where the
+  shifts are cut off.
 * `LGT.FluxTail.IsFluxSystem.exists_isGapped_boxMatrix` — the truncated Hamiltonian has a gapped
   ground state.
 * `LGT.FluxTail.IsFluxSystem.norm_vectorFunctional_boxIncl_sub_le` — **truncating the flux changes
@@ -162,12 +162,12 @@ variable {R : Finset G} {c : ℝ} {w : E → G}
 
 /-- On the states with values in the register, the shift cut off at its boundary is the matrix of
 the shift between the configurations with values in the register. -/
-theorem shiftTerm_registerBox_apply {y : ℓ²(E → G, ℂ)} (hy : ∀ l, (∃ e, l e ∉ R) → y l = 0)
-    (l : E → G) : shiftTerm c w (registerBox R w) y l =
-      cut {l : E → G | ∀ e, l e ∈ R} (shiftTerm c w Set.univ y) l := by
+theorem cutShiftTerm_registerBox_apply {y : ℓ²(E → G, ℂ)} (hy : ∀ l, (∃ e, l e ∉ R) → y l = 0)
+    (l : E → G) : cutShiftTerm c w (registerBox R w) y l =
+      cut {l : E → G | ∀ e, l e ∈ R} (cutShiftTerm c w Set.univ y) l := by
   classical
   by_cases hl : l ∈ {l : E → G | ∀ e, l e ∈ R}
-  · rw [cut_apply_of_mem hl, shiftTerm_apply, shiftTerm_apply]
+  · rw [cut_apply_of_mem hl, cutShiftTerm_apply, cutShiftTerm_apply]
     simp only [Set.mem_univ, ite_true]
     congr 1
     · by_cases h1 : l ∈ registerBox R w
@@ -182,7 +182,7 @@ theorem shiftTerm_registerBox_apply {y : ℓ²(E → G, ℂ)} (hy : ∀ l, (∃ 
         simp only [registerBox, Set.mem_ofPred_eq, not_forall, not_and_or] at h1
         obtain ⟨e, -, h2 | h2⟩ := h1
         exacts [⟨e, h2⟩, absurd (hl e) (by simpa using h2)]
-  · rw [cut_apply_of_notMem hl, shiftTerm_apply]
+  · rw [cut_apply_of_notMem hl, cutShiftTerm_apply]
     simp only [Set.mem_ofPred_eq, not_forall] at hl
     obtain ⟨e, he⟩ := hl
     have h1 : ∀ l' : E → G, l' e = l e → y l' = 0 := fun l' h ↦ hy l' ⟨e, by rwa [h]⟩
@@ -198,12 +198,12 @@ theorem mem_registerBox_iff {x y : E → G} (h : ∀ e, w e ≠ 0 → x e = y e)
   forall_congr' fun e ↦ forall_congr' fun he ↦ by rw [h e he]
 
 /-- **The part of a shift that leaves the register** is small in a state with small tails. -/
-theorem norm_shiftTerm_compl_registerBox_le [Fintype E] [DecidableEq G] (hc : 0 ≤ c) {k₀ : ℕ}
+theorem norm_cutShiftTerm_compl_registerBox_le [Fintype E] [DecidableEq G] (hc : 0 ≤ c) {k₀ : ℕ}
     (hk : (univ.filter fun e ↦ w e ≠ 0).card ≤ k₀) {N : G → ℕ}
     (hN : ∀ e b, N b ≤ N (b + w e) + 1 ∧ N (b + w e) ≤ N b + 1) {M : ℕ}
     (hR : ∀ b, N b ≤ M → b ∈ R) {ψ : ℓ²(E → G, ℂ)} {t : ℝ} (ht0 : 0 ≤ t)
     (ht : ∀ e, ‖cut {l : E → G | M ≤ N (l e)} ψ‖ ≤ t) :
-    ‖shiftTerm c w (registerBox R w)ᶜ ψ‖ ≤ 2 * c * (√k₀ * t) := by
+    ‖cutShiftTerm c w (registerBox R w)ᶜ ψ‖ ≤ 2 * c * (√k₀ * t) := by
   classical
   set P : Set (E → G) := {l | ∃ e, w e ≠ 0 ∧ M ≤ N (l e)} with hP
   have h1 : ∀ l ∈ (registerBox R w)ᶜ, l ∈ P ∧ l + w ∈ P := fun l hl ↦ by
@@ -241,7 +241,7 @@ variable {w : K → E → G} {φ : G → ℝ} {Δ : ℝ} {n k₀ : ℕ} [Fintype
 open Classical in
 /-- The Hamiltonian `Σ_e φ(l_e) + Σ_k A_k` with the shifts `A_k` by `w_k` on the sets `B_k`, as a
 diagonal term with weighted permutations. -/
-def shiftData (φ : G → ℝ) (c : ℝ) (w : K → E → G) (B : K → Set (E → G)) : HopData (E → G) K where
+def cutShiftData (φ : G → ℝ) (c : ℝ) (w : K → E → G) (B : K → Set (E → G)) : HopData (E → G) K where
   diag l := ∑ e, φ (l e)
   perm k := Equiv.addRight (w k)
   coeff k l := if l ∈ B k then ((-c : ℝ) : ℂ) else 0
@@ -250,9 +250,9 @@ def shiftData (φ : G → ℝ) (c : ℝ) (w : K → E → G) (B : K → Set (E �
 
 variable [Fintype K]
 
-/-- The shifts of `LGT.FluxTail.shiftData`. -/
-theorem hoppingPart_shiftData (B : K → Set (E → G)) :
-    hoppingPart (shiftData φ c w B) = ∑ k, shiftTerm c (w k) (B k) := rfl
+/-- The shifts of `LGT.FluxTail.cutShiftData`. -/
+theorem hoppingPart_cutShiftData (B : K → Set (E → G)) :
+    hoppingPart (cutShiftData φ c w B) = ∑ k, cutShiftTerm c (w k) (B k) := rfl
 
 /-- The gap at strong coupling, compared with the coefficient of the shifts. -/
 theorem four_mul_exp_mul_lt (hc : 0 ≤ c) (hn0 : 0 < n)
@@ -268,14 +268,14 @@ zero, let every shift change at most `k₀` of the variables and every variable 
 `n` of the shifts, and `4 (k₀ + 2) e n c < Δ`. For all sets `B_k` that depend only on the variables
 that `w_k` changes, the Hamiltonian with the shifts on the sets `B_k` has a unique ground state,
 with a gap of at least `Δ - 4 e n c`. -/
-theorem exists_isGappedGroundState_shiftTerm
+theorem exists_isGappedGroundState_cutShiftTerm
     (hd : Tendsto (fun l : E → G ↦ ∑ e, φ (l e)) cofinite atTop) (hc : 0 ≤ c) (hφ0 : φ 0 = 0)
     (hφ : ∀ b ≠ 0, Δ ≤ φ b) (hΔ : 0 < Δ) (hk₀ : 0 < k₀) [DecidableEq G]
     (hk : ∀ k, (univ.filter fun e ↦ w k e ≠ 0).card ≤ k₀)
     (hn0 : 0 < n) (hn : ∀ e, (univ.filter fun k ↦ w k e ≠ 0).card ≤ n)
     (hsmall : 4 * (k₀ + 2) * Real.exp 1 * n * c < Δ) (B : K → Set (E → G))
     (hB : ∀ k x y, (∀ e, w k e ≠ 0 → x e = y e) → (x ∈ B k ↔ y ∈ B k)) :
-    ∃ ψ E₀, IsGappedGroundState (fun l : E → G ↦ ∑ e, φ (l e)) (∑ k, shiftTerm c (w k) (B k))
+    ∃ ψ E₀, IsGappedGroundState (fun l : E → G ↦ ∑ e, φ (l e)) (∑ k, cutShiftTerm c (w k) (B k))
       ψ E₀ (Δ - 4 * Real.exp 1 * n * c) := by
   classical
   have hm := (four_mul_exp_mul_lt hc hn0 hsmall).2
@@ -283,7 +283,7 @@ theorem exists_isGappedGroundState_shiftTerm
     split_ifs
     · rw [Complex.norm_real, norm_neg, Real.norm_of_nonneg hc]
     · rwa [norm_zero]
-  have h0 : IsLocalShiftSystem (shiftData φ c w B) Set.univ id (fun _ ↦ 1) (fun _ ↦ φ) 0
+  have h0 : IsLocalShiftSystem (cutShiftData φ c w B) Set.univ id (fun _ ↦ 1) (fun _ ↦ φ) 0
       (fun _ ↦ True) (fun k l ↦ if l ∈ B k then ((-c : ℝ) : ℂ) else 0) w
       (fun k ↦ univ.filter fun e ↦ w k e ≠ 0) (2 * c) :=
     { perm_mem := fun _ _ ↦ by simp
@@ -334,14 +334,14 @@ interaction on the links with two terms for every shift. The first terms alone g
 Hamiltonian, all terms the untruncated one. -/
 def cutInteraction (R : Finset G) (c : ℝ) (w : K → E → G) :
     (linkNet E G).Interaction fun j : K ⊕ K ↦ univ.filter fun e ↦ w (Sum.elim id id j) e ≠ 0 where
-  term := Sum.elim (fun k ↦ shiftTerm c (w k) (registerBox R (w k)))
-    fun k ↦ shiftTerm c (w k) (registerBox R (w k))ᶜ
+  term := Sum.elim (fun k ↦ cutShiftTerm c (w k) (registerBox R (w k)))
+    fun k ↦ cutShiftTerm c (w k) (registerBox R (w k))ᶜ
   mem := by
     rintro (k | k)
-    · exact shiftTerm_mem_linkRegion c
+    · exact cutShiftTerm_mem_linkRegion c
         (fun e he ↦ by_contra fun h ↦ he (mem_filter.2 ⟨mem_univ _, h⟩)) fun x y h ↦
           mem_registerBox_iff fun e he ↦ h e (mem_filter.2 ⟨mem_univ _, he⟩)
-    · exact shiftTerm_mem_linkRegion c
+    · exact cutShiftTerm_mem_linkRegion c
         (fun e he ↦ by_contra fun h ↦ he (mem_filter.2 ⟨mem_univ _, h⟩)) fun x y h ↦
           not_congr (mem_registerBox_iff fun e he ↦ h e (mem_filter.2 ⟨mem_univ _, he⟩))
 
@@ -351,10 +351,10 @@ theorem isUniform_cutInteraction (hc : 0 ≤ c)
     (hn : ∀ e, (univ.filter fun k ↦ w k e ≠ 0).card ≤ n) :
     (cutInteraction R c w).IsUniform (2 * n) k₀ (2 * c) where
   isSelfAdjoint_term := by
-    rintro (k | k) <;> exact isSelfAdjoint_shiftTerm _ _ _
+    rintro (k | k) <;> exact isSelfAdjoint_cutShiftTerm _ _ _
   bound_nonneg := by positivity
   norm_term_le := by
-    rintro (k | k) <;> exact norm_shiftTerm_le hc _ _
+    rintro (k | k) <;> exact norm_cutShiftTerm_le hc _ _
   finite_setOf_mem _ := Set.toFinite _
   ncard_le e := by
     classical
@@ -383,7 +383,7 @@ theorem mem_restoredBox_iff (F : Finset (K ⊕ K)) (k : K) {x y : E → G}
 
 /-- The truncated Hamiltonian with the parts with index in `F` restored. -/
 theorem hamiltonianOn_cutInteraction {F : Finset (K ⊕ K)} (hF : univ.map .inl ⊆ F) :
-    (cutInteraction R c w).hamiltonianOn F = ∑ k, shiftTerm c (w k) (restoredBox R w F k) := by
+    (cutInteraction R c w).hamiltonianOn F = ∑ k, cutShiftTerm c (w k) (restoredBox R w F k) := by
   classical
   have h1 : ∀ k : K, Sum.inl k ∈ F := fun k ↦ hF (by simp)
   have h2 : (cutInteraction R c w).hamiltonianOn F =
@@ -394,7 +394,7 @@ theorem hamiltonianOn_cutInteraction {F : Finset (K ⊕ K)} (hF : univ.map .inl 
   refine sum_congr rfl fun k _ ↦ ?_
   rw [ite_eq_left (h1 k), restoredBox]
   split_ifs
-  · exact shiftTerm_add_compl c (w k) _
+  · exact cutShiftTerm_add_compl c (w k) _
   · exact add_zero _
 
 /-! ### The truncated Hamiltonian -/
@@ -402,22 +402,22 @@ theorem hamiltonianOn_cutInteraction {F : Finset (K ⊕ K)} (hF : univ.map .inl 
 omit [Fintype E] [DecidableEq G] [DecidableEq K] in
 /-- On the states with values in the register, the shifts cut off at its boundary are the matrix of
 the shifts between the configurations with values in the register. -/
-theorem sum_shiftTerm_registerBox_apply {y : ℓ²(E → G, ℂ)} (hy : ∀ l, (∃ e, l e ∉ R) → y l = 0) :
-    (∑ k, shiftTerm c (w k) (registerBox R (w k))) y =
-      cut {l : E → G | ∀ e, l e ∈ R} ((∑ k, shiftTerm c (w k) Set.univ) y) := by
+theorem sum_cutShiftTerm_registerBox_apply {y : ℓ²(E → G, ℂ)} (hy : ∀ l, (∃ e, l e ∉ R) → y l = 0) :
+    (∑ k, cutShiftTerm c (w k) (registerBox R (w k))) y =
+      cut {l : E → G | ∀ e, l e ∈ R} ((∑ k, cutShiftTerm c (w k) Set.univ) y) := by
   rw [_root_.sum_apply, _root_.sum_apply, map_sum]
-  exact sum_congr rfl fun k _ ↦ lp.ext <| funext fun l ↦ shiftTerm_registerBox_apply hy l
+  exact sum_congr rfl fun k _ ↦ lp.ext <| funext fun l ↦ cutShiftTerm_registerBox_apply hy l
 
 omit [DecidableEq G] [DecidableEq K] in
 /-- The shifts of the untruncated Hamiltonian. -/
 theorem IsFluxSystem.hoppingPart_eq {𝓗 : HopData (E → G) K} (h : IsFluxSystem 𝓗 φ c w) :
-    hoppingPart 𝓗 = ∑ k, shiftTerm c (w k) Set.univ := by
+    hoppingPart 𝓗 = ∑ k, cutShiftTerm c (w k) Set.univ := by
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
   rw [hoppingPart_apply, _root_.sum_apply, lp.coeFn_sum, Finset.sum_apply]
   refine sum_congr rfl fun k _ ↦ ?_
   have h1 : (𝓗.perm k).symm l = l - w k := by
     rw [Equiv.symm_apply_eq, h.perm, sub_add_cancel]
-  rw [shiftTerm_apply, h.coeff, h.coeff, h.perm, h1, Complex.conj_ofReal]
+  rw [cutShiftTerm_apply, h.coeff, h.coeff, h.perm, h1, Complex.conj_ofReal]
   simp only [Set.mem_univ, ite_true]
 
 omit [DecidableEq K] in
@@ -437,16 +437,16 @@ theorem IsFluxSystem.exists_isGapped_boxMatrix {𝓗 : HopData (E → G) K} (h :
         (Δ - 4 * Real.exp 1 * n * c) ∧
       groundSpace (boxMatrix (registerEmb E R) 𝓗.diag (hoppingPart 𝓗)) E₁ =
         Submodule.span ℂ {Φ} ∧
-      IsGappedGroundState 𝓗.diag (∑ k, shiftTerm c (w k) (registerBox R (w k)))
+      IsGappedGroundState 𝓗.diag (∑ k, cutShiftTerm c (w k) (registerBox R (w k)))
         (boxIncl (registerEmb E R) Φ) E₁ (Δ - 4 * Real.exp 1 * n * c) := by
   classical
   have hm := (four_mul_exp_mul_lt hc hn0 hsmall).2
   have hdiag : 𝓗.diag = fun l ↦ ∑ e, φ (l e) := funext h.diag
   rw [hdiag] at hd ⊢
-  obtain ⟨ψ, E₁, hψ⟩ := exists_isGappedGroundState_shiftTerm hd hc hφ0 hφ hΔ hk₀ hk hn0 hn hsmall
+  obtain ⟨ψ, E₁, hψ⟩ := exists_isGappedGroundState_cutShiftTerm hd hc hφ0 hφ hΔ hk₀ hk hn0 hn hsmall
     (fun k ↦ registerBox R (w k)) fun k x y ↦ mem_registerBox_iff
-  set T := ∑ k, shiftTerm c (w k) (registerBox R (w k)) with hT
-  have hTs : IsSelfAdjoint T := isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_shiftTerm _ _ _
+  set T := ∑ k, cutShiftTerm c (w k) (registerBox R (w k)) with hT
+  have hTs : IsSelfAdjoint T := isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_cutShiftTerm _ _ _
   set ι := registerEmb E R with hι
   have hrange : Set.range ι = {l : E → G | ∀ e, l e ∈ R} := Set.ext fun l ↦
     ⟨fun ⟨x, hx⟩ e ↦ hx ▸ (x e).2, fun hl ↦ exists_lift_eq hl⟩
@@ -477,7 +477,7 @@ theorem IsFluxSystem.exists_isGapped_boxMatrix {𝓗 : HopData (E → G) K} (h :
     fun v l ⟨e, he⟩ ↦ boxIncl_apply_of_notMem ι v (by rw [hrange]; exact fun h ↦ he (h e))
   have hTι : ∀ (v : EuclideanSpace ℂ (E → R)) (i : E → R),
       T (boxIncl ι v) (ι i) = hoppingPart 𝓗 (boxIncl ι v) (ι i) := fun v i ↦ by
-    rw [hT, sum_shiftTerm_registerBox_apply (hbox v), h.hoppingPart_eq,
+    rw [hT, sum_cutShiftTerm_registerBox_apply (hbox v), h.hoppingPart_eq,
       cut_apply_of_mem (hrange ▸ Set.mem_range_self i)]
   have hmat : boxMatrix ι (fun l ↦ ∑ e, φ (l e)) (hoppingPart 𝓗) =
       boxMatrix ι (fun l ↦ ∑ e, φ (l e)) T := by
@@ -504,11 +504,11 @@ theorem IsFluxSystem.eigen_boxIncl {𝓗 : HopData (E → G) K} (h : IsFluxSyste
     [DecidableEq E] {Φ : EuclideanSpace ℂ (E → R)} {E₁ : ℝ}
     (hΦ : toEuclideanLin (boxMatrix (registerEmb E R) 𝓗.diag (hoppingPart 𝓗)) Φ = (E₁ : ℂ) • Φ)
     (l : E → G) : 𝓗.diag l * boxIncl (registerEmb E R) Φ l +
-      (∑ k, shiftTerm c (w k) (registerBox R (w k))) (boxIncl (registerEmb E R) Φ) l =
+      (∑ k, cutShiftTerm c (w k) (registerBox R (w k))) (boxIncl (registerEmb E R) Φ) l =
         E₁ * boxIncl (registerEmb E R) Φ l := by
   have h1 : ∀ l : E → G, (∃ e, l e ∉ R) → boxIncl (registerEmb E R) Φ l = 0 := fun l ⟨e, he⟩ ↦
     boxIncl_apply_of_notMem _ Φ fun ⟨x, hx⟩ ↦ he (hx ▸ (x e).2)
-  rw [sum_shiftTerm_registerBox_apply h1, ← h.hoppingPart_eq]
+  rw [sum_cutShiftTerm_registerBox_apply h1, ← h.hoppingPart_eq]
   by_cases hl : l ∈ {l : E → G | ∀ e, l e ∈ R}
   · obtain ⟨x, rfl⟩ : ∃ x, registerEmb E R x = l := exists_lift_eq hl
     have h2 := congrArg (fun v : EuclideanSpace ℂ (E → R) ↦ v x) hΦ
@@ -579,21 +579,21 @@ theorem IsFluxSystem.norm_vectorFunctional_boxIncl_sub_le [Countable G]
   have hdiag : 𝓗.diag = fun l ↦ ∑ e, φ (l e) := funext h.diag
   -- the Hamiltonians in which some of the shifts are cut off
   have hgap : ∀ F : Finset (K ⊕ K), ∃ ψ E', IsGappedGroundState (fun l : E → G ↦ ∑ e, φ (l e))
-      (∑ k, shiftTerm c (w k) (restoredBox R w F k)) ψ E' m := fun F ↦
-    exists_isGappedGroundState_shiftTerm (hdiag ▸ hd) hc hφ0 hφ hΔ hk₀ hk hn0 hn hsmall _
+      (∑ k, cutShiftTerm c (w k) (restoredBox R w F k)) ψ E' m := fun F ↦
+    exists_isGappedGroundState_cutShiftTerm (hdiag ▸ hd) hc hφ0 hφ hΔ hk₀ hk hn0 hn hsmall _
       fun k x y ↦ mem_restoredBox_iff F k
   choose ψ En hψ using hgap
   set F₀ : Finset (K ⊕ K) := univ.map .inl with hF₀
   -- the parts that are cut off are small in all the ground states
   have htail : ∀ F e, ‖cut {l : E → G | M ≤ N (l e)} (ψ F)‖ ≤ P := fun F e ↦
     norm_cut_size_le_prod (fun _ ↦ rfl) hφ0 hc (fun y hy ↦ (hψ F).mul_norm_sq_le_energy
-      (isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_shiftTerm _ _ _) hm.le hy.1) (hψ F).eigen
+      (isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_cutShiftTerm _ _ _) hm.le hy.1) (hψ F).eigen
       (hψ F).norm_eq_one e (fun k hk x y hxy ↦ mem_restoredBox_iff F k fun e' he' ↦
         hxy e' fun h ↦ he' (h ▸ hk)) (hn e) (fun k ↦ hN k e) hf0 hf M
   have hη : ∀ F, F₀ ⊆ F → ∀ j ∉ F, ‖(cutInteraction R c w).term j (ψ F)‖ ≤ 2 * c * (√k₀ * P) := by
     rintro F hF (k | k) hj
     · exact absurd (hF (by simp [hF₀])) hj
-    · exact norm_shiftTerm_compl_registerBox_le hc (hk k) (hN k) hR hP0 (htail F)
+    · exact norm_cutShiftTerm_compl_registerBox_le hc (hk k) (hN k) hR hP0 (htail F)
   have hk₀1 : (1 : ℝ) ≤ k₀ := by exact_mod_cast hk₀
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn0
   have hexp : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
@@ -608,7 +608,7 @@ theorem IsFluxSystem.norm_vectorFunctional_boxIncl_sub_le [Countable G]
     (by positivity) hη hA (r := fun j ↦ r (Sum.elim id id j))
     fun j hj ↦ hr _ (mem_ball_of_comp (S := fun k ↦ univ.filter fun e ↦ w k e ≠ 0) _ hj)
   · -- the untruncated ground state
-    have hu : ∑ k, shiftTerm c (w k) (restoredBox R w univ k) = hoppingPart 𝓗 := by
+    have hu : ∑ k, cutShiftTerm c (w k) (restoredBox R w univ k) = hoppingPart 𝓗 := by
       rw [h.hoppingPart_eq]
       exact sum_congr rfl fun k _ ↦ by rw [restoredBox, ite_eq_left (mem_univ _)]
     have h2 := hψ univ
@@ -619,8 +619,8 @@ theorem IsFluxSystem.norm_vectorFunctional_boxIncl_sub_le [Countable G]
         rw [sub_self, norm_zero] at h4
         linarith)
     -- the truncated ground state
-    have h0 : ∑ k, shiftTerm c (w k) (restoredBox R w F₀ k) =
-        ∑ k, shiftTerm c (w k) (registerBox R (w k)) :=
+    have h0 : ∑ k, cutShiftTerm c (w k) (restoredBox R w F₀ k) =
+        ∑ k, cutShiftTerm c (w k) (registerBox R (w k)) :=
       sum_congr rfl fun k _ ↦ by rw [restoredBox, ite_eq_right (by simp [hF₀])]
     have h4 := hψ F₀
     rw [h0, ← hdiag] at h4
@@ -634,7 +634,7 @@ theorem IsFluxSystem.norm_vectorFunctional_boxIncl_sub_le [Countable G]
     have h8 : vectorFunctional (boxIncl (registerEmb E R) Φ) = vectorFunctional (ψ F₀) :=
       h4.vectorFunctional_eq hm (((boxIncl _).norm_map _).trans hΦ1) (h.eigen_boxIncl hΦ) (by
         have h9 := h4.sub_le_norm_sub h6
-          (isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_shiftTerm _ _ _) hm.le
+          (isSelfAdjoint_sum _ fun k _ ↦ isSelfAdjoint_cutShiftTerm _ _ _) hm.le
         rw [sub_self, norm_zero] at h9
         linarith)
     -- the constants

@@ -250,6 +250,19 @@ theorem sub_cut_apply (B : Set X) (ψ : ℓ²(X, ℂ)) : ψ - cut B ψ = cut B�
   · rw [cut_apply_of_mem hx, cut_apply_of_notMem (by simpa using hx), sub_self]
   · rw [cut_apply_of_notMem hx, cut_apply_of_mem (by simpa using hx), sub_zero]
 
+/-- The restrictions of a square-summable function to finite sets converge to it. -/
+theorem tendsto_cut (u : ℓ²(X, ℂ)) :
+    Filter.Tendsto (fun S : Finset X ↦ cut (S : Set X) u) Filter.atTop (nhds u) := by
+  classical
+  refine (lp.hasSum_single (p := 2) (by norm_num) u).congr fun S ↦ ?_
+  refine lp.ext <| funext fun x ↦ ?_
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  by_cases hx : x ∈ S
+  · rw [cut_apply_of_mem (Finset.mem_coe.2 hx), Finset.sum_eq_single_of_mem x hx fun y _ hy ↦
+      lp.single_apply_ne _ _ _ hy.symm, lp.single_apply_self]
+  · rw [cut_apply_of_notMem (fun h ↦ hx (Finset.mem_coe.1 h))]
+    exact Finset.sum_eq_zero fun y hy ↦ lp.single_apply_ne _ _ _ fun h ↦ hx (h ▸ hy)
+
 /-- The weight outside `B`. -/
 theorem norm_cut_sq (B : Set X) (ψ : ℓ²(X, ℂ)) :
     ‖cut B ψ‖ ^ 2 = ∑' x, B.indicator (fun x ↦ ‖ψ x‖ ^ 2) x := by

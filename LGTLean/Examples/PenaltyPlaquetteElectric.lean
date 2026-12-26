@@ -91,17 +91,6 @@ namespace Compression
 
 variable {X : Type*} [DecidableEq X] {s : Finset X}
 
-/-- **A diagonal operator with entries bounded by `B` on `s`** has norm at most `B` on `ℓ²(s)`. -/
-theorem norm_compress_diagEnd_le {f : X → ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ∀ c ∈ s, ‖f c‖ ≤ B)
-    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ B * ‖x‖ := by
-  have hle : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (B * ‖x‖) ^ 2 := by
-    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2)
-      (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hle
-
 /-- The compression of a diagonal operator is additive in the diagonal. -/
 theorem compress_diagEnd_add_apply (f g : X → ℂ) (x : EuclideanSpace ℂ s) :
     compress s (diagEnd (f + g)) x = compress s (diagEnd f) x + compress s (diagEnd g) x := by

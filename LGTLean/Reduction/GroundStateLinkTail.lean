@@ -47,12 +47,12 @@ QICLean with `LGT.FluxTail`.
 
 ## Main definitions
 
-* `LGT.FluxTail.shiftTerm` — the shift by a configuration on a set of configurations, plus its
+* `LGT.FluxTail.cutShiftTerm` — the shift by a configuration on a set of configurations, plus its
   adjoint.
 
 ## Main results
 
-* `LGT.FluxTail.shiftTerm_mem_linkRegion` — it is localized on the links that it changes.
+* `LGT.FluxTail.cutShiftTerm_mem_linkRegion` — it is localized on the links that it changes.
 * `LGT.FluxTail.mul_norm_cut_eq_le` — the energy of the flux of a link in a ground state.
 * `LGT.FluxTail.norm_cut_size_le_prod` — **the tail of the flux of a link in a ground state**.
 -/
@@ -115,18 +115,18 @@ theorem inner_linkShift_linkShift {X : Type*} [AddCommGroup X] (v : X) (y y' : �
 open Classical in
 /-- **The shift by `w` on a set of configurations, and its adjoint**, with the coefficient `-c`:
 `(A ψ)(l) = -c (1_B(l) ψ(l + w) + 1_B(l - w) ψ(l - w))`. It connects `l` and `l + w` for `l ∈ B`. -/
-def shiftTerm (c : ℝ) (w : E → G) (B : Set (E → G)) : ℓ²(E → G, ℂ) →L[ℂ] ℓ²(E → G, ℂ) :=
+def cutShiftTerm (c : ℝ) (w : E → G) (B : Set (E → G)) : ℓ²(E → G, ℂ) →L[ℂ] ℓ²(E → G, ℂ) :=
   hopOp (fun l ↦ if l ∈ B then ((-c : ℝ) : ℂ) else 0) (C := |c|)
       (fun l ↦ by split_ifs <;> simp) (Equiv.addRight w) +
     ContinuousLinearMap.adjoint (hopOp (fun l ↦ if l ∈ B then ((-c : ℝ) : ℂ) else 0) (C := |c|)
       (fun l ↦ by split_ifs <;> simp) (Equiv.addRight w))
 
 open Classical in
-theorem shiftTerm_apply (c : ℝ) (w : E → G) (B : Set (E → G)) (ψ : ℓ²(E → G, ℂ)) (l : E → G) :
-    shiftTerm c w B ψ l = (if l ∈ B then ((-c : ℝ) : ℂ) else 0) * ψ (l + w) +
+theorem cutShiftTerm_apply (c : ℝ) (w : E → G) (B : Set (E → G)) (ψ : ℓ²(E → G, ℂ)) (l : E → G) :
+    cutShiftTerm c w B ψ l = (if l ∈ B then ((-c : ℝ) : ℂ) else 0) * ψ (l + w) +
       (if l - w ∈ B then ((-c : ℝ) : ℂ) else 0) * ψ (l - w) := by
   have h1 : (Equiv.addRight w).symm l = l - w := by simp [sub_eq_add_neg]
-  rw [shiftTerm, adjoint_hopOp]
+  rw [cutShiftTerm, adjoint_hopOp]
   change (if l ∈ B then ((-c : ℝ) : ℂ) else 0) * ψ (l + w) +
     conj (if (Equiv.addRight w).symm l ∈ B then ((-c : ℝ) : ℂ) else 0) *
       ψ ((Equiv.addRight w).symm l) = _
@@ -135,30 +135,30 @@ theorem shiftTerm_apply (c : ℝ) (w : E → G) (B : Set (E → G)) (ψ : ℓ²(
   split_ifs
   exacts [Complex.conj_ofReal _, map_zero _]
 
-theorem isSelfAdjoint_shiftTerm (c : ℝ) (w : E → G) (B : Set (E → G)) :
-    IsSelfAdjoint (shiftTerm c w B) :=
+theorem isSelfAdjoint_cutShiftTerm (c : ℝ) (w : E → G) (B : Set (E → G)) :
+    IsSelfAdjoint (cutShiftTerm c w B) :=
   IsSelfAdjoint.add_star_self _
 
-theorem norm_shiftTerm_le {c : ℝ} (hc : 0 ≤ c) (w : E → G) (B : Set (E → G)) :
-    ‖shiftTerm c w B‖ ≤ 2 * c := by
+theorem norm_cutShiftTerm_le {c : ℝ} (hc : 0 ≤ c) (w : E → G) (B : Set (E → G)) :
+    ‖cutShiftTerm c w B‖ ≤ 2 * c := by
   refine (norm_add_le _ _).trans ?_
   rw [LinearIsometryEquiv.norm_map, ← two_mul]
   exact mul_le_mul_of_nonneg_left ((norm_hopOp_le _ _ _).trans_eq (by
     rw [abs_abs, abs_of_nonneg hc])) zero_le_two
 
 /-- The shift on a set and the shift on its complement. -/
-theorem shiftTerm_add_compl (c : ℝ) (w : E → G) (B : Set (E → G)) :
-    shiftTerm c w B + shiftTerm c w Bᶜ = shiftTerm c w Set.univ :=
+theorem cutShiftTerm_add_compl (c : ℝ) (w : E → G) (B : Set (E → G)) :
+    cutShiftTerm c w B + cutShiftTerm c w Bᶜ = cutShiftTerm c w Set.univ :=
   ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ by
-    change shiftTerm c w B ψ l + shiftTerm c w Bᶜ ψ l = _
-    simp only [shiftTerm_apply, Set.mem_compl_iff, Set.mem_univ, ite_true]
+    change cutShiftTerm c w B ψ l + cutShiftTerm c w Bᶜ ψ l = _
+    simp only [cutShiftTerm_apply, Set.mem_compl_iff, Set.mem_univ, ite_true]
     by_cases h1 : l ∈ B <;> by_cases h2 : l - w ∈ B <;> simp [h1, h2, add_comm]
 
 /-- **The shift is localized** in a set of links that contains those that it changes and those on
 which the set `B` depends. -/
-theorem shiftTerm_mem_linkRegion (c : ℝ) {w : E → G} {B : Set (E → G)} {Y : Finset E}
+theorem cutShiftTerm_mem_linkRegion (c : ℝ) {w : E → G} {B : Set (E → G)} {Y : Finset E}
     (hw : ∀ e ∉ Y, w e = 0) (hB : ∀ x y : E → G, (∀ e ∈ Y, x e = y e) → (x ∈ B ↔ y ∈ B)) :
-    shiftTerm c w B ∈ linkRegion (FluxConfig.pi E G) Y := by
+    cutShiftTerm c w B ∈ linkRegion (FluxConfig.pi E G) Y := by
   classical
   refine mem_linkRegion.2 ⟨fun F C hF h ↦ ?_, fun v hv ↦ ?_⟩
   · have h1 : ∀ l, F (l + w) = F l := fun l ↦ h _ _ fun e he ↦ by
@@ -166,27 +166,27 @@ theorem shiftTerm_mem_linkRegion (c : ℝ) {w : E → G} {B : Set (E → G)} {Y 
       rw [hw e he, add_zero]
     have h2 : ∀ l, F (l - w) = F l := fun l ↦ by rw [← h1 (l - w), sub_add_cancel]
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
-    change (F l : ℂ) * shiftTerm c w B ψ l = shiftTerm c w B (mulOp F C hF ψ) l
-    rw [shiftTerm_apply, shiftTerm_apply, mulOp_apply, mulOp_apply, h1, h2]
+    change (F l : ℂ) * cutShiftTerm c w B ψ l = cutShiftTerm c w B (mulOp F C hF ψ) l
+    rw [cutShiftTerm_apply, cutShiftTerm_apply, mulOp_apply, mulOp_apply, h1, h2]
     ring
   · have h1 : ∀ l, (l + v ∈ B ↔ l ∈ B) := fun l ↦ hB _ _ fun e he ↦ by
       change l e + v e = l e
       rw [show v e = 0 from hv e he, add_zero]
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext <| funext fun l ↦ ?_
-    change linkShift v (shiftTerm c w B ψ) l = shiftTerm c w B (linkShift v ψ) l
-    rw [linkShift_apply, shiftTerm_apply, shiftTerm_apply, linkShift_apply, linkShift_apply,
+    change linkShift v (cutShiftTerm c w B ψ) l = cutShiftTerm c w B (linkShift v ψ) l
+    rw [linkShift_apply, cutShiftTerm_apply, cutShiftTerm_apply, linkShift_apply, linkShift_apply,
       add_right_comm, ← sub_add_eq_add_sub, if_congr (h1 l) rfl rfl, if_congr (h1 (l - w)) rfl rfl]
 
 /-- The part of `A ψ` in a set `P` of configurations is determined by the part of `ψ` in a set `P'`
 that contains the configurations connected with `P`. -/
 theorem norm_cut_shiftTerm_le {c : ℝ} (hc : 0 ≤ c) {w : E → G} {B P P' : Set (E → G)}
     (h : ∀ l ∈ B, (l ∈ P → l + w ∈ P') ∧ (l + w ∈ P → l ∈ P')) (ψ : ℓ²(E → G, ℂ)) :
-    ‖cut P (shiftTerm c w B ψ)‖ ≤ 2 * c * ‖cut P' ψ‖ := by
+    ‖cut P (cutShiftTerm c w B ψ)‖ ≤ 2 * c * ‖cut P' ψ‖ := by
   classical
-  have h1 : cut P (shiftTerm c w B ψ) = cut P (shiftTerm c w B (cut P' ψ)) := by
+  have h1 : cut P (cutShiftTerm c w B ψ) = cut P (cutShiftTerm c w B (cut P' ψ)) := by
     refine lp.ext <| funext fun l ↦ ?_
     by_cases hl : l ∈ P
-    · rw [cut_apply_of_mem hl, cut_apply_of_mem hl, shiftTerm_apply, shiftTerm_apply]
+    · rw [cut_apply_of_mem hl, cut_apply_of_mem hl, cutShiftTerm_apply, cutShiftTerm_apply]
       congr 1
       · by_cases h2 : l ∈ B
         · rw [cut_apply_of_mem ((h l h2).1 hl)]
@@ -197,17 +197,18 @@ theorem norm_cut_shiftTerm_le {c : ℝ} (hc : 0 ≤ c) {w : E → G} {B P P' : S
     · rw [cut_apply_of_notMem hl, cut_apply_of_notMem hl]
   rw [h1]
   exact (norm_cut_apply_le _ _).trans ((ContinuousLinearMap.le_opNorm _ _).trans
-    (mul_le_mul_of_nonneg_right (norm_shiftTerm_le hc w B) (norm_nonneg _)))
+    (mul_le_mul_of_nonneg_right (norm_cutShiftTerm_le hc w B) (norm_nonneg _)))
 
 /-- A shift that changes the flux of a link has the mean value zero in the states where this flux is
 zero. -/
-theorem inner_shiftTerm_eq_zero (c : ℝ) {w : E → G} (B : Set (E → G)) {e : E} (hw : w e ≠ 0)
-    {y : ℓ²(E → G, ℂ)} (hy : ∀ l, l e ≠ 0 → y l = 0) : inner ℂ y (shiftTerm c w B y) = 0 := by
+theorem inner_cutShiftTerm_eq_zero (c : ℝ) {w : E → G} (B : Set (E → G)) {e : E} (hw : w e ≠ 0)
+    {y : ℓ²(E → G, ℂ)} (hy : ∀ l, l e ≠ 0 → y l = 0) : inner ℂ y (cutShiftTerm c w B y) = 0 := by
   classical
   rw [lp.inner_eq_tsum]
   refine (tsum_congr fun l ↦ ?_).trans tsum_zero
   by_cases hl : l e = 0
-  · rw [shiftTerm_apply, hy (l + w) (by simpa [hl] using hw), hy (l - w) (by simpa [hl] using hw),
+  · rw [cutShiftTerm_apply, hy (l + w) (by simpa [hl] using hw),
+      hy (l - w) (by simpa [hl] using hw),
       mul_zero, mul_zero, add_zero, inner_zero_right]
   · rw [hy l hl, inner_zero_left]
 
@@ -302,8 +303,8 @@ every ground state `ψ`. -/
 theorem mul_norm_cut_flux_le [DecidableEq G] (hd : ∀ l, d l = ∑ e, φ (l e)) (hφ0 : φ 0 = 0)
     (hc : 0 ≤ c)
     (hE : ∀ y ∈ trialStates (Set.univ : Set (E → G)),
-      E₀ * ‖y‖ ^ 2 ≤ energy d (∑ k, shiftTerm c (w k) (B k)) y)
-    (hψ : ∀ l, d l * ψ l + (∑ k, shiftTerm c (w k) (B k)) ψ l = E₀ * ψ l) (e : E)
+      E₀ * ‖y‖ ^ 2 ≤ energy d (∑ k, cutShiftTerm c (w k) (B k)) y)
+    (hψ : ∀ l, d l * ψ l + (∑ k, cutShiftTerm c (w k) (B k)) ψ l = E₀ * ψ l) (e : E)
     (hB : ∀ k, w k e = 0 → ∀ x y : E → G, (∀ e' ≠ e, x e' = y e') → (x ∈ B k ↔ y ∈ B k))
     (hn : (univ.filter fun k ↦ w k e ≠ 0).card ≤ n) {Z Z' : Set G} {δ : ℝ} (hδ0 : 0 ≤ δ)
     (hδ : ∀ z ∈ Z, δ ≤ φ z)
@@ -311,9 +312,9 @@ theorem mul_norm_cut_flux_le [DecidableEq G] (hd : ∀ l, d l = ∑ e, φ (l e))
       (l e ∈ Z → l e + w k e ∈ Z') ∧ (l e + w k e ∈ Z → l e ∈ Z')) :
     δ * ‖cut {l : E → G | l e ∈ Z} ψ‖ ≤ 2 * n * c * ‖cut {l : E → G | l e ∈ Z'} ψ‖ := by
   classical
-  set T₀ := ∑ k with ¬w k e ≠ 0, shiftTerm c (w k) (B k) with hT₀
-  set T₁ := ∑ k with w k e ≠ 0, shiftTerm c (w k) (B k) with hT₁
-  have h1 : ∑ k, shiftTerm c (w k) (B k) = T₀ + T₁ := by
+  set T₀ := ∑ k with ¬w k e ≠ 0, cutShiftTerm c (w k) (B k) with hT₀
+  set T₁ := ∑ k with w k e ≠ 0, cutShiftTerm c (w k) (B k) with hT₁
+  have h1 : ∑ k, cutShiftTerm c (w k) (B k) = T₀ + T₁ := by
     rw [hT₀, hT₁, add_comm, sum_filter_add_sum_filter_not]
   rw [h1] at hE hψ
   have h2 := mul_norm_cut_preimage_le (fun l : E → G ↦ l e) (S := Z) hδ0 (ψ := ψ) (χ := T₁ ψ)
@@ -328,11 +329,11 @@ theorem mul_norm_cut_flux_le [DecidableEq G] (hd : ∀ l, d l = ∑ e, φ (l e))
     refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hn) (by positivity)).trans_eq ?_
     ring
   · have h3 : w k e = 0 := not_not.1 (mem_filter.1 hk).2
-    refine shiftTerm_mem_linkRegion c (fun e' he' ↦ ?_) fun x y hxy ↦
+    refine cutShiftTerm_mem_linkRegion c (fun e' he' ↦ ?_) fun x y hxy ↦
       hB k h3 x y fun e' he' ↦ hxy e' (mem_erase.2 ⟨he', mem_univ _⟩)
     rw [show e' = e by simpa using he', h3]
   · rw [hT₁, _root_.sum_apply, inner_sum]
-    exact sum_eq_zero fun k hk ↦ inner_shiftTerm_eq_zero c (B k) (mem_filter.1 hk).2 hy
+    exact sum_eq_zero fun k hk ↦ inner_cutShiftTerm_eq_zero c (B k) (mem_filter.1 hk).2 hy
 
 /-- **The tail of the flux of a link in a ground state.** Let the size `|b|` of the fluxes change by
 at most one under the shifts, and `φ(b) ≥ f(j) > 0` for `|b| ≥ j ≥ 1`. Then the weight of the fluxes
@@ -341,8 +342,8 @@ whatever the number of links and the sets `B_k`. -/
 theorem norm_cut_size_le_prod [DecidableEq G] (hd : ∀ l, d l = ∑ e, φ (l e)) (hφ0 : φ 0 = 0)
     (hc : 0 ≤ c)
     (hE : ∀ y ∈ trialStates (Set.univ : Set (E → G)),
-      E₀ * ‖y‖ ^ 2 ≤ energy d (∑ k, shiftTerm c (w k) (B k)) y)
-    (hψ : ∀ l, d l * ψ l + (∑ k, shiftTerm c (w k) (B k)) ψ l = E₀ * ψ l) (hψ1 : ‖ψ‖ = 1) (e : E)
+      E₀ * ‖y‖ ^ 2 ≤ energy d (∑ k, cutShiftTerm c (w k) (B k)) y)
+    (hψ : ∀ l, d l * ψ l + (∑ k, cutShiftTerm c (w k) (B k)) ψ l = E₀ * ψ l) (hψ1 : ‖ψ‖ = 1) (e : E)
     (hB : ∀ k, w k e = 0 → ∀ x y : E → G, (∀ e' ≠ e, x e' = y e') → (x ∈ B k ↔ y ∈ B k))
     (hn : (univ.filter fun k ↦ w k e ≠ 0).card ≤ n) {N : G → ℕ}
     (hN : ∀ k, ∀ b, N b ≤ N (b + w k e) + 1 ∧ N (b + w k e) ≤ N b + 1) {f : ℕ → ℝ}

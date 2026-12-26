@@ -183,6 +183,18 @@ theorem compress_diagEnd_apply (f : X → ℂ) (x : EuclideanSpace ℂ s) (c : s
   simp only [diagEnd_single, mul_one, Finsupp.single_apply, Subtype.coe_inj, ite_mul, zero_mul]
   simp
 
+/-- **A bound on a diagonal operator compressed to `s`**: if `‖f c‖ ≤ η` on `s`, the compression
+of the diagonal operator of `f` has norm at most `η`. -/
+theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf : ∀ c ∈ s, ‖f c‖ ≤ η)
+    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ η * ‖x‖ := by
+  have h2 : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (η * ‖x‖) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+    refine Finset.sum_le_sum fun c _ ↦ ?_
+    rw [compress_diagEnd_apply, norm_mul, mul_pow]
+    exact mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2) (sq_nonneg _)
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h2
+
 omit [DecidableEq X] in
 /-- A diagonal operator preserves every set of configurations. -/
 theorem preserves_diagEnd (f : X → ℂ) : Preserves s (diagEnd f) := by
