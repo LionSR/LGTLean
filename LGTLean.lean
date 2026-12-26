@@ -126,6 +126,7 @@ import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
 import LGTLean.Examples.GaugeOrderParameter
+import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -417,6 +418,8 @@ import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThermalDisorder
+import LGTLean.Examples.ThermalDisorderTorus
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
@@ -2163,6 +2166,7 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
+import LGTLean.Reduction.ProductVacuum.FermionMatrixNet
 import LGTLean.Reduction.ProductVacuum.FermionNet
 import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
 import LGTLean.Reduction.ProductVacuum.FermionOperatorEntropy
@@ -2172,6 +2176,7 @@ import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GasCorrelation
+import LGTLean.Reduction.ProductVacuum.GaussLattice
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
@@ -2219,6 +2224,7 @@ import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
+import LGTLean.Reduction.ThermalExchange
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
 import LGTLean.Reduction.ThermalNetworkCutoff
