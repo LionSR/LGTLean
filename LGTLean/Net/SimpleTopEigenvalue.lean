@@ -329,6 +329,96 @@ theorem exists_invariant_top [Nonempty X] (hpos : ∀ U U', U ≠ U' → 0 ≤ M
     refine Eq.trans ?_ (Equiv.sum_comp (π k) fun U' ↦ M (π k U) U' * a U')
     exact sum_congr rfl fun U' _ ↦ by rw [hπ]
 
+/-- A function with the largest energy is an eigenvector. -/
+theorem mulVec_eq_of_le_energy {Λ : ℝ} (hΛ : ∀ i, hM.eigenvalues i ≤ Λ) {a : X → ℝ}
+    (h1 : Λ * ∑ U, a U ^ 2 ≤ ∑ U, a U * (M *ᵥ a) U) : M *ᵥ a = Λ • a := by
+  rw [hM.sum_sq, hM.sum_mul_mulVec, mul_sum] at h1
+  have h2 : ∀ i ∈ univ, hM.eigenvalues i * hM.realCoefficient a i ^ 2 ≤
+      Λ * hM.realCoefficient a i ^ 2 := fun i _ ↦
+    mul_le_mul_of_nonneg_right (hΛ i) (sq_nonneg _)
+  have h3 := (sum_eq_sum_iff_of_le h2).1 (le_antisymm (sum_le_sum h2) h1)
+  have h4 : ∀ i, hM.realCoefficient a i * hM.eigenvalues i = Λ * hM.realCoefficient a i :=
+    fun i ↦ by
+      by_cases hc : hM.realCoefficient a i = 0
+      · rw [hc, zero_mul, mul_zero]
+      · rw [mul_right_cancel₀ (pow_ne_zero 2 hc) (h3 i (mem_univ i)), mul_comm]
+  have h6 : a = ∑ i, hM.realCoefficient a i • hM.eigenfunction i := funext fun U ↦ by
+    rw [Finset.sum_apply]
+    exact hM.eq_sum_realCoefficient a U
+  calc M *ᵥ a = ∑ i, M *ᵥ (hM.realCoefficient a i • hM.eigenfunction i) := by
+        conv_lhs => rw [h6]
+        rw [mulVec_sum]
+    _ = ∑ i, Λ • hM.realCoefficient a i • hM.eigenfunction i :=
+        sum_congr rfl fun i _ ↦ by
+          rw [mulVec_smul, mulVec_eigenfunction, smul_smul, smul_smul, h4]
+    _ = _ := by rw [← smul_sum, ← h6]
+
+omit [DecidableEq X] in
+/-- The absolute value has at least the same energy, for nonnegative elements off the diagonal. -/
+theorem energy_le_abs (hpos : ∀ U U', U ≠ U' → 0 ≤ M U U') (f : X → ℝ) :
+    ∑ U, f U * (M *ᵥ f) U ≤ ∑ U, |f U| * (M *ᵥ fun U ↦ |f U|) U := by
+  classical
+  refine sum_le_sum fun U _ ↦ ?_
+  simp only [mulVec, dotProduct, mul_sum]
+  refine sum_le_sum fun U' _ ↦ ?_
+  by_cases h : U = U'
+  · subst h
+    have h1 := abs_mul_abs_self (f U)
+    refine le_of_eq ?_
+    linear_combination -(M U U) * h1
+  · have h1 := le_abs_self (f U * f U')
+    rw [abs_mul] at h1
+    have h2 := mul_le_mul_of_nonneg_left h1 (hpos U U' h)
+    nlinarith
+
+/-- **The largest eigenvalue is simple** if the matrix connects all indices: a set of indices that
+is not empty and that contains with `U` all `U'` with `M U U' > 0` is everything. -/
+theorem eigenvalue_lt_of_connected (hpos : ∀ U U', U ≠ U' → 0 ≤ M U U')
+    (hconn : ∀ (Z : Set X) (U₀ : X), U₀ ∈ Z → (∀ U ∈ Z, ∀ U', 0 < M U U' → U ≠ U' → U' ∈ Z) →
+      ∀ U, U ∈ Z) {i₀ : X} (h₀ : ∀ i, hM.eigenvalues i ≤ hM.eigenvalues i₀) (i : X)
+    (hi : i ≠ i₀) : hM.eigenvalues i < hM.eigenvalues i₀ := by
+  refine lt_of_le_of_ne (h₀ i) fun heq ↦ ?_
+  set v := hM.eigenfunction i with hv
+  set v₀ := hM.eigenfunction i₀ with hv₀
+  -- a combination that vanishes at one index
+  obtain ⟨x, y, hxy, hne⟩ : ∃ x y : ℝ, x * v i₀ + y * v₀ i₀ = 0 ∧ ¬ (x = 0 ∧ y = 0) := by
+    by_cases h1 : v₀ i₀ = 0 ∧ v i₀ = 0
+    · exact ⟨1, 0, by rw [h1.1, h1.2]; ring, by norm_num⟩
+    · exact ⟨v₀ i₀, -v i₀, by ring, fun h ↦ h1 ⟨h.1, neg_eq_zero.1 h.2⟩⟩
+  set f : X → ℝ := x • v + y • v₀ with hf
+  have hMf : M *ᵥ f = hM.eigenvalues i₀ • f := by
+    rw [hf, mulVec_add, mulVec_smul, mulVec_smul, mulVec_eigenfunction, mulVec_eigenfunction, heq,
+      smul_add, smul_comm x, smul_comm y]
+  have hE : hM.eigenvalues i₀ * ∑ U, |f U| ^ 2 ≤ ∑ U, |f U| * (M *ᵥ fun U ↦ |f U|) U := by
+    refine le_trans (le_of_eq ?_) (energy_le_abs hpos f)
+    rw [hMf, mul_sum]
+    exact sum_congr rfl fun U _ ↦ by rw [sq_abs, Pi.smul_apply, smul_eq_mul]; ring
+  have habs := hM.mulVec_eq_of_le_energy h₀ hE
+  -- its zeros
+  have hz : ∀ U, f U = 0 := hconn {U | f U = 0} i₀ hxy fun U hU U' hM' hUU' ↦ by
+    have h1 := congrFun habs U
+    have hU0 : |f U| = 0 := by rw [show f U = 0 from hU, abs_zero]
+    rw [Pi.smul_apply, hU0, smul_zero, mulVec, dotProduct] at h1
+    have h2 : ∀ W ∈ univ, 0 ≤ M U W * |f W| := fun W _ ↦ by
+      by_cases h3 : U = W
+      · subst h3
+        rw [hU0, mul_zero]
+      · exact mul_nonneg (hpos U W h3) (abs_nonneg _)
+    have h3 := (sum_eq_zero_iff_of_nonneg h2).1 h1 U' (mem_univ U')
+    exact abs_eq_zero.1 ((mul_eq_zero.1 h3).resolve_left hM'.ne')
+  -- the coefficients vanish
+  have hx : ∀ j, x * (if j = i then 1 else 0) + y * (if j = i₀ then 1 else 0) = 0 := fun j ↦ by
+    rw [← hM.sum_eigenfunction_mul, ← hM.sum_eigenfunction_mul, mul_sum, mul_sum,
+      ← sum_add_distrib]
+    refine sum_eq_zero fun U _ ↦ ?_
+    have h1 : x * v U + y * v₀ U = 0 := hz U
+    linear_combination hM.eigenfunction j U * h1
+  have h1 := hx i
+  have h2 := hx i₀
+  rw [ite_eq_left rfl, ite_eq_right hi] at h1
+  rw [ite_eq_right (Ne.symm hi), ite_eq_left rfl] at h2
+  exact hne ⟨by linarith, by linarith⟩
+
 end Matrix.IsHermitian
 
 end

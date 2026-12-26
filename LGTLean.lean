@@ -195,6 +195,7 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
+import LGTLean.Examples.IsingFieldTrace
 import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
@@ -205,7 +206,9 @@ import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingLowSpectrum
+import LGTLean.Examples.IsingOddLevel
 import LGTLean.Examples.IsingSharpness
+import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
@@ -1548,6 +1551,7 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FieldResponse
 import LGTLean.Net.FilterTail
 import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredFlow
