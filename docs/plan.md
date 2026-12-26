@@ -4034,7 +4034,8 @@ Thermal states with fermions as contractions of even fermionic operators (`Gauge
 dimension at most `16 χ⁴`.
 
 Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, `Net/ReflectionTransfer.lean`,
-`Realization/SplitLink.lean`, `Realization/MirrorLink.lean`, `Realization/MirrorVertex.lean`, record and next steps in
+`Realization/SplitLink.lean`, `Realization/MirrorLink.lean`, `Realization/MirrorVertex.lean`, `Realization/MirrorFermions.lean`,
+`Net/GluedHalves.lean`, `Realization/CutLink.lean`, record and next steps in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
-matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
+matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, two halves joined by cut sites, a cut link below an energy cutoff, and the chessboard estimate on a cycle. Left: the two halves of a lattice gauge theory with fermions, the limit of
 the restricted Hamiltonians, the chessboard estimate on a torus and contours. The files in `Net` are to be moved to QICLean.
