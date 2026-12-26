@@ -150,6 +150,7 @@ import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.NearVacuumGauge
 import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
@@ -2139,6 +2140,7 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry
