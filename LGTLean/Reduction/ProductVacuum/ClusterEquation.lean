@@ -171,7 +171,8 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_vacuum_le (h : IsExcitationNor
   gcongr
   linarith
 
-/-- **The excitation of a site by a term elsewhere, for any vector**: for `A` supported on `s`, a site
+/-- **The excitation of a site by a term elsewhere, for any vector**: for `A` supported on `s`, a
+site
 `e` outside `s` and a function `f` that vanishes on the configurations excited at `e`, the weight of
 `e^{-T} A e^T f` on the configurations excited at `e` is at most `2 e v ‖f‖` times the weight of the
 part of `T` that is excited both at `e` and in `s`. -/
