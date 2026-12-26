@@ -2918,11 +2918,10 @@ Stage 16, started:
 - [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
   `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
 - [x] the same on every connected lattice with two colours (`LGT.YangMills.exists_hasTwoVacua_specialUnitary`), and
-  **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling: near each
-  of the two vacua there is a state with the area law, the ground state of the Hamiltonian with a gauge-invariant local
-  term of bounded size (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_vacua_squareTorus`)
-- [ ] the area law for the vacua of massless quarks themselves, and one basis of the low space for the densities at all
-  vertices
+  **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
+  vacua and all their superpositions, with a constant that does not depend on `L`
+  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
+- [ ] one basis of the low space for the densities at all vertices
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
