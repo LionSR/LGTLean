@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels in Lean** (sections 1 and 2); the band of glueballs (section 3) and the dispersion relation (section 4) are on paper only. The literature has not been compared yet, and nothing is claimed about novelty.
+Status: **the levels in Lean** (sections 1 and 2); the band of glueballs (section 3) and the dispersion relation (section 4) are on paper only. No novelty is claimed for the levels (section 5).
 
 ## 1. All levels at once
 
@@ -36,3 +36,11 @@ With section 1, for `θ ≤ x₀ a` exactly `n_c |P|` eigenvalues of `H - E_0` a
 ## 4. Open
 
 Quarks: the lowest mesons, and the sector with one more baryon. With translation invariance: the band as a dispersion relation, an effective hopping of glueballs with decaying amplitudes, uniformly in the volume, and scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
+
+## 5. What is known
+
+Yarotsky, arXiv:math-ph/0411042v1, treats `H₀ = Σ_x h_x` with `h_x ≥ 0` on single sites, possibly unbounded and on infinite-dimensional spaces, with a gap of at least one, and a perturbation by bounded terms `φ_x` of finite range. Theorem 1 there: if `sup ‖φ_x‖` is small, then for every finite volume `Spec(H_Λ - E_Λ) ⊂ ⋃_a {z : |z - a| ≤ c₂ sup ‖φ_x‖ a}`, `a ∈ Spec(H_{Λ,0})`, with `c₂` independent of the volume. This is the relative bound of section 1 for the spectrum as a set, uniformly in the volume, and it seems to apply to the pure gauge theory with the links as sites. Theorems 4 and 5 there treat, in infinite volume, a one-particle subspace with a real analytic dispersion relation, for an isolated non-degenerate eigenvalue of `h_x`, and the scattering of the particles.
+
+What section 1 states beyond Theorem 1 is the comparison level by level, with multiplicity, and energies `h_b` that depend on more than one site. The glueballs are not covered by Theorem 4 there as it stands: a state of a single link with flux is not gauge invariant, and the particle of lowest energy lives on four links.
+
+Bachmann, Dybalski and Naaijkens, *Lieb-Robinson bounds, Arveson spectrum and Haag-Ruelle scattering theory for gapped quantum spin systems*, construct scattering states for translation invariant gapped spin systems with single-particle states; only the abstract was read. The results on glueballs and hadrons at strong coupling in the Euclidean formulation (Schor; O'Carroll and coauthors) were not accessible and have not been compared.
