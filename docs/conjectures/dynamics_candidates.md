@@ -252,3 +252,79 @@ its asymptotics `(1/3) √(2 / (π L x (1-x)))` by a saddle point approximation 
 and notes that the `q_k` alone do not give the best bound. So the factor on the diagonal follows
 from it. A keyword search in that source found no statement on correlations between different sites, on the
 conjecture or on its rate, and two web searches found none either.
+
+## arXiv:2108.10324 (version 2): the pair-flip model in two dimensions
+
+Line numbers refer to `draft_fragmentation.tex`. Each site has one of `m` colours, and the
+Hamiltonian changes the colour of two neighbours that have the same colour. In one dimension the
+model is fragmented for `m ≥ 3`. In two dimensions the configurations without two neighbours of the
+same colour are frozen, and their number grows exponentially with the area for `m ≥ 3`.
+
+**The claim** (lines 1183-1185): "We do not find any Krylov subspaces of larger dimensions, it is likely
+that all configurations with at least one dimer can be connected […]. We have numerically verified
+this for small system sizes on a square lattice."
+
+Since the numbers of sites of each colour on one sublattice minus those on the other are conserved,
+"all" has to be read as "all with the same values of these charges" (the source calls them the
+conventional symmetries, line 1193).
+
+### Proposal: a proof for every rectangle
+
+Statement: on the `a × b` square lattice with open boundaries, `a, b ≥ 2`, and for every `m`, two
+configurations that both have a pair of neighbours of the same colour are connected by the moves if
+and only if they have the same charges.
+
+**Proved in Lean** (`LGTLean/Models/PairFlip/`):
+
+| Statement | Theorem |
+|---|---|
+| Two configurations are joined by a move exactly if the Hamiltonian, with generic couplings `g^{αβ} + conj g^{βα} ≠ 0`, has a matrix element between them, on every graph | `moveGraph_adj_iff` |
+| The charges are conserved on every bipartite graph | `charge_eq_of_reachable` |
+| On a flexible bipartite graph with at least two neighbours for each vertex: same fragment if and only if same charges, for configurations with a dimer | `reachable_iff_charge_eq` |
+| The same on the `a × b` rectangle, `a, b ≥ 2`, for every set of colours | `rectangle_reachable_iff` |
+| Number of fragments: proper colourings, plus the values of the charges of the other configurations | `rectangle_card_fragment` |
+
+A set of vertices is *flexible* if it is connected and a dimer on any edge in it can exchange any two
+other vertices on the same side. Flexible sets that share an edge and one more vertex on each side
+have a flexible union (`IsFlexible.union`), so that the general theorem also applies to other lattices
+made of `2 × 3` blocks; only the rectangles are worked out. The growth of the number of colourings, the
+number of values of the charges, periodic boundaries and the examples of graphs for which the
+statement fails are not in Lean.
+
+The sketch that led to the proof:
+
+- A pair of neighbours `u, v` of the same colour (a dimer) can take any colour. If `w` is another
+  neighbour of `v`, the dimer moves from `u v` to `v w`, and the colour of `w` moves to `u`, on the same
+  sublattice.
+- At a site with three neighbours, three such moves around it exchange the colours of the two
+  neighbours outside the dimer and return the dimer.
+- In a `2 × 3` rectangle this gives the exchange of any two sites of one sublattice outside the dimer.
+  Two regions with this property whose intersection contains a square have it together: the
+  square holds the dimer and one more site of each sublattice. So every larger rectangle has it.
+- If a colour is present on both sublattices outside the dimer, exchanges make two of its sites
+  neighbours, and this new dimer is recoloured. At the end each colour except one is on one
+  sublattice only, in a number given by the charges, and exchanges connect any two such
+  configurations. The `2 × 2` square has no exchanges and is a finite case.
+
+Consequence: the number of Krylov subspaces is the number of `m`-colourings plus the number of
+values of the charges with a dimer. The first grows exponentially, the second as a power of the area.
+
+A condition on the graph is needed. On a cycle with six sites and `m = 4` there are two classes with the
+same charges. A site with three neighbours alone does not give all exchanges either, for example on
+some trees.
+
+Numerics: a separate program found one class for each value of the charges on the rectangles `2 × n`,
+`n ≤ 7`, and `3 × 3`, `3 × 4`, `3 × 5`, `4 × 4` for `m = 3`, on `2 × 3`, `2 × 4`, `2 × 5`, `3 × 3`, `3 × 4` for `m = 4`,
+on `2 × 3`, `2 × 4`, `3 × 3` for `m = 5`, and on `4 × 4` with periodic boundaries for `m = 3`.
+`scripts/pair_flip_grids.py` repeats the smaller cases.
+
+What is known: two web searches and a keyword search in arXiv:1805.07168, 2304.04792, 2308.00738,
+2404.07825, 2406.19386 and 2611.19470 found no proof. arXiv:2404.07825 (line 62) states in passing that the
+model "is scarred in dimensions larger than one" and cites arXiv:2108.10324.
+
+### Looked at and not pursued
+
+- arXiv:1910.06341, line 378: the width of the distribution of `S_{L/2} S_{L/2+1}` over the eigenstates
+  scales as `L^{-1/4}` if the eigenstates are replaced by equal superpositions, "as obtained from Monte
+  Carlo simulation". This should follow from the estimates in `Models/TJz/Binomial.lean`, but it is a
+  statement on an approximation.

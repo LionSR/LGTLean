@@ -2537,6 +2537,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   (`Models/TJz/`, `Net/Leakage/MazurBound.lean`): the spins of the fermions alone do not give them in
   the bulk to leading order, which a conjecture of the source needs in the relative sense. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] the pair-flip model on rectangles of the square lattice, arXiv:2108.10324 (`Models/PairFlip/`):
+  apart from the frozen configurations there is one fragment for each value of the charges, which the
+  source calls likely. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the

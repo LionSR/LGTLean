@@ -647,6 +647,9 @@ import LGTLean.Models.Orbifold.OneLinkUpper
 import LGTLean.Models.Orbifold.PolarEstimate
 import LGTLean.Models.Orbifold.Symmetrization
 import LGTLean.Models.Orbifold.ZeroPointEnergy
+import LGTLean.Models.PairFlip.Defs
+import LGTLean.Models.PairFlip.Exchange
+import LGTLean.Models.PairFlip.Rectangle
 import LGTLean.Models.PhysicalDimension.CliffordFixedSpace
 import LGTLean.Models.PhysicalDimension.NonCliffordStabilizers
 import LGTLean.Models.PhysicalDimension.PowerOfTwo

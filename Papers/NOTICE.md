@@ -261,6 +261,12 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2112.02090v1](https://arxiv.org/abs/2112.02090v1) | Qubit Regularization and Qubit Embedding Algebras | Hanqing Liu, Shailesh Chandrasekharan | `body.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2505.02553v3](https://arxiv.org/abs/2505.02553v3) | Exponential improvement in quantum simulations of bosons | Masanori Hanada, Shunji Matsuura, Emanuele Mendicelli, Enrico Rinaldi | `arxiv_v3.tex` | CC BY 4.0 |
 | [arXiv:2110.00968v2](https://arxiv.org/abs/2110.00968v2) | Coarse grained intermolecular interactions on quantum processors | Lewis W. Anderson, Martin Kiffner, Panagiotis Kl. Barkoutsos, Ivano Tavernelli, Jason Crain, Dieter Jaksch | `main.tex` | CC BY 4.0 |
+| [arXiv:1805.07168v1](https://arxiv.org/abs/1805.07168v1) | The pair-flip model: a very entangled translationally invariant spin chain | L. Caha, D. Nagaj | `PFmodelpaper.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2304.04792v2](https://arxiv.org/abs/2304.04792v2) | Topologically stable ergodicity breaking from emergent higher-form symmetries in generalized quantum loop models | C. Stahl, R. Nandkishore, O. Hart | `condensed.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2308.00738v2](https://arxiv.org/abs/2308.00738v2) | Exact Mazur bounds in the pair-flip model and beyond | O. Hart | `main_240403.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2404.07825v2](https://arxiv.org/abs/2404.07825v2) | Hilbert space fragmentation from lattice geometry | P. H. Harkema, M. Iversen, A. E. B. Nielsen | `manuscript.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2406.19386v3](https://arxiv.org/abs/2406.19386v3) | Robust Hilbert space fragmentation in group-valued loop models | A. Khudorozhkov, C. Stahl, O. Hart, R. Nandkishore | `groop_loops.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2611.19470v1](https://arxiv.org/abs/2611.19470v1) | A Universal Algebraic Construction of Hilbert-Space Fragmentation | P. Padmanabhan, V. Korepin | `HSF-SUSY-arXiv-v1-APS.tex` | CC BY-NC-ND 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
