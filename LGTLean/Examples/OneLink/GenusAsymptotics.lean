@@ -432,7 +432,8 @@ theorem sum_even_odd (w : ℕ → ℝ) (h : ∀ m, Odd m → w m = 0) (P : ℕ) 
 open MeasureTheory in
 /-- **The genus expansion is asymptotic**: at fixed `g > 1` the Wilson loop `⟨Re Tr U⟩ / N` of the
 one-plaquette integral of `U(N)`, `N = n + 1`, with weight `exp(N g Re Tr U)`, equals
-`∑_{p < P} w_p(g) N^{-2p} + O(N^{-2P})` for every `P`, with the coefficients of the formal series. -/
+`∑_{p < P} w_p(g) N^{-2p} + O(N^{-2P})` for every `P`, with the coefficients of the formal
+series. -/
 theorem integral_re_trace_asymptotic
     (μ : ∀ n : ℕ, Measure (Matrix.unitaryGroup (Fin (n + 1)) ℂ))
     [∀ n, IsProbabilityMeasure (μ n)] [∀ n, (μ n).IsMulLeftInvariant] (hg : 1 < g) (P : ℕ) :
