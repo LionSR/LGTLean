@@ -1525,7 +1525,6 @@ import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression
 import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
-import LGTLean.Net.BlockConnections
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
@@ -1536,6 +1535,7 @@ import LGTLean.Net.BoxCells
 import LGTLean.Net.BoxClusterMoments
 import LGTLean.Net.BoxExact
 import LGTLean.Net.BoxHomology
+import LGTLean.Net.BoxLinkSteps
 import LGTLean.Net.BoxMeans
 import LGTLean.Net.BoxShell
 import LGTLean.Net.BranchEntropy
