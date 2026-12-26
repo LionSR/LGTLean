@@ -1328,6 +1328,7 @@ import LGTLean.Models.YangMills.GaugeAlgebraSectors
 import LGTLean.Models.YangMills.GaugeElectric
 import LGTLean.Models.YangMills.GaugeEnergies
 import LGTLean.Models.YangMills.GaugeGibbs
+import LGTLean.Models.YangMills.GaugeInvariantLoops
 import LGTLean.Models.YangMills.GaugeInvariantSector
 import LGTLean.Models.YangMills.GaugeInvariantVectors
 import LGTLean.Models.YangMills.GaugeProductSymmetry
@@ -2672,6 +2673,7 @@ import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
+import LGTLean.Reduction.LimitVectors
 import LGTLean.Reduction.LinkNet
 import LGTLean.Reduction.LinkNetDynamics
 import LGTLean.Reduction.LinkRelabelling

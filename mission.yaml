@@ -83,8 +83,8 @@ tasks:
       (LGT.YangMills.exists_glueball_dispersion), and for SU(2) on the square lattice at strong coupling that the energy
       depends on the momentum (LGT.YangMills.exists_glueball_dispersion_square) and that it converges in infinite volume
       to an analytic dispersion relation with its minimum at zero momentum
-      and with values in the
-      spectrum of the infinite system (LGT.YangMills.exists_glueball_dispersion_infinite), leaving open a one-particle
+      and with values in the spectrum of the infinite system in the gauge-invariant sector
+      (LGT.YangMills.exists_glueball_dispersion_infinite), leaving open a one-particle
       subspace in infinite volume, and the limit and the dependence on the momentum for other N and dimensions.
       Done when: Lean proves a uniform zero-flux gap across all a > l |beta|, sharper bounds on l, or that the Bloch matrix
       of the glueball converges for infinite volume for other N or dimensions.
