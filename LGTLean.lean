@@ -39,6 +39,7 @@ import LGTLean.Examples.BaryonOnset
 import LGTLean.Examples.BaryonOnsetSecondOrder
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.BoundaryDecay
+import LGTLean.Examples.BoxDecay
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
 import LGTLean.Examples.ChargeDecayTorus
@@ -220,6 +221,7 @@ import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingInfrared
+import LGTLean.Examples.IsingLocalStates
 import LGTLean.Examples.IsingLongTime
 import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingMixing
@@ -626,6 +628,7 @@ import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
+import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.StrongCoupling
@@ -1507,6 +1510,7 @@ import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
 import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
+import LGTLean.Net.BoundaryInfluence
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree

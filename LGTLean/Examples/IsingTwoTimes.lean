@@ -157,39 +157,44 @@ variable {l : ℕ} [NeZero l]
 
 /-! ### One step in time -/
 
-/-- The matrix of one step in time. -/
-def stepMatrix (l : ℕ) [NeZero l] (a b : ℝ) (m : ℕ) :
+/-- The matrix of one step in time, with the signs `J` of the links in space. -/
+def signedStep (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b : ℝ) (m : ℕ) :
     Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ :=
-  .of fun U U' ↦ Real.exp (((m + 1 : ℕ) : ℝ)⁻¹ * isingPotential (fun _ ↦ 1) a U) *
+  .of fun U U' ↦ Real.exp (((m + 1 : ℕ) : ℝ)⁻¹ * isingPotential J a U) *
     ∏ p, ClassHeat.weight (ClassHeat.laplace (cyclicWeight 2)) (((m + 1 : ℕ) : ℝ)⁻¹ * b)
       (U p * (U' p)⁻¹)
 
+/-- The matrix of one step in time for the periodic model. -/
+abbrev stepMatrix (l : ℕ) [NeZero l] (a b : ℝ) (m : ℕ) :
+    Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℝ := signedStep (fun _ ↦ 1) a b m
+
 /-- **The limit of the steps in a unit of time.** -/
-theorem tendsto_stepMatrix (a b : ℝ) : Tendsto (fun m ↦ stepMatrix l a b m ^ (m + 1)) atTop
-    (𝓝 (NormedSpace.exp (periodicMatrix l a b))) := by
+theorem tendsto_signedStep (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (a b : ℝ) :
+    Tendsto (fun m ↦ signedStep J a b m ^ (m + 1)) atTop
+      (𝓝 (NormedSpace.exp (twistedMatrix J a b))) := by
   have h1 := IsReflectionPositive.tendsto_trotter
-    (diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential (fun _ ↦ 1) a U : ℂ))
+    (diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential J a U : ℂ))
     (GroupFold.energy (ClassHeat.laplace (cyclicWeight 2)) b fun _ ↦ 0)
-  have h2 : (diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential (fun _ ↦ 1) a U : ℂ)) +
+  have h2 : (diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential J a U : ℂ)) +
       GroupFold.energy (ClassHeat.laplace (cyclicWeight 2)) b (fun _ ↦ 0) =
-        (periodicMatrix l a b).map ((↑) : ℝ → ℂ) := by
+        (twistedMatrix J a b).map ((↑) : ℝ → ℂ) := by
     change _ = (GroupFold.realEnergy _ b _).map _
     rw [← GroupFold.energy_eq_map, GroupFold.energy, GroupFold.energy, add_comm]
     simp
   rw [h2] at h1
   have h3 : ∀ m : ℕ, (NormedSpace.exp (((m + 1 : ℕ) : ℂ)⁻¹ •
-      diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential (fun _ ↦ 1) a U : ℂ)) *
+      diagonal fun U : (Fin 2 → ZMod l) → ℤ₂ ↦ (isingPotential J a U : ℂ)) *
         NormedSpace.exp (((m + 1 : ℕ) : ℂ)⁻¹ •
           GroupFold.energy (ClassHeat.laplace (cyclicWeight 2)) b fun _ ↦ 0)) =
-      (stepMatrix l a b m).map ((↑) : ℝ → ℂ) := fun m ↦ by
+      (signedStep J a b m).map ((↑) : ℝ → ℂ) := fun m ↦ by
     ext U U'
     rw [GroupFold.trotterStep_apply]
     rfl
-  have h4 : ∀ m : ℕ, ((stepMatrix l a b m).map ((↑) : ℝ → ℂ)) ^ (m + 1) =
-      (stepMatrix l a b m ^ (m + 1)).map ((↑) : ℝ → ℂ) := fun m ↦
+  have h4 : ∀ m : ℕ, ((signedStep J a b m).map ((↑) : ℝ → ℂ)) ^ (m + 1) =
+      (signedStep J a b m ^ (m + 1)).map ((↑) : ℝ → ℂ) := fun m ↦
     (map_pow (Complex.ofRealHom.mapMatrix (m := (Fin 2 → ZMod l) → ℤ₂)) _ _).symm
-  replace h1 : Tendsto (fun m ↦ (stepMatrix l a b m ^ (m + 1)).map ((↑) : ℝ → ℂ)) atTop
-      (𝓝 ((NormedSpace.exp (periodicMatrix l a b)).map ((↑) : ℝ → ℂ))) := by
+  replace h1 : Tendsto (fun m ↦ (signedStep J a b m ^ (m + 1)).map ((↑) : ℝ → ℂ)) atTop
+      (𝓝 ((NormedSpace.exp (twistedMatrix J a b)).map ((↑) : ℝ → ℂ))) := by
     rw [← exp_map_ofReal]
     exact Tendsto.congr (fun m ↦ (congrArg (· ^ (m + 1)) (h3 m)).trans (h4 m)) h1
   have h5 : Continuous fun M : Matrix ((Fin 2 → ZMod l) → ℤ₂) ((Fin 2 → ZMod l) → ℤ₂) ℂ ↦
@@ -201,6 +206,9 @@ theorem tendsto_stepMatrix (a b : ℝ) : Tendsto (fun m ↦ stepMatrix l a b m ^
     simp
   rw [h7] at h6
   exact h6.congr fun m ↦ h7 _
+
+theorem tendsto_stepMatrix (a b : ℝ) : Tendsto (fun m ↦ stepMatrix l a b m ^ (m + 1)) atTop
+    (𝓝 (NormedSpace.exp (periodicMatrix l a b))) := tendsto_signedStep _ a b
 
 /-- The weight of a closed path of configurations. -/
 theorem prod_stepMatrix (a b : ℝ) (m n : ℕ) (ω : (Fin 2 → ZMod l) → Fin (n + 1) → ℤ₂) :
@@ -215,7 +223,7 @@ theorem prod_stepMatrix (a b : ℝ) (m n : ℕ) (ω : (Fin 2 → ZMod l) → Fin
       stepFactor l (a / (m + 1)) * ((∏ p, (1 + stepTime b m * pairValue n ω (p, z) (p, z + 1))) *
         ∏ e : (Fin 2 → ZMod l) × Fin 2, (1 + Real.tanh (a / (m + 1)) *
           pairValue n ω (e.1, z) (e.1 + Pi.single e.2 1, z))) := fun z ↦ by
-    rw [stepMatrix, Matrix.of_apply, exp_isingPotential]
+    rw [stepMatrix, signedStep, Matrix.of_apply, exp_isingPotential]
     simp only [weight_two, ht]
     have h2 : sgnR 1 = 1 := by simp [sgnR]
     simp only [prod_mul_distrib, prod_const, card_univ, h2, one_mul, stepFactor, stepTime,
