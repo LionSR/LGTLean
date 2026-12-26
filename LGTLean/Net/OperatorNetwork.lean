@@ -76,6 +76,19 @@ theorem HasOperatorNetwork.submatrix {X' Y' : S → Type*} {d : B → ℕ}
   exact ⟨fun s i ↦ (A s i).submatrix (f s) (g s), fun s i j hij ↦
     congrArg (fun M ↦ M.submatrix (f s) (g s)) (hA s i j hij), fun u v ↦ hρ _ _⟩
 
+/-- A multiple of a tensor network. The factor goes into the tensor of one site. -/
+theorem HasOperatorNetwork.smul [Nonempty S] {d : B → ℕ} {ρ : Matrix (∀ s, X s) (∀ s, Y s) ℂ}
+    (h : HasOperatorNetwork inc d ρ) (c : ℂ) : HasOperatorNetwork inc d (c • ρ) := by
+  classical
+  obtain ⟨A, hA, hρ⟩ := h
+  obtain ⟨s₀⟩ := ‹Nonempty S›
+  refine ⟨fun s i ↦ (if s = s₀ then c else 1) • A s i, fun s i j hij ↦
+    congrArg (fun M ↦ (if s = s₀ then c else 1) • M) (hA s i j hij), fun u v ↦ ?_⟩
+  rw [Matrix.smul_apply, hρ, smul_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  rw [prod_mul_distrib, prod_ite_eq' univ s₀ fun _ ↦ c, ite_eq_left (mem_univ s₀)]
+
 variable [DecidableEq S] [∀ s, Fintype (Y s)]
 
 /-- **Products.** The bond dimensions multiply. -/

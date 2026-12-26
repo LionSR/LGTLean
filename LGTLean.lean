@@ -1470,6 +1470,7 @@ import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
 import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
+import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
 import LGTLean.Net.State
 import LGTLean.Net.StatesProjection
@@ -1486,6 +1487,8 @@ import LGTLean.Net.TensorNetwork.SiteExpectations
 import LGTLean.Net.TensorNetwork.Transfer
 import LGTLean.Net.TensorSites
 import LGTLean.Net.ThermalCluster
+import LGTLean.Net.ThermalCompression
+import LGTLean.Net.ThermalCutoff
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
@@ -2008,6 +2011,8 @@ import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalMeanEnergy
+import LGTLean.Reduction.ThermalNetworkBound
+import LGTLean.Reduction.ThermalNetworkCutoff
 import LGTLean.Reduction.ThermalState
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState

@@ -38,7 +38,7 @@ The network that carries the clusters on the bonds is the construction of Hastin
 arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1256–1279, there for bounded terms and in the form
 of `ManyBody.ProductForm`. The statements of this file belong in QICLean.
 
-**Not here:** the choice of the states that are kept, for sites with infinitely many states.
+Sites with infinitely many states: `LGTLean/Reduction/ThermalNetworkCutoff.lean`.
 -/
 
 open Finset Matrix SimpleGraph
