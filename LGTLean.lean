@@ -474,6 +474,7 @@ import LGTLean.Examples.StatorMagneticAngle
 import LGTLean.Examples.StatorPulseSequence
 import LGTLean.Examples.StringDressing
 import LGTLean.Examples.StringLifetime
+import LGTLean.Examples.StringLifetimeTorus
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StringTerms
 import LGTLean.Examples.StrongCouplingAbelian
@@ -1305,6 +1306,7 @@ import LGTLean.Models.YangMills.StringGappedReference
 import LGTLean.Models.YangMills.StringProjection
 import LGTLean.Models.YangMills.StringReference
 import LGTLean.Models.YangMills.StringSpace
+import LGTLean.Models.YangMills.StringState
 import LGTLean.Models.YangMills.StringTensionUpper
 import LGTLean.Models.YangMills.StringVector
 import LGTLean.Models.YangMills.StrongCoupling
@@ -1314,6 +1316,7 @@ import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SymmetryProjections
 import LGTLean.Models.YangMills.TorusHalves
 import LGTLean.Models.YangMills.TorusStaggeredSigns
+import LGTLean.Models.YangMills.TorusString
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
@@ -2363,6 +2366,7 @@ import LGTLean.Reduction.FluxTruncation
 import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.GapDynamics
 import LGTLean.Reduction.GappedReference
+import LGTLean.Reduction.GappedReferenceDynamics
 import LGTLean.Reduction.GappedReferenceState
 import LGTLean.Reduction.GappedVacuum
 import LGTLean.Reduction.GaugeDressing

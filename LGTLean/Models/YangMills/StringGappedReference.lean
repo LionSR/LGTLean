@@ -249,16 +249,16 @@ end Centre
 /-! ### The energies -/
 
 /-- The energy of the links and of the matter in `X`. -/
-def siteEnergy (C : ι → ℝ) (δ : V → m → ℝ) (a M : ℝ) (X : Finset (E ⊕ V))
+def partEnergy (C : ι → ℝ) (δ : V → m → ℝ) (a M : ℝ) (X : Finset (E ⊕ V))
     (x : E ⊕ V → (Σ J, d J × d J) × m) : ℝ :=
   ∑ e with .inl e ∈ X, a * C (x (.inl e)).1.1 + ∑ v with .inr v ∈ X, M * δ v (x (.inr v)).2
 
 variable {C : ι → ℝ} {a M : ℝ}
 
 omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
-theorem siteEnergy_congr (h : ∀ u ∈ X, x u = y u) :
-    siteEnergy C δ a M X x = siteEnergy C δ a M X y := by
-  rw [siteEnergy, siteEnergy]
+theorem partEnergy_congr (h : ∀ u ∈ X, x u = y u) :
+    partEnergy C δ a M X x = partEnergy C δ a M X y := by
+  rw [partEnergy, partEnergy]
   congr 1
   · exact Finset.sum_congr rfl fun e he ↦ by rw [h _ (Finset.mem_filter.1 he).2]
   · exact Finset.sum_congr rfl fun v hv ↦ by rw [h _ (Finset.mem_filter.1 hv).2]
@@ -267,16 +267,16 @@ omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 theorem latticeEnergy_sub_eq (h : ∀ u ∉ X, x u = y u) :
     MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a) (fun v ν ↦ M * δ v ν) x -
         MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a) (fun v ν ↦ M * δ v ν) y =
-      siteEnergy C δ a M X x - siteEnergy C δ a M X y := by
+      partEnergy C δ a M X x - partEnergy C δ a M X y := by
   have h1 : ∀ x : E ⊕ V → (Σ J, d J × d J) × m,
       MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a) (fun v ν ↦ M * δ v ν) x =
-        siteEnergy C δ a M X x + siteEnergy C δ a M Xᶜ x := fun x ↦ by
-    rw [MatterLattice.latticeEnergy, siteEnergy, siteEnergy,
+        partEnergy C δ a M X x + partEnergy C δ a M Xᶜ x := fun x ↦ by
+    rw [MatterLattice.latticeEnergy, partEnergy, partEnergy,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ fun e : E ↦ (.inl e : E ⊕ V) ∈ X,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ fun v : V ↦ (.inr v : E ⊕ V) ∈ X]
     simp only [Finset.mem_compl]
     ring
-  rw [h1, h1, siteEnergy_congr (X := Xᶜ) (x := x) (y := y) fun u hu ↦ h u (Finset.mem_compl.1 hu)]
+  rw [h1, h1, partEnergy_congr (X := Xᶜ) (x := x) (y := y) fun u hu ↦ h u (Finset.mem_compl.1 hu)]
   ring
 
 /-- The number of the links of the string in `X`. -/
@@ -285,9 +285,9 @@ def stringCard (s : Fin r → E) (X : Finset (E ⊕ V)) : ℕ :=
 
 omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 /-- The energy of the reference in `X`. -/
-theorem IsRefOn.siteEnergy_eq (h : IsRefOn o μ₀ μ A s X x) (hs : Function.Injective s)
+theorem IsRefOn.partEnergy_eq (h : IsRefOn o μ₀ μ A s X x) (hs : Function.Injective s)
     (hC : C o.1 = 0) (hδ : ∀ v, δ v (μ v) = 0) :
-    siteEnergy C δ a M X x = a * C A * stringCard s X := by
+    partEnergy C δ a M X x = a * C A * stringCard s X := by
   have h1 : ∑ v with .inr v ∈ X, M * δ v (x (.inr v)).2 = 0 := Finset.sum_eq_zero fun v hv ↦ by
     rw [h.site v (Finset.mem_filter.1 hv).2, hδ, mul_zero]
   have h2 : ∑ e with .inl e ∈ X, a * C (x (.inl e)).1.1 =
@@ -299,18 +299,18 @@ theorem IsRefOn.siteEnergy_eq (h : IsRefOn o μ₀ μ A s X x) (hs : Function.In
     · have heX := (Finset.mem_filter.1 he).2
       rw [h.off e heX fun k hk ↦ he' (Finset.mem_image.2
         ⟨k, Finset.mem_filter.2 ⟨Finset.mem_univ _, by rwa [hk]⟩, hk⟩), hC, mul_zero]
-  rw [siteEnergy, h1, h2, add_zero, Finset.sum_image hs.injOn,
+  rw [partEnergy, h1, h2, add_zero, Finset.sum_image hs.injOn,
     Finset.sum_congr rfl fun k hk ↦ by rw [h.on k (Finset.mem_filter.1 hk).2], Finset.sum_const,
     nsmul_eq_mul, stringCard, mul_comm]
 
 omit [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
 open Classical in
 /-- **The energy of a configuration with flux on many links**, or with a quark. -/
-theorem le_siteEnergy (ha : 0 ≤ a) (hM : 0 ≤ M) (hC : ∀ J, J ≠ o.1 → C A ≤ C J)
+theorem le_partEnergy (ha : 0 ≤ a) (hM : 0 ≤ M) (hC : ∀ J, J ≠ o.1 → C A ≤ C J)
     (hA : 0 ≤ C A) (hC₀ : C o.1 = 0) (hδ₀ : ∀ v ν, 0 ≤ δ v ν) :
     a * C A * (Finset.univ.filter fun e ↦ .inl e ∈ X ∧ (x (.inl e)).1.1 ≠ o.1).card ≤
-        siteEnergy C δ a M X x ∧
-      ∀ v, .inr v ∈ X → 1 ≤ δ v (x (.inr v)).2 → M ≤ siteEnergy C δ a M X x := by
+        partEnergy C δ a M X x ∧
+      ∀ v, .inr v ∈ X → 1 ≤ δ v (x (.inr v)).2 → M ≤ partEnergy C δ a M X x := by
   have h0 : ∀ J, 0 ≤ C J := fun J ↦ by
     by_cases h : J = o.1
     · rw [h, hC₀]
@@ -455,12 +455,12 @@ variable (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
 include hS hl hr hM hb hp hs
 
 /-- **A change on a small set costs energy.** -/
-theorem siteEnergy_gap (ha : 0 < a) (hMX : a * C A * (stringCard s X + 1) ≤ M)
+theorem partEnergy_gap (ha : 0 < a) (hMX : a * C A * (stringCard s X + 1) ≤ M)
     (hT : T ∈ (gaugeEvenNet b bm Λ matter o t μ₀ rk).region X)
     {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
     (h0 : ((1 - stringProj b bm Λ matter o μ₀ μ A s p X) * T *
       stringProj b bm Λ matter o μ₀ μ A s p X) ψ x ≠ 0) :
-    a * C A * stringCard s X + a * C A ≤ siteEnergy C δ a M X x := by
+    a * C A * stringCard s X + a * C A ≤ partEnergy C δ a M X x := by
   classical
   obtain ⟨hT1, hT2, hT3⟩ := mem_gaugeEvenNet.1 hT
   have hc := hS.pos
@@ -470,7 +470,7 @@ theorem siteEnergy_gap (ha : 0 < a) (hMX : a * C A * (stringCard s X + 1) ≤ M)
     commute_partialL2 hl hr hM hb hS.invariant hS.parity _ hT1 (hT2 _)
   obtain ⟨hx, y, hy, hxy⟩ := labels_of_sub_ne_zero hl hr hM hb hp hS.trivial hS.charge
     hS.invariant hS.eq_ref hTg h0
-  obtain ⟨h1, h2⟩ := le_siteEnergy (x := x) (X := X) (δ := δ) ha.le hM0 hS.le hc.le hS.vacuum
+  obtain ⟨h1, h2⟩ := le_partEnergy (x := x) (X := X) (δ := δ) ha.le hM0 hS.le hc.le hS.vacuum
     hS.matter_nonneg
   -- a quark
   by_cases hq : ∃ v, .inr v ∈ X ∧ (x (.inr v)).2 ≠ μ v
@@ -528,7 +528,7 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
       gaugeL2 b bm Λ matter (Pi.mulSingle (p k.succ) h) Ω = Ω) :
     IsGappedReference (gaugeEvenNet b bm Λ matter o t μ₀ rk)
       (MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a) fun v ν ↦ M * δ v ν)
-      (fun X ↦ a * C A * (stringCard s X + 1) ≤ M) (a * C A) (siteEnergy C δ a M)
+      (fun X ↦ a * C A * (stringCard s X + 1) ≤ M) (a * C A) (partEnergy C δ a M)
       (fun X ↦ a * C A * stringCard s X) (stringProj b bm Λ matter o μ₀ μ A s p)
       (a * C A * r) Ω where
   gap_pos := mul_pos ha hS.pos
@@ -554,12 +554,12 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
   cutoff_mem X hX θ C' hθ := by
     refine mem_gaugeEvenNet.2 ⟨?_, fun g ↦ ?_, fun x y hxy u ↦ ?_⟩
     · let _ := rankOrder rk
-      exact mulOp_mem_fermionRegion _ fun x x' h ↦ by rw [siteEnergy_congr h]
+      exact mulOp_mem_fermionRegion _ fun x x' h ↦ by rw [partEnergy_congr h]
     · refine ext_ketL2_apply fun x y ↦ ?_
-      change (θ (siteEnergy C δ a M X x) : ℂ) * gaugeL2 b bm Λ matter g (ketL2 y) x =
+      change (θ (partEnergy C δ a M X x) : ℂ) * gaugeL2 b bm Λ matter g (ketL2 y) x =
         gaugeL2 b bm Λ matter g (mulOp _ C' _ (ketL2 y)) x
-      have h1 : mulOp (fun x ↦ θ (siteEnergy C δ a M X x)) C' (fun _ ↦ hθ _) (ketL2 y) =
-          (θ (siteEnergy C δ a M X y) : ℂ) • ketL2 y := lp.ext (funext fun z ↦ by
+      have h1 : mulOp (fun x ↦ θ (partEnergy C δ a M X x)) C' (fun _ ↦ hθ _) (ketL2 y) =
+          (θ (partEnergy C δ a M X y) : ℂ) • ketL2 y := lp.ext (funext fun z ↦ by
         rw [mulOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
         split_ifs with h
         · rw [h]
@@ -568,8 +568,8 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
       by_cases h2 : gaugeL2 b bm Λ matter g (ketL2 y) x = 0
       · rw [h2, mul_zero, mul_zero]
       · have h3 := sameSector_of_gaugeL2_ne_zero hl hr hM hb hS.invariant g h2
-        have h4 : siteEnergy C δ a M X x = siteEnergy C δ a M X y := by
-          rw [siteEnergy, siteEnergy]
+        have h4 : partEnergy C δ a M X x = partEnergy C δ a M X y := by
+          rw [partEnergy, partEnergy]
           simp only [h3.link, h3.matter]
         rw [h4]
     · rw [mulOp_apply, ketL2_apply] at hxy
@@ -578,8 +578,8 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
     let _ := rankOrder rk
     hxy (apply_eq_zero_of_mem_fermionRegion (mem_gaugeEvenNet.1 hT).1 ⟨u, hu, hne⟩)
   low X hX ψ x hx :=
-    ((stringProj_mem_space ψ).1 x hx).siteEnergy_eq hp.link_injective hS.vacuum hS.matter_ref
-  gap X hX T hT ψ x hx := siteEnergy_gap hS hl hr hM hb hp hs ha hX hT hx
+    ((stringProj_mem_space ψ).1 x hx).partEnergy_eq hp.link_injective hS.vacuum hS.matter_ref
+  gap X hX T hT ψ x hx := partEnergy_gap hS hl hr hM hb hp hs ha hX hT hx
   scalar X hX T hT := by
     obtain ⟨h1, h2, -⟩ := mem_gaugeEvenNet.1 hT
     exact exists_stringProj_mul_mul hl hr hM hb hp hS.trivial hS.charge hS.invariant hS.eq_ref h1
@@ -610,10 +610,10 @@ theorem isGappedReference_string (ha : 0 < a) {Ω : ConfigL2 (E ⊕ V) ((Σ J, d
     have h1 := latticeEnergy_sub_eq (C := C) (a := a) (M := M) (δ := δ) (X := Finset.univ)
       (x := x) (y := x) fun _ _ ↦ rfl
     have h2 : MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a) (fun v ν ↦ M * δ v ν) x =
-        siteEnergy C δ a M Finset.univ x := by
-      rw [MatterLattice.latticeEnergy, siteEnergy]
+        partEnergy C δ a M Finset.univ x := by
+      rw [MatterLattice.latticeEnergy, partEnergy]
       simp
-    rw [h2, (hΩr x hx).siteEnergy_eq hp.link_injective hS.vacuum hS.matter_ref]
+    rw [h2, (hΩr x hx).partEnergy_eq hp.link_injective hS.vacuum hS.matter_ref]
     simp [stringCard]
 
 end MatterSites

@@ -133,7 +133,8 @@ theorem isStraightString_torus (Q : Type*) [CommGroup Q] [NeZero L] (x₀ : Fin 
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [← ih, ← h2 (v + Pi.single μ (n : ZMod L)), add_assoc, ← Pi.single_add]
+        refine Eq.trans ?_ ((h2 _).trans ih)
+        rw [add_assoc, ← Pi.single_add]
         push_cast
         rfl
     -- a slice without the string

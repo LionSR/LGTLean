@@ -201,13 +201,13 @@ variable {B : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m) →L[ℂ]
   ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
 
 /-- One link of the string in `X` ends at the vertex `i`, and not two. -/
-def IsEndOf (s : Fin r → E) (X : Finset (E ⊕ V)) (i : Fin (r + 1)) : Prop :=
+def IsFreeEnd (s : Fin r → E) (X : Finset (E ⊕ V)) (i : Fin (r + 1)) : Prop :=
   ¬((∃ k : Fin r, k.succ = i ∧ .inl (s k) ∈ X) ↔ ∃ l : Fin r, l.castSucc = i ∧ .inl (s l) ∈ X)
 
 /-- **The colours at an end**: the matrix elements of an operator that commutes with the restricted
 rotations vanish for different colours, and do not depend on the common colour. -/
 theorem apply_end (hB : ∀ v h, Commute B (𝐑 (Pi.mulSingle v h))) (hy : IsRefOn o μ₀ μ A s X y)
-    {i : Fin (r + 1)} (hi : IsEndOf s X i) (c c' : Fin (r + 1) → d A) :
+    {i : Fin (r + 1)} (hi : IsFreeEnd s X i) (c c' : Fin (r + 1) → d A) :
     (c i ≠ c' i → B (ketL2 (𝐰 y c')) (𝐰 y c) = 0) ∧ (c i = c' i → ∀ a,
       B (ketL2 (𝐰 y (Function.update c' i a))) (𝐰 y (Function.update c i a)) =
         B (ketL2 (𝐰 y c')) (𝐰 y c)) := by
@@ -258,16 +258,16 @@ theorem apply_end (hB : ∀ v h, Commute B (𝐑 (Pi.mulSingle v h))) (hy : IsRe
 /-- **All matrix elements between strings with the same colours at the ends are equal.** -/
 theorem apply_colourConfig_eq (hB : ∀ v h, Commute B (𝐑 (Pi.mulSingle v h)))
     (hBK : ∀ ψ, B ψ ∈ 𝐊) (hBK' : ∀ ψ, star B ψ ∈ 𝐊) (hy : IsRefOn o μ₀ μ A s X y)
-    (c c' c₀ : Fin (r + 1) → d A) (h : ∀ i, IsEndOf s X i → c i = c' i) :
+    (c c' c₀ : Fin (r + 1) → d A) (h : ∀ i, IsFreeEnd s X i → c i = c' i) :
     B (ketL2 (𝐰 y c')) (𝐰 y c) = B (ketL2 (𝐰 y c₀)) (𝐰 y c₀) := by
   classical
   have hs := hp.link_injective
   -- the change of the colour of one vertex
   have step : ∀ (c c' : Fin (r + 1) → d A) (i : Fin (r + 1)) (a : d A),
-      (IsEndOf s X i → c i = c' i) →
+      (IsFreeEnd s X i → c i = c' i) →
       B (ketL2 (𝐰 y (Function.update c' i a))) (𝐰 y (Function.update c i a)) =
         B (ketL2 (𝐰 y c')) (𝐰 y c) := fun c c' i a h ↦ by
-    by_cases hi : IsEndOf s X i
+    by_cases hi : IsFreeEnd s X i
     · exact (apply_end hl hr hM hb hp hO hc hB hy hi c c').2 (h hi) a
     have hi' := not_not.1 hi
     by_cases hin : ∃ k : Fin r, k.succ = i ∧ .inl (s k) ∈ X
@@ -294,7 +294,7 @@ variable (o μ₀ μ A s X) in
 /-- The pairs of strings with the same colours at the ends. -/
 def SameEnds (x y : E ⊕ V → (Σ J, d J × d J) × m) : Prop :=
   IsRefOn o μ₀ μ A s X y ∧ ∃ c c' : Fin (r + 1) → d A,
-    x = colourConfig μ₀ s X y c ∧ y = colourConfig μ₀ s X y c' ∧ ∀ i, IsEndOf s X i → c i = c' i
+    x = colourConfig μ₀ s X y c ∧ y = colourConfig μ₀ s X y c' ∧ ∀ i, IsFreeEnd s X i → c i = c' i
 
 open Classical in
 /-- **The matrix elements of a covariant operator on `X` between states with a string.** -/
