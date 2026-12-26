@@ -26,8 +26,8 @@ its outer side.
 * `LGT.Clusters.sum_isBad_le` — **if all blocks outside `Y` have at least the distance `R` from `X`,
   and the first two events have the probabilities `δ₁` and `δ₂`, a shell is bad with a probability
   of at most `δ₁ + δ₂ + (C M |Y| + 2 |X|) e^{-θ R}`**, under the hypotheses of
-  `LGTLean/Net/ChainDecay.lean`. *Reason:* a chain can be cut at the first block outside `Y`. If a cluster before it is connected
-  with `r`, the second event occurs. If not, it is a chain of clusters that are apart from `r`.
+  `LGTLean/Net/ChainDecay.lean`. *Reason:* a chain can be cut at the first block outside `Y`.
+  If a cluster before it is connected with `r`, the second event occurs. If not, it is a chain of clusters that are apart from `r`.
 
 This file mentions no gauge theory; it belongs in QICLean.
 -/
@@ -93,7 +93,8 @@ theorem IsBad.mono (hT : Monotone T) (hH : Monotone H) (hLong : ∀ K K', K ⊆ 
 
 omit [DecidableEq E₂] in
 /-- **A chain can be cut**: if the cluster of `r` meets no block of `Y`, a chain gives a
-chain of clusters apart from `r` from the same block, with the same last block or one outside `Y`. -/
+chain of clusters apart from `r`, from the same block and with the same last block or one outside
+`Y`. -/
 theorem exists_chain_apart {O₁ : Finset E₁} {O₂ : Finset E₂}
     (hr : ∀ y ∈ Y, ∀ v ∈ b y, ¬Reach S₁ O₁ r v) {x : ι} {l : List (ι × E₂ × ι)}
     (hl : IsChain S₁ S₂ b T L H O₁ O₂ x l) :
