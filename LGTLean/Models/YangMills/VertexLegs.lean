@@ -355,7 +355,8 @@ theorem partialL2_apply (h : G) (ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × 
   rw [← star_partialL2_single hl hr hM, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_left, inner_ketL2]
 
-/-- **A state whose values are an intertwiner of the two indices is invariant** at a configuration. -/
+/-- **A state whose values are an intertwiner of the two indices is invariant** at the
+configuration. -/
 theorem partialL2_apply_eq_of_legs {ψ : ConfigL2 (E ⊕ V) ((Σ J, d J × d J) × m)}
     (hb : IsIrrepBasis R b) (hu : u ∈ Y) (hw : w ∈ Y) (huw : u ≠ w)
     {ι₁ : N → (Σ J, d J × d J) × m} {ι₂ : M → (Σ J, d J × d J) × m} {B₁ : G →* Matrix N N ℂ}
