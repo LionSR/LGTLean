@@ -173,6 +173,8 @@ Deconfinement at positive temperature for the pure `SU(N)` theory, `D ≥ 2`: `d
 
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
+Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (a paper argument; false for `D ≥ 2`).
+
 String breaking in the static potential of `SU(N)` with staggered quarks at strong coupling: `static_string_breaking.md`. In Lean, without a cutoff and with constants independent of the volume, the distance and the ratio of the mass and the string tension: `(1 - δ) min(σ r, 2M) ≤ E(x, y) - E₀ ≤ min(σ r, 2M + 2σ + 16 N d θ)` (`LGT.YangMills.exists_quark_string_breaking`).
 
 Massless staggered quarks for `SU(N)`, `N ≥ 3`, at strong coupling: two vacua exchanged by the shift of one vertex, and a gap of the order `t²/g²` above them, uniform in the volume: `massless_quarks_gap.md`. The effective model is computed and checked numerically. Proved in Lean for large even `L` with the gap `(1 - ε) 2D N t²/(a C_F)`, `a = g²/2`, on the torus `(ℤ/L)^D` (`LGT.YangMills.exists_hasTwoVacua_torus`), by the abstract theorem of `two_pattern_gap.md`. Small masses `0 < |m| ≪ J`: `two_pattern_gap_with_mass.md`, the general theorem in Lean (`LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its application to quarks a paper argument.
