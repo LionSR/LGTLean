@@ -207,9 +207,11 @@ The number of representations that one link variable reaches from `J` is at most
   far from sharp;
 - the second order, `J w_e - J` for a hop and `-2 |β_p|²/ε_p` for a plaquette, and the vanishing of the products of different terms
   (`LGTLean/Examples/PatternCreators.lean`). Two different plaquettes must have different sets of links;
-- the result for the lattice, `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le` (`LGTLean/Examples/PatternWallsUniform.lean`).
+- the result for the lattice, `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le` (`LGTLean/Examples/PatternWallsUniform.lean`);
+- the hypotheses on the energies, the link variables and the supports for `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)^D`, `L ≥ 2`: supports of at
+  most `12 D` sites, at most `12 D²` of them at a site (`LGTLean/Examples/PatternTorus.lean`).
 
-**Not yet in Lean:** the hypotheses of the last theorem put together for `SU(N)`, `N ≥ 3`, on the torus, and the final theorem on the two vacua and the gap.
+**Not yet in Lean:** the final theorem on the two vacua and the gap, from these statements.
 
 ## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
 

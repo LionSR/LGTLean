@@ -1,8 +1,8 @@
 # Massless staggered quarks at strong coupling: two vacua and a gap
 
-**Status, 2026-12-26.** The case of zero mass is not proved. In Lean are the abstract theorem on the gap above several local patterns (`LGT.PatternGap.exists_gap`, [two_pattern_gap.md](two_pattern_gap.md)), the theorem on product vacua with two scales
-that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`), and the case of masses that are small against the hopping but not against `J` (section 4.7). The rest is a paper analysis, unrefereed.
-For zero mass the proof of [two_pattern_gap.md](two_pattern_gap.md) replaces 4.4 and 4.5: it uses no walls as variables, no spin networks and no signs, and treats all `N ≥ 3` at once. The route of 4.4 and 4.5, with the signs of 4.5, remains as a second one.
+**Status, 2026-12-26.** The claim of section 1 is proved in Lean for `L ≥ L₀(N, D, K, ε)`: `LGT.YangMills.exists_hasTwoVacua_torus` (`LGTLean/Examples/MasslessVacuaTorus.lean`), with the gap `(1 - ε) 2 D J/N`, where `J` is the energy of section 1, and the splitting `6 (D + 1) V e^{-V/2} J/N`. The factor `1/N` in the gap against the claim is a loss of the proof: the lower bound of the energy of the walls is taken on all states, not on the gauge-invariant ones, where the numbers of fermions are `0` or `N` without flux.
+Its parts are the abstract theorem on the gap above several local patterns (`LGT.PatternGap.exists_isGappedGroundSpaceOn`, [two_pattern_gap.md](two_pattern_gap.md)), the two local steps that remove the flux (`LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`) and the way back (`LGT.YangMills.IsLinkBasis.exists_vacua_of_isQuarkModel`). Masses that are small against the hopping but not against `J` are in section 4.7.
+The proof uses no walls as variables, no spin networks and no signs, and treats all `N ≥ 3` at once. The route of 4.4 and 4.5 is a second one that is not in Lean. The rest of this note is a paper analysis, unrefereed.
 The effective model of sections 2 and 3 is computed and checked numerically.
 
 ## 1. Model and claim

@@ -8,7 +8,18 @@ import LGTLean.Examples.PatternWallsUniform
 import LGTLean.Reduction.PatternTransport
 
 /-!
-# Two vacua of massless quarks
+# Two vacua of massless quarks, for the original Hamiltonian
+
+`LGT.YangMills.IsLinkBasis.exists_vacua_of_isQuarkModel` puts together
+
+* the transformation of `H = a ∑_e E_e² + ∑_i t_i` to the energy of the walls with small local terms
+  (`LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`),
+* the two low states in the transformed frame
+  (`LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`),
+* the way back to `H` (`LGT.FluxTail.IsGappedGroundSpaceOn.of_isEquivalent`,
+  `LGT.PatternGap.IsQuasiLocal.tsum_labelEnergy_le`, `LGT.PatternGap.IsNearlyLocal`),
+
+with explicit bounds. `LGTLean/Examples/MasslessVacuaTorus.lean` chooses the constants.
 -/
 
 open Filter ManyBody MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -118,7 +129,21 @@ namespace YangMills
 
 open MatterSites RepFunctions GaugeSystem
 
-/-- doc -/
+/-- **Two vacua of massless quarks, with explicit bounds.** For a rate `κ₀ > 0` there are `w₀ > 0`
+and `B ≥ 0` with the following property. Let `H = a ∑_e E_e² + ∑_i t_i` be the Hamiltonian with one
+species of massless fermions on a finite connected lattice with two colours, `|t_e| = θ`,
+`|β_p| ≤ K θ`, and let `wallConstant · θ ≤ w a` with `w ≤ w₀`, `w ≤ 1`. Let `j = θ²/(a C)`, and let
+the energy of the patterns be at least `Δ₀ j` on the configurations other than the two patterns. With
+`y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`, `ρ = e^{3 κ₀} (B w + 3 y)` and `τ = termConstant · θ / a`, if
+`y < (1 - B w) Δ₀`, then
+
+* on the gauge-invariant states `H` has two orthonormal eigenvectors with energies in
+  `[E₀, E₀ + y j]` and the gap `(1 - B w) Δ₀ j` above `E₀`;
+* the mean of `a E_e²` is bounded in every normalized state of their span, by a number of the order
+  `ρ j + τ a`;
+* for every vertex the span has an orthonormal basis in which the form of the density `n_v / N` is
+  diagonal, and its two values `m`, `1 - m` satisfy
+  `(2 m - 1)² ≥ 1 - 4 ((2 (1 + 3 ρ/κ₀) w + y) / ((1 - B w) Δ₀) + ρ + 24 τ)`. -/
 theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]

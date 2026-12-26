@@ -145,6 +145,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MasslessVacua
+import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MinMaxGroundState
@@ -303,6 +304,7 @@ import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
+import LGTLean.Examples.PatternTorus
 import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PatternWalls
 import LGTLean.Examples.PatternWallsUniform
