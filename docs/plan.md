@@ -3088,6 +3088,12 @@ Stage 16, started:
   `Examples/{AnisotropicIsing,SeamBox,SpaceTimeExcess,SpaceTimeOrder}.lean`,
   `Net/{SeamCluster,SpinChains,SignedIsing,SeamEnergy,LadderExcess,BoundaryCost}.lean`; note `docs/conjectures/z2_quantum_transition.md`);
   open: a linear bound uniform in `L` for all `a > l |β|`; `D ≥ 3`
+- [x] topological order of the `ℤ₂` gauge theory, `D = 2`, for all `a < l |β|`: four levels that are exponentially close
+  in `L` and a uniform gap, `LGT.Z2.exists_sharp_topologicalOrder` (`Examples/Z2Square/TopologicalOrder.lean`), and for
+  the toric code in a field along one axis on the space of all states, `LGT.Z2.exists_toricCodeOrder`
+  (`Examples/Z2Square/ToricCodeField.lean`); without gauge theory `Examples/{BoundaryDecay,CircleTrace,TwistedIsingTrace,TorusSeam,IsingTraceBounds,IsingLowSpectrum}.lean`,
+  `Net/{JoinedExcess,TraceSpectrum,SimpleTopEigenvalue}.lean`, which belong in QICLean; note
+  `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`, a field along a second axis
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4410,13 +4416,17 @@ groups, no cutoff; record in [`conjectures/bare_string_quench.md`](conjectures/b
 At the resonance `2 M ≈ L a` the bare string of a finite chain does break, at a time that is exponential in the mass
 (`Reduction/{TwoLevelResonance,PairChain}.lean`, `Examples/{PairChainStates,StringResonance}.lean`,
 `LGT.FiniteGroupFermion.exists_string_breaking`): one colour, an odd number of links. Away from it the
-string stays for all times (`Reduction/PairChainStability.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
+string stays for all times (`Reduction/{StringBreaking,TwoLevelSurvival}.lean`). Open: more colours, long strings; record in [`conjectures/string_resonance.md`](conjectures/string_resonance.md).
 
 For `SU(2)` with one flavour on an open chain the ground state is unique in every sector of the number of fermions, without a
 cutoff and for all couplings (`Reduction/{PositiveFamily,SpinHalfChain*}.lean`,
 `Models/YangMills/{InvariantTransvections,SpinHalfFermions}.lean`, `Examples/SU2ChainGroundState.lean`,
-`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. Open: `SU(N)`, the
-breaking of the string for `SU(2)`; record in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md).
+`LGT.SU2OpenChain.exists_unique_groundState`): the hops are nonnegative in a basis of electric fluxes. Open: `SU(N)`;
+record in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_chain_ground_state.md). From it follows the breaking of the
+string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for all times next to it
+(`Reduction/{SpinHalfChainNorm,SpinHalfString,SpinHalfStringBreaking}.lean`, `Examples/SU2StringBreaking.lean`,
+`LGT.SU2OpenChain.exists_string_breaking`); record in
+[`conjectures/su2_string_breaking.md`](conjectures/su2_string_breaking.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

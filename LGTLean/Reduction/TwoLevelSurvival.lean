@@ -3,18 +3,17 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Reduction.PairChain
+import LGTLean.Reduction.TwoLevelResonance
 
 /-!
-# Away from the resonance the string stays for all times
+# Sites that keep their weight for all times
 
 * `LGT.TwoLevel.survival_ge`: if a site has the weight `x²` in a normalized eigenvector of a real
   symmetric matrix `H`, then `|⟨S, e^{-itH} S⟩| ≥ 2 x² - 1` for all times `t`.
 * `LGT.TwoLevel.lowest_survival_ge`, `LGT.TwoLevel.next_survival_ge`: this for a site that has the
   lowest diagonal element, or the lowest but one, up to a form-bounded perturbation.
-* `LGT.PairChain.survival_ge`: **the string without quarks on the chain of pairs stays for all
-  times** if `2 M` differs from its energy `k a` at least by `Δ ≫ θ² / a`, for `2 M ≥ (k - 1/4) a`.
-  The bounds do not depend on the length `k`.
+
+The statements mention no gauge theory; the file moves to QICLean.
 -/
 
 open Finset Matrix
@@ -233,146 +232,5 @@ theorem next_survival_ge (hneg : ∀ x y, x ≠ y → H x y ≤ 0) {W : X → �
   linarith [survival_ge hH hφ1 heig S T]
 
 end TwoLevel
-
-namespace PairChain
-
-open TwoLevel
-
-variable {k : ℕ} {ε : ℤ → ℝ} {a M : ℝ} (hε : IsFluxEnergy ε a)
-include hε
-
-/-- Above the resonance the string without quarks has the lowest energy. -/
-theorem energy_ge_of_le (hk : 2 ≤ k) (ha : 0 < a) {Δ : ℝ} (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
-    (hM : k * a + Δ ≤ 2 * M) {d : Fin (k + 1) → Bool} (hd : Reach d) (h0 : d ≠ path k 0) :
-    k * a + Δ ≤ energy ε M d - M / 8 * pairs d := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have hka : 2 * a ≤ k * a := by gcongr
-  have hM0 : 0 < M := by linarith
-  have hsum : 0 ≤ ∑ e : Fin k, ε (charge d e) := sum_nonneg fun e _ ↦ hε.nonneg _
-  have hpn : (pairs d : ℝ) ≤ number d := by exact_mod_cast pairs_le_number d
-  have hn0 : number d ≠ 0 := fun h ↦ h0 (by rw [path_zero]; exact eq_of_number_eq_zero h)
-  have hn1 := hd.number_ne_one
-  rw [energy]
-  rcases Nat.lt_or_ge 2 (number d) with hn | hn
-  · have hn' : (3 : ℝ) ≤ number d := by exact_mod_cast hn
-    have h2 : M / 8 * pairs d ≤ M / 8 * number d := by gcongr
-    have h3 : M * 3 ≤ M * number d := by gcongr
-    linarith
-  · have hn2 : number d = 2 := by omega
-    obtain ⟨i, j, hij, h2, h3⟩ := hd.number_eq_two hn2
-    have hij' : i.1 < j.1 := hij
-    have hj : j.1 ≤ k := Nat.lt_succ_iff.1 j.2
-    have hzero : ∀ e : Fin k, ¬(i.1 ≤ e.1 ∧ e.1 < j.1) → ε (charge d e) = a := fun e he ↦ by
-      rw [h3, ite_eq_right he, hε.zero]
-    rw [hn2] at hpn ⊢
-    push_cast at hpn ⊢
-    by_cases hadj : j.1 = i.1 + 1
-    · have h4 : (k - 1) * a ≤ ∑ e : Fin k, ε (charge d e) := by
-        rw [← add_sum_erase _ _ (mem_univ (⟨i.1, by omega⟩ : Fin k))]
-        have h5 : ∑ e ∈ univ.erase (⟨i.1, by omega⟩ : Fin k), ε (charge d e) = (k - 1) * a := by
-          rw [sum_congr rfl fun e he ↦ hzero e fun h ↦ ne_of_mem_erase he (Fin.ext (by
-              change e.1 = i.1
-              omega)), sum_const, card_erase_of_mem (mem_univ _), card_univ,
-            Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub (by omega), Nat.cast_one]
-        rw [h5]
-        linarith [hε.nonneg (charge d i.1)]
-      have h5 : M / 8 * pairs d ≤ M / 8 * 2 := by gcongr
-      linarith
-    · have h4 : pairs d = 0 := card_eq_zero.2 (filter_eq_empty_iff.2 fun e _ he ↦ by
-        have h5 := (h2 _).1 he.1
-        have h6 := (h2 _).1 he.2
-        simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at h5 h6
-        omega)
-      rw [h4, Nat.cast_zero, mul_zero, sub_zero]
-      linarith
-
-/-- **Away from the resonance the string stays for all times.** Let the hopping amplitudes satisfy
-`0 ≤ w_e ≤ θ`, `k ≥ 3` odd, `0 < Δ ≤ a / 4`, and `2 M ≥ k a + Δ` or `k a - a / 4 ≤ 2 M ≤ k a - Δ`.
-Then the amplitude to find the string without quarks unchanged is at least `1 - 72 θ² / (a Δ)` at
-every time. -/
-theorem survival_ge (hk : k % 2 = 1) (hk3 : 3 ≤ k) (ha : 0 < a) {w : Fin k → ℝ} {θ Δ : ℝ}
-    (hθ : 0 < θ) (hw₀ : ∀ e, 0 ≤ w e) (hw : ∀ e, w e ≤ θ) (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
-    (hM : k * a + Δ ≤ 2 * M ∨ k * a - a / 4 ≤ 2 * M ∧ 2 * M ≤ k * a - Δ) (T : ℝ) :
-    1 - 72 * (θ ^ 2 / (a * Δ)) ≤ ‖NormedSpace.exp ((T : ℂ) • (-Complex.I •
-      (ham ε w M).map Complex.ofReal)) (pathConf hk 0) (pathConf hk 0)‖ := by
-  have hk3' : (3 : ℝ) ≤ k := by exact_mod_cast hk3
-  have hka : 3 * a ≤ k * a := by gcongr
-  have hS : (pathConf hk 0).1 = path k 0 := pathConf_val hk (by omega)
-  have hB : (pathConf hk k).1 = path k k := pathConf_val hk le_rfl
-  have hSB : pathConf hk 0 ≠ pathConf hk k := fun h ↦ by
-    have h1 := path_injOn hk (show 0 ≤ k by omega) (show k ≤ k from le_rfl)
-      (by rw [← hS, ← hB, h])
-    omega
-  have hneg : ∀ x y : Conf k, x ≠ y → ham ε w M x y ≤ 0 := fun x y h ↦ by
-    rw [ham_ne w h]
-    exact neg_nonpos.2 (hopMatrix_nonneg hw₀ x y)
-  have hdS : ham ε w M (pathConf hk 0) (pathConf hk 0) = k * a := by
-    rw [ham_self, hS, path_zero, energy_string hε]
-  have hdB : ham ε w M (pathConf hk k) (pathConf hk k) = 2 * M := by
-    rw [ham_self, hB, energy_broken hε hk]
-  have hM1 : 11 / 12 * (k * a) ≤ 2 * M := by rcases hM with h | h <;> linarith [h]
-  have hM0 : 0 < M := by linarith
-  have hκ : 8 * k * θ ^ 2 / M ≤ 18 * (θ ^ 2 / a) := by
-    rw [← mul_div_assoc, div_le_div_iff₀ hM0 ha]
-    nlinarith [sq_nonneg θ]
-  have hθ2 : 0 < θ ^ 2 / a := by positivity
-  have hq : θ ^ 2 / (a * Δ) = θ ^ 2 / a / Δ := by rw [div_div]
-  have hpS : pairs (path k 0) = 0 := by rw [path_zero]; simp [pairs]
-  have hWS : energy ε M (pathConf hk 0).1 - M / 8 * pairs (pathConf hk 0).1 =
-      ham ε w M (pathConf hk 0) (pathConf hk 0) := by
-    rw [ham_self, hS, hpS, Nat.cast_zero, mul_zero, sub_zero]
-  have hform := form_ham_ge (ε := ε) hM0 hθ hw₀ hw
-  rw [hq]
-  rcases hM with hM | ⟨hM2, hM3⟩
-  · refine le_trans ?_ (lowest_survival_ge (isSymm_ham w) hneg hΔ hform hWS (fun x hx ↦ ?_) T)
-    · have h1 : 8 * k * θ ^ 2 / M / Δ ≤ 18 * (θ ^ 2 / a) / Δ := by gcongr
-      have h2 : 18 * (θ ^ 2 / a) / Δ = 18 * (θ ^ 2 / a / Δ) := by ring
-      have h3 : 0 < θ ^ 2 / a / Δ := by positivity
-      linarith
-    · rw [hdS]
-      exact energy_ge_of_le hε (by omega) ha hΔ hΔa hM x.2 fun h ↦
-        hx (Subtype.ext (h.trans hS.symm))
-  · have hpB : pairs (path k k) = 0 := card_eq_zero.2 (filter_eq_empty_iff.2 fun e _ he ↦ by
-      have h1 := he.1
-      have h2 := he.2
-      simp only [path, hk, ite_true, decide_eq_true_eq, Fin.val_castSucc, Fin.val_succ] at h1 h2
-      omega)
-    have hWB : energy ε M (pathConf hk k).1 - M / 8 * pairs (pathConf hk k).1 =
-        ham ε w M (pathConf hk k) (pathConf hk k) := by
-      rw [ham_self, hB, hpB, Nat.cast_zero, mul_zero, sub_zero]
-    have h0 : ham ε w M (pathConf hk 0) (pathConf hk k) = 0 := by
-      rw [ham_ne w hSB]
-      refine neg_eq_zero.2 (sum_eq_zero fun e _ ↦ ite_eq_right fun h ↦ ?_)
-      have h3 := h.2
-      rw [hS, hB, path_zero] at h3
-      have h4 : ∀ v : Fin (k + 1), v.1 = 0 ∨ v.1 = k → v.1 = e.1 ∨ v.1 = e.1 + 1 := fun v hv ↦ by
-        by_contra hc
-        have h5 := congrFun h3 v
-        have h6 : ¬(v = e.castSucc ∨ v = e.succ) := by
-          simpa only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] using hc
-        rw [flip, ite_eq_right h6, path, ite_eq_left hk, decide_eq_false_iff_not] at h5
-        exact h5 hv
-      have h5 := h4 0 (Or.inl rfl)
-      have h6 := h4 (Fin.last k) (Or.inr rfl)
-      rw [Fin.val_zero] at h5
-      rw [Fin.val_last] at h6
-      omega
-    refine le_trans ?_ (next_survival_ge (isSymm_ham w) hneg (κ := 8 * k * θ ^ 2 / M)
-      (δ := k * a - 2 * M) (g := a / 2) (by positivity) (by linarith) (by positivity) hSB hform hWS
-      hWB (by rw [hdS, hdB]; ring) h0 (fun x hx hx' ↦ ?_) T)
-    · have h1 : 8 * k * θ ^ 2 / M / (k * a - 2 * M) ≤ 18 * (θ ^ 2 / a) / Δ := by
-        gcongr
-        linarith
-      have h2 : 2 * (8 * k * θ ^ 2 / M) / (a / 2) ≤ 18 * (θ ^ 2 / a) / Δ := by
-        rw [div_le_div_iff₀ (by positivity) hΔ]
-        nlinarith
-      have h3 : 18 * (θ ^ 2 / a) / Δ = 18 * (θ ^ 2 / a / Δ) := by ring
-      linarith
-    · have h1 := energy_ge hε hk hk3 ha (M := M) (by rw [abs_le]; constructor <;> linarith) x.2
-        (fun h ↦ hx (Subtype.ext (h.trans hS.symm))) fun h ↦ hx' (Subtype.ext (h.trans hB.symm))
-      rw [hdS]
-      exact le_trans (by linarith [le_max_left ((k : ℝ) * a) (2 * M)]) h1
-
-end PairChain
 
 end LGT

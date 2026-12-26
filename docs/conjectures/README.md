@@ -173,13 +173,13 @@ Deconfinement at positive temperature for the pure `SU(N)` theory, `D ≥ 2`: `d
 
 The quantum phase transition of the `ℤ₂` gauge theory in two space dimensions at zero temperature: `z2_quantum_transition.md`. In Lean it is sharp: there is one number `l ∈ (0, ∞)` such that the energy of two static charges is bounded for every `a < l |β|`, on all tori, and grows at least linearly with their distance for every `a > l |β|`, on large tori (`LGT.GroupElement.exists_sharp_zeroTemperature_transition`).
 
-The topological order of the `ℤ₂` gauge theory in two space dimensions up to its critical point, four exponentially close levels and a gap above them, and the toric code in a field along one axis: `toric_code_critical_point.md`, a paper argument, not in Lean.
+The topological order of the `ℤ₂` gauge theory in two space dimensions up to its critical point, four exponentially close levels and a gap above them, and the toric code in a field along one axis on the space of all states: `toric_code_critical_point.md`. Both are proved in Lean (`LGT.Z2.exists_sharp_topologicalOrder`, `LGT.Z2.exists_toricCodeOrder`).
 
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.
 
-The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`).
+The breaking of the string at resonance, at a time that is exponential in the mass: `string_resonance.md`, in Lean for one colour on a chain (`LGT.FiniteGroupFermion.exists_string_breaking`). For `SU(2)` without a cutoff: `su2_string_breaking.md`, in Lean (`LGT.SU2OpenChain.exists_string_breaking`).
 
 The ground state of the `SU(2)` gauge theory with fermions on an open chain is unique, for all couplings and without a cutoff: `su2_chain_ground_state.md`, in Lean (`LGT.SU2OpenChain.exists_unique_groundState`); `SU(N)` is a paper argument.
 Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
