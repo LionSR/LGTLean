@@ -814,10 +814,13 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 | Of the `8^k` ways to exchange `k` closed pieces, at most `32^{k/2}` give the same word (first step of the claim below) | `windowCount_sq_le`, from `productCount_sq_le` in `Net/PingPongCount.lean` |
 | **Every even circumference `2r ≥ 4`: every fragment has at most the part `C ρ^X`, `ρ < 1`, of the states with `W = 0`** | `exists_card_fragment_le_flux_zero` |
 | The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
+| **Finite flux density: for `|W| ≤ (1 - η) X` every fragment has at most the part `C ρ^X` of the states with the same `W`** | `exists_card_fragment_le_flux` |
 
-The family shows that the labels are incomplete without flux. The last two lines are strong fragmentation without flux at fixed circumference, in the
+The family shows that the labels are incomplete without flux. The next two lines are strong fragmentation without flux at fixed circumference, in the
 geometry and with the comparison of the source (lines 490 and 506). They include its circumference 6, where the source concludes weak fragmentation from
 the labels (lines 497 and 503). They are about the limit of large length; the constants depend on the circumference and are not explicit.
+The last line is the conclusion of the source at finite flux (lines 497–506), by another route and for the fragments. The source's intermediate claim, that every set of states with given values of all `Q_φ` is
+exponentially small (line 506), is stronger and is not proved. Only `W` is fixed there.
 
 *Argument*, in full with all constants in `docs/conjectures/bilayer_dimer_flux_free.md`: windows of the cylinder in which the
 state is one of eight closed pieces without flux occur with a positive density. Exchanging these pieces for each other changes nothing

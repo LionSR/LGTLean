@@ -556,6 +556,26 @@ theorem closedPath_windowCols (hr : 2 ≤ r) (b : Bool × Bool × Bool) :
   exact (h _).append ((h _).append ((h _).append ((h _).append ((h _).append (h _)))))
 
 omit [NeZero r] in
+/-- The flux of a sequence of columns is the power of `t` in its element. -/
+theorem pathElt_right (e : Bool) (m : Mask r) (q : List (Col r)) :
+    (pathElt (shiftLetter r) shift e m q).right = Multiplicative.ofAdd (pathShift e q) := by
+  have h := map_pathElt (shiftLetter r) shift SemidirectProduct.rightHom e m q
+  have h1 : (fun φ ↦ SemidirectProduct.rightHom (shiftLetter r φ)) =
+      fun _ ↦ (1 : Multiplicative ℤ) := funext fun φ ↦ SemidirectProduct.rightHom_inl _
+  have h2 : SemidirectProduct.rightHom shift = Multiplicative.ofAdd (1 : ℤ) :=
+    SemidirectProduct.rightHom_inr _
+  rw [h1, h2, pathElt_eq_ofAdd] at h
+  exact h
+
+/-- The windows have no flux. -/
+theorem pathShift_windowCols (hr : 2 ≤ r) (b : Bool × Bool × Bool) :
+    pathShift false (windowCols b : List (Col r)) = 0 := by
+  have h := pathElt_right false noMask (windowCols b : List (Col r))
+  obtain ⟨g, hg, -⟩ := exists_shiftWord hr b
+  rw [(closedPath_windowCols hr b).elt, hg, SemidirectProduct.right_inl] at h
+  exact Multiplicative.ofAdd.injective h.symm
+
+omit [NeZero r] in
 theorem length_windowCols (b : Bool × Bool × Bool) :
     (windowCols b : List (Col r)).length = windowLength r := by
   simp only [windowCols, List.length_append, length_letterCols, windowLength]
