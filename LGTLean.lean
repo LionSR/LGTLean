@@ -1093,6 +1093,7 @@ import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
+import LGTLean.Models.YangMills.ReflectedGauge
 import LGTLean.Models.YangMills.ReflectedLattice
 import LGTLean.Models.YangMills.ReflectedTrace
 import LGTLean.Models.YangMills.RegisterSize
@@ -1280,6 +1281,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupProjection
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean
 import LGTLean.Net.HeatBath
@@ -1528,6 +1530,7 @@ import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
+import LGTLean.Net.ReflectionProjection
 import LGTLean.Net.ReflectionTransfer
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegionTrace
