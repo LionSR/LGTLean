@@ -57,4 +57,4 @@ With several flavours at a vertex, on a ring or in more dimensions the argument 
 
 ## 7. Open
 
-The signs for `SU(N)` in Lean. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).
+The signs for `SU(N)` in Lean. For massless fermions the ground state is unique among all numbers of fermions together: [`su2_chain_vacuum.md`](su2_chain_vacuum.md); with a staggered mass this is open. The breaking of the string for `SU(2)` at resonance, for which the positivity is the first step, is now proved: [`su2_string_breaking.md`](su2_string_breaking.md).

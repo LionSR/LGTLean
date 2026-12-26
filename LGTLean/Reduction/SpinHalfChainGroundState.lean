@@ -316,6 +316,30 @@ theorem pathState_mem_sector {l r K : ℕ} {ν : ℕ → ℕ} {s : ℕ → Site}
       ← Finset.sum_smul, ← hs.2.1, total, Nat.cast_sum]
   · rw [siteNumber_pathState h he s hk, hs.2.2 k hk hk']
 
+/-- **The states of the paths without a negative spin span the states without total charge.** -/
+theorem mem_span_isPath (hV : ∀ v, ∃ k < N, e k = v) {χ : F}
+    (hR : partialSum e (raise (fun v ↦ cd v 0) fun v ↦ c v 1) N χ = 0)
+    (hL : partialSum e (lower (fun v ↦ cd v 1) fun v ↦ c v 0) N χ = 0)
+    (hW : partialSum e (weight (fun v ↦ cd v 0) (fun v ↦ cd v 1) (fun v ↦ c v 0) fun v ↦ c v 1) N χ
+      = 0) :
+    χ ∈ Submodule.span ℂ (pathState cd Ω e N '' {s | IsPath N s}) := by
+  refine Submodule.span_le.2 ?_ (mem_span_pathState h he hV hR hL hW)
+  rintro _ ⟨s, hs, rfl⟩
+  by_cases h2 : ∀ k ≤ N, 0 ≤ spin s k
+  · have h3 : ∀ v < N, (fun v ↦ if v < N then s v else .empty) v = s v := fun v hv ↦
+      ite_eq_left hv
+    refine Submodule.subset_span ⟨fun v ↦ if v < N then s v else .empty,
+      ⟨fun v hv ↦ ite_eq_right (by omega), fun k hk ↦ ?_, ?_⟩, ?_⟩
+    · rw [spin_congr fun v hv ↦ h3 v (by omega)]
+      exact h2 k hk
+    · rw [spin_congr h3]
+      exact hs
+    · exact congrFun (congrFun (state_congr h3) 0) 0
+  · push Not at h2
+    obtain ⟨k, hk, hk'⟩ := h2
+    rw [pathState_eq_zero h hk hk']
+    exact zero_mem _
+
 include hb
 
 /-- **The states of the paths of a sector span the sector.** -/
@@ -326,23 +350,7 @@ theorem span_pathState_eq_sector (hV : ∀ v, ∃ k < N, e k = v) (l r K : ℕ) 
   refine le_antisymm (Submodule.span_le.2 ?_) fun χ hχ ↦ ?_
   · rintro _ ⟨s, hs, rfl⟩
     exact pathState_mem_sector h he hs
-  have h1 : χ ∈ Submodule.span ℂ (pathState cd Ω e N '' {s | IsPath N s}) := by
-    refine Submodule.span_le.2 ?_ (mem_span_pathState h he hV hχ.1 hχ.2.1 hχ.2.2.1)
-    rintro _ ⟨s, hs, rfl⟩
-    by_cases h2 : ∀ k ≤ N, 0 ≤ spin s k
-    · have h3 : ∀ v < N, (fun v ↦ if v < N then s v else .empty) v = s v := fun v hv ↦
-        ite_eq_left hv
-      refine Submodule.subset_span ⟨fun v ↦ if v < N then s v else .empty,
-        ⟨fun v hv ↦ ite_eq_right (by omega), fun k hk ↦ ?_, ?_⟩, ?_⟩
-      · rw [spin_congr fun v hv ↦ h3 v (by omega)]
-        exact h2 k hk
-      · rw [spin_congr h3]
-        exact hs
-      · exact congrFun (congrFun (state_congr h3) 0) 0
-    · push Not at h2
-      obtain ⟨k, hk, hk'⟩ := h2
-      rw [pathState_eq_zero h hk hk']
-      exact zero_mem _
+  have h1 := mem_span_isPath h he hV hχ.1 hχ.2.1 hχ.2.2.1
   have hfin := finite_setOf_isPath N
   rw [← hfin.coe_toFinset, Submodule.mem_span_image_finset_iff_exists_fun'] at h1
   obtain ⟨z, rfl⟩ := h1
@@ -604,7 +612,8 @@ most one vertex outside at each end. The rest `A` of the Hamiltonian is self-adj
 the states of the paths, for instance any function of the numbers of the vertices and of the squares
 of the charges of the initial parts. Then in the sector of a given number of fermions without total
 charge the lowest eigenvalue `E` is simple, all others are at least `E + Δ` with `Δ > 0`, and the
-eigenvector has a nonzero overlap with the state of every path of the sector. -/
+eigenvector can be chosen with positive overlaps, up to the phases of the paths, with the states of
+all paths of the sector. -/
 theorem exists_unique_groundState (hV : ∀ v, ∃ k < N, e k = v) {l r K : ℕ} {ν : ℕ → ℕ}
     (hl : l ≤ 1) (hr : r < N) (hr' : N ≤ r + 2) {t : ℕ → ℂ} (ht : ∀ k, l ≤ k → k < r → t k ≠ 0)
     (ht0 : ∀ k, k < l ∨ r ≤ k → t k = 0) {A : Module.End ℂ F} (hA : IsAdjoint b A A)
@@ -613,7 +622,8 @@ theorem exists_unique_groundState (hV : ∀ v, ∃ k < N, e k = v) {l r K : ℕ}
     (hne : chargeSector cd c e N l r K ν ≠ ⊥) :
     ∃ (E Δ : ℝ) (Φ : F), 0 < Δ ∧ Φ ∈ chargeSector cd c e N l r K ν ∧ Φ ≠ 0 ∧
       (A + hopping cd c e N t) Φ = (E : ℂ) • Φ ∧
-      (∀ s ∈ sectorPaths N l r K ν, basisInner b (pathState cd Ω e N s) Φ ≠ 0) ∧
+      (∀ s ∈ sectorPaths N l r K ν,
+        0 < pathPhase t N s * basisInner b (pathState cd Ω e N s) Φ) ∧
       ∀ Ψ ∈ chargeSector cd c e N l r K ν, ∀ μ : ℂ, Ψ ≠ 0 → (A + hopping cd c e N t) Ψ = μ • Ψ →
         (μ = E ∧ Ψ ∈ Submodule.span ℂ {Φ}) ∨ ((E + Δ : ℝ) : ℂ) ≤ μ := by
   set P := sectorPaths N l r K ν with hP

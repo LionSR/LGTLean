@@ -100,6 +100,52 @@ def matterSector (L l r K : ℕ) (ν : ℕ → ℕ) :
   chargeSector (jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)))
     (jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2))) (site L) (L + 1) l r K ν
 
+/-- The gauge-invariant states of the matter have no total charge. -/
+theorem partialSum_apply_eq_zero {χ : ⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin 2)}
+    (g1 : χ ∈ matterInvariants (fermions (Fin (L + 1)) (specialUnitaryHom (Fin 2)))) :
+    partialSum (site L) (raise (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)
+        fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1) (L + 1) χ = 0 ∧
+      partialSum (site L) (lower (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1)
+        fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0) (L + 1) χ = 0 ∧
+      partialSum (site L) (SpinHalfChain.weight
+        (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)
+        (fun v ↦ jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1)
+        (fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 0)
+        fun v ↦ jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) v 1) (L + 1) χ = 0 := by
+  have h1 : ∀ i j : Fin 2, (∑ v, siteEnd v (FermionFock.cdag i * FermionFock.c j)) =
+      ∑ k ∈ Finset.range (L + 1), jwCd (Fin (L + 1)) (specialUnitaryHom (Fin 2)) (site L k) i *
+        jwC (Fin (L + 1)) (specialUnitaryHom (Fin 2)) (site L k) j := fun i j ↦ by
+    simp only [jwCd_mul_jwC]
+    exact sum_site _
+  have g6 : ∀ X : Matrix (Fin 2) (Fin 2) ℂ, X.trace = 0 →
+      (∑ v : Fin (L + 1), siteEnd v (FermionFock.oneBody X)) χ = 0 := fun X hX ↦
+    sum_charge_apply_eq_zero isCharge_fermions g1 ⟨X, (mem_lieAlgebra_specialUnitary X).2 hX⟩
+  refine ⟨?_, ?_, ?_⟩
+  · have h4 := g6 (Matrix.single 0 1 1) (by simp)
+    simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
+    simp only [Matrix.single_apply, map_add, map_smul] at h4
+    simp only [zero_ne_one, one_ne_zero, and_false, false_and, and_self, ite_true, ite_false,
+      zero_smul, one_smul, add_zero, zero_add] at h4
+    rw [h1] at h4
+    exact h4
+  · have h4 := g6 (Matrix.single 1 0 1) (by simp)
+    simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
+    simp only [Matrix.single_apply, map_add, map_smul] at h4
+    simp only [zero_ne_one, one_ne_zero, and_false, false_and, and_self, ite_true, ite_false,
+      zero_smul, one_smul, add_zero, zero_add] at h4
+    rw [h1] at h4
+    exact h4
+  · have h4 := g6 (Matrix.diagonal ![1, -1]) (by simp)
+    simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
+    simp only [Matrix.diagonal_apply, map_add, map_smul] at h4
+    simp only [zero_ne_one, one_ne_zero, ite_true, ite_false, Matrix.cons_val_zero,
+      Matrix.cons_val_one, zero_smul, one_smul, add_zero, zero_add, Finset.sum_add_distrib,
+      h1] at h4
+    rw [← Finset.smul_sum, h1, neg_one_smul] at h4
+    simp only [partialSum, SpinHalfChain.weight, Finset.sum_sub_distrib]
+    rw [sub_eq_add_neg]
+    exact h4
+
 /-- **The states of the matter without total charge are the gauge-invariant ones.** -/
 theorem mem_matterSector {l r K : ℕ} {ν : ℕ → ℕ}
     {χ : ⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin 2)} :
@@ -138,34 +184,8 @@ theorem mem_matterSector {l r K : ℕ} {ν : ℕ → ℕ}
     · rw [h1]
       exact g2
   · rintro ⟨g1, g4, g5⟩
-    have g6 : ∀ X : Matrix (Fin 2) (Fin 2) ℂ, X.trace = 0 →
-        (∑ v : Fin (L + 1), siteEnd v (FermionFock.oneBody X)) χ = 0 := fun X hX ↦
-      sum_charge_apply_eq_zero isCharge_fermions g1 ⟨X, (mem_lieAlgebra_specialUnitary X).2 hX⟩
-    refine ⟨?_, ?_, ?_, g4, g5⟩
-    · have h4 := g6 (Matrix.single 0 1 1) (by simp)
-      simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
-      simp only [Matrix.single_apply, map_add, map_smul] at h4
-      simp only [zero_ne_one, one_ne_zero, and_false, false_and, and_self, ite_true, ite_false,
-        zero_smul, one_smul, add_zero, zero_add] at h4
-      rw [h1] at h4
-      exact h4
-    · have h4 := g6 (Matrix.single 1 0 1) (by simp)
-      simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
-      simp only [Matrix.single_apply, map_add, map_smul] at h4
-      simp only [zero_ne_one, one_ne_zero, and_false, false_and, and_self, ite_true, ite_false,
-        zero_smul, one_smul, add_zero, zero_add] at h4
-      rw [h1] at h4
-      exact h4
-    · have h4 := g6 (Matrix.diagonal ![1, -1]) (by simp)
-      simp only [FermionFock.oneBody_apply, Fin.sum_univ_two] at h4
-      simp only [Matrix.diagonal_apply, map_add, map_smul] at h4
-      simp only [zero_ne_one, one_ne_zero, ite_true, ite_false, Matrix.cons_val_zero,
-        Matrix.cons_val_one, zero_smul, one_smul, add_zero, zero_add, Finset.sum_add_distrib,
-        h1] at h4
-      rw [← Finset.smul_sum, h1, neg_one_smul] at h4
-      simp only [partialSum, SpinHalfChain.weight, Finset.sum_sub_distrib]
-      rw [sub_eq_add_neg]
-      exact h4
+    obtain ⟨g6, g7, g8⟩ := partialSum_apply_eq_zero g1
+    exact ⟨g6, g7, g8, g4, g5⟩
 
 /-! ### The Hamiltonian -/
 
@@ -331,6 +351,24 @@ theorem dressed_injective : Function.Injective (dressed L) := fun χ χ' h ↦ b
     (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep
   rw [← h1 χ, h, h1]
 
+/-- Every gauge-invariant state is the dressed state of a gauge-invariant state of the matter. -/
+theorem exists_dressed_eq {Ψ : (⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin 2)) ⊗[ℂ]
+      (⨂[ℂ] _ : Fin L, Space (specialUnitaryHom (Fin 2)))}
+    (g1 : Ψ ∈ (system (chain L) (fermions (Fin (L + 1)) (specialUnitaryHom (Fin 2)))).physical) :
+    ∃ χ ∈ matterInvariants (fermions (Fin (L + 1)) (specialUnitaryHom (Fin 2))),
+      dressed L χ = Ψ := by
+  set Φ := physicalEquivOfTree (chainTree L) (fun v ↦
+    (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep)
+      mem_links_chainTree with hΦ
+  refine ⟨_, (Φ ⟨Ψ, g1⟩).property, ?_⟩
+  have g3 : dressed L (Φ ⟨Ψ, g1⟩).val = Ψ := by
+    have g4 := coe_physicalEquivOfTree_symm (chainTree L) (fun v ↦
+      (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep) mem_links_chainTree
+      (Φ ⟨Ψ, g1⟩)
+    rw [← hΦ, LinearEquiv.symm_apply_apply] at g4
+    exact g4.symm
+  exact g3
+
 /-- **The gauge-invariant states of the sector** are the dressed states of the matter. -/
 theorem mem_physicalSector {l r K : ℕ} {ν : ℕ → ℕ}
     {Ψ : (⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin 2)) ⊗[ℂ]
@@ -354,16 +392,8 @@ theorem mem_physicalSector {l r K : ℕ} {ν : ℕ → ℕ}
     simp only [h1, ← map_sum, ← map_smul, dressed_injective.eq_iff]
   constructor
   · rintro ⟨g1, g2⟩
-    set Φ := physicalEquivOfTree (chainTree L) (fun v ↦
-      (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep)
-        mem_links_chainTree with hΦ
-    have g3 : dressed L (Φ ⟨Ψ, g1⟩).val = Ψ := by
-      have g4 := coe_physicalEquivOfTree_symm (chainTree L) (fun v ↦
-        (isCharge_fermions (D := specialUnitaryHom (Fin 2)) v).isRegularRep) mem_links_chainTree
-        (Φ ⟨Ψ, g1⟩)
-      rw [← hΦ, LinearEquiv.symm_apply_apply] at g4
-      exact g4.symm
-    refine ⟨_, mem_matterSector.2 ⟨(Φ ⟨Ψ, g1⟩).property, ?_⟩, g3⟩
+    obtain ⟨χ, hχ, g3⟩ := exists_dressed_eq g1
+    refine ⟨_, mem_matterSector.2 ⟨hχ, ?_⟩, g3⟩
     rw [← h3, g3]
     exact g2
   · rintro ⟨χ, hχ, rfl⟩
@@ -416,7 +446,8 @@ theorem exists_unique_groundState (ht : IsColourBasis t) (κ : Fin L → ℝ) (m
       · rfl)
     (isAdjoint_diagonalPart κ m) (fun s _ ↦ ⟨_, diagonalPart_fluxState κ m s⟩) hne'
   refine ⟨E, Δ, χ, h1, mem_physicalSector.2 ⟨χ, h2, rfl⟩, fun h ↦ h3 (dressed_injective
-    (h.trans (map_zero _).symm)), ?_, h5, fun Ψ hΨ μ hΨ0 hμ ↦ ?_⟩
+    (h.trans (map_zero _).symm)), ?_, fun s hs ↦ right_ne_zero_of_mul (h5 s hs).ne',
+      fun Ψ hΨ μ hΨ0 hμ ↦ ?_⟩
   · rw [hH χ h2, h4, map_smul]
   · obtain ⟨χ', hχ', rfl⟩ := mem_physicalSector.1 hΨ
     rw [hH χ' hχ', ← map_smul, dressed_injective.eq_iff] at hμ

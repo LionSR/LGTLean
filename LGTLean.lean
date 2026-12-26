@@ -464,6 +464,7 @@ import LGTLean.Examples.ReflectedGibbs
 import LGTLean.Examples.S3Screening
 import LGTLean.Examples.SU2AdjointScreening
 import LGTLean.Examples.SU2ChainGroundState
+import LGTLean.Examples.SU2ChainVacuum
 import LGTLean.Examples.SU2FluxBound
 import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
@@ -2674,7 +2675,9 @@ import LGTLean.Reduction.SpinHalfChainCharge
 import LGTLean.Reduction.SpinHalfChainFock
 import LGTLean.Reduction.SpinHalfChainGroundState
 import LGTLean.Reduction.SpinHalfChainNorm
+import LGTLean.Reduction.SpinHalfChainPairs
 import LGTLean.Reduction.SpinHalfChainPaths
+import LGTLean.Reduction.SpinHalfChainVacuum
 import LGTLean.Reduction.SpinHalfString
 import LGTLean.Reduction.SpinHalfStringBreaking
 import LGTLean.Reduction.StageEnlarge

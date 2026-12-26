@@ -4427,6 +4427,10 @@ string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for al
 (`Reduction/{SpinHalfChainNorm,SpinHalfString,SpinHalfStringBreaking}.lean`, `Examples/SU2StringBreaking.lean`,
 `LGT.SU2OpenChain.exists_string_breaking`); record in
 [`conjectures/su2_string_breaking.md`](conjectures/su2_string_breaking.md).
+For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
+filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
+`LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in
+[`conjectures/su2_chain_vacuum.md`](conjectures/su2_chain_vacuum.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
