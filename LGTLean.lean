@@ -1161,6 +1161,7 @@ import LGTLean.Net.ChannelMass
 import LGTLean.Net.Charge
 import LGTLean.Net.ChargeCost
 import LGTLean.Net.ChargeTransport
+import LGTLean.Net.Chessboard
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace

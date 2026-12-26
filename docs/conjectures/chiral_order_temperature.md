@@ -1,6 +1,8 @@
 # Chiral order at positive temperature for massless staggered quarks
 
-**Status, 2026-12-26.** The claim of section 1 is a paper argument, unrefereed, with one step (4.2) that rests on a form of an existing theorem that has to be checked. In Lean: the abstract theorem on reflection positivity of traces, also with fermions (section 6). Nothing else of this note is in Lean.
+**Status, 2026-12-26.** The claim of section 1 is a paper argument, unrefereed, and depends on the bound (P) of section 4, which is not proved in this note. In Lean: the abstract theorem on reflection positivity of traces, also with fermions, and the chessboard estimate on a cycle (section 6). Nothing else of this note is in Lean.
+
+**Correction (2026-12-26).** The first version of section 4 used the Golden–Thompson inequality in the wrong direction. It says `tr e^{A+B} ≤ tr (e^A e^B)`, so `tr (e^{-βH} e^{sN}) ≤ tr e^{-βH + sN}` does not follow, and the bound `q → 0` as `βJ → ∞` at fixed `a` had no proof. The error was in the proposal, was repeated here, and was found in the parallel work on step 4. That step has been replaced by (P), in which `q` is small because `θ/a` is small.
 
 ## 1. Claim
 
@@ -8,14 +10,17 @@
 
 `H = a Σ_e E_e² + Σ_e t_e (ψ†_x U_e ψ_y + h.c.) + Σ_p β_p (tr U_p + h.c.)`, `|t_e| = θ`, `-K θ ≤ β_p = β ≤ 0`, `J = N θ²/(a C_F)`,
 
-on a torus with **all lengths divisible by four** and the boundary conditions of 2.3: antiperiodic for odd `N`, periodic or antiperiodic for even `N`. Let `s_x = (-1)^x (2 n_x/N - 1)`. For `a ≥ a₀ θ` and `1/T ≥ b₀/J` the Gibbs state on the gauge-invariant states satisfies `⟨s_x s_y⟩ ≥ c₀ > 0` for all `x`, `y`, uniformly in the volume.
+on a torus with **all lengths divisible by four** and the boundary conditions of 2.3: antiperiodic for odd `N`, periodic or antiperiodic for even `N`. Let `s_x = (-1)^x (2 n_x/N - 1)`. Let the torus not be too elongated: `V ≤ e^{c₁ L_min}`, `L_min` the shortest length. For `a ≥ a₀ θ` and `1/T ≥ b₀/J` the Gibbs state on the gauge-invariant states satisfies `⟨s_x s_y⟩ ≥ c₀ > 0` for all `x`, `y`, with `a₀`, `b₀`, `c₀`, `c₁` that depend on `N`, `D` and `K` only.
 
-**Verdict on the proposed argument.** The idea works. Four points have to be changed:
+*The condition on the shape cannot be left out.* On a torus `L_1 × L_2` with fixed `L_2` and `L_1 → ∞` the system is one-dimensional and no order is to be expected at `T > 0`. "For all `x`, `y`, uniformly in the volume" is meant for tori with comparable lengths.
+
+**Verdict on the proposed argument.** Steps 1 to 3 work with these changes; step 4 had to be replaced:
 
 1. The reflection exchanges particles and holes, so a full vertex has to be gauge invariant: the matrices need determinant one, or the odd sites a background charge. "Every compact matrix group" is false as stated (2.2).
 2. The boundary signs are a real restriction for odd `N` (2.3).
 3. The chessboard estimate for single vertices gives nothing for walls between two equal vertices, since each value `s_x = ±1` alone has probability close to 1/2. One needs blocks of two vertices, and lengths divisible by four (3).
-4. In step 4 the event repeated over the lattice makes only half of the links of one direction bad (4.1). This changes constants only.
+4. The event repeated over the lattice has at least `V/2` bad links, and not more in the worst case (3.2).
+5. The torus must not be too elongated (above).
 
 ## 2. Reflection positivity
 
@@ -61,35 +66,62 @@ A sign on all links through a plane can be moved by a gauge transformation, and 
 
 ## 3. Chessboard and contours
 
+### 3.1 Blocks
+
 *The defect of the first version.* A link is bad if `(n_x, n_y)` is not `(0, N)` or `(N, 0)`. For the bad pair `(N, N)` one has `s_x = 1`, `s_y = -1`. If the event is written as a product over single vertices, the chessboard estimate bounds it by the probabilities of `s = 1` everywhere and of `s = -1` everywhere, which are both about 1/2. So the link has to stay in one block.
 
-*Blocks.* For the links of the direction 1 that begin at an even `x_1` take the blocks of these links, and in the direction 1 only the planes between the blocks, in the other directions all planes. Reflections in planes between blocks do not cut a block. The antipode of such a plane is one of them only if `L_1/2` is even. All directions are needed, so all lengths are divisible by four.
+For the links of the direction `μ` that begin at an even `x_μ` take these links as blocks, and in the direction `μ` only the planes between the blocks, in the other directions all planes. These reflections do not cut a block. The antipode of such a plane is one of them only if `L_μ/2` is even. The links that begin at an odd `x_μ` are treated in the same way after a shift. This gives `2D` classes of links, each with `V/2` disjoint blocks, and all lengths have to be divisible by four.
 
-*Repeated event.* For a bad pair `(k, l)` the reflected pattern has all links of the blocks bad. The links between the blocks in the direction 1 may be good, for example `+ - | - + | + -` in `s`. So `P_univ` contains at least `V/2` bad links, and
+### 3.2 The constant of the repeated events
 
-`Prob(all links of γ₀ are bad) ≤ q^{|γ₀|}`, `q = (N + 1)² max_{(k,l)} ⟨P_univ^{(k,l)}⟩^{2/V}`
+For a bad pair `(k, l)` let `P_{kl}` be the event that every block has this pair, with the reflections. All `V/2` links in the blocks are bad. The next link in the direction `μ` has the occupations `(l, N - l)`, and the links in the other directions `(k, N - k)` and `(l, N - l)`: they are good if and only if `k`, `l ∈ {0, N}`. So
 
-for every set `γ₀` of links in one of the `2 D` classes (direction and parity).
+**at least `c V` links are bad in `P_{kl}`, with `c = 1/2`**, and exactly `V/2` for `(N, N)` and `(0, 0)`. If `k` or `l` is not in `{0, N}`, there are more.
 
-*Contours.* If `s_x = s_y = ±1` fails, then `x` or `y` is at a bad link, or a connected set of plaquettes dual to bad links separates them, or winds around the torus. A contour with `n` links contains `n/(2D)` links of one class, so its probability is at most `q^{n/(2D)}`. There are at most `V C_D^n` contours of size `n`; those that separate `x` from `y` are counted from `x` or `y` with the factor `n^D`, and the winding ones have at least `min L_μ` links. This needs `D ≥ 2` and `q ≤ q₀(D)`. Finally `⟨s_x s_y⟩ ≥ 1 - 2 Prob(not s_x = s_y = ±1)`.
+There are `(N + 1)² - 2` bad pairs. The chessboard estimate gives for every set `γ₀` of links in one class
 
-All `n_x` commute with each other and with the gauge transformations, so these are probabilities.
+`Prob(all links of γ₀ are bad) ≤ q^{|γ₀|}`, `q = ((N + 1)² - 2) max_{(k,l)} ⟨P_{kl}⟩^{2/V}`.
 
-## 4. The bound of `q`
+With (P), `⟨P_{kl}⟩ ≤ e^{-(2 κ c - ε) V} = e^{-(κ - ε) V}`, hence `q ≤ ((N + 1)² - 2) e^{-2(κ - ε)}`.
 
-**4.1.** Let `N_bad` be the number of the bad links, `0 < δ = c J/N`. `P_univ ≤ e^{βδ(N_bad - V/2)}`, and `N_bad` commutes with the projection onto the gauge-invariant states. By the Golden–Thompson inequality
+### 3.3 Contours
 
-`⟨P_univ⟩ ≤ e^{-βδV/2} Z(δ)/Z(0)`, `Z(δ) = tr e^{-β(H - δ N_bad)}`.
+All `n_x` commute with each other and with the gauge transformations, so these are probabilities. Let `C` be the set of the vertices that are connected with `x` by good links. On `C` all `s_z` are equal to `s_x`, and `|s_x| = 1` if `C ≠ {x}`. So `s_x s_y = 1` for `y ∈ C`, `y ≠ x`, and
 
-`Z(0) ≥ e^{-βE₀(0)}`, and `E₀(0) ≤ E₀(δ) + δ ε₁ D V` with the density `ε₁` of the bad links in a ground state of `H - δ N_bad`, by the variational principle.
+`⟨s_x s_y⟩ ≥ 1 - 2 Prob(y ∉ C)`.
 
-**4.2. The step that needs an existing theorem in a new form.** `H - δ N_bad` differs from `H` by bounded diagonal terms of size `δ` on the links, which are symmetric under the charge conjugation. If the transformation used for the two vacua applies to it with constants that do not depend on the volume,
+If `y ∉ C`, let `W` be the component of the complement of `C` that contains `y`. The boundary `∂W` consists of bad links, and `W` and its complement are connected. Call two links adjacent if they are in a common plaquette, and take the components of `∂W`. Every component meets every plaquette in an even number of links, so it has a class in `H¹` of the torus modulo two. If a component has the class zero, it is a boundary itself, and is all of `∂W`, since `∂W` is a minimal cut.
 
-`H - δ N_bad ≥ E₀(δ) - η V + (1 - C a') U* H₀ U` on the gauge-invariant states, `a' = θ/a`,
+* *Small contours*: `∂W` is connected and has `n < L_min` links. It lies in a box that lifts to `ℤ^D`, and encloses `x` or `y`. So it contains one of the first `n` links on a ray from `x` or from `y`. And `n ≥ 2D`.
+* *Large contours*: a component with at least `L_min` links. This includes the components with a class different from zero, which have at least `V/L_max ≥ L_min` links. The first link is one of `D V`.
 
-with `H₀` the energy of the walls and of the flux, and with `ε₁` and `η/δ` small for small `a'`, then `Z(δ) ≤ e^{-β(E₀(δ) - ηV)} tr e^{-β(1 - Ca') H₀}`. The last trace is a classical sum: it is at most `2 exp(V r(βJ))` with `r → 0` as `βJ → ∞`; the flux contributes `Σ_{k ≠ o} e^{-β a ev_k/2}` per link, which is small since `βa ≥ βJ`. To be checked against `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`: the term `δ N_bad` is not of the form of the hopping terms there, and is of the order of the walls, not smaller.
+A connected set of `n` links contains at least `n/(2D)` links of one class, so it is bad with probability at most `q^{n/(2D)}`. A link has at most `6(D - 1)` adjacent ones, so there are at most `K^n`, `K = 6 e (D - 1)`, connected sets of `n` links that contain a given one. With `u = K q^{1/(2D)}`
 
-**4.3.** Together `⟨P_univ⟩^{2/V} ≤ exp(-βδ (1 - 2 D ε₁ - 2 η/δ) + 2 r(βJ)) · 2^{2/V}`, which tends to zero as `βJ → ∞`.
+`Prob(y ∉ C) ≤ 2 Σ_{n ≥ 2D} n u^n + D V Σ_{n ≥ L_min} u^n`.
+
+The second term is small for `V ≤ e^{c₁ L_min}`, `c₁ < log(1/u)`, and `L_min` large. For `u ≤ 0.4` the first one is at most `0.40 < 1/2`, for every `D ≥ 2`.
+
+### 3.4 The value of `κ` that is needed
+
+`u ≤ 0.4` holds if
+
+**`κ - ε ≥ (1/2) log((N + 1)² - 2) + D log(15 e (D - 1))`.**
+
+For `D = 2` the contours are closed paths on the dual lattice, with at most `3^{n-1}` for a given first link, and `n` is even for the small ones. Then `(2/3) Σ_{n = 4, 6, …} n v^n < 1/2`, `v = 3 q^{1/4}`, is needed, that is `v < 0.566`, `q < 1.27 · 10⁻³`.
+
+| | `N = 3` | `N = 4` | `N = 5` |
+|---|---|---|---|
+| `D = 2`, closed paths | 4.7 | 5.0 | 5.1 |
+| `D = 2`, formula | 8.8 | 9.0 | 9.2 |
+| `D = 3`, formula | 14.6 | 14.8 | 15.0 |
+
+These are the values that `κ - ε` has to exceed, rounded up; they are not optimized. They do not depend on the volume, on `β` or on `a`. So (P) is needed at one fixed `κ(D, N)`, and `x₁(κ, D, N)` and `b₀` are then fixed.
+
+## 4. The input from low temperature
+
+**(P)** *For every `κ`, `ε > 0` there are `x₁(κ, D, N) > 0` and `b₀` such that for `θ ≤ x₁ a` and `βJ ≥ b₀`, on the gauge-invariant states and uniformly in the volume, `⟨P⟩_β ≤ e^{-(2 κ c - ε) V}` for every event `P` in the occupations `n_x` in which at least `c V` links are bad.*
+
+This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and is worked on separately. It is **not proved here**; sections 1 and 3 assume it. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
 
 `N = 2` is excluded here only, and has to be: the second order is then a Heisenberg antiferromagnet with a continuous symmetry, and there is no order at `T > 0` to be expected for `D = 2`.
 
@@ -103,7 +135,7 @@ The states of a link are infinitely many. The restriction to a box of electric e
 2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint;
 3. the two halves of a lattice with a plane, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering;
 4. the limit;
-5. chessboard for blocks, contours, 4.2.
+5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
 
 ## 6. In Lean
 
@@ -112,6 +144,8 @@ The states of a link are infinitely many. The restriction to a box of electric e
 * `LGT.IsReflectionPositive.exp_add`: `exp (A ⊗ 1 + 1 ⊗ Ā + K)` is a sum of `B ⊗ B̄` if `K` is.
 * `LGT.IsReflectionPositive.trace_exp_mul_nonneg`: `tr (e^{-βH} P (B ⊗ B̄)) ≥ 0`.
 * `LGT.IsReflectionPositive.trace_exp_fermion_nonneg`: the same with the couplings `± i A_c F ⊗ Ā_c` of odd operators, for even `P` and `B`.
+
+`LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
 
 ## 7. Sources
 
@@ -123,4 +157,4 @@ Checked by their abstracts only:
 - arXiv:2209.06031v7 (Goto, Koma): order of staggered fermions with a strong four-fermion interaction in the Hamiltonian formalism, at low positive temperature for dimension at least three, by reflection positivity and the infrared bound. No gauge field.
 - Salmhofer and Seiler, Commun. Math. Phys. 139 (1991) 395: Euclidean, strong coupling limit, `U(N)`, dimension at least four.
 
-The papers of Dyson, Lieb and Simon and of Fröhlich and Lieb on spin systems were not opened. Two web searches (2026-12-26) found no statement of the claim of section 1 for the Hamiltonian gauge theory with quarks. That is no claim that it is new.
+The papers of Dyson, Lieb and Simon and of Fröhlich and Lieb on spin systems were not opened; they are named for the method only. Two web searches (2026-12-26) found no statement of the claim of section 1 for the Hamiltonian gauge theory with quarks. That is no claim that it is new.
