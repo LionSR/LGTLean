@@ -3,6 +3,15 @@
 Source: Turco, Spagnoli, Roggero, *Binary Gauss Stabilizers for Abelian Lattice Gauge Theories*,
 arXiv:2607.14861, file `Error-correction-Gauss-law.tex`.
 
+**Already settled.** Both conjectures of this source were proved in Lean before this note was written,
+on the branch `claude/eloquent-newton-i1a11c`: the power of two in
+`LGT.finrank_staggeredPhysical_ne_two_pow` (every connected lattice with half of the sites odd) and
+`LGT.finrank_staggeredPhysical_hypercubicTorus_ne_two_pow`; the need for non-Clifford stabilizers
+(line 1189) in `LGT.binaryPhysical_ne_clifford_fixed` (d ≥ 2, η ≥ 3, hypercubic torus of even size).
+The valuation below agrees with the one there, given by the recursion v_{η+1}(m) = v_η(⌊m/2⌋) + (m mod 2),
+v_0(m) = m − 1 for m ≥ 2; this note only solves the recursion in closed form. It is not stronger and covers no
+further lattice. What follows is a second proof, kept on paper.
+
 ## The conjecture
 
 - Lines 235–240, `number-of-physical-states`: a lattice with V sites, E links, staggered fermions and
@@ -38,7 +47,6 @@ The conjecture follows: v(S_N(n)) ≤ n, while S_N(n) ≥ C(2n, n) > 2ⁿ for n 
 ## Status
 
 Paper proof above; the valuations are confirmed by `scripts/check_physical_states_power_of_two.py` for
-N ≤ 256 and V ≤ 838. Nothing in Lean yet.
+N ≤ 256 and V ≤ 838. For the Lean proof see the top of this note.
 
-Scope: N = 2^η, as in the source's appendix; other N are not considered there. The second conjecture of the
-source, line 1189, that non-Clifford stabilizers are needed for d ≥ 2 and η > 2, is not addressed.
+Scope: N = 2^η, as in the source's appendix; other N are not considered there. The second conjecture is not addressed here.

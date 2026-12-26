@@ -131,9 +131,9 @@ questions.
 
 Eighteen arXiv queries (two failed), 185 results; the TeX of 34 papers searched.
 
-- **Proved on paper:** arXiv:2607.14861, lines 347 and 1256, the number of physical states of ℤ_{2^η}
-  gauge theory with staggered fermions is not a power of two; see `physical_states_power_of_two.md`.
-- Precise but larger: the same paper, line 1189, non-Clifford stabilizers for d ≥ 2.
+- **Already proved elsewhere:** arXiv:2607.14861, lines 347, 1256 and 1189 (number of physical states;
+  non-Clifford stabilizers), both in Lean on the branch `claude/eloquent-newton-i1a11c`; see
+  `physical_states_power_of_two.md` for a second proof of the first.
 - Not a precise statement: 2409.10612, line 506 (the nine-fold degeneracy "should be applicable to a much
   broader class"); 2507.16966, lines 886, 1147, 1460 (equivalence in the continuum limit); 2510.18689, line 699
   (modulated symmetries from anomalies of higher-form symmetries).
