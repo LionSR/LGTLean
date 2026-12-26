@@ -134,6 +134,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2209.03109v3](https://arxiv.org/abs/2209.03109v3) | 3D domino tilings: irregular disks and connected components under flips | R. de Marreiros | `irregdisks.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2211.10935v1](https://arxiv.org/abs/2211.10935v1) | Components of domino tilings under flips in quadriculated cylinder and torus | Q. Liu, J. Wang, C. Li, H. Zhang | `dominotiling10.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1702.00798v3](https://arxiv.org/abs/1702.00798v3) | On the connectivity of spaces of three-dimensional tilings | J. Freire, C. Klivans, P. H. Milet, N. C. Saldanha | `twist-torus.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2208.13800v3](https://arxiv.org/abs/2208.13800v3) | Strong Hilbert space fragmentation via emergent quantum drums in two dimensions | A. Chattopadhyay, B. Mukherjee, K. Sengupta, A. Sen | `2dmodel_v4.tex` | CC BY 4.0 |
+| [arXiv:2612.27851v1](https://arxiv.org/abs/2612.27851v1) | Quantum chaos in two-dimensional constrained systems with subsystem symmetries | A. Panda, A. Chattopadhyay, A. Sen, K. Sengupta | `Main_SciPost_LaTeX.tex` | CC BY 4.0 |
 | [arXiv:2405.08273v2](https://arxiv.org/abs/2405.08273v2) | From the Quantum Breakdown Model to the Lattice Gauge Theory | Y.-M. Hu, B. Lian | `revised_manuscript.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12907v1](https://arxiv.org/abs/2604.12907v1) | Hilbert Space Fragmentation from Generalized Symmetries | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
 
