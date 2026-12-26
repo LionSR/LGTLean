@@ -1,0 +1,801 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Net.IsingSimonLieb
+import LGTLean.Net.RandomCluster
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
+
+/-!
+# The random-cluster form of the Ising model, and the order parameter above the critical coupling
+
+The Ising model of `LGTLean/Net/IsingCorrelations.lean` as a model of open links, with the weights
+of `LGTLean/Net/RandomCluster.lean`, `𝒢` the spin configurations and `K e` those with equal spins at
+the ends of `e`.
+
+* `⟨σ_x σ_y⟩` is the probability that `x` and `y` are joined by open links, with
+  `1 + a_e = (1 + t_e)/(1 - t_e)` (`LGT.Ising.mean_pair_eq_clusterMean`).
+* **A differential inequality** (`LGT.Ising.exists_hasDerivAt_joined`), all `a_e = s`. Let `θ(s)` be
+  the probability that `x` is joined to a set `B` of vertices with the spin `+1`. If for every set
+  `S` with `x ∈ S`, `S ∩ B = ∅`, the correlations inside `S` from `x` to the links that leave `S`
+  have at least the sum one, then `θ' ≥ (1 - θ)/(2 + s)`.
+* So `θ(s₂) ≥ min(1/2, (s₂ - s₁)/(2 (2 + s₂)))` if this holds on `[s₁, s₂]`, on every finite graph
+  (`LGT.Ising.le_joined`).
+
+The argument is that of Duminil-Copin and Tassion for the sharpness of the transition, for finite
+graphs: one conditions on the set of the vertices that are not joined to `B`, inside which the model
+has free boundary conditions (`LGT.Ising.sum_unforced_eq`).
+
+This file mentions no gauge theory; it belongs in QICLean.
+-/
+
+open Finset LGT.RandomCluster
+
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+set_option linter.unusedSectionVars false
+
+noncomputable section
+
+namespace LGT.Ising
+
+variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+
+/-! ### The random-cluster weights of the Ising model -/
+
+section Expansion
+
+variable (src dst : E → V)
+
+/-- The configurations with equal spins at the two ends of a link. -/
+def equalEnds (e : E) : Subgroup (V → ℤˣ) where
+  carrier := {σ | σ (src e) = σ (dst e)}
+  one_mem' := rfl
+  mul_mem' {σ τ} h h' := by
+    change σ (src e) * τ (src e) = σ (dst e) * τ (dst e)
+    rw [show σ (src e) = σ (dst e) from h, show τ (src e) = τ (dst e) from h']
+  inv_mem' {σ} h := by
+    change (σ (src e))⁻¹ = (σ (dst e))⁻¹
+    rw [show σ (src e) = σ (dst e) from h]
+
+theorem mem_equalEnds {e : E} {σ : V → ℤˣ} :
+    σ ∈ equalEnds src dst e ↔ σ (src e) = σ (dst e) := Iff.rfl
+
+/-- The configurations with the spin `+1` on `B`. -/
+def plus (B : Finset V) : Subgroup (V → ℤˣ) where
+  carrier := {σ | ∀ b ∈ B, σ b = 1}
+  one_mem' _ _ := rfl
+  mul_mem' {σ τ} h h' b hb := by
+    change σ b * τ b = 1
+    rw [h b hb, h' b hb, one_mul]
+  inv_mem' {σ} h b hb := by
+    change (σ b)⁻¹ = 1
+    rw [h b hb, inv_one]
+
+theorem mem_plus {B : Finset V} {σ : V → ℤˣ} : σ ∈ plus B ↔ ∀ b ∈ B, σ b = 1 := Iff.rfl
+
+theorem plus_empty : plus (∅ : Finset V) = ⊤ := by
+  ext σ
+  simp [mem_plus]
+
+variable {src dst}
+
+open scoped Classical in
+/-- The indicator function of a character that is trivial on a subgroup. -/
+def trivOn (χ : (V → ℤˣ) →* ℤˣ) (H : Subgroup (V → ℤˣ)) : ℝ := if ∀ σ ∈ H, χ σ = 1 then 1 else 0
+
+theorem trivOn_nonneg (χ : (V → ℤˣ) →* ℤˣ) (H : Subgroup (V → ℤˣ)) : 0 ≤ trivOn χ H := by
+  unfold trivOn
+  split_ifs <;> norm_num
+
+theorem trivOn_le_one (χ : (V → ℤˣ) →* ℤˣ) (H : Subgroup (V → ℤˣ)) : trivOn χ H ≤ 1 := by
+  unfold trivOn
+  split_ifs <;> norm_num
+
+theorem trivOn_anti (χ : (V → ℤˣ) →* ℤˣ) {H H' : Subgroup (V → ℤˣ)} (h : H ≤ H') :
+    trivOn χ H' ≤ trivOn χ H := by
+  unfold trivOn
+  split_ifs with h1 h2
+  · exact le_rfl
+  · exact (h2 fun σ hσ ↦ h1 σ (h hσ)).elim
+  · norm_num
+  · exact le_rfl
+
+open scoped Classical in
+/-- The sum of a character over a subgroup. -/
+theorem sum_character (χ : (V → ℤˣ) →* ℤˣ) (H : Subgroup (V → ℤˣ)) :
+    ∑ σ with σ ∈ H, ((χ σ : ℤ) : ℝ) = trivOn χ H * Nat.card H := by
+  have hcard : (Nat.card H : ℝ) = #{σ | σ ∈ H} := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  unfold trivOn
+  split_ifs with h
+  · rw [one_mul, hcard, sum_congr rfl fun σ hσ ↦ by rw [h σ (mem_filter.1 hσ).2]]
+    simp
+  · push Not at h
+    obtain ⟨τ, hτ, hχ⟩ := h
+    have h1 : χ τ = -1 := (Int.units_eq_one_or _).resolve_left hχ
+    have h2 : ∑ σ with σ ∈ H, ((χ σ : ℤ) : ℝ) = ∑ σ with σ ∈ H, ((χ (σ * τ) : ℤ) : ℝ) := by
+      refine (sum_equiv (Equiv.mulRight τ) (fun σ ↦ ?_) fun σ _ ↦ rfl).symm
+      simp only [mem_filter, mem_univ, true_and, Equiv.coe_mulRight]
+      exact (H.mul_mem_cancel_right hτ).symm
+    simp only [map_mul, h1, Units.val_mul, Units.val_neg, Units.val_one, mul_neg, mul_one,
+      Int.cast_neg, sum_neg_distrib] at h2
+    rw [zero_mul]
+    linarith
+
+variable (src dst) in
+open scoped Classical in
+/-- **The expansion in sets of open links.** -/
+theorem sum_character_mul_prod (a : E → ℝ) (χ : (V → ℤˣ) →* ℤˣ) (D : Subgroup (V → ℤˣ)) :
+    ∑ σ with σ ∈ D, ((χ σ : ℤ) : ℝ) * ∏ e, (1 + a e * if σ ∈ equalEnds src dst e then 1 else 0) =
+      ∑ ω, trivOn χ (comp (equalEnds src dst) D ω) *
+        RandomCluster.weight (equalEnds src dst) a D ω := by
+  have h1 : ∀ σ : V → ℤˣ, ∏ e, (1 + a e * if σ ∈ equalEnds src dst e then (1 : ℝ) else 0) =
+      ∑ ω : Finset E, (∏ e ∈ ω, a e) * if ∀ e ∈ ω, σ ∈ equalEnds src dst e then 1 else 0 :=
+    fun σ ↦ by
+      rw [prod_one_add, powerset_univ]
+      refine sum_congr rfl fun ω _ ↦ ?_
+      rw [prod_mul_distrib]
+      congr 1
+      split_ifs with h
+      · exact prod_eq_one fun e he ↦ ite_eq_left (h e he)
+      · push Not at h
+        obtain ⟨e, he, h⟩ := h
+        exact prod_eq_zero he (ite_eq_right h)
+  simp only [h1, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun ω _ ↦ ?_
+  have h2 := sum_character χ (comp (equalEnds src dst) D ω)
+  have h3 : ∑ σ with σ ∈ D, ((χ σ : ℤ) : ℝ) * ((∏ e ∈ ω, a e) *
+      if ∀ e ∈ ω, σ ∈ equalEnds src dst e then 1 else 0) =
+        (∏ e ∈ ω, a e) * ∑ σ with σ ∈ comp (equalEnds src dst) D ω, ((χ σ : ℤ) : ℝ) := by
+    simp only [mem_comp]
+    rw [← filter_filter, sum_filter (p := fun σ ↦ ∀ e ∈ ω, σ ∈ equalEnds src dst e), mul_sum]
+    refine sum_congr rfl fun σ _ ↦ ?_
+    split_ifs <;> ring
+  rw [h3, h2, RandomCluster.weight]
+  ring
+
+/-- The evaluation at a vertex. -/
+def at' (x : V) : (V → ℤˣ) →* ℤˣ := Pi.evalMonoidHom _ x
+
+/-- The mean of a character with the couplings `a_e = e^{2K_e} - 1` and the spins in `D`. -/
+def clusterMean (src dst : E → V) (a : E → ℝ) (D : Subgroup (V → ℤˣ)) (χ : (V → ℤˣ) →* ℤˣ) : ℝ :=
+  (∑ ω, trivOn χ (comp (equalEnds src dst) D ω) *
+    RandomCluster.weight (equalEnds src dst) a D ω) /
+      ∑ ω, RandomCluster.weight (equalEnds src dst) a D ω
+
+/-- **The correlation of two spins is a probability of the random-cluster model**, for
+`1 + a_e = (1 + t_e)/(1 - t_e)`. -/
+theorem mean_pair_eq_clusterMean {t a : E → ℝ} (ht : ∀ e, t e < 1)
+    (ha : ∀ e, a e * (1 - t e) = 2 * t e) (x y : V) :
+    mean src dst t (fun σ ↦ spin {x} σ * spin {y} σ) =
+      clusterMean src dst a ⊤ (at' x * at' y) := by
+  classical
+  have hw : ∀ σ : V → ℤˣ, Ising.weight src dst t σ = (∏ e, (1 - t e)) *
+      ∏ e, (1 + a e * if σ ∈ equalEnds src dst e then 1 else 0) := fun σ ↦ by
+    rw [Ising.weight, ← prod_mul_distrib]
+    refine prod_congr rfl fun e _ ↦ ?_
+    have h1 := ha e
+    have hb : bond src dst e σ = if σ ∈ equalEnds src dst e then 1 else -1 := by
+      rw [bond, mem_equalEnds]
+      split_ifs with h
+      · rw [h, unit_sq]
+      · rcases Int.units_eq_one_or (σ (src e)) with h2 | h2 <;>
+          rcases Int.units_eq_one_or (σ (dst e)) with h3 | h3 <;> simp [h2, h3] at h ⊢
+    rw [hb]
+    split_ifs
+    · linarith
+    · ring
+  have hP : (∏ e, (1 - t e)) ≠ 0 := (prod_pos fun e _ ↦ sub_pos.2 (ht e)).ne'
+  have h1 := sum_character_mul_prod src dst a (at' x * at' y) ⊤
+  have h2 := sum_character_mul_prod src dst a 1 ⊤
+  have h3 : ∀ H, trivOn (1 : (V → ℤˣ) →* ℤˣ) H = 1 := fun H ↦ ite_eq_left fun _ _ ↦ rfl
+  simp only [h3, one_mul, MonoidHom.one_apply, Units.val_one, Int.cast_one, Subgroup.mem_top,
+    filter_true] at h1 h2
+  rw [mean, clusterMean, ← h1, ← h2]
+  simp only [hw]
+  have h4 : ∀ σ : V → ℤˣ, spin {x} σ * spin {y} σ = ((((at' x * at' y) σ : ℤˣ) : ℤ) : ℝ) :=
+    fun σ ↦ by
+      simp only [spin, prod_singleton, MonoidHom.mul_apply, Units.val_mul, Int.cast_mul]
+      rfl
+  simp only [h4, mul_left_comm _ (∏ e, (1 - t e)), ← mul_sum]
+  exact mul_div_mul_left _ _ hP
+
+end Expansion
+
+/-! ### The vertices that are not joined to the boundary -/
+
+section Explore
+
+variable (src dst : E → V)
+
+open scoped Classical in
+/-- The vertices with a spin that is not forced to be `+1` by the open links and the spins `+1` on
+`B`: those not joined to `B`. -/
+def unforced (B : Finset V) (ω : Finset E) : Finset V :=
+  univ.filter fun v ↦ ∃ σ ∈ comp (equalEnds src dst) (plus B) ω, σ v ≠ 1
+
+open scoped Classical in
+/-- The links inside `S`. -/
+def insideLinks (S : Finset V) : Finset E := univ.filter fun e ↦ Inside src dst S e
+
+variable {src dst} {B S : Finset V} {ω : Finset E}
+
+theorem mem_unforced {v : V} : v ∈ unforced src dst B ω ↔
+    ∃ σ ∈ comp (equalEnds src dst) (plus B) ω, σ v ≠ 1 := by
+  simp [unforced]
+
+theorem mem_insideLinks {e : E} : e ∈ insideLinks src dst S ↔ src e ∈ S ∧ dst e ∈ S := by
+  classical
+  unfold insideLinks
+  rw [mem_filter]
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨mem_univ _, h⟩⟩
+
+/-- An open link does not leave the set of the unforced vertices. -/
+theorem unforced_ends {e : E} (he : e ∈ ω) :
+    src e ∈ unforced src dst B ω ↔ dst e ∈ unforced src dst B ω := by
+  rw [mem_unforced, mem_unforced]
+  refine exists_congr fun σ ↦ and_congr_right fun hσ ↦ ?_
+  rw [show σ (src e) = σ (dst e) from (mem_comp.1 hσ).2 e he]
+
+theorem eq_one_of_notMem {v : V} (hv : v ∉ unforced src dst B ω) {σ : V → ℤˣ}
+    (hσ : σ ∈ comp (equalEnds src dst) (plus B) ω) : σ v = 1 := by
+  by_contra h
+  exact hv (mem_unforced.2 ⟨σ, hσ, h⟩)
+
+/-- The links inside `S` do not matter for the event that `S` is the set of unforced vertices. -/
+theorem unforced_eq_iff (hSB : Disjoint S B) :
+    unforced src dst B ω = S ↔ unforced src dst B (ω \ insideLinks src dst S) = S := by
+  constructor
+  · intro h
+    refine Subset.antisymm (fun v hv ↦ ?_) (fun v hv ↦ ?_)
+    · by_contra hvS
+      obtain ⟨σ, hσ, hσv⟩ := mem_unforced.1 hv
+      obtain ⟨h1, h2⟩ := mem_comp.1 hσ
+      -- the configuration that is `σ` off `S`
+      have h3 : (fun w ↦ if w ∈ S then 1 else σ w) ∈
+          comp (equalEnds src dst) (plus B) ω := by
+        refine mem_comp.2 ⟨fun b hb ↦ ?_, fun e he ↦ ?_⟩
+        · dsimp only
+          split_ifs
+          exacts [rfl, h1 b hb]
+        · change (if src e ∈ S then 1 else σ (src e)) = if dst e ∈ S then 1 else σ (dst e)
+          have h4 := unforced_ends (src := src) (dst := dst) (B := B) he
+          rw [h] at h4
+          by_cases h5 : dst e ∈ S
+          · rw [ite_eq_left (h4.2 h5), ite_eq_left h5]
+          · rw [ite_eq_right (mt h4.1 h5), ite_eq_right h5]
+            exact h2 e (mem_sdiff.2 ⟨he, fun h6 ↦ h5 (mem_insideLinks.1 h6).2⟩)
+      have h6 := eq_one_of_notMem (h ▸ hvS) h3
+      rw [ite_eq_right hvS] at h6
+      exact hσv h6
+    · rw [← h] at hv
+      obtain ⟨σ, hσ, hσv⟩ := mem_unforced.1 hv
+      exact mem_unforced.2 ⟨σ, comp_mono le_rfl sdiff_subset hσ, hσv⟩
+  · intro h
+    refine Subset.antisymm (fun v hv ↦ ?_) (fun v hv ↦ ?_)
+    · obtain ⟨σ, hσ, hσv⟩ := mem_unforced.1 hv
+      rw [← h]
+      exact mem_unforced.2 ⟨σ, comp_mono le_rfl sdiff_subset hσ, hσv⟩
+    · refine mem_unforced.2 ⟨fun w ↦ if w ∈ S then -1 else 1, mem_comp.2 ⟨fun b hb ↦ ?_,
+        fun e he ↦ ?_⟩, ?_⟩
+      · exact ite_eq_right fun h1 ↦ disjoint_left.1 hSB h1 hb
+      · change (if src e ∈ S then (-1 : ℤˣ) else 1) = if dst e ∈ S then -1 else 1
+        have h4 : src e ∈ S ↔ dst e ∈ S := by
+          by_cases h5 : e ∈ insideLinks src dst S
+          · have h6 := mem_insideLinks.1 h5
+            exact ⟨fun _ ↦ h6.2, fun _ ↦ h6.1⟩
+          · have h6 := unforced_ends (src := src) (dst := dst) (B := B) (mem_sdiff.2 ⟨he, h5⟩)
+            rwa [h] at h6
+        simp only [h4]
+      · simp [hv]
+
+/-- The compatible configurations are products of a part inside `S` and a free part outside. -/
+theorem card_comp_inside (hSB : Disjoint S B) (h : unforced src dst B ω = S) :
+    Nat.card (comp (equalEnds src dst) ⊤ (ω ∩ insideLinks src dst S)) =
+      Nat.card (comp (equalEnds src dst) (plus B) ω) * Nat.card (plus S) := by
+  rw [← Nat.card_prod]
+  have hends : ∀ e ∈ ω, src e ∈ S ↔ dst e ∈ S := fun e he ↦ by
+    have h4 := unforced_ends (src := src) (dst := dst) (B := B) he
+    rwa [h] at h4
+  refine Nat.card_congr
+    { toFun := fun σ ↦ (⟨fun v ↦ if v ∈ S then σ.val v else 1, mem_comp.2 ⟨fun b hb ↦ ?_,
+          fun e he ↦ ?_⟩⟩, ⟨fun v ↦ if v ∈ S then 1 else σ.val v, fun v hv ↦ ?_⟩)
+      invFun := fun p ↦ ⟨p.1.val * p.2.val, mem_comp.2 ⟨Subgroup.mem_top _, fun e he ↦ ?_⟩⟩
+      left_inv := fun σ ↦ Subtype.ext (funext fun v ↦ ?_)
+      right_inv := fun p ↦ Prod.ext (Subtype.ext (funext fun v ↦ ?_))
+        (Subtype.ext (funext fun v ↦ ?_)) }
+  · exact ite_eq_right fun h1 ↦ disjoint_left.1 hSB h1 hb
+  · change (if src e ∈ S then σ.val (src e) else 1) = if dst e ∈ S then σ.val (dst e) else 1
+    by_cases h5 : dst e ∈ S
+    · rw [ite_eq_left ((hends e he).2 h5), ite_eq_left h5]
+      exact (mem_comp.1 σ.property).2 e
+        (mem_inter.2 ⟨he, mem_insideLinks.2 ⟨(hends e he).2 h5, h5⟩⟩)
+    · rw [ite_eq_right (mt (hends e he).1 h5), ite_eq_right h5]
+  · exact ite_eq_left hv
+  · obtain ⟨h1, h2⟩ := mem_inter.1 he
+    obtain ⟨h3, h4⟩ := mem_insideLinks.1 h2
+    change p.1.val (src e) * p.2.val (src e) = p.1.val (dst e) * p.2.val (dst e)
+    rw [show p.1.val (src e) = p.1.val (dst e) from (mem_comp.1 p.1.property).2 e h1,
+      p.2.property _ h3, p.2.property _ h4]
+  · change (if v ∈ S then σ.val v else 1) * (if v ∈ S then 1 else σ.val v) = σ.val v
+    split_ifs <;> simp
+  · change (if v ∈ S then p.1.val v * p.2.val v else 1) = p.1.val v
+    split_ifs with h1
+    · rw [p.2.property v h1, mul_one]
+    · exact (eq_one_of_notMem (h ▸ h1) p.1.property).symm
+  · change (if v ∈ S then 1 else p.1.val v * p.2.val v) = p.2.val v
+    split_ifs with h1
+    · exact (p.2.property v h1).symm
+    · rw [eq_one_of_notMem (h ▸ h1) p.1.property, one_mul]
+
+open scoped Classical in
+/-- **Inside the set of the unforced vertices the model is free.** -/
+theorem sum_unforced_eq (a : E → ℝ) (hSB : Disjoint S B) (g : Finset E → ℝ) :
+    (∑ ω with unforced src dst B ω = S, g (ω ∩ insideLinks src dst S) *
+      RandomCluster.weight (equalEnds src dst) a (plus B) ω) * Nat.card (plus S) =
+    (∑ ω, g ω * RandomCluster.weight (equalEnds src dst) (inner src dst S a) ⊤ ω) *
+      ∑ ω ∈ (insideLinks src dst S)ᶜ.powerset with unforced src dst B ω = S, ∏ e ∈ ω, a e := by
+  set I := insideLinks src dst S with hI
+  -- only the sets of links inside `S`
+  have h1 : ∑ ω, g ω * RandomCluster.weight (equalEnds src dst) (inner src dst S a) ⊤ ω =
+      ∑ ω ∈ I.powerset, g ω * RandomCluster.weight (equalEnds src dst) a ⊤ ω := by
+    refine (sum_subset (subset_univ I.powerset) fun ω _ hω ↦ ?_).symm.trans
+      (sum_congr rfl fun ω hω ↦ ?_)
+    · rw [mem_powerset, not_subset] at hω
+      obtain ⟨e, he, heI⟩ := hω
+      have h2 : inner src dst S a e = 0 := ite_eq_right fun h ↦ heI (mem_insideLinks.2 h)
+      rw [RandomCluster.weight, prod_eq_zero he h2, zero_mul, mul_zero]
+    · rw [RandomCluster.weight, RandomCluster.weight]
+      congr 2
+      exact prod_congr rfl fun e he ↦ ite_eq_left (mem_insideLinks.1 (mem_powerset.1 hω he))
+  rw [h1, sum_mul_sum, ← sum_product', sum_mul]
+  refine sum_nbij' (fun ω ↦ (ω ∩ I, ω \ I)) (fun p ↦ p.1 ∪ p.2) ?_ ?_ ?_ ?_ ?_
+  · intro ω hω
+    refine mem_product.2 ⟨mem_powerset.2 inter_subset_right, mem_filter.2 ⟨mem_powerset.2 ?_,
+      (unforced_eq_iff hSB).1 (mem_filter.1 hω).2⟩⟩
+    exact fun e he ↦ mem_compl.2 (mem_sdiff.1 he).2
+  · rintro ⟨ω₁, ω₂⟩ hp
+    obtain ⟨h2, h3⟩ := mem_product.1 hp
+    obtain ⟨h3, h4⟩ := mem_filter.1 h3
+    refine mem_filter.2 ⟨mem_univ _, (unforced_eq_iff hSB).2 ?_⟩
+    have h5 : (ω₁ ∪ ω₂) \ I = ω₂ := by
+      ext e
+      have h6 : e ∈ ω₁ → e ∈ I := fun h ↦ mem_powerset.1 h2 h
+      have h7 : e ∈ ω₂ → e ∈ Iᶜ := fun h ↦ mem_powerset.1 h3 h
+      simp only [mem_compl] at h7
+      simp only [mem_sdiff, mem_union]
+      tauto
+    rw [← hI, h5]
+    exact h4
+  · intro ω _
+    exact by ext e; simp only [mem_union, mem_inter, mem_sdiff]; tauto
+  · rintro ⟨ω₁, ω₂⟩ hp
+    obtain ⟨h2, h3⟩ := mem_product.1 hp
+    obtain ⟨h3, h4⟩ := mem_filter.1 h3
+    refine Prod.ext ?_ ?_ <;>
+    · ext e
+      have h6 : e ∈ ω₁ → e ∈ I := fun h ↦ mem_powerset.1 h2 h
+      have h7 : e ∈ ω₂ → e ∈ Iᶜ := fun h ↦ mem_powerset.1 h3 h
+      simp only [mem_compl] at h7
+      simp only [mem_sdiff, mem_union, mem_inter]
+      tauto
+  · intro ω hω
+    have h2 := card_comp_inside hSB (mem_filter.1 hω).2
+    have h3 : (Nat.card (comp (equalEnds src dst) ⊤ (ω ∩ I)) : ℝ) =
+        Nat.card (comp (equalEnds src dst) (plus B) ω) * Nat.card (plus S) := by exact_mod_cast h2
+    dsimp only
+    rw [RandomCluster.weight, RandomCluster.weight, h3, ← prod_inter_mul_prod_sdiff ω I a]
+    ring
+
+open scoped Classical in
+/-- The mean of a function of the links inside `S`, given that `S` is the set of the unforced
+vertices. -/
+theorem sum_unforced_trivOn {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) (hSB : Disjoint S B)
+    (χ : (V → ℤˣ) →* ℤˣ) :
+    ∑ ω with unforced src dst B ω = S,
+      trivOn χ (comp (equalEnds src dst) ⊤ (ω ∩ insideLinks src dst S)) *
+        RandomCluster.weight (equalEnds src dst) a (plus B) ω =
+      clusterMean src dst (inner src dst S a) ⊤ χ *
+        ∑ ω with unforced src dst B ω = S,
+          RandomCluster.weight (equalEnds src dst) a (plus B) ω := by
+  have ha' : ∀ e, 0 ≤ inner src dst S a e := fun e ↦ by
+    unfold inner
+    split_ifs
+    exacts [ha e, le_rfl]
+  have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) ha' ⊤
+  have hc : (Nat.card (plus S) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
+  have h1 := sum_unforced_eq (src := src) (dst := dst) a hSB
+    fun ω ↦ trivOn χ (comp (equalEnds src dst) ⊤ ω)
+  have h2 := sum_unforced_eq (src := src) (dst := dst) a hSB fun _ ↦ 1
+  simp only [one_mul] at h2
+  refine mul_right_cancel₀ hc ?_
+  rw [h1, clusterMean, mul_assoc, h2, ← mul_assoc, div_mul_cancel₀ _ hZ.ne']
+
+end Explore
+
+/-! ### Pivotal links -/
+
+section Pivotal
+
+variable {src dst : E → V} {B : Finset V} {a : E → ℝ}
+
+theorem disjoint_unforced (ω : Finset E) : Disjoint (unforced src dst B ω) B :=
+  disjoint_left.2 fun v hv hB ↦ by
+    obtain ⟨σ, hσ, h⟩ := mem_unforced.1 hv
+    exact h ((mem_comp.1 hσ).1 v hB)
+
+theorem trivOn_at' (x : V) (ω : Finset E) [Decidable (x ∈ unforced src dst B ω)] :
+    trivOn (at' x) (comp (equalEnds src dst) (plus B) ω) =
+      if x ∈ unforced src dst B ω then 0 else 1 := by
+  unfold trivOn
+  by_cases h : x ∈ unforced src dst B ω
+  · obtain ⟨σ, hσ, h1⟩ := mem_unforced.1 h
+    rw [ite_eq_left h, ite_eq_right fun h2 ↦ h1 (h2 σ hσ)]
+  · rw [ite_eq_right h]
+    exact ite_eq_left fun σ hσ ↦ eq_one_of_notMem h hσ
+
+open scoped Classical in
+/-- **The links that decide whether `x` is joined to the boundary.** If for every set `S` with
+`x ∈ S` that does not meet `B` the correlations inside `S` from `x` to the links that leave `S` have
+at least the sum one, the expected number of closed links that would join `x` to `B` is at least the
+probability that `x` is not joined to `B`. -/
+theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
+    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
+      clusterMean src dst (inner src dst S a) ⊤ (at' x * at' (inEnd src dst S e))) :
+    ∑ ω, (1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
+        RandomCluster.weight (equalEnds src dst) a (plus B) ω ≤
+      ∑ e, ∑ ω, (trivOn (at' x) (comp (equalEnds src dst) (plus B) (insert e ω)) -
+        trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
+          RandomCluster.weight (equalEnds src dst) (Function.update a e 0) (plus B) ω := by
+  set 𝒮 := unforced src dst B with h𝒮
+  set w := RandomCluster.weight (equalEnds src dst) a (plus B) with hw
+  set q : Finset V → E → Finset E → ℝ := fun S e ω ↦
+    trivOn (at' x * at' (inEnd src dst S e))
+      (comp (equalEnds src dst) ⊤ (ω ∩ insideLinks src dst S)) * w ω with hq
+  -- the bound for one link
+  have hpt : ∀ e ω, (if x ∈ 𝒮 ω ∧ e ∈ leaving src dst (𝒮 ω) then q (𝒮 ω) e ω else 0) ≤
+      (trivOn (at' x) (comp (equalEnds src dst) (plus B) (insert e ω)) -
+        trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) *
+          RandomCluster.weight (equalEnds src dst) (Function.update a e 0) (plus B) ω := by
+    intro e ω
+    have ha' : ∀ i, 0 ≤ Function.update a e 0 i := fun i ↦ by
+      by_cases h : i = e
+      · rw [h, Function.update_self]
+      · rw [Function.update_of_ne h]; exact ha i
+    have hw0 := RandomCluster.weight_nonneg (K := equalEnds src dst) ha' (plus B) ω
+    have hmono : 0 ≤ trivOn (at' x) (comp (equalEnds src dst) (plus B) (insert e ω)) -
+        trivOn (at' x) (comp (equalEnds src dst) (plus B) ω) :=
+      sub_nonneg.2 (trivOn_anti _ (comp_mono le_rfl (subset_insert e ω)))
+    split_ifs with h
+    · obtain ⟨hx, he⟩ := h
+      have he' := (mem_filter.1 he).2
+      have heω : e ∉ ω := fun h1 ↦ he' (unforced_ends h1)
+      have h1 : RandomCluster.weight (equalEnds src dst) (Function.update a e 0) (plus B) ω =
+          w ω := by
+        rw [hw, RandomCluster.weight, RandomCluster.weight]
+        congr 1
+        exact prod_congr rfl fun i hi ↦
+          Function.update_of_ne (fun h' ↦ heω (by rw [← h']; exact hi)) _ _
+      rw [h1, hq]
+      dsimp only
+      have hw1 : 0 ≤ w ω := RandomCluster.weight_nonneg ha _ _
+      refine mul_le_mul_of_nonneg_right ?_ hw1
+      rw [trivOn_at' x ω, ite_eq_left hx, sub_zero]
+      unfold trivOn
+      split_ifs with h2 h3
+      · exact le_rfl
+      · refine (h3 fun σ hσ ↦ ?_).elim
+        have hσω := comp_mono (K := equalEnds src dst) (le_refl (plus B)) (subset_insert e ω) hσ
+        have hσe : σ (src e) = σ (dst e) := (mem_comp.1 hσ).2 e (mem_insert_self e ω)
+        have h4 := h2 σ (mem_comp.2 ⟨Subgroup.mem_top _, fun i hi ↦
+          (mem_comp.1 hσω).2 i (mem_inter.1 hi).1⟩)
+        have h5 : σ (inEnd src dst (𝒮 ω) e) = 1 := by
+          unfold inEnd
+          split_ifs with h6
+          · rw [hσe]
+            exact eq_one_of_notMem (fun h7 ↦ he' ⟨fun _ ↦ h7, fun _ ↦ h6⟩) hσω
+          · rw [← hσe]
+            exact eq_one_of_notMem h6 hσω
+        change σ x * σ (inEnd src dst (𝒮 ω) e) = 1 at h4
+        rwa [h5, mul_one] at h4
+      · norm_num
+      · exact le_rfl
+    · exact mul_nonneg hmono hw0
+  refine le_trans ?_ (sum_le_sum fun e _ ↦ sum_le_sum fun ω _ ↦ hpt e ω)
+  rw [sum_comm]
+  -- the sum over the sets of unforced vertices
+  have h1 : ∀ ω, ∑ e, (if x ∈ 𝒮 ω ∧ e ∈ leaving src dst (𝒮 ω) then q (𝒮 ω) e ω else 0) =
+      if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0 := fun ω ↦ by
+    split_ifs with h
+    · simp only [h, true_and]
+      rw [sum_ite_mem, univ_inter]
+    · simp [h]
+  have h2 : ∀ ω, (1 - trivOn (at' x) (comp (equalEnds src dst) (plus B) ω)) * w ω =
+      if x ∈ 𝒮 ω then w ω else 0 := fun ω ↦ by
+    rw [trivOn_at' x ω]
+    split_ifs <;> ring
+  simp only [h1, h2]
+  rw [← sum_fiberwise univ 𝒮 fun ω ↦ if x ∈ 𝒮 ω then w ω else 0, ← sum_fiberwise univ 𝒮 fun ω ↦
+    if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0]
+  refine sum_le_sum fun S _ ↦ ?_
+  by_cases hx : x ∈ S
+  swap
+  · rw [sum_eq_zero, sum_eq_zero] <;>
+    · intro ω hω
+      rw [(mem_filter.1 hω).2]
+      exact ite_eq_right hx
+  by_cases hSB : Disjoint S B
+  swap
+  · have h3 : (univ.filter fun ω ↦ 𝒮 ω = S) = ∅ := filter_eq_empty_iff.2 fun ω _ h ↦
+      hSB (h ▸ disjoint_unforced ω)
+    rw [h3, sum_empty, sum_empty]
+  have h3 : ∑ ω with 𝒮 ω = S, (if x ∈ 𝒮 ω then w ω else 0) = ∑ ω with 𝒮 ω = S, w ω :=
+    sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx]
+  have h4 : ∑ ω with 𝒮 ω = S, (if x ∈ 𝒮 ω then ∑ e ∈ leaving src dst (𝒮 ω), q (𝒮 ω) e ω else 0) =
+      (∑ e ∈ leaving src dst S, clusterMean src dst (inner src dst S a) ⊤
+        (at' x * at' (inEnd src dst S e))) * ∑ ω with 𝒮 ω = S, w ω := by
+    rw [sum_mul, sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx], sum_comm]
+    exact sum_congr rfl fun e _ ↦ sum_unforced_trivOn ha hSB _
+  rw [h3, h4]
+  exact le_mul_of_one_le_left
+    (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _) (hψ S hx hSB)
+
+end Pivotal
+
+/-! ### The differential inequality -/
+
+section Derivative
+
+variable (src dst : E → V) (B : Finset V)
+
+/-- The product of the two spins of a link. -/
+def bondHom (e : E) : (V → ℤˣ) →* ℤˣ := at' (src e) * at' (dst e)
+
+variable {src dst}
+
+theorem card_comp_le (D : Subgroup (V → ℤˣ)) (e : E) (ω : Finset E) :
+    Nat.card (comp (equalEnds src dst) D ω) ≤
+      2 * Nat.card (comp (equalEnds src dst) (D ⊓ equalEnds src dst e) ω) := by
+  set H := comp (equalEnds src dst) D ω with hH
+  have h1 : comp (equalEnds src dst) (D ⊓ equalEnds src dst e) ω = equalEnds src dst e ⊓ H := by
+    ext σ
+    simp only [hH, mem_comp, Subgroup.mem_inf]
+    tauto
+  have h2 : equalEnds src dst e = (bondHom src dst e).ker := by
+    ext σ
+    rw [mem_equalEnds, MonoidHom.mem_ker]
+    change _ ↔ σ (src e) * σ (dst e) = 1
+    rw [mul_eq_one_iff_eq_inv, Int.units_inv_eq_self]
+  have h3 : (equalEnds src dst e).relIndex H ≤ 2 := by
+    refine (Subgroup.relIndex_le_of_le_right (le_top : H ≤ ⊤)
+      Subgroup.FiniteIndex.index_ne_zero).trans ?_
+    rw [Subgroup.relIndex_top_right, h2, Subgroup.index_ker]
+    refine (Nat.card_le_card_of_injective (Subtype.val : (bondHom src dst e).range → ℤˣ)
+      Subtype.val_injective).trans ?_
+    rw [Nat.card_eq_fintype_card]
+    decide
+  rw [h1, ← Subgroup.relIndex_mul_card (equalEnds src dst e) H]
+  exact Nat.mul_le_mul_right _ h3
+
+/-- The sum of a function with the weights, all couplings equal to `s`. -/
+def clusterSum (src dst : E → V) (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ) (s : ℝ) : ℝ :=
+  ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω
+
+/-- The derivative of the sum in the coupling, as a sum over the links. -/
+theorem hasDerivAt_clusterSum (D : Subgroup (V → ℤˣ)) (f : Finset E → ℝ) {s : ℝ} (hs : 0 < s) :
+    HasDerivAt (clusterSum src dst D f) (∑ e, ∑ ω, f (insert e ω) *
+      RandomCluster.weight (equalEnds src dst) (Function.update (fun _ ↦ s) e 0)
+        (D ⊓ equalEnds src dst e) ω) s := by
+  classical
+  have h1 : HasDerivAt (clusterSum src dst D f) (∑ ω, f ω * (((#ω : ℕ) * s ^ (#ω - 1)) *
+      Nat.card (comp (equalEnds src dst) D ω))) s := by
+    have h2 : clusterSum src dst D f = fun s ↦ ∑ ω, f ω * (s ^ #ω *
+        Nat.card (comp (equalEnds src dst) D ω)) := funext fun s ↦ by
+      simp only [clusterSum, RandomCluster.weight, prod_const]
+    rw [h2]
+    exact HasDerivAt.fun_sum fun ω _ ↦ ((hasDerivAt_pow _ s).mul_const _).const_mul _
+  convert h1 using 1
+  refine mul_left_cancel₀ hs.ne' ?_
+  -- the sum over the sets that contain a link
+  have h2 : ∀ e, s * ∑ ω, f (insert e ω) *
+      RandomCluster.weight (equalEnds src dst) (Function.update (fun _ ↦ s) e 0)
+        (D ⊓ equalEnds src dst e) ω =
+      ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω else 0 :=
+    fun e ↦ by
+      have h3 := RandomCluster.sum_mul_weight_eq (K := equalEnds src dst) (a := fun _ ↦ s) e D f
+      have h4 : ∑ ω, f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω -
+          ∑ ω, f ω * RandomCluster.weight (equalEnds src dst)
+            (Function.update (fun _ ↦ s) e 0) D ω =
+          ∑ ω, if e ∈ ω then f ω * RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω
+            else 0 := by
+        rw [← sum_sub_distrib]
+        refine sum_congr rfl fun ω _ ↦ ?_
+        split_ifs with h
+        · have h5 : ∏ i ∈ ω, Function.update (fun _ ↦ s) e 0 i = 0 :=
+            prod_eq_zero h (Function.update_self ..)
+          simp only [RandomCluster.weight, h5, zero_mul, mul_zero, sub_zero]
+        · have h5 : ∏ i ∈ ω, Function.update (fun _ ↦ s) e 0 i = ∏ _i ∈ ω, s :=
+            prod_congr rfl fun i hi ↦
+              Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
+          simp only [RandomCluster.weight, h5, sub_self]
+      linarith
+  rw [mul_sum, sum_congr rfl fun e _ ↦ h2 e, sum_comm, mul_sum]
+  refine sum_congr rfl fun ω _ ↦ ?_
+  rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, RandomCluster.weight, prod_const]
+  rcases Nat.eq_zero_or_pos #ω with h | h
+  · simp [h]
+  · have h3 : s ^ #ω = s * s ^ (#ω - 1) := by rw [← pow_succ', Nat.sub_add_cancel h]
+    rw [h3]
+    ring
+
+variable {B}
+
+/-- The probability that `x` is joined to `B`, which is the mean of the spin at `x` with the spins
+`+1` on `B`. -/
+def joined (src dst : E → V) (B : Finset V) (x : V) (s : ℝ) : ℝ :=
+  clusterMean src dst (fun _ ↦ s) (plus B) (at' x)
+
+theorem joined_mem_Icc (x : V) {s : ℝ} (hs : 0 ≤ s) : joined src dst B x s ∈ Set.Icc 0 1 := by
+  have hw := RandomCluster.weight_nonneg (K := equalEnds src dst) (a := fun _ ↦ s)
+    (fun _ ↦ hs) (plus B)
+  have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) (a := fun _ ↦ s)
+    (fun _ ↦ hs) (plus B)
+  refine ⟨div_nonneg (sum_nonneg fun ω _ ↦ mul_nonneg (trivOn_nonneg _ _) (hw ω)) hZ.le, ?_⟩
+  exact (div_le_one hZ).2 (sum_le_sum fun ω _ ↦
+    mul_le_of_le_one_left (hw ω) (trivOn_le_one _ _))
+
+/-- **The differential inequality** of Duminil-Copin and Tassion for the random-cluster model:
+`θ' ≥ (1 - θ)/(2 + s)`, `θ` the probability that `x` is joined to `B`, if the correlations inside
+every set `S ∌ B`, `S ∋ x`, from `x` to the links that leave `S` have at least the sum one. -/
+theorem exists_hasDerivAt_joined (x : V) {s : ℝ} (hs : 0 < s)
+    (hψ : ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
+      clusterMean src dst (inner src dst S fun _ ↦ s) ⊤ (at' x * at' (inEnd src dst S e))) :
+    ∃ θ' : ℝ, HasDerivAt (joined src dst B x) θ' s ∧
+      (1 - joined src dst B x s) / (2 + s) ≤ θ' := by
+  classical
+  set K := equalEnds src dst with hK
+  set D : Subgroup (V → ℤˣ) := plus B with hD
+  set f : Finset E → ℝ := fun ω ↦ trivOn (at' x) (comp K D ω) with hf
+  have hfm : Monotone f := fun ω ω' h ↦ trivOn_anti _ (comp_mono le_rfl h)
+  have hf0 : ∀ ω, 0 ≤ f ω := fun ω ↦ trivOn_nonneg _ _
+  set a : E → ℝ := fun _ ↦ s with ha
+  have ha0 : ∀ e, 0 ≤ a e := fun _ ↦ hs.le
+  have hu0 : ∀ e i, 0 ≤ Function.update a e 0 i := fun e i ↦ by
+    by_cases h : i = e
+    · rw [h, Function.update_self]
+    · rw [Function.update_of_ne h]; exact ha0 i
+  set Z := clusterSum src dst D (fun _ ↦ 1) s with hZ
+  set N := clusterSum src dst D f s with hN
+  have hZ1 : Z = ∑ ω, RandomCluster.weight K a D ω := by
+    rw [hZ, clusterSum]
+    exact sum_congr rfl fun ω _ ↦ one_mul _
+  have hZ0 : 0 < Z := by
+    rw [hZ1]
+    exact RandomCluster.sum_weight_pos ha0 D
+  set N1 : E → ℝ := fun e ↦ ∑ ω, f (insert e ω) *
+    RandomCluster.weight K (Function.update a e 0) (D ⊓ K e) ω with hN1
+  set Z1 : E → ℝ := fun e ↦ ∑ ω, (1 : ℝ) *
+    RandomCluster.weight K (Function.update a e 0) (D ⊓ K e) ω with hZ1'
+  set N0 : E → ℝ := fun e ↦ ∑ ω, f ω * RandomCluster.weight K (Function.update a e 0) D ω with hN0
+  set Z0 : E → ℝ := fun e ↦ ∑ ω, (1 : ℝ) *
+    RandomCluster.weight K (Function.update a e 0) D ω with hZ0'
+  have dN : HasDerivAt (clusterSum src dst D f) (∑ e, N1 e) s := hasDerivAt_clusterSum D f hs
+  have dZ : HasDerivAt (clusterSum src dst D fun _ ↦ 1) (∑ e, Z1 e) s :=
+    hasDerivAt_clusterSum D _ hs
+  have hj : joined src dst B x = fun s ↦
+      clusterSum src dst D f s / clusterSum src dst D (fun _ ↦ 1) s := funext fun s ↦ by
+    simp only [joined, clusterMean, clusterSum, one_mul]
+    rfl
+  have hj' : joined src dst B x s = N / Z := by rw [hj]
+  have hdiv : HasDerivAt (joined src dst B x) (((∑ e, N1 e) * Z - N * ∑ e, Z1 e) / Z ^ 2) s := by
+    rw [hj]
+    exact dN.div dZ hZ0.ne'
+  refine ⟨_, hdiv, ?_⟩
+  rw [hj', le_div_iff₀ (by positivity)]
+  -- one link
+  have sN : ∀ e, N = N0 e + s * N1 e := fun e ↦
+    RandomCluster.sum_mul_weight_eq (K := K) (a := a) e D f
+  have sZ : ∀ e, Z = Z0 e + s * Z1 e := fun e ↦
+    RandomCluster.sum_mul_weight_eq (K := K) (a := a) e D fun _ ↦ 1
+  set p : E → ℝ := fun e ↦ ∑ ω, (f (insert e ω) - f ω) *
+    RandomCluster.weight K (Function.update a e 0) D ω with hp
+  have hp0 : ∀ e, 0 ≤ p e := fun e ↦ sum_nonneg fun ω _ ↦ mul_nonneg
+    (sub_nonneg.2 (hfm (subset_insert e ω))) (RandomCluster.weight_nonneg (hu0 e) D ω)
+  have hone : ∀ e, Z / (2 + s) * p e ≤ N1 e * Z - N * Z1 e := fun e ↦ by
+    have h1 := RandomCluster.sum_mul_weight_mul_le (K := K) (a := Function.update a e 0) (hu0 e)
+      (inf_le_left : D ⊓ K e ≤ D) (f := fun ω ↦ f (insert e ω)) (fun ω ↦ hf0 _)
+      fun ω ω' h ↦ hfm (insert_subset_insert e h)
+    have h2 : Z0 e ≤ 2 * Z1 e := by
+      rw [hZ0', hZ1']
+      dsimp only
+      rw [mul_sum]
+      refine sum_le_sum fun ω _ ↦ ?_
+      have h3 : (Nat.card (comp K D ω) : ℝ) ≤ 2 * Nat.card (comp K (D ⊓ K e) ω) := by
+        exact_mod_cast card_comp_le D e ω
+      have h4 : 0 ≤ ∏ i ∈ ω, Function.update a e 0 i := prod_nonneg fun i _ ↦ hu0 e i
+      rw [RandomCluster.weight, RandomCluster.weight]
+      nlinarith [mul_le_mul_of_nonneg_left h3 h4]
+    have h5 : Z / (2 + s) ≤ Z1 e := by
+      rw [div_le_iff₀ (by positivity), sZ e]
+      linarith
+    have h6 : p e = (∑ ω, f (insert e ω) *
+        RandomCluster.weight K (Function.update a e 0) D ω) - N0 e := by
+      rw [hp, hN0]
+      dsimp only
+      rw [← sum_sub_distrib]
+      exact sum_congr rfl fun ω _ ↦ by ring
+    have h7 : Z1 e * p e ≤ N1 e * Z0 e - N0 e * Z1 e := by
+      have h8 : Z1 e = ∑ ω, RandomCluster.weight K (Function.update a e 0) (D ⊓ K e) ω :=
+        sum_congr rfl fun ω _ ↦ one_mul _
+      have h9 : Z0 e = ∑ ω, RandomCluster.weight K (Function.update a e 0) D ω :=
+        sum_congr rfl fun ω _ ↦ one_mul _
+      rw [← h8, ← h9] at h1
+      rw [h6]
+      linarith
+    refine (mul_le_mul_of_nonneg_right h5 (hp0 e)).trans (h7.trans_eq ?_)
+    rw [sN e, sZ e]
+    ring
+  have hsum := sum_le_sum fun e (_ : e ∈ univ) ↦ hone e
+  rw [← mul_sum, sum_sub_distrib, ← sum_mul, ← mul_sum] at hsum
+  have hpiv : Z - N ≤ ∑ e, p e := by
+    refine le_trans (le_of_eq ?_) (sum_pivotal_ge (src := src) (dst := dst) ha0 x hψ)
+    rw [hZ1, hN, clusterSum, ← sum_sub_distrib]
+    exact sum_congr rfl fun ω _ ↦ by ring
+  have h1 := mul_le_mul_of_nonneg_left hpiv (by positivity : 0 ≤ Z / (2 + s))
+  refine le_trans (le_of_eq ?_) (h1.trans hsum)
+  field_simp
+
+/-- **The order parameter is positive above the critical coupling**, uniformly in the graph: if the
+hypothesis of `LGT.Ising.exists_hasDerivAt_joined` holds on `[s₁, s₂]`, `x` is joined to `B` at `s₂`
+with at least the probability `min(1/2, (s₂ - s₁)/(2 (2 + s₂)))`. -/
+theorem le_joined (x : V) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ ≤ s₂)
+    (hψ : ∀ s ∈ Set.Icc s₁ s₂, ∀ S : Finset V, x ∈ S → Disjoint S B → 1 ≤ ∑ e ∈ leaving src dst S,
+      clusterMean src dst (inner src dst S fun _ ↦ s) ⊤ (at' x * at' (inEnd src dst S e))) :
+    min (1 / 2) ((s₂ - s₁) / (2 * (2 + s₂))) ≤ joined src dst B x s₂ := by
+  by_contra! hlt
+  obtain ⟨hlt1, hlt2⟩ := lt_min_iff.1 hlt
+  have hpos : ∀ s ∈ Set.Icc s₁ s₂, 0 < s := fun s h ↦ hs₁.trans_le h.1
+  have hd := fun s (h : s ∈ Set.Icc s₁ s₂) ↦ exists_hasDerivAt_joined x (hpos s h) (hψ s h)
+  choose! θ' hθ hθ1 using hd
+  have hIcc := fun s (h : s ∈ Set.Icc s₁ s₂) ↦
+    joined_mem_Icc (src := src) (dst := dst) (B := B) x (hpos s h).le
+  have hcont : ContinuousOn (joined src dst B x) (Set.Icc s₁ s₂) := fun s h ↦
+    (hθ s h).continuousAt.continuousWithinAt
+  have hsub : ∀ s ∈ interior (Set.Icc s₁ s₂), s ∈ Set.Icc s₁ s₂ := fun s h ↦ interior_subset h
+  have hmono : MonotoneOn (joined src dst B x) (Set.Icc s₁ s₂) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc _ _) hcont
+      (fun s h ↦ (hθ s (hsub s h)).differentiableAt.differentiableWithinAt) fun s h ↦ by
+        rw [(hθ s (hsub s h)).deriv]
+        refine le_trans (div_nonneg ?_ ?_) (hθ1 s (hsub s h))
+        · linarith [(hIcc s (hsub s h)).2]
+        · linarith [hpos s (hsub s h)]
+  set c : ℝ := 1 / (2 * (2 + s₂)) with hc
+  have h2 : 0 < 2 + s₂ := by linarith
+  have hmono2 : MonotoneOn (fun s ↦ joined src dst B x s - c * s) (Set.Icc s₁ s₂) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc _ _) (hcont.sub (by fun_prop))
+      (fun s h ↦ ((hθ s (hsub s h)).sub
+        ((hasDerivAt_id s).const_mul c)).differentiableAt.differentiableWithinAt) fun s h ↦ by
+        have h3 := (hθ s (hsub s h)).sub ((hasDerivAt_id s).const_mul c)
+        rw [mul_one] at h3
+        have h4 : deriv (fun s ↦ joined src dst B x s - c * s) s = θ' s - c := h3.deriv
+        rw [h4, sub_nonneg]
+        refine le_trans ?_ (hθ1 s (hsub s h))
+        have h5 := hmono (hsub s h) (Set.right_mem_Icc.2 hs) (hsub s h).2
+        have h6 := hpos s (hsub s h)
+        rw [hc, div_le_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [(hsub s h).2]
+  have h3 := hmono2 (Set.left_mem_Icc.2 hs) (Set.right_mem_Icc.2 hs) hs
+  dsimp only at h3
+  have h4 := (hIcc s₁ (Set.left_mem_Icc.2 hs)).1
+  have h5 : (s₂ - s₁) / (2 * (2 + s₂)) = c * s₂ - c * s₁ := by rw [hc]; ring
+  linarith
+
+end Derivative
+
+end LGT.Ising
+
+end
