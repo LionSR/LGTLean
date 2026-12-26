@@ -380,12 +380,11 @@ theorem edist_conditionSites_le (w : (V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ F) �
     exact SimpleGraph.edist_triangle.trans ((add_le_add (hΓ.edist_plaq_le p f hf)
       (hΓ.edist_le_of_touches hfg)).trans (by norm_num))
 
-/-- **The number of conditions at a site.** -/
-theorem card_filter_conditionSites_le (y : (E ⊕ V) ⊕ F) :
-    (Finset.univ.filter fun w ↦ y ∈ conditionSites Γ plaq Λ pos w).card ≤
-      32 * (3 * b₀ + 2 * d' + 1) := by
+omit [LinearOrder V] in
+/-- The number of conditions with the same centre. -/
+theorem card_conditionCentre_le (x : ↥Λ') :
+    (Finset.univ.filter fun w ↦ conditionCentre φ pos Γ ctr w = x).card ≤ 3 * b₀ + 2 * d' + 1 := by
   classical
-  refine card_filter_mem_le (r := 3) (edist_conditionSites_le hΛ hΓ) (fun x ↦ ?_) y
   have hV : (Finset.univ.filter fun v : V ↦ φ (pos (.inr v)) = x).card ≤ b₀ :=
     (Finset.card_le_card_of_injOn (Sum.inr : V → E ⊕ V) (fun i hi ↦ Finset.mem_filter.2
       ⟨Finset.mem_univ _, (Finset.mem_filter.1 hi).2⟩) Sum.inr_injective.injOn).trans
@@ -406,6 +405,12 @@ theorem card_filter_conditionSites_le (y : (E ⊕ V) ⊕ F) :
         Finset.mem_univ, true_and] <;> exact h1
   · simp only [Finset.card_disjSum]
     omega
+
+/-- **The number of conditions at a site.** -/
+theorem card_filter_conditionSites_le (y : (E ⊕ V) ⊕ F) :
+    (Finset.univ.filter fun w ↦ y ∈ conditionSites Γ plaq Λ pos w).card ≤
+      32 * (3 * b₀ + 2 * d' + 1) :=
+  card_filter_mem_le (r := 3) (edist_conditionSites_le hΛ hΓ) (card_conditionCentre_le hΛ hΓ) y
 
 end Order
 
