@@ -10,9 +10,9 @@ import LGTLean.Net.GibbsParts
 
 Let `H = ∑_s u_s + ∑_k h_k` on a finite set of sites and `P = ∏_w P_w` a product of commuting
 operators of cells `w`, in gauge theory the projections of the Gauss laws. The traces
-`Tr (P e^{-βH} O)` are written as sums over sets of polymers. A polymer is a term `h_k`, a link whose
-state is not the vacuum, or a local factor of `O`. The weight of a set of polymers is a trace over
-the sites of its cells only, and it is multiplicative for sets without a common cell.
+`Tr (P e^{-βH} O)` are written as sums over sets of polymers. A polymer is a term `h_k`, a link
+whose state is not the vacuum, or a local factor of `O`. The weight of a set of polymers is a trace
+over the sites of its cells only, and it is multiplicative for sets without a common cell.
 
 The projections `P_w` have large regions, but if all other links are in the vacuum they reduce to
 operators of the matter in the cell.
