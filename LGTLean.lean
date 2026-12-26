@@ -2752,6 +2752,7 @@ import LGTLean.Reduction.WallIsoperimetry
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist
 import LGTLean.Reduction.WeakPerturbation
+import LGTLean.Reduction.WeightedFamily
 import LGTLean.Reduction.WeylPerturbation
 import LGTLean.Reduction.WilsonColumns
 import LGTLean.Rep.Basic
