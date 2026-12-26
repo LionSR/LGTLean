@@ -2659,6 +2659,7 @@ import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.StrongProductFormula
 import LGTLean.Reduction.SubspaceGroundEnergy
+import LGTLean.Reduction.SymmetricStage
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.Thermal.AreaLaw
 import LGTLean.Reduction.Thermal.FluxEntropy
