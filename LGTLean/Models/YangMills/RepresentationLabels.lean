@@ -234,7 +234,52 @@ theorem exists_conjugate_class {θ : G →* G} (h : IsDualHom D θ) (hθ : Conti
     Finsupp.single_eq_same] at h2
   exact one_ne_zero h2
 
+/-- **The translations preserve every irreducible representation.** -/
+theorem repr_translate_ne_zero (g : G) (k l : Σ J, d J × d J)
+    (hkl : (repBasis μ hD R hU hinj).repr (leftHom D g (repBasis μ hD R hU hinj l)) k ≠ 0 ∨
+      (repBasis μ hD R hU hinj).repr (rightHom D g (repBasis μ hD R hU hinj l)) k ≠ 0) :
+    k.1 = l.1 := by
+  classical
+  obtain ⟨J, a, c⟩ := l
+  by_contra hne
+  have key : ∀ (f : Space D) (z : d J → ℂ) (p : d J → d J × d J),
+      f = ∑ e, z e • repBasis μ hD R hU hinj ⟨J, p e⟩ →
+        (repBasis μ hD R hU hinj).repr f k = 0 := fun f z p hf ↦ by
+    change (repBasis μ hD R hU hinj).coord k f = 0
+    rw [hf, map_sum]
+    refine Finset.sum_eq_zero fun e _ ↦ ?_
+    rw [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_of_ne,
+      smul_zero]
+    exact fun h ↦ hne (by rw [h])
+  rcases hkl with h | h
+  · refine h (key _ (fun e ↦ star (R.rep J g⁻¹ a e)) (fun e ↦ (e, c)) (ext fun x ↦ ?_))
+    rw [sum_smul_apply]
+    change (repBasis μ hD R hU hinj ⟨J, a, c⟩).val (g⁻¹ * x) = _
+    simp only [repBasis_apply, repFun_apply, map_mul, Matrix.mul_apply, star_sum, star_mul',
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun e _ ↦ by ring
+  · refine h (key _ (fun e ↦ star (R.rep J g e c)) (fun e ↦ (a, e)) (ext fun x ↦ ?_))
+    rw [sum_smul_apply]
+    change (repBasis μ hD R hU hinj ⟨J, a, c⟩).val (x * g) = _
+    simp only [repBasis_apply, repFun_apply, map_mul, Matrix.mul_apply, star_sum, star_mul',
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun e _ ↦ by ring
+
 end Classes
+
+/-- A map whose matrix elements connect only states of the same label commutes with the label. -/
+theorem commute_constr_of_repr {M κ : Type*} [AddCommGroup M] [Module ℂ M]
+    (b : Module.Basis κ ℂ M) {A : Module.End ℂ M} {u : κ → ℝ}
+    (hA : ∀ k l, b.repr (A (b l)) k ≠ 0 → u k = u l) :
+    Commute A (b.constr ℂ fun k ↦ (u k : ℂ) • b k) := by
+  refine b.ext fun l ↦ ?_
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, b.constr_basis, map_smul]
+  conv_rhs => rw [← b.linearCombination_repr (A (b l)), Finsupp.linearCombination_apply,
+    Finsupp.sum, map_sum]
+  conv_lhs => rw [← b.linearCombination_repr (A (b l)), Finsupp.linearCombination_apply,
+    Finsupp.sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  rw [map_smul, b.constr_basis, smul_comm, hA k l (Finsupp.mem_support_iff.1 hk)]
 
 /-! ### The labels -/
 
@@ -301,7 +346,7 @@ private theorem exists_label {X : Type*} [Countable X] {c : ℝ} (hc : 0 < c) {�
 /-- **A link basis with labels exists** for every compact matrix group with a faithful
 representation, a gap of the electric energy of a link and an endomorphism `θ` that exchanges the
 representation and its dual, such as `SU(N)`: a link variable reaches at most `4 N²` labels from a
-given one, and the labels do not change under the exchange. The labels are the equivalence classes
+given one, and the labels do not change under the exchange or the translations. The labels are the equivalence classes
 of the irreducible representations modulo the exchange; the electric energy alone is not enough,
 because one value can belong to many representations. -/
 theorem exists_isLinkBasis_isFluxLabel (μ : Measure G) [IsProbabilityMeasure μ]
@@ -311,7 +356,9 @@ theorem exists_isLinkBasis_isFluxLabel (μ : Measure G) [IsProbabilityMeasure μ
     (hs : Function.Surjective θ) :
     ∃ (κ : Type w) (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (u : κ → ℝ),
       IsLinkBasis μ hD hU T b ev o c ∧ IsFluxLabel b ev o c (4 * Fintype.card n ^ 2) u ∧
-      Commute (dualLink h) (b.constr ℂ fun k ↦ (u k : ℂ) • b k) := by
+      Commute (dualLink h) (b.constr ℂ fun k ↦ (u k : ℂ) • b k) ∧
+      ∀ g, Commute (leftHom D g) (b.constr ℂ fun k ↦ (u k : ℂ) • b k) ∧
+        Commute (rightHom D g) (b.constr ℂ fun k ↦ (u k : ℂ) • b k) := by
   classical
   let R := dualFamily G
   let b := repBasis μ hD R hU hinj
@@ -368,7 +415,7 @@ theorem exists_isLinkBasis_isFluxLabel (μ : Measure G) [IsProbabilityMeasure μ
   obtain ⟨g, hg0, hgpos, hgle, hgσ, hginj⟩ := exists_label hc.pos hσσ ho
   refine ⟨Σ J : Dual G, Fin (Quotient.out J).1 × Fin (Quotient.out J).1, b, fun k ↦ C k.1, o,
     fun k ↦ g k.1, hb, ⟨hg0, fun k hk ↦ hgpos _ fun h1 ↦ ?_, fun k ↦ hgle _,
-    fun k l hkl ↦ ?_, fun r ↦ ?_⟩, ?_⟩
+    fun k l hkl ↦ ?_, fun r ↦ ?_⟩, ?_, fun x ↦ ⟨?_, ?_⟩⟩
   · have h2 := hb.le_ev k hk
     have h3 := hb.ev_vacuum
     simp only [h1] at h2 h3
@@ -389,16 +436,11 @@ theorem exists_isLinkBasis_isFluxLabel (μ : Measure G) [IsProbabilityMeasure μ
         · exact Or.inl (hS J a a' k l h1 hkl)
         · exact Or.inr (hS _ a a' k l h1 hkl)
     · exact ⟨∅, by simp, fun a a' k l hl _ ↦ (hr ⟨_, hl⟩).elim⟩
-  · refine b.ext fun l ↦ ?_
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, b.constr_basis, map_smul]
-    conv_rhs => rw [← b.linearCombination_repr (dualLink h (b l)), Finsupp.linearCombination_apply,
-      Finsupp.sum, map_sum]
-    conv_lhs => rw [← b.linearCombination_repr (dualLink h (b l)), Finsupp.linearCombination_apply,
-      Finsupp.sum, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    have h1 : g k.1 = g l.1 := by rw [hσ k l (Finsupp.mem_support_iff.1 hk), hgσ]
-    rw [map_smul, b.constr_basis, smul_comm]
-    simp only [h1]
+  · exact commute_constr_of_repr b fun k l hkl ↦ by rw [hσ k l hkl, hgσ]
+  · exact commute_constr_of_repr b fun k l hkl ↦ congrArg g
+      (repr_translate_ne_zero μ hD hU hinj R x k l (Or.inl hkl))
+  · exact commute_constr_of_repr b fun k l hkl ↦ congrArg g
+      (repr_translate_ne_zero μ hD hU hinj R x k l (Or.inr hkl))
 
 end YangMills
 
