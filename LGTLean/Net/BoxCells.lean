@@ -709,18 +709,26 @@ theorem exists_links_boundary_eq {lo hi : Fin 3 → ℕ} {β : BoxVertex n → �
         by_contra h
         exact hx (hβ x h)) h0
 
-/-- **The part of a sub-box on the surface is connected** if the sub-box does not meet two opposite
-faces. -/
-theorem surface_connected {lo hi : Fin 3 → ℕ} (hn : ∀ j, ¬(lo j = 0 ∧ n j ≤ hi j))
+/-- The links in the surface of a sub-box, continued to all of the box: a coordinate other than the
+direction is at a face. -/
+def IsSurfaceLink (lo hi : Fin 3 → ℕ) (l : BoxLink n) : Prop :=
+  ∃ j, j ≠ l.val.2 ∧ ((l.val.1 j : ℕ) = lo j ∨ (l.val.1 j : ℕ) = hi j)
+
+/-- **The part of a sub-box on the surface of another one is connected** if the sub-box does not
+meet two opposite faces. -/
+theorem subsurface_connected {lo hi lo' hi' : Fin 3 → ℕ}
+    (hn : ∀ j, ¬(lo j ≤ lo' j ∧ hi' j ≤ hi j))
     {x y : BoxVertex n} (hx : ∀ j, lo j ≤ (x j : ℕ) ∧ (x j : ℕ) ≤ hi j)
-    (hy : ∀ j, lo j ≤ (y j : ℕ) ∧ (y j : ℕ) ≤ hi j) (hxb : ∃ j, (x j : ℕ) = 0 ∨ (x j : ℕ) = n j)
-    (hyb : ∃ j, (y j : ℕ) = 0 ∨ (y j : ℕ) = n j) :
-    ReflTransGen (Joined linkSrc linkDst {l | IsBoundary l ∧ l ∈ linksIn lo hi}) x y := by
+    (hy : ∀ j, lo j ≤ (y j : ℕ) ∧ (y j : ℕ) ≤ hi j)
+    (hxb : ∃ j, (x j : ℕ) = lo' j ∨ (x j : ℕ) = hi' j)
+    (hyb : ∃ j, (y j : ℕ) = lo' j ∨ (y j : ℕ) = hi' j) :
+    ReflTransGen (Joined linkSrc linkDst
+      {l | IsSurfaceLink lo' hi' l ∧ l ∈ linksIn lo hi}) x y := by
   -- a coordinate that stays on the surface
-  have hF : ∀ {z : BoxVertex n} {m i : Fin 3}, m ≠ i → ((z m : ℕ) = 0 ∨ (z m : ℕ) = n m) →
+  have hF : ∀ {z : BoxVertex n} {m i : Fin 3}, m ≠ i → ((z m : ℕ) = lo' m ∨ (z m : ℕ) = hi' m) →
       ∀ l ∈ linksIn lo hi, l.val.2 = i → (∀ j, j ≠ i → l.val.1 j = z j) →
-        l ∈ {l : BoxLink n | IsBoundary l ∧ l ∈ linksIn lo hi} := fun {z m i} hm hb l hl hi h ↦
-    ⟨⟨m, hi ▸ hm, by rwa [h m hm]⟩, hl⟩
+        l ∈ {l : BoxLink n | IsSurfaceLink lo' hi' l ∧ l ∈ linksIn lo hi} :=
+    fun {z m i} hm hb l hl hi h ↦ ⟨⟨m, hi ▸ hm, by rwa [h m hm]⟩, hl⟩
   obtain ⟨m, hm⟩ := hxb
   obtain ⟨m', hm'⟩ := hyb
   have e1 : m + 1 ≠ m ∧ m + 2 ≠ m ∧ m + 1 ≠ m + 2 := fin_ne m
@@ -769,6 +777,15 @@ theorem surface_connected {lo hi : Fin 3 → ℕ} (hn : ∀ j, ¬(lo j = 0 ∧ n
       · rw [Function.update_of_ne e1.1, h1]
       · rw [Function.update_of_ne e1.2.1, h2]
     rwa [h4] at s3
+
+/-- **The part of a sub-box on the surface is connected** if the sub-box does not meet two opposite
+faces. -/
+theorem surface_connected {lo hi : Fin 3 → ℕ} (hn : ∀ j, ¬(lo j = 0 ∧ n j ≤ hi j))
+    {x y : BoxVertex n} (hx : ∀ j, lo j ≤ (x j : ℕ) ∧ (x j : ℕ) ≤ hi j)
+    (hy : ∀ j, lo j ≤ (y j : ℕ) ∧ (y j : ℕ) ≤ hi j) (hxb : ∃ j, (x j : ℕ) = 0 ∨ (x j : ℕ) = n j)
+    (hyb : ∃ j, (y j : ℕ) = 0 ∨ (y j : ℕ) = n j) :
+    ReflTransGen (Joined linkSrc linkDst {l | IsBoundary l ∧ l ∈ linksIn lo hi}) x y :=
+  subsurface_connected (lo' := 0) (hi' := n) (fun j h ↦ hn j ⟨Nat.le_zero.1 h.1, h.2⟩) hx hy hxb hyb
 
 /-! ### Cycles in the surface of the box -/
 

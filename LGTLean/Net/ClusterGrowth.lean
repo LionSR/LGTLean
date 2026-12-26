@@ -291,13 +291,6 @@ theorem sum_growth_le (hp1 : ∀ e, p e ≤ 1) (hw : ∀ v, 1 ≤ w v) (hst : �
 
 end
 
-/-- The probabilities have the sum one. -/
-theorem sum_bernoulli (p : E → ℝ) : ∑ O, bernoulli p O = 1 := by
-  have h1 := prod_add p (fun e ↦ 1 - p e) univ
-  simp only [add_sub_cancel, prod_const_one, powerset_univ] at h1
-  rw [h1]
-  exact sum_congr rfl fun O _ ↦ bernoulli_eq p O
-
 end ClusterGrowth
 
 end LGT

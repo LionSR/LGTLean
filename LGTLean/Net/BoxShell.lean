@@ -14,13 +14,13 @@ links outside. If a shell around `Λ_s` separates it from the rest, then `U` dep
 elements in the shell.
 
 * `LGT.CubicCells.openSpan_inf_le`: **the shell.** Let `R` be a set of cubes such that a closed
-  plaquette with one side in `R` has both sides in `R`, and let the open links be of three kinds
-  without common vertices: near ones whose cycles bound surfaces at `R`, others whose cycles bound
-  surfaces away from `R`, and far ones. If a second set of open elements has the same closed
-  plaquettes at `R` and the same near links, it spans all chains on the links of `Λ_s` that the
-  first one spans.
-* `LGT.CubicCells.exists_surface_of_attached`, `LGT.CubicCells.exists_surface_of_disjoint`: the two
-  assumptions on the cycles, for clusters of links in sub-boxes.
+  plaquette with one side in `R` has both sides in `R`, and let the open links be of two kinds
+  without common vertices: those whose cycles, together with links of `Λ_s`, bound surfaces with
+  closed plaquettes at `R` only, and those whose cycles bound surfaces without closed plaquettes at
+  `R`. If a second set of open elements has the same closed plaquettes at `R` and the same links of
+  the first kind, it spans all chains on the links of `Λ_s` that the first one spans.
+* `LGT.CubicCells.exists_surface_of_attached`: the surfaces for cycles of links in `Λ_s` and in
+  clusters in sub-boxes.
 
 No linking number is needed. The statements mention no gauge theory; the file moves to QICLean.
 -/
@@ -86,57 +86,29 @@ theorem exists_surface_of_attached {ι : Type*} (J : Finset ι) {lo hi : Fin 3 �
     refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩ <;> have := hl i <;> dsimp only at this <;> omega
   exact Relation.ReflTransGen.mono (fun _ _ h ↦ h.mono h2) _ _ (box_connected (h1 x hx) (h1 y hy))
 
-/-- **Clusters away from `R`**: the cycles bound surfaces away from `R`, if this holds for every
-cluster; a cluster without a cycle needs nothing. -/
-theorem exists_surface_of_disjoint {ι : Type*} (J : Finset ι) {E : ι → Set (BoxLink n)}
-    {lo hi : ι → Fin 3 → ℕ} (hE : ∀ j ∈ J, E j ⊆ linksIn (lo j) (hi j))
-    (hd : ∀ i ∈ J, ∀ j ∈ J, i ≠ j →
-      Disjoint (ends linkSrc linkDst (E i)) (ends linkSrc linkDst (E j)))
-    {T : Set (BoxPlaq n)}
-    (hT : ∀ j ∈ J, cycles 𝔽 linkSrc linkDst (E j) = ⊥ ∨ plaqsIn (lo j) (hi j) ⊆ T) :
-    cycles 𝔽 linkSrc linkDst (⋃ j ∈ J, E j) ≤ (supportedOn 𝔽 T).map (boxBoundary n) := by
-  have h1 := cycles_attached_le (k := 𝔽) linkSrc linkDst J ∅ (D := E) (fun j _ ↦ subset_rfl) hd
-    fun j hj x hx ↦ by
-      obtain ⟨⟨l, hl, -⟩, -⟩ := hx
-      exact hl.elim
-  rw [Set.empty_union] at h1
-  refine h1.trans (sup_le (fun c hc ↦ ?_) (iSup₂_le fun j hj ↦ ?_))
-  · have h2 : c = 0 := funext fun l ↦ ((mem_cycles _ _).1 hc).1 l (Set.notMem_empty l)
-    rw [h2]
-    exact zero_mem _
-  · rcases hT j hj with h | h
-    · rw [h]
-      exact bot_le
-    · exact (cycles_mono _ _ (hE j hj)).trans ((cycles_linksIn_le _ _).trans
-        (Submodule.map_mono (supportedOn_mono h)))
-
 /-- **The shell.** `lo`, `hi` are the corners of `Λ_s`, `lo'`, `hi'` those of a larger sub-box
-`Λ_ρ`.
-`ω` and `E` are the closed plaquettes and the open links, `ω'` and `E'` those of a second set of
-elements, and `R` is a set of cubes, all of whose plaquettes are in the interior of `Λ_ρ`.
+`Λ_ρ`. `ω` and `E` are the closed plaquettes and the open links, `ω'` and `E'` those of a second set
+of elements, and `R` is a set of cubes.
 
-* `E` consists of near links `N`, of links `M` and of far links `F`; `N` has no common vertex with
-  `M` and `F`, these two have none with each other and none with `Λ_s`, and no link of `F` is in the
-  interior of `Λ_ρ`;
-* a cycle of links of `Λ_s` and `N` bounds a surface of plaquettes with a side in `R`, and a cycle
-  of `M` one of plaquettes without a side in `R`;
-* a closed plaquette with one side in `R` has both sides in `R`;
-* a plaquette of `ω'` with a side in `R` is in `ω`, and `N ⊆ E'`.
+* `E` consists of links `N` and `M` without a common vertex, and `M` has no vertex in `Λ_s`;
+* a cycle of links of `Λ_s` and `N` bounds a surface without a plaquette of `ω'` away from `R`;
+* a cycle of `M` is, at the links in the interior of `Λ_ρ`, the boundary of a surface without a
+  plaquette of `ω` at `R`;
+* a plaquette of `ω'` with a side in `R` is in `ω` and in the interior of `Λ_ρ`, and has both sides
+  in `R`; and `N ⊆ E'`.
 
 Then a chain on the links of `Λ_s` that is spanned by the first set of open elements is spanned by
 the second one. -/
-theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j) {ω ω' : Set (BoxPlaq n)}
-    {E E' N M F : Set (BoxLink n)} {R : Set (Option (BoxCube n))} (hE : E ⊆ N ∪ (M ∪ F))
-    (hNMF : Disjoint (ends linkSrc linkDst N) (ends linkSrc linkDst (M ∪ F)))
-    (hMF : Disjoint (ends linkSrc linkDst M) (ends linkSrc linkDst F))
-    (hs : Disjoint (verticesIn lo hi) (ends linkSrc linkDst (M ∪ F)))
-    (hF : ∀ l ∈ F, ¬InnerLink lo' hi' l)
+theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+    {ω ω' : Set (BoxPlaq n)} {E E' N M : Set (BoxLink n)} {R : Set (Option (BoxCube n))}
+    (hE : E ⊆ N ∪ M) (hNM : Disjoint (ends linkSrc linkDst N) (ends linkSrc linkDst M))
+    (hs : Disjoint (verticesIn lo hi) (ends linkSrc linkDst M))
     (hN : cycles 𝔽 linkSrc linkDst (linksIn lo hi ∪ N) ≤
-      (supportedOn 𝔽 (touching R)).map (boxBoundary n))
-    (hM : cycles 𝔽 linkSrc linkDst M ≤ (supportedOn 𝔽 (touching R)ᶜ).map (boxBoundary n))
-    (hR : ∀ p ∈ touching R, InnerPlaq lo' hi' p)
-    (hω : ∀ p ∈ ω, p ∈ touching R → plaqSrc p ∈ R ∧ plaqDst p ∈ R)
-    (hω' : ∀ p ∈ ω', p ∈ touching R → p ∈ ω) (hE' : N ⊆ E') :
+      (supportedOn 𝔽 (ω' \ touching R)ᶜ).map (boxBoundary n))
+    (hM : cycles 𝔽 linkSrc linkDst M ≤ (supportedOn 𝔽 (ω ∩ touching R)ᶜ).map (boxBoundary n) ⊔
+      supportedOn 𝔽 {l | ¬InnerLink lo' hi' l})
+    (hω' : ∀ p ∈ ω', p ∈ touching R →
+      p ∈ ω ∧ plaqSrc p ∈ R ∧ plaqDst p ∈ R ∧ InnerPlaq lo' hi' p) (hE' : N ⊆ E') :
     openSpan (boxBoundary n) ωᶜ E ⊓ supportedOn 𝔽 (linksIn lo hi) ≤
       openSpan (boxBoundary n) ω'ᶜ E' := by
   classical
@@ -147,17 +119,17 @@ theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n
       (ends linkSrc linkDst B) → Disjoint A B := fun h ↦ Set.disjoint_left.2 fun l h1 h2 ↦
     Set.disjoint_left.1 h ⟨l, h1, .inl rfl⟩ ⟨l, h2, .inl rfl⟩
   have hsN : Disjoint (ends linkSrc linkDst (linksIn lo hi ∪ N))
-      (ends linkSrc linkDst (M ∪ F)) := by
+      (ends linkSrc linkDst M) := by
     refine Set.disjoint_left.2 fun x hx h ↦ ?_
     obtain ⟨l, hl | hl, h1⟩ := hx
     · exact Set.disjoint_left.1 hs (ends_linksIn_subset subset_rfl ⟨l, hl, h1⟩) h
-    · exact Set.disjoint_left.1 hNMF ⟨l, hl, h1⟩ h
+    · exact Set.disjoint_left.1 hNM ⟨l, hl, h1⟩ h
   have key : ∀ u : BoxLink n → 𝔽, u + u = 0 := fun u ↦ funext fun l ↦ CharTwo.add_self_eq_zero _
   set eN := cut N e with heN
-  set eO := cut (M ∪ F) e with heO
-  have hsum : eN + eO = e := cut_add_cut (hdis hNMF) he'
+  set eO := cut M e with heO
+  have hsum : eN + eO = e := cut_add_cut (hdis hNM) he'
   -- the boundary of `S` is a cycle, in two parts without a common vertex
-  have hcyc : boxBoundary n S ∈ cycles 𝔽 linkSrc linkDst ((linksIn lo hi ∪ N) ∪ (M ∪ F)) := by
+  have hcyc : boxBoundary n S ∈ cycles 𝔽 linkSrc linkDst ((linksIn lo hi ∪ N) ∪ M) := by
     have h1 : boxBoundary n S ∈ cycles 𝔽 linkSrc linkDst (Set.univ : Set (BoxLink n)) := by
       rw [← range_boxBoundary]
       exact ⟨S, rfl⟩
@@ -170,9 +142,9 @@ theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n
   have hc₂ := cut_mem_cycles _ _ hsN.symm (by rwa [Set.union_comm])
   have hcs := cut_add_cut (hdis hsN) hcyc.1
   -- the outer part is `eO`
-  have hO : cut (M ∪ F) (boxBoundary n S) = eO := by
+  have hO : cut M (boxBoundary n S) = eO := by
     funext l
-    by_cases hl : l ∈ M ∪ F
+    by_cases hl : l ∈ M
     · have h1 : (boxBoundary n S + e) l = 0 := hγs l fun h ↦ Set.disjoint_left.1 hs
         (ends_linksIn_subset subset_rfl ⟨l, h, .inl rfl⟩) ⟨l, hl, .inl rfl⟩
       rw [heO, cut_of_mem _ hl, cut_of_mem _ hl]
@@ -181,17 +153,14 @@ theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n
   rw [hO] at hc₂ hcs
   set c₁ := cut (linksIn lo hi ∪ N) (boxBoundary n S) with hc₁'
   obtain ⟨S₁, hS₁, hS₁c⟩ := hN hc₁
-  have hcM := cut_mem_cycles _ _ hMF hc₂
-  have hcF := cut_add_cut (hdis hMF) hc₂.1
-  obtain ⟨S₂, hS₂, hS₂c⟩ := hM hcM
-  -- the sum has a boundary in the far links only
-  have hA : boxBoundary n (S + S₁ + S₂) = cut F eO := by
-    rw [map_add, map_add, hS₁c, hS₂c, ← hcs]
-    nth_rewrite 1 [← hcF]
-    linear_combination key c₁ + key (cut M eO)
+  obtain ⟨_, ⟨S₂, hS₂, rfl⟩, f, hf, hS₂c⟩ := Submodule.mem_sup.1 (hM hc₂)
+  -- the sum has no boundary at the links in the interior of `Λ_ρ`
+  have hA : boxBoundary n (S + S₁ + S₂) = f := by
+    rw [map_add, map_add, hS₁c, ← hcs, ← hS₂c]
+    linear_combination key c₁ + key (boxBoundary n S₂)
   obtain ⟨g, -, -, hg⟩ := exists_cubes_eq (lo := lo') hn (S := S + S₁ + S₂) fun l hl ↦ by
     rw [hA]
-    exact cut_of_notMem _ fun h ↦ hF l h hl
+    exact hf l (not_not.2 hl)
   let g' : Option (BoxCube n) → 𝔽 := fun q ↦ if q ∈ R then g q else 0
   have hker : boxBoundary n (diff plaqSrc plaqDst g') = 0 :=
     LinearMap.mem_ker.1 (ker_boxBoundary (n := n) ▸ ⟨g', rfl⟩)
@@ -199,10 +168,9 @@ theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n
     supportedOn_mono hE' (cut_mem _ _), ?_⟩
   · have hp : p ∈ ω' := not_not.1 hp
     by_cases hpR : p ∈ touching R
-    · have hpω := hω' p hp hpR
-      obtain ⟨h1, h2⟩ := hω p hpω hpR
-      have h3 := hg p (hR p hpR)
-      rw [Pi.add_apply, Pi.add_apply, hS p (not_not.2 hpω), hS₂ p (not_not.2 hpR), zero_add,
+    · obtain ⟨hpω, h1, h2, hpi⟩ := hω' p hp hpR
+      have h3 := hg p hpi
+      rw [Pi.add_apply, Pi.add_apply, hS p (not_not.2 hpω), hS₂ p (not_not.2 ⟨hpω, hpR⟩), zero_add,
         add_zero, diff_apply] at h3
       have h4 : g' (plaqSrc p) = g (plaqSrc p) := ite_eq_left h1
       have h5 : g' (plaqDst p) = g (plaqDst p) := ite_eq_left h2
@@ -212,7 +180,7 @@ theorem openSpan_inf_le {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n
       have h2 : plaqDst p ∉ R := fun h ↦ hpR (.inr h)
       have h3 : g' (plaqSrc p) = 0 := ite_eq_right h1
       have h4 : g' (plaqDst p) = 0 := ite_eq_right h2
-      rw [Pi.add_apply, hS₁ p hpR, diff_apply, h3, h4, sub_zero, add_zero]
+      rw [Pi.add_apply, hS₁ p (not_not.2 ⟨hp, hpR⟩), diff_apply, h3, h4, sub_zero, add_zero]
   · rw [map_add, hker, add_zero, hS₁c, ← hsum, ← hcs]
     linear_combination -key eO
 

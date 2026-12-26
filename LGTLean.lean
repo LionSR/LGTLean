@@ -1834,6 +1834,7 @@ import LGTLean.Net.OperatorNetwork
 import LGTLean.Net.OrbitAverage
 import LGTLean.Net.OrthogonalPair
 import LGTLean.Net.OrthonormalCoordinateBasis
+import LGTLean.Net.OuterChains
 import LGTLean.Net.OverlapBalls
 import LGTLean.Net.OverlapMixing
 import LGTLean.Net.PaddedSites

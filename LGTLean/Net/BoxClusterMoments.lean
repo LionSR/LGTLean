@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.BoxCells
 import LGTLean.Net.ClusterGrowth
+import LGTLean.Net.ShellComparison
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
