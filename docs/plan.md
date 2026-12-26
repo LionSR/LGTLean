@@ -3018,7 +3018,13 @@ Stage 16, started:
   as sums over paths in `Net/PathTrace.lean`, both to be moved to QICLean, and the area of a rectangle modulo `m` in
   `Gauge/Lattices/TorusRectangleArea.lean`
 - [ ] the same area law for `SU(N)`, with the measure of the paths of the electric energy in `Net/SurfaceExpansion.lean`
-- [ ] the low-temperature half for a finite group with the magnetic term
+- [x] the low-temperature half for a finite group with the magnetic term, `w ≥ 0`: a string tension for every `0 < T ≤ a/y₀` and for
+  the lowest energies, `|β| ≤ x₀ a`, `β` of either sign (`Examples/FiniteGroupStringTension.lean` on every finite lattice,
+  `Examples/FiniteGroupMagneticTransition.lean` on the torus, `LGT.GroupElement.hasMagneticStringTension`; `ℤ_N`, `Q₈`), and both
+  phases for the same couplings (`LGT.GroupElement.exists_magnetic_transition`). The path model is that of
+  `Reduction/PathPolymers.lean` (`Reduction/FinitePathCharges.lean`), the time slices are for matrices
+  (`Net/EntryDominated.lean`, `Reduction/FiniteGaugeMeans.lean`)
+- [ ] the same for electric energies with a gap whose heat kernel is not nonnegative, such as `k²` on `ℤ_N`, `N ≥ 4`
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of

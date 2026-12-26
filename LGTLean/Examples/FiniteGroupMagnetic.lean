@@ -33,9 +33,9 @@ condition on the determinant of `D`.
 `tr (e^{-H/T} Γ(g))` (`LGT.GroupElement.sum_exp_eq_sum_twisted`), which is reflection positive and
 close to the one without the magnetic term, per vertex (`LGTLean/Net/TwistedComparison.lean`).
 
-**Scope.** The temperature is high in units of the lattice couplings. Confinement at low temperature
-with the magnetic term is not proved here. The electric energies are those of
-`LGTLean/Examples/FiniteGroupTransition.lean`; `k²` on `ℤ_N`, `N ≥ 4`, is not among them.
+**Scope.** The temperature is high in units of the lattice couplings. For low temperature with the
+magnetic term see `LGTLean/Examples/FiniteGroupStringTension.lean`. The electric energies are those
+of `LGTLean/Examples/FiniteGroupTransition.lean`; `k²` on `ℤ_N`, `N ≥ 4`, is not among them.
 -/
 
 open ManyBody Matrix Finset MeasureTheory LGT.YangMills
