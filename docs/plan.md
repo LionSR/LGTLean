@@ -4392,7 +4392,8 @@ exponentially long time (`Examples/FrozenMeson.lean`, `LGT.YangMills.exists_froz
 All levels above one pattern (`Reduction/PatternLevels.lean`, `LGT.PatternGap.exists_levels`): the levels of the Hamiltonian are
 those of the unperturbed energy up to a relative error, uniformly in the volume and in the level. For the pure gauge theory at
 strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Examples/PureGaugeSpectrum.lean`
-(`LGT.YangMills.exists_spectrum_specialUnitary`). Next: the band of glueballs; record in
+(`LGT.YangMills.exists_spectrum_specialUnitary`). The isolated band of glueballs of `SU(N)` on the torus, uniformly in the volume:
+`Examples/GlueballBand.lean` (`LGT.YangMills.exists_glueball_band`). Next: its dispersion relation; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

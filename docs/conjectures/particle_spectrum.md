@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels in Lean** (sections 1 and 2); the band of glueballs (section 3) and the dispersion relation (section 4) are on paper only. No novelty is claimed for the levels (section 5).
+Status: **the levels and the band of glueballs in Lean** (sections 1–3); the dispersion relation (section 4) is open. No novelty is claimed for the levels (section 5).
 
 ## 1. All levels at once
 
@@ -24,14 +24,19 @@ The error is relative to `e_k`. For large `k` it is larger than the distance of 
 
 A Casimir number can belong to many representations, so a plaquette is not bounded relative to the energy `a E²` alone uniformly in the initial state. The energy of a link is split into two parts, one of which determines the representation.
 
-## 3. The band of glueballs (on paper)
+## 3. The band of glueballs
 
-On the torus with `D ≥ 2`, `L ≥ 5`, let `C₂` be the least Casimir number above `C_F`: `2` for `N = 2`, `3` for `N = 3`, `(N - 2)(N + 1)/N` for `N ≥ 4`. The links with flux of a gauge-invariant state have no loose end. So there are none, or at least four; four such links form a plaquette, and then all four carry one representation or its conjugate.
+`SU(N)`, `N ≥ 2`, on the torus `(ℤ_L)^D`, `L ≥ 5`, `|β_p| ≤ θ ≤ x₀ a`. Let `m = n_c |P|`, with `n_c = 2` for `N ≥ 3` and `n_c = 1` for `N = 2`. Above the ground state there are exactly `m` eigenvalues, with multiplicity, in `4 a C_F (1 ± K θ/a)`, and all others are at least `(1 - K θ/a) a (4 C_F + g)`, both measured from `E_0`. `x₀`, `K` and `g > 0` depend on `N` and `D` only, and `K x₀ (4 C_F + g) ≤ g/4` makes the band isolated (`LGT.YangMills.exists_glueball_band`, `Examples/GlueballBand.lean`).
 
-* `e_1 = 4 a C_F`, with `n_c |P|` states, `n_c = 2` for `N ≥ 3` and `n_c = 1` for `N = 2`: one for each plaquette and orientation.
-* The next level is higher by `a min(2 C_F, 4 (C₂ - C_F))` for `L ≥ 6`. For `L = 5` a loop around the torus has five links, and the distance is `a min(C_F, 4 (C₂ - C_F))`. A lower bound that needs less geometry is `a min(C_F, C₂ - C_F)`.
+*Proof.* Section 1 and the lowest levels of `H₀` (`LGT.YangMills.electric_levels_torus`, `Models/YangMills/GlueballLevels.lean`). The links with flux of a gauge-invariant state have no loose end, so there are none, or at least four.
 
-With section 1, for `θ ≤ x₀ a` exactly `n_c |P|` eigenvalues of `H - E_0` are in `4 a C_F (1 ± K θ/a)`, and none other between `0` and the next level. Missing in Lean: the representations with `C(J) = C_F` are `N` and `N̄` only (for a given action of the centre it is `LGT.RepFunctions.eq_fundamental_of_casimir_eq`), four links without a loose end on the torus form a plaquette, and the invariant states of a plaquette with given representations are one-dimensional.
+1. Every link costs at least `C_F`, with equality for `N` and `N̄` only (`LGT.YangMills.eq_or_eq_of_casimir_eq`). *Proof.* Equality in the bound for the weights leaves a weight component `±1/N`, so the centre acts by `e^{±2πi/N}`; then `LGT.RepFunctions.eq_fundamental_of_casimir_eq`, for the representation or its conjugate.
+2. Four links without a loose end form a plaquette, for `L ≥ 5` (`LGT.exists_links_eq_of_isLeafless`). For `L = 4` a line around the torus has four links.
+3. For given representations on the links the dimension of the invariant states is `∏_v dim Inv_v` (`LGT.finrank_invariants_sectorGauge`). At a corner of the plaquette it is one if the representations fit together and zero otherwise, by Schur's lemma (`LGT.YangMills.IsSquare.finrank_invariants_eq_one`, `LGT.YangMills.IsSquare.labels_of_ne_bot`). So each plaquette carries one state for each orientation of the flux; for `N = 2` the two are the same.
+
+`g` in Lean is the distance of `C_F` to the next Casimir number, at most `C_F`; it is not computed. On paper, with `C₂` the least Casimir number above `C_F`, `C₂ = 2` for `N = 2`, `3` for `N = 3`, `(N - 2)(N + 1)/N` for `N ≥ 4`, the distance from `4 a C_F` to the next level of `H₀` is `a min(2 C_F, 4 (C₂ - C_F))` for `L ≥ 6`, and `a min(C_F, 4 (C₂ - C_F))` for `L = 5`, where a loop around the torus has five links.
+
+The theorem is a statement on eigenvalues in a finite volume. It does not show that the states of the band are localized excitations that move.
 
 ## 4. Open
 

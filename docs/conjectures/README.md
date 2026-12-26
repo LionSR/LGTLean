@@ -183,7 +183,7 @@ The breaking of the string at resonance, at a time that is exponential in the ma
 
 The ground state of the `SU(2)` gauge theory with fermions on an open chain is unique, for all couplings and without a cutoff: `su2_chain_ground_state.md`, in Lean (`LGT.SU2OpenChain.exists_unique_groundState`); `SU(N)` is a paper argument.
 Confinement freezes long mesons in `D = 1`, without static charges: `frozen_mesons.md` (in Lean, `LGT.YangMills.exists_frozen_meson_specialUnitary`; false for `D ≥ 2`, on paper).
-The particle spectrum at strong coupling: `particle_spectrum.md`. In Lean every level of the pure `SU(N)` theory is that of the electric energy up to a relative error of the order `θ/a`, uniformly in the volume and in the level (`LGT.YangMills.exists_spectrum_specialUnitary`); the band of glueballs is on paper.
+The particle spectrum at strong coupling: `particle_spectrum.md`. In Lean every level of the pure `SU(N)` theory is that of the electric energy up to a relative error of the order `θ/a`, uniformly in the volume and in the level (`LGT.YangMills.exists_spectrum_specialUnitary`), and on the torus there is an isolated band of glueballs with one state for each plaquette and orientation (`LGT.YangMills.exists_glueball_band`). The dispersion relation is open.
 
 String breaking in the static potential of `SU(N)` with staggered quarks at strong coupling: `static_string_breaking.md`. In Lean, without a cutoff and with constants independent of the volume, the distance and the ratio of the mass and the string tension: `(1 - δ) min(σ r, 2M) ≤ E(x, y) - E₀ ≤ min(σ r, 2M + 2σ + 16 N d θ)` (`LGT.YangMills.exists_quark_string_breaking`).
 

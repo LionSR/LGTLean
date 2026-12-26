@@ -188,6 +188,7 @@ import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
+import LGTLean.Examples.GlueballBand
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
@@ -1266,6 +1267,7 @@ import LGTLean.Models.YangMills.GaugeReduction
 import LGTLean.Models.YangMills.GaugeRemoval
 import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
+import LGTLean.Models.YangMills.GlueballLevels
 import LGTLean.Models.YangMills.GradedBasis
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
@@ -1287,6 +1289,7 @@ import LGTLean.Models.YangMills.LatticeCommutator
 import LGTLean.Models.YangMills.LatticeComparison
 import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPicture
+import LGTLean.Models.YangMills.LinkSectors
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
@@ -1325,6 +1328,7 @@ import LGTLean.Models.YangMills.PlaquetteCut
 import LGTLean.Models.YangMills.PlaquettePotential
 import LGTLean.Models.YangMills.PlaquettePotentialRange
 import LGTLean.Models.YangMills.PlaquetteProducts
+import LGTLean.Models.YangMills.PlaquetteSectors
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
@@ -1380,6 +1384,7 @@ import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TorusString
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
+import LGTLean.Models.YangMills.TwoLegs
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit

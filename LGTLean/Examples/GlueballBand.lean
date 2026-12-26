@@ -23,7 +23,9 @@ on the gauge-invariant states, without a cutoff of the links. Let `C_F = (N² - 
 
 with multiplicity, and all other states have at least the energy
 `E_0 + (1 - K θ / a) a (4 C_F + g)` (`LGT.YangMills.exists_glueball_band`). The numbers `x₀`,
-`g > 0` and `K` depend on `N` and `D` only, not on the volume.
+`g > 0` and `K` depend on `N` and `D` only, not on the volume, and `K x₀ (4 C_F + g) ≤ g / 4`. So
+the band lies below `E_0 + a (4 C_F + g / 4)`, and the energies above it are at least
+`E_0 + a (4 C_F + 3 g / 4)`: the band is isolated, uniformly in the volume.
 
 At `θ = 0` the states of the band are those with the flux of the fundamental representation around
 one plaquette, in one of its two orientations; for `N = 2` the orientations are the same. So the
@@ -64,10 +66,11 @@ theorem exists_gap_above_least {X : Type*} {C : X → ℝ} {c : ℝ} (hc : 0 < c
     · linarith [hmin k (Finset.mem_filter.2 ⟨(hfin (2 * c)).mem_toFinset.2 h3, hk⟩)]
     · linarith
 
-/-- **The band of glueballs of `SU(N)` at strong coupling.** There is an orthonormal basis `b` of the
-functions of a link, the matrix elements of the irreducible representations `J` with the electric
-energies `C(J)`, and there are `x₀, g > 0` and `K ≥ 0` that depend on `N` and `D` only, with the
-following property. On the hypercubic torus of period `L ≥ 5` and dimension `D` let `0 < a`,
+/-- **The band of glueballs of `SU(N)` at strong coupling.** There is an orthonormal basis `b` of
+the functions of a link, the matrix elements of the irreducible representations `J` with the
+electric energies `C(J)`, and there are `x₀, g > 0` and `K ≥ 0` that depend on `N` and `D` only,
+with `K x₀ (4 C_F + g) ≤ g / 4` and the following property.
+On the hypercubic torus of period `L ≥ 5` and dimension `D` let `0 < a`,
 `|β_p| ≤ θ ≤ x₀ a`, and let `m` be the number of the plaquettes, times two if `N ≠ 2`. Then
 `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` has `m + 1` orthonormal gauge-invariant eigenvectors
 `Ψ_0, …, Ψ_m` with eigenvalues `E_0, …, E_m` such that
@@ -84,7 +87,8 @@ theorem exists_glueball_band {N : ℕ} (hN : 2 ≤ N)
     ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin N)))) (C : ι → ℝ)
       (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
         specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin N))),
-      IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ K * x₀ ≤ 1 / 4 ∧ 0 < g ∧
+      IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ 0 < g ∧
+      K * x₀ * (4 * fundamentalCasimir (Fin N) + g) ≤ g / 4 ∧
       ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ} {m : ℕ}, 5 ≤ L → 0 < a → 0 ≤ θ →
         θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
         m = Fintype.card (PlaquetteIndex L D) * (if N = 2 then 1 else 2) →
@@ -168,8 +172,17 @@ theorem exists_glueball_band {N : ℕ} (hN : 2 ≤ N)
         calc rootN N ^ 2 = (rootN N)⁻¹ * rootN N := by rw [sq, h5]
           _ = 1 := inv_mul_cancel₀ rootN_ne_zero
       exact le_antisymm (Nat.le_of_dvd two_pos (isPrimitiveRoot_rootN.dvd_of_pow_eq_one _ h6)) hN
-  refine ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hKx, hg0, ?_⟩
-  intro L _ β a θ m hL ha hθ hθx hβ hm
+  set q : ℝ := 4 * fundamentalCasimir (Fin N) + g with hq
+  have hq0 : 0 < q := by positivity
+  refine ⟨b, C, o, hb, hR, min x₀ (g / (4 * (K + 1) * q)), K, g, lt_min hx₀ (by positivity), hK,
+    hg0, ?_, ?_⟩
+  · calc K * min x₀ (g / (4 * (K + 1) * q)) * q ≤ (K + 1) * (g / (4 * (K + 1) * q)) * q := by
+          gcongr
+          · linarith
+          · exact min_le_right _ _
+      _ = g / 4 := by field_simp
+  intro L _ β a θ m hL ha hθ hθx' hβ hm
+  have hθx : θ ≤ x₀ * a := hθx'.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ha.le)
   classical
   have : Fact (1 < L) := ⟨by omega⟩
   have h4 : ∀ p, (hypercubicSquares L D p).2.steps.length = 4 := fun p ↦ by
