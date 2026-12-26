@@ -25,8 +25,8 @@ products of spins are
   `LGT.Z2.linkMean` of `Z_e` in the state `e^{-T H}`, for integer times `T`.
 * `LGT.Z2.exists_twoFieldOrder_of_boxDecay` — for all `a < l |β|`: **if** the mean of a link in the
   middle of a box changes by at most `C e^{-c R}` between free and fixed links at the boundary
-  (`LGT.Z2.HasBoxDecay`, a hypothesis that is **not proved here**), the toric code in two fields has
-  four exponentially close levels and a uniform gap.
+  (`LGT.Z2.HasBoxDecay`, a hypothesis that is **not proved here**, see `TwoFieldOrder.lean`), the
+  toric code in two fields has four exponentially close levels and a uniform gap.
 
 The direction `2` of `LGTLean/Net/CubicCells.lean` is the time, the directions `0` and `1` are those
 of the links `(v, false)` and `(v, true)`.
@@ -556,7 +556,8 @@ def centerLink {R : ℕ} (hR : 0 < R) (m : ℕ) (d : Bool) : BoxLink (boxSides R
 /-- **The estimate in one box** (Lemmas 10 and 11 of section 4.4 of
 `docs/conjectures/z2_phase_diagram.md`): the mean of a link in the middle of a box with the side
 `2 R` changes by at most `C e^{-c R}` if the links in the boundary are fixed instead of free, for
-infinitely many time steps. This is a hypothesis of the theorems below; it is not proved. -/
+infinitely many time steps. This is a hypothesis of the theorems below; it is proved for
+small `h` in `LGT.Z2.exists_hasBoxDecay_of_criterion`. -/
 def HasBoxDecay (κ b J h : ℝ) : Prop :=
   ∃ C c : ℝ, 0 < c ∧ ∃ R₀ : ℕ, ∀ (R : ℕ) (hR : 0 < R), R₀ ≤ R → ∀ s ∈ Set.Icc 0 h, ∀ d : Bool,
     ∃ᶠ m : ℕ in atTop,
@@ -646,8 +647,8 @@ theorem hasTimeStability_of_boxDecay {κ b J h : ℝ} (hκ : 0 ≤ κ) (hb : 0 �
   constructor <;> linarith
 
 /-- **The second field up to the critical point, from the estimate in one box.** `l` is the
-critical value of the `ℤ₂` gauge theory. The hypothesis `LGT.Z2.HasBoxDecay` is not proved in this
-library, so this is not a proof of topological order for `h > 0`. -/
+critical value of the `ℤ₂` gauge theory. The hypothesis `LGT.Z2.HasBoxDecay` is not proved here;
+the theorem without it is `LGT.Z2.exists_uniformTwoFieldOrder`. -/
 theorem exists_twoFieldOrder_of_boxDecay : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J h : ℝ, 0 < J → 0 ≤ h → HasBoxDecay a (2 * |β|) J h →

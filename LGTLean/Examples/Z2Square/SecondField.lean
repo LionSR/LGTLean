@@ -8,24 +8,29 @@ import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.WilsonLoops
 
 /-!
-# A second field for the toric code: what is left to prove
+# A second field for the toric code: the reduction to one estimate
 
 `H = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on the space of all states of the links
 of the `L × L` torus (`LGT.Z2.twoFieldHamiltonian`): the toric code in fields along two axes. For
 `h ≠ 0` the charges move, and neither the Gauss law nor the 't Hooft loops are conserved.
 
-**This file does not prove topological order for `h ≠ 0`.** It proves that one estimate implies it.
+This file proves that one estimate implies topological order for `h ≠ 0`. **The estimate is not
+proved here.** It is proved, for every `a < l |β|`, every `J > 0` and small `h`, in later files; the
+theorem without a hypothesis is `LGT.Z2.exists_uniformTwoFieldOrder`
+(`LGTLean/Examples/Z2Square/TwoFieldOrder.lean`).
 
 **The estimate, a hypothesis** (`LGT.Z2.HasTimeStability`): for all large `L`, all `0 ≤ s ≤ h` and
 every link `e`, the mean of `Z_e` in the state `e^{-u H_s}` is the same at the inverse temperatures
-`u = L, 2L, 3L`, up to `C e^{-c L}`. It is not proved here; see section 4 of
-`docs/conjectures/z2_phase_diagram.md` for a paper argument that is under review.
+`u = L, 2L, 3L`, up to `C e^{-c L}`. The argument is in sections 4.4 and 4.5 of
+`docs/conjectures/z2_phase_diagram.md`.
 
 * `LGT.Z2.hasTwoFieldOrder_of_timeStability` — if the finite criterion for the decay of the
   correlations of the dual spins holds, which is the case for every `a < l |β|`, the estimate
   implies that `H` has four linearly independent eigenvectors with energies within `C e^{-c L}` of
   each other, and that every eigenvector outside their span has an energy that is higher by at
   least `g > 0`, uniformly in `L`.
+* `LGT.Z2.exists_hasFourLevels_of_timeStability` — the constants are the same for all fields in
+  `[0, h]`.
 * `LGT.Z2.exists_twoFieldOrder_of_timeStability` — the same with the critical value `l` of the
   `ℤ₂` gauge theory.
 
@@ -153,17 +158,23 @@ variable (L) in
 def twoFieldHamiltonian (κ b J h : ℂ) : Module.End ℂ 𝓗 :=
   toricCodeFieldHamiltonian L κ b J - h • ∑ e, linkZ L e
 
+variable (L) in
+/-- **Four low levels on the `L × L` torus**: four eigenvectors with energies within `C e^{-c L}` of
+`E₀`, and all eigenvectors outside of their span have an energy of at least `E₀ + g`. -/
+def HasFourLevels (κ b J h C c g : ℝ) : Prop :=
+  ∃ (E₀ : ℝ) (E : Fin 4 → ℝ)
+    (ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
+    LinearIndependent ℂ ψ ∧
+    (∀ i, twoFieldHamiltonian L κ b J h (ψ i) = (E i : ℂ) • ψ i ∧
+      |E i - E₀| ≤ C * Real.exp (-(c * L))) ∧
+    ∀ φ, φ ≠ 0 → ∀ μ : ℂ, twoFieldHamiltonian L κ b J h φ = μ • φ →
+      ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range ψ) ∨ E₀ + g ≤ x)
+
 /-- **Topological order without conserved sectors**: four eigenvectors with exponentially close
 energies, and a gap above their span that is uniform in `L`. -/
 def HasTwoFieldOrder (κ b J h : ℝ) : Prop :=
   ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-    ∃ (E₀ : ℝ) (E : Fin 4 → ℝ)
-      (ψ : Fin 4 → StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool)),
-      LinearIndependent ℂ ψ ∧
-      (∀ i, twoFieldHamiltonian L κ b J h (ψ i) = (E i : ℂ) • ψ i ∧
-        |E i - E₀| ≤ C * Real.exp (-(c * L))) ∧
-      ∀ φ, φ ≠ 0 → ∀ μ : ℂ, twoFieldHamiltonian L κ b J h φ = μ • φ →
-        ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range ψ) ∨ E₀ + g ≤ x)
+    HasFourLevels L κ b J h C c g
 
 /-- The matrix of `Z_e`. -/
 def linkZMatrix (e : (ZMod L × ZMod L) × Bool) : Matrix 𝒞 𝒞 ℝ := diagonal fun g ↦ sgnR (g e)
@@ -176,8 +187,9 @@ def linkMean (κ b J u s : ℝ) (e : (ZMod L × ZMod L) × Bool) : ℝ :=
   (linkZMatrix e * NormedSpace.exp (u • (chargedMatrix κ b J + s • ∑ e, linkZMatrix e))).trace /
     (NormedSpace.exp (u • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace
 
-/-- **The estimate that is left**: the mean of `Z_e` in a finite volume depends little on the
-length of the time. This is a hypothesis of the theorems below; it is not proved. -/
+/-- **The estimate for the time**: the mean of `Z_e` in a finite volume depends little on the length
+of the time. This is a hypothesis of the theorems below; it follows from `LGT.Z2.HasBoxDecay` by
+`LGT.Z2.hasTimeStability_of_boxDecay`. -/
 def HasTimeStability (κ b J h : ℝ) : Prop :=
   ∃ C c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ s ∈ Set.Icc 0 h,
     ∀ k : ℕ, 1 ≤ k → k ≤ 3 → ∀ e : (ZMod L × ZMod L) × Bool,
@@ -507,19 +519,23 @@ theorem perturbedMean_sum_linkZMatrix (κ b J u s : ℝ) :
   rw [← sum_div, Matrix.sum_mul, trace_sum]
 
 /-- **Four levels and a gap with a second field, if the mean of `Z_e` depends little on the length
-of the time.** The hypothesis `LGT.Z2.HasTimeStability` is not proved in this library. -/
-theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (hJ : 0 < J)
-    (hh : 0 ≤ h) (hcrit : HasFiniteCriterion a β) (hstab : HasTimeStability a (-(2 * β)) J h) :
-    HasTwoFieldOrder a (-(2 * β)) J h := by
+of the time**, with the same constants for all fields in `[0, h₀]`. The hypothesis
+`LGT.Z2.HasTimeStability` is not proved here. -/
+theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+    (hJ : 0 < J) (hh₀ : 0 ≤ h₀) (hcrit : HasFiniteCriterion a β)
+    (hstab : HasTimeStability a (-(2 * β)) J h₀) :
+    ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀,
+      HasFourLevels L a (-(2 * β)) J h C c g := by
   obtain ⟨A₁, c₁, hA₁, hc₁, L₁, hest⟩ := exists_trace_estimate ha hβ hJ hcrit
   obtain ⟨C₂, c₂, hc₂, L₂, hst⟩ := hstab
   set b := -(2 * β) with hbdef
   set c := min c₁ c₂ with hc
   have hc0 : 0 < c := lt_min hc₁ hc₂
-  set A := A₁ + 6 * h * |C₂| with hA
+  set A := A₁ + 6 * h₀ * |C₂| with hA
   have hA0 : 0 ≤ A := by positivity
   obtain ⟨L₃, hsmall⟩ := exists_pow_mul_exp_le A hc0 (ν := 1 / 8000) (by norm_num)
-  refine ⟨1, c / 4, c / 4, by linarith, by linarith, max L₁ (max L₂ L₃), fun L _ hL ↦ ?_⟩
+  refine ⟨1, c / 4, c / 4, by linarith, by linarith, max L₁ (max L₂ L₃),
+    fun L _ hL h ⟨hh, hhh₀⟩ ↦ ?_⟩
   simp only [max_le_iff] at hL
   obtain ⟨hL1, hL2, hL3⟩ := hL
   obtain ⟨Λ, hΛ⟩ := hest L hL1
@@ -549,7 +565,7 @@ theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ :
     refine (hΛ k hk1 hk3).trans ?_
     have h1 : A₁ * L ^ 3 * Real.exp (-(c₁ * L)) ≤ η := by
       have h2 : A₁ ≤ A := by
-        have : 0 ≤ 6 * h * |C₂| := by positivity
+        have : 0 ≤ 6 * h₀ * |C₂| := by positivity
         linarith
       have h3 : c ≤ c₁ := min_le_left _ _
       rw [hη]
@@ -563,14 +579,16 @@ theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ :
       rw [perturbedMean_sum_linkZMatrix, perturbedMean_sum_linkZMatrix, ← sum_sub_distrib]
       refine (abs_sum_le_sum_abs _ _).trans ?_
       refine (sum_le_sum (g := fun _ ↦ |C₂| * Real.exp (-(c₂ * L))) fun e _ ↦
-        (hst L hL2 s hs k hk1 hk3 e).trans (mul_le_mul_of_nonneg_right (le_abs_self _)
-          (Real.exp_pos _).le)).trans_eq ?_
+        (hst L hL2 s ⟨hs.1, hs.2.trans hhh₀⟩ k hk1 hk3 e).trans
+          (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)).trans_eq ?_
       rw [sum_const, card_univ, Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_bool,
         nsmul_eq_mul, hε]
       push_cast
       ring
   have hεη : 3 * L * h * ε ≤ η := by
-    have h2 : 6 * h * |C₂| ≤ A := by linarith
+    have h2 : 6 * h * |C₂| ≤ A := by
+      have : h * |C₂| ≤ h₀ * |C₂| := mul_le_mul_of_nonneg_right hhh₀ (abs_nonneg _)
+      linarith
     have h3 : c ≤ c₂ := min_le_right _ _
     calc 3 * L * h * ε = 6 * h * |C₂| * L ^ 3 * Real.exp (-(c₂ * L)) := by rw [hε]; ring
       _ ≤ η := by rw [hη]; gcongr
@@ -669,9 +687,16 @@ theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ :
       rw [h6]
       exact hfar' j hj
 
+/-- The same for one value of the second field. -/
+theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (hJ : 0 < J)
+    (hh : 0 ≤ h) (hcrit : HasFiniteCriterion a β) (hstab : HasTimeStability a (-(2 * β)) J h) :
+    HasTwoFieldOrder a (-(2 * β)) J h := by
+  obtain ⟨C, c, g, hc, hg, L₀, H⟩ := exists_hasFourLevels_of_timeStability ha hβ hJ hh hcrit hstab
+  exact ⟨C, c, g, hc, hg, L₀, fun L _ hL ↦ H L hL h ⟨hh, le_rfl⟩⟩
+
 /-- **The second field up to the critical point, conditionally.** `l` is the critical value of the
-`ℤ₂` gauge theory. The hypothesis `LGT.Z2.HasTimeStability` is not proved in this library, so this
-is not a proof of topological order for `h > 0`. -/
+`ℤ₂` gauge theory. The hypothesis `LGT.Z2.HasTimeStability` is not proved here; the theorem
+without it is `LGT.Z2.exists_uniformTwoFieldOrder`. -/
 theorem exists_twoFieldOrder_of_timeStability : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J h : ℝ, 0 < J → 0 ≤ h → HasTimeStability a (2 * |β|) J h →
