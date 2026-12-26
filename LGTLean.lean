@@ -341,6 +341,7 @@ import LGTLean.Examples.SpecialUnitaryFermions
 import LGTLean.Examples.SpecialUnitaryLightFermionPEPS
 import LGTLean.Examples.SpecialUnitaryLightFermions
 import LGTLean.Examples.SpecialUnitaryPhysicalThermal
+import LGTLean.Examples.SpecialUnitarySecondOrder
 import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.SpinGaugeHamiltonian
 import LGTLean.Examples.SpinGaugeLimit
@@ -2089,6 +2090,7 @@ import LGTLean.Reduction.SchriefferWolff
 import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
+import LGTLean.Reduction.SecondOrderHopping
 import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry

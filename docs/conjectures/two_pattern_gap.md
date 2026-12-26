@@ -155,7 +155,10 @@ sums of 2.4; the last step after Theorem A; 3.2. Not checked in detail: 3.3, and
 
 `-(t² / (N E₁)) [n_x (N - n_y) + n_y (N - n_x)]`,
 
-diagonal in the quark numbers, also at coloured vertices. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
+diagonal in the quark numbers, also at coloured vertices. **In Lean** for `SU(N)`, `N ≥ 3`, on the untruncated link
+space: `P T_e² P = (|t|²/N) [n_x (N - n_y) + n_y (N - n_x)] P` (`LGTLean/Reduction/SecondOrderHopping.lean`,
+`corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Examples/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
+only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The division by `E₁` and the transformation itself are not in Lean. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
 
 `w_e = 1 - [n_x (N - n_y) + n_y (N - n_x)] / N² ∈ {0} ∪ [1/N, 1]`
 
