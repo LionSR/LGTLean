@@ -140,7 +140,7 @@ theorem exists_mul_branchOp {T : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) →
       _ = a * (b * T * a) * b := by rw [hPab]; simp only [mul_assoc]
       _ = c • P := by rw [hc, mul_smul_comm, hae, smul_mul_assoc, hPab]
   refine ⟨c, ?_⟩
-  have hΠ : branchOp N l n = ∑ i, ρ (IrrepLabel.matrixUnit n i o) * P *
+  have hBr : branchOp N l n = ∑ i, ρ (IrrepLabel.matrixUnit n i o) * P *
       ρ (IrrepLabel.matrixUnit n o i) := by
     rw [branchOp, rep_branchElt, ← IrrepLabel.sum_matrixUnit_diag, map_sum, map_sum, sum_mul]
     refine sum_congr rfl fun i _ ↦ ?_
@@ -153,7 +153,7 @@ theorem exists_mul_branchOp {T : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) →
     rw [h1, map_mul, map_mul, map_mul, map_mul, hP, hρ]
     simp only [mul_assoc]
     rw [← h2]
-  rw [hΠ, mul_sum, smul_sum]
+  rw [hBr, mul_sum, smul_sum]
   refine sum_congr rfl fun i _ ↦ ?_
   rw [← mul_assoc, ← mul_assoc, (hS (IrrepLabel.matrixUnit n i o)).eq, mul_assoc _ T P, hTP,
     mul_smul_comm, smul_mul_assoc]
@@ -243,7 +243,8 @@ theorem trace_mul_twirl {A B : Matrix (Fin (m + 1) → Fin N) (Fin (m + 1) → F
   have hS : ∀ b, Commute T (groupAlgebraRep (copyPerm (Fin N) (m + 1))
       (IrrepLabel.restrictHom (firstCopies m) b)) := fun b ↦ by
     rw [← groupAlgebraRep_comp]
-    exact (commute_groupAlgebraRep_of_forall_commute _ (fun σ ↦ commute_permOp_twirl (hB σ)) b).symm
+    refine (commute_groupAlgebraRep_of_forall_commute _ (fun σ ↦ ?_) b).symm
+    exact commute_permOp_twirl (N := N) (k := m + 1) (σ := firstCopies m σ) (hB σ)
   have hone : ∑ l : IrrepLabel (Equiv.Perm (Fin (m + 1))), ∑ n, branchOp N l n = 1 := by
     simp only [branchOp]
     simp only [← map_sum, sum_branchElt]
