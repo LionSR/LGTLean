@@ -337,6 +337,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1912.01724v1](https://arxiv.org/abs/1912.01724v1) | Large $N_c$ behaviour of lattice QCD in the heavy dense regime | Owe Philipsen, Jonas Scheunert | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2011.00504v1](https://arxiv.org/abs/2011.00504v1) | QCD in the heavy dense regime: Large $N_c$ and quarkyonic matter | Owe Philipsen, Jonas Scheunert | `appolb.template.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2601.16258v1](https://arxiv.org/abs/2601.16258v1) | Multi-invariants in stabilizer states | Sriram Akella, Abhijit Gadde, Jay Pandey | `main.tex` | CC BY 4.0 |
+| [arXiv:2612.39163v1](https://arxiv.org/abs/2612.39163v1) | Lieb-Schultz-Mattis theorem for Kramers-Wannier self-dual qubit chains | Jie-Yu Zhang, Xiang-You Huang, Peng Ye | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
