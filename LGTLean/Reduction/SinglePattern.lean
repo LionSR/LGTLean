@@ -151,8 +151,18 @@ theorem exists_isGappedGroundStateOn_of_pattern {κ₀ : ℝ} (hκ : 0 < κ₀) 
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F F' d' S D Δ₀ η hpat
     hFF hFc hFc' hpF hF𝒞 hF𝒞' hphase hphase' hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
-  obtain ⟨U, E, hU, hUF, hlow, hform, hstar, -, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  rw [← hη] at hlow hform
+  obtain ⟨U, E, hU, hUF, hlow, habs, -, -, A', hA⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  have hstar := hA.exists_star
+  rw [← hη] at hlow habs
+  have hform : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+      Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+        (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
+          (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 ∧
+        (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 ≤
+          (1 + C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2 := fun ψ φ hφ ↦ by
+    obtain ⟨h1, h2⟩ := habs ψ φ hφ
+    have h3 := abs_le.1 h2
+    exact ⟨h1, by linarith [h3.1], by linarith [h3.2]⟩
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
     rcases hh b x with h0 | h0
     exacts [h0.ge, hJ.le.trans h0]
