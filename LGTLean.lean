@@ -258,6 +258,7 @@ import LGTLean.Examples.SquareFilled
 import LGTLean.Examples.SquareLinkNeighbours
 import LGTLean.Examples.StaggeredFermionAreaLaw
 import LGTLean.Examples.StaggeredFermionPEPS
+import LGTLean.Examples.StaggeredFlavours
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredStrongCoupling
 import LGTLean.Examples.StaticChargeSinglet
@@ -282,6 +283,7 @@ import LGTLean.Examples.TorusEveryGroup
 import LGTLean.Examples.TorusFermionAreaLaw
 import LGTLean.Examples.TorusFermionElectric
 import LGTLean.Examples.TorusFermionEnergy
+import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusUnitCell
@@ -1458,6 +1460,7 @@ import LGTLean.Realization.FibreOperator
 import LGTLean.Realization.FiniteDisplacement
 import LGTLean.Realization.FiniteFourier
 import LGTLean.Realization.FinsuppOperator
+import LGTLean.Realization.FlavourRepresentation
 import LGTLean.Realization.FluxLink
 import LGTLean.Realization.FluxRepresentative
 import LGTLean.Realization.FreeFermion
