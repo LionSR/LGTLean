@@ -1834,6 +1834,7 @@ import LGTLean.Realization.HaarHolonomy
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HardCoreMultiplet
+import LGTLean.Realization.HeatKernel
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
