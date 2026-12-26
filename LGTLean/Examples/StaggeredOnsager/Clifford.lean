@@ -39,7 +39,10 @@ def mon : {d : ℕ} → (Fin d → A) → Parity d → A
 @[simp] lemma mon_zero (e : Fin d → A) : mon e 0 = 1 := by
   induction d with
   | zero => rfl
-  | succ d ih => simpa [mon] using ih fun i ↦ e i.succ
+  | succ d ih =>
+    have := ih fun i ↦ e i.succ
+    rw [mon, show (fun i : Fin d ↦ (0 : Parity (d + 1)) i.succ) = 0 from rfl, this]
+    simp
 
 lemma twist_succ (S r : Parity (d + 1)) :
     twist S r = S 0 * ∑ l : Fin d, r l.succ + twist (fun i ↦ S i.succ) fun i ↦ r i.succ := by
@@ -47,7 +50,7 @@ lemma twist_succ (S r : Parity (d + 1)) :
 
 lemma IsClifford.tail {e : Fin (d + 1) → A} (h : IsClifford e) :
     IsClifford fun i ↦ e i.succ :=
-  ⟨fun i ↦ h.mul_self _, fun i j hij ↦ h.anticomm _ _ fun h' ↦ hij (Fin.succ_injective _ h')⟩
+  ⟨fun _ ↦ h.mul_self _, fun _ _ hij ↦ h.anticomm _ _ fun h' ↦ hij (Fin.succ_injective _ h')⟩
 
 /-- An element anticommuting with every `eᵢ` passes a product with the sign of its length. -/
 lemma mon_mul_of_anticomm {e : Fin d → A} {x : A} (hx : ∀ i, e i * x = -(x * e i))
@@ -73,12 +76,12 @@ lemma mon_mul_mon {e : Fin d → A} (h : IsClifford e) (S T : Parity d) :
     rw [mon, mon, mon, twist_succ, sgn_add, hadd, mul_smul, ← mul_smul_comm, ← ih', Pi.add_apply]
     rcases eq_zero_or_one (T 0) with hT | hT
     · simp [hT, mul_assoc]
-    · simp only [hT, one_ne_zero, if_false, one_mul]
+    · simp only [hT, one_ne_zero, ite_false, one_mul]
       rw [mul_assoc, ← mul_assoc (mon _ _) (e 0), hx, smul_mul_assoc, mul_smul_comm]
       congr 1
       rcases eq_zero_or_one (S 0) with hS | hS
       · simp [hS, mul_assoc]
-      · simp only [hS, one_ne_zero, if_false, CharTwo.add_self_eq_zero, if_true, one_mul]
+      · simp only [hS, one_ne_zero, ite_false, CharTwo.add_self_eq_zero, ite_true, one_mul]
         rw [← mul_assoc, ← mul_assoc, h.mul_self, one_mul]
 
 lemma star_mon [StarRing A] {e : Fin d → A} (h : IsClifford e) (hs : ∀ i, star (e i) = e i)
@@ -111,10 +114,10 @@ lemma twist_single_add (S : Parity d) (i : Fin d) :
     twist S (Pi.single i 1) + twist (Pi.single i 1) S = ∑ j, S j + S i := by
   have h1 : twist S (Pi.single i 1) = ∑ j, if j < i then S j else 0 := by
     refine sum_congr rfl fun j _ ↦ ?_
-    rw [sum_eq_single i] <;> simp +contextual [Pi.single_apply]
+    rw [sum_eq_single i] <;> simp +contextual
   have h2 : twist (Pi.single i 1) S = ∑ j, if i < j then S j else 0 := by
     unfold twist
-    rw [sum_eq_single i] <;> simp +contextual [Pi.single_apply]
+    rw [sum_eq_single i] <;> simp +contextual
   have h3 : S i = ∑ j, if j = i then S j else 0 := by simp
   rw [h1, h2, h3, ← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun j _ ↦ ?_
@@ -136,7 +139,10 @@ lemma exists_anticomm {e : Fin d → A} (h : IsClifford e) {S : Parity d} (hS : 
       have h3 : ∑ j, S j + S i = 1 := by
         rcases eq_zero_or_one (∑ j, S j) with a | a <;> rcases eq_zero_or_one (S i) with b | b <;>
           simp_all
-      rw [← h3, ← twist_single_add, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
+      rw [← twist_single_add] at h3
+      generalize twist S (Pi.single i 1) = a at h3 ⊢
+      generalize twist (Pi.single i 1) S = b at h3 ⊢
+      rw [← h3, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
     rw [mon_single] at h1 h2
     rw [h1, h2, ht, sgn_add, add_comm S]
     simp
@@ -149,5 +155,36 @@ lemma exists_anticomm {e : Fin d → A} (h : IsClifford e) {S : Parity d} (hS : 
       rw [(ZMod.natCast_eq_zero_iff_even).2 hd] at a
       exact zero_ne_one a
     · exact hd hS1
+
+/-- The products are linearly independent if there is a trace which vanishes on the product of
+all the `eᵢ` when `d` is odd. -/
+theorem linearIndependent_mon {e : Fin d → A} (h : IsClifford e) (h2 : IsUnit (2 : 𝕜))
+    (τ : A →ₗ[𝕜] 𝕜) (hτ : ∀ a b, τ (a * b) = τ (b * a)) (h1 : IsUnit (τ 1))
+    (hodd : Even d ∨ τ (mon e 1) = 0) : LinearIndependent 𝕜 (mon e) := by
+  have hz (S : Parity d) (hS : S ≠ 0) : τ (mon e S) = 0 := by
+    by_cases hS' : Even d ∨ S ≠ 1
+    · obtain ⟨i, hi⟩ := exists_anticomm h hS hS'
+      have h3 : τ (mon e S) = -τ (mon e S) := by
+        conv_lhs => rw [← mul_one (mon e S), ← h.mul_self i, ← mul_assoc, hi, neg_mul, map_neg, hτ,
+          ← mul_assoc, h.mul_self, one_mul]
+      have h4 : 2 * τ (mon e S) = 0 := by rw [two_mul]; nth_rw 1 [h3]; simp
+      exact (h2.mul_right_eq_zero).1 h4
+    · push Not at hS'
+      rw [hS'.2]
+      exact hodd.resolve_left (Nat.not_even_iff_odd.2 (by simpa using hS'.1))
+  refine Fintype.linearIndependent_iff.2 fun c hc S ↦ ?_
+  have h3 := congrArg (fun x ↦ τ (x * mon e S)) hc
+  simp only [sum_mul, map_sum, smul_mul_assoc, mon_mul_mon (𝕜 := 𝕜) h, map_smul, zero_mul,
+    map_zero] at h3
+  rw [sum_eq_single S] at h3
+  · rw [parity_add_self, mon_zero, smul_eq_mul, smul_eq_mul, ← mul_assoc] at h3
+    have h4 := (h1.mul_left_eq_zero).1 h3
+    calc c S = c S * sgn 𝕜 (twist S S) * sgn 𝕜 (twist S S) := by
+          rw [mul_assoc, sgn_mul_self, mul_one]
+      _ = 0 := by rw [h4, zero_mul]
+  · intro T _ hT
+    rw [hz (T + S), smul_zero, smul_zero]
+    exact fun h' ↦ hT (by simpa using (eq_add_iff 0 T S).2 (by rw [h']) )
+  · simp
 
 end LGT.StaggeredOnsager
