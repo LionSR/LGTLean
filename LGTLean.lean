@@ -548,6 +548,9 @@ import LGTLean.Models.ChargedScalar.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.CompactGroupFermion.LoopMethod
 import LGTLean.Models.CompactGroupFermion.Rotation
+import LGTLean.Models.CubicDimer.Count
+import LGTLean.Models.CubicDimer.DecayRate
+import LGTLean.Models.CubicDimer.Defs
 import LGTLean.Models.Digitization.GridDisplacement
 import LGTLean.Models.Digitization.LevelLimit
 import LGTLean.Models.Digitization.ShiftAverage
