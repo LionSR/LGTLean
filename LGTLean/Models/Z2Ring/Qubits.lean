@@ -155,12 +155,6 @@ theorem linkWave_flip (x : Fin N → ℂ) (n : Fin N) (s : Qubit N → Bool) :
   refine Finset.prod_congr rfl fun k _ ↦ ?_
   split_ifs <;> simp
 
-theorem val_ne_add_one (h2 : 2 ≤ N) (n : Fin N) : n ≠ n + 1 := by
-  intro h
-  have h1 := congrArg Fin.val h
-  rw [val_add_one] at h1
-  split_ifs at h1 <;> lia
-
 /-- The links of `|S⟩` after a move: the link of the bond is flipped. On the bond between the last
 site and the first the two solutions of Gauss's law are exchanged. -/
 theorem linkAmp_move (h2 : 2 ≤ N) (n : Fin N) (S : Finset (Fin N)) (s : Qubit N → Bool) :
