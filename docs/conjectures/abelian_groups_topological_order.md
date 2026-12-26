@@ -1,0 +1,137 @@
+# Topological order up to the critical point for every finite abelian group: an assessment
+
+**Status.** December 2026. A plan with proofs in outline. Nothing in this note is in Lean unless a Lean name is given, and no independent reader has checked it. *Claim* means: I have an argument on paper, given here in short form. *Open* means that I have none.
+
+**Answer in short.** I found no step of the `ℤ₂` proof that fails for a finite abelian group `G`. The step that looked critical, the decoupling by good shells, survives with `G`-valued chains (3.2). Two steps need another proof, not another notation: the sharpness (section 2) and the insertion of local operators (3.4). Three things are weaker than for `ℤ₂`: only one sign of the fields is covered; above the critical point the argument excludes topological order but gives no string tension; nothing is said at the critical point.
+
+## 1. The model, and which properties of `G` enter
+
+`q = |G|`, `Ĝ` the group of the characters, on the `L × L` torus, in lane A's notation (`large_group_quantum_transition.md`):
+
+`H = a Σ_e (1 - P_e) + b Σ_p (1 - Q_p) + J Σ_v (1 - R_v) + h Σ_e (1 - P'_e)`, (1.1)
+
+`P_e` the projection on the uniform state of the link, `Q_p` on trivial holonomy, `R_v` on the states that are invariant under the gauge transformations at `v`, `P'_e` on the trivial value of the link. For `h = 0` and `R_v = 1` this is the pure gauge theory. For `ℤ₂` it is the model of `z2_two_fields.md` with half the couplings. The Fourier transform on every link maps the model for `G` to that for `Ĝ` on the dual lattice, with `a ↔ h` and `b ↔ J`.
+
+**Random clusters.** With time steps `Δ = 1/(m + 1)` every term gives an element `i` of the lattice in space and time, a plaquette or a link, with a subgroup `K_i` of the configurations `g` of the links: trivial holonomy, or trivial value. A set `O` of open elements has the weight `Π_{i ∈ O} p_i Π_{i ∉ O} (1 - p_i) · N(O)`, `N(O) = |⋂_{i ∈ O} K_i|`. This is `LGT.RandomCluster.weight`, which is in the library **for arbitrary subgroups of a finite abelian group**, with stochastic domination. All weights are positive. The condition of Fortuin, Kasteleyn and Ginibre is `|K| |K'| ≤ |K ∩ K'| |K + K'|`. Given all others, `i` is open with the probability `p_i/(p_i + (1 - p_i) d)`, where `d ∈ {1, …, q}` is the order of the group of the values that `i` still can take. So everything lies between `p/(p + (1 - p)q)` and `p`, uniformly in `m`.
+
+**`N(O)` is a power of `q` only without open links.** If only plaquettes are open, `N(O)` is a constant times `q^{k}`, `k` the number of the clusters of the closed plaquettes as bonds of the dual lattice (on the torus up to the windings). This is the random cluster model of the Potts model. With open links the count depends on the group: if the open links are the boundary of a Möbius band of open plaquettes, its middle line `c` has only the condition `2 g(c) = 0`, with 2 solutions for `ℤ₄` and 4 for `ℤ₂ × ℤ₂`. *So for `h = 0` the theory depends on `q` only, for `h > 0` on `G`.* For `G = 𝔽_p^r` all counts are dimensions over the field `𝔽_p` times `r`, which is close to the present Lean files; for `ℤ₄` one needs orders of groups.
+
+## 2. Sharpness
+
+**The source.** H. Duminil-Copin, A. Raoufi, V. Tassion, arXiv:1705.03104. I read in it the theorem on decision trees (`thm:OSSS`), the lemma on differential inequalities (`lem:technical`) and the proof of the main theorem (`thm:RCM`).
+
+*Theorem (loc. cit.).* `Var(f) ≤ Σ_e δ_e(f, T) Cov(f, ω_e)` for a monotonic measure on `{0,1}^E`, `E` finite, `f` increasing with values in `[0, 1]`, `T` a decision tree and `δ_e` the probability that it asks for `e`.
+
+**What it gives here.** The dual model has bonds in space, open with probability `O(aΔ)`, and in time, closed with probability `O(bΔ)`. Let `Λ_n` be the box that reaches `n` blocks (units of time and space) from the middle, and `θ_n = P_{Λ_{2n}}(0 ↔ ∂Λ_n)` with wired boundary.
+
+* *Claim 2.1.* Along `a = e^t`, `b = e^{-t}`, `t` in a compact interval, `θ_n' ≥ c (n/Σ_n) θ_n`, `Σ_n = Σ_{k<n} θ_k`, with `c > 0` **that does not depend on `m`**. *Reason:* the derivative in `t` is `Σ_e c_e Cov(1{0 ↔ ∂Λ_n}, ω_e)`. The factor `c_e` is about `1/a` for a bond in space and `1/b` for one in time, bounded from below uniformly in `m`. This is why both couplings have to move: with `a` alone the covariances of the bonds in time are missing. `1 - θ_n ≥ 1 - θ_1` is bounded from below, since the line of `0` is cut above and below, without a bond in space between, with a probability that does not depend on `m`. The exploration from `∂Λ_k`, `k` a random number of blocks, has the revealment `O(Σ_n/n)` as in the source. The critical value depends on `a/b` only, by the scaling of the time.
+
+**What replaces the finite criterion.** The lemma of the source is for one infinite system and gives rates that depend on it. For `m → ∞` one needs a condition in one box:
+
+> **`FC(a)`:** there are `n` and infinitely many `m` with `P^{wired}_{Λ_{2n}}(Λ_n ↔ ∂Λ_{2n}) ≤ ε₀`. Here `ε₀ > 0` is a number that depends on `q`, `b` and an upper bound of `a` only.
+
+* *Claim 2.2 (it is sufficient).* `FC(a)` implies exponential decay in all boxes, with wired boundary, uniformly in these `m`. *Reason:* cover space-time by boxes of the size `n`; a long connection gives a chain of crossed boxes, a fixed part of them disjoint, and given everything outside, each is crossed with probability at most `ε₀`. This replaces the inequality of Simon and Lieb; it uses domination only.
+* *Claim 2.3 (it is monotone and open).* Smaller `a` is better. For fixed `n` the derivative in `a` is bounded by the mean number of the open bonds in space divided by `a`, thus by `C n³`, uniformly in `m`. So `FC` with `ε₀/2` at `a` gives `FC` near `a`.
+* *Claim 2.4 (it is sharp).* Let `a_c = sup{a : FC(a)}`. For `a > a_c` there is `c > 0` with `θ_n ≥ c (a - a_c)` for all `n` and all `m ≥ m(n)`. *Reason:* if `FC` fails at `a`, then `θ_n(a) ≥ c/n²` for every `n` and large `m`. If `Σ_n ≤ n^{1-α}` at `a + δ` for a large `n`, then 2.1 gives `θ_n(a) ≤ exp(-cδ n^α)`, a contradiction. Hence `log Σ_n / log n ≥ 1 - α` at `a + δ` for all `n ≥ N(δ, α)`, `m ≥ m(n)`, and the second half of the lemma of the source, integrated from `a + δ`, gives the bound. The constants `N` do not depend on `m`; the order is `m → ∞` first.
+
+**The other side.** 2.4 is a statement with wired boundary. It does not give order on the torus at once, see 4.2. `0 < a_c < ∞` follows from comparison with independent bonds.
+
+## 3. The steps of the `ℤ₂` proof
+
+### 3.1 The list
+
+Numbers as in `z2_two_fields.md`.
+
+| Step | uses `ℤ₂` through | for `G` |
+|---|---|---|
+| levels at `h = 0` | dual Ising model, Simon and Lieb | *other proof, simpler*: 3.3 |
+| Lemma 1 | sectors `A_v = ±1` | same; a charge at `v` has `q - 1` values. `|Tr_ρ| ≤ Tr_0` for the charges `ρ`, since traces with a gauge transformation inserted are sums of nonnegative terms |
+| Lemma 2 | Griffiths | `⟨P'_e⟩ = E[1/d_e(O)]`, `1/d_e` increasing in `O`; domination |
+| Lemma 3 | rank mod 2 | `N(O)`; 3.4 there is exactness of the chains of a box with coefficients in `Ĝ` |
+| Lemma 4 | Simon and Lieb | Claim 2.2. Two cubes joined without the exterior: reveal the cluster of the exterior first, then compare with a larger wired box |
+| Lemma 5 | cycles mod 2 | 3.2 |
+| Lemma 6 | nothing else | same: it is about clusters of graphs, single steps and domination |
+| Lemma 7 | expansion in `t_i`, Ising duality | *other proof*: without an open link in space in the box, a segment in time that does not join the two opposite faces can be removed by a gauge transformation; the rest is `P(cube ↔ exterior)` |
+| Lemma 8 | formula for `P(i open)` | with `μ₀ = E[1/d_i]`, `P = pμ₀/(pμ₀ + 1 - p)`; the derivative is at most `q² p(1 - p)` |
+| Proposition 9, order of constants | nothing | same |
+| section 8, other axis | Hadamard | Fourier transform, `G ↔ Ĝ`; both have the same `a_c/b`, since it depends on `q` only |
+| section 8, sign of the fields | `Π X_e`, `Π Z_e` | **fails**: 3.5 |
+| section 8, strong fields | qubits | the operator `-aP - hP'` on one link has one lowest level and a gap of the order `√(a² + h²)/√q`; the expansion of the library is for qubits and has to be stated for `q` levels |
+| section 9, traces at two times | real symmetric matrices | hermitian ones |
+| section 9, operators as functions of cells | two values of `z_{S_i}` | *other proof*: 3.4 |
+| Theorems F, G | qubits, `[X, Z]` | clock and shift operators; no new idea |
+
+### 3.2 The critical one: good shells
+
+**Claim 3.1.** *Lemma 5 holds for every finite abelian `G`, with the same definition of a good shell.*
+
+Write the conditions on the links by duality: `K` knows the outside only through the group `U` of the `Ĝ`-valued chains `Γ` on the links of `K` for which there are a chain `γ` on the open links outside and a chain `s` on the open plaquettes outside with `Γ + γ = ∂s`. Indeed `N` factorizes into a part that depends on the outside and `|H ∩ ⋂_{i ∈ O ∩ K} K_i|`, `H = U^⊥`.
+
+*Linking.* Let `z = ∂s₀` in a box. Then `z` bounds a chain of open plaquettes if and only if there is a `Ĝ`-valued function `c` on the cubes with `c(x') - c(x) = -s₀` on every closed plaquette, up to the sign of the orientation. This can be solved if and only if the sum of `s₀` along every closed path of closed plaquettes vanishes. No field is needed, only that every cycle in a box bounds.
+
+*The cutting.* A chain `γ` is the sum of its restrictions `T` to the clusters of links. The boundary of `T` is a function on vertices with the sum zero, since `T` is a chain on a connected graph. This is all that is used to close `T` in a box or in a connected part of a surface. The rest of the proof speaks about hulls and clusters and not about coefficients: a closed path of closed plaquettes is in one cluster, and this cluster is either in the collection, then the removed parts are not linked with it, or not, then the parts that are kept are not.
+
+*Test.* Boxes `K` of `3³` vertices in `K'` of `7³` in a system of `9³`, random open links and closed plaquettes; two random configurations outside of `K'` for each shell. In 429 good shells, in all of which the combined cluster was not empty, `U` was the same for both, with coefficients mod 3 and mod 2. In 67 of 174 shells that were not good it was different mod 3. This is a test in small boxes, not a proof; `ℤ₄` was not tested.
+
+*In Lean.* `Net/ClusterLinking.lean` is already over an arbitrary field. `Net/{SpinClusters,BoxHomology,BoxExact,OuterChains,BoxShell,GoodShell}.lean` are mod 2 and need orientations. `Net/{ShellIteration,ShellScales,BadShell,DisjointClusters,ClusterChains,ProductDomination}.lean` do not mention coefficients.
+
+### 3.3 Topological order at `h = 0`, for `a < a_c`
+
+*Claim 3.2.* `q²` levels, one in each flux sector, within `C e^{-cL}`, and a uniform gap. *Reason:* let `Z_u(a) = Tr e^{-uH}` in the untwisted Potts model on all states. The density of the bonds in space on the torus with the time `kL`, `k = 1, 2, 3`, is between that for free and for wired boundary in one box of the side of about `L`, and these differ by at most `C a e^{-cL}`, uniformly for all smaller couplings, by 2.2 and 2.3. At `a = 0` the trace is explicit. Integration over the coupling and step (c) of Lemma 1 give one level and a gap. For a twist, `Z_tw ≤ Z`, and `1 - Z_tw/Z` is at most the probability of a cluster that winds around the torus, `C L³ e^{-cL}`. So the same argument that carries the levels from `h = 0` to `h` carries them from `a = 0` to `a`, and the theorem at `h = 0` needs no spectral theory of the dual model.
+
+### 3.4 Local operators
+
+The products `Π χ_e(g_e) Π (shift by f_e)` span the operators of a square. For `ℤ₂` the insertion of a shift is a function of one cell with the bound 3. For `q > 2` this is false: the ratio of the weights with and without the shift takes three values, for the holonomies `0`, `f` and all others.
+
+*Claim 3.3.* **The insertion is a function of the clusters with values of modulus at most one.** For a character `A` it is `1` if `A` is in the group spanned by the open elements, and `0` if not. For a shift by `f` the open elements ask for the holonomy `f` in place of `0`; the number of solutions is `N(O)` or `0`, and the function is `1` or `0`. For products there is a phase. This function is not local. But for a ball inside of a good shell it depends on the outside only through `U`, so the conditional mean does not change if the shell is good, which is all that the covariance estimate needs. *Two insertions far apart:* a relation between them would be in the span of the open elements together with *all* links near the second one; by Claim 3.1 with these links declared open, `U` does not change, so the two parts satisfy the conditions separately. For a shift one declares the plaquette closed. This would also shorten the proof for `ℤ₂`. I regard it as correct, but the bookkeeping with phases has not been written out.
+
+### 3.5 What fails
+
+*The sign of the fields.* For `h < 0` the weights are not positive, and for `q > 2` no unitary operator maps `P'_e` to `1 - P'_e`, since the ranks differ. So the stability is claimed for `0 ≤ h ≤ h₀` and `0 ≤ a` only, and the region of order contains neighbourhoods of the axes **inside of the quadrant `a, h ≥ 0`**. For small `a` *and* `|h|` other signs are covered by the stability theorem of arXiv:1001.0344 if its hypotheses are checked for `G`; up to `a_c` this is open. The same holds for other terms than projections, such as `Σ_e (Z_e + Z_e^*)` for `ℤ_q`.
+
+*Nonabelian groups.* `N(O)` is then a number of homomorphisms, not the order of a group, and the inequality for subgroups is not available. Nothing here applies.
+
+## 4. The theorem
+
+**Target.** *Let `G` be a finite abelian group with `q` elements and `b, J > 0`. There is `a_c = b λ(q)`, `0 < λ(q) < ∞`, such that*
+
+1. *for `0 < a < a_c` the gauge theory has topological order: `q²` levels, one in each flux sector, a uniform gap, and local indistinguishability;*
+2. *for every `a' < a_c` there is `h₀ > 0` such that the model (1.1) has the `q²` levels, the gap and local indistinguishability for `0 ≤ a ≤ a'`, `0 ≤ h ≤ h₀`; the same on the other axis;*
+3. *for `a > a_c` there is no topological order in the sense of 1.*
+
+### 4.1 Parts 1 and 2
+
+By sections 2 and 3.
+
+### 4.2 Part 3
+
+*Claim 4.1.* *For every `a > a_c` and `ε > 0` the lowest energy in every nontrivial flux sector is higher than that in the trivial one by at least `e^{-εL}` for all large `L`.* This contradicts a splitting `C e^{-cL}`.
+
+*Reason.* (a) `E_tw - E = -lim (1/T) log P(all clusters are compatible with the twist)`. This event is decreasing, so the difference increases with `a`, and it is enough to treat a dense set of `a > a_c`. (b) The energy per area is concave in `a`, so for almost every `a` the densities of the bonds for free and wired boundary agree in infinite volume, and with them the probabilities of all local increasing events. (c) By 2.4 and the uniqueness of the infinite cluster (Burton and Keane) the probability that `0` and `n e₁` are joined is then at least `θ² > 0` for all `n`, also for free boundary, thus in a box of a fixed size `R(n)` at least `θ²/2`. (d) About `L/n` such connections make a loop around the torus, with the winding number one, incompatible with every twist. By positive association its probability in a layer of the height `R(n)` is at least `(θ²/2)^{L/n + 1}`, whatever is outside. (e) So `E_tw - E ≥ R(n)^{-1} (θ²/2)^{L/n + 1}`, and `n` is arbitrary. ∎
+
+*What it does not give.* A string tension, `E_tw - E ≥ σL`, or a gap for `a > a_c`. For the classical Potts gauge theory the area law up to the critical point is conditional on a conjecture on the random cluster model in slabs for `q > 2`: P. Duncan, B. Schweinhart, arXiv:2308.07534 (abstract, and the theorem `thm:sharpness` with the text after it). Claim 4.1 avoids this conjecture because it asks for less. For `ℤ₂` the library has `σL` by other means.
+
+*At `a = a_c`.* `FC` fails there, since it is open. Whether there is topological order at `a_c` is not decided by these arguments. For `ℤ₂` the library proves that there is none.
+
+### 4.3 Large `q`
+
+Lane A's note proves on paper a jump of `e'(a)` at one point `a_*`. For `a < a_c` the energy is differentiable, so `a_* ≥ a_c`. *Claim 4.2 (outline only):* `a_* = a_c` for large `q`. Otherwise there is a differentiable point `a_c < a < a_*` at which, by (c), `0` and a far point are joined with probability at least `θ²`; but there nearly all links in space are disordered, and by the chessboard estimate ordered regions are surrounded by mixed cubes at the cost `v` for each, so connections decay. The mixed cubes of that note are defined at the times `nτ` and for spins, not for clusters, so this needs work. If it holds, topological order persists for all `a < a_c` **up to a discontinuous transition**, while the gap that the present method gives tends to zero as `a → a_c`; that the true gap stays open there is expected and not claimed.
+
+## 5. A plan
+
+In the order of the risk that a step fails or is much longer than it looks.
+
+1. **Good shells with coefficients (3.2)**, first for a field `𝔽_p`, with orientations. If this fails, part 2 falls; part 1 does not use it. The test above makes a failure unlikely. *Useful alone:* linking in a box for general coefficients.
+2. **Uniform sharpness (2.1–2.4).** The probability is known; the uniformity in `m` and the order of the limits are mine and not in the source. *Useful alone:* the inequality of O'Donnell, Saks, Schramm and Servedio for monotone measures on a finite set, a statement of a page without geometry, for QICLean; and the sharpness for the quantum Potts model in every dimension, with `FC` as the criterion.
+3. **Topological order at `h = 0` (3.3).** Low risk after 2. *This is already a theorem for all finite abelian `G`, and the first milestone I would aim at:* it needs neither shells with coefficients nor insertions. Local indistinguishability at `h = 0` can be had with the clusters of the dual model alone.
+4. **No order above `a_c` (4.2).** The uniqueness of the infinite cluster is the largest piece; nothing of infinite volume of this kind is in the library. For step (b) there is a finite-volume version for Ising, `LGT.Ising.exists_sum_excess_le`. Parts 1 and 2 do not wait for it; without it `a_c` is only the end of the criterion, and one knows long-range order with wired boundary beyond it.
+5. **The second field**, with 1, Lemma 7 and Lemma 8 in the new form. Long, no new idea expected.
+6. **Local operators (3.4).**
+
+*A test of the method against "it is only Ising":* items 2 and 3 for `q ≥ 3` are outside of the present proofs, which use the inequalities of Griffiths, Simon and Lieb for Ising spins, and they include cases where the transition is expected to be discontinuous.
+
+**Decision needed.** Whether to start with 2 (the theorem at `h = 0` for all abelian `G`) or with 1 (the risk in the second field). I recommend 2, then 3.
+
+## 6. Literature
+
+arXiv:1705.03104 and arXiv:2308.07534 as above; P. Duncan, B. Schweinhart, arXiv:2207.08339 (abstract), for random clusters of plaquettes with coefficients in a field. Two web searches in December 2026 found no theorem on sharpness for the ground state of the quantum Potts model in two space dimensions, nor on topological order up to the critical point for `ℤ_N`. The first is close to known results, and an expert might regard it as expected. The searches are no evidence that there is none.
