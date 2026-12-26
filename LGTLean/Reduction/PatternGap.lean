@@ -175,14 +175,62 @@ private theorem remainder_size {u δ p c' J : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤
       ≤ J * (N * (Real.exp (-(c' * n₀)) * (p / 2))) := by gcongr
     _ = _ := by ring
 
-/-- **Finitely many steps.** -/
-theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
-    (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
-    (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
-    {c' : ℝ} (hc' : 0 ≤ c') (hc : c' + 6 * δ ≤ c) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u)
-    (hA : A + 200 * u / δ ^ 2 ≤ 1 / 4) (hu : u ≤ δ ^ 2 / 153600) (n : ℕ) :
+/-- The creators are small in every step. -/
+private theorem small_step {Cs u δ p : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hu0 : 0 ≤ Cs * u)
+    (hu : Cs * u ≤ δ ^ 2 / 153600) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    Cs * (u * p ^ 5) ≤ δ * p / 300 := by
+  have h1 : p ^ 5 ≤ p := by
+    calc p ^ 5 = p ^ 4 * p := by ring
+      _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
+      _ = p := one_mul p
+  have h2 : Cs * u ≤ δ / 300 := hu.trans (by nlinarith)
+  calc Cs * (u * p ^ 5) = Cs * u * p ^ 5 := by ring
+    _ ≤ Cs * u * p := mul_le_mul_of_nonneg_left h1 hu0
+    _ ≤ δ / 300 * p := mul_le_mul_of_nonneg_right h2 hp0.le
+    _ = _ := by ring
+
+/-- **A rule for the steps** of the recursion, for the stages with a property `𝒯`, such as the
+invariance under a symmetry: a stage with creators of the size `u`, `C_s u ≤ δ / 300`, goes to a
+stage as in `LGT.PatternGap.IsStage.exists_next`, again with the property. -/
+def HasStepRule (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ)
+    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (n₀ : ℕ) (Cs c₀ : ℝ)
+    (𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
+      (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop) : Prop :=
+  ∀ {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v k : Finset 𝔼 → ℝ} {c A u δ : ℝ},
+    IsStage h I J 𝒞 c A u V K v k → 𝒯 V K → 0 < δ → δ ≤ 1 → 3 * δ ≤ c → c ≤ c₀ → 0 ≤ A →
+    A ≤ 1 / 4 → 0 ≤ u → Cs * u ≤ δ / 300 →
     ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
       (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
+      𝒯 V' K' ∧
+      IsStage h I J 𝒞 (c - 3 * δ) (A + 100 * u / δ ^ 2) (4800 * u ^ 2 / δ ^ 2) V' K' v' k' ∧
+      ‖R‖ ≤ J * (Fintype.card 𝔼 * (Real.exp (-((c - 3 * δ) * n₀)) * (4800 * u ^ 2 / δ ^ 2))) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
+        ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U
+
+/-- The rule without a symmetry. -/
+theorem IsPatternSpace.hasStepRule (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) (c₀ : ℝ) :
+    HasStepRule h I J 𝒞 n₀ 1 c₀ fun _ _ ↦ True := fun hs _ hδ hδ1 hc _ hA0 hA hu0 hu ↦ by
+  obtain ⟨U, R, E, V', K', v', k', H⟩ :=
+    hs.exists_next h𝒞 hJ hh hI hn₀ hδ hδ1 hc hA0 hA hu0 (by linarith)
+  exact ⟨U, R, E, V', K', v', k', trivial, H⟩
+
+/-- **Finitely many steps.** -/
+theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
+    {Cs c₀ : ℝ} {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
+      (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
+    (hrule : HasStepRule h I J 𝒞 n₀ Cs c₀ 𝒯) (h𝒯 : 𝒯 V K) (hCs : 1 ≤ Cs) (hJ : 0 < J)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    {c' : ℝ} (hc' : 0 ≤ c') (hc : c' + 6 * δ ≤ c)
+    (hc₀ : c' + 6 * δ ≤ c₀) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u)
+    (hA : A + 200 * u / δ ^ 2 ≤ 1 / 4) (hCu : Cs * u ≤ δ ^ 2 / 153600)
+    (n : ℕ) :
+    ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
+      (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
+      𝒯 V' K' ∧
       IsStage h I J 𝒞 (c' + 6 * δ * (1 / 2) ^ n)
         (A + 200 * u / δ ^ 2 * (1 - (1 / 2) ^ n)) (u * (1 / 32) ^ n) V' K' v' k' ∧
       ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(c' * n₀))) * (1 - (1 / 2) ^ n) ∧
@@ -193,6 +241,7 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       IsQuasiLocal h I J 𝒞 (c' + 6 * δ) (c' + 6 * δ * (1 / 2) ^ n)
         (1048 * u / δ ^ 2 * (1 - (1 / 2) ^ n)) U ∧
       IsNearlyLocal 𝒞 (16 * u * (1 - (1 / 2) ^ n)) U := by
+  have hu : u ≤ δ ^ 2 / 153600 := (le_mul_of_one_le_left hu0 hCs).trans hCu
   have hmonoStage : ∀ {c₁ c₂ A₁ A₂ u₁ u₂ : ℝ} {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
       {v k : Finset 𝔼 → ℝ}, IsStage h I J 𝒞 c₁ A₁ u₁ V K v k → c₂ ≤ c₁ → A₁ ≤ A₂ → u₁ ≤ u₂ →
         IsStage h I J 𝒞 c₂ A₂ u₂ V K v k := fun hs hc hA hu ↦
@@ -201,11 +250,11 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       creator_weight := hs.creator_weight.mono hs.creator_nonneg hc hu }
   induction n with
   | zero =>
-    refine ⟨1, 0, 0, V, K, v, k, hmonoStage hs (by simpa using hc) (by simp) (by simp), by simp,
+    refine ⟨1, 0, 0, V, K, v, k, h𝒯, hmonoStage hs (by simpa using hc) (by simp) (by simp), by simp,
       ?_, fun F _ _ ψ hψ ↦ hψ, isQuasiLocal_one hJ (by simp), fun X₀ A _ ↦ by simp⟩
     simpa using IsEquivalent.refl
   | succ n ih =>
-    obtain ⟨U, R, E, V', K', v', k', hs', hR, hU, hF, hQ, hN⟩ := ih
+    obtain ⟨U, R, E, V', K', v', k', h𝒯', hs', hR, hU, hF, hQ, hN⟩ := ih
     set p : ℝ := (1 / 2) ^ n with hp
     have hp0 : 0 < p := by positivity
     have hp1 : p ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
@@ -219,20 +268,12 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       refine le_trans ?_ hA
       have : 0 ≤ 200 * u / δ ^ 2 := by positivity
       nlinarith
-    have hsmall : u * p ^ 5 ≤ δ * p / 300 := by
-      have h1 : p ^ 5 ≤ p := by
-        calc p ^ 5 = p ^ 4 * p := by ring
-          _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
-          _ = p := one_mul p
-      have h2 : u ≤ δ / 300 := hu.trans (by nlinarith)
-      calc u * p ^ 5 ≤ u * p := mul_le_mul_of_nonneg_left h1 hu0
-        _ ≤ δ / 300 * p := mul_le_mul_of_nonneg_right h2 hp0.le
-        _ = _ := by ring
-    obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, hs₁, hR₁, hU₁, hF₁, hQ₁, hN₁⟩ :=
-      hs'.exists_next h𝒞 hJ hh hI hn₀ hδp (by nlinarith) (by nlinarith) (by
+    have hsmall' := small_step hδ hδ1 (mul_nonneg (by linarith) hu0) hCu hp0 hp1
+    obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, h𝒯₁, hs₁, hR₁, hU₁, hF₁, hQ₁, hN₁⟩ :=
+      hrule hs' h𝒯' hδp (by nlinarith) (by nlinarith) (by nlinarith) (by
         have : 0 ≤ 200 * u / δ ^ 2 := by positivity
         have : 0 ≤ 1 - p := by linarith
-        positivity) hA' (by positivity) hsmall
+        positivity) hA' (by positivity) hsmall'
     -- the new sizes
     have hθ : 4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2 = 4800 * (u / δ ^ 2) * u * p ^ 8 := by
       field_simp
@@ -272,7 +313,7 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       calc ‖U₁ * T‖ * ‖U₁‖ ≤ ‖U₁ * T‖ := mul_le_of_le_one_right (norm_nonneg _) h1
         _ ≤ ‖U₁‖ * ‖T‖ := norm_mul_le _ _
         _ ≤ ‖T‖ := mul_le_of_le_one_left (norm_nonneg _) h1
-    refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, v₁, k₁, hstage, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, v₁, k₁, h𝒯₁, hstage, ?_, ?_, ?_, ?_, ?_⟩
     · refine (norm_add_le _ _).trans ((add_le_add ((hU₁n R).trans hR) hR₁').trans (le_of_eq ?_))
       rw [hp2]; ring
     · have h1 := hU.trans (hU₁.add ((E : ℂ) • 1 + R))
@@ -558,19 +599,24 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg h2 h1]
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
-/-- **The transformation, with bounds on both sides.** The setting is that of
-`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` such that `U`
-preserves the closed spaces that all `𝒞_X` preserve and the domain of `H₀`, `H` is `E` up to `η` on
-the functions that `U` maps to the functions on the patterns, `U` is quasi-local and nearly local,
-and `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ C a ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain of `H`. -/
-theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
+/-- **The transformation from a rule for the steps.** The interaction is, up to a constant and a
+small operator, a stage with creators of the size `a`, and there is a rule for the steps with the constant
+`C_s`. The conclusions are those of `LGT.PatternGap.exists_transform_two_sided`; `a₀` and `C` depend
+on `κ₀` and `C_s` only. -/
+theorem exists_transform_of_rule {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs : 1 ≤ Cs) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
+        (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {a : ℝ},
       0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
-      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
-      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      HasStepRule h I J 𝒞 n₀ Cs κ₀ 𝒯 → 0 ≤ a → a ≤ a₀ →
+      (∃ (e : ℝ) (R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+        (N K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (ν k : Finset 𝔼 → ℝ),
+        ∑ X, V X = (e : ℂ) • 1 + R + (∑ X, N X + ∑ X, (K X + star (K X))) ∧
+        ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) ∧
+        IsStage h I J 𝒞 (κ₀ - min κ₀ 1 / 4) (Cs * (16 / min κ₀ 1 * a)) a N K ν k ∧ 𝒯 N K) →
       ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
         U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
         (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
@@ -593,44 +639,32 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
   set δ : ℝ := m / 24 with hδ
   have hδ0 : 0 < δ := by positivity
   have hδ1 : δ ≤ 1 := by rw [hδ]; linarith
-  set C : ℝ := 16 / m + 1048 / δ ^ 2 with hC
+  set C : ℝ := Cs * (16 / m) + 1048 / δ ^ 2 with hC
+  have hCs0 : 0 < Cs := by linarith
   have hC0 : 0 < C := by positivity
-  refine ⟨min (1 / (4 * C)) (δ ^ 2 / 153600), C, lt_min (by positivity) (by positivity), hC0.le, ?_,
-    ?_⟩
-  · calc C * min (1 / (4 * C)) (δ ^ 2 / 153600) ≤ C * (1 / (4 * C)) :=
+  have hC1 : 16 / m + 1048 / δ ^ 2 ≤ C :=
+    add_le_add (le_mul_of_one_le_left (by positivity) hCs) le_rfl
+  refine ⟨min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)), C, lt_min (by positivity) (by positivity),
+    hC0.le, ?_, ?_⟩
+  · calc C * min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)) ≤ C * (1 / (4 * C)) :=
           mul_le_mul_of_nonneg_left (min_le_left _ _) hC0.le
       _ = 1 / 4 := by field_simp
-  intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  rintro 𝔼 κ B _ _ _ h I J n₀ 𝒞 𝒯 V a hJ hn₀ hh hI hrule ha0 ha
+    ⟨e₁, R₁, N, K, ν, k, hVsum, hR₀, hstage, h𝒯⟩
   classical
   have ha1 : C * a ≤ 1 / 4 := by
     calc C * a ≤ C * (1 / (4 * C)) := mul_le_mul_of_nonneg_left (ha.trans (min_le_left _ _)) hC0.le
       _ = 1 / 4 := by field_simp
-  have ha2 : a ≤ δ ^ 2 / 153600 := ha.trans (min_le_right _ _)
+  have ha2' : Cs * a ≤ δ ^ 2 / 153600 := by
+    calc Cs * a ≤ Cs * (δ ^ 2 / (153600 * Cs)) :=
+          mul_le_mul_of_nonneg_left (ha.trans (min_le_right _ _)) hCs0.le
+      _ = _ := by field_simp
+  have ha2 : a ≤ δ ^ 2 / 153600 := (le_mul_of_one_le_left ha0 hCs).trans ha2'
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
     rcases hh b x with h0 | h0
     exacts [h0.ge, hJ.le.trans h0]
-  -- the parts of the interaction
-  choose e R N hTe hR0 hRn hNm hNs hNP hNc using fun X ↦
-    h𝒞.exists_parts hJ (hV.mem X) (hVs X) (hV.nonneg X) (hV.column X)
   set c : ℝ := κ₀ - m / 4 with hc
   have hc34 : κ₀ / 2 + 6 * δ ≤ c := by rw [hc, hδ]; linarith
-  have hstage : IsStage h I J 𝒞 c (16 / m * a) a N (fun X ↦ creatorPart h I X (V X))
-      (fun X ↦ 2 * v X) v :=
-    { bounded := ⟨hNm, fun X ↦ mul_nonneg zero_le_two (hV.nonneg X), hNc⟩
-      isSelfAdjoint := hNs
-      mul_pattern := hNP
-      weight := by
-        have h1 := (hw.const_mul (r := 2) (by norm_num)).one_add_card_mul (δ := m / 4)
-          (fun X ↦ mul_nonneg zero_le_two (hV.nonneg X)) (by positivity) (by linarith)
-          (by positivity)
-        refine fun e' ↦ (h1 e').trans (le_of_eq ?_)
-        field_simp; ring
-      creator_mem := fun X ↦ h𝒞.creatorPart_mem (hV.mem X)
-      creator_mul := fun X ↦ creatorPart_mul_patternCut
-      mul_creator := fun X ↦ patternCut_mul_creatorPart
-      creator_nonneg := hV.nonneg
-      creator_column := fun X ↦ hasColumn_creatorPart hJ.le (hV.column X)
-      creator_weight := hw.mono hV.nonneg (by rw [hc]; linarith) le_rfl }
   set P : ℝ := J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) with hP
   have hP0 : 0 ≤ P := by positivity
   have hη : 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) = 3 * P := by rw [hP]; ring
@@ -639,25 +673,23 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
     obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (Real.exp_pos (-(κ₀ / 2 * n₀)))
       (by norm_num : (1 / 32 : ℝ) < 1)
     exact ⟨n, hn.le⟩
-  obtain ⟨U, R', E, V', K', v', k', hs', hR', hU, hF, hQ, hN⟩ :=
-    hstage.exists_iterate h𝒞 hJ hh hI hn₀ hδ0 hδ1 (c' := κ₀ / 2) (by positivity) hc34
-      (by positivity) ha0 (by
-      refine le_trans (le_of_le_of_eq ?_ (show 16 / m * a + 1048 * a / δ ^ 2 = C * a by
+  obtain ⟨U, R', E, V', K', v', k', -, hs', hR', hU, hF, hQ, hN⟩ :=
+    hstage.exists_iterate hrule h𝒯 hCs hJ hδ0 hδ1 (c' := κ₀ / 2) (by positivity) hc34
+      (by rw [hδ]; linarith) (by positivity) ha0 (by
+      refine le_trans (le_of_le_of_eq ?_ (show Cs * (16 / m * a) + 1048 * a / δ ^ 2 = C * a by
         rw [hC]; ring)) ha1
       gcongr
-      norm_num) ha2 n
+      norm_num) ha2' n
   have ha3 : a ≤ 1 := ha2.trans (by nlinarith)
   -- the size of the final `V'`
-  have hA' : 16 / m * a + 200 * a / δ ^ 2 * (1 - (1 / 2) ^ n) ≤ C * a := by
-    have h1 : C * a = 16 / m * a + 200 * a / δ ^ 2 * 1 + 848 * (a / δ ^ 2) := by rw [hC]; ring
+  have hA' : Cs * (16 / m * a) + 200 * a / δ ^ 2 * (1 - (1 / 2) ^ n) ≤ C * a := by
+    have h1 : C * a = Cs * (16 / m * a) + 200 * a / δ ^ 2 * 1 + 848 * (a / δ ^ 2) := by
+      rw [hC]; ring
     have h4 : 0 ≤ a / δ ^ 2 := by positivity
     rw [h1]
     have h2 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
     have h3 : 0 ≤ 200 * a / δ ^ 2 := by positivity
     nlinarith
-  -- the remainder of the first splitting
-  have hR₀ : ‖∑ X, R X‖ ≤ P :=
-    norm_sum_remainder_le hκ.le hJ.le hn₀ hV.nonneg hR0 hRn (fun e' ↦ (hw e').trans ha3)
   -- the remaining creators
   have hKn : ‖∑ X, (K' X + star (K' X))‖ ≤ P := by
     have h5 : 2 * a ≤ 1 := by nlinarith
@@ -667,34 +699,27 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
       _ ≤ J * (Fintype.card 𝔼 * (1 * Real.exp (-(κ₀ / 2 * n₀)))) := by gcongr
       _ = P := by rw [one_mul]
   -- the transformation of the whole interaction
-  have hVsum : ∑ X, V X = ((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) +
-      ∑ X, R X + (∑ X, N X + ∑ X, (creatorPart h I X (V X) + star (creatorPart h I X (V X)))) := by
-    rw [Finset.sum_congr rfl fun X _ ↦ hTe X]
-    simp only [Finset.sum_add_distrib]
-    push_cast
-    rw [Finset.sum_smul]
-    abel
-  have hU₁ := hU.add (((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ X, R X)
+  have hU₁ := hU.add (((e₁ : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + R₁)
   rw [← hVsum] at hU₁
   -- the error operator
   set W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
-    U * (∑ X, R X) * star U + R' + ∑ X, (K' X + star (K' X)) with hWdef
+    U * (R₁) * star U + R' + ∑ X, (K' X + star (K' X)) with hWdef
   have hUn := norm_le_one_of_mem_unitary hU.mem_unitary
   have hWn : ‖W‖ ≤ 3 * P := by
-    have h1 : ‖U * (∑ X, R X) * star U‖ ≤ P := by
+    have h1 : ‖U * (R₁) * star U‖ ≤ P := by
       refine (norm_mul_le _ _).trans ?_
       rw [norm_star]
-      calc ‖U * ∑ X, R X‖ * ‖U‖ ≤ ‖U * ∑ X, R X‖ := mul_le_of_le_one_right (norm_nonneg _) hUn
-        _ ≤ ‖U‖ * ‖∑ X, R X‖ := norm_mul_le _ _
-        _ ≤ ‖∑ X, R X‖ := mul_le_of_le_one_left (norm_nonneg _) hUn
+      calc ‖U * R₁‖ * ‖U‖ ≤ ‖U * R₁‖ := mul_le_of_le_one_right (norm_nonneg _) hUn
+        _ ≤ ‖U‖ * ‖R₁‖ := norm_mul_le _ _
+        _ ≤ ‖R₁‖ := mul_le_of_le_one_left (norm_nonneg _) hUn
         _ ≤ P := hR₀
     have h2 : ‖R'‖ ≤ P := hR'.trans (by
       have h3 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
       rw [← hP]; nlinarith)
     refine (norm_add₃_le).trans ?_
     linarith
-  set E₀ : ℝ := ∑ X, e X + E with hE₀
-  have hAA : U * (((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ X, R X) *
+  set E₀ : ℝ := e₁ + E with hE₀
+  have hAA : U * (((e₁ : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + R₁) *
       star U + ((E : ℂ) • 1 + R' + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) =
         (E₀ : ℂ) • 1 + W + ∑ X, V' X := by
     rw [mul_add, add_mul, mul_smul_comm, mul_one, smul_mul_assoc,
@@ -799,10 +824,75 @@ theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
         rw [hV0, add_zero]
       rw [h3, map_add, map_smul, hU2]
       rfl
-  · rw [hC]
-    exact (transform_size hm0 hm1 ha0 (n := n)).1
-  · rw [hC]
-    exact (transform_size hm0 hm1 ha0 (n := n)).2
+  · exact (transform_size hm0 hm1 ha0 (n := n)).1.trans (mul_le_mul_of_nonneg_right hC1 ha0)
+  · exact (transform_size hm0 hm1 ha0 (n := n)).2.trans (mul_le_mul_of_nonneg_right hC1 ha0)
+
+/-- **The transformation, with bounds on both sides.** The setting is that of
+`LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` such that `U`
+preserves the closed spaces that all `𝒞_X` preserve and the domain of `H₀`, `H` is `E` up to `η` on
+the functions that `U` maps to the functions on the patterns, `U` is quasi-local and nearly local,
+and `|⟨ψ, H ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ C a ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain of `H`. -/
+theorem exists_transform_two_sided {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
+      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+        (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+        (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+          Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+            C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
+              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U ∧
+        ∃ A', IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) A' := by
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_of_rule hκ (Cs := 1) le_rfl
+  refine ⟨min a₀ 1, C, lt_min ha₀ one_pos, hC,
+    (mul_le_mul_of_nonneg_left (min_le_left _ _) hC).trans hCa, ?_⟩
+  intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  classical
+  refine H (𝒯 := fun _ _ ↦ True) hJ hn₀ hh hI (h𝒞.hasStepRule hJ hh hI hn₀ κ₀) ha0
+    (ha.trans (min_le_left _ _)) ?_
+  set m : ℝ := min κ₀ 1 with hm
+  have hm0 : 0 < m := lt_min hκ one_pos
+  have hm1 : m ≤ 1 := min_le_right _ _
+  -- the parts of the interaction
+  choose e R N hTe hR0 hRn hNm hNs hNP hNc using fun X ↦
+    h𝒞.exists_parts hJ (hV.mem X) (hVs X) (hV.nonneg X) (hV.column X)
+  set c : ℝ := κ₀ - m / 4 with hc
+  have hstage : IsStage h I J 𝒞 c (1 * (16 / m * a)) a N (fun X ↦ creatorPart h I X (V X))
+      (fun X ↦ 2 * v X) v :=
+    { bounded := ⟨hNm, fun X ↦ mul_nonneg zero_le_two (hV.nonneg X), hNc⟩
+      isSelfAdjoint := hNs
+      mul_pattern := hNP
+      weight := by
+        have h1 := (hw.const_mul (r := 2) (by norm_num)).one_add_card_mul (δ := m / 4)
+          (fun X ↦ mul_nonneg zero_le_two (hV.nonneg X)) (by positivity) (by linarith)
+          (by positivity)
+        refine fun e' ↦ (h1 e').trans (le_of_eq ?_)
+        field_simp; ring
+      creator_mem := fun X ↦ h𝒞.creatorPart_mem (hV.mem X)
+      creator_mul := fun X ↦ creatorPart_mul_patternCut
+      mul_creator := fun X ↦ patternCut_mul_creatorPart
+      creator_nonneg := hV.nonneg
+      creator_column := fun X ↦ hasColumn_creatorPart hJ.le (hV.column X)
+      creator_weight := hw.mono hV.nonneg (by rw [hc]; linarith) le_rfl }
+  refine ⟨∑ X, e X, ∑ X, R X, N, _, _, v, ?_, ?_, hstage, trivial⟩
+  · rw [Finset.sum_congr rfl fun X _ ↦ hTe X]
+    simp only [Finset.sum_add_distrib]
+    push_cast
+    rw [Finset.sum_smul]
+    abel
+  · exact norm_sum_remainder_le hκ.le hJ.le hn₀ hV.nonneg hR0 hRn
+      fun e' ↦ (hw e').trans (ha.trans (min_le_right _ _))
 
 /-- **The transformation.** The setting is that of `LGT.PatternGap.exists_gap`. There are a unitary
 operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
