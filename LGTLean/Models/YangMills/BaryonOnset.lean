@@ -485,6 +485,49 @@ theorem minMaxValueOn_numberSector_le {a : E → ℝ} {c Δ v c' Δ' v' s : ℝ}
   rw [h5] at h6
   linarith
 
+/-- The energies for all masses are bounded below. -/
+theorem bddBelow_minMaxBoundsOn_massiveHamiltonian {a : E → ℝ} {c Δ v : ℝ} {k d : ℕ}
+    (hb : IsLinkBasis μ hD hU T b ev o c)
+    (hK : IsWeaklyCoupled (massiveCouplings Λ hT a β plaq m ε) T
+      (fun _ ↦ basis n) (fun _ ↦ parity) (fun x ↦ massiveVacuum n (m x)) (fun _ s ↦ (-1) ^ s.card)
+      (fun x s ↦ m x * s.card) a c Δ v k d) (m₁ : V → ℝ)
+    (L : Submodule ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) (i : ℕ) :
+    BddBelow (minMaxBoundsOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+      (massiveHamiltonian hT β plaq ε a m₁) L i) := by
+  obtain ⟨c₀, hc₀⟩ := exists_mul_le_fermionicHamiltonian (Λ := Λ)
+    (K := massiveCouplings Λ hT a β plaq m₁ ε) μ hb.haarInner_eq hb.casimir_eq (fun k ↦ by
+      by_cases hk : k = o
+      · rw [hk, hb.ev_vacuum]
+      · exact hK.link_gap.pos.le.trans (hb.le_ev k hk)) (fun _ ↦ rfl)
+    (fun e ↦ (pos_of_mul_pos_left (hK.isWeak.gap_pos.trans_le (hK.le_link e))
+      hK.link_gap.pos.le).le) fun v ↦ isFermionSite_massiveMatter D (m₁ v)
+  exact ⟨c₀, fun e he ↦ le_of_mem_minMaxBoundsOn (fun Φ _ ↦ hc₀ Φ) he⟩
+
+/-- **A chemical potential shifts the lowest energy with `N₀` fermions by `-s N₀`.** -/
+theorem minMaxValueOn_numberSector_sub {a : E → ℝ} (s : ℝ) {N₀ : ℕ}
+    (hne : numberSector D Λ m N₀ ≠ ⊥)
+    (hbdd : BddBelow (minMaxBoundsOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+      (massiveHamiltonian hT β plaq ε a fun v ↦ m v - s) (numberSector D Λ m N₀) 0)) :
+    minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+        (massiveHamiltonian hT β plaq ε a m) (numberSector D Λ m N₀) 0 =
+      minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+        (massiveHamiltonian hT β plaq ε a fun v ↦ m v - s) (numberSector D Λ m N₀) 0 +
+          s * N₀ := by
+  obtain ⟨Φ₀, hΦ₀, hΦ₀0⟩ := (Submodule.ne_bot_iff _).1 hne
+  rw [← minMaxValueOn_smul_one_add (minMaxBoundsOn_nonempty
+    ((Submodule.span_singleton_le_iff_mem _ _).2 hΦ₀) (finrank_span_singleton hΦ₀0)) hbdd]
+  have h1 : ∀ Φ ∈ numberSector D Λ m N₀, (basisInner (productBasis (fun _ : V ↦ basis n)
+      fun _ : E ↦ b) Φ (massiveHamiltonian hT β plaq ε a m Φ)).re =
+        (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ
+          ((((s * N₀ : ℝ) : ℂ) • 1 + massiveHamiltonian hT β plaq ε a fun v ↦ m v - s) Φ)).re :=
+    fun Φ hΦ ↦ by
+      rw [LinearMap.add_apply, map_add, Complex.add_re, re_basisInner_massiveHamiltonian_sub s hΦ,
+        LinearMap.smul_apply, one_apply_eq_self, map_smul, smul_eq_mul, Complex.re_ofReal_mul]
+      ring
+  refine congrArg sInf (Set.ext fun e ↦ exists_congr fun W ↦ and_congr_right fun hW ↦
+    and_congr_right fun _ ↦ forall₂_congr fun Φ hΦ ↦ ?_)
+  rw [h1 Φ (hW hΦ)]
+
 end Sector
 
 end YangMills

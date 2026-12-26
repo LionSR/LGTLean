@@ -32,6 +32,7 @@ import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
 import LGTLean.Examples.BaryonDecay
 import LGTLean.Examples.BaryonOnset
+import LGTLean.Examples.BaryonOnsetSecondOrder
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
@@ -405,6 +406,7 @@ import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
+import LGTLean.Examples.QuarkMatterDensity
 import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
@@ -1260,6 +1262,7 @@ import LGTLean.Models.YangMills.ReflectedTrace
 import LGTLean.Models.YangMills.RegisterSize
 import LGTLean.Models.YangMills.RepresentationLabels
 import LGTLean.Models.YangMills.Screening
+import LGTLean.Models.YangMills.SecondOrderVacuum
 import LGTLean.Models.YangMills.SignCharacters
 import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.Models.YangMills.SignCover
@@ -1288,6 +1291,7 @@ import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
+import LGTLean.Models.YangMills.VacuumCreation
 import LGTLean.Models.YangMills.VacuumGaugeInvariance
 import LGTLean.Models.YangMills.VacuumHeightCutoff
 import LGTLean.Models.YangMills.VacuumLink
@@ -1775,6 +1779,7 @@ import LGTLean.Net.SchriefferWolff.LevelInverse
 import LGTLean.Net.SchriefferWolff.LocalBlocks
 import LGTLean.Net.SchriefferWolff.LocalTerms
 import LGTLean.Net.SchriefferWolff.LowestEnergy
+import LGTLean.Net.SchriefferWolff.LowestMinMax
 import LGTLean.Net.SchriefferWolff.MonomialFamily
 import LGTLean.Net.SchriefferWolff.NestedCommutators
 import LGTLean.Net.SchriefferWolff.Perturbation
@@ -2455,6 +2460,7 @@ import LGTLean.Reduction.ProductVacuum.PolymerGas
 import LGTLean.Reduction.ProductVacuum.PolymerSources
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
 import LGTLean.Reduction.ProductVacuum.RelativeGap
+import LGTLean.Reduction.ProductVacuum.SecondOrderEnergy
 import LGTLean.Reduction.ProductVacuum.SectorEnergy
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
