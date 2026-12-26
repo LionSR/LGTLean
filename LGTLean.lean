@@ -1836,6 +1836,7 @@ import LGTLean.Realization.SpinOneExchange
 import LGTLean.Realization.SpinOneExchangeRates
 import LGTLean.Realization.SpinRepresentative
 import LGTLean.Realization.SpinSU2Fermion
+import LGTLean.Realization.SplitLink
 import LGTLean.Realization.StaggeredDirac
 import LGTLean.Realization.StaggeredFermion
 import LGTLean.Realization.StaggeredVacuum
