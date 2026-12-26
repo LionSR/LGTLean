@@ -17,7 +17,8 @@ the chain, for example their infimum. Then the energy of the string between `x` 
 
 This is one half of the statement that a long string is not the lowest state with its static
 charges. The other half, a state with two screened charges whose energy above the vacuum is bounded
-in the distance, is not proved here.
+in the distance, is `LGT.YangMills.MatterSites.exists_screened_family`, and
+`LGT.YangMills.exists_metastable_string` combines the two.
 -/
 
 open Matrix ManyBody Module LGT.CompactGroup LGT.PatternGap LGT.ProductVacuum LGT.FluxTail
@@ -40,8 +41,30 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
   {f : (Σ J, d J × d J) → ℕ} {o : Σ J, d J × d J} {C : ι → ℝ} {A : ι}
   {L x y : ℕ} {a M θ c K : ℝ} {t : Fin L → ℂ} {σ : Fin (L + 1) → Bool} {r : Fin (L + 1) ↪ ℕ}
 
+/-- A link without flux in place of any other state keeps the idle factors in their idle states. -/
+theorem siteUnit_mem_idleSpace (e : Fin L) (k : (Σ J, d J × d J) × Finset n)
+    {ψ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n)}
+    (hψ : ψ ∈ idleSpace b L o) :
+    siteUnit (Finsupp.basisSingleOne : Module.Basis ((Σ J, d J × d J) × Finset n) ℂ _) (.inl e)
+      (o, ∅) k ψ ∈ idleSpace b L o := by
+  classical
+  refine mem_idleSpace fun z hz ↦ ?_
+  rw [siteUnit_apply] at hz
+  split_ifs at hz with h
+  swap
+  · exact (hz rfl).elim
+  obtain ⟨h1, h2⟩ := idle_of_mem_idleSpace hψ hz
+  refine ⟨fun e' ↦ ?_, fun v ↦ ?_⟩
+  · by_cases he : e' = e
+    · rw [he, h]
+    · have h3 := h1 e'
+      rwa [Function.update_of_ne fun h0 ↦ he (Sum.inl_injective h0)] at h3
+  · have h3 := h2 v
+    rwa [Function.update_of_ne Sum.inr_ne_inl] at h3
+
 /-- **The energy of the string grows with its length.** Let `E₀` be a lower bound of the energies of
-all states of the chain. Then the energy of a long-lived string of the length `y - x` is at least
+all states of the chain, with the idle factors in their idle states. Then the energy of a long-lived
+string of the length `y - x` is at least
 `E₀ + (y - x) (a C(A) (1 - K θ / (a c)) - 4 N θ)`. -/
 theorem IsLongLivedString.le_energyForm (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) (hC : ∀ J, 0 ≤ C J) (hCo : C o.1 = 0)
@@ -49,7 +72,8 @@ theorem IsLongLivedString.le_energyForm (hU : ∀ g, D g ∈ Matrix.unitaryGroup
     {hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)}
     {Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n)}
     (hΦ : IsLongLivedString b C σ o A x y a M θ c K t r hHs Φ) {E₀ : ℝ}
-    (hE : IsFormBound (bareEnergy (n := n) C σ a M) (∑ e, stringHop b t r e) E₀) :
+    (hE : IsFormBound (idleSpace b L o : Set _) (bareEnergy (n := n) C σ a M)
+      (∑ e, stringHop b t r e) E₀) :
     E₀ + (y - x : ℕ) * (a * C A * (1 - K * (θ / (a * c))) - 4 * Fintype.card n * θ) ≤
       energyForm (bareEnergy C σ a M) (∑ e, stringHop b t r e) Φ := by
   classical
@@ -88,7 +112,8 @@ theorem IsLongLivedString.le_energyForm (hU : ∀ g, D g ∈ Matrix.unitaryGroup
     (β := fun p ↦ p.elim) (t := t) (o := o) hF hUl r (∅ : Finset n) (ev := fun k ↦ C k.1) hCo
     (fun k ↦ hC _) (a := fun _ ↦ a) (fun _ ↦ h.coupling_pos.le)
     (M := fun v ν ↦ M * quarkDefect σ v ν) (fun v ν ↦ mul_nonneg hM0 (quarkDefect_nonneg _ _)) S
-    (by rw [hsum]; exact hE) hΦ.norm_eq_one hd
+    (fun e _ z hz k ↦ siteUnit_mem_idleSpace e k hz) (by rw [hsum]; exact hE) hΦ.mem_idleSpace
+    hΦ.norm_eq_one hd
   rw [hsum] at h1
   refine le_trans ?_ h1
   -- the terms on the string

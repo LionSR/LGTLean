@@ -10,7 +10,8 @@ import LGTLean.Models.YangMills.StringEnergy
 
 The sum of the configurations `LGT.YangMills.MatterSites.stringConfig` over the colours of the
 vertices between `x` and `y`, with fixed colours `a` at `x` and `c` at `y`, is a state of the sector
-of the two static charges (`LGT.YangMills.MatterSites.isStringState_stringVector`). It is the matrix
+of the two static charges, and so is every combination of them for given vectors of colours at the
+ends (`LGT.YangMills.MatterSites.isStringState_endsVector`). It is the matrix
 element `(a, c)` of the product of the link variables between `x` and `y`, up to a factor and the
 complex conjugation of the representation basis. So a unit vector of the sector with the energies of
 the reference exists (`LGT.YangMills.MatterSites.exists_unit_stringState`).
@@ -267,68 +268,138 @@ theorem gaugeL2_stringConfig_outer (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep 
     exact h3
 
 include hl hr hM in
+/-- The rotations at the left end of the string. -/
+theorem gaugeL2_stringVector_left (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
+    (hμ : ∀ v h, ((matter v).charge h).val (bm (μ v)) = bm (μ v)) (hxy : x < y) (hyL : y ≤ L)
+    {v : Fin (L + 1)} (hv : (v : ℕ) = x) (g : G) (a : d A) :
+    gaugeL2 b bm (chain L) matter (Pi.mulSingle v g) (stringVector L x y o μ₀ μ a c) =
+      ∑ a', R.rep A g a' a • stringVector L x y o μ₀ μ a' c := by
+  rw [stringVector, map_sum]
+  simp only [gaugeL2_stringConfig_left hl hr hM hb hO hμ hxy hyL hv]
+  rw [Finset.sum_comm]
+  simp only [stringVector, Finset.smul_sum]
+
+include hl hr hM in
+/-- The rotations at the right end of the string. -/
+theorem gaugeL2_stringVector_right (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
+    (hμ : ∀ v h, ((matter v).charge h).val (bm (μ v)) = bm (μ v)) (hxy : x < y) (hyL : y ≤ L)
+    {v : Fin (L + 1)} (hv : (v : ℕ) = y) (g : G) (c : d A) :
+    gaugeL2 b bm (chain L) matter (Pi.mulSingle v g) (stringVector L x y o μ₀ μ a c) =
+      ∑ c', conjRep (R.rep A) g c' c • stringVector L x y o μ₀ μ a c' := by
+  rw [stringVector, map_sum]
+  simp only [gaugeL2_stringConfig_right hl hr hM hb hO hμ hxy hyL hv]
+  rw [Finset.sum_comm]
+  simp only [stringVector, Finset.smul_sum]
+  rfl
+
+variable (L o μ₀ μ x y) in
+/-- **The bare string with the colour vectors `u` and `u'`** at its ends, not normalized. -/
+def endsVector (u u' : d A → ℂ) : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × m) :=
+  ∑ a, u a • ∑ c, u' c • stringVector L x y o μ₀ μ a c
+
+include hl hr hM in
 /-- **The bare string is in the sector of the static charges.** -/
-theorem isStringState_stringVector (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
-    (hμ : ∀ v h, ((matter v).charge h).val (bm (μ v)) = bm (μ v)) (hxy : x < y) (hyL : y ≤ L) :
-    IsStringState R b bm matter A x y (Pi.single a 1) (Pi.single c 1)
-      (stringVector L x y o μ₀ μ a c) where
+theorem isStringState_endsVector (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
+    (hμ : ∀ v h, ((matter v).charge h).val (bm (μ v)) = bm (μ v)) (hxy : x < y) (hyL : y ≤ L)
+    (u u' : d A → ℂ) :
+    IsStringState R b bm matter A x y u u' (endsVector L x y o μ₀ μ u u') where
   fixed v h1 h2 h := by
-    by_cases h3 : x < (v : ℕ) ∧ (v : ℕ) < y
-    · exact gaugeL2_stringVector_inner hl hr hM hb hμ hyL h3.1 h3.2 h
-    · rw [stringVector, map_sum]
-      exact Finset.sum_congr rfl fun k _ ↦
-        gaugeL2_stringConfig_outer hl hr hM hb hO hμ (by omega) (by omega) h k
-  left v hv := fun r hr' ↦ by
-    have h1 : ∀ g, gaugeL2 b bm (chain L) matter (Pi.mulSingle v g)
-        (stringVector L x y o μ₀ μ a c) =
-        ∑ a', R.rep A g a' a • stringVector L x y o μ₀ μ a' c := fun g ↦ by
-      rw [stringVector, map_sum]
-      simp only [gaugeL2_stringConfig_left hl hr hM hb hO hμ hxy hyL hv]
-      rw [Finset.sum_comm]
-      simp only [stringVector, Finset.smul_sum]
-    have h2 : ∀ a', ∑ g ∈ r.support, r g * R.rep A g a' a = 0 := fun a' ↦ by
-      have h3 := congrFun hr' a'
-      simpa [Finsupp.sum, Finset.sum_apply] using h3
-    simp only [Finsupp.sum, h1, Finset.smul_sum, smul_smul]
+    have h4 : ∀ a c : d A, gaugeL2 b bm (chain L) matter (Pi.mulSingle v h)
+        (stringVector L x y o μ₀ μ a c) = stringVector L x y o μ₀ μ a c := fun a c ↦ by
+      by_cases h3 : x < (v : ℕ) ∧ (v : ℕ) < y
+      · exact gaugeL2_stringVector_inner hl hr hM hb hμ hyL h3.1 h3.2 h
+      · rw [stringVector, map_sum]
+        exact Finset.sum_congr rfl fun k _ ↦
+          gaugeL2_stringConfig_outer hl hr hM hb hO hμ (by omega) (by omega) h k
+    simp only [endsVector, map_sum, map_smul, h4]
+  left v hv := by
+    refine sum_smul_mem_transformsLike (ψ := fun a ↦ ∑ c, u' c • stringVector L x y o μ₀ μ a c)
+      (fun g a ↦ ?_) u
+    simp only [map_sum, map_smul, gaugeL2_stringVector_left hl hr hM hb hO hμ hxy hyL hv,
+      Finset.smul_sum]
     rw [Finset.sum_comm]
-    simp only [← Finset.sum_smul, h2, zero_smul, Finset.sum_const_zero]
-  right v hv := fun r hr' ↦ by
-    have h1 : ∀ g, gaugeL2 b bm (chain L) matter (Pi.mulSingle v g)
-        (stringVector L x y o μ₀ μ a c) =
-        ∑ c', star (R.rep A g c' c) • stringVector L x y o μ₀ μ a c' := fun g ↦ by
-      rw [stringVector, map_sum]
-      simp only [gaugeL2_stringConfig_right hl hr hM hb hO hμ hxy hyL hv]
-      rw [Finset.sum_comm]
-      simp only [stringVector, Finset.smul_sum]
-    have h2 : ∀ c', ∑ g ∈ r.support, r g * star (R.rep A g c' c) = 0 := fun c' ↦ by
-      have h3 := congrFun hr' c'
-      simpa [Finsupp.sum, Finset.sum_apply, conjRep] using h3
-    simp only [Finsupp.sum, h1, Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm]
-    simp only [← Finset.sum_smul, h2, zero_smul, Finset.sum_const_zero]
+    exact Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun c _ ↦ smul_comm _ _ _
+  right v hv := by
+    refine Submodule.sum_mem _ fun a _ ↦ Submodule.smul_mem _ _ (sum_smul_mem_transformsLike
+      (ψ := fun c ↦ stringVector L x y o μ₀ μ a c) (fun g c ↦ ?_) u')
+    exact gaugeL2_stringVector_right hl hr hM hb hO hμ hxy hyL hv g c
+
+theorem exists_eq_of_endsVector_ne_zero {u u' : d A → ℂ}
+    {z : Fin L ⊕ Fin (L + 1) → (Σ J, d J × d J) × m}
+    (h : endsVector L x y o μ₀ μ u u' z ≠ 0) :
+    ∃ (a c : d A) (k : _), z = stringConfig L o μ₀ μ x y a c k := by
+  rw [endsVector, lp.coeFn_sum, Finset.sum_apply] at h
+  obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply] at ha
+  obtain ⟨c, -, hc⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul ha)
+  rw [lp.coeFn_smul, Pi.smul_apply] at hc
+  obtain ⟨k, hk⟩ := exists_eq_of_stringVector_ne_zero (right_ne_zero_of_mul hc)
+  exact ⟨a, c, k, hk⟩
+
+/-- The colours at the ends can be read off from the configuration. -/
+theorem stringVector_apply_of_ne (hxy : x < y) (hyL : y ≤ L) {a c a' c' : d A}
+    (h : a' ≠ a ∨ c' ≠ c) (k : {v // v ∈ Finset.Ioo x y} → d A) :
+    stringVector L x y o μ₀ μ a' c' (stringConfig L o μ₀ μ x y a c k) = 0 := by
+  by_contra h0
+  obtain ⟨k', hk'⟩ := exists_eq_of_stringVector_ne_zero h0
+  have h1 : ∀ e : Fin L, x ≤ e → (e : ℕ) < y →
+      stringColour x y a c k e = stringColour x y a' c' k' e ∧
+        stringColour x y a c k (e + 1) = stringColour x y a' c' k' (e + 1) := fun e h2 h3 ↦ by
+    have h4 := congrFun hk' (.inl e)
+    rw [stringConfig, stringConfig, ite_eq_left ⟨h2, h3⟩, ite_eq_left ⟨h2, h3⟩] at h4
+    exact Prod.mk.inj (eq_of_heq (Sigma.mk.inj (congrArg Prod.fst h4)).2)
+  rcases h with h | h
+  · have h2 := (h1 ⟨x, by omega⟩ le_rfl hxy).1
+    simp only at h2
+    rw [stringColour_of_le le_rfl, stringColour_of_le le_rfl] at h2
+    exact h h2.symm
+  · have h2 := (h1 ⟨y - 1, by omega⟩ (by simp only; omega) (by simp only; omega)).2
+    simp only at h2
+    rw [stringColour_of_ge hxy (by omega), stringColour_of_ge hxy (by omega)] at h2
+    exact h h2.symm
+
+theorem endsVector_ne_zero (hxy : x < y) (hyL : y ≤ L) {u u' : d A → ℂ} (hu : u ≠ 0)
+    (hu' : u' ≠ 0) : endsVector L x y o μ₀ μ u u' ≠ 0 := by
+  classical
+  obtain ⟨a, ha⟩ := Function.ne_iff.1 hu
+  obtain ⟨c, hc⟩ := Function.ne_iff.1 hu'
+  intro h
+  obtain ⟨z, hz⟩ : ∃ z, stringVector L x y o μ₀ μ a c z ≠ 0 := by
+    by_contra! h0
+    exact stringVector_ne_zero (lp.ext (funext h0))
+  obtain ⟨k, rfl⟩ := exists_eq_of_stringVector_ne_zero hz
+  have h1 : endsVector L x y o μ₀ μ u u' (stringConfig L o μ₀ μ x y a c k) = 0 := by rw [h]; rfl
+  rw [endsVector, lp.coeFn_sum, Finset.sum_apply, Finset.sum_eq_single a (fun a' _ ha' ↦ ?_)
+    fun h ↦ (h (Finset.mem_univ a)).elim] at h1
+  · rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply,
+      Finset.sum_eq_single c (fun c' _ hc' ↦ ?_) fun h ↦ (h (Finset.mem_univ c)).elim,
+      lp.coeFn_smul, Pi.smul_apply] at h1
+    · exact mul_ne_zero ha (mul_ne_zero hc hz) h1
+    · rw [lp.coeFn_smul, Pi.smul_apply, stringVector_apply_of_ne hxy hyL (.inr hc') k, smul_zero]
+  · rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply]
+    simp only [lp.coeFn_smul, Pi.smul_apply, stringVector_apply_of_ne hxy hyL (.inl ha') k,
+      smul_zero, Finset.sum_const_zero]
 
 include hl hr hM in
 /-- **A unit vector of the sector with the energies of the reference exists.** -/
 theorem exists_unit_stringState (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
     (hμ : ∀ v h, ((matter v).charge h).val (bm (μ v)) = bm (μ v)) (hxy : x < y) (hyL : y ≤ L)
-    {δ : Fin (L + 1) → m → ℝ} (hδ : ∀ v, δ v (μ v) = 0)
-    {q : Fin L ⊕ Fin (L + 1) → (Σ J, d J × d J) × m} (hq : IsStringReference δ o μ₀ A x y q)
-    (a c : d A) :
+    {δ : Fin (L + 1) → m → ℝ} (hδ : ∀ v, δ v (μ v) = 0) {u u' : d A → ℂ} (hu : u ≠ 0)
+    (hu' : u' ≠ 0) :
     ∃ Ω : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × m), ‖Ω‖ = 1 ∧
-      IsStringState R b bm matter A x y (Pi.single a 1) (Pi.single c 1) Ω ∧
+      IsStringState R b bm matter A x y u u' Ω ∧
       ∀ z, Ω z ≠ 0 → IsStringReference δ o μ₀ A x y z := by
-  set Φ := stringVector L x y o μ₀ μ a c with hΦ
-  have h0 : ‖Φ‖ ≠ 0 := norm_ne_zero_iff.2 stringVector_ne_zero
+  set Φ := endsVector L x y o μ₀ μ u u' with hΦ
+  have h0 : ‖Φ‖ ≠ 0 := norm_ne_zero_iff.2 (endsVector_ne_zero hxy hyL hu hu')
   refine ⟨((‖Φ‖⁻¹ : ℝ) : ℂ) • Φ, ?_, ?_, fun z hz ↦ ?_⟩
   · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ h0]
-  · have h1 := isStringState_stringVector (R := R) (a := a) (c := c) (μ₀ := μ₀) hl hr hM hb hO hμ
-      hxy hyL
+  · have h1 := isStringState_endsVector (R := R) (μ₀ := μ₀) hl hr hM hb hO hμ hxy hyL u u'
     exact
       { fixed := fun v h2 h3 h ↦ by rw [map_smul, h1.fixed v h2 h3 h]
         left := fun v hv ↦ Submodule.smul_mem _ _ (h1.left v hv)
         right := fun v hv ↦ Submodule.smul_mem _ _ (h1.right v hv) }
   · rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hz
-    obtain ⟨k, rfl⟩ := exists_eq_of_stringVector_ne_zero (right_ne_zero_of_mul hz)
+    obtain ⟨a, c, k, rfl⟩ := exists_eq_of_endsVector_ne_zero (right_ne_zero_of_mul hz)
     exact isStringReference_stringConfig hδ k
 
 end MatterSites
