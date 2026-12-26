@@ -29,21 +29,19 @@ reading:
 tasks:
   # Open formalization targets building on what the library already has.
   - id: lgt-z2-second-field
-    title: Local indistinguishability and phase boundary of the 2D toric code in two fields
+    title: Local indistinguishability of the four states of the toric code in two fields
     kind: formal
     url: https://github.com/LionSR/LGTLean/blob/main/docs/conjectures/z2_phase_diagram.md
     summary: >-
       The library proves that topological order of the 2D Z2 gauge theory holds if and only if a < l |beta|
-      (LGT.Z2.exists_topologicalOrder_iff), that the four levels and uniform gap remain stable under a second field
-      |h| <= h_0 for every a < l |beta| and every J > 0 on the full Hilbert space (LGT.Z2.exists_uniformTwoFieldOrder),
-      and that strong fields sqrt(kappa^2 + h^2) > 96 e (|b| + |J|) form a single gapped trivial phase
-      (LGT.Z2.hasUniqueGap_of_lt) with exact unitary self-duality (LGT.Z2.twoFieldHamiltonian_dualEquiv). Local
-      indistinguishability of the four low states for h != 0, explicit bounds on h_0, and the interior of the
-      two-field phase diagram (including the self-dual line) remain open.
-      Done when: Lean proves local indistinguishability of the four low states for h != 0 across a < l |beta|, or
-      extends the ordered region / characterizes the transition away from the axes.
-    why: Completes the characterization of topological order in the full two-field phase diagram of the toric code.
-    adds: Local indistinguishability and quantitative stability bounds without Gauss-law or 't Hooft conservation.
+      (LGT.Z2.exists_topologicalOrder_iff). For the toric code with a second field h on the space of all states it proves,
+      for 0 < a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
+      all |h| <= h_0 (LGT.Z2.exists_uniformTwoFieldOrder). For h = 0 the four states are locally indistinguishable
+      (LGT.Z2.exists_localIndistinguishability). For h != 0 this is open.
+      Done when: Lean proves that for every operator O on a fixed finite set of links the matrix of O between the four
+      states is a multiple of the identity up to C_O exp(-c L), for all |h| <= h_0.
+    why: Four close levels and a gap alone do not distinguish topological order from a broken symmetry.
+    adds: Local observables in the ground space when neither the Gauss law nor the 't Hooft loops are conserved.
   - id: lgt-quark-crystal-wall
     title: Local structure of a wall between the two crystals of strong-coupling SU(N) quark matter
     kind: formal

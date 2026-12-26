@@ -90,11 +90,17 @@ For small `a` *and* `λ` (compared with `b` and `J`) this is a theorem, arXiv:10
 
 ### 4.1 Statement
 
-**Claim (open).** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
+**Theorem (in Lean, `LGT.Z2.exists_uniformTwoFieldOrder`, `Examples/Z2Square/TwoFieldOrder.lean`).** Let `0 < a < l|β|`, `b = 2|β|` and `J > 0`. There is `λ₀ > 0` and there are `C, c > 0`, `g > 0` and `L₀` such that for all real `|λ| ≤ λ₀` and all `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector is in their span or has an energy that is higher by at least `g`.
+
+The proof is that of 4.4 with the estimate in one box from 4.5. `λ₀` can be chosen for all `a ≤ a₀ < l|β|` at once, see section 5. *Limits:* no value of `λ₀`, which may tend to `0` for `a → l|β|` and for `J → 0`; for `λ ≠ 0` the theorem is about the levels and the gap; that the four states look alike locally is proved for `λ = 0` only, in the gauge theory. The converse, no topological order for `a ≥ l|β|`, is proved for the gauge theory (`J = λ = 0`, with the Gauss law).
+
+The rest of 4.1, 4.2 and 4.3 is about an earlier argument, for large `J` only, which is wrong at one step. It is kept because it shows where such arguments fail.
+
+**Claim of the earlier argument.** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
 
 The sign of `λ` plays no role: conjugation with the product of all `X_e` changes it and leaves the other terms. So let `λ ≥ 0`; then all weights below are positive, and this is used.
 
-**Status: open.** The argument in 4.2 does not prove the claim: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1). No counterexample to the claim is known.
+**Status.** The claim follows from the theorem above, but the argument in 4.2 does not prove it: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1).
 
 *The error.* Step 6 (a) says that a block `B` of the complement contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`. Step 5 (b), which is used for it, needs the same fixed spins after the flip that identifies the signs, and the complement also has the spins of the other tubes of `G` as fixed spins. If the surface of `γ` passes between two tubes of `G`, the flip changes the spins of one of them, and the block between them contributes a constant, however far `T` is.
 
@@ -188,12 +194,12 @@ Also `F(2u) ≤ e^{-u x_0} F(u)`, so `e^{-u x_0} ≥ 1/2`. With `y_j(u) = e^{-u(
 
 *The splitting.* For `u = L/3` and the four levels, `y_j(u)` is close to `1` at `u₁`, is continuous in `u`, and by (8.1) never takes a value near `1/2` for `u₁ ≤ u ≤ L/3`; so `y_j(L/3) ≥ 1/2`. So `(1 - y_j)² ≤ C L³ e^{-cL/3}` and `x_j - x_0 ≤ C e^{-c'L}`. ∎
 
-### 4.3 What is used, and what is open
+### 4.3 What the earlier argument uses, and what fails
 
 * *From the literature:* the inequality of Ding, Song and Sun, now in Lean for every finite graph: `LGT.Ising.influence_le`, `LGT.Ising.covariance_le` (`Net/InfluenceInequality.lean`). *From the library:* the finite criterion for every `a < l|β|`, the decay for all domains and all fields uniformly in the time step, `LGT.Ising.exists_mixing` (`Examples/IsingMixing.lean`), and the pure model in step 7 (b).
-* *Not in Lean:* steps 3 to 8. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
+* *Not in Lean:* steps 3 to 8 of this argument. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
 * *What fails:* step 6 (a) and what depends on it, see 4.1.
-* *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. **Open.** `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
+* *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. The argument of 4.4 does not need it. `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
 
 Two searches found no theorem of this kind for all `a < l|β|`, which is no evidence that there is none. The theorems they found start from a frustration-free Hamiltonian with commuting or general terms (arXiv:1001.0344; arXiv:1109.1588, abstract only). That the two regions beyond the topological phase are connected (Fradkin and Shenker) is a separate statement about large fields and is not used.
 
@@ -201,7 +207,7 @@ Two searches found no theorem of this kind for all `a < l|β|`, which is no evid
 
 **Status.** Paper proof; read by two independent readers, who found no false step. The second one checked Lemmas 4 to 11 by hand and simulated the exploration in the order used here (about 45000 runs in small boxes, without a failure). The points that they asked for are included below. **In Lean** are Lemmas 1 to 8, 9 (i), (B1), (B2) and 12, the last one as a reduction with the estimate of Lemmas 10 and 11 as a hypothesis. That estimate is proved in Lean by the argument of 4.5, and with it the theorem below: `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), for both signs of `λ` and with constants `C, c, g, L₀` that are the same for all `|λ| ≤ λ₀`.
 
-**Theorem (paper).** Let `a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
+**Theorem.** Let `0 < a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
 
 The gap `g` of the proof tends to `0` for `J → 0`: a pair of charges costs `4J`, and the constant `c` below is at most `2J`. `λ₀` tends to `0` for `J → 0` and for `a → l|β|`.
 
