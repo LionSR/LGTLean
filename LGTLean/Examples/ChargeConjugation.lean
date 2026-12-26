@@ -26,7 +26,8 @@ configurations (`LGT.YangMills.IsLinkBasis.exists_chargeConjugation`) it
 * commutes with the projection onto the states without flux at a link, and maps the gauge
   transformation `θ ∘ g` to `g` for matrices of determinant one, as in `SU(N)`;
 * has matrix elements between configurations `y` and `x` only if every link has the same electric
-  energy in `x` and `y`, and every vertex with `k` fermions in `y` has `N - k` fermions in `x`.
+  energy in `x` and `y`, and every vertex with `k` fermions in `y` has `N - k` fermions in `x`; the
+  idle factors of the sites do not change.
 
 So `C` does not change the electric energy, nor the energy `w_e` of
 `LGTLean/Reduction/SecondOrderHopping.lean`, and it exchanges the two patterns of empty and full
@@ -210,6 +211,7 @@ theorem exists_isChargeConjugation (Λ : Lattice V E) {θ : G →* G} (h : IsDua
       (siteSystem b (FermionFock.basis n) Λ fun _ : V ↦ FermionFock.matter D).IsChargeConjugation
         (fun _ ↦ FermionFock.parity) C η ∧
       (∀ e A, Commute (dualLink h) A → Commute C (linkAlg V b (FermionFock.basis n) e A)) ∧
+      (∀ o μ₀ s, Commute (idleSign b (FermionFock.basis n) o μ₀ s) C) ∧
       ∀ g : V → G, (∀ v, (D (g v)).det = 1) →
         C * ((siteSystem b (FermionFock.basis n) Λ fun _ : V ↦ FermionFock.matter D).gauge
             fun v ↦ θ (g v)).val =
@@ -226,7 +228,7 @@ theorem exists_isChargeConjugation (Λ : Lattice V E) {θ : G →* G} (h : IsDua
   refine ⟨S.chargeConj (fun _ ↦ dualLink h) c, mul_mem ?_ ?_,
     S.isChargeConjugation_chargeConj hs2 (fun _ ↦ dualLink_mul_linkU h)
       (fun _ ↦ dualLink_mul_linkUrev h) hc',
-    fun e A hA ↦ S.chargeConj_mul_linkEmb c (e := e) hA.eq,
+    fun e A hA ↦ S.chargeConj_mul_linkEmb c (e := e) hA.eq, fun o μ₀ s ↦ ?_,
     fun g hg ↦ S.chargeConj_mul_gauge (fun e ↦ ?_) fun v ↦ ?_⟩
   · refine Submonoid.noncommProd_mem _ _ _ _ fun e _ ↦ ?_
     obtain ⟨A', h2, h3, h4⟩ := dualLink_mem_basisUnitary μ hb h hθ hs
@@ -240,6 +242,10 @@ theorem exists_isChargeConjugation (Λ : Lattice V E) {θ : G →* G} (h : IsDua
         (by rw [h3, map_one])
     · exact (map_mul (matterAlg E b (FermionFock.basis n) v) _ _).symm.trans
         (by rw [h4, map_one])
+  · obtain ⟨h2, h3⟩ := commute_idleSign (V := V) (E := E) (b := b) (bm := FermionFock.basis n) o μ₀ s
+    exact (Finset.noncommProd_commute _ _ _ _ fun e _ ↦ h2 e _ :
+      Commute _ (S.linkProd fun _ ↦ dualLink h)).mul_right
+        (Finset.noncommProd_commute _ _ _ _ fun v _ ↦ h3 v _)
   · change dualLink h * (leftHom D (θ (g (Λ.src e))) * rightHom D (θ (g (Λ.dst e)))) =
       leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e)) * dualLink h
     rw [← mul_assoc, dualLink_mul_leftHom, mul_assoc, dualLink_mul_rightHom, mul_assoc]
@@ -294,8 +300,12 @@ the vertices. There is a unitary operator `C` that commutes
 
 that maps the gauge transformation `θ ∘ g` to `g` if all `D (g v)` have determinant one, so that it
 preserves the gauge-invariant states of `SU(N)`, and that has matrix elements from `y` to `x` only
-if the electric energies of all links agree and
-the numbers of fermions at every vertex add up to `N`. -/
+if
+
+* the electric energies of all links agree, and so does every function `u` of the basis of a link
+  whose diagonal operator commutes with `f ↦ f ∘ θ`;
+* the numbers of fermions at every vertex add up to `N`;
+* the signs of the idle factors agree. -/
 theorem IsLinkBasis.exists_chargeConjugation {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] {D : G →* Matrix n n ℂ} {κ V E P ι : Type*} [DecidableEq V]
     [DecidableEq E] [Fintype V] [Fintype E] [Fintype ι] [DecidableEq ι] [TopologicalSpace G]
@@ -326,11 +336,14 @@ theorem IsLinkBasis.exists_chargeConjugation {G : Type*} [Group G] {n : Type*} [
             (fun v ↦ θ (g v)) =
           MatterSites.gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g * C) ∧
       ∀ x y, C (ketL2 y) x ≠ 0 → (∀ e, ev (x (.inl e)).1 = ev (y (.inl e)).1) ∧
-        ∀ v, (x (.inr v)).2.card + (y (.inr v)).2.card = Fintype.card n := by
+        (∀ v, (x (.inr v)).2.card + (y (.inr v)).2.card = Fintype.card n) ∧
+        (∀ u : κ → ℝ, Commute (dualLink h) (diagonalEnd b fun k ↦ (u k : ℂ)) →
+          ∀ e, u (x (.inl e)).1 = u (y (.inl e)).1) ∧
+        ∀ o' μ₀ s, idleValue o' μ₀ s x = idleValue o' μ₀ s y := by
   classical
   let _ := rankOrder r
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
-  obtain ⟨C, ⟨C', hC, h1, h2⟩, h3, h4, hg⟩ :=
+  obtain ⟨C, ⟨C', hC, h1, h2⟩, h3, h4, hi, hg⟩ :=
     exists_isChargeConjugation μ hb.haarInner_eq Λ h hθ hs hη
   have hCb : IsL2Bounded (configBasisL2 (E ⊕ V) (κ × Finset n)) C 1 :=
     isL2Bounded_of_mem_isometrySubmonoid (hC.mem_isometrySubmonoid h1)
@@ -383,18 +396,25 @@ theorem IsLinkBasis.exists_chargeConjugation {G : Type*} [Group G] {n : Type*} [
         (C (configBasisL2 (E ⊕ V) (κ × Finset n) y)) x ≠ 0 := by
       rw [← toL2_configBasisL2, extendL2_toL2 hCb] at hxy
       exact hxy
-    refine ⟨fun e ↦ ?_, card_of_isChargeConjugation hη h3 h5⟩
-    have h6 := h4 e _ (commute_dualLink_casimir h hT)
-    have h7 : ∀ k, linkAlg V b (FermionFock.basis n) e (casimir T)
-        (configBasisL2 (E ⊕ V) (κ × Finset n) k) =
-          (ev (k (.inl e)).1 : ℂ) • configBasisL2 (E ⊕ V) (κ × Finset n) k := fun k ↦ by
-      refine (isFactorAction_siteAction (b.tensorProduct (FermionFock.basis n))
-        (Sum.inl e)).apply_of_eigen (A := (casimir T).rTensor _)
-        (a := fun x ↦ (ev x.1 : ℂ)) (fun x ↦ ?_) k
-      rw [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul, hb.casimir_eq,
-        TensorProduct.smul_tmul']
-    have h8 := elementsIn_of_diagonal h7 (c := 1) (by rw [one_smul, h6.eq]) x y h5
-    exact_mod_cast (h8.trans (one_mul _) : (ev (x (.inl e)).1 : ℂ) = ev (y (.inl e)).1)
+    have hel : ∀ u : κ → ℝ, Commute (dualLink h) (diagonalEnd b fun k ↦ (u k : ℂ)) →
+        ∀ e, u (x (.inl e)).1 = u (y (.inl e)).1 := fun u hu e ↦ by
+      have h7 : ∀ k, linkAlg V b (FermionFock.basis n) e (diagonalEnd b fun k ↦ (u k : ℂ))
+          (configBasisL2 (E ⊕ V) (κ × Finset n) k) =
+            (u (k (.inl e)).1 : ℂ) • configBasisL2 (E ⊕ V) (κ × Finset n) k := fun k ↦ by
+        refine (isFactorAction_siteAction (b.tensorProduct (FermionFock.basis n))
+          (Sum.inl e)).apply_of_eigen (A := (diagonalEnd b fun k ↦ (u k : ℂ)).rTensor _)
+          (a := fun x ↦ (u x.1 : ℂ)) (fun x ↦ ?_) k
+        rw [Module.Basis.tensorProduct_apply, LinearMap.rTensor_tmul, diagonalEnd_basis,
+          TensorProduct.smul_tmul']
+      have h8 := elementsIn_of_diagonal h7 (c := 1) (by rw [one_smul, (h4 e _ hu).eq]) x y h5
+      exact_mod_cast (h8.trans (one_mul _) : (u (x (.inl e)).1 : ℂ) = u (y (.inl e)).1)
+    refine ⟨hel ev ?_, card_of_isChargeConjugation hη h3 h5, hel, fun o' μ₀ s ↦ ?_⟩
+    · have h6 : diagonalEnd b (fun k ↦ (ev k : ℂ)) = casimir T :=
+        b.ext fun k ↦ by rw [diagonalEnd_basis, hb.casimir_eq]
+      rw [h6]
+      exact commute_dualLink_casimir h hT
+    · exact (elementsIn_of_diagonal (idleSign_basis (b := b) (bm := FermionFock.basis n) o' μ₀ s)
+        (c := 1) (by rw [one_smul, (hi o' μ₀ s).eq]) x y h5).trans (one_mul _)
 
 end YangMills
 

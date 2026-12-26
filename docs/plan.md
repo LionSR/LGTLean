@@ -2888,6 +2888,11 @@ Stage 16, started:
   low states give an orthonormal basis of the low space in which `A` is diagonal with two values at a distance
   close to one, uniformly in the volume (`Reduction/OrderParameterValues.lean`,
   `LGT.FluxTail.IsGappedGroundSpaceOn.exists_separated_values`, to be moved to QICLean)
+- [x] massless staggered quarks in the transformed frame: `H₀` with small local gauge-invariant corrections
+  that commute with the charge conjugation has two low gauge-invariant states, a gap above them, small local
+  energies in both, and two orthonormal combinations of them with separate values of the density at a vertex
+  (`Examples/PatternVacua.lean`, `LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`;
+  `Reduction/TwoVacua.lean`, to be moved to QICLean)
 - [ ] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
