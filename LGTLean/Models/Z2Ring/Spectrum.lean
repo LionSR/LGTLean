@@ -59,6 +59,12 @@ theorem val_add_one (a : Fin N) : (a + 1).val = if a.val + 1 = N then 0 else a.v
   · rw [h, Nat.mod_self]
   · exact Nat.mod_eq_of_lt (by lia)
 
+theorem val_ne_add_one (h2 : 2 ≤ N) (n : Fin N) : n ≠ n + 1 := by
+  intro h
+  have h1 := congrArg Fin.val h
+  rw [val_add_one] at h1
+  split_ifs at h1 <;> lia
+
 theorem odd_add_one (hN : Even N) (a : Fin N) : Odd (a + 1).val ↔ ¬Odd a.val := by
   rw [val_add_one]
   split_ifs with h

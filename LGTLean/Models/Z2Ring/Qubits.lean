@@ -67,12 +67,17 @@ def pauliY (q : Qubit N) : Module.End ℂ (State N) where
 
 variable (N) [NeZero N]
 
+/-- The hopping terms `½ (X_n Z_{n,n+1} X_{n+1} + Y_n Z_{n,n+1} Y_{n+1})` of the bonds `n ∈ A`.
+Source: arXiv:2606.05719v1, line 196; the sums over even or odd `n` are used in its Table I. -/
+def hopOn (A : Finset (Fin N)) : Module.End ℂ (State N) :=
+  (1 / 2 : ℂ) • ∑ n ∈ A,
+    (pauliX (Sum.inl n) * pauliZ (Sum.inr n) * pauliX (Sum.inl (n + 1)) +
+      pauliY (Sum.inl n) * pauliZ (Sum.inr n) * pauliY (Sum.inl (n + 1)))
+
 /-- **The hopping term** `½ Σ_n (X_n Z_{n,n+1} X_{n+1} + Y_n Z_{n,n+1} Y_{n+1})`. Source:
 arXiv:2606.05719v1, line 196. -/
 def hop : Module.End ℂ (State N) :=
-  (1 / 2 : ℂ) • ∑ n : Fin N,
-    (pauliX (Sum.inl n) * pauliZ (Sum.inr n) * pauliX (Sum.inl (n + 1)) +
-      pauliY (Sum.inl n) * pauliZ (Sum.inr n) * pauliY (Sum.inl (n + 1)))
+  hopOn N Finset.univ
 
 omit [NeZero N] in
 /-- **The mass term** `Σ_n (-1)^n Z_n`. Source: arXiv:2606.05719v1, line 200. -/
@@ -154,12 +159,6 @@ theorem linkWave_flip (x : Fin N → ℂ) (n : Fin N) (s : Qubit N → Bool) :
   rw [linkWave, linkWave, h, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun k _ ↦ ?_
   split_ifs <;> simp
-
-theorem val_ne_add_one (h2 : 2 ≤ N) (n : Fin N) : n ≠ n + 1 := by
-  intro h
-  have h1 := congrArg Fin.val h
-  rw [val_add_one] at h1
-  split_ifs at h1 <;> lia
 
 /-- The links of `|S⟩` after a move: the link of the bond is flipped. On the bond between the last
 site and the first the two solutions of Gauss's law are exchanged. -/
@@ -245,11 +244,11 @@ theorem eq_zero_of_embed {v : Fock (Fin N)} (hv : embed v = 0) : v = 0 := by
     simp [linkAmp, linkWave]
   simpa using (mul_eq_zero.1 h).resolve_right h2
 
-/-- The amplitudes of the hopping term. -/
-theorem hop_apply (h2 : 2 ≤ N) (f : State N) (s : Qubit N → Bool) :
-    hop N f s = ∑ n : Fin N, if (s (Sum.inl n) = s (Sum.inl (n + 1))) then 0 else
+/-- The amplitudes of the hopping terms. -/
+theorem hopOn_apply (h2 : 2 ≤ N) (A : Finset (Fin N)) (f : State N) (s : Qubit N → Bool) :
+    hopOn N A f s = ∑ n ∈ A, if (s (Sum.inl n) = s (Sum.inl (n + 1))) then 0 else
       (if s (Sum.inr n) then -1 else 1) * f (flip (Sum.inl (n + 1)) (flip (Sum.inl n) s)) := by
-  rw [hop, LinearMap.smul_apply, LinearMap.sum_apply, Pi.smul_apply, Finset.sum_apply,
+  rw [hopOn, LinearMap.smul_apply, LinearMap.sum_apply, Pi.smul_apply, Finset.sum_apply,
     Finset.smul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   have hn : (Sum.inl (n + 1) : Qubit N) ≠ Sum.inl n := fun h ↦
@@ -294,7 +293,7 @@ theorem hop_embed_basis (h2 : 2 ≤ N) (S : Finset (Fin N)) :
     hop N (embed (basis (Fin N) S)) =
       embed (∑ n : Fin N, if (n ∈ S ↔ n + 1 ∈ S) then 0 else basis (Fin N) (move n S)) := by
   funext s
-  rw [hop_apply h2, map_sum, Finset.sum_apply]
+  rw [hop, hopOn_apply h2, map_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   have hn := val_ne_add_one h2 n
   rw [embed_basis, occ_flip_flip h2, linkAmp_flip_flip]
