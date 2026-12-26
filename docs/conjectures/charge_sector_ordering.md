@@ -42,14 +42,17 @@ gives an inequality between sums of two lowest energies as `T → ∞`.
 ## 2. The exchange
 
 Let `P`, `Q` be two paths with the same step rule on a common interval of links, and let `C` be the union of the
-components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`).
+components of `{(j,τ) : P > Q}` that meet one end of the interval (or the same for `P < Q`). Suppose that `P - Q` has
+a constant strict sign on each end column that is used. For the shifted version below this is required of `Q - 1 - P`.
 
 **Lemma (exchange).** Exchanging `P` and `Q` on `C` gives two allowed paths. The map is injective, and it preserves
 the number of jumps and of particles. *Proof.* At neighbouring links the difference `P - Q` changes by at most one,
 because both steps are taken from the same two values. In time it changes by one at a jump. So at the boundary of `C`,
 just outside, `P = Q`, and the exchange is allowed there: a step from a point of `C` with `P = Q + 1` to a point with
 `P = Q` outside is a pair of different steps, which is interchanged. For the new pair, `C` is a union of components of
-`{P < Q}` that meet the same end, again with equality just outside. So `C` is recovered from the result. ∎
+`{P < Q}` that meet the same end, again with equality just outside. So `C` is recovered
+from the result. Here the sign on the end column is needed: a component of `{P < Q}` of the original pair that met the
+same end would remain, and could not be told from `C`. ∎
 
 The energies of single links are only permuted, on links where both paths have the cost `J L²`.
 
@@ -72,7 +75,9 @@ right end in `C`. At the left end `Q - 1 < P`. The results are both `0→q`.
 **(c) (N)** `F_N(1) ≥ F_N(0) + J`. Take `P: 1→1` on `[0, N-1]` and let `Q: -1→-1` on `[1, N]` be of the ensemble of
 its glide. Use the exchange with shift with the roles of `P` and `Q` interchanged. On the common links `0, …, N-1` the
 two ends are always in `C`: at the link `0`, `Q = -1` and `P ∈ {1, 2}`; at the link `N-1`, `P = 1` and `Q ∈ {-1, -2}`.
-So `P' = P - 1` and `Q' = Q + 1` there, and both results are `0→0`. At the link `0` only `P` has a cost, and it
+So `P' = P - 1` and `Q' = Q + 1`
+there. The shift also acts on the links outside the common interval: on the link `-1` of `P`, from `1` to `0`, and on
+the link `N` of `Q`, from `-1` to `0`. These links have no cost. Both results are `0→0`. At the link `0` only `P` has a cost, and it
 decreases by `J (2P - 1) ≥ J`. At the link `N-1` only `Q` has a cost, and it decreases by `-J (2Q + 1) ≥ J`. Hence `2
 F_N(1) ≥ 2 F_N(0) + 2J`.
 
