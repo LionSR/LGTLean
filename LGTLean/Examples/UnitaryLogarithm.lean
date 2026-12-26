@@ -4,7 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.ChargeDecayTorus
+import LGTLean.Examples.GaugeInvariantEigenbasis
+import LGTLean.Examples.MagneticDeconfinement
 import LGTLean.Examples.PhaseConfinement
+import LGTLean.Gauge.Lattices.HypercubicTorusConnected
 import LGTLean.Models.YangMills.ChargedBasis
 
 /-!
@@ -199,7 +202,164 @@ theorem IsPureThermal.norm_staticPartition_le_profile
     rw [h6]
     exact mul_le_mul_of_nonneg_left h5 (by positivity)
 
+/-- **No deconfinement in two dimensions**, at every temperature and every magnetic coupling: for a
+gauge group of `N × N` matrices that contains all phases, on the torus `(ℤ/L)²`,
+`|Z_{xy}| ≤ N² (r + 1)^{-3 a β₀ / (128 N)} Z` with the distance `r` of `x` and `y`. -/
+theorem IsPureThermal.norm_staticPartition_le_two
+    {plaq : P → Σ x : Fin 2 → ZMod L, (hypercubicTorus L 2).Path x x}
+    {ψ : η → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ}
+    (h : IsPureThermal hb (hypercubicTorus L 2) plaq (fun _ ↦ a) β β₀ ψ lam p z₁)
+    (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian) (hinj : Function.Injective D)
+    (hq : IsChargedBasis b Q z q) (ha : 0 < a) (hβ₀ : 0 < β₀) (x₀ y₀ : Fin 2 → ZMod L) :
+    ‖staticPartition μ b (hypercubicTorus L 2) β₀ ψ lam x₀ y₀‖ ≤ (Fintype.card n : ℝ) ^ 2 *
+      ((latticeDist x₀ y₀ : ℝ) + 1) ^ (-(3 * a * β₀ / (128 * Fintype.card n))) *
+        (∫ g, loopPartition b (hypercubicTorus L 2) β₀ ψ lam g
+          ∂Measure.pi fun _ : Fin 2 → ZMod L ↦ μ).re := by
+  have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
+  set K := 2 * (Fintype.card n : ℝ) / (3 * a * β₀) with hK
+  have hK0 : 0 < K := by positivity
+  have h1 := h.norm_staticPartition_le_profile hT hTh hinj hq ha hβ₀ (S := fun k ↦ 4 * (k + 1))
+    card_shell_two_le (fun k ↦ ((k : ℝ) + 1)⁻¹) (1 / (32 * K)) x₀ y₀
+  set r := latticeDist x₀ y₀ with hr
+  set H := ∑ k ∈ Finset.range r, ((k : ℝ) + 1)⁻¹ with hH
+  have h2 : ∑ k ∈ Finset.range r, (2 * ((2 : ℕ) * (4 * (k + 1) : ℕ)) : ℝ) * ((k : ℝ) + 1)⁻¹ ^ 2 =
+      16 * H := by
+    rw [hH, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have : (k : ℝ) + 1 ≠ 0 := by positivity
+    push_cast
+    field_simp
+    ring
+  rw [h2, ← hK] at h1
+  have h3 : -(1 / (32 * K) * H) + K * ((1 / (32 * K)) ^ 2 * (16 * H)) =
+      -(3 * a * β₀ / (128 * Fintype.card n)) * H := by
+    rw [hK]
+    field_simp
+    ring
+  rw [h3] at h1
+  have hZ : 0 ≤ (∫ g, loopPartition b (hypercubicTorus L 2) β₀ ψ lam g
+      ∂Measure.pi fun _ : Fin 2 → ZMod L ↦ μ).re := by
+    have h5 : 0 ≤ ∫ g, loopPartition b (hypercubicTorus L 2) β₀ ψ lam g
+        ∂Measure.pi fun _ : Fin 2 → ZMod L ↦ μ :=
+      integral_nonneg fun g ↦ h.loopPartition_nonneg hinj hT (fun _ ↦ ha.le) hβ₀ g
+    exact (Complex.nonneg_iff.1 h5).1
+  refine h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by positivity)) hZ)
+  have h4 : Real.log ((r : ℝ) + 1) ≤ H := by
+    have h8 := log_add_one_le_harmonic r
+    rw [harmonic] at h8
+    push_cast at h8
+    exact h8
+  rw [Real.rpow_def_of_pos (by positivity), mul_comm (Real.log _), Real.exp_le_exp, neg_mul,
+    neg_mul]
+  exact neg_le_neg (mul_le_mul_of_nonneg_left h4 (by positivity))
+
+/-- **Linear confinement in one dimension**, at every temperature: for a gauge group of `N × N`
+matrices that contains all phases, on the cycle of length `L`,
+`|Z_{xy}| ≤ N² e^{-3 a β₀ r / (32 N)} Z` with the distance `r` of `x` and `y`. -/
+theorem IsPureThermal.norm_staticPartition_le_one
+    {plaq : P → Σ x : Fin 1 → ZMod L, (hypercubicTorus L 1).Path x x}
+    {ψ : η → ConfigL2 ((Fin 1 → ZMod L) × Fin 1) κ}
+    (h : IsPureThermal hb (hypercubicTorus L 1) plaq (fun _ ↦ a) β β₀ ψ lam p z₁)
+    (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian) (hinj : Function.Injective D)
+    (hq : IsChargedBasis b Q z q) (ha : 0 < a) (hβ₀ : 0 < β₀) (x₀ y₀ : Fin 1 → ZMod L) :
+    ‖staticPartition μ b (hypercubicTorus L 1) β₀ ψ lam x₀ y₀‖ ≤ (Fintype.card n : ℝ) ^ 2 *
+      Real.exp (-(3 * a * β₀ / (32 * Fintype.card n) * latticeDist x₀ y₀)) *
+        (∫ g, loopPartition b (hypercubicTorus L 1) β₀ ψ lam g
+          ∂Measure.pi fun _ : Fin 1 → ZMod L ↦ μ).re := by
+  have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
+  set K := 2 * (Fintype.card n : ℝ) / (3 * a * β₀) with hK
+  have hK0 : 0 < K := by positivity
+  have h1 := h.norm_staticPartition_le_profile hT hTh hinj hq ha hβ₀ (S := fun _ ↦ 2)
+    card_shell_one_le (fun _ ↦ 1) (1 / (8 * K)) x₀ y₀
+  refine h1.trans_eq ?_
+  congr 3
+  rw [← hK]
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  rw [hK]
+  push_cast
+  field_simp
+  ring
+
+/-- **The free energy of static charges from a bound of their partition function**: if
+`0 < Z_{xy} ≤ N² X Z`, then `F(x, y) ≥ -T log X - T log N²`. -/
+theorem le_staticFreeEnergy_of_norm_le
+    {ψ : η → ConfigL2 ((Fin d → ZMod L) × Fin d) κ} (hβ₀ : 0 < β₀) {x₀ y₀ : Fin d → ZMod L} {X : ℝ}
+    (hX : 0 < X)
+    (hZ : 0 < (∫ g, loopPartition b (hypercubicTorus L d) β₀ ψ lam g
+      ∂Measure.pi fun _ : Fin d → ZMod L ↦ μ).re)
+    (hpos : 0 < (staticPartition μ b (hypercubicTorus L d) β₀ ψ lam x₀ y₀).re)
+    (h : ‖staticPartition μ b (hypercubicTorus L d) β₀ ψ lam x₀ y₀‖ ≤ (Fintype.card n : ℝ) ^ 2 *
+      X * (∫ g, loopPartition b (hypercubicTorus L d) β₀ ψ lam g
+        ∂Measure.pi fun _ : Fin d → ZMod L ↦ μ).re) :
+    -(1 / β₀) * Real.log X - 1 / β₀ * Real.log ((Fintype.card n : ℝ) ^ 2) ≤
+      staticFreeEnergy μ b (hypercubicTorus L d) β₀ ψ lam x₀ y₀ := by
+  have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
+  have h1 := Real.log_le_log (div_pos hpos hZ)
+    ((div_le_iff₀ hZ).2 ((Complex.re_le_norm _).trans h))
+  rw [Real.log_mul (by positivity) hX.ne'] at h1
+  rw [staticFreeEnergy]
+  have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 1 / β₀)
+  linarith
+
+/-- **The free energy of static charges grows at least logarithmically in two dimensions**, at every
+temperature `T = 1/β₀` and every magnetic coupling, for a gauge group of `N × N` matrices that
+contains all phases: `F(x, y) ≥ (3 a / (128 N)) log (r + 1) - T log N²` for `x ≠ y`. -/
+theorem IsPureThermal.le_staticFreeEnergy_two
+    {plaq : P → Σ x : Fin 2 → ZMod L, (hypercubicTorus L 2).Path x x}
+    {ψ : η → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ}
+    (h : IsPureThermal hb (hypercubicTorus L 2) plaq (fun _ ↦ a) β β₀ ψ lam p z₁)
+    (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian) (hinj : Function.Injective D)
+    (hq : IsChargedBasis b Q z q) (hc : 0 < c₀) (ha : 0 < a) (hβ₀ : 0 < β₀)
+    {x₀ y₀ : Fin 2 → ZMod L} (hxy : x₀ ≠ y₀) :
+    3 * a / (128 * Fintype.card n) * Real.log ((latticeDist x₀ y₀ : ℝ) + 1) -
+        1 / β₀ * Real.log ((Fintype.card n : ℝ) ^ 2) ≤
+      staticFreeEnergy μ b (hypercubicTorus L 2) β₀ ψ lam x₀ y₀ := by
+  have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
+  obtain ⟨l⟩ := hypercubicTorus_connected x₀ y₀
+  have hpos := (h.staticPartition_pos hT hc (fun _ ↦ ha) hxy l).1
+  refine le_trans (le_of_eq ?_) (le_staticFreeEnergy_of_norm_le hβ₀ (by positivity)
+    (h.integral_loopPartition_pos hT hc fun _ ↦ ha).1 hpos
+    (h.norm_staticPartition_le_two hT hTh hinj hq ha hβ₀ x₀ y₀))
+  rw [Real.log_rpow (by positivity)]
+  field_simp
+
 end Torus
+
+/-! ### The unitary group -/
+
+/-- **No deconfinement for `U(N)` in two dimensions.** Let `N ≥ 1`. There is a link basis such that
+for `H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)`, `a > 0`, on the torus `(ℤ/L)²` of any size `L`, with
+any finite set of loops `p`, any couplings `β_p`, and at any inverse temperature `β₀ > 0`: the Gibbs
+state exists, and for each of its eigenbases `Z > 0` and
+`|Z_{xy}| ≤ N² (r + 1)^{-3 a β₀ / (128 N)} Z` for all vertices `x`, `y` at the distance `r`. -/
+theorem exists_unitary_no_deconfinement [Nonempty n] [MeasurableSpace (unitaryGroup n ℂ)]
+    [BorelSpace (unitaryGroup n ℂ)] (ν : Measure (unitaryGroup n ℂ)) [IsProbabilityMeasure ν]
+    [ν.IsMulLeftInvariant] [ν.IsOpenPosMeasure] {T : ι → lieAlgebra (unitaryHom n)}
+    (hT : IsColourBasis T) (hTh : ∀ i, (T i).val.IsHermitian) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (unitaryHom n))) (ev : κ → ℝ) (o : κ)
+      (hb : IsLinkBasis ν continuous_unitaryHom unitaryHom_mem_unitaryGroup T b ev o
+        ((Fintype.card n : ℝ) / 2)),
+      ∀ (L : ℕ) [NeZero L] {P : Type*} [Fintype P]
+        (plaq : P → Σ x : Fin 2 → ZMod L, (hypercubicTorus L 2).Path x x) (β : P → ℂ) {a β₀ : ℝ},
+        0 < a → 0 < β₀ →
+        (∃ (η : Type) (ψ : η → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ) (lam p : η → ℝ) (z : ℝ),
+          IsPureThermal hb (hypercubicTorus L 2) plaq (fun _ ↦ a) β β₀ ψ lam p z) ∧
+        ∀ {η : Type*} {ψ : η → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) κ} {lam p : η → ℝ} {z : ℝ},
+          IsPureThermal hb (hypercubicTorus L 2) plaq (fun _ ↦ a) β β₀ ψ lam p z →
+          0 < (∫ g, loopPartition b (hypercubicTorus L 2) β₀ ψ lam g
+            ∂Measure.pi fun _ : Fin 2 → ZMod L ↦ ν).re ∧
+          ∀ x y : Fin 2 → ZMod L,
+            ‖staticPartition ν b (hypercubicTorus L 2) β₀ ψ lam x y‖ ≤ (Fintype.card n : ℝ) ^ 2 *
+              ((latticeDist x y : ℝ) + 1) ^ (-(3 * a * β₀ / (128 * Fintype.card n))) *
+                (∫ g, loopPartition b (hypercubicTorus L 2) β₀ ψ lam g
+                  ∂Measure.pi fun _ : Fin 2 → ZMod L ↦ ν).re := by
+  have := secondCountableTopology (continuous_unitaryHom (n := n)) Subtype.val_injective
+  obtain ⟨Q, κ, b, ev, o, q, hb, hq⟩ := exists_isLinkBasis_charged_unitary ν hT
+  have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.2 Fintype.card_pos
+  refine ⟨κ, b, ev, o, hb, fun L _ P _ plaq β a β₀ ha hβ₀ ↦
+    ⟨hb.exists_isPureThermal hT _ plaq (fun _ ↦ ha) β hβ₀, fun {η ψ lam p z} h ↦
+      ⟨(h.integral_loopPartition_pos hT (by positivity) fun _ ↦ ha).1, fun x y ↦
+        h.norm_staticPartition_le_two hT hTh Subtype.val_injective hq ha hβ₀ x y⟩⟩⟩
 
 end YangMills
 
