@@ -31,6 +31,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
+import LGTLean.Examples.AnisotropicIsing
 import LGTLean.Examples.BaryonDecay
 import LGTLean.Examples.BaryonOnset
 import LGTLean.Examples.BaryonOnsetSecondOrder
@@ -178,6 +179,8 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingGauge
+import LGTLean.Examples.IsingGaugeDualEnergies
+import LGTLean.Examples.IsingGaugeDuality
 import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.LightQuarks
@@ -433,6 +436,7 @@ import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.ScreenedCharges
+import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
@@ -1879,6 +1883,7 @@ import LGTLean.Net.SiteTail
 import LGTLean.Net.SmearedOperator
 import LGTLean.Net.SparseGraph
 import LGTLean.Net.SpectralSubspace
+import LGTLean.Net.SpinChains
 import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
