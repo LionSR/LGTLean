@@ -21,8 +21,9 @@ The chirality `φ` may be a different one at every piece. This is why the letter
 group `ℤ → FreeGroup Bool`, with one copy of the free group for every `φ` (`allLetters`).
 
 This file has Lemmas 1 and 2 of `docs/conjectures/bilayer_dimer_flux_free.md`. The bound on the size
-of the fragments is in `LGTLean/Models/BilayerDimer/LargestFragment.lean`; it uses the words of this
-file, but the norm instead of the number of choices.
+of the fragments is in `LGTLean/Models/BilayerDimer/LargestFragment.lean`, for every even
+circumference; it uses similar words without inverses, and the norm instead of the number of
+choices.
 -/
 
 namespace LGT.BilayerDimer

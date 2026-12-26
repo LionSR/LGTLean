@@ -392,6 +392,9 @@ Notes:
   gauge group with links in the representation basis, on every lattice, finite or
   infinite, and with every matter. The spectrum, gap, ground-space degeneracy, loop
   operators and duality of the `ℤ₂` theory go beyond the sources.
+- `z4_square_scope.tex` (scope restriction, open): the equivalence of the `ℤ₄`
+  theory with two copies of the `ℤ₂` theory (arXiv:2503.20566) is proved on open
+  rectangles without charges; on a torus the spectra differ.
 - `zcr16_u1_strong_coupling_gap.tex` (scope restriction, resolved): the
   strong-coupling spectrum of compact QED without charges (arXiv:1503.02312,
   lines 1075–1132) is formalized on every lattice, finite or infinite, with the
@@ -718,10 +721,11 @@ Notes:
   boundary probability of dimers on a cylinder in arXiv:1108.1699 and arXiv:2601.15377 is proved for
   the square lattice, and the inequality behind it for the triangular lattice with equal weights at
   the cut. The diagonal weight `t ≠ 0, 1` and the horizontal weight `α ≠ 1` of the sources are missing.
-- `bilayer_dimer_flux_free_sector.tex` (scope restriction, open): arXiv:2011.10055 concludes that the
-  bilayer dimer model without flux is only weakly fragmented, for the circumference 6. On the
-  cylinder of circumference 4 every fragment is proved to have an exponentially small part of the
-  states without flux. The circumference 6 is on paper only.
+- `bilayer_dimer_flux_free_sector.tex` (false source, resolved): arXiv:2011.10055 concludes from the
+  values of the chiral subcharges that the bilayer dimer model without flux is only weakly
+  fragmented. On a cylinder of any fixed even circumference from 4 on every fragment is proved to
+  have an exponentially small part of the states without flux. The subcharges do not label the
+  fragments; the ordered word of the dimers between the layers is a finer invariant.
 - `dual_weights_resolved_terms.tex` (scope restriction, open): arXiv:1811.02817
   states that the terms `W(n, n̄, {λ_ℓ})` of its equation `final_form` are
   nonnegative. The formalization defines the term by the central projector of
@@ -759,3 +763,10 @@ Notes:
   `C` of the `ℤ₂` gauge theory on a ring (arXiv:2606.05719, line 548) the Lie algebra on the subspace
   `W` of the initial state is `su(W)` for every even `N`. For the family `A` only `su(W) ⊆` is proved;
   the source's `u(W)` needs a nonzero trace of the mass term on `W`.
+- `gh24_wegner_gap.tex` (clarification, resolved): the gap of the deformed
+  gauge theory with Wegner duality, arXiv:2409.10612, lines 386–485 for `ℤ₂` and
+  line 500 for `ℤ_N`. The source gives no explicit constant, refers to similar
+  arguments for the ground spaces of cubes, and restricts the extents. The
+  formalized proof is another one, for every `N ≥ 2` and all extents at least
+  `6`, with a constant that depends on neither for Potts-like terms, and on `N`
+  for the authors' clock-like terms (arXiv:2512.04174, line 957).

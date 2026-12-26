@@ -26,7 +26,7 @@ The states are not said to be frozen: that they are in different fragments follo
 conservation of the word.
 
 **What this does not show.** Nothing is said here on the size of the fragments. That every fragment
-is exponentially small at this circumference, also without flux, is in
+is exponentially small for every even circumference from 4 on, also without flux, is in
 `LGTLean/Models/BilayerDimer/FluxFreeSector.lean`.
 -/
 

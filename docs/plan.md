@@ -2561,8 +2561,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
-  flux and subcharges zero; strong fragmentation without flux at circumference 4 (every fragment has an
-  exponentially small part of the states with both global charges zero, by a ping-pong bound in `ℓ²`,
+  flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
+  on (every fragment has an exponentially small part of the states with flux zero, by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
@@ -2685,6 +2685,12 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   conjectured in 2612.10180 for `d > 4` (`LGT.StaggeredOnsager.numberFlavor_even`,
   `numberFlavor_odd`, `span_charges`); open in Lean: the type of the whole algebra, periodic in `d`
   mod 8; record in `docs/conjectures/staggered_onsager_flavor.md`
+- [x] The `ℤ_N` gauge theory in 3+1 dimensions with a Wegner-dual deformation, stated without proof in
+  2409.10612: `N³ + 1` ground states exactly when at most one extent is `1`
+  (`LGT.WegnerDual.finrank_groundSpace_iff`), and a gap independent of `N` and of the extents, all at
+  least `6` (`LGT.WegnerDual.hasEigenvalue_hamiltonian`), for Potts-like terms; the clock-like terms of
+  2512.04174 have the same ground space and a gap bound that depends on `N`; open: a uniform one; record in
+  `docs/conjectures/wegner_zn_ground_states.md`
 
 Open, from the papers of Cirac and coauthors (in this order; the experimental proposals are left
 aside):
@@ -2970,6 +2976,11 @@ Stage 16, started:
 - [x] the law of the Polyakov loops of the electric energy alone is a product over the links, `Z(g) = Π_e K_{β₀ a_e}(g_v, g_w)`,
   `K_s(x, y) = ∫ p_s(x u y⁻¹ u⁻¹) du` with the kernel `p_s` of `e^{-s E²}`, on every finite lattice and for every compact matrix
   group (`Examples/LoopLawElectric.lean`, `LGT.YangMills.loopPartition_electric`)
+- [x] `∫ Z(g) dg` and `Z_{xy}`, `x ≠ y`, are the sums of `e^{-β₀ ω}` over the energies of the gauge-invariant states without and
+  with a static quark at `x` and antiquark at `y`, with plaquettes and without a cutoff, for every compact matrix group
+  (`Examples/GaugeInvariantPartition.lean`; existence of the eigenvectors, positivity and the limit `T → 0` on a fixed lattice in
+  `Examples/GaugeInvariantEigenbasis.lean`; both phases of the electric Hamiltonian of `SU(N)` in these terms in
+  `Examples/ElectricDeconfinementTrace.lean`). `Reduction/{FiniteSectors,InvariantTrace}.lean` are to be moved to QICLean
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
@@ -2995,7 +3006,9 @@ Stage 16, started:
   (`Net/TracePositivity.lean`, `Reduction/{PositiveResolvent,PositiveTrace}.lean`)
 - [x] deconfinement at high temperature with the magnetic term: `SU(N)`, `a > 0`, one coefficient `β ≤ 0` of any size, `(ℤ/L)^D`,
   `D ≥ 2`, without a cutoff; for `T ≥ T₀(a, β)` and `L ≥ L₀(T)`, `4 ∣ L`, `F(x, y) ≤ -T log (N² (1 - ε))` for all vertices
-  (`Examples/MagneticDeconfinement.lean`, `LGT.YangMills.exists_deconfinement_temperature`, `exists_staticFreeEnergy_le`;
+  (`Examples/MagneticDeconfinement.lean`, `LGT.YangMills.exists_deconfinement_temperature`, `exists_staticFreeEnergy_le`,
+  for the energies on the gauge-invariant states `Examples/MagneticDeconfinementTrace.lean`,
+  `LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`;
   record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
 - [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
@@ -3812,8 +3825,8 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
 - [x] `Models/Schwinger/ChargeSectors.lean`, `ChargeSectorsTenSites.lean`: the ordering of the charge sectors
   of the lattice Schwinger model conjectured in arXiv:2409.13510 fails for some negative masses, on the lattice of the
-  source and on every even number of sites; `m ≥ 0` is open, record in
-  `docs/conjectures/one_dimensional_hamiltonian.md`
+  source and on every even number of sites; for `m ≥ 0` it is partly proved on paper, record in
+  `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
 
 Notes for whoever continues:
 
@@ -4078,8 +4091,8 @@ Conjectures from the literature, outside the stages (register: `docs/conjectures
 The trivalent vertex of `SU(3)` in the loop-string-hadron form (`Models/SU3Vertex/`, record in
 [`conjectures/seventh_casimir.md`](conjectures/seventh_casimir.md)): the irreducible Schwinger
 bosons on polynomials, the naive kets, and the operator `C_T = (T_A T_B)† T_A T_B`, which preserves
-every sector and whose lowest eigenvalue is zero and nondegenerate there. Left: the nondegeneracy of
-the other eigenvalues in sectors of dimension at least three. The classical cubic missing-label operator
+every sector and whose lowest eigenvalue is zero and nondegenerate there. It is nondegenerate in dimensions three and four by computer algebra. Left: the nondegeneracy of
+the other eigenvalues in sectors of dimension at least five. The classical cubic missing-label operator
 is tridiagonal on the naive kets, so its spectrum is nondegenerate in every sector.
 `Net/PolynomialFock.lean` is to be moved to QICLean.
 
@@ -4103,6 +4116,11 @@ mass term for the family `A`, and the family `D`.
 `Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean`,
 `Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
+
+The `ℤ₄` gauge theory on an open rectangle (`Examples/Z4Square.lean`, record in
+[`conjectures/z4_two_copies_of_z2.md`](conjectures/z4_two_copies_of_z2.md)): it is unitarily equivalent to two copies of the
+`ℤ₂` theory at half the energy, as conjectured in arXiv:2503.20566. `Gauge/Lattices/RectangleHeights.lean` has the duality of
+fluxes and heights for every abelian group. Left: the torus, sector by sector.
 
 Pauli circuits for the `ℤ₂` gauge theory on an open chain (`Models/Z2Chain/`, record in
 [`conjectures/z2_pauli_circuits.md`](conjectures/z2_pauli_circuits.md)): the Lie algebras of the two circuits of arXiv:2507.19203

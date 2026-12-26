@@ -38,8 +38,9 @@ electric energy at small `a / T` is stable under it
 Nothing is said on low temperatures with the magnetic term, hence nothing on a transition for
 `β ≠ 0`, and nothing on the continuum limit, in which `a` and `β` are taken to their limits at a
 fixed physical temperature. `Z` and `Z_{xy}` are defined as the averages over the gauge
-transformations. The families of eigenvectors in the hypotheses exist
-(`LGT.YangMills.IsLinkBasis.exists_isPureThermal`).
+transformations; for the energies of the gauge-invariant states see
+`LGTLean/Examples/MagneticDeconfinementTrace.lean`. The families of eigenvectors in the hypotheses
+exist (`LGT.YangMills.IsLinkBasis.exists_isPureThermal`).
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.TransferMatrix

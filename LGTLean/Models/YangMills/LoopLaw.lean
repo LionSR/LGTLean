@@ -28,7 +28,7 @@ are the partition function and the free energy with a static charge in the defin
 at one of the vertices `x` and `y` and one in the conjugate representation at the other
 (`LGT.YangMills.staticPartition`, `LGT.YangMills.staticFreeEnergy`). Here these are the definitions;
 that they are the partition functions on the gauge-invariant states, without and with the static
-charges, is the integral of `Γ(g)` over the group and is not proved in this file.
+charges, is proved in `LGTLean/Examples/GaugeInvariantPartition.lean`.
 
 `Z(g)` does not depend on the eigenvectors in its definition (`LGT.YangMills.loopPartition_eq`).
 -/

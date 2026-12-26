@@ -128,6 +128,7 @@ import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.ElectricConfinement
 import LGTLean.Examples.ElectricDeconfinement
+import LGTLean.Examples.ElectricDeconfinementTrace
 import LGTLean.Examples.ElectricTransition
 import LGTLean.Examples.EmergentGaugeInvariance
 import LGTLean.Examples.EmergentLatticeQED
@@ -143,6 +144,8 @@ import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
+import LGTLean.Examples.GaugeInvariantEigenbasis
+import LGTLean.Examples.GaugeInvariantPartition
 import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
@@ -172,6 +175,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MagneticDeconfinement
+import LGTLean.Examples.MagneticDeconfinementTrace
 import LGTLean.Examples.MassiveFalseVacuum
 import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum
@@ -471,12 +475,17 @@ import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
+import LGTLean.Examples.WegnerDual.BlockTerms
+import LGTLean.Examples.WegnerDual.Blocks
+import LGTLean.Examples.WegnerDual.Clock
 import LGTLean.Examples.WegnerDual.Connected
 import LGTLean.Examples.WegnerDual.ConstrainedGap
+import LGTLean.Examples.WegnerDual.Gap
 import LGTLean.Examples.WegnerDual.GroundSpace
 import LGTLean.Examples.WegnerDual.Homology
 import LGTLean.Examples.WegnerDual.LocalComparison
 import LGTLean.Examples.WegnerDual.Moves
+import LGTLean.Examples.WegnerDual.NearbyPlaquettes
 import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
@@ -491,6 +500,7 @@ import LGTLean.Examples.Z2Square.TorusDuality
 import LGTLean.Examples.Z2Square.TorusGroundSpace
 import LGTLean.Examples.Z2Square.TorusLoops
 import LGTLean.Examples.Z2Square.WilsonLoops
+import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock
 import LGTLean.Examples.ZNLimit
 import LGTLean.Examples.ZNLimitConfinement
@@ -559,6 +569,7 @@ import LGTLean.Gauge.Lattices.OpenRectangleLinks
 import LGTLean.Gauge.Lattices.OpenRectanglePlaquettes
 import LGTLean.Gauge.Lattices.OutsideVertex
 import LGTLean.Gauge.Lattices.PlaneWinding
+import LGTLean.Gauge.Lattices.RectangleHeights
 import LGTLean.Gauge.Lattices.RectangularTorus
 import LGTLean.Gauge.Lattices.RectangularTorusLoops
 import LGTLean.Gauge.Lattices.RectangularTorusRows
@@ -642,6 +653,7 @@ import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BilayerDimer.Columns
+import LGTLean.Models.BilayerDimer.CornerCharge
 import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FluxFreeSector
 import LGTLean.Models.BilayerDimer.FrozenFamily
@@ -1007,6 +1019,7 @@ import LGTLean.Models.Schwinger.GaugeFixed
 import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.GaussSector
+import LGTLean.Models.Schwinger.HeightExchange
 import LGTLean.Models.Schwinger.LinearPotential
 import LGTLean.Models.Schwinger.LinkNoise
 import LGTLean.Models.Schwinger.Source
@@ -2181,6 +2194,7 @@ import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
 import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
+import LGTLean.Reduction.FiniteSectors
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FiniteVolumeGap
@@ -2244,6 +2258,7 @@ import LGTLean.Reduction.InfiniteVolumeGroundState
 import LGTLean.Reduction.InfiniteVolumeLimit
 import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.InvariantSectors
+import LGTLean.Reduction.InvariantTrace
 import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
@@ -2391,6 +2406,7 @@ import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwistedPartition
+import LGTLean.Reduction.TwistedPartitionShift
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua

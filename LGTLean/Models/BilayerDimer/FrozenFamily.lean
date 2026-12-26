@@ -24,8 +24,8 @@ loops and no charges; each of the `n` pieces can be chosen freely (`family`).
 flux density, since every set of labels has an exponentially small part of the states. Finer
 fragments only strengthen this. Its conclusion that the fragmentation is weak without flux needs in
 addition that one fragment dominates the states with the same labels, which is not discussed there.
-At the circumference 4 the fragmentation is strong without flux as well, see
-`LGTLean/Models/BilayerDimer/FluxFreeSector.lean`.
+In fact the fragmentation is strong without flux as well, for every even circumference from 4 on,
+see `LGTLean/Models/BilayerDimer/FluxFreeSector.lean`.
 
 **Earlier work.** For two simply connected floors Milet and Saldanha, arXiv:1404.6509v2, show that
 the invariant does not determine the components in general, although it does if there is more space;
