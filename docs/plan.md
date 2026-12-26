@@ -4415,7 +4415,10 @@ strong coupling, without a cutoff: `Models/YangMills/PureGaugeLevels.lean`, `Exa
 `Examples/GlueballBand.lean` (`LGT.YangMills.exists_glueball_band`). It has an orthonormal basis labelled by the plaquettes and
 the orientations, in which the Hamiltonian is a hopping matrix with exponentially decaying elements
 (`LGT.YangMills.exists_glueball_particle`; without gauge theory `Reduction/BandLocality.lean`,
-`LGT.PatternGap.exists_local_band`). Next: its dispersion relation; record in
+`LGT.PatternGap.exists_local_band`). In a basis that the translations permute, the Hamiltonian at a momentum is an analytic
+matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion.lean`,
+`LGT.YangMills.exists_glueball_dispersion`; without gauge theory `Reduction/BandCovariance.lean`,
+`Reduction/BlochMatrix.lean`). Next: the leading hopping and the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
