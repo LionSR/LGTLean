@@ -407,6 +407,9 @@ import LGTLean.StrongCoupling.HadronStates
 import LGTLean.StrongCoupling.HadronTrace
 import LGTLean.StrongCoupling.NegativeWeight
 import LGTLean.StrongCoupling.ZeroDensity
+import LGTLean.SubsetMethod.Certificates
+import LGTLean.SubsetMethod.Determinant
+import LGTLean.SubsetMethod.Positivity
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
 import LGTLean.TauCeti.Data.Nat.Choose.Basic
 import LGTLean.TauCeti.Data.Nat.Choose.Sum

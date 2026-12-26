@@ -1664,6 +1664,9 @@ Outside the scope and the stages, at the request of the repository owner:
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875; the model of a site is
   derived on paper; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
+- [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
+  `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in
+  `docs/conjectures/positivity_claims.md`
 
 Notes for whoever continues:
 
