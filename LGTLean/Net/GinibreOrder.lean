@@ -141,7 +141,8 @@ theorem integral_pos (h : IsAngleWeight w) (μ : Measure Γ) [IsFiniteMeasure μ
 
 /-- **The integral over some of the angles** of a weight is a weight. -/
 theorem marginal {Γ' : Type*} [CommGroup Γ'] [TopologicalSpace Γ'] [IsTopologicalGroup Γ']
-    [FirstCountableTopology Γ'] [SecondCountableTopology Γ] [IsTopologicalGroup Γ] {μ : Measure Γ} [μ.IsHaarMeasure]
+    [FirstCountableTopology Γ'] [LocallyCompactSpace Γ']
+    [SecondCountableTopology Γ] [IsTopologicalGroup Γ] {μ : Measure Γ} [μ.IsHaarMeasure]
     [IsProbabilityMeasure μ] (hsq : ∀ z : Γ, ∃ y, y * y = z) {W : Γ' × Γ → ℝ}
     (h : IsAngleWeight W) : IsAngleWeight fun x ↦ ∫ u, W (x, u) ∂μ := by
   have hx : ∀ x, Continuous fun u ↦ W (x, u) := fun x ↦
@@ -219,7 +220,8 @@ theorem mul_right (h : IsLessOrdered w w') (hu : IsAngleWeight u) :
     IsLessOrdered (fun x ↦ w x * u x) fun x ↦ w' x * u x :=
   fun Δ _ _ _ _ _ _ _ m _ _ hsq φ hφ v f hv hfc hf ↦ by
     have h1 := h Δ m hsq φ hφ (fun x ↦ v x * u (φ x)) f (hv.mul (hu.comp hφ)) hfc hf
-    have e1 : ∀ (w : Γ → ℝ) (x : Δ), v x * u (φ x) * w (φ x) = v x * (w (φ x) * u (φ x)) := fun w x ↦ by ring
+    have e1 : ∀ (w : Γ → ℝ) (x : Δ),
+        v x * u (φ x) * w (φ x) = v x * (w (φ x) * u (φ x)) := fun w x ↦ by ring
     simpa only [e1] using h1
 
 theorem mul (h : IsLessOrdered w w') (h' : IsLessOrdered u u') (hw : IsAngleWeight w)
