@@ -215,7 +215,7 @@ theorem exists_scaled_terms {G : Type*} [Group G] {n : Type*} [Fintype n] [Linea
     (Λ := Λ) (plaq := plaq) (β := β) (t := t)
   set F := effectiveTerms freeSupport hJ (hmod.eq_zero_or_le (n := n))
     (∑ i, couplingFamily b Λ plaq β t r i) with hF
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hℓ, hℓw, hUeq, hUF⟩ := exists_effective_stage (δ := 1)
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hℓ, hℓw, hUeq, hUF, -⟩ := exists_effective_stage (δ := 1)
     h𝒞 hJ (hmod.eq_zero_or_le (n := n)) hTb hTs hTP hT₀ hτ ha0 one_pos ha4 (by linarith)
   obtain ⟨w, hw0, hw, hww⟩ := exists_norm_patternPart_effectiveTerms_le (δ := 1) h𝒞 hJ
     (hmod.eq_zero_or_le (n := n)) hTb hTs hTP hT₀ hτ ha0 one_pos (by linarith) (by linarith)

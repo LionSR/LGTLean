@@ -164,6 +164,27 @@ theorem conj_creatorPart (hT : conjFamily π W T = T) :
     rw [← hW.creatorPart_conj]
     exact congrArg _ (congrFun hT X)
 
+/-- **The invariance under a symmetry of the energies is preserved by the steps**, so that the
+effective stage of `LGT.PatternGap.exists_effective_stage` is invariant if the interaction is. -/
+theorem isStepStable (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) :
+    IsStepStable h I hJ hh fun T ↦ conjFamily π W T = T where
+  add {V V'} hV hV' := by
+    change conjFamily π W (V + V') = V + V'
+    rw [conjFamily_add, hV, hV']
+  smul z {V} hV := by
+    change conjFamily π W (z • V) = z • V
+    rw [conjFamily_complex_smul, hV]
+  hasSum hV hQ := conjFamily_hasSum hQ hV
+  creatorPair {V} hV := by
+    have h1 := hW.creatorMap_conjFamily V
+    rw [hV] at h1
+    exact h1.symm
+  fluxGenerator {V} hV := by
+    have h1 := hW.generatorMap_conjFamily hJ hh V
+    rw [hV] at h1
+    exact h1.symm
+  commFamily hS hV := hW.conj_commFamily hS hV
+
 end IsEnergySymmetry
 
 /-! ### Splittings -/
