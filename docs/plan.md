@@ -3091,8 +3091,12 @@ Stage 16, started:
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
   `Net/{TorusBoundary,PottsCounting,PottsOrder,TwoPhaseShift,PottsTransition,PottsWindow,PottsCharges,ProjectionKernel}.lean`,
   which belong in QICLean)
+- [x] `U(1)` in `D ≥ 3` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical
+  coupling, and a bounded free energy for `a ≤ T s₁`: `LGT.YangMills.exists_circle_criticalCoupling`
+  (`Examples/CircleMonotone.lean`, `Examples/CircleCriticalCoupling.lean`; Ginibre's inequality without gauge theory in
+  `Net/Ginibre.lean`, `Net/CircleGinibre.lean`, `Net/AngleMonotone.lean`, `Net/GinibreOrder.lean`, which belong in QICLean)
 - [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
-  for `ℤ₂` with `β ≠ 0`; the monotonicity for `U(1)` by Ginibre's inequality; other groups
+  for `ℤ₂` with `β ≠ 0`; `U(N)`, `N ≥ 2`, in `D ≥ 3`; other groups
 - [ ] confinement at low temperature for larger `|β|/a`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
@@ -4354,6 +4358,16 @@ state with the wrong filling at every vertex whose local means are nearly consta
 `min (L, j / m)^D`, up to constants (`Models/YangMills/PatternMassTorus.lean`,
 `LGT.YangMills.MatterSites.IsPatternEnergy.isSmallClass_torus`: the regions in which the walls outweigh the mass). The proof is
 described in section 9 of [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
+
+The lifetime of a string of flux in `SU(N)` on an open chain with heavy staggered quarks, uniform in the length of the
+string and of the chain and without a cutoff (`Examples/{StringTerms,StringDressing,StringLifetime}.lean`,
+`LGT.YangMills.exists_isLongLivedString_specialUnitary`). The static charges are sectors of the Gauss law
+(`Models/YangMills/{ChargedVertex,StringFlux,StringVector}.lean`); a local change of the string costs energy
+(`Models/YangMills/{StringEnergy,StringReference}.lean`); the state is an instance of
+`LGT.PatternGap.exists_referenceState` with the projection on the sector (`Reduction/{ReferenceColours,ReferenceSector}.lean`).
+The observables are even and gauge invariant. Open: the comparison with the energy of the broken string, the mean electric energy,
+the start in the bare string and `D ≥ 2`; record in
+[`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
