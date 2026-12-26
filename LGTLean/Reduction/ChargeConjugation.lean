@@ -274,6 +274,58 @@ theorem chargeConj_mul_jwStringOn (γ : ∀ e, AL e) {c τ : ∀ v, AM v} {s : �
   rw [chargeConj, mul_assoc, S.jwStringOn_univ_mul_jwStringOn h, mul_smul_comm, ← mul_assoc,
     h1.eq, mul_assoc]
 
+omit [Fintype E] in
+/-- The part of a gauge transformation on the matter is the product over the vertices. -/
+theorem jwStringOn_charge (g : V → G) :
+    S.jwStringOn (fun v ↦ ((S.matter v).charge (g v) : AM v)) univ = S.gaugeMatter g :=
+  (MonoidHom.noncommPiCoprod_apply S.matterUnitHom (hcomm := S.matterUnitHom_pairwise)
+    (MonoidHom.pi S.matterAct g)).symm
+
+omit [Fintype V] in
+/-- The part of a gauge transformation on the links is the product over the links. -/
+theorem linkProd_linkAct (g : V → G) :
+    S.linkProd (fun e ↦ (S.linkAct e g : AL e)) = S.gaugeLinks g :=
+  (MonoidHom.noncommPiCoprod_apply S.linkUnitHom (hcomm := S.linkUnitHom_pairwise)
+    (MonoidHom.pi S.linkAct g)).symm
+
+omit [Fintype V] in
+theorem linkProd_mul_linkProd (γ γ' : ∀ e, AL e) :
+    S.linkProd γ * S.linkProd γ' = S.linkProd fun e ↦ γ e * γ' e := by
+  refine Eq.trans (Finset.noncommProd_mul_distrib (s := univ) (fun e ↦ S.linkEmb e (γ e))
+    (fun e ↦ S.linkEmb e (γ' e)) (fun _ _ _ _ h ↦ S.link_commute h _ _)
+    (fun _ _ _ _ h ↦ S.link_commute h _ _) fun _ _ _ _ h ↦ S.link_commute h _ _).symm ?_
+  exact Finset.noncommProd_congr rfl (fun e _ ↦ (map_mul (S.linkEmb e) _ _).symm) _
+
+/-- **The action on the gauge transformations**: if the operators at the links and the vertices
+intertwine the transformations with the values `g'` and `g`, so does their product. -/
+theorem chargeConj_mul_gauge {γ : ∀ e, AL e} {c : ∀ v, AM v} {g g' : V → G}
+    (hγ : ∀ e, γ e * (S.linkAct e g' : AL e) = (S.linkAct e g : AL e) * γ e)
+    (hc : ∀ v, c v * ((S.matter v).charge (g' v) : AM v) =
+      ((S.matter v).charge (g v) : AM v) * c v) :
+    S.chargeConj γ c * (S.gauge g' : Module.End ℂ M) =
+      (S.gauge g : Module.End ℂ M) * S.chargeConj γ c := by
+  have h1 : S.linkProd γ * S.gaugeLinks g' = S.gaugeLinks g * S.linkProd γ := by
+    rw [← linkProd_linkAct, ← linkProd_linkAct, linkProd_mul_linkProd, linkProd_mul_linkProd]
+    simp only [hγ]
+  have h2 : S.jwStringOn c univ * S.gaugeMatter g' = S.gaugeMatter g * S.jwStringOn c univ := by
+    rw [← jwStringOn_charge, ← jwStringOn_charge, jwStringOn_mul_jwStringOn,
+      jwStringOn_mul_jwStringOn]
+    simp only [hc]
+  have h3 : ∀ g'' (c : ∀ v, AM v), Commute (S.gaugeLinks g'') (S.jwStringOn c univ) :=
+    fun g'' c ↦ Finset.noncommProd_commute _ _ _ _ fun v _ ↦
+      (S.commute_matterEmb_gaugeLinks g'' v _).symm
+  have h4 : Commute (S.linkProd γ) (S.gaugeMatter g) := by
+    rw [← jwStringOn_charge]
+    exact Finset.noncommProd_commute _ _ _ _ fun v _ ↦ S.commute_linkProd_matterEmb γ v _
+  rw [coe_gauge, coe_gauge, chargeConj]
+  calc _ = S.linkProd γ * (S.jwStringOn c univ * S.gaugeLinks g') * S.gaugeMatter g' := by
+        noncomm_ring
+    _ = S.linkProd γ * S.gaugeLinks g' * (S.jwStringOn c univ * S.gaugeMatter g') := by
+        rw [← (h3 g' c).eq]; noncomm_ring
+    _ = S.gaugeLinks g * (S.linkProd γ * S.gaugeMatter g) * S.jwStringOn c univ := by
+        rw [h1, h2]; noncomm_ring
+    _ = _ := by rw [h4.eq]; noncomm_ring
+
 /-- **The construction of a charge conjugation** with the signs `η_x`: the product of an operator
 that exchanges `U` and the transposed `U†` at every link and of an exchange of particles and holes
 at every vertex `x` with the sign `s^k η_x`, where `k` is the number of vertices before `x` and `s`

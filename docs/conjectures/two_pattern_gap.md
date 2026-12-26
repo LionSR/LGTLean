@@ -158,13 +158,16 @@ sums of 2.4; the last step after Theorem A; 3.2. Not checked in detail: 3.3, and
 diagonal in the quark numbers, also at coloured vertices. **In Lean** for `SU(N)`, `N ≥ 3`, on the untruncated link
 space: `P T_e² P = (|t|²/N) [n_x (N - n_y) + n_y (N - n_x)] P` (`LGTLean/Reduction/SecondOrderHopping.lean`,
 `corner_hopTerm_mul_hopTerm`; the integrals in `LGTLean/Examples/SpecialUnitarySecondOrder.lean`), and `w_e = 0` on `(0, N)`, `(N, 0)`
-only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The division by `E₁` and the transformation itself are not in Lean.
+only, `w_e ≥ 1/N` otherwise (`inv_le_wallEnergy`). The first generator is explicit, `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` with
+`[H_E, S_e] = T_e P_e + P_e T_e` on the whole space (`LGTLean/Reduction/HoppingGenerator.lean`, `electric_lie_hopGenerator`). The series, the later steps and
+their bounds are not in Lean.
 
 **The operator `C` needs real coefficients.** It maps `t_e ψ†_x U_e ψ_y + h.c.` to the same term with the complex conjugate of `t_e`, and
 `β tr U_p + β̄ tr U_p†` to the term with `β̄`. So `t_e` and `β_p` have to be real and the lattice bipartite; staggered signs `±1` are allowed.
 **In Lean** (`LGTLean/Examples/ChargeConjugation.lean`, `IsLinkBasis.exists_chargeConjugation`): on the untruncated `ℓ²` of the
 configurations, for `SU(N)` and other compact groups with such a conjugation, there is a unitary `C` that commutes with these terms, does
-not change the electric energy of any link, and maps `n_x` to `N - n_x` at every vertex. So it has matrix elements only between configurations with the same value of every `h_e`. That the terms
+not change the electric energy of any link, and maps `n_x` to `N - n_x` at every vertex. It commutes with every `P_e`, and for `SU(N)` it maps
+the gauge transformation `ḡ` to `g`, so that it preserves the gauge-invariant states. So it has matrix elements only between configurations with the same value of every `h_e`. That the terms
 which the finitely many steps of 3.3 produce commute with `C` is not in Lean, since the steps are not. It is `-J` on `(n_x, n_y) = (0, N), (N, 0)` only. With
 
 `w_e = 1 - [n_x (N - n_y) + n_y (N - n_x)] / N² ∈ {0} ∪ [1/N, 1]`
@@ -172,6 +175,20 @@ which the finitely many steps of 3.3 produce commute with `C` is not in Lean, si
 in place of the definition of 3.1, `P_X` on the whole Hilbert space is exactly the two patterns, colour and the flux outside `X` do not enter, and
 the even operators of the whole Hilbert space are the net. The smallest positive value of `H₀` is `2DJ/N` on all states and `2DJ` on the
 gauge-invariant ones (for `J` small against `E₁`), and since every step commutes with the gauge transformations, the bound of the gap holds on both with its own value.
+
+**The flux steps of 3.3 need their own scale (a correction, paper only).** The generator `S_e = E₁⁻¹ (T_e P_e - P_e T_e)` has the norm `C x`, but it leads
+from a state whose energy inside the support can be as small as `J/N = x² E₁` to one of energy `≥ E₁`. In the norm of section 1, relative to `max(E(λ), J/N)`,
+the sum of the final energies is of size `x E₁ / (x² E₁) = 1/x`: the bound for the products in 2.4 does not apply to `S_e` with a small constant. So the
+steps are done with the electric part of the `h_e` only and with `E₁` in place of `J/N`:
+
+- In this norm `S_e`, `T_e` and (for `b ≤ K t`) the plaquettes are all of size `C x`, and 2.4 applies.
+- The projection `P^E_X` onto no flux on the links of `X` has a degenerate range. Creators `(1 - P^E_X) V P^E_X` are divided by the flux energy; each step
+  multiplies their size by `C x`, with a fixed loss of `κ`.
+- *Low to low.* The second order comes from the first step and from one link at a time: in `P^E_X S_e T_e' P^E_X` with `e ≠ e'` the flux at `e'`
+  is not removed, so this vanishes. The rest is of size `C x³ E₁`.
+- *Return to the norm of section 1.* The final energies are then resolved by the values of the `w_e` as well. There are at most `K^{|X|}` of them, which
+  costs a part of `κ`. Elements from a state with flux inside `X` keep their size, since the initial energy is `≥ E₁`; elements from low states are divided by `x² E₁`, which gives
+  `C x` for low to low and `C x^{m-1}` for low to high after `m` steps. So `m = 2` would do for low to high; four is safe.
 
 ## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
 
