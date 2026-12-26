@@ -2858,6 +2858,14 @@ Stage 16, started:
   proof for both norms (`Reduction/ProductVacuum/BlockNorm.lean`, `OperatorNorm.lean`,
   `LGT.ProductVacuum.IsWeakPerturbationL2.exists_isDressedVacuum`), and for gapped one-site
   Hamiltonians in any basis (`SiteHamiltonian.lean`, `LGT.ProductVacuum.exists_dressed_product`)
+- [x] the same for terms that are small compared with the energy present on their support, and for
+  light and heavy sites in operator norm (`Reduction/ProductVacuum/RelativeGap.lean`,
+  `LGT.ProductVacuum.IsRelativelyWeak.exists_isDressedVacuum`,
+  `LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`, to be moved to QICLean)
+- [x] the vacuum energies of two such perturbations that agree when the terms of any one of `n`
+  disjoint sets are switched off differ by at most `C ρⁿ`, by the Schwarz lemma; for the two sectors
+  of a broken symmetry `n` is of the order of the volume
+  (`Reduction/ProductVacuum/EnergySplitting.lean`, `LGT.ProductVacuum.IsTwoScale.norm_energy_sub_le`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

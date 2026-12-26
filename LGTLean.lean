@@ -1832,6 +1832,7 @@ import LGTLean.Reduction.ColourSinglet.Flux
 import LGTLean.Reduction.ColourSinglet.Hamiltonian
 import LGTLean.Reduction.ColourSinglet.Hopping
 import LGTLean.Reduction.ColourSinglet.Truncation
+import LGTLean.Reduction.ColumnBound
 import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
@@ -1900,11 +1901,14 @@ import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EncodeRange
+import LGTLean.Reduction.EnergyColumn
+import LGTLean.Reduction.EnergyCreator
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
 import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
+import LGTLean.Reduction.EnergyEquation
 import LGTLean.Reduction.ExternalCharge
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
@@ -2054,6 +2058,7 @@ import LGTLean.Reduction.ProductVacuum.DiagonalConjugation
 import LGTLean.Reduction.ProductVacuum.DressedOverlap
 import LGTLean.Reduction.ProductVacuum.DressingOrders
 import LGTLean.Reduction.ProductVacuum.DynamicalMatter
+import LGTLean.Reduction.ProductVacuum.EnergySplitting
 import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
@@ -2078,6 +2083,7 @@ import LGTLean.Reduction.ProductVacuum.PerimeterLaw
 import LGTLean.Reduction.ProductVacuum.PolymerExpansion
 import LGTLean.Reduction.ProductVacuum.PolymerGas
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
+import LGTLean.Reduction.ProductVacuum.RelativeGap
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
 import LGTLean.Reduction.ProductVacuum.ShiftGap

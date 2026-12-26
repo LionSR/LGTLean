@@ -1,7 +1,8 @@
 # Massless staggered quarks at strong coupling: two vacua and a gap
 
-**Status, 2026-12-26.** Paper analysis, unrefereed; nothing here is in Lean. The effective model of sections 2 and 3 is computed and checked numerically. The theorem of section 4 has a proof in outline: the estimates are named and their sizes checked,
-but no constant is worked out, and for odd `N` one step (4.5) is only sketched. Sections 4.4 and 4.5 are replaced by `two_pattern_gap.md`, which has a paper proof of the convergence for even and odd `N`.
+**Status, 2026-12-26.** Paper analysis, unrefereed. The effective model of sections 2 and 3 is computed and checked numerically. The theorem of section 4 has a proof in outline: the estimates are named and their sizes checked,
+but no constant is worked out, and for odd `N` one step (4.5) is only sketched. Sections 4.4 and 4.5 are replaced by `two_pattern_gap.md`, which has a paper proof of the convergence for even and odd `N`. In Lean is only the theorem
+on product vacua with two scales that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`).
 
 ## 1. Model and claim
 
@@ -99,7 +100,7 @@ in [torus_degeneracy.md](torus_degeneracy.md). **The two vacua are now one produ
 
 The states even and odd under `C` give the same operator, up to a sign for the terms that flip the spin of one chosen vertex. That vertex can be moved, since `s_x s_y` is a product of walls. So the two ground energies differ by `C e^{-c L}`, by the argument of `LGT.AbelianDuality.IsWeaklyCoupled.abs_energy_sub_le`, and a local operator that commutes with `C` does not distinguish them.
 
-**4.5 The expansion.** The theorem in the library (`LGT.ProductVacuum.IsWeakPerturbationOn`) has one scale: all terms small against the *least* energy of a site. This is not enough, and a version with two scales is needed. Give every link with flux the weight `ω = x^a`, `a > 0` small. In the weighted norm the terms of 4.2 are
+**4.5 The expansion.** The theorem in the library (`LGT.ProductVacuum.IsWeakPerturbationOn`) has one scale: all terms small against the *least* energy of a site. This is not enough. The version with two scales is `LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum` (`Reduction/ProductVacuum/RelativeGap.lean`, for finitely many states of a site). Give every link with flux the weight `ω = x^a`, `a > 0` small. In the weighted norm the terms of 4.2 are
 
 `low → low: ≪ J`; `low → high: J ω^{1} ≪ J`; `high → low: J ω^{-m} ≪ E₁`; `high → high: x E₁ ω^{-m} ≪ E₁`,
 
@@ -137,7 +138,7 @@ So the effective model is known, and existing theorems come close to the two pha
 ## 7. What a Lean proof would need
 
 1. The dressing of 4.2 for a product basis with infinitely many states of a link. Self-contained; the exact commutator helps.
-2. The theorem on product vacua with two scales. General, mentions no gauge theory, and the most useful part.
+2. The theorem on product vacua with two scales. **Done** for finitely many states of a site: `LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`, and for terms small compared with the energy on their support `LGT.ProductVacuum.IsRelativelyWeak.exists_isDressedVacuum`. The bound for the configurations of a charge is `(1 - 4 e η d)` times their least energy, so `2 D J (1 - ε)` for closed walls.
 3. The spin-network basis with the spins of 4.4, or another way to impose Gauss' law. **The largest part.** In the present strong-coupling theorems the vacuum is unique on all states; here the states that violate Gauss' law are not gapped, so the constraint must be used.
 4. For odd `N`, the creation operators of 4.5.
 
