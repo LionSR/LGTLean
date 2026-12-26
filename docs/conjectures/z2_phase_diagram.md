@@ -199,7 +199,7 @@ Two searches found no theorem of this kind for all `a < l|β|`, which is no evid
 
 ### 4.4 A second argument, without tubes, for every `J > 0`
 
-**Status.** Paper proof; read by two independent readers, who found no false step. The second one checked Lemmas 4 to 11 by hand and simulated the exploration in the order used here (about 45000 runs in small boxes, without a failure). The points that they asked for are included below. Only partly checked: the exponential moment of the total progeny in Lemma 9 (i), which is a standard fact and only sketched. **In Lean** are Lemmas 1 to 5, (B1), (B2) and 12, the last one as a reduction with the estimate of Lemmas 10 and 11 as a hypothesis. So the claim of 4.1 is not a theorem of this library.
+**Status.** Paper proof; read by two independent readers, who found no false step. The second one checked Lemmas 4 to 11 by hand and simulated the exploration in the order used here (about 45000 runs in small boxes, without a failure). The points that they asked for are included below. **In Lean** are Lemmas 1 to 8, 9 (i), (B1), (B2) and 12, the last one as a reduction with the estimate of Lemmas 10 and 11 as a hypothesis. So the claim of 4.1 is not a theorem of this library.
 
 **Theorem (paper).** Let `a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
 
@@ -344,15 +344,17 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 | 3 field on `e` | 2 | **yes**: `LGT.SpinClusters.coupledMean_field_sub_le` |
 | 4 representation | – | **yes**, for any sets of spins: `LGT.SpinClusters.coupledMean_eq` |
 | 5 one element, Holley, FKG | submodular rank | **yes**: `one_sub_mul_weight_insert`, `holley`, `sum_mul_le_of_values` (`Net/SpinClusters.lean`) |
-| 6 linking | – | no |
-| 7 factorization | 6 | no |
-| 8 hulls | – | no |
+| 6 linking | – | **yes**, for any complex with this kernel: `LGT.Linking.finrank_openSpan_add`, `single_mem_openSpan_iff` (`Net/ClusterLinking.lean`); the box has it: `LGT.CubicCells.ker_boxBoundary`, `range_boxBoundary` (`Net/BoxCells.lean`), in the form of `Net/DualClusters.lean` `isExact_box` (`Net/BoxExact.lean`) |
+| 7 factorization | 6 | **yes**: `LGT.Linking.weight_mul_eq`, `indicatorTwo_mem_openSpan_iff` (`Net/LinkingWeights.lean`) |
+| 8 hulls | – | **yes**: `LGT.CubicCells.exists_boxBoundary_eq`, `surface_connected`, and for clusters attached to `∂Λ` `attached_cycles_le_unlinked` (`Net/BoxCells.lean`) |
 | B1, B2 | 5 | **yes**: `sum_mul_le_independent`, `sum_closed_mul_le` |
-| 9 (i) independent links | – | no |
+| 9 (i) independent links | – | **yes**, for the steps `1/m`: `LGT.CubicCells.exists_blocksMet_moment` (for `V_b`, which contains `N_b`), `sum_spaceLinks_nonempty_le` (`Net/BoxClusterMoments.lean`) |
 | 9 (ii) decay | criterion, 5 | the decay of the correlations: yes; for clusters of blocks: no |
 | 10 equal laws | 6, 7, 8, B1, B2 | no |
 | 11 failure is rare | B1, B2, 9, 10 | no |
 | 12 levels | `trace_chargedMatrix_le` | **yes** |
+
+For a proof by a recursion over boxes instead of the exploration of Lemmas 10 and 11 the geometric step is also in Lean, with the combined cluster as a hypothesis: if a set `R` of cubes around an inner box is closed under the closed plaquettes and the clusters of open links are of the right kinds, the chains in the inner box that are spanned by the open elements outside depend only on the elements near `R` (`LGT.CubicCells.openSpan_inf_le`, `Net/BoxShell.lean`). That the combined cluster gives such a set `R` is not yet in Lean.
 
 1 to 3, 4 to 5, 6 to 8 and 9 (i) are independent of each other. For 10 and 11 no coupled random variables are needed: the state above is a finite recursion, and the statement to prove by induction on the number of unrevealed elements is `|P_f(e ∈ span | past) - P_w(e ∈ span | past)| ≤ Ψ(state)`. The third process has no law of its own, since the sets `T_b` come from `f` or `w`. So `Ψ` has to be an explicit potential, a constant times `g(S)` for the blocks `S` that are new, and the inequality for one round has to be proved for every past. This form is a proposal and not worked out.
 

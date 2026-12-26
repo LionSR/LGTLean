@@ -1528,7 +1528,12 @@ import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundaryInfluence
 import LGTLean.Net.BoundedPerturbation
+import LGTLean.Net.BoxCells
+import LGTLean.Net.BoxClusterMoments
+import LGTLean.Net.BoxExact
+import LGTLean.Net.BoxHomology
 import LGTLean.Net.BoxMeans
+import LGTLean.Net.BoxShell
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
@@ -1549,6 +1554,8 @@ import LGTLean.Net.ClassHeatKernel
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterChains
 import LGTLean.Net.ClusterCounting
+import LGTLean.Net.ClusterGrowth
+import LGTLean.Net.ClusterLinking
 import LGTLean.Net.ClusterWeights
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
@@ -1760,6 +1767,7 @@ import LGTLean.Net.LightConeHamiltonian
 import LGTLean.Net.LightConeSteps
 import LGTLean.Net.LineInsertion
 import LGTLean.Net.LinePercolation
+import LGTLean.Net.LinkingWeights
 import LGTLean.Net.LocalCore
 import LGTLean.Net.LocalFlow
 import LGTLean.Net.LocalIntertwiner

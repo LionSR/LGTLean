@@ -3112,7 +3112,9 @@ Stage 16, started:
   between free and fixed links at the boundary. It implies four levels within `C e^{-cL}` and a uniform gap on the space of
   all states (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`, `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel}.lean`,
   `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
-  `docs/conjectures/z2_phase_diagram.md`
+  `docs/conjectures/z2_phase_diagram.md`. Of its lemmas the linking of link clusters with dual clusters, the factorization
+  of the weight, the surfaces in sub-boxes and the exponential moments of clusters of independent links are in Lean
+  (`Net/{ClusterLinking,LinkingWeights,BoxHomology,BoxCells,BoxExact,BoxShell,ClusterGrowth,BoxClusterMoments}.lean`)
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
   (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
