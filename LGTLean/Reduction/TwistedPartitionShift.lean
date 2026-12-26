@@ -65,8 +65,8 @@ theorem summable_overlap_mul (h : IsThermalFamily u T β ψ lam p z) (hψ' : Ort
   nlinarith [sq_nonneg (‖⟪ψ' kj.2, A (ψ kj.1)⟫_ℂ‖ - ‖⟪ψ' kj.2, Γ (ψ kj.1)⟫_ℂ‖),
     sq_nonneg ‖⟪ψ' kj.2, A (ψ kj.1)⟫_ℂ‖, sq_nonneg ‖⟪ψ' kj.2, Γ (ψ kj.1)⟫_ℂ‖]
 
-/-- **The partition function in a sector with a shifted energy**: let `u = u' + r` on the sector of a
-diagonal projection `P` that commutes with `T`, and let `Γ` act in the sector. Then
+/-- **The partition function in a sector with a shifted energy**: let `u = u' + r` on the sector of
+a diagonal projection `P` that commutes with `T`, and let `Γ` act in the sector. Then
 `Tr (e^{-β (u + T)} Γ) = e^{-β r} Tr (e^{-β (u' + T)} Γ)`. -/
 theorem twistedPartition_eq_of_shift (h : IsThermalFamily u T β ψ lam p z)
     (h' : IsThermalFamily u' T β ψ' lam' p' z') (hT : IsSelfAdjoint T)

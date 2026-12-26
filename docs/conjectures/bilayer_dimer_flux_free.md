@@ -1,12 +1,30 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Checked independently** by another session, by hand and with its own programs: the proof for circumference 4 (sections 0 to 5) was
-found correct. Section 6 was only run again. Sections 7 and 8 were added after this check.
+**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 9 and without explicit constants. This includes the
+circumference 6 of the figure in arXiv:2011.10055.
 
-**Status: argument on paper, with finite checks by computer.** In Lean are Fact 0 and section 2 (Lemmas 1 and 2, with
-`Γ` replaced by a quotient, see there). Sections 1 (for the windows of 18 columns), 3, 4 and 5 are not in Lean, and so the claim is not.
-Written to be checked by someone who has not seen the rest. The model and the literature are in
-`dynamics_candidates.md`, section on arXiv:2011.10055.
+| Statement (`N_X` the number of states of length `X`; constants depend on `r`) | Theorem in `LGTLean/Models/BilayerDimer/` |
+|---|---|
+| There are `C` and `ρ < 1` such that every fragment has at most `C ρ^X N_X` states, for every `X` | `exists_card_fragment_le` |
+| The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
+| **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
+| The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
+| `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
+
+Not in Lean: the explicit constants of sections 3 to 5, and the sectors with other values of `W` and `𝒬`.
+
+**The geometry is that of the source** (`main.tex`): a cylinder with open ends in `x` and a finite circumference `L_y` (line 490; the figure has
+`L_x = 100`, `L_y = 6`, line 497), the flips in all elementary plaquettes of the bilayer lattice, between the layers too (`eq:2`, `eq:14`, `eq:15`),
+and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragmented" is used for a largest sector that is exponentially suppressed
+(line 506).
+
+**Independent checks.** One session compared the definitions in Lean (states, flips, `W`, `𝒬`, fragments, the sector) with the source at commit 010031d1, when they
+were restricted to circumference 4 in part, and found that they agree; it also read sections 7 and 8. Before that, another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
+did not read sections 6 to 9. Sections 7 to 9 are covered by Lean.
+
+Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
+arXiv:2011.10055.
 
 ## Statement
 
@@ -204,7 +222,7 @@ the part of the sector.
 
 ## 8. A shorter proof of the main bound
 
-This form needs no marked windows and no minimum over 70 × 70 pairs, gives a better rate, and is the one for Lean. It bounds `|F| / N_X` for every
+This form needs no marked windows and no minimum over 70 × 70 pairs, and is the one in Lean. It bounds `|F| / N_X` for every
 fragment, whatever its flux; sections 4 and 7 then give the part of a sector.
 
 Let `H = Γ ⋊ ℤ` with a generator `t`, `t a_φ t^{-1} = a_{φ+1}`. A column with the mask `m` on its left has the element
@@ -216,12 +234,75 @@ product, and `N_k(m) = Σ_h P_k(m, h)`. Suppose `‖P_k(m)‖ ≤ c N_k(m)` in `
 
 - `P_{j+k}(m)` is the sum over the fillings `q` of `j` columns of the translates of `P_k(m_q)`, with `m_q` the mask at the end of `q`. So
   `‖P_{j+k}(m)‖ ≤ c N_{j+k}(m)`.
-- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. By Lemma 1 they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
+- For `m = ∅`, `j = 18` and an even start, eight of the `q` are the `S_b`. They have flux 0, so their elements `e_b` lie in `Γ` and carry the same power `t^0`. Lemma 1 holds for
+  such elements acting on `ℓ²(Γ ⋊ ℤ)`, which is a sum of copies of `ℓ²(Γ)`, one for each power of `t`. So they contribute at most `√32 c N_k(∅)` instead of `8 c N_k(∅)`. So
   `‖P_{18+k}(∅)‖ ≤ c (N_{18+k}(∅) - 2 N_k(∅))`.
 - Every `m` that occurs has a filling of two columns that leads to `∅`. So `‖P_{20+k}(m)‖ ≤ c (N_{20+k}(m) - 2 N_k(∅))`.
 - `N_{20+k}(m) ≤ D N_k(∅)` with a constant `D`, for `k ≥ 2`.
 
 So `‖P_{20+k}(m)‖ ≤ c (1 - 2/D) N_{20+k}(m)`, and by induction `|F| ≤ ‖P_X(∅)‖ ≤ (1 - 2/D)^{⌊(X-2)/20⌋} N_X`. ∎
+
+## 9. Every even circumference
+
+Let the circumference be `2r ≥ 4`. The letters `a_φ`, `a_ψ` commute for `|φ - ψ| < r`. Section 8 needs only the following.
+
+- *Closing.* Let `m` be a mask that occurs in a state, so that some columns lead from `∅` to `m`. The condition on a column is symmetric under a reflection
+  in `x`, so the reflected columns lead from `m` to `∅`. There are finitely many masks, and columns with only dimers between the layers can be added. So one even
+  number of columns suffices for all masks. No list of the masks is needed.
+- *The piece.* Three columns, with `y = 0, …, 2r - 1`:
+
+| column | to the right, layer 0 | to the right, layer 1 | `b_0` | `b_1` | `h` |
+|---|---|---|---|---|---|
+| 0 | `0, …, 2r-3` | `1, …, 2r-2` | `2r-2` | `2r-1` | – |
+| 1 | `2r-2` | `0` | – | – | `2r-1` |
+| 2 | – | – | odd `y ≠ 2r-3` | odd `y < 2r-3`, and `2r-2` | `2r-3` |
+
+  It is closed, has flux 0, and at an even position the word `a_1 a_0^{-1}`. A fourth column with only dimers between the layers makes the length even.
+- *The second piece.* `r` winding loops before it and `r` in the other direction after it give `a_{r+1} a_r^{-1}`.
+- *The words.* Put all letters except `a_1` and `a_{r+1}` equal to 1; these two do not commute, and `x = a_1 a_0^{-1}`, `y = a_{r+1} a_r^{-1}` become free
+  generators. The eight words `w w`, `w` a word of three letters `x` or `y`, satisfy Lemma 1 with the same proof, since no two neighbouring letters are inverse. So
+  the pieces with inverse words are not needed.
+
+## 10. Finite flux density: assessment, not in Lean
+
+**Target.** Let `r ≥ 2` and `η > 0`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `|W| ≤ (1 - η) X` and every fragment `F` with flux `W`,
+`|F| ≤ C ρ^X N_X(W)`. For `W/X = 0.4` and circumference 6 this is the strong fragmentation that the source finds at finite flux density (lines 497–506); `W = 0` is
+section 9. The source argues with sampled distributions of the single `Q_φ` and the assumption that they are independent (line 491).
+
+**Why section 9 is not enough.** It gives `|F| ≤ C ρ^X N_X` with a `ρ` very close to 1. At finite density `N_X(W) / N_X` is exponentially small itself, for circumference 6 and
+`W/X = 0.4` about `e^{-0.92 X}`.
+
+**Step 1, a tilt.** Give every state the weight `e^{λW}`, and let `Z_X(λ) = Σ_W N_X(W) e^{λW}`. The windows have flux 0, so all eight have the weight 1, and section 8
+goes through with the weights: `|F| e^{λW} ≤ C ρ^X Z_X(λ)`, with the same `C` and `ρ < 1` for all `|λ| ≤ Λ`.
+
+**Step 2, a good `λ`.** Needed: for every `ε > 0`, for `X` large and all `|W| ≤ (1 - η) X`, some `|λ| ≤ Λ(η)` with `N_X(W) e^{λW} ≥ e^{-εX} Z_X(λ)`.
+
+1. Fix an even length `L`. For a target `μ`, `|μ| ≤ 1 - η/2`, choose `λ` such that the mean of the flux of a closed state of length `L` with the weights `e^{λW}` is `μ L`. It exists since
+   the mean is continuous in `λ` and comes close to `±L`. For `|λ| ≥ Λ(η)` the mean is outside of the allowed range, for all large `L`, so `|λ| ≤ Λ(η)` does not depend on `L`.
+2. Take `n` such states one after the other, independent with these weights. The fluxes add up. By Chebyshev the sum is within `2 L √n` of `n μ L` with a probability of at
+   least 3/4.
+3. A piece of length `O(√X)` corrects the flux to the exact value `W`: two columns can have any flux from `-2` to `2`. This costs a factor `e^{O(√X)}`; `μ` is chosen with the length of this piece taken into account.
+4. So `N_X(W) e^{λW} ≥ e^{-O(√X)} Z_L(λ)^n`. On the other side `Z_{nL}(λ) ≤ (K Z_L(λ))^n`, where `K` does not depend on `L`: the masks at the `n - 1` cuts are closed as in Lemma 4.
+   Together the loss is `e^{-X (log K) / L - O(√X)}`. Choose `L` with `(log K) / L < ε`.
+
+With `ε = ½ log(1/ρ)` the target follows. This has not been checked by anyone else.
+
+**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `λ` the part `N_X(W) e^{λW} / Z_X(λ)`, which step 2 bounds below by `e^{-εX}`, decreases only like `1/√X`.
+
+| `Y` | `W/X` | `X = 20` | `X = 40` | `X = 80` | `log(N_X(W)/N_X)/X` at `X = 80` |
+|---|---|---|---|---|---|
+| 4 | 0.4 | 0.202 | 0.144 | 0.102 | -0.583 |
+| 6 | 0.4 | 0.241 | 0.171 | 0.121 | -0.916 |
+| 6 | 0.8 | 0.245 | 0.175 | 0.124 | -3.066 |
+
+`N_X(W)` was log-concave in `W` in all these cases. If this were proved, step 2 would be shorter; the argument above does not use it.
+
+**What it would and would not show.** It is the statement on the fragments, which is what "strongly fragmented" refers to. The source also says that every set of states with given values of all
+`Q_φ` is exponentially small. Such a set is a union of fragments, so this is stronger and does not follow. The free group is of no use for it, since the `Q_φ` commute; it would need the
+different argument that at finite flux the windows are spread over a number of values of `φ` proportional to `X`. The second global charge `𝒬` is not fixed here, as in line 490 of the source.
+
+**Size in Lean**, estimated from sections 7 to 9 (2100 lines): 700 to 1000 lines. Step 1 about 200, by adding weights to `LargestFragment.lean`; the choice of `λ` about 200; independent blocks and
+Chebyshev about 250; correction and conclusion about 250. No new finite checks.
 
 ## Sampling
 

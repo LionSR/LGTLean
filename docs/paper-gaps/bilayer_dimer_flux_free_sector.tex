@@ -1,0 +1,52 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Fragmentation of the Bilayer Dimer Model without Flux}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+arXiv:2011.10055v1, source file \texttt{main.tex}, lines 489--507. The source
+considers cylinders with open ends, of length $L_x$ and a finite circumference
+$L_y$, and labels the disconnected subspaces by the values of the chiral
+subcharges $Q_\varphi$. For the flux $W_y=0$ almost all $Q_\varphi$ are zero in
+random states, shown for $L_x=100$, $L_y=6$, and the source concludes that ``the
+Hilbert space is only \emph{weakly fragmented}''.
+
+\section{What is proved}
+
+On the open cylinder of even circumference $2r\ge4$ every fragment, that is, every
+class of states connected by flips, has at most $C\rho^X$ times the number of
+the states of length $X$ with $W=0$ and $\mathcal Q=0$, with constants $C$ and
+$\rho<1$ that depend on $r$ only
+(\path{LGTLean/Models/BilayerDimer/FluxFreeSector.lean},
+\texttt{exists\_card\_fragment\_le\_sector} and
+\texttt{exists\_card\_fragment\_le\_flux\_zero}). This is strong fragmentation in
+the sense of the source.
+
+\section{The difference}
+
+The observation of the source on the values of the $Q_\varphi$ is not disputed.
+The step that fails is that a subspace with given $Q_\varphi$ is one fragment.
+The dimers between the layers define a word in a partially commutative group
+that no flip changes, and the $Q_\varphi$ are only the sums of the exponents of
+its letters.
+
+\section{Limits}
+
+The constants depend on the circumference, and the rate of the proof is far from
+the actual one. Nothing is proved for a circumference that grows with the
+length, and nothing is said on the size of the fragments at the length $100$ of
+the figure in the source.
+
+\end{document}

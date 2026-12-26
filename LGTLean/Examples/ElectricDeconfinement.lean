@@ -12,8 +12,8 @@ import LGTLean.Models.TransferMatrix.PolyakovOrder
 
 The pure `SU(N)` theory on the torus `(ℤ/L)^d`, `d ≥ 2`, with the Gauss law, **without the magnetic
 term**, `H = a Σ_e E_e²`, and without a cutoff of the links. For every `ε > 0` there is
-`s₀ > 0` such that for all temperatures `T = 1/β₀` with `β₀ a ≤ s₀`, all large `L` with `4 ∣ L`, and **all** pairs
-of vertices `x`, `y`,
+`s₀ > 0` such that for all temperatures `T = 1/β₀` with `β₀ a ≤ s₀`, all large `L` with `4 ∣ L`, and
+**all** pairs of vertices `x`, `y`,
 
 `Z_{xy} / Z ≥ N² (1 - ε)`
 
@@ -31,9 +31,9 @@ Polyakov loops (`LGT.YangMills.loopPartition_eq_kernelWeight`), the heat kernel 
 **Scope.** There is no magnetic term, so this is the theory at infinite coupling in units of the
 electric energy, at `T` large compared with `a`. Nothing is said on low temperatures, hence nothing
 on a transition, and nothing on the continuum limit. `Z = ∫ Z(g) dg` and
-`Z_{xy} = ∫ tr g_x (tr g_y)* Z(g) dg` are the definitions; that these averages over the gauge
-transformations are traces over the states with the Gauss law without and with the charges is not
-proved in Lean.
+`Z_{xy} = ∫ tr g_x (tr g_y)* Z(g) dg` are the definitions; they are traces over the states with the
+Gauss law without and with the charges (`LGTLean/Examples/GaugeInvariantPartition.lean`), and for
+the theorem in this form see `LGTLean/Examples/ElectricDeconfinementTrace.lean`.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions LGT.TransferMatrix

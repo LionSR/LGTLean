@@ -711,7 +711,7 @@ frozen states for `8 × 8`, 2279320, agrees with arXiv:2607.09580. The program i
 
 **Status: proved in Lean**: the conservation laws, and the exponential number of fragments with the same labels,
 with and without flux. The labels of the source are incomplete; its conclusion of strong fragmentation at finite
-flux stands, and its conclusion of weak fragmentation without flux fails by an argument on paper. Found in a search for
+flux stands. Without flux the fragmentation is strong too, for every even circumference from 4 on. Found in a search for
 fragment counts that rest on the values of conserved quantities instead of connected components.
 Line numbers refer to `main.tex`.
 
@@ -792,13 +792,13 @@ searched for words, and two further titles of this subject were not read.
 | A frozen state is alone in its fragment | `Connected.eq_of_isFrozen` |
 | **Circumference 4, length `4n`, every `n`: `2^n` frozen states with equal flux and equal `Q_φ`, no two connected** | `exists_frozen_family` |
 
-Not in Lean: the enumeration, and any statement on the size of the fragments. The states of the family have the
-flux `-3n`; a family without flux is in the next part.
+Not in Lean: the enumeration. The states of the family have the flux `-3n`; a family without flux and the size of
+the fragments are in the next part.
 
 ### The case without flux: the ordered word
 
-**Status: the invariant and a family without flux are proved in Lean; strong fragmentation without flux is an
-argument on paper with numerics.** The source finds that without flux "the Hilbert space is only weakly
+**Status: proved in Lean** for every even circumference from 4 on: the invariant and strong fragmentation without flux. The family without flux is
+for circumference 4. The source finds that without flux "the Hilbert space is only weakly
 fragmented" (line 503, also line 497, whose figure has `L_x = 100`, `L_y = 6`), from the values of the `Q_φ`.
 
 **The invariant.** Read the dimers between the layers in the order of `x`, as letters `a_φ^{±1}`. For the
@@ -812,13 +812,12 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 | **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `|φ - ψ| < m` | `Flip.word_eq`, `Connected.word_eq` |
 | **Circumference 4, length `12n`: `4^n` states with flux `0` and all `Q_φ = 0`, no two connected** | `exists_flux_free_family` |
 | Of the `8^k` ways to exchange `k` closed pieces, at most `32^{k/2}` give the same word (first step of the claim below) | `windowCount_sq_le`, from `productCount_sq_le` in `Net/PingPongCount.lean` |
+| **Every even circumference `2r ≥ 4`: every fragment has at most the part `C ρ^X`, `ρ < 1`, of the states with `W = 0`** | `exists_card_fragment_le_flux_zero` |
+| The same relative to the states with `W = 0` and `𝒬 = Σ_φ φ Q_φ = 0` | `exists_card_fragment_le_sector` |
 
-The family shows that the labels are incomplete without flux. It does not decide between weak and strong
-fragmentation, which is about the part of the states in the largest fragment.
-
-**Claim (paper).** Let the circumference be 4 or 6. There are `C` and `ρ < 1` such that every fragment has at most the
-part `C ρ^X` of all states with `W = 0` on the cylinder of length `X`. So at fixed circumference the
-model is strongly fragmented without flux as well, in the sense used by the source.
+The family shows that the labels are incomplete without flux. The last two lines are strong fragmentation without flux at fixed circumference, in the
+geometry and with the comparison of the source (lines 490 and 506). They include its circumference 6, where the source concludes weak fragmentation from
+the labels (lines 497 and 503). They are about the limit of large length; the constants depend on the circumference and are not explicit.
 
 *Argument*, in full with all constants in `docs/conjectures/bilayer_dimer_flux_free.md`: windows of the cylinder in which the
 state is one of eight closed pieces without flux occur with a positive density. Exchanging these pieces for each other changes nothing
@@ -826,9 +825,8 @@ else, in particular not `W`. Their words are `x^{±1} y^{±1} x^{±1} y^{±1} x^
 `x = a_{φ+1} a_φ^{-1}` and `y = a_{φ-1} a_φ^{-1}` generate a free group. By a ping-pong argument in `ℓ²` every
 such window reduces the probability of a given word by the factor `1/√2`. The condition `W = 0` costs a factor of order `X`.
 
-For circumference 6 the letters `a_{φ+1}` and `a_{φ+4}` are used, and the pieces are checked by
-`scripts/bilayer_dimer_constants.py`. Other circumferences were not checked, and the circumference going to infinity together
-with `X` is not covered. The literature on open strips has the corresponding theorem (`thm:sizecomp` of arXiv:2209.03109); its proof was
+For the circumference `2r` the letters `a_{φ+1}` and `a_{φ+r+1}` are used. The circumference going to infinity together with `X` is not covered.
+The literature on open strips has the corresponding theorem (`thm:sizecomp` of arXiv:2209.03109); its proof was
 not compared.
 
 **Numerics.** `scripts/bilayer_dimer_words.py` confirms the conservation for all states of the cylinders `2 × 4`,

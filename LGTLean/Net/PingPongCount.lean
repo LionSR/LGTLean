@@ -21,7 +21,8 @@ The elements may be different ones in every factor, as long as each family plays
 the difference to a bound for a random walk.
 
 An example are the eight words `x^{±1} y^{±1} x^{±1} y^{±1} x^{±1} y^{±1}` in a free group in which
-the first three and the last three exponents are the same (`pingPong_eightWord`).
+the first three and the last three exponents are the same (`pingPong_eightWord`), or the eight words
+`w w`, where `w` has three letters `x` or `y` (`pingPong_positiveWord`).
 
 These statements mention no gauge theory. They belong in QICLean and are here until the interface is
 settled by their use for the bilayer dimer model.
@@ -123,6 +124,97 @@ theorem PingPong.energy_le [Fintype ι] {e : ι → Γ} (h : PingPong e) (f : Γ
         · exact sum_congr rfl fun i _ ↦ energy_translate (e i) (d i)
     _ ≤ 2 * (n * energy f) + 2 * n * energy f := by gcongr
     _ = _ := by ring
+
+/-! ### Bounds for the norm -/
+
+/-- The norm of `f` in `ℓ²` is at most `c`. -/
+def NormLE (f : Γ → ℝ≥0) (c : ℝ≥0) : Prop := energy f ≤ ((c ^ 2 : ℝ≥0) : ℝ≥0∞)
+
+omit [Group Γ] in
+theorem NormLE.apply_le {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (g : Γ) : f g ≤ c := by
+  have h1 := (le_tsum (fun w ↦ ((f w ^ 2 : ℝ≥0) : ℝ≥0∞)) g).trans h
+  exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).1 (ENNReal.coe_le_coe.1 h1)
+
+omit [Group Γ] in
+theorem NormLE.mono {f : Γ → ℝ≥0} {c d : ℝ≥0} (h : NormLE f c) (hcd : c ≤ d) : NormLE f d :=
+  h.trans (ENNReal.coe_le_coe.2 (pow_le_pow_left₀ zero_le hcd 2))
+
+theorem NormLE.translate {f : Γ → ℝ≥0} {c : ℝ≥0} (h : NormLE f c) (u : Γ) :
+    NormLE (fun w ↦ f (u⁻¹ * w)) c := by
+  rwa [NormLE, energy_translate]
+
+omit [Group Γ] in
+theorem normLE_zero (c : ℝ≥0) : NormLE (fun _ : Γ ↦ 0) c := by simp [NormLE, energy]
+
+omit [Group Γ] in
+/-- A function with the value 1 at one element and 0 otherwise. -/
+theorem normLE_single [DecidableEq Γ] (u : Γ) : NormLE (fun w ↦ if w = u then 1 else 0) 1 := by
+  rw [NormLE, energy, tsum_eq_single u fun w hw ↦ by simp [hw]]
+  simp
+
+omit [Group Γ] in
+theorem NormLE.add {f g : Γ → ℝ≥0} {c d : ℝ≥0} (hf : NormLE f c) (hg : NormLE g d) :
+    NormLE (fun w ↦ f w + g w) (c + d) := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · have : ∀ w, f w = 0 := fun w ↦ le_antisymm (hf.apply_le w) zero_le
+    simpa [this] using hg
+  rcases eq_or_ne d 0 with rfl | hd
+  · have : ∀ w, g w = 0 := fun w ↦ le_antisymm (hg.apply_le w) zero_le
+    simpa [this] using hf
+  -- `(a + b)² ≤ (c + d) (a² / c + b² / d)`
+  have key (a b : ℝ≥0) : (a + b) ^ 2 ≤ (c + d) * c⁻¹ * a ^ 2 + (c + d) * d⁻¹ * b ^ 2 := by
+    have hc' : (0 : ℝ) < c := by positivity
+    have hd' : (0 : ℝ) < d := by positivity
+    rw [← NNReal.coe_le_coe]
+    push_cast
+    have e : ((c : ℝ) + d) * (c : ℝ)⁻¹ * a ^ 2 + (c + d) * (d : ℝ)⁻¹ * b ^ 2 - (a + b) ^ 2 =
+        (d * a - c * b) ^ 2 / (c * d) := by
+      field_simp
+      ring
+    have : (0 : ℝ) ≤ (d * a - c * b) ^ 2 / (c * d) := by positivity
+    linarith
+  calc energy (fun w ↦ f w + g w)
+      ≤ ∑' w, ((((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * ((f w ^ 2 : ℝ≥0) : ℝ≥0∞) +
+          (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * ((g w ^ 2 : ℝ≥0) : ℝ≥0∞)) := by
+        refine tsum_le_tsum fun w ↦ ?_
+        have := ENNReal.coe_le_coe.2 (key (f w) (g w))
+        rw [← ENNReal.coe_mul, ← ENNReal.coe_mul, ← ENNReal.coe_add]
+        exact this
+    _ = (((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * energy f + (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * energy g := by
+        rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+        rfl
+    _ ≤ (((c + d) * c⁻¹ : ℝ≥0) : ℝ≥0∞) * ((c ^ 2 : ℝ≥0) : ℝ≥0∞) +
+          (((c + d) * d⁻¹ : ℝ≥0) : ℝ≥0∞) * ((d ^ 2 : ℝ≥0) : ℝ≥0∞) := by
+        gcongr
+        · exact hf
+        · exact hg
+    _ = _ := by
+        rw [← ENNReal.coe_mul, ← ENNReal.coe_mul, ← ENNReal.coe_add]
+        congr 1
+        field_simp
+
+omit [Group Γ] in
+theorem NormLE.sum {κ : Type*} (s : Finset κ) {f : κ → Γ → ℝ≥0} {c : κ → ℝ≥0}
+    (h : ∀ i ∈ s, NormLE (f i) (c i)) : NormLE (fun w ↦ ∑ i ∈ s, f i w) (∑ i ∈ s, c i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using normLE_zero (Γ := Γ) 0
+  | insert a s ha ih =>
+    simp only [sum_insert ha]
+    exact (h a (mem_insert_self _ _)).add (ih fun i hi ↦ h i (mem_insert_of_mem hi))
+
+/-- The norm of the sum of `n` translates by elements that play ping-pong. -/
+theorem PingPong.normLE [Fintype ι] {e : ι → Γ} (h : PingPong e) {f : Γ → ℝ≥0} {c d : ℝ≥0}
+    (hf : NormLE f c) (hd : 4 * (Fintype.card ι : ℝ≥0) ≤ d ^ 2) :
+    NormLE (fun w ↦ ∑ i, f ((e i)⁻¹ * w)) (d * c) := by
+  refine (h.energy_le f).trans ?_
+  calc _ ≤ ((4 * (Fintype.card ι : ℝ≥0) : ℝ≥0) : ℝ≥0∞) * ((c ^ 2 : ℝ≥0) : ℝ≥0∞) := by
+        push_cast
+        gcongr
+        exact_mod_cast hf
+    _ ≤ _ := by
+        rw [← ENNReal.coe_mul, mul_pow]
+        exact ENNReal.coe_le_coe.2 (by gcongr)
 
 /-! ### Counting products -/
 
@@ -237,6 +329,55 @@ theorem pingPong_eightWord : PingPong eightWord := by
     rcases toWord_letter_mul (false, b) (mk [(true, c)] * g) with h2 | h2
     · exact ⟨_, toWord_letter_mul_of_ne (l := (true, a)) h2 (by simp)⟩
     rcases toWord_letter_mul (true, a) (mk [(false, b)] * (mk [(true, c)] * g)) with h3 | h3
+    · exact ⟨_, h3⟩
+    · rw [h2, h3] at h1
+      exact absurd ⟨_, h1⟩ hg
+
+theorem toWord_letter_mul_of_not_inv {l m : Bool × Bool} {L : List (Bool × Bool)}
+    {g : FreeGroup Bool} (hg : g.toWord = m :: L) (h : m ≠ (l.1, !l.2)) :
+    (mk [l] * g).toWord = l :: m :: L := by
+  rcases toWord_letter_mul l g with h' | h'
+  · rw [h', hg]
+  · rw [hg] at h'
+    exact absurd (List.head_eq_of_cons_eq h') h
+
+/-- The word `w w` for a word `w` of three letters, without inverses. -/
+def positiveWord (b : Bool × Bool × Bool) : FreeGroup Bool :=
+  of b.1 * (of b.2.1 * (of b.2.2 * (of b.1 * (of b.2.1 * of b.2.2))))
+
+theorem positiveWord_injective : Function.Injective positiveWord := by
+  have h : ∀ b b' : Bool × Bool × Bool,
+      (positiveWord b).toWord = (positiveWord b').toWord → b = b' := by decide
+  exact fun b b' e ↦ h b b' (congrArg toWord e)
+
+/-- **The eight words without inverses play ping-pong**, for the same reason as the words with
+signs. -/
+theorem pingPong_positiveWord : PingPong positiveWord := by
+  refine ⟨fun b ↦ {g | ∃ L, g.toWord = (b.1, true) :: (b.2.1, true) :: (b.2.2, true) :: L},
+    fun b ↦ {g | ∃ L, g.toWord = (b.2.2, false) :: (b.2.1, false) :: (b.1, false) :: L},
+    ?_, ?_, ?_⟩
+  · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ g ⟨L, h⟩ ⟨L', h'⟩
+    rw [h] at h'
+    simp_all
+  · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ g ⟨L, h⟩ ⟨L', h'⟩
+    rw [h] at h'
+    simp_all
+  · rintro ⟨a, b, c⟩ g hg
+    have ho (x : Bool) : of x = mk [(x, true)] := rfl
+    simp only [positiveWord, mul_assoc, ho]
+    suffices H : ∃ L, (mk [(a, true)] * (mk [(b, true)] * (mk [(c, true)] * g))).toWord =
+        (a, true) :: L by
+      obtain ⟨L, hL⟩ := H
+      have h1 := toWord_letter_mul_of_not_inv (l := (c, true)) hL (by simp)
+      have h2 := toWord_letter_mul_of_not_inv (l := (b, true)) h1 (by simp)
+      have h3 := toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)
+      exact ⟨_, h3⟩
+    rcases toWord_letter_mul (c, true) g with h1 | h1
+    · have h2 := toWord_letter_mul_of_not_inv (l := (b, true)) h1 (by simp)
+      exact ⟨_, toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)⟩
+    rcases toWord_letter_mul (b, true) (mk [(c, true)] * g) with h2 | h2
+    · exact ⟨_, toWord_letter_mul_of_not_inv (l := (a, true)) h2 (by simp)⟩
+    rcases toWord_letter_mul (a, true) (mk [(b, true)] * (mk [(c, true)] * g)) with h3 | h3
     · exact ⟨_, h3⟩
     · rw [h2, h3] at h1
       exact absurd ⟨_, h1⟩ hg
