@@ -1252,6 +1252,7 @@ import LGTLean.Net.GaussianForm
 import LGTLean.Net.GeneratedNet
 import LGTLean.Net.GeneratorClosure
 import LGTLean.Net.GeneratorGap
+import LGTLean.Net.GibbsParts
 import LGTLean.Net.GibbsState
 import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.GroundFlow
@@ -1507,6 +1508,7 @@ import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
 import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.RegionRedundantInformation
+import LGTLean.Net.RegionTrace
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
@@ -1611,6 +1613,7 @@ import LGTLean.Net.ThermalCutoff
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
+import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TrialTransfer
 import LGTLean.Net.TridiagonalDeterminant
