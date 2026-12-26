@@ -195,23 +195,106 @@ theorem pathElt_append (e : Bool) (m : Mask r) (p q : List (Col r)) :
         simp [h, this]
     rw [List.cons_append, pathElt, ih, pathElt, endMask, mul_assoc, h]
 
-/-- The number of states of `k` columns to the right end with the product `g`. -/
-noncomputable def eltCount (k : ℕ) (e : Bool) (m : Mask r) (g : H) : ℝ≥0 := by
-  classical
-  exact ∑ q ∈ paths k m, if endMask m q = noMask ∧ pathElt a t e m q = g then 1 else 0
-
-theorem eltCount_add (j k : ℕ) (e : Bool) (m : Mask r) (g : H) :
-    eltCount a t (j + k) e m g = ∑ p ∈ paths j m,
-      eltCount a t k (xor e (j % 2 = 1)) (endMask m p) ((pathElt a t e m p)⁻¹ * g) := by
-  classical
-  rw [eltCount, sum_paths_add]
-  refine sum_congr rfl fun p hp ↦ ?_
-  rw [eltCount]
-  refine sum_congr rfl fun q _ ↦ ?_
-  rw [endMask_append, pathElt_append, (mem_paths.1 hp).1]
-  simp only [eq_inv_mul_iff_mul_eq]
+omit [NeZero r] in
+/-- A homomorphism maps the elements of the columns to those for the images of the letters. -/
+theorem map_pathElt {H' : Type*} [Group H'] (f : H →* H') (e : Bool) (m : Mask r)
+    (q : List (Col r)) : f (pathElt a t e m q) = pathElt (fun φ ↦ f (a φ)) (f t) e m q := by
+  induction q generalizing e m with
+  | nil => simp [pathElt]
+  | cons c q ih =>
+    rw [pathElt, pathElt, map_mul, ih, columnElt, columnElt, map_mul, map_zpow, columnLetters,
+      columnLetters, map_list_prod, List.map_map]
+    simp only [Function.comp_def, map_zpow]
 
 end Elt
+
+/-! ### The flux of a sequence of columns -/
+
+/-- The change of the chirality at the height `0` over a sequence of columns. -/
+def pathShift : Bool → List (Col r) → ℤ
+  | _, [] => 0
+  | e, c :: q => columnShift e c + pathShift (!e) q
+
+omit [NeZero r] in
+theorem pathElt_eq_ofAdd (e : Bool) (m : Mask r) (q : List (Col r)) :
+    pathElt (fun _ ↦ 1) (Multiplicative.ofAdd (1 : ℤ)) e m q =
+      Multiplicative.ofAdd (pathShift e q) := by
+  induction q generalizing e m with
+  | nil => rfl
+  | cons c q ih =>
+    have h : columnLetters (fun _ ↦ (1 : Multiplicative ℤ)) e m c = 1 := by
+      rw [columnLetters]
+      refine List.prod_eq_one fun g hg ↦ ?_
+      obtain ⟨y, -, rfl⟩ := List.mem_map.1 hg
+      simp
+    rw [pathElt, ih, columnElt, h, one_mul, pathShift, ofAdd_add, ← ofAdd_zsmul]
+    simp
+
+omit [NeZero r] in
+theorem pathShift_append (e : Bool) (p q : List (Col r)) :
+    pathShift e (p ++ q) = pathShift e p + pathShift (xor e (p.length % 2 = 1)) q := by
+  have h := pathElt_append (fun _ ↦ 1) (Multiplicative.ofAdd (1 : ℤ)) e noMask p q
+  rw [pathElt_eq_ofAdd, pathElt_eq_ofAdd, pathElt_eq_ofAdd, ← ofAdd_add] at h
+  exact Multiplicative.ofAdd.injective h
+
+omit [NeZero r] in
+theorem abs_columnShift_le (e : Bool) (c : Col r) : |columnShift e c| ≤ 1 := by
+  have h0 : colSgn e (0 : ZMod (2 * r)) = 1 ∨ colSgn e (0 : ZMod (2 * r)) = -1 := by
+    cases e <;> simp [colSgn, parity]
+  rw [columnShift]
+  rcases h0 with h | h <;> rw [h] <;> cases c.2.1 false 0 <;> cases c.2.1 true 0 <;> simp
+
+omit [NeZero r] in
+theorem abs_pathShift_le (e : Bool) (q : List (Col r)) : |pathShift e q| ≤ q.length := by
+  induction q generalizing e with
+  | nil => simp [pathShift]
+  | cons c q ih =>
+    have h1 := abs_columnShift_le e c
+    have h2 := ih (!e)
+    have h3 := abs_add_le (columnShift e c) (pathShift (!e) q)
+    rw [pathShift, List.length_cons]
+    push_cast
+    linarith
+
+/-! ### Sums over states with weights -/
+
+/-- **The sum of the weights `u ^ W`** over the states of `k` columns to the right end, after the
+mask `m`. For `u = 1` this is `pathCount`. -/
+noncomputable def stateSum (u : ℝ≥0) (k : ℕ) (e : Bool) (m : Mask r) : ℝ≥0 :=
+  ∑ q ∈ paths k m, if endMask m q = noMask then u ^ pathShift e q else 0
+
+theorem stateSum_add {u : ℝ≥0} (hu : u ≠ 0) (j k : ℕ) (e : Bool) (m : Mask r) :
+    stateSum u (j + k) e m = ∑ p ∈ paths j m,
+      u ^ pathShift e p * stateSum u k (xor e (j % 2 = 1)) (endMask m p) := by
+  rw [stateSum, sum_paths_add]
+  refine sum_congr rfl fun p hp ↦ ?_
+  rw [stateSum, mul_sum]
+  refine sum_congr rfl fun q _ ↦ ?_
+  rw [endMask_append, pathShift_append, (mem_paths.1 hp).1, zpow_add₀ hu, mul_ite, mul_zero]
+
+theorem stateSum_one (k : ℕ) (e : Bool) (m : Mask r) : stateSum 1 k e m = pathCount k m := by
+  rw [stateSum, pathCount]
+  push_cast
+  simp only [one_zpow]
+
+/-- The sum of the weights over the states of `k` columns to the right end with the product `g`. -/
+noncomputable def eltSum {H : Type*} [Group H] (a : ℤ → H) (t : H) (u : ℝ≥0) (k : ℕ) (e : Bool)
+    (m : Mask r) (g : H) : ℝ≥0 := by
+  classical
+  exact ∑ q ∈ paths k m,
+    if endMask m q = noMask ∧ pathElt a t e m q = g then u ^ pathShift e q else 0
+
+theorem eltSum_add {H : Type*} [Group H] (a : ℤ → H) (t : H) {u : ℝ≥0} (hu : u ≠ 0) (j k : ℕ)
+    (e : Bool) (m : Mask r) (g : H) : eltSum a t u (j + k) e m g = ∑ p ∈ paths j m,
+      u ^ pathShift e p *
+        eltSum a t u k (xor e (j % 2 = 1)) (endMask m p) ((pathElt a t e m p)⁻¹ * g) := by
+  classical
+  rw [eltSum, sum_paths_add]
+  refine sum_congr rfl fun p hp ↦ ?_
+  rw [eltSum, mul_sum]
+  refine sum_congr rfl fun q _ ↦ ?_
+  rw [endMask_append, pathElt_append, pathShift_append, (mem_paths.1 hp).1, zpow_add₀ hu]
+  simp only [eq_inv_mul_iff_mul_eq, mul_ite, mul_zero]
 
 /-! ### The columns of a state -/
 
@@ -537,5 +620,17 @@ theorem pathElt_colsOf (ht : ∀ φ, t * a φ = a (φ + 1) * t) (hs : IsState X 
   simpa [word, chirality, maskOf_zero, flux] using h
 
 end Product
+
+/-- The flux of a state is the one of its columns. -/
+theorem pathShift_colsOf (hs : IsState X s) : pathShift false (colsFrom s 0 X) = flux X s 0 := by
+  have h := pathElt_colsOf (a := fun _ ↦ 1) (t := Multiplicative.ofAdd (1 : ℤ)) (by simp) hs
+  have hw : word (fun _ ↦ (1 : Multiplicative ℤ)) X s = 1 := by
+    refine List.prod_eq_one fun g hg ↦ ?_
+    obtain ⟨x, -, rfl⟩ := List.mem_map.1 hg
+    refine List.prod_eq_one fun g hg ↦ ?_
+    obtain ⟨y, -, rfl⟩ := List.mem_map.1 hg
+    simp [letter]
+  rw [pathElt_eq_ofAdd, hw, one_mul, ← ofAdd_zsmul] at h
+  simpa using h
 
 end LGT.BilayerDimer
