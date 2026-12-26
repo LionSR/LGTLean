@@ -3113,6 +3113,9 @@ Stage 16, started:
   `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`), and in a neighbourhood of both axes of the plane of the
   two fields: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`); open:
   regions with a size proportional to `L`
+- [x] no low state of the toric code in two fields is prepared from a product state by a circuit of bounded depth, up to a
+  distance of `1/(2L)`: `LGT.Z2.exists_lowStates_not_circuit` (`Examples/Z2Square/LongRangeEntanglement.lean`); open: a
+  distance that does not depend on `L`, additional qubits
 - [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
   small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
   decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
