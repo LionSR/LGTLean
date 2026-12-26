@@ -775,14 +775,16 @@ theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀
   have hs01 : s₀ < s₁ := by rw [hs₁]; linarith
   have hs12 : s₁ < s₂ := by rw [hs₁]; linarith
   have hs₁0 : 0 < s₁ := hs₀0.trans hs01
-  set c₁ : ℝ := min (1 / 2) ((s₁ - s₀) / (2 * (2 + s₂))) with hc₁
-  have hc₁0 : 0 < c₁ := lt_min (by norm_num) (div_pos (by linarith) (by linarith))
+  set c₁ : ℝ := min (1 / 2) (s₀ / (2 + s₀) * (s₁ - s₀) / (2 * s₂)) with hc₁
+  have hc₁0 : 0 < c₁ := lt_min (by norm_num)
+    (div_pos (mul_pos (by positivity) (by linarith)) (by linarith))
   -- the spins are aligned with the planes
   have hjoin : ∀ (M : ℕ) [NeZero M] (s : ℝ), s ∈ Set.Ioo s₁ s₂ → ∀ x : Fin d → ZMod M,
       c₁ ≤ joined (tsrc M d) (tdst M d) (planes M d) x s := by
     intro M _ s hs x
     refine le_trans ?_ (le_joined x hs₀0 (hs01.le.trans hs.1.le) fun s' hs' S hx hS ↦ ?_)
-    · refine min_le_min le_rfl (div_le_div₀ ?_ ?_ ?_ ?_)
+    · refine min_le_min le_rfl (div_le_div₀ (mul_nonneg (by positivity) ?_)
+        (mul_le_mul_of_nonneg_left ?_ (by positivity)) ?_ ?_)
       · linarith [hs.1]
       · linarith [hs.1]
       · linarith [hs.1]

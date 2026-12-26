@@ -1,14 +1,15 @@
 # The quantum phase transition of the ℤ₂ gauge theory in two space dimensions
 
-Status: **the claim of section 1 is a paper argument.** Sections 2 to 4 are complete arguments. They need the sharpness of the transition of the quantum Ising model (section 5), a theorem of J. E. Björnberg and G. R. Grimmett, arXiv:0901.0328v2, Theorem `ed_thm`, which is not in the library.
+Status: **proved in Lean** (`LGTLean/Examples/IsingGaugeLinear.lean`, `LGT.GroupElement.exists_sharp_zeroTemperature_transition`). There is one number `l ∈ (0, ∞)` such that for `a < l |β|` the energy `E(x,y) - E₀` is bounded, for all tori and all positions of the charges, and for `a > l |β|` it is at least `σ |x-y|`, `σ > 0`, for all charges at a distance of at most `r` and all `L ≥ L₀(r)`.
 
-**In Lean** (`LGTLean/Examples/IsingGaugeZeroTemperature.lean`, `LGT.GroupElement.exists_zeroTemperature_threshold`): there is one number `l ∈ (0, ∞)` such that `E(x,y) - E₀` has a linear lower bound, uniformly in `L`, for every `a > l |β|` and for no `a < l |β|`, and `E(x,y) - E₀ ≤ C` for `a ≤ |β|/64`, for all tori and all positions of the charges. Also in Lean:
+The proof in Lean is that of sections 2 to 4, and section 5.2 in place of the theorem of J. E. Björnberg and G. R. Grimmett, arXiv:0901.0328v2, Theorem `ed_thm`, on the quantum Ising model. The parts:
 
 * the duality of section 2, for any lattice (`IsingGaugeDuality.lean`, `IsingGaugeDualEnergies.lean`), and in the plane (`IsingGaugePlane.lean`);
 * section 3 under a finite criterion for the dual spins, `HasFiniteCriterion` (`IsingGaugeBounded.lean`), which holds for `a ≤ |β|/64` (`IsingGaugeWeakElectric.lean`);
-* the lemma and the bound for circuits of section 4 (`LGTLean/Net/SignedIsing.lean`), not yet the linear confinement that follows from them.
+* section 5.2: the dual spins are ordered at every coupling above one at which the criterion fails (`SpaceTimeExcess.lean`, `SpaceTimeOrder.lean`, `Net/{LadderExcess,BoundaryCost,IsingRandomCluster}.lean`);
+* section 4 (`Net/{SignedIsing,SeamEnergy}.lean`, `IsingGaugeLinear.lean`).
 
-**Open in Lean**: that the energy is bounded for `|β|/64 < a < l |β|`.
+**Open**: a linear lower bound for all `a > l |β|` that is uniform in `L`; it is known for large `a/|β|` (`LGT.GroupElement.exists_zeroTemperature_threshold`). The behaviour at `a = l |β|`. More than two space dimensions (section 6).
 
 ## 1. Setting and claim
 
@@ -57,17 +58,22 @@ This argument uses only space circuits at fixed times. It has the same form for 
 
 ## 5. Sharpness of the quantum Ising model at zero temperature
 
+### 5.1 The known theorem
+
 Sections 3 and 4 give the claim if for `a/b < λ_c` the correlations decay exponentially in space and time, and for `a/b > λ_c` they are bounded below by `m > 0` at each fixed distance for large `L`. In the infinite volume and in the ground state this is Theorem `ed_thm` of arXiv:0901.0328v2, for the model on `ℤ^d × ℝ`, `d ≥ 1`, with spins `+1` at infinity: `⟨σ_{(u,s)} σ_{(v,t)}⟩`
 decays exponentially as `|u - v| + |s - t| → ∞` below the critical value, and is at least `M² > 0` above it. The proof there uses a random-parity representation in continuous time.
 
 **From the infinite volume to the tori.** Below the critical value: by the inequality of Simon and Lieb the decay follows on every torus from a condition on one finite set, as in `LGT.Ising.decays_of_exitSum_lt`, and this condition follows from the decay in the infinite volume. Above it: the correlations on a torus are at least those in a box with free boundary, by the inequality of Griffiths, and these
 converge to those of the infinite volume with free boundary. For all but countably many values of `a` the correlations of neighbours for the two boundary conditions agree, and with them the others (compare `Net/IsingWiredFree.lean`); that is enough for the integral in section 4. These two points are standard, but they were not written out in continuous time.
 
-**A direct proof for the discretized time.** The following plan avoids the transfer from the infinite volume. It was not carried out.
+### 5.2 A direct proof for the discretized time
 
-1. In random clusters a link has the weight `a_e = 2 t_e/(1 - t_e)`, `e^{2aε} - 1` in space and about `1/(bε)` in time. If all `a_e` are multiplied by `s`, then `a/b` is multiplied by about `s²`, for every `ε`. The derivative of the probability `θ` that a point is joined to the boundary satisfies `s θ' ≥ Σ_e a_e/(2 + a_e) P(e is closed and would join them)`, and `a_e/(2 + a_e) = t_e` is the factor in the inequality of Simon and Lieb. So the argument of Duminil-Copin and Tassion (`LGT.Ising.le_joined`) gives the alternative with constants that do not depend on `ε`: either the finite criterion holds with the bound `1/2` for infinitely many `ε`, which is enough for section 3, or `θ` is bounded below at every larger `a/b`.
-2. From `θ` to the correlations on the torus without a boundary: the effect of the boundary on the correlations of neighbours in space, with the factor `ε`, and in time is small in the mean at some coupling, since the boundary costs a free energy of the order of its area. A step in time spreads this effect with a factor close to one (`LGT.Ising.excess_le`). A step in space has the factor `1/t_e`, of the order of `1/ε`, so there the links between two sites in a time interval of order one have to be removed together. This step was only sketched.
-3. Then section 4 gives linear confinement above the threshold.
+This avoids the transfer from the infinite volume, and it is the proof in Lean.
+
+1. In random clusters a link has the weight `α_e = 2 t_e/(1 - t_e)`, `e^{2aε} - 1` in space and about `1/(bε)` in time. If all `α_e` are multiplied by `s`, then `a/b` is multiplied by about `s²`, for every `ε`. The derivative of the probability `θ` that a point is joined to the boundary satisfies `s θ' ≥ Σ_e α_e/(2 + α_e) P(e is closed and would join them)`, and `α_e/(2 + α_e) = t_e` is the factor in the inequality of Simon and Lieb. So the argument of Duminil-Copin and Tassion (`LGT.Ising.le_joinedWith`) gives the alternative with constants that do not depend on `ε`: either the finite criterion holds with the bound `1/2` for infinitely many `ε`, which is enough for section 3, or `θ` is bounded below at every larger `a/b`.
+2. From `θ` to the correlations on the torus without a boundary. The boundary consists of the hyperplanes through the origin. Its free energy is at most `L² log 2 + 2 b L T` for the time `T`, since a line in time costs only the logarithm of `2/(1 + t)` for every step (`LGT.Ising.spinSum_top_le`). So at some coupling between two given ones its effect on the correlations of neighbours, summed over the torus with the factor `ε` in space, is of this order (`LGT.Ising.exists_sum_weighted_excess_le`).
+3. A step in time spreads this effect with a factor close to one (`LGT.Ising.excess_le`). A step in space has the factor `1/t_e`, of the order of `1/ε`, which is of no use. Instead, all links between two columns in a time interval of order one are removed together. Without them the weight has the factor `Π (1 - t β_e)`, and the effect of the boundary is not negative in this model either. In the expansion of the product the terms with an odd number of links have the right sign, and those with an even number are products of links in time (`LGT.Ising.excess_ladder_le`).
+4. The mean over the torus gives `⟨σ_u σ_{u+δ}⟩ ≥ θ² - C(δ) (1/L + 1/T)`.
 
 ## 6. More space dimensions
 
