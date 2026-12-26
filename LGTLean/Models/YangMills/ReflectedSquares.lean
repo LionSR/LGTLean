@@ -63,6 +63,17 @@ private theorem isReflected_swap_four {X : Type*} [Fintype X]
   rw [← reverse_of_commute hbc hbd hcd]
   exact ((ha.mul hb).mul hc).mul hd
 
+private theorem isReflected_swap_four' {X : Type*} [Fintype X]
+    {M a b c d a' b' c' d' : Matrix X X ℂ} (ha : IsReflected M a a') (hb : IsReflected M b b')
+    (hc : IsReflected M c c') (hd : IsReflected M d d') (hab : Commute a' b')
+    (hac : Commute a' c') (hbc : Commute b' c') :
+    IsReflected M (a * b * c * d) (c' * b' * a' * d') := by
+  classical
+  have h : c' * b' * a' = a' * b' * c' := by
+    rw [mul_assoc, ← hab.eq, ← mul_assoc, ← hac.eq, mul_assoc, ← hbc.eq, mul_assoc]
+  rw [h]
+  exact ((ha.mul hb).mul hc).mul hd
+
 private theorem isReflected_sum_four {n X : Type*} [Fintype n] [Fintype X] {M : Matrix X X ℂ}
     {F F' : n → n → n → n → Matrix X X ℂ} (h : ∀ i j k l, IsReflected M (F i j k l) (F' i j k l)) :
     IsReflected M (∑ i, ∑ j, ∑ k, ∑ l, F i j k l) (∑ i, ∑ j, ∑ k, ∑ l, F' i j k l) :=
@@ -123,6 +134,12 @@ private theorem sum_perms {n M : Type*} [Fintype n] [AddCommMonoid M] (F : n →
       _ = ∑ l, ∑ i, ∑ k, ∑ j, F i j k l := Finset.sum_congr rfl fun l _ ↦
         Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun l _ ↦ Finset.sum_comm
+
+private theorem sum_reindex_reverse {n M : Type*} [Fintype n] [AddCommMonoid M]
+    (F : n → n → n → n → M) :
+    ∑ i, ∑ j, ∑ k, ∑ l, F l k j i = ∑ i, ∑ j, ∑ k, ∑ l, F i j k l := by
+  rw [(sum_perms fun i j k l ↦ F l k j i).2.2.2]
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
 
 section Four
 
@@ -259,6 +276,27 @@ theorem isReflected_loopBox_of_flip {e₁ e₂ e₃ e₄ : E} (h₁ : σ e₁ = 
       (commute_linkPart h34 _ _)
   have h1 := isReflected_sum_four h
   rwa [(sum_reindex_four (fourTerm b ev r V e₁ e₄ e₃ e₂)).2] at h1
+
+/-- **The mirror image of a loop whose second and fourth links are reversed.** -/
+theorem isReflected_loopBox_of_flip' {e₁ e₂ e₃ e₄ : E} (h₁ : σ e₁ = false) (h₂ : σ e₂ = true)
+    (h₃ : σ e₃ = false) (h₄ : σ e₄ = true) (h12 : e₁ ≠ e₂) (h13 : e₁ ≠ e₃) (h23 : e₂ ≠ e₃) :
+    IsReflected (mirrorHalfPhase b hU ev r rk σ ζ) (loopBox b ev r V e₁ e₂ e₃ e₄)
+      (loopBox b ev r V e₃ e₂ e₁ e₄) := by
+  have h : ∀ i j k l, IsReflected (mirrorHalfPhase b hU ev r rk σ ζ)
+      (fourTerm b ev r V e₁ e₂ e₃ e₄ i j k l) (fourTerm b ev r V e₃ e₂ e₁ e₄ l k j i) := by
+    intro i j k l
+    have r1 := (isReflected_upBox_of_parallel (V := V) (hU := hU) (rk := rk) (r := r) (ζ := ζ)
+      hT hTh hev h₁ i j).1
+    have r2 := (isReflected_upBox_of_flip (V := V) (hU := hU) (rk := rk) (r := r) (ζ := ζ)
+      hT hTh hev h₂ j k).1
+    have r3 := (isReflected_upBox_of_parallel (V := V) (hU := hU) (rk := rk) (r := r) (ζ := ζ)
+      hT hTh hev h₃ k l).2
+    have r4 := (isReflected_upBox_of_flip (V := V) (hU := hU) (rk := rk) (r := r) (ζ := ζ)
+      hT hTh hev h₄ l i).2
+    exact isReflected_swap_four' r1 r2 r3 r4 (commute_linkPart h12 _ _)
+      (commute_linkPart h13 _ _) (commute_linkPart h23 _ _)
+  have h1 := isReflected_sum_four h
+  rwa [sum_reindex_reverse (fourTerm b ev r V e₃ e₂ e₁ e₄)] at h1
 
 omit hT hTh hev [DecidableEq ι] [Fintype ι] in
 /-- The loops preserve the number of fermions. -/
