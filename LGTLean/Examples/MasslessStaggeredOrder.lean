@@ -79,6 +79,8 @@ theorem exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
       IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir (Fin N)) ∧
+      (∃ f, IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
+        (linkUrev (specialUnitaryHom (Fin N)))) ∧
       ∀ (D : ℕ), 2 ≤ D → ∀ (K δ : ℝ), 1 ≤ K → 0 < δ →
       ∃ (x₀ y₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], 4 ∣ L → L₀ ≤ L →
         ∀ {a θ b₀ : ℝ} {t : (Fin D → ZMod L) × Fin D → ℂ}
@@ -93,10 +95,10 @@ theorem exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
             ψ lam p z →
           IsTorusReflectionPositive (stateDistribution occupation p ψ) →
           ∀ v w : Fin D → ZMod L,
-            1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity (evenVertex L D) v (occupation x) *
-              staggeredDensity (evenVertex L D) w (occupation x) * ‖ψ k x‖ ^ 2 := by
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_exp_badLink_le_torus hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K δ hK hδ ↦ ?_⟩
+            1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity N (evenVertex L D) v (occupation x v) *
+              staggeredDensity N (evenVertex L D) w (occupation x w) * ‖ψ k x‖ ^ 2 := by
+  obtain ⟨κ, b, ev, o, hb, hf, H⟩ := exists_exp_badLink_le_torus hN μ hT
+  refine ⟨κ, b, ev, o, hb, hf, fun D hD K δ hK hδ ↦ ?_⟩
   -- The probability `r₀` of a wall, for which the bound of Peierls is close to one.
   set A : ℝ := 256 * Real.exp 1 * D + 4 with hA
   have hA0 : 0 < A := by positivity
@@ -139,8 +141,8 @@ theorem exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
       ring
   have h := hRP.staggered_order hL4 (by omega) hD (stateDistribution_nonneg hp)
     (sum_stateDistribution hp hG.1.hasSum hψ) hr0.le hr1 hev hc v w
-  rw [sum_stateDistribution_mul hp hG.1.hasSum.summable hψ fun n ↦
-    staggeredDensity (evenVertex L D) v n * staggeredDensity (evenVertex L D) w n] at h
+  rw [sum_stateDistribution_mul hp hG.1.hasSum.summable hψ fun n : (Fin D → ZMod L) → Fin (N + 1) ↦
+    staggeredDensity N (evenVertex L D) v (n v) * staggeredDensity N (evenVertex L D) w (n w)] at h
   linarith
 
 end YangMills

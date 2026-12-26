@@ -7,7 +7,7 @@
 * all squares have **one real coefficient `β ≤ 0`**, `|β| ≤ K θ`, the sign of the Wilson action;
 * `T ≤ j / y₀`, `j = θ²/(a C_F)`.
 
-`x₀`, `y₀`, `L₀` depend on `N`, `D`, `K`, `δ` only. Its parts are
+`x₀`, `y₀`, `L₀` depend on `N`, `D`, `K`, `δ` only. Under the same conditions the first-order transition in a staggered mass at positive temperature is unconditional (`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`). The parts of the proof are
 
 * the bound (P) of section 4 on the number of bad links (`LGT.YangMills.exists_exp_badLink_le_torus`);
 * the chessboard estimate and the contours on the torus, that is long-range order of `s_x` for every choice of the signs for which the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);

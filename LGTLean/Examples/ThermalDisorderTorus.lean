@@ -348,13 +348,13 @@ one at every vertex if the even vertices are full and the odd ones empty, and mi
 opposite case. -/
 abbrev torusStaggeredDensity {κ : Type*} {L d : ℕ} (N : ℕ) (v : Fin d → ZMod L)
     (x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N)) : ℝ :=
-  staggeredDensity (Fin N) (evenVertex L d) v (x (.inr v)).2
+  staggeredDensity N (evenVertex L d) v (x (.inr v)).2.card
 
 theorem torusStaggeredDensity_eq {κ : Type*} {L d N : ℕ} (v : Fin d → ZMod L)
     (x : ((Fin d → ZMod L) × Fin d) ⊕ (Fin d → ZMod L) → κ × Finset (Fin N)) :
     torusStaggeredDensity N v x =
       (if evenVertex L d v then 1 else -1) * (2 * #(x (.inr v)).2 / N - 1) := by
-  rw [torusStaggeredDensity, staggeredDensity, Fintype.card_fin]
+  rw [torusStaggeredDensity, staggeredDensity]
   split_ifs <;> ring
 
 theorem abs_torusStaggeredDensity_le {κ : Type*} {L d N : ℕ} (v : Fin d → ZMod L)

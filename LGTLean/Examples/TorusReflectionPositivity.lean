@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.MasslessStaggeredOrder
+import LGTLean.Examples.ThermalStaggeredTransition
 import LGTLean.Examples.TorusReflectedSquares
 import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.TorusStaggeredSigns
@@ -32,20 +32,25 @@ strong coupling `θ ≤ x₀ a`, `|β| ≤ K θ` and low temperature, the stagge
 `s_x = ± (2 n_x / N - 1)` has long-range order, `⟨s_v s_w⟩ ≥ 1 - δ` for all `v`, `w`, uniformly in
 `L`. Reflection positivity is not a hypothesis of this theorem.
 
+`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`: under the same conditions and with a
+staggered mass `m ≠ 0`, the average of the staggered density on large tori is at least `1 - ε` in
+absolute value, with the sign of `m`, for arbitrarily small `|m|`.
+
 The signs of `t` and `β` matter. In the convention of the library the magnetic term of the usual
 Kogut–Susskind Hamiltonian, `-1/(2g²) (tr U_p + h.c.)`, has `β < 0`. A gauge transformation with
 values in the centre of `U(N)` changes `t`, but not the products of the signs of `t` around squares
 (which are `-1` here) and around the torus. Other values of these products are not covered. The
-statement concerns a fixed lattice spacing, and nothing is said on the continuum limit, on fermions
-with a mass, or on the state at high temperature.
+statement concerns a fixed lattice spacing, and nothing is said on the continuum limit or on
+higher temperatures. Reflection positivity is stated for fermions without a mass only.
 
 *Proof.* For a reflection in the direction `i` the vertices are put in an order in which the left
 half comes first and the right one is ordered in the same way
 (`LGT.YangMills.IsGaugeGibbs.exists_reorder`); this changes the wave functions by signs only. Then
 `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection` applies, with the phases
 `LGT.YangMills.reflectionPhase` of the vertices and the division of the squares in
-`LGT.YangMills.hasReflectedSquares_torus`. The second theorem combines this with
-`LGT.YangMills.exists_staggered_order_of_reflectionPositive`.
+`LGT.YangMills.hasReflectedSquares_torus`. The other theorems
+combine this with `LGT.YangMills.exists_staggered_order_of_reflectionPositive` and
+`LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`.
 
 The section on the distribution of a function of the configurations mentions no gauge theory and
 belongs in QICLean.
@@ -352,9 +357,9 @@ theorem exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
           IsGaugeGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) (fun _ ↦ (β : ℂ))
             (staggeredHopping θ) a r b₀ ψ lam p z →
           ∀ v w : Fin D → ZMod L,
-            1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity (evenVertex L D) v (occupation x) *
-              staggeredDensity (evenVertex L D) w (occupation x) * ‖ψ k x‖ ^ 2 := by
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_staggered_order_of_reflectionPositive hN μ hT
+            1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity N (evenVertex L D) v (occupation x v) *
+              staggeredDensity N (evenVertex L D) w (occupation x w) * ‖ψ k x‖ ^ 2 := by
+  obtain ⟨κ, b, ev, o, hb, -, H⟩ := exists_staggered_order_of_reflectionPositive hN μ hT
   refine ⟨κ, b, ev, o, hb, fun D hD K δ hK hδ ↦ ?_⟩
   have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -369,6 +374,59 @@ theorem exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
     (fun _ ↦ Complex.conj_ofReal β) (fun _ ↦ ?_) hb₀ h
     (h.isTorusReflectionPositive hb hC.le hT (fun g ↦ g.property.2) hL4 ha.le hθ.le hβ hb₀0) v w
   rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hβ]
+
+open Matrix (specialUnitaryGroup) in
+/-- **A first-order transition in the mass at positive temperature.** Let `N ≥ 3`. There is an
+eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for `D ≥ 2`, `K ≥ 1` and
+`ε > 0` there are `x₀ > 0` and `y₀ > 0` with the following property. Let `0 < θ ≤ x₀ a`, let `β` be
+a real number with **`β ≤ 0`** and `|β| ≤ K θ`, let `b₀` be an inverse temperature with
+`b₀ j ≥ y₀`, `j = θ²/(a C_F)`, and let `m ≠ 0`. There is `L₁`, such that for all
+**multiples `L ≥ L₁` of four**, for the staggered hopping amplitudes with **antiperiodic boundary
+conditions in all directions** (`LGT.YangMills.staggeredHopping θ`) and the coefficient `β` of all
+plaquettes, the Gibbs state on the gauge-invariant states with the staggered mass `m` exists, and
+the average over the torus of the staggered density in it is at least `1 - ε` for `m > 0` and at most
+`-(1 - ε)` for `m < 0`.
+
+`x₀` and `y₀` do not depend on `m`, `L₁` does. The links are not truncated. -/
+theorem exists_thermal_firstOrderTransition_of_nonpos {N : ℕ} (hN : 3 ≤ N)
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
+    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
+      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+        (fundamentalCasimir (Fin N)) ∧
+      ∀ (D : ℕ), 2 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ∃ x₀ y₀ : ℝ, 0 < x₀ ∧ 0 < y₀ ∧
+        ∀ {a θ β b₀ m : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → β ≤ 0 → -β ≤ K * θ →
+        y₀ ≤ b₀ * (θ ^ 2 / (a * fundamentalCasimir (Fin N))) → m ≠ 0 →
+        ∃ L₁ : ℕ, ∀ (L : ℕ) [NeZero L], 4 ∣ L → L₁ ≤ L → ∀ (r : (Fin D → ZMod L) ↪ ℕ),
+        (∃ (η : Type) (φ : η → ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L))
+            (κ × Finset (Fin N))) (mu q : η → ℝ) (w : ℝ),
+          IsStaggeredGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) (fun _ ↦ (β : ℂ))
+            (staggeredHopping θ) a r b₀ (evenVertex L D) m φ mu q w) ∧
+        ∀ {η : Type} {φ : η → ConfigL2 (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L))
+            (κ × Finset (Fin N))} {mu q : η → ℝ} {w : ℝ},
+          IsStaggeredGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) (fun _ ↦ (β : ℂ))
+            (staggeredHopping θ) a r b₀ (evenVertex L D) m φ mu q w →
+          (0 < m → 1 - ε ≤ (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D) ∧
+          (m < 0 → (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D ≤ -(1 - ε)) := by
+  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_thermal_firstOrderTransition_of_reflectionPositive hN μ hT
+  refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε ↦ ?_⟩
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
+  have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
+  obtain ⟨x₀, y₀, hx₀, hy₀, H⟩ := H D hD K ε hK hε
+  refine ⟨x₀, y₀, hx₀, hy₀, fun {a θ β b₀ m} ha hθ hθa hβ hβK hb₀ hm ↦ ?_⟩
+  have hj0 : 0 < θ ^ 2 / (a * fundamentalCasimir (Fin N)) := by positivity
+  have hb₀0 : 0 < b₀ := pos_of_mul_pos_left (hy₀.trans_le hb₀) hj0.le
+  obtain ⟨L₁, H⟩ := H ha hθ hθa hb₀ hm
+  refine ⟨L₁, fun L _ hL4 hL r ↦ ?_⟩
+  obtain ⟨h1, h2⟩ := H L hL4 hL r (star_staggeredHopping θ) (norm_staggeredHopping hθ.le)
+    (β := fun _ ↦ (β : ℂ)) (fun _ ↦ Complex.conj_ofReal β) fun _ ↦ by
+      rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hβ]
+  obtain ⟨η, ψ, lam, p, z, h⟩ := hb.exists_isThermalFamily hT hC hb.isUnitaryLink
+    (hypercubicSquares L D) (fun _ ↦ (β : ℂ)) (staggeredHopping θ) r ha hb₀0
+  exact ⟨h1, h2 h (IsGaugeGibbs.isTorusReflectionPositive hb hC.le hT (fun g ↦ g.property.2) hL4
+    ha.le hθ.le hβ hb₀0 h)⟩
 
 end YangMills
 
