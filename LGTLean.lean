@@ -254,6 +254,11 @@ import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.EastModel.Average
+import LGTLean.Models.EastModel.Count
+import LGTLean.Models.EastModel.FreezingTransition
+import LGTLean.Models.EastModel.Frozen
+import LGTLean.Models.EastModel.Records
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.Digital
 import LGTLean.Models.FiniteGroupFermion.DigitalHypercubic
