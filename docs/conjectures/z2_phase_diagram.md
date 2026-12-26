@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is a proof on paper for `J ≥ J₀`, not in Lean and checked only by its author.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -101,6 +101,15 @@ The sign of `λ` plays no role: conjugation with the product of all `X_e` change
 *Counterexample to the step.* Let `γ` be a horizontal loop around a disc of `A` plaquettes, and let `G` consist of small tubes that cover a fixed part of the disc from above and from below, one block apart, with the spins `+1` above and `-1` below. At `a = 0` each covered column gives `sinh(bℓ)` without `γ` and `cosh(bℓ)` with it, so `Z_V^γ/Z_V` is `coth(bℓ)^{A'}` with `A'` proportional to `A`, up to a factor close to one. This is larger than every `C(ℓ)^{|T|} ε^{-|T|}`, since `|T|` grows like the length of `γ` only. So the supremum of the odds over all `G` cannot be summed over large loops. In step 7 (a) the same happens for two static lines at a large distance.
 
 *What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. A possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
+
+*Smaller corrections to 4.2, from the same check.* They are not yet made in the text below.
+
+* Step 1: the winding in space of `Γ` is even because the trace is periodic in time.
+* (2.1) needs a bounded number of time intervals of `D` over each point of space.
+* Step 5 (b): `d` has to stay below a fixed fraction of `M`. The sides of the blocks have to be allowed in `[ℓ, 2ℓ]`.
+* Step 6 (a): a horizontal loop needs reversed links in time. Their weight at fixed spins is not bounded uniformly in the time step, so they have to be moved into the complement. The factor `(Cε)^k` should be `(Cε)^{k/2}`.
+* Step 6 (c): the weight in (6.1) should be `Σ_{B ⊂ T} e^{θ' d(B, x_0)}`. The first application fails near the seam of `σ`; the seam has to be moved to a distance `M/2` from `q`.
+* Step 7 (b): a gap alone is not enough with `2^{L²}` states. In Lean the sum over the states is bounded by `LGT.Ising.exists_twistedTrace_pow_le`, `LGT.Ising.exists_le_twistedTrace` and `LGT.Ising.twistedTrace_le`.
 
 ### 4.2 The argument, with a wrong step 6
 
