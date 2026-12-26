@@ -347,10 +347,15 @@ import LGTLean.Examples.StaggeredFermionPEPS
 import LGTLean.Examples.StaggeredFlavours
 import LGTLean.Examples.StaggeredOnsager.Charges
 import LGTLean.Examples.StaggeredOnsager.Clifford
+import LGTLean.Examples.StaggeredOnsager.Dimensions
 import LGTLean.Examples.StaggeredOnsager.Flavor
 import LGTLean.Examples.StaggeredOnsager.Generators
+import LGTLean.Examples.StaggeredOnsager.Majorana
+import LGTLean.Examples.StaggeredOnsager.SingleShift
+import LGTLean.Examples.StaggeredOnsager.SourceCharges
 import LGTLean.Examples.StaggeredOnsager.Taste
 import LGTLean.Examples.StaggeredOnsager.TasteAlgebra
+import LGTLean.Examples.StaggeredOnsager.ZeroModes
 import LGTLean.Examples.StaggeredPhases
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
