@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MasslessVacuaTorus
-import LGTLean.Examples.SelectedVacuumTorus
 import LGTLean.Examples.TorusHeavyQuarks
+import LGTLean.Examples.VacuumAreaLawTorus
 
 /-!
 # The area law for massless quarks on the square torus at strong coupling
@@ -16,18 +16,13 @@ spacing.
 
 * `LGT.YangMills.exists_hasTwoVacua_squareTorus`: `H` has two vacua and a gap on the gauge-invariant
   states, the theorem of `LGTLean/Examples/MasslessVacuaTorus.lean` on `LGT.squareTorus L`.
-* `LGT.YangMills.exists_areaLaw_vacua_squareTorus`: **for every vertex `v` there is an orthonormal
-  basis `φ₁`, `φ₂` of the low space that the density of fermions at `v` tells apart, and near each
-  `φ_i` there is a state `χ_i` that satisfies the area law**, with a constant that does not depend
-  on `L`. The state `χ_i` is the unique gauge-invariant ground state, with a gap, of `H + h_i`,
-  where `h_i` is a gauge-invariant operator of bounded norm on a bounded number of links and
-  vertices, and `1 - |⟨φ_i, χ_i⟩|² ≤ ϑ` for any given `ϑ > 0`.
+* `LGT.YangMills.exists_areaLaw_massless_squareTorus`: **the two vacua and all their superpositions
+  satisfy the area law**: the entropy of the fermions at the vertices of an `a' × b'` rectangle and
+  of the links that begin there is at most `S (a' + b')`, where `S` does not depend on `L`.
 
-There is no hypothesis on the ground states: the gap, the bound of the electric energies and the
-order parameter are those of the first theorem.
-
-**This does not bound the entropy of the vacua `φ_i` themselves**, only that of the states `χ_i`,
-which are close to them in norm.
+There is no hypothesis on the low states: the gap, the bound of the electric energies and the order
+parameter that `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus` needs are those of
+the first theorem.
 -/
 
 open Filter ManyBody MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -287,31 +282,6 @@ theorem isPhysicalOperator_densityOp (hl : ∀ g, IsAdjoint b (leftHom D g) (lef
 
 end Density
 
-/-- **The state that a local term selects**, on the square torus. There are a self-adjoint, even and
-gauge-invariant operator `h` on at most `m₀` links and vertices, `‖h‖ ≤ J₀`, and a normalized ground
-state `χ` of `H + h` on the gauge-invariant states with a gap `Δ`, such that `1 - |⟨φ, χ⟩|² ≤ ϑ`,
-and for every `a' × b'` rectangle the entropy in `χ` of the fermions at its vertices and of the
-links that begin there is at most `S (a' + b')`. -/
-def IsSelectedVacuum {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
-    {D : G →* Matrix n n ℂ} {κ : Type*} (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ)
-    {L : ℕ} [NeZero L] (β : ZMod L × ZMod L → ℂ) (t : (ZMod L × ZMod L) × Bool → ℂ) (a : ℝ)
-    (r : ZMod L × ZMod L ↪ ℕ) (S J₀ ϑ Δ : ℝ) (m₀ : ℕ)
-    (φ : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n)) : Prop :=
-  ∃ (Z : Finset ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L))
-    (h : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n) →L[ℂ]
-      ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n))
-    (χ : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n)) (E₁ : ℝ),
-    (Z.card ≤ m₀ ∧ h ∈ (evenNet κ (fockSign (ZMod L × ZMod L) n) ∅ r).region Z ∧ IsSelfAdjoint h ∧
-      IsPhysicalOperator b (FermionFock.basis n) (squareTorus L) (fun _ ↦ FermionFock.matter D) o ∅
-        h ∧ ‖h‖ ≤ J₀) ∧
-    IsGappedGroundStateOn (physicalSubspace b (FermionFock.basis n) (squareTorus L)
-        (fun _ ↦ FermionFock.matter D) o ∅) (latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-      (∑ i, quarkTerm b (squareTorus L) (squareTorusPlaquettes L) β t r i + h) χ E₁ Δ ∧
-    1 - ‖⟪φ, χ⟫_ℂ‖ ^ 2 ≤ ϑ ∧
-    ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
-      fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) n) r χ (torusRectangle s a' b') ≤
-        ENNReal.ofReal (S * (a' + b'))
-
 /-- A bound of the mean energy for normalized states, for all states. -/
 theorem mean_le_mul_norm_sq {X : Type*} {W : Submodule ℂ ℓ²(X, ℂ)} {g : X → ℝ} {ε : ℝ}
     (h : ∀ φ ∈ W, ‖φ‖ = 1 → Summable (fun x ↦ g x * ‖φ x‖ ^ 2) ∧ ∑' x, g x * ‖φ x‖ ^ 2 ≤ ε)
@@ -380,23 +350,23 @@ theorem exists_hasTwoVacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
   rw [hcard, hcardV] at h
   convert h using 3 <;> push_cast <;> ring
 
-/-- **The area law near the two vacua on the square torus.** For a compact group with fermions of
-mass zero and all `a > 0`, `B ≥ 0`, `Δ > 0`, `ε₀ > 0`, `ε_E` and `ϑ > 0` there are `S ≥ 0`, `J₀`,
-`m₀` and `δ₀ > 0` with the following property. Let `Ψ` be two low states with the gap `Δ` and a
+/-- **The area law for two vacua that the density tells apart**, on the square torus. For a compact
+group with fermions of mass zero and all `a > 0`, `B ≥ 0`, `Δ > 0`, `ε₀ > 0` and `ε_E` there are
+`S ≥ 0` and `δ₀ > 0` with the following property. Let `Ψ` be two low states with the gap `Δ` and a
 splitting `δ ≤ δ₀`, let the mean of `E_e²` be at most `ε_E` in the normalized states of their span,
 and let the density at a vertex `v` be diagonal in an orthonormal basis `φ` of the span with two
-values at a distance of at least `ε₀`. Then a local term selects a state near each `φ_i` that
-satisfies the area law (`LGT.YangMills.IsSelectedVacuum`). -/
-theorem IsLinkBasis.exists_isSelectedVacuum {G : Type*} [Group G] {n : Type*} [Fintype n]
+values at a distance of at least `ε₀`. Then every normalized state of the span satisfies the area
+law for all rectangles, with the constant `S`. -/
+theorem IsLinkBasis.exists_areaLaw_of_density {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
     [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
     {T : ι → lieAlgebra D} (hT : IsColourBasis T) (hTh : ∀ c, (T c).val.IsHermitian)
     {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
-    (hb : IsLinkBasis μ hD hU T b ev o c) {a B Δ ε₀ ϑ : ℝ} (ha : 0 < a) (hB : 0 ≤ B) (hΔ : 0 < Δ)
-    (hε₀ : 0 < ε₀) (hϑ : 0 < ϑ) (εE : ℝ) :
-    ∃ (S J₀ δ₀ : ℝ) (m₀ : ℕ), 0 ≤ S ∧ 0 < δ₀ ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L →
+    (hb : IsLinkBasis μ hD hU T b ev o c) {a B Δ ε₀ : ℝ} (ha : 0 < a) (hB : 0 ≤ B) (hΔ : 0 < Δ)
+    (hε₀ : 0 < ε₀) (εE : ℝ) :
+    ∃ S δ₀ : ℝ, 0 ≤ S ∧ 0 < δ₀ ∧ ∀ (L : ℕ) [NeZero L], 2 ≤ L →
       ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ} (r : ZMod L × ZMod L ↪ ℕ)
         {Ψ φ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset n)}
         {En m : Bool → ℝ} {E₀ δ : ℝ} {v : ZMod L × ZMod L},
@@ -413,11 +383,14 @@ theorem IsLinkBasis.exists_isSelectedVacuum {G : Type*} [Group G] {n : Type*} [F
       Orthonormal ℂ φ → Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) →
       (∀ i j, ⟪φ i, densityOp n κ _ v (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) →
       (∀ i j, i ≠ j → ε₀ ≤ |m i - m j|) →
-      ∀ i, IsSelectedVacuum b ev o β t a r S J₀ ϑ (Δ / 2) m₀ (φ i) := by
-  obtain ⟨S, J₀, δ₀, m₀, hS, hδ₀, HA⟩ := hb.exists_fermionEntropy_le_selected_torus
-    (M₁ := 0) hT hTh (FermionFock.basis n) ∅ ha le_rfl hB hΔ hε₀ hϑ 1 0 εE 2
-  refine ⟨S, J₀, δ₀, m₀, hS, hδ₀, ?_⟩
-  intro L _ hL t β r Ψ φ En m E₀ δ v ht hβ h1 hδ h2 h4 h5 h6 h7 i
+      ∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
+        ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+          fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) n) r w
+            (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b')) := by
+  obtain ⟨S, δ₀, hS, hδ₀, HA⟩ := hb.exists_fermionEntropy_le_vacua_torus
+    (M₁ := 0) hT hTh (FermionFock.basis n) ∅ ha le_rfl hB hΔ hε₀ 1 0 εE 2
+  refine ⟨S, δ₀, hS, hδ₀, ?_⟩
+  intro L _ hL t β r Ψ φ En m E₀ δ v ht hβ h1 hδ h2 h4 h5 h6 h7
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := ZMod L × ZMod L) hU
@@ -450,28 +423,25 @@ theorem IsLinkBasis.exists_isSelectedVacuum {G : Type*} [Group G] {n : Type*} [F
     κ × Finset n ↦ ((x (.inr v)).2.card / Fintype.card n : ℝ)) 1 (abs_density_le v)
   have h8 := HA (L := L) hL (J := Bool) hm hF r h1 hδ (by simp) hM (Finset.card_singleton _) hY
     (densityOp_mem_evenNet _ r v) (isPhysicalOperator_densityOp hl hr hU v) hA
-    (norm_densityOp_le v) (v := φ) (mv := m) h4 h5 h6 h7 i
+    (norm_densityOp_le v) (v := φ) (mv := m) h4 h5 h6 h7
   exact h8
 
-/-- **The area law for massless quarks near each of the two vacua**, on the square torus. Let
-`N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for all
-`K ≥ 1` and `0 < ε < 1` there is `x₀ > 0` with the following property. For all `a > 0`,
-`0 < θ ≤ x₀ a` and `ϑ > 0` there are `S ≥ 0`, `J₀`, `m₀` and `L₀`, such that for every even
-`L ≥ L₀`, all real hopping amplitudes with `|t_e| = θ` and all real coefficients of the plaquettes
-with `|β_p| ≤ K θ` the Hamiltonian `H` without mass and without truncation has
+/-- **The area law for lattice gauge theory with massless quarks**, on the square torus at strong
+coupling. Let `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such
+that for all `K ≥ 1` and `0 < ε < 1` there is `x₀ > 0` with the following property. For all `a > 0`
+and `0 < θ ≤ x₀ a` there are `S ≥ 0` and `L₀`, such that for every even `L ≥ L₀`, all real hopping
+amplitudes with `|t_e| = θ` and all real coefficients of the plaquettes with `|β_p| ≤ K θ` the
+Hamiltonian without mass and without truncation has
 
 * two orthonormal low eigenvectors on the gauge-invariant states with a splitting of at most
   `18 L² e^{-L²/2} j` and the gap `(1 - ε) 4 N j`, `j = θ²/(a C_F)`;
-* for every vertex `v` an orthonormal basis `φ` of their span in which the form of the density
-  `n_v / N` is diagonal, with two values that add up to one and have a distance of at least `1 - ε`;
-* near each `φ_i` a state that a gauge-invariant local term selects and that satisfies the area law
-  (`LGT.YangMills.IsSelectedVacuum`): it is the ground state of `H + h` with the gap
-  `(1 - ε) 2 N j`, where `h` acts on at most `m₀` links and vertices and `‖h‖ ≤ J₀`, the
-  square of its overlap with `φ_i` is at least `1 - ϑ`, and the entropy of every `a' × b'` rectangle
-  is at most `S (a' + b')`.
+* in every normalized state of their span, for every `a' × b'` rectangle, an entropy of the fermions
+  at its vertices and of the links that begin there of at most `S (a' + b')`;
+* for every vertex `v` an orthonormal basis `φ` of the span in which the form of the density
+  `n_v / N` is diagonal, with two values that add up to one and have a distance of at least `1 - ε`.
 
-`S`, `J₀` and `m₀` do not depend on `L`. The entropy of `φ_i` itself is not bounded. -/
-theorem exists_areaLaw_vacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
+`S` and `L₀` depend on `a` and `θ` as well, but `S` does not depend on `L`. -/
+theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -481,8 +451,8 @@ theorem exists_areaLaw_vacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
       IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir (Fin N)) ∧
       ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ x₀ : ℝ, 0 < x₀ ∧
-        ∀ {a θ ϑ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → 0 < ϑ →
-        ∃ (S J₀ : ℝ) (m₀ L₀ : ℕ), 0 ≤ S ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+        ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
+        ∃ (S : ℝ) (L₀ : ℕ), 0 ≤ S ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
           ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
             (r : ZMod L × ZMod L ↪ ℕ),
           (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
@@ -496,29 +466,31 @@ theorem exists_areaLaw_vacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
               (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) *
                 (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
               ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ∧
+            (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
+              ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+                fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
+                  (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
             ∀ v : ZMod L × ZMod L, ∃ (φ : Bool → ConfigL2
                 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N))) (m : Bool → ℝ),
               Orthonormal ℂ φ ∧
               Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
               (∀ i j, ⟪φ i, densityOp (Fin N) κ _ v (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-              m false + m true = 1 ∧ 1 - ε ≤ |m false - m true| ∧
-              ∀ i, IsSelectedVacuum b ev o β t a r S J₀ ϑ
-                ((1 - ε) * (2 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) m₀ (φ i) := by
+              m false + m true = 1 ∧ 1 - ε ≤ |m false - m true| := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_squareTorus hN μ hT
   refine ⟨κ, b, ev, o, hb, fun {K ε} hK hε hε1 ↦ ?_⟩
   obtain ⟨x₀, L₁, hx₀, H⟩ := H hK hε hε1
-  refine ⟨x₀, hx₀, fun {a θ ϑ} ha hθ hθa hϑ ↦ ?_⟩
+  refine ⟨x₀, hx₀, fun {a θ} ha hθ hθa ↦ ?_⟩
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hε1' : 0 < 1 - ε := by linarith
   set j := θ ^ 2 / (a * fundamentalCasimir (Fin N)) with hj
   have hj0 : 0 < j := by positivity
   have hΔ : 0 < (1 - ε) * (4 * N) * j := by positivity
-  obtain ⟨S, J₀, δ₀, m₀, hS, hδ₀, HA⟩ := hb.exists_isSelectedVacuum hT hTh ha
-    (B := K * θ) (by positivity) hΔ hε1' hϑ ε
+  obtain ⟨S, δ₀, hS, hδ₀, HA⟩ := hb.exists_areaLaw_of_density hT hTh ha
+    (B := K * θ) (by positivity) hΔ hε1' ε
   obtain ⟨n₁, hn₁⟩ := exists_volume 3 (div_pos hδ₀ hj0)
-  refine ⟨S, J₀, m₀, max (max L₁ n₁) 2, hS, ?_⟩
+  refine ⟨S, max (max L₁ n₁) 2, hS, ?_⟩
   intro L _ hLeven hL t β r ht hteq hβ hβle
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
   have hL1 : max L₁ n₁ ≤ L := (le_max_left _ _).trans hL
@@ -530,13 +502,12 @@ theorem exists_areaLaw_vacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
     refine le_trans (le_of_eq ?_) h4
     push_cast
     ring_nf
-  refine ⟨Ψ, En, E₀, h1, fun v ↦ ?_⟩
-  obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 v (densityOp_apply v)
-  refine ⟨φ, m, h4, h5, h6, (h7 false true (by decide)).1, (h7 false true (by decide)).2, ?_⟩
-  have h8 := HA L hL2 r (fun e ↦ (hteq e).trans_le (le_mul_of_one_le_left hθ.le hK)) hβle h1 hδle h2
-    h4 h5 h6 fun i j hij ↦ (h7 i j hij).2
-  have h9 : (1 - ε) * (4 * N) * j / 2 = (1 - ε) * (2 * N) * j := by ring
-  rwa [h9] at h8
+  refine ⟨Ψ, En, E₀, h1, ?_, fun v ↦ ?_⟩
+  · obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 0 (densityOp_apply 0)
+    exact HA L hL2 r (fun e ↦ (hteq e).trans_le (le_mul_of_one_le_left hθ.le hK)) hβle h1 hδle h2
+      h4 h5 h6 fun i j hij ↦ (h7 i j hij).2
+  · obtain ⟨φ, m, h4, h5, h6, h7⟩ := h3 v (densityOp_apply v)
+    exact ⟨φ, m, h4, h5, h6, h7 false true (by decide)⟩
 
 end YangMills
 

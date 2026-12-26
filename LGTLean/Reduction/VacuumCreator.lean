@@ -259,41 +259,71 @@ theorem IsCreatorAt.hasColumn_mul (hO : IsCreatorAt h I p X O t)
   rw [Finset.sum_singleton, hl, Pi.one_apply, one_mul] at h7
   exact h5 (norm_le_zero_iff.1 h7)
 
-/-! ### The inverse of the excess -/
+/-! ### The inverse of the change of the energy -/
 
-/-- The inverse of the excess inside `X`, cut off at `J`. -/
-def invExcess (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (p : 𝔼 → κ) (X : Finset 𝔼) (J : ℝ)
+/-- The inverse of the change of the energy inside `X` from `p`, cut off at `J / 2`. -/
+def invChange (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (p : 𝔼 → κ) (X : Finset 𝔼) (J : ℝ)
     (hJ : 0 < J) : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
-  mulOp (fun x ↦ (max (excess h p (energyLabel h I X x)) J)⁻¹) J⁻¹ fun x ↦ by
-    rw [abs_of_nonneg (inv_nonneg.2 (hJ.le.trans (le_max_right _ _)))]
-    exact inv_anti₀ hJ (le_max_right _ _)
+  mulOp (fun x ↦ (max (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p))
+    (J / 2))⁻¹) (J / 2)⁻¹ fun x ↦ by
+    rw [abs_of_nonneg (inv_nonneg.2 ((half_pos hJ).le.trans (le_max_right _ _)))]
+    exact inv_anti₀ (half_pos hJ) (le_max_right _ _)
 
-theorem invExcess_apply (hJ : 0 < J) (ψ : ConfigL2 𝔼 κ) (x : 𝔼 → κ) :
-    invExcess h I p X J hJ ψ x =
-      ((max (excess h p (energyLabel h I X x)) J)⁻¹ : ℝ) * ψ x := rfl
+theorem invChange_apply (hJ : 0 < J) (ψ : ConfigL2 𝔼 κ) (x : 𝔼 → κ) :
+    invChange h I p X J hJ ψ x = ((max (labelEnergy (energyLabel h I X x) -
+      labelEnergy (energyLabel h I X p)) (J / 2))⁻¹ : ℝ) * ψ x := rfl
 
-theorem labelCut_mul_invExcess (hJ : 0 < J) (k : B → ℝ) :
-    labelCut (energyLabel h I X) k * invExcess h I p X J hJ =
-      (((max (excess h p k) J)⁻¹ : ℝ) : ℂ) • labelCut (energyLabel h I X) k := by
+theorem labelCut_mul_invChange (hJ : 0 < J) (k : B → ℝ) :
+    labelCut (energyLabel h I X) k * invChange h I p X J hJ =
+      (((max (labelEnergy k - labelEnergy (energyLabel h I X p)) (J / 2))⁻¹ : ℝ) : ℂ) •
+        labelCut (energyLabel h I X) k := by
   classical
   refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-  change labelCut _ k (invExcess h I p X J hJ ψ) x = _ * labelCut _ k ψ x
-  rw [labelCut_apply, labelCut_apply, invExcess_apply]
+  change labelCut _ k (invChange h I p X J hJ ψ) x = _ * labelCut _ k ψ x
+  rw [labelCut_apply, labelCut_apply, invChange_apply]
   by_cases hx : energyLabel h I X x = k
   · rw [ite_eq_left hx, ite_eq_left hx, hx]
   · rw [ite_eq_right hx, ite_eq_right hx, mul_zero]
 
-/-- The inverse of the excess turns the plain size into the size with the excess as a weight. -/
-theorem hasColumn_invExcess_mul (hJ : 0 < J) {g : (B → ℝ) → ℝ}
-    (hA : HasColumn (energyLabel h I X) 1 A g) :
-    HasColumn (energyLabel h I X) (excess h p) (invExcess h I p X J hJ * A) g := fun l F ↦ by
-  refine le_trans (Finset.sum_le_sum fun k _ ↦ ?_) (hA l F)
-  have h0 : 0 < max (excess h p k) J := hJ.trans_le (le_max_right _ _)
-  rw [← mul_assoc, labelCut_mul_invExcess, smul_mul_assoc, smul_mul_assoc, norm_smul, ← mul_assoc,
-    Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 h0.le)]
-  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-  rw [Pi.one_apply, ← div_eq_mul_inv, div_le_one h0]
-  exact le_max_left _ _
+omit [Fintype B] in
+/-- The rows of an operator that does not lead to low configurations. -/
+theorem labelCut_mul_eq_zero_or {Λ : Finset 𝔼 → Set (B → ℝ)} (hA : lowCut h I Λ X * A = 0)
+    (k : B → ℝ) : labelCut (energyLabel h I X) k * A = 0 ∨
+      ∃ x, energyLabel h I X x = k ∧ energyLabel h I X x ∉ Λ X := by
+  classical
+  by_cases h0 : ∃ x, energyLabel h I X x = k ∧ energyLabel h I X x ∉ Λ X
+  · exact .inr h0
+  · push Not at h0
+    refine .inl (ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_))
+    change labelCut _ k (A ψ) x = 0
+    rw [labelCut_apply]
+    split_ifs with hx
+    · have h1 := congrArg (fun T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ T ψ x) hA
+      change lowCut h I Λ X (A ψ) x = 0 at h1
+      rwa [lowCut_apply_of_mem (h0 x hx)] at h1
+    · rfl
+
+/-- **The inverse of the change of the energy turns the plain size into the size with the excess as
+a weight**, if the excess is at most twice the change of the energy. -/
+theorem hasColumn_invChange_mul (hJ : 0 < J) {Λ : Finset 𝔼 → Set (B → ℝ)}
+    (hP : lowCut h I Λ X * A = 0)
+    (hΛ : ∀ x, energyLabel h I X x ∉ Λ X → excess h p (energyLabel h I X x) ≤
+      2 * (labelEnergy (energyLabel h I X x) - labelEnergy (energyLabel h I X p)))
+    {g : (B → ℝ) → ℝ} (hA : HasColumn (energyLabel h I X) 1 A g) :
+    HasColumn (energyLabel h I X) (excess h p) (invChange h I p X J hJ * A) fun l ↦ 2 * g l := by
+  intro l F
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hA l F) zero_le_two)
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun k _ ↦ ?_
+  have h0 : 0 < max (labelEnergy k - labelEnergy (energyLabel h I X p)) (J / 2) :=
+    (half_pos hJ).trans_le (le_max_right _ _)
+  rw [← mul_assoc, labelCut_mul_invChange, smul_mul_assoc, smul_mul_assoc, norm_smul, ← mul_assoc,
+    Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.2 h0.le), ← mul_assoc]
+  rcases labelCut_mul_eq_zero_or hP k with h1 | ⟨x, rfl, hx⟩
+  · rw [h1, zero_mul, norm_zero, mul_zero, mul_zero]
+  · refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+    rw [Pi.one_apply, mul_one, ← div_eq_mul_inv, div_le_iff₀ h0]
+    exact (hΛ x hx).trans (mul_le_mul_of_nonneg_left (le_max_left _ _) zero_le_two)
 
 /-- The plain size of a creator whose final labels are not low. -/
 theorem IsCreatorAt.one_column (hO : IsCreatorAt h I p X O t) {Λ : Finset 𝔼 → Set (B → ℝ)}

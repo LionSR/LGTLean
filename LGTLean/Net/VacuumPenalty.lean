@@ -43,8 +43,9 @@ theorem eq_sum_inner (hv : Orthonormal ℂ v) {y : EuclideanSpace ℂ n} (hy : y
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).1 hy
   exact Finset.sum_congr rfl fun i _ ↦ by rw [hv.inner_right_fintype]
 
-omit [DecidableEq n] [DecidableEq J] in
-theorem norm_sq_sum_smul (hv : Orthonormal ℂ v) (c : J → ℂ) :
+omit [DecidableEq J] in
+theorem norm_sq_sum_smul {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] {v : J → F}
+    (hv : Orthonormal ℂ v) (c : J → ℂ) :
     ‖∑ i, c i • v i‖ ^ 2 = ∑ i, ‖c i‖ ^ 2 := by
   have h1 := hv.inner_sum c c Finset.univ
   rw [inner_self_eq_norm_sq_to_K] at h1

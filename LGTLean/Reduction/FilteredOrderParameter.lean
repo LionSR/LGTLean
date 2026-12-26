@@ -235,14 +235,14 @@ theorem gap_of_forall_eq {x y : ℓ²(X, ℂ)} (hy : ∀ k, y k = d k * x k + T 
   refine h2.trans (le_of_eq ?_)
   rw [← Complex.add_re, ← inner_add_right, hρ, sub_add_cancel]
 
-/-- **The filtered order parameter maps the low states to low states**, exactly and without a cutoff
-of the unbounded part `d` of the Hamiltonian. The hypotheses on `K` say that it is closed and
-invariant under `A`, `T`, the phases of `d` and the restrictions to finite sets that exhaust `X`. -/
-theorem filter_mem [K.HasOrthogonalProjection] (hT : IsSelfAdjoint T) (hTK : ∀ ψ ∈ K, T ψ ∈ K)
-    (hdK : ∀ s, ∀ ψ ∈ K, phase d s ψ ∈ K) {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
-    (hsΔ : s < Δ - δ) {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hAK : ∀ ψ ∈ K, A ψ ∈ K) {φ : ℓ²(X, ℂ)}
-    (hφ : φ ∈ Submodule.span ℂ (Set.range Ψ)) :
-    (diagonalAddFlow d hT).filter (integrable_spectralKernel hp hs) A φ ∈
+/-- **A filtered vector is a low state**, exactly and without a cutoff of the unbounded part `d` of
+the Hamiltonian: `∫ f(t) e^{it(H - E₁)} b dt` is in the span of the `Ψ_j` for every `b` in `K`, if
+the width `s` of the filter satisfies `E₁ + s < E₀ + Δ`. The hypotheses on `K` say that it is closed
+and invariant under `T`, the phases of `d` and the restrictions to finite sets that exhaust `X`. -/
+theorem filterVec_mem [K.HasOrthogonalProjection] (hT : IsSelfAdjoint T) (hTK : ∀ ψ ∈ K, T ψ ∈ K)
+    (hdK : ∀ s, ∀ ψ ∈ K, phase d s ψ ∈ K) {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s) {E₁ : ℝ}
+    (hsΔ : E₁ + s < E₀ + Δ) {b : ℓ²(X, ℂ)} (hb : b ∈ K) :
+    (diagonalAddFlow d hT).filterVec (spectralKernel p s) E₁ b ∈
       Submodule.span ℂ (Set.range Ψ) := by
   set V := diagonalAddFlow d hT with hV
   set W := Submodule.span ℂ (Set.range Ψ) with hW
@@ -265,16 +265,32 @@ theorem filter_mem [K.HasOrthogonalProjection] (hT : IsSelfAdjoint T) (hTK : ∀
   have hKc : IsClosed (K : Set ℓ²(X, ℂ)) := by
     rw [← K.orthogonal_orthogonal]
     exact Submodule.isClosed_orthogonal _
+  refine V.filterVec_mem_of_gap hp hs hKc hWK (preserves_diagonalAddFlow hT hTK hdK) hVW
+    (fun x y hxy hx hxW ↦ ?_) hsΔ hb
+  exact h.gap_of_forall_eq hB hmono hex hBK ((mem_graph_diagonalAddFlow hT).1 hxy) hx fun i ↦
+    (Submodule.mem_orthogonal _ _).1 hxW _ (Submodule.subset_span ⟨i, rfl⟩)
+
+/-- **The filtered order parameter maps the low states to low states**, exactly and without a cutoff
+of the unbounded part `d` of the Hamiltonian. The hypotheses on `K` say that it is closed and
+invariant under `A`, `T`, the phases of `d` and the restrictions to finite sets that exhaust `X`. -/
+theorem filter_mem [K.HasOrthogonalProjection] (hT : IsSelfAdjoint T) (hTK : ∀ ψ ∈ K, T ψ ∈ K)
+    (hdK : ∀ s, ∀ ψ ∈ K, phase d s ψ ∈ K) {p : ℕ} (hp : 1 ≤ p) {s : ℝ} (hs : 0 < s)
+    (hsΔ : s < Δ - δ) {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hAK : ∀ ψ ∈ K, A ψ ∈ K) {φ : ℓ²(X, ℂ)}
+    (hφ : φ ∈ Submodule.span ℂ (Set.range Ψ)) :
+    (diagonalAddFlow d hT).filter (integrable_spectralKernel hp hs) A φ ∈
+      Submodule.span ℂ (Set.range Ψ) := by
+  set V := diagonalAddFlow d hT with hV
+  set W := Submodule.span ℂ (Set.range Ψ) with hW
   have h1 : W ≤ W.comap (V.filter (integrable_spectralKernel hp hs) A :
       ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)) := by
     nth_rw 1 [hW]
     rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    refine V.filter_mem hp hs A hKc hWK (preserves_diagonalAddFlow hT hTK hdK) hVW
-      (fun x y hxy hx hxW ↦ ?_) (hgraph j) (c := E₀ + Δ) (by linarith [h.energy_le j])
+    change V.filter (integrable_spectralKernel hp hs) A (Ψ j) ∈ W
+    rw [V.filter_apply_of_mem_graph _ A
+      ((mem_graph_diagonalAddFlow hT).2 fun k ↦ (h.eigen j k).symm)]
+    exact h.filterVec_mem hB hmono hex hBK hT hTK hdK hp hs (by linarith [h.energy_le j])
       (hAK _ (h.mem j))
-    exact h.gap_of_forall_eq hB hmono hex hBK ((mem_graph_diagonalAddFlow hT).1 hxy) hx fun i ↦
-      (Submodule.mem_orthogonal _ _).1 hxW _ (Submodule.subset_span ⟨i, rfl⟩)
   exact h1 hφ
 
 end IsGappedGroundSpaceOn

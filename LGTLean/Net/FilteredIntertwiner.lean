@@ -230,10 +230,11 @@ end IsGappedVacua
 /-- **Vectors near an orthonormal basis of `W` span it**, with bounded coefficients: if
 `‖u_j - v_j‖ ≤ σ` with `q σ² ≤ 1/4`, every unit vector of `W` is `∑_j z_j u_j` with
 `∑_j |z_j|² ≤ 4`. -/
-theorem exists_eq_sum_smul [Fintype J] [DecidableEq J] {v u : J → EuclideanSpace ℂ n}
+theorem exists_eq_sum_smul {F J : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [Fintype J]
+    [DecidableEq J] {v u : J → F}
     (hv : Orthonormal ℂ v) (hu : ∀ j, u j ∈ Submodule.span ℂ (Set.range v)) {σ : ℝ}
     (hσ : ∀ j, ‖u j - v j‖ ≤ σ) (hq : Fintype.card J * σ ^ 2 ≤ 1 / 4)
-    {φ : EuclideanSpace ℂ n} (hφ : φ ∈ Submodule.span ℂ (Set.range v)) (hφ1 : ‖φ‖ = 1) :
+    {φ : F} (hφ : φ ∈ Submodule.span ℂ (Set.range v)) (hφ1 : ‖φ‖ = 1) :
     ∃ z : J → ℂ, ∑ j, ‖z j‖ ^ 2 ≤ 4 ∧ φ = ∑ j, z j • u j := by
   -- a combination of the `u_j` is not much shorter than that of the `v_j`
   have hlow : ∀ z : J → ℂ, √(∑ j, ‖z j‖ ^ 2) ≤ 2 * ‖∑ j, z j • u j‖ := fun z ↦ by
@@ -271,6 +272,8 @@ theorem exists_eq_sum_smul [Fintype J] [DecidableEq J] {v u : J → EuclideanSpa
     funext j
     have h4 := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h3 j (Finset.mem_univ j)
     exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h4)
+  have hfd : FiniteDimensional ℂ (Submodule.span ℂ (Set.range v)) :=
+    FiniteDimensional.span_of_finite ℂ (Set.finite_range v)
   have hsurj : Function.Surjective T := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (by rw [finrank_span_eq_card hv.linearIndependent, Module.finrank_pi])).1 hinj
   obtain ⟨z, hz⟩ := hsurj ⟨φ, hφ⟩

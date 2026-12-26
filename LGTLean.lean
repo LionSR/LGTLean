@@ -117,6 +117,7 @@ import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
 import LGTLean.Examples.FermionThermalNetwork
+import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -153,6 +154,7 @@ import LGTLean.Examples.MinMaxGroundState
 import LGTLean.Examples.MinMaxLimit
 import LGTLean.Examples.MinMaxRate
 import LGTLean.Examples.NaiveFermion
+import LGTLean.Examples.NearVacuumGauge
 import LGTLean.Examples.OddFermionClustering
 import LGTLean.Examples.OneLink.AnalyticImplicit
 import LGTLean.Examples.OneLink.ChargeConcavity
@@ -414,6 +416,7 @@ import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -530,6 +533,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterAlone
 import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
+import LGTLean.Gauge.MatterRotation
 import LGTLean.Gauge.MatterSystem
 import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
@@ -999,6 +1003,7 @@ import LGTLean.Models.YangMills.FermionTranslation
 import LGTLean.Models.YangMills.FermionVacuumLink
 import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
+import LGTLean.Models.YangMills.FillingGap
 import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
@@ -1084,6 +1089,7 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SymmetryProjections
+import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
 import LGTLean.Models.YangMills.VacuumCorrelation
 import LGTLean.Models.YangMills.VacuumCorrelationCircuit
@@ -1928,6 +1934,7 @@ import LGTLean.Reduction.EigenstateCut
 import LGTLean.Reduction.EncodeRange
 import LGTLean.Reduction.EnergyColumn
 import LGTLean.Reduction.EnergyConjugation
+import LGTLean.Reduction.EnergyConjugationStep
 import LGTLean.Reduction.EnergyCreator
 import LGTLean.Reduction.EnergyDensity
 import LGTLean.Reduction.EnergyDensityGauge
@@ -2024,6 +2031,7 @@ import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
+import LGTLean.Reduction.GradedFamily
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
 import LGTLean.Reduction.GroundStateExistence
@@ -2146,6 +2154,7 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry
@@ -2166,6 +2175,7 @@ import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
+import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua
@@ -2181,9 +2191,19 @@ import LGTLean.Reduction.UniformTrotter.ProductFormula
 import LGTLean.Reduction.UniformTrotter.StrangStep
 import LGTLean.Reduction.UniformTrotter.TrialState
 import LGTLean.Reduction.UniformTrotter.TruncatedGates
+import LGTLean.Reduction.VacuumCombination
 import LGTLean.Reduction.VacuumCreator
 import LGTLean.Reduction.VacuumEquation
+import LGTLean.Reduction.VacuumExchange
+import LGTLean.Reduction.VacuumGrading
+import LGTLean.Reduction.VacuumPair
+import LGTLean.Reduction.VacuumPairGap
+import LGTLean.Reduction.VacuumPairGenerator
+import LGTLean.Reduction.VacuumPairStates
+import LGTLean.Reduction.VacuumPairStep
+import LGTLean.Reduction.VacuumParts
 import LGTLean.Reduction.VacuumPenaltyGap
+import LGTLean.Reduction.VacuumStage
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.WeakCouplingGroundState
 import LGTLean.Reduction.WeakCouplingTwist
