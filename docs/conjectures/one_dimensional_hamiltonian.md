@@ -1,7 +1,7 @@
 # Hamiltonian lattice gauge theory: two printed claims
 
-Section 1: refuted in Lean for negative mass; for mass `m ≥ 0` partial paper arguments. Section 2: paper argument and
-computation only. Line numbers are those of the TeX sources on arXiv.
+Section 1: refuted in Lean for negative mass; for mass `m ≥ 0` partial paper arguments. Section 2: proved in Lean
+except for the nondegeneracy of the positive eigenvalues. Line numbers are those of the TeX sources on arXiv.
 
 ## 1. Ordering of the charge sectors of the lattice Schwinger model
 
@@ -71,12 +71,17 @@ explored, we have confirmed the eigenvalues of C_T to be nondegenerate, and that
 believe these properties of C_T—nondegeneracy, and a lowest eigenvalue equal to zero—are applicable to any given (p,q)
 sector, but we do not have a proof."
 
-**The lowest eigenvalue is zero, and it is simple: paper proof, every sector.** Let `V_n` be a sector with naive basis
+**The lowest eigenvalue is zero, and it is simple: proved in Lean for every sector**, in
+`LGTLean/Examples/SU3VertexCasimir.lean` (`casimir_eigenvalue_nonneg`, `finrank_eigenspace_casimir_zero`), together with the
+linear independence of the naive basis kets of a sector (`linearIndependent_ket`). The states are modelled by the polynomial ring in the
+creation operators modulo `A†(I)·B†(I) = 0`, and the theorems hold for every inner product on the sectors; see
+`docs/paper-gaps/su3_vertex_casimir.tex`. The proof: let `V_n` be a sector with naive basis
 `A^k B^{n-k} v`, `0 ≤ k ≤ n`, where `A = L†₁₂L†₂₃L†₃₁`, `B = L†₂₁L†₃₂L†₁₃` and `v` is a fixed product of creation operators
 on the vacuum. The special constraint of the source is `T_A† T_B† = A + B`. So `D = T_A† T_B†` maps `V_{n-1}` to `V_n` by
 multiplication with `A + B`. It is injective, because the naive basis is linearly independent. On `V_n`,
 `C_T = D D†`, which is positive with kernel the orthogonal complement of the range of `D`. That complement has dimension
-`(n+1) - n = 1`. For `n = 0` the operator is zero on a space of dimension one. In particular the whole claim holds in sectors of dimension at most two.
+`(n+1) - n = 1`. For `n = 0` the operator is zero on a space of dimension one. In particular the whole claim holds in sectors of dimension at most two
+(`finrank_eigenspace_casimir_le_one`).
 
 **Nondegeneracy of the positive eigenvalues is open.** Computation only, with the matrix elements of
 arXiv:2512.11796, which reproduce the printed spectra of the sectors 111111, 222222 and 212121:

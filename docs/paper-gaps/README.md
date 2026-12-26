@@ -343,3 +343,7 @@ Notes:
   has no sign problem. Negative weights are proved for a Fock space model of the
   sites; its derivation from the lattice path integral is on paper. The same model with three
   flavors is used without a separate numerical check of the site integrals.
+- `su3_vertex_casimir.tex` (scope restriction, open): arXiv:2407.19181 believes that the operator
+  `C_T` of the `SU(3)` trivalent vertex has lowest eigenvalue zero and nondegenerate spectrum in every
+  sector. Proved: the lowest eigenvalue is zero and simple. Nondegeneracy of the others is proved only in
+  dimension at most two.

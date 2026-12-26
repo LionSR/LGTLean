@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{The seventh Casimir operator of the $SU(3)$ trivalent vertex}
+
+\paragraph{Source.}
+S.~V.~Kadam, A.~Naskar, I.~Raychowdhury, J.~R.~Stryker, arXiv:2407.19181, \texttt{part-1\_arxiv-v2.tex}, lines 883--885.
+
+\paragraph{Status.} Scope restriction, open.
+
+\paragraph{Difference.}
+The source believes that in every sector $(\vec p,\vec q)$ the operator $C_T=(T_AT_B)^\dagger T_AT_B$ has
+lowest eigenvalue zero and a nondegenerate spectrum. The formalization
+(\texttt{LGTLean/Examples/SU3VertexCasimir.lean}) proves in every sector that no eigenvalue is negative and
+that zero is a simple eigenvalue. Nondegeneracy of the positive eigenvalues is proved only in sectors of
+dimension at most two.
+
+\paragraph{The model.}
+The states are the elements of the polynomial ring in the $18$ creation operators modulo
+$A^\dagger(I)\cdot B^\dagger(I)=0$. That the Fock space of the irreducible Schwinger bosons is this ring with a certain inner
+product is used on paper only: the irreducible creation operators are the multiplications followed by the
+projection to the harmonic polynomials, which represent the quotient. The theorems hold for every inner product on the
+sectors, so the inner product of the source is not computed. The adjoint is taken in the span of the naive
+basis, which by the source is the space of all gauge-singlet states.
+\end{document}
