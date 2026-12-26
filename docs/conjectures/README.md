@@ -175,6 +175,8 @@ The quantum phase transition of the `ℤ₂` gauge theory in two space dimension
 
 The topological order of the `ℤ₂` gauge theory in two space dimensions up to its critical point, four exponentially close levels and a gap above them, and the toric code in a field along one axis on the space of all states: `toric_code_critical_point.md`. Both are proved in Lean (`LGT.Z2.exists_sharp_topologicalOrder`, `LGT.Z2.exists_toricCodeOrder`).
 
+The two phases of the same theory in one statement: `z2_phase_diagram.md`. In Lean, with one number `l`: for `a < l |β|` topological order and a uniform energy of one reversed plaquette; for `a > l |β|` an energy of at least `σL` in the sectors with an electric flux around the torus, for large even `L`, so no topological order; for `a ≥ l |β|`, the critical point included, the energy of one reversed plaquette is at most `C L^{-1/2}` (`LGT.Z2.exists_sharp_phases`). Open: the gap within the sector without flux for all `a > l |β|`, and the stability of the topological order under a second field at every `a < l |β|`; the note has a paper check of both.
+
 The lifetime of a string of flux in `SU(N)` with heavy quarks: `string_lifetime_chain.md` (`D = 1`, in Lean) and `string_lifetime.md` (every `D`, a string along an axis, in Lean on the torus, `LGT.YangMills.exists_metastable_string_specialUnitary`, and `LGT.YangMills.exists_metastable_string_torus` with a state of less energy; a paper argument on a box).
 
 The quench from a bare string for a finite gauge group with heavy quarks: `bare_string_quench.md`. In Lean for averages over the lattice (`LGT.FiniteGroupFermion.sum_noFlux_chain_le`); a bound for a single link is open.

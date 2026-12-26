@@ -196,6 +196,7 @@ import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
 import LGTLean.Examples.IsingFieldTrace
+import LGTLean.Examples.IsingFluxTension
 import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
@@ -205,10 +206,12 @@ import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
+import LGTLean.Examples.IsingInfrared
 import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingOddLevel
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.IsingSusceptibility
+import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
@@ -597,6 +600,7 @@ import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
+import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
@@ -1467,6 +1471,7 @@ import LGTLean.Net.BasisInner
 import LGTLean.Net.BasisL2
 import LGTLean.Net.BlockLevels
 import LGTLean.Net.BlockSchurTest
+import LGTLean.Net.BlockShift
 import LGTLean.Net.BoundaryCost
 import LGTLean.Net.BoundedPerturbation
 import LGTLean.Net.BranchEntropy
@@ -1490,6 +1495,7 @@ import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ColouredSurface
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
+import LGTLean.Net.ColumnInfrared
 import LGTLean.Net.ColumnSchurTest
 import LGTLean.Net.ColumnSum
 import LGTLean.Net.CommutantNet

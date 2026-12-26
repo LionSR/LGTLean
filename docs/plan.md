@@ -3094,6 +3094,12 @@ Stage 16, started:
   (`Examples/Z2Square/ToricCodeField.lean`); without gauge theory `Examples/{BoundaryDecay,CircleTrace,TwistedIsingTrace,TorusSeam,IsingTraceBounds,IsingLowSpectrum}.lean`,
   `Net/{JoinedExcess,TraceSpectrum,SimpleTopEigenvalue}.lean`, which belong in QICLean; note
   `docs/conjectures/toric_code_critical_point.md`; open: `D ≥ 3`, a field along a second axis
+- [x] both phases of the `ℤ₂` gauge theory, `D = 2`, with one critical value: `LGT.Z2.exists_sharp_phases`
+  (`Examples/Z2Square/PhaseDiagram.lean`): the electric flux around an even torus costs at least `σL` for all `a > l |β|`,
+  and the energy of one reversed plaquette is uniform below `l |β|` and at most `C L^{-1/2}` at and above it; without gauge
+  theory `Examples/Ising{FieldTrace,Susceptibility,OddLevel,Infrared,TorusOrder,FluxTension}.lean`,
+  `Net/{FieldResponse,ColumnInfrared,BlockShift}.lean`, which belong in QICLean; note `docs/conjectures/z2_phase_diagram.md`;
+  open: the gap within the sector without flux for all `a > l |β|`, topological order at `a = l |β|`, a second field
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong

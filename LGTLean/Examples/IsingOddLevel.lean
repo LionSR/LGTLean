@@ -189,53 +189,67 @@ theorem twistedMatrix_top (J : (Fin 2 → ZMod l) × Fin 2 → ℤˣ) (κ : ℝ)
 
 /-! ### The sum rule -/
 
-/-- **The energy of `S ψ`** above that of the ground state `ψ`. -/
-theorem sum_rule (a : ℝ) {b : ℝ} (hb : 0 ≤ b) {Λ : ℝ} {v : ((Fin 2 → ZMod l) → ℤ₂) → ℝ}
-    (hv : periodicMatrix l a b *ᵥ v = Λ • v) (hv1 : ∑ U, v U ^ 2 = 1) :
-    Λ * ∑ U, (spinTotal U * v U) ^ 2 -
-      form (periodicMatrix l a b) (fun U ↦ spinTotal U * v U) ≤ 2 * b * l ^ 2 := by
-  have h1 : Λ * ∑ U, (spinTotal U * v U) ^ 2 -
-      form (periodicMatrix l a b) (fun U ↦ spinTotal U * v U) =
-        b * ∑ p, ∑ U, spinTotal U * v U * v (flipSpin p U) *
-          (spinTotal U - spinTotal (flipSpin p U)) := by
+/-- **The energy of `S ψ`** above that of the ground state `ψ`, for a function `S` that changes by
+at most `c_p` if the spin at `p` is flipped. -/
+theorem sum_rule_of_le (a : ℝ) {b : ℝ} (hb : 0 ≤ b) {Λ : ℝ}
+    {v : ((Fin 2 → ZMod l) → ℤ₂) → ℝ} (hv : periodicMatrix l a b *ᵥ v = Λ • v)
+    (hv1 : ∑ U, v U ^ 2 = 1) (S : ((Fin 2 → ZMod l) → ℤ₂) → ℝ) (c : (Fin 2 → ZMod l) → ℝ)
+    (hc : ∀ p U, (S U - S (flipSpin p U)) ^ 2 ≤ c p) :
+    Λ * ∑ U, (S U * v U) ^ 2 - form (periodicMatrix l a b) (fun U ↦ S U * v U) ≤
+      b / 2 * ∑ p, c p := by
+  have h1 : Λ * ∑ U, (S U * v U) ^ 2 - form (periodicMatrix l a b) (fun U ↦ S U * v U) =
+      b * ∑ p, ∑ U, S U * v U * v (flipSpin p U) * (S U - S (flipSpin p U)) := by
     rw [form, mul_sum, ← sum_sub_distrib, sum_comm, mul_sum]
     refine sum_congr rfl fun U _ ↦ ?_
     have h2 := congrFun hv U
     rw [twistedMatrix_mulVec_real, Pi.smul_apply, smul_eq_mul] at h2
     rw [twistedMatrix_mulVec_real]
-    have h3 : Λ * (spinTotal U * v U) ^ 2 = spinTotal U ^ 2 * v U * (Λ * v U) := by ring
+    have h3 : Λ * (S U * v U) ^ 2 = S U ^ 2 * v U * (Λ * v U) := by ring
     rw [h3, ← h2]
-    have h4 : ∑ p, spinTotal U * v U * v (flipSpin p U) *
-        (spinTotal U - spinTotal (flipSpin p U)) =
-          spinTotal U * v U * ∑ p, (spinTotal U * v U - spinTotal (flipSpin p U) *
-            v (flipSpin p U)) - spinTotal U ^ 2 * v U * ∑ p, (v U - v (flipSpin p U)) := by
+    have h4 : ∑ p, S U * v U * v (flipSpin p U) * (S U - S (flipSpin p U)) =
+          S U * v U * ∑ p, (S U * v U - S (flipSpin p U) *
+            v (flipSpin p U)) - S U ^ 2 * v U * ∑ p, (v U - v (flipSpin p U)) := by
       rw [mul_sum, mul_sum, ← sum_sub_distrib]
       exact sum_congr rfl fun p _ ↦ by ring
     rw [h4]
     ring
   rw [h1]
-  have h2 : ∀ p, ∑ U, spinTotal U * v U * v (flipSpin p U) *
-      (spinTotal U - spinTotal (flipSpin p U)) ≤ 2 := fun p ↦ by
-    set A := ∑ U, spinTotal U * v U * v (flipSpin p U) *
-      (spinTotal U - spinTotal (flipSpin p U)) with hA
-    have h3 : A = ∑ U, spinTotal (flipSpin p U) * v (flipSpin p U) * v U *
-        (spinTotal (flipSpin p U) - spinTotal U) := by
-      rw [hA, ← sum_flipSpin p]
-      simp only [flipSpin_flipSpin]
-    have h4 : A + A = ∑ U, 4 * (v U * v (flipSpin p U)) := by
-      nth_rw 2 [h3]
-      rw [hA, ← sum_add_distrib]
-      refine sum_congr rfl fun U _ ↦ ?_
-      rw [← sq_spinTotal_sub p U]
-      ring
-    have h5 : ∑ U, 4 * (v U * v (flipSpin p U)) ≤ ∑ U, 2 * (v U ^ 2 + v (flipSpin p U) ^ 2) :=
-      sum_le_sum fun U _ ↦ by nlinarith [sq_nonneg (v U - v (flipSpin p U))]
-    have h6 : ∑ U, 2 * (v U ^ 2 + v (flipSpin p U) ^ 2) = 4 := by
-      rw [← mul_sum, sum_add_distrib, sum_flipSpin p fun U ↦ v U ^ 2, hv1]
-      norm_num
-    linarith
+  have h2 : ∀ p, ∑ U, S U * v U * v (flipSpin p U) * (S U - S (flipSpin p U)) ≤ c p / 2 :=
+    fun p ↦ by
+      set A := ∑ U, S U * v U * v (flipSpin p U) * (S U - S (flipSpin p U)) with hA
+      have h3 : A = ∑ U, S (flipSpin p U) * v (flipSpin p U) * v U *
+          (S (flipSpin p U) - S U) := by
+        rw [hA, ← sum_flipSpin p]
+        simp only [flipSpin_flipSpin]
+      have h4 : A + A = ∑ U, (S U - S (flipSpin p U)) ^ 2 * (v U * v (flipSpin p U)) := by
+        nth_rw 2 [h3]
+        rw [hA, ← sum_add_distrib]
+        exact sum_congr rfl fun U _ ↦ by ring
+      have h5 : ∑ U, (S U - S (flipSpin p U)) ^ 2 * (v U * v (flipSpin p U)) ≤
+          ∑ U, c p / 2 * (v U ^ 2 + v (flipSpin p U) ^ 2) := by
+        refine sum_le_sum fun U _ ↦ ?_
+        have h6 : v U * v (flipSpin p U) ≤ (v U ^ 2 + v (flipSpin p U) ^ 2) / 2 := by
+          nlinarith [sq_nonneg (v U - v (flipSpin p U))]
+        have h7 := mul_le_mul_of_nonneg_left h6 (sq_nonneg (S U - S (flipSpin p U)))
+        have h8 := mul_le_mul_of_nonneg_right (hc p U)
+          (by positivity : 0 ≤ (v U ^ 2 + v (flipSpin p U) ^ 2) / 2)
+        linarith
+      have h6 : ∑ U, c p / 2 * (v U ^ 2 + v (flipSpin p U) ^ 2) = c p := by
+        rw [← mul_sum, sum_add_distrib, sum_flipSpin p fun U ↦ v U ^ 2, hv1]
+        ring
+      linarith
   have h3 := mul_le_mul_of_nonneg_left (sum_le_sum fun p (_ : p ∈ univ) ↦ h2 p) hb
   refine h3.trans (le_of_eq ?_)
+  rw [← sum_div]
+  ring
+
+/-- The sum rule for the sum of all spins. -/
+theorem sum_rule (a : ℝ) {b : ℝ} (hb : 0 ≤ b) {Λ : ℝ} {v : ((Fin 2 → ZMod l) → ℤ₂) → ℝ}
+    (hv : periodicMatrix l a b *ᵥ v = Λ • v) (hv1 : ∑ U, v U ^ 2 = 1) :
+    Λ * ∑ U, (spinTotal U * v U) ^ 2 -
+      form (periodicMatrix l a b) (fun U ↦ spinTotal U * v U) ≤ 2 * b * l ^ 2 := by
+  refine (sum_rule_of_le a hb hv hv1 spinTotal (fun _ ↦ 4) fun p U ↦
+    (sq_spinTotal_sub p U).le).trans (le_of_eq ?_)
   rw [sum_const, card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin, nsmul_eq_mul]
   push_cast
   ring
