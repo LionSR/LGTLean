@@ -99,7 +99,31 @@ the ground state added at each end. The source derives the sizes and numbers of 
   (line 140; the fits are `0.48` and `1.00`, line 120).
 
 A web search found no proof of these statements. The checks are in `scripts/rydberg_fragments.py`.
-Nothing below is proved in Lean.
+
+**Both proposals are proved in Lean**, in `LGTLean/Models/RydbergChain/`, for the convention of the
+source (line 78): `N` atoms, and two atoms in the ground state added at each end.
+
+| Statement | Theorem |
+|---|---|
+| Two configurations are joined by flips exactly if `H` has a matrix element between them | `fragmentGraph_adj_iff` |
+| Same fragment if and only if same pattern of net charges | `reachable_iff` |
+| Number of fragments `a_{N+6} + a_{N+5} + a_{N+4} - 1`, with `a_{n+4} = a_{n+1} + a_n` | `card_fragment_add_one` |
+| It is asymptotic to a positive multiple of `η^N` | `exists_tendsto_card_fragment_div` |
+| Dimension of a fragment, the binomial coefficient of the source | `Fragment.dim_eq` |
+| Fraction of the space in one fragment at most `η⁴ (η² / φ)^N`, with `η² / φ < 1` | `Fragment.dim_div_le`, `growth_sq_div_lt_one` |
+| Number of frozen fragments `a_{N+5} + 1`, and limit `1 - η⁻²` of their fraction | `card_frozen`, `tendsto_frozen_fraction` |
+| Mean square of `X_k - k √5 φ²` at most `C k`, for all `N` and `k` | `sum_sq_clusterStart_le` |
+| Mean square of `X_k - a` at least `c k`, for every `a`, large `N` and `k ≤ N / 7` | `exists_le_sum_sq_clusterStart` |
+| For these `k` a positive fraction of the configurations has more than `k` clusters | `exists_le_card_lt_clusters` |
+
+Limits of the statements. A fragment is a connected component of the configurations, the set that the
+source counts; that the Hamiltonian has no finer invariant subspaces is not claimed. The mean squares
+are those of the left end of a cluster, over all configurations, with the ones with at most `k` clusters
+counted as zero; the source plots the full width at half maximum of the distribution of the centre.
+The source fits the bulk clusters for `N ≤ 200`; the range `k ≤ N / 7` contains the middle of the chain,
+since there are `N / 5.85…` clusters on average.
+
+The paper proofs that led to the Lean proofs follow.
 
 ### Proposal 1: the constants of the strong fragmentation
 
@@ -123,9 +147,6 @@ Checked: the components of the moves agree with the formula for `N ≤ 16`, and 
 fraction agrees with the limit to ten digits. One block (`q + r = 1`, `k > 0`) also has one state, but
 there are at most two such fragments for each `N`.
 
-For a faithful statement the fragments should be defined in Lean as the components of the moves of the
-Hamiltonian; that they are the patterns of net charges is then a theorem to prove as well.
-
 ### Proposal 2: the localization of the clusters
 
 In the uniform measure on all configurations, let `X_k` be the end of the `k`-th block (a cluster with
@@ -143,8 +164,10 @@ the chain, an event whose probability is bounded below since the number of confi
 Fibonacci number. Conditioning multiplies the second moment `k (6 + √5)` by at most a constant.
 
 Numerically `X_k` has the mean `k √5 φ²` and the variance `k (6 + √5)` to four digits up to the middle of
-the chain, for `N = 100, 200, 400`. The lower bound of the order `√N` in the bulk, which would make the
-exponent exactly `1/2`, should follow from the same convergence but is not written out.
+the chain, for `N = 100, 200, 400`. For the lower bound in the bulk the part of the distribution of `k`
+blocks beyond the end of the chain is bounded with the weight `2/3` for each atom instead of `φ⁻¹`; the
+total weight of a block is then `8/5`, and `(8/5)^{1/7} < 2 φ / 3` makes this part exponentially small.
+So the order `√N`, that is the exponent `1/2`, is exact.
 The mean also explains the source's "roughly every six increments" (line 835): the density of clusters
 is `1 / (√5 φ²) = 1 / 5.854…`.
 

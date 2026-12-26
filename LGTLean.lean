@@ -340,6 +340,9 @@ import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FockFermion
 import LGTLean.Models.RepBasisLattice.HypercubicFermionElimination
 import LGTLean.Models.RydbergChain.BlockCount
+import LGTLean.Models.RydbergChain.BlockMoments
+import LGTLean.Models.RydbergChain.ClusterLocalization
+import LGTLean.Models.RydbergChain.ClusterPositions
 import LGTLean.Models.RydbergChain.Count
 import LGTLean.Models.RydbergChain.Defs
 import LGTLean.Models.RydbergChain.Dimension
