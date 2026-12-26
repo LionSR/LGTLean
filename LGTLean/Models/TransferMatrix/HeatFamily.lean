@@ -39,8 +39,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 variable (ν : Measure (specialUnitaryGroup n ℂ))
 
 /-- **A heat family**: densities `p s`, `s > 0`, on `SU(N)` with the properties of the heat kernel
-  of
-the electric energy that are used for the order of the Polyakov loops. -/
+of the electric energy that are used for the order of the Polyakov loops. -/
 structure IsHeatFamily (p : ℝ → specialUnitaryGroup n ℂ → ℝ) : Prop where
   continuous : ∀ s, 0 < s → Continuous (p s)
   nonneg : ∀ s, 0 < s → ∀ u, 0 ≤ p s u
@@ -53,7 +52,8 @@ structure IsHeatFamily (p : ℝ → specialUnitaryGroup n ℂ → ℝ) : Prop wh
   /-- The second moment. -/
   moment : ∃ C : ℝ, 0 < C ∧ ∀ s, 0 < s → ∫ u, p s u * dist1 u ^ 2 ∂ν ≤ C * s
   /-- The modulus of continuity at the identity. -/
-  modulus : ∃ C : ℝ, 0 < C ∧ ∀ s, 0 < s → ∀ u, p s 1 - p s u ≤ C * dist1 u ^ 2 / s * p (s / 2) 1
+  modulus : ∃ C : ℝ, 0 < C ∧ ∀ s, 0 < s → s ≤ 1 → ∀ u,
+    p s 1 - p s u ≤ C * dist1 u ^ 2 / s * p (s / 2) 1
   /-- The upper bound on the diagonal. -/
   upper : ∃ C : ℝ, 0 < C ∧ ∀ s, 0 < s → s ≤ 1 → p s 1 * ν.real (groupBall (√s)) ≤ C
 

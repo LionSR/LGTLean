@@ -2559,8 +2559,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   from the six-vertex model to the tiles is not formalized. See `docs/conjectures/dynamics_candidates.md`
 - [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
-  length `4n`, so that these labels do not determine the fragments. For simply connected regions this
-  is known from arXiv:1404.6509. See `docs/conjectures/dynamics_candidates.md`
+  length `4n`, so that these labels do not determine the fragments; conservation of the
+  ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
+  flux and subcharges zero. For open strips with two floors
+  an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
+  arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -2957,11 +2960,16 @@ Stage 16, started:
   (`Examples/ThermalStaggeredTransition.lean`,
   `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem,
   long-range order implies a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
-- [ ] the Polyakov loops of the pure theory with the magnetic term, `β ≤ 0`, matrices of determinant one: reflection positivity
-  of their law. Done **below an energy cutoff**: `tr (e^{-b₀ H} Γ(g))` is a positive definite kernel in the values of `g` on the
-  two halves of the torus, `L` even (`Examples/TorusReflectedLoops.lean`, `LGT.YangMills.sum_trace_torusGauge_nonneg`; on a
-  lattice with a reflection `Models/YangMills/ReflectedLoops.lean`), and such kernels have nonnegative integrals against
-  `F(g) F(h)‾` (`Net/KernelSampling.lean`, to be moved to QICLean). Left: the limit of the cutoff
+- [x] the Polyakov loops of the pure theory with the magnetic term, one coefficient `β ≤ 0`, matrices of determinant one, `L`
+  even: reflection positivity of their law `Z(g) = Tr (e^{-β₀ H} Γ(g))` at every temperature, without a cutoff
+  (`Examples/LoopLawReflection.lean`, `LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`; below a cutoff
+  `Examples/TorusReflectedLoops.lean`, on a lattice with a reflection `Models/YangMills/ReflectedLoops.lean`; integrals of
+  positive definite kernels in `Net/KernelSampling.lean`, to be moved to QICLean)
+- [x] the law of the Polyakov loops of the electric energy alone is a product over the links, `Z(g) = Π_e K_{β₀ a_e}(g_v, g_w)`,
+  `K_s(x, y) = ∫ p_s(x u y⁻¹ u⁻¹) du` with the kernel `p_s` of `e^{-s E²}`, on every finite lattice and for every compact matrix
+  group (`Examples/LoopLawElectric.lean`, `LGT.YangMills.loopPartition_electric`)
+- [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
+  order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
   `Examples/ThermalDisorderTorus.lean`
 - [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state
@@ -3999,6 +4007,9 @@ has negative real part (`LGT.MirrorFermion.eventually_re_pfaffian_wave_div_neg`)
 arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
+In a nonzero gauge field the determinant is nonnegative on lattices with at most four sites and for links `±1`, and the
+partition function is real (`Models/MirrorFermion/GaugedVectorSpin.lean`); on `3 × 3` positivity fails (numerical). Left:
+whether the partition function is positive in every gauge field.
 
 **Chiral Schwinger model with interpolated gauge fields** (`Models/ChiralSchwinger/`, same record): the kernel of the
 effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
@@ -4076,6 +4087,11 @@ for every `N`, as `sp(2^{n-1})` and as a direct sum of `su(2^{N-1})` over half o
 classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `Net/TransvectionClosure.lean`,
 `Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
 be moved to QICLean.
+
+Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
+[`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle
+they generate all of `⊕_k so(D_k)`, in particular on a ring with one bond between next nearest neighbours, a numerical observation of
+arXiv:2610.07173. Left: connected graphs without a triangle. Both files are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence

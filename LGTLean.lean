@@ -149,6 +149,8 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
+import LGTLean.Examples.LoopLawElectric
+import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBosons
 import LGTLean.Examples.LoopMethodBound
@@ -626,7 +628,9 @@ import LGTLean.HeavyDense.Pressure
 import LGTLean.HeavyDense.SaturatedDeterminant
 import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.AbelianHiggs.Defs
+import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
@@ -745,6 +749,7 @@ import LGTLean.Models.FluxMatter.ZNFermionicInvariantOperators
 import LGTLean.Models.FluxMatter.ZNInvariantOperators
 import LGTLean.Models.MirrorFermion.Determinant
 import LGTLean.Models.MirrorFermion.FiniteCoupling
+import LGTLean.Models.MirrorFermion.GaugedVectorSpin
 import LGTLean.Models.MirrorFermion.MirrorPartition
 import LGTLean.Models.MirrorFermion.OverlapBasis
 import LGTLean.Models.MirrorFermion.Pfaffian
@@ -1011,6 +1016,7 @@ import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
 import LGTLean.Models.TransferMatrix.HeatEstimates
 import LGTLean.Models.TransferMatrix.HeatFamily
+import LGTLean.Models.TransferMatrix.HeatKernelFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
 import LGTLean.Models.TransferMatrix.LoopOrder
@@ -1096,6 +1102,8 @@ import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Models.YangMills.HeatDensity
+import LGTLean.Models.YangMills.HeatPositivity
 import LGTLean.Models.YangMills.HilbertSpace
 import LGTLean.Models.YangMills.InfiniteLatticeRegister
 import LGTLean.Models.YangMills.InfiniteVolume
@@ -1115,7 +1123,6 @@ import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
 import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
-import LGTLean.Models.YangMills.LoopWeight
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
 import LGTLean.Models.YangMills.MassGapSpectrum
@@ -1355,6 +1362,8 @@ import LGTLean.Net.HeatBathHamiltonian
 import LGTLean.Net.HeightMoves
 import LGTLean.Net.HeightRecursion
 import LGTLean.Net.HermitianNorm
+import LGTLean.Net.HoppingGraph
+import LGTLean.Net.HoppingLie
 import LGTLean.Net.InfiniteVolumeRegister
 import LGTLean.Net.InterlacedDrive
 import LGTLean.Net.InvariantConstraints
@@ -1580,6 +1589,7 @@ import LGTLean.Net.ProductFormula.WeightedBracket
 import LGTLean.Net.ProductFormula.Weights
 import LGTLean.Net.ProductFormula.ZenoShortTime
 import LGTLean.Net.ProductFunctional
+import LGTLean.Net.ProductSum
 import LGTLean.Net.ProductTerms.BufferDiscount
 import LGTLean.Net.ProductTerms.CutBudget
 import LGTLean.Net.ProductTerms.DressedLocalization
@@ -1881,6 +1891,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HardCoreMultiplet
 import LGTLean.Realization.HeatKernel
+import LGTLean.Realization.HeatKernelBounds
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
