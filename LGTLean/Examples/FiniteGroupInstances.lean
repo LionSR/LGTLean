@@ -3,7 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.FiniteGroupTransition
+import LGTLean.Examples.FiniteGroupMagnetic
 import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
@@ -18,6 +18,10 @@ The hypotheses of `LGT.GroupElement.exists_transition` for two gauge groups.
 * The quaternion group `Q₈ ⊂ SU(2)` with a charge in the two-dimensional representation and the
   electric energy `Σ_g (1 - Θ_g)`, that is `8` on every nontrivial representation
   (`LGT.GroupElement.exists_transition_quaternion`).
+
+For both, deconfinement at high temperature also holds with the magnetic term
+`β Σ_p (tr U_p + h.c.)`, `β ≤ 0` (`LGT.GroupElement.exists_magnetic_deconfinement_zmod`,
+`LGT.GroupElement.exists_magnetic_deconfinement_quaternion`).
 -/
 
 open Matrix Finset
@@ -270,6 +274,42 @@ theorem exists_transition_quaternion {d : ℕ} (hd : 2 ≤ d) :
     HasTransition quaternionRep (fullWeight (QuaternionGroup 2)) d :=
   exists_transition (isLaplaceWeight_fullWeight _) (closure_fullWeight _)
     quaternionRep_mem_unitaryGroup quaternionRep_center.1 quaternionRep_center.2 hd
+
+/-- The conclusion of `LGT.GroupElement.exists_magnetic_deconfinement_finite`: deconfinement at high
+temperature with the magnetic term. -/
+def HasMagneticDeconfinement {G : Type*} [Group G] [Fintype G] [DecidableEq G] {n : Type*}
+    [Fintype n] [DecidableEq n] (D : G →* Matrix n n ℂ) (w : G → ℝ) (d : ℕ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ s₀ : ℝ, 0 < s₀ ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → 4 ∣ L →
+    ∀ {a β β₀ : ℝ}, 0 ≤ β₀ * a → β₀ * a ≤ s₀ → β₀ * β ≤ 0 → -(β₀ * β) ≤ s₀ →
+    ∀ {x y : Fin d → ZMod L}, x ≠ y → ∀ {J₀ J : Type} [Fintype J₀] [Fintype J]
+      {φ₀ : J₀ → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
+        (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))}
+      {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index n → ℂ)) ⊗[ℂ]
+        (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))} {ω₀ : J₀ → ℝ} {ω : J → ℝ},
+      IsFixedEigenbasis (groupBasis (YangMills.noMatterBasis _))
+        (gaugeHom (hypercubicTorus L d) (YangMills.noMatter _ D))
+        (ksHamiltonian (hypercubicTorus L d) (YangMills.noMatter _ D) (ClassHeat.laplace w) a β
+          (QuantumDouble.hypercubicPlaquettes L d)) φ₀ ω₀ →
+      IsFixedEigenbasis (groupBasis fun v ↦ Pi.basisFun ℂ ((YangMills.pairColour x y v).Index n))
+        (gaugeHom (hypercubicTorus L d) (YangMills.quarkPair D x y))
+        (ksHamiltonian (hypercubicTorus L d) (YangMills.quarkPair D x y) (ClassHeat.laplace w) a β
+          (QuantumDouble.hypercubicPlaquettes L d)) φ ω →
+        0 < ∑ i, Real.exp (-(β₀ * ω₀ i)) ∧
+        (Fintype.card n : ℝ) ^ 2 * (1 - ε) * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
+          ∑ j, Real.exp (-(β₀ * ω j))
+
+/-- **Deconfinement at high temperature for `ℤ_N`**, `N ≥ 2`, `d ≥ 2`, with the magnetic term. -/
+theorem exists_magnetic_deconfinement_zmod (N : ℕ) [NeZero N] (hN : 2 ≤ N) {d : ℕ} (hd : 2 ≤ d) :
+    HasMagneticDeconfinement (cyclicCharge N) (cyclicWeight N) d := fun _ hε ↦
+  exists_magnetic_deconfinement_finite (isLaplaceWeight_cyclicWeight N)
+    (cyclicCharge_mem_unitaryGroup N) (cyclicCharge_center N hN).1 hd hε
+
+/-- **Deconfinement at high temperature for the quaternion group** `Q₈`, `d ≥ 2`, with the magnetic
+term. -/
+theorem exists_magnetic_deconfinement_quaternion {d : ℕ} (hd : 2 ≤ d) :
+    HasMagneticDeconfinement quaternionRep (fullWeight (QuaternionGroup 2)) d := fun _ hε ↦
+  exists_magnetic_deconfinement_finite (isLaplaceWeight_fullWeight _)
+    quaternionRep_mem_unitaryGroup quaternionRep_center.1 hd hε
 
 end GroupElement
 

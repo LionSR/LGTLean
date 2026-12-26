@@ -23,10 +23,10 @@ configuration. Let `S(g)` be the gauge transformation `U_e ↦ g_{s(e)} U_e g_{t
 (`LGT.GroupFold.IsFold.exists_sum_eq`), if `V` splits (`LGT.GroupFold.Splits`).
 
 *Proof.* A configuration is the image of a pair `(a, a')` of configurations
-(`LGT.GroupFold.lift`): `U_e = a_e` for a link in `H`, `U_e` is `a'` on the reflected link for a link
-in the complement, and `U_e = a_e a'_e⁻¹` or its inverse for a link between the halves. The pull-back
-`W f = f ∘ lift` intertwines `A` with `B ⊗ 1 + 1 ⊗ B̄ + Σ_j M_j ⊗ M̄_j`, and `W W†` is a sum of
-matrices `P_k ⊗ P̄_k`. So
+(`LGT.GroupFold.lift`): `U_e = a_e` for a link in `H`, `U_e` is `a'` on the reflected link for a
+link in the complement, and `U_e = a_e a'_e⁻¹` or its inverse for a link between the halves. The
+pull-back `W f = f ∘ lift` intertwines `A` with `B ⊗ 1 + 1 ⊗ B̄ + Σ_j M_j ⊗ M̄_j`, and `W W†` is a
+sum of matrices `P_k ⊗ P̄_k`. So
 `LGT.IsReflectionPositive.trace_exp_mul_nonneg` applies. There is no condition on the
 determinants or on the sign of `c`.
 
@@ -460,7 +460,8 @@ theorem IsFold.pull_mul_act (g : V → G) :
       (pull (halfAct src dst H g) ⊗ₖ conjMatrix (pull (halfAct src dst H (g ∘ R)))) *
         pull (fun p : (E → G) × (E → G) ↦ lift src dst ρ H fl p.1 p.2) := by
   have h1 : pull (halfAct src dst H g) ⊗ₖ conjMatrix (pull (halfAct src dst H (g ∘ R))) =
-      pull fun p : (E → G) × (E → G) ↦ (halfAct src dst H g p.1, halfAct src dst H (g ∘ R) p.2) := by
+      pull fun p : (E → G) × (E → G) ↦
+        (halfAct src dst H g p.1, halfAct src dst H (g ∘ R) p.2) := by
     ext ⟨a, a'⟩ ⟨b, b'⟩
     simp only [pull, kroneckerMap_apply, conjMatrix_apply, of_apply, Prod.mk.injEq]
     by_cases h2 : halfAct src dst H g a = b <;> by_cases h3 : halfAct src dst H (g ∘ R) a' = b' <;>
@@ -676,7 +677,8 @@ theorem IsFold.exists_sum_eq (s : ℝ) {v : (E → G) → ℝ} (hv : Splits src 
     ext ⟨a, a'⟩ ⟨b, b'⟩
     simp only [Matrix.sum_apply, kroneckerMap_apply, conjMatrix_apply, star_sum, sum_mul_sum]
   rw [hprod] at hsum
-  have hpos := IsReflectionPositive.trace_exp_mul_nonneg (H := Q) (K := K) (.sum _ fun j _ ↦ .kronecker _)
+  have hpos := IsReflectionPositive.trace_exp_mul_nonneg (H := Q) (K := K)
+    (.sum _ fun j _ ↦ .kronecker _)
     hR.isReflectionPositive_pull zero_le_one (∑ g, A g)
   have hX' : (-(1 : ℝ) : ℂ) • (Q ⊗ₖ 1 + 1 ⊗ₖ conjMatrix Q - K) = X := by
     rw [hX]

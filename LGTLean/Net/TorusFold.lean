@@ -10,8 +10,8 @@ import LGTLean.Net.KernelTorusOrder
 # The sum over the squares of the torus splits
 
 For a unitary representation `D` of a finite group and `b ≥ 0`, the function
-`b Σ_p (tr D(U_p) + tr D(U_p)‾)` of the configurations on the links of the torus `(ℤ/L)^d`, `L` even,
-splits for every reflection through the centres of links
+`b Σ_p (tr D(U_p) + tr D(U_p)‾)` of the configurations on the links of the torus `(ℤ/L)^d`, `L`
+even, splits for every reflection through the centres of links
 (`LGT.GroupFold.splits_squareSum`), as `LGT.GroupFold.IsFold.exists_sum_eq` requires.
 
 *Proof.* A square in one half depends on one of the two configurations. For a square that crosses
@@ -115,7 +115,8 @@ theorem torusLift_parallel {j : Fin d} (hj : j ≠ i) (a a' : (Fin d → ZMod L)
     (x : Fin d → ZMod L) : torusLift i c a a' (x, j) =
       if x ∈ halfTorus i c then a (x, j) else a' (reflectVertex i c x, j) := by
   have h1 : torusDst (x, j) = x + Pi.single j 1 := rfl
-  have h2 : Involutive.toPerm (reflectLink i c) (involutive_reflectLink i c) (x, j) = (reflectVertex i c x, j) := by
+  have h2 : Involutive.toPerm (reflectLink i c) (involutive_reflectLink i c) (x, j) =
+      (reflectVertex i c x, j) := by
     change reflectLink i c (x, j) = _
     simp [reflectLink, hj]
   unfold torusLift lift

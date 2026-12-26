@@ -3001,7 +3001,11 @@ Stage 16, started:
   (`Examples/FiniteGroupTransition.lean`, `LGT.GroupElement.exists_transition`; `ℤ_N` and `Q₈` in
   `Examples/FiniteGroupInstances.lean`). The energy `k²` on `ℤ_N`, `N ≥ 4`, is covered at low temperature only.
   `Net/{ClassHeatKernel,ClassKernelOrder,FiniteKernelOrder,FiniteInvariantTrace,GroupLaplacian}.lean` are to be moved to QICLean
-- [ ] the same with the magnetic term, diagonal in the group basis: reflection positivity of `Z(g)` for `ℂ[G]` is missing
+- [x] the high-temperature half with the magnetic term `β Σ_p (tr U_p + h.c.)`, `β ≤ 0`, for a finite group and an irreducible `D`,
+  without a condition on the determinant (`Examples/FiniteGroupMagnetic.lean`,
+  `LGT.GroupElement.exists_magnetic_deconfinement_of_isIrreducible`): reflection positivity for the links `ℂ[G]` in
+  `Net/{GroupFold,TorusFold}.lean`, the comparison with the electric kernel in `Net/TwistedComparison.lean`, to be moved to QICLean
+- [ ] the low-temperature half for a finite group with the magnetic term
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of

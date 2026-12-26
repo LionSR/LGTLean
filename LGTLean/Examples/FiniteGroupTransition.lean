@@ -7,6 +7,7 @@ import LGTLean.Examples.ElectricTransition
 import LGTLean.Examples.FiniteGroupPartition
 import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.GroupLaplacian
+import LGTLean.Realization.FiniteFourier
 
 /-!
 # Confinement and deconfinement for a finite gauge group
@@ -121,6 +122,58 @@ theorem norm_trace_le (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (g : G) :
     entry_norm_bound_of_unitary (hU g) i i).trans ?_)
   simp
 
+omit [Fintype G] [DecidableEq G] in
+/-- **Schur's lemma**: a central element acts by a number in an irreducible representation. -/
+theorem exists_eq_smul_of_isIrreducible [(Matrix.mulVecRepresentation D).IsIrreducible]
+    (z : G) (hz : z ∈ Subgroup.center G) : ∃ ζ : ℂ, D z = ζ • 1 := by
+  obtain ⟨ζ, hζ⟩ := FiniteFourier.mem_range_scalar_of_isIrreducible D (X := D z) fun g ↦ by
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g]
+  exact ⟨ζ, by rw [← hζ, smul_one_eq_diagonal]; rfl⟩
+
+/-- If two spins are the same central element up to a probability `ε/2`, the mean of
+`tr D(g_x) tr D(g_y)‾` is at least `N² (1 - ε)`. -/
+theorem le_mul_sum_trace (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hcen : ∀ z ∈ Subgroup.center G, ∃ ζ : ℂ, D z = ζ • 1) {q ε : ℝ} (hq : 0 ≤ q)
+    {W : (V → G) → ℝ} (hW0 : ∀ g, 0 ≤ W g) {x y : V}
+    (h : ∑ g, W g * (open scoped Classical in
+      if g x = g y ∧ g x ∈ Subgroup.center G then 0 else 1) ≤ ε / 2 * ∑ g, W g) :
+    (Fintype.card n : ℝ) ^ 2 * (1 - ε) * (q * ∑ g, W g) ≤
+      q * ∑ g, ((D (g x)).trace * star (D (g y)).trace).re * W g := by
+  classical
+  set N : ℝ := (Fintype.card n : ℝ) with hN
+  have hpt : ∀ g : V → G, N ^ 2 * W g - 2 * N ^ 2 *
+      (W g * (if g x = g y ∧ g x ∈ Subgroup.center G then 0 else 1)) ≤
+        ((D (g x)).trace * star (D (g y)).trace).re * W g := fun g ↦ by
+    split_ifs with hg
+    · obtain ⟨ζ, hζ⟩ := hcen _ hg.2
+      have h5 : (D (g x)).trace * star (D (g x)).trace = ((N ^ 2 : ℝ) : ℂ) := by
+        by_cases hn : Nonempty n
+        · have h6 := Matrix.mem_unitaryGroup_iff.1 (hU (g x))
+          rw [hζ, star_eq_conjTranspose, conjTranspose_smul, conjTranspose_one, smul_mul_smul_comm,
+            Matrix.one_mul] at h6
+          have h7 : ζ * star ζ = 1 := by
+            have h8 := congrFun (congrFun h6 hn.some) hn.some
+            simpa using h8
+          rw [hζ, trace_smul, trace_one, smul_eq_mul, star_mul', mul_mul_mul_comm, h7, one_mul]
+          simp [hN, sq]
+        · rw [not_nonempty_iff] at hn
+          simp [hN, trace]
+      rw [← hg.1, h5, Complex.ofReal_re]
+      linarith
+    · have h5 : |((D (g x)).trace * star (D (g y)).trace).re| ≤ N ^ 2 := by
+        refine (Complex.abs_re_le_norm _).trans ?_
+        rw [norm_mul, norm_star, sq]
+        exact mul_le_mul (norm_trace_le hU _) (norm_trace_le hU _) (norm_nonneg _)
+          (Nat.cast_nonneg _)
+      nlinarith [(abs_le.1 h5).1, hW0 g]
+  have hsum := sum_le_sum fun g (_ : g ∈ univ) ↦ hpt g
+  rw [sum_sub_distrib, ← mul_sum, ← mul_sum] at hsum
+  have h5 : N ^ 2 * (1 - ε) * ∑ g, W g ≤ N ^ 2 * ∑ g, W g - 2 * N ^ 2 * ∑ g, W g *
+      (if g x = g y ∧ g x ∈ Subgroup.center G then 0 else 1) := by
+    nlinarith [mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ 2 * N ^ 2)]
+  calc _ = q * (N ^ 2 * (1 - ε) * ∑ g, W g) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (h5.trans hsum) hq
+
 /-! ### High temperature -/
 
 /-- **Deconfinement at high temperature for a finite gauge group.** Let `h = Σ_g w(g) (1 - Θ_g)`
@@ -181,40 +234,8 @@ theorem exists_deconfinement {w : G → ℝ} (hw : ClassHeat.IsLaplaceWeight w)
       rfl
     rw [h5, Complex.re_ofReal_mul, Complex.re_sum]
     simp only [Complex.re_mul_ofReal, hWe]
-  have hpt : ∀ g : (Fin d → ZMod L) → G, N ^ 2 * W g - 2 * N ^ 2 *
-      (W g * (if g x = g y ∧ g x ∈ Subgroup.center G then 0 else 1)) ≤
-        ((D (g x)).trace * star (D (g y)).trace).re * W g := fun g ↦ by
-    split_ifs with hg
-    · obtain ⟨ζ, hζ⟩ := hcen _ hg.2
-      have h5 : (D (g x)).trace * star (D (g x)).trace = ((N ^ 2 : ℝ) : ℂ) := by
-        by_cases hn : Nonempty n
-        · have h6 := Matrix.mem_unitaryGroup_iff.1 (hU (g x))
-          rw [hζ, star_eq_conjTranspose, conjTranspose_smul, conjTranspose_one, smul_mul_smul_comm,
-            Matrix.one_mul] at h6
-          have h7 : ζ * star ζ = 1 := by
-            have h8 := congrFun (congrFun h6 hn.some) hn.some
-            simpa using h8
-          rw [hζ, trace_smul, trace_one, smul_eq_mul, star_mul', mul_mul_mul_comm, h7, one_mul]
-          simp [hN, sq]
-        · rw [not_nonempty_iff] at hn
-          simp [hN, trace]
-      rw [← hg.1, h5, Complex.ofReal_re]
-      linarith
-    · have h5 : |((D (g x)).trace * star (D (g y)).trace).re| ≤ N ^ 2 := by
-        refine (Complex.abs_re_le_norm _).trans ?_
-        rw [norm_mul, norm_star, sq]
-        exact mul_le_mul (norm_trace_le hU _) (norm_trace_le hU _) (norm_nonneg _)
-          (Nat.cast_nonneg _)
-      nlinarith [(abs_le.1 h5).1, hW0 g]
-  have hsum := sum_le_sum fun g (_ : g ∈ univ) ↦ hpt g
-  rw [sum_sub_distrib, ← mul_sum, ← mul_sum] at hsum
   rw [hZ, hpair]
-  refine ⟨mul_pos hq0 h1, ?_⟩
-  have h5 : N ^ 2 * (1 - ε) * ∑ g, W g ≤ N ^ 2 * ∑ g, W g - 2 * N ^ 2 * ∑ g, W g *
-      (if g x = g y ∧ g x ∈ Subgroup.center G then 0 else 1) := by
-    nlinarith [mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 2 * N ^ 2)]
-  calc _ = q * (N ^ 2 * (1 - ε) * ∑ g, W g) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (h5.trans hsum) hq0.le
+  exact ⟨mul_pos hq0 h1, le_mul_sum_trace hU hcen hq0.le hW0 h2⟩
 
 /-! ### Low temperature -/
 
@@ -366,6 +387,35 @@ theorem exists_transition [Nonempty n] {w : G → ℝ} (hw : ClassHeat.IsLaplace
   have h3 := (h2 L hL h4 (mul_pos hβ₀ ha).le hs hxy h₀ hφ).2
   refine le_trans (le_of_eq ?_) h3
   ring
+
+/-- **The transition for an irreducible charge with a nontrivial central character.** The hypothesis
+of `LGT.GroupElement.exists_transition` on the centre follows from Schur's lemma. -/
+theorem exists_transition_of_isIrreducible {w : G → ℝ} (hw : ClassHeat.IsLaplaceWeight w)
+    (hgen : Subgroup.closure {g | w g ≠ 0} = ⊤) (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    [(Matrix.mulVecRepresentation D).IsIrreducible]
+    (hne : ∃ z ∈ Subgroup.center G, D z ≠ 1) {d : ℕ} (hd : 2 ≤ d) :
+    ∃ γ C s₀ : ℝ, 0 < γ ∧ 0 < C ∧ 0 < s₀ ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L] {a β₀ : ℝ}, 0 < a →
+      0 < β₀ → ∀ {x y : Fin d → ZMod L}, x ≠ y →
+      ∀ {J₀ J : Type*} [Fintype J₀] [Fintype J]
+        {φ₀ : J₀ → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
+          (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))}
+        {φ : J → (⨂[ℂ] v, ((pairColour x y v).Index n → ℂ)) ⊗[ℂ]
+          (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (G →₀ ℂ))} {ω₀ : J₀ → ℝ} {ω : J → ℝ},
+        IsPureEnergies (hypercubicTorus L d) D (ClassHeat.laplace w) a φ₀ ω₀ →
+        IsPairEnergies (hypercubicTorus L d) D (ClassHeat.laplace w) a x y φ ω →
+          (C * Real.exp (-(β₀ * a * γ)) ≤ 1 →
+            ∑ j, Real.exp (-(β₀ * ω j)) ≤ 4 * (Fintype.card n : ℝ) ^ 2 *
+              (C * Real.exp (-(β₀ * a * γ))) ^ latticeDist y x *
+                ∑ i, Real.exp (-(β₀ * ω₀ i))) ∧
+          (β₀ * a ≤ s₀ → L₀ ≤ L → 4 ∣ L →
+            (Fintype.card n : ℝ) ^ 2 / 2 * ∑ i, Real.exp (-(β₀ * ω₀ i)) ≤
+              ∑ j, Real.exp (-(β₀ * ω j))) := by
+  have : Nonempty n := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    obtain ⟨z, -, hz⟩ := hne
+    exact hz (Subsingleton.elim _ _)
+  exact exists_transition hw hgen hU (exists_eq_smul_of_isIrreducible (D := D)) hne hd
 
 end GroupElement
 

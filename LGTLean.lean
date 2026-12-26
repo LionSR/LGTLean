@@ -141,6 +141,7 @@ import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
 import LGTLean.Examples.FiniteGroupInstances
+import LGTLean.Examples.FiniteGroupMagnetic
 import LGTLean.Examples.FiniteGroupPartition
 import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
@@ -1425,6 +1426,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupFold
 import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
 import LGTLean.Net.GroupedSites
@@ -1805,6 +1807,7 @@ import LGTLean.Net.ThermalNetwork
 import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
+import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
 import LGTLean.Net.TracePositivity
@@ -1814,6 +1817,7 @@ import LGTLean.Net.TridiagonalDeterminant
 import LGTLean.Net.Trotter
 import LGTLean.Net.TrotterLocal
 import LGTLean.Net.TruncationOrder
+import LGTLean.Net.TwistedComparison
 import LGTLean.Net.UniformCutoff
 import LGTLean.Net.UnitaryCenter
 import LGTLean.Net.UnitaryEquivalence
