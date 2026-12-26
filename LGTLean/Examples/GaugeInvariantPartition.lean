@@ -390,6 +390,7 @@ theorem continuous_inner_chargedGaugeL2 (hM : ∀ v g x y, basisInner (bM v)
 
 variable {hb}
 
+omit [μ.IsOpenPosMeasure] in
 /-- **The partition function of the gauge-invariant states with static charges is an average over
 the Polyakov loops.** Let `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)` on a finite lattice, without
 a cutoff of the links, for a compact group `G` of unitary matrices, and let `ω_j` be the
@@ -398,7 +399,6 @@ continuous unitary representations `ρ_v` at the vertices. Then
 
 `Σ_j e^{-β₀ ω_j} = ∫ Π_v tr ρ_v(g_v) · Z(g) dg`, `Z(g) = Tr (e^{-β₀ H} Γ(g))`,
 
-omit [μ.IsOpenPosMeasure] in
 with `Z(g)` for the links alone. -/
 theorem IsPureThermal.hasSum_exp_invariant [SecondCountableTopology G]
     [∀ v, Nonempty (κM v)] (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
@@ -523,6 +523,7 @@ variable [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G
   {a : E → ℝ} {β : P → ℂ} {β₀ : ℝ} {η J : Type*} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ}
   {ω : J → ℝ}
 
+omit [μ.IsOpenPosMeasure] in
 /-- **The partition function of the gauge-invariant states** is the integral of the weight of the
 Polyakov loops: `Σ_j e^{-β₀ ω_j} = ∫ Z(g) dg` for the eigenvalues `ω_j` of
 `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)` in an orthonormal basis of the gauge-invariant states
@@ -550,6 +551,7 @@ theorem IsPureThermal.hasSum_exp_gaugeInvariant (h : IsPureThermal hb Λ plaq a 
   rw [h3]
   exact h2
 
+omit [μ.IsOpenPosMeasure] in
 /-- **The partition function with a static quark at `x` and a static antiquark at `y`**, `x ≠ y`:
 the sum of `e^{-β₀ ω_j}` over the eigenvalues `ω_j` of `H` in an orthonormal basis of the
 gauge-invariant states with these charges (`LGT.YangMills.quarkPair`) is

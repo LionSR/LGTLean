@@ -2970,6 +2970,11 @@ Stage 16, started:
 - [x] the law of the Polyakov loops of the electric energy alone is a product over the links, `Z(g) = Π_e K_{β₀ a_e}(g_v, g_w)`,
   `K_s(x, y) = ∫ p_s(x u y⁻¹ u⁻¹) du` with the kernel `p_s` of `e^{-s E²}`, on every finite lattice and for every compact matrix
   group (`Examples/LoopLawElectric.lean`, `LGT.YangMills.loopPartition_electric`)
+- [x] `∫ Z(g) dg` and `Z_{xy}`, `x ≠ y`, are the sums of `e^{-β₀ ω}` over the energies of the gauge-invariant states without and
+  with a static quark at `x` and antiquark at `y`, with plaquettes and without a cutoff, for every compact matrix group
+  (`Examples/GaugeInvariantPartition.lean`; existence of the eigenvectors, positivity and the limit `T → 0` on a fixed lattice in
+  `Examples/GaugeInvariantEigenbasis.lean`; both phases of the electric Hamiltonian of `SU(N)` in these terms in
+  `Examples/ElectricDeconfinementTrace.lean`). `Reduction/{FiniteSectors,InvariantTrace}.lean` are to be moved to QICLean
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of

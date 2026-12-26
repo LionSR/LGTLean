@@ -338,6 +338,7 @@ theorem IsPureThermal.staticPartition_pos [Nonempty n]
 variable {J₀ J : Type*} {φ₀ : J₀ → ℓ²((V → Unit) × (E → κ), ℂ)} {ω₀ : J₀ → ℝ} {x y : V}
   {φ : J → ℓ²((∀ v, (pairColour x y v).Index n) × (E → κ), ℂ)} {ω : J → ℝ}
 
+omit [DecidableEq ι] in
 /-- **The free energy of static charges is the difference of the free energies** of the
 gauge-invariant states with the charges and without them:
 `F(x, y) = -T log (Σ_j e^{-ω_j / T} / Σ_i e^{-ω'_i / T})`, `T = 1/β₀`. -/
