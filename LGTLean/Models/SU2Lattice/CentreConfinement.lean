@@ -159,7 +159,7 @@ theorem diagEnergy_eq_add [Fintype V] (g2 : ℝ) (m : V → ℝ)
       ∑ e, g2 / 2 * (((x.2 e).1 : ℝ) / 2 * (((x.2 e).1 : ℝ) / 2 + 1)) :=
   (diagEnergy_eq g2 m x).trans (add_comm _ _)
 
-private theorem five_div_four_le_sqrt_two : (5 : ℝ) / 4 ≤ √2 :=
+theorem five_div_four_le_sqrt_two : (5 : ℝ) / 4 ≤ √2 :=
   Real.le_sqrt_of_sq_le (by norm_num)
 
 theorem two_mul_sqrt_two : (Fintype.card (Fin 2) : ℝ) * √2 = √8 := by

@@ -402,7 +402,8 @@ theorem exists_isLinkBasis_central (μ : Measure G) [IsFiniteMeasure μ]
   choose q hq using key
   refine ⟨ULift.{u} κ, b.reindex Equiv.ulift.symm, fun k ↦ ev k.down, ⟨o⟩, fun k ↦ q k.down,
     ⟨fun f f' ↦ by rw [hb.haarInner_eq, basisInner_reindex], fun k ↦ by simpa using hb.casimir_eq _,
-      by simpa using hb.vacuum, hb.ev_vacuum, fun k hk ↦ hb.le_ev _ fun h ↦ hk (congrArg ULift.up h),
+      by simpa using hb.vacuum, hb.ev_vacuum,
+      fun k hk ↦ hb.le_ev _ fun h ↦ hk (congrArg ULift.up h),
       fun r ↦ (hb.finite r).preimage Equiv.ulift.injective.injOn⟩, fun k ↦ by simpa using hq k.down⟩
 
 end YangMills

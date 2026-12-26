@@ -101,18 +101,7 @@ open RepFunctions GaugeSystem
 
 section Touching
 
-variable {V E : Type*} [DecidableEq V] [Fintype E] {Λ : Lattice V E}
-
-/-- The links that touch a set of links. -/
-def _root_.LGT.Lattice.touching (Λ : Lattice V E) (s : Finset E) : Finset E :=
-  Finset.univ.filter fun e' ↦ ∃ e ∈ s, Λ.Touches e e'
-
-theorem _root_.LGT.Lattice.mem_touching {s : Finset E} {e' : E} :
-    e' ∈ Λ.touching s ↔ ∃ e ∈ s, Λ.Touches e e' := by
-  simp [Lattice.touching]
-
-theorem _root_.LGT.Lattice.subset_touching (s : Finset E) : s ⊆ Λ.touching s := fun e he ↦
-  Lattice.mem_touching.2 ⟨e, he, Λ.touches_self e⟩
+variable {V E : Type*} [DecidableEq V] [Fintype E]
 
 /-- The sites of a dressed hopping term: the ends of the link and the links that touch it. -/
 def dressedHopSites (Λ : Lattice V E) (e : E) : Finset (E ⊕ V) :=

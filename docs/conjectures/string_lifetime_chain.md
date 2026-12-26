@@ -1,7 +1,9 @@
 # The string on a chain: metastable, although not the lowest state
 
-Status: **paper argument** for `SU(N)`, `D = 1`, before a formalization. In Lean is only the general theorem that it uses
-(`LGT.PatternGap.exists_referenceState` and `LGT.PatternGap.norm_inner_localDynamics_sub_le`). Section 5 lists what is missing.
+Status: **paper argument** for `SU(N)`, `D = 1`, before a formalization. In Lean are the general theorems that it uses
+(`LGT.PatternGap.exists_referenceState` and `LGT.PatternGap.norm_inner_localDynamics_sub_le`) and, for the model, a basis of a link labelled by the representation
+(`LGT.YangMills.exists_isLinkBasis_irrep`) and the statement that the representation does not change at a vertex without charge
+(`LGT.YangMills.MatterSites.fst_eq_fst_of_apply_ne_zero`). Section 5 lists what is missing.
 
 ## 1. Setting
 
@@ -24,12 +26,18 @@ the left of `e`, and in the same way one to the right. Hence `Σ δ_v ≥ 2`, an
 
 The separate count for `λ_e = N` is necessary: `N̄` has the same Casimir, and with it alone the reference could not be told from a string with the opposite flux on some links.
 
-**Lemma 2 (one state).** Assign the matter at `v` to the link `(v, v+1)`. Let `A` act on a set `X` of links with the matter assigned to them, and let `P_X` project on the reference
+**The supports.** The general theorem uses Lemma 1 for a change inside a set `X`, with *any* state outside `X`, not only the reference. So `X` has to be a connected set of links
+with all their ends, and **if `X` contains a vertex with a static charge, it has to contain both links at this vertex**. Otherwise the statement is false: let the link
+to the left of `x` be outside `X` and carry the adjoint representation. Then the first link of the string can change from `N` to another representation in `N ⊗ adj` without any quark. This raises the electric energy
+of this link by less than the excess requires, for example for `N = 3` and the representation `6̄`, where the excess is `7/2` and `Δ = 3/2`. With both links in `X` the representation just outside `X` is fixed by the reference at
+the ends of `X`, and the proof of Lemma 1 applies inside `X`. The terms of the Hamiltonian at `x` and at `x + r` get the larger supports; this changes the constants only.
+
+**Lemma 2 (one state).** Let `A` act on a set `X` as above, and let `P_X` project on the reference
 values in `X`. On the gauge-invariant states with the given static charges `P_X A P_X = c P_X`.
 
-*Proof.* If `e = (v-1, v)` and `(v, v+1)` are both in `X`, then so is the matter at `v`, which is a singlet in the range of `P_X`. So the two links form a singlet at `v`. A run of links of `S` in
-`X` is therefore in the space `N ⊗ N̄` of its two ends, which is irreducible under the rotations at the two ends. Ends of different runs are at different vertices, since a link is missing
-between them. `A` commutes with the rotations of the links of `X` at these vertices, because it does not act on the other factors there. So `P_X A P_X` is a scalar by Schur's lemma. ∎
+*Proof.* The links of the string in `X` form one interval. At every vertex between two of them the matter is a singlet, so the two links form a singlet there. What is left are the colour
+indices at the two ends of the interval, that is the irreducible space `N ⊗ N̄` of the rotations at the two end vertices. The matrix elements of `A` do not depend on the state outside `X`, so
+they can be computed with no flux there. Then the rotations at the end vertices act on `X` only, and `A` commutes with them. So `P_X A P_X` is a scalar by Schur's lemma. ∎
 
 Lemma 1 for the sets `X` with fewer than `n = ⌊2 μ/3⌋` links and Lemma 2 are the conditions of the general theorem. They hold for every `r`: only the size of `X` enters.
 
@@ -61,6 +69,9 @@ with the given static charges, with
 
 *Proof.* The remaining terms of the general theorem have the size `e^{-(κ₀/8) n}` with `n = ⌊2 μ/3⌋`. In a state that is an eigenvector up to such local terms a local observable
 changes slowly. The volume of the light cone grows linearly in the time, so the exponent `c` is smaller than the one of the terms. ∎
+
+**The start is `Φ`, not the bare string.** `Φ` is an eigenvector up to local terms that are exponentially small in `M/(a C_F)`. A quench, that is a start in the bare string `Ω`, is not covered: `Ω` differs
+from `Φ` by the order `θ/a` at every site, and nothing is said about the later motion of these differences.
 
 Together with Lemma 3: for `r` larger than about `2 M/(a C_F)` the string is **not the lowest state, and still lives for a time `e^{c M/(a C_F)}`**. To break it, a change on at least `2 μ/3` links at once is necessary.
 

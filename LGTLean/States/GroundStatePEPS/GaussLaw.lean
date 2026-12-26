@@ -5,9 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Divergence
 import LGTLean.Gauge.Lattices.HypercubicOpen
-import LGTLean.States.GroundStatePEPS.Grid
-import LGTLean.States.GroundStatePEPS.LocalConstraint
-import TNLean.PEPS.Tensor.SquareLattice.Basic
+import LGTLean.States.GroundStatePEPS.GridConstraint
 
 /-!
 # Gauss' law on projected entangled pair states
@@ -21,12 +19,11 @@ is one for this distribution of the links, with the edges of the square as bonds
 Let the variables of the links have values in a finite set `B` of electric fluxes. The flux on a
 link is known at the vertex where the link starts; if the bond hands it over to the other end,
 Gauss' law becomes a condition at every vertex on the variables of the vertex and on the labels of
-its bonds (`LGT.GroundStatePEPS.IsLocalGauss`, `LGT.GroundStatePEPS.forall_isLocalGauss_iff`).
-Hence the projection of a projected entangled pair state to Gauss' law, with any static charges, is
-a projected entangled pair state with `|B|` times the bond dimension. If a state `Ω` with Gauss' law
-has an approximation of bond dimension `C L^c` with the error `1/L`, it has one that satisfies
-Gauss' law exactly, of bond dimension `|B| C L^c` and with the error `2/L`
-(`LGT.GroundStatePEPS.exists_isLinkPEPS_of_gauss`).
+its bonds: a local constraint with `|B|` labels (`LGT.GroundStatePEPS.isLocalConstraint_gauss`; with
+charged matter at the vertices, `LGT.GroundStatePEPS.isLocalConstraint_of_divergence`). Hence the
+projection of a projected entangled pair state to Gauss' law, with any static charges, is a
+projected entangled pair state with `|B|` times the bond dimension
+(`LGTLean/States/GroundStatePEPS/GridConstraint.lean`).
 -/
 
 open Finset ManyBody TNLean.PEPS TNLean.PEPS.Approximation
@@ -124,220 +121,90 @@ def linkEdgeEquiv (L : ℕ) : HypercubicOpenLink L 2 ≃ Edge (squareLatticeGrap
 
 end Links
 
-/-! ### The projection to Gauss' law -/
+/-! ### Gauss' law as a local constraint -/
 
 section Gauss
 
-variable {L q : ℕ} {B G : Type*} [Fintype B] [DecidableEq B] [AddCommGroup G] [DecidableEq G]
-  (σ : Fin q ≃ (Fin 2 → B)) (b₀ : B) (val : B → G) (s : (Fin 2 → Fin L) → G)
+variable {L k : ℕ} {I B G : Type*} [Fintype I] [DecidableEq I] [Fintype B] [DecidableEq B]
+  [AddCommGroup G]
 
-/-- The label of an edge: the flux on the link, which is stored at the first end of the edge. -/
-def fluxLabel (e : Edge (squareLatticeGraph L L)) (p : Fin q) : Fin (Fintype.card B) :=
-  Fintype.equivFin B (σ p ((linkEdgeEquiv L).symm e).1.2)
-
-/-- **The local form of Gauss' law** at the vertex `v`: the flux of the links that start at `v`,
-stored at `v`, minus the flux of the links that end at `v`, read from the labels of the edges, is
-the static charge; the unused levels at the boundary have the value `b₀`. -/
-def IsLocalGauss (v : SquareLatticeVertex L L)
-    (μ : IncidentEdge (squareLatticeGraph L L) v → Fin (Fintype.card B)) (p : Fin q) : Prop :=
-  (∀ a, (¬∃ e, linkPos L e = (v, a)) → σ p a = b₀) ∧
-    ∑ a, val (σ p a) -
-      (∑ ie, if ie.1.1.2 = v then val ((Fintype.equivFin B).symm (μ ie)) else 0) =
-        s ((vertexEquiv L).symm v)
-
-omit [DecidableEq B] in
-/-- The flux on a link as the label of its edge. -/
-theorem edgeLabel_fluxLabel (c : Config (Qudits (SquareLatticeVertex L L) q))
-    (e : HypercubicOpenLink L 2) :
-    (Fintype.equivFin B).symm (edgeLabel (fluxLabel σ) c (linkEdgeEquiv L e)) =
-      (gridEquiv (linkPos L) σ c).1 e := by
-  rw [edgeLabel, fluxLabel, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-  rfl
-
-omit [DecidableEq B] [DecidableEq G] in
-variable {b₀ val} in
-/-- **Gauss' law on the grid** is the local law at every vertex. -/
-theorem forall_isLocalGauss_iff (hb : val b₀ = 0) (c : Config (Qudits (SquareLatticeVertex L L) q))
-: (∀ v, IsLocalGauss σ b₀ val s v (fun ie ↦ edgeLabel (fluxLabel σ) c ie.1) (c v)) ↔
-      ((gridEquiv (linkPos L) σ c).2 = fun _ ↦ b₀) ∧
-        ∀ v, (hypercubicOpen L 2).divergence (fun e ↦ val ((gridEquiv (linkPos L) σ c).1 e)) v =
-          s v := by
-  have h1 : (∀ v a, (¬∃ e, linkPos L e = (v, a)) → σ (c v) a = b₀) ↔
-      ((gridEquiv (linkPos L) σ c).2 = fun _ ↦ b₀) :=
-    ⟨fun h ↦ funext fun s ↦ h s.1.1 s.1.2 s.2, fun h v a ha ↦ congrFun h ⟨(v, a), ha⟩⟩
-  simp only [IsLocalGauss, forall_and, h1]
-  refine and_congr_right fun h2 ↦ ?_
-  rw [← (vertexEquiv L).forall_congr_right]
-  refine forall_congr' fun v ↦ ?_
-  rw [Equiv.symm_apply_apply, Lattice.divergence]
-  -- the links that start at `v`
-  have h3 : ∑ a, val (σ (c (vertexEquiv L v)) a) =
-      ∑ e, if (hypercubicOpen L 2).src e = v then val ((gridEquiv (linkPos L) σ c).1 e) else 0 := by
+omit [Fintype B] [DecidableEq B] in
+/-- **The divergence from the variables at a vertex and the labels of its edges.** Let the variable
+of the link `e` sit at the vertex where the link starts, at the place `a μ`, `μ` the direction of
+the link, and let every edge carry this variable as a label. Then the divergence of the fluxes at
+`v` is the flux of the links that start at `v`, read at `v`, minus the flux of the links that end at
+`v`, read from the labels. -/
+theorem sum_sub_sum_eq_divergence {val : B → G} {a : Fin 2 → Fin k}
+    (x : SquareLatticeVertex L L → Fin k → B)
+    (hx : ∀ v μ, (¬∃ e : HypercubicOpenLink L 2, linkPos L e = (v, μ)) → val (x v (a μ)) = 0)
+    (v : Fin 2 → Fin L) :
+    ∑ μ, val (x (vertexEquiv L v) (a μ)) -
+      (∑ ie : IncidentEdge (squareLatticeGraph L L) (vertexEquiv L v),
+        if ie.1.1.2 = vertexEquiv L v then
+          val (x ie.1.1.1 (a ((linkEdgeEquiv L).symm ie.1).1.2)) else 0) =
+      (hypercubicOpen L 2).divergence (fun e ↦ val (x (linkPos L e).1 (a (linkPos L e).2))) v := by
+  rw [Lattice.divergence]
+  congr 1
+  · -- the links that start at `v`
     rw [← sum_filter]
     refine (sum_of_injOn (fun e : HypercubicOpenLink L 2 ↦ e.1.2) (fun e he e' he' h ↦ ?_)
-      (fun _ _ ↦ mem_coe.2 (mem_univ _)) (fun a _ ha ↦ ?_) fun e he ↦ ?_).symm
+      (fun _ _ ↦ mem_coe.2 (mem_univ _)) (fun μ _ hμ ↦ ?_) fun e he ↦ ?_).symm
     · exact Subtype.ext (Prod.ext ((mem_filter.1 he).2.trans (mem_filter.1 he').2.symm) h)
-    · rw [h1.2 h2 _ a fun ⟨e, he⟩ ↦ ha ⟨e, mem_coe.2 (mem_filter.2 ⟨mem_univ e,
-        (vertexEquiv L).injective (congrArg Prod.fst he)⟩), congrArg Prod.snd he⟩, hb]
+    · exact hx _ μ fun ⟨e, he⟩ ↦ hμ ⟨e, mem_coe.2 (mem_filter.2 ⟨mem_univ e,
+        (vertexEquiv L).injective (congrArg Prod.fst he)⟩), congrArg Prod.snd he⟩
     · have h4 : e.1.1 = v := (mem_filter.1 he).2
       rw [← h4]
       rfl
-  -- the links that end at `v`
-  have h4 : (∑ ie : IncidentEdge (squareLatticeGraph L L) (vertexEquiv L v),
-      if ie.1.1.2 = vertexEquiv L v then
-        val ((Fintype.equivFin B).symm (edgeLabel (fluxLabel σ) c ie.1)) else 0) =
-      ∑ e, if (hypercubicOpen L 2).dst e = v then val ((gridEquiv (linkPos L) σ c).1 e) else 0 := by
+  · -- the links that end at `v`
     have h5 : ∀ e, (if (hypercubicOpen L 2).dst e = v then
-        val ((gridEquiv (linkPos L) σ c).1 e) else 0) =
+        val (x (linkPos L e).1 (a (linkPos L e).2)) else 0) =
         if (linkEdgeEquiv L e).1.2 = vertexEquiv L v then
-          val ((Fintype.equivFin B).symm (edgeLabel (fluxLabel σ) c (linkEdgeEquiv L e))) else 0 :=
-      fun e ↦ by
-        rw [edgeLabel_fluxLabel]
-        exact if_congr (vertexEquiv L).injective.eq_iff.symm rfl rfl
+          val (x (linkEdgeEquiv L e).1.1 (a ((linkEdgeEquiv L).symm (linkEdgeEquiv L e)).1.2))
+        else 0 := fun e ↦ by
+      rw [Equiv.symm_apply_apply]
+      exact if_congr (vertexEquiv L).injective.eq_iff.symm rfl rfl
     rw [sum_congr rfl fun e _ ↦ h5 e, (linkEdgeEquiv L).sum_comp fun e ↦
       if e.1.2 = vertexEquiv L v then
-        val ((Fintype.equivFin B).symm (edgeLabel (fluxLabel σ) c e)) else 0]
+        val (x e.1.1 (a ((linkEdgeEquiv L).symm e).1.2)) else 0]
     refine sum_of_injOn (fun ie ↦ ie.1) Subtype.val_injective.injOn
       (fun _ _ ↦ mem_coe.2 (mem_univ _)) (fun e _ he ↦ ite_eq_right fun h6 ↦ he ⟨⟨e, Or.inr h6⟩,
       mem_coe.2 (mem_univ _), rfl⟩) fun _ _ ↦ rfl
-  rw [h3, h4]
 
-open Classical in
-/-- The norm of the restriction of a vector to a set of configurations. -/
-theorem norm_restrict_le {X : Type*} [Fintype X] (Q : X → Prop) (u : EuclideanSpace ℂ X) :
-    ‖(WithLp.toLp 2 fun x ↦ if Q x then u x else 0 : EuclideanSpace ℂ X)‖ ≤ ‖u‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  refine Real.sqrt_le_sqrt (sum_le_sum fun x _ ↦ ?_)
-  change ‖if Q x then u x else 0‖ ^ 2 ≤ _
-  split_ifs
-  · exact le_rfl
-  · rw [norm_zero, zero_pow two_ne_zero]
-    positivity
-
-/-- **The projection of an approximation to a set of configurations.** If a unit vector `Ω`
-vanishes outside the set `Q` and the vector `u`, normalized and up to a phase, is within `δ ≤ 1/2`
-of it, then a multiple of the restriction of `u` to `Q` is a unit vector within `2 δ` of `Ω`. -/
-theorem exists_restrict_norm_sub_le {X : Type*} [Fintype X] (Q : X → Prop)
-    {Ω u : EuclideanSpace ℂ X} (hΩ : ‖Ω‖ = 1) (hQ : ∀ x, Ω x ≠ 0 → Q x) (hu : u ≠ 0) {δ θ : ℝ}
-    (hδ : δ ≤ 1 / 2)
-    (h : ‖(((‖u‖⁻¹ : ℝ) : ℂ)) • u - Complex.exp ((θ : ℂ) * Complex.I) • Ω‖ ≤ δ) :
-    ∃ (r : ℂ) (ψ : EuclideanSpace ℂ X), ‖ψ‖ = 1 ∧ ‖ψ - Ω‖ ≤ 2 * δ ∧
-      (∀ x, Q x → ψ x = r * u x) ∧ ∀ x, ¬Q x → ψ x = 0 := by
-  classical
-  let P : EuclideanSpace ℂ X → EuclideanSpace ℂ X :=
-    fun u ↦ WithLp.toLp 2 fun c ↦ if Q c then u c else 0
-  have hPΩ : P Ω = Ω := by
-    ext c
-    refine ite_eq_left_iff.2 fun h1 ↦ ?_
-    by_contra h2
-    exact h1 (hQ c (Ne.symm h2))
-  have hPsub (u w) : P (u - w) = P u - P w := by
-    ext c
-    change (if Q c then u c - w c else 0) = (if Q c then u c else 0) - if Q c then w c else 0
-    split_ifs
-    exacts [rfl, (sub_zero _).symm]
-  have hP (u) : ‖P u‖ ≤ ‖u‖ := norm_restrict_le Q u
-  set a : ℂ := Complex.exp (((-θ : ℝ) : ℂ) * Complex.I) * ((‖u‖⁻¹ : ℝ) : ℂ) with ha
-  set φ := a • u with hφ
-  have h1 : ‖φ - Ω‖ ≤ δ := by
-    refine le_trans (le_of_eq ?_) h
-    have h2 : φ - Ω = Complex.exp (((-θ : ℝ) : ℂ) * Complex.I) •
-        ((((‖u‖⁻¹ : ℝ) : ℂ)) • u - Complex.exp ((θ : ℂ) * Complex.I) • Ω) := by
-      rw [smul_sub, smul_smul, smul_smul, ← Complex.exp_add, hφ, ha]
-      push_cast
-      rw [show -(θ : ℂ) * Complex.I + θ * Complex.I = 0 by ring, Complex.exp_zero, one_smul]
-    rw [h2, norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
-  have h2 : ‖φ‖ = 1 := by
-    rw [hφ, norm_smul, ha, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
-      norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hu)]
-  have h3 : ‖P φ - Ω‖ ≤ δ := by
-    have h4 := (hP (φ - Ω)).trans h1
-    rwa [hPsub, hPΩ] at h4
-  have h5 : ‖P φ‖ ≤ 1 := (hP φ).trans_eq h2
-  have h6 : 1 - δ ≤ ‖P φ‖ := by
-    have := norm_sub_norm_le Ω (P φ)
-    rw [norm_sub_rev, hΩ] at this
-    linarith
-  have h7 : 0 < ‖P φ‖ := by linarith
-  set b : ℂ := ((‖P φ‖⁻¹ : ℝ) : ℂ) with hb
-  refine ⟨b * a, b • P φ, ?_, ?_, fun c hc ↦ ?_, fun c hc ↦ ?_⟩
-  · rw [norm_smul, hb, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ h7.ne']
-  · -- normalization changes the vector by at most `δ`
-    have h10 : ‖b • P φ - P φ‖ ≤ δ := by
-      have h11 : b • P φ - P φ = (b - 1) • P φ := by rw [sub_smul, one_smul]
-      rw [h11, norm_smul, hb, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
-        Real.norm_of_nonneg (sub_nonneg.2 ((one_le_inv₀ h7).2 h5)), sub_mul,
-        inv_mul_cancel₀ h7.ne', one_mul]
-      linarith
-    have h12 := norm_add_le (b • P φ - P φ) (P φ - Ω)
-    rw [sub_add_sub_cancel] at h12
-    linarith
-  · exact (congrArg (b * ·) (ite_eq_left hc)).trans (mul_assoc _ _ _).symm
-  · exact (congrArg (b * ·) (ite_eq_right hc)).trans (mul_zero b)
+omit [Fintype I] [DecidableEq I] in
+/-- **Gauss' law is a local constraint.** Let the variable of the link `e` sit at the vertex where
+the link starts, at a place that depends on its direction only, and let a property `Q` of the
+configurations be a condition at every vertex on the variables that sit there and on the divergence
+of the fluxes. Then `Q` can be checked with the fluxes as the labels of the edges. -/
+theorem isLocalConstraint_of_divergence {pos : I ↪ SquareLatticeVertex L L × Fin k} {b₀ : B}
+    {val : B → G} (hb : val b₀ = 0) {a : Fin 2 → Fin k} {ι : HypercubicOpenLink L 2 → I}
+    (hι : ∀ e, pos (ι e) = ((linkPos L e).1, a (linkPos L e).2))
+    (hι' : ∀ i v μ, pos i = (v, a μ) → ∃ e, linkPos L e = (v, μ)) {Q : (I → B) → Prop}
+    (C : (Fin 2 → Fin L) → (Fin k → B) → G → Prop)
+    (hQ : ∀ x : SquareLatticeVertex L L → Fin k → B, (Q fun i ↦ x (pos i).1 (pos i).2) ↔
+      ∀ v, C v (x (vertexEquiv L v)) ((hypercubicOpen L 2).divergence
+        (fun e ↦ val (x (pos (ι e)).1 (pos (ι e)).2)) v)) :
+    IsLocalConstraint pos b₀ (Fintype.card B) Q := by
+  refine ⟨fun e y ↦ Fintype.equivFin B (y (a ((linkEdgeEquiv L).symm e).1.2)), fun v μ y ↦
+    C ((vertexEquiv L).symm v) y (∑ μ, val (y (a μ)) -
+      ∑ ie, if ie.1.1.2 = v then val ((Fintype.equivFin B).symm (μ ie)) else 0), fun x hx ↦ ?_⟩
+  rw [hQ, ← (vertexEquiv L).forall_congr_right]
+  refine forall_congr' fun v ↦ ?_
+  simp only [Equiv.symm_apply_apply]
+  rw [sum_sub_sum_eq_divergence x fun v μ h ↦ ?_]
+  · simp only [hι]
+  · rw [hx ⟨(v, a μ), fun ⟨i, hi⟩ ↦ h (hι' i v μ hi)⟩, hb]
 
 /-- **A state of the links that is a projected entangled pair state** of bond dimension at most
-`D`: the vertices of the square carry the link to the right and the link above (`σ` numbers the
-pairs of their values, and the value is `b₀` where the link is missing at the boundary), the bonds
-are the edges of the square. -/
-def IsLinkPEPS (D : ℝ) (Ψ : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B)) : Prop :=
-  ∃ (q : ℕ) (σ : Fin q ≃ (Fin 2 → B)) (A : Tensor (squareLatticeGraph L L) q),
-    (∀ e, 0 < A.bondDim e ∧ (A.bondDim e : ℝ) ≤ D) ∧
-      ∀ c, stateCoeff A c = gridState (linkPos L) σ b₀ Ψ c
+`D`: the vertices of the square carry the link to the right and the link above. -/
+abbrev IsLinkPEPS (b₀ : B) (D : ℝ) (Ψ : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B)) : Prop :=
+  IsGridPEPS (linkPos L) b₀ D Ψ
 
-omit [DecidableEq G] in
-variable {b₀ val s} in
-/-- **The projection of a projected entangled pair state to Gauss' law.** Let `Ω` be a unit vector
-that obeys Gauss' law, and let it have an approximation by a projected entangled pair state of bond
-dimension `C L^c` with the error `1/L`. Then there is a unit vector within `2/L` of `Ω` that obeys
-Gauss' law exactly and is a projected entangled pair state of bond dimension `|B| C L^c`. -/
-theorem exists_isLinkPEPS_of_gauss (hb : val b₀ = 0) (hL : 2 ≤ L) {C c : ℝ}
-    {Ω : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B)} (hΩ : ‖Ω‖ = 1)
-    (hs : ∀ l, Ω l ≠ 0 → ∀ v, (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v)
-    (h : HasPEPSApproximation C c L q (gridState (linkPos L) σ b₀ Ω)) :
-    ∃ Ψ : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B), ‖Ψ‖ = 1 ∧ ‖Ψ - Ω‖ ≤ 2 / L ∧
-      (∀ l, Ψ l ≠ 0 → ∀ v, (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v) ∧
-        IsLinkPEPS b₀ (C * (L : ℝ) ^ c * Fintype.card B) Ψ := by
-  classical
-  obtain ⟨A, hA0, hA, hne, θ, hθ⟩ := h
-  -- the configurations of the grid that obey Gauss' law
-  let Q : Config (Qudits (SquareLatticeVertex L L) q) → Prop := fun c ↦
-    ∀ v, IsLocalGauss σ b₀ val s v (fun ie ↦ edgeLabel (fluxLabel σ) c ie.1) (c v)
-  have hQ (c) (hc : gridState (linkPos L) σ b₀ Ω c ≠ 0) : Q c := by
-    obtain ⟨h1, h2⟩ := (gridState_ne_zero_iff _ _ _ _ _).1 hc
-    exact (forall_isLocalGauss_iff σ s hb c).2 ⟨h2, hs _ h1⟩
-  have hL2 : (L : ℝ)⁻¹ ≤ 1 / 2 := by
-    rw [inv_eq_one_div]
-    exact one_div_le_one_div_of_le two_pos (by exact_mod_cast hL)
-  obtain ⟨r, ψ, h8, h9, h10, h10'⟩ := exists_restrict_norm_sub_le Q
-    ((norm_gridState _ _ _ _).trans hΩ) hQ hne hL2 hθ
-  have h11 (c) (hc : ψ c ≠ 0) : Q c := by
-    by_contra h12
-    exact hc (h10' c h12)
-  -- the state of the links
-  obtain ⟨Ψ, hΨ, h12⟩ := exists_gridState_eq (linkPos L) σ b₀ (ψ := ψ) fun c hc ↦
-    ((forall_isLocalGauss_iff σ s hb c).1 (h11 c hc)).1
-  refine ⟨Ψ, ?_, ?_, fun l hl ↦ ?_, ?_⟩
-  · exact (norm_gridState (linkPos L) σ b₀ Ψ).symm.trans ((congrArg _ h12).trans h8)
-  · rw [← norm_gridState (linkPos L) σ b₀, gridState_sub, h12, div_eq_mul_inv]
-    exact h9
-  · rw [hΨ] at hl
-    have := ((forall_isLocalGauss_iff σ s hb _).1 (h11 _ hl)).2
-    rwa [Equiv.apply_symm_apply] at this
-  · have hL1 : 0 < L := by omega
-    let v₀ : SquareLatticeVertex L L := (⟨0, hL1⟩, ⟨0, hL1⟩)
-    have hB : 0 < Fintype.card B := Fintype.card_pos_iff.2 ⟨b₀⟩
-    refine ⟨q, σ, A.constrain (fluxLabel σ) fun v μ p ↦ (if v = v₀ then r else 1) *
-      if IsLocalGauss σ b₀ val s v μ p then 1 else 0, fun e ↦ ⟨Nat.mul_pos (hA0 e) hB, ?_⟩,
-        fun c ↦ ?_⟩
-    · change ((A.bondDim e * Fintype.card B : ℕ) : ℝ) ≤ _
-      rw [Nat.cast_mul]
-      exact mul_le_mul_of_nonneg_right (hA e) (Nat.cast_nonneg _)
-    · rw [stateCoeff_constrain, h12, prod_mul_distrib, prod_ite_eq' univ v₀, prod_ite_zero]
-      simp only [mem_univ, ite_true, prod_const_one, forall_true_left]
-      by_cases hc : Q c
-      · rw [h10 c hc, ite_eq_left hc, mul_one, mul_comm]
-        rfl
-      · rw [h10' c hc, ite_eq_right hc, mul_zero, mul_zero]
+/-- **Gauss' law of a pure gauge theory** is a local constraint of the links. -/
+theorem isLocalConstraint_gauss {b₀ : B} {val : B → G} (hb : val b₀ = 0)
+    (s : (Fin 2 → Fin L) → G) : IsLocalConstraint (linkPos L) b₀ (Fintype.card B)
+      fun l ↦ ∀ v, (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v :=
+  isLocalConstraint_of_divergence hb (a := id) (ι := id) (fun _ ↦ rfl) (fun i _ _ h ↦ ⟨i, h⟩)
+    (fun v _ g ↦ g = s v) fun _ ↦ Iff.rfl
 
 end Gauss
 
