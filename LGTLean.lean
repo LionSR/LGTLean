@@ -168,6 +168,7 @@ import LGTLean.Examples.FreeVertexDensity
 import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
+import LGTLean.Examples.FreeVertexOrder
 import LGTLean.Examples.FreeVertexPairs
 import LGTLean.Examples.FreeVertexScale
 import LGTLean.Examples.FreeVertexScaleSpace

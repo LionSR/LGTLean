@@ -72,6 +72,31 @@ end FluxTail
 
 namespace PatternGap
 
+/-- The adjoint of a unitary operator preserves the norm. -/
+theorem norm_star_apply {X : Type*} {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hU : U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) (ψ : ℓ²(X, ℂ)) : ‖star U ψ‖ = ‖ψ‖ := by
+  have h1 : U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2 ψ
+  rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ,
+    show ⟪star U ψ, star U ψ⟫_ℂ = ⟪ψ, U (star U ψ)⟫_ℂ from
+      ContinuousLinearMap.adjoint_inner_left U _ ψ, h1]
+
+/-- The adjoint of a unitary operator preserves orthonormal families. -/
+theorem orthonormal_star {X ι : Type*} {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hU : U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) {φ : ι → ℓ²(X, ℂ)} (hφ : Orthonormal ℂ φ) :
+    Orthonormal ℂ fun i ↦ star U (φ i) := by
+  refine ⟨fun i ↦ (norm_star_apply hU _).trans (hφ.1 i), fun i j hij ↦ ?_⟩
+  have h1 : U (star U (φ j)) = φ j := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2 _
+  change ⟪star U (φ i), star U (φ j)⟫_ℂ = 0
+  rw [show ⟪star U (φ i), star U (φ j)⟫_ℂ = ⟪φ i, U (star U (φ j))⟫_ℂ from
+    ContinuousLinearMap.adjoint_inner_left U _ _, h1]
+  exact hφ.2 hij
+
+/-- The operators of larger local spaces have fewer commuting operators. -/
+theorem IsNearlyLocal.of_le {𝔼 κ : Type*} [DecidableEq 𝔼]
+    {𝒞 𝒞' : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {s : ℝ}
+    {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hU : IsNearlyLocal 𝒞 s U) (h : ∀ X, 𝒞 X ≤ 𝒞' X) :
+    IsNearlyLocal 𝒞' s U := fun X₀ A hA ↦ hU X₀ A fun X hX T hT ↦ hA X hX T (h X hT)
+
 /-- **The bound of a function of the configuration relative to the energy**, if the function is
 bounded by the energy inside the set. -/
 theorem hasEnergyColumn_mulOp {𝔼 κ B : Type*} [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
@@ -561,8 +586,15 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x)
           (∑ Y, Vt Y) Ψ E' E₀ (2 * η) ((1 - ε) * (2 * J₂)) ∧
-        ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
-          (Fintype.card n * fullNumber s ν₀) := by
+        (∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
+          (Fintype.card n * fullNumber s ν₀)) ∧
+        ∃ (U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))
+          (φ : Fin 2 → ConfigL2 (E ⊕ V) (κ × Finset n)),
+          U ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)) ∧
+          IsNearlyLocal (freeSpace b Λ o u Ji m₀ s r) ε U ∧ Orthonormal ℂ φ ∧
+          (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+          ∀ i, ‖φ i - star U (ketL2 (![alternatingState n E o s ν₀ false,
+            alternatingState n E o s ν₀ true] i))‖ ≤ 4 * η / ((1 - ε) * (2 * J₂)) := by
   obtain ⟨a₂, C₂, ha₂, hC₂, -, H⟩ :=
     exists_isGappedGroundSpaceOn_of_balancedPair (κ₀ := 1) one_pos (1 + q) (1 + 2 * q)
   set a₃ := min a₂ (ε / (C₂ + 1)) with ha₃
@@ -654,7 +686,7 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     exact fun h ↦ alternatingState_ne (κ := κ) (E := E) (n := n) (o := o) (ν₀ := ν₀) hv false
       (congrFun h (.inr v))
   have hC1 := mul_le_mul_of_nonneg_right hCa₃ hJ₂0.le
-  obtain ⟨Ψ, E', E₀, h1, -, hF⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K)
+  obtain ⟨Ψ, E', E₀, h1, -, hF, hφ⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K)
     (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o}) (D := MatterLattice.energyBox E V (Finset n) ev)
     (Δ₀ := 2 * J₂) (η := η) hJ₂0 (Fintype.card_pos_iff.2 (hA.elim fun v hv ↦ ⟨⟨v, hv⟩⟩)) hle
     (fun i ↦ by
@@ -675,11 +707,15 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
       · exact mul_le_mul_of_nonneg_right (hR.two_mul_le_energy hb hζ hz₀ hmod hA hJ₂0 le_rfl hJh
           hJW hJ₂J hχ hx (fun h ↦ hx (h ▸ h0)) fun h ↦ hx (h ▸ h0')) (sq_nonneg _))
     hη (by linarith)
-  exact ⟨Ψ, E', E₀, ⟨h1.mem, h1.orthonormal, h1.eigen, h1.le_energy, h1.energy_le,
+  refine ⟨Ψ, E', E₀, ⟨h1.mem, h1.orthonormal, h1.eigen, h1.le_energy, h1.energy_le,
     fun y hy hfin h0 ↦ (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)).trans
       (h1.gap y hy hfin h0)⟩, hF hbox _ (hnum _) (hketn false) (hketn true)
         (fun X A hA ψ hψ ↦ freeSpace_apply_mem_numberSubspace hl r (hfree hA) hψ)
-        fun s ψ hψ x hx ↦ by rw [phase_apply, hψ x hx, mul_zero]⟩
+        fun s ψ hψ x hx ↦ by rw [phase_apply, hψ x hx, mul_zero], ?_⟩
+  obtain ⟨U, φ, h2, h3, h4, h5, h6⟩ := hφ hbox
+  have hη0 : 0 ≤ η := by rw [hη]; positivity
+  exact ⟨U, φ, h2, (IsNearlyLocal.mono h3 hCa₃).of_le fun X A hA ↦ hfree hA, h4, h5, fun i ↦
+    (h6 i).trans (div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith))⟩
 
 /-- **The two crystal states on a ring.** See the module docstring. The constants depend on the
 number `N`, the largest number `q` of links at a vertex, and `ε`. The hypotheses are:
@@ -696,7 +732,10 @@ On all gauge-invariant states the operator `H₀ + ∑_i t_i - ξ n`, `n` the nu
 two orthonormal eigenvectors with energies in `[E₀, E₀ + 2 η]`, and it is at least
 `E₀ + 2 (1 - ε) J₂` on the vectors that are orthogonal to both: walls come in pairs
 (`LGT.YangMills.MatterSites.IsRing.exists_second_wall`), and one costs at least `J₂`. The two
-eigenvectors have exactly the number of fermions of the alternating filling. -/
+eigenvectors have exactly the number of fermions of the alternating filling. Their span has an
+orthonormal basis `φ₀, φ₁` such that the matrix elements of every bounded operator `A` that commutes
+with the local operators away from a set `X₀` differ from those between the two alternating states
+by at most `(2 ε |X₀| + 4 η / ((1 - ε) J₂)) ‖A‖`. -/
 theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -733,8 +772,18 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
           (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (2 * η) ((1 - ε) * (2 * J₂)) ∧
-        ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
-          (Fintype.card n * fullNumber s ν₀) := by
+        (∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
+          (Fintype.card n * fullNumber s ν₀)) ∧
+        ∃ φ : Fin 2 → ConfigL2 (E ⊕ V) (κ × Finset n), Orthonormal ℂ φ ∧
+          (∀ i, φ i ∈ Submodule.span ℂ (Set.range Ψ)) ∧
+          ∀ (X₀ : Finset (E ⊕ V))
+            (A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)),
+            (∀ X, ¬(X ∩ X₀).Nonempty → ∀ T ∈ freeSpace b Λ o u Ji m₀ s r X, Commute T A) →
+            ∀ i j, ‖⟪φ i, A (φ j)⟫_ℂ -
+              ⟪ketL2 (![alternatingState n E o s ν₀ false, alternatingState n E o s ν₀ true] i),
+                A (ketL2 (![alternatingState n E o s ν₀ false,
+                  alternatingState n E o s ν₀ true] j))⟫_ℂ‖ ≤
+                (2 * ε * X₀.card + 2 * (4 * η / ((1 - ε) * (2 * J₂)))) * ‖A‖ := by
   obtain ⟨a₃, ha₃, H₂⟩ := exists_crystal_scale hT hc hb hdet hζ hz₀ q hε
   obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H₁⟩ := exists_scaled_terms_of hb hUl hζ hz₀ hN
     ((1 + 2 * q) * (1 + q)) ((1 + q) * (1 + 2 * q)) (by nlinarith) (half_pos ha₃)
@@ -742,15 +791,16 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
   have hk₀0 : 0 < k₀ := by
     have h1 : (0 : ℝ) < ((1 + q) * (1 + 2 * q) : ℕ) := by exact_mod_cast (by positivity)
     exact mul_pos h1 (Real.exp_pos _)
-  refine ⟨min a₁ (a₃ / 2 / k₀), c₀, lt_min ha₁ (by positivity), hc₀,
-    (min_le_left _ _).trans ha₁', ?_⟩
+  refine ⟨min (min a₁ (ε / 7)) (a₃ / 2 / k₀), c₀, by positivity, hc₀,
+    ((min_le_left _ _).trans (min_le_left _ _)).trans ha₁', ?_⟩
   intro V E P _ _ _ _ _ _ Λ u plaq β t Ji m₀ a₀ C J s r hmod htr hq σV σE σP e₁ e₂ ν₀ hσ hu ht hR
     hA τ a hTb hτ ha0 ha ξ J₂ h W e₀ hξ hJ₂0 hJ₂J hJh hJW haJ₂ hΦ η hη hη2
   classical
   have hJ := hmod.pos
-  have hmin : min a₁ (a₃ / 2 / k₀) ≤ a₁ := min_le_left _ _
+  have hmin : min (min a₁ (ε / 7)) (a₃ / 2 / k₀) ≤ a₁ :=
+    (min_le_left _ _).trans (min_le_left _ _)
   have hJ₂J' : 2 * J₂ ≤ J := by
-    have h1 : min a₁ (a₃ / 2 / k₀) ≤ 1 / 2 := hmin.trans (ha₁'.trans (by norm_num))
+    have h1 : min (min a₁ (ε / 7)) (a₃ / 2 / k₀) ≤ 1 / 2 := hmin.trans (ha₁'.trans (by norm_num))
     have h2 := mul_le_mul_of_nonneg_right h1 hJ.le
     linarith
   have hsp : HasSimplePlaquettes plaq := ⟨fun p ↦ isEmptyElim p, fun p ↦ isEmptyElim p,
@@ -760,7 +810,7 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
       (classSpace {X | IsConnectedIn (supportGraph (fullStar Λ s)) X}
         (freeSpace b Λ o u Ji m₀ s r)) (∑ i, couplingFamily b Λ plaq β t r i) τ :=
     ⟨fun X ↦ sum_couplingFamily_mem_classSpace r (hTb.mem X), hTb.nonneg, hTb.column⟩
-  obtain ⟨U, T', Vt, v, hV, hVs, hvw, hUeq, hUF, hT', hVi⟩ := H₁ r hmod htr hsp
+  obtain ⟨U, T', Vt, v, hV, hVs, hvw, hUeq, hUF, hT', hVi, hUN₁⟩ := H₁ r hmod htr hsp
     (w := wallEnergy Λ s J₂ h W) (I' := scaleSupport Λ s) (J₂ := J₂)
     (𝒞' := wallSpace b Λ o u Ji m₀ s J₂ h W r) (N := starHull (fullStar Λ s))
     (wallEnergy_nonneg hJ₂0.le hJh hJW) (fun i _ _ h ↦ wallEnergy_congr i h)
@@ -786,8 +836,8 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
       _ = a₃ / 2 := by field_simp
   have hVi' := hVi hσ hR.sublattice hu (fun p ↦ isEmptyElim p) ht
     fun X ↦ starHull_map (fullStar_map hσ hR.sublattice) X
-  obtain ⟨Ψ, E', E₀, hE₀, hΨn⟩ := H₂ (Vt := Vt + partialTerm n Λ o u Ji m₀ s J₂) r hmod htr hq hσ
-    hu hR hA hJ₂0 hJ₂J' hJh hJW
+  obtain ⟨Ψ, E', E₀, hE₀, hΨn, U₂, φ, hU₂, hUN₂, hφ, hφs, hφn⟩ :=
+    H₂ (Vt := Vt + partialTerm n Λ o u Ji m₀ s J₂) r hmod htr hq hσ hu hR hA hJ₂0 hJ₂J' hJh hJW
     ⟨fun Y ↦ Submodule.add_mem _ (hV.mem Y) (hG.mem Y), fun Y ↦ add_nonneg (hV.nonneg Y)
       (hG.nonneg Y), fun Y ↦ (HasColumn.add (hV.column Y) (hG.column Y)
         fun _ ↦ zero_le_one).mono fun l ↦ le_of_eq (add_mul _ _ _).symm⟩
@@ -885,9 +935,27 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
     rw [hQ]
     push_cast
     ring
-  exact ⟨_, _, _, hE₂.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x -
+  refine ⟨_, _, _, hE₂.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x -
     ξ * (totalNumber Finset.card x : ℕ)) (T := ∑ i, quarkTerm b Λ plaq β t r i)
-      fun ψ _ x ↦ hback ψ x, fun i ↦ hUN' _ _ (hΨn i)⟩
+      fun ψ _ x ↦ hback ψ x, fun i ↦ hUN' _ _ (hΨn i), fun i ↦ star U (φ i),
+    orthonormal_star hUeq.mem_unitary hφ, fun i ↦ ?_, fun X₀ A hA i j ↦ ?_⟩
+  · have h1 := Submodule.mem_map_of_mem (f := (star U : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ]
+      ConfigL2 (E ⊕ V) (κ × Finset n)).toLinearMap) (hφs i)
+    rwa [Submodule.map_span, ← Set.range_comp] at h1
+  · have hN : IsNearlyLocal (freeSpace b Λ o u Ji m₀ s r) (2 * ε) (U₂ * U) :=
+      (hUN₂.mul hUN₁ (norm_le_one_of_mem_unitary hUeq.mem_unitary)
+        (norm_le_one_of_mem_unitary hU₂)).mono (by
+          have h1 := ha.trans ((min_le_left _ _).trans (min_le_right _ _))
+          linarith)
+    have hφn' : ∀ i, ‖star U (φ i) - star (U₂ * U) (ketL2 (![alternatingState n E o s ν₀ false,
+        alternatingState n E o s ν₀ true] i))‖ ≤ 4 * η / ((1 - ε) * (2 * J₂)) := fun i ↦ by
+      rw [star_mul]
+      change ‖star U (φ i) - star U (star U₂ _)‖ ≤ _
+      rw [← map_sub, norm_star_apply hUeq.mem_unitary]
+      exact hφn i
+    exact hN.norm_inner_sub_le (mul_mem hU₂ hUeq.mem_unitary) hA (norm_ketL2_eq_one _)
+      (norm_ketL2_eq_one _) (by rw [norm_star_apply hUeq.mem_unitary]; exact hφ.1 i) (hφn' i)
+      (hφn' j)
 
 end MatterSites
 
