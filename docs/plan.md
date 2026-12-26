@@ -2747,6 +2747,13 @@ mass term for the family `A`, and the family `D`.
 `Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
 
+Pauli circuits for the `ℤ₂` gauge theory on an open chain (`Models/Z2Chain/`, record in
+[`conjectures/z2_pauli_circuits.md`](conjectures/z2_pauli_circuits.md)): the Lie algebras of the two circuits of arXiv:2507.19203
+for every `N`, as `sp(2^{n-1})` and as a direct sum of `su(2^{N-1})` over half of the Gauss sectors. They are consequences of the
+classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `Net/TransvectionClosure.lean`,
+`Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
+be moved to QICLean.
+
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
 property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
