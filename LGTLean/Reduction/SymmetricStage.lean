@@ -329,7 +329,8 @@ theorem exists_transform_of_splitting {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ}
         exact Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right (by linarith)
           (Nat.cast_nonneg _)))
   obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN, -⟩ := H (V := V) hJ hn₀ hh hI
-    (hsp.hasStepRule hW h𝒞 hJ hh hI hCs) ha0 (ha.trans (min_le_left _ _))
+    (hsp.hasStepRule hW h𝒞 hJ hh hI hCs)
+    (isSelfAdjoint_sum _ fun X _ ↦ hVs X) ha0 (ha.trans (min_le_left _ _))
     ⟨e, R, N, _, n, v, hVe, hRn.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp
       (Nat.cast_nonneg _)) hJ.le), hstage, hNi, hW.conj_creatorPart hVi⟩
   exact ⟨U, E, hU, hF, hlow, hform, hQ, hN⟩
