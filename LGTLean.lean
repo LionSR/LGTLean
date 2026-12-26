@@ -1139,7 +1139,9 @@ import LGTLean.Net.Feshbach.Resolvent
 import LGTLean.Net.Feshbach.SecondOrder
 import LGTLean.Net.Feshbach.SecondOrderEigenvalues
 import LGTLean.Net.Feshbach.SelfEnergy
+import LGTLean.Net.FilterTail
 import LGTLean.Net.FilteredBasis
+import LGTLean.Net.FilteredFlow
 import LGTLean.Net.FilteredIntertwiner
 import LGTLean.Net.FilteredSurprisal
 import LGTLean.Net.FiniteRangeRegister
@@ -1889,6 +1891,7 @@ import LGTLean.Reduction.FermionFockCAR
 import LGTLean.Reduction.FermionOneParticle
 import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
+import LGTLean.Reduction.FilteredOrderParameter
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
