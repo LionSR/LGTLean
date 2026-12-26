@@ -115,9 +115,25 @@ If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in add
 **The onset theorems and the staircase in one statement**: `LGT.YangMills.exists_quark_matter_phases` (`LGTLean/Examples/QuarkMatterPhases.lean`), for the lowest energies `E(N₁) = quarkEnergy` of section 1. For `θ ≤ x₀ min(σ, M)` and `δ = 160 e N d θ`: a unique
 gapped ground state for `|μ| ≤ M - δ` and for `μ ≥ M + δ`, with exactly `n₀` and `2n₀` quarks inside these ranges; and for all `μ`, with `x_j = μ_c + (2dW/N) j` and `M_k = n₀(1 + k/(2d))`, `N₁ - M_k ≤ C₀θ⁵|V|/(Δ⁴(x_k - μ))` for `μ < x_k` and
 `M_k - N₁ ≤ C₀θ⁵|V|/(Δ⁴(μ - x_{k-1}))` for `μ > x_{k-1}`, `Δ = min(σ, M)`. The proof works in the site picture; the lowest energy in the tensor product is the infimum of the mean energies there (`LGT.YangMills.minMaxValueOn_numberSector_eq_sInf`).
-Between `M - δ` and `M + δ` nothing is said on uniqueness or a gap.
+This statement says nothing on uniqueness or a gap between `M - δ` and `M + δ`; the next one does, outside the steps.
 
-The steps of the proof:
+**The vacuum up to the onset, and the filled lattice after the last step**: `LGT.YangMills.exists_vacuum_up_to_onset` (`LGTLean/Examples/QuarkMatterVacuum.lean`), for every `d ≥ 1`. For every `0 < ε < 1` there are `x₀, δ₀, C₀ > 0`, depending on `N`, `d`
+and `ε` only, such that under the hypotheses of the theorem above, with `Δ = min(σ, M)`, `θ ≤ x₀ Δ`, `θ⁵/Δ⁴ ≤ x₀ W` and `w = C₀ θ⁵/Δ⁴`:
+
+- for `M - δ₀Δ ≤ μ ≤ μ_c - w` the closed Hamiltonian `H - μ𝒩` on the Hilbert space of the gauge-invariant states, for all numbers of quarks together, has a simple lowest eigenvalue `E(n₀) - μ n₀` and a gap of at least `(1 - ε) N (μ_c - μ)`;
+- for `x_{2d-1} + w ≤ μ ≤ M + δ₀Δ` the same with `2n₀ = N|V|` quarks and the gap `(1 - ε) N (μ - x_{2d-1})`;
+- `E(N₁) - μN₁` has its only minimum at `n₀` for all `-(M - δ₀Δ) < μ ≤ μ_c - w`, and at `N|V|` for all `μ ≥ x_{2d-1} + w`; the corners of the staircase hold with the same `μ_c`.
+
+The hypotheses become stronger when `x₀` decreases, so `x₀` can be taken with `C₀x₀ ≤ ε`; then `w ≤ εW`. The condition `θ⁵/Δ⁴ ≤ x₀W` holds for small `θ/Δ` if `θ ≤ 2τ` and `M/σ` is bounded from above and below. The gap is that on the gauge-invariant
+states; on all states a gap is known for `|μ| ≤ M - δ` and `μ ≥ M + δ` only.
+
+*The proof.* Two more Schrieffer–Wolff steps make the terms that create energy `O(θ⁵)` (`LGT.PatternGap.exists_effective_stage`). The energies `Φ(ν) - ξ N K(ν)`, `ξ = μ - M`, are for the vertices of `A` that differ from the uniform state a sum of `D₁` for each of
+them, `D₁ = N(μ_c - μ)`, and `W m_z(m_z - 1)/2` for the vertices of `B`, both nonnegative (`HasFillingEnergy.empty`, `HasFillingEnergy.full`). They are taken as the energies of a second problem of the same kind, relative to which the remaining terms are small
+(`LGT.PatternGap.IsFluxStage.exists_second_scale`). The effective terms are diagonal only on the gauge-invariant states, and a vertex that is neither empty nor full has a flux next to it; both are used to choose the terms
+(`LGT.YangMills.MatterSites.patternPart_effectiveTerms_apply`, `sum_localEnergy`). The uniform state is the only configuration without energy, so no symmetry between patterns is needed, and no translation invariance
+(`LGT.PatternGap.exists_isGappedGroundStateOn_of_pattern`, `LGT.YangMills.MatterSites.exists_uniform_groundState`).
+
+The steps of the proof of the densities:
 
 1. One local Schrieffer–Wolff step above a degenerate low space with all terms up to the fourth order explicit and a remainder of the fifth order, uniform in the volume, with unbounded electric energy (`LGT.PatternGap.exists_flux_step_fourth`).
 2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order (`LGT.PatternGap.exists_effective_fourth`, with the terms `LGT.PatternGap.effectiveTerms`). It holds for every perturbation without
@@ -185,5 +201,10 @@ needs terms that have the same value in all patterns. Which filling is selected 
   on small `μ`; the mass is zero and time is discrete with the spacing of space. The introduction, inequalities (3.15) to (3.18) and section 4 of the second paper were read, of the first the abstract.
 - Bringoltz and Svetitsky, arXiv:hep-lat/0211018v2: the effective Hamiltonian at strong coupling and nonzero baryon density, a generalized antiferromagnet, in a `1/N_c` expansion.
 - Bringoltz, arXiv:hep-lat/0612010v1: the effective action at nonzero chemical potential suggests a crystal, a chiral density wave, which mean-field theory finds unstable.
+- Cohen, arXiv:hep-ph/0307089v4: that nothing depends on a chemical potential below the threshold, although every eigenvalue of the Dirac operator does, is called there the "Silver Blaze" problem: how do the functional integrals of the continuum show it?
+  The paper explains it for the isospin chemical potential up to `m_π`, under assumptions it states (no first-order transition below `m_π`, a smooth limit `T → 0`), and for the baryon chemical potential below `3m_π/2`. For the baryon problem up to the
+  nucleon mass less the binding energy it leaves the question open. The theorem `exists_vacuum_up_to_onset` answers a different question. In the Hamiltonian formulation the number of quarks commutes with `H`, and the independence of `μ` is the same as
+  the inequality `E(N₁) - E(n₀) > μ(N₁ - n₀)` for all `N₁ ≠ n₀`. What is proved is this inequality, with a gap, uniformly in the volume and up to the true onset, at strong coupling on a fixed lattice. It says nothing on the phases of the determinants
+  or on the continuum.
 
 In web searches (2026-12-26) and in these sources, of which only the passages named were read, no statement of the staircase above was found; that is no claim that it is new. The literature on quantum Pirogov–Sinai theory was not searched.
