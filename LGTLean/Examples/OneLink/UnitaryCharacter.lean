@@ -27,7 +27,7 @@ The proof is Schur's: the average `∫ D(g)^{⊗k} X D(g)^{⊗k†}` commutes wi
 permutations, under which the multiplicity space is irreducible.
 
 Nothing here mentions a gauge theory; it belongs in QICLean, next to
-`QICLean/Representation/Twirl/UnitaryTwirl.lean`, and moves there once a second use fixes its
+`QICLean/Representation/Twirl/FiniteGroupUnitaryAverage.lean`, and moves there once a second use fixes its
 interface.
 -/
 

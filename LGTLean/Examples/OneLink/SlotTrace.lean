@@ -38,7 +38,7 @@ omit [Algebra ℂ S] in
 theorem ten_mul (A B : Fin k → Matrix (Fin N) (Fin N) S) :
     ten A * ten B = ten fun c ↦ A c * B c := by
   ext w v
-  simp only [ten, mul_apply, of_apply, ← prod_mul_distrib]
+  simp only [ten, Matrix.mul_apply, of_apply, ← prod_mul_distrib]
   rw [prod_univ_sum, Fintype.piFinset_univ]
 
 omit [Algebra ℂ S] in
@@ -57,7 +57,7 @@ noncomputable def pTr (R : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
 variable (R : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ) (A : Fin k → Matrix (Fin N) (Fin N) S)
 
 theorem pTr_eq_sum : pTr R A = ∑ w, ∑ v, algebraMap ℂ S (R w v) * ∏ c, A c (v c) (w c) := by
-  simp [pTr, trace, mul_apply, ten]
+  simp [pTr, trace, Matrix.mul_apply, ten]
 
 theorem pTr_update_add (j : Fin k) (B C : Matrix (Fin N) (Fin N) S) :
     pTr R (Function.update A j (B + C)) =
@@ -185,7 +185,7 @@ theorem ten_slot_mul_swap (d : Fin N → S) (i : Fin N) (j : Fin m) :
     funext c; rw [copyPerm_apply, hσ, Equiv.swap_inv]; rfl
   have e1 : (ten (slot d (single i i (1 : S))) * (permOp (copyPerm (Fin N) (m + 1)) σ).map
       (algebraMap ℂ S) : Matrix _ _ S) w v = ten (slot d (single i i (1 : S))) w (v ∘ σ) := by
-    rw [mul_apply, sum_eq_single (v ∘ σ)]
+    rw [Matrix.mul_apply, sum_eq_single (v ∘ σ)]
     · rw [map_apply, permOp_apply_apply, ite_eq_left hcp, map_one, mul_one]
     · intro z _ hz
       rw [map_apply, permOp_apply_apply, ite_eq_right (by rw [hcp]; exact fun e ↦ hz e.symm),
@@ -275,7 +275,7 @@ theorem pderiv_pTr (R : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
   have e : ∀ j, pTr R (Function.update A j ((A j).map (pderiv i))) = ∑ w, ∑ v,
       algebraMap ℂ (MvPolynomial (Fin N) ℂ) (R w v) *
         ten (Function.update A j ((A j).map (pderiv i))) v w := fun j ↦ by
-    simp [pTr, trace, mul_apply]
+    simp [pTr, trace, Matrix.mul_apply]
   simp only [e]
   rw [pTr_eq_sum, map_sum, sum_comm]
   refine sum_congr rfl fun w _ ↦ ?_

@@ -185,7 +185,7 @@ theorem pTr_labelProj_update (l : IrrepLabel (Equiv.Perm (Fin (m + 1)))) (j : Fi
     have h1 := congrFun (congrFun hc (w ∘ σ)) v
     have hσσ : ∀ z : Fin (m + 1) → Fin N, (z ∘ σ) ∘ σ = z := fun z ↦ by
       funext c; simp [hσ]
-    rw [mul_apply, mul_apply, sum_eq_single (v ∘ σ), sum_eq_single w] at h1
+    rw [Matrix.mul_apply, Matrix.mul_apply, sum_eq_single (v ∘ σ), sum_eq_single w] at h1
     · rw [permOp_apply_apply, permOp_apply_apply, ite_eq_left (hcp v), ite_eq_left (hcp w),
         mul_one, one_mul] at h1
       exact h1

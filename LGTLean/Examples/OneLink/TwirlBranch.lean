@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.OneLink.CornerLabel
-import QICLean.Representation.Twirl.UnitaryTwirl
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 
 /-!
 # The unitary twirl of an operator symmetric in all slots but one
@@ -189,7 +189,7 @@ theorem trace_rep_mul_twirl (A : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
       exact this
   simp only [trace, Matrix.diag_apply, e]
   rw [← integral_finsetSum _ fun x _ ↦ by
-    simp only [mul_apply]
+    simp only [Matrix.mul_apply]
     exact integrable_finsetSum _ fun z _ ↦ (hint z x).const_mul _]
   have hconst : ∀ U : unitaryGroup (Fin N) ℂ, ∑ x, (R *
       (tensorPow (k := k) (U : Matrix (Fin N) (Fin N) ℂ) * A
