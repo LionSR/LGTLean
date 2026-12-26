@@ -582,3 +582,7 @@ Notes:
   boundary probability of dimers on a cylinder in arXiv:1108.1699 and arXiv:2601.15377 is proved for
   the square lattice, and the inequality behind it for the triangular lattice with equal weights at
   the cut. The diagonal weight `t ≠ 0, 1` and the horizontal weight `α ≠ 1` of the sources are missing.
+- `ydiins26_family_a_trace.tex` (scope restriction, open): for the circuits of the families `B` and
+  `C` of the `ℤ₂` gauge theory on a ring (arXiv:2606.05719, line 548) the Lie algebra on the subspace
+  `W` of the initial state is `su(W)` for every even `N`. For the family `A` only `su(W) ⊆` is proved;
+  the source's `u(W)` needs a nonzero trace of the mass term on `W`.

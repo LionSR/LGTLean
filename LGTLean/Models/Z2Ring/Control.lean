@@ -3,26 +3,31 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.Z2Ring.LinkControl
+import LGTLean.Models.Z2Ring.LinkTrace
 import LGTLean.Models.Z2Ring.Qubits
+import LGTLean.Net.CircuitSubspace
 
 /-!
 # Controllability of the `ℤ₂` gauge theory on a ring
 
-For the `ℤ₂` gauge theory with staggered matter on a ring of `N` sites, let `H_g = Σ_n X_{n,n+1}`
-be the gauge term. The families `A`, `B` and `C` of variational circuits of arXiv:2606.05719v1
-have the generators `{H_hop, H_g, H_m}`, `{H_hop^e, H_hop^o, H_g, H_m}` and `{H_hop, H_g^e, H_g^o,
-H_m}`, where `e` and `o` denote the sums over even and odd `n`. For every even `N ≥ 2` and each of
-them the real Lie algebra of the circuit on the subspace `W` of the initial state contains
-`su(W)`: every skew-Hermitian operator of trace zero (`LGT.Z2Ring.mem_circuitLie_familyA`,
-`LGT.Z2Ring.mem_circuitLie_familyB`, `LGT.Z2Ring.mem_circuitLie_familyC`).
+For the `ℤ₂` gauge theory with staggered matter on a ring of `N` sites, let `H_g = Σ_n X_{n,n+1}` be
+the gauge term. The families `A`, `B` and `C` of variational circuits of arXiv:2606.05719v1 have the
+generators `{H_hop, H_g, H_m}`, `{H_hop^e, H_hop^o, H_g, H_m}` and `{H_hop, H_g^e, H_g^o, H_m}`,
+where `e` and `o` denote the sums over even and odd `n`. Let `W` be the subspace of the initial
+state. For every even `N ≥ 2`
 
-The source, line 548, finds by computation for `N = 4, …, 12` that the Lie algebra is `u(W)` for
-the family `A` and `su(W)` for `B` and `C`, and calls the families maximally expressible. It has
-no proof.
+* the real Lie algebras of the families `B` and `C` on `W` are `su(W)`, the skew-Hermitian operators
+  of trace zero (`LGT.Z2Ring.mem_circuitLie_familyB_iff`, `LGT.Z2Ring.mem_circuitLie_familyC_iff`);
+* that of the family `A` contains `su(W)` (`LGT.Z2Ring.mem_circuitLie_familyA`).
 
-**Scope restriction (the trace of the mass term):** which of `u(W)` and `su(W)` occurs depends on
-whether the mass term has a nonzero trace on `W`. This is not decided here.
+The source, line 548, finds by computation for `N = 4, …, 12` that the Lie algebra is `u(W)` for the
+family `A` and `su(W)` for `B` and `C`, and calls the families maximally expressible. It has no
+proof.
+
+**Scope restriction (the trace of the mass term for the family `A`):** the Lie algebra of the family
+`A` is `u(W)` if the mass term has a nonzero trace on `W`, and `su(W)` otherwise. The source finds
+`u(W)` for `N ≤ 12`; the trace for all `N` is not determined here. Documented in
+`docs/paper-gaps/ydiins26_family_a_trace.tex`.
 
 The map `LGT.Z2Ring.linkEmbed` from the functions of the signs of the links to the qubits solves
 Gauss's law for the matter and intertwines the terms with those of `LGT.Z2Ring.LinkModel`.
@@ -40,10 +45,6 @@ variable (N : ℕ)
 arXiv:2606.05719v1, line 204. -/
 def gaugeOn (A : Finset (Fin N)) : End ℂ (State N) :=
   ∑ n ∈ A, pauliX (Sum.inr n)
-
-/-- The even `n`. -/
-def evenSites : Finset (Fin N) :=
-  Finset.univ.filter fun n ↦ ¬Odd n.val
 
 variable {N}
 
@@ -343,29 +344,50 @@ theorem mem_circuitLie_of_terms (hN : Even N) (h2 : 2 ≤ N) {Ts : List (End ℂ
       rw [LinearEquiv.conj_apply] at h1
       exact h1.trans htr
 
-theorem hopTerm_add : hopTerm (evenSites N) + hopTerm (oddSites N) = hopTerm Finset.univ := by
-  refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
-  change hopTerm _ f x + hopTerm _ f x = _
-  rw [hopTerm, hopTerm, hopTerm, flips_apply, flips_apply, flips_apply, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun n _ ↦ ?_
-  by_cases h : n ∈ oddSites N
-  · have h' : n ∉ evenSites N := fun h1 ↦ (Finset.mem_filter.1 h1).2 (Finset.mem_filter.1 h).2
-    simp [h, h']
-  · have h' : n ∈ evenSites N := Finset.mem_filter.2 ⟨Finset.mem_univ n, fun h1 ↦
-      h (Finset.mem_filter.2 ⟨Finset.mem_univ n, h1⟩)⟩
-    simp [h, h']
-
-omit [NeZero N] in
-theorem gaugeTerm_add :
-    gaugeTerm (evenSites N) + gaugeTerm (oddSites N) = gaugeTerm Finset.univ := by
-  refine LinearMap.ext fun f ↦ funext fun x ↦ ?_
-  change gaugeTerm _ f x + gaugeTerm _ f x = _
-  rw [gaugeTerm, gaugeTerm, gaugeTerm, LinkModel.diag_apply, LinkModel.diag_apply,
-    LinkModel.diag_apply, ← add_mul]
-  congr 1
-  rw [add_comm]
-  exact Finset.sum_filter_add_sum_filter_not Finset.univ (fun n : Fin N ↦ Odd n.val)
-    fun n ↦ sgn (x n)
+/-- **The converse.** If the terms have trace zero on the subspace of the initial state, the Lie
+algebra of the circuit is exactly `su(W)`. -/
+theorem mem_circuitLie_iff_of_terms (hN : Even N) (h2 : 2 ≤ N)
+    {Ts : List (End ℂ (LinkState N))} {Ts' : List (End ℂ (State N))}
+    (hTT : List.Forall₂ (fun T T' ↦ ∀ v, linkEmbed (T v) = T' (linkEmbed v)) Ts Ts')
+    (hTs : ∀ T ∈ Ts, IsTerm T) (hT : hopTerm Finset.univ ∈ Submodule.span ℂ {T | T ∈ Ts})
+    (hG : gaugeTerm Finset.univ ∈ Submodule.span ℂ {T | T ∈ Ts})
+    (hM : massTerm ∈ Submodule.span ℂ {T | T ∈ Ts})
+    (htr : ∀ T, ∀ hT : T ∈ Ts, LinearMap.trace ℂ _
+      (restrictGen (φ := ((√2 : ℂ)⁻¹ • (const true + const false) : LinkState N)) T hT) = 0)
+    {X : End ℂ (circuitSubspace Ts' (initial N))} :
+    X ∈ circuitLie Ts' (initial N) ↔ IsSkew (dot _) X ∧ LinearMap.trace ℂ _ X = 0 := by
+  refine ⟨?_, fun h ↦ mem_circuitLie_of_terms hN h2 hTT hTs hT hG hM h.1 h.2⟩
+  revert X
+  rw [← linkEmbed_initial]
+  intro X hX
+  obtain ⟨E, hE⟩ := exists_equiv_circuitSubspace linkEmbed linkEmbed_injective hTT
+    ((√2 : ℂ)⁻¹ • (const true + const false) : LinkState N)
+  have hback : ∀ T' ∈ Ts', ∃ T ∈ Ts, ∀ v, linkEmbed (T v) = T' (linkEmbed v) := by
+    intro T' hT'
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hT'
+    have hl := hTT.length_eq
+    exact ⟨Ts[i], List.getElem_mem _, hTT.get (by lia) hi⟩
+  constructor
+  · refine isSkew_of_mem_circuitLie _ (fun T' hT' v hv w hw ↦ ?_) hX
+    obtain ⟨T, hT0, h⟩ := hback T' hT'
+    obtain ⟨v', hv'⟩ := E.surjective ⟨v, hv⟩
+    obtain ⟨w', hw'⟩ := E.surjective ⟨w, hw⟩
+    have e1 : v = linkEmbed (v' : LinkState N) := by rw [← hE, hv']
+    have e2 : w = linkEmbed (w' : LinkState N) := by rw [← hE, hw']
+    rw [e1, e2, ← h, ← h, dot_linkEmbed, dot_linkEmbed]
+    exact dot_term h2 (hTs T hT0) _ _
+  · refine trace_eq_zero_of_mem_circuitLie (fun T' hT' ↦ ?_) hX
+    obtain ⟨T, hT0, h⟩ := hback T' hT'
+    have h1 := LinearMap.trace_conj' (restrictGen T hT0) E
+    rw [htr T hT0] at h1
+    convert h1 using 2
+    refine LinearMap.ext fun v ↦ ?_
+    obtain ⟨w, rfl⟩ := E.surjective v
+    refine Subtype.ext ?_
+    rw [LinearEquiv.conj_apply]
+    change T' (E w) = (E (restrictGen T hT0 (E.symm (E w))) : State N)
+    rw [E.symm_apply_apply, hE, hE, ← h]
+    rfl
 
 variable (N)
 
@@ -400,43 +422,82 @@ theorem mem_circuitLie_familyA (hN : Even N) (h2 : 2 ≤ N)
     · exact Or.inr (Or.inr rfl)
   all_goals exact Submodule.subset_span (by simp)
 
-/-- **The family `B` contains `su(W)`.** On the subspace of the initial state every skew-Hermitian
-operator of trace zero lies in the real Lie algebra of the circuit, for every even `N ≥ 2`. -/
-theorem mem_circuitLie_familyB (hN : Even N) (h2 : 2 ≤ N)
-    {X : End ℂ (circuitSubspace (familyB N) (initial N))} (hX : IsSkew (dot _) X)
-    (htr : LinearMap.trace ℂ _ X = 0) : X ∈ circuitLie (familyB N) (initial N) := by
-  refine mem_circuitLie_of_terms hN h2 (Ts := [hopTerm (evenSites N), hopTerm (oddSites N),
-    gaugeTerm Finset.univ, massTerm]) ?_ ?_ ?_ ?_ ?_ hX htr
+theorem sqrt_two_inv_ne_zero : (√2 : ℂ)⁻¹ ≠ 0 := by simp
+
+/-- **The Lie algebra of the family `B` is `su(W)`**, for every even `N ≥ 2`: on the subspace `W` of
+the initial state it consists of the skew-Hermitian operators of trace zero. Source:
+arXiv:2606.05719v1, line 548, by computation for `N ≤ 12`. -/
+theorem mem_circuitLie_familyB_iff (hN : Even N) (h2 : 2 ≤ N)
+    {X : End ℂ (circuitSubspace (familyB N) (initial N))} :
+    X ∈ circuitLie (familyB N) (initial N) ↔ IsSkew (dot _) X ∧ LinearMap.trace ℂ _ X = 0 := by
+  have hTs : ∀ T ∈ linkFamilyB N, IsTerm T := by
+    simp only [linkFamilyB, List.mem_cons, List.not_mem_nil, or_false]
+    rintro T (rfl | rfl | rfl | rfl)
+    · exact Or.inl ⟨_, rfl⟩
+    · exact Or.inl ⟨_, rfl⟩
+    · exact Or.inr (Or.inl ⟨_, rfl⟩)
+    · exact Or.inr (Or.inr rfl)
+  have hG : gaugeTerm Finset.univ ∈ linkFamilyB N := by simp [linkFamilyB]
+  refine mem_circuitLie_iff_of_terms hN h2 (Ts := linkFamilyB N) ?_ hTs ?_ ?_ ?_ ?_
   · exact .cons (hopOn_linkEmbed hN h2 _) (.cons (hopOn_linkEmbed hN h2 _)
       (.cons (gaugeOn_linkEmbed _) (.cons mass_linkEmbed .nil)))
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
+  · rw [← hopTerm_add]
+    exact Submodule.add_mem _ (Submodule.subset_span (by simp [linkFamilyB]))
+      (Submodule.subset_span (by simp [linkFamilyB]))
+  · exact Submodule.subset_span hG
+  · exact Submodule.subset_span (by simp [linkFamilyB])
+  · intro T hT
+    have hT' := hT
+    simp only [linkFamilyB, List.mem_cons, List.not_mem_nil, or_false] at hT'
+    rcases hT' with rfl | rfl | rfl | rfl
+    · exact trace_hop_eq_zero (fun _ ↦ map_mem_circuitSubspace hG)
+        fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_hop_eq_zero (fun _ ↦ map_mem_circuitSubspace hG)
+        fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_gauge_eq_zero hTs fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_mass_eq_zero hN sqrt_two_inv_ne_zero
+        (circuitSubspace_familyB_eq sqrt_two_inv_ne_zero) fun _ ↦ map_mem_circuitSubspace hT
+
+/-- **The Lie algebra of the family `C` is `su(W)`**, for every even `N ≥ 2`: on the subspace `W` of
+the initial state it consists of the skew-Hermitian operators of trace zero. Source:
+arXiv:2606.05719v1, line 548, by computation for `N ≤ 12`. -/
+theorem mem_circuitLie_familyC_iff (hN : Even N) (h2 : 2 ≤ N)
+    {X : End ℂ (circuitSubspace (familyC N) (initial N))} :
+    X ∈ circuitLie (familyC N) (initial N) ↔ IsSkew (dot _) X ∧ LinearMap.trace ℂ _ X = 0 := by
+  have hTs : ∀ T ∈ linkFamilyC N, IsTerm T := by
+    simp only [linkFamilyC, List.mem_cons, List.not_mem_nil, or_false]
     rintro T (rfl | rfl | rfl | rfl)
     · exact Or.inl ⟨_, rfl⟩
-    · exact Or.inl ⟨_, rfl⟩
+    · exact Or.inr (Or.inl ⟨_, rfl⟩)
     · exact Or.inr (Or.inl ⟨_, rfl⟩)
     · exact Or.inr (Or.inr rfl)
-  · rw [← hopTerm_add]
-    exact Submodule.add_mem _ (Submodule.subset_span (by simp)) (Submodule.subset_span (by simp))
-  all_goals exact Submodule.subset_span (by simp)
-
-/-- **The family `C` contains `su(W)`.** On the subspace of the initial state every skew-Hermitian
-operator of trace zero lies in the real Lie algebra of the circuit, for every even `N ≥ 2`. -/
-theorem mem_circuitLie_familyC (hN : Even N) (h2 : 2 ≤ N)
-    {X : End ℂ (circuitSubspace (familyC N) (initial N))} (hX : IsSkew (dot _) X)
-    (htr : LinearMap.trace ℂ _ X = 0) : X ∈ circuitLie (familyC N) (initial N) := by
-  refine mem_circuitLie_of_terms hN h2 (Ts := [hopTerm Finset.univ, gaugeTerm (evenSites N),
-    gaugeTerm (oddSites N), massTerm]) ?_ ?_ ?_ ?_ ?_ hX htr
+  refine mem_circuitLie_iff_of_terms hN h2 (Ts := linkFamilyC N) ?_ hTs ?_ ?_ ?_ ?_
   · exact .cons (hopOn_linkEmbed hN h2 _) (.cons (gaugeOn_linkEmbed _)
       (.cons (gaugeOn_linkEmbed _) (.cons mass_linkEmbed .nil)))
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro T (rfl | rfl | rfl | rfl)
-    · exact Or.inl ⟨_, rfl⟩
-    · exact Or.inr (Or.inl ⟨_, rfl⟩)
-    · exact Or.inr (Or.inl ⟨_, rfl⟩)
-    · exact Or.inr (Or.inr rfl)
-  · exact Submodule.subset_span (by simp)
+  · exact Submodule.subset_span (by simp [linkFamilyC])
   · rw [← gaugeTerm_add]
-    exact Submodule.add_mem _ (Submodule.subset_span (by simp)) (Submodule.subset_span (by simp))
-  · exact Submodule.subset_span (by simp)
+    exact Submodule.add_mem _ (Submodule.subset_span (by simp [linkFamilyC]))
+      (Submodule.subset_span (by simp [linkFamilyC]))
+  · exact Submodule.subset_span (by simp [linkFamilyC])
+  · have hG : ∀ r : ℂ, Preserves (circuitSubspace (linkFamilyC N)
+        (r • (const true + const false) : LinkState N)) (gaugeTerm Finset.univ) := fun r ↦ by
+      rw [← gaugeTerm_add]
+      exact Preserves.add (fun _ ↦ map_mem_circuitSubspace (by simp [linkFamilyC]))
+        fun _ ↦ map_mem_circuitSubspace (by simp [linkFamilyC])
+    intro T hT
+    have hT' := hT
+    simp only [linkFamilyC, List.mem_cons, List.not_mem_nil, or_false] at hT'
+    rcases hT' with rfl | rfl | rfl | rfl
+    · exact trace_hop_eq_zero (hG _) fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_gauge_eq_zero hTs fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_gauge_eq_zero hTs fun _ ↦ map_mem_circuitSubspace hT
+    · exact trace_mass_eq_zero hN sqrt_two_inv_ne_zero rfl fun _ ↦ map_mem_circuitSubspace hT
+
+omit [NeZero N] in
+/-- The subspaces of the initial state of the families are the spans of the states that the circuits
+make from it. Source: arXiv:2606.05719v1, line 344. -/
+theorem span_isCircuitState_initial (Ts : List (End ℂ (State N))) :
+    Submodule.span ℂ {v | IsCircuitState Ts (initial N) v} = circuitSubspace Ts (initial N) :=
+  span_isCircuitState _ _
 
 end LGT.Z2Ring

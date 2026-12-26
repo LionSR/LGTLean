@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Net.CyclicLieAlgebra
+import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic.Module
 
 /-!
@@ -33,6 +34,59 @@ variable {H K : Type*} [AddCommGroup H] [Module ℂ H] [AddCommGroup K] [Module 
 def IsSkew (B : H →ₗ⋆[ℂ] H →ₗ[ℂ] ℂ) {W : Submodule ℂ H} (X : Module.End ℂ W) : Prop :=
   ∀ v w : W, B (X v) w = -B v (X w)
 
+/-- The elements of the real Lie algebra of a circuit are skew-adjoint if the generators are
+symmetric on the subspace of the initial state. -/
+theorem isSkew_of_mem_circuitLie (B : H →ₗ⋆[ℂ] H →ₗ[ℂ] ℂ) {Ts : List (Module.End ℂ H)} {φ : H}
+    (hTs : ∀ T ∈ Ts, ∀ v ∈ circuitSubspace Ts φ, ∀ w ∈ circuitSubspace Ts φ,
+      B (T v) w = B v (T w))
+    {X : Module.End ℂ (circuitSubspace Ts φ)} (hX : X ∈ circuitLie Ts φ) : IsSkew B X := by
+  let S : LieSubalgebra ℝ (Module.End ℂ (circuitSubspace Ts φ)) :=
+    { carrier := {Y | IsSkew B Y}
+      add_mem' := fun {Y Z} hY hZ v w ↦ by
+        change B ((Y v : H) + Z v) w = -B v ((Y w : H) + Z w)
+        rw [map_add, map_add, LinearMap.add_apply, hY v w, hZ v w, neg_add]
+      zero_mem' := fun v w ↦ by simp
+      smul_mem' := fun r Y hY v w ↦ by
+        change B ((r : ℂ) • (Y v : H)) w = -B v ((r : ℂ) • (Y w : H))
+        rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul, hY v w, Complex.conj_ofReal,
+          smul_neg]
+      lie_mem' := fun {Y Z} hY hZ v w ↦ by
+        rw [Ring.lie_def]
+        change B ((Y (Z v) : H) - Z (Y v)) w = -B v ((Y (Z w) : H) - Z (Y w))
+        rw [map_sub, map_sub, LinearMap.sub_apply, hY, hZ, hZ, hY]
+        ring }
+  have hS : circuitLie Ts φ ≤ S := by
+    rw [circuitLie, LieSubalgebra.lieSpan_le]
+    rintro _ ⟨T, hT, rfl⟩ v w
+    change B (Complex.I • T v) w = -B v (Complex.I • T w)
+    rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul,
+      hTs T hT v v.property w w.property, Complex.conj_I, neg_smul]
+  exact hS hX
+
+/-- The elements of the real Lie algebra of a circuit have trace zero if the generators do. -/
+theorem trace_eq_zero_of_mem_circuitLie {Ts : List (Module.End ℂ H)} {φ : H}
+    (hTs : ∀ T, ∀ hT : T ∈ Ts, LinearMap.trace ℂ _ (restrictGen (φ := φ) T hT) = 0)
+    {X : Module.End ℂ (circuitSubspace Ts φ)} (hX : X ∈ circuitLie Ts φ) :
+    LinearMap.trace ℂ _ X = 0 := by
+  let S : LieSubalgebra ℝ (Module.End ℂ (circuitSubspace Ts φ)) :=
+    { carrier := {Y | LinearMap.trace ℂ _ Y = 0}
+      add_mem' := fun {Y Z} hY hZ ↦ by
+        change LinearMap.trace ℂ _ (Y + Z) = 0
+        rw [map_add, hY, hZ, add_zero]
+      zero_mem' := map_zero _
+      smul_mem' := fun r Y hY ↦ by
+        change LinearMap.trace ℂ _ ((r : ℂ) • Y) = 0
+        rw [map_smul, hY, smul_zero]
+      lie_mem' := fun {Y Z} _ _ ↦ by
+        change LinearMap.trace ℂ _ ⁅Y, Z⁆ = 0
+        rw [Ring.lie_def, map_sub, LinearMap.trace_mul_comm, sub_self] }
+  have hS : circuitLie Ts φ ≤ S := by
+    rw [circuitLie, LieSubalgebra.lieSpan_le]
+    rintro _ ⟨T, hT, rfl⟩
+    change LinearMap.trace ℂ _ (Complex.I • restrictGen T hT) = 0
+    rw [map_smul, hTs, smul_zero]
+  exact hS hX
+
 /-- **Descent to the real Lie algebra.** -/
 theorem mem_circuitLie_of_mem_lieSpan (B : H →ₗ⋆[ℂ] H →ₗ[ℂ] ℂ) (hB : ∀ v, B v v = 0 → v = 0)
     {Ts : List (Module.End ℂ H)} {φ : H} (hTs : ∀ T ∈ Ts, ∀ v w, B (T v) w = B v (T w))
@@ -40,29 +94,8 @@ theorem mem_circuitLie_of_mem_lieSpan (B : H →ₗ⋆[ℂ] H →ₗ[ℂ] ℂ) (
     (hmem : X ∈ LieSubalgebra.lieSpan ℂ (Module.End ℂ (circuitSubspace Ts φ))
       {X | ∃ T, ∃ hT : T ∈ Ts, X = restrictGen T hT}) : X ∈ circuitLie Ts φ := by
   set L := circuitLie Ts φ with hL
-  -- the elements of the real Lie algebra are skew-adjoint
-  have hskew : ∀ Y ∈ L, IsSkew B Y := by
-    let S : LieSubalgebra ℝ (Module.End ℂ (circuitSubspace Ts φ)) :=
-      { carrier := {Y | IsSkew B Y}
-        add_mem' := fun {Y Z} hY hZ v w ↦ by
-          change B ((Y v : H) + Z v) w = -B v ((Y w : H) + Z w)
-          rw [map_add, map_add, LinearMap.add_apply, hY v w, hZ v w, neg_add]
-        zero_mem' := fun v w ↦ by simp
-        smul_mem' := fun r Y hY v w ↦ by
-          change B ((r : ℂ) • (Y v : H)) w = -B v ((r : ℂ) • (Y w : H))
-          rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul, hY v w, Complex.conj_ofReal,
-            smul_neg]
-        lie_mem' := fun {Y Z} hY hZ v w ↦ by
-          rw [Ring.lie_def]
-          change B ((Y (Z v) : H) - Z (Y v)) w = -B v ((Y (Z w) : H) - Z (Y w))
-          rw [map_sub, map_sub, LinearMap.sub_apply, hY, hZ, hZ, hY]
-          ring }
-    have hS : L ≤ S := by
-      rw [hL, circuitLie, LieSubalgebra.lieSpan_le]
-      rintro _ ⟨T, hT, rfl⟩ v w
-      change B (Complex.I • T v) w = -B v (Complex.I • T w)
-      rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul, hTs T hT, Complex.conj_I, neg_smul]
-    exact fun Y hY ↦ hS hY
+  have hskew : ∀ Y ∈ L, IsSkew B Y := fun Y hY ↦ isSkew_of_mem_circuitLie B
+    (fun T hT v _ w _ ↦ hTs T hT v w) hY
   -- the sums `Y + i Z` form a complex Lie algebra
   let C : LieSubalgebra ℂ (Module.End ℂ (circuitSubspace Ts φ)) :=
     { carrier := {A | ∃ Y ∈ L, ∃ Z ∈ L, A = Y + Complex.I • Z}

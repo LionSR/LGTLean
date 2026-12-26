@@ -45,6 +45,10 @@ def hopMatrix : Matrix (Fin N) (Fin N) ℂ := fun a b ↦
 def oddSites : Finset (Fin N) :=
   Finset.univ.filter fun a ↦ Odd a.val
 
+/-- The even sites. -/
+def evenSites : Finset (Fin N) :=
+  Finset.univ.filter fun a ↦ ¬Odd a.val
+
 /-- The parity of the integers `r` in the momenta `π r / N`. -/
 def shift : ℕ := if Odd (N / 2) then 0 else 1
 

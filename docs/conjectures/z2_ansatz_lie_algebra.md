@@ -1,4 +1,4 @@
-# The Lie algebra of the hopping and mass terms of the `ℤ₂` gauge theory on a ring
+# The Lie algebras of variational circuits for the `ℤ₂` gauge theory on a ring
 
 Lean files: `LGTLean/Models/Z2Ring/{Spectrum,Qubits,LieAlgebra}.lean`, `LGTLean/Realization/FermionChiralCurrent.lean`,
 `LGTLean/Net/{SU2Current,ChiralCurrent,CyclicLieAlgebra,CircuitSubspace}.lean`.
@@ -9,7 +9,10 @@ Lean files: `LGTLean/Models/Z2Ring/{Spectrum,Qubits,LieAlgebra}.lean`, `LGTLean/
 | Its real dimension is `3 ⌈N/4⌉` | Lean, `LGT.Z2Ring.finrank_cyclicLie` |
 | The span of the circuit states, by which the source defines the subspace, is the smallest invariant subspace used in the theorem | Lean, `LGT.Z2Ring.span_circuitState` |
 | `dim W = 3^{N/4}` or `2 · 3^{(N-2)/4}` | paper, step 5; exact computation for `N ≤ 16` |
-| The claims of the source on its families `A` to `D` | not treated |
+| Families `B` and `C`: the Lie algebra is `su(W)`, for every even `N ≥ 2` | Lean, `mem_circuitLie_familyB_iff`, `mem_circuitLie_familyC_iff` |
+| Family `A`: the Lie algebra contains `su(W)`, for every even `N ≥ 2` | Lean, `mem_circuitLie_familyA` |
+| Family `A`: the mass term has nonzero trace on `W`, so that the Lie algebra is `u(W)` | open; computed for `N ≤ 12` |
+| Family `D`: the Lie algebra is `so(d_D)` | not treated |
 
 ## The statement of the source
 
@@ -80,9 +83,9 @@ the lowering operators annihilate. It is a lowest weight vector of spin `m_j / 2
 For the periodic transverse-field Ising chain, arXiv:2405.00898v1 proves (abstract) that the Lie algebra is the sum of a two-dimensional centre and `n - 1` copies of `su(2)`, "parametrized by the eigenvalues of a fixed matrix". The
 mechanism here is the same. A proof of the statement for this gauge theory was not found in the literature.
 
-## Families A, B and C: candidate for the next theorem
+## Families A, B and C
 
-Status: proof on paper, not yet in Lean.
+Lean files: `LGTLean/Models/Z2Ring/{LinkModel,LinkControl,LinkTrace,Control}.lean`, `LGTLean/Net/{RankOneLie,CircuitControl}.lean`.
 
 Line 548 of the source reads off from computations for `N = 4, …, 12` that the Lie algebra on the subspace of the initial state is `u(d_A)` for the generators `H_hop, H_g, H_m`
 with `H_g = Σ X_{n,n+1}` (family `A`), and `su(d_X)` for the families `B` and `C`, in which `H_hop` or `H_g` is split into its even and odd parts: they are
@@ -99,12 +102,19 @@ generators contains `su(W)`. So it is `u(W)` if some generator has nonzero trace
 3. The multiple is `-M 2^M ≠ 0`. A product of `M` letters `d` and `M` letters `u` takes `ψ₋` to `ψ₊` only if one sublattice of links is flipped by `d` and the other by `u`, each link of the second
    after both its neighbours. For `t < M` a set of `t` links has at least `t + 1` neighbours, so at least `t + 1` letters `d` come before the `t`th `u`. Among the words of `E` only the one that applies `d`, then `M - 1` times
    `d` and `u`, then `u` satisfies this. It occurs with coefficient `-1`, and its amplitude, a number of orders of the flips, is `M 2^M` (computed for `N ≤ 14`; for the proof it is enough that it is positive).
-4. `W` is irreducible: an invariant subspace or its complement contains `ψ₊`, whose eigenvalue of `H_g` is simple, then `ψ₋` through `E` and `E†`, and then the initial state.
-5. An irreducible Lie algebra of matrices that contains a matrix of rank one and square zero contains `sl(W)` or, up to scalars, is `sp(W)` (a known classification). In the second case the form pairs `ψ₊` with `ψ₋`, and `H_m - s` lies in `sp(W)` for a scalar `s`.
-   As `H_m = N` on both vectors, `s = N`, and the eigenvalues of `H_m` on `W` are symmetric about their maximum `N`. So `H_m = N` on `W`, which is false for `H_hop ψ₊`. ∎
+4. With `a = ψ₊`, `b = ψ₋` the operators `|a⟩⟨b|` and `|b⟩⟨a|` lie in `𝔤`. For a hopping term `T` the commutator with `|a⟩⟨b|` is `|Ta⟩⟨b| - |a⟩⟨Tb|`, and `H_m`, which is
+   `N` on `a, b` and `N - 4` on `Ta, Tb`, separates the two terms. The vectors `v` orthogonal to `a, b` with `|v⟩⟨a|, |v⟩⟨b| ∈ 𝔤`, together with `a` and `b`, span a subspace invariant under the generators, so they are all of them.
+   The same holds for the bras. Commutators then give `|v⟩⟨w| - ⟨w|v⟩ |a⟩⟨a|` for all `v, w`, hence every operator of trace zero.
+5. A skew-Hermitian element of `𝔤` lies in the real Lie algebra. ∎
 
-What remains for the exact dimensions of the source is the trace of `H_m` on `W`. The computed values for `N = 4, …, 12` are `4, 4, 8, 10, 16` for family `A` and zero for `B` and `C`; the dimensions of `W` are `5, 10, 20, 47, 118` and
-`8, 16, 36, 84, 224`, with `118` and `224` as in the table of the source. A proof for all `N` is not yet written.
+An earlier version of step 4 used the classification of the irreducible Lie algebras that contain an element of rank one; it is not needed.
+
+**The traces.** `H_hop` and its parts are double commutators with `H_g`, and the exchange of the signs of all links reverses `H_g`, so these have trace zero on `W`. For the family `C` the reversal of the signs of the odd links keeps `H_hop` and
+`H_g^e` and reverses `H_g^o` and `H_m`. It preserves `W`, because `W` contains the two states with alternating signs: they are reached from `ψ₋` by flipping all links of one sublattice. So `H_m` has trace zero.
+The families `B` and `C` have the same `W`: the subspace of `B` is spanned by eigenvectors of `H_g^e`, and `H_hop^e` is a double commutator of `H_hop` with `H_g^e`. Hence both Lie algebras are `su(W)`.
+
+For the family `A` the reversal does not preserve `W`. The computed traces of `H_m` for `N = 4, …, 12` are `4, 4, 8, 10, 16` (floating point); a proof that the trace is not zero for all `N` is missing. The dimensions of `W` are
+`5, 10, 20, 47, 118` for `A` and `8, 16, 36, 84, 224` for `B` and `C`, with `118` and `224` as in the table of the source.
 
 Family `D` (`H_hop, H_g`, claimed to be `so(d_D)`): the source proves that the Lie algebra is contained in an orthogonal one and finds equality by computation. The argument above does not apply, since `E` needs `H_m`.
 
