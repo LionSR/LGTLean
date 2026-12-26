@@ -3982,7 +3982,10 @@ are to be moved to QICLean.
 **Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
 arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
 (`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
-`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling. For the mirror fermions of
+`Models/MirrorFermion/QuaternionicDet.lean`. At finite coupling `y` the
+property fails: for `N ≥ 3`, `h² ≠ 1` and small `y` the quotient of the Pfaffians of a plane wave and of the constant field
+has negative real part (`LGT.MirrorFermion.eventually_re_pfaffian_wave_div_neg`). To be moved to QICLean:
+`Models/MirrorFermion/Pfaffian.lean`. Left: gauge fields, and a bound on the phase at large `y`. For the mirror fermions of
 arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).

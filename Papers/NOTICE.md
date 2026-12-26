@@ -356,6 +356,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2404.17071v2](https://arxiv.org/abs/2404.17071v2) | Bootstrapping the Abelian Lattice Gauge Theories | Zhijin Li, Shutong Zhou | `AbelianLGT.tex` | CC BY-NC-ND 4.0 |
 | [arXiv:2405.08273v2](https://arxiv.org/abs/2405.08273v2) | From the Quantum Breakdown Model to the Lattice Gauge Theory | Y.-M. Hu, B. Lian | `revised_manuscript.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2604.12907v1](https://arxiv.org/abs/2604.12907v1) | Hilbert Space Fragmentation from Generalized Symmetries | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
+| [arXiv:1211.6947v3](https://arxiv.org/abs/1211.6947v3) | On the decoupling of mirror fermions | Chen Chen, Joel Giedt, Erich Poppitz | `gw345_rev2.tex` | arXiv nonexclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
