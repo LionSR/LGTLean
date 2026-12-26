@@ -2306,6 +2306,7 @@ import LGTLean.Reduction.FluxDuality
 import LGTLean.Reduction.FluxPotential
 import LGTLean.Reduction.FluxSecondOrder
 import LGTLean.Reduction.FluxSpread
+import LGTLean.Reduction.FluxStageForm
 import LGTLean.Reduction.FluxStep
 import LGTLean.Reduction.FluxStepFourth
 import LGTLean.Reduction.FluxSteps
@@ -2316,6 +2317,7 @@ import LGTLean.Reduction.FluxTailGauge
 import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
 import LGTLean.Reduction.FluxTruncation
+import LGTLean.Reduction.FluxTwoSteps
 import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.GapDynamics
 import LGTLean.Reduction.GappedVacuum
