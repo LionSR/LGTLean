@@ -435,6 +435,9 @@ import LGTLean.Models.TJz.Bulk
 import LGTLean.Models.TJz.Correlations
 import LGTLean.Models.TJz.Defs
 import LGTLean.Models.TJz.TimeAverage
+import LGTLean.Models.TileChain.Defs
+import LGTLean.Models.TileChain.Fragments
+import LGTLean.Models.TileChain.Growth
 import LGTLean.Models.TruncatedU1.Defs
 import LGTLean.Models.TruncatedU1.GaussProtection
 import LGTLean.Models.TruncatedU1.GaussProtectionHypercubic
