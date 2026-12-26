@@ -174,7 +174,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {V E : Ty
   [LinearOrder V] [Fintype V] {e : E} {p : AL e}
 
 /-- A dressed hop with operators of one link. -/
-private theorem dressedHop_link (x y : V) (w : Matrix n n (AL e)) :
+theorem dressedHop_link (x y : V) (w : Matrix n n (AL e)) :
     S.dressedHop τ x ((S.linkEmb e).mapMatrix w) y =
       ∑ a, ∑ b, S.linkEmb e (w a b) * (S.jwCreation τ x a * S.jwAnnihilation τ y b) :=
   S.dressedHop_eq_sum τ fun a _ ↦ S.commute_linkEmb_jwCreation e _ x a
@@ -282,6 +282,7 @@ private theorem corner_hop_mul_reverse {x y : V} (hxy : x ≠ y) {w w' : Matrix 
     h, ite_eq_left ⟨rfl, rfl⟩, map_smul, smul_mul_assoc]
 
 omit hJ hc in
+/-- The hopping term of a link as two dressed hops. -/
 theorem hopTerm_eq_dressedHop (t : E → ℂ) (e : E) : S.hopTerm τ t e =
     t e • S.dressedHop τ (Λ.src e) ((S.linkEmb e).mapMatrix (S.link e).U) (Λ.dst e) +
       star (t e) •
