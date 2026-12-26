@@ -8,9 +8,9 @@ import LGTLean.Net.EulerianCut
 /-!
 # Relations between valence bond states on the orientations through a vertex
 
-This file prepares the proof in `LGTLean/Net/EulerianRank.lean` that all relations between the states
-of the Eulerian orientations of a 4-edge-connected graph are affine functions of the directions of
-the edges, up to signs.
+This file prepares the proof in `LGTLean/Net/EulerianRank.lean` that all relations between the
+states of the Eulerian orientations of a 4-edge-connected graph are affine functions of the
+directions of the edges, up to signs.
 
 * An affine function that vanishes on all orientations has the constant zero, and its linear part
   vanishes on all flows (`ManyBody.EulerianState.eq_zero_of_affine`). The same holds for the

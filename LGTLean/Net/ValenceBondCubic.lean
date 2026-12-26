@@ -39,8 +39,8 @@ Consider the graph `H` on the other sites.
   of the number of sites on one side of the edge.
 * Otherwise `H` has a cycle. Take a shortest one. It has no chord. If two of its sites have a common
   outer neighbour, it has three or four sites, since otherwise there is a shorter cycle.
-  It is a cell in the sense of `ManyBody.ValenceBond.Cell`, except in two cases: three sites with one
-  common neighbour, which form a `K₄`, and four sites where both pairs of opposite sites have a
+  It is a cell in the sense of `ManyBody.ValenceBond.Cell`, except in two cases: three sites with
+  one common neighbour, which form a `K₄`, and four sites where both pairs of opposite sites have a
   common neighbour. In the second case these six sites form a `K₃,₃` without an edge, and another
   cycle of four sites in it is a cell. By `ManyBody.ValenceBond.Cell.sum_filter_eq_zero` the
   relation holds separately for the coverings that agree on the cell, and `A` can be enlarged.
@@ -238,7 +238,8 @@ theorem nonempty_cell_of_square (hdeg : ∀ v (S : Finset V), (∀ w ∈ S, H.Ad
     fin_cases i <;> fin_cases j <;> first
       | rfl
       | (revert hij
-         simp [hf, hab.ne, hab.ne', hbc.ne, hbc.ne', hax.ne, hax.ne', hcx.ne, hcx.ne', hac, hac.symm,
+         simp [hf, hab.ne, hab.ne', hbc.ne, hbc.ne', hax.ne, hax.ne', hcx.ne, hcx.ne', hac,
+          hac.symm,
           hxb, hxb.symm])
   have fadj : ∀ i, H.Adj (f i) (f (i + 1)) := by
     intro i

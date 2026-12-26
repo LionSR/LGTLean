@@ -14,12 +14,12 @@ of `LGTLean/Net/EulerianRelations.lean` are all relations between these states
 (`ManyBody.EulerianState.isExact`). So the dimension of their span is the number of the Eulerian
 orientations minus `|V| + 2` (`ManyBody.EulerianState.finrank_span_ket_add_eq`).
 
-For the checkerboard lattice on an `a × b` torus with `a, b ≥ 2` this is the number of the six-vertex
-configurations minus `a b + 2` (`ManyBody.EulerianState.finrank_span_ket_torus_add_eq`), for example
-`18 - 6 = 12` on the `2 × 2` torus. This answers the question left open in arXiv:2607.15813v1
-(`combined_RVB.tex`, line 284) whether the number of independent states is "outright equal" to the
-number of these configurations, and it explains the rank "slightly smaller" than expected that was
-found there for small lattices (line 417).
+For the checkerboard lattice on an `a × b` torus with `a, b ≥ 2` this is the number of the
+six-vertex configurations minus `a b + 2` (`ManyBody.EulerianState.finrank_span_ket_torus_add_eq`),
+for example `18 - 6 = 12` on the `2 × 2` torus. This answers the question left open in
+arXiv:2607.15813v1 (`combined_RVB.tex`, line 284) whether the number of independent states is
+"outright equal" to the number of these configurations, and it explains the rank "slightly smaller"
+than expected that was found there for small lattices (line 417).
 
 The condition on the connectivity cannot be left out: two copies of `K₅` without an edge, joined by
 two edges, have 46 relations by computer, and `|V| + 2 = 12`.
@@ -37,12 +37,12 @@ affine functions have to be compared.
   do. So the difference `γ` of the linear parts at a vertex `v` vanishes on a flow that passes
   through `v` in both ways and through another vertex in one of its two ways. By a count of
   dimensions there is a flow `z ≠ 0` that passes through `v` in both ways, with `γ(z) = 0` and
-  `z = 0` at one edge. If `γ` is not zero on the flows that pass through `v` in both ways, a multiple
-  of `z` corrects any of them, unless `z` itself passes through every other vertex in both ways. But
-  then the absolute value of `z` is the same on all edges, and `z = 0`.
+  `z = 0` at one edge. If `γ` is not zero on the flows that pass through `v` in both ways, a
+  multiple of `z` corrects any of them, unless `z` itself passes through every other vertex in both
+  ways. But then the absolute value of `z` is the same on all edges, and `z = 0`.
 * *Three vertices* (`linear_const_of_three`). There are at most two orientations for which two given
-  edges point to the vertex. If the functions do not fit, there is a relation between the states of one
-  orientation and its reversal, and these are independent.
+  edges point to the vertex. If the functions do not fit, there is a relation between the states of
+  one orientation and its reversal, and these are independent.
 * *Two vertices.* There is only one such orientation. *One vertex*: this is a computation.
 
 The file mentions no gauge theory and is to be moved to QICLean.
@@ -206,8 +206,8 @@ theorem affine_add (α : ℂ) (β β' : E → ℂ) (κ : ℂ) (S : E → Bool) :
   exact sum_congr rfl fun e _ ↦ by ring
 
 omit [Fintype V] in
-/-- The difference between a relation and an affine function made of two affine functions for the two
-splittings at a vertex. -/
+/-- The difference between a relation and an affine function made of two affine functions for the
+two splittings at a vertex. -/
 theorem residual [LinearOrder E] (h : Star ends v x)
     {ε c : (E → Bool) → ℂ} {α : ℂ} {β γ : E → ℂ}
     (hB : ∀ S, IsBalanced ends S → Passes (x ∘ permB) S → c S = ε S * affine α β S)
@@ -788,8 +788,8 @@ theorem affine_sub (α α' : ℂ) (β β' : E → ℂ) (S : E → Bool) :
   simp only [affine, sub_mul, sum_sub_distrib]
   ring
 
-/-- The relations of a graph with at least two vertices are affine, if this holds for all graphs that
-arise by splitting a vertex. -/
+/-- The relations of a graph with at least two vertices are affine, if this holds for all graphs
+that arise by splitting a vertex. -/
 theorem isExact_of_split [LinearOrder E] [Nontrivial V] (h4 : IsFourRegular ends)
     (hc : IsFourEdgeConnected ends)
     (ih : ∀ (v : V) (x : Fin 4 → E × Bool) (h : Star ends v x) [Fintype (Away x ⊕ Bool)]
