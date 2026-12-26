@@ -92,3 +92,32 @@ No error found. Two things to write out:
 
 On the range of the mass: the theorem for light quarks in Lean (`LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`) needs `|m| ≥ c t₀/g`, because of the plaquettes, and not only
 `|m| ≥ c J`. This is still small against `E₁`, so the flux steps with a mass in the denominators would reach it.
+
+## 8. The false vacuum: what is proved and what is open
+
+**Proved in Lean.** For `N ≥ 3`, every `D ≥ 1`, even `L`, `θ ≤ x₀ a`, `0 < m ≤ x₀ θ`, `m N ≤ j` and `4 m N L^D > j` there is a
+gauge-invariant unit vector `Φ` whose staggered density is at most `-(1 - ε)` at every vertex, whose electric energy is small on
+every link, and in which the mean of every even local operator `A` on a set `Y` obeys
+`|⟨A(t)⟩ - ⟨A⟩| ≤ C (|Y| + 1)² j t (1 + v t)^D e^{-5 j/(4 m N)} ‖A‖`, with `x₀` and `C` independent of `L`, `m`, `θ`, `a`
+(`LGT.YangMills.exists_falseVacuum_lifetime_torus`, `LGTLean/Examples/FalseVacuumLifetime.lean`). The proof stops the removal
+of the creators from `B` at the sets with `4 m N |X| ≤ j`; the terms of the larger sets carry the factor `e^{-5 |X|}`. The
+rate 5 is a choice of the constants. This is a lower bound of the lifetime. It says nothing about the decay itself, and
+nothing about uniqueness: `Φ` is one state, not a definition of the false vacuum.
+
+**Open: the exponent.** A region of `n` vertices with the filling `A` inside `B` gains the mass energy `m N n` and costs the energy of its
+walls. The proof uses only that this is at least the energy of one wall, so a region counts as small if
+`n` is at most of the order of `j/(m N)`, and the exponent is `j/(m N)` in every dimension. On the lattice the number of walls is
+at least of the order of `n^{1-1/D}` when the region fills less than half of the torus. With this bound the regions up to
+`n ~ (j/(m N))^D` still cost energy, which suggests a lifetime `exp(c (j/(m N))^D)`. That is an expectation, not a proof: the
+hypotheses of `LGT.PatternGap.exists_falseVacuum` ask for the energy of one wall on every connected set, the denominators would
+have to be bounded by the walls of the set itself, and the terms on a set would have to lose no more than a constant
+factor for each of its vertices.
+
+For `D ≥ 2` the analogous exponent is known in other models. Yin, Surace and Lucas (arXiv:2408.05261, Section "False vacuum decay",
+theorem with the label `thm:Ising_t_d`) treat the Ising model in `d` dimensions with a perturbation of finite range
+and local norm `ε'` and obtain a lifetime of at least `exp((Δ'/ε')^d)` up to constants; their appendix has commuting projector
+Hamiltonians of finite range on qudits. Their theorem does not apply here: the
+link spaces are infinite-dimensional and the electric energy is unbounded, and in their exponent `ε'` is the norm of the whole
+perturbation, whereas here it is the mass alone that must be small compared with `j` for the time to be long. The general theory
+of slow heating (arXiv:1509.05386) is, by its abstract, a theory of quantum
+spin systems.

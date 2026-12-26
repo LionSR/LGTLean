@@ -137,7 +137,7 @@ theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fin
     have h1 := hs e
     rw [← h] at h1
     cases h2 : s (Λ.src e) <;> simp [h2] at h1
-  obtain ⟨U₁, Q, W, v, E', hW, hWs, hWw, hU₁eq, hQx, hU₁F, -, hU₁N, hU₁C⟩ :=
+  obtain ⟨U₁, Q, W, v, E', hW, hWs, hWw, hU₁eq, hQx, hU₁F, -, hU₁N, hU₁C, -⟩ :=
     hm.exists_wall_form_of_le (Ji := a * c / 4) hb hc hUl r hu hM hut htr hQ hne hp hCj hCt ha hθ ht
       hβ hK le_rfl hk hd hκ.le hw1 hwall
   rw [← hJ] at hW hQx hU₁F hU₁N hU₁C

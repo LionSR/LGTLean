@@ -170,10 +170,10 @@ small. Then for `H = ∑_b h_b + ∑_X V_X` there are a unitary operator `U`, a 
 operators `G_X ∈ 𝒞_X` and an operator `W` with `‖W‖ ≤ η` such that `Φ = U* 1_q` satisfies
 `H Φ = E Φ + U* (∑_X G_X + W) U Φ`, and
 
-`∑_{X ∋ e} e^{κ₀ |X| / 4} ‖G_X‖ ≤ C₀ α J e^{-κ₀ n / 4}`
+`∑_{X ∋ e} e^{3 κ₀ |X| / 8} ‖G_X‖ ≤ C₀ α J e^{-κ₀ n / 8}`
 
 for every site `e`. `U` is quasi-local relative to the energies, and `U*` is quasi-local in the
-norm. -/
+norm at the rates between `κ₀ / 4` and `κ₀ / 2`. -/
 theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ} {n₀ n : ℕ}
@@ -196,12 +196,12 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
         (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
           (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
         (∀ X, G X ∈ 𝒞 X) ∧ (∀ X, IsSelfAdjoint (G X)) ∧
-        HasWeight (κ₀ / 4) (fun X ↦ ‖G X‖) (C₀ * α * J * Real.exp (-(κ₀ / 4 * n))) ∧ ‖W‖ ≤ η ∧
+        HasWeight (3 * κ₀ / 8) (fun X ↦ ‖G X‖) (C₀ * α * J * Real.exp (-(κ₀ / 8 * n))) ∧ ‖W‖ ≤ η ∧
         (∀ x, (∑ b, h b x : ℝ) * star U (ketL2 q) x + (∑ X, V X) (star U (ketL2 q)) x =
           E * star U (ketL2 q) x +
             (star U * (∑ X, G X + W) * U) (star U (ketL2 q)) x) ∧
         IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U ∧
-        IsNormLocal 𝒞 (κ₀ / 2) (κ₀ / 4) (C₀ * α) (star U) := by
+        ∀ ρ, κ₀ / 4 ≤ ρ → ρ ≤ κ₀ / 2 → IsNormLocal 𝒞 ρ (ρ - κ₀ / 4) (C₀ * α) (star U) := by
   -- the constants, as in `exists_vacuum_transform`
   set m : ℝ := min κ₀ 1 with hm
   have hm0 : 0 < m := lt_min hκ one_pos
@@ -239,12 +239,12 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
   have hv0 := hs'.bounded.nonneg
   have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).2
   refine ⟨U, W, E + ∑ b, h b q + ∑ X, d' X, G, hU.mem_unitary, hF, hG, hGs, ?_, hW, fun x ↦ ?_,
-    hQ.mono le_rfl hC1, hN.mono le_rfl hC1⟩
+    hQ.mono le_rfl hC1, fun ρ hρ hρc ↦ (hN ρ hρ hρc).mono le_rfl hC1⟩
   · -- the weight
     have h1 : HasWeight (κ₀ / 2) (fun X ↦ 3 * J * ((1 + X.card) * v' X)) (3 * J * (b₀ * α)) :=
       (hs'.weight.mono (fun X ↦ mul_nonneg (by positivity) (hv0 X)) hc le_rfl).const_mul
         (by positivity)
-    have h2 := sum_norm_le_of_large (c' := κ₀ / 4) (by linarith) (fun X hX ↦ hG0 X (hn X hX))
+    have h2 := sum_norm_le_of_large (c' := 3 * κ₀ / 8) (by linarith) (fun X hX ↦ hG0 X (hn X hX))
       (fun X ↦ (hGn X).trans (by
         have h3 : max (labelEnergy (energyLabel h I X q)) J ≤ J * (1 + X.card) :=
           max_le ((hqJ X).trans (by nlinarith)) (by
@@ -254,7 +254,7 @@ theorem exists_falseVacuum {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 <
         calc _ ≤ 3 * (v' X * (J * (1 + X.card))) := by linarith
           _ = 3 * J * ((1 + X.card) * v' X) := by ring)) h1
     refine h2.mono (fun X ↦ norm_nonneg _) le_rfl ?_
-    rw [show κ₀ / 2 - κ₀ / 4 = κ₀ / 4 by ring, mul_comm]
+    rw [show κ₀ / 2 - 3 * κ₀ / 8 = κ₀ / 8 by ring, mul_comm]
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
     have h5 : 0 ≤ 4000 / (θ * δ ^ 2) * (α * J) := by positivity
     calc 3 * J * (b₀ * α) = 3 * b₀ * (α * J) := by ring

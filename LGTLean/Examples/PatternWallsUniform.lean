@@ -151,7 +151,9 @@ theorem IsQuarkModel.exists_wall_form_of_le
         (1100 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U ∧
       IsNearlyLocal 𝒞 (8 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U ∧
       HasConjBound 𝒞 (wallRate (Fintype.card n) κ₀ - 4)
-        (4 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U := by
+        (4 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U ∧
+      HasLocalInverse 𝒞 (wallRate (Fintype.card n) κ₀ - 4) 4
+        (1100 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U := by
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hC := hm.flux_pos
   have hK0 : 0 ≤ K := zero_le_one.trans hK
@@ -200,7 +202,7 @@ theorem IsQuarkModel.exists_wall_form_of_le
       (by linarith [wallRate_nonneg (Fintype.card n) hκ₀])
   rw [hJN] at hWw
   refine ⟨U, Q, W, v, E', hW, hWs, ?_, hUe, hQd, hinv, by simpa using hql, hnl.1,
-    by simpa using hnl.2⟩
+    by simpa using hnl.2.1, by simpa using hnl.2.2⟩
   have h3 : wallRate (Fintype.card n) κ₀ - 4 * 1 -
       2 * Real.log ((Fintype.card n + 1 : ℕ) : ℝ) = κ₀ := by
     rw [wallRate]; ring
