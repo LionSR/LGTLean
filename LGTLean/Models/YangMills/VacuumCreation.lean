@@ -14,7 +14,8 @@ import LGTLean.Reduction.Digital.TrotterMatter
 
 Consider a lattice gauge theory with fermions of masses `m_v` of either sign, on the untruncated
 link spaces. The bare vacuum has the vertices with a negative mass filled, the others empty, and no
-flux (`LGT.YangMills.bareVacuum`). Let `C` be the Casimir value of the representation of the fermions.
+flux (`LGT.YangMills.bareVacuum`). Let `C` be the Casimir value of the representation of the
+fermions.
 
 * The hopping term of a link creates states with the electric energy `C` on this link and no flux on
   the others (`LGT.YangMills.link_of_repr_hopTerm`). Their mass energy is `|m_x| + |m_y|` above the
