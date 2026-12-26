@@ -401,6 +401,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2612.27851v1](https://arxiv.org/abs/2612.27851v1) | Quantum chaos in two-dimensional constrained systems with subsystem symmetries | A. Panda, A. Chattopadhyay, A. Sen, K. Sengupta | `Main_SciPost_LaTeX.tex` | CC BY 4.0 |
 | [arXiv:1112.3588v1](https://arxiv.org/abs/1112.3588v1) | On the sign problem in 2D lattice super Yang--Mills | Simon Catterall, Richard Galvez, Anosh Joseph, Dhagash Mehta | `signv1.tex` | arXiv nonexclusive |
 | [arXiv:1501.06706v1](https://arxiv.org/abs/1501.06706v1) | Lattice simulations of G_2-QCD at finite density | Bjoern H. Wellegehausen, Lorenz von Smekal | `paper.tex` | arXiv nonexclusive |
+| [arXiv:0907.1915v2](https://arxiv.org/abs/0907.1915v2) | Nuclear Physics from lattice QCD at strong coupling | Philippe de Forcrand, Michael Fromm | `scQCD.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:hep-lat/0211018v2](https://arxiv.org/abs/hep-lat/0211018v2) | Lattice gauge theory with baryons at strong coupling | Barak Bringoltz, Benjamin Svetitsky | `baryons.tex` | assumed 1991–2003 |
+| [arXiv:hep-lat/0612010v1](https://arxiv.org/abs/hep-lat/0612010v1) | Chiral crystals in strong-coupling lattice QCD at nonzero chemical potential | Barak Bringoltz | `strong_coupling_MF.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

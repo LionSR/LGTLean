@@ -31,6 +31,7 @@ import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
 import LGTLean.Examples.BaryonDecay
+import LGTLean.Examples.BaryonOnset
 import LGTLean.Examples.BosonicLinkPhases
 import LGTLean.Examples.ChargeConjugation
 import LGTLean.Examples.ChargeDecay
@@ -1120,6 +1121,7 @@ import LGTLean.Models.TruncatedU1.GaussRotation
 import LGTLean.Models.TruncatedU1.PowerProtection
 import LGTLean.Models.TruncatedU1.StrongCouplingEffective
 import LGTLean.Models.TruncatedU1.StrongCouplingSecondOrder
+import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
