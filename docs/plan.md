@@ -3983,8 +3983,14 @@ The gap at fractional filling (`Models/YangMills/TwistOperator.lean`, `Models/Ya
 `Examples/FillingGapTorus.lean`, `Examples/HalfFillingRing.lean`, record in [`conjectures/filling_gap.md`](conjectures/filling_gap.md)): on a lattice with
 a periodic direction of length `L` and a number of baryons per step that is not an integer, the gap of a gauge theory with
 `N` colours and the center `ℤ_N` is at most `4 π² t₀ S/(N L²)`, for `S` links along the direction, at every coupling.
-Left: a cross section that grows with `L`, which needs the argument of Hastings with a propagation bound.
 `Reduction/TwistedGroundState.lean` is to be moved to QICLean.
+
+The same in every dimension, for a cross section of any size (`Reduction/{ChargeEnds,ChargeIndex,RingFilling}.lean`,
+`Examples/{FillingIndex,FillingIndexTorus}.lean`, record in
+[`conjectures/filling_index.md`](conjectures/filling_index.md)): for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d`
+with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
+(`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
+moved to QICLean. Left: several nearly degenerate vacua.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
