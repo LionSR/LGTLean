@@ -112,6 +112,8 @@ For every compact matrix group with canonical fermions, on a finite lattice of a
 
 *The area law for `H + h_j`* on lattices placed in the plane is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected` (`Examples/SelectedVacuumAreaLaw.lean`): the ground state `χ_j` of `H + h_j` satisfies the area law, with the same hypotheses. **It does not bound the entropy of `v_j`.**
 
+*On the torus* the same is `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus` (`Examples/SelectedVacuumTorus.lean`), for all rectangles `a' × b'`, with the bound `C (a' + b')`. The hypotheses on the low states have the form of the conclusions of `LGT.PatternGap.exists_isGappedGroundSpaceOn`: a gap above at most `q` states whose energies lie in a window of width `δ ≤ δ₀`, and a bound of the mean electric energy of every link in every state of `W`. For two vacua, `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_selected_torus_pair` asks only for two normalized states of `W` in which the expectation values of the order parameter differ by at least `ε`; the basis `v_1`, `v_2` is a conclusion. The gap, (M) and the order parameter remain hypotheses.
+
 **Not in Lean** for gauge theories: (M) from the translations of the torus, and the entropy after a nearly local operator (next section), which is the step from `χ_j` to the states in `W`.
 
 ### Step 3 with infinitely many states at a site
