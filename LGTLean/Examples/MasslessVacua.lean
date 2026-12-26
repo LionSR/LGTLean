@@ -231,7 +231,7 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
   have hτ0 : 0 ≤ τ := by
     rw [hτ]
     exact mul_nonneg (termConstant_nonneg _ _ _ _ _ hc (zero_le_one.trans hK)) (by positivity)
-  obtain ⟨U, Q, W, v, E', hW, hWs, hWw, hUeq, hQx, hUF, hUQ, hUN⟩ :=
+  obtain ⟨U, Q, W, v, E', hW, hWs, hWw, hUeq, hQx, hUF, hUQ, hUN, -⟩ :=
     hm.exists_wall_form_of_le (Ji := a * c / 4) hb hc hUl r hu hM hut htr hQ hne hp hCj hCt ha hθ ht
       hβ hK le_rfl hk hd hκ.le hw1 hwall
   rw [← hJ] at hW hQx hUF hUQ hUN

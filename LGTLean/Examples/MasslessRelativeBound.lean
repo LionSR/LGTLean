@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MasslessVacua
+import LGTLean.Reduction.ExponentialMoment
 
 /-!
 # A lower bound of the Hamiltonian of massless quarks by the energy of the walls
@@ -52,7 +53,12 @@ the configurations. Let `j = θ²/(a C)`, `J = N j`, `u₀ = ∑_b h_b` the ener
   domain of `H`;
 * there is a gauge-invariant unit vector `χ` with `‖H χ - E₀ χ‖ ≤ y j / 2`;
 * `‖U A - A U‖ ≤ (B w + 8 τ) |X₀| ‖A‖` for every bounded function `A` of the states of the sites in
-  `X₀`. -/
+  `X₀`;
+* **exponential moments of a number of defects**: if `N` is a number of local defects
+  (`LGT.PatternGap.IsLocalCount`), each of which costs an energy of at least `j` in `u₀`, then for
+  every gauge-invariant eigenvector `ψ` of `H` with the eigenvalue `λ`, `0 ≤ s`, `(s + 2) z ≤ κ₀` and
+  `w ≤ 1/2`,
+  `‖e^{s N} ψ‖² ≤ exp (2 s (λ - E₀ + δ + 2 w j |𝔼|) / ((1 - w) j) + 8 τ |𝔼|) ‖ψ‖²`, `𝔼 = E ⊔ V`. -/
 theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -98,10 +104,20 @@ theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fin
           ‖χ‖ = 1 ∧ ∃ φ : ConfigL2 (E ⊕ V) (κ × Finset n), ‖φ‖ ≤ δ ∧
           ∀ x, MatterLattice.latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x * χ x +
             (∑ i, quarkTerm b Λ plaq β t r i) χ x = E₀ * χ x + φ x) ∧
-        ∀ (X₀ : Finset (E ⊕ V)) (f : (E ⊕ V → κ × Finset n) → ℂ)
+        (∀ (X₀ : Finset (E ⊕ V)) (f : (E ⊕ V → κ × Finset n) → ℂ)
           (A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)),
           (∀ ψ x, A ψ x = f x * ψ x) → (∀ x y, (∀ s ∈ X₀, x s = y s) → f x = f y) →
-          ‖U * A - A * U‖ ≤ (B * w + 8 * τ) * X₀.card * ‖A‖ := by
+          ‖U * A - A * U‖ ≤ (B * w + 8 * τ) * X₀.card * ‖A‖) ∧
+        ∀ {N : (E ⊕ V → κ × Finset n) → ℕ} {m z : ℕ} (hm : ∀ x, N x ≤ m), IsLocalCount N z →
+          (∀ x, j * N x ≤ ∑ i, patternEnergy Λ o u J (a * c / 4) i x) →
+          ∀ {s' : ℝ}, 0 ≤ s' → (s' + 2) * z ≤ κ₀ → w ≤ 1 / 2 →
+          ∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ
+              (fun _ : V ↦ FermionFock.matter D) o ∅, ∀ lam : ℝ,
+            (∀ x, MatterLattice.latticeEnergy ev (fun _ ↦ a) (fun _ _ ↦ 0) x * ψ x +
+              (∑ i, quarkTerm b Λ plaq β t r i) ψ x = lam * ψ x) →
+            ‖expCount N hm s' ψ‖ ^ 2 ≤ Real.exp (2 * s' * ((lam - E₀ + δ +
+              2 * w * (j * Fintype.card (E ⊕ V))) / ((1 - w) * j)) +
+                8 * τ * Fintype.card (E ⊕ V)) * ‖ψ‖ ^ 2 := by
   obtain ⟨w₀, B, hw₀, hB, hBw, H⟩ := exists_transform hκ
   refine ⟨w₀, B, hw₀, hB, hBw.trans (by norm_num), ?_⟩
   intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K w τ δ k d Cj r hm hut htr hs hconn hp
@@ -121,11 +137,11 @@ theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fin
     have h1 := hs e
     rw [← h] at h1
     cases h2 : s (Λ.src e) <;> simp [h2] at h1
-  obtain ⟨U₁, Q, W, v, E', hW, hWs, hWw, hU₁eq, hQx, hU₁F, -, hU₁N⟩ :=
+  obtain ⟨U₁, Q, W, v, E', hW, hWs, hWw, hU₁eq, hQx, hU₁F, -, hU₁N, hU₁C⟩ :=
     hm.exists_wall_form_of_le (Ji := a * c / 4) hb hc hUl r hu hM hut htr hQ hne hp hCj hCt ha hθ ht
       hβ hK le_rfl hk hd hκ.le hw1 hwall
-  rw [← hJ] at hW hQx hU₁F hU₁N
-  rw [← hτ] at hU₁N
+  rw [← hJ] at hW hQx hU₁F hU₁N hU₁C
+  rw [← hτ] at hU₁N hU₁C
   have hw0 : 0 ≤ w := by
     have h1 : 0 ≤ wallConstant (Fintype.card n) M k d c C K κ₀ := by
       have h2 := termConstant_nonneg (Fintype.card n) M k d κ₀ hc (zero_le_one.trans hK)
@@ -175,7 +191,7 @@ theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fin
     change _ = u true e _ + (u false e _ + 0 * _)
     ring
   refine ⟨U₂ * U₁, E₂ + E', mul_mem hU₂ hU₁u, fun ψ hψ ↦ ?_, fun ψ hψ φ hφ ↦ ?_, ?_,
-    fun X₀ f A hA hf ↦ ?_⟩
+    fun X₀ f A hA hf ↦ ?_, fun {N m z} hNm hN hjN {s'} hs' hsz hw2 ψ hψ lam hψe ↦ ?_⟩
   · exact hU₂F F hFc h𝒞F _ (hU₁F F hFc h𝒞F ψ hψ)
   · -- the lower bound
     have h1 := hU₁eq.isConjugate ψ φ fun x ↦ (hφ x).trans (hlat ψ hψ x)
@@ -236,6 +252,110 @@ theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fin
       X₀ A fun X hX O hO ↦ ?_).trans (le_of_eq (by ring))
     exact (commute_of_diagonal r hA hf (Finset.disjoint_iff_inter_eq_empty.2
       ((Finset.inter_comm _ _).trans (Finset.not_nonempty_iff_eq_empty.1 hX))) hO).symm
+  · -- the exponential moments
+    have h𝒞0 : 𝒞 ∅ = ⊥ := by
+      refine (Submodule.eq_bot_iff _).2 fun O hO ↦ eq_zero_of_mem_symmetricSpace ?_ hO
+      rintro ⟨F, hF, h0⟩
+      obtain ⟨e, he⟩ := hF.1
+      have h1 : (.inl e : E ⊕ V) ∈ F.biUnion (hopSites Λ) :=
+        Finset.mem_biUnion.2 ⟨e, he, inl_mem_hopSites.2 rfl⟩
+      rw [← h0] at h1
+      exact Finset.notMem_empty _ h1
+    have hoff : ∀ X, ∀ O ∈ 𝒞 X, ∀ x y : E ⊕ V → κ × Finset n, (∃ e ∉ X, x e ≠ y e) →
+        O (ketL2 y) x = 0 := fun X O hO x y hxy ↦ by
+      by_cases hX : X ∈ linkSupports Λ
+      · exact (mem_fermionRegion_iff.1 ((mem_symmetricSpace hX).1 hO).1).1.1 x y hxy
+      · rw [eq_zero_of_mem_symmetricSpace hX hO]
+        rfl
+    have hW0 : W ∅ = 0 := by simpa [h𝒞0] using hW.mem ∅
+    have hWX : ∀ X, ∀ x y : E ⊕ V → κ × Finset n, (∃ e ∉ X, x e ≠ y e) → W X (ketL2 y) x = 0 :=
+      fun X ↦ hoff X _ (hW.mem X)
+    have hcol := hW.column
+    rw [hJN] at hcol
+    -- the energy `E₂` from above
+    have hE₂ : E₂ ≤ δ + w * (j * Fintype.card (E ⊕ V)) := by
+      set p : E ⊕ V → κ × Finset n := pattern o s with hp'
+      have h1 : ∀ x, (∑ i, patternEnergy Λ o u J (a * c / 4) i x : ℝ) *
+          ‖(ketL2 p : ConfigL2 (E ⊕ V) (κ × Finset n)) x‖ ^ 2 = 0 := fun x ↦ by
+        by_cases hx : x = p
+        · rw [hx, Finset.sum_eq_zero fun i _ ↦ hE.pattern_eq_zero hs i, zero_mul]
+        · rw [ketL2_apply, ite_eq_right hx, norm_zero, zero_pow two_ne_zero, mul_zero]
+      have hk1 : ‖(ketL2 p : ConfigL2 (E ⊕ V) (κ × Finset n))‖ = 1 := orthonormal_ketL2.1 p
+      obtain ⟨-, h2⟩ := hform (ketL2 p) 0 fun x ↦ by
+        by_cases hx : x = p
+        · rw [hx, Finset.sum_eq_zero fun i _ ↦ hE.pattern_eq_zero hs i]
+          simp
+        · rw [ketL2_apply, ite_eq_right hx, mul_zero]
+          rfl
+      have h3 := abs_inner_sum_le hj0.le hE.nonneg patternSupport_nonempty hWs hW0 hW.nonneg hcol
+        (a := w) (fun e ↦ (Finset.sum_le_sum fun X _ ↦ le_mul_of_one_le_left (hW.nonneg X)
+          (Real.one_le_exp (by positivity))).trans (hWw e)) (φ := ketL2 p)
+        (by simp only [h1]; exact summable_zero)
+      simp only [h1, tsum_zero, hk1, one_pow, mul_one, zero_add] at h3
+      have h4 : 0 ≤ (1 - B * w) * ∑' x, (∑ i, patternEnergy Λ o u J (a * c / 4) i x) *
+          ‖U₂ (ketL2 p) x‖ ^ 2 := by
+        have h5 := (mul_le_mul_of_nonneg_left hw hB).trans hBw
+        exact mul_nonneg (by linarith) (tsum_nonneg fun x ↦
+          mul_nonneg (Finset.sum_nonneg fun i _ ↦ hE.nonneg i x) (sq_nonneg _))
+      rw [hk1, one_pow, mul_one, mul_one, zero_add, ← hδ] at h2
+      linarith [(abs_le.1 h3).2]
+    set χ := U₁ ψ with hχ
+    have h1 : ∀ x, (∑ i, patternEnergy Λ o u J (a * c / 4) i x : ℝ) * χ x + (∑ X, W X) χ x =
+        ((lam - E' : ℝ) : ℂ) * χ x := fun x ↦ by
+      set φ : ConfigL2 (E ⊕ V) (κ × Finset n) :=
+        (lam : ℂ) • ψ - (∑ i, quarkTerm b Λ plaq β t r i) ψ with hφ
+      have h2 := hU₁eq.isConjugate ψ φ (fun x ↦ by
+        rw [← hlat ψ hψ x]
+        change (lam : ℂ) * ψ x - (∑ i, quarkTerm b Λ plaq β t r i) ψ x = _
+        linear_combination -hψe x) x
+      have h3 : U₁ φ + U₁ ((∑ i, quarkTerm b Λ plaq β t r i) ψ) = (lam : ℂ) • χ := by
+        rw [← map_add, hφ, sub_add_cancel, map_smul]
+      rw [h3] at h2
+      change (lam : ℂ) * χ x = _ * χ x + ((∑ X, W X) χ x + Q χ x) at h2
+      rw [hQx] at h2
+      push_cast at h2 ⊢
+      linear_combination -h2
+    have h2 := norm_expCount_sq_le hNm hN hj0.le hE.nonneg patternSupport_nonempty hWs hW0 hWX
+      hW.nonneg hcol hWw (by linarith) hj0 hjN hs' hsz h1
+    -- the way back
+    have h3 : ‖expCount N hNm s' ψ‖ ≤
+        Real.exp (4 * τ * Fintype.card (E ⊕ V)) * ‖expCount N hNm s' χ‖ := by
+      have h4 : κ₀ ≤ wallRate (Fintype.card n) κ₀ - 4 := by
+        have h5 : 0 ≤ Real.log ((Fintype.card n + 1 : ℕ) : ℝ) := Real.log_natCast_nonneg _
+        rw [wallRate]
+        linarith
+      obtain ⟨-, h5⟩ := hU₁C _ _ (expCount_mul_neg (hM := hNm) s') (expCount_neg_mul s') h𝒞0
+        fun X O hO ↦ (hN.norm_conj_le (hM := hNm) (hoff X O hO) s').trans (by
+          rw [abs_of_nonneg hs']
+          refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_right (hsz.trans h4) (Nat.cast_nonneg _))
+      have h6 : expCount N hNm s' ψ = (expCount N hNm s' * star U₁ * expCount N hNm (-s'))
+          (expCount N hNm s' χ) := by
+        change _ = expCount N hNm s' (star U₁ ((expCount N hNm (-s') * expCount N hNm s') χ))
+        rw [expCount_neg_mul]
+        change _ = expCount N hNm s' (star U₁ (U₁ ψ))
+        rw [h12]
+      rw [h6]
+      exact (ContinuousLinearMap.le_opNorm _ _).trans
+        (mul_le_mul_of_nonneg_right h5 (norm_nonneg _))
+    have hw1' : 0 < (1 - w) * j := mul_pos (by linarith) hj0
+    calc _ ≤ (Real.exp (4 * τ * Fintype.card (E ⊕ V)) * ‖expCount N hNm s' χ‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) h3 2
+      _ = Real.exp (8 * τ * Fintype.card (E ⊕ V)) * ‖expCount N hNm s' χ‖ ^ 2 := by
+          rw [mul_pow, ← Real.exp_natCast_mul]
+          congr 2
+          push_cast
+          ring
+      _ ≤ Real.exp (8 * τ * Fintype.card (E ⊕ V)) * (Real.exp (2 * s' * ((lam - E' +
+            w * (j * Fintype.card (E ⊕ V))) / ((1 - w) * j))) * ‖χ‖ ^ 2) := by gcongr
+      _ ≤ Real.exp (8 * τ * Fintype.card (E ⊕ V)) * (Real.exp (2 * s' * ((lam - (E₂ + E') + δ +
+            2 * w * (j * Fintype.card (E ⊕ V))) / ((1 - w) * j))) * ‖χ‖ ^ 2) := by
+          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2
+            (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right ?_ hw1'.le) (by positivity)))
+            (sq_nonneg _)) (Real.exp_pos _).le
+          linarith
+      _ = _ := by
+          rw [hχ, hn₁, ← mul_assoc, ← Real.exp_add, add_comm]
 
 end YangMills
 

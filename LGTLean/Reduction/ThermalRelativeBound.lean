@@ -146,6 +146,72 @@ theorem mean_energy_le_of_relative (h : IsThermalFamily u T β ψ lam p z) (hβ 
   rw [h8]
   exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
+/-- **Exponential moments of the energy from a relative bound.** The setting is that of
+`LGT.IsThermalFamily.mean_energy_le_of_relative`. For `0 ≤ r ≤ b₁ ≤ β` with
+`∑_{x ∈ S} e^{-c (b₁ - r) w(x)} ≤ Z₀`,
+
+`∑_k p_k e^{r (λ_k - E)} ≤ e^{2 b₁ ε} Z₀`. -/
+theorem tsum_exp_mul_le (h : IsThermalFamily u T β ψ lam p z)
+    {Z' : Type*} {w : Z' → ℝ} (hw : ∀ x, 0 ≤ w x) {S : Set Z'} {c E ε Z₀ r b₁ : ℝ} (hc : 0 ≤ c)
+    (hr : 0 ≤ r) (hr1 : r ≤ b₁) (hb₁ : b₁ ≤ β) (hε : 0 ≤ ε)
+    (hs : Summable (S.indicator fun x ↦ Real.exp (-((b₁ - r) * c * w x))))
+    (hZ : ∑' x, S.indicator (fun x ↦ Real.exp (-((b₁ - r) * c * w x))) x ≤ Z₀)
+    {χ : η → ℓ²(Z', ℂ)} (hχ : Orthonormal ℂ χ) (hS : ∀ k, ∀ x ∉ S, χ k x = 0) {q : η → ℝ}
+    (hq : ∀ k, HasSum (fun x ↦ w x * ‖χ k x‖ ^ 2) (q k)) (hrel : ∀ k, c * q k ≤ lam k - E + ε)
+    (hlow : ∃ k, lam k ≤ E + ε) :
+    Summable (fun k ↦ p k * Real.exp (r * (lam k - E))) ∧
+      ∑' k, p k * Real.exp (r * (lam k - E)) ≤ Real.exp (2 * b₁ * ε) * Z₀ := by
+  classical
+  have hsum := sum_exp_neg_energy_le hw (mul_nonneg (sub_nonneg.2 hr1) hc) hs hχ hS hq
+  obtain ⟨k₀, hk₀⟩ := hlow
+  -- the largest weight
+  obtain ⟨k₁, hk₁⟩ : ∃ k₁, ∀ k, p k ≤ p k₁ := by
+    have h1 := h.hasSum.summable.tendsto_cofinite_zero.eventually (gt_mem_nhds (h.weight_pos k₀))
+    have h2 : {k | p k₀ ≤ p k}.Finite :=
+      (Filter.eventually_cofinite.1 h1).subset fun k hk ↦ not_lt.2 hk
+    obtain ⟨k₁, h3, h4⟩ := h2.exists_maximalFor p _ ⟨k₀, le_refl (p k₀)⟩
+    refine ⟨k₁, fun k ↦ ?_⟩
+    by_cases h5 : p k₀ ≤ p k
+    · by_contra h6
+      exact h6 (h4 h5 (not_le.1 h6).le)
+    · exact (not_le.1 h5).le.trans h3
+  have hβ : 0 ≤ β := hr.trans (hr1.trans hb₁)
+  have hlog : ∀ k, Real.log (p k) = -(β * lam k) - Real.log z := fun k ↦ by
+    rw [h.weight_eq, Real.log_div (Real.exp_pos _).ne' h.pos.ne', Real.log_exp]
+  have hmin : ∀ k, β * lam k₁ ≤ β * lam k := fun k ↦ by
+    have h1 := Real.log_le_log (h.weight_pos k) (hk₁ k)
+    rw [hlog, hlog] at h1
+    linarith
+  -- the bound of one term
+  have h1 : ∀ k, p k * Real.exp (r * (lam k - E)) ≤
+      Real.exp (2 * b₁ * ε) * Real.exp (-((b₁ - r) * c * q k)) := fun k ↦ by
+    have h2 : Real.log (p k) ≤ -(b₁ * (lam k - E - ε)) := by
+      have h3 := Real.log_nonpos (h.weight_pos k₁).le (h.weight_le_one k₁)
+      rw [hlog] at h3
+      rw [hlog]
+      rcases hβ.eq_or_lt with h0 | h0
+      · have h4 : b₁ = 0 := le_antisymm (hb₁.trans h0.ge) (hr.trans hr1)
+        rw [← h0] at h3 ⊢
+        rw [h4]
+        linarith
+      · have h4 : lam k₁ ≤ lam k := le_of_mul_le_mul_left (hmin k) h0
+        have h5 : lam k₁ ≤ E + ε := (le_of_mul_le_mul_left (hmin k₀) h0).trans hk₀
+        have h6 := mul_le_mul_of_nonneg_right hb₁ (sub_nonneg.2 h4)
+        have h7 := mul_le_mul_of_nonneg_left h5 (hr.trans hr1)
+        linarith
+    rw [← Real.exp_log (h.weight_pos k), ← Real.exp_add, ← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    have h3 := mul_le_mul_of_nonneg_left (hrel k) (sub_nonneg.2 hr1)
+    have h4 : 0 ≤ r * ε := mul_nonneg hr hε
+    linarith
+  have h2 := summable_of_sum_le (fun k ↦ (Real.exp_pos _).le) hsum
+  have h3 := (h2.mul_left (Real.exp (2 * b₁ * ε)))
+  have h4 : ∀ k, 0 ≤ p k * Real.exp (r * (lam k - E)) := fun k ↦
+    mul_nonneg (h.weight_pos k).le (Real.exp_pos _).le
+  refine ⟨h3.of_nonneg_of_le h4 h1, ((h3.of_nonneg_of_le h4 h1).tsum_le_tsum h1 h3).trans ?_⟩
+  rw [tsum_mul_left]
+  exact mul_le_mul_of_nonneg_left ((h2.tsum_le_of_sum_le hsum).trans hZ) (Real.exp_pos _).le
+
 /-- **An eigenvalue near an approximate eigenvector.** Let the unit vector `χ` be in the closed span
 of the eigenvectors, and let `H χ = E χ + φ` with `‖φ‖ ≤ ε`. Then one of the eigenvalues is at most
 `E + ε`. -/
