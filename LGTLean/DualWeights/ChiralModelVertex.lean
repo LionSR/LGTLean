@@ -11,8 +11,8 @@ import Mathlib.Tactic
 
 P. V. Buividovich and A. Davody, arXiv:1705.03368, expand the principal chiral model on the lattice
 in the coupling, with the Cayley map. The vertices of the expansion with `2 v + 2` legs are the
-functions `V(q₁, …, q_{2v+1})` of equation `vertex_func_def` (TeX line 1690). They write (line 1712):
-"An important property of the vertex functions is that they are positive for all values of
+functions `V(q₁, …, q_{2v+1})` of equation `vertex_func_def` (TeX line 1690). They write (line
+1712): "An important property of the vertex functions is that they are positive for all values of
 `q₁, …, q_{2v+1}`. While we don't have an explicit proof of this statement, in our Monte-Carlo
 simulations with over `10¹⁴` Metropolis updates in total we have explicitly checked that the values
 of vertex function were always positive."
@@ -64,7 +64,8 @@ theorem sum_last (S : ℕ → ℝ) (n : ℕ) :
   have e1 : n + 1 - 1 - j = n - j := by omega
   have e2 : n - (n - j) = j := by omega
   have h : 4 * Real.sin ((S (n + 1) - S j) / 2) ^ 2 =
-      2 * (1 - (Real.cos (S (n + 1)) * Real.cos (S j) + Real.sin (S (n + 1)) * Real.sin (S j))) := by
+      2 * (1 - (Real.cos (S (n + 1)) * Real.cos (S j) +
+        Real.sin (S (n + 1)) * Real.sin (S j))) := by
     rw [← Real.cos_sub, Real.sin_sq_eq_half_sub, mul_div_cancel₀ _ (two_ne_zero' ℝ)]
     ring
   rw [e1, e2, neg_one_pow_sub hj', h]
