@@ -17,8 +17,8 @@ on a lattice with `L³` sites and `L` even, arXiv:2508.03802v1, `arXiv.tex`, tak
 fragment the stacks of layers with winding zero (lines 616-624), whose number is `N_largest = n₀^L`
 (`card_zeroStacks`; that they form one fragment is `reflTransGen_isFlip_iff`), and compares it with
 the dimension `N_total` of the sector. Its equation `eq:upper` (lines 641-646) reads
-`lim N_largest / N_total < lim e^{-L ln(5) / 2}`. Both limits are zero, and
-what the argument of the source gives is a claim on the rate:
+`lim N_largest / N_total < lim e^{-L ln(5) / 2}`. Both limits are zero, and what the argument of the
+source gives is a claim on the rate:
 ```
 -(1 / L) ln (N_largest / N_total) ≥ ln(5) / 2 = 0.804…   for large L.
 ```

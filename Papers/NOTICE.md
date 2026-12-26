@@ -325,6 +325,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1908.07486v1](https://arxiv.org/abs/1908.07486v1) | Lie-Schwinger block-diagonalization and gapped quantum chains: analyticity of the ground-state energy | S. Del Vecchio, J. Fröhlich, A. Pizzo, S. Rossi | `Analyticity_of_Energy-17-08-2019.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2007.07667v2](https://arxiv.org/abs/2007.07667v2) | Local iterative block-diagonalization of gapped Hamiltonians: a new tool in singular perturbation theory | Simone Del Vecchio, Juerg Froehlich, Alessandro Pizzo, Stefano Rossi | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/9710066v1](https://arxiv.org/abs/hep-lat/9710066v1) | Chiral Symmetry Breaking on the Lattice: a Study of the Strongly Coupled Lattice Schwinger Model | F. Berruto, G. Grignani, G. W. Semenoff, P. Sodano | `main.tex` | arxiv.org/licenses/assumed-1991-2003 |
+| [arXiv:2602.10205v1](https://arxiv.org/abs/2602.10205v1) | A web of exact mappings from RK models to spin chains | G. Singh, I. Sodemann | `RK_models.tex` | CC BY 4.0 |
+| [arXiv:2204.01740v1](https://arxiv.org/abs/2204.01740v1) | Height-conserving quantum dimer models | Z. Yan, Z. Y. Meng, D. A. Huse, A. Chan | `2022_04_04_dimer_paper1_arxiv_v1.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2607.09580v1](https://arxiv.org/abs/2607.09580v1) | Thermalization in a Height-Conserving Quantum Dimer Model | J. Feng, J. Ren, Z. Yan | `main.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
