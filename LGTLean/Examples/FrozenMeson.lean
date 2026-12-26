@@ -475,7 +475,10 @@ electric field. The energy of the meson is not a local minimum, since a quark th
 shortens the string.
 
 **What is not covered**: a quench from the bare meson, the electric energy itself, which is not
-bounded, an upper bound of the time, and several mesons. -/
+bounded, an upper bound of the time, and several mesons.
+
+The hypothesis `hHs` always holds, by
+`LGT.YangMills.MatterSites.isSelfAdjoint_sum_stringHop`. -/
 theorem exists_frozen_meson_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
