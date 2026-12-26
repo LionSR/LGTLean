@@ -155,17 +155,26 @@ The steps of the proof of the densities:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: the size of the gap above the two crystal states at `k = 1` and the order in them (section 6; the two states and a gap are proved); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
 
-## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
+## 6. The crystal for `d = 1`, `k = 1`
 
-**The claim is not in Lean.** This is a proof on paper; the constants were not worked out. In Lean are step 1, and step 3 as a general theorem (`LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`), whose hypotheses are not yet verified for the model.
-An earlier version of step 3 averaged the terms over the translation once, which is not enough; the present one (2026-12-26) replaces it.
+**The theorem in Lean** is `LGT.YangMills.IsQuarkLinkBasis.exists_crystal` (`LGTLean/Examples/QuarkMatterCrystal.lean`), for `SU(N)`, `N ≥ 3`, without truncation of the links, on the site picture of the gauge-invariant states. For every `ε > 0` there are `x₀, C₀ > 0`,
+which depend on `N` and `ε` only, such that for `θ ≤ x₀ Δ`, `Δ = min(σ, M)`, `|t_e| = τ ≤ θ`, hopping amplitudes invariant under the translation by two sites, and `12 L e^{-L/4} < 1 - ε`, there is `μ_c` (it may depend on `L`) with
+`|μ_c - M - 2τ²/(2M + σ)| ≤ C₀ θ⁴/Δ³`, and with `h = N(μ - μ_c)`, in the window `ε'W ≤ h ≤ (2 - ε')W` and for `θ⁵/Δ⁴ ≤ x₀ ε' W`:
+
+- `H - μ𝒩` has two orthonormal eigenvectors with energies in `[E₀, E₀ + 12 L e^{-L/4} J₂]`, `J₂ = min(h/2, W - h/2)`, and `H - μ𝒩 ≥ E₀ + (1 - ε) J₂` on the gauge-invariant vectors orthogonal to both, for all numbers of quarks together;
+- both have exactly `3NL/4` quarks.
+
+The bound on the couplings depends on the position in the window: with `τ = ρθ`, `W = Rτ⁴`, it is `θ ≤ x₀ ε' ρ⁴ R Δ⁴`, linear in the distance `ε'` from the ends.
+
+*Not in Lean:* the gap `(1 - ε) min(h, 2W - h)` of the claim below, which is twice as large, since walls come in pairs; that the two states have the order of the two alternating fillings; the corresponding statement for the closed operator on the Hilbert space.
+The rest of this section is the argument as it was written on paper, with notes on what is in Lean.
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
 vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
 
-*Claim.* For `ε > 0` there is `x₀(ε, N, M/σ)` such that for `θ ≤ x₀ min(σ, M)`, `θ ≤ 2|t_e|`, and `εW ≤ h ≤ (2 - ε)W`, the operator `H - μ𝒩` on the gauge-invariant states has exactly two low energies, at a distance
+*Claim (on paper; in Lean with the gap above).* For `ε > 0` there is `x₀(ε, N, M/σ)` such that for `θ ≤ x₀ min(σ, M)`, `θ ≤ 2|t_e|`, and `εW ≤ h ≤ (2 - ε)W`, the operator `H - μ𝒩` on the gauge-invariant states has exactly two low energies, at a distance
 `O(L e^{-cL}) W`, and all others are higher by at least `(1 - ε) min(h, 2W - h)`. The translation `S` maps the span of the two states to itself and exchanges, up to small terms, the two states of a basis in which every second vertex of `A` is filled.
 
 *The energies.* Relative to `n_z = 1` a vertex `z` with `n_z = 0` costs `h/2` and one with `n_z = 2` costs `W - h/2`. The number of `z` with `n_z ≠ 1`, that is of equal neighbours in a word of `ℓ` letters `0, 1` on a ring, is even for even `ℓ`. So the lowest
@@ -174,7 +183,7 @@ energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)
 *Step 1: four Schrieffer–Wolff steps instead of two* (now in Lean: `LGT.PatternGap.exists_effective_stage`). After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
 change the terms between the states without energy by the square of the creators, `O(a⁶J)`.
 
-*Step 2: the terms up to the fourth order need no rearrangement.* Between the states without energy they are functions `g_X(ν)` of the filling, since fillings are not connected. Write `g_X = Σ_{S ⊆ X ∩ A} c_X(S) ν_S`, `ν_S = Π_{i ∈ S} ν_i`. The sum over `X` is the
+*Step 2: the terms up to the fourth order need no rearrangement* (in Lean: `LGT.YangMills.MatterSites.HasFillingEnergy.wall`, `LGT.YangMills.MatterSites.exists_scaled_terms_of`). Between the states without energy they are functions `g_X(ν)` of the filling, since fillings are not connected. Write `g_X = Σ_{S ⊆ X ∩ A} c_X(S) ν_S`, `ν_S = Π_{i ∈ S} ν_i`. The sum over `X` is the
 function `Φ₀ + κ₁ Σ_i ν_i + W Σ_z ν_i ν_{i+1}` for every filling, and the coefficients of the `ν_S` are unique, so `Σ_X c_X(S)` is `κ₁` for one vertex, `W` for a pair of neighbours, and `0` for every other `S ≠ ∅`. So as functions on all configurations, with
 `ν_i` = "the vertex `i` is full", the terms add up to the sum of the wall energies exactly. A term `P_X g_X P_X` differs from `g_X` only where there is an energy of at least `J` inside `X`; this is a small perturbation relative to that energy.
 
@@ -198,17 +207,18 @@ The new family is equivariant again. In every step the size of the terms grows b
 *In Lean.* `LGT.PatternGap.IsBalancedPair` collects the properties used: the functions `d_i` of the cells with their signs, a symmetry that permutes them transitively and changes the signs, and `Σ_i d_i = Σ_z g_z` with functions `g_z` on the stars that vanish without energy. From these the splitting
 follows with the constant `3 + m e^{κ₀ s₀}`, where a site is in at most `m` stars and a star has at most `s₀` sites (`LGT.PatternGap.IsBalancedPair.hasSplitting`). The recursion for invariant families is `LGT.PatternGap.HasSplitting.hasStepRule`, and the result, two eigenvectors in a window
 `2η`, `η = 3J|𝔼|e^{-κ₀n₀/2}`, and the gap `(1 - Ca)Δ₀` above it, is `LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`. That the hypotheses can be satisfied is shown by an example,
-the antiferromagnetic Ising ring with a small translation-invariant interaction (`LGT.AlternatingRing.exists_isGappedGroundSpaceOn`). For the crystal it remains to verify them: steps 2, 4 and 5 for the flux steps, and the supports. The translation of the fermions, with its signs, is a symmetry
-of the energies of the first scale (`LGT.YangMills.MatterSites.isEnergySymmetry_fockSymmetry`).
+the antiferromagnetic Ising ring with a small translation-invariant interaction (`LGT.AlternatingRing.exists_isGappedGroundSpaceOn`). For the crystal they are verified in
+`LGT.YangMills.MatterSites.IsRing.isBalancedPair`, on a ring in the sense of `LGT.YangMills.MatterSites.IsRing`; the supports are unions of stars that are connected through common sites, instead of intervals. The translation of the fermions, with its signs, is a symmetry
+of the energies of both scales (`LGT.YangMills.MatterSites.isEnergySymmetry_fockSymmetry`, `LGT.YangMills.MatterSites.isEnergySymmetry_wall`).
 
 *Step 4: equivariance.* Each step is the exponential of a sum of explicit local terms, functions of the terms before the step that commute with relabelling: the parts of `V_X` with respect to `P_X`, the division by the energy, commutators, and convergent series of them. So if the
 family before the step is equivariant, that after it is. For the effective terms this is in Lean (`LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`). For the steps of the recursion it is in Lean too: the solution of the linear equation
-is a series of such functions (`LGT.PatternGap.IsEnergySymmetry.conj_solution`). For the flux steps the remainder comes with its series of commutators (`LGT.PatternGap.IsFluxStage.exists_next`), which determines it. There is a second way, which needs no property of the steps: if the sum of a family
+is a series of such functions (`LGT.PatternGap.IsEnergySymmetry.conj_solution`). For the flux steps the invariance is a further conclusion of `LGT.PatternGap.exists_effective_stage` (`LGT.PatternGap.IsStepStable`). There is a second way, which needs no property of the steps: if the sum of a family
 commutes with `T_S`, the mean of `T_S^{-k} V_{S^k X} T_S^k` over the cyclic group generated by the translation is an equivariant family with the same sum, bounds
 and class of supports. This is in Lean too (`LGT.PatternGap.IsEnergySymmetry.exists_averageFamily`), and so is what it needs of the translation of the fermions: it is represented without a sign, so it has the order of the translation of the sites
 (`LGT.YangMills.MatterSites.fockSymmetry_mul`), and it carries the local operators on `X` to those on `SX` (`LGT.YangMills.MatterSites.fockSymmetry_conj_mem_freeSpace`).
 
-*Step 5: two technical points.* (a) The stability theorem asks that the patterns are the only configurations without energy, on all configurations. A partly filled vertex of `A` without flux on its links has none; it does not occur in gauge-invariant states, so one can
+*Step 5: two technical points* (in Lean: `LGT.YangMills.MatterSites.sum_partialTerm_apply`, an identity on the gauge-invariant states, and `LGT.YangMills.MatterSites.exists_crystal`). (a) The stability theorem asks that the patterns are the only configurations without energy, on all configurations. A partly filled vertex of `A` without flux on its links has none; it does not occur in gauge-invariant states, so one can
 give it an energy by hand. (b) The number of quarks is `N` times the number of full vertices up to a sum of local functions that vanish without energy (`LGT.YangMills.MatterSites.abs_sub_fullNumber_le`); with `μ - M = O(θ²/J)` this is a small perturbation.
 
 *What Peierls would need.* A contour argument with the energy `h/2` or `W - h/2` for each wall gives the same picture, but the local terms are not diagonal, so one would need a quantum version; the steps above avoid it.

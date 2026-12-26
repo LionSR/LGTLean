@@ -160,7 +160,7 @@ end Energies
 /-! ### The torus -/
 
 /-- The repulsion of two baryons in terms of the smaller one of the two energies. -/
-private theorem repulsion_le {n : Type*} [Fintype n] {σ m₀ Δ : ℝ} (hΔ : 0 < Δ) (hσ : Δ ≤ σ)
+theorem repulsion_le {n : Type*} [Fintype n] {σ m₀ Δ : ℝ} (hΔ : 0 < Δ) (hσ : Δ ≤ σ)
     (hm₀ : 0 ≤ m₀) : repulsion n σ m₀ ≤ 3 * Fintype.card n / Δ ^ 3 := by
   have h1 : Δ ≤ σ + m₀ := by linarith
   have h2 : Δ ^ 3 ≤ (σ + m₀) ^ 3 := pow_le_pow_left₀ hΔ.le h1 3
@@ -289,6 +289,8 @@ structure IsTorusModel {N : ℕ} {ι : Type*} [Fintype ι]
   commute : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ))
       (leftHom (specialUnitaryHom (Fin N)) x) ∧
     Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom (specialUnitaryHom (Fin N)) x)
+  /-- All links have the same energies. -/
+  link_eq : ∀ g e e', u g e = u g e'
   /-- The energies of the fillings. -/
   filling : HasFillingEnergy r free b (hypercubicSquares L d) β t κ₁
     (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4)
@@ -435,7 +437,7 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
   have hκ := abs_fillingEnergy_oneFilled_sub_le r hfree hU hUl hb htr hsp hw hwt' ha0 ha x₀
   set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x₀) -
     fillingEnergy b (hypercubicSquares L d) β t r hfree fun _ ↦ false
-  refine ⟨_, s, κ₁, hfree, hms, hB, htr, hE, hcoup, ?_, hκ⟩
+  refine ⟨_, s, κ₁, hfree, hms, hB, htr, fun _ _ _ ↦ rfl, hE, hcoup, ?_, hκ⟩
   rwa [Fintype.card_fin] at hκ₂
 
 /-- **The corners of the energy as a function of the number of quarks in `SU(N)`, `N ≥ 3`, at strong

@@ -165,7 +165,8 @@ end Space
 /-! ### The translation -/
 
 omit [LinearOrder n] [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
-theorem isOff_of_eq {v w : V} (h : x (.inr v) = y (.inr w)) : isOff false x v = isOff false y w := by
+theorem isOff_of_eq {v w : V} (h : x (.inr v) = y (.inr w)) :
+    isOff false x v = isOff false y w := by
   rw [isOff, isOff, h]
 
 section Symmetry

@@ -16,9 +16,9 @@ fillings in the orders two to four are, with the chemical potential,
 
 `Φ(ν) - ξ N K(ν) = const + ∑_z w(n_z)`, `w(0) = h / 2`, `w(1) = 0`, `w(2) = W - h / 2`,
 
-`n_z` the number of the full neighbours of the vertex `z` of the other sublattice, and `0 < h < 2 W`.
-If the terms of the fifth order are small compared to `J₂ = min(h / 2, W - h / 2)`, the Hamiltonian
-has on the gauge-invariant states, for all numbers of fermions together, two low energies, in a
+`n_z` the number of the full neighbours of the vertex `z` of the other sublattice, and
+`0 < h < 2 W`. If the terms of the fifth order are small compared to `J₂ = min(h / 2, W - h / 2)`,
+the Hamiltonian has on the gauge-invariant states, for all numbers of fermions together, two low energies, in a
 window that is exponentially small in the length of the ring, and the gap `(1 - ε) J₂` above them
 (`LGT.YangMills.MatterSites.exists_crystal`).
 
@@ -440,7 +440,9 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
         IsGappedGroundSpaceOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s J₂ h W) i x)
-          (∑ Y, Vt Y) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) := by
+          (∑ Y, Vt Y) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) ∧
+        ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
+          (Fintype.card n * fullNumber s ν₀) := by
   obtain ⟨a₂, C₂, ha₂, hC₂, -, H⟩ :=
     exists_isGappedGroundSpaceOn_of_balancedPair (κ₀ := 1) one_pos (1 + q) (1 + 2 * q)
   set a₃ := min a₂ (ε / (C₂ + 1)) with ha₃
@@ -518,6 +520,11 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     rw [h1, add_zero]
   have hket : ∀ a, (ketL2 (alternatingState n E o s ν₀ a) :
       ConfigL2 (E ⊕ V) (κ × Finset n)) ∈ K := fun a ↦ (ketL2_fillingState_mem hU hb hdet _).1
+  have hketn : ∀ a, (ketL2 (alternatingState n E o s ν₀ a) :
+      ConfigL2 (E ⊕ V) (κ × Finset n)) ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
+        (Fintype.card n * fullNumber s ν₀) := fun a ↦ by
+    rw [← hR.fullNumber_xor a]
+    exact (ketL2_fillingState_mem (Λ := Λ) hU hb hdet _).2
   have hle : ∀ i x, h₂ i x = 0 ∨ J₂ ≤ h₂ i x := fun i x ↦ by
     rcases i with i | i
     · exact (hmod.eq_zero_or_le i x).imp id fun h ↦ hJ₂J.trans h
@@ -527,7 +534,7 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     exact fun h ↦ alternatingState_ne (κ := κ) (E := E) (n := n) (o := o) (ν₀ := ν₀) hv false
       (congrFun h (.inr v))
   have hC1 := mul_le_mul_of_nonneg_right hCa₃ hJ₂0.le
-  obtain ⟨Ψ, E', E₀, h1, -⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K)
+  obtain ⟨Ψ, E', E₀, h1, -, hF⟩ := H (I := Sum.elim freeSupport (scaleSupport Λ s)) (F := K)
     (d' := d') (S := {x | ∀ v, (x (.inr v)).1 = o}) (D := MatterLattice.energyBox E V (Finset n) ev)
     (Δ₀ := J₂) (η := η) hJ₂0 (Fintype.card_pos_iff.2 (hA.elim fun v hv ↦ ⟨⟨v, hv⟩⟩)) hle
     (fun i ↦ by
@@ -556,7 +563,9 @@ theorem exists_crystal_scale {G : Type*} [Group G] {n : Type*} [Fintype n] [Line
     hη (by linarith)
   exact ⟨Ψ, E', E₀, ⟨h1.mem, h1.orthonormal, h1.eigen, h1.le_energy, h1.energy_le,
     fun y hy hfin h0 ↦ (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)).trans
-      (h1.gap y hy hfin h0)⟩⟩
+      (h1.gap y hy hfin h0)⟩, hF hbox _ (hnum _) (hketn false) (hketn true)
+        (fun X A hA ψ hψ ↦ freeSpace_apply_mem_numberSubspace hl r (hfree hA) hψ)
+        fun s ψ hψ x hx ↦ by rw [phase_apply, hψ x hx, mul_zero]⟩
 
 /-- **The two crystal states on a ring.** See the module docstring. The constants depend on the
 number `N`, the largest number `q` of links at a vertex, and `ε`. The hypotheses are:
@@ -571,7 +580,8 @@ number `N`, the largest number `q` of links at a vertex, and `ε`. The hypothese
 
 On all gauge-invariant states the operator `H₀ + ∑_i t_i - ξ n`, `n` the number of the fermions, has
 two orthonormal eigenvectors with energies in `[E₀, E₀ + 2 η]`, and it is at least
-`E₀ + (1 - ε) J₂` on the vectors that are orthogonal to both. -/
+`E₀ + (1 - ε) J₂` on the vectors that are orthogonal to both. The two eigenvectors have exactly the
+number of fermions of the alternating filling. -/
 theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -607,7 +617,9 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
         IsGappedGroundSpaceOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
           (fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x - ξ * (totalNumber Finset.card x : ℕ))
-          (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) := by
+          (∑ i, quarkTerm b Λ plaq β t r i) Ψ E' E₀ (2 * η) ((1 - ε) * J₂) ∧
+        ∀ i, Ψ i ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ)
+          (Fintype.card n * fullNumber s ν₀) := by
   obtain ⟨a₃, ha₃, H₂⟩ := exists_crystal_scale hT hc hb hdet q hε
   obtain ⟨a₁, c₀, ha₁, hc₀, ha₁', H₁⟩ := exists_scaled_terms_of hb hUl hζ hz₀ hN
     ((1 + 2 * q) * (1 + q)) ((1 + q) * (1 + 2 * q)) (by nlinarith) (half_pos ha₃)
@@ -658,8 +670,8 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
       _ = a₃ / 2 := by field_simp
   have hVi' := hVi hσ hR.sublattice hu (fun p ↦ isEmptyElim p) ht
     fun X ↦ starHull_map (fullStar_map hσ hR.sublattice) X
-  obtain ⟨Ψ, E', E₀, hE₀⟩ := H₂ (Vt := Vt + partialTerm n Λ o u Ji m₀ s J₂) r hmod htr hq hσ hu hR
-    hA hJ₂0 hJ₂J' hJh hJW
+  obtain ⟨Ψ, E', E₀, hE₀, hΨn⟩ := H₂ (Vt := Vt + partialTerm n Λ o u Ji m₀ s J₂) r hmod htr hq hσ
+    hu hR hA hJ₂0 hJ₂J' hJh hJW
     ⟨fun Y ↦ Submodule.add_mem _ (hV.mem Y) (hG.mem Y), fun Y ↦ add_nonneg (hV.nonneg Y)
       (hG.nonneg Y), fun Y ↦ (HasColumn.add (hV.column Y) (hG.column Y)
         fun _ ↦ zero_le_one).mono fun l ↦ le_of_eq (add_mul _ _ _).symm⟩
@@ -697,6 +709,10 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
       U ψ ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) M₁ := fun M₁ ↦
     (hUF _ (hnum M₁) fun X A hA ψ hψ ↦
       freeSpace_apply_mem_numberSubspace hl r hA hψ).1
+  have hUN' : ∀ M₁, ∀ ψ ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) M₁,
+      star U ψ ∈ numberSubspace κ V E (Finset.card : Finset n → ℕ) M₁ := fun M₁ ↦
+    (hUF _ (hnum M₁) fun X A hA ψ hψ ↦
+      freeSpace_apply_mem_numberSubspace hl r hA hψ).2
   have hUQ : Commute U Q := by
     refine ext_ketL2_apply fun x y ↦ ?_
     have h1 : Q (ketL2 y) = ((-ξ * (totalNumber Finset.card y : ℕ) : ℝ) : ℂ) • ketL2 y :=
@@ -755,7 +771,7 @@ theorem exists_crystal {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrde
     ring
   exact ⟨_, _, _, hE₂.congr_on (d := fun x ↦ ∑ i, freeEnergy o u s m₀ Ji i x -
     ξ * (totalNumber Finset.card x : ℕ)) (T := ∑ i, quarkTerm b Λ plaq β t r i)
-      fun ψ _ x ↦ hback ψ x⟩
+      fun ψ _ x ↦ hback ψ x, fun i ↦ hUN' _ _ (hΨn i)⟩
 
 end MatterSites
 

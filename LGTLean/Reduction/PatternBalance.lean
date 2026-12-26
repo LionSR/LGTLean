@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.LowStatesSubspace
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.SymmetricStage
 
@@ -823,7 +824,9 @@ W^* = V_{π X}`, of the size `a ≤ a₀`. The space `F` and the lower bound `Δ
 as in `LGT.PatternGap.exists_isGappedGroundSpaceOn`, and `η = 3 J |𝔼| e^{-κ₀ n₀ / 2}`. Then `H₀ +
 ∑_X V_X` has on `F` two orthonormal eigenvectors with eigenvalues in `[E₀, E₀ + 2 η]` and is at
 least `E₀ + (1 - C a) Δ₀` on the vectors that are orthogonal to both; the energy inside `X₀` of a
-vector `w` in their span is at most `e^{κ₀ |X₀|} (C a J + 6 η) ‖w‖²`. -/
+vector `w` in their span is at most `e^{κ₀ |X₀|} (C a J + 6 η) ‖w‖²`. Both lie in every closed
+subspace that contains the functions of the two patterns and is invariant under all `𝒞_X` and the
+phases of `H₀`, for example a sector of a symmetry. -/
 theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ₀) (m s₀ : ℕ) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B 𝔸 Z : Type*} [Fintype 𝔼]
       [DecidableEq 𝔼] [Fintype B] [Fintype 𝔸] [Fintype Z] {h : B → (𝔼 → κ) → ℝ}
@@ -851,10 +854,14 @@ theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ
       ∃ (Ψ : Fin 2 → ConfigL2 𝔼 κ) (E : Fin 2 → ℝ) (E₀ : ℝ),
         IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η)
           ((1 - C * a) * Δ₀) ∧
-        ∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
+        (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
           Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
           ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
-            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2 := by
+            Real.exp (κ₀ * X₀.card) * (C * a * J + 6 * η) * ‖w‖ ^ 2) ∧
+        ((∀ M, ∀ ψ ∈ F, cut (D M) ψ ∈ F) → ∀ F' : Submodule ℂ (ConfigL2 𝔼 κ),
+          IsClosed (F' : Set (ConfigL2 𝔼 κ)) → ketL2 p₀ ∈ F' → ketL2 p₁ ∈ F' →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F', T ψ ∈ F') →
+          (∀ s, ∀ ψ ∈ F', phase (fun x ↦ ∑ b, h b x) s ψ ∈ F') → ∀ i, Ψ i ∈ F') := by
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_of_splitting hκ
     (Cs := 3 + m * Real.exp (κ₀ * s₀)) (by
       have h1 : 0 ≤ (m : ℝ) * Real.exp (κ₀ * s₀) := by positivity
@@ -864,18 +871,28 @@ theorem exists_isGappedGroundSpaceOn_of_balancedPair {κ₀ : ℝ} (hκ : 0 < κ
     ha0 ha F d' S D Δ₀ η hne hpat hFc hF₀ hF₁ hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hη hηΔ
   obtain ⟨U, E, hT⟩ := H hJ hn₀ hh hI h𝒞 hW (hp.hasSplitting hW h𝒞 hJ hn₀ κ₀) hV hVs hVi hw ha0 ha
   rw [← hη] at hT
-  obtain ⟨Ψ, E', E₀, h1, h2, -⟩ := hT.exists_isGappedGroundSpaceOn (p := ![p₀, p₁]) hκ hJ hh
-    (mul_nonneg hC ha0) ((mul_le_mul_of_nonneg_left ha hC).trans hCa) h𝒞 hV.mem hVs
-    (fun i j hij ↦ by
-      fin_cases i <;> fin_cases j
-      exacts [rfl, (hne hij).elim, (hne hij.symm).elim, rfl])
-    (fun x ↦ ⟨fun hx ↦ (hpat x hx).elim (fun h1 ↦ ⟨0, h1.symm⟩) fun h1 ↦ ⟨1, h1.symm⟩, by
+  have hr1 : C * a ≤ 1 / 4 := (mul_le_mul_of_nonneg_left ha hC).trans hCa
+  have hinj : Function.Injective ![p₀, p₁] := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j
+    exacts [rfl, (hne hij).elim, (hne hij.symm).elim, rfl]
+  have hpat' : ∀ x, (∀ b, h b x = 0) ↔ ∃ i, ![p₀, p₁] i = x := fun x ↦
+    ⟨fun hx ↦ (hpat x hx).elim (fun h1 ↦ ⟨0, h1.symm⟩) fun h1 ↦ ⟨1, h1.symm⟩, by
       rintro ⟨i, rfl⟩ b
       fin_cases i
-      exacts [hp.energy_zero b, hp.energy_one b]⟩)
-    hFc (fun i ↦ by fin_cases i; exacts [hF₀, hF₁]) hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀
+      exacts [hp.energy_zero b, hp.energy_one b]⟩
+  obtain ⟨Ψ, E', h1, h2, -⟩ := hT.exists_isGappedGroundSpaceOn_window hκ hJ hh
+    (mul_nonneg hC ha0) hr1 h𝒞 hV.mem hVs hinj hpat' hFc
+    (fun i ↦ by fin_cases i; exacts [hF₀, hF₁]) hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀
     (fun χ hχ hχp ↦ hgap χ hχ (hχp 0) (hχp 1)) hηΔ
-  exact ⟨Ψ, E', E₀, h1, h2⟩
+  refine ⟨Ψ, E', _, h1, h2, fun hcut F' hFc' hF₀' hF₁' hF𝒞' hphase' ↦ ?_⟩
+  -- the low states of the smaller subspace
+  obtain ⟨Ψ₂, E₂, h3, -⟩ := hT.exists_isGappedGroundSpaceOn_window (F := F ⊓ F') hκ hJ hh
+    (mul_nonneg hC ha0) hr1 h𝒞 hV.mem hVs hinj hpat' (hFc.inter hFc')
+    (fun i ↦ by fin_cases i; exacts [⟨hF₀, hF₀'⟩, ⟨hF₁, hF₁'⟩])
+    (fun X T hT' ψ hψ ↦ ⟨hF𝒞 X T hT' ψ hψ.1, hF𝒞' X T hT' ψ hψ.2⟩)
+    (fun s ψ hψ ↦ ⟨hphase s ψ hψ.1, hphase' s ψ hψ.2⟩) hd' hdd (fun ψ hψ ↦ hFS ψ hψ.1) hD hDmono
+    hDex hΔ₀ (fun χ hχ hχp ↦ hgap χ hχ.1 (hχp 0) (hχp 1)) hηΔ
+  exact fun i ↦ (h1.mem_of_le hD hDmono hDex hcut hηΔ h3 inf_le_left i).2
 
 end PatternGap
 

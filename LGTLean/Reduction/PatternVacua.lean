@@ -146,8 +146,9 @@ theorem star_apply_mem_of_forall {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2
 
 /-- **The low states above several patterns from the transformation.** The conclusions of
 `LGT.PatternGap.exists_isGappedGroundSpaceOn_unitary` for a transformation as in
-`LGT.PatternGap.IsTransform`, with the error `η` and the size `r`. -/
-theorem IsTransform.exists_isGappedGroundSpaceOn {ι : Type*} [Fintype 𝔼] [Fintype ι]
+`LGT.PatternGap.IsTransform`, with the error `η` and the size `r`. The lower end `E - η` of the
+window of the low energies does not depend on the subspace `F`. -/
+theorem IsTransform.exists_isGappedGroundSpaceOn_window {ι : Type*} [Fintype 𝔼] [Fintype ι]
     {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
     {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {κ₀ η r E : ℝ} {n₀ : ℕ}
     {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hT : IsTransform h I J 𝒞 V κ₀ η r U E) (hκ : 0 < κ₀)
@@ -164,8 +165,9 @@ theorem IsTransform.exists_isGappedGroundSpaceOn {ι : Type*} [Fintype 𝔼] [Fi
     (hDex : ∀ x, ∃ M, x ∈ D M) (hΔ₀ : 0 ≤ Δ₀)
     (hgap : ∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
       Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) (hηΔ : 2 * η < (1 - r) * Δ₀) :
-    ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ),
-      IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ (2 * η) ((1 - r) * Δ₀) ∧
+    ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E' : ι → ℝ),
+      IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E' (E - η) (2 * η)
+        ((1 - r) * Δ₀) ∧
       (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ∀ X₀ : Finset 𝔼, X₀.Nonempty → 1 ∈ 𝒞 X₀ →
         Summable (fun x ↦ (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2) ∧
         ∑' x, (∑ b, if I b ⊆ X₀ then h b x else 0) * ‖w x‖ ^ 2 ≤
@@ -173,7 +175,7 @@ theorem IsTransform.exists_isGappedGroundSpaceOn {ι : Type*} [Fintype 𝔼] [Fi
       (∀ i, star U (ketL2 (p i)) ∈ F) ∧
       ∀ w ∈ Submodule.span ℂ (Set.range fun i ↦ star U (ketL2 (p i))), ∃ φ : ConfigL2 𝔼 κ,
         ‖φ‖ ≤ η * ‖w‖ ∧
-        ∀ x, (∑ b, h b x : ℝ) * w x + (∑ X, V X) w x = (E₀ + η : ℝ) * w x + φ x := by
+        ∀ x, (∑ b, h b x : ℝ) * w x + (∑ X, V X) w x = (E - η + η : ℝ) * w x + φ x := by
   classical
   obtain ⟨hU, hUF, hlow, -, -, hN⟩ := id hT
   obtain ⟨hlb, hUgap, hobs⟩ := hT.gap_observable hκ hJ hh hr0 hr1
@@ -246,7 +248,7 @@ theorem IsTransform.exists_isGappedGroundSpaceOn {ι : Type*} [Fintype 𝔼] [Fi
           rw [← inner_ketL2, ← hadj]
           exact hwe i) _ (hdom hz)
       simpa using h1)
-  refine ⟨Ψ, E', E - η, ?_, fun w hw X₀ hX₀ h1𝒞 ↦ ?_, fun i ↦ hUF' _ (hpF i),
+  refine ⟨Ψ, E', ?_, fun w hw X₀ hX₀ h1𝒞 ↦ ?_, fun i ↦ hUF' _ (hpF i),
     fun w hw ↦ by rw [sub_add_cancel]; exact hlow w (heL w hw)⟩
   · convert hΨ using 1 <;> ring
   · -- the local energy
@@ -309,10 +311,10 @@ theorem exists_isGappedGroundSpaceOn_unitary {κ₀ : ℝ} (hκ : 0 < κ₀) :
   obtain ⟨U, E, hU, hUF, hlow, hform, hQ, hN, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
   rw [← hη] at hlow hform
   have hT : IsTransform h I J 𝒞 V κ₀ η (C * a) U E := ⟨hU, hUF, hlow, hform, hQ, hN⟩
-  obtain ⟨Ψ, E', E₀, h1, h2, h3, h4⟩ := hT.exists_isGappedGroundSpaceOn hκ hJ hh
+  obtain ⟨Ψ, E', h1, h2, h3, h4⟩ := hT.exists_isGappedGroundSpaceOn_window hκ hJ hh
     (mul_nonneg hC ha0) ((mul_le_mul_of_nonneg_left ha hC).trans hCa) h𝒞 hV.mem hVs hp hpat
     hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hΔ₀ hgap hηΔ
-  exact ⟨Ψ, E', E₀, U, h1, h2, hU, hN, h3, h4⟩
+  exact ⟨Ψ, E', _, U, h1, h2, hU, hN, h3, h4⟩
 
 /-- **The low states above several patterns.** For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0`
 with `C a₀ ≤ 1` and the following property. Let `h`, `𝒞`, `V` and `a ≤ a₀` be as in
