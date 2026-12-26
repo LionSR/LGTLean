@@ -135,7 +135,7 @@ The topological term of the `ℤ_N` theory at weak coupling, `96 e |λ| ≤ 2 - 
 
 The `N²` nearly degenerate ground states of the `ℤ_N` theory on the torus for `96 e |λ| ≤ 2 - 2 cos(2π/N)`, with a gap above them and no local observable that distinguishes them, uniform in the volume: `torus_degeneracy.md`, proved in Lean (`LGT.AbelianDuality.exists_topological_degeneracy_torus`).
 
-The gap of `SU(N)` with quarks on a ring at a fractional number of baryons per step, at most `4 π² |t| A/(N L)` for a cross section of `A` links, for every `N ≥ 2` and every coupling: `filling_gap.md`, in Lean (`LGT.YangMills.MatterSites.IsRingDirection.gap_le_of_not_dvd`, `LGT.YangMills.exists_gap_le_ring_halfFilling`), by the argument of Lieb, Schultz and Mattis with the center. Open for a cross section that grows with `L`.
+The gap of `SU(N)` with quarks on a ring at a fractional number of baryons per step, at most `4 π² |t| A/(N L)` for a cross section of `A` links, for every `N ≥ 2` and every coupling: `filling_gap.md`, in Lean (`LGT.YangMills.MatterSites.IsRingDirection.gap_le_of_not_dvd`, `LGT.YangMills.exists_gap_le_ring_halfFilling`), by the argument of Lieb, Schultz and Mattis with the center. For a cross section that grows with `L` see the next entry.
 
 `SU(N)` with quarks in every dimension: for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d` with the gap `Δ` on the gauge-invariant states has an integer number `Q/(N L)` of baryons per step: `filling_index.md`, in Lean (`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`), by the argument of the many-body index with the Gauss law of the center. Open for several vacua.
 
