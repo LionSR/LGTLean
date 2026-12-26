@@ -230,4 +230,42 @@ theorem eq_or_eq_of_symmDiff_links_eq (hL : 3 ≤ L)
   change (ℓ q ∩ ℓ r).card ≤ 1 at h10
   omega
 
+/-- **Two different plaquettes of the same directions have a common link** if and only if they are
+neighbours in one of these directions. -/
+theorem not_disjoint_links_hypercubicSquares_iff [Fact (1 < L)] {x y : Fin D → ZMod L}
+    (hxy : x ≠ y) (q : {μν : Fin D × Fin D // μν.1 < μν.2}) :
+    ¬Disjoint (hypercubicSquares L D (x, q)).2.links (hypercubicSquares L D (y, q)).2.links ↔
+      ∃ ρ, (ρ = q.1.1 ∨ ρ = q.1.2) ∧ (x = y + Pi.single ρ 1 ∨ y = x + Pi.single ρ 1) := by
+  have hne := q.2.ne
+  have h1 : ∀ (z w : Fin D → ZMod L) κ,
+      (w, κ) ∈ (hypercubicSquares L D (z, q)).2.links ↔
+        (κ = q.1.1 ∧ (w = z ∨ w = z + Pi.single q.1.2 1)) ∨
+          (κ = q.1.2 ∧ (w = z ∨ w = z + Pi.single q.1.1 1)) := fun z w κ ↦
+    mem_links_hypercubicPlaquette_iff
+  rw [Finset.not_disjoint_iff]
+  constructor
+  · rintro ⟨⟨w, κ⟩, h2, h3⟩
+    rw [h1] at h2 h3
+    have key : ∀ ρ : Fin D, (w = x ∨ w = x + Pi.single ρ 1) → (w = y ∨ w = y + Pi.single ρ 1) →
+        x = y + Pi.single ρ 1 ∨ y = x + Pi.single ρ 1 := by
+      rintro ρ (rfl | rfl) (h | h)
+      · exact absurd h hxy
+      · exact .inl h
+      · exact .inr h.symm
+      · exact absurd (add_right_cancel h) hxy
+    rcases h2 with ⟨rfl, h2⟩ | ⟨rfl, h2⟩ <;> rcases h3 with ⟨h4, h3⟩ | ⟨h4, h3⟩
+    · exact ⟨_, .inr rfl, key _ h2 h3⟩
+    · exact absurd h4 hne
+    · exact absurd h4.symm hne
+    · exact ⟨_, .inl rfl, key _ h2 h3⟩
+  · rintro ⟨ρ, rfl | rfl, rfl | rfl⟩
+    · exact ⟨(y + Pi.single q.1.1 1, q.1.2), (h1 _ _ _).2 (.inr ⟨rfl, .inl rfl⟩),
+        (h1 _ _ _).2 (.inr ⟨rfl, .inr rfl⟩)⟩
+    · exact ⟨(x + Pi.single q.1.1 1, q.1.2), (h1 _ _ _).2 (.inr ⟨rfl, .inr rfl⟩),
+        (h1 _ _ _).2 (.inr ⟨rfl, .inl rfl⟩)⟩
+    · exact ⟨(y + Pi.single q.1.2 1, q.1.1), (h1 _ _ _).2 (.inl ⟨rfl, .inl rfl⟩),
+        (h1 _ _ _).2 (.inl ⟨rfl, .inr rfl⟩)⟩
+    · exact ⟨(x + Pi.single q.1.2 1, q.1.1), (h1 _ _ _).2 (.inl ⟨rfl, .inr rfl⟩),
+        (h1 _ _ _).2 (.inl ⟨rfl, .inl rfl⟩)⟩
+
 end LGT
