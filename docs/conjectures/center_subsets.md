@@ -144,15 +144,29 @@ The theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.s
 - The sum of all `3^16` determinants, computed directly at `μ = 0.34`, agrees with the formula
   (`-1.196 · 10⁸`).
 - For this configuration the weight is negative for about `0.234 < |μ| < 0.540`.
-- *Frequency.* For links drawn from the Haar measure on `4 × 2 × 2` at `m = 0`, `μ = 0.34`, the exact weight
-  was computed for 2522 configurations; the center sum reduces to `3^13` determinants by gauge
-  transformations in the center. None had a weight with negative real part. So at 95 % confidence their
-  fraction in the Haar measure is below `1.2 · 10⁻³`, and the average sign in the sample is 1. The smallest
-  ratio of the weight to the sum of the moduli of the determinants was 0.056, the median 0.13. This agrees
-  with the check of 200 configurations in the source: negative weights exist on an open set, but they are
-  rare. The rate itself is not known.
-- For a general configuration the weight is not exactly real. In this sample the imaginary part was at most
-  1.6 % of the real part. `CenterSubsetPositivity` is a statement on the real part.
+- *Frequency.* Links drawn from the Haar measure, `m = 0`. This is the strong coupling measure without the
+  determinant, not the ensemble weighted with it. The weight of every subset was computed exactly; the
+  center sum reduces to `3^13` determinants by gauge transformations in the center.
+
+  | Lattice | `μ` | configurations | negative weights | fraction, 95 % bound | average sign of the subset weight | average sign of `Re det`, no subsets | phase-quenched `⟨det⟩/⟨|det|⟩` |
+  |---|---|---|---|---|---|---|---|
+  | `4 × 2 × 2` | 0.24 | 1359 | 0 | `2.2 · 10⁻³` | 1 | `0.702 ± 0.012` | `0.484 ± 0.006` |
+  | `4 × 2 × 2` | 0.34 | 3649 | 0 | `8.2 · 10⁻⁴` | 1 | `0.266 ± 0.004` | `0.176 ± 0.002` |
+  | `4 × 2 × 2` | 0.5 | 1421 | 0 | `2.1 · 10⁻³` | 1 | `0.0442 ± 0.0006` | `0.0283 ± 0.0003` |
+  | `4 × 4` | 0.34 | 1277 | 0 | `2.3 · 10⁻³` | 1 | `0.4748 ± 0.0007` | `0.3156 ± 0.0003` |
+
+  The bound is `3 / n` for no event in `n` samples. The average sign is `⟨Re σ⟩ / ⟨|Re σ|⟩` in the sample; the
+  column for `Re det` uses 560 to 1127 of the configurations, all center images included; errors are from a
+  jackknife with 50 blocks. So on these lattices the subsets remove the sign problem for all practical
+  purposes, and negative weights are rare. The rate itself is not known.
+- *Size of the negative region.* Every link of the counterexample multiplied by `exp(iε ∑_a g_a λ_a / 2)` with
+  independent normal `g_a`, at `μ = 0.34`: negative in all of 5 samples each for `ε = 0.02, 0.05, 0.1, 0.15,
+  0.2, 0.3`, in 5 of 6 for `ε = 0.5`, in none of 6 for `ε = 0.7, 0.9, 1.1`. The weight has modulus about `10⁸`
+  or less there, against a Haar mean near `10¹⁰`. No bound on the share of the partition function was computed.
+- For a general configuration the weight is not exactly real; the imaginary part was at most 2.2 % of the real
+  part in these samples. It cancels exactly between `U` and the complex conjugate links: the determinant
+  has real coefficients in the links, and conjugation maps center subsets to center subsets.
+  `CenterSubsetPositivity` is a statement on the real part.
 - Other configurations of diagonal links on the same lattice have a relatively more negative weight.
 - One spatial direction of extent two, `m = 0`: no negative weight was found. The search minimized the
   ratio of the weight to the sum of the moduli of its terms, over `0 ≤ μ < 3`, by random changes of

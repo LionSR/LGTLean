@@ -46,7 +46,7 @@ There are two claims.
 
 A second search with wider wording ("we believe", "empirical", "approaches", "do not prove") read the sources of
 195 further papers on Hamiltonian lattice gauge theories, loop and dual formulations, scars and fragmentation. The
-best two are the following. Neither arXiv number occurs on the branches of LGTLean or QICLean apart from this list.
+best two are the following; the results are in [`dimer_cylinder_cut.md`](dimer_cylinder_cut.md). Neither arXiv number occurs on the branches of LGTLean or QICLean apart from this list.
 
 **1. arXiv:2601.15377v4 (`supplement.tex`, lines 753–757), after arXiv:1108.1699v2.** "On the cylinder we generally have
 `S_∞(L) = -log p_max = -log [Z_cyl(L_x/2,L_y)² / Z_cyl(L_x,L_y)]`", with the footnote "Formally, we do not prove the
@@ -73,3 +73,8 @@ appears to rapidly approach `1/3`"; the caption says "a finite value close to `1
   equal to it. The same `ρ` is the growth rate `1.22` of the number of fragments, which the source reads off a plot.
 * Idea: the number of words satisfies `f(n+4) = f(n+1) + f(n)`, and the number of fragments is the sum of `f` over every
   second length. This is short.
+
+## Third search (25 December 2026)
+
+**arXiv:1101.1621v4**, local independence of polygonal cells: chosen and proved, see
+[`valence_bond_independence.md`](valence_bond_independence.md). The next candidate is **arXiv:2607.15813**, described in the same file.

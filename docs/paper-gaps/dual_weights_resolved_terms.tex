@@ -1,0 +1,51 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Dual Weights Resolved by Representations: Definition}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Gagliardi and Unger, \emph{Towards a Dual Representation of Lattice QCD},
+arXiv:1811.02817, equation \texttt{final\_form} (\TeX{} line 189):
+\[
+  W(\{n_p,\bar n_p\},\{\lambda_\ell\})
+  =\sum_{a_\ell,b_\ell}\prod_\ell\frac1{D_{\lambda_\ell,N}}\prod_x w(x)\ge0,
+\]
+where $w(x)$ contracts the operators $P^{a_\ell,b_\ell}_{\lambda_\ell}$ of the
+links at $x$ with the permutation $\delta_{\hat\sigma_x}$. The source writes it
+for $U(N)$.
+
+\section{Deviation}
+
+The formalization does not use the operators $P^{ab}_\lambda$. It defines the
+term of $\{\lambda_\ell\}$ by inserting the central projector
+$p_{\lambda_\ell}=\sum_aP^{aa}_{\lambda_\ell}$ at every link, on the row indices
+of the entries $U_\ell$, and integrating (\texttt{resolvedWeight},
+\texttt{unitaryResolvedWeight}). The two definitions agree on paper. On a link
+with $n$ entries $U$ and $n$ entries $\bar U$,
+\[
+  \int U^{\otimes n}\otimes\bar U^{\otimes n}\,dU
+  =\sum_{\lambda}\frac1{D_{\lambda,N}}\sum_{a,b}P^{ab}_\lambda\otimes P^{ba}_\lambda,
+  \qquad p_\mu P^{ab}_\lambda=\delta_{\mu\lambda}P^{ab}_\lambda,
+\]
+so the projector selects the summand of $\lambda$, and the sum over the colors
+factors over the sites. This identification is not formalized.
+
+For $SU(N)$ a link may have different numbers of entries $U$ and $\bar U$. The
+formalization then takes the representation of the permutations of the entries
+$U$. It determines that of the entries $\bar U$, because the two differ by
+columns of length $N$. The negative term in three dimensions has equal numbers
+on every link, and this case does not occur in it.
+
+\end{document}
