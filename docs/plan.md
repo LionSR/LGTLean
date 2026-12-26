@@ -2756,5 +2756,10 @@ projections of `L`, `R`, `U`, `U†` to a finite set of representations. With al
 `LGT.BosonPauli.card_pauli_momentum`), as conjectured in arXiv:2505.02553v3. The files mention no gauge theory and
 are to be moved to QICLean.
 
+**Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
+arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
+(`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
+`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.

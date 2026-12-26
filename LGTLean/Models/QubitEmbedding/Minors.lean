@@ -26,8 +26,8 @@ algebra therefore preserves the symmetric form `∫ f(g) h(-g) dg`
 `D(D-1)/2`, while `sl(D)` has dimension `D² - 1`. At `N = 2` this agrees with the algebra of
 `SO(5)` found by the source.
 
-The algebra is determined in `LGTLean/Models/QubitEmbedding/Antisymmetric.lean`: `so(D)` for even `N`
-and `sl(D)` for odd `N ≥ 3`.
+The algebra is determined in `LGTLean/Models/QubitEmbedding/Antisymmetric.lean`: `so(D)` for even
+`N` and `sl(D)` for odd `N ≥ 3`.
 
 The closure under conjugation is Jacobi's theorem on complementary minors
 (`LGT.QubitEmbedding.det_submatrix_eq_of_mul_eq_one`): for a unitary matrix of determinant one, the
