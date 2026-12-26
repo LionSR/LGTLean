@@ -2761,5 +2761,12 @@ arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs
 (`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
 `Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling.
 
+**Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
+`det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field
+(`LGT.TimeEvolutionFermion.exists_det_fermionMatrix_mul_eq_ofReal`, `Models/TimeEvolutionFermion/`); the canonical
+determinant without fermions of supersymmetric Yang–Mills quantum mechanics, arXiv:1410.0235v1, is nonnegative
+(`LGT.SYMQuantumMechanics.exists_prod_det_yukawa_eq_ofReal`). To be moved to QICLean:
+`Models/TimeEvolutionFermion/Boost.lean` and `Positivity.lean`.
+
 Of Stages 12 and 13 the parts
 done in Stage 16 are listed there; Stages 14 and 15 are otherwise not started.
