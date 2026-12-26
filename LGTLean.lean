@@ -109,6 +109,7 @@ import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.EvenFermionClustering
 import LGTLean.Examples.FermionClustering
 import LGTLean.Examples.FermionLatticePlanar
+import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
@@ -306,6 +307,7 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PlacedBonds
 import LGTLean.Examples.PlacedFermionAreaLaw
 import LGTLean.Examples.PlacedFermionGap
 import LGTLean.Examples.PlacedFermionTerms
@@ -942,6 +944,7 @@ import LGTLean.Models.YangMills.Fermions
 import LGTLean.Models.YangMills.FillingCoupling
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
+import LGTLean.Models.YangMills.FreeParity
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeAlgebraSectors
@@ -1850,6 +1853,7 @@ import LGTLean.Reduction.EnergyDensityProduct
 import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.ExternalCharge
+import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
 import LGTLean.Reduction.FermionElimination.AuxiliaryU1
@@ -1973,6 +1977,7 @@ import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
 import LGTLean.Reduction.PositionParityEntropy
 import LGTLean.Reduction.PositionParityGap
+import LGTLean.Reduction.PositionParityThermal
 import LGTLean.Reduction.PositionSign
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.PositiveGroundState
