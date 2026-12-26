@@ -2073,6 +2073,7 @@ import LGTLean.Reduction.ProductVacuum.PerimeterLaw
 import LGTLean.Reduction.ProductVacuum.PolymerExpansion
 import LGTLean.Reduction.ProductVacuum.PolymerGas
 import LGTLean.Reduction.ProductVacuum.ProductIsometry
+import LGTLean.Reduction.ProductVacuum.RelativeGap
 import LGTLean.Reduction.ProductVacuum.SelectionRule
 import LGTLean.Reduction.ProductVacuum.ShiftBound
 import LGTLean.Reduction.ProductVacuum.ShiftGap

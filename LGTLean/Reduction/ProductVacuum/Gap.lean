@@ -202,6 +202,26 @@ structure IsDressing (σ : ExchangeFactor o) (H : Matrix (Config X) (Config X) �
     (∀ x, NormedSpace.exp (-creation σ T) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o →
       n ≤ (excited o x).card) → E₀.re + δ * n ≤ lam.re
 
+variable {o} in
+/-- **A dressing** as in `LGT.ProductVacuum.IsDressing`, with the bound of the other eigenvalues in
+terms of a weight `m` of the sets of excited sites: an eigenvector `φ` with an eigenvalue `λ ≠ E₀`
+satisfies `Re λ ≥ Re E₀ + M` as soon as `m ≥ M` on the configurations of `S⁻¹ φ` other than the
+vacuum. -/
+structure IsDressingWith (σ : ExchangeFactor o) (H : Matrix (Config X) (Config X) ℂ)
+    (m : Finset E → ℝ) (T : Config X → ℂ) (E₀ : ℂ) : Prop where
+  /-- The dressing does not change the component on the vacuum. -/
+  apply_vacuum : ∀ f : L1 (Config X), NormedSpace.exp (creation σ T) f o = f o
+  /-- The dressed vacuum is an eigenvector. -/
+  mulVec_eq : H *ᵥ WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o)) =
+    E₀ • WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))
+  /-- Its eigenvalue is simple. -/
+  eq_smul : ∀ φ : Config X → ℂ, H *ᵥ φ = E₀ • φ →
+    φ = φ o • WithLp.ofLp (NormedSpace.exp (creation σ T) (ket o))
+  /-- The other eigenvalues, by the excitations of the undressed eigenvector. -/
+  gap : ∀ (M : ℝ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
+    (∀ x, NormedSpace.exp (-creation σ T) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o →
+      M ≤ m (excited o x)) → E₀.re + M ≤ lam.re
+
 variable {ι : Type*} [Fintype ι] {S : ι → Finset E} {o}
   {ε : ∀ e, X e → ℝ} {Φ : Interaction X S} {Δ v : ℝ} {k d : ℕ} {σ : ExchangeFactor o}
   {A : ι → Matrix (Config X) (Config X) ℂ}
@@ -339,17 +359,20 @@ theorem blockNorm_conjExp_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
         exact h.sum_blockNorm_near_le f
     _ = _ := by ring
 
-/-- **A nearly diagonal conjugated Hamiltonian dresses the vacuum.** Let `T` have no vacuum
-component, and let `K = e^{-a†(T)} H e^{a†(T)}` differ from `E₀ + ε` by at most `η |supp x|`, that
-is `‖K f - (E₀ + ε) f‖ ≤ η ‖ |supp x| f ‖` for every function `f`, with `0 ≤ η < Δ`. Then
-`e^{a†(T)}` dresses the vacuum of `H`, with `δ = Δ - η`. This uses the one-site energies only. -/
-theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
-    (h : IsWeakCoupling o ε S Δ v k d) {T : Config X → ℂ} (hT0 : T o = 0) {E₀ : ℂ} {η : ℝ}
-    (hη0 : 0 ≤ η) (hηΔ : η < Δ)
+/-- **A nearly diagonal conjugated Hamiltonian dresses the vacuum, for any weights.** Let `T` have
+no vacuum component, let `ℓ ≥ 0`, `ℓ(∅) = 0`, and `m` be weights of the sets of excited sites with
+`m(I) ≥ c > 0` for `I ≠ ∅`, let the energy of a configuration with the excited sites `I` be at least
+`ℓ(I) + m(I)`, and let `K = e^{-a†(T)} H e^{a†(T)}` satisfy `‖K f - (E₀ + ε) f‖ ≤ ‖ℓ f‖`. Then
+`e^{a†(T)}` dresses the vacuum, and the other eigenvalues are at least `m` above `E₀`. -/
+theorem _root_.LGT.ProductVacuum.isDressingWith_of_sub_le (hε0 : energy ε o = 0)
+    {T : Config X → ℂ} (hT0 : T o = 0) {E₀ : ℂ} {ℓ m : Finset E → ℝ} (hℓ : ∀ I, 0 ≤ ℓ I)
+    (hℓ0 : ℓ ∅ = 0) {c : ℝ}
+    (hc : 0 < c) (hm : ∀ I : Finset E, I.Nonempty → c ≤ m I)
+    (hℓm : ∀ x, x ≠ o → ℓ (excited o x) + m (excited o x) ≤ energy ε x)
     (hK : ∀ f : Config X → ℂ, blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
         (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
-        fun x ↦ (E₀ + energy ε x) * f x) ≤ η * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f)) :
-    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) (Δ - η) T E₀ := by
+        fun x ↦ (E₀ + energy ε x) * f x) ≤ blockNorm p o (weigh o ℓ f)) :
+    IsDressingWith σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) m T E₀ := by
   classical
   set C := creation σ T with hC
   set H := Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i with hH
@@ -358,21 +381,21 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
   rw [← hHop] at hK
   set K := conjExp C (ofMatrix H) with hKdef
   have hKvac : K (ket o) = E₀ • ket o := by
-    have h0 : weigh o (fun I ↦ (I.card : ℝ)) (WithLp.ofLp (ket o)) = 0 := by
+    have h0 : weigh o ℓ (WithLp.ofLp (ket o)) = 0 := by
       funext x
       by_cases hx : x = o
-      · rw [weigh, hx, (excited_eq_empty_iff o).mpr rfl, Finset.card_empty, Nat.cast_zero,
-          Complex.ofReal_zero, zero_mul, Pi.zero_apply]
+      · rw [weigh, hx, (excited_eq_empty_iff o).mpr rfl, hℓ0, Complex.ofReal_zero, zero_mul,
+          Pi.zero_apply]
       · rw [weigh, ket_apply, ite_eq_right hx, mul_zero, Pi.zero_apply]
     have h1 := hK (WithLp.ofLp (ket o))
-    rw [h0, blockNorm_zero, mul_zero] at h1
+    rw [h0, blockNorm_zero] at h1
     ext x
     have h2 := norm_le_zero_iff.mp ((norm_apply_le_blockNorm p o _ x).trans h1)
     rw [Pi.sub_apply, sub_eq_zero] at h2
     refine h2.trans ?_
     rw [PiLp.smul_apply, ket_apply]
     by_cases hx : x = o
-    · rw [hx, h.energy_eq_zero, Complex.ofReal_zero, add_zero, smul_eq_mul]
+    · rw [hx, hε0, Complex.ofReal_zero, add_zero, smul_eq_mul]
     · simp [hx]
   have hKe : NormedSpace.exp C * K = ofMatrix H * NormedSpace.exp C := by
     rw [hKdef, conjExp, ← mul_assoc, ← mul_assoc, exp_mul_exp_neg, one_mul]
@@ -414,14 +437,13 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
     intro φ
     rw [← mul_apply_eq_comp, exp_mul_exp_neg, one_apply_eq_self]
   -- An eigenvector of `K` below the bound is a multiple of the vacuum.
-  have hη : 0 < Δ - η := sub_pos.2 hηΔ
-  have hmain : ∀ (n : ℕ) (lam : ℂ) (f : L1 (Config X)), K f = lam • f →
-      (∀ x, f x ≠ 0 → x ≠ o → n ≤ (excited o x).card) →
-      lam.re < E₀.re + (Δ - η) * n ∨ lam = E₀ → f = f o • ket o := by
-    intro n lam f hf hn hlam
+  have hmain : ∀ (M : ℝ) (lam : ℂ) (f : L1 (Config X)), K f = lam • f →
+      (∀ x, f x ≠ 0 → x ≠ o → M ≤ m (excited o x)) →
+      lam.re < E₀.re + M ∨ lam = E₀ → f = f o • ket o := by
+    intro M lam f hf hn hlam
     -- The distance of the eigenvalue from the bound at every other configuration of `f`.
     obtain ⟨τ, hτ, hlow⟩ : ∃ τ > 0, ∀ x, x ≠ o → f x ≠ 0 →
-        η * (excited o x).card + τ ≤ ‖lam - (E₀ + energy ε x)‖ := by
+        ℓ (excited o x) + τ ≤ ‖lam - (E₀ + energy ε x)‖ := by
       have h3 : ∀ x, energy ε x + E₀.re - lam.re ≤ ‖lam - (E₀ + energy ε x)‖ := fun x ↦ by
         have := Complex.abs_re_le_norm (lam - (E₀ + energy ε x))
         have h4 := neg_abs_le (lam - (E₀ + energy ε x)).re
@@ -429,20 +451,17 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
         linarith
       rcases hlam with hlam | rfl
       · refine ⟨_, sub_pos.mpr hlam, fun x hx hfx ↦ ?_⟩
-        have h7 : (n : ℝ) ≤ (excited o x).card := by exact_mod_cast hn x hfx hx
-        have h8 := mul_le_mul_of_nonneg_left h7 hη.le
-        linarith [h3 x, h.mul_card_le_energy x]
-      · refine ⟨_, hη, fun x hx _ ↦ ?_⟩
-        have h7 : (1 : ℝ) ≤ (excited o x).card := by exact_mod_cast one_le_card_excited o hx
-        have h8 := mul_le_mul_of_nonneg_left h7 hη.le
-        linarith [h3 x, h.mul_card_le_energy x]
+        linarith [h3 x, hℓm x hx, hn x hfx hx]
+      · refine ⟨_, hc, fun x hx _ ↦ ?_⟩
+        have h7 := hm (excited o x) (Finset.card_pos.1 (one_le_card_excited o hx))
+        linarith [h3 x, hℓm x hx]
     set w : Finset E → ℝ := fun I ↦ if I = ∅ then 0 else 1 with hw
     have hw0 : ∀ I, 0 ≤ w I := fun I ↦ by simp only [hw]; split_ifs <;> norm_num
     have h1 := hK (WithLp.ofLp f)
-    have h2 : blockNorm p o (weigh o (fun I ↦ η * (I.card : ℝ)) (WithLp.ofLp f)) +
+    have h2 : blockNorm p o (weigh o ℓ (WithLp.ofLp f)) +
         blockNorm p o (weigh o (fun I ↦ τ * w I) (WithLp.ofLp f)) ≤
-        η * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) (WithLp.ofLp f)) := by
-      rw [blockNorm_weigh_add p o (fun I ↦ by positivity) fun I ↦ mul_nonneg hτ.le (hw0 I)]
+        blockNorm p o (weigh o ℓ (WithLp.ofLp f)) := by
+      rw [blockNorm_weigh_add p o hℓ fun I ↦ mul_nonneg hτ.le (hw0 I)]
       refine (blockNorm_mono p o fun x ↦ ?_).trans h1
       have h4 : K (WithLp.toLp 1 (WithLp.ofLp f)) = lam • f := hf
       rw [h4, weigh, Pi.sub_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, ← sub_mul,
@@ -451,12 +470,12 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
       · simp [hfx]
       gcongr
       by_cases hx : x = o
-      · simp [hw, (excited_eq_empty_iff o).mpr hx]
+      · simp [hw, (excited_eq_empty_iff o).mpr hx, hℓ0]
       · have h5 : w (excited o x) = 1 :=
           ite_eq_right fun h0 ↦ hx ((excited_eq_empty_iff o).mp h0)
-        rw [h5, mul_one, Real.norm_of_nonneg (by positivity)]
+        rw [h5, mul_one, Real.norm_of_nonneg (add_nonneg (hℓ _) hτ.le)]
         exact hlow x hx hfx
-    rw [blockNorm_weigh_mul p o hη0, blockNorm_weigh_mul p o hτ.le, add_le_iff_nonpos_right] at h2
+    rw [blockNorm_weigh_mul p o hτ.le, add_le_iff_nonpos_right] at h2
     have h3 : blockNorm p o (weigh o w (WithLp.ofLp f)) ≤ 0 := nonpos_of_mul_nonpos_right h2 hτ
     ext x
     rw [PiLp.smul_apply, ket_apply]
@@ -467,13 +486,13 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
       rw [weigh, h5, Complex.ofReal_one, one_mul] at h4
       rw [ite_eq_right hx, smul_zero, h4]
   -- The bound on the other eigenvalues.
-  have hgap : ∀ (n : ℕ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
-      (∀ x, NormedSpace.exp (-C) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o → n ≤ (excited o x).card) →
-      E₀.re + (Δ - η) * n ≤ lam.re := by
-    intro n lam φ hφ hHφ hne hn
+  have hgap : ∀ (M : ℝ) (lam : ℂ) (φ : Config X → ℂ), φ ≠ 0 → H *ᵥ φ = lam • φ → lam ≠ E₀ →
+      (∀ x, NormedSpace.exp (-C) (WithLp.toLp 1 φ) x ≠ 0 → x ≠ o → M ≤ m (excited o x)) →
+      E₀.re + M ≤ lam.re := by
+    intro M lam φ hφ hHφ hne hn
     by_contra! hlt
     set f := NormedSpace.exp (-C) (WithLp.toLp 1 φ) with hf
-    have h1 := hmain n lam f (hund lam φ hHφ) hn (Or.inl hlt)
+    have h1 := hmain M lam f (hund lam φ hHφ) hn (Or.inl hlt)
     have h2 : f ≠ 0 := fun h0 ↦ hφ (by
       have := hredress (WithLp.toLp 1 φ)
       rw [← hf, h0, map_zero] at this
@@ -487,12 +506,33 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
     funext x
     rw [← ofMatrix_apply, h1]
     rfl
-  · have h1 := hmain 0 E₀ _ (hund E₀ φ hφ) (fun _ _ _ ↦ Nat.zero_le _) (Or.inr rfl)
+  · have h1 := hmain 0 E₀ _ (hund E₀ φ hφ) (fun x _ hx ↦ hc.le.trans
+      (hm _ (Finset.card_pos.1 (one_le_card_excited o hx)))) (Or.inr rfl)
     have h2 := hredress (WithLp.toLp 1 φ)
     have h3 : NormedSpace.exp (-C) (WithLp.toLp 1 φ) o = φ o := by
       rw [← hcoef, hredress]
     rw [h1, h3, map_smul] at h2
     exact (congrArg WithLp.ofLp h2).symm
+
+/-- **A nearly diagonal conjugated Hamiltonian dresses the vacuum.** Let `T` have no vacuum
+component, and let `K = e^{-a†(T)} H e^{a†(T)}` differ from `E₀ + ε` by at most `η |supp x|`, that
+is `‖K f - (E₀ + ε) f‖ ≤ η ‖ |supp x| f ‖` for every function `f`, with `0 ≤ η < Δ`. Then
+`e^{a†(T)}` dresses the vacuum of `H`, with `δ = Δ - η`. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.isDressing_of_sub_le
+    (h : IsWeakCoupling o ε S Δ v k d) {T : Config X → ℂ} (hT0 : T o = 0) {E₀ : ℂ} {η : ℝ}
+    (hη0 : 0 ≤ η) (hηΔ : η < Δ)
+    (hK : ∀ f : Config X → ℂ, blockNorm p o (WithLp.ofLp (conjExp (creation σ T)
+        (diag (fun y ↦ (energy ε y : ℂ)) + ofMatrix (∑ i, A i)) (WithLp.toLp 1 f)) -
+        fun x ↦ (E₀ + energy ε x) * f x) ≤ η * blockNorm p o (weigh o (fun I ↦ (I.card : ℝ)) f)) :
+    IsDressing σ (Matrix.diagonal (fun x ↦ (energy ε x : ℂ)) + ∑ i, A i) (Δ - η) T E₀ := by
+  have h1 := isDressingWith_of_sub_le (p := p) (σ := σ) (A := A) (ε := ε) h.energy_eq_zero hT0
+    (E₀ := E₀) (ℓ := fun I ↦ η * I.card) (m := fun I ↦ (Δ - η) * I.card) (fun I ↦ by positivity)
+    (by simp) (sub_pos.2 hηΔ) (fun I hI ↦ le_mul_of_one_le_right (sub_pos.2 hηΔ).le
+      (by exact_mod_cast hI.card_pos)) (fun x _ ↦ by linarith [h.mul_card_le_energy x])
+    fun f ↦ (hK f).trans (blockNorm_weigh_mul p o hη0 f).ge
+  refine ⟨h1.apply_vacuum, h1.mulVec_eq, h1.eq_smul, fun n lam φ hφ hHφ hne hn ↦
+    h1.gap _ lam φ hφ hHφ hne fun x hx hxo ↦ ?_⟩
+  exact mul_le_mul_of_nonneg_left (by exact_mod_cast hn x hx hxo) (sub_pos.2 hηΔ).le
 
 /-- **A solution of the cluster equation dresses the vacuum**: a central function `T` without vacuum
 component, with `siteNorm T ≤ 1 / (2 k)` and `ε T = -e^{-T} (Σ_p V_p) e^T |o⟩` away from the

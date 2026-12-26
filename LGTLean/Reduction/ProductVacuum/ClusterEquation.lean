@@ -171,18 +171,20 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_vacuum_le (h : IsExcitationNor
   gcongr
   linarith
 
-/-- **The excitation of a site by a term elsewhere**: for `A` supported on `s` and a site `e`
-outside `s`, the weight of `e^{-T} A e^T |o⟩` on the configurations excited at `e` is at most
-`2 e v` times the weight of the part of `T` that is excited both at `e` and in `s`. -/
-theorem IsExcitationNorm.excNorm_conjExp_creation_le (h : IsExcitationNorm σ ν)
+/-- **The excitation of a site by a term elsewhere, for any vector**: for `A` supported on `s`, a site
+`e` outside `s` and a function `f` that vanishes on the configurations excited at `e`, the weight of
+`e^{-T} A e^T f` on the configurations excited at `e` is at most `2 e v ‖f‖` times the weight of the
+part of `T` that is excited both at `e` and in `s`. -/
+theorem IsExcitationNorm.excNorm_conjExp_creation_apply_le (h : IsExcitationNorm σ ν)
     {A : Matrix (Config X) (Config X) ℂ} {s : Finset E} (hA : IsLocal σ s A) {v : ℝ} (hv0 : 0 ≤ v)
     (hv : ∀ f, excSeminorm ν o (ofMatrix A f) ≤ v * excSeminorm ν o f)
     {T : Config X → ℂ} (hTc : σ.IsCentralFun T) (hT : excNorm ν o (near o s T) ≤ 1 / 2)
-    {e : E} (he : e ∉ s) :
+    {e : E} (he : e ∉ s) {f : L1 (Config X)} (hf : ∀ x, x e ≠ o e → f x = 0) :
     excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
-        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix A) (ket o)))) ≤
+        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix A) f))) ≤
       2 * v * Real.exp 1 *
-        excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T)) := by
+        excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T)) *
+          excNorm ν o (WithLp.ofLp f) := by
   set a : Config X → ℂ := weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T) with ha
   set b : Config X → ℂ := weigh o (fun I ↦ if e ∈ I then 0 else 1) (near o s T) with hb
   have hw : ∀ I : Finset E, ((if e ∈ I then 1 else 0 : ℝ) + if e ∈ I then 0 else 1) = 1 :=
@@ -216,20 +218,27 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_le (h : IsExcitationNorm σ ν
       · have h1 := hA.excited_iff w y h e he
         simp only [ne_eq, h1]
   have hzero : ∀ x : Config X, x e ≠ o e →
-      conjExp (creation σ b) (ofMatrix A) (ket o) x = 0 := by
+      conjExp (creation σ b) (ofMatrix A) f x = 0 := by
     intro x hx
-    have h := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B (ket o) x) hcomm.eq
-    simpa [hP, mul_apply_eq_comp, hx] using h.symm
+    have h := congrArg (fun B : L1 (Config X) →L[ℂ] L1 (Config X) ↦ B f x) hcomm.eq
+    have h2 : P f = 0 := by
+      ext y
+      rw [hP, diag_apply, PiLp.zero_apply]
+      split_ifs with hy
+      · rw [hf y hy, mul_zero]
+      · exact zero_mul _
+    simp only [mul_apply_eq_comp, h2, map_zero, PiLp.zero_apply] at h
+    simpa [hP, hx] using h.symm
   have hac : σ.IsCentralFun a := (hTc.weigh _).weigh _
   have ha0 := excNorm_nonneg ν o a
   have hbd := excNorm_conjExp_sub_le ν o (commute_creation hac b) ha0 (excNorm_nonneg ν o b) hv0
-    (h.excNorm_creation_le hac) (h.excNorm_creation_le (T := b) ((hTc.weigh _).weigh _)) hv (ket o)
+    (h.excNorm_creation_le hac) (h.excNorm_creation_le (T := b) ((hTc.weigh _).weigh _)) hv f
   rw [conjExp_creation_eq hA hTc, hab, creation_add]
   have h1 : weigh o (fun I ↦ if e ∈ I then 1 else 0) (WithLp.ofLp
-      (conjExp (creation σ a + creation σ b) (ofMatrix A) (ket o))) =
+      (conjExp (creation σ a + creation σ b) (ofMatrix A) f)) =
       weigh o (fun I ↦ if e ∈ I then 1 else 0) (WithLp.ofLp
         ((conjExp (creation σ a + creation σ b) (ofMatrix A) -
-          conjExp (creation σ b) (ofMatrix A)) (ket o))) := by
+          conjExp (creation σ b) (ofMatrix A)) f)) := by
     funext x
     rw [weigh, weigh]
     by_cases hx : e ∈ excited o x
@@ -237,16 +246,34 @@ theorem IsExcitationNorm.excNorm_conjExp_creation_le (h : IsExcitationNorm σ ν
     · simp [hx]
   rw [h1]
   calc _ ≤ excNorm ν o (WithLp.ofLp ((conjExp (creation σ a + creation σ b) (ofMatrix A) -
-          conjExp (creation σ b) (ofMatrix A)) (ket o))) :=
+          conjExp (creation σ b) (ofMatrix A)) f)) :=
         excNorm_weigh_le ν o (fun I ↦ by split_ifs <;> norm_num)
           (fun I ↦ by split_ifs <;> norm_num) _
     _ ≤ _ := hbd
-    _ ≤ 2 * excNorm ν o a * v * Real.exp (2 * (excNorm ν o a + excNorm ν o b)) :=
-        mul_le_of_le_one_right (by positivity) h.excNorm_ket_le
-    _ ≤ 2 * excNorm ν o a * v * Real.exp 1 := by
+    _ ≤ 2 * excNorm ν o a * v * Real.exp 1 * excNorm ν o (WithLp.ofLp f) := by
+        have h2 := excNorm_nonneg ν o (WithLp.ofLp f)
+        rw [excSeminorm_apply]
         gcongr
         linarith
     _ = _ := by ring
+
+/-- **The excitation of a site by a term elsewhere**: for `A` supported on `s` and a site `e`
+outside `s`, the weight of `e^{-T} A e^T |o⟩` on the configurations excited at `e` is at most
+`2 e v` times the weight of the part of `T` that is excited both at `e` and in `s`. -/
+theorem IsExcitationNorm.excNorm_conjExp_creation_le (h : IsExcitationNorm σ ν)
+    {A : Matrix (Config X) (Config X) ℂ} {s : Finset E} (hA : IsLocal σ s A) {v : ℝ} (hv0 : 0 ≤ v)
+    (hv : ∀ f, excSeminorm ν o (ofMatrix A f) ≤ v * excSeminorm ν o f)
+    {T : Config X → ℂ} (hTc : σ.IsCentralFun T) (hT : excNorm ν o (near o s T) ≤ 1 / 2)
+    {e : E} (he : e ∉ s) :
+    excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0)
+        (WithLp.ofLp (conjExp (creation σ T) (ofMatrix A) (ket o)))) ≤
+      2 * v * Real.exp 1 *
+        excNorm ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T)) := by
+  refine (h.excNorm_conjExp_creation_apply_le hA hv0 hv hTc hT he (f := ket o) fun x hx ↦ ?_).trans
+    (mul_le_of_le_one_right ?_ h.excNorm_ket_le)
+  · rw [ket_apply, ite_eq_right fun h ↦ hx (congrFun h e)]
+  · have := excNorm_nonneg ν o (weigh o (fun I ↦ if e ∈ I then 1 else 0) (near o s T))
+    positivity
 
 end ExcNorm
 
@@ -646,6 +673,77 @@ theorem _root_.LGT.ProductVacuum.continuous_clusterStep : Continuous (clusterSte
     (PiLp.continuous_apply 1 _ x).comp (h1.clm_apply continuous_const)
   exact h2.neg.div_const _
 
+/-- **A solution of the cluster equation from an invariant ball, for any weights.** For every site
+`e` let `w e` be a weight of the sets of excited sites that is at least `c > 0` on those that
+contain `e`. Let `L` be a subspace of functions that the cluster equation preserves, and let it map
+the functions in `L` with `‖w_e T‖ ≤ r` for all `e` to such functions. Then it has a solution `T` in
+`L`, without vacuum component, with `‖w_e T‖ ≤ r`. This uses the one-site energies only. -/
+theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_weight
+    (h : IsWeakCoupling o ε S Δ v k d) (L : Submodule ℂ (Config X → ℂ))
+    (hL : ∀ T ∈ L, clusterStep ε σ A T ∈ L) {w : E → Finset E → ℝ} {c : ℝ}
+    (hc : 0 < c) (hw0 : ∀ e I, 0 ≤ w e I) (hw1 : ∀ e I, e ∈ I → c ≤ w e I) {r : ℝ} (hr : 0 ≤ r)
+    (hball : ∀ T ∈ L, (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) →
+      ∀ e, blockNorm p o (weigh o (w e) (clusterStep ε σ A T)) ≤ r) :
+    ∃ T ∈ L, T o = 0 ∧ (∀ e, blockNorm p o (weigh o (w e) T) ≤ r) ∧
+      ∀ x ≠ o, (energy ε x : ℂ) * T x =
+        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
+  set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
+    ∀ e, blockNorm p o (weigh o (w e) T) ≤ r} with hK
+  have hcont : ∀ e, Continuous fun T ↦ blockNorm p o (weigh o (w e) T) := fun e ↦ by
+    refine (continuous_blockNorm p o).comp (continuous_pi fun x ↦ ?_)
+    exact continuous_const.mul (continuous_apply x)
+  have hclosed : IsClosed K := by
+    have h1 : IsClosed {T : Config X → ℂ | T o = 0} :=
+      isClosed_eq (continuous_apply o) continuous_const
+    have h3 : IsClosed {T : Config X → ℂ | ∀ e, blockNorm p o (weigh o (w e) T) ≤ r} := by
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter fun e ↦ isClosed_le (hcont e) continuous_const
+    exact h1.inter (L.isClosed_of_finiteDimensional.inter h3)
+  have hbdd : Bornology.IsBounded K := by
+    refine (Metric.isBounded_closedBall (x := (0 : Config X → ℂ)) (r := r / c)).subset ?_
+    rintro T ⟨h1, -, h3⟩
+    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (div_nonneg hr hc.le)]
+    intro x
+    by_cases hx : x = o
+    · rw [hx, h1, norm_zero]
+      exact div_nonneg hr hc.le
+    · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
+      rw [le_div_iff₀ hc, mul_comm]
+      refine le_trans ?_ ((norm_apply_le_blockNorm p o _ x).trans (h3 e))
+      rw [weigh, norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw0 e _)]
+      exact mul_le_mul_of_nonneg_right (hw1 e _ ((mem_excited o).2 he)) (norm_nonneg _)
+  have hconv : Convex ℝ K := by
+    rintro T ⟨h1, h2, h3⟩ T' ⟨h1', h2', h3'⟩ a b ha hb hab
+    refine ⟨by simp [h1, h1'], ?_, fun e ↦ ?_⟩
+    · have h4 := L.add_mem (L.smul_mem (a : ℂ) h2) (L.smul_mem (b : ℂ) h2')
+      simpa only [Complex.coe_smul] using h4
+    calc _ ≤ a * blockNorm p o (weigh o (w e) T) + b * blockNorm p o (weigh o (w e) T') := by
+          have h4 : a • T + b • T' = (a : ℂ) • T + (b : ℂ) • T' := by
+            simp only [Complex.coe_smul]
+          rw [h4, weigh_add, weigh_smul, weigh_smul]
+          refine (blockNorm_add_le p o _ _).trans (le_of_eq ?_)
+          rw [blockNorm_smul, blockNorm_smul, Complex.norm_real, Complex.norm_real,
+            Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+      _ ≤ a * r + b * r := by
+          gcongr
+          · exact h3 e
+          · exact h3' e
+      _ = _ := by rw [← add_mul, hab, one_mul]
+  have hne : K.Nonempty :=
+    ⟨0, rfl, L.zero_mem, fun e ↦ by
+      have h1 : weigh o (w e) (0 : Config X → ℂ) = 0 := funext fun x ↦ mul_zero _
+      rwa [h1, blockNorm_zero]⟩
+  have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
+    rintro T ⟨-, h2, h3⟩
+    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, hball T h2 h3⟩
+  obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
+    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
+    (continuous_clusterStep ε σ A).continuousOn hmaps
+  refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
+  have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
+  conv_lhs => rw [← hfix, clusterStep]
+  field_simp
+
 /-- **A solution of the cluster equation from an invariant ball.** Let `L` be a subspace of
 functions that the cluster equation preserves, and let it map the functions in `L` of weight at most
 `r` at every site to functions of weight at most `r`. Then it has a solution `T` in `L`, without
@@ -657,60 +755,11 @@ theorem _root_.LGT.ProductVacuum.IsWeakCoupling.exists_cluster_solution_of_ball
       ∀ e, siteNorm o p (clusterStep ε σ A T) e ≤ r) :
     ∃ T ∈ L, T o = 0 ∧ (∀ e, siteNorm o p T e ≤ r) ∧
       ∀ x ≠ o, (energy ε x : ℂ) * T x =
-        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) := by
-  set K : Set (Config X → ℂ) := {T | T o = 0 ∧ T ∈ L ∧
-    ∀ e, siteNorm o p T e ≤ r} with hK
-  have hcont : ∀ e, Continuous fun T ↦ siteNorm o p T e := fun e ↦ by
-    refine (continuous_blockNorm p o).comp (continuous_pi fun x ↦ ?_)
-    exact continuous_const.mul (continuous_apply x)
-  have hclosed : IsClosed K := by
-    have h1 : IsClosed {T : Config X → ℂ | T o = 0} :=
-      isClosed_eq (continuous_apply o) continuous_const
-    have h3 : IsClosed {T : Config X → ℂ | ∀ e, siteNorm o p T e ≤ r} := by
-      simp only [Set.ofPred_forall]
-      exact isClosed_iInter fun e ↦ isClosed_le (hcont e) continuous_const
-    exact h1.inter (L.isClosed_of_finiteDimensional.inter h3)
-  have hbdd : Bornology.IsBounded K := by
-    refine (Metric.isBounded_closedBall (x := (0 : Config X → ℂ)) (r := r)).subset ?_
-    rintro T ⟨h1, -, h3⟩
-    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg hr]
-    intro x
-    by_cases hx : x = o
-    · rwa [hx, h1, norm_zero]
-    · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
-      exact (norm_le_siteNorm o p T he).trans (h3 e)
-  have hconv : Convex ℝ K := by
-    rintro T ⟨h1, h2, h3⟩ T' ⟨h1', h2', h3'⟩ a b ha hb hab
-    refine ⟨by simp [h1, h1'], ?_, fun e ↦ ?_⟩
-    · have h4 := L.add_mem (L.smul_mem (a : ℂ) h2) (L.smul_mem (b : ℂ) h2')
-      simpa only [Complex.coe_smul] using h4
-    calc _ ≤ a * siteNorm o p T e + b * siteNorm o p T' e := by
-          have h4 : a • T + b • T' = (a : ℂ) • T + (b : ℂ) • T' := by
-            simp only [Complex.coe_smul]
-          rw [siteNorm, h4, weigh_add, weigh_smul, weigh_smul]
-          refine (blockNorm_add_le p o _ _).trans (le_of_eq ?_)
-          rw [blockNorm_smul, blockNorm_smul, Complex.norm_real, Complex.norm_real,
-            Real.norm_of_nonneg ha, Real.norm_of_nonneg hb, siteNorm, siteNorm]
-      _ ≤ a * r + b * r := by
-          gcongr
-          · exact h3 e
-          · exact h3' e
-      _ = _ := by rw [← add_mul, hab, one_mul]
-  have hne : K.Nonempty :=
-    ⟨0, rfl, L.zero_mem, fun e ↦ by
-      have h1 : weigh o (fun I ↦ if e ∈ I then (I.card : ℝ) else 0) (0 : Config X → ℂ) = 0 :=
-        funext fun x ↦ mul_zero _
-      rwa [siteNorm, h1, blockNorm_zero]⟩
-  have hmaps : Set.MapsTo (clusterStep ε σ A) K K := by
-    rintro T ⟨-, h2, h3⟩
-    exact ⟨by simp [clusterStep, h.energy_eq_zero], hL T h2, hball T h2 h3⟩
-  obtain ⟨T, ⟨h1, h2, h3⟩, hfix⟩ := brouwer_fixedPoint_compactConvex_of_finiteDimensional hne
-    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd) hconv
-    (continuous_clusterStep ε σ A).continuousOn hmaps
-  refine ⟨T, h2, h1, h3, fun x hx ↦ ?_⟩
-  have h5 : (energy ε x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (h.energy_pos hx).ne'
-  conv_lhs => rw [← hfix, clusterStep]
-  field_simp
+        -(conjExp (creation σ T) (ofMatrix (∑ i, A i)) (ket o) x) :=
+  h.exists_cluster_solution_of_weight L hL (w := fun e I ↦ if e ∈ I then (I.card : ℝ) else 0)
+    one_pos (fun e I ↦ by split_ifs <;> positivity) (fun e I he ↦ by
+      rw [ite_eq_left he]
+      exact_mod_cast Finset.card_pos.2 ⟨e, he⟩) hr hball
 
 /-- **The cluster equation has a small solution in every subspace that it preserves**, uniformly in
 the size of the system. There is `T` in the subspace `L`, which consists of central functions,
