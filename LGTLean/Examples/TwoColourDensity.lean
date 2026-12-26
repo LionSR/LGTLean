@@ -215,12 +215,13 @@ theorem mulOp_torusStaggeredDensity {G : Type*} [Group G] {D : G →* Matrix (Fi
 /-- **The staggered density and the pair operators**, for a compact group of `2 × 2` matrices of
 determinant one with massless fermions on a torus of even size, with real hopping amplitudes: the
 mean of `s_v s_w` in the Gibbs state is twice the mean of `B†_v B_w`. -/
-theorem IsQuarkGibbsState.exists_hasSum_pair {G : Type*} [Group G]
+theorem IsGaugeGibbs.exists_hasSum_pair {G : Type*} [Group G]
     {D : G →* Matrix (Fin 2) (Fin 2) ℂ} {κ : Type*} {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
     {o : κ} {L d : ℕ} [NeZero L] (hL : Even L) {a : ℝ} {t : (Fin d → ZMod L) × Fin d → ℂ}
     {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ} {r : (Fin d → ZMod L) ↪ ℕ}
     {β₀ : ℝ} {η : Type*} {ψ : η → _} {lam p : η → ℝ} {z : ℝ}
-    (hG : IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) {f : κ → ℕ}
+    (hG : IsGaugeGibbs b ev o (hypercubicTorus L d) (hypercubicSquares L d) β t a r β₀
+            ψ lam p z) {f : κ → ℕ}
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup (Fin 2) ℂ)
     (hf : IsUnitaryLink b f (linkU D) (linkUrev D))
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
@@ -278,7 +279,8 @@ theorem IsLinkBasis.abs_staggered_correlation_le_one {G : Type*} [Group G]
     {t : (Fin 1 → ZMod L) × Fin 1 → ℂ} (ht : ∀ e, star (t e) = t e) (htt : ∀ e, ‖t e‖ ≤ t₀)
     {β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ}
     {r : (Fin 1 → ZMod L) ↪ ℕ} {η : Type*} {ψ : η → _} {lam p : η → ℝ} {z : ℝ}
-    (hG : IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) {v w : Fin 1 → ZMod L} (hvw : v ≠ w) :
+    (hG : IsGaugeGibbs b ev o (hypercubicTorus L 1) (hypercubicSquares L 1) β t a r β₀
+            ψ lam p z) {v w : Fin 1 → ZMod L} (hvw : v ≠ w) :
     |configMean p ψ fun x ↦ torusStaggeredDensity 2 v x * torusStaggeredDensity 2 w x| ≤
       2 * Real.exp (-(1 / (16 * t₀ * β₀ + 2) * latticeDist v w)) := by
   have hF : IsFermionMatter (FermionFock.basis (Fin 2))
@@ -340,7 +342,8 @@ theorem IsLinkBasis.abs_staggered_correlation_le_two {G : Type*} [Group G]
     {t : (Fin 2 → ZMod L) × Fin 2 → ℂ} (ht : ∀ e, star (t e) = t e) (htt : ∀ e, ‖t e‖ ≤ t₀)
     {β : (Fin 2 → ZMod L) × {μν : Fin 2 × Fin 2 // μν.1 < μν.2} → ℂ}
     {r : (Fin 2 → ZMod L) ↪ ℕ} {η : Type*} {ψ : η → _} {lam p : η → ℝ} {z : ℝ}
-    (hG : IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) {v w : Fin 2 → ZMod L} (hvw : v ≠ w) :
+    (hG : IsGaugeGibbs b ev o (hypercubicTorus L 2) (hypercubicSquares L 2) β t a r β₀
+            ψ lam p z) {v w : Fin 2 → ZMod L} (hvw : v ≠ w) :
     |configMean p ψ fun x ↦ torusStaggeredDensity 2 v x * torusStaggeredDensity 2 w x| ≤
       2 * ((latticeDist v w : ℝ) + 1) ^ (-(1 / (64 * t₀ * β₀ + 2))) := by
   have hF : IsFermionMatter (FermionFock.basis (Fin 2))
@@ -403,18 +406,22 @@ theorem exists_abs_staggered_correlation_le_specialUnitary_two
           {β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ}
           (r : (Fin 1 → ZMod L) ↪ ℕ), (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ ≤ t₀) →
           (∃ (η : Type) (ψ : η → _) (lam p : η → ℝ) (z : ℝ),
-            IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) ∧
+            IsGaugeGibbs b ev o (hypercubicTorus L 1) (hypercubicSquares L 1) β t a r β₀
+            ψ lam p z) ∧
           ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ},
-            IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z → ∀ v w, v ≠ w →
+            IsGaugeGibbs b ev o (hypercubicTorus L 1) (hypercubicSquares L 1) β t a r β₀
+            ψ lam p z → ∀ v w, v ≠ w →
             |configMean p ψ fun x ↦ torusStaggeredDensity 2 v x * torusStaggeredDensity 2 w x| ≤
               2 * Real.exp (-(1 / (16 * t₀ * β₀ + 2) * latticeDist v w))) ∧
         ∀ {t : (Fin 2 → ZMod L) × Fin 2 → ℂ}
           {β : (Fin 2 → ZMod L) × {μν : Fin 2 × Fin 2 // μν.1 < μν.2} → ℂ}
           (r : (Fin 2 → ZMod L) ↪ ℕ), (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ ≤ t₀) →
           (∃ (η : Type) (ψ : η → _) (lam p : η → ℝ) (z : ℝ),
-            IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z) ∧
+            IsGaugeGibbs b ev o (hypercubicTorus L 2) (hypercubicSquares L 2) β t a r β₀
+            ψ lam p z) ∧
           ∀ {η : Type} {ψ : η → _} {lam p : η → ℝ} {z : ℝ},
-            IsQuarkGibbsState b ev o a t β r β₀ ψ lam p z → ∀ v w, v ≠ w →
+            IsGaugeGibbs b ev o (hypercubicTorus L 2) (hypercubicSquares L 2) β t a r β₀
+            ψ lam p z → ∀ v w, v ≠ w →
             |configMean p ψ fun x ↦ torusStaggeredDensity 2 v x * torusStaggeredDensity 2 w x| ≤
               2 * ((latticeDist v w : ℝ) + 1) ^ (-(1 / (64 * t₀ * β₀ + 2))) := by
   have : Nontrivial (Fin 2) := Fin.nontrivial_iff_two_le.2 le_rfl

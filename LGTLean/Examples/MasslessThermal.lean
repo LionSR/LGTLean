@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.CompactGroupPhysicalThermal
 import LGTLean.Examples.MasslessRelativeBound
 import LGTLean.Examples.MasslessVacuaTorus
+import LGTLean.Models.YangMills.GaugeGibbs
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Realization.CasimirPartition
 import LGTLean.Realization.FermionScreening
@@ -19,11 +20,11 @@ The Kogut–Susskind Hamiltonian of `SU(N)`, `N ≥ 3`, with one species of mass
 `(x, y)` is *bad* in a configuration if `(n_x, n_y)` is neither `(0, N)` nor `(N, 0)`
 (`LGT.YangMills.badLink`). In the two vacua almost no link is bad.
 
-`LGT.YangMills.exists_sum_mean_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1` and `ε > 0` there are
-`x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a` and even `L ≥ L₀` the mean number of bad links in
-the Gibbs state on the gauge-invariant states is at most `ε D L^D`, if the temperature is at most
-`j / y₀`, `j = θ²/(a C_F)`.** The bound is uniform in the volume. The theorem holds on every large
-connected lattice with two colours and supports of bounded size
+`LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1` and
+`ε > 0` there are `x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a` and even `L ≥ L₀` the mean
+number of bad links in the Gibbs state on the gauge-invariant states is at most `ε D L^D`, if the
+temperature is at most `j / y₀`, `j = θ²/(a C_F)`.** The bound is uniform in the volume. The theorem
+holds on every large connected lattice with two colours and supports of bounded size
 (`LGT.YangMills.IsLinkBasis.exists_sum_mean_badLink_le`), and the Gibbs state exists on every finite
 lattice (`LGT.YangMills.IsLinkBasis.exists_isThermalFamily`).
 
@@ -482,12 +483,7 @@ theorem IsLinkBasis.exists_isThermalFamily_mass {G : Type*} [Group G] {n : Type 
     {a b₀ : ℝ} (ha : 0 < a) (hb₀ : 0 < b₀) {M : V → ℕ → ℝ} (hM : ∀ v k, 0 ≤ M v k) :
     ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n))
       (lam p : η → ℝ) (z : ℝ),
-      IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun v s ↦ M v s.card)
-        (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
-      (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
-        (fun _ : V ↦ FermionFock.matter D) o ∅) ∧
-      ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
-        HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
+      IsFermionGibbs b ev o Λ plaq β t a r b₀ (fun v s ↦ M v s.card) ψ lam p z := by
   classical
   set B := ∑ p, ‖β p‖ + ∑ e, ‖t e‖ with hB
   have hB1 : 0 ≤ ∑ p, ‖β p‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
@@ -561,33 +557,12 @@ theorem IsLinkBasis.exists_isThermalFamily {G : Type*} [Group G] {n : Type um} [
     {a b₀ : ℝ} (ha : 0 < a) (hb₀ : 0 < b₀) :
     ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n))
       (lam p : η → ℝ) (z : ℝ),
-      IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-        (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
-      (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
-        (fun _ : V ↦ FermionFock.matter D) o ∅) ∧
-      ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
-        HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
+      IsGaugeGibbs b ev o Λ plaq β t a r b₀ ψ lam p z := by
   simpa using hb.exists_isThermalFamily_mass hT hc hUl plaq β t r ha hb₀ (M := fun _ _ ↦ 0)
     fun _ _ ↦ le_rfl
 
-/-- **The Gibbs state on the gauge-invariant states** of the Hamiltonian
-`H = a ∑_e E_e² + ∑_i t_i` with one species of massless fermions at the inverse temperature `b₀`:
-`ψ_k` is an orthonormal basis of the gauge-invariant states of eigenvectors with the eigenvalues
-`λ_k`, and `p_k = e^{-b₀ λ_k} / z` with `∑_k p_k = 1`. -/
-def IsGaugeGibbs {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n]
-    {D : G →* Matrix n n ℂ} {κ V E P η : Type*} [DecidableEq V] [DecidableEq E] [Fintype V]
-    [Fintype E] [Fintype P] (b : Module.Basis κ ℂ (Space D)) (ev : κ → ℝ) (o : κ) (Λ : Lattice V E)
-    (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (a : ℝ) (r : V ↪ ℕ) (b₀ : ℝ)
-    (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n)) (lam p : η → ℝ) (z : ℝ) : Prop :=
-  IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-    (∑ i, quarkTerm b Λ plaq β t r i) b₀ ψ lam p z ∧
-  (∀ k, ψ k ∈ physicalSubspace b (FermionFock.basis n) Λ
-    (fun _ ↦ FermionFock.matter D) o ∅) ∧
-  ∀ x ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ ↦ FermionFock.matter D) o ∅,
-    HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)
-
-/-- **Few bad links at low temperature for `SU(N)` with massless quarks.** Let `N ≥ 3`. There is an
-eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for every dimension `D ≥ 1`,
+/-- **Few bad links at low temperature for `SU(N)` with massless quarks.** Let `N ≥ 3`, and
+let `b` be a basis of the states of a link as in `LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 1`,
 `K ≥ 1` and `ε > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `L ≥ L₀`
 be even, let the hopping amplitudes on the torus `(ℤ/L)^D` be real with `|t_e| = θ`,
 `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real with `|β_p| ≤ K θ`. Let `b₀` be
@@ -600,14 +575,13 @@ an inverse temperature with `b₀ j ≥ y₀`, `j = θ²/(a C_F)`.
   `(x, y)` with `(n_x, n_y) ≠ (0, N), (N, 0)` is at most `ε D L^D`**.
 
 `x₀`, `y₀` and `L₀` depend on `N`, `D`, `K` and `ε` only. -/
-theorem exists_sum_mean_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε →
       ∃ (x₀ y₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
         ∀ {a θ b₀ : ℝ} {t : (Fin D → ZMod L) × Fin D → ℂ}
@@ -625,8 +599,8 @@ theorem exists_sum_mean_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
           IsGaugeGibbs b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r b₀
             ψ lam p z →
           ∑ e, ∑' k, p k * ‖cut (badLink (hypercubicTorus L D) e) (ψ k)‖ ^ 2 ≤ ε * (D * L ^ D) := by
-  obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := exists_quarkModel_specialUnitary hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε ↦ ?_⟩
+  obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
+  intro D hD K ε hK hε
   have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos

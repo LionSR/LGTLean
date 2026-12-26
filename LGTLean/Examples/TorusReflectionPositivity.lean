@@ -27,14 +27,14 @@ colours and a compact gauge group `G` of unitary matrices of determinant one,
 numbers `n_x` of fermions in the Gibbs state is reflection positive for all reflections of the torus
 through the centres of links, combined with `n ↦ N - n` (`LGT.IsTorusReflectionPositive`).
 
-`LGT.YangMills.exists_staggered_order_of_nonpos`: for `SU(N)`, `N ≥ 3`, in `D ≥ 2` dimensions, at
-strong coupling `θ ≤ x₀ a`, `|β| ≤ K θ` and low temperature, the staggered density
+`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`: for `SU(N)`, `N ≥ 3`, in `D ≥ 2`
+dimensions, at strong coupling `θ ≤ x₀ a`, `|β| ≤ K θ` and low temperature, the staggered density
 `s_x = ± (2 n_x / N - 1)` has long-range order, `⟨s_v s_w⟩ ≥ 1 - δ` for all `v`, `w`, uniformly in
 `L`. Reflection positivity is not a hypothesis of this theorem.
 
-`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`: under the same conditions and with a
-staggered mass `m ≠ 0`, the average of the staggered density on large tori is at least `1 - ε` in
-absolute value, with the sign of `m`, for arbitrarily small `|m|`.
+`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos`: under the same
+conditions and with a staggered mass `m ≠ 0`, the average of the staggered density on large tori is
+at least `1 - ε` in absolute value, with the sign of `m`, for arbitrarily small `|m|`.
 
 The signs of `t` and `β` matter. In the convention of the library the magnetic term of the usual
 Kogut–Susskind Hamiltonian, `-1/(2g²) (tr U_p + h.c.)`, has `β < 0`. A gauge transformation with
@@ -49,8 +49,8 @@ half comes first and the right one is ordered in the same way
 `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection` applies, with the phases
 `LGT.YangMills.reflectionPhase` of the vertices and the division of the squares in
 `LGT.YangMills.hasReflectedSquares_torus`. The other theorems
-combine this with `LGT.YangMills.exists_staggered_order_of_reflectionPositive` and
-`LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`.
+combine this with `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive` and
+`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`.
 
 The section on the distribution of a function of the configurations mentions no gauge theory and
 belongs in QICLean.
@@ -284,9 +284,9 @@ theorem IsGaugeGibbs.isTorusReflectionPositive (hb : IsLinkBasis μ hD hU T b ev
 end Torus
 
 open Matrix (specialUnitaryGroup) in
-/-- **Long-range order of the staggered density at low temperature.** Let `N ≥ 3`. There is an
-eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for `D ≥ 2`, `K ≥ 1` and
-`δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `L ≥ L₀` be a
+/-- **Long-range order of the staggered density at low temperature.** Let `N ≥ 3`, and let
+`b` be a basis of the states of a link as in `LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1`
+and `δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `L ≥ L₀` be a
 **multiple of four**, let the hopping amplitudes on the torus `(ℤ/L)^D` be the staggered ones with
 **antiperiodic boundary conditions in all directions** (`LGT.YangMills.staggeredHopping θ`),
 `0 < θ ≤ x₀ a`, let the coefficient of all plaquettes be one real number **`β ≤ 0`** with
@@ -299,14 +299,13 @@ exists, and for all vertices `v` and `w`
 
 where `s_v = ± (2 n_v / N - 1)` with the sign `+` on the even vertices. `x₀`, `y₀`, `L₀` depend on
 `N`, `D`, `K` and `δ` only. -/
-theorem exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
       ∀ (D : ℕ), 2 ≤ D → ∀ (K δ : ℝ), 1 ≤ K → 0 < δ →
       ∃ (x₀ y₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], 4 ∣ L → L₀ ≤ L →
         ∀ {a θ β b₀ : ℝ} (r : (Fin D → ZMod L) ↪ ℕ),
@@ -323,8 +322,9 @@ theorem exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
           ∀ v w : Fin D → ZMod L,
             1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity N (evenVertex L D) v (occupation x v) *
               staggeredDensity N (evenVertex L D) w (occupation x w) * ‖ψ k x‖ ^ 2 := by
-  obtain ⟨κ, b, ev, o, hb, -, H⟩ := exists_staggered_order_of_reflectionPositive hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K δ hK hδ ↦ ?_⟩
+  intro D hD K δ hK hδ
+  have hb := hq.isLinkBasis
+  have H := hq.exists_staggered_order_of_reflectionPositive hN hT
   have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
@@ -340,10 +340,10 @@ theorem exists_staggered_order_of_nonpos {N : ℕ} (hN : 3 ≤ N)
   rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hβ]
 
 open Matrix (specialUnitaryGroup) in
-/-- **A first-order transition in the mass at positive temperature.** Let `N ≥ 3`. There is an
-eigenbasis `b` of the electric energy of a link of `SU(N)`, such that for `D ≥ 2`, `K ≥ 1` and
-`ε > 0` there are `x₀ > 0` and `y₀ > 0` with the following property. Let `0 < θ ≤ x₀ a`, let `β` be
-a real number with **`β ≤ 0`** and `|β| ≤ K θ`, let `b₀` be an inverse temperature with
+/-- **A first-order transition in the mass at positive temperature.** Let `N ≥ 3`, and let
+`b` be a basis of the states of a link as in `LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1`
+and `ε > 0` there are `x₀ > 0` and `y₀ > 0` with the following property. Let `0 < θ ≤ x₀ a`, let `β`
+be a real number with **`β ≤ 0`** and `|β| ≤ K θ`, let `b₀` be an inverse temperature with
 `b₀ j ≥ y₀`, `j = θ²/(a C_F)`, and let `m ≠ 0`. There is `L₁`, such that for all
 **multiples `L ≥ L₁` of four**, for the staggered hopping amplitudes with **antiperiodic boundary
 conditions in all directions** (`LGT.YangMills.staggeredHopping θ`) and the coefficient `β` of all
@@ -352,14 +352,13 @@ the average over the torus of the staggered density in it is at least `1 - ε` f
 most `-(1 - ε)` for `m < 0`.
 
 `x₀` and `y₀` do not depend on `m`, `L₁` does. The links are not truncated. -/
-theorem exists_thermal_firstOrderTransition_of_nonpos {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
       ∀ (D : ℕ), 2 ≤ D → ∀ (K ε : ℝ), 1 ≤ K → 0 < ε → ∃ x₀ y₀ : ℝ, 0 < x₀ ∧ 0 < y₀ ∧
         ∀ {a θ β b₀ m : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → β ≤ 0 → -β ≤ K * θ →
         y₀ ≤ b₀ * (θ ^ 2 / (a * fundamentalCasimir (Fin N))) → m ≠ 0 →
@@ -374,8 +373,9 @@ theorem exists_thermal_firstOrderTransition_of_nonpos {N : ℕ} (hN : 3 ≤ N)
             (staggeredHopping θ) a r b₀ (evenVertex L D) m φ mu q w →
           (0 < m → 1 - ε ≤ (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D) ∧
           (m < 0 → (∑ v, configMean q φ (torusStaggeredDensity N v)) / L ^ D ≤ -(1 - ε)) := by
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_thermal_firstOrderTransition_of_reflectionPositive hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K ε hK hε ↦ ?_⟩
+  intro D hD K ε hK hε
+  have hb := hq.isLinkBasis
+  have H := hq.exists_thermal_firstOrderTransition_of_reflectionPositive hN hT
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   obtain ⟨x₀, y₀, hx₀, hy₀, H⟩ := H D hD K ε hK hε

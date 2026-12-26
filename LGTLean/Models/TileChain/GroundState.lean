@@ -224,7 +224,7 @@ theorem exists_reachable_not_contains {ℓ : ℕ} (s : RingTiling ℓ) :
 an eigenvector for the least eigenvalue of the Hamiltonian vanishes on every tiling with a tile `T`.
 -/
 theorem eq_zero_of_isGroundState_ring {ℓ : ℕ} {t : ℝ} (ht : 0 < t) (V : ℝ) {E : ℝ}
-    {f : RingTiling ℓ → ℝ} (hf : ManyBody.IsGroundState (ringHamiltonian ℓ t V) E f)
+    {f : RingTiling ℓ → ℝ} (hf : ManyBody.IsLowestEigenvector (ringHamiltonian ℓ t V) E f)
     {s : RingTiling ℓ} (hs : Contains true s.val) : f s = 0 := by
   classical
   have ht' : 0 < √2 * t := by positivity
@@ -240,7 +240,7 @@ theorem eq_zero_of_isGroundState_ring {ℓ : ℕ} {t : ℝ} (ht : 0 < t) (V : �
     Subtype.ext (eq_of_ringSymmetrize_eq
       (eq_of_ring_reachable RingMove.ringTPositions_eq (hj.symm.trans hk)) (congrArg Subtype.val h))
   obtain ⟨k, hk, hk'⟩ := exists_reachable_not_contains s
-  refine ManyBody.eq_zero_of_isGroundState (G := ringGraph ℓ) ?_ ?_ ?_ σ hinj ?_ hk ?_ hf
+  refine ManyBody.eq_zero_of_isLowestEigenvector (G := ringGraph ℓ) ?_ ?_ ?_ σ hinj ?_ hk ?_ hf
   · ext i j
     simp only [Matrix.conjTranspose_apply, star_trivial]
     by_cases h : i = j

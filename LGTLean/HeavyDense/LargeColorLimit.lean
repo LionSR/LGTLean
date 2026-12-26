@@ -27,7 +27,7 @@ and the sum of all coefficients is at most `(N + 1)^(2^M)`, `M = 2 N_f` (`sum_we
 
 **Scope restriction (effective theory):** the formula of the source for the free energy to order
 `κ²` is taken as the definition (`pressureTwo`). Its derivation from the determinant is not
-formalized.
+formalized. See `docs/paper-gaps/heavy_dense_pressure.tex`.
 -/
 
 open Matrix MeasureTheory Finset Filter Topology LGT.DualWeights

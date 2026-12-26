@@ -16,7 +16,7 @@ component of `G`, and does not increase the entries of `M` between two indices o
 component. Then the least eigenvalue on the component of `σ i` is at most that on the component of
 `i`. If in addition the component of `σ i` has an index that is not of the form `σ j` with `j` in
 the component of `i`, then **no eigenvector for the least eigenvalue of `M` has a component at `i`**
-(`ManyBody.eq_zero_of_isGroundState`).
+(`ManyBody.eq_zero_of_isLowestEigenvector`).
 
 The proof moves the absolute value of the eigenvector along `σ`. The result is a vector `≥ 0` with
 at most the same energy, so it is again an eigenvector for the least eigenvalue. Such a vector
@@ -33,14 +33,14 @@ variable {C : Type*} [Fintype C]
 
 /-- `f` is an eigenvector of `M` for the eigenvalue `E`, and no eigenvalue is smaller. The zero
 vector is allowed. -/
-def IsGroundState (M : Matrix C C ℝ) (E : ℝ) (f : C → ℝ) : Prop :=
+def IsLowestEigenvector (M : Matrix C C ℝ) (E : ℝ) (f : C → ℝ) : Prop :=
   M *ᵥ f = E • f ∧ ∀ (E' : ℝ) (g : C → ℝ), g ≠ 0 → M *ᵥ g = E' • g → E ≤ E'
 
 variable {M : Matrix C C ℝ} {E : ℝ} {f : C → ℝ}
 
 /-- The least eigenvalue is a lower bound of the energy. -/
-theorem IsGroundState.posSemidef [DecidableEq C] (hM : M.IsHermitian) (h : IsGroundState M E f) :
-    (M - E • (1 : Matrix C C ℝ)).PosSemidef := by
+theorem IsLowestEigenvector.posSemidef [DecidableEq C] (hM : M.IsHermitian)
+    (h : IsLowestEigenvector M E f) : (M - E • (1 : Matrix C C ℝ)).PosSemidef := by
   have hA : (M - E • (1 : Matrix C C ℝ)).IsHermitian :=
     hM.sub (isHermitian_one.smul (IsSelfAdjoint.all E))
   refine hA.posSemidef_iff_eigenvalues_nonneg.2 fun i ↦ ?_
@@ -56,7 +56,7 @@ theorem IsGroundState.posSemidef [DecidableEq C] (hM : M.IsHermitian) (h : IsGro
   simpa using h3
 
 /-- A vector with at most the least energy is an eigenvector. -/
-theorem IsGroundState.mulVec_eq (hM : M.IsHermitian) (h : IsGroundState M E f)
+theorem IsLowestEigenvector.mulVec_eq (hM : M.IsHermitian) (h : IsLowestEigenvector M E f)
     {g : C → ℝ} (hg : g ⬝ᵥ (M *ᵥ g) ≤ E * (g ⬝ᵥ g)) : M *ᵥ g = E • g := by
   classical
   have h1 := h.posSemidef hM
@@ -91,12 +91,12 @@ theorem eq_zero_of_reachable {G : SimpleGraph C} (h0 : ∀ i j, i ≠ j → M i 
 
 /-- **A component whose image under `σ` is a proper part of a component carries no ground state.**
 -/
-theorem eq_zero_of_isGroundState {G : SimpleGraph C} (hM : M.IsHermitian)
+theorem eq_zero_of_isLowestEigenvector {G : SimpleGraph C} (hM : M.IsHermitian)
     (h0 : ∀ i j, i ≠ j → M i j ≤ 0) (hG : ∀ i j, i ≠ j → (G.Adj i j ↔ M i j < 0)) (σ : C → C)
     {i : C} (hinj : ∀ j k, G.Reachable i j → G.Reachable i k → σ j = σ k → j = k)
     (hσ : ∀ j k, G.Reachable i j → G.Reachable i k → M (σ j) (σ k) ≤ M j k) {k : C}
-    (hk : G.Reachable (σ i) k) (hk' : ∀ j, G.Reachable i j → σ j ≠ k) (hf : IsGroundState M E f) :
-    f i = 0 := by
+    (hk : G.Reachable (σ i) k) (hk' : ∀ j, G.Reachable i j → σ j ≠ k)
+    (hf : IsLowestEigenvector M E f) : f i = 0 := by
   classical
   let F : Finset C := univ.filter fun j ↦ G.Reachable i j
   have hF {j : C} : j ∈ F ↔ G.Reachable i j := by simp [F]

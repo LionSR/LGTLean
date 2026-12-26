@@ -22,7 +22,7 @@ penalty, `η̄_k = (1/2π) ∫_0^{2π} e^{iθN} η_k e^{-iθN} dθ`, up to an er
 
 `‖B‖ errorConst (1 + t)^{2p+1}/Γ`
 
-on a lattice of dimension `p` (`IsPenaltySystem.norm_conjEvolution_sub_le_of_growth`). The constant
+on a lattice of dimension `p` (`IsPenaltySystem.norm_flow_sub_le_of_growth`). The constant
 is explicit and contains the norms of the terms, the numbers of neighbours and the size of the
 support of `B`, but not the number of sites. The sum of all errors has a norm that grows with the
 volume, so that a comparison of `Γ` with this norm, as in the perturbation theory of the spectrum,
@@ -51,13 +51,14 @@ The statements mention no gauge theory; the file moves to QICLean with `ManyBody
 
 ## Main results
 
-* `ManyBody.LocalNet.IsPenaltySystem.norm_conjEvolution_sub_le` — **the estimate** in terms of the
+* `ManyBody.LocalNet.IsPenaltySystem.norm_flow_sub_le` — **the estimate** in terms of the
   number of terms reached by the observable.
-* `ManyBody.LocalNet.IsPenaltySystem.norm_conjEvolution_sub_le_of_growth` — **the estimate on a
+* `ManyBody.LocalNet.IsPenaltySystem.norm_flow_sub_le_of_growth` — **the estimate on a
   lattice of polynomial growth**.
 -/
 
 open Finset
+open LGT.PeriodicAverage hiding integral_mem
 open scoped Real
 
 noncomputable section
@@ -67,8 +68,8 @@ namespace ManyBody
 variable {𝒜 : Type*} [CStarAlgebra 𝒜]
 
 /-- The evolution under a sum of commuting terms. -/
-theorem conjEvolution_add_of_commute {H N : 𝒜} (h : Commute H N) (t : ℝ) (A : 𝒜) :
-    conjEvolution (H + N) t A = conjEvolution H t (conjEvolution N t A) := by
+theorem flow_add_of_commute {H N : 𝒜} (h : Commute H N) (t : ℝ) (A : 𝒜) :
+    flow (H + N) t A = flow H t (flow N t A) := by
   let : NormedAlgebra ℚ 𝒜 := .restrictScalars ℚ ℂ _
   have h1 : ∀ z : ℂ, NormedSpace.exp (z • (Complex.I • (H + N))) =
       NormedSpace.exp (z • (Complex.I • H)) * NormedSpace.exp (z • (Complex.I • N)) := fun z ↦ by
@@ -79,7 +80,7 @@ theorem conjEvolution_add_of_commute {H N : 𝒜} (h : Commute H N) (t : ℝ) (A
         NormedSpace.exp ((-t : ℂ) • (Complex.I • H)) := by
     rw [add_comm, smul_add, smul_add, NormedSpace.exp_add_of_commute
       (((h.symm.smul_left Complex.I).smul_right Complex.I).smul_left _ |>.smul_right _)]
-  rw [conjEvolution, conjEvolution, conjEvolution, h1, h2]
+  rw [flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp, flow_eq_exp_mul_mul_exp, h1, h2]
   simp only [mul_assoc]
 
 namespace LocalNet
@@ -111,7 +112,7 @@ structure IsPenaltySystem (𝔄 : LocalNet ℂ V 𝒜) (D : V → 𝒜) (Φ Ψ :
   /-- the penalty terms commute with one another -/
   commute_penalty : ∀ x y, Commute (M x) (M y)
   /-- the penalty has integer spectrum -/
-  exp_penalty : NormedSpace.exp (((2 * π : ℝ) : ℂ) • (Complex.I • ∑ x, M x)) = 1
+  exp_penalty : NormedSpace.exp ((2 * π) • (Complex.I • ∑ x, M x)) = 1
   /-- the on-site terms commute with the penalty -/
   commute_onSite : Commute (∑ x, M x) (∑ v, D v)
   /-- the local terms commute with the penalty -/
@@ -140,31 +141,31 @@ theorem isSelfAdjoint_sum_penalty (h : IsPenaltySystem 𝔄 D Φ Ψ M T S₀ J �
     IsSelfAdjoint (∑ x, M x) :=
   isSelfAdjoint_sum _ fun x _ ↦ h.isSelfAdjoint_penalty x
 
-theorem conjEvolution_error_mem (h : IsPenaltySystem 𝔄 D Φ Ψ M T S₀ J ε δ b) (k : K) (θ : ℝ) :
-    conjEvolution (∑ x, M x) θ (Ψ.term k) ∈ 𝔄.region (S k) := by
-  have h1 := conjEvolution_sum_mem h.penalty_mem h.commute_penalty (h.isClosed (S k)) (h.subset k)
+theorem flow_error_mem (h : IsPenaltySystem 𝔄 D Φ Ψ M T S₀ J ε δ b) (k : K) (θ : ℝ) :
+    flow (∑ x, M x) θ (Ψ.term k) ∈ 𝔄.region (S k) := by
+  have h1 := flow_sum_mem h.penalty_mem h.commute_penalty (h.isClosed (S k)) (h.subset k)
     (h.penalty_subset k) (h.error_mem k) 1 θ
   rwa [one_smul] at h1
 
 /-- **The effective interaction**: the errors are replaced by their averages over the evolution of
 the penalty. -/
 def effective (h : IsPenaltySystem 𝔄 D Φ Ψ M T S₀ J ε δ b) : 𝔄.Interaction S where
-  term k := Φ.term k + orbitAverage (∑ x, M x) (Ψ.term k)
-  mem k := add_mem (Φ.mem k) (orbitAverage_mem (h.isClosed _) (h.conjEvolution_error_mem k))
+  term k := Φ.term k + average (∑ x, M x) (Ψ.term k)
+  mem k := add_mem (Φ.mem k) (average_mem_of_flow (h.isClosed _) (h.flow_error_mem k))
 
 variable (h : IsPenaltySystem 𝔄 D Φ Ψ M T S₀ J ε δ b)
 include h
 
 theorem isSelfAdjoint_effective (k : K) : IsSelfAdjoint (h.effective.term k) :=
   (h.isSelfAdjoint_term k).add
-    (isSelfAdjoint_orbitAverage h.isSelfAdjoint_sum_penalty (h.isSelfAdjoint_error k))
+    (isSelfAdjoint_average h.isSelfAdjoint_sum_penalty (h.isSelfAdjoint_error k))
 
 theorem norm_effective_le (k : K) : ‖h.effective.term k‖ ≤ J + ε :=
   (norm_add_le _ _).trans (add_le_add (h.norm_term_le k)
-    ((norm_orbitAverage_le h.isSelfAdjoint_sum_penalty _).trans (h.norm_error_le k)))
+    ((norm_average_le _ h.isSelfAdjoint_sum_penalty).trans (h.norm_error_le k)))
 
 theorem commute_effective (k : K) : Commute (∑ x, M x) (h.effective.term k) :=
-  (h.commute_term k).add_right (commute_orbitAverage h.exp_penalty _)
+  (h.commute_term k).add_right (commute_average_self _ h.exp_penalty)
 
 /-- The effective Hamiltonian commutes with the penalty. -/
 theorem commute_effective_hamiltonian :
@@ -176,19 +177,19 @@ theorem isSelfAdjoint_effective_hamiltonian :
   (isSelfAdjoint_sum _ fun v _ ↦ h.isSelfAdjoint_onSite v).add
     (isSelfAdjoint_sum _ fun k _ ↦ h.isSelfAdjoint_effective k)
 
-theorem potential_mem (k : K) : orbitPotential (∑ x, M x) (Ψ.term k) ∈ 𝔄.region (S k) :=
-  orbitPotential_mem (h.isClosed _) (h.conjEvolution_error_mem k)
+theorem potential_mem (k : K) : primitive (∑ x, M x) (Ψ.term k) ∈ 𝔄.region (S k) :=
+  primitive_mem_of_flow (h.isClosed _) (h.flow_error_mem k)
 
-theorem norm_potential_le (k : K) : ‖orbitPotential (∑ x, M x) (Ψ.term k)‖ ≤ π * ε :=
-  (norm_orbitPotential_le h.isSelfAdjoint_sum_penalty _).trans
+theorem norm_potential_le (k : K) : ‖primitive (∑ x, M x) (Ψ.term k)‖ ≤ π * ε :=
+  (norm_primitive_le' h.isSelfAdjoint_sum_penalty _).trans
     (mul_le_mul_of_nonneg_left (h.norm_error_le k) Real.pi_pos.le)
 
 /-- The commutator of the on-site terms with the potential of an error is local. -/
 theorem lie_onSite_mem (k : K) :
-    ⁅∑ v, D v, orbitPotential (∑ x, M x) (Ψ.term k)⁆ ∈ 𝔄.region (S k) := by
+    ⁅∑ v, D v, primitive (∑ x, M x) (Ψ.term k)⁆ ∈ 𝔄.region (S k) := by
   classical
-  have h1 : ⁅∑ v, D v, orbitPotential (∑ x, M x) (Ψ.term k)⁆ =
-      ⁅∑ v ∈ S k, D v, orbitPotential (∑ x, M x) (Ψ.term k)⁆ := by
+  have h1 : ⁅∑ v, D v, primitive (∑ x, M x) (Ψ.term k)⁆ =
+      ⁅∑ v ∈ S k, D v, primitive (∑ x, M x) (Ψ.term k)⁆ := by
     rw [lie_sum_left, lie_sum_left]
     refine (sum_subset (subset_univ _) fun v _ hv ↦ ?_).symm
     rw [Ring.lie_def, sub_eq_zero]
@@ -199,9 +200,9 @@ theorem lie_onSite_mem (k : K) :
   exact sub_mem (mul_mem h2 (h.potential_mem k)) (mul_mem (h.potential_mem k) h2)
 
 theorem norm_lie_onSite_potential_le (k : K) :
-    ‖⁅∑ v, D v, orbitPotential (∑ x, M x) (Ψ.term k)⁆‖ ≤ π * δ := by
-  rw [lie_orbitPotential_of_commute h.commute_onSite]
-  exact (norm_orbitPotential_le h.isSelfAdjoint_sum_penalty _).trans
+    ‖⁅∑ v, D v, primitive (∑ x, M x) (Ψ.term k)⁆‖ ≤ π * δ := by
+  rw [lie_primitive_of_commute h.commute_onSite.symm]
+  exact (norm_primitive_le' h.isSelfAdjoint_sum_penalty _).trans
     (mul_le_mul_of_nonneg_left (h.norm_lie_onSite_le k) Real.pi_pos.le)
 
 end IsPenaltySystem
@@ -493,11 +494,11 @@ variable {D : V → 𝒜} {Φ Ψ : 𝔄.Interaction S} {M : I → 𝒜} {T : I �
 include h
 
 /-- The evolution under the effective Hamiltonian and the penalty. -/
-theorem conjEvolution_effective_add (Γ t : ℝ) (B : 𝒜) :
-    conjEvolution (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B =
-      conjEvolution (∑ v, D v + h.effective.hamiltonian) t
-        (conjEvolution ((Γ : ℂ) • ∑ x, M x) t B) :=
-  conjEvolution_add_of_commute (h.commute_effective_hamiltonian.symm.smul_right _) t B
+theorem flow_effective_add (Γ t : ℝ) (B : 𝒜) :
+    flow (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B =
+      flow (∑ v, D v + h.effective.hamiltonian) t
+        (flow ((Γ : ℂ) • ∑ x, M x) t B) :=
+  flow_add_of_commute (h.commute_effective_hamiltonian.symm.smul_right _) t B
 
 variable (J ε δ b) in
 omit h in
@@ -570,13 +571,13 @@ supports, cut off at `R`. If `σ ≥ Σ_k √(min(1, (2 b (J + ε) t)^{r_k}/r_k!
 `B` under `Σ_v D_v + Σ_k (h_k + η_k) + Γ Σ_x M_x` differs from that under the effective Hamiltonian
 and the penalty by at most
 `(‖B‖/Γ) (4 π ε σ + 2 π (δ σ + 4 ε (J + 2 ε) b σ + 4 ε² σ²) t)`. -/
-theorem norm_conjEvolution_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ) (ht : 0 ≤ t)
+theorem norm_flow_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ) (ht : 0 ≤ t)
     (hJ : 0 ≤ J) (hε : 0 ≤ ε) (hδ : 0 ≤ δ) {Y Z : Finset V} {B : 𝒜} (hB : B ∈ 𝔄.region Y)
     (hYZ : Y ⊆ Z) (hZ : ∀ x, ¬Disjoint (T x) Y → T x ⊆ Z) (R : ℕ)
     (hσ : ∑ k, √(min 1 ((2 * (b * (J + ε)) * t) ^ depth S Z R k / (depth S Z R k).factorial)) ≤
       σ) :
-    ‖conjEvolution (∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B -
-        conjEvolution (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B‖ ≤
+    ‖flow (∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B -
+        flow (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B‖ ≤
       ‖B‖ * errorBound J ε δ b σ t / Γ := by
   classical
   have hπ := Real.pi_pos
@@ -591,28 +592,28 @@ theorem norm_conjEvolution_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ)
     congr 1
     exact Complex.conj_ofReal Γ
   -- the errors without their averages, and their potentials
-  set W : K → 𝒜 := fun k ↦ Ψ.term k - orbitAverage N (Ψ.term k) with hW
-  set A : K → 𝒜 := fun k ↦ orbitPotential N (Ψ.term k) with hA
+  set W : K → 𝒜 := fun k ↦ Ψ.term k - average N (Ψ.term k) with hW
+  set A : K → 𝒜 := fun k ↦ primitive N (Ψ.term k) with hA
   have hWm : ∀ k, W k ∈ 𝔄.region (S k) := fun k ↦
-    sub_mem (Ψ.mem k) (orbitAverage_mem (h.isClosed _) (h.conjEvolution_error_mem k))
+    sub_mem (Ψ.mem k) (average_mem_of_flow (h.isClosed _) (h.flow_error_mem k))
   have hWn : ∀ k, ‖W k‖ ≤ 2 * ε := fun k ↦ by
-    have h1 := norm_orbitAverage_le hNs (Ψ.term k)
+    have h1 := norm_average_le (Ψ.term k) hNs
     have h2 := h.norm_error_le k
     exact (norm_sub_le _ _).trans (by linarith)
   have hAn : ∀ k, ‖A k‖ ≤ π * ε := h.norm_potential_le
   have hsum : ∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • N = H₀ + ∑ k, W k := by
-    have h1 : h.effective.hamiltonian = Φ.hamiltonian + ∑ k, orbitAverage N (Ψ.term k) :=
+    have h1 : h.effective.hamiltonian = Φ.hamiltonian + ∑ k, average N (Ψ.term k) :=
       sum_add_distrib
     rw [hH₀, hH₁, h1, hW, sum_sub_distrib]
     change _ = _ + (Ψ.hamiltonian - _)
     abel
   have hself : IsSelfAdjoint (H₀ + ∑ k, W k) :=
     (hH₁s.add hΓN).add (isSelfAdjoint_sum _ fun k _ ↦
-      (h.isSelfAdjoint_error k).sub (isSelfAdjoint_orbitAverage hNs (h.isSelfAdjoint_error k)))
+      (h.isSelfAdjoint_error k).sub (isSelfAdjoint_average hNs (h.isSelfAdjoint_error k)))
   have hlie : ⁅H₀, ∑ k, A k⁆ = (Γ : ℂ) • ∑ k, W k + ⁅H₁, ∑ k, A k⁆ := by
     have h1 : ⁅N, ∑ k, A k⁆ = ∑ k, W k := by
       rw [lie_sum_right]
-      exact sum_congr rfl fun k _ ↦ lie_orbitPotential h.exp_penalty _
+      exact sum_congr rfl fun k _ ↦ lie_primitive_eq h.exp_penalty _
     rw [← h1, hH₀]
     simp only [Ring.lie_def, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_sub]
     abel
@@ -627,19 +628,19 @@ theorem norm_conjEvolution_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ)
     (Real.sqrt_le_sqrt (min_le_left _ _)).trans_eq Real.sqrt_one
   have hσ0 : 0 ≤ σ := (sum_nonneg fun k _ ↦ hg0 k).trans hσ
   have hLR : ∀ u ∈ Set.Icc 0 t, ∀ k, ∀ X ∈ 𝔄.region (S k),
-      ‖⁅X, conjEvolution H₀ u B⁆‖ ≤ 2 * ‖X‖ * ‖B‖ * g k ^ 2 := fun u hu k X hX ↦ by
-    rw [hg, Real.sq_sqrt (hmin0 k), hH₀, hH₁, hN, h.conjEvolution_effective_add]
-    set B' := conjEvolution ((Γ : ℂ) • ∑ x, M x) u B with hB'
+      ‖⁅X, flow H₀ u B⁆‖ ≤ 2 * ‖X‖ * ‖B‖ * g k ^ 2 := fun u hu k X hX ↦ by
+    rw [hg, Real.sq_sqrt (hmin0 k), hH₀, hH₁, hN, h.flow_effective_add]
+    set B' := flow ((Γ : ℂ) • ∑ x, M x) u B with hB'
     have h1 : B' ∈ 𝔄.region Z :=
-      conjEvolution_sum_mem h.penalty_mem h.commute_penalty (h.isClosed Z) hYZ hZ hB Γ u
-    have h2 : ‖B'‖ = ‖B‖ := norm_conjEvolution hΓN u B
+      flow_sum_mem h.penalty_mem h.commute_penalty (h.isClosed Z) hYZ hZ hB Γ u
+    have h2 : ‖B'‖ = ‖B‖ := norm_flow_eq hΓN u B
     have hv : ∀ j, ∑ k ∈ near S j, ‖h.effective.term k‖ ≤ b * (J + ε) := fun j ↦
       calc _ ≤ ∑ _k ∈ near S j, (J + ε) := sum_le_sum fun k _ ↦ h.norm_effective_le k
         _ = (near S j).card * (J + ε) := by rw [sum_const, nsmul_eq_mul]
         _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast h.card_near_le j) hJε
-    have h3 := h.effective.norm_lie_conjEvolution_le h.isSelfAdjoint_effective h.onSite_mem
+    have h3 := h.effective.norm_lie_flow_le h.isSelfAdjoint_effective h.onSite_mem
       h.isSelfAdjoint_onSite hv hX h1 R u
-    have h4 := norm_lie_conjEvolution_le_two_mul hH₁s X B' u
+    have h4 := norm_lie_flow_le_two_mul hH₁s X B' u
     rw [h2] at h3 h4
     rw [mul_min_of_nonneg _ _ (by positivity), mul_one]
     refine le_min h4 (h3.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
@@ -649,43 +650,43 @@ theorem norm_conjEvolution_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ)
       mul_le_mul_of_nonneg_left hu.2 (by positivity)
     exact div_le_div_of_nonneg_right (pow_le_pow_left₀ h5 h6 _) (by positivity)
   have hAB : ∀ u ∈ Set.Icc 0 t, ∀ k,
-      ‖⁅A k, conjEvolution H₀ u B⁆‖ ≤ 2 * (π * ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
+      ‖⁅A k, flow H₀ u B⁆‖ ≤ 2 * (π * ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
     (hLR u hu k _ (h.potential_mem k)).trans (by gcongr; exact hAn k)
   have hWB : ∀ u ∈ Set.Icc 0 t, ∀ k,
-      ‖⁅W k, conjEvolution H₀ u B⁆‖ ≤ 2 * (2 * ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
+      ‖⁅W k, flow H₀ u B⁆‖ ≤ 2 * (2 * ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
     (hLR u hu k _ (hWm k)).trans (by gcongr; exact hWn k)
   have hKB : ∀ u ∈ Set.Icc 0 t, ∀ k,
-      ‖⁅h.effective.term k, conjEvolution H₀ u B⁆‖ ≤ 2 * (J + ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
+      ‖⁅h.effective.term k, flow H₀ u B⁆‖ ≤ 2 * (J + ε) * ‖B‖ * g k ^ 2 := fun u hu k ↦
     (hLR u hu k _ (h.effective.mem k)).trans (by gcongr; exact h.norm_effective_le k)
-  have hbound : ∀ u ∈ Set.Icc 0 t, ‖⁅⁅H₁, ∑ k, A k⁆, conjEvolution H₀ u B⁆‖ +
-      ‖⁅∑ k, W k, ⁅∑ k, A k, conjEvolution H₀ u B⁆⁆‖ ≤
+  have hbound : ∀ u ∈ Set.Icc 0 t, ‖⁅⁅H₁, ∑ k, A k⁆, flow H₀ u B⁆‖ +
+      ‖⁅∑ k, W k, ⁅∑ k, A k, flow H₀ u B⁆⁆‖ ≤
         ‖B‖ * (2 * π * (δ * σ + 4 * ε * (J + 2 * ε) * b * σ + 4 * ε ^ 2 * σ ^ 2)) := fun u hu ↦ by
     have h1 := norm_lie_lie_sum_le (𝔄 := 𝔄) hWm h.potential_mem hWn hAn (by positivity)
       (by positivity) (norm_nonneg B) hg0 hg1 hσ (hWB u hu) (hAB u hu) h.card_near_le
     have h2 := norm_lie_sum_lie_le (𝔄 := 𝔄) h.effective.mem h.potential_mem h.norm_effective_le
       hAn (by positivity) hJε (norm_nonneg B) hg0 hg1 hσ (hKB u hu) (hAB u hu) h.card_near_le
-    have h3 : ‖⁅⁅∑ v, D v, ∑ k, A k⁆, conjEvolution H₀ u B⁆‖ ≤ 2 * (π * δ) * ‖B‖ * σ := by
+    have h3 : ‖⁅⁅∑ v, D v, ∑ k, A k⁆, flow H₀ u B⁆‖ ≤ 2 * (π * δ) * ‖B‖ * σ := by
       rw [lie_sum_right]
       refine norm_lie_sum_le hg0 hg1 hσ (by positivity) fun k ↦
         (hLR u hu k _ (h.lie_onSite_mem k)).trans ?_
       gcongr
       exact h.norm_lie_onSite_potential_le k
-    have h4 : ⁅⁅H₁, ∑ k, A k⁆, conjEvolution H₀ u B⁆ =
-        ⁅⁅∑ v, D v, ∑ k, A k⁆, conjEvolution H₀ u B⁆ +
-          ⁅⁅∑ k, h.effective.term k, ∑ k, A k⁆, conjEvolution H₀ u B⁆ := by
+    have h4 : ⁅⁅H₁, ∑ k, A k⁆, flow H₀ u B⁆ =
+        ⁅⁅∑ v, D v, ∑ k, A k⁆, flow H₀ u B⁆ +
+          ⁅⁅∑ k, h.effective.term k, ∑ k, A k⁆, flow H₀ u B⁆ := by
       rw [hH₁, Interaction.hamiltonian]
       simp only [Ring.lie_def, add_mul, mul_add, sub_mul, mul_sub]
       abel
-    have h5 := norm_add_le ⁅⁅∑ v, D v, ∑ k, A k⁆, conjEvolution H₀ u B⁆
-      ⁅⁅∑ k, h.effective.term k, ∑ k, A k⁆, conjEvolution H₀ u B⁆
+    have h5 := norm_add_le ⁅⁅∑ v, D v, ∑ k, A k⁆, flow H₀ u B⁆
+      ⁅⁅∑ k, h.effective.term k, ∑ k, A k⁆, flow H₀ u B⁆
     rw [← h4] at h5
     linarith
-  have h1 := norm_conjEvolution_add_sub_le_of_lie (B := B) hΓ hself hlie ht hbound
-  have h2 : ∀ u ∈ Set.Icc 0 t, ‖⁅∑ k, A k, conjEvolution H₀ u B⁆‖ ≤ 2 * (π * ε) * ‖B‖ * σ :=
+  have h1 := norm_flow_add_sub_le_of_lie (B := B) hΓ hself hlie ht hbound
+  have h2 : ∀ u ∈ Set.Icc 0 t, ‖⁅∑ k, A k, flow H₀ u B⁆‖ ≤ 2 * (π * ε) * ‖B‖ * σ :=
     fun u hu ↦ norm_lie_sum_le hg0 hg1 hσ (by positivity) (hAB u hu)
   have h3 := h2 0 ⟨le_rfl, ht⟩
   have h4 := h2 t ⟨ht, le_rfl⟩
-  rw [conjEvolution_zero] at h3
+  rw [flow_zero] at h3
   rw [hsum]
   refine h1.trans ?_
   rw [div_le_div_iff_of_pos_right hΓ, errorBound]
@@ -695,12 +696,12 @@ theorem norm_conjEvolution_sub_le [DecidableEq K] {Γ t σ : ℝ} (hΓ : 0 < Γ)
 `Z` in fewer than `r` steps, as in a lattice of dimension `p`, then the evolution of a local
 operator `B` is that of the effective Hamiltonian and the penalty up to
 `errorConst (1 + t)^{2p+1}/Γ`, whatever the size of the system. -/
-theorem norm_conjEvolution_sub_le_of_growth [DecidableEq K] {Γ t c : ℝ} (hΓ : 0 < Γ)
+theorem norm_flow_sub_le_of_growth [DecidableEq K] {Γ t c : ℝ} (hΓ : 0 < Γ)
     (ht : 0 ≤ t) (hJ : 0 ≤ J) (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (hc : 0 ≤ c) {p : ℕ} {Y Z : Finset V}
     {B : 𝒜} (hB : B ∈ 𝔄.region Y) (hYZ : Y ⊆ Z) (hZ : ∀ x, ¬Disjoint (T x) Y → T x ⊆ Z)
     (hgrow : ∀ r, ((ball S Z r).card : ℝ) ≤ c * (1 + r) ^ p) :
-    ‖conjEvolution (∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B -
-        conjEvolution (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B‖ ≤
+    ‖flow (∑ v, D v + Φ.hamiltonian + Ψ.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B -
+        flow (∑ v, D v + h.effective.hamiltonian + (Γ : ℂ) • ∑ x, M x) t B‖ ≤
       ‖B‖ * (errorConst J ε δ b p c * (1 + t) ^ (2 * p + 1)) / Γ := by
   have hx : 0 ≤ 2 * (b * (J + ε)) * t := by positivity
   obtain ⟨R₁, hR₁⟩ := exists_nat_ge (21 * (2 * (b * (J + ε)) * t))
@@ -713,7 +714,7 @@ theorem norm_conjEvolution_sub_le_of_growth [DecidableEq K] {Γ t c : ℝ} (hΓ 
       exact hR₂.trans (by exact_mod_cast le_max_right _ _)
     rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)]
     linarith
-  refine (h.norm_conjEvolution_sub_le hΓ ht hJ hε hδ hB hYZ hZ (max R₁ R₂)
+  refine (h.norm_flow_sub_le hΓ ht hJ hε hδ hB hYZ hZ (max R₁ R₂)
     (σ := c * ((2 + 42 * b * (J + ε) * t) ^ p + 9 * 2 ^ p * p.factorial) + 1)
       (h1.trans ?_)).trans (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
         (errorBound_le J ε δ b ht hJ hε hδ hc p) (norm_nonneg B)) hΓ.le)

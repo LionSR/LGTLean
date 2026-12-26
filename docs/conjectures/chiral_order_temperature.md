@@ -1,16 +1,16 @@
 # Chiral order at positive temperature for massless staggered quarks
 
-**Status, 2026-12-26.** Long-range order at low temperature is proved in Lean **for one choice of the signs**: `LGT.YangMills.exists_staggered_order_of_nonpos`. For `SU(N)`, `N ≥ 3`, `D ≥ 2`, one species of massless quarks and no truncation of the links, `⟨s_x s_y⟩ ≥ 1 - δ` for all `x`, `y` in the Gibbs state on the gauge-invariant states of the torus `(ℤ/L)^D`, if
+**Status, 2026-12-26.** Long-range order at low temperature is proved in Lean **for one choice of the signs**: `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`. For `SU(N)`, `N ≥ 3`, `D ≥ 2`, one species of massless quarks and no truncation of the links, `⟨s_x s_y⟩ ≥ 1 - δ` for all `x`, `y` in the Gibbs state on the gauge-invariant states of the torus `(ℤ/L)^D`, if
 
 * `4 ∣ L` and `L ≥ L₀`;
 * the hopping amplitudes are `θ (-1)^{x_1 + ⋯ + x_{μ-1}}` with **antiperiodic boundary conditions in all directions**, `0 < θ ≤ x₀ a`;
 * all squares have **one real coefficient `β ≤ 0`**, `|β| ≤ K θ`, the sign of the Wilson action;
 * `T ≤ j / y₀`, `j = θ²/(a C_F)`.
 
-`x₀`, `y₀`, `L₀` depend on `N`, `D`, `K`, `δ` only. Under the same conditions the first-order transition in a staggered mass at positive temperature is unconditional (`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`). The parts of the proof are
+`x₀`, `y₀`, `L₀` depend on `N`, `D`, `K`, `δ` only. Under the same conditions the first-order transition in a staggered mass at positive temperature is unconditional (`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos`). The parts of the proof are
 
-* the bound (P) of section 4 on the number of bad links (`LGT.YangMills.exists_exp_badLink_le_torus`);
-* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` for every choice of the signs for which the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
+* the bound (P) of section 4 on the number of bad links (`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`);
+* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` for every choice of the signs for which the distribution of the occupation numbers is reflection positive (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
 * reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links, for a finite lattice with a reflection whose squares have the form that is needed (`LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, section 6);
 * the torus as such a lattice, and with it the statement of 2.5 for the mass zero, at every temperature and coupling (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`).
 
@@ -155,7 +155,7 @@ These are the values that `κ - ε` has to exceed, rounded up; they are not opti
 
 **(P)** *For every `κ`, `ε > 0` there are `x₁(κ, D, N) > 0` and `b₀` such that for `θ ≤ x₁ a` and `βJ ≥ b₀`, on the gauge-invariant states and uniformly in the volume, `⟨P⟩_β ≤ e^{-(2 κ c - ε) V}` for every event `P` in the occupations `n_x` in which at least `c V` links are bad.*
 
-This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and has been proved separately, in the form `LGT.YangMills.exists_exp_badLink_le_torus`. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
+This is a statement of exponential localization, in the sense of Fröhlich and Lieb, and has been proved separately, in the form `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`. The bad links are rare because `θ/a` is small, and the temperature only has to be below a fixed multiple of `J`.
 
 `N = 2` is excluded here only, and has to be: the second order is then a Heisenberg antiferromagnet with a continuous symmetry, and there is no order at `T > 0` to be expected for `D = 2`.
 
@@ -227,7 +227,7 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 `LGTLean/Models/YangMills/TorusStaggeredSigns.lean`: the staggered amplitudes with antiperiodic boundary conditions (`LGT.YangMills.staggeredHopping`) satisfy the conditions of 2.1 for every reflection of the torus, with the phases `ζ_x = i ε_x`, `ε_x = (-1)^{x_1 + ⋯ + x_{i-1} + k} a(k) a(L - 1 - k)`, `x_i = c + 1 + k`, where `a(k) = ±1` changes the sign at the coordinate `0`. `4 ∣ L` is needed for the cut at `x_i = c + L/2` only.
 
-`LGTLean/Examples/TorusReflectionPositivity.lean`: the change of the order of the vertices, the statement of 2.5 without a mass (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and long-range order (`LGT.YangMills.exists_staggered_order_of_nonpos`).
+`LGTLean/Examples/TorusReflectionPositivity.lean`: the change of the order of the vertices, the statement of 2.5 without a mass (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and long-range order (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`).
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. The estimate for the cubes of a torus is `LGT.IsTorusReflectionPositive.sum_cubes_pow_le` in `LGTLean/Net/TorusReflection.lean`.
 

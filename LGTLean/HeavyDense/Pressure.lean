@@ -138,35 +138,6 @@ theorem det_spaceHop (hL : 3 ≤ L) (κ : ℂ) (v : ZMod Nt → Space L × Fin 3
     simp only [h, h', false_and, ite_false, star_zero, add_zero, sum_const_zero, smul_zero,
         sub_zero]
 
-/-! ### The top power of the fugacity -/
-
-/-- **The Wilson determinant at large `μ`**: for one flavor, `κ ≠ 0` and all links,
-`det D / (2 κ e^μ)^{2 N_c N_τ L³} → ∏_t det(1 - κ A_t)²`. -/
-theorem tendsto_det_wilson (hL : 3 ≤ L) {κ : ℂ} (hκ : κ ≠ 0) (u : ZMod Nt × Space L → SU N)
-    (v : ZMod Nt → Space L × Fin 3 → SU N) :
-    Tendsto (fun μ : ℝ ↦ ((2 * κ * Real.exp μ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹ *
-      (wilson κ (Real.exp μ) (timeHop u) (spaceHop v)).det) atTop
-      (𝓝 (∏ t, (1 - κ • hopping (cubic L hL) (v t)).det ^ 2)) := by
-  have hc : Continuous fun w : ℂ ↦ (scaled κ w (timeHop u) (spaceHop v)).det := by
-    refine Continuous.matrix_det (continuous_matrix fun p q ↦ ?_)
-    rcases p with ⟨s | s, p⟩ <;> rcases q with ⟨s' | s', q⟩ <;>
-    · simp only [scaled, Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply, Matrix.sum_apply,
-        kroneckerMap_apply,
-        mul_apply, Fintype.sum_sum_type, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-        fromBlocks_apply₂₂, smul_eq_mul]
-      fun_prop
-  have hw : Tendsto (fun μ : ℝ ↦ ((Real.exp μ : ℂ))⁻¹) atTop (𝓝 0) := by
-    have h1 := Real.tendsto_exp_neg_atTop_nhds_zero
-    have h2 := (Complex.continuous_ofReal.tendsto 0).comp h1
-    refine h2.congr fun μ ↦ ?_
-    simp [Real.exp_neg]
-  have h := ((hc.tendsto 0).comp hw).const_mul (((2 * κ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹)
-  rw [det_scaled_zero, det_timeHop_sq, det_spaceHop hL, mul_one, ← prod_pow,
-    inv_mul_cancel_left₀ (pow_ne_zero _ (mul_ne_zero two_ne_zero hκ))] at h
-  refine h.congr fun μ ↦ ?_
-  have hz : (Real.exp μ : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos μ).ne'
-  rw [Function.comp_apply, ← det_wilson κ hz, mul_pow (2 * κ), mul_inv, mul_assoc]
-
 /-! ### The pressure -/
 
 /-- The links in the direction of time and the spatial links on every time slice. -/
@@ -187,7 +158,7 @@ theorem continuous_timeHop : Continuous (timeHop (Nt := Nt) (L := L) (N := N)) :
   refine continuous_matrix fun p q ↦ ?_
   simp only [timeHop, of_apply]
   split_ifs
-  · exact continuous_const.mul ((continuous_subtype_val.comp
+  · exact continuous_const.mul ((continuous_subtypeVal.comp
       (continuous_apply p.1)).matrix_elem _ _)
   · exact continuous_const
 
@@ -197,23 +168,52 @@ theorem continuous_spaceHop (i : Fin 3) :
   refine continuous_matrix fun p q ↦ ?_
   simp only [spaceHop, of_apply]
   split_ifs
-  · exact (continuous_subtype_val.comp ((continuous_apply (p.1.2, i)).comp
+  · exact (continuous_subtypeVal.comp ((continuous_apply (p.1.2, i)).comp
       (continuous_apply p.1.1))).matrix_elem _ _
   · exact continuous_const
 
 theorem continuous_scaled (κ : ℂ) : Continuous fun x : ℂ × Config Nt L N ↦
     (scaled κ x.1 (timeHop x.2.1) (spaceHop x.2.2)).det := by
-  have h1 (p q : Index Nt L N) : Continuous fun x : ℂ × Config Nt L N ↦ timeHop x.2.1 p q :=
-    (continuous_timeHop.comp (continuous_fst.comp continuous_snd)).matrix_elem p q
-  have h2 (i : Fin 3) (p q : Index Nt L N) :
-      Continuous fun x : ℂ × Config Nt L N ↦ spaceHop x.2.2 i p q :=
-    ((continuous_spaceHop i).comp (continuous_snd.comp continuous_snd)).matrix_elem p q
-  refine Continuous.matrix_det (continuous_matrix fun p q ↦ ?_)
-  rcases p with ⟨s | s, p⟩ <;> rcases q with ⟨s' | s', q⟩ <;>
-  · simp only [scaled, Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply, Matrix.sum_apply,
-      kroneckerMap_apply, mul_apply, Fintype.sum_sum_type, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
-      fromBlocks_apply₂₁, fromBlocks_apply₂₂, smul_eq_mul, conjTranspose_apply]
-    fun_prop
+  have hk {A : ℂ × Config Nt L N → Matrix Spin Spin ℂ} (hA : Continuous A)
+      {B : ℂ × Config Nt L N → Matrix (Index Nt L N) (Index Nt L N) ℂ} (hB : Continuous B) :
+      Continuous fun x ↦ kroneckerMap (· * ·) (A x) (B x) :=
+    continuous_matrix fun p q ↦ (hA.matrix_elem p.1 q.1).mul (hB.matrix_elem p.2 q.2)
+  have hb : Continuous fun x : ℂ × Config Nt L N ↦
+      (fromBlocks 1 0 0 (x.1 • 1) : Matrix Spin Spin ℂ) := by fun_prop
+  have h1 : Continuous fun x : ℂ × Config Nt L N ↦ timeHop x.2.1 :=
+    continuous_timeHop.comp (continuous_fst.comp continuous_snd)
+  have h2 (i : Fin 3) : Continuous fun x : ℂ × Config Nt L N ↦ spaceHop x.2.2 i :=
+    (continuous_spaceHop i).comp (continuous_snd.comp continuous_snd)
+  have h3 (i : Fin 3) := (hk ((continuous_const (y := 1 - gammaSpace i)).mul hb) (h2 i)).add
+    (hk ((continuous_const (y := 1 + gammaSpace i)).mul hb) (h2 i).matrix_conjTranspose)
+  have h4 := (hk (continuous_const (y := 1 - gammaTime)) h1).add
+    (continuous_fst.smul (hk (continuous_const (y := 1 + gammaTime)) h1.matrix_conjTranspose))
+  exact Continuous.matrix_det ((hk hb continuous_const).sub
+    (((continuous_finsetSum univ fun i _ ↦ h3 i).add h4).const_smul κ))
+
+/-! ### The top power of the fugacity -/
+
+/-- **The Wilson determinant at large `μ`**: for one flavor, `κ ≠ 0` and all links,
+`det D / (2 κ e^μ)^{2 N_c N_τ L³} → ∏_t det(1 - κ A_t)²`. -/
+theorem tendsto_det_wilson (hL : 3 ≤ L) {κ : ℂ} (hκ : κ ≠ 0) (u : ZMod Nt × Space L → SU N)
+    (v : ZMod Nt → Space L × Fin 3 → SU N) :
+    Tendsto (fun μ : ℝ ↦ ((2 * κ * Real.exp μ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹ *
+      (wilson κ (Real.exp μ) (timeHop u) (spaceHop v)).det) atTop
+      (𝓝 (∏ t, (1 - κ • hopping (cubic L hL) (v t)).det ^ 2)) := by
+  have h0 : Continuous fun w : ℂ ↦ ((w, u, v) : ℂ × Config Nt L N) := by fun_prop
+  have hc : Continuous fun w : ℂ ↦ (scaled κ w (timeHop u) (spaceHop v)).det := by
+    simpa only [Function.comp_def] using (continuous_scaled κ).comp h0
+  have hw : Tendsto (fun μ : ℝ ↦ ((Real.exp μ : ℂ))⁻¹) atTop (𝓝 0) := by
+    have h1 := Real.tendsto_exp_neg_atTop_nhds_zero
+    have h2 := (Complex.continuous_ofReal.tendsto 0).comp h1
+    refine h2.congr fun μ ↦ ?_
+    simp [Real.exp_neg]
+  have h := ((hc.tendsto 0).comp hw).const_mul (((2 * κ) ^ (2 * Fintype.card (Index Nt L N)))⁻¹)
+  rw [det_scaled_zero, det_timeHop_sq, det_spaceHop hL, mul_one, ← prod_pow,
+    inv_mul_cancel_left₀ (pow_ne_zero _ (mul_ne_zero two_ne_zero hκ))] at h
+  refine h.congr fun μ ↦ ?_
+  have hz : (Real.exp μ : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos μ).ne'
+  rw [Function.comp_apply, ← det_wilson κ hz, mul_pow (2 * κ), mul_inv, mul_assoc]
 
 /-- The partition function without the highest power of the fugacity converges for `μ → ∞`. -/
 theorem tendsto_partition (hL : 3 ≤ L) {κ : ℝ} (hκ : 0 < κ) (Nf : ℕ) :

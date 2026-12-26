@@ -2940,23 +2940,23 @@ Stage 16, started:
 - [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] massless quarks at low temperature: in the Gibbs state on the gauge-invariant states, for `θ ≤ x₀ a` and
   `T ≤ j/y₀`, the mean number of links whose ends are not one empty and one full vertex is at most `ε D L^D`,
-  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
+  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`; the
   lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
   `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
 - [x] a density of such links is exponentially improbable: for every `ϑ` and `ε`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` for
   `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
-  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
+  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`; an estimate of the
   type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
 - [x] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, `4 ∣ L`, from this bound and
   chessboard estimates: if the distribution of the numbers of fermions is reflection positive, `⟨s_x s_y⟩ ≥ 1 - δ` for all
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
-  `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
+  `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
 - [x] a first-order transition in the staggered mass at positive temperature, under the same hypothesis at mass zero: for
   fixed `m ≠ 0` and large `L` the averaged staggered density is at least `1 - ε` in absolute value, with the sign of `m`
   (`Examples/ThermalStaggeredTransition.lean`,
-  `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
-  a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem,
+  long-range order implies a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
 - [ ] the Polyakov loops of the pure theory with the magnetic term, `β ≤ 0`, matrices of determinant one: reflection positivity
   of their law. Done **below an energy cutoff**: `tr (e^{-b₀ H} Γ(g))` is a positive definite kernel in the values of `g` on the
   two halves of the torus, `L` even (`Examples/TorusReflectedLoops.lean`, `LGT.YangMills.sum_trace_torusGauge_nonneg`; on a
@@ -2973,11 +2973,16 @@ Stage 16, started:
   exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
   it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
   [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
+- [x] order for `T ≤ T₁ = j/y₀` and exponential decay for `θ/ε₀ ≤ T ≤ a/y₁`, `T₁ < θ/ε₀`, for the same couplings and one
+  basis of the states of a link: without a hypothesis for staggered amplitudes, antiperiodic boundary conditions and
+  `β ≤ 0`, and under reflection positivity otherwise (`Examples/ThermalPhases.lean`,
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_transition_torus`, `exists_order_and_disorder_torus`); one definition of
+  the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
-  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
-  transition in the mass (`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`)
+  (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
+  transition in the mass (`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
