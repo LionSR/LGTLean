@@ -552,6 +552,8 @@ theorem exists_exp_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
     ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
       IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
         (fundamentalCasimir (Fin N)) ∧
+      (∃ f, IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
+        (linkUrev (specialUnitaryHom (Fin N)))) ∧
       ∀ (D : ℕ), 1 ≤ D → ∀ (K ϑ ε : ℝ), 1 ≤ K → 0 ≤ ϑ → 0 < ε →
       ∃ (x₀ y₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
         ∀ {a θ b₀ : ℝ} {t : (Fin D → ZMod L) × Fin D → ℂ}
@@ -576,7 +578,7 @@ theorem exists_exp_badLink_le_torus {N : ℕ} (hN : 3 ≤ N)
             (∀ x ∈ S, m ≤ badLinkCount (hypercubicTorus L D) x) →
               ∑' k, p k * ‖cut S (ψ k)‖ ^ 2 ≤ Real.exp (-(ϑ * m) + ε * L ^ D) := by
   obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := exists_quarkModel_specialUnitary hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun D hD K ϑ ε hK hϑ hε ↦ ?_⟩
+  refine ⟨κ, b, ev, o, hb, ⟨f, hUl⟩, fun D hD K ϑ ε hK hϑ hε ↦ ?_⟩
   have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos

@@ -131,6 +131,7 @@ import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
 import LGTLean.Examples.HiggsStringBreaking
+import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LoopMethod
@@ -421,6 +422,7 @@ import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
 import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThermalDisorderTorus
+import LGTLean.Examples.ThermalStaggeredTransition
 import LGTLean.Examples.ThetaModular
 import LGTLean.Examples.TorusAddedInteraction
 import LGTLean.Examples.TorusDeconfinedInformation
@@ -1612,6 +1614,7 @@ import LGTLean.Net.SpinFlipSum
 import LGTLean.Net.SqrtPolynomial
 import LGTLean.Net.SquareRootDistance
 import LGTLean.Net.SquareSummable
+import LGTLean.Net.StaggeredDensity
 import LGTLean.Net.State
 import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
@@ -2237,6 +2240,7 @@ import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalCutoffLimit
 import LGTLean.Reduction.ThermalExchange
+import LGTLean.Reduction.ThermalFieldJump
 import LGTLean.Reduction.ThermalMeanEnergy
 import LGTLean.Reduction.ThermalNetworkBound
 import LGTLean.Reduction.ThermalNetworkCutoff

@@ -2943,6 +2943,13 @@ Stage 16, started:
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
   `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
+- [x] a first-order transition in the staggered mass at positive temperature, under the same hypothesis at mass zero: for
+  fixed `m ≠ 0` and large `L` the averaged staggered density is at least `1 - ε` in absolute value, with the sign of `m`
+  (`Examples/ThermalStaggeredTransition.lean`,
+  `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
+  a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+- [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
+  `Examples/ThermalDisorderTorus.lean`
 - [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
   conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
