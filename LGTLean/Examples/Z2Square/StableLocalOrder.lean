@@ -22,15 +22,19 @@ square of side `r`**
 
 with a number `z` that depends on `O`. The constants do not depend on `h`, `L`, `O` and the place of
 the square. So no operator on a region of a fixed size splits the four levels or distinguishes the
-states in their span. `l` is the critical value of the `ℤ₂` gauge theory: without the second field
-there is topological order if and only if `κ < l |β|`.
+states in their span: they do not come from a broken global symmetry with a local order parameter.
+`l` is the critical value of the `ℤ₂` gauge theory: there, on the gauge-invariant states and without
+the terms `A_v` and `Z_e`, topological order holds if and only if `κ < l |β|`.
 
 *Proof.* By `LGT.Z2.exists_lowStates_local_of_covariance` it is enough that the covariance of the
 insertions of a local operator at two times is small (`LGT.Z2.HasCellCovariance`); this is
 `LGT.Z2.exists_cell_covariance_le` (`LGT.Z2.exists_hasCellCovariance`).
 
-**Limits.** The constants `C_r`, `c_r` depend on the side `r`, so this is not a statement for
-regions with a size proportional to `L`.
+The links of a square of side `r` are the `2 r²` links that start at its `r²` vertices.
+
+**Limits.** The constants `C_r`, `c_r` and the smallest `L` depend on the side `r`, without a bound,
+so this is not a statement for regions that grow with `L`, as in the condition of arXiv:1001.0344.
+No value of `h₀` is given.
 -/
 
 open Finset Matrix Filter
@@ -188,11 +192,11 @@ theorem exists_hasUniformLocalOrder {κ₀ β J : ℝ} (hκ₀ : 0 < κ₀) (hβ
     _ = _ := by ring
 
 /-- **Topological order for all local operators, stable in a second field, up to the critical
-point.** `l` is the critical value of the `ℤ₂` gauge theory. Let `a < l |β|` and `J > 0`. Then there
-is `h₀ > 0` such that for all `|h| ≤ h₀` and all large `L` there are four orthonormal low states with
-exponentially close energies and a uniform gap above them, and every operator on a square of side `r`
-with the norm at most `B` is, between these states, a multiple of the identity up to
-`B C_r e^{-c_r L}`. The states do not depend on `r` and the operator. -/
+point.** `l` is the critical value of the `ℤ₂` gauge theory. Let `0 < a < l |β|` and `J > 0`. Then
+there is `h₀ > 0` such that for all `|h| ≤ h₀` and all large `L` there are four orthonormal low
+states with exponentially close energies and a uniform gap above them, and every operator on a
+square of side `r` with the norm at most `B` is, between these states, a multiple of the identity up
+to `B C_r e^{-c_r L}`. The states do not depend on `r` and the operator. -/
 theorem exists_stableLocalOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ,

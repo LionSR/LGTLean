@@ -366,6 +366,93 @@ theorem IsLinkBasis.IsGlueballBand.exists_minimum (hL : 5 ≤ L) (hK : 0 ≤ K) 
   obtain ⟨i, j, h2, h3, h4⟩ := h.exists_le_energy_sub hL hK hθ (sub_pos.1 h1)
   exact ⟨i, j, h2, h3, by linarith⟩
 
+omit [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] in
+open Classical in
+/-- On the square lattice a plaquette has a link in common with four others. -/
+theorem glueballSecondOrder_square (hL : 3 ≤ L) (β : {μν : Fin 2 × Fin 2 // μν.1 < μν.2} → ℂ)
+    (a : ℝ) : glueballSecondOrder β a ((0, squareDirections) : PlaquetteIndex L 2) =
+      29 / 105 * ((2 * (β squareDirections).re) ^ 2 / a) := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  set w : ℝ := (2 * (β squareDirections).re) ^ 2 / (21 * a) with hw
+  have h1 := blochMatrix_nearest (D := 2) (q := squareDirections) (m := 0) (h := (w : ℂ)) hL
+    (t := .of fun i j : PlaquetteIndex L 2 ↦ if i ≠ j ∧ ¬Disjoint (hypercubicSquares L 2 j).2.links
+      (hypercubicSquares L 2 i).2.links then (w : ℂ) else 0) (fun z ↦ by
+      rw [Matrix.of_apply]
+      by_cases hz : z = 0
+      · rw [ite_eq_left hz, ite_eq_right fun h ↦ h.1 (by rw [hz])]
+      rw [ite_eq_right hz]
+      refine if_congr ?_ rfl rfl
+      have h2 : ((z, squareDirections) : PlaquetteIndex L 2) ≠ (0, squareDirections) :=
+        fun h ↦ hz (congrArg Prod.fst h)
+      rw [and_iff_right h2, not_disjoint_links_hypercubicSquares_iff (Ne.symm hz)]
+      refine exists_congr fun ρ ↦ ?_
+      rw [and_iff_right (by fin_cases ρ; exacts [.inl rfl, .inr rfl]), zero_add, or_comm]
+      refine or_congr Iff.rfl ?_
+      rw [eq_comm, add_eq_zero_iff_eq_neg]) 0
+  have h2 : ∀ z : Fin 2 → ZMod L, blochPhase 0 z = 1 := fun z ↦ by
+    simp [blochPhase, momentumPairing]
+  have h3 : (Finset.univ : Finset {μν : Fin 2 × Fin 2 // μν.1 < μν.2}) = {squareDirections} := by
+    decide
+  have h4 : (∑ r : PlaquetteIndex L 2, if r ≠ (0, squareDirections) ∧
+      ¬Disjoint (hypercubicSquares L 2 (0, squareDirections)).2.links
+        (hypercubicSquares L 2 r).2.links then (2 * (β r.2).re) ^ 2 / (21 * a) else 0) = 4 * w := by
+    have h5 : ((∑ z : Fin 2 → ZMod L, if ((z, squareDirections) : PlaquetteIndex L 2) ≠
+        (0, squareDirections) ∧ ¬Disjoint (hypercubicSquares L 2 (0, squareDirections)).2.links
+          (hypercubicSquares L 2 (z, squareDirections)).2.links then w else 0 : ℝ) : ℂ) =
+        ((4 * w : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]
+      refine Eq.trans ?_ (h1.trans ?_)
+      · refine Finset.sum_congr rfl fun z _ ↦ ?_
+        rw [h2, one_mul, Matrix.of_apply]
+        split_ifs <;> simp
+      · rw [Fin.sum_univ_two]
+        simp only [Pi.zero_apply, Complex.cos_zero]
+        push_cast
+        ring
+    rw [Fintype.sum_prod_type]
+    simp_rw [h3, Finset.sum_singleton]
+    exact Complex.ofReal_injective h5
+  rw [glueballSecondOrder, h4, hw]
+  by_cases ha : a = 0
+  · simp [ha]
+  field_simp
+  ring
+
+/-- **The mass of the glueball to the second order**: the energy at rest is
+`E_0 + 3 a + (3 / 35) (2 Re β)² / a`, up to the third order. -/
+theorem IsLinkBasis.IsGlueballBand.norm_mass_sub_le (hL : 5 ≤ L) (hK : 0 ≤ K) (hθ : 0 ≤ θ)
+    (h : hb.IsGlueballBand β a θ K g Ψ E Φ t lam) :
+    ‖glueballEnergy t 0 - ((E 0 + 3 * a + 3 / 35 * ((2 * (β squareDirections).re) ^ 2 / a) : ℝ) :
+      ℂ)‖ ≤ dispersionConstant K * (θ ^ 3 / a ^ 2) := by
+  have h1 := h.norm_glueballEnergy_sub_le (by omega) hK hθ (k := 0) (by simp)
+  have h2 := h.diagonal_second (0, squareDirections)
+  rw [h.diagonal_eq, glueballSecondOrder_square (by omega)] at h2
+  have h3 : glueballEnergy t 0 - ((E 0 + 3 * a + 3 / 35 *
+      ((2 * (β squareDirections).re) ^ 2 / a) : ℝ) : ℂ) =
+      (glueballEnergy t 0 - ((bandCentre t : ℂ) - 2 *
+        (glueballHopping (β squareDirections) a : ℂ) *
+          (Complex.cos ((0 : Fin 2 → ℂ) 0) + Complex.cos ((0 : Fin 2 → ℂ) 1)))) +
+      ((bandCentre t : ℂ) - ((E 0 + 3 * a + 29 / 105 *
+        ((2 * (β squareDirections).re) ^ 2 / a) : ℝ) : ℂ)) := by
+    have h4 : glueballHopping (β squareDirections) a =
+        1 / 21 * ((2 * (β squareDirections).re) ^ 2 / a) := by
+      rw [glueballHopping, mul_comm 21 a, ← div_div]
+      ring
+    rw [h4]
+    simp only [Pi.zero_apply, Complex.cos_zero]
+    push_cast
+    ring
+  have hy : 0 ≤ θ ^ 3 / a ^ 2 := by positivity
+  have hD : 1 ≤ distanceSum 2 (1 / 8) := by
+    refine le_trans (by simp) ((summable_distanceSum 2 (by norm_num)).le_tsum 0
+      fun r _ ↦ by positivity)
+  rw [h3]
+  refine (norm_add_le _ _).trans ((add_le_add h1 h2).trans ?_)
+  rw [← add_mul, dispersionConstant]
+  refine mul_le_mul_of_nonneg_right ?_ hy
+  nlinarith [mul_le_mul_of_nonneg_left hD hK]
+
 variable (hb) in
 /-- **The dispersion relation of the glueball of `SU(2)` on the square lattice**, for the coupling
 `β` of all plaquettes, the hopping matrix `t` in the basis `Φ_p`, and the energies `E`. The function
@@ -382,6 +469,10 @@ structure IsLinkBasis.IsSquareDispersion (β : ℂ) (a θ K' : ℝ) {m : ℕ} (E
   norm_sub_le : ∀ k : Fin 2 → ℂ, ∑ μ, |(k μ).im| ≤ 1 / 8 →
     ‖glueballEnergy t k - ((bandCentre t : ℂ) - 2 * (((2 * β.re) ^ 2 / (21 * a) : ℝ) : ℂ) *
       (Complex.cos (k 0) + Complex.cos (k 1)))‖ ≤ K' * (θ ^ 3 / a ^ 2)
+  /-- **The mass to the second order**:
+  `|ε(0) - (E_0 + 3 a + (3 / 35) (2 Re β)² / a)| ≤ K' θ³ / a²`. -/
+  norm_mass_sub_le : ‖glueballEnergy t 0 -
+    ((E 0 + 3 * a + 3 / 35 * ((2 * β.re) ^ 2 / a) : ℝ) : ℂ)‖ ≤ K' * (θ ^ 3 / a ^ 2)
   /-- The plane waves are eigenvectors of the Hamiltonian with the eigenvalues `ε(k)`. -/
   planeWave : ∀ (χ : AddChar (Fin 2 → ZMod L) ℂ) (k : Fin 2 → ℂ),
     (∀ μ, χ (Pi.single μ 1) = Complex.exp (Complex.I * k μ)) →
@@ -419,11 +510,13 @@ theorem IsLinkBasis.IsGlueballBand.isSquareDispersion {β : ℂ} (hL : 5 ≤ L) 
   have h1 : ∀ k : Fin 2 → ℂ, ∑ μ, |(k μ).im| ≤ 1 / 8 → _ :=
     fun k hk ↦ h.norm_glueballEnergy_sub_le' hL hK hθ hk
   have h2 := h.abs_energy_sub_le (by omega) hK hθ
+  have h3 := h.norm_mass_sub_le hL hK hθ
   dsimp only [glueballHopping] at h1 h2
   exact
     { differentiable := differentiable_glueballEnergy
       im_eq_zero := fun k hk ↦ h.energy_im hk
       norm_sub_le := h1
+      norm_mass_sub_le := h3
       planeWave := fun χ k hk ↦ h.energy_planeWave hk
       exists_energy_eq := fun χ k hk ↦ h.exists_energy_eq hk
       exists_momentum := h.exists_momentum
@@ -445,6 +538,7 @@ plaquettes, `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let
 real number `m_0`,
 
 * `|ε(k) - (m_0 - 2 h (cos k_1 + cos k_2))| ≤ K' θ³ / a²` for `|Im k_1| + |Im k_2| ≤ 1 / 8`;
+* `|ε(0) - (E_0 + 3 a + (3 / 35) (2 Re β)² / a)| ≤ K' θ³ / a²`, the mass to the second order;
 * the energies `E_1, …, E_m` are the values of `ε` at the momenta of the torus;
 * `|ε(k) - ε(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³ / a²) (2 - cos k_1 - cos k_2)` for real `k`;
 * if `21 K' θ³ < 8 a (Re β)²`, then the minimum of `ε` over the real momenta lies at `k = 0`, and
