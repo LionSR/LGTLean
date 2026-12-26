@@ -6,7 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.StaggeredOnsager.Taste
 import Mathlib.Algebra.Lie.Matrix
 import Mathlib.Algebra.Lie.Subalgebra
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
@@ -30,6 +30,8 @@ open Finset Matrix
 
 namespace LGT.StaggeredOnsager
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 variable {d : ℕ}
 
 /-- Real matrices on the zero modes of the two Majorana components. -/
@@ -51,7 +53,8 @@ lemma lie_chargeQ (S T : Parity d) :
     ⁅chargeQ S, chargeQ T⁆ = fromBlocks
       (taste ℝ T * (taste ℝ S)ᵀ - taste ℝ S * (taste ℝ T)ᵀ) 0 0
       ((taste ℝ T)ᵀ * taste ℝ S - (taste ℝ S)ᵀ * taste ℝ T) := by
-  simp only [Ring.lie_def, chargeQ, fromBlocks_multiply, fromBlocks_sub]
+  simp only [Ring.lie_def, chargeQ, fromBlocks_multiply, sub_eq_add_neg, fromBlocks_neg,
+    fromBlocks_add]
   congr 1 <;> simp <;> abel
 
 /-- The internal symmetries of the kinetic term: antisymmetric matrices commuting with it. -/
@@ -116,10 +119,10 @@ theorem span_charges (d : ℕ) :
     exacts [chargeQ_mem S, chargeG_mem _ _]
   obtain ⟨P, R, R', P', rfl⟩ : ∃ A B C D, X = fromBlocks A B C D :=
     ⟨_, _, _, _, (fromBlocks_toBlocks X).symm⟩
-  obtain ⟨ht, hc⟩ := (mem_flavor.1 hX : _ ∧ _)
+  obtain ⟨ht, hc⟩ := mem_flavor.1 hX
   rw [fromBlocks_transpose, fromBlocks_neg, fromBlocks_inj] at ht
   obtain ⟨h1, h2, h3, h4⟩ := ht
-  have hc' i := (commute_kinetic_iff i).1 (hc i)
+  have hc' (i : Fin d) := (commute_kinetic_iff i).1 (hc i)
   have eP := eq_sum_sub_transpose h1 fun i ↦ (hc' i).1.1
   have eP' := eq_sum_sub_transpose h4 fun i ↦ (hc' i).2.2
   have eR := eq_sum_taste fun i ↦ (hc' i).1.2
@@ -141,7 +144,9 @@ theorem span_charges (d : ℕ) :
     · conv_lhs => rw [fromBlocks_apply₂₁, hR']
       simp [g0, g1, chargeQ, Matrix.sum_apply]
     · conv_lhs => rw [fromBlocks_apply₂₂, eP']
-      simp [g0, g1, chargeQ, Matrix.sum_apply]
+      simp only [Matrix.sum_apply, Matrix.add_apply, g0, g1, chargeQ, Matrix.smul_apply,
+        fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, smul_eq_mul, mul_zero,
+        sum_const_zero, zero_add, neg_mul_neg]
   have mQ (S : Parity d) := Submodule.subset_span (R := ℝ) (s := Set.range (chargeQ (d := d)) ∪
     Set.range fun p : Parity d × Parity d ↦ chargeG p.1 p.2) (Or.inl ⟨S, rfl⟩)
   have mG (S T : Parity d) := Submodule.subset_span (R := ℝ)
