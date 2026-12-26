@@ -29,7 +29,7 @@ Theorems `thm:1` and `thm:2` of Blanik, Garre-Rubio, Molnár, Pérez-García, Zo
 at the transformed end. The source reduces to this case "without loss of generality" (lines
 872–876) by removing such links from the far region; removing a link from an injective region
 need not keep it injective, and without the hypothesis `thm:1` and `thm:2` are false.
-`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor` and
+`LGT.PEPS.FarRegion.not_forall_exists_linkTensor` and
 `LGT.PEPS.FarRegion.not_forall_exists_gaugeAction` (`LGTLean.Examples.PEPS.FarRegionCounterexample`)
 give a nonzero gauge-invariant state of the Klein four-group on two vertices joined by two links,
 with injective link tensors and invertible neighbourhoods, for which both conclusions fail. The
@@ -123,18 +123,18 @@ theorem vertexTensor_eq_of_gpeps_eq {A A' : (v : V) → LocalConfig Λ.src Λ.ds
     · exact ((hmem2 _).1 h').2 h
   let eS : CutConfig Λ D (vertexParts v₀ S) ≃ BoundaryConfig Λ D (vertexParts v₀ S 1) :=
     { toFun γ := restrictCut hR γ 1
-      invFun c p := c ⟨p.1, hcut p.1 p.2⟩
+      invFun c p := c ⟨p.val, hcut p.val p.property⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   -- the factor of the state outside `S`
   let F : ((v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ) → SiteConfig P K →
       BoundaryConfig Λ D (vertexParts v₀ S 1) → ℂ := fun A₀ ω c ↦
-    blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.1) (restrictCut hR (eS.symm c) 0) *
-      blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω x.1) (restrictCut hR (eS.symm c) 2)
+    blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.val) (restrictCut hR (eS.symm c) 0) *
+      blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω x.val) (restrictCut hR (eS.symm c) 2)
   have hglue : ∀ A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ,
       (∀ v, v ≠ v₀ → A₀ v = A v) → ∀ ω : SiteConfig P K,
       gpeps Λ D A₀ B (fun v ↦ ω (.inl v)) (fun e ↦ ω (.inr e)) =
-        ∑ c, blocked Λ D A B (vertexParts v₀ S 1) (fun x ↦ ω x.1) c * F A₀ ω c := by
+        ∑ c, blocked Λ D A B (vertexParts v₀ S 1) (fun x ↦ ω x.val) c * F A₀ ω c := by
     intro A₀ hA₀ ω
     rw [gpeps_eq_sum_prod_blocked Λ D _ hR, ← eS.symm.sum_comp]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
@@ -167,28 +167,28 @@ theorem vertexTensor_eq_of_gpeps_eq {A A' : (v : V) → LocalConfig Λ.src Λ.ds
   have hω₀ : gpeps Λ D A B (fun v ↦ ω₀ (.inl v)) (fun e ↦ ω₀ (.inr e)) ≠ 0 := hτ
   rw [hglue A fun _ _ ↦ rfl] at hω₀
   obtain ⟨c₀, -, hc₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero hω₀
-  have h2 : blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω₀ x.1)
+  have h2 : blocked Λ D A B (vertexParts v₀ S 2) (fun x ↦ ω₀ x.val)
       (restrictCut hR (eS.symm c₀) 2) ≠ 0 := fun h ↦ hc₀ (by simp only [F, h]; ring)
   funext η s
   let γ : CutConfig Λ D (vertexParts v₀ S) := fun p ↦
-    if h : endSite Λ p.1 = .inl v₀ then η ⟨p.1, Sum.inl_injective h⟩ else eS.symm c₀ p
+    if h : endSite Λ p.val = .inl v₀ then η ⟨p.val, Sum.inl_injective h⟩ else eS.symm c₀ p
   let ω : SiteConfig P K := Function.update ω₀ (.inl v₀) (s : SitePhys P K (.inl v₀))
   have hγ2 : restrictCut hR γ 2 = restrictCut hR (eS.symm c₀) 2 := by
     funext q
-    simp only [restrictCut, γ, hT q.1 q.2, ↓reduceDIte]
-  have hω2 : (fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω x.1) =
-      fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω₀ x.1 := by
+    simp only [restrictCut, γ, hT q.val q.property, ↓reduceDIte]
+  have hω2 : (fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω x.val) =
+      fun x : {x // x ∈ vertexParts v₀ S 2} ↦ ω₀ x.val := by
     funext x
-    have hx : x.1 ≠ .inl v₀ := ((hmem2 _).1 x.2).2
+    have hx : x.val ≠ .inl v₀ := ((hmem2 _).1 x.property).2
     exact Function.update_of_ne hx _ _
   have h0 : ∀ A₀ : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ,
-      blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.1) (restrictCut hR γ 0) =
+      blocked Λ D A₀ B (vertexParts v₀ S 0) (fun x ↦ ω x.val) (restrictCut hR γ 0) =
         A₀ v₀ η s := by
     intro A₀
     refine (blocked_singleton_inl Λ D A₀ B v₀ _ _).trans ?_
     congr 1
     · funext q
-      have hq : endSite Λ q.1 = .inl v₀ := by rw [endSite, q.2]
+      have hq : endSite Λ q.val = .inl v₀ := by rw [endSite, q.property]
       simp only [restrictCut, γ, hq, ↓reduceDIte]
     · exact Function.update_self _ _ _
   have h := congrFun (congrFun hF ω) (eS γ)
@@ -205,8 +205,8 @@ theorem endpointAction_one [Fintype E] [∀ e, DecidableEq (D e)] (v : V) :
     endpointAction Λ D (fun _ ↦ 1) (fun _ ↦ 1) v = 1 := by
   ext η η'
   have h : ∀ p : IncidentEndpoint Λ.src Λ.dst v,
-      (if p.1.2 then (1 : Matrix (D p.1.1) (D p.1.1) ℂ) (η' p) (η p) else
-        (1 : Matrix (D p.1.1) (D p.1.1) ℂ) (η p) (η' p)) = if η p = η' p then 1 else 0 := by
+      (if p.val.2 then (1 : Matrix (D p.val.1) (D p.val.1) ℂ) (η' p) (η p) else
+        (1 : Matrix (D p.val.1) (D p.val.1) ℂ) (η p) (η' p)) = if η p = η' p then 1 else 0 := by
     intro p
     split <;> simp only [Matrix.one_apply, @eq_comm _ (η' p)]
   unfold endpointAction
@@ -252,7 +252,7 @@ proof (lines 871–938), where the links at the target are added to `Rt` by `lem
 
 **Corrected (false-source, far region):** `Ro` contains no link at the target of `e₀`. The
 source removes such links from `Ro` "without loss of generality" (lines 872–876); without the
-hypothesis the theorem is false (`LGT.PEPS.FarRegion.not_forall_exists_mul_linkTensor`). See
+hypothesis the theorem is false (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
 theorem exists_mul_linkTensor_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
@@ -291,9 +291,8 @@ and the proof (lines 871–938), where the links at the source are added to `Ro`
 `lem:injective`.
 
 **Corrected (false-source, far region):** `Rt` contains no link at the source of `e₀`; without
-it the theorem fails by the mirror image of the counterexample to
-`exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
-(`LGT.PEPS.FarRegion.Source.not_forall_exists_linkTensor_mul`). See
+it the theorem is false, by the counterexample to `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`
+with the links reversed (`LGT.PEPS.FarRegion.not_forall_exists_linkTensor`). See
 `docs/paper-gaps/bgmpzc24_invertible_neighbourhoods.tex`. -/
 theorem exists_linkTensor_mul_of_gaugeOp_eq_of_lri
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
@@ -349,7 +348,7 @@ Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836�
 (lines 456–459), with the left and right injective (LRI) link tensors of the proof (lines
 945–950).
 
-**Corrected (false-source, far region):** as in `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
+The far region is that of `exists_mul_linkTensor_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_mul_linkTensor_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -374,7 +373,7 @@ neighbourhoods and left and right injective link tensors at the source:
 Source: arXiv:2410.18947, `thm:1` (lines 853–938), `def:inj-nbhd` (lines 836–852), `eqB`
 (lines 456–459), with the left and right injective link tensors of the proof (lines 945–950).
 
-**Corrected (false-source, far region):** as in `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
+The far region is that of `exists_linkTensor_mul_of_gaugeOp_eq_of_lri`. -/
 theorem exists_rep_linkTensor_mul_of_gaugeOp_eq_of_lri [∀ e, DecidableEq (D e)]
     {A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ}
     {B : (e : E) → K e → Matrix (D e) (D e) ℂ} (Q : (v : V) → G →* Matrix (P v) (P v) ℂ)
@@ -502,11 +501,10 @@ theorem exists_gaugeAction_vertexTensor_of_gaugeOp_eq [∀ e, DecidableEq (D e)]
       ∑ s', Q v (k v) s s' * A v η' s'
   have hA' : gpeps Λ D A' B = gpeps Λ D A B := by
     have h := hinv g
-    rw [gaugeOp, applyProduct_gpeps_eq, ← hk] at h
+    rw [gaugeOp_eq_applyProduct, applyProduct_gpeps_eq, ← hk] at h
     rw [← h]
     funext σ τ
-    unfold gpeps
-    simp only [hB]
+    simp only [gpeps_eq_network, hB]
     exact (network_endpointAction Λ D (fun v η s ↦ ∑ s', Q v (k v) s s' * A v η s')
       (fun e ↦ B e (τ e)) (fun e ↦ ρt e (k (Λ.dst e))⁻¹) (fun e ↦ ρo e (k (Λ.src e))) σ)
   have hAk : ∀ v, A' v = fun η s ↦ ∑ η', gaugeAction Λ D (fun e g ↦ ρt e g⁻¹)

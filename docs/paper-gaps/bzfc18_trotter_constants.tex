@@ -100,10 +100,10 @@ as $|t|^3$.
 
 \paragraph{The magnetic and gauge--matter parts.} The source does not list
 $[H_B,H_{GM}]$, which vanishes when the entries of the link operators commute,
-as for a group element basis. The link algebras of the formalization are
-arbitrary, and the commutator is bounded by the number of pairs of a bond and
-a plaquette sharing a link. When the entries commute the commutator vanishes
-(Formal status, sharp local constants).
+as for a group element basis. For arbitrary link
+algebras the commutator is bounded by the number of pairs of a bond and
+a plaquette sharing a link; when the entries commute it vanishes
+(Formal status, the constants of the appendix).
 
 \paragraph{Constants of the local bounds.} Bounding each commutator by twice
 the product of the norms of two local terms times the number of overlapping
@@ -119,335 +119,127 @@ extra factor $d_U$.
 
 \section{Formal status}
 
-In \texttt{LGTLean/Reduction/Digital/TrotterMatter.lean}:
+\paragraph{From the appendix bounds.} In
+\texttt{LGTLean/Reduction/Digital/TrotterSplitting.lean}:
 \texttt{ProductFormula.norm\_exp\_sub\_trotter\_lgt\_le\_of\_appendix} is
 \texttt{firstordertrott} with the constant $\frac{2d-1}{2}$ and the sums over
 the gauge--matter parts, and
 \texttt{ProductFormula.norm\_exp\_sub\_symmetricTrotter\_lgt\_le\_of\_appendix}
 is \texttt{secondordertrott} with the two omitted nested commutators; both
-take the appendix bounds as hypotheses. The commutator bounds
-\texttt{LGT.GaugeSystem.KogutSusskind.norm\_gaugeMatter\_mul\_gaugeMatter\_sub\_le},
-\texttt{norm\_mass\_mul\_gaugeMatter\_sub\_le},
-\texttt{norm\_gaugeMatter\_mul\_electric\_sub\_le} and
-\texttt{norm\_magnetic\_mul\_gaugeMatter\_sub\_le} hold for the fermionic
-Kogut--Susskind Hamiltonian on any lattice and for any gauge group, with the
-norms of the local terms and the overlap counts as hypotheses, and
-\texttt{norm\_exp\_sub\_trotter\_fermionic\_le} assembles the first-order error.
+take the appendix bounds as hypotheses.
 
-In \texttt{LGTLean/Reduction/Digital/TrotterNested.lean} the nested
-commutators of the second-order formula are bounded for the fermionic
-Kogut--Susskind Hamiltonian itself. The local terms are the plaquette, electric,
-mass and bond terms, and two of them meet when they share a vertex or a link;
-terms that do not meet commute. For three sums of local terms,
-\begin{equation}
-  \Bigl\|\Bigl[\Bigl[\sum_{a\in A}f_a,\sum_{b\in B}f_b\Bigr],\sum_{c\in C}f_c\Bigr]\Bigr\|
-  \le\sum_{a\in A}\ \sum_{\substack{b\in B\\ b\text{ meets }a}}\
-  \sum_{\substack{c\in C\\ c\text{ meets }a\text{ or }b}}4\,w_aw_bw_c ,
-\end{equation}
-with weights $w_a\ge\|f_a-z_a\|$ for central shifts $z_a$ (the mass terms are
-shifted by scalars), and the second-order error is at most
-$\frac{|t|^3}{12N^2}$ times the corresponding weighted count of overlapping
-triples, summed over the parts of the splitting
-(\texttt{LGT.GaugeSystem.KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le}).
-No hypothesis on commutators remains; the norms of the local terms are
-hypotheses. If every local term has norm at most $\omega$ and meets at most
-$\Delta$ local terms, the error is at most
-$\frac{2|t|^3\omega^3\Delta^2}{3N^2}\,\#\text{terms}$
-(\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_of\_degree}), the
-scaling $|t|^3\mathcal N_{\mathrm{links}}/N^2$ of \texttt{secondordertrott}.
+\paragraph{Sums of local terms.} In
+\texttt{LGTLean/Net/TrotterLocal.lean} the Hamiltonian is a sum of terms
+$f_a$, grouped into Hermitian parts, and $f_a$, $f_b$ commute unless a relation
+$r(a,b)$ holds. If $\|[f_a,f_b]\|\le\nu_{ab}$, respectively
+$\|[[f_a,f_b],f_c]\|\le\nu_{abc}$, for related terms, the first-order error is at
+most $\frac{t^2}{2N}$ times the sum of $\nu_{ab}$ over the related pairs of
+different parts, and the second-order error at most $\frac{|t|^3}{12N^2}$ times the
+weighted count of the triples
+(\texttt{ProductFormula.norm\_exp\_sub\_trotter\_le\_of\_local},
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_nestedCommutatorSum}). If every
+$\nu_{abc}\le4\omega^3$ and every term is related to at most $\Delta$ terms, the count is
+at most $8\omega^3\Delta^2\,\#\text{terms}$
+(\texttt{nestedCommutatorSum\_le\_of\_degree}), the scaling
+$|t|^3\mathcal N_{\mathrm{links}}/N^2$ of \texttt{secondordertrott}. For the
+fermionic Kogut--Susskind Hamiltonian of any gauge group on any lattice the
+terms are the plaquette, electric, mass and bond terms
+(\texttt{LGT.GaugeSystem.KogutSusskind.norm\_exp\_sub\_trotter\_fermionic\_le},
+\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le} in
+\texttt{LGTLean/Reduction/Digital/TrotterMatter.lean}).
 
-\paragraph{Constants of the nested commutators (scope restriction).} The
-count replaces the printed constants of lines 579--586 and 1157--1182 and is
-cruder for most of them. On the cubic lattice with both orientations of every
-plaquette ($\mathcal N_{\mathrm{links}}(d-1)$ plaquette terms, four links each),
-$\beta=\lambda_Bd_U$ and $\varepsilon=\lambda_E\max_j|f(j)|$:
-\begin{itemize}
-\item the triples of a plaquette and two of its electric terms give
-  $64(d-1)\lambda_B\lambda_E^2\max_j|f(j)|^2d_U\mathcal N_{\mathrm{links}}$,
-  the bound of line 1159 exactly;
-\item the triples of a plaquette, one of its electric terms and a second
-  plaquette meeting it give about $16(d-1)$ plaquettes for each pair instead
-  of the $4(d-1)$ implicit in line 1160, a factor of about four;
-\item the gauge--matter terms carry $4\lambda_{GM}^3d_U^3$ for each triple of
-  meeting bonds and $2\lambda_{GM}^2d_U^2$ for each meeting pair, where the
-  source obtains a single factor $d_U$ through the unitaries $\mathcal U_W$
-  (lines 1104--1122 and 1171);
-\item the mass terms of several fermion components carry the shifted norm
-  $Md_U/2$, an extra factor $d_U$ against lines 1136 and 1163--1164.
-\end{itemize}
-The count contains the two nested commutators that the source omits and the
-triples containing a magnetic and a gauge--matter term, which vanish in the
-source. The sharper constants of the source need the rewriting of the hopping
-terms by $\mathcal U_W$ and the exact commutators of number operators with
-fermion operators; neither is used.
-
-\paragraph{Sharp local constants.} In
-\texttt{LGTLean/Reduction/Digital/TrotterSharp.lean} the local commutators are
-computed from the algebra of the terms rather than bounded by products of norms.
+\paragraph{The constants of the appendix.} In
+\texttt{LGTLean/Reduction/Digital/TrotterFermionic.lean} the bounds $\nu$ are
+those of the source for bonds $t\psi^\dagger_xW\psi_y+\mathrm{h.c.}$ with $x\ne y$
+and $W$ a unitary matrix with entries in a commutative algebra that commutes
+with the fermions (\texttt{LGT.GaugeSystem.UnitaryBond}).
 \begin{itemize}
 \item \emph{Magnetic and gauge--matter terms.} If the entries of all link
-  variables commute (\texttt{LGT.GaugeSystem.LinkEntriesCommute}), as for
-  projections onto group elements in which the link variables are diagonal
-  (\texttt{linkEntriesCommute\_of\_isGroupElementBasis}), every Wilson loop
-  commutes with every hopping term and $[H_B,H_{GM,i}]=0$
-  (\texttt{KogutSusskind.commute\_magnetic\_gaugeMatter}). The first-order
-  bound loses the term $2\eta\beta\,\#(\text{bond},\text{plaquette})$ and the
-  second-order count loses the triples with a magnetic and a bond term
-  (\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_of\_linkEntriesCommute}).
-\item \emph{Mass terms of several components.} For mass operators $\mu_vN_v$
-  with $N_v=\sum_a\psi^\dagger_{v,a}\psi_{v,a}$ and fermions satisfying the
-  canonical anticommutation relations,
-  $[N_v,\psi^\dagger_xW\psi_y]=(\delta_{vx}-\delta_{vy})\psi^\dagger_xW\psi_y$, so
-  $[H_M,H_{GM,i}]$ is exactly the sum of the bonds of the class with couplings
-  multiplied by $\mu_x-\mu_y$, and $[[H_M,H_{GM}],H_M]$ minus the sum with
-  $(\mu_x-\mu_y)^2$ (\texttt{mass\_mul\_gaugeMatter\_sub\_eq},
-  \texttt{lie\_lie\_mass\_gaugeMatter\_mass}). For the staggered mass and a
-  unitary link these have norm $2M\lambda_{GM}d_U$ and $4M^2\lambda_{GM}d_U$ per
-  bond (\texttt{norm\_dressedBond\_le}), the constants of lines 1136 (per bond,
-  as corrected above) and 1164 for any number $d_U$ of components.
-\item \emph{Gauge--matter pairs.} For coefficients in a commutative algebra
-  commuting with the fermions, the commutator of two dressed hops is the
-  one-body commutator
-  $[\psi^\dagger_xW\psi_y,\psi^\dagger_{x'}W'\psi_{y'}]=\delta_{yx'}\psi^\dagger_xWW'\psi_{y'}
-  -\delta_{y'x}\psi^\dagger_{x'}W'W\psi_y$
-  (\texttt{lie\_dressedHop\_dressedHop}); two bonds meeting at one vertex $v$
-  have as commutator the tunnelling term from $y$ to $z$ through $v$ minus its
-  adjoint, as in lines 1104--1118 (\texttt{lie\_dressedBond\_dressedBond}). In a
-  C*-algebra, for $W^\dagger W=1$ the modes $\varphi_b=\sum_a\overline{W_{ab}}\psi_{y,a}$
-  satisfy the canonical anticommutation relations,
+  variables commute (\texttt{LGT.GaugeSystem.LinkEntriesCommute}), as in the
+  group-element basis (\texttt{linkEntriesCommute\_of\_isGroupElementBasis}),
+  every Wilson loop commutes with every hopping term.
+\item \emph{One bond.} In a C*-algebra, for $W^\dagger W=1$ the modes
+  $\varphi_b=\sum_a\overline{W_{ab}}\psi_{y,a}$ satisfy the canonical
+  anticommutation relations,
   $\psi^\dagger_yW\psi_z=\sum_b\varphi_b^\dagger\psi_{z,b}$, and each
-  $\varphi_b^\dagger\psi_{z,b}\mp\mathrm{h.c.}$ has norm at most one since its
-  square is $\mp(n_\varphi+n_\psi-2n_\varphi n_\psi)$, a projection. Hence a
-  tunnelling term has norm at most $d_U$, a gauge--matter term at most
-  $\lambda_{GM}d_U$ (line 1122, so $\eta=\lambda_{GM}d_U$ and the bound of
-  line 1143 follows), and the commutator of two gauge--matter terms meeting at
-  a vertex at most $\lambda_{GM}^2d_U$ (\texttt{norm\_lie\_dressedBond\_le},
-  \texttt{norm\_lie\_gaugeMatterTerm\_le}), the constant of line 1120 for each
-  meeting pair. The change of modes replaces the conjugation by
-  $\mathcal U_W$ of the source (local fix); it needs the link entries to commute
-  with one another, with their adjoints and with the fermions, the link
-  variable to be unitary and $\psi_x^\dagger$ to be the adjoint of $\psi_x$,
-  all hypotheses.
-\item The first-order error with these local commutators is
-  \texttt{KogutSusskind.norm\_exp\_sub\_trotter\_fermionic\_le\_sharp}; with
-  uniform local bounds $\kappa$ for the mass commutator of a bond and $\zeta$
-  for a meeting pair it is at most
-  $\frac{t^2}{2N}\bigl(2\varepsilon\beta\,\#(\text{link},\text{plaquette})
-  +2\eta\varepsilon\,\#(\text{bond},\text{link})+\kappa\,\#\text{bonds}
-  +\zeta\,\#(\text{meeting pairs})\bigr)$
-  (\texttt{\_sharp\_of\_le}). With $\kappa=2M\lambda_{GM}d_U$,
-  $\zeta=\lambda_{GM}^2d_U$, $\eta=\lambda_{GM}d_U$ these are the local constants
-  of lines 1120, 1136 and 1143 that \texttt{firstordertrott} sums.
+  $\varphi_b^\dagger\psi_{z,b}\mp\mathrm{h.c.}$ has norm at most one since its square is
+  $\mp(n_\varphi+n_\psi-2n_\varphi n_\psi)$, a projection. Hence a gauge--matter term has
+  norm at most $\lambda_{GM}d_U$ (line 1123;
+  \texttt{LGT.norm\_star\_dotProduct\_mulVec\_sub\_star\_le} in
+  \texttt{LGTLean/Net/FermionModes.lean}, \texttt{norm\_unitaryBondTerm\_le}). The
+  change of modes replaces the conjugation by $\mathcal U_W$ of the source
+  (local fix); it needs the link entries to commute with one another, with
+  their adjoints and with the fermions.
+\item \emph{Two bonds} (line 1120). The commutator of two bonds that share one
+  end point is a bond between the two other end points
+  (\texttt{exists\_lie\_unitaryBond\_eq}), of norm at most $\lambda_{GM}^2d_U$.
+\item \emph{Three bonds} (line 1171). The double commutator is again a single
+  tunnelling term, of norm at most $\lambda_{GM}^3d_U$
+  (\texttt{norm\_lie\_lie\_unitaryBondTerm\_le}), and vanishes when the third bond
+  has no end point among the far end points of the first two
+  (\texttt{lie\_lie\_unitaryBondTerm\_eq\_zero}). Three pairwise meeting bonds
+  have to share a vertex, true on every bipartite lattice
+  (\texttt{ProductFormula.inter\_nonempty\_of\_coloring}), and distinct bonds to
+  have distinct end points.
+\item \emph{Mass terms.} From
+  $[N_v,\psi^\dagger_xW\psi_y]=(\delta_{vx}-\delta_{vy})\psi^\dagger_xW\psi_y$ the
+  commutator of a mass term with a bond is the current of the bond with
+  coupling $\pm\mu_vt$, which gives $2M\lambda_{GM}d_U$ for each bond (line 1136, as
+  corrected above), $M\lambda_{GM}^2d_U$ for a mass and two different bonds
+  (line 1163) and $M^2\lambda_{GM}d_U$ for two masses and a bond (line 1164). The
+  triple of an electric term, a bond and a mass, omitted by the source, has
+  norm at most $2\varepsilon M\lambda_{GM}d_U$.
+\item \emph{Two plaquettes and a link} (line 1160). Wilson loops commute, so
+  $[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]$, which vanishes unless $e$ lies on $p'$.
+\item The other triples have norm at most $4w_aw_bw_c$ with
+  $w=\beta,\varepsilon,\lambda_{GM}d_U$, the constants of lines 1157--1162.
 \end{itemize}
-
-\paragraph{Sharp nested constants.} In
-\texttt{LGTLean/Reduction/Digital/TrotterSharpNested.lean} the weights of the
-second-order count are replaced triple by triple
-(\texttt{KogutSusskind.sharpNestedWeight}) for bonds
-$t\psi^\dagger_xW\psi_y+\mathrm{h.c.}$ with $x\ne y$ and $W$ a unitary matrix with
-entries in a coefficient algebra (\texttt{LGT.GaugeSystem.UnitaryBond}).
-\begin{itemize}
-\item \emph{Three bonds} (line 1171). If three bonds meet pairwise and share a
-  vertex, the double commutator is a single tunnelling term along a path of
-  two or three bonds and its adjoint, of norm at most $\lambda_{GM}^3d_U$
-  (\texttt{norm\_lie\_lie\_unitaryBondTerm\_le}). Summed over the triples this
-  gives the per-triple constant of line 1171. Three bonds forming a triangle
-  would give a closed loop instead; this needs the hypothesis that pairwise
-  meeting bonds share a vertex, true on every bipartite lattice
-  (\texttt{UnitaryBond.inter\_nonempty\_of\_coloring}), and that distinct bonds
-  have distinct end points. Both hold on the hypercubic lattice of the source,
-  and on the periodic square lattice of side $L>2$; for $L=2$ the two links
-  between two neighbouring vertices give distinct bonds with the same end
-  points, and the theorem does not apply.
-\item \emph{A mass and two bonds} (line 1163). From
-  $[N_v,\psi^\dagger_xW\psi_y]=(\delta_{vx}-\delta_{vy})\psi^\dagger_xW\psi_y$, the
-  commutator $[M_v,h_l]$ is the current of the bond with coupling
-  $\mu_v(\delta_{vx}-\delta_{vy})t$, and $\|[[M_v,h_l],h_{l'}]\|\le M\lambda_{GM}^2d_U$
-  for $l\ne l'$, $2M\lambda_{GM}^2d_U$ for $l=l'$.
-\item \emph{Two masses and a bond} (line 1164): $M^2\lambda_{GM}d_U$.
-\item \emph{An electric term, a bond and a mass}, omitted by the source:
-  since $E_e$ and $M_v$ commute, $[[E_e,h_l],M_v]=[E_e,[h_l,M_v]]$, of norm at
-  most $2\varepsilon M\lambda_{GM}d_U$.
-\item The other triples keep $4w_aw_bw_c$ with $w=\beta,\varepsilon,\lambda_{GM}d_U$;
-  with $\eta=\lambda_{GM}d_U$ these are the constants of lines 1157--1162
-  ($[[H_E,H_{GM}],H_{GM}]$ with $4d_U^2$, $[[H_E,H_{GM}],H_E]$ with $4d_U$).
-\end{itemize}
-The second-order error is at most $\frac{|t|^3}{12N^2}$ times the count of
-overlapping triples with these weights
-(\texttt{KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_sharpNested}),
-and the first-order error at most the count of \texttt{\_sharp\_of\_le} with
-$\kappa=2M\lambda_{GM}d_U$, $\zeta=\lambda_{GM}^2d_U$ and $\eta=\lambda_{GM}d_U$
-(\texttt{norm\_exp\_sub\_trotter\_fermionic\_le\_unitaryBond}). The only norm
+The errors with these constants are
+\texttt{KogutSusskind.norm\_exp\_sub\_trotter\_fermionic\_le\_unitaryBond} and
+\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_unitaryBond}. The only norm
 hypotheses are $\|E_e\|\le\varepsilon$, $\|B_p\|\le\beta$, $|\mu_v|\le M$ and
-$|t_l|\le\lambda_{GM}$. For the group-element basis of a finite group the link
-variables are unitary matrices of diagonal operators, which form a coefficient
-algebra (\texttt{Digital.isCoefficientAlgebra\_linkDiagonalAlgebra}), and every
-gauge--matter term is a unitary bond
-(\texttt{Digital.gaugeMatterTerm\_eq\_unitaryBondTerm}). In
-\texttt{LGTLean/Models/FiniteGroupFermion/TrotterSharp.lean} both bounds are
-stated for the staggered-fermion model on the periodic square lattice of even
-side $L>2$ (\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_unitaryBond},
-\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_sharpNested}), with $\varepsilon$
-and $\beta$ the largest electric and magnetic terms and $d_U=1$ for one-dimensional
-characters.
+$|t_l|\le\lambda_{GM}$. In the group-element basis every gauge--matter term is a unitary
+bond (\texttt{KogutSusskind.hasUnitaryBonds\_linkHopping}).
 
 \section{Evaluation on a regular lattice}
 
-In \texttt{LGTLean/Reduction/Digital/TrotterCubic.lean} the counts of the two
-sharp bounds are evaluated exactly on every lattice whose plaquettes have four
-links and meet the same number $\mu$ of plaquette terms (itself included),
-whose bonds are the links, and whose $q$ classes of bonds are perfect
+In \texttt{LGTLean/Reduction/Digital/TrotterCount.lean} the counts are bounded on
+every lattice whose plaquettes have four links, whose links lie in at most
+$\rho$ plaquette terms, whose bonds are the links, and whose $q$ classes of bonds are
 matchings: every link has two end points, different links have different end
 points, three pairwise meeting links share an end point, and every vertex is an
-end point of exactly one link of each class (\texttt{LGT.IsMatchingSplitting}).
-With $\lambda=\lambda_{GM}$ and $\#P,\#E,\#V$ the numbers of plaquette terms,
-links and vertices, the second-order count with the sharp weights is
-(\texttt{KogutSusskind.nestedCommutatorSum\_sharpNestedWeight\_eq})
-\begin{multline}
-  \#P\,(64\beta\varepsilon^2+16\beta\varepsilon\lambda d_U+8\mu\beta^2\varepsilon)
-  +\#E\,(4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2
-  +2\varepsilon^2\lambda d_U)\\
-  +\#V\,q\,(2qM\lambda^2d_U+M^2\lambda d_U)
-  +\#V\,\tfrac{q(q-1)(2q-1)}{2}\lambda^3d_U ,
-\end{multline}
-and the first-order counts are $4\#P$ pairs of a link and a plaquette,
-$\#E$ pairs of a link and its bond and $\#V\,q(q-1)/2$ meeting pairs of bonds
-in different classes (\texttt{sum\_card\_filter\_mem\_links},
-\texttt{sum\_card\_bondLinks}, \texttt{sum\_card\_meet\_lt}). The per-term
-contributions are: $4(16\beta\varepsilon^2+4\beta\varepsilon\lambda d_U
-+2\mu\beta^2\varepsilon)$ for a plaquette, $4\varepsilon M\lambda d_U
-+4(2q-1)\varepsilon\lambda^2d_U^2+2\varepsilon^2\lambda d_U$ for a link (its bond
-meets $2q-1$ bonds), $q(2qM\lambda^2d_U+M^2\lambda d_U)$ for a vertex and
-$6n^2\lambda^3d_U$ for a bond with $n$ later classes (the bonds meeting $l$ or
-$l'$ in later classes plus half those in the class of $l$ number $3n$).
-
-\paragraph{The periodic hypercubic lattice.} On the periodic hypercubic
-lattice of even side $L>2$ in $d$ dimensions with both orientations of every
-plaquette, $\#E=\mathcal N_{\mathrm{links}}=dL^d$, $\#P=(d-1)\mathcal
-N_{\mathrm{links}}$, $\#V=\mathcal N_{\mathrm{links}}/d$, $q=2d$, every link lies in
-$4(d-1)$ plaquette terms, and a plaquette meets $\mu=16d-22$ plaquette terms
-(its two orientations, and for each of its links the $2d-3$ other plaquettes
-through it in both orientations). The source's $\mathcal
-N_{\mathrm{links}}=d(L-1)L^{d-1}$ (line 587) counts the links of open boundary
-conditions. The first-order bound becomes
-\begin{equation}
-  \frac{t^2\mathcal N_{\mathrm{links}}}{N}\Bigl(4(d-1)\varepsilon\beta
-  +\lambda\varepsilon+M\lambda+\frac{2d-1}{2}\lambda^2\Bigr),
-\end{equation}
-the right side of \texttt{firstordertrott} (with $d_U=1$) with the corrected
-constant $\frac{2d-1}{2}$; the second-order bound becomes
-$\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
-\begin{multline}
-  (d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda d_U
-  +8(8d-11)\beta^2\varepsilon\bigr)
-  +2\varepsilon M\lambda d_U+2(4d-1)\varepsilon\lambda^2d_U^2+\varepsilon^2\lambda d_U\\
-  +4dM\lambda^2d_U+M^2\lambda d_U+\frac{(2d-1)(4d-1)}{2}\lambda^3d_U .
-\end{multline}
-At $d=2$ both bounds are formalized: the hypotheses of the count are proved for
-the model of \texttt{LGTLean/Models/FiniteGroupFermion/} on the $L\times L$
-torus, $L$ even and $L>2$, with the four classes of line 401 in any order
-(\texttt{LGT.FiniteGroupFermion.isMatchingSplitting\_model},
-\texttt{card\_meet\_plaquette\_model}), and
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_closedForm} and
-\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_closedForm} in
-\texttt{TrotterClosedForm.lean} state, with $\mathcal N_{\mathrm{links}}=2L^2$
-and $d_U=1$,
-\begin{align}
-  \|\mathcal U(t)-\mathcal U_N(t)\|&\le\frac{t^2\mathcal N_{\mathrm{links}}}{N}
-  \Bigl(4\varepsilon\beta+\lambda\varepsilon+M\lambda+\frac32\lambda^2\Bigr),\\
-  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|&\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}
-  \Bigl(32\beta\varepsilon^2+40\beta^2\varepsilon+8\beta\varepsilon\lambda
-  +14\varepsilon\lambda^2+\varepsilon^2\lambda+2\varepsilon M\lambda\notag\\
-  &\hphantom{{}\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}\Bigl(}
-  +8M\lambda^2+M^2\lambda+\frac{21}{2}\lambda^3\Bigr),
-\end{align}
-where $\varepsilon$ and $\beta$ are the largest norms of the electric and of the
-oriented magnetic terms, $\lambda=\|\lambda_{GM}\|$ and $M=\|m\|$.
-
-The first-order bound is formalized for every $d$. The periodic hypercubic lattice $(\mathbb
-Z_L)^d$ is \texttt{LGT.hypercubicTorus} in
-\texttt{LGTLean/Gauge/Lattices/HypercubicTorus.lean}, with the plaquette
-$(x,\mu,\nu)$ along $(x,\mu)$, $(x+\hat\mu,\nu)$, back along $(x+\hat\nu,\mu)$ and
-$(x,\nu)$ (\texttt{LGT.hypercubicPlaquette}, the plaquette of $H_B$,
-line 155); the ordered pairs $\mu\ne\nu$ give both orientations, $(x,\nu,\mu)$ being
-the reversed square. For $L>1$ a plaquette has four links and a link lies in
-$4(d-1)$ plaquette terms (\texttt{LGT.card\_filter\_mem\_links\_hypercubicPlaquette}),
-there are $d(d-1)L^d$ plaquette terms, $\mathcal N_{\mathrm{links}}=dL^d$ links and $L^d$
-vertices, each an end point of $2d$ links; for $L>2$ a link is determined by its end
-points (\texttt{LGT.eq\_of\_hypercubic\_pair\_eq}), and for even $L$ the parity
-$\sum_ix_i\bmod2$ colours the lattice. The staggered-fermion model of a finite group on it is
-\texttt{LGT.FiniteGroupFermion.hypercubicModel} in
-\texttt{LGTLean/Models/FiniteGroupFermion/Hypercubic.lean}; for $L>2$ even the $2d$ classes
-of line 401, in any order, are perfect matchings
-(\texttt{LGT.FiniteGroupFermion.isMatchingSplitting\_hypercubicModel}), and
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubic} in
-\texttt{TrotterHypercubic.lean} states the first-order bound of the previous paragraph,
-$\frac{t^2\mathcal N_{\mathrm{links}}}{N}(4(d-1)\varepsilon\beta+\lambda\varepsilon+M\lambda
-+\frac{2d-1}{2}\lambda^2)$ with $\mathcal N_{\mathrm{links}}=dL^d$. The second-order count
-of meeting terms is evaluated only at $d=2$: the number $\mu=16d-22$ of plaquette terms
-meeting a plaquette is not formalized for general $d$; the sharp count below does not need it.
-
-\paragraph{Term-by-term comparison with \texttt{secondordertrott}.} At $d=2$
-and $d_U=1$ the bracket of lines 579--586 is
-$32\beta\varepsilon^2+16\beta^2\varepsilon+14\varepsilon\lambda^2+\varepsilon^2\lambda
-+8M\lambda^2+M^2\lambda+\frac{17}{2}\lambda^3$, reading
-$\varepsilon=\lambda_E\max_j|f(j)|$ and $\beta=\lambda_B$.
-\begin{itemize}
-\item \emph{Agree}: $\beta\varepsilon^2$ ($32(d-1)$, line 1159),
-  $\varepsilon\lambda^2$ ($2(4d-1)$, from $(2(2d-1)+1)4d_U^2$ of line 1161),
-  $\varepsilon^2\lambda$ ($1$, line 1162), $M\lambda^2$ ($4d$, line 1163) and
-  $M^2\lambda$ ($1$, line 1164), for every $d$.
-\item \emph{$\beta^2\varepsilon$}: $8(d-1)(8d-11)$ in the count of meeting terms
-  against the source's $16(d-1)^2$, at $d=2$ $40$ against $16$. The count takes every
-  plaquette $p'$ meeting $p$ or the link $e$. When the entries of the link variables commute,
-  the Wilson loops commute and the Jacobi identity gives
-  $[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]$, which vanishes unless $e$ lies on $p'$; the
-  $4(d-1)$ plaquette terms through $e$ give the source's constant.
-\item \emph{$\lambda^3$}: $\frac{(2d-1)(4d-1)}{2}$ in the count of meeting terms against the
-  source's $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$, at $d=2$ $\frac{21}{2}$ against
-  $\frac{17}{2}$. For bonds $l,l'$ meeting at $u$, with other end points $x$ and
-  $y$, the count takes a third bond of each later class at $u$, at $x$ and at
-  $y$. The commutator $[h_l,h_{l'}]$ is a tunnelling term between $x$ and $y$
-  that does not act at $u$, and on a bipartite lattice a bond at $u$ other than
-  $l$ and $l'$ has no end point in $\{x,y\}$, so these star triples vanish.
-  Without them a pair has $2n+1$ third bonds instead of $3n$, and the total
-  is the source's $\sum_x\bigl(x^2+\frac x2\bigr)$ of line 1180.
-\item \emph{$\beta\varepsilon\lambda$}: $8(d-1)$, at $d=2$ $8$; the triples
-  $[[H_B,H_E],H_{GM}]$, omitted by the source (section Deviations).
-\item \emph{$\varepsilon M\lambda$}: $2$ for every $d$; the triples
-  $[[H_E,H_{GM}],H_M]$, omitted by the source.
-\end{itemize}
-The two excesses of the count of meeting terms come from that relation, which is coarser than
-the nonvanishing of the nested commutators; they are removed in the sharp count below.
-
-\paragraph{Sharp count without the vanishing triples.} In
-\texttt{LGTLean/Reduction/Digital/TrotterVanishing.lean} the triples of the two excesses are
-given weight zero (\texttt{KogutSusskind.IsVanishingTriple},
-\texttt{KogutSusskind.vanishingNestedWeight}): a plaquette $p$, a link $e$ and a plaquette $p'$
-with $e\notin p'$, and three bonds $l,l',l''$ with no end point of $l''$ in $l\setminus l'$ or in
-$l'\setminus l$. Both nested commutators vanish:
-$[[B_p,E_e],B_{p'}]=[B_p,[E_e,B_{p'}]]=0$ since Wilson loops commute when the link entries
-commute (\texttt{LinkEntriesCommute.commute\_wilsonLoop}) and $E_e$ commutes with $B_{p'}$ for
-$e\notin p'$; and $[[h_l,h_{l'}],h_{l''}]=0$ for unitary bonds with different end points, since
-$[h_l,h_{l'}]$ is a tunnelling term between the far end points
-(\texttt{GaugeSystem.lie\_lie\_unitaryBondTerm\_eq\_zero}). The second-order error is at most
-$\frac{|t|^3}{12N^2}$ times the count with these weights
-(\texttt{KogutSusskind.norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_vanishingNested}), under
-the hypotheses of the sharp nested bound and with no further one. On a regular lattice as above
-whose links lie in $\rho$ plaquette terms each, the count is
-(\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_eq})
+end point of at most one link of each class
+(\texttt{ProductFormula.IsMatchingSplitting}). With $\lambda=\lambda_{GM}$ and
+$\#P,\#E$ the numbers of plaquette terms and links, and if the classes have equally many
+links or $q\le2$, the second-order count is at most
+(\texttt{ProductFormula.nestedCommutatorSum\_nestedWeight\_le})
 \begin{multline}
   \#P\,(64\beta\varepsilon^2+16\beta\varepsilon\lambda d_U+8\rho\beta^2\varepsilon)
   +\#E\,(4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2
   +2\varepsilon^2\lambda d_U)\\
-  +\#V\,q\,(2qM\lambda^2d_U+M^2\lambda d_U)
-  +\#V\,q(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U ;
+  +2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)
+  +2\#E\,(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U .
 \end{multline}
-a bond with $n$ later classes now contributes $2n(2n+1)\lambda^3d_U$: $2n$ bonds $l'$ and, for
-each, the $n$ later bonds at each far end point and the bond of the class of $l$ at the far end
-point of $l'$ (\texttt{IsMatchingSplitting.card\_far}). On the periodic hypercubic lattice
-($\rho=4(d-1)$) the second-order bound becomes $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$
-times
+The per-term contributions are $4(16\beta\varepsilon^2+4\beta\varepsilon\lambda d_U
++2\rho\beta^2\varepsilon)$ for a plaquette and
+$4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2+2\varepsilon^2\lambda d_U$ for a
+link, whose bond meets at most $2q-1$ bonds. The vertex terms are counted per pair of a vertex
+and a bond at it, and $\sum_v\#\{l\ni v\}=2\#E$ on every lattice, so there is no excess at a
+boundary. A bond with $n$ later classes contributes at most $2n(2n+1)\lambda^3d_U$: $2n$ bonds
+$l'$ and, for each, the $n$ later bonds at each far end point and the bond of the class of $l$ at
+the far end point of $l'$. If the $q$ classes have $\#E/q$ bonds each, these sum to the last term.
+The meeting pairs of bonds of different classes number at most $\#E\,(q-1)$ for classes of any
+sizes and in any order, since a bond meets at most $2(q-1)$ bonds of other classes
+(\texttt{IsMatchingSplitting.sum\_card\_meet\_lt\_le}); each carries at most $2n+1$ triples, at
+most $3$ when $q\le2$, so the last term bounds the $\lambda^3$ count for $q\le2$ and classes of any
+sizes. With $q=2d$, $\rho=4(d-1)$ and hence $\#P\le(d-1)\#E$, and with
+$\mathcal N_{\mathrm{links}}=\#E$, the two errors are at most
+\begin{equation}
+  \frac{t^2\mathcal N_{\mathrm{links}}}{N}\Bigl(4(d-1)\varepsilon\beta
+  +\lambda\varepsilon d_U+M\lambda d_U+\frac{2d-1}{2}\lambda^2d_U\Bigr),
+\end{equation}
+the right side of \texttt{firstordertrott} with the corrected constant $\frac{2d-1}{2}$, and
+$\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
 \begin{multline}
   (d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda d_U
   +16(d-1)\beta^2\varepsilon\bigr)
@@ -455,124 +247,65 @@ times
   +4dM\lambda^2d_U+M^2\lambda d_U+(2d-1)\Bigl(\frac{4d-1}{3}+\frac12\Bigr)\lambda^3d_U ,
 \end{multline}
 every coefficient of \texttt{secondordertrott} (with $\beta=\lambda_Bd_U$) plus the two omitted
-triples. For the model of \texttt{LGTLean/Models/FiniteGroupFermion/} on the $L\times L$ torus,
-$L$ even and $L>2$, every link lies in four plaquette terms
-(\texttt{LGT.FiniteGroupFermion.card\_filter\_mem\_links\_plaquette\_model}), and
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_symmetricTrotter\_le\_closedForm\_sharp} in
-\texttt{TrotterClosedFormSharp.lean} states
-\begin{multline}
-  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}
-  \Bigl(32\beta\varepsilon^2+16\beta^2\varepsilon+8\beta\varepsilon\lambda
-  +14\varepsilon\lambda^2+\varepsilon^2\lambda+2\varepsilon M\lambda\\
-  +8M\lambda^2+M^2\lambda+\frac{17}{2}\lambda^3\Bigr).
-\end{multline}
-For every $d$, the model on the periodic hypercubic lattice of even side $L>2$ with the $2d$
-classes of line 401 in any order satisfies the hypotheses of the count with $\rho=4(d-1)$ and
-$q=2d$, and \texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_symmetricTrotter\_le\_hypercubic}
-in \texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubic.lean} states the bound
-displayed above for general $d$ with $d_U=1$ and $\mathcal N_{\mathrm{links}}=dL^d$,
-\begin{multline}
-  \|\mathcal U(t)-\mathcal U_{2,N}(t)\|\le\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}
-  \Bigl((d-1)\bigl(32\beta\varepsilon^2+8\beta\varepsilon\lambda
-  +16(d-1)\beta^2\varepsilon\bigr)+2\varepsilon M\lambda+2(4d-1)\varepsilon\lambda^2
-  +\varepsilon^2\lambda\\
-  +4dM\lambda^2+M^2\lambda+(2d-1)\Bigl(\frac{4d-1}{3}+\frac12\Bigr)\lambda^3\Bigr):
-\end{multline}
-every coefficient of \texttt{secondordertrott} with $d_U=1$, plus $8(d-1)\beta\varepsilon\lambda$
-and $2\varepsilon M\lambda$, the two omitted triples. At $d=3$ the bracket is
+triples, for any $d_U$
+(\texttt{KogutSusskind.norm\_exp\_sub\_trotter\_fermionic\_le\_closedForm},
+\texttt{norm\_exp\_sub\_symmetricTrotter\_fermionic\_le\_closedForm}).
+
+\paragraph{The staggered-fermion model.} The model of a finite group with one fermion mode at
+every vertex is defined on every bipartite lattice (\texttt{LGT.FiniteGroupFermion.latticeModel}
+in \texttt{LGTLean/Models/FiniteGroupFermion/Lattice.lean}), and
+\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_lattice} and
+\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_lattice} in \texttt{TrotterClosedForm.lean} are the
+two bounds above with $d_U=1$, where $\varepsilon$ and $\beta$ are the largest norms of the
+electric and of the oriented magnetic terms, $\lambda=\|\lambda_{GM}\|$ and $M=\|m\|$. The $2d$
+classes are those of line 401, in any order. The instances are:
+\begin{itemize}
+\item the $L\times L$ torus, $L$ even and $L>2$, with
+  $\mathcal N_{\mathrm{links}}=2L^2$
+  (\texttt{norm\_exp\_sub\_trotter\_le\_closedForm},
+  \texttt{norm\_exp\_sub\_symmetricTrotter\_le\_closedForm}): the brackets are
+  $4\varepsilon\beta+\lambda\varepsilon+M\lambda+\frac32\lambda^2$ and
+  $32\beta\varepsilon^2+16\beta^2\varepsilon+8\beta\varepsilon\lambda+14\varepsilon\lambda^2
+  +\varepsilon^2\lambda+2\varepsilon M\lambda+8M\lambda^2+M^2\lambda+\frac{17}{2}\lambda^3$. For
+  $L=2$ the two links between neighbouring vertices give distinct bonds with the same end
+  points, and the theorem does not apply;
+\item the periodic hypercubic lattice $(\mathbb Z_L)^d$, $L$ even and $L>2$, with
+  $\mathcal N_{\mathrm{links}}=dL^d$ (\texttt{LGT.hypercubicTorus} in
+  \texttt{LGTLean/Gauge/Lattices/HypercubicTorus.lean};
+  \texttt{norm\_exp\_sub\_trotter\_le\_hypercubic},
+  \texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubic} in
+  \texttt{TrotterHypercubic.lean}). The plaquette terms $(x,\mu,\nu)$, $\mu\ne\nu$, contain both
+  orientations of every plaquette of $H_B$ (line 155), and a link lies in $4(d-1)$ of them;
+\item the open hypercubic lattice $\{0,\dots,L-1\}^d$ of line 587 with the source's
+  $\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$
+  (\texttt{LGTLean/Gauge/Lattices/HypercubicOpen.lean};
+  \texttt{norm\_exp\_sub\_trotter\_le\_hypercubicOpen},
+  \texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen}), for every $d$ and $L$. The
+  classes have $\mathcal N_{\mathrm{links}}/(2d)$ links each when $d\ge2$ or $L$ is odd
+  (\texttt{LGT.two\_mul\_card\_hypercubicOpenLink\_dir\_parity}); for $d=1$ and $L$ even they
+  have $L/2$ and $L/2-1$ links, and $q=2$. Since $\#P<(d-1)\mathcal N_{\mathrm{links}}$, the
+  plaquette part of the second-order bound is not sharp on the open lattice.
+\end{itemize}
+
+\paragraph{Term-by-term comparison with \texttt{secondordertrott}.} With $d_U=1$,
+$\varepsilon=\lambda_E\max_j|f(j)|$ and $\beta=\lambda_B$ the coefficients of
+$\beta\varepsilon^2$ ($32(d-1)$, line 1159), $\beta^2\varepsilon$ ($16(d-1)^2$, line 1160),
+$\varepsilon\lambda^2$ ($2(4d-1)$, from $(2(2d-1)+1)4d_U^2$ of line 1161),
+$\varepsilon^2\lambda$ ($1$, line 1162), $M\lambda^2$ ($4d$, line 1163), $M^2\lambda$ ($1$, line
+1164) and $\lambda^3$ ($(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$, line 1180) agree for every
+$d$. The terms $8(d-1)\beta\varepsilon\lambda$ and $2\varepsilon M\lambda$ are the triples
+$[[H_B,H_E],H_{GM}]$ and $[[H_E,H_{GM}],H_M]$ that the source omits (section Deviations); the
+bound differs from the printed one only by them (local fix). The constants of $\beta^2\varepsilon$
+and $\lambda^3$ need the two families of vanishing triples: counting every triple of meeting
+terms gives $8(d-1)(8d-11)$ and $\frac{(2d-1)(4d-1)}{2}$ instead. At $d=3$ the bracket is
 $64\beta\varepsilon^2+64\beta^2\varepsilon+16\beta\varepsilon\lambda+22\varepsilon\lambda^2
 +\varepsilon^2\lambda+2\varepsilon M\lambda+12M\lambda^2+M^2\lambda+\frac{125}{6}\lambda^3$,
-and the printed bound of lines 621--624 is $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
+and the printed bound of lines 624--630 is $\frac{|t|^3\mathcal N_{\mathrm{links}}}{6N^2}$ times
 the same bracket without $16\beta\varepsilon\lambda+2\varepsilon M\lambda$, with
-$\varepsilon=2\lambda_E$, $\beta=\lambda_B$ and $\mathcal N_{\mathrm{links}}=3(L-1)L^2$.
-The source's $\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$ (line 587) counts the links of the
-lattice with open boundary conditions; on the periodic lattice, the one for which the counts of
-the appendix hold at every link and vertex, $\mathcal N_{\mathrm{links}}=dL^d$. With open
-boundary conditions the lattice has $L^d>\mathcal N_{\mathrm{links}}/d$ vertices and
-$d(d-1)(L-1)^2L^{d-2}<(d-1)\mathcal N_{\mathrm{links}}$ plaquette terms, and links near the
-boundary lie in fewer plaquettes and meet fewer bonds. The bound in terms of
-$\mathcal N_{\mathrm{links}}$ nevertheless holds on the open lattice, as an inequality
-(next paragraph).
-The constants $16(d-1)^2$ and $(2d-1)\bigl(\frac{4d-1}{3}+\frac12\bigr)$ of the source are thus
-the counts of the triples of the two families that are not shown to vanish; the source's
-constants are correct, and the bound differs from the printed one only by the two omitted
-triples (local fix). Whether the remaining triples can vanish for particular groups is not
-examined.
+$\varepsilon=2\lambda_E$, $\beta=\lambda_B$ and $\mathcal N_{\mathrm{links}}=3(L-1)L^2$. Whether
+further triples vanish for particular groups is not examined.
 
-\paragraph{The open hypercubic lattice.} In
-\texttt{LGTLean/Reduction/Digital/TrotterBoundary.lean} the counts are bounded on every lattice
-whose plaquettes have four links, whose links lie in at most $\rho$ plaquette terms, whose bonds
-are the links, and whose $q$ classes are matchings: every vertex is an end point of at most one
-bond of each class (\texttt{LGT.IsMatchingSplittingLE}), with the other fields of
-\texttt{IsMatchingSplitting}. The vertex terms are counted per pair of a vertex and a bond at
-it, and $\sum_v\#\{l\ni v\}=2\#E$ on every lattice, so the mass triples contribute at most
-$2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)$ with no excess at the boundary. The $\lambda^3$
-triples and the first-order meeting pairs are counted per bond: a bond with $n$ later classes
-contributes at most $2n(2n+1)\lambda^3d_U$ and meets at most $2n$ bonds of later classes. If
-the $q$ classes have $\#E/q$ bonds each, the sums over the bonds are
-$\#E\,(q-1)\bigl(\frac{2(2q-1)}{3}+1\bigr)\lambda^3d_U$ and $\#E\,(q-1)$. The second-order
-count is then at most
-(\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_le})
-\begin{multline}
-  \#P\,(64\beta\varepsilon^2+16\beta\varepsilon\lambda d_U+8\rho\beta^2\varepsilon)
-  +\#E\,(4\varepsilon M\lambda d_U+4(2q-1)\varepsilon\lambda^2d_U^2
-  +2\varepsilon^2\lambda d_U)\\
-  +2\#E\,(2qM\lambda^2d_U+M^2\lambda d_U)
-  +2\#E\,(q-1)\Bigl(\frac{2q-1}{3}+\frac12\Bigr)\lambda^3d_U ,
-\end{multline}
-and the first-order count of meeting pairs is at most $\#E\,(q-1)$, which holds for classes
-of any sizes (\texttt{KogutSusskind.sum\_card\_meet\_lt\_le}, below). On a lattice of perfect
-matchings $\#V q=2\#E$ and the bound is the closed form of the previous paragraphs.
-
-The open hypercubic lattice $\{0,\dots,L-1\}^d$ of line 587
-(\texttt{LGTLean/Gauge/Lattices/HypercubicOpen.lean}) has
-$\#E=\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$ links
-(\texttt{LGT.card\_hypercubicOpenLink}), every link lies in at most $4(d-1)$ plaquette terms
-(\texttt{LGT.card\_filter\_mem\_links\_hypercubicOpenPlaquette\_le}), hence
-$\#P\le(d-1)\mathcal N_{\mathrm{links}}$, and the $2d$ classes of line 401 are matchings for
-every $L$: a link is determined by its end points and the parity $\sum_ix_i \bmod 2$ colours
-the lattice, with no condition on $L$. A class has $(L-1)L^{d-1}/2=\mathcal N_{\mathrm{links}}/(2d)$
-links when $d\ge2$ or $L$ is odd (\texttt{LGT.two\_mul\_card\_hypercubicOpenLink\_dir\_parity},
-a reflection in a second direction or in the direction itself exchanging the parities). With
-$q=2d$ and $\rho=4(d-1)$ every term of the bound is the term of the periodic bracket times
-$\mathcal N_{\mathrm{links}}$, the plaquette terms with $\#P\le(d-1)\mathcal N_{\mathrm{links}}$.
-For the staggered-fermion model on the open lattice with $d\ge2$ or $L$ odd, $d_U=1$ and
-$\mathcal N_{\mathrm{links}}=d(L-1)L^{d-1}$, this gives the first-order bound
-$\frac{t^2\mathcal N_{\mathrm{links}}}{N}\bigl(4(d-1)\varepsilon\beta+\lambda\varepsilon
-+M\lambda+\frac{2d-1}{2}\lambda^2\bigr)$ and the second-order bound displayed above for the
-torus: the printed bounds on the source's own lattice, with the corrected first-order constant
-and the two omitted triples. Since $\#P<(d-1)\mathcal N_{\mathrm{links}}$, the plaquette part
-of the second-order bound is not sharp on the open lattice.
-
-For $d=1$ and $L$ even the two classes have $L/2$ and $L/2-1$ links, and the per-bond count
-exceeds the per-link form. With the class of $L/2$ links first, the $\lambda^3$ count is
-$\sum_l2n_l(2n_l+1)=6\cdot\frac L2=3L$ against $3\mathcal N_{\mathrm{links}}=3(L-1)$, and the
-first-order meeting pairs number at most $L$ against $\mathcal N_{\mathrm{links}}=L-1$; with the
-other class first the counts are $3L-6$ and $L-2$, below the per-link form. The sequence of the
-source (\texttt{sequence}, lines 520--522),
-$W_\tau=W_MW_EW_{GM,3o}W_{GM,2o}W_{GM,1o}W_{GM,3e}W_{GM,2e}W_{GM,1e}W_B$, read as the product
-$\prod_je^{-iH_jt/N}$ of the first-order formula (lines 531--533), places the classes of odd
-sources before those of even sources, which at $d=1$ is the smaller class first. The bound
-does not depend on the order, however, once the meeting pairs are counted as pairs rather than
-per bond. Two meeting bonds of different classes form one pair whatever the order, and a bond
-meets at most $2(q-1)$ bonds of other classes, so there are at most $\#E\,(q-1)$ meeting pairs
-for classes of any sizes (\texttt{LGT.IsMatchingSplittingLE.sum\_card\_meet\_lt\_le},
-\texttt{LGTLean/Reduction/Digital/TrotterBoundaryPairs.lean}). A meeting pair whose first bond
-has $n$ later classes carries at most $2n+1$ triples of three bonds, at most $3$ when $q\le2$,
-so for $q\le2$ the $\lambda^3$ count is at most $3\#E\,(q-1)$, which is
-$2\#E\,(q-1)\bigl(\frac{2q-1}3+\frac12\bigr)$ at $q=2$
-(\texttt{KogutSusskind.nestedCommutatorSum\_vanishingNestedWeight\_le\_of\_le\_two}). On the
-chain there are $L-2$ meeting pairs and at most $3(L-2)$ weighted triples. In
-\texttt{LGTLean/Models/FiniteGroupFermion/TrotterHypercubicOpen.lean},
-\texttt{LGT.FiniteGroupFermion.norm\_exp\_sub\_trotter\_le\_hypercubicOpen} and
-\texttt{norm\_exp\_sub\_symmetricTrotter\_le\_hypercubicOpen} state the two bounds
-above for every $d$ and $L$, with the classes in any order: the source's $\mathcal
-N_{\mathrm{links}}=d(L-1)L^{d-1}$ with no condition on $L$ and no condition on the order. At
-$d=1$ there are no plaquettes and the brackets are $\varepsilon\lambda+M\lambda+\lambda^2/2$ and
-$2\varepsilon M\lambda+6\varepsilon\lambda^2+\varepsilon^2\lambda+4M\lambda^2+M^2\lambda
-+\frac32\lambda^3$.
-
-\paragraph{The cubic-lattice bounds of lines 616--629.} With $d=3$, $d_U=1$ and
+\paragraph{The cubic-lattice bounds of lines 616--630.} With $d=3$, $d_U=1$ and
 $\mathcal N_{\mathrm{links}}=3(L-1)L^2$, the printed $\mathbb Z_N$ bounds are the
 general ones with $\max_j|f(j)|=2$, the value for $\mathbb Z_3$, where
 $f(j)=1-2\cos(2\pi j/N)$ (line 609; for even $N$ the maximum is $3$). The first-order line
@@ -580,7 +313,24 @@ keeps the uncorrected $\lambda_{GM}^2\frac54$, which is $\frac52$; the
 second-order line is consistent with \texttt{secondordertrott} and so carries
 the two omitted triples and the source's sharp constants.
 
-Open: the count of meeting terms (with $\mu=16d-22$) for $d>2$; and the coefficient algebra of
-the representation basis of a compact group, whose link entries do not commute.
+\paragraph{The digital circuits of lines 236--525.}
+\texttt{LGTLean/Reduction/Digital/HypercubicStep.lean} and
+\texttt{LGTLean/Models/FiniteGroupFermion/DigitalHypercubic.lean} realize the time step by circuits
+on the periodic lattice $(\mathbb Z_L)^d$ with $L$ even. The source works on an open cubic lattice
+with a compact or finite group. The lattice must be even for the cubes to have a parity, and the
+group finite for the control in $|\tilde e\rangle$ to be a normalized state; an infinite compact
+group remains open. The source
+numbers the planes $12$, $31$, $23$ and orients each plaquette accordingly. The formalization labels
+the parts by the plane $\mu<\nu$ and the parity of the cube, which gives the same terms because both
+orientations of every plaquette occur in $H_B$, and proves the magnetic step for every order of
+these parts. The control of an odd cube is that of an even cube moved by one site in a fixed
+direction $\hat\kappa$. The source
+states its error bounds for the order \texttt{Trott} (line 560), while its time step has the order
+\texttt{sequence} (line 520). The first-order bound depends only on the norms
+$\lVert[H_j,H_k]\rVert$ of the unordered pairs and holds for both orders
+(\texttt{ProductFormula.norm\_exp\_sub\_trotter\_perm\_le}). The second-order bound is proved for the order
+\texttt{Trott}.
+
+Open: the coefficient algebra of the representation basis of a compact group, whose link entries do not commute.
 
 \end{document}

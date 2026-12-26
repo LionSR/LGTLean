@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.RepresentationTheory.Basic
 
 /-!
@@ -27,7 +28,17 @@ Fourier transform (`docs/plan.md`, Status).
 ## Main results
 
 * `Matrix.mulVecRepresentation_apply` — `mulVecRepresentation D g v = D g *ᵥ v`.
+* `Matrix.sum_smul_sum_smul` — the same action on families of vectors of any module composes.
+* `MonoidHom.map_inv_eq_star`, `Matrix.map_inv_apply_eq_star` — `D(g⁻¹) = D(g)†` when `D(g)` is
+  unitary.
 -/
+
+/-- `D(g⁻¹) = D(g)*` when `D(g)` is unitary, for a homomorphism of a group into a monoid with
+involution. -/
+theorem MonoidHom.map_inv_eq_star {G R : Type*} [Group G] [Monoid R] [StarMul R] (D : G →* R)
+    {g : G} (h : D g ∈ unitary R) : D g⁻¹ = star (D g) :=
+  left_inv_eq_right_inv (a := D g) (by rw [← map_mul, inv_mul_cancel, map_one])
+    (Unitary.mul_star_self_of_mem h)
 
 namespace Matrix
 
@@ -43,5 +54,19 @@ noncomputable def mulVecRepresentation (D : G →* Matrix n n R) : Representatio
 theorem mulVecRepresentation_apply (D : G →* Matrix n n R) (g : G) (v : n → R) :
     mulVecRepresentation D g v = D g *ᵥ v :=
   rfl
+
+/-- The matrix elements of `D(g⁻¹) = D(g)†`, when `D(g)` is unitary. -/
+theorem map_inv_apply_eq_star {G R : Type*} [Group G] [CommRing R] [StarRing R]
+    (D : G →* Matrix n n R) {g : G} (h : D g ∈ unitaryGroup n R) (a b : n) :
+    D g⁻¹ b a = star (D g a b) := by
+  rw [D.map_inv_eq_star h, star_apply]
+
+/-- Two matrix-weighted sums compose to the sum weighted by the product matrix: acting with `C`
+and then with `B` on a family `F` of vectors is acting with `B C`. -/
+theorem sum_smul_sum_smul {R M l m n : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    [Fintype m] [Fintype n] (B : Matrix l m R) (C : Matrix m n R) (F : n → M) (i : l) :
+    ∑ j, B i j • ∑ k, C j k • F k = ∑ k, (B * C) i k • F k := by
+  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
+  exact Finset.sum_comm
 
 end Matrix

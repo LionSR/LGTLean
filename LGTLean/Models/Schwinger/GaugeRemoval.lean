@@ -98,7 +98,7 @@ theorem embedZeroFlux_single (occ : Fin (L + 1) → Bool) (a : 𝕜) :
 theorem gaugeRemoval_comp_embed :
     (gaugeRemoval 𝕜 u bg).toLinearMap ∘ₗ embed 𝕜 u bg = embedZeroFlux 𝕜 Λ L := by
   refine Finsupp.lhom_ext fun occ a ↦ ?_
-  simp only [LinearMap.comp_apply, embed_single, LinearEquiv.coe_coe, map_smul,
+  simp only [LinearMap.comp_apply, embed_single, LinearEquiv.coe_toLinearMap, map_smul,
     gaugeRemoval_tensorBasis, sub_self, embedZeroFlux_single]
   rfl
 
@@ -131,7 +131,8 @@ theorem sum_chargeOp_eq_tensorDiag (c : G →* 𝕜ˣ) (e : Fin L) :
     ∑ k ∈ Finset.Iic (Fin.castSucc e), chargeOp c bg k =
       tensorDiag 𝕜 fun p : (Fin (L + 1) → Bool) × (Fin L → ℤ) ↦ (flux bg p.1 e : 𝕜) :=
   eq_tensorDiag_of_tensorBasis _ _ fun occ l ↦ by
-    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, Int.cast_sum, Finset.sum_smul]
+    simp only [LinearMap.sum_apply, chargeOp_tensorBasis, flux, gaussFlux,
+      Int.cast_sum, Finset.sum_smul]
 
 /-- **The transformation of the electric field, as printed** (lines 187–190): conjugating by
 the inverse of `𝒲`, that is by the printed `𝒲`, gives `E_e - Σ_{k ≤ e} Q_k`, which vanishes on
@@ -178,7 +179,7 @@ theorem conj_gaugeRemoval_hamiltonian_comp_embedZeroFlux (x : 𝕜) (f : Λ → 
   rw [← gaugeRemoval_comp_embed u bg]
   refine LinearMap.ext fun φ ↦ ?_
   have h := LinearMap.congr_fun (hamiltonian_comp_embed χ u hc bg x f m) φ
-  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearEquiv.conj_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] at h ⊢
   rw [h]
 

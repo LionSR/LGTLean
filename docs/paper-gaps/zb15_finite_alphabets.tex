@@ -6,9 +6,9 @@
 
 \input{command}
 
-\title{Gauge-Invariant PEPS: Finite Virtual and Physical Alphabets}
+\title{Gauge-Invariant PEPS: Infinite Index Sets and Finite Sums}
 \author{}
-\date{2026-12-02}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
@@ -33,12 +33,89 @@ they are those of Zohar and Burrello.
 
 \section{Deviation}
 
-The formal contraction is a finite sum over virtual configurations, so the
-virtual alphabet of every link, the matter alphabet of every vertex and the
-link alphabet are finite types. For a finite gauge group this is no
-restriction. For a compact group the formal statement covers every
-truncation, with the conditions of the source imposed on the truncated
-tensors, but not the untruncated state.
+A contraction over an infinite virtual index set is an infinite sum. The
+source writes these sums formally: it does not say in which space the state
+of an untruncated compact group lies, nor for which tensors its coefficients
+exist. The formal statement has no topology, and asks that every sum be
+finite. For arbitrary sets of physical and virtual labels the hypotheses are
+the following.
+\begin{enumerate}
+\item For every state $t$ of a link $e$ the matrix $B_e(t)$ on the two
+  virtual legs has finitely many nonzero entries.
+\item The matrices of the transformations of the matter and of the links have
+  finitely many nonzero entries in every row.
+\item The matrices on the virtual legs at the targets of the links, which act
+  by their transposes, have finitely many nonzero entries in every column,
+  and those at the sources in every row.
+\end{enumerate}
+No condition is placed on the vertex tensors. The state is the function of
+the configurations given by its coefficients; infinitely many of them may be
+nonzero.
+
+\paragraph{Are the hypotheses needed?} They hold for the construction of the
+source. The link tensor
+$B^{j_pm_pn_p}=\beta^{j_p}\lvert n_p)(m_p\rvert$ of \texttt{eqBten2} (lines
+434--437) has one nonzero entry for every physical state, and in the
+representation basis the transformations of a compact group are block diagonal
+with finite blocks. So for these tensors gauge invariance holds with all
+irreducible representations on the links and on the virtual legs and with
+arbitrary weights $\beta^j$, summable or not. The hypotheses exclude a link
+tensor with infinitely many nonzero entries at one physical state,
+transformations with infinitely many nonzero entries in a row, and the
+group-element states of an infinite compact group, over which one integrates
+instead of summing. The source gives no meaning to the sums in the first two
+cases.
+
+\paragraph{States as vectors.} A formal state is a vector of the space of
+finite combinations of basis states only when finitely many of its
+coefficients are nonzero. This holds when the vertex tensors take finitely
+supported values and finitely many entries of every link tensor are nonzero
+over all link states together: for \texttt{eqBten2}, when finitely many
+$\beta^j$ are nonzero. The link space, the virtual spaces and the operators
+are still those of the untruncated theory. If all weights of the $U(1)$
+example (lines 336--337 and 443--444) are nonzero and the lattice has a link,
+infinitely many coefficients are nonzero, and the state is a vector of the
+Hilbert space only if it is normalizable, a question that the source does not
+discuss. The same holds for the $SU(2)$ state built from \texttt{CGtensor}, if
+for infinitely many $j$ the weights do not vanish with $j$ on all links. The
+Hilbert space is that of the square-summable functions of the configurations of
+the matter and the links. A state whose coefficients are square summable is a
+vector of it, fixed by every gauge transformation. Statements about vectors
+therefore carry the hypothesis that the coefficients are square summable, which
+the source does not state.
+
+\paragraph{Which weights give a normalizable state?} For $U(1)$, write
+$\tau\in\mathbb Z^E$ for a configuration of the fluxes. The squared norm of the
+state is
+\[
+  \lVert\psi\rVert^2=\sum_{\tau}\prod_e\lvert\beta_e(\tau_e)\rvert^2
+  \prod_v\lvert\alpha_v(\tau)\rvert^2 ,
+\]
+where $\alpha_v(\tau)$ is the weight of the vertex at the fluxes $\tau$ and the
+charge that they determine. The state is normalizable exactly when this sum is
+finite. Bounded weights $\alpha$ and $\sum_n\lvert\beta_e(n)\rvert^2<\infty$ for
+every link suffice.
+
+For $SU(2)$ the magnetic numbers $m$ and $n$ of a link belong to different
+vertex tensors, so at fixed spins the sum over them is a product over the
+vertices. By the orthogonality of the Clebsch--Gordan coefficients
+\[
+  \sum_{m_l m_d m_r m_u m_p}\lvert A^{j_pm_p}\rvert^2
+  =\sum_{j_1j_2}(2j_2+1)\,\lvert\alpha^{j_p j_1 j_2}_{j_l j_r j_u j_d}\rvert^2 ,
+\]
+the sum over the intermediate spins for which $(j_l,j_d,j_1)$,
+$(j_1,j_p,j_2)$ and $(j_r,j_u,j_2)$ satisfy the triangle rule. Denote this
+number by $N_v$. The state is normalizable exactly when
+\[
+  \lVert\psi\rVert^2=\sum_{(j_e),(j_{p,v})}\prod_e\lvert\beta_e^{j_e}\rvert^2
+  \prod_v N_v
+\]
+is finite. For $\lvert\alpha\rvert\le C$ one has
+$N_v\le C^2(2j_p+1)(2j_r+1)(2j_u+1)$, and every link is outgoing at one vertex.
+Hence bounded weights $\alpha$, finitely many irreducible representations of the
+matter, and $\sum_j(2j+1)\lvert\beta_e^j\rvert^2<\infty$ for every link suffice.
+For both groups these simpler conditions are sufficient; they are not claimed to
+be necessary.
 
 The formal statement is more general than the source in two respects that
 need no note: it holds on every directed multigraph (self-links and parallel
@@ -48,15 +125,103 @@ inverse to each other, not that they form unitary representations.
 
 \section{Formal status}
 
-\texttt{LGT.PEPS.gaugeOp\_gpeps} proves gauge invariance under every gauge
-transformation from the local conditions; \texttt{LGT.PEPS.applyProduct\_gpeps}
-is its form for arbitrary operators on the sites and links.
+\texttt{LGT.PEPS.rowGaugeOp\_gpeps} proves gauge invariance under every gauge
+transformation from the local conditions, for arbitrary index sets under the
+hypotheses above; \texttt{LGT.PEPS.applyProduct\_gpeps\_of\_rowFinite} is its
+form for arbitrary operators on the sites and links. For finite index sets
+every hypothesis holds, and \texttt{LGT.PEPS.gaugeOp\_gpeps} and
+\texttt{LGT.PEPS.applyProduct\_gpeps} are the instances.
+
+\texttt{LGT.PEPS.RepBasis.gpeps\_rowInvariant} is the case of the link tensor
+\texttt{eqBten2} for an arbitrary, possibly infinite, set of finite sectors.
+\texttt{LGT.PEPS.U1.integerState\_invariant} is the $U(1)$ example with all
+integer fluxes on the links and virtual legs, all integer charges, and
+arbitrary weights; here the finiteness is proved.
+
+\texttt{LGT.PEPS.basisState} is the vector of a state with finitely many nonzero
+coefficients, \texttt{LGT.PEPS.finite\_support\_gpeps} gives the conditions on
+the tensors, and \texttt{LGT.PEPS.basisState\_mem\_physical\_iff} identifies
+invariance of the coefficients with membership in the physical subspace of the
+gauge system on the tensor product of the matter and link spaces. The $U(1)$
+state with finitely supported $\beta$ is a nonzero physical vector
+(\texttt{LGT.PEPS.U1.integerVector\_mem\_physical},
+\texttt{LGT.PEPS.U1.integerVector\_ne\_zero}); with nonvanishing weights it has
+infinitely many nonzero coefficients
+(\texttt{LGT.PEPS.U1.infinite\_support\_integerState}).
+
+The $SU(2)$ tensors \texttt{CGtensor} (lines 325--331) are defined for
+families of spins of any size on the legs and on the matter, such as all
+spins, with the sum over all intermediate spins $j_1,j_2$
+(\texttt{LGT.PEPS.SU2CG.cgTensor}). The sum is finite by the triangle rule,
+$j_1\le j_l+j_d$ and $j_2\le j_r+j_u$, which is proved
+(\texttt{LGT.PEPS.SU2CG.finite\_support\_cgTerm}). A gauge transformation
+preserves the spins of a configuration of the legs, so \texttt{eqsym1} for
+all spins (\texttt{LGT.PEPS.SU2CG.cgTensor\_rowSym}) follows from its proof
+for finitely many. Hence the state is gauge invariant for arbitrary weights
+$\alpha$ and $\beta$
+(\texttt{LGT.PEPS.SU2CG.gpeps\_cgTensor\_rowInvariant}, and
+\texttt{LGT.PEPS.SU2CG.spinState\_invariant} on the link states
+$\lvert jmn\rangle$); the statements with finitely many spins are instances.
+For $\beta$ of finite support the state is a vector of the physical subspace
+of the untruncated $SU(2)$ gauge system
+(\texttt{LGT.PEPS.SU2CG.spinVector\_mem\_physical}), with two-colour
+fermions, without matter, or with a matter site carrying all spins. It is
+nonzero if for one spin $j$ the weights with $j$ on all links, the largest
+intermediate spins and spin zero of the matter do not vanish
+(\texttt{LGT.PEPS.SU2CG.spinVector\_ne\_zero}); if this holds for
+infinitely many $j$ and the lattice has a link, infinitely many coefficients
+are nonzero (\texttt{LGT.PEPS.SU2CG.infinite\_support\_spinState}).
+
+On the Hilbert space of square-summable functions of the configurations the
+gauge transformations are a unitary representation of the gauge group
+(\texttt{LGT.PEPS.gaugeL2}), if the matter and the links transform by unitary
+matrices with finitely many nonzero entries in every row and column. A
+square-summable state is fixed by all of them exactly when its coefficients are
+gauge invariant (\texttt{LGT.PEPS.l2State\_mem\_physicalL2\_iff}). On the vectors
+with finitely many nonzero coefficients, which are dense, the unitary operators
+are the gauge transformations of the algebraic theory
+(\texttt{LGT.PEPS.gaugeL2\_toL2}), and a state with finitely many nonzero
+coefficients is the image of its algebraic vector
+(\texttt{LGT.PEPS.toL2\_basisState}).
+
+The norms and the criteria above are proved for $U(1)$
+(\texttt{LGT.PEPS.U1.norm\_sq\_integerL2},
+\texttt{LGT.PEPS.U1.mem$\ell$p\_integerState\_iff},
+\texttt{LGT.PEPS.U1.mem$\ell$p\_integerState}) and for $SU(2)$
+(\texttt{LGT.PEPS.SU2CG.sum\_norm\_sq\_cgTensor},
+\texttt{LGT.PEPS.SU2CG.norm\_sq\_spinL2},
+\texttt{LGT.PEPS.SU2CG.mem$\ell$p\_spinState\_iff},
+\texttt{LGT.PEPS.SU2CG.mem$\ell$p\_spinState}). With $\alpha=1$ and, for
+$0<q<1$, the weights $\beta_e(n)=q^{n^2}$ for $U(1)$ and $\beta_e^j=q^{2j}$ for
+$SU(2)$, the state is a nonzero vector fixed by every gauge transformation with
+infinitely many nonzero coefficients
+(\texttt{LGT.PEPS.U1.exists\_normalizable},
+\texttt{LGT.PEPS.SU2CG.exists\_normalizable}).
+
+As \texttt{CGtensor} has four virtual legs, these statements are for lattices
+with two incoming and two outgoing links at every vertex, such as the square
+lattice with periodic boundary conditions. The source neglects
+boundaries (line 255). For other lattices
+\texttt{LGT.PEPS.RepBasis.gpeps\_rowInvariant} applies to any vertex tensors
+satisfying \texttt{eqsym1}.
+
+The following remain for finite index sets: the converse, that a
+gauge-invariant state has tensors satisfying the local conditions
+(arXiv:2410.18947, whose virtual and physical spaces are finite-dimensional);
+and the vertex tensors obtained by averaging over a finite group. For an
+infinite compact group the average is an integral, which is not formalized.
 
 \section{Elimination plan}
 
-A statement for infinite alphabets needs states with finitely many nonzero
-coefficients and tensors with finitely many nonzero components in each
-contraction, as for the flux basis of \texttt{LGT.AbelianFlux}; it is the
-same bookkeeping over finitely supported sums.
+The examples of the source for $U(1)$ and $SU(2)$ are formalized without
+truncation, the normalizable states with infinitely many nonzero coefficients
+included. A state that is not normalizable has gauge-invariant coefficients and
+is not a vector of the Hilbert space, so nothing is missing for it.
+
+The note stays open for the vertex tensors obtained by averaging over an
+infinite compact group, which need the Haar integral of the group acting on
+configurations of the legs. Link tensors with infinitely many nonzero entries at
+one physical state are outside the source's examples; for them one would have to
+fix the sense in which the contraction converges.
 
 \end{document}

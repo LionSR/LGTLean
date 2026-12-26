@@ -38,7 +38,7 @@ self-duality of the `ℤ_N` theory in `3 + 1` dimensions. The classical referenc
 Wegner, J. Math. Phys. 12 (1971) 2259, and J. B. Kogut, Rev. Mod. Phys. 51 (1979) 659; the
 sectors on the torus are those of the toric code, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2. The
 plaquette operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines
-588–601). Here the duality is proved, not cited.
+593–601). Here the duality is proved, not cited.
 
 **Scope restriction (`ℤ₂`, square torus):** the sector-by-sector duality is proved for the group
 `ℤ₂` on the `L × L` square torus. See `docs/paper-gaps/z2_square_scope.tex`.
@@ -193,7 +193,8 @@ theorem configBasis_repr_torusDualityMap (s : ℤˣ × ℤˣ) (x : DualSpace (ZM
     (q : (ZMod L × ZMod L → Unit) × ((ZMod L × ZMod L) × Bool → ℤˣ)) :
     (configBasis _ _).repr (torusDualityMap s x) q =
       ((sectorSign s (winding q.2) : ℤ) : ℂ) * (dualBasis _).repr x (Φ q.2) := by
-  rw [torusDualityMap, LinearMap.comp_apply, LinearEquiv.coe_coe, configBasis_repr_equivFun_symm]
+  rw [torusDualityMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    configBasis_repr_equivFun_symm]
   rfl
 
 /-- **The untwisted sector is the duality map** `LGT.Z2.dualityMap` of the torus. -/
@@ -305,7 +306,7 @@ theorem hamiltonian_comp_torusDualityMap (s : ℤˣ × ℤˣ) (κ β : ℂ) :
   rw [hamiltonian_eq]
   simp only [electricHamiltonian, magneticHamiltonian, twistedDualHamiltonian, electric_eq,
     map_sub, map_one, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.sum_apply, Module.End.one_apply, map_sum, map_smul, h1, h2]
+    LinearMap.sum_apply, one_apply_eq_self, map_sum, map_smul, h1, h2]
 
 /-- The product `Π_p σ^z_p` of the dual fields. -/
 def dualParity : Module.End ℂ (DualSpace (ZMod L × ZMod L)) :=
@@ -330,7 +331,7 @@ def dualConstraint : Submodule ℂ (DualSpace (ZMod L × ZMod L)) :=
 
 theorem mem_dualConstraint_iff (x : DualSpace (ZMod L × ZMod L)) :
     x ∈ dualConstraint L ↔ ∀ μ, (dualBasis _).repr x μ ≠ 0 → ∏ p, μ p = 1 := by
-  rw [dualConstraint, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [dualConstraint, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have := apply_eq_smul_iff_of_diag (dualBasis _) dualParity _ dualParity_dualBasis x 1
   rw [one_smul] at this
   rw [this]
@@ -500,7 +501,7 @@ theorem twistedDualHamiltonian_mem_dualConstraint (s : ℤˣ × ℤˣ) (κ β : 
     change ∏ p, (μ * (bondSign (squareTorus L) (squareTorusPlaquettes L) e)⁻¹) p = 1 at this
     rwa [bondSign_inv, Pi.mul_def, prod_mul_distrib, hbond, mul_one] at this
   simp only [twistedDualHamiltonian, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.sum_apply, Module.End.one_apply]
+    LinearMap.sum_apply, one_apply_eq_self]
   exact Submodule.sub_mem _ (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun e _ ↦
     Submodule.sub_mem _ hx (Submodule.smul_mem _ _ (hB e))))
     (Submodule.smul_mem _ _ (Submodule.sum_mem _ fun p _ ↦ hZ p))
@@ -548,12 +549,12 @@ def torusDualityEquiv : (ℤˣ × ℤˣ → dualConstraint L) ≃ₗ[ℂ] (syste
         congrArg Subtype.val hxy
       have := torusDualitySum_eq_zero
         (x := (fun s ↦ (x s : DualSpace (ZMod L × ZMod L))) - fun s ↦ (y s : DualSpace _))
-        (fun s ↦ Submodule.sub_mem (dualConstraint L) (x s).2 (y s).2)
+        (fun s ↦ Submodule.sub_mem (dualConstraint L) (x s).property (y s).property)
         (by rw [map_sub, h, sub_self])
       funext s
       exact Subtype.ext (sub_eq_zero.mp (congrFun this s)),
     fun ψ ↦ by
-      obtain ⟨x, hx, hψ⟩ := exists_torusDualitySum_eq ψ.2
+      obtain ⟨x, hx, hψ⟩ := exists_torusDualitySum_eq ψ.property
       exact ⟨fun s ↦ ⟨x s, hx s⟩, Subtype.ext hψ⟩⟩
 
 end TwistedDuality

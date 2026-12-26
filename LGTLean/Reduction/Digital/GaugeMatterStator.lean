@@ -87,7 +87,7 @@ particular `𝒰_W(θ⁻¹)` is the inverse of `𝒰_W(θ)`. -/
 theorem linkMatterCtrl_mul (c : X → G) (f f' : G → Matrix M M 𝕜) :
     linkMatterCtrl 𝕜 c f * linkMatterCtrl 𝕜 c f' = linkMatterCtrl 𝕜 c (f * f') := by
   ext ⟨x, μ⟩ ⟨x', μ'⟩
-  simp only [mul_apply, linkMatterCtrl_apply, Fintype.sum_prod_type, ite_mul, zero_mul,
+  simp only [Matrix.mul_apply, linkMatterCtrl_apply, Fintype.sum_prod_type, ite_mul, zero_mul,
     Pi.mul_apply]
   by_cases hx : x = x'
   · subst hx
@@ -102,14 +102,14 @@ theorem linkMatterCtrl_mul (c : X → G) (f f' : G → Matrix M M 𝕜) :
 variable (X) in
 /-- **The interaction of the control with the matter**, `𝒰̃_W = Σ_h f(h) ⊗ |h̃⟩⟨h̃|` on the system
 `X × M` and the control `G`: on `|x⟩|μ⟩|h̃⟩` it acts as `f(h)` on the matter. Source:
-arXiv:1607.08121, lines 689–692. -/
+arXiv:1607.08121, lines 688–690. -/
 def ancillaCtrl (f : G → Matrix M M 𝕜) : Matrix ((X × M) × G) ((X × M) × G) 𝕜 :=
   ∑ h, ((1 : Matrix X X 𝕜) ⊗ₖ f h) ⊗ₖ diagonal (Pi.single h 1)
 
 omit [Group G] [Fintype X] [Fintype M] [DecidableEq M] in
 theorem ancillaCtrl_apply (f : G → Matrix M M 𝕜) (p q : (X × M) × G) :
     ancillaCtrl X f p q = if p.1.1 = q.1.1 ∧ p.2 = q.2 then f q.2 p.1.2 q.1.2 else 0 := by
-  simp only [ancillaCtrl, Matrix.sum_apply, kroneckerMap_apply, diagonal_apply, one_apply,
+  simp only [ancillaCtrl, Matrix.sum_apply, kroneckerMap_apply, diagonal_apply, Matrix.one_apply,
     Pi.single_apply]
   by_cases h₁ : p.1.1 = q.1.1 <;> by_cases h₂ : p.2 = q.2
   · simp [h₁, h₂]
@@ -124,8 +124,8 @@ theorem ancillaCtrl_mul_stator (c : X → G) (f : G → Matrix M M 𝕜) :
       stator (ctrlMul 𝕜 fun p : X × M ↦ c p.1) (Pi.single 1 1) * linkMatterCtrl 𝕜 c f := by
   rw [stator_ctrlMul]
   ext ⟨⟨x, μ⟩, h⟩ ⟨x', μ'⟩
-  simp only [mul_apply, ancillaCtrl_apply, linkMatterCtrl_apply, of_apply, Fintype.sum_prod_type,
-    Prod.mk.injEq]
+  simp only [Matrix.mul_apply, ancillaCtrl_apply, linkMatterCtrl_apply, of_apply,
+    Fintype.sum_prod_type, Prod.mk.injEq]
   simp only [ite_and, ite_mul, mul_ite, one_mul, mul_one, zero_mul, mul_zero, Finset.sum_ite_eq,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_ite_irrel, Finset.sum_const_zero]
 
@@ -135,8 +135,8 @@ theorem one_kronecker_kronecker_one_mul_ctrlMul (c : X → G) (T : Matrix M M �
     ((1 : Matrix X X 𝕜) ⊗ₖ T) ⊗ₖ (1 : Matrix G G 𝕜) * ctrlMul 𝕜 (fun p : X × M ↦ c p.1) =
       ctrlMul 𝕜 (fun p : X × M ↦ c p.1) * ((1 : Matrix X X 𝕜) ⊗ₖ T) ⊗ₖ (1 : Matrix G G 𝕜) := by
   ext ⟨⟨x, μ⟩, h⟩ ⟨⟨x', μ'⟩, h'⟩
-  simp only [mul_apply, kroneckerMap_apply, one_apply, ctrlMul_apply, Fintype.sum_prod_type,
-    Prod.mk.injEq]
+  simp only [Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply, ctrlMul_apply,
+    Fintype.sum_prod_type, Prod.mk.injEq]
   by_cases hx : x = x'
   · subst hx
     simp only [ite_and, ite_mul, mul_ite, one_mul, mul_one, zero_mul, mul_zero,

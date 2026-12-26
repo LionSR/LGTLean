@@ -72,7 +72,7 @@ Recorded in `docs/paper-gaps/zc18_bulk_sign_factors.tex`.
   boundary conditions have dangling links at the boundary (Fig. 3a) and no such constraint; they
   are recovered by an outside vertex (`LGTLean/Reduction/FermionElimination/Z2OpenLattice.lean`).
 * The unitary equivalence of `H` and `H'` on the physical spaces is stated here as the algebraic
-  intertwining `H' W = W H`. The isometry and the range of `W` (lines 414–440) are in
+  intertwining `H' W = W H`. The isometry and the range of `W` (lines 414–443) are in
   `LGTLean/Reduction/FermionElimination/Z2Equivalence.lean` and `Z2Loops.lean`, without the loop
   basis; the topological sectors of periodic boundary conditions (line 446) are in
   `LGTLean/Reduction/FermionElimination/Z2Sectors.lean` and `Z2TorusSectors.lean`.
@@ -150,10 +150,6 @@ character `χ = LGT.z2Char`. The element `(1, -1)` is represented by `-1`. -/
 abbrev z2Rep (D : G →* Matrix n n ℂ) : G × ℤˣ →* Matrix n n ℂ :=
   auxRep D z2Char
 
-theorem z2Rep_apply (D : G →* Matrix n n ℂ) (x : G × ℤˣ) :
-    z2Rep D x = ((x.2 : ℤ) : ℂ) • D x.1 :=
-  rfl
-
 /-- **`D'(1, -1) = -1`**: the element `z = (1, -1)` of `G × ℤ₂` that the elimination of the
 fermions needs (arXiv:1805.05347, line 406). -/
 theorem z2Rep_one_neg_one (D : G →* Matrix n n ℂ) : z2Rep D (1, -1) = -1 := by
@@ -204,7 +200,7 @@ abbrev flip : ℤˣ →* Qubitˣ :=
 /-- `X^s Z X^{-s} = s Z`. -/
 theorem conjAlgEquiv_flip_pauliZ (s : ℤˣ) :
     conjAlgEquiv ℂ (flip s) pauliZ = ((s : ℤ) : ℂ) • pauliZ :=
-  conjAlgEquiv_signHom _ pauliX_mul_pauliZ s
+  conjAlgEquiv_signHom pauliXUnit_mul_self pauliX_mul_pauliZ s
 
 theorem commute_flip (s t : ℤˣ) : Commute (flip s : Qubit) (flip t) := by
   change (flip s : Qubit) * flip t = flip t * flip s
@@ -404,15 +400,6 @@ theorem z2Extension_matterEmb (v : V) (a : AM v) :
     (GS.z2Extension hJW q hq).matterEmb v a = GS.matterEmb v a ⊗ₜ 1 :=
   rfl
 
-/-- The enlarged link variable is `U' = U ⊗ Z`. -/
-theorem z2Extension_U (e : E) :
-    (GS.z2Extension hJW q hq).U e = (GS.U e).map (· ⊗ₜ q e pauliZ) :=
-  GS.auxExtension_U qubitLink _ q hq e
-
-theorem z2Extension_Urev (e : E) :
-    (GS.z2Extension hJW q hq).Urev e = (GS.Urev e).map (· ⊗ₜ q e pauliZ) :=
-  GS.auxExtension_Urev qubitLink _ q hq e
-
 /-- The product of the operators `Z` of the auxiliary field along a path, the auxiliary string
 `LGT.GaugeSystem.auxString` of the qubit link; for a plaquette it is the operator
 `∏_{ℓ ∈ p} Z_ℓ` of the dual Gauss law (arXiv:1805.05347, `Gauss3`, lines 399–403). -/
@@ -458,7 +445,7 @@ theorem z2Extension_wilsonLine {x y : V} (p : Λ.Path x y) :
 
 /-- **The enlarged Wilson loop** is `Tr W'(p) = Tr W(p) ⊗ ∏_{ℓ ∈ p} Z_ℓ`: on the states obeying
 the dual Gauss law `∏_{ℓ ∈ p} Z_ℓ = 1` of a plaquette it is the Wilson loop of the original
-system. Source: arXiv:1805.05347, lines 386–403. -/
+system. Source: arXiv:1805.05347, lines 388–403. -/
 theorem z2Extension_wilsonLoop {x : V} (p : Λ.Path x x) :
     (GS.z2Extension hJW q hq).wilsonLoop p = GS.wilsonLoop p ⊗ₜ zString q p :=
   GS.auxExtension_wilsonLoop qubitLink _ q hq p

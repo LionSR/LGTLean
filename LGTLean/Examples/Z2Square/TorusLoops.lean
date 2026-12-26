@@ -31,7 +31,7 @@ the Wegner duality of `LGTLean/Examples/Z2Square/TorusDuality.lean` is the joint
 the two 't Hooft loops in the gauge-invariant subspace, with eigenvalues `s.1` and `s.2`.
 
 The plaquette operator and the Wilson loops are those of arXiv:1409.3085v2, `mag` (lines
-387–390) and `discmag` (lines 588–601), and of arXiv:1407.1025, `gauge_manualbib.tex` lines
+387–390) and `discmag` (lines 593–601), and of arXiv:1407.1025, `gauge_manualbib.tex` lines
 249–283, which identifies the `ℤ₂` gauge theory with the toric code. Neither source defines the
 't Hooft loops, the loop algebra on the ground space or the sectors of the duality; the classical
 reference, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources of this library.
@@ -89,9 +89,9 @@ over the links with `c e = -1`. -/
 def flipOp : (E → ℤˣ) →* Module.End ℂ (StateSpace V E) where
   toFun c := (configBasis V E).constr ℂ fun p ↦ configBasis V E (p.1, p.2 * c)
   map_one' := (configBasis V E).ext fun p ↦ by
-    simp only [Module.Basis.constr_basis, mul_one, Prod.mk.eta, Module.End.one_apply]
+    simp only [Module.Basis.constr_basis, mul_one, Prod.mk.eta, one_apply_eq_self]
   map_mul' c c' := (configBasis V E).ext fun p ↦ by
-    simp only [Module.Basis.constr_basis, Module.End.mul_apply, mul_comm c c', mul_assoc]
+    simp only [Module.Basis.constr_basis, mul_apply_eq_comp, mul_comm c c', mul_assoc]
 
 theorem flipOp_configBasis (c : E → ℤˣ) (p : (V → Unit) × (E → ℤˣ)) :
     flipOp V E c (configBasis V E p) = configBasis V E (p.1, p.2 * c) :=
@@ -132,15 +132,9 @@ theorem commute_gauge_flipOp (k : V → ℤˣ) (c : E → ℤˣ) :
   (configBasis V E).ext fun p ↦ by
     obtain ⟨m, g⟩ := p
     obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-    simp only [Module.End.mul_apply, tensorBasisBasis_apply, flipOp_tensorBasis,
+    simp only [mul_apply_eq_comp, tensorBasisBasis_apply, flipOp_tensorBasis,
       GroupElement.gauge_tensorBasis]
     rw [gaugeAct_eq_mul, gaugeAct_eq_mul Λ k g, mul_assoc]
-
-theorem flipOp_mem_physical (c : E → ℤˣ) {ψ : StateSpace V E}
-    (hψ : ψ ∈ (latticeSystem Λ).physical) : flipOp V E c ψ ∈ (latticeSystem Λ).physical := by
-  rw [GaugeSystem.mem_physical_iff] at hψ ⊢
-  intro k
-  rw [← Module.End.mul_apply, (commute_gauge_flipOp Λ k c).eq, Module.End.mul_apply, hψ]
 
 /-- **A Wilson loop and a flip operator commute up to the holonomy of the flipped links**:
 `W_q F_c = q(c) F_c W_q`. -/
@@ -150,7 +144,7 @@ theorem wilsonLoop_mul_flipOp {x : V} (q : Λ.Path x x) (c : E → ℤˣ) :
   (configBasis V E).ext fun p ↦ by
     obtain ⟨m, g⟩ := p
     obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, tensorBasisBasis_apply,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, tensorBasisBasis_apply,
       flipOp_tensorBasis, wilsonLoop_tensorBasis', map_smul, holonomy_mul, smul_smul,
       Units.val_mul, Int.cast_mul, mul_comm]
 
@@ -166,7 +160,7 @@ theorem commute_gauge_wilsonLoop (k : V → ℤˣ) {x : V} (q : Λ.Path x x) :
   (configBasis V E).ext fun p ↦ by
     obtain ⟨m, g⟩ := p
     obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-    simp only [Module.End.mul_apply, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
+    simp only [mul_apply_eq_comp, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
       GroupElement.gauge_tensorBasis, holonomy_gaugeAct_loop]
 
 omit [Fintype V] [Fintype E] in
@@ -177,9 +171,9 @@ theorem wilsonLoop_mul_self [Finite V] [Finite E] {x : V} (q : Λ.Path x x) :
   exact (configBasis V E).ext fun p ↦ by
     obtain ⟨m, g⟩ := p
     obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-    simp only [Module.End.mul_apply, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
+    simp only [mul_apply_eq_comp, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
       smul_smul, ← Int.cast_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, Int.cast_one,
-      one_smul, Module.End.one_apply]
+      one_smul, one_apply_eq_self]
 
 omit [Fintype V] [Fintype E] in
 theorem commute_wilsonLoop_wilsonLoop [Finite V] [Finite E] {x y : V} (q : Λ.Path x x)
@@ -190,7 +184,7 @@ theorem commute_wilsonLoop_wilsonLoop [Finite V] [Finite E] {x y : V} (q : Λ.Pa
   exact (configBasis V E).ext fun p ↦ by
     obtain ⟨m, g⟩ := p
     obtain rfl : m = fun _ ↦ () := Subsingleton.elim _ _
-    simp only [Module.End.mul_apply, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
+    simp only [mul_apply_eq_comp, tensorBasisBasis_apply, wilsonLoop_tensorBasis', map_smul,
       smul_smul, mul_comm]
 
 end FlipOperator
@@ -397,18 +391,6 @@ theorem columnWilsonLoop_mul_linkEmb_flip (x : ZMod L) (e : (ZMod L × ZMod L) �
 
 /-! ### Wilson loops and the electric term -/
 
-omit [NeZero L] in
-theorem mulSingle_mul_mulSingle_eq_one_iff (e e' : (ZMod L × ZMod L) × Bool) :
-    (Pi.mulSingle e (-1) : (ZMod L × ZMod L) × Bool → ℤˣ) * Pi.mulSingle e' (-1) = 1 ↔
-      e = e' := by
-  constructor
-  · intro h
-    by_contra hne
-    have := congrFun h e
-    simp [hne] at this
-  · rintro rfl
-    exact mul_self_config _
-
 /-- The coefficient of `κ Σ_e (1 - X_e) - β Σ_p W_p |1⟩` on the configuration with the single
 link `e₀` flipped is `-κ`. -/
 theorem configBasis_repr_hamiltonian_one (κ β : ℂ) (e₀ : (ZMod L × ZMod L) × Bool) :
@@ -431,7 +413,7 @@ theorem configBasis_repr_hamiltonian_one (κ β : ℂ) (e₀ : (ZMod L × ZMod L
         configBasis _ _ (fun _ ↦ (), Pi.mulSingle e (-1))) := by
     simp only [electricHamiltonian, electric_eq, map_sub, map_one,
       ← flipOp_mulSingle (squareTorus L), LinearMap.sum_apply, LinearMap.sub_apply,
-      Module.End.one_apply, flipOp_configBasis, one_mul]
+      one_apply_eq_self, flipOp_configBasis, one_mul]
   have hE : (configBasis _ _).repr (electricHamiltonian (squareTorus L)
       (configBasis _ _ (fun _ ↦ (), 1))) (fun _ ↦ (), Pi.mulSingle e₀ (-1)) = -1 := by
     rw [hEb, ← Module.Basis.coord_apply, map_sum]
@@ -469,7 +451,7 @@ theorem not_commute_wilsonLoop_hamiltonian {x : ZMod L × ZMod L} (q : (squareTo
     simp
   have := congrArg (fun φ ↦ (configBasis _ _).repr φ (fun _ ↦ (), Pi.mulSingle e₀ (-1)))
     (LinearMap.congr_fun h.eq (configBasis _ _ (fun _ ↦ (), 1)))
-  simp only [Module.End.mul_apply, hW1, hW, configBasis_repr_hamiltonian_one] at this
+  simp only [mul_apply_eq_comp, hW1, hW, configBasis_repr_hamiltonian_one] at this
   rw [hq] at this
   push_cast at this
   exact hκ (by linear_combination this / 2)
@@ -634,7 +616,7 @@ theorem eq_bot_or_eq_toricCodeGroundSpace (U : Submodule ℂ 𝓗) (hU : U ≤ t
     · exact hT₂ φ hφ
     · exact hT₁ φ hφ
     · rw [show ((-1 : ℤˣ), (-1 : ℤˣ)) = (-1, 1) * (1, -1) by decide, tHooftLoop_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
       exact hT₁ _ (hT₂ φ hφ)
   have hsum : ∀ χ : toricCodeGroundSpace L, (χ : 𝓗) = ∑ w, b.repr χ w • (b w : 𝓗) := fun χ ↦ by
     have := congrArg Subtype.val (b.sum_repr χ)
@@ -648,16 +630,16 @@ theorem eq_bot_or_eq_toricCodeGroundSpace (U : Submodule ℂ 𝓗) (hU : U ≤ t
     (1 + ((w.1 : ℤ) : ℂ) • rowWilsonLoop L 0) * (1 + ((w.2 : ℤ) : ℂ) • columnWilsonLoop L 0)
   have hQb : ∀ w', Q (b w') = (if w' = w then 4 else 0 : ℂ) • (b w' : 𝓗) := fun w' ↦ by
     rw [← sign_projector_eq]
-    simp only [Q, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [Q, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, columnWilsonLoop_toricCodeGroundBasis, map_add, map_smul,
       rowWilsonLoop_toricCodeGroundBasis, b]
     module
   have hQU : Q χ ∈ U := by
     have h1 : ∀ χ ∈ U, (1 + ((w.2 : ℤ) : ℂ) • columnWilsonLoop L 0) χ ∈ U := fun χ hχ ↦ by
-      simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply]
+      simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply]
       exact U.add_mem hχ (U.smul_mem _ (hW₂ χ hχ))
     have h2 : ∀ χ ∈ U, (1 + ((w.1 : ℤ) : ℂ) • rowWilsonLoop L 0) χ ∈ U := fun χ hχ ↦ by
-      simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply]
+      simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply]
       exact U.add_mem hχ (U.smul_mem _ (hW₁ χ hχ))
     exact h2 _ (h1 _ hψU)
   have hQψ : Q χ = (4 * b.repr χ w) • (b w : 𝓗) := by

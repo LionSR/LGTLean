@@ -3,7 +3,6 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Gauge.Lattices.SquareTorus
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.Gauging
 
@@ -23,8 +22,8 @@ the left regular representation at its target.
 Then the vertex tensor satisfies `eq:13` with `V_L = L`, `V_R = R`, the link tensor satisfies
 `eqB`, and the state is gauge invariant.
 
-The construction is stated on an arbitrary lattice, and on the square torus as in the source.
-The matrix `Q` need only be invertible, not unitary.
+The source has the square lattice; the construction here is on an arbitrary lattice,
+and the matrix `Q` need only be invertible, not unitary.
 
 **Local fix (dual legs):** the source writes `R_g^†` on the outgoing legs of `U(g)`. The
 outgoing virtual legs are contracted with the bras `(h|` of the link tensors, and on kets the
@@ -42,7 +41,6 @@ Source: arXiv:2410.18947, Section `sec:demo`, lines 488–526.
 ## Main results
 
 * `LGT.PEPS.Regular.gpeps_invariant` — the state is gauge invariant.
-* `LGT.PEPS.Regular.squareTorus_gpeps_invariant` — the same on the square torus.
 -/
 
 namespace LGT
@@ -98,7 +96,7 @@ abbrev Cfg (v : V) := LocalConfig Λ.src Λ.dst (fun _ : E ↦ G) v
 legs at the targets of links (incoming) and right multiplication by the inverse on the legs at
 their sources (outgoing). -/
 def act (v : V) (g : G) (η : Cfg G Λ v) : Cfg G Λ v :=
-  fun p ↦ if p.1.2 then g * η p else η p * g⁻¹
+  fun p ↦ if p.val.2 then g * η p else η p * g⁻¹
 
 omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
 theorem act_one (v : V) (η : Cfg G Λ v) : act Λ v 1 η = η := by
@@ -109,7 +107,7 @@ omit [Fintype G] [DecidableEq G] [Fintype V] [Fintype E] [DecidableEq V] [Decida
 theorem act_mul (v : V) (g h : G) (η : Cfg G Λ v) :
     act Λ v (g * h) η = act Λ v g (act Λ v h η) := by
   funext p
-  by_cases hp : p.1.2 <;> simp [act, hp, mul_assoc]
+  by_cases hp : p.val.2 <;> simp [act, hp, mul_assoc]
 
 /-- The action of `G` on the virtual configurations at a vertex, as permutations. -/
 def actHom (v : V) : G →* Equiv.Perm (Cfg G Λ v) where
@@ -156,7 +154,7 @@ theorem gaugeAction_eq (v : V) (g : G) (η η' : Cfg G Λ v) :
   rw [h]
   convert Finset.prod_boole (s := Finset.univ) (p := fun p ↦ η' p = act Λ v g η p) using 2
     with p
-  by_cases hp : p.1.2
+  by_cases hp : p.val.2
   · simp [hp, act, leftRegular_apply]
   · simp only [hp, Bool.false_eq_true, ite_false, rightRegular_apply, inv_inv, act]
     congr 1
@@ -182,7 +180,8 @@ theorem vertexRep_tensor (v : V) (Q Qinv : Matrix (Cfg G Λ v) (Cfg G Λ v) ℂ)
 
 /-- **The state is gauge invariant.** With the vertex tensors `Q_v`, the link tensors `B`, the
 matter transforming by `U(g)` and the link by `R_g` at its source and `L_g` at its target, the
-state is invariant under every gauge transformation. Source: arXiv:2410.18947, lines 518–524. -/
+state is invariant under every gauge transformation. The source has the square lattice, `Λ` here is
+any finite lattice. Source: arXiv:2410.18947, lines 304–347 and 488–526. -/
 theorem gpeps_invariant (Q Qinv : (v : V) → Matrix (Cfg G Λ v) (Cfg G Λ v) ℂ)
     (hQ : ∀ v, Qinv v * Q v = 1) (hQ' : ∀ v, Q v * Qinv v = 1) (k : V → G) :
     gaugeOp Λ (fun v ↦ vertexRep Λ v (Q v) (Qinv v) (hQ v) (hQ' v)) (fun _ ↦ rightRegular G)
@@ -195,17 +194,6 @@ theorem gpeps_invariant (Q Qinv : (v : V) → Matrix (Cfg G Λ v) (Cfg G Λ v) �
     (fun _ ↦ PermutationRepresentation.permOp_mul_inv_self _)
     (fun _ ↦ rightRegular_linkTensor) (fun _ ↦ leftRegular_linkTensor)
     (fun v g η s ↦ vertexRep_tensor Λ v _ _ _ _ g η s) k
-
-/-- **The square-lattice example**, on the `L × L` torus. Source: arXiv:2410.18947,
-lines 304–347 and 488–526. -/
-theorem squareTorus_gpeps_invariant (L : ℕ) [NeZero L]
-    (Q Qinv : (v : ZMod L × ZMod L) → Matrix (Cfg G (squareTorus L) v) (Cfg G (squareTorus L) v) ℂ)
-    (hQ : ∀ v, Qinv v * Q v = 1) (hQ' : ∀ v, Q v * Qinv v = 1) (k : ZMod L × ZMod L → G) :
-    gaugeOp (squareTorus L) (fun v ↦ vertexRep (squareTorus L) v (Q v) (Qinv v) (hQ v) (hQ' v))
-        (fun _ ↦ rightRegular G) (fun _ ↦ leftRegular G) k
-        (gpeps (squareTorus L) (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor)) =
-      gpeps (squareTorus L) (fun _ ↦ G) (fun v η s ↦ Q v s η) (fun _ ↦ linkTensor) :=
-  gpeps_invariant (squareTorus L) Q Qinv hQ hQ' k
 
 end Regular
 

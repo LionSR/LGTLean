@@ -36,7 +36,11 @@ is unsettled, and moves to QICLean together with `ManyBody.LocalNet`.
 * `ManyBody.basisInner_basis` — the basis is orthonormal.
 * `ManyBody.basisInner_self_nonneg`, `ManyBody.basisInner_self_eq_zero_iff` — positive
   definiteness.
+* `ManyBody.linearIndependent_of_basisInner_eq_ite` — an orthonormal family is linearly
+  independent.
 * `ManyBody.basisInner_map_left` — a `0`–`1` diagonal operator is self-adjoint.
+* `ManyBody.basisInner_map_of_basis` — a map sending a basis injectively into another, up to
+  phases, preserves the inner products.
 * `ManyBody.dfinsuppBasis_apply` — the vectors of the basis of a direct sum.
 * `ManyBody.basisInner_dfinsuppBasis` — the inner product of a direct sum is the sum of the
   inner products of the summands.
@@ -93,6 +97,13 @@ theorem basisInner_basis [DecidableEq κ] (b : Module.Basis κ ℂ M) (i j : κ)
     Finsupp.single_apply]
   simp [eq_comm]
 
+/-- The inner product does not depend on the indexing of the basis. -/
+theorem basisInner_reindex {κ' : Type*} (b : Module.Basis κ ℂ M) (e : κ ≃ κ') :
+    basisInner (b.reindex e) = basisInner b := by
+  refine LinearMap.ext fun u ↦ LinearMap.ext fun v ↦ ?_
+  rw [basisInner_apply, basisInner_apply, Module.Basis.repr_reindex, Finsupp.sum_equivMapDomain]
+  simp
+
 /-- The inner product is positive semidefinite. -/
 theorem basisInner_self_nonneg (b : Module.Basis κ ℂ M) (u : M) : 0 ≤ basisInner b u u := by
   rw [basisInner_apply]
@@ -111,6 +122,17 @@ theorem basisInner_self_eq_zero_iff (b : Module.Basis κ ℂ M) {u : M} :
   · exact (mul_eq_zero.mp (h k hk)).elim star_eq_zero.mp id
   · simpa using hk
 
+/-- **An orthonormal family is linearly independent**: a family `f` with
+`basisInner b (f i) (f i') = δ_{i i'}`. -/
+theorem linearIndependent_of_basisInner_eq_ite {η : Type*} [DecidableEq η]
+    (b : Module.Basis κ ℂ M) {f : η → M}
+    (hf : ∀ i i', basisInner b (f i) (f i') = if i = i' then 1 else 0) :
+    LinearIndependent ℂ f := by
+  rw [linearIndependent_iff']
+  intro s c hs i hi
+  have h := congrArg (basisInner b (f i)) hs
+  simpa [map_sum, hf, hi] using h
+
 /-- The coefficients of `P u` for an operator `P` that is diagonal in `b` with entries `0`
 and `1`. -/
 theorem repr_map_apply_of_basis (b : Module.Basis κ ℂ M) {p : κ → Prop} [DecidablePred p]
@@ -120,13 +142,34 @@ theorem repr_map_apply_of_basis (b : Module.Basis κ ℂ M) {p : κ → Prop} [D
   have h : (Finsupp.lapply k ∘ₗ b.repr.toLinearMap ∘ₗ P : M →ₗ[ℂ] ℂ) =
       if p k then Finsupp.lapply k ∘ₗ b.repr.toLinearMap else 0 := by
     refine b.ext fun j ↦ ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_coe]
+    simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_toLinearMap]
     by_cases hj : p j <;> by_cases hk : p k <;> by_cases hjk : j = k <;>
       simp_all
   have := LinearMap.congr_fun h u
   by_cases hk : p k
   · simpa [hk] using this
   · simpa [hk] using this
+
+/-- **A linear map sending the basis `b` injectively to vectors of the basis `b'`, up to phases,
+preserves inner products.** -/
+theorem basisInner_map_of_basis {κ' M' : Type*} [AddCommGroup M'] [Module ℂ M']
+    (b : Module.Basis κ ℂ M) (b' : Module.Basis κ' ℂ M') (W : M →ₗ[ℂ] M') {f : κ → κ'}
+    {φ : κ → ℂ} (hf : Function.Injective f) (hφ : ∀ k, star (φ k) * φ k = 1)
+    (hW : ∀ k, W (b k) = φ k • b' (f k)) (u v : M) :
+    basisInner b' (W u) (W v) = basisInner b u v := by
+  classical
+  have h₁ : ∀ i, (basisInner b' (W (b i))).comp W = basisInner b (b i) := fun i ↦
+    b.ext fun j ↦ by
+      rw [LinearMap.comp_apply, hW, hW, map_smul, map_smulₛₗ, LinearMap.smul_apply,
+        basisInner_basis, basisInner_basis, starRingEnd_apply, smul_eq_mul, smul_eq_mul]
+      by_cases hij : i = j
+      · subst hij
+        simpa [mul_comm] using hφ i
+      · simp [hij, hf.ne hij]
+  have h₂ : ((basisInner b').flip (W v)).comp W = (basisInner b).flip v := b.ext fun i ↦ by
+    rw [LinearMap.comp_apply, LinearMap.flip_apply, LinearMap.flip_apply, ← h₁ i,
+      LinearMap.comp_apply]
+  exact LinearMap.congr_fun h₂ u
 
 /-- **An operator diagonal in `b` with entries `0` and `1` is self-adjoint** for
 `basisInner b`. -/

@@ -26,7 +26,9 @@ index `0` of a `2 × 2` matrix standing for `m = +½`.
 The atomic level `m_F = k - 2` is the coordinate `k : Fin 5`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, lines 2323–2347 (the matrix `M`, the
-mappings `M1` and `M2`, and `M = U`, `M† = U`).
+mappings `M1` and `M2`, and `M = U`, `M† = U`). The coefficient of the interaction printed
+there, which is not formalized, is corrected in
+`docs/paper-gaps/zcr16_hyperfine_hint_normalization.tex`.
 
 ## Main results
 

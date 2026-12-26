@@ -93,30 +93,30 @@ instance (R : Finset (V ⊕ E)) : DecidablePred (IsBoundary Λ R) :=
   fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
 /-- Labels on the inner endpoints of a region. -/
-abbrev InnerConfig (R : Finset (V ⊕ E)) := (p : {p // IsInner Λ R p}) → D p.1.1
+abbrev InnerConfig (R : Finset (V ⊕ E)) := (p : {p // IsInner Λ R p}) → D p.val.1
 
 /-- Labels on the boundary endpoints of a region. -/
-abbrev BoundaryConfig (R : Finset (V ⊕ E)) := (p : {p // IsBoundary Λ R p}) → D p.1.1
+abbrev BoundaryConfig (R : Finset (V ⊕ E)) := (p : {p // IsBoundary Λ R p}) → D p.val.1
 
 /-- Labels on the endpoints touching a region. -/
-abbrev TouchConfig (R : Finset (V ⊕ E)) := (p : {p // Touches Λ R p}) → D p.1.1
+abbrev TouchConfig (R : Finset (V ⊕ E)) := (p : {p // Touches Λ R p}) → D p.val.1
 
 /-- The physical configurations of a region. -/
 abbrev RegionPhys (P : V → Type u) (K : E → Type u) (R : Finset (V ⊕ E)) :=
-  (x : {x // x ∈ R}) → SitePhys P K x.1
+  (x : {x // x ∈ R}) → SitePhys P K x.val
 
 variable {Λ D} in
 /-- Boundary and inner labels together label every endpoint touching the region. -/
 def glue {R : Finset (V ⊕ E)} (γ : BoundaryConfig Λ D R) (ι : InnerConfig Λ D R) :
     TouchConfig Λ D R :=
-  fun p ↦ if h : IsInner Λ R p.1 then ι ⟨p.1, h⟩ else γ ⟨p.1, p.2, h⟩
+  fun p ↦ if h : IsInner Λ R p.val then ι ⟨p.val, h⟩ else γ ⟨p.val, p.property, h⟩
 
 /-- The tensor at a site of a region, read on the labels touching the region: the vertex tensor
 `A_v` at a vertex and the link matrix `B_e(t)` at a link, its row at the target of the link. -/
 def siteFactor (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (R : Finset (V ⊕ E)) :
-    (x : {x // x ∈ R}) → SitePhys P K x.1 → TouchConfig Λ D R → ℂ
-  | ⟨.inl v, h⟩, s, c => A v (fun q ↦ c ⟨q.1, Or.inr (by rw [endSite, q.2]; exact h)⟩) s
+    (x : {x // x ∈ R}) → SitePhys P K x.val → TouchConfig Λ D R → ℂ
+  | ⟨.inl v, h⟩, s, c => A v (fun q ↦ c ⟨q.val, Or.inr (by rw [endSite, q.property]; exact h)⟩) s
   | ⟨.inr e, h⟩, s, c => B e s (c ⟨(e, true), Or.inl h⟩) (c ⟨(e, false), Or.inl h⟩)
 
 /-- The entry of a link matrix read from one of its ends: the row index at the target (`true`)
@@ -180,7 +180,8 @@ theorem blocked_singleton_inl (A : (v : V) → LocalConfig Λ.src Λ.dst D v →
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (v : V) (φ : RegionPhys P K {.inl v})
     (γ : BoundaryConfig Λ D {.inl v}) :
     blocked Λ D A B {.inl v} φ γ =
-      A v (fun q ↦ γ ⟨q.1, Or.inr (by rw [endSite, q.2]; exact Finset.mem_singleton_self _),
+      A v (fun q ↦ γ ⟨q.val,
+          Or.inr (by rw [endSite, q.property]; exact Finset.mem_singleton_self _),
           fun h ↦ by simp [IsInner] at h⟩)
         (φ ⟨.inl v, Finset.mem_singleton_self _⟩) := by
   have : IsEmpty {p // IsInner Λ {Sum.inl v} p} := ⟨fun p ↦ by
@@ -207,7 +208,7 @@ instance : DecidablePred (IsCut Λ R) :=
   fun _ ↦ inferInstanceAs (Decidable (∀ _, _))
 
 /-- Labels on the endpoints cut by a family of regions. -/
-abbrev CutConfig := (p : {p // IsCut Λ R p}) → D p.1.1
+abbrev CutConfig := (p : {p // IsCut Λ R p}) → D p.val.1
 
 omit [DecidableEq V] [DecidableEq E] [Fintype ι] in
 variable {Λ R} in
@@ -225,7 +226,7 @@ variable {Λ D R} in
 /-- The labels of a cut configuration on the boundary of one part. -/
 def restrictCut (hR : ∀ x, ∃! i, x ∈ R i) (γ : CutConfig Λ D R) (i : ι) :
     BoundaryConfig Λ D (R i) :=
-  fun q ↦ γ ⟨q.1, isCut_of_isBoundary hR q.2⟩
+  fun q ↦ γ ⟨q.val, isCut_of_isBoundary hR q.property⟩
 
 omit [DecidableEq V] [DecidableEq E] [Fintype ι] in
 variable {Λ R} in
@@ -251,20 +252,20 @@ omit [DecidableEq V] [Fintype ι] in
 variable {Λ D R} in
 /-- Changing a cut label off the boundary of a part does not change the labels of the part. -/
 theorem restrictCut_update_of_not (hR : ∀ x, ∃! i, x ∈ R i) (γ : CutConfig Λ D R)
-    (p : {p // IsCut Λ R p}) (a : D p.1.1) (i : ι) (hp : ¬ IsBoundary Λ (R i) p.1) :
+    (p : {p // IsCut Λ R p}) (a : D p.val.1) (i : ι) (hp : ¬ IsBoundary Λ (R i) p.val) :
     restrictCut hR (Function.update γ p a) i = restrictCut hR γ i := by
   funext q
   simp only [restrictCut]
   rw [Function.update_of_ne]
   rintro rfl
-  exact hp q.2
+  exact hp q.property
 
 omit [DecidableEq V] [Fintype ι] in
 variable {Λ D R} in
 /-- Changing a cut label on the boundary of a part changes the same label of the part. -/
 theorem restrictCut_update (hR : ∀ x, ∃! i, x ∈ R i) (γ : CutConfig Λ D R) (i : ι)
-    (q : {p // IsBoundary Λ (R i) p}) (a : D q.1.1) :
-    restrictCut hR (Function.update γ ⟨q.1, isCut_of_isBoundary hR q.2⟩ a) i =
+    (q : {p // IsBoundary Λ (R i) p}) (a : D q.val.1) :
+    restrictCut hR (Function.update γ ⟨q.val, isCut_of_isBoundary hR q.property⟩ a) i =
       Function.update (restrictCut hR γ i) q a := by
   funext r
   by_cases hr : r = q
@@ -274,7 +275,7 @@ theorem restrictCut_update (hR : ∀ x, ∃! i, x ∈ R i) (γ : CutConfig Λ D 
     simp only [restrictCut]
     rw [Function.update_of_ne]
     intro h
-    have h' : r.1 = q.1 := congrArg (fun s : {p // IsCut Λ R p} ↦ s.1) h
+    have h' : r.val = q.val := congrArg (fun s : {p // IsCut Λ R p} ↦ s.val) h
     exact hr (Subtype.ext h')
 
 variable [Fintype E] [∀ e, Fintype (D e)]
@@ -283,16 +284,16 @@ variable [Fintype E] [∀ e, Fintype (D e)]
 together with the labels on the inner endpoints of every part. -/
 noncomputable def cutInnerEquiv (hR : ∀ x, ∃! i, x ∈ R i) :
     EndpointConfig D ≃ CutConfig Λ D R × ((i : ι) → InnerConfig Λ D (R i)) where
-  toFun β := (fun p ↦ β p.1, fun _ p ↦ β p.1)
+  toFun β := (fun p ↦ β p.val, fun _ p ↦ β p.val)
   invFun c p := if h : IsCut Λ R p then c.1 ⟨p, h⟩ else c.2 (innerIdx h) ⟨p, isInner_innerIdx h⟩
   left_inv β := by
     funext p
     by_cases h : IsCut Λ R p <;> simp [h]
   right_inv c := by
-    refine Prod.ext (funext fun p ↦ by simp [p.2]) (funext fun i ↦ funext fun p ↦ ?_)
-    have hp : ¬ IsCut Λ R p.1 := fun h ↦ h i p.2
+    refine Prod.ext (funext fun p ↦ by simp [p.property]) (funext fun i ↦ funext fun p ↦ ?_)
+    have hp : ¬ IsCut Λ R p.val := fun h ↦ h i p.property
     simp only [hp, ↓reduceDIte]
-    exact inner_apply_congr c.2 ((hR _).unique (isInner_innerIdx hp).1 p.2.1) p.1 _ _
+    exact inner_apply_congr c.2 ((hR _).unique (isInner_innerIdx hp).1 p.property.1) p.val _ _
 
 /-- **The state is the contraction of the blocked tensors of a partition.** For a partition of the
 sites into regions `R i`, the coefficient of the state at the physical configuration `ω` is the
@@ -302,11 +303,11 @@ theorem gpeps_eq_sum_prod_blocked (hR : ∀ x, ∃! i, x ∈ R i)
     (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v → ℂ)
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) [Fintype V] (ω : (x : V ⊕ E) → SitePhys P K x) :
     gpeps Λ D A B (fun v ↦ ω (.inl v)) (fun e ↦ ω (.inr e)) =
-      ∑ γ : CutConfig Λ D R, ∏ i, blocked Λ D A B (R i) (fun x ↦ ω x.1) (restrictCut hR γ i) := by
+      ∑ γ : CutConfig Λ D R, ∏ i, blocked Λ D A B (R i) (fun x ↦ ω x.val) (restrictCut hR γ i) := by
   classical
   -- the factor of a site at a full configuration of endpoint labels
   let F : EndpointConfig D → V ⊕ E → ℂ := fun β x ↦ match x with
-    | .inl v => A v (fun q ↦ β q.1) (ω (.inl v))
+    | .inl v => A v (fun q ↦ β q.val) (ω (.inl v))
     | .inr e => B e (ω (.inr e)) (β (e, true)) (β (e, false))
   have hdisj : (Set.univ : Set ι).PairwiseDisjoint R := by
     intro i _ j _ hij
@@ -315,21 +316,22 @@ theorem gpeps_eq_sum_prod_blocked (hR : ∀ x, ∃! i, x ∈ R i)
     refine Finset.eq_univ_of_forall fun x ↦ ?_
     obtain ⟨i, hi, -⟩ := hR x
     exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hi⟩
-  have hsplit : ∀ β, ∏ x, F β x = ∏ i, ∏ x : {x // x ∈ R i}, F β x.1 := by
+  have hsplit : ∀ β, ∏ x, F β x = ∏ i, ∏ x : {x // x ∈ R i}, F β x.val := by
     intro β
     rw [← hcover, Finset.prod_biUnion (by simpa using hdisj)]
     exact Finset.prod_congr rfl fun i _ ↦ (Finset.prod_coe_sort (R i) (F β)).symm
   have hsite : ∀ β i (x : {x // x ∈ R i}),
-      F β x.1 = siteFactor Λ D A B (R i) x (ω x.1) (fun p ↦ β p.1) := by
+      F β x.val = siteFactor Λ D A B (R i) x (ω x.val) (fun p ↦ β p.val) := by
     rintro β i ⟨v | e, h⟩ <;> rfl
   have hglue : ∀ (β : EndpointConfig D) i,
-      glue (restrictCut hR (fun p ↦ β p.1) i) (fun p ↦ β p.1) =
-        (fun p : {p // Touches Λ (R i) p} ↦ β p.1) := by
+      glue (restrictCut hR (fun p ↦ β p.val) i) (fun p ↦ β p.val) =
+        (fun p : {p // Touches Λ (R i) p} ↦ β p.val) := by
     intro β i
     funext p
     unfold glue restrictCut
     split_ifs <;> rfl
-  unfold gpeps network bondWeight
+  refine (gpeps_eq_network Λ D A B _ _).trans ?_
+  unfold network bondWeight
   simp only [blocked, Fintype.prod_sum]
   rw [← Fintype.sum_prod_type']
   refine Fintype.sum_equiv (cutInnerEquiv Λ D R hR) _ _ fun β ↦ ?_
@@ -366,13 +368,13 @@ theorem blocked_transform (A : (v : V) → LocalConfig Λ.src Λ.dst D v → P v
     (W : (e : E) → Matrix (K e) (K e) ℂ) (R : Finset (V ⊕ E)) (φ : RegionPhys P K R)
     (γ : BoundaryConfig Λ D R) :
     blocked Λ D (fun v η s ↦ ∑ s', U v s s' * A v η s') (fun e t ↦ ∑ t', W e t t' • B e t') R φ γ =
-      ∑ φ' : RegionPhys P K R, (∏ x, siteOp U W x.1 (φ x) (φ' x)) * blocked Λ D A B R φ' γ := by
+      ∑ φ' : RegionPhys P K R, (∏ x, siteOp U W x.val (φ x) (φ' x)) * blocked Λ D A B R φ' γ := by
   unfold blocked
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ι _ ↦ ?_
   simp_rw [← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum (fun x s ↦ siteOp U W x.1 (φ x) s * siteFactor Λ D A B R x s (glue γ ι))]
+  rw [← Fintype.prod_sum (fun x s ↦ siteOp U W x.val (φ x) s * siteFactor Λ D A B R x s (glue γ ι))]
   refine Finset.prod_congr rfl fun x _ ↦ ?_
   rcases x with ⟨v | e, h⟩
   · rfl
@@ -384,27 +386,27 @@ functions `f`, `f'` at every `φ`, and each `M x` has a left inverse, then `f = 
 theorem eq_of_prod_siteOp_sum_eq {R : Finset (V ⊕ E)}
     (M N : (x : V ⊕ E) → Matrix (SitePhys P K x) (SitePhys P K x) ℂ)
     (hNM : ∀ x ∈ R, N x * M x = 1) {f f' : RegionPhys P K R → ℂ}
-    (h : ∀ φ : RegionPhys P K R, ∑ φ' : RegionPhys P K R, (∏ x, M x.1 (φ x) (φ' x)) * f φ' =
-      ∑ φ' : RegionPhys P K R, (∏ x, M x.1 (φ x) (φ' x)) * f' φ') : f = f' := by
+    (h : ∀ φ : RegionPhys P K R, ∑ φ' : RegionPhys P K R, (∏ x, M x.val (φ x) (φ' x)) * f φ' =
+      ∑ φ' : RegionPhys P K R, (∏ x, M x.val (φ x) (φ' x)) * f' φ') : f = f' := by
   have key : ∀ (g : RegionPhys P K R → ℂ) (φ'' : RegionPhys P K R),
-      ∑ φ : RegionPhys P K R, (∏ x, N x.1 (φ'' x) (φ x)) *
-        ∑ φ' : RegionPhys P K R, (∏ x, M x.1 (φ x) (φ' x)) * g φ' = g φ'' := by
+      ∑ φ : RegionPhys P K R, (∏ x, N x.val (φ'' x) (φ x)) *
+        ∑ φ' : RegionPhys P K R, (∏ x, M x.val (φ x) (φ' x)) * g φ' = g φ'' := by
     intro g φ''
     simp_rw [Finset.mul_sum, ← mul_assoc]
     rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, ← Finset.prod_mul_distrib]
     rw [Finset.sum_eq_single φ'']
-    · rw [← Fintype.prod_sum (fun (x : {x // x ∈ R}) s ↦ N x.1 (φ'' x) s * M x.1 s (φ'' x))]
-      have : ∀ x : {x // x ∈ R}, ∑ s, N x.1 (φ'' x) s * M x.1 s (φ'' x) = 1 := by
+    · rw [← Fintype.prod_sum (fun (x : {x // x ∈ R}) s ↦ N x.val (φ'' x) s * M x.val s (φ'' x))]
+      have : ∀ x : {x // x ∈ R}, ∑ s, N x.val (φ'' x) s * M x.val s (φ'' x) = 1 := by
         intro x
-        rw [← Matrix.mul_apply, hNM x.1 x.2, Matrix.one_apply_eq]
+        rw [← Matrix.mul_apply, hNM x.val x.property, Matrix.one_apply_eq]
       simp [this]
     · intro φ' _ hne
-      rw [← Fintype.prod_sum (fun (x : {x // x ∈ R}) s ↦ N x.1 (φ'' x) s * M x.1 s (φ' x))]
-      have : ∀ x : {x // x ∈ R}, ∑ s, N x.1 (φ'' x) s * M x.1 s (φ' x) =
+      rw [← Fintype.prod_sum (fun (x : {x // x ∈ R}) s ↦ N x.val (φ'' x) s * M x.val s (φ' x))]
+      have : ∀ x : {x // x ∈ R}, ∑ s, N x.val (φ'' x) s * M x.val s (φ' x) =
           if φ'' x = φ' x then 1 else 0 := by
         intro x
-        rw [← Matrix.mul_apply, hNM x.1 x.2, Matrix.one_apply]
+        rw [← Matrix.mul_apply, hNM x.val x.property, Matrix.one_apply]
       have hne' : ¬ ∀ x, φ'' x = φ' x := fun h ↦ hne (funext h).symm
       simp_rw [this, Fintype.prod_boole]
       simp only [hne', ↓reduceIte, zero_mul]
@@ -428,7 +430,7 @@ theorem IsInjectiveRegion.transform {A : (v : V) → LocalConfig Λ.src Λ.dst D
       ∑ γ, c γ * blocked Λ D (fun v η s ↦ ∑ s', U v s s' * A v η s')
         (fun e t ↦ ∑ t', W e t t' • B e t') R φ γ =
       ∑ φ' : RegionPhys P K R,
-        (∏ x, siteOp U W x.1 (φ x) (φ' x)) * ∑ γ, c γ * blocked Λ D A B R φ' γ := by
+        (∏ x, siteOp U W x.val (φ x) (φ' x)) * ∑ γ, c γ * blocked Λ D A B R φ' γ := by
     intro c
     simp_rw [blocked_transform Λ D A B U W R, Finset.mul_sum]
     rw [Finset.sum_comm]

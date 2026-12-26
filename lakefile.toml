@@ -4,6 +4,10 @@ keywords = ["math", "physics"]
 # The default target builds the whole LGTLean library.
 defaultTargets = ["LGTLean"]
 
+# Mathlib uses the module system and this library does not yet; without this Lake warns
+# on every Mathlib import of every file.
+allowNonModules = true
+
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -17,7 +21,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "TNLean"
 git = "https://github.com/LionSR/TNLean.git"
-rev = "0901e893a16b52ba17838daf4f07108ea170841a"
+rev = "b7da9f6b8819498da191d7a52c8c09d7ff906081"
 
 [[lean_lib]]
 name = "LGTLean"

@@ -1,0 +1,104 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Translation Invariance of the Fermionic $U(1)$ PEPS}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Zohar, Burrello, Wahl and Cirac, \emph{Fermionic Projected Entangled Pair
+States and Local $U(1)$ Gauge Theories}, arXiv:1507.08837, source file
+\texttt{U1PEPS.tex}. The fiducial state is
+$\exp(\sum_{ij}T_{ij}a_i^\dagger b_j^\dagger)|\Omega\rangle$ on the even
+sublattice and $\exp(\sum_{ij}T_{ij}b_i^\dagger a_j^\dagger)|\Omega\rangle$ on
+the odd one, with $T$ a $5\times4$ matrix whose first row belongs to the matter
+mode and whose other rows form the matrix $\tau$. Rotational invariance leaves
+the five parameters $t,x,y,z,w$ (Statement \texttt{lemma:rot}). To obtain
+invariance under the translation by one site, the source requires
+$\tau_{ij}=-\tau_{ji}$ (\texttt{eqtau}, lines 637--640), that is, $x=0$ and
+$w=z$. Statement \texttt{th:Tmatrix} (line 660) says that the resulting
+three-parameter family is the most general Gaussian state of this kind with
+global $U(1)$ symmetry, translational and rotational invariance.
+
+\section{Deviation}
+
+The condition \texttt{eqtau} is not needed. The exchange $\alpha_+\leftrightarrow
+\alpha_-$ of the virtual modes on all legs exchanges $a_i$ and $b_i$ for the
+four virtual modes and fixes the bond states. It carries the fiducial operator of
+the even sublattice to that of the odd one with the same matrix $T$, whatever
+$T$ is. The translation by one site composed with this exchange is therefore a
+symmetry for every matrix $T$, and the physical state is translation invariant.
+In particular all states of the five-parameter family of Statement
+\texttt{lemma:rot} have the required symmetries.
+
+\emph{The three-parameter family is smaller.} The physical state is, up to a
+factor, a product over the pairs $\pm k$ of the factors
+$\alpha(k)+\beta(k)\psi_k^\dagger\psi_{-k}^\dagger$, and two nonzero states are
+proportional if and only if the ratios $[\alpha(k):\beta(k)]$ agree at all momenta
+of the torus. For $x=y=0$, $\eta_p=e^{i\pi/4}$, and with $s=z^2+w^2$, $d=z^2-w^2$,
+$p=zw$,
+\begin{align}
+  \alpha&=(1+s^2-2s\cos k_1\cos k_2)^2-4d^2\sin^2k_1\sin^2k_2,\\
+  \beta&=t^2\bigl[(2+4p-2id)(1+s^2-2s\cos k_1\cos k_2)(\sin k_1-i\sin k_2)
+  \notag\\
+  &\qquad+2d(2-4p+2id)\sin k_1\sin k_2(\sin k_1+i\sin k_2)\bigr].
+\end{align}
+
+\emph{Tori of length divisible by four.} In the three-parameter family, at
+$k=(\pi/2,\pi/2)$,
+\begin{equation}
+  \alpha=m^2,\qquad \beta=2t^2(1-i)\bigl((y-z)^2+1\bigr)m,\qquad
+  m=y^4-2y^2z^2+2y^2+z^4+1 ,
+\end{equation}
+so $\alpha=0$ implies $\beta=0$, and then the state is zero. For $t=1$, $x=y=0$,
+$z=\tfrac12$, $w=\tfrac i2$ one has $\alpha=1-\sin^2k_1\sin^2k_2$, which vanishes
+at $(\pi/2,\pi/2)$, where $\beta=4$. This state is not zero on any torus.
+
+\emph{Even tori of length at least six.} In the three-parameter family
+$\beta(q,0)=2t^2\sin q\,b(\cos q)$ with a polynomial $b$ of degree one. If
+$\beta(q,0)=0$ for two momenta with $\sin q\neq0$ and different cosines, then
+$t=0$ or $b=0$, and $b=0$ holds only for $(y,z)=(\pm i,0),(0,\pm i),(\pm1,0)$. In
+the first two cases and for $t=0$ the function $\beta$ is zero at all momenta; in
+the last case $\alpha(q,0)=0$ and the state is zero. For $t=1$, $x=y=0$,
+$z=\eta_p^3/2$, $w=\eta_p/2$ one has $\alpha=1+\sin^2k_1\sin^2k_2$ and
+$\beta=-4i\sin k_1\sin k_2(\sin k_1+i\sin k_2)$, so $\beta(q,0)=0$ for all $q$ and
+$\beta\neq0$ if both sines are nonzero.
+
+On the torus of length two every momentum is its own reverse, and all states are
+multiples of the vacuum. The claim ``most general'' of Statement
+\texttt{th:Tmatrix} is therefore false on every even torus of length at least four.
+
+\emph{Dimension.} A numerical computation indicates that the invariant states of
+the five-parameter family form a family of complex dimension $4$ (the derivative
+of the pairing function with respect to $(t,x,y,z,w)$ at random parameters has
+rank $4$ on the $6\times6$ and the $8\times8$ torus). This is not proved and not
+used.
+
+\section{Formal status}
+
+\texttt{LGT.FermionicPEPS.StaggeredU1.pairMatrix\_flip} is the exchange of the
+fiducial states, \texttt{LGT.FermionicPEPS.StaggeredU1.translation\_ungauged} the
+translation invariance for every $T$ on a torus of even length, and
+\texttt{LGT.FermionicPEPS.StaggeredU1.translation\_gaugedState} the charge
+conjugation symmetry of the gauged state for every $T$.
+\texttt{LGT.FermionicPEPS.StaggeredU1.rotation\_ungauged} is the rotational
+invariance of the five-parameter family. The criterion for proportionality is
+\texttt{LGT.FermionicPEPS.StaggeredU1.exists\_projectedState\_eq\_smul\_iff}; the
+two counterexamples are
+\texttt{LGT.FermionicPEPS.StaggeredU1.projectedState\_ne\_smul\_of\_four\_dvd} and
+\texttt{LGT.FermionicPEPS.StaggeredU1.projectedState\_ne\_smul\_of\_six\_le}, and
+\texttt{LGT.FermionicPEPS.StaggeredU1.exists\_rotForm\_ne\_smul\_translationForm}
+combines them. The torus of length two is
+\texttt{LGT.FermionicPEPS.StaggeredU1.exists\_projectedState\_eq\_smul\_two}.
+
+\end{document}

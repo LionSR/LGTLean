@@ -42,7 +42,7 @@ nowhere is constrained by nothing in the definition. In a sector decomposition e
 has a positive number of copies, so the hypothesis holds there.
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, `def:CF` (line 396), `def:BNT`
-(line 424), `eq:BNTexpansion` (line 433), `prop:OrthogBNT` (line 1349); Cirac, Pérez-García,
+(line 424), `eq:BNTexpansion` (line 430), `prop:OrthogBNT` (line 1349); Cirac, Pérez-García,
 Schuch and Verstraete, arXiv:1606.00608, lines 271–280 and Proposition 2.7 (lines 1135–1148).
 
 ## Main results
@@ -158,7 +158,7 @@ variable [Fintype α] {K : Type*} {r : ℕ} {dA : K → ℕ} {dB : Fin r → ℕ
 /-- **The uniqueness in `def:BNT` separates the basis.** If `B` is a BNT of the normal tensors
 `A` and every basis tensor occurs in the expansion, distinct basis tensors are not related by a
 gauge and a nonzero scalar. Source: arXiv:1708.00362v2, `def:BNT` (line 424) and
-`eq:BNTexpansion` (line 433). -/
+`eq:BNTexpansion` (line 430). -/
 theorem IsBNT.blocksNotGaugePhaseEquiv (h : IsBNT A B)
     (hocc : ∀ j, ∃ k, IsPhaseGaugeOf (A k) (B j)) : BlocksNotGaugePhaseEquiv B := by
   intro j j' hne hdim hG
@@ -199,7 +199,7 @@ theorem isBNT_of_eventually_linearIndependent (hB : ∀ j, IsNormalTensor (B j))
 
 /-- The normal tensors of the canonical form `⊕_j ⊕_q μ_{j,q} B_j` of a sector decomposition:
 the copy `(j, q)` is `B_j`. Source: arXiv:1708.00362v2, `def:CF` (line 396) and
-`eq:BNTexpansion` (line 433), with `V_{j,q} = 1`. -/
+`eq:BNTexpansion` (line 430), with `V_{j,q} = 1`. -/
 abbrev copyTensor (P : SectorDecomposition α) (p : Σ j, Fin (P.copies j)) :
     MPTensor α (Fin (P.basisDim p.1)) :=
   P.basis p.1
@@ -208,7 +208,7 @@ abbrev copyTensor (P : SectorDecomposition α) (p : Σ j, Fin (P.copies j)) :
 decomposition `⊕_j ⊕_q μ_{j,q} B_j` with normal basis tensors, the vectors `|ψ^N_{B_j}⟩` are
 eventually linearly independent (`MPSTensor.HasBNTSectorData`) if and only if the `B_j` are a
 BNT of the normal tensors of the copies in the sense of arXiv:1708.00362v2. Source:
-arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion` (line 433); arXiv:1606.00608,
+arXiv:1708.00362v2, `def:BNT` (line 424) and `eq:BNTexpansion` (line 430); arXiv:1606.00608,
 lines 271–280. -/
 theorem hasBNTSectorData_iff_isBNT (P : SectorDecomposition α)
     (hP : ∀ j, IsNormalTensor (P.basis j)) :
@@ -222,7 +222,7 @@ decomposition is a presentation of its tensor in left-canonical gauge
 (`MPSTensor.IsLeftCanonicalBNTPresentation`, the hypothesis of the canonical-form theorems of
 this library) if and only if it has a basis tensor, its basis tensors are left-canonical, and
 they are a BNT of the normal tensors of the copies in the sense of `def:BNT` of
-arXiv:1708.00362v2 (line 424). Source: arXiv:1708.00362v2, `def:CFII` (line 403) and `def:BNT`
+arXiv:1708.00362v2 (line 424). Source: arXiv:1708.00362v2, `def:CFII` (lines 404–406) and `def:BNT`
 (line 424); arXiv:2011.12127, lines 1815–1837. -/
 theorem isLeftCanonicalBNTPresentation_iff (P : SectorDecomposition α) :
     IsLeftCanonicalBNTPresentation P ↔

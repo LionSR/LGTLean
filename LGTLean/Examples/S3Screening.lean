@@ -120,7 +120,7 @@ theorem gauge_gaugeAverage (h : V → G) (Ψ : (⨂[ℂ] v, MM v) ⊗[ℂ] (⨂[
       gaugeAverage Λ C matter Ψ := by
   rw [gaugeAverage, map_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft h) _ _ fun k ↦ ?_
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul]
   rfl
 
 /-- The gauge average of a state in the configuration `r` of representations is in the same
@@ -132,9 +132,9 @@ theorem electric_gaugeAverage (f : ι → ℂ) (r : E → ι)
   have hP : configProj d MM r (gaugeAverage Λ C matter Ψ) = gaugeAverage Λ C matter Ψ := by
     rw [gaugeAverage, map_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [← Module.End.mul_apply, ← (commute_gauge_configProj Λ C matter r k).eq,
-      Module.End.mul_apply, hΨ]
-  rw [← hP, ← Module.End.mul_apply, (electric_mul_configProj Λ C matter f r).1,
+    rw [← mul_apply_eq_comp, ← (commute_gauge_configProj Λ C matter r k).eq,
+      mul_apply_eq_comp, hΨ]
+  rw [← hP, ← mul_apply_eq_comp, (electric_mul_configProj Λ C matter f r).1,
     LinearMap.smul_apply, hP]
 
 omit [Fintype G] [∀ J, Fintype (d J)] in
@@ -159,7 +159,7 @@ theorem entryFunctional_leftRight (J : ι) (i : d J) (g h : G) :
     entryFunctional d J i ((C.gaugeLink.leftRight (g, h) : Module.End ℂ (Space d))
       (DFinsupp.single J (Matrix.single i i 1))) = D J g⁻¹ i i * D J h i i := by
   rw [entryFunctional_apply]
-  simp only [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply, Coupling.gaugeLink,
+  simp only [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp, Coupling.gaugeLink,
     MonoidHom.coe_toHomUnits, leftHom_apply, rightHom_apply, DFinsupp.single_eq_same]
   simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Finset.sum_ite_eq,
     mul_ite]
@@ -610,7 +610,7 @@ theorem eq_one_of_matterEmb_charge (C : RepBasis.Coupling irrepRep Dj) {z : Dihe
     (hx : (GaugeSystem.tensor Λ (fun _ ↦ C.gaugeLink) (matter x y Dj)).matterEmb x
       ((matter x y Dj x).charge z) Ψ = ω • Ψ) : ω = 1 := by
   obtain rfl := eq_one_of_rep_eq_smul_one (hz .std)
-  rw [map_one, Units.val_one, map_one, Module.End.one_apply] at hx
+  rw [map_one, Units.val_one, map_one, one_apply_eq_self] at hx
   have h : (ω - 1) • Ψ = 0 := by rw [sub_smul, one_smul, ← hx, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_right hΨ)
 

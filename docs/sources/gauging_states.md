@@ -54,6 +54,7 @@ Extraction from A = /home/user/lgtlean/Papers/1407.1025/gauge_manualbib.tex and 
   - Γ excludes the gauge spaces on ∂Γ; Γ° is the interior; each v∈ΔΓ=Γ∖Γ° is assumed to have exactly one edge in ∂Γ (footnote: the corner case is ignored — "avoided on the hexagonal lattice but not on the square lattice").
   - Boundary vectors Φ̃_{i,{g_v}}=φ̃_i⊗|g_{v_e}) map to explicit bulk states Φ_{i,{g_v}} (A:193–199).
   - "One can show" these are orthogonal unless {g'_v}={g_v g}, with overlap u_{ii'}(g) (A:200–204).
+  - Settled in Lean, corners included: `States/PEPS/GaugedRegion.lean`, `docs/paper-gaps/hvscv15_corners.tex`.
   - Conclusion: the preimage of each bulk state is its G-orbit under ⊗_{e∈∂Γ}V_e(g)⊗R'_e(g), "in line with the concept of G-injectivity" (A:205–209). No pseudo-inverse is constructed.
 - **Parent Hamiltonian** (A:191, 209–228):
   - h^m_Γ=1−Σ|φ_i⟩⟨φ_i|;
@@ -83,7 +84,7 @@ Extraction from A = /home/user/lgtlean/Papers/1407.1025/gauge_manualbib.tex and 
   - 𝒢U_g=𝒢 (`MPOgaugedinv`, B:883–988); states with U_gΨ=β_gΨ, β non-trivial, are annihilated (B:990).
 - **Operators**: Γ[O]=S∘ℰ_Λ[O] (B:994–1001); compatibility `compgau` (B:1004–1008), proved in App. A for a three-site operator only (B:1654–1916).
 - **Ungauging holds only up to proportionality** (B:1010–1012).
-- **Normal subgroup N** (B:1015–1083): Û_gÛ_h=Û_{gh} (`eq:Uhatgrouprop`) and Û_g𝒢_N=𝒢_NU_g (`eq:UhatGNprop`), leaving a G/N symmetry; proofs at B:1919–2094.
+- **Normal subgroup N** (B:1015–1083): Û_gÛ_h=Û_{gh} (`eq:Uhatgrouprop`) and Û_g𝒢_N=𝒢_NU_g (`eq:UhatGNprop`), leaving a G/N symmetry; proofs at B:1919–2094. Formalized: `LGT.MPOGauging.uhat_mul`, `uhat_mul_gaugingMap`, `uhat_mul_localOp_mul_gaugingMap` (`States/MPOGauging/ResidualSymmetry.lean`).
 - **Reductions and examples**: on-site case gives û_g=R_g⊗u_g⊗L_g (B:1085–1116); MPS case 𝒢ψ_A=ψ_{ÃB}, Ã=A⊗1_G (`eq:gaugedmps`, `Btensor`, B:1118–1231; for MPO symmetries `LGT.MPOGauging.gaugingMap_mulVec_mpv`, `gaugedBond_apply`, with `L` in place of the printed `L⁻¹`); quantum-double boundary MPO example (B:1233–1414).
 - **Anomalous case** (B:1417–1465, 1633–1634) — an observation, not a no-go theorem:
   - with non-trivial ω, the û_g of `eq:locsym` "no longer satisfy the group product relations";
@@ -112,12 +113,12 @@ All are purely algebraic and finite-dimensional for finite G unless noted.
 7. **Partial-trace inverse of 𝒢_Γ on symmetric operators** (A:133–137). Asserted. Formalized as a compression (`ungauge_operatorGauging_tmul_vacuum`, `injOn_operatorGauging`).
 8. **Minimal-coupling formula for hopping terms** (A:237–241). Asserted. Formalized (`gaugingMap_matterHopping`).
 9. **Virtual V⊗R' invariance of B_v, B_e and Ψ(B)=Gψ(A)** (A:173–188), given `eq:intertwiner`. Asserted. Formalized for finite G (`gaugedVertex_invariant`, `gaugedLink_invariant`, `gaugingMap_peps`); scope `hvscv15_gauging_normalization.tex`.
-10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched.
+10. **Gauged injective PEPS is G-injective** (A:189–209). Hypotheses: injective region, one-boundary-edge condition, `eq:intertwiner`. Sketched. Formalized for finite G on connected regions, with the corner case (`isGInjective_blockedMap_gauged_iff`, `isGInjective_blockedMap_gauged_comp_mergeLabels`); `hvscv15_corners.tex`.
 11. **Gauged parent Hamiltonian identities and the plaquette form** (A:209–228). Sketched.
 12. **ℤ₂: CNOT disentangler, Gauss law → σ^x_v=1, gauged |+⟩^{⊗V} = toric code ⊗ |+⟩** (A:257–265). Exact, asserted. Formalized (`Examples/Z2GaugeHiggs.lean`); the gauged state is the generic gauging map (`LGT.Z2GaugeHiggs.gaugeAverage_vacuum_eq_gaugingMap`, `cnot_gaugingMap_plus`).
 13. **B: û group law and neighbour commutation under ω≡1 plus |v⟩, Z_g** (B:709–842). Pictorial proof.
 14. **B: 𝒢U_g=𝒢 and compatibility `compgau`** (B:883–1008, App. A). Proved pictorially, three-site case only.
-15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for on-site symmetries of a finite group (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`); the MPO case is open (`gk22_onsite_scope.tex`).
+15. **B: G/N residual symmetry** (B:1073–1083). Proved in appendix. Formalized for MPO symmetries (`States/MPOGauging/ResidualSymmetry.lean`) and for on-site symmetries of a finite group on any lattice (`residualAction_mul`, `residualAction_gaugingMap`, `residualAction_gauge_gaugingMap`) (`gk22_onsite_scope.tex`).
 16. **B: on-site reduction and gauged-MPS tensor** (B:1085–1231). Proved pictorially. Formalized on the ring for on-site symmetries (`LGT.MPS.gaugingMap_mpv`, `gaugingMap_mpv_of_intertwine`), with `V_g⁻¹V_h` in place of the action tensors and L-symbols.
 
 ## 7. Imprecisions and likely gaps

@@ -54,8 +54,8 @@ $-\frac{4\epsilon^2}{\lambda}+\frac{4\epsilon^4}{\lambda^3}
 -\frac{2\epsilon^4}{\lambda^3}(W_\square+W_\square^\dagger)$ up to
 $131072\,\epsilon^6/\lambda^5$.
 
-The restriction is the finite dimension of $\mathbb C^\kappa$: the bounds use a
-finite-dimensional space (sorted eigenvalues, finite rank). The source's link
+The restriction is the finite dimension of $\mathbb C^\kappa$: the model and its
+sorted eigenvalues are those of a finite-dimensional space. The source's link
 space for $U(1)$ is infinite-dimensional, with unitary link operators only in the
 idealization $N_0\to\infty$. The other restrictions, one plaquette and no
 electric term, are recorded in \texttt{zcr16\_penalty\_second\_order.tex} and
@@ -66,12 +66,17 @@ electric term, are recorded in \texttt{zcr16\_penalty\_second\_order.tex} and
 The fourth-order identity $P V R V R V R V P$ on $\mathcal M_0$ is algebraic and
 holds on any Hilbert space: the plaquette term is $W_\square+W_\square^\dagger$
 on $|S_0\rangle\otimes\mathcal H_{\mathrm{link}}$ for every unitary
-commuting family. The spectral bounds on an infinite-dimensional link space
-need the Feshbach--Schur bounds for operators with a gap on a separable Hilbert
-space, or a decomposition of $\mathcal H_{\mathrm{link}}$ into the joint
-spectral subspaces of the commuting unitaries $W_x$, on each of which the
-finite-dimensional statement applies; for $U(1)$ in the group-element basis
-the $W_x$ are multiplication operators and the decomposition is a direct
-integral over the angles $\phi$.
+commuting family. The Feshbach--Schur bounds hold in every dimension for the
+min--max levels
+(\texttt{LGT.LoopMethodLattice.Lattice.abs\_level\_sub\_level\_electric\_le}), and
+the fermionic plaquette with its effective Hamiltonian is defined on any Hilbert
+space (\texttt{LGT.LoopMethodFermion.FermionPlaquette.fourthOrderOn\_eq}). What is
+missing is the space itself, $\Lambda(\mathbb C^n)\otimes\mathcal H_{\mathrm{link}}$
+with $\mathcal H_{\mathrm{link}}=L^2(U(1)^4)$. There the levels carry little
+information, since $U_\square+U_\square^\dagger$ has continuous spectrum: a
+comparison of the spectra needs a decomposition of $\mathcal H_{\mathrm{link}}$ into
+the joint spectral subspaces of the commuting unitaries $W_x$, in the group-element
+basis a direct integral over the angles $\phi$, on each fibre of which the
+finite-dimensional statement applies.
 
 \end{document}

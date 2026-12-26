@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Realization.CompactSchur
 import LGTLean.Realization.SU2Schur
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.MeasurableSpace
@@ -28,12 +29,10 @@ arXiv:1511.08426 (equation `FTrans`, lines 188–193; for `SU(2)` with Euler ang
 
 ## Proof
 
-For fixed `b, d` the matrix `A_{ac} = ∫ D^j_{ab}(g) conj(D^{j'}_{cd}(g)) dμ`, that is
-`A = ∫ D^j(g) E_{bd} D^{j'}(g)† dμ`, intertwines `D^j` and `D^{j'}` by left invariance of `μ` and
-unitarity of the Wigner matrices (`LGT.SU2Irreps.wigner_mul_orthoMatrix`). By Schur's lemma
-(`LGTLean/Realization/SU2Schur.lean`) it vanishes for `j ≠ j'` and is a scalar `λ_{bd}` for
-`j = j'`; the trace `Σ_a A_{aa} = ∫ (D^j(g)† D^j(g))_{db} dμ = δ_{bd}` gives
-`λ_{bd} = δ_{bd} / (2j + 1)`.
+The relations are those of every compact group (`LGTLean/Realization/CompactSchur.lean`): the
+average `∫ D^j(g) X D^{j'}(g⁻¹) dμ(g)` intertwines the two representations, and by Schur's lemma for
+the Wigner matrices (`LGTLean/Realization/SU2Schur.lean`) it vanishes for `j ≠ j'` and is the
+scalar `tr X / (2j + 1)` for `j = j'`.
 
 The topological and measure-theoretic statements about `SU(2)` (compactness, the topological
 group structure) mention no gauge theory and belong in Mathlib or QICLean; the orthogonality
@@ -72,7 +71,7 @@ namespace SU2Irreps
 instance instIsTopologicalGroupSU2 : IsTopologicalGroup SU2 where
   continuous_inv := by
     refine Continuous.subtype_mk ?_ _
-    exact continuous_star.comp continuous_subtype_val
+    exact continuous_star.comp continuous_subtypeVal
 
 /-- **`SU(2)` is compact**: a closed set of matrices with entries of modulus at most one. -/
 instance instCompactSpaceSU2 : CompactSpace SU2 := by
@@ -126,8 +125,8 @@ theorem continuous_coeff_subst (q : Poly) :
     simp
   | mul_X p n hp =>
     intro s
-    simp only [map_mul, subst_X, Finset.mul_sum, mul_smul_comm, coeff_sum, coeff_smul,
-      coeff_mul_X', smul_eq_mul]
+    simp only [map_mul, subst_X, Finset.mul_sum, mul_smul_comm, coeff_sum,
+      AddMonoidAlgebra.coeff_smul_apply, coeff_mul_X', smul_eq_mul]
     refine continuous_finsetSum _ fun j _ ↦ ?_
     refine (continuous_id.matrix_elem n j).mul ?_
     split_ifs
@@ -151,33 +150,20 @@ theorem wigner_coe_mul (k : ℕ) (g h : SU2) :
     wigner k ↑(g * h) = wigner k g * wigner k h :=
   wigner_mul k g h
 
-/-- On `SU(2)` the Wigner matrices are unitary: `D^j(g⁻¹) = D^j(g)†`. -/
-theorem wigner_coe_inv (k : ℕ) (g : SU2) : wigner k ↑g⁻¹ = (wigner k g)ᴴ := by
-  have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.2.1)
-  calc wigner k ↑g⁻¹ = ((wigner k g)ᴴ * wigner k g) * wigner k ↑g⁻¹ := by
-        rw [hU, Matrix.one_mul]
-    _ = (wigner k g)ᴴ := by
-        rw [Matrix.mul_assoc, ← wigner_coe_mul, mul_inv_cancel, OneMemClass.coe_one, wigner_one,
-          Matrix.mul_one]
-
 /-- The Wigner representation `g ↦ D^j(g)` of `SU(2)`, `j = k / 2`. -/
 def wignerHom (k : ℕ) : SU2 →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
   toFun g := wigner k g
   map_one' := wigner_one k
   map_mul' := wigner_coe_mul k
 
-/-- The Wigner representation of `SU(2)` at `g` is `D^j(g)`. -/
-theorem wignerHom_apply (k : ℕ) (g : SU2) : wignerHom k g = wigner k g :=
-  rfl
-
 /-- The Wigner representations of `SU(2)` are continuous. -/
 theorem continuous_wignerHom (k : ℕ) : Continuous (wignerHom k) :=
-  (continuous_wigner k).comp continuous_subtype_val
+  (continuous_wigner k).comp continuous_subtypeVal
 
 /-- The matrix coefficients `g ↦ D^j_{ab}(g)` are continuous functions on `SU(2)`. -/
 theorem continuous_wigner_coe_apply (k : ℕ) (a b : Fin (k + 1)) :
     Continuous fun g : SU2 ↦ wigner k g a b :=
-  (continuous_wigner_apply k a b).comp continuous_subtype_val
+  (continuous_wigner_apply k a b).comp continuous_subtypeVal
 
 /-! ### Schur orthogonality -/
 
@@ -188,76 +174,27 @@ omit [μ.IsMulLeftInvariant] in
 theorem integrable_of_continuous {f : SU2 → ℂ} (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-omit [μ.IsMulLeftInvariant] in
-/-- The products `D^j_{ab}(g) conj(D^{j'}_{cd}(g))` are integrable. -/
-theorem integrable_wigner_mul_star_wigner (J K : ℕ) (a b : Fin (J + 1)) (c d : Fin (K + 1)) :
-    Integrable (fun g : SU2 ↦ wigner J g a b * star (wigner K g c d)) μ :=
-  integrable_of_continuous ((continuous_wigner_coe_apply J a b).mul
-    (continuous_star.comp (continuous_wigner_coe_apply K c d)))
-
-variable (μ) in
-/-- The matrix of integrals `A_{ac} = ∫ D^j_{ab}(g) conj(D^{j'}_{cd}(g)) dμ(g)`, that is
-`∫ D^j(g) E_{bd} D^{j'}(g)† dμ(g)` with the matrix unit `E_{bd}`. -/
-def orthoMatrix (J K : ℕ) (b : Fin (J + 1)) (d : Fin (K + 1)) :
-    Matrix (Fin (J + 1)) (Fin (K + 1)) ℂ :=
-  Matrix.of fun a c ↦ ∫ g, wigner J g a b * star (wigner K g c d) ∂μ
-
-/-- **The averaged matrix intertwines**: `D^j(h) A = A D^{j'}(h)` for every `h ∈ SU(2)`, by left
-invariance of `μ` and unitarity of the Wigner matrices. -/
-theorem wigner_mul_orthoMatrix (J K : ℕ) (b : Fin (J + 1)) (d : Fin (K + 1)) (h : SU2) :
-    wigner J h * orthoMatrix μ J K b d = orthoMatrix μ J K b d * wigner K h := by
-  ext a c
-  simp only [mul_apply, orthoMatrix, of_apply]
-  calc ∑ e, wigner J h a e * ∫ g, wigner J g e b * star (wigner K g c d) ∂μ
-      = ∑ e, ∫ g, wigner J h a e * (wigner J g e b * star (wigner K g c d)) ∂μ :=
-        Finset.sum_congr rfl fun e _ ↦ (integral_const_mul _ _).symm
-    _ = ∫ g, ∑ e, wigner J h a e * (wigner J g e b * star (wigner K g c d)) ∂μ :=
-        (integral_finsetSum _ fun e _ ↦
-          (integrable_wigner_mul_star_wigner J K e b c d).const_mul _).symm
-    _ = ∫ g, wigner J ↑(h * g) a b * star (wigner K g c d) ∂μ := by
-        refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
-        dsimp only
-        rw [wigner_coe_mul, mul_apply, Finset.sum_mul]
-        exact Finset.sum_congr rfl fun e _ ↦ by ring
-    _ = ∫ g, wigner J g a b * star (wigner K ↑(h⁻¹ * g) c d) ∂μ := by
-        rw [← integral_mul_left_eq_self (fun g : SU2 ↦ wigner J g a b *
-          star (wigner K ((h⁻¹ * g : SU2) : Matrix (Fin 2) (Fin 2) ℂ) c d)) h]
-        simp only [inv_mul_cancel_left]
-    _ = ∫ g, ∑ e, wigner J g a b * star (wigner K g e d) * wigner K h e c ∂μ := by
-        refine integral_congr_ae (Filter.Eventually.of_forall fun g ↦ ?_)
-        dsimp only
-        rw [wigner_coe_mul, wigner_coe_inv, mul_apply]
-        simp only [conjTranspose_apply, star_sum, star_mul', star_star, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun e _ ↦ by ring
-    _ = ∑ e, ∫ g, wigner J g a b * star (wigner K g e d) * wigner K h e c ∂μ :=
-        integral_finsetSum _ fun e _ ↦ (integrable_wigner_mul_star_wigner J K a b e d).mul_const _
-    _ = ∑ e, (∫ g, wigner J g a b * star (wigner K g e d) ∂μ) * wigner K h e c :=
-        Finset.sum_congr rfl fun e _ ↦ integral_mul_const _ _
+/-- The Wigner representations of `SU(2)` are unitary. -/
+theorem wignerHom_mem_unitaryGroup (k : ℕ) (g : SU2) :
+    wignerHom k g ∈ unitaryGroup (Fin (k + 1)) ℂ :=
+  wigner_mem_unitaryGroup k g.property.1
 
 /-- **Schur orthogonality, distinct spins**: `∫ D^j_{ab}(g) conj(D^{j'}_{cd}(g)) dμ(g) = 0` for
 `j ≠ j'` and every left invariant probability measure `μ` on `SU(2)`. Source: the great
 orthogonality theorem quoted at arXiv:1409.3085v2, lines 92–98. -/
 theorem integral_wigner_mul_star_wigner_of_ne {J K : ℕ} (hJK : J ≠ K) (a b : Fin (J + 1))
-    (c d : Fin (K + 1)) : ∫ g, wigner J g a b * star (wigner K g c d) ∂μ = 0 := by
-  have h := eq_zero_of_forall_wigner_mul_eq hJK (wigner_mul_orthoMatrix (μ := μ) J K b d)
-  exact congrFun (congrFun h a) c
+    (c d : Fin (K + 1)) : ∫ g, wigner J g a b * star (wigner K g c d) ∂μ = 0 :=
+  CompactGroup.integral_mul_star_of_forall_intertwine (continuous_wignerHom K)
+    (continuous_wignerHom J) (wignerHom_mem_unitaryGroup K)
+    (fun _ h ↦ eq_zero_of_forall_wigner_mul_eq hJK h) a b c d
 
-omit [μ.IsMulLeftInvariant] in
-/-- The trace of the averaged matrix: `Σ_a ∫ D^j_{ab}(g) conj(D^j_{ad}(g)) dμ(g) = δ_{bd}`, by
-unitarity. -/
-theorem sum_orthoMatrix_self (k : ℕ) (b d : Fin (k + 1)) :
-    ∑ x, orthoMatrix μ k k b d x x = if b = d then 1 else 0 := by
-  simp only [orthoMatrix, of_apply]
-  rw [← integral_finsetSum _ fun x _ ↦ integrable_wigner_mul_star_wigner k k x b x d]
-  have hpt : ∀ g : SU2, ∑ x, wigner k g x b * star (wigner k g x d) =
-      if b = d then 1 else 0 := fun g ↦ by
-    have hU := conjTranspose_wigner_mul_wigner k (Matrix.mem_unitaryGroup_iff'.1 g.2.1)
-    have := congrFun (congrFun hU d) b
-    simp only [mul_apply, conjTranspose_apply, one_apply] at this
-    rw [Finset.sum_congr rfl fun x _ ↦ mul_comm _ _]
-    exact this.trans (if_congr eq_comm rfl rfl)
-  simp only [hpt]
-  split_ifs <;> simp
+/-- **Every matrix commuting with the Wigner representation of `SU(2)` is a scalar.** -/
+theorem mem_range_scalar_of_forall_wignerHom (k : ℕ) (X : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ)
+    (h : ∀ g, wignerHom k g * X = X * wignerHom k g) :
+    X ∈ Set.range (scalar (Fin (k + 1))) :=
+  ⟨X 0 0, by
+    conv_rhs => rw [eq_smul_one_of_forall_wigner_mul_eq h]
+    rw [scalar_apply, smul_one_eq_diagonal]⟩
 
 /-- **Schur orthogonality, equal spins**: `∫ D^j_{ab}(g) conj(D^j_{cd}(g)) dμ(g) =
 δ_{ac} δ_{bd} / (2j + 1)` for every left invariant probability measure `μ` on `SU(2)`, in the
@@ -266,32 +203,11 @@ arXiv:1409.3085v2, lines 92–98, with `|G|` replaced by the total mass one. -/
 theorem integral_wigner_mul_star_wigner (k : ℕ) (a b c d : Fin (k + 1)) :
     ∫ g, wigner k g a b * star (wigner k g c d) ∂μ =
       if a = c ∧ b = d then ((k : ℂ) + 1)⁻¹ else 0 := by
-  have h := eq_smul_one_of_forall_wigner_mul_eq (wigner_mul_orthoMatrix (μ := μ) k k b d)
-  have hentry : ∀ x y, orthoMatrix μ k k b d x y =
-      if x = y then orthoMatrix μ k k b d 0 0 else 0 := fun x y ↦ by
-    conv_lhs => rw [h]
-    simp [one_apply]
-  have hsum : ∑ x, orthoMatrix μ k k b d x x = ((k : ℂ) + 1) * orthoMatrix μ k k b d 0 0 := by
-    rw [Finset.sum_congr rfl fun x _ ↦ (hentry x x).trans
-      (ite_eq_left_of_eq_true _ _ (eq_self x)), Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    push_cast
-    ring
-  rw [sum_orthoMatrix_self] at hsum
-  have hk : (k : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
-  have h00 : orthoMatrix μ k k b d 0 0 = if b = d then ((k : ℂ) + 1)⁻¹ else 0 := by
-    by_cases hbd : b = d
-    · simp only [hbd, ↓reduceIte] at hsum ⊢
-      exact eq_inv_of_mul_eq_one_left (by rw [mul_comm]; exact hsum.symm)
-    · simp only [hbd, ↓reduceIte] at hsum ⊢
-      exact (mul_eq_zero.1 hsum.symm).resolve_left hk
-  have hac := hentry a c
-  rw [orthoMatrix, of_apply] at hac
-  rw [hac]
-  by_cases hac' : a = c
-  · simp only [hac', ↓reduceIte, true_and]
-    exact h00
-  · simp [hac']
+  have h := CompactGroup.integral_mul_star_self_of_forall_commute (μ := μ)
+    (continuous_wignerHom k) (wignerHom_mem_unitaryGroup k)
+    (mem_range_scalar_of_forall_wignerHom k) a b c d
+  rw [Fintype.card_fin, Nat.cast_add, Nat.cast_one] at h
+  exact h
 
 end SU2Irreps
 

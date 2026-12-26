@@ -8,6 +8,7 @@ import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Complex.Basic
 import QICLean.Algebra.Unitary.SingletMatrix
+import LGTLean.Rep.MatrixRepresentation
 
 /-!
 # The irreducible representations of `SU(2)` on homogeneous polynomials
@@ -100,8 +101,8 @@ theorem coeff_mono (k l : ℕ) (i : Fin (k + 1)) (i' : Fin (l + 1)) :
 theorem eq_sum_mono {k : ℕ} {p : Poly} (hp : p.IsHomogeneous k) :
     p = ∑ i, p.coeff (expo k i) • mono k i := by
   ext t
-  simp only [coeff_sum, coeff_smul, mono, coeff_monomial, smul_eq_mul, mul_ite, mul_one,
-    mul_zero]
+  simp only [coeff_sum, AddMonoidAlgebra.coeff_smul_apply, mono, coeff_monomial, smul_eq_mul,
+    mul_ite, mul_one, mul_zero]
   by_cases ht : t.degree = k
   · rw [Finset.sum_eq_single ⟨t 1, by rw [degree_eq] at ht; omega⟩, expo_of_degree ht]
     · simp
@@ -133,7 +134,7 @@ theorem mat_comp {k l r : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL : MapsDeg k l 
   rw [mat_apply, LinearMap.comp_apply, eq_sum_mono (hL _ (isHomogeneous_mono k i)), map_sum,
     coeff_sum, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun i' _ ↦ ?_
-  rw [map_smul, coeff_smul, smul_eq_mul, mat_apply, mat_apply, mul_comm]
+  rw [map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mat_apply, mat_apply, mul_comm]
 
 theorem mat_add (l k : ℕ) (L L' : Poly →ₗ[ℂ] Poly) :
     mat l k (L + L') = mat l k L + mat l k L' := by
@@ -228,8 +229,8 @@ theorem mat_comp_left {k r : ℕ} {L L' : Poly →ₗ[ℂ] Poly} (hL' : ∀ s, M
     eq_sum_mono (homogeneousComponent_isHomogeneous r (L (mono k i))), map_sum, coeff_sum,
     Matrix.mul_apply]
   refine Finset.sum_congr rfl fun i' _ ↦ ?_
-  simp only [map_smul, coeff_smul, smul_eq_mul, coeff_homogeneousComponent, degree_expo,
-    ↓reduceIte, mat_apply, mul_comm]
+  simp only [map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_homogeneousComponent,
+    degree_expo, ↓reduceIte, mat_apply, mul_comm]
 
 theorem mapsDeg_subst (A : Matrix (Fin 2) (Fin 2) ℂ) (s : ℕ) :
     MapsDeg s s (subst A).toLinearMap :=
@@ -249,17 +250,10 @@ theorem rep_mul_mat {l k : ℕ} (L : Poly →ₗ[ℂ] Poly) (M : Matrix (Fin 2) 
 def linX (B : Matrix (Fin 2) (Fin 2) ℂ) (m : Fin 2) : Poly :=
   ∑ j, B m j • X j
 
-/-- Two matrix-weighted sums compose to the sum weighted by the product matrix. -/
-theorem sum_smul_sum_smul {M : Type*} [AddCommMonoid M] [Module ℂ M]
-    (B C : Matrix (Fin 2) (Fin 2) ℂ) (F : Fin 2 → M) (m : Fin 2) :
-    ∑ j, B m j • ∑ i, C j i • F i = ∑ i, (B * C) m i • F i := by
-  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
-
 theorem subst_linX (A B : Matrix (Fin 2) (Fin 2) ℂ) (m : Fin 2) :
     subst A (linX B m) = linX (B * A) m := by
   simp only [linX, map_sum, map_smul, subst_X]
-  exact sum_smul_sum_smul B A X m
+  exact Matrix.sum_smul_sum_smul B A X m
 
 theorem pderiv_linX (B : Matrix (Fin 2) (Fin 2) ℂ) (m n : Fin 2) :
     pderiv m (linX B n) = C (B n m) := by
@@ -316,7 +310,7 @@ theorem phiMap_subst {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.det = 1) (m : Fin 
     phiMap m (subst A p) = ∑ i, Aᵀ m i • subst A (phiMap i p) := by
   have hlin : ∑ i, Aᵀ m i • linX (eps * A) i = linX eps m := by
     simp only [linX]
-    rw [sum_smul_sum_smul, ← Matrix.mul_assoc, transpose_mul_eps_mul, hA, one_smul]
+    rw [Matrix.sum_smul_sum_smul, ← Matrix.mul_assoc, transpose_mul_eps_mul, hA, one_smul]
   simp only [phiMap_apply, map_add, map_mul, subst_linX, pderiv_subst, smul_add,
     Finset.sum_add_distrib, ← smul_mul_assoc, ← Finset.sum_mul, hlin]
 
@@ -324,7 +318,7 @@ theorem phiMap_subst {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.det = 1) (m : Fin 
 theorem psiMap_subst {A : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.det = 1) (m : Fin 2) (p : Poly) :
     subst A (psiMap m p) = ∑ i, A m i • psiMap i (subst A p) := by
   simp only [psiMap_apply, map_add, map_mul, map_sum, map_smul, subst_X, pderiv_subst, smul_add,
-    Finset.sum_add_distrib, sum_smul_sum_smul (F := fun l ↦ subst A (pderiv l p))]
+    Finset.sum_add_distrib, Matrix.sum_smul_sum_smul (F := fun l ↦ subst A (pderiv l p))]
   rw [← Matrix.mul_assoc, mul_eps_mul_transpose, hA, one_smul, ← linX]
   congr 1
   simp only [← smul_mul_assoc, ← Finset.sum_mul, linX]

@@ -53,55 +53,14 @@ namespace SU2Lattice
 variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀ g, (D g).det = 1)
 
 /-- The fermion number of a site, `n = n_r + n_g`: `0`, `1` and `2` on the three sectors. -/
-def siteNumber : Module.End ℂ SU2Fermion.Site where
-  toFun p := (0, p.2.1, 2 * p.2.2)
-  map_add' p q := by ext <;> simp [mul_add]
-  map_smul' z p := by ext <;> simp; ring
-
-theorem siteNumber_eq : siteNumber = ∑ a, SU2Fermion.number a := by
-  refine LinearMap.ext fun p ↦ ?_
-  refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> (try funext i) <;> (try fin_cases i) <;>
-    simp [siteNumber, SU2Fermion.number, SU2Half.ε, Fin.sum_univ_two, Matrix.mulVec, dotProduct]
-  ring
-
-/-- Creating a fermion raises the fermion number by one. -/
-theorem siteNumber_mul_cdag (a : Fin 2) :
-    siteNumber * SU2Fermion.cdag a = SU2Fermion.cdag a * (siteNumber + 1) := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, siteNumber,
-    SU2Fermion.cdag, LinearMap.coe_mk, AddHom.coe_mk]
-  ext <;> simp [Matrix.mulVec, dotProduct]
-  ring
-
-/-- Annihilating a fermion lowers the fermion number by one. -/
-theorem siteNumber_mul_c (a : Fin 2) :
-    siteNumber * SU2Fermion.c a = SU2Fermion.c a * (siteNumber - 1) := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, siteNumber,
-    SU2Fermion.c, LinearMap.coe_mk, AddHom.coe_mk]
-  ext
-  · simp
-  · simp only [Pi.smul_apply, smul_eq_mul, Prod.snd_sub, mul_eq_mul_right_iff]
-    exact Or.inl (by ring)
-  · simp
-
-/-- The fermion number commutes with the parity. -/
-theorem commute_siteNumber_parity : Commute siteNumber SU2Fermion.parity := by
-  refine LinearMap.ext fun p ↦ ?_
-  simp only [Module.End.mul_apply, siteNumber, SU2Fermion.parity, LinearMap.coe_mk,
-    AddHom.coe_mk]
-
-theorem siteNumber_mem_invariants : siteNumber ∈ (SU2Fermion.matter D).invariants := by
-  refine (Matter.mem_invariants_iff _).mpr fun g ↦ ?_
-  refine LinearMap.ext fun p ↦ ?_
-  change SU2Fermion.secondQ (D g) (siteNumber p) = siteNumber (SU2Fermion.secondQ (D g) p)
-  ext <;> simp [siteNumber]; ring
+abbrev siteNumber : Module.End ℂ SU2Fermion.Site :=
+  FermionFock.totalNumber (Fin 2)
 
 include hD in
 theorem casimir_mem_invariants : SU2Half.casimirL ∈ (SU2Half.gaugeLink D hD).invariants := by
   refine (GaugeLink.mem_invariants_iff _).mpr ⟨fun g ↦ ?_, fun g ↦ ?_⟩ <;>
     refine LinearMap.ext fun p ↦ ?_ <;>
-    simp only [Module.End.mul_apply, SU2Half.casimirL_apply] <;>
+    simp only [mul_apply_eq_comp, SU2Half.casimirL_apply] <;>
     ext <;> simp [SU2Half.gaugeLink]
 
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] (Λ : Lattice V E)
@@ -116,11 +75,11 @@ abbrev StateSpace : Type _ :=
 def system :
     GaugeSystem Λ D (fun _ ↦ Module.End ℂ SU2Half.Space)
       (fun _ ↦ Module.End ℂ SU2Fermion.Site) (Module.End ℂ (StateSpace V E)) :=
-  GaugeSystem.tensor Λ (fun _ ↦ SU2Half.gaugeLink D hD) (fun _ ↦ SU2Fermion.matter D)
+  GaugeSystem.tensor Λ (fun _ ↦ SU2Half.gaugeLink D hD) (fun _ ↦ FermionFock.matter D)
 
 /-- The string elements: the parity of every site. -/
 abbrev τ : V → Module.End ℂ SU2Fermion.Site :=
-  fun _ ↦ SU2Fermion.parity
+  fun _ ↦ FermionFock.parity
 
 variable [LinearOrder V] [Fintype V]
 
@@ -131,21 +90,21 @@ theorem jwAnnihilation_jwCreation (x y : V) (a b : Fin 2) :
       (system D hD Λ).jwCreation τ y b * (system D hD Λ).jwAnnihilation τ x a =
       if x = y ∧ a = b then 1 else 0 := by
   convert GaugeSystem.jwAnnihilation_jwCreation (system D hD Λ)
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (fun _ ↦ SU2Fermion.isCAR D) x y a b
+    (fun _ ↦ FermionFock.isJWString_parity D) (fun _ ↦ FermionFock.isCAR D) x y a b
 
 /-- `{ψ_{x,a}, ψ_{y,b}} = 0`. -/
 theorem jwAnnihilation_anticomm (x y : V) (a b : Fin 2) :
     (system D hD Λ).jwAnnihilation τ x a * (system D hD Λ).jwAnnihilation τ y b +
       (system D hD Λ).jwAnnihilation τ y b * (system D hD Λ).jwAnnihilation τ x a = 0 :=
-  GaugeSystem.jwAnnihilation_anticomm _ (fun _ ↦ SU2Fermion.isJWString_parity D)
-    (fun _ ↦ SU2Fermion.isCAR D) x y a b
+  GaugeSystem.jwAnnihilation_anticomm _ (fun _ ↦ FermionFock.isJWString_parity D)
+    (fun _ ↦ FermionFock.isCAR D) x y a b
 
 /-- `{ψ†_{x,a}, ψ†_{y,b}} = 0`. -/
 theorem jwCreation_anticomm (x y : V) (a b : Fin 2) :
     (system D hD Λ).jwCreation τ x a * (system D hD Λ).jwCreation τ y b +
       (system D hD Λ).jwCreation τ y b * (system D hD Λ).jwCreation τ x a = 0 :=
-  GaugeSystem.jwCreation_anticomm _ (fun _ ↦ SU2Fermion.isJWString_parity D)
-    (fun _ ↦ SU2Fermion.isCAR D) x y a b
+  GaugeSystem.jwCreation_anticomm _ (fun _ ↦ FermionFock.isJWString_parity D)
+    (fun _ ↦ FermionFock.isCAR D) x y a b
 
 variable [Fintype E] {P : Type*} [Fintype P]
 
@@ -157,7 +116,7 @@ def couplings (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℂ) (
   electric _ := (g2 / 2) • SU2Half.casimirL
   electric_mem _ := Subalgebra.smul_mem _ (casimir_mem_invariants D hD) _
   mass v := m v • siteNumber
-  mass_mem _ := Subalgebra.smul_mem _ (siteNumber_mem_invariants D) _
+  mass_mem _ := Subalgebra.smul_mem _ (FermionFock.totalNumber_mem_invariants D) _
   plaquette := plaq
   plaquetteCoupling := β
   hop := Sum.elim
@@ -192,7 +151,7 @@ theorem commute_gauge_hamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P �
     Commute ((system D hD Λ).gauge g : Module.End ℂ (StateSpace V E))
       (hamiltonian D hD Λ plaq β g2 m t t') :=
   (couplings D hD Λ plaq β g2 m t t').commute_gauge_fermionicHamiltonian τ
-    (fun _ ↦ SU2Fermion.parity_mem_invariants D) g
+    (fun _ ↦ FermionFock.parity_mem_invariants D) g
 
 end SU2Lattice
 

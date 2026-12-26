@@ -16,7 +16,7 @@ projection `ω = ∏_ℓ (1 + Z_ℓ)/2` onto the configuration `|L = 0⟩` witho
 enlarged physical space: every `Ψ'` obeying the `ℤ₂` Gauss laws `Θ_s Ψ' = Ψ'` and the dual Gauss
 law `(∏_{ℓ ∈ p} Z_ℓ) Ψ' = Ψ'` on every closed path is `W` applied to `(1 ⊗ ω) Ψ'`, up to the
 factor `2` on a closed lattice and exactly with an outside vertex. This is the decomposition
-`|Ψ'⟩ = 2^{-N_v/2} Σ_L e^{iπ n_L} |Ψ⟩ ⊗ |L⟩` of arXiv:1805.05347, lines 414–431, whose loop
+`|Ψ'⟩ = 2^{-N_v/2} Σ_L e^{iπ n_L} |Ψ⟩ ⊗ |L⟩` of arXiv:1805.05347, lines 414–436, whose loop
 patterns `L` are created from `|L = 0⟩` by the operators `A_x`.
 
 The proof does not use the loop patterns. With a path `π_v` from a base vertex to every vertex
@@ -57,30 +57,6 @@ namespace LGT
 
 open Z2Extension
 open scoped Finset
-
-namespace Lattice.Path
-
-variable {V E : Type*} {Λ : Lattice V E}
-
-theorem linkList_append : ∀ {x y z : V} (p : Λ.Path x y) (r : Λ.Path y z),
-    (p.append r).linkList = p.linkList ++ r.linkList
-  | _, _, _, .nil _, _ => rfl
-  | _, _, _, .forward e p, r => by
-    simp only [Lattice.Path.append, linkList_forward, linkList_append p r, List.cons_append]
-  | _, _, _, .backward e p, r => by
-    simp only [Lattice.Path.append, linkList_backward, linkList_append p r, List.cons_append]
-
-theorem linkList_reverse : ∀ {x y : V} (p : Λ.Path x y),
-    p.reverse.linkList = p.linkList.reverse
-  | _, _, .nil _ => rfl
-  | _, _, .forward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_backward,
-      linkList_nil, linkList_forward, List.reverse_cons]
-  | _, _, .backward e p => by
-    rw [Lattice.Path.reverse, linkList_append, linkList_reverse p, linkList_forward,
-      linkList_nil, linkList_backward, List.reverse_cons]
-
-end Lattice.Path
 
 /-! ### Commuting involutions -/
 
@@ -268,7 +244,7 @@ theorem zString_eq_prod {x y : V} (p : Λ.Path x y) :
   rfl
 
 /-- **The projection onto the configuration without loops**,
-`ω = |L = 0⟩⟨L = 0| = ∏_ℓ (1 + Z_ℓ)/2` (arXiv:1805.05347, line 417). -/
+`ω = |L = 0⟩⟨L = 0| = ∏_ℓ (1 + Z_ℓ)/2` (arXiv:1805.05347, line 418). -/
 def zeroLoop [Fintype E] : Q :=
   letI := zAlgebraCommRing q hq
   ((∏ e, halfProj 1 (zOf q e) : zAlgebra q) : Q)
@@ -440,7 +416,7 @@ theorem z2Average_mul_tmul_zeroLoop_mul_eq (S : Finset V) {b : V} (π : ∀ v, �
 /-- **`W` maps onto the enlarged physical space of a closed lattice**: on a connected lattice,
 every `Ψ'` obeying the `ℤ₂` Gauss laws and the dual Gauss law on every closed path satisfies
 `(Σ_s Θ_s)(1 ⊗ ω) Ψ' = 2 Ψ'`, so `Ψ' = W(½ (1 ⊗ ω) Ψ')` is the image under `W` of a state of
-the original system tensored with `|L = 0⟩`. Source: arXiv:1805.05347, lines 414–431. -/
+the original system tensored with `|L = 0⟩`. Source: arXiv:1805.05347, lines 414–436. -/
 theorem z2Average_mul_tmul_zeroLoop_mul [Nonempty V] (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     {Ψ : 𝒜 ⊗[ℂ] Q} (hG : ∀ s, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)
     (hZ : ∀ (x : V) (p : Λ.Path x x), (1 ⊗ₜ zString q p) * Ψ = Ψ) :
@@ -455,7 +431,7 @@ theorem z2Average_mul_tmul_zeroLoop_mul [Nonempty V] (hconn : ∀ x y : V, Nonem
 /-- **`W` maps onto the enlarged physical space with an outside vertex**: when the Gauss laws are
 not imposed at the vertex `o`, every `Ψ'` obeying the `ℤ₂` Gauss laws at the other vertices and the
 dual Gauss law on every closed path satisfies `(Σ_s Θ_s)(1 ⊗ ω) Ψ' = Ψ'`: `Ψ' = W((1 ⊗ ω) Ψ')`.
-Source: arXiv:1805.05347, lines 414–431, with the dangling links of Fig. 3a. -/
+Source: arXiv:1805.05347, lines 414–436, with the dangling links of Fig. 3a. -/
 theorem z2Average_mul_tmul_zeroLoop_mul_singleton (hconn : ∀ x y : V, Nonempty (Λ.Path x y))
     (o : V) {Ψ : 𝒜 ⊗[ℂ] Q}
     (hG : ∀ s ∈ fixingSet {o}, (GS.z2Gauge hJW q hq s : 𝒜 ⊗[ℂ] Q) * Ψ = Ψ)

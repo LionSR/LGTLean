@@ -27,7 +27,7 @@ the plaquette holonomy, which takes the values `2` (identity), `-1` (rotations) 
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 308–309 and 645–678 (the group, the
 matrices `D^{(2)}(ξ_α)`, `D^{(2)}(ξ_α σ)`, and the three conjugacy classes, line 678), and
-`discmag`, lines 588–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1098,
+`discmag`, lines 593–601; Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095,
 the `D₃` lattice gauge theory.
 
 ## Main definitions
@@ -103,12 +103,6 @@ theorem trace_rep (x : DihedralGroup 3) :
   rw [trace_rep_eq, trace_repZ, one_def]
   split_ifs <;> simp
 
-/-- The character takes the values `2`, `-1` and `0`. -/
-theorem trace_rep_mem (x : DihedralGroup 3) : (rep x).trace = 2 ∨ (rep x).trace = -1 ∨
-    (rep x).trace = 0 := by
-  rw [trace_rep]
-  split_ifs <;> simp
-
 theorem rep_r_one : rep (r 1) = !![0, -1; 1, -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [rep, repZ, rotMat, R]
@@ -150,10 +144,6 @@ variable {L : ℕ} [NeZero L]
 /-- The pure `D₃` gauge theory on the `L × L` square torus, links in the group-element basis. -/
 abbrev system := GroupElement.pureSystem (𝕜 := ℂ) rep (squareTorus L)
 
-/-- The character of the two-dimensional representation is a class function. -/
-theorem trace_rep_conj (g k : DihedralGroup 3) : (rep (k * g * k⁻¹)).trace = (rep g).trace := by
-  rw [map_mul, map_mul, Matrix.trace_mul_cycle, ← map_mul, ← map_mul, inv_mul_cancel, one_mul]
-
 /-- A Kogut–Susskind Hamiltonian of the pure `D₃` theory: on every link the electric operator of
 a class function `c`, and at every vertex the plaquette term with coupling `-β`. -/
 def couplings (c : DihedralGroup 3 → ℂ) (hc : ∀ g k, c (k * g * k⁻¹) = c g) (β : ℂ) :
@@ -176,7 +166,7 @@ theorem commute_gauge_hamiltonian (c : DihedralGroup 3 → ℂ) (hc : ∀ g k, c
 omit [NeZero L] in
 /-- **A plaquette operator multiplies a configuration by the character of the plaquette
 holonomy**, which is `2`, `-1` or `0` according to its conjugacy class. Source:
-arXiv:1409.3085v2, `discmag`, lines 588–601. -/
+arXiv:1409.3085v2, `discmag`, lines 593–601. -/
 theorem plaquette_tensorBasis (v : ZMod L × ZMod L) (m : ZMod L × ZMod L → Unit)
     (g : (ZMod L × ZMod L) × Bool → DihedralGroup 3) :
     (system (L := L)).wilsonLoop (squarePlaquette v) (tensorBasis ℂ m g) =

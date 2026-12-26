@@ -26,10 +26,11 @@ square lattice of a rectangle, whose dual is the `m × n` Ising model with field
 plaquettes: an inner link is the coupling `σ^x σ^x` of the two plaquettes it separates.
 
 Wegner's duality is not stated in the sources of this library. ArXiv:1503.02312v2, lines
-1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only. The
-classical references are F. J. Wegner, *Duality in generalized Ising models and phase
-transitions without local order parameters*, J. Math. Phys. 12 (1971) 2259, and J. B. Kogut,
-*An introduction to lattice gauge theory and spin systems*, Rev. Mod. Phys. 51 (1979) 659.
+1043–1054, mentions the self-duality of the `ℤ_N` theory in `3 + 1` dimensions only, which is
+proved in `LGTLean/Examples/CubicSelfDuality.lean`. The classical references are F. J. Wegner,
+*Duality in generalized Ising models and phase transitions without local order parameters*,
+J. Math. Phys. 12 (1971) 2259, and J. B. Kogut, *An introduction to lattice gauge theory and spin
+systems*, Rev. Mod. Phys. 51 (1979) 659.
 Here the duality is proved, not cited.
 
 **Scope restriction (open rectangle):** the isomorphism is proved under the two hypotheses on
@@ -172,7 +173,7 @@ theorem configBasis_repr_dualityMap (x : DualSpace P) (q : (V → Unit) × (E �
   have h : Finsupp.lapply q ∘ₗ (configBasis V E).repr.toLinearMap ∘ₗ dualityMap Λ plaq =
       Finsupp.lapply (fluxMap Λ plaq q.2) ∘ₗ (dualBasis P).repr.toLinearMap :=
     (dualBasis P).ext fun μ ↦ by
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, dualityMap,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, dualityMap,
         Module.Basis.constr_basis, map_sum, Finsupp.lapply_apply, Module.Basis.repr_self]
       have hr : ∀ g, (configBasis V E).repr (tensorBasis ℂ (fun _ ↦ ()) g) q =
           if q.2 = g then 1 else 0 := fun g ↦ by
@@ -300,7 +301,7 @@ theorem hamiltonian_comp_dualityMap [Finite V] (κ β : ℂ) :
   simp only [LinearMap.comp_apply] at h1 h2
   simp only [electricHamiltonian, magneticHamiltonian, dualHamiltonian, electric_eq, map_sub,
     map_one, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.sum_apply, Module.End.one_apply, map_sum, map_smul, h1, h2]
+    LinearMap.sum_apply, one_apply_eq_self, map_sum, map_smul, h1, h2]
 
 omit [DecidableEq V] [DecidableEq E] [DecidableEq P] [Fintype V] [Fintype E] [Fintype P] in
 theorem gaugeAct_eq_mul (k : V → ℤˣ) (g : E → ℤˣ) :

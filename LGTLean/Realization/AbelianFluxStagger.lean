@@ -132,7 +132,7 @@ theorem sum_stagger_mul [StarRing 𝕜] (φ ψ : (E → Λ) →₀ 𝕜) :
 theorem conj_stagger_diagEnd (f : (E → Λ) → 𝕜) :
     (stagger 𝕜 s).conjAlgEquiv 𝕜 (diagEnd f) = diagEnd (f ∘ staggerFlux s) :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       stagger_symm, stagger_single, diagEnd_single, staggerFlux_staggerFlux, Function.comp_apply]
 
 /-- A single sign `±1` acts on an even function as the identity. -/
@@ -159,14 +159,14 @@ theorem conj_stagger_diagEnd_sum_of_even [Fintype E] (f : E → Λ → 𝕜)
 theorem conj_stagger_raise (u : E → Λ) :
     (stagger 𝕜 s).conjAlgEquiv 𝕜 (raise u) = raise (staggerFlux s u) :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       stagger_symm, stagger_single, raise_single, map_add, staggerFlux_staggerFlux]
 
 /-- **Conjugation of the lowering operator**: lowering by `u` becomes lowering by `s • u`. -/
 theorem conj_stagger_lower (u : E → Λ) :
     (stagger 𝕜 s).conjAlgEquiv 𝕜 (lower u) = lower (staggerFlux s u) :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       stagger_symm, stagger_single, lower_single, map_sub, staggerFlux_staggerFlux]
 
 /-- Raising by `-u` is lowering by `u`. -/
@@ -178,7 +178,7 @@ theorem raise_neg {X : Type*} [AddCommGroup X] (u : X) : raise (𝕜 := 𝕜) (-
 theorem raise_mul_raise {X : Type*} [AddCommGroup X] (u u' : X) :
     raise (𝕜 := 𝕜) u * raise u' = raise (u + u') :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, raise_single, add_assoc, add_comm u' u]
+    simp only [mul_apply_eq_comp, raise_single, add_assoc, add_comm u' u]
 
 /-- Lowering by `u` is raising by `-u`. -/
 theorem lower_eq_raise_neg {X : Type*} [AddCommGroup X] (u : X) :

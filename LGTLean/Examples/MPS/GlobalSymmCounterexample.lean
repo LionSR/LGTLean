@@ -79,7 +79,7 @@ theorem not_conj_diagonal (x : Fin 2 → ℂ) (hx : ∀ i, x i ≠ 0) :
 theorem conj_swap : !![0, 1; 1, 0] * A * !![0, 1; 1, 0] = -A := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [A, mul_apply, Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct]
+    simp [A, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply, vecMul, dotProduct]
 
 end GlobalSymmCounterexample
 

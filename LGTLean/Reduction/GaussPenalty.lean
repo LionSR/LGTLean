@@ -76,8 +76,8 @@ omit [Fintype ι] in
 theorem gauss_apply_of_shifts {V : Module.End 𝕜 M} {δ : ι → 𝕜} (hV : Shifts G V δ) {v : M}
     (hv : IsGaugeInvariant G v) (n : ι) : G n (V v) = δ n • V v := by
   have h := LinearMap.congr_fun (hV n) v
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-    Module.End.one_apply, hv n, zero_add, map_smul] at h
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+    one_apply_eq_self, hv n, zero_add, map_smul] at h
   exact h
 
 theorem penalty_apply_of_isGaugeInvariant (lam : 𝕜) {v : M} (hv : IsGaugeInvariant G v) :
@@ -88,7 +88,7 @@ theorem penalty_apply_of_isGaugeInvariant (lam : 𝕜) {v : M} (hv : IsGaugeInva
 theorem penalty_apply_of_shifts (lam : 𝕜) {V : Module.End 𝕜 M} {δ : ι → 𝕜} (hV : Shifts G V δ)
     {v : M} (hv : IsGaugeInvariant G v) :
     penalty G lam (V v) = (lam * ∑ n, δ n ^ 2) • V v := by
-  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, Module.End.mul_apply,
+  simp only [penalty, LinearMap.smul_apply, LinearMap.sum_apply, mul_apply_eq_comp,
     gauss_apply_of_shifts hV hv, map_smul, smul_smul, ← Finset.sum_smul, Finset.mul_sum, sq]
 
 /-- **`V` maps the gauge-invariant sector into the eigenspace `λ c` of the penalty**, when every
@@ -115,7 +115,7 @@ theorem proj_apply_eq_zero {κ : Type*} [Fintype κ] {lam c : 𝕜} (hlc : lam *
     (hPH : Commute P (penalty G lam)) {v : M} (hv : IsGaugeInvariant G v) :
     P ((∑ k, V k) v) = 0 := by
   refine eq_zero_of_penalty_eq_smul (lam := lam) hlc (hP _) ?_
-  rw [← Module.End.mul_apply, ← hPH.eq, Module.End.mul_apply, penalty_apply_sum lam c hV hc hv,
+  rw [← mul_apply_eq_comp, ← hPH.eq, mul_apply_eq_comp, penalty_apply_sum lam c hV hc hv,
     map_smul]
 
 /-- **The second-order term is `-(λ c)⁻¹ P V² P`**: for any operator `R` that inverts the
@@ -126,7 +126,13 @@ theorem secondOrder_eq {κ : Type*} [Fintype κ] (lam c : 𝕜) {V : κ → Modu
     (P R : Module.End 𝕜 M) (hR : ∀ w, penalty G lam w = (lam * c) • w → R w = (lam * c)⁻¹ • w)
     {v : M} (hv : IsGaugeInvariant G v) :
     -(P * (∑ k, V k) * R * (∑ k, V k)) v = -(lam * c)⁻¹ • (P * (∑ k, V k) * (∑ k, V k)) v := by
-  simp only [Module.End.mul_apply, hR _ (penalty_apply_sum lam c hV hc hv), map_smul, neg_smul]
+  simp only [mul_apply_eq_comp, hR _ (penalty_apply_sum lam c hV hc hv), map_smul, neg_smul]
+
+omit [Fintype ι] in
+/-- A scalar multiple of an operator shifting the Gauss generators by `δ` shifts them by `δ`. -/
+theorem Shifts.smul {V : Module.End 𝕜 M} {δ : ι → 𝕜} (hV : Shifts G V δ) (a : 𝕜) :
+    Shifts G (a • V) δ := fun n ↦ by
+  rw [mul_smul_comm, hV n, smul_mul_assoc]
 
 omit [Fintype ι] in
 /-- Products of terms shift by the sum of the shifts. -/
@@ -156,7 +162,7 @@ theorem proj_mul_apply_eq_zero {V W : Module.End 𝕜 M} {δ δ' : ι → 𝕜} 
     (hv : IsGaugeInvariant G v) : P ((V * W) v) = 0 := by
   obtain ⟨n, hn⟩ := Function.ne_iff.mp hδ
   have h := hP ((V * W) v) n
-  rw [← Module.End.mul_apply, ← (hPG n).eq, Module.End.mul_apply,
+  rw [← mul_apply_eq_comp, ← (hPG n).eq, mul_apply_eq_comp,
     gauss_apply_of_shifts (hV.mul hW) hv n, map_smul] at h
   rw [← inv_smul_smul₀ hn (P ((V * W) v)), h, smul_zero]
 

@@ -66,14 +66,6 @@ def IsForwardSimple : ∀ {x y : V}, Λ.Path x y → Prop
   | _, _, .forward e p => e ∉ p.links ∧ IsForwardSimple p
   | _, _, .backward _ _ => False
 
-theorem links_append : ∀ {x y z : V} (p : Λ.Path x y) (q : Λ.Path y z),
-    (p.append q).links = p.links ∪ q.links
-  | _, _, _, .nil _, q => by simp [append, links]
-  | _, _, _, .forward e p, q => by
-    simp [append, links, links_append p q, Finset.insert_union]
-  | _, _, _, .backward e p, q => by
-    simp [append, links, links_append p q, Finset.insert_union]
-
 /-- A forward-simple path follows no link twice. -/
 theorem IsForwardSimple.card_links : ∀ {x y : V} {p : Λ.Path x y}, p.IsForwardSimple →
     p.links.card = p.length
@@ -108,16 +100,16 @@ variable {𝕜 : Type*} [CommRing 𝕜] {G : Type*} [Group G] {n : Type*} [Finty
 theorem commute_matterEmb_wilsonLine (v : V) (b : AM v) :
     ∀ {x y : V} (p : Λ.Path x y) (i j : n), Commute (S.matterEmb v b) (S.wilsonLine p i j)
   | _, _, .nil _, i, j => by
-    simp only [wilsonLine_nil, one_apply]
+    simp only [wilsonLine_nil, Matrix.one_apply]
     split_ifs
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e p, i, j => by
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       ((S.link_matter_commute e v _ b).symm).mul_right (commute_matterEmb_wilsonLine v b p k j)
   | _, _, .backward e p, i, j => by
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       ((S.link_matter_commute e v _ b).symm).mul_right (commute_matterEmb_wilsonLine v b p k j)
 
@@ -126,20 +118,46 @@ theorem commute_linkEmb_wilsonLine [DecidableEq E] {e : E} (a : AL e) :
     ∀ {x y : V} (p : Λ.Path x y), e ∉ p.links → ∀ i j : n,
       Commute (S.linkEmb e a) (S.wilsonLine p i j)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply]
+    simp only [wilsonLine_nil, Matrix.one_apply]
     split_ifs
     · exact Commute.one_right _
     · exact Commute.zero_right _
   | _, _, .forward e' p, h, i, j => by
     simp only [Lattice.Path.links, Finset.mem_insert, not_or] at h
-    rw [wilsonLine_forward, mul_apply]
+    rw [wilsonLine_forward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       (S.link_commute h.1 _ _).mul_right (commute_linkEmb_wilsonLine a p h.2 k j)
   | _, _, .backward e' p, h, i, j => by
     simp only [Lattice.Path.links, Finset.mem_insert, not_or] at h
-    rw [wilsonLine_backward, mul_apply]
+    rw [wilsonLine_backward, Matrix.mul_apply]
     exact Commute.sum_right _ _ _ fun k _ ↦
       (S.link_commute h.1 _ _).mul_right (commute_linkEmb_wilsonLine a p h.2 k j)
+
+section Strings
+
+variable (τ : ∀ v, AM v)
+
+/-- The entries of a Wilson line commute with the strings. -/
+theorem commute_wilsonLine_jwStringOn {x y : V} (p : Λ.Path x y) (i j : n) (s : Finset V) :
+    Commute (S.wilsonLine p i j) (S.jwStringOn τ s) :=
+  Finset.noncommProd_commute _ _ _ _ fun l _ ↦
+    (S.commute_matterEmb_wilsonLine l (τ l) p i j).symm
+
+variable [LinearOrder V] [Fintype V]
+
+/-- The entries of a Wilson line commute with the global creation operators. -/
+theorem commute_wilsonLine_jwCreation {x y : V} (p : Λ.Path x y) (i j : n) (z : V) (c : n) :
+    Commute (S.wilsonLine p i j) (S.jwCreation τ z c) :=
+  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
+    (S.commute_matterEmb_wilsonLine z _ p i j).symm
+
+/-- The entries of a Wilson line commute with the global annihilation operators. -/
+theorem commute_wilsonLine_jwAnnihilation {x y : V} (p : Λ.Path x y) (i j : n) (z : V)
+    (c : n) : Commute (S.wilsonLine p i j) (S.jwAnnihilation τ z c) :=
+  (S.commute_wilsonLine_jwStringOn τ p i j _).mul_right
+    (S.commute_matterEmb_wilsonLine z _ p i j).symm
+
+end Strings
 
 section Mass
 
@@ -320,11 +338,6 @@ theorem commute_linkEmb_fluxFree {e : E} (a : AL e) {s : Finset E} (he : e ∉ s
   Finset.noncommProd_commute _ _ _ _ fun e' he' ↦
     S.link_commute (by rintro rfl; exact he he') _ _
 
-omit [DecidableEq E] [Fintype E] in
-theorem commute_matterEmb_fluxFree {v : V} (b : AM v) (s : Finset E) :
-    Commute (S.matterEmb v b) (S.fluxFree P₀ s) :=
-  Finset.noncommProd_commute _ _ _ _ fun e _ ↦ (S.link_matter_commute e v _ b).symm
-
 omit [Fintype E] in
 theorem fluxFree_insert {e : E} {s : Finset E} (he : e ∉ s) :
     S.fluxFree P₀ (insert e s) = S.linkEmb e (P₀ e) * S.fluxFree P₀ s :=
@@ -365,13 +378,13 @@ theorem electric_mul_wilsonLine_mul_proj
         S.wilsonLine p i j * S.electric C * S.fluxFree P₀ p.links +
           (c * p.length) • (S.wilsonLine p i j * S.fluxFree P₀ p.links)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
+    simp only [wilsonLine_nil, Matrix.one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
       zero_smul, add_zero]
     split_ifs <;> simp
   | _, _, .forward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := hp
     have ih := electric_mul_wilsonLine_mul_proj hCU hCP₀ hCP p hp
-    simp only [wilsonLine_forward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_forward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -402,13 +415,13 @@ theorem electric_mul_wilsonLine_mul_proj_of_card
         S.wilsonLine p i j * S.electric C * S.fluxFree P₀ p.links +
           (c * p.length) • (S.wilsonLine p i j * S.fluxFree P₀ p.links)
   | _, _, .nil _, _, i, j => by
-    simp only [wilsonLine_nil, one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
+    simp only [wilsonLine_nil, Matrix.one_apply, Lattice.Path.length, Nat.cast_zero, mul_zero,
       zero_smul, add_zero]
     split_ifs <;> simp
   | _, _, .forward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
     have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
-    simp only [wilsonLine_forward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_forward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -423,7 +436,7 @@ theorem electric_mul_wilsonLine_mul_proj_of_card
   | _, _, .backward e p, hp, i, j => by
     obtain ⟨he, hp⟩ := Lattice.Path.notMem_links_of_card p e hp
     have ih := electric_mul_wilsonLine_mul_proj_of_card hCU hCUrev hCP₀ p hp
-    simp only [wilsonLine_backward, mul_apply, Lattice.Path.links, Lattice.Path.length,
+    simp only [wilsonLine_backward, Matrix.mul_apply, Lattice.Path.links, Lattice.Path.length,
       S.fluxFree_insert P₀ he, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -535,7 +548,7 @@ theorem strongCoupling_fermionHopping (hNτ : ∀ v, Commute (N v) (τ v))
   have hm := LinearMap.congr_fun (S'.matterNumber_mul_fermionHopping τ N hNτ hN₁ hN₂ m p) ω
   have he := LinearMap.congr_fun
     (S'.electric_mul_fermionHopping_mul_proj C P₀ c τ hCU hCP₀ hCP p hp) ω
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, hQ,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, hQ,
     Module.algebraMap_end_apply] at hm he
   have h0 : S'.fermionHopping τ p ((∑ v, m v • S'.matterEmb v (N v)) ω) +
       S'.fermionHopping τ p (S'.electric C ω) = E₀ • S'.fermionHopping τ p ω := by
@@ -565,7 +578,7 @@ theorem electric_wilsonLine_of_card
     S'.electric C (S'.wilsonLine p i j ω) = (E₀ + c * p.length) • S'.wilsonLine p i j ω := by
   have h := LinearMap.congr_fun
     (S'.electric_mul_wilsonLine_mul_proj_of_card C P₀ c hCU hCUrev hCP₀ p hp i j) ω
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply, hQ, hω,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply, hQ, hω,
     map_smul] at h
   rw [h, add_smul]
 

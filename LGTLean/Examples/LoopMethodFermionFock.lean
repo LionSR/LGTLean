@@ -241,7 +241,7 @@ theorem loopOn_occupiedLow (v : EuclideanSpace ℂ κ) :
 the Fock space, if `8 Σ_s |ε_s| ≤ Δ` and `ν` is an eigenvalue of `W_□ + W_□†`, then
 `H = H₀ + V` on the sector of one fermion of each species has an eigenvalue within
 `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν`. Source:
-arXiv:1303.5040v3, lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+arXiv:1303.5040v3, lines 1114–1139. -/
 theorem exists_eigenvalue_fockPlaquette {Δ : ℝ} (hΔ : 0 < Δ) (ε : σ → ℝ)
     (h8 : 8 * ∑ s, |ε s| ≤ Δ) {ν : ℝ} {v : EuclideanSpace ℂ κ} (hv : v ≠ 0)
     (hν : toEuclideanLin (plaquetteMatrix W + (plaquetteMatrix W)ᴴ) v = (ν : ℂ) • v) :
@@ -316,11 +316,11 @@ theorem eq_occupied_of_mem_lowSpace (he : Function.Surjective e)
   set w : EuclideanSpace ℂ (Finset n × κ) :=
     ((u : (fockPlaquette e rest hW hWW).sector) : EuclideanSpace ℂ (Finset n × κ))
   have hl : ∀ s, (hilbertCAR n κ).number (e (s, rest s)) w = w :=
-    (FermionPlaquette.mem_lowSpace _).mp u.2
+    (FermionPlaquette.mem_lowSpace _).mp u.property
   have hc : ∀ s, ∑ x, (hilbertCAR n κ).number (e (s, x)) w = w := fun s ↦
     ((CARFamily.count_apply _ _ _).symm.trans
       ((fockPlaquette e rest hW hWW).count_apply_of_mem
-        (u : (fockPlaquette e rest hW hWW).sector).2 s))
+        (u : (fockPlaquette e rest hW hWW).sector).property s))
   ext ⟨S, k⟩
   rw [occupied_apply]
   by_cases hS : S = restSet e rest
@@ -389,7 +389,7 @@ eigenvalues of `H = H₀ + V` on the sector decreasingly, `λ₀ ≥ ⋯ ≥ λ_
 plaquette `W_□ + W_□†` on `ℂ^κ` decreasingly, `ν₀ ≥ ⋯ ≥ ν_{|κ|-1}`. Then the `k`-th lowest
 eigenvalue `λ_{N-1-k}` of `H` lies within `2048 (Σ_s |ε_s|)⁶ / Δ⁵` of
 `-2 Σ_s ε_s² / Δ + 2 Σ_s ε_s⁴ / Δ³ - (Σ_s ε_s⁴ / Δ³) ν_k`. Source: arXiv:1303.5040v3,
-lines 1114–1139; Bravyi–DiVincenzo–Loss, arXiv:1105.0675. -/
+lines 1114–1139. -/
 theorem abs_eigenvalues_fockPlaquette_sub_le (he : Function.Surjective e) {Δ : ℝ} (hΔ : 0 < Δ)
     (ε : σ → ℝ) (h8 : 8 * ∑ s, |ε s| ≤ Δ) {N : ℕ}
     (hN : Module.finrank ℂ (fockPlaquette e rest hW hWW).sector = N) {i : Fin N}

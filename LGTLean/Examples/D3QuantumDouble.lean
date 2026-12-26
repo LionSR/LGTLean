@@ -22,7 +22,7 @@ therefore has dimension eight, the number of anyon types of `D(D₃)`.
 
 Sources: Zohar and Burrello, arXiv:1409.3085v2, lines 603–605 (the ground state of the magnetic
 Hamiltonian of a finite group is that of Kitaev's quantum double) and lines 645–678 (the group
-`D₃`); Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1098, the `D₃` lattice
+`D₃`); Bender, Zohar, Farace and Cirac, arXiv:1804.02082v1, lines 634–1095, the `D₃` lattice
 gauge theory. The torus degeneracy is not stated in these sources (Kitaev, Ann. Phys. 303 (2003)
 2); here it is computed.
 
@@ -30,7 +30,7 @@ The character of the two-dimensional representation `LGT.D3.rep` is `2` at the i
 the rotations and `0` at the reflections, so it attains the dimension only at the identity. For
 `β > 0` the gauge-invariant ground space of the magnetic Hamiltonian `-β Σ_p (W_p + W_p†)` in this
 representation is therefore the ground space of the quantum double (arXiv:1409.3085v2, lines
-600–605), and it has dimension eight on the torus.
+601–605), and it has dimension eight on the torus.
 
 **Scope restriction (torus):** see `docs/paper-gaps/qd_torus_scope.tex`.
 
@@ -79,7 +79,7 @@ theorem re_trace_rep_le (x : DihedralGroup 3) : (rep x).trace.re ≤ Fintype.car
   split_ifs <;> norm_num
 
 /-- **The character of the two-dimensional representation attains the dimension `2` only at the
-identity**, the condition of arXiv:1409.3085v2, lines 600–601. -/
+identity**, the condition of arXiv:1409.3085v2, line 601. -/
 theorem eq_one_of_re_trace_rep_eq (x : DihedralGroup 3)
     (h : (rep x).trace.re = Fintype.card (Fin 2)) : x = 1 := by
   by_contra hx
@@ -89,7 +89,7 @@ theorem eq_one_of_re_trace_rep_eq (x : DihedralGroup 3)
 /-- **The gauge-invariant ground space of the magnetic Hamiltonian of `D₃`**, in the
 two-dimensional representation and for `β > 0`, is the ground space of the quantum double: the
 gauge-invariant eigenspace of `-β Σ_p (W_p + W_p†)` at its least eigenvalue `-4βL²`. Source:
-arXiv:1409.3085v2, lines 600–605. -/
+arXiv:1409.3085v2, lines 601–605. -/
 theorem quantumDoubleGroundSpace_eq_physical_inf_eigenspace_magneticHamiltonian {β : ℝ}
     (hβ : 0 < β) :
     GroupElement.quantumDoubleGroundSpace ℂ (DihedralGroup 3) (squareTorus L)

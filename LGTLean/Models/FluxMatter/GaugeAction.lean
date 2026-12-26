@@ -91,7 +91,7 @@ theorem IsMonomialShift.of_apply {δ : M} {H : Module.End 𝕜 (StateSpace 𝕜 
   fun p ↦ ⟨κ p, σ p, hH p, hσ p⟩
 
 theorem isMonomialShift_one : IsMonomialShift (𝕜 := 𝕜) Q 0 1 :=
-  fun p ↦ ⟨1, p, by rw [Module.End.one_apply, one_smul], fun _ ↦ (add_zero _).symm⟩
+  fun p ↦ ⟨1, p, by rw [one_apply_eq_self, one_smul], fun _ ↦ (add_zero _).symm⟩
 
 theorem isMonomialShift_of_mem_diagonalOps {D : Module.End 𝕜 (StateSpace 𝕜 F V E)}
     (hD : D ∈ diagonalOps 𝕜 F V E) : IsMonomialShift Q 0 D := fun p ↦
@@ -104,7 +104,7 @@ theorem IsMonomialShift.mul {δ₁ δ₂ : M} {H₁ H₂ : Module.End 𝕜 (Stat
   obtain ⟨κ₂, q₂, hq₂, h₂'⟩ := h₂ p
   obtain ⟨κ₁, q₁, hq₁, h₁'⟩ := h₁ q₂
   refine ⟨κ₂ * κ₁, q₁, ?_, fun h ↦ ?_⟩
-  · rw [Module.End.mul_apply, hq₂, map_smul, hq₁, smul_smul]
+  · rw [mul_apply_eq_comp, hq₂, map_smul, hq₁, smul_smul]
   · rw [h₁' (right_ne_zero_of_mul h), h₂' (left_ne_zero_of_mul h)]
     abel
 
@@ -134,7 +134,7 @@ theorem IsMonomialShift.commute {H D : Module.End 𝕜 (StateSpace 𝕜 F V E)}
     Commute H D := by
   refine (tensorBasisBasis 𝕜 (fun _ : V ↦ Bool) (fun _ : E ↦ F)).ext fun p ↦ ?_
   obtain ⟨κ, q, hq, hQ⟩ := hH p
-  simp only [tensorBasisBasis_apply, Module.End.mul_apply, hD, map_smul, hq, smul_smul]
+  simp only [tensorBasisBasis_apply, mul_apply_eq_comp, hD, map_smul, hq, smul_smul]
   by_cases h : κ = 0
   · simp [h]
   · rw [hQ h, add_zero, mul_comm]
@@ -206,6 +206,23 @@ theorem pairing_zsmul (m : ℤ) (g : G) :
   rw [ofAdd_zsmul, map_zpow, hc, MonoidHom.zpow_apply]
 
 omit [DecidableEq E] in
+/-- The product over the vertices of the phases of minus the divergence of the fluxes, as a product
+over the links of the left and right translations. -/
+theorem prod_pairing_neg_divergence [Fintype V] (k : V → G) (l : E → F) :
+    ∏ v, χ (Multiplicative.ofAdd (-Λ.divergence l v)) (k v) =
+      ∏ e, ((χ (Multiplicative.ofAdd (l e)) (k (Λ.src e)))⁻¹ *
+        χ (Multiplicative.ofAdd (l e)) (k (Λ.dst e))) := by
+  simp only [sub_eq_add_neg, pairing_add,
+    Finset.prod_mul_distrib, Lattice.divergence, neg_add, neg_neg, pairing_sum, pairing_neg]
+  simp only [Finset.prod_inv_distrib]
+  rw [Finset.prod_comm, Finset.prod_comm (f := fun v e ↦ χ _ (k v))]
+  have h : ∀ (w : E → V) (e : E), ∏ v, χ (Multiplicative.ofAdd (if w e = v then l e else 0)) (k v) =
+      χ (Multiplicative.ofAdd (l e)) (k (w e)) := fun w e ↦ by
+    rw [Finset.prod_eq_single (w e) (fun v _ hv ↦ by simp [Ne.symm hv]) (by simp)]
+    simp
+  simp only [h]
+
+omit [DecidableEq E] in
 include hc in
 /-- The product of the phases of the Gauss defects over the vertices, as a product over the
 vertices of the matter phases and over the links of the left and right translations. -/
@@ -214,16 +231,8 @@ theorem prod_pairing_gaussDefect [Fintype V] (k : V → G) (occ : V → Bool) (l
       (∏ v, c (k v) ^ chargeOf (s v) (occ v)) *
         ∏ e, ((χ (Multiplicative.ofAdd (l e)) (k (Λ.src e)))⁻¹ *
           χ (Multiplicative.ofAdd (l e)) (k (Λ.dst e))) := by
-  simp only [gaussDefect, sub_eq_add_neg, pairing_add, pairing_zsmul χ u hc,
-    Finset.prod_mul_distrib, Lattice.divergence, neg_add, neg_neg, pairing_sum, pairing_neg]
-  congr 1
-  simp only [Finset.prod_inv_distrib]
-  rw [Finset.prod_comm, Finset.prod_comm (f := fun v e ↦ χ _ (k v))]
-  have h : ∀ (w : E → V) (e : E), ∏ v, χ (Multiplicative.ofAdd (if w e = v then l e else 0)) (k v) =
-      χ (Multiplicative.ofAdd (l e)) (k (w e)) := fun w e ↦ by
-    rw [Finset.prod_eq_single (w e) (fun v _ hv ↦ by simp [Ne.symm hv]) (by simp)]
-    simp
-  simp only [h]
+  rw [← prod_pairing_neg_divergence, ← Finset.prod_mul_distrib]
+  simp only [gaussDefect, sub_eq_add_neg, pairing_add, pairing_zsmul χ u hc]
 
 /-- **A gauge transformation multiplies a product basis state by the phases of its Gauss
 defects**: `k |occ, l⟩ = Π_v χ_{d_v}(k_v) |occ, l⟩` with `d_v` the Gauss defect of `v`. -/
@@ -244,12 +253,12 @@ theorem gauge_tensorBasis [Fintype V] (k : V → G) (occ : V → Bool) (l : E �
           χ (Multiplicative.ofAdd (l e)) (k (Λ.dst e)) : 𝕜ˣ) : 𝕜) •
         Finsupp.single (l e) 1 := by
     intro e
-    rw [GaugeLink.leftRight_apply, Units.val_mul, Module.End.mul_apply]
+    rw [GaugeLink.leftRight_apply, Units.val_mul, mul_apply_eq_comp]
     change diagEnd (fluxChar χ (k (Λ.src e))⁻¹)
       (diagEnd (fluxChar χ (k (Λ.dst e))) (Finsupp.single (l e) 1)) = _
     simp [diagEnd_single, fluxChar, Finsupp.smul_single, mul_comm]
-  simp only [hm, hl, MultilinearMap.map_smul_univ, TensorProduct.smul_tmul',
-    TensorProduct.tmul_smul, smul_smul]
+  simp only [hm, hl, MultilinearMap.map_smul_univ, RingHom.id_apply,
+    TensorProduct.smul_tmul', TensorProduct.tmul_smul, smul_smul]
   congr 1
   rw [prod_pairing_gaussDefect χ u hc Λ s, Units.val_mul, Units.coe_prod, Units.coe_prod,
     mul_comm]
@@ -300,7 +309,7 @@ theorem gaussDefect_eq_of_commute_gauge [Fintype V] [IsDomain 𝕜] (hχ : Funct
     have h1 := b.repr_apply_eq_mul_of_apply_eq_smul _ ev hG (T (tensorBasis 𝕜 p.1 p.2)) q
     have h2 : ((system χ u hc Λ s).gauge k : Module.End 𝕜 _) (T (tensorBasis 𝕜 p.1 p.2)) =
         ev p • T (tensorBasis 𝕜 p.1 p.2) := by
-      rw [← Module.End.mul_apply, ← (hT k).eq, Module.End.mul_apply, ← tensorBasisBasis_apply,
+      rw [← mul_apply_eq_comp, ← (hT k).eq, mul_apply_eq_comp, ← tensorBasisBasis_apply,
         hG, map_smul]
     rw [h2, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
     have h3 : (ev p - ev q) * b.repr (T (tensorBasis 𝕜 p.1 p.2)) q = 0 := by

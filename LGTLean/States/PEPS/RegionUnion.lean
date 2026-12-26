@@ -65,14 +65,14 @@ variable {V E : Type*} {Λ : Lattice V E} {D : E → Type*} {P : V → Type u} {
 
 variable (D) in
 /-- Labels on the endpoints satisfying `S`. -/
-abbrev Labels (S : Endpoint E → Prop) := (p : {p // S p}) → D p.1.1
+abbrev Labels (S : Endpoint E → Prop) := (p : {p // S p}) → D p.val.1
 
 /-- Labels on `S` assembled from labels `y` on `G`, read where `F` holds, and labels `z` on `H`,
 read where `F` fails. -/
 def Labels.join {S F G H : Endpoint E → Prop} [DecidablePred F]
     (hG : ∀ p, S p → F p → G p) (hH : ∀ p, S p → ¬ F p → H p) (y : Labels D G)
     (z : Labels D H) : Labels D S :=
-  fun p ↦ if h : F p.1 then y ⟨p.1, hG _ p.2 h⟩ else z ⟨p.1, hH _ p.2 h⟩
+  fun p ↦ if h : F p.val then y ⟨p.val, hG _ p.property h⟩ else z ⟨p.val, hH _ p.property h⟩
 
 /-- `Labels.join` is a bijection when `G` and `H` are the parts of `S` where `F` holds and where it
 fails. -/
@@ -81,14 +81,14 @@ def Labels.joinEquiv {S F G H : Endpoint E → Prop} [DecidablePred F]
     (hG' : ∀ p, G p → S p ∧ F p) (hH' : ∀ p, H p → S p ∧ ¬ F p) :
     Labels D G × Labels D H ≃ Labels D S where
   toFun c := Labels.join hG hH c.1 c.2
-  invFun c := (fun q ↦ c ⟨q.1, (hG' _ q.2).1⟩, fun q ↦ c ⟨q.1, (hH' _ q.2).1⟩)
+  invFun c := (fun q ↦ c ⟨q.val, (hG' _ q.property).1⟩, fun q ↦ c ⟨q.val, (hH' _ q.property).1⟩)
   left_inv c := by
     refine Prod.ext (funext fun q ↦ ?_) (funext fun q ↦ ?_)
-    · simp only [Labels.join, (hG' _ q.2).2, ↓reduceDIte]
-    · simp only [Labels.join, (hH' _ q.2).2, ↓reduceDIte]
+    · simp only [Labels.join, (hG' _ q.property).2, ↓reduceDIte]
+    · simp only [Labels.join, (hH' _ q.property).2, ↓reduceDIte]
   right_inv c := by
     funext p
-    by_cases h : F p.1
+    by_cases h : F p.val
     · simp only [Labels.join, h, ↓reduceDIte]
     · simp only [Labels.join, h, ↓reduceDIte]
 
@@ -103,7 +103,7 @@ theorem Labels.joinEquiv_apply {S F G H : Endpoint E → Prop} [DecidablePred F]
 def Labels.singleEquiv {S : Endpoint E → Prop} (q : Endpoint E) (hS : ∀ p, S p ↔ p = q) :
     Labels D S ≃ D q.1 where
   toFun c := c ⟨q, (hS q).2 rfl⟩
-  invFun a p := cast (congrArg (fun r : Endpoint E ↦ D r.1) ((hS p.1).1 p.2).symm) a
+  invFun a p := cast (congrArg (fun r : Endpoint E ↦ D r.1) ((hS p.val).1 p.property).symm) a
   left_inv c := by
     funext p
     obtain ⟨p, hp⟩ := p
@@ -114,7 +114,7 @@ def Labels.singleEquiv {S : Endpoint E → Prop} (q : Endpoint E) (hS : ∀ p, S
 /-- Labels on endpoints of the link `e`, given by one label at each end. -/
 def Labels.ofLink {S : Endpoint E → Prop} (e : E) (hS : ∀ p, S p → p.1 = e)
     (f : Bool → D e) : Labels D S :=
-  fun q ↦ cast (congrArg D (hS q.1 q.2).symm) (f q.1.2)
+  fun q ↦ cast (congrArg D (hS q.val q.property).symm) (f q.val.2)
 
 /-- The labels `Labels.ofLink e f` take the value `f b` at the end `(e, b)`. -/
 theorem Labels.ofLink_apply {S : Endpoint E → Prop} (e : E) (hS : ∀ p, S p → p.1 = e)
@@ -310,8 +310,9 @@ theorem blocked_union (hd : Disjoint R₁ R₂) (A : (v : V) → LocalConfig Λ.
     (B : (e : E) → K e → Matrix (D e) (D e) ℂ) (φ : RegionPhys P K (R₁ ∪ R₂))
     (x : Labels D (outer Λ R₁ R₂)) (z : Labels D (outer Λ R₂ R₁)) :
     blocked Λ D A B (R₁ ∪ R₂) φ (unionJoin hd x z) =
-      ∑ y, blocked Λ D A B R₁ (fun a ↦ φ ⟨a.1, Finset.mem_union_left _ a.2⟩) (leftJoin hd x y) *
-        blocked Λ D A B R₂ (fun a ↦ φ ⟨a.1, Finset.mem_union_right _ a.2⟩)
+      ∑ y, blocked Λ D A B R₁ (fun a ↦ φ ⟨a.val, Finset.mem_union_left _ a.property⟩)
+          (leftJoin hd x y) *
+        blocked Λ D A B R₂ (fun a ↦ φ ⟨a.val, Finset.mem_union_right _ a.property⟩)
           (relJoin Λ R₂ (Touches Λ R₁) y z) := by
   unfold blocked
   rw [← (innerEquiv hd).sum_comp]
@@ -326,7 +327,7 @@ theorem blocked_union (hd : Disjoint R₁ R₂) (A : (v : V) → LocalConfig Λ.
   congr 1
   · refine Finset.prod_congr rfl fun a _ ↦ ?_
     simp only [Equiv.Finset.union_inl]
-    refine siteFactor_eq_of_subset Finset.subset_union_left A B _ a.2 _ _ _ fun p hp ↦ ?_
+    refine siteFactor_eq_of_subset Finset.subset_union_left A B _ a.property _ _ _ fun p hp ↦ ?_
     simp only [glue, unionJoin, leftJoin, innerEquiv, Equiv.trans_apply,
       Equiv.prodCongr_apply, Equiv.coe_refl, id, Prod.map, Labels.joinEquiv_apply, Labels.join]
     by_cases h1 : IsInner Λ R₁ p
@@ -339,7 +340,7 @@ theorem blocked_union (hd : Disjoint R₁ R₂) (A : (v : V) → LocalConfig Λ.
       simp only [hU, h1, hp, ht2, ↓reduceDIte]
   · refine Finset.prod_congr rfl fun a _ ↦ ?_
     simp only [Equiv.Finset.union_inr]
-    refine siteFactor_eq_of_subset Finset.subset_union_right A B _ a.2 _ _ _ fun p hp ↦ ?_
+    refine siteFactor_eq_of_subset Finset.subset_union_right A B _ a.property _ _ _ fun p hp ↦ ?_
     simp only [glue, unionJoin, relJoin, innerEquiv, Equiv.trans_apply,
       Equiv.prodCongr_apply, Equiv.coe_refl, id, Prod.map, Labels.joinEquiv_apply, Labels.join]
     by_cases h2 : IsInner Λ R₂ p
@@ -381,21 +382,21 @@ def IsInjectiveRel (R : Finset (V ⊕ E)) (F : Endpoint E → Prop) [DecidablePr
 
 /-- A physical configuration of `R₁ ∪ R₂` from configurations of the two regions. -/
 def unionPhys (φ₁ : RegionPhys P K R₁) (φ₂ : RegionPhys P K R₂) : RegionPhys P K (R₁ ∪ R₂) :=
-  fun a ↦ if h : a.1 ∈ R₁ then φ₁ ⟨a.1, h⟩
-    else φ₂ ⟨a.1, (Finset.mem_union.mp a.2).resolve_left h⟩
+  fun a ↦ if h : a.val ∈ R₁ then φ₁ ⟨a.val, h⟩
+    else φ₂ ⟨a.val, (Finset.mem_union.mp a.property).resolve_left h⟩
 
 omit [Fintype E] [∀ e, Fintype (D e)] in
 /-- The physical configuration `unionPhys φ₁ φ₂` restricts to `φ₁` on `R₁`. -/
 theorem unionPhys_left (φ₁ : RegionPhys P K R₁) (φ₂ : RegionPhys P K R₂) :
-    (fun a : {a // a ∈ R₁} ↦ unionPhys φ₁ φ₂ ⟨a.1, Finset.mem_union_left _ a.2⟩) = φ₁ :=
-  funext fun a ↦ by simp [unionPhys, a.2]
+    (fun a : {a // a ∈ R₁} ↦ unionPhys φ₁ φ₂ ⟨a.val, Finset.mem_union_left _ a.property⟩) = φ₁ :=
+  funext fun a ↦ by simp [unionPhys, a.property]
 
 omit [Fintype E] [∀ e, Fintype (D e)] in
 /-- For disjoint regions, `unionPhys φ₁ φ₂` restricts to `φ₂` on `R₂`. -/
 theorem unionPhys_right (hd : Disjoint R₁ R₂) (φ₁ : RegionPhys P K R₁)
     (φ₂ : RegionPhys P K R₂) :
-    (fun a : {a // a ∈ R₂} ↦ unionPhys φ₁ φ₂ ⟨a.1, Finset.mem_union_right _ a.2⟩) = φ₂ :=
-  funext fun a ↦ by simp [unionPhys, Finset.disjoint_right.mp hd a.2]
+    (fun a : {a // a ∈ R₂} ↦ unionPhys φ₁ φ₂ ⟨a.val, Finset.mem_union_right _ a.property⟩) = φ₂ :=
+  funext fun a ↦ by simp [unionPhys, Finset.disjoint_right.mp hd a.property]
 
 /-- **Gluing an injective region to a relatively injective one.** If `R₁` is injective and `R₂`,
 disjoint from it, is injective relative to its endpoints at `R₁`, then `R₁ ∪ R₂` is injective.
@@ -447,10 +448,10 @@ theorem IsInjectiveRel.of_union [∀ e, Nonempty (D e)] (hd : Disjoint R₁ R₂
     simp only [ite_true, unionEquiv_apply, blocked_union, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun y _ ↦ ?_
-    have := hc (fun a ↦ φ ⟨a.1, Finset.mem_union_right _ a.2⟩) y
-    calc _ = blocked Λ D A B R₁ (fun a ↦ φ ⟨a.1, Finset.mem_union_left _ a.2⟩)
+    have := hc (fun a ↦ φ ⟨a.val, Finset.mem_union_right _ a.property⟩) y
+    calc _ = blocked Λ D A B R₁ (fun a ↦ φ ⟨a.val, Finset.mem_union_left _ a.property⟩)
           (leftJoin hd x₀ y) * ∑ z, c z * blocked Λ D A B R₂
-            (fun a ↦ φ ⟨a.1, Finset.mem_union_right _ a.2⟩)
+            (fun a ↦ φ ⟨a.val, Finset.mem_union_right _ a.property⟩)
             (relJoin Λ R₂ (Touches Λ R₁) y z) := by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun z _ ↦ by ring
@@ -480,15 +481,16 @@ theorem IsInjectiveRel.mono [∀ e, Nonempty (D e)] {R : Finset (V ⊕ E)}
       Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
     let y' : Labels D (fun p ↦ IsBoundary Λ R p ∧ F' p) := fun q ↦
-      if hq : F q.1 then y ⟨q.1, q.2.1, hq⟩ else w₀ ⟨q.1, q.2.1, q.2.2, hq⟩
+      if hq : F q.val then y ⟨q.val, q.property.1, hq⟩
+      else w₀ ⟨q.val, q.property.1, q.property.2, hq⟩
     rw [← hc' φ y']
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     congr 2
     funext p
     simp only [relJoin, Labels.join, mid, Labels.joinEquiv_apply, y']
-    by_cases hF : F p.1
-    · simp only [hF, hFF' _ p.2 hF, ↓reduceDIte]
-    · by_cases hF' : F' p.1 <;> simp only [hF, hF', ↓reduceDIte]
+    by_cases hF : F p.val
+    · simp only [hF, hFF' _ p.property hF, ↓reduceDIte]
+    · by_cases hF' : F' p.val <;> simp only [hF, hF', ↓reduceDIte]
   funext z
   have := congrFun h0 (mid (w₀, z))
   simpa using this
@@ -498,9 +500,9 @@ theorem isInjectiveRegion_empty : IsInjectiveRegion Λ D A B ∅ := by
   rw [isInjectiveRegion_iff]
   intro c hc
   have : IsEmpty {p // IsBoundary Λ (∅ : Finset (V ⊕ E)) p} :=
-    ⟨fun p ↦ by simpa [IsBoundary, Touches] using p.2⟩
+    ⟨fun p ↦ by simpa [IsBoundary, Touches] using p.property⟩
   have hI : IsEmpty {p // IsInner Λ (∅ : Finset (V ⊕ E)) p} :=
-    ⟨fun p ↦ by simpa [IsInner] using p.2⟩
+    ⟨fun p ↦ by simpa [IsInner] using p.property⟩
   funext γ
   have h := hc isEmptyElim
   rw [Fintype.sum_subsingleton _ γ] at h
@@ -575,7 +577,7 @@ theorem isBoundary_singleton_inr_iff (e : E) (p : Endpoint E) :
 
 /-- A physical configuration of the region of one link. -/
 def linkPhys (e : E) (t : K e) : RegionPhys P K {(Sum.inr e : V ⊕ E)} :=
-  fun a ↦ cast (congrArg (SitePhys P K) (Finset.mem_singleton.mp a.2).symm) t
+  fun a ↦ cast (congrArg (SitePhys P K) (Finset.mem_singleton.mp a.property).symm) t
 
 omit [DecidableEq V] [DecidableEq E] [Fintype E] [∀ e, Fintype (D e)] in
 /-- The physical configuration `linkPhys e t` takes the value `t` at the link. -/
@@ -769,14 +771,16 @@ theorem IsInjectiveRegion.union_links [∀ e, Nonempty (D e)] {R : Finset (V ⊕
       exact ih'.union_link ha (hend.imp (Finset.mem_union_left _) (Finset.mem_union_left _))
         (hlri a (Finset.mem_insert_self _ _)).1 (hlri a (Finset.mem_insert_self _ _)).2
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [DecidableEq E] [∀ e, Fintype (D e)] in
 /-- A nonzero state has nonempty virtual alphabets. -/
 theorem nonempty_of_gpeps_ne_zero [Fintype V]
     (hΨ : gpeps Λ D A B ≠ 0) (e : E) : Nonempty (D e) := by
   by_contra h
   rw [not_nonempty_iff] at h
   have : IsEmpty (EndpointConfig D) := ⟨fun β ↦ isEmptyElim (β (e, true))⟩
-  exact hΨ (funext fun σ ↦ funext fun τ ↦ by simp [gpeps, network])
+  exact hΨ (funext fun σ ↦ funext fun τ ↦ by
+    rw [gpeps, contraction, finsum_of_isEmpty]
+    rfl)
 
 end PEPS
 

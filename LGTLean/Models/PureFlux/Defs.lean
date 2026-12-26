@@ -45,6 +45,8 @@ Source: Zohar and Burrello, arXiv:1409.3085v2, `mag` (lines 387–390) and `elec
 * `LGT.PureFlux.linkEmb_single`, `LGT.PureFlux.linkEmb_fluxOperator`,
   `LGT.PureFlux.wilsonLoop_eq` — link operators, electric terms and Wilson loops on the flux
   basis.
+* `LGT.PureFlux.wilsonLine_eq_raise` — Wilson lines as shifts, in any system whose link variables
+  are shifts.
 * `LGT.PureFlux.hamiltonian_eq` — the Hamiltonian as a diagonal operator plus shifts.
 * `LGT.PureFlux.commute_gauge_hamiltonian` — gauge invariance.
 -/
@@ -150,7 +152,7 @@ theorem linkEmb_lower (e : E) :
 theorem raise_mul_raise {X : Type*} [AddCommGroup X] (w w' : X) :
     raise (𝕜 := 𝕜) w * raise w' = raise (w' + w) :=
   Finsupp.lhom_ext fun l a ↦ by
-    simp only [Module.End.mul_apply, raise_single, add_assoc]
+    simp only [mul_apply_eq_comp, raise_single, add_assoc]
 
 /-- Raising by `-w` is lowering by `w`. -/
 theorem raise_neg {X : Type*} [AddCommGroup X] (w : X) :
@@ -158,21 +160,31 @@ theorem raise_neg {X : Type*} [AddCommGroup X] (w : X) :
   Finsupp.lhom_ext fun l a ↦ by
     simp only [raise_single, lower_single, sub_eq_add_neg]
 
-/-- **The Wilson line of a path shifts the fluxes by `u` times its flow.** -/
-theorem wilsonLine_eq : ∀ {x y : V} (p : Λ.Path x y),
-    (system χ u hc Λ).wilsonLine p () () = raise fun e ↦ p.flow e • u
-  | _, _, .nil _ => Finsupp.lhom_ext fun l a ↦ by
-    simp only [GaugeSystem.wilsonLine_nil, Matrix.one_apply_eq, Module.End.one_apply,
-      raise_single, Lattice.Path.flow, Pi.zero_apply, zero_smul]
-    congr 1
-    funext e
-    simp
+omit [Finite V] [Finite E] [DecidableEq V] in
+/-- **Wilson lines are shifts when the link variables are**: in any gauge system on the finitely
+supported functions of configurations in an additive group `X`, whose link variable of `e` is the
+shift by `ι (u δ_e)` for a homomorphism `ι` from the fluxes to `X`, the Wilson line of a path is
+the shift by `ι` of `u` times its flow. For the theory without matter `ι` is the identity; with
+matter it is the inclusion of the fluxes in the configurations of charges and fluxes. -/
+theorem wilsonLine_eq_raise {X : Type*} [AddCommGroup X] {AL : E → Type*} {AM : V → Type*}
+    [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)] [∀ v, Ring (AM v)] [∀ v, Algebra 𝕜 (AM v)]
+    (S : GaugeSystem Λ (charRep c) AL AM (Module.End 𝕜 (X →₀ 𝕜))) (ι : (E → F) →+ X)
+    (hU : ∀ e, S.U e () () = raise (ι (Pi.single e u)))
+    (hUrev : ∀ e, S.Urev e () () = lower (ι (Pi.single e u))) :
+    ∀ {x y : V} (p : Λ.Path x y),
+      S.wilsonLine p () () = raise (ι fun e ↦ p.flow e • u)
+  | _, _, .nil x => Finsupp.lhom_ext fun l a ↦ by
+    have h : (fun e ↦ (Lattice.Path.nil x : Λ.Path x x).flow e • u) = (0 : E → F) := by
+      funext e
+      simp [Lattice.Path.flow]
+    rw [h, map_zero, GaugeSystem.wilsonLine_nil, Matrix.one_apply_eq, one_apply_eq_self,
+      raise_single, add_zero]
   | _, _, .forward e p => by
     rw [GaugeSystem.wilsonLine_forward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, wilsonLine_eq p]
-    change (system χ u hc Λ).linkEmb e (raise u) * _ = _
-    rw [linkEmb_raise, raise_mul_raise]
-    congr 1
+      Finset.sum_singleton]
+    change S.U e () () * S.wilsonLine p () () = _
+    rw [wilsonLine_eq_raise S ι hU hUrev p, hU, raise_mul_raise, ← map_add]
+    congr 2
     funext e'
     by_cases h : e' = e
     · subst h
@@ -180,15 +192,22 @@ theorem wilsonLine_eq : ∀ {x y : V} (p : Λ.Path x y),
     · simp [Lattice.Path.flow, h]
   | _, _, .backward e p => by
     rw [GaugeSystem.wilsonLine_backward, Matrix.mul_apply, Finset.univ_unique,
-      Finset.sum_singleton, wilsonLine_eq p]
-    change (system χ u hc Λ).linkEmb e (lower u) * _ = _
-    rw [linkEmb_lower, ← raise_neg, raise_mul_raise]
-    congr 1
+      Finset.sum_singleton]
+    change S.Urev e () () * S.wilsonLine p () () = _
+    rw [wilsonLine_eq_raise S ι hU hUrev p, hUrev, ← raise_neg, raise_mul_raise, ← map_neg,
+      ← map_add]
+    congr 2
     funext e'
     by_cases h : e' = e
     · subst h
       simp [Lattice.Path.flow, add_smul, add_comm]
     · simp [Lattice.Path.flow, h]
+
+/-- **The Wilson line of a path shifts the fluxes by `u` times its flow.** -/
+theorem wilsonLine_eq {x y : V} (p : Λ.Path x y) :
+    (system χ u hc Λ).wilsonLine p () () = raise fun e ↦ p.flow e • u :=
+  wilsonLine_eq_raise u Λ (system χ u hc Λ) (AddMonoidHom.id _) (linkEmb_raise χ u hc Λ)
+    (linkEmb_lower χ u hc Λ) p
 
 /-- **The Wilson loop of a closed path shifts the fluxes by `u` times its flow.** -/
 theorem wilsonLoop_eq {x : V} (p : Λ.Path x x) :

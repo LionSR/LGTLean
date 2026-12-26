@@ -139,13 +139,13 @@ theorem lower_single (l : Λ) (c : 𝕜) :
 
 theorem raise_mul_lower : raise (𝕜 := 𝕜) u * lower u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, lower_single, raise_single, sub_add_cancel,
-      Module.End.one_apply]
+    simp only [mul_apply_eq_comp, lower_single, raise_single, sub_add_cancel,
+      one_apply_eq_self]
 
 theorem lower_mul_raise : lower (𝕜 := 𝕜) u * raise u = 1 :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, lower_single, raise_single, add_sub_cancel_right,
-      Module.End.one_apply]
+    simp only [mul_apply_eq_comp, lower_single, raise_single, add_sub_cancel_right,
+      one_apply_eq_self]
 
 /-- A diagonal operator of a character and the raising operator: moving the character through
 the raising operator multiplies it by its value on the raised flux. -/
@@ -153,7 +153,7 @@ theorem diagEnd_fluxChar_mul_raise (g : G) :
     diagEnd (fluxChar χ g) * raise u =
       algebraMap 𝕜 _ (fluxChar χ g u) * raise u * diagEnd (fluxChar χ g) :=
   Finsupp.lhom_ext fun l c ↦ by
-    simp only [Module.End.mul_apply, raise_single, diagEnd_single, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, raise_single, diagEnd_single, Module.algebraMap_end_apply,
       Finsupp.smul_single, smul_eq_mul, fluxChar_add]
     congr 1
     ring

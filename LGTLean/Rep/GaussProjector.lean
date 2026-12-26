@@ -81,12 +81,6 @@ theorem gaussProjector_mul_of_forall {v : V} {x : 𝒜}
     Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
     one_smul]
 
-theorem mul_gaussProjector_of_forall {v : V} {x : 𝒜}
-    (hx : ∀ g, x * (S.gauge (Pi.mulSingle v g) : 𝒜) = x) : x * S.gaussProjector v = x := by
-  rw [gaussProjector, mul_smul_comm, Finset.mul_sum, Finset.sum_congr rfl fun g _ ↦ hx g,
-    Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul 𝕜, smul_smul, invOf_mul_self,
-    one_smul]
-
 /-- A transformation at `v` leaves `P_v` unchanged when multiplied on the left. -/
 theorem gauge_mulSingle_mul_gaussProjector (v : V) (h : G) :
     (S.gauge (Pi.mulSingle v h) : 𝒜) * S.gaussProjector v = S.gaussProjector v := by
@@ -237,7 +231,7 @@ theorem gaussProjector_apply_eq_self_iff (v : V) (ψ : M) :
     S.gaussProjector v ψ = ψ ↔ ∀ g, (S.gauge (Pi.mulSingle v g) : Module.End 𝕜 M) ψ = ψ := by
   constructor
   · intro h g
-    rw [← h, ← Module.End.mul_apply, gauge_mulSingle_mul_gaussProjector]
+    rw [← h, ← mul_apply_eq_comp, gauge_mulSingle_mul_gaussProjector]
   · intro h
     rw [gaussProjector, LinearMap.smul_apply, LinearMap.sum_apply,
       Finset.sum_congr rfl fun g _ ↦ h g, Finset.sum_const, Finset.card_univ,
@@ -246,7 +240,7 @@ theorem gaussProjector_apply_eq_self_iff (v : V) (ψ : M) :
 /-- The image of `P` is gauge invariant. -/
 theorem gaugeProjector_apply_mem_physical (ψ : M) : S.gaugeProjector ψ ∈ S.physical :=
   (S.mem_physical_iff _).mpr fun k ↦ by
-    rw [← Module.End.mul_apply, gauge_mul_gaugeProjector]
+    rw [← mul_apply_eq_comp, gauge_mul_gaugeProjector]
 
 /-- `P` fixes every gauge-invariant state. -/
 theorem gaugeProjector_apply_of_mem_physical {ψ : M} (hψ : ψ ∈ S.physical) :
@@ -279,7 +273,7 @@ theorem mem_physical_iff_forall_gaussProjector (ψ : M) :
     induction s using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
-      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, Module.End.mul_apply, ih, h]
+      rw [Finset.noncommProd_insert_of_notMem _ _ _ _ ha, mul_apply_eq_comp, ih, h]
 
 end Module
 

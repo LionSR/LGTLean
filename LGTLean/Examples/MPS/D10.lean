@@ -115,11 +115,11 @@ theorem ζ_pow_five : ζ ^ 5 = 1 :=
 theorem ζ_sq_pow_five : (ζ ^ 2) ^ 5 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul, ζ_pow_five, one_pow]
 
-/-- `ρ₁ : r ↦ diag(ζ, ζ⁻¹)`, `s ↦ S`. Source: arXiv:1708.00362, lines 2421–2440. -/
+/-- `ρ₁ : r ↦ diag(ζ, ζ⁻¹)`, `s ↦ S`. Source: arXiv:1708.00362, lines 2423–2436. -/
 def rho₁ : DihedralGroup 5 →* Matrix (Fin 2) (Fin 2) ℂ :=
   dihedralRep (fun i ↦ ζ ^ i.val) (by simp) (fun _ _ ↦ pow_val_add ζ_pow_five _ _)
 
-/-- `ρ₂ : r ↦ diag(ζ², ζ⁻²)`, `s ↦ S`. Source: arXiv:1708.00362, lines 2441–2458. -/
+/-- `ρ₂ : r ↦ diag(ζ², ζ⁻²)`, `s ↦ S`. Source: arXiv:1708.00362, lines 2437–2450. -/
 def rho₂ : DihedralGroup 5 →* Matrix (Fin 2) (Fin 2) ℂ :=
   dihedralRep (fun i ↦ (ζ ^ 2) ^ i.val) (by simp) (fun _ _ ↦ pow_val_add ζ_sq_pow_five _ _)
 
@@ -151,11 +151,11 @@ theorem trace_rho₁_ne_trace_rho₂ : (rho₁ (r 1)).trace ≠ (rho₂ (r 1)).t
 
 /-! ### The tensors -/
 
-/-- The tensor `A¹ = |1⟩⟨1|`, `A² = |2⟩⟨2|`. Source: arXiv:1708.00362, lines 2491–2504. -/
+/-- The tensor `A¹ = |1⟩⟨1|`, `A² = |2⟩⟨2|`. Source: arXiv:1708.00362, lines 2489–2502. -/
 def A : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ :=
   fun i ↦ Matrix.single i i 1
 
-/-- The tensor `B^{mn} = |m⟩⟨n|`. Source: arXiv:1708.00362, lines 2521–2547. -/
+/-- The tensor `B^{mn} = |m⟩⟨n|`. Source: arXiv:1708.00362, lines 2517–2544. -/
 def B : Fin 2 → Fin 2 → Matrix (Fin 2) (Fin 2) ℂ :=
   fun m n ↦ Matrix.single m n 1
 
@@ -172,7 +172,7 @@ theorem rho₁_mul_rho₂_inv_val (i : ZMod 5) :
   rwa [neg_neg] at this
 
 /-- **`eq:ex2A`**: `Σ_j ρ₁(g)_{ij} A^j = ρ₁(g)⁻¹ A^i ρ₂(g)`. Source: arXiv:1708.00362, lines
-2505–2514. -/
+2504–2514. -/
 theorem physical_A (g : DihedralGroup 5) (i : Fin 2) :
     ∑ j, rho₁ g i j • A j = rho₁ g⁻¹ * A i * rho₂ g := by
   cases g with
@@ -190,16 +190,16 @@ theorem physical_A (g : DihedralGroup 5) (i : Fin 2) :
         dotProduct, rho₁_inv_mul_rho₂_val, rho₁_mul_rho₂_inv_val]
 
 /-- **`eq:ex2B`, right**: `ρ₁(g)` on the second physical index of `B` is `ρ₁(g)` on its right
-virtual leg, `Σ_k ρ₁(g)_{nk} B^{mk} = B^{mn} ρ₁(g)`. Source: arXiv:1708.00362, lines 2548–2560. -/
+virtual leg, `Σ_k ρ₁(g)_{nk} B^{mk} = B^{mn} ρ₁(g)`. Source: arXiv:1708.00362, lines 2546–2564. -/
 theorem physical_B_right (g : DihedralGroup 5) (m n : Fin 2) :
     ∑ k, rho₁ g n k • B m k = B m n * rho₁ g := by
   ext a b
   fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-    simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply]
+    simp [B, Matrix.mul_apply, Matrix.single_apply]
 
 /-- **`eq:ex2B`, left**: `ρ̄₂(g)` on the first physical index of `B` is `ρ₂(g)⁻¹` on its left
 virtual leg, `Σ_k conj(ρ₂(g)_{mk}) B^{kn} = ρ₂(g)⁻¹ B^{mn}`. Source: arXiv:1708.00362,
-lines 2561–2567. -/
+lines 2546–2564. -/
 theorem physical_B_left (g : DihedralGroup 5) (m n : Fin 2) :
     ∑ k, starRingEnd ℂ (rho₂ g m k) • B k n = rho₂ g⁻¹ * B m n := by
   have hconj : ∀ i : ZMod 5, starRingEnd ℂ ((ζ ^ 2) ^ i.val) = (ζ ^ 2) ^ (-i).val := by
@@ -218,12 +218,12 @@ theorem physical_B_left (g : DihedralGroup 5) (m n : Fin 2) :
     simp only [inv_r, rho₂, dihedralRep_r]
     ext a b
     fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-      simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply, hconj]
+      simp [B, Matrix.mul_apply, Matrix.single_apply, hconj]
   | sr k =>
     simp only [inv_sr, rho₂, dihedralRep_sr]
     ext a b
     fin_cases m <;> fin_cases n <;> fin_cases a <;> fin_cases b <;>
-      simp [B, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply, hconj]
+      simp [B, Matrix.mul_apply, Matrix.single_apply, hconj]
 
 /-! ### No global symmetry -/
 
@@ -233,7 +233,7 @@ def psiA₁ : Fin 2 → ℂ :=
 
 /-- **`ρ₁` is not a global symmetry of `ψ_A`**, already at length one and even up to a scalar:
 `ψ¹_A = (1, 1)` and `ρ₁(r) ψ¹_A = (ζ, ζ⁴)` is not proportional to it. Source:
-arXiv:1708.00362, lines 2569–2570. -/
+arXiv:1708.00362, lines 2567–2569. -/
 theorem not_global_A : ¬ ∃ c : ℂ, rho₁ (r 1) *ᵥ psiA₁ = c • psiA₁ := by
   rintro ⟨c, hc⟩
   have h0 := congrFun hc 0
@@ -256,7 +256,7 @@ def psiB₂ (m₁ n₁ m₂ n₂ : Fin 2) : ℂ :=
 
 /-- **`ρ̄₂ ⊗ ρ₁` is not a symmetry of `ψ_B`**: at `g = r` the operator acting on both sites is
 diagonal, with eigenvalue `ζ⁻² ≠ 1` on the configuration `(11, 11)` where `ψ²_B = 1`. Source:
-arXiv:1708.00362, line 2571. -/
+arXiv:1708.00362, line 2570. -/
 theorem not_symmetric_B :
     starRingEnd ℂ (rho₂ (r 1) 0 0) * rho₁ (r 1) 0 0 * starRingEnd ℂ (rho₂ (r 1) 0 0) *
       rho₁ (r 1) 0 0 * psiB₂ 0 0 0 0 ≠ psiB₂ 0 0 0 0 := by
@@ -307,7 +307,7 @@ theorem sum_left_Bp (g : DihedralGroup 5) (q : Fin 2 × Fin 2) :
 `𝓡(g) = 1 ⊗ ρ₁(g)` on the gauge field to its left, `ρ₁(g)` on the matter and
 `𝓛(g) = ρ₂(g⁻¹)ᵀ ⊗ 1` (which is `ρ̄₂(g) ⊗ 1`, `physical_B_left`) on the gauge field to its right,
 fixes every coefficient `tr(P B^p A^i B^q Q)` of the state. Source: arXiv:1708.00362,
-lines 2566–2568. -/
+lines 2566–2567. -/
 theorem local_symmetry {e : Type*} [Fintype e] (g : DihedralGroup 5)
     (P : Matrix e (Fin 2) ℂ) (Q : Matrix (Fin 2) e ℂ) (p : Fin 2 × Fin 2) (i : Fin 2)
     (q : Fin 2 × Fin 2) :

@@ -35,7 +35,7 @@ of lines 846–849, which gives the stator relation `Q̃ S_Q = S_Q Q†`, is
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`: the `ℤ_N`
 operators (lines 806–813), the `ℤ_N` interaction (lines 846–849), the `ℤ_3` interaction and
-its logarithmic forms (lines 893–906), the transformation `V_D` with `Q = V_D† P V_D` and the
+its logarithmic forms (lines 894–909), the transformation `V_D` with `Q = V_D† P V_D` and the
 P-stator (lines 899–923).
 
 ## Main definitions
@@ -79,7 +79,7 @@ theorem zmodClock_apply_self (m : ZMod N) :
     zmodClock N m m = Complex.exp (2 * Real.pi * Complex.I * m.val / N) := by
   rw [zmodClock, diagonal_apply_eq, stdAddChar_apply, toCircle_apply]
 
-/-- **`P^N = 1`.** Source: arXiv:1607.08121, line 810. -/
+/-- **`P^N = 1`.** Source: arXiv:1607.08121, line 809. -/
 theorem zmodClock_pow : zmodClock N ^ N = 1 := by
   rw [zmodClock, diagonal_pow, ← diagonal_one]
   congr 1
@@ -101,8 +101,8 @@ theorem conj_invSqrt (x : ℝ) : conj (Complex.invSqrt x) = Complex.invSqrt x :=
 /-- **The Fourier transform is unitary**: `V_D† V_D = 1`. -/
 theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N = 1 := by
   ext m m'
-  simp only [mul_apply, conjTranspose_apply, zmodFourier, of_apply, star_mul', RCLike.star_def,
-    conj_invSqrt, conj_stdAddChar]
+  simp only [Matrix.mul_apply, conjTranspose_apply, zmodFourier, of_apply, star_mul',
+    RCLike.star_def, conj_invSqrt, conj_stdAddChar]
   have h : ∀ k : ZMod N, Complex.invSqrt N * stdAddChar (-(k * m)) *
       (Complex.invSqrt N * stdAddChar (k * m')) =
       Complex.invSqrt N * Complex.invSqrt N * stdAddChar (k * (m' - m)) := fun k ↦ by
@@ -110,7 +110,7 @@ theorem zmodFourier_conjTranspose_mul_self : (zmodFourier N)ᴴ * zmodFourier N 
     ring
   simp_rw [h]
   rw [← Finset.mul_sum, AddChar.sum_mulShift _ (isPrimitive_stdAddChar N),
-    Complex.invSqrt_mul_self N.cast_nonneg, one_apply, ZMod.card]
+    Complex.invSqrt_mul_self N.cast_nonneg, Matrix.one_apply, ZMod.card]
   by_cases hm : m = m'
   · simp [hm, NeZero.ne N]
   · rw [ite_eq_right (sub_ne_zero.mpr (Ne.symm hm)), ite_eq_right hm, Nat.cast_zero, mul_zero]
@@ -122,7 +122,7 @@ theorem zmodFourier_mul_self_conjTranspose : zmodFourier N * (zmodFourier N)ᴴ 
 theorem zmodFourier_mul_zmodShift :
     zmodFourier N * zmodShift ℂ N = zmodClock N * zmodFourier N := by
   ext k m'
-  rw [mul_apply, zmodClock, diagonal_mul, Finset.sum_eq_single (m' + 1)]
+  rw [Matrix.mul_apply, zmodClock, diagonal_mul, Finset.sum_eq_single (m' + 1)]
   · simp only [zmodFourier, zmodShift, of_apply, ite_true, mul_one, mul_add,
       AddChar.map_add_eq_mul]
     ring
@@ -177,7 +177,7 @@ theorem exp_mul_I_sub_exp_neg_mul_I (θ : ℂ) :
   ring
 
 /-- **The `ℤ_3` logarithm**: `log P = (2π/(3√3)) (P - P†)`, entrywise with the principal
-logarithm on the diagonal. Source: arXiv:1607.08121, line 903. -/
+logarithm on the diagonal. Source: arXiv:1607.08121, line 905. -/
 theorem zmodClock_three_log :
     ((2 * Real.pi / (3 * √3) : ℝ) : ℂ) • (zmodClock 3 - (zmodClock 3)ᴴ) =
       diagonal fun m ↦ Complex.log (stdAddChar m) := by
@@ -236,7 +236,7 @@ theorem ctrlPow_zmodClock_conjTranspose :
 /-- **The exponential of the product of the logarithms of the clock is the controlled power of
 the inverse clock**: `e^{i (N/2π) log P ⊗ log P̃} = Σ_m P^{-m} ⊗ |m̃⟩⟨m̃|`. The interaction
 `𝒰'_i = V_D 𝒰_i V_D† = Σ_m P^m ⊗ |m̃⟩⟨m̃|` is therefore `e^{-i (N/2π) log P ⊗ log P̃}`; the source
-writes `e^{+i (3/2π) log P log P̃}` for `N = 3`. Source: arXiv:1607.08121, lines 895–906. -/
+writes `e^{+i (3/2π) log P log P̃}` for `N = 3`. Source: arXiv:1607.08121, lines 894–909. -/
 theorem exp_log_zmodClock_kronecker :
     NormedSpace.exp ((Complex.I * N / (2 * Real.pi) : ℂ) •
         ((diagonal fun m : ZMod N ↦ Complex.log (stdAddChar m)) ⊗ₖ
@@ -261,7 +261,7 @@ theorem exp_log_zmodClock_kronecker :
 /-- **The `ℤ_3` interaction in terms of the clock**: `e^{i (2π/9) (P - P†) ⊗ (P̃ - P̃†)}`, the
 form of `𝒰'_i` in the source, is the controlled power of the inverse clock
 `Σ_m P^{-m} ⊗ |m̃⟩⟨m̃|`; the interaction `Σ_m P^m ⊗ |m̃⟩⟨m̃|` has the opposite sign in the exponent.
-Source: arXiv:1607.08121, lines 902–906. -/
+Source: arXiv:1607.08121, lines 905–909. -/
 theorem exp_zmodClock_three_kronecker :
     NormedSpace.exp ((Complex.I * (2 * Real.pi / 9) : ℂ) •
         ((zmodClock 3 - (zmodClock 3)ᴴ) ⊗ₖ (zmodClock 3 - (zmodClock 3)ᴴ))) =

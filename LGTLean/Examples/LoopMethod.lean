@@ -24,7 +24,7 @@ argument does not depend on the statistics.
 
 **Scope restriction (parity only):** this file proves only the vanishing of the odd orders. That
 the fourth-order term is the plaquette interaction, with an error bound, is proved for one ancilla
-on one plaquette in `LGTLean.Examples.LoopMethodBound`. See
+on each plaquette in `LGTLean.Examples.LoopMethodSpectrum`. See
 `docs/paper-gaps/zcr16_penalty_second_order.tex`.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312, lines 2367–2379.
@@ -78,7 +78,7 @@ theorem anticommute_hop {x y : V} (hxy : odd x ≠ odd y) :
     AntiCommute (parity odd) (cr x * an y) := by
   unfold AntiCommute
   refine Finsupp.lhom_ext fun n z ↦ ?_
-  simp only [Module.End.mul_apply, LinearMap.neg_apply, parity, an_single, cr_single,
+  simp only [mul_apply_eq_comp, LinearMap.neg_apply, parity, an_single, cr_single,
     diagEnd_single, ← Finsupp.single_neg]
   by_cases h : n y = 0
   · simp [h, sq_zero]

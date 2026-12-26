@@ -25,7 +25,7 @@ The setting (line 612) takes a unitary representation $\Theta$ of $G$ on the
 physical space. Definition \texttt{def:OneDofGlobalSymm} (line 624): the
 matrix product vector has a global symmetry if
 $\Theta(g)^{\otimes N}\lvert\psi^N_A\rangle=\lvert\psi^N_A\rangle$ for all $N$
-and $g$. Theorem \texttt{thm:GlobalSymmVirtTrans} (lines 1246--1263, proof at
+and $g$. Theorem \texttt{thm:GlobalSymmVirtTrans} (lines 1246--1264, proof at
 lines 1530--1607): for $A$ in canonical form II and $G$ a connected Lie group,
 \[
   \sum_{i'}\Theta(g)_{ii'}A^{i'}=X(g)^{-1}A^iX(g),\qquad
@@ -34,12 +34,12 @@ lines 1530--1607): for $A$ in canonical form II and $G$ a connected Lie group,
 with each $X_j$ a projective representation.
 
 The proof applies Corollary \texttt{thm:GlobalSymmUnitary} (lines
-1486--1520) to each $\Theta(g)$, which gives a permutation $\Pi(g)$ of the
+1488--1520) to each $\Theta(g)$, which gives a permutation $\Pi(g)$ of the
 blocks, shows that $g\mapsto\Pi(g)$ is a representation
-(\texttt{lem:PiIsRep}, lines 1551--1590) and concludes from connectedness and
+(\texttt{lem:PiIsRep}, lines 1551--1589) and concludes from connectedness and
 smoothness (line 1588) that $\Pi(g)=1$; then $X_j(g)X_j(h)$ and $X_j(gh)$ are
 proportional by the uniqueness of the gauge of a normal tensor (lines
-1592--1604).
+1591--1606).
 
 \section{Formalization}
 
@@ -89,7 +89,7 @@ The proof differs from the source's in two places.
 \end{itemize}
 The blocks $X_j$ may have different multipliers, so
 $X=\bigoplus_j\bigoplus_qX_j$ is not a projective representation itself; the
-source states the projective property block by block (line 1257). Unitarity
+source states the projective property block by block (line 1263). Unitarity
 of the $X_j$ is not part of the source's statement and is not proved for the
 canonical form.
 

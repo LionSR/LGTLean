@@ -148,11 +148,25 @@ correspond to cQED's conjugate electric field and vector potential''
   $\mathbb{Z}_N$ is a sum of flows of closed paths weighted by elements of
   $\mathbb{Z}_N$, hence zero, and $S^N_q$ has at most one element.
 
+  \emph{The dynamics converges as well.} Let $J_N$ restrict a state of the
+  $U(1)$ theory to the fluxes in $(-N/2,N/2]$, and let every link lie in at most
+  $\nu$ plaquettes. For a state $x$ of flux at most $k$ on every link and
+  $2(k+n)+1<N$, $\|J_Ne^{-iTH_{KS}}x-e^{-iT(H_N+\lambda|E|)}J_Nx\|$ is at most
+  \begin{equation}
+    \Bigl(2\sqrt{|E|}\,\frac{(\nu|T|/g^2)^{n+1}}{(n+1)!}
+      +2|E|\,\frac{(\nu|T|/g^2)^{n+2}}{(n+2)!}
+      +\frac{|E|\,g^2\delta^2(k+n)^4|T|}{24}\Bigr)\|x\|,
+  \end{equation}
+  because the flux of a link grows only by the plaquettes that contain it. Hence
+  $J_Ne^{-iTH_{KS}}x-e^{-iT(H_N+\lambda|E|)}J_Nx\to0$ for every state $x$ of
+  $\ell^2(\mathbb{Z}^E)$ and every $T$.
+
   What remains open is narrower. That $\mu_k(H_{KS})$ is the $k$-th eigenvalue
   of the self-adjoint closure of $H_{KS}$ from the finitely supported wave
   functions (which has compact resolvent) belongs to the analytic theory of
   the untruncated Hamiltonian and is outside the library's scope. The
-  convergence of eigenvectors and of resolvents is not formalized.
+  convergence of eigenvectors and of resolvents is not formalized; that of the
+  resolvents would follow from the convergence of the evolutions.
 \end{enumerate}
 
 \section{Formal status}
@@ -211,6 +225,12 @@ sector has no more states than a finite $U(1)$ sector),
 \texttt{LGT.ZNLimit.tendsto\_minMaxValue\_hamiltonianZN\_gauss} and
 \texttt{LGT.ZNLimit.eventually\_abs\_eigenvalues\_gauss\_sub\_minMaxValue\_lt}
 (the convergence of the low spectrum on every Gauss law sector, for every $k$).
+
+\texttt{LGTLean/Examples/ZNLimitEvolution.lean}:
+\texttt{LGT.ZNLimit.norm\_evolution\_hamiltonianZN\_sub\_le} (the error of the
+$\mathbb{Z}_N$ evolution) and
+\texttt{LGT.ZNLimit.tendsto\_evolution\_hamiltonianZN} (the strong convergence
+of the evolution on the whole flux space, for all states and times).
 
 \texttt{LGTLean/Gauge/PrescribedDivergence.lean}:
 \texttt{LGT.Lattice.sum\_divergence\_reachable} (the divergences sum to zero

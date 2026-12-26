@@ -50,7 +50,7 @@ The blocks of the link space transform by transposes: the coefficient matrix
 `LGT.SU2Irreps.toOrthonormal` of `rep_k(M)ᵀ` is `D^j(M)ᵀ`
 (`LGT.SU2Irreps.toOrthonormal_transpose_rep`), so a block `Ψ_J ↦ rep_J(g⁻¹)ᵀ Ψ_J` has the
 coefficients `⟨J M M'|Ψ⟩ ↦ (D^J(g⁻¹)ᵀ Ψ̃)_{M M'}`, which is the left regular action on the matrix
-elements `D^J_{M M'}` of the representation basis (arXiv:1409.3085v2, lines 440–493;
+elements `D^J_{M M'}` of the representation basis (arXiv:1409.3085v2, lines 489–493;
 arXiv:1503.02312v2, lines 2180–2251).
 
 ## Proof of the intertwining property
@@ -75,6 +75,7 @@ coefficients of Tau Ceti (`docs/paper-gaps/su2_monomial_coupling.tex`).
 ## Main definitions
 
 * `LGT.SU2Irreps.wigner` — the Wigner matrix `D^j(M)`.
+* `LGT.SU2Irreps.wignerIrrep` — the Wigner representation `g ↦ D^j(D g)` of a group.
 * `LGT.SU2Irreps.cgMatrix` — the coefficients `⟨j₁ m₁ j₂ m₂ | j m⟩` at fixed `m`, as a matrix.
 * `LGT.SU2Irreps.IntertwinesCG` — the intertwining property at one matrix.
 * `LGT.SU2Irreps.lowering` — the lowering operator `J₋`.
@@ -91,7 +92,7 @@ coefficients of Tau Ceti (`docs/paper-gaps/su2_monomial_coupling.tex`).
 
 * [Edmonds] A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press,
   1957, §§3.5, 4.1.
-* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 440–493.
+* E. Zohar, M. Burrello, arXiv:1409.3085v2, lines 489–493.
 * E. Zohar, J. I. Cirac, B. Reznik, arXiv:1503.02312v2, lines 2180–2251.
 * E. Zohar, J. I. Cirac, arXiv:1511.08426 (the Clebsch–Gordan coefficients of tensor products).
 -/
@@ -208,6 +209,34 @@ theorem wigner_mem_unitaryGroup (k : ℕ) {M : Matrix (Fin 2) (Fin 2) ℂ}
   rw [Matrix.mem_unitaryGroup_iff'] at hM ⊢
   exact conjTranspose_wigner_mul_wigner k hM
 
+section WignerIrrep
+
+variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ)
+
+/-- **The Wigner representations of a group mapped into the `2 × 2` matrices**:
+`g ↦ D^{k/2}(D g)`, the representation `LGT.SU2Irreps.irrep D k` written in the orthonormal bases
+`x^α / √α!` (`LGT.SU2Irreps.wignerIrrep_apply`); for `SU(2)` itself this is
+`LGT.SU2Irreps.wignerHom k`. -/
+def wignerIrrep (k : ℕ) : G →* Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ where
+  toFun g := wigner k (D g)
+  map_one' := by rw [map_one, wigner_one]
+  map_mul' g h := by rw [map_mul, wigner_mul]
+
+/-- The Wigner representation is the representation of the monomial bases rescaled by the
+Fischer norms: `D^{k/2}(D g)_{ab} = (‖x^a‖ / ‖x^b‖) rep_k(D g)_{ab}`. -/
+theorem wignerIrrep_apply (k : ℕ) (g : G) (a b : Fin (k + 1)) :
+    wignerIrrep D k g a b =
+      ((monoNorm k a : ℝ) : ℂ) / ((monoNorm k b : ℝ) : ℂ) * irrep D k g a b := by
+  rw [← Complex.ofReal_div]
+  rfl
+
+/-- **The Wigner representation of a unitary group is unitary.** -/
+theorem wignerIrrep_mem_unitaryGroup (hU : ∀ g, D g ∈ Matrix.unitaryGroup (Fin 2) ℂ) (k : ℕ)
+    (g : G) : wignerIrrep D k g ∈ Matrix.unitaryGroup (Fin (k + 1)) ℂ :=
+  wigner_mem_unitaryGroup k (hU g)
+
+end WignerIrrep
+
 /-- **The Wigner matrices of the transpose are the transposes**: `D^j(Mᵀ) = D^j(M)ᵀ`, from the
 Fischer adjointness of the substitutions by `M` and `Mᵀ`. -/
 theorem wigner_transpose (k : ℕ) (M : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -261,8 +290,8 @@ theorem rep_diagonal (k : ℕ) (v : Fin 2 → ℂ) (a b : Fin (k + 1)) :
     subst_transpose_X_one]
   simp only [Matrix.diagonal_apply_eq, ne_eq, zero_ne_one, not_false_eq_true,
     Matrix.diagonal_apply_ne, one_ne_zero, zero_smul, add_zero, zero_add, smul_pow,
-    smul_mul_smul_comm, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one,
-    mul_zero]
+    smul_mul_smul_comm, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul,
+    mul_ite, mul_one, mul_zero]
   by_cases h : a = b
   · subst h
     simp
@@ -301,7 +330,8 @@ theorem rep_weyl (k : ℕ) (a b : Fin (k + 1)) :
       ((-1 : ℂ) ^ (b : ℕ)) • (X 0 ^ (b : ℕ) * X 1 ^ (k - b) : Poly) := by
     rw [smul_eq_C_mul, map_pow, map_neg, map_one]
     ring
-  rw [h, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  rw [h, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one,
+    mul_zero]
   refine if_congr ?_ rfl rfl
   rw [Fin.ext_iff, Fin.val_rev]
   omega
@@ -322,7 +352,8 @@ theorem rep_upper (k : ℕ) (t : ℂ) (a b : Fin (k + 1)) :
     simp only [map_mul, map_pow, map_natCast, mul_pow, pow_add]
     ring
   rw [add_pow, Finset.mul_sum, coeff_sum]
-  simp only [hterm, coeff_smul, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [hterm, AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul_X_pow, smul_eq_mul, mul_ite,
+    mul_one, mul_zero]
   have hb := b.isLt
   have ha := a.isLt
   rw [Finset.sum_congr rfl fun m hm ↦ (show (if k - b + m = k - a ∧ (b : ℕ) - m = a then
@@ -631,7 +662,7 @@ theorem mulLeftLinearMap_pow_apply {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, mulLeftLinearMap_apply, pow_succ',
+    rw [pow_succ', mul_apply_eq_comp, ih, mulLeftLinearMap_apply, pow_succ',
       Matrix.mul_assoc]
 
 theorem mulRightLinearMap_pow_apply {m n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) (k : ℕ)
@@ -639,7 +670,7 @@ theorem mulRightLinearMap_pow_apply {m n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ)
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, mulRightLinearMap_apply, pow_succ,
+    rw [pow_succ', mul_apply_eq_comp, ih, mulRightLinearMap_apply, pow_succ,
       Matrix.mul_assoc]
 
 theorem toLin'_pow_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (k : ℕ) (v : Fin n → ℂ) :
@@ -647,8 +678,8 @@ theorem toLin'_pow_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (k : ℕ) (v
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, pow_succ']
 
 /-- The coupling map `v ↦ Σ_b v_b C_b`, which sends the basis vector `e_b` of `V_j` to the
 coupled vector of index `b` in `V_{j₁} ⊗ V_{j₂}`, written as a matrix. -/
@@ -672,8 +703,8 @@ theorem pairLowering_comp_cgCoupling (J₁ J₂ K : ℕ) :
   simp only [LinearMap.comp_apply, cgCoupling_apply, pairLowering, LinearMap.add_apply,
     mulLeftLinearMap_apply, mulRightLinearMap_apply, Matrix.mul_sum,
     Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, ← Finset.sum_add_distrib, ← smul_add,
-    transpose_lowering_mul_cgMatrix_add, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-    Matrix.transpose_apply, Finset.sum_smul, mul_smul]
+    transpose_lowering_mul_cgMatrix_add, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.sum_smul, mul_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   simp only [smul_comm (lowering K _ _) (v b), ← Finset.smul_sum]
@@ -711,7 +742,7 @@ theorem intertwinesCG_upper (J₁ J₂ K : ℕ) (t : ℂ) : IntertwinesCG J₁ J
   have key := Module.End.commute_exp_left_of_commute hf' (hcomm.isNilpotent_add hℓ' hr') hsemi
   have h := LinearMap.congr_fun key (Pi.single b 1)
   rw [IsNilpotent.exp_add_of_commute hcomm hℓ' hr', LinearMap.comp_apply,
-    LinearMap.comp_apply, Module.End.mul_apply, exp_smul_apply_eq_sum ℓ hℓ,
+    LinearMap.comp_apply, mul_apply_eq_comp, exp_smul_apply_eq_sum ℓ hℓ,
     exp_smul_apply_eq_sum r hr, exp_smul_apply_eq_sum f hf] at h
   simp only [ℓ, r, f, mulLeftLinearMap_pow_apply, mulRightLinearMap_pow_apply, toLin'_pow_apply,
     cgCoupling_apply, Pi.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',

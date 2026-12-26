@@ -45,7 +45,7 @@ lattice, through the general description of the flat gauge-invariant states
 The identification of the weak-coupling `ℤ₂` gauge theory with the toric code is that of
 arXiv:1407.1025, `gauge_manualbib.tex` lines 249–283, which also records that the toric-code
 state is a projected entangled pair state of bond dimension 2 (line 283); the plaquette
-operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines 588–601).
+operator is that of arXiv:1409.3085v2, `mag` (lines 387–390) and `discmag` (lines 593–601).
 Neither source writes the checkerboard lattice or the dictionary between seam fluxes and
 windings; Kitaev's toric code, A. Yu. Kitaev, Ann. Phys. 303 (2003) 2, is not among the sources
 of this library. Here the identification is proved, not cited.
@@ -288,7 +288,7 @@ theorem mem_physical_inf_iInf_ker_iff (ψ : StateSpace V E) :
         ∀ (k : V → ℤˣ) c, (configBasis V E).repr ψ
             (c.1, GroupElement.gaugeAct (Λ := Λ) k c.2) = (configBasis V E).repr ψ c := by
   simp only [Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
   rw [GaugeSystem.mem_physical_iff, GroupElement.gauge_invariant_iff, and_comm]
   refine and_congr_left' ?_
   have hW : ∀ p, (latticeSystem Λ).wilsonLoop (plaq p).2 ψ = ψ ↔
@@ -332,8 +332,8 @@ def checkerboardState : (𝓒 → ℂ) →ₗ[ℂ] 𝓢 :=
 theorem configBasis_repr_checkerboardState (f : 𝓒 → ℂ)
     (c : (TorusVertex w h × Bool → Unit) × (TorusVertex w h × Fin 4 → ℤˣ)) :
     (configBasis _ _).repr (checkerboardState w h f) c = f (checkerboardConfig c.2) := by
-  rw [checkerboardState, LinearMap.comp_apply, LinearEquiv.coe_coe, ← Module.Basis.coord_apply,
-    Module.Basis.coord_equivFun_symm]
+  rw [checkerboardState, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    ← Module.Basis.coord_apply, Module.Basis.coord_equivFun_symm]
   rfl
 
 /-- The transport is injective: every configuration of TNLean's edge spins comes from a

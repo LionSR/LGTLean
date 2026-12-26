@@ -55,8 +55,8 @@ variable of the source up to a nonzero factor on every pair of blocks and a chan
 every block (`docs/paper-gaps/su2_monomial_coupling.tex`); the statements in
 `LGT.SU2Lattice.RepBasis` hold for every coupling.
 
-Source: Zohar and Cirac, arXiv:1805.05347, lines 154–171 (`P` for `SU(2)`), lines 196–220,
-`Urtrans` (lines 244–255), `etadef` (line 267), the transformed Hamiltonian (lines 275–302), and
+Source: Zohar and Cirac, arXiv:1805.05347, lines 154–171 (`P` for `SU(2)`), lines 201–220,
+`Urtrans` (lines 244–255), `etadef` (line 267), the transformed Hamiltonian (lines 278–302), and
 appendix A, lines 466–514 (`P` from the central element of `SU(2N)`).
 
 ## Main definitions
@@ -133,11 +133,11 @@ variable {G : Type*} [Group G] (D : G →* Matrix (Fin 2) (Fin 2) ℂ) (hD : ∀
 
 /-- **The fermion elimination of `SU(2)` lattice gauge theory with links truncated at `j ≤ ½`**:
 the auxiliary modes with the total parity of the sites as Klein factor, and `P_ℓ` the left
-translation by an element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 196–220 and
+translation by an element `z` with `z² = 1`. Source: arXiv:1805.05347, lines 201–220 and
 lines 154–169. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace V E)) V E) :=
-  (system D hD Λ).eliminationSetup τ z O (fun _ ↦ SU2Fermion.parity_mul_self) hz
+  (system D hD Λ).eliminationSetup τ z O (fun _ ↦ FermionFock.parity_mul_self) hz
 
 variable [LinearOrder V] {P : Type*} [Fintype P]
 
@@ -146,7 +146,7 @@ at `j ≤ ½`. For an element `z` with `z² = 1` and `D(z) = -1`, any order of t
 vacuum projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω` with
 `H̃ = Σ_e (g²/2) J²_e + Σ_v m_v n_v + Σ_p β_p c_p ξ_p Tr W(p)
   + Σ_e (-i t_e) ξ_e η†_{src e} U_e η_{dst e} + Σ_e (i t'_e) ξ_e η†_{dst e} U_e† η_{src e}`.
-Source: arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
+Source: arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
 theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (g2 : ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     (eliminationSetup D hD Λ O hz).globalConj
@@ -167,10 +167,10 @@ theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz :
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
         (eliminationSetup D hD Λ O hz).vacuum := by
   have hm : ∀ v, Commute (τ v) ((couplings D hD Λ plaq β g2 m t t').mass v) := fun v ↦
-    commute_siteNumber_parity.symm.smul_right (m v)
+    FermionFock.commute_totalNumber_parity.symm.smul_right (m v)
   have h := (system D hD Λ).globalConj_fermionicHamiltonian (O := O)
-    (hτ := fun _ ↦ SU2Fermion.parity_mul_self) (hz := hz) τ z hDz
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (couplings D hD Λ plaq β g2 m t t') hm
+    (hτ := fun _ ↦ FermionFock.parity_mul_self) (hz := hz) τ z hDz
+    (fun _ ↦ FermionFock.isJWString_parity D) (couplings D hD Λ plaq β g2 m t t') hm
     (Setup.ffDag_mul_vacuum _)
   rw [hamiltonian, h]
   simp only [couplings, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
@@ -194,7 +194,7 @@ theorem nontrivial_tensor_of_free [Finite V] [Finite E] {MM ML : Type*} [AddComm
 
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** for `SU(2)` lattice gauge
-theory with links truncated at `j ≤ ½`. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+theory with links truncated at `j ≤ ½`. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem eliminationSetup_vacuum_ne_zero (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     (eliminationSetup D hD Λ O hz).vacuum ≠ 0 := by
   have := nontrivial_tensor_of_free (V := V) (E := E) (MM := SU2Fermion.Site)
@@ -204,7 +204,7 @@ theorem eliminationSetup_vacuum_ne_zero (O : LinkOrder Λ) {z : G} (hz : z * z =
 /-- **The transformed Hamiltonian of `SU(2)` lattice gauge theory with fermions**, links truncated
 at `j ≤ ½`, for the group `SU(2)` itself and its central element `-1`: the instance of
 `LGT.SU2Lattice.globalConj_hamiltonian` with `D` the fundamental representation. Source:
-arXiv:1805.05347, lines 154–169 and 275–302. -/
+arXiv:1805.05347, lines 154–169 and 278–302. -/
 theorem globalConj_hamiltonian_su2 (O : LinkOrder Λ) (plaq : P → Σ x : V, Λ.Path x x)
     (β : P → ℂ) (g2 : ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     (eliminationSetup SU2Half.su2Rep SU2Half.det_su2Rep Λ O SU2Half.su2NegOne_mul_self).globalConj
@@ -246,11 +246,11 @@ variable {ι : Type*} [DecidableEq ι] {d : ι → Type*} [∀ J, Fintype (d J)]
 /-- **The fermion elimination of lattice gauge theory with fermions and untruncated links** in
 the representation basis, for the coupling `C`: the auxiliary modes with the total parity of
 the sites as Klein factor, and `P_ℓ` the left translation by an element `z` with `z² = 1`, which
-acts on the block `J` as `D_J(z)`. Source: arXiv:1805.05347, lines 196–220, lines 154–169 and
+acts on the block `J` as `D_J(z)`. Source: arXiv:1805.05347, lines 201–220, lines 154–169 and
 appendix A, lines 466–514. -/
 abbrev eliminationSetup (O : LinkOrder Λ) {z : G} (hz : z * z = 1) :
     Setup O (AuxAlgebra (Module.End ℂ (StateSpace d V E)) V E) :=
-  (system D C Λ).eliminationSetup τ z O (fun _ ↦ SU2Fermion.parity_mul_self) hz
+  (system D C Λ).eliminationSetup τ z O (fun _ ↦ FermionFock.parity_mul_self) hz
 
 /-- **The transformed Hamiltonian of lattice gauge theory with fermions and untruncated links.**
 For an element `z` with `z² = 1` and `D(z) = -1`, any order of the links and the vacuum
@@ -258,7 +258,7 @@ projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω` with
 `H̃ = Σ_e f(J_e) + Σ_v m_v n_v + Σ_p β_p c_p ξ_p Tr W(p)
   + Σ_e (-i t_e) ξ_e η†_{src e} U_e η_{dst e} + Σ_e (i t'_e) ξ_e η†_{dst e} U_e† η_{src e}`.
 For `SU(2)` and `z = -1` the operators `P` act as `(-1)^{2J}` on the block of spin `J`. Source:
-arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
+arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`). -/
 theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (f : ι → ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     (eliminationSetup D Λ C O hz).globalConj
@@ -279,10 +279,10 @@ theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz :
                     (.backward e (.nil (Λ.src e)) : Λ.Path (Λ.dst e) (Λ.src e))))))) *
         (eliminationSetup D Λ C O hz).vacuum := by
   have hm : ∀ v, Commute (τ v) ((couplings D C Λ plaq β f m t t').mass v) := fun v ↦
-    commute_siteNumber_parity.symm.smul_right (m v)
+    FermionFock.commute_totalNumber_parity.symm.smul_right (m v)
   have h := (system D C Λ).globalConj_fermionicHamiltonian (O := O)
-    (hτ := fun _ ↦ SU2Fermion.parity_mul_self) (hz := hz) τ z hDz
-    (fun _ ↦ SU2Fermion.isJWString_parity D) (couplings D C Λ plaq β f m t t') hm
+    (hτ := fun _ ↦ FermionFock.parity_mul_self) (hz := hz) τ z hDz
+    (fun _ ↦ FermionFock.isJWString_parity D) (couplings D C Λ plaq β f m t t') hm
     (Setup.ffDag_mul_vacuum _)
   rw [hamiltonian, h]
   simp only [couplings, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
@@ -291,7 +291,7 @@ theorem globalConj_hamiltonian (O : LinkOrder Λ) {z : G} (hDz : D z = -1) (hz :
 
 omit [LinearOrder V] in
 /-- **The vacuum projection of the modes of type II is nonzero** for untruncated links, whenever
-the link space is nontrivial. Source: arXiv:1805.05347, lines 205–220 and 257–265. -/
+the link space is nontrivial. Source: arXiv:1805.05347, lines 210–220 and 258–262. -/
 theorem eliminationSetup_vacuum_ne_zero [Nontrivial (LGT.RepBasis.Space d)] (O : LinkOrder Λ)
     {z : G} (hz : z * z = 1) : (eliminationSetup D Λ C O hz).vacuum ≠ 0 := by
   have := nontrivial_tensor_of_free (V := V) (E := E) (MM := SU2Fermion.Site)
@@ -338,7 +338,7 @@ theorem eliminationSetup_P_su2 (O : LinkOrder Λ) (ℓ : E) :
 for the central element `-1`, on which `P` acts as `(-1)^{2J}` on the block of spin `J`: the
 electric energy `(g²/2) J(J + 1)` and the mass terms are unchanged, the Wilson loops and hopping
 terms are dressed as in `LGT.SU2Lattice.RepBasis.globalConj_hamiltonian`. Source:
-arXiv:1805.05347, lines 154–171 and 275–302. -/
+arXiv:1805.05347, lines 154–171 and 278–302. -/
 theorem globalConj_hamiltonian_su2 (O : LinkOrder Λ) (plaq : P → Σ x : V, Λ.Path x x)
     (β : P → ℂ) (g2 : ℂ) (m : V → ℂ) (t t' : E → ℂ) :
     (RepBasis.eliminationSetup SU2Half.su2Rep Λ
@@ -406,7 +406,7 @@ with `z² = 1` and `D(z) = -1` and the vacuum projection `Ω` of the modes of ty
 plaquette by `ξ_p = P_a P_b ∏_{M} P`, and replaces the hopping along and against every horizontal
 link `h` by `-i t_h ξ_h η†_x U_h η_y` and `i t'_h ξ_h η†_y U_h† η_x` with `ξ_h` the product of `P`
 over `squareXiHor h`, and likewise for the vertical links with `squareXiVert`. Source:
-arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors`
+arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`, `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors`
 (lines 250–253). -/
 theorem globalConj_hamiltonian_rectangle {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (β : Fin m × Fin n → ℂ) (g2 : ℂ) (mass : Fin (m + 1) × Fin (n + 1) → ℂ)
@@ -467,7 +467,7 @@ projection `Ω` of the modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`, where `H�
 terms, multiplies the Wilson loop of every plaquette by `ξ_p = P_a P_b ∏_{M} P`, and replaces the
 hopping along and against every horizontal link `h` by `-i t_h ξ_h η†_x U_h η_y` and
 `i t'_h ξ_h η†_y U_h† η_x` with `ξ_h` the product of `P` over `squareXiHor h`, and likewise for
-the vertical links with `squareXiVert`. Source: arXiv:1805.05347, lines 275–302 (`H̃_M`, `H̃_E`,
+the vertical links with `squareXiVert`. Source: arXiv:1805.05347, lines 278–302 (`H̃_M`, `H̃_E`,
 `H̃_hor`, `H̃_vert`, `HBtr`) and `sgnfactors` (lines 250–253). -/
 theorem RepBasis.globalConj_hamiltonian_rectangle {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (β : Fin m × Fin n → ℂ) (f : ι → ℂ) (mass : Fin (m + 1) × Fin (n + 1) → ℂ)
@@ -542,7 +542,7 @@ links truncated at `j ≤ ½`. For the order `h, v, h', v'` of the source, an el
 `𝒰 H 𝒰† Ω = H̃ Ω`, where `H̃` keeps the electric and mass terms, multiplies the Wilson loop of the
 plaquette at `v` by `ξ_p = P_a P_b P_e P_f`, and replaces the hopping along and against every
 link `e` by `-i t_e ξ_e η†_x U_e η_y` and `i t'_e ξ_e η†_y U_e† η_x` with `ξ_e` the product of
-`P` over `torusXi e`. Source: arXiv:1805.05347, lines 275–302 and `sgnfactors`
+`P` over `torusXi e`. Source: arXiv:1805.05347, lines 278–302 and `sgnfactors`
 (lines 250–253). -/
 theorem globalConj_hamiltonian_torus {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (β : ZMod L × ZMod L → ℂ) (g2 : ℂ) (mass : ZMod L × ZMod L → ℂ)
@@ -586,7 +586,7 @@ of the source, an element `z` with `z² = 1` and `D(z) = -1` and the vacuum proj
 modes of type II, `𝒰 H 𝒰† Ω = H̃ Ω`, where `H̃` keeps the electric and mass terms, multiplies the
 Wilson loop of the plaquette at `v` by `ξ_p = P_a P_b P_e P_f`, and replaces the hopping along and
 against every link `e` by `-i t_e ξ_e η†_x U_e η_y` and `i t'_e ξ_e η†_y U_e† η_x` with `ξ_e` the
-product of `P` over `torusXi e`. Source: arXiv:1805.05347, lines 275–302 and `sgnfactors`
+product of `P` over `torusXi e`. Source: arXiv:1805.05347, lines 278–302 and `sgnfactors`
 (lines 250–253). -/
 theorem RepBasis.globalConj_hamiltonian_torus {z : G} (hDz : D z = -1) (hz : z * z = 1)
     (β : ZMod L × ZMod L → ℂ) (f : ι → ℂ) (mass : ZMod L × ZMod L → ℂ)

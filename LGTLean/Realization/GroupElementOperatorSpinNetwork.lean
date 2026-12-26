@@ -38,7 +38,9 @@ the wave function of `O` are the matrix elements `⟨j, a| O |j', a'⟩`, the bl
 (`LGT.sectorGauge_sum_reverse`): the conjugation acts on the ket labels by the sector
 action of `j` and on the bra labels by the dual of that of `j'`. Vertex by vertex, the
 representation at `v` is `⊗_{e out} D^∨_{j_e} ⊗ ⊗_{e in} D_{j_e} ⊗ ⊗_{e out} D_{j'_e} ⊗
-⊗_{e in} D^∨_{j'_e}`, the vertex representation of `j` times the contragredient of that of `j'`.
+⊗_{e in} D^∨_{j'_e}`, the vertex representation of `j` times the contragredient of that of `j'`
+(`LGT.vertexRep_sum_reverse`), and its intertwiners are those of the operators in the
+representation basis (`LGT.intertwiners_sum_reverse`).
 Hence `O` is gauge invariant exactly when
 
 * every block intertwines the sector actions, `S_j(k) M_{j j'} = M_{j j'} S_{j'}(k)`
@@ -337,7 +339,7 @@ theorem mem_invariantOperators_iff_repBlock [Finite ι]
     O ∈ invariantOperators Λ ↔ ∀ (j j' : E → ι) (k : V → G),
       sectorGauge D Λ j k * repBlock D O j j' = repBlock D O j j' * sectorGauge D Λ j' k := by
   rw [mem_invariantOperators_iff_sectorGauge Λ hU hD]
-  exact forall₂_congr fun j j' ↦ (mem_blockIntertwiners_iff Λ D (repBlock D O j j')).symm
+  exact forall₂_congr fun j j' ↦ (mem_repIntertwiners_sectorGauge_iff Λ D (repBlock D O j j')).symm
 
 variable [DecidableEq V] [Fintype V]
 
@@ -360,7 +362,7 @@ theorem mem_invariantOperators_iff_vertexRep [Finite ι]
           (piKroneckerHom fun v ↦ vertexRep (Λ.sum Λ.reverse) D (Sum.elim j j') v)).invariants := by
   rw [mem_invariantOperators_iff_sectorGauge Λ hU hD]
   refine forall₂_congr fun j j' ↦ ?_
-  rw [invariants_sectorGauge_eq_map, Submodule.mem_map_equiv]
+  rw [invariants_eq_comap_of_eq_submatrix _ (sectorGauge_eq_submatrix _ D _)]
   rfl
 
 /-! ### Operator spin networks -/
@@ -422,7 +424,7 @@ theorem invariantOperators_eq_span_operatorSpinNetwork
     rw [invariants_gaugeRep_eq_span_spinNetwork _ hU hD] at h
     have h' := Submodule.apply_mem_span_image_of_mem_span
       (operatorEquiv (G := G) (E := E)).symm.toLinearMap h
-    rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h'
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h'
     refine Submodule.span_mono ?_ h'
     rintro _ ⟨_, ⟨J, T, hT, rfl⟩, rfl⟩
     obtain ⟨⟨j, j'⟩, rfl⟩ := (Equiv.sumArrowEquivProdArrow E E ι).symm.surjective J
@@ -490,7 +492,7 @@ theorem exists_basis_invariantOperators_operatorSpinNetwork
       LinearEquiv.apply_symm_apply, star_orthonormalSpinNetworkBasis_dotProduct]
     exact if_congr σ.injective.eq_iff rfl rfl
   · refine ⟨fun v ↦ intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v),
-      fun v ↦ (intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v)).2, ?_⟩
+      fun v ↦ (intertwinerBasis (Λ.sum Λ.reverse) D _ v (q.2 v)).property, ?_⟩
     rw [hb, orthonormalSpinNetworkBasis_apply]
     rfl
 

@@ -1,0 +1,88 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Norm of a State with Several Layers}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Emonts, Ba\~nuls, Cirac and Zohar~\cite{Emonts2020Variational}, file
+\texttt{main.tex}, lines 725--730, enlarge the variational state of a pure gauge
+theory by layers,
+\begin{align}
+    |\Psi\rangle=\sum_{\mathcal G}\Psi(\mathcal G)\,|\mathcal G\rangle,
+    \qquad
+    \Psi(\mathcal G)=\prod_i\Psi_i(\mathcal G),
+    \label{eq:ebcz20_ln_layers}
+\end{align}
+and state
+\begin{align}
+    \langle\Psi|\Psi\rangle=\prod_i\langle\Psi_i|\Psi_i\rangle
+    \qquad\text{(as printed)}.
+    \label{eq:ebcz20_ln_printed}
+\end{align}
+
+\section{Corrected statement}
+
+The factorization holds for each configuration of the gauge field,
+\begin{align}
+    |\Psi(\mathcal G)|^2=\prod_i|\Psi_i(\mathcal G)|^2 ,
+    \label{eq:ebcz20_ln_pointwise}
+\end{align}
+and the norm of the layered state is
+\begin{align}
+    \langle\Psi|\Psi\rangle
+    =\sum_{\mathcal G}\prod_i|\Psi_i(\mathcal G)|^2,
+    \qquad
+    \prod_i\langle\Psi_i|\Psi_i\rangle
+    =\sum_{(\mathcal G_i)}\prod_i|\Psi_i(\mathcal G_i)|^2 .
+    \label{eq:ebcz20_ln_sums}
+\end{align}
+The first sum consists of the terms of the second with all $\mathcal G_i$ equal.
+
+Let the gauge group be finite and not trivial, let the lattice have a link between
+two distinct vertices, and let there be two or more layers, each gauge invariant and
+not zero. Then
+\begin{align}
+    \langle\Psi|\Psi\rangle<\prod_i\langle\Psi_i|\Psi_i\rangle .
+    \label{eq:ebcz20_ln_strict}
+\end{align}
+Indeed a gauge transformation at an end of the link changes a configuration
+$\mathcal G$ with $\Psi_i(\mathcal G)\neq0$ into a different one with the same
+amplitude, so the second sum in (\ref{eq:ebcz20_ln_sums}) has a positive term which
+the first does not have. Hence (\ref{eq:ebcz20_ln_printed}) fails for every such
+state of the source with two or more layers.\footnote{Formal declarations, in
+\path{LGTLean/Examples/PEPS/LayerNorm.lean}:
+\leanid{LGT.LayerNorm.norm_prod_sq},
+\leanid{LGT.LayerNorm.sum_prod_lt_prod_sum} and
+\leanid{LGT.LayerNorm.norm_layers_lt}.}
+
+\section{Consequences}
+
+The algorithm of the source evaluates $|\Psi(\mathcal G)|^2$ at fixed $\mathcal G$ in
+the sampling weights, for which (\ref{eq:ebcz20_ln_pointwise}) is the correct
+statement. The normalization of the full state does not factorize.
+
+\section{Verdict}
+
+The printed equation (\ref{eq:ebcz20_ln_printed}) is false. It is to be read for each
+configuration, as (\ref{eq:ebcz20_ln_pointwise}).
+
+\begin{thebibliography}{1}
+\bibitem{Emonts2020Variational}
+P. Emonts, M. C. Ba\~nuls, J. I. Cirac and E. Zohar,
+\emph{Variational Monte Carlo simulation with tensor networks of a pure
+$\mathbb Z_3$ gauge theory in $(2+1)$D}, arXiv:2008.00882.
+\end{thebibliography}
+
+\end{document}

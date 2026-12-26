@@ -7,6 +7,7 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # The two-colour fermion site in spin language
@@ -70,21 +71,17 @@ def ψ : Fin 2 → Matrix Idx Idx ℂ := ![ψr, ψg]
 /-- The string element `(iσ^z_r)(iσ^z_g) = -σ^z_r σ^z_g`. -/
 def τ : Matrix Idx Idx ℂ := -(σz ⊗ₖ σz)
 
-/-- Pauli matrices `σ^x, σ^y, σ^z` of the colour. -/
-def pauli : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ :=
-  ![!![0, 1; 1, 0], !![0, -Complex.I; Complex.I, 0], !![1, 0; 0, -1]]
-
 /-- The charge `Q^α = ½ Σ_{ab} ψ†_a σ^α_{ab} ψ_b`. -/
 noncomputable def charge (α : Fin 3) : Matrix Idx Idx ℂ :=
-  (1 / 2 : ℂ) • ∑ a, ∑ b, pauli α a b • ((ψ a)ᴴ * ψ b)
+  (1 / 2 : ℂ) • ∑ a, ∑ b, SpinCover.pauli α a b • ((ψ a)ᴴ * ψ b)
 
 /-- Entrywise verification of identities of matrices on one site. -/
 macro "site_ext" : tactic =>
   `(tactic| (ext ⟨i, j⟩ ⟨k, l⟩ <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
     fin_cases l <;>
-    simp [ψr, ψg, ψ, τ, σp, σm, σz, pauli, charge, kroneckerMap_apply, mul_apply,
+    simp [ψr, ψg, ψ, τ, σp, σm, σz, SpinCover.pauli, charge, kroneckerMap_apply, Matrix.mul_apply,
       Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three, conjTranspose_apply,
-      Matrix.smul_apply, Matrix.neg_apply, one_apply] <;> (try ring_nf) <;>
+      Matrix.smul_apply, Matrix.neg_apply, Matrix.one_apply] <;> (try ring_nf) <;>
     (try simp [Complex.I_sq, Complex.conj_I]) <;> (try norm_num)))
 
 /-- **Canonical anticommutation relations**, `{ψ_a, ψ_b} = 0`. -/

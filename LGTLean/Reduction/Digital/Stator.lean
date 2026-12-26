@@ -31,7 +31,7 @@ layer and `QICLean.Analysis.Exponential.KroneckerExponential`, once its interfac
 
 Source: Zohar, Farace, Reznik and Cirac, arXiv:1607.08121, `DigSimLong_Final.tex`,
 section "Stators", lines 455–499: the stator (lines 458–463), its Kraus expansion and isometry
-(lines 464–466), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for
+(lines 463–467), the eigenoperator relation `Eq:StatorRel` (lines 468–472) and its use for
 digital evolution (lines 476–499).
 
 **Scope restriction (finite dimensions):** the source works with arbitrary Hilbert spaces; here
@@ -97,13 +97,14 @@ theorem attachKet_mulVec (v : b → 𝕜) (ψ : a → 𝕜) :
 theorem kronecker_one_mul_attachKet [DecidableEq b] (A : Matrix a a 𝕜) (v : b → 𝕜) :
     (A ⊗ₖ (1 : Matrix b b 𝕜)) * attachKet v = attachKet v * A := by
   ext ⟨i, j⟩ k
-  simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, one_apply, mul_comm]
+  simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, Matrix.one_apply, mul_comm]
 
 /-- An operator on the ancilla acts on the attached state. -/
 theorem one_kronecker_mul_attachKet (B : Matrix b b 𝕜) (v : b → 𝕜) :
     ((1 : Matrix a a 𝕜) ⊗ₖ B) * attachKet v = attachKet (B *ᵥ v) := by
   ext ⟨i, j⟩ k
-  simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, one_apply, mulVec, dotProduct]
+  simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, Matrix.one_apply, mulVec,
+    dotProduct]
 
 /-- **The stator** `S = U |v⟩` of a unitary `U` on the system and the ancilla and an initial
 state `v` of the ancilla: the matrix of `|ψ⟩ ↦ U (|ψ⟩ ⊗ |v⟩)`.
@@ -112,7 +113,7 @@ def stator (U : Matrix (a × b) (a × b) 𝕜) (v : b → 𝕜) : Matrix (a × b
   U * attachKet v
 
 /-- **The action of a stator on a state**: `S |ψ⟩ = U (|ψ⟩ ⊗ |v⟩)`.
-Source: arXiv:1607.08121, lines 464–466. -/
+Source: arXiv:1607.08121, line 467. -/
 theorem stator_mulVec (U : Matrix (a × b) (a × b) 𝕜) (v : b → 𝕜) (ψ : a → 𝕜) :
     stator U v *ᵥ ψ = U *ᵥ fun p ↦ ψ p.1 * v p.2 := by
   rw [stator, ← mulVec_mulVec, attachKet_mulVec]
@@ -132,7 +133,7 @@ theorem statorKraus_apply (S : Matrix (a × b) a 𝕜) (j : b) (i k : a) :
 theorem sum_attachKet_single_mul_statorKraus [DecidableEq b] (S : Matrix (a × b) a 𝕜) :
     ∑ j, attachKet (Pi.single j (1 : 𝕜)) * statorKraus S j = S := by
   ext ⟨i, j⟩ k
-  simp [sum_apply, mul_apply, attachKet_apply, Pi.single_apply, statorKraus_apply]
+  simp [Matrix.sum_apply, Matrix.mul_apply, attachKet_apply, Pi.single_apply, statorKraus_apply]
 
 /-! ### Eigenoperator pairs -/
 
@@ -230,7 +231,7 @@ theorem IsStatorEigenpair.ancilla_conj [DecidableEq b] {V V' : Matrix b b 𝕜} 
 /-- **Steps that each preserve the ancilla compose**: if every `W i` acts on `|ψ⟩ ⊗ |v⟩` as
 `A i` on the system and returns the ancilla to `|v⟩`, then so does every product of the `W i`,
 as the product of the `A i` in the same order. This is the reuse of one ancilla for a sequence
-of digital steps. Source: arXiv:1607.08121, lines 497–499 and 554–556. -/
+of digital steps. Source: arXiv:1607.08121, lines 494–499 and 554–556. -/
 theorem list_prod_mul_attachKet [DecidableEq b] {ι : Type*} {W : ι → Matrix (a × b) (a × b) 𝕜}
     {A' : ι → Matrix a a 𝕜} {v : b → 𝕜} (h : ∀ i, W i * attachKet v = attachKet v * A' i)
     (l : List ι) : (l.map W).prod * attachKet v = attachKet v * (l.map A').prod := by
@@ -253,19 +254,19 @@ theorem conjTranspose_attachKet_mul_attachKet [DecidableEq a] (v : b → 𝕜) :
   ext i k
   by_cases hik : i = k
   · subst hik
-    simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct]
-  · simp [mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct, hik, Ne.symm hik]
+    simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct]
+  · simp [Matrix.mul_apply, attachKet_apply, Fintype.sum_prod_type, dotProduct, hik, Ne.symm hik]
 
 /-- The Kraus operators of `S` compose to `S† S`. -/
 theorem sum_conjTranspose_statorKraus_mul (S : Matrix (a × b) a 𝕜) :
     ∑ j, (statorKraus S j)ᴴ * statorKraus S j = Sᴴ * S := by
   ext i k
-  simp only [sum_apply, mul_apply, conjTranspose_apply, statorKraus_apply,
+  simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, statorKraus_apply,
     Fintype.sum_prod_type]
   exact Finset.sum_comm
 
 /-- **A stator is an isometry** when `U` is unitary and `v` is a unit vector.
-Source: arXiv:1607.08121, lines 464–466. -/
+Source: arXiv:1607.08121, line 467. -/
 theorem conjTranspose_stator_mul_stator [DecidableEq a] [DecidableEq b]
     {U : Matrix (a × b) (a × b) 𝕜} {v : b → 𝕜} (hU : Uᴴ * U = 1) (hv : star v ⬝ᵥ v = 1) :
     (stator U v)ᴴ * stator U v = 1 := by
@@ -273,7 +274,7 @@ theorem conjTranspose_stator_mul_stator [DecidableEq a] [DecidableEq b]
     conjTranspose_attachKet_mul_attachKet, hv, one_smul]
 
 /-- **The Kraus operators of a stator are normalized**, `Σ_j M_j† M_j = 1`, when `U` is unitary
-and `v` is a unit vector. Source: arXiv:1607.08121, lines 464–466. -/
+and `v` is a unit vector. Source: arXiv:1607.08121, line 467. -/
 theorem sum_conjTranspose_statorKraus_mul_statorKraus [DecidableEq a] [DecidableEq b]
     {U : Matrix (a × b) (a × b) 𝕜} {v : b → 𝕜} (hU : Uᴴ * U = 1) (hv : star v ⬝ᵥ v = 1) :
     ∑ j, (statorKraus (stator U v) j)ᴴ * statorKraus (stator U v) j = 1 := by

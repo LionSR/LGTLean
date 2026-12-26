@@ -3,11 +3,11 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Examples.PenaltyPlaquetteSector
 import LGTLean.Examples.ZNClock
 import LGTLean.Gauge.Divergence
 import LGTLean.Models.PureFlux.Defs
 import LGTLean.Realization.AbelianFlux
+import LGTLean.Realization.Compression
 import LGTLean.Reduction.WeylPerturbation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.Circle
@@ -64,12 +64,13 @@ with the error growing with the number of links and with `M⁴`. The convergence
 spectrum on the whole flux space, where the electric term `-λ cos(δ E)` of the `ℤ_N` theory is
 bounded while `(g²/2) E²` is not, is `LGTLean.Examples.ZNLimitSpectrum`, from the confinement of
 `LGTLean.Examples.ZNLimitConfinement`, and on the Gauss law sectors of the whole flux space
-`LGTLean.Examples.ZNLimitGauss`. See `docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
+`LGTLean.Examples.ZNLimitGauss`. The convergence of the time evolution on the whole flux space, for
+every state and every time and with an explicit error, is `LGTLean.Examples.ZNLimitEvolution`. See
+`docs/paper-gaps/zcr16_zn_large_n_limit.tex`.
 
 The section `LGT.Compression` (the compression `LGT.Compression.compressAlong` along a map of
-basis sets, Hermitian kernels, the bound on a compressed diagonal operator) states no gauge
-theory; it extends the compressions of `LGTLean.Examples.PenaltyPlaquetteSector` and moves with
-them, next to `LGTLean.Realization.FinsuppOperator` or to QICLean, once their interface is settled.
+basis sets, Hermitian kernels) states no gauge theory; it extends `LGTLean.Realization.Compression`
+and moves with it to QICLean, once its interface is settled.
 
 Source: Zohar, Cirac and Reznik, arXiv:1503.02312v2, file `progrep.tex`, lines 815–887 (the
 `ℤ_N` theory: `P`, `Q` and `δ` at lines 825–851, `P = e^{iδE}` and the `N → ∞` limit at
@@ -157,7 +158,7 @@ theorem compressAlong_diagEnd {ι : X → Y} (hι : Set.InjOn ι s) (f : Y → �
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   simp only [diagEnd_single, mul_one, Finsupp.single_apply, Function.comp_apply,
-    hι.eq_iff c.2 c'.2]
+    hι.eq_iff c.property c'.property]
 
 /-- **A shift compressed along `ι`** is the compression of a shift `σ` when `σ'` moves the basis
 states of `ι(s)` as `σ` moves those of `s`: `σ' (ι c) = ι c' ↔ σ c = c'` for `c, c' ∈ s`. -/
@@ -169,7 +170,7 @@ theorem compressAlong_shiftEnd {ι : X → Y} {σ' : Y → Y} {σ : X → X}
   ext c'
   rw [compressAlong_apply, compress_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  simp only [shiftEnd_single, Finsupp.single_apply, h c c.2 c' c'.2]
+  simp only [shiftEnd_single, Finsupp.single_apply, h c c.property c' c'.property]
 
 /-- An operator has a **Hermitian kernel** when its matrix elements satisfy
 `⟨y'| T |y⟩ = conj ⟨y| T |y'⟩`. -/
@@ -229,8 +230,8 @@ theorem isSymmetric_compressAlong (ι : X → Y) {T : Module.End ℂ (Y →₀ �
 /-- The bijection of `s` onto its image under a map injective on `s`. -/
 noncomputable def imageEquiv [DecidableEq Y] {ι : X → Y} (hι : Set.InjOn ι s) :
     s ≃ s.image ι :=
-  Equiv.ofBijective (fun c ↦ ⟨ι c, Finset.mem_image_of_mem ι c.2⟩)
-    ⟨fun a b h ↦ Subtype.ext (hι a.2 b.2 (congrArg Subtype.val h)), fun ⟨y, hy⟩ ↦ by
+  Equiv.ofBijective (fun c ↦ ⟨ι c, Finset.mem_image_of_mem ι c.property⟩)
+    ⟨fun a b h ↦ Subtype.ext (hι a.property b.property (congrArg Subtype.val h)), fun ⟨y, hy⟩ ↦ by
       obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hy
       exact ⟨⟨c, hc⟩, rfl⟩⟩
 
@@ -253,18 +254,6 @@ theorem compressAlong_conj_eq_compress_image [DecidableEq Y] {ι : X → Y} (hι
     Equiv.symm_apply_apply, compressAlong_apply, compress_apply, coe_imageEquiv_apply]
   exact Fintype.sum_equiv (imageEquiv hι) _ _ fun c ↦ by
     simp only [Equiv.symm_apply_apply, coe_imageEquiv_apply]
-
-/-- **A bound on a diagonal operator compressed to `s`**: if `‖f c‖ ≤ η` on `s`, the compression
-of the diagonal operator of `f` has norm at most `η`. -/
-theorem norm_compress_diagEnd_le {f : X → ℂ} {η : ℝ} (hη : 0 ≤ η) (hf : ∀ c ∈ s, ‖f c‖ ≤ η)
-    (x : EuclideanSpace ℂ s) : ‖compress s (diagEnd f) x‖ ≤ η * ‖x‖ := by
-  have h2 : ‖compress s (diagEnd f) x‖ ^ 2 ≤ (η * ‖x‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, mul_pow, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun c _ ↦ ?_
-    rw [compress_diagEnd_apply, norm_mul, mul_pow]
-    exact mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (norm_nonneg _) (hf c c.2) 2) (sq_nonneg _)
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h2
 
 end Compression
 
@@ -392,7 +381,7 @@ def zmodChar (N : ℕ) : rootsOfUnity N ℂ →* ℂˣ :=
 theorem zmodChar_pow (N : ℕ) : zmodChar N ^ N = 1 := by
   refine MonoidHom.ext fun ζ ↦ ?_
   rw [MonoidHom.pow_apply, MonoidHom.one_apply]
-  exact (mem_rootsOfUnity N _).mp ζ.2
+  exact (mem_rootsOfUnity N _).mp ζ.property
 
 /-- The generator `ω = e^{2πi/N}` of the `N`-th roots of unity. -/
 noncomputable def rootGen (N : ℕ) [NeZero N] : rootsOfUnity N ℂ :=
@@ -439,7 +428,7 @@ theorem clock_add_clockInv (N : ℕ) [NeZero N] :
   refine Finsupp.lhom_ext fun a c ↦ ?_
   simp only [ZNClock.clock, ZNClock.clockInv, LinearMap.add_apply, fluxOperator, diagEnd_single,
     ← Finsupp.single_add, ← add_mul, fluxChar_zmodPairing, InvMemClass.coe_inv,
-    Units.val_inv_eq_inv_val, hω, ← Complex.exp_neg, ← Complex.exp_nat_mul, clockPhase,
+    Units.val_inv_eq_inv_val, hω, ← Complex.exp_neg, ← Complex.exp_natCast_mul, clockPhase,
     ← Complex.exp_conj]
   congr 3
   · push_cast
@@ -598,7 +587,7 @@ theorem electricZN_add_smul_one (N : ℕ) (lam : ℝ) :
         ((lam * Fintype.card E : ℝ) : ℂ) • (1 : Module.End ℂ ((E → ZMod N) →₀ ℂ)) =
       diagEnd fun l ↦ ((lam * ∑ e, (1 - cos (2 * π / N * (l e).val)) : ℝ) : ℂ) := by
   refine Finsupp.lhom_ext fun l a ↦ ?_
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, diagEnd_single, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, diagEnd_single, one_apply_eq_self,
     Finsupp.smul_single, smul_eq_mul, ← Finsupp.single_add, ← add_mul]
   congr 2
   rw [← Complex.ofReal_add, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,

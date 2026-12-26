@@ -16,7 +16,7 @@
 
 \section{Source}
 
-Zohar and Burrello, arXiv:1409.3085v2, Proposition~3 and lines 460--493;
+Zohar and Burrello, arXiv:1409.3085v2, Proposition~3, lines 458--483;
 Zohar, Cirac and Reznik, arXiv:1503.02312v2, \texttt{USum}, lines 2199--2251.
 In the representation basis $|J M M'\rangle$ of the link of $SU(2)$, with
 $M, M'$ orthonormal bases of the spin-$J$ representation, the link variable of
@@ -233,7 +233,12 @@ $U_{mm'}$ with the operator of multiplication by $D^{1/2}_{mm'}(g)$ on functions
 on the group. The algebraic content is now proved: the blocks of $U$ are the
 Clebsch--Gordan coefficients (Section~\ref{sec:cg}), which intertwine the Wigner
 matrices, and $D^{1/2}(g)=g$. The identification of the link space with
-$L^2(SU(2))$ through the matrix elements $\sqrt{\dim J}\,D^J_{MM'}$ needs the
-Peter--Weyl theorem and is outside the scope of the library.
+$L^2(SU(2))$ through the functions $\sqrt{\dim J}\,D^J_{MM'}$ is formalized
+(\texttt{LGTLean/Realization/SU2RegularRep.lean}), and so are the multiplication
+operators on $L^2(G)$ for every compact group, with their matrix elements in terms
+of Clebsch--Gordan coefficients
+(\texttt{LGTLean/Realization/CompactLinkVariable.lean}). It is left to conclude
+that the map into $L^2(SU(2))$ carries the operator $U_{mm'}$ of the rescaled
+coupling to the multiplication by $D^{1/2}_{mm'}$.
 
 \end{document}

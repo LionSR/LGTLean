@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Gauge.Lattice
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -22,7 +23,7 @@ On the periodic lattice of side `L` there are `d L^d` links and `L^d` vertices
 (`𝒩_links = d L^d`; the `d (L - 1) L^{d-1}` of arXiv:1804.02082, line 587, counts the links with
 open boundary conditions). For `L > 1` every link joins two different vertices and every
 plaquette has four links; every link lies in `4 (d - 1)` plaquettes with orientation
-(`card_filter_mem_links_hypercubicPlaquette`), the `4(d - 1)` of arXiv:1804.02082, line 1150, and
+(`card_filter_mem_links_hypercubicPlaquette`), the `2(d - 1)` of arXiv:1804.02082, line 1146, and
 every vertex is an end point of `2d` links. For `L > 2` a link is determined by its end points.
 For even `L` the parity `Σ_i x_i mod 2` of the vertices colours the lattice: every link joins
 vertices of different parity.
@@ -87,6 +88,15 @@ theorem holonomy_hypercubicPlaquette_swap {G : Type*} [Group G]
     (hypercubicPlaquette x ν μ).holonomy g = ((hypercubicPlaquette x μ ν).holonomy g)⁻¹ := by
   simp only [holonomy_hypercubicPlaquette, mul_inv_rev, inv_inv, mul_assoc]
 
+/-- The flow of a plaquette: one on `(x, μ)` and `(x + μ̂, ν)`, minus one on `(x + ν̂, μ)` and
+`(x, ν)`. -/
+theorem flow_hypercubicPlaquette (x : Fin d → ZMod L) (μ ν : Fin d) :
+    (hypercubicPlaquette x μ ν).flow =
+      Pi.single (x, μ) 1 + Pi.single (x + Pi.single μ 1, ν) 1 -
+        Pi.single (x + Pi.single ν 1, μ) 1 - Pi.single (x, ν) 1 := by
+  simp only [hypercubicPlaquette, Lattice.Path.flow, Lattice.Path.flow_cast]
+  abel
+
 /-- The links of a plaquette. arXiv:1804.02082, `H_B` (line 155). -/
 theorem links_hypercubicPlaquette (x : Fin d → ZMod L) (μ ν : Fin d) :
     (hypercubicPlaquette x μ ν).links =
@@ -113,17 +123,17 @@ theorem card_links_hypercubicPlaquette [Fact (1 < L)] (x : Fin d → ZMod L) {μ
 
 /-- **Every link lies in `4 (d - 1)` plaquettes with orientation**: a link `(y, κ)` lies in the
 plaquettes `(x, κ, ν)` and `(x, ν, κ)` with `ν ≠ κ` and `x = y` or `x = y - ν̂`, for `L > 1`. These
-are the `4(d - 1)` plaquette terms through a link of arXiv:1804.02082, line 1150. -/
+are the `2(d - 1)` plaquettes through a link of arXiv:1804.02082, line 1146, traversed both ways. -/
 theorem card_filter_mem_links_hypercubicPlaquette [NeZero L] [Fact (1 < L)]
     (e : (Fin d → ZMod L) × Fin d) :
     (univ.filter fun p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} ↦
-      e ∈ (hypercubicPlaquette p.1 p.2.1.1 p.2.1.2).links).card = 4 * (d - 1) := by
+      e ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links).card = 4 * (d - 1) := by
   obtain ⟨y, κ⟩ := e
   have hs := single_one_ne_zero (L := L) (d := d)
   set f : {ν : Fin d // ν ≠ κ} × Bool × Bool →
       (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} := fun a ↦
-    (cond a.2.2 y (y - Pi.single a.1.1 1),
-      cond a.2.1 ⟨(κ, a.1.1), Ne.symm a.1.2⟩ ⟨(a.1.1, κ), a.1.2⟩) with hf
+    (cond a.2.2 y (y - Pi.single a.1.val 1),
+      cond a.2.1 ⟨(κ, a.1.val), Ne.symm a.1.property⟩ ⟨(a.1.val, κ), a.1.property⟩) with hf
   have hinj : Function.Injective f := by
     rintro ⟨⟨ν, hν⟩, a, b⟩ ⟨⟨ν', hν'⟩, a', b'⟩ h
     revert h
@@ -131,7 +141,7 @@ theorem card_filter_mem_links_hypercubicPlaquette [NeZero L] [Fact (1 < L)]
       simp only [hf, Bool.cond_true, Bool.cond_false, Prod.mk.injEq, Subtype.mk.injEq] <;>
       intro h <;> clear hf <;> simp_all [eq_comm (a := y)]
   have himage : (univ.filter fun p : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 ≠ μν.2} ↦
-      (y, κ) ∈ (hypercubicPlaquette p.1 p.2.1.1 p.2.1.2).links) = univ.image f := by
+      (y, κ) ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links) = univ.image f := by
     ext ⟨x, ⟨⟨μ, ν⟩, hμν⟩⟩
     simp only [mem_filter, mem_univ, true_and, links_hypercubicPlaquette, mem_insert,
       mem_singleton, Prod.mk.injEq, mem_image]
@@ -162,7 +172,7 @@ theorem card_ne_directions : Fintype.card {μν : Fin d × Fin d // μν.1 ≠ �
     Finset.offDiag_card, Finset.card_univ, Fintype.card_fin]
 
 /-- **Every vertex is an end point of `2d` links**: the links `(v, μ)` and `(v - μ̂, μ)`, for
-`L > 1`. arXiv:1804.02082, lines 395–401. -/
+`L > 1`. arXiv:1804.02082, line 428. -/
 theorem card_filter_hypercubic_ends [NeZero L] [Fact (1 < L)] (v : Fin d → ZMod L) :
     (univ.filter fun l ↦ (hypercubicTorus L d).src l = v ∨
       (hypercubicTorus L d).dst l = v).card = 2 * d := by

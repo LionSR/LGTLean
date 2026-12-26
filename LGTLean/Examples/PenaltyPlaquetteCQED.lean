@@ -169,7 +169,7 @@ theorem divGaussFlux_stagger (hσ : ∀ e, σ (Λ.dst e) = -σ (Λ.src e)) (Δ :
       ((σ v : ℤ) : ℂ) • stagger ℂ (σ ∘ Λ.src) (sumGaussFlux Λ Δ v ψ) := by
   have h := LinearMap.congr_fun (conj_stagger_sumGaussFlux hσ Δ v) (stagger ℂ (σ ∘ Λ.src) ψ)
   rw [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe, stagger_symm, stagger_stagger,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, stagger_symm, stagger_stagger,
     LinearMap.smul_apply] at h
   rw [h, smul_smul, units_coe_mul_coe_complex, one_smul]
 

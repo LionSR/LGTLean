@@ -23,12 +23,11 @@ Cirac and Bañuls, arXiv:1505.04441, lines 74–78.
 
 ## Main definitions
 
-* `LGT.SU2Lattice.siteBasis` — the occupation basis of a site.
-* `LGT.SU2Lattice.siteOccupation` — the fermion number of a basis state.
+* `LGT.SU2Lattice.siteOccupation` — the fermion number of a state of the occupation basis
+  `LGT.SU2Fermion.siteBasis`.
 
 ## Main results
 
-* `LGT.SU2Lattice.siteNumber_siteBasis` — the fermion number is diagonal in the basis.
 * `LGT.SU2Lattice.staggeredMass_eq_smul_iff` — **the ground space is `|sea⟩ ⊗ φ`**.
 -/
 
@@ -42,16 +41,7 @@ namespace LGT
 namespace SU2Lattice
 
 open DiracSea
-
-/-- The occupation basis of a two-colour site: the empty state `|0⟩` (`inl`), the singly
-occupied states `ψ†_a |0⟩` (`inr (inl a)`) and the doubly occupied state (`inr (inr)`). -/
-def siteBasis : Module.Basis (Unit ⊕ Fin 2 ⊕ Unit) ℂ SU2Fermion.Site :=
-  (Module.Basis.singleton Unit ℂ).prod
-    ((Pi.basisFun ℂ (Fin 2)).prod (Module.Basis.singleton Unit ℂ))
-
-/-- The fermion number of a basis state. -/
-def siteOccupation : Unit ⊕ Fin 2 ⊕ Unit → ℕ :=
-  Sum.elim (fun _ ↦ 0) (Sum.elim (fun _ ↦ 1) fun _ ↦ 2)
+open SU2Fermion (siteBasis siteOccupation totalNumber_siteBasis)
 
 /-- The empty basis state. -/
 def siteEmpty : Unit ⊕ Fin 2 ⊕ Unit :=
@@ -60,20 +50,6 @@ def siteEmpty : Unit ⊕ Fin 2 ⊕ Unit :=
 /-- The doubly occupied basis state. -/
 def siteFull : Unit ⊕ Fin 2 ⊕ Unit :=
   .inr (.inr ())
-
-theorem siteBasis_siteEmpty : siteBasis siteEmpty = (1, 0, 0) := by
-  ext <;> simp [siteBasis, siteEmpty]
-
-theorem siteBasis_siteFull : siteBasis siteFull = (0, 0, 1) := by
-  ext <;> simp [siteBasis, siteFull]
-
-/-- The fermion number is diagonal in the occupation basis. -/
-theorem siteNumber_siteBasis (x : Unit ⊕ Fin 2 ⊕ Unit) :
-    siteNumber (siteBasis x) = (siteOccupation x : ℂ) • siteBasis x := by
-  rcases x with _ | a | _
-  · ext <;> simp [siteBasis, siteNumber, siteOccupation]
-  · ext i <;> simp [siteBasis, siteNumber, siteOccupation, Pi.single_apply]
-  · ext <;> simp [siteBasis, siteNumber, siteOccupation]
 
 theorem isFilling_siteOccupation : IsFilling siteOccupation siteEmpty siteFull where
   num_empty := rfl
@@ -96,8 +72,8 @@ theorem staggeredMass_eq_smul_iff {m : ℂ} (hm : m ≠ 0) (ψ : StateSpace V E)
       ∃ φ, ψ = (PiTensorProduct.tprod ℂ fun v ↦
         siteBasis (sea σ (fun _ ↦ siteEmpty) (fun _ ↦ siteFull) v)) ⊗ₜ φ :=
   GaugeSystem.tensor_staggeredMass_eq_smul_iff Λ (fun _ ↦ SU2Half.gaugeLink D hD)
-    (fun _ ↦ SU2Fermion.matter D) σ (fun _ ↦ siteBasis) (fun _ ↦ siteOccupation)
-    (fun _ ↦ siteNumber) (fun _ ↦ siteNumber_siteBasis) (fun _ ↦ siteEmpty) (fun _ ↦ siteFull)
+    (fun _ ↦ FermionFock.matter D) σ (fun _ ↦ siteBasis) (fun _ ↦ siteOccupation)
+    (fun _ ↦ siteNumber) (fun _ ↦ totalNumber_siteBasis) (fun _ ↦ siteEmpty) (fun _ ↦ siteFull)
     (fun _ ↦ isFilling_siteOccupation) hm ψ
 
 end SU2Lattice

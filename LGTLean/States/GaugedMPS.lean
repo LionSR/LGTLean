@@ -5,8 +5,8 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.PureGauge.Ring
 import LGTLean.States.PEPS.Gauging
+import LGTLean.States.WordProducts
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Tensor.Defs
 
 /-!
 # Gauging a matrix product state with an on-site symmetry
@@ -153,18 +153,6 @@ theorem network_ringVertex (A : P → Matrix β β ℂ) (M : Fin (N + 1) → Mat
   rw [← Finset.prod_mul_distrib]
   exact Finset.prod_congr rfl fun i _ ↦ mul_comm _ _
 
-/-- A word of a family of matrices evaluates to the product of the list of its letters. -/
-theorem evalWord_eq_prod (K : P → Matrix β β ℂ) (w : List P) :
-    Kraus.evalWord K w = (w.map K).prod := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => rw [Kraus.evalWord_cons, ih, List.map_cons, List.prod_cons]
-
-theorem mpv_eq_trace_prod (A : P → Matrix β β ℂ) (σ : Fin (N + 1) → P) :
-    mpv A σ = (List.ofFn fun i ↦ A (σ i)).prod.trace := by
-  rw [mpv_eq, coeff_eq, evalWord_eq_prod, List.map_ofFn]
-  rfl
-
 /-- **The matrix product state is the network of the ring with identity bonds.** -/
 theorem network_ringVertex_one (A : P → Matrix β β ℂ) (σ : Fin (N + 1) → P) :
     network (Ring.ring N).src (Ring.ring N).dst (fun _ ↦ β) (ringVertex A) (fun _ ↦ 1) σ =
@@ -238,8 +226,7 @@ with the matter `ℂ[P]` at every site of the ring, on which the charges act by 
 the gauging map sends `ψ_A = Σ_σ tr(A^{σ_0} ⋯ A^{σ_N}) |σ⟩` to the state with coefficients
 `tr(Ã^{σ_0} B^{τ_0} ⋯ Ã^{σ_N} B^{τ_N})`, the matrix product state of the pair tensor
 `(ÃB)^{(s,τ)} = Ã^s B^τ`. No symmetry of `A` is needed. Source: arXiv:2209.07355v2,
-`eq:gaugedmps`, lines 1118–1231, in the on-site case of lines 1085–1116; carries the
-**Scope restriction (on-site symmetry)** of the module docstring. -/
+`eq:gaugedmps`, lines 1118–1231, in the on-site case of lines 1085–1116. -/
 theorem gaugingMap_mpv [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β β ℂ)
     (Q : G →* Matrix P P ℂ)
     (hQ : ∀ v g s', ((matter v).charge g : Module.End ℂ (P →₀ ℂ)) (Finsupp.single s' 1) =
@@ -253,7 +240,7 @@ theorem gaugingMap_mpv [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β 
     hQ]
   refine Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun τ _ ↦ ?_
   congr 1
-  rw [PEPS.gpeps, gaugedVertex_ringVertex, network_ringVertex, mpv_eq_trace_prod]
+  rw [PEPS.gpeps_eq_network, gaugedVertex_ringVertex, network_ringVertex, mpv_eq_trace_prod]
   simp only [← gaugedBond_eq_transpose]
 
 /-! ### The symmetric case -/
@@ -312,8 +299,7 @@ matter tensor `A ⊗ 1_G`, `A` with a trivial bond space added, alternating with
 tensor `B'^τ = |G|⁻¹ Σ_{g h⁻¹ = τ} V_g⁻¹ V_h ⊗ |g⟩⟨h|`. The pair tensors `Ã B` and `(A ⊗ 1) B'` are
 related by the gauge transformation `X = Σ_g V_g ⊗ |g⟩⟨g|`. Neither the group law of `V` nor
 injectivity of `A` is used. Source: arXiv:2209.07355v2, `eq:gaugedmps` and `Btensor`,
-lines 1118–1231 (`Ã = A ⊗ 1_G`, line 1231), in the on-site case of lines 1085–1116; carries the
-**Scope restriction (on-site symmetry)** of the module docstring. -/
+lines 1118–1231 (`Ã = A ⊗ 1_G`, line 1231), in the on-site case of lines 1085–1116. -/
 theorem gaugingMap_mpv_of_intertwine [Invertible (Fintype.card G : ℂ)] (A : P → Matrix β β ℂ)
     (Q : G →* Matrix P P ℂ)
     (hQ : ∀ v g s', ((matter v).charge g : Module.End ℂ (P →₀ ℂ)) (Finsupp.single s' 1) =

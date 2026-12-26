@@ -1,0 +1,62 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Distance of Products of Projections}
+\author{}
+\date{2026-12-23}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source}
+
+Bravyi, DiVincenzo and Loss, \emph{Schrieffer--Wolff transformation for quantum
+many-body systems}, Ann. Phys. 326 (2011) 2793, arXiv:1105.0675, source file
+\texttt{longSWpaper\_v5.tex}, Section \texttt{subs:mult}, lines 707--737.
+Proposition \texttt{prop:ABclose}: if $\|P^A-P^A_0\|<1$ and $\|P^B-P^B_0\|<1$,
+then $\|P^A\otimes P^B-P^A_0\otimes P^B_0\|<1$. The proof takes
+$\alpha,\beta>0$ with $P^AP^A_0P^A\ge\alpha P^A$ and
+$P^BP^B_0P^B\ge\beta P^B$ and prints, as equation \texttt{ABABAB},
+\[
+(P^A\otimes P^B)(P^A_0\otimes P^B_0)(P^A\otimes P^B)\ge
+\alpha\beta\,P^A_0\otimes P^B_0 .
+\]
+
+\section{Deviation}
+
+The proposition is correct; the printed inequality is not. For
+$P^A=|0\rangle\langle0|$ and $P^A_0=|{+}\rangle\langle{+}|$ on $\mathbb C^2$ and
+$P^B=P^B_0=1$ on $\mathbb C$, the left side is $\tfrac12|0\rangle\langle0|$. Its
+expectation in $|1\rangle$ is zero, while that of the right side is
+$\alpha\beta/2>0$. What the argument proves is the inequality with
+$\alpha\beta\,P^A\otimes P^B$ on the right.
+
+With this correction the expectation in a vector $\psi$ with
+$(P^A\otimes P^B)\psi=\psi$ and $(P^A_0\otimes P^B_0)\psi=0$ gives the
+contradiction $0\ge\alpha\beta$. In the other case,
+$(P^A\otimes P^B)\psi=0$ and $(P^A_0\otimes P^B_0)\psi=\psi$, which is the one
+written in the proof, both sides have expectation zero, and one needs the
+inequality with the roles of the perturbed and unperturbed projections
+exchanged. In infinite dimension the vector $\psi$ need not exist, and the
+quantitative bound below replaces it.
+
+\section{Formal status}
+
+\texttt{ManyBody.DirectRotation.one\_sub\_sq\_mul\_le} proves
+\[
+1-\|pq-p_0q_0\|^2\ge\bigl(1-\|p-p_0\|^2\bigr)\bigl(1-\|q-q_0\|^2\bigr)
+\]
+for projections $p,p_0$ of a C*-algebra that commute with projections $q,q_0$,
+from the two inequalities $prp\ge\alpha p$ and $rpr\ge\alpha r$ for the products.
+The proposition is \texttt{ManyBody.DirectRotation.norm\_mul\_sub\_mul\_lt\_one},
+and, with the weak multiplicativity of the direct rotation (Lemma
+\texttt{lemma:mult}), \texttt{ManyBody.DirectRotation.rotation\_kronecker} for
+matrices.
+
+\end{document}

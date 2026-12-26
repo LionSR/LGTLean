@@ -147,7 +147,7 @@ variable {Λ s} (hloop : ∀ e, Λ.src e ≠ Λ.dst e)
 /-- Shifting an admissible configuration of fluxes along a closed path: the action of its
 Wilson loop. The Gauss charges do not change. -/
 def plaqFlux {x : V} (p : Λ.Path x x) (l : AdmissibleFlux Λ s) : AdmissibleFlux Λ s :=
-  ⟨fun e ↦ l.1 e + p.flow e • (1 : ℤ), fun v ↦ by rw [gaussCharge_add_flow]; exact l.2 v⟩
+  ⟨fun e ↦ l.val e + p.flow e • (1 : ℤ), fun v ↦ by rw [gaussCharge_add_flow]; exact l.property v⟩
 
 /-- Shifting the fluxes along a closed path leaves the occupations of the Gauss law unchanged. -/
 @[simp]
@@ -158,48 +158,48 @@ theorem occOf_add_flow {x : V} (p : Λ.Path x x) (l : E → ℤ) :
 
 @[simp]
 theorem coe_plaqFlux {x : V} (p : Λ.Path x x) (l : AdmissibleFlux Λ s) :
-    (plaqFlux p l).1 = fun e ↦ l.1 e + p.flow e • (1 : ℤ) :=
+    (plaqFlux p l).val = fun e ↦ l.val e + p.flow e • (1 : ℤ) :=
   rfl
 
 /-- Raising the flux on `e` by one, when the Gauss charge is `1` at the target of `e` and `0` at
 its source; otherwise the configuration is unchanged. -/
 def raiseFlux (e : E) (l : AdmissibleFlux Λ s) : AdmissibleFlux Λ s :=
-  if h : gaussCharge Λ s l.1 (Λ.dst e) = 1 ∧ gaussCharge Λ s l.1 (Λ.src e) = 0 then
-    ⟨Function.update l.1 e (l.1 e + 1), admissible_update_add l.2 (hloop e) h.1 h.2⟩
+  if h : gaussCharge Λ s l.val (Λ.dst e) = 1 ∧ gaussCharge Λ s l.val (Λ.src e) = 0 then
+    ⟨Function.update l.val e (l.val e + 1), admissible_update_add l.property (hloop e) h.1 h.2⟩
   else l
 
 /-- Lowering the flux on `e` by one, when the Gauss charge is `1` at the source of `e` and `0` at
 its target; otherwise the configuration is unchanged. -/
 def lowerFlux (e : E) (l : AdmissibleFlux Λ s) : AdmissibleFlux Λ s :=
-  if h : gaussCharge Λ s l.1 (Λ.src e) = 1 ∧ gaussCharge Λ s l.1 (Λ.dst e) = 0 then
-    ⟨Function.update l.1 e (l.1 e - 1), admissible_update_sub l.2 (hloop e) h.1 h.2⟩
+  if h : gaussCharge Λ s l.val (Λ.src e) = 1 ∧ gaussCharge Λ s l.val (Λ.dst e) = 0 then
+    ⟨Function.update l.val e (l.val e - 1), admissible_update_sub l.property (hloop e) h.1 h.2⟩
   else l
 
 /-- The amplitude of raising the flux on `e`. -/
 def raiseAmp (𝕜 : Type*) [CommRing 𝕜] (e : E) (l : AdmissibleFlux Λ s) : 𝕜 :=
-  if gaussCharge Λ s l.1 (Λ.dst e) = 1 ∧ gaussCharge Λ s l.1 (Λ.src e) = 0 then 1 else 0
+  if gaussCharge Λ s l.val (Λ.dst e) = 1 ∧ gaussCharge Λ s l.val (Λ.src e) = 0 then 1 else 0
 
 /-- The amplitude of lowering the flux on `e`. -/
 def lowerAmp (𝕜 : Type*) [CommRing 𝕜] (e : E) (l : AdmissibleFlux Λ s) : 𝕜 :=
-  if gaussCharge Λ s l.1 (Λ.src e) = 1 ∧ gaussCharge Λ s l.1 (Λ.dst e) = 0 then 1 else 0
+  if gaussCharge Λ s l.val (Λ.src e) = 1 ∧ gaussCharge Λ s l.val (Λ.dst e) = 0 then 1 else 0
 
 /-- A forward hop on a Gauss-law state is the raising of the flux, with the occupations again
 those that the Gauss law determines. -/
 theorem hopAmp_smul_forward (e : E) (l : AdmissibleFlux Λ s) :
-    hopAmp 𝕜 (Λ.src e) (Λ.dst e) (occOf Λ s l.1) •
-        tensorBasis 𝕜 (hopCfg (Λ.src e) (Λ.dst e) (occOf Λ s l.1))
-          (Function.update l.1 e (l.1 e + 1)) =
+    hopAmp 𝕜 (Λ.src e) (Λ.dst e) (occOf Λ s l.val) •
+        tensorBasis 𝕜 (hopCfg (Λ.src e) (Λ.dst e) (occOf Λ s l.val))
+          (Function.update l.val e (l.val e + 1)) =
       raiseAmp 𝕜 e l •
-        tensorBasis 𝕜 (occOf Λ s (raiseFlux hloop e l).1) (raiseFlux hloop e l).1 := by
-  by_cases h : gaussCharge Λ s l.1 (Λ.dst e) = 1 ∧ gaussCharge Λ s l.1 (Λ.src e) = 0
-  · have hc : (raiseFlux hloop e l).1 = Function.update l.1 e (l.1 e + 1) := by
+        tensorBasis 𝕜 (occOf Λ s (raiseFlux hloop e l).val) (raiseFlux hloop e l).val := by
+  by_cases h : gaussCharge Λ s l.val (Λ.dst e) = 1 ∧ gaussCharge Λ s l.val (Λ.src e) = 0
+  · have hc : (raiseFlux hloop e l).val = Function.update l.val e (l.val e + 1) := by
       simp [raiseFlux, h]
     rw [hc, occOf_update_add (hloop e) h.1 h.2]
     simp [hopAmp, raiseAmp, occOf, h.1, h.2]
-  · have hz : hopAmp 𝕜 (Λ.src e) (Λ.dst e) (occOf Λ s l.1) = 0 := by
+  · have hz : hopAmp 𝕜 (Λ.src e) (Λ.dst e) (occOf Λ s l.val) = 0 := by
       simp only [hopAmp, occOf, decide_eq_true_eq]
-      by_cases h1 : gaussCharge Λ s l.1 (Λ.dst e) = 1
-      · rcases l.2 (Λ.src e) with h0 | h0
+      by_cases h1 : gaussCharge Λ s l.val (Λ.dst e) = 1
+      · rcases l.property (Λ.src e) with h0 | h0
         · exact absurd ⟨h1, h0⟩ h
         · simp [h0]
       · simp [h1]
@@ -208,20 +208,20 @@ theorem hopAmp_smul_forward (e : E) (l : AdmissibleFlux Λ s) :
 
 /-- A backward hop on a Gauss-law state is the lowering of the flux. -/
 theorem hopAmp_smul_backward (e : E) (l : AdmissibleFlux Λ s) :
-    hopAmp 𝕜 (Λ.dst e) (Λ.src e) (occOf Λ s l.1) •
-        tensorBasis 𝕜 (hopCfg (Λ.dst e) (Λ.src e) (occOf Λ s l.1))
-          (Function.update l.1 e (l.1 e - 1)) =
+    hopAmp 𝕜 (Λ.dst e) (Λ.src e) (occOf Λ s l.val) •
+        tensorBasis 𝕜 (hopCfg (Λ.dst e) (Λ.src e) (occOf Λ s l.val))
+          (Function.update l.val e (l.val e - 1)) =
       lowerAmp 𝕜 e l •
-        tensorBasis 𝕜 (occOf Λ s (lowerFlux hloop e l).1) (lowerFlux hloop e l).1 := by
-  by_cases h : gaussCharge Λ s l.1 (Λ.src e) = 1 ∧ gaussCharge Λ s l.1 (Λ.dst e) = 0
-  · have hc : (lowerFlux hloop e l).1 = Function.update l.1 e (l.1 e - 1) := by
+        tensorBasis 𝕜 (occOf Λ s (lowerFlux hloop e l).val) (lowerFlux hloop e l).val := by
+  by_cases h : gaussCharge Λ s l.val (Λ.src e) = 1 ∧ gaussCharge Λ s l.val (Λ.dst e) = 0
+  · have hc : (lowerFlux hloop e l).val = Function.update l.val e (l.val e - 1) := by
       simp [lowerFlux, h]
     rw [hc, occOf_update_sub (hloop e) h.1 h.2]
     simp [hopAmp, lowerAmp, occOf, h.1, h.2]
-  · have hz : hopAmp 𝕜 (Λ.dst e) (Λ.src e) (occOf Λ s l.1) = 0 := by
+  · have hz : hopAmp 𝕜 (Λ.dst e) (Λ.src e) (occOf Λ s l.val) = 0 := by
       simp only [hopAmp, occOf, decide_eq_true_eq]
-      by_cases h1 : gaussCharge Λ s l.1 (Λ.src e) = 1
-      · rcases l.2 (Λ.dst e) with h0 | h0
+      by_cases h1 : gaussCharge Λ s l.val (Λ.src e) = 1
+      · rcases l.property (Λ.dst e) with h0 | h0
         · exact absurd ⟨h1, h0⟩ h
         · simp [h0]
       · simp [h1]
@@ -233,12 +233,12 @@ fluxes goes to the product basis state with these fluxes and the occupations tha
 determines. -/
 def embedFlux (𝕜 : Type*) [CommRing 𝕜] (Λ : Lattice V E) (s : V → ℤ) :
     (AdmissibleFlux Λ s →₀ 𝕜) →ₗ[𝕜] StateSpace 𝕜 ℤ V E :=
-  Finsupp.linearCombination 𝕜 fun l ↦ tensorBasis 𝕜 (occOf Λ s l.1) l.1
+  Finsupp.linearCombination 𝕜 fun l ↦ tensorBasis 𝕜 (occOf Λ s l.val) l.val
 
 omit [DecidableEq E] in
 @[simp]
 theorem embedFlux_single (l : AdmissibleFlux Λ s) (a : 𝕜) :
-    embedFlux 𝕜 Λ s (Finsupp.single l a) = a • tensorBasis 𝕜 (occOf Λ s l.1) l.1 := by
+    embedFlux 𝕜 Λ s (Finsupp.single l a) = a • tensorBasis 𝕜 (occOf Λ s l.val) l.val := by
   simp [embedFlux, Finsupp.linearCombination_single]
 
 omit [DecidableEq E] in
@@ -246,7 +246,7 @@ omit [DecidableEq E] in
 independent states of the gauge theory. -/
 theorem embedFlux_injective [Finite V] : Function.Injective (embedFlux 𝕜 Λ s) :=
   (linearIndependent_tensorBasis (𝕜 := 𝕜) (XM := fun _ : V ↦ Bool) (XL := fun _ : E ↦ ℤ)).comp
-    (fun l : AdmissibleFlux Λ s ↦ (occOf Λ s l.1, l.1))
+    (fun l : AdmissibleFlux Λ s ↦ (occOf Λ s l.val, l.val))
     (fun _ _ h ↦ Subtype.ext (congrArg Prod.snd h))
 
 variable [Fintype V] {P : Type*} [Fintype P]
@@ -258,8 +258,8 @@ configurations in which the Gauss charges allow it.
 Source: arXiv:1905.00652v2, lines 336–400 (`Hspinphys`, `HMM`). -/
 def fluxHamiltonian (plaq : P → Σ x : V, Λ.Path x x) (β : P → 𝕜) (f : E → ℤ → 𝕜)
     (m : V → 𝕜) (t t' : E → 𝕜) : Module.End 𝕜 (AdmissibleFlux Λ s →₀ 𝕜) :=
-  diagEnd (fun l ↦ ∑ e, f e (l.1 e)) +
-    (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.1 v = 1 then 1 else 0) +
+  diagEnd (fun l ↦ ∑ e, f e (l.val e)) +
+    (diagEnd (fun l ↦ ∑ v, m v * if gaussCharge Λ s l.val v = 1 then 1 else 0) +
       (∑ p, β p • shiftEnd 𝕜 (plaqFlux (plaq p).2) +
         (∑ e, t e • (shiftEnd 𝕜 (raiseFlux hloop e) * diagEnd (raiseAmp 𝕜 e)) +
           ∑ e, t' e • (shiftEnd 𝕜 (lowerFlux hloop e) * diagEnd (lowerAmp 𝕜 e)))))
@@ -282,10 +282,10 @@ theorem hamiltonian_comp_embedFlux (plaq : P → Σ x : V, Λ.Path x x) (β : P 
     hopping_backward_tensorBasis (𝕜 := 𝕜) (integerPairing c) 1 (integerPairing_one c) Λ s e
       (hloop e) occ l
   have key : hamiltonian (integerPairing c) 1 (integerPairing_one c) Λ s plaq β f m t t'
-        (tensorBasis 𝕜 (occOf Λ s l.1) l.1) =
+        (tensorBasis 𝕜 (occOf Λ s l.val) l.val) =
       embedFlux 𝕜 Λ s (fluxHamiltonian hloop plaq β f m t t' (Finsupp.single l 1)) := by
     simp only [hamiltonian_eq, fluxHamiltonian, LinearMap.add_apply, LinearMap.sum_apply,
-      LinearMap.smul_apply, Module.End.mul_apply, fluxOperator_tensorBasis, number_tensorBasis,
+      LinearMap.smul_apply, mul_apply_eq_comp, fluxOperator_tensorBasis, number_tensorBasis,
       hF, hB, diagEnd_single, shiftEnd_single, mul_one, map_add, map_sum, map_smul,
       embedFlux_single, Finset.sum_smul, smul_smul, hopAmp_smul_forward hloop,
       hopAmp_smul_backward hloop, wilsonLoop_tensorBasis, coe_plaqFlux, occOf_add_flow]

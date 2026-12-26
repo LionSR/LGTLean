@@ -5,6 +5,8 @@ Authors: LGTLean contributors
 -/
 import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 import QICLean.Kraus.Blocking
+import LGTLean.Rep.MatrixRepresentation
+import LGTLean.States.GaugeTensorBlocks
 import TNLean.MPS.Tensor.Defs
 
 /-!
@@ -28,7 +30,7 @@ the source's proof of `thm:InvFieldTensor` invokes and which is false as printed
 (`docs/paper-gaps/kmzc17_global_symmetry_q_blocks.tex`).
 
 Source: Kull, Molnár, Zohar and Cirac, arXiv:1708.00362v2, Definition `def:BBSymm`
-(lines 644–653), Lemma `thm:InvFieldTensor` (line 1665, proof at lines 1696–1834) and
+(lines 644–651), Lemma `thm:InvFieldTensor` (line 1665, proof at lines 1696–1834) and
 Theorem `thm:OnlyFieldGaugeGroup` (line 848, proof at lines 1838–1892).
 
 **Scope restriction (normal tensors):** the source states Theorem `thm:OnlyFieldGaugeGroup`
@@ -37,13 +39,14 @@ file proves it for a normal tensor, which is the canonical form with one block (
 the block cancels from the statement); the canonical form with several blocks is in
 `LGTLean/States/PureGaugeSymmetryCF.lean`. See `docs/paper-gaps/kmzc17_gauge_symmetry_normal.tex`.
 
-The lemmas on words of a block-injective family (`exists_sum_smul_mul_evalWord_eq_one` to
+The lemmas on the letters of a block-injective family (`exists_sum_mul_letter_eq_one` to
 `exists_gl_of_mul_eq_mul`) and on unitary mixing (`sum_conjTranspose_twist_mul_twist`) mention
 no gauge theory; they belong in QICLean's `Kraus` layer and move there with the next QICLean
 pin.
 
 ## Main results
 
+* `LGT.MPS.PairInvariant` — Definition `def:BBSymm` on the first two sites of a chain.
 * `LGT.MPS.exists_gl_of_mul_eq_mul` — if `P^i Q^j = K^i K^j` for a block-injective `K`, then
   `P = K X` and `Q = X⁻¹ K` for an invertible `X`.
 * `LGT.MPS.exists_gl_of_pair_invariant` — Lemma `thm:InvFieldTensor` for a normal tensor.
@@ -63,93 +66,74 @@ namespace MPS
 
 open MPTensor
 
-section Words
+section Letters
 
-variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n] {K : ι → Matrix n n ℂ} {N : ℕ}
+variable {ι n : Type*} [Fintype n] [DecidableEq n] {K : ι → Matrix n n ℂ} {N : ℕ}
 
-/-- If the words of length `N + 1` of `K` span all matrices, the identity is a combination of
-words `K^{σ_0} K^{σ_1} ⋯ K^{σ_N}`, written with the first letter split off. -/
-theorem exists_sum_smul_mul_evalWord_eq_one (hK : Kraus.IsNBlkInjective K (N + 1)) :
-    ∃ c : (Fin (N + 1) → ι) → ℂ,
-      ∑ σ, c σ • (K (σ 0) * Kraus.evalWord K (List.ofFn (Fin.tail σ))) = 1 := by
-  have h1 : (1 : Matrix n n ℂ) ∈ Submodule.span ℂ
-      (Set.range fun σ : Fin (N + 1) → ι ↦ Kraus.evalWord K (List.ofFn σ)) := by
-    rw [hK.span_eq_top]; exact Submodule.mem_top
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp h1
-  refine ⟨c, ?_⟩
-  rw [← hc]
-  refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [List.ofFn_succ, Kraus.evalWord_cons]
-  rfl
-
-/-- The identity as a combination of words of length `N + 1`, written with the last letter
-split off. -/
-theorem exists_sum_smul_evalWord_mul_eq_one (hK : Kraus.IsNBlkInjective K (N + 1)) :
-    ∃ c : (Fin (N + 1) → ι) → ℂ,
-      ∑ σ, c σ • (Kraus.evalWord K (List.ofFn (Fin.init σ)) * K (σ (Fin.last N))) = 1 := by
-  have h1 : (1 : Matrix n n ℂ) ∈ Submodule.span ℂ
-      (Set.range fun σ : Fin (N + 1) → ι ↦ Kraus.evalWord K (List.ofFn σ)) := by
-    rw [hK.span_eq_top]; exact Submodule.mem_top
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp h1
-  refine ⟨c, ?_⟩
-  rw [← hc]
-  refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [List.ofFn_succ', List.concat_eq_append, Kraus.evalWord_append]
+/-- If the words of length `N + 1` of `K` span all matrices, the identity is a left combination of
+the letters of `K`: split off the last letter of every word. -/
+theorem exists_sum_mul_letter_eq_one [Fintype ι] (hK : Kraus.IsNBlkInjective K (N + 1)) :
+    ∃ F : ι → Matrix n n ℂ, ∑ i, F i * K i = 1 := by
+  classical
+  let φ : (ι → Matrix n n ℂ) →ₗ[ℂ] Matrix n n ℂ :=
+    ∑ i, (LinearMap.mulRight ℂ (K i)).comp (LinearMap.proj i)
+  have hφ : ∀ F, φ F = ∑ i, F i * K i := fun F ↦ by simp [φ]
+  suffices h : Kraus.wordSpan K (N + 1) ≤ LinearMap.range φ by
+    obtain ⟨F, hF⟩ := h (hK.symm ▸ Submodule.mem_top : (1 : Matrix n n ℂ) ∈ _)
+    exact ⟨F, by rw [← hφ, hF]⟩
+  refine Submodule.span_le.2 ?_
+  rintro _ ⟨σ, rfl⟩
+  refine ⟨Pi.single (σ (Fin.last N)) (Kraus.evalWord K (List.ofFn fun i ↦ σ i.castSucc)), ?_⟩
+  rw [hφ, Finset.sum_eq_single (σ (Fin.last N)) (fun _ _ h ↦ by simp [h]) (by simp)]
+  change _ = Kraus.evalWord K (List.ofFn σ)
+  rw [List.ofFn_succ', List.concat_eq_append, Kraus.evalWord_append, Pi.single_eq_same]
   simp
-  rfl
 
-omit [Fintype ι] in
+/-- The identity as a right combination of the letters of a block-injective family. -/
+theorem exists_sum_letter_mul_eq_one [Fintype ι] (hK : Kraus.IsNBlkInjective K (N + 1)) :
+    ∃ F : ι → Matrix n n ℂ, ∑ i, K i * F i = 1 := by
+  obtain ⟨F, hF⟩ :=
+    exists_sum_mul_letter_eq_one ((Kraus.isNBlkInjective_conjTranspose_iff K _).2 hK)
+  exact ⟨fun i ↦ (F i)ᴴ, by simpa [conjTranspose_sum] using congrArg conjTranspose hF⟩
+
 /-- **Cancelling a block-injective family on the left.** If `K^i Z = K^i W` for every letter,
 then `Z = W`; `Z` and `W` may be rectangular. -/
 theorem eq_of_forall_letter_mul_eq [Finite ι] (hK : Kraus.IsNBlkInjective K (N + 1)) {m : Type*}
     {Z W : Matrix n m ℂ} (h : ∀ i, K i * Z = K i * W) : Z = W := by
   have := Fintype.ofFinite ι
-  obtain ⟨c, hc⟩ := exists_sum_smul_evalWord_mul_eq_one hK
-  calc Z = (∑ σ, c σ • (Kraus.evalWord K (List.ofFn (Fin.init σ)) * K (σ (Fin.last N)))) * Z
-        := by rw [hc, Matrix.one_mul]
-    _ = (∑ σ, c σ • (Kraus.evalWord K (List.ofFn (Fin.init σ)) * K (σ (Fin.last N)))) * W
-        := by simp only [Matrix.sum_mul, Matrix.smul_mul, Matrix.mul_assoc, h]
-    _ = W := by rw [hc, Matrix.one_mul]
+  obtain ⟨F, hF⟩ := exists_sum_mul_letter_eq_one hK
+  rw [← Matrix.one_mul Z, ← Matrix.one_mul W, ← hF]
+  simp only [Matrix.sum_mul, Matrix.mul_assoc, h]
 
-omit [Fintype ι] in
 /-- **Cancelling a block-injective family on the right.** If `Z K^i = W K^i` for every letter,
 then `Z = W`. -/
 theorem eq_of_forall_mul_letter_eq [Finite ι] (hK : Kraus.IsNBlkInjective K (N + 1)) {m : Type*}
     {Z W : Matrix m n ℂ} (h : ∀ i, Z * K i = W * K i) : Z = W := by
   have := Fintype.ofFinite ι
-  obtain ⟨c, hc⟩ := exists_sum_smul_mul_evalWord_eq_one hK
-  calc Z = Z * ∑ σ, c σ • (K (σ 0) * Kraus.evalWord K (List.ofFn (Fin.tail σ)))
-        := by rw [hc, Matrix.mul_one]
-    _ = W * ∑ σ, c σ • (K (σ 0) * Kraus.evalWord K (List.ofFn (Fin.tail σ)))
-        := by simp only [Matrix.mul_sum, Matrix.mul_smul, ← Matrix.mul_assoc, h]
-    _ = W := by rw [hc, Matrix.mul_one]
+  obtain ⟨F, hF⟩ := exists_sum_letter_mul_eq_one hK
+  rw [← Matrix.mul_one Z, ← Matrix.mul_one W, ← hF]
+  simp only [Matrix.mul_sum, ← Matrix.mul_assoc, h]
 
-omit [Fintype ι] in
 /-- **Splitting a two-site identity.** If `K` is block-injective and `P^i Q^j = K^i K^j` for all
 letters, then there is an invertible `X` with `P^i = K^i X` and `Q^j = X⁻¹ K^j`. With
-`Σ_σ c_σ K^σ = 1`, `X = Σ_σ c_σ K^{σ_0} ⋯ K^{σ_{N-1}} P^{σ_N}` and
-`X⁻¹ = Σ_σ c_σ Q^{σ_0} K^{σ_1} ⋯ K^{σ_N}`. This is the last step of the proof of
-arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1784–1832), for one normal block. -/
+`Σ_i F^i K^i = 1 = Σ_i K^i F'^i`, `X = Σ_i F^i P^i` and `X⁻¹ = Σ_i Q^i F'^i`. This is the last step
+of the proof of arXiv:1708.00362v2, `thm:InvFieldTensor` (lines 1784–1832), for one normal
+block. -/
 theorem exists_gl_of_mul_eq_mul [Finite ι] (hK : Kraus.IsNBlkInjective K (N + 1))
     {P Q : ι → Matrix n n ℂ} (h : ∀ i j, P i * Q j = K i * K j) :
     ∃ X : GL n ℂ, (∀ i, P i = K i * X) ∧ ∀ j, Q j = (↑X⁻¹ : Matrix n n ℂ) * K j := by
   have := Fintype.ofFinite ι
-  obtain ⟨c, hc⟩ := exists_sum_smul_mul_evalWord_eq_one hK
-  obtain ⟨d, hd⟩ := exists_sum_smul_evalWord_mul_eq_one hK
-  set C := ∑ σ, c σ • (Q (σ 0) * Kraus.evalWord K (List.ofFn (Fin.tail σ)))
-  set X := ∑ σ, d σ • (Kraus.evalWord K (List.ofFn (Fin.init σ)) * P (σ (Fin.last N)))
+  obtain ⟨F, hF⟩ := exists_sum_mul_letter_eq_one hK
+  obtain ⟨F', hF'⟩ := exists_sum_letter_mul_eq_one hK
+  set C := ∑ j, Q j * F' j
+  set X := ∑ i, F i * P i
   have hPC : ∀ i, P i * C = K i := fun i ↦ by
-    calc P i * C = K i * ∑ σ, c σ • (K (σ 0) * Kraus.evalWord K (List.ofFn (Fin.tail σ))) := by
-          simp only [C, Finset.mul_sum, Matrix.mul_smul, ← Matrix.mul_assoc, h]
-      _ = K i := by rw [hc, Matrix.mul_one]
+    simp only [C, Matrix.mul_sum, ← Matrix.mul_assoc, h]
+    simp only [Matrix.mul_assoc, ← Matrix.mul_sum, hF', Matrix.mul_one]
   have hXQ : ∀ j, X * Q j = K j := fun j ↦ by
-    calc X * Q j =
-          (∑ σ, d σ • (Kraus.evalWord K (List.ofFn (Fin.init σ)) * K (σ (Fin.last N)))) * K j := by
-          simp only [X, Finset.sum_mul, Matrix.smul_mul, Matrix.mul_assoc, h]
-      _ = K j := by rw [hd, Matrix.one_mul]
-  have hXC : X * C = 1 := by
-    rw [← hd]
-    simp only [X, Finset.sum_mul, Matrix.smul_mul, Matrix.mul_assoc, hPC]
+    simp only [X, Matrix.sum_mul, Matrix.mul_assoc, h]
+    simp only [← Matrix.mul_assoc, ← Matrix.sum_mul, hF, Matrix.one_mul]
+  have hXC : X * C = 1 := by simp only [X, Matrix.sum_mul, Matrix.mul_assoc, hPC, hF]
   have hCX : C * X = 1 := mul_eq_one_comm.mp hXC
   refine ⟨⟨X, C, hXC, hCX⟩, fun i ↦ ?_, fun j ↦ ?_⟩
   · change P i = K i * X
@@ -157,7 +141,7 @@ theorem exists_gl_of_mul_eq_mul [Finite ι] (hK : Kraus.IsNBlkInjective K (N + 1
   · change Q j = C * K j
     rw [← hXQ, ← Matrix.mul_assoc, hCX, Matrix.one_mul]
 
-end Words
+end Letters
 
 section Unitary
 
@@ -198,12 +182,54 @@ theorem conjTranspose_mul_self_eq_one [Fintype p] [DecidableEq p] {F : ι → Ma
   rw [hsum] at h
   exact smul_right_injective _ hc h
 
+omit [DecidableEq ι] in
+/-- A product operator on the physical indices of a two-letter product acts on each letter. -/
+theorem sum_smul_mul_sum_smul {κ l : Type*} [Fintype κ] (F : ι → Matrix l m ℂ)
+    (F' : κ → Matrix m p ℂ) (M : Matrix ι ι ℂ) (M' : Matrix κ κ ℂ) (i : ι) (k : κ) :
+    (∑ j, M i j • F j) * (∑ l, M' k l • F' l) =
+      ∑ j, ∑ l, (M i j * M' k l) • (F j * F' l) := by
+  rw [Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.smul_mul, Matrix.mul_sum, Finset.smul_sum]
+  simp only [Matrix.mul_smul, smul_smul]
+
+omit [DecidableEq ι] in
+/-- A product operator on the physical indices of three consecutive letters acts on each letter. -/
+theorem mul_sum_smul_mul_sum_smul_mul_sum_smul {κ μ k l n : Type*} [Fintype κ] [Fintype μ]
+    [Fintype l] [Fintype n] (U : Matrix k l ℂ) (F : ι → Matrix l m ℂ) (F' : κ → Matrix m n ℂ)
+    (F'' : μ → Matrix n p ℂ) (M : Matrix ι ι ℂ) (M' : Matrix κ κ ℂ) (M'' : Matrix μ μ ℂ)
+    (a : ι) (b : κ) (c : μ) :
+    U * (∑ i, M a i • F i) * ((∑ j, M' b j • F' j) * ∑ r, M'' c r • F'' r) =
+      ∑ i, ∑ j, ∑ r, (M a i * M' b j * M'' c r) • (U * F i * (F' j * F'' r)) := by
+  rw [sum_smul_mul_sum_smul, Matrix.mul_sum (M := U), Matrix.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.mul_sum, Finset.smul_sum]
+  simp only [Matrix.mul_smul, smul_smul, mul_assoc]
+
 omit [DecidableEq ι] [Fintype m] in
-/-- Acting with `M'` and then with `M` on the physical index is acting with `M M'`. -/
-theorem sum_smul_sum_smul (F : ι → Matrix m p ℂ) (M M' : Matrix ι ι ℂ) (i : ι) :
-    ∑ j, M i j • ∑ l, M' j l • F l = ∑ l, (M * M') i l • F l := by
-  simp only [Finset.smul_sum, smul_smul, Matrix.mul_apply, Finset.sum_smul]
-  exact Finset.sum_comm
+/-- The multiplier of a right virtual action: if `𝓡 𝓡' = c 𝓡''` and the three operators act on `B`
+by `X`, `X'` and `X''` on the right, then `B^i (X X') = B^i (c X'')`. Source: arXiv:1708.00362v2,
+proof of `thm:OnlyFieldGaugeGroup` (lines 1859–1891). -/
+theorem mul_mul_eq_of_twist_mul [Fintype p] {F : ι → Matrix m p ℂ} {R R' R'' : Matrix ι ι ℂ}
+    {c : ℂ} (hR : R * R' = c • R'') {X X' X'' : Matrix p p ℂ}
+    (h : ∀ i, ∑ j, R i j • F j = F i * X) (h' : ∀ i, ∑ j, R' i j • F j = F i * X')
+    (h'' : ∀ i, ∑ j, R'' i j • F j = F i * X'') (i : ι) : F i * (X * X') = F i * (c • X'') := by
+  rw [← Matrix.mul_assoc, ← h, Matrix.sum_mul, Matrix.mul_smul, ← h'', Finset.smul_sum]
+  simp only [Matrix.smul_mul, ← h', sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
+    smul_smul]
+
+omit [DecidableEq ι] in
+/-- The multiplier of a left virtual action: if `𝓛 𝓛' = c 𝓛''` and the three operators act on `B`
+by `W`, `W'` and `W''` on the left, then `(W' W) B^i = (c W'') B^i`. -/
+theorem mul_mul_eq_of_twist_mul_left {F : ι → Matrix m p ℂ} {L L' L'' : Matrix ι ι ℂ} {c : ℂ}
+    (hL : L * L' = c • L'') {W W' W'' : Matrix m m ℂ}
+    (h : ∀ i, ∑ j, L i j • F j = W * F i) (h' : ∀ i, ∑ j, L' i j • F j = W' * F i)
+    (h'' : ∀ i, ∑ j, L'' i j • F j = W'' * F i) (i : ι) : W' * W * F i = (c • W'') * F i := by
+  rw [Matrix.mul_assoc, ← h, Matrix.mul_sum, Matrix.smul_mul, ← h'', Finset.smul_sum]
+  simp only [Matrix.mul_smul, ← h', sum_smul_sum_smul, hL, Matrix.smul_apply, smul_eq_mul,
+    smul_smul]
 
 end Unitary
 
@@ -211,41 +237,49 @@ section PureGauge
 
 variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {B : MPTensor α β} {N : ℕ}
 
+/-- **The local symmetry of a gauge-field state** (`def:BBSymm`) on the first two sites of the
+chain of `n + 2` sites: `𝓡` on the first site and `𝓛` on the second fix the matrix product vector
+of `B`, `Σ_{j,l} 𝓡_{ij} 𝓛_{kl} ψ(j, l, w) = ψ(i, k, w)`. By translation invariance the position of
+the pair is immaterial. Source: arXiv:1708.00362v2, `def:BBSymm` (lines 644–651). -/
+def PairInvariant (R L : Matrix α α ℂ) (B : MPTensor α β) (n : ℕ) : Prop :=
+  ∀ (i k : α) (w : Fin n → α),
+    ∑ j, ∑ l, R i j * L k l * mpv B (Fin.cons j (Fin.cons l w)) =
+      mpv B (Fin.cons i (Fin.cons k w))
+
+omit [DecidableEq β] in
+/-- The trace of a two-site product with `𝓡` on the first site and `𝓛` on the second, against a
+matrix `W`, expanded in the letters. -/
+theorem trace_twist_mul_twist_mul (B : α → Matrix β β ℂ) (R L : Matrix α α ℂ) (i k : α)
+    (W : Matrix β β ℂ) :
+    trace ((∑ j, R i j • B j) * (∑ l, L k l • B l) * W) =
+      ∑ j, ∑ l, R i j * L k l * trace (B j * B l * W) := by
+  rw [sum_smul_mul_sum_smul]
+  simp only [Matrix.sum_mul, Matrix.smul_mul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
+
 /-- **Two-site form of the local symmetry.** If `𝓡 ⊗ 𝓛` on the first two sites fixes the matrix
 product vector of a tensor `B` whose words of length `N + 1` span all matrices, on the chain of
 `N + 3` sites, then `(𝓡 · B)^i (𝓛 · B)^k = B^i B^k`. Source: arXiv:1708.00362v2, `eq:RLB` in
 the proof of `thm:InvFieldTensor` (line 1698), Theorem 1 applied to the tensor `BB`. -/
 theorem twist_mul_twist_eq_of_pair_invariant (hB : Kraus.IsNBlkInjective B (N + 1))
-    (R L : Matrix α α ℂ)
-    (h : ∀ (i k : α) (w : Fin (N + 1) → α),
-      ∑ j, ∑ l, R i j * L k l * mpv B (Fin.cons j (Fin.cons l w)) =
-        mpv B (Fin.cons i (Fin.cons k w))) (i k : α) :
+    (R L : Matrix α α ℂ) (h : PairInvariant R L B (N + 1)) (i k : α) :
     (∑ j, R i j • B j) * (∑ l, L k l • B l) = B i * B k := by
   have hinj : Kraus.IsInjective (Kraus.block B (N + 1)) := hB
   rw [← sub_eq_zero]
   refine hinj.eq_zero_of_forall_trace_mul_eq_zero fun w ↦ ?_
   have hw := h i k w
-  simp only [mpv_eq, coeff_eq, List.ofFn_cons, Kraus.evalWord_cons] at hw
-  rw [Kraus.block_apply, Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero, Matrix.mul_assoc (B i),
-    ← hw]
-  generalize Kraus.evalWord B (List.ofFn w) = W
-  simp only [Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, Matrix.mul_assoc]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
+  simp only [mpv_eq, coeff_eq, List.ofFn_cons, Kraus.evalWord_cons, ← Matrix.mul_assoc] at hw
+  rw [Kraus.block_apply, Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero, ← hw,
+    trace_twist_mul_twist_mul]
 
 /-- **Lemma `thm:InvFieldTensor` for a normal tensor.** If `𝓡 ⊗ 𝓛` on two neighbouring sites
 fixes the matrix product vector of a normal tensor `B`, then `𝓡 · B = B X` and
 `𝓛 · B = X⁻¹ B` for an invertible `X`. No unitarity of `𝓡` and `𝓛` is used. Source:
 arXiv:1708.00362v2, `thm:InvFieldTensor`, line 1665, `eq:BLRTransformation`. -/
 theorem exists_gl_of_pair_invariant (hB : Kraus.IsNBlkInjective B (N + 1))
-    (R L : Matrix α α ℂ)
-    (h : ∀ (i k : α) (w : Fin (N + 1) → α),
-      ∑ j, ∑ l, R i j * L k l * mpv B (Fin.cons j (Fin.cons l w)) =
-        mpv B (Fin.cons i (Fin.cons k w))) :
-    ∃ X : GL β ℂ, (∀ i, ∑ j, R i j • B j = B i * X) ∧
-      ∀ i, ∑ j, L i j • B j = (↑X⁻¹ : Matrix β β ℂ) * B i :=
-  exists_gl_of_mul_eq_mul hB (twist_mul_twist_eq_of_pair_invariant hB R L h)
+    (R L : Matrix α α ℂ) (h : PairInvariant R L B (N + 1)) :
+    ∃ X : GL β ℂ, TransformsBy R L B X X :=
+  (exists_gl_of_mul_eq_mul hB (twist_mul_twist_eq_of_pair_invariant hB R L h)).imp
+    fun _ hX ↦ ⟨hX.1, hX.2⟩
 
 /-- **The virtual action from the two-site identity.** If `𝓡` is a projective representation with
 multiplier `γ` and `(𝓡(g) · B)^i (𝓛(g) · B)^k = B^i B^k` for a normal tensor `B` (`eq:RLB`),
@@ -256,14 +290,11 @@ theorem exists_projective_of_twist_mul_twist_eq {G : Type*} [Group G] (γ : G ×
     (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
     (hB : Kraus.IsNBlkInjective B (N + 1))
     (h2 : ∀ (g : G) (i k : α), (∑ j, R g i j • B j) * (∑ l, L g k l • B l) = B i * B k) :
-    ∃ X : G → GL β ℂ, (∀ g i, ∑ j, R g i j • B j = B i * X g) ∧
-      (∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix β β ℂ) * B i) ∧
+    ∃ X : G → GL β ℂ, (∀ g, TransformsBy (R g) (L g) B (X g) (X g)) ∧
       ∀ g h, (X g : Matrix β β ℂ) * X h = γ (g, h) • (X (g * h) : Matrix β β ℂ) := by
   choose X hXR hXL using fun g ↦ exists_gl_of_mul_eq_mul hB (h2 g)
-  refine ⟨X, hXR, hXL, fun g h ↦ eq_of_forall_letter_mul_eq hB fun i ↦ ?_⟩
-  rw [← Matrix.mul_assoc, ← hXR, Matrix.mul_smul, ← hXR, Finset.sum_mul]
-  simp only [Matrix.smul_mul, ← hXR, sum_smul_sum_smul, hR, Matrix.smul_apply, smul_eq_mul,
-    ← smul_smul, ← Finset.smul_sum]
+  exact ⟨X, fun g ↦ ⟨hXR g, hXL g⟩, fun g h ↦ eq_of_forall_letter_mul_eq hB
+    (mul_mul_eq_of_twist_mul (hR g h) (hXR g) (hXR h) (hXR _))⟩
 
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a normal tensor.** Let `𝓡` be a projective
 representation with multiplier `γ`, `𝓡(g) 𝓡(h) = γ(g, h) 𝓡(gh)`, and let `𝓡(g) ⊗ 𝓛(g)` on two
@@ -275,11 +306,8 @@ lines 1859–1891. -/
 theorem exists_projective_of_gauge_invariant {G : Type*} [Group G] (γ : G × G → ℂ)
     (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = γ (g, h) • R (g * h))
     (hB : Kraus.IsNBlkInjective B (N + 1))
-    (hsym : ∀ (g : G) (i k : α) (w : Fin (N + 1) → α),
-      ∑ j, ∑ l, R g i j * L g k l * mpv B (Fin.cons j (Fin.cons l w)) =
-        mpv B (Fin.cons i (Fin.cons k w))) :
-    ∃ X : G → GL β ℂ, (∀ g i, ∑ j, R g i j • B j = B i * X g) ∧
-      (∀ g i, ∑ j, L g i j • B j = (↑(X g)⁻¹ : Matrix β β ℂ) * B i) ∧
+    (hsym : ∀ g, PairInvariant (R g) (L g) B (N + 1)) :
+    ∃ X : G → GL β ℂ, (∀ g, TransformsBy (R g) (L g) B (X g) (X g)) ∧
       ∀ g h, (X g : Matrix β β ℂ) * X h = γ (g, h) • (X (g * h) : Matrix β β ℂ) :=
   exists_projective_of_twist_mul_twist_eq γ R L hR hB fun g ↦
     twist_mul_twist_eq_of_pair_invariant hB (R g) (L g) (hsym g)
@@ -315,14 +343,12 @@ theorem exists_unitary_projectiveRepresentation_of_twist_mul_twist_eq (γ : Scal
     {c : ℂ} (hc : c ≠ 0) (hTP : ∑ i, (B i)ᴴ * B i = c • 1)
     (h2 : ∀ (g : G) (i k : α), (∑ j, R g i j • B j) * (∑ l, L g k l • B l) = B i * B k) :
     ∃ X : ProjectiveRepresentation (D := D) γ,
-      (∀ g i, ∑ j, R g i j • B j = B i * (X.X g : Matrix (Fin D) (Fin D) ℂ)) ∧
-      (∀ g i, ∑ j, L g i j • B j = (↑(X.X g)⁻¹ : Matrix (Fin D) (Fin D) ℂ) * B i) ∧
+      (∀ g, TransformsBy (R g) (L g) B (X.X g) (X.X g)) ∧
       ∀ g, (X.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-  obtain ⟨X, hXR, hXL, hX⟩ :=
+  obtain ⟨X, hXRL, hX⟩ :=
     exists_projective_of_twist_mul_twist_eq (fun p ↦ (γ p : ℂ)) R L hR hB h2
-  have hTP' : ∑ i, (B i)ᴴ * (1 : Matrix (Fin D) (Fin D) ℂ) * B i = c • 1 := by
-    simpa only [Matrix.mul_one] using hTP
-  exact ⟨⟨X, hX⟩, hXR, hXL, fun g ↦ mem_unitaryGroup_of_twist_eq (hRu g) hc hTP' (hXR g)⟩
+  exact ⟨⟨X, hX⟩, hXRL, fun g ↦ mem_unitaryGroup_of_twist_eq (S := 1) (hRu g) hc
+    (by simpa only [Matrix.mul_one] using hTP) (hXRL g).right⟩
 
 /-- **Theorem `thm:OnlyFieldGaugeGroup` for a normal tensor, with unitarity.** For a normal
 tensor `B` with trace-preserving transfer map up to the weight `c`
@@ -331,17 +357,14 @@ any `𝓛` such that `𝓡(g) ⊗ 𝓛(g)` on two neighbouring sites fixes the m
 virtual action is a unitary projective representation `X` with multiplier `γ`, and
 `𝓡(g) · B = B X(g)`, `𝓛(g) · B = X(g)⁻¹ B`. Source: arXiv:1708.00362v2,
 `thm:OnlyFieldGaugeGroup`, line 848 (the source's projective representations are unitary,
-lines 457–463). -/
+lines 459–463). -/
 theorem exists_unitary_projectiveRepresentation_of_gauge_invariant (γ : ScalarCocycle G)
     (R L : G → Matrix α α ℂ) (hR : ∀ g h, R g * R h = (γ (g, h) : ℂ) • R (g * h))
     (hRu : ∀ g, R g ∈ Matrix.unitaryGroup α ℂ) (hB : Kraus.IsNBlkInjective B (N + 1))
     {c : ℂ} (hc : c ≠ 0) (hTP : ∑ i, (B i)ᴴ * B i = c • 1)
-    (hsym : ∀ (g : G) (i k : α) (w : Fin (N + 1) → α),
-      ∑ j, ∑ l, R g i j * L g k l * mpv B (Fin.cons j (Fin.cons l w)) =
-        mpv B (Fin.cons i (Fin.cons k w))) :
+    (hsym : ∀ g, PairInvariant (R g) (L g) B (N + 1)) :
     ∃ X : ProjectiveRepresentation (D := D) γ,
-      (∀ g i, ∑ j, R g i j • B j = B i * (X.X g : Matrix (Fin D) (Fin D) ℂ)) ∧
-      (∀ g i, ∑ j, L g i j • B j = (↑(X.X g)⁻¹ : Matrix (Fin D) (Fin D) ℂ) * B i) ∧
+      (∀ g, TransformsBy (R g) (L g) B (X.X g) (X.X g)) ∧
       ∀ g, (X.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup (Fin D) ℂ :=
   exists_unitary_projectiveRepresentation_of_twist_mul_twist_eq γ R L hR hRu hB hc hTP fun g ↦
     twist_mul_twist_eq_of_pair_invariant hB (R g) (L g) (hsym g)

@@ -171,7 +171,7 @@ def tensorDiag (f : TensorConfig XM XL → 𝕜) : Module.End 𝕜 (TensorState 
 theorem tensorDiag_tensorBasis (f : TensorConfig XM XL → 𝕜) (m : ∀ v, XM v) (l : ∀ e, XL e) :
     tensorDiag 𝕜 f (tensorBasis 𝕜 m l) = f (m, l) • tensorBasis 𝕜 m l := by
   rw [← tensorBasisBasis_apply (m, l)]
-  simp only [tensorDiag, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [tensorDiag, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_symm, Module.Basis.repr_self, diagEnd_single, mul_one,
     Module.Basis.repr_symm_single]
 
@@ -189,8 +189,9 @@ theorem conj_tensorPerm_tensorDiag (σ : Equiv.Perm (TensorConfig XM XL))
     (tensorPerm 𝕜 σ).conj (tensorDiag 𝕜 f) = tensorDiag 𝕜 (f ∘ σ.symm) :=
   eq_tensorDiag_of_tensorBasis _ _ fun m l ↦ by
     have h : σ (σ.symm (m, l)) = (m, l) := σ.apply_symm_apply _
-    rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      tensorPerm_symm, LinearEquiv.coe_coe, tensorPerm_tensorBasis, Equiv.Perm.inv_def,
+    rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearEquiv.coe_toLinearMap,
+      tensorPerm_symm, LinearEquiv.coe_toLinearMap, tensorPerm_tensorBasis, Equiv.Perm.inv_def,
       tensorDiag_tensorBasis, map_smul, tensorPerm_tensorBasis, Prod.mk.eta, h,
       Function.comp_apply]
 
