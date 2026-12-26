@@ -178,23 +178,23 @@ variable [MeasurableSpace (specialUnitaryGroup n ℂ)] [BorelSpace (specialUnita
   {ν : Measure (specialUnitaryGroup n ℂ)} [ν.IsHaarMeasure] [IsProbabilityMeasure ν]
   {p : ℝ → specialUnitaryGroup n ℂ → ℝ}
 
-/-- **Order of the Polyakov loops at small `s`.** Let `D ≥ 2`, `N ≥ 1`, and let `p` be a heat family
-on `SU(N)` with the loop kernel `K_s`. For every `ε > 0` there is `s₀ > 0` such that for
-`0 < s ≤ s₀` and all large `L` with `4 ∣ L` the mean of `Re (tr g_x (tr g_y)*)` with the weight
-`Π K_s(g_x, g_y)` over the links of the torus `(ℤ/L)^D` is at least `N² (1 - ε)`, for ALL vertices
-`x` and `y`. -/
-theorem IsHeatFamily.exists_polyakov_order [Nonempty n] (hp : IsHeatFamily ν p) {D : ℕ}
-    (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) :
+/-- **Order of the Polyakov loops for a law comparable with the loop kernel.** The statement of
+`LGT.TransferMatrix.IsHeatFamily.exists_polyakov_order` for every reflection positive law `W` with
+`C₁^{L^D} Π K_s ≤ W ≤ C₂^{L^D} Π K_s`, `C₂ ≤ B C₁`. The number `s₀` depends on `B`, but
+not on `W`. -/
+theorem IsHeatFamily.exists_polyakov_order_law [Nonempty n] (hp : IsHeatFamily ν p) {D : ℕ}
+    (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) {B : ℝ} (hB : 0 < B) :
     ∃ s₀ : ℝ, 0 < s₀ ∧ ∀ s, 0 < s → s ≤ s₀ → ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → 4 ∣ L →
+      ∀ W : ((Fin D → ZMod L) → specialUnitaryGroup n ℂ) → ℝ, IsReflectedLaw ν W →
+      ∀ C₁ C₂ : ℝ, 0 < C₁ → 0 ≤ C₂ → C₂ ≤ B * C₁ →
+      (∀ g, C₁ ^ L ^ D * kernelWeight (loopKernel ν p s) torusSrc torusDst g ≤ W g) →
+      (∀ g, W g ≤ C₂ ^ L ^ D * kernelWeight (loopKernel ν p s) torusSrc torusDst g) →
       ∀ c : (Fin D → ZMod L) → Bool, (∀ x i, c (x + Pi.single i 1) = !c x) →
         ∀ x y : Fin D → ZMod L,
-          0 < ∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g
-              ∂Measure.pi (fun _ : Fin D → ZMod L ↦ ν) ∧
+          0 < ∫ g, W g ∂Measure.pi (fun _ : Fin D → ZMod L ↦ ν) ∧
           (Fintype.card n : ℝ) ^ 2 * (1 - ε) ≤
-            (∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g
-              ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν)⁻¹ *
-            ∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g *
-              ((g x : Matrix n n ℂ).trace * star (g y : Matrix n n ℂ).trace).re
+            (∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν)⁻¹ *
+            ∫ g, W g * ((g x : Matrix n n ℂ).trace * star (g y : Matrix n n ℂ).trace).re
                 ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν := by
   obtain ⟨δ₁, hδ₁, hsep⟩ := exists_center_separation (n := n)
   set Z := (finite_center (n := n)).toFinset with hZ
@@ -207,19 +207,18 @@ theorem IsHeatFamily.exists_polyakov_order [Nonempty n] (hp : IsHeatFamily ν p)
   have hδ0 : 0 < δ := by positivity
   have hδ4 : 4 * δ ≤ δ₁ := by linarith [min_le_left (δ₁ / 4) (ε / 4)]
   have hδε : δ ≤ ε / 4 := min_le_right _ _
-  obtain ⟨s₀, hs₀, h⟩ := hp.exists_loop_order hD hsep hδ0 hδ4 (ε := ε / (4 * m)) (by positivity)
+  obtain ⟨s₀, hs₀, h⟩ := hp.exists_loop_order_law hD hsep hδ0 hδ4 (ε := ε / (4 * m)) (by positivity)
+    hB
   refine ⟨s₀, hs₀, fun s hs hss ↦ ?_⟩
   obtain ⟨L₀, hL₀⟩ := h s hs hss
-  refine ⟨L₀, fun L _ hL hL4 c hc x y ↦ ?_⟩
-  have h1 := fun z hz ↦ hL₀ L hL hL4 c hc z hz x y
+  refine ⟨L₀, fun L _ hL hL4 W hWr C₁ C₂ hC₁ hC₂ hCB hW₁ hW₂ c hc x y ↦ ?_⟩
+  have h1 := fun z hz ↦ hL₀ L hL hL4 W hWr C₁ C₂ hC₁ hC₂ hCB hW₁ hW₂ c hc z hz x y
   set π := Measure.pi fun _ : Fin D → ZMod L ↦ ν with hπ
-  set W : ((Fin D → ZMod L) → specialUnitaryGroup n ℂ) → ℝ :=
-    kernelWeight (loopKernel ν p s) torusSrc torusDst with hW
   set I := ∫ g, W g ∂π with hI
   have hI0 : 0 < I := (h1 1 (Subgroup.center _).one_mem).1
   refine ⟨hI0, ?_⟩
-  have hWi : Integrable W π := (hp.isLinkKernel hs).integrable_kernelWeight
-  have hW0 : ∀ g, 0 ≤ W g := (hp.isLinkKernel hs).kernelWeight_nonneg _ _
+  have hWi : Integrable W π := hWr.integrable
+  have hW0 : ∀ g, 0 ≤ W g := hWr.nonneg
   -- the functions of the symbols
   set f : specialUnitaryGroup n ℂ → ((Fin D → ZMod L) → specialUnitaryGroup n ℂ) → ℝ := fun z g ↦
     (1 - ((centerSymbol δ z (g x) : ℕ) : ℝ)) * (1 - ((centerSymbol δ z (g y) : ℕ) : ℝ)) with hf
@@ -287,5 +286,31 @@ theorem IsHeatFamily.exists_polyakov_order [Nonempty n] (hp : IsHeatFamily ν p)
   change I * (N ^ 2 * (1 - ε)) ≤ (N ^ 2 * (1 - 2 * δ) - 2 * N ^ 2 * m) * I +
     2 * N ^ 2 * ∑ z ∈ Z, ∫ g, W g * f z g ∂π
   linarith
+
+
+/-- **Order of the Polyakov loops at small `s`.** Let `D ≥ 2`, `N ≥ 1`, and let `p` be a heat family
+on `SU(N)` with the loop kernel `K_s`. For every `ε > 0` there is `s₀ > 0` such that for
+`0 < s ≤ s₀` and all large `L` with `4 ∣ L` the mean of `Re (tr g_x (tr g_y)*)` with the weight
+`Π K_s(g_x, g_y)` over the links of the torus `(ℤ/L)^D` is at least `N² (1 - ε)`, for ALL vertices
+`x` and `y`. -/
+theorem IsHeatFamily.exists_polyakov_order [Nonempty n] (hp : IsHeatFamily ν p) {D : ℕ}
+    (hD : 2 ≤ D) {ε : ℝ} (hε : 0 < ε) :
+    ∃ s₀ : ℝ, 0 < s₀ ∧ ∀ s, 0 < s → s ≤ s₀ → ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → 4 ∣ L →
+      ∀ c : (Fin D → ZMod L) → Bool, (∀ x i, c (x + Pi.single i 1) = !c x) →
+        ∀ x y : Fin D → ZMod L,
+          0 < ∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g
+              ∂Measure.pi (fun _ : Fin D → ZMod L ↦ ν) ∧
+          (Fintype.card n : ℝ) ^ 2 * (1 - ε) ≤
+            (∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g
+              ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν)⁻¹ *
+            ∫ g, kernelWeight (loopKernel ν p s) torusSrc torusDst g *
+              ((g x : Matrix n n ℂ).trace * star (g y : Matrix n n ℂ).trace).re
+                ∂Measure.pi fun _ : Fin D → ZMod L ↦ ν := by
+  obtain ⟨s₀, hs₀, h⟩ := hp.exists_polyakov_order_law hD hε one_pos
+  refine ⟨s₀, hs₀, fun s hs hss ↦ ?_⟩
+  obtain ⟨L₀, hL₀⟩ := h s hs hss
+  refine ⟨L₀, fun L _ hL hL4 ↦ hL₀ L hL hL4 _ ((hp.isLinkKernel hs).isReflectedLaw
+    ((even_iff_two_dvd).2 ((by norm_num : 2 ∣ 4).trans hL4))) 1 1 one_pos zero_le_one (by norm_num)
+    (fun g ↦ by rw [one_pow, one_mul]) fun g ↦ by rw [one_pow, one_mul]⟩
 
 end LGT.TransferMatrix
