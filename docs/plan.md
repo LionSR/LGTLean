@@ -2989,6 +2989,8 @@ Stage 16, started:
   duality (`Models/PureGauge/WeakCouplingInformation.lean`, `Models/PureGauge/AbelianDuality.lean`). The parts without gauge theory are
   `Net/LocalPerturbation.lean`, a chain of local changes of a gapped Hamiltonian changes the ground state locally, and `Reduction/WeakCouplingTwist.lean`,
   both to be moved to QICLean. See `docs/conjectures/topological_term_phase.md`
+- [x] the same number at strong coupling: for the same model and regions `|⟨T_C(z)⟩|² ≥ 1 - 4/(λ Δ_N) ≥ 1/2` for `λ Δ_N² ≥ 2 (Δ_N + 16)`, while it is exponentially small at
+  weak coupling (`Examples/RectangleVisibleCharge.lean`); that `I(A:C|B)` is small there is not proved
 - [ ] the same on the torus, where the duality holds sector by sector, and for a nonabelian finite group
 - [ ] the same for a compact group without a cutoff
 - [x] exponential clustering for a compact matrix group from a gap on the gauge-invariant states, on every finite lattice of bounded degree and without a
