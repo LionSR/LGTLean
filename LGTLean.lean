@@ -985,6 +985,7 @@ import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
 import LGTLean.Models.TransferMatrix.HeatEstimates
 import LGTLean.Models.TransferMatrix.HeatFamily
+import LGTLean.Models.TransferMatrix.HeatKernelFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
 import LGTLean.Models.TransferMatrix.LoopOrder
@@ -1069,6 +1070,8 @@ import LGTLean.Models.YangMills.GaugeThermal
 import LGTLean.Models.YangMills.GaussLaw
 import LGTLean.Models.YangMills.HaarInner
 import LGTLean.Models.YangMills.HaarValue
+import LGTLean.Models.YangMills.HeatDensity
+import LGTLean.Models.YangMills.HeatPositivity
 import LGTLean.Models.YangMills.HilbertSpace
 import LGTLean.Models.YangMills.InfiniteLatticeRegister
 import LGTLean.Models.YangMills.InfiniteVolume
@@ -1835,6 +1838,7 @@ import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HardCoreMultiplet
 import LGTLean.Realization.HeatKernel
+import LGTLean.Realization.HeatKernelBounds
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
