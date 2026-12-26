@@ -19,7 +19,8 @@ quasi-local operators `X`. For every real momentum `k` the energy `F(k)` is in t
 restriction of `H` to this sector
 (`LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow`), and so in the
 spectrum of `H` (`LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet`).
-`LGT.YangMills.exists_glueball_dispersion_infinite` collects the results.
+`LGT.YangMills.exists_glueball_dispersion_infinite`, in `LGTLean/Examples/GlueballIsolated.lean`,
+collects the results.
 
 *Proof.* Let `g_x` be the projection on the band of the state `tr U_p Ψ_0`, `p` the plaquette at
 `x`, on a torus. The wave packet `w = ∑_x e^{i k₀ · x} g_x` over a box with `N²` points has a norm
@@ -34,8 +35,8 @@ and the Hamiltonian of the infinite lattice has an approximate eigenvector as we
 Ω` is in the gauge-invariant sector, which the resolvents of `H` preserve, so the approximate
 eigenvector can be chosen in the sector (`LGT.exists_mem_graph_of_limitFamilies`).
 
-It is not proved here that `H` has no other spectrum near the values of `F` in the sector, or that
-there is a one-particle subspace on which `H` is the multiplication by `F`.
+That `H` has no other spectrum near the values of `F` in the sector is proved in
+`LGTLean/Examples/GlueballIsolated.lean`.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -280,8 +281,8 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
     (fun k ↦ C k.1) o c}
 
 /-- **Approximate eigenvectors of the infinite system** for the energy `F(k)` at a real momentum
-`k`. They belong to every closed subspace `M` of the Hilbert space of the vacuum `Ω` that is invariant
-under the dynamics and contains the vectors `tr U_p Ω`. -/
+`k`. They belong to every closed subspace `M` of the Hilbert space of the vacuum `Ω` that is
+invariant under the dynamics and contains the vectors `tr U_p Ω`. -/
 theorem IsLinkBasis.IsInfiniteDispersion.exists_approximate_eigenvector {K' : ℝ}
     {F : (Fin 2 → ℂ) → ℂ}
     (hF : hb.IsInfiniteDispersion β a θ K g K' F) (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
@@ -406,116 +407,6 @@ theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow {K' 
     fun h ↦ h2 (congrArg Subtype.val h), h3⟩
 
 end Limit
-
-/-- **The dispersion relation of the glueball of `SU(2)` in two dimensions in infinite volume.**
-There are an orthonormal basis `b` of the functions of a link and constants `x₀, K, K', g > 0` with
-the following property. Let `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let
-`H_L = a Σ_e E_e² + Σ_p (β tr U_p + h.c.)` on the torus of period `L ≥ 5` and dimension two.
-
-* On every such torus the states of one glueball form a band
-  (`LGT.YangMills.IsLinkBasis.IsGlueballBand`), with the energies `ε_L(k)` at the momenta `k` of the
-  torus (`LGT.YangMills.IsLinkBasis.IsSquareDispersion`).
-* There is one function `F` such that `ε_L(k) - E_0(L) - F(k)` tends to zero for `L → ∞`, uniformly
-  in the momenta `k` of the torus, along all `L` and for every choice of the basis of the band. It
-  is holomorphic for `|Im k_1| + |Im k_2| < 1 / 16`, real for real `k`, and has the periods `2 π`.
-* `|F(k) - 3 a| ≤ K' θ ≤ a`, and with `h = (2 Re β)² / (21 a)`,
-  `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³ / a²) (2 - cos k_1 - cos k_2)` for real `k`.
-* If `21 K' θ³ < 8 a (Re β)²`, then the minimum of `F` over the real momenta lies at `k = 0`, and
-  nowhere else modulo `2 π`.
-* **For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian of the infinite
-  lattice in the gauge-invariant sector**, the closed span of the vectors `X Ω`, `Ω` the vacuum, for
-  gauge-invariant quasi-local operators `X`. The energy of the vacuum is zero, and it is separated
-  from the rest of this spectrum by a gap
-  (`LGT.YangMills.IsLinkBasis.isGappedOperator_gaugeInvariantSector`). -/
-theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
-    [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
-    {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
-    (R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d) {κ : Type*} [Fintype κ] [DecidableEq κ]
-    {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) :
-    ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
-      (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
-        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
-      IsIrrepBasis R b ∧ ∃ x₀ K K' g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < K' ∧ 0 < g ∧
-      ∀ {β : ℂ} {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → ‖β‖ ≤ θ →
-        (∀ (L : ℕ) [NeZero L], 5 ≤ L →
-          ∃ (Ψ : Fin (Fintype.card (PlaquetteIndex L 2) + 1) →
-              ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
-            (E : Fin (Fintype.card (PlaquetteIndex L 2) + 1) → ℝ)
-            (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
-            (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
-            hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam ∧
-            hb.IsSquareDispersion β a θ K' E Φ t) ∧
-        ∃ F : (Fin 2 → ℂ) → ℂ, hb.IsInfiniteDispersion β a θ K g K' F ∧ K' * θ ≤ a ∧
-          (21 * K' * θ ^ 3 < 8 * a * β.re ^ 2 → ∀ k : Fin 2 → ℝ,
-            (F 0).re ≤ (F fun μ ↦ k μ).re ∧
-              ((F fun μ ↦ k μ).re = (F 0).re → ∀ μ, Real.cos (k μ) = 1)) ∧
-          ∃ hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 (fundamentalCasimir (Fin 2)) a β
-              (1 / 2), ∀ k : Fin 2 → ℝ,
-            (F fun μ ↦ k μ) ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator := by
-  obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_hopping μ R hT 2
-  have hD : 0 < distanceSum 2 (1 / 8) :=
-    (summable_distanceSum 2 (by norm_num)).tsum_pos (fun r ↦ by positivity) 0 (by simp)
-  have hK' : 0 < dispersionConstant K := by
-    rw [dispersionConstant]
-    positivity
-  have hgap : 0 < min 3 (g / 2) := lt_min three_pos (half_pos hg)
-  set x₁ := min x₀ (min (3 / (2560 * Real.exp 1)) (min (g / (2 * K * (3 + g)))
-    (min (min 3 (g / 2) / (4 * K)) (1 / dispersionConstant K)))) with hx₁
-  have hx₁' : 0 < x₁ := by
-    refine lt_min hx₀ (lt_min ?_ (lt_min ?_ (lt_min ?_ ?_))) <;> positivity
-  refine ⟨b, C, o, hb, hR, x₁, K, dispersionConstant K, g, hx₁', hK, hK', hg, ?_⟩
-  intro β a θ ha hθ hθx hβ
-  have hx : θ / a ≤ x₁ := (div_le_iff₀ ha).2 hθx
-  have hx0 : 0 ≤ θ / a := by positivity
-  have hθa : θ = θ / a * a := by field_simp
-  have e0 : x₁ ≤ x₀ := min_le_left _ _
-  have r1 := min_le_right x₀ (min (3 / (2560 * Real.exp 1)) (min (g / (2 * K * (3 + g)))
-    (min (min 3 (g / 2) / (4 * K)) (1 / dispersionConstant K))))
-  have e1 := (hx.trans r1).trans (min_le_left _ _)
-  have r2 := (hx.trans r1).trans (min_le_right _ _)
-  have e2 := r2.trans (min_le_left _ _)
-  have r3 := r2.trans (min_le_right _ _)
-  have e3 := r3.trans (min_le_left _ _)
-  have e4 := r3.trans (min_le_right _ _)
-  rw [le_div_iff₀ (by positivity)] at e1 e2 e3 e4
-  have hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 (fundamentalCasimir (Fin 2)) a β
-      (1 / 2) := by
-    refine ⟨by norm_num, by norm_num, ?_, ha, ?_⟩
-    · rw [fundamentalCasimir_two]; norm_num
-    · rw [fundamentalCasimir_two, Fintype.card_fin]
-      have h1 : 160 * Real.exp 1 * ((2 : ℕ) : ℝ) * ((2 - 1 : ℕ) : ℝ) * ‖β‖ ≤
-          320 * Real.exp 1 * θ := by
-        have h2 := mul_le_mul_of_nonneg_left hβ (by positivity : 0 ≤ 320 * Real.exp 1)
-        refine (le_of_eq ?_).trans h2
-        rw [show ((2 - 1 : ℕ) : ℝ) = 1 by norm_num, show ((2 : ℕ) : ℝ) = 2 by norm_num]
-        ring
-      refine h1.trans ?_
-      have h3 := mul_le_mul_of_nonneg_right e1 ha.le
-      rw [hθa]
-      linarith
-  have hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → _ := fun L _ hL ↦
-    H (β := fun _ ↦ β) hL ha hθ (hθx.trans (mul_le_mul_of_nonneg_right e0 ha.le)) (fun _ ↦ hβ)
-      rfl
-  refine ⟨fun L _ hL ↦ ?_, ?_⟩
-  · obtain ⟨Ψ, E, Φ, t, lam, h⟩ := hband L hL
-    exact ⟨Ψ, E, Φ, t, lam, h, h.isSquareDispersion hL hK.le hθ.le ha⟩
-  · have m1 : K * (θ / a) * (3 + g) ≤ g / 2 := by linarith
-    have m2 : 4 * (K * θ) ≤ bandGap a g := by
-      have h3 := mul_le_mul_of_nonneg_right e3 ha.le
-      rw [bandGap, hθa]
-      linarith
-    have m3 : K * (θ / a) * distanceSum 2 (1 / 8) ≤ 1 / 8 := by
-      rw [dispersionConstant] at e4
-      nlinarith [mul_nonneg (mul_nonneg hK.le hx0) hD.le]
-    obtain ⟨F, hF⟩ := hb.exists_isInfiniteDispersion (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
-      hθ.le m1 m2 m3 (fun L _ hL ↦ ⟨_, hband L hL⟩)
-    refine ⟨F, hF, ?_, hF.minimum ha, hs,
-      hF.mem_spectrumSet_gaugeInvariantFlow hR hT hs hg hK.le hθ.le m1 m2 m3
-        fun L _ hL ↦ ⟨_, hband L hL⟩⟩
-    have h3 := mul_le_mul_of_nonneg_right e4 ha.le
-    rw [hθa]
-    linarith
 
 end YangMills
 
