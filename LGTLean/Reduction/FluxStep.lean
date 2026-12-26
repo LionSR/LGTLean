@@ -174,7 +174,8 @@ theorem hasEnergyCommutator_fluxGenerator (h𝒞 : IsPatternSpace h I 𝒞 n₀)
 off. The unitary operator preserves every closed subspace that the local operators preserve, and
 changes local observables by quasi-local operators of the size `u / δ`. Its conjugates by the
 operators `Φ` of `LGT.PatternGap.HasConjBound` have a norm of at most `e^{2 u |𝔼|}`, and its inverse
-is quasi-local in the norm (`LGT.PatternGap.HasLocalInverse`). -/
+is quasi-local in the norm (`LGT.PatternGap.HasLocalInverse`). The last statement gives the terms
+`Q` of higher order as a series of iterated commutators. -/
 theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hk0 : ∀ X, 0 ≤ k X)
@@ -191,7 +192,13 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U ∧
-      HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U := by
+      HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U ∧
+      ∀ X, HasSum (fun n : ℕ ↦ (((n + 2).factorial : ℝ)⁻¹ : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (diagonalPair h I T)) X +
+        ((((n + 2).factorial : ℝ)⁻¹ - ((n + 3).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (creatorPair h I T)) X) (Q X) := by
   classical
   have ha0 : 0 ≤ a := hu0.trans hua
   have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
@@ -304,7 +311,7 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         (HasColumn.add (hW₁b.column Z) (hW₂b.column Z) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
     fun Z ↦ (hW₁a Z).add (hW₂a Z), fun e ↦ ?_, ⟨hU, fun ψ φ hφ x ↦ ?_, fun ψ φ hφ ↦ ?_⟩,
-    ?_, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, fun X ↦ ?_⟩
   · -- the size of the terms of higher order
     have h1 := (hW₁w.add hW₂w) e
     rw [show c - δ - δ = c - 2 * δ by ring] at h1
@@ -368,6 +375,10 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
   · exact hasConjBound_exp hSm hSs ho0
       (fun X ↦ norm_le_of_hasColumn (hSs X) (ho0 X) (hSo X).column) how
   · exact hasLocalInverse_exp hSm hSs ho0 hSo hδ (by linarith) how (by positivity) hsmall hsize
+  · refine ((hW₁s X).add (hW₂s X)).congr_fun fun n ↦ ?_
+    simp only [z₁, z₂]
+    push_cast
+    rfl
 
 end PatternGap
 

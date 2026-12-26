@@ -91,8 +91,15 @@ There are `2d` jumps instead of one, each of `1/(2d)` of the full jump, in a win
 ## 5. What could be proved
 
 The method for first-order transitions with finitely many patterns (Pirogov–Sinai theory) applies to `d = 1`, where all ground states of the fourth-order energy are periodic and finitely many. For `d ≥ 2` it does not, because of the
-degeneracy. The densities alone need less: an energy bound `E(N₀) - μN₀ =` (fourth-order minimum) `+ O(θ⁵)|V|` from above and below would give the density up to `O(θ)` away from the steps, by convexity in `μ`. It needs the
-effective Hamiltonian to fourth order with an error that is extensive and uniform in `L`.
+degeneracy. The densities alone need less: an energy bound `E(N₀) - μN₀ =` (fourth-order minimum) `+ O(θ⁵)|V|` from above and below gives the density up to `O(θ)` away from the steps, by convexity in `μ`.
+
+The steps of such a proof, for all `d`, `N ≥ 3`, equal `|β_p|`, on the gauge-invariant states:
+
+1. One local Schrieffer–Wolff step above a degenerate low space with all terms up to the fourth order explicit and a remainder of the fifth order, uniform in the volume, with unbounded electric energy. **In Lean**: `LGT.PatternGap.exists_flux_step_fourth`.
+2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order. Open.
+3. The energies are bounded from below and above by those of the effective operator on the states without excitations, up to the remainder. Open.
+4. The fourth-order terms on these states: functions of one `b_x`, left as numbers, and `W b_x b_x'` for the pairs with a common neighbour. Open.
+5. The minimum of the convex function of section 4, and the arrangements with `n_z = k` on the torus with `4d | L`. Open.
 
 ## 6. Literature
 
