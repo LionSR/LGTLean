@@ -48,10 +48,12 @@ tasks:
       The library proves that on a ring with 4 | L the SU(N) theory with N >= 3 has on the k = 1 plateau exactly two
       states below a uniform gap, both with 3NL/4 quarks (LGT.YangMills.exists_crystal_spectrum), and that they carry the
       alternating order (LGT.YangMills.IsQuarkLinkBasis.exists_crystal). On a ring with L = 2 mod 4 the alternating
-      filling does not close and one wall is forced, which should carry half a baryon.
-      Done when: Lean proves the number of quarks of the lowest states on the ring with L = 2 mod 4.
+      filling does not close and one wall is forced; the ground state has exactly 3NL/4 - N/2 or 3NL/4 + N/2 quarks
+      (LGT.YangMills.exists_half_baryon). The onset mu_c in these theorems is a number for each L. To compare the two
+      rings at the same chemical potential, and so to say that the wall carries half a baryon, it must not depend on L.
+      Done when: Lean proves both theorems with one mu_c for all L above a fixed length.
     why: Shows an excitation of dense quark matter with a fraction of the baryon number.
-    adds: Stability of patterns that agree with a ground state only locally.
+    adds: Independence of fourth-order coefficients from the size of the lattice.
   - id: lgt-su3-seventh-casimir
     title: Nondegeneracy of the seventh Casimir operator at a trivalent SU(3) vertex
     kind: formal
