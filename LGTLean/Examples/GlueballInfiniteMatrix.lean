@@ -1,0 +1,295 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.GlueballPlaneWaves
+
+/-!
+# The glueballs of `SU(2)` at a momentum in infinite volume
+
+On the torus of the dimension `D` and the period `L`, at strong coupling and with one coupling `β`
+for all plaquettes, the states of one glueball with the momentum `k` are `D (D - 1) / 2` states for
+each volume, one for each pair of directions, and the Hamiltonian is a matrix `ε_L(k)` of this size
+(`LGT.blochMatrix`). For `L → ∞` the matrices `ε_L(k) - E_0(L)` converge up to similarity, uniformly
+in the momenta of the tori, to one matrix `M(k)`, which is holomorphic in a strip around the real
+momenta (`LGT.YangMills.IsLinkBasis.exists_isInfiniteBlochMatrix`). The basis of the band of a torus
+is not unique, so the matrices `ε_L(k)` themselves need not converge.
+
+For real `k` the matrix `M(k)` has the characteristic polynomial of a Hermitian matrix, a limit of
+matrices `ε_L(k_L) - E_0(L)`, so its eigenvalues are real.
+
+*Proof.* Let `g_{(x, q)}` be the projection on the band of the state `tr U_p Ψ_0`, `p` the plaquette
+at `x` with the directions `q`, and let `y = (H - E_0 - 3 a) g`. In the plane waves
+`∑_x e^{i k · x} g_{(x, q)}` the operator `H - E_0 - 3 a` has the matrix `N_L(k) = S_L(k)⁻¹ Y_L(k)`
+with the Fourier sums `S_L` and `Y_L` of the scalar products `⟨g_0, g_x⟩` and `⟨g_0, y_x⟩`
+(`LGT.YangMills.torusSum_mul_eq`). The scalar products decay exponentially, uniformly in `L`, and
+converge for every fixed `x` (`LGT.YangMills.exists_tendsto_projections`), so the sums converge
+uniformly (`LGT.exists_matrix_limit`).
+-/
+
+open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
+  LGT.ProductVacuum LGT.RepFunctions
+open scoped InnerProductSpace lp TensorProduct
+
+noncomputable section
+
+namespace LGT
+
+namespace YangMills
+
+open MatterSites
+
+section Limit
+
+variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
+  {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {c : ℝ} {D : ℕ} {β : ℂ} {a θ K g ρ : ℝ}
+  {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
+  [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
+  {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
+  {o : Σ J, d J × d J}
+  {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
+    (fun k ↦ C k.1) o c}
+
+/-- **The matrices of the tori converge** up to similarity, uniformly on the momenta of the tori,
+along every filter of tori whose periods tend to infinity. -/
+theorem exists_limit_blochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T) {I : Type*}
+    {l : Filter I} [l.NeBot] {P : I → ℕ} [∀ i, NeZero (P i)] (hP : Tendsto P l atTop)
+    (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
+    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {E : ∀ i, Fin (m i + 1) → ℝ}
+    {Φ : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
+    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hN : Fintype.card (Directions D) * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8) :
+    ∃ F : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ,
+      (∀ q q', DifferentiableOn ℂ (fun k ↦ F k q q') (momentumStrip (1 / 16))) ∧
+      (∀ k (n : Fin D → ℤ), F (fun μ ↦ k μ + 2 * Real.pi * n μ) = F k) ∧
+      (∀ k ∈ momentumStrip (1 / 16), ∀ q q', ‖F k q q'‖ ≤ 8 * (K * θ * distanceSum D (1 / 8))) ∧
+      ∀ δ > 0, ∀ᶠ i in l, ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum (P i) k →
+        ∃ A : Matrix (Directions D) (Directions D) ℂ, IsUnit A.det ∧
+          ∀ q q', ‖(A⁻¹ * (blochMatrix (t i) k - ((E i 0 + 3 * a : ℝ) : ℂ) • 1) * A - F k) q q'‖ ≤
+            δ := by
+  classical
+  have ha := hs.electric_pos
+  have hη : 0 ≤ K * (θ / a) := by positivity
+  choose ζ g' y hζ hg' hy hgo hgy hS hH using fun i ↦ (h i).projections
+  have hconv := fun q q' z ↦ exists_tendsto_projections hR hT hP h5 h hs hg hK hθ hsm hsm' hg' hy
+    hgo hgy 0 z q q'
+  choose s₀ hs₀ using fun q q' z ↦ (hconv q q' z).1
+  choose h₀ hh₀ using fun q q' z ↦ (hconv q q' z).2
+  have hn := fun i ↦ IsLinkBasis.norm_projection_le (hb := hb) ((h i).orthonormal.norm_eq_one 0)
+    (hg' i) (hgo i)
+  have hbd := fun i ↦ by
+    have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
+    exact torusSum_pair_bounds (P := P i) (g := g' i) (y := y i) (p := torusPoint (P i))
+      torusPoint_minRep hη (mul_nonneg hK hθ) (hζ i) (hn i) hN (hS i) (hH i)
+  have hbd' := fun i ↦ by
+    have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
+    exact norm_sum_projections_sq_mem (g' := g' i) hη (hζ i) (hn i) hN (hS i)
+  obtain ⟨F, h1, h2, h3, h4⟩ := exists_matrix_limit hP (C := 4 + K * (θ / a) + K * θ)
+    (by positivity) (M := K * θ * distanceSum D (1 / 8))
+    (mul_nonneg (mul_nonneg hK hθ) (tsum_nonneg fun r ↦ by positivity))
+    (fun i ↦ (hbd i).1) (fun i ↦ (hbd i).2.1) hs₀ hh₀ (fun i ↦ (hbd i).2.2.1)
+    (fun i ↦ (hbd i).2.2.2)
+  refine ⟨F, h1, h2, h3, fun δ hδ ↦ (h4 δ hδ).mono fun i hi k hk ⟨χ, hχ⟩ ↦ ?_⟩
+  obtain ⟨A, hA, hA'⟩ := (h i).exists_frame (hg' i) (hgo i) (hgy i) (hbd' i) hχ
+  exact ⟨A, hA, hi k hk _ (torusSum_mul_eq hχ hA')⟩
+
+/-- The constant `8 K ∑_z e^{-|z| / 8}`, up to a bound of the sum. -/
+def blochConstant (K : ℝ) (D : ℕ) : ℝ := 8 * (K * distanceSum D (1 / 8))
+
+variable (hb β a θ K g) in
+/-- **The Hamiltonian `M(k)` of one glueball at the momentum `k` in infinite volume**: a matrix with
+one row for each pair of directions, for the coupling `β` of all plaquettes of the lattice `ℤ^D`,
+with the energy of the ground state subtracted. The constants `K` and `g` are those of the bands of
+the tori. -/
+structure IsLinkBasis.IsInfiniteBlochMatrix (K' : ℝ)
+    (M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ) : Prop where
+  /-- `M` is holomorphic for `∑_μ |Im k_μ| < 1 / 16`. -/
+  differentiableOn : ∀ q q', DifferentiableOn ℂ (fun k ↦ M k q q') (momentumStrip (1 / 16))
+  /-- `M` has the periods `2 π`. -/
+  periodic : ∀ k (n : Fin D → ℤ), M (fun μ ↦ k μ + 2 * Real.pi * n μ) = M k
+  /-- **`M` is the limit of the matrices of the tori**: for every `δ > 0`, all tori of large period
+  `L` and all bases `Ψ` and `Φ` of the band, and for all momenta `k` of the torus the matrix
+  `ε_L(k) - E_0` is similar to a matrix whose elements differ by at most `δ` from those of
+  `M(k)`. -/
+  limit : ∀ δ > 0, ∃ L₀ : ℕ, ∀ {L : ℕ} [NeZero L] {m : ℕ}
+    {Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {E : Fin (m + 1) → ℝ}
+    {Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}
+    {t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ} {lam : (Fin D → ZMod L) → ℂ},
+    5 ≤ L → L₀ ≤ L → hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam →
+      ∀ k ∈ momentumStrip (1 / 16), IsTorusMomentum L k →
+        ∃ A : Matrix (Directions D) (Directions D) ℂ, IsUnit A.det ∧
+          ∀ q q', ‖(A⁻¹ * (blochMatrix t k - (E 0 : ℂ) • 1) * A - M k) q q'‖ ≤ δ
+  /-- `|M(k) - 3 a| ≤ K' θ` for all matrix elements. -/
+  norm_sub_le : ∀ k ∈ momentumStrip (1 / 16), ∀ q q',
+    ‖(M k - ((3 * a : ℝ) : ℂ) • 1) q q'‖ ≤ K' * θ
+
+variable (hb β a θ K g D) in
+/-- A band of glueballs on one of the tori of period at least five. The filter of these bands whose
+periods tend to infinity treats all tori and all bases of the bands at once. -/
+private structure TorusBand where
+  /-- the period -/
+  period : ℕ
+  [neZero : NeZero period]
+  five_le : 5 ≤ period
+  /-- the number of the states -/
+  size : ℕ
+  /-- the states `Ψ_k` -/
+  states : Fin (size + 1) → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
+  /-- the energies `E_k` -/
+  energies : Fin (size + 1) → ℝ
+  /-- the basis `Φ_p` -/
+  basis : PlaquetteIndex period D → ConfigL2 ((Fin D → ZMod period) × Fin D) (Σ J, d J × d J)
+  /-- the hopping matrix -/
+  hopping : Matrix (PlaquetteIndex period D) (PlaquetteIndex period D) ℂ
+  /-- the phases of the translations -/
+  phase : (Fin D → ZMod period) → ℂ
+  isBand : hb.IsGlueballBand (fun _ ↦ β) a θ K g states energies basis hopping phase
+
+/-- **The matrix `M(k)` in infinite volume** exists, if there are bands of glueballs on all large
+tori. -/
+theorem IsLinkBasis.exists_isInfiniteBlochMatrix (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
+    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hN : Fintype.card (Directions D) * (K * (θ / a) * distanceSum D (1 / 8)) ≤ 1 / 8)
+    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+      (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (E : Fin (m + 1) → ℝ)
+      (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+      (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) :
+    ∃ M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ,
+      hb.IsInfiniteBlochMatrix β a θ K g (blochConstant K D) M := by
+  classical
+  let I := TorusBand D β a θ K g hb
+  let P : I → ℕ := TorusBand.period
+  have h5 : ∀ i : I, 5 ≤ P i := TorusBand.five_le
+  have : ∀ i : I, NeZero (P i) := TorusBand.neZero
+  let l : Filter I := comap P atTop
+  have hP : Tendsto P l atTop := tendsto_comap
+  have : l.NeBot := by
+    refine comap_neBot fun s hs ↦ ?_
+    obtain ⟨N, hN⟩ := mem_atTop_sets.1 hs
+    have : NeZero (max N 5) := ⟨by omega⟩
+    obtain ⟨m, Ψ, E, Φ, t, lam, h⟩ := hband (max N 5) (le_max_right _ _)
+    exact ⟨⟨max N 5, le_max_right _ _, m, Ψ, E, Φ, t, lam, h⟩, hN _ (le_max_left _ _)⟩
+  have hI := fun i : I ↦ i.isBand
+  obtain ⟨F, hF, hper, hle, hlim⟩ := exists_limit_blochMatrix hR hT hP h5 hI hs hg hK hθ hsm
+    hsm' hN
+  refine ⟨fun k ↦ F k + ((3 * a : ℝ) : ℂ) • 1, fun q q' ↦ (hF q q').add_const _,
+    fun k n ↦ by rw [hper], fun δ hδ ↦ ?_, fun k hk q q' ↦ ?_⟩
+  · obtain ⟨s, hs, hsub⟩ := mem_comap.1 (hlim δ hδ)
+    obtain ⟨N, hN⟩ := mem_atTop_sets.1 hs
+    refine ⟨N, fun {L} _ {m Ψ E Φ t lam} hL hL₀ h k hk hk' ↦ ?_⟩
+    obtain ⟨A, hA, h1⟩ := hsub (a := (⟨L, hL, m, Ψ, E, Φ, t, lam, h⟩ : TorusBand D β a θ K g hb))
+      (hN L hL₀) k hk hk'
+    refine ⟨A, hA, fun q q' ↦ (le_of_eq ?_).trans (h1 q q')⟩
+    have h2 : A⁻¹ * (blochMatrix t k - ((E 0 + 3 * a : ℝ) : ℂ) • 1) * A - F k =
+        A⁻¹ * (blochMatrix t k - (E 0 : ℂ) • 1) * A - (F k + ((3 * a : ℝ) : ℂ) • 1) := by
+      have h3 : A⁻¹ * ((3 * a : ℝ) : ℂ) • (1 : Matrix (Directions D) (Directions D) ℂ) * A =
+          ((3 * a : ℝ) : ℂ) • 1 := by
+        rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.nonsing_inv_mul _ hA]
+      rw [Complex.ofReal_add, add_smul, ← sub_sub, Matrix.mul_sub, Matrix.sub_mul, h3]
+      abel
+    exact congrArg (fun B : Matrix (Directions D) (Directions D) ℂ ↦ ‖B q q'‖) h2.symm
+  · rw [add_sub_cancel_right]
+    refine (hle k hk q q').trans (le_of_eq ?_)
+    rw [blochConstant]
+    ring
+
+section Consequences
+
+variable {K' : ℝ} {M : (Fin D → ℂ) → Matrix (Directions D) (Directions D) ℂ}
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The matrix `M` is continuous on the real momenta. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.continuous (h : hb.IsInfiniteBlochMatrix β a θ K g K' M) :
+    Continuous fun k : Fin D → ℝ ↦ M fun μ ↦ k μ := by
+  have h3 : Continuous fun (k : Fin D → ℝ) (μ : Fin D) ↦ (k μ : ℂ) := by fun_prop
+  exact continuous_pi fun q ↦ continuous_pi fun q' ↦
+    (h.differentiableOn q q').continuousOn.comp_continuous h3 ofReal_mem_momentumStrip
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- **Real momenta as limits of momenta of the tori.** Along every sequence of bands of tori whose
+periods tend to infinity there are momenta `k_i` of the tori with the limit `k`, matrices that are
+similar to `ε_i(k_i) - E_0` with the limit `M(k)`. -/
+theorem IsLinkBasis.IsInfiniteBlochMatrix.exists_tendsto
+    (hM : hb.IsInfiniteBlochMatrix β a θ K g K' M) {I : Type*} {l : Filter I} {P : I → ℕ}
+    [∀ i, NeZero (P i)] (hP : Tendsto P l atTop) (h5 : ∀ i, 5 ≤ P i) {m : I → ℕ}
+    {Ψ : ∀ i, Fin (m i + 1) → ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {E : ∀ i, Fin (m i + 1) → ℝ}
+    {Φ : ∀ i, PlaquetteIndex (P i) D →
+      ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)}
+    {t : ∀ i, Matrix (PlaquetteIndex (P i) D) (PlaquetteIndex (P i) D) ℂ}
+    {lam : ∀ i, (Fin D → ZMod (P i)) → ℂ}
+    (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
+    (k : Fin D → ℝ) :
+    ∃ (k' : I → Fin D → ℝ) (A : I → Matrix (Directions D) (Directions D) ℂ),
+      (∀ i, IsTorusMomentum (P i) (fun μ ↦ k' i μ)) ∧ Tendsto k' l (𝓝 k) ∧
+      (∀ i, IsUnit (A i).det) ∧ Tendsto (fun i ↦ (A i)⁻¹ *
+        (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i) l (𝓝 (M fun μ ↦ k μ)) := by
+  classical
+  obtain ⟨k', h1, h2⟩ := exists_tendsto_isTorusMomentum hP k
+  -- choose the best similarity up to `1 / P`
+  let err : I → Matrix (Directions D) (Directions D) ℂ → ℝ := fun i A ↦
+    ∑ q, ∑ q', ‖(A⁻¹ * (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A -
+      M fun μ ↦ k' i μ) q q'‖
+  have hne : ∀ i, ∃ A, IsUnit A.det ∧ ∀ B, IsUnit B.det → err i A ≤ err i B + 1 / P i := fun i ↦ by
+    have hpos : (0 : ℝ) < 1 / P i := one_div_pos.2 (Nat.cast_pos.2 (NeZero.pos (P i)))
+    let S : Set ℝ := err i '' {A | IsUnit A.det}
+    have hS : S.Nonempty := ⟨_, 1, by simp, rfl⟩
+    have hSb : BddBelow S := ⟨0, by
+      rintro _ ⟨A, -, rfl⟩
+      exact Finset.sum_nonneg fun q _ ↦ Finset.sum_nonneg fun q' _ ↦ norm_nonneg _⟩
+    obtain ⟨_, ⟨A, hA, rfl⟩, hlt⟩ := Real.lt_sInf_add_pos hS hpos
+    exact ⟨A, hA, fun B hB ↦ hlt.le.trans (by gcongr; exact csInf_le hSb ⟨B, hB, rfl⟩)⟩
+  choose A hA hmin using hne
+  refine ⟨k', A, h1, h2, hA, ?_⟩
+  have h3 : Tendsto (fun i ↦ err i (A i)) l (𝓝 0) := by
+    have h4 : Tendsto (fun i ↦ (1 : ℝ) / P i) l (𝓝 0) :=
+      (tendsto_natCast_atTop_atTop.comp hP).const_div_atTop _
+    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+    set n : ℝ := (Fintype.card (Directions D) : ℝ) with hn
+    obtain ⟨L₀, hL₀⟩ := hM.limit (ε / (4 * (n ^ 2 + 1))) (by positivity)
+    filter_upwards [hP.eventually_ge_atTop L₀, h4.eventually_lt_const (half_pos hε)] with i hi hi'
+    obtain ⟨B, hB, hB'⟩ := hL₀ (h5 i) hi (h i) _ (ofReal_mem_momentumStrip (k' i)) (h1 i)
+    have h6 : err i B ≤ ε / 4 := by
+      refine (Finset.sum_le_sum fun q _ ↦ Finset.sum_le_sum fun q' _ ↦ hB' q q').trans ?_
+      rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, nsmul_eq_mul, ← hn,
+        ← mul_assoc, ← pow_two, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [sq_nonneg n]
+    have h7 : 0 ≤ err i (A i) :=
+      Finset.sum_nonneg fun q _ ↦ Finset.sum_nonneg fun q' _ ↦ norm_nonneg _
+    rw [dist_zero_right, Real.norm_of_nonneg h7]
+    linarith [hmin i B hB]
+  have h8 : Tendsto (fun i ↦ M fun μ ↦ k' i μ) l (𝓝 (M fun μ ↦ k μ)) :=
+    (hM.continuous.tendsto k).comp h2
+  have h9 : Tendsto (fun i ↦ (A i)⁻¹ * (blochMatrix (t i) (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) *
+      A i - M fun μ ↦ k' i μ) l (𝓝 0) :=
+    tendsto_pi_nhds.2 fun q ↦ tendsto_pi_nhds.2 fun q' ↦ squeeze_zero_norm (fun i ↦
+      (Finset.single_le_sum (f := fun q' ↦ ‖((A i)⁻¹ * (blochMatrix (t i) (fun μ ↦ k' i μ) -
+        (E i 0 : ℂ) • 1) * A i - M fun μ ↦ k' i μ) q q'‖) (fun _ _ ↦ norm_nonneg _)
+          (Finset.mem_univ q')).trans
+        (Finset.single_le_sum (f := fun q ↦ ∑ q', ‖((A i)⁻¹ * (blochMatrix (t i)
+          (fun μ ↦ k' i μ) - (E i 0 : ℂ) • 1) * A i - M fun μ ↦ k' i μ) q q'‖)
+          (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (Finset.mem_univ q))) h3
+  simpa using h9.add h8
+
+end Consequences
+
+end Limit
+
+end YangMills
+
+end LGT
+
+end
