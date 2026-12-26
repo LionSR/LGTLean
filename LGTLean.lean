@@ -1486,6 +1486,7 @@ import LGTLean.Net.InvariantProjection
 import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.IsingCorrelations
+import LGTLean.Net.IsingRandomCluster
 import LGTLean.Net.IsingSimonLieb
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
@@ -1726,6 +1727,7 @@ import LGTLean.Net.QuadraticForm
 import LGTLean.Net.QuasiLocal
 import LGTLean.Net.QuasiLocalDynamics
 import LGTLean.Net.QuasiLocalPropagator
+import LGTLean.Net.RandomCluster
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
