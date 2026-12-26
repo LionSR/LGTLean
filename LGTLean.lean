@@ -179,9 +179,13 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingGauge
+import LGTLean.Examples.IsingGaugeBounded
 import LGTLean.Examples.IsingGaugeDualEnergies
 import LGTLean.Examples.IsingGaugeDuality
 import LGTLean.Examples.IsingGaugeMagnetic
+import LGTLean.Examples.IsingGaugePlane
+import LGTLean.Examples.IsingGaugeWeakElectric
+import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
