@@ -466,9 +466,9 @@ with `|β_p| ≤ K θ` the Hamiltonian `H` without mass and without truncation h
   `n_v / N` is diagonal, with two values that add up to one and have a distance of at least `1 - ε`;
 * near each `φ_i` a state that a gauge-invariant local term selects and that satisfies the area law
   (`LGT.YangMills.IsSelectedVacuum`): it is the ground state of `H + h` with the gap
-  `(1 - ε) 2 N j`, where `h` acts on at most `m₀` links and vertices and `‖h‖ ≤ J₀`, its overlap
-  with `φ_i` is at least `1 - ϑ`, and the entropy of every `a' × b'` rectangle is at most
-  `S (a' + b')`.
+  `(1 - ε) 2 N j`, where `h` acts on at most `m₀` links and vertices and `‖h‖ ≤ J₀`, the
+  square of its overlap with `φ_i` is at least `1 - ϑ`, and the entropy of every `a' × b'` rectangle
+  is at most `S (a' + b')`.
 
 `S`, `J₀` and `m₀` do not depend on `L`. The entropy of `φ_i` itself is not bounded. -/
 theorem exists_areaLaw_vacua_squareTorus {N : ℕ} (hN : 3 ≤ N)

@@ -1069,6 +1069,7 @@ import LGTLean.Models.YangMills.SignCoisometry
 import LGTLean.Models.YangMills.SignCover
 import LGTLean.Models.YangMills.SignIsometry
 import LGTLean.Models.YangMills.SignStates
+import LGTLean.Models.YangMills.SignedFermionEntropy
 import LGTLean.Models.YangMills.SpecialUnitary
 import LGTLean.Models.YangMills.StaggeredMassGap
 import LGTLean.Models.YangMills.StaticCharges
@@ -1488,6 +1489,7 @@ import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
 import LGTLean.Net.RegisterCorrelationCircuit
 import LGTLean.Net.RegisterMatrix
+import LGTLean.Net.RelativeFlow
 import LGTLean.Net.RelativeFormBound
 import LGTLean.Net.ReorderingSign
 import LGTLean.Net.ResolventFlow
@@ -2058,6 +2060,7 @@ import LGTLean.Reduction.LocalDynamics
 import LGTLean.Reduction.LocalExcitation
 import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalRelativeEvolution
 import LGTLean.Reduction.LocalShiftSystem
 import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
@@ -2065,8 +2068,10 @@ import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
+import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PatternGap
@@ -2104,6 +2109,7 @@ import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
 import LGTLean.Reduction.ProductVacuum.FermionNet
 import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
+import LGTLean.Reduction.ProductVacuum.FermionOperatorEntropy
 import LGTLean.Reduction.ProductVacuum.FermionicCut
 import LGTLean.Reduction.ProductVacuum.FillingBound
 import LGTLean.Reduction.ProductVacuum.FillingGap
