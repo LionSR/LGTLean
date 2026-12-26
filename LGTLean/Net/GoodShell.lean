@@ -589,19 +589,14 @@ theorem outerChains_eq (lo hi : Fin 3 → ℕ) (η : Finset (BoxPlaq n ⊕ BoxLi
   rw [SpinClusters.outerChains, h1, openSpan_eq (S := boxSet n) (fun _ ↦ rfl) boxBoundary_single]
   simp only [coe_filter, mem_univ, true_and]
 
-/-- **The conditional law in a sub-box is determined by a good shell.** `p` are any probabilities,
-`η` and `η'` two sets of open elements that agree in the shell `K' \ K`. If the shell is good, the
-conditional means of a function of the elements of `K`, given all elements outside, are the same. -/
-theorem mean_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
-    (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) (p : BoxPlaq n ⊕ BoxLink n → ℝ)
-    {F : Finset (BoxPlaq n ⊕ BoxLink n) → ℝ}
-    (hF : ∀ O O', O ∩ cellsIn lo hi = O' ∩ cellsIn lo hi → F O = F O')
+/-- **The chains that the outside spans on `K` depend on a good shell only.** -/
+theorem outerChains_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+    (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j)
     {η η' : Finset (BoxPlaq n ⊕ BoxLink n)}
     (hη : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi')
     (h : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) = η' ∩ (cellsIn lo' hi' \ cellsIn lo hi)) :
-    SpinClusters.mean (boxSet n) (SpinClusters.outerValues (cellsIn lo hi) p η) F =
-      SpinClusters.mean (boxSet n) (SpinClusters.outerValues (cellsIn lo hi) p η') F := by
-  refine SpinClusters.mean_outerValues_congr links_subset_linksIn hF ?_
+    SpinClusters.outerChains (boxSet n) (cellsIn lo hi) (linksIn lo hi) η =
+      SpinClusters.outerChains (boxSet n) (cellsIn lo hi) (linksIn lo hi) η' := by
   rw [outerChains_eq, outerChains_eq]
   set Q := cellsIn (n := n) lo' hi' \ cellsIn lo hi with hQ
   have key : ∀ ζ : Finset (BoxPlaq n ⊕ BoxLink n), ζ ∩ Q = η ∩ Q →
@@ -620,6 +615,21 @@ theorem mean_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j 
   obtain ⟨h1, h2⟩ := key η rfl
   obtain ⟨h3, h4⟩ := key η' h.symm
   exact openSpan_inf_eq_of_isGood hn hK (fun p hp ↦ .inr hp) (fun p hp ↦ .inr hp) h1 h3 h2 h4 hη
+
+/-- **The conditional law in a sub-box is determined by a good shell.** `p` are any probabilities,
+`η` and `η'` two sets of open elements that agree in the shell `K' \ K`. If the shell is good, the
+conditional means of a function of the elements of `K`, given all elements outside, are the same. -/
+theorem mean_congr_of_isGood {lo hi lo' hi' : Fin 3 → ℕ} (hn : ∀ j, hi' j ≤ n j)
+    (hK : ∀ j, lo' j < lo j ∧ hi j < hi' j) (p : BoxPlaq n ⊕ BoxLink n → ℝ)
+    {F : Finset (BoxPlaq n ⊕ BoxLink n) → ℝ}
+    (hF : ∀ O O', O ∩ cellsIn lo hi = O' ∩ cellsIn lo hi → F O = F O')
+    {η η' : Finset (BoxPlaq n ⊕ BoxLink n)}
+    (hη : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) ∈ goodShells lo hi lo' hi')
+    (h : η ∩ (cellsIn lo' hi' \ cellsIn lo hi) = η' ∩ (cellsIn lo' hi' \ cellsIn lo hi)) :
+    SpinClusters.mean (boxSet n) (SpinClusters.outerValues (cellsIn lo hi) p η) F =
+      SpinClusters.mean (boxSet n) (SpinClusters.outerValues (cellsIn lo hi) p η') F := by
+  exact SpinClusters.mean_outerValues_congr links_subset_linksIn hF
+    (outerChains_congr_of_isGood hn hK hη h)
 
 /-- The same for the probability that an element of `K` is open: the hypothesis `hgood` of
 `LGT.SpinClusters.openProb_sub_le_exp`. -/
