@@ -1,6 +1,6 @@
 # The topological term in the whole weak-coupling phase of the `ℤ_N` theory
 
-**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so are steps 3 and 4 of Theorem 1 without gauge theory; Theorem 1 is not. Otherwise nothing here is in Lean unless a declaration is named. It continues
+**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so are steps 2 to 4 of Theorem 1 for a general weak perturbation of a product vacuum, without gauge theory; Theorem 1 is not. Otherwise nothing here is in Lean unless a declaration is named. It continues
 [gap_and_confinement.md](gap_and_confinement.md), where the bound `I(A:C|B) ≥ log N` is proved at the fixed point.
 
 ## Statement
@@ -94,7 +94,7 @@ Theorem 1 is what one expects from these. A short search found no statement of i
 |---|---|---|
 | Entropy from the bound of `⟨K T_C⟩` | `ManyBody.log_card_sub_le_conditionalMutualInformation` | |
 | 1, gap | the weak-coupling theorem; the duality for `N = 2` | the duality as an isometry, for `ℤ_N` with phases |
-| 2, twist | `LGT.GroupElement.holonomy_loopConfig` and the translations | the twisted Hamiltonian |
+| 2, twist, for a general weak perturbation of a product vacuum | done, `LGT.ProductVacuum.norm_one_sub_mul_norm_expectation_le_of_twist` | its application to the dual model |
 | 3, chain of steps | done, `ManyBody.norm_expectation_sub_le_of_chain` | |
 | 4, commutator | done, `ManyBody.norm_lie_flow_le_of_commute` | its application to the dual model |
 | Theorem 2 | done | |
