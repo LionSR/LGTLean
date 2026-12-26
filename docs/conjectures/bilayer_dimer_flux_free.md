@@ -1,6 +1,6 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 10 and without explicit constants. This includes the
+**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 11 and without explicit constants. This includes the
 circumference 6 of the figure in arXiv:2011.10055.
 
 | Statement (`N_X` the number of states of length `X`; constants depend on `r`) | Theorem in `LGTLean/Models/BilayerDimer/` |
@@ -10,6 +10,7 @@ circumference 6 of the figure in arXiv:2011.10055.
 | **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
 | **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
+| **Finite flux: for `ε X ≤ |W| ≤ (1 - η) X` every set of states with flux `W` and given values of all `Q_φ` has at most `C ρ^X` times the number of states with flux `W`** | `exists_card_labels_le` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 | `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
 
@@ -22,7 +23,7 @@ and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragme
 
 **Independent checks.** One session compared the definitions in Lean (states, flips, `W`, `𝒬`, fragments, the sector) with the source at commit 010031d1, when they
 were restricted to circumference 4 in part, and found that they agree; it also read sections 7 and 8. Before that, another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
-did not read sections 6 to 9. Sections 7 to 10 are covered by Lean.
+did not read sections 6 to 9. Sections 7 to 11 are covered by Lean.
 
 Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
 arXiv:2011.10055.
@@ -304,16 +305,16 @@ the same deterministic argument as above on its own.
 **What it does not show.**
 
 - The source goes by another route: it samples the single `Q_φ`, takes them as independent (line 491), and concludes that every set of states with given values of all `Q_φ` is exponentially small (line 506). Such a
-  set is a union of fragments, so this intermediate claim is stronger than the theorem and is not proved. The free group is of no use for it, since the `Q_φ` commute. An argument on paper is in section 11.
+  set is a union of fragments, so this intermediate claim is stronger than the theorem. The free group is of no use for it, since the `Q_φ` commute. It is proved in section 11 in another way, for fluxes proportional to the length.
 - Only the flux is fixed, as in line 490 of the source, and not the second global charge `𝒬`. For `W = 0` both are fixed in section 7.
 - `C` and `ρ` depend on `r` and `η` and are not explicit. Nothing is said for `|W|/X → 1`, or for a circumference that grows with `X`.
 
-## 11. The sets with given `Q_φ` at finite flux: assessment, not in Lean
+## 11. The sets with given `Q_φ` at finite flux
 
-**Target.** The intermediate claim of the source (line 506). Let `r ≥ 2`, `ε > 0`, `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `ε X ≤ |W| ≤ (1 - η) X`, and all values
+**Theorem** (Lean: `exists_card_labels_le`, `LabelSets.lean`, with the signed sums in `SignedSum.lean`). The intermediate claim of the source (line 506). Let `r ≥ 2`, `ε > 0`, `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `ε X ≤ |W| ≤ (1 - η) X`, and all values
 `q = (q_φ)`, the number of states with flux `W` and `Q_φ = q_φ` for all `φ` is at most `C ρ^X N_X(W)`.
 
-**Is it true?** Yes, by the argument below, and the numbers agree (`scripts/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
+**Numerics** (`scripts/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
 last case, where the samples do not decide it:
 
 | `X` | `Y = 4` | `-log(share)/X` | `Y = 6` | `-log(share)/X` |
@@ -342,16 +343,14 @@ Exact enumeration for `Y = 4`, `W = X/2`, `X = 2, 4, 6, 8, 10`: 0.889, 0.831, 0.
 5. *Average.* The `g_j` depend on disjoint sets of signs, so the average of the product is the product of the averages. Each average is `κ = 1 - 2^{-3B} (1 - θ) < 1`. So the number in step 1 is at most `κ^{W/(4B) - 2} Z_X(u) ≤ C κ^{ε X/(4B)} Z_X(u)`.
 6. By `exists_weight` there is `u` with `N_X(W) u^W ≥ σ^X Z_X(u) / C'` for any `σ < 1` chosen before. Take `σ = κ^{ε/(8B)}`. ∎
 
-So no bound for the number of heights with a window is needed: the levels are fixed, and a path from 0 to `W` has to pass all of them. The rate is again far from the real one. This was not checked by anyone else.
+So no bound for the number of heights with a window is needed: the levels are fixed, and a path from 0 to `W` has to pass all of them. The rate is again far from the real one.
+In Lean only the signs near the levels vary, and the average in step 1 is the orthogonality of characters.
 
 **Remarks.**
 
 - It implies the theorem of section 10 for `|W| ≥ ε X`, since a set of labels is a union of fragments. It does not use the free group, and only the parities of the `Q_φ`.
 - `ε > 0` is needed for this argument. At `W = 0` the largest set of labels is not expected to be exponentially small. The labels behave like the lamps of a lamplighter walk, whose return probability is about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`
   and leaves only about `h` labels free. This is a heuristic, not a proof. In the samples at `W = 0` the value of `-log(share)/X` for `Y = 6` is 0.0325, 0.0309 and 0.0291 for `X = 40, 60, 80`, which is too little to decide it. If it is right, the labels alone cannot show strong fragmentation without flux, and the ordered word is needed there.
-
-**Size in Lean:** 500 to 800 lines. Sums with signs and the induction over blocks about 250; the average over signs about 150; the relation of `χ_z` to `subcharge` about 100; levels, `W < 0` and the conclusion about 200. The windows, the closing columns, the
-weights and `exists_weight` are there.
 
 ## Sampling
 
