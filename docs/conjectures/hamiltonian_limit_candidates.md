@@ -449,3 +449,25 @@ do not have any proof."
   need not be positive, is not treated.
 * No proof was found in one web search. "Positive" is again to be read as "not negative".
 
+**6. Mirror Ginsparg–Wilson fermions in an `SO(6)` vector spin field: true (Lean).** Kikukawa, arXiv:1710.11101v4,
+`mirrorGWF2-replace3.tex`, lines 3415–3520: "we can argue that the determinant" `det (u† i Γ⁶ Γ^a E^a u)` "is positive
+semi-definite for any spin-field configuration `E^a(x)` in the weak gauge-coupling limit". The argument deforms the field
+to a constant one and uses, for the zeros met on the way, "Then it seems reasonable to assume that" the set of zeros
+consists only of certain known configurations. In the summary, lines 7064–7067, of this and another property: "It is
+highly desirable to establish these properties rigorously, if possible."
+
+* In Lean: `LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal` (`LGTLean/Models/MirrorFermion/OverlapBasis.lean`), for the
+  basis `u` of the source, every lattice size, both boundary conditions and every field `E` with `|E(x)| = 1`. Nothing is
+  assumed on the zeros. The general form, for any orthonormal `u` whose projection `P` has `σ₁ conj P σ₁ = 1 - P`, is
+  `LGT.MirrorFermion.exists_det_vectorSpin_eq_ofReal` (`VectorSpin.lean`).
+* The consequence of the source, that the partition function `∫ D[E] det (u† i Γ⁶ Γ^a E^a u)` of the mirror sector is positive,
+  is `LGT.MirrorFermion.mirrorPartition_pos` (`MirrorPartition.lean`): the determinant is `1` at `E^a = δ^{a6}`. The other
+  property of the summary, the locality of the induced measure term, is not treated.
+* Proof. On the components with `Γ⁷ = 1` the matrix `i Γ⁶ Γ^a E^a` is `i w²` with `w = c - i ∑ t_j g_j`, where the `g_j` are five
+  anticommuting Hermitian matrices of size four. So the determinant is that of `(1 - P) w† + P w`. This operator
+  commutes with `σ₁ ⊗ σ₂ ⊗ σ₃` followed by complex conjugation, an antilinear map of square `-1`.
+* "Positive" is "not negative", as in the source: the determinant has zeros. The statement is at zero gauge coupling,
+  as in the source; a gauge field changes the charge conjugation of `P` and is not treated.
+* Checked numerically before the proof, for `N = 2, 3, 4`, three values of `m₀` and both boundary conditions, with 150
+  random fields each: the phase is `1` to rounding.
+* No proof was found in one web search.
