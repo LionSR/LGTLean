@@ -170,8 +170,8 @@ theorem trivOn_inside_le {B : Finset V} {ω : Finset E} {x : V} (hx : x ∈ unfo
   · exact le_rfl
 
 open scoped Classical in
-/-- **Two connections by distinct clusters.** `y₁` is joined to `x₁`, `x₂` is not, and `x₂` is joined
-to `y₂`: this has at most the product of the two probabilities. -/
+/-- **Two connections by distinct clusters.** `y₁` is joined to `x₁`, `x₂` is not, and `x₂` is
+joined to `y₂`: this has at most the product of the two probabilities. -/
 theorem prob_two_distinct_le (ha : ∀ e, 0 ≤ a e) (x₁ y₁ x₂ y₂ : V) :
     ∑ ω, (if y₁ ∉ unforced src dst {x₁} ω ∧ x₂ ∈ unforced src dst {x₁} ω then 1 else 0) *
         trivOn (at' x₂ * at' y₂) (comp (equalEnds src dst) ⊤ ω) *
