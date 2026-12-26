@@ -2068,8 +2068,21 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   for `ℤ_N` and for `U(1)` with truncated fluxes (`Examples/PEPS/GaugeTheoryGroundStates.lean`). The
   input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
   modules of TNLean to the import closure of the library, which are compiled on the first build
+- [x] the same with dynamical fermions at strong coupling: `U(1)` gauge theory with one fermionic mode
+  at every vertex of the open square and fluxes in a finite set, `10368 e max(|t|, 1/g²) < g²`. The
+  ground state among the states with Gauss' law is unique, with a gap of at least
+  `g²/2 - 144 e max(|t|, 1/g²)`, and is within `2/L` of a state that obeys Gauss' law exactly and is a
+  projected entangled pair state of bond dimension at most `C L^κ` up to the signs that eliminate the
+  fermions (`States/GroundStatePEPS/{GridConstraint,Matter,Fermions}.lean`,
+  `Models/FluxMatter/RegisterGap.lean`, `Examples/PEPS/StaggeredQED.lean`). The passage to a
+  Hamiltonian with a gap among all states of the register is general
+  (`Reduction/{ClusterMatrixGap,ShiftRegister,SectorPenalty,RegisterBox}.lean`,
+  `Net/LocalPotential.lean`, to QICLean), and so is the theorem on variables on a grid with a local
+  constraint (`exists_isGridPEPS_of_isGapped`, to TNLean)
+- [ ] a fermionic projected entangled pair state without the signs; fermions at every coupling with a
+  gap; several modes at a vertex
 - [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
-  and with the norm of the on-site terms; with matter; for nonabelian groups
+  and with the norm of the on-site terms; for nonabelian groups
 - [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
   with the plaquettes of second order in the effective theory; a constant that does not grow with the
   truncation of the electric energy; fermions; nonabelian groups

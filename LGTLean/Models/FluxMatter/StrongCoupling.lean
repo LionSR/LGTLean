@@ -575,13 +575,33 @@ private theorem card_filter_fluxChange_inr (e : E) :
   exact h1 (Pi.single_eq_of_ne h2 _)
 
 omit [Fintype V] [Fintype P] in
-private theorem excitationSupport_touching (k : P ⊕ E) :
+/-- The variables on which a term with the local signs of the fermions acts. -/
+theorem excitationSupport_touching (k : P ⊕ E) :
     excitationSupport Λ plaq (touching Λ plaq) k =
       disjSum (Sum.elim (fun _ ↦ ∅) (fun e ↦ {Λ.src e, Λ.dst e}) k : Finset V)
         (touching Λ plaq k) := by
   have h1 : (univ.filter fun e ↦ fluxChange Λ plaq k e ≠ 0) ⊆ touching Λ plaq k := fun e he ↦
     mem_filter.2 ⟨mem_univ e, e, (mem_filter.1 he).2, Lattice.touch_self e⟩
   rw [excitationSupport, union_eq_right.2 h1]
+
+omit [Fintype V] [Fintype P] in
+/-- **The number of variables of a term**: at most `2 (b z + 1)`, if every vertex is an end of at
+most `z` links and every plaquette has at most `b ≥ 1` links. -/
+theorem card_excitationSupport_touching_le {z b : ℕ} (hz : ∀ v, (star Λ v).card ≤ z) (hb0 : 0 < b)
+    (hb : ∀ p, (univ.filter fun e ↦ (plaq p).2.flow e ≠ 0).card ≤ b) (k : P ⊕ E) :
+    (excitationSupport Λ plaq (touching Λ plaq) k).card ≤ 2 * (b * z) + 2 := by
+  rw [excitationSupport_touching, card_disjSum]
+  cases k with
+  | inl p =>
+    have h4 := card_touching_le (plaq := plaq) hz (k := .inl p) (hb p)
+    rw [Sum.elim_inl, card_empty]
+    nlinarith
+  | inr e =>
+    have h4 := card_touching_le (plaq := plaq) hz (card_filter_fluxChange_inr e)
+    have h5 : ({Λ.src e, Λ.dst e} : Finset V).card ≤ 2 := card_le_two
+    have h6 : z ≤ b * z := Nat.le_mul_of_pos_left z hb0
+    rw [Sum.elim_inr]
+    omega
 
 omit [Fintype V] in
 /-- **The number of terms at a variable**: at most `2 z (q + 1)`, if every vertex is an end of at
@@ -650,20 +670,7 @@ theorem exists_isGappedGroundStateOn_vacuumSector [inst : DecidableEq V] (hg : g
   have h1 := isFluxSign (plaq := plaq) hΛ (occNum s) 0 (r := fun e ↦ (Fintype.equivFin E e : ℕ))
     (Fin.val_injective.comp (Fintype.equivFin E).injective)
   rw [add_zero] at h1
-  have hk : ∀ k : P ⊕ E, (excitationSupport Λ plaq (touching Λ plaq) k).card ≤
-      2 * (b * z) + 2 := fun k ↦ by
-    rw [excitationSupport_touching, card_disjSum]
-    cases k with
-    | inl p =>
-      have h4 := card_touching_le (plaq := plaq) hz (k := .inl p) (hb p)
-      rw [Sum.elim_inl, card_empty]
-      nlinarith
-    | inr e =>
-      have h4 := card_touching_le (plaq := plaq) hz (card_filter_fluxChange_inr e)
-      have h5 : ({Λ.src e, Λ.dst e} : Finset V).card ≤ 2 := card_le_two
-      have h6 : z ≤ b * z := Nat.le_mul_of_pos_left z hb0
-      rw [Sum.elim_inr]
-      omega
+  have hk := card_excitationSupport_touching_le (plaq := plaq) hz hb0 hb
   have hn := card_filter_mem_excitationSupport_le (plaq := plaq) hz hq
   have h4 := exists_isGappedGroundStateOn_of_isFluxSign hg hΛ hs h1 hv hvp hvt
     (by omega : 0 < 2 * (b * z) + 2) hk hn (lt_of_eq_of_lt (by push_cast; ring) hsmall)

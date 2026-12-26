@@ -50,6 +50,7 @@ import LGTLean.Examples.PEPS.QuantumDoubleBlockedTorus
 import LGTLean.Examples.PEPS.RegularGroup
 import LGTLean.Examples.PEPS.RepresentationBasis
 import LGTLean.Examples.PEPS.SU2ClebschGordanVertex
+import LGTLean.Examples.PEPS.StaggeredQED
 import LGTLean.Examples.PEPS.ToricCodeTorus
 import LGTLean.Examples.PEPS.ToricCodeTorusDimension
 import LGTLean.Examples.PEPS.U1
@@ -175,11 +176,13 @@ import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.FluxMatter.GaussCharge
 import LGTLean.Models.FluxMatter.GaussLaw
 import LGTLean.Models.FluxMatter.GroundState
+import LGTLean.Models.FluxMatter.HypercubicOpen
 import LGTLean.Models.FluxMatter.InvariantOperators
 import LGTLean.Models.FluxMatter.LocalNet
 import LGTLean.Models.FluxMatter.LocalObservable
 import LGTLean.Models.FluxMatter.MatterElimination
 import LGTLean.Models.FluxMatter.MatterRemoval
+import LGTLean.Models.FluxMatter.RegisterGap
 import LGTLean.Models.FluxMatter.Screening
 import LGTLean.Models.FluxMatter.SignedMatterRemoval
 import LGTLean.Models.FluxMatter.SquareFermionElimination
@@ -257,6 +260,7 @@ import LGTLean.Net.LadderPhase
 import LGTLean.Net.LiebRobinson
 import LGTLean.Net.LocalNet
 import LGTLean.Net.LocalNetPropagation
+import LGTLean.Net.LocalPotential
 import LGTLean.Net.LocalProductFormula
 import LGTLean.Net.MatrixCommutant
 import LGTLean.Net.MatrixElements
@@ -329,6 +333,7 @@ import LGTLean.Reduction.ClusterEquation
 import LGTLean.Reduction.ClusterGap
 import LGTLean.Reduction.ClusterGroundState
 import LGTLean.Reduction.ClusterInvariance
+import LGTLean.Reduction.ClusterMatrixGap
 import LGTLean.Reduction.ClusterRemoval
 import LGTLean.Reduction.ClusterSector
 import LGTLean.Reduction.ClusterSystemGap
@@ -465,8 +470,11 @@ import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PositiveEnergy
 import LGTLean.Reduction.PositiveGroundState
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.RegisterBox
 import LGTLean.Reduction.RegisterGap
 import LGTLean.Reduction.ScalarMatterRemoval
+import LGTLean.Reduction.SectorPenalty
+import LGTLean.Reduction.ShiftRegister
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
@@ -518,10 +526,13 @@ import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
+import LGTLean.States.GroundStatePEPS.Fermions
 import LGTLean.States.GroundStatePEPS.GaugeTheory
 import LGTLean.States.GroundStatePEPS.GaussLaw
 import LGTLean.States.GroundStatePEPS.Grid
+import LGTLean.States.GroundStatePEPS.GridConstraint
 import LGTLean.States.GroundStatePEPS.LocalConstraint
+import LGTLean.States.GroundStatePEPS.Matter
 import LGTLean.States.GroundStatePEPS.PolynomialPEPS
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry

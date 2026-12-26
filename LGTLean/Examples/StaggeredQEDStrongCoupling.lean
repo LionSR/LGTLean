@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
-import LGTLean.Models.FluxMatter.StrongCoupling
+import LGTLean.Models.FluxMatter.HypercubicOpen
 
 /-!
 # Lattice QED with staggered fermions at strong coupling
@@ -51,26 +51,6 @@ open scoped lp
 noncomputable section
 
 namespace LGT
-
-/-- **Every vertex of the open hypercubic lattice is an end of at most `2d` links.** -/
-theorem card_star_hypercubicOpen_le {L d : ℕ} (v : Fin d → Fin L) :
-    (FluxMatter.star (hypercubicOpen L d) v).card ≤ 2 * d := by
-  rw [FluxMatter.star, filter_or]
-  refine (card_union_le _ _).trans ((add_le_add (b := d) (d := d) ?_ ?_).trans_eq
-    (two_mul d).symm)
-  · refine (card_le_card_of_injOn (fun e ↦ e.1.2) (t := univ) (fun _ _ ↦ mem_coe.2 (mem_univ _))
-      fun e he e' he' h ↦ ?_).trans_eq (by simp)
-    have h1 : e.1.1 = v := (mem_filter.1 (mem_coe.1 he)).2
-    have h2 : e'.1.1 = v := (mem_filter.1 (mem_coe.1 he')).2
-    exact Subtype.ext (Prod.ext (h1.trans h2.symm) h)
-  · refine (card_le_card_of_injOn (fun e ↦ e.1.2) (t := univ) (fun _ _ ↦ mem_coe.2 (mem_univ _))
-      fun e he e' he' h ↦ ?_).trans_eq (by simp)
-    have h1 : hypercubicOpenStep e.1.1 e.1.2 e.2 = v := (mem_filter.1 (mem_coe.1 he)).2
-    have h2 : hypercubicOpenStep e'.1.1 e'.1.2 e'.2 = v := (mem_filter.1 (mem_coe.1 he')).2
-    obtain ⟨⟨x, μ⟩, hx⟩ := e
-    obtain ⟨⟨x', μ'⟩, hx'⟩ := e'
-    obtain rfl : μ = μ' := h
-    exact Subtype.ext (Prod.ext (hypercubicOpenStep_injective (h1.trans h2.symm)) rfl)
 
 namespace StaggeredQED
 
