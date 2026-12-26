@@ -302,6 +302,7 @@ import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
+import LGTLean.Examples.PatternWalls
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
@@ -1993,6 +1994,7 @@ import LGTLean.Reduction.FluxTailDynamics
 import LGTLean.Reduction.FluxTailGauge
 import LGTLean.Reduction.FluxTailRotation
 import LGTLean.Reduction.FluxTailShift
+import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.GaugeDressing
 import LGTLean.Reduction.GaussPenalty
 import LGTLean.Reduction.GaussPenaltyBound
