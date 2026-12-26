@@ -660,6 +660,17 @@ the appendix on the ground state assumes periodic boundary conditions (line 1261
 | Open chain: a fragment is at most the part `((1 + √2) / (1 + √3))^ℓ / (√3 - 1)` of the space | `Fragment.dim_div_le` |
 | Open chain: the largest fragment has at least `(√2 - 1) (1 + √2)^ℓ / (ℓ + 1)` states | `exists_le_dim` |
 
+| Ring, `t > 0`, every real `V`: **every ground state vanishes on all tilings with a tile `T`** | `eq_zero_of_isGroundState_ring` |
+
+**The ground state.** The appendix of the source (lines 1258–1285) replaces every `T` in a ground state by `S` and
+finds the same energy, for every `V / t` and periodic boundary conditions. Read for this record, the argument
+is complete, and it gives at least one ground state without tiles `T`. The theorem says that there is no
+other one: the new state has `S` in fixed positions, while a ground state without tiles `T` has a nonzero
+amplitude on every tiling of a fragment. The general statement on matrices is in
+`Net/StoquasticGroundState.lean`. The Hamiltonian of the ring is taken in the basis `A, B, S, T`, as in lines
+873–882 of the source, with `V_AB = V_S = V_T = 2V`. Exact diagonalization for `3 ≤ ℓ ≤ 8` and ten values
+`-10 ≤ V / t ≤ 10` gives a difference of the least energies with and without `T` between `2t` and `40t`.
+
 So the growth `2.73^ℓ` of the dimension and `2.41^ℓ` of the largest fragment in claim 1 are correct, and claim 2,
 which the source states without a proof, holds.
 
