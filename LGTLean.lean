@@ -2090,6 +2090,14 @@ import LGTLean.States.TensorProductIrreducibles
 import LGTLean.States.UniformCutoff
 import LGTLean.States.UnitaryReducibility
 import LGTLean.States.WordProducts
+import LGTLean.StrongCoupling.Fermions
+import LGTLean.StrongCoupling.HadronStates
+import LGTLean.StrongCoupling.HadronTrace
+import LGTLean.StrongCoupling.NegativeWeight
+import LGTLean.StrongCoupling.ZeroDensity
+import LGTLean.SubsetMethod.Certificates
+import LGTLean.SubsetMethod.Determinant
+import LGTLean.SubsetMethod.Positivity
 import LGTLean.TauCeti.Algebra.BigOperators.Finset.Range
 import LGTLean.TauCeti.Data.Nat.Choose.Sum
 import LGTLean.TauCeti.RepresentationTheory.SU2.ClebschGordan.Basic
