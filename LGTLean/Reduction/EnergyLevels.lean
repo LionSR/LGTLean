@@ -106,6 +106,31 @@ theorem bddBelow_levelBounds {m : ℝ} (hm : ∀ x, m ≤ d x) : BddBelow (level
 theorem level_le {m : ℝ} (hm : ∀ x, m ≤ d x) (he : e ∈ levelBounds K d T k) : level K d T k ≤ e :=
   csInf_le (bddBelow_levelBounds hm) he
 
+/-- The domain does not depend on the bounded operator. -/
+theorem levelBounds_nonempty (h : (levelBounds K d 0 k).Nonempty) :
+    (levelBounds K d T k).Nonempty := by
+  obtain ⟨e, a, ha, haK, hae⟩ := h
+  refine ⟨e + ‖T‖, a, ha, haK, fun w hw ↦ ?_⟩
+  obtain ⟨z, hz, hze⟩ := hae w hw
+  refine ⟨z + T w, fun x ↦ ?_, ?_⟩
+  · rw [lp.coeFn_add, Pi.add_apply, hz]
+    change (d x : ℂ) * w x + 0 + T w x = _
+    rw [add_zero]
+  · rw [inner_add_right, Complex.add_re]
+    have h1 : (⟪w, T w⟫_ℂ).re ≤ ‖w‖ * (‖T‖ * ‖w‖) := (Complex.re_le_norm _).trans
+      ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (T.le_opNorm w) (norm_nonneg w)))
+    linarith [show ‖w‖ * (‖T‖ * ‖w‖) = ‖T‖ * ‖w‖ ^ 2 by ring]
+
+/-- A space with `k + 1` independent vectors in the domain has `j + 1` for `j ≤ k`. -/
+theorem levelBounds_nonempty_of_le {j : ℕ} (hjk : j ≤ k) (h : (levelBounds K d T k).Nonempty) :
+    (levelBounds K d T j).Nonempty := by
+  obtain ⟨e, a, ha, haK, hae⟩ := h
+  have h1 : j + 1 ≤ k + 1 := Nat.succ_le_succ hjk
+  refine ⟨e, fun i ↦ a (Fin.castLE h1 i), ha.comp _ (Fin.castLE_injective h1), fun i ↦ haK _,
+    fun w hw ↦ hae w (Submodule.span_mono ?_ hw)⟩
+  rintro _ ⟨i, rfl⟩
+  exact ⟨_, rfl⟩
+
 /-! ### The levels are the eigenvalues -/
 
 /-- `n` orthonormal eigenvectors whose energies are the first `n` levels, below all other energies.

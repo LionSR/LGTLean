@@ -23,8 +23,12 @@ gap, `k = 1`, is `LGT.PatternGap.exists_isGappedGroundStateOn_of_pattern`.
 
 *Proof.* The unitary operator `U` of `LGT.PatternGap.exists_transform_two_sided` gives a bound of
 the quadratic form of `U H U* - E - H₀` by `C a H₀ + η` with `η` exponentially small in the
-number `n₀` of sites below which a local operator is a number on the patterns. With one pattern `n₀`
-is arbitrary. `U` depends on `n₀`, but the levels do not (`LGT.FluxTail.abs_level_sub_le`).
+number `n₀` of sites below which a local operator is a number on the patterns. With one pattern
+`n₀` is arbitrary. `U` depends on `n₀`, but the levels do not (`LGT.FluxTail.abs_level_sub_le`).
+
+For energies of single sites and bounded terms of finite range, the relative bound for the spectrum
+as a set, uniformly in the volume, is Theorem 1 of D. A. Yarotsky, arXiv:math-ph/0411042v1; it is
+not used here.
 
 The file mentions no gauge theory and belongs in QICLean.
 -/

@@ -443,6 +443,7 @@ import LGTLean.Examples.PlacedFermionAreaLaw
 import LGTLean.Examples.PlacedFermionGap
 import LGTLean.Examples.PlacedFermionTerms
 import LGTLean.Examples.PlaneEdgeField
+import LGTLean.Examples.PureGaugeSpectrum
 import LGTLean.Examples.QKogutSusskindGap
 import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
@@ -639,6 +640,7 @@ import LGTLean.Gauge.Lattice
 import LGTLean.Gauge.LatticeIso
 import LGTLean.Gauge.LatticeIsoConfig
 import LGTLean.Gauge.LatticeSum
+import LGTLean.Gauge.Lattices.FourLinks
 import LGTLean.Gauge.Lattices.Girth
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicBoxes
@@ -1193,6 +1195,7 @@ import LGTLean.Models.YangMills.BaryonOnset
 import LGTLean.Models.YangMills.BoxComparison
 import LGTLean.Models.YangMills.BoxSites
 import LGTLean.Models.YangMills.BrokenString
+import LGTLean.Models.YangMills.CasimirEquality
 import LGTLean.Models.YangMills.CenterGroundState
 import LGTLean.Models.YangMills.CenterLines
 import LGTLean.Models.YangMills.CenterSymmetry
@@ -1325,6 +1328,7 @@ import LGTLean.Models.YangMills.PlaquetteProducts
 import LGTLean.Models.YangMills.PlaquetteVariance
 import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
+import LGTLean.Models.YangMills.PureGaugeLevels
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
