@@ -491,3 +491,25 @@ Appendix to values `a > 1`."
   on paper the argument appears to extend to `a > 1`; this was not checked line by line.
 * Checked numerically before the proof with (4.7) as printed: 60 random `q`, `g` and `a ∈ (1, 2.2)`; the formula agrees to `10⁻⁹`.
 * No later proof was found in one web search. The step is elementary.
+
+**8. The model of item 3 at finite Yukawa coupling: the sign property fails at small `y` (Lean).** Giedt and Poppitz,
+arXiv:hep-lat/0701004v2, `chilatt3.tex`, lines 1636–1672. At finite `y` the weight is a Pfaffian. The source makes only an
+empirical statement: at `y = 10` the complex phase fluctuates in the fourth digit, which is "hardly" a phase problem. It does
+not claim positivity at finite `y`, so nothing in the source is refuted. The question is whether item 3 extends.
+
+* In Lean (`LGTLean/Models/MirrorFermion/FiniteCoupling.lean`): it does not. For every `N ≥ 3` and every `h² ≠ 1`, with the
+  Neuberger operator of the source, `Pf(wave) / (y² Pf(constant)) → -(h² + 1)/4 · cot²(π/N)` as `y → 0`, for the Higgs fields
+  `φ_x = e^{2πi x₁/N}` and `φ = 1` (`LGT.MirrorFermion.tendsto_pfaffian_wave_div`). So for small `y` the real part of the
+  quotient is negative (`LGT.MirrorFermion.eventually_re_pfaffian_wave_div_neg`). The factor of the fermion measure and the
+  order of the variables cancel in the quotient. No explicit value of `y₀` is given.
+* Proof. At small `y` only the four modes of momentum zero are light. The constant field couples them at first order and
+  gives `y² (h² - 1)`; a wave couples them at second order. The Pfaffian is defined by expansion along the first row; its
+  rules are proved in `Pfaffian.lean`, since Mathlib has no Pfaffian. To be moved to QICLean.
+* Numerical, with the matrix of the source and random fields. `N = 3, 4, 5`: the phase is complex. The mean phase is about
+  `0.04` at `y = 2`, `h = 1.05` (`N = 3`), about `0.07` at `y = 1`, `h = 1.5` (`N = 4`), and close to `1` for `y ≥ 10`. The
+  region with cancellations is where `y h` is of order one.
+* The lattice `N = 3` is the smallest with this property as far as was checked. For `N = 2` the Pfaffian had one sign for
+  all fields at fixed `y`: in eight fields, by computer algebra, it is `(h² - 1)(4/y² - h²)³` times a nonnegative number, up
+  to a factor `y⁸`. Not proved for all fields.
+* Left: a bound on the phase for large `y`, which would make the empirical statement of the source precise. A later paper on
+  a related model, arXiv:1211.6947v3, also reports a complex phase and tunes the couplings to reduce it.
