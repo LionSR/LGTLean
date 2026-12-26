@@ -649,6 +649,7 @@ import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
 import LGTLean.Examples.Z2Square.GapClosing
+import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.InsertedTrace

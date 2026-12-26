@@ -3129,7 +3129,9 @@ Stage 16, started:
   strong fields there is one ground state with a gap (`LGT.Z2.exists_twoFieldPhases`,
   `Examples/Z2Square/{TwoFieldPhases,TwoFieldDuality,TrivialPhase}.lean`, `Reduction/Qubit{FieldGap,Duality}.lean`). Note:
   sections 4.4 to 5 of `docs/conjectures/z2_phase_diagram.md`; open: the boundary of the ordered region
-- [x] the same for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
+- [x] the four states of the `ℤ₂` gauge theory with Higgs matter look alike for all operators on the matter and the links of
+  a square of fixed side, around both axes: `LGT.Z2.exists_higgsLocalPhases` (`Examples/Z2Square/HiggsLocalOrder.lean`)
+- [x] the levels and the gap for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
   (`Examples/Z2Square/{HiggsModel,HiggsPhases}.lean`; the unitary gauge on every finite graph), and on every path from the
   ordered region to the strong fields the uniform gap breaks: `LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`
   (`Examples/Z2Square/GapClosing.lean`, `Net/FirstGap.lean`); open: a gap that closes at a fixed point, order parameters
