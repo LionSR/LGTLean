@@ -2553,6 +2553,17 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   part of the largest fragment decays with a smaller rate than the source claims is conditional on the
   limit of the windings of dimers on a torus (arXiv:1310.2603), a named hypothesis `WindingLimit`. See
   `docs/conjectures/dynamics_candidates.md`
+- [x] fragments of the tile chain of the six-vertex ladder, arXiv:2602.10205 (`Models/TileChain/`):
+  `2^ℓ` on the open chain and `2^ℓ + ℓ - 1` on the ring, where the source counts `∼ 1.62^ℓ` values of its
+  conserved quantities; the largest fragment; no ground state on the ring has a tile `T`. The step
+  from the six-vertex model to the tiles is not formalized. See `docs/conjectures/dynamics_candidates.md`
+- [x] the bilayer dimer model on a cylinder, arXiv:2011.10055 (`Models/BilayerDimer/`): conservation of
+  the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
+  length `4n`, so that these labels do not determine the fragments; conservation of the
+  ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
+  flux and subcharges zero. For open strips with two floors
+  an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
+  arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
@@ -2932,23 +2943,23 @@ Stage 16, started:
 - [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] massless quarks at low temperature: in the Gibbs state on the gauge-invariant states, for `θ ≤ x₀ a` and
   `T ≤ j/y₀`, the mean number of links whose ends are not one empty and one full vertex is at most `ε D L^D`,
-  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.exists_sum_mean_badLink_le_torus`; the
+  uniformly in the volume (`Examples/MasslessThermal.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`; the
   lower bound of `H` by the energy of flux and walls in `Examples/MasslessRelativeBound.lean`, the general bound in
   `Reduction/ThermalRelativeBound.lean`, the partition function of the walls in `Models/YangMills/PatternPartition.lean`)
 - [x] a density of such links is exponentially improbable: for every `ϑ` and `ε`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` for
   `θ ≤ x₀(ϑ, ε) a` and low temperature, and every event with at least `m` such links has a probability of at most
-  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.exists_exp_badLink_le_torus`; an estimate of the
+  `e^{-ϑ m + ε L^D}` (`Examples/MasslessWalls.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`; an estimate of the
   type of Agmon in `Reduction/{ConjugationBound,ExponentialMoment}.lean`, to be moved to QICLean)
 - [x] a Peierls argument for the staggered density at positive temperature, `D ≥ 2`, `4 ∣ L`, from this bound and
   chessboard estimates: if the distribution of the numbers of fermions is reflection positive, `⟨s_x s_y⟩ ≥ 1 - δ` for all
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
-  `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
+  `LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
 - [x] a first-order transition in the staggered mass at positive temperature, under the same hypothesis at mass zero: for
   fixed `m ≠ 0` and large `L` the averaged staggered density is at least `1 - ε` in absolute value, with the sign of `m`
   (`Examples/ThermalStaggeredTransition.lean`,
-  `LGT.YangMills.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem, long-range order implies
-  a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`; the general theorem,
+  long-range order implies a jump of the order parameter, in `Reduction/ThermalFieldJump.lean`, to be moved to QICLean)
 - [x] the Polyakov loops of the pure theory with the magnetic term, one coefficient `β ≤ 0`, matrices of determinant one, `L`
   even: reflection positivity of their law `Z(g) = Tr (e^{-β₀ H} Γ(g))` at every temperature, without a cutoff
   (`Examples/LoopLawReflection.lean`, `LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`; below a cutoff
@@ -2970,11 +2981,16 @@ Stage 16, started:
   exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
   it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
   [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
+- [x] order for `T ≤ T₁ = j/y₀` and exponential decay for `θ/ε₀ ≤ T ≤ a/y₁`, `T₁ < θ/ε₀`, for the same couplings and one
+  basis of the states of a link: without a hypothesis for staggered amplitudes, antiperiodic boundary conditions and
+  `β ≤ 0`, and under reflection positivity otherwise (`Examples/ThermalPhases.lean`,
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_transition_torus`, `exists_order_and_disorder_torus`); one definition of
+  the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
-  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
-  transition in the mass (`LGT.YangMills.exists_thermal_firstOrderTransition_of_nonpos`)
+  (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
+  transition in the mass (`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -3603,6 +3619,17 @@ volume; the two are not unified:
   with `|m_x|` at least of the order of the gap, the upper bound of the potential for `β ≠ 0`, the
   gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
   decay of its correlations (all above)
+- [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
+  `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
+  stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
+  (`Net/AveragedEvolution.lean`, `Net/PenaltyDynamics.lean`, `Net/PenaltyStates.lean`,
+  `Reduction/DiagonalPenalty.lean`, to QICLean; `Examples/EmergentGaugeInvariance.lean`), for `U(1)`
+  with charged matter in `Examples/EmergentLatticeQED.lean`
+- [ ] the same to higher orders in `1/Γ`, up to times exponentially long in `Γ` as in 1509.05386, and
+  with the plaquettes of second order in the effective theory; a constant that does not grow with the
+  truncation of the electric energy; fermions; nonabelian groups
+- [x] pure `U(1)`: exponential decay of correlations, uniformly in the volume, and the state in
+  infinite volume with its gap, see the end of this section
 
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
@@ -3708,6 +3735,9 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `DualWeights/DecouplingOperators.lean`: the decoupling operators of `SU(N)` link integrals are
   dependent, a question left open in arXiv:1911.08389; self-contained, record in
   `docs/conjectures/positivity_claims.md`
+- [x] `HeavyDense/`: the pressure of lattice QCD with Wilson quarks at `β = 0` on the filled lattice, exactly
+  to order `κ⁴`; the printed coefficient of arXiv:1908.03136 disagrees (Euclidean); self-contained, record in
+  `docs/conjectures/heavy_dense_pressure.md`
 - [x] `StrongCoupling/`: negative weights in two-flavor strong coupling QCD in continuous time at
   nonzero baryon number, against arXiv:2212.11328 and arXiv:2112.11875, and the sign of every weight; the model of a site is
   derived on paper; for three flavors a negative weight without baryons; self-contained, record in `docs/conjectures/strong_coupling_two_flavors.md`
@@ -3738,8 +3768,23 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `Reduction/LocalStability.lean`, to QICLean; `Gauge/Sublattice.lean`,
   `Gauge/Lattices/HypercubicFlow.lean`, `Examples/CompactQEDVolumeGroundState.lean`,
   `Examples/CompactQEDInfiniteGroundState.lean`)
-- [ ] a translation-invariant ground state on `ℤ^d` whose energy per site is
-  `CompactQED.energyDensity`
+- [x] a gap `m` of the finite volumes survives in every limit of infinite volume, for the dynamics
+  and in terms of commutators (`ManyBody.HasGap` in `Net/State.lean`, `Reduction/GapDynamics.lean`,
+  `Reduction/FiniteVolumeGap.lean`, `Reduction/InfiniteVolumeGap.lean`, to QICLean;
+  `Examples/CompactQEDInfiniteGap.lean`)
+- [x] exponential decay of correlations from a gap and a Lieb–Robinson bound, with unbounded on-site
+  terms (`Net/ExponentialClustering.lean`, `Reduction/DecayOfCorrelations.lean`, to QICLean), for
+  compact QED at strong coupling (`Examples/CompactQEDDecayOfCorrelations.lean`)
+- [x] compact QED on `ℤ^d`, `d ≥ 2` and `g⁴ > 48 e (d - 1)`: the ground states of finite volumes
+  converge to one state, invariant under translations, with exponentially small effects of the
+  finite size (`Reduction/LocalPerturbation.lean`, `Reduction/InfiniteVolumeLimit.lean`,
+  `Reduction/LinkRelabelling.lean`, to QICLean; `Examples/CompactQEDUniqueLimit.lean`,
+  `Examples/CompactQEDHypercubicLimit.lean`)
+- [x] the energy per site of a translation-invariant limit is `CompactQED.energyDensity`, at every
+  coupling (`Reduction/VolumeEnergy.lean`, to QICLean; `Gauge/Lattices/HypercubicCube.lean`,
+  `Examples/CompactQEDLocalEnergy.lean`, `Examples/CompactQEDEnergyPerSite.lean`)
+- [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
+  uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
 
 Notes for whoever continues:
@@ -3950,10 +3995,16 @@ are to be moved to QICLean.
 **Mirror fermions of a Yukawa–Higgs model** (`Models/MirrorFermion/`): the fermion determinant of
 arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs configuration if `h ≥ 1`
 (`LGT.MirrorFermion.exists_det_neuberger_eq_ofReal`), as the source found in simulations. To be moved to QICLean:
-`Models/MirrorFermion/QuaternionicDet.lean`. Left: gauge fields and finite Yukawa coupling. For the mirror fermions of
+`Models/MirrorFermion/QuaternionicDet.lean`. At finite coupling `y` the
+property fails: for `N ≥ 3`, `h² ≠ 1` and small `y` the quotient of the Pfaffians of a plane wave and of the constant field
+has negative real part (`LGT.MirrorFermion.eventually_re_pfaffian_wave_div_neg`). To be moved to QICLean:
+`Models/MirrorFermion/Pfaffian.lean`. Left: gauge fields, and a bound on the phase at large `y`. For the mirror fermions of
 arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
+In a nonzero gauge field the determinant is nonnegative on lattices with at most four sites and for links `±1`, and the
+partition function is real (`Models/MirrorFermion/GaugedVectorSpin.lean`); on `3 × 3` positivity fails (numerical). Left:
+whether the partition function is positive in every gauge field.
 
 **Chiral Schwinger model with interpolated gauge fields** (`Models/ChiralSchwinger/`, same record): the kernel of the
 effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
@@ -4024,6 +4075,18 @@ mass term for the family `A`, and the family `D`.
 `Net/SU2Current.lean`, `Net/ChiralCurrent.lean`, `Net/CyclicLieAlgebra.lean`, `Net/CircuitSubspace.lean`,
 `Net/CircuitControl.lean`, `Net/RankOneLie.lean` and
 `Realization/FermionChiralCurrent.lean` are to be moved to QICLean.
+
+Pauli circuits for the `ℤ₂` gauge theory on an open chain (`Models/Z2Chain/`, record in
+[`conjectures/z2_pauli_circuits.md`](conjectures/z2_pauli_circuits.md)): the Lie algebras of the two circuits of arXiv:2507.19203
+for every `N`, as `sp(2^{n-1})` and as a direct sum of `su(2^{N-1})` over half of the Gauss sectors. They are consequences of the
+classification of Pauli Lie algebras; the source has a fit. Left: the ladder. `Net/TransvectionClosure.lean`,
+`Net/PauliVector.lean`, `Net/PauliString.lean`, `Net/PauliLie.lean`, `Net/CornerSu.lean` and `Net/PauliSectors.lean` are to
+be moved to QICLean.
+
+Particle number conserving rotations on a graph (`Net/HoppingLie.lean`, `Net/HoppingGraph.lean`, record in
+[`conjectures/number_conserving_rotations.md`](conjectures/number_conserving_rotations.md)): on a connected graph with a triangle
+they generate all of `⊕_k so(D_k)`, in particular on a ring with one bond between next nearest neighbours, a numerical observation of
+arXiv:2610.07173. Left: connected graphs without a triangle. Both files are to be moved to QICLean.
 
 Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondIndependence.lean`, record in
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence

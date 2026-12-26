@@ -620,8 +620,7 @@ exponentially with `L`".
 
 ## arXiv:2602.10205 (version 1): fragments of the six-vertex ladder
 
-**Status: candidate, with a proof on paper. Nothing in this section is in Lean.** Line numbers refer to
-`RK_models.tex`.
+**Status: proved in Lean** for the tile chain, open and on a ring. Line numbers refer to `RK_models.tex`.
 
 The model is the quantum six-vertex model, a `U(1)` lattice gauge theory with a Rokhsar–Kivelson Hamiltonian, on
 a narrow torus of length `ℓ` in the sector `n_x = 2`. The source describes its states as tilings of a strip of
@@ -637,27 +636,56 @@ moves, and the positions of the tiles `T` are conserved (lines 867–884).
 2. line 886: "The largest fragment of the Hilbert space is one in which there are no" tiles `T`, and line 157:
    it occupies "an exponentially small fraction of the Hilbert space". No proof is given that it is the largest.
 
-### Proposal: there are `2^ℓ` fragments
+### Result: there are `2^ℓ` fragments
 
-A tile `T` cuts the chain. In each piece between two of them the number of tiles `A` minus that of `B` is
-conserved separately. The source uses this charge only for the whole chain (`eqn:tilechain_charge`).
+The number `1.62^ℓ` counts the values of the conserved quantities that the source names, the positions of the
+tiles `T`. It undercounts the disconnected sectors: a tile `T` cuts the chain, and in each piece between two of
+them the number of tiles `A` minus that of `B` is conserved separately. The source uses this charge only for
+the whole chain (`eqn:tilechain_charge`), where it has `2ℓ + 1` values at most.
 
-- In a piece of length `m` the charge has the `m + 1` values `-m, -m + 2, …, m`, and the moves connect all tilings
-  with the same charge: replace each `S` by `AB` and sort.
-- So the number of fragments has the generating function `g / (1 - x² g)` with `g = 1 / (1 - x)²`, which is
-  `1 / (1 - 2x)`. **On an open chain there are exactly `2^ℓ` fragments**, and not a number of the order `1.62^ℓ`.
-  The total charge has only `2ℓ + 1` values and does not account for the difference.
-- A fragment has at most as many states as there are tilings without `T`, of the order `(1 + √2)^ℓ`: replace
-  every `T` by `S`. The dimension is of the order `(1 + √3)^ℓ`. This proves the second part of claim 2.
+**Boundary conditions.** The source writes the Hamiltonian with the terms `I = 1, …, ℓ - 1` of an open chain
+(line 865) and counts tilings of a strip (lines 1332–1370). The six-vertex model itself is on a narrow torus, and
+the appendix on the ground state assumes periodic boundary conditions (line 1261). Both cases are treated.
 
-**Checks** (`scripts/tile_chain_fragments.py`): `2^ℓ` fragments for open chains with `ℓ ≤ 12`, against
-`1, 2, 3, 5, 8, …, 233` positions of `T`; on a ring there are `2^ℓ + ℓ - 1` for `3 ≤ ℓ ≤ 12`.
+**Proved in Lean** (`LGTLean/Models/TileChain/`), for every length:
 
-**Limits.** The fragments here are the connected components in the basis of the tiles `A, B, S, T`. The
-exchange of `A` and `B` in a piece between two tiles `T` commutes with all local terms as well, so some
-fragments split further, and `2^ℓ` is a lower bound on the number of irreducible parts. Claim 1 is correct as a
-count of the values of the conserved quantities that the source names. The translation of the six-vertex
-model into tiles is given in the source by figures. Two web searches found no later count.
+| Statement | Theorem |
+|---|---|
+| In the basis `A, B, S, T` the kinetic term exchanges only `S`, with the amplitude `√2`; the potential term is diagonal | `mix_mix`, `kinetic_mixWord`, `potential_mixWord` |
+| The edges of the graph of tilings are the matrix elements of the Hamiltonian of the open chain | `moveGraph_adj_iff` |
+| **`2^ℓ` fragments on the open chain** | `card_fragment` |
+| The positions of the tiles `T` have `F_{ℓ+1}` values (Fibonacci number) | `card_tPositions` |
+| **`2^ℓ + ℓ - 1` fragments on the ring**, for `ℓ ≥ 2` | `card_ringFragment` |
+| Open chain: every fragment has at most as many states as some fragment without tiles `T` | `Fragment.exists_isTFree_dim_le` |
+| Open chain: a fragment is at most the part `((1 + √2) / (1 + √3))^ℓ / (√3 - 1)` of the space | `Fragment.dim_div_le` |
+| Open chain: the largest fragment has at least `(√2 - 1) (1 + √2)^ℓ / (ℓ + 1)` states | `exists_le_dim` |
+
+| Ring, `t > 0`, every real `V`: **every ground state vanishes on all tilings with a tile `T`** | `eq_zero_of_isGroundState_ring` |
+
+**The ground state.** The appendix of the source (lines 1258–1285) replaces every `T` in a ground state by `S` and
+finds the same energy, for every `V / t` and periodic boundary conditions. Read for this record, the argument
+is complete, and it gives at least one ground state without tiles `T`. The theorem says that there is no
+other one: the new state has `S` in fixed positions, while a ground state without tiles `T` has a nonzero
+amplitude on every tiling of a fragment. The general statement on matrices is in
+`Net/StoquasticGroundState.lean`. The Hamiltonian of the ring is taken in the basis `A, B, S, T`, as in lines
+873–882 of the source, with `V_AB = V_S = V_T = 2V`. Exact diagonalization for `3 ≤ ℓ ≤ 8` and ten values
+`-10 ≤ V / t ≤ 10` gives a difference of the least energies with and without `T` between `2t` and `40t`.
+
+So the growth `2.73^ℓ` of the dimension and `2.41^ℓ` of the largest fragment in claim 1 are correct, and claim 2,
+which the source states without a proof, holds.
+
+**Limits.**
+
+- The formalization starts from the tile Hamiltonian of lines 844–866. The translation of the six-vertex
+  model into tiles is given in the source by figures and is not in Lean.
+- On the ring the moves are those of the open chain at every position. The source writes no Hamiltonian for
+  the ring, and the connection with matrix elements is proved for the open chain only.
+- The fragments are the connected components in the basis `A, B, S, T`. The exchange of `A` and `B` in a piece
+  between two tiles `T` commutes with all local terms as well, so some fragments split further, and `2^ℓ` is
+  a lower bound on the number of irreducible parts.
+- Two web searches found no later count.
+
+`scripts/tile_chain_fragments.py` confirms both numbers by enumeration, for `ℓ ≤ 12`.
 
 ### Second: strong fragmentation of the height-conserving dimer model (arXiv:2204.01740, version 1)
 
@@ -670,9 +698,186 @@ giant connected component exhausts the overwhelming majority of basis states".
 This is an open question for which no proof is proposed here. Exact enumeration of all states gives the
 average part of a symmetry sector that its largest fragment holds, weighted with the dimension:
 
-| Lattice | `4 × 4` | `6 × 4` | `8 × 4` | `10 × 4` | `12 × 4` | `6 × 6` | `8 × 6` |
-|---|---|---|---|---|---|---|---|
-| Part | 0.809 | 0.721 | 0.596 | 0.479 | 0.346 | 0.574 | 0.568 |
+| Lattice | `4 × 4` | `6 × 4` | `8 × 4` | `10 × 4` | `12 × 4` | `6 × 6` | `8 × 6` | `8 × 8` |
+|---|---|---|---|---|---|---|---|---|
+| Part | 0.809 | 0.721 | 0.596 | 0.479 | 0.346 | 0.574 | 0.568 | 0.644 |
 
-It decreases quickly with the length at the width 4, but hardly from `6 × 6` to `8 × 6`. So small lattices do
-not decide between weak and strong fragmentation in two dimensions. The program is not in the repository.
+It decreases quickly with the length at the width 4, but it is larger for `8 × 8` than for `6 × 6`. In the
+largest sectors for `8 × 8`, of dimension 387520, one fragment has 379680 states (98 %). So these lattices do
+not support strong fragmentation in two dimensions, and they are too small to exclude it. The number of
+frozen states for `8 × 8`, 2279320, agrees with arXiv:2607.09580. The program is not in the repository.
+
+## arXiv:2011.10055 (version 1): fragments of the bilayer dimer model
+
+**Status: proved in Lean**: the conservation laws, and the exponential number of fragments with the same labels,
+with and without flux. The labels of the source are incomplete; its conclusion of strong fragmentation at finite
+flux stands, and its conclusion of weak fragmentation without flux fails by an argument on paper. Found in a search for
+fragment counts that rest on the values of conserved quantities instead of connected components.
+Line numbers refer to `main.tex`.
+
+The model is the dimer model on two layers of a square lattice, a `U(1)` quantum link model, with the flips of
+parallel dimers in all plaquettes (lines 218–240). Dimers between the layers have a charge `±1`, given by the
+sublattice. The two layers form directed loops, and the charges inside `φ` loops, counted with sign, have a
+conserved sum `Q_φ` (`eq:20`).
+
+**The claim**, for a cylinder of length `L_x` with open ends and finite circumference (line 490): "we investigate the
+relative size of the different disconnected subspaces that each can be labelled by a set of values `{Q_φ}` [...]
+of the conserved chiral subcharges". From the sizes of these sets, sampled at random, the source infers that the
+model is weakly fragmented without flux and strongly fragmented at finite flux density (lines 497, 503–506).
+
+### Result: the labels do not determine the disconnected subspaces
+
+- **On a cylinder of circumference 4 and length `4n` there are at least `2^n` frozen states with the same flux
+  and the same values of all `Q_φ`.** There are two frozen states of length 2 with the same labels, a rotation of
+  each other around the cylinder. Blocks of these, separated by a frozen block of length 2 with two winding
+  loops, give a frozen state for every choice. A plaquette meets two neighbouring blocks at most, so this
+  is a finite check, and the labels add up in the same way for both choices.
+- So the number of disconnected subspaces for one set of labels can be exponential in the length.
+
+**Exact enumeration** (all states, open cylinder of length `X` and circumference `Y`):
+
+| `X × Y` | states | connected components | values of the labels |
+|---|---|---|---|
+| `1 × 4` | 9 | 3 | 3 |
+| `2 × 4` | 272 | 13 | 9 |
+| `3 × 4` | 6345 | 35 | 23 |
+| `4 × 4` | 155969 | 121 | 57 |
+| `5 × 4` | 3794880 | 347 | 139 |
+| `2 × 6` | 3108 | 9 | 9 |
+| `3 × 6` | 297296 | 53 | 33 |
+
+`scripts/bilayer_dimer_fragments.py` has the smaller cases and the family of frozen states for `n ≤ 5`; the rows
+`4 × 4`, `5 × 4` and `3 × 6` come from a program that is not in the repository.
+
+**What this does not change.** The components that the labels miss are small: the largest component for each
+value of the labels, summed over the values, has more than 98 % of the states in every case above, and 99.97 % for
+`5 × 4`. The conclusion of strong fragmentation at finite flux can only become stronger. The conclusion of
+weak fragmentation without flux needs that the largest set of labels is dominated by one component. The
+enumeration is of no help here, since these cylinders are too short; see the case without flux below.
+
+**What is known.** The model is that of domino tilings of a region with two floors. arXiv:2011.10055 does not
+cite this literature.
+
+- *The invariant.* For two equal simply connected floors it is the polynomial `P_t(q)` of arXiv:1404.6509
+  (`tilings3D_twofloors_artigo.tex`, line 105), with the `Q_φ` as coefficients; the twist is `P_t'(1)`. By
+  `tilings3D_facts.tex`, line 86, two tilings have the same polynomial exactly if they are connected by flips
+  after both are placed in a larger box with two floors. Line 336 of the first file has two tilings of one box
+  with the same polynomial that are not connected.
+- *Exponentially many components with the same twist, on open strips with two floors and width at least 3.* This
+  is in arXiv:1912.12102 (`regulardisk.tex`, abstract, lines 261–268; lines 576–592; `lemma:thin`, line 1894),
+  and more precisely in arXiv:2209.03109 (`irregdisks.tex`): two random tilings are connected with a probability
+  `o(c^N)`, `c < 1` (`thm:sizecomp`, line 208, with line 220 for the strips), also under the condition of equal
+  twist (the remark after it). The components are distinguished by the ordered product `Φ` (line 649) of letters
+  `a_φ^{±1}`, one for every dimer between the floors, in a group where `a_m` and `a_n` commute only for close
+  `m`, `n` (`thm:thinrectangles`, line 230).
+- *The same for equal `Q_φ`.* The `Q_φ` with `φ ≠ 0` are the exponent sums of `Φ`, so exponentially many
+  components with the same `Q_φ` on open strips follow at once from `thm:thinrectangles`. This is not stated there.
+- *Cylinders and tori.* arXiv:2211.10935 (`dominotiling10.tex`, lines 65, 110, 260) treats cylinders and tori with
+  one floor only. arXiv:1702.00798 treats three-dimensional tori and other regions that are not simply connected:
+  flux and twist decide the connection after refinement; no number of components without refinement was found.
+
+**Not found in these papers**: the cylinder with two floors, whose cross-section is not simply connected and which
+has a winding flux, and an explicit family of `2^n` frozen states there with equal flux and equal `Q_φ`. The
+exponential number as a phenomenon is due to Saldanha and de Marreiros. The check covers the papers named here and, by
+searches in their sources, the companion papers of Milet and Saldanha, Milet's thesis and two later papers of
+Saldanha's group on disks, and two searches of the web. A paper of the group on tilings by slabs was only
+searched for words, and two further titles of this subject were not read.
+
+**Proved in Lean** (`LGTLean/Models/BilayerDimer/`):
+
+| Statement | Theorem |
+|---|---|
+| The flux and all `Q_φ` are conserved by the flips, on open cylinders of any length and any even circumference | `Flip.conserved`, `Connected.conserved` |
+| The flux does not depend on the height at which it is counted | `flux_add_one` |
+| A frozen state is alone in its fragment | `Connected.eq_of_isFrozen` |
+| **Circumference 4, length `4n`, every `n`: `2^n` frozen states with equal flux and equal `Q_φ`, no two connected** | `exists_frozen_family` |
+
+Not in Lean: the enumeration, and any statement on the size of the fragments. The states of the family have the
+flux `-3n`; a family without flux is in the next part.
+
+### The case without flux: the ordered word
+
+**Status: the invariant and a family without flux are proved in Lean; strong fragmentation without flux is an
+argument on paper with numerics.** The source finds that without flux "the Hilbert space is only weakly
+fragmented" (line 503, also line 497, whose figure has `L_x = 100`, `L_y = 6`), from the values of the `Q_φ`.
+
+**The invariant.** Read the dimers between the layers in the order of `x`, as letters `a_φ^{±1}`. For the
+circumference `Y = 2m`, two such dimers in one column differ in `φ` by less than `m`; let `a_φ`, `a_ψ` commute for
+`|φ - ψ| < m`. Then the value of the word is conserved, since a flip creates two dimers `a_φ a_φ^{-1}` in one or
+two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), here for the cylinder.
+
+| Proved in Lean | Theorem |
+|---|---|
+| Two dimers between the layers in one column have `φ`, `φ'` with `|φ - φ'| < m` | `IsState.abs_chirality_sub_lt` |
+| **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `|φ - ψ| < m` | `Flip.word_eq`, `Connected.word_eq` |
+| **Circumference 4, length `12n`: `4^n` states with flux `0` and all `Q_φ = 0`, no two connected** | `exists_flux_free_family` |
+
+The family shows that the labels are incomplete without flux. It does not decide between weak and strong
+fragmentation, which is about the part of the states in the largest fragment.
+
+**Claim (paper).** Let the circumference be 4 or 6. There are `C` and `ρ < 1` such that every fragment has at most the
+part `C ρ^X` of all states with `W = 0` on the cylinder of length `X`. So at fixed circumference the
+model is strongly fragmented without flux as well, in the sense used by the source.
+
+*Argument.*
+
+1. *Closed pieces.* Call a stretch of columns closed if no dimer leaves it. For circumference 4 the four states
+   `pair c c'` of length 6 are closed, have flux `0` and the words
+   `(a_1 a_0^{-1})^{±1} (a_{-1} a_0^{-1})^{±1}` with all four signs. Cut the cylinder into windows
+   and mark a window if the state there is one of these four. Exchanging marked pieces for each other changes
+   neither the rest of the state, nor the chiralities outside, nor `W`. So, given the marked windows
+   and everything else, the four choices in every marked window are independent and uniform, also under the
+   condition `W = 0`.
+2. *One window.* The word is `u_0 z_1 u_1 ⋯ z_k u_k` with fixed `u_i`, and `z_i` is one of the four words, shifted by
+   the chirality `φ_i` at the beginning of the window. The elements `x = a_{φ+1} a_φ^{-1}` and
+   `y = a_{φ-1} a_φ^{-1}` generate a free group: put all letters except `a_{φ+1}` and `a_{φ-1}` equal to 1, which
+   is allowed as these two do not commute. The probability that the word has a given value is a matrix
+   element of the product of the operators `u_i` and `¼ (x + x^{-1})(y + y^{-1})` in the regular
+   representation. The norm of the latter is `√(27/32) ≈ 0.919` (`S`-transform of two arcsine laws; only that it is
+   less than 1 is used, by Kesten's criterion). So the probability is at most `(27/32)^{k/2}`.
+3. *Many marked windows.* The columns form a finite Markov chain on the sets of links between two columns.
+   Every set that occurs can be led back to the empty set, by the reflected path, and the empty set can follow
+   itself. So there are a distance `K` and `p > 0` such that a window at distance `K` from the last one is marked with
+   probability at least `p`, whatever came before. The number `k` of marked windows is less than `δ X` with a
+   probability at most `e^{-cX}`, among all states.
+4. *The condition `W = 0`* costs a factor of order `X` at most. With `N_X(W)` the number of states,
+   `N_X(0) ≥ Σ_W N_{X/2}(W) N_{X/2}(-W) = Σ_W N_{X/2}(W)^2 ≥ N_{X/2}^2 / (c X)`, by the exchange of the layers, and
+   `N_{X/2}^2 ≥ c' N_X`.
+
+*Circumference 6.* Steps 1, 3 and 4 are the same, and step 2 needs four closed pieces with letters that do not
+commute, now `|φ - ψ| ≥ 3`. There is a closed state of length 3 with flux `0` and the word `a_1 a_0^{-1}`
+(found by enumeration, the only one with these labels). A column with only dimers around the cylinder is closed
+and has flux `±1`; with three of them before and three with the opposite flux after, the
+piece gives `a_4 a_3^{-1}`. Now `a_1` and `a_4` do not commute, and with the other letters equal to 1 they are free. The
+pieces are longer, so the provable rate is smaller. For any circumference `2m ≥ 4` the same is expected;
+only 4 and 6 were checked. The circumference going to infinity together with `X` is not covered.
+
+This was not checked by anyone else. The literature on open strips has the corresponding theorem
+(`thm:sizecomp` of arXiv:2209.03109), proved in a different way.
+
+**Numerics.** `scripts/bilayer_dimer_words.py` confirms the conservation for all states of the cylinders `2 × 4`,
+`3 × 4`, `4 × 4` and `2 × 6`. Uniform samples, only those with `W = 0`; circumference 4 from the script,
+circumference 6 from a program that is not in the repository:
+
+| `Y` | `X` | samples | length of the word / `X` | `Σ|Q_φ| / X` | empty word |
+|---|---|---|---|---|---|
+| 4 | 50 | 610 | 0.039 | 0.038 | 0.298 |
+| 4 | 100 | 425 | 0.038 | 0.034 | 0.087 |
+| 4 | 200 | 319 | 0.035 | 0.029 | 0.031 |
+| 4 | 400 | 224 | 0.033 | 0.025 | 0 |
+| 4 | 800 | 161 | 0.032 | 0.020 | 0 |
+| 6 | 50 | 623 | 0.050 | 0.050 | 0.236 |
+| 6 | 100 | 464 | 0.045 | 0.044 | 0.047 |
+| 6 | 200 | 333 | 0.039 | 0.036 | 0.006 |
+| 6 | 400 | 196 | 0.035 | 0.028 | 0 |
+
+- There is one letter in 20 to 30 columns. This is why one component has more than 98 % of the states for each label in
+  the table of the enumeration: these cylinders are too short.
+- For `X = 100`, `Y = 6`, the size in the figure of the source, about 5 % of the sampled states with `W = 0` have all
+  `Q_φ = 0`, so the set of states with all labels zero is not dominant even before the finer invariant is used.
+
+### Looked at in the same search and not pursued
+
+- arXiv:2405.08273 and arXiv:2604.12907: in the passages on counting, which were read for this search, the
+  number of fragments is given as exponential or by a lower bound, so that finer components do no harm.
+- arXiv:2604.15820: the source says itself that its labels do not distinguish all fragments.

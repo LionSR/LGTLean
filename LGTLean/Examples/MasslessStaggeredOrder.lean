@@ -15,20 +15,20 @@ The Kogut–Susskind Hamiltonian of `SU(N)`, `N ≥ 3`, with one species of mass
 `n_x` be the number of fermions at `x`, and `s_x = ± (2 n_x / N - 1)` with the sign of the
 sublattice of `x`.
 
-`LGT.YangMills.exists_staggered_order_of_reflectionPositive`: for `D ≥ 2`, `K ≥ 1` and every
-`δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `θ ≤ x₀ a`,
+`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`: for `D ≥ 2`, `K ≥ 1`
+and every `δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `θ ≤ x₀ a`,
 `4 ∣ L`, `L ≥ L₀`, and let the temperature be at most `j / y₀`, `j = θ²/(a C_F)`. **If the
 distribution of the numbers `n_x` in the Gibbs state on the gauge-invariant states is reflection
 positive** (`LGT.IsTorusReflectionPositive`), then `⟨s_x s_y⟩ ≥ 1 - δ` for all vertices `x`, `y`.
 
 **Conditional statement.** Reflection positivity is a hypothesis of the theorem. It is not proved
 here, and it is not claimed for all hopping amplitudes and plaquette coefficients that the theorem
-admits. The case in which it is expected is described in
-`docs/conjectures/chiral_order_temperature.md`.
+admits. For staggered amplitudes with antiperiodic boundary conditions and one coefficient `β ≤ 0`
+it is proved in `LGTLean/Examples/TorusReflectionPositivity.lean`.
 
 *Proof.* The probability of `(L/2)^D` bad links is at most `r^{2^{D+1} (L/2)^D}` for any given
-`r > 0` (`LGT.YangMills.exists_exp_badLink_le_torus`). The rest is a statement on probability
-distributions on the torus (`LGT.IsTorusReflectionPositive.staggered_order`).
+`r > 0` (`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`). The rest is a statement on
+probability distributions on the torus (`LGT.IsTorusReflectionPositive.staggered_order`).
 
 The statement concerns a fixed lattice spacing. It says nothing on the continuum limit, and nothing
 on higher temperatures.
@@ -58,29 +58,28 @@ theorem badLinkCount_eq_card_torusBadLinks {D L N : ℕ} [NeZero L] {κ : Type*}
   simp [badLink, IsBadPair, occupation, Fin.ext_iff]
 
 /-- **Long-range order of the staggered density at low temperature, if the numbers of fermions are
-reflection positive.** Let `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of
-`SU(N)`, such that for `D ≥ 2`, `K ≥ 1` and `δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the
-following property. Let `L ≥ L₀` be a multiple of four, let the hopping amplitudes on the torus
-`(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, let the coefficients of the plaquettes be real
-with `|β_p| ≤ K θ`, and let `b₀` be an inverse temperature with `b₀ j ≥ y₀`, `j = θ²/(a C_F)`.
+reflection positive.** Let `N ≥ 3`, and let `b` be a basis of the states of a link as in
+`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `δ > 0` there are `x₀ > 0`, `y₀ > 0` and
+`L₀` with the following property. Let `L ≥ L₀` be a multiple of four, let the hopping amplitudes on
+the torus `(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, let the coefficients of the plaquettes
+be real with `|β_p| ≤ K θ`, and let `b₀` be an inverse temperature with `b₀ j ≥ y₀`,
+`j = θ²/(a C_F)`.
 
 Let `ψ_k`, `p_k` be the Gibbs state on the gauge-invariant states (`LGT.YangMills.IsGaugeGibbs`),
-which exists by `LGT.YangMills.exists_exp_badLink_le_torus`. If the distribution of the numbers of
-fermions `n : (ℤ/L)^D → {0, …, N}` in it is reflection positive, then for all vertices `v` and `w`
+which exists by `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`. If the distribution of
+the numbers of fermions `n : (ℤ/L)^D → {0, …, N}` in it is reflection positive, then for all
+vertices `v` and `w`
 
 `⟨s_v s_w⟩ = ∑_k p_k ∑_x s_v(x) s_w(x) |ψ_k(x)|² ≥ 1 - δ`,
 
 where `s_v = ± (2 n_v / N - 1)` with the sign `+` on the even vertices. -/
-theorem exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
-      (∃ f, IsUnitaryLink b f (linkU (specialUnitaryHom (Fin N)))
-        (linkUrev (specialUnitaryHom (Fin N)))) ∧
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
       ∀ (D : ℕ), 2 ≤ D → ∀ (K δ : ℝ), 1 ≤ K → 0 < δ →
       ∃ (x₀ y₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧ 0 < y₀ ∧ ∀ (L : ℕ) [NeZero L], 4 ∣ L → L₀ ≤ L →
         ∀ {a θ b₀ : ℝ} {t : (Fin D → ZMod L) × Fin D → ℂ}
@@ -97,8 +96,8 @@ theorem exists_staggered_order_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
           ∀ v w : Fin D → ZMod L,
             1 - δ ≤ ∑' k, p k * ∑' x, staggeredDensity N (evenVertex L D) v (occupation x v) *
               staggeredDensity N (evenVertex L D) w (occupation x w) * ‖ψ k x‖ ^ 2 := by
-  obtain ⟨κ, b, ev, o, hb, hf, H⟩ := exists_exp_badLink_le_torus hN μ hT
-  refine ⟨κ, b, ev, o, hb, hf, fun D hD K δ hK hδ ↦ ?_⟩
+  intro D hD K δ hK hδ
+  have H := hq.exists_exp_badLink_le_torus hN hT
   -- The probability `r₀` of a wall, for which the bound of Peierls is close to one.
   set A : ℝ := 256 * Real.exp 1 * D + 4 with hA
   have hA0 : 0 < A := by positivity

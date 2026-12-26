@@ -726,6 +726,9 @@ Notes:
 - `bcv21_polyakov_real_action.tex` (scope restriction, open): the large-`N` limit of the lattice
   Polyakov-loop model of arXiv:2111.00474 is proved at zero chemical potential, for the quadratic
   action with nonnegative couplings on a fixed finite set of sites.
+- `heavy_dense_pressure.tex` (scope restriction, open): arXiv:1908.03136 gives the
+  pressure for `N_c → ∞` at fixed `h₁ > 1`. The formalization takes `μ → ∞` at fixed
+  `N_c`. The coefficient of `κ⁴` in the source disagrees with the exact one.
 - `strong_coupling_two_flavors.tex` (scope restriction, open): arXiv:2212.11328 and
   arXiv:2112.11875 state that two-flavor strong coupling QCD in continuous time
   has no sign problem. Negative weights are proved for a Fock space model of the

@@ -1,6 +1,6 @@
 # Deconfinement at positive temperature in Hamiltonian lattice gauge theory
 
-**Status, 2026-12-26: not finished.** Proved in Lean are theorems on a classical spin model with values in `SU(N)` (section 2). That the kernel of `e^{-s E²}` has the properties of a heat family is a paper argument (section 3), so there is **no theorem on deconfinement in Lean yet**.
+**Status, 2026-12-26.** For the electric Hamiltonian `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 2`, **without the magnetic term**, both phases are proved in Lean, without a cutoff, in every dimension `D ≥ 2` (`LGT.YangMills.exists_electric_transition`): linear confinement of static charges at low temperature, and a free energy bounded at every distance at high temperature. That there is one critical temperature is not proved. **With the magnetic term there is no theorem on deconfinement yet** (section 3).
 
 ## 1. The setting
 
@@ -29,15 +29,24 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 5. **The product formula** (`LGT.YangMills.loopPartition_electric`): `Tr e^{-H/T} Γ(g) = Π_e K_s(g_x, g_y)` for `H = Σ_e a_e E_e²`, without a cutoff, on every finite lattice and for every compact matrix group. Here `p_s(v) = k_s(v, 1)` with the kernel `k_s` of `e^{-s E²}`.
 6. **Reflection positivity with plaquettes** (`LGT.YangMills.IsPureThermal.integral_loopPartition_nonneg`): `∫ Z(g) F(g) F(g ∘ ϑ)‾ dg ≥ 0` for `H = a Σ E² + β Σ (tr U_p + h.c.)` with one real `β ≤ 0`, matrices of determinant one, `L` even, at every temperature. With `Z ≥ 0` this gives the hypothesis `LGT.IsReflectedLaw` (`LGT.YangMills.IsPureThermal.isReflectedLaw`).
 
+7. **The heat kernel is a heat family** (`LGT.TransferMatrix.isHeatFamily_heatDensity`): the hypotheses of item 2 hold for the kernel of `e^{-s E²}` on `SU(N)`.
+8. **Deconfinement at high temperature** (`LGT.YangMills.exists_electric_deconfinement`, `LGT.YangMills.exists_staticFreeEnergy_electric_le`). For `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 1`, on `(ℤ/L)^D`, `D ≥ 2`: for every `ε > 0` there is `s₀` such that for `a/T = s ≤ s₀` and `L ≥ L₀(s)`, `4 ∣ L`, one has `Z_{xy} ≥ N² (1 - ε) Z` and `F(x, y) ≤ -T log (N² (1 - ε))` for ALL vertices.
+9. **Confinement at low temperature** (`LGT.YangMills.exists_norm_staticPartition_electric_le`). For `H = Σ_e a_e E_e²` of a compact matrix group that contains `ω 1` with `ω ≠ 1` and has a gap of the electric energy of a link, on every finite lattice with at most `k` links at a vertex: for every `0 < q ≤ 1` there is `y₀` such that for `a_e/T ≥ y₀` one has `|Z_{xy}| ≤ 4 N² q^{|x-y|} Z`. So `F` grows at least linearly, if `Z_{xy} > 0` (`LGT.YangMills.le_staticFreeEnergy_of_le`).
+
 ## 3. What is missing
 
-* **The heat kernel is a heat family.** Paper argument; in Lean only the invariance of the partial sums `Σ_{k ∈ F} e^{-s E_k} (b_k(u))* b_k(v)` and their value `Σ_{k ∈ F} e^{-s E_k}` on the diagonal (`LGT.RepFunctions.levelKernel_mul_left`, `LGT.RepFunctions.levelKernel_self`). The second moment is exact, `∫ p_s(u) (N - Re tr u) du = N (1 - e^{-s C_F})`. The second property is `d - Re χ(u) ≤ C ‖u - 1‖² C_λ d` with `x e^{-x} ≤ 1`. The third follows from the inequality of Nash type `p_{2s}(1) ≤ (C r²/s) p_s(1) + 2 / vol(r)` with `r² = ε s`, iterated from the bound `p_s(1) ≤ Z (1 + 1/s)^{2N²}`, which is in Lean (`LGT.RepFunctions.exists_sum_exp_casimir_le_pow`). Positivity: `e^{-s E²}` is the limit of `exp (-(s/ε²) (1 - A_ε))` with averages `A_ε` of translations.
-* **The identification** of `Z_{xy}` with the partition function of static charges.
-* **Low temperature.** For `s ≥ y₀` one has `K_s = 1 + O(e^{-s C_F})`, and `Z_{xy}/Z ≤ C e^{-c |x - y|}` in every dimension by the expansion in the links with `K_s ≠ 1`. Not in Lean.
-* Together these would give a deconfinement transition of the strong-coupling Hamiltonian in every `D ≥ 2`, with `a/T` between `s₀` and `y₀`.
-* **Plaquettes.** For `Z(g)` with a magnetic term `Z(g) ≥ 0` and the comparison with `Π K_s` are not proved. There is no statement on the continuum limit.
+* **The identification** of `Z = ∫ Z(g) dg` and `Z_{xy}` with the traces of `e^{-H/T}` over the states with the Gauss law, without and with the static charges. In Lean these integrals are the definitions.
+* **Plaquettes.** For `Z(g)` with a magnetic term `Z(g) ≥ 0` and the comparison with `Π K_s` are not proved. With them, item 4 gives the high-temperature statement for a small ratio of the magnetic term to `T`. There is no statement on the continuum limit.
+* **One transition.** Nothing is proved between `a/T = s₀` and `a/T = y₀`, and nothing on the order of the transition. The order of the limits is part of item 8: the size `L₀(s)` depends on the temperature, and `4 ∣ L`.
+* **Groups that contain the phases.** For `U(N)` in `D = 2` a logarithmic lower bound on `F` at every temperature is expected. Not started.
 
 ## 4. The proof of section 2
+
+*Positivity of the heat kernel.* For `f ≥ 0` the function `v = (1 + c E²)⁻¹ f` minimizes `⟨w, (1 + c E²) w⟩ - 2 Re ⟨f, w⟩`. By the diamagnetic inequality of the library `|v|` has at most the energy of `v`, up to any small error, so `v = |v|`. The powers of these operators converge to `e^{-s E²}`.
+
+*The bound `p_s(1) vol(B(√s)) ≤ C`.* With `Φ(s) = p_s(1) vol(B(ε √s))` the modulus of continuity and `∫ p_s = 1` give `Φ(s) ≤ 1 + θ Φ(s/2)`, with a small `θ` for small `ε`. The iteration converges, since `p_s(1) ≤ Z (1 + 1/s)^{2N²}`.
+
+*Low temperature.* `|K_e - 1| ≤ δ`. The weight of the links that meet the set of the spins reached so far, first `{x}`, is expanded in `K_e - 1`. The term without a factor vanishes by the symmetry of the centre, and every other term moves on by at most one link (`LGT.norm_integral_mul_prod_le`).
 
 *Reflections.* `K = κ κᵀ` gives reflection positivity for reflections through the centres of links. These exchange the two sublattices of the torus. If the symbols of the spins (near the central element `z`, near another one, neither) are reversed on one sublattice, their law is reflection positive in the sense of `LGTLean/Net/TorusReflection.lean`, and the theorem of `LGTLean/Net/TorusPeierls.lean`, written for quarks, applies.
 

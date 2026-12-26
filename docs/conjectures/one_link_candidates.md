@@ -115,3 +115,46 @@ for conjectures.
 - Not pursued: 2412.01886 (statistics of excitations and cohomology of Eilenberg–MacLane
   spaces), 2608.12455 (Conjecture 1, line 1000, fermionic symmetries in 2+1 dimensions),
   2611.22928 (non-invertible cellular automata, line 1343, partly proved in a companion paper).
+
+## Ninth search, 2026-12-26: lattice chiral symmetry and anomalies, 2022–2026
+
+Sixteen arXiv queries, 241 results; the TeX of about 40 papers searched for conjectures and open
+questions.
+
+- **Answered for the named cluster with a shifted duality:** arXiv:2612.39163, line 2481; see
+  `kw_nonpalindromic_unit_cell.md`. It concerns a spin chain, not a gauge theory.
+- Too broad or physical to settle: 2501.10862, line 1021 (shift and time-reversal anomalies against
+  gravitational anomalies); 2505.20436, lines 1861–1878 (propagator zeros in symmetric mass
+  generation); 2507.21209 (classification of lattice anomalies).
+
+## Tenth search, 2026-12-26: dualities and non-invertible symmetries of lattice gauge theories
+
+Eighteen arXiv queries (two failed), 185 results; the TeX of 34 papers searched.
+
+- **Already proved elsewhere:** arXiv:2607.14861, lines 347, 1256 and 1189 (number of physical states;
+  non-Clifford stabilizers), both in Lean on the branch `claude/eloquent-newton-i1a11c`; see
+  `physical_states_power_of_two.md` for a second proof of the first.
+- Not a precise statement: 2409.10612, line 506 (the nine-fold degeneracy "should be applicable to a much
+  broader class"); 2507.16966, lines 886, 1147, 1460 (equivalence in the continuum limit); 2510.18689, line 699
+  (modulated symmetries from anomalies of higher-form symmetries).
+
+### Second part, 2026-12-26
+
+A further 285 results (two sets of queries) and the TeX of about 210 papers, those already in the register
+of `claude/eloquent-newton-i1a11c` left out.
+
+- **Candidate, stated without proof in the source:** arXiv:2409.10612, `Deformed_3+1d.tex`, line 500, for the
+  3+1-dimensional ℤ_N gauge theory with a deformation that preserves the non-invertible Wegner duality:
+  "All our results generalize to this model straightforwardly. In particular, there is a frustration-free
+  point (λ = 1) […] where the deformed model […] has N³+1 exactly degenerate ground states (on a periodic
+  cubic lattice)". The source proves N = 2 (lines 269–366) and does not write down the ℤ_N Hamiltonian.
+  *Reading:* H = ∑_{ℓ⊥p} P_ℓ Q_p, with P_ℓ and Q_p the projections on X_ℓ ≠ 1 and on ∏_{ℓ∈p} Z_ℓ ≠ 1, on
+  gauge-invariant states. *Combinatorial form:* two nonzero ℤ_N-valued closed 1-chains in the same homology
+  class are connected by adding multiples of ∂p whenever a link ℓ ⊥ p carries a nonzero value.
+  *Numerics* (`scripts/check_wegner_zn_ground_states.cpp`, all states of each class listed): true for N = 2 on 2×2×1, 2×2×2, 3×2×1,
+  3×3×1, 4×2×1; N = 3 on 2×2×1, 3×2×1; N = 4, 5, 6 on 2×2×1. For N = 3 on 4×2×1 and 2×2×2 and N = 4 on 3×2×1 only
+  the homology classes 0 and 1 were enumerated, and are connected. **False** if two of the three extents are 1 (2×1×1 and 3×1×1,
+  N = 2, 3), so the lattice size needs a condition. No proof for N ≥ 3 yet.
+- Precise but out of reach: arXiv:2610.00464, `conj:level-k-TQD`, the least level of the Clifford hierarchy
+  for twisted quantum doubles: it quantifies over all states in a topological phase.
+- Quantum error correction, not gauge theory: arXiv:2601.00064, lines 3478–3481.
