@@ -108,6 +108,37 @@ theorem _root_.LGT.YangMills.IsLinkBasis.exists_dressed_hasGaussPEPS {G : Type*}
 
 /-! ### The fermionic network -/
 
+/-- **A gauge-invariant fermionic projected entangled pair state near a state with fermions, with
+other labels of the states of the vertices.** This is `LGT.YangMills.MatterSites.HasFermionicPEPS`,
+in which the network has the physical modes `n₁` at a vertex, and the state of the vertex `v` with
+the occupied modes `S` is the state of the network with the occupied modes `x_v(S)`: for every
+configuration `l` of the gauge field
+
+`Σ_S χ (l, S) |x(S)⟩ = y (state of the network T l)`,
+
+where `|x(S)⟩` is the state in which the modes `x_v(S_v)` are created in the order `r` of the
+vertices. The tensors of the network are even. For example `n₁` may have a mode that is always
+occupied at some vertices. -/
+def HasLabelledFermionicPEPS {G : Type*} [Group G] {n' : Type*} [Fintype n'] [DecidableEq n']
+    {D : G →* Matrix n' n' ℂ} {κ : Type*} {n : Type*} [Fintype n] [LinearOrder n] {Mm : Type*}
+    [AddCommGroup Mm] [Module ℂ Mm] {L : ℕ} {n₁ : Type*} [Fintype n₁] [LinearOrder n₁]
+    (x : Vertex L → Finset n → Finset n₁) (b : Module.Basis κ ℂ (Space D))
+    (bm : Module.Basis (Finset n) ℂ Mm) (matter : Vertex L → Matter D (Module.End ℂ Mm)) (o : κ)
+    (μ₀ : Finset n) (st : Finset (κ × Finset n)) (r : Vertex L ↪ ℕ) (Dmax ε : ℝ)
+    (Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)) : Prop :=
+  letI := rankOrder r
+  letI := squareBondOrder L
+  ∃ (χ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)) (y : ℂ) (N : ℕ)
+    (T : (Link L → κ) → FermionicNetwork (squareBonds L) (fun _ ↦ n₁) (Fin N)),
+    ‖χ‖ = 1 ∧ ‖Ψ - χ‖ ≤ ε ∧ χ ∈ gaugeInvariantL2 b bm (squareLinks L) matter ∧
+    (∀ k s, idleValue o μ₀ s k ≠ 1 → χ k = 0) ∧ (∀ k, χ k ≠ 0 → ∀ s, k s ∈ st) ∧
+    (2 : ℝ) ^ N ≤ Dmax ∧
+    (∀ l l' v, (∀ e, (squareLinks L).src e = v → l e = l' e) → (T l).A v = (T l').A v) ∧
+    (∀ l l', (T l).ω = (T l').ω) ∧
+    ∀ l, ∑ S : Vertex L → Finset n,
+      χ (joinConfig o μ₀ l S) • occupiedState (SquareBond L) (Fin N) (fun v ↦ x v (S v)) =
+        y • (T l).projectedState 1
+
 /-- **A gauge-invariant fermionic projected entangled pair state near a state with fermions.** The
 states of a vertex are the sets of occupied modes `n`, and `Ψ` is a vector in the ordered product of
 the states of the vertices, in the order `r`. There is a unit vector `χ` with states of a site in
@@ -131,17 +162,7 @@ def HasFermionicPEPS {G : Type*} [Group G] {n' : Type*} [Fintype n'] [DecidableE
     (bm : Module.Basis (Finset n) ℂ Mm) (matter : Vertex L → Matter D (Module.End ℂ Mm)) (o : κ)
     (μ₀ : Finset n) (st : Finset (κ × Finset n)) (r : Vertex L ↪ ℕ) (Dmax ε : ℝ)
     (Ψ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)) : Prop :=
-  letI := rankOrder r
-  letI := squareBondOrder L
-  ∃ (χ : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)) (y : ℂ) (N : ℕ)
-    (T : (Link L → κ) → FermionicNetwork (squareBonds L) (fun _ ↦ n) (Fin N)),
-    ‖χ‖ = 1 ∧ ‖Ψ - χ‖ ≤ ε ∧ χ ∈ gaugeInvariantL2 b bm (squareLinks L) matter ∧
-    (∀ k s, idleValue o μ₀ s k ≠ 1 → χ k = 0) ∧ (∀ k, χ k ≠ 0 → ∀ x, k x ∈ st) ∧
-    (2 : ℝ) ^ N ≤ Dmax ∧
-    (∀ l l' v, (∀ e, (squareLinks L).src e = v → l e = l' e) → (T l).A v = (T l').A v) ∧
-    (∀ l l', (T l).ω = (T l').ω) ∧
-    ∀ l, ∑ S : Vertex L → Finset n,
-      χ (joinConfig o μ₀ l S) • occupiedState (SquareBond L) (Fin N) S = y • (T l).projectedState 1
+  HasLabelledFermionicPEPS (fun _ S ↦ S) b bm matter o μ₀ st r Dmax ε Ψ
 
 section Transform
 
@@ -155,18 +176,20 @@ variable {G : Type*} [Group G] {n' : Type*} [Fintype n'] [DecidableEq n']
 /-- **The sign turns a gauge-invariant network into a fermionic one.** If `Ω` is near a
 gauge-invariant projected entangled pair state, `W Ω` is near a gauge-invariant fermionic projected
 entangled pair state, within the same distance, with bond spaces of at most four times the
-dimension. The states of a vertex are labelled by the occupied modes `S` in such a way that `z`
-acts on them as `(-1)^{|S|}`. -/
-theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
+dimension. The states of a vertex are labelled by the occupied modes `x_v(S)` of the network in such
+a way that `z` acts on them as `(-1)^{|x_v(S)|}`. -/
+theorem HasGaussPEPS.labelledFermionic {n₁ : Type*} [Fintype n₁] [LinearOrder n₁]
+    {x : Vertex L → Finset n → Finset n₁} (hx : ∀ v, Function.Injective (x v))
+    {st : Finset (κ × Finset n)} {A w ε : ℝ}
     {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} (hL : 1 ≤ L)
     (H : ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} → ↥st) ↪
       Fin (Fintype.card ↥st ^ 3), HasGaussPEPS b bm matter o μ₀ j A w ε Ω)
     (h : IsFermionic bm matter τ z c) (hs : ∀ k, leftHom D z (b k) = s k • b k)
-    (hq : ∀ v S, τ v (bm S) = (c v * (-1) ^ S.card) • bm S)
+    (hq : ∀ v S, τ v (bm S) = (c v * (-1) ^ (x v S).card) • bm S)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hM : ∀ v, IsUnitaryMatter bm (matter v)) (r : Vertex L ↪ ℕ) :
-    HasFermionicPEPS b bm matter o μ₀ st r (4 * (A * ((L + 1 : ℕ) : ℝ) ^ w)) ε
+    HasLabelledFermionicPEPS x b bm matter o μ₀ st r (4 * (A * ((L + 1 : ℕ) : ℝ) ^ w)) ε
       (orderSignL2 b bm (squareLinks L) matter z r Ω) := by
   classical
   have hj : ∀ v : SquareLatticeVertex (L + 1) (L + 1),
@@ -210,25 +233,25 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
     · have h9 : s k ≠ 1 := by rw [h8]; norm_num
       simp only [p, ite_eq_right h9, paritySign_one, h8]
   set φ := boxIncl (boxConfig fun _ : Link L ⊕ Vertex L ↦ st) χ with hφ
-  have hcast : ∀ S : Finset n, paritySign (S.card : ZMod 2) = (-1) ^ S.card := fun S ↦
+  have hcast : ∀ S : Finset n₁, paritySign (S.card : ZMod 2) = (-1) ^ S.card := fun S ↦
     FermionFock.paritySign_natCast _
   have hG : ∀ l S, φ (joinConfig o μ₀ l S) ≠ 0 →
-      ∀ v, ((S v).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e) := by
+      ∀ v, ((x v (S v)).card : ZMod 2) = ∑ e ∈ (squareLinks L).crossing {v}, p (l e) := by
     intro l S hk v
     have h8 := h.mul_prod_crossing_eq_one hs hq hl hr hM h7 hk v
-    change c v * (c v * (-1) ^ (S v).card) *
+    change c v * (c v * (-1) ^ (x v (S v)).card) *
       ∏ e ∈ (squareLinks L).crossing {v}, s (l e) = 1 at h8
     rw [← mul_assoc, h.sign_mul_self, one_mul, ← hcast,
       Finset.prod_congr rfl fun e _ ↦ (hp (l e)).symm, ← paritySign_sum,
       ← paritySign_add] at h8
-    generalize (((S v).card : ℕ) : ZMod 2) = x at h8 ⊢
-    generalize ∑ e ∈ (squareLinks L).crossing {v}, p (l e) = x' at h8 ⊢
-    rcases eq_zero_or_one x with rfl | rfl <;> rcases eq_zero_or_one x' with rfl | rfl
+    generalize (((x v (S v)).card : ℕ) : ZMod 2) = m₁ at h8 ⊢
+    generalize ∑ e ∈ (squareLinks L).crossing {v}, p (l e) = m₂ at h8 ⊢
+    rcases eq_zero_or_one m₁ with rfl | rfl <;> rcases eq_zero_or_one m₂ with rfl | rfl
     · rfl
     · norm_num at h8
     · norm_num at h8
     · rfl
-  obtain ⟨T, hT1, hT2, hT3⟩ := exists_fermionicNetwork h4 hN1 p hG r
+  obtain ⟨T, hT1, hT2, hT3⟩ := exists_fermionicNetwork hx h4 hN1 p hG r
   let _ := rankOrder r
   let _ := squareBondOrder L
   have hiso := signL2_isometry (bm := bm) (Λ := squareLinks L) (matter := matter) h.mul_self hs hl
@@ -239,7 +262,7 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
       configSign (squareLinks L) s k * ψ k :=
     signL2_apply h.mul_self hs hl
   refine ⟨orderSignL2 b bm (squareLinks L) matter z r φ, y, N + 1, T, ?_, ?_, ?_,
-    fun k x hk ↦ ?_, fun k hk ↦ ?_, hN2, hT1, hT2, fun l ↦ ?_⟩
+    fun k s' hk ↦ ?_, fun k hk ↦ ?_, hN2, hT1, hT2, fun l ↦ ?_⟩
   · rw [hnorm, hφ, LinearIsometry.norm_map, h1]
   · rw [← map_sub, hnorm]
     exact h2
@@ -250,7 +273,7 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
       by_contra h9
       exact h8 (by rw [hφ, boxIncl_apply_of_notMem _ _ h9, mul_zero])
     have h9 : χ k' ≠ 0 := fun h9 ↦ h8 (by rw [hφ, boxIncl_apply_self, h9, mul_zero])
-    exact hk (h3 k' h9 x)
+    exact hk (h3 k' h9 s')
   · rw [hval] at hk
     by_contra h8
     exact hk (by rw [hφ, boxIncl_apply_of_notMem _ _ (mt mem_range_boxConfig.1 h8), mul_zero])
@@ -259,6 +282,22 @@ theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
     rw [hval]
     simp only [configSign, joinConfig, Sum.elim_inl, hp]
     rfl
+
+/-- The sign turns a gauge-invariant network into a fermionic one
+(`LGT.YangMills.MatterSites.HasGaussPEPS.labelledFermionic`) with the physical modes of the
+vertices, if `z` acts on their states as `(-1)^{|S|}`. -/
+theorem HasGaussPEPS.fermionic {st : Finset (κ × Finset n)} {A w ε : ℝ}
+    {Ω : ConfigL2 (Link L ⊕ Vertex L) (κ × Finset n)} (hL : 1 ≤ L)
+    (H : ∀ j : ∀ v, ({e : Link L ⊕ Vertex L // siteVertex e = v} → ↥st) ↪
+      Fin (Fintype.card ↥st ^ 3), HasGaussPEPS b bm matter o μ₀ j A w ε Ω)
+    (h : IsFermionic bm matter τ z c) (hs : ∀ k, leftHom D z (b k) = s k • b k)
+    (hq : ∀ v S, τ v (bm S) = (c v * (-1) ^ S.card) • bm S)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hM : ∀ v, IsUnitaryMatter bm (matter v)) (r : Vertex L ↪ ℕ) :
+    HasFermionicPEPS b bm matter o μ₀ st r (4 * (A * ((L + 1 : ℕ) : ℝ) ^ w)) ε
+      (orderSignL2 b bm (squareLinks L) matter z r Ω) :=
+  HasGaussPEPS.labelledFermionic (x := fun _ S ↦ S) (fun _ _ _ h ↦ h) hL H h hs hq hl hr hM r
 
 end Transform
 

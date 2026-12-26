@@ -723,3 +723,10 @@ Notes:
   nonnegative. The formalization defines the term by the central projector of
   `λ_ℓ` at every link and finds a negative one for `U(2)` and `d ≥ 3`. That this
   is the printed sum over `a_ℓ, b_ℓ` is shown on paper only.
+- `bcv21_polyakov_real_action.tex` (scope restriction, open): the large-`N` limit of the lattice
+  Polyakov-loop model of arXiv:2111.00474 is proved at zero chemical potential, for the quadratic
+  action with nonnegative couplings on a fixed finite set of sites.
+- `strong_coupling_two_flavors.tex` (scope restriction, open): arXiv:2212.11328 and
+  arXiv:2112.11875 state that two-flavor strong coupling QCD in continuous time
+  has no sign problem. Negative weights are proved for a Fock space model of the
+  sites; its derivation from the lattice path integral is on paper.

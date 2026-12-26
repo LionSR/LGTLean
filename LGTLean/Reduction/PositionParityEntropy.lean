@@ -3,7 +3,10 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
-import LGTLean.Models.YangMills.SignEntropy
+import LGTLean.Models.YangMills.FermionSign
+import LGTLean.Models.YangMills.SignCharacters
+import LGTLean.Net.BranchEntropy
+import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.PositionParity
 
 /-!
@@ -14,9 +17,11 @@ of signs of the sites at the position `x`. **For every set `A` of sites and edge
 on the sites of `A` is at most that of `J Ψ` on `A`** (`LGT.PositionParity.configEntropy_le_lift`).
 There is no boundary term, and no condition on the graph or on `A`.
 
-*Proof.* That of `LGTLean/Models/YangMills/SignEntropy.lean`: in the basis of the qubits in which
-`X` is diagonal the components of `J Ψ` are multiples of `Ψ` times the parities of the positions in
-some set, and these are products of signs of the two sides.
+*Proof.* In the other basis of the qubits the components of `J Ψ` are multiples of `Ψ` times the
+parities of the positions in some set, and these are products of signs of the two sides. So `J Ψ`
+has at least the entropy of `Ψ`, since measurements on the two sides do not increase the entropy
+(`LGT.SiteEntropy.entanglementEntropy_le_of_branches`), and the entropy does not depend on the basis
+of a site.
 -/
 
 open ManyBody LGT.FluxTail LGT.LocalCutoff LGT.BoxEntropy LGT.YangMills.MatterSites

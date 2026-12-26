@@ -3,8 +3,12 @@
 Source: O. Borisenko, V. Chelnokov, S. Voloshyn, *The large N limit of SU(N) integrals in lattice
 models*, arXiv:2008.00773, Section 3, Appendix and Summary.
 
-**Status.** The conjecture is proved in Lean, in the reading "every coefficient of the expansion in
-`h` converges". The convergence of the function at a fixed real `h` is open here.
+**Status.** The conjecture `Hfunct_res` is proved in Lean in two readings: every coefficient of the
+expansion in `h` converges, and the function converges at fixed real `h` with
+`h² < (1 − x^{1/3})³`. For every real `h` and `x > 0` the limit exists and is explicit. The large-`N`
+free energy of the `SU(N)` integral, defined with the Haar measure, is the supremum over the charge;
+its critical line is the source's, and the transition is of third order. The statement that
+`Re A = Re B` is the only case of equal limits for `SU(N)` and `U(N)` is false.
 
 ## The claim
 
@@ -53,6 +57,53 @@ standard axioms only.
   holds up to `e^{O(N)}`. It is therefore a statement about `N⁻² log`, and is not formalized
   separately.
 
+### At a fixed real coupling
+
+| Statement | Declaration |
+|---|---|
+| `v_n (n+q+β_n+β_{n−1}) = n` and `t(1−v_n)(1−v_{n+1}) = β_n(β_n+q)`, where `v_n = n/(n+q)·H_{n+1}H_{n−1}/H_n²`, `β_n = θ log(H_{n+1}/H_n)`, `q ≥ 1` | `vSeries_mul`, `one_sub_vSeries_mul` |
+| The series converge for all real `h`; `β_n ≥ 0`, `0 ≤ v_n < 1` | `evalR_seriesH`, `realBeta_nonneg`, `realV_lt_one` |
+| **Every real `h`, `q/N → x > 0`: `N⁻² log H_N → Φ(h,x)`**, `h²/4 = K(1/(1+K) + x/(1−K))²`, `0 ≤ K < 1`, `Φ = ½[(1+2x)log(1−K) + (x²+2x)log(1+K) − (1+x)² log(((1−K)+x(1+K))/(1+x))] + K/(1+K)² + 2xK/(1−K) − xK/(1+K)` | `exists_tendsto_log_seriesH`, `tendsto_log_realH`, `limitF` |
+| **`N⁻² log H_N → h²/4 − P(x)` if `0 < x < 1`, `h² < (1 − x^{1/3})³`** | `tendsto_log_seriesH_rpow` |
+| `N^{−2} log(N^{qN} A_N(q)) → f(x)` (`ANq_as`, with error `o(N²)` in the exponent) | `tendsto_log_coeffA` |
+
+### The `SU(N)` integral
+
+`Z_{SU(N)}` and `Z_{U(N)}` are the integrals over the Haar measure; the first table identifies them
+with the source's series `SUN_integral_1` (`sunSeries`) and its term of charge zero (`unValue`), for
+which the second table is stated.
+
+| Statement | Declaration |
+|---|---|
+| `∫_{SU(N)} (Tr U)^{r+qN} conj(Tr U)^r dU = Q_N(r,q)` (`Q_def_app`), and zero for exponents that differ modulo `N` | `integral_trace_pow`, `integral_trace_pow_eq_zero` |
+| **`∫_{SU(N)} exp[(Nh/2)(e^μ Tr U + e^{−μ} Tr U†)] dU` is the series `SUN_integral_1`**, `N ≥ 1`, all real `h`, `μ` | `integral_exp_eq_sunSeries` |
+| The same integral over `U(N)` is the term of charge zero | `integral_exp_eq_unValue` |
+| With sources `A = e^μ C`, `B = e^{−μ} C^{−1}`, `det C > 0`, any complex matrix `C`: over `SU(N)` the series at `μ + N^{−1} log det C`, over `U(N)` independent of `C` and `μ` | `integral_exp_source_eq_sunSeries`, `integral_exp_source_eq_unValue` |
+| Limits of `N⁻² log` of the Haar integrals | `tendsto_log_integral_SU`, `tendsto_log_integral_U` |
+| Gross–Witten–Wadia: over `U(N)` the limit is `h²/4` for `0 < h < 1` and `h − ½ log h − ¾` for `h ≥ 1` | `tendsto_log_integral_U_of_lt`, `tendsto_log_integral_U_of_ge` |
+
+| Statement | Declaration |
+|---|---|
+| `T_N(q) T_N(q+2) ≤ T_N(q+1)²` for `T_N(q) = (Nh/2)^{qN} A_N(q) H_N(h,q)` | `chargeTerm_logConcave` |
+| **`h > 0`, any real `μ`: `N⁻² log Z_{SU(N)} → sup_{x>0} (\|μ\|x + x log(h/2) + f(x) + Φ(h,x))`** (`Fren_sun2`) | `tendsto_log_sunSeries` |
+| `N⁻² log Z_{U(N)}` converges to the same supremum at `μ = 0` | `tendsto_log_unValue` |
+| `Z_{SU(N)}/Z_{U(N)} → 1` if `h e^{1+\|μ\|} < 2` | `tendsto_sunSeries_div` |
+| At `μ = 0` the limits for `SU(N)` and `U(N)` agree for every `h ≥ 0` | `tendsto_log_sunSeries_sub_of_zero` |
+| The same for `A = diag(2, ½, 2, ½, …)`, `B = A⁻¹` | `tendsto_log_sunSeriesDiag_alt` |
+
+### The critical line and the order of the transition
+
+`F(h,μ)` is the supremum above, `ψ(x) = x log(h/2) + f(x) + Φ(h,x)`, and
+`μ_c(h) = log((1+√(1−h²))/h) − √(1−h²)` for `0 < h < 1`, `μ_c = 0` for `h ≥ 1`.
+
+| Statement | Declaration |
+|---|---|
+| `ψ'' = log(x(1+K)/((1−K)+x(1+K))) < 0`, `ψ'(x) → −μ_c(h)` as `x → 0` | `hasDerivAt_slopeF`, `curvF_neg`, `tendsto_slopeF` |
+| **`F(h,μ) = F(h,0)` if and only if `\|μ\| ≤ μ_c(h)`** (`critical_line`) | `freeEnergy_eq_iff` |
+| For `\|μ\| > μ_c` the supremum is attained, at the one `x₀ > 0` with `ψ'(x₀) = −\|μ\|` | `exists_slopeF_eq`, `freeEnergy_eq_of_slope` |
+| For `0 < h < 1`, `μ > 0`: `∂_μ F` is the charge density `x₀` (zero up to `μ_c`), `∂_μ² F` exists and is continuous, also at `μ_c` | `hasDerivAt_freeEnergy`, `hasDerivAt_chargeDensity`, `continuousAt_susceptibility` |
+| **The difference quotient of `∂_μ² F` at `μ_c` is zero on the left and tends to `+∞` on the right**: the transition is of third order | `third_left`, `tendsto_third_right` |
+
 ## The proof
 
 1. By multilinearity in the rows, `A_N(q) H_N = det[I_{q+i−j}(t)]_{i,j<N}` with
@@ -72,6 +123,62 @@ standard axioms only.
    `∂_x^m W = (−1)^m 2 ∏_{i=1}^{m−1}(2θ+i) [w^m θW]`. At `x = 0`, `w = (1−4T)^{−1/2}` and
    `W = (w−1)/2`, so all coefficients are products, and they are those of `Px_def`:
    `[T^{k+1} x^j] W = (−1)^j (2k+j+1) Ω(k,j+1)`.
+
+### The proof at a fixed real coupling
+
+1. The Toda equation says `θβ_n = t(v_{n+1} − v_n)` and `θv_n = v_n(β_n − β_{n−1})`. Differentiating
+   the second recurrence of the table at `n` gives `t[(1−v_{n+1})X_n − (1−v_n)X_{n+1}] = 0`,
+   `X_n = v_n(n+q+β_n+β_{n−1}) − n`, so both recurrences follow by induction on `n` from the Bessel
+   equation at `n = 0`.
+2. `β_n` vanishes at `t = 0` and has a positive derivative at each of its zeros. Hence `β_n ≥ 0`,
+   and then `v_n < 1`.
+3. The recurrences are monotone. The largest limit point `c` of `β_n/n` satisfies
+   `c(c+x) ≤ (h²/4) g(x+2c)²`, `g(σ) = σ/(1+σ)`, the smallest one the reverse inequality, and
+   `c(c+x)/g(x+2c)²` is strictly increasing. So `β_n/n` and `v_n` converge.
+4. `(θ log H_n)' = v_n ∈ [0,1)` and `(log H_n)' = t⁻¹ θ log H_n ∈ [0,1]` are integrated in `K` by
+   dominated convergence.
+5. The double series of `h²/4 − P(x)` converges absolutely if `h² < (1−x^{1/3})³`; the polynomial
+   relations of its generating functions identify its sum with `Φ`.
+6. For the free energy, charges `q ≥ e^{1+|μ|}hN` are negligible, charges of order `N` are covered by
+   4, and charges `o(N)` by `log T_N(0) ≤ 2 log T_N(p) − log T_N(2p)`.
+
+### The proof for the Haar measure and the transition
+
+1. `(Tr U)^k = Σ_λ d_λ χ_λ(U)`, by the decomposition of `(ℂ^N)^{⊗k}` under `S_k`. The average
+   `∫ U^{⊗k} X U^{⊗k†} dU` commutes with the commutant of `S_k`, which acts irreducibly on the
+   multiplicity space of `λ`; Schur's lemma gives the orthogonality of the `χ_λ`, `λ ⊢ k`. Degrees `r`
+   and `r + qN` are compared by `χ_{λ+q^N}(M) = (det M)^q χ_λ(M)`, from the Weyl character formula.
+2. `C^{⊗k}` commutes with that average and with the projections, so `C` and `C^{−1}` cancel for
+   characters of equal degree. For non-unitary `C` the determinant rule follows from the diagonal case
+   by Schur's triangular form and continuity.
+3. The exponential series are integrated term by term, and the center removes exponents that differ
+   modulo `N`.
+4. `ψ` is strictly concave, so the maximizer leaves `x = 0` when `|μ|` exceeds `−ψ'(0+)`. By the
+   inverse function theorem `x₀' = −1/ψ''(x₀)`, which tends to zero as `x₀ → 0` like
+   `1/|log x₀|`, slower than `μ − μ_c`.
+
+## The conjecture on `Re A = Re B`
+
+The source: "Probably, there is only one such case when integrals are equal for all values of `h`,
+namely `Re A = Re B`" (Introduction); "we *conjecture* that this limit differs for two groups unless
+`Re A = Re B`" (Summary).
+
+All of the following is proved in Lean for the Haar integrals.
+
+* **`Re A = Re B` is not necessary.** For `A = diag(2, ½, 2, ½, …)`, `B = A^{−1}` and even `N` the two
+  limits agree for every `h > 0` (`tendsto_log_integral_alt_SU`, `tendsto_log_integral_alt_U`), while
+  every diagonal entry of `Re A` differs from that of `Re B` (`re_altMatrix_ne`). Already at finite `N`
+  sources `C`, `C^{−1}` with `det C = 1` drop out of the `SU(N)` integral
+  (`integral_exp_source_eq_sunSeries_of_det`).
+* **`Re A = Re B` is not sufficient if complex sources are allowed.** For `A = i e^μ`, `B = −i e^{−μ}`
+  both real parts vanish. Along `N ≡ 0 mod 4` the limits are `F(h,μ)` and `F(h,0)`
+  (`tendsto_log_integral_I_SU`, `tendsto_log_integral_I_U`), which differ for `h ≥ 1`, `μ ≠ 0`
+  (`freeEnergy_lt_of_one_le`).
+* **The condition for these sources is `det A = det B`.** For `A = e^μ C`, `B = e^{−μ} C^{−1}`,
+  `det C > 0` and `ν = μ + N^{−1} log det C` independent of `N`, the limits are `F(h,ν)` and `F(h,0)`
+  (`tendsto_log_integral_source_SU`, `tendsto_log_integral_source_U`). They agree for all `h > 0` if
+  and only if `ν = 0`, and for `ν ≠ 0` they differ at every `h ≥ 1` (`forall_freeEnergy_eq_iff`,
+  `freeEnergy_lt_of_one_le`). Sources with `AB` not a multiple of the identity are not treated.
 
 ## Numerical checks
 
@@ -98,8 +205,6 @@ Toda equation are the most likely places for an equivalent statement.
 
 ## Open
 
-* A limit of the function `N⁻² log H_N(h, xN)` at fixed real `h`. It needs bounds on the
-  coefficients uniform in `N`.
-* The higher orders in `N⁻²`. The recursion of step 2 determines them.
-* The large-`N` partition function of `SU(N)`, that is the sum over `q`, and its third-order
-  transition (Section 3 of the source).
+* `P(x)` at fixed `h` beyond `h² < (1 − x^{1/3})³`; the limit there is `Φ`, but the domain of convergence
+  of the series was not determined.
+* The higher orders in `N⁻²`, and the error `e^{O(N)}` in `ANq_as`.

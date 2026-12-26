@@ -374,6 +374,32 @@ theorem norm_one_sub_le_of_centerCharge (hAB : Disjoint A B) (hAC : Disjoint A C
   have h9 := hinv (w := z'.toMul ^ ((-1 : ℤˣ) : ℤ)) (A ∪ B)
   exact h7 (h8.trans h9.symm) h8 hω h4
 
+/-- **A charge is seen as well as the 't Hooft line has a mean value.** Let `Ω` be invariant under
+the gauge transformation by `z` in the centre at the vertices in `W`. Then every `ψ` with
+`ψ(g) = ω ψ(z_W g)`, `|ω| ≤ 1`, satisfies `|1 - ω| |⟨Ω, T_C(z) Ω⟩| ≤ δ₁ + δ₂`, with the trace norms
+`δ₁` and `δ₂` of the differences of the states of `Ω` and `ψ` on `A ∪ B` and on `B ∪ C`. -/
+theorem norm_one_sub_mul_norm_inner_le_of_centerCharge (hAB : Disjoint A B) (hAC : Disjoint A C)
+    (hBC : Disjoint B C) (hW : Λ.crossing W ⊆ A ∪ B ∪ C)
+    {Ω : EuclideanSpace ℂ (Config fun _ : E ↦ G)} {z : Subgroup.center G}
+    (hinv : ∀ g : E → G,
+      Ω (gaugeAct (Λ := Λ) (fun v ↦ if v ∈ W then (z : G) else 1) g) = Ω g)
+    {ψ : EuclideanSpace ℂ (Config fun _ : E ↦ G)} {ω : ℂ} (hω : ‖ω‖ ≤ 1)
+    (hψ : ∀ g : E → G, ψ g =
+      ω * ψ (gaugeAct (Λ := Λ) (fun v ↦ if v ∈ W then (z : G) else 1) g)) :
+    ‖1 - ω‖ * ‖⟪Ω, toEuclideanLin (place C
+      (shiftMatrix C fun e ↦ (loopConfig Λ W z e : G))) Ω⟫_ℂ‖ ≤ annulusDistance A B C Ω ψ := by
+  have hC : Disjoint (A ∪ B) C := Finset.disjoint_union_left.2 ⟨hAC, hBC⟩
+  obtain ⟨z', rfl⟩ := (Additive.toMul (α := Subgroup.center G)).surjective z
+  have h4 := place_shiftMatrix_eq hC hW hψ
+  have h5 := place_shiftMatrix_eq (ω := 1) hC hW fun g ↦ by rw [hinv, one_mul]
+  rw [one_smul] at h5
+  rw [← (zpow_loop z').1, ← (zpow_loop z').2] at h4 h5
+  rw [← (zpow_loop z').1]
+  have h6 := isUnitaryFamily_shiftMatrix (G := G) (Λ := Λ) C W 1
+  have h7 := isUnitaryFamily_shiftMatrix (G := G) (Λ := Λ) (A ∪ B) W (-1)
+  have h8 := norm_one_sub_mul_norm_inner_le (Ω := Ω) (ψ := ψ) (ω := ω) (z := z') hAB hAC hBC h6 h7
+  exact h8 h5 hω h4
+
 end Regions
 
 /-! ### Ground states of the quantum double -/

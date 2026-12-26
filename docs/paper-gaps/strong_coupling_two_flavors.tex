@@ -1,0 +1,74 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Two-Flavor Strong Coupling QCD: Derivation of the Model}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source}
+
+Pattanaik and Unger, arXiv:2212.11328 and arXiv:2112.11875, for the gauge group
+$SU(3)$ and two flavors of staggered quarks in the chiral limit. They obtain
+92 states for each site and the Hamiltonian
+\[
+  \hat{\mathcal H}=\frac12\sum_{\langle x,y\rangle}\sum_{i}
+  \bigl(\hat J^+_{i,x}\hat J^-_{i,y}+\hat J^-_{i,x}\hat J^+_{i,y}\bigr),
+  \qquad i\in\{\pi^+,\pi^-,\pi_U,\pi_D\},
+\]
+from Grassmann integration, and state that there is no sign problem.
+
+\section{Deviation}
+
+The formalization starts from a Fock space and does not derive it from the path
+integral. The derivation is as follows.
+
+\paragraph{Static line.}
+In the continuous time limit a site interacts with its neighbors only through
+single pions, and its action between them is
+$S=\sum_t\bar\chi_t(U_t\chi_{t+1}-U_{t-1}^\dagger\chi_{t-1})$ up to
+normalization. It couples $\bar\chi$ at even times to $\chi$ at odd times and
+conversely. So $\chi$ is one fermion mode $e$ at all even times and another mode
+$o$ at all odd times, for each flavor and color, and $\bar\chi$ is conjugate to
+the mode of the other parity. With two flavors and three colors a site has the
+12 modes $e_{fc}$, $o_{fc}$. The integral over the static gauge field projects on
+color singlets.
+
+\paragraph{Pion exchange.}
+The integral over a spatial link gives at lowest order
+$\frac1{N_c}\sum_{f,g}(\bar\chi_f\chi_g)(x)\,(\bar\chi_g\chi_f)(y)$ at equal times.
+By the first step $\bar\chi_f\chi_g$ is $\sum_co^\dagger_{fc}e_{gc}$ at even times
+and $\sum_ce^\dagger_{fc}o_{gc}$ at odd times, up to one common factor. After
+exchanging the names of $e$ and $o$ on the odd sites the exchange is
+$\frac1{N_c}\sum E_{ab}(x)E_{ba}(y)$ with
+$E_{ab}=\sum_c\psi^\dagger_{ac}\psi_{bc}$ and one label of each parity. Hence
+$\hat J=E_{ab}/\sqrt{N_c}$. A common sign of the exchange does not matter, since
+closed configurations on a bipartite lattice have an even number of exchanges.
+
+\paragraph{Hadron states.}
+The singlets with $k$ quarks of each color have the dimensions
+$1,20,50,20,1$ for $k=0,\dots,4$, in sum 92. The baryon number is $k-2$ up to a
+convention of sign, which does not affect the results.
+
+\section{Verification}
+
+A numerical evaluation of the Haar and Grassmann integrals of one site agrees with
+the traces of products of the $E_{ab}$ for $SU(2)$ and $SU(3)$ in the sectors
+$B=-1,0,1$; see \texttt{docs/conjectures/strong\_coupling\_two\_flavors.md}.
+The matrix elements printed in the source agree with the model for a single pion
+charge and in one mixed case. They differ in others: for a pion added to a state
+with one pion that shares a quark label the source has $1$ and the model
+$\sqrt6/3$, and for $B=\pm1$ the printed values $2/\sqrt5$ and $-\sqrt3/6$ do
+not occur between normalized states of the model. The source does not state the
+normalization of its states. The theorems therefore concern the model derived
+above, not the matrices of the source.
+
+\end{document}

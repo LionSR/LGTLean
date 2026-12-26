@@ -27,9 +27,9 @@ that arise. These trails can be oriented independently of each other
 (`ManyBody.EulerianState.exists_colouring_of_involutive`), and the difference of two orientations
 gives the sum of `β` on the walk.
 
-The bound is not sharp for every graph: two copies of `K₅` without an edge, joined by two edges, have
-46 relations by computer, and `|V| + 2 = 12`. For 4-edge-connected graphs there is equality, by a
-proof on paper that is described in `docs/conjectures/valence_bond_independence.md`.
+The bound is not sharp for every graph: two copies of `K₅` without an edge, joined by two edges,
+have 46 relations by computer, and `|V| + 2 = 12`. For 4-edge-connected graphs there is equality,
+see `LGTLean/Net/EulerianRank.lean`.
 
 The file mentions no gauge theory and is to be moved to QICLean.
 
@@ -107,7 +107,7 @@ def at' (ends : E → Bool → V) (d : E × Bool) : V :=
   ends d.1 d.2
 
 /-- **A graph with four edge ends at every vertex.** -/
-def IsFourRegular [DecidableEq E] (ends : E → Bool → V) : Prop :=
+def IsFourRegular (ends : E → Bool → V) : Prop :=
   ∀ v, #{d : E × Bool | at' ends d = v} = 4
 
 omit [Fintype E] in
@@ -655,8 +655,8 @@ theorem finrank_span_ket_add_le [LinearOrder E] [Nonempty V] {ends : E → Bool 
 def unit (a b : ℕ) (i : Bool) : ZMod a × ZMod b :=
   if i then (1, 0) else (0, 1)
 
-/-- **The square lattice on an `a × b` torus.** Its vertices are the crossed plaquettes and its edges
-the sites of the checkerboard lattice; the edge `(x, i)` joins `x` to the next vertex in the
+/-- **The square lattice on an `a × b` torus.** Its vertices are the crossed plaquettes and its
+edges the sites of the checkerboard lattice; the edge `(x, i)` joins `x` to the next vertex in the
 direction `i`. -/
 def torusEnds (a b : ℕ) (e : (ZMod a × ZMod b) × Bool) (t : Bool) : ZMod a × ZMod b :=
   if t then e.1 + unit a b e.2 else e.1
