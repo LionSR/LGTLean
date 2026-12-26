@@ -17,9 +17,10 @@ flux `W` (`exists_card_fragment_le_flux`).
 (`main.tex`, lines 497-506; the figure has the circumference 6 and `W / X = 0.4`). The theorem is
 this conclusion for the fragments, by another route. The source samples the values of the single
 `Q_φ` and takes them as independent (line 491), and from this it concludes that every set of states
-with given values of all `Q_φ` is exponentially small (line 506). **This intermediate claim is not
-proved here**: such a set is a union of fragments, so the claim is stronger than the theorem. As in
-line 490 of the source, only the flux is fixed, and not the second global charge `𝒬`.
+with given values of all `Q_φ` is exponentially small (line 506). That claim is stronger, since such
+a set is a union of fragments. It is proved in `LGTLean/Models/BilayerDimer/LabelSets.lean`, for
+fluxes proportional to the length. As in line 490 of the source, only the flux is fixed, and not the
+second global charge `𝒬`.
 
 For `W = 0` the source comes to the opposite conclusion; see
 `LGTLean/Models/BilayerDimer/FluxFreeSector.lean`, where `𝒬` is fixed as well.
