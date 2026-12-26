@@ -290,7 +290,8 @@ private theorem torus_sizes {k θ ε x y w s S₀ n₁ B : ℝ} {p : ℕ} (hk : 
 variable (R b) in
 /-- **A metastable string of flux** in the representation `A` on the torus, between static charges
 at the ends of the segment of length `ℓ` that starts at `x₀` in the direction `ν`. The state `Φ` is
-normalized and in the sector of the static charges. With
+normalized, in the sector of the static charges and in the domain of the energy, and its
+idle factors are in their idle states. With
 `X = e^{-c min(M / (a C(A)), a C(A) / θ)}` and a speed `w`, for all times `s ≥ 0`
 
 * the mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices changes by at
@@ -308,6 +309,9 @@ structure IsMetastableString (C : ι → ℝ) (o : Σ J, d J × d J) (A : ι)
       ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n)} (hHs : IsSelfAdjoint Hint)
     (Φ : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n)) : Prop where
   norm_eq_one : ‖Φ‖ = 1
+  domain : ∃ φ : ConfigL2 (TorusSite dim L) ((Σ J, d J × d J) × Finset n),
+    ∀ z, φ z = torusEnergy n C f a M z * Φ z
+  idle : ∀ z, Φ z ≠ 0 → ∀ u, z ∈ idleSet o ∅ u
   chargePair : IsChargePair R b (FermionFock.basis n) (hypercubicTorus L dim)
     (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L)) (Pi.single α 1)
     (Pi.single γ 1) Φ
@@ -406,7 +410,7 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
       card_le := card_fermionSites_le card_links_hypercubicSquares }
   have hJ₁ : ((12 * dim ^ 2 : ℕ) : ℝ) * Real.exp (4 : ℕ) * (2 * N * θ) = k * θ := by
     rw [hk, torusStrength]; ring
-  obtain ⟨Φ, hΦ, hΦW, hclose, hdyn⟩ := hR.exists_metastable hUn (by positivity) (by positivity)
+  obtain ⟨Φ, hΦ, hΦd, hΦW, hclose, hdyn⟩ := hR.exists_metastable hUn (by positivity) (by positivity)
     (by rw [hJ₁]; linarith) (isOnSite_quarkNet hU hl hr hb) (m := ⌊M / (a * C A)⌋₊)
     fun Z hZ ↦ by
       have h1 : stringCard (torusString x₀ ν ℓ) Z ≤ Z.card := by
@@ -475,9 +479,14 @@ private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ 
     rw [hK₂1]
     calc _ = 4 * K₁ * (θ * s * (1 + w * s) ^ dim * X) + 16 * k * (θ / (a * C A)) := by ring
       _ ≤ _ := by nlinarith [mul_nonneg hK₁0 h7, mul_nonneg hk0.le h8]
-  refine ⟨Φ, hΦ, ?_, ⟨Ω, hΩ, hΩs, hΩr, fun Y B hB ↦ (hclose Y B hB).trans ?_⟩,
+  refine ⟨Φ, hΦ, hΦd, mem_idleStates.1 (hΦW (idleStates o ∅) isClosed_idleStates
+    (fun Z T hT ψ hψ ↦ apply_mem_idleStates hT hψ) (mem_idleStates.2 fun z hz u ↦ ?_)), ?_,
+    ⟨Ω, hΩ, hΩs, hΩr, fun Y B hB ↦ (hclose Y B hB).trans ?_⟩,
     fun Y B hB s hs ↦ (hdyn' Y B hB s hs).trans ?_, fun s hs v ↦ ?_,
     fun s hs e J hJ ↦ ?_⟩
+  · rcases u with e | v
+    · exact (hΩr z hz).idle e (Finset.mem_univ _)
+    · exact congrArg Prod.fst ((hΩr z hz).site v (Finset.mem_univ _))
   · let W := chargePairSpace R b (FermionFock.basis n) (hypercubicTorus L dim)
       (fun _ ↦ FermionFock.matter D) A x₀ (x₀ + Pi.single ν (ℓ : ZMod L))
       (Pi.single α (1 : ℂ)) (Pi.single γ (1 : ℂ))
@@ -594,8 +603,13 @@ theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unita
     rw [div_mul_eq_mul_div, div_div_div_cancel_right₀ hθn]
   have h2 : a / θ * C A / 1 = a * C A / θ := by rw [div_one, div_mul_eq_mul_div]
   have h3 : 1 / (a / θ * C A) = θ / (a * C A) := by rw [div_mul_eq_mul_div, one_div_div]
-  refine ⟨Φ, H.norm_eq_one, H.chargePair, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
+  refine ⟨Φ, H.norm_eq_one, ?_, H.idle, H.chargePair, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
     fun s hs e J hJ ↦ ?_⟩
+  · obtain ⟨φ, hφ⟩ := H.domain
+    refine ⟨(θ : ℂ) • φ, fun z ↦ ?_⟩
+    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hφ, hd]
+    push_cast
+    ring
   · have h4 := H.near
     rwa [h3] at h4
   · have h4 := H.dynamics Y B hB (θ * s) (by positivity)
