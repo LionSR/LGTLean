@@ -338,4 +338,5 @@ Notes:
 - `strong_coupling_two_flavors.tex` (scope restriction, open): arXiv:2212.11328 and
   arXiv:2112.11875 state that two-flavor strong coupling QCD in continuous time
   has no sign problem. Negative weights are proved for a Fock space model of the
-  sites; its derivation from the lattice path integral is on paper.
+  sites; its derivation from the lattice path integral is on paper. The same model with three
+  flavors is used without a separate numerical check of the site integrals.

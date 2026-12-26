@@ -23,8 +23,9 @@ site with such strange labels are the two-flavor states with `3` or `2` quarks o
 (`trace_lightPionProduct`), so the example is that of `weight_exchanges`.
 
 **Scope restriction (content of the sites):** the weight is summed over all hadron states of a site
-with given numbers of quarks with the labels `s, s'`, not over these numbers. The sum over them is
-treated numerically in `docs/conjectures/strong_coupling_two_flavors.md`.
+with given numbers of quarks with the labels `s, s'`, not over these numbers. An example that is
+negative after the sum over all hadron states is in
+`LGTLean/StrongCoupling/ThreeFlavorsPlaquette.lean`.
 -/
 
 open Finset
