@@ -3995,7 +3995,8 @@ The same in every dimension, for a cross section of any size (`Reduction/{Charge
 [`conjectures/filling_index.md`](conjectures/filling_index.md)): for `L ≥ L₀(N, d, β₀, Δ)` a ground state on `(ℤ/L)^d`
 with the gap `Δ` on the gauge-invariant states has an integer number of baryons in every layer
 (`LGT.YangMills.IsLinkBasis.exists_dvd_of_gap_torus`). The files in `Reduction/` mention no gauge theory and are to be
-moved to QICLean. Left: several nearly degenerate vacua.
+moved to QICLean. With several vacua their number is a multiple of the denominator of the number of baryons per layer
+(`Reduction/{LowSpaceClustering,RingVacua}.lean`, `LGT.YangMills.IsLinkBasis.exists_dvd_card_mul_of_gap_torus`).
 
 Quarks with a small staggered mass at strong coupling (`Reduction/{VacuumPair,VacuumPairGap,VacuumExchangeSpace}.lean`,
 `Models/YangMills/{PatternMass,PatternMassSpace}.lean`, `Examples/{PatternMassTerms,MassiveVacuum,MassiveVacuumTorus}.lean`,
