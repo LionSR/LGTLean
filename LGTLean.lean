@@ -80,6 +80,7 @@ import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThermalAreaLaw
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
@@ -241,6 +242,7 @@ import LGTLean.Models.SU2Lattice.SpinNetwork
 import LGTLean.Models.SU2Lattice.SpinTail
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
 import LGTLean.Models.SU2Lattice.Untruncated
+import LGTLean.Models.ScalarMatter.ThermalState
 import LGTLean.Models.Schwinger.Cutoff
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.Schwinger.DiracSea
@@ -492,6 +494,13 @@ import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
+import LGTLean.Reduction.Thermal.AreaLaw
+import LGTLean.Reduction.Thermal.FluxEntropy
+import LGTLean.Reduction.Thermal.GibbsState
+import LGTLean.Reduction.Thermal.MutualInformation
+import LGTLean.Reduction.Thermal.OnsiteEnergy
+import LGTLean.Reduction.Thermal.RegisterAreaLaw
+import LGTLean.Reduction.Thermal.SectorEntropy
 import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.UniformSystem
