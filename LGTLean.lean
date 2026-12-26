@@ -634,6 +634,7 @@ import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FrozenFamily
 import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
+import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
@@ -1523,6 +1524,7 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
