@@ -4375,11 +4375,9 @@ preserves the energies and the gauge transformations (`Models/YangMills/{SiteBri
 `Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string; record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For `D ≥ 2` and a string along an axis there is
 a paper argument, not yet in Lean: [`conjectures/string_lifetime.md`](conjectures/string_lifetime.md).
-Lemma 1 of that note, for labels on the torus `(ℤ/L)^D`, `2 r < L`, is in Lean (`Models/YangMills/StringGap.lean`,
-`LGT.YangMills.exists_stringGap`), with the Gauss law of the centre for the labels (`Models/YangMills/CentralCharge.lean`), the
-combinatorics in `Gauge/Lattices/TorusString.lean`, and the fact that the defining representation of `SU(N)` is the only irreducible
-one with the Casimir number `C_F` and the triality one (`Realization/FundamentalUniqueness.lean`,
-`LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in `Realization/InvariantTensor.lean`, for QICLean).
+The defining representation of `SU(N)` is the only irreducible one with the Casimir number `C_F` and the triality one
+(`Realization/FundamentalUniqueness.lean`, `LGT.RepFunctions.eq_fundamental_of_casimir_eq`; invariant tensors of `sl_N` in
+`Realization/InvariantTensor.lean`, for QICLean).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
