@@ -149,12 +149,12 @@ The steps of the proof of the densities:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a plan with one open step); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
 of a few baryons with an error that is not proportional to the volume.
 
-## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
+## 6. The crystal for `d = 1`, `k = 1`: a plan
 
-**Not in Lean.** This section is a plan with the arguments; the constants were not worked out.
+**Not in Lean, and not a complete proof.** This section is a plan with the arguments; the constants were not worked out, and step 3 needs a stability theorem that is not proved (see the correction there).
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
 vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
@@ -165,7 +165,7 @@ vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies betwee
 *The energies.* Relative to `n_z = 1` a vertex `z` with `n_z = 0` costs `h/2` and one with `n_z = 2` costs `W - h/2`. The number of `z` with `n_z ≠ 1`, that is of equal neighbours in a word of `ℓ` letters `0, 1` on a ring, is even for even `ℓ`. So the lowest
 energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)`: a removed baryon, or one more.
 
-*Step 1: four Schrieffer–Wolff steps instead of two.* After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
+*Step 1: four Schrieffer–Wolff steps instead of two* (now in Lean: `LGT.PatternGap.exists_effective_stage`). After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
 change the terms between the states without energy by the square of the creators, `O(a⁶J)`.
 
 *Step 2: the terms up to the fourth order need no rearrangement.* Between the states without energy they are functions `g_X(ν)` of the filling, since fillings are not connected. Write `g_X = Σ_{S ⊆ X ∩ A} c_X(S) ν_S`, `ν_S = Π_{i ∈ S} ν_i`. The sum over `X` is the
@@ -178,6 +178,11 @@ function `Φ₀ + κ₁ Σ_i ν_i + W Σ_z ν_i ν_{i+1}` for every filling, and
 `Σ_X V_X = Σ_X ½ (V_X + T_S V_X T_S^*)`,
 
 and the term `½(V_X + T_S V_X T_S^*)`, on the sites `X ∪ SX`, has the value `½(α_X + δ_X + α_X - δ_X) = α_X` in both patterns. This is the telescoping of the differences. The size of the terms grows by a constant factor.
+
+*Correction (2026-12-26): once is not enough.* An earlier version of this section stopped here. The stability theorem is an iteration, and its hypothesis `LGT.PatternGap.IsPatternSpace.scalar` is on every operator of the local spaces, not only on the terms at the start. The
+products of symmetrized terms that a step creates need not have equal values in the two patterns, and the translation, unlike a symmetry that acts at each site, cannot be made a condition on the local spaces. So the theorem in Lean cannot be applied as it is. The
+symmetrization has to be repeated in every step. This should be possible: the new terms again go to each other under the translation, `|X ∪ SX| ≤ 2|X|`, for a connected `X` larger only by a constant number of sites, and the creators decrease quadratically
+(`LGT.PatternGap.IsStage.exists_next`), so a constant factor in each step does no harm. It needs a version of `IsStage.exists_next` and of its iteration for families that are equivariant, with an equivariant remainder. That is not written out.
 
 *Step 4: the transformed Hamiltonian commutes with the translation.* Each step is the exponential of a sum of explicit local terms, which go to each other under the translation if the terms before the step do; so do the terms after the step, which are convergent series of
 commutators. For the effective terms this is `LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`; for the steps themselves the statement of `exists_next` has to be extended.
