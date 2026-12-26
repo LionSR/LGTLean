@@ -277,6 +277,7 @@ import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
 import LGTLean.Examples.PEPS.FermionicSU2Vertex
 import LGTLean.Examples.PEPS.FermionicU1Rotation
 import LGTLean.Examples.PEPS.FermionicU1Vertex
+import LGTLean.Examples.PEPS.GaugeTheoryGroundStates
 import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
 import LGTLean.Examples.PEPS.GaussianU1BCSFunctions
@@ -2255,6 +2256,7 @@ import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
+import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
@@ -2322,6 +2324,7 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.RegisterGap
 import LGTLean.Reduction.RingFilling
 import LGTLean.Reduction.RingVacua
 import LGTLean.Reduction.ScalarMatterRemoval
@@ -2452,6 +2455,11 @@ import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
+import LGTLean.States.GroundStatePEPS.GaugeTheory
+import LGTLean.States.GroundStatePEPS.GaussLaw
+import LGTLean.States.GroundStatePEPS.Grid
+import LGTLean.States.GroundStatePEPS.LocalConstraint
+import LGTLean.States.GroundStatePEPS.PolynomialPEPS
 import LGTLean.States.InvariantDecomposition
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry

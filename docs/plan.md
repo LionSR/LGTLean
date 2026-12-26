@@ -3619,6 +3619,18 @@ volume; the two are not unified:
   with `|m_x|` at least of the order of the gap, the upper bound of the potential for `β ≠ 0`, the
   gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
   decay of its correlations (all above)
+- [x] ground states in 2+1 dimensions are gauge-invariant projected entangled pair states of
+  polynomial bond dimension: for an abelian group with finitely many fluxes on a link, at every
+  coupling at which the Hamiltonian is gapped, `‖Ψ - Ω‖ ≤ 2/L` with bond dimension `C L^c` and Gauss'
+  law exactly (`States/GroundStatePEPS/*.lean`, `exists_isLinkPEPS_of_isGapped`); a gap among the
+  physical states is enough (`exists_isLinkPEPS_of_physical_gap`, `Reduction/PenalizedGap.lean`); at
+  strong coupling without hypotheses (`Reduction/RegisterGap.lean`, `exists_isLinkPEPS_strongCoupling`),
+  for `ℤ_N` and for `U(1)` with truncated fluxes (`Examples/PEPS/GaugeTheoryGroundStates.lean`). The
+  input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
+  modules of TNLean to the import closure of the library, which are compiled on the first build. For compact groups and light
+  fermions see `States/PEPS/`; the definition `IsLinkPEPS` is to be expressed by the one used there
+- [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
+  and with the norm of the on-site terms; with matter; for nonabelian groups
 - [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
   `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
   stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
