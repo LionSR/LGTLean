@@ -106,7 +106,9 @@ For every compact matrix group with canonical fermions, on a finite lattice of a
 
 *The tails for several vacua.* A function `g(f_e)` of a height can map one vacuum to another one. So the variance is replaced by `‖ψ‖² - ‖P_W ψ‖²`, `ψ = g(f_e) Ψ_j`, and `‖P_W ψ‖` is the overlap with a normalized vector of `W`, for which (M) is used (`LGT.LocalCutoff.exists_norm_cut_height_sq_le_of_gapAbove`).
 
-**Not in Lean** for gauge theories: the gap `Δ/2` of `H + h_j`, (M) from the translations of the torus, the area law for `H + h_j`, and the entropy after a nearly local operator (next section).
+*The gap of `H + h_j`* is proved in the general setting of `LGT.FluxTail.IsGappedGroundSpaceOn` (`LGT.FluxTail.IsGappedGroundSpaceOn.exists_isGappedGroundStateOn_penalty`): with `λ ≥ 4 Δ/ε²` and `σ = δ + λ η²/2 + ⟨v_j, h_j v_j⟩` there is a ground state `χ_j` on `K` with the gap `Δ - 2 σ`, and `Δ (1 - |⟨v_j, χ_j⟩|²) ≤ σ`. (M) passes from `v_j` to `χ_j` by `LGT.FluxTail.norm_sq_cut_le_of_overlap`.
+
+**Not in Lean** for gauge theories: the application of the last statement to the operators of `Examples/GaugeOrderParameter.lean`, (M) from the translations of the torus, the area law for `H + h_j`, and the entropy after a nearly local operator (next section).
 
 ### Step 3 with infinitely many states at a site
 
