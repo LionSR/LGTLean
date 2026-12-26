@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.TouchingCount
 import LGTLean.Models.Schwinger.Defs
 import LGTLean.Models.SU2Lattice.Screening
 import LGTLean.Models.SU2Lattice.StrongCouplingGap
@@ -21,13 +22,22 @@ costs at least `M` and one spin `1/2` on a link `3 g²/8`. If the hopping amplit
 couplings are small compared with `Δ`, there is a unique ground state `ψ`, with a gap that does not
 depend on the volume, and `ψ` is gauge invariant.
 
-**The open chain.** Let `|t_e| ≤ t₀` and `160 √2 e t₀ < Δ`, with Euler's number `e`. The gap over
-all static charges is at least `Δ - 32 √2 e t₀`, and the gap among the states without static charge
-of the centre of `SU(2)`, which include all gauge-invariant states, is at least twice as large, for
-every length of the chain (`LGT.SU2Lattice.Untruncated.exists_gapped_groundState_chain`).
+**An arbitrary finite graph** without loops of one link. Let every vertex be an end of at most `z`
+links, let every plaquette have at most `k₀` links and every link lie in at most `q` plaquettes, let
+`2 √8^{k₀} |β_p| ≤ v`, `8 √2 |t_e| ≤ v`, `k = max(k₀ z, 2 z + 2)` and
+`4 (k + 2) z (q + 1) e v < Δ`, with Euler's number `e`. The gap over all static charges is at least
+`Δ - 4 z (q + 1) e v`, and the gap among the states without static charge of the centre of `SU(2)`,
+which include all gauge-invariant states, is at least twice as large
+(`LGT.SU2Lattice.Untruncated.exists_gapped_groundState_hopping`). The numbers for the hypercubic
+lattice in any dimension are in `LGTLean/Examples/StaggeredSU2StrongCoupling.lean`.
 
-**`M > 0` is needed** for a unique ground state at small `t`: for `M = 0` and `t = β = 0` every
-configuration of empty and doubly occupied vertices without spin on the links has the least energy.
+**The open chain.** Let `|t_e| ≤ t₀` and `160 √2 e t₀ < Δ`. The two gaps are at least
+`Δ - 32 √2 e t₀` and `2 (Δ - 32 √2 e t₀)`, for every length of the chain
+(`LGT.SU2Lattice.Untruncated.exists_gapped_groundState_chain`).
+
+**The condition `M > 0`.** For `M = 0` and `t = β = 0` every configuration of empty and doubly
+occupied vertices without spin on the links has the least energy, so that there is no gap and no
+unique state to expand around. Nothing is said about `M = 0` and `t ≠ 0`.
 
 *The proof.* In the product basis the Jordan–Wigner strings are signs. Since the link variable
 changes the parity of `2 j_e`, the parity of the fermion number of a vertex is given, up to a
@@ -46,7 +56,9 @@ arXiv:1707.06434. The theorems on the gap are the library's own; they are not st
 sources, and the constants are not optimal.
 
 **Not claimed.** Nothing is said about hopping amplitudes of the order of `M` or `g²`, about weak
-coupling or about the continuum limit. The gap among the X
+coupling or about the continuum limit. The gap among the gauge-invariant states is bounded below, not
+computed; for example it is `2 M` for `t = 0` on the chain with masses `± M`.
+
 ## Main definitions
 
 * `LGT.SU2Lattice.Untruncated.seaState` — the state of least mass energy.
@@ -58,8 +70,11 @@ coupling or about the continuum limit. The gap among the X
   links.
 * `LGT.SU2Lattice.Untruncated.exists_gapped_groundState_of_isLocalSign` — the ground state and its
   gap on a finite graph, for given local signs.
+* `LGT.SU2Lattice.Untruncated.exists_gapped_groundState_hopping` — **the gap on an arbitrary graph,
+  uniformly in the volume**.
 * `LGT.SU2Lattice.Untruncated.exists_gapped_groundState_chain` — **the gap on the open chain,
   uniformly in its length**.
+* `LGT.SU2Lattice.Untruncated.le_energy_of_gauge` — the gap among the gauge-invariant states.
 * `LGT.SU2Lattice.Untruncated.mem_staticSector_of_gauge` — the gauge-invariant states have no static
   charge of the centre.
 -/
@@ -306,6 +321,23 @@ theorem mem_staticSector_of_gauge {z : G} (hz : D z = -1)
   exact ⟨by rw [spinCutoff_top]; exact Set.mem_univ s, fun v ↦ by
     rw [centreCharge_eq_siteOccupation hz hΨ hs v, h2, Pi.zero_apply]⟩
 
+/-- **The gap among the gauge-invariant states** from the gap among the states without static
+charge of the centre, relative to the least energy over all static charges. -/
+theorem le_energy_of_gauge {z : G} (hz : D z = -1) {κ κ' : ℝ}
+    {ψ : ℓ²((V → Unit ⊕ Fin 2 ⊕ Unit) × (E → Σ K : ℕ, Fin (K + 1) × Fin (K + 1)), ℂ)}
+    (h : IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+      Set.univ κ ψ)
+    (h' : IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+      (staticSector Λ 0 ⊤) κ' ψ)
+    {Ψ : RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E}
+    (hΨ : ∀ g, ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+      Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) Ψ = Ψ)
+    (h0 : ⟪ψ, toL2 (orthoBasis V E) Ψ⟫_ℂ = 0) :
+    (groundEnergy D hD Λ plaq β g2 m t Set.univ + κ') * (basisInner (orthoBasis V E) Ψ Ψ).re ≤
+      (basisInner (orthoBasis V E) Ψ (hermitianHamiltonian D hD Λ plaq β g2 m t Ψ)).re := by
+  rw [groundEnergy, h.groundEnergyOn_eq h']
+  exact h'.gap Ψ (fun x hx ↦ mem_staticSector_of_gauge hz hΨ hx) h0
+
 /-! ### The theory with hopping fermions as a weakly coupled system -/
 
 section Gap
@@ -412,6 +444,66 @@ theorem exists_gapped_groundState_of_isLocalSign (hg : 0 < g2) (hM : 0 < M) (hm 
       rw [hK, hK, fst_eq_of_repr_gauge_ne_zero hx e]
 
 end Gap
+
+/-! ### An arbitrary graph -/
+
+/-- **`SU(2)` lattice gauge theory with hopping fermions at strong coupling and large mass on an
+arbitrary finite graph** without loops of one link: a unique gauge-invariant ground state and a gap,
+uniformly in the volume and without truncation of the links. Let every vertex be an end of at most
+`z` links, let every link lie in at most `q` plaquettes, of at least one and at most `k₀` links, let
+`|m_v| ≥ M > 0`, `2 √8^{k₀} |β_p| ≤ v` and `8 √2 |t_e| ≤ v`. If `4 (k + 2) z (q + 1) e v < Δ` with
+`k = max(k₀ z, 2 z + 2)` and `Δ = min(M, 3 g²/8)`, the gap over all static charges is at least
+`Δ - 4 z (q + 1) e v`, and that among the states without static charge of the centre is at least
+twice as large. -/
+theorem exists_gapped_groundState_hopping (hg : 0 < g2) (hM : 0 < M) (hm : ∀ v, M ≤ |m v|)
+    (hloop : ∀ e, Λ.src e ≠ Λ.dst e) {z q k₀ k : ℕ}
+    (hz : ∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ z)
+    (hp : ∀ p, 0 < (plaq p).2.length) (hpk : ∀ p, (plaq p).2.length ≤ k₀)
+    (hq : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ q) (hk : k₀ * z ≤ k)
+    (hk' : 2 * z + 2 ≤ k) {v : ℝ} (hv₀ : 0 ≤ v) (hβ : ∀ p, 2 * √8 ^ k₀ * ‖β p‖ ≤ v)
+    (ht : ∀ e, 8 * √2 * ‖t e‖ ≤ v)
+    (hsmall : 4 * (k + 2) * (z * (q + 1)) * Real.exp 1 * v < min M (3 * g2 / 8))
+    (hU : ∀ g, (D g)ᴴ * D g = 1) :
+    ∃ ψ, IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) Set.univ
+        (min M (3 * g2 / 8) - 4 * (z * (q + 1)) * Real.exp 1 * v) ψ ∧
+      IsGappedGroundStateIn (orthoBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)
+        (staticSector Λ 0 ⊤)
+        (2 * (min M (3 * g2 / 8) - 4 * (z * (q + 1)) * Real.exp 1 * v)) ψ ∧
+      ∀ g, extend (orthoBasis V E) ((RepBasis.system D (normCoupling D hD) Λ).gauge g :
+        Module.End ℂ (RepBasis.StateSpace (fun k : ℕ ↦ Fin (k + 1)) V E)) ψ = ψ := by
+  have hz' : ∀ v, (@Finset.filter E (fun e ↦ Λ.src e = v ∨ Λ.dst e = v)
+      (fun _ ↦ @instDecidableOr _ _ (LinearOrder.toDecidableEq _ _) (LinearOrder.toDecidableEq _ _))
+        Finset.univ).card ≤ z := fun v ↦ by
+    convert hz v
+  have hsupp : ∀ i : P ⊕ E, linkSupport plaq i ∪ Λ.touching (fun p ↦ (plaq p).2.links) i =
+      Λ.touching (fun p ↦ (plaq p).2.links) i := fun i ↦
+    Finset.union_eq_right.2 (Lattice.subset_touching (fun p ↦ (plaq p).2.links) i)
+  have h8 : 0 < 2 * √8 ^ k₀ := by positivity
+  have h2 : 0 < 8 * √2 := by positivity
+  have h := exists_gapped_groundState_of_isLocalSign (D := D) (hD := hD) (Λ := Λ) (plaq := plaq)
+    (β := β) (t := t) (k₀ := k₀) (k := k) (n := 2 * z * (q + 1)) (β₀ := v / (2 * √8 ^ k₀))
+    (t₀ := v / (8 * √2)) (v := v) hg hM hm
+    (Λ.isLocalSign_paritySign (r := fun e ↦ (Fintype.equivFin E e : ℕ))
+      (Fin.val_injective.comp (Fintype.equivFin E).injective) _) hloop hp hpk (by positivity)
+    (fun p ↦ by rw [le_div_iff₀ h8, mul_comm]; exact hβ p)
+    (fun e ↦ by rw [le_div_iff₀ h2, mul_comm]; exact ht e) (mul_div_cancel₀ _ h8.ne').le
+    (mul_div_cancel₀ _ h2.ne').le (fun p ↦ ?_) (fun e ↦ ?_) (by omega) (fun w ↦ (hz w).trans ?_)
+    (fun f ↦ ?_) (by push_cast; linarith) hU
+  · have h1 : 2 * Real.exp 1 * (2 * z * (q + 1) : ℕ) * v = 4 * (z * (q + 1)) * Real.exp 1 * v := by
+      push_cast
+      ring
+    rw [h1] at h
+    exact h
+  · refine le_of_eq_of_le (congrArg Finset.card (hsupp (.inl p))) ?_
+    exact (Lattice.card_touching_inl_le hz' (hp p)).trans
+      ((Nat.mul_le_mul_right z (hpk p)).trans hk)
+  · have h3 := Lattice.card_touching_inr_le hz' (fun p ↦ (plaq p).2.links) e
+    have h4 := congrArg Finset.card (hsupp (.inr e))
+    change ({e} ∪ Λ.touching (fun p ↦ (plaq p).2.links) (.inr e)).card = _ at h4
+    omega
+  · nlinarith
+  · simp only [hsupp]
+    exact Lattice.card_filter_mem_touching_le hz' hq f
 
 /-! ### The open chain -/
 

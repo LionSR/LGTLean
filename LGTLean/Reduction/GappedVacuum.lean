@@ -327,6 +327,17 @@ theorem of_eigen (h : IsGappedGroundStateIn b H T κ ψ) {u : ℓ²(X, ℂ)} (hu
       Complex.conj_conj, Complex.mul_conj', h2]
     simp
 
+/-- If one function is the ground state on two sets of configurations, the least energies agree. -/
+theorem groundEnergyOn_eq (h : IsGappedGroundStateIn b H T κ ψ) {T' : Set X} {κ' : ℝ}
+    (h' : IsGappedGroundStateIn b H T' κ' ψ) : groundEnergyOn b H T = groundEnergyOn b H T' := by
+  obtain ⟨x, hx⟩ : ∃ x, ψ x ≠ 0 := by
+    by_contra h1
+    push Not at h1
+    have h2 := h.norm_eq_one
+    rw [show ψ = 0 from lp.ext (funext h1), norm_zero] at h2
+    exact zero_ne_one h2
+  exact Complex.ofReal_injective (mul_right_cancel₀ hx ((h.eigen x).symm.trans (h'.eigen x)))
+
 /-- A smaller gap. -/
 theorem mono (h : IsGappedGroundStateIn b H T κ ψ) {κ' : ℝ} (hκ : κ' ≤ κ) :
     IsGappedGroundStateIn b H T κ' ψ :=

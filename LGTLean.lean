@@ -62,6 +62,7 @@ import LGTLean.Examples.SpinGauge
 import LGTLean.Examples.StaggeredQEDScreening
 import LGTLean.Examples.StaggeredQEDStringBreaking
 import LGTLean.Examples.StaggeredQEDStrongCoupling
+import LGTLean.Examples.StaggeredSU2StrongCoupling
 import LGTLean.Examples.StrongCouplingU1
 import LGTLean.Examples.StrongCouplingU1Gap
 import LGTLean.Examples.SumGaussLaw
@@ -139,6 +140,7 @@ import LGTLean.Gauge.System
 import LGTLean.Gauge.SystemMap
 import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
+import LGTLean.Gauge.TouchingCount
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
 import LGTLean.Models.FiniteGroupFermion.Colour
