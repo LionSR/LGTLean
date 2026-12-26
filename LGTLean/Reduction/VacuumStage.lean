@@ -36,7 +36,8 @@ namespace LGT
 namespace PatternGap
 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
-  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ m : ℝ} {n₀ : ℕ} {Sm : Finset 𝔼 → Prop}
+  {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ m : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)}
+  {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
   {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
@@ -79,7 +80,7 @@ theorem conj_zero : conj C (0 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) = 0
 
 /-- **A bounded family is graded on small sets.** -/
 theorem IsExchange.isGradedFamily (hC : IsExchange h I μ a q Sm 𝒞 C f)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hm : 0 ≤ m)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hm : 0 ≤ m)
     (hF : IsBoundedFamily h I J 𝒞 F v) (hg : ∀ X, 0 ≤ g X)
     (hd : ∀ X, Sm X → HasEnergyColumn h I J X (F X - conj C (F X)) (m * g X)) :
     IsGradedFamily h I J m 𝒞 C (trunc Sm F) fun X ↦ 2 * v X + g X := by
@@ -113,7 +114,7 @@ theorem IsExchange.isGradedFamily (hC : IsExchange h I μ a q Sm 𝒞 C f)
 
 /-- The same for operators that raise the energy by a bounded amount. -/
 theorem IsExchange.isGradedRaise (hC : IsExchange h I μ a q Sm 𝒞 C f)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J) (hm : 0 ≤ m)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J) (hm : 0 ≤ m)
     (hS : ∀ X, S X ∈ 𝒞 X) (ho : ∀ X, 0 ≤ o X) (hSo : ∀ X, HasRaise h I J X (S X) (o X))
     (hg : ∀ X, 0 ≤ g X)
     (hd : ∀ X, Sm X → HasRaise h I J X (S X - conj C (S X)) (m * g X)) :
@@ -180,21 +181,24 @@ theorem HasRaise.sub' {X : Finset 𝔼} {S S' : ConfigL2 𝔼 κ →L[ℂ] Confi
 
 omit [Fintype 𝔼] in
 /-- The columns of the adjoint of an operator that acts on low configurations only. -/
-theorem IsVacuumPair.hasColumn_star (hp : IsVacuumPair h I J θ μ a q Sm Λ) {X : Finset 𝔼}
-    {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : ℝ} (hT0 : X = ∅ → T = 0)
+theorem IsVacuumPair.hasColumn_star (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) {X : Finset 𝔼}
+    {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : ℝ} (hT0 : X = ∅ ∨ X ∉ 𝒮 → T = 0)
     (hTL : T * lowCut h I Λ X = T) (ho : 0 ≤ o)
     (hT : HasColumn (energyLabel h I X) 1 T fun _ ↦ o) :
     HasColumn (energyLabel h I X) 1 (star T) fun _ ↦ 2 * o := by
   classical
   rcases X.eq_empty_or_nonempty with rfl | hX
-  · rw [hT0 rfl, star_zero]; exact HasColumn.zero fun _ ↦ by positivity
+  · rw [hT0 (.inl rfl), star_zero]; exact HasColumn.zero fun _ ↦ by positivity
+  by_cases hS : X ∈ 𝒮
+  swap
+  · rw [hT0 (.inr hS), star_zero]; exact HasColumn.zero fun _ ↦ by positivity
   have h1 : ∀ p : 𝔼 → κ, HasColumn (energyLabel h I X) 1 (star (T * vacCut h I p X))
       fun _ ↦ o := fun p ↦
     (hasColumn_starAt (g := 1) (by rw [mul_assoc, vacCut_mul_self]) ho zero_le_one
       (hasColumn_mul_vacCut (p := p) hT)).mono fun _ ↦ le_of_eq (one_mul _)
   have h2 : star T = star (T * vacCut h I a X) +
       if Sm X then star (T * vacCut h I q X) else 0 := by
-    conv_lhs => rw [← hTL, hp.lowCut_eq hX, mul_add, star_add]
+    conv_lhs => rw [← hTL, hp.lowCut_eq hS hX, mul_add, star_add]
     split_ifs
     · rfl
     · rw [mul_zero, star_zero]
@@ -242,14 +246,14 @@ structure IsPairStage (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) 
 /-- **An operator that acts on low configurations and its adjoint**: the difference under the
 exchange of the vacua. -/
 theorem IsExchange.hasColumn_pair (hC : IsExchange h I μ a q Sm 𝒞 C f)
-    (hp : IsVacuumPair h I J θ μ a q Sm Λ) {X : Finset 𝔼} (hX : Sm X)
-    {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : ℝ} (hT0 : X = ∅ → T = 0)
+    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) {X : Finset 𝔼} (hX : Sm X)
+    {T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : ℝ} (hT0 : X = ∅ ∨ X ∉ 𝒮 → T = 0)
     (hTL : T * lowCut h I Λ X = T) (ho : 0 ≤ o)
     (hT : HasColumn (energyLabel h I X) 1 (T - conj C T) fun _ ↦ o) :
     HasColumn (energyLabel h I X) 1 ((T + star T) - conj C (T + star T)) fun _ ↦ 3 * o := by
   have h4 : (T - conj C T) * lowCut h I Λ X = T - conj C T := by
     rcases X.eq_empty_or_nonempty with rfl | hne
-    · rw [hT0 rfl, conj_zero, sub_zero, zero_mul]
+    · rw [hT0 (.inl rfl), conj_zero, sub_zero, zero_mul]
     · rw [sub_mul, hTL]
       congr 1
       conv_lhs => rw [← hC.conj_lowCut hp hX hne, ← conj_mul hC.star_mul_self, hTL]
@@ -299,7 +303,7 @@ variable {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {d 
 
 /-- The interaction with the differences `d_X` is a bounded family. -/
 theorem IsPairStage.isBoundedFamily_withShift (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q Sm Λ) (hJ : 0 < J)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 < J)
     (hμ0 : 0 ≤ μ) : IsBoundedFamily h I J 𝒞 (withShift h I q V d) fun X ↦ v X + r X := by
   have hv0 := hs.bounded.nonneg
   have hr0 := hs.shift_nonneg
@@ -388,7 +392,7 @@ private theorem quasi_size {x δ : ℝ} (hx : 0 ≤ x) (hδ : 0 < δ) (hδ1 : δ
 /-- **The conjugation of a stage**, with the operators of second order and their differences under
 the exchange of the vacua. -/
 theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q Sm Λ)
+    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
     (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ)
     (hI : ∀ b, (I b).Nonempty) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 4 * δ ≤ c) (hA0 : 0 ≤ A)
     (hA : A ≤ θ / 32) (hu0 : 0 ≤ u) (hu : 80000 * (u / (θ * δ ^ 2)) ≤ 1) :
@@ -447,7 +451,7 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
   obtain ⟨S, L, Oa, Oq, o, l, ta, tq, hO, hSdef, hLdef, hSm, hSs, ho0, hSo, how, hLm, hLL, hl0, hLc,
     hlw, hG, hQL⟩ := h𝒞.exists_generator hp hJ hθ hθ1 hμ0 hI hc0 hs.bounded hs.isSelfAdjoint
       hs.mul_low hr0 hs.shift_le hs.shift_large hs.shift_empty hs.shift_mem hvw hvw' hrw hrw' hA0 hA
-      hA0 hA32 hs.creator_mem hs.creator_mul hs.mul_creator hk0 hs.creator_column hs.creator_weight
+      hA0 hA hs.creator_mem hs.creator_mul hs.mul_creator hk0 hs.creator_column hs.creator_weight
       hu0
   obtain ⟨E, t, z, hEdef, hEm, hEc, hLE, htw, hz0, hzw, hz⟩ := hO.exists_difference h𝒞 hp hC hθ1
     hμ0 hI hδ hδ1 (by linarith) hs.bounded hs.isSelfAdjoint hs.mul_low hr0 hs.shift_le
@@ -456,7 +460,7 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
     hs.creator_weight hu0 hs.graded hs.creator_graded
   have hlow0 : lowCut h I Λ ∅ = 1 := by
     refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
-    refine lowCut_apply_of_mem ((hp.mem_iff ∅ _).2 (.inl ?_)) ψ
+    refine lowCut_apply_of_mem (hp.mem_a ∅ ?_) ψ
     funext b
     have h1 : ¬I b ⊆ ∅ := fun h0 ↦ Finset.not_nonempty_empty ((hI b).mono h0)
     rw [energyLabel, energyLabel, ite_eq_right h1, ite_eq_right h1]
@@ -483,7 +487,9 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
     intro T y hTm hy hTL hT0 hTc
     refine ⟨fun X ↦ Submodule.add_mem _ (hTm X) (h𝒞.star_mem X _ (hTm X)), fun X ↦ by
       have := hy X; positivity, fun X ↦ ?_⟩
-    have h1 := hp.hasColumn_star (fun h0 ↦ by rw [h0, hT0]) (hTL X)
+    have h1 := hp.hasColumn_star (fun h0 ↦ by
+        rcases h0 with h0 | h0
+        exacts [by rw [h0, hT0], h𝒞.eq_zero X h0 _ (hTm X)]) (hTL X)
       (mul_nonneg (hy X) hJ.le) (hTc X)
     refine HasColumn.toEnergy hJ.le (by have := hy X; positivity)
       ((HasColumn.add (hTc X) h1 fun _ ↦ zero_le_one).mono fun _ ↦ le_of_eq (by ring))
@@ -585,13 +591,19 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
     have h3 : HasColumn (energyLabel h I X) 1 (L X - conj C (L X)) fun _ ↦ 2 * z X :=
       h2.mono fun _ ↦ le_of_eq (by rw [norm_neg, norm_one]; ring)
     refine HasColumn.toEnergy hJ.le (by have := hz0 X; positivity) ((hC.hasColumn_pair hp hX
-      (fun h0 ↦ by rw [h0, hL0]) (hLL X) (mul_nonneg zero_le_two (hz0 X)) h3).mono fun _ ↦
+      (fun h0 ↦ by
+        rcases h0 with h0 | h0
+        exacts [by rw [h0, hL0], h𝒞.eq_zero X h0 _ (hLm X)])
+      (hLL X) (mul_nonneg zero_le_two (hz0 X)) h3).mono fun _ ↦
         le_of_eq ?_)
     rw [hm]; field_simp; ring
   have hKδ : ∀ X, Sm X → HasEnergyColumn h I J X ((K X + star (K X)) -
       conj C (K X + star (K X))) (m * (3 * k X)) := fun X hX ↦ by
     exact HasColumn.toEnergy hJ.le (by have := hk0 X; positivity) ((hC.hasColumn_pair hp hX
-      (fun h0 ↦ by rw [h0, hK0]) (hs.creator_mul X) (mul_nonneg hm0.le (mul_nonneg (hk0 X) hJ.le))
+      (fun h0 ↦ by
+        rcases h0 with h0 | h0
+        exacts [by rw [h0, hK0], h𝒞.eq_zero X h0 _ (hs.creator_mem X)])
+      (hs.creator_mul X) (mul_nonneg hm0.le (mul_nonneg (hk0 X) hJ.le))
         (hs.creator_graded X hX)).mono fun _ ↦ le_of_eq (by ring))
   -- the terms of first order
   let Q := firstOrder S W L

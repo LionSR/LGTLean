@@ -146,7 +146,7 @@ theorem IsQuarkModel.exists_wall_form_of_le
       (∀ (F : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n))),
         IsClosed (F : Set (ConfigL2 (E ⊕ V) (κ × Finset n))) →
         (∀ X, ∀ O ∈ 𝒞 X, ∀ ψ ∈ F, O ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal (patternEnergy Λ o u 0 Ji) (patternSupport Λ) (a₀ * c / 4) 𝒞
+      IsQuasiLocalAbove (patternEnergy Λ o u 0 Ji) (patternSupport Λ) (a₀ * c / 4) 𝒞
         (wallRate (Fintype.card n) κ₀) (wallRate (Fintype.card n) κ₀ - 4)
         (1100 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U ∧
       IsNearlyLocal 𝒞 (8 * (termConstant (Fintype.card n) M k d c K κ₀ * (θ / a₀))) U := by

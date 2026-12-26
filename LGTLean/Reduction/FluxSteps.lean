@@ -21,7 +21,7 @@ the exponential weight in each (`LGT.PatternGap.exists_flux_steps`), a unitary o
   first step, that is, the second order of perturbation theory, and `‖L_X‖ ≤ ℓ_X J` with `ℓ` of size
   `3 r² a`.
 
-The unitary operator is quasi-local (`LGT.PatternGap.IsQuasiLocal`) with the size `r`, and
+The unitary operator is quasi-local (`LGT.PatternGap.IsQuasiLocalAbove`) with the size `r`, and
 `‖U A - A U‖ ≤ 8 a |X₀| ‖A‖` for bounded local observables `A` on `X₀`.
 
 The bounds are uniform in the number of sites. The number of steps is fixed; nothing is said about
@@ -170,7 +170,7 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
         (∑ X, (diagonalPair h I T X + fluxTerms I hJ hh T Q X)) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
+      IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
   obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN⟩ := exists_flux_step h𝒞 hJ hh hs.bounded
     hs.isSelfAdjoint hs.creator_nonneg hs.creator_column hs.weight hs.creator_weight hδ hc hu0
     hua hu
@@ -266,7 +266,7 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 2 * (m + 1) * δ) (1100 * a / δ) U ∧
+      IsQuasiLocalAbove h I J 𝒞 c (c - 2 * (m + 1) * δ) (1100 * a / δ) U ∧
       IsNearlyLocal 𝒞 (8 * a) U := by
   set r := 1100 * a / δ with hr
   have hr0 : 0 ≤ r := by positivity
@@ -284,7 +284,7 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 2 * (j + 1) * δ) (r - r ^ (j + 2)) U ∧
+      IsQuasiLocalAbove h I J 𝒞 c (c - 2 * (j + 1) * δ) (r - r ^ (j + 2)) U ∧
       IsNearlyLocal 𝒞 (8 * a - 8 * (r ^ (j + 1) * a)) U := by
     intro j
     induction j with
