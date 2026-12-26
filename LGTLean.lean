@@ -504,6 +504,7 @@ import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
 import LGTLean.States.GroundStateMPS.SU2
+import LGTLean.States.GroundStateMPS.SymmetricChain
 import LGTLean.States.GroundStateMPS.UnconstrainedChain
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry
