@@ -315,6 +315,31 @@ theorem exists_norm_sub_sq_le {D : ℕ} {F : (Fin D → ℝ) → ℂ} {k₀ : Fi
     have h6 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ C)
     linarith
 
+/-- A number that is not a value of a continuous periodic function has a positive distance from its
+values. -/
+theorem exists_le_norm_sub_of_periodic {D : ℕ} {F : (Fin D → ℝ) → ℂ} (hc : Continuous F)
+    (hper : ∀ k (n : Fin D → ℤ), F (fun μ ↦ k μ + 2 * Real.pi * n μ) = F k) {z : ℂ}
+    (hz : ∀ k, F k ≠ z) : ∃ δ > 0, ∀ k, δ ≤ ‖F k - z‖ := by
+  have hpi := Real.pi_pos
+  set S : Set (Fin D → ℝ) := Set.Icc (fun _ ↦ -Real.pi) fun _ ↦ Real.pi with hS
+  have hne : S.Nonempty := ⟨0, fun _ ↦ by simp [hpi.le], fun _ ↦ hpi.le⟩
+  obtain ⟨k₀, -, hmin⟩ := isCompact_Icc.exists_isMinOn hne
+    ((hc.sub continuous_const).norm (f := fun k ↦ F k - z)).continuousOn
+  refine ⟨‖F k₀ - z‖, norm_pos_iff.2 (sub_ne_zero.2 (hz k₀)), fun k ↦ ?_⟩
+  set u : Fin D → ℝ := fun μ ↦ toIocMod Real.two_pi_pos (-Real.pi) (k μ) with hu
+  have hmem : u ∈ S := by
+    have h := fun μ ↦ toIocMod_mem_Ioc Real.two_pi_pos (-Real.pi) (k μ)
+    exact ⟨fun μ ↦ (h μ).1.le, fun μ ↦ by have := (h μ).2; simp only [hu]; linarith⟩
+  have hF : F k = F u := by
+    rw [← hper u fun μ ↦ toIocDiv Real.two_pi_pos (-Real.pi) (k μ)]
+    refine congrArg F (funext fun μ ↦ ?_)
+    have h := toIocMod_add_toIocDiv_zsmul Real.two_pi_pos (-Real.pi) (k μ)
+    rw [zsmul_eq_mul] at h
+    simp only [hu]
+    linarith
+  rw [hF]
+  exact hmin hmem
+
 /-! ### Plane waves on a box of a torus -/
 
 section Box

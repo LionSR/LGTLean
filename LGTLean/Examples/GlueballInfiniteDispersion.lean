@@ -25,8 +25,9 @@ uniformly in `L`, and converge for every fixed `x` (`LGT.YangMills.exists_tendst
 both sums converge uniformly (`LGT.exists_dispersion_limit`).
 
 `F` is defined from the finite volumes. That its values at real momenta belong to the spectrum of
-the Hamiltonian of the infinite system is proved in `LGTLean/Examples/GlueballSpectrum.lean`,
-together with the final statement (`LGT.YangMills.exists_glueball_dispersion_infinite`).
+the Hamiltonian of the infinite system is proved in `LGTLean/Examples/GlueballSpectrum.lean`. The
+final statement (`LGT.YangMills.exists_glueball_dispersion_infinite`) is in
+`LGTLean/Examples/GlueballIsolated.lean`.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap

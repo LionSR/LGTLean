@@ -20,8 +20,8 @@ with `Z* Z = Q` and `H Z = Z k`, and
 for states `φ`, `ψ` with flux on the links in `A` and in `A'`, respectively, where `N(A)` is the
 least number of links of a connected set that contains `A`, and `|E - E_0| ≤ K θ³ / a²` for the
 energy `E_0` of the ground state (`LGT.YangMills.exists_band_pureGauge`). The constants `x₀` and `K`
-depend on the group, on `y` and on the number of plaquettes at a link, not on the size of the lattice.
-The theorem also gives the matrix elements between the vectors `Z φ` and the states that the
+depend on the group, on `y` and on the number of plaquettes at a link, not on the size of the
+lattice. The theorem also gives the matrix elements between the vectors `Z φ` and the states that the
 operator of a plaquette creates from the ground state.
 
 *Proof.* `LGT.PatternGap.exists_local_band`. The values of `Σ_e E_e²` near `y` are discrete,
