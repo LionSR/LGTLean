@@ -436,8 +436,8 @@ theorem IsLinkBasis.exists_isThermalFamily {G : Type*} [Group G] {n : Type um} [
     {o : κ} {c : ℝ} (hc : 0 < c) (hb : IsLinkBasis μ hD hU T b ev o c)
     {f : κ → ℕ} (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) {V : Type uV} {E : Type uE}
     {P : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [Nonempty V]
-    {Λ : Lattice V E} (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (r : V ↪ ℕ) {a b₀ : ℝ}
-    (ha : 0 < a) (hb₀ : 0 < b₀) :
+    {Λ : Lattice V E} (plaq : P → Σ x : V, Λ.Path x x) (β : P → ℂ) (t : E → ℂ) (r : V ↪ ℕ)
+    {a b₀ : ℝ} (ha : 0 < a) (hb₀ : 0 < b₀) :
     ∃ (η : Type (max uκ um uV uE)) (ψ : η → ConfigL2 (E ⊕ V) (κ × Finset n))
       (lam p : η → ℝ) (z : ℝ),
       IsThermalFamily (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
