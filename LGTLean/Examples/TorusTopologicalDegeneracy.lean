@@ -511,9 +511,8 @@ variable [Fintype G]
 /-- **The degenerate ground states of a finite abelian gauge theory on the torus at weak coupling.**
 Let `G` be a finite abelian group and `H = Σ_e T_e - Σ_p v_p(hol_p)` on the periodic `M × N`
 lattice, weakly coupled (`LGT.AbelianDuality.IsWeaklyCoupled`) with `|v_p| ≤ w`. For the pairs `χ`
-of
-characters of `G`, `|G|²` in number, there are orthonormal gauge-invariant eigenvectors `Ω_χ` with
-the energies `E_χ` and the following properties.
+of characters of `G`, `|G|²` in number, there are orthonormal gauge-invariant eigenvectors `Ω_χ`
+with the energies `E_χ` and the following properties.
 
 * `Ω_χ` is the only ground state in the sector in which the two 't Hooft loops around the torus have
   the eigenvalues given by `χ`, with the gap `4 Δ / 3` in the sector.
