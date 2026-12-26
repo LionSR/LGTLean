@@ -81,6 +81,7 @@ import LGTLean.Examples.OneLink.ToeplitzBessel
 import LGTLean.Examples.OneLink.ToeplitzPainleve
 import LGTLean.Examples.OneLink.ToeplitzRefl
 import LGTLean.Examples.OneLink.TransitionOrder
+import LGTLean.Examples.OneLink.TwirlBranch
 import LGTLean.Examples.OneLink.UnitaryCharacter
 import LGTLean.Examples.OneLink.Weingarten
 import LGTLean.Examples.OneLink.WienerSeq
