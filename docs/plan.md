@@ -2924,6 +2924,11 @@ Stage 16, started:
 - [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
   `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
   `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
+- [x] the two vacua on `ℤ^D`: along a sequence of even sizes they converge on the C*-algebra of the local operators to
+  two states with opposite staggered densities (`Examples/MasslessVacuaInfinite.lean`,
+  `LGT.YangMills.exists_limits_massless_torus`; compactness for tight sequences on countably many sites in
+  `Reduction/{CompactStates,ConfigLimitState}.lean`, to be moved to QICLean)
+- [ ] these limits as ground states of the dynamics on `ℤ^D`, with a gap, and without a subsequence
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

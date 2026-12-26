@@ -147,6 +147,7 @@ import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
 import LGTLean.Examples.MasslessVacua
+import LGTLean.Examples.MasslessVacuaInfinite
 import LGTLean.Examples.MasslessVacuaSquare
 import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MatterClustering
@@ -1873,8 +1874,10 @@ import LGTLean.Reduction.CommonEigenvector
 import LGTLean.Reduction.CommutingSymmetry
 import LGTLean.Reduction.CompactGroupProtection
 import LGTLean.Reduction.CompactGroupRotation
+import LGTLean.Reduction.CompactStates
 import LGTLean.Reduction.ConfigClustering
 import LGTLean.Reduction.ConfigClusteringOn
+import LGTLean.Reduction.ConfigLimitState
 import LGTLean.Reduction.ConstrainedGap
 import LGTLean.Reduction.ContractiveLinkNorms
 import LGTLean.Reduction.ControlledPermutation

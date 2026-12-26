@@ -162,7 +162,7 @@ theorem connected_squareTorus [NeZero L] (hL : 2 ≤ L) (A : Set (ZMod L × ZMod
   · simpa using h ((squareVertex L).symm v)
 
 /-- A torus of even size has a two-colouring. -/
-theorem exists_twoColouring_squareTorus (hL : Even L) : ∃ s : ZMod L × ZMod L → Bool,
+theorem exists_twoColouring_squareTorus [NeZero L] (hL : Even L) : ∃ s : ZMod L × ZMod L → Bool,
     ∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e) := by
   obtain ⟨c, hc⟩ := exists_twoColouring (D := 2) hL
   refine ⟨c ∘ (squareVertex L).symm, fun e ↦ ?_⟩

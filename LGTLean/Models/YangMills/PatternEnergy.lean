@@ -685,19 +685,34 @@ omit [Fintype n] [DecidableEq V] [DecidableEq E] [Nonempty n]
 
 variable {D L : ℕ}
 
-/-- **A torus of even size has a two-colouring.** -/
-theorem exists_twoColouring (hL : Even L) : ∃ c : (Fin D → ZMod L) → Bool,
-    ∀ e, c ((hypercubicTorus L D).dst e) = !c ((hypercubicTorus L D).src e) := by
+/-- **The even vertices of the torus**: those with an even sum of the coordinates `0, …, L - 1`. -/
+def evenVertex (L D : ℕ) (x : Fin D → ZMod L) : Bool := decide (Even (∑ i, (x i).val))
+
+/-- **The even vertices are a two-colouring of a torus of even size.** -/
+theorem evenVertex_dst (hL : Even L) [NeZero L] (e : (Fin D → ZMod L) × Fin D) :
+    evenVertex L D ((hypercubicTorus L D).dst e) =
+      !evenVertex L D ((hypercubicTorus L D).src e) := by
   classical
   let f := ZMod.castHom hL.two_dvd (ZMod 2)
-  refine ⟨fun x ↦ decide (f (∑ i, x i) = 0), fun e ↦ ?_⟩
+  have h0 : ∀ x : Fin D → ZMod L, evenVertex L D x = decide (f (∑ i, x i) = 0) := fun x ↦ by
+    refine decide_eq_decide.2 ?_
+    rw [← ZMod.natCast_eq_zero_iff_even, map_sum]
+    push_cast
+    refine Eq.congr_left (Finset.sum_congr rfl fun i _ ↦ ?_)
+    exact ZMod.natCast_val _
   have h1 : f (∑ i, (e.1 + Pi.single e.2 1 : Fin D → ZMod L) i) = f (∑ i, e.1 i) + 1 := by
     simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
       ite_true, map_add, map_one]
   have h2 : ∀ y : ZMod 2, decide (y + 1 = 0) = !decide (y = 0) := by decide
+  rw [h0, h0]
   change decide (f (∑ i, (e.1 + Pi.single e.2 1 : Fin D → ZMod L) i) = 0) = _
   rw [h1]
   exact h2 _
+
+/-- **A torus of even size has a two-colouring.** -/
+theorem exists_twoColouring [NeZero L] (hL : Even L) : ∃ c : (Fin D → ZMod L) → Bool,
+    ∀ e, c ((hypercubicTorus L D).dst e) = !c ((hypercubicTorus L D).src e) :=
+  ⟨_, evenVertex_dst hL⟩
 
 /-- **The torus is connected.** -/
 theorem hypercubicTorus_connected [NeZero L] (hL : 2 ≤ L) (A : Set (Fin D → ZMod L))
