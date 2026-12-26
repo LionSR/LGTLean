@@ -123,8 +123,10 @@ open Classical in
 `LGT.YangMills.exists_glueball_basis`. Let `u_i` be orthonormal gauge-invariant states with the
 electric energy `4 a c`, supported on configurations with flux exactly on the links of a plaquette
 `p_i`, and complete among these states, and let `m` be their number. Then there are eigenvectors
-`Ψ_k` and states `Φ_i` as in `LGT.YangMills.exists_glueball_basis`, and moreover a number `ζ`,
-`1/2 ≤ |ζ| ≤ 1`, with
+`Ψ_k` and states `Φ_i` as in `LGT.YangMills.exists_glueball_basis`. The matrix element
+`t_{ij} - (E_0 + 4 a c) δ_{ij}` is the second order of perturbation theory
+`LGT.PatternGap.secondForm` for `u_i` and `u_j`, up to `K (θ³ / a²) e^{-dist(i, j) / 2}`. Moreover,
+there is a number `ζ`, `1/2 ≤ |ζ| ≤ 1`, with
 
 `|⟨Φ_i, B Ψ_0⟩ - ζ ⟨u_i, B 1⟩| ≤ K (θ / a) e^{-dist(p, p_i) / 2}`
 
@@ -171,6 +173,12 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
             ∑ i, t i j * Φ i x) ∧ t.IsHermitian ∧
         (∀ i j, ‖t i j - if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0‖ ≤
           K * θ * Real.exp (-((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 / 2))) ∧
+        (∀ i j, ‖t i j - (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) -
+            secondForm (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c))
+              (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (fun _ ↦ o)
+                (u i) (u j)‖ ≤
+          K * (θ ^ 3 / a ^ 2) *
+            Real.exp (-((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 / 2))) ∧
         ∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ (p : PlaquetteIndex L D) (z : ℂ), ‖z‖ ≤ 1 → ∀ i,
           ‖⟪Φ i, hb.magneticOperator z (hypercubicSquares L D p).2.steps (Ψ 0)⟫_ℂ -
               ζ * ⟪u i, hb.magneticOperator z (hypercubicSquares L D p).2.steps
@@ -183,7 +191,7 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   set S : ℝ := 2 * K₂ + K₁ * (4 * c + g) with hS
   have hS0 : 0 < S := by positivity
   set K : ℝ := K₁ + K₂ * (Real.exp (3 / 2) + 1) with hK
-  refine ⟨min (min x₁ x₂) (g / (2 * S)), K, by positivity, by positivity, ?_⟩
+  refine ⟨min (min x₁ x₂) (min (g / (2 * S)) 1), K, by positivity, by positivity, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm I _ pl u hIm huF hu hQu hexc huc
   have : Fact (1 < L) := ⟨by omega⟩
   have hθ₁ : θ ≤ x₁ * a := hθx.trans (mul_le_mul_of_nonneg_right
@@ -192,7 +200,8 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     ((min_le_left _ _).trans (min_le_right _ _)) ha.le)
   have hθS : S * θ < a * g := by
     have h1 : θ ≤ g / (2 * S) * a :=
-      hθx.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) ha.le)
+      hθx.trans (mul_le_mul_of_nonneg_right
+        ((min_le_right _ _).trans (min_le_left _ _)) ha.le)
     have h2 : S * θ ≤ a * g / 2 := by
       calc S * θ ≤ S * (g / (2 * S) * a) := mul_le_mul_of_nonneg_left h1 hS0.le
         _ = a * g / 2 := by field_simp
@@ -215,6 +224,8 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   set B := ∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps with hB
   set E : Fin (m + 1) → ℝ := fun k ↦ level F dE B k with hE
   have hθa : 0 ≤ θ / a := by positivity
+  have hθa1 : θ / a ≤ 1 := (div_le_one ha).2 ((hθx.trans (mul_le_mul_of_nonneg_right
+    ((min_le_right _ _).trans (min_le_right _ _)) ha.le)).trans_eq (one_mul a))
   have hKθ : K₁ * (θ / a) ≤ 1 / 4 :=
     (mul_le_mul_of_nonneg_left ((div_le_iff₀ ha).2 hθ₁) hK₁).trans hKx₁
   have hK₁K : K₁ * (θ / a) ≤ K * (θ / a) := by
@@ -241,7 +252,7 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     change level _ _ _ 0 + _ ≤ _
     linarith
   -- the unperturbed states and the frame
-  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, hkd, hcr⟩ := H₂
+  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁₃, hkn, hkd, hks, hcr⟩ := H₂
     (Γ := hypercubicNeighbours L D) h4 hq links_mem_connectedLinks_hypercubicSquares ha hθ hθ₂ hβ
   set Q := bandCut dE (a * (4 * c)) with hQ
   obtain ⟨hΦ, ht, hHΦ⟩ := exists_hopping_matrix hTs hZ hk hH hkF huF hu hQu huc
@@ -250,6 +261,11 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     rw [finrank_span_eq_card hΦ.linearIndependent, hIm]
   have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun i ↦ Z (u i))) :=
     FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
+  have hE₁ : |level F dE B 0 - E₁| ≤ K₂ * θ := by
+    refine hE₁₃.trans (mul_le_mul_of_nonneg_left ?_ hK₂.le)
+    have h1 : θ ^ 3 / a ^ 2 = (θ / a) ^ 2 * θ := by field_simp
+    rw [h1]
+    exact mul_le_of_le_one_left hθ.le (pow_le_one₀ hθa hθa1)
   have hE₁' := abs_le.1 hE₁
   have hθ0 : E 0 = level F dE B 0 := rfl
   have hKθS : 2 * (K₂ * θ) + K₁ * (θ / a) * (a * (4 * c + g)) = S * θ := by
@@ -267,10 +283,20 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
           a * (4 * c) + a * g - K₁ * (θ / a) * (a * (4 * c + g)) := by ring
       rw [h1]
       linarith)
+  -- the diagonal elements
+  have hdiag : ∀ i j, ⟪u i, k (u j)⟫_ℂ - (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) =
+      ⟪u i, (k - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
+        if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := fun i j ↦ by
+    change ⟪u i, k (u j)⟫_ℂ - _ = ⟪u i, k (u j) - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
+    rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu i j]
+    split_ifs
+    · push_cast
+      ring
+    · ring
   refine ⟨Ψ, E, fun i ↦ Z (u i), _, hΨK, hΨ, hΨE,
     fun k hk ↦ (hEk k hk).trans (mul_le_mul_of_nonneg_right hK₁K (by positivity)),
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)).trans (hγ w hw z hz hwΨ),
-    fun i ↦ hZF _ (huF i), hΦ, hspan, hHΦ, ht, fun i j ↦ ?_, ?_⟩
+    fun i ↦ hZF _ (huF i), hΦ, hspan, hHΦ, ht, fun i j ↦ ?_, fun i j ↦ ?_, ?_⟩
   · have h1 : 0 < a * (4 * c + g) := by positivity
     gcongr
   · -- the decay
@@ -279,17 +305,7 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     set δ : ℝ := ((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 : ℝ) with hδ
     have h2 := exp_coverSize_le (pl i) (pl j)
     rw [← hδ] at h2
-    -- the diagonal elements
-    have h3 : ⟪u i, k (u j)⟫_ℂ -
-        (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) =
-          ⟪u i, (k - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
-            if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := by
-      change ⟪u i, k (u j)⟫_ℂ - _ = ⟪u i, k (u j) - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
-      rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu i j]
-      split_ifs
-      · push_cast
-        ring
-      · ring
+    have h3 := hdiag i j
     have h5 : ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤ K₂ * θ * Real.exp (-(δ / 2)) := by
       split_ifs with hij
       · have h6 : δ = 0 := by rw [hδ, hij, SimpleGraph.dist_self, Nat.cast_zero]
@@ -304,6 +320,39 @@ theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
       (mul_le_mul_of_nonneg_left h2 (by positivity))) h5).trans ?_)
     have h6 : K * θ * Real.exp (-(δ / 2)) = K₁ * θ * Real.exp (-(δ / 2)) +
         (K₂ * θ * (Real.exp (3 / 2) * Real.exp (-(δ / 2))) + K₂ * θ * Real.exp (-(δ / 2))) := by
+      rw [hK]
+      ring
+    rw [h6]
+    exact le_add_of_nonneg_left (by positivity)
+  · -- the second order
+    have hud : ∀ i x, u i x ≠ 0 → dE x = a * (4 * c) := fun i x hx ↦ by
+      by_contra h
+      refine hx ?_
+      rw [← hQu i, hQ, bandCut_apply, ite_eq_right h]
+    have h1 := hks _ _ (u i) (u j) (fun x hx ↦ ⟨hud i x hx, hexc i x hx⟩)
+      fun x hx ↦ ⟨hud j x hx, hexc j x hx⟩
+    rw [hu.1, hu.1, mul_one, mul_one] at h1
+    set δ : ℝ := ((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 : ℝ) with hδ
+    have h2 := exp_coverSize_le (pl i) (pl j)
+    rw [← hδ] at h2
+    have h0 : 0 ≤ θ ^ 3 / a ^ 2 := by positivity
+    have h5 : ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤
+        K₂ * (θ ^ 3 / a ^ 2) * Real.exp (-(δ / 2)) := by
+      split_ifs with hij
+      · have h6 : δ = 0 := by rw [hδ, hij, SimpleGraph.dist_self, Nat.cast_zero]
+        rw [h6, zero_div, neg_zero, Real.exp_zero, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          abs_sub_comm]
+        exact hE₁₃
+      · rw [norm_zero]
+        positivity
+    change ‖⟪u i, k (u j)⟫_ℂ - _ - _‖ ≤ _
+    rw [hdiag, add_sub_right_comm]
+    refine (norm_add_le _ _).trans ((add_le_add (h1.trans
+      (mul_le_mul_of_nonneg_left h2 (by positivity))) h5).trans ?_)
+    have h6 : K * (θ ^ 3 / a ^ 2) * Real.exp (-(δ / 2)) =
+        K₁ * (θ ^ 3 / a ^ 2) * Real.exp (-(δ / 2)) +
+          (K₂ * (θ ^ 3 / a ^ 2) * (Real.exp (3 / 2) * Real.exp (-(δ / 2))) +
+            K₂ * (θ ^ 3 / a ^ 2) * Real.exp (-(δ / 2))) := by
       rw [hK]
       ring
     rw [h6]
@@ -380,7 +429,7 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   intro L _ β a θ m hL ha hθ hθx hβ hm
   obtain ⟨u, huF, hu, hux, huw⟩ :=
     exists_plaquette_states (L := L) (D := D) hL hb hR hO hA hc hg hgap hCA hCA' ha
-  obtain ⟨Ψ, E, Φ, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, -⟩ :=
+  obtain ⟨Ψ, E, Φ, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, -, -⟩ :=
     H hL ha hθ hθx hβ hm (pl := Prod.fst) (u := u)
       (by rw [hm, Fintype.card_prod, Fintype.card_coe]) huF hu
       (fun i ↦ lp.ext (funext fun x ↦ by
