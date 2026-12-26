@@ -35,7 +35,7 @@ tasks:
     summary: >-
       The library proves that topological order of the 2D Z2 gauge theory holds if and only if a < l |beta|
       (LGT.Z2.exists_topologicalOrder_iff). For the toric code with a second field h on the space of all states it proves,
-      for every a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
+      for 0 < a < l |beta| and every J > 0, that four levels stay exponentially close with a uniform gap above them for
       all |h| <= h_0 (LGT.Z2.exists_uniformTwoFieldOrder). For h = 0 the four states are locally indistinguishable
       (LGT.Z2.exists_localIndistinguishability). For h != 0 this is open.
       Done when: Lean proves that for every operator O on a fixed finite set of links the matrix of O between the four

@@ -3108,7 +3108,7 @@ Stage 16, started:
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
-  every `a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
+  all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
   estimate for the mean of one link in a box (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`,
   `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel,FieldInterval}.lean`, `Net/Trace{Levels,Intertwiner}.lean`,

@@ -90,9 +90,9 @@ For small `a` *and* `λ` (compared with `b` and `J`) this is a theorem, arXiv:10
 
 ### 4.1 Statement
 
-**Theorem (in Lean, `LGT.Z2.exists_uniformTwoFieldOrder`, `Examples/Z2Square/TwoFieldOrder.lean`).** Let `a < l|β|`, `b = 2|β|` and `J > 0`. There is `λ₀ > 0` and there are `C, c > 0`, `g > 0` and `L₀` such that for all real `|λ| ≤ λ₀` and all `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector is in their span or has an energy that is higher by at least `g`.
+**Theorem (in Lean, `LGT.Z2.exists_uniformTwoFieldOrder`, `Examples/Z2Square/TwoFieldOrder.lean`).** Let `0 < a < l|β|`, `b = 2|β|` and `J > 0`. There is `λ₀ > 0` and there are `C, c > 0`, `g > 0` and `L₀` such that for all real `|λ| ≤ λ₀` and all `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector is in their span or has an energy that is higher by at least `g`.
 
-The proof is that of 4.4 with the estimate in one box from 4.5. `λ₀` can be chosen for all `a ≤ a₀ < l|β|` at once, see section 5. *Limits:* no value of `λ₀`, which may tend to `0` for `a → l|β|` and for `J → 0`; the theorem is about the levels, and that the four states look alike locally is proved for `λ = 0` only.
+The proof is that of 4.4 with the estimate in one box from 4.5. `λ₀` can be chosen for all `a ≤ a₀ < l|β|` at once, see section 5. *Limits:* no value of `λ₀`, which may tend to `0` for `a → l|β|` and for `J → 0`; for `λ ≠ 0` the theorem is about the levels and the gap; that the four states look alike locally is proved for `λ = 0` only, in the gauge theory. The converse, no topological order for `a ≥ l|β|`, is proved for the gauge theory (`J = λ = 0`, with the Gauss law).
 
 The rest of 4.1, 4.2 and 4.3 is about an earlier argument, for large `J` only, which is wrong at one step. It is kept because it shows where such arguments fail.
 
@@ -207,7 +207,7 @@ Two searches found no theorem of this kind for all `a < l|β|`, which is no evid
 
 **Status.** Paper proof; read by two independent readers, who found no false step. The second one checked Lemmas 4 to 11 by hand and simulated the exploration in the order used here (about 45000 runs in small boxes, without a failure). The points that they asked for are included below. **In Lean** are Lemmas 1 to 8, 9 (i), (B1), (B2) and 12, the last one as a reduction with the estimate of Lemmas 10 and 11 as a hypothesis. That estimate is proved in Lean by the argument of 4.5, and with it the theorem below: `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`), for both signs of `λ` and with constants `C, c, g, L₀` that are the same for all `|λ| ≤ λ₀`.
 
-**Theorem (paper).** Let `a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
+**Theorem.** Let `0 < a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
 
 The gap `g` of the proof tends to `0` for `J → 0`: a pair of charges costs `4J`, and the constant `c` below is at most `2J`. `λ₀` tends to `0` for `J → 0` and for `a → l|β|`.
 
