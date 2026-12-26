@@ -340,12 +340,12 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 | 1 Trotter limit, with links in time and `Z_e` | – | no; for the dual model `LGT.Ising.tendsto_signedStep` |
 | 2 sandwich | Griffiths | no; the inequality is in `Net/IsingCorrelations.lean` |
 | 3 field on `e` | – | no |
-| 4 representation | – | no |
-| 5 one element, Holley, FKG | submodular rank | no |
+| 4 representation | – | **yes**, for any sets of spins: `LGT.SpinClusters.coupledMean_eq` |
+| 5 one element, Holley, FKG | submodular rank | **yes**: `one_sub_mul_weight_insert`, `holley`, `sum_mul_le_of_values` (`Net/SpinClusters.lean`) |
 | 6 linking | – | no |
 | 7 factorization | 6 | no |
 | 8 hulls | – | no |
-| B1, B2 | 5 | no |
+| B1, B2 | 5 | **yes**: `sum_mul_le_independent`, `sum_closed_mul_le` |
 | 9 (i) independent links | – | no |
 | 9 (ii) decay | criterion, 5 | the decay of the correlations: yes; for clusters of blocks: no |
 | 10 equal laws | 6, 7, 8, B1, B2 | no |
