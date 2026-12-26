@@ -282,6 +282,7 @@ import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
 import LGTLean.Examples.PEPS.FermionicSU2Vertex
 import LGTLean.Examples.PEPS.FermionicU1Rotation
 import LGTLean.Examples.PEPS.FermionicU1Vertex
+import LGTLean.Examples.PEPS.GaugeTheoryGroundStates
 import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
 import LGTLean.Examples.PEPS.GaussianU1BCSFunctions
@@ -472,6 +473,11 @@ import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
+import LGTLean.Examples.WegnerDual.Connected
+import LGTLean.Examples.WegnerDual.GroundSpace
+import LGTLean.Examples.WegnerDual.Homology
+import LGTLean.Examples.WegnerDual.Moves
+import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
 import LGTLean.Examples.Z2Square.Duality
@@ -638,6 +644,7 @@ import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FrozenFamily
 import LGTLean.Models.BilayerDimer.OrderedWord
 import LGTLean.Models.BilayerDimer.Subcharges
+import LGTLean.Models.BilayerDimer.WordCount
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.Dynamics
 import LGTLean.Models.BoseMatter.SelfAdjoint
@@ -1145,6 +1152,7 @@ import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PatternEnergy
 import LGTLean.Models.YangMills.PatternMass
 import LGTLean.Models.YangMills.PatternMassSpace
+import LGTLean.Models.YangMills.PatternMassTorus
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian
@@ -1527,6 +1535,7 @@ import LGTLean.Net.PenaltyStates
 import LGTLean.Net.PeriodicAverage
 import LGTLean.Net.PeriodicFunctions
 import LGTLean.Net.PeriodicKernel
+import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
@@ -2263,6 +2272,7 @@ import LGTLean.Reduction.PatternBasis
 import LGTLean.Reduction.PatternGap
 import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
+import LGTLean.Reduction.PenalizedGap
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
@@ -2330,6 +2340,7 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.RegisterGap
 import LGTLean.Reduction.RingFilling
 import LGTLean.Reduction.RingVacua
 import LGTLean.Reduction.ScalarMatterRemoval
@@ -2460,6 +2471,11 @@ import LGTLean.States.GroundStateMPS.OnsiteBond
 import LGTLean.States.GroundStateMPS.Schwinger
 import LGTLean.States.GroundStateMPS.SchwingerBox
 import LGTLean.States.GroundStateMPS.SchwingerStrongCoupling
+import LGTLean.States.GroundStatePEPS.GaugeTheory
+import LGTLean.States.GroundStatePEPS.GaussLaw
+import LGTLean.States.GroundStatePEPS.Grid
+import LGTLean.States.GroundStatePEPS.LocalConstraint
+import LGTLean.States.GroundStatePEPS.PolynomialPEPS
 import LGTLean.States.InvariantDecomposition
 import LGTLean.States.LocalSinglets
 import LGTLean.States.LocalSymmetry

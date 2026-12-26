@@ -47,7 +47,7 @@ def firstOrderSub (S W K L : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2
   firstOrder S W L Z - (K Z + star (K Z))
 
 /-- **The conjugation with the generator**, with the terms of first and of second order. -/
-theorem exists_conjugation (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
+theorem exists_conjugation {D : (𝔼 → κ) → ℝ} (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
     (hW : IsBoundedFamily h I J 𝒞 W w) (hWs : ∀ X, IsSelfAdjoint (W X))
     (hWw : HasWeight c w A) (hA0 : 0 ≤ A) (hA1 : A ≤ 1)
     (hK : IsBoundedFamily h I J 𝒞 (fun X ↦ K X + star (K X)) fun X ↦ 2 * k X)
@@ -56,7 +56,7 @@ theorem exists_conjugation (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
     (hl0 : ∀ X, 0 ≤ l X) (hlw : HasWeight c l (2 * s))
     (hSm : ∀ X, S X ∈ 𝒞 X) (hSs : ∀ X, star (S X) = -S X) (ho0 : ∀ X, 0 ≤ o X)
     (hSo : ∀ X, HasRaise h I J X (S X) (o X)) (how : HasWeight c o s) (hs0 : 0 ≤ s)
-    (hG : HasEnergyCommutator (fun x ↦ ∑ b, h b x) (∑ X, S X)
+    (hG : HasEnergyCommutator D (∑ X, S X)
       (∑ X, -(K X - L X + star (K X - L X))))
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc : 2 * δ ≤ c) (hs : 66 * s ≤ δ) :
     ∃ (T₁ T₂ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (τ q : Finset 𝔼 → ℝ),
@@ -68,7 +68,7 @@ theorem exists_conjugation (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
         (commFamily S)^[n + 1] (firstOrderSub S W K L) X) (T₁ X)) ∧
       (∀ X, HasSum (fun n : ℕ ↦ (((n + 1).factorial : ℝ)⁻¹ : ℂ) •
         (commFamily S)^[n + 1] (fun X ↦ K X + star (K X)) X) (T₂ X)) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) (exp (∑ X, S X)) (∑ X, W X + ∑ X, (K X + star (K X)))
+      IsEquivalent D (exp (∑ X, S X)) (∑ X, W X + ∑ X, (K X + star (K X)))
         (∑ X, W X + ∑ X, firstOrder S W L X + ∑ X, (T₁ X + T₂ X)) ∧
       ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, exp (∑ X, S X) ψ ∈ F := by
@@ -183,10 +183,10 @@ theorem exists_conjugation (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
       refine hT₂.congr_fun fun n ↦ ?_
       push_cast
       rfl)
-  have hback : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
-      ∃ φ' : ConfigL2 𝔼 κ, ∀ x, φ' x = (∑ b, h b x : ℝ) * (star (exp Stot) ψ) x := by
+  have hback : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (D x : ℝ) * ψ x) →
+      ∃ φ' : ConfigL2 𝔼 κ, ∀ x, φ' x = (D x : ℝ) * (star (exp Stot) ψ) x := by
     intro ψ φ hφ
-    have hG' : HasEnergyCommutator (fun x ↦ ∑ b, h b x) (-Stot) (-Gt) := fun ψ φ hφ x ↦ by
+    have hG' : HasEnergyCommutator D (-Stot) (-Gt) := fun ψ φ hφ x ↦ by
       have h1 := hG ψ φ hφ x
       change Stot φ x - Gt ψ x = _ * Stot ψ x at h1
       change -(Stot φ x) - -(Gt ψ x) = _ * -(Stot ψ x)

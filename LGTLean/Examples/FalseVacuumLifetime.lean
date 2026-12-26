@@ -7,6 +7,7 @@ import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.MassiveFalseVacuum
 import LGTLean.Examples.StaggeredTransition
 import LGTLean.Examples.TorusTermBalls
+import LGTLean.Models.YangMills.PatternMassTorus
 import LGTLean.Reduction.MetastableDynamics
 
 /-!
@@ -17,11 +18,15 @@ small mass `m > 0` on the torus `(ℤ/L)^D` has at strong coupling a ground stat
 sublattice preferred by the mass is filled. `LGT.YangMills.exists_falseVacuum_lifetime_torus`:
 **there is a gauge-invariant state with the opposite filling at every vertex in which the mean of
 every local observable stays nearly constant up to times that are exponentially long in
-`j / (m N)`**, where `j` is the energy of a wall. The bound does not depend on `L`, although the
+`(j / m)^D`**, where `j` is the least energy of a wall, as long as `L` is larger than `j / m`. The
 state has an energy of the order of `m N L^D` above the ground state.
 
+The exponent has the size of the smallest region of the ground state that can grow in the false
+vacuum. A region with a side `ℓ` has walls with an energy of the order of `N j ℓ^{D - 1}` and gains
+`m N ℓ^D` from the mass, so it can grow only if `ℓ` is at least of the order of `j / m`.
+
 There is no truncation. The bound is a lower bound of the lifetime; nothing is claimed about the
-decay itself, and the exponent need not be optimal.
+decay itself, and the constants in the exponent are not optimal.
 -/
 
 open Filter ManyBody Matrix MeasureTheory Topology LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -229,6 +234,49 @@ private theorem observable_sizes {t e y j ρ R r₁ c a x τ₀ τ ε G S : ℝ}
     have h11 := le_of_mul_le_mul_left h10 ha
     linarith
 
+/-- The number of vertices of the small regions. -/
+private theorem max_le_floor_add_one {j m : ℝ} {L D ℓ N : ℕ} (hj : 0 ≤ j) (hm : 0 < m)
+    (hD : D ≠ 0) (hℓ : ℓ = min L ⌊j / (6 * m)⌋₊) :
+    max (j / (4 * (m * N))) (min (L / 2 : ℝ) (j / (12 * m)) ^ D / 2) ≤
+      (max ⌊j / (4 * (m * N))⌋₊ (ℓ ^ D / 2) : ℕ) + 1 := by
+  set y := j / (6 * m) with hy
+  have hy0 : 0 ≤ y := by positivity
+  have h12 : j / (12 * m) = y / 2 := by rw [hy]; field_simp; ring
+  rw [h12]
+  have hr0 : 0 ≤ min (L / 2 : ℝ) (y / 2) := le_min (by positivity) (by positivity)
+  push_cast
+  refine max_le ((Nat.lt_floor_add_one _).le.trans (add_le_add_left (le_max_left _ _) _))
+    (le_trans ?_ (add_le_add_left (le_max_right _ _) _))
+  have h1 : (ℓ : ℝ) ^ D ≤ 2 * ((ℓ ^ D / 2 : ℕ) : ℝ) + 1 := by
+    exact_mod_cast (by omega : ℓ ^ D ≤ 2 * (ℓ ^ D / 2) + 1)
+  have h2 : min (L / 2 : ℝ) (y / 2) ^ D ≤ ℓ ^ D + 1 := by
+    rcases Nat.eq_zero_or_pos ℓ with h0 | h0
+    · have h3 : min (L / 2 : ℝ) (y / 2) ≤ 1 := by
+        rcases le_total L ⌊y⌋₊ with h4 | h4
+        · rw [min_eq_left h4] at hℓ
+          refine (min_le_left _ _).trans ?_
+          rw [← hℓ, h0]; norm_num
+        · rw [min_eq_right h4] at hℓ
+          have h5 := Nat.lt_floor_add_one y
+          rw [← hℓ, h0] at h5
+          refine (min_le_right _ _).trans ?_
+          push_cast at h5
+          linarith
+      exact (pow_le_one₀ hr0 h3).trans (le_add_of_nonneg_left (by positivity))
+    · refine (pow_le_pow_left₀ hr0 ?_ D).trans (le_add_of_nonneg_right zero_le_one)
+      have h3 : (1 : ℝ) ≤ ℓ := by exact_mod_cast h0
+      rcases le_total L ⌊y⌋₊ with h4 | h4
+      · rw [min_eq_left h4] at hℓ
+        refine (min_le_left _ _).trans ?_
+        rw [hℓ] at h3 ⊢
+        linarith
+      · rw [min_eq_right h4] at hℓ
+        have h5 := Nat.lt_floor_add_one y
+        rw [← hℓ] at h5
+        refine (min_le_right _ _).trans ?_
+        linarith
+  linarith
+
 /-- **The lifetime of the false vacuum.** Let `N ≥ 3`. There is an eigenbasis `b` of the electric
 energy of a link of `SU(N)`, such that for every dimension `D ≥ 1` and all `K ≥ 1`, `0 < ε < 1`
 there are `x₀ > 0` and `C ≥ 0` with the following property. Let `L ≥ 2` be even, and let `s` be a
@@ -247,10 +295,11 @@ Then there is a gauge-invariant unit vector `Φ` such that
 * for every even operator `A` on a set `Y` of links and vertices, bounded but not necessarily gauge
   invariant, and every time `t ≥ 0`, the mean of `A(t) = e^{i t H} A e^{-i t H}` satisfies
 
-`|⟨A(t)⟩ - ⟨A⟩| ≤ C (|Y| + 1)² j t (1 + v t)^D e^{-5 j / (4 m N)} ‖A‖`
+`|⟨A(t)⟩ - ⟨A⟩| ≤ C (|Y| + 1)² j t (1 + v t)^D e^{-5 n} ‖A‖`
 
-with the speed `v = LGT.FluxTail.filterSpeed (12 D²) (12 D) (2 N K θ)`, which is a constant times
-`θ` plus the number `1`, in the units in which the energies are given.
+with `n = max (j / (4 m N), min (L / 2, j / (12 m))^D / 2)`, a number of vertices, and the
+speed `v = LGT.FluxTail.filterSpeed (12 D²) (12 D) (2 N K θ)`, which is a constant times `θ` plus
+the number `1`, in the units in which the energies are given.
 
 `x₀` and `C` depend on `N`, `D`, `K` and `ε` only, and not on `L`, `m`, `θ` and `a`. If the last
 condition on the mass fails, the volume is so small that operators of the size of the volume, which
@@ -290,7 +339,8 @@ theorem exists_falseVacuum_lifetime_torus {N : ℕ} (hN : 3 ≤ N)
                 (staggeredEnergy (Fin N) m s)) hHs t' A Φ⟫_ℂ - ⟪Φ, A Φ⟫_ℂ‖ ≤
               C * (Y.card + 1) ^ 2 * (j * t') *
                 (1 + filterSpeed (12 * D ^ 2) (12 * D) (2 * N * (K * θ)) * t') ^ D *
-                  Real.exp (-(5 * j / (4 * (m * N)))) * ‖A‖ := by
+                  Real.exp (-(5 * max (j / (4 * (m * N)))
+                    (min (L / 2 : ℝ) (j / (12 * m)) ^ D / 2))) * ‖A‖ := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
@@ -383,24 +433,59 @@ theorem exists_falseVacuum_lifetime_torus {N : ℕ} (hN : 3 ≤ N)
       rw [hs]
       cases s ((hypercubicTorus L D).src e) <;> simp
   -- the number of sites and the size of the remainder
-  obtain ⟨ν, hν⟩ : ∃ ν : ℕ, ν = ⌊j / (4 * (m * N))⌋₊ := ⟨_, rfl⟩
-  have hν1 : 4 * (m * N * ν) ≤ j := by
-    have h1 : (ν : ℝ) ≤ j / (4 * (m * N)) := by
-      rw [hν]; exact Nat.floor_le (by positivity)
+  obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : ℕ, ℓ = min L ⌊j / (6 * m)⌋₊ := ⟨_, rfl⟩
+  have hℓL : ℓ ≤ L := hℓ ▸ min_le_left _ _
+  have hℓm : 6 * (ℓ * m) ≤ j := by
+    have h1 : (ℓ : ℝ) ≤ j / (6 * m) := (Nat.cast_le.2 (hℓ ▸ min_le_right _ _)).trans
+      (Nat.floor_le (by positivity))
     rw [le_div_iff₀ (by positivity)] at h1
     linarith
-  have hν2 : Real.exp (-(5 * ν)) ≤ Real.exp 5 * Real.exp (-(5 * j / (4 * (m * N)))) := by
-    have h1 : j / (4 * (m * N)) < ν + 1 := by rw [hν]; exact Nat.lt_floor_add_one _
+  obtain ⟨ν, hν⟩ : ∃ ν : ℕ, ν = max ⌊j / (4 * (m * N))⌋₊ (ℓ ^ D / 2) := ⟨_, rfl⟩
+  have hν2 : Real.exp (-(5 * ν)) ≤ Real.exp 5 *
+      Real.exp (-(5 * max (j / (4 * (m * N))) (min (L / 2 : ℝ) (j / (12 * m)) ^ D / 2))) := by
+    have h1 := max_le_floor_add_one (N := N) hj0.le hm0 (by omega : D ≠ 0) hℓ
+    rw [← hν] at h1
     rw [← Real.exp_add]
-    refine Real.exp_le_exp.2 ?_
-    rw [mul_div_assoc]
-    linarith
-  set X := Real.exp (-(5 * j / (4 * (m * N)))) with hX
+    exact Real.exp_le_exp.2 (by linarith)
+  set X := Real.exp (-(5 * max (j / (4 * (m * N))) (min (L / 2 : ℝ) (j / (12 * m)) ^ D / 2)))
+    with hX
+  -- the small regions
+  have hJj : (N : ℝ) * θ ^ 2 / (a * c) / Fintype.card (Fin N) = j := by
+    rw [hj, Fintype.card_fin]; field_simp
+  have hE : IsPatternEnergy (Fin N) o (splitEnergy (fun _ ↦ a) ev u₀)
+      (N * θ ^ 2 / (a * c)) (a * c / 4) (a * c / 4) :=
+    ⟨hm.vacuum, hm.le_electric, by positivity, hJj.trans_le hjle,
+      hJj.trans_le hjle⟩
+  have hLD : (1 : ℝ) ≤ (L : ℝ) ^ D := one_le_pow₀ (by exact_mod_cast NeZero.one_le)
+  have hdeg : ∀ v : Fin D → ZMod L, (Finset.univ.filter fun e ↦
+      (.inr v : ((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)) ∈
+        hopSites (hypercubicTorus L D) e).card ≤ d := fun v ↦ by
+    refine le_trans ?_ (card_filter_quarkSites_torus_le (.inr v))
+    rw [← Finset.card_map (Function.Embedding.inr : _ ↪ _ ⊕ ((Fin D → ZMod L) × Fin D))]
+    refine Finset.card_le_card fun i hi ↦ ?_
+    obtain ⟨e, he, rfl⟩ := Finset.mem_map.1 hi
+    refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+    exact Finset.mem_biUnion.2 ⟨e, by simp [quarkLinks], (Finset.mem_filter.1 he).2⟩
+  have hSm := hE.isSmallClass_torus hs hm0 (by rwa [hJj, Fintype.card_fin]) hℓL
+    (by rwa [hJj]) hdeg
+  have hνS : ∀ X : Finset (((Fin D → ZMod L) × Fin D) ⊕ (Fin D → ZMod L)), X.card < ν →
+      IsSmallRegion (Fin N) (N * θ ^ 2 / (a * c)) m ℓ D X := fun X hX ↦ by
+    rw [hν, lt_max_iff] at hX
+    refine hX.imp (fun h ↦ ?_) fun h ↦ ?_
+    · have h1 : (X.card : ℝ) ≤ j / (4 * (m * N)) :=
+        (Nat.cast_le.2 h.le).trans (Nat.floor_le (by positivity))
+      rw [le_div_iff₀ (by positivity)] at h1
+      rw [IsSmallSupport, hJj, Fintype.card_fin]
+      linarith
+    · have h1 := card_supportVertices_le X
+      omega
   obtain ⟨Φ, D', W, E₀, hΦF, hΦ1, hDs, hW, heig, hcomm, hfill, helec⟩ := H (w := e₀) (η := j * X)
     (ν := ν) (k := k) r hm (fun _ _ ↦ rfl) htr hs (MatterSites.hypercubicTorus_connected hL2)
     (fun p ↦ (hypercubicSquares_nodup p).2) hCj hCt ha hθ hteq hβle hK card_quarkSites_torus_le
-    card_filter_quarkSites_torus_le rfl hWθ he1 rfl hj hjle hm0 hσ hα hαw hmj hν1
-    (by rw [hcardV]; exact hV) (by positivity) _ _ rfl rfl
+    card_filter_quarkSites_torus_le rfl hWθ he1 rfl hj hjle hm0 hσ hα hαw hmj hLD
+    (by positivity) (by field_simp) hSm
+    (fun X hX ↦ hX.exists_notMem hm0 hℓL (by rwa [hJj, Fintype.card_fin]))
+    hνS (by positivity) _ _ rfl rfl
   have hsizes := fun S ↦ observable_sizes (S := S) hε hε1 he40 hBα0 hBα hmN.le hmj hj0 rfl
     (Real.exp_pos _).le hrate hc ha hx0 hx1 hτ₀0 rfl (by linarith) hjx hG hxG
   refine ⟨Φ, hΦF, hΦ1, fun v ↦ ?_, fun e ↦ ⟨(helec e).1, (hsizes _).2 (helec e).2⟩,

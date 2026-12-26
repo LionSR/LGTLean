@@ -17,7 +17,9 @@ ground state, which is large in a large volume.
 
 `LGT.YangMills.IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass`: **there is a gauge-invariant
 state `Φ` with the wrong filling at every vertex that is an eigenvector of `H` up to local terms
-which are exponentially small in `j / (m N)`**, where `j` is the energy of a wall. The norm of the
+which are exponentially small in the number of the sites of the largest small sets**. These are the
+regions in which the energy of the walls outweighs the mass
+(`LGT.YangMills.MatterSites.IsSmallClass`). The norm of the
 sum of these terms grows with the volume, but their commutator with a local operator does not.
 -/
 
@@ -120,7 +122,8 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
     ∃ w₀ B : ℝ, 0 < w₀ ∧ 0 ≤ B ∧ ∀ {V E P : Type*} [DecidableEq V]
       [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
       {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool}
-      {u : Bool → E → κ → ℝ} {J j a C θ K η w σ α m κ₁ : ℝ} {k ν : ℕ}
+      {u : Bool → E → κ → ℝ} {J j a C θ K η w σ α m g m' κ₁ : ℝ} {k ν : ℕ}
+      {Sm : Finset (E ⊕ V) → Prop}
       {Cj : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)} (r : V ↪ ℕ),
       IsQuarkModel n T plaq o ev (fun _ ↦ a) u C (a * c / 4) → (∀ e k, u true e k = a * u₀ k) →
       (∀ f e g, Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (leftHom D g) ∧
@@ -138,8 +141,10 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
       σ = 1100 * (termConstant (Fintype.card n) M k d c K κ₁ * (θ / a)) *
         (2 * d * Real.exp (wallRate (Fintype.card n) κ₁ * 3) * (m * Fintype.card n)) / j →
       α = w + σ + 3 * (σ * j / (m * Fintype.card n)) → α ≤ w₀ →
-      m * Fintype.card n ≤ j → 4 * (m * Fintype.card n * ν) ≤ j →
-      j < 4 * (m * Fintype.card n * Fintype.card V) → 0 < η →
+      m * Fintype.card n ≤ j → 1 ≤ g → 0 < m' → m = g * m' →
+      IsSmallClass Λ o u J (a * c / 4) s n (1 / (4 * (d + 1))) g m' Sm →
+      (∀ X, Sm X → ∃ v : V, (.inr v : E ⊕ V) ∉ X) →
+      (∀ X : Finset (E ⊕ V), X.card < ν → Sm X) → 0 < η →
       letI := rankOrder r
       letI 𝒞 := symmetricSpace (patternEnergy Λ o u J (a * c / 4)) (patternSupport Λ)
           (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
@@ -168,7 +173,7 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
             VT (star U₂ (ketL2 (pattern o fun v ↦ !s v))) x =
           E₂ * star U₂ (ketL2 (pattern o fun v ↦ !s v)) x +
             (star U₂ * (∑ X, G X + W₂) * U₂) (star U₂ (ketL2 (pattern o fun v ↦ !s v))) x) ∧
-        IsQuasiLocal (massEnergy Λ o u J (a * c / 4) m s) (massSupport Λ) j 𝒟 40 20 (B * α) U₂ ∧
+        IsQuasiLocal (massEnergy Λ o u J (a * c / 4) m' s) (massSupport Λ) j 𝒟 40 20 (B * α) U₂ ∧
         (∀ ρ : ℝ, 40 / 4 ≤ ρ → ρ ≤ 20 → IsNormLocal 𝒟 ρ (ρ - 40 / 4) (B * α) (star U₂)) ∧
         0 ≤ α ∧ 0 ≤ τ ∧ (∀ X, 𝒞 X ≤ 𝒟 X) := by
   have hκ : (0 : ℝ) < 40 := by norm_num
@@ -178,8 +183,9 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
     linarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
   obtain ⟨w₀, B, hw₀, hB, H⟩ := exists_falseVacuum hκ hθ₀ hθ₁
   refine ⟨w₀, B, hw₀, hB, ?_⟩
-  intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K η w σ α m κ₁ k ν Cj r hm hut
-    htr hs hconn hp hCj hCt ha hθ ht hβ hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hν hV hη
+  intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K η w σ α m g m' κ₁ k ν Sm Cj r hm hut
+    htr hs hconn hp hCj hCt ha hθ ht hβ hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hg hm'
+    hgm hS hSV hν hη
   classical
   let _ := rankOrder r
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
@@ -255,7 +261,7 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
     (q := fockSign V n) (r := r) h𝒲 hCC.1 (a * c / 4)) hle
   obtain ⟨Vt, vt, hVt, hVts, hVt0, hVtg, hVtw, hUM⟩ := exists_mass_family (Λ := Λ)
     (q := fockSign V n) (r := r) (κ₀ := 40) hE h𝒲 hCj hs hconn (exists_link_of_connected hconn)
-    hm0 hdl hrate (hUQ'.mono (by rw [wallRate, hκ₁]; linarith) le_rfl)
+    hm' hg hgm hdl hS hrate (hUQ'.mono (by rw [wallRate, hκ₁]; linarith) le_rfl)
     ⟨fun X ↦ hle X (hW.mem X), hW.nonneg, hW.column⟩ hWs
     (fun X ↦ conj_eq_of_commute hCC.2 (h𝒞C X _ (hW.mem X))) (by rwa [← hκ₁]) (σ := σ)
     (by rw [hσ, hJN]) hMop
@@ -264,28 +270,28 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
   have hσ0 : 0 ≤ σ := by rw [hσ]; positivity
   have hα0 : 0 ≤ α := by rw [hα]; positivity
   -- the false vacuum in the second frame
-  have hsm : ∀ X : Finset (E ⊕ V),
-      IsSmallSupport n J m X ↔ 4 * (m * Fintype.card n * X.card) ≤ j := fun X ↦ by
-    rw [IsSmallSupport, hJN]
+  have hm'm : m' ≤ m := by rw [hgm]; exact le_mul_of_one_le_left hm'.le hg
+  have hg0 : 0 ≤ g := zero_le_one.trans hg
   obtain ⟨U₂, W₂, E₂, G, hU₂, hU₂F, hG, hGs, hGw, hW₂, heq, hQ₂, hN₂⟩ := H
-    (n₀ := Fintype.card V) (n := ν) (η := η) hj0 hmN Fintype.card_pos
-    massSupport_nonempty (hE.isVacuumSpace (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0)
+    (n₀ := Fintype.card (E ⊕ V) + 1) (n := ν) (η := η) hj0 hmN (Nat.succ_pos _)
+    massSupport_nonempty (hE.isVacuumSpace_of_isSmallClass (q := fockSign V n) (r := r) h𝒲 hCj hs
+      hconn hm' hg0 hS fun X hX _ ↦ hSV X hX)
     (by
-      have h1 := hE.isVacuumPair (Λ := Λ) hs hm0 (d := d) fun v ↦ hdl _
-      rwa [hJN] at h1)
-    (hCj.isExchange (q := fockSign V n) (r := r) hE hs hm0) hVt hVts hVt0 hVtg hVtw hα0 hαw hη
-    (.inr fun X hX h0 ↦ by
-      have h1 : (Fintype.card V : ℝ) ≤ X.card := by exact_mod_cast hX
-      have h2 := (hsm X).1 h0
-      nlinarith [mul_le_mul_of_nonneg_left h1 hmN.le])
+      have h1 := hE.isVacuumPair (Λ := Λ) hs hm' hg (d := d) (fun v ↦ hdl _) hS
+      rwa [hJN, ← hgm] at h1)
+    (by
+      have h1 := hCj.isExchange (Λ := Λ) (q := fockSign V n) (r := r) (𝒲 := 𝒲) (Sm := Sm) hE hs
+        hm' hg0
+      rwa [← hgm] at h1) hVt hVts hVt0 hVtg hVtw hα0 hαw hη
+    (.inr fun X hX _ ↦ absurd (Finset.card_le_univ X) (Nat.not_le.2 hX))
     (fun X ↦ by
-      rw [hE.labelEnergy_pattern_not hs hm0.le]
+      rw [hE.labelEnergy_pattern_not hs hm'.le]
       have h1 : ((supportVertices X).card : ℝ) ≤ X.card := by
         exact_mod_cast card_supportVertices_le X
-      exact mul_le_mul hmj h1 (Nat.cast_nonneg _) hj0.le)
-    (fun X hX ↦ (hsm X).2 (by
-      have h1 : (X.card : ℝ) ≤ ν := by exact_mod_cast hX.le
-      nlinarith [mul_le_mul_of_nonneg_left h1 hmN.le]))
+      exact mul_le_mul ((mul_le_mul_of_nonneg_right hm'm hN.le).trans hmj) h1 (Nat.cast_nonneg _)
+        hj0.le)
+    hν
+  simp only [massWeight_mul, ← hgm] at heq
   have h𝒞F : ∀ X, ∀ O ∈ 𝒞 X, ∀ ψ ∈ F, O ψ ∈ F := fun X O hO ψ hψ ↦
     massSpace_apply_mem_physicalSubspace hl hr hU (hle X hO) hψ
   have hUF1 : ∀ ψ ∈ F, U ψ ∈ F := hUF F isClosed_physicalSubspace h𝒞F
@@ -299,7 +305,7 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
         have h2 := (Submodule.mem_orthogonal _ _).1 hψ _
           (h𝒞F X _ (hspace.star_mem X O hO) φ hφ)
         rwa [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left] at h2) hψ
-  have hvac := hE.isVacuumSpace (Λ := Λ) (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0
+  have hvac := hE.isVacuumSpace (Λ := Λ) (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm'
   rw [show (40 : ℝ) / 2 = 20 by norm_num] at hQ₂ hN₂
   rw [show 3 * (40 : ℝ) / 8 = 15 by norm_num, show (40 : ℝ) / 8 = 5 by norm_num] at hGw
   have hUeq' : IsEquivalent (fun x ↦ ∑ b, patternEnergy Λ o u 0 (a * c / 4) b x) U
@@ -313,8 +319,9 @@ private theorem IsLinkBasis.exists_falseVacuum_frames {G : Type*} [Group G] {n :
 
 /-- **The false vacuum of quarks with a small mass**, with explicit bounds. The Hamiltonian, the
 lattice and the sizes are as in `LGT.YangMills.IsLinkBasis.exists_lowStates_of_isQuarkModel_mass`
-for the rate `κ₀ = 40`. Let `j` be the energy of a wall, let `m N ≤ j`, and let the number `ν`
-satisfy `4 m N ν ≤ j`, while `4 m N |V| > j`. For every `η > 0` there are a gauge-invariant unit
+for the rate `κ₀ = 40`. Let `j` be the energy of a wall and let `m N ≤ j`. Let `Sm` be small sets in
+the sense of `LGT.YangMills.MatterSites.IsSmallClass`, which do not contain all vertices, and let
+all sets with fewer than `ν` sites be small. For every `η > 0` there are a gauge-invariant unit
 vector `Φ`, a number `E₀`, a self-adjoint operator `D` and an operator `W` with `‖W‖ ≤ η` such that
 
 * `H Φ = E₀ Φ + (D + W) Φ`;
@@ -337,7 +344,8 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
     ∃ w₀ B : ℝ, 0 < w₀ ∧ 0 ≤ B ∧ ∀ {V E P : Type*} [DecidableEq V]
       [DecidableEq E] [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
       {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool}
-      {u : Bool → E → κ → ℝ} {J j a C θ K η w σ α m κ₁ : ℝ} {k ν : ℕ}
+      {u : Bool → E → κ → ℝ} {J j a C θ K η w σ α m g m' κ₁ : ℝ} {k ν : ℕ}
+      {Sm : Finset (E ⊕ V) → Prop}
       {Cj : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)} (r : V ↪ ℕ),
       IsQuarkModel n T plaq o ev (fun _ ↦ a) u C (a * c / 4) → (∀ e k, u true e k = a * u₀ k) →
       (∀ f e g, Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (leftHom D g) ∧
@@ -355,8 +363,10 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
       σ = 1100 * (termConstant (Fintype.card n) M k d c K κ₁ * (θ / a)) *
         (2 * d * Real.exp (wallRate (Fintype.card n) κ₁ * 3) * (m * Fintype.card n)) / j →
       α = w + σ + 3 * (σ * j / (m * Fintype.card n)) → α ≤ w₀ →
-      m * Fintype.card n ≤ j → 4 * (m * Fintype.card n * ν) ≤ j →
-      j < 4 * (m * Fintype.card n * Fintype.card V) → 0 < η →
+      m * Fintype.card n ≤ j → 1 ≤ g → 0 < m' → m = g * m' →
+      IsSmallClass Λ o u J (a * c / 4) s n (1 / (4 * (d + 1))) g m' Sm →
+      (∀ X, Sm X → ∃ v : V, (.inr v : E ⊕ V) ∉ X) →
+      (∀ X : Finset (E ⊕ V), X.card < ν → Sm X) → 0 < η →
       ∀ ρ τ, ρ = 12 * (m * Fintype.card n) +
           B * α * Real.exp (40 * 3) * (4 * (m * Fintype.card n) / 20 + j) →
         τ = termConstant (Fintype.card n) M k d c K κ₁ * (θ / a) →
@@ -380,12 +390,14 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
               (3 * ρ / (wallRate (Fintype.card n) κ₁ - 4) + a * c / 4) := by
   obtain ⟨w₀, B, hw₀, hB, H⟩ := hb.exists_falseVacuum_frames hT hc hdet hUl hu hM hQ d
   refine ⟨w₀, B, hw₀, hB, ?_⟩
-  intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K η w σ α m κ₁ k ν Cj r hm hut
-    htr hs hconn hp hCj hCt ha hθ ht hβ hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hν hV hη
+  intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K η w σ α m g m' κ₁ k ν Sm Cj r hm hut
+    htr hs hconn hp hCj hCt ha hθ ht hβ hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hg hm'
+    hgm hS hSV hν hη
     ρ τ hρ hτ
   obtain ⟨U, U₂, Mop, VT, Q, W₂, G, E₂, E', ⟨hUeq, hMop, hQx, hUF2, hUQ, hUN, hUI⟩, hU₂, hU₂F, hG,
     hGs, hGw, hW₂, heq, hQ₂, hN₂, hα0, hτ0, hle⟩ := H r hm hut htr hs hconn hp hCj hCt ha hθ ht hβ
-      hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hν hV hη
+      hK hk hd hκ₁ hwall hw1 hJ hj hje hm0 hσ hα hαw hmj hg hm'
+    hgm hS hSV hν hη
   classical
   let _ := rankOrder r
   rw [← hτ] at hτ0 hUN hUQ hUI
@@ -427,11 +439,13 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
     fun v ↦ !s v)
   have hΦF := hUF2 χ hχF
   -- the energies in the configuration `p`
-  have hpen := fun b' ↦ massEnergy_pattern_not_le (n := n) (Λ := Λ) hE hs hm0.le b'
+  have hm'm : m' ≤ m := by rw [hgm]; exact le_mul_of_one_le_left hm'.le hg
+  have hpen := fun b' ↦ (massEnergy_pattern_not_le (n := n) (Λ := Λ) hE hs hm'.le b').trans
+    (mul_le_mul_of_nonneg_right hm'm hN.le)
   have hket := fun g ↦ hasSum_mul_ketL2 p g
-  have hbs : ∀ b', Summable fun x ↦ massEnergy Λ o u J (a * c / 4) m s b' x * ‖U₂ χ x‖ ^ 2 :=
+  have hbs : ∀ b', Summable fun x ↦ massEnergy Λ o u J (a * c / 4) m' s b' x * ‖U₂ χ x‖ ^ 2 :=
     fun b' ↦ by rw [hU₂χ]; exact (hket _).summable
-  have hbD : ∀ b', ∑' x, massEnergy Λ o u J (a * c / 4) m s b' x * ‖U₂ χ x‖ ^ 2 ≤
+  have hbD : ∀ b', ∑' x, massEnergy Λ o u J (a * c / 4) m' s b' x * ‖U₂ χ x‖ ^ 2 ≤
       m * Fintype.card n := fun b' ↦ by
     rw [hU₂χ, (hket _).tsum_eq]; exact hpen b'
   -- the operators in the original frame
@@ -479,7 +493,7 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
     exact norm_commutator_transport hUI hvac.toIsLocalSpace.noEnergy hle
       (by rw [wallRate, hκ₁]; linarith) hN₂ hBα0 (by positivity) hG hGs hGw hA
   · -- the filling
-    have h5 := hE.tsum_defect_le_of_local (q := fockSign V n) (r := r) (M₀ := 0) h𝒲 hCj hs hconn hm0
+    have h5 := hE.tsum_defect_le_of_local (q := fockSign V n) (r := r) (M₀ := 0) h𝒲 hCj hs hconn hm'
       hκ.le (by norm_num : (0 : ℝ) < 20) hBα0 (by positivity) hU₂ (by rw [hJN]; exact hQ₂)
       hUeq.mem_unitary hUN hχ1 hmN.le hbs hbD true v₀ (by
         rw [hU₂χ, (hket _).tsum_eq]
@@ -493,7 +507,7 @@ theorem IsLinkBasis.exists_falseVacuum_of_isQuarkModel_mass {G : Type*} [Group G
       (hUQ.isQuasiLocal hspace.toIsLocalSpace)
       (fun X O hO D' g hD' ↦ hspace.diagonal_mul X O hO D' g hD')
       (one_mem_symmetricSpace_hopSites e) hχ1 hρ0 fun b' ↦ ?_
-    have h5 := hE.tsum_patternEnergy_le_of_local (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0
+    have h5 := hE.tsum_patternEnergy_le_of_local (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm'
       hκ.le (by norm_num : (0 : ℝ) < 20) hBα0 hU₂ (by rw [hJN]; exact hQ₂) hχ1 hmN.le hbs hbD b'
     rw [hJN, ← hρ] at h5
     exact h5

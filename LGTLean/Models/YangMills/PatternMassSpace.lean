@@ -18,8 +18,11 @@ such operators (`LGT.YangMills.MatterSites.massSpace`). The operators need not c
 charge conjugation, since the mass does not.
 
 * `LGT.YangMills.MatterSites.IsPatternEnergy.isVacuumSpace`: these operators are constants on each
-  of the two patterns, and on supports with fewer sites than there are vertices they do not connect
+  of the two patterns, and on small supports that do not contain all vertices they do not connect
   them.
+* `LGT.YangMills.MatterSites.IsPatternEnergy.excess_le`: the energy of a configuration that such an
+  operator reaches from the false vacuum inside a small support is larger than that of the false
+  vacuum by at least half of the whole change of the energies.
 * `LGT.YangMills.MatterSites.IsConjugationOp.isExchange`: the charge conjugation exchanges the two
   patterns, preserves the energies of the walls and changes the energy of the mass inside `X` by at
   most `m N |X|`.
@@ -38,7 +41,8 @@ namespace MatterSites
 
 variable {V E κ n : Type*} [Fintype n] [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
   {Λ : Lattice V E} {o : κ} {u : Bool → E → κ → ℝ} {J Ji Je m : ℝ} {c : V → Bool}
-  {X : Finset (E ⊕ V)} {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+  {g : ℝ} {Sm : Finset (E ⊕ V) → Prop} {X : Finset (E ⊕ V)}
+  {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
   {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
 
 /-! ### The symmetries -/
@@ -189,9 +193,10 @@ variable [Nonempty n]
 
 /-- **The charge conjugation exchanges the vacuum and the false vacuum.** -/
 theorem IsConjugationOp.isExchange (hE : IsPatternEnergy n o u J Ji Je)
-    (hC : IsConjugationOp o u C) (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e)) (hm : 0 < m) :
-    IsExchange (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) (m * Fintype.card n)
-      (pattern o c) (pattern o fun v ↦ !c v) (IsSmallSupport n J m)
+    (hC : IsConjugationOp o u C) (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e)) (hm : 0 < m)
+    (hg : 0 ≤ g) :
+    IsExchange (massWeight g) (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ)
+      (g * m * Fintype.card n) (pattern o c) (pattern o fun v ↦ !c v) Sm
       (massSpace Λ o u J Ji q r 𝒲 C) C (massFlip n m) where
   mem_unitary := hC.mem_unitary
   mem X T hT := conj_mem_exchangeSpace hT
@@ -208,21 +213,27 @@ theorem IsConjugationOp.isExchange (hE : IsPatternEnergy n o u J Ji Je)
       exacts [(hE.massLabel_pattern_not_inl hc b).symm, rfl]
     · rw [massFlip_inr, massLabel_inr, defect_pattern_not, Pi.zero_apply, sub_zero]
   excess X _ k b := by
+    rw [excessAt, excessAt, hE.massLabel_pattern hc, Pi.zero_apply, sub_zero]
+    congr 1
     rcases b with b | v
-    · rfl
-    · have h1 : massEnergy (n := n) Λ o u J Ji m c (.inr v) (pattern o fun v ↦ !c v) ≠ 0 := by
-        change m * defect c v _ ≠ 0
-        rw [defect_pattern_not]
-        have h1 : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-        positivity
-      rw [excessAt, excessAt, ite_eq_right h1, ite_eq_right h1]
+    · have h1 : energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X
+          (pattern o fun v ↦ !c v) (.inl b) = 0 := by
+        rw [energyLabel]
+        split_ifs
+        exacts [hE.massLabel_pattern_not_inl hc b, rfl]
+      rw [h1, sub_zero]; rfl
+    · rw [massFlip_inr, massLabel_inr, defect_pattern_not]
+      split_ifs
+      · rw [sub_sub_cancel_left, abs_neg]
+      · rw [sub_zero]
   energy X _ x := by
     have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-    rw [labelEnergy_sum, labelEnergy_sum]
+    rw [weightedEnergy_massWeight hg, weightedEnergy_massWeight hg]
     have h1 : massFlip n m X (energyLabel (massEnergy Λ o u J Ji m c) (massSupport Λ) X x) ∘
         Sum.inl = energyLabel (massEnergy Λ o u J Ji m c) (massSupport Λ) X x ∘ Sum.inl := rfl
-    rw [h1, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [h1, add_sub_add_left_eq_sub, ← mul_sub, ← Finset.sum_sub_distrib, abs_mul,
+      abs_of_nonneg hg, mul_assoc g, mul_assoc g]
+    refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans ?_) hg
     have h2 : ∀ v, |(|massFlip n m X (energyLabel (massEnergy Λ o u J Ji m c) (massSupport Λ) X x)
         (.inr v)| - |energyLabel (massEnergy Λ o u J Ji m c) (massSupport Λ) X x (.inr v)|)| ≤
           if .inr v ∈ X then m * Fintype.card n else 0 := fun v ↦ by
@@ -271,16 +282,84 @@ theorem IsPatternEnergy.eq_of_massLabel (hE : IsPatternEnergy n o u J Ji Je)
   · exact absurd ((massLabel_congr h1).symm.trans hx).symm hvac
   · exact h1
 
+/-- **The change of the energy from the false vacuum**: a configuration that a local operator on a
+small support reaches has all its walls inside, so that the energy of the walls is larger than the
+energy of the mass that it gains. -/
+theorem IsPatternEnergy.excess_le (hE : IsPatternEnergy n o u J Ji Je)
+    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e)) (hm : 0 < m) (hg : 0 ≤ g) {θ : ℝ}
+    (hS : IsSmallClass Λ o u J Ji c n θ g m Sm) (hX : X ∈ linkSupports Λ) (hs : Sm X)
+    {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : A ∈ massSpace Λ o u J Ji q r 𝒲 C X)
+    (hAq : A * vacCut (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ)
+      (pattern o fun v ↦ !c v) X = A)
+    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)} {x : E ⊕ V → κ × Finset n} (hx : A ψ x ≠ 0)
+    (hxa : energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X x ≠
+      energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X (pattern o c)) :
+    excess (massWeight g) (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ)
+        (pattern o fun v ↦ !c v) X
+          (energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X x) ≤
+      2 * (weightedEnergy (massWeight g)
+          (energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X x) -
+        weightedEnergy (massWeight g) (energyLabel (massEnergy (n := n) Λ o u J Ji m c)
+          (massSupport Λ) X (pattern o fun v ↦ !c v))) := by
+  classical
+  let _ := rankOrder r
+  obtain ⟨h1, h2⟩ := exists_region_of_mem_massSpace hX hA
+  set p : E ⊕ V → κ × Finset n := pattern o fun v ↦ !c v with hp
+  set y := X.piecewise x p with hy
+  have hyx : ∀ s ∈ X, x s = y s := fun s hs ↦ (Finset.piecewise_eq_of_mem _ _ _ hs).symm
+  have hwall : ∀ b, ¬patternSupport Λ b ⊆ X → patternEnergy Λ o u J Ji b y = 0 := fun b hb ↦
+    piecewise_eq_zero_of_apply_ne_zero h1 h2 hAq
+      (fun x hx ↦ hE.eq_of_massLabel hc hm hX (.inr rfl) hx)
+      (fun b ↦ hE.massLabel_pattern_not_inl (m := m) hc b) hx hb
+  have h3 := hS.walls X hX hs y (fun s hs ↦ Finset.piecewise_eq_of_notMem _ _ _ hs) hwall
+    fun h ↦ hxa (massLabel_congr fun s hs ↦ (hyx s hs).trans (h s hs))
+  rw [massLabel_congr hyx, hE.excess_pattern_not hc hg, weightedEnergy_massWeight hg,
+    weightedEnergy_massWeight hg]
+  have h4 : labelEnergy (energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X y ∘
+      Sum.inl) = ∑ b, patternEnergy Λ o u J Ji b y := Finset.sum_congr rfl fun b _ ↦ by
+    change |energyLabel _ _ _ _ (Sum.inl b)| = _
+    rw [energyLabel]
+    split_ifs with hb
+    · exact abs_of_nonneg (hE.nonneg b y)
+    · rw [abs_zero, hwall b hb]
+  have h5 : labelEnergy (energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X p ∘
+      Sum.inl) = 0 := Finset.sum_eq_zero fun b _ ↦ by
+    change |energyLabel _ _ _ _ (Sum.inl b)| = 0
+    rw [energyLabel]
+    split_ifs
+    · rw [hE.massLabel_pattern_not_inl hc, abs_zero]
+    · exact abs_zero
+  rw [h4, h5, zero_add, sum_massLabel_inr hm.le, sum_massLabel_inr hm.le]
+  have h6 : ∑ v, |energyLabel (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) X y (.inr v) -
+      if .inr v ∈ X then m * Fintype.card n else 0| =
+        ∑ v ∈ supportVertices X, m * (Fintype.card n - defect c v y) := by
+    rw [supportVertices, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun v _ ↦ ?_
+    rw [massLabel_inr]
+    split_ifs
+    · rw [abs_sub_comm, ← mul_sub, abs_of_nonneg (mul_nonneg hm.le (sub_nonneg.2 (defect_le v y)))]
+    · rw [sub_zero, abs_zero]
+  have h7 : ∑ v ∈ supportVertices X, m * defect c v p = ∑ v ∈ supportVertices X,
+      m * defect c v y + ∑ v ∈ supportVertices X, m * (Fintype.card n - defect c v y) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun v _ ↦ ?_
+    rw [hp, defect_pattern_not]
+    ring
+  rw [h6, h7]
+  rw [mul_assoc g, Finset.mul_sum] at h3
+  linarith
+
 /-- **The local operators are constants on the vacuum and on the false vacuum**, and do not connect
-them on supports with fewer sites than there are vertices. -/
-theorem IsPatternEnergy.isVacuumSpace (hE : IsPatternEnergy n o u J Ji Je)
+them on small supports with fewer than `n₀` sites, if such supports do not contain all vertices. -/
+theorem IsPatternEnergy.isVacuumSpace_of_isSmallClass (hE : IsPatternEnergy n o u J Ji Je)
     (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
     (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
     (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
-    (hm : 0 < m) :
-    IsVacuumSpace (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) (pattern o c)
-      (pattern o fun v ↦ !c v) (linkSupports Λ) (IsSmallSupport n J m)
-      (massSpace Λ o u J Ji q r 𝒲 C) (Fintype.card V) := by
+    (hm : 0 < m) (hg : 0 ≤ g) {θ : ℝ} (hS : IsSmallClass Λ o u J Ji c n θ g m Sm) {n₀ : ℕ}
+    (hn₀ : ∀ X, Sm X → X.card < n₀ → ∃ v : V, (.inr v : E ⊕ V) ∉ X) :
+    IsVacuumSpace (massWeight g) (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) (pattern o c)
+      (pattern o fun v ↦ !c v) (linkSupports Λ) Sm (massSpace Λ o u J Ji q r 𝒲 C) n₀ := by
   classical
   let _ := rankOrder r
   have hCC := Unitary.mem_iff.1 hC.mem_unitary
@@ -292,7 +371,8 @@ theorem IsPatternEnergy.isVacuumSpace (hE : IsPatternEnergy n o u J Ji Je)
       union_mem := fun X hX Y hY ↦ union_mem_linkSupports hX hY
       diagonal_mul := fun X A hA D g hD ↦ ?_
       const := fun X A hA hAs w hw ↦ ?_
-      offdiag := fun X hS hcard A hA ↦ ?_ }
+      offdiag := fun X hs hcard A hA ↦ ?_
+      change := fun X hs A hA hAq ψ x hx hxa ↦ ?_ }
   · have h0 : ∀ A ∈ symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
         (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ) 𝒲 X,
         ∀ (D : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))
@@ -321,7 +401,8 @@ theorem IsPatternEnergy.isVacuumSpace (hE : IsPatternEnergy n o u J Ji Je)
     swap
     · rw [hzero X hX A hA, mul_zero, zero_mul]
     obtain ⟨h1, h2⟩ := exists_region_of_mem_massSpace hX hA
-    obtain ⟨b, hb⟩ := hE.exists_piecewise_ne_zero (Ji := Ji) hc hconn hX hcard
+    obtain ⟨v₀, hv₀⟩ := hn₀ X hs hcard
+    obtain ⟨b, hb⟩ := hE.exists_piecewise_ne_zero_of_notMem (Ji := Ji) hc hconn hX hv₀
     refine vacCut_mul_mul_vacCut_of_ne h1 h2
       (fun x hx ↦ hE.eq_of_massLabel hc hm hX (.inl rfl) hx)
       (fun x hx ↦ hE.eq_of_massLabel hc hm hX (.inr rfl) hx) (hE.pattern_eq_zero hc)
@@ -329,6 +410,30 @@ theorem IsPatternEnergy.isVacuumSpace (hE : IsPatternEnergy n o u J Ji Je)
     rw [patternEnergy_congr (y := pattern o fun v ↦ !c v) b fun s hs ↦
       Finset.piecewise_eq_of_mem _ _ _ (hbX hs)]
     exact hE.pattern_eq_zero (fun e ↦ by rw [hc]) b
+  · by_cases hX : X ∈ linkSupports Λ
+    · exact hE.excess_le hc hm hg hS hX hs hA hAq hx hxa
+    · exact absurd (by rw [hzero X hX A hA]; rfl) hx
+
+/-- **The local operators are constants on the vacuum and on the false vacuum**, and do not connect
+them on supports with fewer sites than there are vertices. The small supports are those with a small
+energy of the mass. -/
+theorem IsPatternEnergy.isVacuumSpace (hE : IsPatternEnergy n o u J Ji Je)
+    (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
+    (hc : ∀ e, c (Λ.dst e) = !c (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    (hm : 0 < m) :
+    IsVacuumSpace (massWeight 1) (massEnergy (n := n) Λ o u J Ji m c) (massSupport Λ) (pattern o c)
+      (pattern o fun v ↦ !c v) (linkSupports Λ) (IsSmallSupport n J m)
+      (massSpace Λ o u J Ji q r 𝒲 C) (Fintype.card V) := by
+  refine hE.isVacuumSpace_of_isSmallClass h𝒲 hC hc hconn hm zero_le_one
+    (hE.isSmallClass_isSmallSupport (d := Fintype.card E) hc hm fun v ↦ Finset.card_le_univ _)
+    fun X _ hcard ↦ ?_
+  by_contra! hall
+  refine hcard.not_ge ?_
+  rw [← Finset.card_univ, ← Finset.card_map (Function.Embedding.inr : V ↪ E ⊕ V)]
+  refine Finset.card_le_card fun s hs ↦ ?_
+  obtain ⟨v, -, rfl⟩ := Finset.mem_map.1 hs
+  exact hall v
 
 end MatterSites
 

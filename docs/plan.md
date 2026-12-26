@@ -2561,7 +2561,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the flux and the chiral subcharges, and `2^n` frozen states with the same values on the cylinder of
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
-  flux and subcharges zero. For open strips with two floors
+  flux and subcharges zero; a bound for the number of ways to exchange closed pieces with the same
+  word (`Net/PingPongCount.lean`), the first step towards strong fragmentation without flux, which
+  is an argument on paper in `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
@@ -3619,6 +3621,18 @@ volume; the two are not unified:
   with `|m_x|` at least of the order of the gap, the upper bound of the potential for `β ≠ 0`, the
   gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
   decay of its correlations (all above)
+- [x] ground states in 2+1 dimensions are gauge-invariant projected entangled pair states of
+  polynomial bond dimension: for an abelian group with finitely many fluxes on a link, at every
+  coupling at which the Hamiltonian is gapped, `‖Ψ - Ω‖ ≤ 2/L` with bond dimension `C L^c` and Gauss'
+  law exactly (`States/GroundStatePEPS/*.lean`, `exists_isLinkPEPS_of_isGapped`); a gap among the
+  physical states is enough (`exists_isLinkPEPS_of_physical_gap`, `Reduction/PenalizedGap.lean`); at
+  strong coupling without hypotheses (`Reduction/RegisterGap.lean`, `exists_isLinkPEPS_strongCoupling`),
+  for `ℤ_N` and for `U(1)` with truncated fluxes (`Examples/PEPS/GaugeTheoryGroundStates.lean`). The
+  input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
+  modules of TNLean to the import closure of the library, which are compiled on the first build. For compact groups and light
+  fermions see `States/PEPS/`; the definition `IsLinkPEPS` is to be expressed by the one used there
+- [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
+  and with the norm of the on-site terms; with matter; for nonabelian groups
 - [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
   `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
   stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
@@ -4136,8 +4150,9 @@ state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDy
 with a small mass (`Examples/{MassiveFalseVacuum,TorusTermBalls,FalseVacuumLifetime}.lean`,
 `LGT.YangMills.exists_falseVacuum_lifetime_torus`): for `0 < m ≤ x₀ θ` and `m N ≤ j < 4 m N L^D` there is a gauge-invariant
 state with the wrong filling at every vertex whose local means are nearly constant up to times that are exponentially long in
-`j / (m N)`, uniformly in `L`. Next: the exponent `(j / m)^D`, a proof on paper in section 9 of
-[`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
+`min (L, j / m)^D`, up to constants (`Models/YangMills/PatternMassTorus.lean`,
+`LGT.YangMills.MatterSites.IsPatternEnergy.isSmallClass_torus`: the regions in which the walls outweigh the mass). The proof is
+described in section 9 of [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

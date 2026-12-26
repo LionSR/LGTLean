@@ -4,13 +4,15 @@ Question: arXiv:2507.19203v4 has the title "Barren-plateau free variational quan
 [`z2_pauli_circuits.md`](z2_pauli_circuits.md)?
 
 **Answer.** Not for deep circuits. For circuits deep enough to be a 2-design on the group they generate, the variance of the cost decreases exponentially in the number of qubits, for both circuits. The source's own data for GI at 9 and 12 layers have already
-reached this limit. At a fixed small number of layers (3) no decrease is seen, in the source and here; whether it is absent for all sizes is not proved. So the title is supported, by numerical data only, for shallow circuits.
+reached this limit. For a fixed number `L` of layers the variance has a lower bound that does not depend on the size, and for `L = O(log n)` it decreases at most as a power of `n` (last section, proof on paper). So the title is correct for shallow
+circuits, up to logarithmic depth, and wrong for deep ones.
 
 | Statement | Status |
 |---|---|
 | The Lie algebras on the chain | Lean, `LGT.Z2Chain.giLie_restrict_bijective`, `mem_zzLie_iff_symplectic` |
 | The limits for the variance below, from the Lie algebras | paper, by the theorem of arXiv:2309.09342; not in Lean |
 | The Lie algebras on the ladder | exact computation for one and two plaquettes; for all sizes by the classification, see below |
+| Fixed depth: a lower bound for the variance of the derivative that does not depend on the size | paper, with a known method; not in Lean |
 | The number of layers at which the limit is reached | numerical |
 
 ## What the source claims
@@ -69,8 +71,47 @@ The limit is `5.5/17` for `P = 1`, `6/129` for `P = 2` and `6/(D + 1)` for the p
 * At 3 layers the variance is nearly constant from `P = 2` on.
 * ZZ approaches its limit more slowly: at 12 layers the variance of the cost is `0.036, 0.0037, 0.0025` for `P = 1, 2, 3`, and the limits are `0.031, 0.0017, 0.00008`. The remark of the source that ZZ "may manifest larger gradients" (line 388) is an effect of this slower approach: for deep circuits the variance for ZZ is the smaller one.
 
+## Fixed depth: a lower bound that does not depend on the size
+
+Assumptions: the angles are independent and uniform on `[0, 2π]`, and the cost is `H`. The penalty term is constant on the sector for GI; it is left out for ZZ.
+
+**The theorems for local 2-designs do not apply.** arXiv:2001.00550v3 (`Arxiv_Final.tex`, line 530) and arXiv:2011.10530v2 (`main.tex`, line 443) assume that every block of the circuit is a local 2-design, and arXiv:2203.06174v1 is for random circuits of such type. The gates of GI and ZZ are rotations `exp(-iθP/2)` with
+one angle, and those of GI commute with the Gauss operators, so no block is a 2-design on its qubits. arXiv:2309.12681v3 (`no_bps_v2.tex`, line 192) treats rotations, but assumes that the circuit begins with two layers of single-qubit rotations around orthogonal axes, which GI does not have.
+
+**A formula that applies.** For rotations around Pauli strings with uniform angles the second moments are given by a random walk. Go through the circuit backwards with a Pauli string `Q`, starting at a term `h_j Q_j` of `H`. At a gate with generator `P` nothing happens if `Q` commutes with `P`; if they anticommute,
+`Q` stays or becomes `PQ`, with probability `½` each (from `cos²θ` and `sin²θ`; the mean of `cos θ sin θ` is zero). Then for the derivative with respect to the angle of the gate `k`
+
+`Var ∂_k C = Σ_j h_j² · Pr[Q anticommutes with P_k at the gate k, and the last Q is ± an element of the stabilizer of the initial state]`.
+
+This is Lemma `lem:two_variances_MPQC` of arXiv:2511.13408v3 (`SM/SM.tex`, line 344), for initial states that are stabilizer states. Terms `j ≠ j'` do not interfere if some generator commutes with one of `Q_j, Q_{j'}` and anticommutes with the other (`lem:orthogonality`, line 643). For ZZ this always holds. For GI it fails only
+if `Q_j Q_{j'}` is a product of Gauss operators up to a phase, which happens for the mass term and the electric term at an end of the chain; these two are equal on the sector up to a sign and are to be added first.
+
+**The bound.** All contributions are nonnegative, so every single path gives a lower bound: `h_j²` times `2^{-a}`, with `a` the number of gates on the path that anticommute with the string. Take the electric term `Q_j = X` on a link `l`, and the path on which it never changes. It ends in the stabilizer, as the initial state has
+`X = 1` on the links. In each layer it anticommutes only with the gates that contain `Z` on `l`:
+
+| Circuit, lattice | gates per layer that anticommute with `X_l` | angle | bound for `Var ∂_k C` |
+|---|---|---|---|
+| GI, chain | 2 (the two hopping strings) | hopping on a bond in the interior | `μ² · 4^{-L}` |
+| GI, ladder | 3 for a horizontal link, at most 4 for a rung | plaquette | `2 μ² · 8^{-L}` |
+| ZZ, chain | 1 | `ZZZ` on a bond | `μ² · 2^{-L}` |
+| ZZ, ladder | 2 for a horizontal link, at most 3 for a rung | plaquette | `2 μ² · 4^{-L}` |
+
+The bounds hold for every size, every position of the gate and every layer, and do not depend on the order of the gates in a layer; no light cone is needed. For `L ≤ κ log₂ n` they are at least a constant times `n^{-2κ}`, `n^{-3κ}`, `n^{-κ}` and `n^{-2κ}`.
+
+For the other angles of GI the path has to change: from `X_l` at a hopping gate to the product of the two strings, which anticommutes with `Z` on both sites and with `X_l`, and back at a hopping gate of the layer before; in the last layer it starts at the hopping term of `H`. The number of anticommuting gates in a layer is
+bounded, since the strings on the path live on one bond. So **for every angle of GI, `Var ∂_k C ≥ c · b^{-L}` with constants `c, b` that do not depend on the size** (here with the hopping gates before the `Z` and `X` gates in each layer, as in the figure of the source). For ZZ the angles of `X` on the links in the first layer have zero
+derivative, since the initial state is an eigenvector.
+
+**Check.** `numerics/z2_circuit_pauli_walk.py` samples the walk. It reproduces the simulations above (`P = 1, 2, 3`: `0.342, 0.095, 0.035` at 3 layers for a plaquette in the middle). For 3 layers the variance for this plaquette is `0.022 ± 0.004` at `P = 8` and `0.024 ± 0.009` at `P = 20` for GI, and `0.090 ± 0.009` and `0.079 ± 0.016` for ZZ. For `P = 6`
+and 3 layers all angles were sampled: the smallest variance for GI is `0.004`, and the only zeros for ZZ are the 19 angles named above.
+
+**Together.** At fixed or logarithmic depth there is no barren plateau, and in the limit of deep circuits there is one. The data at 9 and 12 layers for at most 4 plaquettes are in the second regime, although the depth is a constant: the bounds `8^{-L}` are far below `2^{-3P}` there, and the variance only becomes independent of the
+size for larger lattices.
+
+**What is known.** The method (paths of Pauli strings with uniform angles, their orthogonality, and the resulting absence of barren plateaus at logarithmic depth for local terms) is in the papers cited here. Only the application to these two circuits, with the constants, is added.
+
 ## Not settled
 
-* Fixed depth, all sizes: a lower bound for the variance that does not decrease with the size. This would be the precise form of the claim in the title.
-* A bound for the number of layers that is needed for the limit.
+* A bound for the number of layers that is needed for the limit of deep circuits; the numerical data suggest a linear growth with the size.
 * Initialization near a solution, which the source discusses (lines 104 and 367), is not covered by statements about uniform angles.
+* Trainability. A lower bound for the variance does not exclude local minima, and at logarithmic depth the expectation values of local terms may be accessible to classical simulation.
