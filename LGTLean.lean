@@ -1054,6 +1054,7 @@ import LGTLean.Models.Z2Ring.Control
 import LGTLean.Models.Z2Ring.LieAlgebra
 import LGTLean.Models.Z2Ring.LinkControl
 import LGTLean.Models.Z2Ring.LinkModel
+import LGTLean.Models.Z2Ring.LinkTrace
 import LGTLean.Models.Z2Ring.Qubits
 import LGTLean.Models.Z2Ring.Spectrum
 import LGTLean.Models.Z2Staircase.Action

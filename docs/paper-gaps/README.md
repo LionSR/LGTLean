@@ -748,3 +748,7 @@ Notes:
 - `ylgi19_strict_confinement_range.tex` (local correction, resolved): the sum in the
   Hamiltonian of arXiv:1912.04300 runs to `L - 1`, where the term acts on a spin
   outside of the chain; the formalization stops at `L - 2`.
+- `ydiins26_family_a_trace.tex` (scope restriction, open): for the circuits of the families `B` and
+  `C` of the `ℤ₂` gauge theory on a ring (arXiv:2606.05719, line 548) the Lie algebra on the subspace
+  `W` of the initial state is `su(W)` for every even `N`. For the family `A` only `su(W) ⊆` is proved;
+  the source's `u(W)` needs a nonzero trace of the mass term on `W`.
