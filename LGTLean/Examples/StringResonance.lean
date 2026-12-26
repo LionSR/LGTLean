@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PairChainStates
+import LGTLean.Reduction.PairChainStability
 
 /-!
 # The string breaks at resonance, at an exponentially long time
@@ -19,6 +20,9 @@ the energy `2 M`.
   amplitude of at least `1 - 228 (θ / a)²`, at a time of at most `π L / (θ₀ (θ₀ / (5 M))^{L - 1})`.
   For equal amplitudes `|t_e| = θ` this is `exp ((2 M / a) log (5 M / θ))` up to a factor and
   corrections of `2 M / a` of the order `θ² / a²`.
+* `LGT.FiniteGroupFermion.string_survival_ge`: **away from this resonance the bare string stays for
+  all times**: if `|2 M - L a| ≥ Δ`, `0 < Δ ≤ a / 4` and `2 M ≥ (L - 1 / 4) a`, then the amplitude
+  to find it unchanged is at least `1 - 72 θ² / (a Δ)` at every time, for every length `L`.
 * `LGT.FiniteGroupFermion.overlap_sq_le`: for `M ≥ 240 J` **this takes an exponentially long time**:
   the probability of the broken string stays of the order `t₀² / (a M)` up to times of the order
   `e^{M / (400 J)}`.
@@ -28,7 +32,8 @@ logarithm of `M / θ` between the two exponents, in addition to the constants. B
 for the same Hamiltonian and the same initial state, but the second one needs `M ≥ 240 J`, that is
 `L` of the order of some thousands.
 
-**Not covered.** The masses away from the resonance; an even number of links, for which the broken
+**Not covered.** Masses with `2 M < (L - 1 / 4) a`, where the string can break in its interior; an
+even number of links, for which the broken
 state with quarks at the two ends has another total number of fermions; strings that are longer than
 `2 M / a`, which can break at many places; more than one colour.
 -/
@@ -142,6 +147,27 @@ theorem exists_string_breaking (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (
     pairState_path_last D hL, star_smul, smul_dotProduct, mul_smul, mul_smul] at h5
   rw [← h5, norm_smul, norm_star, norm_prod, prod_eq_one fun e _ ↦ ?_, one_mul]
   rw [norm_neg, norm_div, Complex.norm_real, norm_norm, div_self (norm_ne_zero_iff.2 (ht0 e))]
+
+/-- **Away from the resonance the bare string stays for all times.** Let `L ≥ 3` be odd,
+`0 < |t_e| ≤ θ`, `0 < Δ ≤ a / 4`, and `2 M ≥ L a + Δ` or `L a - a / 4 ≤ 2 M ≤ L a - Δ`. Then
+
+`|⟨bare string, e^{-iτH} bare string⟩| ≥ 1 - 72 θ² / (a Δ)`
+
+for every time `τ`, uniformly in `L`. -/
+theorem string_survival_ge (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hD1 : ∃ g, D g ≠ 1)
+    (hL : L % 2 = 1) (hL3 : 3 ≤ L) {a M θ Δ : ℝ} (ha : 0 < a) {t : Fin L → ℂ} (ht0 : ∀ e, t e ≠ 0)
+    (ht : ∀ e, ‖t e‖ ≤ θ) (hΔ : 0 < Δ) (hΔa : Δ ≤ a / 4)
+    (hM : L * a + Δ ≤ 2 * M ∨ L * a - a / 4 ≤ 2 * M ∧ 2 * M ≤ L * a - Δ) (τ : ℝ) :
+    1 - 72 * (θ ^ 2 / (a * Δ)) ≤ ‖star (bareString (n := n) D L) ⬝ᵥ NormedSpace.exp ((τ : ℂ) •
+        (-Complex.I • chainQuenchHamiltonian D χ evenFilling a M t)) *ᵥ bareString D L‖ := by
+  have hθ : 0 < θ := (norm_pos_iff.2 (ht0 ⟨0, by omega⟩)).trans_le (ht _)
+  have h1 := survival_ge (isFluxEnergy_pairFluxEnergy D ha (exists_colourChar_ne_one D hD1)) hL hL3
+    ha hθ (fun e ↦ norm_nonneg (t e)) ht hΔ hΔa hM τ
+  have h5 := amplitude_pairState D χ hD a M ht0 ((τ : ℂ) * -Complex.I) (pathConf hL 0)
+    (pathConf hL 0)
+  rw [pathConf_val hL (Nat.zero_le _), pairState_path_zero, mul_smul, mul_smul] at h5
+  rw [h5]
+  exact h1
 
 /-- The Hamiltonian of the chain is self-adjoint. -/
 theorem isSelfAdjoint_chainQuenchHamiltonian (hD : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)

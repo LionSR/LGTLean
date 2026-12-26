@@ -2515,6 +2515,7 @@ import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.OrthonormalNear
 import LGTLean.Reduction.PairChain
+import LGTLean.Reduction.PairChainStability
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PathKernels
 import LGTLean.Reduction.PathPolymers

@@ -12,10 +12,11 @@ All other theorems on strings bound the lifetime from below (`string_lifetime_ch
 An open chain with `L ≥ 3` links, `L` odd, `H = a Σ_e (1 - Π_e) + M Σ_v n_v + Σ_e (t_e ψ†_e U_e ψ_{e+1} + h.c.)`, `0 < θ₀ ≤ |t_e| ≤ θ`. Bare string `S`: no quarks, flux on all links, energy `L a`. Broken string `B`: a quark at each end, no flux, energy `2M`.
 
 1. For `θ ≤ a/20`, whatever `L` is, there are `M` with `|2M - L a| ≤ 40 θ²/a` and `τ` with `0 < τ ≤ π L / (θ₀ (θ₀/(5M))^{L-1})` such that `|⟨B, e^{-iτH} S⟩| ≥ 1 - 228 (θ/a)²`.
-2. For `M ≥ 240 J`, `J = 2e²(a + 2 max|t_e|)`, and every `τ`, the probability `p(τ) = |⟨B, e^{-iτH} S⟩|²` satisfies `L p(τ) ≤ ((L+1)/a) ((4π + 192π²)(4e² max|t_e|)²/M + 32 J (1 + 3J|τ|) e^{-M/(400J)})`.
+2. For `0 < Δ ≤ a/4` and `2M ≥ L a + Δ` or `L a - a/4 ≤ 2M ≤ L a - Δ`, and every `τ`, `|⟨S, e^{-iτH} S⟩| ≥ 1 - 72 θ²/(aΔ)` (`LGT.FiniteGroupFermion.string_survival_ge`), for every odd `L ≥ 3`. So near `2M = L a` the string breaks at the resonance only, up to a window of the order `θ²/a`.
+3. For `M ≥ 240 J`, `J = 2e²(a + 2 max|t_e|)`, and every `τ`, the probability `p(τ) = |⟨B, e^{-iτH} S⟩|²` satisfies `L p(τ) ≤ ((L+1)/a) ((4π + 192π²)(4e² max|t_e|)²/M + 32 J (1 + 3J|τ|) e^{-M/(400J)})`.
 
-With `L ≈ 2M/a` the upper bound in 1 is about `exp((2M/a) log(5M/θ₀))`, and 2 gives a lower bound of the order `e^{M/(400J)}/J`. **So at resonance the time of the breaking is exponential in `M/a`**, up to a logarithm of `M/θ` and the constants in the exponents.
-2 is not empty only for `M ≥ 240 J`, that is for `L` of some thousands; 1 holds from `L = 3` on.
+With `L ≈ 2M/a` the upper bound in 1 is about `exp((2M/a) log(5M/θ₀))`, and 3 gives a lower bound of the order `e^{M/(400J)}/J`. **So at resonance the time of the breaking is exponential in `M/a`**, up to a logarithm of `M/θ` and the constants in the exponents.
+3 is not empty only for `M ≥ 240 J`, that is for `L` of some thousands; 1 holds from `L = 3` on.
 
 ## 3. The proof of 1
 
@@ -33,6 +34,8 @@ with `φ(S) = φ(B)`. No uniqueness is used: if there are two ground states, a c
 
 *The time.* At `τ = π/(E' - E)` the phases of `φ` and `φ'` are opposite, and the amplitude is at least `2φ(S)² - 1 + (φ'(S) - φ'(B))²/2 ≥ 1 - 3q`. ∎
 
+*Away from the resonance* (2). For `2M ≥ L a + Δ` the string has the lowest energy, and the form bound gives the ground state the weight `≥ 1 - 18θ²/(aΔ)` at `S`. For `2M ≤ L a - Δ` the ground state is close to `B`, and the next eigenvector to `S`. A state with the weight `x²` in an eigenvector returns with an amplitude `≥ 2x² - 1` at every time.
+
 No perturbation theory of the order `L` is needed, and no bound of a third level.
 
 ## 4. Literature
@@ -42,7 +45,7 @@ dimensions, and arXiv:2504.13760 on a `ℤ₂` chain. The first states resonance
 
 ## 5. Not covered
 
-- The masses away from the resonance. There the bare string should stay, in a short chain, for all times; this is not proved here.
+- Masses with `2M < (L - 1/4) a`. There the string can break in its interior, with resonances at `2M = (L - 2j) a` in the energies without hopping.
 - Strings longer than `2M/a`: breaks at many places are possible.
 - More than one colour, and so `SU(N)`; compact groups without a cutoff. The part on the chain of pairs (`LGT.PairChain.exists_breaking`) allows different energies of the fluxes, at most `a`.
 - The logarithm: whether `log(M/θ)` belongs to the exponent of the lower bound as well.
