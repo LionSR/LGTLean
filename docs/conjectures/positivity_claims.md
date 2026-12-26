@@ -172,14 +172,26 @@ we could not prove that the Decoupling Operators corresponding to the SU(N) cont
 The question whether the complexity can be reduced using a different parameterization is thus still open." The operators
 `P^ρ` are defined in `DecouplingOperators`, and their number `n_ρ` in `numberOfOperators` (line 298).
 
-**Answer: they are dependent**, and the number of terms can be reduced, for `q ≥ 1` except for `q = 1, p = 0`. This is an
-argument on paper with a computation of ranks, not in Lean.
+**Answer: they are dependent**, and the number of terms can be reduced, for `N ≥ 2`, `q ≥ 1` and `(q, p) ≠ (1, 0)`.
+**Status: proved in Lean** (`LGTLean/DualWeights/DecouplingOperators.lean`), except for the formula at the end.
 
-- For `q = 1, p = 1` the operators are `ε_{i without i_α} δ_{i_α}^l` with `α = 1, …, N + 1`. Their alternating sum is
-  antisymmetric in `N + 1` indices with `N` values, so it vanishes.
-- For `q = 2, p = 0` and `N = 2` the relation is `ε₁₂ε₃₄ - ε₁₃ε₂₄ + ε₁₄ε₂₃ = 0`.
-- The integral is the projector on the invariants, so the smallest number of decoupled terms is the dimension of the
-  space of invariants, `∑_λ f_λ f_{λ + (q^N)}` over the partitions `λ` of `p` with at most `N` parts.
+| Statement | Declaration |
+|---|---|
+| The operators `P^ρ`, for all `N, q, p`; the partitions `(α, β)` | `operator`, `Partition` |
+| The relation, for all coefficients | `sum_operator_moved` |
+| The operators are linearly dependent | `not_linearIndependent` |
+| `∑_ρ P^ρ P^ρ` can be written with fewer terms | `exists_fewer_terms` |
+| The smallest number of terms is the dimension of the span of the operators | `isLeast_terms` |
+| For `q = p = 1` it is `N`, with `N + 1` operators; for `SU(3)` `3` and `4` | `isLeast_terms_one`, `card_partition_one` |
+
+*Proof.* Exchange the `N` indices of a block and one more index. The alternating sum of the `N + 1` operators is
+antisymmetric in `N + 1` indices with `N` values, so it vanishes. For `q = 2, p = 0, N = 2` the relation is
+`ε₁₂ε₃₄ - ε₁₃ε₂₄ + ε₁₄ε₂₃ = 0`.
+
+**The smallest number in general (on paper, not in Lean).** The operators span the invariants of `SU(N)` in the tensor
+product, so by Schur–Weyl duality the smallest number is `∑_λ f_λ f_{λ + (q^N)}`, over the partitions `λ` of `p` with at most `N`
+parts. This was compared with the rank of the tensors in nine cases, all in agreement. The last column of the table is
+this number for six of them.
 
 | `(N, q, p)` | `n_ρ` in the source | Rank of the operators = smallest number |
 |---|---|---|
