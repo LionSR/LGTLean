@@ -986,12 +986,16 @@ import LGTLean.Models.TileChain.Growth
 import LGTLean.Models.TimeEvolutionFermion.Boost
 import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
+import LGTLean.Models.TransferMatrix.CenterElements
+import LGTLean.Models.TransferMatrix.CommutatorMeasure
 import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
 import LGTLean.Models.TransferMatrix.HeatEstimates
 import LGTLean.Models.TransferMatrix.HeatFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
+import LGTLean.Models.TransferMatrix.LoopOrder
+import LGTLean.Models.TransferMatrix.PolyakovOrder
 import LGTLean.Models.TransferMatrix.SmoothExpansion
 import LGTLean.Models.TransferMatrix.Smoothing
 import LGTLean.Models.TransferMatrix.TemporalWeight
@@ -1089,6 +1093,7 @@ import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
+import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Models.YangMills.LoopOperator
 import LGTLean.Models.YangMills.MassGap
 import LGTLean.Models.YangMills.MassGapSpecialUnitary
@@ -1837,6 +1842,7 @@ import LGTLean.Realization.HaarHolonomy
 import LGTLean.Realization.HardCoreBoson
 import LGTLean.Realization.HardCoreFermion
 import LGTLean.Realization.HardCoreMultiplet
+import LGTLean.Realization.HeatKernel
 import LGTLean.Realization.HolonomyDerivative
 import LGTLean.Realization.HypercubicWindings
 import LGTLean.Realization.InfiniteLattice
@@ -2304,6 +2310,7 @@ import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwistedGroundState
+import LGTLean.Reduction.TwistedPartition
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua

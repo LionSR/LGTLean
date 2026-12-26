@@ -17,7 +17,10 @@ Let `K(x, y)` be a kernel on a probability space with a square root and with `�
   both, and
 * the partition function per vertex is at least of the order `M^{D-1}`
 
-(`LGT.IsLinkKernel.kernel_order`). For the kernel of the electric energy of a compact group at high
+(`LGT.IsLinkKernel.kernel_order`). The same holds for a law that is reflection positive and lies
+between
+`c₁^{L^D} W` and `c₂^{L^D} W` (`LGT.IsReflectedLaw.law_order`). For the kernel of the electric
+  energy of a compact group at high
 temperature these sets are the neighbourhoods of a central element and of the other central
 elements.
 
@@ -294,14 +297,27 @@ theorem measurable_staggeredSymbols {σ : X → Fin 3} (hσ : Measurable σ)
   · exact (measurable_from_top (f := Fin.rev)).comp h1
   · exact h1
 
+/-- **A law of the spins** on the torus: a bounded weight that is positive under the reflections
+through the centres of the links, without a transformation of the spins. -/
+structure IsReflectedLaw [NeZero L] (μ : Measure X) (W : ((Fin D → ZMod L) → X) → ℝ) : Prop where
+  measurable : Measurable W
+  bounded : ∃ C, ∀ g, |W g| ≤ C
+  nonneg : ∀ g, 0 ≤ W g
+  reflection : ∀ (i : Fin D) (k : ZMod L) (F : ((Fin D → ZMod L) → X) → ℂ), Measurable F →
+    (∃ C, ∀ g, ‖F g‖ ≤ C) → (∀ g g', (∀ x ∈ halfTorus i k, g x = g' x) → F g = F g') →
+      ∃ r : ℝ, 0 ≤ r ∧ ∫ g, (W g : ℂ) * (F g * star (F (g ∘ reflectPerm i k)))
+        ∂Measure.pi (fun _ : Fin D → ZMod L ↦ μ) = r
+
 /-- **The law of the symbols.** -/
-def symbolWeight [NeZero L] (μ : Measure X) [IsProbabilityMeasure μ] (K : X → X → ℝ)
+def symbolWeight [NeZero L] (μ : Measure X) [IsProbabilityMeasure μ]
+    (W : ((Fin D → ZMod L) → X) → ℝ)
     (σ : X → Fin 3) (c : (Fin D → ZMod L) → Bool) (n : (Fin D → ZMod L) → Fin 3) : ℝ :=
-  (∫ g, kernelWeight K torusSrc torusDst g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ *
-    ∫ g, (staggeredSymbols σ c ⁻¹' {n}).indicator (kernelWeight K torusSrc torusDst) g
+  (∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ *
+    ∫ g, (staggeredSymbols σ c ⁻¹' {n}).indicator W g
       ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ
 
-variable [NeZero L] (hK : IsLinkKernel μ K κ) {σ : X → Fin 3} (hσ : Measurable σ)
+variable [NeZero L] {W : ((Fin D → ZMod L) → X) → ℝ} (hW : IsReflectedLaw μ W)
+  (hK : IsLinkKernel μ K κ) {σ : X → Fin 3} (hσ : Measurable σ)
   (c : (Fin D → ZMod L) → Bool)
 
 include hK
@@ -314,23 +330,38 @@ theorem IsLinkKernel.integrable_kernelWeight :
   exact Integrable.of_bound (hK.measurable_kernelWeight _ _).aestronglyMeasurable C
     (.of_forall fun g ↦ hC g)
 
+/-- The weight of a positive kernel is a law of this kind. -/
+theorem IsLinkKernel.isReflectedLaw (hL : Even L) :
+    IsReflectedLaw (D := D) (L := L) μ (kernelWeight K torusSrc torusDst) where
+  measurable := hK.measurable_kernelWeight _ _
+  bounded := hK.exists_abs_prod_le torusSrc torusDst univ
+  nonneg := hK.kernelWeight_nonneg _ _
+  reflection i k _ hFm hFb hF := hK.reflection_positive (isLinkReflection_torus hL i k) hFm hFb hF
+
+omit hK
+
+include hW
+
+theorem IsReflectedLaw.integrable : Integrable W (Measure.pi fun _ : Fin D → ZMod L ↦ μ) := by
+  obtain ⟨C, hC⟩ := hW.bounded
+  exact Integrable.of_bound hW.measurable.aestronglyMeasurable C (.of_forall hC)
+
 include hσ
 
 /-- The mean of a function of the symbols. -/
-theorem IsLinkKernel.sum_symbolWeight {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+theorem IsReflectedLaw.sum_symbolWeight {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] (h : ((Fin D → ZMod L) → Fin 3) → F) :
-    ∑ n, symbolWeight μ K σ c n • h n =
-      (∫ g, kernelWeight K torusSrc torusDst g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ •
-        ∫ g, kernelWeight K torusSrc torusDst g • h (staggeredSymbols σ c g)
+    ∑ n, symbolWeight μ W σ c n • h n =
+      (∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ •
+        ∫ g, W g • h (staggeredSymbols σ c g)
           ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ := by
   have hm := measurable_staggeredSymbols (D := D) (L := L) hσ c
-  have hW := hK.integrable_kernelWeight (D := D) (L := L)
   have hi : ∀ n, Integrable
-      ((staggeredSymbols σ c ⁻¹' {n}).indicator (kernelWeight K torusSrc torusDst))
+      ((staggeredSymbols σ c ⁻¹' {n}).indicator W)
       (Measure.pi fun _ : Fin D → ZMod L ↦ μ) := fun n ↦
-    hW.indicator (hm (measurableSet_singleton n))
-  have h1 : ∀ g, kernelWeight K torusSrc torusDst g • h (staggeredSymbols σ c g) =
-      ∑ n, (staggeredSymbols σ c ⁻¹' {n}).indicator (kernelWeight K torusSrc torusDst) g • h n :=
+    hW.integrable.indicator (hm (measurableSet_singleton n))
+  have h1 : ∀ g, W g • h (staggeredSymbols σ c g) =
+      ∑ n, (staggeredSymbols σ c ⁻¹' {n}).indicator W g • h n :=
     fun g ↦ by
       rw [sum_eq_single (staggeredSymbols σ c g)]
       · rw [Set.indicator_of_mem (by rfl)]
@@ -344,9 +375,9 @@ theorem IsLinkKernel.sum_symbolWeight {F : Type*} [NormedAddCommGroup F] [Normed
   rw [integral_smul_const, symbolWeight, mul_smul]
 
 /-- **Reflection positivity of the symbols.** -/
-theorem IsLinkKernel.isTorusReflectionPositive (hL : Even L)
+theorem IsReflectedLaw.isTorusReflectionPositive
     (hc : ∀ x i, c (x + Pi.single i 1) = !c x) :
-    IsTorusReflectionPositive (N := 2) (symbolWeight (D := D) (L := L) μ K σ c) := by
+    IsTorusReflectionPositive (N := 2) (symbolWeight (D := D) (L := L) μ W σ c) := by
   intro i k f hf
   have hm := measurable_staggeredSymbols (D := D) (L := L) hσ c
   have h1 : ∀ g : (Fin D → ZMod L) → X, reflectOccupation (N := 2) i k (staggeredSymbols σ c g) =
@@ -357,23 +388,22 @@ theorem IsLinkKernel.isTorusReflectionPositive (hL : Even L)
   obtain ⟨C, hC⟩ : ∃ C, ∀ n, ‖f n‖ ≤ C := by
     refine ⟨∑ n, ‖f n‖, fun n ↦ ?_⟩
     exact single_le_sum (f := fun n ↦ ‖f n‖) (fun _ _ ↦ norm_nonneg _) (mem_univ n)
-  obtain ⟨r, hr, h2⟩ := hK.reflection_positive (isLinkReflection_torus hL i k)
-    (F := fun g ↦ f (staggeredSymbols σ c g)) ((measurable_of_countable f).comp hm)
-    ⟨C, fun g ↦ hC _⟩ fun g g' h ↦ hf _ _ fun x hx ↦ by
+  obtain ⟨r, hr, h2⟩ := hW.reflection i k (fun g ↦ f (staggeredSymbols σ c g))
+    ((measurable_of_countable f).comp hm) ⟨C, fun g ↦ hC _⟩ fun g g' h ↦ hf _ _ fun x hx ↦ by
       simp only [staggeredSymbols, h x hx]
-  have h3 := hK.sum_symbolWeight hσ c fun n ↦ f n * star (f (reflectOccupation i k n))
+  have h3 := hW.sum_symbolWeight hσ c fun n ↦ f n * star (f (reflectOccupation i k n))
   simp only [Complex.real_smul, h1] at h3
-  have h4 : ∑ n, (symbolWeight μ K σ c n : ℂ) * (f n * star (f (reflectOccupation i k n))) =
-      (((∫ g, kernelWeight K torusSrc torusDst g
+  have h4 : ∑ n, (symbolWeight μ W σ c n : ℂ) * (f n * star (f (reflectOccupation i k n))) =
+      (((∫ g, W g
         ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ * r : ℝ) : ℂ) := by
     rw [h3, Complex.ofReal_mul]
     congr 1
   rw [h4]
   refine ⟨?_, Complex.ofReal_im _⟩
   rw [Complex.ofReal_re]
-  exact mul_nonneg (inv_nonneg.2 (integral_nonneg fun g ↦ hK.kernelWeight_nonneg _ _ g)) hr
+  exact mul_nonneg (inv_nonneg.2 (integral_nonneg fun g ↦ hW.nonneg g)) hr
 
-omit hK hσ [IsProbabilityMeasure μ] [MeasurableSpace X] in
+omit hW hσ [IsProbabilityMeasure μ] [MeasurableSpace X] in
 /-- A bad link of the symbols, for the kernel. -/
 theorem isBadPair_staggeredSymbols (hc : ∀ x i, c (x + Pi.single i 1) = !c x)
     {g : (Fin D → ZMod L) → X} {e : (Fin D → ZMod L) × Fin D}
@@ -386,6 +416,8 @@ theorem isBadPair_staggeredSymbols (hc : ∀ x i, c (x + Pi.single i 1) = !c x)
   · rw [← isBadPair_rev, Fin.rev_rev]
     simpa [hx] using h1
 
+omit hW in
+include hK in
 /-- **The bad links are rare.** -/
 theorem IsLinkKernel.integral_badLinks_le (hL : Even L) (hD : 2 ≤ D)
     (hc : ∀ x i, c (x + Pi.single i 1) = !c x) {M θ : ℝ} (hM : 1 ≤ M) (hKM : ∀ x y, K x y ≤ M)
@@ -475,6 +507,124 @@ theorem IsLinkKernel.integral_badLinks_le (hL : Even L) (hD : 2 ≤ D)
       congr 1
       ring
 
+omit hW in
+include hK in
+/-- **Order for a law that is comparable with a kernel weight.** The conclusion of
+`LGT.IsLinkKernel.kernel_order` for a reflection positive law `W` of the spins with
+
+`c₁^{L^D} Π K(g_x, g_y) ≤ W(g) ≤ c₂^{L^D} Π K(g_x, g_y)`,
+
+if `c₂ 2^{D+1} θ M^{D-1} ≤ r² c₁ v k^D`. For the kernel weight itself `c₁ = c₂ = 1`. -/
+theorem IsReflectedLaw.law_order (hW : IsReflectedLaw μ W) {c₁ c₂ : ℝ} (hc₁ : 0 < c₁)
+    (hc₂ : 0 ≤ c₂)
+    (hW₁ : ∀ g, c₁ ^ L ^ D * kernelWeight K torusSrc torusDst g ≤ W g)
+    (hW₂ : ∀ g, W g ≤ c₂ ^ L ^ D * kernelWeight K torusSrc torusDst g) (hL : 4 ∣ L) (hD : 2 ≤ D)
+    (hc : ∀ x i, c (x + Pi.single i 1) = !c x) {M θ v k r : ℝ} (hM : 1 ≤ M)
+    (hKM : ∀ x y, K x y ≤ M) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1)
+    (hbad : ∀ x y, IsBadPair (N := 2) (σ x) (Fin.rev (σ y)) → K x y ≤ θ ^ 2 ^ (D + 1) * M)
+    {S : Set X} (hS : MeasurableSet S) (hv0 : 0 < v) (hv : v ≤ μ.real S) (hk0 : 0 < k)
+    (hk : ∀ x ∈ S, ∀ y ∈ S, k ≤ K x y) (hML : M ≤ 2 ^ L) (hr0 : 0 ≤ r)
+    (hr1 : 16 * Real.exp 1 * r ≤ 1) (hr : c₂ * (2 ^ (D + 1) * θ * M ^ (D - 1)) ≤ r ^ 2 * (c₁ * (v *
+    k ^ D)))
+    (x y : Fin D → ZMod L) :
+    0 < ∫ g, W g ∂Measure.pi (fun _ : Fin D → ZMod L ↦ μ) ∧
+    1 - (256 * Real.exp 1 * D + 4) * r ≤
+      (∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ)⁻¹ *
+        ∫ g, W g *
+          ((1 - ((σ (g x) : ℕ) : ℝ)) * (1 - ((σ (g y) : ℕ) : ℝ)))
+            ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ := by
+  classical
+  have hcard : Fintype.card (Fin D → ZMod L) = L ^ D := by simp [ZMod.card]
+  have hLe : Even L := (even_iff_two_dvd).2 ((by norm_num : 2 ∣ 4).trans hL)
+  set Z := ∫ g, W g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ with hZ
+  have hKi := hK.integrable_kernelWeight (D := D) (L := L)
+  have hZle : (c₁ * (v * k ^ D)) ^ L ^ D ≤ Z := by
+    have h1 := hK.le_integral_kernelWeight (V := Fin D → ZMod L) (E := (Fin D → ZMod L) × Fin D)
+      (src := torusSrc) (dst := torusDst) hS hv0.le hv hk0.le hk
+    rw [Fintype.card_prod, hcard, Fintype.card_fin] at h1
+    have h2 := integral_mono (hKi.const_mul (c₁ ^ L ^ D)) hW.integrable hW₁
+    rw [integral_const_mul] at h2
+    refine le_trans ?_ h2
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left h1 (by positivity))
+    rw [mul_pow, mul_pow, ← pow_mul, mul_comm D]
+  have hZ0 : 0 < Z := lt_of_lt_of_le (by positivity) hZle
+  refine ⟨hZ0, ?_⟩
+  have hρ0 : ∀ n, 0 ≤ symbolWeight (D := D) (L := L) μ W σ c n := fun n ↦
+    mul_nonneg (inv_nonneg.2 hZ0.le) (integral_nonneg fun g ↦
+      Set.indicator_nonneg (fun g _ ↦ hW.nonneg g) g)
+  have hρ1 : ∑ n, symbolWeight (D := D) (L := L) μ W σ c n = 1 := by
+    have h1 := hW.sum_symbolWeight (D := D) (L := L) hσ c fun _ ↦ (1 : ℝ)
+    simp only [smul_eq_mul, mul_one] at h1
+    rw [h1]
+    exact inv_mul_cancel₀ hZ0.ne'
+  have hP : eventWeight (symbolWeight (D := D) (L := L) μ W σ c)
+      {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} ≤ r ^ (2 ^ (D + 1) * (L / 2) ^ D) := by
+    have h1 := hW.sum_symbolWeight (D := D) (L := L) hσ c
+      (Set.indicator {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} fun _ ↦ (1 : ℝ))
+    have h2 : eventWeight (symbolWeight (D := D) (L := L) μ W σ c)
+        {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} = ∑ n, symbolWeight μ W σ c n •
+          Set.indicator {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} (fun _ ↦ (1 : ℝ)) n :=
+      sum_congr rfl fun n _ ↦ by
+        by_cases hn : n ∈ {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)}
+        · rw [Set.indicator_of_mem hn, Set.indicator_of_mem hn, smul_eq_mul, mul_one]
+        · rw [Set.indicator_of_notMem hn, Set.indicator_of_notMem hn, smul_zero]
+    have h3 : 2 ^ (D + 1) * (L / 2) ^ D = 2 * L ^ D := by
+      rw [pow_succ, mul_comm (2 ^ D) 2, mul_assoc, ← mul_pow, Nat.two_mul_div_two_of_even hLe]
+    rw [h2, h1, smul_eq_mul, inv_mul_le_iff₀ hZ0, h3]
+    set A : ((Fin D → ZMod L) → Fin 3) → ℝ :=
+      Set.indicator {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} fun _ ↦ (1 : ℝ) with hA
+    have hA0 : ∀ n, 0 ≤ A n := fun n ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) n
+    have hA1 : ∀ n, A n ≤ 1 := fun n ↦ Set.indicator_le_self' (fun _ _ ↦ zero_le_one) n
+    have hAm : Measurable fun g : (Fin D → ZMod L) → X ↦ A (staggeredSymbols σ c g) :=
+      (measurable_of_countable A).comp (measurable_staggeredSymbols hσ c)
+    have hAb : ∀ g : (Fin D → ZMod L) → X, ‖A (staggeredSymbols σ c g)‖ ≤ 1 := fun g ↦ by
+      rw [Real.norm_of_nonneg (hA0 _)]
+      exact hA1 _
+    calc _ ≤ ∫ g, c₂ ^ L ^ D * (kernelWeight K torusSrc torusDst g • A (staggeredSymbols σ c g))
+            ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ := by
+          refine integral_mono (hW.integrable.mul_bdd (c := 1) hAm.aestronglyMeasurable
+            (.of_forall hAb)) ((hKi.mul_bdd (c := 1) hAm.aestronglyMeasurable
+              (.of_forall hAb)).const_mul _) fun g ↦ ?_
+          change W g * _ ≤ _ * (_ * _)
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right (hW₂ g) (hA0 _)
+      _ ≤ c₂ ^ L ^ D * (2 ^ (D + 1) * θ * M ^ (D - 1)) ^ L ^ D := by
+          rw [integral_const_mul]
+          exact mul_le_mul_of_nonneg_left
+            (hK.integral_badLinks_le hσ c hLe hD hc hM hKM hθ0 hθ1 hbad hML) (by positivity)
+      _ ≤ (r ^ 2 * (c₁ * (v * k ^ D))) ^ L ^ D := by
+          have h9 : 0 ≤ M := zero_le_one.trans hM
+          rw [← mul_pow]
+          gcongr
+      _ = (c₁ * (v * k ^ D)) ^ L ^ D * r ^ (2 * L ^ D) := by
+          rw [mul_pow, ← pow_mul, mul_comm]
+      _ ≤ _ := by gcongr
+  have key := (hW.isTorusReflectionPositive hσ c hc).staggered_order hL one_le_two hD hρ0 hρ1
+    hr0 hr1 hP hc x y
+  have h1 := hW.sum_symbolWeight (D := D) (L := L) hσ c fun n ↦
+    staggeredDensity 2 c x (n x) * staggeredDensity 2 c y (n y)
+  simp only [smul_eq_mul] at h1
+  rw [h1] at key
+  refine key.trans_eq ?_
+  congr 1
+  refine integral_congr_ae (.of_forall fun g ↦ ?_)
+  have h2 : ∀ z, staggeredDensity 2 c z (staggeredSymbols σ c g z) = 1 - ((σ (g z) : ℕ) : ℝ) :=
+    fun z ↦ by
+      rw [staggeredDensity, staggeredSymbols]
+      have h3 : (σ (g z) : ℕ) ≤ 2 := Fin.is_le _
+      cases c z
+      · simp only [Bool.false_eq_true, ite_false]
+        push_cast
+        ring
+      · simp only [ite_true, Fin.val_rev]
+        rw [Nat.cast_sub (by omega)]
+        push_cast
+        ring
+  dsimp only
+  rw [h2, h2]
+
+omit hW in
+include hK in
 /-- **Order in a spin model of a positive kernel on the torus.** Let `4 ∣ L`, `D ≥ 2`, and let
 `K ≤ M` be a kernel with `∫ K(x, y) dμ(y) = 1` and a square root (`LGT.IsLinkKernel`). Let the
 symbol `σ(x) ∈ {0, 1, 2}` of a spin have the property that `K(x, y) ≤ θ^{2^{D+1}} M`, `θ ≤ 1`,
@@ -498,71 +648,10 @@ theorem IsLinkKernel.kernel_order (hL : 4 ∣ L) (hD : 2 ≤ D)
         ∫ g, kernelWeight K torusSrc torusDst g *
           ((1 - ((σ (g x) : ℕ) : ℝ)) * (1 - ((σ (g y) : ℕ) : ℝ)))
             ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ := by
-  classical
-  have hcard : Fintype.card (Fin D → ZMod L) = L ^ D := by simp [ZMod.card]
   have hLe : Even L := (even_iff_two_dvd).2 ((by norm_num : 2 ∣ 4).trans hL)
-  set Z := ∫ g, kernelWeight K torusSrc torusDst g ∂Measure.pi fun _ : Fin D → ZMod L ↦ μ with hZ
-  have hZle : (v * k ^ D) ^ L ^ D ≤ Z := by
-    have h1 := hK.le_integral_kernelWeight (V := Fin D → ZMod L) (E := (Fin D → ZMod L) × Fin D)
-      (src := torusSrc) (dst := torusDst) hS hv0.le hv hk0.le hk
-    rw [Fintype.card_prod, hcard, Fintype.card_fin] at h1
-    refine le_trans (le_of_eq ?_) h1
-    rw [mul_pow, ← pow_mul, mul_comm D]
-  have hZ0 : 0 < Z := lt_of_lt_of_le (by positivity) hZle
-  refine ⟨hZ0, ?_⟩
-  have hρ0 : ∀ n, 0 ≤ symbolWeight (D := D) (L := L) μ K σ c n := fun n ↦
-    mul_nonneg (inv_nonneg.2 hZ0.le) (integral_nonneg fun g ↦
-      Set.indicator_nonneg (fun g _ ↦ hK.kernelWeight_nonneg _ _ g) g)
-  have hρ1 : ∑ n, symbolWeight (D := D) (L := L) μ K σ c n = 1 := by
-    have h1 := hK.sum_symbolWeight (D := D) (L := L) hσ c fun _ ↦ (1 : ℝ)
-    simp only [smul_eq_mul, mul_one] at h1
-    rw [h1]
-    exact inv_mul_cancel₀ hZ0.ne'
-  have hP : eventWeight (symbolWeight (D := D) (L := L) μ K σ c)
-      {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} ≤ r ^ (2 ^ (D + 1) * (L / 2) ^ D) := by
-    have h1 := hK.sum_symbolWeight (D := D) (L := L) hσ c
-      (Set.indicator {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} fun _ ↦ (1 : ℝ))
-    have h2 : eventWeight (symbolWeight (D := D) (L := L) μ K σ c)
-        {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} = ∑ n, symbolWeight μ K σ c n •
-          Set.indicator {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)} (fun _ ↦ (1 : ℝ)) n :=
-      sum_congr rfl fun n _ ↦ by
-        by_cases hn : n ∈ {n | (L / 2) ^ D ≤ #(torusBadLinks (N := 2) n)}
-        · rw [Set.indicator_of_mem hn, Set.indicator_of_mem hn, smul_eq_mul, mul_one]
-        · rw [Set.indicator_of_notMem hn, Set.indicator_of_notMem hn, smul_zero]
-    have h3 : 2 ^ (D + 1) * (L / 2) ^ D = 2 * L ^ D := by
-      rw [pow_succ, mul_comm (2 ^ D) 2, mul_assoc, ← mul_pow, Nat.two_mul_div_two_of_even hLe]
-    rw [h2, h1, smul_eq_mul, inv_mul_le_iff₀ hZ0, h3]
-    calc _ ≤ (2 ^ (D + 1) * θ * M ^ (D - 1)) ^ L ^ D :=
-          hK.integral_badLinks_le hσ c hLe hD hc hM hKM hθ0 hθ1 hbad hML
-      _ ≤ (r ^ 2 * (v * k ^ D)) ^ L ^ D := by
-          have h9 : 0 ≤ M := zero_le_one.trans hM
-          gcongr
-      _ = (v * k ^ D) ^ L ^ D * r ^ (2 * L ^ D) := by
-          rw [mul_pow, ← pow_mul, mul_comm]
-      _ ≤ _ := by gcongr
-  have key := (hK.isTorusReflectionPositive hσ c hLe hc).staggered_order hL one_le_two hD hρ0 hρ1
-    hr0 hr1 hP hc x y
-  have h1 := hK.sum_symbolWeight (D := D) (L := L) hσ c fun n ↦
-    staggeredDensity 2 c x (n x) * staggeredDensity 2 c y (n y)
-  simp only [smul_eq_mul] at h1
-  rw [h1] at key
-  refine key.trans_eq ?_
-  congr 1
-  refine integral_congr_ae (.of_forall fun g ↦ ?_)
-  have h2 : ∀ z, staggeredDensity 2 c z (staggeredSymbols σ c g z) = 1 - ((σ (g z) : ℕ) : ℝ) :=
-    fun z ↦ by
-      rw [staggeredDensity, staggeredSymbols]
-      have h3 : (σ (g z) : ℕ) ≤ 2 := Fin.is_le _
-      cases c z
-      · simp only [Bool.false_eq_true, ite_false]
-        push_cast
-        ring
-      · simp only [ite_true, Fin.val_rev]
-        rw [Nat.cast_sub (by omega)]
-        push_cast
-        ring
-  dsimp only
-  rw [h2, h2]
+  exact (hK.isReflectedLaw (D := D) (L := L) hLe).law_order hK hσ c one_pos zero_le_one
+    (fun g ↦ by rw [one_pow, one_mul]) (fun g ↦ by rw [one_pow, one_mul]) hL hD hc hM hKM hθ0 hθ1
+    hbad hS hv0 hv hk0 hk hML hr0 hr1 (by rwa [one_mul, one_mul]) x y
 
 end Order
 
