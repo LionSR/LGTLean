@@ -354,8 +354,6 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 | 11 failure is rare | B1, B2, 9, 10 | no |
 | 12 levels | `trace_chargedMatrix_le` | **yes** |
 
-For a proof by a recursion over boxes instead of the exploration of Lemmas 10 and 11 the geometric step is also in Lean, with the combined cluster as a hypothesis: if a set `R` of cubes around an inner box is closed under the closed plaquettes and the clusters of open links are of the right kinds, the chains in the inner box that are spanned by the open elements outside depend only on the elements near `R` (`LGT.CubicCells.openSpan_inf_le`, `Net/BoxShell.lean`). That the combined cluster of 4.5 gives such a set `R` is not yet in Lean. The other half of Lemma 14 is: the conditional law in `K` depends on the outside only through these chains (`LGT.SpinClusters.mean_outerValues_congr`, `Net/OuterChains.lean`).
-
 1 to 3, 4 to 5, 6 to 8 and 9 (i) are independent of each other. For 10 and 11 no coupled random variables are needed: the state above is a finite recursion, and the statement to prove by induction on the number of unrevealed elements is `|P_f(e ∈ span | past) - P_w(e ∈ span | past)| ≤ Ψ(state)`. The third process has no law of its own, since the sets `T_b` come from `f` or `w`. So `Ψ` has to be an explicit potential, a constant times `g(S)` for the blocks `S` that are new, and the inequality for one round has to be proved for every past. This form is a proposal and not worked out.
 
 **What is used.** The finite criterion (`a < l|β|`), Griffiths, FKG for random clusters. Not used: the influence inequality, mixing for twisted signs, a large `J`, a bound of the perturbation by the energy.
@@ -364,7 +362,7 @@ For a proof by a recursion over boxes instead of the exploration of Lemmas 10 an
 
 ### 4.5 The estimate in one box from one scale
 
-**Status.** Paper proof, **not yet read by anyone else**. It replaces Lemmas 10 and 11 of 4.4 (the exploration), which remain as a second proof. It proves the same estimate: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}` between free and fixed links on the boundary (`LGT.Z2.HasBoxDecay`). The iteration (Lemma 16), the reduction to one box (Lemma 13) and the estimate at one scale (Lemma 17) are in Lean; Lemmas 14 and 15 are not. So the theorem of 4.4 is still not a theorem of this library.
+**Status.** Paper proof, **not yet read by anyone else**. It replaces Lemmas 10 and 11 of 4.4 (the exploration), which remain as a second proof. It proves the same estimate: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}` between free and fixed links on the boundary (`LGT.Z2.HasBoxDecay`). The reduction to one box (Lemma 13), the decoupling by a good shell (Lemma 14), the iteration (Lemma 16) and the estimate at one scale (Lemma 17) are in Lean; Lemma 15 is not. So the theorem of 4.4 is still not a theorem of this library.
 
 *Notation* of 4.4: the elements of a box are its plaquettes and links; `ω` is the set of the closed plaquettes as bonds between cubes; blocks have the side 1 in space and time; `e^{-2Δa}`, `tanh(Δb)`, `tanh(Δλ)`, `e^{-2ΔJ}` are the couplings `t_i`. `P ≤ P'` are the laws `f` and `w` on the box `Λ` with free links and with fixed links on `∂Λ`, and `q(i) = P'(i open) - P(i open) ≥ 0`. `d(i)` is the distance of `i` from `∂Λ`. For an element `i₀` let `K_0 ⊂ K_1 ⊂ … ⊂ K_n` be closed boxes around it, `K_j` with the distance `2^j s` from `i₀` to its boundary, up to rounding, `n` the largest number for which `K_n` does not meet `∂Λ`; `Q_j = K_{j+1} ∖ K_j`. The distance of `K_j` and `∂K_{j+1}` is `2^j s`.
 
@@ -388,7 +386,7 @@ Fix `j` and write `K = K_j`, `K' = K_{j+1}`, `Q = K' ∖ K`. Let `E_Q`, `ω_Q` b
 
 *Two cases that need care.* A loop of links in `Q` may surround `K` without touching it, and `ω` may leave `K` on one side of the loop and return on the other. No bond of `ω_Q` need be in the hull of the loop. This is why rule 3 counts the plaquettes of `K`. And a line of links may cross `K'` from one face to the opposite one, while `ω` runs around it. This is excluded by (G2).
 
-**Lemma 14 (a good shell decouples).** Let the configuration of `Q` be good. Then the conditional law of the elements of `K`, given those of `Q` and all outside of `K'`, depends on the configuration of `Q` only.
+**Lemma 14 (a good shell decouples).** Let the configuration of `Q` be good. Then the conditional law of the elements of `K`, given those of `Q` and all outside of `K'`, depends on the configuration of `Q` only. **In Lean**, for any two sub-boxes with `K` in the interior of `K'`: `LGT.CubicCells.mean_congr_of_isGood` (`Net/GoodShell.lean`). The proof in Lean does not use Lemma 7: the law in `K` depends on the outside only through the chains on the links of `K` that the open elements outside span (`LGT.SpinClusters.mean_outerValues_congr`, `Net/OuterChains.lean`), and these are the same for two configurations that agree on `Q` (`LGT.CubicCells.openSpan_inf_eq_of_isGood`).
 
 *Proof.* Let `x` be any configuration of `K`. Let `E₁`, `ω₁` be the open links and closed plaquettes in `K` and in the clusters of `𝒞`, and `E₂`, `ω₂` all others, in `Q` and outside of `K'`. We show the hypotheses of Lemma 7. Then the weight is `W₁(E₁, ω₁) W₂(E₂, ω₂)`, where `x` enters in `W₁` and what is outside of `K'` in `W₂` only, and `𝒞` depends on the configuration of `Q` only. This proves the lemma.
 
@@ -453,8 +451,8 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 | Lemma | Depends on | In Lean |
 |---|---|---|
 | 13 oscillation | 2, 3 | **yes**, `openProb_sub_le` |
-| 14 good shells decouple | 6, 7, 8 | the parts: `openSpan_inf_le` (`Net/BoxShell.lean`), `mean_outerValues_congr` (`Net/OuterChains.lean`), exactness of the box `isExact_box`, `boundary_eq_zero_iff_of_inner` (`Net/BoxExact.lean`); not the lemma |
-| 15 bad shells are rare | B1, B2, 9 | the parts: `mean_le_product` (`Net/ProductDomination.lean`), `sum_exists_isChain_le_exp` (`Net/ChainDecay.lean`), 9 (i) `exists_blocksMet_moment`, `sum_spaceLinks_nonempty_le` (`Net/BoxClusterMoments.lean`); not the lemma |
-| 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp` |
-| 17 one scale | the finite criterion | **yes**, `LGT.Z2.exists_oscillation_le` |
+| 14 good shells decouple | 8 | **yes**: `LGT.CubicCells.mean_congr_of_isGood`, `openProb_congr_of_isGood`, with the combined cluster `Reached` and `IsGood`; "not good" is increasing: `IsGood.mono` (`Net/GoodShell.lean`) |
+| 15 bad shells are rare | B1, B2, 9 | the deterministic part: a shell that is not good is bad in the sense of `LGT.Clusters.IsBad`, `LGT.CubicCells.isBadShell_of_notMem_goodShells` (`Net/ShellChains.lean`), for a distance of at least `2R + 2ρ + 4` blocks; the probability: no |
+| 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp`; for the cells of a box, with the good shells of Lemma 14 and the order of the constants: `LGT.CubicCells.openProb_sub_le_exp_depth` (`Net/ShellScales.lean`), with 13 and 15 as hypotheses |
+| 17 one scale | the finite criterion | **yes**, `LGT.Z2.exists_oscillation_le` (`Examples/Z2Square/OneScale.lean`) |
 | estimate in one box | 13 to 17 | no; the consequence for the levels: **yes**, `LGT.Z2.exists_twoFieldOrder_of_boxDecay` |

@@ -638,7 +638,6 @@ import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
-import LGTLean.Examples.Z2Square.GoodShells
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
@@ -1522,6 +1521,7 @@ import LGTLean.Net.AncillaLoops
 import LGTLean.Net.AngleMonotone
 import LGTLean.Net.AveragedEvolution
 import LGTLean.Net.AveragedGenerator
+import LGTLean.Net.BadShell
 import LGTLean.Net.BallPoincare
 import LGTLean.Net.BasisAdjoint
 import LGTLean.Net.BasisCompression
@@ -1537,12 +1537,12 @@ import LGTLean.Net.BoxCells
 import LGTLean.Net.BoxClusterMoments
 import LGTLean.Net.BoxExact
 import LGTLean.Net.BoxHomology
+import LGTLean.Net.BoxLinkSteps
 import LGTLean.Net.BoxMeans
 import LGTLean.Net.BoxShell
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
-import LGTLean.Net.CenteredBoxes
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChannelMass
@@ -1609,6 +1609,7 @@ import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DualClusters
+import LGTLean.Net.DualSum
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy
@@ -1664,6 +1665,7 @@ import LGTLean.Net.GibbsState
 import LGTLean.Net.Ginibre
 import LGTLean.Net.GinibreOrder
 import LGTLean.Net.GluedHalves
+import LGTLean.Net.GoodShell
 import LGTLean.Net.GraphLiebRobinson
 import LGTLean.Net.GroundFlow
 import LGTLean.Net.GroundStateClustering
@@ -1817,6 +1819,7 @@ import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
+import LGTLean.Net.LongClusters
 import LGTLean.Net.LowDeterminant
 import LGTLean.Net.LowEigenspace
 import LGTLean.Net.MatrixCommutant
@@ -1868,6 +1871,7 @@ import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
+import LGTLean.Net.PlaquetteSteps
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
@@ -2047,8 +2051,11 @@ import LGTLean.Net.SectorSeparator
 import LGTLean.Net.SectorTrial
 import LGTLean.Net.SemiboundedSelfAdjoint
 import LGTLean.Net.SeparatorThermal
+import LGTLean.Net.ShellBlocks
+import LGTLean.Net.ShellChains
 import LGTLean.Net.ShellComparison
 import LGTLean.Net.ShellIteration
+import LGTLean.Net.ShellScales
 import LGTLean.Net.SignedIsing
 import LGTLean.Net.SimpleTopEigenvalue
 import LGTLean.Net.SimultaneousCutoff
@@ -2075,6 +2082,7 @@ import LGTLean.Net.StateRelabelling
 import LGTLean.Net.StatesProjection
 import LGTLean.Net.StoneTheorem
 import LGTLean.Net.StoquasticGroundState
+import LGTLean.Net.SubBoxDual
 import LGTLean.Net.SubspaceEnergy
 import LGTLean.Net.SumOfSquares
 import LGTLean.Net.SuperpositionEntropy
