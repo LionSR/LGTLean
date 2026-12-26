@@ -237,6 +237,40 @@ theorem IsAsymptoticallyLocal.apply_of_band {w y y' : ∀ i, H i}
   rw [hμ', div_mul_cancel₀ _ hε.ne']
   linarith [le_abs_self C]
 
+/-- **The part of a local vector in the band, and its image**: if `x_i` is eventually the vector of
+one local operator, and `w_i` is its part in the band, with `x_i - w_i` in the rest of `F_i`, then
+`w_i` and `A_i w_i` are asymptotically local. -/
+theorem isAsymptoticallyLocal_band_part (hδ : 0 ≤ δ) (hγ : 0 < γ) (hδγ : 4 * δ ≤ γ)
+    (hB : ∀ i, IsIsolatedBand (A i) (F i) (Ψ i) (lam i) δ γ)
+    (hF : ∀ μ : ℝ, ∀ hμ : μ ≠ 0, ∀ i, ∀ w ∈ F i, (hA i).resolventI hμ w ∈ F i)
+    {x w y : ∀ i, H i} (hw : ∀ i, w i ∈ bandSpan (Ψ i)) (hy : ∀ i, y i ∈ bandSpan (Ψ i))
+    (hx : ∀ i, x i - w i ∈ F i ⊓ (bandSpan (Ψ i))ᗮ) (hwy : ∀ i, (w i, y i) ∈ (A i).graph)
+    {X : 𝒜} (hX : ∀ᶠ i in l, v i X = x i) {C : ℝ} (hC : ∀ᶠ i in l, ‖x i‖ ≤ C) :
+    IsAsymptoticallyLocal l v w ∧ IsAsymptoticallyLocal l v y := by
+  have hn : ∀ i, ‖w i‖ ≤ ‖x i‖ ∧ ‖x i - w i‖ ≤ ‖x i‖ := fun i ↦ by
+    have h1 : ⟪w i, x i - w i⟫_ℂ = 0 := (Submodule.mem_orthogonal _ _).1 (hx i).2 _ (hw i)
+    have h2 := norm_add_pow_two (𝕜 := ℂ) (w i) (x i - w i)
+    rw [h1, map_zero, mul_zero, add_zero, add_sub_cancel] at h2
+    constructor <;> refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+      <;> rw [h2]
+    · exact le_add_of_nonneg_right (sq_nonneg _)
+    · exact le_add_of_nonneg_left (sq_nonneg _)
+  have h1 : IsAsymptoticallyLocal l v w := by
+    refine IsAsymptoticallyLocal.band_projection hA hc hδ hγ hδγ (.of_forall hB)
+      (fun μ hμ ↦ .of_forall (hF μ hμ)) hw hx (C := C + C) (hC.mono fun i hi ↦
+        add_le_add ((hn i).1.trans hi) ((hn i).2.trans hi)) ?_
+    exact (IsAsymptoticallyLocal.of_local X).congr' (hX.mono fun i hi ↦ by
+      rw [hi, add_sub_cancel])
+  refine ⟨h1, ?_⟩
+  choose y' hy' hyy' hyn using fun i ↦ (hB i).exists_apply hδ (hy i)
+  refine IsAsymptoticallyLocal.apply_of_band hA hc (y' := y')
+    (.of_forall fun i ↦ ⟨hwy i, hyy' i⟩) (C := δ * (δ * C)) (hC.mono fun i hi ↦ ?_) h1
+  obtain ⟨y₀, -, h2, h3⟩ := (hB i).exists_apply hδ (hw i)
+  have h4 : y i = y₀ := LinearPMap.mem_graph_snd_inj (A i) (hwy i) h2 rfl
+  refine (hyn i).trans (mul_le_mul_of_nonneg_left ?_ hδ)
+  rw [h4]
+  exact h3.trans (mul_le_mul_of_nonneg_left ((hn i).1.trans hi) hδ)
+
 end LGT
 
 end
