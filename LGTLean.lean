@@ -127,6 +127,7 @@ import LGTLean.Examples.D4WilsonLoops
 import LGTLean.Examples.DensityOperatorNetwork
 import LGTLean.Examples.DihedralDigital
 import LGTLean.Examples.ElectricDeconfinement
+import LGTLean.Examples.ElectricDeconfinementTrace
 import LGTLean.Examples.EmergentGaugeInvariance
 import LGTLean.Examples.EmergentLatticeQED
 import LGTLean.Examples.EvenFermionClustering
@@ -141,6 +142,8 @@ import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
 import LGTLean.Examples.GaugeAlgebraAreaLaw
+import LGTLean.Examples.GaugeInvariantEigenbasis
+import LGTLean.Examples.GaugeInvariantPartition
 import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaussCells
 import LGTLean.Examples.GaussianOverlap
@@ -2154,6 +2157,7 @@ import LGTLean.Reduction.FermionScreening
 import LGTLean.Reduction.FilledFermionBilinear
 import LGTLean.Reduction.FilteredHeights
 import LGTLean.Reduction.FilteredOrderParameter
+import LGTLean.Reduction.FiniteSectors
 import LGTLean.Reduction.FiniteTerm
 import LGTLean.Reduction.FiniteVolume
 import LGTLean.Reduction.FiniteVolumeGap
@@ -2217,6 +2221,7 @@ import LGTLean.Reduction.InfiniteVolumeGroundState
 import LGTLean.Reduction.InfiniteVolumeLimit
 import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.InvariantSectors
+import LGTLean.Reduction.InvariantTrace
 import LGTLean.Reduction.InvolutionFamily
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
