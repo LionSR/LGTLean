@@ -295,6 +295,231 @@ theorem clusterMean_mul_le (ha : ∀ e, 0 ≤ a e) (χ χ' : (V → ℤˣ) →* 
   have h3 := mul_le_mul_of_nonneg_left h2 hZ.le
   nlinarith [mul_le_mul_of_nonneg_right (h1.trans h3) hZ.le]
 
+/-! ### The free energies with and without the boundary -/
+
+section FreeEnergy
+
+variable (src dst)
+
+open scoped Classical in
+/-- The number of links with equal spins. -/
+def equalCount (σ : V → ℤˣ) : ℕ := #{e | σ ∈ equalEnds src dst e}
+
+open scoped Classical in
+/-- The partition function of the spins in `D`. -/
+def partition (D : Subgroup (V → ℤˣ)) (s : ℝ) : ℝ :=
+  ∑ σ with σ ∈ D, (1 + s) ^ equalCount src dst σ
+
+open scoped Classical in
+/-- The links with an end in `B`. -/
+def touching (B : Finset V) : Finset E := univ.filter fun e ↦ src e ∈ B ∨ dst e ∈ B
+
+variable {src dst}
+
+open scoped Classical in
+theorem prod_equalEnds (s : ℝ) (σ : V → ℤˣ) :
+    ∏ e, (1 + s * if σ ∈ equalEnds src dst e then 1 else 0) =
+      (1 + s) ^ equalCount src dst σ := by
+  rw [equalCount, ← prod_const, prod_filter]
+  refine prod_congr rfl fun e _ ↦ ?_
+  split_ifs <;> simp
+
+open scoped Classical in
+theorem sum_character_mul_pow (s : ℝ) (χ : (V → ℤˣ) →* ℤˣ) (D : Subgroup (V → ℤˣ)) :
+    ∑ σ with σ ∈ D, ((χ σ : ℤ) : ℝ) * (1 + s) ^ equalCount src dst σ =
+      ∑ ω, trivOn χ (comp (equalEnds src dst) D ω) *
+        RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω := by
+  rw [← sum_character_mul_prod]
+  exact sum_congr rfl fun σ _ ↦ by rw [prod_equalEnds]
+
+theorem partition_eq (s : ℝ) (D : Subgroup (V → ℤˣ)) : partition src dst D s =
+    ∑ ω, RandomCluster.weight (equalEnds src dst) (fun _ ↦ s) D ω := by
+  classical
+  have h1 := sum_character_mul_pow (src := src) (dst := dst) s 1 D
+  have h3 : ∀ H, trivOn (1 : (V → ℤˣ) →* ℤˣ) H = 1 := fun H ↦ ite_eq_left fun _ _ ↦ rfl
+  simp only [h3, one_mul, MonoidHom.one_apply, Units.val_one, Int.cast_one] at h1
+  exact h1
+
+theorem partition_pos {s : ℝ} (hs : 0 ≤ s) (D : Subgroup (V → ℤˣ)) :
+    0 < partition src dst D s := by
+  rw [partition_eq]
+  exact RandomCluster.sum_weight_pos (fun _ ↦ hs) D
+
+/-- The derivative of the logarithm of the partition function. -/
+theorem hasDerivAt_log_partition {s : ℝ} (hs : 0 ≤ s) (D : Subgroup (V → ℤˣ)) :
+    HasDerivAt (fun s ↦ Real.log (partition src dst D s))
+      ((∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) D (bondHom src dst e))) / (2 * (1 + s))) s := by
+  classical
+  have hP := partition_pos (src := src) (dst := dst) hs D
+  have h1s : (1 + s) ≠ 0 := by linarith
+  have h1 : HasDerivAt (partition src dst D) (∑ σ with σ ∈ D, (equalCount src dst σ : ℝ) *
+      (1 + s) ^ (equalCount src dst σ - 1)) s := by
+    have h2 := HasDerivAt.fun_sum (u := univ.filter fun σ : V → ℤˣ ↦ σ ∈ D) (x := s)
+      (A := fun σ s ↦ (1 + s) ^ equalCount src dst σ) fun σ _ ↦
+        ((hasDerivAt_id s).const_add 1).pow (equalCount src dst σ)
+    simp only [mul_one, id] at h2
+    exact h2
+  convert h1.log hP.ne' using 1
+  have h2 : ∀ e, clusterMean src dst (fun _ ↦ s) D (bondHom src dst e) =
+      (∑ σ with σ ∈ D, ((bondHom src dst e σ : ℤ) : ℝ) * (1 + s) ^ equalCount src dst σ) /
+        partition src dst D s := fun e ↦ by
+    rw [clusterMean, ← sum_character_mul_pow, partition_eq]
+  have h3 : ∀ σ : V → ℤˣ, ∑ e : E, (1 + ((bondHom src dst e σ : ℤ) : ℝ)) =
+      2 * equalCount src dst σ := fun σ ↦ by
+    have h4 : ∀ e, 1 + ((bondHom src dst e σ : ℤ) : ℝ) =
+        2 * if σ ∈ equalEnds src dst e then 1 else 0 := fun e ↦ by
+      rw [equalEnds_eq_ker, MonoidHom.mem_ker]
+      rcases Int.units_eq_one_or (bondHom src dst e σ) with h | h <;> rw [h] <;> norm_num
+    simp only [h4]
+    rw [← mul_sum, sum_boole, equalCount]
+  have h5 : ∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) D (bondHom src dst e)) =
+      (∑ σ with σ ∈ D, 2 * equalCount src dst σ * (1 + s) ^ equalCount src dst σ) /
+        partition src dst D s := by
+    simp only [h2]
+    have h6 : ∀ e : E, 1 + (∑ σ with σ ∈ D, ((bondHom src dst e σ : ℤ) : ℝ) *
+        (1 + s) ^ equalCount src dst σ) / partition src dst D s =
+          (∑ σ with σ ∈ D, (1 + ((bondHom src dst e σ : ℤ) : ℝ)) *
+            (1 + s) ^ equalCount src dst σ) / partition src dst D s := fun e ↦ by
+      rw [eq_div_iff hP.ne', add_mul, div_mul_cancel₀ _ hP.ne', one_mul]
+      simp only [add_mul, one_mul, sum_add_distrib]
+      rfl
+    simp only [h6]
+    rw [← sum_div, sum_comm]
+    congr 1
+    refine sum_congr rfl fun σ _ ↦ ?_
+    rw [← sum_mul, h3]
+  rw [h5, div_div, div_eq_div_iff (by positivity) hP.ne', sum_mul, sum_mul]
+  refine sum_congr rfl fun σ _ ↦ ?_
+  rcases Nat.eq_zero_or_pos (equalCount src dst σ) with h | h
+  · simp [h]
+  · have h6 : (1 + s) ^ equalCount src dst σ = (1 + s) * (1 + s) ^ (equalCount src dst σ - 1) := by
+      rw [← pow_succ', Nat.sub_add_cancel h]
+    rw [h6]
+    ring
+
+theorem partition_plus_le {s : ℝ} (hs : 0 ≤ s) (B : Finset V) :
+    partition src dst (plus B) s ≤ partition src dst ⊤ s := by
+  classical
+  exact sum_le_sum_of_subset_of_nonneg (fun σ _ ↦ by simp) fun σ _ _ ↦ by positivity
+
+theorem partition_top_le {s : ℝ} (hs : 0 ≤ s) (B : Finset V) :
+    partition src dst ⊤ s ≤ 2 ^ #B * (1 + s) ^ #(touching src dst B) *
+      partition src dst (plus B) s := by
+  classical
+  set ρ : (V → ℤˣ) → V → ℤˣ := fun σ v ↦ if v ∈ B then 1 else σ v with hρ
+  have hρB : ∀ σ, ρ σ ∈ plus B := fun σ b hb ↦ ite_eq_left hb
+  have h1 : ∀ σ, (1 + s) ^ equalCount src dst σ ≤
+      (1 + s) ^ #(touching src dst B) * (1 + s) ^ equalCount src dst (ρ σ) := fun σ ↦ by
+    rw [← pow_add]
+    refine pow_le_pow_right₀ (by linarith) ?_
+    refine (card_le_card fun e he ↦ ?_).trans (card_union_le _ _)
+    by_cases h : e ∈ touching src dst B
+    · exact mem_union_left _ h
+    · refine mem_union_right _ (mem_filter.2 ⟨mem_univ _, ?_⟩)
+      have h2 : ¬(src e ∈ B ∨ dst e ∈ B) := fun h3 ↦ h (mem_filter.2 ⟨mem_univ _, h3⟩)
+      rw [not_or] at h2
+      change (if src e ∈ B then 1 else σ (src e)) = if dst e ∈ B then 1 else σ (dst e)
+      rw [ite_eq_right h2.1, ite_eq_right h2.2]
+      exact (mem_filter.1 he).2
+  have h2 : ∀ τ ∈ univ.filter (fun σ : V → ℤˣ ↦ σ ∈ plus B), #{σ | ρ σ = τ} ≤ 2 ^ #B := by
+    intro τ _
+    have h3 : #{σ | ρ σ = τ} ≤ #(univ : Finset (B → ℤˣ)) := by
+      refine card_le_card_of_injOn (fun σ b ↦ σ b.val) (fun _ _ ↦ mem_univ _) ?_
+      intro σ hσ σ' hσ' h
+      have e1 := (mem_filter.1 hσ).2
+      have e2 := (mem_filter.1 hσ').2
+      funext v
+      by_cases hv : v ∈ B
+      · exact congrFun h ⟨v, hv⟩
+      · have e3 := congrFun (e1.trans e2.symm) v
+        simpa only [hρ, ite_eq_right hv] using e3
+    refine h3.trans_eq ?_
+    rw [card_univ, Fintype.card_fun, Fintype.card_coe]
+    rfl
+  calc partition src dst ⊤ s = ∑ σ, (1 + s) ^ equalCount src dst σ := by
+        rw [partition]
+        exact sum_congr (by ext σ; simp) fun _ _ ↦ rfl
+    _ ≤ ∑ σ, (1 + s) ^ #(touching src dst B) * (1 + s) ^ equalCount src dst (ρ σ) :=
+      sum_le_sum fun σ _ ↦ h1 σ
+    _ = (1 + s) ^ #(touching src dst B) * ∑ τ with τ ∈ plus B,
+          #{σ | ρ σ = τ} * (1 + s) ^ equalCount src dst τ := by
+        rw [← mul_sum]
+        congr 1
+        rw [← sum_fiberwise_of_maps_to (s := univ) (t := univ.filter fun σ : V → ℤˣ ↦ σ ∈ plus B)
+          (g := ρ) fun σ _ ↦ mem_filter.2 ⟨mem_univ _, hρB σ⟩]
+        refine sum_congr rfl fun τ _ ↦ ?_
+        rw [sum_congr rfl fun σ hσ ↦ by rw [(mem_filter.1 hσ).2], sum_const, nsmul_eq_mul]
+    _ ≤ (1 + s) ^ #(touching src dst B) * ∑ τ with τ ∈ plus B,
+          2 ^ #B * (1 + s) ^ equalCount src dst τ := by
+        refine mul_le_mul_of_nonneg_left (sum_le_sum fun τ hτ ↦ ?_) (by positivity)
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        exact_mod_cast h2 τ hτ
+    _ = _ := by
+        rw [← mul_sum, partition]
+        ring
+
+/-- **At some coupling between two given ones the boundary has a small effect on the energy**: the
+sum over all links of the changes of the correlations is at most of the order of the size of the
+boundary. -/
+theorem exists_sum_excess_le (B : Finset V) {s₁ s₂ : ℝ} (hs₁ : 0 < s₁) (hs : s₁ < s₂) :
+    ∃ s ∈ Set.Ioo s₁ s₂, ∑ e : E, excess src dst (fun _ ↦ s) (plus B) ⊤ (bondHom src dst e) ≤
+      2 * (1 + s₂) / (s₂ - s₁) *
+        (#B * Real.log 2 + #(touching src dst B) * Real.log (1 + s₂)) := by
+  set g : ℝ → ℝ := fun s ↦ Real.log (partition src dst (plus B) s) -
+    Real.log (partition src dst ⊤ s) with hg
+  set g' : ℝ → ℝ := fun s ↦ (∑ e : E, excess src dst (fun _ ↦ s) (plus B) ⊤ (bondHom src dst e)) /
+    (2 * (1 + s)) with hg'
+  have hd : ∀ s, 0 ≤ s → HasDerivAt g (g' s) s := fun s h ↦ by
+    have h1 := (hasDerivAt_log_partition (src := src) (dst := dst) h (plus B)).sub
+      (hasDerivAt_log_partition (src := src) (dst := dst) h ⊤)
+    have h2 : g' s = (∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) (plus B)
+        (bondHom src dst e))) / (2 * (1 + s)) -
+          (∑ e : E, (1 + clusterMean src dst (fun _ ↦ s) ⊤ (bondHom src dst e))) /
+            (2 * (1 + s)) := by
+      rw [← sub_div, ← sum_sub_distrib]
+      refine congrArg (· / (2 * (1 + s))) (sum_congr rfl fun e _ ↦ ?_)
+      rw [excess]
+      ring
+    rw [h2]
+    exact h1
+  obtain ⟨s, hsI, h1⟩ := exists_hasDerivAt_eq_slope g g' hs
+    (fun s h ↦ (hd s (hs₁.le.trans h.1)).continuousAt.continuousWithinAt)
+    fun s h ↦ hd s (hs₁.le.trans h.1.le)
+  refine ⟨s, hsI, ?_⟩
+  have hs0 : 0 < s := hs₁.trans hsI.1
+  have hs20 : 0 < s₂ := hs₁.trans hs
+  have hup : ∀ s, 0 ≤ s → g s ≤ 0 := fun s h ↦ sub_nonpos.2
+    (Real.log_le_log (partition_pos h _) (partition_plus_le h B))
+  set Λ := #B * Real.log 2 + #(touching src dst B) * Real.log (1 + s₂) with hΛ
+  have hlow : -Λ ≤ g s₁ := by
+    have h2 := Real.log_le_log (partition_pos (src := src) (dst := dst) hs₁.le ⊤)
+      (partition_top_le (src := src) (dst := dst) hs₁.le B)
+    have h3 : (0 : ℝ) < 1 + s₁ := by linarith
+    rw [Real.log_mul (by positivity) (partition_pos hs₁.le _).ne',
+      Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h2
+    have h4 := mul_le_mul_of_nonneg_left (Real.log_le_log h3 (by linarith : 1 + s₁ ≤ 1 + s₂))
+      (Nat.cast_nonneg #(touching src dst B) : (0 : ℝ) ≤ _)
+    rw [hg, hΛ]
+    dsimp only
+    linarith
+  have h2 : g' s ≤ Λ / (s₂ - s₁) := by
+    rw [h1]
+    exact div_le_div_of_nonneg_right (by linarith [hup s₂ hs20.le]) (sub_pos.2 hs).le
+  have hΛ0 : 0 ≤ Λ := by
+    have h3 := Real.log_nonneg (by linarith : (1 : ℝ) ≤ 1 + s₂)
+    have h4 := Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)
+    positivity
+  rw [hg'] at h2
+  dsimp only at h2
+  rw [div_le_iff₀ (by positivity)] at h2
+  refine h2.trans ?_
+  have h3 : 0 ≤ Λ / (s₂ - s₁) := div_nonneg hΛ0 (sub_pos.2 hs).le
+  calc _ ≤ Λ / (s₂ - s₁) * (2 * (1 + s₂)) :=
+        mul_le_mul_of_nonneg_left (by linarith [hsI.2]) h3
+    _ = _ := by ring
+
+end FreeEnergy
+
 end LGT.Ising
 
 end
