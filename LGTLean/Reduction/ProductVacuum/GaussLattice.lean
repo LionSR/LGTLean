@@ -12,23 +12,23 @@ import LGTLean.Reduction.ProductVacuum.ThermalDecay
 
 Let `H = ∑_s u_s + ∑_k T_k` on `ℓ²(𝔼 → κ)`, with functions `u_s ≥ 0` of the states of the sites, not
 bounded, and bounded even operators `T_k` of fermions. Let `P_w` be commuting projections, one for
-every *cell* `w`, that commute with the `T_k` and do not change the energies. The sites are links and
-matter: a link ends at some cells and has a vacuum, and every cell has one matter site. The
+every *cell* `w`, that commute with the `T_k` and do not change the energies. The sites are links
+and matter: a link ends at some cells and has a vacuum, and every cell has one matter site. The
 projection `P_w` acts on the matter site of `w` and the links that end there. Let `ρ` be the Gibbs
 state of `H` on the vectors that all `P_w` fix (`LGT.IsThermalFamily`).
 
 **The theorem** (`LGT.ProductVacuum.GaussLattice.norm_covariance_le`). If the couplings `β ‖T_k‖`
-and the weights `∑_{x ≠ vacuum} e^{-β u_s(x)}` of the excited states of the links are small, then for
-even operators `A`, `B` of disjoint regions
+and the weights `∑_{x ≠ vacuum} e^{-β u_s(x)}` of the excited states of the links are small, then
+for even operators `A`, `B` of disjoint regions
 
 `|ρ(A B) - ρ(A) ρ(B)| ≤ C ‖A‖ ‖B‖ e^{-ℓ}`,
 
 with the distance `ℓ` of the regions and `C` independent of the number of sites. The energies of the
 matter do not have to be small or large.
 
-*Proof.* On finitely many states of every site this is
-`ManyBody.IsGaussSystem.norm_covariance_le`; the constants do not depend on the number of states, and
-the Gibbs states converge (`LGT.IsThermalFamily.norm_expectation_sub_trace_le`).
+*Proof.* On finitely many states of every site this is `ManyBody.IsGaussSystem.norm_covariance_le`;
+the constants do not depend on the number of states, and the Gibbs states converge
+(`LGT.IsThermalFamily.norm_expectation_sub_trace_le`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -47,9 +47,9 @@ variable {𝔼 κ W ι : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [DecidableEq �
 
 /-- **Links, matter and commuting projections**: the assumptions of the module on the energies `u`,
 the terms `T` in the regions `S`, the projections `P`, the cells `ends s` of the site `s`, the links
-`Lk`, the matter site `matter w` of the cell `w`, and the vacuum `v`. The number `lvl x` is an energy
-of a state that no `P w` changes, with finitely many states below every value; it is used for the
-cutoff only. -/
+`Lk`, the matter site `matter w` of the cell `w`, and the vacuum `v`. The number `lvl x` is an
+energy of a state that no `P w` changes, with finitely many states below every value; it is used for
+the cutoff only. -/
 structure GaussLattice (p : 𝔼 → κ → ZMod 2) (r : 𝔼 → 𝔼 → Prop) [DecidableRel r] (u : 𝔼 → κ → ℝ)
     (lvl : κ → ℝ) (T : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (S : ι → Finset 𝔼)
     (P : W → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (ends : 𝔼 → Finset W) (Lk : Finset 𝔼)
@@ -78,7 +78,8 @@ structure GaussLattice (p : 𝔼 → κ → ZMod 2) (r : 𝔼 → 𝔼 → Prop)
   excited_nonneg : 0 ≤ ε
   excited_le_one : ε ≤ 1
   matter_le : ∀ w, ∀ F : Finset κ, ∑ x ∈ F, Real.exp (-(β * u (matter w) x)) ≤ cm
-  /-- There is a state of the matter in the cell that `P w` fixes, if all links are in the vacuum. -/
+  /-- There is a state of the matter in the cell that `P w` fixes, if all links are in the
+  vacuum. -/
   exists_fixed : ∀ w, ∃ φ : κ →₀ ℂ, ∑ x ∈ φ.support, ‖φ x‖ ^ 2 = 1 ∧
     (∀ x ∈ φ.support, u (matter w) x ≤ e₀) ∧
       P w (∑ x ∈ φ.support, φ x • ketL2 (Function.update v (matter w) x)) =
@@ -229,7 +230,8 @@ theorem weight_le_box {F : Finset κ} (hv : ∀ s, v s ∈ F) (w : W) {φ : κ �
           le_mul_of_one_le_left (Real.exp_pos _).le (one_le_sum_norm_sq h1 h3)
       _ = ∑ a ∈ φ.support, N a * Real.exp (-(β * e₀)) := sum_mul _ _ _
       _ ≤ ∑ a ∈ φ.support, N a * Real.exp (-(β * u (matter w) a)) := by
-          refine sum_le_sum fun a ha ↦ mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (sq_nonneg _)
+          refine sum_le_sum fun a ha ↦
+            mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (sq_nonneg _)
           exact neg_le_neg (mul_le_mul_of_nonneg_left (h2 a ha) h.beta_pos.le)
       _ ≤ ∑ a ∈ F, N a * Real.exp (-(β * u (matter w) a)) :=
           sum_le_sum_of_subset_of_nonneg hφF fun a _ _ ↦ by positivity
@@ -377,7 +379,8 @@ omit h [Fintype W] in
 theorem cellProduct_univ_eq {X : 𝔼 → Type*} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [Fintype W] {gp : W → Finset 𝔼 → Matrix (∀ s, X s) (∀ s, X s) ℂ}
     (hc : ∀ w w' F, Commute (gp w F) (gp w' F)) (F : Finset 𝔼) :
-    IsGaussSystem.cellProduct gp hc univ F = ((univ : Finset W).toList.map fun w ↦ gp w F).prod := by
+    IsGaussSystem.cellProduct gp hc univ F =
+      ((univ : Finset W).toList.map fun w ↦ gp w F).prod := by
   have h1 : ∀ (m : Multiset W) (L : List W) (hm : m = L) (hc'),
       (m.map fun w ↦ gp w F).noncommProd hc' = (L.map fun w ↦ gp w F).prod := by
     rintro _ L rfl hc'

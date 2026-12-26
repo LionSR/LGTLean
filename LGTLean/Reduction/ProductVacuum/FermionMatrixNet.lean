@@ -242,7 +242,8 @@ theorem vacuumPart_inter (v : 𝔼 → F) {G S : Finset 𝔼} (hG : ∀ e ∈ G,
     {M : Matrix (𝔼 → F) (𝔼 → F) ℂ} (hM : M ∈ (fermionMatrixNet hr).region S) :
     vacuumPart v G M = vacuumPart v (G ∩ S) M := by
   obtain ⟨⟨h1, h2⟩, -⟩ := mem_fermionMatrixNet_iff.1 hM
-  have hin : ∀ (x : 𝔼 → F), ∀ e ∈ S, withVacuum v G x e = withVacuum v (G ∩ S) x e := fun x e he ↦ by
+  have hin : ∀ (x : 𝔼 → F), ∀ e ∈ S, withVacuum v G x e = withVacuum v (G ∩ S) x e :=
+      fun x e he ↦ by
     by_cases hG' : e ∈ G
     · rw [withVacuum_of_mem hG', withVacuum_of_mem (mem_inter.2 ⟨hG', he⟩)]
     · rw [withVacuum_of_notMem hG', withVacuum_of_notMem fun h ↦ hG' (mem_inter.1 h).1]
