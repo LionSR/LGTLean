@@ -57,6 +57,11 @@ Mass `m ≥ 0` is probably the case that the authors had in mind. The proofs are
   and every `m ≥ 0` (section 7 of the note).
 * Open: `E^{(-1)} > E^{(0)}` for other `J/w` and small `m > 0`. No violation was found for even `N ≤ 10`.
 
+**The source's figure.** The numbers in the source's figure of the energies are reproduced by the Hamiltonian without the
+electric energy of the last link, not by the printed one. So the counterexamples refute the conjecture for the Hamiltonian as
+printed, and not the numerics of the source. Without the last link no violation is known; at `a = 1/g` there is a paper proof for
+every even `N` and every real `m`, see `charge_sector_last_link.md`.
+
 **Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can
 have nonzero charge for some parameters. It does not mention the conjecture. That the sectors can cross is therefore not new.
 
