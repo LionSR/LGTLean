@@ -304,10 +304,54 @@ the same deterministic argument as above on its own.
 **What it does not show.**
 
 - The source goes by another route: it samples the single `Q_φ`, takes them as independent (line 491), and concludes that every set of states with given values of all `Q_φ` is exponentially small (line 506). Such a
-  set is a union of fragments, so this intermediate claim is stronger than the theorem and is not proved. The free group is of no use for it, since the `Q_φ` commute. It would need the different argument that at finite flux the windows are spread over a number of
-  values of `φ` proportional to `X`.
+  set is a union of fragments, so this intermediate claim is stronger than the theorem and is not proved. The free group is of no use for it, since the `Q_φ` commute. An argument on paper is in section 11.
 - Only the flux is fixed, as in line 490 of the source, and not the second global charge `𝒬`. For `W = 0` both are fixed in section 7.
 - `C` and `ρ` depend on `r` and `η` and are not explicit. Nothing is said for `|W|/X → 1`, or for a circumference that grows with `X`.
+
+## 11. The sets with given `Q_φ` at finite flux: assessment, not in Lean
+
+**Target.** The intermediate claim of the source (line 506). Let `r ≥ 2`, `ε > 0`, `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `ε X ≤ |W| ≤ (1 - η) X`, and all values
+`q = (q_φ)`, the number of states with flux `W` and `Q_φ = q_φ` for all `φ` is at most `C ρ^X N_X(W)`.
+
+**Is it true?** Yes, by the argument below, and the numbers agree (`scripts/bilayer_dimer_labels.py`). Share of the most frequent set of labels, 4000 uniform samples with `W = 0.4 X`; it was `Q = 0` except in the
+last case, where the samples do not decide it:
+
+| `X` | `Y = 4` | `-log(share)/X` | `Y = 6` | `-log(share)/X` |
+|---|---|---|---|---|
+| 10 | 0.635 | 0.046 | 0.336 | 0.109 |
+| 20 | 0.420 | 0.043 | 0.110 | 0.110 |
+| 40 | 0.174 | 0.044 | 0.013 | 0.109 |
+| 60 | 0.073 | 0.044 | 0.0015 (6 samples) | 0.108 |
+| 80 | 0.026 | 0.046 | 0.0005 (2 samples) | – |
+
+Exact enumeration for `Y = 4`, `W = X/2`, `X = 2, 4, 6, 8, 10`: 0.889, 0.831, 0.762, 0.699, 0.641.
+
+**Argument.** Take `W > 0`; the exchange of the layers gives `W < 0`. Use the weights `u^W` with `u, u^{-1} ≤ V(η)` of section 10.
+
+1. *Signs.* For `z : ℤ → {±1}` let `χ_z(s) = Π_φ z_φ^{Q_φ(s)}`. If `s` has the labels `q`, then `χ_z(s) χ_z(q) = 1` for all `z`; the average over `z` of `χ_z(s) χ_z(q)` is 1 if all `Q_φ(s) - q_φ` are even, and 0 otherwise. So the number of
+   states with the labels `q` and the flux `W`, times `u^W`, is at most the average over `z` of `|T(z)|`, where `T(z) = Σ_{s, W(s) = W} u^W χ_z(s)`. Only the finitely many `z_φ` with `|φ| ≤ X` matter.
+2. *Two windows.* The piece of section 9 with its fourth column (4 columns, closed, flux 0) and four columns with only dimers between the layers can be exchanged. If the window begins at the chirality `φ`, the first has the factor `z_{φ+1} z_φ`
+   in `χ_z`, the second has the factor 1. So **the two contributions cancel if `z_{φ+1} = -z_φ`**.
+3. *Levels.* Let `B = c + 4`, where `c` is the closing length, and let `ℓ_j = 4Bj`, for `j ≥ 1` with `ℓ_j + 2B ≤ W`. There are at least `W/(4B) - 2` such `j`. Read the state in blocks of `B` columns. The chirality at the ends of the blocks begins with
+   0, ends near `W`, and changes by at most `B` in a block. So for every `j` there is a first block that begins at a chirality in `[ℓ_j, ℓ_j + B)`. In this block `c` columns can lead to the empty mask, and then one of the two windows follows, which begins at
+   a chirality in `I_j = [ℓ_j - B, ℓ_j + 2B)`. The sets `I_j ∪ (I_j + 1)` are disjoint for different `j`.
+4. *Bound for given signs.* Let `g_j(z) = θ` if `z_{φ+1} = -z_φ` for all `φ ∈ I_j`, and `g_j(z) = 1` otherwise, with `θ = θ(r, V) < 1` as in section 8. Then `|T(z)| ≤ Z_X(u) Π_j g_j(z)`. Proof by induction on the number of blocks that are left, for the sums `T_k(m, h)` over the
+   fillings after the mask `m` at the chirality `h`. The claim is `|T_k(m, h)| ≤ Z_k(m) Π_{i ≥ j} g_i(z)` for all `h < ℓ_j + B`.
+   If `h < ℓ_j`, the next block ends below `ℓ_j + B`, and the claim for the same `j` applies to all fillings. If `h ≥ ℓ_j`, the next block ends below `ℓ_j + 2B ≤ ℓ_{j+1} + B`, and the claim for `j + 1` applies; if `g_j(z) = θ`, the two windows cancel, and the sum of the absolute values
+   of the others is at most `θ Z_k(m) Π_{i > j} g_i(z)`, as in section 8. At the end no level can be left, or `T = 0`, since `W` is not reached.
+5. *Average.* The `g_j` depend on disjoint sets of signs, so the average of the product is the product of the averages. Each average is `κ = 1 - 2^{-3B} (1 - θ) < 1`. So the number in step 1 is at most `κ^{W/(4B) - 2} Z_X(u) ≤ C κ^{ε X/(4B)} Z_X(u)`.
+6. By `exists_weight` there is `u` with `N_X(W) u^W ≥ σ^X Z_X(u) / C'` for any `σ < 1` chosen before. Take `σ = κ^{ε/(8B)}`. ∎
+
+So no bound for the number of heights with a window is needed: the levels are fixed, and a path from 0 to `W` has to pass all of them. The rate is again far from the real one. This was not checked by anyone else.
+
+**Remarks.**
+
+- It implies the theorem of section 10 for `|W| ≥ ε X`, since a set of labels is a union of fragments. It does not use the free group, and only the parities of the `Q_φ`.
+- `ε > 0` is needed for this argument. At `W = 0` the largest set of labels is not expected to be exponentially small. The labels behave like the lamps of a lamplighter walk, whose return probability is about `e^{-c X^{1/3}}`: a path that stays in a strip of width `h` costs `e^{-c X/h²}`
+  and leaves only about `h` labels free. This is a heuristic, not a proof. In the samples at `W = 0` the value of `-log(share)/X` for `Y = 6` is 0.0325, 0.0309 and 0.0291 for `X = 40, 60, 80`, which is too little to decide it. If it is right, the labels alone cannot show strong fragmentation without flux, and the ordered word is needed there.
+
+**Size in Lean:** 500 to 800 lines. Sums with signs and the induction over blocks about 250; the average over signs about 150; the relation of `χ_z` to `subcharge` about 100; levels, `W < 0` and the conclusion about 200. The windows, the closing columns, the
+weights and `exists_weight` are there.
 
 ## Sampling
 
