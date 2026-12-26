@@ -3017,7 +3017,13 @@ Stage 16, started:
   is in `Net/SurfaceExpansion.lean` for independent variables in any finite measure spaces, the products of the Trotter formula
   as sums over paths in `Net/PathTrace.lean`, both to be moved to QICLean, and the area of a rectangle modulo `m` in
   `Gauge/Lattices/TorusRectangleArea.lean`
-- [ ] the same area law for `SU(N)`, with the measure of the paths of the electric energy in `Net/SurfaceExpansion.lean`
+- [x] the same area law for a compact group with a central `ζ 1`, `ζ` a primitive root of unity, without a cutoff, couplings of any
+  phases (`Examples/SpatialAreaLaw.lean`, `LGT.YangMills.exists_norm_thermal_wilsonLoop_le`), and for `SU(N)` on the torus, together
+  with deconfinement (`Examples/SpatialAreaLawTorus.lean`, `LGT.YangMills.exists_spatial_areaLaw`,
+  `exists_deconfinement_and_areaLaw`). Path kernels with the charges of the centre in `Reduction/ChargedPathKernels.lean`, traces
+  as double integrals of two kernels in `Reduction/KernelTraces.lean`, expectation values over the invariant vectors in
+  `Reduction/InvariantTraceObservable.lean`, to be moved to QICLean
+- [ ] the spatial Wilson loops at low temperature with `β ≠ 0`, where `|β|/T` is not small
 - [x] the low-temperature half for a finite group with the magnetic term, `w ≥ 0`: a string tension for every `0 < T ≤ a/y₀` and for
   the lowest energies, `|β| ≤ x₀ a`, `β` of either sign (`Examples/FiniteGroupStringTension.lean` on every finite lattice,
   `Examples/FiniteGroupMagneticTransition.lean` on the torus, `LGT.GroupElement.hasMagneticStringTension`; `ℤ_N`, `Q₈`), and both

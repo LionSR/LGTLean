@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Examples.MagneticDeconfinement
 import LGTLean.Examples.MagneticKernels
 import LGTLean.Examples.MagneticStringTension
 import LGTLean.Examples.ThermalWilsonLoops
@@ -342,6 +343,226 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
   rw [Complex.ofReal_re]
 
 end Trace
+
+section Limit
+
+variable {hb : IsLinkBasis μ hD hU T b ev o c₀} {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x}
+  {a : E → ℝ} {η : Type*} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ} {β₀ : ℝ}
+
+/-- **The area law for a fixed gauge transformation** `g`:
+`|Tr (e^{-β₀ H} Γ(g) W_C)| ≤ N 2^{|C|} q^A Tr (e^{-β₀ H} Γ(g))`. -/
+theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
+    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
+    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
+    (hβ : ∀ p, β₀ * (2 * ‖β p‖ * Fintype.card n) ≤ b₀) (g : V → G) {x : V} (C : Λ.Path x x) {A : ℕ}
+    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
+    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
+    (hl : ∀ p, (plaq p).2.links.card ≤ l)
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ l / q))) ^ k ≤ 2) :
+    ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
+      Fintype.card n * (q ^ A * 2 ^ C.links.card) * (loopPartition b Λ β₀ ψ lam g).re := by
+  classical
+  have hev := hb.ev_nonneg_of_isColourBasis hT
+  have hu : ∀ k : E → κ, 0 ≤ ∑ e, a e * ev (k e) := fun k ↦
+    Finset.sum_nonneg fun e _ ↦ mul_nonneg (ha e).le (hev _)
+  obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
+  obtain ⟨v, hv⟩ := h.thermal.exists_hilbertBasis h.complete
+  have heig : ∀ k x, ((∑ e, a e * ev (x e) : ℝ) : ℂ) * v k x +
+      (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) (v k) x = lam k * v k x := fun k x ↦ by
+    rw [hv]
+    exact h.thermal.eigen k x
+  -- the operator `e^{-β₀ H}`
+  set S := ∑ p, hb.magneticOperator (β p) (plaq p).2.steps with hS
+  have hlam : ∀ k, 0 ≤ lam k + ‖S‖ := fun k ↦ by linarith [h.thermal.neg_le_eigenvalue hu k]
+  have hW : ∀ k, ((Real.exp (β₀ * ‖S‖) : ℂ) • expOp v hlam hβ₀.le) (v k) =
+      (Real.exp (-(β₀ * lam k)) : ℂ) • v k := fun k ↦ by
+    have h1 : expOp v hlam hβ₀.le (v k) = (Real.exp (-(β₀ * (lam k + ‖S‖))) : ℂ) • v k := by
+      refine v.repr.injective (lp.ext (funext fun l ↦ ?_))
+      rw [expOp, repr_specOp, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, v.repr_self]
+      by_cases hl : l = k
+      · rw [hl]
+      · rw [lp.single_apply_ne _ _ _ hl, mul_zero, mul_zero]
+    change (Real.exp (β₀ * ‖S‖) : ℂ) • expOp v hlam hβ₀.le (v k) = _
+    rw [h1, smul_smul, ← Complex.ofReal_mul, ← Real.exp_add]
+    congr 3
+    ring
+  -- the product formula
+  obtain ⟨B, M, hM0, hB, hB1, hB2⟩ := hb.exists_magneticStep (β := β) (plaq := plaq) hJ
+  have hstep : ∀ r, 0 < r → ∀ (f : ConfigL2 E κ) (k : E → κ),
+      electricStep ev a r f k = Real.exp (-(r * ∑ e, a e * ev (k e))) * f k := fun r hr ↦
+    electricStep_apply hev (fun e ↦ (ha e).le) hr.le
+  have hlim := tendsto_product_formula hu heig hstep hB1 (by positivity : 0 < (M + 1)⁻¹) hB2 hM0
+    hβ₀ hW
+  -- the electric steps
+  set s : ℕ → ℝ := fun i ↦ 1 / ((i : ℝ) + 1) with hs
+  have hs0 : ∀ i, 0 < s i := fun i ↦ by positivity
+  let w : HilbertBasis (E → κ) ℂ (ConfigL2 E κ) := ⟨LinearIsometryEquiv.refl ℂ _⟩
+  have hwk : ∀ y, w y = ketL2 y := fun y ↦ rfl
+  have key := norm_tsum_le_of_regularized v w (fun k ↦ (Real.exp_pos (-(β₀ * lam k))).le)
+    h.thermal.summable_exp hW hlim (q := fun i y ↦ Real.exp (-(s i * ∑ e, a e * ev (y e))))
+    (A := fun i ↦ electricStep ev a (s i)) (fun i y ↦ (Real.exp_pos _).le)
+    (fun i ↦ (isPureThermal_ketL2 (hb := hb) (Λ := Λ) (plaq := plaq) hT ha
+      (hs0 i)).thermal.summable_exp)
+    (fun i y ↦ by
+      refine lp.ext (funext fun x ↦ ?_)
+      rw [hstep _ (hs0 i), hwk]
+      change _ = (Real.exp (-(s i * ∑ e, a e * ev (y e))) : ℂ) * ketL2 y x
+      by_cases hxy : x = y
+      · rw [hxy]
+      · rw [ketL2_apply, ite_eq_right hxy, mul_zero, mul_zero])
+    (tendsto_diagonal hu hstep hs0 tendsto_one_div_add_atTop_nhds_zero_nat)
+    (Y := linksGaugeL2 b Λ g * hb.loopOperator C.steps) (Y' := linksGaugeL2 b Λ g)
+    (c := Fintype.card n * (q ^ A * 2 ^ C.links.card)) fun i j ↦
+      hb.norm_regularized_loop_le hT hinj hJ ha (t := β₀) (h := β₀ / (j + 1 : ℕ)) (j := j)
+        (div_pos hβ₀ (by positivity)) (mul_div_cancel₀ β₀ (by positivity)) (hs0 i) (hB _) hζ hz hz₀
+        hb₀ hβ g C hA hq0 hq1 hk hl hcond
+  rw [hv] at key
+  exact key
+
+/-- The states without matter: the matrix elements of a gauge transformation. -/
+theorem inner_spectator_gauge (hb : IsLinkBasis μ hD hU T b ev o c₀) (g : V → G) (y : V → Unit)
+    (f f' : ConfigL2 E κ) :
+    ⟪spectator y f, chargedGaugeL2 (noMatterBasis V) b Λ (noMatter V D) g (spectator y f')⟫_ℂ =
+      ⟪f, linksGaugeL2 b Λ g f'⟫_ℂ := by
+  have h1 : chargeMatrix (noMatterBasis V) (noMatter V D) g y y = 1 := by
+    rw [chargeMatrix, of_apply]
+    refine Finset.prod_eq_one fun v _ ↦ ?_
+    change (noMatterBasis V v).repr (noMatterBasis V v (y v)) (y v) = 1
+    rw [Module.Basis.repr_self, Finsupp.single_eq_same]
+  rw [inner_spectator, slice_chargedGaugeL2 hb, Fintype.sum_unique, Subsingleton.elim default y,
+    sliceL2_spectator_self, h1, one_smul]
+
+/-- **The Wilson loop as an operator on the states without matter.** -/
+def loopObservable (hb : IsLinkBasis μ hD hU T b ev o c₀) {x : V} (C : Λ.Path x x) :
+    ℓ²((V → Unit) × (E → κ), ℂ) →L[ℂ] ℓ²((V → Unit) × (E → κ), ℂ) :=
+  ampliation (Equiv.refl _) (hb.loopOperator C.steps)
+
+/-- **The area law in the Gibbs state on the gauge-invariant states**, for the constants of
+`LGT.YangMills.IsPureThermal.norm_twistedPartition_loop_le`. -/
+theorem IsPureThermal.norm_tsum_loop_le (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
+    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
+    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
+    (hβ : ∀ p, β₀ * (2 * ‖β p‖ * Fintype.card n) ≤ b₀) {x : V} (C : Λ.Path x x) {A : ℕ}
+    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
+    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
+    (hl : ∀ p, (plaq p).2.links.card ≤ l)
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ l / q))) ^ k ≤ 2)
+    {I : Type*} {φ : I → ℓ²((V → Unit) × (E → κ), ℂ)} {ω : I → ℝ}
+    (hφ : IsInvariantEigenbasis (noMatterBasis V) b Λ (noMatter V D) ev plaq a β φ ω) :
+    (Summable fun i ↦ Real.exp (-(β₀ * ω i))) ∧
+      (Summable fun i ↦ (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ) ∧
+      ‖∑' i, (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ‖ ≤
+        Fintype.card n * (q ^ A * 2 ^ C.links.card) * ∑' i, Real.exp (-(β₀ * ω i)) := by
+  classical
+  have := secondCountableTopology hD hinj
+  set π := Measure.pi fun _ : V ↦ μ with hπ
+  have hsa : IsSelfAdjoint (∑ p, hb.magneticOperator (β p) (plaq p).2.steps) :=
+    isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _
+  have h1 : ∀ (v : V) (g : G) (i j : Unit), (noMatterBasis V v).repr
+      (((noMatter V D v).charge g : Module.End ℂ ℂ) (noMatterBasis V v i)) j = 1 :=
+    fun v g i j ↦ by
+      change (noMatterBasis V v).repr (noMatterBasis V v i) j = 1
+      rw [Module.Basis.repr_self, Subsingleton.elim i j, Finsupp.single_eq_same]
+  have hsp := h.thermal.spectator (Y := V → Unit)
+  obtain ⟨v, hv⟩ := hsp.exists_hilbertBasis (hasSum_inner_spectator h.complete)
+  have h2 := hsp.hasSum_exp_inner_fixed (ν := π) (A := chargedGaugeL2 (noMatterBasis V) b Λ
+      (noMatter V D)) (φ := φ) (ω := ω) (hsa.map (ampliation _)) hv
+    (norm_chargedGaugeL2 hb fun _ _ _ _ ↦ rfl) (chargedGaugeL2_mul hb)
+    (continuous_inner_chargedGaugeL2 hb (fun _ _ _ _ ↦ rfl) fun v i j ↦
+      (continuous_const (y := (1 : ℂ))).congr fun g ↦ (h1 v g i j).symm) hφ.orthonormal
+    (fun j q ↦ by
+      rw [← chargedMagnetic_eq hb (bM := noMatterBasis V) (matter := noMatter V D)]
+      exact hφ.eigen j q) hφ.invariant hφ.complete (loopObservable hb C)
+  have h3 : ∀ g : V → G, twistedPartition β₀ (fun q : (V → Unit) × η ↦ spectator q.1 (ψ q.2))
+      (fun q ↦ lam q.2) (chargedGaugeL2 (noMatterBasis V) b Λ (noMatter V D) g *
+        loopObservable hb C) = twistedPartition β₀ ψ lam
+          (linksGaugeL2 b Λ g * hb.loopOperator C.steps) := fun g ↦ by
+    rw [h.thermal.twistedPartition_spectator (r := fun _ ↦ 1)
+      (Γ := linksGaugeL2 b Λ g * hb.loopOperator C.steps) fun y f ↦ ?_]
+    · simp
+    · change ⟪spectator y f, chargedGaugeL2 (noMatterBasis V) b Λ (noMatter V D) g
+        (loopObservable hb C (spectator y f))⟫_ℂ = _
+      rw [loopObservable, ampliation_spectator, inner_spectator_gauge hb, one_mul]
+      rfl
+  simp only [h3] at h2
+  have h4 := h.hasSum_exp_gaugeInvariant hφ
+  have hre : ∫ g, loopPartition b Λ β₀ ψ lam g ∂π =
+      ((∫ g, (loopPartition b Λ β₀ ψ lam g).re ∂π : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae (.of_forall fun g ↦ ?_)
+    have h5 := h.loopPartition_nonneg hinj hT (fun e ↦ (ha e).le) hβ₀ g
+    exact Complex.ext rfl (Complex.nonneg_iff.1 h5).2.symm
+  rw [hre] at h4
+  have h5 := Complex.hasSum_ofReal.1 h4
+  refine ⟨h5.summable, h2.summable, ?_⟩
+  rw [h2.tsum_eq, h5.tsum_eq, ← integral_const_mul]
+  have hint : Integrable (fun g ↦ (loopPartition b Λ β₀ ψ lam g).re) π :=
+    (Complex.continuous_re.comp h.continuous_loopPartition).integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+  exact norm_integral_le_of_norm_le (hint.const_mul _) (.of_forall fun g ↦
+    h.norm_twistedPartition_loop_le hT hinj ha hβ₀ hζ hz hz₀ hb₀ hβ g C hA hq0 hq1 hk hl hcond)
+
+end Limit
+
+/-- **The area law of the spatial Wilson loops at positive temperature.** Let `G` be a compact group
+of unitary `N × N` matrices (in the faithful representation `D`) with a central element `ζ 1`, `ζ` a
+primitive root of unity of the order `m`. Let `0 < q ≤ 1`, and let `k`, `l` be numbers. There is
+`ε₀ > 0` such that for `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`, `a_e > 0`, on every finite
+lattice with at most `k` plaquettes at a link and at most `l` links in a plaquette, at the inverse
+temperature `β₀ > 0` with `β₀ |β_p| ≤ ε₀`, for every closed path `C` whose area modulo `m` is at
+least `A`:
+
+`|Σ_i e^{-β₀ ω_i} ⟨φ_i, W_C φ_i⟩| ≤ N 2^{|C|} q^A Σ_i e^{-β₀ ω_i}`,
+
+with an orthonormal basis `φ_i` of the gauge-invariant states, of eigenvectors of `H` with the
+eigenvalues `ω_i`. Both sums converge. There is no condition on the ratio of `a_e` to the
+temperature, and no cutoff of the links. -/
+theorem exists_norm_thermal_wilsonLoop_le (hb : IsLinkBasis μ hD hU T b ev o c₀)
+    (hT : IsColourBasis T) (hinj : Function.Injective D) {m : ℕ} (hm : m ≠ 0) {ζ : ℂ}
+    (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz₀ : D z₀ = ζ • 1) (k l : ℕ) {q : ℝ} (hq0 : 0 < q)
+    (hq1 : q ≤ 1) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ {V E P : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+      [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x},
+      (∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k) →
+      (∀ p, (plaq p).2.links.card ≤ l) →
+      ∀ {a : E → ℝ} {β : P → ℂ} {β₀ : ℝ}, (∀ e, 0 < a e) → 0 < β₀ → (∀ p, β₀ * ‖β p‖ ≤ ε₀) →
+      ∀ {I : Type*} {φ : I → ℓ²((V → Unit) × (E → κ), ℂ)} {ω : I → ℝ},
+        IsInvariantEigenbasis (noMatterBasis V) b Λ (noMatter V D) ev plaq a β φ ω →
+        ∀ {x : V} (C : Λ.Path x x) {A : ℕ}, HasAreaAtLeast plaq C m A →
+          (Summable fun i ↦ Real.exp (-(β₀ * ω i))) ∧
+          (Summable fun i ↦ (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ) ∧
+          ‖∑' i, (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ‖ ≤
+            Fintype.card n * 2 ^ C.links.card * q ^ A * ∑' i, Real.exp (-(β₀ * ω i)) := by
+  have : NeZero m := ⟨hm⟩
+  set N : ℝ := (Fintype.card n : ℝ) with hN
+  have hN0 : 0 ≤ N := Nat.cast_nonneg _
+  have hcont : Continuous fun b : ℝ ↦
+      (Real.exp b * (1 + m * ((Real.exp b - 1) * 2 ^ l / q))) ^ k := by fun_prop
+  have h0 := hcont.tendsto 0
+  simp only [Real.exp_zero, sub_self, zero_mul, zero_div, mul_zero, add_zero, mul_one, one_pow]
+    at h0
+  obtain ⟨δ, hδ, hδ2⟩ := Metric.eventually_nhds_iff.1
+    (h0.eventually (gt_mem_nhds (by norm_num : (1 : ℝ) < 2)))
+  refine ⟨δ / 2 / (2 * N + 1), by positivity, fun {V E P} _ _ _ _ _ {Λ plaq} hk hl {a β β₀} ha hβ₀ hβ
+    {I φ ω} hφ {x} C {A} hA ↦ ?_⟩
+  obtain ⟨η, ψ, lam, p, z, hth⟩ := hb.exists_isPureThermal hT Λ plaq ha β hβ₀
+  have hcond := (hδ2 (y := δ / 2) (by
+    rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]
+    exact half_lt_self hδ)).le
+  obtain ⟨h1, h2, h3⟩ := hth.norm_tsum_loop_le hT hinj ha hβ₀ hζ (z₀ := z₀)
+    (fun u ↦ hinj (by
+      rw [map_mul, map_mul, hz₀, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one])) hz₀
+    (half_pos hδ).le (fun p ↦ by
+      have h4 := hβ p
+      rw [le_div_iff₀ (by positivity)] at h4
+      have h5 : 0 ≤ β₀ * ‖β p‖ := by positivity
+      calc _ = β₀ * ‖β p‖ * (2 * N) := by ring
+        _ ≤ β₀ * ‖β p‖ * (2 * N + 1) := mul_le_mul_of_nonneg_left (by linarith) h5
+        _ ≤ _ := h4) C hA hq0 hq1 hk hl hcond hφ
+  refine ⟨h1, h2, h3.trans (le_of_eq ?_)⟩
+  ring
 
 end YangMills
 

@@ -417,6 +417,8 @@ import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SpatialAreaLaw
+import LGTLean.Examples.SpatialAreaLawTorus
 import LGTLean.Examples.SpecialUnitaryFermionThermal
 import LGTLean.Examples.SpecialUnitaryFermionicNetwork
 import LGTLean.Examples.SpecialUnitaryFermions
@@ -2105,6 +2107,7 @@ import LGTLean.Reduction.BoxEntropyBasis
 import LGTLean.Reduction.ChargeConjugation
 import LGTLean.Reduction.ChargeEnds
 import LGTLean.Reduction.ChargeIndex
+import LGTLean.Reduction.ChargedPathKernels
 import LGTLean.Reduction.ChirpedGaussLaw
 import LGTLean.Reduction.ClusterAlgebra
 import LGTLean.Reduction.ClusterEquation
@@ -2340,7 +2343,9 @@ import LGTLean.Reduction.InfiniteVolumeLimit
 import LGTLean.Reduction.InvariantEntropy
 import LGTLean.Reduction.InvariantSectors
 import LGTLean.Reduction.InvariantTrace
+import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.InvolutionFamily
+import LGTLean.Reduction.KernelTraces
 import LGTLean.Reduction.LeastSector
 import LGTLean.Reduction.LimitState
 import LGTLean.Reduction.LinkNet
