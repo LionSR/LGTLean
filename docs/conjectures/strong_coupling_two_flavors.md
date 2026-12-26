@@ -1,6 +1,6 @@
 # The sign of the weights in two-flavor strong coupling lattice QCD
 
-**Status: refuted, on a model of the site states that is derived on paper.** Proved in Lean for that model, for `SU(3)`
+**Status: refuted for the model of the site states that is derived here on paper from the lattice action.** Proved in Lean for that model, for `SU(3)`
 and two flavors in the chiral limit: configurations of pion exchanges with negative weight exist at nonzero baryon
 number, in every basis of the hadron states, and also after the sum over the baryon numbers of all sites.
 
@@ -50,7 +50,26 @@ color, the static gauge field projects on color singlets, and the pion exchange 
   `χ̄_f χ_g(t)`, evaluated numerically, agrees with the traces in the sectors `B = -1, 0, 1`.
 - A second derivation and program, written independently in another session, gave the same model and the same traces.
 
-The matrix elements of the source between states with several pions, for example `2/√5`, were not compared.
+### Comparison with the matrix elements printed in the source
+
+Between nondegenerate normalized states the modulus of a matrix element does not depend on the basis. In the model
+`J = E/√3`:
+
+| Matrix element | Model | Source |
+|---|---|---|
+| `⟨π_i \| J_i⁺ \| 0⟩`, `⟨2π_i \| J_i⁺ \| π_i⟩`, `⟨3π_i \| J_i⁺ \| 2π_i⟩` | `1, 2/√3, 1` | `1, 2/√3, 1` |
+| between `U, π⁻` and `U, 2π⁻` | `√6/3` | `√6/3` (arXiv:2112.11875; the operator is labelled `π⁺` there) |
+| `⟨U, π⁻ \| J⁺ \| U⟩` and the other pairs that share a quark label | `√6/3` | `1` (arXiv:2212.11328) |
+| any element for `B = ±1` | squares `1/3, 2/3, 1, 4/3` | examples `2/√5` and `-√3/6`, squares `4/5` and `1/12` |
+
+So the last two rows do not agree. For `B = ±1` the 20 states of the model all have different quark contents, and the
+printed values cannot occur between normalized states. The source does not state the normalization of its states and
+prints only the raising operators, so a different normalization is not excluded. It also states
+`[J_i⁺, J_j⁻] = 0` for `i ≠ j`, which does not hold in the model. The single-site path integral, evaluated numerically,
+agrees with the model, also for the sequences `U⁺ π⁻⁺ π⁻⁻ U⁻` and `U⁺ π⁻⁺ U⁻ π⁻⁻` for `SU(3)`.
+
+Therefore the theorems are statements about the model derived here from the lattice action. They are not statements
+about the matrices used in the simulations of the source, which are not printed in full.
 
 ## How large the effect is
 
