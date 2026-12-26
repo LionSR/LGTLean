@@ -125,16 +125,17 @@ theorem ketL2_pattern_mem_physicalSubspace
   · have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
     rw [h2, FermionFock.secondQ_apply_one]
 
-/-- **Without flux every vertex is empty or full in a gauge-invariant state**, if the group contains
-an element that acts as a primitive `N`-th root of unity. -/
-theorem card_eq_of_mem_physicalSubspace
+/-- **A vertex without flux on its links is empty or full in a gauge-invariant state**, if the group
+contains an element that acts as a primitive `N`-th root of unity. -/
+theorem card_eq_of_mem_physicalSubspace_of_incident
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (ho : ∃ r, b o = algebraMap ℂ (Space D) r)
     {z : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz : D z = ζ • 1)
     {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
     (hψ : ψ ∈ 𝐅)
-    {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) (hflux : ∀ e, (x (.inl e)).1 = o) (v : V) :
+    {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) (v : V)
+    (hflux : ∀ e, Λ.src e = v ∨ Λ.dst e = v → (x (.inl e)).1 = o) :
     (x (.inr v)).2.card = 0 ∨ (x (.inr v)).2.card = Fintype.card n := by
   have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
   let g : V → G := Pi.mulSingle v z
@@ -147,8 +148,15 @@ theorem card_eq_of_mem_physicalSubspace
       rw [Module.Basis.tensorProduct_apply]
       change (leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e))) (b (x (.inl e)).1) ⊗ₜ[ℂ] _ =
         (1 : ℂ) • _
-      rw [one_smul, hflux, hc]
-      congr 1
+      rw [one_smul]
+      by_cases he : Λ.src e = v ∨ Λ.dst e = v
+      · rw [hflux e he, hc]
+        congr 1
+      · rw [not_or] at he
+        rw [show g (Λ.src e) = 1 from Pi.mulSingle_eq_of_ne he.1 _,
+          show g (Λ.dst e) = 1 from Pi.mulSingle_eq_of_ne he.2 _, map_one, map_one, one_mul,
+          one_apply_eq_self]
+        rfl
     · rw [Module.Basis.tensorProduct_apply]
       change b _ ⊗ₜ[ℂ] FermionFock.secondQ (D (g w)) (FermionFock.basis n (x (.inr w)).2) = _
       change _ = (if w = v then ζ ^ (x (.inr v)).2.card else 1 : ℂ) • _
@@ -183,6 +191,19 @@ theorem card_eq_of_mem_physicalSubspace
   rcases Nat.eq_zero_or_pos m with rfl | hm0
   · exact .inl (by simpa using hm)
   · exact .inr (le_antisymm h4 (hm ▸ Nat.le_mul_of_pos_right _ hm0))
+
+/-- **Without flux every vertex is empty or full in a gauge-invariant state**, if the group contains
+an element that acts as a primitive `N`-th root of unity. -/
+theorem card_eq_of_mem_physicalSubspace
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (ho : ∃ r, b o = algebraMap ℂ (Space D) r)
+    {z : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz : D z = ζ • 1)
+    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hψ : ψ ∈ 𝐅)
+    {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) (hflux : ∀ e, (x (.inl e)).1 = o) (v : V) :
+    (x (.inr v)).2.card = 0 ∨ (x (.inr v)).2.card = Fintype.card n :=
+  card_eq_of_mem_physicalSubspace_of_incident hl hr hU ho hζ hz hψ hx v fun e _ ↦ hflux e
 
 end Physical
 

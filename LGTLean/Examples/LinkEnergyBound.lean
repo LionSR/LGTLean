@@ -56,10 +56,12 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {plaq : P → Σ x : V, Λ.Path x x} {f : κ → ℕ} {β : P → ℂ} {t : E → ℂ} {o : κ}
 
 open Classical in
-/-- **The energy of a state with electric flux on the links in `S`.** Let `E₀` be a lower bound of
-the energies of all states of `H = ∑_e a_e ev + ∑_v M_v + ∑_p (β_p tr U_p + h.c.) + ∑_e (t_e ψ†_x
-U_e ψ_y + h.c.)`, with electric energies and masses that are not negative. Then for every unit
-vector `Φ` with a finite mean of the electric energy and of the mass
+/-- **The energy of a state with electric flux on the links in `S`.** Let `K` be a set of states
+that is preserved when a link of `S` is moved to the state `(o, μ₀)` without flux, for example all
+states, and let `E₀` be a lower bound of the energies of the states in `K`, for `H = ∑_e a_e ev +
+∑_v M_v + ∑_p (β_p tr U_p + h.c.) + ∑_e (t_e ψ†_x U_e ψ_y + h.c.)`, with electric energies and
+masses that are not negative. Then for every unit vector `Φ` of `K` with a finite mean of the
+electric energy and of the mass
 
 `E₀ + ∑_{e ∈ S} a_e ⟨Φ, ev_e Φ⟩ - 2 ‖B‖ ≤ ⟨Φ, H Φ⟩`,
 
@@ -68,9 +70,12 @@ theorem le_energyForm_links [Nonempty κ] (hF : IsFermionMatter bm matter τ q)
     (hU : IsUnitaryLink b f (linkU D) (linkUrev D)) (r : V ↪ ℕ) (μ₀ : m) {ev : κ → ℝ}
     (ho : ev o = 0) (hev : ∀ k, 0 ≤ ev k) {a : E → ℝ} (ha : ∀ e, 0 ≤ a e)
     {M : V → m → ℝ} (hM : ∀ v ν, 0 ≤ M v ν)
-    (S : Finset E) {E₀ : ℝ}
-    (h : IsFormBound (latticeEnergy ev a M) (∑ i, fermionCoupling b bm Λ matter τ r plaq β t i) E₀)
-    {Φ : ConfigL2 (E ⊕ V) (κ × m)} (hΦ : ‖Φ‖ = 1)
+    (S : Finset E) {K : Set (ConfigL2 (E ⊕ V) (κ × m))}
+    (hK : ∀ e ∈ S, ∀ y ∈ K, ∀ x, siteUnit (Finsupp.basisSingleOne : Module.Basis (κ × m) ℂ _)
+      (.inl e) (o, μ₀) x y ∈ K) {E₀ : ℝ}
+    (h : IsFormBound K (latticeEnergy ev a M)
+      (∑ i, fermionCoupling b bm Λ matter τ r plaq β t i) E₀)
+    {Φ : ConfigL2 (E ⊕ V) (κ × m)} (hΦK : Φ ∈ K) (hΦ : ‖Φ‖ = 1)
     (hd : Summable fun k ↦ latticeEnergy ev a M k * ‖Φ k‖ ^ 2) :
     E₀ + ∑ e ∈ S, ∑' k, a e * ev (k (.inl e)).1 * ‖Φ k‖ ^ 2 -
         2 * ‖∑ i with ∃ e ∈ S, .inl e ∈ fermionSites plaq i,
@@ -103,11 +108,12 @@ theorem le_energyForm_links [Nonempty κ] (hF : IsFermionMatter bm matter τ q)
       Summable fun k ↦ g k * ‖Φ k‖ ^ 2 := fun h0 h1 ↦
     .of_nonneg_of_le (fun k ↦ mul_nonneg (h0 k) (sq_nonneg _))
       (fun k ↦ mul_le_mul_of_nonneg_right (h1 k) (sq_nonneg _)) hd
-  change IsFormBound _ (∑ i, T i) E₀ at h
+  change IsFormBound K _ (∑ i, T i) E₀ at h
   change _ ≤ energyForm _ (∑ i, T i) Φ
   rw [hAB, hdu] at h ⊢
   have h1 := le_energyForm (o := (o, μ₀)) (S := S') (u := u) (fun s hs ↦ ?_) (fun s hs k x ↦ ?_)
-    (fun s hs x x' ↦ ?_) h hΦ (hle hd0 fun k ↦ ?_) fun s hs ↦ hle (fun k ↦ hu0 s _) fun k ↦ ?_
+    (fun s hs x x' ↦ ?_) (fun s hs y hy x ↦ ?_) h hΦK hΦ (hle hd0 fun k ↦ ?_)
+    fun s hs ↦ hle (fun k ↦ hu0 s _) fun k ↦ ?_
   · rw [show ∑ s ∈ S', ∑' k, u s (k s) * ‖Φ k‖ ^ 2 = _ from sum_map _ _ _] at h1
     exact h1
   · obtain ⟨e, -, rfl⟩ := hS' s hs
@@ -124,6 +130,8 @@ theorem le_energyForm_links [Nonempty κ] (hF : IsFermionMatter bm matter τ q)
       (hF.fermionCoupling_mem_evenNet r hU i)
     rw [disjoint_singleton_left]
     exact fun h0 ↦ (mem_filter.1 hi).2 ⟨e, he, h0⟩
+  · obtain ⟨e, he, rfl⟩ := hS' s hs
+    exact hK e he y hy x
   · rw [hdu]
     exact le_add_of_nonneg_right (sum_nonneg fun s _ ↦ hu0 s _)
   · rw [hdu]

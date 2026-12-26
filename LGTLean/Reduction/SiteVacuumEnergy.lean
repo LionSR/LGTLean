@@ -11,15 +11,16 @@ import LGTLean.Reduction.LocalTail
 
 Let `H = d + ∑_{e ∈ S} u_e + A + B` on `ℓ²(𝔼 → κ)`, where `u_e` is a function of the site `e` that
 vanishes at the state `o`, `d` does not depend on the sites in `S`, the bounded operator `A` acts
-trivially on the sites in `S`, and `B` is bounded. If `E₀` is a lower bound of `H`, then
+trivially on the sites in `S`, and `B` is bounded. Let `K` be a set of states that is preserved when
+a site of `S` is moved to `o`. If `E₀` is a lower bound of `H` on `K`, then
 (`LGT.SiteVacuum.le_energyForm`)
 
 `E₀ + ∑_{e ∈ S} ⟨Φ, u_e Φ⟩ - 2 ‖B‖ ≤ ⟨Φ, H Φ⟩`
 
-for every unit vector `Φ` for which the energies are finite. For a lattice gauge theory `S` is the
-set of the links of a string, `u_e` is the electric energy, and `B` is the sum of the terms that act
-on these links: a string raises the energy above that of the vacuum by at least its electric energy
-up to the norms of these terms.
+for every unit vector `Φ` of `K` for which the energies are finite. For a lattice gauge theory `S`
+is the set of the links of a string, `u_e` is the electric energy, and `B` is the sum of the terms
+that act on these links: a string raises the energy above that of the vacuum by at least its
+electric energy up to the norms of these terms.
 
 The proof moves the sites in `S` to the state `o`, one after the other. The operator `A` does not
 change. The statements mention no gauge theory; the file moves to QICLean with
@@ -74,16 +75,19 @@ theorem hasSum_update {W : Type*} [NormedAddCommGroup W] [CompleteSpace W] (e : 
   rw [← φ.symm.tsum_eq]
   exact hF'.hasSum.prod_fiberwise fun a ↦ (hF'.prod_factor a).hasSum
 
-/-- `E` is a lower bound of the energies of all states for which the energy is finite. -/
-def IsFormBound (d : (𝔼 → κ) → ℝ) (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ) : Prop :=
-  ∀ y : ConfigL2 𝔼 κ, Summable (fun k ↦ d k * ‖y k‖ ^ 2) → E * ‖y‖ ^ 2 ≤ energyForm d A y
+/-- `E` is a lower bound of the energies of the states in `K` for which the energy is finite. -/
+def IsFormBound (K : Set (ConfigL2 𝔼 κ)) (d : (𝔼 → κ) → ℝ)
+    (A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ) : Prop :=
+  ∀ y ∈ K, Summable (fun k ↦ d k * ‖y k‖ ^ 2) → E * ‖y‖ ^ 2 ≤ energyForm d A y
 
-variable {d : (𝔼 → κ) → ℝ} {A B : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E : ℝ} {o : κ}
+variable {K : Set (ConfigL2 𝔼 κ)} {d : (𝔼 → κ) → ℝ} {A B : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+  {E : ℝ} {o : κ}
 
 omit [DecidableEq 𝔼] [DecidableEq κ] in
 /-- A bounded change of the operator. -/
-theorem IsFormBound.sub (h : IsFormBound d (A + B) E) : IsFormBound d A (E - ‖B‖) := fun y hy ↦ by
-  have h1 := h y hy
+theorem IsFormBound.sub (h : IsFormBound K d (A + B) E) :
+    IsFormBound K d A (E - ‖B‖) := fun y hyK hy ↦ by
+  have h1 := h y hyK hy
   have h2 : (⟪y, B y⟫_ℂ).re ≤ ‖B‖ * ‖y‖ ^ 2 := by
     refine (Complex.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
     calc ‖y‖ * ‖B y‖ ≤ ‖y‖ * (‖B‖ * ‖y‖) :=
@@ -98,7 +102,8 @@ in which the site is in the state `o`, it is one for all states. -/
 theorem IsFormBound.site {e : 𝔼} {u : κ → ℝ} (hu : u o = 0)
     (hd : ∀ k a, d (Function.update k e a) = d k)
     (hA : ∀ a a', Commute (siteUnit 𝐛 e a a') A)
-    (h : IsFormBound (fun k ↦ d k + u (k e)) A E) : IsFormBound d A E := fun y hy ↦ by
+    (hK : ∀ y ∈ K, ∀ a, siteUnit 𝐛 e o a y ∈ K)
+    (h : IsFormBound K (fun k ↦ d k + u (k e)) A E) : IsFormBound K d A E := fun y hyK hy ↦ by
   let Y : κ → ConfigL2 𝔼 κ := fun a ↦ siteUnit 𝐛 e o a y
   have hY : ∀ a k, Y a k = if k e = o then y (Function.update k e a) else 0 := fun a k ↦ by
     rw [siteUnit_apply]
@@ -136,42 +141,45 @@ theorem IsFormBound.site {e : 𝔼} {u : κ → ℝ} (hu : u o = 0)
   simp only [h3e, (lp.hasSum_inner (𝕜 := ℂ) y (A y)).tsum_eq] at h3
   have h4 := h1.add (Complex.hasSum_re h3)
   refine hasSum_le (fun a ↦ ?_) (h2.mul_left E) h4
-  have h5 := h (Y a) (by rw [h1e]; exact h1s a)
+  have h5 := h (Y a) (hK y hyK a) (by rw [h1e]; exact h1s a)
   rwa [energyForm, h1e] at h5
 
 /-- **Several sites in their lowest states.** -/
 theorem IsFormBound.sites {S : Finset 𝔼} {u : 𝔼 → κ → ℝ} (hu : ∀ e ∈ S, u e o = 0)
     (hd : ∀ e ∈ S, ∀ k a, d (Function.update k e a) = d k)
     (hA : ∀ e ∈ S, ∀ a a', Commute (siteUnit 𝐛 e a a') A)
-    (h : IsFormBound (fun k ↦ d k + ∑ e ∈ S, u e (k e)) A E) : IsFormBound d A E := by
+    (hK : ∀ e ∈ S, ∀ y ∈ K, ∀ a, siteUnit 𝐛 e o a y ∈ K)
+    (h : IsFormBound K (fun k ↦ d k + ∑ e ∈ S, u e (k e)) A E) : IsFormBound K d A E := by
   induction S using Finset.induction_on with
   | empty => simpa using h
   | insert e S he ih =>
     refine ih (fun e' h' ↦ hu e' (mem_insert_of_mem h')) (fun e' h' ↦ hd e' (mem_insert_of_mem h'))
-      (fun e' h' ↦ hA e' (mem_insert_of_mem h')) ?_
+      (fun e' h' ↦ hA e' (mem_insert_of_mem h')) (fun e' h' ↦ hK e' (mem_insert_of_mem h')) ?_
     refine IsFormBound.site (o := o) (e := e) (u := u e) (hu e (mem_insert_self _ _)) (fun k a ↦ ?_)
-      (hA e (mem_insert_self _ _)) ?_
+      (hA e (mem_insert_self _ _)) (hK e (mem_insert_self _ _)) ?_
     · rw [hd e (mem_insert_self _ _)]
       congr 1
       exact sum_congr rfl fun e' h' ↦ by
         rw [Function.update_of_ne (ne_of_mem_of_not_mem h' he)]
-    · refine cast (congrArg (IsFormBound · A E) (funext fun k ↦ ?_)) h
+    · refine cast (congrArg (IsFormBound K · A E) (funext fun k ↦ ?_)) h
       rw [sum_insert he]
       ring
 
-/-- **The energy of a state with excited sites.** Let `E₀` be a lower bound of
+/-- **The energy of a state with excited sites.** Let `E₀` be a lower bound on `K` of
 `H = d + ∑_{e ∈ S} u_e + A + B`, where `d` does not depend on the sites in `S` and `A` commutes with
 the operators on them. Then
-`E₀ + ∑_{e ∈ S} ⟨Φ, u_e Φ⟩ - 2 ‖B‖ ≤ ⟨Φ, H Φ⟩` for every unit vector `Φ` with finite energies. -/
+`E₀ + ∑_{e ∈ S} ⟨Φ, u_e Φ⟩ - 2 ‖B‖ ≤ ⟨Φ, H Φ⟩` for every unit vector `Φ` of `K` with finite
+energies. -/
 theorem le_energyForm {S : Finset 𝔼} {u : 𝔼 → κ → ℝ} (hu : ∀ e ∈ S, u e o = 0)
     (hd : ∀ e ∈ S, ∀ k a, d (Function.update k e a) = d k)
     (hA : ∀ e ∈ S, ∀ a a', Commute (siteUnit 𝐛 e a a') A)
-    (h : IsFormBound (fun k ↦ d k + ∑ e ∈ S, u e (k e)) (A + B) E) {Φ : ConfigL2 𝔼 κ}
-    (hΦ : ‖Φ‖ = 1) (hdΦ : Summable fun k ↦ d k * ‖Φ k‖ ^ 2)
+    (hK : ∀ e ∈ S, ∀ y ∈ K, ∀ a, siteUnit 𝐛 e o a y ∈ K)
+    (h : IsFormBound K (fun k ↦ d k + ∑ e ∈ S, u e (k e)) (A + B) E) {Φ : ConfigL2 𝔼 κ}
+    (hΦK : Φ ∈ K) (hΦ : ‖Φ‖ = 1) (hdΦ : Summable fun k ↦ d k * ‖Φ k‖ ^ 2)
     (huΦ : ∀ e ∈ S, Summable fun k ↦ u e (k e) * ‖Φ k‖ ^ 2) :
     E + ∑ e ∈ S, ∑' k, u e (k e) * ‖Φ k‖ ^ 2 - 2 * ‖B‖ ≤
       energyForm (fun k ↦ d k + ∑ e ∈ S, u e (k e)) (A + B) Φ := by
-  have h1 := h.sub.sites hu hd hA Φ hdΦ
+  have h1 := h.sub.sites hu hd hA hK Φ hΦK hdΦ
   have h2 : (⟪Φ, B Φ⟫_ℂ).re ≥ -‖B‖ := by
     have h3 := (abs_le.1 (Complex.abs_re_le_norm ⟪Φ, B Φ⟫_ℂ)).1
     have h4 := (norm_inner_le_norm (𝕜 := ℂ) Φ (B Φ)).trans

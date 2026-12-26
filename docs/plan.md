@@ -4367,8 +4367,12 @@ string and of the chain and without a cutoff (`Examples/{StringTerms,StringDress
 `LGT.PatternGap.exists_referenceState` with the projection on the sector (`Reduction/{ReferenceColours,ReferenceSector}.lean`).
 The observables are even and gauge invariant. The energy of the state above the vacuum
 grows with the length (`Examples/{LinkEnergyBound,StringMetastable}.lean`; the first for every lattice, with plaquettes).
-Open: the upper bound of the energy with two screened charges, the mean electric energy,
-the start in the bare string; record in
+A state with the same static charges, screened by a hole and a fermion, has an energy above the vacuum that does not grow
+with the distance (`Examples/ScreenedCharges.lean`, on every finite lattice, with plaquettes). So the long string is not the
+lowest state (`Examples/MetastableString.lean`, `LGT.YangMills.exists_metastable_string`). The trial state is that of the
+tensor product model (`Models/YangMills/BrokenString.lean`), carried to the space of configurations by an isometry that
+preserves the energies and the gauge transformations (`Models/YangMills/{SiteBridge,MassiveBridge}.lean`,
+`Gauge/SystemPair.lean`). Open: the mean electric energy, the start in the bare string; record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For every `D ≥ 1`, with
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
 `LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
