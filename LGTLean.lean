@@ -257,6 +257,8 @@ import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.BosonPauli.PauliCount
 import LGTLean.Models.BosonPauli.SquareRoots
+import LGTLean.Models.ChiralSchwinger.InterpolatedKernel
+import LGTLean.Models.ChiralSchwinger.InversePropagator
 import LGTLean.Models.CompactGroupFermion.Hypercubic
 import LGTLean.Models.Digitization.GridDisplacement
 import LGTLean.Models.Digitization.LevelLimit
