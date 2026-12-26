@@ -10,7 +10,34 @@ import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import QICLean.Analysis.Exponential.KroneckerExponential
 
 /-!
-# Placeholder
+# Traces with two charges at high temperature
+
+Let every link `e : v → w` of a finite graph have finitely many states, with two commuting families
+of contractions `L_g` and `R_g`, `g ∈ G`, that fix a state `o`, the vacuum. For the Hamiltonian
+`H = Σ_e u_e + Σ_k h_k` with local terms `h_k` let
+
+`Z(g) = Tr (e^{-βH} ⊗_{e : v → w} L_{g_v} R_{g_w})`, `g ∈ G^V` (`ManyBody.linkTrace`).
+
+Let every vertex have a finite-dimensional space of matter with contractions `M_v(g)` such that
+`∫ tr M_v(g) dg = 1`. The theorem (`ManyBody.IsChargedLinks.norm_covariance_le`): if the terms and
+the Gibbs weights of the excited states of the links are small, then for
+
+`I(B) = ∫ Z(g) Π_v tr (M_v(g_v) B_v) dg`
+
+and matrices `B₀`, `B₁` at the vertices `x ≠ y`
+
+`|I(B₀, B₁) I(1) - I(B₀) I(B₁)| ≤ C e^{-ℓ} |I(1)|²`, `ℓ` the distance of `x` and `y`.
+
+In a gauge theory `M_x` is the sum of the trivial and of a charged representation, so that integrals
+of `Z(g)` with characters are correlations of the occupation numbers of static matter.
+
+*Proof.* `I(B)` is a trace over the states of the links and of the matter with the operators
+`P_v = ∫ (⊗_e L R) M_v(g) dg` of the vertices (`ManyBody.IsChargedLinks.gaussTrace_eq`). These
+satisfy the assumptions `ManyBody.IsGaussSystem` of the expansion in
+`LGTLean/Net/ThermalPolymers.lean` (`ManyBody.IsChargedLinks.isGaussSystem`). The matter has no
+energy and no terms, and `P_v` need not be a projection.
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset Matrix MeasureTheory NormedSpace
@@ -101,29 +128,37 @@ def linkState (x : ∀ s, ChargeSite E V F m s) : E → F := (siteSplit x).1
 /-- The states of the matter. -/
 def matterState (x : ∀ s, ChargeSite E V F m s) : V → m := (siteSplit x).2
 
+omit [Fintype E] [DecidableEq E] [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F]
+  [Fintype m] [DecidableEq m] in
 theorem linkMatter_apply (A : Matrix (E → F) (E → F) ℂ) (B : Matrix (V → m) (V → m) ℂ)
     (x y : ∀ s, ChargeSite E V F m s) :
     linkMatter A B x y = A (linkState x) (linkState y) * B (matterState x) (matterState y) :=
   rfl
 
+omit [Fintype E] [DecidableEq E] [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F]
+  [Fintype m] [DecidableEq m] in
 theorem state_ext {x y : ∀ s, ChargeSite E V F m s} (h : linkState x = linkState y)
     (h' : matterState x = matterState y) : x = y := siteSplit.injective (Prod.ext h h')
 
+omit [DecidableEq F] [DecidableEq m] in
 theorem linkMatter_mul (A A' : Matrix (E → F) (E → F) ℂ) (B B' : Matrix (V → m) (V → m) ℂ) :
     linkMatter A B * linkMatter A' B' = linkMatter (A * A') (B * B') := by
   rw [linkMatter, linkMatter, submatrix_mul_equiv, ← mul_kronecker_mul]
   rfl
 
+omit [DecidableEq E] [DecidableEq V] [Fintype F] [Fintype m] in
 theorem linkMatter_one : linkMatter (E := E) (V := V) (F := F) (m := m) 1 1 = 1 := by
   rw [linkMatter, one_kronecker_one, submatrix_one_equiv]
 
+omit [DecidableEq F] [DecidableEq m] in
 theorem trace_linkMatter (A : Matrix (E → F) (E → F) ℂ) (B : Matrix (V → m) (V → m) ℂ) :
     (linkMatter A B).trace = A.trace * B.trace := by
   rw [← trace_kronecker]
   exact Fintype.sum_equiv siteSplit _ _ fun x ↦ rfl
 
 theorem piKronecker_chargeSite (K : ∀ s, Matrix (ChargeSite E V F m s) (ChargeSite E V F m s) ℂ) :
-    piKronecker K = linkMatter (piKronecker fun e ↦ K (.inl e)) (piKronecker fun v ↦ K (.inr v)) := by
+    piKronecker K =
+      linkMatter (piKronecker fun e ↦ K (.inl e)) (piKronecker fun v ↦ K (.inr v)) := by
   ext x y
   rw [linkMatter_apply, piKronecker_apply, Fintype.prod_sum_type]
   rfl
@@ -251,14 +286,22 @@ section Factors
 
 variable {src dst L R M} {w v : V} {S : Finset (E ⊕ V)} {g : G} {e : E}
 
+omit [Fintype E] [Fintype V] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G] in
 theorem chargeFactor_link (h : .inl e ∈ S) :
     chargeFactor src dst L R M w S g (.inl e) = linkFactor src dst L R w e g := ite_eq_left h
 
+omit [Fintype E] [Fintype V] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G] in
 theorem chargeFactor_link_notMem (h : .inl e ∉ S) :
     chargeFactor src dst L R M w S g (.inl e) = (1 : Matrix F F ℂ) := ite_eq_right h
 
+omit [Fintype E] [Fintype V] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G] in
 theorem chargeFactor_self : chargeFactor src dst L R M w S g (.inr w) = M w g := ite_eq_left rfl
 
+omit [Fintype E] [Fintype V] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
+  [OpensMeasurableSpace G] in
 theorem chargeFactor_matter_ne (h : w ≠ v) :
     chargeFactor src dst L R M w S g (.inr v) = (1 : Matrix m m ℂ) := ite_eq_right h
 
@@ -268,6 +311,8 @@ theorem piKronecker_chargeFactor : piKronecker (chargeFactor src dst L R M w uni
   rw [piKronecker_chargeSite]
   exact congrArg₂ _ (congrArg piKronecker (funext fun e ↦ chargeFactor_link (mem_univ _))) rfl
 
+omit [Fintype E] [DecidableEq E] [Fintype V] [TopologicalSpace G] [CompactSpace G]
+  [MeasurableSpace G] [OpensMeasurableSpace G] in
 theorem linkFactor_eq_one (h : w ≠ src e) (h' : w ≠ dst e) : linkFactor src dst L R w e g = 1 := by
   rw [linkFactor, ite_eq_right h, ite_eq_right h', mul_one]
 
@@ -302,6 +347,8 @@ include H
 
 namespace IsChargedLinks
 
+omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
 theorem continuous_linkFactor (w : V) (e : E) : Continuous (linkFactor src dst L R w e) := by
   refine Continuous.mul ?_ ?_
   · exact continuous_if_const _ (fun _ ↦ H.continuous_left) fun _ ↦ continuous_const
@@ -312,6 +359,8 @@ theorem norm_one_le {n : Type*} [Fintype n] [DecidableEq n] : ‖(1 : Matrix n n
   rw [← diagonal_one, l2_opNorm_diagonal]
   exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ ↦ by simp
 
+omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
 theorem norm_linkFactor_le (w : V) (e : E) (g : G) : ‖linkFactor src dst L R w e g‖ ≤ 1 := by
   have h1 : ‖if w = src e then L g else 1‖ ≤ 1 := by
     split_ifs
@@ -322,6 +371,8 @@ theorem norm_linkFactor_le (w : V) (e : E) (g : G) : ‖linkFactor src dst L R w
   exact (norm_mul_le _ _).trans ((mul_le_mul h1 h2 (norm_nonneg _) zero_le_one).trans_eq
     (one_mul 1))
 
+omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
 theorem linkFactor_vacuum (w : V) (e : E) (g : G) :
     linkFactor src dst L R w e g * diagonal (fun x ↦ if x = o then 1 else 0) =
       diagonal fun x ↦ if x = o then 1 else 0 := by
@@ -364,6 +415,8 @@ theorem integrable (w : V) (S : Finset (E ⊕ V)) :
     Integrable (fun g ↦ piKronecker (chargeFactor src dst L R M w S g)) μ :=
   (H.continuous_piKronecker w S).integrable_of_hasCompactSupport (.of_compactSpace _)
 
+omit [Fintype V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
 theorem commute_linkFactor {w w' : V} (hw : w ≠ w') (e : E) (g g' : G) :
     Commute (linkFactor src dst L R w e g) (linkFactor src dst L R w' e g') := by
   have h1 : ∀ (p : Prop) [Decidable p] (q : Prop) [Decidable q] (g g' : G),
@@ -400,6 +453,7 @@ theorem commute_factor {w w' : V} (hw : w ≠ w') (S : Finset (E ⊕ V)) (g g' :
     · rfl
 
 omit H in
+omit [TopologicalSpace G] [CompactSpace G] [OpensMeasurableSpace G] [IsProbabilityMeasure μ] in
 /-- The average of operators of a region is an operator of the region. -/
 theorem integral_mem_supportedOperators {S : Type*} [Fintype S] [DecidableEq S] {X : S → Type*}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] {A : Finset S}
@@ -496,7 +550,8 @@ theorem isGaussSystem (m₁ : m) : IsGaussSystem (matrixNet (ChargeSite E V F m)
       refine congrArg _ (funext fun s ↦ ?_)
       rcases s with e | v
       · by_cases he : (Sum.inl e : E ⊕ V) ∈ S
-        · exact congrArg (· * _) ((chargeFactor_link (mem_univ _)).trans (chargeFactor_link he).symm)
+        · exact congrArg (· * _)
+            ((chargeFactor_link (mem_univ _)).trans (chargeFactor_link he).symm)
         · have h1 : diagonal (vacuumFactor (chargeVacuum (E := E) (V := V) o m₁)
               (univ.map Function.Embedding.inl \ S) (.inl e)) =
                 diagonal fun x : F ↦ if x = o then (1 : ℂ) else 0 := by
@@ -587,6 +642,16 @@ def _root_.ManyBody.linkTrace (src dst : E → V) (L R : G → Matrix F F ℂ) (
   (piKronecker (fun e ↦ L (g (src e)) * R (g (dst e))) *
     exp (-(β • (diagonal (fun x : E → F ↦ ((∑ e, u e (x e) : ℝ) : ℂ)) + ∑ k, h k)))).trace
 
+omit [Fintype V] [DecidableEq V] [DecidableEq K] [CompactSpace G] [OpensMeasurableSpace G]
+  [IsProbabilityMeasure μ] in
+theorem continuous_linkTrace [Fintype K] : Continuous (linkTrace src dst L R u h β) := by
+  refine Continuous.matrix_trace (Continuous.mul (continuous_matrix fun x y ↦ ?_) continuous_const)
+  simp only [piKronecker_apply]
+  exact continuous_finsetProd _ fun e _ ↦
+    ((H.continuous_left.comp (continuous_apply (src e))).mul
+      (H.continuous_right.comp (continuous_apply (dst e)))).matrix_elem (x e) (y e)
+
+omit [DecidableEq K] [IsProbabilityMeasure μ] in
 /-- The product of the operators of the vertices in `Q`, for given group elements. -/
 theorem noncommProd_chargeFactor (g : V → G) (Q : Finset V)
     (hc : (Q : Set V).Pairwise (Function.onFun Commute fun w ↦
@@ -670,7 +735,8 @@ theorem gaussTrace_eq [Fintype K] (m₁ : m) (B : V → Matrix m m ℂ) :
   have key := integral_apply_noncommProd (μ := fun _ : V ↦ μ) φ
     (f := fun w g ↦ piKronecker (chargeFactor src dst L R M w univ g))
     (fun w ↦ H.integrable w univ) hc fun w _ w' _ hw ↦
-      commute_integral_matrix (H.integrable w univ) (H.integrable w' univ) (H.commute_factor hw univ)
+      commute_integral_matrix (H.integrable w univ) (H.integrable w' univ)
+        (H.commute_factor hw univ)
   rw [IsGaussSystem.gaussTrace, hexp]
   refine key.symm.trans (integral_congr_ae (.of_forall fun g ↦ ?_))
   beta_reduce
@@ -718,8 +784,8 @@ integrals `I(B) = ∫ Z(g) Π_v tr (M_v(g_v) B_v) dg` satisfy
 
 `|I(B₀, B₁) I(1) - I(B₀) I(B₁)| ≤ C e^{-ℓ} |I(1)|²`,
 
-where `ℓ` is a distance of `x` and `y` and `C` depends on the number of states of the matter only. -/
-theorem norm_covariance_le [Fintype K] [Nonempty m] {J : ℝ} {n₁ n₂ : ℕ}
+where `ℓ` is a distance of `x` and `y` and `C` depends on the number of states of the matter only.
+-/ theorem norm_covariance_le [Fintype K] [Nonempty m] {J : ℝ} {n₁ n₂ : ℕ}
     (hT : ∀ k, #(T k) ≤ 4) (hJ0 : 0 ≤ J) (hJ : ∀ k, ‖h k‖ ≤ J)
     (hn₁ : ∀ w, #{k | w ∈ (T k).biUnion fun e ↦ {src e, dst e}} ≤ n₁)
     (hn₂ : ∀ w, #{e | src e = w ∨ dst e = w} ≤ n₂) (hε : 0 ≤ ε)

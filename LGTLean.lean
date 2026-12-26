@@ -174,8 +174,10 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MagneticConfinement
 import LGTLean.Examples.MagneticDeconfinement
 import LGTLean.Examples.MagneticDeconfinementTrace
+import LGTLean.Examples.MagneticTransition
 import LGTLean.Examples.MassiveFalseVacuum
 import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum
@@ -2389,6 +2391,7 @@ import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
 import LGTLean.Reduction.ThermalAreaLaw
+import LGTLean.Reduction.ThermalCharges
 import LGTLean.Reduction.ThermalCommutator
 import LGTLean.Reduction.ThermalCutoffLimit
 import LGTLean.Reduction.ThermalExchange
