@@ -760,3 +760,10 @@ Notes:
   `C` of the `ℤ₂` gauge theory on a ring (arXiv:2606.05719, line 548) the Lie algebra on the subspace
   `W` of the initial state is `su(W)` for every even `N`. For the family `A` only `su(W) ⊆` is proved;
   the source's `u(W)` needs a nonzero trace of the mass term on `W`.
+- `gh24_wegner_gap.tex` (clarification, resolved): the gap of the deformed
+  gauge theory with Wegner duality, arXiv:2409.10612, lines 386–485 for `ℤ₂` and
+  line 500 for `ℤ_N`. The source gives no explicit constant, refers to similar
+  arguments for the ground spaces of cubes, and restricts the extents. The
+  formalized proof is another one, for every `N ≥ 2` and all extents at least
+  `6`, with a constant that depends on neither for Potts-like terms, and on `N`
+  for the authors' clock-like terms (arXiv:2512.04174, line 957).
