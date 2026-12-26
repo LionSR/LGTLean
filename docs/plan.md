@@ -4377,7 +4377,8 @@ preserves the energies and the gauge transformations (`Models/YangMills/{SiteBri
 plaquettes, on the torus, a string along an axis is metastable (`Examples/StringLifetimeTorus.lean`,
 `LGT.YangMills.exists_metastable_string_specialUnitary`), as an instance of a general theorem on a reference state with
 a gap for the changes on small sets (`Reduction/GappedReference*.lean`); record in
-[`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). Open: a box with `D ≥ 2`.
+[`conjectures/string_lifetime.md`](conjectures/string_lifetime.md). It is not the lowest state with its static charges if it is
+long (`Examples/MetastableStringTorus.lean`, `LGT.YangMills.exists_metastable_string_torus`). Open: a box with `D ≥ 2`.
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

@@ -597,7 +597,8 @@ theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unita
       (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
   obtain ⟨Φ, H⟩ := exists_isMetastableString_aux hU hl hr hUl hb hdet hO hC₀ hA hC hz hχ
     (div_pos ha hθ) (div_nonneg hM hθ.le) one_pos (fun e ↦ hle _ (ht e)) (fun p ↦ hle _ (hβ p))
-    (by rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_one]; exact hθa) f rk x₀ ν hℓ hℓL hu hu' rfl hHs'
+    (by rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_one]; exact hθa) f rk x₀ ν hℓ hℓL hu hu' rfl
+    hHs'
   have h1 : M / θ / (a / θ * C A) = M / (a * C A) := by
     rw [div_mul_eq_mul_div, div_div_div_cancel_right₀ hθn]
   have h2 : a / θ * C A / 1 = a * C A / θ := by rw [div_one, div_mul_eq_mul_div]
