@@ -9,7 +9,26 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Placeholder
+# The random-cluster form of the Ising model, and the order parameter above the critical coupling
+
+The Ising model of `LGTLean/Net/IsingCorrelations.lean` as a model of open links, with the weights
+of `LGTLean/Net/RandomCluster.lean`, `𝒢` the spin configurations and `K e` those with equal spins at
+the ends of `e`.
+
+* `⟨σ_x σ_y⟩` is the probability that `x` and `y` are joined by open links, with
+  `1 + a_e = (1 + t_e)/(1 - t_e)` (`LGT.Ising.mean_pair_eq_clusterMean`).
+* **A differential inequality** (`LGT.Ising.exists_hasDerivAt_joined`), all `a_e = s`. Let `θ(s)` be
+  the probability that `x` is joined to a set `B` of vertices with the spin `+1`. If for every set
+  `S` with `x ∈ S`, `S ∩ B = ∅`, the correlations inside `S` from `x` to the links that leave `S`
+  have at least the sum one, then `θ' ≥ (1 - θ)/(2 + s)`.
+* So `θ(s₂) ≥ min(1/2, (s₂ - s₁)/(2 (2 + s₂)))` if this holds on `[s₁, s₂]`, on every finite graph
+  (`LGT.Ising.le_joined`).
+
+The argument is that of Duminil-Copin and Tassion for the sharpness of the transition, for finite
+graphs: one conditions on the set of the vertices that are not joined to `B`, inside which the model
+has free boundary conditions (`LGT.Ising.sum_unforced_eq`).
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset LGT.RandomCluster
@@ -293,13 +312,15 @@ theorem card_comp_inside (hSB : Disjoint S B) (h : unforced src dst B ω = S) :
   · change (if src e ∈ S then σ.val (src e) else 1) = if dst e ∈ S then σ.val (dst e) else 1
     by_cases h5 : dst e ∈ S
     · rw [ite_eq_left ((hends e he).2 h5), ite_eq_left h5]
-      exact (mem_comp.1 σ.property).2 e (mem_inter.2 ⟨he, mem_insideLinks.2 ⟨(hends e he).2 h5, h5⟩⟩)
+      exact (mem_comp.1 σ.property).2 e
+        (mem_inter.2 ⟨he, mem_insideLinks.2 ⟨(hends e he).2 h5, h5⟩⟩)
     · rw [ite_eq_right (mt (hends e he).1 h5), ite_eq_right h5]
   · exact ite_eq_left hv
   · obtain ⟨h1, h2⟩ := mem_inter.1 he
     obtain ⟨h3, h4⟩ := mem_insideLinks.1 h2
     change p.1.val (src e) * p.2.val (src e) = p.1.val (dst e) * p.2.val (dst e)
-    rw [show p.1.val (src e) = p.1.val (dst e) from (mem_comp.1 p.1.property).2 e h1, p.2.property _ h3, p.2.property _ h4]
+    rw [show p.1.val (src e) = p.1.val (dst e) from (mem_comp.1 p.1.property).2 e h1,
+      p.2.property _ h3, p.2.property _ h4]
   · change (if v ∈ S then σ.val v else 1) * (if v ∈ S then 1 else σ.val v) = σ.val v
     split_ifs <;> simp
   · change (if v ∈ S then p.1.val v * p.2.val v else 1) = p.1.val v
@@ -387,7 +408,8 @@ theorem sum_unforced_trivOn {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) (hSB : Disjo
     exacts [ha e, le_rfl]
   have hZ := RandomCluster.sum_weight_pos (K := equalEnds src dst) ha' ⊤
   have hc : (Nat.card (plus S) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  have h1 := sum_unforced_eq (src := src) (dst := dst) a hSB fun ω ↦ trivOn χ (comp (equalEnds src dst) ⊤ ω)
+  have h1 := sum_unforced_eq (src := src) (dst := dst) a hSB
+    fun ω ↦ trivOn χ (comp (equalEnds src dst) ⊤ ω)
   have h2 := sum_unforced_eq (src := src) (dst := dst) a hSB fun _ ↦ 1
   simp only [one_mul] at h2
   refine mul_right_cancel₀ hc ?_
@@ -456,7 +478,8 @@ theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
           w ω := by
         rw [hw, RandomCluster.weight, RandomCluster.weight]
         congr 1
-        exact prod_congr rfl fun i hi ↦ Function.update_of_ne (fun h' ↦ heω (by rw [← h']; exact hi)) _ _
+        exact prod_congr rfl fun i hi ↦
+          Function.update_of_ne (fun h' ↦ heω (by rw [← h']; exact hi)) _ _
       rw [h1, hq]
       dsimp only
       have hw1 : 0 ≤ w ω := RandomCluster.weight_nonneg ha _ _
@@ -518,7 +541,8 @@ theorem sum_pivotal_ge (ha : ∀ e, 0 ≤ a e) (x : V)
     rw [sum_mul, sum_congr rfl fun ω hω ↦ by rw [(mem_filter.1 hω).2, ite_eq_left hx], sum_comm]
     exact sum_congr rfl fun e _ ↦ sum_unforced_trivOn ha hSB _
   rw [h3, h4]
-  exact le_mul_of_one_le_left (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _) (hψ S hx hSB)
+  exact le_mul_of_one_le_left
+    (sum_nonneg fun ω _ ↦ RandomCluster.weight_nonneg ha _ _) (hψ S hx hSB)
 
 end Pivotal
 

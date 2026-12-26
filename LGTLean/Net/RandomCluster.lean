@@ -8,7 +8,19 @@ import Mathlib.GroupTheory.Index
 import Mathlib.Tactic
 
 /-!
-# Placeholder
+# Sets of open links with weights that count the elements of a finite abelian group
+
+Let `𝒢` be a finite abelian group, for example the spin configurations of a finite graph, with a
+subgroup `K e` for every link `e`, for example the configurations with equal spins at its two ends,
+and let `D ≤ 𝒢`. A set `ω` of open links has the weight `Π_{e ∈ ω} a_e` times the number of elements
+of `D ∩ ⋂_{e ∈ ω} K e` (`LGT.RandomCluster.weight`), `a_e ≥ 0`.
+
+* **Stochastic domination** (`LGT.RandomCluster.sum_mul_weight_mul_le`). For `D' ≤ D` the mean of an
+  increasing nonnegative function of `ω` is at least as large with `D'` as with `D`. This follows
+  from `|H| |H'| ≤ |H ∩ H'| |K|` for subgroups `H, H' ≤ K` and the four functions theorem.
+* The dependence on one coupling is linear (`LGT.RandomCluster.sum_mul_weight_eq`).
+
+This file mentions no gauge theory; it belongs in QICLean.
 -/
 
 open Finset
@@ -127,7 +139,8 @@ theorem sum_mul_weight_eq (e : E) (D : Subgroup 𝒢) (f : Finset E → ℝ) :
   have h1 : ∀ ω : Finset E, e ∈ ω → ∏ i ∈ ω, Function.update a e 0 i = 0 := fun ω h ↦
     prod_eq_zero h (Function.update_self ..)
   have h2 : ∀ ω : Finset E, e ∉ ω → ∏ i ∈ ω, Function.update a e 0 i = ∏ i ∈ ω, a i :=
-    fun ω h ↦ prod_congr rfl fun i hi ↦ Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
+    fun ω h ↦ prod_congr rfl fun i hi ↦
+      Function.update_of_ne (fun h' ↦ h (by rw [← h']; exact hi)) _ _
   have h3 : ∀ g : Finset E → ℝ, ∑ ω, g ω = ∑ ω with e ∉ ω, (g ω + g (insert e ω)) := fun g ↦ by
     rw [sum_add_distrib, ← sum_filter_add_sum_filter_not univ fun ω ↦ e ∉ ω]
     congr 1

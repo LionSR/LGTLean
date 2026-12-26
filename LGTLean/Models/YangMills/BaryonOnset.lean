@@ -17,9 +17,9 @@ of a link and with all `|m_v - μ|`, the lowest energy is attained on the gauge-
 the fermion number of the product state for the masses `m - μ`
 (`LGT.YangMills.minMaxValueOn_numberSector`). Comparing two values of `μ` bounds the lowest energy
 for a given number of fermions from below
-(`LGT.YangMills.add_mul_le_re_of_mem_numberSector`) and, for the numbers that occur as ground states,
-from above (`LGT.YangMills.minMaxValueOn_numberSector_le`). For `SU(N)` with a staggered mass see
-`LGTLean/Examples/BaryonOnset.lean`.
+(`LGT.YangMills.add_mul_le_re_of_mem_numberSector`) and, for the numbers that occur as ground
+states, from above (`LGT.YangMills.minMaxValueOn_numberSector_le`). For `SU(N)` with a staggered
+mass see `LGTLean/Examples/BaryonOnset.lean`.
 -/
 
 open Finset ManyBody Matrix MeasureTheory
