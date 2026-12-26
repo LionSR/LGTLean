@@ -1186,6 +1186,7 @@ import LGTLean.Models.YangMills.FluxReach
 import LGTLean.Models.YangMills.FluxSymmetry
 import LGTLean.Models.YangMills.FluxTail
 import LGTLean.Models.YangMills.FreeParity
+import LGTLean.Models.YangMills.FreeSublattice
 import LGTLean.Models.YangMills.GapFromRegister
 import LGTLean.Models.YangMills.GaugeAlgebraEntropy
 import LGTLean.Models.YangMills.GaugeAlgebraSectors
@@ -1766,6 +1767,7 @@ import LGTLean.Net.SchriefferWolff.ClusterGrowth
 import LGTLean.Net.SchriefferWolff.Clusters
 import LGTLean.Net.SchriefferWolff.Coefficients
 import LGTLean.Net.SchriefferWolff.ConjugationStep
+import LGTLean.Net.SchriefferWolff.DegenerateVacuum
 import LGTLean.Net.SchriefferWolff.DiagonalOperator
 import LGTLean.Net.SchriefferWolff.DirectRotation
 import LGTLean.Net.SchriefferWolff.DirectRotationProduct
