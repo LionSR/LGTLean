@@ -2009,7 +2009,9 @@ theory these are the classical strong-coupling expansions):
 - [ ] an upper bound of the `SU(2)` potential for `β ≠ 0`; the gap within the states without
   charges; hopping fermions
 - [ ] periodic boundary conditions, where closed fluxes around the torus are sectors of their own
-- [ ] exponential decay of correlations, and the ground state in infinite volume with its gap
+- [x] pure `U(1)`: exponential decay of correlations, uniformly in the volume, and the state in
+  infinite volume with its gap, see the end of this section
+- [ ] the same for `SU(2)` and with fermions
 
 Local observables on a truncated and noisy simulator, with an error that does not grow with the
 volume (the library's own statements; the question is in the outlook of 2110.06942):
@@ -2072,8 +2074,23 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   `Reduction/LocalStability.lean`, to QICLean; `Gauge/Sublattice.lean`,
   `Gauge/Lattices/HypercubicFlow.lean`, `Examples/CompactQEDVolumeGroundState.lean`,
   `Examples/CompactQEDInfiniteGroundState.lean`)
-- [ ] a translation-invariant ground state on `ℤ^d` whose energy per site is
-  `CompactQED.energyDensity`
+- [x] a gap `m` of the finite volumes survives in every limit of infinite volume, for the dynamics
+  and in terms of commutators (`ManyBody.HasGap` in `Net/State.lean`, `Reduction/GapDynamics.lean`,
+  `Reduction/FiniteVolumeGap.lean`, `Reduction/InfiniteVolumeGap.lean`, to QICLean;
+  `Examples/CompactQEDInfiniteGap.lean`)
+- [x] exponential decay of correlations from a gap and a Lieb–Robinson bound, with unbounded on-site
+  terms (`Net/ExponentialClustering.lean`, `Reduction/DecayOfCorrelations.lean`, to QICLean), for
+  compact QED at strong coupling (`Examples/CompactQEDDecayOfCorrelations.lean`)
+- [x] compact QED on `ℤ^d`, `d ≥ 2` and `g⁴ > 48 e (d - 1)`: the ground states of finite volumes
+  converge to one state, invariant under translations, with exponentially small effects of the
+  finite size (`Reduction/LocalPerturbation.lean`, `Reduction/InfiniteVolumeLimit.lean`,
+  `Reduction/LinkRelabelling.lean`, to QICLean; `Examples/CompactQEDUniqueLimit.lean`,
+  `Examples/CompactQEDHypercubicLimit.lean`)
+- [x] the energy per site of a translation-invariant limit is `CompactQED.energyDensity`, at every
+  coupling (`Reduction/VolumeEnergy.lean`, to QICLean; `Gauge/Lattices/HypercubicCube.lean`,
+  `Examples/CompactQEDLocalEnergy.lean`, `Examples/CompactQEDEnergyPerSite.lean`)
+- [ ] a translation-invariant limit at every coupling, for example by averaging over translations;
+  uniqueness among all ground states in infinite volume at strong coupling
 - [ ] the GNS representation of a ground state and its positive Hamiltonian
 
 Notes for whoever continues:
