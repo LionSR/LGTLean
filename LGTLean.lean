@@ -2,6 +2,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.LoopMethod
 import LGTLean.Examples.LoopMethodBound
 import LGTLean.Examples.LoopMethodConverse
