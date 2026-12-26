@@ -422,23 +422,35 @@ theorem exists_projection_cut {a : E → ℝ} {c Δ v : ℝ} {k d : ℕ} {x y : 
     (commute_lowestProj_couplings hεx) (commute_lowestProj_couplings hεy)
   exact ⟨Q, hbot, hQr, hK.isWeak.minMaxValueOn_range_eq hS hg hH hQ hQ2 h1 h2 hvac⟩
 
-/-- **The energy of a broken string**: see the module docstring. -/
-theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
-    {a₀ C c Δ v : ℝ} (hc : HasLinkGap T c) (hΔ : 0 < Δ)
+/-- **States with a hole and a fermion joined to two static charges by strings**: for every `δ > 0`
+there is a family `Φ_{ij}` of states, not all zero, that transforms like the states with a static
+quark at `x` and a static antiquark at `y`, with
+
+`∑ ⟨Φ_{ij}, H Φ_{ij}⟩ ≤ (E₀ + |m_{x'}| + |m_{y'}| + a₀ C (|p₁| + |p₂|) + 2 cost + δ) ∑ ‖Φ_{ij}‖²`,
+
+where `E₀` is the lowest energy on the gauge-invariant states. The bound does not depend on the
+distance of the charges. -/
+theorem exists_isCovariant_le_broken [Nonempty n]
+    {a₀ C c Δ v : ℝ} (hb : IsLinkBasis μ hD hU T b ev o c) (hc : HasLinkGap T c) (hΔ : 0 < Δ)
     (ha : Δ ≤ a₀ * c) (hm : ∀ x, Δ ≤ |m x|) (hv : 0 ≤ v)
     (hβ : ∀ p, Fintype.card n * ‖β p‖ ≤ v) (hε : ∀ e, Fintype.card n * ‖ε e‖ ≤ v) {q z : ℕ}
     (hlen : ∀ p, (plaq p).2.length ≤ 4) (hq : ∀ e, #{p | e ∈ (plaq p).2.links} ≤ q)
     (hz : ∀ x, #{e | x = Λ.src e ∨ x = Λ.dst e} ≤ z) (hqz : q + 1 ≤ z)
     (hweak : 80 * Real.exp 1 * z * v ≤ Δ)
     (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1) (htr : ∀ i, (T i).val.trace = 0)
-    {x y x' y' : V} (hxy : x ≠ y) (hx' : m x' < 0) (hy' : 0 < m y')
+    {x y x' y' : V} (hx' : m x' < 0) (hy' : 0 < m y')
     (p₁ : Λ.Path x x') (hp₁ : p₁.links.card = p₁.length)
-    (p₂ : Λ.Path y' y) (hp₂ : p₂.links.card = p₂.length) :
-    pairEnergy (fun _ ↦ basis n) μ (massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
-        (fun _ ↦ parity) x y ≤
-      minMaxValue (fun _ ↦ basis n) μ (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m)
-          (system Λ fun v ↦ massiveMatter D (m v)).physical 0 +
-        (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + 2 * hoppingCost n Λ ε x' y') := by
+    (p₂ : Λ.Path y' y) (hp₂ : p₂.links.card = p₂.length)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ Φ : n × n → (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D),
+      (system Λ fun v ↦ massiveMatter D (m v)).IsCovariant (fun g ↦ (D (g x)⁻¹)ᵀ ⊗ₖ D (g y)) Φ ∧
+      0 < ∑ k, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (Φ k) (Φ k)).re ∧
+      ∑ k, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (Φ k)
+          (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m (Φ k))).re ≤
+        (minMaxValue (fun _ ↦ basis n) μ (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m)
+            (system Λ fun v ↦ massiveMatter D (m v)).physical 0 +
+          (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + 2 * hoppingCost n Λ ε x' y') + δ) *
+        ∑ k, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (Φ k) (Φ k)).re := by
   have hK := isWeaklyCoupled_massive (hT := hT) (a := fun _ : E ↦ a₀) hc hΔ (fun _ ↦ ha) hm hv hβ hε
     hlen hq hz hqz hweak
   have hcut : ∀ e, Fintype.card n * ‖cutHopping Λ ε x' y' e‖ ≤ v := fun e ↦ by
@@ -449,14 +461,13 @@ theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g �
   have hK₀ := isWeaklyCoupled_massive (hT := hT) (a := fun _ : E ↦ a₀) hc hΔ (fun _ ↦ ha) hm hv hβ
     hcut hlen hq hz hqz hweak
   have ha₀ : 0 ≤ a₀ := (pos_of_mul_pos_left (hΔ.trans_le ha) hc.pos.le).le
-  obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ hD hU hc hT
-  have hb : IsLinkBasis μ hD hU T b ev o c :=
-    ⟨h1, h2, h4, h3, h5, finite_setOf_casimir_le hD hU hT h2⟩
+  have hb' := hb
+  obtain ⟨h1, h2, h4, h3, h5, -⟩ := hb
   have hev0 : ∀ k, 0 ≤ ev k := fun k ↦ by
     by_cases hk : k = o
     · rw [hk, h3]
     · exact hc.pos.le.trans (h5 k hk)
-  obtain ⟨Q, hQ0, hQ, hQE⟩ := exists_projection_cut hb hK₀
+  obtain ⟨Q, hQ0, hQ, hQE⟩ := exists_projection_cut hb' hK₀
   set H := massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m with hH
   set H₀ := massiveHamiltonian hT β plaq (cutHopping Λ ε x' y') (fun _ ↦ a₀) m with hH₀
   set cost := hoppingCost n Λ ε x' y' with hcost
@@ -484,39 +495,80 @@ theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g �
   have hN : (0 : ℝ) < Fintype.card n ^ 2 := by
     have : 0 < Fintype.card n := Fintype.card_pos
     positivity
-  have key : pairEnergy (fun _ ↦ basis n) μ (massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
-      (fun _ ↦ parity) x y - (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + cost) ≤
-      minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) H₀ (LinearMap.range Q)
-        0 := by
+  -- a state of low energy of the cut Hamiltonian
+  obtain ⟨Ψ, hΨ, hΨ0, hΨE⟩ : ∃ Ψ ∈ LinearMap.range Q, Ψ ≠ 0 ∧
+      (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ (H₀ Ψ)).re ≤
+        (minMaxValueOn (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) H₀ (LinearMap.range Q) 0 +
+          δ) * (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re := by
     obtain ⟨Ψ₀, hΨ₀, hΨ₀0⟩ := (Submodule.ne_bot_iff _).1 hQ0
-    refine le_csInf (minMaxBoundsOn_nonempty ((Submodule.span_singleton_le_iff_mem _ _).2 hΨ₀)
-      (finrank_span_singleton hΨ₀0)) fun e he ↦ le_of_mem_minMaxBoundsOn (fun Ψ hΨ ↦ ?_) he
-    obtain ⟨hΨp, hΨx, hΨy⟩ := hQ Ψ hΨ
-    have h6 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x' i Ψ
-        = 0 := fun i ↦ by
-      rw [← hΨx, ← mul_apply_eq_comp, jwCreation_mul_lowestProj hx', LinearMap.zero_apply]
-    have h7 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) y' i Ψ
-        = 0 := fun i ↦ by
-      rw [← hΨy, ← mul_apply_eq_comp, jwAnnihilation_mul_lowestProj hy'.not_gt,
-        LinearMap.zero_apply]
-    have h8 := pairEnergy_mul_le μ hD hU hT (K := massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
-      (fun _ ↦ rfl) (fun _ ↦ ha₀) (fun v ↦ isFermionSite_massiveMatter D (m v)) hxy h1
-      (isCovariant_mesons p₁ p₂ hΨp)
-    have h9 := Finset.sum_le_sum fun k (_ : k ∈ (Finset.univ : Finset (n × n))) ↦
-      (hdiff (holeString m p₁ k.1 (fermionString m p₂ k.2 Ψ))).2
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at h9
-    rw [sum_norm_mesons h1 h6 h7] at h8 h9
-    have hεx : ∀ e, Λ.src e = x' ∨ Λ.dst e = x' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
-      ite_eq_left (by tauto)
-    have hεy : ∀ e, Λ.src e = y' ∨ Λ.dst e = y' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
-      ite_eq_left (by tauto)
-    rw [sum_energy_mesons h1 hC htr h6 h7 p₁ p₂ hεx hεy hp₁ hp₂] at h9
-    rw [abs_of_neg hx', abs_of_pos hy']
-    refine le_of_mul_le_mul_left ?_ hN
-    have h10 := h8.trans (sub_le_iff_le_add.1 h9)
-    linarith
-  rw [hQE] at key
+    obtain ⟨e, ⟨W, hW, hWr, hWe⟩, he⟩ := exists_lt_of_csInf_lt
+      (minMaxBoundsOn_nonempty (b := productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (T := H₀)
+        ((Submodule.span_singleton_le_iff_mem _ _).2 hΨ₀) (finrank_span_singleton hΨ₀0))
+      (lt_add_of_pos_right _ hδ)
+    have hW0 : W ≠ ⊥ := fun h ↦ by
+      rw [h, finrank_bot] at hWr
+      exact absurd hWr (by omega)
+    obtain ⟨Ψ, hΨ, hΨ0⟩ := (Submodule.ne_bot_iff _).1 hW0
+    exact ⟨Ψ, hW hΨ, hΨ0, (hWe Ψ hΨ).trans
+      (mul_le_mul_of_nonneg_right he.le (re_basisInner_self_nonneg Ψ))⟩
+  obtain ⟨hΨp, hΨx, hΨy⟩ := hQ Ψ hΨ
+  have h6 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x' i Ψ
+      = 0 := fun i ↦ by
+    rw [← hΨx, ← mul_apply_eq_comp, jwCreation_mul_lowestProj hx', LinearMap.zero_apply]
+  have h7 : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) y' i Ψ
+      = 0 := fun i ↦ by
+    rw [← hΨy, ← mul_apply_eq_comp, jwAnnihilation_mul_lowestProj hy'.not_gt,
+      LinearMap.zero_apply]
+  have hΨn := re_basisInner_self_pos (b := productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) hΨ0
+  refine ⟨fun k ↦ holeString m p₁ k.1 (fermionString m p₂ k.2 Ψ), isCovariant_mesons p₁ p₂ hΨp,
+    ?_, ?_⟩
+  · rw [sum_norm_mesons h1 h6 h7]
+    exact mul_pos hN hΨn
+  have h9 := Finset.sum_le_sum fun k (_ : k ∈ (Finset.univ : Finset (n × n))) ↦
+    (hdiff (holeString m p₁ k.1 (fermionString m p₂ k.2 Ψ))).2
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at h9
+  rw [sum_norm_mesons h1 h6 h7] at h9
+  have hεx : ∀ e, Λ.src e = x' ∨ Λ.dst e = x' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
+    ite_eq_left (by tauto)
+  have hεy : ∀ e, Λ.src e = y' ∨ Λ.dst e = y' → cutHopping Λ ε x' y' e = 0 := fun e he ↦
+    ite_eq_left (by tauto)
+  rw [sum_energy_mesons h1 hC htr h6 h7 p₁ p₂ hεx hεy hp₁ hp₂] at h9
+  rw [abs_of_neg hx', abs_of_pos hy']
+  rw [sum_norm_mesons h1 h6 h7]
+  have h10 := mul_le_mul_of_nonneg_right (add_le_add_left (hQE.trans_le hlow) δ) hΨn.le
+  have h11 := hΨE.trans h10
+  have h12 := sub_le_iff_le_add.1 h9
+  refine h12.trans ?_
+  have h13 := mul_le_mul_of_nonneg_left h11 hN.le
   linarith
+
+/-- **The energy of a broken string**: see the module docstring. -/
+theorem pairEnergy_le_broken [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    {a₀ C c Δ v : ℝ} (hc : HasLinkGap T c) (hΔ : 0 < Δ)
+    (ha : Δ ≤ a₀ * c) (hm : ∀ x, Δ ≤ |m x|) (hv : 0 ≤ v)
+    (hβ : ∀ p, Fintype.card n * ‖β p‖ ≤ v) (hε : ∀ e, Fintype.card n * ‖ε e‖ ≤ v) {q z : ℕ}
+    (hlen : ∀ p, (plaq p).2.length ≤ 4) (hq : ∀ e, #{p | e ∈ (plaq p).2.links} ≤ q)
+    (hz : ∀ x, #{e | x = Λ.src e ∨ x = Λ.dst e} ≤ z) (hqz : q + 1 ≤ z)
+    (hweak : 80 * Real.exp 1 * z * v ≤ Δ)
+    (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1) (htr : ∀ i, (T i).val.trace = 0)
+    {x y x' y' : V} (hxy : x ≠ y) (hx' : m x' < 0) (hy' : 0 < m y')
+    (p₁ : Λ.Path x x') (hp₁ : p₁.links.card = p₁.length)
+    (p₂ : Λ.Path y' y) (hp₂ : p₂.links.card = p₂.length) :
+    pairEnergy (fun _ ↦ basis n) μ (massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε)
+        (fun _ ↦ parity) x y ≤
+      minMaxValue (fun _ ↦ basis n) μ (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m)
+          (system Λ fun v ↦ massiveMatter D (m v)).physical 0 +
+        (|m x'| + |m y'| + a₀ * C * (p₁.length + p₂.length) + 2 * hoppingCost n Λ ε x' y') := by
+  obtain ⟨κ, b, ev, o, h1, h2, h3, h4, h5⟩ := exists_vacuum_eigenbasis.{u} μ hD hU hc hT
+  have hb : IsLinkBasis μ hD hU T b ev o c :=
+    ⟨h1, h2, h4, h3, h5, finite_setOf_casimir_le hD hU hT h2⟩
+  have ha₀ : 0 ≤ a₀ := (pos_of_mul_pos_left (hΔ.trans_le ha) hc.pos.le).le
+  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
+  obtain ⟨Φ, hΦ, hΦ0, hΦE⟩ := exists_isCovariant_le_broken (x := x) (y := y) hb hc hΔ ha hm hv hβ hε
+    hlen hq hz hqz hweak hC htr hx' hy' p₁ hp₁ p₂ hp₂ hδ
+  exact le_of_mul_le_mul_right ((pairEnergy_mul_le μ hD hU hT
+    (K := massiveCouplings Λ hT (fun _ ↦ a₀) β plaq m ε) (fun _ ↦ rfl) (fun _ ↦ ha₀)
+    (fun v ↦ isFermionSite_massiveMatter D (m v)) hxy h1 hΦ).trans hΦE) hΦ0
 
 end Bound
 

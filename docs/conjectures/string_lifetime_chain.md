@@ -2,7 +2,8 @@
 
 Status: **the lifetime is proved in Lean**, for `SU(N)`, `N ≥ 2`, `D = 1`, without a cutoff: `LGT.YangMills.exists_isLongLivedString_specialUnitary`
 (`LGTLean/Examples/StringLifetime.lean`), with the general form `LGT.YangMills.MatterSites.exists_isLongLivedString` for compact groups with matrices of determinant one and
-static charges in any irreducible representation that is not trivial. **Lemma 3, that the string is not the lowest state for a large distance, is a paper argument**, and so is the remark on the mean electric energy.
+static charges in any irreducible representation that is not trivial. **Lemma 3, that the string is not the lowest state for a large distance, is proved in Lean as well**, for a staggered filling: `LGT.YangMills.exists_metastable_string`
+(`LGTLean/Examples/MetastableString.lean`). The remark on the mean electric energy is a paper argument.
 
 In Lean:
 
@@ -14,7 +15,10 @@ In Lean:
 - the energy: `⟨Φ, H Φ⟩ ≥ E₀ + r (a C_F (1 - K θ/(a C_F)) - 4 N θ)` for every lower bound `E₀` of the energies of all states
   (`LGT.YangMills.MatterSites.IsLongLivedString.le_energyForm`). It follows from a bound for every finite lattice, with plaquettes
   (`LGT.YangMills.MatterSites.le_energyForm_links`): the links of the string are moved to the state without flux one after the other. This replaces the
-  part of Lemma 3 that needs the operators `V_X`. What is left of Lemma 3 is a state with two screened charges and an energy of at most `E₀ + 2 M + C`.
+  part of Lemma 3 that needs the operators `V_X`;
+- the state with two screened charges: `LGT.YangMills.MatterSites.exists_screened_family` (`LGTLean/Examples/ScreenedCharges.lean`), for every finite lattice, with plaquettes. Its energy is at most
+  `E₀ + |m_x'| + |m_y'| + a C_F (|p₁| + |p₂|) + 4 N τ + δ`, with the hole at `x'`, the fermion at `y'`, paths `p₁`, `p₂` from the static charges to them, the sum `τ` of the hopping amplitudes
+  at `x'` and `y'`, and any `δ > 0`. Here `E₀` is a lower bound of the energies of all states whose idle factors are in their idle states. The trial state is not the one of the proof in section 3: creation operators act on a state with an energy near the least one.
 
 ## 1. Setting
 
@@ -97,5 +101,4 @@ large representations contribute at most `m₂(t)/K`. **To be checked:** that `m
 
 ## 5. What is missing for Lean
 
-- The other half of Lemma 3: a state in the sector with two screened charges and an energy of at most `E₀ + 2 M + C`.
 - The mean electric energy, see section 4.

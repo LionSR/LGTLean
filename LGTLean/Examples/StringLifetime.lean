@@ -382,10 +382,11 @@ private theorem exists_isLongLivedString_one [Nonempty n] (hb : IsIrrepBasis R b
     (hℓ : IsIrrepLabel b C ℓ o.1 c (2 * Fintype.card n ^ 2)) (hAO : A ≠ o.1) :
     ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M : ℝ} {t : Fin L → ℂ},
       IsStringCoupling L x y a M 1 c t → 1 ≤ x₀ * (a * c) → ∀ (σ : Fin (L + 1) → Bool)
-      (r : Fin (L + 1) ↪ ℕ) (α γ : d A) (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
+      (r : Fin (L + 1) ↪ ℕ) {u u' : d A → ℂ} (_ : u ≠ 0) (_ : u' ≠ 0)
+      (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
       ∃ Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n),
         IsStringState R b (FermionFock.basis n) (fun _ ↦ FermionFock.matter D) A x y
-          (Pi.single α 1) (Pi.single γ 1) Φ ∧
+          u u' Φ ∧
         IsLongLivedString b C σ o A x y a M 1 c K t r hHs Φ := by
   classical
   obtain ⟨x₀, C₁, hx₀, hC₁, H⟩ := exists_dressed_string hU hl hr hb hO hdet hUl hℓ hAO
@@ -398,20 +399,16 @@ private theorem exists_isLongLivedString_one [Nonempty n] (hb : IsIrrepBasis R b
   set K₂ : ℝ := C₁ * Real.exp 88 + 16 * K₀ with hK₂
   have hK₂0 : 0 ≤ K₂ := by positivity
   refine ⟨x₀, Fintype.card n * K₂, hx₀, by positivity, ?_⟩
-  intro L x y a M t h hθ σ r α γ hHs
+  intro L x y a M t h hθ σ r u u' hu hu' hHs
   obtain ⟨θ, hθe⟩ : ∃ θ : ℝ, θ = 1 := ⟨1, rfl⟩
   rw [← hθe] at h hθ ⊢
   have hθ0 : 0 < θ := by rw [hθe]; exact one_pos
   have hM := (MatterLattice.isFermionMatter_fock_lattice (V := Fin (L + 1)) hU).unitary
   have ha := h.coupling_pos
   have hc := h.gap_pos
-  have hu : (Pi.single α 1 : d A → ℂ) ≠ 0 := by simp
-  have hu' : (Pi.single γ 1 : d A → ℂ) ≠ 0 := by simp
   obtain ⟨Ω, hΩ, hΩs, hΩq⟩ := exists_unit_stringState (μ₀ := (∅ : Finset n)) hl hr hM hb hO
     (fun v g ↦ charge_quarkVacuum hdet σ v g) h.lt h.le (δ := quarkDefect σ)
-    (fun v ↦ quarkDefect_quarkVacuum v)
-    (isStringReference_stringConfig (a := α) (c := γ) (fun v ↦ quarkDefect_quarkVacuum v)
-      fun _ ↦ α) α γ
+    (fun v ↦ quarkDefect_quarkVacuum v) hu hu'
   set X := Real.exp (-(2 * M / (3 * (a * C A)))) with hX
   have hX0 : 0 < X := Real.exp_pos _
   obtain ⟨Φ, D', W, E₀, hΦ, hΦs, hΦi, hD, hW, hE, hcomm, hclose⟩ :=
@@ -555,15 +552,16 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
     (hℓ : IsIrrepLabel b C ℓ o.1 c (2 * Fintype.card n ^ 2)) (hAO : A ≠ o.1) :
     ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M θ : ℝ} {t : Fin L → ℂ},
       IsStringCoupling L x y a M θ c t → 0 < θ → θ ≤ x₀ * (a * c) → ∀ (σ : Fin (L + 1) → Bool)
-      (r : Fin (L + 1) ↪ ℕ) (α γ : d A) (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
+      (r : Fin (L + 1) ↪ ℕ) {u u' : d A → ℂ} (_ : u ≠ 0) (_ : u' ≠ 0)
+      (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
       ∃ Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n),
         IsStringState R b (FermionFock.basis n) (fun _ ↦ FermionFock.matter D) A x y
-          (Pi.single α 1) (Pi.single γ 1) Φ ∧
+          u u' Φ ∧
         IsLongLivedString b C σ o A x y a M θ c K t r hHs Φ := by
   classical
   obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_isLongLivedString_one hU hl hr hb hO hdet hUl hℓ hAO
   refine ⟨x₀, K, hx₀, hK, ?_⟩
-  intro L x y a M θ t h hθ0 hθ σ r α γ hHs
+  intro L x y a M θ t h hθ0 hθ σ r u u' hu hu' hHs
   have hθn := hθ0.ne'
   -- the parameters in units of `θ`
   have h1 : IsStringCoupling L x y (a / θ) (M / θ) 1 c fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e :=
@@ -594,7 +592,7 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
     simp only [MatterLattice.latticeEnergy, mul_add, Finset.mul_sum]
     exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
       (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
-  obtain ⟨Φ, hΦ, H1⟩ := H h1 h2 σ r α γ hHs'
+  obtain ⟨Φ, hΦ, H1⟩ := H h1 h2 σ r hu hu' hHs'
   have hX : 2 * (M / θ) / (3 * (a / θ * C A)) = 2 * M / (3 * (a * C A)) := by
     rw [show 3 * (a / θ * C A) = 3 * (a * C A) / θ by ring, ← mul_div_assoc,
       div_div_div_cancel_right₀ hθn]
@@ -667,12 +665,12 @@ theorem exists_isLongLivedString_specialUnitary {N : ℕ} (hN : 2 ≤ N)
       ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M θ : ℝ} {t : Fin L → ℂ},
         IsStringCoupling L x y a M θ (fundamentalCasimir (Fin N)) t → 0 < θ →
         θ ≤ x₀ * (a * fundamentalCasimir (Fin N)) → ∀ (σ : Fin (L + 1) → Bool)
-        (r : Fin (L + 1) ↪ ℕ) (α γ : d A)
+        (r : Fin (L + 1) ↪ ℕ) {u u' : d A → ℂ} (_ : u ≠ 0) (_ : u' ≠ 0)
         (hHs : IsSelfAdjoint (∑ e, stringHop (n := Fin N) b t r e)),
         ∃ Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset (Fin N)),
           IsStringState R b (FermionFock.basis (Fin N))
             (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) A x y
-            (Pi.single α 1) (Pi.single γ 1) Φ ∧
+            u u' Φ ∧
           IsLongLivedString b C σ o A x y a M θ (fundamentalCasimir (Fin N)) K t r hHs Φ := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN

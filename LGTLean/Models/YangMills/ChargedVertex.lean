@@ -55,6 +55,24 @@ def TransformsLike {G H k : Type*} [Group G] [Fintype k] [DecidableEq k] [Normed
       exact Finsupp.sum_congr fun g _ ↦ by rw [map_smul, smul_comm]
     rw [h1, hψ c hc, smul_zero]
 
+/-- **The components of a covariant family**: if `U(g) ψ_a = ∑_{a'} A(g)_{a' a} ψ_{a'}`, then
+`∑_a u_a ψ_a` transforms like `u`. -/
+theorem sum_smul_mem_transformsLike {G H k : Type*} [Group G] [Fintype k] [DecidableEq k]
+    [NormedAddCommGroup H] [NormedSpace ℂ H] {U : G → H →L[ℂ] H} {A : G →* Matrix k k ℂ}
+    {ψ : k → H} (h : ∀ g a, U g (ψ a) = ∑ a', A g a' a • ψ a') (u : k → ℂ) :
+    ∑ a, u a • ψ a ∈ TransformsLike U A u := fun c hc ↦ by
+  have h1 : ∀ g, U g (∑ a, u a • ψ a) = ∑ a', (A g *ᵥ u) a' • ψ a' := fun g ↦ by
+    simp only [map_sum, map_smul, h, Finset.smul_sum, smul_smul, Matrix.mulVec, dotProduct,
+      Finset.sum_smul]
+    rw [Finset.sum_comm]
+    simp only [mul_comm]
+  have h2 : ∀ a', ∑ g ∈ c.support, c g * (A g *ᵥ u) a' = 0 := fun a' ↦ by
+    have h3 := congrFun hc a'
+    simpa [Finsupp.sum, Finset.sum_apply] using h3
+  simp only [Finsupp.sum, h1, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_smul, h2, zero_smul, Finset.sum_const_zero]
+
 theorem isClosed_transformsLike {G H k : Type*} [Group G] [Fintype k] [DecidableEq k]
     [NormedAddCommGroup H] [NormedSpace ℂ H] (U : G → H →L[ℂ] H) (A : G →* Matrix k k ℂ)
     (u : k → ℂ) : IsClosed (TransformsLike U A u : Set H) := by

@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Gauge.SystemPair
 import LGTLean.Models.FluxMatter.GaugeAction
 import LGTLean.Models.PureFlux.Leakage
 import LGTLean.Models.YangMills.LinkPicture
@@ -51,17 +52,6 @@ variable {G : Type*} [Group G] {c : G →* ℂˣ} (hc : ∀ m : ℤ, c ^ m = 1 �
 
 section Algebra
 
-omit [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
-/-- The Wilson loops of a transported system are the images of the original ones. -/
-theorem map_wilsonLoop {𝕜 n 𝒜 𝒜' : Type*} [CommRing 𝕜] [Fintype n] [DecidableEq n]
-    {D : G →* Matrix n n 𝕜} [Ring 𝒜] [Algebra 𝕜 𝒜] [Ring 𝒜'] [Algebra 𝕜 𝒜'] {Λ : Lattice V E}
-    {AL : E → Type*} {AM : V → Type*} [∀ e, Ring (AL e)] [∀ e, Algebra 𝕜 (AL e)]
-    [∀ v, Ring (AM v)] [∀ v, Algebra 𝕜 (AM v)] (S : GaugeSystem Λ D AL AM 𝒜) (φ : 𝒜 →ₐ[𝕜] 𝒜')
-    {x : V} (p : Λ.Path x x) : (S.map φ).wilsonLoop p = φ (S.wilsonLoop p) := by
-  rw [GaugeSystem.wilsonLoop, GaugeSystem.map_wilsonLine, GaugeSystem.wilsonLoop, Matrix.trace,
-    Matrix.trace, map_sum]
-  rfl
-
 variable (V E) in
 /-- **The Fourier series on the lattice**: the state of the fluxes `l` goes to the function
 `∏_e c(u_e)^{l_e}`. -/
@@ -94,7 +84,8 @@ theorem map_pictureHamiltonian {n : Type*} [Fintype n] [DecidableEq n] {D : G �
             ((GaugeSystem.tensor Λ (fun _ : E ↦ ℓ) matter).map φ).wilsonLoop
               (plaq p).2.reverse) := by
   simp only [YangMills.pictureHamiltonian, YangMills.pictureElectric, YangMills.pictureMagnetic,
-    GaugeSystem.electric, map_add, map_sum, map_smul, map_wilsonLoop, GaugeSystem.map_linkEmb]
+    GaugeSystem.electric, map_add, map_sum, map_smul, GaugeSystem.map_wilsonLoop,
+    GaugeSystem.map_linkEmb]
 
 /-- The Hamiltonian in the flux basis is that of the link `LGT.AbelianFlux.integerLink` on the
 tensor product of the link spaces. -/
