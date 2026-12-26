@@ -318,3 +318,9 @@ Notes:
   `master201` of arXiv:2611.34829 prints the index `i` on both factors; the
   second is defined with `Y_{jj}` and carries `j` in the formalization, as in
   line 296 of the source.
+- `gh24_wegner_gap.tex` (clarification, resolved): the gap of the deformed
+  gauge theory with Wegner duality, arXiv:2409.10612, lines 386–485 for `ℤ₂` and
+  line 500 for `ℤ_N`. The source gives no explicit constant, refers to similar
+  arguments for the ground spaces of cubes, and restricts the extents. The
+  formalized proof is another one, for every `N ≥ 2` and all extents at least
+  `6`, with a constant that depends on neither.

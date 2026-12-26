@@ -1,0 +1,61 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Gap of the Deformed $\mathbb Z_N$ Gauge Theory with Wegner Duality}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{Source}
+
+Gorantla and Huang, \emph{Duality-preserving deformation of 3+1d lattice
+$\mathbb Z_2$ gauge theory with exact gapped ground states}, arXiv:2409.10612.
+Section \texttt{sec:3d-proofofgap-martingale} (lines 386--485) proves that
+\begin{equation}
+  \widetilde H' = \frac J2 \sum_{\ell \perp p} P_\ell Q_p
+\end{equation}
+is gapped in the thermodynamic limit, and line 500 states that for
+$\mathbb Z_N$ there is a similar model which is gapped, without a Hamiltonian
+or a proof.
+
+\section{Points left open in the source}
+
+\begin{enumerate}
+\item The gap $\epsilon_n$ of the Hamiltonian of a cube with side $2n-1$ is
+  used only as a positive number, for $\mathbb Z_2$. The gap obtained for
+  $\widetilde H'$ therefore has no explicit value, and for $\mathbb Z_N$ this
+  argument alone allows it to depend on $N$.
+\item The ground space of a cube, and of the union of two cubes, is said to
+  follow by an argument similar to that for the periodic lattice.
+\item The extents are assumed to be multiples of $n$ and at least $3n$, with
+  the remark that the proof can be generalized to other values.
+\end{enumerate}
+None of these is an error; the steps are not written out.
+
+\section{Formal status}
+
+\texttt{LGT.WegnerDual.hasEigenvalue\_hamiltonian} proves, for every $N \ge 2$
+and all extents at least $6$, that every nonzero eigenvalue of
+$\sum_{\ell\perp p} P_\ell Q_p$ is at least $1/(5250\cdot 18^{28})$, with
+$P_\ell$ and $Q_p$ the projections on $X_\ell \ne 1$ and
+$\prod_{\ell\in p} Z_\ell^{\pm1} \ne 1$. For $N = 2$ this is the operator of
+the source without the factor $J/2$. The $\mathbb Z_N$ Hamiltonian is our
+reading, as the source does not write it.
+
+The proof differs from that of the source. It does not use the ground spaces
+of cubes, so the second point does not arise; the constant is explicit and
+independent of $N$; and blocks with sides $2$ and $3$ cover all extents from
+$6$ on. Extents below $6$ are not covered, which does not affect the
+thermodynamic limit. The variant $H'$ with the Gauss law imposed by the energy
+term $g\sum_s(1-G_s)$ is not formalized; its part $H''$ is, since the theorem
+holds without the Gauss law.
+
+\end{document}

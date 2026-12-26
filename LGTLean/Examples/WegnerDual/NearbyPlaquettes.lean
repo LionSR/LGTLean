@@ -136,8 +136,8 @@ lemma cost_of_offset (hL6 : ∀ i, 6 ≤ L i) (l : Link L) {r : Site L} {i j k :
       simpa [u_ne e10] using hne 1 (n + 1) (by omega) (l.1 1)⟩
   have hap (c : Site L) (hc0 : c 0 = l.1 0 - 1 - i) (hc1 : c 1 = l.1 1 - 1 - j) : Apart l c :=
     ⟨by rw [hc0]; exact hne 0 i hi _, by rw [hc1]; exact hne 1 j hj _⟩
-  have a3 := (a2.up hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))).up
-    hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))
+  have a3' := a2.up hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))
+  have a3 := a3'.up hN hL 2 (hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12]))
   have a4 := a3.downs hN hL 2 k fun n _ ↦
     hap _ (by simp [u_ne e01, u_ne e02]) (by simp [u_ne e10, u_ne e12])
   have e : l.1 - u 0 - u 1 - i • u 0 - j • u 1 + u 2 + u 2 - k • u 2 = r := by
