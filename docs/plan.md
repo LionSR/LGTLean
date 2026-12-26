@@ -3114,7 +3114,7 @@ Stage 16, started:
   `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
   `docs/conjectures/z2_phase_diagram.md`. Of its lemmas the linking of link clusters with dual clusters, the factorization
   of the weight, the surfaces in sub-boxes and the exponential moments of clusters of independent links are in Lean
-  (`Net/{ClusterLinking,LinkingWeights,OuterChains,BoxHomology,BoxCells,BoxExact,BoxShell,ClusterGrowth,BoxClusterMoments}.lean`)
+  (`Net/{ClusterLinking,LinkingWeights,OuterChains,BoxHomology,BoxCells,BoxExact,BoxShell,GoodShell,ClusterGrowth,BoxClusterMoments}.lean`)
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model
   (`LGT.Ising.influence_le`, `LGT.Ising.covariance_le`, `Net/InfluenceInequality.lean`), and exponential mixing of pairs
