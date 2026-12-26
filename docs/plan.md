@@ -3427,7 +3427,16 @@ Matrix product states for ground states of untruncated theories
   dimension is at most `exp(C log³ x)` for bounded masses and reference fluxes, and
   `x^{C log log x}` for the least energy
 - [ ] a flux tail in one sector of bounded static charges without the energy difference `ω`
-- [ ] the same for `SU(2)` in the basis of gauge-invariant states
+- [x] `SU(2)` with fermions on the open chain, untruncated, in the representation basis
+  (`States/GroundStateMPS/{SU2,SU2Gauge,SU2StrongCoupling}.lean`): if the ground state is gauge
+  invariant with a gap `Δ` over all static charges, a gauge-invariant matrix product state within `ε`
+  of it, with spins `j_l < 2Λ₀`, `Λ₀ = O(log x)`, and bond dimension `x^{C log log x}`,
+  `x = 24(L+1)/ε` (`exists_isOpenMPS_su2`); at strong coupling with no hypothesis on the gap
+  (`exists_isOpenMPS_su2_strongCoupling`)
+- [x] chains of sites and links without a local law (`UnconstrainedChain.lean`), and the projection of
+  a matrix product state onto the vectors fixed by vertex symmetries, with `q²` times the bond
+  dimension, for an arbitrary group (`InvariantProjection.lean`, `SymmetricChain.lean`) (to TNLean)
+- [ ] matrix product states for `SU(2)` from a gap among the gauge-invariant states only
 
 The ground state energy density of truncated theories, with an error that does not grow with the
 volume
@@ -3652,10 +3661,20 @@ volume; the two are not unified:
   (`Models/SU2Lattice/StrongCouplingGroundState.lean`, `exists_gapped_gaugeInvariant_groundState`, `exists_gapped_groundState_hypercubic`); for the
   theories truncated to `2j ≤ M` a lower bound of the second min-max value, uniformly in `M`
   (`exists_add_mul_le_energy`)
-- [ ] in this expansion: hopping fermions for `SU(2)`, and periodic boundary conditions, where closed
-  fluxes around the torus are sectors of their own. The other expansion covers the torus, fermions
-  with `|m_x|` at least of the order of the gap, the upper bound of the potential for `β ≠ 0`, the
-  gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
+- [x] `SU(2)` with hopping fermions and masses `|m_v| ≥ M > 0`, untruncated
+  (`Models/SU2Lattice/HoppingGap.lean`, `Examples/StaggeredSU2StrongCoupling.lean`): with
+  `Δ = min(M, 3g²/8)` a unique gauge-invariant ground state with a gap uniform in the volume, on every
+  finite graph without self-loops (`exists_gapped_groundState_hopping`); on the open hypercubic
+  lattice, for `128|β_p| ≤ v`, `8√2|t_e| ≤ v` and `16 d(4d+1)(2d-1) e v < Δ`, the gap is at least
+  `Δ - 8d(2d-1) e v` over all static charges and twice that among the gauge-invariant states; on the
+  open chain `160√2 e t₀ < Δ` and the gap `Δ - 32√2 e t₀`. The strings of signs are absorbed into the
+  basis states by Gauss' law (`Gauge/LocalParitySign.lean`, `Reduction/HoppingMatter.lean`), and the
+  cluster expansion with matter is in `Reduction/{ClusterMatter,ClusterMatterSector,GappedVacuum}.lean`
+  (to QICLean)
+- [ ] in this expansion: `SU(2)` with massless hopping fermions, and periodic boundary conditions,
+  where closed fluxes around the torus are sectors of their own. The other expansion covers the
+  torus, fermions with `|m_x|` at least of the order of the gap, the upper bound of the potential for
+  `β ≠ 0`, the gap `4δ` within the states without charges, and the vacuum in infinite volume with its gap and the
   decay of its correlations (all above)
 - [x] ground states in 2+1 dimensions are gauge-invariant projected entangled pair states of
   polynomial bond dimension: for an abelian group with finitely many fluxes on a link, at every
@@ -3667,8 +3686,28 @@ volume; the two are not unified:
   input is `TNLean.PEPS.Approximation.rangePolynomialPEPSApproximation_explicit`; it adds about 900
   modules of TNLean to the import closure of the library, which are compiled on the first build. For compact groups and light
   fermions see `States/PEPS/`; the definition `IsLinkPEPS` is to be expressed by the one used there
-- [ ] the same for the untruncated flux: the constants of the input grow with the dimension of a site
-  and with the norm of the on-site terms; with matter; for nonabelian groups
+- [x] the same with dynamical fermions at strong coupling: `U(1)` gauge theory with one fermionic mode
+  at every vertex of the open square and fluxes in a finite set, `10368 e max(|t|, 1/g²) < g²`. The
+  ground state among the states with Gauss' law is unique, with a gap of at least
+  `g²/2 - 144 e max(|t|, 1/g²)`, and is within `2/L` of a state that obeys Gauss' law exactly and is a
+  projected entangled pair state of bond dimension at most `C L^κ` up to the signs that eliminate the
+  fermions (`States/GroundStatePEPS/{GridConstraint,Matter,Fermions}.lean`,
+  `Models/FluxMatter/RegisterGap.lean`, `Examples/PEPS/StaggeredQED.lean`). The passage to a
+  Hamiltonian with a gap among all states of the register is general
+  (`Reduction/{ClusterMatrixGap,ShiftRegister,SectorPenalty,RegisterBox}.lean`,
+  `Net/LocalPotential.lean`, to QICLean), and so is the theorem on variables on a grid with a local
+  constraint (`exists_isGridPEPS_of_isGapped`, to TNLean)
+- [ ] a fermionic projected entangled pair state without the signs; fermions at every coupling with a
+  gap; several modes at a vertex
+- [x] the same states for local observables of the untruncated flux: for compact QED on the open square
+  with `g⁴ > 48 e`, every `ε > 0` and every `n`, gauge-invariant projected entangled pair states with
+  the fluxes `|l_e| ≤ M` of bond dimension at most `C L^κ`, for all `L ≥ 1`, whose mean values of
+  operators on at most `n` links are those of the untruncated ground state up to `ε ‖A‖`
+  (`Examples/PEPS/UntruncatedGroundState.lean`, `States/GroundStatePEPS/SmallSquares.lean`). `M`, `C`
+  and `κ` depend on `ε` and `n`; no bound of `C` and `κ` in terms of them is stated
+- [ ] the same for the untruncated flux in the norm of the states, and at every coupling with a gap:
+  the constants of the input grow with the dimension of a site and with the norm of the on-site terms;
+  for nonabelian groups
 - [x] gauge invariance from a local penalty: for errors that violate Gauss' law and the penalty
   `Γ Σ_x w(G_x)` the local observables are those of the gauge theory and the violations of Gauss' law
   stay small, up to `C (1 + t)^{2d+1}/Γ` with `C` independent of the volume
@@ -3830,6 +3869,15 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   finite size (`Reduction/LocalPerturbation.lean`, `Reduction/InfiniteVolumeLimit.lean`,
   `Reduction/LinkRelabelling.lean`, to QICLean; `Examples/CompactQEDUniqueLimit.lean`,
   `Examples/CompactQEDHypercubicLimit.lean`)
+- [x] truncating the flux changes the mean values of local observables in the ground state by an
+  amount independent of the volume, at strong coupling: for compact QED on the cubes `{0, …, L-1}^d`
+  and `g⁴ > 48 e (d - 1)` the ground states with `|l_e| ≤ M` and without truncation differ on the
+  operators on a set `Y` of links by at most `C |Y| ‖A‖ x^M/M!`, `x = 2(d - 1)^{1/2}/g²`, for all `L`;
+  for `ℤ_N` the same uniformly in `N` (`Reduction/GroundStateLinkTail.lean`,
+  `Reduction/WeakPerturbation.lean`, `Reduction/FluxTruncation.lean`, to QICLean;
+  `Examples/CompactQEDFluxTruncation.lean`). The constants are not optimized
+- [ ] the same at every coupling at which the gap does not depend on the volume; with matter; for
+  `SU(2)`
 - [x] the energy per site of a translation-invariant limit is `CompactQED.energyDensity`, at every
   coupling (`Reduction/VolumeEnergy.lean`, to QICLean; `Gauge/Lattices/HypercubicCube.lean`,
   `Examples/CompactQEDLocalEnergy.lean`, `Examples/CompactQEDEnergyPerSite.lean`)

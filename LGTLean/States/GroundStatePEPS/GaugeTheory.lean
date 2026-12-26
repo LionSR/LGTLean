@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.Lattices.HypercubicBlocks
 import LGTLean.Gauge.Lattices.HypercubicOpenPathDistance
+import LGTLean.Net.LocalPotential
 import LGTLean.Reduction.PenalizedGap
 import LGTLean.States.GroundStatePEPS.GaussLaw
 
@@ -16,15 +17,12 @@ links of the plaquettes and possibly on the links at the vertices. With the link
 vertices where they start, each of these regions meets one vertex and its nearest neighbours only
 (`LGT.GroundStatePEPS.IsAround`), and is of range two on the grid.
 
-* If the Hamiltonian has a unique ground state and a gap among all states, the ground state on the
-  grid is the unique ground state of a gapped Hamiltonian of range two
-  (`LGT.GroundStatePEPS.isRangeSquareGroundState_of_isAround`).
-* It is enough that the gap exists among the physical states, those that obey Gauss' law with given
-  static charges, if no state has a lower energy than the physical ground state
-  (`LGT.GroundStatePEPS.isRangeSquareGroundState_of_physical_gap`): a penalty `Δ` for the violation
-  of Gauss' law at every vertex (`LGT.GroundStatePEPS.penalizedInteraction`) gives a Hamiltonian
-  with the same ground state and a gap among all states. The penalty is a device of the proof and
-  not a part of the model.
+The theorem on ground states needs a gap among all states. It is enough that the gap exists among
+the physical states, those that obey Gauss' law with given static charges, if no state has a lower
+energy than the physical ground state: a penalty `Δ` for the violation of Gauss' law at every vertex
+(`LGT.GroundStatePEPS.penalizedInteraction`) gives a Hamiltonian with the same ground state and a
+gap among all states (`LGT.GroundStatePEPS.isGapped_penalizedInteraction`). The penalty is a device
+of the proof and not a part of the model.
 
 The space of a link is finite: a finite gauge group, or a truncation of the electric flux.
 -/
@@ -50,27 +48,14 @@ def IsAround (S : Finset (HypercubicOpenLink L 2)) : Prop :=
     (squareLatticeGraph L L).Adj (vertexEquiv L e.1.1) v
 
 /-- The vertices at which the links of such a set are stored have distance at most two. -/
-theorem IsAround.isAdmissibleSupport {S : Finset (HypercubicOpenLink L 2)} (h : IsAround S) :
-    IsAdmissibleSupport (rectangularDomain L L) 2
-      ((S.image fun e ↦ (linkPos L e).1).map (rectangleSiteEquiv L L).toEmbedding) := by
+theorem IsAround.hasGridRange {S : Finset (HypercubicOpenLink L 2)} (h : IsAround S) :
+    HasGridRange (linkPos L) 2 S := by
   obtain ⟨hne, v, hv⟩ := h
-  refine ⟨(hne.image _).map, fun x hx y hy ↦ ?_⟩
-  obtain ⟨_, ha, rfl⟩ := mem_map.1 hx
-  obtain ⟨_, hb, rfl⟩ := mem_map.1 hy
-  obtain ⟨a, ha', rfl⟩ := mem_image.1 ha
-  obtain ⟨b, hb', rfl⟩ := mem_image.1 hb
-  have key (e) (he : e ∈ S) : ∃ p : (squareLatticeGraph L L).Walk (linkPos L e).1 v,
-      p.length ≤ 1 := by
-    rcases hv e he with h1 | h1
-    · subst h1
-      exact ⟨SimpleGraph.Walk.nil, zero_le_one⟩
-    · exact ⟨SimpleGraph.Walk.cons h1 SimpleGraph.Walk.nil, le_rfl⟩
-  obtain ⟨p, hp⟩ := key a ha'
-  obtain ⟨p', hp'⟩ := key b hb'
-  refine ⟨((p.append p'.reverse).map (rectangleGraphIso L L).toHom), ?_⟩
-  refine ((SimpleGraph.Walk.length_map _ _).trans ((SimpleGraph.Walk.length_append _ _).trans
-    (congrArg _ (SimpleGraph.Walk.length_reverse _)))).trans_le ?_
-  exact Nat.add_le_add hp hp'
+  refine hasGridRange_of_walk (r := 1) hne (v := v) fun e he ↦ ?_
+  rcases hv e he with h1 | h1
+  · subst h1
+    exact ⟨SimpleGraph.Walk.nil, zero_le_one⟩
+  · exact ⟨SimpleGraph.Walk.cons h1 SimpleGraph.Walk.nil, le_rfl⟩
 
 /-- A single link. -/
 theorem isAround_singleton (e : HypercubicOpenLink L 2) : IsAround {e} :=
@@ -126,93 +111,6 @@ theorem isAround_starLinks (hL : 2 ≤ L) (v : Fin 2 → Fin L) : IsAround (star
     · exact Or.inl (congrArg _ h)
     · exact Or.inr (h ▸ (linkEdge e).2.2)
 
-/-! ### The ground state on the grid -/
-
-section GroundState
-
-variable {q : ℕ} {B K : Type*} [Fintype B] [DecidableEq B] [Fintype K]
-  {S : K → Finset (HypercubicOpenLink L 2)}
-
-/-- **The ground state of a gapped Hamiltonian of the links** with terms around the vertices, on the
-grid, is the unique ground state of a gapped Hamiltonian of range two. -/
-theorem isRangeSquareGroundState_of_isAround (σ : Fin q ≃ (Fin 2 → B)) (b₀ : B)
-    (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S) (hS : ∀ j, IsAround (S j)) {n : ℕ}
-    (hn : ∀ e, (univ.filter fun j ↦ e ∈ S j).card ≤ n) (hh : ∀ j, (Φ.term j).IsHermitian) {J : ℝ}
-    (hJ0 : 0 ≤ J) (hJ : ∀ j, ‖Φ.term j‖ ≤ J) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    {Ω : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B)} (hΩ : ‖Ω‖ = 1)
-    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) :
-    IsRangeSquareGroundState q 2 (((2 * n + 2 : ℕ) : ℝ) * (J + Δ)) Δ L
-      (gridState (linkPos L) σ b₀ Ω) := by
-  classical
-  refine isRangeSquareGroundState_gridState (linkPos L) σ Φ hh hJ0 hJ (fun v ↦ ?_)
-    (fun j ↦ (hS j).isAdmissibleSupport) hΔ hΩ hgap hspan b₀
-  have h1 : (univ.filter fun j ↦ v ∈ (S j).image fun e ↦ (linkPos L e).1) ⊆
-      univ.biUnion fun a : Fin 2 ↦ univ.filter fun j ↦ ∃ e ∈ S j, linkPos L e = (v, a) :=
-    fun j hj ↦ by
-      obtain ⟨e, he, h2⟩ := mem_image.1 (mem_filter.1 hj).2
-      exact mem_biUnion.2 ⟨(linkPos L e).2, mem_univ _, mem_filter.2 ⟨mem_univ _, e, he,
-        Prod.ext h2 rfl⟩⟩
-  refine (card_le_card h1).trans (card_biUnion_le.trans ((sum_le_card_nsmul _ _ n fun a _ ↦
-    ?_).trans_eq (by simp)))
-  by_cases h2 : ∃ e, linkPos L e = (v, a)
-  · obtain ⟨e, he⟩ := h2
-    refine (card_le_card fun j hj ↦ ?_).trans (hn e)
-    obtain ⟨e', he', h3⟩ := (mem_filter.1 hj).2
-    rw [(linkPos L).injective (h3.trans he.symm)] at he'
-    exact mem_filter.2 ⟨mem_univ _, he'⟩
-  · rw [filter_eq_empty_iff.2 fun j _ ⟨e, _, he⟩ ↦ h2 ⟨e, he⟩]
-    exact Nat.zero_le _
-
-/-! ### A penalty for the violation of Gauss' law -/
-
-variable {G : Type*} [AddCommGroup G] [DecidableEq G]
-
-/-- The projection to the violation of Gauss' law at the vertex `v`, times `Δ`. -/
-def gaussPenalty (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ) (v : Fin 2 → Fin L) :
-    Matrix (HypercubicOpenLink L 2 → B) (HypercubicOpenLink L 2 → B) ℂ :=
-  diagonal fun l ↦
-    ((if (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v then 0 else Δ : ℝ) : ℂ)
-
-/-- **A Hamiltonian of the links with a penalty** `Δ` for the violation of Gauss' law at every
-vertex. -/
-def penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S) (val : B → G)
-    (s : (Fin 2 → Fin L) → G) (Δ : ℝ) :
-    Interaction (fun _ : HypercubicOpenLink L 2 ↦ B)
-      (Sum.elim S starLinks : K ⊕ (Fin 2 → Fin L) → Finset (HypercubicOpenLink L 2)) where
-  term := Sum.elim Φ.term (gaussPenalty val s Δ)
-  mem := by
-    rintro (j | v)
-    · exact Φ.mem j
-    · refine diagonal_mem_supportedOperators fun l l' h ↦ ?_
-      have h1 : (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v =
-          (hypercubicOpen L 2).divergence (fun e ↦ val (l' e)) v := by
-        rw [Lattice.divergence, Lattice.divergence]
-        refine congrArg₂ _ (sum_congr rfl fun e _ ↦ ?_) (sum_congr rfl fun e _ ↦ ?_)
-        · by_cases he : (hypercubicOpen L 2).src e = v
-          · rw [h e (mem_filter.2 ⟨mem_univ e, Or.inl he⟩)]
-          · rw [ite_eq_right he, ite_eq_right he]
-        · by_cases he : (hypercubicOpen L 2).dst e = v
-          · rw [h e (mem_filter.2 ⟨mem_univ e, Or.inr he⟩)]
-          · rw [ite_eq_right he, ite_eq_right he]
-      rw [h1]
-
-theorem hamiltonian_penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S)
-    (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ) :
-    (penalizedInteraction Φ val s Δ).hamiltonian = Φ.hamiltonian + diagonal fun l ↦
-      ((∑ v, if (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v then 0 else Δ : ℝ) :
-        ℂ) := by
-  rw [Interaction.hamiltonian, Fintype.sum_sum_type]
-  congr 1
-  ext l l'
-  rw [Matrix.sum_apply, diagonal_apply]
-  by_cases h : l = l'
-  · subst h
-    rw [ite_eq_left rfl, Complex.ofReal_sum]
-    exact sum_congr rfl fun v _ ↦ diagonal_apply_eq _ _
-  · rw [ite_eq_right h]
-    exact sum_eq_zero fun v _ ↦ diagonal_apply_ne _ h
-
 /-- A link belongs to the regions of at most two vertices. -/
 theorem card_filter_starLinks_le (e : HypercubicOpenLink L 2) :
     (univ.filter fun v ↦ e ∈ starLinks v).card ≤ 2 := by
@@ -222,15 +120,60 @@ theorem card_filter_starLinks_le (e : HypercubicOpenLink L 2) :
   · exact mem_insert.2 (Or.inl h.symm)
   · exact mem_insert_of_mem (mem_singleton.2 h.symm)
 
-/-- **The ground state of a gauge theory with a gap among the physical states**, on the grid, is the
-unique ground state of a gapped Hamiltonian of range two. Let the Hamiltonian of the links, a sum of
-terms around the vertices, connect only configurations with the same divergence, and let its energy
-be at least `E₀`. Let `Ω` obey Gauss' law with the static charges `s` and have the energy `E₀`, and
-let the states with Gauss' law that are orthogonal to `Ω` have energies of at least `E₀ + Δ`. -/
-theorem isRangeSquareGroundState_of_physical_gap (hL : 2 ≤ L) (σ : Fin q ≃ (Fin 2 → B)) (b₀ : B)
-    (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S) (hS : ∀ j, IsAround (S j)) {n : ℕ}
-    (hn : ∀ e, (univ.filter fun j ↦ e ∈ S j).card ≤ n) (hh : ∀ j, (Φ.term j).IsHermitian) {J : ℝ}
-    (hJ0 : 0 ≤ J) (hJ : ∀ j, ‖Φ.term j‖ ≤ J) {val : B → G} {s : (Fin 2 → Fin L) → G}
+/-- The divergence at `v` is a function of the fluxes of the links at `v`. -/
+theorem divergence_congr_starLinks {G : Type*} [AddCommGroup G] {v : Fin 2 → Fin L}
+    {l l' : HypercubicOpenLink L 2 → G} (h : ∀ e ∈ starLinks v, l e = l' e) :
+    (hypercubicOpen L 2).divergence l v = (hypercubicOpen L 2).divergence l' v := by
+  rw [Lattice.divergence, Lattice.divergence]
+  refine congrArg₂ _ (sum_congr rfl fun e _ ↦ ?_) (sum_congr rfl fun e _ ↦ ?_)
+  · by_cases he : (hypercubicOpen L 2).src e = v
+    · rw [h e (mem_filter.2 ⟨mem_univ e, Or.inl he⟩)]
+    · rw [ite_eq_right he, ite_eq_right he]
+  · by_cases he : (hypercubicOpen L 2).dst e = v
+    · rw [h e (mem_filter.2 ⟨mem_univ e, Or.inr he⟩)]
+    · rw [ite_eq_right he, ite_eq_right he]
+
+/-! ### A penalty for the violation of Gauss' law -/
+
+section Penalty
+
+variable {B G K : Type*} [Fintype B] [DecidableEq B] [Fintype K] [AddCommGroup G] [DecidableEq G]
+  {S : K → Finset (HypercubicOpenLink L 2)}
+
+/-- The energy `Δ` of a violation of Gauss' law at the vertex `v`. -/
+def gaussPenalty (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ) (v : Fin 2 → Fin L)
+    (l : HypercubicOpenLink L 2 → B) : ℝ :=
+  if (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v then 0 else Δ
+
+omit [Fintype B] [DecidableEq B] in
+theorem gaussPenalty_congr (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ) (v : Fin 2 → Fin L)
+    (l l' : HypercubicOpenLink L 2 → B) (h : ∀ e ∈ starLinks v, l e = l' e) :
+    gaussPenalty val s Δ v l = gaussPenalty val s Δ v l' :=
+  congrArg (fun a ↦ if a = s v then 0 else Δ)
+    (divergence_congr_starLinks fun e he ↦ congrArg val (h e he))
+
+/-- **A Hamiltonian of the links with a penalty** `Δ` for the violation of Gauss' law at every
+vertex. -/
+def penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S) (val : B → G)
+    (s : (Fin 2 → Fin L) → G) (Δ : ℝ) :
+    Interaction (fun _ : HypercubicOpenLink L 2 ↦ B)
+      (Sum.elim S starLinks : K ⊕ (Fin 2 → Fin L) → Finset (HypercubicOpenLink L 2)) :=
+  interactionUnion Φ (potentialInteraction (gaussPenalty val s Δ) (gaussPenalty_congr val s Δ))
+
+theorem hamiltonian_penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S)
+    (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ) :
+    (penalizedInteraction Φ val s Δ).hamiltonian = Φ.hamiltonian +
+      diagonal fun l ↦ ((∑ v, gaussPenalty val s Δ v l : ℝ) : ℂ) := by
+  rw [penalizedInteraction, hamiltonian_interactionUnion]
+  exact congrArg _ (hamiltonian_potentialInteraction _ _)
+
+/-- **A gap among the physical states becomes a gap among all states.** Let the Hamiltonian of the
+links connect only configurations with the same divergence, and let its energy be at least `E₀`. Let
+`Ω` obey Gauss' law with the static charges `s` and have the energy `E₀`, and let the states with
+Gauss' law that are orthogonal to `Ω` have energies of at least `E₀ + Δ`. Then `Ω` is the unique
+ground state of the Hamiltonian with the penalty `Δ`, with the gap `Δ` among all states. -/
+theorem isGapped_penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S)
+    (hh : ∀ j, (Φ.term j).IsHermitian) {val : B → G} {s : (Fin 2 → Fin L) → G}
     (hG : ∀ l l', Φ.hamiltonian l l' ≠ 0 →
       (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) =
         (hypercubicOpen L 2).divergence fun e ↦ val (l' e)) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
@@ -242,46 +185,48 @@ theorem isRangeSquareGroundState_of_physical_gap (hL : 2 ≤ L) (σ : Fin q ≃ 
     (h2 : ∀ u : EuclideanSpace ℂ (HypercubicOpenLink L 2 → B),
       (∀ l, u l ≠ 0 → (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) = s) → ⟪Ω, u⟫_ℂ = 0 →
         (E₀ + Δ) * ‖u‖ ^ 2 ≤ (⟪u, toEuclideanLin Φ.hamiltonian u⟫_ℂ).re) :
-    IsRangeSquareGroundState q 2 (((2 * (n + 2) + 2 : ℕ) : ℝ) * (J + Δ + Δ)) Δ L
-      (gridState (linkPos L) σ b₀ Ω) := by
+    IsGapped (penalizedInteraction Φ val s Δ).hamiltonian E₀ Δ ∧
+      groundSpace (penalizedInteraction Φ val s Δ).hamiltonian E₀ = Submodule.span ℂ {Ω} := by
   classical
   have hH : Φ.hamiltonian.IsHermitian := isSelfAdjoint_sum _ fun j _ ↦ hh j
-  obtain ⟨h3, h4⟩ := isGapped_add_penalty hH hΔ
+  rw [hamiltonian_penalizedInteraction]
+  refine isGapped_add_penalty hH hΔ
     (Q := fun l ↦ (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) = s)
     (fun l l' h ↦ by rw [hG l l' h])
-    (f := fun l ↦ ∑ v, if (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v
-      then 0 else Δ)
+    (f := fun l ↦ ∑ v, gaussPenalty val s Δ v l)
     (fun l hl ↦ sum_eq_zero fun v _ ↦ ite_eq_left (congrFun hl v)) (fun l hl ↦ by
       obtain ⟨v, hv⟩ := Function.ne_iff.1 hl
       refine le_trans (ite_eq_right hv).ge (single_le_sum (f := fun v ↦
-        if (hypercubicOpen L 2).divergence (fun e ↦ val (l e)) v = s v then 0 else Δ)
-          (fun v _ ↦ ?_) (mem_univ v))
+        gaussPenalty val s Δ v l) (fun v _ ↦ ?_) (mem_univ v))
+      rw [gaussPenalty]
       split_ifs
       exacts [le_rfl, hΔ.le]) hE hΩ hs h1 h2
-  rw [← hamiltonian_penalizedInteraction] at h3 h4
-  refine isRangeSquareGroundState_of_isAround σ b₀ (penalizedInteraction Φ val s Δ) ?_ (fun e ↦ ?_)
-    ?_ (add_nonneg hJ0 hΔ.le) ?_ hΔ hΩ h3 h4
-  · rintro (j | v)
-    · exact hS j
-    · exact isAround_starLinks hL v
-  · rw [card_filter, Fintype.sum_sum_type, ← card_filter, ← card_filter]
-    exact Nat.add_le_add (hn e) (card_filter_starLinks_le e)
-  · rintro (j | v)
-    · exact hh j
-    · exact isHermitian_diagonal_iff.2 fun _ ↦ Complex.conj_ofReal _
-  · rintro (j | v)
-    · exact (hJ j).trans (le_add_of_nonneg_right hΔ.le)
-    · change ‖diagonal _‖ ≤ _
-      rw [l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (add_nonneg hJ0 hΔ.le)]
-      intro l
-      rw [Complex.norm_real]
-      split_ifs
-      · rw [norm_zero]
-        exact add_nonneg hJ0 hΔ.le
-      · rw [Real.norm_of_nonneg hΔ.le]
-        exact le_add_of_nonneg_left hJ0
 
-end GroundState
+omit [Fintype K] in
+theorem isHermitian_penalizedInteraction (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S)
+    (hh : ∀ j, (Φ.term j).IsHermitian) (val : B → G) (s : (Fin 2 → Fin L) → G) (Δ : ℝ)
+    (j : K ⊕ (Fin 2 → Fin L)) : ((penalizedInteraction Φ val s Δ).term j).IsHermitian := by
+  rcases j with j | v
+  · exact hh j
+  · exact isHermitian_potentialInteraction _ (gaussPenalty_congr val s Δ) v
+
+omit [Fintype K] in
+theorem norm_penalizedInteraction_le (Φ : Interaction (fun _ : HypercubicOpenLink L 2 ↦ B) S)
+    {J : ℝ} (hJ0 : 0 ≤ J) (hJ : ∀ j, ‖Φ.term j‖ ≤ J) (val : B → G) (s : (Fin 2 → Fin L) → G)
+    {Δ : ℝ} (hΔ : 0 ≤ Δ) (j : K ⊕ (Fin 2 → Fin L)) :
+    ‖(penalizedInteraction Φ val s Δ).term j‖ ≤ J + Δ := by
+  rcases j with j | v
+  · exact (hJ j).trans (le_add_of_nonneg_right hΔ)
+  · refine norm_potentialInteraction_le (gaussPenalty_congr val s Δ) (add_nonneg hJ0 hΔ)
+      (fun v l ↦ ?_) v
+    rw [gaussPenalty]
+    split_ifs
+    · rw [abs_zero]
+      exact add_nonneg hJ0 hΔ
+    · rw [abs_of_nonneg hΔ]
+      exact le_add_of_nonneg_left hJ0
+
+end Penalty
 
 end GroundStatePEPS
 

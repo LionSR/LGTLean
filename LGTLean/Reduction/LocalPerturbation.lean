@@ -66,6 +66,26 @@ namespace FluxTail
 variable {X : Type*} {d : X → ℝ} {V V' : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {ψ ψ' : ℓ²(X, ℂ)}
   {E E' m : ℝ}
 
+/-- The energies of two ground states differ by at most the norm of the difference of the
+Hamiltonians: `E' - E ≤ ‖V' - V‖`. -/
+theorem IsGappedGroundState.sub_le_norm_sub {m' : ℝ} (h : IsGappedGroundState d V ψ E m)
+    (h' : IsGappedGroundState d V' ψ' E' m') (hV' : IsSelfAdjoint V') (hm : 0 ≤ m') :
+    E' - E ≤ ‖V' - V‖ := by
+  have h1 : inner ℂ ψ ψ = (1 : ℂ) := by rw [inner_self_eq_norm_sq_to_K, h.norm_eq_one]; simp
+  have h2 := mul_norm_sq_le_of_isMul (fun y hy ↦ h'.mul_norm_sq_le_energy hV' hm hy.1)
+    (y := ψ) (φ := (E : ℂ) • ψ - V ψ) fun x ↦ by
+      change (E : ℂ) * ψ x - V ψ x = d x * ψ x
+      linear_combination -h.eigen x
+  have h3 : (E : ℂ) • ψ - V ψ + V' ψ = (E : ℂ) • ψ + (V' - V) ψ := by
+    rw [sub_apply]
+    abel
+  rw [h3, inner_add_right, inner_smul_right, h1, h.norm_eq_one, mul_one, one_pow, mul_one,
+    Complex.add_re, Complex.ofReal_re] at h2
+  have h4 : (inner ℂ ψ ((V' - V) ψ)).re ≤ ‖V' - V‖ := by
+    refine (Complex.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+    simpa [h.norm_eq_one] using (V' - V).le_opNorm ψ
+  linarith
+
 /-- **Two ground states overlap** if the difference of the Hamiltonians is small compared with the
 gap: `|⟨ψ, ψ'⟩| ≥ 1/2` for `4 ‖V' - V‖ ≤ m`. -/
 theorem IsGappedGroundState.half_le_norm_inner (h : IsGappedGroundState d V ψ E m)
@@ -73,21 +93,7 @@ theorem IsGappedGroundState.half_le_norm_inner (h : IsGappedGroundState d V ψ E
     (hW : 4 * ‖V' - V‖ ≤ m) : 1 / 2 ≤ ‖inner ℂ ψ ψ'‖ := by
   set W := V' - V with hWdef
   have hψ : inner ℂ ψ ψ = (1 : ℂ) := by rw [inner_self_eq_norm_sq_to_K, h.norm_eq_one]; simp
-  -- the energies
-  have h1 : E' - E ≤ ‖W‖ := by
-    have h2 := mul_norm_sq_le_of_isMul (fun y hy ↦ h'.mul_norm_sq_le_energy hV' hm.le hy.1)
-      (y := ψ) (φ := (E : ℂ) • ψ - V ψ) fun x ↦ by
-        change (E : ℂ) * ψ x - V ψ x = d x * ψ x
-        linear_combination -h.eigen x
-    have h3 : (E : ℂ) • ψ - V ψ + V' ψ = (E : ℂ) • ψ + W ψ := by
-      rw [hWdef, sub_apply]
-      abel
-    rw [h3, inner_add_right, inner_smul_right, hψ, h.norm_eq_one, mul_one, one_pow, mul_one,
-      Complex.add_re, Complex.ofReal_re] at h2
-    have h4 : (inner ℂ ψ (W ψ)).re ≤ ‖W‖ := by
-      refine (Complex.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
-      simpa [h.norm_eq_one] using W.le_opNorm ψ
-    linarith
+  have h1 : E' - E ≤ ‖W‖ := h.sub_le_norm_sub h' hV' hm.le
   -- the component of `ψ'` orthogonal to `ψ`
   set v := ψ' - inner ℂ ψ ψ' • ψ with hv
   have h5 : m * ‖v‖ ^ 2 ≤ ‖W‖ * ‖v‖ ^ 2 + ‖W‖ * ‖v‖ := by
@@ -356,7 +362,7 @@ theorem norm_vectorFunctional_insert_sub_le [Countable X] {F : Finset K} {j : K}
         Real.exp (-r) * Real.exp (v * |t|) := by
       have h3 := Real.pow_div_factorial_le_exp (v * |t|) (by positivity) (r + 1)
       have h4 : v * |t| = Real.exp 1 * (2 * (q * n * J) * |t|) := by rw [hv]; ring
-      rw [h4, mul_pow, ← Real.exp_nat_mul, mul_one, mul_div_assoc, ← h4,
+      rw [h4, mul_pow, ← Real.exp_natCast_mul, mul_one, mul_div_assoc, ← h4,
         ← le_div_iff₀' (Real.exp_pos _), div_eq_mul_inv (Real.exp _), ← Real.exp_neg,
         mul_comm (Real.exp _)] at h3
       refine h3.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (Real.exp_nonneg _))

@@ -495,7 +495,7 @@ theorem exists_isOpenMPS_schwinger_of_isGappedGroundState (hg : g ≠ 0) (hκ0 :
 /-! ### The growth of the bond dimension -/
 
 /-- The cutoff grows at most with the logarithm of `24 (L + 1) / ε` and with `√ω`. -/
-private theorem fluxCutoff_le (hg : g ≠ 0) (hκ0 : 0 < κ) (hΔ : 0 < Δ) :
+theorem fluxCutoff_le (hg : g ≠ 0) (hκ0 : 0 < κ) (hΔ : 0 < Δ) :
     ∃ C, 1 ≤ C ∧ ∀ (L : ℕ) (ω ε : ℝ), 0 < ε → ε ≤ 1 →
       (fluxCutoff L g κ Δ ω ε : ℝ) ≤ C * Real.log (24 * (L + 1) / ε) + 2 * √ω / |g| := by
   have hg0 : 0 < |g| := abs_pos.2 hg

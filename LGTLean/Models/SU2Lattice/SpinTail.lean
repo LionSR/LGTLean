@@ -40,6 +40,7 @@ model: Zohar and Burrello, arXiv:1409.3085v2, lines 460–573.
 
 * `LGT.SU2Lattice.Untruncated.tsum_spin_tail_le` — **the exponential tail of the spin**.
 * `LGT.SU2Lattice.Untruncated.isEnergyBound_neg` — the energy is bounded below.
+* `LGT.SU2Lattice.Untruncated.norm_cut_compl_spinBox_le` — the weight beyond the cutoff.
 * `LGT.SU2Lattice.Untruncated.finite_spinBox` — the truncated theory is finite-dimensional.
 * `LGT.SU2Lattice.Untruncated.norm_evolution_sub_cutoff_le` — **the error of the cutoff in the
   dynamics of low-energy states**.
@@ -341,6 +342,38 @@ theorem abs_diagEnergy_le (g2 : ℝ) (m : V → ℝ) {Λ₀ : ℕ} :
   exact mul_le_mul_of_nonneg_left (mul_le_mul (by linarith) (by linarith) (by positivity)
     (by positivity)) (by positivity)
 
+/-- **The weight of a low-energy state beyond the cutoff.** In the setting of
+`LGT.SU2Lattice.Untruncated.tsum_spin_tail_le`, with `v ≥ 4 (Σ_{p ∋ l} |β_p| + |t_l|)` for every
+link `l`, the part of `ψ ∈ W` on the basis states with `j_e ≥ 2Λ₀` for some link has the norm at
+most `√(96 |E|) exp(-2Λ₀ arsinh(√(g²/(4v)) Λ₀ / 8)) ‖ψ‖`. -/
+theorem norm_cut_compl_spinBox_le {plaq : P → Σ x : V, Λ.Path x x}
+    (hp : ∀ p, (plaq p).2.links.card = (plaq p).2.length) {β : P → ℂ} {g2 : ℝ} (hg : 0 < g2)
+    {m : V → ℝ} {t : E → ℂ} {E₀ ω : ℝ}
+    (hE : IsEnergyBound (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t) E₀)
+    {W : Submodule ℂ ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    (hW : IsWindow (actL2 (configBasis V E) (hermitianHamiltonian D hD Λ plaq β g2 m t)) W E₀ ω)
+    {v : ℝ} (hv : 0 < v)
+    (hlv : ∀ l, 4 * (∑ p, (if l ∈ (plaq p).2.links then ‖β p‖ else 0) + ‖t l‖) ≤ v) {Λ₀ : ℕ}
+    (hΛ₀ : 0 < Λ₀) (hω : ω ≤ g2 * Λ₀ ^ 2 / 16)
+    {ψ : ℓ²((V → SiteLabel) × (E → LinkLabel), ℂ)}
+    (hψ : ψ ∈ W) :
+    ‖cut (spinBox V E Λ₀)ᶜ ψ‖ ≤ √(96 * Fintype.card E) *
+      Real.exp (-(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ := by
+  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+  refine (norm_sq_cut_le_sum (S := fun e ↦ {x | 4 * Λ₀ ≤ (x.2 e).1}) (fun x hx ↦ ?_) ψ).trans ?_
+  · simpa [spinBox, not_forall, not_lt] using hx
+  · refine (Finset.sum_le_card_nsmul Finset.univ _
+      (96 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖ψ‖ ^ 2)
+      fun e _ ↦ ?_).trans_eq ?_
+    · rw [norm_cut_sq]
+      exact tsum_spin_tail_le hp hg hE hW e hv (hlv e) hΛ₀ hω hψ
+    · rw [Finset.card_univ, nsmul_eq_mul, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
+        ← Real.exp_natCast_mul]
+      push_cast
+      rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) =
+        -(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) by ring]
+      ring
+
 variable (D hD Λ) in
 /-- **The Hamiltonian with cutoff**: the Kogut–Susskind Hamiltonian `1_B H 1_B` of `SU(2)` with
 fermions, truncated to the finitely many basis states with `j_e < 2Λ₀` on every link. -/
@@ -383,20 +416,7 @@ theorem norm_evolution_sub_cutoff_le {plaq : P → Σ x : V, Λ.Path x x}
     (hermitianHamiltonian D hD Λ plaq β g2 m t)) (fun c x ↦ actL2_sum _ _ c ψ x) ho hε h0 h1 hω0
   refine norm_evolution_sub_truncatedOp_le (isSelfAdjoint_extend hn hb hs) (norm_extendL2_le hn hb)
     (actL2_eq_of_isAdjoint hn hb hs hermitianHamiltonian_configBasis) _ _ ho hε (fun χ hχ ↦ ?_) c s
-  refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-  refine (norm_sq_cut_le_sum (S := fun e ↦ {x | 4 * Λ₀ ≤ (x.2 e).1}) (fun x hx ↦ ?_) χ).trans ?_
-  · simpa [spinBox, not_forall, not_lt] using hx
-  · refine (Finset.sum_le_card_nsmul Finset.univ _
-      (96 * Real.exp (-(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8))) * ‖χ‖ ^ 2)
-      fun e _ ↦ ?_).trans_eq ?_
-    · rw [norm_cut_sq]
-      exact tsum_spin_tail_le hp hg hE hW e hv (hlv e) hΛ₀ hω hχ
-    · rw [Finset.card_univ, nsmul_eq_mul, mul_pow, mul_pow, Real.sq_sqrt (by positivity),
-        ← Real.exp_natCast_mul]
-      push_cast
-      rw [show (2 : ℝ) * -(2 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) =
-        -(4 * Λ₀ * Real.arsinh (√(g2 / 4 / v) * Λ₀ / 8)) by ring]
-      ring
+  exact norm_cut_compl_spinBox_le hp hg hE hW hv hlv hΛ₀ hω hχ
 
 end Untruncated
 
