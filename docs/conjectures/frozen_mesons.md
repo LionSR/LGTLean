@@ -1,13 +1,13 @@
 # Confinement freezes long mesons in one dimension
 
-Status: **paper argument**, not yet in Lean. The recursion is that of [`string_lifetime.md`](string_lifetime.md), section 4, with two changes (section 4 below).
+Status: **in Lean**, `LGT.YangMills.exists_frozen_meson_specialUnitary` (`LGTLean/Examples/FrozenMeson.lean`). The recursion is that of [`string_lifetime.md`](string_lifetime.md), section 4, with two changes (section 4 below). The statements of section 5 are paper arguments.
 
 ## 1. Setting and claim
 
 `SU(N)`, `N ≥ 2`, on the open chain, staggered quarks, no static charges, no cutoff, `H = H₀ + Σ_e (t_e ψ†_e U_e ψ_{e+1} + h.c.)`, `|t_e| ≤ θ`, `H₀ = a Σ_e E_e² + M Σ_v n_v`, with `n_v` the deviation of the number of fermions from the filling, which is `0` or `N` at each vertex.
-The *bare meson* `Ω` has one hole at a full vertex `y₁`, one quark at an empty vertex `y₂`, `|y₂ - y₁| = ℓ`, the fundamental flux (or its conjugate) between them and nothing else; it is gauge invariant, and unique up to a factor. With a filling that alternates, `ℓ` is odd.
+The *bare meson* `Ω` has one hole at a full vertex `y₁`, one quark at an empty vertex `y₂`, `|y₂ - y₁| = ℓ`, the fundamental flux (or its conjugate) between them and nothing else; it is gauge invariant, and unique up to a factor. With a filling that alternates, `ℓ` is odd; the theorem holds for every filling with a full vertex at one end and an empty one at the other.
 
-**Claim.** There are `x₀, c > 0` and `v, K ≥ 0` that depend on `N` only, such that for `0 < θ ≤ x₀ a C_F`, `M ≥ 0` and every `ℓ ≥ 1` there is a gauge-invariant unit vector `Φ` with, for all times `s ≥ 0` and with `X = e^{-c min(M/(a C_F), a C_F/θ, ℓ)}`,
+**Theorem.** There are `x₀, c > 0` and `v, K ≥ 0` that depend on `N` only, such that for `0 < θ ≤ x₀ a C_F`, `M ≥ 0` and every `ℓ ≥ 1` there is a gauge-invariant unit vector `Φ` with, for all times `s ≥ 0` and with `X = e^{-c min(M/(a C_F), a C_F/θ, ℓ)}`,
 
 * the probability that the hole is not at `y₁`, that the quark is not at `y₂`, or that a given link has left its representation in `Ω`, is at most `K (θ/(a C_F) + θ s (1 + v θ s) X)`;
 * the mean of a gauge-invariant operator `B` on a set `Y` that conserves the number of fermions and is even changes by at most `K (|Y| + 1)² θ s (1 + v θ s) X ‖B‖`.
@@ -34,12 +34,12 @@ Let `X` be an **interval** of links and vertices that does not contain both `y�
 
 In the recursion one needs `Π_X T Ω = c Ω` for a gauge-invariant `T` on `X`. This follows without a study of the ends of `X`: `Π_X T Ω` is gauge invariant and has the labels of `Ω` everywhere, and there is only one such vector.
 
-## 4. Two changes in the recursion
+## 4. Two changes in the recursion (in Lean)
 
 1. **The sign.** The inverse `F(E) = 1/(E - E_X)` is used for `|E - E_X| ≥ g`. Nothing else in the recursion uses the sign of the change.
 2. **Only connected sets.** The statement of section 2 is false for a set `X = {near y₁} ∪ {near y₂}` of a few sites: both ends can move in the same direction, with `ΔH₀ = 0`. Such sets have to be excluded. The terms of the Hamiltonian are on intervals, and the recursion forms unions of sets that meet, so all terms are on intervals, and an interval with both ends has more than `ℓ` sites. This is where `ℓ` enters.
 
-## 5. Why `ℓ` enters, and what is false
+## 5. Why `ℓ` enters, and what is false (on paper)
 
 **A short meson moves as a whole, but slower than one could think.** The shift of both ends has `ΔH₀ = 0`. It is not a process of a fixed order in the hopping. The energy of the string is the sum of two terms, one for each end, `a C_F y₂ - a C_F y₁`. If the two ends are far from each other, their hops commute, and the two orders of the hops have the intermediate energies `+` and `-`; the amplitudes cancel. The same holds in every order in which the process does not connect the two ends. So the amplitude is at least of an order proportional to `ℓ`, in agreement with the bound. For two kinks in the Ising chain, arXiv:1911.07877 finds the time `(ℓ!)² ℓ^{-3/2} ξ^{-2ℓ+1}/g`, `ξ = g/h` (`arxiv_v2.tex`, eq. `Tdel`), by the same mechanism.
 
@@ -54,3 +54,17 @@ In the recursion one needs `Π_X T Ω = c Ω` for a gauge-invariant `T` on `X`. 
 Slow dynamics by confinement is known in spin chains and Abelian models. arXiv:1604.03571 (abstract): confinement of the excitations suppresses the light cone after a quench in the Ising chain with a longitudinal field. arXiv:1806.09674 (abstract): suppression of transport between domains in the same chain, by numerical simulation and an effective description. arXiv:1911.07877 relates this to Stark localization, also for lattice gauge theories in one dimension; it adapts rigorous results on prethermalization to get that the number of particles is conserved for a time exponentially long in the mass (`arxiv_v2.tex`, lines 503–515), and computes the localization of two kinks for the effective Hamiltonian. This is a derivation for the Ising chain and the lattice Schwinger model.
 
 A search on 2026-12-26 (four queries on confinement, frozen or localized mesons, exponentially long times and non-Abelian lattice gauge theory) found no theorem for a non-Abelian gauge group, and no bound for the positions of the quarks that holds for the full Hamiltonian without a cutoff.
+
+## 7. In Lean, and open
+
+| Step | File |
+|---|---|
+| The recursion with `\|ΔH₀\| ≥ g` and a family of sets | `Reduction/GappedReference{,State,Dynamics}.lean` |
+| The projections, for the string and the meson | `Models/YangMills/ReferenceSpace.lean` |
+| Two colour indices at a vertex, Schur's lemma | `Models/YangMills/{VertexLegs,VertexLabels}.lean` |
+| One quark and one hole | `Models/YangMills/QuarkClasses.lean` |
+| The energy of a local change (section 2) | `Examples/{MesonLabels,MesonGap}.lean`, `LGT.YangMills.MatterSites.meson_gap` |
+| The bare meson, its uniqueness (section 3) | `Examples/MesonVector.lean` |
+| The reference state and the theorem | `Examples/{MesonReference,FrozenMeson}.lean` |
+
+Open: a quench from the bare meson; several mesons; one static charge and one quark; the amplitude with which a short meson moves; a proof that the straight meson in `D ≥ 2` moves at the time scale `M/θ²`.

@@ -153,6 +153,22 @@ theorem partialEnd_inl (e : E) (g : V → G) : partialEnd b bm Λ matter {.inl e
   rw [partialEnd, h1, h2, famEnd, map_one, mul_one, MonoidHom.noncommPiCoprod_mulSingle]
   rfl
 
+/-- The part on one vertex. -/
+theorem partialEnd_inr (v : V) (g : V → G) : partialEnd b bm Λ matter {.inr v} g =
+    matterAlg E b bm v ((matter v).charge (g v)).val := by
+  have h1 : (fun e ↦ if (.inl e : E ⊕ V) ∈ ({.inr v} : Finset (E ⊕ V)) then (𝐒).linkAct e g
+      else 1) = 1 := by
+    funext e
+    simp
+  have h2 : (fun w ↦ if (.inr w : E ⊕ V) ∈ ({.inr v} : Finset (E ⊕ V)) then (𝐒).matterAct w g
+      else 1) = Pi.mulSingle v ((𝐒).matterAct v g) := by
+    funext w
+    by_cases h : w = v
+    · subst h; simp
+    · simp [h]
+  rw [partialEnd, h1, h2, famEnd, map_one, one_mul, MonoidHom.noncommPiCoprod_mulSingle]
+  rfl
+
 variable (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
   (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
   (hM : ∀ v, IsUnitaryMatter bm (matter v))
