@@ -106,7 +106,8 @@ abbrev chainHop (l : Fin L) :
   (RepBasis.system D (normCoupling D hD) (chain L)).interactionOp (fun _ ↦ SU2Fermion.parity)
     (P := Empty) Empty.elim Empty.elim t (.inr l)
 
-theorem interactionTerm_chain : interactionTerm D hD (chain L) (P := Empty) Empty.elim Empty.elim t =
+theorem interactionTerm_chain :
+    interactionTerm D hD (chain L) (P := Empty) Empty.elim Empty.elim t =
     ∑ l, chainHop D hD t l := by
   rw [interactionTerm, ← GaugeSystem.sum_interactionOp, Fintype.sum_sum_type,
     Finset.univ_eq_empty, Finset.sum_empty, zero_add]

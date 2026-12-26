@@ -24,8 +24,9 @@ The statement mentions no gauge theory; it moves to TNLean.
 ## Main results
 
 * `LGT.GroundStateMPS.areaLawBondDim_le_exp` — the bound.
-* `LGT.GroundStateMPS.exists_areaLawBondDim_le` — if `q` is of the order of the logarithm of
-  `x ≥ 2 N / ε`, the bond dimension is at most `x^{C log log x}`.
+* `LGT.GroundStateMPS.exists_areaLawBondDim_le_of_log_le` — if `q` is polynomial in the logarithm of
+  `x ≥ 2 N / ε`, the bond dimension is at most `x^{C log log x}`;
+  `LGT.GroundStateMPS.exists_areaLawBondDim_le` for `q` of the order of the logarithm.
 * `LGT.GroundStateMPS.exists_areaLawBondDim_le_exp_log_pow` — if `q` is polynomial in `x`, it is at
   most `exp(C log³ x)`.
 -/
@@ -101,19 +102,17 @@ theorem one_le_tailPrefactorRoot : 1 ≤ tailPrefactorRoot := by
   rw [tailPrefactorRoot, Real.one_le_sqrt]
   nlinarith [Real.add_one_le_exp (Real.exp 1 / 2), Real.exp_pos 1]
 
-/-- **The bond dimension for a local dimension that grows with the logarithm of `x`.** For fixed `θ`
-and `K` there is a constant `C` such that, if `q ≤ K log x` and `2 N / ε ≤ x`, the bond dimension
-is at most `x^{C log log x}`. -/
-theorem exists_areaLawBondDim_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 1 ≤ K) :
+/-- **The bond dimension for a local dimension that is polynomial in the logarithm of `x`.** For
+fixed `θ` and `K` there is a constant `C` such that, if `1 + 2 log q ≤ K log log x` and
+`2 N / ε ≤ x`, the bond dimension is at most `x^{C log log x}`. -/
+theorem exists_areaLawBondDim_le_of_log_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 0 < K) :
     ∃ C, 0 < C ∧ ∀ (N q : ℕ) (x ε : ℝ), 1 ≤ N → 1 ≤ q → 0 < ε → 3 ≤ Real.log x →
-      (q : ℝ) ≤ K * Real.log x → 2 * (N : ℝ) / ε ≤ x → ε ≤ 1 →
+      1 + 2 * Real.log q ≤ K * Real.log (Real.log x) → 2 * (N : ℝ) / ε ≤ x → ε ≤ 1 →
         (areaLawBondDim N q θ ε : ℝ) ≤ Real.exp (C * Real.log x * Real.log (Real.log x)) := by
-  set K' := 3 + 2 * Real.log K with hK'
-  have hlK : 0 ≤ Real.log K := Real.log_nonneg hK
   set c := 1 + Real.log tailPrefactorRoot with hc
   have hlc : 0 ≤ Real.log tailPrefactorRoot := Real.log_nonneg one_le_tailPrefactorRoot
-  refine ⟨45200 * (1 + θ) * K' ^ 3 + 111 * √(1 + θ) * K' * c, by positivity,
-    fun N q x ε hN hq hε hℓ3 hqK hNx hε1 ↦ ?_⟩
+  refine ⟨45200 * (1 + θ) * K ^ 3 + 111 * √(1 + θ) * K * c, by positivity,
+    fun N q x ε hN hq hε hℓ3 hu hNx hε1 ↦ ?_⟩
   set ℓ := Real.log x with hℓ
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hNx
@@ -128,14 +127,7 @@ theorem exists_areaLawBondDim_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 1 ≤ K) :
       linarith
     calc lam ^ 2 ≤ (2 * √ℓ) ^ 2 := pow_le_pow_left₀ (by linarith) h1 2
       _ = 4 * ℓ := by rw [mul_pow, Real.sq_sqrt (by linarith)]; norm_num
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
   have hlq0 : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  have hu : 1 + 2 * Real.log q ≤ K' * lam := by
-    have h2 : Real.log q ≤ Real.log (K * ℓ) := Real.log_le_log hq0 hqK
-    rw [Real.log_mul (by positivity) (by linarith)] at h2
-    have h3 : 0 ≤ Real.log K * (lam - 1) := mul_nonneg hlK (by linarith)
-    rw [hK']
-    linarith
   have hy1 : 1 ≤ 2 * (N : ℝ) * tailPrefactorRoot / ε := by
     rw [one_le_div hε]
     nlinarith [one_le_tailPrefactorRoot]
@@ -147,28 +139,45 @@ theorem exists_areaLawBondDim_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 1 ≤ K) :
     rw [Real.log_mul hx0.ne' tailPrefactorRoot_pos.ne', hc]
     linarith [mul_nonneg hlc (by linarith : 0 ≤ ℓ - 1)]
   refine (areaLawBondDim_le_exp hq hθ hy1).trans (Real.exp_le_exp.2 ?_)
-  have hK0 : 0 ≤ K' := by positivity
   have hc0 : 0 ≤ c := by positivity
   have e2 : 11300 * (1 + θ) * (1 + 2 * Real.log q) ^ 3 ≤
-      45200 * (1 + θ) * K' ^ 3 * (ℓ * lam) := by
-    have h2 : (1 + 2 * Real.log q) ^ 3 ≤ K' ^ 3 * (4 * (ℓ * lam)) := by
+      45200 * (1 + θ) * K ^ 3 * (ℓ * lam) := by
+    have h2 : (1 + 2 * Real.log q) ^ 3 ≤ K ^ 3 * (4 * (ℓ * lam)) := by
       refine (pow_le_pow_left₀ (by positivity) hu 3).trans ?_
       rw [mul_pow]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       calc lam ^ 3 = lam ^ 2 * lam := by ring
         _ ≤ 4 * ℓ * lam := mul_le_mul_of_nonneg_right hlam2 (by linarith)
         _ = _ := by ring
-    calc _ ≤ 11300 * (1 + θ) * (K' ^ 3 * (4 * (ℓ * lam))) :=
+    calc _ ≤ 11300 * (1 + θ) * (K ^ 3 * (4 * (ℓ * lam))) :=
           mul_le_mul_of_nonneg_left h2 (by positivity)
       _ = _ := by ring
   have e3 : 111 * √(1 + θ) * (1 + 2 * Real.log q) *
       Real.log (2 * (N : ℝ) * tailPrefactorRoot / ε) ≤
-        111 * √(1 + θ) * K' * c * (ℓ * lam) := by
-    calc _ ≤ 111 * √(1 + θ) * (K' * lam) * (c * ℓ) :=
+        111 * √(1 + θ) * K * c * (ℓ * lam) := by
+    calc _ ≤ 111 * √(1 + θ) * (K * lam) * (c * ℓ) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hu (by positivity)) hlogy
             (Real.log_nonneg hy1) (by positivity)
       _ = _ := by ring
   exact (add_le_add e2 e3).trans_eq (by ring)
+
+/-- **The bond dimension for a local dimension that grows with the logarithm of `x`.** For fixed `θ`
+and `K` there is a constant `C` such that, if `q ≤ K log x` and `2 N / ε ≤ x`, the bond dimension
+is at most `x^{C log log x}`. -/
+theorem exists_areaLawBondDim_le {θ K : ℝ} (hθ : 0 ≤ θ) (hK : 1 ≤ K) :
+    ∃ C, 0 < C ∧ ∀ (N q : ℕ) (x ε : ℝ), 1 ≤ N → 1 ≤ q → 0 < ε → 3 ≤ Real.log x →
+      (q : ℝ) ≤ K * Real.log x → 2 * (N : ℝ) / ε ≤ x → ε ≤ 1 →
+        (areaLawBondDim N q θ ε : ℝ) ≤ Real.exp (C * Real.log x * Real.log (Real.log x)) := by
+  have hlK : 0 ≤ Real.log K := Real.log_nonneg hK
+  obtain ⟨C, hC0, hC⟩ := exists_areaLawBondDim_le_of_log_le hθ
+    (by positivity : 0 < 3 + 2 * Real.log K)
+  refine ⟨C, hC0, fun N q x ε hN hq hε hℓ3 hqK hNx hε1 ↦ hC N q x ε hN hq hε hℓ3 ?_ hNx hε1⟩
+  have hlam1 : 1 ≤ Real.log (Real.log x) :=
+    (Real.le_log_iff_exp_le (by linarith)).2 (Real.exp_one_lt_d9.le.trans (by linarith))
+  have h2 : Real.log q ≤ Real.log (K * Real.log x) :=
+    Real.log_le_log (by exact_mod_cast hq) hqK
+  rw [Real.log_mul (by positivity) (by linarith)] at h2
+  linarith [mul_nonneg hlK (by linarith : 0 ≤ Real.log (Real.log x) - 1)]
 
 /-- **The bond dimension for a local dimension that is polynomial in `x`.** For fixed `θ` and `K`
 there is a constant `C` such that, if `log q ≤ K log x` and `2 N / ε ≤ x`, the bond dimension is at
