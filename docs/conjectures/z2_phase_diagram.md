@@ -456,3 +456,15 @@ Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c 
 | 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp`; for the cells of a box, with the good shells of Lemma 14 and the order of the constants: `LGT.CubicCells.openProb_sub_le_exp_depth` (`Net/ShellScales.lean`), with 13 and 15 as hypotheses |
 | 17 one scale | the finite criterion | **yes**, `LGT.Z2.exists_oscillation_le` (`Examples/Z2Square/OneScale.lean`) |
 | estimate in one box | 13 to 17 | from 15 and 17 as hypotheses: **yes**, `LGT.Z2.exists_hasBoxDecay`, and with them the four levels for every `a < l\|β\|`, `LGT.Z2.exists_twoFieldOrder_of_shells` (`Examples/Z2Square/BoxDecay.lean`) |
+
+## 5. The other parts of the diagram in two fields
+
+`H(κ, b, J, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e` on all states of the links of the `L × L` torus, as in section 4. All statements of this section are **proved in Lean** and do not use section 4.
+
+**Strong fields.** If `√(κ² + h²) > 96 e (|b| + |J|)`, there is one ground state on every torus, and all other energies are higher by at least `√(κ² + h²)` (`LGT.Z2.hasUniqueGap_of_lt`, `Examples/Z2Square/TrivialPhase.lean`). *Proof.* The rotation of every link that maps `-κ X - h Z` to `√(κ² + h²) diag(-1, 1)` keeps the products `W_p` and `A_v` products over four links, so the system is weakly coupled. ∎ The arcs of large radius join the confinement region (`κ` large) to the Higgs region (`h` large). Four almost degenerate levels are excluded there (`LGT.Z2.HasUniqueGap.not_hasTwoFieldOrder`).
+
+**Duality.** Hadamard matrices at all links and the map to the dual lattice give a unitary operator `D` with `H(h, J, b, κ) D = D (H(κ, b, J, h) + (h - κ)|E|)` (`LGT.Z2.twoFieldHamiltonian_dualEquiv`, `Examples/Z2Square/TwoFieldDuality.lean`). The symmetry of the diagram is known (arXiv:0804.3175, lines 262–269, for the classical model). So a theorem near the axis `h = 0` gives one near the axis `κ = 0`, and there is topological order on `κ = 0`, `0 ≤ h < l J/2`, `b > 0`.
+
+**Together** (`LGT.Z2.exists_twoFieldPhases`, `Examples/Z2Square/TwoFieldPhases.lean`): for `b, J > 0` the set of the points `(κ, h)` with the four levels contains both segments of the axes, is disjoint from the strong fields, and every connected set of parameters that joins the two meets its boundary.
+
+**Not proved:** that the gap closes, or that an energy is singular, at a point of this boundary; anything about the region between, where Monte Carlo data for the classical model show a first-order transition on a part of the self-dual line (arXiv:0804.3175, Fig. 1); points with `κ, h > 0` in the ordered set, which are the subject of section 4.
