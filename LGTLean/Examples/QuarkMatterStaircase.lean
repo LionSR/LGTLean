@@ -311,25 +311,29 @@ structure IsTorusModel {N : ℕ} {ι : Type*} [Fintype ι]
     (min (a₀ * fundamentalCasimir (Fin N)) M / 4)) * (min (a₀ * fundamentalCasimir (Fin N)) M / 4)
 
 /-- **The model on the torus** for couplings of the size `θ ≤ min(σ, M) / (1600 K)`, `K` the
-constant of the couplings for the weight `4`. -/
-theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
+constant of the couplings for the weight `4`. The energies `w a₀` of a link do not depend on the
+lattice. -/
+theorem IsQuarkLinkBasis.exists_linkEnergy {N : ℕ}
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
-    (hN : 3 ≤ N) (hq : IsQuarkLinkBasis μ T b ev o) {d : ℕ} (hd : 1 ≤ d) {L : ℕ} [NeZero L]
-    (hL3 : 3 ≤ L) (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
-    {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
-    {t : (Fin d → ZMod L) × Fin d → ℂ} (ha₀ : 0 < a₀) (hM : 0 < M) (hθ : 0 < θ)
-    (hm : IsStaggeredMass L d M m) (hβ : ∀ p, ‖β p‖ ≤ θ) (hβt : ∀ p p', p.2 = p'.2 → β p = β p')
-    (ht : ∀ e, ‖t e‖ = τ) (hτ : τ ≤ θ) (hle : θ ≤ 1 / (1600 * couplingConstant N d 4) *
-      min (a₀ * fundamentalCasimir (Fin N)) M) :
-    ∃ u s κ₁, IsTorusModel T b ev o r a₀ M θ τ m β t u s κ₁ := by
+    (hN : 3 ≤ N) (hq : IsQuarkLinkBasis μ T b ev o) :
+    ∃ w : ℝ → Bool → κ → ℝ, ∀ {d : ℕ}, 1 ≤ d → ∀ {L : ℕ} [NeZero L], 3 ≤ L →
+      ∀ (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+        {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+        {t : (Fin d → ZMod L) × Fin d → ℂ}, 0 < a₀ → 0 < M → 0 < θ →
+      IsStaggeredMass L d M m → (∀ p, ‖β p‖ ≤ θ) → (∀ p p', p.2 = p'.2 → β p = β p') →
+      (∀ e, ‖t e‖ = τ) → τ ≤ θ →
+      θ ≤ 1 / (1600 * couplingConstant N d 4) * min (a₀ * fundamentalCasimir (Fin N)) M →
+      ∃ s κ₁, IsTorusModel T b ev o r a₀ M θ τ m β t (fun g _ ↦ w a₀ g) s κ₁ := by
   classical
   have : NeZero N := ⟨by omega⟩
+  obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
+  refine ⟨fun a₀ g ↦ splitEnergy (fun _ : Unit ↦ a₀) ev u₀ g (), ?_⟩
+  intro d hd L _ hL3 r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
   have : NeZero d := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨u₀, hb, ⟨f, hUl⟩, hu, hQ, hmodel⟩ := hq
   have hU := specialUnitaryHom_mem_unitaryGroup (n := Fin N)
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
@@ -436,8 +440,27 @@ theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
   have hκ := abs_fillingEnergy_oneFilled_sub_le r hfree hU hUl hb htr hsp hw hwt' ha0 ha x₀
   set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x₀) -
     fillingEnergy b (hypercubicSquares L d) β t r hfree fun _ ↦ false
-  refine ⟨_, s, κ₁, hfree, hms, hB, htr, fun _ _ _ ↦ rfl, hE, hcoup, ?_, hκ⟩
+  refine ⟨s, κ₁, hfree, hms, hB, htr, fun _ _ _ ↦ rfl, hE, hcoup, ?_, hκ⟩
   rwa [Fintype.card_fin] at hκ₂
+
+/-- **The model on the torus** for couplings of the size `θ ≤ min(σ, M) / (1600 K)`, `K` the
+constant of the couplings for the weight `4`. -/
+theorem IsQuarkLinkBasis.exists_isTorusModel {N : ℕ}
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hN : 3 ≤ N) (hq : IsQuarkLinkBasis μ T b ev o) {d : ℕ} (hd : 1 ≤ d) {L : ℕ} [NeZero L]
+    (hL3 : 3 ≤ L) (r : (Fin d → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin d → ZMod L) → ℝ}
+    {β : (Fin d → ZMod L) × {μν : Fin d × Fin d // μν.1 < μν.2} → ℂ}
+    {t : (Fin d → ZMod L) × Fin d → ℂ} (ha₀ : 0 < a₀) (hM : 0 < M) (hθ : 0 < θ)
+    (hm : IsStaggeredMass L d M m) (hβ : ∀ p, ‖β p‖ ≤ θ) (hβt : ∀ p p', p.2 = p'.2 → β p = β p')
+    (ht : ∀ e, ‖t e‖ = τ) (hτ : τ ≤ θ) (hle : θ ≤ 1 / (1600 * couplingConstant N d 4) *
+      min (a₀ * fundamentalCasimir (Fin N)) M) :
+    ∃ u s κ₁, IsTorusModel T b ev o r a₀ M θ τ m β t u s κ₁ := by
+  obtain ⟨w, hw⟩ := hq.exists_linkEnergy hN
+  obtain ⟨s, κ₁, h⟩ := hw hd hL3 r ha₀ hM hθ hm hβ hβt ht hτ hle
+  exact ⟨_, s, κ₁, h⟩
 
 /-- **The onset** `μ_c = M + κ₁ / N` to the second order. -/
 theorem IsTorusModel.abs_onset_sub_le {N : ℕ} (hN : 1 ≤ N) {ι : Type*} [Fintype ι]

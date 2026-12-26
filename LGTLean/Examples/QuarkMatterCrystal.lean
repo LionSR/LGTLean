@@ -125,7 +125,8 @@ theorem crystal_bounds {N a₁ K K' Δ θ τ R h κ₁ : ℝ} (hN : 1 ≤ N) (hK
     nlinarith [mul_le_mul_of_nonneg_left hle hK.le]
   have hκ' := abs_le.1 (hκ.trans hKθ)
   have haΔ : 0 < a₁ * Δ := by positivity
-  refine ⟨?_, abs_le.2 ⟨by linarith [hκ'.1], by linarith [hκ'.2]⟩, hJ₂0, by linarith, ?_, by linarith⟩
+  refine ⟨?_, abs_le.2 ⟨by linarith [hκ'.1], by linarith [hκ'.2]⟩, hJ₂0, by linarith,
+    ?_, by linarith⟩
   · rw [div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_left hle hK'.le]
   · have h6 : (K' * θ / (Δ / 4)) ^ 5 * (Δ / 4) = 256 * K' ^ 5 * (θ ^ 5 / Δ ^ 4) := by
