@@ -4440,7 +4440,9 @@ matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion
 `Reduction/BlochMatrix.lean`). For `SU(2)` the hopping to the second order in `θ/a`, with an error of the third
 (`Examples/GlueballHopping.lean`, `LGT.YangMills.exists_glueball_hopping`; without gauge theory `Reduction/SecondOrderBand.lean`),
 and in two dimensions the dispersion relation, with its minimum at the momentum zero (`Examples/GlueballSquareLattice.lean`,
-`LGT.YangMills.exists_glueball_dispersion_square`). Next: the second-order mass for `SU(2)`; record in
+`LGT.YangMills.exists_glueball_dispersion_square`), which converges in infinite volume to an analytic function of the momentum
+(`Examples/GlueballInfiniteDispersion.lean`, `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
+`Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit}.lean`). Next: three dimensions, the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible
