@@ -122,6 +122,46 @@ def boxTerm [DecidableEq κ] (T : P → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼
       (Config fun _ : 𝔼 ↦ (insert o s : Finset κ)) ℂ :=
   (ρ : ℂ)⁻¹ • compressMatrix (boxConfig fun _ : 𝔼 ↦ insert o s) (T p)
 
+/-- **The limit of the ground states of the boxes.** Let `χ_s` be a normalized ground vector of
+`Σ_e u_e + T`, with the energy `E_s` and the gap `δ > 0`, between the states `insert o s` of the
+sites, for every finite set `s` of states. Then `Σ_e u_e + T` has a ground state `Ω` with the gap
+`δ` on all states, and `|⟨Ω, χ_s⟩| → 1`. -/
+theorem exists_isGappedGroundState_of_boxes [DecidableEq κ] {O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {δ : ℝ} (hδ : 0 < δ) (hu : ∀ e l, 0 ≤ u e l) (o : κ)
+    {χ : ∀ s : Finset κ, Config (fun _ : 𝔼 ↦ (insert o s : Finset κ)) → ℂ} {E : Finset κ → ℝ}
+    (hχ : ∀ s, ‖WithLp.toLp 2 (χ s)‖ = 1)
+    (heq : ∀ s, boxMatrix (boxConfig fun _ : 𝔼 ↦ insert o s) (fun k ↦ ∑ e, u e (k e)) O *ᵥ χ s =
+      (E s : ℂ) • χ s)
+    (hgap : ∀ s, ∀ φ : Config (fun _ : 𝔼 ↦ (insert o s : Finset κ)) → ℂ,
+      E s * ‖WithLp.toLp 2 φ‖ ^ 2 + δ * (‖WithLp.toLp 2 φ‖ ^ 2 - ‖star (χ s) ⬝ᵥ φ‖ ^ 2) ≤
+        (star φ ⬝ᵥ (boxMatrix (boxConfig fun _ : 𝔼 ↦ insert o s) (fun k ↦ ∑ e, u e (k e)) O *ᵥ
+          φ)).re) :
+    ∃ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ), FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) O Ω E₀ δ ∧
+      Tendsto (fun s ↦ ‖⟪Ω, boxIncl (boxConfig fun _ : 𝔼 ↦ insert o s)
+        (WithLp.toLp 2 (χ s))⟫_ℂ‖) atTop (𝓝 1) := by
+  have H := fun s ↦ box_groundState _ (hχ s) (heq s) (hgap s)
+  have hrange {s : Finset κ} {x : 𝔼 → κ} (hx : ∀ e, x e ∈ s) :
+      x ∈ Set.range (boxConfig fun _ : 𝔼 ↦ insert o s) :=
+    ⟨fun e ↦ ⟨x e, Finset.mem_insert_of_mem (hx e)⟩, rfl⟩
+  have hmono {s t : Finset κ} (hst : s ≤ t) : Set.range (boxConfig fun _ : 𝔼 ↦ insert o s) ⊆
+      Set.range (boxConfig fun _ : 𝔼 ↦ insert o t) := by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨fun e ↦ ⟨x e, Finset.insert_subset_insert o hst (x e).property⟩, rfl⟩
+  exact exists_isGappedGroundState_tendsto_of_directed
+    (d := fun k ↦ ∑ e, u e (k e)) (T := O)
+    (ω := fun s ↦ boxIncl (boxConfig fun _ : 𝔼 ↦ insert o s) (WithLp.toLp 2 (χ s))) (E := E)
+    (fun x ↦ Finset.sum_nonneg fun e _ ↦ hu e _) hδ (fun s ↦ (H s).1)
+    (fun s ↦ (H s).2.2.1) (fun s t hst ↦ by
+      have h6 := (H t).2.2.2.2 _ ((H s).2.1.trans (hmono hst))
+      rwa [(H s).1, one_pow, mul_one, (H s).2.2.1] at h6) (fun x ↦ by
+      filter_upwards [eventually_ge_atTop (Finset.univ.image x)] with s hs
+      exact (H s).2.2.2.1 x (hrange fun e ↦
+        hs (Finset.mem_image_of_mem x (Finset.mem_univ e)))) fun y hy ↦ by
+      filter_upwards [eventually_ge_atTop (hy.toFinset.biUnion fun x ↦ Finset.univ.image x)]
+        with s hs
+      exact (H s).2.2.2.2 y fun x hx ↦ hrange fun e ↦ hs (Finset.mem_biUnion.2
+        ⟨x, hy.mem_toFinset.2 hx, Finset.mem_image_of_mem x (Finset.mem_univ e)⟩)
+
 /-- **Terms that are local for an exchange factor `σ` and preserve a charge** `q` that is additive
 over disjoint excitations, with central neutral configurations. For `σ = 1` these are the operators
 on the sites of `S p`, and `q = 0` will do. For fermions `q` is the parity. -/
@@ -240,29 +280,7 @@ theorem IsLocalFor.exists_isGappedGroundState (hσ : IsLocalFor σ q S T) (hρ0 
     · rw [hl, h.energy_vacuum]
     · exact h.gap_pos.le.trans (h.le_energy e l hl)
   choose χ E r hχ hr heq hgap using hσ.exists_box_groundState hρ0 hρ h hsa hT
-  have H := fun s ↦ box_groundState _ (hχ s) (heq s) (hgap s)
-  have hrange {s : Finset κ} {x : 𝔼 → κ} (hx : ∀ e, x e ∈ s) :
-      x ∈ Set.range (boxConfig fun _ : 𝔼 ↦ insert o s) :=
-    ⟨fun e ↦ ⟨x e, Finset.mem_insert_of_mem (hx e)⟩, rfl⟩
-  have hmono {s t : Finset κ} (hst : s ≤ t) : Set.range (boxConfig fun _ : 𝔼 ↦ insert o s) ⊆
-      Set.range (boxConfig fun _ : 𝔼 ↦ insert o t) := by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨fun e ↦ ⟨x e, Finset.insert_subset_insert o hst (x e).property⟩, rfl⟩
-  have key := exists_isGappedGroundState_tendsto_of_directed
-    (d := fun k ↦ ∑ e, u e (k e)) (T := ∑ p, T p)
-    (ω := fun s ↦ boxIncl (boxConfig fun _ : 𝔼 ↦ insert o s) (WithLp.toLp 2 (χ s))) (E := E)
-    (fun x ↦ Finset.sum_nonneg fun e _ ↦ hu e _) h.gapConstant_pos (fun s ↦ (H s).1)
-    (fun s ↦ (H s).2.2.1) (fun s t hst ↦ by
-      have h6 := (H t).2.2.2.2 _ ((H s).2.1.trans (hmono hst))
-      rwa [(H s).1, one_pow, mul_one, (H s).2.2.1] at h6) (fun x ↦ by
-      filter_upwards [eventually_ge_atTop (Finset.univ.image x)] with s hs
-      exact (H s).2.2.2.1 x (hrange fun e ↦
-        hs (Finset.mem_image_of_mem x (Finset.mem_univ e)))) fun y hy ↦ by
-      filter_upwards [eventually_ge_atTop (hy.toFinset.biUnion fun x ↦ Finset.univ.image x)]
-        with s hs
-      exact (H s).2.2.2.2 y fun x hx ↦ hrange fun e ↦ hs (Finset.mem_biUnion.2
-        ⟨x, hy.mem_toFinset.2 hx, Finset.mem_image_of_mem x (Finset.mem_univ e)⟩)
-  obtain ⟨Ω, E₀, h1, h2⟩ := key
+  obtain ⟨Ω, E₀, h1, h2⟩ := exists_isGappedGroundState_of_boxes h.gapConstant_pos hu o hχ heq hgap
   exact ⟨Ω, E₀, χ, h1, h2, fun s ↦ ⟨hχ s, r s, hr s⟩⟩
 
 end Exchange

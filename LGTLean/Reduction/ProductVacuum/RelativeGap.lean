@@ -879,14 +879,28 @@ open scoped Matrix.Norms.L2Operator
 def lowProj (o : Config X) (heavy s : Finset E) : Matrix (Config X) (Config X) ℂ :=
   Matrix.diagonal fun x ↦ if ∃ e ∈ s, e ∈ heavy ∧ x e ≠ o e then 0 else 1
 
+/-- A projection has norm at most one. -/
+theorem norm_lowProj_le {heavy : Finset E} (s : Finset E) : ‖lowProj o heavy s‖ ≤ 1 := by
+  rw [lowProj, Matrix.l2_opNorm_diagonal]
+  refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun x ↦ ?_
+  split_ifs <;> simp
+
+/-- The complementary projection has norm at most one. -/
+theorem norm_one_sub_lowProj_le {heavy : Finset E} (s : Finset E) :
+    ‖1 - lowProj o heavy s‖ ≤ 1 := by
+  rw [lowProj, ← Matrix.diagonal_one, Matrix.diagonal_sub, Matrix.l2_opNorm_diagonal]
+  refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun x ↦ ?_
+  split_ifs <;> simp
+
 /-- **Light and heavy excitations.** The sites in `heavy` have the gap `Δ'`, the others the gap
 `Δ ≤ Δ'`. For a term on `S_i` let `P_i` be the projection onto the configurations without an excited
-heavy site in `S_i`. In operator norm the term has the size `α` from low to low, `β` from low to
-high, and `γ` on the configurations with an excited heavy site. For some `ω ∈ (0, 1]`,
-`2^{k/2} ((α + ω β) / Δ + ω^{-k} γ / Δ') ≤ η`, and `e η d (3 k + 4) ≤ 1`. -/
+heavy site in `S_i`. In operator norm the term has the size `α_i` from low to low, `β_i` from low to
+high, and `γ_i` on the configurations with an excited heavy site. For some `ω ∈ (0, 1]`,
+`2^{k/2} ((α_i + ω β_i) / Δ + ω^{-h_i} γ_i / Δ') ≤ η`, `h_i` the number of the heavy sites in `S_i`,
+and `e η d (3 k + 4) ≤ 1`. -/
 structure IsTwoScale (σ : ExchangeFactor o) (ε : ∀ e, X e → ℝ) (S : ι → Finset E)
-    (A : ι → Matrix (Config X) (Config X) ℂ) (heavy : Finset E) (Δ Δ' α β γ ω η : ℝ) (k d : ℕ) :
-    Prop where
+    (A : ι → Matrix (Config X) (Config X) ℂ) (heavy : Finset E) (Δ Δ' : ℝ) (α β γ : ι → ℝ)
+    (ω η : ℝ) (k d : ℕ) : Prop where
   /-- The vacuum state of a site has energy zero. -/
   energy_vacuum : ∀ e, ε e (o e) = 0
   /-- The energy of an excitation. -/
@@ -908,13 +922,14 @@ structure IsTwoScale (σ : ExchangeFactor o) (ε : ∀ e, X e → ℝ) (S : ι �
   /-- The weight of a heavy excitation. -/
   weight_le : ω ≤ 1
   /-- From low to low. -/
-  low_low : ∀ i, ‖lowProj o heavy (S i) * A i * lowProj o heavy (S i)‖ ≤ α
+  low_low : ∀ i, ‖lowProj o heavy (S i) * A i * lowProj o heavy (S i)‖ ≤ α i
   /-- From low to high. -/
-  low_high : ∀ i, ‖(1 - lowProj o heavy (S i)) * A i * lowProj o heavy (S i)‖ ≤ β
+  low_high : ∀ i, ‖(1 - lowProj o heavy (S i)) * A i * lowProj o heavy (S i)‖ ≤ β i
   /-- From high to low and to high. -/
-  high : ∀ i, ‖A i * (1 - lowProj o heavy (S i))‖ ≤ γ
+  high : ∀ i, ‖A i * (1 - lowProj o heavy (S i))‖ ≤ γ i
   /-- The relative size. -/
-  size_le : √2 ^ k * ((α + ω * β) / Δ + (ω ^ k)⁻¹ * γ / Δ') ≤ η
+  size_le : ∀ i, √2 ^ k *
+    ((α i + ω * β i) / Δ + (ω ^ (S i ∩ heavy).card)⁻¹ * γ i / Δ') ≤ η
   /-- The terms are weak. -/
   weak : Real.exp 1 * η * d * (3 * k + 4) ≤ 1
 
@@ -925,7 +940,7 @@ private def heavyWeight (o : Config X) (heavy : Finset E) (ω : ℝ) (s : Finset
 
 namespace IsTwoScale
 
-variable {heavy : Finset E} {Δ' α β γ ω : ℝ}
+variable {heavy : Finset E} {Δ' ω : ℝ} {α β γ : ι → ℝ}
   (h : IsTwoScale σ ε S A heavy Δ Δ' α β γ ω η k d)
 
 include h
@@ -1019,7 +1034,7 @@ private theorem heavyWeight_low {s : Finset E} {x : Config X}
 
 /-- From the configurations without a heavy excitation. -/
 private theorem norm_conjTerm_low (i : ι) :
-    ‖conjTerm o heavy ω A i * lowProj o heavy (S i)‖ ≤ α + ω * β := by
+    ‖conjTerm o heavy ω A i * lowProj o heavy (S i)‖ ≤ α i + ω * β i := by
   set P := lowProj o heavy (S i) with hP
   set W := Matrix.diagonal fun x : Config X ↦ (heavyWeight o heavy ω (S i) x : ℂ) with hW
   have h1 : (Matrix.diagonal fun x : Config X ↦ (heavyWeight o heavy ω (S i) x : ℂ)⁻¹) * P =
@@ -1066,7 +1081,7 @@ private theorem norm_conjTerm_low (i : ι) :
 
 /-- From the configurations with a heavy excitation. -/
 private theorem norm_conjTerm_high (i : ι) :
-    ‖conjTerm o heavy ω A i * (1 - lowProj o heavy (S i))‖ ≤ (ω ^ k)⁻¹ * γ := by
+    ‖conjTerm o heavy ω A i * (1 - lowProj o heavy (S i))‖ ≤ (ω ^ (S i ∩ heavy).card)⁻¹ * γ i := by
   have hω := h.weight_pos
   set W := Matrix.diagonal fun x : Config X ↦ (heavyWeight o heavy ω (S i) x : ℂ) with hW
   set W' := Matrix.diagonal fun x : Config X ↦ (heavyWeight o heavy ω (S i) x : ℂ)⁻¹ with hW'
@@ -1078,30 +1093,30 @@ private theorem norm_conjTerm_high (i : ι) :
     refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun x ↦ ?_
     rw [Complex.norm_real, heavyWeight, Real.norm_of_nonneg (pow_nonneg hω.le _)]
     exact pow_le_one₀ hω.le h.weight_le
-  have h3 : ‖W'‖ ≤ (ω ^ k)⁻¹ := by
+  have h3 : ‖W'‖ ≤ (ω ^ (S i ∩ heavy).card)⁻¹ := by
     rw [hW', Matrix.l2_opNorm_diagonal]
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x ↦ ?_
     rw [norm_inv, Complex.norm_real, heavyWeight, Real.norm_of_nonneg (pow_nonneg hω.le _)]
     refine inv_anti₀ (by positivity) (pow_le_pow_of_le_one hω.le h.weight_le ?_)
-    exact (Finset.card_le_card (Finset.inter_subset_left.trans Finset.inter_subset_left)).trans
-      (h.card_support_le i)
+    exact Finset.card_le_card Finset.inter_subset_left
   have h4 : conjTerm o heavy ω A i * (1 - lowProj o heavy (S i)) =
       W * (A i * (1 - lowProj o heavy (S i))) * W' := by
     rw [show conjTerm o heavy ω A i = W * A i * W' from h.conjTerm_eq i, Matrix.mul_assoc, h1]
     simp only [Matrix.mul_assoc]
-  have hγ : 0 ≤ γ := (norm_nonneg _).trans (h.high i)
+  have hγ : 0 ≤ γ i := (norm_nonneg _).trans (h.high i)
   rw [h4]
   calc _ ≤ ‖W‖ * ‖A i * (1 - lowProj o heavy (S i))‖ * ‖W'‖ :=
         (Matrix.l2_opNorm_mul _ _).trans
           (mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
-    _ ≤ 1 * γ * (ω ^ k)⁻¹ := by gcongr; exact h.high i
+    _ ≤ 1 * γ i * (ω ^ (S i ∩ heavy).card)⁻¹ := by gcongr; exact h.high i
     _ = _ := by ring
 
-private theorem nonneg_of_term (i : ι) : 0 ≤ (α + ω * β) / Δ ∧ 0 ≤ (ω ^ k)⁻¹ * γ / Δ' := by
+private theorem nonneg_of_term (i : ι) :
+    0 ≤ (α i + ω * β i) / Δ ∧ 0 ≤ (ω ^ (S i ∩ heavy).card)⁻¹ * γ i / Δ' := by
   have hω := h.weight_pos
-  have hα : 0 ≤ α := (norm_nonneg _).trans (h.low_low i)
-  have hβ : 0 ≤ β := (norm_nonneg _).trans (h.low_high i)
-  have hγ : 0 ≤ γ := (norm_nonneg _).trans (h.high i)
+  have hα : 0 ≤ α i := (norm_nonneg _).trans (h.low_low i)
+  have hβ : 0 ≤ β i := (norm_nonneg _).trans (h.low_high i)
+  have hγ : 0 ≤ γ i := (norm_nonneg _).trans (h.high i)
   have := h.gap_pos
   have := h.heavy_pos
   constructor <;> positivity
@@ -1125,7 +1140,7 @@ private theorem isRelativelyWeak (hη : 0 ≤ η) : IsRelativelyWeak σ 2 ε S (
     have hΔ := h.gap_pos
     have hΔ' := h.heavy_pos
     obtain ⟨hn1, hn2⟩ := h.nonneg_of_term i
-    have hsize := h.size_le
+    have hsize := h.size_le i
     have h2k : (0 : ℝ) < √2 ^ k := by positivity
     set g : E → ℝ := fun e ↦ if e ∈ heavy then Δ' else Δ with hg
     have hg0 (e : E) : 0 ≤ g e := by simp only [hg]; split_ifs <;> positivity
@@ -1160,10 +1175,10 @@ private theorem isRelativelyWeak (hη : 0 ≤ η) : IsRelativelyWeak σ 2 ε S (
       rw [Matrix.mul_diagonal] at hxy
       exact (h.isLocal_conjTerm i).excited_iff x y (left_ne_zero_of_mul hxy) e he
     have h1 : blockNorm 2 o ((conjTerm o heavy ω A i * P) *ᵥ (P *ᵥ f)) ≤
-        √2 ^ k * (α + ω * β) * blockNorm 2 o (P *ᵥ f) :=
+        √2 ^ k * (α i + ω * β i) * blockNorm 2 o (P *ᵥ f) :=
       blockNorm_two_mulVec_le o (hexc P ⟨_, rfl⟩) (h.card_support_le i) (h.norm_conjTerm_low i) _
     have h2 : blockNorm 2 o ((conjTerm o heavy ω A i * (1 - P)) *ᵥ ((1 - P) *ᵥ f)) ≤
-        √2 ^ k * ((ω ^ k)⁻¹ * γ) * blockNorm 2 o ((1 - P) *ᵥ f) :=
+        √2 ^ k * ((ω ^ (S i ∩ heavy).card)⁻¹ * γ i) * blockNorm 2 o ((1 - P) *ᵥ f) :=
       blockNorm_two_mulVec_le o (hexc (1 - P) ⟨_, one_sub_lowProj _⟩) (h.card_support_le i)
         (h.norm_conjTerm_high i) _
     have h3 : conjTerm o heavy ω A i *ᵥ f = (conjTerm o heavy ω A i * P) *ᵥ (P *ᵥ f) +
@@ -1197,22 +1212,23 @@ private theorem isRelativelyWeak (hη : 0 ≤ η) : IsRelativelyWeak σ 2 ε S (
       congr 2
       funext I
       ring
-    have h7 : √2 ^ k * ((α + ω * β) / Δ) ≤ η := by
+    have h7 : √2 ^ k * ((α i + ω * β i) / Δ) ≤ η := by
       refine le_trans ?_ hsize
       gcongr
       exact le_add_of_nonneg_right hn2
-    have h8 : √2 ^ k * ((ω ^ k)⁻¹ * γ / Δ') ≤ η := by
+    have h8 : √2 ^ k * ((ω ^ (S i ∩ heavy).card)⁻¹ * γ i / Δ') ≤ η := by
       refine le_trans ?_ hsize
       gcongr
       exact le_add_of_nonneg_left hn1
     have hnP := blockNorm_nonneg 2 o (P *ᵥ f)
     have hnQ := blockNorm_nonneg 2 o ((1 - P) *ᵥ f)
     rw [h3]
-    calc _ ≤ √2 ^ k * (α + ω * β) * blockNorm 2 o (P *ᵥ f) +
-          √2 ^ k * ((ω ^ k)⁻¹ * γ) * blockNorm 2 o ((1 - P) *ᵥ f) :=
+    calc _ ≤ √2 ^ k * (α i + ω * β i) * blockNorm 2 o (P *ᵥ f) +
+          √2 ^ k * ((ω ^ (S i ∩ heavy).card)⁻¹ * γ i) * blockNorm 2 o ((1 - P) *ᵥ f) :=
           (blockNorm_add_le 2 o _ _).trans (add_le_add h1 h2)
-      _ = √2 ^ k * ((α + ω * β) / Δ) * (Δ * blockNorm 2 o (P *ᵥ f)) +
-          √2 ^ k * ((ω ^ k)⁻¹ * γ / Δ') * (Δ' * blockNorm 2 o ((1 - P) *ᵥ f)) := by
+      _ = √2 ^ k * ((α i + ω * β i) / Δ) * (Δ * blockNorm 2 o (P *ᵥ f)) +
+          √2 ^ k * ((ω ^ (S i ∩ heavy).card)⁻¹ * γ i / Δ') *
+            (Δ' * blockNorm 2 o ((1 - P) *ᵥ f)) := by
           field_simp
       _ ≤ η * blockNorm 2 o (weigh o (fun I ↦ l I * D I) f) +
           η * blockNorm 2 o (weigh o (fun I ↦ (1 - l I) * D I) f) :=

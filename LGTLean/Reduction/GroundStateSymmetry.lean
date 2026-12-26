@@ -132,6 +132,40 @@ theorem isGappedGroundState_ketL2 {o : X} (ho : d o = 0) (hd : ∀ x ≠ o, δ �
       simp
     · exact mul_le_mul_of_nonneg_right (hd x hx) (sq_nonneg _)
 
+/-- **The symmetry of a ground state, along a path of couplings**: let `d` vanish at `o` and be at
+least `δ` at the other points, and let `d + t T` have a ground state with the gap `δ > 0` for
+`0 ≤ t ≤ 1`. If the isometry `W` commutes with `d` and `T` and fixes the state at `o`, it fixes the
+ground state of `d + T`. -/
+theorem IsGappedGroundState.map_eq_of_path (hΩ : IsGappedGroundState d T Ω E δ) (hδ : 0 < δ) {o : X}
+    (ho : d o = 0) (hd : ∀ x ≠ o, δ ≤ d x)
+    (hpath : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∃ Ω E, IsGappedGroundState d ((t : ℂ) • T) Ω E δ)
+    {W : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} (hWi : ∀ ψ φ, ⟪W ψ, W φ⟫_ℂ = ⟪ψ, φ⟫_ℂ)
+    (hWd : ∀ (c : ℝ) ψ, cut {x | d x = c} (W ψ) = W (cut {x | d x = c} ψ)) (hWT : Commute W T)
+    (hWo : W (ketL2 o) = ketL2 o) : W Ω = Ω := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (‖T‖ / δ)
+  have hN0 : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
+  rw [div_lt_iff₀ hδ] at hN
+  have key (i : ℕ) (hi : i ≤ N) : ∀ (Ω : ℓ²(X, ℂ)) (E₀ : ℝ),
+      IsGappedGroundState d (((i / N : ℝ) : ℂ) • T) Ω E₀ δ → W Ω = Ω := by
+    induction i with
+    | zero =>
+      intro Ω E₀ hΩ
+      simp only [Nat.cast_zero, zero_div, Complex.ofReal_zero, zero_smul] at hΩ
+      exact (isGappedGroundState_ketL2 ho hd).map_eq_of_norm_sub_lt hΩ (by simpa using hδ) hWi hWd
+        (Commute.zero_right W) hWo
+    | succ i ih =>
+      intro Ω E₀ hΩ
+      obtain ⟨Ω', E', hΩ'⟩ := hpath (i / N) (by positivity)
+        ((div_le_one hN0).2 (by exact_mod_cast (Nat.le_succ i).trans hi))
+      refine hΩ'.map_eq_of_norm_sub_lt hΩ ?_ hWi hWd (hWT.smul_right _)
+        (ih ((Nat.le_succ i).trans hi) Ω' E' hΩ')
+      rw [← sub_smul, norm_smul, ← Complex.ofReal_sub, Complex.norm_real]
+      have h2 : (i / N : ℝ) - ((i + 1 : ℕ) : ℝ) / N = -(1 / N) := by push_cast; ring
+      rw [h2, norm_neg, Real.norm_of_nonneg (by positivity), one_div, inv_mul_lt_iff₀ hN0]
+      exact hN
+  refine key N le_rfl Ω E ?_
+  rwa [div_self hN0.ne', Complex.ofReal_one, one_smul]
+
 end FluxTail
 
 namespace LocalCutoff
@@ -179,44 +213,19 @@ theorem IsLocalFor.map_eq [DecidableEq κ] {σ : ExchangeFactor fun _ : 𝔼 ↦
       exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans (hT p)
     obtain ⟨Ω, E₀, -, hΩ, -⟩ := (hσ.smul (t : ℂ)).exists_isGappedGroundState hρ0 hρ h h2 h3
     exact ⟨Ω, E₀, hΩ⟩
-  obtain ⟨N, hN⟩ := exists_nat_gt (‖∑ p, T p‖ / δ)
-  have hN0 : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
-  rw [div_lt_iff₀ hδ] at hN
-  have key (i : ℕ) (hi : i ≤ N) : ∀ (Ω : ConfigL2 𝔼 κ) (E₀ : ℝ),
-      FluxTail.IsGappedGroundState (fun k ↦ ∑ e, u e (k e)) (((i / N : ℝ) : ℂ) • ∑ p, T p) Ω E₀ δ →
-        W Ω = Ω := by
-    induction i with
-    | zero =>
-      intro Ω E₀ hΩ
-      have h0 : FluxTail.IsGappedGroundState (fun k : 𝔼 → κ ↦ ∑ e, u e (k e)) 0
-          (ketL2 fun _ ↦ o) 0 δ := by
-        refine FluxTail.isGappedGroundState_ketL2
-          (Finset.sum_eq_zero fun e _ ↦ h.energy_vacuum e) fun x hx ↦ ?_
-        obtain ⟨e, he⟩ := Function.ne_iff.1 hx
-        have h2 : δ ≤ Δ := by
-          have := h.nonneg
-          have : 0 ≤ 2 * Real.exp 1 * (√2 ^ k * v) * d := by positivity
-          linarith
-        have h3 (e : 𝔼) (l : κ) : 0 ≤ u e l := by
-          by_cases hl : l = o
-          · rw [hl, h.energy_vacuum]
-          · exact h.gap_pos.le.trans (h.le_energy e l hl)
-        exact (h2.trans (h.le_energy e _ he)).trans
-          (Finset.single_le_sum (f := fun e ↦ u e (x e)) (fun e _ ↦ h3 e _) (Finset.mem_univ e))
-      simp only [Nat.cast_zero, zero_div, Complex.ofReal_zero, zero_smul] at hΩ
-      exact h0.map_eq_of_norm_sub_lt hΩ (by simpa using hδ) hWi hWd (Commute.zero_right W) hWo
-    | succ i ih =>
-      intro Ω E₀ hΩ
-      obtain ⟨Ω', E', hΩ'⟩ := hpath (i / N) (by positivity)
-        ((div_le_one hN0).2 (by exact_mod_cast (Nat.le_succ i).trans hi))
-      refine hΩ'.map_eq_of_norm_sub_lt hΩ ?_ hWi hWd (hWT.smul_right _)
-        (ih ((Nat.le_succ i).trans hi) Ω' E' hΩ')
-      rw [← sub_smul, norm_smul, ← Complex.ofReal_sub, Complex.norm_real]
-      have h2 : (i / N : ℝ) - ((i + 1 : ℕ) : ℝ) / N = -(1 / N) := by push_cast; ring
-      rw [h2, norm_neg, Real.norm_of_nonneg (by positivity), one_div, inv_mul_lt_iff₀ hN0]
-      exact hN
-  refine key N le_rfl Ω E₀ ?_
-  rwa [div_self hN0.ne', Complex.ofReal_one, one_smul]
+  have h3 (e : 𝔼) (l : κ) : 0 ≤ u e l := by
+    by_cases hl : l = o
+    · rw [hl, h.energy_vacuum]
+    · exact h.gap_pos.le.trans (h.le_energy e l hl)
+  refine hΩ.map_eq_of_path hδ (Finset.sum_eq_zero fun e _ ↦ h.energy_vacuum e) (fun x hx ↦ ?_)
+    hpath hWi hWd hWT hWo
+  obtain ⟨e, he⟩ := Function.ne_iff.1 hx
+  have h2 : δ ≤ Δ := by
+    have := h.nonneg
+    have : 0 ≤ 2 * Real.exp 1 * (√2 ^ k * v) * d := by positivity
+    linarith
+  exact (h2.trans (h.le_energy e _ he)).trans
+    (Finset.single_le_sum (f := fun e ↦ u e (x e)) (fun e _ ↦ h3 e _) (Finset.mem_univ e))
 
 /-- **The ground state at weak coupling has the symmetries of the product state.** Under the
 hypotheses of `LGT.LocalCutoff.exists_isGappedGroundState_of_isWeakCoupling` there is a ground state

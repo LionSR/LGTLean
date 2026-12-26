@@ -1,8 +1,9 @@
 # Massless staggered quarks at strong coupling: two vacua and a gap
 
-**Status, 2026-12-26.** Paper analysis, unrefereed. The effective model of sections 2 and 3 is computed and checked numerically. The theorem of section 4 has a proof in outline: the estimates are named and their sizes checked,
-but no constant is worked out, and for odd `N` one step (4.5) is only sketched. Sections 4.4 and 4.5 are replaced by `two_pattern_gap.md`, which has a paper proof of the convergence for even and odd `N`. In Lean is only the theorem
-on product vacua with two scales that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`).
+**Status, 2026-12-26.** The case of zero mass is not proved. In Lean are the abstract theorem on the gap above several local patterns (`LGT.PatternGap.exists_gap`, [two_pattern_gap.md](two_pattern_gap.md)), the theorem on product vacua with two scales
+that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum`), and the case of masses that are small against the hopping but not against `J` (section 4.7). The rest is a paper analysis, unrefereed.
+For zero mass the proof of [two_pattern_gap.md](two_pattern_gap.md) replaces 4.4 and 4.5: it uses no walls as variables, no spin networks and no signs, and treats all `N ≥ 3` at once. The route of 4.4 and 4.5, with the signs of 4.5, remains as a second one.
+The effective model of sections 2 and 3 is computed and checked numerically.
 
 ## 1. Model and claim
 
@@ -12,7 +13,7 @@ on product vacua with two scales that 4.5 needs (`LGT.ProductVacuum.IsTwoScale.e
 
 `E₁ = (g²/2) C_F = g² (N² - 1)/(4 N)` is the energy of a link with one unit of flux, `V` the number of vertices, `x = (t + b)/E₁`.
 
-**Claim.** Let `N ≥ 3`, `D ≥ 1`, and `b ≤ K t`. There is `x₀(N, D, K) > 0` such that for `0 < x ≤ x₀`, on the gauge-invariant states: there are exactly two eigenvalues, `E₀ ≤ E₀'`, with `E₀' - E₀ ≤ C e^{-c L}`, `L` the shortest side, and all others are at least
+**Claim.** Let `N ≥ 3`, `D ≥ 1`, and `b ≤ K t`. There is `x₀(N, D, K) > 0` such that for `0 < x ≤ x₀`, on the gauge-invariant states: there are exactly two eigenvalues, `E₀ ≤ E₀'`, with `E₀' - E₀ ≤ C V e^{-c V}`, `V` the number of vertices, and all others are at least
 `2 D J (1 - ε(x))` above `E₀`, where
 
 `J = N t²/E₁ = 4 N² t²/((N² - 1) g²)`
@@ -98,7 +99,8 @@ an off-diagonal term as in every weak perturbation. So the subtraction is exact 
 `k = N/2`, an isometry on one vertex that commutes with `C`. In the variables `w_e = [s_x, s_y` against the vacuum pattern`]`, together with the labels relative to the spin, a local operator that commutes with `C` is again local. The compatibility of the labels and the closure of the walls are constraints that the terms conserve; extend the terms by zero to all labels, as for the torus
 in [torus_degeneracy.md](torus_degeneracy.md). **The two vacua are now one product vacuum**, and all other states have a wall, of energy `J`, or flux, of energy `E₁`. The lowest closed wall surrounds one vertex and costs `2 D J`.
 
-The states even and odd under `C` give the same operator, up to a sign for the terms that flip the spin of one chosen vertex. That vertex can be moved, since `s_x s_y` is a product of walls. So the two ground energies differ by `C e^{-c L}`, by the argument of `LGT.AbelianDuality.IsWeaklyCoupled.abs_energy_sub_le`, and a local operator that commutes with `C` does not distinguish them.
+The states even and odd under `C` give the same operator, up to a sign for the terms that flip the spin of one chosen vertex. That vertex can be moved, since `s_x s_y` is a product of walls. The ground energies are analytic in the couplings of the terms, and they agree if all terms at some vertex are switched off, whichever it is. By the Schwarz lemma, once for each of about `V/(k d)` vertices,
+the two ground energies differ by `C V e^{-c V}` (`LGT.ProductVacuum.IsTwoScale.norm_energy_sub_le`): all spins must be flipped to go from one vacuum to the other. A local operator that commutes with `C` does not distinguish them.
 
 **4.5 The expansion.** The theorem in the library (`LGT.ProductVacuum.IsWeakPerturbationOn`) has one scale: all terms small against the *least* energy of a site. This is not enough. The version with two scales is `LGT.ProductVacuum.IsTwoScale.exists_isDressedVacuum` (`Reduction/ProductVacuum/RelativeGap.lean`, for finitely many states of a site). Give every link with flux the weight `ω = x^a`, `a > 0` small. In the weighted norm the terms of 4.2 are
 
@@ -108,6 +110,8 @@ The states even and odd under `C` give the same operator, up to a sign for the t
 
 *Fermions.* For even `N` empty and full vertices are both even, the sign of an exchange depends on the vertices with `0 < k < N` only, which carry flux, and it is `C`-invariant, so the exchange factor of the library should do. For odd `N` a full vertex is odd, and the sign between two distant excitations depends on the interior of a wall, where nothing is excited. Then the creation operators cannot be
 multiplications in the variables `w`. They have to be even fermion operators that contain `C` restricted to the interior of a wall, which commutes with the terms inside by the symmetry. I checked the commutation relations for such operators, not the estimates. **This is the least secure step, and it concerns `SU(3)`.**
+A form that fits the library: let `C_X` be the product over `x ∈ X` of the particle-hole operators of the vertices, `X(w)` the set of the flipped vertices, read off the walls `w` along a tree from one vertex; it is linear in `w` and defined also for walls that are not closed. Then `C_X C_Y = c(X, Y) C_{X△Y}`, and `σ(w, w') = c(X(w), X(w'))` is an exchange factor
+(`LGT.ProductVacuum.ExchangeFactor`). An even operator on `S` that commutes with `C` commutes with `C_X` if no wall of `X` meets `S`, and the configurations of even total fermion parity are central, which is all that the theorem needs. The combination with coloured vertices is not worked out.
 
 **4.6 A mass of either sign.** Add `m Σ_x (-1)^x ψ†_x ψ_x`, `0 < |m| ≤ J`. It favours one vacuum. Relative to that, the term is a sum of energies `|m| k ≥ 0` of the vertices, so in the joint variables spins and walls it is a further diagonal energy `|m| N` for a flipped vertex. The dressing adds terms of size `|m| x²` to flipped vertices, small against `|m| N`, and terms from low to high of size `|m| x`,
 which the weight `ω` makes small against `J` if `|m| ≤ J`. All other states have a wall, or the whole lattice is flipped. So there is **one** ground state with the gap
@@ -115,6 +119,10 @@ which the weight `ω` makes small against `J` if `|m| ≤ J`. All other states h
 `(1 - ε(x)) min(2 D J, |m| N V)`.
 
 For fixed `m ≠ 0` this is bounded below uniformly in the volume, and it is at least `J` as soon as `V ≥ J/(N |m|)` up to a constant.
+
+**4.7 A mass that is not small against `J`: proved.** With `|m| ≥ c J` nothing of 4.1–4.5 is needed. On *all* states, without Gauss' law, the vacuum of the staggered mass without flux is a product state; an excited vertex costs `|m|`, a link with flux `E₁`, and a hop from a link without flux always leaves flux. So the theorem with two scales applies directly to the undressed
+Hamiltonian, for every `N ≥ 2`, and gives the gap `(3/4) |m|` if `t² ≪ |m| E₁` and `b t⁴ ≪ |m|⁴ E₁` (`LGT.YangMills.exists_fermionEntropy_le_torus_lightQuarks`, `Examples/LightQuarks.lean`, with constants). Without plaquettes this is `|m| ≥ c J`. With `b = 1/(2 g²)` and `t` fixed it is `|m| ≥ c/g`, while `J` is of the order `1/g²`: the condition with `b` comes from the weight and not from the
+physics, and one dressing with respect to the plaquettes should remove it. The case `0 < |m| ≪ J` needs the theorem with two patterns.
 
 ## 5. Consequences for the area law
 
