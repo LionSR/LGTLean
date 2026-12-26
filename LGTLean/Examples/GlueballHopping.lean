@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Models.YangMills.PlaquettePairsSU2
+import LGTLean.Models.YangMills.WaveConjugation
 
 /-!
 # The hopping of the glueball of `SU(2)`
@@ -22,9 +23,10 @@ only. So the glueball moves from a plaquette to the plaquettes that have a link 
 The value is that of the second order of perturbation theory. The glueball at `q` can disappear and
 one appear at `p`, in either order: by way of the state without flux with the denominator `-3 a`, or
 by way of the state of both plaquettes, with the denominator `3 a` if they have no common link. The
-two terms then cancel. If there is a common link, its two fluxes combine to spin `0` or spin `1`, the
-denominators are `3 a / 2` and `7 a / 2`, and
-`(1/4) / (3 a / 2) + (3/4) / (7 a / 2) - 1 / (3 a) = 1 / (21 a)` remains (`LGTLean/Models/YangMills/PlaquettePairsSU2.lean`).
+two terms then cancel. If there is a common link, its two fluxes combine to spin `0` or spin `1`,
+the denominators are `3 a / 2` and `7 a / 2`, and
+`(1/4) / (3 a / 2) + (3/4) / (7 a / 2) - 1 / (3 a) = 1 / (21 a)` remains
+(`LGTLean/Models/YangMills/PlaquettePairsSU2.lean`).
 
 In two dimensions the matrix gives the dispersion relation
 (`LGTLean/Examples/GlueballSquareLattice.lean`).
@@ -100,6 +102,41 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   (hT : IsColourBasis T) {L D : ℕ} [NeZero L]
 
 include hb hT
+
+/-- **The complex conjugation for `SU(2)`** commutes with the Hamiltonian and with every plaquette
+`tr U_p`, since `tr U_p` is real. -/
+private theorem exists_conjugation_two (β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ) (a : ℝ) :
+    ∃ J : ConfigL2 ((Fin D → ZMod L) × Fin D) κ →ₗ⋆[ℂ] ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
+      (∀ u w, ⟪J u, J w⟫_ℂ = ⟪w, u⟫_ℂ) ∧ (∀ w, J (J w) = w) ∧
+      (∀ w ∈ invariantLinks b (hypercubicTorus L D),
+        J w ∈ invariantLinks b (hypercubicTorus L D)) ∧
+      (∀ w z : ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
+        (∀ x, z x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * w x + (∑ p : PlaquetteIndex L D,
+          hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) w x) →
+        ∀ x, J z x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * J w x + (∑ p : PlaquetteIndex L D,
+          hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (J w) x) ∧
+      ∀ (p : PlaquetteIndex L D) w, J (hb.loopOperator (orientedSteps p false) w) =
+        hb.loopOperator (orientedSteps p false) (J w) := by
+  have := isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ)
+  obtain ⟨J, h1, h2, h3, h4, h5⟩ := hb.exists_conjugation hT specialUnitaryHom_injective
+    (hypercubicTorus L D)
+  refine ⟨J, h1, h2, h3, fun w z hz x ↦ ?_, fun p w ↦ ?_⟩
+  · have h6 := h4 (fun _ ↦ a) w (z - (∑ p : PlaquetteIndex L D,
+      hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) w) (fun x ↦ by
+        rw [lp.coeFn_sub, Pi.sub_apply, hz, add_sub_cancel_right]) x
+    rw [map_sub, h5 (fun p : PlaquetteIndex L D ↦ β p.2) (hypercubicSquares L D) w, lp.coeFn_sub,
+      Pi.sub_apply] at h6
+    exact sub_eq_iff_eq_add.1 h6
+  · have h6 := h5 (P := Unit) (fun _ ↦ 1) (fun _ ↦ hypercubicSquares L D p) w
+    have h7 : ∀ w, (∑ _p : Unit, hb.magneticOperator 1 (hypercubicSquares L D p).2.steps) w =
+        (2 : ℂ) • hb.loopOperator (orientedSteps p false) w := fun w ↦ by
+      rw [Finset.univ_unique, Finset.sum_singleton, hb.magneticOperator_two, Complex.one_re,
+        mul_one]
+      norm_num
+    rw [h7, h7, map_smulₛₗ] at h6
+    have h8 : starRingEnd ℂ 2 = 2 := Complex.conj_ofNat 2
+    rw [h8] at h6
+    exact smul_right_injective _ (two_ne_zero' ℂ) h6
 
 omit [μ.IsMulLeftInvariant] in
 /-- The first order vanishes for `SU(2)`, so a statement that assumes this holds. -/
@@ -182,6 +219,8 @@ structure IsLinkBasis.IsGlueballBand (β : {μν : Fin D × Fin D // μν.1 < μ
     hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (Φ q) x = ∑ p, t p q * Φ p x
   /-- The matrix `t` is Hermitian. -/
   isHermitian : t.IsHermitian
+  /-- The matrix `t` is real. -/
+  im_eq_zero : ∀ p q, (t p q).im = 0
   /-- The factors `λ_v` are phases. -/
   norm_phase : ∀ v, ‖lam v‖ = 1
   /-- The translation by `v` multiplies the ground state by `λ_v`. -/
@@ -241,7 +280,8 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   refine ⟨x₀, 3 * K, g, hx₀, by positivity, hg0, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
-  obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ :=
+  obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
+    hreal⟩ :=
     H hL ha hθ hθx hβ (m := m) (by rw [hm]; convert (mul_one _).symm)
   have hc3' : 4 * fundamentalCasimir (Fin 2) = 3 := by
     rw [fundamentalCasimir_two]; norm_num
@@ -249,6 +289,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
   have h15' := hopping_le (β := β) (a := a) (K := K) (K' := 3 * K) (y := θ ^ 3 / a ^ 2) (t := t)
     (e := ((E 0 + 4 * a * fundamentalCasimir (Fin 2) : ℝ) : ℂ)) hb hT hgapT.pos hc3' hL ha
     (by linarith) (by positivity) (fun i j ↦ by convert h16 i j)
+  obtain ⟨J, j1, j2, j3, j4, j5⟩ := exists_conjugation_two (L := L) hb hT β a
   obtain ⟨k1, k2, k3, k4⟩ := reindex_unit h6 h7 h8 h9
   refine ⟨Ψ, E, fun p ↦ Φ (p, ()), .of fun p q ↦ t (p, ()) (q, ()), lam, ?_⟩
   exact
@@ -261,6 +302,7 @@ private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
       span_eq := k2
       basis_eigen := k3
       isHermitian := k4
+      im_eq_zero := fun p q ↦ hreal J j1 j2 j3 j4 (fun p _ ↦ j5 p) (p, ()) (q, ())
       norm_phase := h11
       shift_vacuum := h12
       shift_basis := fun v p ↦ h13 v p ()
