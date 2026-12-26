@@ -21,7 +21,8 @@ smaller subspace with the same properties, for example in a sector of a conserve
 
 The spaces of local operators with symmetries satisfy the hypothesis on the operators on few sites
 for all sets of sites, if every site has an energy that vanishes only in the state of `p`
-(`LGT.PatternGap.isPatternSpace_of_single`).
+(`LGT.PatternGap.isPatternSpace_of_single`). The supports may be restricted to a class of sets that
+contains the unions of its sets that meet (`LGT.PatternGap.isPatternSpace_of_single_of_class`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -43,20 +44,26 @@ variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] {h : B → (𝔼 
   {q : 𝔼 → κ → ZMod 2} {r : 𝔼 → 𝔼 → Prop} [DecidableRel r]
   {𝒲 : Set (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)} {p : 𝔼 → κ}
 
-/-- **The local operators above one pattern**: a configuration without energy inside `X` agrees on
-`X` with `p`, so that every local operator is a number there. -/
-theorem isPatternSpace_of_single [Fintype B] (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) q r)
+/-- **The local operators above one pattern, with supports in a class `𝒮`** that contains the unions
+of its sets that meet, for example the connected sets: for `X ∈ 𝒮` a configuration without energy
+inside `X` agrees on `X` with `p`, so that every local operator is a number there. -/
+theorem isPatternSpace_of_single_of_class [Fintype B] {𝒮 : Set (Finset 𝔼)}
+    (h𝒮 : ∀ X ∈ 𝒮, ∀ Y ∈ 𝒮, (X ∩ Y).Nonempty → X ∪ Y ∈ 𝒮) (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) q r)
     (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
     (hh : ∀ b x y, (∀ e ∈ I b, x e = y e) → h b x = h b y)
     (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h b x = h b y)
-    (hp : ∀ (X : Finset 𝔼) x, (∀ b, I b ⊆ X → h b x = 0) → ∀ e ∈ X, x e = p e) (n₀ : ℕ) :
-    IsPatternSpace h I (symmetricSpace h I q r Set.univ 𝒲) n₀ where
-  toIsLocalSpace := isLocalSpace_symmetricSpace hr (fun _ _ _ _ _ ↦ Set.mem_univ _) hC
+    (hp : ∀ X ∈ 𝒮, ∀ x, (∀ b, I b ⊆ X → h b x = 0) → ∀ e ∈ X, x e = p e) (n₀ : ℕ) :
+    IsPatternSpace h I (symmetricSpace h I q r 𝒮 𝒲) n₀ where
+  toIsLocalSpace := isLocalSpace_symmetricSpace hr h𝒮 hC
     fun _ hX _ hA ↦ ((mem_symmetricSpace hX).1 hA).2.1
   diagonal_mul _ _ hA _ _ hD := diagonal_mul_mem_symmetricSpace hh hCh hA hD
   scalar X _ A hA hAs := by
     classical
-    have hX : X ∈ (Set.univ : Set (Finset 𝔼)) := Set.mem_univ X
+    by_cases hX : X ∈ 𝒮
+    swap
+    · refine ⟨0, ?_, by simpa using hA⟩
+      rw [eq_zero_of_mem_symmetricSpace hX hA]
+      simp [patternPart]
     obtain ⟨hA1, hA2, hA3⟩ := (mem_symmetricSpace hX).1 hA
     have hreal : ((A (ketL2 p) p).re : ℂ) = A (ketL2 p) p := by
       refine Complex.conj_eq_iff_re.1 ?_
@@ -88,7 +95,7 @@ theorem isPatternSpace_of_single [Fintype B] (hr : IsOddOrder (X := fun _ : 𝔼
     · rw [ite_eq_right hy, map_zero, map_zero]
       simp
     rw [ite_eq_left hy, labelCut_apply]
-    have hyp := hp X y ((hcut y).1 hy)
+    have hyp := hp X hX y ((hcut y).1 hy)
     by_cases hxy : x = y
     · subst hxy
       rw [ite_eq_left hy, ketL2_apply, ite_eq_left rfl, mul_one]
@@ -97,13 +104,24 @@ theorem isPatternSpace_of_single [Fintype B] (hr : IsOddOrder (X := fun _ : 𝔼
       split_ifs with hx
       swap
       · rfl
-      have hxp := hp X x ((hcut x).1 hx)
+      have hxp := hp X hX x ((hcut x).1 hx)
       by_cases hout : ∃ e ∉ X, x e ≠ y e
       · exact apply_eq_zero_of_mem_fermionRegion hA1 hout
       push Not at hout
       exact (hxy (funext fun e ↦ by
         by_cases he : e ∈ X
         exacts [(hxp e he).trans (hyp e he).symm, hout e he])).elim
+
+/-- **The local operators above one pattern**: a configuration without energy inside `X` agrees on
+`X` with `p`, so that every local operator is a number there. -/
+theorem isPatternSpace_of_single [Fintype B] (hr : IsOddOrder (X := fun _ : 𝔼 ↦ κ) q r)
+    (hC : ∀ U ∈ 𝒲, U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (hh : ∀ b x y, (∀ e ∈ I b, x e = y e) → h b x = h b y)
+    (hCh : ∀ U ∈ 𝒲, ∀ b x y, U (ketL2 y) x ≠ 0 → h b x = h b y)
+    (hp : ∀ (X : Finset 𝔼) x, (∀ b, I b ⊆ X → h b x = 0) → ∀ e ∈ X, x e = p e) (n₀ : ℕ) :
+    IsPatternSpace h I (symmetricSpace h I q r Set.univ 𝒲) n₀ :=
+  isPatternSpace_of_single_of_class (fun _ _ _ _ _ ↦ Set.mem_univ _) hr hC hh hCh
+    (fun X _ ↦ hp X) n₀
 
 end Space
 
