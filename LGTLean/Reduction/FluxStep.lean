@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.ConjugationBound
 import LGTLean.Reduction.EnergyStage
+import LGTLean.Reduction.NormLocal
 
 /-!
 # One local Schrieffer–Wolff step above a degenerate low space
@@ -172,7 +173,8 @@ theorem hasEnergyCommutator_fluxGenerator (h𝒞 : IsPatternSpace h I 𝒞 n₀)
 /-- **One local Schrieffer–Wolff step above a degenerate low space**, with the second order split
 off. The unitary operator preserves every closed subspace that the local operators preserve, and
 changes local observables by quasi-local operators of the size `u / δ`. Its conjugates by the
-operators `Φ` of `LGT.PatternGap.HasConjBound` have a norm of at most `e^{2 u |𝔼|}`. -/
+operators `Φ` of `LGT.PatternGap.HasConjBound` have a norm of at most `e^{2 u |𝔼|}`, and its inverse
+is quasi-local in the norm (`LGT.PatternGap.HasLocalInverse`). -/
 theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hk0 : ∀ X, 0 ≤ k X)
@@ -189,7 +191,7 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocalAbove h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U ∧
-      HasConjBound 𝒞 c (2 * u) U := by
+      HasConjBound 𝒞 c (2 * u) U ∧ HasLocalInverse 𝒞 c (2 * δ) (132 * (u / δ)) U := by
   classical
   have ha0 : 0 ≤ a := hu0.trans hua
   have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
@@ -236,6 +238,10 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
   have hsmall : 12 * Real.exp 1 * (2 * u) / δ ≤ 1 / 2 := by
     rw [div_le_iff₀ hδ]
     nlinarith [mul_le_mul_of_nonneg_right he hu0]
+  have hsize : 24 * Real.exp 1 * (2 * u) / δ ≤ 132 * (u / δ) := by
+    calc 24 * Real.exp 1 * (2 * u) / δ = Real.exp 1 * (48 * (u / δ)) := by ring
+      _ ≤ 2.72 * (48 * (u / δ)) := mul_le_mul_of_nonneg_right he (by positivity)
+      _ ≤ _ := by linarith [show 0 ≤ u / δ by positivity]
   have how' : HasWeight (c - δ) o (2 * u) := how.mono ho0 (by linarith) le_rfl
   let z₁ : ℕ → ℝ := fun n ↦ ((n + 1).factorial : ℝ)⁻¹
   let z₂ : ℕ → ℝ := fun n ↦ ((n + 1).factorial : ℝ)⁻¹ - ((n + 2).factorial : ℝ)⁻¹
@@ -298,7 +304,7 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         (HasColumn.add (hW₁b.column Z) (hW₂b.column Z) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
     fun Z ↦ (hW₁a Z).add (hW₂a Z), fun e ↦ ?_, ⟨hU, fun ψ φ hφ x ↦ ?_, fun ψ φ hφ ↦ ?_⟩,
-    ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_⟩
   · -- the size of the terms of higher order
     have h1 := (hW₁w.add hW₂w) e
     rw [show c - δ - δ = c - 2 * δ by ring] at h1
@@ -357,13 +363,11 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
   · -- the local observables
     refine fun 𝒞' h𝒞' hle ↦ (isQuasiLocal_exp h𝒞' hJ (fun X ↦ hle X (hSm X)) hSs ho0
       hSo (by linarith) hδ how
-      (by positivity) hsmall).mono (by linarith) ?_
-    calc 24 * Real.exp 1 * (2 * u) / δ = Real.exp 1 * (48 * (u / δ)) := by ring
-      _ ≤ 2.72 * (48 * (u / δ)) := mul_le_mul_of_nonneg_right he (by positivity)
-      _ ≤ _ := by linarith [show 0 ≤ u / δ by positivity]
+      (by positivity) hsmall).mono (by linarith) hsize
   · exact (isNearlyLocal_exp hSm hSs ho0 hSo (by linarith) how).mono (by linarith)
   · exact hasConjBound_exp hSm hSs ho0
       (fun X ↦ norm_le_of_hasColumn (hSs X) (ho0 X) (hSo X).column) how
+  · exact hasLocalInverse_exp hSm hSs ho0 hSo hδ (by linarith) how (by positivity) hsmall hsize
 
 end PatternGap
 

@@ -38,6 +38,24 @@ theorem hasSum_diagonal_inner {X : Type*} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, 
   rw [hA, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     ← Complex.ofReal_mul, Complex.ofReal_re]
 
+/-- The mean of a function with values in `[0, 1]` that vanishes unless the energy is at least
+`Δ₀`. -/
+theorem tsum_mul_le_div {X : Type*} {φ : ℓ²(X, ℂ)} {w g : X → ℝ} {D Δ₀ : ℝ}
+    (hsum : Summable fun x ↦ w x * ‖φ x‖ ^ 2) (hD : ∑' x, w x * ‖φ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
+    (hw : ∀ x, 0 ≤ w x) (hg0 : ∀ x, 0 ≤ g x) (hg1 : ∀ x, g x ≤ 1)
+    (hgap : ∀ x, φ x ≠ 0 → g x = 0 ∨ Δ₀ ≤ w x) : ∑' x, g x * ‖φ x‖ ^ 2 ≤ D / Δ₀ := by
+  have h1 : ∀ x, g x * ‖φ x‖ ^ 2 ≤ w x * ‖φ x‖ ^ 2 / Δ₀ := fun x ↦ by
+    by_cases h0 : φ x = 0
+    · simp [h0]
+    rcases hgap x h0 with h8 | h8
+    · rw [h8, zero_mul]
+      exact div_nonneg (mul_nonneg (hw x) (sq_nonneg _)) hΔ₀.le
+    · rw [mul_div_right_comm]
+      exact mul_le_mul_of_nonneg_right ((hg1 x).trans ((one_le_div hΔ₀).2 h8)) (sq_nonneg _)
+  exact (Summable.tsum_le_tsum h1 (Summable.of_nonneg_of_le
+    (fun x ↦ mul_nonneg (hg0 x) (sq_nonneg _)) h1 (hsum.div_const Δ₀))
+      (hsum.div_const Δ₀)).trans (tsum_div_const.trans_le (div_le_div_of_nonneg_right hD hΔ₀.le))
+
 /-- **A vector that avoids all but one of the configurations.** In the span of the orthonormal `Ψ_i`
 there is a unit vector `w` such that `U w` vanishes on all `p_i`, `i ≠ i₀`. -/
 theorem exists_unit_mem_span {X ι : Type*} [Fintype ι] [DecidableEq ι] {Ψ : ι → ℓ²(X, ℂ)}
@@ -73,8 +91,10 @@ theorem exists_unit_mem_span {X ι : Type*} [Fintype ι] [DecidableEq ι] {Ψ : 
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {J : ℝ} {𝒞 𝒞₁ : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
 
-/-- **The mean of a local density** in the state `U₁* χ`. -/
-theorem tsum_density_le {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {c c' r s q D Δ₀ : ℝ} {k : ℕ}
+/-- **The mean of a local density** in the state `U₁* χ`, from its mean in the state `U₂ χ` and
+the mean of every single energy there. -/
+theorem tsum_density_le_of_local {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {c c' r s q D M₀ : ℝ} {k : ℕ}
     (hJ : 0 < J) (hpos : ∀ b x, 0 ≤ h b x) (hc : 0 ≤ c) (hc' : 0 < c') (hr : 0 ≤ r) (hs : 0 ≤ s)
     (hq0 : 0 ≤ q)
     (hq : ∀ X : Finset 𝔼, ((Finset.univ.filter fun b ↦ I b ⊆ X).card : ℝ) ≤ q * X.card)
@@ -83,14 +103,11 @@ theorem tsum_density_le {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 
     {g : (𝔼 → κ) → ℝ} (hA : ∀ ψ x, A ψ x = (g x : ℂ) * ψ x) (hg0 : ∀ x, 0 ≤ g x)
     (hg1 : ∀ x, g x ≤ 1) {X₀ : Finset 𝔼} (hX₀ : X₀.Nonempty) (hk : X₀.card ≤ k) (hAm : A ∈ 𝒞 X₀)
     {e : 𝔼} (hAe : ∀ X, e ∉ X → ∀ T ∈ 𝒞₁ X, Commute T A) {χ : ConfigL2 𝔼 κ} (hχ : ‖χ‖ = 1)
-    (hsum : Summable fun x ↦ (∑ b, h b x) * ‖U₂ χ x‖ ^ 2)
-    (hD : ∑' x, (∑ b, h b x) * ‖U₂ χ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
-    (hgap : ∀ x, U₂ χ x ≠ 0 → g x = 0 ∨ Δ₀ ≤ ∑ b, h b x) :
+    (hD0 : 0 ≤ D) (hbs : ∀ b, Summable fun x ↦ h b x * ‖U₂ χ x‖ ^ 2)
+    (hD : ∀ b, ∑' x, h b x * ‖U₂ χ x‖ ^ 2 ≤ D) (hM : ∑' x, g x * ‖U₂ χ x‖ ^ 2 ≤ M₀) :
     ∑' x, g x * ‖star U₁ χ x‖ ^ 2 ≤
-      D / Δ₀ + r * Real.exp (c * k) * (q * D / (c' * J) + 1) + s := by
+      M₀ + r * Real.exp (c * k) * (q * D / (c' * J) + 1) + s := by
   have hU2 : ∀ ψ, star U₂ (U₂ ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU₂).1
-  have hE0 : ∀ x, 0 ≤ ∑ b, h b x := fun x ↦ Finset.sum_nonneg fun b _ ↦ hpos b x
-  have hD0 : 0 ≤ D := (tsum_nonneg fun x ↦ mul_nonneg (hE0 x) (sq_nonneg _)).trans hD
   have hφ : ‖U₂ χ‖ = 1 := by
     rw [← hχ, @norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ,
       ← ContinuousLinearMap.adjoint_inner_right]
@@ -122,14 +139,9 @@ theorem tsum_density_le {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 
   have h2 := (Complex.abs_re_le_norm _).trans (h1.trans (mul_le_of_le_one_right hs hA1))
   rw [Complex.sub_re] at h2
   -- the frame of `U₂`
-  have hbs : ∀ b, Summable fun x ↦ h b x * ‖U₂ χ x‖ ^ 2 := fun b ↦
-    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _))
-      (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x)
-        (Finset.mem_univ b)) (sq_nonneg _)) hsum
   have hbD : ∀ b, ∑' x, h b x * ‖U₂ χ x‖ ^ 2 ≤ D * ‖U₂ χ‖ ^ 2 := fun b ↦ by
     rw [hφ, one_pow, mul_one]
-    exact ((hbs b).tsum_le_tsum (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum
-      (fun b _ ↦ hpos b x) (Finset.mem_univ b)) (sq_nonneg _)) hsum).trans hD
+    exact hD b
   have h3 := hQ.abs_inner_sub_le hJ hpos hc' hq hX₀ hAm hAs (by positivity) hAcol hD0 hbs hbD
   rw [hU2, hφ, one_pow, mul_one] at h3
   have h4 : r * (1 / J) * Real.exp (c * X₀.card) * (q * D / c' + J) ≤
@@ -139,19 +151,35 @@ theorem tsum_density_le {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 
     rw [h5]
     have h6 : (X₀.card : ℝ) ≤ k := by exact_mod_cast hk
     gcongr
-  -- the weight of the other configurations
-  have h7 : (⟪U₂ χ, A (U₂ χ)⟫_ℂ).re ≤ D / Δ₀ := by
-    refine (hasSum_le (fun x ↦ ?_) (hasSum_diagonal_inner hA (U₂ χ))
-      (hsum.hasSum.div_const Δ₀)).trans (div_le_div_of_nonneg_right hD hΔ₀.le)
-    by_cases h0 : U₂ χ x = 0
-    · simp [h0]
-    rcases hgap x h0 with h8 | h8
-    · rw [h8, zero_mul]
-      exact div_nonneg (mul_nonneg (hE0 x) (sq_nonneg _)) hΔ₀.le
-    · rw [mul_div_right_comm]
-      exact mul_le_mul_of_nonneg_right ((hg1 x).trans ((one_le_div hΔ₀).2 h8)) (sq_nonneg _)
+  rw [(hasSum_diagonal_inner hA (U₂ χ)).tsum_eq] at hM
   rw [(hasSum_diagonal_inner hA (star U₁ χ)).tsum_eq]
   linarith [(abs_le.1 h2).2, (abs_le.1 h3).2]
+
+/-- **The mean of a local density** in the state `U₁* χ`. -/
+theorem tsum_density_le {U₁ U₂ A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {c c' r s q D Δ₀ : ℝ} {k : ℕ}
+    (hJ : 0 < J) (hpos : ∀ b x, 0 ≤ h b x) (hc : 0 ≤ c) (hc' : 0 < c') (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (hq0 : 0 ≤ q)
+    (hq : ∀ X : Finset 𝔼, ((Finset.univ.filter fun b ↦ I b ⊆ X).card : ℝ) ≤ q * X.card)
+    (hU₂ : U₂ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (hQ : IsQuasiLocal h I J 𝒞 c c' r U₂)
+    (hU₁ : U₁ ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (hN : IsNearlyLocal 𝒞₁ s U₁)
+    {g : (𝔼 → κ) → ℝ} (hA : ∀ ψ x, A ψ x = (g x : ℂ) * ψ x) (hg0 : ∀ x, 0 ≤ g x)
+    (hg1 : ∀ x, g x ≤ 1) {X₀ : Finset 𝔼} (hX₀ : X₀.Nonempty) (hk : X₀.card ≤ k) (hAm : A ∈ 𝒞 X₀)
+    {e : 𝔼} (hAe : ∀ X, e ∉ X → ∀ T ∈ 𝒞₁ X, Commute T A) {χ : ConfigL2 𝔼 κ} (hχ : ‖χ‖ = 1)
+    (hsum : Summable fun x ↦ (∑ b, h b x) * ‖U₂ χ x‖ ^ 2)
+    (hD : ∑' x, (∑ b, h b x) * ‖U₂ χ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
+    (hgap : ∀ x, U₂ χ x ≠ 0 → g x = 0 ∨ Δ₀ ≤ ∑ b, h b x) :
+    ∑' x, g x * ‖star U₁ χ x‖ ^ 2 ≤
+      D / Δ₀ + r * Real.exp (c * k) * (q * D / (c' * J) + 1) + s := by
+  have hE0 : ∀ x, 0 ≤ ∑ b, h b x := fun x ↦ Finset.sum_nonneg fun b _ ↦ hpos b x
+  have hD0 : 0 ≤ D := (tsum_nonneg fun x ↦ mul_nonneg (hE0 x) (sq_nonneg _)).trans hD
+  have hle : ∀ b x, h b x * ‖U₂ χ x‖ ^ 2 ≤ (∑ b, h b x) * ‖U₂ χ x‖ ^ 2 := fun b x ↦
+    mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x) (Finset.mem_univ b))
+      (sq_nonneg _)
+  have hbs : ∀ b, Summable fun x ↦ h b x * ‖U₂ χ x‖ ^ 2 := fun b ↦
+    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)) (hle b) hsum
+  exact tsum_density_le_of_local hJ hpos hc hc' hr hs hq0 hq hU₂ hQ hU₁ hN hA hg0 hg1 hX₀ hk hAm
+    hAe hχ hD0 hbs (fun b ↦ ((hbs b).tsum_le_tsum (hle b) hsum).trans hD)
+      (tsum_mul_le_div hsum hD hΔ₀ hE0 hg0 hg1 hgap)
 
 end PatternGap
 

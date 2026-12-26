@@ -59,7 +59,7 @@ namespace YangMills
 open MatterSites RepFunctions GaugeSystem
 
 /-- The constants of the theorem below. -/
-private theorem exists_mass_constants {B w₀ W S N C Δ₁ ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w₀)
+theorem exists_mass_constants {B w₀ W S N C Δ₁ ε : ℝ} (hB : 0 ≤ B) (hw₀ : 0 < w₀)
     (hW0 : 0 < W) (hS0 : 0 ≤ S) (hN0 : 0 < N) (hC : 0 < C) (hΔ₁ : 1 ≤ Δ₁) (hε : 0 < ε) :
     ∃ e₀ x₀ : ℝ, 0 < e₀ ∧ e₀ ≤ 1 ∧ 0 < x₀ ∧ ∀ {a θ m j : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a → 0 < m →
       m ≤ x₀ * θ → j = θ ^ 2 / (a * C) → W * θ ≤ e₀ * a ∧ 0 < j ∧ Δ₁ * j ≤ a * C / 4 ∧

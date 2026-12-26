@@ -119,8 +119,10 @@ variable [LinearOrder n] [Nonempty n] {s : V → Bool}
   {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
   {q : V → Finset n → ℂ} {r : V ↪ ℕ}
 
-/-- **The energies of the walls in a state `w`**, if the state `U₂ w` has the energy `D`. -/
-theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
+/-- **The energies of the walls in a state `w`**, if every single energy has a mean of at
+most `D` in the state `U₂ w`. -/
+theorem IsPatternEnergy.tsum_patternEnergy_le_of_local [Nontrivial V]
+    (hE : IsPatternEnergy n o u J Ji Je)
     (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
     (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
     (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
@@ -129,8 +131,9 @@ theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEner
     (hU₂ : U₂ ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
     (hQ : IsQuasiLocal (massEnergy Λ o u J Ji m s) (massSupport Λ) (J / Fintype.card n)
       (massSpace Λ o u J Ji q r 𝒲 C) c c' ρ U₂) {w : ConfigL2 (E ⊕ V) (κ × Finset n)}
-    (hw : ‖w‖ = 1) (hsum : Summable fun x ↦ (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2)
-    (hD : ∑' x, (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2 ≤ D)
+    (hw : ‖w‖ = 1) (hD0 : 0 ≤ D)
+    (hbs : ∀ b, Summable fun x ↦ massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2)
+    (hD : ∀ b, ∑' x, massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2 ≤ D)
     (b : E × Bool ⊕ (E ⊕ V)) :
     Summable (fun x ↦ patternEnergy Λ o u J Ji b x * ‖w x‖ ^ 2) ∧
       ∑' x, patternEnergy Λ o u J Ji b x * ‖w x‖ ^ 2 ≤
@@ -148,14 +151,6 @@ theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEner
     rw [← hw, @norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ,
       ← ContinuousLinearMap.adjoint_inner_right]
     exact congrArg (fun z ↦ √(RCLike.re ⟪w, z⟫_ℂ)) (hU2 w)
-  have hD0 : 0 ≤ D := (tsum_nonneg fun x ↦ mul_nonneg
-    (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)).trans hD
-  have hle : ∀ b x, massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2 ≤
-      (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2 := fun b x ↦
-    mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x) (Finset.mem_univ b))
-      (sq_nonneg _)
-  have hbs : ∀ b, Summable fun x ↦ massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2 := fun b ↦
-    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)) (hle b) hsum
   -- a link whose sites contain the support
   obtain ⟨e, he⟩ : ∃ e, patternSupport Λ b ⊆ hopSites Λ e := by
     rcases b with ⟨e, f⟩ | e | v
@@ -169,7 +164,7 @@ theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEner
     (X₀ := hopSites Λ e) ⟨.inl e, inl_mem_hopSites.2 rfl⟩
     (one_mem_massSpace hCC.2 (hopSites_mem_linkSupports e)) hD0 hbs fun b ↦ by
       rw [hφ, one_pow, mul_one]
-      exact ((hbs b).tsum_le_tsum (hle b) hsum).trans hD
+      exact hD b
   rw [hU2, hφ, one_pow, mul_one] at h5
   rw [hU2] at h4
   have h6 : ∀ x, patternEnergy Λ o u J Ji b x * ‖w x‖ ^ 2 ≤
@@ -190,6 +185,38 @@ theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEner
   refine add_le_add (mul_le_mul_of_nonneg_right h10 hD0) ?_
   refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hρ) h11
   exact mul_le_mul_of_nonneg_left hcard hc
+
+/-- **The energies of the walls in a state `w`**, if the state `U₂ w` has the energy `D`. -/
+theorem IsPatternEnergy.tsum_patternEnergy_le [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
+    (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
+    (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    (hm : 0 < m) {U₂ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    {c c' ρ D : ℝ} (hc : 0 ≤ c) (hc' : 0 < c') (hρ : 0 ≤ ρ)
+    (hU₂ : U₂ ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
+    (hQ : IsQuasiLocal (massEnergy Λ o u J Ji m s) (massSupport Λ) (J / Fintype.card n)
+      (massSpace Λ o u J Ji q r 𝒲 C) c c' ρ U₂) {w : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hw : ‖w‖ = 1) (hsum : Summable fun x ↦ (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2)
+    (hD : ∑' x, (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2 ≤ D)
+    (b : E × Bool ⊕ (E ⊕ V)) :
+    Summable (fun x ↦ patternEnergy Λ o u J Ji b x * ‖w x‖ ^ 2) ∧
+      ∑' x, patternEnergy Λ o u J Ji b x * ‖w x‖ ^ 2 ≤
+        12 * D + ρ * Real.exp (c * 3) * (4 * D / c' + J / Fintype.card n) := by
+  classical
+  have hpos : ∀ (b : (E × Bool ⊕ (E ⊕ V)) ⊕ V) (x : E ⊕ V → κ × Finset n),
+      0 ≤ massEnergy Λ o u J Ji m s b x := by
+    rintro (b | v) x
+    exacts [hE.nonneg b x, mul_nonneg hm.le (defect_nonneg v x)]
+  have hD0 : 0 ≤ D := (tsum_nonneg fun x ↦ mul_nonneg
+    (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)).trans hD
+  have hle : ∀ b x, massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2 ≤
+      (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ w x‖ ^ 2 := fun b x ↦
+    mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x) (Finset.mem_univ b))
+      (sq_nonneg _)
+  have hbs : ∀ b, Summable fun x ↦ massEnergy Λ o u J Ji m s b x * ‖U₂ w x‖ ^ 2 := fun b ↦
+    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)) (hle b) hsum
+  exact hE.tsum_patternEnergy_le_of_local h𝒲 hC hs hconn hm hc hc' hρ hU₂ hQ hw hD0 hbs
+    (fun b ↦ ((hbs b).tsum_le_tsum (hle b) hsum).trans hD) b
 
 end MatterSites
 

@@ -85,8 +85,9 @@ theorem exists_wall_form (h𝒞 : IsPatternSpace h₁ I 𝒞 n₀) (hJ₁ : 0 < 
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocalAbove h₁ I J₁ 𝒞 c (c - 4 * δ) (1100 * a / δ) U ∧ IsNearlyLocal 𝒞 (8 * a) U ∧
-      HasConjBound 𝒞 (c - 4 * δ) (4 * a) U := by
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF, hql, hnl, hcb⟩ :=
+      HasConjBound 𝒞 (c - 4 * δ) (4 * a) U ∧
+      HasLocalInverse 𝒞 (c - 4 * δ) (4 * δ) (1100 * a / δ) U := by
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF, hql, hnl, hcb, hli⟩ :=
     exists_flux_steps h𝒞 hJ₁ hh htb ht.isSelfAdjoint_termFamily ht.patternPart_termFamily hτ ha0 hδ
       ha 1 (by push_cast; linarith)
   have hDs : ∀ X, IsSelfAdjoint (D X) := fun X ↦ by
@@ -101,10 +102,12 @@ theorem exists_wall_form (h𝒞 : IsPatternSpace h₁ I 𝒞 n₀) (hJ₁ : 0 < 
     (fun X ↦ by rw [hP X, ht.patternPart_commFamily_termFamily, hD2]) hℓ0 hL
   have hc' : c - 2 * ((1 : ℕ) + 1) * δ = c - 4 * δ := by push_cast; ring
   rw [hc'] at hs hℓw hql hcb
+  have hc'' : 2 * (((1 : ℕ) : ℝ) + 1) * δ = 4 * δ := by push_cast; ring
+  rw [hc', hc''] at hli
   have hw := hasWeight_convertedSize hM hJ₁ hJ₂ hs.weight hs.creator_weight hℓw
     (hdw.mono hd0 (by linarith : c - 4 * δ ≤ c) le_rfl)
   refine ⟨U, fun X ↦ T' X - D X, _, hconv, fun X ↦ (hs.isSelfAdjoint X).sub (hDs X), ?_, ?_, hF,
-    hql, hnl, hcb⟩
+    hql, hnl, hcb, hli⟩
   · refine hw.mono hconv.nonneg le_rfl (le_of_eq ?_)
     ring
   · rw [Finset.sum_sub_distrib, sub_add_cancel, ← sum_termFamily (s := s) (t := t)]

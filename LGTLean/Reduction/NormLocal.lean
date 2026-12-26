@@ -126,6 +126,46 @@ theorem isNormLocal_star_exp {B : Type*} [Fintype B] {h : B → (𝔼 → κ) �
     hρ hδ (hs.mono ho hρc le_rfl) hs0 hsδ
   exact IsQuasiLocal.mono h3 hc' hr
 
+/-- **The inverse of `U` is quasi-local in the norm** on every class of local operators that
+contains the spaces `𝒞_X`, at the rates between `ℓ` and `c`, with the loss `ℓ` of the rate. -/
+def HasLocalInverse (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) (c ℓ r : ℝ)
+    (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) : Prop :=
+  ∀ 𝒞' : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
+    IsLocalSpace (B := Empty) noEnergy noSupport 𝒞' → (∀ X, 𝒞 X ≤ 𝒞' X) →
+      ∀ ρ, ℓ ≤ ρ → ρ ≤ c → IsNormLocal 𝒞' ρ (ρ - ℓ) r (star U)
+
+theorem HasLocalInverse.mono {c c₁ ℓ ℓ₁ r r₁ : ℝ} {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU : HasLocalInverse 𝒞 c ℓ r U) (hc : c₁ ≤ c) (hℓ : ℓ ≤ ℓ₁) (hr : r ≤ r₁) :
+    HasLocalInverse 𝒞 c₁ ℓ₁ r₁ U := fun 𝒞' h𝒞' hle ρ hρ hρc ↦
+  IsQuasiLocal.mono (hU 𝒞' h𝒞' hle ρ (hℓ.trans hρ) (hρc.trans hc)) (by linarith) hr
+
+/-- The steps are undone in the opposite order. -/
+theorem HasLocalInverse.mul {c c' ℓ ℓ' r r' : ℝ} {U U' : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hU' : HasLocalInverse 𝒞 c' ℓ' r' U') (hU : HasLocalInverse 𝒞 c ℓ r U) (hc : c' ≤ c)
+    (hℓ : 0 ≤ ℓ) (hℓ' : 0 ≤ ℓ') (hr' : 0 ≤ r') :
+    HasLocalInverse 𝒞 c' (ℓ + ℓ') (r + r' * (1 + r)) (U' * U) := fun 𝒞' h𝒞' hle ρ hρ hρc ↦ by
+  rw [star_mul]
+  exact (IsQuasiLocal.mul (hU 𝒞' h𝒞' hle (ρ - ℓ') (by linarith) (by linarith))
+    (hU' 𝒞' h𝒞' hle ρ (by linarith) hρc) (by linarith) (by linarith) hr').mono (by linarith)
+      (le_of_eq (by ring))
+
+theorem hasLocalInverse_exp {B : Type*} [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
+    {J : ℝ} {S : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : Finset 𝔼 → ℝ}
+    (hS : ∀ X, S X ∈ 𝒞 X) (hSs : ∀ X, star (S X) = -S X) (ho : ∀ X, 0 ≤ o X)
+    (hSo : ∀ X, HasRaise h I J X (S X) (o X)) {c δ ℓ s r : ℝ} (hδ : 0 < δ) (hℓ : δ ≤ ℓ)
+    (hs : HasWeight c o s) (hs0 : 0 ≤ s) (hsδ : 12 * Real.exp 1 * s / δ ≤ 1 / 2)
+    (hr : 24 * Real.exp 1 * s / δ ≤ r) : HasLocalInverse 𝒞 c ℓ r (exp (∑ X, S X)) :=
+  fun 𝒞' h𝒞' hle ρ hρ hρc ↦ by
+    have h2 : star (exp (∑ X, S X)) = exp (∑ X, -S X) := by
+      rw [star_exp, star_sum]
+      exact congrArg exp (Finset.sum_congr rfl fun X _ ↦ hSs X)
+    rw [h2]
+    have h3 := isNormLocal_exp h𝒞' (S := fun X ↦ -S X) (o := o)
+      (fun X ↦ Submodule.neg_mem _ (hle X (hS X))) (fun X ↦ by rw [star_neg, hSs])
+      (fun X ↦ by rw [norm_neg]; exact norm_le_of_hasColumn (hSs X) (ho X) (hSo X).column)
+      (hℓ.trans hρ) hδ (hs.mono ho hρc le_rfl) hs0 hsδ
+    exact IsQuasiLocal.mono h3 (by linarith) hr
+
 /-- **The commutator of a transformed sum of local operators with a local operator**, with a bound
 that is linear in the number of the sites. -/
 theorem IsNormLocal.norm_commutator_le {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {c c' r α : ℝ}

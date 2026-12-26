@@ -2943,6 +2943,11 @@ Stage 16, started:
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
   `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
+- [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state
+  on the gauge-invariant states, for every compact matrix group and arbitrary masses (`Net/{ThermalPolymers,
+  ThermalPolymerSum,GibbsParts,RegionTrace}.lean`, `Reduction/ProductVacuum/{GasCorrelation,ThermalDecay,
+  FermionMatrixNet,GaussLattice}.lean`, `Examples/{GaussCells,ThermalDisorder,ThermalDisorderTorus}.lean`; record in
+  [`conjectures/thermal_disorder.md`](conjectures/thermal_disorder.md))
 - [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
   conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
@@ -4028,8 +4033,12 @@ with the theorems for larger masses, which use holes at the vertices with a nega
 The lifetime of the false vacuum (`Reduction/{NormLocal,FalseVacuumTerms,MetastableDynamics}.lean`), general theorems without
 a gauge theory: a state near the false vacuum is an exact eigenvector up to local terms that are exponentially small in the
 ratio of the wall energy to the mass (`LGT.PatternGap.exists_falseVacuum`), and the means of local operators in such a
-state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). Left: the instance for
-quarks with a small mass.
+state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). The instance for quarks
+with a small mass (`Examples/{MassiveFalseVacuum,TorusTermBalls,FalseVacuumLifetime}.lean`,
+`LGT.YangMills.exists_falseVacuum_lifetime_torus`): for `0 < m ≤ x₀ θ` and `m N ≤ j < 4 m N L^D` there is a gauge-invariant
+state with the wrong filling at every vertex whose local means are nearly constant up to times that are exponentially long in
+`j / (m N)`, uniformly in `L`. Open: the exponent `(j / m)^D`, section 8 of
+[`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
@@ -4037,8 +4046,10 @@ temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D 
 matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
 with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
 (`Examples/MasslessWalls.lean`), and reflection positivity of the numbers of fermions implies long-range order
-(`Examples/MasslessStaggeredOrder.lean`). Left: reflection positivity of the lattice theory, and the decay of
-correlations at higher temperature for the gauge theory (without it: `Reduction/ProductVacuum/ThermalDecay.lean`).
+(`Examples/MasslessStaggeredOrder.lean`). The decay of
+correlations at higher temperature is proved (`Examples/ThermalDisorderTorus.lean`). Below a cutoff of the electric energy
+reflection positivity is proved for a lattice with a reflection (`Models/YangMills/ReflectedTrace.lean`), with the form of the
+magnetic energy and of the gauge projection as hypotheses. Left: these two forms, the limit of the cutoff, the torus.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
