@@ -315,6 +315,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:hep-lat/9912038v1](https://arxiv.org/abs/hep-lat/9912038v1) | The Strongly Coupled 't Hooft Model on the Lattice | F. Berruto, G. Grignani, P. Sodano | `main.tex` | assumed 1991-2003 |
 | [arXiv:2010.15337v3](https://arxiv.org/abs/2010.15337v3) | Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States | B. Nachtergaele, R. Sims, A. Young | `main.tex` | arXiv nonexclusive |
 | [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
+| [arXiv:1305.1792v3](https://arxiv.org/abs/1305.1792v3) | Reflection Positivity for Majoranas | A. Jaffe, F. L. Pedrocchi | `RP_for_Majoranas.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:cond-mat/9410025v1](https://arxiv.org/abs/cond-mat/9410025v1) | The Flux-Phase of the Half-Filled Band | E. H. Lieb | `main.tex` | assumed 1991–2003 |
 | [arXiv:1410.0235v1](https://arxiv.org/abs/1410.0235v1) | Loop formulation of supersymmetric Yang-Mills quantum mechanics | Kyle Steinhauer, Urs Wenger | `lfoSYMQM.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2502.14421v2](https://arxiv.org/abs/2502.14421v2) | Bootstrapping SU(3) Lattice Yang-Mills Theory | Yuanhong Guo, Zeyu Li, Gang Yang, Guorui Zhu | `BootstrapSU3_JHEP_v2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/0001011v5](https://arxiv.org/abs/hep-lat/0001011v5) | Determinant of a new fermionic action on a lattice - (I) | A. Takami, T. Hashimoto, M. Horibe, A. Hayashi | `fdnm_qed_all.tex` | assumed 1991-2003 |

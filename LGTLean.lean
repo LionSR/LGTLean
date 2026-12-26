@@ -1502,6 +1502,7 @@ import LGTLean.Net.QuasiLocalPropagator
 import LGTLean.Net.RankOneLie
 import LGTLean.Net.RedundantInformation
 import LGTLean.Net.ReflectionMaximum
+import LGTLean.Net.ReflectionPositivity
 import LGTLean.Net.RegionRedundantInformation
 import LGTLean.Net.RegisterCircuit
 import LGTLean.Net.RegisterCorrelation
