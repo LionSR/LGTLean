@@ -38,6 +38,38 @@ theorem hasSum_diagonal_inner {X : Type*} {A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, 
   rw [hA, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     ← Complex.ofReal_mul, Complex.ofReal_re]
 
+/-- **A vector that avoids all but one of the configurations.** In the span of the orthonormal `Ψ_i`
+there is a unit vector `w` such that `U w` vanishes on all `p_i`, `i ≠ i₀`. -/
+theorem exists_unit_mem_span {X ι : Type*} [Fintype ι] [DecidableEq ι] {Ψ : ι → ℓ²(X, ℂ)}
+    (hΨ : Orthonormal ℂ Ψ) (U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) (p : ι → X) (i₀ : ι) :
+    ∃ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 ∧ ∀ i ≠ i₀, U w (p i) = 0 := by
+  let L : (ι → ℂ) →ₗ[ℂ] ({i // i ≠ i₀} → ℂ) :=
+    { toFun := fun c i ↦ ∑ k, c k * U (Ψ k) (p i)
+      map_add' := fun c c' ↦ funext fun i ↦ by
+        simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      map_smul' := fun z c ↦ funext fun i ↦ by
+        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum, mul_assoc] }
+  have h1 : LinearMap.ker L ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by
+    rw [Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card]
+    exact Fintype.card_subtype_lt (x := i₀) fun h ↦ h rfl)
+  obtain ⟨c, hc, hc0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h1
+  set y := ∑ k, c k • Ψ k with hy
+  have hyS : y ∈ Submodule.span ℂ (Set.range Ψ) := Submodule.sum_mem _ fun k _ ↦
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
+  have hy0 : y ≠ 0 := fun h ↦ hc0 (funext fun k ↦
+    Fintype.linearIndependent_iff.1 hΨ.linearIndependent c h k)
+  refine ⟨((‖y‖⁻¹ : ℝ) : ℂ) • y, Submodule.smul_mem _ _ hyS, ?_, fun i hi ↦ ?_⟩
+  · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hy0)]
+  · rw [map_smul]
+    change _ * U y (p i) = 0
+    have h2 : U y (p i) = L c ⟨i, hi⟩ := by
+      rw [hy, map_sum, lp.coeFn_sum, Finset.sum_apply]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [map_smul]
+      rfl
+    rw [h2, LinearMap.mem_ker.1 hc]
+    exact mul_zero _
+
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {J : ℝ} {𝒞 𝒞₁ : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
 

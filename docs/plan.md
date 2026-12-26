@@ -4011,8 +4011,10 @@ record in [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_g
 that does not close with the mass, or a vacuum and a false vacuum in a small volume, for every `0 < m ≤ x₀ θ`
 (`LGT.YangMills.exists_lowStates_torus_mass`). With a mass of either sign the staggered density
 in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
-`Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). Left: the entropy
-of the vacuum, and the comparison with the theorems for larger masses.
+`Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). The area
+law holds on the square torus with constants independent of the mass and the volume
+(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
+with the theorems for larger masses, which use holes at the vertices with a negative mass.
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
