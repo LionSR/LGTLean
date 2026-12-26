@@ -364,6 +364,46 @@ theorem fermionSites_symm (h : MatterLattice.IsLatticeSymmetry Λ plaq σV σE �
       Finset.map_singleton]
     rfl
 
+omit [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] hb htr in
+include hU hUl in
+/-- **The family of the couplings is invariant** under the symmetries of the lattice that preserve
+the couplings. -/
+theorem conjFamily_couplingFamily [Fintype P]
+    (h : MatterLattice.IsLatticeSymmetry Λ plaq σV σE σP)
+    (hβ : ∀ p, β (σP p) = β p) (ht : ∀ e, t (σE e) = t e) :
+    conjFamily (MatterLattice.siteEquiv σV σE) (fockSymmetry b Λ r σV σE)
+      (∑ i, couplingFamily b Λ plaq β t r i) = ∑ i, couplingFamily b Λ plaq β t r i := by
+  symm
+  have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
+  have hW := (Unitary.mem_iff.1 (fockSymmetry_mem_unitary (b := b) (Λ := Λ) (σV := σV)
+    (σE := σE) (n := n) r hU)).2
+  have hconj : ∀ i, fockSymmetry b Λ r σV σE * quarkTerm b Λ plaq β t r i *
+      star (fockSymmetry b Λ r σV σE) = quarkTerm b Λ plaq β t r (Equiv.sumCongr σP σE i) :=
+    fun i ↦ by
+      have h1 : fockSymmetry b Λ r σV σE * quarkTerm b Λ plaq β t r i =
+          quarkTerm b Λ plaq β t r (Equiv.sumCongr σP σE i) * fockSymmetry b Λ r σV σE :=
+        ContinuousLinearMap.ext fun ψ ↦ h.fermionSymmetry_fermionCoupling (fun _ ↦ rfl)
+          (fun _ ↦ rfl) r hF hUl hβ ht i ψ
+      rw [h1, mul_assoc, hW, mul_one]
+  funext X
+  change _ = fockSymmetry b Λ r σV σE * (∑ i, couplingFamily b Λ plaq β t r i)
+    (X.map (MatterLattice.siteEquiv σV σE).symm.toEmbedding) * star (fockSymmetry b Λ r σV σE)
+  rw [Finset.sum_apply, Finset.sum_apply, Finset.mul_sum, Finset.sum_mul,
+    ← Equiv.sum_comp (Equiv.sumCongr σP σE)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have h1 : fermionSites (Λ := Λ) plaq (Equiv.sumCongr σP σE i) = X ↔
+      fermionSites plaq i = X.map (MatterLattice.siteEquiv σV σE).symm.toEmbedding := by
+    rw [fermionSites_symm h]
+    constructor
+    · rintro rfl; rw [map_symm_perm]
+    · intro h2; rw [h2, map_perm_symm]
+  rw [couplingFamily, couplingFamily]
+  simp only [h1]
+  split_ifs
+  · exact (hconj i).symm
+  · rw [mul_zero, zero_mul]
+
 /-- **The energy of a filling is invariant under the symmetries of the lattice** that preserve the
 sublattices and the couplings. -/
 theorem fillingEnergy_comp_symm_of_eq [Fintype P]
@@ -371,7 +411,6 @@ theorem fillingEnergy_comp_symm_of_eq [Fintype P]
     (hu : ∀ g e k, u g (σE e) k = u g e k) (hβ : ∀ p, β (σP p) = β p) (ht : ∀ e, t (σE e) = t e)
     (ν : V → Bool) :
     fillingEnergy b plaq β t r hm (ν ∘ σV.symm) = fillingEnergy b plaq β t r hm ν := by
-  have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU
   have hW := isEnergySymmetry_fockSymmetry (b := b) (Λ := Λ) (o := o) (m₀ := m₀) (Ji := Ji) r hU
     hs hu
   have hy : fillingState n E o s (ν ∘ σV.symm) =
@@ -381,35 +420,9 @@ theorem fillingEnergy_comp_symm_of_eq [Fintype P]
     · rfl
     · change (o, fill n (s v || ν (σV.symm v))) = (o, fill n (s (σV.symm v) || ν (σV.symm v)))
       rw [← hs (σV.symm v), Equiv.apply_symm_apply]
-  have hconj : ∀ i, fockSymmetry b Λ r σV σE * quarkTerm b Λ plaq β t r i *
-      star (fockSymmetry b Λ r σV σE) = quarkTerm b Λ plaq β t r (Equiv.sumCongr σP σE i) :=
-    fun i ↦ by
-      have h1 : fockSymmetry b Λ r σV σE * quarkTerm b Λ plaq β t r i =
-          quarkTerm b Λ plaq β t r (Equiv.sumCongr σP σE i) * fockSymmetry b Λ r σV σE :=
-        ContinuousLinearMap.ext fun ψ ↦ h.fermionSymmetry_fermionCoupling (fun _ ↦ rfl)
-          (fun _ ↦ rfl) r hF hUl hβ ht i ψ
-      rw [h1, mul_assoc, hW.mul_star_self, mul_one]
-  have hT : ∑ i, couplingFamily b Λ plaq β t r i =
-      conjFamily (MatterLattice.siteEquiv σV σE) (fockSymmetry b Λ r σV σE)
-        (∑ i, couplingFamily b Λ plaq β t r i) := by
-    funext X
-    change _ = fockSymmetry b Λ r σV σE * (∑ i, couplingFamily b Λ plaq β t r i)
-      (X.map (MatterLattice.siteEquiv σV σE).symm.toEmbedding) * star (fockSymmetry b Λ r σV σE)
-    rw [Finset.sum_apply, Finset.sum_apply, Finset.mul_sum, Finset.sum_mul,
-      ← Equiv.sum_comp (Equiv.sumCongr σP σE)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have h1 : fermionSites (Λ := Λ) plaq (Equiv.sumCongr σP σE i) = X ↔
-        fermionSites plaq i = X.map (MatterLattice.siteEquiv σV σE).symm.toEmbedding := by
-      rw [fermionSites_symm h]
-      constructor
-      · rintro rfl; rw [map_symm_perm]
-      · intro h2; rw [h2, map_perm_symm]
-    rw [couplingFamily, couplingFamily]
-    simp only [h1]
-    split_ifs
-    · exact (hconj i).symm
-    · rw [mul_zero, zero_mul]
-  rw [fillingEnergy, couplingEnergy, hy, hT, hW.effectiveTerms_conjFamily hm.pos hm.eq_zero_or_le]
+  rw [fillingEnergy, couplingEnergy, hy,
+    ← conjFamily_couplingFamily (b := b) (t := t) r hU hUl h hβ ht,
+    hW.effectiveTerms_conjFamily hm.pos hm.eq_zero_or_le]
   exact expectation_fockSymmetry r hU _ _
 
 /-- **The energy of a filling is invariant under the symmetries of the lattice** that preserve the

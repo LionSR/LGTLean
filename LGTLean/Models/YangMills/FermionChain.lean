@@ -216,6 +216,16 @@ def physicalSector (L l r K : ℕ) (ν : ℕ → ℕ) :
     simp only [map_smul, ← Finset.smul_sum, h2]
     rw [smul_comm]
 
+/-- The number of fermions of a site on a dressed state. -/
+theorem number_dressed (v : Fin (L + 1)) (χ : ⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin N)) :
+    (system (chain L) (fermions (Fin (L + 1)) (specialUnitaryHom (Fin N)))).matterEmb v
+      (FermionFock.oneBody 1) (dressed L χ) = dressed L (numberAt v χ) := by
+  have h2 := matterEmb_embed (chainTree L) (fun v ↦
+    (isCharge_fermions (D := specialUnitaryHom (Fin N)) v).isRegularRep)
+    (FermionFock.oneBody_one_mem_invariants (specialUnitaryHom (Fin N))) (v := v) (constant χ)
+  rw [matterEmb_constant, embed_constant, embed_constant] at h2
+  exact h2
+
 /-- **The gauge-invariant states of the sector** are the dressed states of the matter. -/
 theorem mem_physicalSector {l r K : ℕ} {ν : ℕ → ℕ}
     {Ψ : (⨂[ℂ] _ : Fin (L + 1), FermionFock.Fock (Fin N)) ⊗[ℂ]
@@ -224,14 +234,6 @@ theorem mem_physicalSector {l r K : ℕ} {ν : ℕ → ℕ}
       (χ ∈ matterInvariants (fermions (Fin (L + 1)) (specialUnitaryHom (Fin N))) ∧
       ∑ v, numberAt v χ = (K : ℂ) • χ ∧ ∀ v : Fin (L + 1), (v : ℕ) < l ∨ r < v →
         numberAt v χ = (ν v : ℂ) • χ) ∧ dressed L χ = Ψ := by
-  have h1 : ∀ v χ, (system (chain L) (fermions (Fin (L + 1))
-      (specialUnitaryHom (Fin N)))).matterEmb v (FermionFock.oneBody 1) (dressed L χ) =
-        dressed L (numberAt v χ) := fun v χ ↦ by
-    have h2 := matterEmb_embed (chainTree L) (fun v ↦
-      (isCharge_fermions (D := specialUnitaryHom (Fin N)) v).isRegularRep)
-      (FermionFock.oneBody_one_mem_invariants (specialUnitaryHom (Fin N))) (v := v) (constant χ)
-    rw [matterEmb_constant, embed_constant, embed_constant] at h2
-    exact h2
   have h3 : ∀ χ, (∑ v, (system (chain L) (fermions (Fin (L + 1))
       (specialUnitaryHom (Fin N)))).matterEmb v (FermionFock.oneBody 1) (dressed L χ) =
         (K : ℂ) • dressed L χ ∧ ∀ v : Fin (L + 1), (v : ℕ) < l ∨ r < v →
@@ -239,7 +241,7 @@ theorem mem_physicalSector {l r K : ℕ} {ν : ℕ → ℕ}
             (FermionFock.oneBody 1) (dressed L χ) = (ν v : ℂ) • dressed L χ) ↔
       (∑ v, numberAt v χ = (K : ℂ) • χ ∧ ∀ v : Fin (L + 1), (v : ℕ) < l ∨ r < v →
         numberAt v χ = (ν v : ℂ) • χ) := fun χ ↦ by
-    simp only [h1, ← map_sum, ← map_smul, dressed_injective.eq_iff]
+    simp only [number_dressed, ← map_sum, ← map_smul, dressed_injective.eq_iff]
   constructor
   · rintro ⟨g1, g2⟩
     obtain ⟨χ, hχ, g3⟩ := exists_dressed_eq g1
