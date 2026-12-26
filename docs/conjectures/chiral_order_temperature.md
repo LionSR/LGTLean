@@ -181,6 +181,10 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 `LGTLean/Realization/MirrorHalf.lean`: the mirror image of one half of a lattice below the energy cutoff is unitary (`mirrorHalf_conjTranspose_mul_self`). The relation `B̄ M = M B'` (`LGT.IsReflected`) is compatible with sums and products, and holds for `ψ`, `ψ†`, the link variables, `E²` and the gauge transformations of determinant one, also for reversed links.
 
+`LGTLean/Reduction/ThermalCutoffLimit.lean`: `LGT.IsThermalFamily.nonneg_of_cutoffs`, the limit of the cutoff in general form. If `tr (P_A e^{-β H_A} O_A) ≥ 0` for the matrices of `H` and `O` between finite sets `A` of basis states that contain any given finite set, then `tr (ρ O) ≥ 0` for the Gibbs state `ρ` of the untruncated `H`.
+
+`LGTLean/Models/YangMills/BoxSites.lean`: the matrices of the hopping terms and of the Wilson lines of the library's lattice Hamiltonian between the states below the cutoff, as products over the sites (`siteBox_fermionHopping_forward`, `siteBox_wilsonLine`).
+
 These hypotheses have not been put together for the Hamiltonian of a lattice: the two halves of a lattice are not in Lean.
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. For a torus it is to be applied in one direction after the other, with configurations as symbols; this is not written out.
