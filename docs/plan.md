@@ -2406,7 +2406,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   length `4n`, so that these labels do not determine the fragments; conservation of the
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
   flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
-  on (every fragment has an exponentially small part of the states with flux zero, by a ping-pong bound in `ℓ²`,
+  on (every fragment has an exponentially small part of the states with flux zero,
+  and of those with any given flux density below the largest one, by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`

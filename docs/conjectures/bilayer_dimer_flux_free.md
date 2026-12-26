@@ -1,6 +1,6 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 9 and without explicit constants. This includes the
+**Status: proved in Lean for every even circumference `2r ≥ 4`**, in the form of sections 7 to 10 and without explicit constants. This includes the
 circumference 6 of the figure in arXiv:2011.10055.
 
 | Statement (`N_X` the number of states of length `X`; constants depend on `r`) | Theorem in `LGTLean/Models/BilayerDimer/` |
@@ -9,10 +9,11 @@ circumference 6 of the figure in arXiv:2011.10055.
 | The sector `W = 0`, `𝒬 = 0` has at least `N_X / (A (X + 1)³)` states | `exists_card_state_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states of this sector** | `exists_card_fragment_le_sector` |
 | **Every fragment has at most `C ρ^X` times the number of states with `W = 0`**, the comparison of the source | `exists_card_fragment_le_flux_zero` |
+| **Finite flux: every fragment with `|W| ≤ (1 - η) X` has at most `C ρ^X` times the number of states with the same `W`** | `exists_card_fragment_le_flux` |
 | The sector is a union of fragments; `𝒬 = Σ_φ φ Q_φ` | `fragment_subset_sector`, `totalCharge_eq_sum` |
 | `𝒬` is the sum of the corner charges, `eq:S3.5` of the source, on the cylinder | `cornerSum_eq`, `mem_sector_iff` |
 
-Not in Lean: the explicit constants of sections 3 to 5, and the sectors with other values of `W` and `𝒬`.
+Not in Lean: the explicit constants of sections 3 to 5, and the sectors with `W ≠ 0` and a given `𝒬`.
 
 **The geometry is that of the source** (`main.tex`): a cylinder with open ends in `x` and a finite circumference `L_y` (line 490; the figure has
 `L_x = 100`, `L_y = 6`, line 497), the flips in all elementary plaquettes of the bilayer lattice, between the layers too (`eq:2`, `eq:14`, `eq:15`),
@@ -21,7 +22,7 @@ and the parts of the states with a fixed flux `W_y` (line 490). "Strongly fragme
 
 **Independent checks.** One session compared the definitions in Lean (states, flips, `W`, `𝒬`, fragments, the sector) with the source at commit 010031d1, when they
 were restricted to circumference 4 in part, and found that they agree; it also read sections 7 and 8. Before that, another session checked sections 0 to 5 (circumference 4) by hand and with its own programs and found them correct. It
-did not read sections 6 to 9. Sections 7 to 9 are covered by Lean.
+did not read sections 6 to 9. Sections 7 to 10 are covered by Lean.
 
 Sections 1 to 6 are the first form of the argument, with explicit constants. The model and the literature are in `dynamics_candidates.md`, section on
 arXiv:2011.10055.
@@ -263,31 +264,33 @@ Let the circumference be `2r ≥ 4`. The letters `a_φ`, `a_ψ` commute for `|φ
   generators. The eight words `w w`, `w` a word of three letters `x` or `y`, satisfy Lemma 1 with the same proof, since no two neighbouring letters are inverse. So
   the pieces with inverse words are not needed.
 
-## 10. Finite flux density: assessment, not in Lean
+## 10. Finite flux density
 
-**Target.** Let `r ≥ 2` and `η > 0`. There are `C` and `ρ < 1` such that for all `X`, all `W` with `|W| ≤ (1 - η) X` and every fragment `F` with flux `W`,
-`|F| ≤ C ρ^X N_X(W)`. For `W/X = 0.4` and circumference 6 this is the strong fragmentation that the source finds at finite flux density (lines 497–506); `W = 0` is
-section 9. The source argues with sampled distributions of the single `Q_φ` and the assumption that they are independent (line 491).
+**Theorem** (Lean: `exists_card_fragment_le_flux`, `FiniteFlux.lean`). Let `r ≥ 2` and `0 < η ≤ 1`. There are `C` and `ρ < 1` such that for all `X` and every fragment `F` with a flux
+`|W| ≤ (1 - η) X`, `|F| ≤ C ρ^X N_X(W)`.
+
+For `W/X = 0.4` and circumference 6 this is the conclusion of the source at finite flux density (lines 497–506). What it is not is stated at the end of this section.
 
 **Why section 9 is not enough.** It gives `|F| ≤ C ρ^X N_X` with a `ρ` very close to 1. At finite density `N_X(W) / N_X` is exponentially small itself, for circumference 6 and
 `W/X = 0.4` about `e^{-0.92 X}`.
 
-**Step 1, a tilt.** Give every state the weight `e^{λW}`, and let `Z_X(λ) = Σ_W N_X(W) e^{λW}`. The windows have flux 0, so all eight have the weight 1, and section 8
-goes through with the weights: `|F| e^{λW} ≤ C ρ^X Z_X(λ)`, with the same `C` and `ρ < 1` for all `|λ| ≤ Λ`.
+**Step 1, a weight** (Lean: `exists_card_fragment_mul_le`). Give every state the weight `u^W`, `u > 0`, and let `Z_X(u) = Σ_W N_X(W) u^W`. The windows have flux 0, so all eight have
+the weight 1, and section 8 goes through: `|F| u^W ≤ C ρ^X Z_X(u)`, with the same `C` and `ρ < 1` for all `u` with `u, u^{-1} ≤ V`.
 
-**Step 2, a good `λ`.** Needed: for every `ε > 0`, for `X` large and all `|W| ≤ (1 - η) X`, some `|λ| ≤ Λ(η)` with `N_X(W) e^{λW} ≥ e^{-εX} Z_X(λ)`.
+**Step 2, the right `u`** (Lean: `exists_weight`, `FluxCount.lean`). There is `V = V(η)` such that for every `σ < 1`, for `X` large and all `|W| ≤ (1 - η) X`, some `u` with `u, u^{-1} ≤ V` has
+`N_X(W) u^W ≥ σ^X Z_X(u) / C`.
 
-1. Fix an even length `L`. For a target `μ`, `|μ| ≤ 1 - η/2`, choose `λ` such that the mean of the flux of a closed state of length `L` with the weights `e^{λW}` is `μ L`. It exists since
-   the mean is continuous in `λ` and comes close to `±L`. For `|λ| ≥ Λ(η)` the mean is outside of the allowed range, for all large `L`, so `|λ| ≤ Λ(η)` does not depend on `L`.
-2. Take `n` such states one after the other, independent with these weights. The fluxes add up. By Chebyshev the sum is within `2 L √n` of `n μ L` with a probability of at
-   least 3/4.
-3. A piece of length `O(√X)` corrects the flux to the exact value `W`: two columns can have any flux from `-2` to `2`. This costs a factor `e^{O(√X)}`; `μ` is chosen with the length of this piece taken into account.
-4. So `N_X(W) e^{λW} ≥ e^{-O(√X)} Z_L(λ)^n`. On the other side `Z_{nL}(λ) ≤ (K Z_L(λ))^n`, where `K` does not depend on `L`: the masks at the `n - 1` cuts are closed as in Lemma 4.
-   Together the loss is `e^{-X (log K) / L - O(√X)}`. Choose `L` with `(log K) / L < ε`.
+1. Fix an even `L`, let `n` be about `X/L`, and `j = ⌊W/n⌋`, so `|j + ½| ≤ (1 - η/4) L`. Among all lines through two points of the graph of `g(k) = log N_L(k)`, `|k| ≤ L`, one with `k₁ ≤ j` and one with
+   `k₂ > j`, take one with the largest value at `j + ½`. It lies above the whole graph: a point above it would give a line with a larger value. Let `s` be its slope and `u = e^{-s}`. So `N_L(k) u^k ≤ e^β` for all `k`,
+   with equality for `k₁` and `k₂`.
+2. `0 ≤ g ≤ L D` with `D` independent of `L`, and `j + ½` is at least `(η/4) L` away from `±L`. So `|s| ≤ 4 D / η`.
+3. `W = a k₁ + b k₂ + δ` with `a + b = n` and `0 ≤ δ < k₂ - k₁ ≤ 2L`. So `a` blocks with the flux `k₁`, `b` blocks with `k₂`, and a rest of length between `2L` and `3L` with the flux `δ` have the flux `W`. This gives
+   `N_X(W) u^W ≥ e^{β n} V^{-2L}`.
+4. `Z_L(u) ≤ (2L + 1) e^β`, and `Z_X(u) ≤ C_L (K Z_L(u))^n` with `K` independent of `L`, since the masks at the cuts can be closed. Together the loss is `(K (2L + 1))^n`. For `L` large this is less than `σ^{-X}`.
 
-With `ε = ½ log(1/ρ)` the target follows. This has not been checked by anyone else.
+With `σ = √ρ` the theorem follows. An earlier version of step 2 used independent blocks and Chebyshev's inequality; it is not needed.
 
-**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `λ` the part `N_X(W) e^{λW} / Z_X(λ)`, which step 2 bounds below by `e^{-εX}`, decreases only like `1/√X`.
+**Numerics** (`scripts/bilayer_dimer_tilt.py`, floating point): with the best `u` the part `N_X(W) u^W / Z_X(u)` decreases only like `1/√X`.
 
 | `Y` | `W/X` | `X = 20` | `X = 40` | `X = 80` | `log(N_X(W)/N_X)/X` at `X = 80` |
 |---|---|---|---|---|---|
@@ -295,14 +298,13 @@ With `ε = ½ log(1/ρ)` the target follows. This has not been checked by anyone
 | 6 | 0.4 | 0.241 | 0.171 | 0.121 | -0.916 |
 | 6 | 0.8 | 0.245 | 0.175 | 0.124 | -3.066 |
 
-`N_X(W)` was log-concave in `W` in all these cases. If this were proved, step 2 would be shorter; the argument above does not use it.
+**What it does not show.**
 
-**What it would and would not show.** It is the statement on the fragments, which is what "strongly fragmented" refers to. The source also says that every set of states with given values of all
-`Q_φ` is exponentially small. Such a set is a union of fragments, so this is stronger and does not follow. The free group is of no use for it, since the `Q_φ` commute; it would need the
-different argument that at finite flux the windows are spread over a number of values of `φ` proportional to `X`. The second global charge `𝒬` is not fixed here, as in line 490 of the source.
-
-**Size in Lean**, estimated from sections 7 to 9 (2100 lines): 700 to 1000 lines. Step 1 about 200, by adding weights to `LargestFragment.lean`; the choice of `λ` about 200; independent blocks and
-Chebyshev about 250; correction and conclusion about 250. No new finite checks.
+- The source goes by another route: it samples the single `Q_φ`, takes them as independent (line 491), and concludes that every set of states with given values of all `Q_φ` is exponentially small (line 506). Such a
+  set is a union of fragments, so this intermediate claim is stronger than the theorem and is not proved. The free group is of no use for it, since the `Q_φ` commute. It would need the different argument that at finite flux the windows are spread over a number of
+  values of `φ` proportional to `X`.
+- Only the flux is fixed, as in line 490 of the source, and not the second global charge `𝒬`. For `W = 0` both are fixed in section 7.
+- `C` and `ρ` depend on `r` and `η` and are not explicit. Nothing is said for `|W|/X → 1`, or for a circumference that grows with `X`.
 
 ## Sampling
 
