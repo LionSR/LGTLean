@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Net.TracePositivity
 import LGTLean.Reduction.PositiveResolvent
+import LGTLean.Reduction.TwistedPartition
 
 /-!
 # Comparison of twisted partition functions
@@ -17,8 +18,8 @@ preserves the functions that are not negative, and let `T' - T + c` preserve the
 
 `e^{-βc} Tr (e^{-βH'} Γ) ≤ Tr (e^{-βH} Γ)`
 
-(`LGT.IsThermalFamily.exp_mul_tsum_inner_le`); in particular the difference of the two sides is a
-real number. Also `Tr (e^{-βH} Γ) ≥ 0` (`LGT.IsThermalFamily.tsum_inner_nonneg`).
+(`LGT.IsThermalFamily.exp_mul_twistedPartition_le`); in particular the difference of the two sides
+is a real number. Also `Tr (e^{-βH} Γ) ≥ 0` (`LGT.IsThermalFamily.twistedPartition_nonneg`).
 
 *Proof.* `e^{-βH} - e^{-βc} e^{-βH'}` preserves the functions that are not negative
 (`LGT.HasModulus.exp_sub_mem`), and so does its product with `Γ`. A trace class operator with this
@@ -53,12 +54,6 @@ theorem add_smul_one (h : IsThermalFamily u T β ψ lam p z) (c : ℝ) :
       mul_div_mul_right _ _ (Real.exp_pos _).ne']
   hasSum := h.hasSum
 
-/-- The Boltzmann factors are summable. -/
-theorem summable_exp (h : IsThermalFamily u T β ψ lam p z) :
-    Summable fun k ↦ Real.exp (-(β * lam k)) :=
-  (h.hasSum.summable.mul_right z).congr fun k ↦ by
-    rw [h.weight_eq, div_mul_cancel₀ _ h.pos.ne']
-
 /-- A complete orthonormal family of eigenvectors is a Hilbert basis. -/
 theorem exists_hilbertBasis (h : IsThermalFamily u T β ψ lam p z)
     (hψ : ∀ x, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) :
@@ -67,17 +62,6 @@ theorem exists_hilbertBasis (h : IsThermalFamily u T β ψ lam p z)
   exact mem_closure_of_tendsto (h.orthonormal.hasSum_smul_of_hasSum_sq (hψ x))
     (.of_forall fun F ↦ Submodule.sum_mem _ fun k _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩))
-
-/-- The twisted partition function converges. -/
-theorem summable_exp_mul_inner (h : IsThermalFamily u T β ψ lam p z)
-    (Γ : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)) :
-    Summable fun k ↦ (Real.exp (-(β * lam k)) : ℂ) * ⟪ψ k, Γ (ψ k)⟫_ℂ := by
-  refine Summable.of_norm_bounded (h.summable_exp.mul_right ‖Γ‖) fun k ↦ ?_
-  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-  refine mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans ?_) (Real.exp_pos _).le
-  have h1 := Γ.le_opNorm (ψ k)
-  rw [h.orthonormal.1, mul_one] at h1
-  rwa [h.orthonormal.1, one_mul]
 
 end IsThermalFamily
 
@@ -98,12 +82,13 @@ variable {X : Type*} [MeasurableSpace X] {ρ : Measure X} [IsFiniteMeasure ρ]
 
 /-- **A twisted partition function is not negative**, `0 ≤ Tr (e^{-βH} Γ)`, `H = u + T`, if `Γ`
 preserves the functions that are not negative; in particular it is real. -/
-theorem IsThermalFamily.tsum_inner_nonneg (hK : HasModulus (posCone J) u T)
+theorem IsThermalFamily.twistedPartition_nonneg (hK : HasModulus (posCone J) u T)
     (h : IsThermalFamily u T β ψ lam p z)
     (hψ : ∀ x, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2))
     (hu : ∀ x, 0 ≤ u x) (hT : IsSelfAdjoint T) (hβ : 0 < β)
     {Γ : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} (hΓ : ∀ x ∈ posCone J, Γ x ∈ posCone J) :
-    0 ≤ ∑' k, (Real.exp (-(β * lam k)) : ℂ) * ⟪ψ k, Γ (ψ k)⟫_ℂ := by
+    0 ≤ twistedPartition β ψ lam Γ := by
+  rw [twistedPartition]
   obtain ⟨v, hv⟩ := h.exists_hilbertBasis hψ
   have hlam : ∀ k, 0 ≤ lam k + ‖T‖ := fun k ↦ by linarith [h.neg_le_eigenvalue hu k]
   have h0 := h.add_smul_one ‖T‖
@@ -143,7 +128,7 @@ theorem IsThermalFamily.tsum_inner_nonneg (hK : HasModulus (posCone J) u T)
 /-- **Comparison of two twisted partition functions.** Let `T' - T + c` and `Γ` preserve the
 functions that are not negative. Then `e^{-βc} Tr (e^{-βH'} Γ) ≤ Tr (e^{-βH} Γ)`, `H = u + T`,
 `H' = u + T'`; in particular the difference is real. -/
-theorem IsThermalFamily.exp_mul_tsum_inner_le (hK : HasModulus (posCone J) u T)
+theorem IsThermalFamily.exp_mul_twistedPartition_le (hK : HasModulus (posCone J) u T)
     (hK' : HasModulus (posCone J) u T') {c : ℝ}
     (hsub : ∀ x ∈ posCone J, (T' - T) x + (c : ℂ) • x ∈ posCone J)
     (h : IsThermalFamily u T β ψ lam p z) (h' : IsThermalFamily u T' β ψ' lam' p' z')
@@ -151,8 +136,8 @@ theorem IsThermalFamily.exp_mul_tsum_inner_le (hK : HasModulus (posCone J) u T)
     (hψ' : ∀ x, HasSum (fun k ↦ ‖⟪ψ' k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2))
     (hu : ∀ x, 0 ≤ u x) (hT : IsSelfAdjoint T) (hT' : IsSelfAdjoint T') (hβ : 0 < β)
     {Γ : ℓ²(Z, ℂ) →L[ℂ] ℓ²(Z, ℂ)} (hΓ : ∀ x ∈ posCone J, Γ x ∈ posCone J) :
-    (Real.exp (-(β * c)) : ℂ) * ∑' k, (Real.exp (-(β * lam' k)) : ℂ) * ⟪ψ' k, Γ (ψ' k)⟫_ℂ ≤
-      ∑' k, (Real.exp (-(β * lam k)) : ℂ) * ⟪ψ k, Γ (ψ k)⟫_ℂ := by
+    (Real.exp (-(β * c)) : ℂ) * twistedPartition β ψ' lam' Γ ≤ twistedPartition β ψ lam Γ := by
+  rw [twistedPartition, twistedPartition]
   obtain ⟨v, hv⟩ := h.exists_hilbertBasis hψ
   obtain ⟨v', hv'⟩ := h'.exists_hilbertBasis hψ'
   -- a constant that makes the energies positive
@@ -204,8 +189,8 @@ theorem IsThermalFamily.exp_mul_tsum_inner_le (hK : HasModulus (posCone J) u T)
       fun k ↦ by rw [J.inner_map_map, ContinuousLinearMap.adjoint_inner_left]
     simp only [h1] at key
     rw [(hs (F := fun k ↦ ⟪φ k, Γ (φ k)⟫_ℂ)
-      ((h.add_smul_one L).summable_exp_mul_inner Γ).hasSum
-      ((h'.add_smul_one (c + L)).summable_exp_mul_inner Γ).hasSum).tsum_eq] at key
+      ((h.add_smul_one L).summable_twistedPartition Γ).hasSum
+      ((h'.add_smul_one (c + L)).summable_twistedPartition Γ).hasSum).tsum_eq] at key
     have h2 : ∀ k, (Real.exp (-(β * (lam k + L))) : ℂ) * ⟪ψ k, Γ (ψ k)⟫_ℂ =
         (Real.exp (-(β * L)) : ℂ) * ((Real.exp (-(β * lam k)) : ℂ) * ⟪ψ k, Γ (ψ k)⟫_ℂ) := fun k ↦ by
       rw [show -(β * (lam k + L)) = -(β * L) + -(β * lam k) by ring, Real.exp_add]

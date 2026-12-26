@@ -5,8 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Models.YangMills.Diamagnetic
 import LGTLean.Models.YangMills.GaugeInvariantVectors
-import LGTLean.Models.YangMills.PenaltyOperator
-import LGTLean.Models.YangMills.PlaquettePotential
+import LGTLean.Models.YangMills.LoopLaw
 import LGTLean.Net.TracePositivity
 import LGTLean.Realization.CompactLatticeL2
 import LGTLean.Reduction.PositiveTrace
@@ -21,13 +20,14 @@ any finite lattice, without a cutoff, let
 
 with `a_e ≥ 0`. For every gauge transformation `Γ(g)`, `g : V → G`, and every temperature `1/β₀`
 
-`e^{-β₀ M} Tr (e^{-β₀ H_E} Γ(g)) ≤ Tr (e^{-β₀ H} Γ(g)) ≤ e^{β₀ M} Tr (e^{-β₀ H_E} Γ(g))`
+`0 ≤ Z(g)`, `e^{-β₀ M} Z_E(g) ≤ Z(g) ≤ e^{β₀ M} Z_E(g)`,
 
-(`LGT.YangMills.IsLinkBasis.twisted_mem_Icc`), for couplings `β_p` of any phases, so for either sign
-of real couplings; and `Tr (e^{-β₀ H} Γ(g)) ≥ 0` (`LGT.YangMills.IsLinkBasis.twisted_nonneg`). More
-generally the couplings `β` and `β'` are compared with `M = Σ_p 2 |β'_p - β_p| N`
-(`LGT.YangMills.IsLinkBasis.exp_mul_twisted_le`). `M` is an upper bound of `|V|`, and the constants
-are not optimal; `M` grows with the number of plaquettes.
+where `Z(g) = Tr (e^{-β₀ H} Γ(g))` and `Z_E(g) = Tr (e^{-β₀ H_E} Γ(g))`
+(`LGT.YangMills.IsPureThermal.loopPartition_nonneg`,
+`LGT.YangMills.IsPureThermal.re_loopPartition_mem_Icc`), for couplings `β_p` of any phases, so for
+either sign of real couplings. More generally the couplings `β` and `β'` are compared
+with `M = Σ_p 2 |β'_p - β_p| N` (`LGT.YangMills.IsPureThermal.exp_mul_loopPartition_le`). `M` is an
+upper bound of `|V|`, and the constants are not optimal; `M` grows with the number of plaquettes.
 
 *Proof.* For a faithful representation the states are the functions in `L²(G^E)`
 (`LGT.YangMills.IsLinkBasis.exists_waveIso`). There `V` is the multiplication by a real function
@@ -35,8 +35,8 @@ between `-M` and `M` (`LGT.YangMills.IsLinkBasis.coeFn_magneticOperator`) and `�
 (`LGT.YangMills.IsLinkBasis.waveIso_gauge`), so `V + M`, `M - V` and `Γ(g)` preserve the functions
 that are not negative. By the diamagnetic inequality the modulus of a function has no larger energy
 (`LGT.YangMills.IsLinkBasis.hasModulus`), which is the criterion of
-`LGT.IsThermalFamily.exp_mul_tsum_inner_le`. No kernel of the semigroup is used, and no product
-formula.
+`LGT.IsThermalFamily.exp_mul_twistedPartition_le`. No kernel of the semigroup is used, and no
+product formula.
 -/
 
 open Matrix ManyBody MeasureTheory LGT.FluxTail LGT.RepFunctions
@@ -381,96 +381,74 @@ theorem IsLinkBasis.ev_nonneg_of_isColourBasis [DecidableEq ι] (hb : IsLinkBasi
   rw [casimir_eq_casimir hT hT', hb.haarInner_eq, hb.casimir_eq, map_smul, basisInner_basis] at h1
   simpa using h1
 
-/-- **The twisted partition functions are not negative**: `Tr (e^{-β₀ H} Γ(g)) ≥ 0`,
-`H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`, for every gauge transformation `Γ(g)`. -/
-theorem IsLinkBasis.twisted_nonneg [DecidableEq ι] (hb : IsLinkBasis μ hD hU T b ev o c)
+/-- **`Z(g)` is not negative**: `Z(g) = Tr (e^{-β₀ H} Γ(g)) ≥ 0`,
+`H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`, for every gauge transformation `g`; in particular it
+is real. -/
+theorem IsPureThermal.loopPartition_nonneg [DecidableEq ι] {hb : IsLinkBasis μ hD hU T b ev o c}
     (hinj : Function.Injective D) (hT : IsColourBasis T) {Λ : Lattice V E} {P : Type*} [Fintype P]
-    (plaq : P → Σ x : V, Λ.Path x x) {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β : P → ℂ} {β₀ : ℝ}
+    {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β : P → ℂ} {β₀ : ℝ}
     (hβ₀ : 0 < β₀) {η : Type*} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ}
-    (h : IsThermalFamily (fun k ↦ ∑ e, a e * ev (k e))
-      (∑ i, hb.magneticOperator (β i) (plaq i).2.steps) β₀ ψ lam p z)
-    (hψ : ∀ x, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) (g : V → G) :
-    0 ≤ ∑' k, (Real.exp (-(β₀ * lam k)) : ℂ) * ⟪ψ k, extendL2 (configBasis b V E)
-      ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ k)⟫_ℂ := by
+    (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z) (g : V → G) :
+    0 ≤ loopPartition b Λ β₀ ψ lam g := by
   obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
-  exact h.tsum_inner_nonneg (hb.hasModulus hJ β plaq hT ha) hψ
+  exact h.thermal.twistedPartition_nonneg (hb.hasModulus hJ β plaq hT ha) h.complete
     (fun k ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg (ha e) (hb.ev_nonneg_of_isColourBasis hT _))
     (isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _) hβ₀
     fun x hx ↦ hb.gauge_mem_posCone hJ g hx
 
-/-- **Comparison of the twisted partition functions at two magnetic couplings.** For every gauge
-transformation `Γ(g)`, with `H_β = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)` and
+/-- **Comparison of `Z(g)` at two magnetic couplings.** For every gauge transformation `g`, with
+`H_β = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`, `Z_β(g) = Tr (e^{-β₀ H_β} Γ(g))` and
 `M = Σ_p 2 |β'_p - β_p| N`,
 
-`e^{-β₀ M} Tr (e^{-β₀ H_{β'}} Γ(g)) ≤ Tr (e^{-β₀ H_β} Γ(g))`
+`e^{-β₀ M} Z_{β'}(g) ≤ Z_β(g)`
 
-for all `β`, `β'` of any phases, in the order of the complex numbers: the difference is real and not
-negative. -/
-theorem IsLinkBasis.exp_mul_twisted_le [DecidableEq ι] (hb : IsLinkBasis μ hD hU T b ev o c)
+for all `β`, `β'` of any phases. -/
+theorem IsPureThermal.exp_mul_loopPartition_le [DecidableEq ι]
+    {hb : IsLinkBasis μ hD hU T b ev o c}
     (hinj : Function.Injective D) (hT : IsColourBasis T) {Λ : Lattice V E} {P : Type*} [Fintype P]
-    (plaq : P → Σ x : V, Λ.Path x x) {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β β' : P → ℂ} {β₀ : ℝ}
+    {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β β' : P → ℂ} {β₀ : ℝ}
     (hβ₀ : 0 < β₀) {η η' : Type*} {ψ : η → ConfigL2 E κ} {ψ' : η' → ConfigL2 E κ}
     {lam p : η → ℝ} {lam' p' : η' → ℝ} {z z' : ℝ}
-    (h : IsThermalFamily (fun k ↦ ∑ e, a e * ev (k e))
-      (∑ i, hb.magneticOperator (β i) (plaq i).2.steps) β₀ ψ lam p z)
-    (h' : IsThermalFamily (fun k ↦ ∑ e, a e * ev (k e))
-      (∑ i, hb.magneticOperator (β' i) (plaq i).2.steps) β₀ ψ' lam' p' z')
-    (hψ : ∀ x, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2))
-    (hψ' : ∀ x, HasSum (fun k ↦ ‖⟪ψ' k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) (g : V → G) :
-    (Real.exp (-(β₀ * magneticBound (n := n) (β' - β))) : ℂ) *
-        ∑' k, (Real.exp (-(β₀ * lam' k)) : ℂ) * ⟪ψ' k, extendL2 (configBasis b V E)
-          ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ' k)⟫_ℂ ≤
-      ∑' k, (Real.exp (-(β₀ * lam k)) : ℂ) * ⟪ψ k, extendL2 (configBasis b V E)
-        ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ k)⟫_ℂ := by
+    (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (h' : IsPureThermal hb Λ plaq a β' β₀ ψ' lam' p' z') (g : V → G) :
+    (Real.exp (-(β₀ * magneticBound (n := n) (β' - β))) : ℂ) * loopPartition b Λ β₀ ψ' lam' g ≤
+      loopPartition b Λ β₀ ψ lam g := by
   obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
-  exact h.exp_mul_tsum_inner_le (hb.hasModulus hJ β plaq hT ha) (hb.hasModulus hJ β' plaq hT ha)
-    (fun x hx ↦ hb.magnetic_mem_posCone hJ β plaq β' hx) h' hψ hψ'
+  exact h.thermal.exp_mul_twistedPartition_le (hb.hasModulus hJ β plaq hT ha)
+    (hb.hasModulus hJ β' plaq hT ha) (fun x hx ↦ hb.magnetic_mem_posCone hJ β plaq β' hx)
+    h'.thermal h.complete h'.complete
     (fun k ↦ Finset.sum_nonneg fun e _ ↦ mul_nonneg (ha e) (hb.ev_nonneg_of_isColourBasis hT _))
     (isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _)
     (isSelfAdjoint_sum _ fun _ _ ↦ hb.isSelfAdjoint_magneticOperator _ _) hβ₀
     fun x hx ↦ hb.gauge_mem_posCone hJ g hx
 
-/-- **Comparison of the twisted partition function with that of the electric energy**: with
-`H_E = Σ_e a_e E_e²`, `H = H_E + Σ_p (β_p tr U_p + h.c.)` and `M = Σ_p 2 |β_p| N`,
+/-- **Comparison of `Z(g)` with that of the electric energy**: with `H_E = Σ_e a_e E_e²`,
+`Z_E(g) = Tr (e^{-β₀ H_E} Γ(g))`, `H = H_E + Σ_p (β_p tr U_p + h.c.)` and `M = Σ_p 2 |β_p| N`,
 
-`e^{-β₀ M} Tr (e^{-β₀ H_E} Γ(g)) ≤ Tr (e^{-β₀ H} Γ(g)) ≤ e^{β₀ M} Tr (e^{-β₀ H_E} Γ(g))`
+`e^{-β₀ M} Z_E(g) ≤ Z(g) ≤ e^{β₀ M} Z_E(g)`
 
-for every gauge transformation `Γ(g)`, couplings `β_p` of any phases and every temperature `1/β₀`,
-in the order of the complex numbers: the three numbers differ by real numbers. -/
-theorem IsLinkBasis.twisted_mem_Icc [DecidableEq ι] (hb : IsLinkBasis μ hD hU T b ev o c)
+for every gauge transformation `g`, couplings `β_p` of any phases and every temperature `1/β₀`. All
+numbers are real by `LGT.YangMills.IsPureThermal.loopPartition_nonneg`. -/
+theorem IsPureThermal.re_loopPartition_mem_Icc [DecidableEq ι]
+    {hb : IsLinkBasis μ hD hU T b ev o c}
     (hinj : Function.Injective D) (hT : IsColourBasis T) {Λ : Lattice V E} {P : Type*} [Fintype P]
-    (plaq : P → Σ x : V, Λ.Path x x) {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β : P → ℂ} {β₀ : ℝ}
+    {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ} (ha : ∀ e, 0 ≤ a e) {β : P → ℂ} {β₀ : ℝ}
     (hβ₀ : 0 < β₀) {η η' : Type*} {ψ : η → ConfigL2 E κ} {ψ' : η' → ConfigL2 E κ}
     {lam p : η → ℝ} {lam' p' : η' → ℝ} {z z' : ℝ}
-    (h : IsThermalFamily (fun k ↦ ∑ e, a e * ev (k e))
-      (∑ i, hb.magneticOperator (β i) (plaq i).2.steps) β₀ ψ lam p z)
-    (h' : IsThermalFamily (fun k ↦ ∑ e, a e * ev (k e)) 0 β₀ ψ' lam' p' z')
-    (hψ : ∀ x, HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2))
-    (hψ' : ∀ x, HasSum (fun k ↦ ‖⟪ψ' k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) (g : V → G) :
-    ∑' k, (Real.exp (-(β₀ * lam k)) : ℂ) * ⟪ψ k, extendL2 (configBasis b V E)
-        ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ k)⟫_ℂ ∈
-      Set.Icc ((Real.exp (-(β₀ * magneticBound (n := n) β)) : ℂ) *
-          ∑' k, (Real.exp (-(β₀ * lam' k)) : ℂ) * ⟪ψ' k, extendL2 (configBasis b V E)
-            ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ' k)⟫_ℂ)
-        ((Real.exp (β₀ * magneticBound (n := n) β) : ℂ) *
-          ∑' k, (Real.exp (-(β₀ * lam' k)) : ℂ) * ⟪ψ' k, extendL2 (configBasis b V E)
-            ((system Λ (noMatter V D)).gauge g : Module.End ℂ _) (ψ' k)⟫_ℂ) := by
-  have h0 : ∑ i, hb.magneticOperator ((0 : P → ℂ) i) (plaq i).2.steps = 0 :=
-    Finset.sum_eq_zero fun i _ ↦ by
-      rw [IsLinkBasis.magneticOperator, Pi.zero_apply, star_zero, zero_smul, zero_smul, add_zero]
-  rw [← h0] at h'
+    (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (h' : IsPureThermal hb Λ plaq a 0 β₀ ψ' lam' p' z') (g : V → G) :
+    (loopPartition b Λ β₀ ψ lam g).re ∈
+      Set.Icc (Real.exp (-(β₀ * magneticBound (n := n) β)) * (loopPartition b Λ β₀ ψ' lam' g).re)
+        (Real.exp (β₀ * magneticBound (n := n) β) * (loopPartition b Λ β₀ ψ' lam' g).re) := by
   have hM : magneticBound (n := n) (0 - β) = magneticBound (n := n) β := by
     simp [magneticBound]
   constructor
-  · have h1 := hb.exp_mul_twisted_le hinj hT plaq ha hβ₀ h h' hψ hψ' g
-    rwa [hM] at h1
-  · have h1 := hb.exp_mul_twisted_le hinj hT plaq ha hβ₀ h' h hψ' hψ g
-    rw [sub_zero] at h1
-    have h2 : (0 : ℂ) ≤ (Real.exp (β₀ * magneticBound (n := n) β) : ℂ) := by
-      exact_mod_cast (Real.exp_pos _).le
-    have h3 := mul_le_mul_of_nonneg_left h1 h2
-    rwa [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-      Complex.ofReal_one, one_mul] at h3
+  · have h1 := (Complex.le_def.1 (h.exp_mul_loopPartition_le hinj hT ha hβ₀ h' g)).1
+    rwa [hM, Complex.re_ofReal_mul] at h1
+  · have h1 := (Complex.le_def.1 (h'.exp_mul_loopPartition_le hinj hT ha hβ₀ h g)).1
+    rw [sub_zero, Complex.re_ofReal_mul] at h1
+    have h3 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (β₀ * magneticBound (n := n) β)).le
+    rwa [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h3
 
 end YangMills
 

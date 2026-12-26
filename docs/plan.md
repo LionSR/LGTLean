@@ -2988,7 +2988,7 @@ Stage 16, started:
   the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
 - [x] pure theory without a cutoff, any compact matrix group and finite lattice: `Tr (e^{-H/T} Γ(g)) ≥ 0` for every gauge
   transformation, and `e^{-M/T} ≤ Tr (e^{-H/T} Γ(g)) / Tr (e^{-H_E/T} Γ(g)) ≤ e^{M/T}` in the form without the quotient,
-  `M = Σ_p 2 |β_p| N` (`Models/YangMills/PositiveWaves.lean`, `LGT.YangMills.IsLinkBasis.twisted_nonneg`, `twisted_mem_Icc`),
+  `M = Σ_p 2 |β_p| N` (`Models/YangMills/PositiveWaves.lean`, `LGT.YangMills.IsPureThermal.loopPartition_nonneg`, `re_loopPartition_mem_Icc`),
   from the diamagnetic inequality, without kernels: semigroups that preserve a cone and traces of positive operators
   (`Net/TracePositivity.lean`, `Reduction/{PositiveResolvent,PositiveTrace}.lean`)
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
