@@ -25,6 +25,9 @@ density of fermions at one vertex tells two orthonormal combinations of them apa
 uniform in the lattice, except for the splitting, which decays exponentially with the number of the
 vertices.
 
+`LGT.YangMills.IsLinkBasis.exists_isConjugationOp`: the charge conjugation of the gauge theory is
+such a symmetry.
+
 **This is not yet a theorem on the Hamiltonian of the gauge theory.** That the Kogut–Susskind
 Hamiltonian with massless quarks is unitarily equivalent to such an `H₀ + ∑_X W_X` is a hypothesis
 here; see `docs/conjectures/massless_quarks_gap.md`.
@@ -447,6 +450,53 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
     change _ ≤ u false e _ + J * wallEnergy _ _ _
     exact ((mul_le_mul_of_nonneg_left h1 hJ.le).trans (mul_le_mul_of_nonneg_right h4 h2)).trans
       (le_add_of_nonneg_left h3)
+
+/-- **The charge conjugation as a symmetry of the energies of the two patterns.** Let the electric
+energies `u f e` commute with `f ↦ f ∘ θ`. The charge conjugation of
+`LGT.YangMills.IsLinkBasis.exists_chargeConjugation` preserves the energies of the patterns and the
+gauge-invariant states, if the matrices have determinant one, and it commutes with the plaquette
+terms for real `β_p` and with the hopping terms for real `t_e` on the links whose ends have opposite
+signs `η`. -/
+theorem IsLinkBasis.exists_isConjugationOp {G : Type*} [Group G] {n : Type*} [Fintype n]
+    [LinearOrder n] {D : G →* Matrix n n ℂ} {κ V E P ι : Type*} [DecidableEq V]
+    [DecidableEq E] [Fintype V] [Fintype E] [Fintype ι] [DecidableEq ι] [TopologicalSpace G]
+    [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsTopologicalGroup G] {μ : Measure G}
+    [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] [μ.IsOpenPosMeasure] {hD : Continuous D}
+    {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D} (hT : IsColourBasis T)
+    {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ}
+    (hb : IsLinkBasis μ hD hU T b ev o c) {f : κ → ℕ}
+    (hL : IsUnitaryLink b f (linkU D) (linkUrev D)) (hdet : ∀ g, (D g).det = 1) (Λ : Lattice V E)
+    (r : V ↪ ℕ) (plaq : P → Σ x : V, Λ.Path x x) {β : P → ℂ} {t : E → ℂ}
+    (hβ : ∀ p, star (β p) = β p) (ht : ∀ e, star (t e) = t e) {θ : G →* G} (h : IsDualHom D θ)
+    (hθ : Continuous θ) (hs : Function.Surjective θ) {η : V → ℂ} (hη : ∀ v, η v * η v = 1)
+    {u : Bool → E → κ → ℝ}
+    (hu : ∀ f e, Commute (dualLink h) (diagonalEnd b fun k ↦ (u f e k : ℂ))) :
+    ∃ Q : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n),
+      IsConjugationOp o u Q ∧
+      (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+        Q ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) ∧
+      (∀ p, Commute Q (fermionCoupling b (FermionFock.basis n) Λ
+        (fun _ : V ↦ FermionFock.matter D) (fun _ ↦ FermionFock.parity) r plaq β t (.inl p))) ∧
+      ∀ e, Λ.src e ≠ Λ.dst e → η (Λ.src e) * η (Λ.dst e) = -1 →
+        Commute Q (fermionCoupling b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D)
+          (fun _ ↦ FermionFock.parity) r plaq β t (.inr e)) := by
+  obtain ⟨Q, h1, h2, h3, h4, -, -, h5, h6⟩ :=
+    hb.exists_chargeConjugation hT hL Λ r plaq hβ ht h hθ hs hη
+  refine ⟨Q, ⟨⟨Unitary.mem_iff.2 ⟨h1, h2⟩, fun x y hxy f e ↦ (h6 x y hxy).2.2.1 _ (hu f e) e,
+    fun x y hxy ↦ .inr (h6 x y hxy).2.1, fun x y hxy s ↦ (h6 x y hxy).2.2.2 o ∅ s⟩,
+    fun x y hxy ↦ (h6 x y hxy).2.1⟩, fun ψ hψ ↦ ⟨fun g ↦ ?_, fun x s hx ↦ ?_⟩, h3, h4⟩
+  · have h7 := DFunLike.congr_fun (h5 g fun v ↦ hdet _) ψ
+    change Q (MatterSites.gaugeL2 b (FermionFock.basis n) Λ _ (fun v ↦ θ (g v)) ψ) =
+      MatterSites.gaugeL2 b (FermionFock.basis n) Λ _ g (Q ψ) at h7
+    rw [← h7, hψ.1]
+  · -- `ψ` is an eigenvector of the sign of the idle factor
+    have h7 := apply_eq_mul_of_forall_ne_zero (U := Q) (f := idleValue o ∅ s) (g := idleValue o ∅ s)
+      (fun x y hxy ↦ (h6 x y hxy).2.2.2 o ∅ s) (ψ := ψ) (φ := ψ) (fun y ↦ by
+        by_cases hy : idleValue o ∅ s y = 1
+        · rw [hy, one_mul]
+        · rw [hψ.2 y s hy, mul_zero]) x
+    by_contra h0
+    exact hx (mul_right_cancel₀ h0 (h7.symm.trans (one_mul _).symm))
 
 end YangMills
 
