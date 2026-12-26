@@ -505,8 +505,8 @@ theorem exists_cell_covariance_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0
     (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) (r : ℕ) :
     ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
       RareInnerShellsWith C₀ c₀ M κ b J h → CellDecayWith C θ M κ b J h →
-      ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
+      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
+      ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
       ∀ (I I' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)))
         (φ φ' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ)
         (B B' : ℝ),

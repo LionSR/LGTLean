@@ -243,6 +243,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -653,6 +654,7 @@ import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.InsertedTrace
+import LGTLean.Examples.Z2Square.LimitClustering
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators
@@ -1047,6 +1049,7 @@ import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.ProductStates
+import LGTLean.Models.PureGauge.ProjectionHamiltonian
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
 import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
@@ -1879,6 +1882,7 @@ import LGTLean.Net.ModulusTrial
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
+import LGTLean.Net.NearlyOrthogonal
 import LGTLean.Net.NearlyRankOne
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
