@@ -32,10 +32,11 @@ empty, `W (1 - b_x)(1 - b_y)`, which is `W b_x b_y` up to terms in `b_x + b_y`:
 The exclusion principle at the vertex between them makes two empty vertices, and so two baryons, **repel**. Exact diagonalisation of the cluster of one filled and two empty vertices for `N = 2, 3`
 (`numerics/quark_matter_repulsion.py`) gives the ratios 0.996 and 0.995 to this formula at `t = 0.05`, `M = 1`, `σ = 0.7`, and tends to one like `t²`.
 
-Other terms: a closed loop of hops around a plaquette leaves flux and has to be closed by the plaquette term, order `t⁴β`; a baryon hops at order `t^{2N}`, by two steps through `B` at a higher order still.
-For `N ≥ 3` both are smaller than `W` if all couplings are of one order. For `N = 2` a pair of hops on one link moves a baryon from `B` to `A`, which costs `4M`; its effect at order `t⁴` is on one link only.
+Other terms. A closed loop of hops around a plaquette leaves flux and has to be closed by the plaquette term, order `t⁴β`. A baryon moves from one vertex of `A` to another through the filled vertex
+between them: its `N` quarks go to the empty vertex and are replaced, `2N` hops, order `t^{2N}`. For `N ≥ 3` both are smaller than `W` if all couplings are of one order. **For `N = 2` the motion is of the order
+`t⁴` of `W`**, and what follows does not apply.
 
-## 4. The densities: a staircase, not one jump
+## 4. The densities for `N ≥ 3`: a staircase, not one jump
 
 To fourth order the energy is a sum over the vertices `z` of `B`, with `n_z` the number of filled neighbours of `z`, `h = N(μ - μ_c)`:
 
@@ -60,6 +61,10 @@ effective Hamiltonian to fourth order with an error that is extensive and unifor
 
 ## 6. Literature
 
-Web searches (2026-12-26) found: de Forcrand and Fromm, arXiv:0907.1915, massless staggered quarks on a Euclidean lattice at infinite coupling by Monte Carlo, dense phase bound by a nuclear potential; Bringoltz and Svetitsky,
-arXiv:hep-lat/0211018, effective Hamiltonian at strong coupling and nonzero density; Bringoltz, arXiv:hep-lat/0612010, chiral crystals in mean-field theory. Only the abstracts or summaries were seen. No statement of the staircase above was found;
-that is no claim that it is new. The attraction found for massless quarks is no contradiction: here the mass is large compared with the hopping, and there is no light meson.
+- de Forcrand and Fromm, arXiv:0907.1915v2: one flavour of massless staggered quarks on a Euclidean lattice at infinite coupling, by Monte Carlo. At `T = 0` the transition to the dense phase is strongly first order. The
+  measured potential of two baryons has a strong attraction for nearest neighbours, explained by an excluded volume for the mesons, and a slight repulsion at distance `a√2`. Near `μ_c` with a large staggered mass the
+  added baryons all sit on `A`, so the attractive distance does not occur, and `a√2` is one of the two distances (with `2a`) at which the repulsion of section 3 acts. The two models differ in mass and in the treatment of time.
+- Bringoltz and Svetitsky, arXiv:hep-lat/0211018v2: the effective Hamiltonian at strong coupling and nonzero baryon density, a generalized antiferromagnet, in a `1/N_c` expansion.
+- Bringoltz, arXiv:hep-lat/0612010v1: the effective action at nonzero chemical potential suggests a crystal, a chiral density wave, which mean-field theory finds unstable.
+
+In web searches (2026-12-26) and in these sources, of which only the passages named were read, no statement of the staircase above was found; that is no claim that it is new. The literature on quantum Pirogov–Sinai theory was not searched.
