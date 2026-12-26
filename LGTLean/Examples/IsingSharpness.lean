@@ -108,13 +108,12 @@ theorem bdry_image (H : IsCopy src dst src' dst' S f h) {F : Finset E}
       push_add, Ising.ends, Ising.ends, push_add, push_single h1.1, push_single h1.2,
       (H.ends e h1).1, (H.ends e h1).2]
 
-theorem loopSum_copy (H : IsCopy src dst src' dst' S f h) (r : ℝ) {α : V → ZMod 2}
-    (hα : ∀ v ∉ S, α v = 0) :
-    loopSum src dst (inner src dst S fun _ ↦ r) α =
-      loopSum src' dst' (inner src' dst' (S.image f) fun _ ↦ r) (push S f α) := by
+theorem loopSum_copy (H : IsCopy src dst src' dst' S f h) {t : E → ℝ} {t' : E' → ℝ}
+    (ht : ∀ e, Inside src dst S e → t' (h e) = t e) {α : V → ZMod 2} (hα : ∀ v ∉ S, α v = 0) :
+    loopSum src dst (inner src dst S t) α =
+      loopSum src' dst' (inner src' dst' (S.image f) t') (push S f α) := by
   classical
   rw [loopSum_inner, loopSum_inner]
-  simp only [prod_const]
   have hout : ∀ F : Finset E, (∀ e ∈ F, Inside src dst S e) → ∀ v ∉ S, bdry src dst F v = 0 :=
     fun F hF v hv ↦ by
       rw [bdry, Finset.sum_apply]
@@ -157,16 +156,17 @@ theorem loopSum_copy (H : IsCopy src dst src' dst' S f h) (r : ℝ) {α : V → 
         push_apply H.inj α hv]
     · rw [hout F hF v hv, hα v hv]
   · obtain ⟨-, h2⟩ := (mem_filter.1 hF).2
-    rw [card_image_of_injOn fun e he e' he' ↦ H.inj_link e e' (h2 e he) (h2 e' he')]
+    rw [prod_image fun e he e' he' ↦ H.inj_link e e' (h2 e he) (h2 e' he')]
+    exact prod_congr rfl fun e he ↦ (ht e (h2 e he)).symm
 
 /-- **The correlations inside a set are the same in two graphs.** -/
-theorem mean_copy (H : IsCopy src dst src' dst' S f h) (r : ℝ) {x v : V} (hx : x ∈ S)
-    (hv : v ∈ S) :
-    mean src dst (inner src dst S fun _ ↦ r) (fun σ ↦ spin {x} σ * spin {v} σ) =
-      mean src' dst' (inner src' dst' (S.image f) fun _ ↦ r)
+theorem mean_copy (H : IsCopy src dst src' dst' S f h) {t : E → ℝ} {t' : E' → ℝ}
+    (ht : ∀ e, Inside src dst S e → t' (h e) = t e) {x v : V} (hx : x ∈ S) (hv : v ∈ S) :
+    mean src dst (inner src dst S t) (fun σ ↦ spin {x} σ * spin {v} σ) =
+      mean src' dst' (inner src' dst' (S.image f) t')
         fun σ ↦ spin {f x} σ * spin {f v} σ := by
-  rw [mean_pair, mean_pair, loopSum_copy H r (α := 0) fun _ _ ↦ rfl, push_zero,
-    loopSum_copy H r fun w hw ↦ ?_, push_add, push_single hx, push_single hv]
+  rw [mean_pair, mean_pair, loopSum_copy H ht (α := 0) fun _ _ ↦ rfl, push_zero,
+    loopSum_copy H ht fun w hw ↦ ?_, push_add, push_single hx, push_single hv]
   rw [Pi.add_apply, Pi.single_eq_of_ne fun h1 ↦ hw (by rw [h1]; exact hx),
     Pi.single_eq_of_ne fun h1 ↦ hw (by rw [h1]; exact hv), add_zero]
 
@@ -322,7 +322,7 @@ theorem exitSum_copy (hML : M ≤ L) (w : Fin d → ZMod L) {S : Finset (Fin d �
   have h2 : boxMap M L w v - Pi.single i 1 ∈ S.image (boxMap M L w) ↔ v - Pi.single i 1 ∈ S :=
     hmem _ _ fun z hz ↦ by
       rw [sub_eq_iff_eq_add, boxMap_eq_add_single hML w (disjoint_left.1 hS hv), sub_eq_iff_eq_add]
-  rw [mean_copy H t hx hv]
+  rw [mean_copy H (t' := fun _ ↦ t) (fun _ _ ↦ rfl) hx hv]
   simp only [h1, h2]
 
 end Torus
@@ -736,7 +736,7 @@ theorem torusCorrelation_add (t : ℝ) (x y w : Fin d → ZMod M) :
         exact Prod.ext (add_right_cancel h.1) h.2
       ends := fun ⟨v, i⟩ _ ↦ ⟨rfl, add_right_comm v w _⟩
       surj := fun ⟨v, i⟩ _ ↦ ⟨(v - w, i), ⟨mem_univ _, mem_univ _⟩, by simp⟩ }
-  have h1 := mean_copy H t (mem_univ x) (mem_univ y)
+  have h1 := mean_copy H (t' := fun _ ↦ t) (fun _ _ ↦ rfl) (mem_univ x) (mem_univ y)
   have h2 : (univ : Finset (Fin d → ZMod M)).image (· + w) = univ :=
     image_univ_of_surjective fun v ↦ ⟨v - w, sub_add_cancel v w⟩
   have h3 : inner (tsrc M d) (tdst M d) univ (fun _ ↦ t) = fun _ ↦ t :=

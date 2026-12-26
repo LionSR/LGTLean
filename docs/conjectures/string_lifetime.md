@@ -1,7 +1,7 @@
 # The string of flux is metastable in every space dimension
 
-Status: **paper argument.** In Lean is only the general recursion of section 4 (`LGT.IsGappedReference.exists_state`), not the statements on `SU(N)`. The case `D = 1` is in Lean, see `string_lifetime_chain.md`
-(`LGT.YangMills.exists_isLongLivedString_specialUnitary`). That proof needs that the energy `Δ` of a change in a small set controls the sum of all
+Status: **in Lean on the torus**, `LGT.YangMills.exists_metastable_string_specialUnitary` (`LGTLean/Examples/StringLifetimeTorus.lean`), for `SU(N)`, `N ≥ 2`, every `D ≥ 1`, a string along an axis with `0 < r < L/2`, without a cutoff.
+On a box the argument is on paper only. The case `D = 1` on an open chain is in `string_lifetime_chain.md`. That proof needs that the energy `Δ` of a change in a small set controls the sum of all
 local changes, `excess ≤ 2 Δ`. For `D ≥ 2` this is false: a segment of the string of length `m` that is moved sideways by one has `Δ = 2 a C_F` and an excess that grows with `m`.
 
 ## 1. Setting and claim
@@ -12,39 +12,46 @@ local changes, `excess ≤ 2 Δ`. For `D ≥ 2` this is false: a segment of the 
 
 `δ_v ≥ 0` the deviation of the number of quarks at `v` from the staggered filling, `T_e` the hopping, `‖T_e‖ ≤ const · θ`. Static charges `N` at `x` and `N̄` at `y = x + r e₁`, on the torus with
 `r < L/2`. Let `S` be the set of the `r` links of the straight segment from `x` to `y`. The *reference* `Ω` has `δ_v = 0` everywhere, `N` on `S` and no flux elsewhere. `C_F` is the least nonzero value of
-the Casimir operator, taken by `N` and `N̄` only, and `δ₀ > 0` the distance from `C_F` to its next value.
+the Casimir operator, and `N` takes this value.
 
-**Claim.** Let `J = θ + |β|`. There are `x₀, c, K, v > 0`, dependent on `N` and `D` only, such that for `J ≤ x₀ a`, and `M` larger than a multiple of `a`, there is a unit vector `Φ` in the sector of the static charges, close to `Ω` in every
-local observable up to `K J/a`, such that the mean of a bounded, even, gauge-invariant local observable `A` changes up to the time `t` by at most
-`K_A ‖A‖ J t (1 + v J t)^D e^{-c m}`, `m = min(M/(a C_F), a/J)`, uniformly in `r` and `L`.
+**Theorem.** There are `x₀, c > 0` and `v, K ≥ 0`, dependent on `N` and `D` only, such that for `|t_e|, |β_p| ≤ θ`, `0 < θ ≤ x₀ a C_F` and `M ≥ 0` there is a unit vector `Φ` in the sector of the static charges, for all colour vectors of the charges that are not zero, with the following properties. Let
+`X = e^{-c min(M/(a C_F), a C_F/θ)}`.
+
+* The mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices differs by at most `K θ/(a C_F) |Y| ‖B‖` from its mean in `Ω`, and up to the time `s` it changes by at most `K (|Y| + 1)² θ s (1 + v θ s)^D X ‖B‖`.
+* At the time `s` the mean number of quarks at a vertex, and the probability that a link has another representation than in the straight string, are at most `K (θ/(a C_F) + θ s (1 + v θ s)^D X)`.
+
+The constants do not depend on `r` and `L`. The mass enters only through `X`. If `M` is not large compared with `a C_F`, the bound is of no use for times longer than `1/θ`.
 
 **Only along an axis.** Between points that do not lie on one axis there are many shortest paths of the same energy, and a plaquette term moves the string from one to the next without a cost in `H₀`. The statement is false there for this `Ω`.
 
 ## 2. Lemma 1: small changes cost energy
 
-**Lemma 1.** Let `X` be a set of links and vertices with `a C_F |X ∩ S| + g ≤ M`, `g = a min(C_F, δ₀)`. Let `ξ`, `ξ'` be configurations of labels (`λ`, `δ`) of gauge-invariant states with the given static charges that agree outside `X`, and let
-`ξ` have the labels of the reference inside `X`. **Outside `X` they are arbitrary.** Then `ξ' = ξ`, or `H₀(ξ') - H₀(ξ) ≥ g`.
+**Lemma 1.** Let `X` be a set of links and vertices with `a C_F (|X ∩ S| + 1) ≤ M`, and let `g = a C_F`. Let `ξ`, `ξ'` be configurations of labels (`λ`, `δ`) of gauge-invariant states with the given static charges that agree outside `X`, and let
+`ξ` have the labels of the reference inside `X`. **Outside `X` they are arbitrary.** Then in `ξ'` the links of `S ∩ X` carry nontrivial representations of the Casimir number `C_F` and the other links in `X` are trivial, as are the deviations `δ`, or `H₀(ξ') - H₀(ξ) ≥ g`.
 
 *Proof.* Outside `X` nothing changes. If `δ_v ≥ 1` for some `v ∈ X`, the mass term grows by at least `M`, and the electric energy decreases by at most `a C_F |X ∩ S|`.
 
 Let `δ = 0` in `X`. The empty and the full vertex are singlets of `SU(N)`, so the matter at each vertex has the same charge under the centre `ℤ_N` in `ξ` and `ξ'`. Let `k_e ∈ ℤ_N` be the charge of `λ_e` under the centre. The Gauss law at `v`,
 for the elements of the centre, says that the divergence of `k` at `v` is the charge of the matter and of the static source there. So `j = k(ξ') - k(ξ)` has no divergence, and it vanishes outside `X`.
 
-The total `w ∈ ℤ_N` of `j` through the links in the direction `e₁` between the planes `x₁ = i` and `x₁ = i + 1` does not depend on `i`. On a box `w = 0`.
+Suppose that `ξ'` has `m ≤ |X ∩ S|` nontrivial links in `X`; otherwise the energy in `X` is at least `a C_F (|X ∩ S| + 1)`. We show `m = |X ∩ S|`, and that the nontrivial links are those of `X ∩ S`. The total `w ∈ ℤ_N` of `j` through the links in the direction `e₁`
+between the planes `x₁ = i` and `x₁ = i + 1` does not depend on `i`.
 
-*Case `w = 0`.* In a slice whose link of `S` is in `X`, the charges `k(ξ')` of the links in `X` add up to one, so at least one of these links is not trivial. The electric energy inside `X` in this slice is at least `a C_F`, that is the value of `ξ`; it is at least `2 a C_F` with two nontrivial links, and
-at least `a (C_F + δ₀)` with one of a higher Casimir number. All other nontrivial links in `X`, in other slices or in other directions, cost at least `a C_F` each. So the energy grows by at least `g`, or there is exactly one nontrivial link in each of these slices, with
-the Casimir number `C_F` and the charge one under the centre, which is `N` (for `N = 2` there is no other representation with this number, for `N ≥ 3` the charge of `N̄` is `-1 ≠ 1`), and nothing else in `X`. In the second case let `e`, the link of `S` in some slice, be in `X`, and let the nontrivial
-link of `ξ'` in this slice be `e'`. If `e' ≠ e`, then `j` is `-1` on `e` and `1` on `e'` and is zero on all links in the directions other than `e₁`. No divergence at the ends of `e'` then requires `j = 1` on the next link of the line of `e'`, in both directions, and so on around the torus, or up to the boundary of the box. In a slice outside the segment between `x` and `y` this is a nontrivial link of `ξ'` in `X`, which was excluded. If `x` and `y` lie on opposite faces of a box, the line ends at a vertex on
-the boundary, where the divergence is not zero. So `e' = e`, and `ξ' = ξ`.
+*Case `w = 0`.* In a slice whose link of `S` is in `X`, the charges `k(ξ')` of the links in `X` add up to one, so at least one of these links is not trivial. There are `|X ∩ S|` such slices, so each has exactly one nontrivial link, and there is no other in `X`. Suppose that the nontrivial link `e'` of a slice is not
+the link `e` of `S`. Then `j` is not zero on `e'` and is zero on all links that are not in the direction `e₁`. No divergence at the ends of `e'` then requires the same value of `j` on the next link of the line of `e'`, and so on around the torus. In a slice outside the segment between `x` and `y` this is a nontrivial link of `ξ'` in `X`, which was excluded.
 
-*Case `w ≠ 0`* (torus). Every slice has links in `X`. The `r` slices of the segment lose at most `a C_F` each, and each of the other `L - r` slices gains at least `a C_F`. So the energy grows by at least `(L - 2r) a C_F ≥ a C_F ≥ g`. ∎
+*Case `w ≠ 0`* (torus). Every slice has a link in `X` on which `j ≠ 0`. In the `L - r` slices without a link of `S` it is a nontrivial link of `ξ'`. So `m ≥ L - r > r ≥ |X ∩ S|`, a contradiction.
+
+So the energy in `X` is at least that of `X ∩ S`, with equality only if all these links have the Casimir number `C_F`. If one of them has a representation other than `N`, this is excluded by Schur's lemma, see Lemma 2. ∎
+
+Neither the distance from `C_F` to the next Casimir number nor the uniqueness of `N` among the representations with this number is used.
 
 Remarks on the points that could go wrong.
 
 * *Flux outside `X` that merges with the string* (`N ⊗ adj`), and *vertices with static charges*: only the difference `j` enters, and only the centre. The example of the chain (`N → 6̄` next to a link with adjoint flux) has `ΔH₀ > 0`, and only its *excess* was too large. No condition on the links at `x` and `y` is needed.
 * *Flux that winds:* `r < L/2` is enough, there is no condition `|X| < L`.
-* In Lean one needs that `N` is the only irreducible representation with the Casimir number `C_F` and the charge one under the centre. The library has the value for `N` (`LGT.YangMills.exists_fundamental_irrep`), not yet this uniqueness.
+* Only one element of the centre is used, that acts in `N` as a number different from one. In Lean this is `LGT.YangMills.MatterSites.isConservedFlow_charge` and `LGT.IsStraightString.card_lt`.
+* On a box `w = 0`, and a line that ends on the boundary has a divergence there. This case is not in Lean.
 
 ## 3. Lemma 2: the reference inside `X` has to be a state, not a set of labels
 
@@ -79,11 +86,19 @@ sets that are not small have the bound `J e^{-κ₀ |X|/2}`. So `U H U* Ω = E �
   `𝒟_X(V) = V`, `𝒮_X(V) = 0` for the others. The file has `H₀` as an element of the algebra; the conjugation of an *unbounded* `H₀` is `LGT.isEquivalent_rotation`.
 * `LGT.PatternGap.norm_inner_localDynamics_sub_le` gives the dynamics.
 
-## 5. What has to be proved in Lean
+## 5. In Lean, and open
 
-1. The recursion of section 4 with an unbounded `H₀`: done.
-2. Lemma 1: the conservation of the charge under the centre for the labels, and the uniqueness of `N` among the representations with the Casimir number `C_F` and the charge one.
-3. Lemma 2 with the projections `Π_X`.
-4. The terms: hopping and plaquettes as bounded even gauge-invariant operators, and the dynamics.
+| Step | File |
+|---|---|
+| The recursion with an unbounded `H₀`, the state and its dynamics | `Reduction/{UnboundedSplitting,GappedReference,GappedReferenceState,GappedReferenceDynamics}.lean` |
+| The flow of the charge and the count of the slices | `Gauge/Lattices/StraightString.lean`, `Models/YangMills/TorusString.lean` |
+| The projection on labels and singlets, Schur's lemma at the ends | `Models/YangMills/{PartialRotation,PartialRotationSchur,ColourConfig,StringSpace,StringProjection}.lean` |
+| The conditions of the recursion for the string, any compact group and lattice | `Models/YangMills/StringGappedReference.lean` (`LGT.YangMills.MatterSites.isGappedReference_string`) |
+| The bare string with its static charges | `Models/YangMills/StringState.lean` |
+| The theorem on the torus and `SU(N)` | `Examples/StringLifetimeTorus.lean` |
+| A state of less energy | `Examples/MetastableStringTorus.lean` |
 
-That the long string is not the lowest state is a separate statement, see `string_lifetime_chain.md`, section 3.
+Open: a box with `D ≥ 2` in Lean, a quench from the bare string, the mean electric energy, an upper bound of the lifetime, and the time scale for charges that are not on one axis.
+
+**The long string is not the lowest state.** `LGT.YangMills.exists_metastable_string_torus` (`Examples/MetastableStringTorus.lean`): for even `L` and a staggered filling, `θ ≤ x₀ a C_F` and `θ ≤ x₀ M`, there is a unit vector `Ψ` in the sector of the metastable string `Φ` with
+`⟨Ψ, H Ψ⟩ ≤ ⟨Φ, H Φ⟩ - (r (a C_F - K₁ θ) - 2 M - 2 a C_F - K₁ θ)`. The upper bound is `LGT.YangMills.MatterSites.exists_screened_family`, the lower bound `LGT.YangMills.IsMetastableString.le_energyForm`.
