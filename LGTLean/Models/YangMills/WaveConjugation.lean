@@ -163,8 +163,8 @@ theorem IsLinkBasis.exists_conjugation [DecidableEq ι] [μ.IsOpenPosMeasure]
       exact casimir_conj hTh f
     have hdiag : ∀ k : E → κ, (system Λ (noMatter V D)).linkEmb e (casimir T)
         (configBasis b V E k) = (ev (k e) : ℂ) • configBasis b V E k := fun k ↦ by
-      rw [configBasis_apply, pureBasis, system, GaugeSystem.linkEmb_productBasis, hb.casimir_eq, map_smul,
-        Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,
+      rw [configBasis_apply, pureBasis, system, GaugeSystem.linkEmb_productBasis, hb.casimir_eq,
+        map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,
         Finsupp.sum_single_index (by rw [zero_smul]), Function.update_eq_self]
     have h6 := h2 e _ _ hcas
     rw [hdiag] at h6

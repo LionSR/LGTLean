@@ -382,7 +382,8 @@ for `L ≥ 5` and `0 < θ ≤ x₀ a`, `|β_{μν}| ≤ θ`, there are eigenvect
   perturbation theory `LGT.PatternGap.secondForm` for these states, up to
   `K (θ³ / a²) e^{-dist(i, j) / 4}`;
 * if there is an antiunitary operator `J` with `J² = 1` that preserves the gauge-invariant states
-  and commutes with `H` and with the operators `tr U_p` of the orientations in `S`, then `t` is real. -/
+  and commutes with `H` and with the operators `tr U_p` of the orientations in `S`, then `t` is
+  real. -/
 theorem exists_covariant_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
     (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)

@@ -1467,6 +1467,7 @@ import LGTLean.Models.YangMills.VertexLabels
 import LGTLean.Models.YangMills.VertexLegs
 import LGTLean.Models.YangMills.VertexRelabelling
 import LGTLean.Models.YangMills.VertexRotation
+import LGTLean.Models.YangMills.WaveConjugation
 import LGTLean.Models.YangMills.WilsonConjugation
 import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 import LGTLean.Models.YangMills.WilsonLoopCells

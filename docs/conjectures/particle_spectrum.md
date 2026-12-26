@@ -90,9 +90,9 @@ The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the b
 **Theorem** (`LGT.YangMills.exists_glueball_dispersion_square`, `Examples/GlueballSquareLattice.lean`). Let in addition `D = 2`, `b = 2 Re β`, `h = b² / (21 a)`. With the constant diagonal `m₀` of `t`, `|m₀ - (E_0 + 3 a)| ≤ K θ`,
 
 * `|ε(k) - (m₀ - 2 h (cos k_1 + cos k_2))| ≤ K' θ³/a²` on the strip `|Im k_1| + |Im k_2| ≤ 1/8`;
-* at the momenta of the torus `ε(k)` is one of the energies `E_1, …, E_m`;
-* `ε(k) - ε(0) ≥ 2 h (2 - cos k_1 - cos k_2) - 2 K' θ³/a²` for real `k`;
-* if `21 K' θ³ < 8 a (Re β)²`, the energies `E_1, …, E_m` are not all equal.
+* `E_1, …, E_m` are the values of `ε` at the momenta of the torus;
+* `|ε(k) - ε(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³/a²) (2 - cos k_1 - cos k_2)` for real `k`;
+* if `21 K' θ³ < 8 a (Re β)²`, the minimum of `ε` over the real momenta lies at `k = 0`, and nowhere else modulo `2π`. So the glueball at rest has the least energy of the band, and the energies `E_1, …, E_m` are not all equal.
 
 The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, the magnetic energy of `SU(2)` vanishes, since `tr U_p` is real.
 
@@ -105,11 +105,13 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
    The passage to the covariant basis of section 5 changes `t - (E_0 + 3a)`, which is of the second order, by a relative error `θ/a`, so by the third order only.
 2. *Which terms contribute* (`Models/YangMills/PlaquettePairsSU2.lean`). `B = Σ_r b_r W_r`, `W_r = tr U_r`. The links of spin `1/2` in `W_r W_p 1` are those in exactly one of `r` and `p`. For `L ≥ 3` two plaquettes have at most one common link, and for `p ≠ q` the sets of `(r, p)` and `(s, q)` agree only if `(r, s) = (p, q)` or `(r, s) = (q, p)` (`LGT.eq_or_eq_of_symmDiff_links_eq`). The first order vanishes, since four links are not zero and not at least six.
 3. *The values.* `W_p² 1` and `W_q² 1` have only the state `1` in common, with the coefficient one, so the first pair gives `-1/(3a)`: the glueball at `q` disappears, then one appears at `p`. For the other pair `W_q W_p 1` is normalized. Without a common link it has the energy `6a`, which gives `1/(3a)`, and the sum is zero. With a common link the two spins `1/2` there combine to spin `0` with the weight `1/4` and to spin `1` with the weight `3/4`; the energies are `9a/2` and `13a/2`, which gives `(1/4)/(3a/2) + (3/4)/(7a/2) = 8/(21a)`. The sum is `8/(21a) - 7/(21a) = 1/(21a)`.
-4. *The sum over the torus* (`Reduction/BlochNearest.lean`, `LGT.norm_blochMatrix_sub_nearest_le`). In `D = 2` the plaquettes with a common link are the nearest neighbours. The energy at `k = 0` is compared with that at `k_1 = k_2 = 2π⌊L/2⌋/L`, where `cos ≤ 0` for `L ≥ 5`.
+4. *The sum over the torus* (`Reduction/BlochNearest.lean`, `LGT.norm_blochMatrix_sub_nearest_le`). In `D = 2` the plaquettes with a common link are the nearest neighbours.
+5. *The hopping matrix is real* (`Models/YangMills/WaveConjugation.lean`, last clause of `LGT.YangMills.exists_covariant_glueball_basis`). The complex conjugation `C` of the wave functions in `L²(G^E)` is antiunitary, `C² = 1`, and commutes with `H` and with the gauge transformations. For `SU(2)` it commutes with `tr U_p`, which is real. So `C Ψ_0 = z Ψ_0`, `C` preserves the band, and it multiplies all created states, the projections of `tr U_p Ψ_0`, by `z`. Their Gram matrix is real, so is its inverse square root, and `C Φ_p = z' Φ_p` for all `p`.
+6. *The minimum* (`LGT.abs_blochMatrix_sub_zero_le`). For a real matrix `ε(k) - ε(0) = - Σ_z t_{(z),(0)} (1 - cos(k·z))` at a real momentum, with the average over the two representatives of a component `L/2`. Since `1 - cos(k·z) ≤ 2 dist(z,0)² Σ_μ (1 - cos k_μ)`, the errors of the matrix elements add up to at most `K' (θ³/a²) Σ_μ (1 - cos k_μ)`.
+7. *All energies.* A state `Ψ_j` of the band is not orthogonal to all plane waves, so `E_j = ε(k)` for one of them. The momentum `k_1 = k_2 = 2π⌊L/2⌋/L`, where `cos ≤ 0` for `L ≥ 5`, has a larger energy than `k = 0`.
 
 **Not shown.**
 
-* That the minimum of `ε` lies exactly at `k = 0`. The third item says that a real `k` with `ε(k) ≤ ε(0)` has `2 - cos k_1 - cos k_2 ≤ K' θ³ / (h a²)`. If `ε(-k) = ε(k)`, then the minimum is at `0` for small `θ/a`: the error of the hopping matrix is then summed with `1 - cos(k·z) ≤ |z|_1² Σ_μ (1 - cos k_μ)`, which the decay allows. `ε(-k) = ε(k)` should follow from the complex conjugation of the wave functions, which commutes with `H` for `SU(2)`; the constructions of sections 4 and 5 have not been carried through with it.
 * The second order of the diagonal of `t`, that is the mass, and the value of `K'`.
 
 ## 7. What is known
