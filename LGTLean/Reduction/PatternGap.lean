@@ -1,0 +1,631 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Reduction.EnergyStage
+
+/-!
+# A gap above several patterns
+
+Let `H₀ = ∑_b h_b` be a sum of energies `h_b ≥ 0` of the configurations of finitely many sites, each
+with values in `{0} ∪ [J, ∞)`, bounded or not. Its ground states are the functions on the
+**patterns**, the configurations in which every `h_b` is zero; there may be several patterns. Let
+`V = ∑_X V_X` be a sum of bounded local operators that are small relative to the energy of the
+initial configuration, and that neither distinguish nor connect the patterns unless they act on at
+least `n₀` sites (`LGT.PatternGap.IsPatternSpace`). Then the ground states of `H₀` and the gap above
+them persist (`LGT.PatternGap.exists_gap`): there are a unitary operator `U` and a number `E` such
+that
+
+* `H₀ + V` is `E` on the functions that `U` maps to the functions on the patterns, up to an error
+  that is exponentially small in `n₀`;
+* on the orthogonal complement, `H₀ + V ≥ E + (1 - C a) Δ₀` up to the same error, where `Δ₀` is the
+  gap of `H₀`.
+
+The constants depend on the decay rate `κ₀` of the interaction only: neither on the number of sites,
+nor on `J`, nor on the number of the states of a site.
+
+*Proof.* The terms that create energy from the patterns are removed by unitary operators, in
+finitely many steps `LGT.PatternGap.IsStage.exists_next`, whose errors decay faster than the losses
+of the exponential weight grow. What remains vanishes on the patterns, and its quadratic form is
+bounded by a small multiple of `H₀`.
+
+The file mentions no gauge theory and belongs in QICLean.
+-/
+
+open ManyBody LGT.FluxTail LGT.ProductVacuum Filter Topology
+open scoped lp InnerProductSpace
+
+noncomputable section
+
+namespace LGT
+
+/-! ### Composition -/
+
+theorem norm_le_one_of_mem_unitary {X : Type*} {U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+    (hU : U ∈ unitary (ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))) : ‖U‖ ≤ 1 := by
+  have h1 := CStarRing.norm_star_mul_self (x := U)
+  rw [(Unitary.mem_iff.1 hU).1] at h1
+  have h2 : ‖(1 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ))‖ ≤ 1 := ContinuousLinearMap.norm_id_le
+  nlinarith [norm_nonneg U]
+
+section Composition
+
+variable {X : Type*} {d : X → ℝ} {U U' A A' A'' C : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
+
+/-- A further bounded operator is conjugated. -/
+theorem IsEquivalent.add (h : IsEquivalent d U A A') (C : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) :
+    IsEquivalent d U (C + A) (U * C * star U + A') where
+  mem_unitary := h.mem_unitary
+  exists_star := h.exists_star
+  isConjugate ψ φ hφ x := by
+    have h1 := h.isConjugate ψ φ hφ x
+    have h2 : (U * C * star U) (U ψ) = U (C ψ) := by
+      have h3 : U * C * star U * U = U * C := by
+        rw [mul_assoc, (Unitary.mem_iff.1 h.mem_unitary).1, mul_one]
+      exact DFunLike.congr_fun h3 ψ
+    change U φ x + U (A ψ) x = _ at h1
+    change U φ x + U (C ψ + A ψ) x = _ + ((U * C * star U) (U ψ) x + A' (U ψ) x)
+    rw [h2, map_add]
+    change U φ x + (U (C ψ) x + U (A ψ) x) = _
+    linear_combination h1
+
+theorem IsEquivalent.trans (h : IsEquivalent d U A A') (h' : IsEquivalent d U' A' A'') :
+    IsEquivalent d (U' * U) A A'' where
+  mem_unitary := mul_mem h'.mem_unitary h.mem_unitary
+  exists_star ψ φ hφ := by
+    obtain ⟨φ', hφ'⟩ := h'.exists_star ψ φ hφ
+    obtain ⟨φ'', hφ''⟩ := h.exists_star _ _ hφ'
+    exact ⟨φ'', fun x ↦ by rw [hφ'' x, star_mul]; rfl⟩
+  isConjugate ψ φ hφ x := by
+    have h1 : ∀ x, (U φ + U (A ψ) - A' (U ψ)) x = d x * (U ψ) x := fun x ↦ by
+      have h2 := h.isConjugate ψ φ hφ x
+      rw [lp.coeFn_sub, Pi.sub_apply, h2]
+      ring
+    have h3 := h'.isConjugate _ _ h1 x
+    rw [← map_add, sub_add_cancel, map_add] at h3
+    exact h3
+
+theorem IsEquivalent.refl : IsEquivalent d (1 : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) A A where
+  mem_unitary := one_mem _
+  exists_star ψ φ hφ := ⟨φ, by simpa using hφ⟩
+  isConjugate ψ φ hφ x := by
+    change φ x + A ψ x = d x * ψ x + A ψ x
+    rw [hφ x]
+
+/-- The transformation in the other direction. -/
+theorem IsEquivalent.star_apply (h : IsEquivalent d U A A') {χ ξ : ℓ²(X, ℂ)}
+    (hξ : ∀ x, ξ x = d x * χ x) (x : X) :
+    d x * (star U χ) x + (A (star U χ)) x = (star U (ξ + A' χ)) x := by
+  obtain ⟨φ, hφ⟩ := h.exists_star χ ξ hξ
+  have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 h.mem_unitary).2
+  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 h.mem_unitary).1
+  have h1 : U φ + U (A (star U χ)) = ξ + A' χ := lp.ext (funext fun y ↦ by
+    have h2 := h.isConjugate _ _ hφ y
+    rw [hU1] at h2
+    rw [h2, lp.coeFn_add, Pi.add_apply, hξ y])
+  rw [← h1, ← map_add, hU2, lp.coeFn_add, Pi.add_apply, hφ x]
+
+end Composition
+
+namespace PatternGap
+
+variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
+  {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+  {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+  {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v k : Finset 𝔼 → ℝ} {c A u : ℝ}
+
+/-! ### The recursion -/
+
+/-- **Finitely many steps.** -/
+theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
+    (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    {c' : ℝ} (hc' : 0 ≤ c') (hc : c' + 6 * δ ≤ c) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u)
+    (hA : A + 200 * u / δ ^ 2 ≤ 1 / 4) (hu : u ≤ δ ^ 2 / 153600) (n : ℕ) :
+    ∃ (U R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ)
+      (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' k' : Finset 𝔼 → ℝ),
+      IsStage h I J 𝒞 (c' + 6 * δ * (1 / 2) ^ n)
+        (A + 200 * u / δ ^ 2 * (1 - (1 / 2) ^ n)) (u * (1 / 32) ^ n) V' K' v' k' ∧
+      ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(c' * n₀))) * (1 - (1 / 2) ^ n) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X + ∑ X, (K X + star (K X)))
+        ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
+      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+  have hmonoStage : ∀ {c₁ c₂ A₁ A₂ u₁ u₂ : ℝ} {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {v k : Finset 𝔼 → ℝ}, IsStage h I J 𝒞 c₁ A₁ u₁ V K v k → c₂ ≤ c₁ → A₁ ≤ A₂ → u₁ ≤ u₂ →
+        IsStage h I J 𝒞 c₂ A₂ u₂ V K v k := fun hs hc hA hu ↦
+    { hs with
+      weight := hs.weight.mono (fun X ↦ mul_nonneg (by positivity) (hs.bounded.nonneg X)) hc hA
+      creator_weight := hs.creator_weight.mono hs.creator_nonneg hc hu }
+  induction n with
+  | zero =>
+    refine ⟨1, 0, 0, V, K, v, k, hmonoStage hs (by simpa using hc) (by simp) (by simp), by simp,
+      ?_, fun F _ _ ψ hψ ↦ hψ⟩
+    simpa using IsEquivalent.refl
+  | succ n ih =>
+    obtain ⟨U, R, E, V', K', v', k', hs', hR, hU, hF⟩ := ih
+    set p : ℝ := (1 / 2) ^ n with hp
+    have hp0 : 0 < p := by positivity
+    have hp1 : p ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    have h32 : (1 / 32 : ℝ) ^ n = p ^ 5 := by rw [hp, ← pow_mul, mul_comm, pow_mul]; norm_num
+    have hδp : 0 < δ * p := mul_pos hδ hp0
+    have hu1 : 0 ≤ u / δ ^ 2 := by positivity
+    have hu2 : u / δ ^ 2 ≤ 1 / 153600 := by rw [div_le_iff₀ (by positivity)]; linarith
+    have hue : u = u / δ ^ 2 * δ ^ 2 := by field_simp
+    rw [h32] at hs'
+    have hA' : A + 200 * u / δ ^ 2 * (1 - p) ≤ 1 / 4 := by
+      refine le_trans ?_ hA
+      have : 0 ≤ 200 * u / δ ^ 2 := by positivity
+      nlinarith
+    have hsmall : u * p ^ 5 ≤ δ * p / 300 := by
+      have h1 : p ^ 5 ≤ p := by
+        calc p ^ 5 = p ^ 4 * p := by ring
+          _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
+          _ = p := one_mul p
+      have h2 : u ≤ δ / 300 := hu.trans (by nlinarith)
+      calc u * p ^ 5 ≤ u * p := mul_le_mul_of_nonneg_left h1 hu0
+        _ ≤ δ / 300 * p := mul_le_mul_of_nonneg_right h2 hp0.le
+        _ = _ := by ring
+    obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, hs₁, hR₁, hU₁, hF₁⟩ := hs'.exists_next h𝒞 hJ hh hI hn₀
+      hδp (by nlinarith) (by nlinarith) (by
+        have : 0 ≤ 200 * u / δ ^ 2 := by positivity
+        have : 0 ≤ 1 - p := by linarith
+        positivity) hA' (by positivity) hsmall
+    -- the new sizes
+    have hθ : 4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2 = 4800 * (u / δ ^ 2) * u * p ^ 8 := by
+      field_simp
+    have hθ1 : 4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2 ≤ u * p ^ 5 / 32 := by
+      rw [hθ]
+      have h1 : p ^ 8 ≤ p ^ 5 := pow_le_pow_of_le_one hp0.le hp1 (by norm_num)
+      calc 4800 * (u / δ ^ 2) * u * p ^ 8 ≤ 4800 * (1 / 153600) * u * p ^ 5 := by gcongr
+        _ = _ := by ring
+    have hp2 : (1 / 2 : ℝ) ^ (n + 1) = p / 2 := by rw [pow_succ]; ring
+    have h322 : (1 / 32 : ℝ) ^ (n + 1) = p ^ 5 / 32 := by rw [pow_succ, h32]; ring
+    have hc3 : c' + 6 * δ * p - 3 * (δ * p) = c' + 6 * δ * (p / 2) := by ring
+    have hstage := hmonoStage hs₁ (c₂ := c' + 6 * δ * (1 / 2) ^ (n + 1))
+      (A₂ := A + 200 * u / δ ^ 2 * (1 - (1 / 2) ^ (n + 1))) (u₂ := u * (1 / 32) ^ (n + 1))
+      (by rw [hp2, hc3]) (by
+        rw [hp2]
+        have h1 : 100 * (u * p ^ 5) / (δ * p) ^ 2 = 100 * (u / δ ^ 2) * p ^ 3 := by field_simp
+        have h2 : p ^ 3 ≤ p := by
+          calc p ^ 3 = p ^ 2 * p := by ring
+            _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
+            _ = p := one_mul p
+        have h3 : 200 * u / δ ^ 2 = 200 * (u / δ ^ 2) := by ring
+        rw [h1, h3]
+        nlinarith [mul_le_mul_of_nonneg_left h2 hu1]) (by
+        rw [h322]
+        exact hθ1.trans (le_of_eq (by ring)))
+    -- the remainder
+    set P : ℝ := J * (Fintype.card 𝔼 * Real.exp (-(c' * n₀))) with hP
+    have hP0 : 0 ≤ P := by positivity
+    have hR₁' : ‖R₁‖ ≤ P * (p / 2) := by
+      refine hR₁.trans ?_
+      rw [hc3]
+      have h1 : Real.exp (-((c' + 6 * δ * (p / 2)) * n₀)) ≤ Real.exp (-(c' * n₀)) := by
+        refine Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)))
+        nlinarith
+      have h2 : 4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2 ≤ p / 2 := by
+        refine hθ1.trans ?_
+        have h3 : p ^ 5 ≤ p := by
+          calc p ^ 5 = p ^ 4 * p := by ring
+            _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
+            _ = p := one_mul p
+        have h4 : u ≤ 1 := hu.trans (by nlinarith)
+        nlinarith [mul_le_mul h4 h3 (by positivity) zero_le_one]
+      calc J * (Fintype.card 𝔼 * (Real.exp (-((c' + 6 * δ * (p / 2)) * n₀)) *
+            (4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2)))
+          ≤ J * (Fintype.card 𝔼 * (Real.exp (-(c' * n₀)) * (p / 2))) := by gcongr
+        _ = _ := by rw [hP]; ring
+    have hU₁n : ∀ T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ, ‖U₁ * T * star U₁‖ ≤ ‖T‖ := fun T ↦ by
+      have h1 := norm_le_one_of_mem_unitary hU₁.mem_unitary
+      refine (norm_mul_le _ _).trans ?_
+      rw [norm_star]
+      calc ‖U₁ * T‖ * ‖U₁‖ ≤ ‖U₁ * T‖ := mul_le_of_le_one_right (norm_nonneg _) h1
+        _ ≤ ‖U₁‖ * ‖T‖ := norm_mul_le _ _
+        _ ≤ ‖T‖ := mul_le_of_le_one_left (norm_nonneg _) h1
+    refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, v₁, k₁, hstage, ?_, ?_, ?_⟩
+    · refine (norm_add_le _ _).trans ((add_le_add ((hU₁n R).trans hR) hR₁').trans (le_of_eq ?_))
+      rw [hp2]; ring
+    · have h1 := hU.trans (hU₁.add ((E : ℂ) • 1 + R))
+      have h2 : U₁ * ((E : ℂ) • 1 + R) * star U₁ = (E : ℂ) • 1 + U₁ * R * star U₁ := by
+        rw [mul_add, add_mul, mul_smul_comm, mul_one, smul_mul_assoc,
+          (Unitary.mem_iff.1 hU₁.mem_unitary).2]
+      rw [h2] at h1
+      have h3 : (((E + E₁ : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)) +
+          (U₁ * R * star U₁ + R₁) + (∑ X, V₁ X + ∑ X, (K₁ X + star (K₁ X))) =
+          (E : ℂ) • 1 + U₁ * R * star U₁ +
+            ((E₁ : ℂ) • 1 + R₁ + (∑ X, V₁ X + ∑ X, (K₁ X + star (K₁ X)))) := by
+        push_cast
+        rw [add_smul]
+        abel
+      rw [h3]
+      exact h1
+    · exact fun F hFc hF' ψ hψ ↦ hF₁ F hFc hF' _ (hF F hFc hF' ψ hψ)
+
+/-! ### The theorem -/
+
+omit [Fintype 𝔼] in
+/-- The energy inside `X` of a configuration. -/
+theorem labelEnergy_energyLabel (hpos : ∀ b x, 0 ≤ h b x) (X : Finset 𝔼) (x : 𝔼 → κ) :
+    labelEnergy (energyLabel h I X x) = ∑ b, if I b ⊆ X then h b x else 0 :=
+  Finset.sum_congr rfl fun b _ ↦ by
+    rw [energyLabel]
+    split_ifs
+    exacts [abs_of_nonneg (hpos b x), abs_zero]
+
+/-- **The quadratic form of the operators that vanish on the patterns.** -/
+theorem IsStage.abs_inner_le (hs : IsStage h I J 𝒞 c A u V K v k)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hJ : 0 < J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c)
+    {χ : ConfigL2 𝔼 κ} (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
+    |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| ≤ A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  have hsum : ∀ b, Summable fun x ↦ h b x * ‖χ x‖ ^ 2 := fun b ↦
+    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _))
+      (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x)
+        (Finset.mem_univ b)) (sq_nonneg _)) hχ
+  have hE : ∀ X, HasSum (fun x ↦ labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2)
+      (∑ b, if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
+    have h1 : HasSum (fun x ↦ ∑ b, if I b ⊆ X then h b x * ‖χ x‖ ^ 2 else 0)
+        (∑ b, if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := hasSum_sum fun b _ ↦ by
+      split_ifs
+      exacts [(hsum b).hasSum, hasSum_zero]
+    refine h1.congr_fun fun x ↦ ?_
+    rw [labelEnergy_energyLabel hpos, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun b _ ↦ by split_ifs <;> simp
+  have hb0 : ∀ b, 0 ≤ ∑' x, h b x * ‖χ x‖ ^ 2 := fun b ↦
+    tsum_nonneg fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)
+  calc |(⟪χ, (∑ X, V X) χ⟫_ℂ).re| = |∑ X, (⟪χ, V X χ⟫_ℂ).re| := by
+        rw [_root_.sum_apply, inner_sum, Complex.re_sum]
+    _ ≤ ∑ X, v X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun X _ ↦ ?_)
+        have h1 := PatternGap.abs_inner_le hh (hs.isSelfAdjoint X) (hs.bounded.column X)
+          (hs.bounded.nonneg X) (hs.mul_pattern X) (hE X).summable
+        rwa [(hE X).tsum_eq] at h1
+    _ = ∑ b, (∑ X, if I b ⊆ X then v X else 0) * ∑' x, h b x * ‖χ x‖ ^ 2 := by
+        simp only [Finset.mul_sum, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun X _ ↦ by split_ifs <;> simp
+    _ ≤ ∑ b, A * ∑' x, h b x * ‖χ x‖ ^ 2 := by
+        refine Finset.sum_le_sum fun b _ ↦ mul_le_mul_of_nonneg_right ?_ (hb0 b)
+        obtain ⟨e, he⟩ := hI b
+        refine le_trans ?_ (hs.weight e)
+        rw [Finset.sum_filter]
+        refine Finset.sum_le_sum fun X _ ↦ ?_
+        have hv := hs.bounded.nonneg X
+        have h1 : v X ≤ Real.exp (c * X.card) * ((1 + X.card) * v X) := by
+          have h2 : v X ≤ (1 + X.card) * v X := by
+            nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card) hv]
+          exact h2.trans (le_mul_of_one_le_left (mul_nonneg (by positivity) hv)
+            (Real.one_le_exp (by positivity)))
+        by_cases hb : I b ⊆ X
+        · rw [ite_eq_left hb, ite_eq_left (hb he)]; exact h1
+        · rw [ite_eq_right hb]
+          split_ifs
+          exacts [hv.trans h1, le_rfl]
+    _ = A * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+        rw [← Finset.mul_sum, ← Summable.tsum_finsetSum fun b _ ↦ hsum b]
+        simp only [Finset.sum_mul]
+
+/-- **The ground states and the gap above several patterns are stable.** For every `κ₀ > 0` there
+are `a₀ > 0` and `C ≥ 0` with `C a₀ ≤ 1` and the following property. Let `h_b ≥ 0` be finitely many
+energies of the configurations of finitely many sites, with values in `{0} ∪ [J, ∞)`, where `h_b`
+depends on a nonempty set `I_b` of sites, and let `𝒞_X` be spaces of local operators as in
+`LGT.PatternGap.IsPatternSpace`: operators on fewer than `n₀` sites are constant on the patterns.
+Let `V_X ∈ 𝒞_X` be self-adjoint with the bounds `v_X` relative to the energy
+(`LGT.PatternGap.HasEnergyColumn`), and `∑_{X ∋ e} e^{κ₀ |X|} v_X ≤ a ≤ a₀` for every site `e`. Let
+`H = ∑_b h_b + ∑_X V_X` and `η = 3 J |𝔼| e^{-κ₀ n₀ / 2}`. Then there are a unitary operator `U` and
+a number `E` such that
+
+* if `U ψ` vanishes outside the patterns, then `‖H ψ - E ψ‖ ≤ η ‖ψ‖`;
+* if `U ψ` vanishes on the patterns and `ψ` is in the domain of `H`, then
+  `⟨ψ, H ψ⟩ ≥ (E + (1 - C a) Δ₀ - η) ‖ψ‖²`, for every lower bound `Δ₀ ≥ 0` of `∑_b h_b` on the
+  functions that vanish on the patterns. If `ψ` is in a closed space `F` that all `𝒞_X` preserve,
+  a lower bound `Δ₀` on the functions in `F` is enough. -/
+theorem exists_gap {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      IsPatternSpace h I 𝒞 n₀ → IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) →
+      HasWeight κ₀ v a → 0 ≤ a → a ≤ a₀ →
+      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+        (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)) (Δ₀ : ℝ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → 0 ≤ Δ₀ →
+          (∀ χ ∈ F, (∀ x, (∀ b, h b x = 0) → χ x = 0) →
+            Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+              Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
+          ∀ ψ ∈ F, (∀ x, (∀ b, h b x = 0) → U ψ x = 0) → ∀ φ : ConfigL2 𝔼 κ,
+            (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+            (E + (1 - C * a) * Δ₀ - 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) *
+              ‖ψ‖ ^ 2 ≤ (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re := by
+  -- the constants
+  set m : ℝ := min κ₀ 1 with hm
+  have hm0 : 0 < m := lt_min hκ one_pos
+  have hm1 : m ≤ 1 := min_le_right _ _
+  have hmκ : m ≤ κ₀ := min_le_left _ _
+  set δ : ℝ := m / 24 with hδ
+  have hδ0 : 0 < δ := by positivity
+  have hδ1 : δ ≤ 1 := by rw [hδ]; linarith
+  set C : ℝ := 16 / m + 200 / δ ^ 2 with hC
+  have hC0 : 0 < C := by positivity
+  refine ⟨min (1 / (4 * C)) (δ ^ 2 / 153600), C, lt_min (by positivity) (by positivity), hC0.le, ?_,
+    ?_⟩
+  · calc C * min (1 / (4 * C)) (δ ^ 2 / 153600) ≤ C * (1 / (4 * C)) :=
+          mul_le_mul_of_nonneg_left (min_le_left _ _) hC0.le
+      _ = 1 / 4 := by field_simp
+      _ ≤ 1 := by norm_num
+  intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  classical
+  have ha1 : C * a ≤ 1 / 4 := by
+    calc C * a ≤ C * (1 / (4 * C)) := mul_le_mul_of_nonneg_left (ha.trans (min_le_left _ _)) hC0.le
+      _ = 1 / 4 := by field_simp
+  have ha2 : a ≤ δ ^ 2 / 153600 := ha.trans (min_le_right _ _)
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  -- the parts of the interaction
+  choose e R N hTe hR0 hRn hNm hNs hNP hNc using fun X ↦
+    h𝒞.exists_parts hJ (hV.mem X) (hVs X) (hV.nonneg X) (hV.column X)
+  set c : ℝ := κ₀ - m / 4 with hc
+  have hc34 : κ₀ / 2 + 6 * δ ≤ c := by rw [hc, hδ]; linarith
+  have hstage : IsStage h I J 𝒞 c (16 / m * a) a N (fun X ↦ creatorPart h I X (V X))
+      (fun X ↦ 2 * v X) v :=
+    { bounded := ⟨hNm, fun X ↦ mul_nonneg zero_le_two (hV.nonneg X), hNc⟩
+      isSelfAdjoint := hNs
+      mul_pattern := hNP
+      weight := by
+        have h1 := (hw.const_mul (r := 2) (by norm_num)).one_add_card_mul (δ := m / 4)
+          (fun X ↦ mul_nonneg zero_le_two (hV.nonneg X)) (by positivity) (by linarith)
+          (by positivity)
+        refine fun e' ↦ (h1 e').trans (le_of_eq ?_)
+        field_simp; ring
+      creator_mem := fun X ↦ h𝒞.creatorPart_mem (hV.mem X)
+      creator_mul := fun X ↦ creatorPart_mul_patternCut
+      mul_creator := fun X ↦ patternCut_mul_creatorPart
+      creator_nonneg := hV.nonneg
+      creator_column := fun X ↦ hasColumn_creatorPart hJ.le (hV.column X)
+      creator_weight := hw.mono hV.nonneg (by rw [hc]; linarith) le_rfl }
+  set P : ℝ := J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) with hP
+  have hP0 : 0 ≤ P := by positivity
+  have hη : 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) = 3 * P := by rw [hP]; ring
+  -- the number of steps
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, (1 / 32 : ℝ) ^ n ≤ Real.exp (-(κ₀ / 2 * n₀)) := by
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (Real.exp_pos (-(κ₀ / 2 * n₀)))
+      (by norm_num : (1 / 32 : ℝ) < 1)
+    exact ⟨n, hn.le⟩
+  obtain ⟨U, R', E, V', K', v', k', hs', hR', hU, hF⟩ := hstage.exists_iterate h𝒞 hJ hh hI hn₀ hδ0
+    hδ1 (c' := κ₀ / 2) (by positivity) hc34 (by positivity) ha0 (by
+      have h1 : 16 / m * a + 200 * a / δ ^ 2 = C * a := by rw [hC]; ring
+      rw [h1]; exact ha1) ha2 n
+  have ha3 : a ≤ 1 := ha2.trans (by nlinarith)
+  -- the size of the final `V'`
+  have hA' : 16 / m * a + 200 * a / δ ^ 2 * (1 - (1 / 2) ^ n) ≤ C * a := by
+    have h1 : C * a = 16 / m * a + 200 * a / δ ^ 2 * 1 := by rw [hC]; ring
+    rw [h1]
+    have h2 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
+    have h3 : 0 ≤ 200 * a / δ ^ 2 := by positivity
+    nlinarith
+  -- the remainder of the first splitting
+  have hR₀ : ‖∑ X, R X‖ ≤ P := by
+    have h1 : ∀ X, ‖R X‖ ≤ ∑ e' ∈ X, J * (Real.exp (-(κ₀ / 2 * n₀)) *
+        (Real.exp (κ₀ * X.card) * v X)) := fun X ↦ by
+      have hterm0 : ∀ e' ∈ X, 0 ≤ J * (Real.exp (-(κ₀ / 2 * n₀)) *
+          (Real.exp (κ₀ * X.card) * v X)) := fun _ _ ↦
+        mul_nonneg hJ.le (mul_nonneg (Real.exp_pos _).le
+          (mul_nonneg (Real.exp_pos _).le (hV.nonneg X)))
+      by_cases hX : X.card < n₀
+      · rw [hR0 X hX, norm_zero]
+        exact Finset.sum_nonneg hterm0
+      · push Not at hX
+        obtain ⟨e', he'⟩ := Finset.card_pos.1 (hn₀.trans_le hX)
+        refine le_trans ?_ (Finset.single_le_sum hterm0 he')
+        refine (hRn X).trans ?_
+        rw [mul_comm, ← mul_assoc (Real.exp _), ← Real.exp_add]
+        refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (hV.nonneg X)
+          (Real.one_le_exp ?_)) hJ.le
+        have h2 : (n₀ : ℝ) ≤ X.card := by exact_mod_cast hX
+        nlinarith [mul_le_mul_of_nonneg_left h2 hκ.le, (Nat.cast_nonneg n₀ : (0 : ℝ) ≤ n₀)]
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun X _ ↦ h1 X).trans ?_)
+    have h3 : ∑ X, ∑ e' ∈ X, J * (Real.exp (-(κ₀ / 2 * n₀)) * (Real.exp (κ₀ * X.card) * v X)) =
+        J * ∑ e', Real.exp (-(κ₀ / 2 * n₀)) *
+          ∑ X with e' ∈ X, Real.exp (κ₀ * X.card) * v X := by
+      rw [Finset.mul_sum]
+      simp only [Finset.mul_sum]
+      rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun X ↦ e' ∈ X)
+        fun X e' ↦ by simp]
+    rw [h3, hP]
+    refine mul_le_mul_of_nonneg_left ?_ hJ.le
+    refine (Finset.sum_le_card_nsmul _ _ (Real.exp (-(κ₀ / 2 * n₀)) * 1) fun e' _ ↦
+      mul_le_mul_of_nonneg_left ((hw e').trans ha3) (Real.exp_pos _).le).trans (le_of_eq ?_)
+    rw [Finset.card_univ, nsmul_eq_mul, mul_one]
+  -- the remaining creators
+  have hKn : ‖∑ X, (K' X + star (K' X))‖ ≤ P := by
+    have h0 : K' ∅ = 0 := by
+      have h1 : patternCut h I ∅ = 1 := by
+        refine ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_)
+        rw [patternCut, labelCut_apply, ite_eq_left]
+        · rfl
+        · funext b
+          exact ite_eq_right fun hb ↦ Finset.not_nonempty_empty ((hI b).mono hb)
+      have h2 := hs'.mul_creator ∅
+      rwa [h1, one_mul] at h2
+    have h1 : ∀ X, ‖K' X + star (K' X)‖ ≤ ∑ e' ∈ X, 2 * J *
+        (Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X) := fun X ↦ by
+      have hterm0 : ∀ e' ∈ X, 0 ≤ 2 * J *
+          (Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X) := fun _ _ ↦
+        mul_nonneg (by positivity) (mul_nonneg (Real.exp_pos _).le (hs'.creator_nonneg X))
+      rcases X.eq_empty_or_nonempty with rfl | ⟨e', he'⟩
+      · rw [h0, star_zero, add_zero, norm_zero, Finset.sum_empty]
+      · refine le_trans ?_ (Finset.single_le_sum hterm0 he')
+        have h2 := (hs'.creator_column X).norm_le (l := 0) (hs'.creator_mul X)
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_star]
+        have h3 : k' X ≤ Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X :=
+          le_mul_of_one_le_left (hs'.creator_nonneg X) (Real.one_le_exp (by positivity))
+        nlinarith [mul_le_mul_of_nonneg_left h3 hJ.le]
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun X _ ↦ h1 X).trans ?_)
+    have h3 : ∑ X, ∑ e' ∈ X, 2 * J *
+        (Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X) =
+        2 * J * ∑ e', ∑ X with e' ∈ X,
+          Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X := by
+      rw [Finset.mul_sum]
+      simp only [Finset.mul_sum]
+      rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun e' ↦ Finset.univ.filter fun X ↦ e' ∈ X)
+        fun X e' ↦ by simp]
+    rw [h3]
+    have h4 : ∑ e', ∑ X with e' ∈ X, Real.exp ((κ₀ / 2 + 6 * δ * (1 / 2) ^ n) * X.card) * k' X ≤
+        Fintype.card 𝔼 * (a * (1 / 32) ^ n) := by
+      refine (Finset.sum_le_card_nsmul _ _ _ fun e' _ ↦ hs'.creator_weight e').trans (le_of_eq ?_)
+      rw [Finset.card_univ, nsmul_eq_mul]
+    have h5 : 2 * a ≤ 1 := by nlinarith
+    calc 2 * J * _ ≤ 2 * J * (Fintype.card 𝔼 * (a * (1 / 32) ^ n)) :=
+          mul_le_mul_of_nonneg_left h4 (by positivity)
+      _ = J * (Fintype.card 𝔼 * (2 * a * (1 / 32) ^ n)) := by ring
+      _ ≤ J * (Fintype.card 𝔼 * (1 * Real.exp (-(κ₀ / 2 * n₀)))) := by gcongr
+      _ = P := by rw [one_mul]
+  -- the transformation of the whole interaction
+  have hVsum : ∑ X, V X = ((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) +
+      ∑ X, R X + (∑ X, N X + ∑ X, (creatorPart h I X (V X) + star (creatorPart h I X (V X)))) := by
+    rw [Finset.sum_congr rfl fun X _ ↦ hTe X]
+    simp only [Finset.sum_add_distrib]
+    push_cast
+    rw [Finset.sum_smul]
+    abel
+  have hU₁ := hU.add (((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ X, R X)
+  rw [← hVsum] at hU₁
+  -- the error operator
+  set W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ :=
+    U * (∑ X, R X) * star U + R' + ∑ X, (K' X + star (K' X)) with hWdef
+  have hUn := norm_le_one_of_mem_unitary hU.mem_unitary
+  have hWn : ‖W‖ ≤ 3 * P := by
+    have h1 : ‖U * (∑ X, R X) * star U‖ ≤ P := by
+      refine (norm_mul_le _ _).trans ?_
+      rw [norm_star]
+      calc ‖U * ∑ X, R X‖ * ‖U‖ ≤ ‖U * ∑ X, R X‖ := mul_le_of_le_one_right (norm_nonneg _) hUn
+        _ ≤ ‖U‖ * ‖∑ X, R X‖ := norm_mul_le _ _
+        _ ≤ ‖∑ X, R X‖ := mul_le_of_le_one_left (norm_nonneg _) hUn
+        _ ≤ P := hR₀
+    have h2 : ‖R'‖ ≤ P := hR'.trans (by
+      have h3 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
+      rw [← hP]; nlinarith)
+    refine (norm_add₃_le).trans ?_
+    linarith
+  set E₀ : ℝ := ∑ X, e X + E with hE₀
+  have hAA : U * (((∑ X, e X : ℝ) : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + ∑ X, R X) *
+      star U + ((E : ℂ) • 1 + R' + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) =
+        (E₀ : ℂ) • 1 + W + ∑ X, V' X := by
+    rw [mul_add, add_mul, mul_smul_comm, mul_one, smul_mul_assoc,
+      (Unitary.mem_iff.1 hU.mem_unitary).2, hE₀, hWdef]
+    push_cast
+    rw [add_smul]
+    abel
+  rw [hAA] at hU₁
+  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).1
+  have hUin : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
+    rw [← ContinuousLinearMap.adjoint_inner_right]
+    exact congrArg _ (hU2 φ)
+  have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := fun ψ ↦ by
+    rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, hUin]
+  refine ⟨U, E₀, hU.mem_unitary, fun ψ hψ ↦ ?_, fun F Δ₀ hFc hF' hΔ₀ hgap ψ hψF hψ φ hφ ↦ ?_⟩
+  · -- the low space
+    have hV0 : (∑ X, V' X) (U ψ) = 0 := by
+      rw [_root_.sum_apply]
+      refine Finset.sum_eq_zero fun X _ ↦ ?_
+      have h1 : patternCut h I X (U ψ) = U ψ := lp.ext (funext fun x ↦ by
+        rw [patternCut, labelCut_apply]
+        split_ifs with hx
+        · rfl
+        · obtain ⟨b, hb⟩ := Function.ne_iff.1 hx
+          refine (hψ x ⟨b, fun h0 ↦ hb ?_⟩).symm
+          rw [energyLabel, h0, ite_self]; rfl)
+      rw [← h1]
+      exact DFunLike.congr_fun (hs'.mul_pattern X) (U ψ)
+    have h1 := hU₁.star_apply (χ := U ψ) (ξ := 0) fun x ↦ by
+      by_cases hx : ∃ b, h b x ≠ 0
+      · rw [hψ x hx, mul_zero]; rfl
+      · push Not at hx
+        simp [hx]
+    refine ⟨star U (W (U ψ)), ?_, fun x ↦ ?_⟩
+    · rw [hη]
+      have h2 : ‖star U‖ ≤ 1 := by rwa [norm_star]
+      calc ‖star U (W (U ψ))‖ ≤ ‖star U‖ * ‖W (U ψ)‖ := ContinuousLinearMap.le_opNorm _ _
+        _ ≤ ‖W (U ψ)‖ := mul_le_of_le_one_left (norm_nonneg _) h2
+        _ ≤ ‖W‖ * ‖U ψ‖ := ContinuousLinearMap.le_opNorm _ _
+        _ ≤ 3 * P * ‖ψ‖ := by
+            rw [hUnorm]; exact mul_le_mul_of_nonneg_right hWn (norm_nonneg _)
+    · have h2 := h1 x
+      rw [hU2, zero_add] at h2
+      rw [h2]
+      have h3 : ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W + ∑ X, V' X) (U ψ) =
+          (E₀ : ℂ) • U ψ + W (U ψ) := by
+        change (E₀ : ℂ) • U ψ + W (U ψ) + (∑ X, V' X) (U ψ) = _
+        rw [hV0, add_zero]
+      rw [h3, map_add, map_smul, hU2]
+      rfl
+  · -- the gap
+    set χ := U ψ with hχ
+    set ξ := U φ + U ((∑ X, V X) ψ) - ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W +
+      ∑ X, V' X) χ with hξ
+    have hξd : ∀ x, ξ x = (∑ b, h b x : ℝ) * χ x := fun x ↦ by
+      have h1 := hU₁.isConjugate ψ φ hφ x
+      rw [hξ, lp.coeFn_sub, Pi.sub_apply, h1]
+      ring
+    have hχsum : HasSum (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) (⟪χ, ξ⟫_ℂ).re := by
+      have h1 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) χ ξ)
+      refine h1.congr_fun fun x ↦ ?_
+      rw [hξd x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+        ← Complex.ofReal_mul, Complex.ofReal_re]
+    have hχF : χ ∈ F := hF F hFc hF' ψ hψF
+    have h1 := hgap χ hχF hψ hχsum.summable
+    have h2 := hs'.abs_inner_le hh hJ hI (by positivity) hχsum.summable
+    have hn2 : ‖χ‖ = ‖ψ‖ := hUnorm ψ
+    set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hD
+    have hD0 : 0 ≤ D := (mul_nonneg hΔ₀ (sq_nonneg _)).trans h1
+    have h3 : (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re = D + E₀ * ‖χ‖ ^ 2 + (⟪χ, W χ⟫_ℂ).re +
+        (⟪χ, (∑ X, V' X) χ⟫_ℂ).re := by
+      have h4 : U (φ + (∑ X, V X) ψ) =
+          ξ + ((E₀ : ℂ) • χ + W χ + (∑ X, V' X) χ) := by
+        rw [map_add, hξ]
+        change _ = _ - ((E₀ : ℂ) • χ + W χ + (∑ X, V' X) χ) + _
+        rw [sub_add_cancel]
+      rw [← hUin, h4, inner_add_right, inner_add_right, inner_add_right, inner_smul_right,
+        inner_self_eq_norm_sq_to_K, Complex.add_re, Complex.add_re, Complex.add_re,
+        ← hχsum.tsum_eq]
+      have h5 : ((E₀ : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re = E₀ * ‖χ‖ ^ 2 := by
+        rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+      change _ + (((E₀ : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re + _ + _) = _
+      rw [h5]
+      ring
+    have h6 : |(⟪χ, W χ⟫_ℂ).re| ≤ 3 * P * ‖χ‖ ^ 2 := by
+      refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+      calc ‖χ‖ * ‖W χ‖ ≤ ‖χ‖ * (3 * P * ‖χ‖) := mul_le_mul_of_nonneg_left
+            ((W.le_opNorm χ).trans (mul_le_mul_of_nonneg_right hWn (norm_nonneg _)))
+              (norm_nonneg _)
+        _ = _ := by ring
+    have h7 : |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ C * a * D :=
+      h2.trans (mul_le_mul_of_nonneg_right hA' hD0)
+    rw [hη, h3, ← hn2]
+    have h8 : (1 - C * a) * (Δ₀ * ‖χ‖ ^ 2) ≤ (1 - C * a) * D :=
+      mul_le_mul_of_nonneg_left h1 (by linarith)
+    have h9 := neg_abs_le (⟪χ, W χ⟫_ℂ).re
+    have h10 := neg_abs_le (⟪χ, (∑ X, V' X) χ⟫_ℂ).re
+    calc (E₀ + (1 - C * a) * Δ₀ - 3 * P) * ‖χ‖ ^ 2
+        = E₀ * ‖χ‖ ^ 2 + (1 - C * a) * (Δ₀ * ‖χ‖ ^ 2) - 3 * P * ‖χ‖ ^ 2 := by ring
+      _ ≤ E₀ * ‖χ‖ ^ 2 + (1 - C * a) * D - 3 * P * ‖χ‖ ^ 2 := by linarith
+      _ = D + E₀ * ‖χ‖ ^ 2 + -(3 * P * ‖χ‖ ^ 2) + -(C * a * D) := by ring
+      _ ≤ _ := by linarith
+
+end PatternGap
+
+end LGT
+
+end
