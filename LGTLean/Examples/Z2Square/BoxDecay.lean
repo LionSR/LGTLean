@@ -17,6 +17,8 @@ classical model of the toric code in two fields, from two statements about boxes
 * `LGT.Z2.HasRareBadShells`: shells that are not good are rare (Lemma 15).
 * `LGT.Z2.HasSmallOscillation`: the influence of the surface of a box of the side `2 k` on the cell
   in its middle is at most `C (λ k³ + k³ e^{-c k})` (Lemma 17).
+* `LGT.Z2.exists_hasCellDecay`: both together imply that the influence of the boundary on any cell
+  of any box decays exponentially with the depth of the cell, for all small `λ > 0`.
 * `LGT.Z2.exists_hasBoxDecay`: **both together imply `HasBoxDecay` for all small `λ ≥ 0`**; in
   `LGT.Z2.exists_hasBoxDecay_uniform` the interval is the same for all smaller electric couplings.
 * `LGT.Z2.exists_twoFieldOrder_of_shells`: **so they imply the four levels in the two fields for
@@ -468,14 +470,31 @@ theorem exists_scale {C c K θ₀ h : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hK : 0 <
         C * (k ^ 3 * Real.exp (-(c * k))) * (K * k ^ 3 * Real.exp (K * θ * k)) := by rw [hA]; ring
     _ ≤ 1 := by linarith
 
-/-- **The estimate in one box for all `κ ≤ κ₀`**, from the two hypotheses for infinitely many time
-steps: the interval of the second field depends only on `κ₀`, on the other couplings and on the
-constants in the hypotheses. -/
-theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
+/-- The influence of the boundary on every cell of every box, with given constants. -/
+def CellDecayWith (C θ : ℝ) (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : Fin 3 → ℕ) (i : BoxPlaq n ⊕ BoxLink n),
+    openProb (boxSet n) (couplingProb (fixedCoupling n
+        (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b))
+        (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)))) i -
+      openProb (boxSet n) (boxProb n κ b J s m) i ≤
+        C * cellWeight n (plaqCoupling (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b))
+          (linkCoupling (1 / ((m : ℝ) + 1) * J) (1 / ((m : ℝ) + 1) * s)) i *
+            Real.exp (-(θ * depth 2 (m + 1) (cellCorner i)))
+
+/-- **The influence of the boundary decays with the depth of the cell**: for every box and every
+cell, the probability that the cell is open changes by at most `C w e^{-θ d}` between free and fixed
+links at the boundary, `w` the weight of the cell and `d` its depth. -/
+def HasCellDecay (M : Set ℕ) (κ b J h : ℝ) : Prop :=
+  ∃ C θ : ℝ, 0 ≤ C ∧ 0 < θ ∧ CellDecayWith C θ M κ b J h
+
+/-- **The decay for every cell and all `κ ≤ κ₀`**, from the two hypotheses: the interval of the
+second field and the constants depend only on `κ₀`, on the other couplings and on the constants in
+the hypotheses. -/
+theorem exists_hasCellDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
     (hJ : 0 ≤ J) (hh : 0 < h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hc : 0 < c) (s₁ k₁ : ℕ) :
-    ∃ h', 0 < h' ∧ h' ≤ h ∧ ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ, (∃ᶠ m in atTop, m ∈ M) →
+    ∃ h', 0 < h' ∧ h' ≤ h ∧ ∃ C' θ : ℝ, 0 ≤ C' ∧ 0 < θ ∧ ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
       RareBadShellsWith C₀ c₀ s₁ M κ b J h → SmallOscillationWith C c k₁ M κ b J h →
-        HasBoxDecay κ b J h' := by
+        CellDecayWith C' θ M κ b J h' := by
   classical
   set w := 2 * κ₀ + b + 2 * J + h with hw
   have hw0 : 0 ≤ w := by positivity
@@ -491,8 +510,75 @@ theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0
   have hφ0 : 0 ≤ φ := by positivity
   set C' := Real.exp (θ * (k + 1)) + 2 * Real.exp (c₀ / 2 * k) with hC'
   have hC'0 : 0 ≤ C' := by positivity
-  refine ⟨h', hh', hh'h, fun κ ⟨hκ, hκκ⟩ M hM hbad hosc ↦
+  refine ⟨h', hh', hh'h, C', θ, hC'0, hθ, fun κ ⟨hκ, hκκ⟩ M hbad hosc m hm s ⟨hs0, hsh⟩ n e ↦ ?_⟩
+  set Δ : ℝ := 1 / ((m : ℝ) + 1) with hΔ
+  have hΔ0 : 0 < Δ := by positivity
+  have hsh' := hsh.trans hh'h
+  have hpc := plaqCoupling_mem (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
+  have hlc := linkCoupling_mem (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le)
+  have h0 := freeCoupling_nonneg (n := n) (fun k ↦ (hpc k).1) fun k ↦ (hlc k).1
+  have h1 := freeCoupling_le_fixed (n := n) (tp := plaqCoupling (Δ * κ) (Δ * b))
+    fun k ↦ (hlc k).2
+  have h2 := fixedCoupling_le_one (n := n) (fun k ↦ (hpc k).2) fun k ↦ (hlc k).2
+  have h0' := fun e ↦ (h0 e).trans (h1 e)
+  have h1' := fun e ↦ (h1 e).trans (h2 e)
+  refine key θ hθ hθ' k hks₀ φ hφ0 hφ (n) 2 (m + 1) (Nat.succ_pos m)
+    (couplingProb (freeCoupling _ (plaqCoupling (Δ * κ) (Δ * b))
+      (linkCoupling (Δ * J) (Δ * s))))
+    (couplingProb (fixedCoupling _ (plaqCoupling (Δ * κ) (Δ * b))
+      (linkCoupling (Δ * J) (Δ * s))))
+    (cellWeight _ (plaqCoupling (Δ * κ) (Δ * b)) (linkCoupling (Δ * J) (Δ * s)))
+    (couplingProb_nonneg h0 h1') (couplingProb_le_one h0' h2) (fun e ↦ ?_)
+    (fun e he ↦ by rw [couplingProb, couplingProb, fixedCoupling_eq he])
+    (cellWeight_nonneg (fun k ↦ (hpc k).1) (fun k ↦ (hpc k).2) (fun k ↦ (hlc k).1)
+      fun k ↦ (hlc k).2)
+    (openProb_sub_le_cellWeight (fun k ↦ (hpc k).1) (fun k ↦ (hpc k).2) (fun k ↦ (hlc k).1)
+      fun k ↦ (hlc k).2) (fun B ↦ ?_)
+    (fun i hi η η' _ ↦ openProb_ballCells_sub_le (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
+      (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le) (Nat.succ_pos m) hk0 (fun i hi ↦
+        (hosc k hkk₁ m hm s ⟨hs0, hsh'⟩ i hi).trans (mul_le_mul_of_nonneg_left
+          (add_le_add_left (mul_le_mul_of_nonneg_right hsh (by positivity)) _) hC)) i hi η η')
+    (fun x k' hk' hx η ↦ hbad m hm s ⟨hs0, hsh'⟩ _ x k' (hks₁.trans hk') hx η) e
+  · have h4 := h0 e
+    have h5 := h1 e
+    rw [couplingProb, couplingProb, div_le_div_iff₀ (by linarith) (by linarith)]
+    nlinarith
+  · -- the sum of the weights in a block
+    have h4 : ∀ i ∈ ({i | vertexBlock 2 (m + 1) (cellCorner i) = B ∧ ¬IsBoundaryCell i} :
+        Finset (BoxPlaq (n) ⊕ BoxLink (n))),
+        cellWeight _ (plaqCoupling (Δ * κ) (Δ * b)) (linkCoupling (Δ * J) (Δ * s)) i ≤ Δ * w :=
+      fun i hi ↦ by
+        rw [cellWeight, ite_eq_right (mem_filter.1 hi).2.2]
+        refine (mul_one_sub_le (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
+          (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le) i).trans ?_
+        have := mul_le_mul_of_nonneg_left hsh' hΔ0.le
+        have := mul_le_mul_of_nonneg_left hκκ hΔ0.le
+        rw [hw]
+        linarith
+    refine (sum_le_card_nsmul _ _ _ h4).trans ?_
+    rw [nsmul_eq_mul]
+    have h5 := card_blockCells_le (Nat.succ_pos m) B
+    have h6 : (#{i : BoxPlaq (n) ⊕ BoxLink (n) |
+        vertexBlock 2 (m + 1) (cellCorner i) = B ∧ ¬IsBoundaryCell i} : ℝ) ≤ 6 * (m + 1) := by
+      exact_mod_cast h5
+    refine (mul_le_mul_of_nonneg_right h6 (mul_nonneg hΔ0.le hw0)).trans (le_of_eq ?_)
+    rw [hΔ]
+    field_simp
+
+/-- **The estimate in one box for all `κ ≤ κ₀`**, from the two hypotheses for infinitely many time
+steps: the interval of the second field depends only on `κ₀`, on the other couplings and on the
+constants in the hypotheses. -/
+theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
+    (hJ : 0 ≤ J) (hh : 0 < h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hc : 0 < c) (s₁ k₁ : ℕ) :
+    ∃ h', 0 < h' ∧ h' ≤ h ∧ ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ, (∃ᶠ m in atTop, m ∈ M) →
+      RareBadShellsWith C₀ c₀ s₁ M κ b J h → SmallOscillationWith C c k₁ M κ b J h →
+        HasBoxDecay κ b J h' := by
+  classical
+  obtain ⟨h', hh', hh'h, C', θ, hC'0, hθ, key⟩ :=
+    exists_hasCellDecay_uniform hκ₀ hb hJ hh hC₀ hc₀ hC hc s₁ k₁
+  refine ⟨h', hh', hh'h, fun κ hκκ M hM hbad hosc ↦
     ⟨C', θ, hθ, 0, fun R hR _ s hs d ↦ hM.mono fun m hm ↦ ?_⟩⟩
+  have hκ : 0 ≤ κ := hκκ.1
   set Δ : ℝ := 1 / ((m : ℝ) + 1) with hΔ
   have hΔ0 : 0 < Δ := by positivity
   set e : BoxPlaq (boxSides R m) ⊕ BoxLink (boxSides R m) := .inr (centerLink hR m d) with he
@@ -520,73 +606,33 @@ theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0
       · change R * (m + 1) = 0 ∨ R * (m + 1) = 2 * R * (m + 1) at h
         rw [mul_assoc] at h
         omega
-    have h3 := key θ hθ hθ' k hks₀ φ hφ0 hφ (boxSides R m) 2 (m + 1) (Nat.succ_pos m)
-      (couplingProb (freeCoupling _ (plaqCoupling (Δ * κ) (Δ * b))
-        (linkCoupling (Δ * J) (Δ * s))))
-      (couplingProb (fixedCoupling _ (plaqCoupling (Δ * κ) (Δ * b))
-        (linkCoupling (Δ * J) (Δ * s))))
-      (cellWeight _ (plaqCoupling (Δ * κ) (Δ * b)) (linkCoupling (Δ * J) (Δ * s)))
-      (couplingProb_nonneg h0 h1') (couplingProb_le_one h0' h2) (fun e ↦ ?_)
-      (fun e he ↦ by rw [couplingProb, couplingProb, fixedCoupling_eq he])
-      (cellWeight_nonneg (fun k ↦ (hpc k).1) (fun k ↦ (hpc k).2) (fun k ↦ (hlc k).1)
-        fun k ↦ (hlc k).2)
-      (openProb_sub_le_cellWeight (fun k ↦ (hpc k).1) (fun k ↦ (hpc k).2) (fun k ↦ (hlc k).1)
-        fun k ↦ (hlc k).2) (fun B ↦ ?_)
-      (fun i hi η η' _ ↦ openProb_ballCells_sub_le (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
-        (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le) (Nat.succ_pos m) hk0 (fun i hi ↦
-          (hosc k hkk₁ m hm s ⟨hs0, hsh'⟩ i hi).trans (mul_le_mul_of_nonneg_left
-            (add_le_add_left (mul_le_mul_of_nonneg_right hsh (by positivity)) _) hC)) i hi η η')
-      (fun x k' hk' hx η ↦ hbad m hm s ⟨hs0, hsh'⟩ _ x k' (hks₁.trans hk') hx η) e
-    · -- from the probability to the mean
-      rw [openProb_eq h0' h2, openProb_eq h0 h1', fixedCoupling_eq hnb, ← mul_sub, cellWeight,
-        ite_eq_right hnb] at h3
-      set t := freeCoupling (boxSides R m) (plaqCoupling (Δ * κ) (Δ * b))
-        (linkCoupling (Δ * J) (Δ * s)) e with ht
-      have ht0 : 0 < t := by
-        have h4 : t = Real.tanh (Δ * s) := by cases d <;> rfl
-        rw [h4, Real.tanh_eq_sinh_div_cosh]
-        exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
-      have ht1 : t ≤ 1 := h1' e
-      have h5 : Real.exp (-(θ * depth 2 (m + 1) (cellCorner e))) ≤ Real.exp (-(θ * R)) :=
-        Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (le_depth_boxCenter R m) hθ.le))
-      have h6 : t / (1 + t) * D s ≤ C' * (t * (1 - t)) * Real.exp (-(θ * R)) := by
-        refine le_trans (le_of_eq ?_) (h3.trans (mul_le_mul_of_nonneg_left h5
-          (mul_nonneg hC'0 (mul_nonneg ht0.le (by linarith)))))
-        change _ = t / (1 + t) * (1 + _ - (1 + _))
-        rw [add_sub_add_left_eq_sub]
-        rfl
-      have h7 : D s ≤ C' * ((1 - t) * (1 + t)) * Real.exp (-(θ * R)) := by
-        have h8 : 0 < t / (1 + t) := by positivity
-        refine le_of_mul_le_mul_left (h6.trans (le_of_eq ?_)) h8
-        field_simp
-      refine h7.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC'0 ?_)
-        (Real.exp_nonneg _))
-      nlinarith
-    · have h4 := h0 e
-      have h5 := h1 e
-      rw [couplingProb, couplingProb, div_le_div_iff₀ (by linarith) (by linarith)]
-      nlinarith
-    · -- the sum of the weights in a block
-      have h4 : ∀ i ∈ ({i | vertexBlock 2 (m + 1) (cellCorner i) = B ∧ ¬IsBoundaryCell i} :
-          Finset (BoxPlaq (boxSides R m) ⊕ BoxLink (boxSides R m))),
-          cellWeight _ (plaqCoupling (Δ * κ) (Δ * b)) (linkCoupling (Δ * J) (Δ * s)) i ≤ Δ * w :=
-        fun i hi ↦ by
-          rw [cellWeight, ite_eq_right (mem_filter.1 hi).2.2]
-          refine (mul_one_sub_le (mul_nonneg hΔ0.le hκ) (mul_nonneg hΔ0.le hb)
-            (mul_nonneg hΔ0.le hJ) (mul_nonneg hΔ0.le hs0.le) i).trans ?_
-          have := mul_le_mul_of_nonneg_left hsh' hΔ0.le
-          have := mul_le_mul_of_nonneg_left hκκ hΔ0.le
-          rw [hw]
-          linarith
-      refine (sum_le_card_nsmul _ _ _ h4).trans ?_
-      rw [nsmul_eq_mul]
-      have h5 := card_blockCells_le (Nat.succ_pos m) B
-      have h6 : (#{i : BoxPlaq (boxSides R m) ⊕ BoxLink (boxSides R m) |
-          vertexBlock 2 (m + 1) (cellCorner i) = B ∧ ¬IsBoundaryCell i} : ℝ) ≤ 6 * (m + 1) := by
-        exact_mod_cast h5
-      refine (mul_le_mul_of_nonneg_right h6 (mul_nonneg hΔ0.le hw0)).trans (le_of_eq ?_)
-      rw [hΔ]
+    have h3 := key κ hκκ M hbad hosc m hm s ⟨hs0, hsh⟩ (boxSides R m) e
+    rw [boxProb] at h3
+    -- from the probability to the mean
+    rw [openProb_eq h0' h2, openProb_eq h0 h1', fixedCoupling_eq hnb, ← mul_sub, cellWeight,
+      ite_eq_right hnb] at h3
+    set t := freeCoupling (boxSides R m) (plaqCoupling (Δ * κ) (Δ * b))
+      (linkCoupling (Δ * J) (Δ * s)) e with ht
+    have ht0 : 0 < t := by
+      have h4 : t = Real.tanh (Δ * s) := by cases d <;> rfl
+      rw [h4, Real.tanh_eq_sinh_div_cosh]
+      exact div_pos (Real.sinh_pos_iff.2 (by positivity)) (Real.cosh_pos _)
+    have ht1 : t ≤ 1 := h1' e
+    have h5 : Real.exp (-(θ * depth 2 (m + 1) (cellCorner e))) ≤ Real.exp (-(θ * R)) :=
+      Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (le_depth_boxCenter R m) hθ.le))
+    have h6 : t / (1 + t) * D s ≤ C' * (t * (1 - t)) * Real.exp (-(θ * R)) := by
+      refine le_trans (le_of_eq ?_) (h3.trans (mul_le_mul_of_nonneg_left h5
+        (mul_nonneg hC'0 (mul_nonneg ht0.le (by linarith)))))
+      change _ = t / (1 + t) * (1 + _ - (1 + _))
+      rw [add_sub_add_left_eq_sub]
+      rfl
+    have h7 : D s ≤ C' * ((1 - t) * (1 + t)) * Real.exp (-(θ * R)) := by
+      have h8 : 0 < t / (1 + t) := by positivity
+      refine le_of_mul_le_mul_left (h6.trans (le_of_eq ?_)) h8
       field_simp
+    refine h7.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC'0 ?_)
+      (Real.exp_nonneg _))
+    nlinarith
   rcases hs.1.eq_or_lt with h0 | h0
   · -- no second field: the limit
     rw [← h0]
@@ -620,6 +666,17 @@ theorem exists_hasBoxDecay_uniform {κ₀ b J h C₀ c₀ C c : ℝ} (hκ₀ : 0
     filter_upwards [Ioc_mem_nhdsGT hh'] with s hs
     exact hpos s hs.1 hs.2
   · exact hpos s h0 hs.2
+
+/-- **The decay for every cell**, from the two hypotheses, for all small values of the second
+field. -/
+theorem exists_hasCellDecay {M : Set ℕ} {κ b J h : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b) (hJ : 0 ≤ J)
+    (hh : 0 < h) (hbad : HasRareBadShells M κ b J h) (hosc : HasSmallOscillation M κ b J h) :
+    ∃ h', 0 < h' ∧ h' ≤ h ∧ HasCellDecay M κ b J h' := by
+  obtain ⟨C₀, c₀, hC₀, hc₀, s₁, hbad⟩ := hbad
+  obtain ⟨C, c, hC, hc, k₁, hosc⟩ := hosc
+  obtain ⟨h', h1, h2, C', θ, hC', hθ, h3⟩ :=
+    exists_hasCellDecay_uniform hκ hb hJ hh hC₀ hc₀ hC hc s₁ k₁
+  exact ⟨h', h1, h2, C', θ, hC', hθ, h3 κ ⟨hκ, le_rfl⟩ M hbad hosc⟩
 
 /-- **The estimate in one box**, from the two hypotheses for infinitely many time steps: it holds
 for all small values of the second field, zero included. -/
