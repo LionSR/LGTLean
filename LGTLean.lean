@@ -650,13 +650,16 @@ import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
 import LGTLean.Examples.Z2Square.GapClosing
+import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
 import LGTLean.Examples.Z2Square.InsertedTrace
+import LGTLean.Examples.Z2Square.LimitClustering
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
+import LGTLean.Examples.Z2Square.LocalOrderPhases
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
@@ -677,6 +680,7 @@ import LGTLean.Examples.Z2Square.TrivialPhase
 import LGTLean.Examples.Z2Square.TwoFieldDuality
 import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
+import LGTLean.Examples.Z2Square.VolumeLimit
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock

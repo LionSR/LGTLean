@@ -3110,7 +3110,13 @@ Stage 16, started:
 - [x] the same for the four levels with a second field, for all operators on a square of fixed side, `|h| ≤ h₀` and every
   `a < l |β|`, with an error of the norm of the operator times `C_r e^{-c_r L}`: `LGT.Z2.exists_stableLocalOrder`
   (`Examples/Z2Square/{StableLocalOrder,LocalOperators,SquareAlgebra,InsertedTrace,CellCorrelation}.lean`,
-  `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`); open: regions with a size proportional to `L`
+  `Net/{ClusterInsertion,LevelBlocks,InnerBox,InnerShells}.lean`), and in a neighbourhood of both axes of the plane of the
+  two fields: `LGT.Z2.exists_twoFieldLocalPhases` (`Examples/Z2Square/LocalOrderPhases.lean`); open:
+  regions with a size proportional to `L`
+- [x] the limit `L → ∞` of the local expectations, the same for the four levels, at every place and with an exponentially
+  small error: `LGT.Z2.exists_limitExpectation` (`Examples/Z2Square/VolumeLimit.lean`), with exponentially
+  decaying correlations for `0 ≤ h ≤ h₀`: `LGT.Z2.exists_limitMean_clustering` (`Examples/Z2Square/LimitClustering.lean`);
+  open: that it is a ground state of the dynamics of the infinite plane with a gap in its GNS representation
 - [x] the four levels and the uniform gap for the toric code in a second field `h Σ_e Z_e`, on the space of all states, for
   all `0 < a < l |β|`, every `J > 0` and all `|h| ≤ h₀(a, β, J)`, with constants common to these `h`:
   `LGT.Z2.exists_uniformTwoFieldOrder` (`Examples/Z2Square/TwoFieldOrder.lean`). The levels are carried from `h = 0` by an
@@ -3128,7 +3134,9 @@ Stage 16, started:
   strong fields there is one ground state with a gap (`LGT.Z2.exists_twoFieldPhases`,
   `Examples/Z2Square/{TwoFieldPhases,TwoFieldDuality,TrivialPhase}.lean`, `Reduction/Qubit{FieldGap,Duality}.lean`). Note:
   sections 4.4 to 5 of `docs/conjectures/z2_phase_diagram.md`; open: the boundary of the ordered region
-- [x] the same for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
+- [x] the four states of the `ℤ₂` gauge theory with Higgs matter look alike for all operators on the matter and the links of
+  a square of fixed side, around both axes: `LGT.Z2.exists_higgsLocalPhases` (`Examples/Z2Square/HiggsLocalOrder.lean`)
+- [x] the levels and the gap for the `ℤ₂` gauge theory with Higgs matter on its gauge-invariant states: `LGT.Z2.exists_higgsPhases`
   (`Examples/Z2Square/{HiggsModel,HiggsPhases}.lean`; the unitary gauge on every finite graph), and on every path from the
   ordered region to the strong fields the uniform gap breaks: `LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`
   (`Examples/Z2Square/GapClosing.lean`, `Net/FirstGap.lean`); open: a gap that closes at a fixed point, order parameters
