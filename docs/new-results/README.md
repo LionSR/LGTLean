@@ -80,7 +80,7 @@ source quotations, declarations, and caveats is in
 ## 6. Summary of enhancements relative to the initial `main` baseline
 
 Between the initial `main` commit (`a2210bf6`, Lean `v4.36.0-rc1`, 2026-12-20) and the integrated
-state (`v4.37.0-rc2`, 2026-12-26, 3,216 Lean modules, 142 audited paper-gap notes, 0 `sorry`),
+state (`v4.37.0-rc2`, 2026-12-26, 3,217 Lean modules, 142 audited paper-gap notes, 0 `sorry`),
 the library was expanded across 21 branches in seven main directions:
 
 1. **Cutoff removal and `L²(G)` self-adjoint theory:** from algebraic/truncated statements to
@@ -110,7 +110,7 @@ the library was expanded across 21 branches in seven main directions:
    `LGT.Z2.exists_twoFieldLocalPhases`, `LGT.Z2.exists_limitExpectation`), the surrounding trivial
    phase and exact self-duality (`LGT.Z2.hasUniqueGap_of_lt`, `twoFieldHamiltonian_dualEquiv`), plus
    the unitary-gauge equivalence to 2D `ℤ₂` gauge theory with dynamical Higgs charges (`LGT.Z2.exists_higgsPhases`,
-   `exists_higgs_firstGap_eq`), sharp crossover and ground-state energy bounds for finite gauge groups
+   `LGT.Z2.exists_higgsLocalPhases`, `exists_higgs_firstGap_eq`), sharp crossover and ground-state energy bounds for finite gauge groups
    of large order (`LGT.GroupElement.exists_groundEnergy_large_group`), sharp finite-temperature `ℤ₂` transitions,
    first-order transitions with latent heat, 3D+ `U(1)` Coulomb phase, `SU(N)` confinement–deconfinement,
    2D `U(N)` non-deconfinement, spatial Wilson-loop area laws at all temperatures, and gap-free
