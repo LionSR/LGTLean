@@ -2422,6 +2422,7 @@ import LGTLean.Reduction.EnergyStep
 import LGTLean.Reduction.ExponentialMoment
 import LGTLean.Reduction.ExternalCharge
 import LGTLean.Reduction.FalseVacuumTerms
+import LGTLean.Reduction.FamilyAverage
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
