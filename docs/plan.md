@@ -2528,6 +2528,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   arXiv:2104.07040 with every link spin (`Models/QuantumLink/SpinS.lean`) and for quantum link models
   on any lattice (`Models/TruncatedU1/PowerProtection.lean`). See
   `docs/conjectures/stark_protection.md`
+- [x] fragmentation of a constrained `U(1)` chain, arXiv:2505.18143 (`Models/RydbergChain/`): the
+  fragments are the patterns of net charges; their number grows as `η^N` with `η⁴ = η + 1`, the largest
+  one is an exponentially small part of the space, and the fraction of frozen ones converges to
+  `1 - η⁻²`; the `k`-th cluster of charges has a width of the order `√k`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the

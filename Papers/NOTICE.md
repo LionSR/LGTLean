@@ -246,6 +246,8 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1707.09625v2](https://arxiv.org/abs/1707.09625v2) | Large $N$ expansion of Wilson loops in the Gross-Witten-Wadia matrix model | E. Alfinito, M. Beccaria | `GWW5.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2506.04400v1](https://arxiv.org/abs/2506.04400v1) | Determinants of Random Unitary Pencils | M. T. Jury, G. Roman | `Determinants-of-Random-Unitary-Pencils-20250602.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.20536v1](https://arxiv.org/abs/2612.20536v1) | Resurgence of Itzykson--Zuber integrals beyond the unitary group: Stokes constants from Dunkl kernels | O. Morikawa | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1910.06341v2](https://arxiv.org/abs/1910.06341v2) | Statistical localization: from strong fragmentation to strong edge modes | T. Rakovszky, P. Sala, R. Verresen, M. Knap, F. Pollmann | `sliom_0220.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2108.10324v2](https://arxiv.org/abs/2108.10324v2) | Hilbert Space Fragmentation and Commutant Algebras | S. Moudgalya, O. I. Motrunich | `draft_fragmentation.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

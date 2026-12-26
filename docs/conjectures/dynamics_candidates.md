@@ -99,7 +99,35 @@ the ground state added at each end. The source derives the sizes and numbers of 
   (line 140; the fits are `0.48` and `1.00`, line 120).
 
 A web search found no proof of these statements. The checks are in `scripts/rydberg_fragments.py`.
-Nothing below is proved in Lean.
+
+**Both proposals are proved in Lean**, in `LGTLean/Models/RydbergChain/`, for the convention of the
+source (line 78): `N` atoms, and two atoms in the ground state added at each end.
+
+| Statement | Theorem |
+|---|---|
+| Two configurations are joined by flips exactly if `H` has a matrix element between them | `fragmentGraph_adj_iff` |
+| Same fragment if and only if same pattern of net charges | `reachable_iff` |
+| Number of fragments `a_{N+6} + a_{N+5} + a_{N+4} - 1`, with `a_{n+4} = a_{n+1} + a_n` | `card_fragment_add_one` |
+| It is asymptotic to a positive multiple of `η^N` | `exists_tendsto_card_fragment_div` |
+| Dimension of a fragment, the binomial coefficient of the source | `Fragment.dim_eq` |
+| Fraction of the space in one fragment at most `η⁴ (η² / φ)^N`, with `η² / φ < 1` | `Fragment.dim_div_le`, `growth_sq_div_lt_one` |
+| Number of frozen fragments `a_{N+5} + 1`, and limit `1 - η⁻²` of their fraction | `card_frozen`, `tendsto_frozen_fraction` |
+| Mean square of `X_k - k √5 φ²` at most `C k`, for all `N` and `k` | `sum_sq_clusterStart_le` |
+| Mean square of `X_k - a` at least `c k`, for every `a`, large `N` and `k ≤ N / 7` | `exists_le_sum_sq_clusterStart` |
+| For these `k` a positive fraction of the configurations has more than `k` clusters | `exists_le_card_lt_clusters` |
+
+Limits of the statements. A fragment is a connected component of the configurations, the set that the
+source counts; that the Hamiltonian has no finer invariant subspaces is not claimed. The mean squares
+are those of the left end of a cluster, over all configurations, with the ones with at most `k` clusters
+counted as zero; the source plots the full width at half maximum of the distribution of the centre.
+The source fits the bulk clusters for `N ≤ 200`; the range `k ≤ N / 7` contains the middle of the chain,
+since there are `N / 5.85…` clusters on average.
+
+Independent check, by another session with its own program: the number of fragments, the number of
+frozen ones and the size of the largest one agree with a direct count of the components for every
+`N = 1, …, 26`.
+
+The paper proofs that led to the Lean proofs follow.
 
 ### Proposal 1: the constants of the strong fragmentation
 
@@ -109,7 +137,7 @@ Let `η = 1.22074…` be the positive root of `η⁴ = η + 1` and `φ` the gold
 - the largest fragment has at most `C η^{2N}` states, and `η² = 1.4902… < φ`, so that its fraction of
   the Hilbert space is at most `C (η² / φ)^N = C (0.921…)^N`;
 - the fraction of frozen fragments converges to `1 - η⁻² = 0.32896…`, which is close to `1/3` but not
-  equal to it. This corrects the reading of the plot.
+  equal to it. This refines the reading of the plot.
 
 Proof on paper, from the formulas of the source. With `T = N + 5`, a fragment is a word of blocks of
 lengths `3` and `4` together with `k` pairs, `T = 3 q + 4 r + 2 k`. If `a_n` counts the words of length `n`,
@@ -122,9 +150,6 @@ A fragment has `binom(k + 2(q+r) - 2, k)` states, which is at most `x^{-2k} (1 -
 Checked: the components of the moves agree with the formula for `N ≤ 16`, and for `N = 400` the frozen
 fraction agrees with the limit to ten digits. One block (`q + r = 1`, `k > 0`) also has one state, but
 there are at most two such fragments for each `N`.
-
-For a faithful statement the fragments should be defined in Lean as the components of the moves of the
-Hamiltonian; that they are the patterns of net charges is then a theorem to prove as well.
 
 ### Proposal 2: the localization of the clusters
 
@@ -143,8 +168,10 @@ the chain, an event whose probability is bounded below since the number of confi
 Fibonacci number. Conditioning multiplies the second moment `k (6 + √5)` by at most a constant.
 
 Numerically `X_k` has the mean `k √5 φ²` and the variance `k (6 + √5)` to four digits up to the middle of
-the chain, for `N = 100, 200, 400`. The lower bound of the order `√N` in the bulk, which would make the
-exponent exactly `1/2`, should follow from the same convergence but is not written out.
+the chain, for `N = 100, 200, 400`. For the lower bound in the bulk the part of the distribution of `k`
+blocks beyond the end of the chain is bounded with the weight `2/3` for each atom instead of `φ⁻¹`; the
+total weight of a block is then `8/5`, and `(8/5)^{1/7} < 2 φ / 3` makes this part exponentially small.
+So the order `√N`, that is the exponent `1/2`, is exact.
 The mean also explains the source's "roughly every six increments" (line 835): the density of clusters
 is `1 / (√5 φ²) = 1 / 5.854…`.
 
@@ -162,3 +189,47 @@ is `1 / (√5 φ²) = 1 / 5.854…`.
   transformations cannot protect against all errors on a lattice with three or more independent `ℤ₂` factors.
 - Ranked lower, because arXiv:2006.16248 already proves bounds for Trotter errors with random and with
   repeated symmetry transformations. How far these cover the errors here was not compared in detail.
+
+## arXiv:1910.06341 (version 2): the `t-J_z` chain
+
+Line numbers refer to `sliom_0220.tex`. In the open chain the pattern of the spins of the fermions is
+conserved. `q_k` is the spin of the `k`-th fermion from the left.
+
+**The conjecture** (lines 994-998, with the numerical support in lines 1002-1006): "Our conjecture is
+that in the limit `L → ∞` the correct time average is given by restricting the sum on the right hand
+side to the set `{q_k}`, ignoring other conserved quantities", that is, the infinite-time average of
+`⟨S_j^z(t) S_i^z⟩` at infinite temperature is
+`C_ij = Σ_k ⟨S_j q_k⟩ ⟨S_i q_k⟩ / ⟨q_k²⟩`. For the sum over `i` of the squares of the difference: "this
+quantity decreases with system size, approximately as `1/L`".
+
+### Proposal: the conjecture fails at leading order in the bulk
+
+Status: a sketch on paper and numerics, nothing in Lean.
+
+- Let `A_ij` be the exact time average and `D_ij` the value from all spin patterns,
+  `D_ij = E_n Σ_k h_n(i; k) h_n(j; k)`, with `h_n(i; k) = binom(i-1, k-1) binom(L-i, n-k) / binom(L, n)` and
+  `n` binomial with the density `2/3`. The projections onto the patterns and the `q_k` are conserved,
+  and the `q_k` are combinations of the former, so `A ≥ D ≥ C` as quadratic forms, for all `t` and `J_z`,
+  without any assumption of ergodicity.
+- For `j = x L` one has `D_jj / C_jj → 1 / √(1 - x)`, so `√2` at the centre. Both decay as `L^{-1/2}`; the
+  conjectured formula has the right power but the wrong scaling function. Reason: `C` contains the
+  fluctuations of the number of fermions, and the conserved patterns fix this number.
+- Explicit missing conserved quantities: `q_k (N_F - E[N_F | N_F ≥ k])`, orthogonal to every `q_l`.
+  They alone raise the bound for `A_jj` by the factor `1 + x / 2` to leading order.
+- For the distance: with `v` the indicator of a window of `√L` sites, `⟨v, (D - C) v⟩` is of the order
+  `√L`, and `A - C ≥ D - C ≥ 0`. So the sum of squares, averaged over the `j` in the window, is at least
+  `c L^{-1/2}`, and cannot decay as `1/L`.
+- Literally, "the limit" of each term is zero on both sides in the bulk. What fails is the statement
+  at the scale `L^{-1/2}`, and the rate `1/L`. Sites at a fixed distance from the left end are not
+  affected: there `x → 0`.
+
+Numerics (`scripts/tjz_correlations.py`). Exact diagonalization, `L = 3, …, 9`, `t = 1`, `J_z = 1/4`: `A - D`
+and `D - C` have no negative eigenvalue up to rounding; at `L = 9` the site `j = 4` has `A = 0.237`,
+`D = 0.217`, `C = 0.152`. From the formulas, `D / C` at the centre is `1.436, 1.424, 1.419` for
+`L = 32, 64, 128`, and the sum of squares of `D - C` times `√L` is `0.020, 0.019, 0.019`.
+
+What is known: arXiv:2108.10324 (version 2), `draft_fragmentation.tex`, has the formula for `D_jj` and
+its asymptotics `(1/3) √(2 / (π L x (1-x)))` by a saddle point approximation (lines 1858 and 1867-1870),
+and notes that the `q_k` alone do not give the best bound. So the factor on the diagonal follows
+from it. A keyword search in that source found no statement on correlations between different sites, on the
+conjecture or on its rate, and two web searches found none either.
