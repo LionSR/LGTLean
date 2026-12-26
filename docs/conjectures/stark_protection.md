@@ -89,6 +89,25 @@ weights does not change this.
   `k = q = 2` up to `625`. The weights `1, -2, 3` are much smaller for `k = 2`, but their constant depends
   on `L`.
 
+- **Range against time** (`LGT.IsGaussFamily.exists_exponential_protection`): coefficients that
+  separate the charges on the regions with at most `R` sites protect up to `C (1 / V + |t| e^{-R})` for
+  `V ≥ a (R + 1)`, with `C` and `a` independent of `R` and `L`. So a period of the order `ln V` is enough
+  for a power of `V`, and a period proportional to `V` gives times exponential in `V`. Proof: the
+  linear protection with the fixed decay rate `κ' = 1` and `n = ⌊(R + 1) / ln 2⌋` steps.
+
+### The quantum link models, in one and more dimensions
+
+- **The model of arXiv:2104.07040, every link spin `S = n / 2`** (`QuantumLink.SpinS.exists_power_protection`):
+  Hamiltonian, error and generators of the source on a ring. With `c_j = (2 n + 2)^{j mod P}`,
+  `P ≥ q k + 1`, `P ∣ L`, every `G_j` changes by at most `C (V^{1/q} / V + |t| / V^k)`, and the gauge violation
+  `L⁻¹ Σ_j ⟨G_j²⟩` of every gauge-invariant state is at most the square, `C` independent of `L`. For the
+  sequence `(-1)^{j+1}` of the source this is false on six sites for `S = 1/2`
+  (`docs/conjectures/noncompliant_protection.md`).
+- **Any lattice, with fermions and an arbitrary local gauge-breaking error**
+  (`TruncatedU1.exists_power_protection`): coefficients `1 ≤ c_v ≤ (2 g f + 2)^{N - 1}`, with `N` the size of
+  the balls of radius `R - 1` of the lattice, of the order `(q k)^d` in `d` dimensions. The abstract form
+  for a graph is `LGT.IsGaussFamily.exists_power_protection_of_graph`.
+
 ### The same for the model of arXiv:2108.02203
 
 The two statements side by side, for the open chain and the error of that source and a start in the
@@ -147,6 +166,21 @@ of the source.
   The weights `j²` have one resonance, `(2, 4, -2)` on the first three sites. The periodic weights
   protect longer than proved here, and fail at times of the order `V³`, in agreement with the limit
   for periodic weights.
+- **An independent test of the hierarchy.** Computed by the parent session with its own program, not
+  by the script of this repository: exact diagonalization of the ring, the largest leaving
+  probability of a product state at the times `V²`, `V³`, `V⁴`; `V` multiplies the smallest weight.
+
+  | ring | weights | `V` | `t = V²` | `t = V³` | `t = V⁴` |
+  |---|---|---|---|---|---|
+  | `L = 5`, `N = 1, 2, 3` | `5^j` | 10 | 4e-3 to 7e-3 | same | same |
+  | `L = 5`, `N = 1, 2, 3` | `5^j` | 30 | 4e-4 to 9e-4 | same | same |
+  | `L = 5`, `N = 1, 2, 3` | `5^j` | 100 | 4e-5 to 6e-5 | same | same |
+  | `L = 6`, `N = 3` | `5^{j mod 6}` | | as for `L = 5` | same | same |
+  | `L = 6`, `N = 3` | `5^{j mod 3}` | 30 | 8e-4 | 1.5e-3 | 0.53 |
+  | `L = 6`, `N = 3` | `5^{j mod 3}` | 100 | 7e-5 | 1.3e-2 | 1.0 |
+  | `L = 6`, `N = 3` | `1, -2, 3` | 100 | 9e-4 | 0.78 | 1.0 |
+
+  A longer period protects for a higher power of `V`, and a short one fails later.
 - Weights `1, -2, 3`, `L = 6`, `V = 1`: the even and the odd levels are disjoint for one, two and three
   bosons, with distances of `3e-6` to `9e-6`. For large `V` they are closer than the rounding errors.
 
