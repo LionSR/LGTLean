@@ -972,6 +972,8 @@ import LGTLean.Models.TimeEvolutionFermion.Determinant
 import LGTLean.Models.TimeEvolutionFermion.Positivity
 import LGTLean.Models.TransferMatrix.GroupGaussian
 import LGTLean.Models.TransferMatrix.GroupRoots
+import LGTLean.Models.TransferMatrix.HeatEstimates
+import LGTLean.Models.TransferMatrix.HeatFamily
 import LGTLean.Models.TransferMatrix.LinkWeights
 import LGTLean.Models.TransferMatrix.LocalEnergy
 import LGTLean.Models.TransferMatrix.SmoothExpansion
