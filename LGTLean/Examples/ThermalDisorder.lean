@@ -165,6 +165,32 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D : G �
   {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ} {T : ι → lieAlgebra D}
   {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ} {o : κ} {c : ℝ} {bm : Module.Basis m ℂ Mm}
 
+omit [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] in
+/-- The Gibbs state on the physical states does not see the energies of the idle factors. -/
+theorem isThermalFamily_siteWeight {V E η : Type*} [Fintype V] [DecidableEq V] [Fintype E]
+    [DecidableEq E] {Λ : Lattice V E} {matter : V → Matter D (Module.End ℂ Mm)} {a : E → ℝ}
+    {M : V → m → ℝ} {μ₀ : m} {a₀ Δ₀ β₀ : ℝ}
+    {X : ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)}
+    {ψ : η → ConfigL2 (E ⊕ V) (κ × m)} {lam w : η → ℝ} {z : ℝ} (hev : ev o = 0)
+    (hψ : IsThermalFamily (latticeEnergy ev a M) X β₀ ψ lam w z)
+    (hψP : ∀ k, ψ k ∈ physicalSubspace b bm Λ matter o μ₀) :
+    IsThermalFamily (fun x ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (x s)) X β₀ ψ lam w z where
+  orthonormal := hψ.orthonormal
+  eigen k x := by
+    by_cases hx : ∀ s, idleValue o μ₀ s x = 1
+    · rw [sum_siteWeight_eq hev hx]
+      exact hψ.eigen k x
+    · push Not at hx
+      obtain ⟨s, hs⟩ := hx
+      have h1 := hψ.eigen k x
+      have h2 : ψ k x = 0 := (hψP k).2 x s hs
+      rw [h2, mul_zero, mul_zero, zero_add] at h1 ⊢
+      exact h1
+  pos := hψ.pos
+  weight_eq := hψ.weight_eq
+  hasSum := hψ.hasSum
+
 /-- The number that measures the window of temperatures, for `N × N` matrices, `M` states of the
 matter at a vertex and at most `k` plaquettes and links at a vertex. -/
 def disorderThreshold (N M k : ℕ) : ℝ :=
@@ -273,20 +299,7 @@ theorem IsLinkBasis.norm_covariance_le [Fintype m] [DecidableEq κ] [DecidableEq
   -- the Gibbs state in terms of the energies of the sites
   have hψ' : IsThermalFamily (fun x ↦ ∑ s, siteWeight ev a a₀ Δ₀ μ₀ M s (x s))
       (∑ i, fermionCoupling b bm Λ matter τ r plaq β t i) β₀ ψ lam w z :=
-    { orthonormal := hψ.orthonormal
-      eigen := fun k x ↦ by
-        by_cases hx : ∀ s, idleValue o μ₀ s x = 1
-        · rw [sum_siteWeight_eq hb.ev_vacuum hx]
-          exact hψ.eigen k x
-        · push Not at hx
-          obtain ⟨s, hs⟩ := hx
-          have h1 := hψ.eigen k x
-          have h2 : ψ k x = 0 := (hψP k).2 x s hs
-          rw [h2, mul_zero, mul_zero, zero_add] at h1 ⊢
-          exact h1
-      pos := hψ.pos
-      weight_eq := hψ.weight_eq
-      hasSum := hψ.hasSum }
+    isThermalFamily_siteWeight hb.ev_vacuum hψ hψP
   have h𝓥 : ∀ x, x ∈ physicalSubspace b bm Λ matter o μ₀ ↔
       ∀ v, cellProjection b bm Λ matter o μ₀ v x = x := fun x ↦
     mem_physicalSubspace_iff_cellProjection hl hr hF.unitary o μ₀
