@@ -18,14 +18,16 @@ give, exactly at finite `N`,
 
 with `(x T)' = x (1 - α_N²)` the first and third are the relations for `W_2` and `W_3` in
 arXiv:1707.09625, Section 2.1 (Eq. (2.7) and the one after it).  Inserting `T = Y / (2 h)`
-(`LGT.OneLink.Genus.wilsonSer`), one gets `⟨Tr U³⟩ = Y₃ / (2 h)` with `Y₃` the series `cubicSer`, and
-`⟨Tr U Tr U²⟩_c = -2 ξ V` with `V` the series `pairSer`.
+(`LGT.OneLink.Genus.wilsonSer`), one gets `⟨Tr U³⟩ = Y₃ / (2 h)` with `Y₃` the series `cubicSer`,
+and `⟨Tr U Tr U²⟩_c = -2 ξ V` with `V` the series `pairSer`.
 
 * `cubic_form` : the ansatz of arXiv:1707.09625, Eq. (3.47), for `⟨Tr U³⟩ / N`;
 * `pair_form` : the ansatz of Eq. (3.57) for `⟨Tr U Tr U²⟩_c`;
 * `cubic_zero`, `pair_zero` : their planar terms.
 
-As in `LGTLean.Examples.OneLink.GenusForm` these are statements about the formal series.
+As in `LGTLean.Examples.OneLink.GenusForm` these are statements about the formal series.  The loop
+equations are taken from the source and enter through the definitions of the two series; they are
+not derived here from the integral.
 -/
 
 open scoped LaurentPolynomial Polynomial

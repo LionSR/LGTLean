@@ -53,3 +53,55 @@ for p in range(2, P + 1):
     c = sp.cancel(w * (g - 1) ** (3 * p - 2))
     assert c.is_polynomial(g) and sp.degree(c, g) <= p - 2
     print(f"p={p}: W_1 coefficient {w}")
+
+# W_3 and <Tr U Tr U^2>_c: the series of LGTLean/Examples/OneLink/GenusLoops.lean against the terms
+# printed in the source for p = 0, 1, 2, 3. Series in h: lists of coefficients of h^m, m <= M.
+M = 6
+al = [a[m // 2] if m % 2 == 0 else sp.Integer(0) for m in range(M + 1)]
+
+
+def dxi(f):
+    return -sp.diff(f, s) / (2 * s)
+
+
+def shift(f, c):
+    out = []
+    for m in range(M + 1):
+        t = 0
+        for j in range(m + 1):
+            d = f[m - j]
+            for _ in range(j):
+                d = dxi(d)
+            t += sp.Rational(c**j, sp.factorial(j)) * d
+        out.append(sp.expand(t))
+    return out
+
+
+def mul(f, k):
+    return [sp.expand(sum(f[i] * k[m - i] for i in range(m + 1))) for m in range(M + 1)]
+
+
+def const(c):
+    return [sp.expand(c)] + [sp.Integer(0)] * M
+
+
+def lin(*ts):
+    return [sp.expand(sum(c * f[m] for c, f in ts)) for m in range(M + 1)]
+
+
+sq, e = mul(al, al), const(1)
+Y = mul(lin((1, e), (-1, sq)), lin((1, e), (1, mul(shift(al, 1), shift(al, -1)))))
+h2 = [sp.Integer(m == 2) for m in range(M + 1)]
+Y3 = lin((1, mul(lin((1, e), (-1, Y)), lin((1, Y), (-1, const(4 * (1 - s**2) ** 2))))),
+         (-4, mul(h2, lin((1, e), (-1, sq), (-1, Y)))))
+V = lin((2, e), (-1, sq), (-2, Y))
+w3 = [(g - 1)**2 * (2*g - 5) / (2*g**3), (15*g**2 - 28*g + 10) / (8*(g - 1)*g**3),
+      -3*(35*g**3 - 96*g**2 + 90*g - 20) / (128*(g - 1)**4*g**3),
+      -27*(35*g**3 - 85*g**2 + 62*g + 30) / (1024*(g - 1)**7*g**2)]
+w12 = [-2*(g - 2)*(g - 1) / g**3, (4 - 5*g) / (4*(g - 1)**2*g**3),
+       -9*(7*g - 3) / (64*(g - 1)**5*g**2), -27*(75*g**2 + 40*g - 17) / (512*(g - 1)**8*g**2)]
+for p in range(4):
+    c3 = (g ** (1 - 2 * p) / 2 * Y3[2 * p]).subs(s, sp.sqrt(1 - 1 / g))
+    c12 = (-2 * g ** (-2 * p - 1) * V[2 * p]).subs(s, sp.sqrt(1 - 1 / g))
+    assert sp.simplify(c3 - w3[p]) == 0 and sp.simplify(c12 - w12[p]) == 0
+    print(f"p={p}: W_3 and W_(1,2) agree with the source")

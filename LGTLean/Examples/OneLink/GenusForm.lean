@@ -12,8 +12,9 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 # The form of the genus expansion of the Wilson loop in the gapped phase
 
 The Wilson loop of the one-plaquette integral of `U(N)` is
-`⟨Tr U⟩ = (x / 2)(1 - α_N²)(1 + α_{N+1} α_{N-1})`.  With `h = 1/x`, `ξ = N/x = 1/g` and the formal
-solution `α` of discrete Painlevé II, the coefficient of `N^{-m}` in `⟨Tr U⟩ / N` is
+`⟨Tr U⟩ = (x / 2)(1 - α_N²)(1 + α_{N+1} α_{N-1})`, exactly at finite `N`
+(`LGT.OneLink.integral_re_trace` in `LGTLean.Examples.OneLink.PlaquettePainleve`).  With `h = 1/x`,
+`ξ = N/x = 1/g` and the formal solution `α` of discrete Painlevé II, the coefficient of `N^{-m}` in `⟨Tr U⟩ / N` is
 `(ξ^{m-1} / 2) Y_m`, where `Y = (1 - α²)(1 + α(ξ + h) α(ξ - h)) = ∑ Y_m h^m`.
 
 * `genus_form` : for `p ≥ 2` there is a polynomial `P` of degree at most `p - 2` such that the
@@ -21,8 +22,7 @@ solution `α` of discrete Painlevé II, the coefficient of `N^{-m}` in `⟨Tr U�
 * `genus_zero`, `genus_one`, `genus_odd` : the coefficients of `N^0` and `N^{-2}` are
   `1 - 1/(2g)` and `-1/(8 g (g - 1))`, and those of odd order vanish.
 
-Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, which is stated there
-as an observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
+Together these are Eq. (3.43) of E. Alfinito and M. Beccaria, arXiv:1707.09625, stated there as an observation on the first terms and used as an ansatz; the end of Section 3.3 says that "such
 expressions should be proved rigorously".  As in the source, `W_1` is the formal series obtained
 from the recursion of Periwal and Shevitz.  That this series is asymptotic to the integral as
 `N → ∞` at fixed `g > 1` is **not** proved here.
@@ -388,8 +388,8 @@ theorem genus_zero (hf : IsGenusSolution f) (g : ℝ) (hg : 1 < g) :
     simp [y, half]
   rw [map_sub, sub_eq_zero, h2] at h1
   have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
-  rw [wilsonCoeff, traceCoeff, h1, map_sub, map_one, map_pow, ev_T, sUnit, Units.val_mk0, zpow_ofNat,
-    Real.sq_sqrt hs.le]
+  rw [wilsonCoeff, traceCoeff, h1, map_sub, map_one, map_pow, ev_T, sUnit, Units.val_mk0,
+    zpow_ofNat, Real.sq_sqrt hs.le]
   simp only [Nat.cast_zero, zero_sub, zpow_neg_one, one_div, inv_inv]
   field_simp
   ring
@@ -415,8 +415,8 @@ theorem genus_one (hf : IsGenusSolution f) (g : ℝ) (hg : 1 < g) :
   rw [hf.ev_one] at h3
   simp only [Units.val_one, one_zpow, one_mul] at h3
   have hs : 0 < 1 - 1 / g := sub_pos.2 ((div_lt_one hg0).2 hg)
-  rw [wilsonCoeff, traceCoeff, sub_eq_iff_eq_add.1 (hq' _), ← h3, sUnit, Units.val_mk0, zpow_neg, zpow_ofNat,
-    Real.sq_sqrt hs.le, show 1 - 1 / g = (g - 1) / g by field_simp]
+  rw [wilsonCoeff, traceCoeff, sub_eq_iff_eq_add.1 (hq' _), ← h3, sUnit, Units.val_mk0,
+    zpow_neg, zpow_ofNat, Real.sq_sqrt hs.le, show 1 - 1 / g = (g - 1) / g by field_simp]
   norm_num
   field_simp
   ring

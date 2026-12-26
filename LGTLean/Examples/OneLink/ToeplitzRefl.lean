@@ -32,7 +32,9 @@ theorem coeff_eq_zero_of_expo {m n : ℤ} {f : K[T;T⁻¹]} (hf : f ∈ expo K m
   | zero => rfl
   | add x y _ _ hx hy => simp [hx, hy]
   | smul r x _ hx => simp [hx]
-  | mem x hx => obtain ⟨k, k1, k2, rfl⟩ := hx; rw [LaurentPolynomial.T_apply, ite_eq_right (by omega)]
+  | mem x hx =>
+    obtain ⟨k, k1, k2, rfl⟩ := hx
+    rw [LaurentPolynomial.T_apply, ite_eq_right (by omega)]
 
 theorem eq_sum_of_expo {n : ℕ} {f : K[T;T⁻¹]} (hf : f ∈ expo K 0 n) :
     f = ∑ j : Fin (n + 1), f.coeff (j : ℕ) • T ((j : ℕ) : ℤ) := by
