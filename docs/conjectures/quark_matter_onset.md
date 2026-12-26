@@ -1,7 +1,7 @@
 # Quark matter in `SU(N)` at strong coupling: the onset and the first densities
 
 Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The
-staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.IsQuarkLinkBasis.exists_densities` in `LGTLean/Examples/QuarkMatterStaircase.lean`), with the
+staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.exists_quark_matter_phases` in `LGTLean/Examples/QuarkMatterPhases.lean`), with the
 restrictions listed in section 5. Crystals, gaps, uniqueness and the fourth-order term of `μ_c` are not proved.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
@@ -107,13 +107,15 @@ the number `N₁` of quarks of a gauge-invariant state with the lowest energy at
 
 `|N₁ - (N|V|/2)(1 + k/(2d))| ≤ C₀ θ⁵ |V| / (min(σ, M)⁴ η)`.
 
-If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition. The interval for `k = 0` begins at `μ_c - 2dW/N`; below it, and above the last one, section 1 and the bounds of section 2 apply.
+If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in addition. 
 
 *The numbers.* The constants are far from optimal: `x₀` contains a factor `(4N² + 1)^{-64}`. The theorem has content when `C₀θ⁵/min(σ, M)⁴` is small compared with the width `2dW/N`, that is for `τ` of the order `θ` and `θ/min(σ, M)` small, depending on
 `N`, `d` and the ratio `M/σ`.
 
-*Scope.* The states are those of the site picture (`LGT.YangMills.MatterSites.physicalSubspace`), as in the theorems on massless quarks; the identification with the algebraic picture of `LGT.YangMills.quarkEnergy` of sections 1 and 2 is not formalized.
-
+**The onset theorems and the staircase in one statement**: `LGT.YangMills.exists_quark_matter_phases` (`LGTLean/Examples/QuarkMatterPhases.lean`), for the lowest energies `E(N₁) = quarkEnergy` of section 1. For `θ ≤ x₀ min(σ, M)` and `δ = 160 e N d θ`: a unique
+gapped ground state for `|μ| ≤ M - δ` and for `μ ≥ M + δ`, with exactly `n₀` and `2n₀` quarks inside these ranges; and for all `μ`, with `x_j = μ_c + (2dW/N) j` and `M_k = n₀(1 + k/(2d))`, `N₁ - M_k ≤ C₀θ⁵|V|/(Δ⁴(x_k - μ))` for `μ < x_k` and
+`M_k - N₁ ≤ C₀θ⁵|V|/(Δ⁴(μ - x_{k-1}))` for `μ > x_{k-1}`, `Δ = min(σ, M)`. The proof works in the site picture; the lowest energy in the tensor product is the infimum of the mean energies there (`LGT.YangMills.minMaxValueOn_numberSector_eq_sInf`).
+Between `M - δ` and `M + δ` nothing is said on uniqueness or a gap.
 
 The steps of the proof:
 
@@ -126,15 +128,53 @@ The steps of the proof:
 5. Two fillings are not connected: `N` quarks have to leave one vertex and go to another one, `2N ≥ 6` hops (`LGT.YangMills.MatterSites.effectiveTerms_apply_eq_zero`). **This fails for `N = 2`.**
 6. The number of quarks is that of the filling up to a multiple of the energy, by Gauss' law (`LGT.YangMills.MatterSites.abs_sub_fullNumber_le`).
 7. The convex function of section 4 and its tangents (`le_fillingEnergy`), the filling with `n_z = k` (`exists_filling_torus`), and the densities on every bipartite lattice with `q` links at the vertices of `A` that has such fillings
-   (`LGT.YangMills.MatterSites.abs_sub_le_of_isMin`).
+   (`LGT.YangMills.MatterSites.exists_tangents`).
 
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1`; for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
 of a few baryons with an error that is not proportional to the volume.
 
-## 6. Literature
+## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
+
+**Not in Lean.** This section is a plan with the arguments; the constants were not worked out.
+
+*Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
+vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
+
+*Claim.* For `ε > 0` there is `x₀(ε, N, M/σ)` such that for `θ ≤ x₀ min(σ, M)`, `θ ≤ 2|t_e|`, and `εW ≤ h ≤ (2 - ε)W`, the operator `H - μ𝒩` on the gauge-invariant states has exactly two low energies, at a distance
+`O(L e^{-cL}) W`, and all others are higher by at least `(1 - ε) min(h, 2W - h)`. The translation `S` maps the span of the two states to itself and exchanges, up to small terms, the two states of a basis in which every second vertex of `A` is filled.
+
+*The energies.* Relative to `n_z = 1` a vertex `z` with `n_z = 0` costs `h/2` and one with `n_z = 2` costs `W - h/2`. The number of `z` with `n_z ≠ 1`, that is of equal neighbours in a word of `ℓ` letters `0, 1` on a ring, is even for even `ℓ`. So the lowest
+energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)`: a removed baryon, or one more.
+
+*Step 1: four Schrieffer–Wolff steps instead of two.* After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
+change the terms between the states without energy by the square of the creators, `O(a⁶J)`.
+
+*Step 2: the terms up to the fourth order need no rearrangement.* Between the states without energy they are functions `g_X(ν)` of the filling, since fillings are not connected. Write `g_X = Σ_{S ⊆ X ∩ A} c_X(S) ν_S`, `ν_S = Π_{i ∈ S} ν_i`. The sum over `X` is the
+function `Φ₀ + κ₁ Σ_i ν_i + W Σ_z ν_i ν_{i+1}` for every filling, and the coefficients of the `ν_S` are unique, so `Σ_X c_X(S)` is `κ₁` for one vertex, `W` for a pair of neighbours, and `0` for every other `S ≠ ∅`. So as functions on all configurations, with
+`ν_i` = "the vertex `i` is full", the terms add up to the sum of the wall energies exactly. A term `P_X g_X P_X` differs from `g_X` only where there is an energy of at least `J` inside `X`; this is a small perturbation relative to that energy.
+
+*Step 3: the remainder, where the two patterns are different locally.* What is left between the states without energy are local terms `V_X` of the size `O(a⁵J)`, small compared with `W`. In the two patterns `p₀, p₁` a term with a support smaller than the ring has the values
+`α_X ± δ_X`, and no element between them. The stability theorem (`LGT.PatternGap.exists_isGappedGroundSpaceOn`) needs `δ_X = 0`. Here the translation helps, which exchanges `p₀` and `p₁`: if the transformed Hamiltonian commutes with the unitary operator `T_S` of the translation, then
+
+`Σ_X V_X = Σ_X ½ (V_X + T_S V_X T_S^*)`,
+
+and the term `½(V_X + T_S V_X T_S^*)`, on the sites `X ∪ SX`, has the value `½(α_X + δ_X + α_X - δ_X) = α_X` in both patterns. This is the telescoping of the differences. The size of the terms grows by a constant factor.
+
+*Step 4: the transformed Hamiltonian commutes with the translation.* Each step is the exponential of a sum of explicit local terms, which go to each other under the translation if the terms before the step do; so do the terms after the step, which are convergent series of
+commutators. For the effective terms this is `LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`; for the steps themselves the statement of `exists_next` has to be extended.
+
+*Step 5: two technical points.* (a) The stability theorem asks that the patterns are the only configurations without energy, on all configurations. A partly filled vertex of `A` without flux on its links has none; it does not occur in gauge-invariant states, so one can
+give it an energy by hand. (b) The number of quarks is `N` times the number of full vertices up to a sum of local functions that vanish without energy (`LGT.YangMills.MatterSites.abs_sub_fullNumber_le`); with `μ - M = O(θ²/J)` this is a small perturbation.
+
+*What Peierls would need.* A contour argument with the energy `h/2` or `W - h/2` for each wall gives the same picture, but the local terms are not diagonal, so one would need a quantum version; the steps above avoid it.
+
+*Higher dimension.* For `d ≥ 2` and `k = 1` the fillings with `n_z = 1` are not finitely many: for `d = 2` rows can slide, so their number grows exponentially with `L`. The local terms of higher order can prefer some of them, and the stability theorem does not apply, since it
+needs terms that have the same value in all patterns. Which filling is selected depends on terms that are not computed here. This is out of reach of the present method.
+
+## 7. Literature
 
 - de Forcrand and Fromm, arXiv:0907.1915v2: one flavour of massless staggered quarks on a Euclidean lattice at infinite coupling, by Monte Carlo. At `T = 0` the transition to the dense phase is strongly first order. The
   measured potential of two baryons has a strong attraction for nearest neighbours, explained by an excluded volume for the mesons, and a slight repulsion at distance `a√2`. Near `μ_c` with a large staggered mass the
