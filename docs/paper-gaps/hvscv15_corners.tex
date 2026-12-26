@@ -27,8 +27,28 @@ reads: ``For simplicity, we ignore the corner case where a vertex
 $v\in\Delta\Gamma$ has more than one edge $e\in\partial\Gamma$, as this brings
 along additional complications with the injectivity construction. This corner
 case can be avoided on the hexagonal lattice but not on the square lattice.''
-The orthogonality on which the argument rests is introduced by ``One can
-show'' (line 200).
+The footnote is repeated in the bibliography, lines 998--1004.
+
+The region is described on line 193: ``For the gauged PEPS with tensors $B$,
+we choose $\Gamma$ such that it excludes the physical spaces of the gauge
+fields on the edges $e\in\partial\Gamma$. We denote by $\Gamma^\circ$ the set
+of vertices in the interior of $\Gamma$, \emph{i.e.} those vertices for which
+all edges and neighbouring vertices are also contained in $\Gamma$. The
+vertices in the set $\Delta\Gamma=\Gamma\setminus\Gamma^\circ$ are on the
+(inside) boundary and have one edge $e\in\partial\Gamma$'', where the footnote
+is attached. The boundary states are
+$|\tilde\Phi_{i,\{g_v\}})=|\tilde\phi_i)\bigotimes|g_{v_e})_e$, ``where every
+edge $e$ has a one to one correspondence with a vertex
+$v_e\in\Delta\Gamma$'', and the bulk states are
+\begin{equation}
+  \ket{\Phi_{i,\{g_v\}}}=\prod_{v\in\Delta\Gamma}U_v(g_v)
+  \bigotimes_{e'\in E_v^+\cap\Gamma}R_e(g_v)
+  \bigotimes_{e\in E_v^-\cap\Gamma}L_e(g_v)
+  \prod_{v'\in\Gamma^\circ}P_{v'}\ket{\phi_i}\bigotimes_{e\in\Gamma}\ket1_e
+\end{equation}
+(lines 194--199). Line 200 continues: ``One can show that
+$\langle\Phi_{i,\{g_v\}}|\Phi_{i',\{g_v'\}}\rangle=0$ if there is no
+$g\in\mathsf G$ such that $\{g_v'\}=\{g_vg\}$.''
 
 Williamson, Bultinck, Mari\"en, \c{S}ahino\u{g}lu, Haegeman and Verstraete,
 arXiv:1412.5604v3, file \texttt{SPT.tex}, lines 1339--1370, prove the claim
@@ -51,6 +71,14 @@ dimension of the invariant vectors is
 $|\mathsf G|^{|\partial\Gamma|-1}\dim\mathbb V_{\partial\Gamma}$. For the
 $\mathbb Z_2$ product state these are $1$ and $8$ for a vertex with four legs,
 and $8$ and $128$ for a plaquette of the square lattice.
+
+\paragraph{What the source concedes.} The first source assumes one leg for
+every boundary vertex, says that it leaves out the other case, and says that
+this case cannot be avoided on the square lattice. Its claim is therefore not
+contradicted by the above. It speaks of ``additional complications with the
+injectivity construction'' and does not say whether $\mathsf G$-injectivity
+fails. Not in the source are the equivalence, that is, the failure at every
+corner, the two dimensions, and the statement below, which covers corners.
 
 \paragraph{Corrected statement.} Let $J$ be the isometry that copies one label
 for every vertex in $\Delta\Gamma$ to the legs at the vertex. Then
