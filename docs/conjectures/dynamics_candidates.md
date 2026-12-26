@@ -706,3 +706,65 @@ It decreases quickly with the length at the width 4, but it is larger for `8 × 
 largest sectors for `8 × 8`, of dimension 387520, one fragment has 379680 states (98 %). So these lattices do
 not support strong fragmentation in two dimensions, and they are too small to exclude it. The number of
 frozen states for `8 × 8`, 2279320, agrees with arXiv:2607.09580. The program is not in the repository.
+
+## arXiv:2011.10055 (version 1): fragments of the bilayer dimer model
+
+**Status: candidate, by exact enumeration and a construction. Nothing in this section is in Lean.** Found in a
+search for fragment counts that rest on the values of conserved quantities instead of connected components.
+Line numbers refer to `main.tex`.
+
+The model is the dimer model on two layers of a square lattice, a `U(1)` quantum link model, with the flips of
+parallel dimers in all plaquettes (lines 218–240). Dimers between the layers have a charge `±1`, given by the
+sublattice. The two layers form directed loops, and the charges inside `φ` loops, counted with sign, have a
+conserved sum `Q_φ` (`eq:20`).
+
+**The claim**, for a cylinder of length `L_x` with open ends and finite circumference (line 490): "we investigate the
+relative size of the different disconnected subspaces that each can be labelled by a set of values `{Q_φ}` [...]
+of the conserved chiral subcharges". From the sizes of these sets, sampled at random, the source infers that the
+model is weakly fragmented without flux and strongly fragmented at finite flux density (lines 497, 503–506).
+
+### Proposal: the labels do not determine the disconnected subspaces
+
+- **On a cylinder of circumference 4 and length `4n` there are at least `2^n` frozen states with the same flux
+  and the same values of all `Q_φ`.** There are two frozen states of length 2 with the same labels, a rotation of
+  each other around the cylinder. Blocks of these, separated by a frozen block of length 2 with two winding
+  loops, give a frozen state for every choice. A plaquette meets two neighbouring blocks at most, so this
+  is a finite check, and the labels add up in the same way for both choices.
+- So the number of disconnected subspaces for one set of labels can be exponential in the length.
+
+**Exact enumeration** (all states, open cylinder of length `X` and circumference `Y`):
+
+| `X × Y` | states | connected components | values of the labels |
+|---|---|---|---|
+| `1 × 4` | 9 | 3 | 3 |
+| `2 × 4` | 272 | 13 | 9 |
+| `3 × 4` | 6345 | 35 | 23 |
+| `4 × 4` | 155969 | 121 | 57 |
+| `5 × 4` | 3794880 | 347 | 139 |
+| `2 × 6` | 3108 | 9 | 9 |
+| `3 × 6` | 297296 | 53 | 33 |
+
+`scripts/bilayer_dimer_fragments.py` has the smaller cases and the family of frozen states for `n ≤ 5`; the rows
+`4 × 4`, `5 × 4` and `3 × 6` come from a program that is not in the repository.
+
+**What this does not change.** The components that the labels miss are small: the largest component for each
+value of the labels, summed over the values, has more than 98 % of the states in every case above, and 99.97 % for
+`5 × 4`. The conclusion of strong fragmentation at finite flux can only become stronger. The conclusion of
+weak fragmentation without flux needs that the largest set of labels is dominated by one component; the
+enumeration supports this for small sizes, and the source does not discuss it.
+
+**What is known.** For regions with two equal simply connected floors the invariant is the polynomial `P_t(q)` of
+arXiv:1404.6509 (`tilings3D_twofloors_artigo.tex`, line 105), with the `Q_φ` as coefficients. By
+`tilings3D_facts.tex`, line 86, two tilings have the same polynomial exactly if they are connected by flips after
+both are placed in a larger box with two floors. So the labels are complete if there is more space, and it is
+known that they are not in general: the abstract says that the invariant "almost" characterizes the
+components. arXiv:2011.10055 does not cite this work. New would be the cylinder and the exponential number.
+
+**What Lean could reach:** the family of `2^n` frozen states with equal labels, for all `n`, and the conservation
+of the `Q_φ`.
+
+### Looked at in the same search and not pursued
+
+- arXiv:2405.08273 and arXiv:2604.12907: in the passages on counting, which were read for this search, the
+  number of fragments is given as exponential or by a lower bound, so that finer components do no harm.
+- arXiv:2604.15820: the source says itself that its labels do not distinguish all fragments.
