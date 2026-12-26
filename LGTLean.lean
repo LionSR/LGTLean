@@ -529,6 +529,7 @@ import LGTLean.Gauge.Matter
 import LGTLean.Gauge.MatterAlone
 import LGTLean.Gauge.MatterFactor
 import LGTLean.Gauge.MatterMap
+import LGTLean.Gauge.MatterRotation
 import LGTLean.Gauge.MatterSystem
 import LGTLean.Gauge.OrientationReversal
 import LGTLean.Gauge.PathNodup
@@ -2162,6 +2163,7 @@ import LGTLean.Reduction.TiltedState
 import LGTLean.Reduction.TrialGroundState
 import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
+import LGTLean.Reduction.TwistedGroundState
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
 import LGTLean.Reduction.TwoVacua
