@@ -1813,6 +1813,7 @@ import LGTLean.Net.LocalSchriefferWolff.SeveralCharges
 import LGTLean.Net.LocalSchriefferWolff.Solutions
 import LGTLean.Net.LocalSchriefferWolff.Theorem
 import LGTLean.Net.LocalSchriefferWolff.Weights
+import LGTLean.Net.LongClusters
 import LGTLean.Net.LowDeterminant
 import LGTLean.Net.LowEigenspace
 import LGTLean.Net.MatrixCommutant
