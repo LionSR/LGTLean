@@ -197,8 +197,9 @@ The new family is equivariant again. In every step the size of the terms grows b
 
 *In Lean.* `LGT.PatternGap.IsBalancedPair` collects the properties used: the functions `d_i` of the cells with their signs, a symmetry that permutes them transitively and changes the signs, and `Σ_i d_i = Σ_z g_z` with functions `g_z` on the stars that vanish without energy. From these the splitting
 follows with the constant `3 + m e^{κ₀ s₀}`, where a site is in at most `m` stars and a star has at most `s₀` sites (`LGT.PatternGap.IsBalancedPair.hasSplitting`). The recursion for invariant families is `LGT.PatternGap.HasSplitting.hasStepRule`, and the result, two eigenvectors in a window
-`2η`, `η = 3J|𝔼|e^{-κ₀n₀/2}`, and the gap `(1 - Ca)Δ₀` above it, is `LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`. For the crystal it remains to verify the hypotheses: steps 2, 4 and 5 for the flux steps, the supports, and the signs of the fermions under the translation of
-the ring.
+`2η`, `η = 3J|𝔼|e^{-κ₀n₀/2}`, and the gap `(1 - Ca)Δ₀` above it, is `LGT.PatternGap.exists_isGappedGroundSpaceOn_of_balancedPair`. That the hypotheses can be satisfied is shown by an example,
+the antiferromagnetic Ising ring with a small translation-invariant interaction (`LGT.AlternatingRing.exists_isGappedGroundSpaceOn`). For the crystal it remains to verify them: steps 2, 4 and 5 for the flux steps, and the supports. The translation of the fermions, with its signs, is a symmetry
+of the energies of the first scale (`LGT.YangMills.MatterSites.isEnergySymmetry_fockSymmetry`).
 
 *Step 4: equivariance.* Each step is the exponential of a sum of explicit local terms, functions of the terms before the step that commute with relabelling: the parts of `V_X` with respect to `P_X`, the division by the energy, commutators, and convergent series of them. So if the
 family before the step is equivariant, that after it is. For the effective terms this is in Lean (`LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`). For the steps of the recursion it is in Lean too: the solution of the linear equation
