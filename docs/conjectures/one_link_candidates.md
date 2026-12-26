@@ -126,3 +126,14 @@ questions.
 - Too broad or physical to settle: 2501.10862, line 1021 (shift and time-reversal anomalies against
   gravitational anomalies); 2505.20436, lines 1861–1878 (propagator zeros in symmetric mass
   generation); 2507.21209 (classification of lattice anomalies).
+
+## Tenth search, 2026-12-26: dualities and non-invertible symmetries of lattice gauge theories
+
+Eighteen arXiv queries (two failed), 185 results; the TeX of 34 papers searched.
+
+- **Proved on paper:** arXiv:2607.14861, lines 347 and 1256, the number of physical states of ℤ_{2^η}
+  gauge theory with staggered fermions is not a power of two; see `physical_states_power_of_two.md`.
+- Precise but larger: the same paper, line 1189, non-Clifford stabilizers for d ≥ 2.
+- Not a precise statement: 2409.10612, line 506 (the nine-fold degeneracy "should be applicable to a much
+  broader class"); 2507.16966, lines 886, 1147, 1460 (equivalence in the continuum limit); 2510.18689, line 699
+  (modulated symmetries from anomalies of higher-form symmetries).
