@@ -261,7 +261,7 @@ Of 2026-12-25, by a reader who did not write it. Read were the statements of `LG
 **What a reader may expect and does not find:**
 
 1. **The gap is over all numbers of fermions**, at the chemical potential contained in the `m_v`. A ground state with a fixed number of baryons that is not the lowest of all is not covered. The ground state must be unique.
-2. **The same `Δ` for all `L`.** If two vacua are nearly degenerate, as is expected for massless staggered fermions with a broken chiral symmetry, the splitting goes to zero with `L` and the hypothesis fails.
+2. **The same `Δ` for all `L`.** If two vacua are nearly degenerate, as is expected for massless staggered fermions with a broken chiral symmetry, the splitting goes to zero with `L` and the hypothesis fails. A paper argument for this case, if a local observable distinguishes the vacua, is in `degenerate_vacua.md`.
 3. `C` depends on `g` and `Δ`, with no control as `g → 0`: nothing follows for the continuum limit.
 4. The amplitudes are numbers, one species of fermions with `N` colours is at a vertex. Dirac matrices are not in the statement for `SU(N)`. Several flavours with different masses and chemical potentials, all with the same amplitudes `t_e`, are in the corollary below.
 5. **Boundary conditions.** Masses and amplitudes have the period `ℓ`. A sign on one seam does not. Antiperiodic fermions are covered in another form: the phases `ψ_v ↦ e^{iπ x/L} ψ_v` spread the sign, and `t_e` becomes `t_e e^{± iπ/L}`, which has the period of `t_e` and the same modulus (a remark on paper).
