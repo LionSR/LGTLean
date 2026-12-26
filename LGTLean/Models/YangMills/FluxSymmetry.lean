@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Gauge.FluxCondition
+import LGTLean.Gauge.PathNodup
 import LGTLean.Models.YangMills.SignStates
 import LGTLean.Reduction.InvolutionFamily
 
@@ -73,18 +74,6 @@ theorem signFlux_eq_signProduct {x : V} (p : Λ.Path x x) :
     signFlux (isSignVariable_signFun (h := h) (b := b) (bm := bm) (Λ := Λ) (matter' := matter')) p =
       signProduct h b bm p :=
   signFlux_eq _ p
-
-omit [DecidableEq E] [Fintype V] [Fintype E] [LinearOrder V] in
-theorem mem_links_of_mem_steps [DecidableEq E] {x y : V} (p : Λ.Path x y) {s : E × Bool}
-    (hs : s ∈ p.steps) : s.1 ∈ p.links := by
-  induction p with
-  | nil v => exact absurd hs List.not_mem_nil
-  | forward e p ih =>
-    rcases List.mem_cons.1 hs with rfl | hs
-    exacts [Finset.mem_insert_self _ _, Finset.mem_insert_of_mem (ih hs)]
-  | backward e p ih =>
-    rcases List.mem_cons.1 hs with rfl | hs
-    exacts [Finset.mem_insert_self _ _, Finset.mem_insert_of_mem (ih hs)]
 
 variable (h b bm matter') in
 /-- **The dressed flux** `W Z(p) W`. -/
@@ -211,7 +200,7 @@ theorem hasUnitaryFactors_dressedFlux {x : V} (p : Λ.Path x x) (hp : p.links.No
   refine HasUnitaryFactors.smul_sign (.mul ?_ ?_) ?_ hε
   · refine HasUnitaryFactors.list_prod fun X hX ↦ ?_
     obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hX
-    refine hlink s.1 (Lattice.subset_touching _ (mem_links_of_mem_steps p hs))
+    refine hlink s.1 (Lattice.subset_touching _ (p.mem_links_of_mem_steps hs))
       isAdjoint_lmul_signFun lmul_signFun_mul_self fun ⟨k, η⟩ ⟨l, η'⟩ h0 ↦ ?_
     rw [(isSignCover_signFun h).repr] at h0
     exact repr_one_ne_zero (ite_ne_right_iff.1 h0).2

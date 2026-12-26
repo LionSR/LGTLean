@@ -248,6 +248,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2612.20536v1](https://arxiv.org/abs/2612.20536v1) | Resurgence of Itzykson--Zuber integrals beyond the unitary group: Stokes constants from Dunkl kernels | O. Morikawa | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1910.06341v2](https://arxiv.org/abs/1910.06341v2) | Statistical localization: from strong fragmentation to strong edge modes | T. Rakovszky, P. Sala, R. Verresen, M. Knap, F. Pollmann | `sliom_0220.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2108.10324v2](https://arxiv.org/abs/2108.10324v2) | Hilbert Space Fragmentation and Commutant Algebras | S. Moudgalya, O. I. Motrunich | `draft_fragmentation.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1509.00246v3](https://arxiv.org/abs/1509.00246v3) | Confinement and string breaking for QED$_2$ in the Hamiltonian picture | Boye Buyens, Jutho Haegeman, Henri Verschelde, Frank Verstraete, Karel Van Acoleyen | `paperSB.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2608.16588v1](https://arxiv.org/abs/2608.16588v1) | Ground states on the C*-algebras of Fell bundles over étale groupoids | Md Amir Hossain | `Ground-states.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:0712.3820v2](https://arxiv.org/abs/0712.3820v2) | Lieb-Robinson Bounds for Harmonic and Anharmonic Lattice Systems | Bruno Nachtergaele, Hillel Raz, Benjamin Schlein, Robert Sims | `main.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

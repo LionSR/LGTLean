@@ -92,9 +92,11 @@ omit [Fintype V] in
 /-- The same for the terms that meet a given one. -/
 theorem sum_near_le_sum_sites {f : K → ℝ} (hf : ∀ k, 0 ≤ f k) (j : K) :
     ∑ k ∈ near S j, f k ≤ ∑ z ∈ S j, ∑ k with z ∈ S k, f k := by
-  refine le_trans (le_of_eq (sum_congr (filter_congr fun k _ ↦ ?_) fun _ _ ↦ rfl))
-    (sum_filter_not_disjoint_le hf (S j))
-  rw [disjoint_comm]
+  have h : near S j = univ.filter fun k ↦ ¬Disjoint (S k) (S j) := by
+    ext k
+    simp [mem_near, disjoint_comm]
+  rw [h]
+  exact sum_filter_not_disjoint_le hf (S j)
 
 private theorem norm_lie_flow_le_exp_sub_one_aux (hD : ∀ x, D x ∈ 𝔄.region {x})
     (hDs : ∀ x, IsSelfAdjoint (D x)) (hh : ∀ k, h k ∈ 𝔄.region (S k))
