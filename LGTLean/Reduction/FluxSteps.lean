@@ -21,6 +21,9 @@ the exponential weight in each (`LGT.PatternGap.exists_flux_steps`), a unitary o
   first step, that is, the second order of perturbation theory, and `‖L_X‖ ≤ ℓ_X J` with `ℓ` of size
   `3 r² a`.
 
+The unitary operator is quasi-local (`LGT.PatternGap.IsQuasiLocal`) with the size `r`, and
+`‖U A - A U‖ ≤ 8 a |X₀| ‖A‖` for bounded local observables `A` on `X₀`.
+
 The bounds are uniform in the number of sites. The number of steps is fixed; nothing is said about
 its limit.
 
@@ -165,10 +168,12 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
         (fun X ↦ diagonalPair h I T X + fluxTerms I hJ hh T Q X) (fun X ↦ τ X + 2 * k X + α X) α ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X)
         (∑ X, (diagonalPair h I T X + fluxTerms I hJ hh T Q X)) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
-  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF⟩ := exists_flux_step h𝒞 hJ hh hs.bounded hs.isSelfAdjoint
-    hs.creator_nonneg hs.creator_column hs.weight hs.creator_weight hδ hc hu0 hua hu
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
+  obtain ⟨U, Q, q, hQ, hQs, hQw, hU, hF, hUQ, hUN⟩ := exists_flux_step h𝒞 hJ hh hs.bounded
+    hs.isSelfAdjoint hs.creator_nonneg hs.creator_column hs.weight hs.creator_weight hδ hc hu0
+    hua hu
   have ha0 : 0 ≤ a := hu0.trans hua
   have hS := star_fluxGenerator (I := I) (T := T) hJ hh
   have hSm := fluxGenerator_mem h𝒞 hJ hh hs.bounded.mem
@@ -233,7 +238,8 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
       fun X ↦ add_nonneg (hRb.nonneg X) (hAb.nonneg X), fun X ↦
         (HasColumn.add (hRb.column X) (hAb.column X) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
-      fun X ↦ (hRs X).add (hAs X), hAb.nonneg, fun X ↦ ?_, fun e ↦ ?_, hαw⟩, ?_, hF⟩
+      fun X ↦ (hRs X).add (hAs X), hAb.nonneg, fun X ↦ ?_, fun e ↦ ?_, hαw⟩, ?_, hF, hUQ,
+    hUN⟩
   · rw [creatorPart_add, creatorPart_diagonalPair (hs.isSelfAdjoint X), zero_add]
     exact hasColumn_creatorPart hJ.le (hAb.column X)
   · have h1 := ((((hs.weight.add how).mono hRb.nonneg (by linarith : c - 2 * δ ≤ c) le_rfl).add
@@ -258,8 +264,10 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       (∀ X, 0 ≤ ℓ X) ∧ (∀ X, ‖L X‖ ≤ ℓ X * J) ∧
       HasWeight (c - 2 * (m + 1) * δ) ℓ (3 * (1100 * a / δ) ^ 2 * a) ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 2 * (m + 1) * δ) (1100 * a / δ) U ∧
+      IsNearlyLocal 𝒞 (8 * a) U := by
   set r := 1100 * a / δ with hr
   have hr0 : 0 ≤ r := by positivity
   have hra : 1100 * a = r * δ := by rw [hr]; field_simp
@@ -274,21 +282,24 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       (∀ X, 0 ≤ ℓ X) ∧ (∀ X, ‖L X‖ ≤ ℓ X * J) ∧
       HasWeight (c - 2 * (j + 1) * δ) ℓ (3 * r ^ 2 * a - 2 * (r ^ (j + 2) * a)) ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 2 * (j + 1) * δ) (r - r ^ (j + 2)) U ∧
+      IsNearlyLocal 𝒞 (8 * a - 8 * (r ^ (j + 1) * a)) U := by
     intro j
     induction j with
     | zero =>
       intro _
       have hs : IsFluxStage h I J 𝒞 c a a T τ τ :=
         ⟨hT, hTs, hT.nonneg, fun X ↦ hasColumn_creatorPart hJ.le (hT.column X), hτw, hτw⟩
-      obtain ⟨U, Q, q, α, hQ, hQw, -, -, hs', hU, hF⟩ := hs.exists_next h𝒞 hJ hh hδ
+      obtain ⟨U, Q, q, α, hQ, hQw, -, -, hs', hU, hF, hUQ, hUN⟩ := hs.exists_next h𝒞 hJ hh hδ
         (by nlinarith) ha0 le_rfl (by nlinarith)
       have hq : a / δ = r / 1100 := by rw [hr]; ring
       refine ⟨U, _, fun X ↦ patternPart h I X (Q X), _, α, q, hs'.mono
         (by push_cast; linarith) ?_ ?_, fun X ↦ ?_, hQ.nonneg,
           fun X ↦ norm_patternPart_le hJ.le (hQ.column X), hQw.mono hQ.nonneg
-            (by push_cast; linarith) ?_, hU, hF⟩
+            (by push_cast; linarith) ?_, hU, hF, hUQ.mono (by push_cast; linarith) ?_,
+          hUN.mono ?_⟩
       · rw [hq]; nlinarith [mul_nonneg hr0 ha0, mul_le_mul_of_nonneg_right ha ha0]
       · rw [hq]; nlinarith [mul_nonneg hr0 ha0]
       · have h1 : ∀ X, diagonalPair h I T X = excitedPart h I X (T X) := fun X ↦ by
@@ -300,9 +311,17 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         rw [patternPart_add, patternPart_diagonalPair (hTs X), hTP, zero_add, fluxTerms,
           patternPart_add, patternPart_add, h2, zero_add]
       · rw [hq]; nlinarith [mul_nonneg (sq_nonneg r) ha0]
+      · have h1 : r ^ (0 + 2) = r * r := by ring
+        have h2 : r * r ≤ 1 / 2 * r := mul_le_mul_of_nonneg_right ha hr0
+        rw [hq, h1]
+        linarith
+      · have h1 := mul_le_mul_of_nonneg_right ha ha0
+        rw [zero_add, pow_one]
+        linarith
     | succ j ih =>
       intro hj
-      obtain ⟨U, T₁, L, τ₁, k, ℓ, hs, hL, hℓ0, hLn, hℓw, hU, hF⟩ := ih (Nat.le_of_succ_le hj)
+      obtain ⟨U, T₁, L, τ₁, k, ℓ, hs, hL, hℓ0, hLn, hℓw, hU, hF, hUQ, hUN⟩ :=
+        ih (Nat.le_of_succ_le hj)
       have hjm : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
       set v := r ^ (j + 1) * a with hv
       have hv0 : 0 ≤ v := by positivity
@@ -313,8 +332,8 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         nlinarith
       have hs₁ : IsFluxStage h I J 𝒞 (c - 2 * (j + 1) * δ) (7 * a) v T₁ τ₁ k :=
         hs.mono le_rfl (by linarith) le_rfl
-      obtain ⟨U', Q, q, α, -, -, hAb, hαw, hs', hU', hF'⟩ := hs₁.exists_next h𝒞 hJ hh hδ
-        (by nlinarith) hv0 (by linarith) (by nlinarith)
+      obtain ⟨U', Q, q, α, -, -, hAb, hαw, hs', hU', hF', hUQ', hUN'⟩ := hs₁.exists_next h𝒞 hJ hh
+        hδ (by nlinarith) hv0 (by linarith) (by nlinarith)
       have hq : 150 * (v / δ) * (7 * a) = 1050 / 1100 * (r * v) := by
         rw [hr]; ring
       have hrv : r ^ (j + 1 + 1) * a = r * v := by rw [hv]; ring
@@ -331,7 +350,10 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         ⟨hs'.bounded, hs'.isSelfAdjoint, hs'.creator_nonneg, hs'.creator_column, fun e ↦ ?_,
           hs'.creator_weight.mono hs'.creator_nonneg (by push_cast; linarith) ?_⟩,
         fun X ↦ ?_, fun X ↦ add_nonneg (hℓ0 X) (hAb.nonneg X), fun X ↦ ?_, fun e ↦ ?_,
-        hU.trans hU', fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ)⟩
+        hU.trans hU', fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ),
+        (hUQ'.mul hUQ (by nlinarith) (by linarith) ?_).mono (by push_cast; linarith) ?_,
+        (hUN'.mul hUN (norm_le_one_of_mem_unitary hU.mem_unitary)
+          (norm_le_one_of_mem_unitary hU'.mem_unitary)).mono ?_⟩
       · have h1 := (((hw.add (hs.creator_weight.const_mul (r := 2) zero_le_two)).mono
           (fun X ↦ add_nonneg (hs.bounded.nonneg X) (mul_nonneg zero_le_two (hs.creator_nonneg X)))
           (by linarith : c - 2 * (j + 1) * δ - 2 * δ ≤ c - 2 * (j + 1) * δ) le_rfl).add hαw) e
@@ -350,11 +372,25 @@ theorem exists_flux_steps (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
         refine h1.trans ?_
         rw [hrv', hrv'']
         nlinarith
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hLn, hℓw, hU, hF⟩ := key m le_rfl
+      · -- the sizes for the local observables
+        exact sub_nonneg.2 (pow_le_of_le_one hr0 (by linarith) (by omega))
+      · have h1 : 132 * (v / δ) = 132 / 1100 * r ^ (j + 2) := by
+          have h2 : a / δ = r / 1100 := by rw [hr]; ring
+          rw [hv, mul_div_assoc, h2]; ring
+        have h2 : 0 ≤ r ^ (j + 2) := by positivity
+        have h3 : r ^ (j + 1 + 2) ≤ r ^ (j + 2) / 2 := by
+          rw [show j + 1 + 2 = j + 2 + 1 by ring, pow_succ]
+          nlinarith
+        rw [h1]
+        nlinarith
+      · rw [hrv]
+        linarith
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hL, hℓ0, hLn, hℓw, hU, hF, hUQ, hUN⟩ := key m le_rfl
   have h1 : 0 ≤ r ^ (m + 1) * a := by positivity
   have h2 : 0 ≤ r ^ (m + 2) * a := by positivity
   exact ⟨U, T', L, τ', k, ℓ, hs.mono le_rfl (by linarith) le_rfl, hL, hℓ0, hLn,
-    hℓw.mono hℓ0 le_rfl (by linarith), hU, hF⟩
+    hℓw.mono hℓ0 le_rfl (by linarith), hU, hF,
+    hUQ.mono le_rfl (sub_le_self _ (by positivity)), hUN.mono (by linarith)⟩
 
 end PatternGap
 

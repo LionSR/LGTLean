@@ -2062,6 +2062,7 @@ import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OrderParameterValues
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PatternGap
+import LGTLean.Reduction.PatternTransport
 import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry

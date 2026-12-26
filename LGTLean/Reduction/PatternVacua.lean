@@ -124,6 +124,26 @@ theorem tsum_labelEnergy_le {ψ : ConfigL2 𝔼 κ} {R : ℝ}
   have h1 := summable_of_sum_le h0 key
   exact ⟨h1, h1.tsum_le_of_sum_le key⟩
 
+/-- If `U` preserves every closed subspace that the spaces `𝒞_X` preserve, then so does `U*`. -/
+theorem star_apply_mem_of_forall {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+    {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (h𝒞 : ∀ X, ∀ A ∈ 𝒞 X, star A ∈ 𝒞 X)
+    (hU : ∀ F : Submodule ℂ (ConfigL2 𝔼 κ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+      (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F)
+    {F : Submodule ℂ (ConfigL2 𝔼 κ)} (hFc : IsClosed (F : Set (ConfigL2 𝔼 κ)))
+    (hF𝒞 : ∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) : ∀ ψ ∈ F, star U ψ ∈ F := by
+  have : CompleteSpace F := hFc.completeSpace_coe
+  have h1 : ∀ φ ∈ Fᗮ, U φ ∈ Fᗮ := hU Fᗮ F.isClosed_orthogonal fun X T hT ψ hψ ↦ by
+    rw [Submodule.mem_orthogonal]
+    intro u hu
+    have h2 := (Submodule.mem_orthogonal _ _).1 hψ _ (hF𝒞 X _ (h𝒞 X T hT) u hu)
+    rwa [show ⟪star T u, ψ⟫_ℂ = ⟪u, T ψ⟫_ℂ from ContinuousLinearMap.adjoint_inner_left T ψ u]
+      at h2
+  intro ψ hψ
+  rw [← F.orthogonal_orthogonal, Submodule.mem_orthogonal']
+  intro φ hφ
+  rw [show ⟪star U ψ, φ⟫_ℂ = ⟪ψ, U φ⟫_ℂ from ContinuousLinearMap.adjoint_inner_left U φ ψ]
+  exact (Submodule.mem_orthogonal _ _).1 (h1 φ hφ) ψ hψ
+
 /-- **The low states above several patterns.** For every `κ₀ > 0` there are `a₀ > 0` and `C ≥ 0`
 with `C a₀ ≤ 1` and the following property. Let `h`, `𝒞`, `V` and `a ≤ a₀` be as in
 `LGT.PatternGap.exists_gap`, and let `p_i`, `i ∈ ι`, be the finitely many patterns, the
@@ -180,18 +200,8 @@ theorem exists_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) :
   have hadj : ∀ ψ φ, ⟪star U ψ, φ⟫_ℂ = ⟪ψ, U φ⟫_ℂ := fun ψ φ ↦
     ContinuousLinearMap.adjoint_inner_left U φ ψ
   -- the inverse preserves `F`
-  have hUF' : ∀ ψ ∈ F, star U ψ ∈ F := by
-    have h1 : ∀ φ ∈ Fᗮ, U φ ∈ Fᗮ := hUF Fᗮ F.isClosed_orthogonal fun X T hT ψ hψ ↦ by
-      rw [Submodule.mem_orthogonal]
-      intro u hu
-      have h2 := (Submodule.mem_orthogonal _ _).1 hψ _ (hF𝒞 X _ (h𝒞.star_mem X T hT) u hu)
-      rwa [show ⟪star T u, ψ⟫_ℂ = ⟪u, T ψ⟫_ℂ from ContinuousLinearMap.adjoint_inner_left T ψ u]
-        at h2
-    intro ψ hψ
-    rw [← F.orthogonal_orthogonal, Submodule.mem_orthogonal']
-    intro φ hφ
-    rw [hadj]
-    exact (Submodule.mem_orthogonal _ _).1 (h1 φ hφ) ψ hψ
+  have hUF' : ∀ ψ ∈ F, star U ψ ∈ F :=
+    star_apply_mem_of_forall h𝒞.star_mem hUF hFc hF𝒞
   -- the trial states
   let e : ι → ConfigL2 𝔼 κ := fun i ↦ star U (ketL2 (p i))
   have hUe : ∀ i, U (e i) = ketL2 (p i) := fun i ↦ hU1 _

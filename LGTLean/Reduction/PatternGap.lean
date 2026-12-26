@@ -390,37 +390,7 @@ theorem IsQuasiLocal.abs_inner_le {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 
   obtain ⟨e₀, he₀⟩ := hX₀
   -- the transformed observable
   set ε := Real.exp (c * X₀.card) with hε
-  obtain ⟨W', w', hW', hWs', hWX', hWw', hUW⟩ := hQ X₀ (Pi.single X₀ A) (Pi.single X₀ α) (ε * α)
-    (by positivity)
-    { mem := fun X ↦ by
-        rcases eq_or_ne X X₀ with rfl | hX
-        · rwa [Pi.single_eq_same]
-        · rw [Pi.single_eq_of_ne hX]; exact Submodule.zero_mem _
-      nonneg := fun X ↦ by
-        rcases eq_or_ne X X₀ with rfl | hX
-        · rwa [Pi.single_eq_same]
-        · rw [Pi.single_eq_of_ne hX]
-      column := fun X ↦ by
-        rcases eq_or_ne X X₀ with rfl | hX
-        · rwa [Pi.single_eq_same, Pi.single_eq_same]
-        · rw [Pi.single_eq_of_ne hX, Pi.single_eq_of_ne hX]
-          exact HasColumn.zero fun l ↦ by simp }
-    (fun X ↦ by
-      rcases eq_or_ne X X₀ with rfl | hX
-      · rwa [Pi.single_eq_same]
-      · rw [Pi.single_eq_of_ne hX]; exact .zero _)
-    (fun X hX ↦ Pi.single_eq_of_ne (fun h0 ↦ hX h0.ge) _) (fun e' ↦ by
-      have h1 : ∀ X, Real.exp (c * X.card) *
-          (Pi.single X₀ α : Finset 𝔼 → ℝ) X ≤ if X = X₀ then ε * α else 0 := fun X ↦ by
-        split_ifs with hX
-        · subst hX
-          rw [Pi.single_eq_same]
-        · rw [Pi.single_eq_of_ne hX, mul_zero]
-      refine (Finset.sum_le_sum fun X _ ↦ h1 X).trans ?_
-      rw [Finset.sum_ite_eq']
-      split_ifs
-      exacts [le_rfl, by positivity])
-  rw [Finset.sum_pi_single', ite_eq_left (Finset.mem_univ X₀)] at hUW
+  obtain ⟨W', w', hW', hWs', hWX', hWw', hUW⟩ := hQ.single X₀ hα hA hAs hAα
   have h1 : ⟪ψ, A ψ⟫_ℂ = ⟪χ, A χ⟫_ℂ + ∑ X, ⟪χ, W' X χ⟫_ℂ := by
     have h2 : U (A ψ) = (U * A * star U) χ := by
       change _ = U (A (star U (U ψ)))
@@ -440,25 +410,8 @@ theorem IsQuasiLocal.abs_inner_le {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 
       (mul_le_mul_of_nonneg_left (hED X₀) hα)
   have hχn : ‖χ‖ = ‖ψ‖ := hUnorm ψ
   have h4 : ∀ X, |(⟪χ, W' X χ⟫_ℂ).re| ≤ w' X * (D + J * ‖ψ‖ ^ 2) := fun X ↦ by
-    have h5 : ∀ x, w' X * max (labelEnergy (energyLabel h I X x)) J * ‖χ x‖ ^ 2 ≤
-        w' X * (labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2 + J * ‖χ x‖ ^ 2) := fun x ↦ by
-      rw [mul_assoc, ← add_mul]
-      refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (max_le ?_ ?_)
-        (sq_nonneg _)) (hW'.nonneg X)
-      · linarith
-      · linarith [labelEnergy_nonneg (energyLabel h I X x)]
-    have h6 : Summable fun x ↦ w' X *
-        (labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2 + J * ‖χ x‖ ^ 2) :=
-      ((hEsum X).add ((summable_norm_sq χ).mul_left J)).mul_left _
-    have h7 : Summable fun x ↦ w' X * max (labelEnergy (energyLabel h I X x)) J * ‖χ x‖ ^ 2 :=
-      Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (mul_nonneg (hW'.nonneg X)
-        (hJ.le.trans (le_max_right _ _))) (sq_nonneg _)) h5 h6
-    refine (abs_inner_le_of_column (ℓ := energyLabel h I X)
-      (w := fun l ↦ w' X * max (labelEnergy l) J) (hWs' X)
-      (fun x F ↦ by simpa using hW'.column X (energyLabel h I X x) F) h7).trans ?_
-    refine (h7.tsum_le_tsum h5 h6).trans ?_
-    rw [tsum_mul_left, (hEsum X).tsum_add ((summable_norm_sq χ).mul_left J), tsum_mul_left,
-      tsum_norm_sq, hχn]
+    refine (abs_inner_le_energy_add hJ (hWs' X) (hW'.nonneg X) (hW'.column X) (hEsum X)).trans ?_
+    rw [hχn]
     exact mul_le_mul_of_nonneg_left (add_le_add (hED X) le_rfl) (hW'.nonneg X)
   have h5 : ∑ X, |(⟪χ, W' X χ⟫_ℂ).re| ≤ r * (ε * α) * (D + J * ‖ψ‖ ^ 2) := by
     have h6 : ∀ X, |(⟪χ, W' X χ⟫_ℂ).re| ≤ (if e₀ ∈ X then
