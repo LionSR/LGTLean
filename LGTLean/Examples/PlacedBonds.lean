@@ -59,11 +59,15 @@ def IsAt (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) (y : (E �
   Sum.elim (fun s ↦ φ (pos s) = x) (fun f ↦ φ (Γ.src f) = x ∨ φ (Γ.dst f) = x) y
 
 /-- **The bonds**: pairs of links, vertices and edges at a common position. -/
-abbrev FieldBond (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) : Type _ :=
+def FieldBond (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) : Type _ :=
   {b : ((E ⊕ V) ⊕ F) × ((E ⊕ V) ⊕ F) // ∃ x, IsAt φ pos Γ b.1 x ∧ IsAt φ pos Γ b.2 x}
 
 instance [Finite V] [Finite E] [Finite F] (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) :
-    Fintype (FieldBond φ pos Γ) := Fintype.ofFinite _
+    Fintype (FieldBond φ pos Γ) :=
+  @Fintype.ofFinite _ (inferInstanceAs (Finite (Subtype _)))
+
+instance (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) : DecidableEq (FieldBond φ pos Γ) :=
+  Classical.decEq _
 
 /-- A bond ends at the two members of the pair. -/
 def fieldIncidence (φ : P ≃ ↥Λ') (pos : E ⊕ V → P) (Γ : Lattice P F) (y : (E ⊕ V) ⊕ F)
