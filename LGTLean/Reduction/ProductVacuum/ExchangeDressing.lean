@@ -201,6 +201,154 @@ variable (σ ε A) in
 def dressingWith (c : ι → ℂ) : Config X → ℂ :=
   ∑' n, (clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c)
 
+/-! ### Bounded iterates converge -/
+
+variable (σ ε A) in
+/-- The iterates are bounded by `B` for all couplings of absolute value at most one. This is all
+that the convergence needs. -/
+def HasBoundedIterates (B : ℝ) : Prop :=
+  ∀ m, ∀ c : ι → ℂ, ‖c‖ ≤ 1 → ‖clusterIterateWith σ ε A m c‖ ≤ B
+
+omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] [Fintype ι] in
+/-- A differentiable function is locally Lipschitz. -/
+private theorem isBigO_sub_sub {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [FiniteDimensional ℂ F] [NormedAddCommGroup G] [NormedSpace ℂ G] [CompleteSpace G]
+    {g : F → G} (hg : ContDiffAt ℂ 1 g 0) {Ω : Type*} {l : Filter Ω} {a b : Ω → F}
+    (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 0)) :
+    (fun w ↦ g (a w) - g (b w)) =O[l] fun w ↦ a w - b w :=
+  (hg.hasStrictFDerivAt (hg.differentiableAt one_ne_zero).hasFDerivAt
+    one_ne_zero).isBigO_sub.comp_tendsto (ha.prodMk_nhds hb)
+
+/-- The difference of consecutive iterates vanishes to the order `n + 1` in the couplings. -/
+theorem isBigO_clusterIterateWith_succ_sub (n : ℕ) :
+    (fun c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c) =O[𝓝 0]
+      fun c : ι → ℂ ↦ ‖c‖ ^ (n + 1) := by
+  classical
+  induction n with
+  | zero =>
+    have h1 := (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) 1 0).isBigO_sub
+    simpa [clusterIterateWith_couplings_zero] using h1.norm_right
+  | succ n ih =>
+    -- The cluster map of one coupling, locally Lipschitz in the unknown.
+    set g : ι → (Config X → ℂ) → Config X → ℂ := fun i T ↦
+      clusterStep ε σ (fun j ↦ (Pi.single i 1 : ι → ℂ) j • A j) T with hg
+    have hlin : ∀ (c : ι → ℂ) T,
+        clusterStep ε σ (fun i ↦ c i • A i) T = ∑ i, c i • g i T :=
+      clusterStep_smul_eq_sum
+    have hgd : ∀ i, ContDiffAt ℂ 1 (g i) 0 := fun i ↦
+      (contDiff_clusterStepWith σ ε fun j ↦ (Pi.single i 1 : ι → ℂ) j • A j).contDiffAt
+    have ht : ∀ m, Tendsto (clusterIterateWith σ ε A m) (𝓝 0) (𝓝 0) := fun m ↦ by
+      have := (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) m).continuous.tendsto 0
+      rwa [clusterIterateWith_couplings_zero] at this
+    have hO : ∀ i, (fun c ↦ g i (clusterIterateWith σ ε A (n + 1) c) -
+        g i (clusterIterateWith σ ε A n c)) =O[𝓝 0] fun c : ι → ℂ ↦ ‖c‖ ^ (n + 1) := fun i ↦
+      (isBigO_sub_sub (hgd i) (ht (n + 1)) (ht n)).trans ih
+    have h2 : (fun c ↦ clusterIterateWith σ ε A (n + 1 + 1) c -
+        clusterIterateWith σ ε A (n + 1) c) =
+        fun c ↦ ∑ i, c i • (g i (clusterIterateWith σ ε A (n + 1) c) -
+          g i (clusterIterateWith σ ε A n c)) := by
+      funext c
+      rw [clusterIterateWith_succ (n + 1), hlin]
+      conv_lhs => rw [clusterIterateWith_succ n, hlin]
+      simp only [smul_sub, Finset.sum_sub_distrib]
+      rw [clusterIterateWith_succ n, hlin]
+    rw [h2]
+    refine Asymptotics.IsBigO.fun_sum (E' := Config X → ℂ) fun i _ ↦ ?_
+    have h3 : (fun c : ι → ℂ ↦ c i) =O[𝓝 0] fun c ↦ ‖c‖ :=
+      Asymptotics.IsBigO.of_bound 1 (Eventually.of_forall fun c ↦ by
+        simpa using norm_le_pi_norm c i)
+    simpa [pow_succ, mul_comm] using h3.smul (hO i)
+
+private theorem sum_range_eq (N : ℕ) (c : ι → ℂ) :
+    ∑ n ∈ Finset.range N, (clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c) =
+      clusterIterateWith σ ε A N c := by
+  rw [Finset.sum_range_sub fun n ↦ clusterIterateWith σ ε A n c, clusterIterateWith_zero, sub_zero]
+
+namespace HasBoundedIterates
+
+variable {B : ℝ} (h : HasBoundedIterates σ ε A B)
+
+include h
+
+theorem nonneg : 0 ≤ B := (norm_nonneg _).trans (h 0 0 (by simp))
+
+/-- **The rate of the iteration**: `|T_{n+1} - T_n| ≤ 2 B ‖c‖^{n+1}`, by the Schwarz lemma of
+order `n + 1`. -/
+theorem norm_succ_sub_le {c : ι → ℂ} (hc : ‖c‖ < 1) (n : ℕ) :
+    ‖clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c‖ ≤
+      2 * B * ‖c‖ ^ (n + 1) := by
+  have h1 := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (n := n) (R₁ := 1)
+    (R₂ := 2 * B) (c := (0 : ι → ℂ)) (z := c)
+    (f := fun c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c)
+    ((differentiable_clusterIterateWith _).sub
+      (differentiable_clusterIterateWith _)).differentiableOn
+    (fun c hc ↦ ?_) ?_ (mem_ball_zero_iff.2 hc)
+  · simpa [dist_eq_norm, clusterIterateWith_couplings_zero] using h1
+  · rw [clusterIterateWith_couplings_zero, clusterIterateWith_couplings_zero, sub_zero,
+      mem_closedBall_zero_iff, two_mul]
+    have hc' := (mem_ball_zero_iff.1 hc).le
+    exact (norm_sub_le _ _).trans (add_le_add (h _ c hc') (h _ c hc'))
+  · simp only [clusterIterateWith_couplings_zero, sub_zero]
+    refine (isBigO_clusterIterateWith_succ_sub n).trans_isLittleO ?_
+    have h2 : (fun c : ι → ℂ ↦ ‖c‖) =o[𝓝 0] fun _ ↦ (1 : ℝ) :=
+      (Asymptotics.isLittleO_one_iff ℝ).2 (by simpa using tendsto_norm_zero (E := ι → ℂ))
+    simpa [pow_succ] using
+      (Asymptotics.isBigO_refl (fun c : ι → ℂ ↦ ‖c‖ ^ n) (𝓝 0)).mul_isLittleO h2
+
+/-- The iterates converge uniformly for couplings of absolute value at most `ρ < 1`. -/
+theorem tendstoUniformlyOn {ρ : ℝ} (hρ : ρ < 1) :
+    TendstoUniformlyOn (clusterIterateWith σ ε A) (dressingWith σ ε A) atTop
+      (closedBall (0 : ι → ℂ) ρ) := by
+  rcases lt_or_ge ρ 0 with h0 | h0
+  · rw [closedBall_eq_empty.2 h0]
+    exact tendstoUniformlyOn_empty
+  have hB := h.nonneg
+  have h1 := tendstoUniformlyOn_tsum_nat (s := closedBall (0 : ι → ℂ) ρ)
+    (f := fun n c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c)
+    (u := fun n ↦ 2 * B * ρ ^ (n + 1))
+    (((summable_nat_add_iff 1).2 (summable_geometric_of_lt_one h0 hρ)).mul_left _)
+    fun n c hc ↦ by
+      have hc' := mem_closedBall_zero_iff.1 hc
+      refine (h.norm_succ_sub_le (hc'.trans_lt hρ) n).trans ?_
+      gcongr
+  simp only [sum_range_eq] at h1
+  exact h1
+
+theorem tendsto {c : ι → ℂ} (hc : ‖c‖ < 1) :
+    Tendsto (fun n ↦ clusterIterateWith σ ε A n c) atTop (𝓝 (dressingWith σ ε A c)) :=
+  (h.tendstoUniformlyOn hc).tendsto_at (mem_closedBall_zero_iff.2 le_rfl)
+
+/-- **The dressing solves the cluster equation.** -/
+theorem dressingWith_eq {c : ι → ℂ} (hc : ‖c‖ < 1) :
+    clusterStep ε σ (fun i ↦ c i • A i) (dressingWith σ ε A c) = dressingWith σ ε A c := by
+  have ht := h.tendsto hc
+  refine tendsto_nhds_unique
+    (((continuous_clusterStep ε σ (fun i ↦ c i • A i)).tendsto _).comp ht) ?_
+  have h1 := ht.comp (tendsto_add_atTop_nat 1)
+  refine h1.congr fun n ↦ ?_
+  simp [clusterIterateWith_succ]
+
+/-- **The dressing is analytic in the couplings**: along every analytic family of couplings of
+absolute value less than one it is analytic. -/
+theorem differentiableOn_dressingWith {U : Set ℂ} (hU : IsOpen U) {γ : ℂ → ι → ℂ}
+    (hγ : DifferentiableOn ℂ γ U) (hγ1 : ∀ z ∈ U, ‖γ z‖ < 1) :
+    DifferentiableOn ℂ (fun z ↦ dressingWith σ ε A (γ z)) U := by
+  have hF : ∀ n, DifferentiableOn ℂ (fun z ↦ clusterIterateWith σ ε A n (γ z)) U := fun n ↦
+    (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) n).comp_differentiableOn hγ
+  refine TendstoLocallyUniformlyOn.differentiableOn (φ := atTop)
+    (F := fun n z ↦ clusterIterateWith σ ε A n (γ z)) ?_ (Eventually.of_forall hF) hU
+  intro u hu z hz
+  obtain ⟨ρ, h1, h2⟩ := exists_between (hγ1 z hz)
+  have h3 : TendstoUniformlyOn (fun n z ↦ clusterIterateWith σ ε A n (γ z))
+      (fun z ↦ dressingWith σ ε A (γ z)) atTop {w | w ∈ U ∧ ‖γ w‖ < ρ} :=
+    ((h.tendstoUniformlyOn h2).comp γ).mono fun w hw ↦ mem_closedBall_zero_iff.2 hw.2.le
+  refine ⟨{w | w ∈ U ∧ ‖γ w‖ < ρ}, ?_, h3 u hu⟩
+  rw [hU.nhdsWithin_eq hz]
+  exact inter_mem (hU.mem_nhds hz)
+    ((hγ.continuousOn.continuousAt (hU.mem_nhds hz)).norm.eventually_lt_const h1)
+
+end HasBoundedIterates
+
 namespace IsWeakPerturbationIn
 
 omit [Fintype ι] [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] in
@@ -251,118 +399,30 @@ theorem _root_.LGT.ProductVacuum.norm_le_of_siteNorm_le {T : Config X → ℂ} (
   · obtain ⟨e, he⟩ := Function.ne_iff.mp hx
     exact (norm_le_siteNorm o p T he).trans (hT e)
 
-omit [Fintype E] [DecidableEq E] [∀ e, Fintype (X e)] [∀ e, DecidableEq (X e)] [Fintype ι] in
-/-- A differentiable function is locally Lipschitz. -/
-private theorem isBigO_sub_sub {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [FiniteDimensional ℂ F] [NormedAddCommGroup G] [NormedSpace ℂ G] [CompleteSpace G]
-    {g : F → G} (hg : ContDiffAt ℂ 1 g 0) {Ω : Type*} {l : Filter Ω} {a b : Ω → F}
-    (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 0)) :
-    (fun w ↦ g (a w) - g (b w)) =O[l] fun w ↦ a w - b w :=
-  (hg.hasStrictFDerivAt (hg.differentiableAt one_ne_zero).hasFDerivAt
-    one_ne_zero).isBigO_sub.comp_tendsto (ha.prodMk_nhds hb)
-
-/-- The difference of consecutive iterates vanishes to the order `n + 1` in the couplings. -/
-theorem _root_.LGT.ProductVacuum.isBigO_clusterIterateWith_succ_sub (n : ℕ) :
-    (fun c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c) =O[𝓝 0]
-      fun c : ι → ℂ ↦ ‖c‖ ^ (n + 1) := by
-  classical
-  induction n with
-  | zero =>
-    have h1 := (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) 1 0).isBigO_sub
-    simpa [clusterIterateWith_couplings_zero] using h1.norm_right
-  | succ n ih =>
-    -- The cluster map of one coupling, locally Lipschitz in the unknown.
-    set g : ι → (Config X → ℂ) → Config X → ℂ := fun i T ↦
-      clusterStep ε σ (fun j ↦ (Pi.single i 1 : ι → ℂ) j • A j) T with hg
-    have hlin : ∀ (c : ι → ℂ) T,
-        clusterStep ε σ (fun i ↦ c i • A i) T = ∑ i, c i • g i T :=
-      clusterStep_smul_eq_sum
-    have hgd : ∀ i, ContDiffAt ℂ 1 (g i) 0 := fun i ↦
-      (contDiff_clusterStepWith σ ε fun j ↦ (Pi.single i 1 : ι → ℂ) j • A j).contDiffAt
-    have ht : ∀ m, Tendsto (clusterIterateWith σ ε A m) (𝓝 0) (𝓝 0) := fun m ↦ by
-      have := (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) m).continuous.tendsto 0
-      rwa [clusterIterateWith_couplings_zero] at this
-    have hO : ∀ i, (fun c ↦ g i (clusterIterateWith σ ε A (n + 1) c) -
-        g i (clusterIterateWith σ ε A n c)) =O[𝓝 0] fun c : ι → ℂ ↦ ‖c‖ ^ (n + 1) := fun i ↦
-      (isBigO_sub_sub (hgd i) (ht (n + 1)) (ht n)).trans ih
-    have h2 : (fun c ↦ clusterIterateWith σ ε A (n + 1 + 1) c -
-        clusterIterateWith σ ε A (n + 1) c) =
-        fun c ↦ ∑ i, c i • (g i (clusterIterateWith σ ε A (n + 1) c) -
-          g i (clusterIterateWith σ ε A n c)) := by
-      funext c
-      rw [clusterIterateWith_succ (n + 1), hlin]
-      conv_lhs => rw [clusterIterateWith_succ n, hlin]
-      simp only [smul_sub, Finset.sum_sub_distrib]
-      rw [clusterIterateWith_succ n, hlin]
-    rw [h2]
-    refine Asymptotics.IsBigO.fun_sum (E' := Config X → ℂ) fun i _ ↦ ?_
-    have h3 : (fun c : ι → ℂ ↦ c i) =O[𝓝 0] fun c ↦ ‖c‖ :=
-      Asymptotics.IsBigO.of_bound 1 (Eventually.of_forall fun c ↦ by
-        simpa using norm_le_pi_norm c i)
-    simpa [pow_succ, mul_comm] using h3.smul (hO i)
+theorem hasBoundedIterates (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (hq : IsCentralCharge σ A q) : HasBoundedIterates σ ε A (1 / (2 * k)) := fun m _ hc ↦
+  norm_le_of_siteNorm_le (h.clusterIterateWith_mem hq hc m).1 (h.clusterIterateWith_mem hq hc m).2
 
 /-- **The rate of the iteration**: `|T_{n+1} - T_n| ≤ (1/k) ‖c‖^{n+1}`, by the Schwarz lemma of
 order `n + 1`. -/
 theorem norm_clusterIterateWith_succ_sub_le (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (hq : IsCentralCharge σ A q)
-    {c : ι → ℂ}
-    (hc : ‖c‖ < 1) (n : ℕ) :
+    (hq : IsCentralCharge σ A q) {c : ι → ℂ} (hc : ‖c‖ < 1) (n : ℕ) :
     ‖clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c‖ ≤
       1 / k * ‖c‖ ^ (n + 1) := by
-  have hb : ∀ m, ∀ c ∈ ball (0 : ι → ℂ) 1, ‖clusterIterateWith σ ε A m c‖ ≤ 1 / (2 * k) :=
-    fun m c hc ↦ by
-      obtain ⟨h1, h2⟩ := h.clusterIterateWith_mem hq (mem_ball_zero_iff.1 hc).le m
-      exact norm_le_of_siteNorm_le h1 h2
-  have h1 := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (n := n) (R₁ := 1)
-    (R₂ := 1 / k) (c := (0 : ι → ℂ)) (z := c)
-    (f := fun c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c)
-    ((differentiable_clusterIterateWith _).sub
-      (differentiable_clusterIterateWith _)).differentiableOn
-    (fun c hc ↦ ?_) ?_ (mem_ball_zero_iff.2 hc)
-  · simpa [dist_eq_norm, clusterIterateWith_couplings_zero] using h1
-  · rw [clusterIterateWith_couplings_zero, clusterIterateWith_couplings_zero, sub_zero,
-      mem_closedBall_zero_iff]
-    refine (norm_sub_le _ _).trans ((add_le_add (hb _ c hc) (hb _ c hc)).trans (le_of_eq ?_))
-    field_simp
-    ring
-  · simp only [clusterIterateWith_couplings_zero, sub_zero]
-    refine (isBigO_clusterIterateWith_succ_sub n).trans_isLittleO ?_
-    have h2 : (fun c : ι → ℂ ↦ ‖c‖) =o[𝓝 0] fun _ ↦ (1 : ℝ) :=
-      (Asymptotics.isLittleO_one_iff ℝ).2 (by simpa using tendsto_norm_zero (E := ι → ℂ))
-    simpa [pow_succ] using
-      (Asymptotics.isBigO_refl (fun c : ι → ℂ ↦ ‖c‖ ^ n) (𝓝 0)).mul_isLittleO h2
-
-private theorem sum_range_eq (N : ℕ) (c : ι → ℂ) :
-    ∑ n ∈ Finset.range N, (clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c) =
-      clusterIterateWith σ ε A N c := by
-  rw [Finset.sum_range_sub fun n ↦ clusterIterateWith σ ε A n c, clusterIterateWith_zero, sub_zero]
+  refine ((h.hasBoundedIterates hq).norm_succ_sub_le hc n).trans (le_of_eq ?_)
+  field_simp
 
 /-- The iterates converge uniformly for couplings of absolute value at most `ρ < 1`. -/
-theorem tendstoUniformlyOn_clusterIterateWith
-    (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (hq : IsCentralCharge σ A q) {ρ : ℝ}
-    (hρ : ρ < 1) : TendstoUniformlyOn (clusterIterateWith σ ε A) (dressingWith σ ε A) atTop
-      (closedBall (0 : ι → ℂ) ρ) := by
-  rcases lt_or_ge ρ 0 with h0 | h0
-  · rw [closedBall_eq_empty.2 h0]
-    exact tendstoUniformlyOn_empty
-  have h1 := tendstoUniformlyOn_tsum_nat (s := closedBall (0 : ι → ℂ) ρ)
-    (f := fun n c ↦ clusterIterateWith σ ε A (n + 1) c - clusterIterateWith σ ε A n c)
-    (u := fun n ↦ 1 / k * ρ ^ (n + 1))
-    (((summable_nat_add_iff 1).2 (summable_geometric_of_lt_one h0 hρ)).mul_left _)
-    fun n c hc ↦ by
-      have hc' := mem_closedBall_zero_iff.1 hc
-      refine (h.norm_clusterIterateWith_succ_sub_le hq (hc'.trans_lt hρ) n).trans ?_
-      gcongr
-  simp only [sum_range_eq] at h1
-  exact h1
+theorem tendstoUniformlyOn_clusterIterateWith (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
+    (hq : IsCentralCharge σ A q) {ρ : ℝ} (hρ : ρ < 1) :
+    TendstoUniformlyOn (clusterIterateWith σ ε A) (dressingWith σ ε A) atTop
+      (closedBall (0 : ι → ℂ) ρ) :=
+  (h.hasBoundedIterates hq).tendstoUniformlyOn hρ
 
 theorem tendsto_clusterIterateWith (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (hq : IsCentralCharge σ A q)
-    {c : ι → ℂ}
-    (hc : ‖c‖ < 1) :
+    (hq : IsCentralCharge σ A q) {c : ι → ℂ} (hc : ‖c‖ < 1) :
     Tendsto (fun n ↦ clusterIterateWith σ ε A n c) atTop (𝓝 (dressingWith σ ε A c)) :=
-  (h.tendstoUniformlyOn_clusterIterateWith hq hc).tendsto_at (mem_closedBall_zero_iff.2 le_rfl)
+  (h.hasBoundedIterates hq).tendsto hc
 
 /-- The dressing has no vacuum component and lies in the ball of the cluster equation. -/
 theorem dressingWith_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
@@ -380,15 +440,9 @@ theorem dressingWith_mem (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
 
 /-- **The dressing solves the cluster equation.** -/
 theorem dressingWith_eq (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (hq : IsCentralCharge σ A q) {c : ι → ℂ}
-    (hc : ‖c‖ < 1) :
-    clusterStep ε σ (fun i ↦ c i • A i) (dressingWith σ ε A c) = dressingWith σ ε A c := by
-  have ht := h.tendsto_clusterIterateWith hq hc
-  refine tendsto_nhds_unique
-    (((continuous_clusterStep ε σ (fun i ↦ c i • A i)).tendsto _).comp ht) ?_
-  have h1 := ht.comp (tendsto_add_atTop_nat 1)
-  refine h1.congr fun n ↦ ?_
-  simp [clusterIterateWith_succ]
+    (hq : IsCentralCharge σ A q) {c : ι → ℂ} (hc : ‖c‖ < 1) :
+    clusterStep ε σ (fun i ↦ c i • A i) (dressingWith σ ε A c) = dressingWith σ ε A c :=
+  (h.hasBoundedIterates hq).dressingWith_eq hc
 
 /-- The cluster equation of the dressing, multiplied by the energy. -/
 theorem energy_mul_dressingWith (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
@@ -404,24 +458,10 @@ theorem energy_mul_dressingWith (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
 /-- **The dressing is analytic in the couplings**: along every analytic family of couplings of
 absolute value less than one it is analytic. -/
 theorem differentiableOn_dressingWith (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
-    (hq : IsCentralCharge σ A q)
-    {U : Set ℂ}
-    (hU : IsOpen U) {γ : ℂ → ι → ℂ} (hγ : DifferentiableOn ℂ γ U) (hγ1 : ∀ z ∈ U, ‖γ z‖ < 1) :
-    DifferentiableOn ℂ (fun z ↦ dressingWith σ ε A (γ z)) U := by
-  have hF : ∀ n, DifferentiableOn ℂ (fun z ↦ clusterIterateWith σ ε A n (γ z)) U := fun n ↦
-    (differentiable_clusterIterateWith (σ := σ) (ε := ε) (A := A) n).comp_differentiableOn hγ
-  refine TendstoLocallyUniformlyOn.differentiableOn (φ := atTop)
-    (F := fun n z ↦ clusterIterateWith σ ε A n (γ z)) ?_ (Eventually.of_forall hF) hU
-  intro u hu z hz
-  obtain ⟨ρ, h1, h2⟩ := exists_between (hγ1 z hz)
-  have h3 : TendstoUniformlyOn (fun n z ↦ clusterIterateWith σ ε A n (γ z))
-      (fun z ↦ dressingWith σ ε A (γ z)) atTop {w | w ∈ U ∧ ‖γ w‖ < ρ} :=
-    ((h.tendstoUniformlyOn_clusterIterateWith hq h2).comp γ).mono fun w hw ↦
-      mem_closedBall_zero_iff.2 hw.2.le
-  refine ⟨{w | w ∈ U ∧ ‖γ w‖ < ρ}, ?_, h3 u hu⟩
-  rw [hU.nhdsWithin_eq hz]
-  exact inter_mem (hU.mem_nhds hz)
-    ((hγ.continuousOn.continuousAt (hU.mem_nhds hz)).norm.eventually_lt_const h1)
+    (hq : IsCentralCharge σ A q) {U : Set ℂ} (hU : IsOpen U) {γ : ℂ → ι → ℂ}
+    (hγ : DifferentiableOn ℂ γ U) (hγ1 : ∀ z ∈ U, ‖γ z‖ < 1) :
+    DifferentiableOn ℂ (fun z ↦ dressingWith σ ε A (γ z)) U :=
+  (h.hasBoundedIterates hq).differentiableOn_dressingWith hU hγ hγ1
 
 /-- The dressing is neutral. -/
 theorem dressingWith_eq_zero (h : IsWeakPerturbationIn σ p ε S A Δ v k d)
