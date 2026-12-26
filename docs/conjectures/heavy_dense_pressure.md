@@ -1,6 +1,21 @@
 # The pressure of heavy dense QCD beyond baryon onset at large `N_c`
 
-Record of 2026-12-26. Nothing on this page is formalized.
+Record of 2026-12-26.
+
+## What is proved in Lean
+
+`LGTLean/HeavyDense/`, for `SU(N_c)` with `N_c ≥ 2`, `N_f` flavors, `β = 0`, on periodic lattices with `N_τ L³` sites, `L ≥ 3`,
+antiperiodic in time:
+
+| Statement | Declaration |
+|---|---|
+| `det D / (2κ e^{μ})^{2 N_c N_τ L³} → ∏_t det(1 - κ A_t)²` for `μ → ∞`, all links | `tendsto_det_wilson` |
+| `a⁴p - 2 N_f N_c (ln 2κ + μ) → L⁻³ ln ∫ det(1 - κ A)^{2N_f} dU` for `μ → ∞`, fixed `N_c`, small `κ` | `tendsto_pressure` |
+| This limit is `-6 N_f N_c κ² - 33 N_f N_c κ⁴ + O(κ⁵)` | `log_hoppingIntegral_cubic` |
+
+So for `N_f = 2` the exact coefficient of `κ⁴` is `-66 N_c`, and the printed `+198 N_c` disagrees with it. Not in Lean: that the
+limit `N_c → ∞` at fixed `h₁ > 1`, which the source takes, gives the same (finding 2), and the statement to all orders
+(finding 3).
 
 ## The claim
 
@@ -38,8 +53,8 @@ is a proof on paper that relies on this theorem.
 `+198 N_c`. The coefficient at `κ²`, `-6 N_f N_c = -12 N_c`, agrees with the table. The free energy printed in the source
 (lines 621–649) gives at saturation terms proportional to `N_τ N_c²`, which cannot be right. With the sign of the term
 with `N_τ (N_τ - 1)` reversed these cancel, and what remains is `-33 N_f N_c + 12 N_f N_c`; the last part comes from the term
-`12 N_f κ⁴ N_τ (z₁₁/z₀)³ / N_c²`. So this formula has at least two misprints or errors at saturation. Note that `-66 N_c = -198` at
-`N_c = 3`.
+`12 N_f κ⁴ N_τ (z₁₁/z₀)³ / N_c²`. So this formula has at least two misprints or errors at saturation. A guess, no more: `-66 N_c = -198`
+at `N_c = 3`, which may be the origin of the number.
 
 **5. Interpretation.** All corrections in this regime are independent of `μ` and of the temperature. They are the
 contribution of the spin components `γ₀ = 1` in front of a completely filled lattice. So the scaling `p ∼ N_c` at strong

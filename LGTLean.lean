@@ -142,6 +142,10 @@ import LGTLean.Gauge.TensorFunctional
 import LGTLean.Gauge.TensorSystem
 import LGTLean.Gauge.WilsonLine
 import LGTLean.Gauge.Z2Extension
+import LGTLean.HeavyDense.HoppingExpansion
+import LGTLean.HeavyDense.Pressure
+import LGTLean.HeavyDense.SaturatedDeterminant
+import LGTLean.HeavyDense.TraceMoments
 import LGTLean.Models.FiniteGroupFermion.Colour
 import LGTLean.Models.FiniteGroupFermion.ColourPhaseCancellation
 import LGTLean.Models.FiniteGroupFermion.Digital
