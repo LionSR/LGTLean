@@ -3082,6 +3082,10 @@ Stage 16, started:
   `a = T ρ(|β|/T)`, and deconfinement for `a < T ρ(0)`: `LGT.GroupElement.exists_criticalCoupling`
   (`Examples/IsingGaugeMagnetic.lean`; the inequalities of Griffiths for products of any number of spins are in
   `Net/IsingCorrelations.lean`)
+- [x] `ℤ₂` with the magnetic term at zero temperature, `D = 2`: one number `l ∈ (0, ∞)` with linear confinement for
+  `a > l |β|` and none for `a < l |β|`, and a bounded energy of two static charges for `a ≤ |β|/64`:
+  `LGT.GroupElement.exists_zeroTemperature_threshold` (`Examples/IsingGauge{Duality,DualEnergies,Plane,Bounded,WeakElectric,ZeroTemperature}.lean`,
+  `Examples/{AnisotropicIsing,SeamBox}.lean`, `Net/{SeamCluster,SpinChains}.lean`); open: a bounded energy up to `l`
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
