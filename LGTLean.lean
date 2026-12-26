@@ -247,6 +247,7 @@ import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
 import LGTLean.Examples.IsingTwoTimes
+import LGTLean.Examples.LargeGroupCrossover
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -652,14 +653,18 @@ import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.FieldInterval
-import LGTLean.Examples.Z2Square.InsertedTrace
 import LGTLean.Examples.Z2Square.GapClosing
+import LGTLean.Examples.Z2Square.HiggsLocalOrder
 import LGTLean.Examples.Z2Square.HiggsModel
 import LGTLean.Examples.Z2Square.HiggsPhases
+import LGTLean.Examples.Z2Square.InsertedTrace
+import LGTLean.Examples.Z2Square.LimitClustering
 import LGTLean.Examples.Z2Square.LinkCorrelation
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.LocalOperators
 import LGTLean.Examples.Z2Square.LocalOrder
+import LGTLean.Examples.Z2Square.LocalOrderPhases
+import LGTLean.Examples.Z2Square.LongRangeEntanglement
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
@@ -680,6 +685,7 @@ import LGTLean.Examples.Z2Square.TrivialPhase
 import LGTLean.Examples.Z2Square.TwoFieldDuality
 import LGTLean.Examples.Z2Square.TwoFieldOrder
 import LGTLean.Examples.Z2Square.TwoFieldPhases
+import LGTLean.Examples.Z2Square.VolumeLimit
 import LGTLean.Examples.Z2Square.WilsonLoops
 import LGTLean.Examples.Z4Square
 import LGTLean.Examples.ZNClock
@@ -1049,6 +1055,7 @@ import LGTLean.Models.PureGauge.MagneticGroundSpace
 import LGTLean.Models.PureGauge.MagneticSpectrum
 import LGTLean.Models.PureGauge.Orbits
 import LGTLean.Models.PureGauge.ProductStates
+import LGTLean.Models.PureGauge.ProjectionHamiltonian
 import LGTLean.Models.PureGauge.QuantumDouble
 import LGTLean.Models.PureGauge.QuantumDoubleGeneral
 import LGTLean.Models.PureGauge.QuantumDoubleHypercubic
@@ -1882,6 +1889,7 @@ import LGTLean.Net.ModulusTrial
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
+import LGTLean.Net.NearlyOrthogonal
 import LGTLean.Net.NearlyRankOne
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
@@ -1935,6 +1943,7 @@ import LGTLean.Net.PottsCounting
 import LGTLean.Net.PottsOrder
 import LGTLean.Net.PottsTransition
 import LGTLean.Net.PottsWindow
+import LGTLean.Net.PressureJump
 import LGTLean.Net.ProductDomination
 import LGTLean.Net.ProductFormula.AlternatingSchedule
 import LGTLean.Net.ProductFormula.Basic

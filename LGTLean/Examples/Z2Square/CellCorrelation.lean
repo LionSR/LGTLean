@@ -22,7 +22,10 @@ torus, in random clusters.
 * `LGT.Z2.exists_cell_covariance_le`: **the covariance of a function of the cells at the time `0`
   in a square of a fixed size and a function of cells at the time `L` is at most `C e^{-c L}`**
   times bounds for the two functions, on the torus with the length `2 L` of the time.
-* `LGT.Z2.exists_cellInputs_of_criterion`: its hypotheses hold up to the critical point.
+
+The constants are the same for all `κ` in a bounded interval. The hypotheses hold up to the critical
+point, see `LGT.Z2.exists_cellInputs_of_criterion` in
+`LGTLean/Examples/Z2Square/StableLocalOrder.lean`.
 
 *Proof.* Shells around the ball that are good decouple it from the torus
 (`LGT.CubicCells.abs_mean_sub_mean_le`), bad shells are rare
@@ -273,11 +276,11 @@ theorem sum_openProb_sub_le {M : Set ℕ} {κ b J h C θ : ℝ} (hκ : 0 ≤ κ)
 
 /-- **The influence of everything outside of a box on a function of the cells in a ball.** See the
 module docstring. `R` is the half side of the box, in units of space and of time, and `k` the radius
-of the ball. -/
-theorem exists_influence_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
-    (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ)
-    (hbad : RareInnerShellsWith C₀ c₀ M κ b J h) (hcell : CellDecayWith C θ M κ b J h) :
-    ∃ k₀ : ℕ, ∀ k ≥ k₀, ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ R₀ : ℕ, ∀ R ≥ R₀,
+of the ball. The constants are the same for all `κ ≤ κ₀`. -/
+theorem exists_influence_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
+    (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) :
+    ∃ k₀ : ℕ, ∀ k ≥ k₀, ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ R₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
+      RareInnerShellsWith C₀ c₀ M κ b J h → CellDecayWith C θ M κ b J h → ∀ R ≥ R₀,
       ∀ (L : ℕ) [NeZero L], ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ (n : ℕ)
       (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (o : TorusVertex (timeSides L n))
       (F : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ) (B : ℝ),
@@ -294,12 +297,14 @@ theorem exists_influence_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ :
   refine ⟨max s₀ 1, fun k hk ↦ ?_⟩
   have hks : s₀ ≤ k := (le_max_left _ _).trans hk
   have hk0 : 0 < k := (le_max_right _ _).trans hk
-  set w := 2 * κ + b + 2 * J + h with hw
+  set w := 2 * κ₀ + b + 2 * J + h with hw
   have hw0 : 0 ≤ w := by positivity
   set A := 6 * C * w * (24 * Real.exp (θ / 4) / (θ / 4) ^ 4) with hA
   have hA0 : 0 ≤ A := by positivity
   refine ⟨2 * (A + Real.exp (c₀ / 2 * k)), min (θ / 4) (c₀ / 8), by positivity,
-    lt_min (by linarith) (by linarith), 2 * k, fun R hR L _ m hm s hs n hn o F B hF hB η ↦ ?_⟩
+    lt_min (by linarith) (by linarith), 2 * k,
+    fun κ hκ' M hbad hcell R hR L _ m hm s hs n hn o F B hF hB η ↦ ?_⟩
+  have hκ : 0 ≤ κ := hκ'.1
   obtain ⟨N, hN1, hN2, hN3⟩ := exists_shells hk0 hR
   set q := 2 ^ N * k with hq
   have hδ : 0 ≤ 1 / ((m : ℝ) + 1) := by positivity
@@ -364,7 +369,10 @@ theorem exists_influence_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ :
       (openProb (torusSet (timeSides L n)) (outerValues Kb P η) (cellPlace hn o e) -
         openProb (torusSet (timeSides L n)) (outerValues Kb P ∅) (cellPlace hn o e)) ≤
       A * Real.exp (-(min (θ / 4) (c₀ / 8) * R)) := by
-    have h3 := sum_openProb_sub_le hκ hb hJ hh hC hθ hcell hm hs hn o η hx hqR
+    have h3 := (sum_openProb_sub_le hκ hb hJ hh hC hθ hcell hm hs hn o η hx hqR).trans
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (by linarith [hκ'.2] : 2 * κ + b + 2 * J + h ≤ w) (by positivity : 0 ≤ 6 * C))
+        (by positivity))
     have hNR : (N : ℝ) ≤ R + 1 := by
       have : (N : ℝ) ≤ R := by exact_mod_cast hN3
       linarith
@@ -397,12 +405,18 @@ theorem torusCorner_cellPlace {N : Fin 3 → ℕ} [∀ j, NeZero (N j)] {n : Fin
     torusCorner (cellPlace hn o e) = place o (cellCorner e) := by
   rcases e with p | l <;> rfl
 
-/-- The cells of the torus with their corner at the time `0`, near a vertex, are in the ball. -/
-theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k : ℕ} (hkR : k < R)
-    (v : ZMod L × ZMod L) {c : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)}
-    {a b : ℕ} (ha : a < k) (hb : b < k)
-    (hc : torusCorner c = atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0) :
-    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, cellPlace hn (boxOrigin R m v 0) e = c := by
+/-- **One cell of the box for all tori**: the plaquettes and links with their corner at the time
+`0`, near a vertex, are in the ball, and their cells in the box do not depend on the torus. -/
+theorem exists_common_cell {k : ℕ} (hkR : k < R) {a b : ℕ} (ha : a < k) (hb : b < k)
+    (i : Fin 3) :
+    (∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, ∀ (L : ℕ) [NeZero L] (n : ℕ)
+      (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v : ZMod L × ZMod L),
+        cellPlace hn (boxOrigin R m v 0) e =
+          .inl (atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0, i)) ∧
+    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, ∀ (L : ℕ) [NeZero L] (n : ℕ)
+      (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v : ZMod L × ZMod L),
+        cellPlace hn (boxOrigin R m v 0) e =
+          .inr (atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0, i) := by
   -- the corner in the box
   have h0 : R + a < 2 * R + 1 := by omega
   have h1 : R + b < 2 * R + 1 := by omega
@@ -411,8 +425,9 @@ theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k 
     | 0 => ⟨R + a, h0⟩
     | 1 => ⟨R + b, h1⟩
     | 2 => ⟨R * (m + 1), h2⟩
-  have hy : place (boxOrigin R m v 0) y = torusCorner c := by
-    rw [hc]
+  have hy : ∀ (L : ℕ) [NeZero L] (n : ℕ) (v : ZMod L × ZMod L),
+      place (boxOrigin (L := L) (n := n) R m v 0) y =
+        atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0 := fun L _ n v ↦ by
     funext j
     fin_cases j
     · change v.1 - ((R : ℕ) : ZMod L) + ((R + a : ℕ) : ZMod L) = v.1 + a
@@ -443,15 +458,25 @@ theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k 
     · change R + a < 2 * R; omega
     · change R + b < 2 * R; omega
     · change R * (m + 1) < 2 * R * (m + 1); omega
+  refine ⟨⟨.inl ⟨(y, i), hlt _, hlt _⟩, mem_cellsIn_inl.2 fun j ↦ ⟨hlo j, ?_⟩,
+      fun L _ n hn v ↦ congrArg Sum.inl (Prod.ext (hy L n v) rfl)⟩,
+    .inr ⟨(y, i), hlt _⟩, mem_cellsIn_inr.2 fun j ↦ ⟨hlo j, ?_⟩,
+      fun L _ n hn v ↦ congrArg Sum.inr (Prod.ext (hy L n v) rfl)⟩
+  all_goals
+    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
+    split_ifs <;> omega
+
+/-- The cells of the torus with their corner at the time `0`, near a vertex, are in the ball. -/
+theorem exists_ballCell (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) {k : ℕ} (hkR : k < R)
+    (v : ZMod L × ZMod L) {c : (TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)}
+    {a b : ℕ} (ha : a < k) (hb : b < k)
+    (hc : torusCorner c = atTime (v.1 + (a : ZMod L), v.2 + (b : ZMod L)) 0) :
+    ∃ e ∈ ballCells 2 (m + 1) (boxCenter R m) k, cellPlace hn (boxOrigin R m v 0) e = c := by
   rcases c with ⟨x, i⟩ | ⟨x, i⟩
-  · refine ⟨.inl ⟨(y, i), hlt _, hlt _⟩, mem_cellsIn_inl.2 fun j ↦ ⟨hlo j, ?_⟩,
-      congrArg Sum.inl (Prod.ext hy rfl)⟩
-    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
-    split_ifs <;> omega
-  · refine ⟨.inr ⟨(y, i), hlt _⟩, mem_cellsIn_inr.2 fun j ↦ ⟨hlo j, ?_⟩,
-      congrArg Sum.inr (Prod.ext hy rfl)⟩
-    refine le_trans (Nat.add_le_add_left ?_ _) (hhi j)
-    split_ifs <;> omega
+  · obtain ⟨e, he, h⟩ := (exists_common_cell (m := m) hkR ha hb i).1
+    exact ⟨e, he, (h L n hn v).trans (congrArg Sum.inl (Prod.ext hc.symm rfl))⟩
+  · obtain ⟨e, he, h⟩ := (exists_common_cell (m := m) hkR ha hb i).2
+    exact ⟨e, he, (h L n hn v).trans (congrArg Sum.inr (Prod.ext hc.symm rfl))⟩
 
 /-- The cells of the torus with their corner at a time far from `0` are not in the box. -/
 theorem notMem_box (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v v' : ZMod L × ZMod L)
@@ -474,12 +499,14 @@ theorem notMem_box (hn : ∀ j, boxSides R m j + 1 ≤ timeSides L n j) (v v' : 
   rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt hz'] at h5
   omega
 
-/-- **The covariance of functions of the cells at two times.** See the module docstring. -/
-theorem exists_cell_covariance_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} (hκ : 0 ≤ κ) (hb : 0 ≤ b)
-    (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ)
-    (hbad : RareInnerShellsWith C₀ c₀ M κ b J h) (hcell : CellDecayWith C θ M κ b J h) (r : ℕ) :
-    ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
-      ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h, ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
+/-- **The covariance of functions of the cells at two times.** See the module docstring.
+The constants are the same for all `κ ≤ κ₀`. -/
+theorem exists_cell_covariance_le {κ₀ b J h C₀ c₀ C θ : ℝ} (hκ₀ : 0 ≤ κ₀) (hb : 0 ≤ b)
+    (hJ : 0 ≤ J) (hh : 0 ≤ h) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hC : 0 ≤ C) (hθ : 0 < θ) (r : ℕ) :
+    ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∃ L₀ : ℕ, ∀ κ ∈ Set.Icc 0 κ₀, ∀ M : Set ℕ,
+      RareInnerShellsWith C₀ c₀ M κ b J h → CellDecayWith C θ M κ b J h →
+      ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ m ∈ M, ∀ s ∈ Set.Ioc 0 h,
+      ∀ n : ℕ, n + 1 = 2 * (L * (m + 1)) → ∀ v : ZMod L × ZMod L,
       ∀ (I I' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)))
         (φ φ' : Finset ((TorusVertex (timeSides L n) × Fin 3) ⊕ TorusLink (timeSides L n)) → ℝ)
         (B B' : ℝ),
@@ -497,11 +524,13 @@ theorem exists_cell_covariance_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} 
         SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (fineCoupling _ _ κ b J s m)) φ *
         SpinClusters.mean (torusSet (timeSides L n)) (couplingProb (fineCoupling _ _ κ b J s m))
           φ'| ≤ B * B' * (C' * Real.exp (-(c' * L))) := by
-  obtain ⟨k₀, H⟩ := exists_influence_le hκ hb hJ hh hC₀ hc₀ hC hθ hbad hcell
+  obtain ⟨k₀, H⟩ := exists_influence_le hκ₀ hb hJ hh hC₀ hc₀ hC hθ
   obtain ⟨C', c', hC', hc', R₀, H⟩ := H (max k₀ r) (le_max_left _ _)
   set k := max k₀ r with hk
   refine ⟨2 * (C' * Real.exp c'), c' / 2, by positivity, by linarith, 2 * (R₀ + k) + 6,
-    fun L _ hL m hm s hs n hnL v I I' φ φ' B B' hI hI' hφ hφ' hB hB' ↦ ?_⟩
+    fun κ hκ' M hbad hcell L _ hL m hm s hs n hnL v I I' φ φ' B B' hI hI' hφ hφ' hB
+      hB' ↦ ?_⟩
+  have hκ : 0 ≤ κ := hκ'.1
   set R := (L - 1) / 2 with hR
   have hRL : 2 * R + 1 ≤ L := by omega
   have hLR : L ≤ 2 * R + 2 := by omega
@@ -539,7 +568,7 @@ theorem exists_cell_covariance_le {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ} 
   have hB0 : 0 ≤ B := (SpinClusters.mean_const (S := torusSet (timeSides L n)) hP0 hP1
     0).symm.le.trans ((SpinClusters.mean_mono hP0 hP1 fun O ↦ abs_nonneg _).trans
       (hB P hP0 hP1 fun _ _ ↦ rfl))
-  have h1 := H R hRR L m hm s hs n hn o φ B (fun O O' hO ↦ hφ O O' (by
+  have h1 := H κ hκ' M hbad hcell R hRR L m hm s hs n hn o φ B (fun O O' hO ↦ hφ O O' (by
     rw [← inter_eq_right.2 hIK, ← inter_assoc, ← inter_assoc]
     exact congrArg (· ∩ I) hO)) fun η ↦ hB _ (outerValues_nonneg _ hP0 η)
       (outerValues_le_one _ hP1 η) fun e he ↦ ite_eq_left (hIK he)
@@ -573,22 +602,6 @@ theorem RareInnerShellsWith.mono {C₀ c₀ : ℝ} {M : Set ℕ} {κ b J h h' : 
 theorem CellDecayWith.mono {C θ : ℝ} {M : Set ℕ} {κ b J h h' : ℝ} (hh : h' ≤ h)
     (H : CellDecayWith C θ M κ b J h) : CellDecayWith C θ M κ b J h' :=
   fun m hm s hs ↦ H m hm s ⟨hs.1, hs.2.trans hh⟩
-
-/-- **The hypotheses of `LGT.Z2.exists_cell_covariance_le` hold** for infinitely many time steps
-and small values of the second field, if the finite criterion of the pure gauge theory holds. -/
-theorem exists_cellInputs_of_criterion {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : β < 0) (hJ : 0 < J)
-    (h : HasFiniteCriterion κ β) : ∃ M : Set ℕ, (∃ᶠ m in Filter.atTop, m ∈ M) ∧ ∃ h₀ > 0,
-      ∃ C₀ c₀ C θ : ℝ, 0 ≤ C₀ ∧ 0 < c₀ ∧ 0 ≤ C ∧ 0 < θ ∧
-        RareInnerShellsWith C₀ c₀ M κ (-(2 * β)) J h₀ ∧ CellDecayWith C θ M κ (-(2 * β)) J h₀ := by
-  obtain ⟨M, R, hM⟩ := hasFiniteCriterion_iff.1 h
-  have hb : 0 < -(2 * β) := by linarith
-  obtain ⟨C₁, κ₁, hC₁, hκ₁, hdual⟩ := exists_dualDecayWith M R
-  obtain ⟨h₁, hh₁, C₀, c₀, hC₀, hc₀, hbad⟩ := exists_rareBadShells_of_isBox hb hJ hC₁ hκ₁
-  obtain ⟨h₂, hh₂, hrare⟩ := exists_hasRareBadShells hκ hb hJ (hasDualDecay hκ hβ M R)
-  obtain ⟨h₃, hh₃, -, C, θ, hC, hθ, hcell⟩ := exists_hasCellDecay hκ hb.le hJ.le hh₂ hrare
-    (hasSmallOscillation hκ hβ hJ h₂ M R)
-  exact ⟨_, hM, min h₁ h₃, lt_min hh₁ hh₃, C₀, c₀, C, θ, hC₀, hc₀, hC, hθ,
-    (hbad κ _ hκ (hdual hκ hβ)).mono (min_le_left _ _), hcell.mono (min_le_right _ _)⟩
 
 end LGT.Z2
 

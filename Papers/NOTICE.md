@@ -433,7 +433,11 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:math-ph/0506030v3](https://arxiv.org/abs/math-ph/0506030v3) | Lieb-Robinson Bounds and the Exponential Clustering Theorem | Bruno Nachtergaele, Robert Sims | `main.tex` | assumed 1991–2003 |
 | [arXiv:math-ph/0507008v3](https://arxiv.org/abs/math-ph/0507008v3) | Spectral Gap and Exponential Decay of Correlations | Matthew B. Hastings, Tohru Koma | `main.tex` | assumed 1991–2003 |
 | [arXiv:math-ph/0603064v1](https://arxiv.org/abs/math-ph/0603064v1) | Propagation of Correlations in Quantum Lattice Systems | Bruno Nachtergaele, Yoshiko Ogata, Robert Sims | `main.tex` | assumed 1991–2003 |
+| [arXiv:1711.02338v1](https://arxiv.org/abs/1711.02338v1) | Universality for the random-cluster model on isoradial graphs | H. Duminil-Copin, J.-H. Li, I. Manolescu | `fk.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:cond-mat/9310009v1](https://arxiv.org/abs/cond-mat/9310009v1) | Geometric Aspects of Quantum Spin States | M. Aizenman, B. Nachtergaele | `main.tex` | assumed 1991–2003 |
+| [arXiv:2101.11464v2](https://arxiv.org/abs/2101.11464v2) | Dimerization in quantum spin chains with $O(n)$ symmetry | J. E. Björnberg, P. Mühlbacher, B. Nachtergaele, D. Ueltschi | `main.tex` | CC BY 4.0 |
 | [arXiv:0804.3175v1](https://arxiv.org/abs/0804.3175v1) | Topological multicritical point in the Toric Code and 3D gauge Higgs Models | I. S. Tupitsyn, A. Kitaev, N. V. Prokof'ev, P. C. E. Stamp | `toric_tkps.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:quant-ph/0603121v1](https://arxiv.org/abs/quant-ph/0603121v1) | Lieb-Robinson bounds and the generation of correlations and topological quantum order | S. Bravyi, M. B. Hastings, F. Verstraete | `main.tex` | assumed 1991–2003 |
 | [arXiv:quant-ph/0607145v4](https://arxiv.org/abs/quant-ph/0607145v4) | Adiabatic Preparation of Topological Order | Alioscia Hamma, Daniel A. Lidar | `HL-PRL-resub.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
