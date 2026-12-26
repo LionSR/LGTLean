@@ -8,6 +8,7 @@ import LGTLean.Examples.MagneticKernels
 import LGTLean.Examples.MagneticStringTension
 import LGTLean.Examples.ThermalWilsonLoops
 import LGTLean.Net.ProductSum
+import LGTLean.Reduction.CellKernels
 import LGTLean.Reduction.ChargedPathKernels
 import LGTLean.Reduction.InvariantTraceObservable
 import LGTLean.Reduction.KernelTraces
@@ -39,7 +40,8 @@ product formula. The trace is then a double integral of two bounded kernels
 positive weights. The magnetic factors of the plaquettes are close to one, for any number of steps,
 and the expansion of `LGTLean/Reduction/ChargedPathKernels.lean` applies. At the end `ε → 0`.
 
-**Scope.** `|β_p| / T` is small. There is no statement on the continuum limit.
+**Scope.** `|β_p| / T` is small. For `|β_p| / a_e` small and every temperature see
+`LGTLean/Examples/SpatialAreaLawAllTemperatures.lean`. There is no statement on the continuum limit.
 -/
 
 open ManyBody Matrix MeasureTheory LGT.RepFunctions Filter Topology LGT.FluxTail
@@ -154,12 +156,178 @@ theorem IsLinkBasis.coeFn_loopOperator (hb : IsLinkBasis μ hD hU T b ev o c₀)
   linear_combination ((D (C.reverse.holonomy u)).trace - (D (C.holonomy u)).trace) * J φ u / 2 *
     Complex.I_sq
 
+omit [CompactSpace G] in
+/-- The powers of the central element. -/
+theorem centre_iterate (hinj : Function.Injective D) {m : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
+    {z₀ : G} (hz₀ : D z₀ = ζ • 1) : (z₀ * ·)^[m] = id := by
+  have h1 : z₀ ^ m = 1 := hinj (by
+    rw [map_pow, hz₀, smul_pow, one_pow, hζ.pow_eq_one, one_smul, map_one])
+  rw [mul_left_iterate, h1]
+  funext x
+  exact one_mul x
+
+/-- A compact group of matrices is a standard Borel space. -/
+theorem standardBorelSpace_of_injective (hD : Continuous D) (hinj : Function.Injective D) :
+    StandardBorelSpace G := by
+  have := secondCountableTopology hD hinj
+  have : T2Space G := .of_injective_continuous hinj hD
+  let _ := TopologicalSpace.metrizableSpaceMetric G
+  infer_instance
+
 section Trace
 
 variable (hb : IsLinkBasis μ hD hU T b ev o c₀) (hT : IsColourBasis T)
   (hinj : Function.Injective D) {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x} {a : E → ℝ}
 
-include hT hinj in
+/-- The kernel of `e^{-r H_E}` for the link `e`. -/
+def linkHeat (hb : IsLinkBasis μ hD hU T b ev o c₀) (a : E → ℝ) (r : ℝ) (e : E) (x y : G) : ℝ :=
+  heatDensity b hb.finite (r * a e) (x⁻¹ * y)
+
+include hT hinj
+
+theorem IsLinkBasis.measurable_linkHeat (ha : ∀ e, 0 < a e) {r : ℝ} (hr : 0 < r) (e : E) :
+    Measurable (Function.uncurry (linkHeat hb a r e)) := by
+  classical
+  have := secondCountableTopology hD hinj
+  obtain ⟨m', T', hTh, hT'⟩ := exists_isColourBasis hU
+  have hcas : ∀ k, casimir T' (b k) = (ev k : ℂ) • b k := fun k ↦ by
+    rw [casimir_eq_casimir hT hT']; exact hb.casimir_eq k
+  exact (continuous_heatDensity hb.haarInner_eq hcas hT' hb.finite
+    (fun s hs ↦ summable_exp_ev hb hT hs) (mul_pos hr (ha e))).measurable.comp
+      (measurable_fst.inv.mul measurable_snd)
+
+theorem IsLinkBasis.linkHeat_nonneg (ha : ∀ e, 0 < a e) {r : ℝ} (hr : 0 < r) (e : E) (x y : G) :
+    0 ≤ linkHeat hb a r e x y := hb.heatDensity_nonneg' hT hinj (mul_pos hr (ha e)) _
+
+theorem IsLinkBasis.exists_linkHeat_le (ha : ∀ e, 0 < a e) {r : ℝ} (hr : 0 < r) :
+    ∃ C, ∀ e x y, linkHeat hb a r e x y ≤ C := by
+  classical
+  obtain ⟨m', T', hTh, hT'⟩ := exists_isColourBasis hU
+  have hcas : ∀ k, casimir T' (b k) = (ev k : ℂ) • b k := fun k ↦ by
+    rw [casimir_eq_casimir hT hT']; exact hb.casimir_eq k
+  exact ⟨∑ e, heatDensity b hb.finite (r * a e) 1, fun e x y ↦
+    (heatDensity_le_one hb.haarInner_eq hcas hT' hb.finite (fun s hs ↦ summable_exp_ev hb hT hs)
+      (mul_pos hr (ha e)) _).trans
+        (Finset.single_le_sum (f := fun e ↦ heatDensity b hb.finite (r * a e) 1)
+          (fun e _ ↦ hb.heatDensity_nonneg' hT hinj (mul_pos hr (ha e)) _) (Finset.mem_univ e))⟩
+
+omit hT hinj in
+theorem linkHeat_mul_left (r : ℝ) (e : E) (z x y : G) :
+    linkHeat hb a r e (z * x) (z * y) = linkHeat hb a r e x y := by
+  simp only [linkHeat]
+  congr 1
+  group
+
+theorem IsLinkBasis.integral_linkHeat (ha : ∀ e, 0 < a e) {r r' : ℝ} (hr : 0 < r) (hr' : 0 < r')
+    (e : E) (x y : G) :
+    ∫ u, linkHeat hb a r e x u * linkHeat hb a r' e u y ∂μ = linkHeat hb a (r + r') e x y := by
+  simp only [linkHeat]
+  rw [add_mul, hb.heatDensity_add_translate hT hinj (mul_pos hr (ha e)) (mul_pos hr' (ha e))]
+
+theorem IsLinkBasis.hasKernel_electricStep
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) (ha : ∀ e, 0 < a e) {r : ℝ}
+    (hr : 0 < r) : HasKernel J (electricStep ev a r) fun x y ↦ ∏ e, linkHeat hb a r e (x e) (y e) :=
+  hb.hasKernel_heat hT hinj hJ (s := fun e ↦ r * a e) (fun e ↦ mul_pos hr (ha e)) fun f k ↦ by
+    rw [electricStep_apply (hb.ev_nonneg_of_isColourBasis hT) (fun e ↦ (ha e).le) hr.le,
+      Finset.mul_sum]
+    simp only [mul_assoc]
+
+/-- **The regularized trace as an integral**: for an operator `R` with the kernel `K` and the
+multiplication `Y` by `Φ`. -/
+theorem IsLinkBasis.tsum_regularized_eq_integral
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) (ha : ∀ e, 0 < a e) {s : ℝ}
+    (hs : 0 < s) {R : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} {K : (E → G) → (E → G) → ℝ}
+    (hK : HasKernel J R K) (g : V → G) (Y : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) {Φ : (E → G) → ℂ}
+    (hΦ : Measurable Φ) {M : ℝ} (hM : ∀ u, ‖Φ u‖ ≤ M)
+    (hY : ∀ f, J (Y f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦ Φ u * J f u) :
+    ∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) *
+        ⟪ketL2 y, R ((linksGaugeL2 b Λ g * Y) (ketL2 y))⟫_ℂ =
+      ∫ x, ∫ y, ((∏ e, linkHeat hb a s e (x e) (y e)) *
+        K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹) •
+          Φ x ∂Measure.pi (fun _ : E ↦ μ) ∂Measure.pi (fun _ : E ↦ μ) := by
+  classical
+  have := secondCountableTopology hD hinj
+  have : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
+  have hev := hb.ev_nonneg_of_isColourBasis hT
+  have hcountκ : Countable κ := by
+    have h1 := (summable_exp_ev hb hT one_pos).countable_support
+    have h2 : (Function.support fun k ↦ Real.exp (-(1 * ev k))) = Set.univ :=
+      Set.eq_univ_of_forall fun k ↦ (Real.exp_pos _).ne'
+    rw [h2] at h1
+    exact Set.countable_univ_iff.1 h1
+  have hcount : Countable (E → κ) := inferInstance
+  have hAs := hb.hasKernel_electricStep hT hinj (V := V) hJ ha hs
+  obtain ⟨CK, hCK⟩ := hK.bounded
+  have hact : Measurable fun u : E → G ↦ GroupElement.gaugeAct (Λ := Λ) g u := by
+    refine Measurable.of_eval fun e ↦ ?_
+    have h3 : Measurable fun u : E → G ↦ g (Λ.src e) * u e * (g (Λ.dst e))⁻¹ := by fun_prop
+    exact h3
+  let w : HilbertBasis (E → κ) ℂ (ConfigL2 E κ) := ⟨LinearIsometryEquiv.refl ℂ _⟩
+  have hwk : ∀ y, w y = ketL2 y := fun y ↦ rfl
+  have hstepk : ∀ (y : E → κ) (f : ConfigL2 E κ), ⟪ketL2 y, electricStep ev a s f⟫_ℂ =
+      (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y, f⟫_ℂ := fun y f ↦ by
+    rw [inner_ketL2, inner_ketL2, electricStep_apply hev (fun e ↦ (ha e).le) hs.le]
+  have hm2 : Measurable (Function.uncurry fun (y x : E → G) ↦
+      (K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x) :=
+    (Complex.measurable_ofReal.comp (hK.measurable.comp
+      (measurable_fst.prodMk (hact.comp measurable_snd)))).mul (hΦ.comp measurable_snd)
+  have hbd2 : ∀ y x, ‖(K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x‖ ≤ CK * M :=
+    fun y x ↦ by
+      rw [norm_mul, Complex.norm_real]
+      exact mul_le_mul (hCK _ _) (hM _) (norm_nonneg _) ((abs_nonneg _).trans (hCK y y))
+  have hZ : ∀ f, J ((R * (linksGaugeL2 b Λ g * Y)) f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun y ↦
+      ∫ x, (K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x * J f x
+        ∂Measure.pi fun _ : E ↦ μ := fun f ↦ by
+    have hgp := CompactGroup.measurePreserving_gaugeAct μ Λ g
+    have h3 : (fun x ↦ J ((linksGaugeL2 b Λ g * Y) f) (GroupElement.gaugeAct (Λ := Λ) g x))
+        =ᵐ[Measure.pi fun _ : E ↦ μ] fun x ↦ Φ x * J f x := by
+      filter_upwards [hgp.quasiMeasurePreserving.ae (CompactGroup.coeFn_gaugeL2 μ Λ g (J (Y f))),
+        hY f] with u h4 h5
+      change J (linksGaugeL2 b Λ g (Y f)) _ = _
+      rw [linksGaugeL2, hb.waveIso_gauge hJ, h4, ← h5]
+      congr 1
+      funext e
+      rw [GroupElement.gaugeAct]
+      group
+    filter_upwards [hK.apply ((linksGaugeL2 b Λ g * Y) f)] with y h4
+    change J (R ((linksGaugeL2 b Λ g * Y) f)) y = _
+    have h6 : AEStronglyMeasurable (fun u ↦ (K y u : ℂ) * J ((linksGaugeL2 b Λ g * Y) f) u)
+        ((Measure.pi fun _ : E ↦ μ).map (GroupElement.gaugeAct (Λ := Λ) g)) := by
+      rw [hgp.map_eq]
+      exact (Complex.measurable_ofReal.comp (hK.measurable.comp
+        (measurable_const.prodMk measurable_id))).aestronglyMeasurable.mul
+          (integrable_coe _).aestronglyMeasurable
+    have h7 := integral_map hgp.measurable.aemeasurable h6
+    rw [hgp.map_eq] at h7
+    rw [h4, h7]
+    refine integral_congr_ae ?_
+    filter_upwards [h3] with x h8
+    rw [h8, mul_assoc]
+  have h1 := hasSum_inner_mul_kernel hAs hm2 hbd2 hZ w
+  simp only [hwk, hstepk] at h1
+  have h2 := h1.tsum_eq
+  have h9 : ∀ y : E → κ, (R * (linksGaugeL2 b Λ g * Y)) (ketL2 y) =
+      R ((linksGaugeL2 b Λ g * Y) (ketL2 y)) := fun y ↦ rfl
+  simp only [h9] at h2
+  rw [h2]
+  obtain ⟨CQ, hCQ⟩ := hAs.bounded
+  rw [integral_integral_swap]
+  · refine integral_congr_ae (.of_forall fun x ↦ integral_congr_ae (.of_forall fun y ↦ ?_))
+    beta_reduce
+    rw [Complex.real_smul]
+    push_cast
+    rw [mul_assoc]
+    rfl
+  · refine Integrable.of_bound (C := CQ * (CK * M)) (Measurable.aestronglyMeasurable ?_)
+      (.of_forall fun r ↦ ?_)
+    · exact (Complex.measurable_ofReal.comp (hAs.measurable.comp
+        (measurable_snd.prodMk measurable_fst))).mul hm2
+    · simp only [Function.uncurry]
+      rw [norm_mul, Complex.norm_real]
+      exact mul_le_mul (hCQ _ _) (hbd2 _ _) (norm_nonneg _) ((abs_nonneg _).trans (hCQ r.2 r.1))
+
 /-- **The area law for finitely many steps**, with an electric step `e^{-s H_E}` inserted. -/
 theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
     {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
@@ -183,129 +351,35 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
             (linksGaugeL2 b Λ g (ketL2 y))⟫_ℂ).re := by
   classical
   have := secondCountableTopology hD hinj
-  have : μ.IsMulRightInvariant := isMulRightInvariant_of_compactSpace μ
-  obtain ⟨m', T', hTh, hT'⟩ := exists_isColourBasis hU
-  have hcas : ∀ k, casimir T' (b k) = (ev k : ℂ) • b k := fun k ↦ by
-    rw [casimir_eq_casimir hT hT']; exact hb.casimir_eq k
-  have hs1 : ∀ s, 0 < s → Summable fun k ↦ Real.exp (-(s * ev k)) :=
-    fun s hs ↦ summable_exp_ev hb hT hs
-  have hev := hb.ev_nonneg_of_isColourBasis hT
-  have hcountκ : Countable κ := by
-    have h1 := (hs1 1 one_pos).countable_support
-    have h2 : (Function.support fun k ↦ Real.exp (-(1 * ev k))) = Set.univ :=
-      Set.eq_univ_of_forall fun k ↦ (Real.exp_pos _).ne'
-    rw [h2] at h1
-    exact Set.countable_univ_iff.1 h1
-  have hcount : Countable (E → κ) := inferInstance
+  have := standardBorelSpace_of_injective hD hinj
   have hzm : MeasurePreserving (z₀ * ·) μ μ := measurePreserving_mul_left μ z₀
-  -- the heat kernels
-  have hstep : ∀ r, 0 < r → ∀ (f : ConfigL2 E κ) (k : E → κ),
-      electricStep ev a r f k = Real.exp (-(r * ∑ e, a e * ev (k e))) * f k := fun r hr ↦
-    electricStep_apply hev (fun e ↦ (ha e).le) hr.le
-  set Q : ℝ → E → G → G → ℝ := fun r e x y ↦ heatDensity b hb.finite (r * a e) (x⁻¹ * y) with hQ
-  have hpos : ∀ r, 0 < r → ∀ e, 0 < r * a e := fun r hr e ↦ mul_pos hr (ha e)
-  have hQm : ∀ r, 0 < r → ∀ e, Measurable (Function.uncurry (Q r e)) := fun r hr e ↦
-    (continuous_heatDensity hb.haarInner_eq hcas hT' hb.finite hs1 (hpos r hr e)).measurable.comp
-      (measurable_fst.inv.mul measurable_snd)
-  have hQ0 : ∀ r, 0 < r → ∀ e x y, 0 ≤ Q r e x y := fun r hr e x y ↦
-    hb.heatDensity_nonneg' hT hinj (hpos r hr e) _
-  have hQC : ∀ r, 0 < r → ∃ C, ∀ e x y, Q r e x y ≤ C := fun r hr ↦
-    ⟨∑ e, heatDensity b hb.finite (r * a e) 1, fun e x y ↦
-      (heatDensity_le_one hb.haarInner_eq hcas hT' hb.finite hs1 (hpos r hr e) _).trans
-        (Finset.single_le_sum (f := fun e ↦ heatDensity b hb.finite (r * a e) 1)
-          (fun e _ ↦ hb.heatDensity_nonneg' hT hinj (hpos r hr e) _) (Finset.mem_univ e))⟩
-  have hQz : ∀ r e x y, Q r e (z₀ * x) (z₀ * y) = Q r e x y := fun r e x y ↦ by
-    simp only [hQ]
-    congr 1
-    group
-  have hAk : ∀ r, 0 < r → HasKernel J (electricStep ev a r) fun x y ↦ ∏ e, Q r e (x e) (y e) :=
-    fun r hr ↦ hb.hasKernel_heat hT hinj hJ (s := fun e ↦ r * a e) (hpos r hr) fun f k ↦ by
-      rw [hstep r hr, Finset.mul_sum]
-      simp only [mul_assoc]
+  have hcentre := centre_iterate hinj hζ hz₀
   -- the kernel of the product
   have hw := isChargedWeight_plaquettes hζ hU hD hz₀ β plaq hh0.le
-  obtain ⟨K, hK, hKp⟩ := (hAk h hh0).exists_isChargedPathKernel (B := B) hzm (hQm h hh0)
-    (hQ0 h hh0) (hQC h hh0) (hQz h) hw (fun f ↦ by
+  have hs' : ∀ i : ℕ, 0 < s + (i + 1 : ℕ) * h := fun i ↦ by positivity
+  have hh' : ∀ i : ℕ, 0 < (i + 1 : ℕ) * h := fun i ↦ by positivity
+  obtain ⟨C₁, hC₁⟩ := (hb.hasKernel_electricStep hT hinj (V := V) hJ ha hs).bounded
+  obtain ⟨K, hK, hKp, -⟩ := (hb.hasKernel_electricStep hT hinj (V := V) hJ ha
+    hh0).exists_isChargedPathKernel (B := B) hcentre hzm (hb.measurable_linkHeat hT hinj ha hh0)
+    (hb.linkHeat_nonneg hT hinj ha hh0) (hb.exists_linkHeat_le hT hinj ha hh0)
+    (fun e ↦ linkHeat_mul_left hb h e z₀) hw (fun f ↦ by
       filter_upwards [hB f] with u h3
       rw [h3, ← Real.exp_sum, Finset.sum_neg_distrib, ← Finset.mul_sum]
-      simp only [AddChar.map_zero_eq_one, one_mul]) j
-  set R := (electricStep ev a h * B) ^ j * electricStep ev a h with hR
-  obtain ⟨CK, hCK⟩ := hK.bounded
-  have hact : Measurable fun u : E → G ↦ GroupElement.gaugeAct (Λ := Λ) g u := by
-    refine Measurable.of_eval fun e ↦ ?_
-    have h3 : Measurable fun u : E → G ↦ g (Λ.src e) * u e * (g (Λ.dst e))⁻¹ := by fun_prop
-    exact h3
-  -- the traces as double integrals
-  let w : HilbertBasis (E → κ) ℂ (ConfigL2 E κ) := ⟨LinearIsometryEquiv.refl ℂ _⟩
-  have hwk : ∀ y, w y = ketL2 y := fun y ↦ rfl
-  have hstepk : ∀ (y : E → κ) (f : ConfigL2 E κ), ⟪ketL2 y, electricStep ev a s f⟫_ℂ =
-      (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y, f⟫_ℂ := fun y f ↦ by
-    rw [inner_ketL2, inner_ketL2, hstep s hs]
-  have htr : ∀ (Y : ConfigL2 E κ →L[ℂ] ConfigL2 E κ) (Φ : (E → G) → ℂ), Measurable Φ →
-      ∀ M : ℝ, (∀ u, ‖Φ u‖ ≤ M) → (∀ f, J (Y f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
-        Φ u * J f u) →
-      ∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) *
-        ⟪ketL2 y, R ((linksGaugeL2 b Λ g * Y) (ketL2 y))⟫_ℂ =
-        ∫ x, ∫ y, ((∏ e, Q s e (x e) (y e)) * K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹) •
-          Φ x ∂Measure.pi (fun _ : E ↦ μ) ∂Measure.pi (fun _ : E ↦ μ) := fun Y Φ hΦ M hM hY ↦ by
-    have hm2 : Measurable (Function.uncurry fun (y x : E → G) ↦
-        (K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x) :=
-      (Complex.measurable_ofReal.comp (hK.measurable.comp
-        (measurable_fst.prodMk (hact.comp measurable_snd)))).mul (hΦ.comp measurable_snd)
-    have hbd2 : ∀ y x, ‖(K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x‖ ≤ CK * M :=
-      fun y x ↦ by
-        rw [norm_mul, Complex.norm_real]
-        exact mul_le_mul (hCK _ _) (hM _) (norm_nonneg _) ((abs_nonneg _).trans (hCK y y))
-    have hZ : ∀ f, J ((R * (linksGaugeL2 b Λ g * Y)) f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun y ↦
-        ∫ x, (K y (GroupElement.gaugeAct (Λ := Λ) g x) : ℂ) * Φ x * J f x
-          ∂Measure.pi fun _ : E ↦ μ := fun f ↦ by
-      have hgp := CompactGroup.measurePreserving_gaugeAct μ Λ g
-      have h3 : (fun x ↦ J ((linksGaugeL2 b Λ g * Y) f) (GroupElement.gaugeAct (Λ := Λ) g x))
-          =ᵐ[Measure.pi fun _ : E ↦ μ] fun x ↦ Φ x * J f x := by
-        filter_upwards [hgp.quasiMeasurePreserving.ae (CompactGroup.coeFn_gaugeL2 μ Λ g (J (Y f))),
-          hY f] with u h4 h5
-        change J (linksGaugeL2 b Λ g (Y f)) _ = _
-        rw [linksGaugeL2, hb.waveIso_gauge hJ, h4, ← h5]
-        congr 1
-        funext e
-        rw [GroupElement.gaugeAct]
-        group
-      filter_upwards [hK.apply ((linksGaugeL2 b Λ g * Y) f)] with y h4
-      change J (R ((linksGaugeL2 b Λ g * Y) f)) y = _
-      have h6 : AEStronglyMeasurable (fun u ↦ (K y u : ℂ) * J ((linksGaugeL2 b Λ g * Y) f) u)
-          ((Measure.pi fun _ : E ↦ μ).map (GroupElement.gaugeAct (Λ := Λ) g)) := by
-        rw [hgp.map_eq]
-        exact (Complex.measurable_ofReal.comp (hK.measurable.comp
-          (measurable_const.prodMk measurable_id))).aestronglyMeasurable.mul
-            (integrable_coe _).aestronglyMeasurable
-      have h7 := integral_map hgp.measurable.aemeasurable h6
-      rw [hgp.map_eq] at h7
-      rw [h4, h7]
-      refine integral_congr_ae ?_
-      filter_upwards [h3] with x h8
-      rw [h8, mul_assoc]
-    have h1 := hasSum_inner_mul_kernel (hAk s hs) hm2 hbd2 hZ w
-    simp only [hwk, hstepk] at h1
-    have h2 := h1.tsum_eq
-    have h9 : ∀ y : E → κ, (R * (linksGaugeL2 b Λ g * Y)) (ketL2 y) =
-        R ((linksGaugeL2 b Λ g * Y) (ketL2 y)) := fun y ↦ rfl
-    simp only [h9] at h2
-    rw [h2]
-    obtain ⟨CQ, hCQ⟩ := (hAk s hs).bounded
-    rw [integral_integral_swap]
-    · refine integral_congr_ae (.of_forall fun x ↦ integral_congr_ae (.of_forall fun y ↦ ?_))
-      beta_reduce
-      rw [Complex.real_smul]
+      simp only [AddChar.map_zero_eq_one, one_mul])
+    (Q := fun i ↦ linkHeat hb a ((i + 1 : ℕ) * h))
+    (Q' := fun i ↦ linkHeat hb a (s + (i + 1 : ℕ) * h)) (by simp)
+    (fun i e x y ↦ by
+      rw [hb.integral_linkHeat hT hinj ha (hh' i) hh0]
+      congr 1
       push_cast
-      rw [mul_assoc]
-      rfl
-    · refine Integrable.of_bound (C := CQ * (CK * M)) (Measurable.aestronglyMeasurable ?_)
-        (.of_forall fun r ↦ ?_)
-      · exact (Complex.measurable_ofReal.comp ((hAk s hs).measurable.comp
-          (measurable_snd.prodMk measurable_fst))).mul hm2
-      · simp only [Function.uncurry]
-        rw [norm_mul, Complex.norm_real]
-        exact mul_le_mul (hCQ _ _) (hbd2 _ _) (norm_nonneg _) ((abs_nonneg _).trans (hCQ r.2 r.1))
+      ring) (q₁ := linkHeat hb a s) (hb.measurable_linkHeat hT hinj ha hs) hC₁
+    (fun e x y ↦ by rw [hb.integral_linkHeat hT hinj ha hs hh0]; simp)
+    (fun i e x y ↦ by
+      rw [hb.integral_linkHeat hT hinj ha (hs' i) hh0]
+      congr 1
+      push_cast
+      ring) (hb.measurable_linkHeat hT hinj ha (hs' 0)) (hb.linkHeat_nonneg hT hinj ha (hs' 0))
+    (hb.exists_linkHeat_le hT hinj ha (hs' 0)) (fun e ↦ linkHeat_mul_left hb _ e z₀) j
   -- the area law
   have hΦ : Measurable fun u : E → G ↦ (D (C.holonomy u)).trace :=
     Finset.measurable_fun_sum _ fun i _ ↦ CompactGroup.measurable_holonomy_apply hD C i i
@@ -313,9 +387,12 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
       entry_norm_bound_of_unitary (hU _) i i).trans ?_)
     simp
-  have h1 := htr (hb.loopOperator C.steps) _ hΦ _ hΦN (hb.coeFn_loopOperator hJ C)
-  have h2 := htr 1 (fun _ ↦ 1) measurable_const 1 (fun _ ↦ by simp)
-    fun f ↦ .of_forall fun u ↦ by simp
+  have h1 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g
+    (hb.loopOperator C.steps) hΦ hΦN
+    (hb.coeFn_loopOperator hJ C)
+  have h2 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g 1 (Φ := fun _ ↦ 1)
+    measurable_const
+    (M := 1) (fun _ ↦ by simp) fun f ↦ .of_forall fun u ↦ by simp
   rw [mul_one] at h2
   rw [h1, h2]
   have key := hKp.norm_integral_le hζ hzm hb₀ (fun p ↦ by
@@ -325,7 +402,8 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
       push_cast
       nlinarith)
     (fun p e he ↦ by rw [Lattice.Path.flow_eq_zero_of_notMem_links _ he, Int.cast_zero])
-    (hQm s hs) (hQ0 s hs) (hQC s hs) (hQz s)
+    (hb.measurable_linkHeat hT hinj ha hs) (hb.linkHeat_nonneg hT hinj ha hs)
+    (hb.exists_linkHeat_le hT hinj ha hs) (fun e ↦ linkHeat_mul_left hb s e z₀)
     (a := fun e x ↦ g (Λ.src e) * x * (g (Λ.dst e))⁻¹) (fun e ↦ by fun_prop)
     (fun e x ↦ by rw [← mul_assoc, ← hz (g (Λ.src e))]; group) hΦ hΦN
     (d := fun e ↦ (C.flow e : ZMod m)) (fun e x ↦ by
@@ -335,11 +413,110 @@ theorem IsLinkBasis.norm_regularized_loop_le [DecidableEq P]
       rw [Lattice.Path.flow_eq_zero_of_notMem_links _ he, Int.cast_zero]) hA hq0 hq1 hk hl hcond
   refine key.trans (le_of_eq ?_)
   congr 1
-  have h3 : ∀ x y : E → G, ((∏ e, Q s e (x e) (y e)) *
+  have h3 : ∀ x y : E → G, ((∏ e, linkHeat hb a s e (x e) (y e)) *
       K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹) • (1 : ℂ) =
-        (((∏ e, Q s e (x e) (y e)) * K y fun e ↦ g (Λ.src e) * x e * (g (Λ.dst e))⁻¹ : ℝ) : ℂ) :=
+        (((∏ e, linkHeat hb a s e (x e) (y e)) * K y fun e ↦
+          g (Λ.src e) * x e * (g (Λ.dst e))⁻¹ : ℝ) : ℂ) :=
     fun x y ↦ by rw [Complex.real_smul, mul_one]
   simp only [h3, integral_complex_ofReal]
+  rw [Complex.ofReal_re]
+
+/-- **The area law for many time slabs**, with an electric step `e^{-s H_E}` inserted. A slab
+consists of `i + 1` steps of the length `h`. The magnetic factors of a slab and the heat kernels of
+the links for times that are not shorter than a slab are between `e^{-b₀}` and `e^{b₀}`. The number
+`N + 1` of the slabs does not enter the constants. -/
+theorem IsLinkBasis.norm_regularized_loop_slabs_le [DecidableEq P]
+    {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)}
+    (hJ : ∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) (ha : ∀ e, 0 < a e)
+    {h s : ℝ} {N i : ℕ} (hh0 : 0 < h) (hs : 0 < s)
+    {B : ConfigL2 E κ →L[ℂ] ConfigL2 E κ} (hB : ∀ f, J (B f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
+      ((Real.exp (-(h * ∑ p, plaquetteValue D β plaq p u)) : ℝ) : ℂ) * J f u)
+    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
+    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
+    (hβ : ∀ p, (i + 1) * h * (2 * ‖β p‖ * Fintype.card n) ≤ b₀)
+    (hheat : ∀ r, (i + 1) * h ≤ r → ∀ e x y,
+      Real.exp (-b₀) ≤ linkHeat hb a r e x y ∧ linkHeat hb a r e x y ≤ Real.exp b₀)
+    (g : V → G) {x : V} (C : Λ.Path x x) {A : ℕ}
+    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
+    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
+    (hl : ∀ p, (plaq p).2.links.card ≤ l)
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^
+      (3 * k + 2) ≤ 2) :
+    ‖∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y,
+        ((electricStep ev a h * B) ^ (N * (i + 1) + i) * electricStep ev a h)
+          ((linksGaugeL2 b Λ g * hb.loopOperator C.steps) (ketL2 y))⟫_ℂ‖ ≤
+      Fintype.card n * (q ^ A * 2 ^ C.links.card) *
+        (∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y,
+          ((electricStep ev a h * B) ^ (N * (i + 1) + i) * electricStep ev a h)
+            (linksGaugeL2 b Λ g (ketL2 y))⟫_ℂ).re := by
+  classical
+  have := secondCountableTopology hD hinj
+  have := standardBorelSpace_of_injective hD hinj
+  have hzm : MeasurePreserving (z₀ * ·) μ μ := measurePreserving_mul_left μ z₀
+  have hcentre := centre_iterate hinj hζ hz₀
+  have hw := isChargedWeight_plaquettes hζ hU hD hz₀ β plaq hh0.le
+  have hs' : ∀ j : ℕ, 0 < s + (j + 1 : ℕ) * h := fun j ↦ by positivity
+  have hh' : ∀ j : ℕ, 0 < (j + 1 : ℕ) * h := fun j ↦ by positivity
+  obtain ⟨C₁, hC₁⟩ := (hb.hasKernel_electricStep hT hinj (V := V) hJ ha hs).bounded
+  obtain ⟨K, hK, hKm, hKc⟩ := (hb.hasKernel_electricStep hT hinj (V := V) hJ ha
+    hh0).exists_isCellKernel (B := B) hcentre hzm (hb.measurable_linkHeat hT hinj ha hh0)
+    (hb.linkHeat_nonneg hT hinj ha hh0) (hb.exists_linkHeat_le hT hinj ha hh0)
+    (fun e ↦ linkHeat_mul_left hb h e z₀) hw (fun f ↦ by
+      filter_upwards [hB f] with u h3
+      rw [h3, ← Real.exp_sum, Finset.sum_neg_distrib, ← Finset.mul_sum]
+      simp only [AddChar.map_zero_eq_one, one_mul])
+    (Q := fun j ↦ linkHeat hb a ((j + 1 : ℕ) * h))
+    (Q' := fun j ↦ linkHeat hb a (s + (j + 1 : ℕ) * h)) (by simp)
+    (fun j e x y ↦ by
+      rw [hb.integral_linkHeat hT hinj ha (hh' j) hh0]
+      congr 1
+      push_cast
+      ring) (q₁ := linkHeat hb a s) (hb.measurable_linkHeat hT hinj ha hs) hC₁
+    (fun e x y ↦ by rw [hb.integral_linkHeat hT hinj ha hs hh0]; simp)
+    (fun j e x y ↦ by
+      rw [hb.integral_linkHeat hT hinj ha (hs' j) hh0]
+      congr 1
+      push_cast
+      ring) (fun j ↦ hb.measurable_linkHeat hT hinj ha (hh' j))
+    (fun j ↦ hb.measurable_linkHeat hT hinj ha (hs' j)) (hb.linkHeat_nonneg hT hinj ha (hs' 0))
+    (hb.exists_linkHeat_le hT hinj ha (hs' 0)) (fun e ↦ linkHeat_mul_left hb _ e z₀) (n := i)
+    (c₀ := b₀) (fun p ↦ by rw [← mul_assoc]; exact hβ p) (fun p ↦ by positivity)
+    (fun e x y ↦ hheat _ (by push_cast; rfl) e x y)
+    (fun e x y ↦ hheat _ (by push_cast; linarith) e x y) hk hl N
+  -- the area law
+  have hΦ : Measurable fun u : E → G ↦ (D (C.holonomy u)).trace :=
+    Finset.measurable_fun_sum _ fun i _ ↦ CompactGroup.measurable_holonomy_apply hD C i i
+  have hΦN : ∀ u : E → G, ‖(D (C.holonomy u)).trace‖ ≤ Fintype.card n := fun u ↦ by
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦
+      entry_norm_bound_of_unitary (hU _) i i).trans ?_)
+    simp
+  have h1 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g
+    (hb.loopOperator C.steps) hΦ hΦN (hb.coeFn_loopOperator hJ C)
+  have h2 := hb.tsum_regularized_eq_integral (Λ := Λ) hT hinj hJ ha hs hK g 1 (Φ := fun _ ↦ 1)
+    measurable_const (M := 1) (fun _ ↦ by simp) fun f ↦ .of_forall fun u ↦ by simp
+  rw [mul_one] at h2
+  simp only [integral_smul_const] at h1 h2
+  rw [h1, h2]
+  have key := hKc.norm_integral_le (μ := μ) (z := (z₀ * ·)) hζ
+    (hzm.prod measurePreserving_seedShift) measurePreserving_fst (fun x ↦ rfl) hKm hb₀
+    (a := fun e x ↦ (g (Λ.src e) * x.1 * (g (Λ.dst e))⁻¹, x.2)) (fun e ↦ by fun_prop)
+    (fun e x ↦ by
+      refine Prod.ext ?_ rfl
+      change g (Λ.src e) * (z₀ * x.1) * (g (Λ.dst e))⁻¹ =
+        z₀ * (g (Λ.src e) * x.1 * (g (Λ.dst e))⁻¹)
+      rw [← mul_assoc, ← hz (g (Λ.src e))]
+      group)
+    (b := fun e x ↦ g (Λ.src e) * x * (g (Λ.dst e))⁻¹) (fun e ↦ by fun_prop) (fun e x ↦ rfl) hΦ hΦN
+    (d := fun e ↦ (C.flow e : ZMod m)) (fun e x ↦ by
+      have h3 : twistAt (z₀ * ·) e x = Function.update x e (z₀ * x e) := rfl
+      rw [h3, GroupElement.map_holonomy_update hζ.pow_eq_one hz₀, trace_smul, smul_eq_mul])
+    (S := C.links) (fun u u' h3 ↦ by
+      rw [Lattice.Path.holonomy_congr C fun e he ↦ h3 e (by
+        rw [Lattice.Path.links_eq_toFinset_linkList]
+        exact List.mem_toFinset.2 he)]) hA hq0 hq1 (by omega) hcond
+  refine key.trans (le_of_eq ?_)
+  congr 1
+  simp only [Complex.real_smul, mul_one, integral_complex_ofReal]
   rw [Complex.ofReal_re]
 
 end Trace
@@ -349,19 +526,26 @@ section Limit
 variable {hb : IsLinkBasis μ hD hU T b ev o c₀} {β : P → ℂ} {plaq : P → Σ x : V, Λ.Path x x}
   {a : E → ℝ} {η : Type*} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ} {β₀ : ℝ}
 
-/-- **The area law for a fixed gauge transformation** `g`:
-`|Tr (e^{-β₀ H} Γ(g) W_C)| ≤ N 2^{|C|} q^A Tr (e^{-β₀ H} Γ(g))`. -/
-theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+/-- **Bounds of a trace from the product formula**: a bound that holds for the products of `N_j + 1`
+steps, `N_j → ∞`, with an electric step inserted, holds for `Tr (e^{-β₀ H} Γ(g) W_C)`. -/
+theorem IsPureThermal.norm_twistedPartition_le_of_steps
+    (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
     (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
-    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
-    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
-    (hβ : ∀ p, β₀ * (2 * ‖β p‖ * Fintype.card n) ≤ b₀) (g : V → G) {x : V} (C : Λ.Path x x) {A : ℕ}
-    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
-    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
-    (hl : ∀ p, (plaq p).2.links.card ≤ l)
-    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ l / q))) ^ k ≤ 2) :
+    (g : V → G) {x : V} (C : Λ.Path x x) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop) {M₀ : ℝ}
+    (H : ∀ {J : ConfigL2 E κ ≃ₗᵢ[ℂ] Lp ℂ 2 (Measure.pi fun _ : E ↦ μ)},
+      (∀ ψ, J (toL2 (configBasis b V E) ψ) = waveLp V E μ hD ψ) → ∀ {s : ℝ}, 0 < s → ∀ (j : ℕ)
+      {B : ConfigL2 E κ →L[ℂ] ConfigL2 E κ}, (∀ f, J (B f) =ᵐ[Measure.pi fun _ : E ↦ μ] fun u ↦
+        ((Real.exp (-(β₀ / (N j + 1 : ℕ) * ∑ p, plaquetteValue D β plaq p u)) : ℝ) : ℂ) * J f u) →
+      ‖∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y,
+          ((electricStep ev a (β₀ / (N j + 1 : ℕ)) * B) ^ N j *
+            electricStep ev a (β₀ / (N j + 1 : ℕ)))
+              ((linksGaugeL2 b Λ g * hb.loopOperator C.steps) (ketL2 y))⟫_ℂ‖ ≤
+        M₀ * (∑' y : E → κ, (Real.exp (-(s * ∑ e, a e * ev (y e))) : ℂ) * ⟪ketL2 y,
+          ((electricStep ev a (β₀ / (N j + 1 : ℕ)) * B) ^ N j *
+            electricStep ev a (β₀ / (N j + 1 : ℕ)))
+              (linksGaugeL2 b Λ g (ketL2 y))⟫_ℂ).re) :
     ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
-      Fintype.card n * (q ^ A * 2 ^ C.links.card) * (loopPartition b Λ β₀ ψ lam g).re := by
+      M₀ * (loopPartition b Λ β₀ ψ lam g).re := by
   classical
   have hev := hb.ev_nonneg_of_isColourBasis hT
   have hu : ∀ k : E → κ, 0 ≤ ∑ e, a e * ev (k e) := fun k ↦
@@ -394,13 +578,14 @@ theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ pla
     electricStep_apply hev (fun e ↦ (ha e).le) hr.le
   have hlim := tendsto_product_formula hu heig hstep hB1 (by positivity : 0 < (M + 1)⁻¹) hB2 hM0
     hβ₀ hW
+  have hlim' := fun f ↦ (hlim f).comp hN
   -- the electric steps
   set s : ℕ → ℝ := fun i ↦ 1 / ((i : ℝ) + 1) with hs
   have hs0 : ∀ i, 0 < s i := fun i ↦ by positivity
   let w : HilbertBasis (E → κ) ℂ (ConfigL2 E κ) := ⟨LinearIsometryEquiv.refl ℂ _⟩
   have hwk : ∀ y, w y = ketL2 y := fun y ↦ rfl
   have key := norm_tsum_le_of_regularized v w (fun k ↦ (Real.exp_pos (-(β₀ * lam k))).le)
-    h.thermal.summable_exp hW hlim (q := fun i y ↦ Real.exp (-(s i * ∑ e, a e * ev (y e))))
+    h.thermal.summable_exp hW hlim' (q := fun i y ↦ Real.exp (-(s i * ∑ e, a e * ev (y e))))
     (A := fun i ↦ electricStep ev a (s i)) (fun i y ↦ (Real.exp_pos _).le)
     (fun i ↦ (isPureThermal_ketL2 (hb := hb) (Λ := Λ) (plaq := plaq) hT ha
       (hs0 i)).thermal.summable_exp)
@@ -413,12 +598,59 @@ theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ pla
       · rw [ketL2_apply, ite_eq_right hxy, mul_zero, mul_zero])
     (tendsto_diagonal hu hstep hs0 tendsto_one_div_add_atTop_nhds_zero_nat)
     (Y := linksGaugeL2 b Λ g * hb.loopOperator C.steps) (Y' := linksGaugeL2 b Λ g)
-    (c := Fintype.card n * (q ^ A * 2 ^ C.links.card)) fun i j ↦
-      hb.norm_regularized_loop_le hT hinj hJ ha (t := β₀) (h := β₀ / (j + 1 : ℕ)) (j := j)
-        (div_pos hβ₀ (by positivity)) (mul_div_cancel₀ β₀ (by positivity)) (hs0 i) (hB _) hζ hz hz₀
-        hb₀ hβ g C hA hq0 hq1 hk hl hcond
+    (c := M₀) fun i j ↦
+      H hJ (hs0 i) j (hB _)
   rw [hv] at key
   exact key
+
+/-- **The area law for a fixed gauge transformation** `g`:
+`|Tr (e^{-β₀ H} Γ(g) W_C)| ≤ N 2^{|C|} q^A Tr (e^{-β₀ H} Γ(g))`. -/
+theorem IsPureThermal.norm_twistedPartition_loop_le (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
+    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
+    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
+    (hβ : ∀ p, β₀ * (2 * ‖β p‖ * Fintype.card n) ≤ b₀) (g : V → G) {x : V} (C : Λ.Path x x) {A : ℕ}
+    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
+    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
+    (hl : ∀ p, (plaq p).2.links.card ≤ l)
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ l / q))) ^ k ≤ 2) :
+    ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
+      Fintype.card n * (q ^ A * 2 ^ C.links.card) * (loopPartition b Λ β₀ ψ lam g).re := by
+  classical
+  exact h.norm_twistedPartition_le_of_steps hT hinj ha hβ₀ g C tendsto_id fun hJ _ hs j _ hB ↦
+    hb.norm_regularized_loop_le hT hinj hJ ha (t := β₀) (j := j) (div_pos hβ₀ (by positivity))
+      (mul_div_cancel₀ β₀ (by positivity)) hs hB hζ hz hz₀ hb₀ hβ g C hA hq0 hq1 hk hl hcond
+
+/-- **The area law for a fixed gauge transformation at low temperature.** The time `β₀` is cut into
+`N + 1` slabs, so short that the magnetic factors of a slab, and so long that the heat kernels of
+the links, are between `e^{-b₀}` and `e^{b₀}`. -/
+theorem IsPureThermal.norm_twistedPartition_loop_slabs_le
+    (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
+    (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
+    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
+    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀) (N : ℕ)
+    (hβ : ∀ p, β₀ / (N + 1 : ℕ) * (2 * ‖β p‖ * Fintype.card n) ≤ b₀)
+    (hheat : ∀ r, β₀ / (N + 1 : ℕ) ≤ r → ∀ e x y,
+      Real.exp (-b₀) ≤ linkHeat hb a r e x y ∧ linkHeat hb a r e x y ≤ Real.exp b₀)
+    (g : V → G) {x : V} (C : Λ.Path x x) {A : ℕ}
+    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
+    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
+    (hl : ∀ p, (plaq p).2.links.card ≤ l)
+    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ (3 * l + 2) / q))) ^
+      (3 * k + 2) ≤ 2) :
+    ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
+      Fintype.card n * (q ^ A * 2 ^ C.links.card) * (loopPartition b Λ β₀ ψ lam g).re := by
+  classical
+  have h1 : ∀ i : ℕ, ((i : ℝ) + 1) * (β₀ / (N * (i + 1) + i + 1 : ℕ)) =
+      β₀ / (N + 1 : ℕ) := fun i ↦ by
+    push_cast
+    field_simp
+    ring
+  refine h.norm_twistedPartition_le_of_steps hT hinj ha hβ₀ g C (N := fun i ↦ N * (i + 1) + i)
+    (tendsto_atTop_mono (fun i ↦ Nat.le_add_left _ _) tendsto_id) fun hJ _ hs i _ hB ↦
+      hb.norm_regularized_loop_slabs_le hT hinj hJ ha (div_pos hβ₀ (by positivity)) hs hB hζ hz hz₀
+        hb₀ (fun p ↦ by rw [h1]; exact hβ p) (fun r hr ↦ hheat r (by rwa [h1] at hr)) g C hA hq0 hq1
+          hk hl hcond
 
 /-- The states without matter: the matrix elements of a gauge transformation. -/
 theorem inner_spectator_gauge (hb : IsLinkBasis μ hD hU T b ev o c₀) (g : V → G) (y : V → Unit)
@@ -438,23 +670,19 @@ def loopObservable (hb : IsLinkBasis μ hD hU T b ev o c₀) {x : V} (C : Λ.Pat
     ℓ²((V → Unit) × (E → κ), ℂ) →L[ℂ] ℓ²((V → Unit) × (E → κ), ℂ) :=
   ampliation (Equiv.refl _) (hb.loopOperator C.steps)
 
-/-- **The area law in the Gibbs state on the gauge-invariant states**, for the constants of
-`LGT.YangMills.IsPureThermal.norm_twistedPartition_loop_le`. -/
+/-- **From a bound for every gauge transformation to the Gibbs state on the gauge-invariant
+states.** -/
 theorem IsPureThermal.norm_tsum_loop_le (h : IsPureThermal hb Λ plaq a β β₀ ψ lam p z)
     (hT : IsColourBasis T) (hinj : Function.Injective D) (ha : ∀ e, 0 < a e) (hβ₀ : 0 < β₀)
-    {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) {z₀ : G} (hz : ∀ u, z₀ * u = u * z₀)
-    (hz₀ : D z₀ = ζ • 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
-    (hβ : ∀ p, β₀ * (2 * ‖β p‖ * Fintype.card n) ≤ b₀) {x : V} (C : Λ.Path x x) {A : ℕ}
-    (hA : HasAreaAtLeast plaq C m A) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) {k l : ℕ}
-    (hk : ∀ e, (Finset.univ.filter fun p ↦ e ∈ (plaq p).2.links).card ≤ k)
-    (hl : ∀ p, (plaq p).2.links.card ≤ l)
-    (hcond : (Real.exp b₀ * (1 + m * ((Real.exp b₀ - 1) * 2 ^ l / q))) ^ k ≤ 2)
+    {x : V} (C : Λ.Path x x) {M₀ : ℝ}
+    (H : ∀ g : V → G, ‖twistedPartition β₀ ψ lam (linksGaugeL2 b Λ g * hb.loopOperator C.steps)‖ ≤
+      M₀ * (loopPartition b Λ β₀ ψ lam g).re)
     {I : Type*} {φ : I → ℓ²((V → Unit) × (E → κ), ℂ)} {ω : I → ℝ}
     (hφ : IsInvariantEigenbasis (noMatterBasis V) b Λ (noMatter V D) ev plaq a β φ ω) :
     (Summable fun i ↦ Real.exp (-(β₀ * ω i))) ∧
       (Summable fun i ↦ (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ) ∧
       ‖∑' i, (Real.exp (-(β₀ * ω i)) : ℂ) * ⟪φ i, loopObservable hb C (φ i)⟫_ℂ‖ ≤
-        Fintype.card n * (q ^ A * 2 ^ C.links.card) * ∑' i, Real.exp (-(β₀ * ω i)) := by
+        M₀ * ∑' i, Real.exp (-(β₀ * ω i)) := by
   classical
   have := secondCountableTopology hD hinj
   set π := Measure.pi fun _ : V ↦ μ with hπ
@@ -501,8 +729,7 @@ theorem IsPureThermal.norm_tsum_loop_le (h : IsPureThermal hb Λ plaq a β β₀
   have hint : Integrable (fun g ↦ (loopPartition b Λ β₀ ψ lam g).re) π :=
     (Complex.continuous_re.comp h.continuous_loopPartition).integrable_of_hasCompactSupport
       (.of_compactSpace _)
-  exact norm_integral_le_of_norm_le (hint.const_mul _) (.of_forall fun g ↦
-    h.norm_twistedPartition_loop_le hT hinj ha hβ₀ hζ hz hz₀ hb₀ hβ g C hA hq0 hq1 hk hl hcond)
+  exact norm_integral_le_of_norm_le (hint.const_mul _) (.of_forall H)
 
 end Limit
 
@@ -551,8 +778,8 @@ theorem exists_norm_thermal_wilsonLoop_le (hb : IsLinkBasis μ hD hU T b ev o c�
   have hcond := (hδ2 (y := δ / 2) (by
     rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]
     exact half_lt_self hδ)).le
-  obtain ⟨h1, h2, h3⟩ := hth.norm_tsum_loop_le hT hinj ha hβ₀ hζ (z₀ := z₀)
-    (fun u ↦ hinj (by
+  obtain ⟨h1, h2, h3⟩ := hth.norm_tsum_loop_le hT hinj ha hβ₀ C (fun g ↦
+    hth.norm_twistedPartition_loop_le hT hinj ha hβ₀ hζ (z₀ := z₀) (fun u ↦ hinj (by
       rw [map_mul, map_mul, hz₀, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one])) hz₀
     (half_pos hδ).le (fun p ↦ by
       have h4 := hβ p
@@ -560,7 +787,7 @@ theorem exists_norm_thermal_wilsonLoop_le (hb : IsLinkBasis μ hD hU T b ev o c�
       have h5 : 0 ≤ β₀ * ‖β p‖ := by positivity
       calc _ = β₀ * ‖β p‖ * (2 * N) := by ring
         _ ≤ β₀ * ‖β p‖ * (2 * N + 1) := mul_le_mul_of_nonneg_left (by linarith) h5
-        _ ≤ _ := h4) C hA hq0 hq1 hk hl hcond hφ
+        _ ≤ _ := h4) g C hA hq0 hq1 hk hl hcond) hφ
   refine ⟨h1, h2, h3.trans (le_of_eq ?_)⟩
   ring
 

@@ -11,6 +11,11 @@ In Lean:
 - the time evolution: the observables are even **and gauge invariant** (`LGT.YangMills.MatterSites.gaugeNet`). The projection on the sector of the static charges is not a local operator, and only
   operators that commute with the gauge transformations commute with it. The mean number of quarks at a vertex and the probability of a representation on a link are of this kind.
 
+- the energy: `⟨Φ, H Φ⟩ ≥ E₀ + r (a C_F (1 - K θ/(a C_F)) - 4 N θ)` for every lower bound `E₀` of the energies of all states
+  (`LGT.YangMills.MatterSites.IsLongLivedString.le_energyForm`). It follows from a bound for every finite lattice, with plaquettes
+  (`LGT.YangMills.MatterSites.le_energyForm_links`): the links of the string are moved to the state without flux one after the other. This replaces the
+  part of Lemma 3 that needs the operators `V_X`. What is left of Lemma 3 is a state with two screened charges and an energy of at most `E₀ + 2 M + C`.
+
 ## 1. Setting
 
 An open chain with the vertices `1, …, L`, links `e = (v, v+1)`, no plaquettes, no cutoff of the representations.
@@ -65,8 +70,8 @@ The interaction changes the energy of the string by an amount of the order of at
 
 ## 4. The theorem
 
-The form in Lean is explicit in the time: in place of 2 and 3 the bounds are `K (|X| + 1)² θ t (1 + v t) e^{-2 M/(3 a C_F)} ‖A‖` and
-`K (θ/(a C_F) + θ t (1 + v t) e^{-2 M/(3 a C_F)})` for all `t ≥ 0`, and `A` is gauge invariant and even. Its only conditions are `θ ≤ x₀ a C_F` and `M ≥ a C_F/4`.
+The form in Lean is explicit in the time: in place of 2 and 3 the bounds are `K (|X| + 1)² θ t (1 + θ t) e^{-2 M/(3 a C_F)} ‖A‖` and
+`K (θ/(a C_F) + θ t (1 + θ t) e^{-2 M/(3 a C_F)})` for all `t ≥ 0`, and `A` is gauge invariant and even. Its only conditions are `θ ≤ x₀ a C_F` and `M ≥ a C_F/4`.
 
 There are `x₀, y₀, c, C > 0`, which depend on `N` only, such that for `θ ≤ x₀ a`, `M ≥ y₀ a`, all `L`, all `r` and all positions of the string there is a unit vector `Φ`, gauge invariant
 with the given static charges, with
@@ -92,6 +97,5 @@ large representations contribute at most `m₂(t)/K`. **To be checked:** that `m
 
 ## 5. What is missing for Lean
 
-- Lemma 3: `exists_referenceState` states the equation of `U* Ω` only. The bounds of `V_X` are in the recursion (`IsReferenceStage`) and have to be added to the conclusion. Besides, the state `B` with the two
-  screened charges has to be constructed in the sector.
+- The other half of Lemma 3: a state in the sector with two screened charges and an energy of at most `E₀ + 2 M + C`.
 - The mean electric energy, see section 4.

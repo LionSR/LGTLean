@@ -3023,7 +3023,12 @@ Stage 16, started:
   `exists_deconfinement_and_areaLaw`). Path kernels with the charges of the centre in `Reduction/ChargedPathKernels.lean`, traces
   as double integrals of two kernels in `Reduction/KernelTraces.lean`, expectation values over the invariant vectors in
   `Reduction/InvariantTraceObservable.lean`, to be moved to QICLean
-- [ ] the spatial Wilson loops at low temperature with `β ≠ 0`, where `|β|/T` is not small
+- [x] the area law of the spatial Wilson loops at **every** `T > 0` for `|β| ≤ x₀ a`, for compact groups with a gap of the
+  electric energy, without a cutoff (`Examples/SpatialAreaLawAllTemperatures.lean`,
+  `LGT.YangMills.exists_norm_thermal_wilsonLoop_le_of_ratio`, `exists_spatial_areaLaw_of_ratio` for `SU(N)` on the torus). Time
+  slabs as kernels of independent variables in `Reduction/CellKernels.lean`, the expansion for groups of variables in
+  `Net/ColouredSurface.lean`, to be moved to QICLean
+- [ ] the spatial Wilson loops where neither `|β|/T` nor `|β|/a` is small; finite groups at low temperature with `β ≠ 0`
 - [x] the low-temperature half for a finite group with the magnetic term, `w ≥ 0`: a string tension for every `0 < T ≤ a/y₀` and for
   the lowest energies, `|β| ≤ x₀ a`, `β` of either sign (`Examples/FiniteGroupStringTension.lean` on every finite lattice,
   `Examples/FiniteGroupMagneticTransition.lean` on the torus, `LGT.GroupElement.hasMagneticStringTension`; `ℤ_N`, `Q₈`), and both
@@ -3081,15 +3086,15 @@ Stage 16, started:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
   in QICLean)
-- [x] `U(1)` in `D ≥ 3` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical
-  coupling, and a bounded free energy for `a ≤ T s₁`: `LGT.YangMills.exists_circle_criticalCoupling`
-  (`Examples/CircleMonotone.lean`, `Examples/CircleCriticalCoupling.lean`; Ginibre's inequality without gauge theory in
-  `Net/Ginibre.lean`, `Net/CircleGinibre.lean`, `Net/AngleMonotone.lean`, `Net/GinibreOrder.lean`, which belong in QICLean)
 - [x] a first-order transition in finite volume for finite abelian groups of large order with the electric energy
   `a Σ_e (1 - P_e)`, without the magnetic term: `LGT.GroupElement.exists_first_order_transition`
   (`Examples/AbelianFirstOrder.lean`; the Potts model without gauge theory in
   `Net/{TorusBoundary,PottsCounting,PottsOrder,TwoPhaseShift,PottsTransition,PottsWindow,PottsCharges,ProjectionKernel}.lean`,
   which belong in QICLean)
+- [x] `U(1)` in `D ≥ 3` with the magnetic term, every `β ≤ 0`: `Z_{xy}/Z` is monotone in `a/T` and `|β|/T`, one critical
+  coupling, and a bounded free energy for `a ≤ T s₁`: `LGT.YangMills.exists_circle_criticalCoupling`
+  (`Examples/CircleMonotone.lean`, `Examples/CircleCriticalCoupling.lean`; Ginibre's inequality without gauge theory in
+  `Net/Ginibre.lean`, `Net/CircleGinibre.lean`, `Net/AngleMonotone.lean`, `Net/GinibreOrder.lean`, which belong in QICLean)
 - [ ] the bound above `T_c` uniform in the distance up to the order of `L`; a bounded free energy up to the critical coupling
   for `ℤ₂` with `β ≠ 0`; `U(N)`, `N ≥ 2`, in `D ≥ 3`; other groups
 - [ ] confinement at low temperature for larger `|β|/a`
@@ -4360,7 +4365,9 @@ string and of the chain and without a cutoff (`Examples/{StringTerms,StringDress
 (`Models/YangMills/{ChargedVertex,StringFlux,StringVector}.lean`); a local change of the string costs energy
 (`Models/YangMills/{StringEnergy,StringReference}.lean`); the state is an instance of
 `LGT.PatternGap.exists_referenceState` with the projection on the sector (`Reduction/{ReferenceColours,ReferenceSector}.lean`).
-The observables are even and gauge invariant. Open: the comparison with the energy of the broken string, the mean electric energy,
+The observables are even and gauge invariant. The energy of the state above the vacuum
+grows with the length (`Examples/{LinkEnergyBound,StringMetastable}.lean`; the first for every lattice, with plaquettes).
+Open: the upper bound of the energy with two screened charges, the mean electric energy,
 the start in the bare string; record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md). For `D ≥ 2` and a string along an axis there is
 a paper argument, not yet in Lean: [`conjectures/string_lifetime.md`](conjectures/string_lifetime.md).

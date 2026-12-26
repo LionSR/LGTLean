@@ -10,6 +10,7 @@ import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Net.GeneratedNet
 import LGTLean.Reduction.DiagonalPenalty
 import LGTLean.Reduction.MetastableDynamics
+import LGTLean.Reduction.PropagatorScale
 import LGTLean.Reduction.ThermalExchange
 
 /-!
@@ -341,12 +342,13 @@ abbrev bareEnergy (C : ι → ℝ) (σ : Fin (L + 1) → Bool) (a M : ℝ) :
 
 omit hU hl hr in
 /-- **A long-lived string of flux** in the representation `A` between static charges at `x` and `y`.
-Let `T = 3 a C(A) / 2` and `v = LGT.FluxTail.filterSpeed 2 3 (2 N θ)`. The state `Φ` is normalized,
-the idle factors are in their idle states, and for all times `s ≥ 0`
+Let `T = 3 a C(A) / 2`. The state `Φ` is normalized,
+the idle factors are in their idle states, `Φ` is in the domain of the energy, and for all times
+`s ≥ 0`
 
 * the mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices changes by at
-  most `K (|Y| + 1)² θ s (1 + v s) e^{-M/T} ‖B‖`;
-* the mean number of quarks at every vertex is at most `K (θ / (a c) + θ s (1 + v s) e^{-M/T})`;
+  most `K (|Y| + 1)² θ s (1 + θ s) e^{-M/T} ‖B‖`;
+* the mean number of quarks at every vertex is at most `K (θ / (a c) + θ s (1 + θ s) e^{-M/T})`;
 * so is the probability that a link is not in the representation of the bare string, which is `A`
   between the charges and the trivial one outside. -/
 structure IsLongLivedString (b : Module.Basis (Σ J, d J × d J) ℂ (Space D)) (C : ι → ℝ)
@@ -356,43 +358,50 @@ structure IsLongLivedString (b : Module.Basis (Σ J, d J × d J) ℂ (Space D)) 
     (Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n)) : Prop where
   norm_eq_one : ‖Φ‖ = 1
   mem_idleSpace : Φ ∈ idleSpace b L o
+  domain : ∃ φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n),
+    ∀ z, φ z = bareEnergy C σ a M z * Φ z
   dynamics : ∀ Y, ∀ B ∈ (gaugeNet b r).region Y, ∀ s : ℝ, 0 ≤ s →
     ‖⟪Φ, heisenberg (bareEnergy C σ a M) hHs s B Φ⟫_ℂ - ⟪Φ, B Φ⟫_ℂ‖ ≤
-      K * (Y.card + 1) ^ 2 * (θ * s) * (1 + filterSpeed 2 3 (2 * Fintype.card n * θ) * s) *
+      K * (Y.card + 1) ^ 2 * (θ * s) * (1 + θ * s) *
         Real.exp (-(2 * M / (3 * (a * C A)))) * ‖B‖
   quarks : ∀ s : ℝ, 0 ≤ s → ∀ v, ∑' z, quarkDefect σ v (z (.inr v)).2 *
     ‖propagator (bareEnergy C σ a M) hHs s Φ z‖ ^ 2 ≤
-      K * (θ / (a * c) + θ * s * (1 + filterSpeed 2 3 (2 * Fintype.card n * θ) * s) *
+      K * (θ / (a * c) + θ * s * (1 + θ * s) *
         Real.exp (-(2 * M / (3 * (a * C A)))))
   flux : ∀ s : ℝ, 0 ≤ s → ∀ e : Fin L,
     ∑' z, {z : Fin L ⊕ Fin (L + 1) → (Σ J, d J × d J) × Finset n |
       (z (.inl e)).1.1 ≠ refLabel A o.1 x y e}.indicator 1 z *
         ‖propagator (bareEnergy C σ a M) hHs s Φ z‖ ^ 2 ≤
-      K * (θ / (a * c) + θ * s * (1 + filterSpeed 2 3 (2 * Fintype.card n * θ) * s) *
+      K * (θ / (a * c) + θ * s * (1 + θ * s) *
         Real.exp (-(2 * M / (3 * (a * C A)))))
 
-/-- **The lifetime of the string**, for a compact gauge group with matrices of determinant one and
-static charges in any irreducible representation `A` that is not trivial. -/
-theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
+/-- The lifetime of the string, in the units in which the bound of the hopping is one. -/
+private theorem exists_isLongLivedString_one [Nonempty n] (hb : IsIrrepBasis R b)
+    (hO : IsTrivialIrrep R o.1)
     (hdet : ∀ g, (D g).det = 1) (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
     (hℓ : IsIrrepLabel b C ℓ o.1 c (2 * Fintype.card n ^ 2)) (hAO : A ≠ o.1) :
-    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M θ : ℝ} {t : Fin L → ℂ},
-      IsStringCoupling L x y a M θ c t → 0 < θ → θ ≤ x₀ * (a * c) → ∀ (σ : Fin (L + 1) → Bool)
+    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M : ℝ} {t : Fin L → ℂ},
+      IsStringCoupling L x y a M 1 c t → 1 ≤ x₀ * (a * c) → ∀ (σ : Fin (L + 1) → Bool)
       (r : Fin (L + 1) ↪ ℕ) (α γ : d A) (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
       ∃ Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n),
         IsStringState R b (FermionFock.basis n) (fun _ ↦ FermionFock.matter D) A x y
           (Pi.single α 1) (Pi.single γ 1) Φ ∧
-        IsLongLivedString b C σ o A x y a M θ c K t r hHs Φ := by
+        IsLongLivedString b C σ o A x y a M 1 c K t r hHs Φ := by
   classical
   obtain ⟨x₀, C₁, hx₀, hC₁, H⟩ := exists_dressed_string hU hl hr hb hO hdet hUl hℓ hAO
   have hS := shellSum_nonneg 1
-  set K₀ : ℝ := 8 * Real.exp 1 * C₁ * (1 + 8 * shellSum 1) + 2 with hK₀
+  set v := filterSpeed 2 3 (2 * Fintype.card n * 1) with hv
+  have hv0 : 0 ≤ v := (filterSpeed_pos (by positivity) _ _).le
+  set K₀ : ℝ := (8 * Real.exp 1 * C₁ * (1 + 8 * shellSum 1) + 2) * (1 + v) with hK₀
   have hK₀0 : 0 ≤ K₀ := by positivity
   have hN1 : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos
   set K₂ : ℝ := C₁ * Real.exp 88 + 16 * K₀ with hK₂
   have hK₂0 : 0 ≤ K₂ := by positivity
   refine ⟨x₀, Fintype.card n * K₂, hx₀, by positivity, ?_⟩
-  intro L x y a M θ t h hθ0 hθ σ r α γ hHs
+  intro L x y a M t h hθ σ r α γ hHs
+  obtain ⟨θ, hθe⟩ : ∃ θ : ℝ, θ = 1 := ⟨1, rfl⟩
+  rw [← hθe] at h hθ ⊢
+  have hθ0 : 0 < θ := by rw [hθe]; exact one_pos
   have hM := (MatterLattice.isFermionMatter_fock_lattice (V := Fin (L + 1)) hU).unitary
   have ha := h.coupling_pos
   have hc := h.gap_pos
@@ -413,15 +422,21 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
     have := (Nat.lt_floor_add_one (2 * M / (3 * (a * C A)))).le
     rw [stringSize]
     linarith
-  set v := filterSpeed 2 3 (2 * Fintype.card n * θ) with hv
-  have hv0 : 0 ≤ v := (filterSpeed_pos (by positivity) _ _).le
   have hdyn : ∀ Y, ∀ B ∈ (gaugeNet b r).region Y, ∀ s : ℝ, 0 ≤ s →
       ‖⟪Φ, heisenberg (MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a)
           (fun v ν ↦ M * quarkDefect σ v ν)) hHs s B Φ⟫_ℂ - ⟪Φ, B Φ⟫_ℂ‖ ≤
-        K₀ * (Y.card + 1) ^ 2 * (θ * s) * (1 + v * s) * X * ‖B‖ := fun Y B hB s hs ↦
+        K₀ * (Y.card + 1) ^ 2 * (θ * s) * (1 + θ * s) * X * ‖B‖ := fun Y B hB s hs ↦
     (norm_inner_heisenberg_chain_le hU hl hr hb hUl hθ0.le h.hop hHs hΦ hD (by positivity) hE
-      hcomm hB hs).trans (chain_sizes hC₁ hθ0.le hX0.le hX₀ (Nat.cast_nonneg _) hv0 hs hS hW
-        (norm_nonneg _))
+      hcomm hB hs).trans (by
+        rw [hθe, ← hv]
+        rw [hθe] at hW
+        refine (chain_sizes hC₁ zero_le_one hX0.le hX₀ (Nat.cast_nonneg _) hv0 hs hS hW
+          (norm_nonneg _)).trans ?_
+        have h1 : 1 + v * s ≤ (1 + v) * (1 + 1 * s) := by linarith
+        have h2 : 0 ≤ 8 * Real.exp 1 * C₁ * (1 + 8 * shellSum 1) + 2 := by positivity
+        calc _ ≤ (8 * Real.exp 1 * C₁ * (1 + 8 * shellSum 1) + 2) * (Y.card + 1) ^ 2 * (1 * s) *
+              ((1 + v) * (1 + 1 * s)) * X * ‖B‖ := by gcongr
+          _ = _ := by rw [hK₀]; ring)
   have hK₀K : K₀ ≤ Fintype.card n * K₂ := by
     have h1 : K₀ ≤ K₂ := by
       have : 0 ≤ C₁ * Real.exp 88 := by positivity
@@ -435,7 +450,7 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
       (∀ z, IsStringReference (quarkDefect σ) o ∅ A x y z → g z = 0) → ∀ s : ℝ, 0 ≤ s →
       ∑' z, g z * ‖propagator (MatterLattice.latticeEnergy (fun k ↦ C k.1) (fun _ ↦ a)
         (fun v ν ↦ M * quarkDefect σ v ν)) hHs s Φ z‖ ^ 2 ≤
-          K₂ * (θ / (a * c) + θ * s * (1 + v * s) * X) := by
+          K₂ * (θ / (a * c) + θ * s * (1 + θ * s) * X) := by
     intro e g hg hgS hge hg0 s hs
     have h1 := norm_inner_mulOp_le (r := r) hU hl hr hb h e hg hgS hge hg0 hΦs hΩs hΩq
       (K := C₁ * (θ / (a * c))) (by positivity) hclose
@@ -462,20 +477,22 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
     have h2 := hdyn _ _ hmem s hs
     have h3 := norm_mulOp_le g 1 hg zero_le_one
     have h4 : ((hopSites (chain L) e).card : ℝ) ≤ 3 := by exact_mod_cast Finset.card_le_three
-    have hvs : 0 ≤ v * s := mul_nonneg hv0 hs
-    have h5 : K₀ * ((hopSites (chain L) e).card + 1) ^ 2 * (θ * s) * (1 + v * s) * X *
-        ‖mulOp g 1 hg‖ ≤ K₀ * (3 + 1) ^ 2 * (θ * s) * (1 + v * s) * X * 1 := by gcongr
+    have hvs : 0 ≤ θ * s := mul_nonneg hθ0.le hs
+    have h5 : K₀ * ((hopSites (chain L) e).card + 1) ^ 2 * (θ * s) * (1 + θ * s) * X *
+        ‖mulOp g 1 hg‖ ≤ K₀ * (3 + 1) ^ 2 * (θ * s) * (1 + θ * s) * X * 1 := by gcongr
     refine (le_abs_self _).trans ?_
     rw [← Real.norm_eq_abs, ← Complex.norm_real, tsum_propagator_eq hHs hg]
     refine ((norm_le_norm_sub_add _ _).trans (add_le_add (h2.trans h5) h1)).trans ?_
     have h6 : 0 ≤ θ / (a * c) := by positivity
-    have h7 : 0 ≤ θ * s * (1 + v * s) * X := by positivity
+    have h7 : 0 ≤ θ * s * (1 + θ * s) * X := by positivity
     have h8 : 0 ≤ C₁ * Real.exp 88 := by positivity
     rw [hK₂]
     nlinarith [mul_nonneg hK₀0 h6, mul_nonneg h8 h7]
-  refine ⟨Φ, hΦs, hΦ, hΦi, fun Y B hB s hs ↦ (hdyn Y B hB s hs).trans ?_, fun s hs w ↦ ?_,
-    fun s hs e ↦ ?_⟩
-  · have hvs : 0 ≤ v * s := mul_nonneg hv0 hs
+  refine ⟨Φ, hΦs, hΦ, hΦi, ⟨(E₀ : ℂ) • Φ + (D' + W) Φ - (∑ e, stringHop b t r e) Φ, fun z ↦ by
+    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul, ← hE z, add_sub_cancel_right]⟩,
+    fun Y B hB s hs ↦ (hdyn Y B hB s hs).trans ?_, fun s hs w ↦ ?_, fun s hs e ↦ ?_⟩
+  · have hvs : 0 ≤ θ * s := mul_nonneg hθ0.le hs
     gcongr
   · -- the quarks
     have hL : 0 < L := by have := h.lt; have := h.le; omega
@@ -517,8 +534,88 @@ theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTr
         Fin L ⊕ Fin (L + 1) → (Σ J, d J × d J) × Finset n | (z (.inl e)).1.1 ≠
           refLabel A o.1 x y e})
         (fun h0 ↦ h0 (hz.link e)) _
-    · have hvs : 0 ≤ v * s := mul_nonneg hv0 hs
+    · have hvs : 0 ≤ θ * s := mul_nonneg hθ0.le hs
       positivity
+
+omit hl hr in
+/-- The hopping term is linear in the amplitude. -/
+theorem stringHop_const_mul (hUl : IsUnitaryLink b f (linkU D) (linkUrev D)) (z : ℝ) (e : Fin L) :
+    stringHop (n := n) b (fun e ↦ (z : ℂ) * t e) r e = (z : ℂ) • stringHop b t r e := by
+  have h := (MatterLattice.isFermionMatter_fock_lattice (V := Fin (L + 1)) hU).isL2Bounded_smul_add
+    (Λ := chain L) (plaq := fun p : Empty ↦ p.elim) hUl r (t e) (.inr e)
+  rw [stringHop, stringHop, quarkTerm, quarkTerm, fermionCoupling, fermionCoupling,
+    LocalCutoff.hermitianTerm, LocalCutoff.hermitianTerm, Sum.elim_inr, Sum.elim_inr,
+    ← extendL2_smul h, smul_add, smul_smul, smul_smul, star_mul', Complex.star_def,
+    Complex.conj_ofReal]
+
+/-- **The lifetime of the string**, for a compact gauge group with matrices of determinant one and
+static charges in any irreducible representation `A` that is not trivial. -/
+theorem exists_isLongLivedString [Nonempty n] (hb : IsIrrepBasis R b) (hO : IsTrivialIrrep R o.1)
+    (hdet : ∀ g, (D g).det = 1) (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
+    (hℓ : IsIrrepLabel b C ℓ o.1 c (2 * Fintype.card n ^ 2)) (hAO : A ≠ o.1) :
+    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 ≤ K ∧ ∀ {L x y : ℕ} {a M θ : ℝ} {t : Fin L → ℂ},
+      IsStringCoupling L x y a M θ c t → 0 < θ → θ ≤ x₀ * (a * c) → ∀ (σ : Fin (L + 1) → Bool)
+      (r : Fin (L + 1) ↪ ℕ) (α γ : d A) (hHs : IsSelfAdjoint (∑ e, stringHop (n := n) b t r e)),
+      ∃ Φ : ConfigL2 (Fin L ⊕ Fin (L + 1)) ((Σ J, d J × d J) × Finset n),
+        IsStringState R b (FermionFock.basis n) (fun _ ↦ FermionFock.matter D) A x y
+          (Pi.single α 1) (Pi.single γ 1) Φ ∧
+        IsLongLivedString b C σ o A x y a M θ c K t r hHs Φ := by
+  classical
+  obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_isLongLivedString_one hU hl hr hb hO hdet hUl hℓ hAO
+  refine ⟨x₀, K, hx₀, hK, ?_⟩
+  intro L x y a M θ t h hθ0 hθ σ r α γ hHs
+  have hθn := hθ0.ne'
+  -- the parameters in units of `θ`
+  have h1 : IsStringCoupling L x y (a / θ) (M / θ) 1 c fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e :=
+    { lt := h.lt
+      le := h.le
+      coupling_pos := div_pos h.coupling_pos hθ0
+      gap_pos := h.gap_pos
+      le_mass := by
+        rw [show a / θ * c / 4 = a * c / 4 / θ by ring]
+        exact div_le_div_of_nonneg_right h.le_mass hθ0.le
+      hop := fun e ↦ by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ hθ0,
+          mul_one]
+        exact h.hop e }
+  have h2 : 1 ≤ x₀ * (a / θ * c) := by
+    rw [show x₀ * (a / θ * c) = x₀ * (a * c) / θ by ring, le_div_iff₀ hθ0, one_mul]
+    exact hθ
+  have hsum : ∑ e, stringHop (n := n) b t r e =
+      (θ : ℂ) • ∑ e, stringHop b (fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e) r e := by
+    simp only [stringHop_const_mul hU hUl]
+    rw [← Finset.smul_sum, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hθn, Complex.ofReal_one,
+      one_smul]
+  have hHs' : IsSelfAdjoint (∑ e, stringHop (n := n) b (fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e) r e) :=
+    isSelfAdjoint_sum _ fun e _ ↦
+      (MatterLattice.isFermionMatter_fock_lattice (V := Fin (L + 1)) hU).isSelfAdjoint hUl r _
+  have hd : ∀ z : Fin L ⊕ Fin (L + 1) → (Σ J, d J × d J) × Finset n, bareEnergy (n := n) C σ a M z =
+      θ * bareEnergy C σ (a / θ) (M / θ) z := fun z ↦ by
+    simp only [MatterLattice.latticeEnergy, mul_add, Finset.mul_sum]
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
+      (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
+  obtain ⟨Φ, hΦ, H1⟩ := H h1 h2 σ r α γ hHs'
+  have hX : 2 * (M / θ) / (3 * (a / θ * C A)) = 2 * M / (3 * (a * C A)) := by
+    rw [show 3 * (a / θ * C A) = 3 * (a * C A) / θ by ring, ← mul_div_assoc,
+      div_div_div_cancel_right₀ hθn]
+  have hac : 1 / (a / θ * c) = θ / (a * c) := by
+    rw [show a / θ * c = a * c / θ by ring, one_div_div]
+  refine ⟨Φ, hΦ, H1.norm_eq_one, H1.mem_idleSpace, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
+    fun s hs e ↦ ?_⟩
+  · obtain ⟨φ, hφ⟩ := H1.domain
+    refine ⟨(θ : ℂ) • φ, fun z ↦ ?_⟩
+    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hφ, hd]
+    push_cast
+    ring
+  · have h3 := H1.dynamics Y B hB (θ * s) (by positivity)
+    rw [hX, one_mul] at h3
+    rwa [heisenberg_smul hd hsum hHs' hHs]
+  · have h3 := H1.quarks (θ * s) (by positivity) v
+    rw [hX, hac, one_mul] at h3
+    simpa only [propagator_smul hd hsum hHs' hHs] using h3
+  · have h3 := H1.flux (θ * s) (by positivity) e
+    rw [hX, hac, one_mul] at h3
+    simpa only [propagator_smul hd hsum hHs' hHs] using h3
 
 end MatterSites
 
@@ -539,9 +636,9 @@ is a unit vector `Φ` in the sector of the static charges such that for all time
 
 * the mean number of quarks at every vertex, and the probability that a link has another
   representation than in the bare string (`A` between the charges, trivial outside), are at most
-  `K (θ / (a C_F) + θ s (1 + v s) e^{-2 M / (3 a C_F)})`;
+  `K (θ / (a C_F) + θ s (1 + θ s) e^{-2 M / (3 a C_F)})`;
 * the mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices changes by at
-  most `K (|Y| + 1)² θ s (1 + v s) e^{-2 M / (3 a C_F)} ‖B‖`.
+  most `K (|Y| + 1)² θ s (1 + θ s) e^{-2 M / (3 a C_F)} ‖B‖`.
 
 So the string does not break before a time that is exponentially long in `M / (a C_F)`.
 The constants do not depend on the length `y - x` of the string or on `L`, and there is no cutoff of
@@ -554,9 +651,7 @@ of `H` up to local terms that are exponentially small
 (`LGT.YangMills.MatterSites.exists_dressed_string`).
 **A quench from the bare string is not covered.** The theorem is a lower bound of the lifetime; it
 does not say that the string breaks later. The observables are gauge invariant, the mean of the
-electric energy itself, which is not bounded, is not treated, and the constants are not computed.
-The number `v = LGT.FluxTail.filterSpeed 2 3 (2 N θ)` is a constant times `θ` plus the number `1` in
-the units in which the energies are given. -/
+electric energy itself, which is not bounded, is not treated, and the constants are not computed. -/
 theorem exists_isLongLivedString_specialUnitary {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]

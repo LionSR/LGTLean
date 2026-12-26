@@ -20,8 +20,8 @@ loss `3 δ` of the exponential weight. So for creators and terms of the order `�
 order `θ⁴` are explicit, and the rest is of the order `θ⁵`, uniformly in the number of sites. The
 operator `H₀` may be unbounded.
 
-This is one step. The creators that remain are of the second order; a second step with the same
-theorem gives the full effective operator to the fourth order.
+This is one step. The creators that remain are of the second order; a second step gives the full
+effective operator to the fourth order (`LGTLean/Reduction/FluxTwoSteps.lean`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -109,28 +109,29 @@ theorem eq_add_tail {S R K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2
   simp only [h4, h5]
   norm_num [Nat.factorial]
 
-/-- **One local Schrieffer–Wolff step with the orders up to the fourth explicit.** The remainder is
-of the fifth order in the size of the terms. -/
-theorem exists_flux_step_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
+/-- **The remainder of one step after the fourth order.** The terms `Q` of higher order of
+`LGT.PatternGap.exists_flux_step` are the terms of the orders three and four, and a family of the
+size `4 · 10⁷ (u / δ)⁴ a`. -/
+theorem exists_remainder_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hk0 : ∀ X, 0 ≤ k X)
     (hk : ∀ X, HasColumn (energyLabel h I X) 1 (creatorPart h I X (T X)) fun _ ↦ k X * J)
     (hτw : HasWeight c τ a) (hkw : HasWeight c k u) (hδ : 0 < δ) (hc : 3 * δ ≤ c) (hu0 : 0 ≤ u)
-    (hua : u ≤ a) (hu : u ≤ δ / 400) :
-    ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
-      (Q : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q : Finset 𝔼 → ℝ),
+    (hua : u ≤ a) (hu : u ≤ δ / 400) {Q₀ : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hser : ∀ X, HasSum (fun n : ℕ ↦ (((n + 2).factorial : ℝ)⁻¹ : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (diagonalPair h I T)) X +
+        ((((n + 2).factorial : ℝ)⁻¹ - ((n + 3).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (commFamily (fluxGenerator I hJ hh T))^[n + 1]
+            (commFamily (fluxGenerator I hJ hh T) (creatorPair h I T)) X) (Q₀ X)) :
+    ∃ (Q : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q : Finset 𝔼 → ℝ),
       IsBoundedFamily h I J 𝒞 Q q ∧ (∀ X, IsSelfAdjoint (Q X)) ∧
       HasWeight (c - 3 * δ) q (4 * 10 ^ 7 * (u / δ) ^ 4 * a) ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X)
-        (∑ X, (diagonalPair h I T X +
-          stepTerms (fluxGenerator I hJ hh T) (diagonalPair h I T) (creatorPair h I T) X + Q X)) ∧
-      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) := by
+      ∀ X, fluxTerms I hJ hh T Q₀ X =
+        stepTerms (fluxGenerator I hJ hh T) (diagonalPair h I T) (creatorPair h I T) X + Q X := by
   classical
   have ha0 : 0 ≤ a := hu0.trans hua
   have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
-  obtain ⟨U, Q₀, q₀, hQ₀, hQ₀s, -, hU, hF, -, -, -, -, hser⟩ :=
-    exists_flux_step h𝒞 hJ hh hT hTs hk0 hk hτw hkw hδ (by linarith) hu0 hua hu
   set S := fluxGenerator I hJ hh T
   set K := creatorPair h I T
   set R := diagonalPair h I T
@@ -177,12 +178,12 @@ theorem exists_flux_step_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
       rw [abs_of_nonneg (sub_nonneg.2 h1)]
       exact (sub_le_self _ h2).trans (hfac _ _ (by omega))
   have hsplit := fun X ↦ eq_add_tail (hser X) (hW₁s X) (hW₂s X)
-  refine ⟨U, fun X ↦ W₁ X + W₂ X, fun X ↦ w₁ X + w₂ X,
+  refine ⟨fun X ↦ W₁ X + W₂ X, fun X ↦ w₁ X + w₂ X,
     ⟨fun X ↦ Submodule.add_mem _ (hW₁.mem X) (hW₂.mem X),
       fun X ↦ add_nonneg (hW₁.nonneg X) (hW₂.nonneg X), fun X ↦
         (HasColumn.add (hW₁.column X) (hW₂.column X) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
-    fun X ↦ (hW₁a X).add (hW₂a X), fun e ↦ ?_, ?_, hF⟩
+    fun X ↦ (hW₁a X).add (hW₂a X), fun e ↦ ?_, fun X ↦ ?_⟩
   · refine ((hW₁w.add hW₂w) e).trans ?_
     have h1 : 24 * Real.exp 1 * (2 * u) / δ * ((12 * (2 * u) * 2 / δ) ^ 2 *
           (6 * (2 * (2 * u) * (3 * a) / δ))) +
@@ -195,9 +196,36 @@ theorem exists_flux_step_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
     have h2 : 0 ≤ (u / δ) ^ 4 := by positivity
     calc _ ≤ 2.72 * ((u / δ) ^ 4 * (7962624 * a + 5308416 * a)) := by gcongr
       _ ≤ _ := by nlinarith [mul_nonneg h2 ha0]
-  · refine cast (congrArg _ (Finset.sum_congr rfl fun X _ ↦ ?_)) hU
-    rw [hsplit X, stepTerms]
+  · rw [fluxTerms, hsplit X, stepTerms]
     simp only [add_assoc]
+    rfl
+
+/-- **One local Schrieffer–Wolff step with the orders up to the fourth explicit.** The remainder is
+of the fifth order in the size of the terms. -/
+theorem exists_flux_step_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
+    (hTs : ∀ X, IsSelfAdjoint (T X)) (hk0 : ∀ X, 0 ≤ k X)
+    (hk : ∀ X, HasColumn (energyLabel h I X) 1 (creatorPart h I X (T X)) fun _ ↦ k X * J)
+    (hτw : HasWeight c τ a) (hkw : HasWeight c k u) (hδ : 0 < δ) (hc : 3 * δ ≤ c) (hu0 : 0 ≤ u)
+    (hua : u ≤ a) (hu : u ≤ δ / 400) :
+    ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+      (Q : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (q : Finset 𝔼 → ℝ),
+      IsBoundedFamily h I J 𝒞 Q q ∧ (∀ X, IsSelfAdjoint (Q X)) ∧
+      HasWeight (c - 3 * δ) q (4 * 10 ^ 7 * (u / δ) ^ 4 * a) ∧
+      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X)
+        (∑ X, (diagonalPair h I T X +
+          stepTerms (fluxGenerator I hJ hh T) (diagonalPair h I T) (creatorPair h I T) X + Q X)) ∧
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) := by
+  obtain ⟨U, Q₀, q₀, -, -, -, hU, hF, -, -, -, -, hser⟩ :=
+    exists_flux_step h𝒞 hJ hh hT hTs hk0 hk hτw hkw hδ (by linarith) hu0 hua hu
+  obtain ⟨Q, q, hQ, hQs, hQw, hQ₀⟩ :=
+    exists_remainder_fourth h𝒞 hJ hh hT hTs hk0 hk hτw hkw hδ hc hu0 hua hu hser
+  refine ⟨U, Q, q, hQ, hQs, hQw, ?_, hF⟩
+  refine cast (congrArg _ (Finset.sum_congr rfl fun X _ ↦ ?_)) hU
+  refine Eq.trans ?_ (add_assoc _ _ _).symm
+  rw [← hQ₀ X, fluxTerms]
+  simp only [add_assoc]
 
 end PatternGap
 
