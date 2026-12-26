@@ -4455,7 +4455,8 @@ and in two dimensions the dispersion relation, with its minimum at the momentum 
 whose values are an isolated part of the spectrum of the infinite system in the gauge-invariant sector
 (`Examples/{GlueballInfiniteDispersion,GlueballSpectrum,GlueballIsolated}.lean`,
 `LGT.YangMills.exists_glueball_dispersion_infinite`; without gauge theory
-`Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). Next: three dimensions, the second-order mass for `SU(2)`; record in
+`Reduction/{AsymptoticVectors,AsymptoticBand,BandResolvent,BlochLimit,LimitVectors,WavePacket}.lean`). The mass for `SU(2)` to the second order is
+`3a + (3/35)(2 Re β)²/a` in two dimensions (`Models/YangMills/PlaquetteSquareSU2.lean`). Next: three dimensions; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

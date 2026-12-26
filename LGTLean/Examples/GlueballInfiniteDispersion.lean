@@ -340,6 +340,9 @@ structure IsLinkBasis.IsInfiniteDispersion (K' : ℝ) (F : (Fin 2 → ℂ) → �
         ‖glueballEnergy t k - (E 0 : ℂ) - F k‖ ≤ δ
   /-- `|F(k) - 3 a| ≤ K' θ`. -/
   norm_sub_le : ∀ k ∈ momentumStrip (1 / 16), ‖F k - ((3 * a : ℝ) : ℂ)‖ ≤ K' * θ
+  /-- **The mass to the second order**: `|F(0) - (3 a + (3 / 35) (2 Re β)² / a)| ≤ K' θ³ / a²`. -/
+  norm_mass_sub_le : ‖F 0 - ((3 * a + 3 / 35 * ((2 * β.re) ^ 2 / a) : ℝ) : ℂ)‖ ≤
+    K' * (θ ^ 3 / a ^ 2)
   /-- `F(k) - F(0)` is `2 h (2 - cos k_1 - cos k_2)` up to a relative error of the order `θ / a`, if
   `|Re β|` is of the order `θ`. -/
   abs_sub_zero_le : ∀ k : Fin 2 → ℝ, |(F fun μ ↦ k μ).re - (F 0).re -
@@ -433,7 +436,7 @@ theorem IsLinkBasis.exists_isInfiniteDispersion (hR : IsIrrepBasis R b) (hT : Is
     exact (hi 0 (by simp [momentumStrip]) (isTorusMomentum_zero _)).trans_lt (by linarith)
   have hD : 0 ≤ distanceSum 2 (1 / 8) := tsum_nonneg fun r ↦ by positivity
   refine ⟨fun k ↦ F k + ((3 * a : ℝ) : ℂ), hF', fun k n ↦ by rw [hper], fun k ↦ ?_,
-    fun δ hδ ↦ ?_, fun k hk ↦ ?_, fun k ↦ ?_⟩
+    fun δ hδ ↦ ?_, fun k hk ↦ ?_, ?_, fun k ↦ ?_⟩
   · obtain ⟨k', -, -, h3⟩ := exists_tendsto_of_uniform hP hF' hlim' k
     refine tendsto_nhds_unique ((Complex.continuous_im.tendsto _).comp h3)
       (tendsto_const_nhds.congr fun i ↦ ?_)
@@ -448,6 +451,12 @@ theorem IsLinkBasis.exists_isInfiniteDispersion (hR : IsIrrepBasis R b) (hT : Is
     refine (hle k hk).trans ?_
     rw [dispersionConstant]
     nlinarith [mul_nonneg (mul_nonneg hK hθ) hD]
+  · refine le_of_tendsto (hz.sub_const _).norm (.of_forall fun i ↦ ?_)
+    have h4 := ((hI i).isSquareDispersion (h5 i) hK hθ hs.electric_pos).norm_mass_sub_le
+    refine (le_of_eq (congrArg norm ?_)).trans h4
+    change glueballEnergy _ 0 - (i.energies 0 : ℂ) - _ = _
+    push_cast
+    ring
   · obtain ⟨k', -, h2, h3⟩ := exists_tendsto_of_uniform hP hF' hlim' k
     refine abs_sub_zero_le_of_limit (F := fun k ↦ F k + ((3 * a : ℝ) : ℂ)) h2 h3 hz fun i ↦ ?_
     have h4 := ((hI i).isSquareDispersion (h5 i) hK hθ hs.electric_pos).abs_sub_zero_le (k' i)
