@@ -28,6 +28,10 @@ plaquettes the second order is `(7 / 15 - (8 D - 16) / 21) x - (x / 21) B(k)ᵀ 
 has at most the norm `8 (D - 1)`, and this is its eigenvalue at `k = 0` for the vector with equal
 components.
 
+For `D = 2` the factor `3 / 35` is that of the perturbative calculation of Dahmen,
+arXiv:hep-lat/9412080v1, equations (1.27)–(1.29), with `a = 1` and `κ² = (2 Re β)²`; there the
+remainder is not estimated. No published value for `D = 3` was found.
+
 The lattice spacing is fixed and the coupling is strong. Nothing is said on the continuum limit.
 -/
 

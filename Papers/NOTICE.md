@@ -438,6 +438,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2101.11464v2](https://arxiv.org/abs/2101.11464v2) | Dimerization in quantum spin chains with $O(n)$ symmetry | J. E. Björnberg, P. Mühlbacher, B. Nachtergaele, D. Ueltschi | `main.tex` | CC BY 4.0 |
 | [arXiv:0804.3175v1](https://arxiv.org/abs/0804.3175v1) | Topological multicritical point in the Toric Code and 3D gauge Higgs Models | I. S. Tupitsyn, A. Kitaev, N. V. Prokof'ev, P. C. E. Stamp | `toric_tkps.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:quant-ph/0603121v1](https://arxiv.org/abs/quant-ph/0603121v1) | Lieb-Robinson bounds and the generation of correlations and topological quantum order | S. Bravyi, M. B. Hastings, F. Verstraete | `main.tex` | assumed 1991–2003 |
+| [arXiv:hep-lat/9412080v1](https://arxiv.org/abs/hep-lat/9412080v1) | Strong coupling expansion for scattering phases in hamiltonian lattice field theories - II. SU(2) gauge theory in (2+1) dimensions | Bernd Dahmen | `main.tex` (PostScript, no TeX source) | assumed 1991–2003 |
 | [arXiv:quant-ph/0607145v4](https://arxiv.org/abs/quant-ph/0607145v4) | Adiabatic Preparation of Topological Order | Alioscia Hamma, Daniel A. Lidar | `HL-PRL-resub.tex` | assumed 1991–2003 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
