@@ -26,9 +26,12 @@ Pfaffians of lattice fermions:
 * `LGT.pfaffianList_append`: a product for two orthogonal families;
 * `LGT.exists_pfaffianList_perm`: a permutation of the list changes the Pfaffian by a sign that does
   not depend on `f`;
-* `LGT.pfaffianList_schur`: the elimination of a part of the variables.
+* `LGT.pfaffianList_schur`: the elimination of a part of the variables;
+* `LGT.pfaffianList_congruence`: `Pf (g A gᵀ) = det g · Pf A`;
+* `LGT.exists_pfaffianList_bipartite`: for `A = [[0, B], [-Bᵀ, 0]]` the Pfaffian is a constant
+  multiple of `det B`.
 
-For the last two the Pfaffian is identified with the scalar part of a product of vectors in the
+For the last four the Pfaffian is identified with the scalar part of a product of vectors in the
 exterior algebra, deformed by the bilinear form (`CliffordAlgebra.changeForm`).
 
 The file mentions no gauge theory and is to be moved to QICLean.
@@ -388,6 +391,119 @@ theorem pfaffianList_schur {m p : Type*} [Fintype p] {A : Matrix n n R} (hA : A.
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hx
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hy
     exact hl2 a i hi
+
+/-- The product of the rows of a matrix is its determinant times the product of the basis. -/
+private theorem wedgeList_rows (g : Matrix n n R) {l : List n} (hn : l.Nodup)
+    (hall : ∀ i, i ∈ l) : wedgeList R (l.map fun i ↦ g i) =
+      g.det • wedgeList R (l.map fun i ↦ (Pi.single i 1 : n → R)) := by
+  let e : Fin l.length ≃ n := hn.getEquivOfForallMemList l hall
+  let F : (n → R) [⋀^n]→ₗ[R] ExteriorAlgebra R (n → R) :=
+    (ExteriorAlgebra.ιMulti R l.length).domDomCongr e
+  have hF : ∀ v : n → n → R, F v = wedgeList R (l.map v) := fun v ↦ by
+    change ExteriorAlgebra.ιMulti R l.length (fun i ↦ v (e i)) = _
+    rw [ExteriorAlgebra.ιMulti_apply, wedgeList, List.map_map]
+    congr 1
+    refine List.ext_getElem (by simp) fun i h₁ h₂ ↦ ?_
+    simp [e]
+  let G : (n → R) [⋀^n]→ₗ[R] ExteriorAlgebra R (n → R) :=
+    (LinearMap.toSpanSingleton R _ (F fun i ↦ Pi.single i 1)).compAlternatingMap
+      Matrix.detRowAlternating
+  have hFG : F = G := by
+    refine Module.Basis.ext_alternating (Pi.basisFun R n) fun v hv ↦ ?_
+    let σ : Equiv.Perm n := Equiv.ofBijective v (Finite.injective_iff_bijective.1 hv)
+    have h1 : (fun i ↦ Pi.basisFun R n (v i)) = (fun i ↦ (Pi.single i 1 : n → R)) ∘ σ := by
+      funext i
+      simp [σ]
+    rw [h1, AlternatingMap.map_perm]
+    have h2 : G ((fun i ↦ (Pi.single i 1 : n → R)) ∘ σ) =
+        (Matrix.detRowAlternating ((fun i ↦ (Pi.single i 1 : n → R)) ∘ σ)) •
+          F fun i ↦ Pi.single i 1 := rfl
+    have h3 : (Matrix.detRowAlternating (R := R) fun i : n ↦ (Pi.single i 1 : n → R)) = 1 := by
+      change Matrix.det (fun i : n ↦ (Pi.single i 1 : n → R)) = 1
+      have : (fun i : n ↦ (Pi.single i 1 : n → R)) = (1 : Matrix n n R) := by
+        funext i j
+        simp [Matrix.one_apply, Pi.single_apply, eq_comm]
+      rw [this, Matrix.det_one]
+    rw [h2, AlternatingMap.map_perm, h3]
+    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
+  rw [← hF, ← hF]
+  exact (DFunLike.congr_fun hFG fun i ↦ g i).trans rfl
+
+/-- **The Pfaffian of a congruent matrix**: `Pf (g A gᵀ) = det g · Pf A`. -/
+theorem pfaffianList_congruence {A : Matrix n n R} (hA : A.transpose = -A) (h0 : ∀ i, A i i = 0)
+    (g : Matrix n n R) {l : List n} (hn : l.Nodup) (hall : ∀ i, i ∈ l) :
+    pfaffianList (g * A * g.transpose) l = g.det * pfaffianList A l := by
+  have h1 : pfaffianList (g * A * g.transpose) l =
+      pfaffianList (fun v w ↦ Matrix.toBilin' A v w) (l.map fun i ↦ g i) := by
+    rw [pfaffianList_map]
+    refine pfaffianList_congr fun a _ b _ ↦ ?_
+    rw [Matrix.toBilin'_apply', Matrix.mul_mul_apply]
+    rfl
+  rw [h1, pfaffianList_eq_toBilin, pfaffianList_eq_changeForm (toBilin_isAlt hA h0),
+    pfaffianList_eq_changeForm (toBilin_isAlt hA h0), wedgeList_rows g hn hall, map_smul, map_smul,
+    smul_eq_mul]
+
+/-- The Pfaffian of `[[0, 1], [-1, 0]]` is not zero. -/
+theorem pfaffianList_symplectic_ne_zero {P : Type*} [Fintype P] [DecidableEq P] [Nontrivial R]
+    (f : n ≃ P ⊕ P) {l : List n} (hn : l.Nodup) (hall : ∀ i, i ∈ l) :
+    pfaffianList ((Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).submatrix f f) l
+      ≠ 0 := by
+  classical
+  let l' : List n := (Finset.univ : Finset P).toList.flatMap
+    fun p ↦ [f.symm (.inl p), f.symm (.inr p)]
+  have hl' : l'.Nodup := by
+    refine List.nodup_flatMap.2 ⟨fun p _ ↦ by simp, ?_⟩
+    refine (Finset.nodup_toList (Finset.univ : Finset P)).imp fun {a b} hab ↦ ?_
+    simp [Function.onFun, hab, List.disjoint_left]
+  have hall' : ∀ i, i ∈ l' := fun i ↦ by
+    refine List.mem_flatMap.2 ?_
+    rcases h : f i with p | p
+    · exact ⟨p, by simp, by simp [← h]⟩
+    · exact ⟨p, by simp, by simp [← h]⟩
+  obtain ⟨s, hs, h⟩ := exists_pfaffianList_perm (R := R)
+    ((List.perm_ext_iff_of_nodup hn hl').2 fun i ↦ ⟨fun _ ↦ hall' i, fun _ ↦ hall i⟩)
+  have h1 : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).transpose =
+      -Matrix.fromBlocks 0 1 (-1) 0 := by
+    rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
+    simp
+  rw [h _ (by rw [Matrix.transpose_submatrix, h1]; rfl) fun i ↦ by
+    rcases h : f i with p | p <;> simp [h]]
+  have h2 := pfaffianList_flatMap_pair
+    ((Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).submatrix f f)
+    (fun p ↦ f.symm (.inl p)) (fun p ↦ f.symm (.inr p)) (Finset.univ : Finset P).toList
+    (Finset.nodup_toList _) fun a b hab ↦ by simp [hab]
+  rw [show pfaffianList _ l' = _ from h2]
+  have h3 : ∀ p : P, ((Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).submatrix f f)
+      (f.symm (.inl p)) (f.symm (.inr p)) = 1 := fun p ↦ by simp
+  simp only [h3, List.map_const', List.prod_replicate, one_pow, mul_one]
+  intro h0
+  rw [h0, zero_mul] at hs
+  exact zero_ne_one hs
+
+/-- **The Pfaffian of a bipartite matrix** `[[0, B], [-Bᵀ, 0]]` is `c · det B` with a constant
+`c ≠ 0` that depends only on the order of the variables. -/
+theorem exists_pfaffianList_bipartite {P : Type*} [Fintype P] [DecidableEq P] [Nontrivial R]
+    (f : n ≃ P ⊕ P) {l : List n} (hn : l.Nodup) (hall : ∀ i, i ∈ l) :
+    ∃ c : R, c ≠ 0 ∧ ∀ B : Matrix P P R, pfaffianList
+      ((Matrix.fromBlocks 0 B (-B.transpose) 0).submatrix f f) l = c * B.det := by
+  refine ⟨_, pfaffianList_symplectic_ne_zero f hn hall, fun B ↦ ?_⟩
+  have h1 : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).transpose =
+      -Matrix.fromBlocks 0 1 (-1) 0 := by
+    rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
+    simp
+  let g : Matrix n n R := (Matrix.fromBlocks B 0 0 1).submatrix f f
+  have h2 : (Matrix.fromBlocks 0 B (-B.transpose) 0).submatrix f f =
+      g * (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (P ⊕ P) (P ⊕ P) R).submatrix f f *
+        g.transpose := by
+    simp only [g]
+    rw [Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
+      Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+    simp
+  have h3 : g.det = B.det := by
+    simp only [g]
+    rw [Matrix.det_submatrix_equiv_self, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, mul_one]
+  rw [h2, pfaffianList_congruence (by rw [Matrix.transpose_submatrix, h1]; rfl) (fun i ↦ by
+    rcases h : f i with p | p <;> simp [h]) g hn hall, h3, mul_comm]
 
 end Matrix
 

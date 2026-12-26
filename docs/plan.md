@@ -2570,7 +2570,8 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   ordered word of the interlayer dimers, and `4^n` states of length `12n` in different fragments with
   flux and subcharges zero; strong fragmentation without flux at every even circumference from 4
   on (every fragment has an exponentially small part of the states with flux zero,
-  and of those with any given flux density below the largest one, by a ping-pong bound in `ℓ²`,
+  and of those with any given flux density below the largest one; so has every set of states with
+  given subcharges at finite flux, but not without flux; by a ping-pong bound in `ℓ²`,
   `Net/PingPongCount.lean`), see `docs/conjectures/bilayer_dimer_flux_free.md`. For open strips with two floors
   an exponential number of fragments with equal twist is known from arXiv:1912.12102 and
   arXiv:2209.03109. See `docs/conjectures/dynamics_candidates.md`
@@ -2994,6 +2995,13 @@ Stage 16, started:
   (`Examples/GaugeInvariantPartition.lean`; existence of the eigenvectors, positivity and the limit `T → 0` on a fixed lattice in
   `Examples/GaugeInvariantEigenbasis.lean`; both phases of the electric Hamiltonian of `SU(N)` in these terms in
   `Examples/ElectricDeconfinementTrace.lean`). `Reduction/{FiniteSectors,InvariantTrace}.lean` are to be moved to QICLean
+- [x] the electric Hamiltonian of a **finite** gauge group `G` on `(ℤ/L)^d`, `d ≥ 2`, with the link space `ℂ[G]`: linear confinement at
+  low temperature for a charge with a nontrivial central character, and deconfinement at high temperature for the electric
+  energies `Σ_g w(g) (1 - Θ_g)`, `w ≥ 0`, for the same couplings and on the gauge-invariant states
+  (`Examples/FiniteGroupTransition.lean`, `LGT.GroupElement.exists_transition`; `ℤ_N` and `Q₈` in
+  `Examples/FiniteGroupInstances.lean`). The energy `k²` on `ℤ_N`, `N ≥ 4`, is covered at low temperature only.
+  `Net/{ClassHeatKernel,ClassKernelOrder,FiniteKernelOrder,FiniteInvariantTrace,GroupLaplacian}.lean` are to be moved to QICLean
+- [ ] the same with the magnetic term, diagonal in the group basis: reflection positivity of `Z(g)` for `ℂ[G]` is missing
 - [ ] `Z(g) ≥ 0` and the comparison with the electric theory, which with this and `Net/KernelTorusOrder.lean` are to give the
   order of the Polyakov loops at high temperature
 - [ ] the same at every single vertex, and continuity in the mass of the density in the window of temperatures of
@@ -3847,6 +3855,12 @@ volume (the library's own statements; the question is in the outlook of 2110.069
   lattice of the source. It is proved for `3 m g² a³ > 1` (`HeightWindows`, `HeightGap`, `ChargeSectorsPositiveMass`), which
   includes the parameters of the source, and is open for small `m > 0`; record in
   `docs/conjectures/one_dimensional_hamiltonian.md` and `docs/conjectures/charge_sector_ordering.md`
+- [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
+  `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`
+  (`Examples/GaussLawCode.lean`; note `mnhyb26_gauss_code_dimensions.tex`)
+- [x] Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293, corrected: CSS codes
+  `[[n, dN, ≥ 3]]` with `n ≤ M + 2 log₂ M + 17`, `M = N + dN`; eq. `rlog` gives no integer `r`
+  for `M = 64` (`Examples/GaussLawCSS.lean`; note `srw24_css_hamming_length.tex`)
 
 Notes for whoever continues:
 
@@ -4071,6 +4085,13 @@ whether the partition function is positive in every gauge field.
 effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
 momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
 limit.
+
+**Reduced staggered fermions with gauge group `SU(2) × SU(2)`** (`Models/ReducedStaggered/`, same record): the Pfaffian of
+arXiv:2111.01001v1, stated there to be generically positive, changes sign when both groups are gauged
+(`LGT.ReducedStaggered.pfaffian_flipped_eq_neg`). With one gauged group it has one sign
+(`LGT.ReducedStaggered.exists_pfaffian_oneGroup_eq`), and so has the Pfaffian of one doublet with a staggered mass
+(`LGT.ReducedStaggered.exists_pfaffian_doublet_eq`), as arXiv:1810.00853v1 and arXiv:1112.1855v2 found in simulations. To be
+moved to QICLean: `Models/ReducedStaggered/QuaternionicPfaffian.lean`.
 
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field

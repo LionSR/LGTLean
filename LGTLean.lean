@@ -140,6 +140,9 @@ import LGTLean.Examples.FermionThermalNetwork
 import LGTLean.Examples.FillingGapTorus
 import LGTLean.Examples.FillingIndex
 import LGTLean.Examples.FillingIndexTorus
+import LGTLean.Examples.FiniteGroupInstances
+import LGTLean.Examples.FiniteGroupPartition
+import LGTLean.Examples.FiniteGroupTransition
 import LGTLean.Examples.FluxExcitation
 import LGTLean.Examples.FluxPictureU1
 import LGTLean.Examples.FluxTailU1
@@ -150,6 +153,8 @@ import LGTLean.Examples.GaugeOrderParameter
 import LGTLean.Examples.GaugeTwirl.Angles
 import LGTLean.Examples.GaugeTwirl.Leakage
 import LGTLean.Examples.GaussCells
+import LGTLean.Examples.GaussLawCSS
+import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GraphFermionNetwork
 import LGTLean.Examples.HalfFillingRing
@@ -666,8 +671,11 @@ import LGTLean.Models.BilayerDimer.FluxCount
 import LGTLean.Models.BilayerDimer.FluxFreeFamily
 import LGTLean.Models.BilayerDimer.FluxFreeSector
 import LGTLean.Models.BilayerDimer.FrozenFamily
+import LGTLean.Models.BilayerDimer.LabelSets
+import LGTLean.Models.BilayerDimer.LabelsWithoutFlux
 import LGTLean.Models.BilayerDimer.LargestFragment
 import LGTLean.Models.BilayerDimer.OrderedWord
+import LGTLean.Models.BilayerDimer.SignedSum
 import LGTLean.Models.BilayerDimer.Subcharges
 import LGTLean.Models.BilayerDimer.Windows
 import LGTLean.Models.BilayerDimer.WordCount
@@ -913,6 +921,11 @@ import LGTLean.Models.QubitEmbedding.Minors
 import LGTLean.Models.QubitEmbedding.RankTwo
 import LGTLean.Models.QubitEmbedding.SkewAdjoint
 import LGTLean.Models.QubitEmbedding.TupleMinors
+import LGTLean.Models.ReducedStaggered.Doublet
+import LGTLean.Models.ReducedStaggered.OneGroup
+import LGTLean.Models.ReducedStaggered.Operator
+import LGTLean.Models.ReducedStaggered.QuaternionicPfaffian
+import LGTLean.Models.ReducedStaggered.SignChange
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
@@ -1317,6 +1330,8 @@ import LGTLean.Net.ChessboardTorus
 import LGTLean.Net.ChiralCurrent
 import LGTLean.Net.CircuitControl
 import LGTLean.Net.CircuitSubspace
+import LGTLean.Net.ClassHeatKernel
+import LGTLean.Net.ClassKernelOrder
 import LGTLean.Net.ClusterCounting
 import LGTLean.Net.ColumnChain
 import LGTLean.Net.ColumnChainDegree
@@ -1385,6 +1400,8 @@ import LGTLean.Net.FilteredBasis
 import LGTLean.Net.FilteredFlow
 import LGTLean.Net.FilteredIntertwiner
 import LGTLean.Net.FilteredSurprisal
+import LGTLean.Net.FiniteInvariantTrace
+import LGTLean.Net.FiniteKernelOrder
 import LGTLean.Net.FiniteRangeRegister
 import LGTLean.Net.FixedProjection
 import LGTLean.Net.FlowComparison
@@ -1410,6 +1427,7 @@ import LGTLean.Net.GroundStateClustering
 import LGTLean.Net.GroundVectorCommutator
 import LGTLean.Net.GroundVectorExistence
 import LGTLean.Net.GroundVectorLimit
+import LGTLean.Net.GroupLaplacian
 import LGTLean.Net.GroupProjection
 import LGTLean.Net.GroupedSites
 import LGTLean.Net.HaarMean

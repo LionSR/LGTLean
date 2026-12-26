@@ -53,7 +53,11 @@ $g\in\mathsf G$ such that $\{g_v'\}=\{g_vg\}$.''
 Williamson, Bultinck, Mari\"en, \c{S}ahino\u{g}lu, Haegeman and Verstraete,
 arXiv:1412.5604v3, file \texttt{SPT.tex}, lines 1339--1370, prove the claim
 through $G_{\mathcal R}^\dagger G_{\mathcal R}$ for a region $\mathcal R$ that
-is assumed to be connected (line 1362). The corners are not mentioned.
+is assumed to be connected (line 1362) and does not contain the edges in
+$\partial\mathcal R$ (line 1341). The corners are not mentioned. The graphs are
+trivalent (line 186). Line 1342 adds that the proof ``is easily adapted to the
+case where the edge degrees of freedom are `doubled' and absorbed into the
+neighboring vertex degrees of freedom''.
 
 \section{Deviation}
 
@@ -70,7 +74,17 @@ $|\mathsf G|^{|\Delta\Gamma|-1}\dim\mathbb V_{\partial\Gamma}$, and the
 dimension of the invariant vectors is
 $|\mathsf G|^{|\partial\Gamma|-1}\dim\mathbb V_{\partial\Gamma}$. For the
 $\mathbb Z_2$ product state these are $1$ and $8$ for a vertex with four legs,
-and $8$ and $128$ for a plaquette of the square lattice.
+and $8$ and $128$ for a plaquette of the square lattice. A vertex with three
+legs, a region of a trivalent graph, has $1$ and $4$; this contradicts the
+claim of the second source for the region as it defines it.
+
+\paragraph{Regions with their boundary edges.} In the variant of line 1342 of
+the second source the region also contains $|k_{v_e}\kappa_e^{-1}\rangle$ for
+every $e\in\partial\mathcal R$, with $\kappa_e$ the label of the leg. These
+labels and those of the edges in the region determine all $k_v$ and $\kappa_e$
+up to one common right factor, and $\mathsf G$-injectivity on the legs holds
+with corners. A second copy of an edge label inside the region changes nothing.
+So the claim fails for the region as printed and holds for the variant.
 
 \paragraph{What the source concedes.} The first source assumes one leg for
 every boundary vertex, says that it leaves out the other case, and says that
@@ -91,7 +105,11 @@ $U(k)$ applied to the range of $A_\Gamma$.
 
 \paragraph{Scope.} The sources allow compact groups, for which
 $\mathbb C[\mathsf G]$ is infinite dimensional. The formalization treats finite
-groups with the normalized counting measure.
+groups with the normalized counting measure. It assumes that $A_\Gamma$ is
+injective on the whole boundary space and that the virtual action is a product
+over the legs (in \texttt{GaugedRegion.lean}). The second source also allows
+matrix product operators that do not factorize, with $A_{\mathcal R}$ injective
+only on the support of a projector; that case is not covered.
 
 \section{Formal status}
 
@@ -103,7 +121,10 @@ for the blocked tensor of the gauged tensors, with the intertwining condition
 assumed at the vertices only. In
 \texttt{LGTLean/States/PEPS/GaugedRegionMap.lean},
 \texttt{LGT.PEPS.mem\_range\_gaugedRegionMap\_iff} describes the range, and
-\texttt{LGTLean/Examples/PEPS/GaugedCorner.lean} has the two examples. The
+\texttt{LGTLean/Examples/PEPS/GaugedCorner.lean} has the examples, and
+\texttt{LGT.PEPS.isGInjective\_withBoundaryLinks} is the statement for regions
+with their boundary edges, all oriented outwards, for the explicit map and not for
+the library's blocked tensor. The
 formula $1-h_\Gamma^{(\mathrm{g,m})}=\mathscr G_\Gamma[1-h_\Gamma^{(\mathrm m)}]
 \prod_{v\in\Gamma^\circ}P_v$ as an equation of projectors is not formalized.
 
