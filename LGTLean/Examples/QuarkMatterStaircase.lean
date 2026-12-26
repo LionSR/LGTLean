@@ -48,9 +48,9 @@ only in the order `t^{2 N}`, which is higher than the fourth, and the moments of
 **What is not shown.** The state of lowest energy need not be unique, and it is not claimed that it
 is a crystal or has a gap; for `d ≥ 2` there are many fillings with `n_z = k`. The number `μ_c` is
 known to the second order only; its uncertainty is of the order of the steps. The theorem is on the
-site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`); that for the lowest energies
-`LGT.YangMills.quarkEnergy` is in `LGTLean/Examples/QuarkMatterPhases.lean`. The parameters are those of strong coupling at a fixed lattice spacing;
-nothing is claimed on the continuum limit.
+site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`); that for the lowest
+energies `LGT.YangMills.quarkEnergy` is in `LGTLean/Examples/QuarkMatterPhases.lean`. The parameters
+are those of strong coupling at a fixed lattice spacing; nothing is claimed on the continuum limit.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum

@@ -69,6 +69,67 @@ theorem IsGappedGroundStateOn.of_isEquivalent (h : IsGappedGroundStateOn K d Q �
   exact ⟨h1.mem (), h1.orthonormal.1 (), h1.eigen (), fun y hy hfin h0 ↦
     h1.gap y hy hfin fun _ ↦ h0⟩
 
+/-- **The ground state energy is a lower bound** on `K`, also for functions in the domain without
+finite support. -/
+theorem IsGappedGroundStateOn.mul_norm_sq_le_inner (h : IsGappedGroundStateOn K d T Ω E Δ)
+    (hΔ : 0 ≤ Δ) (hT : IsSelfAdjoint T) {B : ℕ → Set X} (hB : ∀ M, (B M).Finite)
+    (hmono : Monotone B) (hex : ∀ x, ∃ M, x ∈ B M) (hBK : ∀ M, ∀ ψ ∈ K, cut (B M) ψ ∈ K)
+    {ψ φ : ℓ²(X, ℂ)} (hψ : ψ ∈ K) (hφ : ∀ x, φ x = d x * ψ x + T ψ x) :
+    E * ‖ψ‖ ^ 2 ≤ (⟪ψ, φ⟫_ℂ).re := by
+  set c := ⟪Ω, ψ⟫_ℂ with hc
+  set v := ψ - c • Ω with hv
+  have hΩ1 : ⟪Ω, Ω⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, h.norm_eq_one]; simp
+  have hv0 : ⟪Ω, v⟫_ℂ = 0 := by rw [hv, inner_sub_right, inner_smul_right, hΩ1, mul_one, sub_self]
+  have hv0' : ⟪v, Ω⟫_ℂ = 0 := by rw [← inner_conj_symm, hv0, map_zero]
+  have hvK : v ∈ K := K.sub_mem hψ (K.smul_mem c h.mem)
+  set y := φ - (c * E) • Ω with hy
+  have hyv : ∀ x, y x = d x * v x + T v x := fun x ↦ by
+    have h1 := h.eigen x
+    rw [hv, map_sub, map_smul]
+    change φ x - c * E * Ω x = d x * (ψ x - c * Ω x) + (T ψ x - c * T Ω x)
+    rw [hφ]
+    linear_combination c * h1
+  have h1 := h.isGappedGroundSpaceOn.gap_of_forall_eq hB hmono hex hBK hyv hvK fun _ ↦ hv0
+  -- the cross term
+  have h2 : ⟪Ω, y⟫_ℂ = 0 := by
+    have h3 : ⟪Ω, y - T v⟫_ℂ = ⟪(E : ℂ) • Ω - T Ω, v⟫_ℂ := by
+      rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+      refine tsum_congr fun x ↦ ?_
+      have h4 : (y - T v) x = d x * v x := by
+        change y x - T v x = _
+        rw [hyv, add_sub_cancel_right]
+      have h5 : ((E : ℂ) • Ω - T Ω) x = d x * Ω x := by
+        change (E : ℂ) * Ω x - T Ω x = _
+        linear_combination -h.eigen x
+      rw [h4, h5, RCLike.inner_apply, RCLike.inner_apply, map_mul, Complex.conj_ofReal]
+      ring
+    have h4 : ⟪T Ω, v⟫_ℂ = ⟪Ω, T v⟫_ℂ := isSymmetric_of_isSelfAdjoint hT Ω v
+    rw [inner_sub_right, inner_sub_left, inner_smul_left, hv0, mul_zero, h4, zero_sub] at h3
+    linear_combination h3
+  have hψe : ψ = c • Ω + v := by rw [hv, add_sub_cancel]
+  have hφe : φ = (c * E) • Ω + y := by rw [hy, add_sub_cancel]
+  have h3 : ⟪ψ, φ⟫_ℂ = ((‖c‖ ^ 2 * E : ℝ) : ℂ) + ⟪v, y⟫_ℂ := by
+    rw [hψe, hφe, inner_add_left, inner_add_right, inner_add_right, inner_smul_left,
+      inner_smul_right, hΩ1, inner_smul_left, h2, inner_smul_right, hv0', mul_zero, mul_zero,
+      add_zero, zero_add, mul_one, ← mul_assoc, Complex.conj_mul']
+    push_cast
+    ring
+  have h4 : ‖ψ‖ ^ 2 = ‖c‖ ^ 2 + ‖v‖ ^ 2 := by
+    have h5 : (⟪ψ, ψ⟫_ℂ).re = ‖ψ‖ ^ 2 := by
+      rw [← RCLike.re_eq_complex_re, inner_self_eq_norm_sq]
+    have h6 : (⟪v, v⟫_ℂ).re = ‖v‖ ^ 2 := by
+      rw [← RCLike.re_eq_complex_re, inner_self_eq_norm_sq]
+    have h7 : ⟪ψ, ψ⟫_ℂ = ((‖c‖ ^ 2 : ℝ) : ℂ) + ⟪v, v⟫_ℂ := by
+      conv_lhs => rw [hψe]
+      rw [inner_add_left, inner_add_right, inner_add_right, inner_smul_left, inner_smul_right, hΩ1,
+        inner_smul_left, hv0, inner_smul_right, hv0', mul_zero, mul_zero, add_zero, zero_add,
+        mul_one, Complex.conj_mul']
+      push_cast
+      rfl
+    rw [← h5, h7, Complex.add_re, h6, Complex.ofReal_re]
+  rw [h3, Complex.add_re, Complex.ofReal_re, h4]
+  nlinarith [mul_nonneg hΔ (sq_nonneg ‖v‖)]
+
 end FluxTail
 
 /-- **A bounded operator that commutes with the transformation** may be added. -/
