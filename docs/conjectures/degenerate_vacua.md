@@ -1,6 +1,6 @@
 # The area law for several nearly degenerate ground states
 
-**Status, 2026-12-26. Everything in this file is a paper argument, unrefereed, and nothing in it is proved in Lean, except where a declaration is named.** The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
+**Status, 2026-12-26. Theorem B is proved in Lean for the parity of the fermions on the square lattice (`Examples/ParitySectorVacua.lean`), and so is the bound of the entropy of a superposition. Theorem A is a paper argument, unrefereed; so is everything else for which no declaration is named.** The area laws of `physical_gap.md` ask for *one* ground state with a gap above it. If a discrete symmetry is broken there are several vacua whose energies approach each other as the lattice grows, so that hypothesis fails with a `Δ` that does not depend on `L`. This is what one expects for massless staggered fermions.
 
 ## The question and the verdict
 
@@ -21,6 +21,8 @@ A gap above `W` is a hypothesis throughout. A broken *continuous* symmetry, such
 **Lemma 2.** Let `χ_1, …, χ_q` be unit vectors with `P ≤ c Σ_j |χ_j⟩⟨χ_j|`. Then for every unit vector `φ ∈ W` and every region, `S_φ(R) ≤ c q (max_j S_{χ_j}(R) + log q)`.
 
 *Proof.* `|φ⟩⟨φ| ≤ P ≤ c q σ` with `σ` the average of the `|χ_j⟩⟨χ_j|`. The partial trace preserves this. Lemma 1 and `S(σ_R) ≤ max_j S_{χ_j}(R) + log q`. ∎
+
+**In Lean**, in a form with an additive constant (`Net/SuperpositionEntropy.lean`): for `Σ_j |z_j|² ≤ 1` and vectors of norm at most one, not necessarily orthogonal, `S(Σ_j z_j Ω_j) ≤ Σ_j S(Ω_j) + q log q`, in any number of dimensions (`LGT.SiteEntropy.entanglementEntropy_sum_smul_le`, and `LGT.BoxEntropy.configEntropy_sum_smul_le` for sets of sites). The proof does not use the relative entropy: the matrix of the superposition is that of all `Ω_j` side by side times a contraction.
 
 So it is enough to have *some* basis of `W` with the area law, at the cost of the factor `q`. For an orthonormal basis `c = 1`.
 
@@ -91,7 +93,7 @@ These four points were thought through less carefully than the case of spins.
 
 Let `U = ⊗_v U_v`, `U^m = 1`, commute with all terms, and let `W` be spanned by vectors `φ_χ`, **at most one in each sector** `U = χ`. If `δ < Δ`, then in each of these sectors `φ_χ` is the ground state with a gap of at least `Δ - δ`, since a vector of the sector orthogonal to `φ_χ` is orthogonal to `W`. So the area law in a sector and Lemma 2 with `c = 1` are enough. Here the gap is needed only in the sectors that occur in `W`, and the energies in the other sectors play no role.
 
-- *Fermion parity.* The area law from a gap in one parity sector is **proved in Lean** for the square lattice: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_sector_gap`, and for `SU(N)` `LGT.YangMills.exists_lightFermions_areaLaw_specialUnitary_of_sector_gap`, with (M) as a second hypothesis.
+- *Fermion parity.* **Proved in Lean** for the square lattice, with (M) for each low state as a second hypothesis: `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_of_parity_sectors`, and for `SU(N)` `LGT.YangMills.exists_fermionEntropy_le_of_parity_sectors_specialUnitary`. The entropy of every normalized state in the span is at most `q C |∂A| + q log q`. The hypothesis on the energies is `LGT.FluxTail.IsGappedGroundSpaceOn`.
 - *`ℤ_m`.* The same proof should work with an auxiliary `ℤ_m` gauge field in place of the `ℤ₂` field. The enlarged theory has the sector as its physical space, the flux of the auxiliary field is a local symmetry, and the entropy changes by at most `log m` for a link of the boundary. Not written out; the torus needs the folding of the present proof.
 
 This covers even and odd superpositions of vacua that are exchanged by an on-site symmetry. **It does not cover massless staggered fermions**, where the broken symmetry contains a translation: a translation is not a product of operators of single sites, and there is no such auxiliary field.
@@ -119,10 +121,10 @@ For vacua that are the same on all balls of polylogarithmic radius the constrain
 
 ## What a proof in Lean would need
 
-1. Lemmas 1 and 2. Short; they belong in QICLean.
+1. Lemmas 1 and 2. **Done**, in the form above.
 2. Steps 1 and 2 for a finite system: the filtered observable, its restriction to `W`, a smooth function of it and the truncation. The filtered evolution and its localization with large on-site terms exist (`Net/ProductTerms/PositiveConstraints.lean`, `Net/ProductTerms/RegionLocalization.lean`).
 3. The area law for `H` with one more local term, as a statement about the planar theorem (`LGT.LocalCutoff.exists_configEntropy_le_of_height_le`). For fermions on the torus this goes through the folding and the sign dressing again, which are written for the Kogut–Susskind terms. **This is the largest piece.**
 4. Step 3, the interaction picture and the sum over the balls.
 5. The four points on links. The cutoff could also be made first, which would bring all but (M) back to spins.
 
-A first target of moderate size is Lemmas 1 and 2 with Theorem B for the fermion parity, where the area law in a sector is in Lean.
+Theorem B for the fermion parity is **done**. The next target is Theorem A for planar Hamiltonians with finitely many states at a site.
