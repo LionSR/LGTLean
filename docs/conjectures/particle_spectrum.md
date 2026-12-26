@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); the limit of an infinite volume is open. No novelty is claimed for the levels (section 7), nor for the value of the hopping.
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); **for `SU(2)` in two dimensions the dispersion relation in infinite volume, analytic and with its minimum at `k = 0`, in Lean** (section 7). No novelty is claimed for the levels (section 8), nor for the value of the hopping.
 
 ## 1. All levels at once
 
@@ -75,11 +75,7 @@ The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the b
 
 **Not shown.**
 
-* That `ε(k) - E_0` converges for `L → ∞`. The bounds are uniform in `L`, so there are limits of subsequences, uniformly on compact subsets of the strip; that they agree needs a comparison of two volumes. The recursion of section 1 need not be compared. A plan, for `N = 2` and `D = 2`, of which steps 1 and 2 are in Lean:
-  1. *Without gauge theory* (`Reduction/AsymptoticVectors.lean`, `Reduction/AsymptoticBand.lean`). Families of vectors `y_L` that are approximated by `X Ψ_0^{(L)}` with one local operator `X` for all large `L`, up to any `ε`, have converging scalar products, if the ground states converge on the local operators. If the local operators are a common core, the resolvents of `H_L - E_0^{(L)}` preserve these families, and so does the projection on an isolated band, as a uniform limit of polynomials in resolvents (`LGT.IsAsymptoticallyLocal.of_band`).
-  2. *The hypotheses* (`Models/YangMills/LocalCoreLimit.lean`). For lattices that agree with `ℤ^d` on boxes that exhaust it, for instance the tori, the scalar products of the vectors `X Ω_L`, `X` local, converge, and these vectors are a common core of `H_L - E_L - e` for every number `e` (`LGT.YangMills.IsLinkBasis.isLocalCore`): the ground states converge, `[H_L, X]` does not depend on `L`, and the Hamiltonian of the infinite lattice is essentially self-adjoint on the local vectors. Here `Ω_L` is the ground state among all states, not only the gauge-invariant ones. It is `Ψ_0` up to a phase, with the energy `E_0` (`LGT.YangMills.IsLinkBasis.exists_phase_groundVector`, `Models/YangMills/InvariantGroundState.lean`), and the self-adjoint operator is `H` of sections 3 to 6 on its largest domain (`LGT.YangMills.IsLinkBasis.mem_generator_graph_iff`, `Models/YangMills/PureGenerator.lean`).
-  3. *The created states.* So for the projections `g_p` of `tr U_p Ψ_0` to the band, `⟨g_p, g_q⟩` and `⟨g_p, (H_L - E_0 - i)⁻¹ g_q⟩` should converge for all fixed `p`, `q`. Both decay exponentially, uniformly in `L`, so their Fourier sums `S_L(k)` and `R_L(k)` converge uniformly.
-  4. *The energy.* For one band, `Σ_y e^{ik·y} g_y` is an eigenvector, and `(ε(k) - E_0 - i)⁻¹ = R_L(k) / S_L(k)` at the momenta of the torus. So `ε(k) - E_0` would converge uniformly in these momenta to a continuous function on `ℝ²`.
+* That `ε(k) - E_0` converges for `L → ∞`, for general `N` and `D`. For `N = 2` and `D = 2` see section 7.
 * That `ε(k)` depends on `k`, for general `N` and `D`. For `N = 2` and `D = 2` see section 6.
 * That `λ_v = 1`. This would follow from `⟨1, Ψ_0⟩ ≠ 0`.
 
@@ -118,7 +114,32 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 * The second order of the diagonal of `t`, that is the mass, and the value of `K'`.
 
-## 7. What is known
+## 7. The glueball of `SU(2)` in two dimensions in infinite volume
+
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion_infinite`, `Examples/GlueballInfiniteDispersion.lean`). There are `x₀, K, K' > 0` such that for `|β| ≤ θ ≤ x₀ a` there is one function `F(k)` of `k ∈ ℂ²` with the following properties. Let `ε_L(k)` be the energies of the band of section 6 on the torus of period `L`, and `E_0(L)` the energy of the ground state.
+
+* For every `δ > 0` there is an `L₀` such that `|ε_L(k) - E_0(L) - F(k)| ≤ δ` for all `L ≥ L₀` and all momenta `k` of the torus of period `L`. So `F` does not depend on a sequence of tori. All excitation energies of the band are values of `F` up to `δ` (`IsInfiniteDispersion.exists_energy`).
+* `F` is holomorphic for `|Im k_1| + |Im k_2| < 1/16`, real for real `k`, and has the periods `2π`.
+* `|F(k) - 3a| ≤ K' θ ≤ a`, and with `h = (2 Re β)²/(21a)`
+
+  `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³/a²) (2 - cos k_1 - cos k_2)` for real `k`.
+* If `21 K' θ³ < 8 a (Re β)²`, the minimum of `F` over the real momenta lies at `k = 0`, and nowhere else modulo `2π`.
+
+*Proof.* The recursion of section 1 is not compared in two volumes.
+
+1. *Without gauge theory* (`Reduction/AsymptoticVectors.lean`, `Reduction/AsymptoticBand.lean`, `Reduction/BandResolvent.lean`). Families of vectors `y_L` that are approximated by `X Ψ_0^{(L)}` with one local operator `X` for all large `L`, up to any `ε`, have converging scalar products, if the ground states converge on the local operators. If the local operators are a common core, the resolvents of `H_L - E_0^{(L)}` preserve these families, and so does the projection on an isolated band, as a uniform limit of polynomials in resolvents (`LGT.IsAsymptoticallyLocal.of_band`), and so does `H_L - E_0^{(L)}` on the vectors of the band.
+2. *The hypotheses* (`Models/YangMills/LocalCoreLimit.lean`). For lattices that agree with `ℤ^d` on boxes that exhaust it, for instance the tori, the scalar products of the vectors `X Ω_L`, `X` local, converge, and these vectors are a common core of `H_L - E_L - e` for every number `e` (`LGT.YangMills.IsLinkBasis.isLocalCore`): the ground states converge, `[H_L, X]` does not depend on `L`, and the Hamiltonian of the infinite lattice is essentially self-adjoint on the local vectors. Here `Ω_L` is the ground state among all states, not only the gauge-invariant ones. It is `Ψ_0` up to a phase, with the energy `E_0` (`LGT.YangMills.IsLinkBasis.exists_phase_groundVector`, `Models/YangMills/InvariantGroundState.lean`), and the self-adjoint operator is `H` of sections 3 to 6 on its largest domain (`LGT.YangMills.IsLinkBasis.mem_generator_graph_iff`, `Models/YangMills/PureGenerator.lean`).
+3. *The created states* (`Examples/GlueballLimit.lean`, `LGT.YangMills.exists_tendsto_projections`, for all `D`). Let `g_p` be the projection of `tr U_p Ψ_0` on the band, and `y_p = (H - E_0 - 3a) g_p`. For all plaquettes `p`, `q` of `ℤ^D` the numbers `⟨g_p, g_q⟩` and `⟨g_p, y_q⟩` converge. Uniformly in `L`, `|⟨g_p, g_q⟩ - |ζ|² δ_pq| ≤ K (θ/a) e^{-dist/4}` with `|ζ| ≥ 1/2`, and `|⟨g_p, y_q⟩| ≤ K θ e^{-dist/4}` (`Reduction/ProjectedStates.lean`).
+4. *The energy.* In `D = 2` there is one plaquette for each point `x`. The vector `Σ_x e^{ik·x} g_x` is a multiple of `Σ_x e^{ik·x} Φ_x`, so an eigenvector, and at the momenta of the torus
+
+   `(ε_L(k) - E_0 - 3a) Σ_x e^{ik·x} ⟨g_0, g_x⟩ = Σ_x e^{ik·x} ⟨g_0, y_x⟩`.
+
+   The first sum is at least `1/8` in absolute value on the strip, and both sums converge uniformly there, to holomorphic functions (`Reduction/BlochLimit.lean`, `LGT.exists_dispersion_limit`). So `F - 3a` is their quotient.
+5. *Real momenta.* Every real `k` is a limit of momenta of the tori, so the bounds of section 6 for `ε_L(k) - ε_L(0)` hold for `F`.
+
+**Not shown.** `F` is a limit of energies in finite volumes. That its values belong to the spectrum of the Hamiltonian of the infinite system (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`) is not in Lean. Other `N` and `D`: step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
+
+## 8. What is known
 
 Yarotsky, arXiv:math-ph/0411042v1, treats `H₀ = Σ_x h_x` with `h_x ≥ 0` on single sites, possibly unbounded and on infinite-dimensional spaces, with a gap of at least one, and a perturbation by bounded terms `φ_x` of finite range. Theorem 1 there: if `sup ‖φ_x‖` is small, then for every finite volume `Spec(H_Λ - E_Λ) ⊂ ⋃_a {z : |z - a| ≤ c₂ sup ‖φ_x‖ a}`, `a ∈ Spec(H_{Λ,0})`, with `c₂` independent of the volume. This is the relative bound of section 1 for the spectrum as a set, uniformly in the volume, and it seems to apply to the pure gauge theory with the links as sites. Theorems 4 and 5 there treat, in infinite volume, a one-particle subspace with a real analytic dispersion relation, for an isolated non-degenerate eigenvalue of `h_x`, and the scattering of the particles.
 
@@ -128,6 +149,6 @@ Bachmann, Dybalski and Naaijkens, *Lieb-Robinson bounds, Arveson spectrum and Ha
 
 **Glueballs at strong coupling are known as particles in the Euclidean formulation, for `SU(2)`.** The papers are R. S. Schor, Nucl. Phys. B 222 (1983) 71, Nucl. Phys. B 231 (1984) 321 and Commun. Math. Phys. 92 (1984) 369. They could not be opened; what follows is the account in Faria da Veiga and O'Carroll, arXiv:2509.03513v2. There (`JMP_Resubmission_January_13_2026_YM_Charge_Conjugation_Elitzur_4D.tex`, line 214 and lines 636–644) Schor finds, for `SU(2)` in three Euclidean dimensions, a fixed lattice spacing and small `β = 1/g²`, one isolated one-glueball state with a dispersion curve and the mass `-4 ln β + r(β)`, `r` analytic, from the decay of the correlation of two plaquettes. For `SU(N)`, `N ≠ 2`, the same paper proves that the Hilbert space splits into two sectors of the charge conjugation, and expects one glueball in each. This agrees with the two orientations of section 3.
 
-Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`. The strong-coupling expansion of the Hamiltonian theory is old, and the value `1/21` may well be in it; this has not been checked. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
+Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`, and section 7 has the limit of an infinite volume for `SU(2)` in two dimensions. The strong-coupling expansion of the Hamiltonian theory is old, and the value `1/21` may well be in it; this has not been checked. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
 
 Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean; Dahmen, *Strong coupling expansion for scattering phases in hamiltonian lattice field theories II*, the scattering of the lightest glueballs of `SU(2)` in 2+1 dimensions to second order, not rigorous. A search of the arXiv listing for further papers of Schor on the lattice found none.

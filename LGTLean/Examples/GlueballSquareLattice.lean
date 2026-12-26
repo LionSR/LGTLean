@@ -441,7 +441,8 @@ plaquettes, `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and let
 `E_0, …, E_m`, and the basis `Φ_p` of the span of `Ψ_1, …, Ψ_m` with the hopping matrix `t`, as in
 `LGT.YangMills.exists_glueball_hopping`, and the entire function
 `ε = LGT.YangMills.glueballEnergy t` of `k ∈ ℂ²` has the properties listed in
-`LGT.YangMills.IsLinkBasis.IsSquareDispersion`. In particular, with `h = (2 Re β)² / (21 a)` and a real number `m_0`,
+`LGT.YangMills.IsLinkBasis.IsSquareDispersion`. In particular, with `h = (2 Re β)² / (21 a)` and a
+real number `m_0`,
 
 * `|ε(k) - (m_0 - 2 h (cos k_1 + cos k_2))| ≤ K' θ³ / a²` for `|Im k_1| + |Im k_2| ≤ 1 / 8`;
 * the energies `E_1, …, E_m` are the values of `ε` at the momenta of the torus;
