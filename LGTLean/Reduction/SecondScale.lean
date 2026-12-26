@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Reduction.FluxConversion
+import LGTLean.Reduction.FluxTwoSteps
 import LGTLean.Reduction.FluxWalls
 import LGTLean.Reduction.StageEnlarge
 
@@ -241,6 +242,28 @@ theorem IsFluxStage.exists_second_scale (hs : IsFluxStage h I J 𝒞 c a u T τ 
   refine ⟨_, by simpa using hconv, fun Y ↦ hs₂.isSelfAdjoint Y, ?_⟩
   refine hwt.mono hconv.nonneg le_rfl (le_of_eq ?_)
   ring
+
+omit [Fintype B'] in
+/-- The effective terms are self-adjoint. -/
+theorem isSelfAdjoint_effectiveTerms (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (hTs : ∀ X, IsSelfAdjoint (T X)) (X : Finset 𝔼) :
+    IsSelfAdjoint (effectiveTerms I hJ hh T X) := by
+  have hK : ∀ {T : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (X : Finset 𝔼),
+      IsSelfAdjoint (creatorPair h I T X) := fun X ↦ IsSelfAdjoint.add_star_self _
+  have hR : ∀ X, IsSelfAdjoint (diagonalPair h I T X) := fun X ↦ (hTs X).sub (hK X)
+  have hS : ∀ {T : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (X : Finset 𝔼),
+      star (fluxGenerator I hJ hh T X) = -fluxGenerator I hJ hh T X := fun X ↦
+    star_fluxGenerator hJ hh X
+  have hsm : ∀ {A : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {z : ℂ}, star z = z → IsSelfAdjoint A →
+      IsSelfAdjoint (z • A) := fun hz hA ↦ IsSelfAdjoint.smul hz hA
+  refine IsSelfAdjoint.add (IsSelfAdjoint.add (IsSelfAdjoint.add ?_ (IsSelfAdjoint.add ?_ ?_))
+    (IsSelfAdjoint.add ?_ ?_)) ?_
+  · exact hsm (by simp) (isSelfAdjoint_commFamily hS hK X)
+  · exact hsm (by simp) (isSelfAdjoint_iterate hS hR 2 X)
+  · exact hsm (by simp) (isSelfAdjoint_iterate hS hK 2 X)
+  · exact hsm (by simp) (isSelfAdjoint_iterate hS hR 3 X)
+  · exact hsm (by simp) (isSelfAdjoint_iterate hS hK 3 X)
+  · exact hsm (by simp) (isSelfAdjoint_commFamily hS hK X)
 
 end PatternGap
 
