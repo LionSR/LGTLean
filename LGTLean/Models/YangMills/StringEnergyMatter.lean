@@ -89,6 +89,25 @@ theorem pairEnergy_mul_le (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup 
   simp only [h2]
   exact h1
 
+include μ in
+/-- **There are gauge-invariant states with a static pair** whose vertices are joined by a path. -/
+theorem physical_pair_ne_bot [Nonempty n] (hD : Continuous D) (hU : ∀ g, D g ∈ unitaryGroup n ℂ)
+    (hT : IsColourBasis T) (hxy : x ≠ y) (hne : (system Λ matter).physical ≠ ⊥) (p : Λ.Path x y)
+    (bM : ∀ v, Module.Basis (κM v) ℂ (MM v)) :
+    (system Λ fun v ↦ (matter v).withStatic (pairRep D x y v)).physical ≠ ⊥ := by
+  obtain ⟨κ, b, ev, hb, hev, hev0, -⟩ := exists_haar_eigenbasis_finite μ hD hU hT
+  obtain ⟨Ψ, hΨ, hΨ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  refine (Submodule.ne_bot_iff _).2 ⟨_, pairTrial_mem_physical (matter := matter) hxy
+    (IsCovariant.wilsonLine (fun g ↦ ((system Λ matter).mem_physical_iff Ψ).1 hΨ g) p), fun h0 ↦ ?_⟩
+  have h1 := basisInner_pairTrial (bM := bM) (b := b) hxy
+    (fun q : n × n ↦ (system Λ matter).wilsonLine p q.1 q.2 Ψ)
+    (fun q : n × n ↦ (system Λ matter).wilsonLine p q.1 q.2 Ψ)
+  rw [h0, map_zero, Fintype.sum_prod_type, Finset.sum_comm] at h1
+  simp only [sum_basisInner_wilsonLine Λ μ hD hU matter bM hb] at h1
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, eq_comm, mul_eq_zero] at h1
+  exact h1.elim (fun h ↦ Fintype.card_ne_zero (by exact_mod_cast h)) fun h ↦
+    hΨ0 ((basisInner_self_eq_zero_iff _).1 h)
+
 /-! ### The string -/
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
