@@ -364,6 +364,168 @@ theorem mean_insertion_eq (hL : 1 < L) {κ b J s : ℝ} (hκ : 0 < κ) (hb : 0 �
   simp only [coupledWeight_reversed ht0 hflip]
   rfl
 
+/-! ### The limit of small time steps -/
+
+theorem transpose_flipMatrix (c : 𝒞) : (flipMatrix c)ᵀ = flipMatrix c := by
+  ext g g'
+  rw [transpose_apply, flipMatrix_apply, flipMatrix_apply]
+  have hc : c * c = 1 := funext fun _ ↦ Int.units_mul_self _
+  refine if_congr ⟨?_, ?_⟩ rfl rfl <;> rintro rfl <;> rw [mul_assoc, hc, mul_one]
+
+theorem transpose_localMatrix (G F : Finset ((ZMod L × ZMod L) × Bool)) :
+    (localMatrix G F)ᵀ = flipMatrix (flipOn F) * diagonal (signProduct G) := by
+  rw [localMatrix, transpose_mul, diagonal_transpose, transpose_flipMatrix]
+
+/-- The transfer matrix with the time step `1/(m + 1)`. -/
+def fineStep (L : ℕ) [NeZero L] (κ b J s : ℝ) (m : ℕ) :
+    Matrix ((ZMod L × ZMod L) × Bool → ℤˣ) ((ZMod L × ZMod L) × Bool → ℤˣ) ℝ :=
+  stepMatrix L (1 / ((m : ℝ) + 1) * κ) (1 / ((m : ℝ) + 1) * b) (1 / ((m : ℝ) + 1) * J)
+    (1 / ((m : ℝ) + 1) * s)
+
+theorem fineStep_eq (κ b J s : ℝ) (m : ℕ) : fineStep L κ b J s m =
+    NormedSpace.exp ((1 / ((m : ℝ) + 1)) • (diagonal (diagonalPart b s) : Matrix 𝒞 𝒞 ℝ)) *
+      NormedSpace.exp ((1 / ((m : ℝ) + 1)) • flipPart κ J) := by
+  set δ : ℝ := 1 / ((m : ℝ) + 1)
+  have h1 : δ • (diagonal (diagonalPart b s) : Matrix 𝒞 𝒞 ℝ) =
+      diagonal (diagonalPart (δ * b) (δ * s)) := by
+    rw [← diagonal_smul]
+    congr 1
+    funext g
+    simp only [Pi.smul_apply, diagonalPart, smul_eq_mul]
+    ring
+  have h2 : δ • flipPart (L := L) κ J = flipPart (δ * κ) (δ * J) := by
+    rw [flipPart, flipPart, smul_add, smul_smul, smul_smul]
+  rw [h1, h2]
+  rfl
+
+/-- One step tends to the identity. -/
+theorem tendsto_fineStep (κ b J s : ℝ) :
+    Tendsto (fun m ↦ fineStep L κ b J s m) atTop (𝓝 1) := by
+  have h0 : Tendsto (fun m : ℕ ↦ 1 / ((m : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have h1 : ∀ A : Matrix 𝒞 𝒞 ℝ, Tendsto (fun m : ℕ ↦ NormedSpace.exp ((1 / ((m : ℝ) + 1)) • A))
+      atTop (𝓝 1) := fun A ↦ by
+    have h2 := ((NormedSpace.exp_continuous (𝔸 := Matrix 𝒞 𝒞 ℝ)).tendsto _).comp
+      (h0.smul_const A)
+    rwa [zero_smul, NormedSpace.exp_zero] at h2
+  have h2 := (h1 (diagonal (diagonalPart b s))).mul (h1 (flipPart κ J))
+  rw [mul_one] at h2
+  exact h2.congr fun m ↦ (fineStep_eq κ b J s m).symm
+
+/-- The steps of the time `T`. -/
+theorem tendsto_fineStep_pow (κ b J s : ℝ) (T : ℕ) :
+    Tendsto (fun m ↦ fineStep L κ b J s m ^ (T * (m + 1))) atTop
+      (𝓝 (NormedSpace.exp ((T : ℝ) • (diagonal (diagonalPart b s) + flipPart (L := L) κ J)))) := by
+  have h1 := (tendsto_trotter_real (diagonal (diagonalPart b s)) (flipPart (L := L) κ J)).pow T
+  have h2 : NormedSpace.exp (diagonal (diagonalPart b s) + flipPart (L := L) κ J) ^ T =
+      NormedSpace.exp ((T : ℝ) • (diagonal (diagonalPart b s) + flipPart (L := L) κ J)) := by
+    rw [← Matrix.exp_nsmul, Nat.cast_smul_eq_nsmul]
+  rw [h2] at h1
+  exact h1.congr fun m ↦ by rw [← pow_mul, mul_comm, fineStep_eq]
+
+/-- A few steps less do not matter. -/
+theorem tendsto_fineStep_pow_sub (κ b J s : ℝ) {T : ℕ} (hT : 0 < T) (j : ℕ) :
+    Tendsto (fun m ↦ fineStep L κ b J s m ^ (T * (m + 1) - j)) atTop
+      (𝓝 (NormedSpace.exp ((T : ℝ) • (diagonal (diagonalPart b s) + flipPart (L := L) κ J)))) := by
+  -- the inverse of a step
+  set A : Matrix 𝒞 𝒞 ℝ := diagonal (diagonalPart b s)
+  set B : Matrix 𝒞 𝒞 ℝ := flipPart κ J
+  set R : ℕ → Matrix 𝒞 𝒞 ℝ := fun m ↦ NormedSpace.exp (-((1 / ((m : ℝ) + 1)) • B)) *
+    NormedSpace.exp (-((1 / ((m : ℝ) + 1)) • A)) with hR
+  have hinv : ∀ X : Matrix 𝒞 𝒞 ℝ, NormedSpace.exp X * NormedSpace.exp (-X) = 1 := fun X ↦ by
+    rw [← Matrix.exp_add_of_commute _ _ (Commute.neg_right (Commute.refl X)), add_neg_cancel,
+      NormedSpace.exp_zero]
+  have hSR : ∀ m, fineStep L κ b J s m * R m = 1 := fun m ↦ by
+    rw [fineStep_eq, hR]
+    dsimp only
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (NormedSpace.exp ((1 / ((m : ℝ) + 1)) • B)), hinv,
+      Matrix.one_mul, hinv]
+  have h0 : Tendsto (fun m : ℕ ↦ 1 / ((m : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have h1 : ∀ X : Matrix 𝒞 𝒞 ℝ, Tendsto (fun m : ℕ ↦
+      NormedSpace.exp (-((1 / ((m : ℝ) + 1)) • X))) atTop (𝓝 1) := fun X ↦ by
+    have h2 := ((NormedSpace.exp_continuous (𝔸 := Matrix 𝒞 𝒞 ℝ)).tendsto _).comp
+      (h0.smul_const X).neg
+    rwa [zero_smul, neg_zero, NormedSpace.exp_zero] at h2
+  have hRlim : Tendsto (fun m ↦ R m ^ j) atTop (𝓝 1) := by
+    have h2 := ((h1 B).mul (h1 A)).pow j
+    rwa [mul_one, one_pow] at h2
+  have h2 := (tendsto_fineStep_pow (L := L) κ b J s T).mul hRlim
+  rw [mul_one] at h2
+  refine h2.congr' ?_
+  filter_upwards [eventually_ge_atTop j] with m hm
+  have h3 : j ≤ T * (m + 1) := by nlinarith
+  have h4 : ∀ i, fineStep L κ b J s m ^ i * R m ^ i = 1 := fun i ↦ by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      rw [pow_succ, pow_succ', mul_assoc, ← mul_assoc _ (R m) (R m ^ i), hSR, one_mul, ih]
+  conv_lhs => rw [← Nat.sub_add_cancel h3, pow_add, mul_assoc, h4, mul_one]
+
+/-- **The limit of two local operators at the distance `T`** in the time `2 T`. -/
+theorem tendsto_trace_word (κ b J s : ℝ) {T : ℕ} (hT : 0 < T)
+    (G₀ F₀ G₁ F₁ : Finset ((ZMod L × ZMod L) × Bool)) :
+    Tendsto (fun m ↦ (wordMatrix (fineStep L κ b J s m) G₀ F₀ G₁ F₁ (T * (m + 1) - 2)
+        (T * (m + 1) - 1)).trace / (fineStep L κ b J s m ^ (2 * T * (m + 1))).trace) atTop
+      (𝓝 ((localMatrix G₀ F₀ * NormedSpace.exp ((T : ℝ) •
+          (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) * (localMatrix G₁ F₁)ᵀ *
+        NormedSpace.exp ((T : ℝ) • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace /
+        (NormedSpace.exp ((T : ℝ) • (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e)) *
+          NormedSpace.exp ((T : ℝ) •
+            (chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e))).trace)) := by
+  set A : Matrix 𝒞 𝒞 ℝ := diagonal (diagonalPart b s) with hA
+  set B : Matrix 𝒞 𝒞 ℝ := flipPart κ J with hB
+  set E := NormedSpace.exp ((T : ℝ) • (A + B)) with hE
+  set M := chargedMatrix (L := L) κ b J + s • ∑ e, linkZMatrix e with hM
+  -- the constant in the exponent cancels
+  set c := κ * Fintype.card ((ZMod L × ZMod L) × Bool) with hc
+  have hexp : NormedSpace.exp ((T : ℝ) • M) = Real.exp (-(T * c)) • E := by
+    have h1 : NormedSpace.exp ((-(T * c)) • (1 : Matrix 𝒞 𝒞 ℝ)) = Real.exp (-(T * c)) • 1 := by
+      rw [smul_one_eq_diagonal, Matrix.exp_diagonal, smul_one_eq_diagonal]
+      congr 1
+      funext i
+      rw [Pi.coe_exp, Real.exp_eq_exp_ℝ]
+    rw [hM, chargedMatrix_add_eq, show (T : ℝ) • (A + B - c • (1 : Matrix 𝒞 𝒞 ℝ)) =
+      (T : ℝ) • (A + B) + (-(T * c)) • (1 : Matrix 𝒞 𝒞 ℝ) by module,
+      Matrix.exp_add_of_commute _ _ ((Commute.one_right _).smul_right _), h1, mul_smul_comm,
+      mul_one]
+  have hMh : M.IsHermitian := TraceSpectrum.isHermitian_perturbed (isHermitian_chargedMatrix κ b J)
+    isHermitian_sum_linkZMatrix s
+  have hZM : (NormedSpace.exp ((T : ℝ) • M) * NormedSpace.exp ((T : ℝ) • M)).trace ≠ 0 := by
+    rw [← Matrix.exp_add_of_commute _ _ (Commute.refl _), ← add_smul]
+    exact (hMh.smul (IsSelfAdjoint.all ((T : ℝ) + T))).trace_exp_pos.ne'
+  have hZE : (E * E).trace ≠ 0 := fun h ↦ hZM (by
+    rw [hexp, smul_mul_smul_comm, trace_smul, h, smul_zero])
+  have h1 : (localMatrix G₀ F₀ * NormedSpace.exp ((T : ℝ) • M) * (localMatrix G₁ F₁)ᵀ *
+      NormedSpace.exp ((T : ℝ) • M)).trace /
+        (NormedSpace.exp ((T : ℝ) • M) * NormedSpace.exp ((T : ℝ) • M)).trace =
+      (localMatrix G₀ F₀ * E * (localMatrix G₁ F₁)ᵀ * E).trace / (E * E).trace := by
+    rw [hexp]
+    have hw : Real.exp (-(T * c)) ≠ 0 := (Real.exp_pos _).ne'
+    generalize Real.exp (-(T * c)) = w at hw
+    simp only [mul_smul_comm, smul_mul_assoc, trace_smul, smul_eq_mul]
+    rw [mul_div_mul_left _ _ hw, mul_div_mul_left _ _ hw]
+  rw [h1, transpose_localMatrix]
+  have hS := tendsto_fineStep (L := L) κ b J s
+  have hP := fun j ↦ tendsto_fineStep_pow_sub (L := L) κ b J s hT j
+  have h2T : 0 < 2 * T := by omega
+  have hden := tendsto_fineStep_pow (L := L) κ b J s (2 * T)
+  have hEE : NormedSpace.exp (((2 * T : ℕ) : ℝ) • (A + B)) = E * E := by
+    rw [hE, ← Matrix.exp_add_of_commute _ _ (Commute.refl _), ← add_smul]
+    congr 2
+    push_cast
+    ring
+  rw [← hA, ← hB, hEE] at hden
+  have hword := (((((hS.mul_const (flipMatrix (flipOn F₀))).const_mul
+    (diagonal (signProduct G₀))).mul (hP 2)).mul (hS.mul_const (flipMatrix (flipOn F₁)))).mul
+      (hS.const_mul (diagonal (signProduct G₁)))).mul (hP 1)
+  have hc2 : Continuous fun M : Matrix 𝒞 𝒞 ℝ ↦ M.trace := continuous_id.matrix_trace
+  have hnum := (hc2.tendsto _).comp hword
+  refine Tendsto.div (hnum.mono_right (congrArg 𝓝 ?_).le) ((hc2.tendsto _).comp hden) hZE
+  rw [one_mul, one_mul, mul_one, localMatrix]
+  simp only [mul_assoc]
+  rfl
+
 end LGT.Z2
 
 end
