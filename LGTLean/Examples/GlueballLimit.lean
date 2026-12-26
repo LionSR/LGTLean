@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballProjections
+import LGTLean.Reduction.LimitVectors
 
 /-!
 # The created states of glueballs on larger and larger tori
@@ -145,11 +146,18 @@ def torusVector (o : κ) (P : I → ℕ) [∀ i, NeZero (P i)]
       ℓ²(((Fin D → ZMod (P i)) → Unit) × ((Fin D → ZMod (P i)) × Fin D → κ), ℂ) :=
   localVector o (torusLinkEmb (torusCorner (P i) D) (P i)) (Ω i)
 
+/-- A Wilson loop around a plaquette of `ℤ^D`, as a local operator. -/
+def IsLinkBasis.localPlaquette (hb : IsLinkBasis μ continuous_specialUnitaryHom
+    specialUnitaryHom_mem_unitaryGroup T b ev o c) (x : Fin D → ℤ)
+    (q : {μν : Fin D × Fin D // μν.1 < μν.2}) : localOperators D κ :=
+  ⟨hb.loopOperator (intPlaquetteSteps x q.val.1 q.val.2), mem_localOperators.2
+    ⟨_, hb.loopOperator_mem fun _ ht ↦ List.mem_toFinset.2 (List.mem_map_of_mem ht)⟩⟩
+
 omit [DecidableEq ι'] in
 /-- **The projections of the created states are asymptotically local**, and so are their images
-under `H - E_0 - 3 a`. -/
-theorem IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal (hP : Tendsto P l atTop)
-    (h5 : ∀ i, 5 ≤ P i)
+under `H - E_0 - 3 a`. The local operators are given by an arbitrary common core that contains the
+created states `tr U_p Ω`. -/
+theorem IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal
     (h : ∀ i, hb.IsGlueballBand (fun _ ↦ β) a θ K g (Ψ i) (E i) (Φ i) (t i) (lam i))
     (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) D c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
     (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
@@ -169,8 +177,16 @@ theorem IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal (hP : Tendsto P l atTop
         (((U i).rotate (E i 0)).rotate (3 * a)).isSelfAdjoint_generator.resolventI hr w ∈
           (invariantLinks b (hypercubicTorus (P i) D)).comap
             (linkFunctions o (Fin D → ZMod (P i)) ((Fin D → ZMod (P i)) × Fin D)).toLinearMap)
+    {𝒜 : Type*} [AddCommGroup 𝒜] [Module ℂ 𝒜]
+    {v : ∀ i, 𝒜 →ₗ[ℂ] ℓ²(((Fin D → ZMod (P i)) → Unit) × ((Fin D → ZMod (P i)) × Fin D → κ), ℂ)}
+    (hc : ∀ r : ℝ, r ≠ 0 →
+      IsLocalCore l v (fun i ↦ (((U i).rotate (E i 0)).rotate (3 * a)).generator) r)
     {g' y : ∀ i, ConfigL2 ((Fin D → ZMod (P i)) × Fin D) κ} (x : Fin D → ℤ)
-    (q : {μν : Fin D × Fin D // μν.1 < μν.2})
+    (q : {μν : Fin D × Fin D // μν.1 < μν.2}) {X : 𝒜}
+    (hX : ∀ᶠ i in l, v i X = latticeOperator o (Fin D → ZMod (P i))
+      (torusLinkEmb (torusCorner (P i) D) (P i)) (hb.loopOperator
+        ((hypercubicSquares (P i) D (torusPoint (P i) x, q)).2.steps.map
+          (Prod.map (torusLinkEmb (torusCorner (P i) D) (P i)) id))) (Ω i))
     (hg' : ∀ i, g' i ∈ Submodule.span ℂ (Set.range (Φ i)))
     (hy : ∀ i, y i ∈ Submodule.span ℂ (Set.range (Φ i)))
     (hgo : ∀ i, ∀ w ∈ Submodule.span ℂ (Set.range (Φ i)),
@@ -179,40 +195,40 @@ theorem IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal (hP : Tendsto P l atTop
       (∑ p : PlaquetteIndex (P i) D,
         hb.magneticOperator β (hypercubicSquares (P i) D p).2.steps) (g' i) k -
           ((E i 0 + 3 * a : ℝ) : ℂ) * g' i k) :
-    IsAsymptoticallyLocal l (torusVector o P Ω)
+    IsAsymptoticallyLocal l v
         (fun i ↦ z i • (linkEquiv o (Fin D → ZMod (P i)) _).symm (g' i)) ∧
-      IsAsymptoticallyLocal l (torusVector o P Ω)
+      IsAsymptoticallyLocal l v
         (fun i ↦ z i • (linkEquiv o (Fin D → ZMod (P i)) _).symm (y i)) := by
   classical
   have ha := hs.electric_pos
   have hδ : 0 ≤ K * θ := by positivity
   have hγ : 0 < bandGap a g := mul_pos ha (lt_min (by norm_num) (by positivity))
   have hA := fun i ↦ (((U i).rotate (E i 0)).rotate (3 * a)).isSelfAdjoint_generator
-  have hbox : ∀ y : Fin D → ℤ, ∀ m, ∀ᶠ i in l, InBox (torusCorner (P i) D) (P i) m y :=
-    eventually_inBox_torusCorner hP
-  have hc : ∀ r : ℝ, r ≠ 0 → IsLocalCore l (torusVector o P Ω)
-      (fun i ↦ (((U i).rotate (E i 0)).rotate (3 * a)).generator) r := fun r hr ↦
-    hb.isLocalCore hs (fun i ↦ agreesOnBox_hypercubicTorus (torusCorner (P i) D) (P i))
-      (fun i ↦ length_hypercubicSquares_le) (fun i ↦ by
-        have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
-        exact card_filter_mem_links_hypercubicSquares_le) hΩ hbox hU (3 * a) hr
   have hB := fun i ↦ (h i).isIsolatedBand ha hg hsm (hU i)
   have hsp := fun i ↦ (h i).exists_split (hU i) (torusLinkEmb (torusCorner (P i) D) (P i)) (hΩz i)
     (torusPoint (P i) x, q) (hg' i) (hy i) (hgo i) (hgy i)
-  -- the created state as a local operator on the ground state
-  have hX : hb.loopOperator (intPlaquetteSteps x q.val.1 q.val.2) ∈ localOperators D κ :=
-    mem_localOperators.2 ⟨_, hb.loopOperator_mem fun t ht ↦
-      List.mem_toFinset.2 (List.mem_map_of_mem ht)⟩
   refine isAsymptoticallyLocal_band_part hA hc hδ hγ hsm' hB hF (fun i ↦ (hsp i).1)
-    (fun i ↦ (hsp i).2.1) (fun i ↦ (hsp i).2.2.1) (fun i ↦ (hsp i).2.2.2) (X := ⟨_, hX⟩)
-    (C := 2) ((hbox x 1).mono fun i hi ↦ ?_) (.of_forall fun i ↦ ?_)
-  · change latticeOperator o _ _ _ (Ω i) = _
+    (fun i ↦ (hsp i).2.1) (fun i ↦ (hsp i).2.2.1) (fun i ↦ (hsp i).2.2.2) hX
+    (C := 2) (.of_forall fun i ↦ ?_)
+  rw [← (linkFunctions o (Fin D → ZMod (P i)) ((Fin D → ZMod (P i)) × Fin D)).norm_map,
+    hb.linkFunctions_latticeOperator_loop]
+  refine ((hb.loopOperator _).le_of_opNorm_le (hb.norm_loopOperator_le _) _).trans ?_
+  rw [LinearIsometry.norm_map, (hΩ i).norm_eq_one, Fintype.card_fin]
+  norm_num
+
+omit [μ.IsMulLeftInvariant] [DecidableEq ι'] in
+/-- The plaquettes of `ℤ^D` on large tori. -/
+theorem eventually_torusVector_localPlaquette (hP : Tendsto P l atTop)
+    (Ω : ∀ i, ℓ²(((Fin D → ZMod (P i)) → Unit) × ((Fin D → ZMod (P i)) × Fin D → κ), ℂ))
+    (x : Fin D → ℤ) (q : {μν : Fin D × Fin D // μν.1 < μν.2}) :
+    ∀ᶠ i in l, torusVector o P Ω i (hb.localPlaquette x q) = latticeOperator o
+      (Fin D → ZMod (P i)) (torusLinkEmb (torusCorner (P i) D) (P i)) (hb.loopOperator
+        ((hypercubicSquares (P i) D (torusPoint (P i) x, q)).2.steps.map
+          (Prod.map (torusLinkEmb (torusCorner (P i) D) (P i)) id))) (Ω i) :=
+  (eventually_inBox_torusCorner hP x 1).mono fun i hi ↦ by
+    change latticeOperator o _ _ _ (Ω i) = _
     rw [map_steps_torusPoint hi]
-  · rw [← (linkFunctions o (Fin D → ZMod (P i)) ((Fin D → ZMod (P i)) × Fin D)).norm_map,
-      hb.linkFunctions_latticeOperator_loop]
-    refine ((hb.loopOperator _).le_of_opNorm_le (hb.norm_loopOperator_le _) _).trans ?_
-    rw [LinearIsometry.norm_map, (hΩ i).norm_eq_one, Fintype.card_fin]
-    norm_num
+    rfl
 
 end Family
 
@@ -257,10 +273,17 @@ theorem exists_tendsto_projections {ι : Type*} {d : ι → Type*} [∀ J, Finty
     linarith
   choose Ω z U hΩ hz hΩz hU using fun i ↦
     (h i).exists_groundVector (h5 i) hT hs hg hsm hKθ
-  have key := fun x q ↦ IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal hP h5 h hs hg hK hθ hsm
+  have hc : ∀ r : ℝ, r ≠ 0 → IsLocalCore l (torusVector o P Ω)
+      (fun i ↦ (((U i).rotate (E i 0)).rotate (3 * a)).generator) r := fun r hr ↦
+    hb.isLocalCore hs (fun i ↦ agreesOnBox_hypercubicTorus (torusCorner (P i) D) (P i))
+      (fun i ↦ length_hypercubicSquares_le) (fun i ↦ by
+        have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
+        exact card_filter_mem_links_hypercubicSquares_le) hΩ (eventually_inBox_torusCorner hP) hU
+      (3 * a) hr
+  have key := fun x q ↦ IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal h hs hg hK hθ hsm
     hsm' hΩ hΩz hU (fun r hr i w hw ↦ hb.resolventI_mem_invariant hR (hypercubicSquares (P i) D)
-      (fun _ ↦ β) (hU i) _ _ _ hr hw) x q (fun i ↦ hg' i _) (fun i ↦ hy i _) (fun i ↦ hgo i _)
-      fun i ↦ hgy i _
+      (fun _ ↦ β) (hU i) _ _ _ hr hw) hc x q (eventually_torusVector_localPlaquette hP Ω x q)
+      (fun i ↦ hg' i _) (fun i ↦ hy i _) (fun i ↦ hgo i _) fun i ↦ hgy i _
   have hin : ∀ i (u w : ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J)),
       ⟪z i • (linkEquiv o (Fin D → ZMod (P i)) _).symm u,
         z i • (linkEquiv o (Fin D → ZMod (P i)) _).symm w⟫_ℂ = ⟪u, w⟫_ℂ := fun i u w ↦ by
@@ -283,7 +306,9 @@ theorem exists_tendsto_projections {ι : Type*} {d : ι → Type*} [∀ J, Finty
 /-- **Wave packets of glueballs in infinite volume.** Let `w = Σ_j c_j g'_{p_j}` for finitely many
 plaquettes `p_j` of `ℤ^D`, and `w' = (H - E_0 - e) w`, on the tori. If `r ≤ ‖w‖` and `‖w'‖ ≤ s` on
 all large tori, then the Hamiltonian `H` of the infinite lattice, with the ground state energy zero,
-has a vector `x` with `‖x‖ ≥ r - ε` and `‖(H - e) x‖ ≤ s + ε`. -/
+has a vector `x` with `‖x‖ ≥ r - ε` and `‖(H - e) x‖ ≤ s + ε`. It belongs to every closed subspace
+`M` that is invariant under the dynamics and contains the vectors `tr U_p Ω`, for instance to the
+gauge-invariant sector. -/
 theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)]
     [∀ J, DecidableEq (d J)] {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d}
     {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C : ι → ℝ}
@@ -310,12 +335,15 @@ theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, 
       (∑ p : PlaquetteIndex (P i) D,
         hb.magneticOperator β (hypercubicSquares (P i) D p).2.steps) (g' i p) k -
           ((E i 0 + 3 * a : ℝ) : ℂ) * g' i p k)
+    {M : Submodule ℂ (hb.infiniteVolumeFunctional hs).GNS} [CompleteSpace M]
+    (hM : (hb.vacuumFlow hs).Preserves M)
+    (hMl : ∀ x q, hb.localVacuumVector hs (hb.localPlaquette x q) ∈ M)
     {J : Type*} [Fintype J] (x : J → Fin D → ℤ) (q : J → {μν : Fin D × Fin D // μν.1 < μν.2})
     (r : J → ℂ) (e : ℝ) {A B ε : ℝ}
     (hA : ∀ᶠ i in l, A ≤ ‖∑ j, r j • g' i (torusPoint (P i) (x j), q j)‖)
     (hB : ∀ᶠ i in l, ‖∑ j, r j • (y i (torusPoint (P i) (x j), q j) -
       ((e - 3 * a : ℝ) : ℂ) • g' i (torusPoint (P i) (x j), q j))‖ ≤ B) (hε : 0 < ε) :
-    ∃ u w, (u, w) ∈ ((hb.vacuumFlow hs).rotate e).generator.graph ∧ A - ε ≤ ‖u‖ ∧
+    ∃ u w, (u, w) ∈ ((hb.vacuumFlow hs).rotate e).generator.graph ∧ u ∈ M ∧ A - ε ≤ ‖u‖ ∧
       ‖w‖ ≤ B + ε := by
   classical
   have ha := hs.electric_pos
@@ -324,10 +352,27 @@ theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, 
     linarith
   choose Ω z U hΩ hz hΩz hU using fun i ↦
     (h i).exists_groundVector (h5 i) hT hs hg hsm hKθ
-  have key := fun x q ↦ IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal hP h5 h hs hg hK hθ hsm
+  have hbox := fun i ↦ agreesOnBox_hypercubicTorus (torusCorner (P i) D) (P i)
+  have hcard : ∀ i e, (Finset.univ.filter fun p ↦
+      e ∈ (hypercubicSquares (P i) D p).2.links).card ≤ 2 * (D - 1) := fun i ↦ by
+    have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
+    exact card_filter_mem_links_hypercubicSquares_le
+  have hcc := fun (e r : ℝ) (hr : r ≠ 0) (Y : localOperators D (Σ J, d J × d J)) (ε : ℝ)
+    (hε : ε > 0) ↦ hb.exists_common_core hs hbox (fun i ↦ length_hypercubicSquares_le) hcard hΩ
+      (eventually_inBox_torusCorner hP) hU e hr Y hε
+  have hsa := fun (e : ℝ) i ↦ (((U i).rotate (E i 0)).rotate e).isSelfAdjoint_generator
+  have hsa' := fun e : ℝ ↦ ((hb.vacuumFlow hs).rotate e).isSelfAdjoint_generator
+  have hMr := fun (e r : ℝ) (hr : r ≠ 0) x (hx : x ∈ M) ↦
+    (hM.rotate e).resolventI_mem (hsa' e) hr hx
+  have key := fun x q ↦ IsLinkBasis.IsGlueballBand.isAsymptoticallyLocal h hs hg hK hθ hsm
     hsm' hΩ hΩz hU (fun r hr i w hw ↦ hb.resolventI_mem_invariant hR (hypercubicSquares (P i) D)
-      (fun _ ↦ β) (hU i) _ _ _ hr hw) x q (fun i ↦ hg' i _) (fun i ↦ hy i _) (fun i ↦ hgo i _)
-      fun i ↦ hgy i _
+      (fun _ ↦ β) (hU i) _ _ _ hr hw)
+      (v := familyVector l (torusVector o P Ω) (hb.localVacuumVector hs) M)
+      (fun r hr ↦ isLocalCore_limitFamilies (hsa (3 * a)) (hsa' (3 * a)) hr (hcc (3 * a) r hr)
+        (hMr (3 * a) r hr)) x q
+      (X := ⟨fun i ↦ torusVector o P Ω i (hb.localPlaquette x q), _, hMl x q, .of_local _⟩)
+      (eventually_torusVector_localPlaquette hP Ω x q)
+      (fun i ↦ hg' i _) (fun i ↦ hy i _) (fun i ↦ hgo i _) fun i ↦ hgy i _
   have hgr := fun i p ↦ ((h i).exists_split (hU i) (torusLinkEmb (torusCorner (P i) D) (P i))
     (hΩz i) p (hg' i p) (hy i p) (hgo i p) (hgy i p)).2.2.2
   let Θ : ∀ i, ConfigL2 ((Fin D → ZMod (P i)) × Fin D) (Σ J, d J × d J) → _ := fun i u ↦
@@ -335,11 +380,9 @@ theorem exists_mem_graph_of_projections {ι : Type*} {d : ι → Type*} [∀ J, 
   have hn : ∀ i u, ‖Θ i u‖ = ‖u‖ := fun i u ↦ by
     simp only [Θ]
     rw [norm_smul, hz, one_mul, LinearIsometryEquiv.norm_map]
-  refine hb.exists_mem_graph_of_isAsymptoticallyLocal hs
-    (fun i ↦ agreesOnBox_hypercubicTorus (torusCorner (P i) D) (P i))
-    (fun i ↦ length_hypercubicSquares_le) (fun i ↦ by
-      have : Fact (1 < P i) := ⟨by have := h5 i; omega⟩
-      exact card_filter_mem_links_hypercubicSquares_le) hΩ (eventually_inBox_torusCorner hP) hU e
+  refine exists_mem_graph_of_limitFamilies (hsa e) (hsa' e)
+    (hb.tendsto_norm_localVector hs hbox (fun i ↦ length_hypercubicSquares_le) hcard hΩ
+      (eventually_inBox_torusCorner hP)) (hcc e 1 one_ne_zero) (hMr e 1 one_ne_zero)
     (y := fun i ↦ ∑ j, r j • Θ i (g' i (torusPoint (P i) (x j), q j)))
     (y' := fun i ↦ ∑ j, r j • (Θ i (y i (torusPoint (P i) (x j), q j)) -
       ((e - 3 * a : ℝ) : ℂ) • Θ i (g' i (torusPoint (P i) (x j), q j))))

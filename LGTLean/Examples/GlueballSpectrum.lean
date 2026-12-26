@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.GlueballInfiniteDispersion
+import LGTLean.Models.YangMills.GaugeInvariantLoops
 import LGTLean.Net.ApproximateEigenvector
 import LGTLean.Reduction.WavePacket
 
@@ -13,24 +14,28 @@ import LGTLean.Reduction.WavePacket
 For `SU(2)` in two dimensions at strong coupling let `F(k)` be the dispersion relation of the
 glueball in infinite volume (`LGTLean/Examples/GlueballInfiniteDispersion.lean`), and let `H` be the
 Hamiltonian of the infinite lattice, the generator of the dynamics in the Hilbert space of the
-vacuum `Ω`, which is the closure of `O Ω ↦ [H, O] Ω` for local operators `O`. Then `F(k)` is in the
-spectrum of `H` for every real momentum `k`
-(`LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet`), and
+vacuum `Ω`. The gauge-invariant sector is the closed span of the vectors `X Ω` with gauge-invariant
+quasi-local operators `X`. For every real momentum `k` the energy `F(k)` is in the spectrum of the
+restriction of `H` to this sector
+(`LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow`), and so in the
+spectrum of `H` (`LGT.YangMills.IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet`).
 `LGT.YangMills.exists_glueball_dispersion_infinite` collects the results.
 
 *Proof.* Let `g_x` be the projection on the band of the state `tr U_p Ψ_0`, `p` the plaquette at
 `x`, on a torus. The wave packet `w = ∑_x e^{i k₀ · x} g_x` over a box with `N²` points has a norm
-of at least `N / 3`, and `‖(H - E_0 - F(k₀)) w‖² ≤ B (ε N² + 4 C N)` with constants that do not depend
-on the period of the torus, since the energies of the band are close to `F(k)` and `F` is continuous
-(`LGT.norm_wavePacket_sq_le`). For large `N` this is an approximate eigenvector. The box is fixed,
-so `w` is approximated by a local operator on the ground state, uniformly in the period, and the
-Hamiltonian of the infinite lattice has an approximate eigenvector as well
+of at least `N / 3`, and `‖(H - E_0 - F(k₀)) w‖² ≤ B (ε N² + 4 C N)` with constants that do not
+depend on the period of the torus, since the energies of the band are close to `F(k)` and `F` is
+continuous (`LGT.norm_wavePacket_sq_le`). For large `N` this is an approximate eigenvector. The box
+is fixed, so `w` is approximated by a local operator on the ground state, uniformly in the period,
+and the Hamiltonian of the infinite lattice has an approximate eigenvector as well
 (`LGT.YangMills.exists_mem_graph_of_projections`).
 
-`H` acts on the vectors `O Ω` for all local operators `O`, not only the gauge-invariant ones. It is
-not proved here that the approximate eigenvectors can be chosen gauge invariant, that `H` has no
-other spectrum near the values of `F`, or that there is a one-particle subspace in the Hilbert space
-of the infinite lattice.
+*Gauge invariance.* `g_x` is a limit of functions of `H` applied to `tr U_p Ψ_0`. The vector `tr U_p
+Ω` is in the gauge-invariant sector, which the resolvents of `H` preserve, so the approximate
+eigenvector can be chosen in the sector (`LGT.exists_mem_graph_of_limitFamilies`).
+
+It is not proved here that `H` has no other spectrum near the values of `F` in the sector, or that
+there is a one-particle subspace on which `H` is the multiplication by `F`.
 -/
 
 open Filter Matrix ManyBody MeasureTheory Topology LGT.CompactGroup LGT.FluxTail LGT.PatternGap
@@ -274,10 +279,11 @@ variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
   {hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b
     (fun k ↦ C k.1) o c}
 
-/-- **The dispersion relation belongs to the spectrum of the infinite system**: for every real
-momentum `k` the energy `F(k)` is in the spectrum of the generator of the dynamics in the Hilbert
-space of the vacuum of the infinite lattice. -/
-theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 → ℂ) → ℂ}
+/-- **Approximate eigenvectors of the infinite system** for the energy `F(k)` at a real momentum
+`k`. They belong to every closed subspace `M` of the Hilbert space of the vacuum `Ω` that is invariant
+under the dynamics and contains the vectors `tr U_p Ω`. -/
+theorem IsLinkBasis.IsInfiniteDispersion.exists_approximate_eigenvector {K' : ℝ}
+    {F : (Fin 2 → ℂ) → ℂ}
     (hF : hb.IsInfiniteDispersion β a θ K g K' F) (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
     (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
     (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
@@ -287,8 +293,12 @@ theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 
       (E : Fin (m + 1) → ℝ)
       (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
       (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
-      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k₀ : Fin 2 → ℝ) :
-    (F fun μ ↦ k₀ μ) ∈ spectrumSet (hb.vacuumFlow hs).generator := by
+      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k₀ : Fin 2 → ℝ)
+    {M : Submodule ℂ (hb.infiniteVolumeFunctional hs).GNS} [CompleteSpace M]
+    (hM : (hb.vacuumFlow hs).Preserves M)
+    (hMl : ∀ x q, hb.localVacuumVector hs (hb.localPlaquette x q) ∈ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ u w, (u, w) ∈ (hb.vacuumFlow hs).generator.graph ∧ u ∈ M ∧ u ≠ 0 ∧
+      ‖w - (F fun μ ↦ k₀ μ) • u‖ ≤ ε * ‖u‖ := by
   classical
   have ha := hs.electric_pos
   have hη : 0 ≤ K * (θ / a) := by positivity
@@ -298,8 +308,6 @@ theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 
   set z : ℝ := (F fun μ ↦ k₀ μ).re with hz
   have hFz : (F fun μ ↦ k₀ μ) = z :=
     (Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 (hF.im_eq_zero k₀))).symm
-  refine mem_spectrumSet_of_approx (hb.vacuumFlow hs).isSelfAdjoint_generator.isClosed
-    fun ε hε ↦ ?_
   set B : ℝ := 5 + K * (θ / a) with hB
   have hB0 : 0 < B := by positivity
   set κ : ℝ := min (1 / 6) (ε / 12) with hκ
@@ -334,18 +342,68 @@ theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 
     (hgy i) hη (hζ i) hN (hS i) (F := fun k ↦ F fun μ ↦ k μ) hFz hC₁ hδ2 hF₁
     (fun k hk ↦ hL₀ (by omega) (by omega) (h i) _ (ofReal_mem_momentumStrip k) hk)
     (N := N) (by omega) hκ0.le hNκ
-  obtain ⟨u, w, huw, hu, hw⟩ := exists_mem_graph_of_projections hR hT hP (fun i ↦ by omega) h hs hg
-    hK hθ hsm hsm' hg' hy hgo hgy (J := Fin 2 → Fin N) (fun x μ ↦ ((x μ).val : ℤ))
+  obtain ⟨u, w, huw, huM, hu, hw⟩ := exists_mem_graph_of_projections hR hT hP
+    (fun i ↦ by omega) h hs hg hK hθ hsm hsm' hg' hy hgo hgy hM hMl (J := Fin 2 → Fin N)
+    (fun x μ ↦ ((x μ).val : ℤ))
     (fun _ ↦ squareDirections) (fun x ↦ ∏ μ, Complex.exp (Complex.I * k₀ μ) ^ (x μ).val) z
     (A := N / 3) (B := κ * N) (ε := κ * N)
     ((eventually_ge_atTop (N + L₀)).mono fun i hi ↦ (key i hi).1)
     ((eventually_ge_atTop (N + L₀)).mono fun i hi ↦ (key i hi).2) (by positivity)
   obtain ⟨h1, h2⟩ := packet_arithmetic hκ0.le (min_le_left _ _) (min_le_right _ _) hN0'.le hu hw
-  refine ⟨u, w + (z : ℂ) • u, UnitaryFlow.mem_generator_graph_of_rotate z huw, fun h0 ↦ ?_, ?_⟩
+  refine ⟨u, w + (z : ℂ) • u, UnitaryFlow.mem_generator_graph_of_rotate z huw, huM, fun h0 ↦ ?_, ?_⟩
   · rw [h0, norm_zero] at h1
     linarith
   · rw [hFz, add_sub_cancel_right]
     exact h2
+
+/-- **The dispersion relation belongs to the spectrum of the infinite system**: for every real
+momentum `k` the energy `F(k)` is in the spectrum of the generator of the dynamics in the Hilbert
+space of the vacuum of the infinite lattice. -/
+theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet {K' : ℝ} {F : (Fin 2 → ℂ) → ℂ}
+    (hF : hb.IsInfiniteDispersion β a θ K g K' F) (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
+    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hN : K * (θ / a) * distanceSum 2 (1 / 8) ≤ 1 / 8)
+    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+      (Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+      (E : Fin (m + 1) → ℝ)
+      (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+      (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
+      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k₀ : Fin 2 → ℝ) :
+    (F fun μ ↦ k₀ μ) ∈ spectrumSet (hb.vacuumFlow hs).generator := by
+  have hc : CompleteSpace (⊤ : Submodule ℂ (hb.infiniteVolumeFunctional hs).GNS) :=
+    isClosed_univ.completeSpace_coe
+  refine mem_spectrumSet_of_approx (hb.vacuumFlow hs).isSelfAdjoint_generator.isClosed
+    fun ε hε ↦ ?_
+  obtain ⟨u, w, h1, -, h2, h3⟩ := hF.exists_approximate_eigenvector hR hT hs hg hK hθ hsm hsm' hN
+    hband k₀ (M := ⊤) (fun _ _ _ ↦ trivial) (fun _ _ ↦ trivial) hε
+  exact ⟨u, w, h1, h2, h3⟩
+
+/-- **The glueball is an excitation in the gauge-invariant sector of the infinite system**: for
+every real momentum `k` the energy `F(k)` is in the spectrum of the Hamiltonian restricted to the
+closed span of the vectors `X Ω` with gauge-invariant quasi-local operators `X`. -/
+theorem IsLinkBasis.IsInfiniteDispersion.mem_spectrumSet_gaugeInvariantFlow {K' : ℝ}
+    {F : (Fin 2 → ℂ) → ℂ}
+    (hF : hb.IsInfiniteDispersion β a θ K g K' F) (hR : IsIrrepBasis R b) (hT : IsColourBasis T)
+    (hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 c a β ρ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hθ : 0 ≤ θ) (hsm : K * (θ / a) * (3 + g) ≤ g / 2) (hsm' : 4 * (K * θ) ≤ bandGap a g)
+    (hN : K * (θ / a) * distanceSum 2 (1 / 8) ≤ 1 / 8)
+    (hband : ∀ (L : ℕ) [NeZero L], 5 ≤ L → ∃ (m : ℕ)
+      (Ψ : Fin (m + 1) → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+      (E : Fin (m + 1) → ℝ)
+      (Φ : PlaquetteIndex L 2 → ConfigL2 ((Fin 2 → ZMod L) × Fin 2) (Σ J, d J × d J))
+      (t : Matrix (PlaquetteIndex L 2) (PlaquetteIndex L 2) ℂ) (lam : (Fin 2 → ZMod L) → ℂ),
+      hb.IsGlueballBand (fun _ ↦ β) a θ K g Ψ E Φ t lam) (k₀ : Fin 2 → ℝ) :
+    (F fun μ ↦ k₀ μ) ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator := by
+  have hM := hb.preserves_gaugeInvariantSector hT hs
+  refine mem_spectrumSet_of_approx (hb.gaugeInvariantFlow hT hs).isSelfAdjoint_generator.isClosed
+    fun ε hε ↦ ?_
+  obtain ⟨u, w, h1, hu, h2, h3⟩ := hF.exists_approximate_eigenvector hR hT hs hg hK hθ hsm hsm' hN
+    hband k₀ hM
+    (fun x q ↦ hb.plaquette_mem_gaugeInvariantSector hs x q.property _ rfl) hε
+  have hw := hM.snd_mem_of_mem_graph (Submodule.isClosed_topologicalClosure _) h1 hu
+  exact ⟨⟨u, hu⟩, ⟨w, hw⟩, (UnitaryFlow.mem_generator_graph_restrict hM).2 h1,
+    fun h ↦ h2 (congrArg Subtype.val h), h3⟩
 
 end Limit
 
@@ -365,10 +423,10 @@ the following property. Let `0 < a`, `0 < θ ≤ x₀ a` and `|β| ≤ θ`, and 
 * If `21 K' θ³ < 8 a (Re β)²`, then the minimum of `F` over the real momenta lies at `k = 0`, and
   nowhere else modulo `2 π`.
 * **For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian of the infinite
-  lattice**, the generator of the dynamics in the Hilbert space of the vacuum `Ω`. It is the closure
-  of `O Ω ↦ [H, O] Ω` for local operators `O`
-  (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`), and the vacuum has the energy
-  zero. -/
+  lattice in the gauge-invariant sector**, the closed span of the vectors `X Ω`, `Ω` the vacuum, for
+  gauge-invariant quasi-local operators `X`. The energy of the vacuum is zero, and it is separated
+  from the rest of this spectrum by a gap
+  (`LGT.YangMills.IsLinkBasis.isGappedOperator_gaugeInvariantSector`). -/
 theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
     [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -394,7 +452,7 @@ theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGrou
               ((F fun μ ↦ k μ).re = (F 0).re → ∀ μ, Real.cos (k μ) = 1)) ∧
           ∃ hs : IsUniformStrongCoupling (Fintype.card (Fin 2)) 2 (fundamentalCasimir (Fin 2)) a β
               (1 / 2), ∀ k : Fin 2 → ℝ,
-            (F fun μ ↦ k μ) ∈ spectrumSet (hb.vacuumFlow hs).generator := by
+            (F fun μ ↦ k μ) ∈ spectrumSet (hb.gaugeInvariantFlow hT hs).generator := by
   obtain ⟨b, C, o, hb, hR, x₀, K, g, hx₀, hK, hg, H⟩ := exists_glueball_hopping μ R hT 2
   have hD : 0 < distanceSum 2 (1 / 8) :=
     (summable_distanceSum 2 (by norm_num)).tsum_pos (fun r ↦ by positivity) 0 (by simp)
@@ -453,7 +511,8 @@ theorem exists_glueball_dispersion_infinite [MeasurableSpace (specialUnitaryGrou
     obtain ⟨F, hF⟩ := hb.exists_isInfiniteDispersion (K := K) (g := g) (θ := θ) hR hT hs hg hK.le
       hθ.le m1 m2 m3 (fun L _ hL ↦ ⟨_, hband L hL⟩)
     refine ⟨F, hF, ?_, hF.minimum ha, hs,
-      hF.mem_spectrumSet hR hT hs hg hK.le hθ.le m1 m2 m3 fun L _ hL ↦ ⟨_, hband L hL⟩⟩
+      hF.mem_spectrumSet_gaugeInvariantFlow hR hT hs hg hK.le hθ.le m1 m2 m3
+        fun L _ hL ↦ ⟨_, hband L hL⟩⟩
     have h3 := mul_le_mul_of_nonneg_right e4 ha.le
     rw [hθa]
     linarith
