@@ -1864,6 +1864,7 @@ import LGTLean.Net.PhaseReflection
 import LGTLean.Net.PhaseTorusOrder
 import LGTLean.Net.PingPongCount
 import LGTLean.Net.PlaneContours
+import LGTLean.Net.PlaquetteSteps
 import LGTLean.Net.PoissonFilter
 import LGTLean.Net.PoissonMoments
 import LGTLean.Net.PoissonSummation
