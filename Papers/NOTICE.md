@@ -300,6 +300,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2104.06423v1](https://arxiv.org/abs/2104.06423v1) | Permanent of random matrices from representation theory: moments, numerics, concentration, and comments on hardness of boson-sampling | Sepehr Nezami | `general.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/0701004v2](https://arxiv.org/abs/hep-lat/0701004v2) | Chiral Lattice Gauge Theories and The Strong Coupling Dynamics of a Yukawa-Higgs Model with Ginsparg-Wilson Fermions | Joel Giedt, Erich Poppitz | `chilatt3.tex` | assumed 1991-2003 |
 | [arXiv:1710.11101v4](https://arxiv.org/abs/1710.11101v4) | Why is the mission impossible? Decoupling the mirror Ginsparg-Wilson fermions in the lattice models for two-dimensional abelian chiral gauge theories | Yoshio Kikukawa | `mirrorGWF2-replace3.tex` | arXiv nonexclusive |
+| [arXiv:2508.03802v1](https://arxiv.org/abs/2508.03802v1) | Geometric fragmentation and anomalous thermalization in cubic dimer model | J. Steinegger, D. Banerjee, E. Huffman, L. Rammelmüller | `arXiv.tex` | CC BY 4.0 |
+| [arXiv:1310.2603v2](https://arxiv.org/abs/1310.2603v2) | On the asymptotics of dimers on tori | R. W. Kenyon, N. Sun, D. B. Wilson | `torus.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1601.06354v1](https://arxiv.org/abs/1601.06354v1) | Domino Tilings of the Torus | F. Impellizieri | `Diss_Fillipo.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1912.04300v3](https://arxiv.org/abs/1912.04300v3) | Hilbert-Space Fragmentation from Strict Confinement | Z.-C. Yang, F. Liu, A. V. Gorshkov, T. Iadecola | `manuscript_v3.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
