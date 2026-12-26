@@ -726,9 +726,14 @@ import LGTLean.Models.QuantumLinkSU2.SymmetricLimit
 import LGTLean.Models.QuantumLinkSU2.SymmetricPower
 import LGTLean.Models.QuantumLinkSU2.SymmetricRepresentation
 import LGTLean.Models.QubitEmbedding.Algebra
+import LGTLean.Models.QubitEmbedding.Antisymmetric
 import LGTLean.Models.QubitEmbedding.Fundamental
+import LGTLean.Models.QubitEmbedding.MinorAction
+import LGTLean.Models.QubitEmbedding.MinorDimension
 import LGTLean.Models.QubitEmbedding.Minors
+import LGTLean.Models.QubitEmbedding.RankTwo
 import LGTLean.Models.QubitEmbedding.SkewAdjoint
+import LGTLean.Models.QubitEmbedding.TupleMinors
 import LGTLean.Models.RepBasisLattice.FermionElimination
 import LGTLean.Models.RepBasisLattice.FluxTubeMinimal
 import LGTLean.Models.RepBasisLattice.FockFermion
