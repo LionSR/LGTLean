@@ -15,24 +15,22 @@ the site `s` and has **any norm**, and `h_k` acts on a nonempty set `T k` of sit
 Gibbs operator `ρ_l(t)` of `LGTLean/Net/ThermalCluster.lean`, with two terms adjacent if
 their sets of sites meet, is a tensor network.
 
-* `ClusterExpansion.truncatedGibbs_eq_sum_gibbsPart` — for all matrices, `ρ_l(t)` is the sum of
-  `E_A = ∑_{D ⊆ A} (-1)^{|A \ D|} e^{-t(U + ∑_{k ∈ D} h_k)}` over the sets `A` without large
-  clusters, `U = ∑_s U_s`. In QICLean this is known for `U = 0`.
-* `ManyBody.gibbsPart_biUnion_apply` — for local operators `E_A` is a product: one matrix for each
-  cluster of `A`, on the sites of the cluster, and `e^{-t U_s}` on every other site.
-* `ManyBody.truncatedGibbs_eq_polymerMatrix` — so `ρ_l(t)` is a sum over sets of disjoint clusters
-  (`ManyBody.polymerMatrix`).
-* `ManyBody.exists_hasOperatorNetwork_truncatedGibbs` — **the bond dimension**. If a term acts on at
+* `ClusterExpansion.truncatedGibbs_eq_sum_gibbsPart` — for all matrices, `ρ_l(t)` is the sum of `E_A
+  = ∑_{D ⊆ A} (-1)^{|A \ D|} e^{-t(U + ∑_{k ∈ D} h_k)}` over the sets `A` without large clusters, `U
+  = ∑_s U_s`. In QICLean this is known for `U = 0`. * `ManyBody.gibbsPart_biUnion_apply` — for local
+  operators `E_A` is a product: one matrix for each cluster of `A`, on the sites of the cluster, and
+  `e^{-t U_s}` on every other site. * `ManyBody.truncatedGibbs_eq_polymerMatrix` — so `ρ_l(t)` is a
+  sum over sets of disjoint clusters (`ManyBody.polymerMatrix`). *
+  `ManyBody.exists_hasOperatorNetwork_truncatedGibbs` — **the bond dimension**. If a term acts on at
   most `q` sites and overlaps with at most `Δ` others, and the bonds connect the sites of every
   term, then the bond dimensions of `ρ_l(t)` are at most `1 + (Δ + 1) l max(1, Δ²)^l D₀^{2 q l}`.
   Here `D₀` bounds the number of the states of a site **that are kept**: the theorem is for the
   matrix elements of `ρ_l(t)` between a part of the states of every site. The number of all states
-  does not enter, so this is ready for a cutoff.
-* `ManyBody.exists_network_gibbs` — **the Gibbs state on a subspace is near a tensor network** in
-  trace norm, for a projection `P` that is a product of operators on connected sets of sites, and
-  sites with at most `D₀` states. With `n = O(1 + β)` and `l = O(log(n N / ε))`, `N` the number of
-  the terms, the logarithm of the bond dimension is `O(n l log D₀)`, uniformly in the norms of the
-  `U_s`.
+  does not enter, so this is ready for a cutoff. * `ManyBody.exists_network_gibbs_of_commute` —
+  **the Gibbs state on a subspace is near a tensor network** in trace norm, for a projection `P`
+  that is a product of operators on connected sets of sites, and sites with at most `D₀` states.
+  With `n = O(1 + β)` and `l = O(log(n N / ε))`, `N` the number of the terms, the logarithm of the
+  bond dimension is `O(n l log D₀)`, uniformly in the norms of the `U_s`.
 
 The network that carries the clusters on the bonds is the construction of Hastings,
 arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1256–1279, there for bounded terms and in the form
@@ -643,8 +641,12 @@ and of every `O_i`. Then for even `n > 0` with `β/n ≤ τ₀` and `4 n N 2^{-l
 positive semidefinite `σ` with `P σ = σ`, `‖P e^{-βH}/tr(P e^{-βH}) - σ/tr σ‖₁ ≤ ε`, that is a
 tensor network with the bond dimensions at most
 
-`(1 + D₀^{2q})^r (1 + (Δ + 1) l max(1, Δ²)^l D₀^{2 q l})^n`. -/
-theorem exists_network_gibbs (J : ℝ) (hJ0 : 0 ≤ J) (Δ : ℕ) :
+`(1 + D₀^{2q})^r (1 + (Δ + 1) l max(1, Δ²)^l D₀^{2 q l})^n`.
+
+The estimate also holds on the range of a smaller projection `P`, `P P₀ = P` with `P₀ = ∏_i O_i`,
+that commutes with `H` and all `h_k`. **`P` need not be local**: `σ` is a network with `P₀ σ = σ`,
+it commutes with `P`, and `P σ/tr (P σ)` is close to `P e^{-βH}/tr (P e^{-βH})`. -/
+theorem exists_network_gibbs_of_commute (J : ℝ) (hJ0 : 0 ≤ J) (Δ : ℕ) :
     ∃ τ₀ > 0, ∀ {V : Type*} {κ : Type*} {X : V → Type u} [Fintype V] [DecidableEq V] [Fintype κ]
       [DecidableEq κ] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {T : κ → Finset V}
       {U : V → Matrix (Config X) (Config X) ℂ} {h : κ → Matrix (Config X) (Config X) ℂ}
@@ -659,29 +661,50 @@ theorem exists_network_gibbs (J : ℝ) (hJ0 : 0 ≤ J) (Δ : ℕ) :
       1 ≤ D₀ → (∀ v, Fintype.card (X v) ≤ D₀) →
       (∀ s, (U s).IsHermitian) → (∀ k, (h k).IsHermitian) → (∀ k, ‖h k‖ ≤ J) →
       let H := ∑ s, U s + ∑ k, h k
-      let P := (L.map O).prod
-      P.IsHermitian → P * P = P → Commute P H → (∀ k, Commute P (h k)) →
+      let P₀ := (L.map O).prod
+      P₀.IsHermitian → P₀ * P₀ = P₀ → Commute P₀ H → (∀ k, Commute P₀ (h k)) →
+      ∀ {P : Matrix (Config X) (Config X) ℂ},
+      P.IsHermitian → P * P = P → Commute P H → (∀ k, Commute P (h k)) → P * P₀ = P →
       ∀ {β ε : ℝ}, 0 ≤ β → 0 < ε → ε ≤ 1 → ∀ {n l : ℕ}, 0 < n → Even n → β / n ≤ τ₀ →
       4 * (n * (Fintype.card κ * (1 / 2) ^ l)) ≤ ε →
       0 < (P * NormedSpace.exp (-(β • H))).trace.re →
       let ρ := P * NormedSpace.exp (-(β • H))
-      ∃ (σ : Matrix (Config X) (Config X) ℂ) (d : B → ℕ), σ.PosSemidef ∧ 0 < σ.trace.re ∧
-        P * σ = σ ∧ traceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) ≤ ε ∧ HasOperatorNetwork inc d σ ∧
+      ∃ (σ : Matrix (Config X) (Config X) ℂ) (d : B → ℕ), σ.PosSemidef ∧ P₀ * σ = σ ∧
+        Commute P σ ∧ 0 < (P * σ).trace.re ∧
+        traceNorm (ρ.trace⁻¹ • ρ - (P * σ).trace⁻¹ • (P * σ)) ≤ ε ∧ HasOperatorNetwork inc d σ ∧
         ∀ b, d b ≤ (1 + D₀ ^ (2 * q)) ^ r *
           (1 + (Δ + 1) * (l * max 1 (Δ ^ 2) ^ l) * D₀ ^ (2 * (q * l))) ^ n := by
   obtain ⟨τ₀, hτ₀, key⟩ := exists_traceNorm_gibbs_sub_truncatedGibbs_le J hJ0 Δ
   refine ⟨τ₀, hτ₀, ?_⟩
   intro V κ X _ _ _ _ _ _ T U h B _ _ inc ν L R O q D₀ r hinc hT hTc hU hh hΔ hq hR hRc hO hRq hr
-    hD₀ hX hUh hhh hJ H P hP hP2 hPH hPh β ε hβ hε hε1 n l hn heven hβn hl hZ ρ
+    hD₀ hX hUh hhh hJ H P₀ hP₀ hP₀2 hP₀H hP₀h P hP hP2 hPH hPh hPP β ε hβ hε hε1 n l hn heven hβn hl
+    hZ ρ
   have hH : H.IsHermitian := ((isSelfAdjoint_sum _ fun s _ ↦ (hUh s).isSelfAdjoint).add
     (isSelfAdjoint_sum _ fun k _ ↦ (hhh k).isSelfAdjoint)).isHermitian
-  obtain ⟨h1, h2, h3⟩ := key (overlapGraph T) hΔ hH hP hP2 hhh hPH hPh hJ hβ hε hε1 hn heven hβn hl
+  obtain ⟨-, h2, h3⟩ := key (overlapGraph T) hΔ hH hP hP2 hhh hPH hPh hJ hβ hε hε1 hn heven hβn hl
     hZ
   obtain ⟨d₁, hd₁, hnet₁⟩ := exists_hasOperatorNetwork_list_prod hinc L hR hRc hO hRq hD₀ hX hr
   obtain ⟨d₂, hd₂, hnet₂⟩ := exists_hasOperatorNetwork_truncatedGibbs hinc hT hTc hU hh hΔ hq hD₀ l
     (β / n) hX fun _ ↦ id
-  refine ⟨_, _, h1, h2, ?_, h3, hnet₁.mul (hnet₂.pow n), fun b ↦ ?_⟩
-  · rw [← Matrix.mul_assoc, hP2]
+  set K := truncatedGibbs (overlapGraph T) (l < #·) H h (β / n) with hK
+  have hcomm : ∀ {Q : Matrix (Config X) (Config X) ℂ}, Commute Q H → (∀ k, Commute Q (h k)) →
+      Commute Q (K ^ n) := fun {Q} hQ hQh ↦
+    (show Commute Q K from mul_truncatedGibbs_of_mul_eq _ (l < #·) (W := Q) (H' := H) (h' := h)
+      hQ.eq (fun k ↦ (hQh k).eq) (β / n)).pow_right n
+  have hPK := hcomm hPH hPh
+  have hP₀K := hcomm hP₀H hP₀h
+  have hPP' : P₀ * P = P := by
+    have h4 := congrArg conjTranspose hPP
+    rwa [conjTranspose_mul, hP.eq, hP₀.eq] at h4
+  have h4 : P * (P₀ * K ^ n) = P * K ^ n := by rw [← Matrix.mul_assoc, hPP]
+  have h5 : (P₀ * K ^ n).PosSemidef := by
+    have h6 := (posSemidef_pow_of_even
+      (isHermitian_truncatedGibbs (overlapGraph T) (l < #·) hH hhh (β / n))
+      heven).mul_mul_conjTranspose_same P₀
+    rwa [hP₀.eq, Matrix.mul_assoc, ← hP₀K.eq, ← Matrix.mul_assoc, hP₀2] at h6
+  refine ⟨P₀ * K ^ n, _, h5, by rw [← Matrix.mul_assoc, hP₀2], ?_, by rw [h4]; exact h2,
+    by rw [h4]; exact h3, hnet₁.mul (hnet₂.pow n), fun b ↦ ?_⟩
+  · rw [Commute, SemiconjBy, h4, Matrix.mul_assoc, ← hPK.eq, ← Matrix.mul_assoc, hPP']
   · exact Nat.mul_le_mul (hd₁ b) (Nat.pow_le_pow_left (hd₂ b) n)
 
 end ManyBody

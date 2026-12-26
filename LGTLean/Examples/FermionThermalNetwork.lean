@@ -41,10 +41,8 @@ transformations and the other local conditions on the encoded states
 `ε`. The Gibbs state exists (`LGT.YangMills.IsLinkBasis.exists_isFermionGibbsState`), and it
 contains the states of both parities of the number of the fermions.
 
-**What is not proved.** The tensor network is one for the encoded state. `𝒥` contains a sign of
-pairs of distant edges, and it is not claimed that `ρ` itself, in the basis of the Jordan–Wigner
-transformation, or as a network of fermionic tensors, has small bond dimensions. The lattice has two
-space dimensions: in more dimensions it is not proved here that plaquettes fill the closed paths.
+**What is not proved.** The tensor network is one for the encoded state. For a fermionic network for
+`ρ` itself, on any lattice of any dimension, see `LGTLean/Examples/GraphFermionNetwork.lean`.
 The bound grows with `β₀`; nothing is said about ground states. No purification of `σ` and no
 efficient contraction is claimed.
 
@@ -222,19 +220,20 @@ variable {Λ' : Finset (ℤ × ℤ)} {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {
 
 /-- **Every term is dressed**, without a condition on the auxiliary field at the last position. -/
 theorem exists_dressedTerm_freeParity (hF : IsFermionMatter bm matter τ q)
-    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+    (hΛ : MatterLattice.IsSquareLattice Λ pl) {fl : E → Finset F}
+    (hfl : ∀ e, IsEdgeOf Γ Λ pos e (fl e))
     (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁)
     (hf : IsUnitaryLink b f (linkU D) (linkUrev D)) (hx₀ : ∀ x, x ≤ x₀) (o : κ) (μ₀ : m)
     (k : (Pq ⊕ E) ⊕ V) :
     letI := rankOrder r
-    ∃ Y Y', IsDressed Γ (freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q)) (termFlips Γ Λ pos k)
-        ((termFlips Γ Λ pos k).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ k)
+    ∃ Y Y', IsDressed Γ (freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q)) (flipsOf fl k)
+        ((flipsOf fl k).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ k)
         (fullTermAdjoint b bm Λ pl matter τ M M₁ k) Y Y' ∧
       IsSiteTerm (fun x : κ × m ↦ f x.1) (dressedVertexSites Λ pl pos k) Y Y'
         ((max (Fintype.card n) 1 : ℕ) : ℝ) (max (loopProducts (Fintype.card n)) 1) ∧
       ∀ i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i, Commute a.1 Y ∧ Commute a.1 Y' := by
   letI := rankOrder r
-  obtain ⟨Y, Y', h1, h2, h3⟩ := exists_dressedTerm_of_agree (b := b) hF hΛ hΓ h
+  obtain ⟨Y, Y', h1, h2, h3⟩ := exists_dressedTerm_of_isEdgeOf (b := b) hF hΛ hfl h
     (σ₀ := fun _ ↦ 1) (fun _ ↦ one_mul 1) hf o μ₀ k
   refine ⟨Y, Y', ?_, h2, h3⟩
   have hq2 : ∀ v ν, q v ν * q v ν = 1 :=
@@ -277,66 +276,59 @@ theorem shiftsParity_symmetryFamily_rank (r : V ↪ ℕ) (hF : IsFermionMatter b
 /-- **The local conditions as a family of products of unitary operators** that commutes with the
 dressed terms. -/
 theorem exists_isUnitaryProductFamily_encoded (r : V ↪ ℕ) (hF : IsFermionMatter bm matter τ q)
-    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+    (hbit : ∀ p, ∃ f, pathBits (plaq p).2 f = true) (hedge : ∀ x, ∃ f, Γ.src f = x ∨ Γ.dst f = x)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hev : ∀ g g' k l, b.repr ((leftHom D g * rightHom D g') (b l)) k ≠ 0 → ev k = ev l)
-    {C₁ : ℝ} (hC₁ : 0 < C₁) (ha₀ : 0 < a₀)
+    {C₁ : ℝ} (hC₁ : 0 < C₁) {R : (Pq ⊕ E) ⊕ V → Finset F}
+    (hR : ∀ k, R k = ∅ ∨ ∃ f, R k = {f})
     {Y Y' : (Pq ⊕ E) ⊕ V → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)}
     {X X' : (Pq ⊕ E) ⊕ V → Module.End ℂ ((E ⊕ V → κ × m) →₀ ℂ)} {C : ℝ} {N : ℕ}
     {S : (Pq ⊕ E) ⊕ V → Finset (E ⊕ V)}
     (hY : ∀ k, IsDressed Γ (freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q))
-      (termFlips Γ Λ pos k) ((termFlips Γ Λ pos k).biUnion Γ.dressing) (X k) (X' k) (Y k) (Y' k))
+      (R k) ((R k).biUnion Γ.dressing) (X k) (X' k) (Y k) (Y' k))
     (hYs : ∀ k, IsSiteTerm (fun x : κ × m ↦ casimirHeight C₁ (ev x.1)) (S k) (Y k) (Y' k) C N)
     (hYc : ∀ k i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i,
       Commute a.1 (Y k) ∧ Commute a.1 (Y' k)) (c : (Pq ⊕ E) ⊕ V → ℂ) :
-    ∃ 𝔅 : PlanarBounds, IsUnitaryProductFamily (qubitBasis (b.tensorProduct bm)) 𝔅
-      (fieldPos φ pos Γ)
+    ∃ (𝔅 : PlanarBounds) (Λ₁ : Finset (ℤ × ℤ)) (ps : (E ⊕ V) ⊕ F → ↥Λ₁),
+      IsUnitaryProductFamily (qubitBasis (b.tensorProduct bm)) 𝔅 ps
       (fun k ↦ hermitianTerm (c k)
-        (liftEnd F (Y k) * edgeEnd (E ⊕ V) (κ × m) (termFlips Γ Λ pos k)
-          ((termFlips Γ Λ pos k).biUnion Γ.dressing))
-        (liftEnd F (Y' k) * edgeEndAdjoint (E ⊕ V) (κ × m) (termFlips Γ Λ pos k)
-          ((termFlips Γ Λ pos k).biUnion Γ.dressing)))
+        (liftEnd F (Y k) * edgeEnd (E ⊕ V) (κ × m) (R k)
+          ((R k).biUnion Γ.dressing))
+        (liftEnd F (Y' k) * edgeEndAdjoint (E ⊕ V) (κ × m) (R k)
+          ((R k).biUnion Γ.dressing)))
       (fun l : (κ × m) × Bool ↦ casimirHeight C₁ (ev l.1.1)) (fieldEnergy a a₀ ev)
       (enlargedFamily (b.tensorProduct bm) Γ
         (freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q)) (o, μ₀) pos plaq
-          (symmetryFamily b bm Λ matter o μ₀)) (conditionSites Γ plaq Λ pos) := by
+          (symmetryFamily b bm Λ matter o μ₀)) (enlargedSites Γ pos plaq (symmetrySites Λ)) := by
   letI := rankOrder r
-  set 𝔅 := matterBounds b₀ 1 1 (32 * (3 * b₀ + 2 * d' + 1)) 6 hC₁ ha₀ le_rfl zero_le_one
-    (le_refl (0 : ℝ)) 0 with h𝔅
-  refine ⟨𝔅, ?_⟩
+  let N₀ := Fintype.card (V ⊕ (E ⊕ V)) + Fintype.card ((V ⊕ (E ⊕ V)) ⊕ (((E ⊕ V) ⊕ F) ⊕ (P ⊕ Q)))
+  set 𝔅 := matterBounds 1 1 1 N₀ 0 hC₁ zero_lt_one le_rfl zero_le_one (le_refl (0 : ℝ)) 0 with h𝔅
+  -- all sites at one point of the plane
+  let ps₀ : ↥({(0, 0)} : Finset (ℤ × ℤ)) := ⟨(0, 0), mem_singleton_self _⟩
+  refine ⟨𝔅, {(0, 0)}, fun _ ↦ ps₀, ?_⟩
   have hsym := shiftsParity_symmetryFamily (b := b) (Λ := Λ) (Γ := Γ) (pos := pos) hF
     (σ := fun _ ↦ 1) (fun _ ↦ one_mul 1) hl hr o μ₀
   have h₀ := MatterSites.isUnitaryProductFamily_of_translate (Λ := Λ) (matter := matter) hl hr
-    hF.unitary hev (𝔅 := 𝔅) (pos := φ ∘ pos) (Tm := (Empty.elim : Empty →
+    hF.unitary hev (𝔅 := 𝔅) (pos := fun _ ↦ ps₀) (Tm := (Empty.elim : Empty →
       ConfigL2 (E ⊕ V) (κ × m) →L[ℂ] ConfigL2 (E ⊕ V) (κ × m)))
     (f := fun x : κ × m ↦ casimirHeight C₁ (ev x.1))
     (u := fun s x ↦ electricWeight a a₀ s * ev x.1 + 0) (fun x y hxy ↦ by simp only [hxy])
     (fun s x y hxy ↦ by simp only [hxy]) o μ₀ (fun g p ↦ p.elim) (fun s p ↦ p.elim)
-    (fun w s hs s' hs' ↦ (hΛ.toIsPlacement.edist_symmetrySites_le w s hs s' hs').trans
-      (by simp only [h𝔅, matterBounds]; norm_num))
-    fun s ↦ (card_symmetrySites_le s).trans (by simp only [h𝔅, matterBounds]; omega)
-  have hflip : ∀ p : (Pq ⊕ E) ⊕ V, ∃ I, IsEdgeString Γ I (termFlips Γ Λ pos p)
-      ((termFlips Γ Λ pos p).biUnion Γ.dressing) := by
-    rintro ((p | e) | v)
-    · exact ⟨∅, isEdgeString_empty⟩
-    · rcases isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e with ⟨h3, -⟩ | ⟨f, h3, -⟩
-      · have h4 : termFlips Γ Λ pos (.inl (.inr e) : (Pq ⊕ E) ⊕ V) = ∅ := h3
-        rw [h4]; exact ⟨∅, isEdgeString_empty⟩
-      · have h4 : termFlips Γ Λ pos (.inl (.inr e) : (Pq ⊕ E) ⊕ V) = {f} := h3
-        rw [h4, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
-    · exact ⟨∅, isEdgeString_empty⟩
+    (fun w s hs s' hs' ↦ by rw [SimpleGraph.edist_self]; exact zero_le)
+    fun s ↦ (card_filter_le _ _).trans (by simp only [h𝔅, matterBounds, N₀, card_univ]; omega)
+  have hstr : ∀ k, ∃ I, IsEdgeString Γ I (R k) ((R k).biUnion Γ.dressing) := fun k ↦ by
+    rcases hR k with h1 | ⟨f, h1⟩
+    · rw [h1]; exact ⟨∅, isEdgeString_empty⟩
+    · rw [h1, Finset.singleton_biUnion]; exact ⟨_, isEdgeString_singleton f⟩
   exact isUnitaryProductFamily_enlarged (Γ := Γ)
     (w := freeParity x₀ (positionParity κ (fun _ ↦ 1) pos q))
-    (o := (o, μ₀)) (pos := pos) (plaq := plaq) (D := 𝔅) (ps' := fieldPos φ pos Γ)
-    (R := termFlips Γ Λ pos) (z := c) (uF := fun _ x ↦ a₀ * ev x.1 + 0) h₀ hYs
-    (fun p ↦ ⟨(hY p).shifts_term, (hY p).shifts_term_adjoint⟩) hflip
-    (fun i a' ha' p ↦ hYc p i a' ha') (fun i a' ha' ↦ (hsym i a' ha').2.freeParity) hΓ.exists_bit
-    hΓ.exists_edge_at
-    (fun i ↦ edist_le_of_centre (r := 3) (by simp only [h𝔅, matterBounds]; norm_num)
-      (edist_conditionSites_le hΛ hΓ i))
-    fun y ↦ (card_filter_conditionSites_le hΛ hΓ y).trans (by
-      simp only [h𝔅, matterBounds]; exact le_rfl)
+    (o := (o, μ₀)) (pos := pos) (plaq := plaq) (D := 𝔅) (ps' := fun _ ↦ ps₀)
+    (R := R) (z := c) (uF := fun _ x ↦ a₀ * ev x.1 + 0) h₀ hYs
+    (fun p ↦ ⟨(hY p).shifts_term, (hY p).shifts_term_adjoint⟩) hstr
+    (fun i a' ha' p ↦ hYc p i a' ha') (fun i a' ha' ↦ (hsym i a' ha').2.freeParity) hbit hedge
+    (fun i y _ y' _ ↦ by rw [SimpleGraph.edist_self]; exact zero_le)
+    fun y ↦ (card_filter_le _ _).trans (by simp only [h𝔅, matterBounds, N₀, card_univ]; omega)
 
 /-- **The encoding is an isometry.** -/
 theorem inner_fermionEncoding (hF : IsFermionMatter bm matter τ q)
@@ -375,7 +367,8 @@ theorem exists_local_term_fermionEncoding (hF : IsFermionMatter bm matter τ q)
         fermionEncoding κ Γ pos q x₀ o μ₀ (fermionCoupling b bm Λ matter τ r pl β t k y) := by
   classical
   obtain ⟨Y, Y', hY, hYs, -⟩ :=
-    exists_dressedTerm_freeParity (b := b) (r := r) hF hΛ hΓ h hf hx₀ o μ₀ (.inl k)
+    exists_dressedTerm_freeParity (b := b) (r := r) hF hΛ.toIsSquareLattice
+    (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ) h hf hx₀ o μ₀ (.inl k)
   have hSd := isSiteTerm_dressedEnd (F := F) (R := termFlips Γ Λ pos (.inl k : (Pq ⊕ E) ⊕ V))
     (Z := (termFlips Γ Λ pos (.inl k : (Pq ⊕ E) ⊕ V)).biUnion Γ.dressing) hYs
   letI := rankOrder r
@@ -540,7 +533,8 @@ theorem IsLinkBasis.exists_fermion_thermal_network [Finite m] (hb : IsLinkBasis 
   have hsec : ∀ y : ConfigL2 (E ⊕ V) (κ × m), y ∈ PositionParity.sector Γ w :=
     sector_freeParity (hΓ.nonempty_path hconn) hw2
   -- the dressed terms
-  have hterm := fun k ↦ exists_dressedTerm_freeParity (b := b) (r := r) hF hΛ hΓ h hf hx₀ o μ₀ k
+  have hterm := fun k ↦ exists_dressedTerm_freeParity (b := b) (r := r) hF hΛ.toIsSquareLattice
+    (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ) h hf hx₀ o μ₀ k
   choose Y Y' hY hYs hYc using hterm
   set co : (Pq ⊕ E) ⊕ V → ℂ := Sum.elim (Sum.elim β t) fun _ ↦ ((M₁ / 2 : ℝ) : ℂ) with hco
   set T' : (Pq ⊕ E) ⊕ V → ConfigL2 ((E ⊕ V) ⊕ F) ((κ × m) × Bool) →L[ℂ]
@@ -551,8 +545,14 @@ theorem IsLinkBasis.exists_fermion_thermal_network [Finite m] (hb : IsLinkBasis 
       ((termFlips Γ Λ pos k).biUnion Γ.dressing)) with hT'
   have hSd := fun k ↦ isSiteTerm_dressedEnd (F := F) (R := termFlips Γ Λ pos k)
     (Z := (termFlips Γ Λ pos k).biUnion Γ.dressing) (hYs k)
-  obtain ⟨𝔅, hfam⟩ := exists_isUnitaryProductFamily_encoded (a := a) (plaq := plaq) r hF hΛ hΓ hl hr
-    hevt hC₁ ha₀ hY hYs hYc co
+  have hflip : ∀ p : (Pq ⊕ E) ⊕ V, termFlips Γ Λ pos p = ∅ ∨ ∃ f, termFlips Γ Λ pos p = {f} := by
+    rintro ((p | e) | v)
+    · exact .inl rfl
+    · rcases isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e with ⟨h3, -⟩ | ⟨f, h3, -⟩
+      exacts [.inl h3, .inr ⟨f, h3⟩]
+    · exact .inl rfl
+  obtain ⟨𝔅, Λ₁, ps, hfam⟩ := exists_isUnitaryProductFamily_encoded (a := a) (a₀ := a₀)
+    (plaq := plaq) r hF hΓ.exists_bit hΓ.exists_edge_at hl hr hevt hC₁ hflip hY hYs hYc co
   set fam := enlargedFamily (b.tensorProduct bm) Γ w (o, μ₀) pos plaq
     (symmetryFamily b bm Λ matter o μ₀) with hfamdef
   -- the Gibbs state of the encoded system

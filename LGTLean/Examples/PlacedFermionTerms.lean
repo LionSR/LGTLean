@@ -61,6 +61,11 @@ theorem commute_jwStringOn_wilsonLoop' [DecidableEq V] (s : Finset V) {x : V} (p
   Commute.sum_right _ _ _ fun i _ ↦ (Finset.noncommProd_commute _ _ _ _ fun l _ ↦
     ((𝐒).commute_matterEmb_wilsonLine l (τ l) p i i).symm).symm
 
+/-- The flips of a term: the edge `fl e` for the hopping term of the link `e`, and none for the
+plaquettes and the masses. -/
+def flipsOf (fl : E → Finset F) : (Pq ⊕ E) ⊕ V → Finset F :=
+  Sum.elim (Sum.elim (fun _ ↦ ∅) fl) fun _ ↦ ∅
+
 section Terms
 
 variable (hF : IsFermionMatter bm matter τ q)
@@ -128,19 +133,18 @@ theorem commute_symmetryFamily_hopping (o : κ) (μ₀ : m) {x y : V} (p : Λ.Pa
     exact Commute.sum_right _ _ _ fun i _ ↦ Commute.sum_right _ _ _ fun j _ ↦
       (h2 _ _).mul_right ((hW i j).mul_right (h2 _ _))
 
-/-- **Every term of a gauge theory with fermions on a placed lattice is dressed by the field on the
-edges of the plane**, by the same operators for all constants `σ` that agree with `σ₀` at all
-positions except the last one. -/
-theorem exists_dressedTerm_of_agree [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : Finset (ℤ × ℤ)}
-    {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {b₀ d d' : ℕ} {Γ : Lattice P F}
-    {plaq : Q → Σ x : P, Γ.Path x x} {ctr : Q → ↥Λ'}
-    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+/-- **Every term of a gauge theory with fermions is dressed by a field on the edges of a graph of
+positions**, for any lattice with square plaquettes, if the two ends of every link have the same
+position or an edge `fl e` between their positions. The operators are the same for all constants `σ`
+that agree with `σ₀` at all positions except the last one. -/
+theorem exists_dressedTerm_of_isEdgeOf {pos : E ⊕ V → P} {Γ : Lattice P F}
+    (hΛ : IsSquareLattice Λ pl) {fl : E → Finset F} (hfl : ∀ e, IsEdgeOf Γ Λ pos e (fl e))
     (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁) {σ₀ : P → ℂ}
     (hσ₀ : ∀ x, σ₀ x * σ₀ x = 1) {f₀ : κ → ℕ} (hU : IsUnitaryLink b f₀ (linkU D) (linkUrev D))
     (o : κ) (μ₀ : m) (p : (Pq ⊕ E) ⊕ V) :
     ∃ Y Y', (∀ σ : P → ℂ, (∀ x, σ x * σ x = 1) → (∀ x y, x < y → σ x = σ₀ x) →
-        IsDressed Γ (positionParity κ σ pos q) (termFlips Γ Λ pos p)
-          ((termFlips Γ Λ pos p).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ p)
+        IsDressed Γ (positionParity κ σ pos q) (flipsOf fl p)
+          ((flipsOf fl p).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ p)
           (fullTermAdjoint b bm Λ pl matter τ M M₁ p) Y Y') ∧
       IsSiteTerm (fun x : κ × m ↦ f₀ x.1) (dressedVertexSites Λ pl pos p) Y Y'
         ((max (Fintype.card n) 1 : ℕ) : ℝ) (max (loopProducts (Fintype.card n)) 1) ∧
@@ -166,7 +170,7 @@ theorem exists_dressedTerm_of_agree [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : 
   · -- a hopping term
     obtain ⟨c, c', -, -, h1, h2⟩ := exists_isDressed_hopping_of_agree (b := b) hF hσ₀ (Γ := Γ)
       (pos := pos)
-      hU (hΛ.src_ne_dst e) (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ e)
+      hU (hΛ.src_ne_dst e) (hfl e)
     refine ⟨_, _, h1, h2.mono hN ((le_max_right _ _).trans (le_max_left _ _)), fun i a ha ↦ ?_⟩
     exact ⟨(commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c,
       (commute_symmetryFamily_hopping hF o μ₀ _ _ i a ha).smul_right c'⟩
@@ -186,6 +190,26 @@ theorem exists_dressedTerm_of_agree [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : 
       · obtain rfl := ha
         obtain ⟨-, h2⟩ := MatterSites.commute_idleSign (V := V) (E := E) (b := b) (bm := bm) o μ₀ s
         exact ⟨h2 v _, h2 v _⟩
+
+/-- **Every term of a gauge theory with fermions on a placed lattice is dressed by the field on the
+edges of the plane**, by the same operators for all constants `σ` that agree with `σ₀` at all
+positions except the last one. -/
+theorem exists_dressedTerm_of_agree [Fintype Pq] {Q : Type*} [Fintype Q] {Λ' : Finset (ℤ × ℤ)}
+    {φ : P ≃ ↥Λ'} {pos : E ⊕ V → P} {b₀ d d' : ℕ} {Γ : Lattice P F}
+    {plaq : Q → Σ x : P, Γ.Path x x} {ctr : Q → ↥Λ'}
+    (hΛ : IsPlacedLattice Λ pl (φ ∘ pos) b₀ d) (hΓ : IsPlaneGraph φ Γ plaq ctr d')
+    (h : IsBoundedLatticeMatter bm matter a β t M a₀ a₁ B M₁) {σ₀ : P → ℂ}
+    (hσ₀ : ∀ x, σ₀ x * σ₀ x = 1) {f₀ : κ → ℕ} (hU : IsUnitaryLink b f₀ (linkU D) (linkUrev D))
+    (o : κ) (μ₀ : m) (p : (Pq ⊕ E) ⊕ V) :
+    ∃ Y Y', (∀ σ : P → ℂ, (∀ x, σ x * σ x = 1) → (∀ x y, x < y → σ x = σ₀ x) →
+        IsDressed Γ (positionParity κ σ pos q) (termFlips Γ Λ pos p)
+          ((termFlips Γ Λ pos p).biUnion Γ.dressing) (fullTerm b bm Λ pl matter τ M M₁ p)
+          (fullTermAdjoint b bm Λ pl matter τ M M₁ p) Y Y') ∧
+      IsSiteTerm (fun x : κ × m ↦ f₀ x.1) (dressedVertexSites Λ pl pos p) Y Y'
+        ((max (Fintype.card n) 1 : ℕ) : ℝ) (max (loopProducts (Fintype.card n)) 1) ∧
+      ∀ i, ∀ a ∈ symmetryFamily b bm Λ matter o μ₀ i, Commute a.1 Y ∧ Commute a.1 Y' :=
+  exists_dressedTerm_of_isEdgeOf hF hΛ.toIsSquareLattice (isEdgeOf_linkEdge hΛ.toIsPlacement hΓ) h
+    hσ₀ hU o μ₀ p
 
 /-- **Every term of a gauge theory with fermions on a placed lattice is dressed by the field on the
 edges of the plane.** -/

@@ -449,21 +449,26 @@ Let `ρ` be the Gibbs state of `H` at the inverse temperature `β > 0` on the ve
 union of level sets of `u_e`, fixed by the `P_i`, with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all
 bounded operators `O`, that is a tensor network with bond dimensions at most
 
-`exp (C (1 + β) Λ²)`, `Λ = log (N (1 + β + 1/β)/ε)`. -/
-theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 : 0 ≤ J) (hz₀ : 1 ≤ z₀)
+`exp (C (1 + β) Λ²)`, `Λ = log (N (1 + β + 1/β)/ε)`.
+
+This is the form in which only the `P_i` with `i ∈ loc` act on few sites; the other projections can
+be any that commute with everything. `σ` is a positive network fixed by the `P_i` with `i ∈ loc`,
+and the density matrix near `ρ` is `Q σ`, with the projection `Q` onto the kept functions that all
+`P_i` fix. For the case that all `P_i` are local see `LGT.exists_network_thermal_bound`. -/
+theorem exists_network_thermal_bound_of_loc (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 : 0 ≤ J) (hz₀ : 1 ≤ z₀)
     (he₀ : 0 ≤ e₀) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {𝔼 κ ι ν η B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Nonempty 𝔼]
       [DecidableEq κ] [Fintype ι] [DecidableEq ι] [Fintype ν] [Fintype B] [DecidableEq B]
       {inc : 𝔼 → B → Prop} {u : 𝔼 → κ → ℝ} {T : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
       {S : ι → Finset 𝔼} {P : ν → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {R : ν → Finset 𝔼} {β z : ℝ}
-      {ψ : η → ConfigL2 𝔼 κ} {lam p : η → ℝ} {χ : ConfigL2 𝔼 κ} {c N : ℝ},
+      {ψ : η → ConfigL2 𝔼 κ} {lam p : η → ℝ} {χ : ConfigL2 𝔼 κ} {c N : ℝ} {loc : Finset ν},
       (∀ b, ∃ e, inc e b) → (∀ e x, 0 ≤ u e x) →
       (∀ k, T k ∈ (configNet 𝔼 κ).region (S k)) → (∀ k, IsSelfAdjoint (T k)) →
       (∀ k, ‖T k‖ ≤ J) → (∀ k, (S k).Nonempty) → (∀ k, IsBondConnected inc (S k)) →
       (∀ k, #(S k) ≤ q) → (∀ k, (overlapGraph S).degree k ≤ Δ) →
-      (∀ i, P i ∈ (configNet 𝔼 κ).region (R i)) → (∀ i, IsStarProjection (P i)) →
-      (∀ i, (R i).Nonempty) → (∀ i, IsBondConnected inc (R i)) → (∀ i, #(R i) ≤ q) →
-      (∀ e, #{i | e ∈ R i} ≤ r) → (∀ i i', Commute (P i) (P i')) →
+      (∀ i ∈ loc, P i ∈ (configNet 𝔼 κ).region (R i)) → (∀ i, IsStarProjection (P i)) →
+      (∀ i ∈ loc, (R i).Nonempty) → (∀ i ∈ loc, IsBondConnected inc (R i)) →
+      (∀ i ∈ loc, #(R i) ≤ q) → (∀ e, #{i ∈ loc | e ∈ R i} ≤ r) → (∀ i i', Commute (P i) (P i')) →
       (∀ i k, Commute (P i) (T k)) →
       (∀ i x y, P i (ketL2 y) x ≠ 0 → ∀ e, u e (x e) = u e (y e)) →
       (∀ e b, 0 < b → (Summable fun x ↦ Real.exp (-(b * u e x))) ∧
@@ -474,18 +479,20 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
       (∀ k i, P i (ψ k) = ψ k) →
       (∀ x, (∀ i, P i x = x) → HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
       ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
-      ∃ (s : 𝔼 → Finset κ) (σ : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
-        (∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e) ∧ σ.PosSemidef ∧ σ.trace = 1 ∧
-        (∀ i, compressMatrix (boxConfig s) (P i) * σ = σ) ∧ HasOperatorNetwork inc d σ ∧
+      ∃ (s : 𝔼 → Finset κ) (σ Q : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
+        (∀ e, ∀ x ∈ s e, ∀ y, u e y ≤ u e x → y ∈ s e) ∧ σ.PosSemidef ∧
+        (Q * σ).trace = 1 ∧ Commute Q σ ∧
+        IsFixedProjectionOf (fun i ↦ compressMatrix (boxConfig s) (P i)) Q ∧
+        (∀ i ∈ loc, compressMatrix (boxConfig s) (P i) * σ = σ) ∧ HasOperatorNetwork inc d σ ∧
         (∀ b, (d b : ℝ) ≤
           Real.exp (C * (1 + β) * Real.log (N * (1 + β + 1 / β) / ε) ^ 2)) ∧
         ∀ (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) {x : ℂ},
           HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
-          ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖ := by
+          ‖x - (Q * σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖ := by
   obtain ⟨τ₀, hτ₀, key⟩ := exists_network_thermal J hJ0 Δ
   obtain ⟨C, hC, hpar⟩ := ThermalNetwork.exists_parameters q r Δ a hJ0 hz₀ he₀ hτ₀
   refine ⟨C, hC, ?_⟩
-  intro 𝔼 κ ι ν η B _ _ _ _ _ _ _ _ _ inc u T S P R β z ψ lam p χ c N hinc hu hTS hTs hTJ hS hSc
+  intro 𝔼 κ ι ν η B _ _ _ _ _ _ _ _ _ inc u T S P R β z ψ lam p χ c N loc hinc hu hTS hTs hTJ hS hSc
     hSq hΔ hPR hPp hR hRc hRq hr hPP hPT hPu hz hN hNι hχ1 hχ hc hce hβ h hPψ hcomp ε hε hε1
   have hN1 : 1 ≤ N := le_trans (by exact_mod_cast Fintype.card_pos) hN
   obtain ⟨E, t, D₀, n, l, hE, ht0, ht1, hmean, hD, hD1, hn, heven, hβn, herr, hcut, hbond⟩ :=
@@ -545,15 +552,81 @@ theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 :
     exact he.le.trans (single_le_sum (f := fun e ↦ u e (x e)) (fun e _ ↦ hu e _) (mem_univ e))
   have hlevel : ∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e := fun e x hx y hxy ↦
     (hs e y).2 (hxy ▸ (hs e x).1 hx)
-  obtain ⟨σ, d, hσ, hσ1, hPσ, hnet, hd, hO⟩ := key hinc hu hTS hTs hTJ hS hSc hSq hΔ hPR hPp hR hRc
+  obtain ⟨σ, Q, d, hσ, hσ1, hQσ, hQ, hPσ, hnet, hd, hO⟩ := key hinc hu hTS hTs hTJ hS hSc
+    hSq hΔ hPR hPp hR hRc
     hRq hr hPP hPT hPu hβ h hPψ hcomp (s := s)
     hlevel hD1 hsD' ht0 ht1 htail (half_pos hε)
     (by linarith) hn heven hβn (le_trans (by gcongr) herr)
-  refine ⟨s, σ, d, hlevel, hσ, hσ1, hPσ, hnet, fun b ↦ le_trans (by exact_mod_cast hd b) hbond,
+  refine ⟨s, σ, Q, d, fun e x hx y hxy ↦ (hs e y).2 (hxy.trans ((hs e x).1 hx)), hσ, hσ1, hQσ, hQ,
+    hPσ, hnet,
+    fun b ↦ le_trans (by exact_mod_cast hd b) hbond,
     fun O x hx ↦ (hO O hx).trans ?_⟩
   have h1 : 2 * √(2 * t + β * ‖∑ k, T k‖ * √t) ≤ ε / 2 := le_trans (by gcongr) hcut
   calc _ ≤ ‖O‖ * (ε / 2 + ε / 2) := by gcongr
     _ = _ := by ring
+
+/-- **Gibbs states of sites with infinitely many states are tensor networks, with a quasi-polynomial
+bond dimension.** Given numbers `J`, `Δ`, `q`, `r`, `a`, `z₀ ≥ 1` and `e₀` there is `C` with the
+following property. Let `H = ∑_e u_e + ∑_k T_k` on `ℓ²(𝔼 → κ)`, with functions `u_e ≥ 0` of the
+state of the site `e`, not bounded, and self-adjoint `T_k`, `‖T_k‖ ≤ J`, each on at most `q` sites
+and overlapping with at most `Δ` others. Let `P_i` be commuting projections, each on at most `q`
+sites, at most `r` of them at a site, that commute with the `T_k` and do not change any `u_e`. Let
+`N` bound the numbers of the sites and of the terms. Assume
+
+* `∑_x e^{-b u_e(x)} ≤ z₀ (1 + 1/b)^a` for all sites `e` and all `b > 0`;
+* there is a unit vector `χ`, fixed by all `P_i`, with the mean energy `⟨χ, ∑_e u_e χ⟩ ≤ e₀ N`.
+
+Let `ρ` be the Gibbs state of `H` at the inverse temperature `β > 0` on the vectors fixed by all
+`P_i`, and `0 < ε ≤ 1`. Then there is a density matrix `σ` on finitely many states of every site, a
+union of level sets of `u_e`, fixed by the `P_i`, with `|tr (ρ O) - tr (σ O)| ≤ ε ‖O‖` for all
+bounded operators `O`, that is a tensor network with bond dimensions at most
+
+`exp (C (1 + β) Λ²)`, `Λ = log (N (1 + β + 1/β)/ε)`. -/
+theorem exists_network_thermal_bound (Δ q r a : ℕ) {J z₀ e₀ : ℝ} (hJ0 : 0 ≤ J) (hz₀ : 1 ≤ z₀)
+    (he₀ : 0 ≤ e₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {𝔼 κ ι ν η B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Nonempty 𝔼]
+      [DecidableEq κ] [Fintype ι] [DecidableEq ι] [Fintype ν] [Fintype B] [DecidableEq B]
+      {inc : 𝔼 → B → Prop} {u : 𝔼 → κ → ℝ} {T : ι → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+      {S : ι → Finset 𝔼} {P : ν → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {R : ν → Finset 𝔼} {β z : ℝ}
+      {ψ : η → ConfigL2 𝔼 κ} {lam p : η → ℝ} {χ : ConfigL2 𝔼 κ} {c N : ℝ},
+      (∀ b, ∃ e, inc e b) → (∀ e x, 0 ≤ u e x) →
+      (∀ k, T k ∈ (configNet 𝔼 κ).region (S k)) → (∀ k, IsSelfAdjoint (T k)) →
+      (∀ k, ‖T k‖ ≤ J) → (∀ k, (S k).Nonempty) → (∀ k, IsBondConnected inc (S k)) →
+      (∀ k, #(S k) ≤ q) → (∀ k, (overlapGraph S).degree k ≤ Δ) →
+      (∀ i, P i ∈ (configNet 𝔼 κ).region (R i)) → (∀ i, IsStarProjection (P i)) →
+      (∀ i, (R i).Nonempty) → (∀ i, IsBondConnected inc (R i)) → (∀ i, #(R i) ≤ q) →
+      (∀ e, #{i | e ∈ R i} ≤ r) → (∀ i i', Commute (P i) (P i')) →
+      (∀ i k, Commute (P i) (T k)) →
+      (∀ i x y, P i (ketL2 y) x ≠ 0 → ∀ e, u e (x e) = u e (y e)) →
+      (∀ e b, 0 < b → (Summable fun x ↦ Real.exp (-(b * u e x))) ∧
+        ∑' x, Real.exp (-(b * u e x)) ≤ z₀ * (1 + 1 / b) ^ a) →
+      (Fintype.card 𝔼 : ℝ) ≤ N → (Fintype.card ι : ℝ) ≤ N → ‖χ‖ = 1 → (∀ i, P i χ = χ) →
+      HasSum (fun x ↦ (∑ e, u e (x e)) * ‖χ x‖ ^ 2) c → c ≤ e₀ * N → 0 < β →
+      IsThermalFamily (fun x : 𝔼 → κ ↦ ∑ e, u e (x e)) (∑ k, T k) β ψ lam p z →
+      (∀ k i, P i (ψ k) = ψ k) →
+      (∀ x, (∀ i, P i x = x) → HasSum (fun k ↦ ‖⟪ψ k, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2)) →
+      ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
+      ∃ (s : 𝔼 → Finset κ) (σ : Matrix (∀ e, s e) (∀ e, s e) ℂ) (d : B → ℕ),
+        (∀ e, ∀ x ∈ s e, ∀ y, u e x = u e y → y ∈ s e) ∧ σ.PosSemidef ∧ σ.trace = 1 ∧
+        (∀ i, compressMatrix (boxConfig s) (P i) * σ = σ) ∧ HasOperatorNetwork inc d σ ∧
+        (∀ b, (d b : ℝ) ≤
+          Real.exp (C * (1 + β) * Real.log (N * (1 + β + 1 / β) / ε) ^ 2)) ∧
+        ∀ (O : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) {x : ℂ},
+          HasSum (fun k ↦ (p k : ℂ) * ⟪ψ k, O (ψ k)⟫_ℂ) x →
+          ‖x - (σ * compressMatrix (boxConfig s) O).trace‖ ≤ ε * ‖O‖ := by
+  obtain ⟨C, hC, key⟩ := exists_network_thermal_bound_of_loc Δ q r a hJ0 hz₀ he₀
+  refine ⟨C, hC, ?_⟩
+  intro 𝔼 κ ι ν η B _ _ _ _ _ _ _ _ _ inc u T S P R β z ψ lam p χ c N hinc hu hTS hTs hTJ hS hSc
+    hSq hΔ hPR hPp hR hRc hRq hr hPP hPT hPu hz hN hNι hχ1 hχ hc hce hβ h hPψ hcomp ε hε hε1
+  obtain ⟨s, σ, Q, d, hlevel, hσ, hσ1, -, hQ, hPσ, hnet, hd, hO⟩ := key (loc := univ) hinc hu hTS
+    hTs hTJ hS hSc hSq hΔ (fun i _ ↦ hPR i) hPp (fun i _ ↦ hR i) (fun i _ ↦ hRc i)
+    (fun i _ ↦ hRq i) hr
+    hPP hPT hPu hz hN hNι hχ1 hχ hc hce hβ h hPψ hcomp hε hε1
+  have h1 : Q * σ = σ := hQ.mul_of_forall fun i ↦ hPσ i (mem_univ i)
+  rw [h1] at hσ1
+  simp only [h1] at hO
+  exact ⟨s, σ, d, fun e x hx y hxy ↦ hlevel e x hx y hxy.ge, hσ, hσ1, fun i ↦ hPσ i (mem_univ i),
+    hnet, hd, hO⟩
 
 /-! ### Approximation by a network -/
 
