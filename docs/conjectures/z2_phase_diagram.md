@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is in 4.4; it is not yet checked independently.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -100,7 +100,7 @@ The sign of `λ` plays no role: conjugation with the product of all `X_e` change
 
 *Counterexample to the step.* Let `γ` be a horizontal loop around a disc of `A` plaquettes, and let `G` consist of small tubes that cover a fixed part of the disc from above and from below, one block apart, with the spins `+1` above and `-1` below. At `a = 0` each covered column gives `sinh(bℓ)` without `γ` and `cosh(bℓ)` with it, so `Z_V^γ/Z_V` is `coth(bℓ)^{A'}` with `A'` proportional to `A`, up to a factor close to one. This is larger than every `C(ℓ)^{|T|} ε^{-|T|}`, since `|T|` grows like the length of `γ` only. So the supremum of the odds over all `G` cannot be summed over large loops. In step 7 (a) the same happens for two static lines at a large distance.
 
-*What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. A possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
+*What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. Another argument that avoids the tubes is in 4.4. A second possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
 
 *Smaller corrections to 4.2, from the same check.* They are not yet made in the text below.
 
@@ -196,3 +196,62 @@ Also `F(2u) ≤ e^{-u x_0} F(u)`, so `e^{-u x_0} ≥ 1/2`. With `y_j(u) = e^{-u(
 * *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. **Open.** `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
 
 Two searches found no theorem of this kind for all `a < l|β|`, which is no evidence that there is none. The theorems they found start from a frustration-free Hamiltonian with commuting or general terms (arXiv:1001.0344; arXiv:1109.1588, abstract only). That the two regions beyond the topological phase are connected (Fradkin and Shenker) is a separate statement about large fields and is not used.
+
+### 4.4 A second argument, without tubes, for every `J > 0`
+
+**Status.** Paper argument, not in Lean, and so far checked only by its author. The claim of 4.1 stays open until it has been checked independently. It would give the claim with `J₀ = 0`: for every `a < l|β|`, `b > 0` and `J > 0` there is a `λ₀(a, b, J) > 0`. The two linear-algebra facts (F1) and (F2) were tested on random configurations in a box of `3 × 2 × 2` cells (3000 samples for (F1), 18808 for (F2), no failure).
+
+*The idea.* `log Tr e^{-uH_λ}` is recovered from its derivative in `λ`, the mean of `Z_e`. By Griffiths this mean lies between the means in a box with free and with fixed links. So no sum over charges on the torus, no signs `σ` and no fixed spins in tubes are needed; what is needed is that the two means in the box are exponentially close.
+
+**1. The classical model.** With the time step `Δ = 1/(m + 1)` the trace is, up to a factor, the partition function of links `z = ±1` in space and `τ = ±1` in time, with nonnegative couplings: plaquettes in space with `bΔ`; plaquettes in time with `K_t`, `e^{-2K_t} = tanh(aΔ)`; a field `λΔ` on links in space; a field `h_t` on links in time, `e^{-2h_t} = tanh(JΔ)`. The last one is `e^{JΔA_v} ∝ 1 + tanh(JΔ) A_v`. The inequalities of Griffiths hold. All constants below are uniform in `m`, `L`, `u` and in `λ ∈ [0, λ₀]`. Unit blocks are cubes of side 1 in space and time.
+
+**2. The sandwich.** Let `Λ` be a box of side `R < M/2`, `M = min(L, u)`, around the link `e` in space. Let `⟨z_e⟩^f` be the mean if all couplings outside `Λ` are zero, and `⟨z_e⟩^w` the mean if all links outside `Λ` are fixed to `1`. By the second inequality of Griffiths `⟨z_e⟩^f ≤ ⟨z_e⟩_{L,u} ≤ ⟨z_e⟩^w`. Both bounds depend on `R` and `λ` only.
+
+**Proposition.** Let `a < l|β|`, `J > 0`. For `λ₀` small there are `C, c > 0` with `0 ≤ ⟨z_e⟩^w - ⟨z_e⟩^f ≤ C e^{-cR}` for `0 ≤ λ ≤ λ₀`.
+
+**3. Random clusters.** Write each factor as `e^{K z_p} ∝ (1 - p) + p 1{z_p = 1}`, `p = 1 - e^{-2K}`. This gives a set `P` of open plaquettes and a set `E` of open links with the weight `Π p Π (1 - p) · 2^{-rk(P, E)}`, where `rk` is the rank over `ℤ₂` of the boundaries `∂p`, `p ∈ P`, together with the links in `E`. The rank is submodular, so the weight satisfies the lattice condition of FKG. A link or plaquette is open, given all others, with the probability `p` if it is in the span of the others and `p/(2 - p)` if not. Let `ω` be the set of dual bonds of the closed plaquettes, a graph on the cubes; the exterior of the box is one more vertex in the free case. Then:
+
+* (B1) Given everything else, a link is open with a probability of at most `p`. So `E` is dominated by the set `Ê` of independent links: a line in time is cut at the rate about `J`, and links in space open at the rate `2λ`. For `16λ < J` the clusters of `Ê` have exponential tails in the diameter.
+* (B2) Given any `E`, `ω` is dominated by its law `φ̂` for `E = ∅` with the exterior wired. This is the random cluster model of the dual Ising model without charges, `P(x ↔ y) = ⟨s_x s_y⟩` and `P(x ↔ ∂Λ)` the mean with fixed spins `+1`. Both decay exponentially for `a < l|β|`. By FKG and a lower bound for the probability that a unit block is connected inside, the same holds for connections between unit blocks, uniformly in the time step.
+* (F1) `rk(P, E) = |P| + |E| - (k(ω) - 1) - dim{Γ ∈ Z(E) : ⟨Γ, c⟩ = 0 for all c ∈ Z(ω)}`. Here `Z` is the space of cycles mod 2, `k` the number of clusters, and `⟨Γ, c⟩` the linking number mod 2: the number of common elements of `c` and a surface `S` with `∂S = Γ`. *Proof:* `Γ ∈ Z(E)` is a boundary of open plaquettes if and only if `S`, as a function on `ω`, is a difference of a function of the cubes, that is, vanishes on `Z(ω)`; and the relations among the `∂p`, `p ∈ P`, are the functions of the cubes that are constant on clusters, mod constants.
+* (F2) Let `E = E₁ ∪ E₂` and `ω = ω₁ ∪ ω₂`, such that `E₁, E₂` have no common vertex, `ω₁, ω₂` have no common cube, and `Z(E₁)` is unlinked with `Z(ω₂)` and `Z(E₂)` with `Z(ω₁)`. Then the weight is the product of a function of `(E₁, ω₁)` and one of `(E₂, ω₂)`. *Proof:* the spaces of cycles are direct sums, and the pairing is block diagonal.
+
+So the two sets see each other only through linking. The *hull* of a set of links is the smallest box that contains it. A cycle in a set `C` of links bounds a surface in `hull(C)`, so it is unlinked with every `c` that uses no plaquette in `hull(C)`. A cluster of `E` is called *cyclic* if it contains a cycle. A segment in time is not cyclic, and a cyclic cluster has at least two links in space.
+
+**4. The exploration.** Set the field on `e` to zero; it is restored at the end. For the links the element `e` counts as open. Consider independent copies of the two laws `f` and `w`, coupled as follows. Build a set `K` of revealed elements.
+
+* (a) Start with the cluster of the exterior in `ω`, by (b), and with all clusters of `E` that touch the boundary of `Λ`, by (c), and the bonds of `ω` in their hulls. If one of these clusters of links has a diameter `≥ R/4`, stop; the probability is at most `C R³ e^{-c_1R/4}` by (B1).
+* (b) *Steps in `ω`.* When a dual bond is revealed, it is revealed in both laws, together with a third process with the law `φ̂` that contains both. This is possible one bond after the other by (B2). Whenever a bond is revealed, the whole cluster of its ends in the third process is revealed.
+* (c) *Steps in `E` along clusters.* The same with independent links that contain both, by (B1).
+* (d) *Questions.* Whenever new cubes have been added to the revealed part `ω_K` of `ω`, ask first in `f` and then in `w`: is there a cyclic cluster of unrevealed links with a hull that contains a plaquette of a bond in `ω_K`? If so, reveal it, continue with (c) from all its vertices for both laws, and then reveal in (b) all bonds of `ω` in the hull of the cluster obtained. If not, this is recorded.
+
+Let `K` be the final set and `D` the set of the elements that are not revealed. Between two steps the law of the rest is conditioned on the answers "no" in (d). These are decreasing events for `E`, so (B1) still holds for the rest: given all other elements, the condition can only close a link. (B2) still holds as well, since it holds for each `E`.
+
+*At the end the laws of the rest agree.* No open element of `K` touches one of `D`. The cyclic clusters in `K` have hulls that are revealed in `ω`, so their cycles are unlinked with those of `ω` in `D`. By the answers "no" the cycles of `E` in `D` are unlinked with those of `ω` in `K`. In the law `w` there are also cycles through the exterior. The clusters attached to the boundary have a diameter less than `R/4`, so no hull meets two opposite faces, and the parts in `Λ` of the cycle can be closed in the hulls along the boundary of `Λ`. What remains lies on the boundary and outside, where all bonds of `ω` are revealed. By (F2) the conditional law of `(E, ω)` in `D` is proportional to its own weight, restricted to the event that all answers are "no". This is the same law for `f` and for `w`, and the two are taken equal.
+
+*The mean of `z_e`.* It is the probability that `e` is in the span of `(P, E)`: there is a cycle through `e` in `E ∪ {e}` that is unlinked with `Z(ω)`. If the cluster of `e` is not revealed, this depends on `D` only. So `⟨z_e⟩^w - ⟨z_e⟩^f ≤ P(K contains the cluster of e) + C R³ e^{-c_1R/4}`.
+
+**5. The size of `K`.** Fix a unit block `x₀` near `e` and give each unit block `b` in `K` the weight `e^{-θ d(b, x₀)}`, with `θ` small compared with the rates in (B1), (B2).
+
+* A step (b) from a set of blocks multiplies the expected weight by at most `C_1`: the clusters are dominated by those of `φ̂` in the domain that is left, with free boundary, and these have exponential tails.
+* A question (d) for a new block of `ω_K` finds a cluster of diameter `≥ d` that does not contain `e` with a probability of at most `ε e^{-c_1 d}`, summed over the clusters found, by comparison with independent links; `ε → 0` for `λ → 0`, since at least two links in space are needed. With (c) and the hull the expected weight is multiplied by at most `ε C_2`. The earlier blocks need no new question.
+* So the weight after `n` rounds is at most `(C_1 C_2 ε)^n` times the first one. The first one is at most `C R³ e^{-θR/2}` by the decay from the boundary in (B1) and (B2).
+
+For `C_1 C_2 ε ≤ ½` the expected weight of `K` is at most `C R³ e^{-θR/2}`. The cluster of `e` has a diameter `≥ d` with a probability of at most `C e^{-c_1 d}`, so it is found with a probability of at most `C R³ e^{-cR}`.
+
+*The field on `e`.* With `t = tanh(λΔ)` the mean with the field is `(x + t)/(1 + t x)`, where `x` is the mean without it. The derivative in `x` is at most `1`, and the function increases in `x`. This proves the proposition. ∎
+
+**6. The trace.** By 2 and the proposition there is a function `z(λ)`, independent of `L` and `u`, with `|⟨Z_e⟩_{L,u,λ} - z(λ)| ≤ C e^{-cM}`. Since `∂_λ log Tr e^{-uH_λ} = u Σ_e ⟨Z_e⟩_{L,u,λ}`,
+
+`Tr e^{-uH_λ} = Tr e^{-uH_0} · exp(2L² u ∫_0^λ z + δ')`, `|δ'| ≤ C λ L² u e^{-cM}`.
+
+At `λ = 0` the charges do not move. A set `Q` of charges contributes at most `e^{-2J|Q|u}` times the trace without charges, since the ratio of the traces is the mean of a product of links, which is at most `1`. So all charges together contribute at most the fraction `(1 + e^{-2Ju})^{L²} - 1`. The trace without charges is `4 e^{-uE_0}(1 + δ)`, `|δ| ≤ C L²(1 + u) e^{-cM}`, by the results for the pure theory. With `E = E_0 - 2L² ∫_0^λ z` this is (7.1) for `K log L ≤ u ≤ L`, and step 8 of 4.2 gives the four levels and the gap. ∎
+
+**What is used.** The finite criterion (`a < l|β|`), the inequalities of Griffiths, FKG for random clusters, (F1) and (F2). Not used: the influence inequality, mixing for twisted signs, and a large `J`.
+
+**Where to look for an error.**
+
+* Step 4: the conditional law after the answers "no", in particular that (B1) and (B2) hold for the rest in both laws at the same time, and that the order of the revealed elements depends only on what is revealed.
+* Step 4: cycles through the exterior in the law `w`.
+* Step 5: the sum over the clusters found by the questions in both laws, and the uniformity in the time step in (B2).
+* `λ₀` depends on `J`, with `λ₀ → 0` for `J → 0`, and on the decay rate in (B2), with `λ₀ → 0` for `a → l|β|`.
