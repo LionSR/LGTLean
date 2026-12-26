@@ -17,8 +17,8 @@ different plaquettes have different sets of links. The squares are
   (`LGT.wallEnergy`),
 * `2 |β_p|²` for a plaquette
 
-(`LGT.YangMills.MatterSites.IsQuarkModel.quarkTerm_sq`). So the second order of the steps that remove the flux is
-the energy of the walls and a constant.
+(`LGT.YangMills.MatterSites.IsQuarkModel.quarkTerm_sq`). So the second order of the steps that
+remove the flux is the energy of the walls and a constant.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap LGT.ProductVacuum
