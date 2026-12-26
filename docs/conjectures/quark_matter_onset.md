@@ -91,14 +91,25 @@ There are `2d` jumps instead of one, each of `1/(2d)` of the full jump, in a win
 ## 5. What could be proved
 
 The method for first-order transitions with finitely many patterns (Pirogov–Sinai theory) applies to `d = 1`, where all ground states of the fourth-order energy are periodic and finitely many. For `d ≥ 2` it does not, because of the
-degeneracy. The densities alone need less: an energy bound `E(N₀) - μN₀ =` (fourth-order minimum) `+ O(θ⁵)|V|` from above and below would give the density up to `O(θ)` away from the steps, by convexity in `μ`. It needs the
-effective Hamiltonian to fourth order with an error that is extensive and uniform in `L`.
+degeneracy. The densities alone need less: an energy bound `E(N₀) - μN₀ =` (fourth-order minimum) `+ O(θ⁵)|V|` from above and below gives the density up to `O(θ)` away from the steps, by convexity in `μ`.
+
+The steps of such a proof, for all `d`, `N ≥ 3`, equal `|β_p|`, on the gauge-invariant states:
+
+1. One local Schrieffer–Wolff step above a degenerate low space with all terms up to the fourth order explicit and a remainder of the fifth order, uniform in the volume, with unbounded electric energy. **In Lean**: `LGT.PatternGap.exists_flux_step_fourth`.
+2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order. Open.
+3. The energies are bounded from below and above by those of the effective operator on the states without excitations, up to the remainder. Open.
+4. The fourth-order terms on these states: functions of one `b_x`, left as numbers, and `W b_x b_x'` for the pairs with a common neighbour. Open.
+5. The minimum of the convex function of section 4, and the arrangements with `n_z = k` on the torus with `4d | L`. Open.
 
 ## 6. Literature
 
 - de Forcrand and Fromm, arXiv:0907.1915v2: one flavour of massless staggered quarks on a Euclidean lattice at infinite coupling, by Monte Carlo. At `T = 0` the transition to the dense phase is strongly first order. The
   measured potential of two baryons has a strong attraction for nearest neighbours, explained by an excluded volume for the mesons, and a slight repulsion at distance `a√2`. Near `μ_c` with a large staggered mass the
   added baryons all sit on `A`, so the attractive distance does not occur, and `a√2` is one of the two distances (with `2a`) at which the repulsion of section 3 acts. The two models differ in mass and in the treatment of time.
+- Tomboulis, arXiv:1304.4678v2 and arXiv:1403.0664v2: `SU(N_c)` with `N_f` flavours of **massless** staggered quarks on a Euclidean lattice. A cluster expansion is proved to converge for
+  sufficiently large `μ` and sufficiently small `β`, at every temperature, uniformly in the volume (inequality (3.17) of the second paper), so there is no spontaneous breaking of chiral symmetry there. This is an earlier
+  rigorous result on the dense side at strong coupling, the counterpart of `hasGappedVacuum_chemicalPotential_filled` in section 1. It has no statement on the value of `μ` at which the dense phase begins, on the energies, or
+  on small `μ`; the mass is zero and time is discrete with the spacing of space. The introduction, inequalities (3.15) to (3.18) and section 4 of the second paper were read, of the first the abstract.
 - Bringoltz and Svetitsky, arXiv:hep-lat/0211018v2: the effective Hamiltonian at strong coupling and nonzero baryon density, a generalized antiferromagnet, in a `1/N_c` expansion.
 - Bringoltz, arXiv:hep-lat/0612010v1: the effective action at nonzero chemical potential suggests a crystal, a chiral density wave, which mean-field theory finds unstable.
 

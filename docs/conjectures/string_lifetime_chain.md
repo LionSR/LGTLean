@@ -1,9 +1,15 @@
 # The string on a chain: metastable, although not the lowest state
 
-Status: **paper argument** for `SU(N)`, `D = 1`, before a formalization. In Lean are the general theorems that it uses
-(`LGT.PatternGap.exists_referenceState` and `LGT.PatternGap.norm_inner_localDynamics_sub_le`) and, for the model, a basis of a link labelled by the representation
-(`LGT.YangMills.exists_isLinkBasis_irrep`) and the statement that the representation does not change at a vertex without charge
-(`LGT.YangMills.MatterSites.fst_eq_fst_of_apply_ne_zero`). Section 5 lists what is missing.
+Status: **the lifetime is proved in Lean**, for `SU(N)`, `N ≥ 2`, `D = 1`, without a cutoff: `LGT.YangMills.exists_isLongLivedString_specialUnitary`
+(`LGTLean/Examples/StringLifetime.lean`), with the general form `LGT.YangMills.MatterSites.exists_isLongLivedString` for compact groups with matrices of determinant one and
+static charges in any irreducible representation that is not trivial. **Lemma 3, that the string is not the lowest state for a large distance, is a paper argument**, and so is the remark on the mean electric energy.
+
+In Lean:
+
+- Lemma 1 with the supports of section 2: `LGT.YangMills.MatterSites.isReference_string` (with Lemma 2, `exists_const_string`);
+- the state `Φ`, its closeness to the bare string and the remaining local terms: `LGT.YangMills.MatterSites.exists_dressed_string`;
+- the time evolution: the observables are even **and gauge invariant** (`LGT.YangMills.MatterSites.gaugeNet`). The projection on the sector of the static charges is not a local operator, and only
+  operators that commute with the gauge transformations commute with it. The mean number of quarks at a vertex and the probability of a representation on a link are of this kind.
 
 ## 1. Setting
 
@@ -57,7 +63,10 @@ staggered filling there does not allow the conjugate charge, at the next vertex 
 
 The interaction changes the energy of the string by an amount of the order of at most `r θ`. The lemma compares two states. It does not say what the ground state is.
 
-## 4. The theorem that is aimed at
+## 4. The theorem
+
+The form in Lean is explicit in the time: in place of 2 and 3 the bounds are `K (|X| + 1)² θ t (1 + v t) e^{-2 M/(3 a C_F)} ‖A‖` and
+`K (θ/(a C_F) + θ t (1 + v t) e^{-2 M/(3 a C_F)})` for all `t ≥ 0`, and `A` is gauge invariant and even. Its only conditions are `θ ≤ x₀ a C_F` and `M ≥ a C_F/4`.
 
 There are `x₀, y₀, c, C > 0`, which depend on `N` only, such that for `θ ≤ x₀ a`, `M ≥ y₀ a`, all `L`, all `r` and all positions of the string there is a unit vector `Φ`, gauge invariant
 with the given static charges, with
@@ -83,7 +92,6 @@ large representations contribute at most `m₂(t)/K`. **To be checked:** that `m
 
 ## 5. What is missing for Lean
 
-- The space of the gauge-invariant states with static charges, and Lemma 2 in the basis of the representations.
-- Lemma 1 for configurations that are reached from the reference.
-- For Lemma 3: `exists_referenceState` states the equation of `U* Ω` only. The bounds of `V_X` are in the recursion (`IsReferenceStage`) and have to be added to the conclusion.
-- The energy of a link of the segment has to be scaled so that the energy of the reference in a small set is at most `J` (field `cap`); this is what the weights `ω` are for.
+- Lemma 3: `exists_referenceState` states the equation of `U* Ω` only. The bounds of `V_X` are in the recursion (`IsReferenceStage`) and have to be added to the conclusion. Besides, the state `B` with the two
+  screened charges has to be constructed in the sector.
+- The mean electric energy, see section 4.
