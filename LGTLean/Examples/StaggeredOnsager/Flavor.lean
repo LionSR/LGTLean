@@ -78,7 +78,7 @@ def antiHermitianProd : antiHermitian (A × B) ≃ₗ⁅ℝ⁆ antiHermitian A �
 end SkewHermitian
 
 /-- The Lie algebra `u(N)` of the unitary group `U(N)`. -/
-abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) := antiHermitian _
+noncomputable abbrev unitaryLie (N : ℕ) : LieSubalgebra ℝ (Matrix (Fin N) (Fin N) ℂ) := antiHermitian _
 
 /-- The combinations of Onsager charges which commute with the particle number `Q₀`. -/
 def numberFlavor (d : ℕ) : LieSubalgebra ℝ (Bilinear d) where
@@ -149,6 +149,21 @@ lemma mem_numberFlavor' {X : Bilinear d} (hX : X ∈ numberFlavor d) :
   rw [← fromBlocks_toBlocks X, mem_numberFlavor] at h
   conv_lhs => rw [← fromBlocks_toBlocks X, h.1.1, h.1.2]
 
+lemma toComplex_lie (P R P' R' : Matrix (Parity d) (Parity d) ℝ) :
+    let X := fromBlocks P R (-R) P
+    let Y := fromBlocks P' R' (-R') P'
+    toComplex (X * Y - Y * X).toBlocks₁₁ (X * Y - Y * X).toBlocks₁₂ =
+      toComplex P R * toComplex P' R' - toComplex P' R' * toComplex P R := by
+  intro X Y
+  have h : X * Y - Y * X = fromBlocks (P * P' - R * R' - (P' * P - R' * R))
+      (P * R' + R * P' - (P' * R + R' * P)) (-(P * R' + R * P' - (P' * R + R' * P)))
+      (P * P' - R * R' - (P' * P - R' * R)) := by
+    simp only [X, Y, fromBlocks_multiply, sub_eq_add_neg, fromBlocks_neg, fromBlocks_add]
+    congr 1 <;> simp <;> abel
+  rw [h, toComplex_mul, toComplex_mul, toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂]
+  ext r q
+  apply Complex.ext <;> simp [toComplex]
+
 /-- The charges commuting with the particle number are the anti-Hermitian complex matrices
 commuting with the kinetic term. -/
 def numberFlavorEquiv (d : ℕ) : numberFlavor d ≃ₗ⁅ℝ⁆ antiHermitian (tasteAlgebra d) where
@@ -180,11 +195,8 @@ def numberFlavorEquiv (d : ℕ) : numberFlavor d ≃ₗ⁅ℝ⁆ antiHermitian (
     refine Subtype.ext (Subtype.ext ?_)
     change toComplex (X.1 * Y.1 - Y.1 * X.1).toBlocks₁₁ (X.1 * Y.1 - Y.1 * X.1).toBlocks₁₂ =
       toComplex _ _ * toComplex _ _ - toComplex _ _ * toComplex _ _
-    rw [toComplex_mul, toComplex_mul]
-    conv_lhs => rw [mem_numberFlavor' X.2, mem_numberFlavor' Y.2, fromBlocks_multiply,
-      fromBlocks_multiply]
-    ext r q
-    apply Complex.ext <;> simp [toComplex, toBlocks₁₁, toBlocks₁₂] <;> ring
+    have h := toComplex_lie X.1.toBlocks₁₁ X.1.toBlocks₁₂ Y.1.toBlocks₁₁ Y.1.toBlocks₁₂
+    rwa [← mem_numberFlavor' X.2, ← mem_numberFlavor' Y.2] at h
   left_inv X := Subtype.ext (mem_numberFlavor' X.2).symm
   right_inv _ := rfl
 
