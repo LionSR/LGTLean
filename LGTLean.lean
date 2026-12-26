@@ -302,6 +302,7 @@ import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
+import LGTLean.Examples.PatternTorus
 import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PatternWalls
 import LGTLean.Examples.PatternWallsUniform

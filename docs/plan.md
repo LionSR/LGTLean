@@ -2901,8 +2901,11 @@ Stage 16, started:
   `Reduction/FluxWalls.lean`, the labels of the flux in `Models/YangMills/RepresentationLabels.lean`). The hypotheses are
   those of `IsQuarkModel`, equal `|t_e|` and equal electric couplings, the moments of the link variable of `SU(N)`,
   `N ≥ 3`, and a charge conjugation that commutes with the terms
-- [ ] the two together for `SU(N)`, `N ≥ 3`, on the torus: the hypotheses of the transformation, and the two vacua and
-  the gap of massless quarks for the original Hamiltonian
+- [x] these hypotheses on the energies, the link variables and the supports for `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)^D`,
+  `L ≥ 2`, with constants that depend on `N` and `D` only (`Examples/PatternTorus.lean`,
+  `LGT.YangMills.MatterSites.exists_isQuarkModel_torus`)
+- [ ] the two vacua and the gap of the Hamiltonian with massless quarks for `SU(N)`, `N ≥ 3`, on the torus, from the
+  statements above
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
