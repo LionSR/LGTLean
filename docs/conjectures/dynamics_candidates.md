@@ -709,8 +709,8 @@ frozen states for `8 × 8`, 2279320, agrees with arXiv:2607.09580. The program i
 
 ## arXiv:2011.10055 (version 1): fragments of the bilayer dimer model
 
-**Status: candidate, by exact enumeration and a construction. Nothing in this section is in Lean.** Found in a
-search for fragment counts that rest on the values of conserved quantities instead of connected components.
+**Status: proved in Lean**: the conservation laws, and the exponential number of fragments with the same labels.
+The labels of the source are incomplete; its conclusion of strong fragmentation stands. Found in a search for fragment counts that rest on the values of conserved quantities instead of connected components.
 Line numbers refer to `main.tex`.
 
 The model is the dimer model on two layers of a square lattice, a `U(1)` quantum link model, with the flips of
@@ -723,7 +723,7 @@ relative size of the different disconnected subspaces that each can be labelled 
 of the conserved chiral subcharges". From the sizes of these sets, sampled at random, the source infers that the
 model is weakly fragmented without flux and strongly fragmented at finite flux density (lines 497, 503–506).
 
-### Proposal: the labels do not determine the disconnected subspaces
+### Result: the labels do not determine the disconnected subspaces
 
 - **On a cylinder of circumference 4 and length `4n` there are at least `2^n` frozen states with the same flux
   and the same values of all `Q_φ`.** There are two frozen states of length 2 with the same labels, a rotation of
@@ -760,8 +760,18 @@ both are placed in a larger box with two floors. So the labels are complete if t
 known that they are not in general: the abstract says that the invariant "almost" characterizes the
 components. arXiv:2011.10055 does not cite this work. New would be the cylinder and the exponential number.
 
-**What Lean could reach:** the family of `2^n` frozen states with equal labels, for all `n`, and the conservation
-of the `Q_φ`.
+**Proved in Lean** (`LGTLean/Models/BilayerDimer/`):
+
+| Statement | Theorem |
+|---|---|
+| The flux and all `Q_φ` are conserved by the flips, on open cylinders of any length and any even circumference | `Flip.conserved`, `Connected.conserved` |
+| The flux does not depend on the height at which it is counted | `flux_add_one` |
+| A frozen state is alone in its fragment | `Connected.eq_of_isFrozen` |
+| **Circumference 4, length `4n`, every `n`: `2^n` frozen states with equal flux and equal `Q_φ`, no two connected** | `exists_frozen_family` |
+
+Not in Lean: the enumeration, and any statement on the size of the fragments. The states of the family have the
+flux `-3n`. No family without flux is given, though the enumeration has several components for one label there
+too, for example on `3 × 4` (9 components for 5 labels).
 
 ### Looked at in the same search and not pursued
 
