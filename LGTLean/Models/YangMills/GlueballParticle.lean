@@ -51,6 +51,24 @@ theorem links_mem_connectedLinks_hypercubicSquares {L D : ℕ} [Fact (1 < L)]
     exists_eq_or_imp, exists_eq_left]
   tauto
 
+/-- A connected set of links that contains two plaquettes has more links than the distance of their
+base points. -/
+theorem dist_lt_coverSize_links {L D : ℕ} [NeZero L] (p q : PlaquetteIndex L D) :
+    ((hypercubicNeighbours L D).dist p.1 q.1 : ℝ) + 1 ≤
+      (coverSize (connectedLinks (hypercubicTorus L D) (hypercubicNeighbours L D))
+        ((hypercubicSquares L D p).2.links ∪ (hypercubicSquares L D q).2.links) : ℝ) := by
+  have hmem : ∀ p : PlaquetteIndex L D, (p.1, p.2.val.1) ∈ (hypercubicSquares L D p).2.links :=
+    fun p ↦ by
+      change _ ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links
+      rw [links_hypercubicPlaquette]
+      exact Finset.mem_insert_self _ _
+  have h7 := dist_lt_coverSize (Λ := hypercubicTorus L D) (Γ := hypercubicNeighbours L D) (by
+    rw [Fintype.card_prod, Fintype.card_fin]
+    exact Nat.le_mul_of_pos_right _ (Fin.pos p.2.val.1))
+    (Finset.mem_union_left _ (hmem p)) (Finset.mem_union_right _ (hmem q))
+  have h8 : (hypercubicNeighbours L D).dist p.1 q.1 + 1 ≤ _ := h7
+  exact_mod_cast h8
+
 /-- **The covering number of two plaquettes grows with their distance**: a connected set of links
 that contains two plaquettes has more links than the distance of their base points. -/
 theorem exp_coverSize_le {L D : ℕ} [NeZero L] [Fact (1 < L)] (p q : PlaquetteIndex L D) :
@@ -67,21 +85,29 @@ theorem exp_coverSize_le {L D : ℕ} [NeZero L] [Fact (1 < L)] (p q : PlaquetteI
       (Finset.Subset.refl _)
     rw [card_links_hypercubicSquares] at h5
     exact_mod_cast h5
-  have hmem : ∀ p : PlaquetteIndex L D, (p.1, p.2.val.1) ∈ (hypercubicSquares L D p).2.links :=
-    fun p ↦ by
-      change _ ∈ (hypercubicPlaquette p.1 p.2.val.1 p.2.val.2).links
-      rw [links_hypercubicPlaquette]
-      exact Finset.mem_insert_self _ _
-  have h6 : ((hypercubicNeighbours L D).dist p.1 q.1 : ℝ) + 1 ≤
-      (coverSize (connectedLinks (hypercubicTorus L D) (hypercubicNeighbours L D))
-        ((hypercubicSquares L D p).2.links ∪ (hypercubicSquares L D q).2.links) : ℝ) := by
-    have h7 := dist_lt_coverSize (Λ := hypercubicTorus L D) (Γ := hypercubicNeighbours L D) (by
-      rw [Fintype.card_prod, Fintype.card_fin]
-      exact Nat.le_mul_of_pos_right _ (Fin.pos p.2.val.1))
-      (Finset.mem_union_left _ (hmem p)) (Finset.mem_union_right _ (hmem q))
-    have h8 : (hypercubicNeighbours L D).dist p.1 q.1 + 1 ≤ _ := h7
-    exact_mod_cast h8
+  have h6 := dist_lt_coverSize_links p q
   linarith
+
+/-- A state with the electric energy `4 a c` that lives on the state without flux and on the
+configurations with a larger energy vanishes. -/
+theorem eq_zero_of_bandCut_eq {E ι : Type*} [Fintype E] {d : ι → Type*} {C : ι → ℝ}
+    {o : Σ J, d J × d J} (hCo : C o.1 = 0) {a c g : ℝ} (hc : 0 < c) (hg0 : 0 < g) (ha : 0 < a)
+    {w : ConfigL2 E (Σ J, d J × d J)}
+    (hQw : bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) w = w)
+    (hw : ∀ x, w x ≠ 0 → (x = fun _ ↦ o) ∨ a * (4 * c + g) ≤ ∑ e, a * C (x e).1) : w = 0 :=
+  lp.ext (funext fun x ↦ by
+    by_contra h0
+    have h1 : ∑ e, a * C (x e).1 = a * (4 * c) := by
+      by_contra h
+      rw [← hQw, bandCut_apply, ite_eq_right h] at h0
+      exact h0 rfl
+    rcases hw x h0 with h | h
+    · rw [h] at h1
+      simp only [hCo, mul_zero, Finset.sum_const_zero] at h1
+      have : 0 < a * (4 * c) := by positivity
+      linarith
+    · rw [h1] at h
+      nlinarith)
 
 variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G →* Matrix n n ℂ}
   [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -93,26 +119,18 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [DecidableEq n] {D₀ : G
   {M : ℕ}
 
 open Classical in
-/-- **The band of glueballs as the space of one particle.** Let `b` be an orthonormal basis of
-matrix elements of the irreducible representations of the compact group with the electric energies
-`C(J)`, finitely many below every bound, let the least energy `c > 0` of a nontrivial representation
-belong to `A` and its complex conjugate `A'` only, and let the others have at least `c + g`,
-`0 < g ≤ c`. There are `x₀, K > 0` that depend on the group and on the dimension `D` only, with the
-following property. On the hypercubic torus of period `L ≥ 5` let `0 < a`,
-`|β_p| ≤ θ ≤ x₀ a`, `0 < θ`, and let `m` be the number of the plaquettes times that of `{A, A'}`.
-Then there are orthonormal gauge-invariant eigenvectors `Ψ_0, …, Ψ_m` of
-`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` with eigenvalues `E_0, …, E_m`, and orthonormal
-gauge-invariant states `Φ_i`, labelled by the pairs of a plaquette and a member of `{A, A'}`, with a
-Hermitian matrix `t`, such that
+/-- **The band of glueballs in a given frame.** The setting is that of
+`LGT.YangMills.exists_glueball_basis`. Let `u_i` be orthonormal gauge-invariant states with the
+electric energy `4 a c`, supported on configurations with flux exactly on the links of a plaquette
+`p_i`, and complete among these states, and let `m` be their number. Then there are eigenvectors
+`Ψ_k` and states `Φ_i` as in `LGT.YangMills.exists_glueball_basis`, and moreover a number `ζ`,
+`1/2 ≤ |ζ| ≤ 1`, with
 
-* `|E_k - E_0 - 4 a c| ≤ K (θ / a) 4 a c` for `k ≥ 1`;
-* the energy of the gauge-invariant states orthogonal to all `Ψ_k` is at least
-  `E_0 + (1 - K θ / a) a (4 c + g)`;
-* the `Φ_i` span the same space as `Ψ_1, …, Ψ_m`;
-* `H Φ_j = Σ_i t_{ij} Φ_i`;
-* `|t_{ij} - (E_0 + 4 a c) δ_{ij}| ≤ K θ e^{-dist(i, j) / 2}`, with the distance of the base points
-  of the plaquettes in the maximum norm on the torus. -/
-theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
+`|⟨Φ_i, B Ψ_0⟩ - ζ ⟨u_i, B 1⟩| ≤ K (θ / a) e^{-dist(p, p_i) / 2}`
+
+for the operators `B = z tr U_p + h.c.`, `|z| ≤ 1`, of the plaquettes, where `1` is the state
+without flux. -/
+theorem exists_glueball_frame [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
     (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)
     {A A' : ι} (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
@@ -121,12 +139,19 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 < K ∧ ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ}
       {m : ℕ}, 5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
       m = Fintype.card (PlaquetteIndex L D) * ({A, A'} : Finset ι).card →
+      ∀ {I : Type*} [Fintype I] {pl : I → PlaquetteIndex L D}
+        {u : I → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J)}, Fintype.card I = m →
+      (∀ i, u i ∈ invariantLinks b (hypercubicTorus L D)) → Orthonormal ℂ u →
+      (∀ i, bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) (u i) = u i) →
+      (∀ i x, u i x ≠ 0 →
+        excitedSites (fun _ ↦ o) x = (hypercubicSquares L D (pl i)).2.links) →
+      (∀ w ∈ invariantLinks b (hypercubicTorus L D),
+        bandCut (fun x ↦ ∑ e, a * C (x e).1) (a * (4 * c)) w = w → (∀ i, ⟪u i, w⟫_ℂ = 0) → w = 0) →
       ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
         (E : Fin (m + 1) → ℝ)
-        (Φ : PlaquetteIndex L D × ({A, A'} : Finset ι) →
+        (Φ : I →
           ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
-        (t : Matrix (PlaquetteIndex L D × ({A, A'} : Finset ι))
-          (PlaquetteIndex L D × ({A, A'} : Finset ι)) ℂ),
+        (t : Matrix I I ℂ),
         (∀ k, Ψ k ∈ invariantLinks b (hypercubicTorus L D)) ∧ Orthonormal ℂ Ψ ∧
         (∀ k x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Ψ k x +
           (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Ψ k) x =
@@ -144,8 +169,13 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
         (∀ j x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Φ j x +
           (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Φ j) x =
             ∑ i, t i j * Φ i x) ∧ t.IsHermitian ∧
-        ∀ i j, ‖t i j - if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0‖ ≤
-          K * θ * Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2)) := by
+        (∀ i j, ‖t i j - if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0‖ ≤
+          K * θ * Real.exp (-((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 / 2))) ∧
+        ∃ ζ : ℂ, 1 / 2 ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ 1 ∧ ∀ (p : PlaquetteIndex L D) (z : ℂ), ‖z‖ ≤ 1 → ∀ i,
+          ‖⟪Φ i, hb.magneticOperator z (hypercubicSquares L D p).2.steps (Ψ 0)⟫_ℂ -
+              ζ * ⟪u i, hb.magneticOperator z (hypercubicSquares L D p).2.steps
+                (ketL2 fun _ ↦ o)⟫_ℂ‖ ≤
+            K * (θ / a) * Real.exp (-((hypercubicNeighbours L D).dist p.1 (pl i).1 / 2)) := by
   obtain ⟨x₁, K₁, hx₁, hK₁, hKx₁, H₁⟩ := exists_levels_pureGauge hc hR hb hℓ hO.subsingleton
     (2 * (D - 1))
   obtain ⟨x₂, K₂, hx₂, hK₂, H₂⟩ := exists_band_pureGauge hc hR hb hℓ hO.subsingleton hfin
@@ -154,7 +184,7 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   have hS0 : 0 < S := by positivity
   set K : ℝ := K₁ + K₂ * (Real.exp (3 / 2) + 1) with hK
   refine ⟨min (min x₁ x₂) (g / (2 * S)), K, by positivity, by positivity, ?_⟩
-  intro L _ β a θ m hL ha hθ hθx hβ hm
+  intro L _ β a θ m hL ha hθ hθx hβ hm I _ pl u hIm huF hu hQu hexc huc
   have : Fact (1 < L) := ⟨by omega⟩
   have hθ₁ : θ ≤ x₁ * a := hθx.trans (mul_le_mul_of_nonneg_right
     ((min_le_left _ _).trans (min_le_left _ _)) ha.le)
@@ -211,37 +241,13 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
     change level _ _ _ 0 + _ ≤ _
     linarith
   -- the unperturbed states and the frame
-  obtain ⟨u, huF, hu, hux, huw⟩ :=
-    exists_plaquette_states (L := L) (D := D) hL hb hR hO hA hc hg hgap hCA hCA' ha
-  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, hkd, -⟩ := H₂
+  obtain ⟨Z, k, E₁, hZ, -, hk, -, hZF, hkF, hH, hE₁, hkn, hkd, hcr⟩ := H₂
     (Γ := hypercubicNeighbours L D) h4 hq links_mem_connectedLinks_hypercubicSquares ha hθ hθ₂ hβ
   set Q := bandCut dE (a * (4 * c)) with hQ
-  have hQu : ∀ i, Q (u i) = u i := fun i ↦ lp.ext (funext fun x ↦ by
-    rw [bandCut_apply]
-    split_ifs with h
-    · rfl
-    · by_contra h0
-      exact h ((hux i x (Ne.symm h0)).1.trans (by ring)))
-  have hCo : C o.1 = 0 := hb.ev_vacuum
-  have huc : ∀ w ∈ F, Q w = w → (∀ i, ⟪u i, w⟫_ℂ = 0) → w = 0 := fun w hw hQw hwu ↦
-    lp.ext (funext fun x ↦ by
-      by_contra h0
-      have h1 : dE x = a * (4 * c) := by
-        by_contra h
-        rw [← hQw, bandCut_apply, ite_eq_right h] at h0
-        exact h0 rfl
-      rcases huw w hw hwu x h0 with h | h
-      · rw [h, hdE] at h1
-        simp only [hCo, mul_zero, Finset.sum_const_zero] at h1
-        have : 0 < a * (4 * c) := by positivity
-        linarith
-      · change a * (4 * c + g) ≤ dE x at h
-        rw [h1] at h
-        nlinarith)
   obtain ⟨hΦ, ht, hHΦ⟩ := exists_hopping_matrix hTs hZ hk hH hkF huF hu hQu huc
   -- the span
   have hΦcard : Module.finrank ℂ (Submodule.span ℂ (Set.range fun i ↦ Z (u i))) = m := by
-    rw [finrank_span_eq_card hΦ.linearIndependent, hm, Fintype.card_prod, Fintype.card_coe]
+    rw [finrank_span_eq_card hΦ.linearIndependent, hIm]
   have : FiniteDimensional ℂ (Submodule.span ℂ (Set.range fun i ↦ Z (u i))) :=
     FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
   have hE₁' := abs_le.1 hE₁
@@ -264,47 +270,128 @@ theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
   refine ⟨Ψ, E, fun i ↦ Z (u i), _, hΨK, hΨ, hΨE,
     fun k hk ↦ (hEk k hk).trans (mul_le_mul_of_nonneg_right hK₁K (by positivity)),
     fun w hw z hz hwΨ ↦ (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)).trans (hγ w hw z hz hwΨ),
-    fun i ↦ hZF _ (huF i), hΦ, hspan, hHΦ, ht, fun i j ↦ ?_⟩
+    fun i ↦ hZF _ (huF i), hΦ, hspan, hHΦ, ht, fun i j ↦ ?_, ?_⟩
   · have h1 : 0 < a * (4 * c + g) := by positivity
     gcongr
-  -- the decay
-  have hexc : ∀ i x, u i x ≠ 0 →
-      excitedSites (fun _ ↦ o) x = (hypercubicSquares L D i.1).2.links := fun i x hx ↦
-    Finset.ext fun e ↦ by rw [mem_excitedSites, (hux i x hx).2 e]
-  have h1 := hkd _ _ (u i) (u j) (hexc i) (hexc j)
-  rw [hu.1, hu.1, mul_one, mul_one] at h1
-  set δ : ℝ := ((hypercubicNeighbours L D).dist i.1.1 j.1.1 : ℝ) with hδ
-  have h2 := exp_coverSize_le i.1 j.1
-  rw [← hδ] at h2
-  -- the diagonal elements
-  have h3 : ⟪u i, k (u j)⟫_ℂ -
-      (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) =
-        ⟪u i, (k - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
-          if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := by
-    change ⟪u i, k (u j)⟫_ℂ - _ = ⟪u i, k (u j) - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
-    rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu i j]
-    split_ifs
-    · push_cast
+  · -- the decay
+    have h1 := hkd _ _ (u i) (u j) (hexc i) (hexc j)
+    rw [hu.1, hu.1, mul_one, mul_one] at h1
+    set δ : ℝ := ((hypercubicNeighbours L D).dist (pl i).1 (pl j).1 : ℝ) with hδ
+    have h2 := exp_coverSize_le (pl i) (pl j)
+    rw [← hδ] at h2
+    -- the diagonal elements
+    have h3 : ⟪u i, k (u j)⟫_ℂ -
+        (if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0) =
+          ⟪u i, (k - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q) (u j)⟫_ℂ +
+            if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0 := by
+      change ⟪u i, k (u j)⟫_ℂ - _ = ⟪u i, k (u j) - ((E₁ + a * (4 * c) : ℝ) : ℂ) • Q (u j)⟫_ℂ + _
+      rw [hQu, inner_sub_right, inner_smul_right, orthonormal_iff_ite.1 hu i j]
+      split_ifs
+      · push_cast
+        ring
+      · ring
+    have h5 : ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤ K₂ * θ * Real.exp (-(δ / 2)) := by
+      split_ifs with hij
+      · have h6 : δ = 0 := by rw [hδ, hij, SimpleGraph.dist_self, Nat.cast_zero]
+        rw [h6, zero_div, neg_zero, Real.exp_zero, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          abs_sub_comm]
+        exact hE₁
+      · rw [norm_zero]
+        positivity
+    change ‖⟪u i, k (u j)⟫_ℂ - _‖ ≤ _
+    rw [h3]
+    refine (norm_add_le _ _).trans ((add_le_add (h1.trans
+      (mul_le_mul_of_nonneg_left h2 (by positivity))) h5).trans ?_)
+    have h6 : K * θ * Real.exp (-(δ / 2)) = K₁ * θ * Real.exp (-(δ / 2)) +
+        (K₂ * θ * (Real.exp (3 / 2) * Real.exp (-(δ / 2))) + K₂ * θ * Real.exp (-(δ / 2))) := by
+      rw [hK]
       ring
-    · ring
-  have h5 : ‖(if i = j then ((E₁ - E 0 : ℝ) : ℂ) else 0)‖ ≤ K₂ * θ * Real.exp (-(δ / 2)) := by
-    split_ifs with hij
-    · have h6 : δ = 0 := by rw [hδ, hij, SimpleGraph.dist_self, Nat.cast_zero]
-      rw [h6, zero_div, neg_zero, Real.exp_zero, mul_one, Complex.norm_real, Real.norm_eq_abs,
-        abs_sub_comm]
-      exact hE₁
-    · rw [norm_zero]
-      positivity
-  change ‖⟪u i, k (u j)⟫_ℂ - _‖ ≤ _
-  rw [h3]
-  refine (norm_add_le _ _).trans ((add_le_add (h1.trans
-    (mul_le_mul_of_nonneg_left h2 (by positivity))) h5).trans ?_)
-  have h6 : K * θ * Real.exp (-(δ / 2)) = K₁ * θ * Real.exp (-(δ / 2)) +
-      (K₂ * θ * (Real.exp (3 / 2) * Real.exp (-(δ / 2))) + K₂ * θ * Real.exp (-(δ / 2))) := by
-    rw [hK]
-    ring
-  rw [h6]
-  exact le_add_of_nonneg_left (by positivity)
+    rw [h6]
+    exact le_add_of_nonneg_left (by positivity)
+  · -- the created states
+    obtain ⟨ζ, hζ, hζ', H'⟩ := hcr (Ψ 0) (hΨ.1 0) (hΨE 0)
+    refine ⟨ζ, hζ, hζ', fun p z hz i ↦ (H' p z hz _ (u i) (hQu i) (hexc i)).trans ?_⟩
+    rw [hu.1, mul_one]
+    have h1 := dist_lt_coverSize_links p (pl i)
+    have h2 : K₂ ≤ K := by
+      rw [hK]
+      have h3 : 1 ≤ Real.exp (3 / 2) + 1 := le_add_of_nonneg_left (Real.exp_pos _).le
+      nlinarith
+    refine mul_le_mul (mul_le_mul_of_nonneg_right h2 hθa) (Real.exp_le_exp.2 ?_)
+      (Real.exp_pos _).le (by positivity)
+    linarith
+
+open Classical in
+/-- **The band of glueballs as the space of one particle.** Let `b` be an orthonormal basis of
+matrix elements of the irreducible representations of the compact group with the electric energies
+`C(J)`, finitely many below every bound, let the least energy `c > 0` of a nontrivial representation
+belong to `A` and its complex conjugate `A'` only, and let the others have at least `c + g`,
+`0 < g ≤ c`. There are `x₀, K > 0` that depend on the group and on the dimension `D` only, with the
+following property. On the hypercubic torus of period `L ≥ 5` let `0 < a`,
+`|β_p| ≤ θ ≤ x₀ a`, `0 < θ`, and let `m` be the number of the plaquettes times that of `{A, A'}`.
+Then there are orthonormal gauge-invariant eigenvectors `Ψ_0, …, Ψ_m` of
+`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` with eigenvalues `E_0, …, E_m`, and orthonormal
+gauge-invariant states `Φ_i`, labelled by the pairs of a plaquette and a member of `{A, A'}`, with a
+Hermitian matrix `t`, such that
+
+* `|E_k - E_0 - 4 a c| ≤ K (θ / a) 4 a c` for `k ≥ 1`;
+* the energy of the gauge-invariant states orthogonal to all `Ψ_k` is at least
+  `E_0 + (1 - K θ / a) a (4 c + g)`;
+* the `Φ_i` span the same space as `Ψ_1, …, Ψ_m`;
+* `H Φ_j = Σ_i t_{ij} Φ_i`;
+* `|t_{ij} - (E_0 + 4 a c) δ_{ij}| ≤ K θ e^{-dist(i, j) / 2}`, with the distance of the base points
+  of the plaquettes in the maximum norm on the torus. -/
+theorem exists_glueball_basis [Nonempty n] (hc : 0 < c) (hR : IsIrrepBasis R b)
+    (hb : IsLinkBasis μ hD hU T b (fun x ↦ C x.1) o c) (hℓ : IsIrrepLabel b C ℓ o.1 c M)
+    (hO : IsTrivialIrrep R o.1) (hfin : ∀ r, {k : Σ J, d J × d J | C k.1 ≤ r}.Finite)
+    {A A' : ι} (hA : IsConjugate R A A') {g : ℝ} (hg0 : 0 < g) (hg : g ≤ c)
+    (hgap : ∀ J, C J < c + g → J = o.1 ∨ J = A ∨ J = A') (hCA : C A = c) (hCA' : C A' = c)
+    (D : ℕ) :
+    ∃ x₀ K : ℝ, 0 < x₀ ∧ 0 < K ∧ ∀ {L : ℕ} [NeZero L] {β : PlaquetteIndex L D → ℂ} {a θ : ℝ}
+      {m : ℕ}, 5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ p, ‖β p‖ ≤ θ) →
+      m = Fintype.card (PlaquetteIndex L D) * ({A, A'} : Finset ι).card →
+      ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+        (E : Fin (m + 1) → ℝ)
+        (Φ : PlaquetteIndex L D × ({A, A'} : Finset ι) →
+          ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+        (t : Matrix (PlaquetteIndex L D × ({A, A'} : Finset ι))
+          (PlaquetteIndex L D × ({A, A'} : Finset ι)) ℂ),
+        (∀ k, Ψ k ∈ invariantLinks b (hypercubicTorus L D)) ∧ Orthonormal ℂ Ψ ∧
+        (∀ k x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Ψ k x +
+          (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Ψ k) x =
+            E k * Ψ k x) ∧
+        (∀ k, k ≠ 0 → |E k - E 0 - 4 * a * c| ≤ K * (θ / a) * (4 * a * c)) ∧
+        (∀ w ∈ invariantLinks b (hypercubicTorus L D),
+          ∀ z : ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J),
+          (∀ x, z x = ((∑ e, a * C (x e).1 : ℝ) : ℂ) * w x +
+            (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) w x) →
+          (∀ k, ⟪Ψ k, w⟫_ℂ = 0) →
+            (E 0 + (1 - K * (θ / a)) * (a * (4 * c + g))) * ‖w‖ ^ 2 ≤ (⟪w, z⟫_ℂ).re) ∧
+        (∀ i, Φ i ∈ invariantLinks b (hypercubicTorus L D)) ∧ Orthonormal ℂ Φ ∧
+        Submodule.span ℂ (Set.range Φ) =
+          Submodule.span ℂ (Set.range fun k : Fin m ↦ Ψ k.succ) ∧
+        (∀ j x, ((∑ e, a * C (x e).1 : ℝ) : ℂ) * Φ j x +
+          (∑ p, hb.magneticOperator (β p) (hypercubicSquares L D p).2.steps) (Φ j) x =
+            ∑ i, t i j * Φ i x) ∧ t.IsHermitian ∧
+        ∀ i j, ‖t i j - if i = j then ((E 0 + 4 * a * c : ℝ) : ℂ) else 0‖ ≤
+          K * θ * Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 2)) := by
+  obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_glueball_frame hc hR hb hℓ hO hfin hA hg0 hg hgap hCA hCA' D
+  refine ⟨x₀, K, hx₀, hK, ?_⟩
+  intro L _ β a θ m hL ha hθ hθx hβ hm
+  obtain ⟨u, huF, hu, hux, huw⟩ :=
+    exists_plaquette_states (L := L) (D := D) hL hb hR hO hA hc hg hgap hCA hCA' ha
+  obtain ⟨Ψ, E, Φ, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, -⟩ :=
+    H hL ha hθ hθx hβ hm (pl := Prod.fst) (u := u)
+      (by rw [hm, Fintype.card_prod, Fintype.card_coe]) huF hu
+      (fun i ↦ lp.ext (funext fun x ↦ by
+        rw [bandCut_apply]
+        split_ifs with h
+        · rfl
+        · by_contra h0
+          exact h ((hux i x (Ne.symm h0)).1.trans (by ring))))
+      (fun i x hx ↦ Finset.ext fun e ↦ by rw [mem_excitedSites, (hux i x hx).2 e])
+      fun w hw hQw hwu ↦ eq_zero_of_bandCut_eq hb.ev_vacuum hc hg0 ha hQw (huw w hw hwu)
+  exact ⟨Ψ, E, Φ, t, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, fun i j ↦ by convert h11 i j⟩
 
 end YangMills
 

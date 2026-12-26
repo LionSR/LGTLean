@@ -90,13 +90,19 @@ For small `a` *and* `λ` (compared with `b` and `J`) this is a theorem, arXiv:10
 
 ### 4.1 Statement
 
-**Claim (paper argument, not in Lean).** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
+**Claim (open).** Let `a < l|β|`. There are `J₀(a, b)` and, for `J ≥ J₀`, `λ₀(a, b, J) > 0` such that for `|λ| ≤ λ₀` there are `C, c, g > 0` with: for all large `L` exactly four eigenvalues of `H_λ` lie below `E_0(λ) + g`, counted with multiplicity, and these four differ by at most `C e^{-cL}`.
 
 The sign of `λ` plays no role: conjugation with the product of all `X_e` changes it and leaves the other terms. So let `λ ≥ 0`; then all weights below are positive, and this is used.
 
-**Status.** 4.2 is a proof on paper, written so that it can be checked line by line. It has been checked only by its author. An earlier version used an expansion in the interactions of the tubes. That step was wrong as it stood: the interactions depend on all tubes in a ball, and the number of blocks of a ball of radius `n` grows like `n³`, while the interaction decays only like `e^{-θn}`, so the sums do not converge. The comparison in step 6 replaces it. It needs positive weights and no expansion.
+**Status: open.** The argument in 4.2 does not prove the claim: step 6 (a) is wrong, and steps 6 (b), 6 (c), 7 (a) and (7.1) rest on it. Steps 2 to 5 and step 8 were checked independently and are correct up to details; step 8 is conditional on (7.1). No counterexample to the claim is known.
 
-### 4.2 The argument
+*The error.* Step 6 (a) says that a block `B` of the complement contributes at most `C(ℓ) e^{-θ d(B, T)}` to `|log Z_V^γ/Z_V|`. Step 5 (b), which is used for it, needs the same fixed spins after the flip that identifies the signs, and the complement also has the spins of the other tubes of `G` as fixed spins. If the surface of `γ` passes between two tubes of `G`, the flip changes the spins of one of them, and the block between them contributes a constant, however far `T` is.
+
+*Counterexample to the step.* Let `γ` be a horizontal loop around a disc of `A` plaquettes, and let `G` consist of small tubes that cover a fixed part of the disc from above and from below, one block apart, with the spins `+1` above and `-1` below. At `a = 0` each covered column gives `sinh(bℓ)` without `γ` and `cosh(bℓ)` with it, so `Z_V^γ/Z_V` is `coth(bℓ)^{A'}` with `A'` proportional to `A`, up to a factor close to one. This is larger than every `C(ℓ)^{|T|} ε^{-|T|}`, since `|T|` grows like the length of `γ` only. So the supremum of the odds over all `G` cannot be summed over large loops. In step 7 (a) the same happens for two static lines at a large distance.
+
+*What a repair has to do.* The bad `G` are improbable, and a condition that is uniform in `G` cannot use this. A possible way, not carried out, is an expansion of `Z_V` in connected clusters of blocks, in which clusters and tubes that touch or are linked with each other are joined.
+
+### 4.2 The argument, with a wrong step 6
 
 *Conventions.* Time is discrete with the step `1/(m + 1)`, and all constants are independent of `m`, `L` and the inverse temperature `u`. Distances in time are measured in units of time. `C_1, C_2, …` depend on `a, b`; constants that also depend on the block size `ℓ` are written `C(ℓ)` and may change from line to line. A sum over sites on a face in space carries the coupling `~ a/(m + 1)` of the links through it, so it is an integral over the time. The *oscillation* `osc_x(g)` is the largest change of `g` if the spin at `x` is flipped.
 
@@ -177,7 +183,7 @@ Also `F(2u) ≤ e^{-u x_0} F(u)`, so `e^{-u x_0} ≥ 1/2`. With `y_j(u) = e^{-u(
 
 * *From the literature:* the inequality of Ding, Song and Sun, now in Lean for every finite graph: `LGT.Ising.influence_le`, `LGT.Ising.covariance_le` (`Net/InfluenceInequality.lean`). *From the library:* the finite criterion for every `a < l|β|`, the decay for all domains and all fields uniformly in the time step, `LGT.Ising.exists_mixing` (`Examples/IsingMixing.lean`), and the pure model in step 7 (b).
 * *Not in Lean:* steps 3 to 8. The library has the decay for infinitely many time steps, not for all small ones; for the limit of small time steps this is enough.
-* *Where to look for an error:* step 4 near the fixed spins inside a ball, step 6 (a) for the surface outside the tubes, and step 7 (a).
+* *What fails:* step 6 (a) and what depends on it, see 4.1.
 * *Why `J ≥ J₀`:* a charge at rest costs `e^{-2Jℓ}` in a block, without a factor `λ`, and this has to beat `C(ℓ)`, where `ℓ` is at least the correlation length of the dual spins. For small `J` the line of a charge at rest has to be treated as a particle. The argument then needs mixing for the spins next to a line, where the signs are frustrated and the inequality is not known. **Open.** `J₀` tends to infinity in this argument as `a → l|β|`, since `C(ℓ)` grows like `e^{Caℓ³}`.
 
 Two searches found no theorem of this kind for all `a < l|β|`, which is no evidence that there is none. The theorems they found start from a frustration-free Hamiltonian with commuting or general terms (arXiv:1001.0344; arXiv:1109.1588, abstract only). That the two regions beyond the topological phase are connected (Fradkin and Shenker) is a separate statement about large fields and is not used.

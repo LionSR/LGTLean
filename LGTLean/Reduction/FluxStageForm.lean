@@ -235,7 +235,7 @@ theorem exists_effective_form (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J
           (⟪U ψ, (∑ X, patternPart h I X (effectiveTerms I hJ hh T X)) (U ψ)⟫_ℂ).re| ≤
           100 * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
             3 * 10 ^ 9 * (a / δ) ^ 4 * a * J * Fintype.card 𝔼 * ‖ψ‖ ^ 2 := by
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hT'₀, hL, hℓ0, hLn, hℓw, hU, hF⟩ :=
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hT'₀, hL, hℓ0, hLn, hℓw, hU, hF, -⟩ :=
     exists_effective_fourth h𝒞 hJ hh hT hTs hTP hT₀ hτw ha0.le hδ ha hc
   have hc0 : 0 ≤ c - 4 * δ := by linarith
   have hr0 : 0 < a / δ := by positivity

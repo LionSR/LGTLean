@@ -257,6 +257,50 @@ theorem IsFluxStage.exists_next (hs : IsFluxStage h I J 𝒞 c a u T τ k)
   · refine cast (congrArg _ (Finset.sum_congr rfl fun X _ ↦ ?_)) hU
     rw [fluxTerms, add_assoc, add_assoc, add_assoc]
 
+/-- **A property of the families that the operations of a step preserve**, such as the invariance
+under a symmetry of the energies: linear combinations, convergent series, the creators, the
+generator and the commutators. -/
+structure IsStepStable (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (hJ : 0 < J)
+    (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
+    (𝓕 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop) : Prop where
+  add : ∀ {V V'}, 𝓕 V → 𝓕 V' → 𝓕 fun X ↦ V X + V' X
+  smul : ∀ (z : ℂ) {V}, 𝓕 V → 𝓕 fun X ↦ z • V X
+  hasSum : ∀ {V : ℕ → Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {Q}, (∀ m, 𝓕 (V m)) →
+    (∀ X, HasSum (fun m ↦ V m X) (Q X)) → 𝓕 Q
+  creatorPair : ∀ {V}, 𝓕 V → 𝓕 (creatorPair h I V)
+  fluxGenerator : ∀ {V}, 𝓕 V → 𝓕 (fluxGenerator I hJ hh V)
+  commFamily : ∀ {S V}, 𝓕 S → 𝓕 V → 𝓕 (commFamily S V)
+
+/-- **The new terms of a step have the property**, if they are given by the series of
+`LGT.PatternGap.IsFluxStage.exists_next`. -/
+theorem IsStepStable.next {hJ : 0 < J} {hh : ∀ b x, h b x = 0 ∨ J ≤ h b x}
+    {𝓕 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop} (h𝓕 : IsStepStable h I hJ hh 𝓕)
+    (hT : 𝓕 T) {Q : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    (hQ : ∀ X, HasSum (fun n : ℕ ↦ (((n + 2).factorial : ℝ)⁻¹ : ℂ) •
+          (PatternGap.commFamily (PatternGap.fluxGenerator I hJ hh T))^[n + 1]
+            (PatternGap.commFamily (PatternGap.fluxGenerator I hJ hh T) (diagonalPair h I T)) X +
+        ((((n + 2).factorial : ℝ)⁻¹ - ((n + 3).factorial : ℝ)⁻¹ : ℝ) : ℂ) •
+          (PatternGap.commFamily (PatternGap.fluxGenerator I hJ hh T))^[n + 1]
+            (PatternGap.commFamily (PatternGap.fluxGenerator I hJ hh T)
+              (PatternGap.creatorPair h I T)) X) (Q X)) :
+    𝓕 fun X ↦ diagonalPair h I T X + fluxTerms I hJ hh T Q X := by
+  have hS := h𝓕.fluxGenerator hT
+  have hK := h𝓕.creatorPair hT
+  have hR : 𝓕 (diagonalPair h I T) := by
+    have h1 := h𝓕.add hT (h𝓕.smul (-1) hK)
+    refine cast (congrArg 𝓕 (funext fun X ↦ ?_)) h1
+    rw [neg_one_smul, ← sub_eq_add_neg]
+    rfl
+  have hit : ∀ {V}, 𝓕 V → ∀ m : ℕ,
+      𝓕 ((PatternGap.commFamily (PatternGap.fluxGenerator I hJ hh T))^[m] V) := fun {V} hV m ↦ by
+    induction m with
+    | zero => exact hV
+    | succ m ih => rw [Function.iterate_succ_apply']; exact h𝓕.commFamily hS ih
+  have hQ' : 𝓕 Q := h𝓕.hasSum (fun m ↦ h𝓕.add (h𝓕.smul _ (hit (h𝓕.commFamily hS hR) (m + 1)))
+    (h𝓕.smul _ (hit (h𝓕.commFamily hS hK) (m + 1)))) hQ
+  exact h𝓕.add hR (h𝓕.add (h𝓕.add (h𝓕.commFamily hS hR)
+    (h𝓕.smul _ (h𝓕.commFamily hS hK))) hQ')
+
 /-! ### The steps -/
 
 /-- **A fixed number of local Schrieffer–Wolff steps above a degenerate low space.** -/

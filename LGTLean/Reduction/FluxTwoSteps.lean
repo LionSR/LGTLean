@@ -326,7 +326,8 @@ theorem commFamily_creators_add (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ 
 /-- **The effective operator to the fourth order above a degenerate low space.** Two local
 Schrieffer–Wolff steps transform `H₀ + ∑_X T_X` to `H₀ + ∑_X T'_X`, whose creators have the third
 order, and whose terms between the states without energy are those of
-`LGT.PatternGap.effectiveTerms` up to the fifth order. -/
+`LGT.PatternGap.effectiveTerms` up to the fifth order. The new terms have every property of the
+families that the operations of a step preserve (`LGT.PatternGap.IsStepStable`). -/
 theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hTP : ∀ X, patternPart h I X (T X) = 0) (hT₀ : T ∅ = 0)
@@ -340,7 +341,9 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
       HasWeight (c - 4 * δ) ℓ (2 * 10 ^ 9 * (a / δ) ^ 4 * a) ∧
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X) (∑ X, T' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) := by
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      ∀ 𝓕 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop,
+        IsStepStable h I hJ hh 𝓕 → 𝓕 T → 𝓕 T' := by
   set r := a / δ with hr
   have hr0 : 0 ≤ r := by positivity
   have hr1 : r ≤ 1 / 400 := by rw [hr, div_le_iff₀ hδ]; linarith
@@ -428,7 +431,8 @@ theorem exists_effective_fourth (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 <
     hempty (hempty hT₀ (eq_zero_of_hasSum_empty (hser ∅))) (eq_zero_of_hasSum_empty (hser' ∅)),
     fun X ↦ ?_, hw.nonneg, fun X ↦ norm_patternPart_le hJ.le (hw.column X),
     hww.mono hw.nonneg le_rfl ?_, hU.trans hU',
-    fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ)⟩
+    fun F hFc hF₀ ψ hψ ↦ hF' F hFc hF₀ _ (hF F hFc hF₀ ψ hψ),
+    fun 𝓕 h𝓕 hT𝓕 ↦ h𝓕.next (h𝓕.next hT𝓕 hser) hser'⟩
   · nlinarith [mul_le_mul_of_nonneg_right hr2 ha0]
   · exact hthird
   · rw [patternPart_add, patternPart_diagonalPair (hs₁.isSelfAdjoint X), hT₁P, fluxTerms,

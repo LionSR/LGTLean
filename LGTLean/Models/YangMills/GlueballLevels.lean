@@ -161,7 +161,7 @@ private theorem mem_links_iff (p : PlaquetteIndex L D) (e : (Fin D → ZMod L) �
   simp only [Finset.mem_insert, Finset.mem_singleton]
 
 /-- A plaquette is determined by its links. -/
-private theorem links_injective {p q : PlaquetteIndex L D}
+theorem links_hypercubicSquares_injective {p q : PlaquetteIndex L D}
     (h : (hypercubicSquares L D p).2.links = (hypercubicSquares L D q).2.links) : p = q := by
   have : Fact (1 < L) := ⟨by omega⟩
   have h1 : (1 : ZMod L) ≠ 0 := one_ne_zero
@@ -407,7 +407,7 @@ theorem exists_plaquette_states (hCA : C A = c) (hCA' : C A' = c) {a : ℝ}
       push Not at h0
       exact h (squareLabel_off o.1 i.1 _ _ e h0.1 h0.2.1 h0.2.2.1 h0.2.2.2)
   have hlabinj : Function.Injective lab := fun i i' h ↦ by
-    have h1 : i.1 = i'.1 := links_injective hL (Finset.ext fun e ↦ by
+    have h1 : i.1 = i'.1 := links_hypercubicSquares_injective hL (Finset.ext fun e ↦ by
       rw [hlinks, hlinks, h])
     refine Prod.ext h1 (Subtype.ext ?_)
     have h2 := (squareLabel_values hL o.1 i.1 i.2.val (bar i.2.val)).1

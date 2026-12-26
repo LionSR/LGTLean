@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, and the band as a one-particle space with exponentially decaying hopping in Lean** (sections 1–4); the dispersion relation is open. No novelty is claimed for the levels (section 5).
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, and its Hamiltonian at a momentum in Lean** (sections 1–5); the limit of an infinite volume and the size of the hopping are open. No novelty is claimed for the levels (section 6).
 
 ## 1. All levels at once
 
@@ -54,13 +54,34 @@ The theorem is a statement on eigenvalues in a finite volume. For the states see
 4. *The hopping matrix* (`LGT.exists_band_frame`). `H' (Q + X) = (Q + X) h̃`, `h̃ = ε₀ Q + Q W (Q + X)`. With `v = (1 + X*X)^{-1/2}`, from a fixed point equation, so that its conjugates are bounded, too, `Z = (Q + X) v` satisfies `Z* Z = Q` and `H' Z = Z h`, and the conjugates of `h - ε₀ Q` are of the order `θ`. A state `u_i` of flux around the plaquette `i` lives on configurations with one value of `F_i`, four. On the state `u_j` the value of `F_i` is larger than `dist(i,j)`. This gives the decay of `⟨u_i, h u_j⟩`, and `Φ_i = U* Z u_i`.
 5. *The whole band* (`LGT.eq_span_of_gap`). `H - E_0 - ε₀` is of the order `θ` on the span of the `Φ_i`. By section 3 the rest of the spectrum has a larger distance, so the span lies in the spectral subspace of the band, and the dimensions agree.
 
-The theorem gives upper bounds. It does not show that a hopping element is different from zero, and it says nothing on the basis under translations. The localization of the states `Φ_i` themselves is not part of the statement.
+The theorem gives upper bounds. It does not show that a hopping element is different from zero. The localization of the states `Φ_i` themselves is not part of the statement.
 
-**A dispersion relation** needs in addition a basis that is covariant under translations; `U` is not known to commute with them. One route is to project the states `b_i Ω`, `b_i` the local operator that creates a plaquette, on the band. Not checked.
+## 5. The Hamiltonian at a momentum
+
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion`, `Examples/GlueballDispersion.lean`). Let in addition the couplings `β_p` depend on the directions of the plaquette only. There are constants `x₀, K, K'` that depend on `N` and `D` only, an orthonormal basis `Φ_{p,s}` of the band and a Hermitian matrix `t` with
+
+* `H Φ_j = Σ_i t_ij Φ_i` and `|t_ij - (E_0 + 4 a C_F) δ_ij| ≤ K θ e^{-dist(i,j)/4}`;
+* the translation `S_v` maps `Ψ_0` to `λ_v Ψ_0` and `Φ_{p,s}` to `λ_v Φ_{p+v,s}`, `|λ_v| = 1`, and `t` is invariant under translations;
+* with `ε(k)_{qq'} = Σ_z e^{-ik·z} t_{(z,q),(0,q')}`, `q = (μν, s)`, an entire function of `k ∈ ℂ^D` with values in the matrices of the size `n_c D(D-1)/2`: `ε(k)` is Hermitian for real `k`, `|ε(k)_{qq'} - (E_0 + 4 a C_F) δ_{qq'}| ≤ K' θ` on the strip `Σ_μ |Im k_μ| ≤ 1/8`, and at the momenta `k` of the torus the plane waves `W_q = Σ_x e^{ik·x} Φ_{x,q}` satisfy `H W_{q'} = Σ_q ε(k)_{qq'} W_q`.
+
+The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the band are the eigenvalues of the matrices `ε(k)` at the momenta of the torus. For `D = 2` and `N = 2` the matrix is one function, the dispersion relation of the glueball in the finite volume. In general there are several branches, the eigenvalues of `ε(k)`; they need not be analytic where they cross. For a compact group: `LGT.YangMills.exists_covariant_glueball_basis`.
+
+*Proof.* `U` is not known to commute with translations, so the basis of section 4 is not covariant. The new one is made from objects that are.
+
+1. *The states created from the ground state* (`Reduction/CreatedStates.lean`, last clause of `LGT.YangMills.exists_glueball_frame`). Let `g_{p,s}` be the projection to the band of `tr U_p^{(†)} Ψ_0`. There is a number `ζ` with `1/2 ≤ |ζ| ≤ 1` and `|⟨Φ⁰_j, g_i⟩ - ζ δ_ij| ≤ K (θ/a) e^{-dist(i,j)/2}` for the basis `Φ⁰` of section 4: `tr U_p` acts on four links, and the difference between `U Ψ_0` and the empty state goes to `0` for `n₀ → ∞` at a fixed volume.
+2. *The unperturbed states* (`Models/YangMills/LoopStates.lean`, `inner_loopOperator_specialUnitary`). The functions `tr U_p` and `tr U_p^†` are normalized, those of different plaquettes are orthogonal, and those of the two orientations are orthogonal for `N ≥ 3`, by a transformation of the centre on one link: the inner product is multiplied by `ω^{∓2} ≠ 1`, `ω` a primitive root of unity of the order `N`.
+3. *Orthonormalization* (`LGT.exists_covariant_frame`, `LGT.exists_covariant_band_basis`). The Gram matrix of the `g_i` is close to `1` in a weighted norm, so its inverse square root exists and decays, and it commutes with the translations. This costs half of the decay rate.
+4. *Translations* (`LGT.exists_phase_of_gap`). They commute with `H`; `Ψ_0` is the only eigenvector of `E_0`, so they multiply it by a phase, and they preserve the band.
+
+**Not shown.**
+
+* That `ε(k)` converges for `L → ∞`, after subtraction of `E_0`. The bounds are uniform in `L`, so there are limits of subsequences, uniformly on compact subsets of the strip; that they agree needs a comparison of two volumes.
+* That `ε(k)` depends on `k`. The first coefficient of the hopping, of the second order in `θ/a`, has not been computed.
+* That `λ_v = 1`. This would follow from `⟨1, Ψ_0⟩ ≠ 0`.
 
 **Open**: quarks, with the lowest mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
 
-## 5. What is known
+## 6. What is known
 
 Yarotsky, arXiv:math-ph/0411042v1, treats `H₀ = Σ_x h_x` with `h_x ≥ 0` on single sites, possibly unbounded and on infinite-dimensional spaces, with a gap of at least one, and a perturbation by bounded terms `φ_x` of finite range. Theorem 1 there: if `sup ‖φ_x‖` is small, then for every finite volume `Spec(H_Λ - E_Λ) ⊂ ⋃_a {z : |z - a| ≤ c₂ sup ‖φ_x‖ a}`, `a ∈ Spec(H_{Λ,0})`, with `c₂` independent of the volume. This is the relative bound of section 1 for the spectrum as a set, uniformly in the volume, and it seems to apply to the pure gauge theory with the links as sites. Theorems 4 and 5 there treat, in infinite volume, a one-particle subspace with a real analytic dispersion relation, for an isolated non-degenerate eigenvalue of `h_x`, and the scattering of the particles.
 
