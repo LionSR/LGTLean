@@ -168,7 +168,11 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
       (∀ j x, (d x : ℂ) * Φ' j x + T (Φ' j) x = ∑ i, t' i j * Φ' i x) ∧
       (∀ i j, ‖t' i j - if i = j then ε else 0‖ ≤
         2 * (N * K) * Real.exp (-(κ / 2 * ρ i j))) ∧
-      (∀ v i, S v (Φ' i) = lam v • Φ' (π v i)) ∧ ∀ v i j, t' (π v i) (π v j) = t' i j := by
+      (∀ v i, S v (Φ' i) = lam v • Φ' (π v i)) ∧ (∀ v i j, t' (π v i) (π v j) = t' i j) ∧
+      ∀ K' : ℝ, 0 ≤ K' →
+        (∀ i j, ‖t i j - if i = j then ε else 0‖ ≤ K' * Real.exp (-(κ * ρ i j))) →
+        ∀ i j, ‖t' i j - t i j‖ ≤
+          14 * (N * (η / ‖ζ‖) * (N * K')) * Real.exp (-(κ / 2 * ρ i j)) := by
   set W := Submodule.span ℂ (Set.range Φ) with hW
   have hWf : FiniteDimensional ℂ W := FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
   have hζ0 : 0 < ‖ζ‖ := norm_pos_iff.2 hζ
@@ -279,7 +283,9 @@ theorem exists_covariant_band_basis {ι 𝒱 : Type*} [Fintype ι] [DecidableEq 
   have hHv : ∀ j x, (∑ k, t' k j • Φ' k) x = d x * Φ' j x + T (Φ' j) x := fun j x ↦ by
     rw [hHΦ', lp.coeFn_sum, Finset.sum_apply]
     rfl
-  refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ', hVt t ε K hK htε, hcov, fun v i j ↦ ?_⟩
+  refine ⟨Φ', t', hΦ', ?_, ?_, hHΦ',
+    fun i j ↦ (hVt t ε K hK htε i j).1, hcov, fun v i j ↦ ?_,
+    fun K' hK' h i j ↦ (hVt t ε K' hK' h i j).2⟩
   · refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
     · rintro _ ⟨j, rfl⟩
       exact hΦ'W j

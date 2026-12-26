@@ -66,6 +66,20 @@ theorem resolventForm_eq_inner {X : Type*} {d : X → ℝ} {ε : ℝ} {ψ χ : �
     push_cast at h1 ⊢
     field_simp
 
+/-- **The second order is quadratic** in the interaction, if the first order vanishes. -/
+theorem secondForm_smul {X : Type*} {d : X → ℝ} {ε₀ : ℝ} {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {p : X}
+    {φ ψ : ℓ²(X, ℂ)} (h₁ : ⟪φ, B ψ⟫_ℂ = 0) (h₂ : ⟪(ketL2 p : ℓ²(X, ℂ)), B (ketL2 p)⟫_ℂ = 0)
+    (s : ℝ) : secondForm d ε₀ ((s : ℂ) • B) p φ ψ = (s : ℂ) ^ 2 * secondForm d ε₀ B p φ ψ := by
+  have h3 : ∀ (ε : ℝ) (χ χ' : ℓ²(X, ℂ)), resolventForm d ε ((s : ℂ) • χ) ((s : ℂ) • χ') =
+      (s : ℂ) ^ 2 * resolventForm d ε χ χ' := fun ε χ χ' ↦ by
+    rw [resolventForm, resolventForm, ← tsum_mul_left]
+    refine tsum_congr fun x ↦ ?_
+    rw [lp.coeFn_smul, lp.coeFn_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
+      map_mul, Complex.conj_ofReal]
+    ring
+  simp only [secondForm, _root_.smul_apply, inner_smul_right, h₁, h₂, h3]
+  ring
+
 variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : B → (𝔼 → κ) → ℝ}
   {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
