@@ -31,14 +31,14 @@ The Hamiltonian (lines 124–132), with open ends, `J = g²a/2` and `w = 1/(2a)`
   | 8 | -1.30357 | -1.31663 |
   | 10 | -1.65796 | -1.69314 |
 
-  For `N = 6` no violation was found on the grid `-0.8 ≤ m/g ≤ 0` in steps of `0.05`. For `N = 8` the inequality
-  `E^{(-1)} < E^{(0)}` was also certified in rational arithmetic, by a positive integer vector for the lower bound on
+  For `N = 6` no violation was found on the grid `-0.8 ≤ m/g ≤ 0` in steps of `0.05`. For `N = 8` and `N = 10` the
+  inequality `E^{(-1)} < E^{(0)}` was also certified in rational arithmetic, by a positive integer vector for the lower bound on
   `E^{(0)}` and a trial vector for the upper bound on `E^{(-1)}`.
 
 No violation was found for `m ≥ 0` (`N ≤ 8`, five values of `g a` from `0.2` to `5`, `m a ≤ 6`). That case is open here.
 
-**Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can have
-nonzero charge for some parameters. It does not mention the conjecture. That the sectors can cross is therefore not new.
+**Earlier work.** arXiv:2411.01079, `apssamp.tex`, lines 125 and 204, observes that with open ends the state of lowest energy can
+have nonzero charge for some parameters. It does not mention the conjecture. That the sectors can cross is therefore not new.
 
 ## 2. The seventh Casimir operator of the SU(3) trivalent vertex
 
@@ -48,10 +48,10 @@ believe these properties of C_T—nondegeneracy, and a lowest eigenvalue equal t
 sector, but we do not have a proof."
 
 **The lowest eigenvalue is zero, and it is simple: paper proof, every sector.** Let `V_n` be a sector with naive basis
-`A^k B^{n-k} v`, `0 ≤ k ≤ n`, where `A = L†₁₂L†₂₃L†₃₁`, `B = L†₂₁L†₃₂L†₁₃` and `v` is a fixed product of creation operators on the
-vacuum. The special constraint of the source is `T_A† T_B† = A + B`. So `D = T_A† T_B†` maps `V_{n-1}` to `V_n` by
-multiplication with `A + B`. It is injective, because the naive basis is linearly independent. On `V_n`, `C_T = D D†`, which is positive with kernel
-the orthogonal complement of the range of `D`. That complement has dimension `(n+1) - n = 1`. For `n = 0` the operator is
+`A^k B^{n-k} v`, `0 ≤ k ≤ n`, where `A = L†₁₂L†₂₃L†₃₁`, `B = L†₂₁L†₃₂L†₁₃` and `v` is a fixed product of creation operators
+on the vacuum. The special constraint of the source is `T_A† T_B† = A + B`. So `D = T_A† T_B†` maps `V_{n-1}` to `V_n` by
+multiplication with `A + B`. It is injective, because the naive basis is linearly independent. On `V_n`,
+`C_T = D D†`, which is positive with kernel the orthogonal complement of the range of `D`. That complement has dimension `(n+1) - n = 1`. For `n = 0` the operator is
 zero on a space of dimension one. In particular the whole claim holds in sectors of dimension at most two.
 
 **Nondegeneracy of the positive eigenvalues is open.** Computation only, with the matrix elements of
