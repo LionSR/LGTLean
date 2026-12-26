@@ -86,7 +86,8 @@ theorem diracDet_eq_prod {P : Matrix (Fin 3) (Fin 3) ℂ} (hP : P ∈ specialUni
     simp only [β]; linear_combination -hα - A * α * hz
   have hsum : z * (α + β) = -A := by simp only [β]; linear_combination -A * hz
   have h1 : (z • P + z' • P.conjTranspose + A • (1 : Matrix (Fin 3) (Fin 3) ℂ)) * P =
-      z • ((P - α • (1 : Matrix (Fin 3) (Fin 3) ℂ)) * (P - β • (1 : Matrix (Fin 3) (Fin 3) ℂ))) := by
+      z • ((P - α • (1 : Matrix (Fin 3) (Fin 3) ℂ)) * (P - β • (1 : Matrix (Fin 3) (Fin 3) ℂ))) :=
+          by
     have hu : P.conjTranspose * P = 1 := mem_unitaryGroup_iff'.mp hP.1
     simp only [add_mul, smul_mul_assoc, hu, one_mul, sub_mul, mul_sub, mul_smul_comm, mul_one,
       smul_sub, smul_smul]
@@ -156,9 +157,12 @@ theorem deltoid_le (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hc : ‖c‖ = 1) (h :
     push_cast
     rw [e1, ← Complex.mul_conj, ← Complex.mul_conj, hu]
     simp only [map_mul, map_sub]
-    have ea : (starRingEnd ℂ) a = b * c := by linear_combination (b * c) * ha' - (starRingEnd ℂ) a * h
-    have eb : (starRingEnd ℂ) b = c * a := by linear_combination (c * a) * hb' - (starRingEnd ℂ) b * h
-    have ec : (starRingEnd ℂ) c = a * b := by linear_combination (a * b) * hc' - (starRingEnd ℂ) c * h
+    have ea : (starRingEnd ℂ) a = b * c := by linear_combination (b * c) * ha' - (starRingEnd ℂ) a
+      * h
+    have eb : (starRingEnd ℂ) b = c * a := by linear_combination (c * a) * hb' - (starRingEnd ℂ) b
+      * h
+    have ec : (starRingEnd ℂ) c = a * b := by linear_combination (a * b) * hc' - (starRingEnd ℂ) c
+      * h
     rw [ea, eb, ec]
     have hc0 : a * b ≠ 0 := by
       intro h0; rw [h0] at h; simp at h

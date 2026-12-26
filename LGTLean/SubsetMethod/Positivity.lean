@@ -206,7 +206,8 @@ theorem YZ_cube_eq (A : ℂ) (hz : z * z' = 1) :
   linear_combination (3 * c ^ 2 * (A * t) * (z * z' + 1) + 3 * c * (A * t) ^ 2 * z' ^ 3 +
     3 * (A * u) * d ^ 2 * (z * z' + 1) + 3 * (A * u) ^ 2 * d * z ^ 3) * hz
 
-theorem complexX_eq (hC : z ^ 3 + z' ^ 3 = 2 * (C : ℂ)) (hT : t * u = T) : complexX z z' A t u = partX A C T := by
+theorem complexX_eq (hC : z ^ 3 + z' ^ 3 = 2 * (C : ℂ)) (hT : t * u = T) : complexX z z' A t u =
+    partX A C T := by
   simp only [complexX, partX]
   push_cast
   rw [hC, hT]

@@ -8,16 +8,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Five polynomial inequalities
 
-The sum of the `N`-th powers of the Dirac determinants over the center of `SU(3)`, for `N = 1, …, 5`, is a
-polynomial `sumN A C T τ` in `A = 2 cosh(μ_c/T)`, `C = cosh(3 μ/T)`, `T = |tr P|²` and `τ = Re (tr P)³`; see
-`LGTLean/SubsetMethod/Positivity.lean`. This file shows that these polynomials are positive for
-`A ≥ 2`, `C ≥ 1`, `0 ≤ T`, `-T (1 + T) / 2 ≤ τ` and `T² + 18 T - 27 ≤ 8 τ` (`sum1_pos`, …, `sum5_pos`).
+The sum of the `N`-th powers of the Dirac determinants over the center of `SU(3)`, for `N = 1, …,
+5`, is a polynomial `sumN A C T τ` in `A = 2 cosh(μ_c/T)`, `C = cosh(3 μ/T)`, `T = |tr P|²` and `τ
+= Re (tr P)³`; see `LGTLean/SubsetMethod/Positivity.lean`. This file shows that these polynomials
+are positive for `A ≥ 2`, `C ≥ 1`, `0 ≤ T`, `-T (1 + T) / 2 ≤ τ` and `T² + 18 T - 27 ≤ 8 τ`
+(`sum1_pos`, …, `sum5_pos`).
 
-**Method.** Put `A = 2 + a` and `C = 1 + κ` and expand in `a`; every coefficient is nonnegative. For `T ≥ 1` put `T = 1 + r` and let `v` be the excess of `τ` over
-the second bound. For `T ≤ 1` put `r = 1 - T` and let `v` be the excess over the first bound. In both
-cases the polynomial becomes a sum of monomials with positive coefficients. For `N = 5` one
-summand is instead a quintic in `κ`, written with a square. The expansions were computed by a
-computer algebra program and are checked by `ring`.
+**Method.** Put `A = 2 + a` and `C = 1 + κ` and expand in `a`; every coefficient is nonnegative.
+For `T ≥ 1` put `T = 1 + r` and let `v` be the excess of `τ` over the second bound. For `T ≤ 1`
+put `r = 1 - T` and let `v` be the excess over the first bound. In both cases the polynomial
+becomes a sum of monomials with positive coefficients. For `N = 5` one summand is instead a
+quintic in `κ`, written with a square. The expansions were computed by a computer algebra program
+and are checked by `ring`.
 -/
 
 namespace LGT.SubsetMethod
@@ -25,7 +27,8 @@ namespace LGT.SubsetMethod
 /-- The part of the determinant with triality zero. -/
 def partX (A C T : ℝ) : ℝ := 2 * C + A * (A ^ 2 - 3 + T)
 
-/-- The real part of `Y Z`, for the parts `Y` and `Z` of the determinant with triality one and two. -/
+/-- The real part of `Y Z`, for the parts `Y` and `Z` of the determinant with triality one and two.
+-/
 def partQ (A C T τ : ℝ) : ℝ :=
   A ^ 4 * T - 3 * A ^ 2 * T + 2 * A ^ 2 * τ + C * (2 * A ^ 3 * T - 4 * A * T + 2 * A * τ) + T
   ^ 2 + 4 * T - 4 * τ
@@ -194,7 +197,8 @@ theorem sum1_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr 
   have h3 := coeff1_3_of_one_le hκ hr hv
   positivity
 
-theorem sum1_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv : 0 ≤ v)
+theorem sum1_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv
+    : 0 ≤ v)
     (hTr : r = 1 - T) :
     0 < sum1 (2 + a) (1 + κ) T (-(T * (1 + T)) / 2 + v) := by
   rw [sum1_eq]
@@ -377,7 +381,8 @@ theorem coeff2_6_of_le_one {κ T r v : ℝ} (_hκ : 0 ≤ κ) (_hT : 0 ≤ T) (_
 theorem sum2_eq (a κ T τ : ℝ) : sum2 (2 + a) (1 + κ) T τ =
       coeff2_0 κ T τ + a ^ 1 * coeff2_1 κ T τ + a ^ 2 * coeff2_2 κ T τ + a ^ 3 * coeff2_3
       κ T τ + a ^ 4 * coeff2_4 κ T τ + a ^ 5 * coeff2_5 κ T τ + a ^ 6 * coeff2_6 κ T τ := by
-  simp only [sum2, partX, partQ, coeff2_0, coeff2_1, coeff2_2, coeff2_3, coeff2_4, coeff2_5, coeff2_6]
+  simp only [sum2, partX, partQ, coeff2_0, coeff2_1, coeff2_2, coeff2_3, coeff2_4, coeff2_5,
+    coeff2_6]
   ring
 
 theorem sum2_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr : 0 ≤ r) (hv : 0 ≤ v) :
@@ -392,7 +397,8 @@ theorem sum2_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr 
   have h6 := coeff2_6_of_one_le hκ hr hv
   positivity
 
-theorem sum2_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv : 0 ≤ v)
+theorem sum2_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv
+    : 0 ≤ v)
     (hTr : r = 1 - T) :
     0 < sum2 (2 + a) (1 + κ) T (-(T * (1 + T)) / 2 + v) := by
   rw [sum2_eq]
@@ -682,7 +688,8 @@ theorem sum3_eq (a κ T τ : ℝ) : sum3 (2 + a) (1 + κ) T τ =
       coeff3_0 κ T τ + a ^ 1 * coeff3_1 κ T τ + a ^ 2 * coeff3_2 κ T τ + a ^ 3 * coeff3_3
       κ T τ + a ^ 4 * coeff3_4 κ T τ + a ^ 5 * coeff3_5 κ T τ + a ^ 6 * coeff3_6 κ T τ + a
       ^ 7 * coeff3_7 κ T τ + a ^ 8 * coeff3_8 κ T τ + a ^ 9 * coeff3_9 κ T τ := by
-  simp only [sum3, partX, partQ, partR, coeff3_0, coeff3_1, coeff3_2, coeff3_3, coeff3_4, coeff3_5, coeff3_6, coeff3_7, coeff3_8, coeff3_9]
+  simp only [sum3, partX, partQ, partR, coeff3_0, coeff3_1, coeff3_2, coeff3_3, coeff3_4, coeff3_5,
+    coeff3_6, coeff3_7, coeff3_8, coeff3_9]
   ring
 
 theorem sum3_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr : 0 ≤ r) (hv : 0 ≤ v) :
@@ -700,7 +707,8 @@ theorem sum3_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr 
   have h9 := coeff3_9_of_one_le hκ hr hv
   positivity
 
-theorem sum3_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv : 0 ≤ v)
+theorem sum3_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv
+    : 0 ≤ v)
     (hTr : r = 1 - T) :
     0 < sum3 (2 + a) (1 + κ) T (-(T * (1 + T)) / 2 + v) := by
   rw [sum3_eq]
@@ -1137,7 +1145,8 @@ theorem sum4_eq (a κ T τ : ℝ) : sum4 (2 + a) (1 + κ) T τ =
       κ T τ + a ^ 4 * coeff4_4 κ T τ + a ^ 5 * coeff4_5 κ T τ + a ^ 6 * coeff4_6 κ T τ + a
       ^ 7 * coeff4_7 κ T τ + a ^ 8 * coeff4_8 κ T τ + a ^ 9 * coeff4_9 κ T τ + a ^ 10 *
       coeff4_10 κ T τ + a ^ 11 * coeff4_11 κ T τ + a ^ 12 * coeff4_12 κ T τ := by
-  simp only [sum4, partX, partQ, partQsq, partR, coeff4_0, coeff4_1, coeff4_2, coeff4_3, coeff4_4, coeff4_5, coeff4_6, coeff4_7, coeff4_8, coeff4_9, coeff4_10, coeff4_11, coeff4_12]
+  simp only [sum4, partX, partQ, partQsq, partR, coeff4_0, coeff4_1, coeff4_2, coeff4_3, coeff4_4,
+    coeff4_5, coeff4_6, coeff4_7, coeff4_8, coeff4_9, coeff4_10, coeff4_11, coeff4_12]
   ring
 
 theorem sum4_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr : 0 ≤ r) (hv : 0 ≤ v) :
@@ -1158,7 +1167,8 @@ theorem sum4_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr 
   have h12 := coeff4_12_of_one_le hκ hr hv
   positivity
 
-theorem sum4_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv : 0 ≤ v)
+theorem sum4_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv
+    : 0 ≤ v)
     (hTr : r = 1 - T) :
     0 < sum4 (2 + a) (1 + κ) T (-(T * (1 + T)) / 2 + v) := by
   rw [sum4_eq]
@@ -1832,7 +1842,9 @@ theorem sum5_eq (a κ T τ : ℝ) : sum5 (2 + a) (1 + κ) T τ =
       ^ 7 * coeff5_7 κ T τ + a ^ 8 * coeff5_8 κ T τ + a ^ 9 * coeff5_9 κ T τ + a ^ 10 *
       coeff5_10 κ T τ + a ^ 11 * coeff5_11 κ T τ + a ^ 12 * coeff5_12 κ T τ + a ^ 13 *
       coeff5_13 κ T τ + a ^ 14 * coeff5_14 κ T τ + a ^ 15 * coeff5_15 κ T τ := by
-  simp only [sum5, partX, partQ, partQsq, partR, partQR, coeff5_0, coeff5_1, coeff5_2, coeff5_3, coeff5_4, coeff5_5, coeff5_6, coeff5_7, coeff5_8, coeff5_9, coeff5_10, coeff5_11, coeff5_12, coeff5_13, coeff5_14, coeff5_15]
+  simp only [sum5, partX, partQ, partQsq, partR, partQR, coeff5_0, coeff5_1, coeff5_2, coeff5_3,
+    coeff5_4, coeff5_5, coeff5_6, coeff5_7, coeff5_8, coeff5_9, coeff5_10, coeff5_11, coeff5_12,
+    coeff5_13, coeff5_14, coeff5_15]
   ring
 
 theorem sum5_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr : 0 ≤ r) (hv : 0 ≤ v) :
@@ -1856,7 +1868,8 @@ theorem sum5_pos_of_one_le {a κ r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hr 
   have h15 := coeff5_15_of_one_le hκ hr hv
   positivity
 
-theorem sum5_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv : 0 ≤ v)
+theorem sum5_pos_of_le_one {a κ T r v : ℝ} (ha : 0 ≤ a) (hκ : 0 ≤ κ) (hT : 0 ≤ T) (hr : 0 ≤ r) (hv
+    : 0 ≤ v)
     (hTr : r = 1 - T) :
     0 < sum5 (2 + a) (1 + κ) T (-(T * (1 + T)) / 2 + v) := by
   rw [sum5_eq]
