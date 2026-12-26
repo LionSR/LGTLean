@@ -422,6 +422,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1808.00439v2](https://arxiv.org/abs/1808.00439v2) | Exponential decay of truncated correlations for the Ising model in any dimension for all but the critical temperature | Hugo Duminil-Copin, Subhajit Goswami, Aran Raoufi | `Correlation_decay_revision.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:0812.4834v2](https://arxiv.org/abs/0812.4834v2) | Random Current Representation for Transverse Field Ising Models | Nicholas Crawford, Dmitry Ioffe | `RCRFinal.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2312.06831v2](https://arxiv.org/abs/2312.06831v2) | Slab percolation for the Ising model revisited | Franco Severo | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1109.1588v3](https://arxiv.org/abs/1109.1588v3) | Stability of Frustration-Free Hamiltonians | Spyridon Michalakis, Justyna Pytel | `1109.1588v4.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2107.09243v3](https://arxiv.org/abs/2107.09243v3) | A New Correlation Inequality for Ising Models with External Fields | Jian Ding, Jian Song, Rongfeng Sun | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:cond-mat/0104199v2](https://arxiv.org/abs/cond-mat/0104199v2) | Expansions for one quasiparticle states in spin 1/2 systems | Nilanjana Datta, Tom Kennedy | `main.tex` | assumed 1991–2003 |
 | [arXiv:cond-mat/0403587v2](https://arxiv.org/abs/cond-mat/0403587v2) | The ordering of energy levels for SU(n) symmetric antiferromagnetic chains | Tigran Hakobyan | `sln-fund-npb.tex` | assumed 1991–2003 |

@@ -3099,7 +3099,9 @@ Stage 16, started:
   and the energy of one reversed plaquette is uniform below `l |β|` and at most `C L^{-1/2}` at and above it; without gauge
   theory `Examples/Ising{FieldTrace,Susceptibility,OddLevel,Infrared,TorusOrder,FluxTension}.lean`,
   `Net/{FieldResponse,ColumnInfrared,BlockShift}.lean`, which belong in QICLean; note `docs/conjectures/z2_phase_diagram.md`;
-  open: the gap within the sector without flux for all `a > l |β|`, topological order at `a = l |β|`, a second field
+  topological order holds if and only if `a < l |β|`: `LGT.Z2.exists_topologicalOrder_iff` (`Examples/Z2Square/CriticalPoint.lean`,
+  `Examples/Ising{TwoTimes,LongTime,EvenGap,CriticalFlux}.lean`); open: the gap within the sector without flux for all
+  `a > l |β|`, a second field
 - [x] deconfinement for `U(1)` in `D ≥ 3` without the magnetic term, for all distances and every even `L`:
   `LGT.YangMills.circle_deconfinement` (`Examples/CircleDeconfinement.lean`; without gauge theory `Net/PhaseReflection.lean`,
   `Net/PhaseInfraredBound.lean`, `Net/PhaseTorusOrder.lean`, `Net/TorusFlow.lean`, `Net/CircleHeatKernel.lean`, which belong
@@ -4441,7 +4443,10 @@ record for `SU(2)` in [`conjectures/su2_chain_ground_state.md`](conjectures/su2_
 string for `SU(2)` at the resonance `2 M ≈ (3/4) a k`, and its survival for all times next to it
 (`Reduction/{SpinHalfChainNorm,SpinHalfString,SpinHalfStringBreaking}.lean`, `Examples/SU2StringBreaking.lean`,
 `LGT.SU2OpenChain.exists_string_breaking`); record in
-[`conjectures/su2_string_breaking.md`](conjectures/su2_string_breaking.md).
+[`conjectures/su2_string_breaking.md`](conjectures/su2_string_breaking.md). The same holds for `SU(N)`, every `N ≥ 2`, at
+`2 M ≈ k a C_F` (`Reduction/{StripString,StripStringBreaking}.lean`, `Examples/SUNStringBreaking.lean`,
+`LGT.FermionChain.exists_string_breaking`), for one order of the staggered masses; for `N ≥ 3` the other order has no broken
+string with two quarks and is open; record in [`conjectures/sun_string_breaking.md`](conjectures/sun_string_breaking.md).
 For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
 filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
 `LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in

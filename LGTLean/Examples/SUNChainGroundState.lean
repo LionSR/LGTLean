@@ -457,7 +457,8 @@ theorem exists_unique_groundState [NeZero N] (ht : IsColourBasis t) (κ : Fin L 
   -- they are diagonal in the basis of chains of diagrams
   have hA' : ∀ x, ∃ a : ℂ, A (φ x) = a • φ x := fun x ↦ by
     have h1 : ∀ e : Fin L, ∃ z : ℂ, leftChargeSquare t e (φ x) = z • φ x := fun e ↦ by
-      obtain ⟨z, hz⟩ := hsq (e + 1) (by have := e.is_lt; omega) x
+      have hz := hsq (e + 1) (by have := e.is_lt; omega) x
+      generalize ((rowValue (StripPaths.count x.val ((e : ℕ) + 1)) : ℤ) : ℂ) = z at hz
       have h2 : (∑ i, partialCharge (chainCd L N) (chainC L N) (site L) (e + 1) i i) (φ x) =
           (∑ p ∈ Finset.range ((e : ℕ) + 1), ((x.val p).card : ℂ)) • φ x := by
         rw [sum_partialCharge_self, LinearMap.sum_apply, Finset.sum_smul]

@@ -38,7 +38,7 @@ So for `SU(2)` the law that the lifetime is exponential in `M/a` is supported fr
 
 ## 4. Not covered
 
-* `SU(N)`, `N ≥ 3`: the signs of the hops are a paper argument (`su2_chain_ground_state.md`, section 5), and with a baryon at a site the count of the energies changes.
+* `SU(N)`, `N ≥ 3`: see `sun_string_breaking.md`, in Lean for one order of the staggered masses.
 * Masses with `2M < (3/4) a k - 3a/16`: there the string can break in its interior.
 * Several flavours, more space dimensions, a magnetic term.
 * An even number of links `k`. Then the two sites next to the static charges have the same parity, and the broken string has another number of fermions than the string, so that no transition is possible.

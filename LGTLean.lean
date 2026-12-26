@@ -199,6 +199,8 @@ import LGTLean.Examples.HiggsStringBreaking
 import LGTLean.Examples.HoppingNumbers
 import LGTLean.Examples.InvariantVacuumU1
 import LGTLean.Examples.IsingCriterionPhase
+import LGTLean.Examples.IsingCriticalFlux
+import LGTLean.Examples.IsingEvenGap
 import LGTLean.Examples.IsingFieldTrace
 import LGTLean.Examples.IsingFluxTension
 import LGTLean.Examples.IsingGauge
@@ -211,12 +213,14 @@ import LGTLean.Examples.IsingGaugePlane
 import LGTLean.Examples.IsingGaugeWeakElectric
 import LGTLean.Examples.IsingGaugeZeroTemperature
 import LGTLean.Examples.IsingInfrared
+import LGTLean.Examples.IsingLongTime
 import LGTLean.Examples.IsingLowSpectrum
 import LGTLean.Examples.IsingOddLevel
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.IsingSusceptibility
 import LGTLean.Examples.IsingTorusOrder
 import LGTLean.Examples.IsingTraceBounds
+import LGTLean.Examples.IsingTwoTimes
 import LGTLean.Examples.LightQuarks
 import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
@@ -483,6 +487,7 @@ import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SU2StringBreaking
 import LGTLean.Examples.SUNChainGroundState
+import LGTLean.Examples.SUNStringBreaking
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.ScreenedCharges
 import LGTLean.Examples.SeamBox
@@ -602,6 +607,7 @@ import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
@@ -2725,6 +2731,8 @@ import LGTLean.Reduction.StripGroundState
 import LGTLean.Reduction.StripHops
 import LGTLean.Reduction.StripPaths
 import LGTLean.Reduction.StripRepresentation
+import LGTLean.Reduction.StripString
+import LGTLean.Reduction.StripStringBreaking
 import LGTLean.Reduction.StripTop
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
