@@ -301,6 +301,21 @@ theorem summable_adMap (S G : 𝒜) :
   refine (mul_le_mul h2 h1 (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
   ring
 
+/-- The series of the commutators of the conjugation with `exp S`. -/
+theorem hasSum_conj_sub (S A : 𝒜) :
+    HasSum (fun n : ℕ ↦ ((n + 1).factorial : ℂ)⁻¹ • ((adMap S) ^ (n + 1)) A)
+      (exp S * A * exp (-S) - A) := by
+  have h1 := (exp_series_hasSum_exp' (𝕂 := ℂ) (adMap S)).mapL
+    (ContinuousLinearMap.apply ℂ 𝒜 A)
+  have h2 := (hasSum_nat_add_iff' 1).2 h1
+  rw [Finset.sum_range_one] at h2
+  have h3 : (ContinuousLinearMap.apply ℂ 𝒜 A) (((0 : ℕ).factorial : ℂ)⁻¹ • adMap S ^ 0) = A := by
+    rw [Nat.factorial_zero, Nat.cast_one, inv_one, one_smul, pow_zero]; rfl
+  rw [h3] at h2
+  change HasSum _ (exp (adMap S) A - A) at h2
+  rw [exp_adMap_apply] at h2
+  exact h2
+
 /-- **The transformed interaction**: with `Q = [S, V] + G + K` the terms of first order in `S` and
 `K` are in `Q`, and the others are two series of commutators. -/
 theorem step_identity {S G V K F T₁ T₂ : 𝒜}
@@ -309,18 +324,7 @@ theorem step_identity {S G V K F T₁ T₂ : 𝒜}
       (adMap S V + G)) T₁)
     (hT₂ : HasSum (fun n : ℕ ↦ ((n + 1).factorial : ℂ)⁻¹ • ((adMap S) ^ (n + 1)) K) T₂) :
     F + exp S * (V + K) * exp (-S) = V + (adMap S V + G + K) + T₁ + T₂ := by
-  have hexp : ∀ A, HasSum (fun n : ℕ ↦ ((n + 1).factorial : ℂ)⁻¹ • ((adMap S) ^ (n + 1)) A)
-      (exp S * A * exp (-S) - A) := fun A ↦ by
-    have h1 := (exp_series_hasSum_exp' (𝕂 := ℂ) (adMap S)).mapL
-      (ContinuousLinearMap.apply ℂ 𝒜 A)
-    have h2 := (hasSum_nat_add_iff' 1).2 h1
-    rw [Finset.sum_range_one] at h2
-    have h3 : (ContinuousLinearMap.apply ℂ 𝒜 A) (((0 : ℕ).factorial : ℂ)⁻¹ • adMap S ^ 0) = A := by
-      rw [Nat.factorial_zero, Nat.cast_one, inv_one, one_smul, pow_zero]; rfl
-    rw [h3] at h2
-    change HasSum _ (exp (adMap S) A - A) at h2
-    rw [exp_adMap_apply] at h2
-    exact h2
+  have hexp := hasSum_conj_sub (𝒜 := 𝒜) S
   have h1 := (hexp K).unique hT₂
   have h2 : F + (exp S * V * exp (-S) - V) = adMap S V + G + T₁ := by
     have h3 := hF.add (hexp V)

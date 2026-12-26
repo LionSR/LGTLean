@@ -1918,6 +1918,7 @@ import LGTLean.Reduction.EnergyDensityShift
 import LGTLean.Reduction.EnergyDerivative
 import LGTLean.Reduction.EnergyEquation
 import LGTLean.Reduction.EnergyFamily
+import LGTLean.Reduction.EnergyObservable
 import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
@@ -2044,11 +2045,13 @@ import LGTLean.Reduction.LocalStability
 import LGTLean.Reduction.LocalTail
 import LGTLean.Reduction.LocalTransfer
 import LGTLean.Reduction.LocalTruncation
+import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowStateHeights
 import LGTLean.Reduction.NetExtension
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.ParityOrders
 import LGTLean.Reduction.PatternGap
+import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.PenaltyHeightGrowth
 import LGTLean.Reduction.PlanarSymmetry
 import LGTLean.Reduction.PositionParity
