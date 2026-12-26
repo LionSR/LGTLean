@@ -33,7 +33,8 @@ symmetry under permutations of the flavors. So the overlaps are `⟨a, b⟩ = �
 **Scope restriction (flavor-dependent exponents):** the flavors of the baryons on each link are
 fixed. The theorem says nothing about the weight summed over these flavors at fixed exponents
 `n, n̄`. The factor of each link that does not depend on the fields, which is positive, is left
-out. See `docs/conjectures/positivity_claims.md`.
+out. See `docs/paper-gaps/bw17_scalar_qcd_flavor_exponents.tex` and
+`docs/conjectures/positivity_claims.md`.
 -/
 
 open MeasureTheory Complex ComplexConjugate
@@ -91,19 +92,27 @@ theorem continuous_gauss (κ : ℝ) : Continuous (gauss (F := F) κ) := by
   unfold gauss
   fun_prop
 
+/-- The Gaussian factor of one component of the field is integrable. -/
+theorem integrable_exp_neg_mul_sq_norm {κ : ℝ} (hκ : 0 < κ) :
+    Integrable fun z : ℂ ↦ Real.exp (-κ * ‖z‖ ^ 2) := by
+  have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := ℂ) (b := κ)
+    (by simpa using hκ) 0 0).norm
+  refine h.congr (Filter.Eventually.of_forall fun z ↦ ?_)
+  simp only [Complex.norm_exp]
+  norm_num [← Complex.ofReal_pow]
+
 theorem integrable_gauss {κ : ℝ} (hκ : 0 < κ) : Integrable (gauss (F := F) κ) := by
-  have h1 : Integrable fun z : ℂ ↦ Real.exp (-κ * ‖z‖ ^ 2) := by
-    have h := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := ℂ) (b := κ)
-      (by simpa using hκ) 0 0).norm
-    refine h.congr (Filter.Eventually.of_forall fun z ↦ ?_)
-    simp only [Complex.norm_exp]
-    norm_num [← Complex.ofReal_pow]
   have h2 : Integrable fun v : Fin 3 → ℂ ↦ ∏ a, Real.exp (-κ * ‖v a‖ ^ 2) :=
-    Integrable.fintype_prod fun _ ↦ h1
+    Integrable.fintype_prod (f := fun _ z ↦ Real.exp (-κ * ‖z‖ ^ 2))
+      fun _ ↦ integrable_exp_neg_mul_sq_norm hκ
   have h3 : Integrable fun φ : Field F ↦ ∏ f, ∏ a, Real.exp (-κ * ‖φ f a‖ ^ 2) :=
-    Integrable.fintype_prod fun _ ↦ h2
-  refine h3.congr (Filter.Eventually.of_forall fun φ ↦ ?_)
-  simp only [gauss, ← Real.exp_sum, Finset.mul_sum]
+    Integrable.fintype_prod (f := fun (_ : F) (v : Fin 3 → ℂ) ↦ ∏ a, Real.exp (-κ * ‖v a‖ ^ 2))
+      fun _ ↦ h2
+  have h4 : gauss (F := F) κ = fun φ ↦ ∏ f, ∏ a, Real.exp (-κ * ‖φ f a‖ ^ 2) := by
+    funext φ
+    simp only [gauss, ← Real.exp_sum, Finset.mul_sum]
+  rw [h4]
+  exact h3
 
 theorem norm_baryon_le (f g h : F) (φ : Field F) :
     ‖baryon f g h φ‖ ≤ 6 * (1 + ∑ f, ∑ a, ‖φ f a‖ ^ 2) ^ 3 := by

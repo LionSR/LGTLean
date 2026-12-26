@@ -18,12 +18,12 @@ For diagonal `X = diag x`, `Y = diag y` and the Haar measure of `U(N)`,
 `LGTLean.Examples.OneLink.SchurCorner`; and `∫ U_{ij} (U†)_{kl} exp (Tr (X U Y U†)) dU = 0` unless
 `i = l` and `j = k` (`integral_pair_eq_zero`).
 
-This is the formula proposed by A. Morozov and H. Sifat, arXiv:2611.34829, Eq. `master201` (TeX lines
-210–233), stated there from comparison with known cases; arXiv:2612.07961 lists a general proof among
-the open problems (TeX line 4218).  A proof was claimed in a preprint of Z. He, "Skew-path character
-formulas for Itzykson–Zuber correlators" (Zenodo record 25066726), which has been removed and was not
-available to us.  The source writes the index `i` on both factors; the second is built from `Y_{jj}`,
-and carries `j` here.
+This is the formula proposed by A. Morozov and H. Sifat, arXiv:2611.34829, Eq. `master201` (TeX
+lines 210–233), stated there from comparison with known cases; arXiv:2612.07961 lists a general
+proof among the open problems (TeX line 4218). A proof was claimed in a preprint of Z. He,
+"Skew-path character formulas for Itzykson–Zuber correlators" (Zenodo record 25066726), which has
+been removed and was not available to us. The source writes the index `i` on both factors; the
+second is built from `Y_{jj}`, and carries `j` here.
 
 The integral is the link correlator of the Kazakov–Migdal model.
 -/
@@ -56,7 +56,7 @@ theorem trace_slotOp_conj (x y : Fin N → ℂ) (i j : Fin N) (U : Matrix (Fin N
   simp only [slot_castSucc, slot_last]
   rw [prod_const, card_univ, Fintype.card_fin, mul_comm]
   congr 1
-  · rw [trace_single_mul, one_smul, mul_apply, sum_eq_single j]
+  · rw [trace_single_mul, one_smul, Matrix.mul_apply, sum_eq_single j]
     · rw [mul_single_apply_same, mul_one, star_apply]
     · intro b _ hb
       rw [mul_single_apply_of_ne _ _ _ _ _ hb, zero_mul]
@@ -105,9 +105,9 @@ theorem integral_pow_eq_trace (x y : Fin N → ℂ) (i j : Fin N) (m : ℕ) :
     simp only [mul_one] at this
     exact this
   simp only [trace, Matrix.diag_apply, e]
-  rw [← integral_finsetSum _ fun w _ ↦ by
-    simp only [mul_apply]
-    exact integrable_finsetSum _ fun z _ ↦ (hint z w).const_mul _]
+  rw [← integral_finsetSum _ fun w _ ↦
+    (integrable_finsetSum univ fun z _ ↦ (hint z w).const_mul (slotOp m x i w z)).congr
+      (Filter.Eventually.of_forall fun U ↦ Matrix.mul_apply.symm)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun U ↦ ?_)
   exact (trace_slotOp_conj (m := m) x y i j (U : Matrix (Fin N) (Fin N) ℂ)).symm
 
@@ -217,8 +217,8 @@ theorem continuous_izTrace (x y : Fin N → ℂ) : Continuous fun U : unitaryGro
 
 /-- **The character expansion of the Itzykson–Zuber pair correlator** (arXiv:2611.34829, Eq.
 `master201`): the integral `∫ U_{ij} (U†)_{ji} exp (Tr (X U Y U†)) dU` over `U(N)`, `X = diag x`,
-`Y = diag y`, is the sum over the partitions `λ ≠ ∅` with at most `N` rows, ordered by their size, and
-over their corners. -/
+`Y = diag y`, is the sum over the partitions `λ ≠ ∅` with at most `N` rows, ordered by their size,
+and over their corners. -/
 theorem hasSum_pairTerm (μ : Measure (unitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ]
     [μ.IsMulLeftInvariant] (x y : Fin N → ℂ) (i j : Fin N) :
     HasSum (fun n ↦ pairTerm i j x y (n + 1))

@@ -14,12 +14,12 @@ For `a ∈ ℂ[S_{m+1}]`, acting on `(ℂ^N)^{⊗(m+1)}` by `ρ(a)`, let
 `F_i(a) = Tr (ρ(a) (X^{⊗m} ⊗ E_{ii}))`, `X = diag (X_1, …, X_N)`,
 
 a polynomial in `X_1, …, X_N` (`slotPoly`).  Then `F_i(J a) = J_i F_i(a)`, where on the left
-`J = ∑_{k ≤ m} (k, m+1)` is the Jucys–Murphy element and on the right `J_i` is the Cherednik operator
-(`slotPoly_starElement`).
+`J = ∑_{k ≤ m} (k, m+1)` is the Jucys–Murphy element and on the right `J_i` is the Cherednik
+operator (`slotPoly_starElement`).
 
 With `G_b = ∑_k Tr (ρ(a) (E_{bi})_k (E_{ib})_{m+1} ∏_{c ≠ k} X_c)` one has `F_i(J a) = ∑_b X_b G_b`,
-`G_i = ∂_i F_i(a)`, and `F_i(a) - F_b(a) = (X_i - X_b) G_b` because `ρ(a)` commutes with the diagonal
-action of `E_{bi}`.
+`G_i = ∂_i F_i(a)`, and `F_i(a) - F_b(a) = (X_i - X_b) G_b` because `ρ(a)` commutes with the
+diagonal action of `E_{bi}`.
 -/
 
 open Finset Matrix PermutationRepresentation TensorPower

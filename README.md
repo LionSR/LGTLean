@@ -272,6 +272,9 @@ The full register, with the exact statements, the sources and what stays open, i
 | Qubit embedding algebras of all antisymmetric representations of `SU(N)`: `SU(binom(2N,N) − 1)` | arXiv:2112.02090 | **True for odd `N ≥ 3`, false for even `N`**, where the algebra is orthogonal: `LGT.QubitEmbedding.nonempty_embeddingAlgebra_equiv_sl`, `nonempty_embeddingAlgebra_equiv_so_minorSpace` |
 | All configurations of the pair-flip model on the square lattice with a dimer are connected | arXiv:2108.10324 | **Proved** on rectangles for each value of the conserved charges: `LGT.PairFlip.rectangle_reachable_iff` |
 | The frozen sites of the particle-conserving East model vanish for `n > 1/2` and appear continuously below, with exponent one | arXiv:2307.01993 | **Proved**, with the exact fraction `max(0, 1 − ((r+1) n)²)` for the range `r`: `LGT.EastModel.tendsto_frozenFraction` |
+| Scalar QCD at strong coupling has positive weights for more than three flavours when every flavour current is conserved | arXiv:1710.08243 | **False** for five or more flavours if the flavours are fixed on every link: `LGT.ScalarBaryons.weight_plaquette_neg`; open for the weights summed over the flavours |
+| The mirror fermion determinant of a two-dimensional Yukawa–Higgs model has no sign problem for `h > 1` ("we have no analytic proof") | arXiv:hep-lat/0701004 | **Proved** for every `h ≥ 1` and every Higgs field: `LGT.MirrorFermion.exists_det_mirrorMatrix_eq_ofReal` |
+| The character expansion of the Itzykson–Zuber pair correlator, proposed from known cases | arXiv:2611.34829 | **Proved** for every `N`: `LGT.OneLink.hasSum_pairTerm`. A proof was claimed in a preprint that has been removed |
 
 The statements of the results that are not in the literature are written out separately, with
 Mathlib as their only import, in [`comparator/`](comparator/README.md), for `lake comparator`.

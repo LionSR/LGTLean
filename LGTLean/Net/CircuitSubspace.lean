@@ -15,8 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 
 On a finite-dimensional space, the states that the circuits with layers `exp(-iα A) exp(-iβ B)` make
 from an initial state `φ` span the smallest subspace that contains `φ` and is invariant under `A`
-and `B` (`ManyBody.span_isCircuitState`). The first is the definition of the subspace of a variational
-circuit in arXiv:2606.05719v1, line 344; the second is `ManyBody.cyclicSubspace`.
+and `B` (`ManyBody.span_isCircuitState`). The first is the definition of the subspace of a
+variational circuit in arXiv:2606.05719v1, line 344; the second is `ManyBody.cyclicSubspace`.
 
 A subspace of a finite-dimensional space is closed, so it is invariant under `exp(-iα A)` for all
 real `α` if and only if it is invariant under `A`: one direction is the exponential series, the
