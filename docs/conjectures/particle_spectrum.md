@@ -116,7 +116,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 
-**Theorem** (`LGT.YangMills.exists_glueball_dispersion_infinite`, `Examples/GlueballInfiniteDispersion.lean`). There are `x₀, K, K' > 0` such that for `|β| ≤ θ ≤ x₀ a` there is one function `F(k)` of `k ∈ ℂ²` with the following properties. Let `ε_L(k)` be the energies of the band of section 6 on the torus of period `L`, and `E_0(L)` the energy of the ground state.
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion_infinite`, `Examples/GlueballSpectrum.lean`; the function `F` is constructed in `Examples/GlueballInfiniteDispersion.lean`). There are `x₀, K, K' > 0` such that for `|β| ≤ θ ≤ x₀ a` there is one function `F(k)` of `k ∈ ℂ²` with the following properties. Let `ε_L(k)` be the energies of the band of section 6 on the torus of period `L`, and `E_0(L)` the energy of the ground state.
 
 * For every `δ > 0` there is an `L₀` such that `|ε_L(k) - E_0(L) - F(k)| ≤ δ` for all `L ≥ L₀` and all momenta `k` of the torus of period `L`. So `F` does not depend on a sequence of tori. All excitation energies of the band are values of `F` up to `δ` (`IsInfiniteDispersion.exists_energy`).
 * `F` is holomorphic for `|Im k_1| + |Im k_2| < 1/16`, real for real `k`, and has the periods `2π`.
@@ -124,6 +124,7 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
   `|F(k) - F(0) - 2 h (2 - cos k_1 - cos k_2)| ≤ K' (θ³/a²) (2 - cos k_1 - cos k_2)` for real `k`.
 * If `21 K' θ³ < 8 a (Re β)²`, the minimum of `F` over the real momenta lies at `k = 0`, and nowhere else modulo `2π`.
+* For every real `k` the energy `F(k)` is in the spectrum of the Hamiltonian `H` of the infinite lattice. `H` is the generator of the dynamics in the Hilbert space of the vacuum `Ω`, the closure of `O Ω ↦ [H, O] Ω` for local `O` (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`), and the vacuum has the energy zero.
 
 *Proof.* The recursion of section 1 is not compared in two volumes.
 
@@ -137,7 +138,9 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
    The first sum is at least `1/8` in absolute value on the strip, and both sums converge uniformly there, to holomorphic functions (`Reduction/BlochLimit.lean`, `LGT.exists_dispersion_limit`). So `F - 3a` is their quotient.
 5. *Real momenta.* Every real `k` is a limit of momenta of the tori, so the bounds of section 6 for `ε_L(k) - ε_L(0)` hold for `F`.
 
-**Not shown.** `F` is a limit of energies in finite volumes. That its values belong to the spectrum of the Hamiltonian of the infinite system (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`) is not in Lean. Other `N` and `D`: step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
+6. *The spectrum of the infinite system.* The wave packet `w = Σ_x e^{ik₀·x} g_x` over a box with `N²` points has a norm of at least `N/3` on every large torus, and `‖(H - E_0 - F(k₀)) w‖² ≤ B (ε N² + 4 C N)`, with `B` fixed and `C` depending on `ε` only: in the plane waves the image is multiplied by `ε_L(k) - E_0 - F(k₀)`, whose square is at most `ε + C Σ_μ |e^{ik_μ} - e^{ik₀_μ}|²`, and the second term is a difference of neighbouring values of the wave packet, which vanishes except at the boundary of the box (`Reduction/WavePacket.lean`, `LGT.norm_wavePacket_sq_le`). For a fixed box `w` is approximated by one local operator on the ground states, and the approximation passes to the Hilbert space of the infinite lattice (`LGT.YangMills.exists_mem_graph_of_projections`, `LGT.YangMills.IsLinkBasis.exists_mem_graph_of_isAsymptoticallyLocal`). Approximate eigenvectors belong to a point of the spectrum (`ManyBody.mem_spectrumSet_of_approx`, `Net/ApproximateEigenvector.lean`).
+
+**Not shown.** The Hilbert space contains the vectors `O Ω` for all local operators `O`, not only the gauge-invariant ones; that the approximate eigenvectors can be chosen gauge invariant is not proved. That there is a one-particle subspace in infinite volume on which `H` is the multiplication by `F`, and that `H` has no other spectrum near the values of `F`. Other `N` and `D`: the convergence of step 3 is in Lean for `N = 2` and all `D`; in `D ≥ 3` the energies are the eigenvalues of a matrix.
 
 ## 8. What is known
 

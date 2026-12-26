@@ -10,10 +10,10 @@ import Mathlib.Analysis.Complex.Basic
 # Families of vectors in different Hilbert spaces with a common local description
 
 Let `H_i` be Hilbert spaces, `𝒜` a vector space of "local operators" and `v_i : 𝒜 → H_i` linear
-maps, `v_i(X) = X Ω_i`, such that the scalar products `⟨v_i(X), v_i(Y)⟩` converge along a filter. This
-is the situation of the ground states `Ω_i` of finite volumes that converge to a state of the infinite
-volume. A family of vectors `y_i ∈ H_i` is *asymptotically local* if for every `ε > 0` there is an
-`X ∈ 𝒜` with `‖y_i - v_i(X)‖ ≤ ε` eventually (`LGT.IsAsymptoticallyLocal`).
+maps, `v_i(X) = X Ω_i`, such that the scalar products `⟨v_i(X), v_i(Y)⟩` converge along a filter.
+This is the situation of the ground states `Ω_i` of finite volumes that converge to a state of the
+infinite volume. A family of vectors `y_i ∈ H_i` is *asymptotically local* if for every `ε > 0`
+there is an `X ∈ 𝒜` with `‖y_i - v_i(X)‖ ≤ ε` eventually (`LGT.IsAsymptoticallyLocal`).
 
 * The scalar products of two such families converge
   (`LGT.IsAsymptoticallyLocal.exists_tendsto_inner`).
@@ -76,6 +76,18 @@ theorem smul (h : IsAsymptoticallyLocal l v y) (r : ℂ) :
 theorem sub (h : IsAsymptoticallyLocal l v y) (h' : IsAsymptoticallyLocal l v y') :
     IsAsymptoticallyLocal l v fun i ↦ y i - y' i :=
   (h.add (h'.smul (-1))).congr' (.of_forall fun i ↦ by rw [neg_one_smul, sub_eq_add_neg])
+
+/-- Finite sums of asymptotically local families. -/
+theorem sum {J : Type*} (t : Finset J) {w : J → ∀ i, H i}
+    (h : ∀ j ∈ t, IsAsymptoticallyLocal l v (w j)) :
+    IsAsymptoticallyLocal l v fun i ↦ ∑ j ∈ t, w j i := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simpa using of_local (l := l) (v := v) 0
+  | insert j t hj ih =>
+    simp only [Finset.sum_insert hj]
+    exact (h j (Finset.mem_insert_self _ _)).add
+      (ih fun k hk ↦ h k (Finset.mem_insert_of_mem hk))
 
 /-- **Uniform limits** of asymptotically local families are asymptotically local. -/
 theorem of_forall_le (h : ∀ ε > 0, ∃ y' : ∀ i, H i, IsAsymptoticallyLocal l v y' ∧
