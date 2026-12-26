@@ -2,6 +2,8 @@
 
 **Status, 2026-12-26.** For the electric Hamiltonian `H = a Σ_e E_e²` of `SU(N)`, `N ≥ 2`, **without the magnetic term**, both phases are proved in Lean, without a cutoff, in every dimension `D ≥ 2` (`LGT.YangMills.exists_electric_transition`): linear confinement of static charges at low temperature, and a free energy bounded at every distance at high temperature. That there is one critical temperature is not proved. **With the magnetic term** `β Σ_p (tr U_p + h.c.)`, for every `a > 0` and `β ≤ 0`, the high temperature phase is proved (`LGT.YangMills.exists_deconfinement_temperature`, item 15); the low temperature phase is not.
 
+For gauge groups that contain all phases, such as `U(N)`, there is no deconfinement of this kind in `D = 2`: `F` grows at least like the logarithm of the distance, at every temperature and every magnetic coupling (`LGT.YangMills.exists_unitary_no_deconfinement`, item 18).
+
 ## 1. The setting
 
 Pure `SU(N)` theory on the torus `(ℤ/L)^D` with the Gauss law, first without plaquettes: `H = a Σ_e E_e²`. With the gauge transformations `Γ(g)`, `g ∈ SU(N)^V`,
@@ -40,11 +42,14 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 15. **Deconfinement at high temperature with the magnetic term** (`LGT.YangMills.exists_magnetic_deconfinement`, `LGT.YangMills.exists_deconfinement_temperature`, `LGT.YangMills.exists_staticFreeEnergy_le`). For `H = a Σ_e E_e² + β Σ_p (tr U_p + h.c.)` of `SU(N)`, `N ≥ 1`, `a > 0`, on `(ℤ/L)^D`, `D ≥ 2`: for every `β ≤ 0`, of any size, and `ε > 0` there is `T₀` such that for `T ≥ T₀` and `L ≥ L₀(T)`, `4 ∣ L`, one has `Z_{xy} ≥ N² (1 - ε) Z` for ALL vertices. The condition is `a/T ≤ s₀(R)` and `|β|/T ≤ R`, with any `R`.
 16. **Item 15 for the traces over the states with the Gauss law** (`LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`), from items 12 and 15, for `x ≠ y`.
 
+17. **The inequality of McBryan and Spencer for static charges** (`LGT.YangMills.IsPureThermal.norm_staticPartition_le_of_phases`). Let the group of `N × N` matrices contain all phases, as `U(1)` and `U(N)`. For `H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)` with **any** couplings `β_p`, on any finite lattice, at every temperature and for every real function `θ` of the vertices, `|Z_{xy}| ≤ N² exp (-(θ_y - θ_x) + Σ_{v → w} 2N (θ_v - θ_w)² T/(3 a_e)) Z`. There is no matter; with quarks in the defining representation the charges are screened.
+18. **No deconfinement for `U(N)` in `D ≤ 2`** (`LGT.YangMills.exists_unitary_no_deconfinement`, `LGT.YangMills.IsPureThermal.le_staticFreeEnergy_two`, `LGT.YangMills.IsPureThermal.norm_staticPartition_le_one`). For `N ≥ 1`, at every temperature and every `β_p`, uniformly in `L`: `F(x, y) ≥ (3a/(128N)) log (|x-y| + 1) - T log N²` in `D = 2`, and `|Z_{xy}| ≤ N² e^{-3a|x-y|/(32NT)} Z` in `D = 1`. In `D = 2` this is the contrast to item 15: for `SU(N)` the free energy is bounded at high temperature.
+
 ## 3. What is missing
 
 * **Low temperature with plaquettes.** Item 9 has no counterpart with the magnetic term in Lean. `T₀(a, β)` in item 15 is a temperature in units of the couplings of the lattice, and no upper bound of it by a physical scale is known here: there is no statement on the continuum limit, in which `|β|/a → ∞`. For `β > 0` reflection positivity is not proved.
 * **One transition.** Nothing is proved between `a/T = s₀` and `a/T = y₀`, and nothing on the order of the transition. The order of the limits is part of item 8: the size `L₀(s)` depends on the temperature, and `4 ∣ L`.
-* **Groups that contain the phases.** For `U(N)` in `D = 2` a logarithmic lower bound on `F` at every temperature is expected. Not started.
+* **Groups that contain the phases, `D ≥ 3`.** Items 17 and 18 say nothing there: a compact abelian factor is expected to have a phase with a bounded `F` at high temperature. The logarithm in `D = 2` is only a lower bound; whether `F` grows linearly is not decided.
 
 ## 4. The proof of section 2
 
@@ -63,6 +68,8 @@ where `p_s = e^{-s E²}` is the heat kernel. With `Z = ∫ Z(g) dg`, a static qu
 *The number of bad links.* One direction is integrated exactly, since `∫ K_s(x, y) dy = 1`. This is why `D ≥ 2` is enough: the remaining `D - 1` directions each give the small factor.
 
 *No Gaussian bounds.* `p_s(u) ‖u - 1‖² ≤ C s p_{s/2}(1)` follows from `p_s = p_{s/2} * p_{s/2}` and the second moment.
+
+*Groups with phases (items 17 and 18).* In the sector of the static charges `Σ_e (θ_v - θ_w) Q_e = θ_y - θ_x` for the abelian fluxes `Q_e`. So `H` differs there by a constant from `H'`, in which `Q_e` is replaced by `Q_e - c_e` in a part of the electric energy. Since `e^{-s κ (Q - c)²}` is a mean of the operators `e^{i t (Q - c)}`, and `e^{i t Q}` is a translation, `|e^{-t H'} f| ≤ e^{-t H} |f|` (`LGT.dominated_expOp`), and `|Tr (e^{-H'/T} Γ(g))| ≤ Tr (e^{-H/T} Γ(g))` (`LGT.YangMills.IsPureThermal.norm_twistedPartition_shift_le`). In `D = 2` one takes a logarithm of the distance for `θ`. The method is that of McBryan and Spencer, used for quantum systems by Koma and Tasaki (arXiv:cond-mat/9709068v1).
 
 ## 5. Literature
 

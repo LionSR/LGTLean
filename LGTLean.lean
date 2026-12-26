@@ -376,6 +376,7 @@ import LGTLean.Examples.PenaltySpinDiracAlternative
 import LGTLean.Examples.PenaltySpinFermion
 import LGTLean.Examples.PenaltySpinSpectrum
 import LGTLean.Examples.PeriodicGaussianSums
+import LGTLean.Examples.PhaseConfinement
 import LGTLean.Examples.PlacedBonds
 import LGTLean.Examples.PlacedFermionAreaLaw
 import LGTLean.Examples.PlacedFermionGap
@@ -476,6 +477,7 @@ import LGTLean.Examples.TorusUnitCell
 import LGTLean.Examples.TorusWindingLoops
 import LGTLean.Examples.TwoColourDensity
 import LGTLean.Examples.U1Square
+import LGTLean.Examples.UnitaryLogarithm
 import LGTLean.Examples.VacuumAreaLawTorus
 import LGTLean.Examples.VillainApproximation
 import LGTLean.Examples.WegnerDual.BlockTerms
@@ -1087,6 +1089,8 @@ import LGTLean.Models.YangMills.CenterVisibleCharge
 import LGTLean.Models.YangMills.ChannelMass
 import LGTLean.Models.YangMills.ChargeCost
 import LGTLean.Models.YangMills.ChargePenalty
+import LGTLean.Models.YangMills.ChargeSector
+import LGTLean.Models.YangMills.ChargedBasis
 import LGTLean.Models.YangMills.ClassicalStrongCoupling
 import LGTLean.Models.YangMills.ComplexConjugation
 import LGTLean.Models.YangMills.CoulombLowerBound
@@ -1184,6 +1188,7 @@ import LGTLean.Models.YangMills.PatternMassSpace
 import LGTLean.Models.YangMills.PatternMassTorus
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
+import LGTLean.Models.YangMills.PhaseLinks
 import LGTLean.Models.YangMills.PhysicalHamiltonian
 import LGTLean.Models.YangMills.PhysicalProjection
 import LGTLean.Models.YangMills.PhysicalSpace
@@ -1342,6 +1347,7 @@ import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
+import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
 import LGTLean.Net.DynamicsSymmetry
@@ -2127,6 +2133,7 @@ import LGTLean.Reduction.Digital.ZNGaugeMatter
 import LGTLean.Reduction.Digital.ZNGaugeMatterStator
 import LGTLean.Reduction.Digital.ZNStator
 import LGTLean.Reduction.DirectRotationFeshbach
+import LGTLean.Reduction.DominatedSemigroup
 import LGTLean.Reduction.DressedEnergy
 import LGTLean.Reduction.EdgeDressing
 import LGTLean.Reduction.EdgeLift
@@ -2241,6 +2248,7 @@ import LGTLean.Reduction.GaussPenaltyUniform
 import LGTLean.Reduction.GaussPenaltyWindow
 import LGTLean.Reduction.GaussRotationProtection
 import LGTLean.Reduction.GaussScheduleProtection
+import LGTLean.Reduction.GaussianShift
 import LGTLean.Reduction.GradedFamily
 import LGTLean.Reduction.GroundStateBox
 import LGTLean.Reduction.GroundStateBoxOn
@@ -2376,6 +2384,8 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.ReferenceRecursion
+import LGTLean.Reduction.ReferenceState
 import LGTLean.Reduction.RegisterGap
 import LGTLean.Reduction.RingFilling
 import LGTLean.Reduction.RingVacua
