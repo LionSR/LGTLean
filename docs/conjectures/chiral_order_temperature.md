@@ -1,12 +1,20 @@
 # Chiral order at positive temperature for massless staggered quarks
 
-**Status, 2026-12-26.** The claim of section 1 is not proved in full. In Lean are
+**Status, 2026-12-26.** Long-range order at low temperature is proved in Lean **for one choice of the signs**: `LGT.YangMills.exists_staggered_order_of_nonpos`. For `SU(N)`, `N ≥ 3`, `D ≥ 2`, one species of massless quarks and no truncation of the links, `⟨s_x s_y⟩ ≥ 1 - δ` for all `x`, `y` in the Gibbs state on the gauge-invariant states of the torus `(ℤ/L)^D`, if
+
+* `4 ∣ L` and `L ≥ L₀`;
+* the hopping amplitudes are `θ (-1)^{x_1 + ⋯ + x_{μ-1}}` with **antiperiodic boundary conditions in all directions**, `0 < θ ≤ x₀ a`;
+* all squares have **one real coefficient `β ≤ 0`**, `|β| ≤ K θ`, the sign of the Wilson action;
+* `T ≤ j / y₀`, `j = θ²/(a C_F)`.
+
+`x₀`, `y₀`, `L₀` depend on `N`, `D`, `K`, `δ` only. Its parts are
 
 * the bound (P) of section 4 on the number of bad links (`LGT.YangMills.exists_exp_badLink_le_torus`);
-* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` **under the hypothesis** that the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
-* reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links, for a finite lattice with a reflection whose squares have the form that is needed (`LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, section 6).
+* the chessboard estimate and the contours on the torus, that is long-range order of `s_x` for every choice of the signs for which the distribution of the occupation numbers is reflection positive (`LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the blocks there are cubes, not the pairs of section 3);
+* reflection positivity of the Gibbs state on the gauge-invariant states, without a truncation of the links, for a finite lattice with a reflection whose squares have the form that is needed (`LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`, section 6);
+* the torus as such a lattice, and with it the statement of 2.5 for the mass zero, at every temperature and coupling (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`).
 
-Missing in Lean is that the torus with the amplitudes of 2.5 is such a lattice. Until then the long-range order is conditional. The text of sections 1 to 5 is the paper argument from before these proofs.
+Not in Lean: tori with different lengths, a staggered mass, and periodic boundary conditions for even `N`. The text of sections 1 to 5 is the paper argument from before these proofs. Nothing is proved for `β > 0` or for other products of the signs of `t` around squares, and nothing on the continuum limit.
 
 **Correction (2026-12-26).** The first version of section 4 used the Golden–Thompson inequality in the wrong direction. It says `tr e^{A+B} ≤ tr (e^A e^B)`, so `tr (e^{-βH} e^{sN}) ≤ tr e^{-βH + sN}` does not follow, and the bound `q → 0` as `βJ → ∞` at fixed `a` had no proof. The error was in the proposal, was repeated here, and was found in the parallel work on step 4. That step has been replaced by (P), in which `q` is small because `θ/a` is small.
 
@@ -163,7 +171,7 @@ Written out in `thermal_disorder.md`. There are `ε₀`, `y₀ > 0`, `C`, that d
 
 the Gibbs state on the gauge-invariant states satisfies `⟨s_x⟩ = 0` and `|⟨s_x s_y⟩| ≤ C e^{-|x - y|}` for `x ≠ y`, uniformly in the volume (`LGT.YangMills.exists_staggered_correlation_le_torus`). The boundary conditions of 2.3 are included. No reflection positivity is used.
 
-With the claim of section 1 this would give, for `θ/a` below a constant, long-range order for `T ≤ J/b₀` and none for `θ/ε₀ ≤ T ≤ a/y₀`, hence a transition between the two. With a staggered mass of any size the connected correlations also decay in this window (`LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass`).
+For the signs of 2.5, `4 ∣ L` and `θ/a` below a constant both theorems apply to one Hamiltonian: long-range order for `T ≤ j/y₀'`, uniformly in `L`, and exponential decay for `θ/ε₀ ≤ T ≤ a/y₀`. The behaviour at the temperatures between is not determined. With a staggered mass of any size the connected correlations also decay in this window (`LGT.YangMills.IsLinkBasis.exists_covariance_le_torus_mass`).
 
 ## 5. The way to Lean
 
@@ -171,9 +179,9 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 1. finite matrices, with fermions (done);
 2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint (done);
-3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. The mirror image of one half with its fermions and links, with the Jordan–Wigner strings, is done. The lattice with cut links in both directions and the hopping terms are done. The terms are put together below the cutoff. The projection onto the gauge-invariant states is done. Left: the reflections of the torus with its squares as an instance;
-4. the limit;
-5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
+3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. The mirror image of one half with its fermions and links, with the Jordan–Wigner strings, is done. The lattice with cut links in both directions and the hopping terms are done. The terms are put together below the cutoff. The projection onto the gauge-invariant states is done. The reflections of the torus with its squares, amplitudes and an adapted order of the vertices are done;
+4. the limit (done);
+5. the chessboard estimate in all directions, from the one on a cycle, contours, and (P) (done).
 
 ## 6. In Lean
 
@@ -215,7 +223,11 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 `LGTLean/Models/YangMills/ReflectedSquares.lean`: the mirror images of squares, and the squares through the cut in the required form.
 
-Not in Lean: the reflections of the torus as an instance, with its squares and amplitudes and an adapted order of the vertices, and with them the statement of 2.5.
+`LGTLean/Models/YangMills/TorusHalves.lean`: the reflections `x_i ↦ 2c + 1 - x_i` of the torus, `L` even, as reflections of a lattice (`LGT.YangMills.torusReflection`), and the division of the links and squares into those of the left half, their mirror images and the cut ones (`cellEquiv`). `LGTLean/Examples/TorusReflectedSquares.lean`: the squares have the required form (`LGT.YangMills.hasReflectedSquares_torus`).
+
+`LGTLean/Models/YangMills/TorusStaggeredSigns.lean`: the staggered amplitudes with antiperiodic boundary conditions (`LGT.YangMills.staggeredHopping`) satisfy the conditions of 2.1 for every reflection of the torus, with the phases `ζ_x = i ε_x`, `ε_x = (-1)^{x_1 + ⋯ + x_{i-1} + k} a(k) a(L - 1 - k)`, `x_i = c + 1 + k`, where `a(k) = ±1` changes the sign at the coordinate `0`. `4 ∣ L` is needed for the cut at `x_i = c + L/2` only.
+
+`LGTLean/Examples/TorusReflectionPositivity.lean`: the change of the order of the vertices, the statement of 2.5 without a mass (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and long-range order (`LGT.YangMills.exists_staggered_order_of_nonpos`).
 
 `LGTLean/Net/Chessboard.lean`: `ReflectionMaximum.chessboard`, `F(f)^{2ℓ} ≤ ∏_x F(f(x), …, f(x))` for a nonnegative reflection positive function of the configurations of finitely many symbols on a cycle of length `2ℓ`. The estimate for the cubes of a torus is `LGT.IsTorusReflectionPositive.sum_cubes_pow_le` in `LGTLean/Net/TorusReflection.lean`.
 

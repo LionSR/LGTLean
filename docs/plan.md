@@ -2953,8 +2953,10 @@ Stage 16, started:
   exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
   it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
   [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
-- [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
-  conditions and plaquette coefficients of one sign, which removes the hypothesis
+- [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
+  antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
+  (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
+  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -4060,8 +4062,9 @@ with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the nu
 (`Examples/MasslessStaggeredOrder.lean`). The decay of
 correlations at higher temperature is proved (`Examples/ThermalDisorderTorus.lean`). Reflection
 positivity of the Gibbs state on the gauge-invariant states, without a cutoff, is proved for a finite lattice with a reflection
-(`Examples/ReflectedGibbs.lean`, `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`). Left: the torus with the antiperiodic signs as
-such a lattice.
+(`Examples/ReflectedGibbs.lean`, `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`) and for the torus, `4 ∣ L`, with staggered
+antiperiodic amplitudes and one coefficient `β ≤ 0` of the squares, which gives long-range order for these signs
+(`Examples/TorusReflectionPositivity.lean`). Left: other signs, a staggered mass.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
@@ -4076,7 +4079,9 @@ Reflection positivity (`Net/ReflectionPositivity.lean`, `Net/Chessboard.lean`, `
 `Models/YangMills/ReflectedGauge.lean`, `Models/YangMills/ReflectedSquares.lean`, `Examples/ReflectedGibbs.lean`,
 `Net/GroupProjection.lean`, `Net/ReflectionProjection.lean`,
 `Realization/CutLinkDirection.lean`, `Realization/MirrorPhase.lean`,
-`Net/GluedHalves.lean`, `Realization/CutLink.lean`, record and next steps in
+`Net/GluedHalves.lean`, `Realization/CutLink.lean`, `Models/YangMills/TorusHalves.lean`,
+`Models/YangMills/TorusStaggeredSigns.lean`, `Examples/TorusReflectedSquares.lean`,
+`Examples/TorusReflectionPositivity.lean`, record and next steps in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md)): the abstract theorem for finite
 matrices, with odd operators across the cut, the splitting of a cut link at its midpoint, the mirror images of a link and of a vertex, two halves joined by cut sites, a cut link below an energy cutoff, and the chessboard estimate on a cycle. The Gibbs state of a lattice gauge theory with massless fermions on a finite lattice with a reflection is reflection
-positive (`IsGaugeGibbs.nonneg_of_reflection`), if the squares have the form of a hypothesis. Left: the reflections of a torus with its squares as an instance, the chessboard estimate on a torus and contours. The files in `Net` are to be moved to QICLean.
+positive (`IsGaugeGibbs.nonneg_of_reflection`), if the squares have the form of a hypothesis, and the torus with its squares is an instance (`hasReflectedSquares_torus`). The files in `Net` are to be moved to QICLean.

@@ -440,6 +440,7 @@ import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
 import LGTLean.Examples.TorusReflectedSquares
+import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell

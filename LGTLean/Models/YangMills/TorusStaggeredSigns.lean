@@ -61,26 +61,26 @@ theorem paritySign_reflect (hL : 2 ∣ L) (c u : ZMod L) :
   have h2 := paritySign_mul_self u
   linear_combination paritySign u * h1 - paritySign (2 * c + 1 - u) * h2
 
-/-- **The staggered sign** `(-1)^{x_1 + … + x_{ν-1}}`. -/
-def staggeredSign (ν : Fin D) (x : Fin D → ZMod L) : ℝ := (-1) ^ ∑ μ ∈ Finset.Iio ν, (x μ).val
+/-- **The staggered sign of a hopping amplitude** `(-1)^{x_1 + … + x_{ν-1}}`. -/
+def hoppingSign (ν : Fin D) (x : Fin D → ZMod L) : ℝ := (-1) ^ ∑ μ ∈ Finset.Iio ν, (x μ).val
 
 omit [NeZero L] in
-theorem staggeredSign_eq_prod (ν : Fin D) (x : Fin D → ZMod L) :
-    staggeredSign ν x = ∏ μ ∈ Finset.Iio ν, paritySign (x μ) :=
+theorem hoppingSign_eq_prod (ν : Fin D) (x : Fin D → ZMod L) :
+    hoppingSign ν x = ∏ μ ∈ Finset.Iio ν, paritySign (x μ) :=
   (Finset.prod_pow_eq_pow_sum _ _ _).symm
 
 omit [NeZero L] in
-theorem staggeredSign_mul_self (ν : Fin D) (x : Fin D → ZMod L) :
-    staggeredSign ν x * staggeredSign ν x = 1 := by
-  rw [staggeredSign, ← mul_pow]
+theorem hoppingSign_mul_self (ν : Fin D) (x : Fin D → ZMod L) :
+    hoppingSign ν x * hoppingSign ν x = 1 := by
+  rw [hoppingSign, ← mul_pow]
   norm_num
 
 omit [NeZero L] in
 /-- A change of the parity of one coordinate. -/
-theorem staggeredSign_update {ν j : Fin D} (x : Fin D → ZMod L) {u : ZMod L}
+theorem hoppingSign_update {ν j : Fin D} (x : Fin D → ZMod L) {u : ZMod L}
     (hu : paritySign u = -paritySign (x j)) :
-    staggeredSign ν (update x j u) = if j < ν then -staggeredSign ν x else staggeredSign ν x := by
-  rw [staggeredSign_eq_prod, staggeredSign_eq_prod]
+    hoppingSign ν (update x j u) = if j < ν then -hoppingSign ν x else hoppingSign ν x := by
+  rw [hoppingSign_eq_prod, hoppingSign_eq_prod]
   split_ifs with h
   · have hj : j ∈ Finset.Iio ν := Finset.mem_Iio.2 h
     rw [← Finset.mul_prod_erase _ _ hj, ← Finset.mul_prod_erase _ (fun μ ↦ paritySign (x μ)) hj,
@@ -101,16 +101,16 @@ theorem torusStep_eq_update (μ : Fin D) (x : Fin D → ZMod L) :
     simp [torusStep]
   · simp [torusStep, hj]
 
-theorem staggeredSign_step (hL : 2 ∣ L) (ν μ : Fin D) (x : Fin D → ZMod L) :
-    staggeredSign ν (torusStep μ x) =
-      if μ < ν then -staggeredSign ν x else staggeredSign ν x := by
-  rw [torusStep_eq_update, staggeredSign_update]
+theorem hoppingSign_step (hL : 2 ∣ L) (ν μ : Fin D) (x : Fin D → ZMod L) :
+    hoppingSign ν (torusStep μ x) =
+      if μ < ν then -hoppingSign ν x else hoppingSign ν x := by
+  rw [torusStep_eq_update, hoppingSign_update]
   rw [paritySign_add hL, paritySign_one hL, mul_neg_one]
 
-theorem staggeredSign_reflect (hL : 2 ∣ L) (ν i : Fin D) (c : ZMod L) (x : Fin D → ZMod L) :
-    staggeredSign ν (reflectVertex i c x) =
-      if i < ν then -staggeredSign ν x else staggeredSign ν x :=
-  staggeredSign_update _ (paritySign_reflect hL c _)
+theorem hoppingSign_reflect (hL : 2 ∣ L) (ν i : Fin D) (c : ZMod L) (x : Fin D → ZMod L) :
+    hoppingSign ν (reflectVertex i c x) =
+      if i < ν then -hoppingSign ν x else hoppingSign ν x :=
+  hoppingSign_update _ (paritySign_reflect hL c _)
 
 /-! ### The boundary condition -/
 
@@ -145,7 +145,7 @@ theorem seamSign_eq (c u : ZMod L) : seamSign u =
 `t(x, ν) = θ (-1)^{x_1 + … + x_{ν-1}}`, with a further sign on the links from `x_ν = L - 1` to
 `x_ν = 0`. -/
 def staggeredHopping (θ : ℝ) (e : (Fin D → ZMod L) × Fin D) : ℂ :=
-  ((θ * staggeredSign e.2 e.1 * seamSign (e.1 e.2) : ℝ) : ℂ)
+  ((θ * hoppingSign e.2 e.1 * seamSign (e.1 e.2) : ℝ) : ℂ)
 
 omit [NeZero L] in
 theorem star_staggeredHopping (θ : ℝ) (e : (Fin D → ZMod L) × Fin D) :
@@ -154,7 +154,7 @@ theorem star_staggeredHopping (θ : ℝ) (e : (Fin D → ZMod L) × Fin D) :
 omit [NeZero L] in
 theorem norm_staggeredHopping {θ : ℝ} (hθ : 0 ≤ θ) (e : (Fin D → ZMod L) × Fin D) :
     ‖staggeredHopping θ e‖ = θ := by
-  have h1 : |staggeredSign e.2 e.1| = 1 := by rw [staggeredSign, abs_pow]; norm_num
+  have h1 : |hoppingSign e.2 e.1| = 1 := by rw [hoppingSign, abs_pow]; norm_num
   have h2 : |seamSign (e.1 e.2)| = 1 := by rw [seamSign]; split_ifs <;> norm_num
   rw [staggeredHopping, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul, h1, h2, mul_one,
     mul_one, abs_of_nonneg hθ]
@@ -169,7 +169,7 @@ def heightSign (k : ℕ) : ℝ := (-1) ^ k * (windSign c k * windSign c (L - 1 -
 
 /-- **The signs of the vertices for the reflection.** -/
 def reflectionSign (x : Fin D → ZMod L) : ℝ :=
-  staggeredSign i x * heightSign c (x i - (c + 1)).val
+  hoppingSign i x * heightSign c (x i - (c + 1)).val
 
 omit [NeZero L] in
 theorem heightSign_mul_self (k : ℕ) : heightSign c k * heightSign c k = 1 := by
@@ -183,7 +183,7 @@ theorem heightSign_mul_self (k : ℕ) : heightSign c k * heightSign c k = 1 := b
 omit [NeZero L] in
 theorem reflectionSign_mul_self (x : Fin D → ZMod L) :
     reflectionSign i c x * reflectionSign i c x = 1 := by
-  have h1 := staggeredSign_mul_self i x
+  have h1 := hoppingSign_mul_self i x
   have h2 := heightSign_mul_self c (x i - (c + 1)).val
   rw [reflectionSign]
   linear_combination heightSign c (x i - (c + 1)).val * heightSign c (x i - (c + 1)).val * h1 + h2
@@ -195,7 +195,7 @@ theorem reflectionSign_step_ne (hL : 2 ∣ L) {ν : Fin D} (hν : ν ≠ i) (x :
   have h2 := reflectionSign_mul_self i c x
   have h3 : reflectionSign i c (torusStep ν x) =
       if ν < i then -reflectionSign i c x else reflectionSign i c x := by
-    rw [reflectionSign, h1, staggeredSign_step hL, reflectionSign]
+    rw [reflectionSign, h1, hoppingSign_step hL, reflectionSign]
     split_ifs
     · rw [neg_mul]
     · rfl
@@ -221,12 +221,12 @@ theorem reflectionSign_step_same (hL : 2 ∣ L) {x : Fin D → ZMod L}
   rw [h1] at hx
   rw [ite_eq_right (by omega)] at h4
   rw [seamSign_eq c (x i), seamSign_eq c ((reflectVertex i c (torusStep i x)) i), h2,
-    val_neg_one_sub, reflectionSign, reflectionSign, h1, staggeredSign_step hL,
+    val_neg_one_sub, reflectionSign, reflectionSign, h1, hoppingSign_step hL,
     ite_eq_right (lt_irrefl i), heightSign, heightSign, h4]
   set k := (x i - (c + 1)).val
   have h5 : L - 1 - (k + 1) + 1 = L - 1 - k := by omega
   rw [h5]
-  have h6 := staggeredSign_mul_self i x
+  have h6 := hoppingSign_mul_self i x
   have h7 : ((-1 : ℝ) ^ k) * (-1) ^ k = 1 := by rw [← mul_pow]; norm_num
   rw [pow_succ]
   linear_combination (windSign c k * windSign c (L - 1 - k) * windSign c (k + 1) *
@@ -280,14 +280,14 @@ theorem staggeredHopping_reflected (hL : 2 ∣ L) (θ : ℝ) (e : HalfLink (L :=
   simp only [reflectCell] at hm hx ⊢
   by_cases hν : ν = i
   · subst hν
-    rw [ite_eq_left rfl, reflectionSign_step_same _ c hL hm hx, staggeredSign_reflect hL,
-      ite_eq_right (lt_irrefl _), staggeredSign_step hL, ite_eq_right (lt_irrefl _)]
+    rw [ite_eq_left rfl, reflectionSign_step_same _ c hL hm hx, hoppingSign_reflect hL,
+      ite_eq_right (lt_irrefl _), hoppingSign_step hL, ite_eq_right (lt_irrefl _)]
     have h6 : seamSign (x ν) * seamSign (x ν) = 1 := by
       rw [seamSign]
       split_ifs <;> norm_num
-    linear_combination -(θ * staggeredSign ν x *
+    linear_combination -(θ * hoppingSign ν x *
       seamSign ((reflectVertex ν c (torusStep ν x)) ν)) * h6
-  · rw [ite_eq_right hν, reflectionSign_step_ne i c hL hν, staggeredSign_reflect hL]
+  · rw [ite_eq_right hν, reflectionSign_step_ne i c hL hν, hoppingSign_reflect hL]
     have h6 : (reflectVertex i c x) ν = x ν := by simp [reflectVertex, hν]
     rw [h6]
     rcases lt_or_gt_of_ne hν with h | h
@@ -356,7 +356,7 @@ theorem outAmplitude_staggeredHopping (hL4 : 4 ∣ L) (θ : ℝ) (q : CutLink (L
       rw [h6, ite_eq_right h9] at h8
       omega
     have h8 : (cutFoot ν c ⟨(x, ν), hν, hcut⟩).val = torusStep ν x := by simp [cutFoot, hx]
-    rw [h8, reflectionSign, h4, h6, ite_eq_left hk, staggeredSign_step hL,
+    rw [h8, reflectionSign, h4, h6, ite_eq_left hk, hoppingSign_step hL,
       ite_eq_right (lt_irrefl _), heightSign, seamSign_eq c (x ν), hk]
     have h9 : windSign c 0 = 1 := by
       rw [windSign, ite_eq_left (by simpa using ZMod.val_lt (c + 1))]
