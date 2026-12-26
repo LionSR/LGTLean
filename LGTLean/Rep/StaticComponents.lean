@@ -154,9 +154,11 @@ theorem gauge_staticComponent [Fintype E] {g : V → G} {ω : V → ℂ}
         chargeCoord (MM v) (bW v) (k v) = chargeCoord (MM v) (bW v) (k v) ∘ₗ
           (((matter v).withStatic (R v)).charge (g v) : Module.End ℂ _) :=
       TensorProduct.ext' fun x w ↦ by
-        rw [LinearMap.smul_comp, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-          Matter.coe_charge_withStatic, TensorProduct.map_tmul, chargeCoord_tmul, chargeCoord_tmul,
-          hω, LinearEquiv.map_smul, Finsupp.smul_apply, map_smul, smul_eq_mul, mul_smul]
+        change ω v • ((matter v).charge (g v) : Module.End ℂ (MM v))
+          (chargeCoord (MM v) (bW v) (k v) (x ⊗ₜ[ℂ] w)) = _
+        rw [LinearMap.comp_apply, Matter.coe_charge_withStatic, TensorProduct.map_tmul,
+          chargeCoord_tmul, chargeCoord_tmul, hω, LinearEquiv.map_smul, Finsupp.smul_apply, map_smul,
+          smul_eq_mul, mul_smul]
     exact LinearMap.congr_fun h1 (m v)
   exact LinearMap.congr_fun h Φ
 
