@@ -494,6 +494,161 @@ theorem sum_basisInner_fermionString_of_mul
     rw [h1]
     split_ifs <;> simp
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] hb in
+/-- A fermion with a string does not change the other vertices. -/
+theorem jwCreation_fermionString {z' : V}
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z' i Ψ = 0)
+    {u : V} (p : Λ.Path z u) (i j : n) :
+    (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z' i
+      (fermionString m p j Ψ) = 0 := by
+  have hJ := isJWString_massiveMatter (D := D) m
+  have hc := isCAR_massiveMatter (D := D) m
+  rw [fermionString, Matrix.vecMul, dotProduct, LinearMap.sum_apply, map_sum]
+  refine Finset.sum_eq_zero fun k _ ↦ ?_
+  have h1 := (system Λ fun v ↦ massiveMatter D (m v)).jwCreation_mul_comm hJ hc z' z i k
+  have h2 := ((system Λ fun v ↦ massiveMatter D (m v)).commute_wilsonLine_jwCreation
+    (fun _ ↦ parity) p k j z' i).eq
+  rw [← mul_apply_eq_comp, ← mul_assoc, h1, neg_mul, mul_assoc, ← h2, LinearMap.neg_apply,
+    mul_apply_eq_comp, mul_apply_eq_comp, hΨ, map_zero, map_zero, neg_zero]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] hb in
+theorem re_basisInner_card_smul
+    (A : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)))
+    (Φ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ
+      ((Fintype.card n • A) Φ)).re = Fintype.card n *
+        (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ (A Φ)).re := by
+  have hN : ((Fintype.card n : ℕ) : ℂ) = ((Fintype.card n : ℝ) : ℂ) := by push_cast; rfl
+  rw [← Nat.cast_smul_eq_nsmul ℂ, LinearMap.smul_apply, map_smul, smul_eq_mul, hN,
+    Complex.re_ofReal_mul]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] hb in
+theorem re_basisInner_add_smul_one
+    (A : Module.End ℂ ((⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D))) (t : ℝ)
+    (Φ : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)) :
+    (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ ((A + (t : ℂ) • 1) Φ)).re =
+      (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ (A Φ)).re +
+        t * (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Φ Φ).re := by
+  rw [LinearMap.add_apply, map_add, LinearMap.smul_apply, one_apply_eq_self, map_smul,
+    smul_eq_mul, Complex.add_re, Complex.re_ofReal_mul]
+
+/-- The norm of a hole with a string. -/
+theorem sum_norm_holeString
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path u z) :
+    ∑ i, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (holeString m p i Ψ)
+      (holeString m p i Ψ)).re = Fintype.card n *
+        (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re := by
+  have h2 := sum_basisInner_holeString_of_mul hb hΨ p (X := 1) (X' := 1) fun i ↦ by
+    rw [one_mul, mul_one]
+  simp only [mul_one] at h2
+  rw [sum_reverse_mul_wilsonLine] at h2
+  rw [← Complex.re_sum]
+  exact (congrArg Complex.re h2).trans (re_basisInner_card_smul 1 _)
+
+/-- The norm of a fermion with a string. -/
+theorem sum_norm_fermionString
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path z u) :
+    ∑ i, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (fermionString m p i Ψ)
+      (fermionString m p i Ψ)).re = Fintype.card n *
+        (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re := by
+  have h2 := sum_basisInner_fermionString_of_mul hb hΨ p (X := 1) (X' := 1) fun i ↦ by
+    rw [one_mul, mul_one]
+  simp only [mul_one] at h2
+  rw [sum_reverse_mul_wilsonLine] at h2
+  rw [← Complex.re_sum]
+  exact (congrArg Complex.re h2).trans (re_basisInner_card_smul 1 _)
+
+variable {a₀ C : ℝ} (hC : ∑ i, (T i).val * (T i).val = (C : ℂ) • 1)
+  (htr : ∀ i, (T i).val.trace = 0)
+
+include hC htr
+
+/-- The energy of a hole with a string. -/
+theorem sum_energy_holeString (hε : ∀ e, Λ.src e = z ∨ Λ.dst e = z → ε e = 0)
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path u z) (hp : p.links.card = p.length) :
+    ∑ i, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (holeString m p i Ψ)
+        (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m (holeString m p i Ψ))).re =
+      Fintype.card n * ((basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ
+        (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m Ψ)).re + (a₀ * C * p.length - m z) *
+          (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re) := by
+  have h4 := sum_basisInner_holeString_of_mul hb hΨ
+    p (massiveHamiltonian_mul_jwAnnihilation (hT := hT) (β := β) (plaq := plaq)
+      (a := fun _ ↦ a₀) hε)
+  rw [sum_reverse_mul_massiveHamiltonian_mul (a₀ := a₀) (fun _ ↦ rfl) hC htr p hp] at h4
+  have h5 : (a₀ * C * p.length + (m z : ℂ) * (-1) : ℂ) =
+      ((a₀ * C * p.length - m z : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [h5] at h4
+  rw [← Complex.re_sum, ← re_basisInner_add_smul_one]
+  exact (congrArg Complex.re h4).trans (re_basisInner_card_smul _ _)
+
+/-- The energy of a fermion with a string. -/
+theorem sum_energy_fermionString (hε : ∀ e, Λ.src e = z ∨ Λ.dst e = z → ε e = 0)
+    (hΨ : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) z i Ψ = 0)
+    {u : V} (p : Λ.Path z u) (hp : p.links.card = p.length) :
+    ∑ i, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) (fermionString m p i Ψ)
+        (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m (fermionString m p i Ψ))).re =
+      Fintype.card n * ((basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ
+        (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m Ψ)).re + (a₀ * C * p.length + m z) *
+          (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re) := by
+  have h4 := sum_basisInner_fermionString_of_mul hb hΨ
+    p (massiveHamiltonian_mul_jwCreation (hT := hT) (β := β) (plaq := plaq)
+      (a := fun _ ↦ a₀) hε)
+  rw [sum_reverse_mul_massiveHamiltonian_mul (a₀ := a₀) (fun _ ↦ rfl) hC htr p hp] at h4
+  have h5 : (a₀ * C * p.length + (m z : ℂ) * 1 : ℂ) = ((a₀ * C * p.length + m z : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [h5] at h4
+  rw [← Complex.re_sum, ← re_basisInner_add_smul_one]
+  exact (congrArg Complex.re h4).trans (re_basisInner_card_smul _ _)
+
+variable {x y x' y' : V}
+  (hΨx : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwCreation (fun _ ↦ parity) x' i Ψ = 0)
+  (hΨy : ∀ i, (system Λ fun v ↦ massiveMatter D (m v)).jwAnnihilation (fun _ ↦ parity) y' i Ψ = 0)
+  (p : Λ.Path x x') (q : Λ.Path y' y)
+
+include hΨx hΨy
+
+omit hC htr in
+/-- **The norm of a hole and a fermion, with strings**, on a state in which the vertex `x'` of the
+hole is filled and the vertex `y'` of the fermion is empty. -/
+theorem sum_norm_mesons :
+    ∑ k : n × n, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+        (holeString m p k.1 (fermionString m q k.2 Ψ))
+        (holeString m p k.1 (fermionString m q k.2 Ψ))).re =
+      Fintype.card n ^ 2 *
+        (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re := by
+  rw [Fintype.sum_prod_type, Finset.sum_comm, Finset.sum_congr rfl fun j _ ↦
+    sum_norm_holeString hb (fun i ↦ jwCreation_fermionString hΨx q i j) p, ← Finset.mul_sum,
+    sum_norm_fermionString hb hΨy q]
+  ring
+
+/-- **The energy of a hole and a fermion, with strings**, without hopping terms at their vertices.
+The hole is joined to the colour index at `x` and the fermion to that at `y`. -/
+theorem sum_energy_mesons (hεx : ∀ e, Λ.src e = x' ∨ Λ.dst e = x' → ε e = 0)
+    (hεy : ∀ e, Λ.src e = y' ∨ Λ.dst e = y' → ε e = 0) (hp : p.links.card = p.length)
+    (hq : q.links.card = q.length) :
+    ∑ k : n × n, (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b)
+        (holeString m p k.1 (fermionString m q k.2 Ψ)) (massiveHamiltonian hT β plaq ε
+          (fun _ ↦ a₀) m (holeString m p k.1 (fermionString m q k.2 Ψ)))).re =
+      Fintype.card n ^ 2 *
+        ((basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ
+          (massiveHamiltonian hT β plaq ε (fun _ ↦ a₀) m Ψ)).re +
+        (a₀ * C * (p.length + q.length) - m x' + m y') *
+          (basisInner (productBasis (fun _ : V ↦ basis n) fun _ : E ↦ b) Ψ Ψ).re) := by
+  rw [Fintype.sum_prod_type, Finset.sum_comm, Finset.sum_congr rfl fun j _ ↦
+    sum_energy_holeString hb hC htr hεx (fun i ↦ jwCreation_fermionString hΨx q i j) p hp,
+    ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, sum_norm_fermionString hb hΨy q,
+    sum_energy_fermionString hb hC htr hεy hΨy q hq]
+  ring
+
 end Mesons
 
 end YangMills
