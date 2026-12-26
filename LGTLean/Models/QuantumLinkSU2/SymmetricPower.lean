@@ -19,7 +19,8 @@ link, are representations of the link algebra for every `N` (`LGT.QuantumLinkSU2
 
 For `N ≥ 1` no state of the link is without flux (`LGT.QuantumLinkSU2.hasFlux_rishonRep`), so the
 Kogut–Susskind limit fails for this family
-(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_rishonRep`).
+(`LGT.QuantumLinkSU2.not_forall_tendsto_groundEnergy_rishonRep`). On one plaquette there are
+gauge-invariant states: `LGTLean/Models/QuantumLinkSU2/RishonPlaquette.lean`.
 -/
 
 open scoped InnerProductSpace

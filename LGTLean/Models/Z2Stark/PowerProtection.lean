@@ -168,7 +168,7 @@ def powerWeight (P : ℕ) (j : Fin L) : ℤ := 5 ^ ((j : ℕ) % P)
 /-! ### The protection of a family of terms -/
 
 /-- The spins on which the term `j` acts are the links and sites of `bondSites B j`. -/
-private theorem site_mem_bondSites {j : Fin L} {x : Fin L ⊕ Fin L}
+theorem site_mem_bondSites {j : Fin L} {x : Fin L ⊕ Fin L}
     (h : x ∈ if j ∈ B then termSupport j else {.inr j}) : x.elim id id ∈ bondSites B j := by
   rw [bondSites]
   split_ifs at h ⊢
@@ -177,7 +177,7 @@ private theorem site_mem_bondSites {j : Fin L} {x : Fin L ⊕ Fin L}
   · rw [mem_singleton.mp h]
     simp
 
-private theorem disjoint_gaussSupport {j u : Fin L} (h1 : u ≠ j) (h2 : u ≠ j + 1) :
+theorem disjoint_gaussSupport {j u : Fin L} (h1 : u ≠ j) (h2 : u ≠ j + 1) :
     Disjoint (termSupport j) (gaussSupport u) := by
   rw [disjoint_left]
   intro x hx hx'
@@ -192,8 +192,9 @@ private theorem disjoint_gaussSupport {j u : Fin L} (h1 : u ≠ j) (h2 : u ≠ j
   · simp only [Sum.inl.injEq, reduceCtorEq, or_false] at hx'
     exact h2 hx'.symm
 
-omit [NeZero L] in
-theorem exists_eq_of_mem_spectrum_intDiagonal {w : Config L → ℤ} {μ : ℝ}
+/-- The spectrum of the diagonal matrix of an integer function consists of its values. -/
+theorem exists_eq_of_mem_spectrum_intDiagonal {C : Type*} [Fintype C] [DecidableEq C] {w : C → ℤ}
+    {μ : ℝ}
     (hμ : μ ∈ spectrum ℝ (intDiagonal w)) : ∃ b, (w b : ℝ) = μ := by
   rw [← spectrum.algebraMap_mem_iff ℂ, intDiagonal, spectrum_diagonal] at hμ
   obtain ⟨b, hb⟩ := hμ

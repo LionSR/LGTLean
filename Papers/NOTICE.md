@@ -165,8 +165,6 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2505.18143v1](https://arxiv.org/abs/2505.18143v1) | Statistical Localization in a Rydberg Simulator of $U(1)$ Lattice Gauge Theory | Prithvi Raj Datla, Luheng Zhao, Wen Wei Ho, Natalie Klco, Huanqian Loh | `main.tex` | arXiv non-exclusive |
 | [arXiv:2601.15377v4](https://arxiv.org/abs/2601.15377v4) | Exactly Solvable Topological Phase Transition in a Quantum Dimer Model | Laura Shou, Jeet Shah, Matthew Lerner-Brecher, Amol Aggarwal, Alexei Borodin, Victor Galitski | `supplement.tex` | arXiv non-exclusive |
 | [arXiv:2302.00689v2](https://arxiv.org/abs/2302.00689v2) | Universal lower bound on topological entanglement entropy | I. H. Kim, M. Levin, T.-C. Lin, D. Ranard, B. Shi | `PRL_arxiv_v2.tex` | CC BY-SA 4.0 |
-| [arXiv:1501.04571v2](https://arxiv.org/abs/1501.04571v2) | Local Perturbations Perturb -Exponentially- Locally | W. De Roeck, M. Schütz | `ImpurityArxiv2.tex` | non-exclusive-distrib 1.0 |
-| [arXiv:1001.0344v1](https://arxiv.org/abs/1001.0344v1) | Topological quantum order: stability under local perturbations | S. Bravyi, M. Hastings, S. Michalakis | `long_proof.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2311.16235v2](https://arxiv.org/abs/2311.16235v2) | Entanglement Properties of Gauge Theories from Higher-Form Symmetries | W.-T. Xu, T. Rakovszky, M. Knap, F. Pollmann | `main2.tex` | CC BY 4.0 |
 | [arXiv:2408.04592v2](https://arxiv.org/abs/2408.04592v2) | Physical proof of the topological entanglement entropy inequality | M. Levin | `tee_ineq_proof_v3.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2004.07248v2](https://arxiv.org/abs/2004.07248v2) | Staircase Prethermalization and Constrained Dynamics in Lattice Gauge Theories | J. C. Halimeh, P. Hauke | `prethermalization.tex` | non-exclusive-distrib 1.0 |
@@ -232,6 +230,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2604.00095v2](https://arxiv.org/abs/2604.00095v2) | Instanton condensation and a new phase of BPS black holes | Jack Holden | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2605.15150v1](https://arxiv.org/abs/2605.15150v1) | Extensive long-range magic in non-Abelian topological orders | Yuzhen Zhang, Isaac H. Kim, Yimu Bao, Sagar Vijay | `arxiv_submission.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2605.22424v2](https://arxiv.org/abs/2605.22424v2) | Long-range nonstabilizerness of topologically encoded states from mutual information | David Aram Korbany, Tyler D. Ellison, David T. Stephen, Lorenzo Piroli | `draft_v8.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1501.04571v2](https://arxiv.org/abs/1501.04571v2) | Local Perturbations Perturb -Exponentially- Locally | W. De Roeck, M. Schütz | `ImpurityArxiv2.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:1001.0344v1](https://arxiv.org/abs/1001.0344v1) | Topological quantum order: stability under local perturbations | S. Bravyi, M. Hastings, S. Michalakis | `long_proof.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2409.04395v2](https://arxiv.org/abs/2409.04395v2) | Suppressing Gauge Drift in Quantum Simulations with Gauge Transformations | C. Ball | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.

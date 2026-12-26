@@ -2524,7 +2524,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   weights protect for times small against `V^k`, uniformly in the length
   (`Reduction/GaussPenaltyPowers.lean`, `Models/Z2Stark/PowerProtection.lean`). Both results also
   hold for the model of arXiv:2108.02203 (`Models/Z2Pseudogenerator/PeriodicWeights.lean`,
-  `Models/Z2Pseudogenerator/PowerProtection.lean`). See
+  `Models/Z2Pseudogenerator/PowerProtection.lean`), and the second for the quantum link model of
+  arXiv:2104.07040 with every link spin (`Models/QuantumLink/SpinS.lean`) and for quantum link models
+  on any lattice (`Models/TruncatedU1/PowerProtection.lean`). See
   `docs/conjectures/stark_protection.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
@@ -3502,7 +3504,9 @@ limit of `Examples/ZNLimitGauss.lean` that allows any continuous potential: on a
 lattice every min-max level of the `ℤ_N` Hamiltonian, with plaquette terms and Gauss's law, converges
 to that of the `U(1)` Kogut–Susskind Hamiltonian as `N → ∞`
 (`LGT.Digitization.tendsto_gridLevel_plaquette`, `Models/Digitization/TorusLevels.lean`). To be moved to
-QICLean: `Models/Digitization/ShiftAverage.lean`. Left: a rate, and meshes of `SU(2)`.
+QICLean: `Models/Digitization/ShiftAverage.lean`. For plaquette terms and static charges the error is `O(1/N²)`
+(`LGT.ZNLimit.isBigO_minMaxValue_hamiltonianZN_gauss_sub`, `Examples/ZNLimitRate.lean`). Left: a rate for a
+general potential, and meshes of `SU(2)`.
 
 The limit of continuous time (same record): on a finite graph every energy `-(1/τ) log λ_k` of the
 transfer matrix of `SU(N)` lattice gauge theory with the Wilson weight and Gauss's law converges to the
@@ -3566,4 +3570,6 @@ Nearest neighbour valence bond states (`Net/PolygonCell.lean`, `Net/ValenceBondI
 [`conjectures/valence_bond_independence.md`](conjectures/valence_bond_independence.md)): the local independence
 property of all polygonal cells, conjectured in arXiv:1101.1621, and the linear independence on every finite graph
 covered by such cells. For graphs of degree at most three the only connected exceptions are `K₄` and `K₃,₃`
-(`Net/ValenceBondCubic.lean`). The three files are to be moved to QICLean. Left: the relations on 4-regular graphs.
+(`Net/ValenceBondCubic.lean`). On connected 4-regular graphs the states with one
+singlet at each vertex have at least `|V| + 2` relations (`Net/EulerianRelations.lean`, `Net/EulerianCount.lean`). These files
+are to be moved to QICLean. Left: that there are no other relations on 4-edge-connected graphs, which is proved on paper.
