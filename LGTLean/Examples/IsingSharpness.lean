@@ -11,6 +11,7 @@ import LGTLean.Net.IsingWiredFree
 -/
 
 open Finset LGT.RandomCluster
+open scoped TensorProduct
 
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
@@ -473,6 +474,423 @@ theorem decays_of_exitSum_lt {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) {M : ℕ} [N
 
 end Decay
 
+/-! ### Order -/
+
+section Order
+
+open LGT.GroupElement YangMills
+
+variable {d M : ℕ} [NeZero M]
+
+/-- The coupling `e^{2K} - 1` for `tanh K = t`. -/
+def clusterCoupling (t : ℝ) : ℝ := 2 * t / (1 - t)
+
+theorem torusCorrelation_eq {t : ℝ} (ht1 : t < 1) (x y : Fin d → ZMod M) :
+    torusCorrelation d M t x y = clusterMean (tsrc M d) (tdst M d) (fun _ ↦ clusterCoupling t) ⊤
+      (at' x * at' y) :=
+  mean_pair_eq_clusterMean (fun _ ↦ ht1) (fun _ ↦ by
+    rw [clusterCoupling, div_mul_cancel₀ _ (sub_pos.2 ht1).ne']) x y
+
+theorem exitSum_eq {t : ℝ} (ht1 : t < 1) (S : Finset (Fin d → ZMod M)) (x : Fin d → ZMod M) :
+    exitSum M d t S x = ∑ e ∈ leaving (tsrc M d) (tdst M d) S,
+      clusterMean (tsrc M d) (tdst M d) (inner (tsrc M d) (tdst M d) S fun _ ↦ clusterCoupling t) ⊤
+        (at' x * at' (inEnd (tsrc M d) (tdst M d) S e)) := by
+  refine sum_congr rfl fun e _ ↦ mean_pair_eq_clusterMean (fun e ↦ ?_) (fun e ↦ ?_) _ _
+  · unfold inner
+    split_ifs
+    exacts [ht1, zero_lt_one]
+  · unfold inner
+    split_ifs
+    · rw [clusterCoupling, div_mul_cancel₀ _ (sub_pos.2 ht1).ne']
+    · ring
+
+/-- The sum over the torus of the effect of the planes on the correlations of `u` and `u + δ`. -/
+def shiftExcess (M d : ℕ) [NeZero M] (s : ℝ) (δ : Fin d → ZMod M) : ℝ :=
+  ∑ u, excess (tsrc M d) (tdst M d) (fun _ ↦ s) (plus (planes M d)) ⊤ (at' u * at' (u + δ))
+
+/-- The effect of the planes on the links. -/
+def linkExcess (M d : ℕ) [NeZero M] (s : ℝ) : ℝ :=
+  ∑ e, excess (tsrc M d) (tdst M d) (fun _ ↦ s) (plus (planes M d)) ⊤
+    (bondHom (tsrc M d) (tdst M d) e)
+
+theorem at'_mul_self {V : Type*} [Fintype V] [DecidableEq V] (v : V) :
+    (at' v * at' v : (V → ℤˣ) →* ℤˣ) = 1 :=
+  MonoidHom.ext fun σ ↦ Int.units_mul_self _
+
+theorem sum_excess_shift_le {s : ℝ} (hs : 0 < s) (i : Fin d) (δ : Fin d → ZMod M) :
+    ∑ u, excess (tsrc M d) (tdst M d) (fun _ ↦ s) (plus (planes M d)) ⊤
+      (bondHom (tsrc M d) (tdst M d) (u + δ, i)) ≤ linkExcess M d s := by
+  classical
+  rw [linkExcess, ← sum_image (s := univ) (g := fun u : Fin d → ZMod M ↦ (u + δ, i))
+    (f := fun e ↦ excess (tsrc M d) (tdst M d) (fun _ ↦ s) (plus (planes M d)) ⊤
+      (bondHom (tsrc M d) (tdst M d) e)) fun u _ v _ h ↦ add_right_cancel (Prod.mk.injEq .. ▸ h).1]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun e _ _ ↦
+    excess_nonneg (fun _ ↦ hs.le) le_top _
+
+theorem shiftExcess_add_le {s : ℝ} (hs : 0 < s) (δ : Fin d → ZMod M) (i : Fin d) :
+    shiftExcess M d s (δ + Pi.single i 1) ≤ (2 + s) / s * shiftExcess M d s δ +
+      linkExcess M d s := by
+  have h1 : ∀ u : Fin d → ZMod M, (at' u * at' (u + (δ + Pi.single i 1)) :
+      ((Fin d → ZMod M) → ℤˣ) →* ℤˣ) =
+        at' u * at' (u + δ) * bondHom (tsrc M d) (tdst M d) (u + δ, i) := fun u ↦ by
+    change _ = at' u * at' (u + δ) * (at' (u + δ) * at' (u + δ + Pi.single i 1))
+    rw [mul_assoc, ← mul_assoc (at' (u + δ)), at'_mul_self, one_mul, add_assoc]
+  unfold shiftExcess
+  rw [mul_sum]
+  refine le_trans ?_ (add_le_add le_rfl (sum_excess_shift_le hs i δ))
+  rw [← sum_add_distrib]
+  exact sum_le_sum fun u _ ↦ by
+    rw [h1]
+    exact excess_le (u + δ, i) (fun _ ↦ hs.le) hs le_top _
+
+theorem shiftExcess_sub_le {s : ℝ} (hs : 0 < s) (δ : Fin d → ZMod M) (i : Fin d) :
+    shiftExcess M d s (δ - Pi.single i 1) ≤ (2 + s) / s * shiftExcess M d s δ +
+      linkExcess M d s := by
+  have h1 : ∀ u : Fin d → ZMod M, (at' u * at' (u + (δ - Pi.single i 1)) :
+      ((Fin d → ZMod M) → ℤˣ) →* ℤˣ) =
+        at' u * at' (u + δ) * bondHom (tsrc M d) (tdst M d) (u + (δ - Pi.single i 1), i) :=
+    fun u ↦ by
+      have h2 : u + (δ - Pi.single i 1) + Pi.single i 1 = u + δ := by abel
+      change _ = at' u * at' (u + δ) * (at' (u + (δ - Pi.single i 1)) *
+        at' (u + (δ - Pi.single i 1) + Pi.single i 1))
+      rw [h2, mul_comm (at' (u + (δ - Pi.single i 1))), mul_assoc, ← mul_assoc (at' (u + δ)),
+        at'_mul_self, one_mul]
+  unfold shiftExcess
+  rw [mul_sum]
+  refine le_trans ?_ (add_le_add le_rfl (sum_excess_shift_le hs i (δ - Pi.single i 1)))
+  rw [← sum_add_distrib]
+  exact sum_le_sum fun u _ ↦ by
+    rw [h1]
+    exact excess_le (u + (δ - Pi.single i 1), i) (fun _ ↦ hs.le) hs le_top _
+
+theorem linkExcess_nonneg {s : ℝ} (hs : 0 < s) : 0 ≤ linkExcess M d s :=
+  sum_nonneg fun _ _ ↦ excess_nonneg (fun _ ↦ hs.le) le_top _
+
+theorem shiftExcess_nonneg {s : ℝ} (hs : 0 < s) (δ : Fin d → ZMod M) : 0 ≤ shiftExcess M d s δ :=
+  sum_nonneg fun _ _ ↦ excess_nonneg (fun _ ↦ hs.le) le_top _
+
+/-- A vector of integers on the torus. -/
+def castVec (M : ℕ) (δ : Fin d → ℤ) : Fin d → ZMod M := fun i ↦ (δ i : ZMod M)
+
+/-- **The effect of the planes at a fixed distance** is bounded by that on the links, uniformly in
+the size of the torus. -/
+theorem exists_shiftExcess_le {s₁ : ℝ} (hs₁ : 0 < s₁) (δ : Fin d → ℤ) :
+    ∃ k : ℝ, 0 ≤ k ∧ ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s →
+      shiftExcess M d s (castVec M δ) ≤ k * linkExcess M d s := by
+  set P : (Fin d → ℤ) → Prop := fun δ ↦ ∃ k : ℝ, 0 ≤ k ∧ ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s →
+    shiftExcess M d s (castVec M δ) ≤ k * linkExcess M d s with hP
+  have h0 : P 0 := ⟨0, le_rfl, fun M _ s hs ↦ by
+    have h1 : castVec M (0 : Fin d → ℤ) = 0 := funext fun i ↦ Int.cast_zero
+    rw [h1, zero_mul, shiftExcess]
+    refine (sum_eq_zero fun u _ ↦ ?_).le
+    have h3 : ∀ D : Subgroup ((Fin d → ZMod M) → ℤˣ),
+        clusterMean (tsrc M d) (tdst M d) (fun _ ↦ s) D 1 = 1 := fun D ↦ by
+      have h4 : ∀ H, trivOn (1 : ((Fin d → ZMod M) → ℤˣ) →* ℤˣ) H = 1 :=
+        fun H ↦ ite_eq_left fun _ _ ↦ rfl
+      simp only [clusterMean, h4, one_mul]
+      exact div_self (RandomCluster.sum_weight_pos (fun _ ↦ hs₁.le.trans hs) D).ne'
+    rw [add_zero, at'_mul_self, excess, h3, h3, sub_self]⟩
+  have hc : ∀ s, s₁ ≤ s → (2 + s) / s ≤ (2 + s₁) / s₁ := fun s hs ↦ by
+    rw [div_le_div_iff₀ (hs₁.trans_le hs) hs₁]
+    nlinarith
+  have hc0 : 0 ≤ (2 + s₁) / s₁ := by positivity
+  have hstep : ∀ δ i, P δ → P (δ + Pi.single i 1) ∧ P (δ - Pi.single i 1) := by
+    rintro δ i ⟨k, hk, h⟩
+    have e1 : ∀ M : ℕ, castVec M (Pi.single i 1 : Fin d → ℤ) = Pi.single i 1 := fun M ↦
+      funext fun j ↦ by
+        by_cases hj : j = i
+        · subst hj; simp [castVec]
+        · simp [castVec, Pi.single_eq_of_ne hj]
+    have hb : ∀ (M : ℕ) [NeZero M] (s : ℝ), s₁ ≤ s → (2 + s) / s * shiftExcess M d s (castVec M δ) +
+        linkExcess M d s ≤ ((2 + s₁) / s₁ * k + 1) * linkExcess M d s := fun M _ s hs ↦ by
+      have h1 := mul_le_mul (hc s hs) (h M s hs) (shiftExcess_nonneg (hs₁.trans_le hs) _) hc0
+      linarith
+    constructor
+    · refine ⟨(2 + s₁) / s₁ * k + 1, by positivity, fun M _ s hs ↦ ?_⟩
+      have h2 : castVec M (δ + Pi.single i 1) = castVec M δ + Pi.single i 1 := by
+        rw [← e1]; exact funext fun j ↦ Int.cast_add _ _
+      rw [h2]
+      exact (shiftExcess_add_le (hs₁.trans_le hs) _ i).trans (hb M s hs)
+    · refine ⟨(2 + s₁) / s₁ * k + 1, by positivity, fun M _ s hs ↦ ?_⟩
+      have h2 : castVec M (δ - Pi.single i 1) = castVec M δ - Pi.single i 1 := by
+        rw [← e1]; exact funext fun j ↦ Int.cast_sub _ _
+      rw [h2]
+      exact (shiftExcess_sub_le (hs₁.trans_le hs) _ i).trans (hb M s hs)
+  have hline : ∀ δ i, P δ → ∀ n : ℤ, P (δ + Pi.single i n) := fun δ i hδ n ↦ by
+    induction n using Int.induction_on with
+    | zero => simpa using hδ
+    | succ n ih =>
+      have h1 := (hstep _ i ih).1
+      rwa [add_assoc, ← Pi.single_add] at h1
+    | pred n ih =>
+      have h1 := (hstep _ i ih).2
+      rwa [add_sub_assoc, ← Pi.single_sub] at h1
+  have hall : ∀ T : Finset (Fin d), P (∑ i ∈ T, Pi.single i (δ i)) := fun T ↦ by
+    induction T using Finset.induction_on with
+    | empty => simpa using h0
+    | insert i T hi ih =>
+      rw [sum_insert hi, add_comm]
+      exact hline _ i ih _
+  have h1 := hall univ
+  rwa [univ_sum_single] at h1
+
+theorem card_planes_le : #(planes M d) * M ≤ d * M ^ d := by
+  classical
+  have h1 : planes M d ⊆ univ.biUnion fun i : Fin d ↦ univ.filter fun v : Fin d → ZMod M ↦ v i = 0 :=
+    fun v hv ↦ by
+      obtain ⟨i, hi⟩ := (mem_filter.1 hv).2
+      exact mem_biUnion.2 ⟨i, mem_univ _, mem_filter.2 ⟨mem_univ _, hi⟩⟩
+  have h2 : ∀ i : Fin d, #{v : Fin d → ZMod M | v i = 0} * M ≤ M ^ d := fun i ↦ by
+    have h3 : #{v : Fin d → ZMod M | v i = 0} * Fintype.card (ZMod M) =
+        #(({v : Fin d → ZMod M | v i = 0} : Finset _) ×ˢ (univ : Finset (ZMod M))) := by
+      rw [card_product, card_univ]
+    have h4 : Fintype.card (Fin d → ZMod M) = M ^ d := by simp [ZMod.card]
+    rw [ZMod.card] at h3
+    rw [h3, ← h4, ← card_univ]
+    refine card_le_card_of_injOn (fun p ↦ Function.update p.1 i p.2) (fun _ _ ↦ mem_univ _) ?_
+    rintro ⟨u, a⟩ hu ⟨v, b⟩ hv h
+    have hu0 := (mem_filter.1 (mem_product.1 hu).1).2
+    have hv0 := (mem_filter.1 (mem_product.1 hv).1).2
+    dsimp only at h hu0 hv0
+    refine Prod.ext (funext fun j ↦ ?_) ?_
+    · by_cases hj : j = i
+      · change u j = v j
+        rw [hj, hu0, hv0]
+      · have h5 := congrFun h j
+        rwa [Function.update_of_ne hj, Function.update_of_ne hj] at h5
+    · have h5 := congrFun h i
+      rwa [Function.update_self, Function.update_self] at h5
+  calc _ ≤ (∑ i : Fin d, #{v : Fin d → ZMod M | v i = 0}) * M :=
+        Nat.mul_le_mul_right _ ((card_le_card h1).trans card_biUnion_le)
+    _ = ∑ i : Fin d, #{v : Fin d → ZMod M | v i = 0} * M := sum_mul _ _ _
+    _ ≤ ∑ _i : Fin d, M ^ d := sum_le_sum fun i _ ↦ h2 i
+    _ = _ := by simp
+
+theorem card_touching_le (B : Finset (Fin d → ZMod M)) :
+    #(touching (tsrc M d) (tdst M d) B) ≤ 2 * d * #B := by
+  classical
+  have h1 : touching (tsrc M d) (tdst M d) B ⊆ B ×ˢ univ ∪
+      (B ×ˢ univ).image fun p : (Fin d → ZMod M) × Fin d ↦ (p.1 - Pi.single p.2 1, p.2) := by
+    rintro ⟨v, i⟩ he
+    rcases (mem_filter.1 he).2 with h | h
+    · exact mem_union_left _ (mem_product.2 ⟨h, mem_univ _⟩)
+    · refine mem_union_right _ (mem_image.2 ⟨(v + Pi.single i 1, i),
+        mem_product.2 ⟨h, mem_univ _⟩, ?_⟩)
+      simp
+  refine (card_le_card h1).trans ((card_union_le _ _).trans ?_)
+  have h2 : #(B ×ˢ (univ : Finset (Fin d))) = #B * d := by rw [card_product, card_fin]
+  have h3 := card_image_le (s := B ×ˢ (univ : Finset (Fin d)))
+    (f := fun p : (Fin d → ZMod M) × Fin d ↦ (p.1 - Pi.single p.2 1, p.2))
+  rw [h2] at h3 ⊢
+  nlinarith
+
+/-- The correlations are invariant under the translations of the torus. -/
+theorem torusCorrelation_add (t : ℝ) (x y w : Fin d → ZMod M) :
+    torusCorrelation d M t (x + w) (y + w) = torusCorrelation d M t x y := by
+  classical
+  have H : IsCopy (tsrc M d) (tdst M d) (tsrc M d) (tdst M d) univ (· + w)
+      fun e ↦ (e.1 + w, e.2) :=
+    { inj := fun u _ v _ h ↦ add_right_cancel h
+      inj_link := fun ⟨u, i⟩ ⟨v, j⟩ _ _ h ↦ by
+        rw [Prod.mk.injEq] at h
+        exact Prod.ext (add_right_cancel h.1) h.2
+      ends := fun ⟨v, i⟩ _ ↦ ⟨rfl, add_right_comm v w _⟩
+      surj := fun ⟨v, i⟩ _ ↦ ⟨(v - w, i), ⟨mem_univ _, mem_univ _⟩, by simp⟩ }
+  have h1 := mean_copy H t (mem_univ x) (mem_univ y)
+  have h2 : (univ : Finset (Fin d → ZMod M)).image (· + w) = univ :=
+    image_univ_of_surjective fun v ↦ ⟨v - w, sub_add_cancel v w⟩
+  have h3 : inner (tsrc M d) (tdst M d) univ (fun _ ↦ t) = fun _ ↦ t :=
+    funext fun e ↦ ite_eq_left ⟨mem_univ _, mem_univ _⟩
+  rw [h2, h3] at h1
+  exact h1.symm
+
+/-- **Order if the correlations do not decay.** If at `t₀` the correlations do not decay
+exponentially, uniformly in the size of the torus, then at every `t > t₀` there is `c > 0` such that
+for every displacement `δ` the correlations of `x` and `x + δ` are at least `c` on all large
+tori. -/
+theorem exists_order_of_not_decays {t₀ t : ℝ} (ht₀ : 0 < t₀) (htt : t₀ < t) (ht1 : t < 1)
+    (h : ¬ Decays d t₀) :
+    ∃ c : ℝ, 0 < c ∧ ∀ δ : Fin d → ℤ, ∃ M₀ : ℕ, ∀ (M : ℕ) [NeZero M], M₀ ≤ M →
+      ∀ x : Fin d → ZMod M, c ≤ torusCorrelation d M t x (x + castVec M δ) := by
+  -- the couplings of the random clusters
+  have hinv : ∀ s : ℝ, 0 < s → ∃ t' : ℝ, 0 < t' ∧ t' < 1 ∧ clusterCoupling t' = s := fun s hs ↦
+    ⟨s / (2 + s), by positivity, by rw [div_lt_one (by positivity)]; linarith, by
+      rw [clusterCoupling]
+      have h1 : (2 + s) ≠ 0 := by positivity
+      have h2 : 1 - s / (2 + s) = 2 / (2 + s) := by field_simp; ring
+      rw [h2]
+      field_simp⟩
+  have hmono : ∀ {u v : ℝ}, u < 1 → v < 1 → clusterCoupling u ≤ clusterCoupling v → u ≤ v :=
+    fun {u v} hu hv huv ↦ by
+      rw [clusterCoupling, clusterCoupling, div_le_div_iff₀ (sub_pos.2 hu) (sub_pos.2 hv)] at huv
+      nlinarith
+  set s₀ := clusterCoupling t₀ with hs₀
+  set s₂ := clusterCoupling t with hs₂
+  have hs₀0 : 0 < s₀ := div_pos (by linarith) (by linarith)
+  have hs02 : s₀ < s₂ := by
+    rw [hs₀, hs₂, clusterCoupling, clusterCoupling,
+      div_lt_div_iff₀ (by linarith) (by linarith)]
+    nlinarith
+  set s₁ := (s₀ + s₂) / 2 with hs₁
+  have hs01 : s₀ < s₁ := by rw [hs₁]; linarith
+  have hs12 : s₁ < s₂ := by rw [hs₁]; linarith
+  have hs₁0 : 0 < s₁ := hs₀0.trans hs01
+  set c₁ : ℝ := min (1 / 2) ((s₁ - s₀) / (2 * (2 + s₂))) with hc₁
+  have hc₁0 : 0 < c₁ := lt_min (by norm_num) (div_pos (by linarith) (by linarith))
+  -- the spins are aligned with the planes
+  have hjoin : ∀ (M : ℕ) [NeZero M] (s : ℝ), s ∈ Set.Ioo s₁ s₂ → ∀ x : Fin d → ZMod M,
+      c₁ ≤ joined (tsrc M d) (tdst M d) (planes M d) x s := by
+    intro M _ s hs x
+    refine le_trans ?_ (le_joined x hs₀0 (hs01.le.trans hs.1.le) fun s' hs' S hx hS ↦ ?_)
+    · refine min_le_min le_rfl (div_le_div₀ ?_ ?_ ?_ ?_)
+      · linarith [hs.1]
+      · linarith [hs.1]
+      · linarith [hs.1]
+      · linarith [hs.2]
+    · obtain ⟨t', ht'0, ht'1, ht's⟩ := hinv s' (hs₀0.trans_le hs'.1)
+      have h1 : t₀ ≤ t' := hmono (htt.trans ht1) ht'1 (by rw [ht's]; exact hs'.1)
+      have h2 : ¬ Decays d t' := fun h3 ↦ h (h3.mono ht₀.le h1 ht'1)
+      have h3 : 1 ≤ t' * exitSum M d t' S x := by
+        by_contra! h4
+        exact h2 (decays_of_exitSum_lt ht'0.le ht'1 hS hx h4)
+      rw [exitSum_eq ht'1, ht's] at h3
+      have h5 := pos_of_mul_pos_right (zero_lt_one.trans_le h3) ht'0.le
+      nlinarith
+  refine ⟨c₁ ^ 2 / 2, by positivity, fun δ ↦ ?_⟩
+  obtain ⟨k, hk, hkδ⟩ := exists_shiftExcess_le hs₁0 δ
+  set A : ℝ := 2 * (1 + s₂) / (s₂ - s₁) *
+    (d * Real.log 2 + 2 * d * d * Real.log (1 + s₂)) with hA
+  have hl1 : 0 ≤ Real.log (1 + s₂) := Real.log_nonneg (by linarith)
+  have hl2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have hA0 : 0 ≤ A := by
+    have := sub_pos.2 hs12
+    have : 0 < s₂ := hs₁0.trans hs12
+    positivity
+  obtain ⟨M₀, hM₀⟩ := exists_nat_ge (2 * (k * A) / c₁ ^ 2)
+  refine ⟨M₀, fun M _ hM x ↦ ?_⟩
+  obtain ⟨s, hs, hsum⟩ := exists_sum_excess_le (src := tsrc M d) (dst := tdst M d) (planes M d)
+    hs₁0 hs12
+  have hs0 : 0 < s := hs₁0.trans hs.1
+  obtain ⟨t', ht'0, ht'1, ht's⟩ := hinv s hs0
+  have htt' : t' ≤ t := hmono ht'1 ht1 (by rw [ht's]; exact hs.2.le)
+  refine le_trans ?_ (torusCorrelation_mono ht'0.le htt' ht1 _ _)
+  have hMpos : (0 : ℝ) < M := Nat.cast_pos.2 (NeZero.pos M)
+  -- the effect of the planes on the links
+  have hB : (#(planes M d) : ℝ) * M ≤ d * (M : ℝ) ^ d := by exact_mod_cast card_planes_le
+  have hE : (#(touching (tsrc M d) (tdst M d) (planes M d)) : ℝ) ≤ 2 * d * #(planes M d) := by
+    exact_mod_cast card_touching_le (planes M d)
+  have hlink : linkExcess M d s * M ≤ A * (M : ℝ) ^ d := by
+    have h1 : (#(planes M d) * Real.log 2 +
+        #(touching (tsrc M d) (tdst M d) (planes M d)) * Real.log (1 + s₂)) * M ≤
+          (d * Real.log 2 + 2 * d * d * Real.log (1 + s₂)) * (M : ℝ) ^ d := by
+      have h2 := mul_le_mul_of_nonneg_right hB hl2
+      have h3 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hE hMpos.le) hl1
+      have h4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hB
+        (by positivity : (0 : ℝ) ≤ 2 * d)) hl1
+      nlinarith
+    have h5 : 0 ≤ 2 * (1 + s₂) / (s₂ - s₁) := div_nonneg (by linarith) (by linarith)
+    calc _ ≤ _ := mul_le_mul_of_nonneg_right hsum hMpos.le
+      _ = 2 * (1 + s₂) / (s₂ - s₁) * ((#(planes M d) * Real.log 2 +
+          #(touching (tsrc M d) (tdst M d) (planes M d)) * Real.log (1 + s₂)) * M) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 h5
+      _ = _ := by rw [hA]; ring
+  -- the mean over the translations
+  have hmean : (M : ℝ) ^ d * torusCorrelation d M t' x (x + castVec M δ) =
+      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) := by
+    have h1 : ∀ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) =
+        torusCorrelation d M t' x (x + castVec M δ) := fun u ↦ by
+      rw [← torusCorrelation_add t' x (x + castVec M δ) (u - x)]
+      congr 1 <;> abel
+    simp only [h1]
+    rw [sum_const, card_univ, nsmul_eq_mul]
+    simp [ZMod.card]
+  have hlow : (M : ℝ) ^ d * c₁ ^ 2 - shiftExcess M d s (castVec M δ) ≤
+      ∑ u : Fin d → ZMod M, torusCorrelation d M t' u (u + castVec M δ) := by
+    have h1 : (M : ℝ) ^ d * c₁ ^ 2 = ∑ _u : Fin d → ZMod M, c₁ ^ 2 := by
+      rw [sum_const, card_univ, nsmul_eq_mul]
+      simp [ZMod.card]
+    rw [h1, shiftExcess, ← sum_sub_distrib]
+    refine sum_le_sum fun u _ ↦ ?_
+    rw [torusCorrelation_eq ht'1, ht's, excess]
+    have h2 := clusterMean_mul_le (src := tsrc M d) (dst := tdst M d) (D := plus (planes M d))
+      (a := fun _ ↦ s) (fun _ ↦ hs0.le) (at' u) (at' (u + castVec M δ))
+    have h3 := mul_le_mul (hjoin M s hs u) (hjoin M s hs (u + castVec M δ)) hc₁0.le
+      (hc₁0.le.trans (hjoin M s hs u))
+    unfold joined at h3
+    linarith
+  rw [← hmean] at hlow
+  have h4 := hkδ M s hs.1.le
+  have hMd : 0 < (M : ℝ) ^ d := pow_pos hMpos d
+  have h5 : 2 * (k * A) ≤ c₁ ^ 2 * M := by
+    rw [div_le_iff₀ (by positivity)] at hM₀
+    have h6 : (M₀ : ℝ) ≤ M := by exact_mod_cast hM
+    nlinarith [sq_nonneg c₁]
+  have h6 : shiftExcess M d s (castVec M δ) * M ≤ (c₁ ^ 2 / 2 * (M : ℝ) ^ d) * M := by
+    calc _ ≤ k * linkExcess M d s * M := mul_le_mul_of_nonneg_right h4 hMpos.le
+      _ = k * (linkExcess M d s * M) := by ring
+      _ ≤ k * (A * (M : ℝ) ^ d) := mul_le_mul_of_nonneg_left hlink hk
+      _ ≤ _ := by nlinarith
+  have h7 := le_of_mul_le_mul_right h6 hMpos
+  refine le_of_mul_le_mul_left ?_ hMd
+  linarith
+
+end Order
+
 end LGT.Ising
+
+namespace LGT.GroupElement
+
+/-- **The free energy of two static charges stays bounded** at every fixed distance in the limit of
+large tori, with one bound for all distances: there is `c > 0` such that for every displacement `δ`
+and all large `L`, `Z_{xy} ≥ c Z` for `y = x + δ ≠ x`, for the `ℤ₂` theory with the coupling `a` at
+the temperature `T`. -/
+def IsDeconfining (d : ℕ) (a T : ℝ) : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ δ : Fin d → ℤ, ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L →
+    ∀ {x y : Fin d → ZMod L}, y = x + Ising.castVec L δ → x ≠ y →
+    ∀ {J₀ J : Type} [Fintype J₀] [Fintype J]
+      {φ₀ : J₀ → (⨂[ℂ] _ : Fin d → ZMod L, ℂ) ⊗[ℂ]
+        (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (Multiplicative (ZMod 2) →₀ ℂ))}
+      {φ : J → (⨂[ℂ] v, ((YangMills.pairColour x y v).Index Unit → ℂ)) ⊗[ℂ]
+        (⨂[ℂ] _ : (Fin d → ZMod L) × Fin d, (Multiplicative (ZMod 2) →₀ ℂ))}
+      {ω₀ : J₀ → ℝ} {ω : J → ℝ},
+      IsPureEnergies (hypercubicTorus L d) (cyclicCharge 2)
+        (ClassHeat.laplace (cyclicWeight 2)) a φ₀ ω₀ →
+      IsPairEnergies (hypercubicTorus L d) (cyclicCharge 2)
+        (ClassHeat.laplace (cyclicWeight 2)) a x y φ ω →
+        c * ∑ i, Real.exp (-(T⁻¹ * ω₀ i)) ≤ ∑ j, Real.exp (-(T⁻¹ * ω j))
+
+/-- **One sharp deconfinement transition for the `ℤ₂` gauge theory.** On the tori `(ℤ/L)^d`,
+`d ≥ 2`, with the electric energy `H = a Σ_e (1 - Θ_e)`, `a > 0`, and the Gauss law, there is a
+number `r > 0`, dependent on `d` only, such that with `T_c = r a`
+
+* for every `0 < T < T_c` the free energy of two static charges grows at least linearly in their
+  distance, uniformly in `L`;
+* for every `T > T_c` it stays bounded in the limit of large tori, with one bound for all
+  distances. -/
+theorem exists_sharp_transition {d : ℕ} (hd : 2 ≤ d) :
+    ∃ r : ℝ, 0 < r ∧ ∀ {a T : ℝ}, 0 < a → 0 < T →
+      (T < r * a → IsConfining d a T) ∧ (r * a < T → IsDeconfining d a T) := by
+  obtain ⟨r, hr, h⟩ := exists_criticalTemperature hd
+  refine ⟨r, hr, fun {a T} ha hT ↦ ⟨(h ha hT).1, fun hlt ↦ ?_⟩⟩
+  obtain ⟨T₀, hT₀, hT₀T⟩ := exists_between hlt
+  have hT₀0 : 0 < T₀ := (mul_pos hr ha).trans hT₀
+  have h1 : ¬ Decays d (Real.exp (-(2 * (T₀⁻¹ * a)))) := fun h2 ↦
+    (h ha hT₀0).2 hT₀ ((isConfining_iff ha hT₀0).2 h2)
+  have h2 : T⁻¹ * a < T₀⁻¹ * a := mul_lt_mul_of_pos_right (inv_strictAnti₀ hT₀0 hT₀T) ha
+  have hs : 0 < T⁻¹ * a := by positivity
+  obtain ⟨c, hc, h3⟩ := Ising.exists_order_of_not_decays (Real.exp_pos _)
+    (Real.exp_lt_exp.2 (by linarith : -(2 * (T₀⁻¹ * a)) < -(2 * (T⁻¹ * a))))
+    (Real.exp_lt_one_iff.2 (by linarith)) h1
+  refine ⟨c, hc, fun δ ↦ ?_⟩
+  obtain ⟨L₀, h4⟩ := h3 δ
+  refine ⟨L₀, fun L _ hL x y hy hxy J₀ J _ _ φ₀ φ ω₀ ω h₀ h₅ ↦ ?_⟩
+  obtain ⟨hZ, h6⟩ := IsPairEnergies.sum_exp_eq_mean hs.le hxy h₀ h₅
+  rw [h6]
+  refine mul_le_mul_of_nonneg_right ?_ hZ.le
+  have h7 := h4 L hL x
+  rw [← hy] at h7
+  exact h7
+
+end LGT.GroupElement
 
 end
