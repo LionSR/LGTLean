@@ -3,6 +3,8 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Algebra.Basic
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.NoncommRing
@@ -23,7 +25,8 @@ If `W` is only small relative to `H₀`, one multiplies with powers of the energ
 This file solves the last equation in a complete normed ring (`LGT.exists_bandGraph`). The solution
 lies in every closed set that contains zero and is preserved by the right side. So it inherits
 symmetries, invariant subspaces, and the decay that is expressed by the norms of conjugates
-`e^F y e^{-F}` (`LGT.exists_bandGraph_conj`).
+`e^F y e^{-F}` (`LGT.exists_invariant_graph`). The operator `(1 + X* X)^{-1/2}`, which makes a
+basis of the band orthonormal, is found in the same way (`LGT.exists_inverse_root`).
 
 The file mentions no gauge theory and belongs in QICLean.
 -/
@@ -33,6 +36,44 @@ open Filter Topology
 noncomputable section
 
 namespace LGT
+
+/-- **A fixed point in closed sets.** A continuous map that preserves the ball of the radius `r`
+and contracts on it by the factor `1/2` has a fixed point in the ball, which lies in every closed
+set that contains zero and that the map preserves. -/
+theorem exists_fixedPoint_of_half {𝓐 : Type*} [NormedAddCommGroup 𝓐] [CompleteSpace 𝓐] {Φ : 𝓐 → 𝓐}
+    {r : ℝ} (hr0 : 0 ≤ r) (hcont : Continuous Φ) (hΦ : ∀ y, ‖y‖ ≤ r → ‖Φ y‖ ≤ r)
+    (hΦ' : ∀ y y', ‖y‖ ≤ r → ‖y'‖ ≤ r → ‖Φ y - Φ y'‖ ≤ 1 / 2 * ‖y - y'‖) :
+    ∃ y : 𝓐, Φ y = y ∧ ‖y‖ ≤ r ∧ ∀ M : Set 𝓐, IsClosed M → 0 ∈ M →
+      (∀ y ∈ M, ‖y‖ ≤ r → Φ y ∈ M) → y ∈ M := by
+  have hball : ∀ n, ‖Φ^[n] 0‖ ≤ r := fun n ↦ by
+    induction n with
+    | zero => simpa using hr0
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact hΦ _ ih
+  have hstep : ∀ n, dist (Φ^[n] 0) (Φ^[n + 1] 0) ≤ ‖Φ 0‖ * (1 / 2) ^ n := fun n ↦ by
+    induction n with
+    | zero => simp [dist_eq_norm]
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply' Φ (n + 1), dist_eq_norm]
+      refine (hΦ' _ _ (hball n) (hball (n + 1))).trans ?_
+      rw [dist_eq_norm] at ih
+      rw [pow_succ]
+      linarith
+  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete
+    (cauchySeq_of_le_geometric (1 / 2) ‖Φ 0‖ (by norm_num) hstep)
+  refine ⟨y, ?_, ?_, fun M hM h0 hΦM ↦ ?_⟩
+  · have h1 := (hcont.tendsto y).comp hy
+    have h2 : Tendsto (fun n ↦ Φ^[n + 1] 0) atTop (𝓝 y) := hy.comp (tendsto_add_atTop_nat 1)
+    refine tendsto_nhds_unique (h1.congr fun n ↦ ?_) h2
+    exact (Function.iterate_succ_apply' Φ n 0).symm
+  · exact le_of_tendsto hy.norm (.of_forall hball)
+  · refine hM.mem_of_tendsto hy (.of_forall fun n ↦ ?_)
+    induction n with
+    | zero => exact h0
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact hΦM _ ih (hball n)
 
 variable {𝓐 : Type*} [NormedRing 𝓐]
 
@@ -117,63 +158,106 @@ theorem exists_bandGraph (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖
     (hqs : 8 * (q * s) ≤ 1) : ∃ y : 𝓐, bandMap Q w S T y = y ∧ ‖y‖ ≤ 4 * (q * s) ∧
       ∀ M : Set 𝓐, IsClosed M → 0 ∈ M →
         (∀ y ∈ M, ‖y‖ ≤ 4 * (q * s) → bandMap Q w S T y ∈ M) → y ∈ M := by
-  have hq : 0 ≤ q := (norm_nonneg _).trans hS
-  have hs : 0 ≤ s := (norm_nonneg _).trans hw
-  have hr0 : 0 ≤ 4 * (q * s) := by positivity
-  set Φ := bandMap Q w S T with hΦ
-  have hball : ∀ n, ‖Φ^[n] 0‖ ≤ 4 * (q * s) := fun n ↦ by
-    induction n with
-    | zero => simpa using hr0
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      exact norm_bandMap_le hQ hw hS hT hqs ih
-  have hstep : ∀ n, dist (Φ^[n] 0) (Φ^[n + 1] 0) ≤ ‖Φ 0‖ * (1 / 2) ^ n := fun n ↦ by
-    induction n with
-    | zero => simp [dist_eq_norm]
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply' Φ (n + 1), dist_eq_norm]
-      refine (norm_bandMap_sub_le hQ hw hS hT hqs (hball n) (hball (n + 1))).trans ?_
-      rw [dist_eq_norm] at ih
-      rw [pow_succ]
-      linarith
-  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete
-    (cauchySeq_of_le_geometric (1 / 2) ‖Φ 0‖ (by norm_num) hstep)
-  have hcont : Continuous Φ := by
-    change Continuous fun y ↦ T * y * Q * w * (Q + y) - S * w * (Q + y)
+  refine exists_fixedPoint_of_half ?_ ?_ (fun y hy ↦ norm_bandMap_le hQ hw hS hT hqs hy)
+    fun y y' hy hy' ↦ norm_bandMap_sub_le hQ hw hS hT hqs hy hy'
+  · exact mul_nonneg zero_le_four (mul_nonneg ((norm_nonneg _).trans hS) ((norm_nonneg _).trans hw))
+  · change Continuous fun y ↦ T * y * Q * w * (Q + y) - S * w * (Q + y)
     fun_prop
-  refine ⟨y, ?_, ?_, fun M hM h0 hΦM ↦ ?_⟩
-  · have h1 := (hcont.tendsto y).comp hy
-    have h2 : Tendsto (fun n ↦ Φ^[n + 1] 0) atTop (𝓝 y) := hy.comp (tendsto_add_atTop_nat 1)
-    refine tendsto_nhds_unique (h1.congr fun n ↦ ?_) h2
-    exact (Function.iterate_succ_apply' Φ n 0).symm
-  · exact le_of_tendsto hy.norm (.of_forall hball)
-  · refine hM.mem_of_tendsto hy (.of_forall fun n ↦ ?_)
-    induction n with
-    | zero => exact h0
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      exact hΦM _ ih (hball n)
 
-/-- **The decay of the graph.** Let `α` be continuous endomorphisms of the ring, for example
-conjugations with `e^F`, that fix `Q`, `S`, `T`, and with `‖α w‖ ≤ s`. Then the solution of
-`LGT.exists_bandGraph` satisfies `‖α y‖ ≤ 4 q s` for all of them. -/
-theorem exists_bandGraph_conj {J : Type*} {α : J → 𝓐 →+* 𝓐} (hα : ∀ j, Continuous (α j))
-    (hQ : ‖Q‖ ≤ 1) (hw : ‖w‖ ≤ s) (hS : ‖S‖ ≤ q) (hT : ‖T‖ ≤ q) (hqs : 8 * (q * s) ≤ 1)
-    (hαQ : ∀ j, α j Q = Q) (hαS : ∀ j, α j S = S) (hαT : ∀ j, α j T = T)
-    (hαw : ∀ j, ‖α j w‖ ≤ s) : ∃ y : 𝓐, bandMap Q w S T y = y ∧ ‖y‖ ≤ 4 * (q * s) ∧
-      (∀ j, ‖α j y‖ ≤ 4 * (q * s)) ∧ ∀ M : Set 𝓐, IsClosed M → 0 ∈ M →
-        (∀ y ∈ M, ‖y‖ ≤ 4 * (q * s) → bandMap Q w S T y ∈ M) → y ∈ M := by
-  have hr0 : 0 ≤ 4 * (q * s) :=
-    mul_nonneg zero_le_four (mul_nonneg ((norm_nonneg _).trans hS) ((norm_nonneg _).trans hw))
-  obtain ⟨y, h1, h2, h3⟩ := exists_bandGraph hQ hw hS hT hqs
-  refine ⟨y, h1, h2, fun j ↦ ?_, h3⟩
-  refine h3 {y | ‖α j y‖ ≤ 4 * (q * s)} (isClosed_le (hα j).norm continuous_const)
-    (by simpa using hr0) fun y hy _ ↦ ?_
-  have h4 : α j (bandMap Q w S T y) = bandMap Q (α j w) S T (α j y) := by
-    simp only [bandMap, map_sub, map_mul, map_add, hαQ, hαS, hαT]
-  change ‖α j (bandMap Q w S T y)‖ ≤ _
-  rw [h4]
-  exact norm_bandMap_le hQ (hαw j) hS hT hqs hy
+/-! ### The inverse of a square root -/
+
+/-- The right side of the equation `u = -(u² + g (1 + u)²) / 2` for `u = (1 + g)^{-1/2} - 1`. -/
+def rootMap {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] (g u : 𝓐) : 𝓐 :=
+  (-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u)))
+
+/-- The ball of the radius `2 γ` is preserved. -/
+theorem norm_rootMap_le {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] {g u : 𝓐} {γ : ℝ}
+    (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ γ) (hγ : γ ≤ 1 / 16) (hu : ‖u‖ ≤ 2 * γ) :
+    ‖rootMap g u‖ ≤ 2 * γ := by
+  have hγ0 : 0 ≤ γ := (norm_nonneg _).trans hg
+  have h1 : ‖1 + u‖ ≤ 5 / 4 := (norm_add_le _ _).trans (by linarith)
+  have hhalf : ‖(-(1 / 2) : ℂ)‖ = 1 / 2 := by norm_num
+  have h2 : ‖u * u‖ ≤ 2 * γ * (1 / 4) :=
+    (norm_mul_le _ _).trans (mul_le_mul hu (by linarith) (norm_nonneg _) (by linarith))
+  have h3 : ‖g * ((1 + u) * (1 + u))‖ ≤ γ * (5 / 4 * (5 / 4)) :=
+    (norm_mul_le _ _).trans (mul_le_mul hg ((norm_mul_le _ _).trans
+      (mul_le_mul h1 h1 (norm_nonneg _) (by norm_num))) (norm_nonneg _) hγ0)
+  rw [rootMap, norm_smul, hhalf]
+  linarith [norm_add_le (u * u) (g * ((1 + u) * (1 + u)))]
+
+/-- **The operator `(1 + g)^{-1/2}`** for `‖g‖ ≤ γ ≤ 1/16`: there is `u` with `‖u‖ ≤ 2 γ` that
+commutes with `g`, with `(1 + g) (1 + u)² = 1`, in every closed set that contains zero and that the
+map `LGT.rootMap g` preserves. -/
+theorem exists_inverse_root {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] [CompleteSpace 𝓐]
+    {g : 𝓐} {γ : ℝ} (h0 : ‖(1 : 𝓐)‖ ≤ 1) (hg : ‖g‖ ≤ γ) (hγ : γ ≤ 1 / 16) :
+    ∃ u : 𝓐, (1 + g) * ((1 + u) * (1 + u)) = 1 ∧ Commute g u ∧ ‖u‖ ≤ 2 * γ ∧
+      ∀ M : Set 𝓐, IsClosed M → 0 ∈ M → (∀ u ∈ M, ‖u‖ ≤ 2 * γ → rootMap g u ∈ M) → u ∈ M := by
+  have hγ0 : 0 ≤ γ := (norm_nonneg _).trans hg
+  have h1 : ∀ u : 𝓐, ‖u‖ ≤ 2 * γ → ‖1 + u‖ ≤ 5 / 4 :=
+    fun u hu ↦ (norm_add_le _ _).trans (by linarith)
+  have hhalf : ‖(-(1 / 2) : ℂ)‖ = 1 / 2 := by norm_num
+  have hcont : Continuous (rootMap g) := by
+    change Continuous fun u ↦ (-(1 / 2) : ℂ) • (u * u + g * ((1 + u) * (1 + u)))
+    fun_prop
+  obtain ⟨u, hu, hu1, hu2⟩ := exists_fixedPoint_of_half (by linarith) hcont
+    (fun u hu ↦ norm_rootMap_le h0 hg hγ hu)
+    fun u u' hu hu' ↦ by
+      set D := ‖u - u'‖ with hD
+      have hD0 : 0 ≤ D := norm_nonneg _
+      have h2 : rootMap g u - rootMap g u' = (-(1 / 2) : ℂ) • (u * (u - u') + (u - u') * u' +
+          g * ((1 + u) * (u - u') + (u - u') * (1 + u'))) := by
+        rw [rootMap, rootMap, ← smul_sub]
+        congr 1
+        noncomm_ring
+      have h3 : ‖u * (u - u')‖ ≤ 1 / 4 * D :=
+        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by linarith) hD0)
+      have h4 : ‖(u - u') * u'‖ ≤ D * (1 / 4) :=
+        (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (by linarith) hD0)
+      have h5 : ‖(1 + u) * (u - u') + (u - u') * (1 + u')‖ ≤ 5 / 4 * D + D * (5 / 4) :=
+        (norm_add_le _ _).trans (add_le_add
+          ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (h1 u hu) hD0))
+          ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (h1 u' hu') hD0)))
+      have h6 := (norm_mul_le g ((1 + u) * (u - u') + (u - u') * (1 + u'))).trans
+        (mul_le_mul (hg.trans hγ) h5 (norm_nonneg _) (by norm_num))
+      have h7 := (norm_add_le (u * (u - u') + (u - u') * u')
+        (g * ((1 + u) * (u - u') + (u - u') * (1 + u')))).trans
+          (add_le_add ((norm_add_le _ _).trans (add_le_add h3 h4)) h6)
+      rw [h2, norm_smul, hhalf]
+      linarith
+  have h2 : (-2 : ℂ) • u = u * u + g * ((1 + u) * (1 + u)) := by
+    conv_lhs => rw [← hu, rootMap, smul_smul]
+    norm_num
+  refine ⟨u, ?_, ?_, hu1, hu2⟩
+  · have h3 : (1 + g) * ((1 + u) * (1 + u)) =
+        1 + (2 : ℂ) • u + (u * u + g * ((1 + u) * (1 + u))) := by
+      rw [two_smul]
+      noncomm_ring
+    rw [h3, ← h2, neg_smul]
+    abel
+  · refine hu2 {u | g * u = u * g} (isClosed_eq (by fun_prop) (by fun_prop)) (by simp)
+      fun u hu _ ↦ ?_
+    have h3 : Commute g u := hu
+    have h4 : Commute g (1 + u) := (Commute.one_right g).add_right h3
+    exact (((h3.mul_right h3).add_right ((Commute.refl g).mul_right (h4.mul_right h4))).smul_right
+      (-(1 / 2) : ℂ))
+
+/-- **The root of a self-adjoint element is self-adjoint**: a point with the last property in
+`LGT.exists_inverse_root` for a self-adjoint `g`. -/
+theorem star_eq_of_rootMap {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℂ 𝓐] [StarRing 𝓐]
+    [ContinuousStar 𝓐] [StarModule ℂ 𝓐] {g u : 𝓐} {r : ℝ} (hgs : star g = g)
+    (huM : ∀ M : Set 𝓐, IsClosed M → 0 ∈ M → (∀ u ∈ M, ‖u‖ ≤ r → rootMap g u ∈ M) → u ∈ M) :
+    star u = u := by
+  refine (huM {u | star u = u ∧ g * u = u * g} ((isClosed_eq continuous_star continuous_id).inter
+    (isClosed_eq (by fun_prop) (by fun_prop))) (by simp) fun u hu _ ↦ ?_).1
+  have h3 : Commute g u := hu.2
+  have h4 : Commute g (1 + u) := (Commute.one_right g).add_right h3
+  have h5 : Commute g ((1 + u) * (1 + u)) := h4.mul_right h4
+  refine ⟨?_, ((h3.mul_right h3).add_right ((Commute.refl g).mul_right h5)).smul_right
+    (-(1 / 2) : ℂ)⟩
+  rw [rootMap, star_smul, star_add, star_mul, star_mul, star_mul, star_add, star_one, hu.1, hgs,
+    ← h5.eq]
+  congr 1
+  norm_num
 
 end LGT
 
