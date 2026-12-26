@@ -254,6 +254,9 @@ import LGTLean.Models.AbelianHiggs.Defs
 import LGTLean.Models.BoseMatter.Defs
 import LGTLean.Models.BoseMatter.StrongCoupling
 import LGTLean.Models.CompactGroupFermion.Hypercubic
+import LGTLean.Models.CubicDimer.Count
+import LGTLean.Models.CubicDimer.DecayRate
+import LGTLean.Models.CubicDimer.Defs
 import LGTLean.Models.EastModel.Average
 import LGTLean.Models.EastModel.Count
 import LGTLean.Models.EastModel.FreezingTransition

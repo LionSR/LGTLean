@@ -506,8 +506,9 @@ not in the repository. A run for `6 × 6` did not finish, so there the absence o
 
 ## arXiv:2508.03802 (version 1): fragmentation of the cubic dimer model
 
-**Status: candidate, on paper and by exact counting. Nothing in this section is in Lean.** Line numbers
-refer to `arXiv.tex`.
+**Status: the layers and the bounds on the number of states are proved in Lean. The refutation of claims 1
+and 2 is conditional in Lean**, on a named hypothesis that is a theorem in the literature. Line numbers refer
+to `arXiv.tex`.
 
 The model is the spin-1/2 U(1) quantum link model on the cubic lattice with staggered static charges. In
 the sector of maximal winding along `z` the fluxes between the layers are frozen, and the states are
@@ -521,7 +522,9 @@ winding `(0, 0)` and `(1, 0)`:
 1. lines 633–638: "in the thermodynamic limit, 2D lattice planes in the following five winding number
    sectors `(0,0)`, `(0,±1)` and `(±1,0)` have the same number of Fock states", and "`n_1 ≈ n_0`"; the same in
    the appendix from line 1358 on;
-2. lines 641–646: hence `N_largest / N_total < e^{-L ln(5)/2}` as `L → ∞`;
+2. lines 641–646: hence `lim N_largest / N_total < lim e^{-L ln(5)/2}`. Both limits are zero; what the argument
+   gives is a claim on the rate, `-(1/L) ln (N_largest / N_total) ≥ ln(5)/2 = 0.805` for large `L`. By lines
+   616–624 `N_largest` is the number `n_0^L` of the stacks with winding `(0, 0)` in every layer;
 3. lines 660–666: the leading correction to the entropy density "will also go as `O(α / L²)`, where `α` has a
    weaker dependence on `L` than a logarithm". The fragmentation is weak.
 
@@ -538,8 +541,8 @@ winding `(0, 0)` and `(1, 0)`:
   is asymptotically a discrete Gaussian with the weight `exp(-(π/2) (e - μ)ᵗ Σ⁻¹ (e - μ))`. By its formula `Σ` has
   the determinant 1. On an `L × L` torus the symmetry under quarter turns and reflections makes `Σ` the
   identity, and the symmetry `e → -e` gives `μ = 0`. So `n_w / n_0 → e^{-π |w|² / 2}` and `Σ_w n_w / n_0 → θ²`.
-- Then `N_total ≤ (Σ_w n_w)^L = n_0^L (θ² + o(1))^L`, which already contradicts claim 2. The opposite bound is
-  the local limit theorem for a sum of `L` independent windings with total zero, up to a power of `L`.
+- Then `N_total ≤ (Σ_w n_w)^L = n_0^L (θ² + o(1))^L`, which already contradicts claim 2. The opposite bound,
+  up to a power of `L`, is the Cauchy–Schwarz inequality for the winding of half of the layers.
 - arXiv:1601.06354, Corollary `fluxconec` (`flipconnectorus.tex`, line 620): the coverings of a torus with a given
   flux in the interior of the allowed region are connected by flips, and by line 7 of the same file those with
   a flux on the boundary allow no flip. So the stack of layers with winding `(0, 0)` is one fragment,
@@ -556,13 +559,26 @@ winding `(0, 0)` and `(1, 0)`:
 
 The ratio `n_1 / n_0` decreases with `L` in this range, away from `1`.
 
-**What Lean could reach.**
+**In Lean** (`LGTLean/Models/CubicDimer/`). Without hypotheses:
 
-- Without further hypotheses: the layers and their conserved windings; `N_total` as a sum over the
-  windings of the layers; `N_total ≤ (Σ_w n_w)^L`; the failure of claim 2 at any fixed `L` that can be counted.
-- The asymptotic statement needs the limit `Σ_w n_w / n_0 → θ²`, or at least a bound below `√5` for infinitely many
-  `L`. That is Kasteleyn's formula on the torus with its asymptotics, which is a large project. Until then
-  the refutation in Lean would have this limit as an explicit hypothesis.
+| Statement | Theorem |
+|---|---|
+| With maximal winding a plaquette flip acts on one layer, and the fluxes of each layer are conserved | `IsFlip.exists_layer`, `layerFlux_eq_of_isFlip` |
+| The states of the sector are the stacks of states of the layers with total flux zero | `sectorEquiv` |
+| `n_0^{L_z}` of them have the flux zero in every layer | `card_zeroStacks` |
+| `Z^{L_z} / (a b L_z + 1)² ≤ N_total ≤ Z^{L_z}` for `L_z` even and layers of `a × b` sites with `Z` states | `layerCount_pow_le`, `card_maximalSector_le` |
+| `-(1/L) ln (N_largest / N_total)` is `ln (Z / n_0)` up to `2 ln(L³ + 1) / L`, if `n_0 > 0` | `abs_rate_sub_log_le` |
+
+**Conditional** on `WindingLimit`, the limit of the windings of an `L × L` layer from arXiv:1310.2603:
+
+| Statement | Theorem |
+|---|---|
+| `n_1 / n_0 → e^{-π/2}`, against claim 1 | `tendsto_card_winding_one_div` |
+| The rate converges to `ln θ²`, and `ln θ² < ln(5)/2` | `tendsto_rate`, `log_theta_sq_lt` |
+| `N_largest / N_total ≥ e^{cL} e^{-L ln(5)/2}` for some `c > 0` and all large `L`, against claim 2 | `exists_exp_mul_le_ratio` |
+
+Not in Lean: the limit itself, which needs Kasteleyn's formula on the torus with its asymptotics, and that
+the stacks with winding `(0, 0)` form one fragment.
 
 What is known: two web searches found no correction of these claims. The published version is Phys. Rev. D,
 DOI 10.1103/4kzq-t1zs; it was not opened, and it could differ from version 1.

@@ -2392,6 +2392,11 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
   the spin chain of the strongly confined `ℤ₂` gauge theory with fermions, a fragment is at most the
   part `(4 / φ) L² (φ / 2)^L` of the largest symmetry sector. The step from the gauge theory to the spin
   chain is not formalized. See `docs/conjectures/dynamics_candidates.md`
+- [x] fragmentation of the cubic dimer model with maximal winding, arXiv:2508.03802
+  (`Models/CubicDimer/`): the decomposition into layers and bounds on the number of states. That the
+  part of the largest fragment decays with a smaller rate than the source claims is conditional on the
+  limit of the windings of dimers on a torus (arXiv:1310.2603), a named hypothesis `WindingLimit`. See
+  `docs/conjectures/dynamics_candidates.md`
 - [x] infinite sets of sites: every bound of the local transformation, the Lieb–Robinson bounds and
   the driven version in finite regions of any set of sites, with constants and effective potentials
   that do not depend on the region, for norms with any submultiplicative weight; the
