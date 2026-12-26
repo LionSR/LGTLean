@@ -120,9 +120,19 @@ The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, t
 
    So the magnetic energy raises the mass of the glueball in the second order, while the motion lowers it.
 
+**Theorem** (`LGT.YangMills.exists_glueball_rest_cubic`, `Examples/GlueballCubicLattice.lean`). Let in addition to the setting of this section `D = 3`, `b = 2 Re β`. Three orthonormal vectors `w_1, w_2, w_3` of the band are eigenvectors of `H`, the translations multiply them by the same phases as the ground state, and up to `K' θ³/a²`, uniformly in the volume, their energies are
+
+* `E_0 + 3a - (71/105) b²/a`, once;
+* `E_0 + 3a - (11/105) b²/a`, twice.
+
+*Proof.* A plaquette has a link in common with twelve others, four for each of the three pairs of directions (`Gauge/Lattices/HypercubicNeighbourCount.lean`, `LGT.card_common_link_three`). So the diagonal is `7/15 - 12/21 = -11/105` in units of `b²/a`, and `H` at the momentum zero is, up to the third order, the `3 × 3` matrix `E_0 + 3a - (11/105) b²/a - (4/21)(b²/a) J`, all elements of `J` equal to one, with the eigenvalues `3, 0, 0` of `J`. The eigenvalues of a Hermitian matrix close to this one are close to these, with the same multiplicities (`Net/NearlyRankOne.lean`, `LGT.exists_eigenvalues_near`).
+
+   The splitting is `(4/7) b²/a`. The state with the lower energy is in leading order the sum of the three directions, the other two transform as the two-dimensional representation of the cubic group. In contrast to `D = 2` the glueball at rest is lighter than `3a` in the second order.
+
 **Not shown.**
 
 * The value of `K'`.
+* In `D = 3`: that the two states with the higher energy have exactly the same energy, as the cubic symmetry suggests; the symmetry of the exact eigenvectors; the energies at other momenta, so also that the lowest energy of the band is at rest; the limit `L → ∞` of these energies.
 
 ## 7. The glueball of `SU(2)` in two dimensions in infinite volume
 

@@ -204,6 +204,7 @@ import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.GaussianOverlap
 import LGTLean.Examples.GlueballBand
+import LGTLean.Examples.GlueballCubicLattice
 import LGTLean.Examples.GlueballDispersion
 import LGTLean.Examples.GlueballHopping
 import LGTLean.Examples.GlueballInfiniteDispersion
@@ -726,6 +727,7 @@ import LGTLean.Gauge.Lattices.HypercubicCube
 import LGTLean.Gauge.Lattices.HypercubicCubes
 import LGTLean.Gauge.Lattices.HypercubicDistanceSum
 import LGTLean.Gauge.Lattices.HypercubicFlow
+import LGTLean.Gauge.Lattices.HypercubicNeighbourCount
 import LGTLean.Gauge.Lattices.HypercubicNeighbours
 import LGTLean.Gauge.Lattices.HypercubicOpen
 import LGTLean.Gauge.Lattices.HypercubicOpenDistance
@@ -1866,6 +1868,7 @@ import LGTLean.Net.ModulusTrial
 import LGTLean.Net.MultiplierFormBound
 import LGTLean.Net.NearProductState
 import LGTLean.Net.NearlyInvariantVectors
+import LGTLean.Net.NearlyRankOne
 import LGTLean.Net.NoiseAverage
 import LGTLean.Net.OnSiteDynamics
 import LGTLean.Net.OnSiteFlowComparison
