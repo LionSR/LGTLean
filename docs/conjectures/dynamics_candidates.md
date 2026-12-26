@@ -620,8 +620,7 @@ exponentially with `L`".
 
 ## arXiv:2602.10205 (version 1): fragments of the six-vertex ladder
 
-**Status: candidate, with a proof on paper. Nothing in this section is in Lean.** Line numbers refer to
-`RK_models.tex`.
+**Status: proved in Lean** for the tile chain, open and on a ring. Line numbers refer to `RK_models.tex`.
 
 The model is the quantum six-vertex model, a `U(1)` lattice gauge theory with a Rokhsar–Kivelson Hamiltonian, on
 a narrow torus of length `ℓ` in the sector `n_x = 2`. The source describes its states as tilings of a strip of
@@ -637,27 +636,45 @@ moves, and the positions of the tiles `T` are conserved (lines 867–884).
 2. line 886: "The largest fragment of the Hilbert space is one in which there are no" tiles `T`, and line 157:
    it occupies "an exponentially small fraction of the Hilbert space". No proof is given that it is the largest.
 
-### Proposal: there are `2^ℓ` fragments
+### Result: there are `2^ℓ` fragments
 
-A tile `T` cuts the chain. In each piece between two of them the number of tiles `A` minus that of `B` is
-conserved separately. The source uses this charge only for the whole chain (`eqn:tilechain_charge`).
+The number `1.62^ℓ` counts the values of the conserved quantities that the source names, the positions of the
+tiles `T`. It undercounts the disconnected sectors: a tile `T` cuts the chain, and in each piece between two of
+them the number of tiles `A` minus that of `B` is conserved separately. The source uses this charge only for
+the whole chain (`eqn:tilechain_charge`), where it has `2ℓ + 1` values at most.
 
-- In a piece of length `m` the charge has the `m + 1` values `-m, -m + 2, …, m`, and the moves connect all tilings
-  with the same charge: replace each `S` by `AB` and sort.
-- So the number of fragments has the generating function `g / (1 - x² g)` with `g = 1 / (1 - x)²`, which is
-  `1 / (1 - 2x)`. **On an open chain there are exactly `2^ℓ` fragments**, and not a number of the order `1.62^ℓ`.
-  The total charge has only `2ℓ + 1` values and does not account for the difference.
-- A fragment has at most as many states as there are tilings without `T`, of the order `(1 + √2)^ℓ`: replace
-  every `T` by `S`. The dimension is of the order `(1 + √3)^ℓ`. This proves the second part of claim 2.
+**Boundary conditions.** The source writes the Hamiltonian with the terms `I = 1, …, ℓ - 1` of an open chain
+(line 865) and counts tilings of a strip (lines 1332–1370). The six-vertex model itself is on a narrow torus, and
+the appendix on the ground state assumes periodic boundary conditions (line 1261). Both cases are treated.
 
-**Checks** (`scripts/tile_chain_fragments.py`): `2^ℓ` fragments for open chains with `ℓ ≤ 12`, against
-`1, 2, 3, 5, 8, …, 233` positions of `T`; on a ring there are `2^ℓ + ℓ - 1` for `3 ≤ ℓ ≤ 12`.
+**Proved in Lean** (`LGTLean/Models/TileChain/`), for every length:
 
-**Limits.** The fragments here are the connected components in the basis of the tiles `A, B, S, T`. The
-exchange of `A` and `B` in a piece between two tiles `T` commutes with all local terms as well, so some
-fragments split further, and `2^ℓ` is a lower bound on the number of irreducible parts. Claim 1 is correct as a
-count of the values of the conserved quantities that the source names. The translation of the six-vertex
-model into tiles is given in the source by figures. Two web searches found no later count.
+| Statement | Theorem |
+|---|---|
+| In the basis `A, B, S, T` the kinetic term exchanges only `S`, with the amplitude `√2`; the potential term is diagonal | `mix_mix`, `kinetic_mixWord`, `potential_mixWord` |
+| The edges of the graph of tilings are the matrix elements of the Hamiltonian of the open chain | `moveGraph_adj_iff` |
+| **`2^ℓ` fragments on the open chain** | `card_fragment` |
+| The positions of the tiles `T` have `F_{ℓ+1}` values (Fibonacci number) | `card_tPositions` |
+| **`2^ℓ + ℓ - 1` fragments on the ring**, for `ℓ ≥ 2` | `card_ringFragment` |
+| Open chain: every fragment has at most as many states as some fragment without tiles `T` | `Fragment.exists_isTFree_dim_le` |
+| Open chain: a fragment is at most the part `((1 + √2) / (1 + √3))^ℓ / (√3 - 1)` of the space | `Fragment.dim_div_le` |
+| Open chain: the largest fragment has at least `(√2 - 1) (1 + √2)^ℓ / (ℓ + 1)` states | `exists_le_dim` |
+
+So the growth `2.73^ℓ` of the dimension and `2.41^ℓ` of the largest fragment in claim 1 are correct, and claim 2,
+which the source states without a proof, holds.
+
+**Limits.**
+
+- The formalization starts from the tile Hamiltonian of lines 844–866. The translation of the six-vertex
+  model into tiles is given in the source by figures and is not in Lean.
+- On the ring the moves are those of the open chain at every position. The source writes no Hamiltonian for
+  the ring, and the connection with matrix elements is proved for the open chain only.
+- The fragments are the connected components in the basis `A, B, S, T`. The exchange of `A` and `B` in a piece
+  between two tiles `T` commutes with all local terms as well, so some fragments split further, and `2^ℓ` is
+  a lower bound on the number of irreducible parts.
+- Two web searches found no later count.
+
+`scripts/tile_chain_fragments.py` confirms both numbers by enumeration, for `ℓ ≤ 12`.
 
 ### Second: strong fragmentation of the height-conserving dimer model (arXiv:2204.01740, version 1)
 
@@ -670,9 +687,11 @@ giant connected component exhausts the overwhelming majority of basis states".
 This is an open question for which no proof is proposed here. Exact enumeration of all states gives the
 average part of a symmetry sector that its largest fragment holds, weighted with the dimension:
 
-| Lattice | `4 × 4` | `6 × 4` | `8 × 4` | `10 × 4` | `12 × 4` | `6 × 6` | `8 × 6` |
-|---|---|---|---|---|---|---|---|
-| Part | 0.809 | 0.721 | 0.596 | 0.479 | 0.346 | 0.574 | 0.568 |
+| Lattice | `4 × 4` | `6 × 4` | `8 × 4` | `10 × 4` | `12 × 4` | `6 × 6` | `8 × 6` | `8 × 8` |
+|---|---|---|---|---|---|---|---|---|
+| Part | 0.809 | 0.721 | 0.596 | 0.479 | 0.346 | 0.574 | 0.568 | 0.644 |
 
-It decreases quickly with the length at the width 4, but hardly from `6 × 6` to `8 × 6`. So small lattices do
-not decide between weak and strong fragmentation in two dimensions. The program is not in the repository.
+It decreases quickly with the length at the width 4, but it is larger for `8 × 8` than for `6 × 6`. In the
+largest sectors for `8 × 8`, of dimension 387520, one fragment has 379680 states (98 %). So these lattices do
+not support strong fragmentation in two dimensions, and they are too small to exclude it. The number of
+frozen states for `8 × 8`, 2279320, agrees with arXiv:2607.09580. The program is not in the repository.

@@ -20,8 +20,8 @@ For the open four-tile chain of length `ℓ`, arXiv:2602.10205v1, `RK_models.tex
   `(√3 - 1) (1 + √3)^ℓ`, and every fragment has at most `(1 + √2)^ℓ` states (`Fragment.dim_le`).
   So its part of the space is at most `((1 + √2) / (1 + √3))^ℓ / (√3 - 1)`, which is exponentially
   small (`Fragment.dim_div_le`). The source states this in line 157;
-* the largest fragment has at least `(√2 - 1) (1 + √2)^ℓ / (ℓ + 1)` states (`exists_le_dim`), so that
-  the growth `∼ 2.41^ℓ` of line 1179 is correct.
+* the largest fragment has at least `(√2 - 1) (1 + √2)^ℓ / (ℓ + 1)` states (`exists_le_dim`),
+  so the growth `∼ 2.41^ℓ` of line 1179 is correct.
 -/
 
 open Finset
