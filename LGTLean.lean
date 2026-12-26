@@ -149,6 +149,7 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MassiveQuarkAreaLaw
 import LGTLean.Examples.MassiveVacuum
 import LGTLean.Examples.MassiveVacuumTorus
 import LGTLean.Examples.MasslessRelativeBound
@@ -314,6 +315,7 @@ import LGTLean.Examples.PEPS.VirtualGaussLaw
 import LGTLean.Examples.PEPS.Z2GaugeHiggs
 import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
+import LGTLean.Examples.PatternElectric
 import LGTLean.Examples.PatternMassDensity
 import LGTLean.Examples.PatternMassTerms
 import LGTLean.Examples.PatternSymmetry

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MasslessVacua
-import LGTLean.Examples.PatternMassDensity
+import LGTLean.Examples.PatternElectric
 import LGTLean.Examples.PatternMassTerms
 import LGTLean.Reduction.VacuumPairStates
 
@@ -158,9 +158,11 @@ configurations that occur in gauge-invariant states, and `(1 + B α) m₀ + 2 η
 of the length `(1 + B α) m₀ + 2 η`, and the energy is at least `(1 - B α) Δ₀` above its lower end on
 the finitely supported gauge-invariant functions that are orthogonal to them.
 
-If only the filling `s` occurs, then in the ground state the mean of `δ_v / N` is, at every vertex,
-at most `D₀ / Δ₀ + B α e^{3 κ₀} (8 D₀ / (κ₀ j) + 1) + 8 termConstant (θ / a)`, where
-`D₀ = ((1 + B α) m₀ + 2 η) / (1 - B α)`. -/
+Let `D₀ = ((1 + B α) m₀ + 2 η) / (1 - B α)`. The electric energy of every link has an explicit bound
+in all normalized states of the span of the eigenvectors; and for each of the fillings that occur,
+the span contains a unit vector in which the mean of the number of the wrong fermions or holes at a
+vertex, divided by `N`, is at most `D₀ / Δ₀ + B α e^{3 κ₀} (8 D₀ / (κ₀ j) + 1) + 8 τ` at every
+vertex, with `τ = termConstant (θ / a)`. -/
 theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] {n : Type*}
     [Fintype n] [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι]
     [DecidableEq ι] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -205,10 +207,17 @@ theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] 
           (MatterLattice.latticeEnergy ev (fun _ ↦ a) (staggeredEnergy n m s))
           (∑ i, quarkTerm b Λ plaq β t r i) Ψ En E₀ ((1 + B * α) * m₀ + 2 * η)
           ((1 - B * α) * Δ₀) ∧
-        ∀ D₀, D₀ = ((1 + B * α) * m₀ + 2 * η) / (1 - B * α) → (∀ i, z i = false) → ∀ i v,
-          ∑' x, defect s v x / Fintype.card n * ‖Ψ i x‖ ^ 2 ≤ D₀ / Δ₀ +
-            B * α * Real.exp (κ₀ * 3) * (4 * D₀ / (κ₀ / 2 * j) + 1) +
-              8 * (termConstant (Fintype.card n) M k d c K κ₁ * (θ / a)) := by
+        ∀ D₀ ρ τ, D₀ = ((1 + B * α) * m₀ + 2 * η) / (1 - B * α) →
+          ρ = 12 * D₀ + B * α * Real.exp (κ₀ * 3) * (4 * D₀ / (κ₀ / 2) + j) →
+          τ = termConstant (Fintype.card n) M k d c K κ₁ * (θ / a) →
+          (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 → ∀ e,
+            Summable (fun x : E ⊕ V → κ × Finset n ↦ ev (x (.inl e)).1 * ‖w x‖ ^ 2) ∧
+            a * ∑' x : E ⊕ V → κ × Finset n, ev (x (.inl e)).1 * ‖w x‖ ^ 2 ≤
+              9 * ρ + 1100 * τ * Real.exp (wallRate (Fintype.card n) κ₁ * 3) *
+                (3 * ρ / (wallRate (Fintype.card n) κ₁ - 4) + a * c / 4)) ∧
+          ∀ i₀, ∃ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 ∧ ∀ v,
+            ∑' x, defect (fun v ↦ s v ^^ z i₀) v x / Fintype.card n * ‖w x‖ ^ 2 ≤ D₀ / Δ₀ +
+              B * α * Real.exp (κ₀ * 3) * (4 * D₀ / (κ₀ / 2 * j) + 1) + 8 * τ := by
   have hθ₀ : (0 : ℝ) < 1 / (4 * (d + 1)) := by positivity
   have hθ₁ : (1 / (4 * (d + 1)) : ℝ) ≤ 1 := by
     rw [div_le_one (by positivity)]
@@ -431,20 +440,58 @@ theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] 
       rw [Fintype.sum_bool, ← hm.add_eq]
       change u true e _ + (u false e _ + 0 * _) = _
       ring
-  refine ⟨_, _, _, h3, fun D₀ hD₀ hzf i v₀ ↦ ?_⟩
+  refine ⟨_, _, _, h3, fun D₀ ρ τ hD₀ hρ hτ ↦ ?_⟩
   have hBα : 0 < 1 - B * α := by linarith [mul_le_mul_of_nonneg_left hαw hB]
   have hBα0 : 0 ≤ B * α := mul_nonneg hB hα0
   have hp0 : 0 < (1 + B * α) * m₀ + 2 * η := by positivity
+  have hD₀0 : 0 ≤ D₀ := by rw [hD₀]; positivity
+  have hρ0 : 0 ≤ ρ := by rw [hρ]; positivity
   have hΔ₀ : 0 < Δ₀ := pos_of_mul_pos_right (hp0.trans hηΔ) hBα.le
-  obtain ⟨hsum, hle₀⟩ := hen (Ψ i) (Submodule.subset_span ⟨i, rfl⟩)
-  have hΨ1 : ‖Ψ i‖ = 1 := hΨ.orthonormal.1 i
-  rw [hΨ1, one_pow, mul_one] at hle₀
-  have h5 := hE.tsum_defect_le (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0 hκ.le
-    (half_pos hκ) hBα0 (by positivity) hU₂ (by rw [hJN]; exact hQ₂) hUeq.mem_unitary hUN hΨ1 hsum
-    ((le_div_iff₀' hBα).2 hle₀) hΔ₀ (fun x hx hxp ↦ hΔ _ (hU₂F _ (hΨ.mem i)) x hx fun i' ↦ by
-      simpa only [hzf i', Bool.xor_false] using hxp) v₀
-  rw [hJN, ← hD₀] at h5
-  exact h5
+  rw [← hτ] at hτ0 hUN hUQ
+  have hlowen : ∀ χ ∈ Submodule.span ℂ (Set.range Ψ), ‖χ‖ = 1 →
+      Summable (fun x ↦ (∑ b, h b x) * ‖U₂ χ x‖ ^ 2) ∧
+        ∑' x, (∑ b, h b x) * ‖U₂ χ x‖ ^ 2 ≤ D₀ := fun χ hχ hχ1 ↦ by
+    obtain ⟨hsum, hle₀⟩ := hen χ hχ
+    rw [hχ1, one_pow, mul_one] at hle₀
+    rw [hD₀]
+    exact ⟨hsum, (le_div_iff₀' hBα).2 hle₀⟩
+  have hUu := Unitary.mem_iff.1 hUeq.mem_unitary
+  have hUnorm := norm_star_apply (U := U) hUu.2
+  have hSF : Submodule.span ℂ (Set.range Ψ) ≤ F :=
+    Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact hΨ.mem i)
+  refine ⟨fun φ hφ hφ1 e ↦ ?_, fun i₀ ↦ ?_⟩
+  · rw [span_range_apply] at hφ
+    obtain ⟨χ, hχ, rfl⟩ := hφ
+    have hχ1 : ‖χ‖ = 1 := (hUnorm χ).symm.trans hφ1
+    obtain ⟨hsum, hle₀⟩ := hlowen χ hχ hχ1
+    have hrate' : 0 < wallRate (Fintype.card n) κ₁ - 4 := by
+      rw [wallRate]
+      have : 0 < κ₁ := by rw [hκ₁]; positivity
+      linarith
+    refine tsum_electric_le (J := J) hJ0.le hm.pos.le hm.pos hm.nonneg
+      (fun e k ↦ hm.add_eq e k) ha hev hrate hrate' (by positivity)
+      (hUQ.isQuasiLocal hspace.toIsLocalSpace)
+      (fun X O hO D' g hD' ↦ hspace.diagonal_mul X O hO D' g hD')
+      (one_mem_symmetricSpace_hopSites e) hχ1 hρ0 fun b' ↦ ?_
+    have h5 := hE.tsum_patternEnergy_le (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0 hκ.le
+      (half_pos hκ) hBα0 hU₂ (by rw [hJN]; exact hQ₂) hχ1 hsum hle₀ b'
+    rw [hJN, ← hρ] at h5
+    exact h5
+  · obtain ⟨χ, hχ, hχ1, hχ0⟩ := exists_unit_mem_span hΨ.orthonormal U₂
+      (fun i ↦ (pattern o fun v ↦ s v ^^ z i : E ⊕ V → κ × Finset n)) i₀
+    obtain ⟨hsum, hle₀⟩ := hlowen χ hχ hχ1
+    refine ⟨star U χ, ?_, (hUnorm χ).trans hχ1, fun v₀ ↦ ?_⟩
+    · rw [span_range_apply]
+      exact ⟨χ, hχ, rfl⟩
+    have h5 := hE.tsum_defect_le (q := fockSign V n) (r := r) h𝒲 hCj hs hconn hm0 hκ.le
+      (half_pos hκ) hBα0 (by positivity) hU₂ (by rw [hJN]; exact hQ₂) hUeq.mem_unitary hUN hχ1 hsum
+      hle₀ hΔ₀ (z i₀) (fun x hx hxp ↦ hΔ _ (hU₂F _ (hSF hχ)) x hx fun i' ↦ by
+        by_cases hi : i' = i₀
+        · rw [hi]; exact hxp
+        · rintro rfl
+          exact hx (hχ0 i' hi)) v₀
+    rw [hJN] at h5
+    exact h5
 
 end YangMills
 

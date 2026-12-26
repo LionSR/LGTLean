@@ -46,15 +46,24 @@ theorem card_massSupport_le (X : Finset (E ⊕ V)) :
   rw [h1, Nat.cast_add]
   linarith [card_patternSupport_le (Λ := Λ) X]
 
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
+/-- The wrong fermions and holes for the opposite colouring. -/
+theorem defect_xor (s : V → Bool) (f : Bool) (v : V) (x : E ⊕ V → κ × Finset n) :
+    defect (fun v ↦ s v ^^ f) v x =
+      if f then (Fintype.card n : ℝ) - defect s v x else defect s v x := by
+  rw [defect, defect]
+  cases f <;> cases s v <;> simp
+
 variable [LinearOrder n] [Nonempty n] {o : κ} {u : Bool → E → κ → ℝ} {J Ji Je m : ℝ} {s : V → Bool}
   {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
   {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
   {q : V → Finset n → ℂ} {r : V ↪ ℕ}
 
 /-- **The filling of a vertex in a state of low energy.** Let `U₂ χ` have at most the energy `D`,
-and let the energy be at least `Δ₀` on the configurations of `U₂ χ` other than the filling `s` of
-the sublattices. Then the mean of `δ_v / N` in the state `U₁* χ` is at most `D / Δ₀`, up to the
-sizes `ρ` and `t` of the two transformations. -/
+and let the energy be at least `Δ₀` on the configurations of `U₂ χ` other than one of the two
+fillings of the sublattices, `s` for `f = false` and the opposite one for `f = true`. Then the mean
+of `δ_v / N` for this filling in the state `U₁* χ` is at most `D / Δ₀`, up to the sizes `ρ` and
+`t` of the two transformations. -/
 theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
     (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
     (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
@@ -73,8 +82,9 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
     {χ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hχ : ‖χ‖ = 1)
     (hsum : Summable fun x ↦ (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2)
     (hD : ∑' x, (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
-    (hgap : ∀ x, U₂ χ x ≠ 0 → x ≠ pattern o s → Δ₀ ≤ ∑ b, massEnergy Λ o u J Ji m s b x) (v : V) :
-    ∑' x, defect s v x / Fintype.card n * ‖star U₁ χ x‖ ^ 2 ≤ D / Δ₀ +
+    (f : Bool) (hgap : ∀ x, U₂ χ x ≠ 0 → x ≠ pattern o (fun v ↦ s v ^^ f) →
+      Δ₀ ≤ ∑ b, massEnergy Λ o u J Ji m s b x) (v : V) :
+    ∑' x, defect (fun v ↦ s v ^^ f) v x / Fintype.card n * ‖star U₁ χ x‖ ^ 2 ≤ D / Δ₀ +
       ρ * Real.exp (c * 3) * (4 * D / (c' * (J / Fintype.card n)) + 1) + t := by
   classical
   let _ := rankOrder r
@@ -86,25 +96,26 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
       0 ≤ massEnergy Λ o u J Ji m s b x := by
     rintro (b | v) x
     exacts [hE.nonneg b x, mul_nonneg hm.le (defect_nonneg v x)]
-  have hg0 : ∀ x : E ⊕ V → κ × Finset n, 0 ≤ defect s v x / Fintype.card n := fun x ↦
+  set s' : V → Bool := fun v ↦ s v ^^ f with hs'
+  have hg0 : ∀ x : E ⊕ V → κ × Finset n, 0 ≤ defect s' v x / Fintype.card n := fun x ↦
     div_nonneg (defect_nonneg v x) hN0.le
-  have hg1 : ∀ x : E ⊕ V → κ × Finset n, defect s v x / Fintype.card n ≤ 1 := fun x ↦
+  have hg1 : ∀ x : E ⊕ V → κ × Finset n, defect s' v x / Fintype.card n ≤ 1 := fun x ↦
     (div_le_one hN0).2 (defect_le v x)
-  have hb1 : ∀ x : E ⊕ V → κ × Finset n, |defect s v x / Fintype.card n| ≤ 1 := fun x ↦ by
+  have hb1 : ∀ x : E ⊕ V → κ × Finset n, |defect s' v x / Fintype.card n| ≤ 1 := fun x ↦ by
     rw [abs_of_nonneg (hg0 x)]; exact hg1 x
   have hb2 : ∀ x : E ⊕ V → κ × Finset n, |((x (.inr v)).2.card / Fintype.card n : ℝ)| ≤ 1 :=
     fun x ↦ by
       rw [abs_of_nonneg (by positivity)]
       exact (div_le_one hN0).2 (by exact_mod_cast (x (.inr v)).2.card_le_univ)
-  set A := mulOp (fun x : E ⊕ V → κ × Finset n ↦ defect s v x / Fintype.card n) 1 hb1 with hAdef
-  have hA : ∀ ψ x, A ψ x = ((defect s v x / Fintype.card n : ℝ) : ℂ) * ψ x := fun ψ x ↦
+  set A := mulOp (fun x : E ⊕ V → κ × Finset n ↦ defect s' v x / Fintype.card n) 1 hb1 with hAdef
+  have hA : ∀ ψ x, A ψ x = ((defect s' v x / Fintype.card n : ℝ) : ℂ) * ψ x := fun ψ x ↦
     mulOp_apply _ _ _ _ _
   set A' := mulOp (fun x : E ⊕ V → κ × Finset n ↦ ((x (.inr v)).2.card / Fintype.card n : ℝ)) 1 hb2
     with hAdef'
   have hA' : ∀ ψ x, A' ψ x = (((x (.inr v)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x := fun ψ x ↦
     mulOp_apply _ _ _ _ _
   have hAA' : A = A' ∨ A = 1 - A' := by
-    cases hsv : s v
+    cases hsv : s' v
     · refine .inl (ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_))
       rw [hA, hA', defect, hsv, ite_eq_right Bool.false_ne_true]
     · refine .inr (ContinuousLinearMap.ext fun ψ ↦ lp.ext (funext fun x ↦ ?_))
@@ -117,8 +128,12 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
   have hmem : A ∈ massSpace Λ o u J Ji q r 𝒲 C (hopSites Λ e) := by
     have h1 := hspace.diagonal_mul (hopSites Λ e) 1
       (one_mem_massSpace hCC.2 (hopSites_mem_linkSupports e)) A
-      (fun l ↦ ((l (.inr v) / (m * Fintype.card n) : ℝ) : ℂ)) fun ψ x ↦ by
-        rw [hA, massLabel_inr, ite_eq_left hv, mul_div_mul_left _ _ hm.ne']
+      (fun l ↦ ((if f then 1 - l (.inr v) / (m * Fintype.card n) else
+        l (.inr v) / (m * Fintype.card n) : ℝ) : ℂ)) fun ψ x ↦ by
+        rw [hA, massLabel_inr, ite_eq_left hv, mul_div_mul_left _ _ hm.ne', hs', defect_xor]
+        cases f
+        · rfl
+        · simp only [ite_true, sub_div, div_self hN0.ne']
     rwa [mul_one] at h1
   refine (tsum_density_le (k := 3) (q := 4) hJ hpos hc hc' hρ ht (by norm_num) card_massSupport_le
     hU₂ hQ hU₁ hN hA hg0 hg1 ⟨_, hv⟩ Finset.card_le_three hmem (e := .inr v) (fun X hX O hO ↦ ?_)
@@ -126,7 +141,7 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
   · have h1 := (commute_density r hA' hX hO).symm
     rcases hAA' with h2 | h2 <;> rw [h2]
     exacts [h1, (Commute.one_right O).sub_right h1]
-  · by_cases hxp : x = pattern o s
+  · by_cases hxp : x = pattern o s'
     · refine .inl ?_
       rw [hxp, defect_pattern, zero_div]
     · exact .inr (hgap x hx hxp)
