@@ -250,7 +250,7 @@ theorem IsLinkBasis.exists_lowStates_of_isQuarkModel_mass {G : Type*} [Group G] 
   have hκ₁0 : 0 ≤ κ₁ := by rw [hκ₁]; positivity
   have hτ0 : 0 ≤ termConstant (Fintype.card n) M k d c K κ₁ * (θ / a) :=
     mul_nonneg (termConstant_nonneg _ _ _ _ _ hc (zero_le_one.trans hK)) (by positivity)
-  obtain ⟨U, Q, W, v, E', hW, hWs, hWw, hUeq, hQx, hUF, hUQ, hUN⟩ :=
+  obtain ⟨U, Q, W, v, E', hW, hWs, hWw, hUeq, hQx, hUF, hUQ, hUN, -⟩ :=
     hm.exists_wall_form_of_le (Ji := a * c / 4) hb hc hUl r hu hM hut htr hQ hne hp hCj hCt ha hθ ht
       hβ hK le_rfl hk hd hκ₁0 hw1 hwall
   rw [← hJ] at hW hQx hUF hUQ hUN
