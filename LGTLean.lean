@@ -442,6 +442,8 @@ import LGTLean.Examples.TorusFermionEnergy
 import LGTLean.Examples.TorusHeavyQuarks
 import LGTLean.Examples.TorusMatterAreaLaw
 import LGTLean.Examples.TorusPlaced
+import LGTLean.Examples.TorusReflectedSquares
+import LGTLean.Examples.TorusReflectionPositivity
 import LGTLean.Examples.TorusTermBalls
 import LGTLean.Examples.TorusTopologicalDegeneracy
 import LGTLean.Examples.TorusUnitCell
@@ -1133,6 +1135,8 @@ import LGTLean.Models.YangMills.StrongCouplingGap
 import LGTLean.Models.YangMills.StrongCouplingGroundVector
 import LGTLean.Models.YangMills.StrongCouplingSpectrum
 import LGTLean.Models.YangMills.SymmetryProjections
+import LGTLean.Models.YangMills.TorusHalves
+import LGTLean.Models.YangMills.TorusStaggeredSigns
 import LGTLean.Models.YangMills.TwistOperator
 import LGTLean.Models.YangMills.TwoColours
 import LGTLean.Models.YangMills.UnitaryStrongCoupling
@@ -1323,7 +1327,10 @@ import LGTLean.Net.InvariantSector
 import LGTLean.Net.IrreducibleSubspaces
 import LGTLean.Net.JacobiCounterexample
 import LGTLean.Net.KatoRellich
+import LGTLean.Net.KernelForest
 import LGTLean.Net.KernelOperator
+import LGTLean.Net.KernelReflection
+import LGTLean.Net.KernelTorusOrder
 import LGTLean.Net.LadderPhase
 import LGTLean.Net.LaplaceProduct
 import LGTLean.Net.LaplaceResolvent
