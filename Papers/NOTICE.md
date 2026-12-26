@@ -257,6 +257,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2512.16777v2](https://arxiv.org/abs/2512.16777v2) | Triangle Criterion: a mixed-state magic criterion with applications in distillation and detection | Zhenhuan Liu, Tobias Haug, Qi Ye, Zi-Wen Liu, Ingo Roth | `Version2.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2602.22336v2](https://arxiv.org/abs/2602.22336v2) | Basis-independent stabilizerness and maximally noisy magic states | Michael Zurel, Jack Davis | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2603.20792v5](https://arxiv.org/abs/2603.20792v5) | A Phase-Space Geometric Measure of Magic in Qubit Systems | Soumyojyoti Dutta,  Tushar | `main.tex` | CC BY 4.0 |
+| [arXiv:cond-mat/0508554v3](https://arxiv.org/abs/cond-mat/0508554v3) | Solving Gapped Hamiltonians Locally | M. B. Hastings | `proj3new.tex` | non-exclusive-distrib 1.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
