@@ -193,8 +193,8 @@ include hA hc
 /-- **The projections on isolated bands preserve the asymptotically local families**: if
 `w_i + w'_i` is asymptotically local, with `w_i` in the band and `w'_i` in the rest of `F_i`,
 then `w_i` is. -/
-theorem IsAsymptoticallyLocal.band_projection (hδ : 0 ≤ δ) (hγ : 0 < γ) (hδγ :
-4 * δ ≤ γ)     (hB : ∀ᶠ i in l, IsIsolatedBand (A i) (F i) (Ψ i) (lam i) δ γ)
+theorem IsAsymptoticallyLocal.band_projection (hδ : 0 ≤ δ) (hγ : 0 < γ) (hδγ : 4 * δ ≤ γ)
+    (hB : ∀ᶠ i in l, IsIsolatedBand (A i) (F i) (Ψ i) (lam i) δ γ)
     (hF : ∀ μ : ℝ, ∀ hμ : μ ≠ 0, ∀ᶠ i in l, ∀ w ∈ F i, (hA i).resolventI hμ w ∈ F i)
     {w w' : ∀ i, H i} (hw : ∀ i, w i ∈ bandSpan (Ψ i))
     (hw' : ∀ i, w' i ∈ F i ⊓ (bandSpan (Ψ i))ᗮ) {C : ℝ} (hC : ∀ᶠ i in l, ‖w i‖ + ‖w' i‖ ≤ C)

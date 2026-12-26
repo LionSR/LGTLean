@@ -18,7 +18,10 @@ as operators on the lattices, and for a number `e`:
 * the scalar products `⟨X Ω_i, Y Ω_i⟩` converge
   (`LGT.YangMills.IsLinkBasis.exists_tendsto_inner_localVector`);
 * the vectors `X Ω_i` are a common core of the operators `H_i - E_i - e`, in the sense of
-  `LGT.IsLocalCore` (`LGT.YangMills.IsLinkBasis.isLocalCore`).
+  `LGT.IsLocalCore` (`LGT.YangMills.IsLinkBasis.isLocalCore`);
+* approximate eigenvectors of `H_i - E_i` that are approximated by local operators, uniformly in
+  `i`, give approximate eigenvectors of the Hamiltonian of the infinite lattice
+  (`LGT.YangMills.IsLinkBasis.exists_mem_graph_of_isAsymptoticallyLocal`).
 
 The second statement follows from the essential self-adjointness of the Hamiltonian of the infinite
 lattice on the local vectors (`LGT.YangMills.IsLinkBasis.closure_infiniteVolumeHamiltonian`): a
@@ -217,14 +220,39 @@ private theorem IsLinkBasis.eventually_norm_localVector_le {Z : localOperators d
   rw [h8] at hi
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) hε.le two_ne_zero).1 hi
 
-/-- **The local vectors are a common core** of the operators `H_i - E_i - e`. -/
-theorem IsLinkBasis.isLocalCore {U : ∀ i, UnitaryFlow ℓ²((V i → Unit) × (E i → κ), ℂ)}
+/-- The norms of the vectors of a local operator converge to the norm in infinite volume. -/
+theorem IsLinkBasis.tendsto_norm_localVector {Z : localOperators d κ}
+    (X : quasiLocalStarAlgebra (IntLink d) κ) (hZX : Z.val = X.val) :
+    Tendsto (fun i ↦ ‖localVector o (η i) (Ω i) Z‖) l
+      (𝓝 ‖gnsVector (hb.infiniteVolumeFunctional hs) X‖) := by
+  have h2 := hb.tendsto_inner_localVector hs h hlen hcard hΩ hbox Z Z
+  have h3 : infiniteVolumeState T b o a β (star Z.val * Z.val) =
+      ((‖gnsVector (hb.infiniteVolumeFunctional hs) X‖ ^ 2 : ℝ) : ℂ) := by
+    rw [hZX]
+    exact apply_star_mul_self_eq (hb.infiniteVolumeFunctional hs) X
+  rw [h3] at h2
+  have h4 := ((Complex.continuous_re.tendsto _).comp h2).sqrt
+  rw [Complex.ofReal_re, Real.sqrt_sq (norm_nonneg _)] at h4
+  refine h4.congr fun i ↦ ?_
+  rw [Function.comp_apply]
+  exact (norm_eq_sqrt_re_inner (𝕜 := ℂ) (localVector o (η i) (Ω i) Z)).symm
+
+/-- **The core in infinite volume and on the finite lattices.** For a local operator `Y` there are
+local operators `O` and `C` such that `(H - e) O Ω = C Ω` in infinite volume and on all large
+lattices, with `C Ω + i m O Ω` close to `Y Ω`. -/
+theorem IsLinkBasis.exists_common_core {U : ∀ i, UnitaryFlow ℓ²((V i → Unit) × (E i → κ), ℂ)}
     (hUH : ∀ i, IsGeneratedBy (pureBasis b (V i) (E i)) (U i)
-      (pureHamiltonian T (Λ i) (fun _ ↦ a) (plaq i) fun _ ↦ β)) (e : ℝ) {m : ℝ} (hm : m ≠ 0) :
-    IsLocalCore l (fun i ↦ localVector o (η i) (Ω i))
-      (fun i ↦ (((U i).rotate (E₀ i)).rotate e).generator) m := by
+      (pureHamiltonian T (Λ i) (fun _ ↦ a) (plaq i) fun _ ↦ β)) (e : ℝ) {m : ℝ} (hm : m ≠ 0)
+    (Y : localOperators d κ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (O C : localOperators d κ) (x z : (hb.infiniteVolumeFunctional hs).GNS),
+      (x, z) ∈ ((hb.vacuumFlow hs).rotate e).generator.graph ∧
+      Tendsto (fun i ↦ ‖localVector o (η i) (Ω i) O‖) l (𝓝 ‖x‖) ∧
+      Tendsto (fun i ↦ ‖localVector o (η i) (Ω i) C‖) l (𝓝 ‖z‖) ∧
+      ∀ᶠ i in l, (localVector o (η i) (Ω i) O, localVector o (η i) (Ω i) C) ∈
+          (((U i).rotate (E₀ i)).rotate e).generator.graph ∧
+        ‖localVector o (η i) (Ω i) C + (m * Complex.I) • localVector o (η i) (Ω i) O -
+          localVector o (η i) (Ω i) Y‖ ≤ ε := by
   classical
-  intro Y ε hε
   obtain ⟨B₀, hB₀⟩ := mem_localOperators.1 Y.property
   let Y' : quasiLocalStarAlgebra (IntLink d) κ :=
     ⟨Y.val, LocalNet.region_le_quasiLocal _ _ hB₀⟩
@@ -238,23 +266,97 @@ theorem IsLinkBasis.isLocalCore {U : ∀ i, UnitaryFlow ℓ²((V i → Unit) × 
   let C : localOperators d κ := ⟨p.2.val, mem_localOperators.2 ⟨_, hCB⟩⟩
   let Z' : localOperators d κ := C - (e : ℂ) • O + (m * Complex.I) • O - Y
   have h5 := hb.eventually_norm_localVector_le hs h hlen hcard hΩ hbox (Z := Z') _ rfl hZ
-  refine ⟨O, C - (e : ℂ) • O, ?_⟩
-  filter_upwards [h5, eventually_forall_mem_range h hbox B] with i k1 k2
-  refine ⟨?_, ?_⟩
-  · have hH := isDiagonalAddTerms_couplingHamiltonian (Λ := Λ i) (noMatterBasis (V i)) μ hD hU
-      (noMatter (V i) D) (fun _ ↦ β) (plaq i) hb.haarInner_eq hb.casimir_eq fun _ ↦ a
-    have h6 := (hb.isBoundedCommutator_latticeOperator (h i) k2.1 hOB hK).mem_generator_graph
-      hH (hΩ i) (hUH i)
-    rw [← hC] at h6
-    have h7 := UnitaryFlow.mem_generator_graph_rotate e h6
-    rw [map_sub, map_smul]
-    exact h7
-  · have h6 : localVector o (η i) (Ω i) (C - (e : ℂ) • O) +
-        (m * Complex.I) • localVector o (η i) (Ω i) O - localVector o (η i) (Ω i) Y =
-          localVector o (η i) (Ω i) Z' := by
-      simp only [Z', map_sub, map_add, map_smul]
-    rw [h6]
-    exact k1
+  refine ⟨O, C - (e : ℂ) • O, gnsVector (hb.infiniteVolumeFunctional hs) p.1,
+    gnsVector (hb.infiniteVolumeFunctional hs) (p.2 - (e : ℂ) • p.1), ?_,
+    hb.tendsto_norm_localVector hs h hlen hcard hΩ hbox p.1 rfl,
+    hb.tendsto_norm_localVector hs h hlen hcard hΩ hbox (p.2 - (e : ℂ) • p.1) rfl, ?_⟩
+  · rw [map_sub, map_smul]
+    refine UnitaryFlow.mem_generator_graph_rotate e ?_
+    refine (LinearPMap.le_graph_iff.2 (hb.infiniteVolumeHamiltonian_le_generator hs)) ?_
+    rw [IsLinkBasis.infiniteVolumeHamiltonian,
+      (hb.isSymmetricRelation_localCommutators hs).graph_eq]
+    exact ⟨p, hp, rfl⟩
+  · filter_upwards [h5, eventually_forall_mem_range h hbox B] with i k1 k2
+    refine ⟨?_, ?_⟩
+    · have hH := isDiagonalAddTerms_couplingHamiltonian (Λ := Λ i) (noMatterBasis (V i)) μ hD hU
+        (noMatter (V i) D) (fun _ ↦ β) (plaq i) hb.haarInner_eq hb.casimir_eq fun _ ↦ a
+      have h6 := (hb.isBoundedCommutator_latticeOperator (h i) k2.1 hOB hK).mem_generator_graph
+        hH (hΩ i) (hUH i)
+      rw [← hC] at h6
+      have h7 := UnitaryFlow.mem_generator_graph_rotate e h6
+      rw [map_sub, map_smul]
+      exact h7
+    · have h6 : localVector o (η i) (Ω i) (C - (e : ℂ) • O) +
+          (m * Complex.I) • localVector o (η i) (Ω i) O - localVector o (η i) (Ω i) Y =
+            localVector o (η i) (Ω i) Z' := by
+        simp only [Z', map_sub, map_add, map_smul]
+      rw [h6]
+      exact k1
+
+/-- **The local vectors are a common core** of the operators `H_i - E_i - e`. -/
+theorem IsLinkBasis.isLocalCore {U : ∀ i, UnitaryFlow ℓ²((V i → Unit) × (E i → κ), ℂ)}
+    (hUH : ∀ i, IsGeneratedBy (pureBasis b (V i) (E i)) (U i)
+      (pureHamiltonian T (Λ i) (fun _ ↦ a) (plaq i) fun _ ↦ β)) (e : ℝ) {m : ℝ} (hm : m ≠ 0) :
+    IsLocalCore l (fun i ↦ localVector o (η i) (Ω i))
+      (fun i ↦ (((U i).rotate (E₀ i)).rotate e).generator) m := fun Y ε hε ↦ by
+  obtain ⟨O, C, -, -, -, -, -, h1⟩ :=
+    hb.exists_common_core hs h hlen hcard hΩ hbox hUH e hm Y hε
+  exact ⟨O, C, h1⟩
+
+/-- **Asymptotically local vectors in infinite volume.** If `y_i` and `y'_i = (H_i - E_i - e) y_i`
+are asymptotically local, with `r ≤ ‖y_i‖` and `‖y'_i‖ ≤ s` for all large lattices, then the
+Hamiltonian `H` of the infinite lattice has a vector `x` with `‖x‖ ≥ r - ε` and
+`‖(H - e) x‖ ≤ s + ε`. -/
+theorem IsLinkBasis.exists_mem_graph_of_isAsymptoticallyLocal [l.NeBot]
+    {U : ∀ i, UnitaryFlow ℓ²((V i → Unit) × (E i → κ), ℂ)}
+    (hUH : ∀ i, IsGeneratedBy (pureBasis b (V i) (E i)) (U i)
+      (pureHamiltonian T (Λ i) (fun _ ↦ a) (plaq i) fun _ ↦ β)) (e : ℝ)
+    {y y' : ∀ i, ℓ²((V i → Unit) × (E i → κ), ℂ)}
+    (hy : IsAsymptoticallyLocal l (fun i ↦ localVector o (η i) (Ω i)) y)
+    (hy' : IsAsymptoticallyLocal l (fun i ↦ localVector o (η i) (Ω i)) y')
+    (hyy' : ∀ᶠ i in l, (y i, y' i) ∈ (((U i).rotate (E₀ i)).rotate e).generator.graph) {r s : ℝ}
+    (hr : ∀ᶠ i in l, r ≤ ‖y i‖) (hs' : ∀ᶠ i in l, ‖y' i‖ ≤ s) {ε : ℝ} (hε : 0 < ε) :
+    ∃ x z, (x, z) ∈ ((hb.vacuumFlow hs).rotate e).generator.graph ∧ r - ε ≤ ‖x‖ ∧
+      ‖z‖ ≤ s + ε := by
+  obtain ⟨Y, hY⟩ := (hy'.add (hy.smul (((1 : ℝ) : ℂ) * Complex.I))) (ε / 4) (by positivity)
+  obtain ⟨O, C, x, z, h1, h2, h3, h4⟩ := hb.exists_common_core hs h hlen hcard hΩ hbox hUH e
+    one_ne_zero Y (ε := ε / 4) (by positivity)
+  have key : ∀ᶠ i in l, ‖localVector o (η i) (Ω i) O - y i‖ ≤ ε / 2 ∧
+      ‖localVector o (η i) (Ω i) C - y' i‖ ≤ ε := by
+    filter_upwards [hY, hyy', h4] with i k1 k2 k3
+    have hA := (((U i).rotate (E₀ i)).rotate e).isSelfAdjoint_generator
+    have k4 := Submodule.sub_mem _ k3.1 k2
+    set u := localVector o (η i) (Ω i) O - y i with hu
+    set w := localVector o (η i) (Ω i) C - y' i with hw
+    have k5 : ‖w + (((1 : ℝ) : ℂ) * Complex.I) • u‖ ≤ ε / 2 := by
+      have k6 : w + (((1 : ℝ) : ℂ) * Complex.I) • u =
+          (localVector o (η i) (Ω i) C + (((1 : ℝ) : ℂ) * Complex.I) •
+            localVector o (η i) (Ω i) O - localVector o (η i) (Ω i) Y) -
+          (y' i + (((1 : ℝ) : ℂ) * Complex.I) • y i - localVector o (η i) (Ω i) Y) := by
+        rw [hu, hw]
+        module
+      rw [k6]
+      exact (norm_sub_le _ _).trans (by linarith [k3.2, k1])
+    have k7 : ‖u‖ ≤ ε / 2 := by
+      have k8 := hA.mul_norm_resolventI_le one_ne_zero (w + (((1 : ℝ) : ℂ) * Complex.I) • u)
+      rw [hA.resolventI_apply_add one_ne_zero k4, abs_one, one_mul] at k8
+      exact k8.trans k5
+    refine ⟨k7, ?_⟩
+    have k9 : w = (w + (((1 : ℝ) : ℂ) * Complex.I) • u) - (((1 : ℝ) : ℂ) * Complex.I) • u := by
+      rw [add_sub_cancel_right]
+    rw [k9]
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_smul (((1 : ℝ) : ℂ) * Complex.I) u, norm_mul, Complex.norm_I, Complex.norm_real,
+      norm_one, one_mul, one_mul]
+    linarith
+  refine ⟨x, z, h1, ge_of_tendsto h2 ?_, le_of_tendsto h3 ?_⟩
+  · filter_upwards [key, hr] with i k1 k2
+    have k3 := norm_sub_norm_le (y i) (localVector o (η i) (Ω i) O)
+    rw [norm_sub_rev] at k3
+    linarith [k1.1]
+  · filter_upwards [key, hs'] with i k1 k2
+    have k3 := norm_sub_norm_le (localVector o (η i) (Ω i) C) (y' i)
+    linarith [k1.2]
 
 end Family
 
