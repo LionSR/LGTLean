@@ -811,6 +811,7 @@ two neighbouring columns. It is the map `Φ` of arXiv:2209.03109 (line 649), her
 | Two dimers between the layers in one column have `φ`, `φ'` with `|φ - φ'| < m` | `IsState.abs_chirality_sub_lt` |
 | **The word is conserved**, for every `m ≥ 1`, every length, every group where `a_φ`, `a_ψ` commute for `|φ - ψ| < m` | `Flip.word_eq`, `Connected.word_eq` |
 | **Circumference 4, length `12n`: `4^n` states with flux `0` and all `Q_φ = 0`, no two connected** | `exists_flux_free_family` |
+| Of the `8^k` ways to exchange `k` closed pieces, at most `32^{k/2}` give the same word (first step of the claim below) | `windowCount_sq_le`, from `productCount_sq_le` in `Net/PingPongCount.lean` |
 
 The family shows that the labels are incomplete without flux. It does not decide between weak and strong
 fragmentation, which is about the part of the states in the largest fragment.

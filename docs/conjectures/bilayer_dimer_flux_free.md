@@ -1,6 +1,7 @@
 # Strong fragmentation of the bilayer dimer model without flux: argument for checking
 
-**Status: argument on paper, with finite checks by computer.** Not in Lean, except where a theorem is named.
+**Status: argument on paper, with finite checks by computer.** In Lean are Fact 0 and section 2 (Lemmas 1 and 2, with
+`Γ` replaced by a quotient, see there). Sections 1 (for the windows of 18 columns), 3, 4 and 5 are not in Lean, and so the claim is not.
 Written to be checked by someone who has not seen the rest. The model and the literature are in
 `dynamics_candidates.md`, section on arXiv:2011.10055.
 
@@ -101,6 +102,12 @@ since the `f_b` have disjoint supports. Together `‖Σ_b e_b f‖ ≤ 2 √8 �
 
 *Proof.* The distribution of the product is `μ = u_0 E_1 u_1 E_2 ⋯ E_k δ_{u_k}` with `E_i` the averages of Lemma 1. The `u_i` keep the
 norm, so `‖μ‖ ≤ 2^{-k/2}`, and `μ(g) ≤ ‖μ‖`. ∎
+
+*In Lean:* `PingPong.energy_le` (Lemma 1 for any `n` elements with such sets, with `2 √n`), `productCount_sq_le`,
+`pingPong_eightWord` in `LGTLean/Net/PingPongCount.lean`, and `windowCount_sq_le` in
+`LGTLean/Models/BilayerDimer/WordCount.lean`: at most `32^{k/2}` of the `8^k` choices give the same element. There the group is
+`ℤ → F`, one copy of the free group for every `φ`, instead of `Γ`; the letters satisfy the same relations (`commute_allLetters`), so
+Fact 0 applies.
 
 (An earlier version of this step used the average of `x^{±1} y^{±1}` over the four signs, of norm `√(27/32)`, from the free
 multiplicative convolution of two arcsine laws. It is not needed.)
