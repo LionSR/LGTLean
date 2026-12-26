@@ -82,9 +82,10 @@ theorem exists_wall_form (h𝒞 : IsPatternSpace h₁ I 𝒞 n₀) (hJ₁ : 0 < 
       HasWeight (c - 4 * δ - 2 * Real.log M) v
         (7 * a + 5 * ((1100 * a / δ) ^ 2 * a) * J₁ / J₂ + d₁ / J₁) ∧
       IsEquivalent (fun x ↦ ∑ b, h₁ b x) U (∑ i, t i) (∑ X, V X + ∑ X, D X) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
-  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF, -, -⟩ :=
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h₁ I J₁ 𝒞 c (c - 4 * δ) (1100 * a / δ) U ∧ IsNearlyLocal 𝒞 (8 * a) U := by
+  obtain ⟨U, T', L, τ', k, ℓ, hs, hP, hℓ0, hL, hℓw, hU, hF, hql, hnl⟩ :=
     exists_flux_steps h𝒞 hJ₁ hh htb ht.isSelfAdjoint_termFamily ht.patternPart_termFamily hτ ha0 hδ
       ha 1 (by push_cast; linarith)
   have hDs : ∀ X, IsSelfAdjoint (D X) := fun X ↦ by
@@ -98,10 +99,11 @@ theorem exists_wall_form (h𝒞 : IsPatternSpace h₁ I 𝒞 n₀) (hJ₁ : 0 < 
     (fun X ↦ hasColumn_of_diagonal (hDg X) (hd X))
     (fun X ↦ by rw [hP X, ht.patternPart_commFamily_termFamily, hD2]) hℓ0 hL
   have hc' : c - 2 * ((1 : ℕ) + 1) * δ = c - 4 * δ := by push_cast; ring
-  rw [hc'] at hs hℓw
+  rw [hc'] at hs hℓw hql
   have hw := hasWeight_convertedSize hM hJ₁ hJ₂ hs.weight hs.creator_weight hℓw
     (hdw.mono hd0 (by linarith : c - 4 * δ ≤ c) le_rfl)
-  refine ⟨U, fun X ↦ T' X - D X, _, hconv, fun X ↦ (hs.isSelfAdjoint X).sub (hDs X), ?_, ?_, hF⟩
+  refine ⟨U, fun X ↦ T' X - D X, _, hconv, fun X ↦ (hs.isSelfAdjoint X).sub (hDs X), ?_, ?_, hF,
+    hql, hnl⟩
   · refine hw.mono hconv.nonneg le_rfl (le_of_eq ?_)
     ring
   · rw [Finset.sum_sub_distrib, sub_add_cancel, ← sum_termFamily (s := s) (t := t)]

@@ -144,6 +144,8 @@ import LGTLean.Examples.MPS.D10
 import LGTLean.Examples.MPS.GlobalSymmCounterexample
 import LGTLean.Examples.MPS.NonUnitaryGauge
 import LGTLean.Examples.MPS.SU2Gauss
+import LGTLean.Examples.MasslessVacua
+import LGTLean.Examples.MasslessVacuaTorus
 import LGTLean.Examples.MatterClustering
 import LGTLean.Examples.MatterLatticePlanar
 import LGTLean.Examples.MinMaxGroundState
@@ -303,7 +305,10 @@ import LGTLean.Examples.ParitySectorVacua
 import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
+import LGTLean.Examples.PatternTorus
+import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PatternWalls
+import LGTLean.Examples.PatternWallsUniform
 import LGTLean.Examples.PenaltyPlaquette
 import LGTLean.Examples.PenaltyPlaquetteCQED
 import LGTLean.Examples.PenaltyPlaquetteElectric
@@ -340,6 +345,7 @@ import LGTLean.Examples.SU2Half
 import LGTLean.Examples.SU2HalfGenerators
 import LGTLean.Examples.SU2HalfHyperfine
 import LGTLean.Examples.SU2Prepotential
+import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
@@ -2164,6 +2170,7 @@ import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
+import LGTLean.Reduction.TwoVacua
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation

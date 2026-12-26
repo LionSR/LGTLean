@@ -316,11 +316,18 @@ theorem IsQuarkModel.exists_wall_form (hm : IsQuarkModel n T plaq o ev a u C Je)
         (∑ X, W X + Q) ∧
       (∀ ψ x, Q ψ x = ((∑ b, patternEnergy Λ o u J Ji b x - ∑ b, patternEnergy Λ o u 0 Ji b x +
         E' : ℝ) : ℂ) * ψ x) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n))),
+      (∀ (F : Submodule ℂ (ConfigL2 (E ⊕ V) (κ × Finset n))),
         IsClosed (F : Set (ConfigL2 (E ⊕ V) (κ × Finset n))) →
         (∀ X, ∀ O ∈ symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
           (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
-            (energySymmetries b Λ o Cj) X, ∀ ψ ∈ F, O ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+            (energySymmetries b Λ o Cj) X, ∀ ψ ∈ F, O ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal (patternEnergy Λ o u 0 Ji) (patternSupport Λ) Je
+        (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
+          (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
+            (energySymmetries b Λ o Cj)) c₀ (c₀ - 4 * δ) (1100 * A / δ) U ∧
+      IsNearlyLocal (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
+        (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
+          (energySymmetries b Λ o Cj)) (8 * A) U := by
   classical
   let _ := rankOrder r
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU

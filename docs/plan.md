@@ -2888,7 +2888,32 @@ Stage 16, started:
   low states give an orthonormal basis of the low space in which `A` is diagonal with two values at a distance
   close to one, uniformly in the volume (`Reduction/OrderParameterValues.lean`,
   `LGT.FluxTail.IsGappedGroundSpaceOn.exists_separated_values`, to be moved to QICLean)
-- [ ] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections
+- [x] massless staggered quarks in the transformed frame: `H₀` with small local gauge-invariant corrections
+  that commute with the charge conjugation has two low gauge-invariant states, a gap above them, small local
+  energies in both, and two orthonormal combinations of them with separate values of the density at a vertex
+  (`Examples/PatternVacua.lean`, `LGT.YangMills.IsLinkBasis.exists_vacua_of_isBoundedFamily`;
+  `Reduction/TwoVacua.lean`, to be moved to QICLean)
+- [x] the transformation of the Hamiltonian with massless quarks to `H₀` with small local corrections, untruncated:
+  if `wallConstant · θ ≤ η a₀`, `θ = |t_e|`, a quasi-local unitary operator gives `Σ_e (a₀ E_e² + J w_e) + E' + Σ_X V_X`
+  with `V` of size `η` relative to the energy `J/N` of a wall; the constant does not contain the size of the lattice
+  (`Examples/PatternWalls.lean`, `Examples/PatternWallsUniform.lean`,
+  `LGT.YangMills.MatterSites.IsQuarkModel.exists_wall_form_of_le`; the steps in `Reduction/FluxSteps.lean` and
+  `Reduction/FluxWalls.lean`, the labels of the flux in `Models/YangMills/RepresentationLabels.lean`). The hypotheses are
+  those of `IsQuarkModel`, equal `|t_e|` and equal electric couplings, the moments of the link variable of `SU(N)`,
+  `N ≥ 3`, and a charge conjugation that commutes with the terms
+- [x] these hypotheses on the energies, the link variables and the supports for `SU(N)`, `N ≥ 3`, on the torus `(ℤ/L)^D`,
+  `L ≥ 2`, with constants that depend on `N` and `D` only (`Examples/PatternTorus.lean`,
+  `LGT.YangMills.MatterSites.exists_isQuarkModel_torus`)
+- [x] `SU(2)`, which is excluded there: the second order of the hopping term contains the hop of a baryon,
+  `-2 t² B†_x B_y + h.c.`, and is not diagonal (`Examples/SU2SecondOrder.lean`,
+  `LGT.GaugeSystem.corner_hopTerm_mul_hopTerm_two`)
+- [x] **two vacua and a gap for massless quarks at strong coupling, untruncated**: for `SU(N)`, `N ≥ 3`, on `(ℤ/L)^D`,
+  `D ≥ 1`, `L` even and large, real hopping amplitudes `|t_e| = θ ≤ x₀ a`, `|β_p| ≤ K θ`: two low energies on the
+  gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D j`,
+  `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
+  (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
+- [ ] the area law for a selected vacuum of massless quarks in two dimensions, from this and the area law for a
+  Hamiltonian with additional local terms
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`

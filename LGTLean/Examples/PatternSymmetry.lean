@@ -76,6 +76,26 @@ private theorem eq_of_gaugeL2_ne_zero (hl : ∀ g, IsAdjoint b (leftHom D g) (le
   exact (elementsIn_of_diagonal hQ h4 x y h5).trans (one_mul _)
 
 include hl hr hU in
+/-- The gauge transformations do not change the numbers of fermions. -/
+theorem card_eq_of_gaugeL2_ne_zero (g : V → G) {x y : E ⊕ V → κ × Finset n}
+    (hxy : 𝐔 g (ketL2 y) x ≠ 0) (v : V) : (x (.inr v)).2.card = (y (.inr v)).2.card := by
+  have h1 : ∀ k, matterAlg E b (FermionFock.basis n) v (FermionFock.totalNumber n) (𝐁 k) =
+      ((k (.inr v)).2.card : ℂ) • 𝐁 k := fun k ↦ by
+    refine (isFactorAction_siteAction (b.tensorProduct (FermionFock.basis n))
+      (Sum.inr v)).apply_of_eigen (A := (FermionFock.totalNumber n).lTensor _)
+      (a := fun x ↦ (x.2.card : ℂ)) (fun x ↦ ?_) k
+    rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul, FermionFock.totalNumber_basis,
+      TensorProduct.tmul_smul]
+  have h2 := eq_of_gaugeL2_ne_zero hl hr hU h1
+    (fun e g h ↦ (commute_linkAlg_matterAlg _ _ e v _ _).symm) (fun v' g ↦ ?_) g hxy
+  · exact_mod_cast h2
+  · by_cases hv : v = v'
+    · subst hv
+      exact (FermionFock.commute_totalNumber_secondQ (D g)).map
+        (matterAlg E b (FermionFock.basis n) v)
+    · exact commute_matterAlg _ _ hv _ _
+
+include hl hr hU in
 /-- **The gauge transformations are symmetries of the energies.** -/
 theorem isEnergySymmetry_gaugeL2
     (hu : ∀ f e g, Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (leftHom D g) ∧
@@ -107,21 +127,7 @@ theorem isEnergySymmetry_gaugeL2
       · subst he
         exact ((hu f e g).1.mul_right (hu f e h).2).map (linkAlg V b (FermionFock.basis n) e)
       · exact commute_linkAlg _ _ he _ _
-  · have h1 : ∀ k, matterAlg E b (FermionFock.basis n) v (FermionFock.totalNumber n) (𝐁 k) =
-        ((k (.inr v)).2.card : ℂ) • 𝐁 k := fun k ↦ by
-      refine (isFactorAction_siteAction (b.tensorProduct (FermionFock.basis n))
-        (Sum.inr v)).apply_of_eigen (A := (FermionFock.totalNumber n).lTensor _)
-        (a := fun x ↦ (x.2.card : ℂ)) (fun x ↦ ?_) k
-      rw [Module.Basis.tensorProduct_apply, LinearMap.lTensor_tmul, FermionFock.totalNumber_basis,
-        TensorProduct.tmul_smul]
-    have h2 := eq_of_gaugeL2_ne_zero hl hr hU h1
-      (fun e g h ↦ (commute_linkAlg_matterAlg _ _ e v _ _).symm) (fun v' g ↦ ?_) g hxy
-    · exact_mod_cast h2
-    · by_cases hv : v = v'
-      · subst hv
-        exact (FermionFock.commute_totalNumber_secondQ (D g)).map
-          (matterAlg E b (FermionFock.basis n) v)
-      · exact commute_matterAlg _ _ hv _ _
+  · exact card_eq_of_gaugeL2_ne_zero hl hr hU g hxy v
 
 omit [Fintype V] [Fintype E] in
 /-- The sign of an idle factor on a configuration. -/
