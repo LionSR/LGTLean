@@ -2594,6 +2594,7 @@ import LGTLean.Reduction.LocalDynamics
 import LGTLean.Reduction.LocalExcitation
 import LGTLean.Reduction.LocalHamiltonian
 import LGTLean.Reduction.LocalObservable
+import LGTLean.Reduction.LocalPatterns
 import LGTLean.Reduction.LocalPerturbation
 import LGTLean.Reduction.LocalRelativeEvolution
 import LGTLean.Reduction.LocalShiftSystem
