@@ -1353,6 +1353,7 @@ import LGTLean.Models.YangMills.LinkBasisChange
 import LGTLean.Models.YangMills.LinkPermutation
 import LGTLean.Models.YangMills.LinkPicture
 import LGTLean.Models.YangMills.LinkSectors
+import LGTLean.Models.YangMills.LocalCoreLimit
 import LGTLean.Models.YangMills.LocalInteraction
 import LGTLean.Models.YangMills.LoopCharacters
 import LGTLean.Models.YangMills.LoopHeights
