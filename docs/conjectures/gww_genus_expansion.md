@@ -51,6 +51,11 @@ The first three are classical. No source was found for the fourth in this form; 
 
 ## Open
 
-* The asymptotic statement: for fixed `g > 1` the integral has the expansion given by the formal series as `N → ∞`. What is
-  missing is an a priori expansion of `α_N` with remainder; the recursion then determines its coefficients.
+* The asymptotic statement: for fixed `g > 1` the integral has the expansion given by the formal series as `N → ∞`.
+  Proved in Lean towards it (`Examples/OneLink/PlaquetteBounds.lean`): `0 < α_n ≤ 1` and `1 − n/x ≤ α_n` for `x > 0`
+  (`plaqAlpha_pos`, `plaqAlpha_le_one`, `le_plaqAlpha`). Plan for the rest, on paper only. Let `φ_n` be the formal series cut
+  at order `K`. It solves the recursion up to `O(h^{K+1})`, uniformly for `n/x ≤ 1−δ`, and `φ_0 = 1`. The error `e_n = α_n − φ_n`
+  satisfies `e_{n+1} + e_{n−1} = c_n e_n + O(h^{K+1})`, `c_n = 2ξ(1+α_nφ_n)/((1−α_n²)(1−φ_n²))`. By the lower bound
+  `c_n ≥ 2 + ε` for small `h`. So `|e_n| ≤ C h^{K+1} + 2 q^{M−n}`, `q < 1`, `M` the integer part of `(1−δ)x`. At `n = N` with
+  `1/g < 1−δ` the second term is exponentially small.
 * The corresponding forms for `W_k`, `k ≥ 4`, which the source mentions without writing them.
