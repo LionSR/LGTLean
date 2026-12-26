@@ -58,15 +58,16 @@ theorem two_mul_re_basisInner_le (x y : F) {η : ℝ} (hη : 0 < η) :
   have h2 : normSq b x / η * η = normSq b x := div_mul_cancel₀ _ hη.ne'
   nlinarith
 
-variable (hb : ∀ v a, IsAdjoint b (c v a) (cd v a)) (h : IsFermion cd c Ω)
-include hb h
-
-theorem normSq_c_add_normSq_cd (v : V) (a : Fin 2) (x : F) :
+theorem normSq_c_add_normSq_cd {α : Type*} {cd c : V → α → Module.End ℂ F}
+    (hb : ∀ v a, IsAdjoint b (c v a) (cd v a)) (h : IsFermion cd c Ω) (v : V) (a : α) (x : F) :
     normSq b (c v a x) + normSq b (cd v a x) = normSq b x := by
   have h1 := LinearMap.congr_fun (h.c_cd_self v a) x
   simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
   rw [normSq, normSq, hb, (hb v a).symm, h1, map_sub, normSq, Complex.sub_re]
   ring
+
+variable (hb : ∀ v a, IsAdjoint b (c v a) (cd v a)) (h : IsFermion cd c Ω)
+include hb h
 
 /-- **The norm of a hop is at most two.** -/
 theorem normSq_fermionHop_le (u v : V) (x : F) :

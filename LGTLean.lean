@@ -487,6 +487,7 @@ import LGTLean.Examples.SU2Prepotential
 import LGTLean.Examples.SU2SecondOrder
 import LGTLean.Examples.SU2StringBreaking
 import LGTLean.Examples.SUNChainGroundState
+import LGTLean.Examples.SUNStringBreaking
 import LGTLean.Examples.SchwingerBosons
 import LGTLean.Examples.ScreenedCharges
 import LGTLean.Examples.SeamBox
@@ -2724,6 +2725,8 @@ import LGTLean.Reduction.StripGroundState
 import LGTLean.Reduction.StripHops
 import LGTLean.Reduction.StripPaths
 import LGTLean.Reduction.StripRepresentation
+import LGTLean.Reduction.StripString
+import LGTLean.Reduction.StripStringBreaking
 import LGTLean.Reduction.StripTop
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
