@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Examples.SiteGroundState
 import LGTLean.Net.LowEigenspace
 import LGTLean.Reduction.LowStatesCut
+import LGTLean.Reduction.SectorBounds
 
 /-!
 # From several low states in the site picture to the Hamiltonian on the gauge-invariant states
@@ -254,6 +255,22 @@ private theorem apply_sub_smul {A : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ
   by_cases hx : MatterSites.totalNumber Finset.card x = N₁
   · rw [hx]; push_cast; ring
   · rw [hψ x hx]; ring
+
+/-- **A lower bound in a sector** is one of the energies of its states for the masses `m_v`. -/
+theorem _root_.LGT.FluxTail.HasEnergyBound.le_of_mem_quarkEnergies {e₀ e : ℝ}
+    (h : HasEnergyBound (physicalSubspace b (basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
+        numberSubspace κ V E Finset.card N₁)
+      (MatterLattice.latticeEnergy ev (fun _ ↦ a₀) fun v S ↦ (m v - s) * S.card)
+      (∑ i, quarkTerm b Λ plaq β t r i) e₀)
+    (he : e ∈ quarkEnergies b ev o Λ plaq β t a₀ m r N₁) : e₀ + s * N₁ ≤ e := by
+  obtain ⟨ψ, hψ, hψ1, φ, hφ, rfl⟩ := he
+  have h1 := h ψ hψ hψ1 (φ - ((s * N₁ : ℝ) : ℂ) • ψ) fun x ↦ by
+    have h2 := apply_sub_smul (A := 0) (s := s) hψ.2 hφ x
+    simpa using h2
+  rw [sub_add_eq_add_sub, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ1,
+    Complex.sub_re] at h1
+  simp only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow, mul_one, Complex.ofReal_re] at h1
+  linarith
 
 include hΨ
 

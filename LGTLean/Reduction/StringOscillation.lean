@@ -16,13 +16,15 @@ times.
   and of the broken string are those of two levels with a frequency `Ω` and a detuning `δ`, up to an
   error of the order `θ² / a²` that does not depend on the time, and `δ` is `2 M - k a` up to
   `θ² / a`.
+* `LGT.StringBreaking.IsModel.exists_resonance`: the two levels at the resonance.
 * `LGT.StringBreaking.IsModel.exists_oscillation`: **at the resonance the string breaks and forms
   again**, with the probabilities `sin² (Ω t)` and `cos² (Ω t)`, and
 
   `θ₀ (θ₀ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ 2 a (6 θ / (a - 12 θ))^k`.
 
 Both bounds of `Ω` are of the order `k` in the hopping amplitude. The lower one has the mass `M`, of
-the order `k a`, in the place of the energy `a` of one link in the upper one.
+the order `k a`, in the place of the energy `a` of one link in the upper one. For one colour the
+upper bound with the mass is `LGT.PairChain.exists_oscillation`.
 
 The statements mention no gauge theory; the file moves to QICLean.
 -/
@@ -269,36 +271,33 @@ theorem splitting_le (hk3 : 3 ≤ k) (hk : k % 2 = 1) (ha : 0 < a) (hθ : 0 < θ
   have hG := sub_nonneg.2 h2.le
   nlinarith
 
-/-- **At the resonance the string breaks and forms again.** Let `k ≥ 3` be odd and `θ ≤ a / 20`. Let
-`k` steps with amplitudes of at least `θ₀` lead from the string to the broken string, through
-configurations with an energy of at most `k a + 4 M`, let `F` change by at most one with each hop,
-from `k` at the string to zero at the broken string, and let the ground states vanish nowhere. There
-are a mass `M` with `|2 M - k a| ≤ 40 θ² / a` and a frequency `Ω` with
-
-`θ₀ (θ₀ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ 2 a (6 θ / (a - 12 θ))^k`
-
-such that at every time `t` the probability of the broken string is `sin² (Ω t)` up to
-`288 θ² / a²`, and that of the string is `cos² (Ω t)` up to `576 θ² / a²`. -/
-theorem exists_oscillation (hk3 : 3 ≤ k) (hk : k % 2 = 1) (ha : 0 < a) (hθ : 0 < θ)
+/-- **The two levels at the resonance.** Let `k ≥ 3` and `θ ≤ a / 20`, let `k` steps with
+amplitudes of at least `θ₀` lead from the string to the broken string, through configurations with
+an energy of at most `k a + 4 M`, and let the ground states vanish nowhere. There is a mass `M` with
+`|2 M - k a| ≤ 40 θ² / a` at which the ground state `φ` has the same weight at both, and with the
+two lowest energies `E`, `E'` the string breaks and forms again with the frequency
+`Ω = (E' - E) / 2 ≥ θ₀ (θ₀ / (5 M))^{k - 1} / (2 k)`, at all times up to an error of the second
+order. -/
+theorem exists_resonance (hk3 : 3 ≤ k) (ha : 0 < a) (hθ : 0 < θ)
     (hθa : θ ≤ a / 20) {θ₀ : ℝ} (hθ₀ : 0 < θ₀) {p : ℕ → X} (hp : Set.InjOn p (Set.Iic k))
     (hpS : p 0 = S) (hpB : p k = B) (hstep : ∀ i < k, θ₀ ≤ h (p i) (p (i + 1)))
-    (hdiag : ∀ {M : ℝ}, 0 ≤ M → ∀ i ≤ k, A (p i) + M * n (p i) ≤ k * a + 4 * M) {F : X → ℕ}
-    (hFS : F S = k) (hFB : F B = 0) (hF : ∀ x y, h x y ≠ 0 → F x ≤ F y + 1)
+    (hdiag : ∀ {M : ℝ}, 0 ≤ M → ∀ i ≤ k, A (p i) + M * n (p i) ≤ k * a + 4 * M)
     (hpos : ∀ {M E : ℝ} {φ : X → ℝ}, IsGroundState (ham A n h M) E φ → (∀ x, 0 ≤ φ x) →
       ∀ x, 0 < φ x) :
-    ∃ M Ω : ℝ, |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧
-      θ₀ * (θ₀ / (5 * M)) ^ (k - 1) / (2 * k) ≤ Ω ∧
-      Ω ≤ 2 * a * (6 * θ / (a - 12 * θ)) ^ k ∧ ∀ t : ℝ,
+    ∃ M E E' φ φ', |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧ |2 * M - k * a| ≤ a / 10 ∧
+      IsTwoLevel (ham A n h M) S B (18 * θ ^ 2 / a) (a / 2) E E' φ φ' ∧ (∀ x, 0 < φ x) ∧
+      φ S = φ B ∧ θ₀ * (θ₀ / (5 * M)) ^ (k - 1) / (2 * k) ≤ (E' - E) / 2 ∧ ∀ t : ℝ,
         |‖NormedSpace.exp ((t : ℂ) • (-Complex.I • (ham A n h M).map Complex.ofReal)) B S‖ ^ 2 -
-          Real.sin (Ω * t) ^ 2| ≤ 288 * (θ / a) ^ 2 ∧
+          Real.sin ((E' - E) / 2 * t) ^ 2| ≤ 288 * (θ / a) ^ 2 ∧
         |‖NormedSpace.exp ((t : ℂ) • (-Complex.I • (ham A n h M).map Complex.ofReal)) S S‖ ^ 2 -
-          Real.cos (Ω * t) ^ 2| ≤ 576 * (θ / a) ^ 2 := by
+          Real.cos ((E' - E) / 2 * t) ^ 2| ≤ 576 * (θ / a) ^ 2 := by
   obtain ⟨M, E, φ, hMδ, hφ, h0, heq⟩ := hm.exists_equal_weights hk3 ha hθ hθa
   have hs := hm.isSymm_ham M
   have h0 := hpos hφ h0
-  have hM : |2 * M - k * a| ≤ a / 4 := hMδ.trans (by
+  have hM' : |2 * M - k * a| ≤ a / 10 := hMδ.trans (by
     rw [div_le_iff₀ ha]
     nlinarith)
+  have hM : |2 * M - k * a| ≤ a / 4 := by linarith
   obtain ⟨E', φ', h2⟩ := hm.exists_isTwoLevel hk3 ha hθ hM hφ h0
   have he := le_of_half_mul_le ha hθ (h2.outside_le hs).1
   obtain ⟨hM0, hκ⟩ := constant_le (θ := θ) hk3 ha hM
@@ -320,7 +319,7 @@ theorem exists_oscillation (hk3 : 3 ≤ k) (hk : k % 2 = 1) (ha : 0 < a) (hθ : 
     · simp [hz]
     · field_simp
       simp
-  refine ⟨M, (E' - E) / 2, hMδ, ?_, ?_, fun t ↦ ⟨?_, ?_⟩⟩
+  refine ⟨M, E, E', φ, φ', hMδ, hM', h2, h0, heq, ?_, fun t ↦ ⟨?_, ?_⟩⟩
   · have hdiff : 1 ≤ (φ' (p 0) - φ' (p k)) ^ 2 := by
       rw [hpS, hpB]
       obtain ⟨g1, g2, g3⟩ := outside_bounds hφ.normalized h2.normalized h2.orthogonal hm.ne
@@ -373,16 +372,45 @@ theorem exists_oscillation (hk3 : 3 ≤ k) (hk : k % 2 = 1) (ha : 0 < a) (hθ : 
     rw [div_le_iff₀ (by positivity)]
     have := le_mul_of_one_le_right hc0.le hdiff
     linarith
-  · have h3 := hm.splitting_le hk3 hk ha hθ hθa hM h2 (fun x ↦ (h0 x).le) heq hFS hFB hF
-    have h4 : 0 ≤ a * (6 * θ / (a - 12 * θ)) ^ k :=
-      mul_nonneg ha.le (pow_nonneg (div_nonneg (by positivity) (by linarith)) _)
-    linarith
   · have h3 := h2.abs_transition_sub_le hs t
     rw [hfac] at h3
     linarith
   · have h3 := h2.abs_return_sub_le hs t
     rw [hfac, ← Real.cos_sq'] at h3
     linarith
+
+/-- **At the resonance the string breaks and forms again.** Let `k ≥ 3` be odd and `θ ≤ a / 20`. Let
+`k` steps with amplitudes of at least `θ₀` lead from the string to the broken string, through
+configurations with an energy of at most `k a + 4 M`, let `F` change by at most one with each hop,
+from `k` at the string to zero at the broken string, and let the ground states vanish nowhere. There
+are a mass `M` with `|2 M - k a| ≤ 40 θ² / a` and a frequency `Ω` with
+
+`θ₀ (θ₀ / (5 M))^{k - 1} / (2 k) ≤ Ω ≤ 2 a (6 θ / (a - 12 θ))^k`
+
+such that at every time `t` the probability of the broken string is `sin² (Ω t)` up to
+`288 θ² / a²`, and that of the string is `cos² (Ω t)` up to `576 θ² / a²`. -/
+theorem exists_oscillation (hk3 : 3 ≤ k) (hk : k % 2 = 1) (ha : 0 < a) (hθ : 0 < θ)
+    (hθa : θ ≤ a / 20) {θ₀ : ℝ} (hθ₀ : 0 < θ₀) {p : ℕ → X} (hp : Set.InjOn p (Set.Iic k))
+    (hpS : p 0 = S) (hpB : p k = B) (hstep : ∀ i < k, θ₀ ≤ h (p i) (p (i + 1)))
+    (hdiag : ∀ {M : ℝ}, 0 ≤ M → ∀ i ≤ k, A (p i) + M * n (p i) ≤ k * a + 4 * M) {F : X → ℕ}
+    (hFS : F S = k) (hFB : F B = 0) (hF : ∀ x y, h x y ≠ 0 → F x ≤ F y + 1)
+    (hpos : ∀ {M E : ℝ} {φ : X → ℝ}, IsGroundState (ham A n h M) E φ → (∀ x, 0 ≤ φ x) →
+      ∀ x, 0 < φ x) :
+    ∃ M Ω : ℝ, |2 * M - k * a| ≤ 40 * θ ^ 2 / a ∧
+      θ₀ * (θ₀ / (5 * M)) ^ (k - 1) / (2 * k) ≤ Ω ∧
+      Ω ≤ 2 * a * (6 * θ / (a - 12 * θ)) ^ k ∧ ∀ t : ℝ,
+        |‖NormedSpace.exp ((t : ℂ) • (-Complex.I • (ham A n h M).map Complex.ofReal)) B S‖ ^ 2 -
+          Real.sin (Ω * t) ^ 2| ≤ 288 * (θ / a) ^ 2 ∧
+        |‖NormedSpace.exp ((t : ℂ) • (-Complex.I • (ham A n h M).map Complex.ofReal)) S S‖ ^ 2 -
+          Real.cos (Ω * t) ^ 2| ≤ 576 * (θ / a) ^ 2 := by
+  obtain ⟨M, E, E', φ, φ', h1, h2, h3, h0, heq, h4, h5⟩ :=
+    hm.exists_resonance hk3 ha hθ hθa hθ₀ hp hpS hpB hstep hdiag hpos
+  refine ⟨M, (E' - E) / 2, h1, h4, ?_, h5⟩
+  have h6 := hm.splitting_le hk3 hk ha hθ hθa (h2.trans (by linarith)) h3 (fun x ↦ (h0 x).le) heq
+    hFS hFB hF
+  have h7 : 0 ≤ a * (6 * θ / (a - 12 * θ)) ^ k :=
+    mul_nonneg ha.le (pow_nonneg (div_nonneg (by positivity) (by linarith)) _)
+  linarith
 
 end IsModel
 

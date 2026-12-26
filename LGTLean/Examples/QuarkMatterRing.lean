@@ -74,10 +74,10 @@ private theorem colour_add_nat (v : Fin 1 → ZMod L) (k : ℕ) :
     · have h2 : (k + 1) % 2 = 0 := by omega
       simp [h, h2]
 
-/-- **The ring `ℤ/L` with `4 ∣ L`**, with the translation by two sites. -/
-theorem isRing_torus [NeZero L] (hL : 4 ∣ L) :
-    IsRing (hypercubicTorus L 1) s (Equiv.addRight fun _ ↦ 2) (ringLink 0) (ringLink 1)
-      (ringFilling hL) := by
+/-- **The ring `ℤ/L`, `L ≥ 3`**, with the translation by two sites. The colouring exists for even
+`L` only. -/
+theorem isWallRing_torus [NeZero L] (hL : 3 ≤ L) :
+    IsWallRing (hypercubicTorus L 1) s (Equiv.addRight fun _ ↦ 2) (ringLink 0) (ringLink 1) := by
   have hsrc : ∀ (a : ZMod L) v, (hypercubicTorus L 1).src (ringLink a v) = fun i ↦ v i + a :=
     fun a v ↦ rfl
   have hdst : ∀ e : (Fin 1 → ZMod L) × Fin 1,
@@ -108,7 +108,7 @@ theorem isRing_torus [NeZero L] (hL : 4 ∣ L) :
       injective := fun v v' hv hv' h ↦ ?_
       sublattice := fun v ↦ ?_
       transitive := fun v v' hv hv' ↦ ?_
-      alternating := fun v _ ↦ ?_ }
+      apply_ne := fun v _ h ↦ ?_ }
   · rw [hF1 v hv, fullEnd] at he
     obtain ⟨x, j⟩ := e
     obtain rfl : j = 0 := Subsingleton.elim _ _
@@ -153,7 +153,20 @@ theorem isRing_torus [NeZero L] (hL : 4 ∣ L) :
         change v 0 + ((2 * m : ℕ) : ZMod L) + 2 = v 0 + ((2 * (m + 1) : ℕ) : ZMod L)
         push_cast; ring
     rw [h4, h1, Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero h3)]
-  · have h1 : ZMod.castHom hL (ZMod 4) (((Equiv.addRight fun _ : Fin 1 ↦ (2 : ZMod L)) v) 0) =
+  · have h1 : v 0 + 2 = v 0 := congrFun h 0
+    have h2 : ((2 : ℕ) : ZMod L) = 0 := by
+      rw [add_eq_left] at h1
+      exact h1
+    have h3 := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff _ _).1 h2)
+    omega
+
+/-- **The ring `ℤ/L` with `4 ∣ L`** has the alternating filling. -/
+theorem isRing_torus [NeZero L] (hL : 4 ∣ L) :
+    IsRing (hypercubicTorus L 1) s (Equiv.addRight fun _ ↦ 2) (ringLink 0) (ringLink 1)
+      (ringFilling hL) where
+  toIsWallRing := isWallRing_torus hs (by have := Nat.le_of_dvd (NeZero.pos L) hL; omega)
+  alternating v _ := by
+    have h1 : ZMod.castHom hL (ZMod 4) (((Equiv.addRight fun _ : Fin 1 ↦ (2 : ZMod L)) v) 0) =
         ZMod.castHom hL (ZMod 4) (v 0) + 2 := by
       change ZMod.castHom hL (ZMod 4) (v 0 + 2) = _
       rw [map_add, map_ofNat]
@@ -191,7 +204,7 @@ variable {G : Type*} [Group G] {n : Type*} [Fintype n] [LinearOrder n] {D : G �
 /-- **The energies of the fillings of a ring as energies of walls**, with `h = N ξ - κ₁`. -/
 theorem HasFillingEnergy.wall (hE : HasFillingEnergy r hm b plaq β t κ₁ W)
     (hq : ∀ x, s x = false → (Finset.univ.filter fun e ↦ freeEnd Λ s e = x).card = 2)
-    {σ : Equiv.Perm V} {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀) (ξ : ℝ)
+    {σ : Equiv.Perm V} {e₁ e₂ : V → E} (hR : IsWallRing Λ s σ e₁ e₂) (ξ : ℝ)
     (ν : V → Bool) :
     fillingEnergy b plaq β t r hm ν - ξ * (Fintype.card n * fullNumber s ν) =
       fillingEnergy b plaq β t r hm (fun _ ↦ false) -

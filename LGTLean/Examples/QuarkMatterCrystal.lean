@@ -77,7 +77,7 @@ namespace YangMills
 open RepFunctions GaugeSystem MatterSites FermionFock
 
 /-- The numbers in the proof. -/
-private theorem crystal_bounds {N a₁ K K' Δ θ τ R h κ₁ : ℝ} (hN : 1 ≤ N) (hK : 0 < K)
+theorem crystal_bounds {N a₁ K K' Δ θ τ R h κ₁ : ℝ} (hN : 1 ≤ N) (hK : 0 < K)
     (hK' : 0 < K') (hΔ : 0 < Δ) (hθ : 0 < θ) (ha₁ : 0 < a₁) (hτ0 : 0 ≤ τ) (hτ : τ ≤ θ)
     (hR : R ≤ 3 * N / Δ ^ 3) {x₀ : ℝ} (hx₀ : 0 < x₀) (h0 : x₀ ≤ 1)
     (h1 : x₀ ≤ a₁ / (4 * K')) (h2 : x₀ ≤ a₁ / (208 * K)) (h3 : x₀ ≤ a₁ / (48 * N))
@@ -87,7 +87,8 @@ private theorem crystal_bounds {N a₁ K K' Δ θ τ R h κ₁ : ℝ} (hN : 1 �
     K' * θ / (Δ / 4) ≤ a₁ ∧ |h + κ₁| ≤ a₁ * (Δ / 4) ∧
       0 < min (h / 2) (R * τ ^ 4 - h / 2) ∧
       min (h / 2) (R * τ ^ 4 - h / 2) ≤ a₁ * (Δ / 4) ∧
-      (K' * θ / (Δ / 4)) ^ 5 * (Δ / 4) ≤ a₁ * min (h / 2) (R * τ ^ 4 - h / 2) := by
+      (K' * θ / (Δ / 4)) ^ 5 * (Δ / 4) ≤ a₁ * min (h / 2) (R * τ ^ 4 - h / 2) ∧
+      R * τ ^ 4 ≤ a₁ * (Δ / 4) := by
   have hN0 : 0 < N := by linarith
   have h1' := (le_div_iff₀ (by positivity)).1 h1
   have h2' := (le_div_iff₀ (by positivity)).1 h2
@@ -124,7 +125,7 @@ private theorem crystal_bounds {N a₁ K K' Δ θ τ R h κ₁ : ℝ} (hN : 1 �
     nlinarith [mul_le_mul_of_nonneg_left hle hK.le]
   have hκ' := abs_le.1 (hκ.trans hKθ)
   have haΔ : 0 < a₁ * Δ := by positivity
-  refine ⟨?_, abs_le.2 ⟨by linarith [hκ'.1], by linarith [hκ'.2]⟩, hJ₂0, by linarith, ?_⟩
+  refine ⟨?_, abs_le.2 ⟨by linarith [hκ'.1], by linarith [hκ'.2]⟩, hJ₂0, by linarith, ?_, by linarith⟩
   · rw [div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_left hle hK'.le]
   · have h6 : (K' * θ / (Δ / 4)) ^ 5 * (Δ / 4) = 256 * K' ^ 5 * (θ ^ 5 / Δ ^ 4) := by
@@ -307,7 +308,7 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
   have hΔ : 0 < Δ := lt_min hσ0 hM
   have hRle := repulsion_le (n := Fin N) hΔ (min_le_left σ M) (by linarith : 0 ≤ 2 * M)
   rw [Fintype.card_fin] at hRle
-  obtain ⟨h1, h2, h3, h4, h5⟩ := crystal_bounds hN1 hK hK' hΔ hθ ha₁ hτ0 hτ hRle hx₀0
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ := crystal_bounds hN1 hK hK' hΔ hθ ha₁ hτ0 hτ hRle hx₀0
     (min_le_left _ _) (hx₀'.trans ((min_le_left _ _).trans (min_le_left _ _)))
     (hx₀'.trans ((min_le_left _ _).trans (min_le_right _ _)))
     (hx₀'.trans ((min_le_right _ _).trans (min_le_left _ _)))
@@ -363,7 +364,7 @@ theorem IsQuarkLinkBasis.exists_crystal_ring (hN : 3 ≤ N) (hT : IsColourBasis 
       rwa [show (Fintype.card (Fin N) : ℝ) * (s' - M) = h + κ₁ by linarith])
     h3 h4 (min_le_left _ _) (min_le_right _ _) h5
     (fun ν ↦ by
-      have h6 := hmod.filling.wall (card_freeEnd_torus hs hL3) hR (s' - M) ν
+      have h6 := hmod.filling.wall (card_freeEnd_torus hs hL3) hR.toIsWallRing (s' - M) ν
       rw [hhξ] at h6
       exact h6) rfl
     (by rw [← hη, hmin]; exact mul_lt_mul_of_pos_right hLε (by linarith))

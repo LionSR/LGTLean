@@ -104,9 +104,9 @@ theorem eq_not_of_wallValue {a a' : Bool} (hh : 0 < h / 2) (hW : 0 < W - h / 2)
 
 variable (Λ s) in
 /-- **A ring**: the vertices of the free sublattice are permuted transitively by `σ`; between `v`
-and `σ v` there is one vertex of the other sublattice, with the links `e₁ v` to `v` and `e₂ v` to
-`σ v` and no others; and the filling `ν₀` alternates. -/
-structure IsRing (σ : Equiv.Perm V) (e₁ e₂ : V → E) (ν₀ : V → Bool) : Prop where
+and `σ v ≠ v` there is one vertex of the other sublattice, with the links `e₁ v` to `v` and `e₂ v`
+to `σ v` and no others. The number of the free vertices may be odd. -/
+structure IsWallRing (σ : Equiv.Perm V) (e₁ e₂ : V → E) : Prop where
   freeEnd_one : ∀ v, s v = false → freeEnd Λ s (e₁ v) = v
   freeEnd_two : ∀ v, s v = false → freeEnd Λ s (e₂ v) = σ v
   fullEnd_two : ∀ v, s v = false → fullEnd Λ s (e₂ v) = fullEnd Λ s (e₁ v)
@@ -115,27 +115,31 @@ structure IsRing (σ : Equiv.Perm V) (e₁ e₂ : V → E) (ν₀ : V → Bool) 
   injective : ∀ v v', s v = false → s v' = false → fullEnd Λ s (e₁ v) = fullEnd Λ s (e₁ v') → v = v'
   sublattice : ∀ v, s (σ v) = s v
   transitive : ∀ v v', s v = false → s v' = false → ∃ k : ℕ, σ^[k] v = v'
+  apply_ne : ∀ v, s v = false → σ v ≠ v
+
+variable (Λ s) in
+/-- **A ring with an alternating filling** `ν₀`, so that the number of the free vertices is even. -/
+structure IsRing (σ : Equiv.Perm V) (e₁ e₂ : V → E) (ν₀ : V → Bool) : Prop
+    extends IsWallRing Λ s σ e₁ e₂ where
   alternating : ∀ v, s v = false → ν₀ (σ v) = !ν₀ v
 
 section Ring
 
-variable {σ : Equiv.Perm V} {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsRing Λ s σ e₁ e₂ ν₀)
+variable {σ : Equiv.Perm V} {e₁ e₂ : V → E} {ν₀ : V → Bool} (hR : IsWallRing Λ s σ e₁ e₂)
   (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
 
 include hR
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
-theorem IsRing.ne {v : V} (hv : s v = false) : e₁ v ≠ e₂ v := fun h ↦ by
+theorem IsWallRing.ne {v : V} (hv : s v = false) : e₁ v ≠ e₂ v := fun h ↦ by
   have h1 := hR.freeEnd_two v hv
   rw [← h, hR.freeEnd_one v hv] at h1
-  have h2 := hR.alternating v hv
-  rw [← h1] at h2
-  revert h2
-  cases ν₀ v <;> simp
+  exact hR.apply_ne v hv h1.symm
 
+omit hR in
 omit [DecidableEq V] [DecidableEq E] [Fintype E] in
 /-- The two alternating fillings have the same number of full vertices. -/
-theorem IsRing.fullNumber_xor (a : Bool) :
+theorem IsRing.fullNumber_xor (hR : IsRing Λ s σ e₁ e₂ ν₀) (a : Bool) :
     fullNumber s (fun v ↦ ν₀ v ^^ a) = fullNumber s ν₀ := by
   cases a
   · simp only [Bool.xor_false]
@@ -148,7 +152,7 @@ theorem IsRing.fullNumber_xor (a : Bool) :
 
 omit [Fintype V] in
 /-- The number of the neighbours that are not empty. -/
-theorem IsRing.fullNeighbours_eq (ν : V → Bool) {v : V} (hv : s v = false) :
+theorem IsWallRing.fullNeighbours_eq (ν : V → Bool) {v : V} (hv : s v = false) :
     fullNeighbours Λ s ν (fullEnd Λ s (e₁ v)) =
       (if ν v = true then 1 else 0) + if ν (σ v) = true then 1 else 0 := by
   have h1 : (Finset.univ.filter fun e ↦ fullEnd Λ s e = fullEnd Λ s (e₁ v) ∧
@@ -166,7 +170,7 @@ theorem IsRing.fullNeighbours_eq (ν : V → Bool) {v : V} (hv : s v = false) :
 omit [Fintype V] in
 include hs in
 /-- The free ends of the star between `v` and `σ v`. -/
-theorem IsRing.mem_star {v : V} (hv : s v = false) {c : E ⊕ V}
+theorem IsWallRing.mem_star {v : V} (hv : s v = false) {c : E ⊕ V}
     (hc : c ∈ fullStar Λ s (fullEnd Λ s (e₁ v))) :
     (∃ e, c = .inl e) ∨ c = .inr (fullEnd Λ s (e₁ v)) ∨ c = .inr v ∨ c = .inr (σ v) := by
   rcases c with e | w
@@ -178,7 +182,7 @@ theorem IsRing.mem_star {v : V} (hv : s v = false) {c : E ⊕ V}
       · rw [hR.freeEnd_two v hv]; exact .inr (.inr (.inr rfl))
 
 omit [Fintype V] in
-theorem IsRing.inr_mem_star {v : V} (hv : s v = false) :
+theorem IsWallRing.inr_mem_star {v : V} (hv : s v = false) :
     (.inr v : E ⊕ V) ∈ fullStar Λ s (fullEnd Λ s (e₁ v)) ∧
       (.inr (σ v) : E ⊕ V) ∈ fullStar Λ s (fullEnd Λ s (e₁ v)) :=
   ⟨inr_mem_fullStar.2 (.inr ⟨_, rfl, hR.freeEnd_one v hv⟩),
@@ -203,7 +207,8 @@ theorem mem_fullStar_of_free {z : V} (hz : s z = false) {c : E ⊕ V} (hc : c �
 omit [Fintype V] in
 include hs in
 /-- Every star contains a vertex of `A`. -/
-theorem IsRing.exists_free_mem (z : V) : ∃ v, s v = false ∧ (.inr v : E ⊕ V) ∈ fullStar Λ s z := by
+theorem IsWallRing.exists_free_mem (z : V) :
+    ∃ v, s v = false ∧ (.inr v : E ⊕ V) ∈ fullStar Λ s z := by
   cases hz : s z
   · exact ⟨z, hz, inr_mem_fullStar.2 (.inl rfl)⟩
   · obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
@@ -278,7 +283,7 @@ theorem IsFreeModel.eq_fillingState_of_wall [TopologicalSpace G] (hD₀ : D₀ �
 
 omit [Nonempty n] [LinearOrder n] [Fintype V] in
 /-- The energy of a wall vanishes if exactly one of the two neighbours is empty. -/
-theorem IsRing.wallEnergy_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) {v : V} (hv : s v = false)
+theorem IsWallRing.wallEnergy_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) {v : V} (hv : s v = false)
     (x : E ⊕ V → κ × Finset n) :
     wallEnergy Λ s D₀ h W (.inr (fullEnd Λ s (e₁ v))) x =
       wallValue h W ((if isOff false x v = true then 1 else 0) +
@@ -289,7 +294,9 @@ theorem IsRing.wallEnergy_eq (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e)) {v : V} 
 omit [Nonempty n] in
 include hm in
 /-- **On a star without energy a configuration is one of the two alternating states.** -/
-theorem IsRing.exists_eq_on_star (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
+theorem IsWallRing.exists_eq_on_star
+    (hν : ∀ v, s v = false → (.inr v : E ⊕ V) ∈ X → (.inr (σ v) : E ⊕ V) ∈ X → ν₀ (σ v) = !ν₀ v)
+    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
     (hx : ∀ i, Sum.elim freeSupport (scaleSupport Λ s) i ⊆ X →
       Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x = 0) {z : V}
     (hz : fullStar Λ s z ⊆ X) :
@@ -318,7 +325,7 @@ theorem IsRing.exists_eq_on_star (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 <
       cases ν₀ v <;> cases isOff false x v <;> rfl
     · change (o, fill n (s (σ v) || isOff false x (σ v))) =
         (o, fill n (s (σ v) || (ν₀ (σ v) ^^ (isOff false x v ^^ ν₀ v))))
-      rw [h3, hR.alternating v hv]
+      rw [h3, hν v hv (hz (hR.inr_mem_star hv).1) (hz (hR.inr_mem_star hv).2)]
       cases ν₀ v <;> cases isOff false x v <;> rfl
 
 omit hR in
@@ -335,7 +342,9 @@ theorem alternatingState_ne {v : V} (hv : s v = false) (a : Bool) :
 include hm in
 /-- **A configuration without energy in a connected union of stars is one of the two alternating
 states there.** -/
-theorem IsRing.eq_or_eq_alternatingState (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
+theorem IsWallRing.eq_or_eq_alternatingState
+    (hν : ∀ v, s v = false → (.inr v : E ⊕ V) ∈ X → (.inr (σ v) : E ⊕ V) ∈ X → ν₀ (σ v) = !ν₀ v)
+    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
     (hX : X ∈ connectedUnions (fullStar Λ s))
     (hx : ∀ i, Sum.elim freeSupport (scaleSupport Λ s) i ⊆ X →
       Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i x = 0) :
@@ -344,7 +353,7 @@ theorem IsRing.eq_or_eq_alternatingState (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (
   refine eq_or_eq_of_connectedUnions hX (fun z z' hz hzz ↦ ?_) fun z hz ↦ ?_
   · obtain ⟨v, hv, hvm⟩ := exists_free_mem_inter hm.bipartite hz hzz
     exact ⟨_, hvm, alternatingState_ne hv false⟩
-  · obtain ⟨a, ha⟩ := hR.exists_eq_on_star hm hD₀ hh hW hx hz
+  · obtain ⟨a, ha⟩ := hR.exists_eq_on_star hm hν hD₀ hh hW hx hz
     cases a
     exacts [.inl ha, .inr ha]
 
@@ -357,9 +366,11 @@ theorem isOff_alternatingState {v : V} (hv : s v = false) (a : Bool) :
   cases (ν₀ v ^^ a) <;> simp [fill]
 
 include hm in
-/-- The alternating states have no energy. -/
-theorem IsRing.energy_alternatingState (a : Bool)
-    (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V)) :
+/-- The alternating states have no energy on `X`, if the filling alternates on `X`. -/
+theorem IsWallRing.energy_alternatingState
+    (hν : ∀ v, s v = false → (.inr v : E ⊕ V) ∈ X → (.inr (σ v) : E ⊕ V) ∈ X → ν₀ (σ v) = !ν₀ v)
+    (a : Bool) (i : (E × Bool ⊕ (V ⊕ (E ⊕ V))) ⊕ (V ⊕ V))
+    (hi : Sum.elim freeSupport (scaleSupport Λ s) i ⊆ X) :
     Sum.elim (freeEnergy o u s m₀ Ji) (wallEnergy Λ s D₀ h W) i
       (alternatingState n E o s ν₀ a) = 0 := by
   rcases i with i | v | z
@@ -376,14 +387,18 @@ theorem IsRing.energy_alternatingState (a : Bool)
       rfl
     · obtain ⟨v, hv, rfl⟩ := hR.exists_eq z hz
       rw [hR.wallEnergy_eq hm.bipartite hv, isOff_alternatingState hv,
-        isOff_alternatingState (by rw [hR.sublattice, hv]), hR.alternating v hv]
+        isOff_alternatingState (by rw [hR.sublattice, hv]), hν v hv
+          (hi (inr_mem_scaleStar.2 (.inr ⟨_, rfl, hR.freeEnd_one v hv⟩)))
+          (hi (inr_mem_scaleStar.2 (.inr ⟨_, hR.fullEnd_two v hv, hR.freeEnd_two v hv⟩)))]
       cases ν₀ v <;> cases a <;> rfl
 
 include hm in
 /-- **There is no matrix element between the alternating states** on a set with fewer sites than `A`
 has vertices: another configuration without energy inside `X`, with the same values outside `X`,
 differs in the energy of a wall that is not inside `X`. -/
-theorem IsRing.exists_separates (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
+theorem IsWallRing.exists_separates
+    (hν : ∀ v, s v = false → (.inr v : E ⊕ V) ∈ X → (.inr (σ v) : E ⊕ V) ∈ X → ν₀ (σ v) = !ν₀ v)
+    (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < W - h / 2)
     (hX : X ∈ connectedUnions (fullStar Λ s))
     (hXc : X.card < Fintype.card {v // s v = false})
     (hx : ∀ i, Sum.elim freeSupport (scaleSupport Λ s) i ⊆ X →
@@ -403,8 +418,8 @@ theorem IsRing.exists_separates (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < 
       hyx (funext fun c ↦ by
         by_cases hc : c ∈ X
         exacts [(h2 c hc).trans (h1 c hc).symm, hout c hc])
-    rcases hR.eq_or_eq_alternatingState hm hD₀ hh hW hX hx with h1 | h1 <;>
-      rcases hR.eq_or_eq_alternatingState hm hD₀ hh hW hX hy with h2 | h2
+    rcases hR.eq_or_eq_alternatingState hm hν hD₀ hh hW hX hx with h1 | h1 <;>
+      rcases hR.eq_or_eq_alternatingState hm hν hD₀ hh hW hX hy with h2 | h2
     exacts [(hsame _ h1 h2).elim, ⟨false, h1, h2⟩, ⟨true, h1, h2⟩, (hsame _ h1 h2).elim]
   -- a vertex of `A` in `X`
   obtain ⟨v₀, hv₀, hv₀X⟩ : ∃ v, s v = false ∧ (.inr v : E ⊕ V) ∈ X := by

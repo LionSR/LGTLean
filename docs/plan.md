@@ -4466,8 +4466,9 @@ string with two quarks and is open; record in [`conjectures/sun_string_breaking.
 At the resonance the string breaks and forms again, at all times, with the probabilities `sin² (Ω τ)` and `cos² (Ω τ)`; near it
 the formula of Rabi holds (`Reduction/{TwoLevelOscillation,StringOscillation,StripStringOscillation}.lean`,
 `Examples/SUNStringOscillation.lean`, `LGT.FermionChain.exists_string_oscillation`, `LGT.FermionChain.exists_string_rabi`). `Ω` is
-bounded from both sides by the power `k` of the hopping. Open: an upper bound of `Ω` with the mass in the place of the energy of one
-link; record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
+bounded from both sides by the power `k` of the hopping. For one colour `Ω ≤ M (7 θ / M)^k`, so that `Ω` is known up to `C^k`
+(`Reduction/{ArcWeight,MatchingSum,TwoLevelSupersolution,PairChainOscillation}.lean`, `Examples/StringOscillation.lean`,
+`LGT.FiniteGroupFermion.exists_string_oscillation`). Open: this upper bound, with the mass in the place of the energy of one link, for `SU(N)`; record in [`conjectures/sun_string_oscillation.md`](conjectures/sun_string_oscillation.md).
 For massless fermions and an even number of sites the ground state is unique among all numbers of fermions together, at half
 filling, by the pseudospin (`Reduction/{SpinHalfChainPairs,SpinHalfChainVacuum}.lean`, `Examples/SU2ChainVacuum.lean`,
 `LGT.SU2OpenChain.exists_unique_vacuum`). Open: the same with a staggered mass; record in
