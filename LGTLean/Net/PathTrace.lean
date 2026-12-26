@@ -135,6 +135,36 @@ theorem act_eq_iff (g : V → G) (U U' : E → G) :
     simp only [act]
     group
 
+omit src dst in
+/-- **The matrix elements of one step.** -/
+theorem trotterStep_apply (c : G → ℝ) (s : ℝ) (v : (E → G) → ℝ) (n : ℕ) (U U' : E → G) :
+    (NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) *
+      NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • energy c s fun _ : E → G ↦ 0)) U U' =
+      ((Real.exp (((n + 1 : ℕ) : ℝ)⁻¹ * v U) *
+        ∏ e, ClassHeat.weight c (((n + 1 : ℕ) : ℝ)⁻¹ * s) (U e * (U' e)⁻¹) : ℝ) : ℂ) := by
+  set t : ℝ := ((n + 1 : ℕ) : ℝ)⁻¹ with ht
+  have htc : ((n + 1 : ℕ) : ℂ)⁻¹ = (t : ℂ) := by rw [ht]; push_cast; rfl
+  have h1 : NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) =
+      diagonal fun U ↦ (Real.exp (t * v U) : ℂ) := by
+    have h2 : (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) =
+        diagonal fun U ↦ ((t * v U : ℝ) : ℂ) := by
+      rw [htc, ← diagonal_smul]
+      congr 1
+      funext U
+      simp
+    rw [h2, Matrix.exp_diagonal]
+    congr 1
+    funext U
+    rw [Pi.coe_exp, ← Complex.exp_eq_exp_ℂ, Complex.ofReal_exp]
+  have h3 : ((n + 1 : ℕ) : ℂ)⁻¹ • energy c s (fun _ : E → G ↦ 0) =
+      energy c (t * s) fun _ ↦ 0 := by
+    rw [htc, energy, energy]
+    simp only [Complex.ofReal_zero, diagonal_zero, add_zero, smul_neg, smul_smul]
+    push_cast
+    rfl
+  rw [h1, h3, energy_eq_map, exp_map_ofReal, diagonal_mul, Matrix.map_apply,
+    exp_realEnergy_zero, ← Complex.ofReal_mul]
+
 /-- **The approximation is a sum over paths.** -/
 theorem trotterTrace_eq_sum (c : G → ℝ) (s : ℝ) (v : (E → G) → ℝ) (n : ℕ) (g : V → G)
     (Φ : (E → G) → ℂ) : trotterTrace src dst c s v n g Φ =
@@ -142,33 +172,11 @@ theorem trotterTrace_eq_sum (c : G → ℝ) (s : ℝ) (v : (E → G) → ℝ) (n
         (g (dst e)) (ω e) : ℝ) : ℂ) * (Φ (fun e ↦ ω e 0) *
           (Real.exp (((n + 1 : ℕ) : ℝ)⁻¹ * ∑ i, v fun e ↦ ω e i) : ℂ)) := by
   set t : ℝ := ((n + 1 : ℕ) : ℝ)⁻¹ with ht
-  have htc : ((n + 1 : ℕ) : ℂ)⁻¹ = (t : ℂ) := by rw [ht]; push_cast; rfl
   set M := NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) *
     NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • energy c s fun _ : E → G ↦ 0) with hM
-  -- the matrix elements of one step
   have hME : ∀ U U', M U U' =
       ((Real.exp (t * v U) * ∏ e, ClassHeat.weight c (t * s) (U e * (U' e)⁻¹) : ℝ) : ℂ) :=
-    fun U U' ↦ by
-      have h1 : NormedSpace.exp (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) =
-          diagonal fun U ↦ (Real.exp (t * v U) : ℂ) := by
-        have h2 : (((n + 1 : ℕ) : ℂ)⁻¹ • diagonal fun U : E → G ↦ (v U : ℂ)) =
-            diagonal fun U ↦ ((t * v U : ℝ) : ℂ) := by
-          rw [htc, ← diagonal_smul]
-          congr 1
-          funext U
-          simp
-        rw [h2, Matrix.exp_diagonal]
-        congr 1
-        funext U
-        rw [Pi.coe_exp, ← Complex.exp_eq_exp_ℂ, Complex.ofReal_exp]
-      have h3 : ((n + 1 : ℕ) : ℂ)⁻¹ • energy c s (fun _ : E → G ↦ 0) =
-          energy c (t * s) fun _ ↦ 0 := by
-        rw [htc, energy, energy]
-        simp only [Complex.ofReal_zero, diagonal_zero, add_zero, smul_neg, smul_smul]
-        push_cast
-        rfl
-      rw [hM, h1, h3, energy_eq_map, exp_map_ofReal, diagonal_mul, Matrix.map_apply,
-        exp_realEnergy_zero, ← Complex.ofReal_mul]
+    fun U U' ↦ trotterStep_apply c s v n U U'
   -- the trace
   set T' : (E → G) → E → G := fun U e ↦ g (src e) * U e * (g (dst e))⁻¹ with hT'
   have h1 : trotterTrace src dst c s v n g Φ =
