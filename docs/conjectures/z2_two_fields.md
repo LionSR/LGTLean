@@ -1,175 +1,229 @@
 # The toric code in two fields and the ℤ₂ gauge theory with dynamical charges
 
-**Status.** Every numbered statement below is **proved in Lean** under the name given with it, without `sorry` and with the standard axioms only. No human expert has read the proofs. This note is an exposition for such a reader: it contains only what is true and used, in the order of the proof. A sketch here is a guide to the Lean proof and not a replacement for it. Files are relative to `LGTLean/`.
+**Status.** Every theorem, lemma and proposition with a number or a letter below is **proved in Lean**, without `sorry` and with the standard axioms only. The names are in the table of section 12, and for section 9 in the text. **No human expert has read the proofs.** This note is an exposition for such a reader, in the order of the proof. A sketch here is a guide to the Lean proof and not a replacement for it.
 
-An earlier wrong argument, and a second paper proof of the main estimate, are kept in [`z2_phase_diagram.md`](z2_phase_diagram.md); nothing here depends on them.
+## 1. The theorems
 
-## 1. The theorem
-
-On the links `e` of the torus `(ℤ/L)²` are qubits. `W_p` is the product of the four `Z_e` of a plaquette, `A_v` the product of the four `X_e` at a vertex. On **all** `2^{2L²}`-dimensional states
+On the links `e` of the torus `(ℤ/L)²` are qubits. `W_p` is the product of the four `Z_e` of a plaquette, `A_v` the product of the four `X_e` at a vertex. On **all** states, a space of the dimension `2^{2L²}`, let
 
 `H(κ, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v A_v - h Σ_e Z_e`, `b, J > 0`. (1.1)
 
-For `h = 0` the `A_v` are conserved, and on the states with `A_v = 1` this is the pure ℤ₂ gauge theory. Let `l ∈ (0, ∞)` be the number such that the gauge theory has topological order if and only if `κ < l b/2` (`LGT.Z2.exists_topologicalOrder_iff`; earlier work, used here as an input, see 2.3).
+**The case `h = 0`.** Then the `A_v` are conserved, and on the states with `A_v = 1` for all `v` this is the pure ℤ₂ gauge theory with the electric coupling `κ` and the magnetic coupling `b`. This gauge theory has *topological order* if there are `C`, `c > 0`, `g > 0`, `L₀` such that for all `L ≥ L₀` it has four linearly independent eigenvectors, one in each sector of the two 't Hooft loops, with energies in `[E₀, E₀ + C L e^{-cL}]`, `E₀` the lowest energy, and every eigenvector with an energy below `E₀ + g` is in their span. There is a number `l ∈ (0, ∞)` such that the gauge theory has topological order if and only if `κ < l b/2`. This is an earlier theorem of the library; what is used of it here is in 2.3. (In Lean the couplings are `a = κ` and `β = -b/2 < 0`, so `κ < l b/2` reads `a < l |β|`.)
 
-**Order** (`LGT.Z2.HasTwoFieldOrder`) means: there are `C`, `c > 0`, `g > 0`, `L₀` such that for all `L ≥ L₀` there are four linearly independent eigenvectors with energies within `C e^{-cL}` of a number `E₀`, and every eigenvector outside of their span has an energy of at least `E₀ + g`.
+**Order.** `H(κ, h)` *has order* if there are `C`, `c > 0`, `g > 0`, `L₀` such that for all `L ≥ L₀` there are four linearly independent eigenvectors with energies within `C e^{-cL}` of a number `E₀`, and every eigenvector outside of their span has an energy of at least `E₀ + g`.
 
-**Theorem A.** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that `H(κ, h)` has order for all real `|h| ≤ h₀`, with the same `C, c, g, L₀`. *(`LGT.Z2.exists_uniformTwoFieldOrder`, `Examples/Z2Square/TwoFieldOrder.lean`.)*
+**Theorem A.** Let `0 < κ < l b/2`, `J > 0`. There is `h₀ > 0` such that `H(κ, h)` has order for all real `|h| ≤ h₀`, with the same `C, c, g, L₀`.
 
-**Theorem B.** (i) For every `κ₀ < l b/2` there is `h₀ > 0` with order for all `|κ| ≤ κ₀`, `|h| ≤ h₀`; for every `h₁ < l J/2` there is `κ₁ > 0` with order for all `|h| ≤ h₁`, `|κ| ≤ κ₁`. (ii) If `√(κ² + h²) > 96 e (b + J)`, there is for every `L` one ground state, and all other energies are higher by at least `√(κ² + h²)`; so there is no order. (iii) Every connected set of parameters that contains a point with order and a point as in (ii) contains a point of the boundary of the region with order. *(`LGT.Z2.exists_twoFieldOrder_rectangle`, `LGT.Z2.exists_twoFieldPhases`, `Examples/Z2Square/TwoFieldPhases.lean`.)*
+Four levels and a gap alone do not make topological order: a broken symmetry can have them too. Then a local order parameter tells the four states apart. The next theorem excludes this.
+
+**Theorem A′ (local indistinguishability).** In the situation of Theorem A let `h₀` be small enough. For `|h| ≤ h₀` and large `L` there are four *orthonormal* eigenvectors `ψ_i` as in the definition of order, and for every operator `O` on the links of a square of side `r` there is a number `z` with `|⟨ψ_i, O ψ_j⟩ - z δ_{ij}| ≤ ‖O‖ C_r e^{-c_r L}`. The constants do not depend on `h`, `L`, `O` and the place of the square. This is Theorem E in section 9, with the proof. The constants depend on `r`, so nothing is said on regions that grow with `L`.
+
+**Theorem B.** (i) For every `κ' < l b/2` there is `h₀ > 0` with order for all `|κ| ≤ κ'`, `|h| ≤ h₀`; for every `h' < l J/2` there is `κ₀ > 0` with order for all `|h| ≤ h'`, `|κ| ≤ κ₀`. (ii) If `√(κ² + h²) > 96 e (b + J)`, there is for every `L` one ground state, and all other energies are higher by at least `√(κ² + h²)`; so there is no order. (iii) Every connected set of parameters that contains a point with order and a point as in (ii) contains a point of the boundary of the region with order.
 
 **Theorem C (the gauge theory with charges).** Put a further qubit `σ_v` on every vertex, with the Gauss law `σ^x_v A_v = 1`, and
 
 `H_H(κ, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v σ^x_v - h Σ_{e = (v,w)} σ^z_v Z_e σ^z_w`.
 
-On the gauge-invariant states Theorem B holds for `H_H`: the deconfined phase of the pure gauge theory survives dynamical charges, and the confinement region (`κ` large) and the Higgs region (`h` large) are joined by arcs with one ground state and a uniform gap. *(`LGT.Z2.exists_higgsPhases`, `Examples/Z2Square/HiggsPhases.lean`.)*
+On the gauge-invariant states Theorem B holds for `H_H`: the four levels and the gap of the deconfined phase of the pure gauge theory survive dynamical charges, and the confinement region (`κ` large) and the Higgs region (`h` large) are joined by arcs with one ground state and a uniform gap. *Order* in this theorem means the levels and the gap only. Theorem A′ is not transferred to the gauge-invariant local operators of `H_H`.
 
-**Theorem D (no uniform gap on the way).** Let `S` be a connected set of parameters with a point with order and a point `q` as in (ii). For every `0 < δ ≤ |q|` and all large `L` there is a point of `S` at which the two lowest energies, with multiplicity, differ by exactly `δ`. If `S` is compact, it has a point `r` such that no neighbourhood of `r` in `S` has, with constants `C, c, g, L₀` in common, at each of its points and for each `L ≥ L₀` either the four levels or one ground state with a gap `g`. *(`LGT.Z2.exists_firstGap_eq`, `LGT.Z2.exists_not_uniform`, `LGT.Z2.exists_higgs_firstGap_eq`, `Examples/Z2Square/GapClosing.lean`.)*
+**Theorem D (no uniform gap on the way).** Let `𝒞` be a connected set of parameters with a point with order and a point `(κ₁, h₁)` as in (ii). For every `0 < δ ≤ √(κ₁² + h₁²)` and all large `L` there is a point of `𝒞` at which the two lowest energies, with multiplicity, differ by exactly `δ`. If `𝒞` is compact, it contains a point such that no neighbourhood of it in `𝒞` has, with constants `C, c, g, L₀` in common, at each of its points and for each `L ≥ L₀` either the four levels or one ground state with a gap `g`. The same holds for `H_H`.
 
 **What is hard.** For `h ≠ 0` the charges move, no `A_v` and no 't Hooft loop is conserved, and there is no dual Ising model. For small `κ` *and* `h` the theorem is contained in the stability of topological order, arXiv:1001.0344, which perturbs a sum of commuting projections. For `κ` up to the critical point the unperturbed Hamiltonian is not of this form, and the library has its gap but no bound of the perturbation by the energy. The proof below uses neither.
 
+**Plan.** Section 3 reduces Theorem A to one estimate for a classical model in a box in space and time: the mean of one link variable in the middle notices the values in the surface exponentially little. Sections 4 to 7 prove it with random clusters. Theorem A′ uses the same clusters (section 9).
+
 ## 2. Notation and inputs
 
-**2.1 Classical model.** Let `Δ = 1/(m + 1)`. The time is a third direction with `m + 1` steps for a unit of time. There is a spin `z_ℓ = ±1` on every link `ℓ` of the lattice in space and time. A coupling `t_i ∈ [0, 1]` belongs to every *element* `i`, that is to every plaquette and to every link, and the weight is `Π_i (1 + t_i z_{S_i})`, with `S_i` the four links of a plaquette, or the link itself, and `z_S = Π_{ℓ ∈ S} z_ℓ`:
+**2.1 The classical model.** Let `Δ = 1/(m + 1)`. The time is a third direction with `m + 1` steps for a unit of time. There is a spin `z_ℓ = ±1` on every link `ℓ` of the lattice in space and time. An *element* `i` is a plaquette or a link of this lattice (the Lean files and section 9 also say *cell*). `S_i` is the set of the four links of a plaquette, or the link itself, and `z_F = Π_{ℓ ∈ F} z_ℓ`. Every element has a coupling `t_i ∈ [0, 1]`, and the weight is `Π_i (1 + t_i z_{S_i})`:
 
-| element | `t_i` |
-|---|---|
-| plaquette in space | `tanh(bΔ)` |
-| plaquette with a side in time | `e^{-2κΔ}` |
-| link in space | `tanh(hΔ)` |
-| link in time | `e^{-2JΔ}` |
+| element | `t_i` | from |
+|---|---|---|
+| plaquette in space | `tanh(bΔ)` | `W_p` |
+| plaquette with a side in time | `e^{-2κΔ}` | `X_e` |
+| link in space | `tanh(hΔ)` | `Z_e` |
+| link in time | `e^{-2JΔ}` | `A_v` |
 
-A *block* has the side one in space and one unit of time, that is `m + 1` steps. Distances `d` and depths are in units of blocks. All constants below are uniform in `m ∈ 𝓜` (see 2.3), in the size of the boxes, and in `0 < h ≤ h₀`.
+**2.2 Boxes.** A *box* is the set of the vertices `(x₁, x₂, x₃)` with `lo_j ≤ x_j ≤ hi_j`, `j = 1, 2, 3`, together with all links and plaquettes with all their vertices in it. Its *surface* consists of the links and plaquettes in its six faces. A *sub-box* of a box is a box inside of it. For `K ⊂ K'` the elements of `K' ∖ K` are those of `K'` that are not in `K`. A *block* has the side one in space and `m + 1` steps, one unit of time, in the third direction. All distances are in blocks: a step in time has the length `Δ`. The *depth* `d(i)` of an element of a box is the distance of its corner from the surface. *Uniform* means: with constants that do not depend on the size of the box, on `m ∈ 𝓜` (see 2.3), and on `h` in the interval that is given.
 
-**2.2 Order of the constants.** Given `κ, b, J`: first `M, R` of 2.3 and the rate `α₁` of Lemma 4; then a provisional `h₁` and `C₀, c₀` of Lemma 6; then the rate `θ` and the size `s` of the smallest box; last `h₀ ≤ h₁`, which depends on `s`. Nothing chosen later is used earlier.
+**2.3 The dual Ising model and the finite criterion.** The *dual Ising model* has a spin `±1` on every cube of the lattice in space and time. A plaquette is the bond between its two cubes, with the coupling `(1 - t)/(1 + t)`, `t` the coupling of the plaquette in 2.1. This is `tanh(κΔ)` for a bond in space and `e^{-2bΔ}` for one in time. For `Δ → 0` it is the quantum Ising model on the plaquettes `p` of the torus, with one spin operator for each,
 
-**2.3 The input from the pure gauge theory: the finite criterion.** *There are `M`, `R` and an infinite set `𝓜` of numbers `m` such that in the dual Ising model with the time step `1/(m + 1)` a set of sites in a box with the sides `M + 1` in space and `R + 1` in time contains a site `x₀` for which the sum over the bonds that leave the set, of the coupling times the correlation of `x₀` with the inner end, is at most `1/2`.* For `κ < l b/2` this holds (`LGT.GroupElement.HasFiniteCriterion`, `hasFiniteCriterion_of_lt`). It is the only property of the deconfined phase that enters the estimate in section 7. If it holds for `κ`, then for every `0 ≤ κ' ≤ κ` with the same `M, R, 𝓜`, since these correlations increase with `κ` (`LGT.Z2.isGoodStep_mono`).
+`H_s = κ Σ_{e = ⟨pp'⟩} (1 - s_e σ^z_p σ^z_{p'}) - b Σ_p σ^x_p`, (2.1)
 
-The dual Ising model has a spin on every cube; a plaquette is the bond between its two cubes, with the coupling `(1 - t)/(1 + t)`: `tanh(κΔ)` for a bond in space and `e^{-2bΔ}` for one in time.
+where `s_e = 1` for periodic boundary conditions; the four choices of periodic or antiperiodic boundary conditions in the two directions belong to the four sectors of the 't Hooft loops.
+
+*The finite criterion for `κ`: there are integers `M`, `M'` and an infinite set `𝓜` of numbers `m` such that for every `m ∈ 𝓜` a set of cubes in a box with the sides `M + 1` in space and `M' + 1` in time contains a cube `x₀` for which the sum over the bonds that leave the set, of the coupling of the bond times the correlation of `x₀` with the inner end in the Ising model on the set, is at most `1/2`.*
+
+**It holds for `κ < l b/2`, and it is the only input from the pure gauge theory in the whole proof.** If it holds for `κ`, it holds for all smaller values `≥ 0` with the same `M, M', 𝓜`, since these correlations and the couplings in space increase with `κ`.
+
+*Consequence (2.2).* From the criterion follow, with constants `C`, `c > 0`: the topological order of the gauge theory; and for each of the four models (2.1), all large `L` and all large integers `u`
+
+`Tr e^{-u H_s} ≤ exp(-u E + C L² e^{-cu})`, `E` *the lowest energy of the periodic model*. (2.2)
 
 ## 3. From the levels to one mean
 
-Let `⟨Z_e⟩_{u,h} = Tr(Z_e e^{-uH(κ,h)}) / Tr e^{-uH(κ,h)}`. By conjugation with `Π_e X_e` the sign of `h` can be changed (`LGT.Z2.hasFourLevels_neg`), so let `h ≥ 0`.
+Let `⟨Z_e⟩_{u,h} = Tr(Z_e e^{-uH(κ,h)}) / Tr e^{-uH(κ,h)}`. Conjugation with `Π_e X_e` changes the sign of `h`, so let `h ≥ 0`.
 
-**Lemma 1 (levels from a mean).** *Assume there are `C, c > 0` with*
+**Lemma 1 (levels from a mean).** *Assume the finite criterion, and that there are `C, c > 0` with*
 
-`|⟨Z_e⟩_{kL,s} - ⟨Z_e⟩_{L,s}| ≤ C e^{-cL}` *for all large `L`, all links `e`, `k = 1, 2, 3`, `0 ≤ s ≤ h₀`.* (3.1)
+`|⟨Z_e⟩_{kL,h} - ⟨Z_e⟩_{L,h}| ≤ C e^{-cL}` *for all large `L`, all links `e`, `k = 1, 2, 3`, `0 ≤ h ≤ h₀`.* (3.1)
 
-*Then Theorem A holds on `[0, h₀]`.* (`LGT.Z2.exists_hasFourLevels_of_timeStability`; `LGT.TraceSpectrum.exists_levels_of_mean`, `Net/TraceLevels.lean`.)
+*Then Theorem A holds on `[0, h₀]`.*
 
-*Proof.* (a) At `h = 0` there is `E` with `Tr e^{-kL(H - E)} = 4 + O(L³ e^{-cL})` for `k = 1, 2, 3`: the four levels of the gauge theory give the lower bound; for the upper bound the trace is at most `(1 + e^{-2JkL})^{L²}` times the sum of the traces of the four dual Ising models (`LGT.Z2.trace_chargedMatrix_le`), and these are known.
-(b) `∂_h log Tr e^{-kLH} = kL Σ_e ⟨Z_e⟩_{kL,h}`. So by (3.1) the change of `log Tr e^{-kLH}` between `0` and `h` is `k` times that of `log Tr e^{-LH}`, up to `O(h L³ e^{-cL})`. A linear function of `k` only shifts `E`. So (a) holds for `h ≤ h₀`, with another `E`.
-(c) Let `y_i = e^{-L(x_i - E)}` for the eigenvalues `x_i`. The sums of `y_i`, `y_i²`, `y_i³` are within `δ ≤ 1/100` of `4`. Hence `Σ_i y_i (1 - y_i)² ≤ 4δ`, every `y_i` is close to `0` or `1`, and exactly four are close to `1`: `(1 - y_i)² ≤ 8δ` for these and `y_i ≤ 16δ` for all others (`LGT.TraceSpectrum.exists_card_eq_of_powerSums`). With `δ ≤ e^{-c'L}` the first gives the splitting and the second a gap of the order `c'`. ∎
+*Proof.* (a) *At `h = 0` there is `E'` with `Tr e^{-kL(H - E')} = 4 + O(L³ e^{-cL})` for `k = 1, 2, 3`.* The four levels of the gauge theory give the lower bound. For the upper bound, the space is the sum of the joint eigenspaces of the `A_v`. A vertex with `A_v = -1` costs `2J` and does not lower the energy otherwise, so up to the constant that normalizes the energy `Tr e^{-uH}` is at most `(1 + e^{-2Ju})^{L²} Σ_s Tr e^{-uH_s}`, and (2.2) bounds the four traces.
+
+(b) *The same for `h ≤ h₀`, with another `E'`.* We have `∂_h log Tr e^{-kLH} = kL Σ_e ⟨Z_e⟩_{kL,h}`. So by (3.1) the change of `log Tr e^{-kLH}` between `0` and `h` is `k` times that of `log Tr e^{-LH}`, up to `O(h L³ e^{-cL})`. A linear function of `k` only shifts `E'`.
+
+(c) *From the traces to the levels.* Let `y_i = e^{-L(x_i - E')}` for the eigenvalues `x_i`. The sums of `y_i`, `y_i²`, `y_i³` are within `δ ≤ 1/100` of `4`. Hence `Σ_i y_i (1 - y_i)² ≤ 4δ`, every `y_i` is close to `0` or `1`, and exactly four are close to `1`: `(1 - y_i)² ≤ 8δ` for these and `y_i ≤ 16δ` for all others. With `δ ≤ e^{-c'L}` the first gives the splitting and the second a gap of the order `c'`. ∎
 
 No bound of `Σ_e Z_e` by the energy is used, and the number of the states does not enter.
 
-**Lemma 2 (one box).** *Let `B_R` be the box with the side `2R` in space and time, and `e` a link in space in its middle. Let `⟨z_e⟩^{free}` be the mean in the classical model on `B_R`, and `⟨z_e⟩^{fix}` that with `z_ℓ = 1` for all links `ℓ` in the surface. If `⟨z_e⟩^{fix} - ⟨z_e⟩^{free} ≤ C e^{-cR}` for all large `R`, all `0 ≤ s ≤ h₀` and infinitely many `m`, then (3.1) holds.* (`LGT.Z2.hasTimeStability_of_boxDecay`, `Examples/Z2Square/ClassicalModel.lean`.)
+**Lemma 2 (one box).** *Let `B_R` be the box that reaches `R` blocks from its middle in each direction of space and time, and `e` a link in space in its middle. Let `⟨z_e⟩^{free}` be the mean in the classical model on `B_R`, and `⟨z_e⟩^{fix}` that with `z_ℓ = 1` for all links `ℓ` in the surface. If*
 
-*Proof.* By the product formula `⟨Z_e⟩_{u,s}` for integer `u` is the limit `m → ∞` of the mean of `z_e` in the classical model on the torus with `u(m + 1)` steps in time (`LGT.Z2.tendsto_stepMean`); the links in time come from `e^{ΔJA_v} = cosh(ΔJ)(1 + tanh(ΔJ) A_v)`, since `A_v` is a gauge transformation. By Griffiths' second inequality the mean on every torus that contains `B_R` is between the two means on `B_R`: lower the couplings outside to zero, or raise the fields in the surface to infinity (`LGT.SpinClusters.IsBox.coupledMean_mem_Icc`, `Net/BoxMeans.lean`). Take `2R + 1 ≤ L ≤ 2R + 2` and compare the tori with the times `L` and `kL`. ∎
+`⟨z_e⟩^{fix} - ⟨z_e⟩^{free} ≤ C e^{-cR}` *for all large `R`, all `0 ≤ h ≤ h₀` and infinitely many `m`,* (3.2)
 
-The hypothesis of Lemma 2 is `LGT.Z2.HasBoxDecay`. The rest of the proof, up to section 8, is about it.
+*then (3.1) holds.*
+
+*Proof.* (a) *The classical model.* By the product formula `⟨Z_e⟩_{u,h}` for an integer `u` is the limit `m → ∞` of a trace of products of `u(m + 1)` steps. In the basis of the `Z_e` a step has the factor `e^{Δh Z_e}`, proportional to `1 + tanh(hΔ) z_e`, and the same with `b` and `W_p`. Further `e^{ΔκX_e}` is proportional to `1 + tanh(κΔ) X_e`: the spin of `e` changes with the relative weight `tanh(κΔ)`. Since `(1 - t)/(1 + t) = tanh(κΔ)` for `t = e^{-2κΔ}`, this is the coupling `t` of the plaquette above `e`. Last, `e^{ΔJA_v}` is proportional to `1 + tanh(JΔ) A_v`: *for each vertex and each step one sums over a variable `ζ = ±1`, where `ζ = -1` has the relative weight `tanh(JΔ)` and changes the four spins at `v`*. The variable `ζ` is the spin of the link in time at `v`; it is a gauge transformation, so the factor for `X_e` contains the product of the two spins `z` of `e` and the two `ζ` at its ends, the four links of the plaquette. As before `(1 - t)/(1 + t) = tanh(JΔ)` for `t = e^{-2JΔ}`, the coupling of a link in time.
+
+(b) *The comparison.* By Griffiths' second inequality the means of products of spins increase with all couplings. So the mean of `z_e` on every torus that contains `B_R` is between the two means on `B_R`: lower the couplings outside to zero, or raise the couplings of all links outside of `B_R` and in its surface to one. Take `2R + 1 ≤ L ≤ 2R + 2` and compare the tori with the times `L` and `kL`. ∎
+
+The rest of the proof of Theorem A is about (3.2).
 
 ## 4. Random clusters
 
-Declare every element `i` *open* or *closed*, and let `rk O` be the rank over `ℤ₂` of the sets `S_i`, `i ∈ O`. Give the set `O` of open elements the weight `Π_{i ∈ O} p_i Π_{i ∉ O} (1 - p_i) 2^{-rk O}`, with `p_i = 2t_i/(1 + t_i)`. Let `P` be this law for free links and `P'` that for fixed links in the surface (`p = 1` there).
+Declare every element `i` *open* or *closed*. For a set `O` of elements let `span O` be the span over `ℤ₂` of the sets `S_i`, `i ∈ O`, and `rk O` its dimension. Give the set `O` of the open elements the weight `Π_{i ∈ O} p_i Π_{i ∉ O} (1 - p_i) 2^{-rk O}`, with `p_i = 2t_i/(1 + t_i)`. In a box let `P` be this law for free links, and `P'` that for fixed links in the surface (`p = 1` for these).
 
-**Lemma 3.** (`Net/SpinClusters.lean`, `Net/CubicOscillation.lean`.)
+**Lemma 3.**
 
-1. `⟨z_A⟩ = P(A ∈ span{S_i : i open})`, and `P(i open) = t_i/(1 + t_i) · (1 + ⟨z_{S_i}⟩)`.
-2. Given all others, `i` is open with the probability `p_i` if `S_i` is in the span of the open sets and `p_i/(2 - p_i)` if not. So the law is positively associated, `P ≤ P'`, and the conditional laws increase in the values that are given (Holley).
-3. *(Domination.)* Given the values of some elements: the open links are dominated by independent links with the probabilities `p_ℓ`; and, given in addition any condition on the links, the closed plaquettes are dominated by the closed plaquettes of the law with **all links closed**.
+1. `⟨z_F⟩ = P(F ∈ span of the open elements)` for every set `F` of links, and `P(i open) = t_i/(1 + t_i) · (1 + ⟨z_{S_i}⟩)`.
+2. Given all others, `i` is open with the probability `p_i` if `S_i` is in the span of the open ones, and `p_i/(2 - p_i)` if not. The law is positively associated, `P ≤ P'`, and the conditional law, given the values of some elements, increases with these values.
+3. *(Domination.)* Let the values of some elements be given. (a) The open links are dominated by independent links that are open with the probabilities `p_ℓ`. (b) Let in addition any condition on the links be given. Then the closed plaquettes are dominated by the closed plaquettes of the law with **all links closed** and the same given values of the plaquettes.
 4. The closed plaquettes of the law without links are the open bonds of the random cluster model of the dual Ising model.
 
-*Proof.* 1: write `1 + t z = (1 - t) + 2t · 1{z = 1}` and count the solutions. 2 and 3: the rank is submodular. 4: Kramers and Wannier. ∎
+*Proof.* 1: write `1 + t z = (1 - t) + 2t · 1{z = 1}`, expand, and count the spins with `z_{S_i} = 1` for all `i ∈ O`; there are `2^{-rk O}` times all. 2 and 3: the rank is submodular, so the weight satisfies the condition of Holley's inequality, also with a decreasing condition on the smaller law. For 3(b): closing links lowers the law. 4: duality of Kramers and Wannier. ∎
 
-For `q(i) = P'(i open) - P(i open) ≥ 0` and a link `e` that is not in the surface, `⟨z_e⟩^{fix} - ⟨z_e⟩^{free} = q(e) (1 + t_e)/t_e`. **So it suffices to show `q(e) ≤ C t_e e^{-cR}`**, with the factor `t_e = O(Δ)`; the case `h = 0` follows by the limit `h → 0`, since the constants do not depend on `h`.
+For `q(i) = P'(i open) - P(i open) ≥ 0` and a link `e` that is not in the surface, `⟨z_e⟩^{fix} - ⟨z_e⟩^{free} = q(e) (1 + t_e)/t_e` by 1. **So for (3.2) it suffices to show `q(e) ≤ C t_e e^{-cR}`**, with the factor `t_e = O(Δ)`. This is for `h > 0`; the case `h = 0` follows by the limit `h → 0`, since the constants do not depend on `h`.
 
-**Lemma 4 (decay of the dual model).** *Let `m ∈ 𝓜`, `α₁ = log 2/(M + R + 2)`. In every sub-box of every box, the correlation of two cubes in the dual Ising model with free boundary is at most `4 e^{-α₁ d}`, and that of a cube with the exterior, whose spins are fixed, at most `2 e^{-α₁ d}`, `d` the distance in blocks.* (`LGT.Z2.cubes_mean_le`, `LGT.Z2.exterior_mean_le`, `Examples/Z2Square/DualDecay.lean`.)
+**Lemma 4 (decay of the dual model).** *Let `m ∈ 𝓜` and `α = log 2/(M + M' + 2)`. In every sub-box of every box, the correlation of two cubes in the dual Ising model with free boundary is at most `4 e^{-α d}`, `d` their distance; and that of a cube with the exterior, whose spins are fixed, is at most `2 e^{-α d}`, `d` its distance from the exterior.*
 
-*Proof.* The inequality of Simon and Lieb, iterated with the set of 2.3. ∎
+*Proof.* The inequality of Simon and Lieb, iterated with the set of the finite criterion. ∎
 
 ## 5. Good shells
 
-The two kinds of elements interact through **linking** only. Let `A` be the open links and `D` the closed plaquettes, seen as bonds between cubes. A cycle `Γ` of open links lies in the span of the open plaquettes if and only if a surface with the boundary `Γ` meets every cycle of `D` an even number of times (`LGT.Linking.single_mem_openSpan_iff`, `Net/ClusterLinking.lean`).
+The open links and the closed plaquettes interact through **linking** only. Let `𝖫` be the set of the open links and `𝖣` the set of the closed plaquettes, the latter seen as bonds between cubes, where all of the exterior of the big box is one more cube. A set of links without boundary (a *cycle*) is in the span of the open plaquettes if and only if a set of plaquettes with this boundary contains an even number of plaquettes of every closed path of cubes that uses only plaquettes of `𝖣`: *the cycle is linked evenly with `𝖣`.*
 
-Let `K ⊂ K'` be boxes, `K` in the interior of `K'`, and `Q = K' ∖ K` the shell. The *hull* of a cluster of links is the smallest box that contains it. The **combined cluster** of `K` is the smallest collection of clusters in `Q` with
+Let `K ⊂ K'` be sub-boxes, `K` in the interior of `K'`, and `Q = K' ∖ K` the *shell*. The *hull* of a cluster of links is the smallest box that contains it. The **combined cluster** of `K` is the smallest collection of clusters in `Q`, of links in `𝖫` and of plaquettes in `𝖣`, with
 
-1. the clusters of `A` with a vertex in `K`, and the clusters of `D` with a cube at a plaquette of `K`, are in it;
-2. a cluster of `D` with a bond in the hull of a cluster of `A` in the collection is in it;
-3. a cluster of `A` that contains a cycle, or a vertex in the surface of `K'`, is in it, if its hull contains a plaquette of `K` or a bond of a cluster of `D` in the collection.
+1. the clusters of `𝖫` with a vertex in `K`, and the clusters of `𝖣` with a cube at a plaquette of `K`, are in it;
+2. a cluster of `𝖣` with a plaquette in the hull of a cluster of `𝖫` in the collection is in it;
+3. a cluster of `𝖫` that contains a cycle, or a vertex in the surface of `K'`, is in it, if its hull contains a plaquette of `K` or a plaquette of a cluster of `𝖣` in the collection.
 
-`Q` is **good** if no cluster of the collection comes to the surface of `K'`, and no cluster of links joins two opposite faces of `K'` (`LGT.CubicCells.Reached`, `LGT.CubicCells.IsGood`, `Net/GoodShell.lean`).
+`Q` is **good** if no cluster of the collection comes to the surface of `K'`, and no cluster of links joins two opposite faces of `K'`.
 
 Two cases show why the rules are needed. A loop of links in `Q` may surround `K` without touching it, while closed plaquettes leave `K` on one side of the loop and return on the other; so rule 3 counts plaquettes of `K`. And a line of links may cross `K'` between opposite faces while closed plaquettes run around it; this is the second condition.
 
-**Lemma 5 (a good shell decouples).** *Let two configurations outside of `K` agree on `Q`, and let `Q` be good. Then the conditional laws in `K` are the same.* (`LGT.CubicCells.mean_congr_of_isGood`.)
+**Lemma 5 (a good shell decouples).** *Let two configurations outside of `K` agree on `Q`, and let `Q` be good. Then the conditional laws in `K` are the same.*
 
-*Proof.* The conditional law in `K` depends on the outside only through the space `U` of the chains on the links of `K` that are spanned by the open elements outside of `K` (`LGT.SpinClusters.mean_outerValues_congr`, `Net/OuterChains.lean`). Let `Γ ∈ U`. Close `Γ` by open links outside, and split the resulting cycle into the parts in the combined cluster and the others. A part `T` in the combined cluster has its ends in `K ∩ hull(T)`, a box, so it can be closed there, and the cycle bounds a surface in the hull of `T`, where by rule 2 all closed plaquettes belong to the collection. A part outside of the collection is, by rule 3, not linked with closed plaquettes of the collection; if it touches the surface of `K'`, its hull meets this surface in a connected set, since it does not meet opposite faces, and it can be closed there. So `U` is determined by the combined cluster, which is a function of the configuration in `Q`. The facts on boxes are that cycles bound surfaces inside of the box, and that the part of a box in the surface of a larger one is connected if it does not meet opposite faces (`Net/BoxCells.lean`). ∎
+*Proof.* (a) *What `K` knows about the outside.* Let `U` be the space of the sets `Γ` of links of `K` that are in the span of the open elements outside of `K`. For a set `O` of elements of `K` the rank of `O` together with the open elements outside is `dim(span O + U)` plus a number that does not depend on `O`. So the conditional law in `K` depends on the outside through `U` only.
 
-"Not good" is an increasing event in `A` and `D` (`LGT.CubicCells.IsGood.mono`).
+(b) *`U` in terms of linking.* `Γ ∈ U` means: there are a set `γ` of open links outside of `K` and a set of open plaquettes outside of `K` with the boundary `Γ + γ` (sums mod 2). **The plaquettes of `K` itself may not be used; for this purpose they count as closed.** So
+
+`Γ ∈ U` *if and only if there is a set `γ` of open links outside of `K` such that `Γ + γ` is a cycle that is linked evenly with* `𝖣 ∪ {`*all plaquettes of* `K}`. (5.1)
+
+This is why rule 1 starts with all plaquettes of `K`, and why they are in rule 3.
+
+(c) *`U` is determined by the combined cluster.* Let `Γ ∈ U` with `γ` as in (5.1), and split `γ` into its parts in the single clusters of links. A part `T` in a cluster of the collection has its ends in `K ∩ hull(T)`. This is a box, so `T` can be closed by links in it; the cycle bounds a surface in the hull of `T`, where by rule 2 all closed plaquettes belong to the collection. So whether it is linked evenly can be read off from the collection. A part `T` outside of the collection has no vertex in `K` by rule 1. If it is a cycle, its hull contains by rule 3 no plaquette of `K` and of the closed clusters of the collection, so it is not linked with them, and it can be left out. If it has ends in the surface of `K'` (its continuation is outside of `K'`), its hull meets this surface in a connected set, since the cluster does not join opposite faces; so it can be closed there and then left out in the same way. What remains of `γ` and of `𝖣` is in the collection, which is a function of the configuration in `Q` and does not touch the surface of `K'`.
+
+The facts on boxes that are used: a cycle in a box bounds a surface in the box; and the part of a box in the surface of a larger one is connected if it does not meet two opposite faces. ∎
+
+"Not good" is an increasing event in `𝖫` and in `𝖣`.
 
 ## 6. Bad shells are rare
 
-**Lemma 6.** *There are `h₁ > 0`, `C₀`, `c₀ > 0` such that for `0 < h ≤ h₁`, `m ∈ 𝓜`, boxes `K ⊂ K'` inside of any larger box that reach `k` and `2k` blocks to each side of a vertex, and all values of the elements outside of `K'`, the conditional probability that the shell is not good is at most `C₀ k³ e^{-c₀ k}`.* (`LGT.Z2.exists_hasRareBadShells`, `Examples/Z2Square/RareShells.lean`; `LGT.CubicCells.exists_notGood_le`, `Net/BadShellBound.lean`.)
+**Lemma 6.** *There are `h̄ > 0`, `C₀`, `c₀ > 0` such that for `0 < h ≤ h̄`, `m ∈ 𝓜`, boxes `K ⊂ K'` that reach `k` and `2k` blocks to each side of a vertex, inside of any larger box or of a torus, and all values of the elements outside of `K'`, the conditional probability that the shell is not good is at most `C₀ k³ e^{-c₀ k}`.*
 
-*Proof.* **(1) A product law.** By Lemma 3.3 and the monotonicity, replace the law by independent links and, *independent of them*, the closed plaquettes of the dual model in `K'`, with everything outside of `K'` as one more vertex `o` (`LGT.CubicCells.mean_notGood_le`, `Net/BadShellLaw.lean`).
+*Proof.* **(1) A product law.** By Lemma 3.3(a) the open links of the shell are dominated by independent ones, and by 3.3(b), *whatever the links are*, the closed plaquettes by those of the law without links. Since "not good" is increasing in both, its probability is at most that for independent links and, *independent of them*, the closed plaquettes of the dual model in `K'`.
 
-**(2) A shell that is not good is bad.** Let `ρ` be the integer part of `k/8`, `k ≥ 16` (for smaller `k` choose `C₀` large). If the shell is not good, one of these occurs (`LGT.CubicCells.isGood_of_not_isBad`, `Net/ShellChains.lean`; `LGT.Clusters.IsBad`, `Net/BadShell.lean`):
+*Why the exterior of `K'` is one vertex.* The bound has to hold for all values outside of `K'`, and by monotonicity the worst case for the closed plaquettes is that all plaquettes outside of `K'` are closed. Closed plaquettes are open bonds of the dual model, so then all cubes outside of `K'` are in one cluster. Call it `o`; a closed plaquette in the surface of `K'` joins a cube of `K'` with `o`.
+
+**(2) A shell that is not good is bad.** Let `ρ` be the integer part of `k/8`, and `k ≥ 16` (for smaller `k` choose `C₀` large). If the shell is not good, one of these occurs:
 
 * (a) a cluster of links has a diameter of at least `ρ`;
 * (b) the cluster of `o` comes to a depth of at least `ρ` in `K'`;
 * (c) a cluster of closed plaquettes joins two blocks at a distance of at least `ρ`;
 * (d) there is a chain of blocks from the surface of `K` to a distance of at least `ρ`, in which consecutive blocks are joined in turn by a cluster of closed plaquettes and by the hull of a cluster of links **that contains a link in space**.
 
-In (d) only the clusters of links that contain a cycle are used, apart from the ends, and a cycle contains a link in space. This is where the small `h` enters.
+This follows from the rules of the combined cluster: it can reach the surface of `K'` only by steps of its two kinds. In (d) only the clusters of links that contain a cycle are used, apart from the ends, and a cycle contains a link in space. This is where the small `h` enters.
 
-**(3) Single steps.** Two blocks are joined by closed plaquettes with a probability of at most `C e^{-α₁ d}`, by Lemma 4 and since the `m + 1` cubes of a block are joined with a probability bounded from below, uniformly in `m` (`Net/PlaquetteSteps.lean`). A given link in space, open with the probability `O(hΔ)`, has a cluster that reaches a distance `d` with a probability of at most `C h Δ e^{-α d}`: a line in time ends at the rate `J`, and a link in space starts at the rate `O(h)` (`Net/BoxLinkSteps.lean`). Summed over the `O(1/Δ)` links in space of a block this is `ε e^{-α d}` with `ε = O(h)`.
+**(3) Single steps.** Two blocks are joined by closed plaquettes with a probability of at most `C e^{-α d}`, by Lemma 4 and since the `m + 1` cubes of a block are joined with a probability bounded from below, uniformly in `m`. A given link in space, open with the probability `O(hΔ)`, has a cluster that reaches a distance `d` with a probability of at most `C h Δ e^{-α' d}`, with `α' > 0` that depends on `J` only: a line in time ends at the rate `J`, and a link in space starts at the rate `O(h)`. Summed over the `O(1/Δ)` links in space of a block this is `η e^{-α' d}` with `η = O(h)`.
 
-**(4) Chains.** The clusters of a shortest chain are distinct. For events in distinct clusters the probabilities multiply: reveal the clusters one after the other; what remains is a law of the same kind on fewer elements (`LGT.Clusters.sum_successive_le`, `Net/DisjointClusters.lean`). This replaces the inequality of van den Berg and Kesten, which is not available for the dual model. So the probability of (d) from a given block is at most `Σ_r (C ε)^r e^{-c ρ} ≤ 2 e^{-cρ}` if `h₁` is small (`Net/ClusterChains.lean`, `Net/ChainDecay.lean`). For (a), (b), (c) use (3) once; a cluster without a link in space is a segment in time (`Net/LongClusters.lean`). The sum over the blocks gives `k³`. ∎
+**(4) Chains.** The clusters of a shortest chain are distinct. For events in distinct clusters the probabilities multiply: reveal the clusters one after the other; what remains is a law of the same kind on fewer elements. This replaces the inequality of van den Berg and Kesten, which is not available for the dual model. So the probability of (d) from a given block is at most `Σ_{j ≥ 0} (C η)^j e^{-cρ} ≤ 2 e^{-cρ}`, if `h̄` is small. For (a), (b), (c) use (3) once; a cluster without a link in space is a segment in time, and a segment of the length `ρ` is open with a probability `O(e^{-Jρ})`, for a given block at its end. The sum over the blocks gives `k³`. ∎
 
-`h₁`, `C₀`, `c₀` depend on `J`, `b`, and on `κ` only through `M` and `R` (`LGT.Z2.exists_rareBadShellsWith`).
+`h̄`, `C₀`, `c₀` depend on `J`, `b`, and on `κ` only through `M` and `M'`.
 
 ## 7. One scale, and the induction
 
-**Lemma 7 (one scale).** *For a box that reaches `s` blocks to each side of its middle, let `φ(s)` be the largest change of the mean of `z_{S_i}`, `i` an element in the middle, without the coupling of `i`, between free and fixed links in the surface. For `m ∈ 𝓜` and all `h ≥ 0`*
+**Lemma 7 (one scale).** *For a box that reaches `s` blocks to each side of its middle and an element `i` in the middle, consider the mean of `z_{S_i}` in the model in which the coupling `t_i` is replaced by zero. Let `ω(s)` be the largest difference, over the elements `i` in the middle, of this mean for fixed and for free links in the surface. For `m ∈ 𝓜` and all `h ≥ 0`*
 
-`φ(s) ≤ 3(2s + 1)³ h + (1 + e^{2J})(2s + 1)² e^{-2Js} + 8 e^{-α₁ s}`.
+`ω(s) ≤ 3(2s + 1)³ h + (1 + e^{2J})(2s + 1)² e^{-2Js} + 8 e^{-α s}`.
 
-(`LGT.Z2.oscillation_le`, `Examples/Z2Square/OneScale.lean`.)
+*Proof.* (a) *Taking the links away.* A mean is a quotient of sums over sets `f` of elements, with `Σ_{j ∈ f} S_j = S_i` in the numerator and `= 0` in the denominator, of the products of the `t_j`. The sets `f` that contain a given set `F` have together at most `Π_{j ∈ F} t_j` times the denominator. With fixed links in the surface, a set `f` that uses a link inside of the box uses a link in space, or half of a line in time from the surface to the height of the middle. So all links inside can be closed at the price of the first two terms. For free links they can be closed without a price, since this lowers the mean and only the lower bound is needed.
 
-*Proof.* A mean is a quotient of sums over sets `f` of elements with a given boundary mod 2. The sets that contain a set `F` weigh at most `Π_{i ∈ F} t_i` times all sets without boundary (`Net/LinkRemoval.lean`). With fixed links in the surface, a set `f` that uses an inner link uses a link in space, or half of a line in time from the surface to the height of the middle (`Net/InnerLinks.lean`). So all inner links can be taken away at the price of the first two terms. If `i` is a link, its mean is at most this price. If `i` is a plaquette, only plaquettes are left, and by duality the mean is `(1 - μ)/(1 + μ)`, `μ` the correlation of the two cubes at `i` in the dual model, for free and fixed links with and without the exterior `o`. The two values of `μ` differ by at most the correlation of a cube with `o`, and Lemma 4 applies (`Net/MeanDuality.lean`, `Net/OneScale.lean`). ∎
+(b) If `i` is a link, its mean for fixed links in the surface is at most this price, and the free mean is `≥ 0`.
 
-Around a cell `i` with depth `d(i)` let `K_j` be the box that reaches `2^j s` blocks to each side, `Q_j = K_{j+1} ∖ K_j`, `j < n`, with `n` the largest number for which `K_n` is inside of the box. Let `w_i = t_i(1 - t_i) = O(Δ)`; the sum of `w_i` over a block is `O(1)`. Let `ε_j` be the bound of Lemma 6 for `Q_j`, or `1` if that is smaller.
+(c) If `i` is a plaquette, only plaquettes are left, and by duality the mean is `(1 - μ)/(1 + μ)`. Here `μ` is the correlation of the two cubes at `i` in the dual Ising model without the bond `i`. The boundary conditions correspond as follows. *Fixed links:* a plaquette in the surface has the value `1` and drops out; the dual model has no bonds to the exterior `o`. *Free links:* the plaquettes in the surface keep their couplings, so the dual model has the bonds between the surface and `o`; the plaquettes further outside have the coupling `t = 0`, that is the dual coupling `1`, a bond that is contracted, and this makes one vertex `o` of the exterior. So one compares the same Ising model without the vertex `o` (fixed) and with it (free). The two values of `μ` differ by at most the correlation of a cube at `i` with `o`, and Lemma 4 applies. ∎
 
-**Lemma 8 (induction).**
+**The boxes.** Around an element `i` with the depth `d(i) > s` let `K_j` be the box that reaches `2^j s` blocks to each side, `Q_j = K_{j+1} ∖ K_j`, `j < n`, with `n` the largest number for which `K_n` is inside of the box. Let `w_i = t_i(1 - t_i)`. This is `O(Δ)`, and its sum over a block is `O(1)`. Let `ε_j = min(1, C₀ (2^j s)³ e^{-c₀ 2^j s})`, the bound of Lemma 6 for `Q_j`.
 
-`q(i) ≤ w_i φ(s) [ Σ_{j<n} (Π_{l<j} ε_l) Σ_{i' ∈ Q_j} q(i') + Π_{l<n} ε_l ]`. (7.1)
+**Lemma 8 (induction).** *For all elements that are not links in the surface `q(i) ≤ w_i`, and if `d(i) > s`,*
 
-(`LGT.SpinClusters.mean_sub_mean_le_of_shells`, `Net/ShellIteration.lean`.)
+`q(i) ≤ w_i ω(s) [ Σ_{j<n} (Π_{l<j} ε_l) Σ_{i' ∈ Q_j} q(i') + Π_{l<n} ε_l ]`. (7.1)
 
-*Idea.* Reveal configurations `O ⊆ O'` of the two laws from outside inwards. Given everything outside of `K_0`, the probability that `i` is open increases by at most `w_i φ(s)` (Lemma 3.1, 3.2). If `O` and `O'` agree on a good shell `Q_j`, the laws in `K_j` agree by Lemma 5. So if they differ just outside of `K_0`, then all shells inside of some `Q_j` are not good, and `O`, `O'` differ on `Q_j`, or `j = n`. The first has the conditional probability `Π_{l<j} ε_l`, by Lemma 6 for one shell after the other, and `i' ∈ Q_j` differs with the probability `q(i')`. *In Lean* no coupling is constructed: by induction on `n`, from inside outwards, the difference of the means of a function is bounded by the mean, in the larger law, of an increasing bound of its increments (`mean_sub_mean_le_of_increment`). ∎
+*Proof.* (a) *The innermost box.* Let all elements outside of `K_0` be given, and let `μ₀ ∈ [0, 1]` be the conditional mean of `z_{S_i}` without the coupling of `i`. Then
 
-**Proposition 9.** *There are `h₀, C, c > 0` with `q(i) ≤ C w_i e^{-c d(i)}` for all cells `i` that are not links in the surface, for every box, `m ∈ 𝓜` and `0 < h ≤ h₀`.* (`LGT.Z2.exists_cellDecayWith_of_criterion`; `LGT.CubicCells.openProb_sub_le_exp_depth`, `Net/ShellScales.lean`.)
+`P(i open | outside of K_0) = t_i (1 + μ₀)/(1 + t_i μ₀)`,
 
-*Proof.* (7.1) is a system of linear inequalities for `q`, with `q(i) ≤ w_i` to start with. If `q(i') ≤ A w_{i'} e^{-θ d(i')}`, the sum in (7.1) is at most `A e^{-θ d(i)} Σ_j (Π_{l<j} ε_l) · C(2^j s)³ e^{Cθ 2^j s}`. For `s ≥ s₀` we have `Π_{l<j} ε_l ≤ e^{-(c₀/2)(2^j - 1)s}`, so for `θ ≤ θ₀` this sum is at most `C s³ e^{Cθs}`. If
+and the derivative in `μ₀` is `t_i(1 - t_i)/(1 + t_i μ₀)² ≤ w_i`. The given values outside are couplings zero or one, so by Griffiths' inequality `μ₀` is between the means for free and for fixed links in the surface of `K_0`, *for all values outside*. Hence it changes by at most `ω(s)`, and the probability by at most `w_i ω(s)`. With `μ₀ ∈ [0, 1]` alone one gets `q(i) ≤ w_i`.
 
-`φ(s) · C s³ e^{Cθs} ≤ 1/2`, (7.2)
+(b) *Idea of the induction.* Reveal configurations `O ⊆ O'` of the laws `P` and `P'` from outside inwards. If `O` and `O'` agree on a good shell `Q_j`, the laws in `K_j` agree by Lemma 5. So if they differ just outside of `K_0`, there is a `j < n` such that all shells inside of `Q_j` are not good and `O`, `O'` differ at some `i' ∈ Q_j`, or all shells are not good. Given the elements of `Q_j` and further outside, the shells inside of it are not good with a probability of at most `Π_{l<j} ε_l`, by Lemma 6 for one shell after the other, and `i'` differs with the probability `q(i')`.
 
-the constant `A` improves by the factor `1/2` until it is of the order `e^{θs}`, and the last product in (7.1) is `O(e^{-θ d(i)})` too. For (7.2) choose first `θ` small compared with `J` and `α₁`, then `s` so large that the last two terms of `φ(s)` satisfy it with `1/4`, then `h₀` so small that the first term does. ∎
+(c) *In the Lean proof* no pair of configurations is constructed. It is an induction on `n`, from inside outwards, with this fact: if `P ≤ P'` and a function `G` satisfies `G(O') - G(O) ≤ B(O')` for all `O ⊆ O'`, then the mean of `G` in `P'` is at most its mean in `P` plus the mean of `B` in `P'`. ∎
 
-With `i = e` and `w_e ≤ t_e` this is the hypothesis of Lemma 2 (`LGT.Z2.exists_hasBoxDecay_of_criterion`). **This proves Theorem A.**
+**Proposition 9.** *There are `h₀, C, c > 0` with `q(i) ≤ C w_i e^{-c d(i)}` for all elements `i` that are not links in the surface, for every box, `m ∈ 𝓜` and `0 < h ≤ h₀`.*
+
+*Proof.* (7.1) is a system of linear inequalities for `q`. Assume `q(i') ≤ N w_{i'} e^{-θ d(i')}` for all `i'`; this holds with some `N`, since `q(i') ≤ w_{i'}`. An element of `Q_j` has a depth of at least `d(i) - 2^{j+1}s - 1`, and `Q_j` has `O((2^j s)³)` blocks, so the sum in (7.1) is at most
+
+`N e^{-θ d(i)} Σ_j (Π_{l<j} ε_l) · C(2^j s)³ e^{Cθ 2^j s}`.
+
+For `s ≥ s₀(C₀, c₀)` we have `Π_{l<j} ε_l ≤ e^{-(c₀/2)(2^j - 1)s}`. So for `θ` small **compared with `c₀`** the sum over `j` converges and is at most `C s³ e^{Cθs}`, and since `d(i)` is at most of the order `2^n s`, the last product in (7.1) is at most `e^{C s} e^{-θ d(i)}`. If
+
+`ω(s) · C s³ e^{Cθs} ≤ 1/2`, (7.2)
+
+each application of (7.1) replaces `N` by at most `N/2` plus a constant, for the elements with `d(i) > s`; for the others `q(i) ≤ w_i ≤ e^{θ s} w_i e^{-θ d(i)}`. So the inequality holds with a fixed `N` that depends on `s` and `θ`. ∎
+
+**The order of the constants.** Given `κ < l b/2`, `b`, `J`:
+
+1. `M`, `M'`, `𝓜` from the finite criterion, and with them `α` of Lemma 4;
+2. `h̄`, `C₀`, `c₀` of Lemma 6;
+3. `θ`, small compared with `c₀`, `J` and `α`;
+4. `s`, so large that the second and the third term of `ω(s)` together satisfy (7.2) with `1/4`;
+5. `h₀ ≤ h̄`, so small that the first term `3(2s + 1)³ h₀` satisfies (7.2) with `1/4`.
+
+Nothing that is chosen later is used earlier; in particular Lemma 6 is used with `h̄`, which does not depend on `s`.
+
+With `i = e` and `w_e ≤ t_e` Proposition 9 gives (3.2). **This proves Theorem A.**
 
 ## 8. The rest of the diagram
 
-**Rectangle.** In Proposition 9 the constants depend on `κ` only through `M`, `R`, `𝓜` and an upper bound of `κ`. By 2.3 they serve for all `0 ≤ κ ≤ κ₀`, and so does `h₀` (`LGT.Z2.exists_hasBoxDecay_of_criterion_uniform`). `C, c, g, L₀` in the definition of order may depend on `κ`.
+**The rectangle, Theorem B (i).** The constants of Proposition 9 depend on `κ` only through `M`, `M'`, `𝓜` and an upper bound of `κ`. By 2.3 they serve for all `0 ≤ κ ≤ κ'`, and so does `h₀`. The constants `C, c, g, L₀` in the definition of order may depend on `κ`.
 
-**Duality.** The Hadamard matrix at every link, followed by the map from the links to the links of the dual lattice, is a unitary operator `D` with `H_{h,J,b,κ} D = D (H_{κ,b,J,h} + (h - κ)·2L²)`, for every `L ≥ 1` (`LGT.Z2.twoFieldHamiltonian_dualEquiv`). This gives the second axis in Theorem B, and the sign of `κ`.
+*The other axis.* The Hadamard matrix at every link exchanges `X_e` and `Z_e`. Followed by the map from the links to the links of the dual lattice, which exchanges plaquettes and vertices, it is a unitary operator that maps `H` with the parameters `(κ, b, J, h)` to `H` with `(h, J, b, κ)`, up to a constant, for every `L ≥ 1`. The sign of `κ` is changed by `Π_e Z_e`, as that of `h` by `Π_e X_e`.
 
-**Strong fields.** The rotation of every link that maps `-κX - hZ` to `√(κ² + h²) diag(-1, 1)` keeps `W_p` and `A_v` products over four links. Each link is in at most four of them, and the theorem of the library on weakly coupled systems applies (`LGT.QubitField.exists_gap`, `Reduction/QubitFieldGap.lean`). Four levels with exponentially small distances contradict one ground state with a uniform gap (`LGT.Z2.HasUniqueGap.not_hasTwoFieldOrder`).
+**Strong fields, Theorem B (ii).** This uses a general theorem of the library. *Let qubits on a finite set of sites have the Hamiltonian `-κ Σ_e X_e - h Σ_e Z_e - b Σ_p Π_{e ∈ p} Z_e - J Σ_v Π_{e ∈ v} X_e`, each product over at most four sites, each site in at most `n` products. If `24 e n (|b| + |J|) < √(κ² + h²)`, there is one ground state, and all other energies are higher by at least `√(κ² + h²)`.* A rotation of every qubit maps `-κX - hZ` to `√(κ² + h²) diag(-1, 1)` and the products to products of one-site operators over the same sites; then a convergent expansion for weakly coupled systems applies. Here a link is in two plaquettes and at two vertices, so `n = 4` and `24 e n = 96 e`. Four levels with exponentially small distances contradict one ground state with a uniform gap.
 
-**Charges.** On a finite graph let `(U φ)(m, g) = φ(m · g)`, `m · g` the gauge transformation of the links `g` by the matter configuration `m`. `U` is injective, its range is the space of the gauge-invariant states, `‖U φ‖² = 2^{|V|} ‖φ‖²`, and `H_H U = U H` (`LGT.Z2.range_unitaryGauge`, `LGT.Z2.sum_norm_sq_unitaryGauge`, `LGT.Z2.hamiltonian_unitaryGauge`, `Examples/Z2Square/HiggsModel.lean`). `H_H` is an instance of the Kogut–Susskind Hamiltonian with matter of the library. Theorem C follows from Theorem B.
+**Charges, Theorem C.** On a finite graph let `(Φ ψ)(m, g) = ψ(m · g)`, `m · g` the gauge transformation of the links `g` by the matter configuration `m`. `Φ` is injective, its range is the space of the gauge-invariant states, `‖Φ ψ‖² = 2^{|V|} ‖ψ‖²`, and `H_H Φ = Φ H`. So `H_H` on the gauge-invariant states is unitarily equivalent to `H` on all states of the links. In Lean `H_H` is an instance of the general Kogut–Susskind Hamiltonian with matter.
 
-**The gap on the way.** For fixed `L` the two lowest energies are continuous in `(κ, h)`. Their distance is at most `2C e^{-cL}` at a point with order and at least `|q|` at `q`, so it takes every value between them on a connected set. For the second statement of Theorem D cover the compact set `S` by finitely many neighbourhoods with uniform constants and take `δ` below all their `g` and `L` large. ∎
+**The gap on the way, Theorem D.** For fixed `L` the two lowest energies are continuous in `(κ, h)`. Their distance is at most `2C e^{-cL}` at a point with order and at least `√(κ₁² + h₁²)` at `(κ₁, h₁)`, so it takes every value between them on a connected set. For the second statement cover the compact set `𝒞` by finitely many neighbourhoods with uniform constants and take `δ` below all their `g` and `L` large. ∎
 
 ## 9. Local indistinguishability around both axes
 
@@ -218,20 +272,65 @@ uniformly in `Δ` (`LGT.SpinClusters.mean_abs_insertion_le`).
 
 ## 10. What is used, and what is not proved
 
-**From the literature.** No statement of the literature is assumed; everything used is proved in the library. The methods are standard: the inequalities of Griffiths, Holley and Simon–Lieb, random clusters for the Ising model and its duality. The input 2.3, the finite criterion up to the critical point, is a result of the library for the dual quantum Ising model; the corresponding sharpness theorem is in arXiv:0901.0328. The duality of the diagram (arXiv:0804.3175, lines 262–269, for the classical model) and the absence of a phase boundary between the confinement and Higgs regions (E. Fradkin, S. H. Shenker, Phys. Rev. D 19, 3682 (1979), abstract) were known. Two searches found no theorem on the stability for all `κ < l b/2`, which is no evidence that there is none.
+**From the literature.** No statement of the literature is assumed; everything used is proved in the library. The methods are standard:
+
+* the inequalities of Griffiths: R. B. Griffiths, J. Math. Phys. 8, 478 (1967); in the general form used here D. G. Kelly, S. Sherman, J. Math. Phys. 9, 466 (1968);
+* Holley's inequality: R. Holley, Commun. Math. Phys. 36, 227 (1974);
+* the inequality of Simon and Lieb: B. Simon, Commun. Math. Phys. 77, 111 (1980); E. H. Lieb, Commun. Math. Phys. 77, 127 (1980);
+* the joint law of spins and clusters, as in Lemma 3.1: R. G. Edwards, A. D. Sokal, Phys. Rev. D 38, 2009 (1988).
+
+For these the bibliographic data and abstracts were checked, not the full texts. The input 2.3, the finite criterion up to the critical point, is a result of the library for the dual quantum Ising model; the corresponding sharpness theorem is in arXiv:0901.0328. The duality of the diagram (arXiv:0804.3175, lines 262–269, for the classical model) and the absence of a phase boundary between the confinement and Higgs regions (E. Fradkin, S. H. Shenker, Phys. Rev. D 19, 3682 (1979), abstract) were known.
 
 **Not proved.**
 
-* A value of `l`, `h₀` or `κ₁`. `h₀` may tend to zero as `κ₀ → l b/2` or `J → 0`.
+* A value of `l`, `h₀` or `κ₀`. `h₀` may tend to zero as `κ' → l b/2` or `J → 0`.
 * That the gap closes at a fixed point for `L → ∞`, or that an energy is singular, at the boundary of the region with order. In Theorem D the point may depend on `L`.
 * Anything about the parameters between the neighbourhood of the axes and the strong fields, in particular the self-dual line `κ = h` for `b = J`, where Monte Carlo data for the classical model show a first-order transition on a part of the line (arXiv:0804.3175, Fig. 1).
 * That there is no order for `κ ≥ l b/2` and small `h ≠ 0`. For `h = 0` this is a theorem in the gauge theory.
-* (9.1) for regions with a size proportional to `L`, and any order parameter that distinguishes the regions for `h ≠ 0`.
+* (9.1) for regions with a size proportional to `L`; Theorem A′ for the gauge theory with charges; and any order parameter that distinguishes the regions for `h ≠ 0`.
 * Three space dimensions, other groups, fermions, static charges in addition to the dynamical ones.
 
-## 11. Where a reader might look first for an error
+## 11. Points that need the most care
 
-1. The definition of order, `LGT.Z2.HasFourLevels`, and the Hamiltonian, `LGT.Z2.twoFieldHamiltonian`. A second description of the Hamiltonian as an explicit sum of products of Pauli matrices is `LGT.Z2.linkEquiv_twoFieldHamiltonian`.
-2. Section 5: the rules of the combined cluster. This is the only point where the geometry of three dimensions enters.
+1. The definitions: order, and the Hamiltonian. A second description of the Hamiltonian, as an explicit sum of products of Pauli matrices, is proved to be the same (`LGT.Z2.linkEquiv_twoFieldHamiltonian`).
+2. Section 5: (5.1) and the rules of the combined cluster. This is the only point where the geometry of three dimensions enters.
 3. Section 6, step (1): the links and closed plaquettes are dominated by an *independent* pair, although they are not independent.
-4. Section 7: the quantifiers. `s` is chosen before `h₀`, and Lemma 6 is used with `h₁`, which does not depend on `s`.
+4. Section 7: the order of the constants.
+
+## 12. Where to find it in Lean
+
+Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the namespace LGT.Z2.
+
+| Here | Lean | File |
+|---|---|---|
+| (1.1), order | `twoFieldHamiltonian`, `HasFourLevels`, `HasTwoFieldOrder` | `Examples/Z2Square/SecondField.lean` |
+| topological order for `h = 0`, `l` | `HasTopologicalOrder`, `exists_topologicalOrder_iff` | `Examples/Z2Square/` |
+| Theorem A | `exists_uniformTwoFieldOrder` | `Examples/Z2Square/TwoFieldOrder.lean` |
+| Theorem A′ = E | `exists_stableLocalOrder` | `Examples/Z2Square/StableLocalOrder.lean` |
+| Theorem B | `exists_twoFieldOrder_rectangle`, `exists_twoFieldPhases` | `Examples/Z2Square/TwoFieldPhases.lean` |
+| Theorem C | `exists_higgsPhases` | `Examples/Z2Square/HiggsPhases.lean` |
+| Theorem D | `exists_firstGap_eq`, `exists_not_uniform`, `exists_higgs_firstGap_eq` | `Examples/Z2Square/GapClosing.lean` |
+| 2.3, criterion | `LGT.GroupElement.HasFiniteCriterion`, `LGT.GroupElement.hasFiniteCriterion_of_lt`; monotone in `κ`: `isGoodStep_mono` | |
+| 2.3, order from the criterion; (2.2) | `hasTopologicalOrder_of_criterion`; `exists_twistedTrace_le` | `Examples/Z2Square/SecondField.lean` for (2.2) |
+| Section 3, sign of `h` | `hasFourLevels_neg` | |
+| Lemma 1 | `exists_hasFourLevels_of_timeStability`; (a) `trace_chargedMatrix_le`, `exists_trace_estimate`; (b) `LGT.TraceSpectrum.exists_levels_of_mean`; (c) `LGT.TraceSpectrum.exists_card_eq_of_powerSums` | `Net/TraceLevels.lean` for (b), (c) |
+| Lemma 2; (3.2) | `hasTimeStability_of_boxDecay`; `HasBoxDecay`; (a) `tendsto_stepMean`; (b) `LGT.SpinClusters.IsBox.coupledMean_mem_Icc` | `Examples/Z2Square/ClassicalModel.lean`, `Net/BoxMeans.lean` |
+| Lemma 3.1 | `LGT.SpinClusters.coupledMean_eq`, `LGT.SpinClusters.openProb_eq` | `Net/SpinClusters.lean`, `Net/CubicOscillation.lean` |
+| Lemma 3.2 | `LGT.SpinClusters.one_sub_mul_weight_insert`; `LGT.SpinClusters.holley`; `LGT.SpinClusters.sum_mul_le_of_values` | `Net/SpinClusters.lean` |
+| Lemma 3.3 | (a) `LGT.SpinClusters.sum_mul_le_independent`; (b) `LGT.SpinClusters.sum_closed_mul_le`; both: `LGT.SpinClusters.mean_le_product` | `Net/SpinClusters.lean`, `Net/ProductDomination.lean` |
+| Lemma 3.4 | `LGT.SpinClusters.weight_eq_dual`, `LGT.SpinClusters.prob_joined_eq_mean` | `Net/DualClusters.lean` |
+| Lemma 4 | `cubes_mean_le`, `exterior_mean_le` | `Examples/Z2Square/DualDecay.lean` |
+| Section 5, linking | `LGT.Linking.unlinked_eq_map`, `LGT.Linking.single_mem_openSpan_iff` | `Net/ClusterLinking.lean` |
+| combined cluster, good | `LGT.CubicCells.Reached`, `LGT.CubicCells.IsGood`; increasing: `LGT.CubicCells.IsGood.mono` | `Net/GoodShell.lean` |
+| Lemma 5 | `LGT.CubicCells.mean_congr_of_isGood`; (a) `LGT.SpinClusters.mean_outerValues_congr`; (b) `LGT.CubicCells.outerChains_eq`; (c) `LGT.CubicCells.openSpan_inf_eq_of_isGood` | `Net/GoodShell.lean`, `Net/OuterChains.lean`, `Net/BoxShell.lean`; boxes: `Net/BoxCells.lean` |
+| Lemma 6 | `exists_hasRareBadShells`, `exists_rareBadShellsWith`; `LGT.CubicCells.exists_notGood_le` | `Examples/Z2Square/RareShells.lean`, `Net/BadShellBound.lean` |
+| Lemma 6, (1) | `LGT.CubicCells.mean_notGood_le` | `Net/BadShellLaw.lean` |
+| Lemma 6, (2) | `LGT.Clusters.IsBad`, `LGT.CubicCells.isGood_of_not_isBad` | `Net/BadShell.lean`, `Net/ShellChains.lean` |
+| Lemma 6, (3) | `LGT.CubicCells.sum_plaq_step_le`, `LGT.CubicCells.sum_link_reach_le` | `Net/PlaquetteSteps.lean`, `Net/BoxLinkSteps.lean` |
+| Lemma 6, (4) | `LGT.Clusters.sum_successive_le`, `LGT.Clusters.sum_exists_isChain_le_exp`, `LGT.CubicCells.sum_isLong_le` | `Net/DisjointClusters.lean`, `Net/ClusterChains.lean`, `Net/ChainDecay.lean`, `Net/LongClusters.lean` |
+| Lemma 7 | `oscillation_le`; (a) `LGT.Ising.sum_chains_containing_le`; (b) `LGT.CubicCells.oscillation_link_le`; (c) `LGT.CubicCells.oscillation_plaq_le`, `LGT.SpinClusters.coupledMean_sub_le_dual` | `Examples/Z2Square/OneScale.lean`; `Net/LinkRemoval.lean`, `Net/InnerLinks.lean`, `Net/OneScale.lean`, `Net/MeanDuality.lean` |
+| Lemma 8 | (a) `LGT.CubicCells.openProb_sub_le`; (7.1) `LGT.SpinClusters.mean_sub_mean_le_of_shells`; (c) `LGT.SpinClusters.mean_sub_mean_le_of_increment` | `Net/CubicOscillation.lean`, `Net/ShellIteration.lean` |
+| Proposition 9; (3.2) from it | `exists_cellDecayWith_of_criterion`, `LGT.CubicCells.openProb_sub_le_exp_depth`; `exists_hasBoxDecay_of_criterion` | `Net/ShellScales.lean` |
+| Section 8, rectangle, duality | `exists_hasBoxDecay_of_criterion_uniform`; `twoFieldHamiltonian_dualEquiv` | |
+| Section 8, strong fields | `LGT.QubitField.exists_gap`, `hasUniqueGap_of_lt`, `HasUniqueGap.not_hasTwoFieldOrder` | `Reduction/QubitFieldGap.lean`, `Examples/Z2Square/TrivialPhase.lean` |
+| Section 8, charges | `range_unitaryGauge`, `sum_norm_sq_unitaryGauge`, `hamiltonian_unitaryGauge` | `Examples/Z2Square/HiggsModel.lean` |
