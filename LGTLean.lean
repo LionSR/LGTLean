@@ -31,6 +31,7 @@ import LGTLean.Examples.AbelianShiftGap
 import LGTLean.Examples.AddedFermionAreaLaw
 import LGTLean.Examples.AddedFermionTerms
 import LGTLean.Examples.AddedInteraction
+import LGTLean.Examples.AlternatingRing
 import LGTLean.Examples.AnisotropicIsing
 import LGTLean.Examples.BareStringQuench
 import LGTLean.Examples.BaryonDecay
