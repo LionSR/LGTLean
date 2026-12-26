@@ -468,6 +468,7 @@ import LGTLean.Examples.StrongCouplingUntruncated
 import LGTLean.Examples.StrongCouplingWeighted
 import LGTLean.Examples.SumGaussLaw
 import LGTLean.Examples.SurfaceQuantumDouble
+import LGTLean.Examples.ThermalAreaLaw
 import LGTLean.Examples.ThermalDisorder
 import LGTLean.Examples.ThermalDisorderTorus
 import LGTLean.Examples.ThermalPhases
@@ -1032,6 +1033,7 @@ import LGTLean.Models.SU3Vertex.RationalOverlaps
 import LGTLean.Models.SU3Vertex.SectorInvariance
 import LGTLean.Models.SU3Vertex.SeventhCasimir
 import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
+import LGTLean.Models.ScalarMatter.ThermalState
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeSectorOrdering
 import LGTLean.Models.Schwinger.ChargeSectors
@@ -2458,6 +2460,13 @@ import LGTLean.Reduction.StrongCouplingGap
 import LGTLean.Reduction.StrongCouplingLattice
 import LGTLean.Reduction.SubspaceGroundEnergy
 import LGTLean.Reduction.SymmetricThermalAreaLaw
+import LGTLean.Reduction.Thermal.AreaLaw
+import LGTLean.Reduction.Thermal.FluxEntropy
+import LGTLean.Reduction.Thermal.GibbsState
+import LGTLean.Reduction.Thermal.MutualInformation
+import LGTLean.Reduction.Thermal.OnsiteEnergy
+import LGTLean.Reduction.Thermal.RegisterAreaLaw
+import LGTLean.Reduction.Thermal.SectorEntropy
 import LGTLean.Reduction.ThermalAreaLaw
 import LGTLean.Reduction.ThermalCharges
 import LGTLean.Reduction.ThermalCommutator

@@ -3857,6 +3857,20 @@ volume (the library's own statements; the question is in the outlook of 2110.069
 - [x] `SubsetMethod/`: the center subsets of one-dimensional `SU(3)` QCD have positive weights for
   `N_f ≤ 5` and not for `N_f = 6`, as claimed in arXiv:1307.1416; self-contained, record in
   `docs/conjectures/positivity_claims.md`
+- [x] the area law for the mutual information of thermal states with Gauss' law
+  (`Reduction/Thermal/*.lean`): for every finite system with a local abelian conservation law, every
+  region `D` and every temperature, `S_flux ≤ I(D : Dᶜ) ≤ S_flux + 2β Σ_{across ∂D} ‖Φ_i‖` with the
+  Shannon entropy `S_flux` of the fluxes through the boundary
+  (`LGT.Thermal.GaussLaw.regionMutualInformation_le`, `fluxEntropy_le_regionMutualInformation`);
+  `S_flux ≤ |∂D| log |G|` for a finite group, and for `U(1)` a bound by the mean absolute flux, which
+  the electric energy controls without a cutoff. For `U(1)` and `ℤ_N` gauge theories with compact
+  scalar matter (`Models/ScalarMatter/ThermalState.lean`) on the open hypercubic lattice, the mean
+  over all parallel hyperplanes is at most `C L^{d-1}` with `C` independent of the volume and of the
+  cutoff, and for `ℤ_N` every hyperplane obeys the bound (`Examples/ThermalAreaLaw.lean`). The files
+  `GibbsState`, `SectorEntropy`, `MutualInformation`, `FluxEntropy`, `OnsiteEnergy` go to QICLean
+- [ ] the same for one hyperplane of a `U(1)` theory uniformly in the cutoff, for fermionic matter
+  (graded tensor products) and for nonabelian groups, where the dimensions of the representations on
+  the boundary contribute
 - [x] the limit of infinite volume of the untruncated dynamics on local observables: for an
   unbounded on-site diagonal term and uniformly bounded local terms of finite range the evolutions
   with finitely many terms converge in norm, uniformly in bounded times and with an explicit rate
