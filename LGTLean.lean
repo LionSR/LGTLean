@@ -1344,6 +1344,7 @@ import LGTLean.Models.YangMills.InfiniteVolumeDynamics
 import LGTLean.Models.YangMills.InfiniteVolumeGap
 import LGTLean.Models.YangMills.InfiniteVolumeHamiltonian
 import LGTLean.Models.YangMills.InfiniteVolumeTheory
+import LGTLean.Models.YangMills.InvariantGroundState
 import LGTLean.Models.YangMills.InvariantTransvections
 import LGTLean.Models.YangMills.InvariantVacuum
 import LGTLean.Models.YangMills.IrrepLinkBasis
@@ -1402,6 +1403,7 @@ import LGTLean.Models.YangMills.PositionTerms
 import LGTLean.Models.YangMills.PositiveWaves
 import LGTLean.Models.YangMills.PureGaugeBand
 import LGTLean.Models.YangMills.PureGaugeLevels
+import LGTLean.Models.YangMills.PureGenerator
 import LGTLean.Models.YangMills.QuarkClasses
 import LGTLean.Models.YangMills.QuasiLocalBasisChange
 import LGTLean.Models.YangMills.ReducedHamiltonian
