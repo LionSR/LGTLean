@@ -308,6 +308,10 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2612.31266v1](https://arxiv.org/abs/2612.31266v1) | Simple real zeros of genus-zero deformed monotone Hurwitz polynomials | Bowen Zuo, Xiaojuan Luo | `real-rootedness.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2610.31653v2](https://arxiv.org/abs/2610.31653v2) | Onsager Algebras and Lattice Fermions | Ioanna Kourkoulou, David Tong | `staggering.tex` | CC BY 4.0 |
 | [arXiv:2612.10180v2](https://arxiv.org/abs/2612.10180v2) | Onsager ladders, taste-splitting mass and domain wall in Hamiltonian staggered fermions | Tatsuhiro Misumi, Tetsuya Onogi, Tatsuya Yamaoka | `main_v9.tex` | CC BY 4.0 |
+| [arXiv:hep-lat/0310062v2](https://arxiv.org/abs/hep-lat/0310062v2) | The chiral condensate of strongly coupled QCD in the 't Hooft limit | G. Grignani, D. Marmottini, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:hep-lat/9912038v1](https://arxiv.org/abs/hep-lat/9912038v1) | The Strongly Coupled 't Hooft Model on the Lattice | F. Berruto, G. Grignani, P. Sodano | `main.tex` | assumed 1991-2003 |
+| [arXiv:2010.15337v3](https://arxiv.org/abs/2010.15337v3) | Quasi-Locality Bounds for Quantum Lattice Systems. Part II. Perturbations of Frustration-Free Spin Models with Gapped Ground States | B. Nachtergaele, R. Sims, A. Young | `main.tex` | arXiv nonexclusive |
+| [arXiv:2209.06031v7](https://arxiv.org/abs/2209.06031v7) | Spontaneous Mass Generation and Chiral Symmetry Breaking in a Lattice Nambu–Jona-Lasinio Model | Y. Goto, T. Koma | `main.tex` | arXiv nonexclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
