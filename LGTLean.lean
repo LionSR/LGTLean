@@ -1141,6 +1141,7 @@ import LGTLean.Models.YangMills.ParitySectorGauss
 import LGTLean.Models.YangMills.PatternEnergy
 import LGTLean.Models.YangMills.PatternMass
 import LGTLean.Models.YangMills.PatternMassSpace
+import LGTLean.Models.YangMills.PatternMassTorus
 import LGTLean.Models.YangMills.PatternPartition
 import LGTLean.Models.YangMills.PenaltyOperator
 import LGTLean.Models.YangMills.PhysicalHamiltonian

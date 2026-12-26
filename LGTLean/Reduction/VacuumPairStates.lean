@@ -44,7 +44,8 @@ namespace PatternGap
 /-- **The low states above a vacuum and a false vacuum.** For all `κ₀ > 0` and `0 < θ ≤ 1` there are
 `a₀ > 0` and `C₀ ≥ 0` with `C₀ a₀ ≤ 1 / 4` and the following property. Let `h`, `𝒞`, `V`, `μ > 0`,
 `α ≤ a₀` and `η` be as in `LGT.PatternGap.exists_vacuum_transform`. Let `p_i`, `i ∈ ι`, be finitely
-many different configurations with `H₀(p_i) ≤ m` for `H₀ = ∑_b h_b`. Let `F` be a closed subspace of
+many different configurations with `H₀(p_i) ≤ m` for `H₀ = ∑_b ω_b h_b`. Let `F` be a closed
+subspace of
 `ℓ²` that contains the functions `1_{p_i}` and that is invariant under all `𝒞_X`, the phases of `H₀`
 and the restrictions to finite sets that exhaust the configurations; on the configurations that
 occur in `F`, let `H₀` agree with a function that tends to infinity. Let `Δ₀` be a lower bound of
@@ -60,14 +61,14 @@ orthonormal eigenvectors `Ψ_i` in `F`, `i ∈ ι`, and a unitary operator `U` s
 theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ)
     (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ C₀ * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B ι : Type*} [Fintype 𝔼]
-      [DecidableEq 𝔼] [Fintype B] [Fintype ι] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼}
-      {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)}
+      [DecidableEq 𝔼] [Fintype B] [Fintype ι] {ω : B → ℝ} {h : B → (𝔼 → κ) → ℝ}
+      {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)}
       {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {α η : ℝ},
-      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀ →
-      IsVacuumPair h I J θ μ a q 𝒮 Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
+      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀ →
+      IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ → IsExchange ω h I μ a q Sm 𝒞 C f →
       IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) → V ∅ = 0 →
       (∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X)) →
       HasWeight κ₀ v α → 0 ≤ α → α ≤ a₀ → 0 < η →
@@ -75,33 +76,36 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
         ∀ X : Finset 𝔼, n₀ ≤ X.card → ¬Sm X) →
       ∀ {p : ι → 𝔼 → κ} {F : Submodule ℂ (ConfigL2 𝔼 κ)} {d' : (𝔼 → κ) → ℝ} {S : Set (𝔼 → κ)}
         {D : ℕ → Set (𝔼 → κ)} {m Δ₀ : ℝ},
-      Function.Injective p → 0 ≤ m → (∀ i, ∑ b, h b (p i) ≤ m) →
+      Function.Injective p → 0 ≤ m → (∀ i, ∑ b, ω b * h b (p i) ≤ m) →
       IsClosed (F : Set (ConfigL2 𝔼 κ)) → (∀ i, ketL2 (p i) ∈ F) →
       (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) →
-      (∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, h b x) s ψ ∈ F) →
-      Tendsto d' cofinite atTop → (∀ x ∈ S, d' x = ∑ b, h b x) → (∀ ψ ∈ F, ∀ x ∉ S, ψ x = 0) →
+      (∀ s, ∀ ψ ∈ F, phase (fun x ↦ ∑ b, ω b * h b x) s ψ ∈ F) →
+      Tendsto d' cofinite atTop → (∀ x ∈ S, d' x = ∑ b, ω b * h b x) → (∀ ψ ∈ F, ∀ x ∉ S, ψ x = 0) →
       (∀ M, (D M).Finite) → Monotone D → (∀ x, ∃ M, x ∈ D M) →
-      (∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
-        Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      (∀ χ ∈ F, (∀ i, χ (p i) = 0) → Summable (fun x ↦ (∑ b, ω b * h b x) * ‖χ x‖ ^ 2) →
+        Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, ω b * h b x) * ‖χ x‖ ^ 2) →
       (1 + C₀ * α) * m + 2 * η < (1 - C₀ * α) * Δ₀ →
       ∃ (Ψ : ι → ConfigL2 𝔼 κ) (E : ι → ℝ) (E₀ : ℝ) (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ),
-        IsGappedGroundSpaceOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ψ E E₀ ((1 + C₀ * α) * m + 2 * η)
-          ((1 - C₀ * α) * Δ₀) ∧ IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U ∧
+        IsGappedGroundSpaceOn F (fun x ↦ ∑ b, ω b * h b x) (∑ X, V X) Ψ E E₀
+          ((1 + C₀ * α) * m + 2 * η) ((1 - C₀ * α) * Δ₀) ∧
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U ∧
         U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧ (∀ ψ ∈ F, U ψ ∈ F) ∧
         ∀ w ∈ Submodule.span ℂ (Set.range Ψ),
-          Summable (fun x ↦ (∑ b, h b x) * ‖U w x‖ ^ 2) ∧
-          (1 - C₀ * α) * ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2 ≤
+          Summable (fun x ↦ (∑ b, ω b * h b x) * ‖U w x‖ ^ 2) ∧
+          (1 - C₀ * α) * ∑' x, (∑ b, ω b * h b x) * ‖U w x‖ ^ 2 ≤
             ((1 + C₀ * α) * m + 2 * η) * ‖w‖ ^ 2 := by
   classical
   obtain ⟨a₀, C₀, ha₀, hC₀, hCa, H⟩ := exists_vacuum_transform hκ hθ hθ1
   refine ⟨a₀, C₀, ha₀, hC₀, hCa, ?_⟩
-  intro 𝔼 κ B ι _ _ _ _ h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw
-    hα0 hα hη hη' p F d' S D m Δ₀ hpi hm hpm hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hgap hηΔ
+  intro 𝔼 κ B ι _ _ _ _ ω h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg
+    hw hα0 hα hη hη' p F d' S D m Δ₀ hpi hm hpm hFc hpF hF𝒞 hphase hd' hdd hFS hD hDmono hDex hgap
+    hηΔ
   obtain ⟨U, E, hU, hUF, hdom', -, hform, hQ⟩ :=
     H hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw hα0 hα hη hη'
   have hCα0 : 0 ≤ C₀ * α := mul_nonneg hC₀ hα0
   have hCα : C₀ * α ≤ 1 / 4 := (mul_le_mul_of_nonneg_left hα hC₀).trans hCa
-  have hpos := hp.nonneg
+  have hpos : ∀ b x, 0 ≤ ω b * h b x := fun b x ↦
+    mul_nonneg (zero_le_one.trans (hp.one_le b)) (hp.nonneg b x)
   have : CompleteSpace F := hFc.completeSpace_coe
   have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2
   have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).1
@@ -143,18 +147,18 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
     exact Submodule.sum_mem _ fun X _ ↦ hF𝒞 X _ (hV.mem X) ψ hψ
   have hTs : IsSelfAdjoint (∑ X, V X) := isSelfAdjoint_sum _ fun X _ ↦ hVs X
   -- the energy of a vector in the domain
-  have hE : ∀ w z : ConfigL2 𝔼 κ, (∀ x, z x = (∑ b, h b x : ℝ) * w x + (∑ X, V X) w x) →
-      Summable (fun x ↦ (∑ b, h b x) * ‖U w x‖ ^ 2) ∧
-      0 ≤ ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2 ∧
-      |(⟪w, z⟫_ℂ).re - E * ‖w‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2| ≤
-        C₀ * α * ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2 + η * ‖w‖ ^ 2 := fun w z hz ↦ by
+  have hE : ∀ w z : ConfigL2 𝔼 κ, (∀ x, z x = (∑ b, ω b * h b x : ℝ) * w x + (∑ X, V X) w x) →
+      Summable (fun x ↦ (∑ b, ω b * h b x) * ‖U w x‖ ^ 2) ∧
+      0 ≤ ∑' x, (∑ b, ω b * h b x) * ‖U w x‖ ^ 2 ∧
+      |(⟪w, z⟫_ℂ).re - E * ‖w‖ ^ 2 - ∑' x, (∑ b, ω b * h b x) * ‖U w x‖ ^ 2| ≤
+        C₀ * α * ∑' x, (∑ b, ω b * h b x) * ‖U w x‖ ^ 2 + η * ‖w‖ ^ 2 := fun w z hz ↦ by
     have h1 := hform w (z - (∑ X, V X) w) fun x ↦ by
       rw [lp.coeFn_sub, Pi.sub_apply, hz, add_sub_cancel_right]
     rw [sub_add_cancel] at h1
     exact ⟨h1.1, tsum_nonneg fun x ↦
       mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _), h1.2⟩
   obtain ⟨Ψ, E', hΨ⟩ := exists_isGappedGroundSpaceOn_of_trialStates (K := F)
-    (d := fun x ↦ ∑ b, h b x) (T := ∑ X, V X) hd' hdd hFS hTs hTF hphase hD hDmono hDex
+    (d := fun x ↦ ∑ b, ω b * h b x) (T := ∑ X, V X) hd' hdd hFS hTs hTF hphase hD hDmono hDex
     (fun i ↦ hUF' _ (hpF i)) he (m := E - η) (μ := E + (1 + C₀ * α) * m + η)
     (γ := E + (1 - C₀ * α) * Δ₀ - η) (by linarith)
     (fun w hw ↦ by
@@ -163,14 +167,15 @@ theorem exists_vacuum_isGappedGroundSpaceOn {κ₀ : ℝ} (hκ : 0 < κ₀) {θ 
         (Set.finite_range p).subset fun x hx ↦ by
           by_contra h1
           exact hx (h0 x fun i hi ↦ h1 ⟨i, hi⟩)
-      obtain ⟨ξ, hξ⟩ := exists_diag_of_finite (d := fun x ↦ ∑ b, h b x) hfin
+      obtain ⟨ξ, hξ⟩ := exists_diag_of_finite (d := fun x ↦ ∑ b, ω b * h b x) hfin
       obtain ⟨φ, hφ⟩ := hdom' _ _ hξ
       rw [hU2] at hφ
-      have hz : ∀ x, (φ + (∑ X, V X) w) x = (∑ b, h b x : ℝ) * w x + (∑ X, V X) w x := fun x ↦ by
+      have hz : ∀ x, (φ + (∑ X, V X) w) x =
+          (∑ b, ω b * h b x : ℝ) * w x + (∑ X, V X) w x := fun x ↦ by
         rw [lp.coeFn_add, Pi.add_apply, hφ]
       refine ⟨_, hz, ?_⟩
       obtain ⟨h1, h2, h3⟩ := hE w _ hz
-      have h4 : ∑' x, (∑ b, h b x) * ‖U w x‖ ^ 2 ≤ m * ‖w‖ ^ 2 := by
+      have h4 : ∑' x, (∑ b, ω b * h b x) * ‖U w x‖ ^ 2 ≤ m * ‖w‖ ^ 2 := by
         have h5 : HasSum (fun x ↦ ‖U w x‖ ^ 2) (‖w‖ ^ 2) := by
           have h6 := lp.hasSum_norm (p := 2) (by norm_num) (U w)
           simpa [hUnorm] using h6

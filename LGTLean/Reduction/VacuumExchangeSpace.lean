@@ -246,6 +246,42 @@ theorem vacCut_mul_mul_vacCut_of_ne {B' : Type*} {h' : B' → (𝔼 → κ) → 
   by_contra h2
   exact hb' ((hA' b hb _ _ h2).symm.trans (h0 b))
 
+/-- **The configurations that an even operator on `X` reaches from `w`**: if the operator does not
+change the energies `h'` outside `X`, and `w` has no energy `h'`, then the configuration that it
+reaches, continued by `w` outside `X`, has the energies `h'` only inside `X`. -/
+theorem piecewise_eq_zero_of_apply_ne_zero {B' : Type*} {h' : B' → (𝔼 → κ) → ℝ}
+    {I' : B' → Finset 𝔼} (hA : A ∈ fermionRegion p r X) (hA' : IsAdmissible h' I' X A)
+    (hAw : A * vacCut h I w X = A)
+    (hw : ∀ x, energyLabel h I X x = energyLabel h I X w → ∀ e ∈ X, x e = w e)
+    (h0 : ∀ b, h' b w = 0) {ψ : ConfigL2 𝔼 κ} {x : 𝔼 → κ} (hx : A ψ x ≠ 0) {b : B'}
+    (hb : ¬I' b ⊆ X) : h' b (X.piecewise x w) = 0 := by
+  classical
+  obtain ⟨y, hy⟩ : ∃ y, A (ketL2 y) x ≠ 0 := by
+    by_contra! hall
+    refine hx ?_
+    have h1 : labelCut (id : (𝔼 → κ) → 𝔼 → κ) x * A = 0 := ext_ketL2_apply fun z y ↦ by
+      change labelCut id x (A (ketL2 y)) z = 0
+      rw [labelCut_apply]
+      split_ifs with hz
+      · rw [show z = x from hz]; exact hall y
+      · rfl
+    have h2 := congrArg (fun T : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ ↦ T ψ x) h1
+    change labelCut id x (A ψ) x = 0 at h2
+    rwa [labelCut_apply, ite_eq_left (id_eq x)] at h2
+  have hyw : energyLabel h I X y = energyLabel h I X w := by
+    by_contra h1
+    refine hy ?_
+    rw [← hAw]
+    change A (labelCut _ _ (ketL2 y)) x = 0
+    rw [labelCut_ketL2, ite_eq_right h1, map_zero]; rfl
+  have hout : ∀ e ∉ X, x e = y e := fun e he ↦ by
+    by_contra h1
+    exact hy (apply_eq_zero_of_mem_fermionRegion hA ⟨e, he, h1⟩)
+  have h3 : A (ketL2 w) (X.piecewise x w) ≠ 0 := fun h1 ↦
+    hy (apply_eq_zero_congr hA (fun e he ↦ (Finset.piecewise_eq_of_mem _ _ _ he).symm)
+      (hw y hyw) hout (fun e he ↦ Finset.piecewise_eq_of_notMem _ _ _ he) h1)
+  exact (hA' b hb _ _ h3).trans (h0 b)
+
 end Region
 
 end PatternGap

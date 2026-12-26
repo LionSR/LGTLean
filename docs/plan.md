@@ -4148,8 +4148,9 @@ state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDy
 with a small mass (`Examples/{MassiveFalseVacuum,TorusTermBalls,FalseVacuumLifetime}.lean`,
 `LGT.YangMills.exists_falseVacuum_lifetime_torus`): for `0 < m ≤ x₀ θ` and `m N ≤ j < 4 m N L^D` there is a gauge-invariant
 state with the wrong filling at every vertex whose local means are nearly constant up to times that are exponentially long in
-`j / (m N)`, uniformly in `L`. Next: the exponent `(j / m)^D`, a proof on paper in section 9 of
-[`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
+`min (L, j / m)^D`, up to constants (`Models/YangMills/PatternMassTorus.lean`,
+`LGT.YangMills.MatterSites.IsPatternEnergy.isSmallClass_torus`: the regions in which the walls outweigh the mass). The proof is
+described in section 9 of [`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low

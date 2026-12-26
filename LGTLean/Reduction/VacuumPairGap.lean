@@ -43,13 +43,13 @@ variable {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B] {h : 
   {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J θ μ : ℝ} {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop}
   {Λ : Finset 𝔼 → Set (B → ℝ)}
   {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+  {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {ω : B → ℝ}
   {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {d v r k : Finset 𝔼 → ℝ} {c A u : ℝ}
 
 /-- The norm of the sum of the creators. -/
 theorem IsPairStage.norm_creators_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 ≤ J) (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) :
-    ‖∑ X, (K X + star (K X))‖ ≤ 3 * J * (Fintype.card 𝔼 * u) := by
+    (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hJ : 0 ≤ J) (hI : ∀ b, (I b).Nonempty)
+    (hc : 0 ≤ c) : ‖∑ X, (K X + star (K X))‖ ≤ 3 * J * (Fintype.card 𝔼 * u) := by
   have hk0 := hs.creator_nonneg
   have h0 : K ∅ = 0 := by
     have h1 := hs.mul_creator ∅
@@ -92,16 +92,26 @@ theorem IsPairStage.norm_creators_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A
   refine (Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hs.creator_weight e).trans (le_of_eq ?_)
   rw [Finset.card_univ, nsmul_eq_mul]
 
+omit [Fintype 𝔼] in
+theorem weightedEnergy_energyLabel (hω : ∀ b, 1 ≤ ω b) (hpos : ∀ b x, 0 ≤ h b x) (X : Finset 𝔼)
+    (x : 𝔼 → κ) : weightedEnergy ω (energyLabel h I X x) =
+      ∑ b, if I b ⊆ X then ω b * h b x else 0 :=
+  Finset.sum_congr rfl fun b _ ↦ by
+    rw [energyLabel, abs_of_nonneg (zero_le_one.trans (hω b))]
+    split_ifs
+    exacts [by rw [abs_of_nonneg (hpos b x)], by rw [abs_zero, mul_zero]]
+
 /-- **The quadratic form of the interaction of a stage** is bounded by the whole energy. -/
 theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
-    (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ)
+    (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀) (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ)
     (hJ : 0 < J) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 ≤ μ)
     (hI : ∀ b, (I b).Nonempty) (hc : 0 ≤ c) {χ : ConfigL2 𝔼 κ}
-    (hχ : Summable fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) :
+    (hχ : Summable fun x ↦ (∑ b, ω b * h b x) * ‖χ x‖ ^ 2) :
     |(⟪χ, (∑ X, withShift h I q V d X) χ⟫_ℂ).re| ≤
-      2 * A / θ * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+      2 * A / θ * ∑' x, (∑ b, ω b * h b x) * ‖χ x‖ ^ 2 := by
   classical
-  have hpos := hp.nonneg
+  have hpos : ∀ b x, 0 ≤ ω b * h b x := fun b x ↦
+    mul_nonneg (zero_le_one.trans (hp.one_le b)) (hp.nonneg b x)
   have hv0 := hs.bounded.nonneg
   have hr0 := hs.shift_nonneg
   let y : Finset 𝔼 → ℝ := fun X ↦ v X / θ + r X / θ
@@ -117,23 +127,23 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun X _ ↦ ?_))
       ((((h1.add h2).const_mul (r := θ⁻¹) (by positivity)) e).trans (le_of_eq (by ring)))
     simp only [y]; ring
-  have hsum : ∀ b, Summable fun x ↦ h b x * ‖χ x‖ ^ 2 := fun b ↦
+  have hsum : ∀ b, Summable fun x ↦ ω b * h b x * ‖χ x‖ ^ 2 := fun b ↦
     Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _))
       (fun x ↦ mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x)
         (Finset.mem_univ b)) (sq_nonneg _)) hχ
-  have hE : ∀ X, HasSum (fun x ↦ labelEnergy (energyLabel h I X x) * ‖χ x‖ ^ 2)
-      (∑ b, if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
-    have h1 : HasSum (fun x ↦ ∑ b, if I b ⊆ X then h b x * ‖χ x‖ ^ 2 else 0)
-        (∑ b, if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := hasSum_sum fun b _ ↦ by
+  have hE : ∀ X, HasSum (fun x ↦ weightedEnergy ω (energyLabel h I X x) * ‖χ x‖ ^ 2)
+      (∑ b, if I b ⊆ X then ∑' x, ω b * h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
+    have h1 : HasSum (fun x ↦ ∑ b, if I b ⊆ X then ω b * h b x * ‖χ x‖ ^ 2 else 0)
+        (∑ b, if I b ⊆ X then ∑' x, ω b * h b x * ‖χ x‖ ^ 2 else 0) := hasSum_sum fun b _ ↦ by
       split_ifs
       exacts [(hsum b).hasSum, hasSum_zero]
     refine h1.congr_fun fun x ↦ ?_
-    rw [labelEnergy_energyLabel hpos, Finset.sum_mul]
+    rw [weightedEnergy_energyLabel hp.one_le hp.nonneg, Finset.sum_mul]
     exact Finset.sum_congr rfl fun b _ ↦ by split_ifs <;> simp
-  have hb0 : ∀ b, 0 ≤ ∑' x, h b x * ‖χ x‖ ^ 2 := fun b ↦
+  have hb0 : ∀ b, 0 ≤ ∑' x, ω b * h b x * ‖χ x‖ ^ 2 := fun b ↦
     tsum_nonneg fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)
   have hX : ∀ X, |(⟪χ, withShift h I q V d X χ⟫_ℂ).re| ≤
-      y X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
+      y X * ∑ b, (if I b ⊆ X then ∑' x, ω b * h b x * ‖χ x‖ ^ 2 else 0) := fun X ↦ by
     by_cases hX0 : X = ∅ ∨ X ∉ 𝒮
     · have h1 : withShift h I q V d X = 0 := by
         have h2 := hs.mul_low X
@@ -153,22 +163,22 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
       have h2 : IsSelfAdjoint (withShift h I q V d X) := (hs.isSelfAdjoint X).add
         (IsSelfAdjoint.smul (Complex.conj_ofReal _) (isSelfAdjoint_cut _))
       have h3 := abs_inner_le_of_column (ℓ := energyLabel h I X)
-        (w := fun l ↦ y X * labelEnergy l) h2 (fun x F ↦ by
+        (w := fun l ↦ y X * weightedEnergy ω l) h2 (fun x F ↦ by
           have h4 := h1 (energyLabel h I X x) F
           simp only [Pi.one_apply, one_mul, add_zero] at h4
           exact h4) (ψ := χ) (by simpa only [mul_assoc] using (hE X).summable.mul_left (y X))
-      simp only [mul_assoc, tsum_mul_left, (hE X).tsum_eq] at h3
+      simp only [mul_assoc, tsum_mul_left, (hE X).tsum_eq] at h3 ⊢
       exact h3
   calc |(⟪χ, (∑ X, withShift h I q V d X) χ⟫_ℂ).re|
       = |∑ X, (⟪χ, withShift h I q V d X χ⟫_ℂ).re| := by
         rw [_root_.sum_apply, inner_sum, Complex.re_sum]
-    _ ≤ ∑ X, y X * ∑ b, (if I b ⊆ X then ∑' x, h b x * ‖χ x‖ ^ 2 else 0) :=
+    _ ≤ ∑ X, y X * ∑ b, (if I b ⊆ X then ∑' x, ω b * h b x * ‖χ x‖ ^ 2 else 0) :=
         (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun X _ ↦ hX X)
-    _ = ∑ b, (∑ X, if I b ⊆ X then y X else 0) * ∑' x, h b x * ‖χ x‖ ^ 2 := by
+    _ = ∑ b, (∑ X, if I b ⊆ X then y X else 0) * ∑' x, ω b * h b x * ‖χ x‖ ^ 2 := by
         simp only [Finset.mul_sum, Finset.sum_mul]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun X _ ↦ by split_ifs <;> simp
-    _ ≤ ∑ b, 2 * A / θ * ∑' x, h b x * ‖χ x‖ ^ 2 := by
+    _ ≤ ∑ b, 2 * A / θ * ∑' x, ω b * h b x * ‖χ x‖ ^ 2 := by
         refine Finset.sum_le_sum fun b _ ↦ mul_le_mul_of_nonneg_right ?_ (hb0 b)
         obtain ⟨e, he⟩ := hI b
         refine le_trans ?_ (hyw e)
@@ -181,7 +191,7 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
         · rw [ite_eq_right hb]
           split_ifs
           exacts [(hy0 X).trans h1, le_rfl]
-    _ = 2 * A / θ * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
+    _ = 2 * A / θ * ∑' x, (∑ b, ω b * h b x) * ‖χ x‖ ^ 2 := by
         rw [← Finset.mul_sum, ← Summable.tsum_finsetSum fun b _ ↦ hsum b]
         simp only [Finset.sum_mul]
 
@@ -190,8 +200,8 @@ variable {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
 /-- **The final stage**: the interaction is transformed to a constant, a small remainder and an
 interaction that vanishes on the vacuum. The transformation is quasi-local, and its inverse is
 quasi-local in the norm. -/
-theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
-    (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
+theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀)
+    (hp : IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange ω h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
     (hκ : 0 < κ₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδκ : 16 * δ ≤ κ₀ / 2)
     (hV : IsBoundedFamily h I J 𝒞 V v) (hVs : ∀ X, IsSelfAdjoint (V X)) (hVe : V ∅ = 0)
@@ -204,7 +214,7 @@ theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q
       (V' K' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (d' v' r' k' : Finset 𝔼 → ℝ) (u' : ℝ),
       0 ≤ c ∧ IsPairStage h I J μ Sm Λ 𝒞 C c (4 * α / δ + 36000 * (α / (θ * δ ^ 3))) u'
         V' K' d' v' r' k' ∧ ‖W‖ ≤ η ∧
-      IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X)
+      IsEquivalent (fun x ↦ ∑ b, ω b * h b x) U (∑ X, V X)
         ((E : ℂ) • 1 + W + ∑ X, withShift h I q V' d' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
@@ -268,7 +278,7 @@ theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q
       (by linarith) (by positivity) hα0 hα hA n
   have hcn : 0 ≤ κ₀ / 2 + 8 * δ * (1 / 2) ^ n := by positivity
   have hK := hs'.norm_creators_le hp hJ.le hI hcn
-  have hUV : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X)
+  have hUV : IsEquivalent (fun x ↦ ∑ b, ω b * h b x) U (∑ X, V X)
       (((E₀ + E : ℝ) : ℂ) • 1 + (U * R₀ * star U + R + ∑ X, (K' X + star (K' X))) +
         ∑ X, withShift h I q V' d' X) := by
     have h1 := hU.add ((E₀ : ℂ) • 1 + R₀)
@@ -331,7 +341,8 @@ on `a` and on `q` and do not connect them on fewer than `n₀` sites
 energy, let `V_X - C V_X C*` have the bounds `(μ / J) v_X` on small sets, and
 `∑_{X ∋ e} e^{κ₀ |X|} v_X ≤ α ≤ a₀` for every site `e`. Let `η > 0`, and let
 `η ≥ 3 J |𝔼| e^{-κ₀ n₀ / 2}`, or let the sets with at least `n₀` sites not be small. With
-`H₀ = ∑_b h_b` and `H = H₀ + ∑_X V_X` there are a unitary operator `U` and a number `E` such that
+`H₀ = ∑_b ω_b h_b` and `H = H₀ + ∑_X V_X` there are a unitary operator `U` and a number `E` such
+that
 
 * `U` preserves the closed spaces that all `𝒞_X` preserve, and `U*` the domain of `H₀`;
 * if `U ψ` vanishes outside the configurations of energy zero, then `‖H ψ - E ψ‖ ≤ η ‖ψ‖`;
@@ -342,13 +353,13 @@ energy, let `V_X - C V_X C*` have the bounds `(μ / J) v_X` on small sets, and
 The constants depend on `κ₀` and `θ` only, and not on `μ`. -/
 theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) :
     ∃ a₀ C₀ : ℝ, 0 < a₀ ∧ 0 ≤ C₀ ∧ C₀ * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ} {n₀ : ℕ}
-      {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
+      [Fintype B] {ω : B → ℝ} {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {a q : 𝔼 → κ} {J μ : ℝ}
+      {n₀ : ℕ} {𝒮 : Set (Finset 𝔼)} {Sm : Finset 𝔼 → Prop} {Λ : Finset 𝔼 → Set (B → ℝ)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {C : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {α η : ℝ},
-      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀ →
-      IsVacuumPair h I J θ μ a q 𝒮 Sm Λ → IsExchange h I μ a q Sm 𝒞 C f →
+      0 < J → 0 < μ → 0 < n₀ → (∀ b, (I b).Nonempty) → IsVacuumSpace ω h I a q 𝒮 Sm 𝒞 n₀ →
+      IsVacuumPair ω h I J θ μ a q 𝒮 Sm Λ → IsExchange ω h I μ a q Sm 𝒞 C f →
       IsBoundedFamily h I J 𝒞 V v → (∀ X, IsSelfAdjoint (V X)) → V ∅ = 0 →
       (∀ X, Sm X → HasEnergyColumn h I J X (V X - conj C (V X)) (μ / J * v X)) →
       HasWeight κ₀ v α → 0 ≤ α → α ≤ a₀ → 0 < η →
@@ -358,14 +369,14 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
         U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
         (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
           (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-        (∀ χ ξ : ConfigL2 𝔼 κ, (∀ x, ξ x = (∑ b, h b x : ℝ) * χ x) →
-          ∃ φ : ConfigL2 𝔼 κ, ∀ x, φ x = (∑ b, h b x : ℝ) * star U χ x) ∧
+        (∀ χ ξ : ConfigL2 𝔼 κ, (∀ x, ξ x = (∑ b, ω b * h b x : ℝ) * χ x) →
+          ∃ φ : ConfigL2 𝔼 κ, ∀ x, φ x = (∑ b, ω b * h b x : ℝ) * star U χ x) ∧
         (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
-          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
-        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
-          Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
-          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
-            C₀ * α * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2) ∧
+          ∀ x, (∑ b, ω b * h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, ω b * h b x : ℝ) * ψ x) →
+          Summable (fun x ↦ (∑ b, ω b * h b x) * ‖U ψ x‖ ^ 2) ∧
+          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, ω b * h b x) * ‖U ψ x‖ ^ 2| ≤
+            C₀ * α * ∑' x, (∑ b, ω b * h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2) ∧
         IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C₀ * α) U := by
   -- the constants
   set m : ℝ := min κ₀ 1 with hm
@@ -383,8 +394,8 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
     lt_min (lt_min (by positivity) (by positivity)) (by positivity), hC0.le, ?_, ?_⟩
   · calc _ ≤ C₀ * (1 / (4 * C₀)) := mul_le_mul_of_nonneg_left (min_le_right _ _) hC0.le
       _ = 1 / 4 := by field_simp
-  intro 𝔼 κ B _ _ _ h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw hα0
-    hα hη hη'
+  intro 𝔼 κ B _ _ _ ω h I a q J μ n₀ 𝒮 Sm Λ 𝒞 C f V v α η hJ hμ hn₀ hI h𝒞 hp hC hV hVs hVe hVg hw
+    hα0 hα hη hη'
   have hα1 : 12000000000 * α ≤ θ ^ 2 * δ ^ 4 := by
     have h1 := hα.trans ((min_le_left _ _).trans (min_le_left _ _))
     rw [le_div_iff₀ (by norm_num)] at h1
@@ -406,7 +417,8 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
     have h1 : C₀ * α = 2 * (b₀ * α) / θ + 4000 * (α / (θ * δ ^ 2)) := by rw [hC₀]; ring
     rw [h1]
     linarith [show 0 ≤ 2 * (b₀ * α) / θ by positivity]
-  have hpos := hp.nonneg
+  have hpos : ∀ b x, 0 ≤ ω b * h b x := fun b x ↦
+    mul_nonneg (zero_le_one.trans (hp.one_le b)) (hp.nonneg b x)
   have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU.mem_unitary).1
   have hUin : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
     rw [← ContinuousLinearMap.adjoint_inner_right]
@@ -465,18 +477,18 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
     set A' := ∑ X, withShift h I q V' d' X with hA'
     set ξ := U φ + U ((∑ X, V X) ψ) -
       ((E : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W + A') χ with hξ
-    have hξd : ∀ x, ξ x = (∑ b, h b x : ℝ) * χ x := fun x ↦ by
+    have hξd : ∀ x, ξ x = (∑ b, ω b * h b x : ℝ) * χ x := fun x ↦ by
       have h1 := hU.isConjugate ψ φ hφ x
       rw [hξ, lp.coeFn_sub, Pi.sub_apply, h1]
       ring
-    have hχsum : HasSum (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) (⟪χ, ξ⟫_ℂ).re := by
+    have hχsum : HasSum (fun x ↦ (∑ b, ω b * h b x) * ‖χ x‖ ^ 2) (⟪χ, ξ⟫_ℂ).re := by
       have h1 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) χ ξ)
       refine h1.congr_fun fun x ↦ ?_
       rw [hξd x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
         ← Complex.ofReal_mul, Complex.ofReal_re]
     have h2 := hs'.abs_inner_le h𝒞 hp hJ hθ hθ1 hμ.le hI hc0 hχsum.summable
     have hn2 : ‖χ‖ = ‖ψ‖ := hUnorm ψ
-    set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hD
+    set D := ∑' x, (∑ b, ω b * h b x) * ‖χ x‖ ^ 2 with hD
     have hD0 : 0 ≤ D := tsum_nonneg fun x ↦
       mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)
     have h3 : (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re = D + E * ‖χ‖ ^ 2 + (⟪χ, W χ⟫_ℂ).re +
