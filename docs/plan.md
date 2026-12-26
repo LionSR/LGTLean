@@ -3031,7 +3031,11 @@ Stage 16, started:
   for the energies on the gauge-invariant states `Examples/MagneticDeconfinementTrace.lean`,
   `LGT.YangMills.exists_magnetic_deconfinement_gaugeInvariant`;
   record in [`conjectures/deconfinement_temperature.md`](conjectures/deconfinement_temperature.md))
-- [ ] confinement at low temperature with the magnetic term, uniformly in the volume, and with it both phases at one `β ≠ 0`
+- [x] linear confinement for `|β_p|/ε₀ ≤ T ≤ a_e/y₀`, uniformly in the volume, for every compact matrix group with a central
+  `ω 1`, `ω ≠ 1` (`Examples/MagneticConfinement.lean`, `LGT.YangMills.exists_norm_staticPartition_window_le`; the expansion with
+  static matter in `Reduction/ThermalCharges.lean`), and with it both phases of `SU(N)` for one pair `(a, β)`, `|β| ≤ x₀ a`
+  (`Examples/MagneticTransition.lean`, `LGT.YangMills.exists_magnetic_transition`)
+- [ ] the same for all `T ≤ a/y₀`, down to `T → 0` at fixed `β ≠ 0`
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
