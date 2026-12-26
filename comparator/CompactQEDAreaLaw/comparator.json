@@ -1,0 +1,14 @@
+{
+  "challenge_module": "CompactQEDAreaLaw.Challenge",
+  "solution_module": "CompactQEDAreaLaw.Solution",
+  "theorem_names": [
+    "LGTComparator.CompactQEDAreaLaw.entropy_le_of_gap",
+    "LGTComparator.CompactQEDAreaLaw.entropy_le_of_strong_coupling"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

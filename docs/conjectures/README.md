@@ -5,6 +5,9 @@ simulation, theory) states as conjectures or leaves without proof. The quotation
 against the TeX sources on arXiv on 2026-12-24. The sweep covered 847 abstracts and the sources
 of several hundred papers, searched by keyword; it is not complete.
 
+The statements of some of the new results among these are written out separately, with Mathlib as their only
+import, in [`comparator/`](../../comparator/README.md).
+
 **Status.** *Proved* and *refuted* mean a Lean theorem without extra hypotheses. *Paper argument*
 means an unrefereed argument that is not formalized. *In work* names the branch.
 

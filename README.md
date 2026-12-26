@@ -265,6 +265,9 @@ The full register, with the exact statements, the sources and what stays open, i
 | All cells whose inner sites form a polygon have the local independence property for valence bond states | arXiv:1101.1621 | **Proved** for every `n ≥ 3`: `ManyBody.PolygonCell.iSupIndep_cellSpace` |
 | Three finite winding sums for the quark number density of one-dimensional QCD agree for all `μ` | arXiv:1307.1416 | **Proved** for every number of flavours and every `SU(N)`, in the eigenvalue representation: `LGT.Euclidean.WindingSums.sums_identical` |
 
+The statements of the results that are not in the literature are written out separately, with
+Mathlib as their only import, in [`comparator/`](comparator/README.md), for `lake comparator`.
+
 Deviations from the sources are recorded in `docs/paper-gaps/`. The staged
 plan and what comes next are in [`docs/plan.md`](docs/plan.md).
 
