@@ -1641,6 +1641,9 @@ Examples (`docs/examples.md` is the index; every worked example of the sources g
 - [x] the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2` dimensions: from distance
   `≥ d`, `8 n_out ≥ ((2D+3)d + d mod 2) N`; for `d = 3` the minimal length is `(D+1)N`
   (`Examples/GaussLawCode.lean`; note `mnhyb26_gauss_code_dimensions.tex`)
+- [x] arXiv:2402.16780 for `ℤ₂`: the distance on the `3 × 3` torus is three, not four, and the
+  local KL set behind the fidelity "lower bound" (line 401) is not correctable
+  (`Examples/GaugeRedundancyThreshold.lean`; note `clll24_local_kl_count.tex`)
 - [x] Lemma `lemma:asymptotic_optimality` of arXiv:2405.19293, corrected: CSS codes
   `[[n, dN, ≥ 3]]` with `n ≤ M + 2 log₂ M + 17`, `M = N + dN`; eq. `rlog` gives no integer `r`
   for `M = 64` (`Examples/GaussLawCSS.lean`; note `srw24_css_hamming_length.tex`)

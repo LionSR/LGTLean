@@ -2,6 +2,7 @@ import LGTLean.Examples.ClassPreservingWilsonLoops
 import LGTLean.Examples.D3
 import LGTLean.Examples.D3QuantumDouble
 import LGTLean.Examples.D4WilsonLoops
+import LGTLean.Examples.GaugeRedundancyThreshold
 import LGTLean.Examples.GaussLawCSS
 import LGTLean.Examples.GaussLawCode
 import LGTLean.Examples.LoopMethod

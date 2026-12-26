@@ -13,6 +13,11 @@ truncated link space.
 
 Notes:
 
+- `clll24_local_kl_count.tex` (false source, resolved): in arXiv:2402.16780
+  the code distance is `min(4, L)`, not 4, on the periodic lattice. The local
+  KL error set used for the fidelity "lower bound" (line 401) contains two
+  patterns with the same syndrome, so it is not correctable. The MED set is
+  correctable (computer check).
 - `mnhyb26_gauss_code_dimensions.tex` (clarification, resolved): the length
   bound of the classical Gauss's law code of arXiv:2608.00165 in `D ≥ 2`
   dimensions, left unwritten at line 340: `8 n_out ≥ ((2D+3)d + d mod 2) N`,

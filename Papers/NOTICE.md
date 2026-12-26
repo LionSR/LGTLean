@@ -36,6 +36,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:1607.08121v2](https://arxiv.org/abs/1607.08121v2) | Digital lattice gauge theories | E. Zohar, A. Farace, B. Reznik, J. I. Cirac | `DigSimLong_Final.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1804.02082v1](https://arxiv.org/abs/1804.02082v1) | Digital quantum simulation of lattice gauge theories in three spatial dimensions | J. Bender, E. Zohar, A. Farace, J. I. Cirac | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:1303.5040v3](https://arxiv.org/abs/1303.5040v3) | Quantum simulations of gauge theories with ultracold atoms: local gauge invariance from angular momentum conservation | E. Zohar, J. I. Cirac, B. Reznik | `Gauge.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2402.16780v1](https://arxiv.org/abs/2402.16780v1) | Quantum error thresholds for gauge-redundant digitizations of lattice field theories | M. Carena, H. Lamm, Y.-Y. Li, W. Liu | `main.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [arXiv:2405.19293v3](https://arxiv.org/abs/2405.19293v3) | Fault-tolerant simulation of Lattice Gauge Theories with gauge covariant codes | L. Spagnoli, A. Roggero, N. Wiebe | `main.tex` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [arXiv:2608.00165v1](https://arxiv.org/abs/2608.00165v1) | Arbitrary-Distance Quantum Error Correction with Gauss's Law for Z2 Lattice Gauge Theory | N. S. Modi, L. Nagano, M. Honda, N. Yoshioka, C. W. Bauer | `main.tex` (`sections/sec3.tex`) | non-exclusive-distrib 1.0 |
 

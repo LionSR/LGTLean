@@ -1,0 +1,78 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Gauge-Redundant Digitizations: the Distance and the Local Knill--Laflamme Count}
+\author{}
+\date{2026-12-26}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Source}
+
+Carena, Lamm, Li and Liu, \emph{Quantum error thresholds for gauge-redundant
+digitizations of lattice field theories}, arXiv:2402.16780v1, file
+\texttt{main.tex}. A $\Gamma_\sigma$-type error on a link creates charges at
+its two ends (line 304).
+\begin{itemize}
+\item Line 308: ``to make a logical error with $\Gamma_\sigma$-type operators,
+  one needs at least four links of a plaquette to form a Wilson loop, thus the
+  code distance is 4''; line 414: ``the gauge redundancy increases the code
+  distance of $\Gamma_\sigma$-type errors from 1 to 4''.
+\item Line 320 defines the minimal-effort decoding (MED) condition, with errors
+  separated by at least two error-less links, and the full KL condition: at
+  most $[(C-1)/2]$ errors on every closed loop of perimeter $C$. It then keeps
+  ``only the smallest loops, i.e.\ plaquettes'': the local KL condition admits
+  at most one error per plaquette.
+\item Line 401 calls $\sum_nQ_n\epsilon_c^n(1-\epsilon)^{N_L-n}$ ``the lower
+  bound for the fidelity after gauge-symmetry restoration'', with $Q_n$ the
+  number of ways to arrange $n$ correctable errors (line 405). $Q_n$ is computed
+  from the local condition as an independence polynomial (line 419, Appendix
+  \texttt{app: graph}, lines 769--787). For 3D lattices with periodic boundary
+  conditions the KL computation uses only $L=3$ (line 419).
+\end{itemize}
+
+\section{Deviation}
+
+\begin{enumerate}
+\item On the periodic lattice of side $L$ a winding Wilson line has $L$ links,
+  so the distance is $\min(4,L)$; it is $3$ for $L=3$. One error is still
+  correctable there, so this is a minor slip.
+\item The set of all locally admissible patterns is not correctable. On the
+  periodic $3\times3$ lattice the link $((2,0),x)$ and the pair $((0,0),x)$,
+  $((1,0),x)$ both satisfy the local condition and have the same syndrome. On
+  the periodic $L\times L$ lattice the two halves of a winding line collide at
+  order $\lceil L/2\rceil$. On the open $3\times3$ lattice the two halves of the
+  boundary of the $2\times2$ block, one link in each plaquette, collide at
+  order four. The product of two colliding patterns is a Wilson loop, which
+  violates the KL condition, and no decoder corrects both. Hence the sum of
+  line 401 is not a lower bound for the restored fidelity, and the KL threshold
+  curves (bottom panels of Figs.~\texttt{fig:2dthresholds} and
+  \texttt{fig:3dthresholds}) are not justified as stated. $Q_0=1$ and
+  $Q_1=N_L$ are right for $L\ge3$, so the small-$\epsilon$ slope
+  $\epsilon_c/\epsilon>N_T/N_L$ (lines 421--429) is unaffected.
+\item The MED condition gives a correctable set. Reading ``separated by two
+  error-less links'' as ``no endpoint of one error link equals or is adjacent
+  to an endpoint of another'', a computer check of all MED patterns found no
+  two with the same syndrome, on periodic and open lattices with $L=3,4,5$
+  (28, 233, 5671 and 25, 314, 7358 patterns). Every charged site of an MED
+  syndrome has exactly one charged neighbour, which determines the link.
+\end{enumerate}
+The findings were made by another session of the project.
+
+\section{Formal status}
+
+\texttt{LGTLean/Examples/GaugeRedundancyThreshold.lean}, for $G=\mathbb Z_2$
+(scope restriction). \texttt{exists\_cycle\_card\_three} and
+\texttt{syndrome\_pair\_ne\_zero} show that the distance on the $3\times3$ torus
+is exactly three. \texttt{torus\_collision}, \texttt{open\_collision},
+\texttt{torus\_not\_correctable} and \texttt{open\_not\_correctable} show that
+the local KL set is not correctable. The MED check is not formalized.
+
+\end{document}
