@@ -190,6 +190,14 @@ steps are done with the electric part of the `h_e` only and with `E₁` in place
   costs a part of `κ`. Elements from a state with flux inside `X` keep their size, since the initial energy is `≥ E₁`; elements from low states are divided by `x² E₁`, which gives
   `C x` for low to low and `C x^{m-1}` for low to high after `m` steps. So `m = 2` would do for low to high; four is safe.
 
+**The labels have to separate the representations (a second correction to 3.3, paper only).** The norm is a sum over the values of the final energies. The remark
+"a hop leads to at most `N` others" concerns representations, not energies: one value of `E²` can belong to several representations, and a hop from all of them
+together reaches more values. For one link this can be repaired by a count of the values near the initial one, but for a plaquette the four counts multiply. Repair:
+write the energy of a link as `E² = (E² - g) + g`, where `g` is a function of the representation, `g = 0` for the trivial one, different for different representations,
+and with values between two positive constants below `C_F` otherwise. Both parts are in `{0} ∪ [c, ∞)`, their sum is unchanged, and their values determine the representation.
+The number of representations that one link variable reaches from `J` is at most `N²`: with the multiplicities `m_K` of `K` in `J ⊗ F`,
+`Σ_K m_K² = ∫ |χ_J|² |χ_F|² ≤ N² ∫ |χ_J|² = N²`. So the column sum of a hop is at most `N²` times its norm, and that of a plaquette at most `N⁸` times, uniformly.
+
 ## 6. Literature (short search; besides `massless_quarks_gap.md`, section on the literature)
 
 Successive local block-diagonalization with bounds uniform in the volume: Fröhlich and Pizzo, arXiv:1812.02457 (chains, bounded interactions);
