@@ -56,8 +56,8 @@ the configurations. Let `j = θ²/(a C)`, `J = N j`, `u₀ = ∑_b h_b` the ener
   `X₀`;
 * **exponential moments of a number of defects**: if `N` is a number of local defects
   (`LGT.PatternGap.IsLocalCount`), each of which costs an energy of at least `j` in `u₀`, then for
-  every gauge-invariant eigenvector `ψ` of `H` with the eigenvalue `λ`, `0 ≤ s`, `(s + 2) z ≤ κ₀` and
-  `w ≤ 1/2`,
+  every gauge-invariant eigenvector `ψ` of `H` with the eigenvalue `λ`, `0 ≤ s`, `(s + 2) z ≤ κ₀`
+  and `w ≤ 1/2`,
   `‖e^{s N} ψ‖² ≤ exp (2 s (λ - E₀ + δ + 2 w j |𝔼|) / ((1 - w) j) + 8 τ |𝔼|) ‖ψ‖²`, `𝔼 = E ⊔ V`. -/
 theorem IsLinkBasis.exists_relative_bound {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι]

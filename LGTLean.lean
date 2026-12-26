@@ -1625,6 +1625,7 @@ import LGTLean.Net.ThermalCutoff
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
+import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TorusPeierls
@@ -1799,6 +1800,7 @@ import LGTLean.Realization.MagneticBasis
 import LGTLean.Realization.MatterFieldAlgebra
 import LGTLean.Realization.MatterLoopAlgebra
 import LGTLean.Realization.MirrorFermions
+import LGTLean.Realization.MirrorHalf
 import LGTLean.Realization.MirrorLink
 import LGTLean.Realization.MirrorVertex
 import LGTLean.Realization.MultilinearIntegral
@@ -1992,6 +1994,7 @@ import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
 import LGTLean.Reduction.ExponentialMoment
 import LGTLean.Reduction.ExternalCharge
+import LGTLean.Reduction.FalseVacuumTerms
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
@@ -2121,8 +2124,10 @@ import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
+import LGTLean.Reduction.NormLocal
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues
@@ -2194,6 +2199,7 @@ import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
+import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.RingFilling

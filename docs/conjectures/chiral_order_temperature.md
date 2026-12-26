@@ -153,7 +153,7 @@ The states of a link are infinitely many. The restriction to a box of electric e
 
 1. finite matrices, with fermions (done);
 2. the isometry `f(U) ↦ f(U₁ U₂)` on the representative functions, with `E²` and the projection at the midpoint (done);
-3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. The mirror image of all fermions of one half, with the Jordan–Wigner strings, is done. Left: the terms of `H` on a lattice, with the product of the mirror images over the links of the right half, and the lattice itself;
+3. the two halves of a lattice with a reflection, the vertices of the left half first in the order, and `H` in the form of 2.1; other orders by the sign of the reordering. The isometry `W` from the states of the lattice to those of the two halves is a product over the sites: the splitting on the cut links, the identity on the left, and on the right the mirror image of a link and the particle-hole transformation at a vertex. Done: the abstract theorem with such a `W`, and the mirror images of a link and of a vertex. Also done: the abstract gluing of two halves with cut sites, with the couplings through the cut, and its hypotheses for one cut link below an energy cutoff. The mirror image of one half with its fermions and links, with the Jordan–Wigner strings, is done. Left: the lattice itself, that is the terms of `H` as couplings of two halves with cut links in both directions, and the projection onto the gauge-invariant states;
 4. the limit;
 5. the chessboard estimate in all directions, from the one on a cycle (done), contours, and (P).
 
@@ -178,6 +178,8 @@ The states of a link are infinitely many. The restriction to a box of electric e
 `LGTLean/Realization/CutLink.lean`: for a link of a compact matrix group, restricted to the states with electric energy at most `r`, the splitting is an isometry `w` without an error of the cutoff (`cutMatrix_conjTranspose_mul_self`), the restricted link variables are split (`isSplitBy_linkU`), `E²` acts on either half, and `w w* = Σ Q ⊗ Q̄` (`exists_cutMatrix_mul_conjTranspose`).
 
 `LGTLean/Realization/MirrorFermions.lean`: for the fermions of the vertices of one half, ordered by a rank, the product `Θ` of the exchanges of particles and holes satisfies `Θ ψ_{v,a} = ψ†_{v,a} Θ` with one sign for all vertices (`mirrorVertices_mul_c`), also for odd `N`, where the strings contribute signs.
+
+`LGTLean/Realization/MirrorHalf.lean`: the mirror image of one half of a lattice below the energy cutoff is unitary (`mirrorHalf_conjTranspose_mul_self`). The relation `B̄ M = M B'` (`LGT.IsReflected`) is compatible with sums and products, and holds for `ψ`, `ψ†`, the link variables, `E²` and the gauge transformations of determinant one, also for reversed links.
 
 These hypotheses have not been put together for the Hamiltonian of a lattice: the two halves of a lattice are not in Lean.
 

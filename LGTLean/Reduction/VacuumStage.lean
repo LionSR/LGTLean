@@ -3,6 +3,7 @@ Copyright (c) 2026 LGTLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
+import LGTLean.Reduction.NormLocal
 import LGTLean.Reduction.EnergyConjugationStep
 import LGTLean.Reduction.VacuumGrading
 
@@ -389,6 +390,18 @@ private theorem quasi_size {x δ : ℝ} (hx : 0 ≤ x) (hδ : 0 < δ) (hδ1 : δ
   · calc _ ≤ 2.72 * (576 * (x * δ)) := mul_le_mul_of_nonneg_right he (by positivity)
       _ ≤ _ := by linarith
 
+/-- The exponential of the generator and its inverse are quasi-local. -/
+private theorem exp_locality (h𝒞 : IsLocalSpace h I 𝒞) (hJ : 0 < J)
+    {S : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {o : Finset 𝔼 → ℝ} (hS : ∀ X, S X ∈ 𝒞 X)
+    (hSs : ∀ X, star (S X) = -S X) (ho : ∀ X, 0 ≤ o X) (hSo : ∀ X, HasRaise h I J X (S X) (o X))
+    {c δ s r : ℝ} (hc : 4 * δ ≤ c) (hδ : 0 < δ) (hs : HasWeight c o s) (hs0 : 0 ≤ s)
+    (hr : 12 * Real.exp 1 * s / δ ≤ 1 / 2 ∧ 24 * Real.exp 1 * s / δ ≤ r) :
+    IsQuasiLocal h I J 𝒞 c (c - 4 * δ) r (exp (∑ X, S X)) ∧
+      ∀ ρ, 4 * δ ≤ ρ → ρ ≤ c → IsNormLocal 𝒞 ρ (ρ - 4 * δ) r (star (exp (∑ X, S X))) :=
+  ⟨(isQuasiLocal_exp h𝒞 hJ hS hSs ho hSo (by linarith : δ ≤ c) hδ hs hs0 hr.1).mono
+    (by linarith) hr.2, fun _ hρ hρc ↦ isNormLocal_star_exp h𝒞 hS hSs ho hSo
+      (by linarith) hρc hδ hs hs0 hr.1 (by linarith) hr.2⟩
+
 /-- **The conjugation of a stage**, with the operators of second order and their differences under
 the exchange of the vacua. -/
 theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V K d v r k)
@@ -410,7 +423,9 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
         (∑ X, withShift h I q V d X + ∑ X, Q X + ∑ X, T X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 4 * δ) (1600 * (u / (θ * δ ^ 2))) U := by
+      IsQuasiLocal h I J 𝒞 c (c - 4 * δ) (1600 * (u / (θ * δ ^ 2))) U ∧
+      ∀ ρ, 4 * δ ≤ ρ → ρ ≤ c →
+        IsNormLocal 𝒞 ρ (ρ - 4 * δ) (1600 * (u / (θ * δ ^ 2))) (star U) := by
   classical
   have hμ0 := hμ.le
   set m := μ / J with hm
@@ -734,8 +749,7 @@ theorem IsPairStage.exists_conjugation (hs : IsPairStage h I J μ Sm Λ 𝒞 C c
     exact secondOrder_size hx0 hδ hδ1
   · have h1 := quasi_size hx0 hδ hδ1 hu
     rw [← hs24] at h1
-    exact (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith : δ ≤ c) hδ how
-      (by positivity) h1.1).mono (by linarith) h1.2
+    exact exp_locality h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo hc hδ how (by positivity) h1
 
 end Step
 
