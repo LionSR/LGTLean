@@ -24,7 +24,7 @@ Four levels and a gap alone do not make topological order: a broken symmetry can
 
 `H_H(κ, h) = κ Σ_e (1 - X_e) - b Σ_p W_p - J Σ_v σ^x_v - h Σ_{e = (v,w)} σ^z_v Z_e σ^z_w`.
 
-On the gauge-invariant states Theorem B holds for `H_H`: the four levels and the gap of the deconfined phase of the pure gauge theory survive dynamical charges, and the confinement region (`κ` large) and the Higgs region (`h` large) are joined by arcs with one ground state and a uniform gap. *Order* in this theorem means the levels and the gap only. Theorem A′ is not transferred to the gauge-invariant local operators of `H_H`.
+On the gauge-invariant states Theorem B holds for `H_H`: the four levels and the gap of the deconfined phase of the pure gauge theory survive dynamical charges, and the confinement region (`κ` large) and the Higgs region (`h` large) are joined by arcs with one ground state and a uniform gap. *Order* in this theorem means the levels and the gap only; the local operators of `H_H` are in Theorem F of section 9.
 
 **Theorem D (no uniform gap on the way).** Let `𝒞` be a connected set of parameters with a point with order and a point `(κ₁, h₁)` as in (ii). For every `0 < δ ≤ √(κ₁² + h₁²)` and all large `L` there is a point of `𝒞` at which the two lowest energies, with multiplicity, differ by exactly `δ`. If `𝒞` is compact, it contains a point such that no neighbourhood of it in `𝒞` has, with constants `C, c, g, L₀` in common, at each of its points and for each `L ≥ L₀` either the four levels or one ground state with a gap `g`. The same holds for `H_H`.
 
@@ -262,7 +262,7 @@ uniformly in `Δ` (`LGT.SpinClusters.mean_abs_insertion_le`).
 
 *Step 4: the limit.* Let `φ` be the function for `O` at the time `0` and `φ'` that for `Oᵀ` at the time `L`. For `m → ∞` the means of `φ φ'`, `φ`, `φ'` converge to `Tr(O T Oᵀ T)/Tr T²`, `z` and `z`. So `V` is at most every bound for the covariance `E[φφ'] - E[φ] E[φ']` that holds for infinitely many `m` (`LGT.Z2.variance_le`, `Examples/Z2Square/InsertedTrace.lean`; the factors `Z_e` and `X_e` of one operator are one step apart, which does not matter in the limit).
 
-*Step 5: the covariance.* Let `B` be a box in the torus around the square at the time `0`, with sides of about `L`, that does not contain the cells of `φ'`. Then `E[φ φ'] = E[φ' E[φ | elements outside of B]]`. Let `K` be a ball of a fixed radius that contains the cells of `φ`. Put shells around `K` inside of `B`, as in section 7. If the elements outside of `B` are changed, the conditional mean of `φ` changes only if the change reaches `K`: a good shell on which nothing changes decouples `K` from everything outside, also from the rest of the torus (section 5), bad shells are rare for all values outside (section 6), and a cell `i` in a shell at the depth `d` notices the surface of `B` with a probability of at most `C c_i e^{-θd}` (section 7). By (9.2) the change is at most `3^{|G|+|F|} C e^{-cL}`. So the covariance is at most `3^{2(|G|+|F|)} C e^{-cL}` (`LGT.Z2.exists_cell_covariance_le`, `Examples/Z2Square/CellCorrelation.lean`; `Net/InnerBox.lean`, `Net/InnerShells.lean`).
+*Step 5: the covariance.* Let `B` be a box in the torus around the square at the time `0`, with sides of about `L`, that does not contain the cells of `φ'`. Then `E[φ φ'] = E[φ' E[φ | elements outside of B]]`. Let `K` be a ball of a fixed radius that contains the cells of `φ`. Put shells around `K` inside of `B`, as in section 7. If the elements outside of `B` are changed, the conditional mean of `φ` changes only if the change reaches `K`: a good shell on which nothing changes decouples `K` from everything outside, also from the rest of the torus (section 5), bad shells are rare for all values outside (section 6), and a cell `i` in a shell at the depth `d` notices the surface of `B` with a probability of at most `C w_i e^{-θd}` (section 7). By (9.2) the change is at most `3^{|G|+|F|} C e^{-cL}`. So the covariance is at most `3^{2(|G|+|F|)} C e^{-cL}` (`LGT.Z2.exists_cell_covariance_le`, `Examples/Z2Square/CellCorrelation.lean`; `Net/InnerBox.lean`, `Net/InnerShells.lean`).
 
 *Step 6: all fields.* The bound for the variance is the same for all `κ ∈ (0, κ₀]` and `h ∈ (0, h₀]`. For fixed `L` the variance is continuous in `κ` and `h`, which gives `κ = 0` and `h = 0`, where `t = 1` for some cells and step 3 does not apply. The unitary operator `Π_e X_e` changes the sign of `h` and maps `Z_e` to `-Z_e` and `X_e` to `X_e`. The unitary operator `D` of section 8 exchanges the fields and the couplings. It maps `X_e` to `Z_{e*}` and `Z_e` to `X_{e*}`, `e*` the link of the dual lattice that crosses `e`, so an operator on a square of side `r` to one with the same norm on a square of side `r + 1` (`LGT.Z2.dualEquiv_linkX`, `LGT.Z2.dualEquiv_linkZ`, `LGT.Z2.HasTwoFieldLocalOrder.dual`). With both operators the sign of `κ` changes, too, and the corollary follows for the other axis. ∎
 
@@ -305,7 +305,7 @@ For these the bibliographic data and abstracts were checked, not the full texts.
 * That the gap closes at a fixed point for `L → ∞`, or that an energy is singular, at the boundary of the region with order. In Theorem D the point may depend on `L`.
 * Anything about the parameters between the neighbourhood of the axes and the strong fields, in particular the self-dual line `κ = h` for `b = J`, where Monte Carlo data for the classical model show a first-order transition on a part of the line (arXiv:0804.3175, Fig. 1).
 * That there is no order for `κ ≥ l b/2` and small `h ≠ 0`. For `h = 0` this is a theorem in the gauge theory.
-* (9.1) for regions with a size proportional to `L`; Theorem A′ for the gauge theory with charges; and any order parameter that distinguishes the regions for `h ≠ 0`.
+* (9.1) for regions with a size proportional to `L`; and any order parameter that distinguishes the regions for `h ≠ 0`.
 * Three space dimensions, other groups, fermions, static charges in addition to the dynamical ones.
 
 ## 11. Points that need the most care
@@ -324,7 +324,11 @@ Files are relative to `LGTLean/`. Names without the prefix `LGT` are in the name
 | (1.1), order | `twoFieldHamiltonian`, `HasFourLevels`, `HasTwoFieldOrder` | `Examples/Z2Square/SecondField.lean` |
 | topological order for `h = 0`, `l` | `HasTopologicalOrder`, `exists_topologicalOrder_iff` | `Examples/Z2Square/` |
 | Theorem A | `exists_uniformTwoFieldOrder` | `Examples/Z2Square/TwoFieldOrder.lean` |
-| Theorem A′ = E | `exists_stableLocalOrder` | `Examples/Z2Square/StableLocalOrder.lean` |
+| Theorem A′ (E for one `κ > 0`) | `exists_stableLocalOrder` | `Examples/Z2Square/StableLocalOrder.lean` |
+| Section 9, steps 1–5 | 1: `exists_eq_squareOperator`; 2: `Matrix.IsHermitian.sq_element_le`; 3, (9.2): `LGT.SpinClusters.mean_insertion`, `LGT.SpinClusters.mean_abs_insertion_le`; 4: `variance_le`; 5: `exists_influence_le`, `exists_cell_covariance_le` | `Examples/Z2Square/SquareAlgebra.lean`, `Net/LevelBlocks.lean`, `Net/ClusterInsertion.lean`, `Examples/Z2Square/InsertedTrace.lean`, `Examples/Z2Square/CellCorrelation.lean` |
+| Theorem E in the rectangle, corollary | `HasTwoFieldLocalOrder`, `exists_twoFieldLocalOrder_rectangle`, `exists_twoFieldLocalPhases` | `Examples/Z2Square/LocalOrderPhases.lean` |
+| Theorem F | `exists_higgsLocalPhases` | `Examples/Z2Square/HiggsLocalOrder.lean` |
+| Theorem G | `exists_lowStates_not_circuit`; light cone: `IsCircuit.spreads` | `Examples/Z2Square/LongRangeEntanglement.lean` |
 | Theorem B | `exists_twoFieldOrder_rectangle`, `exists_twoFieldPhases` | `Examples/Z2Square/TwoFieldPhases.lean` |
 | Theorem C | `exists_higgsPhases` | `Examples/Z2Square/HiggsPhases.lean` |
 | Theorem D | `exists_firstGap_eq`, `exists_not_uniform`, `exists_higgs_firstGap_eq` | `Examples/Z2Square/GapClosing.lean` |
