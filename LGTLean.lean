@@ -49,6 +49,7 @@ import LGTLean.Examples.PEPS.FermionicSU2ClebschGordan
 import LGTLean.Examples.PEPS.FermionicSU2Vertex
 import LGTLean.Examples.PEPS.FermionicU1Rotation
 import LGTLean.Examples.PEPS.FermionicU1Vertex
+import LGTLean.Examples.PEPS.GaugedCorner
 import LGTLean.Examples.PEPS.GaussianSU2
 import LGTLean.Examples.PEPS.GaussianU1
 import LGTLean.Examples.PEPS.GaussianU1BCSFunctions
@@ -1177,6 +1178,7 @@ import LGTLean.States.PEPS.GaugeCorollaries
 import LGTLean.States.PEPS.GaugeInvariance
 import LGTLean.States.PEPS.GaugeNecessity
 import LGTLean.States.PEPS.GaugeNecessityVertex
+import LGTLean.States.PEPS.GaugedRegionMap
 import LGTLean.States.PEPS.Gauging
 import LGTLean.States.PEPS.GlobalSymmetry
 import LGTLean.States.PEPS.RegionUnion
