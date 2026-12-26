@@ -77,7 +77,8 @@ theorem exists_diagonal_basis [DecidableEq J] (hΨ : Orthonormal ℂ Ψ) (hA : A
 /-- **Two separated values of an operator that a symmetry reflects.** Let `W` be the span of two
 orthonormal vectors, let `⟨w, A w⟩ - ‖P_W A w‖² ≤ η` for the normalized `w` in `W`, and let the
 isometry `U` map `W` to `W` with `⟨U w, A U w⟩ = 1 - ⟨w, A w⟩`. Then `W` has an orthonormal basis in
-which the form of `A` is diagonal, with two values at a distance of at least `√(1 - 4 η)`. -/
+which the form of `A` is diagonal, with two values that add up to one and have a distance of at
+least `√(1 - 4 η)`. -/
 theorem exists_two_values [DecidableEq J] (hJ : Fintype.card J = 2) (hΨ : Orthonormal ℂ Ψ)
     (hA : A.IsSymmetric)
     [(Submodule.span ℂ (Set.range Ψ)).HasOrthogonalProjection]
@@ -89,7 +90,7 @@ theorem exists_two_values [DecidableEq J] (hJ : Fintype.card J = 2) (hΨ : Ortho
     ∃ (v : J → ℋ) (m : J → ℝ), Orthonormal ℂ v ∧
       Submodule.span ℂ (Set.range v) = Submodule.span ℂ (Set.range Ψ) ∧
       (∀ i j, ⟪v i, A (v j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-      ∀ i j, i ≠ j → 1 - 4 * η ≤ |m i - m j| ^ 2 := by
+      ∀ i j, i ≠ j → m i + m j = 1 ∧ 1 - 4 * η ≤ |m i - m j| ^ 2 := by
   obtain ⟨v, m, hv, hvW, hvA⟩ := exists_diagonal_basis hΨ hA
   refine ⟨v, m, hv, hvW, hvA, fun i j hij ↦ ?_⟩
   set W := Submodule.span ℂ (Set.range Ψ) with hW
@@ -137,6 +138,7 @@ theorem exists_two_values [DecidableEq J] (hJ : Fintype.card J = 2) (hΨ : Ortho
       linear_combination h4
     have h6 := Complex.ofReal_injective h5
     linarith
+  refine ⟨hsum, ?_⟩
   rw [sq_abs]
   have h2 := h1 i
   have h3 : m j = 1 - m i := by linarith
@@ -206,8 +208,8 @@ preserves `K`, and for all normalized `w` in `W` let
 * `⟨w, A w⟩ - ‖A w‖² ≤ ρ`: on `W` the function takes the values `0` and `1` up to `ρ`.
 
 Let `A'` be self-adjoint with `‖A' - A‖ ≤ ε`, and let a symmetry exchange `A'` and `1 - A'` on `W`.
-Then `W` has an orthonormal basis `v` in which the form of `A'` is diagonal, and its two values have
-a distance of at least `√(1 - 4 ((ν + δ) / Δ + ρ + 3 ε))`. -/
+Then `W` has an orthonormal basis `v` in which the form of `A'` is diagonal, and its two values add
+up to one and have a distance of at least `√(1 - 4 ((ν + δ) / Δ + ρ + 3 ε))`. -/
 theorem exists_separated_values [Fintype J] [DecidableEq J] (hJ : Fintype.card J = 2)
     (hT : IsSelfAdjoint T) (hδ : 0 ≤ δ) (hΔ : 0 < Δ) {A A' U : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)}
     {f : X → ℝ} (hA : ∀ ψ x, A ψ x = f x * ψ x) (hA1 : ‖A‖ ≤ 1) (hAK : ∀ ψ ∈ K, A ψ ∈ K)
@@ -219,7 +221,7 @@ theorem exists_separated_values [Fintype J] [DecidableEq J] (hJ : Fintype.card J
     (hUA : ∀ w ∈ 𝐖, ‖w‖ = 1 → ⟪U w, A' (U w)⟫_ℂ = 1 - ⟪w, A' w⟫_ℂ) :
     ∃ (v : J → ℓ²(X, ℂ)) (m : J → ℝ), Orthonormal ℂ v ∧ Submodule.span ℂ (Set.range v) = 𝐖 ∧
       (∀ i j, ⟪v i, A' (v j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-      ∀ i j, i ≠ j → 1 - 4 * ((ν + δ) / Δ + ρ + 3 * ε) ≤ |m i - m j| ^ 2 := by
+      ∀ i j, i ≠ j → m i + m j = 1 ∧ 1 - 4 * ((ν + δ) / Δ + ρ + 3 * ε) ≤ |m i - m j| ^ 2 := by
   have hfd : FiniteDimensional ℂ 𝐖 := FiniteDimensional.span_of_finite ℂ (Set.finite_range Ψ)
   refine exists_two_values (A := (A' : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ)))
     (U := (U : ℓ²(X, ℂ) →ₗ[ℂ] ℓ²(X, ℂ))) hJ h.orthonormal

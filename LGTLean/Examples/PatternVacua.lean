@@ -213,6 +213,46 @@ theorem card_patternSupport_le {V E : Type*} [DecidableEq V] [DecidableEq E] [Fi
   rw [mul_comm]
   exact_mod_cast h1
 
+/-- The density at a vertex commutes with the local operators on the other sites. -/
+theorem commute_density {κ V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E]
+    {n : Type*} [Fintype n] {B : Type*} {h : B → (E ⊕ V → κ × Finset n) → ℝ}
+    {I : B → Finset (E ⊕ V)} {𝒮 : Set (Finset (E ⊕ V))}
+    {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
+    {q : V → Finset n → ℂ} (r : V ↪ ℕ) {v₀ : V}
+    {A O : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hA : ∀ ψ x, A ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x)
+    {X : Finset (E ⊕ V)} (hX : .inr v₀ ∉ X)
+    (hO : letI := rankOrder r
+      O ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel 𝒮 𝒲 X) :
+    Commute A O := by
+  classical
+  let _ := rankOrder r
+  have h1 : A ∈ symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel
+      Set.univ ∅ {.inr v₀} :=
+    diagonal_mem_symmetricSpace (Set.mem_univ _) hA
+      (fun x y hxy ↦ by rw [hxy _ (Finset.mem_singleton_self _)]) (fun U hU' ↦ hU'.elim)
+  have h2 := ((mem_symmetricSpace (Set.mem_univ _)).1 h1).1
+  by_cases hX' : X ∈ 𝒮
+  · exact (fermionNet (isOddOrder_vertexParity q ∅)).commute_of_disjoint
+      (Finset.disjoint_singleton_left.2 hX) h2 ((mem_symmetricSpace hX').1 hO).1
+  · rw [eq_zero_of_mem_symmetricSpace hX' hO]
+    exact Commute.zero_right _
+
+/-- The identity is in the space of the sites of a link. -/
+theorem one_mem_symmetricSpace_hopSites {κ V E : Type*} [DecidableEq V] [DecidableEq E]
+    [Fintype V] [Fintype E] {n : Type*} [Fintype n] {Λ : Lattice V E} {B : Type*}
+    {h : B → (E ⊕ V → κ × Finset n) → ℝ} {I : B → Finset (E ⊕ V)}
+    {𝒲 : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
+    {p : E ⊕ V → κ × Finset n → ZMod 2} {rel : E ⊕ V → E ⊕ V → Prop} [DecidableRel rel] (e : E) :
+    1 ∈ symmetricSpace h I p rel (linkSupports Λ) 𝒲 (hopSites Λ e) := by
+  have h1 : hopSites Λ e ∈ linkSupports Λ := by
+    refine ⟨{e}, ⟨Finset.singleton_nonempty e, fun A _ ↦ ?_⟩, by simp⟩
+    by_cases h2 : Λ.src e ∈ A
+    · exact .inl (by simpa using h2)
+    · exact .inr (by simpa using h2)
+  exact diagonal_mem_symmetricSpace (g := 1) h1 (fun ψ x ↦ (one_mul _).symm)
+    (fun _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
+
 end MatterSites
 
 open MatterSites RepFunctions
@@ -237,7 +277,7 @@ their span the mean of every `h_b` is at most `ρ J/N`, where `ρ = e^{3 κ₀} 
 
 Let `A = n_v / N` be the density of fermions at a vertex, and let `A'` be self-adjoint,
 `‖A' - A‖ ≤ ε`, and `A' Q = Q (1 - A')`. Then the span has an orthonormal basis in which the form of
-`A'` is diagonal, and the square of the distance of its two values is at least
+`A'` is diagonal; its two values add up to one, and the square of their distance is at least
 `1 - 4 ((2 (J/N) (1 + 3 ρ / κ₀) a + 2 η) / ((1 - C a) Δ₀) + ρ + 3 ε)`. -/
 theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -288,7 +328,7 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
           ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
             Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
             (∀ i j, ⟪φ i, A' (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-            ∀ i j, i ≠ j → 1 - 4 * ((2 * (J / Fintype.card n) *
+            ∀ i j, i ≠ j → m i + m j = 1 ∧ 1 - 4 * ((2 * (J / Fintype.card n) *
               (1 + Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) * 3 / κ₀) * a +
                 2 * η) / ((1 - C * a) * Δ₀) +
               Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) + 3 * ε) ≤
@@ -381,15 +421,8 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
       X.card ≤ 3) ∨ ∀ ψ ∈ F, ∀ x, h b x * ‖ψ x‖ ^ 2 = 0 := by
     intro b
     rcases b with ⟨e, f⟩ | s
-    · have h1 : hopSites Λ e ∈ linkSupports Λ := by
-        refine ⟨{e}, ⟨Finset.singleton_nonempty e, fun A _ ↦ ?_⟩, by simp⟩
-        by_cases h2 : Λ.src e ∈ A
-        · exact .inl (by simpa using h2)
-        · exact .inr (by simpa using h2)
-      refine .inl ⟨hopSites Λ e, ⟨.inl e, inl_mem_hopSites.2 rfl⟩, ?_, subset_rfl,
-        Finset.card_le_three⟩
-      exact diagonal_mem_symmetricSpace (g := 1) h1 (fun ψ x ↦ (one_mul _).symm)
-        (fun _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
+    · exact .inl ⟨hopSites Λ e, ⟨.inl e, inl_mem_hopSites.2 rfl⟩, one_mem_symmetricSpace_hopSites e,
+        subset_rfl, Finset.card_le_three⟩
     · refine .inr fun ψ hψ x ↦ ?_
       by_cases hs : idleValue o ∅ s x = 1
       · rw [show h (.inr s) x = 0 from ite_eq_left hs, zero_mul]
@@ -421,17 +454,7 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
     (fun ψ hψ ↦ mul_mem_physicalSubspace hA (fun g x y hxy ↦ ?_) hψ) (fun X hX ↦ ?_)
     (fun x ↦ ?_) hA's hε hA'Q
   · rw [card_eq_of_gaugeL2_ne_zero hl hr hU g hxy v₀]
-  · -- even operators of disjoint sets commute
-    have h1 : A ∈ symmetricSpace h (patternSupport Λ) (vertexParity (E := E) (κ := κ) q ∅) vertexRel
-        Set.univ ∅ {.inr v₀} :=
-      diagonal_mem_symmetricSpace (Set.mem_univ _) hA
-        (fun x y hxy ↦ by rw [hxy _ (Finset.mem_singleton_self _)]) (fun U hU' ↦ hU'.elim)
-    have h2 := ((mem_symmetricSpace (Set.mem_univ _)).1 h1).1
-    by_cases hX' : X ∈ linkSupports Λ
-    · exact (fermionNet (isOddOrder_vertexParity q ∅)).commute_of_disjoint
-        (Finset.disjoint_singleton_left.2 hX) h2 ((mem_symmetricSpace hX').1 (hW.mem X)).1
-    · rw [eq_zero_of_mem_symmetricSpace hX' (hW.mem X)]
-      exact Commute.zero_right _
+  · exact commute_density r hA hX (hW.mem X)
   · have hk := (x (.inr (Λ.src e))).2.card_le_univ
     have hk' := (x (.inr (Λ.dst e))).2.card_le_univ
     have h1 : ((x (.inr v₀)).2.card / Fintype.card n : ℝ) -
