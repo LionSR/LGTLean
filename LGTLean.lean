@@ -640,15 +640,16 @@ import LGTLean.Examples.Z2Square.BoxDecay
 import LGTLean.Examples.Z2Square.ClassicalModel
 import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
+import LGTLean.Examples.Z2Square.DualDecay
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
 import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
-import LGTLean.Examples.Z2Square.GoodShells
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.OneScale
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
 import LGTLean.Examples.Z2Square.SecondField
+import LGTLean.Examples.Z2Square.ShellInputs
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -1553,7 +1554,6 @@ import LGTLean.Net.BoxShell
 import LGTLean.Net.BranchEntropy
 import LGTLean.Net.CellDegree
 import LGTLean.Net.CellLadder
-import LGTLean.Net.CenteredBoxes
 import LGTLean.Net.CenteredPrimitive
 import LGTLean.Net.ChainDecay
 import LGTLean.Net.ChannelMass
