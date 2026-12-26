@@ -8,6 +8,39 @@ import LGTLean.States.GroundStateMPS.ChainHopping
 
 /-!
 # Matrix product states for `SU(2)` lattice gauge theory in one space dimension
+
+`SU(2)` lattice gauge theory with fermions on the open chain with the vertices `0, …, L`,
+
+`H = (g²/2) Σ_l j_l (j_l + 1) + Σ_v m_v n_v + Σ_l (t_l ψ†_l U_l ψ_{l+1} + h.c.)`,
+
+acts on the functions of the states of the vertices (four each) and of the basis states `|j, a, b⟩`
+of the links, for all spins `j`. A configuration with the spins `j_l < 2Λ₀` is a configuration of a
+chain of `L + 1` sites with the local dimension `4 Σ_{K < 4Λ₀} (K + 1)² ≤ 256 Λ₀³`: a site carries
+the state of a vertex and of the link to its right (`LGT.GroundStateMPS.spinConfig`).
+
+Let `Ω` be a normalized ground state of `H`, over the states of finite support with all static
+charges, with a gap `Δ`. Its weight on spins `j_l ≥ 2Λ₀` is small
+(`LGT.SU2Lattice.Untruncated.norm_cut_compl_spinBox_le`), the hopping terms are terms on the links
+(`LGT.GroundStateMPS.exists_boxMatrix_interactionOp_eq_linkTerm`), and the area law for a bounded
+interaction between unbounded one-site energies gives a matrix product state close to `Ω`
+(`LGT.GroundStateMPS.exists_isOpenMPS_su2_of_cutoff`). Its bond dimension depends on the gap, on
+`|t_l|` and on the logarithm of the local dimension, and not on the electric energies `~ g² Λ₀²`.
+
+The theorem is the library's own. The gap is a hypothesis here, and it is one for all static
+charges: a gap only among the gauge-invariant states does not suffice for this proof. Numerical
+matrix product states for this model: Bañuls, Cichy, Cirac, Jansen and Kühn, arXiv:1707.06434.
+
+## Main definitions
+
+* `LGT.GroundStateMPS.spinDim` — the local dimension.
+* `LGT.GroundStateMPS.spinConfig` — the basis state of a configuration of the chain.
+
+## Main results
+
+* `LGT.GroundStateMPS.exists_boxMatrix_chain` — the truncated Hamiltonian as a chain with terms on
+  the links.
+* `LGT.GroundStateMPS.exists_isOpenMPS_su2_of_cutoff` — **matrix product states for the ground
+  state, for a given cutoff**.
 -/
 
 open Matrix ManyBody
