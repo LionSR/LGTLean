@@ -4002,6 +4002,9 @@ has negative real part (`LGT.MirrorFermion.eventually_re_pfaffian_wave_div_neg`)
 arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
+In a nonzero gauge field the determinant is nonnegative on lattices with at most four sites and for links `±1`, and the
+partition function is real (`Models/MirrorFermion/GaugedVectorSpin.lean`); on `3 × 3` positivity fails (numerical). Left:
+whether the partition function is positive in every gauge field.
 
 **Chiral Schwinger model with interpolated gauge fields** (`Models/ChiralSchwinger/`, same record): the kernel of the
 effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and

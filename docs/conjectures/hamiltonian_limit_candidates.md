@@ -513,3 +513,29 @@ not claim positivity at finite `y`, so nothing in the source is refuted. The que
   to a factor `y⁸`. Not proved for all fields.
 * Left: a bound on the phase for large `y`, which would make the empirical statement of the source precise. A later paper on
   a related model, arXiv:1211.6947v3, also reports a complex phase and tunes the couplings to reduce it.
+
+**9. The model of item 6 in a nonzero gauge field: positivity fails, the partition function stays real.** Kikukawa,
+arXiv:1710.11101v4, `mirrorGWF2-replace3.tex`. The charges are `+1` for the four left-handed and `-1` for the four
+right-handed fermions (lines 2600–2612); the spin field is neutral. The source claims positivity only for `g₀ = 0` (lines
+3417–3427), so nothing in it is refuted. The basis `u` depends on the links `U` through the overlap operator.
+
+* The symmetry of item 6 maps `U` to `U*`: `σ₁ conj P[U] σ₁ = 1 - P[U*]` (`LGT.MirrorFermion.chargeConj_overlapProjection`). At
+  fixed `U` it gives positivity only for `U = U*`.
+* In Lean (`LGTLean/Models/MirrorFermion/GaugedVectorSpin.lean`), for every matrix `u`, so for every gauge field and every
+  topological sector: the partition function `∫ D[E] det (u† i Γ⁶ Γ^a E^a u)` is real
+  (`exists_gaugedPartition_eq_ofReal`); the determinant is `≥ 0` if all `E(x)` lie in a subspace of dimension four
+  (`exists_det_vectorSpin_eq_ofReal_of_orthogonal`), so always on a lattice with at most four sites
+  (`exists_det_vectorSpin_eq_ofReal_of_card_le_four`), in particular `2 × 2` (`exists_det_vectorSpin_two_eq_ofReal`). For links
+  `±1` it is `≥ 0` for every `N` and `E` (`exists_det_vectorSpin_eq_ofReal_of_real_links`), if `H_w` has no zero mode.
+* **Counterexample on `3 × 3`, the smallest square lattice where one can exist** (numerical, 50 digits, not in Lean).
+  `m₀ = 1`; constant links `U(x, 0) = e^{0.68 i/3}`, `U(x, 1) = e^{-1.04 i/3}`, so the field strength is zero and the field is
+  admissible; `E(x)` proportional to the integer vectors below, for `x = (0,0), (0,1), (0,2), (1,0), …`:
+  `(-62,1,54,13,39,-40)`, `(-39,-3,-34,-12,-79,-31)`, `(24,-50,34,-71,-4,28)`, `(-47,22,-66,4,-6,54)`, `(25,-12,-25,43,-74,-37)`,
+  `(29,10,-2,68,-2,-67)`, `(59,-1,-47,-45,42,21)`, `(41,84,-13,26,13,10)`, `(3,-58,63,15,-26,42)`. The determinant is
+  `-1.548413064·10⁻¹⁰ - 1.171117662·10⁻¹⁰ i`. Its modulus is small, since the phase is large only near the zeros.
+* Numerical: for random links and spin fields the phase is mild, with mean at least `0.999` on `3 × 3` and `0.99` on `4 × 4`,
+  and the partition function was positive in the eight gauge fields tried. The determinant was real whenever the `E(x)`
+  span at most five dimensions; a violation needs six independent directions.
+* What it means for the source. The weight of `E` in a gauge field is complex, so its simulations at `g₀ = 0` do not extend
+  as they are; reweighting is needed. The construction needs `⟨1⟩_M ≠ 0` for all admissible fields. It is real; whether it
+  is always positive is open.
