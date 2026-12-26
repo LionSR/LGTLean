@@ -169,7 +169,8 @@ theorem hasEnergyCommutator_fluxGenerator (h𝒞 : IsPatternSpace h I 𝒞 n₀)
 /-! ### The step -/
 
 /-- **One local Schrieffer–Wolff step above a degenerate low space**, with the second order split
-off. The unitary operator preserves every closed subspace that the local operators preserve. -/
+off. The unitary operator preserves every closed subspace that the local operators preserve, and
+changes local observables by quasi-local operators of the size `u / δ`. -/
 theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
     (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x) (hT : IsBoundedFamily h I J 𝒞 T τ)
     (hTs : ∀ X, IsSelfAdjoint (T X)) (hk0 : ∀ X, 0 ≤ k X)
@@ -183,8 +184,9 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, T X)
         (∑ X, (diagonalPair h I T X + commFamily (fluxGenerator I hJ hh T) (diagonalPair h I T) X +
           (2⁻¹ : ℂ) • commFamily (fluxGenerator I hJ hh T) (creatorPair h I T) X + Q X)) ∧
-      ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F := by
+      (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+        (∀ X, ∀ A ∈ 𝒞 X, ∀ ψ ∈ F, A ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+      IsQuasiLocal h I J 𝒞 c (c - 2 * δ) (132 * (u / δ)) U ∧ IsNearlyLocal 𝒞 (4 * u) U := by
   classical
   have ha0 : 0 ≤ a := hu0.trans hua
   have he : Real.exp 1 ≤ 2.72 := Real.exp_one_lt_d9.le.trans (by norm_num)
@@ -292,7 +294,7 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       fun Z ↦ add_nonneg (hW₁b.nonneg Z) (hW₂b.nonneg Z), fun Z ↦
         (HasColumn.add (hW₁b.column Z) (hW₂b.column Z) fun _ ↦ zero_le_one).mono
           fun l ↦ le_of_eq (by ring)⟩,
-    fun Z ↦ (hW₁a Z).add (hW₂a Z), fun e ↦ ?_, ⟨hU, fun ψ φ hφ x ↦ ?_, fun ψ φ hφ ↦ ?_⟩, ?_⟩
+    fun Z ↦ (hW₁a Z).add (hW₂a Z), fun e ↦ ?_, ⟨hU, fun ψ φ hφ x ↦ ?_, fun ψ φ hφ ↦ ?_⟩, ?_, ?_, ?_⟩
   · -- the size of the terms of higher order
     have h1 := (hW₁w.add hW₂w) e
     rw [show c - δ - δ = c - 2 * δ by ring] at h1
@@ -348,6 +350,13 @@ theorem exists_flux_step (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
       (ContinuousLinearMap.apply ℂ (ConfigL2 𝔼 κ) ψ)
     exact hFc.mem_of_tendsto h3 (Eventually.of_forall fun s ↦
       Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (h2 n))
+  · -- the local observables
+    refine (isQuasiLocal_exp h𝒞.toIsLocalSpace hJ hSm hSs ho0 hSo (by linarith) hδ how
+      (by positivity) hsmall).mono (by linarith) ?_
+    calc 24 * Real.exp 1 * (2 * u) / δ = Real.exp 1 * (48 * (u / δ)) := by ring
+      _ ≤ 2.72 * (48 * (u / δ)) := mul_le_mul_of_nonneg_right he (by positivity)
+      _ ≤ _ := by linarith [show 0 ≤ u / δ by positivity]
+  · exact (isNearlyLocal_exp hSm hSs ho0 hSo (by linarith) how).mono (by linarith)
 
 end PatternGap
 
