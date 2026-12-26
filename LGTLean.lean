@@ -1007,6 +1007,7 @@ import LGTLean.Models.SYMQuantumMechanics.ZeroFermionSector
 import LGTLean.Models.Schwinger.ChainTree
 import LGTLean.Models.Schwinger.ChargeSectorOrdering
 import LGTLean.Models.Schwinger.ChargeSectors
+import LGTLean.Models.Schwinger.ChargeSectorsPositiveMass
 import LGTLean.Models.Schwinger.ChargeSectorsTenSites
 import LGTLean.Models.Schwinger.ChargeTransport
 import LGTLean.Models.Schwinger.Cutoff
@@ -1028,6 +1029,7 @@ import LGTLean.Models.Schwinger.GaugeRemoval
 import LGTLean.Models.Schwinger.GaussLaw
 import LGTLean.Models.Schwinger.GaussSector
 import LGTLean.Models.Schwinger.HeightExchange
+import LGTLean.Models.Schwinger.HeightGap
 import LGTLean.Models.Schwinger.HeightOrdering
 import LGTLean.Models.Schwinger.HeightSystem
 import LGTLean.Models.Schwinger.HeightWindows

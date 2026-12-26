@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+\section*{The ordering of the charge sectors of the lattice Schwinger model}
+
+\paragraph{Source.}
+arXiv:2409.13510, \texttt{main.tex}, lines 375--379; the Hamiltonian is in lines 124--132.
+
+\paragraph{Status.} Scope restriction, open.
+
+\paragraph{Difference.}
+The source conjectures at $\mu=\theta=0$ that $E^{(q)}<E^{(q+1)}$ for $q\ge0$ and $E^{(q)}<E^{(q-1)}$ for $q\le0$, without a
+condition on the mass, and checks it at $N=10$, $m=g$, $a=1/g$. With $J=g^2a/2$ and $w=1/(2a)$ the formalization
+(\texttt{LGTLean/Models/Schwinger/}) contains, for every even $N$:
+\begin{itemize}
+\item the half $q\ge0$ for every real $m$;
+\item the half $q\le0$ for $m>0$ and $w^2<(m+\varepsilon/2)(3J/2+\varepsilon/2)$, where
+$\varepsilon=\sqrt{(J/2+m)^2+w^2}-(J/2+m)$; it suffices that $3mg^2a^3>1$, which includes $m=g$, $a=1/g$;
+\item counterexamples to $E^{(0)}<E^{(-1)}$ for some $m<0$, one of them at $N=10$, $a=1/g$, $m=-\tfrac{7}{20}g$.
+\end{itemize}
+
+\paragraph{What is missing.}
+$E^{(0)}<E^{(-1)}$ for $m\ge0$ outside this range. For $m=0$ there is a paper proof in
+\texttt{docs/conjectures/charge\_sector\_ordering.md}. For small $m>0$ there is numerical evidence only, for even $N\le10$.
+
+\paragraph{Conventions.}
+The source writes the mass term as $\tfrac m2\sum_j(-1)^jZ_j$. For even $N$ this is $m\sum_j(-1)^jN_j$ with $N_j=(1+Z_j)/2$, the form
+used here. The formalization treats even $N$ only. The lowest energy of a sector is the infimum of the Rayleigh
+quotient over real states.
+\end{document}

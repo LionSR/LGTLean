@@ -22,8 +22,8 @@ half to one inequality:
   `E^{(0)} < E^{(-1)}`.
 
 The inequality `E^{(0)} < E^{(-1)}` fails for some negative masses
-(`LGT.Schwinger.chargeEnergy_neg_one_lt_zero_ten_sites`). For `m ≥ 0` it is partly proved on
-paper, see `docs/conjectures/charge_sector_ordering.md`.
+(`LGT.Schwinger.chargeEnergy_neg_one_lt_zero_ten_sites`). For a range of positive
+masses it is proved in `LGTLean/Models/Schwinger/ChargeSectorsPositiveMass.lean`.
 
 The configurations of the spins are written as height configurations, the partial sums of the
 charges, and the results of `LGTLean/Models/Schwinger/HeightOrdering.lean` are applied.
