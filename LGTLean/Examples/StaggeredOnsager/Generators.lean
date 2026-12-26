@@ -24,7 +24,7 @@ lemma exists_generators (n : ℕ) :
       IsClifford e ∧ ∀ i, star (e i) = e i := by
   induction n with
   | zero =>
-    exact ⟨fun _ ↦ 1, ⟨fun _ ↦ one_mul 1, fun i j h ↦ absurd (Subsingleton.elim i j) h⟩,
+    exact ⟨fun _ ↦ 1, ⟨fun _ ↦ one_mul 1, fun i j h ↦ absurd (Fin.ext (by omega)) h⟩,
       fun _ ↦ star_one _⟩
   | succ n ih =>
     obtain ⟨γ, hγ, hs⟩ := ih
@@ -41,16 +41,11 @@ lemma exists_generators (n : ℕ) :
       · refine Fin.cases (Fin.cases ?_ (Fin.cases ?_ fun j ↦ ?_))
           (Fin.cases (Fin.cases ?_ (Fin.cases ?_ fun j ↦ ?_))
             fun i ↦ Fin.cases ?_ (Fin.cases ?_ fun j ↦ ?_)) <;> intro hij
-        · exact absurd rfl hij
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · exact absurd rfl hij
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · simp [f, fromBlocks_multiply, fromBlocks_neg]
-        · have h := hγ.anticomm i j fun h' ↦ hij (by rw [h'])
-          simp [f, fromBlocks_multiply, fromBlocks_neg, h]
+        all_goals first
+          | exact absurd rfl hij
+          | (simp [f, fromBlocks_multiply, fromBlocks_neg]; done)
+          | (have h := hγ.anticomm i j fun h' ↦ hij (by rw [h'])
+             simp [f, fromBlocks_multiply, fromBlocks_neg, h])
     have hfs (i) : star (f i) = f i := by
       have hs' (i) : (γ i)ᴴ = γ i := hs i
       refine Fin.cases ?_ (Fin.cases ?_ fun i ↦ ?_) i <;>

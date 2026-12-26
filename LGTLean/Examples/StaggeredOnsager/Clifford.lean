@@ -110,6 +110,20 @@ lemma mon_single (e : Fin d → A) (i : Fin d) : mon e (Pi.single i 1) = e i := 
         ext j; simp [Pi.single_apply]
       rw [mon, this, ih]; simp
 
+lemma mon_neg (e : Fin d → A) (S : Parity d) :
+    mon (fun i ↦ -e i) S = sgn 𝕜 (∑ i, S i) • mon e S := by
+  induction d with
+  | zero => simp [mon]
+  | succ d ih =>
+    rw [mon, mon, ih, Fin.sum_univ_succ, sgn_add]
+    rcases eq_zero_or_one (S 0) with h | h <;> simp [h]
+
+lemma map_mon {B : Type*} [Ring B] (φ : A →+* B) (e : Fin d → A) (S : Parity d) :
+    φ (mon e S) = mon (fun i ↦ φ (e i)) S := by
+  induction d with
+  | zero => simp [mon]
+  | succ d ih => rw [mon, mon, map_mul, ih]; split_ifs <;> simp
+
 lemma twist_single_add (S : Parity d) (i : Fin d) :
     twist S (Pi.single i 1) + twist (Pi.single i 1) S = ∑ j, S j + S i := by
   have h1 : twist S (Pi.single i 1) = ∑ j, if j < i then S j else 0 := by
