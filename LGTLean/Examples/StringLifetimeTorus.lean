@@ -10,6 +10,7 @@ import LGTLean.Models.YangMills.StringGappedReference
 import LGTLean.Models.YangMills.StringState
 import LGTLean.Models.YangMills.TorusString
 import LGTLean.Reduction.GappedReferenceDynamics
+import LGTLean.Reduction.PropagatorScale
 
 /-!
 # The lifetime of a string of flux in every space dimension
@@ -331,10 +332,8 @@ structure IsMetastableString (C : ι → ℝ) (o : Σ J, d J × d J) (A : ι)
       K * (θ / (a * C A) + θ * s * (1 + w * s) ^ dim *
         Real.exp (-(c * min (M / (a * C A)) (a * C A / θ))))
 
-/-- **A straight string of flux on the torus is metastable**, for a compact gauge group with
-matrices of determinant one and a central element `z₀` that acts nontrivially in the representation
-`A` of the least positive electric energy. -/
-theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+/-- The lifetime of the string, with a speed that contains the unit of the energies. -/
+private theorem exists_isMetastableString_aux [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
     (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
     (hUl : IsUnitaryLink b h (linkU D) (linkUrev D)) (hb : IsIrrepBasis R b)
@@ -521,6 +520,94 @@ theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unita
       · exact hz.on k (Finset.mem_univ _)
       · exact hz.off e (Finset.mem_univ _) h1
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)] in
+/-- The terms of the interaction are linear in the couplings. -/
+theorem quarkTerm_const_mul (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hUl : IsUnitaryLink b h (linkU D) (linkUrev D)) (z : ℝ)
+    (t : (Fin dim → ZMod L) × Fin dim → ℂ)
+    (β : (Fin dim → ZMod L) × {μν : Fin dim × Fin dim // μν.1 < μν.2} → ℂ)
+    (rk : (Fin dim → ZMod L) ↪ ℕ)
+    (i : ((Fin dim → ZMod L) × {μν : Fin dim × Fin dim // μν.1 < μν.2}) ⊕
+      ((Fin dim → ZMod L) × Fin dim)) :
+    quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) (fun p ↦ (z : ℂ) * β p)
+      (fun e ↦ (z : ℂ) * t e) rk i =
+      (z : ℂ) • quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) β t rk i := by
+  have h1 := (MatterLattice.isFermionMatter_fock_lattice (V := Fin dim → ZMod L)
+    hU).isL2Bounded_smul_add (Λ := hypercubicTorus L dim) (plaq := hypercubicSquares L dim) hUl rk
+      (Sum.elim β t i) i
+  rcases i with p | e <;>
+  · rw [quarkTerm, quarkTerm, fermionCoupling, fermionCoupling, LocalCutoff.hermitianTerm,
+      LocalCutoff.hermitianTerm]
+    simp only [Sum.elim_inl, Sum.elim_inr] at h1 ⊢
+    rw [← extendL2_smul h1, smul_add, smul_smul, smul_smul, star_mul', Complex.star_def,
+      Complex.conj_ofReal]
+
+/-- **A straight string of flux on the torus is metastable**, for a compact gauge group with
+matrices of determinant one and a central element `z₀` that acts nontrivially in the representation
+`A` of the least positive electric energy. The speed is a constant times `θ`. -/
+theorem exists_isMetastableString [Nonempty n] (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ)
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hUl : IsUnitaryLink b h (linkU D) (linkUrev D)) (hb : IsIrrepBasis R b)
+    (hdet : ∀ g, (D g).det = 1) (hO : IsTrivialIrrep R o.1) (hC₀ : C o.1 = 0) (hA : 0 < C A)
+    (hC : ∀ J, J ≠ o.1 → C A ≤ C J) (hz : ∀ J, R.rep J z₀ = (χ J : ℂ) • 1) (hχ : χ A ≠ 1)
+    {t : (Fin dim → ZMod L) × Fin dim → ℂ}
+    {β : (Fin dim → ZMod L) × {μν : Fin dim × Fin dim // μν.1 < μν.2} → ℂ} {a M θ : ℝ}
+    (ha : 0 < a) (hM : 0 ≤ M) (hθ : 0 < θ) (ht : ∀ e, ‖t e‖ ≤ θ) (hβ : ∀ p, ‖β p‖ ≤ θ)
+    (hθa : 2400 * torusStrength (Fintype.card n) dim * θ ≤ a * C A)
+    (f : (Fin dim → ZMod L) → Bool) (rk : (Fin dim → ZMod L) ↪ ℕ) (x₀ : Fin dim → ZMod L)
+    (ν : Fin dim) {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓL : 2 * ℓ < L) (α γ : d A)
+    (hHs : IsSelfAdjoint
+      (∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) β t rk i)) :
+    ∃ Φ, IsMetastableString R b C o A f rk x₀ ν ℓ α γ a M θ
+      (filterSpeed (12 * dim ^ 2) 4 (2 * Fintype.card n) * θ)
+      (1 / (4800 * torusStrength (Fintype.card n) dim))
+      (Fintype.card n * (16 * torusStrength (Fintype.card n) dim +
+        648 * torusStrength (Fintype.card n) dim * ((dim + 1) * 4 ^ dim) *
+          (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim))) hHs Φ := by
+  classical
+  have hθn := hθ.ne'
+  have hθ' : 0 ≤ θ⁻¹ := (inv_pos.2 hθ).le
+  have hle : ∀ z : ℂ, ‖z‖ ≤ θ → ‖((θ⁻¹ : ℝ) : ℂ) * z‖ ≤ 1 := fun z hz ↦ by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hθ', inv_mul_le_iff₀ hθ, mul_one]
+    exact hz
+  have hsum : ∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim) β t rk i =
+      (θ : ℂ) • ∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim)
+        (fun p ↦ ((θ⁻¹ : ℝ) : ℂ) * β p) (fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e) rk i := by
+    simp only [quarkTerm_const_mul hU hUl]
+    rw [← Finset.smul_sum, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hθn, Complex.ofReal_one,
+      one_smul]
+  have hHs' : IsSelfAdjoint (∑ i, quarkTerm b (hypercubicTorus L dim) (hypercubicSquares L dim)
+      (fun p ↦ ((θ⁻¹ : ℝ) : ℂ) * β p) (fun e ↦ ((θ⁻¹ : ℝ) : ℂ) * t e) rk i) :=
+    isSelfAdjoint_sum _ fun i _ ↦
+      (MatterLattice.isFermionMatter_fock_lattice (V := Fin dim → ZMod L) hU).isSelfAdjoint hUl rk i
+  have hd : ∀ z : TorusSite dim L → (Σ J, d J × d J) × Finset n, torusEnergy n C f a M z =
+      θ * torusEnergy n C f (a / θ) (M / θ) z := fun z ↦ by
+    simp only [MatterLattice.latticeEnergy, mul_add, Finset.mul_sum]
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
+      (Finset.sum_congr rfl fun _ _ ↦ by field_simp)
+  obtain ⟨Φ, H⟩ := exists_isMetastableString_aux hU hl hr hUl hb hdet hO hC₀ hA hC hz hχ
+    (div_pos ha hθ) (div_nonneg hM hθ.le) one_pos (fun e ↦ hle _ (ht e)) (fun p ↦ hle _ (hβ p))
+    (by rw [div_mul_eq_mul_div, le_div_iff₀ hθ, mul_one]; exact hθa) f rk x₀ ν hℓ hℓL α γ rfl hHs'
+  have h1 : M / θ / (a / θ * C A) = M / (a * C A) := by
+    rw [div_mul_eq_mul_div, div_div_div_cancel_right₀ hθn]
+  have h2 : a / θ * C A / 1 = a * C A / θ := by rw [div_one, div_mul_eq_mul_div]
+  have h3 : 1 / (a / θ * C A) = θ / (a * C A) := by rw [div_mul_eq_mul_div, one_div_div]
+  refine ⟨Φ, H.norm_eq_one, H.chargePair, ?_, fun Y B hB s hs ↦ ?_, fun s hs v ↦ ?_,
+    fun s hs e J hJ ↦ ?_⟩
+  · have h4 := H.near
+    rwa [h3] at h4
+  · have h4 := H.dynamics Y B hB (θ * s) (by positivity)
+    rw [h1, h2, one_mul, mul_one, ← mul_assoc (filterSpeed _ _ _) θ s] at h4
+    rwa [heisenberg_smul hd hsum hHs' hHs]
+  · have h4 := H.quarks (θ * s) (by positivity) v
+    rw [h1, h2, h3, one_mul, mul_one, ← mul_assoc (filterSpeed _ _ _) θ s] at h4
+    simpa only [propagator_smul hd hsum hHs' hHs] using h4
+  · have h4 := H.flux (θ * s) (by positivity) e J hJ
+    rw [h1, h2, h3, one_mul, mul_one, ← mul_assoc (filterSpeed _ _ _) θ s] at h4
+    simpa only [propagator_smul hd hsum hHs' hHs] using h4
+
 end Torus
 
 /-! ### The gauge group `SU(N)` -/
@@ -572,8 +659,8 @@ theorem exists_centralNumbers {N : ℕ} (hN : 2 ≤ N) {ι : Type*} {d : ι → 
 /-- **The string of flux of `SU(N)` is metastable in every space dimension.** Let `N ≥ 2` and
 `D ≥ 1`, and let `R` be a complete family of irreducible unitary representations of `SU(N)`. There
 are the representation basis `b` of the states of a link, which diagonalizes the electric energy, a
-label `A` of the fundamental representation, and constants `x₀ > 0`, `c > 0` and `K ≥ 0`, with the
-following property.
+label `A` of the fundamental representation, and constants `x₀ > 0`, `c > 0` and `v, K ≥ 0`, with
+the following property.
 
 Consider the torus `(ℤ/L)^D` and one species of staggered fermions, with the Hamiltonian
 
@@ -588,9 +675,9 @@ sector of the static charges such that for all times `s ≥ 0`, with
 * `Φ` is close to the bare straight string for local observables, up to `K θ / (a C_F)`;
 * the mean number of quarks at every vertex, and the probability that a link has another
   representation than in the straight string (`A` on the segment, trivial outside), are at most
-  `K (θ / (a C_F) + θ s (1 + w s)^D X)`;
+  `K (θ / (a C_F) + θ s (1 + v θ s)^D X)`;
 * the mean of a gauge-invariant even operator `B` on a set `Y` of links and vertices changes by at
-  most `K (|Y| + 1)² θ s (1 + w s)^D X ‖B‖`.
+  most `K (|Y| + 1)² θ s (1 + v θ s)^D X ‖B‖`.
 
 The constants do not depend on `ℓ` and `L`, and there is no cutoff of the electric field. The
 condition `0 ≤ M` is enough, but for `M` of the order of `a C_F` or less the bound says nothing for
@@ -599,8 +686,7 @@ times longer than `1 / θ`. The time in which the bounds are small is exponentia
 
 **What is not covered**: a quench from the bare string, static charges that do not lie on a line
 parallel to an axis, the electric energy itself, which is not bounded, and an upper bound of the
-lifetime. The number `w = LGT.FluxTail.filterSpeed (12 D²) 4 (2 N θ)` is a constant times `θ` plus
-the number `1` in the units in which the energies are given. -/
+lifetime. -/
 theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hdim : 0 < dim)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
@@ -613,7 +699,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
         (fun k ↦ C k.1) o (fundamentalCasimir (Fin N)) ∧
       Nonempty ((mulVecRepresentation (specialUnitaryHom (Fin N))).Equiv
         (mulVecRepresentation (R.rep A))) ∧ C A = fundamentalCasimir (Fin N) ∧
-      ∃ x₀ c K : ℝ, 0 < x₀ ∧ 0 < c ∧ 0 ≤ K ∧ ∀ {L ℓ : ℕ} [NeZero L] {a M θ : ℝ}
+      ∃ x₀ c v K : ℝ, 0 < x₀ ∧ 0 < c ∧ 0 ≤ v ∧ 0 ≤ K ∧ ∀ {L ℓ : ℕ} [NeZero L] {a M θ : ℝ}
         {t : (Fin dim → ZMod L) × Fin dim → ℂ}
         {β : (Fin dim → ZMod L) × {μν : Fin dim × Fin dim // μν.1 < μν.2} → ℂ},
         0 < ℓ → 2 * ℓ < L → 0 < a → 0 ≤ M → 0 < θ → θ ≤ x₀ * (a * fundamentalCasimir (Fin N)) →
@@ -623,7 +709,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
           (hHs : IsSelfAdjoint (∑ i, quarkTerm (n := Fin N) b (hypercubicTorus L dim)
             (hypercubicSquares L dim) β t rk i)),
           ∃ Φ, IsMetastableString R b C o A f rk x ν ℓ α γ a M θ
-            (filterSpeed (12 * dim ^ 2) 4 (2 * N * θ)) c K hHs Φ := by
+            (v * θ) c K hHs Φ := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 hN
   classical
@@ -645,9 +731,11 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
   have hS := shellSum_nonneg dim
   have hCF : 0 < C A := by rw [hCA]; exact hgap.pos
   refine ⟨b, C, o, A, hb, hlb, hA, hCA, 1 / (2400 * torusStrength N dim),
-    1 / (4800 * torusStrength N dim), N * (16 * torusStrength N dim +
+    1 / (4800 * torusStrength N dim), filterSpeed (12 * dim ^ 2) 4 (2 * N),
+    N * (16 * torusStrength N dim +
       648 * torusStrength N dim * ((dim + 1) * 4 ^ dim) *
-        (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim)), by positivity, by positivity, by positivity,
+        (1 + 4 * (12 * dim ^ 2 : ℕ) * shellSum dim)), by positivity, by positivity,
+    (filterSpeed_pos (by positivity) _ _).le, by positivity,
     fun {L ℓ _ a M θ t β} hℓ hℓL ha hM hθ hθx ht hβ f rk x ν α γ hHs ↦ ?_⟩
   have h1 := exists_isMetastableString (C := C) (A := A) (o := o)
     specialUnitaryHom_mem_unitaryGroup
@@ -660,7 +748,7 @@ theorem exists_metastable_string_specialUnitary {N dim : ℕ} (hN : 2 ≤ N) (hd
     (hχ A hA) ha hM hθ ht hβ (by
       rw [← hCA, one_div, ← div_eq_inv_mul, le_div_iff₀ (by positivity)] at hθx
       rw [Fintype.card_fin]
-      linarith) f rk x ν hℓ hℓL α γ rfl hHs
+      linarith) f rk x ν hℓ hℓL α γ hHs
   rwa [Fintype.card_fin] at h1
 
 end YangMills
