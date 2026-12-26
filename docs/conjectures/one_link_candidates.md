@@ -159,3 +159,32 @@ of `claude/eloquent-newton-i1a11c` left out.
 - Precise but out of reach: arXiv:2610.00464, `conj:level-k-TQD`, the least level of the Clifford hierarchy
   for twisted quantum doubles: it quantifies over all states in a topological phase.
 - Quantum error correction, not gauge theory: 2601.00064, lines 3478–3481.
+
+## Eleventh search: exact dualities on finite lattices, 2026-12-26
+
+About 180 titles from the arXiv listing and the TeX of about 45 papers, filtered against the register of
+`claude/eloquent-newton-i1a11c`. Nothing below is in Lean.
+
+- **Fermions and hard-core bosons in the quantum link model.** arXiv:2512.14833, `letterV3_noblue.tex`, lines 259–262:
+  "the absence of the sign problem in the Gauss Law sector (d,−d) and its shift partner (−d+1,d−1) […] the partition
+  functions in these sectors are identical if the fermions are replaced by (hardcore) bosons." The argument moves two
+  fermions in local configurations; arXiv:2602.22332, line 36, says "It can be analytically proven". *Finding:* **true**
+  for the Hamiltonian of the source, with a short proof on every finite bipartite graph. In this sector the states are the matchings of the graph,
+  a hop creates or removes one dimer, and every fermion stays at its odd site or at the partner of that site. Ordering
+  the fermion operators by these odd sites removes all signs. *Addition:* the plaquette term −J ∑ (U + U†), which the source also
+  considers, turns two parallel dimers and exchanges two fermions. So the fermions at J have the spectrum of
+  the bosons at −J, and the sector is not free of signs in this basis for J > 0. *Check:*
+  `scripts/check_quantum_link_sectors.py`, 2×2 and 4×2 tori.
+- **ℤ_N ladder and clock chain.** arXiv:2208.04182, `main.tex`, lines 376–380: in the sector n "for n odd we obtain that the
+  lowest energy state is no longer unique. In fact it is doubly degenerate", for λ → ∞. The source treats N = 2, 3, 4. *Finding:* **false for
+  odd N ≥ 5**: for N = 5, n = 3 it is unique, and for n = 4 it is double although n is even. The rule holds for even N, n ≠ N/2; for odd N it holds with
+  n replaced by the representative in (−N/2, N/2). This follows from the energy 4 cos(πn/N) cos(π(2m+n)/N) per plaquette. *Check:*
+  `scripts/check_zn_ladder_sectors.py`, all gauge-invariant states, N ≤ 7.
+- **Count on the torus**, same source, lines 476–490: "only 2^{L²} physical states" on a periodic L × L lattice, and the
+  states ∏ U_i^{s_i}|Ω_(n,m)⟩ for all clock configurations s as the states of a sector. *Finding:* **false**: the product of all plaquettes is 1, so N
+  configurations give the same state; a sector has N^{L²−1} states and all sectors together N^{L²+1}. *Check:* same script.
+- Minor: arXiv:2602.22332, line 36, "the ground state […] always lies in the sector" (d, −d). For V/t < −√3/2 on the 2×2 torus the
+  sector with all matter sites filled or empty is lower. The text restricts the statement to V/t > 0; not contradicted there for
+  2×2 (all sectors, V/t from 0.3 to 6) and 4×2 (V/t = 0.05 only).
+- Consistent, dropped: arXiv:2510.20893, unitary equivalence of the fermionic and the bosonic toric code on the torus: the
+  relations between the stabilizers agree, including the sign.
