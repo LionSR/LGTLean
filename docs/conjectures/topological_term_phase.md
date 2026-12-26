@@ -1,6 +1,6 @@
-# The topological term in the whole weak-coupling phase of the `ℤ_N` theory
+# The topological term of the `ℤ_N` theory at weak coupling, not only at the fixed point
 
-**Status, 2026-12-25.** A paper note, unrefereed. Theorem 2 is in Lean, and so is Theorem 1 for every finite abelian group on every lattice on which each configuration of fluxes occurs and each configuration without flux is a pure gauge (`LGT.AbelianDuality.exists_groundState_information`). The open rectangle is such a lattice, and for the annulus of links around a box the theorem is stated for `ℤ_N` with all constants (`LGT.AbelianDuality.exists_groundState_information_rectangle`). Otherwise nothing here is in Lean unless a declaration is named. It continues
+**Status, 2026-12-26.** A paper note, unrefereed. Theorem 2 is in Lean, and so is Theorem 1 for every finite abelian group on every lattice on which each configuration of fluxes occurs and each configuration without flux is a pure gauge (`LGT.AbelianDuality.exists_groundState_information`). The open rectangle is such a lattice, and for the annulus of links around a box the theorem is stated for `ℤ_N` with all constants (`LGT.AbelianDuality.exists_groundState_information_rectangle`). Otherwise nothing here is in Lean unless a declaration is named. It continues
 [gap_and_confinement.md](gap_and_confinement.md), where the bound `I(A:C|B) ≥ log N` is proved at the fixed point.
 
 ## Statement
@@ -15,6 +15,8 @@ only in `A`. Let `r` be the distance from `γ` to `B` and to the plaquettes at w
 
 For an annulus in which `B` has two components `B₁`, `B₂`, such a `γ` of length `O(|∂B₁| + r)` is a loop around `B₁`. It exists if `B₁` and `B₂` have a distance of at least `2 r + O(1)`, and **one** of
 them has a distance of at least `r + O(1)` from the boundary of the rectangle. The width of the annulus does not enter.
+
+The theorem covers `|λ| ≤ Δ_N / (96 e)`, a neighbourhood of the fixed point whose size does not depend on the volume. It does not reach the phase transition, and nothing is proved for couplings between the two regimes.
 
 **Theorem 2 (paper).** Let `Ω` be a gauge-invariant ground state with a gap `Δ` on the gauge-invariant states. Let the part `T_C(z)` of the 't Hooft loop have a nontrivial holonomy around `k` plaquettes only, those at
 its ends (`k = 2` in the plane). Then `|⟨Ω, T_C(z) Ω⟩|² ≥ 1 - 4 k/Δ`, and every state with a charge `ω'` in `W` satisfies `|1 - ω'| (1 - 4 k/Δ)^{1/2} ≤ δ_AB + δ_BC`.
