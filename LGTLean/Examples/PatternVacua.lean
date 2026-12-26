@@ -277,7 +277,7 @@ their span the mean of every `h_b` is at most `ρ J/N`, where `ρ = e^{3 κ₀} 
 
 Let `A = n_v / N` be the density of fermions at a vertex, and let `A'` be self-adjoint,
 `‖A' - A‖ ≤ ε`, and `A' Q = Q (1 - A')`. Then the span has an orthonormal basis in which the form of
-`A'` is diagonal, and the square of the distance of its two values is at least
+`A'` is diagonal; its two values add up to one, and the square of their distance is at least
 `1 - 4 ((2 (J/N) (1 + 3 ρ / κ₀) a + 2 η) / ((1 - C a) Δ₀) + ρ + 3 ε)`. -/
 theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -328,7 +328,7 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
           ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
             Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
             (∀ i j, ⟪φ i, A' (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-            ∀ i j, i ≠ j → 1 - 4 * ((2 * (J / Fintype.card n) *
+            ∀ i j, i ≠ j → m i + m j = 1 ∧ 1 - 4 * ((2 * (J / Fintype.card n) *
               (1 + Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) * 3 / κ₀) * a +
                 2 * η) / ((1 - C * a) * Δ₀) +
               Real.exp (κ₀ * 3) * (C * a + 6 * η / (J / Fintype.card n)) + 3 * ε) ≤

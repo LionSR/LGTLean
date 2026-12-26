@@ -228,7 +228,7 @@ the bounds `v_X` relative to the energy, with `∑_{X ∋ e} e^{κ₀ |X|} v_X �
 Let `A` be the multiplication by a function `0 ≤ f ≤ 1` that commutes with `V_X` if `e ∉ X`, with
 `J (f - f²) ≤ h_{b₀}`, and let `A'` be self-adjoint, `‖A' - A‖ ≤ ε`, `A' Q = Q (1 - A')`. Then `W`
 has an orthonormal basis in which the form of `A'` is diagonal, and its two values `m₁`, `m₂`
-satisfy
+satisfy `m₁ + m₂ = 1` and
 
 `(m₁ - m₂)² ≥ 1 - 4 ((2 J (1 + ρ c₁ / κ₀) a + δ) / Δ + ρ + 3 ε)`. -/
 theorem exists_separated_values_of_isBoundedFamily (hJ : 0 < J) (hpos : ∀ b x, 0 ≤ h b x)
@@ -252,7 +252,7 @@ theorem exists_separated_values_of_isBoundedFamily (hJ : 0 < J) (hpos : ∀ b x,
     ∃ (w : ι → ConfigL2 𝔼 κ) (m : ι → ℝ), Orthonormal ℂ w ∧
       Submodule.span ℂ (Set.range w) = Submodule.span ℂ (Set.range Ψ) ∧
       (∀ i j, ⟪w i, A' (w j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-      ∀ i j, i ≠ j →
+      ∀ i j, i ≠ j → m i + m j = 1 ∧
         1 - 4 * ((2 * J * (1 + ρ * c₁ / κ₀) * a + δ) / Δ + ρ + 3 * ε) ≤ |m i - m j| ^ 2 := by
   have hT : IsSelfAdjoint (∑ X, V X) :=
     isSelfAdjoint_sum (R := ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) _ fun X _ ↦ hVs X

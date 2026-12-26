@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LGTLean contributors
 -/
 import LGTLean.Examples.PatternVacua
-import LGTLean.Examples.PatternWalls
+import LGTLean.Examples.PatternWallsUniform
 import LGTLean.Reduction.PatternTransport
 
 /-!
@@ -125,16 +125,16 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     [IsTopologicalGroup G] {μ : Measure G} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {hD : Continuous D} {hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ}
     {T : ι → lieAlgebra D} (hT : IsColourBasis T) {b : Module.Basis κ ℂ (Space D)} {ev : κ → ℝ}
-    {o : κ} {c : ℝ} (hc : 0 ≤ c) (hb : IsLinkBasis μ hD hU T b ev o c)
+    {o : κ} {c : ℝ} (hc : 0 < c) (hb : IsLinkBasis μ hD hU T b ev o c)
     (hdet : ∀ g, (D g).det = 1) {f : κ → ℕ} (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
     {M : ℕ} {u₀ : κ → ℝ} (hu : IsFluxLabel b ev o c M u₀) (hM : 1 ≤ M)
-    (hQ : (gaugeLink D).IsFluxFree (constProj μ hD)) {κ₀ δ : ℝ} (hκ : 0 < κ₀) (hδ : 0 < δ) :
-    ∃ a₀ K : ℝ, 0 < a₀ ∧ 0 ≤ K ∧ K * a₀ ≤ 1 ∧ ∀ {V E P : Type*} [DecidableEq V] [DecidableEq E]
+    (hQ : (gaugeLink D).IsFluxFree (constProj μ hD)) {κ₀ : ℝ} (hκ : 0 < κ₀) :
+    ∃ w₀ B : ℝ, 0 < w₀ ∧ 0 ≤ B ∧ B * w₀ ≤ 1 ∧ ∀ {V E P : Type*} [DecidableEq V] [DecidableEq E]
       [Fintype V] [Fintype E] [Fintype P] [Nontrivial V] {Λ : Lattice V E}
-      {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {a : E → ℝ} {s : V → Bool}
-      {u : Bool → E → κ → ℝ} {J Je C θ σ₀ A c₀ α Δ₀ η w : ℝ} {k d : ℕ}
+      {plaq : P → Σ x : V, Λ.Path x x} {β : P → ℂ} {t : E → ℂ} {s : V → Bool}
+      {u : Bool → E → κ → ℝ} {J j a C θ K Δ₀ y ρ w τ : ℝ} {k d : ℕ}
       {Cj : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)} (r : V ↪ ℕ),
-      IsQuarkModel n T plaq o ev a u C Je → (∀ e k, u true e k = a e * u₀ k) →
+      IsQuarkModel n T plaq o ev (fun _ ↦ a) u C (a * c / 4) → (∀ e k, u true e k = a * u₀ k) →
       (∀ f e g, Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (leftHom D g) ∧
         Commute (diagonalEnd b fun k ↦ (u f e k : ℂ)) (rightHom D g)) →
       (∀ e, s (Λ.dst e) = !s (Λ.src e)) →
@@ -143,90 +143,97 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
         Cj ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅) →
       (∀ i, Commute Cj (quarkTerm b Λ plaq β t r i)) →
-      (∀ p, ‖β p‖ ≤ θ) → (∀ e, ‖t e‖ ≤ θ) → 0 ≤ θ → 0 < J →
-      (∀ e, ‖t e‖ ^ 2 * Fintype.card n / (a e * C) = J) → 0 ≤ σ₀ →
-      (∀ i (x : E ⊕ V → κ × Finset n),
-        |quarkSq (Λ := Λ) β t i x / quarkEnergy Λ plaq C a i| ≤ σ₀) →
+      0 < a → 0 < θ → (∀ e, ‖t e‖ = θ) → (∀ p, ‖β p‖ ≤ K * θ) → 1 ≤ K →
       (∀ i, (quarkSites Λ plaq i).card ≤ k) →
       (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
-      A = d * Real.exp (c₀ * k) *
-        ((((M + 1) ^ 4 : ℕ) : ℝ) ^ (3 * k) * (2 * Fintype.card n * θ) / Je) →
-      1100 * A / δ ≤ 1 / 2 →
-      c₀ = κ₀ + 4 * δ + 2 * Real.log ((Fintype.card n + 1 : ℕ) : ℝ) →
-      7 * A + 5 * ((1100 * A / δ) ^ 2 * A) * Je / (J / Fintype.card n) +
-        d * Real.exp (c₀ * k) * σ₀ / Je ≤ w → w ≤ a₀ →
-      0 < α → (∀ e, α ≤ a e) → J / Fintype.card n ≤ Je → 0 ≤ Δ₀ →
-      (∀ x : E ⊕ V → κ × Finset n, (∃ b, patternEnergy Λ o u J Je b x ≠ 0) →
-        Δ₀ ≤ ∑ b, patternEnergy Λ o u J Je b x) →
-      η = 3 * (J / Fintype.card n) * Fintype.card (E ⊕ V) *
-        Real.exp (-(κ₀ / 2 * Fintype.card V)) →
-      2 * η < (1 - K * w) * Δ₀ →
+      wallConstant (Fintype.card n) M k d c C K κ₀ * θ ≤ w * a → w ≤ 1 → w ≤ w₀ →
+      J = Fintype.card n * θ ^ 2 / (a * C) → j = θ ^ 2 / (a * C) → j ≤ a * c / 4 → 0 ≤ Δ₀ →
+      (∀ x : E ⊕ V → κ × Finset n, (∃ b, patternEnergy Λ o u J (a * c / 4) b x ≠ 0) →
+        Δ₀ * j ≤ ∑ b, patternEnergy Λ o u J (a * c / 4) b x) →
+      y = 6 * Fintype.card (E ⊕ V) * Real.exp (-(κ₀ / 2 * Fintype.card V)) →
+      y < (1 - B * w) * Δ₀ → ρ = Real.exp (κ₀ * 3) * (B * w + 3 * y) →
+      τ = termConstant (Fintype.card n) M k d c K κ₀ * (θ / a) →
       ∃ (Ψ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (En : Bool → ℝ) (E₀ : ℝ),
         IsGappedGroundSpaceOn
           (physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
-          (MatterLattice.latticeEnergy ev a fun _ _ ↦ 0) (∑ i, quarkTerm b Λ plaq β t r i)
-          Ψ En E₀ (2 * η) ((1 - K * w) * Δ₀) ∧
+          (MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
+          (∑ i, quarkTerm b Λ plaq β t r i) Ψ En E₀ (y * j) ((1 - B * w) * Δ₀ * j) ∧
         (∀ φ ∈ Submodule.span ℂ (Set.range Ψ), ‖φ‖ = 1 → ∀ e,
           Summable (fun x : E ⊕ V → κ × Finset n ↦ ev (x (.inl e)).1 * ‖φ x‖ ^ 2) ∧
-          a e * ∑' x : E ⊕ V → κ × Finset n, ev (x (.inl e)).1 * ‖φ x‖ ^ 2 ≤
-            9 * (Real.exp (κ₀ * 3) * (K * w + 6 * η / (J / Fintype.card n)) *
-              (J / Fintype.card n)) + 1100 * A / δ * Real.exp (c₀ * 3) *
-              (3 * (Real.exp (κ₀ * 3) * (K * w + 6 * η / (J / Fintype.card n)) *
-                (J / Fintype.card n)) / (c₀ - 4 * δ) + Je)) ∧
+          a * ∑' x : E ⊕ V → κ × Finset n, ev (x (.inl e)).1 * ‖φ x‖ ^ 2 ≤
+            9 * (ρ * j) + 1100 * τ * Real.exp (wallRate (Fintype.card n) κ₀ * 3) *
+              (3 * (ρ * j) / (wallRate (Fintype.card n) κ₀ - 4) + a * c / 4)) ∧
         ∀ (v₀ : V) {N₀ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)},
           (∀ ψ x, N₀ ψ x = (((x (.inr v₀)).2.card / Fintype.card n : ℝ) : ℂ) * ψ x) →
           ∃ (φ : Bool → ConfigL2 (E ⊕ V) (κ × Finset n)) (m : Bool → ℝ), Orthonormal ℂ φ ∧
             Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
             (∀ i j, ⟪φ i, N₀ (φ j)⟫_ℂ = if i = j then (m j : ℂ) else 0) ∧
-            ∀ i j, i ≠ j → 1 - 4 * ((2 * (J / Fintype.card n) *
-              (1 + Real.exp (κ₀ * 3) * (K * w + 6 * η / (J / Fintype.card n)) * 3 / κ₀) * w +
-                2 * η) / ((1 - K * w) * Δ₀) +
-              Real.exp (κ₀ * 3) * (K * w + 6 * η / (J / Fintype.card n)) + 3 * (8 * A)) ≤
+            ∀ i j, i ≠ j → m i + m j = 1 ∧
+              1 - 4 * ((2 * (1 + ρ * 3 / κ₀) * w + y) / ((1 - B * w) * Δ₀) + ρ + 24 * τ) ≤
                 |m i - m j| ^ 2 := by
-  obtain ⟨a₀, K, ha₀, hK, hKa, H⟩ := hb.exists_vacua_of_isBoundedFamily hT hc hdet hκ
-  refine ⟨a₀, K, ha₀, hK, hKa, ?_⟩
-  intro V E P _ _ _ _ _ _ Λ plaq β t a s u J Je C θ σ₀ A c₀ α Δ₀ η w k d Cj r hm hut htr hs hconn hp
-    hCj hCjF hCt hβ ht hθ hJ0 hJ hσ0 hσ hk hd hA hAδ hc₀ hw hwa hα hαa hJe hΔ₀ hΔ hη hηΔ
+  obtain ⟨w₀, B, hw₀, hB, hBw, H⟩ := hb.exists_vacua_of_isBoundedFamily hT hc.le hdet hκ
+  refine ⟨w₀, B, hw₀, hB, hBw, ?_⟩
+  intro V E P _ _ _ _ _ _ Λ plaq β t s u J j a C θ K Δ₀ y ρ w τ k d Cj r hm hut htr hs hconn hp
+    hCj hCjF hCt ha hθ ht hβ hK hk hd hwall hw1 hw hJ hj hje hΔ₀ hΔ hy hyΔ hρ hτ
   classical
   let _ := rankOrder r
   have hl := fun g ↦ (hb.isAdjoint_translations g).1
   have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have hN : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
-  have hJN : 0 < J / Fintype.card n := div_pos hJ0 hN
-  have hlog : 0 ≤ Real.log ((Fintype.card n + 1 : ℕ) : ℝ) :=
-    Real.log_nonneg (by push_cast; linarith)
-  have hE : IsPatternEnergy n o u J Je Je :=
-    ⟨hm.vacuum, hm.le_electric, hJ0, hJe, hJe⟩
+  have hC := hm.flux_pos
+  have hj0 : 0 < j := by rw [hj]; positivity
+  have hJ0 : 0 < J := by rw [hJ]; positivity
+  have hJN : J / Fintype.card n = j := by rw [hJ, hj]; field_simp
+  have hE : IsPatternEnergy n o u J (a * c / 4) (a * c / 4) :=
+    ⟨hm.vacuum, hm.le_electric, hJ0, hJN.trans_le hje, hJN.trans_le hje⟩
   have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
     by_cases hk : k = o
     · rw [hk, hb.ev_vacuum]
-    · exact hc.trans (hb.le_ev k hk)
+    · exact hc.le.trans (hb.le_ev k hk)
   have hne : ∀ e, Λ.src e ≠ Λ.dst e := fun e h ↦ by
     have h1 := hs e
     rw [← h] at h1
     cases h2 : s (Λ.src e) <;> simp [h2] at h1
-  have hA0 : 0 ≤ A := by
-    have := hm.pos
-    rw [hA]; positivity
+  have hτ0 : 0 ≤ τ := by
+    rw [hτ]
+    exact mul_nonneg (termConstant_nonneg _ _ _ _ _ hc (zero_le_one.trans hK)) (by positivity)
   obtain ⟨U, Q, W, v, E', hW, hWs, hWw, hUeq, hQx, hUF, hUQ, hUN⟩ :=
-    hm.exists_wall_form (σ₀ := σ₀) (c₀ := c₀) hb hUl r hu hM hut htr hQ hne hp hCj hCt hβ ht hθ hJ0
-      hJ le_rfl hσ0 hσ hk hd hA hδ hAδ (by linarith)
-  have hrate : c₀ - 4 * δ - 2 * Real.log ((Fintype.card n + 1 : ℕ) : ℝ) = κ₀ := by rw [hc₀]; ring
-  rw [hrate] at hWw
+    hm.exists_wall_form_of_le (Ji := a * c / 4) hb hc hUl r hu hM hut htr hQ hne hp hCj hCt ha hθ ht
+      hβ hK le_rfl hk hd hκ.le hw1 hwall
+  rw [← hJ] at hW hQx hUF hUQ hUN
+  rw [← hτ] at hUQ hUN
   have hw0 : 0 ≤ w := by
-    refine le_trans ?_ hw
-    have := hm.pos
-    positivity
-  obtain ⟨Ψ, En, E₀, hΨ, hloc, hord⟩ := H (α := α) (fockSign V n) r hE hs hconn htr hα
-    (fun e k ↦ by rw [hm.add_eq]; exact mul_le_mul_of_nonneg_right (hαa e) (hev k)) hCj hCjF hW hWs
-    (hWw.mono hW.nonneg le_rfl hw) hw0 hwa hΔ₀ hΔ hη hηΔ
+    have h1 : 0 ≤ wallConstant (Fintype.card n) M k d c C K κ₀ := by
+      have h2 := termConstant_nonneg (Fintype.card n) M k d κ₀ hc (zero_le_one.trans hK)
+      rw [wallConstant]
+      positivity
+    exact nonneg_of_mul_nonneg_left ((mul_nonneg h1 hθ.le).trans hwall) ha
+  have hy0 : 0 ≤ y := by rw [hy]; positivity
+  have hρ0 : 0 ≤ ρ := by rw [hρ]; positivity
+  obtain ⟨Ψ, En, E₀, hΨ, hloc, hord⟩ := H (α := a) (η := y * j / 2) (Δ₀ := Δ₀ * j)
+    (fockSign V n) r hE hs hconn htr ha (fun e k ↦ by rw [hm.add_eq]) hCj hCjF hW hWs
+    hWw hw0 hw (by positivity) hΔ (by rw [hJN, hy]; ring) (by
+      have := mul_lt_mul_of_pos_right hyΔ hj0
+      linarith)
+  rw [hJN] at hloc hord
+  have hρ' : Real.exp (κ₀ * 3) * (B * w + 6 * (y * j / 2) / j) = ρ := by
+    rw [hρ]; field_simp; ring
+  rw [hρ'] at hloc hord
+  have h2y : 2 * (y * j / 2) = y * j := by ring
+  rw [h2y, ← mul_assoc] at hΨ
+  have hword : (2 * j * (1 + ρ * 3 / κ₀) * w + 2 * (y * j / 2)) / ((1 - B * w) * (Δ₀ * j)) =
+      (2 * (1 + ρ * 3 / κ₀) * w + y) / ((1 - B * w) * Δ₀) := by
+    rw [← mul_div_mul_right (2 * (1 + ρ * 3 / κ₀) * w + y) ((1 - B * w) * Δ₀) hj0.ne']
+    congr 1 <;> ring
+  rw [hword] at hord
   set F := physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅
     with hF
-  set 𝒞 := symmetricSpace (patternEnergy Λ o u J Je) (patternSupport Λ)
+  set 𝒞 := symmetricSpace (patternEnergy Λ o u J (a * c / 4)) (patternSupport Λ)
     (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
       (energySymmetries b Λ o Cj) with h𝒞
   have h𝒲 := isEnergySymmetry_of_mem (Λ := Λ) hl hr hU htr hCj
-  have hspace := isPatternSpace_electric (Λ := Λ) (J := J) (Ji := Je) h𝒲 Je (fockSign V n) r
+  have hspace := isPatternSpace_electric (Λ := Λ) (J := J) (Ji := a * c / 4) h𝒲
+    (a * c / 4) (fockSign V n) r
   have h𝒞W : ∀ X, ∀ O ∈ 𝒞 X, ∀ U ∈ energySymmetries b Λ o Cj, Commute U O := fun X O hO U hU' ↦ by
     by_cases hX : X ∈ linkSupports Λ
     · exact ((mem_symmetricSpace hX).1 hO).2.2 U hU'
@@ -249,7 +256,7 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
   have hUu := Unitary.mem_iff.1 hUeq.mem_unitary
   have hUnorm := norm_star_apply (U := U) hUu.2
   -- the low states of the original Hamiltonian
-  have h1 := (hΨ.of_diagonal_add (d := fun x ↦ ∑ b, patternEnergy Λ o u 0 Je b x)
+  have h1 := (hΨ.of_diagonal_add (d := fun x ↦ ∑ b, patternEnergy Λ o u 0 (a * c / 4) b x)
     (Q := ∑ X, W X + Q) (E' := E') fun ψ x ↦ by
       change (∑ X, W X) ψ x + Q ψ x = _
       rw [hQx, add_comm]
@@ -257,9 +264,9 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       ring).of_isEquivalent hUeq hUF1 hUF2 hfin MatterLattice.monotone_energyBox
         (MatterLattice.exists_mem_energyBox hev) fun M ψ hψ ↦
           MatterLattice.cut_energyBox_mem_physicalSubspace hl hr hM' hT hb.casimir_eq M hψ
-  have h2 := h1.congr_diagonal (d' := MatterLattice.latticeEnergy ev a fun _ _ ↦ 0)
+  have h2 := h1.congr_diagonal (d' := MatterLattice.latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
     fun ψ hψ x hx ↦ by
-      have h3 : ∀ s, patternEnergy Λ o u 0 Je (.inr s) x = 0 := fun s ↦
+      have h3 : ∀ s, patternEnergy Λ o u 0 (a * c / 4) (.inr s) x = 0 := fun s ↦
         ite_eq_left (by_contra fun h0 ↦ hx (hψ.2 x s h0))
       rw [Fintype.sum_sum_type, Finset.sum_eq_zero (s := (Finset.univ : Finset (E ⊕ V)))
         (fun s _ ↦ h3 s), add_zero, Fintype.sum_prod_type, MatterLattice.latticeEnergy,
@@ -275,16 +282,16 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
   refine ⟨_, _, _, h2, fun φ hφ hφ1 e ↦ ?_, fun v₀ N₀ hN₀ ↦ ?_⟩
   · obtain ⟨χ, hχ, rfl⟩ := hspan φ hφ
     rw [hUnorm] at hφ1
-    set ρJ := Real.exp (κ₀ * 3) * (K * w + 6 * η / (J / Fintype.card n)) * (J / Fintype.card n)
-    have hη0 : 0 ≤ η := by rw [hη]; positivity
+    set ρJ := ρ * j
     have hρJ : 0 ≤ ρJ := by positivity
-    have hnn : ∀ J' : ℝ, 0 ≤ J' → ∀ b' x, 0 ≤ patternEnergy (n := n) Λ o u J' Je b' x := by
+    have hnn : ∀ J' : ℝ, 0 ≤ J' → ∀ b' x, 0 ≤ patternEnergy (n := n) Λ o u J' (a * c / 4) b' x := by
       rintro J' hJ' (⟨e', _ | _⟩ | s') x
       · exact add_nonneg (hm.nonneg _ _ _) (mul_nonneg hJ'
           (wallEnergy_nonneg (Finset.card_le_univ _) (Finset.card_le_univ _)))
       · exact hm.nonneg _ _ _
       · rw [patternEnergy]; split_ifs; exacts [le_rfl, hm.pos.le]
-    have hle : ∀ b' x, patternEnergy (n := n) Λ o u 0 Je b' x ≤ patternEnergy Λ o u J Je b' x := by
+    have hle : ∀ b' x, patternEnergy (n := n) Λ o u 0 (a * c / 4) b' x ≤
+        patternEnergy Λ o u J (a * c / 4) b' x := by
       rintro (⟨e', _ | _⟩ | s') x
       · change _ + 0 * _ ≤ _ + J * _
         rw [zero_mul]
@@ -292,8 +299,8 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
           (wallEnergy_nonneg (Finset.card_le_univ _) (Finset.card_le_univ _)))
       · exact le_rfl
       · exact le_rfl
-    have h3 : ∀ b', Summable (fun x ↦ patternEnergy Λ o u 0 Je b' x * ‖χ x‖ ^ 2) ∧
-        ∑' x, patternEnergy Λ o u 0 Je b' x * ‖χ x‖ ^ 2 ≤ ρJ * ‖χ‖ ^ 2 := fun b' ↦ by
+    have h3 : ∀ b', Summable (fun x ↦ patternEnergy Λ o u 0 (a * c / 4) b' x * ‖χ x‖ ^ 2) ∧
+        ∑' x, patternEnergy Λ o u 0 (a * c / 4) b' x * ‖χ x‖ ^ 2 ≤ ρJ * ‖χ‖ ^ 2 := fun b' ↦ by
       obtain ⟨h4, h5⟩ := hloc χ hχ hφ1 b'
       have h6 := fun x ↦ mul_le_mul_of_nonneg_right (hle b' x) (sq_nonneg ‖χ x‖)
       have h7 := Summable.of_nonneg_of_le
@@ -302,17 +309,22 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       rw [hφ1, one_pow, mul_one]
       exact h5
     have hcard : ((hopSites Λ e).card : ℝ) ≤ 3 := by exact_mod_cast Finset.card_le_three
-    obtain ⟨h4, h5⟩ := hUQ.tsum_labelEnergy_le hm.pos (hnn 0 le_rfl) (by linarith)
+    have hrate := wallRate_nonneg (Fintype.card n) hκ.le
+    have hrate' : 0 < wallRate (Fintype.card n) κ₀ - 4 := by
+      have h1 : 0 ≤ Real.log ((Fintype.card n + 1 : ℕ) : ℝ) := Real.log_natCast_nonneg _
+      rw [wallRate]; linarith
+    obtain ⟨h4, h5⟩ := hUQ.tsum_labelEnergy_le hm.pos (hnn 0 le_rfl) hrate'
       (fun X O hO D' g hD' ↦ hspace.diagonal_mul X O hO D' g hD') card_patternSupport_le
       (X₀ := hopSites Λ e) ⟨.inl e, inl_mem_hopSites.2 rfl⟩ (one_mem_symmetricSpace_hopSites e)
       hρJ (fun b' ↦ (h3 b').1) fun b' ↦ (h3 b').2
-    have h6 : ∀ x : E ⊕ V → κ × Finset n, a e * ev (x (.inl e)).1 ≤
-        ∑ b', if patternSupport Λ b' ⊆ hopSites Λ e then patternEnergy Λ o u 0 Je b' x else 0 := by
+    have h6 : ∀ x : E ⊕ V → κ × Finset n, a * ev (x (.inl e)).1 ≤
+        ∑ b', if patternSupport Λ b' ⊆ hopSites Λ e then
+          patternEnergy Λ o u 0 (a * c / 4) b' x else 0 := by
       intro x
       have h7 := Finset.sum_le_sum_of_subset_of_nonneg
         (Finset.subset_univ ({.inl (e, true), .inl (e, false)} : Finset (E × Bool ⊕ (E ⊕ V))))
         (f := fun b' ↦ if patternSupport Λ b' ⊆ hopSites Λ e then
-          patternEnergy Λ o u 0 Je b' x else 0) fun b' _ _ ↦ by
+          patternEnergy Λ o u 0 (a * c / 4) b' x else 0) fun b' _ _ ↦ by
             split_ifs
             exacts [hnn 0 le_rfl b' x, le_rfl]
       rw [Finset.sum_pair (by simp)] at h7
@@ -324,11 +336,11 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       ring
     have h7 := fun x ↦ mul_le_mul_of_nonneg_right (h6 x) (sq_nonneg ‖star U χ x‖)
     have h8 := Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (mul_nonneg
-      (hm.coupling_pos e).le (hev _)) (sq_nonneg _)) h7 h4
+      ha.le (hev _)) (sq_nonneg _)) h7 h4
     have h9 : Summable (fun x : E ⊕ V → κ × Finset n ↦
         ev (x (.inl e)).1 * ‖star U χ x‖ ^ 2) := by
-      refine (h8.mul_left (a e)⁻¹).congr fun x ↦ ?_
-      rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (hm.coupling_pos e).ne', one_mul]
+      refine (h8.mul_left a⁻¹).congr fun x ↦ ?_
+      rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
     refine ⟨h9, ?_⟩
     rw [← tsum_mul_left]
     simp only [← mul_assoc]
@@ -336,8 +348,7 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     rw [hφ1, one_pow, mul_one]
     have h10 : ((Finset.univ.filter fun b' ↦ patternSupport Λ b' ⊆ hopSites Λ e).card : ℝ) ≤ 9 :=
       (card_patternSupport_le _).trans (by linarith)
-    have hc₀' : 0 < c₀ - 4 * δ := by linarith
-    have h11 : 0 ≤ 3 * ρJ / (c₀ - 4 * δ) + Je := by have := hm.pos; positivity
+    have h11 : 0 ≤ 3 * ρJ / (wallRate (Fintype.card n) κ₀ - 4) + a * c / 4 := by positivity
     refine add_le_add (mul_le_mul_of_nonneg_right h10 hρJ) ?_
     refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
       (by positivity)) h11
@@ -369,7 +380,7 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     have hNC : N₀ * Cj = Cj * (1 - N₀) := mul_eq_mul_one_sub hN₀ fun x y hxy ↦ by
       rw [← add_div, div_eq_one_iff_eq hN.ne']
       exact_mod_cast hCj.card_add x y hxy v₀
-    have hUN' : ‖U * N₀ - N₀ * U‖ ≤ 8 * A := by
+    have hUN' : ‖U * N₀ - N₀ * U‖ ≤ 8 * τ := by
       have h3 := hUN {.inr v₀} N₀ fun X hX O hO ↦
         (commute_density r hN₀ (fun h0 ↦ hX ⟨_, Finset.mem_inter.2
           ⟨h0, Finset.mem_singleton_self _⟩⟩) hO).symm
@@ -378,7 +389,9 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
     obtain ⟨h3, h4, h5⟩ := conj_properties hUu.2 hUu.1 hNs hUN' hUC hNC
     obtain ⟨φ, m, hφ, hφs, hφN, hφm⟩ := hord v₀ hN₀ h3 h4 h5
     obtain ⟨h6, h7, h8⟩ := exists_diagonal_of_conj hUu.2 hφ hφs hφN
-    exact ⟨_, m, h6, h7, h8, hφm⟩
+    refine ⟨_, m, h6, h7, h8, fun i j hij ↦ ⟨(hφm i j hij).1,
+      le_trans (le_of_eq ?_) (hφm i j hij).2⟩⟩
+    ring
 
 end YangMills
 
