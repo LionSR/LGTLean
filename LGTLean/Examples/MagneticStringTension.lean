@@ -375,6 +375,118 @@ theorem IsPureThermal.norm_staticPartition_le_pow [SecondCountableTopology G]
   push_cast
   ring
 
+/-- **Linear confinement at every low temperature, with the magnetic term.** Let `G` be a compact
+group of unitary `N × N` matrices, `N ≥ 1`, that contains `ω 1` for a number `ω ≠ 1`, with a gap
+`c₀ > 0` of the electric energy of a link. For every `k` there are `C ≥ 1` and `ε₀, y₀ > 0` such
+that the following holds for
+
+`H = Σ_e a_e E_e² + Σ_p (β_p tr U_p + h.c.)`
+
+on every finite lattice with at most `k` links and at most `k` plaquettes at a vertex, plaquettes of
+at most four steps and couplings `β_p` of any phases, without a cutoff of the links. Let `β₁ > 0`
+be a time with `β₁ a_e ≥ y₀` for all links and `β₁ |β_p| ≤ ε₀` for all plaquettes. For every
+temperature `1/β₀` and every `m` with `(m + 1) β₁ ≤ β₀`
+
+`|Z_{xy}| ≤ (C e^{-ℓ(x)})^{m+1} Z`
+
+for all vertices `x`, `y` and every `ℓ` with `ℓ(y) = 0` that changes by at most one along a link,
+such as the distance to `y`. There is no lower limit for the temperature. -/
+theorem exists_norm_staticPartition_pow_le [Nonempty n]
+    (hb : IsLinkBasis μ hD hU T b ev o c₀) (hT : IsColourBasis T) (hinj : Function.Injective D)
+    (hc : 0 < c₀) (hω : ∃ (z₀ : G) (ω : ℂ), ω ≠ 1 ∧ D z₀ = ω • 1) (k : ℕ) :
+    ∃ C ε₀ y₀ : ℝ, 1 ≤ C ∧ 0 < ε₀ ∧ 0 < y₀ ∧ ∀ {V E P η : Type*} [Fintype V] [DecidableEq V]
+      [Fintype E] [DecidableEq E] [Fintype P] {Λ : Lattice V E} {plaq : P → Σ x : V, Λ.Path x x}
+      {a : E → ℝ} {β : P → ℂ} {β₀ : ℝ} {ψ : η → ConfigL2 E κ} {lam p : η → ℝ} {z : ℝ},
+      (∀ v, (Finset.univ.filter fun e ↦ Λ.src e = v ∨ Λ.dst e = v).card ≤ k) →
+      (∀ v, (Finset.univ.filter fun p ↦
+        v ∈ (plaq p).2.links.biUnion fun e ↦ {Λ.src e, Λ.dst e}).card ≤ k) →
+      (∀ p, (plaq p).2.links.Nonempty) → (∀ p, (plaq p).2.steps.length ≤ 4) →
+      IsPureThermal hb Λ plaq a β β₀ ψ lam p z → ∀ (β₁ : ℝ) (m : ℕ), 0 < β₁ →
+      (m + 1) * β₁ ≤ β₀ → (∀ e, y₀ ≤ β₁ * a e) → (∀ p, β₁ * ‖β p‖ ≤ ε₀) →
+        0 < (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re ∧
+        ∀ (x y : V) (ℓ : V → ℕ), ℓ y = 0 →
+          (∀ e, ℓ (Λ.src e) ≤ ℓ (Λ.dst e) + 1 ∧ ℓ (Λ.dst e) ≤ ℓ (Λ.src e) + 1) →
+          ‖staticPartition μ b Λ β₀ ψ lam x y‖ ≤ (C * Real.exp (-(ℓ x : ℝ))) ^ (m + 1) *
+            (∫ g, loopPartition b Λ β₀ ψ lam g ∂Measure.pi fun _ : V ↦ μ).re := by
+  classical
+  have := secondCountableTopology hD hinj
+  obtain ⟨M, hM, hMs⟩ := hb.exists_abs_heatDensity_sub_one_le hT hinj
+  obtain ⟨z₀, ω, hω1, hz₀⟩ := hω
+  have hcen : ∀ u, z₀ * u = u * z₀ := fun u ↦ hinj (by
+    rw [map_mul, map_mul, hz₀, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one])
+  set N : ℝ := (Fintype.card n : ℝ) with hN
+  have hN1 : 1 ≤ N := Nat.one_le_cast.2 (Fintype.card_pos (α := n))
+  have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  set X : ℝ := 2 ^ 4 * Real.exp 32 with hX
+  have hX0 : 1 ≤ X := by
+    have h2 : 1 ≤ Real.exp 32 := Real.one_le_exp (by norm_num)
+    linarith
+  set θ : ℝ := (64 * (k + 1) * X)⁻¹ with hθ
+  have hθ0 : 0 < θ := by positivity
+  have hθX : 64 * (k + 1) * X * θ = 1 := mul_inv_cancel₀ (by positivity)
+  have hθ1 : θ ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith [mul_nonneg hk (zero_le_one.trans hX0)])
+  set Y : ℝ := Real.exp 8 with hY
+  have hY0 : 1 ≤ Y := Real.one_le_exp (by norm_num)
+  set δ : ℝ := (64 * (k + 1) * Y)⁻¹ with hδ
+  have hδ0 : 0 < δ := by positivity
+  have hδY : 64 * (k + 1) * Y * δ = 1 := mul_inv_cancel₀ (by positivity)
+  have hδ1 : δ ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith [mul_nonneg hk (zero_le_one.trans hY0)])
+  set K : ℝ := 32 * Real.exp 3 * (64 * Real.exp 4) ^ 2 with hK
+  have hK1 : 1 ≤ K := by
+    have h1 : 1 ≤ Real.exp 3 := Real.one_le_exp (by norm_num)
+    have h2 : 1 ≤ 64 * Real.exp 4 := by linarith [Real.one_le_exp (x := 4) (by norm_num)]
+    have h3 : 1 ≤ (64 * Real.exp 4) ^ 2 := one_le_pow₀ h2
+    exact one_le_mul_of_one_le_of_one_le (by linarith) h3
+  refine ⟨N ^ 2 * K, θ / (4 * N), max 1 (M / (δ * c₀)),
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ hN1) hK1, by positivity, by positivity,
+    fun {V E P η} _ _ _ _ _ {Λ plaq a β β₀ ψ lam p z} hdeg hdegp hne hlen h β₁ m hβ₁ hm hae hβ ↦ ?_⟩
+  have ha : ∀ e, 0 < a e := fun e ↦ by
+    have h1 := (zero_lt_one.trans_le (le_max_left 1 (M / (δ * c₀)))).trans_le (hae e)
+    exact pos_of_mul_pos_right h1 hβ₁.le
+  refine ⟨(h.integral_loopPartition_pos hT hc ha).1, fun x y ℓ hℓy hℓ ↦ ?_⟩
+  obtain ⟨J, hJ⟩ := hb.exists_waveIso (V := V) (E := E) hinj Λ
+  have hheat : ∀ e u, |heatDensity b hb.finite (β₁ * a e) u - 1| ≤ δ := fun e u ↦ by
+    have h1 : 1 ≤ β₁ * a e := (le_max_left _ _).trans (hae e)
+    have h2 : M / (δ * c₀) ≤ β₁ * a e := (le_max_right _ _).trans (hae e)
+    rw [div_le_iff₀ (by positivity)] at h2
+    refine (hMs _ h1 u).trans ?_
+    have h4 := Real.add_one_le_exp (β₁ * a e * c₀)
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
+    nlinarith
+  have hmag : ∀ p, Real.exp (β₁ * (2 * ‖β p‖ * N)) - 1 ≤ θ := fun p ↦ by
+    have h2 := hβ p
+    rw [le_div_iff₀ (by positivity)] at h2
+    have h3 : β₁ * (2 * ‖β p‖ * N) ≤ θ / 2 := by linarith
+    have h4 := Real.abs_exp_sub_one_le (x := θ / 2) (by
+      rw [abs_of_pos (by positivity)]; linarith)
+    rw [abs_of_pos (by positivity : 0 < θ / 2)] at h4
+    have h5 := (le_abs_self _).trans h4
+    have h6 := Real.exp_le_exp.2 h3
+    linarith
+  have h₁ : (k : ℝ) * (θ * X) ≤ 1 / 64 := by nlinarith [mul_pos hθ0 (zero_lt_one.trans_le hX0)]
+  have h₂ : (k : ℝ) * (δ * Y) ≤ 1 / 64 := by nlinarith [mul_pos hδ0 (zero_lt_one.trans_le hY0)]
+  have hzD : ∀ g i j, D (z₀ * g) i j = ω * D g i j := fun g i j ↦ by
+    rw [map_mul, hz₀, Matrix.smul_mul, one_mul, Matrix.smul_apply, smul_eq_mul]
+  refine (h.norm_staticPartition_le_pow hT hinj ha hJ hβ₁ m hm
+    (ε := K * Real.exp (-(ℓ x : ℝ))) (by positivity) x y fun {v} hv {W} hW i j ↦ ?_).trans_eq
+      (by rw [← mul_assoc (N ^ 2)])
+  exact hb.opDominated_average hT hinj hJ ha (v := v) (lam := lam) (fun k x ↦ by
+      rw [hv]
+      exact h.thermal.eigen k x) hβ₁ hW hδ0.le hδ1 hθ0.le hθ1 hheat hmag
+    (φ := fun g ↦ D g i.1 j.1) (ψ := fun g ↦ star (D g i.2 j.2)) (hD.matrix_elem _ _)
+    (hD.matrix_elem _ _).star (fun g ↦ entry_norm_bound_of_unitary (hU g) _ _)
+    (fun g ↦ by rw [norm_star]; exact entry_norm_bound_of_unitary (hU g) _ _) hcen hω1
+    (fun h1 ↦ hω1 (star_injective (h1.trans (star_one ℂ).symm))) (fun g ↦ hzD g _ _)
+    (fun g ↦ by rw [hzD, star_mul']) hne (fun p ↦ by
+      rw [Lattice.Path.links_eq_toFinset_linkList]
+      refine (List.toFinset_card_le _).trans ?_
+      rw [Lattice.Path.length_linkList, ← Lattice.Path.length_steps]
+      exact hlen p) hdegp hdeg h₁ h₂ hℓy hℓ
+    (fun f f' ↦ CompactGroup.inner_averageOp _ (isUnitaryRep_gaugeRep hb Λ) _ f f')
+    (fun f f' ↦ by
+      rw [CompactGroup.inner_averageOp]
+      exact integral_congr_ae (.of_forall fun g ↦ one_mul _))
+
 end Theorem
 
 end YangMills
