@@ -1570,6 +1570,7 @@ import LGTLean.Net.CovariantShift
 import LGTLean.Net.CrossingTermTails
 import LGTLean.Net.CubeCocycle
 import LGTLean.Net.CubicCells
+import LGTLean.Net.CubicOscillation
 import LGTLean.Net.CurveEvolution
 import LGTLean.Net.CutPenalty
 import LGTLean.Net.CutoffDecay
@@ -1585,11 +1586,13 @@ import LGTLean.Net.DeterminantState
 import LGTLean.Net.DimerReflection
 import LGTLean.Net.DimerStrip
 import LGTLean.Net.DisjointClusters
+import LGTLean.Net.DistinctClusters
 import LGTLean.Net.Divergence
 import LGTLean.Net.DominantEigenvalue
 import LGTLean.Net.DominatedFunctions
 import LGTLean.Net.DoubletContraction
 import LGTLean.Net.DrivenEvolution
+import LGTLean.Net.DualClusters
 import LGTLean.Net.DynamicsSymmetry
 import LGTLean.Net.EmbeddedSites
 import LGTLean.Net.EntanglementEntropy

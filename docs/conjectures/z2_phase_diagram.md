@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; two independent readers found no false step. In Lean is only the reduction to an estimate in one box, `LGT.Z2.exists_twoFieldOrder_of_boxDecay`.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; two independent readers found no false step. A shorter proof of its main estimate, by one scale, is in 4.5; it has not been read independently yet. In Lean is only the reduction to an estimate in one box, `LGT.Z2.exists_twoFieldOrder_of_boxDecay`.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -359,3 +359,102 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 **What is used.** The finite criterion (`a < l|β|`), Griffiths, FKG for random clusters. Not used: the influence inequality, mixing for twisted signs, a large `J`, a bound of the perturbation by the energy.
 
 **Tests.** (F1), (F2), that is Lemmas 6 and 7, on random configurations in a box of `3 × 2 × 2` cells: 3000 and 18808 samples, no failure; linked splittings do not factorize (1192 of 1192). The two readers simulated the exploration in boxes of up to `8³` cells, the second one in the order used here (about 45000 runs, 16000 nonempty `T_b`), without a failure; their controls, with a wrong rule, fail.
+
+### 4.5 The estimate in one box from one scale
+
+**Status.** Paper proof, **not yet read by anyone else**. It replaces Lemmas 10 and 11 of 4.4 (the exploration), which remain as a second proof. It proves the same estimate: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}` between free and fixed links on the boundary (`LGT.Z2.HasBoxDecay`). The iteration (Lemma 16) and the reduction to one box (Lemma 13) are in Lean; Lemmas 14, 15 and 17 are not. So the theorem of 4.4 is still not a theorem of this library.
+
+*Notation* of 4.4: the elements of a box are its plaquettes and links; `ω` is the set of the closed plaquettes as bonds between cubes; blocks have the side 1 in space and time; `e^{-2Δa}`, `tanh(Δb)`, `tanh(Δλ)`, `e^{-2ΔJ}` are the couplings `t_i`. `P ≤ P'` are the laws `f` and `w` on the box `Λ` with free links and with fixed links on `∂Λ`, and `q(i) = P'(i open) - P(i open) ≥ 0`. `d(i)` is the distance of `i` from `∂Λ`. For an element `i₀` let `K_0 ⊂ K_1 ⊂ … ⊂ K_n` be closed boxes around it, `K_j` with the distance `2^j s` from `i₀` to its boundary, up to rounding, `n` the largest number for which `K_n` does not meet `∂Λ`; `Q_j = K_{j+1} ∖ K_j`. The distance of `K_j` and `∂K_{j+1}` is `2^j s`.
+
+*The order of the constants:* `κ₀`, `κ₁` from Lemma 9 and a provisional `λ₀`; from them `c₀`, `C₀` of Lemma 15; then `θ`; then `s`; then `λ₀` is made smaller, depending on `s`. All constants are uniform in `m` (large, in the infinite set where the finite criterion holds), in `Λ`, and in `0 ≤ λ ≤ λ₀`.
+
+**Lemma 13 (oscillation).** Let `c_i = t_i(1 - t_i)`. Let all elements outside `K_0` be revealed, with values `η ⊆ η'`. Then `P(i₀ open | η') - P(i₀ open | η) ≤ c_{i₀} φ°(s)`, where `φ°(s)` is the largest change of the mean of `z_{S_{i₀}}`, without the coupling of `i₀`, between free and fixed links on `∂K_0`. Also `q(i) ≤ c_i` if `i` is not a link in `∂Λ`, and `Σ c_i` over the elements of a block is at most a constant.
+
+*Proof.* `P(i open) = t_i/(1 + t_i) · (1 + ⟨z_{S_i}⟩)`. By monotonicity the mean for any outside values is between those with free and with fixed links on `∂K_0`. By Lemma 3, with its factor, the difference of the means is at most `(1 - t_i²) φ°(s)`. The product of the factors is `t_i(1 - t_i)`, which is at most `t_i = O(Δ)` for the couplings in space and `1 - t_i = O(Δ)` for those in time. A block has `O(1/Δ)` elements. ∎ *In Lean:* `LGT.CubicCells.openProb_sub_le` (`Net/CubicOscillation.lean`).
+
+#### Good shells
+
+Fix `j` and write `K = K_j`, `K' = K_{j+1}`, `Q = K' ∖ K`. Let `E_Q`, `ω_Q` be the open links and the closed plaquettes in `Q`. Clusters are formed with the elements of `Q` alone. A cluster `T` of links is *attached* if it has a vertex in `K`, and *outer* if it has a vertex in `∂K'`. A cluster of `ω_Q` is attached if it contains a cube that has a face in `∂K` and is not in `K`, and outer if it contains a cube outside of `K'`. The hull of `T` is the smallest closed box that contains `T`.
+
+**The combined cluster** `𝒞` of `K` is the smallest set of clusters of links and of `ω_Q` with:
+
+1. all attached clusters of both kinds are in `𝒞`;
+2. a cluster of `ω_Q` with a bond in the hull of a cluster `T ∈ 𝒞` is in `𝒞`;
+3. a cluster `T` of links that is cyclic or outer is in `𝒞` if its hull contains a plaquette of `K` or a bond of a cluster of `ω_Q` that is in `𝒞`.
+
+**Good.** The configuration of `Q` is good if (G1) no cluster in `𝒞` is outer, and (G2) no outer cluster of links has a hull that meets two opposite faces of `K'`.
+
+*Two cases that need care.* A loop of links in `Q` may surround `K` without touching it, and `ω` may leave `K` on one side of the loop and return on the other. No bond of `ω_Q` need be in the hull of the loop. This is why rule 3 counts the plaquettes of `K`. And a line of links may cross `K'` from one face to the opposite one, while `ω` runs around it. This is excluded by (G2).
+
+**Lemma 14 (a good shell decouples).** Let the configuration of `Q` be good. Then the conditional law of the elements of `K`, given those of `Q` and all outside of `K'`, depends on the configuration of `Q` only.
+
+*Proof.* Let `x` be any configuration of `K`. Let `E₁`, `ω₁` be the open links and closed plaquettes in `K` and in the clusters of `𝒞`, and `E₂`, `ω₂` all others, in `Q` and outside of `K'`. We show the hypotheses of Lemma 7. Then the weight is `W₁(E₁, ω₁) W₂(E₂, ω₂)`, where `x` enters in `W₁` and what is outside of `K'` in `W₂` only, and `𝒞` depends on the configuration of `Q` only. This proves the lemma.
+
+*(a) No contact.* A link of `E₂` with a vertex in `K` would be in an attached cluster. A link outside of `K'` meets `K'` in `∂K'` only, and by (G1) no link of `E₁` has a vertex there. A bond of `ω` in `Q` that has a cube of `K` is a plaquette of `∂K`, hence in `K`; so a cluster of `ω_Q` touches a bond of `ω` in `K` only if it is attached. A plaquette outside of `K'` has no cube in `K'`, and by (G1) no cluster of `ω_Q` in `𝒞` has a cube outside of `K'`.
+
+*(b) `Z(E₁)` and `Z(ω₂)` are unlinked.* Let `Γ ∈ Z(E₁)`. For each cluster `T ∈ 𝒞` the part `Γ ∩ T` has as boundary an even set of vertices, in `K ∩ T`. They are in the box `K ∩ hull(T)`. A box is connected by its links, so this set is the boundary of a set `π_T` of links in `K ∩ hull(T)`. The cycle `Γ ∩ T + π_T` is in `hull(T)` and bounds a surface there (Lemma 8 (i)). No bond of `ω₂` is in this hull: not in `Q` by rule 2, and not in `K`, whose bonds are in `ω₁`. The remaining cycle is in `K` and bounds a surface in `K`, where `ω₂` has no bond.
+
+*(c) `Z(E₂)` and `Z(ω₁)` are unlinked.* Let `Γ ∈ Z(E₂)`. For a cluster `T` of links in `Q`, not in `𝒞`, that is not outer, `Γ ∩ T` is a cycle. If it is not empty, `T` is cyclic, and by rule 3 its hull contains no plaquette of `K` and no bond of `ω₁`. So it is unlinked with `Z(ω₁)`. If `T` is outer, the boundary of `Γ ∩ T` is an even set in `∂K' ∩ hull(T)`. This set is connected by (G2) and Lemma 8 (ii). So `Γ ∩ T` can be closed by links in `∂K' ∩ hull(T)`, and the cycle is unlinked with `Z(ω₁)`, again by rule 3. What remains is a cycle of links in `∂K'` and outside of `K'`. In the region `Λ` without the interior of `K'` every cycle bounds a surface, since `K'` does not meet `∂Λ`. The plaquettes of this surface are in `∂K'` or outside of `K'`; each has a cube outside of `K'`, so none is in `ω₁`. ∎
+
+The event that `i₀ ∈ K_0` is open depends on the configuration of `K` only. So its conditional probability, given the outside of `K_j`, depends on the elements of a good `Q_j` only.
+
+**Lemma 15 (bad shells are rare).** There are `C₀, c₀ > 0` such that for every configuration outside of `K_{j+1}`
+
+`P(Q_j is not good | outside of K_{j+1}) ≤ ε_j := min(1, C₀ (2^j s)² e^{-c₀ 2^j s})`.
+
+*Proof.* (1) *Domination.* If links or bonds of `ω` are added in `Q`, clusters and hulls get larger, clusters in `𝒞` stay parts of clusters in `𝒞`, and outer clusters stay outer. So "not good" is an increasing event in `(E, ω)`. Let the outside of `K'` have any values. Given the links, (B2) dominates the law of `ω` in `K'` by `φ̂` on `K'` with all plaquettes outside of `K'` closed, that is, wired at `o`. Then (B1) dominates the links by `Ê`. So the probability is at most that for `Ê` and `φ̂` independent of each other.
+
+(2) *(G2).* An outer cluster whose hull meets opposite faces has a diameter of at least `2^j s`. By Lemma 9 (i) and a sum over the blocks at `∂K'` this has a probability of at most `C (2^j s)² e^{-c 2^j s}`.
+
+(3) *(G1): chains.* If (G1) fails, there is a sequence of distinct clusters in `𝒞`, the first one attached or by rule 3 with a hull that contains a plaquette of `K`, the last one outer, each one in `𝒞` because of the one before. Clusters of links and of `ω_Q` alternate. So there are blocks `b_0, b_1, …, b_r` with `b_0` at `∂K`, `b_r` at `∂K'`, such that consecutive blocks are joined in turn by a cluster of `ω_Q`, or by a cluster of links whose hull meets both. (If the hull of a cluster outside of `K` contains a plaquette of `K`, it meets a block at `∂K`, since it is convex.) All clusters of links in the sequence, except possibly the first and the last one, are cyclic, so they contain a link in space.
+
+For `Ê`: the probability that there is a cluster with a link in space whose hull meets the blocks `b` and `b'` is at most `ε e^{-κ d(b, b')}`, `ε = C(λ(1 + 1/J))^{1/2}`: sum over a block `b''` of the cluster, whose diameter is at least `max(d(b'', b), d(b'', b')) - 1`, and use Lemma 9 (i) with the inequality of Cauchy and Schwarz. Without the condition on the link in space the factor `ε` is replaced by `C`. For `φ̂`: the probability that two blocks are joined is at most `C e^{-κ₁ d}`, and `C e^{-κ₁ d(b, ∂K')}` for the cluster of `o`, by Lemma 9 (ii). For several *distinct* clusters the probabilities multiply: explore them one after the other; given the clusters that are found, the rest of `Ê` is independent, and the rest of `φ̂` is the random cluster model on fewer bonds, with free boundary after the cluster of `o` is found, which is dominated by the free model on `K'`.
+
+Let `c = ½ min(κ, κ₁)`. The kernels satisfy `Σ_{b'} e^{-2c d(b, b')} e^{c d(b, b')} ≤ C`. So the sum over all sequences from a given `b_0` with total length at least `2^j s` is at most `C e^{-c 2^j s} Σ_r (C ε)^{(r-3)/2}`, and converges for small `ε`, that is, for a provisional `λ₀` that does not depend on `s`. The sum over `b_0` gives the factor `C (2^j s)²`. ∎
+
+*In Lean:* the domination is `LGT.SpinClusters.sum_mul_le_independent` and `sum_closed_mul_le`; two distinct clusters of `φ̂` are `LGT.Ising.prob_two_distinct_le`, chains of them follow from `LGT.Ising.sum_unforced_le`.
+
+#### The iteration
+
+**Lemma 16.** (i) For `d(i₀) ≥ D`
+
+`q(i₀) ≤ c_{i₀} φ°(s) [Σ_{j < n} (Π_{i < j} ε_i) Σ_{i ∈ Q_j} q(i) + Π_{j < n} ε_j]`.
+
+(ii) If `φ°(s) Σ_j (Π_{i<j} ε_i) W_j e^{θ r_j} ≤ ½`, where `W_j ≥ Σ_{i ∈ Q_j} c_i` and `r_j` is the largest distance of `Q_j` from `i₀`, and if `Π_{j<n} ε_j ≤ C e^{-θ d(i₀)}`, then `q(i) ≤ C' c_i e^{-θ d(i)}` for all `i` that are not links in `∂Λ`.
+
+*In Lean:* `LGT.SpinClusters.mean_sub_mean_le_of_shells`, `openProb_sub_le_exp` (`Net/ShellIteration.lean`), with Lemmas 13, 14 and 15 as hypotheses.
+
+*Why (i) holds.* `X(O) = P(i₀ open | O outside of K_0)` is increasing in `O`, with an oscillation of at most `c_{i₀} φ°(s)`. Let `O ⊆ O'`. If the two agree on a shell `Q_j` that is good, then `X(O) = X(O')` by Lemma 14. So if `X(O) ≠ X(O')`, then for some `j ≤ n` all shells inside of `Q_j` are bad, and `j = n` or `O` and `O'` differ on `Q_j`. The probability that `i ∈ Q_j` differs is `q(i)`, and given everything outside of `K_j`, in particular that `i` differs, the shells inside of it are all bad with a probability of at most `Π_{i<j} ε_i`, by Lemma 15 for one after the other. The proof in Lean needs no coupling of the laws: it uses `U(O') = min_{O ⊆ O'} G(O)`. *Why (ii) holds:* the inequality is linear in `q`; for `d(i) < D` one uses `q(i) ≤ c_i`. ∎
+
+*The sum in (ii).* `W_j ≤ C(2^j s)³` by Lemma 13 and `r_j ≤ C₂ 2^j s`. Let `s` be so large that `C₀ (2^i s)² ≤ e^{c₀ 2^i s/2}` for all `i ≥ 0`. Then `Π_{i<j} ε_i ≤ e^{-(c₀/2)(2^j - 1)s}`. With `θ ≤ c₀/(8C₂)` the sum is at most `C s³ e^{C₂θs}`, where `C` does not depend on `s`. Also `Π_{j<n} ε_j ≤ e^{-(c₀/2)(2^n - 1)s} ≤ C(s) e^{-θ d(i₀)}` for `θ` small, since `d(i₀) ≤ C 2^n s`.
+
+#### One scale
+
+**Lemma 17.** `φ°(s) ≤ C [λ s³ + s³ e^{-c J s} + e^{-κ₁ s}]`.
+
+*Proof.* Let `B = K_0` with side about `2s`, and `i = i₀` in the middle, without a coupling. `x^f`, `x^w` are the probabilities that `S_i` is in the span of the open elements for free links and for fixed links on `∂B`. Let `N` be the event that no link in space is open, except those in `∂B` for `w`, and that every line in time, outside of `∂B` for `w`, has a closed link in every stretch of the length `s/4`. By (B1) `P(N fails) ≤ C(λ s³ + s³ e^{-cJs})` in both laws.
+
+*Links and plaquettes decouple on `N`.* For `f` the open links form segments in time and have no cycle. By Lemma 6 `rk(P, E) = rk(P) + |E|`, so given `E` with `N` the law of `P` is that without links. For `w` each open segment that is not in `∂B` meets `∂B` in at most one vertex, so all cycles are in `∂B`. By Lemma 6 the law of `P`, given `E` with `N`, is that for `E = ` the links of `∂B`.
+
+*If `i` is a link*, a cycle through `i` in `E ∪ {i}` needs, if `i` is a link in space, two open segments from its ends to `∂B`, and if `i` is a link in time, one segment through `i` that meets `∂B` twice, or in both cases another link in space. On `N` this is impossible. So `x^f, x^w ≤ P(N fails)`.
+
+*If `i` is a plaquette*, on `N` the set `S_i` is in the span of `(P, E)` if and only if it is in the span of `P` for `f`, and of `P` and the links of `∂B` for `w`. (For `f`: the links in a relation form a cycle, and there is none.) By Lemma 6 this means that the two cubes at `i` are not joined by closed plaquettes other than `i`: for `f` in the graph of the cubes of `B` and the exterior `o`, for `w` in the graph of the cubes of `B` alone, since a plaquette in `∂B` is always in the span of the links of `∂B`. The laws are those of the random clusters of the dual Ising model without the bond `i`, wired at `o` and free. So
+
+`x^w - x^f ≤ φ̂^{o}(x ↔ y) - φ̂^{free}(x ↔ y) + P(N fails)`, `x`, `y` the two cubes, and both sides are up to `P(N fails)` equal.
+
+If `x ↔ y` in the wired model and `x` is not joined to `o`, explore the cluster of `o`: the rest is the free model on a subset, which has a smaller probability of `x ↔ y` than the free model. So the difference is at most `φ̂^{o}(x ↔ o) ≤ C e^{-κ₁ s}` by Lemma 9 (ii). ∎
+
+**Theorem (the estimate in one box).** Under the assumptions of 4.4 there are `λ₀, C, c > 0` with `⟨z_e⟩^w - ⟨z_e⟩^f ≤ C e^{-cR}` for the links `e` in space in the middle of `Λ`, with the side `2R`, for `0 ≤ λ ≤ λ₀` and infinitely many `m`.
+
+*Proof.* Choose `θ ≤ min(κ₁, cJ)/(4C₂)` in addition to the condition above, then `s` such that `C s³ e^{C₂θs} · C[s³ e^{-cJs} + e^{-κ₁s}] ≤ ¼`, then `λ₀` such that `C s³ e^{C₂θs} · C λ₀ s³ ≤ ¼`. By Lemma 16 `q(e) ≤ C' c_e e^{-θ d(e)}`. For `λ > 0` divide by `t_e/(1 + t_e)`: `⟨z_e⟩^w - ⟨z_e⟩^f = q(e)(1 + t_e)/t_e ≤ 2C' e^{-θ d(e)}`. For `λ = 0` take the limit `λ → 0` at fixed `m` and `Λ`, since `C'` does not depend on `λ` and the means are continuous in the couplings. ∎
+
+#### List for Lean
+
+| Lemma | Depends on | In Lean |
+|---|---|---|
+| 13 oscillation | 2, 3 | **yes**, `openProb_sub_le` |
+| 14 good shells decouple | 6, 7, 8 | no |
+| 15 bad shells are rare | B1, B2, 9 | no |
+| 16 iteration | 13, 14, 15 as hypotheses | **yes**, `openProb_sub_le_exp` |
+| 17 one scale | 6, B1, 9 (ii) | no |
+| estimate in one box | 13 to 17 | no; the consequence for the levels: **yes**, `LGT.Z2.exists_twoFieldOrder_of_boxDecay` |
