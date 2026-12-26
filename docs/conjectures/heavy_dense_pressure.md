@@ -34,9 +34,9 @@ is the number of closed walks of length `n` from a vertex of the tree with six e
 Haar unitaries: the mean of `Tr Aⁿ` is `c_n N_c V + O(1/N_c)`, and connected correlations of `k` traces are `O(N_c^{2-k})`. It
 is a proof on paper that relies on this theorem.
 
-**4. The printed coefficient at `κ⁴`.** For every `N_c ≥ 2` the coefficient is exactly `-33 N_f N_c`, for `N_f = 2` `-66 N_c`, and not
+**4. The printed coefficient at `κ⁴`.** For every `N_c ≥ 2` the coefficient is exactly `-33 N_f N_c` on a large lattice, for `N_f = 2` `-66 N_c`, and not
 `+198 N_c`. The coefficient at `κ²`, `-6 N_f N_c = -12 N_c`, agrees with the table. The free energy printed in the source
-(lines 596–622) gives at saturation terms proportional to `N_τ N_c²`, which cannot be right. With the sign of the term
+(lines 621–649) gives at saturation terms proportional to `N_τ N_c²`, which cannot be right. With the sign of the term
 with `N_τ (N_τ - 1)` reversed these cancel, and what remains is `-33 N_f N_c + 12 N_f N_c`; the last part comes from the term
 `12 N_f κ⁴ N_τ (z₁₁/z₀)³ / N_c²`. So this formula has at least two misprints or errors at saturation. Note that `-66 N_c = -198` at
 `N_c = 3`.
