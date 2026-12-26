@@ -251,7 +251,8 @@ theorem exists_insertion_influence {M : Set ℕ} {κ b J h C₀ c₀ C θ : ℝ}
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
       · obtain ⟨x, hx, h1⟩ := (exists_common_cell (m := m) hkR ha hb (if e.2 then 0 else 1)).1
         exact mem_map.2 ⟨x, hx, h1 L n hn v⟩
-  have h1 := H R hRR L m hm s hs n hn o φ (3 ^ (2 * (2 * r ^ 2))) (fun O O' hO ↦ by
+  have h1 := H κ ⟨hκ.le, le_rfl⟩ M hbad hcell R hRR L m hm s hs n hn o φ (3 ^ (2 * (2 * r ^ 2)))
+    (fun O O' hO ↦ by
       rw [hφG]
       refine hG _ _ ?_
       rw [← innerPart_inter_map, ← innerPart_inter_map, hO])
