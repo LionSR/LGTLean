@@ -23,12 +23,19 @@ N. Butt, S. Catterall and G. C. Toga, arXiv:2111.01001v1, `su2.tex`, study stagg
 * Action (lines 203–207), `covdif`: `S_F = ∑_{x,μ} ½ η_μ(x) Tr [ψ†(x) U_μ(x) ψ(x+μ) V_μ†(x) -
   ψ†(x) U_μ†(x-μ) ψ(x-μ) V_μ(x-μ)]`.
 * Yukawa term (line 178): the coupling of a scalar field `φ` in the adjoint representation of the
-  first group, here in the form `Tr (ψ† φ ψ)` of the fermion operator of lines 248–251.
+  first group, here in the form `Tr (ψ† φ ψ)` of the fermion operator of lines 248–251. Line 178
+  has `Tr (φ ψ ψ†)`, which for Grassmann fields is minus this; the two forms are exchanged by
+  `φ ↦ -φ`.
 
 `LGT.ReducedStaggered.fermionMatrix` is the matrix `M` with `S = ∑ χ_A(x) M_{(x,A),(y,B)} χ_B(y)`.
 The source does not state the boundary condition; a sign for each direction is a parameter here.
 
-The file proves that `M` is antisymmetric for links in `SU(2)`.
+The file proves that `M` is antisymmetric for links in `SU(2)` and `φ = 0`. For `φ ≠ 0` this needs
+`Tr φ(x) = 0`, which is the condition `φ^T = -σ₂ φ σ₂` of the source (line 258).
+
+Two slips of the source have no effect here. The factor `½` in the action for `χ_A` (line 157) does
+not agree with the action for `ψ`, since `Tr (σ_A† σ_B) = 2 δ_{AB}`. The transformation printed for
+`V_μ` (line 219) is that of `V_μ†`: `covdif` is invariant under `V_μ(x) ↦ H(x) V_μ(x) H†(x+μ)`.
 -/
 
 open Matrix ComplexConjugate

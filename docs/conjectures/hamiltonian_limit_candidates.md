@@ -590,6 +590,8 @@ by computing the latter for ensembles of small lattice size", with a footnote: a
   needs this, but its weight `Tr φ²/(2λ²)` is Gaussian for a Hermitian `φ`. The counterexample has `φ = 0`.
 * Another session of this project reproduced the sign change with its own code from the source. It found a field with four
   changed links on `2⁴` with block determinants `256, 256, -256, 256`, and both signs also with periodic boundary conditions.
+  For independent Haar-distributed links and `φ = 0` it found 1469 of 3000 Pfaffians negative on `2⁴`, 185 of 400 on `4 × 2³`
+  and 10 of 16 on `4⁴`; with `V = 1` none was negative.
 
 **11. One reduced staggered doublet of `SU(2)`: the Pfaffian has one sign, without exception (Lean).** Two claims of the same
 group of authors, known from simulations up to an exception or altogether:
