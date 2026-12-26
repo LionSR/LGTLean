@@ -408,6 +408,7 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:0907.1915v2](https://arxiv.org/abs/0907.1915v2) | Nuclear Physics from lattice QCD at strong coupling | Philippe de Forcrand, Michael Fromm | `scQCD.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:hep-lat/0211018v2](https://arxiv.org/abs/hep-lat/0211018v2) | Lattice gauge theory with baryons at strong coupling | Barak Bringoltz, Benjamin Svetitsky | `baryons.tex` | assumed 1991–2003 |
 | [arXiv:hep-lat/0612010v1](https://arxiv.org/abs/hep-lat/0612010v1) | Chiral crystals in strong-coupling lattice QCD at nonzero chemical potential | Barak Bringoltz | `strong_coupling_MF.tex` | assumed 1991–2003 |
+| [arXiv:hep-ph/0307089v4](https://arxiv.org/abs/hep-ph/0307089v4) | Functional integrals for QCD at nonzero chemical potential and zero density | Thomas D. Cohen | `main.tex` | assumed 1991–2003 |
 | [arXiv:1403.0664v2](https://arxiv.org/abs/1403.0664v2) | Chiral symmetry in $SU(N_c)$ gauge theories at high density | E. T. Tomboulis | `cpcr-h1.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2504.13760v1](https://arxiv.org/abs/2504.13760v1) | Realizing string breaking dynamics in a $Z_2$ lattice gauge theory on quantum hardware | Constantia Alexandrou, Andreas Athenodorou, Kostas Blekos, Georgios Polykratis, Stefan Kühn | `draft.tex` | CC BY 4.0 |
 | [arXiv:2507.01950v1](https://arxiv.org/abs/2507.01950v1) | String Breaking Dynamics and Glueball Formation in a $2+1$D Lattice Gauge Theory | Kaidi Xu, Umberto Borla, Sergej Moroz, Jad C. Halimeh | `main.tex` | CC BY 4.0 |

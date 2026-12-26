@@ -167,9 +167,10 @@ theorem effectiveTerms_apply_eq_zero [Fintype P] (hN : 3 ≤ Fintype.card n)
     (hUl : IsUnitaryLink b f (linkU D) (linkUrev D))
     (htr : ∀ g e x, Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (leftHom D x) ∧
       Commute (diagonalEnd b fun k ↦ (u g e k : ℂ)) (rightHom D x))
-    {χ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    {χ χ' : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hχ' : χ' ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
     (hχ : χ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅)
-    (hx : χ x ≠ 0) (hy : χ y ≠ 0) {X : Finset (E ⊕ V)}
+    (hx : χ' x ≠ 0) (hy : χ y ≠ 0) {X : Finset (E ⊕ V)}
     (hx0 : energyLabel (freeEnergy o u s m₀ Ji) freeSupport (withLinks Λ X) x = 0)
     (hy0 : energyLabel (freeEnergy o u s m₀ Ji) freeSupport (withLinks Λ X) y = 0) (hxy : x ≠ y) :
     effectiveTerms freeSupport hm.pos (hm.eq_zero_or_le (n := n))
@@ -191,7 +192,7 @@ theorem effectiveTerms_apply_eq_zero [Fintype P] (hN : 3 ≤ Fintype.card n)
     by_contra h0
     exact h (apply_eq_zero_of_mem_fermionRegion ((mem_freeSpace r).1 hmem).1 ⟨c, hc, h0⟩)
   have hxf : ∀ c ∈ X, x c = fillingState n E o s (fillingOf x) c := fun _ hc ↦
-    eq_fillingState_of_mem hm hU hb hζ hz₀ hχ hx hx0 hc
+    eq_fillingState_of_mem hm hU hb hζ hz₀ hχ' hx hx0 hc
   have hyf : ∀ c ∈ X, y c = fillingState n E o s (fillingOf y) c := fun _ hc ↦
     eq_fillingState_of_mem hm hU hb hζ hz₀ hχ hy hy0 hc
   -- the vertices of `B` do not change

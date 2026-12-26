@@ -115,9 +115,25 @@ If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in add
 **The onset theorems and the staircase in one statement**: `LGT.YangMills.exists_quark_matter_phases` (`LGTLean/Examples/QuarkMatterPhases.lean`), for the lowest energies `E(N₁) = quarkEnergy` of section 1. For `θ ≤ x₀ min(σ, M)` and `δ = 160 e N d θ`: a unique
 gapped ground state for `|μ| ≤ M - δ` and for `μ ≥ M + δ`, with exactly `n₀` and `2n₀` quarks inside these ranges; and for all `μ`, with `x_j = μ_c + (2dW/N) j` and `M_k = n₀(1 + k/(2d))`, `N₁ - M_k ≤ C₀θ⁵|V|/(Δ⁴(x_k - μ))` for `μ < x_k` and
 `M_k - N₁ ≤ C₀θ⁵|V|/(Δ⁴(μ - x_{k-1}))` for `μ > x_{k-1}`, `Δ = min(σ, M)`. The proof works in the site picture; the lowest energy in the tensor product is the infimum of the mean energies there (`LGT.YangMills.minMaxValueOn_numberSector_eq_sInf`).
-Between `M - δ` and `M + δ` nothing is said on uniqueness or a gap.
+This statement says nothing on uniqueness or a gap between `M - δ` and `M + δ`; the next one does, outside the steps.
 
-The steps of the proof:
+**The vacuum up to the onset, and the filled lattice after the last step**: `LGT.YangMills.exists_vacuum_up_to_onset` (`LGTLean/Examples/QuarkMatterVacuum.lean`), for every `d ≥ 1`. For every `0 < ε < 1` there are `x₀, δ₀, C₀ > 0`, depending on `N`, `d`
+and `ε` only, such that under the hypotheses of the theorem above, with `Δ = min(σ, M)`, `θ ≤ x₀ Δ`, `θ⁵/Δ⁴ ≤ x₀ W` and `w = C₀ θ⁵/Δ⁴`:
+
+- for `M - δ₀Δ ≤ μ ≤ μ_c - w` the closed Hamiltonian `H - μ𝒩` on the Hilbert space of the gauge-invariant states, for all numbers of quarks together, has a simple lowest eigenvalue `E(n₀) - μ n₀` and a gap of at least `(1 - ε) N (μ_c - μ)`;
+- for `x_{2d-1} + w ≤ μ ≤ M + δ₀Δ` the same with `2n₀ = N|V|` quarks and the gap `(1 - ε) N (μ - x_{2d-1})`;
+- `E(N₁) - μN₁` has its only minimum at `n₀` for all `-(M - δ₀Δ) < μ ≤ μ_c - w`, and at `N|V|` for all `μ ≥ x_{2d-1} + w`; the corners of the staircase hold with the same `μ_c`.
+
+The hypotheses become stronger when `x₀` decreases, so `x₀` can be taken with `C₀x₀ ≤ ε`; then `w ≤ εW`. The condition `θ⁵/Δ⁴ ≤ x₀W` holds for small `θ/Δ` if `θ ≤ 2τ` and `M/σ` is bounded from above and below. The gap is that on the gauge-invariant
+states; on all states a gap is known for `|μ| ≤ M - δ` and `μ ≥ M + δ` only.
+
+*The proof.* Two more Schrieffer–Wolff steps make the terms that create energy `O(θ⁵)` (`LGT.PatternGap.exists_effective_stage`). The energies `Φ(ν) - ξ N K(ν)`, `ξ = μ - M`, are for the vertices of `A` that differ from the uniform state a sum of `D₁` for each of
+them, `D₁ = N(μ_c - μ)`, and `W m_z(m_z - 1)/2` for the vertices of `B`, both nonnegative (`HasFillingEnergy.empty`, `HasFillingEnergy.full`). They are taken as the energies of a second problem of the same kind, relative to which the remaining terms are small
+(`LGT.PatternGap.IsFluxStage.exists_second_scale`). The effective terms are diagonal only on the gauge-invariant states, and a vertex that is neither empty nor full has a flux next to it; both are used to choose the terms
+(`LGT.YangMills.MatterSites.patternPart_effectiveTerms_apply`, `sum_localEnergy`). The uniform state is the only configuration without energy, so no symmetry between patterns is needed, and no translation invariance
+(`LGT.PatternGap.exists_isGappedGroundStateOn_of_pattern`, `LGT.YangMills.MatterSites.exists_uniform_groundState`).
+
+The steps of the proof of the densities:
 
 1. One local Schrieffer–Wolff step above a degenerate low space with all terms up to the fourth order explicit and a remainder of the fifth order, uniform in the volume, with unbounded electric energy (`LGT.PatternGap.exists_flux_step_fourth`).
 2. A second step, which removes the creators of the second order and gives the effective operator to the fourth order (`LGT.PatternGap.exists_effective_fourth`, with the terms `LGT.PatternGap.effectiveTerms`). It holds for every perturbation without
@@ -133,12 +149,12 @@ The steps of the proof:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a plan with one open step); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
 of a few baryons with an error that is not proportional to the volume.
 
-## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
+## 6. The crystal for `d = 1`, `k = 1`: a plan
 
-**Not in Lean.** This section is a plan with the arguments; the constants were not worked out.
+**Not in Lean, and not a complete proof.** This section is a plan with the arguments; the constants were not worked out, and step 3 needs a stability theorem that is not proved (see the correction there).
 
 *Setting.* The ring `ℤ/L`, `4 | L`, no plaquettes, `N ≥ 3`, hopping amplitudes invariant under the translation `S` by two sites (equal absolute values are not enough: the phase around the ring cannot be removed by phases at the vertices). The
 vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies between `i` and `i + 1`. Let `h = N(μ - μ_c)`, `0 < h < 2W`: the interior of the plateau `k = 1`.
@@ -149,7 +165,7 @@ vertices of `A` are `i ∈ ℤ/ℓ`, `ℓ = L/2` even, and `z ∈ B` lies betwee
 *The energies.* Relative to `n_z = 1` a vertex `z` with `n_z = 0` costs `h/2` and one with `n_z = 2` costs `W - h/2`. The number of `z` with `n_z ≠ 1`, that is of equal neighbours in a word of `ℓ` letters `0, 1` on a ring, is even for even `ℓ`. So the lowest
 energy above the two alternating fillings is `min(h, W, 2W - h) = min(h, 2W - h)`: a removed baryon, or one more.
 
-*Step 1: four Schrieffer–Wolff steps instead of two.* After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
+*Step 1: four Schrieffer–Wolff steps instead of two* (now in Lean: `LGT.PatternGap.exists_effective_stage`). After two steps the terms that create flux have the size `a³J`, which is not small compared with `W ~ a⁴J`. Two more steps of the same kind (`LGT.PatternGap.IsFluxStage.exists_next`) make them `O(a⁵J)`. They
 change the terms between the states without energy by the square of the creators, `O(a⁶J)`.
 
 *Step 2: the terms up to the fourth order need no rearrangement.* Between the states without energy they are functions `g_X(ν)` of the filling, since fillings are not connected. Write `g_X = Σ_{S ⊆ X ∩ A} c_X(S) ν_S`, `ν_S = Π_{i ∈ S} ν_i`. The sum over `X` is the
@@ -162,6 +178,11 @@ function `Φ₀ + κ₁ Σ_i ν_i + W Σ_z ν_i ν_{i+1}` for every filling, and
 `Σ_X V_X = Σ_X ½ (V_X + T_S V_X T_S^*)`,
 
 and the term `½(V_X + T_S V_X T_S^*)`, on the sites `X ∪ SX`, has the value `½(α_X + δ_X + α_X - δ_X) = α_X` in both patterns. This is the telescoping of the differences. The size of the terms grows by a constant factor.
+
+*Correction (2026-12-26): once is not enough.* An earlier version of this section stopped here. The stability theorem is an iteration, and its hypothesis `LGT.PatternGap.IsPatternSpace.scalar` is on every operator of the local spaces, not only on the terms at the start. The
+products of symmetrized terms that a step creates need not have equal values in the two patterns, and the translation, unlike a symmetry that acts at each site, cannot be made a condition on the local spaces. So the theorem in Lean cannot be applied as it is. The
+symmetrization has to be repeated in every step. This should be possible: the new terms again go to each other under the translation, `|X ∪ SX| ≤ 2|X|`, for a connected `X` larger only by a constant number of sites, and the creators decrease quadratically
+(`LGT.PatternGap.IsStage.exists_next`), so a constant factor in each step does no harm. It needs a version of `IsStage.exists_next` and of its iteration for families that are equivariant, with an equivariant remainder. That is not written out.
 
 *Step 4: the transformed Hamiltonian commutes with the translation.* Each step is the exponential of a sum of explicit local terms, which go to each other under the translation if the terms before the step do; so do the terms after the step, which are convergent series of
 commutators. For the effective terms this is `LGT.PatternGap.IsEnergySymmetry.effectiveTerms_conjFamily`; for the steps themselves the statement of `exists_next` has to be extended.
@@ -185,5 +206,10 @@ needs terms that have the same value in all patterns. Which filling is selected 
   on small `μ`; the mass is zero and time is discrete with the spacing of space. The introduction, inequalities (3.15) to (3.18) and section 4 of the second paper were read, of the first the abstract.
 - Bringoltz and Svetitsky, arXiv:hep-lat/0211018v2: the effective Hamiltonian at strong coupling and nonzero baryon density, a generalized antiferromagnet, in a `1/N_c` expansion.
 - Bringoltz, arXiv:hep-lat/0612010v1: the effective action at nonzero chemical potential suggests a crystal, a chiral density wave, which mean-field theory finds unstable.
+- Cohen, arXiv:hep-ph/0307089v4: that nothing depends on a chemical potential below the threshold, although every eigenvalue of the Dirac operator does, is called there the "Silver Blaze" problem: how do the functional integrals of the continuum show it?
+  The paper explains it for the isospin chemical potential up to `m_π`, under assumptions it states (no first-order transition below `m_π`, a smooth limit `T → 0`), and for the baryon chemical potential below `3m_π/2`. For the baryon problem up to the
+  nucleon mass less the binding energy it leaves the question open. The theorem `exists_vacuum_up_to_onset` answers a different question. In the Hamiltonian formulation the number of quarks commutes with `H`, and the independence of `μ` is the same as
+  the inequality `E(N₁) - E(n₀) > μ(N₁ - n₀)` for all `N₁ ≠ n₀`. What is proved is this inequality, with a gap, uniformly in the volume and up to the true onset, at strong coupling on a fixed lattice. It says nothing on the phases of the determinants
+  or on the continuum.
 
 In web searches (2026-12-26) and in these sources, of which only the passages named were read, no statement of the staircase above was found; that is no claim that it is new. The literature on quantum Pirogov–Sinai theory was not searched.

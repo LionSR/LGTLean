@@ -90,6 +90,30 @@ theorem modelL2_injective : Function.Injective 𝐉 := fun x y h ↦
     rw [← modelL2_apply_modelConfig b (basis n) o ∅, ← modelL2_apply_modelConfig b (basis n) o ∅]
     exact congrArg (fun φ : ConfigL2 (E ⊕ V) (κ × Finset n) ↦ φ (modelConfig o ∅ q)) h)
 
+/-- **The gauge-invariant states correspond.** -/
+theorem mem_physical_iff_modelL2 (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (hdet : ∀ g, (D g).det = 1) (m : V → ℝ)
+    {x : (⨂[ℂ] _ : V, Fock n) ⊗[ℂ] (⨂[ℂ] _ : E, Space D)} :
+    x ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ↔
+      𝐉 x ∈ physicalSubspace b (basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ := by
+  have hm : (fun v ↦ massiveMatter D (m v)) = fun _ : V ↦ FermionFock.matter D :=
+    funext fun v ↦ massiveMatter_eq_matter D hdet (m v)
+  have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
+  rw [hm, GaugeSystem.mem_physical_iff]
+  constructor
+  · refine fun h ↦ ⟨fun g ↦ ?_, fun k c hk ↦ modelL2_apply_of_notMem b (basis n) o ∅ x ?_⟩
+    · rw [gaugeL2_modelL2 hl hr hM]
+      exact congrArg _ (h g)
+    · rintro ⟨q, rfl⟩
+      refine hk ?_
+      rcases c with e | v
+      exacts [idleValue_inl_eq_one.2 rfl, idleValue_inr_eq_one.2 rfl]
+  · intro h g
+    have h2 := h.1 g
+    rw [gaugeL2_modelL2 hl hr hM] at h2
+    exact modelL2_injective h2
+
 /-- **The sectors correspond.** -/
 theorem mem_numberSector_iff (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
     (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
@@ -100,24 +124,7 @@ theorem mem_numberSector_iff (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g
       𝐉 x ∈ physicalSubspace b (basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ ⊓
         numberSubspace κ V E Finset.card N₁ := by
   let _ := rankOrder r
-  have hm : (fun v ↦ massiveMatter D (m v)) = fun _ : V ↦ FermionFock.matter D :=
-    funext fun v ↦ massiveMatter_eq_matter D hdet (m v)
-  have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
-  have h1 : x ∈ (system Λ fun v ↦ massiveMatter D (m v)).physical ↔
-      𝐉 x ∈ physicalSubspace b (basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅ := by
-    rw [hm, GaugeSystem.mem_physical_iff]
-    constructor
-    · refine fun h ↦ ⟨fun g ↦ ?_, fun k c hk ↦ modelL2_apply_of_notMem b (basis n) o ∅ x ?_⟩
-      · rw [gaugeL2_modelL2 hl hr hM]
-        exact congrArg _ (h g)
-      · rintro ⟨q, rfl⟩
-        refine hk ?_
-        rcases c with e | v
-        exacts [idleValue_inl_eq_one.2 rfl, idleValue_inr_eq_one.2 rfl]
-    · intro h g
-      have h2 := h.1 g
-      rw [gaugeL2_modelL2 hl hr hM] at h2
-      exact modelL2_injective h2
+  have h1 := mem_physical_iff_modelL2 (Λ := Λ) (o := o) hl hr hU hdet m (x := x)
   have h2 : x ∈ LinearMap.ker (fermionNumber D Λ m - (N₁ : ℂ) • 1) ↔
       𝐉 x ∈ numberSubspace κ V E Finset.card N₁ := by
     have h3 : x ∈ LinearMap.ker (fermionNumber D Λ m - (N₁ : ℂ) • 1) ↔

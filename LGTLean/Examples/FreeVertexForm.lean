@@ -189,7 +189,7 @@ theorem exists_form_fillings [Fintype P] (hN : 3 ≤ Fintype.card n)
     (fun X O hO χ hχ y hy h0 ↦ apply_self_congr ((mem_freeSpace r).1 hO).1 fun c hc ↦
       eq_fillingState_of_mem hm hU hb hζ hz₀ (by rw [hK] at hχ; exact hχ.1) hy h0 hc)
     fun X χ hχ x y hx hy hx0 hy0 hxy ↦ effectiveTerms_apply_eq_zero r hm hU hb hζ hz₀ hN hUl htr
-      (by rw [hK] at hχ; exact hχ.1) hx hy hx0 hy0 hxy
+      (by rw [hK] at hχ; exact hχ.1) (by rw [hK] at hχ; exact hχ.1) hx hy hx0 hy0 hxy
   have hsum : ∑ X, (∑ i, couplingFamily b Λ plaq β t r i) X = ∑ i, quarkTerm b Λ plaq β t r i :=
     sum_couplingFamily_apply r Finset.univ
   have herr : 3 * 10 ^ 9 * (a / 1) ^ 4 * a * J * (Fintype.card (E ⊕ V) : ℝ) =

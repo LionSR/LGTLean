@@ -165,9 +165,13 @@ import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
 import LGTLean.Examples.FreeVertexPairs
+import LGTLean.Examples.FreeVertexScale
+import LGTLean.Examples.FreeVertexScaleSpace
 import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Examples.FreeVertexTorus
+import LGTLean.Examples.FreeVertexUniform
+import LGTLean.Examples.FreeVertexVacuum
 import LGTLean.Examples.FreeVertexWords
 import LGTLean.Examples.FreeVertices
 import LGTLean.Examples.GaugeAlgebraAreaLaw
@@ -439,6 +443,7 @@ import LGTLean.Examples.QuarkEnergyBridge
 import LGTLean.Examples.QuarkMatterDensity
 import LGTLean.Examples.QuarkMatterPhases
 import LGTLean.Examples.QuarkMatterStaircase
+import LGTLean.Examples.QuarkMatterVacuum
 import LGTLean.Examples.QuarkStringBreaking
 import LGTLean.Examples.RectangleVisibleCharge
 import LGTLean.Examples.RectangleWeakCouplingInformation
@@ -457,6 +462,7 @@ import LGTLean.Examples.SeamBox
 import LGTLean.Examples.SelectedVacuum
 import LGTLean.Examples.SelectedVacuumAreaLaw
 import LGTLean.Examples.SelectedVacuumTorus
+import LGTLean.Examples.SiteGroundState
 import LGTLean.Examples.SpatialAreaLaw
 import LGTLean.Examples.SpatialAreaLawAllTemperatures
 import LGTLean.Examples.SpatialAreaLawTorus
@@ -2321,6 +2327,7 @@ import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveReach
 import LGTLean.Reduction.EffectiveSecondOrder
 import LGTLean.Reduction.EffectiveSeries
+import LGTLean.Reduction.EffectiveStages
 import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
 import LGTLean.Reduction.EffectiveTwo
@@ -2603,15 +2610,18 @@ import LGTLean.Reduction.SchriefferWolffGround
 import LGTLean.Reduction.SchriefferWolffIteration
 import LGTLean.Reduction.SchriefferWolffSpectrum
 import LGTLean.Reduction.SecondOrderHopping
+import LGTLean.Reduction.SecondScale
 import LGTLean.Reduction.SectorPenalty
 import LGTLean.Reduction.SelectedHeights
 import LGTLean.Reduction.ShiftRegister
+import LGTLean.Reduction.SinglePattern
 import LGTLean.Reduction.SiteEnergyEntropy
 import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
 import LGTLean.Reduction.SiteVacuumEnergy
+import LGTLean.Reduction.StageEnlarge
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
@@ -2678,6 +2688,7 @@ import LGTLean.Reduction.VacuumPairStep
 import LGTLean.Reduction.VacuumParts
 import LGTLean.Reduction.VacuumPenaltyGap
 import LGTLean.Reduction.VacuumStage
+import LGTLean.Reduction.VacuumTransport
 import LGTLean.Reduction.VariationalGap
 import LGTLean.Reduction.VolumeEnergy
 import LGTLean.Reduction.WallIsoperimetry
