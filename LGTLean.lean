@@ -303,6 +303,7 @@ import LGTLean.Examples.PatternCreators
 import LGTLean.Examples.PatternSymmetry
 import LGTLean.Examples.PatternTerms
 import LGTLean.Examples.PatternTorus
+import LGTLean.Examples.PatternVacua
 import LGTLean.Examples.PatternWalls
 import LGTLean.Examples.PatternWallsUniform
 import LGTLean.Examples.PenaltyPlaquette
@@ -2156,6 +2157,7 @@ import LGTLean.Reduction.TruncatedLinkSystem
 import LGTLean.Reduction.TruncatedSeries
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoScaleGroundState
+import LGTLean.Reduction.TwoVacua
 import LGTLean.Reduction.UniformSystem
 import LGTLean.Reduction.UniformTrotter.CommutingUnitaries
 import LGTLean.Reduction.UniformTrotter.DiagonalConjugation
