@@ -2,7 +2,7 @@
 
 Status: section 1 is proved in Lean, and section 2 up to an error proportional to the volume (`LGTLean/Examples/BaryonOnset.lean`, `QuarkMatterDensity.lean`, `BaryonOnsetSecondOrder.lean`). The
 staircase of densities of section 4 is proved in Lean for `N ≥ 3`, every `d` and `4d | L` (`LGT.YangMills.IsQuarkLinkBasis.exists_densities` in `LGTLean/Examples/QuarkMatterStaircase.lean`), with the
-restrictions listed in section 5. Crystals, gaps, uniqueness and the value of `μ_c` to fourth order are not proved.
+restrictions listed in section 5. Crystals, gaps, uniqueness and the fourth-order term of `μ_c` are not proved.
 
 Setting: `SU(N)`, one colour multiplet of quarks per vertex, `H = a Σ E² + Σ m_x ψ†ψ +` plaquettes `+` hopping, `m_x = ± M` staggered, all couplings at
 most `θ`, `σ = a C_F`, `D = 2M + σ`, chemical potential `μ`, torus of side `L`, dimension `d`. `A` is the sublattice with `m = +M` (empty at `μ = 0`), `B`
@@ -95,7 +95,11 @@ The method for first-order transitions with finitely many patterns (Pirogov–Si
 degeneracy. The densities alone need less: the energy with `N₁` quarks from above and below up to `O(θ⁵)|V|` gives the density up to `O(θ)` away from the steps, by convexity in `μ`.
 
 **Theorem** (`LGT.YangMills.IsQuarkLinkBasis.exists_densities`). Let `N ≥ 3`, `d ≥ 1`. There are `x₀, C₀ > 0`, depending on `N` and `d` only, with the following property. Let `4d | L`, staggered masses `± M`, `|t_e| = τ ≤ θ` for all links,
-`|β_p| ≤ θ` with `β_p` equal for the plaquettes of one plane, and `θ ≤ x₀ min(σ, M)`. Then there is `μ_c` with `|μ_c - M| ≤ C₀ θ` such that for `k = 0, …, 2d`, `η > 0` and
+`|β_p| ≤ θ` with `β_p` equal for the plaquettes of one plane, and `θ ≤ x₀ min(σ, M)`. Then there is `μ_c` with
+
+`|μ_c - μ₂| ≤ C₀ θ⁴ / min(σ, M)³`, `μ₂ = M + 2dτ²/(2M + σ)`,
+
+such that for `k = 0, …, 2d`, `η > 0` and
 
 `μ_c + (2dW/N)(k - 1) + η ≤ μ ≤ μ_c + (2dW/N) k - η`
 
@@ -109,7 +113,7 @@ If the energy at `μ` is the lowest one up to `ε`, the bound has `ε/η` in add
 `N`, `d` and the ratio `M/σ`.
 
 *Scope.* The states are those of the site picture (`LGT.YangMills.MatterSites.physicalSubspace`), as in the theorems on massless quarks; the identification with the algebraic picture of `LGT.YangMills.quarkEnergy` of sections 1 and 2 is not formalized.
-So `μ_c` here and `μ₂ = M + 2dτ²/(2M + σ)` of section 2 are not compared in Lean, although perturbation theory gives `μ_c - μ₂ = O(θ⁴)`.
+
 
 The steps of the proof:
 
@@ -124,7 +128,10 @@ The steps of the proof:
 7. The convex function of section 4 and its tangents (`le_fillingEnergy`), the filling with `n_z = k` (`exists_filling_torus`), and the densities on every bipartite lattice with `q` links at the vertices of `A` that has such fillings
    (`LGT.YangMills.MatterSites.abs_sub_le_of_isMin`).
 
-**Open.** The value of `μ_c` to fourth order, and in Lean to second order in this picture; `d = 1`: a crystal with two ground states and a gap at `k = 1`; for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
+8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
+   (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
+
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1`; for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
 of a few baryons with an error that is not proportional to the volume.
 
 ## 6. Literature

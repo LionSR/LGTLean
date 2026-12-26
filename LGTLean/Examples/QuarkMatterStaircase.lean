@@ -5,7 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.CompactGroupFermionExpansion
 import LGTLean.Examples.FreeVertexCoefficients
-import LGTLean.Examples.FreeVertexSymmetry
+import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexTorus
 import LGTLean.Examples.MasslessVacuaTorus
 
@@ -24,7 +24,11 @@ plaquettes of the same plane, `τ, |β_p| ≤ θ`. Let `σ = a C_F` and
 
 `LGT.YangMills.IsQuarkLinkBasis.exists_densities`: **the density of the quarks is a staircase, for
 every dimension `d ≥ 1`.** There are `x₀ > 0` and `C₀`, which depend on `N` and `d` only, such that
-for `θ ≤ x₀ min(σ, M)` there is `μ_c` with `|μ_c - M| ≤ C₀ θ` and the following property. Let
+for `θ ≤ x₀ min(σ, M)` there is `μ_c` with
+
+`|μ_c - M - 2 d τ² / (2 M + σ)| ≤ C₀ θ⁴ / min(σ, M)³`
+
+and the following property. Let
 `k = 0, 1, …, 2 d` and let the chemical potential `μ` be in the interval from
 `μ_c + (2 d W / N) (k - 1)` to `μ_c + (2 d W / N) k`, at a distance of at least `η` from its ends.
 Then the number of the quarks in a gauge-invariant state of lowest energy at `μ` is
@@ -42,9 +46,9 @@ and there are fillings with `n_z = k` for all `z`. `N ≥ 3` is used in two plac
 only in the order `t^{2 N}`, which is higher than the fourth, and the moments of the link variable.
 
 **What is not shown.** The state of lowest energy need not be unique, and it is not claimed that it
-is a crystal or has a gap; for `d ≥ 2` there are many fillings with `n_z = k`. The position `μ_c` of
-the first step is not computed to the order of `W`. The theorem is on the site picture of the states
-(`LGT.YangMills.MatterSites.physicalSubspace`); it is not stated for
+is a crystal or has a gap; for `d ≥ 2` there are many fillings with `n_z = k`. The number `μ_c` is
+known to the second order only; its uncertainty is of the order of the steps. The theorem is on the
+site picture of the states (`LGT.YangMills.MatterSites.physicalSubspace`); it is not stated for
 `LGT.YangMills.quarkEnergy`. The parameters are those of strong coupling at a fixed lattice spacing;
 nothing is claimed on the continuum limit.
 -/
@@ -219,6 +223,17 @@ private theorem staircase_bounds {N d : ℕ} (hN : 3 ≤ N) (hd : 1 ≤ d) {K Δ
     have h10 := mul_le_mul_of_nonneg_right h6 hΔ.le
     linarith
 
+/-- The constant in the size of the couplings. -/
+private theorem exists_couplingConstant {N d : ℕ} (hN : 0 < N) : ∃ K : ℝ,
+    K = ((2 * d : ℕ) : ℝ) * Real.exp (4 * (4 : ℕ)) *
+      ((((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (4 * 4) * (2 * N)) ∧ 4 * d * N ≤ K := by
+  refine ⟨_, rfl, ?_⟩
+  have h1 : (1 : ℝ) ≤ Real.exp (4 * (4 : ℕ)) := Real.one_le_exp (by positivity)
+  have h2 : (1 : ℝ) ≤ (((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (4 * 4) :=
+    one_le_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ (by omega))
+  calc (4 : ℝ) * d * N = ((2 * d : ℕ) : ℝ) * 1 * (1 * (2 * N)) := by push_cast; ring
+    _ ≤ _ := by gcongr
+
 /-- **The two sublattices** for a staggered mass: `s = true` are the vertices with the mass `-M`,
 half of all vertices. -/
 theorem IsStaggeredMass.exists_colour {L d N : ℕ} [NeZero L] {M : ℝ} {m : (Fin d → ZMod L) → ℝ}
@@ -252,9 +267,9 @@ theorem IsStaggeredMass.exists_colour {L d N : ℕ} [NeZero L] {M : ℝ} {m : (F
 /-- **The densities of quark matter in `SU(N)`, `N ≥ 3`, at strong coupling.** The constants `x₀`
 and `C₀` depend on `N` and `d` only. Let `4 d ∣ L`, let the quarks have staggered masses `± M` and
 hopping amplitudes with `|t_e| = τ`, and let `β_p` depend only on the plane of the plaquette; all
-couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is `μ_c` with `|μ_c - M| ≤ C₀ θ` such
-that for `k = 0, …, 2 d` and all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η`
-and `μ_c + (2 d W / N) k - η`, with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
+couplings are at most `θ ≤ x₀ min(σ, M)`, `σ = a₀ C_F`. There is `μ_c` with
+`|μ_c - (M + 2 d τ² / (2 M + σ))| ≤ C₀ θ⁴ / min(σ, M)³` such that for `k = 0, …, 2 d` and
+all chemical potentials `μ'` between `μ_c + (2 d W / N) (k - 1) + η` and `μ_c + (2 d W / N) k - η`, with `W = (2 N / (σ + 2 M)³ + N / (σ (σ + 2 M)²)) τ⁴`:
 
 if `N₁` quarks have the energy `e`, and `e - μ' N₁` is the lowest value for all numbers of quarks,
 up to `ε`, then `N₁` differs from `(N |V| / 2) (1 + k / (2 d))` by at most
@@ -273,7 +288,9 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
       0 < a₀ → 0 < M → 0 < θ → IsStaggeredMass L d M m →
       (∀ p, ‖β p‖ ≤ θ) → (∀ p p', p.2 = p'.2 → β p = β p') → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
       θ ≤ x₀ * min (a₀ * fundamentalCasimir (Fin N)) M →
-      ∃ μc : ℝ, |μc - M| ≤ C₀ * θ ∧ ∀ k ≤ 2 * d, ∀ {μ' η ε : ℝ}, 0 < η →
+      ∃ μc : ℝ, |μc - (M + 2 * d * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+          C₀ * θ ^ 4 / min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 ∧
+        ∀ k ≤ 2 * d, ∀ {μ' η ε : ℝ}, 0 < η →
         μc + 2 * d * (repulsion (Fin N) (a₀ * fundamentalCasimir (Fin N)) (2 * M) * τ ^ 4) / N *
           (k - 1) + η ≤ μ' →
         μ' ≤ μc + 2 * d *
@@ -298,16 +315,9 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have : Nonempty κ := ⟨o⟩
   -- the constants
-  set K : ℝ := ((2 * d : ℕ) : ℝ) * Real.exp (4 * (4 : ℕ)) *
-    ((((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (4 * 4) * (2 * N)) with hKdef
-  have hK : 4 * d * N ≤ K := by
-    have h1 : (1 : ℝ) ≤ Real.exp (4 * (4 : ℕ)) := Real.one_le_exp (by positivity)
-    have h2 : (1 : ℝ) ≤ (((4 * N ^ 2 + 1) ^ 4 : ℕ) : ℝ) ^ (4 * 4) :=
-      one_le_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ (by omega))
-    calc (4 : ℝ) * d * N = ((2 * d : ℕ) : ℝ) * 1 * (1 * (2 * N)) := by push_cast; ring
-      _ ≤ _ := by rw [hKdef]; gcongr
+  obtain ⟨K, hKdef, hK⟩ := exists_couplingConstant (N := N) (d := d) (by omega)
   have hK0 : 0 < K := lt_of_lt_of_le (by positivity) hK
-  refine ⟨1 / (1600 * K), 13 * K + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1), by positivity,
+  refine ⟨1 / (1600 * K), 4 * 10 ^ 7 * K ^ 4 + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1), by positivity,
     by positivity, ?_⟩
   intro L _ hL r a₀ M θ τ m β t ha₀ hM hθ hm hβ hβt ht hτ hle
   have hL3 : 3 ≤ L := by have := Nat.le_of_dvd (NeZero.pos L) hL; omega
@@ -395,20 +405,30 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
       rw [h]; rfl
   have hE := exists_hasFillingEnergy r hfree hU hUl hb htr (β := β) (t := t) hsp hQ hz₀ hN0 hζN hζ1
     hΛ ht heq (by linarith) hx₀
+  have hκ₂ := abs_oneFilled_sub_second_le r hfree hU hUl hb htr (β := β) (t := t) hsp hQ hz₀ hN0
+    hζN hζ1 hΛ ht hw hwt' ha0.le (card_freeEnd_torus hs hL3 x₀ hx₀)
   have hκ := abs_fillingEnergy_oneFilled_sub_le r hfree hU hUl hb htr hsp hw hwt' ha0 ha x₀
   set κ₁ := fillingEnergy b (hypercubicSquares L d) β t r hfree (oneFilled x₀) -
     fillingEnergy b (hypercubicSquares L d) β t r hfree fun _ ↦ false
-  have haΔ : 13 * a * (Δ / 4) = 13 * K * θ := by rw [hadef]; field_simp
+  have hD0 : 0 < 2 * M + σ := by linarith
   refine ⟨M + κ₁ / N, ?_, ?_⟩
-  · rw [add_sub_cancel_left, abs_div, abs_of_pos (by linarith : (0 : ℝ) < N),
-      div_le_iff₀ (by linarith)]
-    rw [haΔ] at hκ
-    refine hκ.trans ?_
-    have h1 : 0 ≤ 2 * 10 ^ 9 * (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
-    have h2 : 13 * K * θ ≤ (13 * K + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1)) * θ :=
-      mul_le_mul_of_nonneg_right (by linarith) hθ.le
-    have h3 : 0 ≤ (13 * K + 2 * 10 ^ 9 * (4 * K) ^ 5 * (d + 1)) * θ := by positivity
-    nlinarith
+  · rw [← hσ, Fintype.card_fin] at hκ₂
+    have h1 : M + κ₁ / N - (M + 2 * d * τ ^ 2 / (2 * M + σ)) =
+        (κ₁ - (2 * d : ℕ) * (N * τ ^ 2 / (σ + 2 * M))) / N := by
+      rw [add_comm σ]
+      push_cast
+      field_simp
+      ring
+    have h2 : 6 * 10 ^ 5 * a ^ 4 * (Δ / 4) = 384 * 10 ^ 5 * K ^ 4 * θ ^ 4 / Δ ^ 3 := by
+      rw [hadef]; field_simp; ring
+    rw [h2] at hκ₂
+    rw [h1, abs_div, abs_of_pos (by linarith : (0 : ℝ) < N)]
+    refine (div_le_self (abs_nonneg _) (by linarith)).trans (hκ₂.trans ?_)
+    refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      (by positivity)
+    have h3 : 0 ≤ 2 * 10 ^ 9 * (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
+    have h4 : 0 ≤ K ^ 4 := by positivity
+    linarith
   intro k hk μ' η ε hη h₀ h₁ N₁ e he hmin
   obtain ⟨ν, hν⟩ := exists_filling_torus hs hL hk
   obtain ⟨ψ, hψ, hψ1, φ, hφ, rfl⟩ := (mem_quarkEnergies_iff (Ji := Δ / 4) hQm.add_eq hms r).1 he
@@ -462,7 +482,8 @@ theorem IsQuarkLinkBasis.exists_densities {N : ℕ} (hN : 3 ≤ N)
   refine mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_right ?_ (by positivity)) (by positivity)) (by positivity)
   have h2 : 0 ≤ (4 * K) ^ 5 * ((d : ℝ) + 1) := by positivity
-  nlinarith
+  have h3 : 0 ≤ K ^ 4 := by positivity
+  linarith
 
 
 end YangMills

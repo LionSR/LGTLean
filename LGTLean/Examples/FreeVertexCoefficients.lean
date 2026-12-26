@@ -98,29 +98,19 @@ theorem exists_hasFillingEnergy [Fintype P] (hsp : HasSimplePlaquettes plaq)
     rw [repulsion]
     positivity
 
-/-- **The energy of one full vertex** is at most `13 a J`. -/
-theorem abs_fillingEnergy_oneFilled_sub_le [Fintype P] (hsp : HasSimplePlaquettes plaq)
-    {τ : Finset (E ⊕ V) → ℝ} {a : ℝ}
-    (hT : IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
-      (∑ i, couplingFamily b Λ plaq β t r i) τ) (hτ : HasWeight 4 τ a) (ha0 : 0 < a)
-    (ha : a ≤ 1 / 400) (x : V) :
-    |fillingEnergy b plaq β t r hm (oneFilled x) - fillingEnergy b plaq β t r hm fun _ ↦ false| ≤
-      13 * a * J := by
+omit [Nonempty n] [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [IsTopologicalGroup G] hUl hb htr in
+include hm in
+/-- **Local operators see one full vertex only on the sets that contain it.** -/
+theorem abs_expectation_oneFilled_sub_le {F : OpFamily (E ⊕ V) (κ × Finset n)}
+    (hF : ∀ X, F X ∈ freeSpace b Λ o u Ji m₀ s r X) {w : Finset (E ⊕ V) → ℝ} {a c' : ℝ}
+    (hw0 : ∀ X, 0 ≤ w X)
+    (hw : ∀ X, ‖patternPart (freeEnergy o u s m₀ Ji) freeSupport X (F X)‖ ≤ w X * J)
+    (hwt : HasWeight c' w a) (hc' : 0 ≤ c') (x : V) :
+    |expectation (fillingState n E o s (oneFilled x)) F -
+      expectation (fillingState n E o s fun _ ↦ false) F| ≤ 2 * a * J := by
   classical
   let _ := rankOrder r
-  have : Nonempty κ := ⟨o⟩
-  have hl := fun g ↦ (hb.isAdjoint_translations g).1
-  have hr := fun g ↦ (hb.isAdjoint_translations g).2
-  have h𝒞 := isPatternSpace_free (Ji := Ji) (m₀ := m₀) (s := s) (Λ := Λ) (o := o) hl hr hU r htr
-  set F := effectiveTerms freeSupport hm.pos (hm.eq_zero_or_le (n := n))
-    (∑ i, couplingFamily b Λ plaq β t r i) with hF
-  have hmem : ∀ X, F X ∈ freeSpace b Λ o u Ji m₀ s r X :=
-    effectiveTerms_mem h𝒞 hm.pos hm.eq_zero_or_le
-      (couplingFamily_mem hl hr hU r hUl Finset.univ)
-  obtain ⟨hTP, hT₀⟩ := patternPart_couplingFamily r hm hU hUl hb hsp (β := β) (t := t)
-  obtain ⟨w, hw0, hw, hwt⟩ := exists_norm_patternPart_effectiveTerms_le (c := 4) (δ := 1) h𝒞 hm.pos
-    (hm.eq_zero_or_le (n := n)) hT (isSelfAdjoint_couplingFamily hU r hUl Finset.univ) hTP hT₀ hτ
-    ha0.le one_pos ha (by norm_num)
   have hvac : ∀ ν i, freeEnergy (n := n) o u s m₀ Ji i (fillingState n E o s ν) = 0 := fun ν i ↦
     (isFreeVacuum_fillingState ν).freeEnergy_eq_zero hm.vacuum i
   -- one term
@@ -140,38 +130,60 @@ theorem abs_fillingEnergy_oneFilled_sub_le [Fintype P] (hsp : HasSimplePlaquette
     exact hw X
   let g : Finset (E ⊕ V) → (V → Bool) → ℝ := fun X ν ↦
     (F X (ketL2 (fillingState n E o s ν)) (fillingState n E o s ν)).re
-  have hsum : fillingEnergy b plaq β t r hm (oneFilled x) -
-      fillingEnergy b plaq β t r hm (fun _ ↦ false) = ∑ X with (.inr x : E ⊕ V) ∈ X,
+  have hsum : expectation (fillingState n E o s (oneFilled x)) F -
+      expectation (fillingState n E o s fun _ ↦ false) F = ∑ X with (.inr x : E ⊕ V) ∈ X,
         (g X (oneFilled x) - g X fun _ ↦ false) := by
-    have h1 : ∀ ν, fillingEnergy b plaq β t r hm ν = ∑ X, g X ν := fun ν ↦ rfl
-    rw [h1, h1, ← Finset.sum_sub_distrib]
+    change ∑ X, g X (oneFilled x) - ∑ X, g X (fun _ ↦ false) = _
+    rw [← Finset.sum_sub_distrib]
     refine (Finset.sum_subset (Finset.filter_subset _ _) fun X _ hX ↦ ?_).symm
     have hX' : (.inr x : E ⊕ V) ∉ X := fun h ↦ hX (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
     simp only [g]
-    rw [apply_self_congr ((mem_freeSpace r).1 (hmem X)).1 (x' := fillingState n E o s fun _ ↦ false)
-      fun c' hc' ↦ ?_, sub_self]
-    rcases c' with e | v
+    rw [apply_self_congr ((mem_freeSpace r).1 (hF X)).1 (x' := fillingState n E o s fun _ ↦ false)
+      fun c'' hc'' ↦ ?_, sub_self]
+    rcases c'' with e | v
     · rfl
-    · have h2 : v ≠ x := fun h ↦ hX' (h ▸ hc')
+    · have h2 : v ≠ x := fun h ↦ hX' (h ▸ hc'')
       change (o, fill n (s v || oneFilled x v)) = (o, fill n (s v || false))
       rw [show oneFilled x v = false from decide_eq_false h2]
   rw [hsum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  calc _ ≤ ∑ X with (.inr x : E ⊕ V) ∈ X, 2 * (w X * J) := Finset.sum_le_sum fun X _ ↦
-        (abs_sub _ _).trans (by linarith [hval X (oneFilled x), hval X fun _ ↦ false])
-    _ = 2 * J * ∑ X with (.inr x : E ⊕ V) ∈ X, w X := by
-        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun X _ ↦ by ring
-    _ ≤ 2 * J * (6 * a + 2 * 10 ^ 9 * (a / 1) ^ 4 * a) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by linarith [hm.pos])
-        have h1 := hwt (.inr x)
-        rw [mul_one, sub_self] at h1
-        simpa only [zero_mul, Real.exp_zero, one_mul] using h1
-    _ ≤ _ := by
-        have ha4 : a ^ 4 ≤ (1 / 400) ^ 4 := pow_le_pow_left₀ ha0.le ha 4
-        have h2 : 2 * (6 * a + 2 * 10 ^ 9 * (a / 1) ^ 4 * a) ≤ 13 * a := by
-          rw [div_one]
-          nlinarith
-        nlinarith [hm.pos]
+  calc _ ≤ ∑ X with (.inr x : E ⊕ V) ∈ X, 2 * J * (Real.exp (c' * X.card) * w X) :=
+        Finset.sum_le_sum fun X _ ↦ (abs_sub _ _).trans (by
+          have h1 : w X ≤ Real.exp (c' * X.card) * w X :=
+            le_mul_of_one_le_left (hw0 X) (Real.one_le_exp (by positivity))
+          have h2 := mul_le_mul_of_nonneg_right h1 hm.pos.le
+          have h3 := hval X (oneFilled x)
+          have h4 := hval X fun _ ↦ false
+          simp only [g]
+          linarith)
+    _ = 2 * J * ∑ X with (.inr x : E ⊕ V) ∈ X, Real.exp (c' * X.card) * w X := by
+        rw [Finset.mul_sum]
+    _ ≤ 2 * J * a := mul_le_mul_of_nonneg_left (hwt (.inr x)) (by linarith [hm.pos])
+    _ = _ := by ring
+
+/-- **The energy of one full vertex** is at most `13 a J`. -/
+theorem abs_fillingEnergy_oneFilled_sub_le [Fintype P] (hsp : HasSimplePlaquettes plaq)
+    {τ : Finset (E ⊕ V) → ℝ} {a : ℝ}
+    (hT : IsBoundedFamily (freeEnergy o u s m₀ Ji) freeSupport J (freeSpace b Λ o u Ji m₀ s r)
+      (∑ i, couplingFamily b Λ plaq β t r i) τ) (hτ : HasWeight 4 τ a) (ha0 : 0 < a)
+    (ha : a ≤ 1 / 400) (x : V) :
+    |fillingEnergy b plaq β t r hm (oneFilled x) - fillingEnergy b plaq β t r hm fun _ ↦ false| ≤
+      13 * a * J := by
+  have : Nonempty κ := ⟨o⟩
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
+  have h𝒞 := isPatternSpace_free (Ji := Ji) (m₀ := m₀) (s := s) (Λ := Λ) (o := o) hl hr hU r htr
+  obtain ⟨hTP, hT₀⟩ := patternPart_couplingFamily r hm hU hUl hb hsp (β := β) (t := t)
+  obtain ⟨w, hw0, hw, hwt⟩ := exists_norm_patternPart_effectiveTerms_le (c := 4) (δ := 1) h𝒞 hm.pos
+    (hm.eq_zero_or_le (n := n)) hT (isSelfAdjoint_couplingFamily hU r hUl Finset.univ) hTP hT₀ hτ
+    ha0.le one_pos ha (by norm_num)
+  refine (abs_expectation_oneFilled_sub_le r hm (effectiveTerms_mem h𝒞 hm.pos hm.eq_zero_or_le
+    (couplingFamily_mem hl hr hU r hUl Finset.univ)) hw0 hw hwt (by norm_num) x).trans ?_
+  have ha4 : a ^ 4 ≤ (1 / 400) ^ 4 := pow_le_pow_left₀ ha0.le ha 4
+  have h2 : 2 * (6 * a + 2 * 10 ^ 9 * (a / 1) ^ 4 * a) ≤ 13 * a := by
+    rw [div_one]
+    nlinarith
+  exact mul_le_mul_of_nonneg_right h2 hm.pos.le
 
 end MatterSites
 

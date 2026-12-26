@@ -161,6 +161,7 @@ import LGTLean.Examples.FreeVertexEnergy
 import LGTLean.Examples.FreeVertexForm
 import LGTLean.Examples.FreeVertexNumber
 import LGTLean.Examples.FreeVertexPairs
+import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Examples.FreeVertexTorus
 import LGTLean.Examples.FreeVertexWords
@@ -2255,6 +2256,7 @@ import LGTLean.Reduction.EdgeSymmetryFactors
 import LGTLean.Reduction.EdgeSymmetryFamily
 import LGTLean.Reduction.EffectivePair
 import LGTLean.Reduction.EffectiveReach
+import LGTLean.Reduction.EffectiveSecondOrder
 import LGTLean.Reduction.EffectiveSeries
 import LGTLean.Reduction.EffectiveStar
 import LGTLean.Reduction.EffectiveSymmetry
