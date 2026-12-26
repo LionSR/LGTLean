@@ -12,7 +12,8 @@ import LGTLean.Examples.FreeVertexTwoScales
 Fermions with a free sublattice `A`, as in `LGTLean/Examples/FreeVertices.lean`, on a ring: every
 vertex `z` of the other sublattice `B` lies between two vertices of `A`
 (`LGT.YangMills.MatterSites.IsRing`). With `n_z ∈ {0, 1, 2}` the number of the neighbours of `z` in
-`A` that are not empty, the energies of the second scale (`LGT.YangMills.MatterSites.wallEnergy`) are
+`A` that are not empty, the energies of the second scale
+(`LGT.YangMills.MatterSites.wallEnergy`) are
 
 * `h / 2`, `0`, `W - h / 2` for `n_z = 0, 1, 2`, the energy of a wall;
 * `D₀` for a vertex of `A` that is neither empty nor full.
@@ -102,9 +103,9 @@ theorem eq_not_of_wallValue {a a' : Bool} (hh : 0 < h / 2) (hW : 0 < W - h / 2)
 /-! ### The ring -/
 
 variable (Λ s) in
-/-- **A ring**: the vertices of the free sublattice are permuted transitively by `σ`; between `v` and
-`σ v` there is one vertex of the other sublattice, with the links `e₁ v` to `v` and `e₂ v` to `σ v`
-and no others; and the filling `ν₀` alternates. -/
+/-- **A ring**: the vertices of the free sublattice are permuted transitively by `σ`; between `v`
+and `σ v` there is one vertex of the other sublattice, with the links `e₁ v` to `v` and `e₂ v` to
+`σ v` and no others; and the filling `ν₀` alternates. -/
 structure IsRing (σ : Equiv.Perm V) (e₁ e₂ : V → E) (ν₀ : V → Bool) : Prop where
   freeEnd_one : ∀ v, s v = false → freeEnd Λ s (e₁ v) = v
   freeEnd_two : ∀ v, s v = false → freeEnd Λ s (e₂ v) = σ v
@@ -131,6 +132,19 @@ theorem IsRing.ne {v : V} (hv : s v = false) : e₁ v ≠ e₂ v := fun h ↦ by
   rw [← h1] at h2
   revert h2
   cases ν₀ v <;> simp
+
+omit [DecidableEq V] [DecidableEq E] [Fintype E] in
+/-- The two alternating fillings have the same number of full vertices. -/
+theorem IsRing.fullNumber_xor (a : Bool) :
+    fullNumber s (fun v ↦ ν₀ v ^^ a) = fullNumber s ν₀ := by
+  cases a
+  · simp only [Bool.xor_false]
+  · refine Finset.card_equiv σ fun v ↦ ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hR.sublattice]
+    cases hv : s v
+    · rw [hR.alternating v hv]
+      simp
+    · simp
 
 omit [Fintype V] in
 /-- The number of the neighbours that are not empty. -/
@@ -403,7 +417,8 @@ theorem IsRing.exists_separates (hD₀ : D₀ ≠ 0) (hh : 0 < h / 2) (hW : 0 < 
     obtain ⟨v, hv, hvz⟩ := hR.exists_free_mem hs z
     exact ⟨v, hv, Finset.mem_biUnion.2 ⟨z, hz, hvz⟩⟩
   -- the last vertex of `A` in `X`
-  obtain ⟨v, hv, hvX, hvX'⟩ : ∃ v, s v = false ∧ (.inr v : E ⊕ V) ∈ X ∧ (.inr (σ v) : E ⊕ V) ∉ X := by
+  obtain ⟨v, hv, hvX, hvX'⟩ :
+      ∃ v, s v = false ∧ (.inr v : E ⊕ V) ∈ X ∧ (.inr (σ v) : E ⊕ V) ∉ X := by
     by_contra h1
     push Not at h1
     have h2 : ∀ k : ℕ, s (σ^[k] v₀) = false ∧ (.inr (σ^[k] v₀) : E ⊕ V) ∈ X := fun k ↦ by

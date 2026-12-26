@@ -466,8 +466,10 @@ import LGTLean.Examples.QKogutSusskindLimit
 import LGTLean.Examples.QKogutSusskindRate
 import LGTLean.Examples.QuantumLinkFlip
 import LGTLean.Examples.QuarkEnergyBridge
+import LGTLean.Examples.QuarkMatterCrystal
 import LGTLean.Examples.QuarkMatterDensity
 import LGTLean.Examples.QuarkMatterPhases
+import LGTLean.Examples.QuarkMatterRing
 import LGTLean.Examples.QuarkMatterStaircase
 import LGTLean.Examples.QuarkMatterVacuum
 import LGTLean.Examples.QuarkStringBreaking
@@ -2582,6 +2584,7 @@ import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.LowStatesSubspace
 import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
