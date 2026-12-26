@@ -59,17 +59,14 @@ variable [LinearOrder n] [Nonempty n] {o : κ} {u : Bool → E → κ → ℝ} {
   {C : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
   {q : V → Finset n → ℂ} {r : V ↪ ℕ}
 
-/-- **The filling of a vertex in a state of low energy.** Let `U₂ χ` have at most the energy `D`,
-and let the energy be at least `Δ₀` on the configurations of `U₂ χ` other than one of the two
-fillings of the sublattices, `s` for `f = false` and the opposite one for `f = true`. Then the mean
-of `δ_v / N` for this filling in the state `U₁* χ` is at most `D / Δ₀`, up to the sizes `ρ` and
-`t` of the two transformations. -/
-theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
+/-- **The filling of a vertex**, from the mean of `δ_v / N` in the state `U₂ χ` and the mean of
+every single energy there. The energy of the whole state may be large. -/
+theorem IsPatternEnergy.tsum_defect_le_of_local [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
     (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
     (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
     (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
     (hm : 0 < m) {U₁ U₂ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
-    {c c' ρ t D Δ₀ : ℝ} (hc : 0 ≤ c) (hc' : 0 < c') (hρ : 0 ≤ ρ) (ht : 0 ≤ t)
+    {c c' ρ t D M₀ : ℝ} (hc : 0 ≤ c) (hc' : 0 < c') (hρ : 0 ≤ ρ) (ht : 0 ≤ t)
     (hU₂ : U₂ ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
     (hQ : IsQuasiLocal (massEnergy Λ o u J Ji m s) (massSupport Λ) (J / Fintype.card n)
       (massSpace Λ o u J Ji q r 𝒲 C) c c' ρ U₂)
@@ -80,11 +77,11 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
     (hN : letI := rankOrder r
       IsNearlyLocal (symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel 𝒮 𝒲₁) t U₁)
     {χ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hχ : ‖χ‖ = 1)
-    (hsum : Summable fun x ↦ (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2)
-    (hD : ∑' x, (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
-    (f : Bool) (hgap : ∀ x, U₂ χ x ≠ 0 → x ≠ pattern o (fun v ↦ s v ^^ f) →
-      Δ₀ ≤ ∑ b, massEnergy Λ o u J Ji m s b x) (v : V) :
-    ∑' x, defect (fun v ↦ s v ^^ f) v x / Fintype.card n * ‖star U₁ χ x‖ ^ 2 ≤ D / Δ₀ +
+    (hD0 : 0 ≤ D)
+    (hbs : ∀ b, Summable fun x ↦ massEnergy Λ o u J Ji m s b x * ‖U₂ χ x‖ ^ 2)
+    (hD : ∀ b, ∑' x, massEnergy Λ o u J Ji m s b x * ‖U₂ χ x‖ ^ 2 ≤ D) (f : Bool) (v : V)
+    (hM : ∑' x, defect (fun v ↦ s v ^^ f) v x / Fintype.card n * ‖U₂ χ x‖ ^ 2 ≤ M₀) :
+    ∑' x, defect (fun v ↦ s v ^^ f) v x / Fintype.card n * ‖star U₁ χ x‖ ^ 2 ≤ M₀ +
       ρ * Real.exp (c * 3) * (4 * D / (c' * (J / Fintype.card n)) + 1) + t := by
   classical
   let _ := rankOrder r
@@ -135,16 +132,63 @@ theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o 
         · rfl
         · simp only [ite_true, sub_div, div_self hN0.ne']
     rwa [mul_one] at h1
-  refine (tsum_density_le (k := 3) (q := 4) hJ hpos hc hc' hρ ht (by norm_num) card_massSupport_le
-    hU₂ hQ hU₁ hN hA hg0 hg1 ⟨_, hv⟩ Finset.card_le_three hmem (e := .inr v) (fun X hX O hO ↦ ?_)
-    hχ hsum hD hΔ₀ fun x hx ↦ ?_).trans (le_of_eq (by norm_num))
-  · have h1 := (commute_density r hA' hX hO).symm
-    rcases hAA' with h2 | h2 <;> rw [h2]
-    exacts [h1, (Commute.one_right O).sub_right h1]
-  · by_cases hxp : x = pattern o s'
-    · refine .inl ?_
-      rw [hxp, defect_pattern, zero_div]
-    · exact .inr (hgap x hx hxp)
+  refine (tsum_density_le_of_local (k := 3) (q := 4) hJ hpos hc hc' hρ ht (by norm_num)
+    card_massSupport_le hU₂ hQ hU₁ hN hA hg0 hg1 ⟨_, hv⟩ Finset.card_le_three hmem (e := .inr v)
+    (fun X hX O hO ↦ ?_) hχ hD0 hbs hD hM).trans (le_of_eq (by norm_num))
+  have h1 := (commute_density r hA' hX hO).symm
+  rcases hAA' with h2 | h2 <;> rw [h2]
+  exacts [h1, (Commute.one_right O).sub_right h1]
+
+/-- **The filling of a vertex in a state of low energy.** Let `U₂ χ` have at most the energy `D`,
+and let the energy be at least `Δ₀` on the configurations of `U₂ χ` other than one of the two
+fillings of the sublattices, `s` for `f = false` and the opposite one for `f = true`. Then the mean
+of `δ_v / N` for this filling in the state `U₁* χ` is at most `D / Δ₀`, up to the sizes `ρ` and
+`t` of the two transformations. -/
+theorem IsPatternEnergy.tsum_defect_le [Nontrivial V] (hE : IsPatternEnergy n o u J Ji Je)
+    (h𝒲 : ∀ U ∈ 𝒲, IsNumberSymmetry o u U) (hC : IsConjugationOp o u C)
+    (hs : ∀ e, s (Λ.dst e) = !s (Λ.src e))
+    (hconn : ∀ A : Set V, (∀ e, Λ.src e ∈ A ↔ Λ.dst e ∈ A) → (∀ v, v ∈ A) ∨ ∀ v, v ∉ A)
+    (hm : 0 < m) {U₁ U₂ : ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)}
+    {c c' ρ t D Δ₀ : ℝ} (hc : 0 ≤ c) (hc' : 0 < c') (hρ : 0 ≤ ρ) (ht : 0 ≤ t)
+    (hU₂ : U₂ ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
+    (hQ : IsQuasiLocal (massEnergy Λ o u J Ji m s) (massSupport Λ) (J / Fintype.card n)
+      (massSpace Λ o u J Ji q r 𝒲 C) c c' ρ U₂)
+    (hU₁ : U₁ ∈ unitary (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n)))
+    {B : Type*} {h : B → (E ⊕ V → κ × Finset n) → ℝ} {I : B → Finset (E ⊕ V)}
+    {𝒮 : Set (Finset (E ⊕ V))}
+    {𝒲₁ : Set (ConfigL2 (E ⊕ V) (κ × Finset n) →L[ℂ] ConfigL2 (E ⊕ V) (κ × Finset n))}
+    (hN : letI := rankOrder r
+      IsNearlyLocal (symmetricSpace h I (vertexParity (E := E) (κ := κ) q ∅) vertexRel 𝒮 𝒲₁) t U₁)
+    {χ : ConfigL2 (E ⊕ V) (κ × Finset n)} (hχ : ‖χ‖ = 1)
+    (hsum : Summable fun x ↦ (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2)
+    (hD : ∑' x, (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2 ≤ D) (hΔ₀ : 0 < Δ₀)
+    (f : Bool) (hgap : ∀ x, U₂ χ x ≠ 0 → x ≠ pattern o (fun v ↦ s v ^^ f) →
+      Δ₀ ≤ ∑ b, massEnergy Λ o u J Ji m s b x) (v : V) :
+    ∑' x, defect (fun v ↦ s v ^^ f) v x / Fintype.card n * ‖star U₁ χ x‖ ^ 2 ≤ D / Δ₀ +
+      ρ * Real.exp (c * 3) * (4 * D / (c' * (J / Fintype.card n)) + 1) + t := by
+  classical
+  have hN0 : (0 : ℝ) < Fintype.card n := by exact_mod_cast Fintype.card_pos
+  have hpos : ∀ (b : (E × Bool ⊕ (E ⊕ V)) ⊕ V) (x : E ⊕ V → κ × Finset n),
+      0 ≤ massEnergy Λ o u J Ji m s b x := by
+    rintro (b | v) x
+    exacts [hE.nonneg b x, mul_nonneg hm.le (defect_nonneg v x)]
+  have hE0 : ∀ x : E ⊕ V → κ × Finset n, 0 ≤ ∑ b, massEnergy Λ o u J Ji m s b x := fun x ↦
+    Finset.sum_nonneg fun b _ ↦ hpos b x
+  have hD0 : 0 ≤ D := (tsum_nonneg fun x ↦ mul_nonneg (hE0 x) (sq_nonneg _)).trans hD
+  have hle : ∀ b x, massEnergy Λ o u J Ji m s b x * ‖U₂ χ x‖ ^ 2 ≤
+      (∑ b, massEnergy Λ o u J Ji m s b x) * ‖U₂ χ x‖ ^ 2 := fun b x ↦
+    mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun b _ ↦ hpos b x) (Finset.mem_univ b))
+      (sq_nonneg _)
+  have hbs : ∀ b, Summable fun x ↦ massEnergy Λ o u J Ji m s b x * ‖U₂ χ x‖ ^ 2 := fun b ↦
+    Summable.of_nonneg_of_le (fun x ↦ mul_nonneg (hpos b x) (sq_nonneg _)) (hle b) hsum
+  refine hE.tsum_defect_le_of_local h𝒲 hC hs hconn hm hc hc' hρ ht hU₂ hQ hU₁ hN hχ hD0 hbs
+    (fun b ↦ ((hbs b).tsum_le_tsum (hle b) hsum).trans hD) f v
+    (tsum_mul_le_div hsum hD hΔ₀ hE0 (fun x ↦ div_nonneg (defect_nonneg v x) hN0.le)
+      (fun x ↦ (div_le_one hN0).2 (defect_le v x)) fun x hx ↦ ?_)
+  by_cases hxp : x = pattern o (fun v ↦ s v ^^ f)
+  · refine .inl ?_
+    rw [hxp, defect_pattern, zero_div]
+  · exact .inr (hgap x hx hxp)
 
 end MatterSites
 

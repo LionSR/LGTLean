@@ -330,7 +330,11 @@ theorem IsQuarkModel.exists_wall_form (hm : IsQuarkModel n T plaq o ev a u C Je)
           (energySymmetries b Λ o Cj)) (8 * A) U ∧
       HasConjBound (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
         (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
-          (energySymmetries b Λ o Cj)) (c₀ - 4 * δ) (4 * A) U := by
+          (energySymmetries b Λ o Cj)) (c₀ - 4 * δ) (4 * A) U ∧
+      HasLocalInverse (symmetricSpace (patternEnergy Λ o u J Ji) (patternSupport Λ)
+        (vertexParity (E := E) (κ := κ) (fockSign V n) ∅) vertexRel (linkSupports Λ)
+          (energySymmetries b Λ o Cj))
+            (c₀ - 4 * δ) (4 * δ) (1100 * A / δ) U := by
   classical
   let _ := rankOrder r
   have hF := MatterLattice.isFermionMatter_fock_lattice (V := V) hU

@@ -14,10 +14,12 @@ The Kogut–Susskind Hamiltonian `H` of `SU(N)`, `N ≥ 3`, with one species of 
 `L × L` torus, `L` even, without a truncation of the links, at strong coupling and fixed lattice
 spacing.
 
-* `LGT.YangMills.exists_hasTwoVacua_squareTorus`: `H` has two vacua and a gap on the gauge-invariant
+* `LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_squareTorus`:
+  `H` has two vacua and a gap on the gauge-invariant
   states, and one basis of their span shows the staggered density at all vertices: the theorem of
   `LGTLean/Examples/MasslessVacuaTorus.lean` on `LGT.squareTorus L`.
-* `LGT.YangMills.exists_areaLaw_massless_squareTorus`: **the two vacua and all their superpositions
+* `LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_massless_squareTorus`:
+  **the two vacua and all their superpositions
   satisfy the area law**: the entropy of the fermions at the vertices of an `a' × b'` rectangle and
   of the links that begin there is at most `S (a' + b')`, where `S` does not depend on `L`.
 
@@ -299,28 +301,28 @@ theorem mean_le_mul_norm_sq {X : Type*} {W : Submodule ℂ ℓ²(X, ℂ)} {g : X
   exact mul_le_mul_of_nonneg_right h2 (sq_nonneg _)
 
 /-- **The two vacua on the square torus.** For `SU(N)`, `N ≥ 3`, with massless quarks: the theorem
-`LGT.YangMills.exists_hasTwoVacua_specialUnitary` on `LGT.squareTorus L`, `L` even and large. -/
-theorem exists_hasTwoVacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
+`LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_specialUnitary` on `LGT.squareTorus L`, `L` even
+and large. -/
+theorem IsQuarkLinkBasis.exists_hasTwoVacua_squareTorus {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
-      ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧
-        ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
-          ∃ s : ZMod L × ZMod L → Bool,
-          (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
-          ∀ {a θ : ℝ} {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
-            (r : ZMod L × ZMod L ↪ ℕ),
-          0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
-          (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
-          HasTwoVacua b ev o (squareTorus L) (squareTorusPlaquettes L) β t a r s
-            (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) * (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
-            ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_specialUnitary hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun {K ε} hK hε hε1 ↦ ?_⟩
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T) :
+    ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ (x₀ : ℝ) (L₀ : ℕ), 0 < x₀ ∧
+      ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+        ∃ s : ZMod L × ZMod L → Bool,
+        (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
+        ∀ {a θ : ℝ} {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
+          (r : ZMod L × ZMod L ↪ ℕ),
+        0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) →
+        (∀ p, star (β p) = β p) → (∀ p, ‖β p‖ ≤ K * θ) →
+        HasTwoVacua b ev o (squareTorus L) (squareTorusPlaquettes L) β t a r s
+          (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) * (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
+          ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
+  have H := hq.exists_hasTwoVacua_specialUnitary hN hT
+  intro K ε hK hε hε1
   obtain ⟨x₀, n₀, hx₀, H⟩ := H (3 * (4 + 2 * 4)) ((4 + 1) * (3 * 4)) 3 (w := 4) (by norm_num) hK hε
     hε1
   refine ⟨x₀, max n₀ 2, hx₀, ?_⟩
@@ -427,8 +429,8 @@ theorem IsLinkBasis.exists_areaLaw_of_density {G : Type*} [Group G] {n : Type*} 
   exact h8
 
 /-- **The area law for lattice gauge theory with massless quarks**, on the square torus at strong
-coupling. Let `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of `SU(N)`, such
-that for all `K ≥ 1` and `0 < ε < 1` there is `x₀ > 0` with the following property. For all `a > 0`
+coupling. Let `N ≥ 3`, and let `b` be a basis as in `LGT.YangMills.IsQuarkLinkBasis`. For all
+`K ≥ 1` and `0 < ε < 1` there is `x₀ > 0` with the following property. For all `a > 0`
 and `0 < θ ≤ x₀ a` there are `S ≥ 0` and `L₀`, such that for every even `L ≥ L₀`, all real hopping
 amplitudes with `|t_e| = θ` and all real coefficients of the plaquettes with `|β_p| ≤ K θ` the
 Hamiltonian without mass and without truncation has
@@ -442,47 +444,46 @@ Hamiltonian without mass and without truncation has
   `s v ≠ i` and almost empty at the others, where `s` is a two-colouring of the torus.
 
 `S` and `L₀` depend on `a` and `θ` as well, but `S` does not depend on `L`. -/
-theorem exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_areaLaw_massless_squareTorus {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
-      ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ x₀ : ℝ, 0 < x₀ ∧
-        ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
-        ∃ (S : ℝ) (L₀ : ℕ), 0 ≤ S ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
-          ∃ s : ZMod L × ZMod L → Bool,
-          (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
-          ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
-            (r : ZMod L × ZMod L ↪ ℕ),
-          (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
-          (∀ p, ‖β p‖ ≤ K * θ) →
-          ∃ (Ψ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)
-              (κ × Finset (Fin N))) (En : Bool → ℝ) (E₀ : ℝ),
-            IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
-                (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
-              (latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
-              (∑ i, quarkTerm b (squareTorus L) (squareTorusPlaquettes L) β t r i) Ψ En E₀
-              (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) *
-                (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
-              ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ∧
-            (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
-              ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
-                fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
-                  (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
-            ∃ φ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)
-                (κ × Finset (Fin N)),
-              Orthonormal ℂ φ ∧
-              Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
-              ∀ v i j, ‖⟪φ i, densityOp (Fin N) κ _ v (φ j)⟫_ℂ -
-                if i = j ∧ (s v ^^ i) = true then 1 else 0‖ ≤ ε := by
+    ∀ {K ε : ℝ}, 1 ≤ K → 0 < ε → ε < 1 → ∃ x₀ : ℝ, 0 < x₀ ∧
+      ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
+      ∃ (S : ℝ) (L₀ : ℕ), 0 ≤ S ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+        ∃ s : ZMod L × ZMod L → Bool,
+        (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) ∧
+        ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
+          (r : ZMod L × ZMod L ↪ ℕ),
+        (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
+        (∀ p, ‖β p‖ ≤ K * θ) →
+        ∃ (Ψ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)
+            (κ × Finset (Fin N))) (En : Bool → ℝ) (E₀ : ℝ),
+          IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
+              (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
+            (latticeEnergy ev (fun _ ↦ a) fun _ _ ↦ 0)
+            (∑ i, quarkTerm b (squareTorus L) (squareTorusPlaquettes L) β t r i) Ψ En E₀
+            (18 * L ^ 2 * Real.exp (-(L ^ 2 / 2)) *
+              (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
+            ((1 - ε) * (4 * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ∧
+          (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
+            ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+              fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
+                (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
+          ∃ φ : Bool → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L)
+              (κ × Finset (Fin N)),
+            Orthonormal ℂ φ ∧
+            Submodule.span ℂ (Set.range φ) = Submodule.span ℂ (Set.range Ψ) ∧
+            ∀ v i j, ‖⟪φ i, densityOp (Fin N) κ _ v (φ j)⟫_ℂ -
+              if i = j ∧ (s v ^^ i) = true then 1 else 0‖ ≤ ε := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_hasTwoVacua_squareTorus hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun {K ε} hK hε hε1 ↦ ?_⟩
-  obtain ⟨x₀, L₁, hx₀, H⟩ := H hK hε hε1
+  have hb := hq.isLinkBasis
+  intro K ε hK hε hε1
+  obtain ⟨x₀, L₁, hx₀, H⟩ := hq.exists_hasTwoVacua_squareTorus hN hT hK hε hε1
   refine ⟨x₀, hx₀, fun {a θ} ha hθ hθa ↦ ?_⟩
   have hC : 0 < fundamentalCasimir (Fin N) := fundamentalCasimir_pos
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)

@@ -17,7 +17,8 @@ The Kogut–Susskind Hamiltonian `H` of `SU(N)`, `N ≥ 3`, with one species of 
 mass `m > 0` on the `L × L` torus, `L` even, without a truncation of the links, at strong coupling
 and fixed lattice spacing.
 
-* `LGT.YangMills.exists_areaLaw_mass_squareTorus`: `H` has one or two low states and a gap above
+* `LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_mass_squareTorus`:
+  `H` has one or two low states and a gap above
   them, and every normalized state in their span satisfies the area law, in particular **every
   ground state**. The gap and the constant of the area law depend neither on `L` nor on `m`, for
   `0 < m ≤ x₀ θ`.
@@ -192,7 +193,7 @@ theorem IsLinkBasis.exists_areaLaw_two_mass (hT : IsColourBasis T)
 end AreaLaw
 
 /-- One gapped ground state as a space of low states. -/
-private theorem isGappedGroundSpaceOn_unit {X : Type*} {K : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ}
+theorem isGappedGroundSpaceOn_unit {X : Type*} {K : Submodule ℂ ℓ²(X, ℂ)} {d : X → ℝ}
     {T : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {Ω : ℓ²(X, ℂ)} {E₀ Δ : ℝ}
     (h : IsGappedGroundStateOn K d T Ω E₀ Δ) :
     IsGappedGroundSpaceOn K d T (fun _ : Unit ↦ Ω) (fun _ ↦ E₀) E₀ 0 Δ :=
@@ -200,9 +201,48 @@ private theorem isGappedGroundSpaceOn_unit {X : Type*} {K : Submodule ℂ ℓ²(
     fun _ ↦ h.eigen, fun _ ↦ le_rfl, fun _ ↦ by rw [add_zero],
     fun y hy hf h0 ↦ h.gap y hy hf (h0 ())⟩
 
+/-- **A gauge-invariant eigenvector whose energy is not larger than those of the low states** is a
+combination of them, if there is a gap above them. -/
+theorem IsLinkBasis.mem_span_of_low_eigen {N : ℕ}
+    [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
+    [Nontrivial (Fin N)]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type*}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
+      (fundamentalCasimir (Fin N))) (hT : IsColourBasis T) {L : ℕ} [NeZero L] {a : ℝ}
+    {M : ZMod L × ZMod L → Finset (Fin N) → ℝ}
+    {Hint : ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N)) →L[ℂ]
+      ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N))}
+    {J : Type} [Fintype J] [hJ : Nonempty J]
+    {Ψ : J → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N))}
+    {En : J → ℝ} {E₀ δ Δ : ℝ} (hΔ : 0 < Δ)
+    (h : IsGappedGroundSpaceOn (physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
+        (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅)
+      (latticeEnergy ev (fun _ ↦ a) M) Hint Ψ En E₀ δ (δ + Δ)) :
+    ∀ Ω ∈ physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
+        (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅, ∀ E : ℝ, (∀ j, E ≤ En j) →
+      (∀ x, latticeEnergy ev (fun _ ↦ a) M x * Ω x + Hint Ω x = E * Ω x) →
+      Ω ∈ Submodule.span ℂ (Set.range Ψ) := by
+  intro Ω hΩ E hE heig
+  obtain ⟨j₀⟩ := hJ
+  have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
+    by_cases hk : k = o
+    · rw [hk, hb.ev_vacuum]
+    · exact (fundamentalCasimir_pos (n := Fin N)).le.trans (hb.le_ev k hk)
+  exact h.mem_span_of_eigen (finite_energyBox (E := (ZMod L × ZMod L) × Bool)
+    (V := ZMod L × ZMod L) (m := Finset (Fin N)) hb.finite) monotone_energyBox
+    (exists_mem_energyBox hev) (fun B ψ hψ ↦ cut_energyBox_mem_physicalSubspace
+      (fun g ↦ (hb.isAdjoint_translations g).1)
+      (fun g ↦ (hb.isAdjoint_translations g).2) (MatterLattice.isFermionMatter_fock_lattice
+        (V := ZMod L × ZMod L) (specialUnitaryHom_mem_unitaryGroup (n := Fin N))).unitary hT
+      hb.casimir_eq B hψ) hΩ
+    ((hE j₀).trans_lt ((h.energy_le j₀).trans_lt (by linarith))) heig
+
 /-- **The area law for lattice gauge theory with quarks of a small mass**, on the square torus at
-strong coupling. Let `N ≥ 3`. There is an eigenbasis `b` of the electric energy of a link of
-`SU(N)`, such that for all `K ≥ 1` there is `x₀ > 0` with the following property. For all `a > 0`
+strong coupling. Let `N ≥ 3`, and let `b` be a basis as in `LGT.YangMills.IsQuarkLinkBasis`. For
+all `K ≥ 1` there is `x₀ > 0` with the following property. For all `a > 0`
 and `0 < θ ≤ x₀ a` there are `S ≥ 0`, `Δ > 0` and `L₀`, such that for every even `L ≥ L₀`, every
 two-colouring `s` of the torus, **every mass `0 < m ≤ x₀ θ`**, all real hopping amplitudes with
 `|t_e| = θ` and all real coefficients of the plaquettes with `|β_p| ≤ K θ`, the Hamiltonian with the
@@ -217,44 +257,44 @@ staggered mass `m` (`LGT.YangMills.staggeredEnergy`) and without truncation has
 
 `S`, `Δ` and `L₀` depend on `a` and `θ` as well, but `S` and `Δ` depend neither on `L` nor on `m`,
 and `L₀` does not depend on `m`. For a mass of the other sign take the other two-colouring. -/
-theorem exists_areaLaw_mass_squareTorus {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_areaLaw_mass_squareTorus {N : ℕ} (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
-    (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hT : IsColourBasis T)
+    {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
+    {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
+    (hq : IsQuarkLinkBasis μ T b ev o) (hT : IsColourBasis T)
     (hTh : ∀ c, (T c).val.IsHermitian) :
-    ∃ (κ : Type) (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ),
-      IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o
-        (fundamentalCasimir (Fin N)) ∧
-      ∀ {K : ℝ}, 1 ≤ K → ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
-        ∃ (S Δ : ℝ) (L₀ : ℕ), 0 ≤ S ∧ 0 < Δ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
-          ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
-            {s : ZMod L × ZMod L → Bool} {m : ℝ} (r : ZMod L × ZMod L ↪ ℕ),
-          (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) → 0 < m → m ≤ x₀ * θ →
-          (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
-          (∀ p, ‖β p‖ ≤ K * θ) →
-          ∀ F, F = physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
-            (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅ →
-          ∀ Hint, Hint = ∑ i, quarkTerm b (squareTorus L) (squareTorusPlaquettes L) β t r i →
-          ∃ (J : Type) (_ : Fintype J)
-            (Ψ : J → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N)))
-            (En : J → ℝ) (E₀ δ : ℝ),
-            1 ≤ Fintype.card J ∧ Fintype.card J ≤ 2 ∧
-            IsGappedGroundSpaceOn F
-              (latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s)) Hint Ψ En E₀ δ (δ + Δ) ∧
-            (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
-              ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
-                fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
-                  (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
-            ∀ Ω ∈ F, ‖Ω‖ = 1 → ∀ E : ℝ, (∀ j, E ≤ En j) →
-              (∀ x, latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s) x * Ω x + Hint Ω x =
-                E * Ω x) →
-              ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
-                fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r Ω
-                  (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b')) := by
+    ∀ {K : ℝ}, 1 ≤ K → ∃ x₀ : ℝ, 0 < x₀ ∧ ∀ {a θ : ℝ}, 0 < a → 0 < θ → θ ≤ x₀ * a →
+      ∃ (S Δ : ℝ) (L₀ : ℕ), 0 ≤ S ∧ 0 < Δ ∧ ∀ (L : ℕ) [NeZero L], Even L → L₀ ≤ L →
+        ∀ {t : (ZMod L × ZMod L) × Bool → ℂ} {β : ZMod L × ZMod L → ℂ}
+          {s : ZMod L × ZMod L → Bool} {m : ℝ} (r : ZMod L × ZMod L ↪ ℕ),
+        (∀ e, s ((squareTorus L).dst e) = !s ((squareTorus L).src e)) → 0 < m → m ≤ x₀ * θ →
+        (∀ e, star (t e) = t e) → (∀ e, ‖t e‖ = θ) → (∀ p, star (β p) = β p) →
+        (∀ p, ‖β p‖ ≤ K * θ) →
+        ∀ F, F = physicalSubspace b (FermionFock.basis (Fin N)) (squareTorus L)
+          (fun _ ↦ FermionFock.matter (specialUnitaryHom (Fin N))) o ∅ →
+        ∀ Hint, Hint = ∑ i, quarkTerm b (squareTorus L) (squareTorusPlaquettes L) β t r i →
+        ∃ (J : Type) (_ : Fintype J)
+          (Ψ : J → ConfigL2 ((ZMod L × ZMod L) × Bool ⊕ ZMod L × ZMod L) (κ × Finset (Fin N)))
+          (En : J → ℝ) (E₀ δ : ℝ),
+          1 ≤ Fintype.card J ∧ Fintype.card J ≤ 2 ∧
+          IsGappedGroundSpaceOn F
+            (latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s)) Hint Ψ En E₀ δ (δ + Δ) ∧
+          (∀ w ∈ Submodule.span ℂ (Set.range Ψ), ‖w‖ = 1 →
+            ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+              fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r w
+                (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b'))) ∧
+          ∀ Ω ∈ F, ‖Ω‖ = 1 → ∀ E : ℝ, (∀ j, E ≤ En j) →
+            (∀ x, latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s) x * Ω x + Hint Ω x =
+              E * Ω x) →
+            ∀ (s : ZMod L × ZMod L) (a' b' : ℕ), 1 ≤ a' → a' ≤ L → 1 ≤ b' → b' ≤ L →
+              fermionEntropy (squareTorus L) (fockSign (ZMod L × ZMod L) (Fin N)) r Ω
+                (torusRectangle s a' b') ≤ ENNReal.ofReal (S * (a' + b')) := by
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
-  obtain ⟨κ, b, ev, o, hb, H⟩ := exists_lowStates_specialUnitary_mass hN μ hT
-  refine ⟨κ, b, ev, o, hb, fun {K} hK ↦ ?_⟩
+  have hb := hq.isLinkBasis
+  have H := hq.exists_lowStates_specialUnitary_mass hN hT
+  intro K hK
   obtain ⟨x₀, n₀, hx₀, H⟩ := H (3 * (4 + 2 * 4)) ((4 + 1) * (3 * 4)) 3 (w := 4) (ε := 1 / 4)
     (by norm_num) hK (by norm_num) (by norm_num)
   refine ⟨x₀, hx₀, fun {a θ} ha hθ hθa ↦ ?_⟩
@@ -316,21 +356,10 @@ theorem exists_areaLaw_mass_squareTorus {N : ℕ} (hN : 3 ≤ N)
       ∀ Ω ∈ F, ∀ E : ℝ, (∀ j, E ≤ En j) →
         (∀ x, latticeEnergy ev (fun _ ↦ a) (staggeredEnergy (Fin N) m s) x * Ω x + Hint Ω x =
           E * Ω x) → Ω ∈ Submodule.span ℂ (Set.range Ψ) := by
-    intro J _ Ψ En E₀ δ hJ h Ω hΩ E hE heig
-    obtain ⟨j₀⟩ : Nonempty J := Fintype.card_pos_iff.1 hJ
-    have hev : ∀ k, 0 ≤ ev k := fun k ↦ by
-      by_cases hk : k = o
-      · rw [hk, hb.ev_vacuum]
-      · exact hC.le.trans (hb.le_ev k hk)
-    refine h.mem_span_of_eigen (finite_energyBox (E := (ZMod L × ZMod L) × Bool)
-      (V := ZMod L × ZMod L) (m := Finset (Fin N)) hb.finite) monotone_energyBox
-      (exists_mem_energyBox hev) (fun M ψ hψ ↦ ?_) hΩ
-      ((hE j₀).trans_lt ((h.energy_le j₀).trans_lt (by linarith))) heig
-    rw [hF] at hψ ⊢
-    exact cut_energyBox_mem_physicalSubspace (fun g ↦ (hb.isAdjoint_translations g).1)
-      (fun g ↦ (hb.isAdjoint_translations g).2) (MatterLattice.isFermionMatter_fock_lattice
-        (V := ZMod L × ZMod L) (specialUnitaryHom_mem_unitaryGroup (n := Fin N))).unitary hT
-      hb.casimir_eq M hψ
+    intro J _ Ψ En E₀ δ hJ h
+    have : Nonempty J := Fintype.card_pos_iff.1 hJ
+    subst hF
+    exact hb.mem_span_of_low_eigen hT (show 0 < 3 / 4 * q by positivity) h
   rcases le_total (m * N * Vn) q with hcase | hcase
   · -- two low states
     obtain ⟨Ψ, En, E₀, h1, h2, h3⟩ := htwo (by linarith)

@@ -209,7 +209,8 @@ theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (4000 * (α / (θ * δ ^ 2))) U ∧
-      IsNormLocal 𝒞 (κ₀ / 2) (κ₀ / 4) (4000 * (α / (θ * δ ^ 2))) (star U) ∧ κ₀ / 2 ≤ c := by
+      (∀ ρ, κ₀ / 4 ≤ ρ → ρ ≤ κ₀ / 2 →
+        IsNormLocal 𝒞 ρ (ρ - κ₀ / 4) (4000 * (α / (θ * δ ^ 2))) (star U)) ∧ κ₀ / 2 ≤ c := by
   have hv0 := hV.nonneg
   -- the first stage
   have hwδ := hw.one_add_card_mul hv0 hδ hδ1 hα0
@@ -316,7 +317,7 @@ theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q
       (by linarith [show (0 : ℝ) ≤ (1 / 2) ^ n by positivity])
   · have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
     have h2 : 0 ≤ δ * (1 / 2) ^ n := by positivity
-    refine (hN (κ₀ / 2) (by linarith) (by linarith)).mono (by linarith) ?_
+    refine fun ρ hρ hρc ↦ (hN ρ (by linarith) (by linarith)).mono (by linarith) ?_
     exact mul_le_of_le_one_right (by positivity) (by linarith)
 
 /-- **A vacuum with a gap next to a false vacuum.** For all `κ₀ > 0` and `0 < θ ≤ 1` there are

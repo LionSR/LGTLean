@@ -2915,12 +2915,13 @@ Stage 16, started:
 - [x] the area law for all states of several nearly degenerate vacua on the torus, from the gap above them, the bound
   of the electric energies and a local order parameter (`Examples/VacuumAreaLawTorus.lean`,
   `LGT.YangMills.IsLinkBasis.exists_fermionEntropy_le_vacua_torus`)
-- [ ] a vacuum and a false vacuum with a small mass: the general theorem is proved (`Reduction/VacuumPairStates.lean`,
-  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`), its hypotheses for quarks are not
-- [x] the same on every connected lattice with two colours (`LGT.YangMills.exists_hasTwoVacua_specialUnitary`), and
+- [x] a vacuum and a false vacuum with a small mass: the general theorem (`Reduction/VacuumPairStates.lean`,
+  `LGT.PatternGap.exists_vacuum_isGappedGroundSpaceOn`) and its hypotheses for quarks (`Examples/MassiveVacuumTorus.lean`)
+- [x] the same on every connected lattice with two colours
+  (`LGT.YangMills.IsQuarkLinkBasis.exists_hasTwoVacua_specialUnitary`), and
   **the area law for massless quarks on the `L × L` torus**, `L` even and large, `N ≥ 3`, at strong coupling, for both
   vacua and all their superpositions, with a constant that does not depend on `L`
-  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.exists_areaLaw_massless_squareTorus`)
+  (`Examples/MasslessVacuaSquare.lean`, `LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_massless_squareTorus`)
 - [x] one basis of the low space for the densities at all vertices, on every connected lattice with two colours: up to
   `ε` the matrices of all `n_v/N` are those of the two patterns (`LGT.YangMills.HasTwoVacua`; the general theorem is
   `LGT.PatternGap.exists_basis_near_patterns`, `Reduction/PatternBasis.lean`)
@@ -2943,6 +2944,15 @@ Stage 16, started:
   `x`, `y`, uniformly in the volume (`Examples/MasslessStaggeredOrder.lean`,
   `LGT.YangMills.exists_staggered_order_of_reflectionPositive`; the parts without a gauge theory in
   `Net/{ChessboardTorus,TorusReflection,PlaneContours,TorusPeierls}.lean`, to be moved to QICLean)
+- [x] no long-range order for `θ/ε₀ ≤ T ≤ a/y₀`: exponential decay of the correlations of even operators in the Gibbs state
+  on the gauge-invariant states, for every compact matrix group and arbitrary masses (`Net/{ThermalPolymers,
+  ThermalPolymerSum,GibbsParts,RegionTrace}.lean`, `Reduction/ProductVacuum/{GasCorrelation,ThermalDecay,
+  FermionMatrixNet,GaussLattice}.lean`, `Examples/{GaussCells,ThermalDisorder,ThermalDisorderTorus}.lean`; record in
+  [`conjectures/thermal_disorder.md`](conjectures/thermal_disorder.md))
+- [x] charged operators at positive temperature in one and two dimensions, at every coupling: `|⟨B†_v B_w⟩|` for the baryon operators decays
+  exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
+  it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
+  [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
 - [ ] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for flux `π`, antiperiodic boundary
   conditions and plaquette coefficients of one sign, which removes the hypothesis
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
@@ -4022,14 +4032,24 @@ that does not close with the mass, or a vacuum and a false vacuum in a small vol
 in the vacuum jumps at `m = 0`, a transition of the first order (`Examples/{PatternMassDensity,StaggeredTransition}.lean`,
 `Reduction/{VacuumDensity,SubspaceGroundEnergy}.lean`, `LGT.YangMills.exists_firstOrderTransition_torus`). The area
 law holds on the square torus with constants independent of the mass and the volume
-(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
-with the theorems for larger masses, which use holes at the vertices with a negative mass.
+(`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`,
+`LGT.YangMills.IsQuarkLinkBasis.exists_areaLaw_mass_squareTorus`). The theorems for larger masses label the vertices with a
+negative mass by holes; the unitary operator between the two forms is a permutation of the configurations
+(`Net/StateRelabelling.lean`, `Models/YangMills/VertexRelabelling.lean`, `Examples/StaggeredHoles.lean`). So there is one
+theorem on the gap and the area law on the square torus for all masses `0 ≤ m ≤ m₁` at strong coupling, for couplings with an
+even period (`Examples/StaggeredAreaLaw.lean`, `LGT.YangMills.exists_areaLaw_staggered_squareTorus`). Left: the area law
+without the periodicity for masses that are not small, and constants that are uniform for `m₁ → ∞`.
+`Net/StateRelabelling.lean` is to be moved to QICLean.
 
 The lifetime of the false vacuum (`Reduction/{NormLocal,FalseVacuumTerms,MetastableDynamics}.lean`), general theorems without
 a gauge theory: a state near the false vacuum is an exact eigenvector up to local terms that are exponentially small in the
 ratio of the wall energy to the mass (`LGT.PatternGap.exists_falseVacuum`), and the means of local operators in such a
-state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). Left: the instance for
-quarks with a small mass.
+state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). The instance for quarks
+with a small mass (`Examples/{MassiveFalseVacuum,TorusTermBalls,FalseVacuumLifetime}.lean`,
+`LGT.YangMills.exists_falseVacuum_lifetime_torus`): for `0 < m ≤ x₀ θ` and `m N ≤ j < 4 m N L^D` there is a gauge-invariant
+state with the wrong filling at every vertex whose local means are nearly constant up to times that are exponentially long in
+`j / (m N)`, uniformly in `L`. Next: the exponent `(j / m)^D`, a proof on paper in section 9 of
+[`conjectures/two_pattern_gap_with_mass.md`](conjectures/two_pattern_gap_with_mass.md).
 
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
@@ -4037,8 +4057,11 @@ temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D 
 matrices with fermions (`Net/ReflectionPositivity.lean`), the chessboard estimate on a cycle (`Net/Chessboard.lean`), a link
 with a midpoint (`Realization/SplitLink.lean`). The exponential moment of the number of walls is bounded
 (`Examples/MasslessWalls.lean`), and reflection positivity of the numbers of fermions implies long-range order
-(`Examples/MasslessStaggeredOrder.lean`). Left: reflection positivity of the lattice theory, and the decay of
-correlations at higher temperature for the gauge theory (without it: `Reduction/ProductVacuum/ThermalDecay.lean`).
+(`Examples/MasslessStaggeredOrder.lean`). The decay of
+correlations at higher temperature is proved (`Examples/ThermalDisorderTorus.lean`). Reflection
+positivity of the Gibbs state on the gauge-invariant states, without a cutoff, is proved for a finite lattice with a reflection
+(`Examples/ReflectedGibbs.lean`, `LGT.YangMills.IsGaugeGibbs.nonneg_of_reflection`). Left: the torus with the antiperiodic signs as
+such a lattice.
 
 Thermal states with fermions as contractions of even fermionic operators (`Gauge/DoubledSign.lean`,
 `States/PEPS/Fermionic/DensityNetwork.lean`, `Examples/DensityOperatorNetwork.lean`, record in section 3 of
