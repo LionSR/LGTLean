@@ -174,6 +174,7 @@ import LGTLean.Examples.FreeVertexSecondOrder
 import LGTLean.Examples.FreeVertexStars
 import LGTLean.Examples.FreeVertexSymmetry
 import LGTLean.Examples.FreeVertexTorus
+import LGTLean.Examples.FreeVertexTranslation
 import LGTLean.Examples.FreeVertexUniform
 import LGTLean.Examples.FreeVertexVacuum
 import LGTLean.Examples.FreeVertexWords
