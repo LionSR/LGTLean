@@ -4360,7 +4360,9 @@ string and of the chain and without a cutoff (`Examples/{StringTerms,StringDress
 (`Models/YangMills/{ChargedVertex,StringFlux,StringVector}.lean`); a local change of the string costs energy
 (`Models/YangMills/{StringEnergy,StringReference}.lean`); the state is an instance of
 `LGT.PatternGap.exists_referenceState` with the projection on the sector (`Reduction/{ReferenceColours,ReferenceSector}.lean`).
-The observables are even and gauge invariant. Open: the comparison with the energy of the broken string, the mean electric energy,
+The observables are even and gauge invariant. The energy of the state above the vacuum
+grows with the length (`Examples/{LinkEnergyBound,StringMetastable}.lean`; the first for every lattice, with plaquettes).
+Open: the upper bound of the energy with two screened charges, the mean electric energy,
 the start in the bare string and `D ≥ 2`; record in
 [`conjectures/string_lifetime_chain.md`](conjectures/string_lifetime_chain.md).
 

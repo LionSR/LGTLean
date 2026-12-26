@@ -176,6 +176,7 @@ import LGTLean.Examples.IsingGauge
 import LGTLean.Examples.IsingGaugeMagnetic
 import LGTLean.Examples.IsingSharpness
 import LGTLean.Examples.LightQuarks
+import LGTLean.Examples.LinkEnergyBound
 import LGTLean.Examples.LoopLawElectric
 import LGTLean.Examples.LoopLawReflection
 import LGTLean.Examples.LoopMethod
@@ -474,6 +475,7 @@ import LGTLean.Examples.StatorMagneticAngle
 import LGTLean.Examples.StatorPulseSequence
 import LGTLean.Examples.StringDressing
 import LGTLean.Examples.StringLifetime
+import LGTLean.Examples.StringMetastable
 import LGTLean.Examples.StringTensionUpper
 import LGTLean.Examples.StringTerms
 import LGTLean.Examples.StrongCouplingAbelian
@@ -2522,6 +2524,7 @@ import LGTLean.Reduction.ProductVacuum.Symmetry
 import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
+import LGTLean.Reduction.PropagatorScale
 import LGTLean.Reduction.ReferenceColours
 import LGTLean.Reduction.ReferenceRecursion
 import LGTLean.Reduction.ReferenceSector
@@ -2544,6 +2547,7 @@ import LGTLean.Reduction.SiteNet
 import LGTLean.Reduction.SiteProductSymmetry
 import LGTLean.Reduction.SiteResolution
 import LGTLean.Reduction.SiteTerms
+import LGTLean.Reduction.SiteVacuumEnergy
 import LGTLean.Reduction.StaticCharges
 import LGTLean.Reduction.StrongCoupling
 import LGTLean.Reduction.StrongCouplingGap
