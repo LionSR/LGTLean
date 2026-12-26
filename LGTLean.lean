@@ -624,6 +624,7 @@ import LGTLean.Examples.WegnerDual.Shape
 import LGTLean.Examples.WegnerDual.TranslationAverage
 import LGTLean.Examples.Z2GaugeHiggs
 import LGTLean.Examples.Z2Square
+import LGTLean.Examples.Z2Square.ConfigTrace
 import LGTLean.Examples.Z2Square.CriticalPoint
 import LGTLean.Examples.Z2Square.DualFourier
 import LGTLean.Examples.Z2Square.Duality
@@ -631,6 +632,7 @@ import LGTLean.Examples.Z2Square.FermionSpinHamiltonian
 import LGTLean.Examples.Z2Square.LocalIndistinguishability
 import LGTLean.Examples.Z2Square.PhaseDiagram
 import LGTLean.Examples.Z2Square.QuantumDouble
+import LGTLean.Examples.Z2Square.SecondField
 import LGTLean.Examples.Z2Square.StrongCoupling
 import LGTLean.Examples.Z2Square.StrongCouplingGap
 import LGTLean.Examples.Z2Square.TopologicalOrder
@@ -2050,6 +2052,8 @@ import LGTLean.Net.TorusFlow
 import LGTLean.Net.TorusFold
 import LGTLean.Net.TorusPeierls
 import LGTLean.Net.TorusReflection
+import LGTLean.Net.TraceIntertwiner
+import LGTLean.Net.TraceLevels
 import LGTLean.Net.TracePositivity
 import LGTLean.Net.TraceSpectrum
 import LGTLean.Net.TransvectionClosure
