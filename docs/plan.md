@@ -3108,10 +3108,10 @@ Stage 16, started:
   operators of norm one on regions of a size proportional to `L`, and that `X_e`, `W_p` generate the gauge-invariant
   operators of contractible regions
 - [ ] the four levels for a second field `h Σ_e Z_e` at every `a < l |β|` and `J > 0`. In Lean only the reduction to one
-  estimate, `LGT.Z2.HasTimeStability`: the mean of `Z_e` on the torus at the inverse temperatures `L`, `2L`, `3L` agrees
-  up to `C e^{-cL}`. It implies four levels within `C e^{-cL}` and a uniform gap on the space of all states
-  (`LGT.Z2.exists_twoFieldOrder_of_timeStability`, `Examples/Z2Square/{ConfigTrace,SecondField}.lean`,
-  `Net/Trace{Levels,Intertwiner}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
+  estimate, `LGT.Z2.HasBoxDecay`: the mean of a link in the middle of a box with side `2R` changes by at most `C e^{-cR}`
+  between free and fixed links at the boundary. It implies four levels within `C e^{-cL}` and a uniform gap on the space of
+  all states (`LGT.Z2.exists_twoFieldOrder_of_boxDecay`, `Examples/Z2Square/{ConfigTrace,SecondField,ClassicalModel}.lean`,
+  `Net/Trace{Levels,Intertwiner}.lean`, `Net/{SpinClusters,BoxMeans,CubicCells}.lean`). The estimate is not proved; a paper argument is in section 4.4 of
   `docs/conjectures/z2_phase_diagram.md`
 - [x] the inequality of J. Ding, J. Song and R. Sun, arXiv:2107.09243: the influence of one spin on another and the
   truncated correlations are largest without external fields, for every finite ferromagnetic Ising model

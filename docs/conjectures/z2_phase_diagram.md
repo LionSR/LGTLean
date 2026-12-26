@@ -1,6 +1,6 @@
 # The two phases of the ℤ₂ gauge theory in two space dimensions
 
-Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; an independent reader found no false step in an earlier version, and the present one has not been read again. In Lean is only the reduction to one estimate, `LGT.Z2.exists_twoFieldOrder_of_timeStability`.
+Status: sections 1 and 2 are **proved in Lean** (`LGT.Z2.exists_sharp_phases`, `LGT.Z2.exists_topologicalOrder_iff`, `LGT.Z2.exists_localIndistinguishability`). Section 3 (a gap of the confined phase) is a paper check of a literature proof, without a proof here. Section 4 (a second field) is **open**: an argument for `J ≥ J₀` is recorded there, and it is wrong at step 6. A second argument, for every `J > 0`, is written out as a paper proof in 4.4; an independent reader found no false step in an earlier version, and the present one has not been read again. In Lean is only the reduction to an estimate in one box, `LGT.Z2.exists_twoFieldOrder_of_boxDecay`.
 
 `H = a Σ_e (1 - X_e) - b Σ_p W_p`, `a, b > 0`, `b = 2|β|`, with the Gauss law on the torus `(ℤ/L)²`. `E₀` is the lowest energy and `l` the critical value of `toric_code_critical_point.md`.
 
@@ -199,7 +199,7 @@ Two searches found no theorem of this kind for all `a < l|β|`, which is no evid
 
 ### 4.4 A second argument, without tubes, for every `J > 0`
 
-**Status.** Paper proof, not in Lean. An independent reader checked an earlier version, found no false step, and asked for the points that were only sketched there, mainly in step 5. They are written out below; **this version has not been read again**. In Lean are Lemma 12 (as a reduction, with the estimate as a hypothesis) and the inputs named in the list at the end. So the claim of 4.1 is not a theorem of this library.
+**Status.** Paper proof, not in Lean. An independent reader checked an earlier version, found no false step, and asked for the points that were only sketched there, mainly in step 5. They are written out below; **this version has not been read again**. In Lean are Lemmas 1 to 5, (B1), (B2) and 12, the last one as a reduction with Lemmas 10 and 11 as a hypothesis; see the list at the end. So the claim of 4.1 is not a theorem of this library.
 
 **Theorem (paper).** Let `a < l|β|`, `b = 2|β|`, `J > 0`. There is `λ₀(a, b, J) > 0` such that for every `0 ≤ λ ≤ λ₀` there are `C, c, g > 0` and `L₀` with: for `L ≥ L₀` the Hamiltonian `H_λ` has on the space of all states four linearly independent eigenvectors with energies within `C e^{-cL}` of each other, and every eigenvector outside their span has an energy that is higher by at least `g`.
 
@@ -329,7 +329,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 *Proof.* Take `R` with `L/2 ≤ R < L`. Lemmas 2, 3, 10 and 11 give the bound for the classical model and infinitely many `m`. Lemma 1 gives the limit. ∎
 
-**Lemma 12 (from the means to the levels).** The proposition implies the theorem. **In Lean**, as `LGT.Z2.exists_twoFieldOrder_of_timeStability` (`Examples/Z2Square/SecondField.lean`); the statement of the proposition is the hypothesis `LGT.Z2.HasTimeStability`, which is **not proved in Lean**.
+**Lemma 12 (from the means to the levels).** The proposition implies the theorem. **In Lean**, as `LGT.Z2.exists_twoFieldOrder_of_timeStability` (`Examples/Z2Square/SecondField.lean`). With Lemmas 1 and 2 it is `LGT.Z2.exists_twoFieldOrder_of_boxDecay` (`Examples/Z2Square/ClassicalModel.lean`): the only hypothesis left is `LGT.Z2.HasBoxDecay`, the bound `⟨z_e⟩^w - ⟨z_e⟩^f ≤ C e^{-cR}` in one box for infinitely many time steps, that is Lemmas 3, 10 and 11. It is **not proved in Lean**.
 
 *Proof.* With `y_i = e^{-L(x_i - E)}`, for a suitable `E` and the eigenvalues `x_i` of `H_λ`, the sums of `y_i`, `y_i²`, `y_i³` are within `δ = C e^{-cL}` of `4`. For `λ = 0` this holds by the results for the dual Ising models, where all charges together contribute at most the fraction `(1 + e^{-2JL})^{L²} - 1` (`LGT.Z2.trace_chargedMatrix_le`). For `λ > 0` the slopes of `log Tr e^{-kLH_λ}` in `λ` are `kL Σ_e ⟨Z_e⟩_{L,kL,λ}`. Hence `Σ_i y_i(1 - y_i)² ≤ 4δ`, every `y_i` is close to `0` or `1`, and exactly four are close to `1`. ∎
 
@@ -337,7 +337,7 @@ To know `T_b` means: the links of `T_b` are open as given, those at its boundary
 
 | Lemma | Depends on | In Lean |
 |---|---|---|
-| 1 Trotter limit, with links in time and `Z_e` | – | no; for the dual model `LGT.Ising.tendsto_signedStep` |
+| 1 Trotter limit, with links in time and `Z_e` | – | **yes**: `LGT.Z2.tendsto_stepMean` (`Examples/Z2Square/ClassicalModel.lean`) |
 | 2 sandwich | 4, 5 | **yes**: `LGT.SpinClusters.IsBox.coupledMean_mem_Icc` (`Net/BoxMeans.lean`), for a box in a torus `LGT.CubicCells.torus_mean_mem_Icc` (`Net/CubicCells.lean`) |
 | 3 field on `e` | 2 | **yes**: `LGT.SpinClusters.coupledMean_field_sub_le` |
 | 4 representation | – | **yes**, for any sets of spins: `LGT.SpinClusters.coupledMean_eq` |

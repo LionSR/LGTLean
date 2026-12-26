@@ -16,6 +16,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
   `P/v` is the projection on the states that are invariant under a group with `v` elements, this
   bounds the partition function of the invariant states of `M` by the partition function of `N`,
   without a description of the range of `Kᵀ`.
+* `Matrix.exp_sum_flip_eq` — for a representation `ρ` of `{±1}^V` the exponential of
+  `t Σ_v ρ_v` is a sum over the group with the weights `cosh t`, `sinh t`.
 * `Matrix.exp_sum_flip_apply_le` — for a representation `ρ` of `{±1}^V` by matrices with
   nonnegative entries, every entry of `e^{t Σ_v ρ_v}`, `t ≥ 0`, is at most `(cosh t)^{|V|}` times
   that of `Σ_k ρ_k`.
@@ -139,6 +141,61 @@ theorem exp_smul_involution {A : Matrix n n ℝ} (hA : A * A = 1) (t : ℝ) :
     rw [smul_pow, h0, smul_smul, inv_mul_eq_div]
   · refine ((Real.hasSum_sinh t).smul_const A).congr_fun fun k ↦ ?_
     rw [smul_pow, pow_succ A, h0, one_mul, smul_smul, inv_mul_eq_div]
+
+/-- **The exponential of the generators of a group of signs** as a sum over the group. -/
+theorem exp_sum_flip_eq (ρ : (V → ℤˣ) →* Matrix n n ℝ) (t : ℝ) :
+    NormedSpace.exp (t • ∑ v, ρ (Pi.mulSingle v (-1))) =
+      ∑ k, (∏ v, if k v = 1 then Real.cosh t else Real.sinh t) • ρ k := by
+  have hcomm : ∀ k k', Commute (ρ k) (ρ k') := fun k k' ↦ (Commute.all k k').map ρ
+  have key : ∀ T : Finset V, NormedSpace.exp (t • ∑ v ∈ T, ρ (Pi.mulSingle v (-1))) =
+      ∑ S ∈ T.powerset, (∏ v ∈ T, if signOn S v = 1 then Real.cosh t else Real.sinh t) •
+        ρ (signOn S) := fun T ↦ by
+    induction T using Finset.induction_on with
+    | empty =>
+      have h1 : signOn (∅ : Finset V) = 1 := funext fun v ↦ by simp [signOn]
+      simp [h1]
+    | insert v T hv ih =>
+      set A := ρ (Pi.mulSingle v (-1)) with hA
+      have hAA : A * A = 1 := by
+        rw [hA, ← map_mul, ← Pi.mulSingle_mul, neg_one_mul, neg_neg, Pi.mulSingle_one, map_one]
+      rw [sum_insert hv, smul_add, Matrix.exp_add_of_commute _ _
+        (((Commute.sum_right _ _ _ fun w _ ↦ hcomm _ _).smul_left t).smul_right t),
+        exp_smul_involution hAA, ih, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul,
+        Matrix.smul_mul, sum_powerset_insert hv, Finset.mul_sum, smul_sum, smul_sum]
+      congr 1
+      · refine sum_congr rfl fun S hS ↦ ?_
+        have hvS : v ∉ S := fun h ↦ hv (mem_powerset.1 hS h)
+        rw [prod_insert hv, smul_smul]
+        simp [signOn, hvS]
+      · refine sum_congr rfl fun S hS ↦ ?_
+        have hvS : v ∉ S := fun h ↦ hv (mem_powerset.1 hS h)
+        have h1 : ∏ w ∈ T, (if signOn (insert v S) w = 1 then Real.cosh t else Real.sinh t) =
+            ∏ w ∈ T, if signOn S w = 1 then Real.cosh t else Real.sinh t :=
+          prod_congr rfl fun w hw ↦ by
+            have hwv : w ≠ v := fun h ↦ hv (h ▸ hw)
+            simp [signOn, hwv]
+        have h2 : signOn (insert v S) v ≠ 1 := by simp [signOn]
+        rw [prod_insert hv, h1, ite_eq_right h2, signOn_insert hvS, map_mul, Matrix.mul_smul,
+          smul_smul]
+  have h1 := key univ
+  rw [powerset_univ] at h1
+  rw [h1]
+  exact sum_signOn fun k ↦ (∏ v, if k v = 1 then Real.cosh t else Real.sinh t) • ρ k
+
+/-- The two values of the exponential of an involution as one coupling. -/
+theorem ite_cosh_sinh (t : ℝ) (u : ℤˣ) : (if u = 1 then Real.cosh t else Real.sinh t) =
+    Real.exp t / 2 * (1 + Real.exp (-(2 * t)) * ((u : ℤ) : ℝ)) := by
+  have h1 : Real.exp t * Real.exp (-(2 * t)) = Real.exp (-t) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rcases Int.units_eq_one_or u with rfl | rfl
+  · rw [ite_eq_left rfl, Real.cosh_eq]
+    push_cast
+    linear_combination (-1 / 2) * h1
+  · rw [ite_eq_right (by decide), Real.sinh_eq]
+    push_cast
+    linear_combination (1 / 2) * h1
 
 /-- **A sum over a group of signs bounds the exponential of the generators.** -/
 theorem exp_sum_flip_apply_le (ρ : (V → ℤˣ) →* Matrix n n ℝ) (hρ : ∀ k i j, 0 ≤ ρ k i j) {t : ℝ}
