@@ -20,11 +20,11 @@ The Kogut–Susskind Hamiltonian of `SU(N)`, `N ≥ 3`, with one species of mass
 `(x, y)` is *bad* in a configuration if `(n_x, n_y)` is neither `(0, N)` nor `(N, 0)`
 (`LGT.YangMills.badLink`). In the two vacua almost no link is bad.
 
-`LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1` and `ε > 0` there are
-`x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a` and even `L ≥ L₀` the mean number of bad links in
-the Gibbs state on the gauge-invariant states is at most `ε D L^D`, if the temperature is at most
-`j / y₀`, `j = θ²/(a C_F)`.** The bound is uniform in the volume. The theorem holds on every large
-connected lattice with two colours and supports of bounded size
+`LGT.YangMills.IsQuarkLinkBasis.exists_sum_mean_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1` and
+`ε > 0` there are `x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a` and even `L ≥ L₀` the mean
+number of bad links in the Gibbs state on the gauge-invariant states is at most `ε D L^D`, if the
+temperature is at most `j / y₀`, `j = θ²/(a C_F)`.** The bound is uniform in the volume. The theorem
+holds on every large connected lattice with two colours and supports of bounded size
 (`LGT.YangMills.IsLinkBasis.exists_sum_mean_badLink_le`), and the Gibbs state exists on every finite
 lattice (`LGT.YangMills.IsLinkBasis.exists_isThermalFamily`).
 

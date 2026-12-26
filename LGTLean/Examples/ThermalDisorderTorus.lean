@@ -416,8 +416,8 @@ theorem exists_torus_conjugation {N : ℕ} (hN : 2 ≤ N)
     rw [Fintype.card_fin] at h2
     exact staggeredDensity_of_add_eq (by omega) v h2
 
-/-- **There is no long-range order at high temperature for `SU(N)` with massless quarks**, for a given
-eigenbasis `b` of the electric energy of a link. See
+/-- **There is no long-range order at high temperature for `SU(N)` with massless quarks**, for a
+given eigenbasis `b` of the electric energy of a link. See
 `LGT.YangMills.exists_staggered_correlation_le_torus`. -/
 theorem IsLinkBasis.exists_staggered_correlation_le_torus {N : ℕ} (hN : 2 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]

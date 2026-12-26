@@ -2960,14 +2960,16 @@ Stage 16, started:
   exponentially for `D = 1` and with a power for `D = 2`; for `SU(2)`, massless, the staggered density is in a triplet with them, so
   it has no long-range order at any `T > 0` (`Examples/{ChargeDecay,TwoColourDensity}.lean`; record in
   [`conjectures/charged_order_temperature.md`](conjectures/charged_order_temperature.md))
-- [x] order for `T ≤ j/y₀` (under the hypothesis) and exponential decay for `θ/ε₀ ≤ T ≤ a/y₁` for the same couplings and
-  one basis of the states of a link (`Examples/ThermalPhases.lean`,
-  `LGT.YangMills.IsQuarkLinkBasis.exists_order_and_disorder_torus`); one definition of the Gibbs state with a mass function
-  (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
+- [x] order for `T ≤ T₁ = j/y₀` and exponential decay for `θ/ε₀ ≤ T ≤ a/y₁`, `T₁ < θ/ε₀`, for the same couplings and one
+  basis of the states of a link: without a hypothesis for staggered amplitudes, antiperiodic boundary conditions and
+  `β ≤ 0`, and under reflection positivity otherwise (`Examples/ThermalPhases.lean`,
+  `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_transition_torus`, `exists_order_and_disorder_torus`); one definition of
+  the Gibbs state with a mass function (`LGT.YangMills.IsFermionGibbs`, `Models/YangMills/GaugeGibbs.lean`)
 - [x] reflection positivity of this distribution (`LGT.IsTorusReflectionPositive`) for staggered amplitudes (flux `π`) with
   antiperiodic boundary conditions, `4 ∣ L` and one plaquette coefficient `β ≤ 0`, at every temperature
   (`LGT.YangMills.IsGaugeGibbs.isTorusReflectionPositive`), and with it long-range order without this hypothesis
-  (`LGT.YangMills.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`)
+  (`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_nonpos`, `Examples/TorusReflectionPositivity.lean`), and the first-order
+  transition in the mass (`LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_nonpos`)
 - [x] pure `SU(N)` without truncation, the electric energy alone: the gap of one link is
   `C_F = (N² − 1)/(2N)`, the least nonzero eigenvalue of `H_E` on gauge-invariant states is `(g²/2) C_F` times
   the girth, and the energy of a static quark and antiquark is `(g²/2) C_F dist(x, y)`
@@ -3947,6 +3949,11 @@ arXiv:hep-lat/0701004v2 at infinite Yukawa coupling has one sign for every Higgs
 arXiv:1710.11101v4 in an `SO(6)` spin field the determinant is nonnegative for every spin field at zero gauge coupling
 (`LGT.MirrorFermion.exists_det_overlapBasis_eq_ofReal`), without the assumption on its zeros made in the source,
 and the partition function of the mirror sector is positive (`LGT.MirrorFermion.mirrorPartition_pos`).
+
+**Chiral Schwinger model with interpolated gauge fields** (`Models/ChiralSchwinger/`, same record): the kernel of the
+effective lattice action of arXiv:hep-lat/9604002v1 has a determinant with positive real part for all couplings and
+momenta if and only if `a > 1` (`LGT.ChiralSchwinger.re_det_kernel_pos_iff`); the source has `a ≥ 2`. Left: the continuum
+limit.
 
 **Two fermion determinants** (same record): for the two-dimensional fermion of arXiv:hep-lat/0001011v5 the product
 `det Λ · ∏_x det U₀(x)` is nonnegative for every `U(N)` gauge field

@@ -13,12 +13,13 @@ The Kogut–Susskind Hamiltonian of `SU(N)`, `N ≥ 3`, with one species of mass
 `N_bad` be the number of links whose ends are not one empty and one full vertex
 (`LGT.YangMills.badLinkCount`).
 
-`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1`, every `ϑ ≥ 0` and `ε > 0` there
-are `x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a`, even `L ≥ L₀` and temperatures of at most
-`j / y₀`, `j = θ²/(a C_F)`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` in the Gibbs state on the gauge-invariant
-states.** So every event, given by a set of configurations with at least `m` bad links each, has a
-probability of at most `e^{-ϑ m + ε L^D}`. The number of fermions does not commute with the
-Hamiltonian, so this does not follow from a bound of the partition function of `H - δ N_bad`.
+`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`: **for `D ≥ 1`, `K ≥ 1`, every `ϑ ≥ 0`
+and `ε > 0` there are `x₀ > 0`, `y₀` and `L₀`, such that for `θ ≤ x₀ a`, even `L ≥ L₀` and
+temperatures of at most `j / y₀`, `j = θ²/(a C_F)`, `⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}` in the Gibbs state
+on the gauge-invariant states.** So every event, given by a set of configurations with at least `m`
+bad links each, has a probability of at most `e^{-ϑ m + ε L^D}`. The number of fermions does not
+commute with the Hamiltonian, so this does not follow from a bound of the partition function of
+`H - δ N_bad`.
 
 The theorem holds on every large connected lattice with two colours and supports of bounded size
 (`LGT.YangMills.IsLinkBasis.exists_tsum_exp_badLink_le`).
@@ -530,12 +531,13 @@ theorem norm_cut_sq_le_of_badLinkCount {n κ V E : Type*} [Fintype n] [Fintype E
 
 /-- **Many walls are exponentially improbable at low temperature, for `SU(N)` with massless
 quarks.** Let `N ≥ 3`, and let `b` be a basis of the states of a link as in
-`LGT.YangMills.IsQuarkLinkBasis`. For every dimension `D ≥ 1`, `K ≥ 1`, `ϑ ≥ 0` and `ε > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀`
-with the following property. Let `L ≥ L₀` be even, let the hopping amplitudes on the torus
-`(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be
-real with `|β_p| ≤ K θ`. Let `b₀` be an inverse temperature with `b₀ j ≥ y₀`, `j = θ²/(a C_F)`. The
-Gibbs state on the gauge-invariant states exists (`LGT.YangMills.IsGaugeGibbs`), and with the number
-`N_bad` of the links `(x, y)` with `(n_x, n_y) ≠ (0, N), (N, 0)`
+`LGT.YangMills.IsQuarkLinkBasis`. For every dimension `D ≥ 1`, `K ≥ 1`, `ϑ ≥ 0` and `ε > 0` there
+are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `L ≥ L₀` be even, let the hopping
+amplitudes on the torus `(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients
+of the plaquettes be real with `|β_p| ≤ K θ`. Let `b₀` be an inverse temperature with `b₀ j ≥ y₀`,
+`j = θ²/(a C_F)`. The Gibbs state on the gauge-invariant states exists
+(`LGT.YangMills.IsGaugeGibbs`), and with the number `N_bad` of the links `(x, y)` with
+`(n_x, n_y) ≠ (0, N), (N, 0)`
 
 * **`⟨e^{ϑ N_bad}⟩ ≤ e^{ε L^D}`**;
 * **every set `S` of configurations with at least `m` bad links each has a probability of at most

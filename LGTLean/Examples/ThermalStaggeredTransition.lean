@@ -21,13 +21,14 @@ spacing, with the staggered mass `m ∑_v χ_v (n_v - N / 2)` of either sign
   temperature, long-range order of the staggered density at mass zero, `⟨s_v s_w⟩ ≥ 1 - δ`, implies
   that the average of the staggered density at the mass `m > 0` is at least
   `1 - δ - (2 / (m N V)) (log 2 / b₀ + D π² θ / V)`, `V = L^D`, for every even `L` and `N ≥ 2`.
-* `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`: for temperatures of at
-  most `j / y₀`, `j = θ²/(a C_F)`, and any fixed `m ≠ 0`, the average is at least `1 - ε` for
-  `m > 0` and at most `-(1 - ε)` for `m < 0` on all large tori.
+* `LGT.YangMills.IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive`: for
+  temperatures of at most `j / y₀`, `j = θ²/(a C_F)`, and any fixed `m ≠ 0`, the average is at least
+  `1 - ε` for `m > 0` and at most `-(1 - ε)` for `m < 0` on all large tori.
 
 **Conditional statement.** The second theorem has the hypothesis that the distribution of the
 numbers of fermions in the Gibbs state at mass zero is reflection positive, as
-`LGTLean/Examples/MasslessStaggeredOrder.lean`. It is not proved here.
+`LGTLean/Examples/MasslessStaggeredOrder.lean`. For one choice of the signs it is proved in
+`LGTLean/Examples/TorusReflectionPositivity.lean`.
 
 *Proof.* The charge conjugation changes the sign of the staggered density, a hop changes the sum of
 the densities by exactly `± 4 / N`, and the plaquettes do not change it. So the general theorem
@@ -270,11 +271,11 @@ theorem le_sum_staggeredDensity_of_order {N : ℕ} (hN : 2 ≤ N)
 
 /-- **A first-order transition in the mass at positive temperature, if the state at mass zero is
 reflection positive.** Let `N ≥ 3`, and let `b` be a basis of the states of a link as in
-`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `ε > 0` there are `x₀ > 0` and `y₀ > 0` with the
-following property. Let `0 < θ ≤ x₀ a`, let `b₀` be an inverse temperature with `b₀ j ≥ y₀`,
-`j = θ²/(a C_F)`, and let `m ≠ 0`. There is `L₁`, such that for all multiples `L ≥ L₁` of four, all
-real hopping amplitudes on the torus `(ℤ/L)^D` with `|t_e| = θ` and all real coefficients of the
-plaquettes with `|β_p| ≤ K θ`
+`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `ε > 0` there are `x₀ > 0` and `y₀ > 0`
+with the following property. Let `0 < θ ≤ x₀ a`, let `b₀` be an inverse temperature with
+`b₀ j ≥ y₀`, `j = θ²/(a C_F)`, and let `m ≠ 0`. There is `L₁`, such that for all multiples `L ≥ L₁`
+of four, all real hopping amplitudes on the torus `(ℤ/L)^D` with `|t_e| = θ` and all real
+coefficients of the plaquettes with `|β_p| ≤ K θ`
 
 * the Gibbs state on the gauge-invariant states with the staggered mass `m` exists;
 * if the distribution of the numbers of fermions in the Gibbs state **with the mass zero** is
@@ -285,7 +286,8 @@ plaquettes with `|β_p| ≤ K θ`
 The numbers `x₀` and `y₀` do not depend on `m`, so the limit points of the averaged density for
 `L → ∞` jump by at least `2 (1 - ε)` at `m = 0`. The size `L₁` depends on `m`. There is no
 truncation. -/
-theorem IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive {N : ℕ} (hN : 3 ≤ N)
+theorem IsQuarkLinkBasis.exists_thermal_firstOrderTransition_of_reflectionPositive {N : ℕ}
+    (hN : 3 ≤ N)
     [MeasurableSpace (specialUnitaryGroup (Fin N) ℂ)] [BorelSpace (specialUnitaryGroup (Fin N) ℂ)]
     {μ : Measure (specialUnitaryGroup (Fin N) ℂ)} [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     [μ.IsOpenPosMeasure] {ι : Type*} [Fintype ι] [DecidableEq ι]

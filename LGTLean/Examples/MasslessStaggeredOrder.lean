@@ -15,20 +15,20 @@ The Kogut–Susskind Hamiltonian of `SU(N)`, `N ≥ 3`, with one species of mass
 `n_x` be the number of fermions at `x`, and `s_x = ± (2 n_x / N - 1)` with the sign of the
 sublattice of `x`.
 
-`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`: for `D ≥ 2`, `K ≥ 1` and every
-`δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `θ ≤ x₀ a`,
+`LGT.YangMills.IsQuarkLinkBasis.exists_staggered_order_of_reflectionPositive`: for `D ≥ 2`, `K ≥ 1`
+and every `δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the following property. Let `θ ≤ x₀ a`,
 `4 ∣ L`, `L ≥ L₀`, and let the temperature be at most `j / y₀`, `j = θ²/(a C_F)`. **If the
 distribution of the numbers `n_x` in the Gibbs state on the gauge-invariant states is reflection
 positive** (`LGT.IsTorusReflectionPositive`), then `⟨s_x s_y⟩ ≥ 1 - δ` for all vertices `x`, `y`.
 
 **Conditional statement.** Reflection positivity is a hypothesis of the theorem. It is not proved
 here, and it is not claimed for all hopping amplitudes and plaquette coefficients that the theorem
-admits. The case in which it is expected is described in
-`docs/conjectures/chiral_order_temperature.md`.
+admits. For staggered amplitudes with antiperiodic boundary conditions and one coefficient `β ≤ 0`
+it is proved in `LGTLean/Examples/TorusReflectionPositivity.lean`.
 
 *Proof.* The probability of `(L/2)^D` bad links is at most `r^{2^{D+1} (L/2)^D}` for any given
-`r > 0` (`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`). The rest is a statement on probability
-distributions on the torus (`LGT.IsTorusReflectionPositive.staggered_order`).
+`r > 0` (`LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`). The rest is a statement on
+probability distributions on the torus (`LGT.IsTorusReflectionPositive.staggered_order`).
 
 The statement concerns a fixed lattice spacing. It says nothing on the continuum limit, and nothing
 on higher temperatures.
@@ -59,14 +59,16 @@ theorem badLinkCount_eq_card_torusBadLinks {D L N : ℕ} [NeZero L] {κ : Type*}
 
 /-- **Long-range order of the staggered density at low temperature, if the numbers of fermions are
 reflection positive.** Let `N ≥ 3`, and let `b` be a basis of the states of a link as in
-`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `δ > 0` there are `x₀ > 0`, `y₀ > 0` and `L₀` with the
-following property. Let `L ≥ L₀` be a multiple of four, let the hopping amplitudes on the torus
-`(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, let the coefficients of the plaquettes be real
-with `|β_p| ≤ K θ`, and let `b₀` be an inverse temperature with `b₀ j ≥ y₀`, `j = θ²/(a C_F)`.
+`LGT.YangMills.IsQuarkLinkBasis`. For `D ≥ 2`, `K ≥ 1` and `δ > 0` there are `x₀ > 0`, `y₀ > 0` and
+`L₀` with the following property. Let `L ≥ L₀` be a multiple of four, let the hopping amplitudes on
+the torus `(ℤ/L)^D` be real with `|t_e| = θ`, `0 < θ ≤ x₀ a`, let the coefficients of the plaquettes
+be real with `|β_p| ≤ K θ`, and let `b₀` be an inverse temperature with `b₀ j ≥ y₀`,
+`j = θ²/(a C_F)`.
 
 Let `ψ_k`, `p_k` be the Gibbs state on the gauge-invariant states (`LGT.YangMills.IsGaugeGibbs`),
-which exists by `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`. If the distribution of the numbers of
-fermions `n : (ℤ/L)^D → {0, …, N}` in it is reflection positive, then for all vertices `v` and `w`
+which exists by `LGT.YangMills.IsQuarkLinkBasis.exists_exp_badLink_le_torus`. If the distribution of
+the numbers of fermions `n : (ℤ/L)^D → {0, …, N}` in it is reflection positive, then for all
+vertices `v` and `w`
 
 `⟨s_v s_w⟩ = ∑_k p_k ∑_x s_v(x) s_w(x) |ψ_k(x)|² ≥ 1 - δ`,
 
