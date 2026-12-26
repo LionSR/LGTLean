@@ -57,9 +57,9 @@ theorem exists_hasBoxDecay_of_criterion {κ β J : ℝ} (hκ : 0 ≤ κ) (hβ : 
 /-- **The four levels and the gap of the toric code are stable in a second field, up to the critical
 point.** Let `a > 0` and `β < 0`. The number `l` is the critical value of the `ℤ₂` gauge theory: on
 its gauge-invariant states, without the terms `A_v` and `Z_e`, topological order holds if and only
-if `a < l |β|`. If `a < l |β|`, then for every `J > 0` there is `h₀ > 0` such that the toric code with
-the second field `h Σ_e Z_e`, on the space of all states, has four levels within `C e^{-c L}` and a
-gap `g > 0` above them, for all `|h| ≤ h₀` and with the same constants. -/
+if `a < l |β|`. If this holds, then for every `J > 0` there is `h₀ > 0` such that the toric code
+with the second field `h Σ_e Z_e`, on the space of all states, has four levels within `C e^{-c L}`
+and a gap `g > 0` above them, for all `|h| ≤ h₀` and with the same constants. -/
 theorem exists_uniformTwoFieldOrder : ∃ l : ℝ, 0 < l ∧ ∀ {a β : ℝ}, 0 < a → β < 0 →
     (HasTopologicalOrder a (2 * |β|) ↔ a < l * |β|) ∧
       (a < l * |β| → ∀ J : ℝ, 0 < J → ∃ h₀ > 0, HasUniformTwoFieldOrder a (2 * |β|) J h₀) := by

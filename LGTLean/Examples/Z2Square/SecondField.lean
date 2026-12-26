@@ -518,14 +518,30 @@ theorem perturbedMean_sum_linkZMatrix (κ b J u s : ℝ) :
   simp only [perturbedMean, linkMean]
   rw [← sum_div, Matrix.sum_mul, trace_sum]
 
-/-- **Four levels and a gap with a second field, if the mean of `Z_e` depends little on the length
-of the time**, with the same constants for all fields in `[0, h₀]`. The hypothesis
-`LGT.Z2.HasTimeStability` is not proved here. -/
-theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+variable (L) in
+/-- The matrix of `-H` with the second field `s`. -/
+def fieldMatrix (κ b J s : ℝ) : Matrix 𝒞 𝒞 ℝ :=
+  chargedMatrix κ b J + s • ∑ e, linkZMatrix e
+
+theorem isHermitian_fieldMatrix (κ b J s : ℝ) : (fieldMatrix L κ b J s).IsHermitian :=
+  isHermitian_perturbed (isHermitian_chargedMatrix κ b J) isHermitian_sum_linkZMatrix s
+
+/-- **Four levels of the matrix, if the mean of `Z_e` depends little on the length of the time**,
+with the same constants for all fields in `[0, h₀]`. The numbers `e^{L x_i - Λ}` for the eigenvalues
+`x_i` of `-H` are at least `1/2` for the four levels, and the sum of their squares is at most `5`.
+-/
+theorem exists_matrixLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
     (hJ : 0 < J) (hh₀ : 0 ≤ h₀) (hcrit : HasFiniteCriterion a β)
     (hstab : HasTimeStability a (-(2 * β)) J h₀) :
-    ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀,
-      HasFourLevels L a (-(2 * β)) J h C c g := by
+    ∃ c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀,
+      ∃ (Λ : ℝ) (S : Finset ((ZMod L × ZMod L) × Bool → ℤˣ)), S.card = 4 ∧
+        (∀ i ∈ S, |-(isHermitian_fieldMatrix (L := L) a (-(2 * β)) J h).eigenvalues i -
+            -Λ / L| ≤ Real.exp (-(c * L)) ∧ 1 / 2 ≤ Real.exp
+              (L * (isHermitian_fieldMatrix (L := L) a (-(2 * β)) J h).eigenvalues i - Λ)) ∧
+        (∀ i ∉ S, -Λ / L + g ≤
+          -(isHermitian_fieldMatrix (L := L) a (-(2 * β)) J h).eigenvalues i) ∧
+        ∑ i, Real.exp (L * (isHermitian_fieldMatrix (L := L) a (-(2 * β)) J h).eigenvalues i -
+          Λ) ^ 2 ≤ 5 := by
   obtain ⟨A₁, c₁, hA₁, hc₁, L₁, hest⟩ := exists_trace_estimate ha hβ hJ hcrit
   obtain ⟨C₂, c₂, hc₂, L₂, hst⟩ := hstab
   set b := -(2 * β) with hbdef
@@ -534,7 +550,7 @@ theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a)
   set A := A₁ + 6 * h₀ * |C₂| with hA
   have hA0 : 0 ≤ A := by positivity
   obtain ⟨L₃, hsmall⟩ := exists_pow_mul_exp_le A hc0 (ν := 1 / 8000) (by norm_num)
-  refine ⟨1, c / 4, c / 4, by linarith, by linarith, max L₁ (max L₂ L₃),
+  refine ⟨c / 4, c / 4, by linarith, by linarith, max L₁ (max L₂ L₃),
     fun L _ hL h ⟨hh, hhh₀⟩ ↦ ?_⟩
   simp only [max_le_iff] at hL
   obtain ⟨hL1, hL2, hL3⟩ := hL
@@ -609,12 +625,13 @@ theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a)
       mul_le_mul_of_nonneg_right (by linarith) (by linarith)
     refine (add_le_add h6 (h5.trans h8)).trans ?_
     linarith
-  obtain ⟨Λ', S, hcard, hnear, hfar⟩ := exists_levels_of_mean (isHermitian_chargedMatrix a b J)
-    isHermitian_sum_linkZMatrix hL0 hh hε0 h0 h1 hδ' (by linarith)
-  set M := chargedMatrix (L := L) a b J + h • ∑ e, linkZMatrix e with hM
-  set hMh := isHermitian_perturbed (isHermitian_chargedMatrix (L := L) a b J)
-    isHermitian_sum_linkZMatrix h with hMhdef
-  set x := hMh.eigenvalues with hx
+  obtain ⟨Λ', S, hcard, hnear, hfar, hpow⟩ := exists_levels_of_mean
+    (isHermitian_chargedMatrix a b J) isHermitian_sum_linkZMatrix hL0 hh hε0 h0 h1 hδ' (by linarith)
+  set x := (isHermitian_fieldMatrix (L := L) a b J h).eigenvalues with hx
+  replace hnear : ∀ i ∈ S, (1 - Real.exp (L * x i - Λ')) ^ 2 ≤ 8 * (1 / 400 * q ^ 2) := hnear
+  replace hfar : ∀ i ∉ S, Real.exp (L * x i - Λ') ≤ 16 * (1 / 400 * q ^ 2) := hfar
+  replace hpow : ∀ k : ℕ, 1 ≤ k → k ≤ 3 →
+      |∑ i, Real.exp (L * x i - Λ') ^ k - (4 : ℕ)| ≤ 1 / 400 * q ^ 2 := hpow
   -- the energies
   have hnear' : ∀ i ∈ S, |-x i - -Λ' / L| ≤ q := fun i hi ↦ by
     have h2 : |1 - Real.exp (L * x i - Λ')| ≤ q / 2 := by
@@ -634,58 +651,116 @@ theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a)
     have h4 : -Λ' / L + c / 4 = (-Λ' + c / 4 * L) / L := by field_simp
     rw [h4, div_le_iff₀ hLpos]
     linarith
-  -- the states
-  let lin : StateSpace (ZMod L × ZMod L) ((ZMod L × ZMod L) × Bool) →ₗ[ℂ]
-      (((ZMod L × ZMod L) × Bool → ℤˣ) → ℂ) :=
-    { toFun := linkFun
-      map_add' := fun φ φ' ↦ funext fun g ↦ by rw [linkFun, map_add]; rfl
-      map_smul' := fun z φ ↦ funext fun g ↦ by rw [linkFun, map_smul]; rfl }
-  have hlin : ∀ φ, lin φ = linkFun φ := fun _ ↦ rfl
-  have hker : LinearMap.ker lin = ⊥ := LinearMap.ker_eq_bot.2 linkFun_injective
-  choose Ψ hΨ using fun i ↦ linkFun_surjective (V := ZMod L × ZMod L) (hMh.complexEigenfunction i)
-  let σ : Fin 4 ≃ S := (S.equivFinOfCardEq hcard).symm
-  refine ⟨-Λ' / L, fun j ↦ -x (σ j), fun j ↦ Ψ (σ j), ?_, fun j ↦ ⟨?_, ?_⟩, fun φ hφ μ hμ ↦ ?_⟩
-  · refine LinearIndependent.of_comp lin ?_
-    have h2 : (lin ∘ fun j ↦ Ψ (σ j)) = fun j ↦ hMh.complexEigenfunction (σ j) :=
-      funext fun j ↦ hΨ _
-    rw [h2]
-    exact hMh.linearIndependent_complexEigenfunction.comp _
-      (Subtype.val_injective.comp σ.injective)
-  · rw [twoFieldHamiltonian_iff, hΨ]
-    refine (hMh.mulVec_complexEigenfunction _).trans ?_
+  refine ⟨Λ', S, hcard, fun i hi ↦ ⟨hnear' i hi, ?_⟩, hfar', ?_⟩
+  · have h2 : |1 - Real.exp (L * x i - Λ')| ≤ q / 2 := by
+      refine abs_le_of_sq_le_sq ?_ (by positivity)
+      have h3 := hnear i hi
+      nlinarith [sq_nonneg q]
+    have h3 := (abs_le.1 h2).2
+    linarith
+  · have h2 := (abs_le.1 (hpow 2 (by norm_num) (by norm_num))).2
+    push_cast at h2
+    have h3 : 1 / 400 * q ^ 2 ≤ 1 := by linarith
+    linarith
+
+/-! ### The states of the levels -/
+
+/-- The coefficients of a state in the basis of the configurations of the links. -/
+def linkFunHom : 𝓗 →ₗ[ℂ] 𝒞 → ℂ where
+  toFun := linkFun
+  map_add' φ φ' := funext fun g ↦ by rw [linkFun, map_add]; rfl
+  map_smul' z φ := funext fun g ↦ by rw [linkFun, map_smul]; rfl
+
+/-- The states of the eigenfunctions. -/
+theorem exists_eigenstates (κ b J h : ℝ) : ∃ Ψ : 𝒞 → 𝓗, ∀ i,
+    linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i := by
+  choose Ψ hΨ using fun i ↦ linkFun_surjective (V := ZMod L × ZMod L)
+    ((isHermitian_fieldMatrix (L := L) κ b J h).complexEigenfunction i)
+  exact ⟨Ψ, hΨ⟩
+
+/-- An eigenstate that is not a combination of the eigenstates in `S` has the energy of one outside
+of `S`. -/
+theorem mem_span_or_le {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
+    (hΨ : ∀ i, linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i)
+    {S : Finset 𝒞} {x₀ : ℝ}
+    (hfar : ∀ i ∉ S, x₀ ≤ -(isHermitian_fieldMatrix (L := L) κ b J h).eigenvalues i)
+    {ι : Type*} (σ : ι ≃ S) {φ : 𝓗} (hφ : φ ≠ 0) {μ : ℂ}
+    (hμ : twoFieldHamiltonian L κ b J h φ = μ • φ) :
+    ∃ x : ℝ, μ = x ∧ (φ ∈ Submodule.span ℂ (Set.range fun j ↦ Ψ (σ j)) ∨ x₀ ≤ x) := by
+  set hMh := isHermitian_fieldMatrix (L := L) κ b J h with hMhdef
+  set x := hMh.eigenvalues with hx
+  rw [twoFieldHamiltonian_iff] at hμ
+  have hφ0 : linkFun φ ≠ 0 := fun h2 ↦
+    hφ (linkFun_injective (h2.trans (map_zero linkFunHom).symm))
+  obtain ⟨i, hi⟩ : ∃ i, hMh.coefficient (linkFun φ) i ≠ 0 := by
+    by_contra! h2
+    exact hφ0 (funext fun U ↦ by rw [hMh.eq_sum_coefficient (linkFun φ) U]; simp [h2])
+  have h2 := hMh.eigenvalue_eq_of_coefficient_ne_zero hμ hi
+  have h3 : μ = ((-x i : ℝ) : ℂ) := by
     push_cast
-    rw [neg_neg]
+    rw [← h2, neg_neg]
+  refine ⟨-x i, h3, ?_⟩
+  by_cases hall : ∀ j ∉ S, hMh.coefficient (linkFun φ) j = 0
+  · left
+    have h4 := hMh.mem_span_of_coefficient hall
+    have h5 : (Set.range fun i : S ↦ hMh.complexEigenfunction i) =
+        linkFunHom '' Set.range fun j ↦ Ψ (σ j) := by
+      rw [← Set.range_comp]
+      have h6 : (linkFunHom ∘ fun j ↦ Ψ (σ j)) =
+          (fun i : S ↦ hMh.complexEigenfunction i) ∘ σ := funext fun j ↦ hΨ _
+      rw [h6, σ.surjective.range_comp]
+    rw [h5, Submodule.span_image] at h4
+    obtain ⟨φ', h7, h8⟩ := h4
+    rwa [← linkFun_injective h8]
+  · right
+    push Not at hall
+    obtain ⟨j, hj, h4⟩ := hall
+    have h5 := hMh.eigenvalue_eq_of_coefficient_ne_zero hμ h4
+    have h6 : x i = x j := by exact_mod_cast h2.symm.trans h5
+    rw [h6]
+    exact hfar j hj
+
+/-- An eigenfunction of the matrix gives an eigenstate of the Hamiltonian. -/
+theorem twoFieldHamiltonian_eigenstate {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
+    (hΨ : ∀ i, linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i) (i : 𝒞) :
+    twoFieldHamiltonian L κ b J h (Ψ i) =
+      ((-(isHermitian_fieldMatrix (L := L) κ b J h).eigenvalues i : ℝ) : ℂ) • Ψ i := by
+  rw [twoFieldHamiltonian_iff, hΨ]
+  refine ((isHermitian_fieldMatrix κ b J h).mulVec_complexEigenfunction _).trans ?_
+  push_cast
+  rw [neg_neg]
+
+/-- The eigenstates are linearly independent. -/
+theorem linearIndependent_eigenstates {κ b J h : ℝ} {Ψ : 𝒞 → 𝓗}
+    (hΨ : ∀ i, linkFun (Ψ i) = (isHermitian_fieldMatrix κ b J h).complexEigenfunction i) :
+    LinearIndependent ℂ Ψ := by
+  refine LinearIndependent.of_comp linkFunHom ?_
+  have h2 : linkFunHom ∘ Ψ = (isHermitian_fieldMatrix (L := L) κ b J h).complexEigenfunction :=
+    funext hΨ
+  rw [h2]
+  exact (isHermitian_fieldMatrix κ b J h).linearIndependent_complexEigenfunction
+
+/-- **Four levels and a gap with a second field, if the mean of `Z_e` depends little on the length
+of the time**, with the same constants for all fields in `[0, h₀]`. The hypothesis
+`LGT.Z2.HasTimeStability` is not proved here. -/
+theorem exists_hasFourLevels_of_timeStability {a β J h₀ : ℝ} (ha : 0 ≤ a) (hβ : β < 0)
+    (hJ : 0 < J) (hh₀ : 0 ≤ h₀) (hcrit : HasFiniteCriterion a β)
+    (hstab : HasTimeStability a (-(2 * β)) J h₀) :
+    ∃ C c g : ℝ, 0 < c ∧ 0 < g ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ h ∈ Set.Icc 0 h₀,
+      HasFourLevels L a (-(2 * β)) J h C c g := by
+  obtain ⟨c, g, hc, hg, L₀, H⟩ :=
+    exists_matrixLevels_of_timeStability ha hβ hJ hh₀ hcrit hstab
+  refine ⟨1, c, g, hc, hg, L₀, fun L _ hL h hh ↦ ?_⟩
+  obtain ⟨Λ, S, hcard, hnear, hfar, -⟩ := H L hL h hh
+  obtain ⟨Ψ, hΨ⟩ := exists_eigenstates (L := L) a (-(2 * β)) J h
+  let σ : Fin 4 ≃ S := (S.equivFinOfCardEq hcard).symm
+  refine ⟨-Λ / L,
+    fun j ↦ -(isHermitian_fieldMatrix (L := L) a (-(2 * β)) J h).eigenvalues (σ j),
+    fun j ↦ Ψ (σ j), ?_, fun j ↦ ⟨twoFieldHamiltonian_eigenstate hΨ _, ?_⟩,
+    fun φ hφ μ hμ ↦ mem_span_or_le hΨ hfar σ hφ hμ⟩
+  · exact (linearIndependent_eigenstates hΨ).comp _ (Subtype.val_injective.comp σ.injective)
   · rw [one_mul]
-    exact hnear' _ (σ j).property
-  · rw [twoFieldHamiltonian_iff] at hμ
-    have hφ0 : linkFun φ ≠ 0 := fun h2 ↦ hφ (linkFun_injective (h2.trans (map_zero lin).symm))
-    obtain ⟨i, hi⟩ : ∃ i, hMh.coefficient (linkFun φ) i ≠ 0 := by
-      by_contra! h2
-      exact hφ0 (funext fun U ↦ by rw [hMh.eq_sum_coefficient (linkFun φ) U]; simp [h2])
-    have h2 := hMh.eigenvalue_eq_of_coefficient_ne_zero hμ hi
-    have h3 : μ = ((-x i : ℝ) : ℂ) := by
-      push_cast
-      rw [← h2, neg_neg]
-    refine ⟨-x i, h3, ?_⟩
-    by_cases hall : ∀ j ∉ S, hMh.coefficient (linkFun φ) j = 0
-    · left
-      have h4 := hMh.mem_span_of_coefficient hall
-      have h5 : (Set.range fun i : S ↦ hMh.complexEigenfunction i) =
-          lin '' Set.range fun j ↦ Ψ (σ j) := by
-        rw [← Set.range_comp]
-        have h6 : (lin ∘ fun j ↦ Ψ (σ j)) = (fun i : S ↦ hMh.complexEigenfunction i) ∘ σ :=
-          funext fun j ↦ hΨ _
-        rw [h6, σ.surjective.range_comp]
-      rw [h5, Submodule.span_image] at h4
-      obtain ⟨φ', h7, h8⟩ := h4
-      rwa [← linkFun_injective h8]
-    · right
-      push Not at hall
-      obtain ⟨j, hj, h4⟩ := hall
-      have h5 := hMh.eigenvalue_eq_of_coefficient_ne_zero hμ h4
-      have h6 : x i = x j := by exact_mod_cast h2.symm.trans h5
-      rw [h6]
-      exact hfar' j hj
+    exact (hnear _ (σ j).property).1
 
 /-- The same for one value of the second field. -/
 theorem hasTwoFieldOrder_of_timeStability {a β J h : ℝ} (ha : 0 ≤ a) (hβ : β < 0) (hJ : 0 < J)

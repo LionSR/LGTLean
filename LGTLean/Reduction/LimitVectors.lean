@@ -22,7 +22,8 @@ space takes the place of the local operators: it is a common core of the Hamilto
 (`LGT.isLocalCore_limitFamilies`), so the theorems on isolated bands apply to it, and approximate
 eigenvectors that are approximated by such families give approximate eigenvectors in `M`
 (`LGT.exists_mem_graph_of_limitFamilies`). For the subspace of the gauge-invariant vectors no
-gauge-invariant local operators have to be constructed.
+gauge-invariant local operators have to be constructed. Conversely, lower bounds for `‖A_i w‖` in
+finite volumes pass to infinite volume (`LGT.le_norm_of_finite_volumes`).
 -/
 
 open Filter Topology
@@ -247,6 +248,80 @@ theorem exists_mem_graph_of_limitFamilies [l.NeBot]
     have k3 := norm_sub_norm_le
       (w i + -(((1 : ℝ) : ℂ) * Complex.I) • (hA i).resolventI one_ne_zero (w i)) (y' i)
     linarith [k1.2]
+
+include hA hA' in
+/-- **A lower bound passes to infinite volume.** Let `c ‖w‖ ≤ ‖A_i w‖` for the vectors `w` of
+subspaces `F_i` that the resolvents preserve, for all large `i`. If every vector of `M` is
+approximated by local operators whose vectors in all large volumes are close to vectors of `F_i`,
+then `c ‖x‖ ≤ ‖A' x‖` for `x ∈ M` with `A' x ∈ M`. -/
+theorem le_norm_of_finite_volumes [l.NeBot]
+    (hu : ∀ X, Tendsto (fun i ↦ ‖v i X‖) l (𝓝 ‖u X‖))
+    (hc : ∀ Y : 𝒜, ∀ ε > 0, ∃ O C : 𝒜, (u O, u C) ∈ A'.graph ∧
+      ‖u C + (((1 : ℝ) : ℂ) * Complex.I) • u O - u Y‖ ≤ ε ∧
+        ∀ᶠ i in l, (v i O, v i C) ∈ (A i).graph ∧
+          ‖v i C + (((1 : ℝ) : ℂ) * Complex.I) • v i O - v i Y‖ ≤ ε)
+    {F : ∀ i, Submodule ℂ (H i)}
+    (hF : ∀ i, ∀ w ∈ F i, (hA i).resolventI one_ne_zero w ∈ F i) {c : ℝ} (hc0 : 0 ≤ c)
+    (hb : ∀ᶠ i in l, ∀ w y, (w, y) ∈ (A i).graph → w ∈ F i → c * ‖w‖ ≤ ‖y‖)
+    (hM : ∀ x ∈ M, ∀ ε > 0, ∃ Y : 𝒜, ‖x - u Y‖ ≤ ε ∧ ∀ᶠ i in l, ∃ w ∈ F i, ‖v i Y - w‖ ≤ ε)
+    {x z : K} (hxz : (x, z) ∈ A'.graph) (hx : x ∈ M) (hz : z ∈ M) : c * ‖x‖ ≤ ‖z‖ := by
+  refine le_of_forall_pos_le_add fun ε' hε' ↦ ?_
+  set ε : ℝ := ε' / (2 * c + 4) with hε
+  have hε0 : 0 < ε := by positivity
+  set q : ℂ := ((1 : ℝ) : ℂ) * Complex.I with hq
+  have hqn : ‖q‖ = 1 := by simp [hq]
+  obtain ⟨Y, h1, h2⟩ := hM (z + q • x) (M.add_mem hz (M.smul_mem _ hx)) ε hε0
+  -- the resolvents of the local vector
+  have h3 := (TendstoLocally.of_local (l := l) (v := v) (u := u) Y).resolventI hA hA' one_ne_zero hc
+  have h4 := (TendstoLocally.of_local (l := l) (v := v) (u := u) Y).add (h3.smul (-q))
+  have key : ∀ᶠ i in l, c * ‖(hA i).resolventI one_ne_zero (v i Y)‖ ≤
+      ‖v i Y + -q • (hA i).resolventI one_ne_zero (v i Y)‖ + (c + 2) * ε := by
+    filter_upwards [hb, h2] with i k1 ⟨w, hw, k2⟩
+    set R := (hA i).resolventI one_ne_zero with hR
+    have k3 := k1 _ _ ((hA i).resolventI_mem_graph one_ne_zero w) (hF i w hw)
+    rw [← hR, ← hq] at k3
+    have k4 : ‖R (v i Y) - R w‖ ≤ ε := by
+      rw [← map_sub]
+      exact ((by simpa using (hA i).mul_norm_resolventI_le one_ne_zero (v i Y - w) :
+        ‖R (v i Y - w)‖ ≤ ‖v i Y - w‖)).trans k2
+    have k5 : ‖R (v i Y)‖ ≤ ‖R w‖ + ε := by
+      have := norm_sub_norm_le (R (v i Y)) (R w)
+      linarith
+    have k6 : ‖w - q • R w‖ ≤ ‖v i Y + -q • R (v i Y)‖ + 2 * ε := by
+      have k7 : w - q • R w = (v i Y + -q • R (v i Y)) - (v i Y - w) + q • (R (v i Y) - R w) := by
+        module
+      rw [k7]
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_smul, hqn, one_mul]
+      have := norm_sub_le (v i Y + -q • R (v i Y)) (v i Y - w)
+      linarith
+    have k8 := mul_le_mul_of_nonneg_left k5 hc0
+    linarith
+  have h5 := le_of_tendsto_of_tendsto ((h3.tendsto_norm hu).const_mul c)
+    ((h4.tendsto_norm hu).add_const ((c + 2) * ε)) key
+  -- comparison with `x` and `z`
+  have h6 := hA'.resolventI_apply_add one_ne_zero hxz
+  rw [← hq] at h6
+  set R := hA'.resolventI one_ne_zero with hR
+  have h7 : ‖x - R (u Y)‖ ≤ ε := by
+    rw [← h6, ← map_sub]
+    exact ((by simpa using hA'.mul_norm_resolventI_le one_ne_zero (z + q • x - u Y) :
+      ‖R (z + q • x - u Y)‖ ≤ ‖z + q • x - u Y‖)).trans h1
+  have h8 : ‖u Y + -q • R (u Y)‖ ≤ ‖z‖ + 2 * ε := by
+    have h9 : u Y + -q • R (u Y) = z - (z + q • x - u Y) + q • (x - R (u Y)) := by module
+    rw [h9]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, hqn, one_mul]
+    have := norm_sub_le z (z + q • x - u Y)
+    linarith
+  have h10 : ‖x‖ ≤ ‖R (u Y)‖ + ε := by
+    have := norm_sub_norm_le x (R (u Y))
+    linarith
+  have h11 := mul_le_mul_of_nonneg_left h10 hc0
+  have h12 : (2 * c + 4) * ε = ε' := by
+    rw [hε]
+    field_simp
+  linarith
 
 end Core
 
