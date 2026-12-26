@@ -2143,6 +2143,7 @@ import LGTLean.Reduction.ProductVacuum.EntropyBound
 import LGTLean.Reduction.ProductVacuum.ExchangeDressing
 import LGTLean.Reduction.ProductVacuum.ExcitationNorm
 import LGTLean.Reduction.ProductVacuum.Expectation
+import LGTLean.Reduction.ProductVacuum.FermionMatrixNet
 import LGTLean.Reduction.ProductVacuum.FermionNet
 import LGTLean.Reduction.ProductVacuum.FermionNetDynamics
 import LGTLean.Reduction.ProductVacuum.FermionOperatorEntropy
@@ -2152,6 +2153,7 @@ import LGTLean.Reduction.ProductVacuum.FillingGap
 import LGTLean.Reduction.ProductVacuum.FlipModel
 import LGTLean.Reduction.ProductVacuum.Gap
 import LGTLean.Reduction.ProductVacuum.GasCorrelation
+import LGTLean.Reduction.ProductVacuum.GaussLattice
 import LGTLean.Reduction.ProductVacuum.GroundVector
 import LGTLean.Reduction.ProductVacuum.HardCoreGas
 import LGTLean.Reduction.ProductVacuum.HeightCutoff
