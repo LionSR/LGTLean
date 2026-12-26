@@ -281,6 +281,9 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2501.13930v1](https://arxiv.org/abs/2501.13930v1) | Exponentially slow thermalization in 1D fragmented dynamics | C. Wang, S. Balasubramanian, Y. Han, E. Lake, X. Chen, Z.-C. Yang | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2503.09452v2](https://arxiv.org/abs/2503.09452v2) | Diagnostics of Hilbert space fragmentation, freezing transition, and its effects in the family of quantum East models involving varying range of constraints | S. Aditya | `main_v3.tex` | CC BY 4.0 |
 | [arXiv:2604.15820v1](https://arxiv.org/abs/2604.15820v1) | Hilbert Space Fragmentation and Gauge Symmetry | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
+| [arXiv:2606.05719v1](https://arxiv.org/abs/2606.05719v1) | Symmetries and overparametrization properties of Hamiltonian variational ansatzes for the $(1+1)$d $\mathbb{Z}_2$ lattice gauge theory | Kanta Yamanaka, Takanori Daiza, Katsumi Imaizumi, Yutaro Iiyama, Lento Nagano, Ryu Sawada, Koji Terashi | `main.tex` | CC BY 4.0 |
+| [arXiv:2601.06010v1](https://arxiv.org/abs/2601.06010v1) | Slow mixing and emergent one-form symmetries in three-dimensional $\mathbb{Z}_2$ gauge theory | Charles Stahl, Benedikt Placke, Vedika Khemani, Yaodong Li | `main.tex` | arXiv non-exclusive |
+| [arXiv:2405.00898v1](https://arxiv.org/abs/2405.00898v1) | Controllability of the Periodic Quantum Ising Spin Chain | Domenico D'Alessandro, Yasemin Isik | `main.tex` | arXiv non-exclusive |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
