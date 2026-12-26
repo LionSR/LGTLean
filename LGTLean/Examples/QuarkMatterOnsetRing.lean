@@ -20,7 +20,9 @@ vertices (`LGT.YangMills.chainFive`), for every ring with at least five sites
 
 `LGT.YangMills.IsQuarkLinkBasis.exists_onset`: **there is a function `K` of `a₀`, `M` and `τ` with
 `κ₁ = K a₀ M τ` on all rings with `L ≥ 5`**, for all orders of the vertices and all phases of the
-hopping amplitudes of modulus `τ`.
+hopping amplitudes of modulus `τ`. `LGT.YangMills.quarkOnset` is the onset `M + κ₁ / N` as a
+function of `a₀`, `M` and `τ`, and `LGT.YangMills.abs_quarkOnset_sub_le` its value to the second
+order. The theorems on the crystal and on the wall are stated with this one number.
 -/
 
 open ManyBody MeasureTheory LGT.FluxTail LGT.LocalCutoff LGT.PatternGap
@@ -170,6 +172,20 @@ end Filling
 
 /-! ### The onset -/
 
+/-- **The model on all rings with `L ≥ 5`**, with energies `w a₀` of a link and an energy
+`κ₁ = K a₀ M τ` of one full vertex that do not depend on `L`. -/
+def IsOnsetFunction {N : ℕ} {ι : Type*} [Fintype ι]
+    (T : ι → lieAlgebra (specialUnitaryHom (Fin N))) {κ : Type}
+    (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ)
+    (w : ℝ → Bool → κ → ℝ) (K : ℝ → ℝ → ℝ → ℝ) : Prop :=
+  ∀ {L : ℕ} [NeZero L], 5 ≤ L →
+    ∀ (r : (Fin 1 → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
+      {β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ}
+      {t : (Fin 1 → ZMod L) × Fin 1 → ℂ}, 0 < a₀ → 0 < M → 0 < θ →
+    IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
+    θ ≤ 1 / (1600 * couplingConstant N 1 4) * min (a₀ * fundamentalCasimir (Fin N)) M →
+    ∃ s, IsTorusModel T b ev o r a₀ M θ τ m β t (fun g _ ↦ w a₀ g) s (K a₀ M τ)
+
 /-- **The onset does not depend on the length of the ring**, `L ≥ 5`: there are energies `w a₀` of a
 link and a function `K` such that the model on the ring `ℤ/L` with the hopping amplitudes
 `|t_e| = τ` has `κ₁ = K a₀ M τ`. -/
@@ -179,13 +195,7 @@ theorem IsQuarkLinkBasis.exists_onset {N : ℕ}
     {ι : Type*} [Fintype ι] {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} {κ : Type}
     {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))} {ev : κ → ℝ} {o : κ}
     (hN : 3 ≤ N) (hq : IsQuarkLinkBasis μ T b ev o) :
-    ∃ (w : ℝ → Bool → κ → ℝ) (K : ℝ → ℝ → ℝ → ℝ), ∀ {L : ℕ} [NeZero L], 5 ≤ L →
-      ∀ (r : (Fin 1 → ZMod L) ↪ ℕ) {a₀ M θ τ : ℝ} {m : (Fin 1 → ZMod L) → ℝ}
-        {β : (Fin 1 → ZMod L) × {μν : Fin 1 × Fin 1 // μν.1 < μν.2} → ℂ}
-        {t : (Fin 1 → ZMod L) × Fin 1 → ℂ}, 0 < a₀ → 0 < M → 0 < θ →
-      IsStaggeredMass L 1 M m → (∀ e, ‖t e‖ = τ) → τ ≤ θ →
-      θ ≤ 1 / (1600 * couplingConstant N 1 4) * min (a₀ * fundamentalCasimir (Fin N)) M →
-      ∃ s, IsTorusModel T b ev o r a₀ M θ τ m β t (fun g _ ↦ w a₀ g) s (K a₀ M τ) := by
+    ∃ (w : ℝ → Bool → κ → ℝ) (K : ℝ → ℝ → ℝ → ℝ), IsOnsetFunction T b ev o w K := by
   classical
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
@@ -251,6 +261,60 @@ theorem IsQuarkLinkBasis.exists_onset {N : ℕ}
         rw [ht, Complex.norm_real, Real.norm_of_nonneg hτ0]) hz₀ hN0 hζN hζ1
       (mem_range_chainLink hL (y 0))
   exact ⟨s, h1 ▸ hmod⟩
+
+/-! ### The onset as a number -/
+
+section Onset
+
+variable {N : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+  {T : ι → lieAlgebra (specialUnitaryHom (Fin N))} (hN : 3 ≤ N) (hT : IsColourBasis T)
+  (μ : Measure (specialUnitaryGroup (Fin N) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+  [μ.IsOpenPosMeasure]
+
+include hN hT in
+/-- The model exists on all rings with one function `K`. -/
+theorem exists_onsetFunction : ∃ (K : ℝ → ℝ → ℝ → ℝ) (κ : Type)
+    (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ)
+    (w : ℝ → Bool → κ → ℝ), IsQuarkLinkBasis μ T b ev o ∧ IsOnsetFunction T b ev o w K := by
+  obtain ⟨κ, b, ev, o, hq⟩ := exists_quarkModel_specialUnitary hN μ hT
+  obtain ⟨w, K, h⟩ := hq.exists_onset hN
+  exact ⟨K, κ, b, ev, o, w, hq, h⟩
+
+/-- **The onset `μ_c = M + κ₁ / N` of quark matter on a ring**, as a function of `a₀`, `M` and the
+modulus `τ` of the hopping amplitudes. It is defined for all values and has its meaning for
+`τ ≤ min(a₀ C_F, M) / (1600 K)`, `K` the constant of the couplings. The number `κ₁` is the energy of
+one full vertex in the orders two to four of the hopping, the same on all rings with at least five
+sites. -/
+def quarkOnset (a₀ M τ : ℝ) : ℝ :=
+  M + Classical.choose (exists_onsetFunction hN hT μ) a₀ M τ / N
+
+/-- The model that belongs to the onset. -/
+theorem exists_quarkOnset_eq : ∃ (κ : Type)
+    (b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin N)))) (ev : κ → ℝ) (o : κ)
+    (w : ℝ → Bool → κ → ℝ) (K : ℝ → ℝ → ℝ → ℝ), IsQuarkLinkBasis μ T b ev o ∧
+      IsOnsetFunction T b ev o w K ∧
+      ∀ a₀ M τ, quarkOnset hN hT μ a₀ M τ = M + K a₀ M τ / N := by
+  obtain ⟨κ, b, ev, o, w, hq, h⟩ := Classical.choose_spec (exists_onsetFunction hN hT μ)
+  exact ⟨κ, b, ev, o, w, _, hq, h, fun _ _ _ ↦ rfl⟩
+
+/-- **The onset to the second order**, up to an error of the fourth order. -/
+theorem abs_quarkOnset_sub_le {a₀ M τ : ℝ} (ha₀ : 0 < a₀) (hM : 0 < M) (hτ : 0 < τ)
+    (hle : τ ≤ 1 / (1600 * couplingConstant N 1 4) *
+      min (a₀ * fundamentalCasimir (Fin N)) M) :
+    |quarkOnset hN hT μ a₀ M τ -
+        (M + 2 * τ ^ 2 / (2 * M + a₀ * fundamentalCasimir (Fin N)))| ≤
+      384 * 10 ^ 5 * couplingConstant N 1 4 ^ 4 * τ ^ 4 /
+        min (a₀ * fundamentalCasimir (Fin N)) M ^ 3 := by
+  have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
+  obtain ⟨κ, b, ev, o, w, K, -, h, heq⟩ := exists_quarkOnset_eq hN hT μ
+  obtain ⟨m, hm⟩ := exists_isStaggeredMass (L := 6) (d := 1) (by decide) hM.le
+  obtain ⟨r, hr⟩ := exists_injective_nat (Fin 1 → ZMod 6)
+  obtain ⟨s, hmod⟩ := h (L := 6) (by norm_num) ⟨r, hr⟩ (β := 0) (t := fun _ ↦ (τ : ℂ)) ha₀ hM hτ hm
+    (fun _ ↦ by rw [Complex.norm_real, Real.norm_of_nonneg hτ.le]) le_rfl hle
+  rw [heq]
+  simpa using hmod.abs_onset_sub_le (by omega) ha₀ hM
+
+end Onset
 
 end YangMills
 
