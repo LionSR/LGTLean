@@ -1622,6 +1622,7 @@ import LGTLean.Net.ThermalCutoff
 import LGTLean.Net.ThermalEntropy
 import LGTLean.Net.ThermalFamily
 import LGTLean.Net.ThermalNetwork
+import LGTLean.Net.ThermalPolymerSum
 import LGTLean.Net.ThermalPolymers
 import LGTLean.Net.TorusCellDegree
 import LGTLean.Net.TrialTransfer
@@ -2187,6 +2188,7 @@ import LGTLean.Reduction.ProductVacuum.SiteOperator
 import LGTLean.Reduction.ProductVacuum.Splitting
 import LGTLean.Reduction.ProductVacuum.Subsystem
 import LGTLean.Reduction.ProductVacuum.Symmetry
+import LGTLean.Reduction.ProductVacuum.ThermalDecay
 import LGTLean.Reduction.ProductVacuum.TruncationSymmetry
 import LGTLean.Reduction.Propagator
 import LGTLean.Reduction.RingFilling
