@@ -484,11 +484,15 @@ a lower bound. Only the proof of linear independence would be new for claim 1. T
 under SU(2), and with it claims 2 to 4, was not found in arXiv:2202.03451, 2311.06773, 2603.03062 or 2403.08892
 by keyword, nor by two web searches. The searches do not exclude it.
 
+**Settled on the branch `claude/lgt-scar-triangle`**, in Lean for all even `L_x, L_y ≥ 4`:
+
+- `W` has no spin `≥ 2`: every scar has only `S^z ∈ {0, ±1}` (`nearEqualScars_eq_sublatticeScars`). So claims 2 and
+  4 hold without the condition above;
+- `W` contains a triplet (`unequalScars_ne_bot`).
+
 **Open:**
 
-- that `W` has no spin `≥ 2` on any lattice with `L_x, L_y ≥ 4`; without this, claim 2 is proved only under a
-  condition;
-- that `W` contains a triplet for all `L_x, L_y ≥ 4`; if it has none, claim 2 is empty;
+- that `W` contains exactly one triplet on every such lattice other than `4 × 4`;
 - that the rank of the coverings on `(L_x, 4)` is `3 + 2^{L_x/2 + 1}` for `L_x > 4` (line 522).
 
 **Numerics.** The dimensions of the spaces of scars with `O_kin = 0, 2, 4` are:
@@ -502,7 +506,8 @@ by keyword, nor by two web searches. The searches do not exclude it.
 
 The first two rows, the value of charge conjugation and the relation between the scars for `4 × 4` are
 checked by `scripts/sublattice_scars.py`. The rows `6 × 4` and `8 × 4` come from a separate program that is
-not in the repository. A run for `6 × 6` did not finish, so there the absence of spin 2 is unchecked.
+not in the repository. A run for `6 × 6` did not finish; the absence of spin 2 there follows
+from the theorem above.
 
 ## arXiv:2508.03802 (version 1): fragmentation of the cubic dimer model
 
