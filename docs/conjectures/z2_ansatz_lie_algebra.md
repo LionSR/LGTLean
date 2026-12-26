@@ -1,6 +1,15 @@
 # The Lie algebra of the hopping and mass terms of the `ℤ₂` gauge theory on a ring
 
-Status: proof on paper for all even `N ≥ 4`; exact computation for `N ≤ 16`. **Not yet proved in Lean.**
+Lean files: `LGTLean/Models/Z2Ring/{Spectrum,Qubits,LieAlgebra}.lean`, `LGTLean/Realization/FermionChiralCurrent.lean`,
+`LGTLean/Net/{SU2Current,ChiralCurrent,CyclicLieAlgebra,CircuitSubspace}.lean`.
+
+| Statement | Status |
+|---|---|
+| For every even `N ≥ 4` the Lie algebra is isomorphic to `su(2)^{⊕ν}`, `ν = ⌈N/4⌉`, written `(N + 3) / 4` | Lean, `LGT.Z2Ring.nonempty_equiv` |
+| Its real dimension is `3 ⌈N/4⌉` | Lean, `LGT.Z2Ring.finrank_cyclicLie` |
+| The span of the circuit states, by which the source defines the subspace, is the smallest invariant subspace used in the theorem | Lean, `LGT.Z2Ring.span_circuitState` |
+| `dim W = 3^{N/4}` or `2 · 3^{(N-2)/4}` | paper, step 5; exact computation for `N ≤ 16` |
+| The claims of the source on its families `A` to `D` | not treated |
 
 ## The statement of the source
 
@@ -15,12 +24,15 @@ arXiv:2606.05719v1, `main.tex`. There are `N` site qubits and `N` link qubits (`
 
 Line 564 says that it "is isomorphic to `(su(2))^{⊕ν}`, where `ν` increases by a unit for every four increment of `N_s`", from computations for `N = 4, …, 12`.
 
-**Theorem (paper proof below).** For every even `N ≥ 4` the Lie algebra is isomorphic to `su(2)^{⊕ν}` with `ν = ⌈N/4⌉`. Moreover
+**Theorem.** For every even `N ≥ 4` the Lie algebra is isomorphic to `su(2)^{⊕ν}` with `ν = ⌈N/4⌉`. Moreover
 `dim W = 3^{N/4}` if `4 ∣ N` and `dim W = 2 · 3^{(N-2)/4}` otherwise.
 
 The source does not give the formulas for `ν` and `dim W`; it tabulates `dim W = 27` and dimension `9` at `N = 12`.
 
 ## Proof
+
+The Lean proof follows steps 1 to 4. Instead of step 2 it shows that `(iσ_z)_j` and `(λ_j iσ_x)_j` generate `su(2)^{⊕ν}` and maps this
+Lie algebra to the matrices; `t` is diagonalized by plane waves.
 
 **1. Fermions.** For a set `S` of `N/2` sites let `|S⟩` be the state with `|1⟩` exactly on `S`, tensored with the sum of the two link
 configurations (eigenvectors of `X`) allowed by `X_{n-1,n} Z_n X_{n,n+1} = (-1)^n`, divided by `√2`. They differ by the flip of all links. Then `ψ₀ = |{odd sites}⟩`.
