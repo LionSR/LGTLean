@@ -1636,6 +1636,7 @@ import LGTLean.Net.CutoffHeight
 import LGTLean.Net.CutoffProjection
 import LGTLean.Net.CutoffSpectrum
 import LGTLean.Net.CyclicLieAlgebra
+import LGTLean.Net.DecisionTree
 import LGTLean.Net.DegreePart
 import LGTLean.Net.DensityExpectation
 import LGTLean.Net.DensityOperator
