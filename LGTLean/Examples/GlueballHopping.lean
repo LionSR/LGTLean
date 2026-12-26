@@ -1,0 +1,283 @@
+/-
+Copyright (c) 2026 LGTLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LGTLean contributors
+-/
+import LGTLean.Examples.GlueballDispersion
+import LGTLean.Models.YangMills.PlaquettePairsSU2
+
+/-!
+# The glueball of `SU(2)` moves
+-/
+
+open Finset Matrix ManyBody MeasureTheory LGT.CompactGroup LGT.FluxTail LGT.PatternGap
+  LGT.RepFunctions
+open scoped InnerProductSpace lp
+
+noncomputable section
+
+namespace LGT
+
+namespace YangMills
+
+open MatterSites
+
+theorem fundamentalCasimir_two : fundamentalCasimir (Fin 2) = 3 / 4 := by
+  rw [fundamentalCasimir, Fintype.card_fin]
+  norm_num
+
+/-- The basis and the matrix without the index that takes one value. -/
+private theorem reindex_unit {X I : Type*} [Fintype I] {Φ : I × Unit → ℓ²(X, ℂ)} {f : X → ℂ}
+    {B : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)} {t : Matrix (I × Unit) (I × Unit) ℂ}
+    {W : Submodule ℂ ℓ²(X, ℂ)} (h₁ : Orthonormal ℂ Φ) (h₂ : Submodule.span ℂ (Set.range Φ) = W)
+    (h₃ : ∀ j x, f x * Φ j x + B (Φ j) x = ∑ i, t i j * Φ i x) (h₄ : t.IsHermitian) :
+    Orthonormal ℂ (fun p ↦ Φ (p, ())) ∧
+      Submodule.span ℂ (Set.range fun p ↦ Φ (p, ())) = W ∧
+      (∀ j x, f x * Φ (j, ()) x + B (Φ (j, ())) x = ∑ i, t (i, ()) (j, ()) * Φ (i, ()) x) ∧
+      (Matrix.of fun p q ↦ t (p, ()) (q, ())).IsHermitian := by
+  let g : I ≃ I × Unit := (Equiv.prodPUnit _).symm
+  refine ⟨h₁.comp g g.injective, ?_, fun j x ↦ (h₃ (g j) x).trans (g.sum_comp fun i ↦
+      t i (g j) * Φ i x).symm, h₄.submatrix g⟩
+  rw [← h₂]
+  congr 1
+  exact g.surjective.range_comp Φ
+
+private theorem energies_le {E E₀ a θ K c : ℝ} (hc : 4 * c = 3) (ha : 0 < a) (hK : 0 < K)
+    (hθ : 0 < θ) (h : |E - E₀ - 4 * a * c| ≤ K * (θ / a) * (4 * a * c)) :
+    |E - E₀ - 3 * a| ≤ 3 * K * θ := by
+  have h1 : 4 * a * c = 3 * a := by rw [mul_right_comm, hc]
+  rw [h1] at h
+  refine h.trans (le_of_eq ?_)
+  field_simp
+
+private theorem gap_le {E₀ a θ K c g N y : ℝ} (hc : 4 * c = 3) (ha : 0 < a) (hK : 0 < K)
+    (hθ : 0 < θ) (hg : 0 < g) (hN : 0 ≤ N)
+    (h : (E₀ + (1 - K * (θ / a)) * (a * (4 * c + g))) * N ≤ y) :
+    (E₀ + (1 - 3 * K * (θ / a)) * (a * (3 + g))) * N ≤ y := by
+  refine le_trans ?_ h
+  rw [hc]
+  refine mul_le_mul_of_nonneg_right ?_ hN
+  have h0 : 0 ≤ K * (θ / a) * (a * (3 + g)) := by positivity
+  nlinarith
+
+private theorem diagonal_le {z E₀ a θ K c : ℝ} {t : ℂ} (hc : 4 * c = 3) (hK : 0 < K)
+    (hθ : 0 < θ) (hz : z = 0) (h : ‖t - ((E₀ + 4 * a * c : ℝ) : ℂ)‖ ≤
+      K * θ * Real.exp (-(z / 4))) : ‖t - ((E₀ + 3 * a : ℝ) : ℂ)‖ ≤ 3 * K * θ := by
+  have h1 : 4 * a * c = 3 * a := by rw [mul_right_comm, hc]
+  rw [h1, hz, zero_div, neg_zero, Real.exp_zero, mul_one] at h
+  have h0 : 0 ≤ K * θ := by positivity
+  linarith
+
+section Pairs
+
+variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι' : Type*} [Fintype ι'] [DecidableEq ι']
+  {T : ι' → lieAlgebra (specialUnitaryHom (Fin 2))} {κ : Type*}
+  {b : Module.Basis κ ℂ (Space (specialUnitaryHom (Fin 2)))} {ev : κ → ℝ} {o : κ} {c : ℝ}
+  (hb : IsLinkBasis μ continuous_specialUnitaryHom specialUnitaryHom_mem_unitaryGroup T b ev o c)
+  (hT : IsColourBasis T) {L D : ℕ} [NeZero L]
+
+include hb hT
+
+omit [μ.IsMulLeftInvariant] in
+/-- The first order vanishes for `SU(2)`, so a statement that assumes this holds. -/
+private theorem of_first_order (hL : 5 ≤ L)
+    {β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ} {P : Prop}
+    (h : (∀ i j : PlaquetteIndex L D × Unit,
+        ⟪hb.loopOperator (orientedSteps i.1 false) (ketL2 fun _ ↦ o),
+          (∑ p : PlaquetteIndex L D,
+            hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+              (hb.loopOperator (orientedSteps j.1 false) (ketL2 fun _ ↦ o))⟫_ℂ = 0) →
+      ⟪(ketL2 fun _ ↦ o : ConfigL2 ((Fin D → ZMod L) × Fin D) κ),
+        (∑ p : PlaquetteIndex L D,
+          hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (ketL2 fun _ ↦ o)⟫_ℂ = 0 →
+      P) : P := by
+  have : Fact (1 < L) := ⟨by omega⟩
+  refine h (fun i j ↦ ?_) (hb.inner_magnetic_vacuum hT fun p ↦ β p.2)
+  have h1 := hb.inner_magnetic_squareState hT (by omega) (fun p ↦ β p.2) i.1 j.1
+  rwa [IsLinkBasis.squareState, IsLinkBasis.squareState] at h1
+
+open Classical in
+/-- The value of the second order in the estimate of the hopping matrix. -/
+private theorem hopping_le (hc : 0 < c) (hc3 : 4 * c = 3) (hL : 5 ≤ L)
+    {β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ} {a K K' y : ℝ} (ha : 0 < a) (hK : K ≤ K')
+    (hy : 0 ≤ y) {t : Matrix (PlaquetteIndex L D × Unit) (PlaquetteIndex L D × Unit) ℂ} {e : ℂ}
+    (h : ∀ i j, ‖t i j - (if i = j then e else 0) -
+      secondForm (fun x ↦ ∑ e, a * ev (x e)) (a * (4 * c))
+        (∑ p : PlaquetteIndex L D, hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps)
+          (fun _ ↦ o) (hb.loopOperator (orientedSteps i.1 false) (ketL2 fun _ ↦ o))
+          (hb.loopOperator (orientedSteps j.1 false) (ketL2 fun _ ↦ o))‖ ≤ K * y *
+            Real.exp (-((hypercubicNeighbours L D).dist i.1.1 j.1.1 / 4)))
+    (p q : PlaquetteIndex L D) (hpq : p ≠ q) :
+    ‖t (p, ()) (q, ()) - (if Disjoint (hypercubicSquares L D p).2.links
+        (hypercubicSquares L D q).2.links then 0
+      else ((-(2 * (β p.2).re * (2 * (β q.2).re) / (21 * a)) : ℝ) : ℂ))‖ ≤ K' * y *
+        Real.exp (-((hypercubicNeighbours L D).dist p.1 q.1 / 4)) := by
+  have h1 := hb.secondForm_two hT hc (by omega) (fun p ↦ β p.2) hpq ha
+  rw [IsLinkBasis.squareState, IsLinkBasis.squareState] at h1
+  have h2 := h (p, ()) (q, ())
+  have hP : ((p, ()) : PlaquetteIndex L D × Unit) ≠ (q, ()) := fun h ↦ hpq (congrArg Prod.fst h)
+  dsimp only at h2
+  rw [ite_eq_right hP, sub_zero, hc3, mul_comm a 3, h1] at h2
+  exact h2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK hy)
+    (Real.exp_pos _).le)
+
+open Classical in
+/-- **The band of one glueball of `SU(2)`** on the torus of period `L`, for the Hamiltonian
+`H = a Σ_e E_e² + Σ_p (β_p tr U_p + h.c.)` with couplings that depend on the directions of a
+plaquette only: the ground state `Ψ_0` and the states `Ψ_1, …, Ψ_m` of one glueball with their
+energies `E`, an orthonormal basis `Φ_p` of the span of these states, one for each plaquette, and
+the matrix `t` of `H` in this basis. The number `θ` bounds the couplings, and `K` and `g` are the
+constants of the estimates. -/
+structure IsLinkBasis.IsGlueballBand (β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ) (a θ K g : ℝ)
+    {m : ℕ} (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) κ) (E : Fin (m + 1) → ℝ)
+    (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) κ)
+    (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ) :
+    Prop where
+  /-- The states `Ψ_k` are gauge invariant. -/
+  mem_invariantLinks : ∀ k, Ψ k ∈ invariantLinks b (hypercubicTorus L D)
+  /-- The states `Ψ_k` are orthonormal. -/
+  orthonormal : Orthonormal ℂ Ψ
+  /-- `H Ψ_k = E_k Ψ_k`. -/
+  eigen : ∀ k x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * Ψ k x + (∑ p : PlaquetteIndex L D,
+    hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (Ψ k) x = E k * Ψ k x
+  /-- The energies of one glueball are `E_0 + 3 a` up to the first order. -/
+  energy : ∀ k, k ≠ 0 → |E k - E 0 - 3 * a| ≤ K * θ
+  /-- The other gauge-invariant states have at least the energy `E_0 + (1 - K θ / a) a (3 + g)`. -/
+  gap : ∀ w ∈ invariantLinks b (hypercubicTorus L D),
+    ∀ z : ConfigL2 ((Fin D → ZMod L) × Fin D) κ,
+      (∀ x, z x = ((∑ e, a * ev (x e) : ℝ) : ℂ) * w x + (∑ p : PlaquetteIndex L D,
+        hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) w x) →
+      (∀ k, ⟪Ψ k, w⟫_ℂ = 0) →
+        (E 0 + (1 - K * (θ / a)) * (a * (3 + g))) * ‖w‖ ^ 2 ≤ (⟪w, z⟫_ℂ).re
+  /-- The states `Φ_p` are orthonormal. -/
+  basis_orthonormal : Orthonormal ℂ Φ
+  /-- The states `Φ_p` span the states of one glueball. -/
+  span_eq : Submodule.span ℂ (Set.range Φ) =
+    Submodule.span ℂ (Set.range fun k : Fin m ↦ Ψ k.succ)
+  /-- `H Φ_q = Σ_p t_{pq} Φ_p`. -/
+  basis_eigen : ∀ q x, ((∑ e, a * ev (x e) : ℝ) : ℂ) * Φ q x + (∑ p : PlaquetteIndex L D,
+    hb.magneticOperator (β p.2) (hypercubicSquares L D p).2.steps) (Φ q) x = ∑ p, t p q * Φ p x
+  /-- The matrix `t` is Hermitian. -/
+  isHermitian : t.IsHermitian
+  /-- The factors `λ_v` are phases. -/
+  norm_phase : ∀ v, ‖lam v‖ = 1
+  /-- The translation by `v` multiplies the ground state by `λ_v`. -/
+  shift_vacuum : ∀ v, relabelL2 (torusLinkShift v) (Ψ 0) = lam v • Ψ 0
+  /-- The translation by `v` maps `Φ_p` to `λ_v Φ_{p + v}`. -/
+  shift_basis : ∀ v p, relabelL2 (torusLinkShift v) (Φ p) = lam v • Φ (plaquetteShift v p)
+  /-- The matrix `t` is invariant under translations. -/
+  shift_matrix : ∀ v p q, t (plaquetteShift v p) (plaquetteShift v q) = t p q
+  /-- The diagonal of `t` is `E_0 + 3 a` up to the first order. -/
+  diagonal : ∀ p, ‖t p p - ((E 0 + 3 * a : ℝ) : ℂ)‖ ≤ K * θ
+  /-- **The hopping**: between different plaquettes `t` is `-(2 Re β_p) (2 Re β_q) / (21 a)` if they
+  have a common link and zero otherwise, up to the third order. -/
+  hopping : ∀ p q, p ≠ q → ‖t p q - (if Disjoint (hypercubicSquares L D p).2.links
+      (hypercubicSquares L D q).2.links then 0
+      else ((-(2 * (β p.2).re * (2 * (β q.2).re) / (21 * a)) : ℝ) : ℂ))‖ ≤
+    K * (θ ^ 3 / a ^ 2) * Real.exp (-((hypercubicNeighbours L D).dist p.1 q.1 / 4))
+
+end Pairs
+
+section Family
+
+variable [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)]
+  [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)] {μ : Measure (specialUnitaryGroup (Fin 2) ℂ)}
+  [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant] {ι : Type*} {d : ι → Type*}
+  [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+  {R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d} {κ : Type*} [Fintype κ] [DecidableEq κ]
+  {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))}
+
+/-- The band of one glueball in a given basis of the functions of a link. -/
+private theorem exists_isGlueballBand (hT : IsColourBasis T) {M : ℕ}
+    {b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))} {C l : ι → ℝ}
+    {o : Σ J, d J × d J} (hR : IsIrrepBasis R b) (hb : IsLinkBasis μ continuous_specialUnitaryHom
+      specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2)))
+    (hl : IsIrrepLabel b C l o.1 (fundamentalCasimir (Fin 2)) M) (D : ℕ) :
+    ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
+      ∀ {L : ℕ} [NeZero L] {β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ} {a θ : ℝ} {m : ℕ},
+        5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
+        m = Fintype.card (PlaquetteIndex L D) →
+        ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+          (E : Fin (m + 1) → ℝ)
+          (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+          (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+          hb.IsGlueballBand β a θ K g Ψ E Φ t lam := by
+  classical
+  have hgapT := hasLinkGap_specialUnitary hT
+  obtain ⟨A, A', g, hconj, hCA, hCA', hg0, hgc, hgap, hcard⟩ :=
+    exists_fundamental_pair le_rfl μ hT hb hR
+  have hcard' : ({A, A'} : Finset ι).card = 1 := hcard
+  obtain ⟨x₀, K, hx₀, hK, H⟩ := exists_covariant_glueball_basis hgapT.pos hR hb hl
+    (isTrivialIrrep_of_eq_algebraMap hR hb.vacuum) hb.finite hconj hg0 hgc hgap hCA hCA'
+    hT.sum_mul_self_eq_fundamentalCasimir D (S := Unit) (r := fun _ ↦ false)
+    (by rw [Fintype.card_unit]; convert hcard'.symm)
+    (fun L _ hL p s ↦ by
+      have : Fact (1 < L) := ⟨by omega⟩
+      exact norm_loopOperator_specialUnitary hb p _)
+    (fun L _ hL p s s' hss ↦ absurd (Subsingleton.elim s s') hss)
+  refine ⟨x₀, 3 * K, g, hx₀, by positivity, hg0, ?_⟩
+  intro L _ β a θ m hL ha hθ hθx hβ hm
+  have : Fact (1 < L) := ⟨by omega⟩
+  obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ :=
+    H hL ha hθ hθx hβ (m := m) (by rw [hm]; convert (mul_one _).symm)
+  have hc3' : 4 * fundamentalCasimir (Fin 2) = 3 := by
+    rw [fundamentalCasimir_two]; norm_num
+  have h16 := of_first_order (β := β) hb hT hL h15
+  have h15' := hopping_le (β := β) (a := a) (K := K) (K' := 3 * K) (y := θ ^ 3 / a ^ 2) (t := t)
+    (e := ((E 0 + 4 * a * fundamentalCasimir (Fin 2) : ℝ) : ℂ)) hb hT hgapT.pos hc3' hL ha
+    (by linarith) (by positivity) (fun i j ↦ by convert h16 i j)
+  obtain ⟨k1, k2, k3, k4⟩ := reindex_unit h6 h7 h8 h9
+  refine ⟨Ψ, E, fun p ↦ Φ (p, ()), .of fun p q ↦ t (p, ()) (q, ()), lam, ?_⟩
+  exact
+    { mem_invariantLinks := h1
+      orthonormal := h2
+      eigen := h3
+      energy := fun k hk ↦ energies_le hc3' ha hK hθ (h4 k hk)
+      gap := fun w hw z hz hk ↦ gap_le hc3' ha hK hθ hg0 (sq_nonneg _) (h5 w hw z hz hk)
+      basis_orthonormal := k1
+      span_eq := k2
+      basis_eigen := k3
+      isHermitian := k4
+      norm_phase := h11
+      shift_vacuum := h12
+      shift_basis := fun v p ↦ h13 v p ()
+      shift_matrix := fun v p q ↦ h14 v p () q ()
+      diagonal := fun p ↦ diagonal_le hc3' hK hθ (by rw [SimpleGraph.dist_self, Nat.cast_zero])
+        ((congrArg (fun z ↦ ‖t (p, ()) (p, ()) - z‖) (ite_eq_left rfl).symm).trans_le
+          (h10 (p, ()) (p, ())))
+      hopping := h15' }
+
+end Family
+
+/-- **The hopping of the glueball of `SU(2)`.** -/
+theorem exists_glueball_hopping
+    [MeasurableSpace (specialUnitaryGroup (Fin 2) ℂ)] [BorelSpace (specialUnitaryGroup (Fin 2) ℂ)]
+    (μ : Measure (specialUnitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
+    {ι : Type*} {d : ι → Type*} [∀ J, Fintype (d J)] [∀ J, DecidableEq (d J)]
+    (R : IrrepFamily (specialUnitaryGroup (Fin 2) ℂ) d) {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {T : κ → lieAlgebra (specialUnitaryHom (Fin 2))} (hT : IsColourBasis T) (D : ℕ) :
+    ∃ (b : Module.Basis (Σ J, d J × d J) ℂ (Space (specialUnitaryHom (Fin 2)))) (C : ι → ℝ)
+      (o : Σ J, d J × d J) (hb : IsLinkBasis μ continuous_specialUnitaryHom
+        specialUnitaryHom_mem_unitaryGroup T b (fun k ↦ C k.1) o (fundamentalCasimir (Fin 2))),
+      IsIrrepBasis R b ∧ ∃ x₀ K g : ℝ, 0 < x₀ ∧ 0 < K ∧ 0 < g ∧
+      ∀ {L : ℕ} [NeZero L] {β : {μν : Fin D × Fin D // μν.1 < μν.2} → ℂ} {a θ : ℝ} {m : ℕ},
+        5 ≤ L → 0 < a → 0 < θ → θ ≤ x₀ * a → (∀ q, ‖β q‖ ≤ θ) →
+        m = Fintype.card (PlaquetteIndex L D) →
+        ∃ (Ψ : Fin (m + 1) → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+          (E : Fin (m + 1) → ℝ)
+          (Φ : PlaquetteIndex L D → ConfigL2 ((Fin D → ZMod L) × Fin D) (Σ J, d J × d J))
+          (t : Matrix (PlaquetteIndex L D) (PlaquetteIndex L D) ℂ) (lam : (Fin D → ZMod L) → ℂ),
+          hb.IsGlueballBand β a θ K g Ψ E Φ t lam := by
+  classical
+  obtain ⟨b, C, l, o, hR, hb, hl⟩ := exists_isLinkBasis_irrep μ continuous_specialUnitaryHom
+    specialUnitaryHom_mem_unitaryGroup specialUnitaryHom_injective R hT
+      (hasLinkGap_specialUnitary hT)
+  exact ⟨b, C, o, hb, hR, exists_isGlueballBand hT hR hb hl D⟩
+
+end YangMills
+
+end LGT
+
+end
