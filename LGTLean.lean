@@ -1987,6 +1987,7 @@ import LGTLean.Reduction.EnergyParts
 import LGTLean.Reduction.EnergyStage
 import LGTLean.Reduction.EnergyStep
 import LGTLean.Reduction.ExternalCharge
+import LGTLean.Reduction.FalseVacuumTerms
 import LGTLean.Reduction.FamilyProjection
 import LGTLean.Reduction.FermionAverage
 import LGTLean.Reduction.FermionElimination.AuxiliaryModes
@@ -2116,8 +2117,10 @@ import LGTLean.Reduction.LocalTruncation
 import LGTLean.Reduction.LowEigenvectors
 import LGTLean.Reduction.LowSpaceClustering
 import LGTLean.Reduction.LowStateHeights
+import LGTLean.Reduction.MetastableDynamics
 import LGTLean.Reduction.NearVacuumEntropy
 import LGTLean.Reduction.NetExtension
+import LGTLean.Reduction.NormLocal
 import LGTLean.Reduction.OneComponentNorms
 import LGTLean.Reduction.OperatorEntropy
 import LGTLean.Reduction.OrderParameterValues

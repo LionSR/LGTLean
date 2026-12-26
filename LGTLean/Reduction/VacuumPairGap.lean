@@ -187,9 +187,10 @@ theorem IsPairStage.abs_inner_le (hs : IsPairStage h I J μ Sm Λ 𝒞 C c A u V
 
 variable {f : Finset 𝔼 → (B → ℝ) → B → ℝ}
 
-/-- The final stage: the interaction is transformed to a constant, a small remainder and an
-interaction that vanishes on the vacuum. -/
-private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
+/-- **The final stage**: the interaction is transformed to a constant, a small remainder and an
+interaction that vanishes on the vacuum. The transformation is quasi-local, and its inverse is
+quasi-local in the norm. -/
+theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace h I a q 𝒮 Sm 𝒞 n₀)
     (hp : IsVacuumPair h I J θ μ a q 𝒮 Sm Λ) (hC : IsExchange h I μ a q Sm 𝒞 C f) (hJ : 0 < J)
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hμ : 0 < μ) (hI : ∀ b, (I b).Nonempty) (hn₀ : 0 < n₀)
     (hκ : 0 < κ₀) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδκ : 16 * δ ≤ κ₀ / 2)
@@ -207,7 +208,8 @@ private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace
         ((E : ℂ) • 1 + W + ∑ X, withShift h I q V' d' X) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (4000 * (α / (θ * δ ^ 2))) U := by
+      IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (4000 * (α / (θ * δ ^ 2))) U ∧
+      IsNormLocal 𝒞 (κ₀ / 2) (κ₀ / 4) (4000 * (α / (θ * δ ^ 2))) (star U) ∧ κ₀ / 2 ≤ c := by
   have hv0 := hV.nonneg
   -- the first stage
   have hwδ := hw.one_add_card_mul hv0 hδ hδ1 hα0
@@ -260,7 +262,7 @@ private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace
         have : (0 : ℝ) < Fintype.card 𝔼 := by exact_mod_cast h0
         positivity
       exact ((hlim.eventually_le_const hη).and (hlim.eventually_le_const hP1)).exists
-  obtain ⟨U, R, E, V', K', d', v', r', k', hs', hR, hR0, hU, hF, hQ⟩ :=
+  obtain ⟨U, R, E, V', K', d', v', r', k', hs', hR, hR0, hU, hF, hQ, hN⟩ :=
     hst.exists_iterate h𝒞 hp hC hJ hθ hθ1 hμ hI hn₀ hδ hδ1 (c' := κ₀ / 2) (by positivity)
       (by linarith) (by positivity) hα0 hα hA n
   have hcn : 0 ≤ κ₀ / 2 + 8 * δ * (1 / 2) ^ n := by positivity
@@ -287,7 +289,8 @@ private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace
       weight := hs'.weight.mono (fun X ↦ mul_nonneg (by positivity) (hs'.bounded.nonneg X)) le_rfl
         hAle
       shift_weight := hs'.shift_weight.mono
-        (fun X ↦ mul_nonneg (by positivity) (hs'.shift_nonneg X)) le_rfl hAle }, ?_, hUV, hF, ?_⟩
+        (fun X ↦ mul_nonneg (by positivity) (hs'.shift_nonneg X)) le_rfl hAle }, ?_, hUV, hF, ?_,
+    ?_, by linarith [show (0 : ℝ) ≤ 8 * δ * (1 / 2) ^ n by positivity]⟩
   · rcases hη' with h0 | h0
     · -- the remainder on large sets
       have h1 : ‖R₀‖ ≤ P := by
@@ -311,6 +314,10 @@ private theorem exists_final_stage {κ₀ δ α η : ℝ} (h𝒞 : IsVacuumSpace
       (by linarith [show (0 : ℝ) ≤ 8 * δ * (1 / 2) ^ n by positivity]) ?_
     exact mul_le_of_le_one_right (by positivity)
       (by linarith [show (0 : ℝ) ≤ (1 / 2) ^ n by positivity])
+  · have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
+    have h2 : 0 ≤ δ * (1 / 2) ^ n := by positivity
+    refine (hN (κ₀ / 2) (by linarith) (by linarith)).mono (by linarith) ?_
+    exact mul_le_of_le_one_right (by positivity) (by linarith)
 
 /-- **A vacuum with a gap next to a false vacuum.** For all `κ₀ > 0` and `0 < θ ≤ 1` there are
 `a₀ > 0` and `C₀ ≥ 0` with `C₀ a₀ ≤ 1 / 4` and the following property. Let `h_b ≥ 0` be energies
@@ -386,7 +393,7 @@ theorem exists_vacuum_transform {κ₀ : ℝ} (hκ : 0 < κ₀) {θ : ℝ} (hθ 
     have h1 := hα.trans ((min_le_left _ _).trans (min_le_right _ _))
     rw [le_div_iff₀ (by positivity)] at h1
     rw [hαb]; linarith
-  obtain ⟨U, W, E, c, V', K', d', v', r', k', u', hc0, hs', hW, hU, hF, hQ⟩ :=
+  obtain ⟨U, W, E, c, V', K', d', v', r', k', u', hc0, hs', hW, hU, hF, hQ, -, -⟩ :=
     exists_final_stage h𝒞 hp hC hJ hθ hθ1 hμ hI hn₀ hκ hδ0 hδ1 (by rw [hδ]; linarith) hV hVs hVe
       hVg hw hα0 hα1 hα2 hη hη'
   rw [hαb] at hs'

@@ -4016,6 +4016,12 @@ law holds on the square torus with constants independent of the mass and the vol
 (`Examples/{PatternElectric,MassiveQuarkAreaLaw}.lean`, `LGT.YangMills.exists_areaLaw_mass_squareTorus`). Left: the comparison
 with the theorems for larger masses, which use holes at the vertices with a negative mass.
 
+The lifetime of the false vacuum (`Reduction/{NormLocal,FalseVacuumTerms,MetastableDynamics}.lean`), general theorems without
+a gauge theory: a state near the false vacuum is an exact eigenvector up to local terms that are exponentially small in the
+ratio of the wall energy to the mass (`LGT.PatternGap.exists_falseVacuum`), and the means of local operators in such a
+state change slowly, uniformly in the volume (`LGT.PatternGap.norm_inner_localDynamics_sub_le`). Left: the instance for
+quarks with a small mass.
+
 Massless quarks at positive temperature, record in
 [`conjectures/chiral_order_temperature.md`](conjectures/chiral_order_temperature.md): the mean density of walls is small at low
 temperature (`Examples/MasslessThermal.lean`). Tools for long-range order in `D ≥ 2`: reflection positivity for finite
