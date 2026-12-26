@@ -8,6 +8,7 @@ import LGTLean.Reduction.PatternVacua
 import LGTLean.Reduction.TwoPatterns
 import LGTLean.Reduction.TwoVacua
 import LGTLean.Reduction.VacuumExchangeSpace
+import LGTLean.Reduction.VacuumTransport
 
 /-!
 # One pattern
@@ -114,7 +115,10 @@ end Space
 phases of `H₀ = ∑_b h_b` and by the restrictions to finite sets that exhaust the configurations,
 and let `Δ₀` be a lower bound of `H₀` on the functions in `F` that vanish at `p`. With
 `η = 3 J |𝔼| e^{-κ₀ n₀ / 2}` and `2 η < (1 - C a) Δ₀` there is a normalized ground state in
-`F'` with the gap `(1 - C a) Δ₀ - 2 η` on `F`. -/
+`F'` with the gap `(1 - C a) Δ₀ - 2 η` on `F`. Moreover, for every configuration `x` there is a
+trial state with a mean energy above that of the ground state by at most
+`(1 + C a) ∑_b h_b(x) + 2 η`, in every closed subspace that contains `1_x` and is preserved by the
+local operators. -/
 theorem exists_isGappedGroundStateOn_of_pattern {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -137,13 +141,44 @@ theorem exists_isGappedGroundStateOn_of_pattern {κ₀ : ℝ} (hκ : 0 < κ₀) 
         Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
       η = 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) → 2 * η < (1 - C * a) * Δ₀ →
       ∃ Ω ∈ F', ∃ E : ℝ, IsGappedGroundStateOn F (fun x ↦ ∑ b, h b x) (∑ X, V X) Ω E
-        ((1 - C * a) * Δ₀ - 2 * η) := by
-  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_gap_observable hκ
+        ((1 - C * a) * Δ₀ - 2 * η) ∧
+        ∀ (F₁ : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F₁ : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F₁, T ψ ∈ F₁) → ∀ x, ketL2 x ∈ F₁ →
+          HasTrialState F₁ (fun x ↦ ∑ b, h b x) (∑ X, V X)
+            (E + (1 + C * a) * ∑ b, h b x + 2 * η) := by
+  obtain ⟨a₀, C, ha₀, hC, hCa', H⟩ := exists_transform hκ
+  have hCa : C * a₀ ≤ 1 := hCa'.trans (by norm_num)
   refine ⟨a₀, C, ha₀, hC, hCa, ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha p F F' d' S D Δ₀ η hpat
     hFF hFc hFc' hpF hF𝒞 hF𝒞' hphase hphase' hd' hdd hFS hD hDmono hDex hDF hΔ₀ hgap hη hηΔ
-  obtain ⟨U, E, hU, hUF, hlb, hlow, hUgap, -, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  rw [← hη] at hlb hlow hUgap
+  obtain ⟨U, E, hU, hUF, hlow, hform, hstar, -, -⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  rw [← hη] at hlow hform
+  have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
+    rcases hh b x with h0 | h0
+    exacts [h0.ge, hJ.le.trans h0]
+  have hCa1 : 0 ≤ 1 - C * a := by
+    linarith [(mul_le_mul_of_nonneg_left ha hC).trans hCa]
+  have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := ContinuousLinearMap.norm_map_of_mem_unitary hU
+  have hlb : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+      (E - η) * ‖ψ‖ ^ 2 ≤ (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re := fun ψ φ hφ ↦ by
+    have h1 : 0 ≤ (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 :=
+      mul_nonneg hCa1 (tsum_nonneg fun x ↦
+        mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _))
+    linarith [(hform ψ φ hφ).2.1]
+  have hUgap : ∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)) (Δ₀ : ℝ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+      (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → 0 ≤ Δ₀ →
+      (∀ χ ∈ F, (∀ x, (∀ b, h b x = 0) → χ x = 0) →
+        Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+          Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      ∀ ψ ∈ F, (∀ x, (∀ b, h b x = 0) → U ψ x = 0) → ∀ φ : ConfigL2 𝔼 κ,
+        (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+        (E + (1 - C * a) * Δ₀ - η) * ‖ψ‖ ^ 2 ≤ (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re :=
+    fun F Δ₀ hFc hF' _ hgap ψ hψF hψ φ hφ ↦ by
+      obtain ⟨h1, h2, -⟩ := hform ψ φ hφ
+      have h3 := hgap (U ψ) (hUF F hFc hF' ψ hψF) hψ h1
+      rw [hUnorm] at h3
+      have h4 := mul_le_mul_of_nonneg_left h3 hCa1
+      linarith
   have hU1 : ∀ ψ, U (star U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU).2
   have hadj : ∀ ψ φ, ⟪star U ψ, φ⟫_ℂ = ⟪ψ, U φ⟫_ℂ := fun ψ φ ↦
     ContinuousLinearMap.adjoint_inner_left U φ ψ
@@ -209,13 +244,35 @@ theorem exists_isGappedGroundStateOn_of_pattern {κ₀ : ℝ} (hκ : 0 < κ₀) 
     have h1 := hΨ'.orthonormal.1 ()
     rw [← hc, h0, zero_smul, norm_zero] at h1
     exact zero_ne_one h1
-  refine ⟨Ψ (), ?_, E₁ (), ⟨hΨ.mem (), hΨ.orthonormal.1 (), hΨ.eigen (), fun y hy hfin h0 ↦ ?_⟩⟩
+  refine ⟨Ψ (), ?_, E₁ (), ⟨hΨ.mem (), hΨ.orthonormal.1 (), hΨ.eigen (), fun y hy hfin h0 ↦ ?_⟩,
+    fun F₁ hF₁c hF₁ x hx ↦ ?_⟩
   · have h1 : Ψ () = c⁻¹ • Ψ' () := by
       rw [← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
     rw [h1]
     exact Submodule.smul_mem _ _ (hΨ'.mem ())
   · refine le_trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) (hΨ.gap y hy hfin fun _ ↦ h0)
     linarith [hΨ.energy_le ()]
+  · -- a trial state
+    classical
+    obtain ⟨φ, hφ⟩ := exists_diag_of_finite (d := fun x ↦ ∑ b, h b x) (z := (ketL2 x :
+      ConfigL2 𝔼 κ)) ((Set.finite_singleton x).subset fun y hy ↦ by
+        by_contra h0
+        refine hy ?_
+        rw [ketL2_apply]
+        exact ite_eq_right fun h1 ↦ h0 h1)
+    obtain ⟨φ', hφ'⟩ := hstar _ φ hφ
+    have h1 : ‖star U (ketL2 x)‖ = 1 := by
+      rw [ContinuousLinearMap.norm_map_of_mem_unitary (Unitary.star_mem hU),
+        LocalCutoff.norm_ketL2_eq_one]
+    refine ⟨star U (ketL2 x), star_apply_mem_of_forall h𝒞.star_mem hUF hF₁c hF₁ _ hx, h1, φ', hφ',
+      ?_⟩
+    have h2 := (hform _ φ' hφ').2.2
+    have h3 : ∑' y, (∑ b, h b y) * ‖U (star U (ketL2 x)) y‖ ^ 2 = ∑ b, h b x := by
+      rw [hU1, tsum_eq_single x fun y hy ↦ by rw [ketL2_apply, ite_eq_right hy]; simp, ketL2_apply,
+        ite_eq_left rfl]
+      simp
+    rw [h1, h3, one_pow, mul_one, mul_one] at h2
+    linarith [hΨ.le_energy ()]
 
 end PatternGap
 

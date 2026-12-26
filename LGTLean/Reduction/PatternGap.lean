@@ -562,7 +562,8 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
 operator `U` and a number `E` such that `U` preserves the closed spaces that all `𝒞_X` preserve, `H`
 is `E` up to `η` on the functions that `U` maps to the functions on the patterns, `U` is
 quasi-local and nearly local, and
-`(1 - C a) ⟨U ψ, H₀ U ψ⟩ ≤ ⟨ψ, H ψ⟩ - E ‖ψ‖² + η ‖ψ‖²` in the domain of `H`. -/
+`(1 - C a) ⟨U ψ, H₀ U ψ⟩ - η ‖ψ‖² ≤ ⟨ψ, H ψ⟩ - E ‖ψ‖² ≤ (1 + C a) ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the
+domain of `H`, which `U*` preserves. -/
 theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
     ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
@@ -582,7 +583,12 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
           Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
           (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
             (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 +
+              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2 ∧
+          (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 ≤
+            (1 + C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
               3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+          ∃ φ' : ConfigL2 𝔼 κ, ∀ x, φ' x = (∑ b, h b x : ℝ) * (star U ψ) x) ∧
         IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U := by
   -- the constants
   set m : ℝ := min κ₀ 1 with hm
@@ -712,7 +718,9 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
   have hform : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
       Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
       (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 ≤
-        (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 := by
+        (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 ∧
+      (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 ≤
+        (1 + C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + 3 * P * ‖ψ‖ ^ 2 := by
     intro ψ φ hφ
     set χ := U ψ with hχ
     set ξ := U φ + U ((∑ X, V X) ψ) - ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W +
@@ -756,10 +764,11 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
       h2.trans (mul_le_mul_of_nonneg_right hA' hD0)
     have h9 := neg_abs_le (⟪χ, W χ⟫_ℂ).re
     have h10 := neg_abs_le (⟪χ, (∑ X, V' X) χ⟫_ℂ).re
-    refine ⟨hχsum.summable, ?_⟩
-    rw [h3, ← hn2]
-    linarith
+    have h11 := le_abs_self (⟪χ, W χ⟫_ℂ).re
+    have h12 := le_abs_self (⟪χ, (∑ X, V' X) χ⟫_ℂ).re
+    refine ⟨hχsum.summable, ?_, ?_⟩ <;> rw [h3, ← hn2] <;> linarith
   refine ⟨U, E₀, hU.mem_unitary, hF, fun ψ hψ ↦ ?_, fun ψ φ hφ ↦ by rw [hη]; exact hform ψ φ hφ,
+    hU.exists_star,
     (hQ.mono_left (by linarith [hc34, hm0])).mono (by
       have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
       nlinarith) ?_, hN.mono ?_⟩
@@ -862,7 +871,7 @@ theorem exists_gap_observable {κ₀ : ℝ} (hκ : 0 < κ₀) :
   obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform hκ
   refine ⟨a₀, C, ha₀, hC, hCa.trans (by norm_num), ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
-  obtain ⟨U, E, hU, hF, hlow, hform, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
+  obtain ⟨U, E, hU, hF, hlow, hform, -, hQ, hN⟩ := H hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
   have ha1 : C * a ≤ 1 / 4 := (mul_le_mul_of_nonneg_left ha hC).trans hCa
   have hCa0 : 0 ≤ C * a := mul_nonneg hC ha0
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
@@ -881,15 +890,15 @@ theorem exists_gap_observable {κ₀ : ℝ} (hκ : 0 < κ₀) :
     have h1 : 0 ≤ (1 - C * a) * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 :=
       mul_nonneg (by linarith) (tsum_nonneg fun x ↦
         mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _))
-    linarith [(hform ψ φ hφ).2]
+    linarith [(hform ψ φ hφ).2.1]
   · -- the gap
-    obtain ⟨h1, h2⟩ := hform ψ φ hφ
+    obtain ⟨h1, h2, -⟩ := hform ψ φ hφ
     have h3 := hgap (U ψ) (hF F hFc hF' ψ hψF) hψ h1
     rw [hUnorm] at h3
     have h4 := mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ 1 - C * a)
     linarith
   · -- the local observables
-    obtain ⟨hD, hDle⟩ := hform ψ φ hφ
+    obtain ⟨hD, hDle, -⟩ := hform ψ φ hφ
     set χ := U ψ with hχ
     set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hDdef
     set Y := (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 + η * ‖ψ‖ ^ 2 with hY

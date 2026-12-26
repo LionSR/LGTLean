@@ -30,7 +30,7 @@ arrangements: `μ_c = M + 2 d t²/D + O(θ³)`, in the interval of section 1.
 The proof uses that a link gains `t²(N - n_x)/D`, linear in the number `n_x` of quarks at its end in `A`, and that the number of quarks commutes with the Schrieffer–Wolff rotation. So for `μ < μ₂` the ground state has at most
 `O(θ³/(μ₂ - μ))` added quarks per vertex, and for `μ > μ₂` at most `O(θ³/(μ - μ₂))` are missing in the filled lattice (`sub_le_of_isMin`, `sub_le_of_isMin_filled`): up to any fixed error of the density, the whole change takes place in a window of size `θ³`.
 
-**Not proved**: the lower bound with the error `O(θ³) N B` instead of `O(θ³)|V|`, which would give the energy of a few baryons in a large volume. It needs that the energy of the vacuum cancels exactly.
+**Not proved**: the lower bound with the error `O(θ³) N B` instead of `O(θ³)|V|`, which would give the energy of a few baryons in a large volume. It needs that the energy of the vacuum cancels exactly. For `N ≥ 3`, equal `|t_e|` and up to `|V|/(4d)` baryons this is now done, with a smaller error: `exists_vacuum_up_to_onset`, section 5.
 
 ## 3. Fourth order: repulsion
 
@@ -124,6 +124,12 @@ and `ε` only, such that under the hypotheses of the theorem above, with `Δ = m
 - for `x_{2d-1} + w ≤ μ ≤ M + δ₀Δ` the same with `2n₀ = N|V|` quarks and the gap `(1 - ε) N (μ - x_{2d-1})`;
 - `E(N₁) - μN₁` has its only minimum at `n₀` for all `-(M - δ₀Δ) < μ ≤ μ_c - w`, and at `N|V|` for all `μ ≥ x_{2d-1} + w`; the corners of the staircase hold with the same `μ_c`.
 
+- **the mass of the baryon**: `|E(n₀ + NB) - E(n₀) - NBμ_c| ≤ 2NBw` for all `B ≤ |V|/(4d)`, uniformly in `L`, without a factor `|V|`.
+
+So at strong coupling and with heavy quarks the baryon has the mass `Nμ_c` up to `2Nw`, and the binding energy of `B` baryons is at most `4NBw`. That is small against the repulsion `W` of two baryons with a common neighbour, but a weak binding of the order `w` is not excluded.
+The lower bound is the first item at `μ = μ_c - w`. For the upper bound the transformation of the second problem is applied to a filling with `B` full vertices without a common neighbour (part of the filling with `n_z = 1`); its mean energy is above that of the vacuum by at most
+`1 + ε` times `NB(μ_c - μ)`, and `εN(μ_c - μ)` (`LGT.YangMills.MatterSites.exists_uniform_groundState`, `exists_filling_of_card`). `B = |V|/(4d)` is the first plateau.
+
 The hypotheses become stronger when `x₀` decreases, so `x₀` can be taken with `C₀x₀ ≤ ε`; then `w ≤ εW`. The condition `θ⁵/Δ⁴ ≤ x₀W` holds for small `θ/Δ` if `θ ≤ 2τ` and `M/σ` is bounded from above and below. The gap is that on the gauge-invariant
 states; on all states a gap is known for `|μ| ≤ M - δ` and `μ ≥ M + δ` only.
 
@@ -149,8 +155,7 @@ The steps of the proof of the densities:
 8. The second order of `κ₁`, and no third order: a coupling that occurs once averages to zero over the centre, and the energy of one hopping term does not depend on the phase of its amplitude
    (`LGT.PatternGap.lowWords_sum_eq`, `LGT.YangMills.MatterSites.abs_oneFilled_sub_second_le`).
 
-**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; the energy
-of a few baryons with an error that is not proportional to the volume.
+**Open.** The fourth-order term of `μ_c`, which is of the size of the steps; `d = 1`: a crystal with two ground states and a gap at `k = 1` (section 6 has a proof on paper); for `d ≥ 2` which of the many fillings are selected by higher orders; the density at the steps; whether baryons attract each other at the order `w`.
 
 ## 6. The crystal for `d = 1`, `k = 1`: a proof on paper
 
