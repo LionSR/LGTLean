@@ -1,6 +1,6 @@
 # A first-order quantum phase transition for gauge groups of large order: an assessment
 
-**Status.** Assessment on paper, December 2026. **Nothing in this note is in Lean**, except what is cited with a name. Section 2 is a complete short proof on paper. Section 3 is a sketch: the counting is done, the uniform bounds are not written out. No independent reader has checked it.
+**Status.** December 2026. **Section 2 is proved in Lean**, for every finite group. Section 3, the jump at finite `q`, is a sketch on paper, and nothing of it is in Lean. No independent reader has checked section 3.
 
 **Verdict.** The target is within reach, in this form: *for large `q` the ground-state energy per area is not differentiable at one value of `a/b`, and its slope jumps by nearly its largest possible value.* That both phases with their gaps and degeneracies are stable **up to** the transition is a separate and much larger problem, see section 4.
 
@@ -14,15 +14,24 @@
 
 ## 2. The easy part: the limit of large `q`
 
-**Proposition (paper).** For every finite group, `L ≥ 2`, and all states, gauge invariant or not, the lowest energy satisfies
+**Proposition (Lean: `LGT.GroupElement.exists_groundEnergy_large_group`, `Examples/LargeGroupCrossover.lean`).** For every finite group, `L ≥ 2` and `a, b ≥ 0`, the lowest energy `E₀` of the gauge-invariant states satisfies
 
-`min(2a, b) - √(2ab/q) ≤ E₀/L² ≤ min(2a, b)`.
+`min(2a, b) - √(2ab/q) ≤ E₀/L² ≤ min(2a, b)`,
+
+and the lower bound holds for every eigenvector, gauge invariant or not.
 
 *Proof.* The upper bound is that of the trial states. For the lower one write `H = Σ_p [2a + b - (b Q_p + (a/2) Σ_{e ∈ p} P_e)]`, since each link is in two plaquettes. Let `S = ½ Σ_{e ∈ p} P_e`; the four `P_e` commute, so `0 ≤ S ≤ 2`. Since `Q_p P_e Q_p = Q_p/q`, we have `Q_p S Q_p = (2/q) Q_p`. For positive operators `‖A + B‖ ≤ max(‖A‖, ‖B‖) + ‖A^{1/2} B^{1/2}‖`; with `A = bQ_p`, `B = aS` the last term is `√(ab) ‖Q_p S^{1/2}‖ = √(2ab/q)`. ∎
 
 (Checked numerically for one plaquette and `ℤ_q`, `q = 2, …, 5`: the bound holds, with equality for `b = 2a`. The norm inequality is due to F. Kittaneh, as quoted by D. Popovici and Z. Sebestyén, J. Operator Theory 56 (2006).)
 
-`E₀/L²` is concave in `a`. So its slope is within `O(q^{-1/2}/η)` of `2` for `a < b/2 - η` and of `0` for `a > b/2 + η`, for every `L`. **This gives a sharp crossover of a width that vanishes for `q → ∞`, for abelian and nonabelian groups. It does not give a transition at finite `q`**, since the slope could still be continuous.
+**Corollary (Lean: `LGT.GroupElement.excited_of_lt`, `LGT.GroupElement.excited_of_gt`).** In every gauge-invariant ground state, for every `L ≥ 2`, let `x = Σ_e ⟨1 - P_e⟩/L²` and `y = Σ_p ⟨1 - Q_p⟩/L²`.
+
+* For `2a < b`: `x ≥ 2 - 2b/(√q (b - 2a))` and `y ≤ 2a/(√q (b - 2a))`.
+* For `2a > b`: `x ≤ 2b/(√q (2a - b))` and `y ≥ 1 - 2a/(√q (2a - b))`.
+
+*Proof.* `a x + b y ≤ min(2a, b)` in the ground state, and by the lower bound of the form `a' x + b' y ≥ min(2a', b') - √(2a'b'/q)` for **all** couplings. Take `a' = b/2, b' = b` for `x` and `a' = a, b' = 2a` for `y`. ∎
+
+Where the energy is differentiable, `x` is its slope in `a` per plaquette (Hellmann–Feynman; not in Lean, where the statement is on `x` itself). So for a given accuracy `ε` the slope goes from above `2 - ε` to below `ε` in a window of the width `O(b/(ε√q))` about `a = b/2`. **This is a crossover that becomes sharp for `q → ∞`, for abelian and nonabelian groups. It is not a transition at finite `q`**: the slope could still be continuous.
 
 ## 3. A jump at finite `q`
 
@@ -40,7 +49,7 @@
 
 **Which version first?** Finite `L` with `u → ∞` first is the wrong order: at fixed `L` the ground state is unique as an eigenvector of the Potts model for all `a`, the crossing is avoided, and the law on a long cylinder has domain walls. The cube with `u ∝ L` avoids this and still gives the ground-state energy per area.
 
-**What has to be built.** (1) The Proposition: short, and useful alone. (2) Reflection positivity of the law at the times `nτ`; the present `LGT.IsReflectedLaw` is for product kernels, so the marginal of a model with a small time step has to be taken. (3) The counting above for a small time step, uniformly in it: the main work, and the only place where an error could be hidden, in particular the combination of the entropy of the interfaces with the small powers of `q`. (4) The limit `L → ∞` and concavity. I expect (3) to be comparable with `Net/PottsCounting.lean` several times over.
+**What has to be built.** (1) The Proposition: done. (2) Reflection positivity of the law at the times `nτ`; the present `LGT.IsReflectedLaw` is for product kernels, so the marginal of a model with a small time step has to be taken. (3) The counting above for a small time step, uniformly in it: the main work, and the only place where an error could be hidden, in particular the combination of the entropy of the interfaces with the small powers of `q`. (4) The limit `L → ∞` and concavity. I expect (3) to be comparable with `Net/PottsCounting.lean` several times over.
 
 ## 4. What this does not give
 
