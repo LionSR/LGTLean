@@ -273,6 +273,14 @@ their publishers. The top-level `LICENSE` does not apply to them.
 | [arXiv:2602.22515v1](https://arxiv.org/abs/2602.22515v1) | Confined and Deconfined Phases of Qubit Regularized Lattice Gauge Theories | Shailesh Chandrasekharan | `paper.tex` | CC BY 4.0 |
 | [arXiv:2607.06050v2](https://arxiv.org/abs/2607.06050v2) | Genuine Multi-Entropy in the Toric Code | Sriram Akella, Norihiro Iizuka, Akihiro Miyata | `main.tex` | non-exclusive-distrib 1.0 |
 | [arXiv:2612.15680v1](https://arxiv.org/abs/2612.15680v1) | Collapse of Genuine Multi-Entropy in Gaussian States | Hugo A. Camargo, Norihiro Iizuka, Mitsuhiro Nishida | `GM_Gaussianv1.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2004.00096v3](https://arxiv.org/abs/2004.00096v3) | Kinetically constrained freezing transition in a dipole-conserving system | A. Morningstar, V. Khemani, D. A. Huse | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2210.02469v1](https://arxiv.org/abs/2210.02469v1) | Exact solution for the filling-induced thermalization transition in a 1D fracton system | C. Pozderac, S. Speck, X. Feng, D. A. Huse, B. Skinner | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2210.15607v2](https://arxiv.org/abs/2210.15607v2) | Hilbert space fragmentation and slow dynamics in particle-conserving quantum East models | P. Brighi, M. Ljubotina, M. Serbyn | `far-East-Scipost.tex` | CC BY-NC-SA 4.0 |
+| [arXiv:2307.01993v1](https://arxiv.org/abs/2307.01993v1) | Freezing transition in particle-conserving East model | C. Wang, Z.-C. Yang | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2409.15943v2](https://arxiv.org/abs/2409.15943v2) | Aspects of Hilbert space fragmentation in the quantum East model: fragmentation, subspace-restricted quantum scars, and effects of density-density interactions | M. Ganguli, S. Aditya, D. Sen | `Eastmodelv3.tex` | CC BY 4.0 |
+| [arXiv:2501.13930v1](https://arxiv.org/abs/2501.13930v1) | Exponentially slow thermalization in 1D fragmented dynamics | C. Wang, S. Balasubramanian, Y. Han, E. Lake, X. Chen, Z.-C. Yang | `main.tex` | non-exclusive-distrib 1.0 |
+| [arXiv:2503.09452v2](https://arxiv.org/abs/2503.09452v2) | Diagnostics of Hilbert space fragmentation, freezing transition, and its effects in the family of quantum East models involving varying range of constraints | S. Aditya | `main_v3.tex` | CC BY 4.0 |
+| [arXiv:2604.15820v1](https://arxiv.org/abs/2604.15820v1) | Hilbert Space Fragmentation and Gauge Symmetry | T. Budde, M. Kristć Marinković, J. C. Pinto Barros | `main.tex` | CC BY 4.0 |
 
 arXiv:2410.18947, arXiv:2206.08909 and arXiv:2110.06942 are published under CC BY 4.0 and could be vendored with
 attribution; they are kept link only so that the directory has one rule.
