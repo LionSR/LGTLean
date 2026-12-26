@@ -617,164 +617,206 @@ private theorem transform_size {m δ a : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (ha0
   · linarith [mul_nonneg h2 h1]
   · linarith [mul_nonneg (by linarith : 0 ≤ 16 * a) h1]
 
-/-- **The energy after the transformation.** Let `U (H₀ + A) U* = H₀ + E + W + ∑_X V'_X`, where
-`H₀ = ∑_b h_b`, `‖W‖ ≤ η`, the `V'_X` vanish on the patterns of `X`, and their sum has the bound `r`
-relative to `H₀`. Then `H₀ + A` is `E` up to `η` on the functions that `U` maps to the patterns, and
-`|⟨ψ, (H₀ + A) ψ⟩ - E ‖ψ‖² - ⟨U ψ, H₀ U ψ⟩| ≤ r ⟨U ψ, H₀ U ψ⟩ + η ‖ψ‖²` in the domain. -/
-private theorem low_and_form_of_isEquivalent {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-    [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} (hpos : ∀ b x, 0 ≤ h b x)
-    {U A W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
-    {E η r : ℝ} (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U A ((E : ℂ) • 1 + W + ∑ X, V' X))
-    (hWn : ‖W‖ ≤ η) (hP : ∀ X, V' X * patternCut h I X = 0)
-    (hV' : ∀ χ : ConfigL2 𝔼 κ, Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
-      |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ r * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2) :
-    (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
-      ∀ x, (∑ b, h b x : ℝ) * ψ x + A ψ x = E * ψ x + φ x) ∧
-    ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
-      Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
-      |(⟪ψ, φ + A ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
-        r * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2 := by
-  classical
+/-- The functions that the transformation maps to the patterns, if the transformed terms vanish on
+the patterns and the rest is small. -/
+private theorem low_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {U W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E₀ η : ℝ}
+    (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E₀ : ℂ) • 1 + W + ∑ X, V' X))
+    (hWn : ‖W‖ ≤ η) (hVP : ∀ X, V' X * patternCut h I X = 0) {ψ : ConfigL2 𝔼 κ}
+    (hψ : ∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) : ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
+      ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E₀ * ψ x + φ x := by
   have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU₁.mem_unitary).1
   have hUin : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
     rw [← ContinuousLinearMap.adjoint_inner_right]
     exact congrArg _ (hU2 φ)
   have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := fun ψ ↦ by
     rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, hUin]
-  refine ⟨fun ψ hψ ↦ ?_, fun ψ φ hφ ↦ ?_⟩
-  · -- the low space
-    have hV0 : (∑ X, V' X) (U ψ) = 0 := by
-      rw [_root_.sum_apply]
-      refine Finset.sum_eq_zero fun X _ ↦ ?_
-      have h1 : patternCut h I X (U ψ) = U ψ := lp.ext (funext fun x ↦ by
-        rw [patternCut, labelCut_apply]
-        split_ifs with hx
-        · rfl
-        · obtain ⟨b, hb⟩ := Function.ne_iff.1 hx
-          refine (hψ x ⟨b, fun h0 ↦ hb ?_⟩).symm
-          rw [energyLabel, h0, ite_self]; rfl)
-      rw [← h1]
-      exact DFunLike.congr_fun (hP X) (U ψ)
-    have h1 := hU₁.star_apply (χ := U ψ) (ξ := 0) fun x ↦ by
-      by_cases hx : ∃ b, h b x ≠ 0
-      · rw [hψ x hx, mul_zero]; rfl
-      · push Not at hx
-        simp [hx]
-    refine ⟨star U (W (U ψ)), ?_, fun x ↦ ?_⟩
-    · have h2 : ‖star U‖ ≤ 1 := by rw [norm_star]; exact norm_le_one_of_mem_unitary hU₁.mem_unitary
-      calc ‖star U (W (U ψ))‖ ≤ ‖star U‖ * ‖W (U ψ)‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ ‖W (U ψ)‖ := mul_le_of_le_one_left (norm_nonneg _) h2
-        _ ≤ ‖W‖ * ‖U ψ‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ η * ‖ψ‖ := by
-            rw [hUnorm]; exact mul_le_mul_of_nonneg_right hWn (norm_nonneg _)
-    · have h2 := h1 x
-      rw [hU2, zero_add] at h2
-      rw [h2]
-      have h3 : ((E : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W + ∑ X, V' X) (U ψ) =
-          (E : ℂ) • U ψ + W (U ψ) := by
-        change (E : ℂ) • U ψ + W (U ψ) + (∑ X, V' X) (U ψ) = _
-        rw [hV0, add_zero]
-      rw [h3, map_add, map_smul, hU2]
-      rfl
-  · -- the energy of the transformed state
-    set χ := U ψ with hχ
-    set ξ := U φ + U (A ψ) - ((E : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W +
-      ∑ X, V' X) χ with hξ
-    have hξd : ∀ x, ξ x = (∑ b, h b x : ℝ) * χ x := fun x ↦ by
-      have h1 := hU₁.isConjugate ψ φ hφ x
-      rw [hξ, lp.coeFn_sub, Pi.sub_apply, h1]
-      ring
-    have hχsum : HasSum (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) (⟪χ, ξ⟫_ℂ).re := by
-      have h1 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) χ ξ)
-      refine h1.congr_fun fun x ↦ ?_
-      rw [hξd x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-        ← Complex.ofReal_mul, Complex.ofReal_re]
-    have h2 := hV' χ hχsum.summable
-    have hn2 : ‖χ‖ = ‖ψ‖ := hUnorm ψ
-    set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hD
-    have hD0 : 0 ≤ D := tsum_nonneg fun x ↦
-      mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)
-    have h3 : (⟪ψ, φ + A ψ⟫_ℂ).re = D + E * ‖χ‖ ^ 2 + (⟪χ, W χ⟫_ℂ).re +
-        (⟪χ, (∑ X, V' X) χ⟫_ℂ).re := by
-      have h4 : U (φ + A ψ) =
-          ξ + ((E : ℂ) • χ + W χ + (∑ X, V' X) χ) := by
-        rw [map_add, hξ]
-        change _ = _ - ((E : ℂ) • χ + W χ + (∑ X, V' X) χ) + _
-        rw [sub_add_cancel]
-      rw [← hUin, h4, inner_add_right, inner_add_right, inner_add_right, inner_smul_right,
-        inner_self_eq_norm_sq_to_K, Complex.add_re, Complex.add_re, Complex.add_re,
-        ← hχsum.tsum_eq]
-      have h5 : ((E : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re = E * ‖χ‖ ^ 2 := by
-        rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
-      change _ + (((E : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re + _ + _) = _
-      rw [h5]
-      ring
-    have h6 : |(⟪χ, W χ⟫_ℂ).re| ≤ η * ‖χ‖ ^ 2 := by
-      refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
-      calc ‖χ‖ * ‖W χ‖ ≤ ‖χ‖ * (η * ‖χ‖) := mul_le_mul_of_nonneg_left
-            ((W.le_opNorm χ).trans (mul_le_mul_of_nonneg_right hWn (norm_nonneg _)))
-              (norm_nonneg _)
-        _ = _ := by ring
-    have h7 : |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ r * D :=
-      h2
-    obtain ⟨h9, h9'⟩ := abs_le.1 h6
-    obtain ⟨h10, h10'⟩ := abs_le.1 h7
-    refine ⟨hχsum.summable, ?_⟩
-    rw [h3, ← hn2, abs_le]
-    constructor <;> linarith
+  have hV0 : (∑ X, V' X) (U ψ) = 0 := by
+    rw [_root_.sum_apply]
+    refine Finset.sum_eq_zero fun X _ ↦ ?_
+    have h1 : patternCut h I X (U ψ) = U ψ := lp.ext (funext fun x ↦ by
+      rw [patternCut, labelCut_apply]
+      split_ifs with hx
+      · rfl
+      · obtain ⟨b, hb⟩ := Function.ne_iff.1 hx
+        refine (hψ x ⟨b, fun h0 ↦ hb ?_⟩).symm
+        rw [energyLabel, h0, ite_self]; rfl)
+    rw [← h1]
+    exact DFunLike.congr_fun (hVP X) (U ψ)
+  have h1 := hU₁.star_apply (χ := U ψ) (ξ := 0) fun x ↦ by
+    by_cases hx : ∃ b, h b x ≠ 0
+    · rw [hψ x hx, mul_zero]; rfl
+    · push Not at hx
+      simp [hx]
+  refine ⟨star U (W (U ψ)), ?_, fun x ↦ ?_⟩
+  · have h2 : ‖star U‖ ≤ 1 := by
+      rw [norm_star]; exact norm_le_one_of_mem_unitary hU₁.mem_unitary
+    calc ‖star U (W (U ψ))‖ ≤ ‖star U‖ * ‖W (U ψ)‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ ‖W (U ψ)‖ := mul_le_of_le_one_left (norm_nonneg _) h2
+      _ ≤ ‖W‖ * ‖U ψ‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ η * ‖ψ‖ := by
+          rw [hUnorm]; exact mul_le_mul_of_nonneg_right hWn (norm_nonneg _)
+  · have h2 := h1 x
+    rw [hU2, zero_add] at h2
+    rw [h2]
+    have h3 : ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W + ∑ X, V' X) (U ψ) =
+        (E₀ : ℂ) • U ψ + W (U ψ) := by
+      change (E₀ : ℂ) • U ψ + W (U ψ) + (∑ X, V' X) (U ψ) = _
+      rw [hV0, add_zero]
+    rw [h3, map_add, map_smul, hU2]
+    rfl
 
-/-- **The properties of the transformation** `U` of `LGT.PatternGap.exists_transform_two_sided`,
-with the energy `E`, the error `η` and the size `r`. -/
-structure IsTransform {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼] [Fintype B]
-    (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ)
-    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
-    (V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (κ₀ η r : ℝ)
-    (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ) : Prop where
-  mem_unitary : U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
-  /-- `U` preserves the closed spaces that all `𝒞_X` preserve. -/
-  map_mem : ∀ F : Submodule ℂ (ConfigL2 𝔼 κ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
-    (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F
-  /-- The operator is `E` up to `η` on the functions that `U` maps to the patterns. -/
-  low : ∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
-    ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x
-  /-- The form of the operator. -/
-  form : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+/-- The energy of the transformed state, if the transformed terms are small relative to it. -/
+private theorem form_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {U W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E₀ η r : ℝ}
+    (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E₀ : ℂ) • 1 + W + ∑ X, V' X))
+    (hWn : ‖W‖ ≤ η) (hpos : ∀ b x, 0 ≤ h b x)
+    (hV'b : ∀ χ : ConfigL2 𝔼 κ, Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
+      |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ r * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2)
+    {ψ φ : ConfigL2 𝔼 κ} (hφ : ∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) :
     Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
-    |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
-      r * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2
-  isQuasiLocal : IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) r U
-  isNearlyLocal : IsNearlyLocal 𝒞 r U
+      |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+        r * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2 := by
+  have hU2 : ∀ ψ, star U (U ψ) = ψ := DFunLike.congr_fun (Unitary.mem_iff.1 hU₁.mem_unitary).1
+  have hUin : ∀ ψ φ, ⟪U ψ, U φ⟫_ℂ = ⟪ψ, φ⟫_ℂ := fun ψ φ ↦ by
+    rw [← ContinuousLinearMap.adjoint_inner_right]
+    exact congrArg _ (hU2 φ)
+  have hUnorm : ∀ ψ, ‖U ψ‖ = ‖ψ‖ := fun ψ ↦ by
+    rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, hUin]
+  set χ := U ψ with hχ
+  set ξ := U φ + U ((∑ X, V X) ψ) - ((E₀ : ℂ) • (1 : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) + W +
+    ∑ X, V' X) χ with hξ
+  have hξd : ∀ x, ξ x = (∑ b, h b x : ℝ) * χ x := fun x ↦ by
+    have h1 := hU₁.isConjugate ψ φ hφ x
+    rw [hξ, lp.coeFn_sub, Pi.sub_apply, h1]
+    ring
+  have hχsum : HasSum (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) (⟪χ, ξ⟫_ℂ).re := by
+    have h1 := Complex.hasSum_re (lp.hasSum_inner (𝕜 := ℂ) χ ξ)
+    refine h1.congr_fun fun x ↦ ?_
+    rw [hξd x, RCLike.inner_apply, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+      ← Complex.ofReal_mul, Complex.ofReal_re]
+  have h2 := hV'b χ hχsum.summable
+  have hn2 : ‖χ‖ = ‖ψ‖ := hUnorm ψ
+  set D := ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 with hD
+  have hD0 : 0 ≤ D := tsum_nonneg fun x ↦
+    mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)
+  have h3 : (⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re = D + E₀ * ‖χ‖ ^ 2 + (⟪χ, W χ⟫_ℂ).re +
+      (⟪χ, (∑ X, V' X) χ⟫_ℂ).re := by
+    have h4 : U (φ + (∑ X, V X) ψ) =
+        ξ + ((E₀ : ℂ) • χ + W χ + (∑ X, V' X) χ) := by
+      rw [map_add, hξ]
+      change _ = _ - ((E₀ : ℂ) • χ + W χ + (∑ X, V' X) χ) + _
+      rw [sub_add_cancel]
+    rw [← hUin, h4, inner_add_right, inner_add_right, inner_add_right, inner_smul_right,
+      inner_self_eq_norm_sq_to_K, Complex.add_re, Complex.add_re, Complex.add_re,
+      ← hχsum.tsum_eq]
+    have h5 : ((E₀ : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re = E₀ * ‖χ‖ ^ 2 := by
+      rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+    change _ + (((E₀ : ℂ) * ((‖χ‖ : ℝ) : ℂ) ^ 2).re + _ + _) = _
+    rw [h5]
+    ring
+  have h6 : |(⟪χ, W χ⟫_ℂ).re| ≤ η * ‖χ‖ ^ 2 := by
+    refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
+    calc ‖χ‖ * ‖W χ‖ ≤ ‖χ‖ * (η * ‖χ‖) := mul_le_mul_of_nonneg_left
+          ((W.le_opNorm χ).trans (mul_le_mul_of_nonneg_right hWn (norm_nonneg _)))
+            (norm_nonneg _)
+      _ = _ := by ring
+  have h7 : |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ r * D :=
+    h2
+  obtain ⟨h9, h9'⟩ := abs_le.1 h6
+  obtain ⟨h10, h10'⟩ := abs_le.1 h7
+  refine ⟨hχsum.summable, ?_⟩
+  rw [h3, ← hn2, abs_le]
+  constructor <;> linarith
 
-/-- The transformation of one stage, with the constants `m = min κ₀ 1`, `δ = m / 24` and `C`. -/
-private theorem exists_transform_of_stage {κ₀ m δ C Cs : ℝ} (hκ : 0 < κ₀) (hCs : 1 ≤ Cs)
-    (hm0 : 0 < m) (hm1 : m ≤ 1) (hmκ : m ≤ κ₀) (hδ : δ = m / 24)
-    (hC : C = Cs * (16 / m) + 1048 / δ ^ 2) {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-    [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+/-- The rest is self-adjoint. -/
+private theorem isSelfAdjoint_rest [Fintype 𝔼]
+    {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+    {U W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E₀ : ℝ}
+    (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E₀ : ℂ) • 1 + W + ∑ X, V' X))
+    (hVs : IsSelfAdjoint (∑ X, V X)) (hVs' : ∀ X, IsSelfAdjoint (V' X)) : IsSelfAdjoint W := by
+  have h1 := hU₁.isSelfAdjoint hVs
+  have h2 : W = (E₀ : ℂ) • 1 + W + ∑ X, V' X - (E₀ : ℂ) • 1 - ∑ X, V' X := by abel
+  rw [h2]
+  exact (h1.sub ((show IsSelfAdjoint (E₀ : ℂ) from Complex.conj_ofReal E₀).smul (.one _))).sub
+    (isSelfAdjoint_sum _ fun X _ ↦ hVs' X)
+
+/-- The weight of the terms of the last stage, at a smaller rate. -/
+private theorem IsStage.hasWeight_half [Fintype 𝔼]
     {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-    {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
-      (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
-    {V N K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {ν k : Finset 𝔼 → ℝ} {a e₁ : ℝ}
-    {R₁ : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hJ : 0 < J) (hh : ∀ b x, h b x = 0 ∨ J ≤ h b x)
-    (hI : ∀ b, (I b).Nonempty) (hrule : HasStepRule h I J 𝒞 n₀ Cs κ₀ 𝒯) (ha0 : 0 ≤ a)
-    (ha1 : C * a ≤ 1 / 4) (ha2' : Cs * a ≤ δ ^ 2 / 153600)
-    (hVsum : ∑ X, V X = (e₁ : ℂ) • 1 + R₁ + (∑ X, N X + ∑ X, (K X + star (K X))))
-    (hR₀ : ‖R₁‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))))
-    (hstage : IsStage h I J 𝒞 (κ₀ - m / 4) (Cs * (16 / m * a)) a N K ν k) (h𝒯 : 𝒯 N K) :
-    ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
-      IsTransform h I J 𝒞 V κ₀ (3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) (C * a) U E ∧
-      ∃ (W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
-        (V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' : Finset 𝔼 → ℝ),
-        IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E : ℂ) • 1 + W + ∑ X, V' X) ∧
-        ‖W‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) ∧
-        (IsSelfAdjoint (∑ X, V X) → IsSelfAdjoint W) ∧
-        IsBoundedFamily h I J 𝒞 V' v' ∧ (∀ X, IsSelfAdjoint (V' X)) ∧
-        (∀ X, V' X * patternCut h I X = 0) ∧ HasWeight (κ₀ / 2) v' (C * a) := by
-  classical
-  have hδ0 : 0 < δ := by rw [hδ]; positivity
+    {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v k : Finset 𝔼 → ℝ} {c t A u r : ℝ}
+    (hs : IsStage h I J 𝒞 (c + t) A u V K v k) (ht : 0 ≤ t) (hA : A ≤ r) : HasWeight c v r := by
+  have h1 : HasWeight (c + t) v r := fun e' ↦
+    (hs.weight.of_le (fun X ↦ by
+      nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card)
+        (hs.bounded.nonneg X)]) e').trans hA
+  exact h1.mono hs.bounded.nonneg (le_add_of_nonneg_right ht) le_rfl
+
+/-- **The transformation from a rule for the steps.** The interaction is, up to a constant and a
+small operator, a stage with creators of the size `a`, and there is a rule for the steps with the
+constant `C_s`. The conclusions are those of `LGT.PatternGap.exists_transform_family`; `a₀` and
+`C` depend on `κ₀` and `C_s` only. -/
+theorem exists_transform_of_rule {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs : 1 ≤ Cs) :
+    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
+      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+      {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
+        (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
+      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {a : ℝ},
+      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
+      HasStepRule h I J 𝒞 n₀ Cs κ₀ 𝒯 → IsSelfAdjoint (∑ X, V X) → 0 ≤ a → a ≤ a₀ →
+      (∃ (e : ℝ) (R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+        (N K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (ν k : Finset 𝔼 → ℝ),
+        ∑ X, V X = (e : ℂ) • 1 + R + (∑ X, N X + ∑ X, (K X + star (K X))) ∧
+        ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) ∧
+        IsStage h I J 𝒞 (κ₀ - min κ₀ 1 / 4) (Cs * (16 / min κ₀ 1 * a)) a N K ν k ∧ 𝒯 N K) →
+      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
+        U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) ∧
+        (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+          (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
+        (∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ,
+          ‖φ‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ∧
+          ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x) ∧
+        (∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+          Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+          |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+            C * a * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 +
+              3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) * ‖ψ‖ ^ 2) ∧
+        IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) (C * a) U ∧ IsNearlyLocal 𝒞 (C * a) U ∧
+        ∃ (W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+          (V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' : Finset 𝔼 → ℝ),
+          IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E : ℂ) • 1 + W + ∑ X, V' X) ∧
+          ‖W‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) ∧ IsSelfAdjoint W ∧
+          IsBoundedFamily h I J 𝒞 V' v' ∧ (∀ X, IsSelfAdjoint (V' X)) ∧
+          (∀ X, V' X * patternCut h I X = 0) ∧ HasWeight (κ₀ / 2) v' (C * a) := by
+  -- the constants
+  set m : ℝ := min κ₀ 1 with hm
+  have hm0 : 0 < m := lt_min hκ one_pos
+  have hm1 : m ≤ 1 := min_le_right _ _
+  have hmκ : m ≤ κ₀ := min_le_left _ _
+  set δ : ℝ := m / 24 with hδ
+  have hδ0 : 0 < δ := by positivity
   have hδ1 : δ ≤ 1 := by rw [hδ]; linarith
+  set C : ℝ := Cs * (16 / m) + 1048 / δ ^ 2 with hC
   have hCs0 : 0 < Cs := by linarith
-  have hC1 : 16 / m + 1048 / δ ^ 2 ≤ C := by
-    rw [hC]; exact add_le_add (le_mul_of_one_le_left (by positivity) hCs) le_rfl
+  have hC0 : 0 < C := by positivity
+  have hC1 : 16 / m + 1048 / δ ^ 2 ≤ C :=
+    add_le_add (le_mul_of_one_le_left (by positivity) hCs) le_rfl
+  refine ⟨min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)), C, lt_min (by positivity) (by positivity),
+    hC0.le, ?_, ?_⟩
+  · calc C * min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)) ≤ C * (1 / (4 * C)) :=
+          mul_le_mul_of_nonneg_left (min_le_left _ _) hC0.le
+      _ = 1 / 4 := by field_simp
+  rintro 𝔼 κ B _ _ _ h I J n₀ 𝒞 𝒯 V a hJ hn₀ hh hI hrule hVs ha0 ha
+    ⟨e₁, R₁, N, K, ν, k, hVsum, hR₀, hstage, h𝒯⟩
+  classical
+  have ha1 : C * a ≤ 1 / 4 := by
+    calc C * a ≤ C * (1 / (4 * C)) := mul_le_mul_of_nonneg_left (ha.trans (min_le_left _ _)) hC0.le
+      _ = 1 / 4 := by field_simp
+  have ha2' : Cs * a ≤ δ ^ 2 / 153600 := by
+    calc Cs * a ≤ Cs * (δ ^ 2 / (153600 * Cs)) :=
+          mul_le_mul_of_nonneg_left (ha.trans (min_le_right _ _)) hCs0.le
+      _ = _ := by field_simp
   have ha2 : a ≤ δ ^ 2 / 153600 := (le_mul_of_one_le_left ha0 hCs).trans ha2'
   have hpos : ∀ b x, 0 ≤ h b x := fun b x ↦ by
     rcases hh b x with h0 | h0
@@ -844,86 +886,21 @@ private theorem exists_transform_of_stage {κ₀ m δ C Cs : ℝ} (hκ : 0 < κ�
     rw [add_smul]
     abel
   rw [hAA] at hU₁
-  have hWs : IsSelfAdjoint (∑ X, V X) → IsSelfAdjoint W := fun hVs ↦ by
-    have h1 := hU₁.isSelfAdjoint hVs
-    have h2 : W = (E₀ : ℂ) • 1 + W + ∑ X, V' X - (E₀ : ℂ) • 1 - ∑ X, V' X := by abel
-    rw [h2]
-    exact (h1.sub ((show IsSelfAdjoint (E₀ : ℂ) from Complex.conj_ofReal E₀).smul (.one _))).sub
-      (isSelfAdjoint_sum _ fun X _ ↦ hs'.isSelfAdjoint X)
-  have hvw : HasWeight (κ₀ / 2) v' (C * a) := by
-    have h1 : HasWeight (κ₀ / 2 + 6 * δ * (1 / 2) ^ n) v' (C * a) := fun e' ↦
-      (hs'.weight.of_le (fun X ↦ by
-        nlinarith [mul_nonneg (Nat.cast_nonneg X.card : (0 : ℝ) ≤ X.card)
-          (hs'.bounded.nonneg X)]) e').trans hA'
-    exact h1.mono hs'.bounded.nonneg (le_add_of_nonneg_right (by positivity)) le_rfl
-  have hsum : ∀ χ : ConfigL2 𝔼 κ, Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
-      |(⟪χ, (∑ X, V' X) χ⟫_ℂ).re| ≤ C * a * ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := fun χ hχ ↦
-    (hs'.abs_inner_le hh hJ hI (by positivity) hχ).trans (mul_le_mul_of_nonneg_right hA'
-      (tsum_nonneg fun x ↦ mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x) (sq_nonneg _)))
-  rw [← hη] at hWn
-  obtain ⟨hlow, hform⟩ := low_and_form_of_isEquivalent hpos hU₁ hWn hs'.mul_pattern hsum
-  refine ⟨U, E₀, ⟨hU.mem_unitary, hF, hlow, hform,
+  have hWs := isSelfAdjoint_rest hU₁ hVs hs'.isSelfAdjoint
+  have hvw := hs'.hasWeight_half (by positivity) hA'
+  refine ⟨U, E₀, hU.mem_unitary, hF, fun ψ hψ ↦ by
+      rw [hη]; exact low_of_isEquivalent hU₁ hWn hs'.mul_pattern hψ, fun ψ φ hφ ↦ by
+      rw [hη]
+      exact form_of_isEquivalent hU₁ hWn hpos (fun χ hχ ↦
+        (hs'.abs_inner_le hh hJ hI (by positivity) hχ).trans (mul_le_mul_of_nonneg_right hA'
+          (tsum_nonneg fun x ↦ mul_nonneg (Finset.sum_nonneg fun b _ ↦ hpos b x)
+            (sq_nonneg _)))) hφ,
     (hQ.mono_left (by linarith [hc34, hm0])).mono (by
       have h1 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
-      nlinarith) ?_, hN.mono ?_⟩, W, V', v', hU₁, hWn, hWs,
+      nlinarith) ?_, hN.mono ?_, W, V', v', hU₁, by rw [hη]; exact hWn, hWs,
       hs'.bounded, hs'.isSelfAdjoint, hs'.mul_pattern, hvw⟩
   · exact (transform_size hm0 hm1 ha0 (n := n)).1.trans (mul_le_mul_of_nonneg_right hC1 ha0)
   · exact (transform_size hm0 hm1 ha0 (n := n)).2.trans (mul_le_mul_of_nonneg_right hC1 ha0)
-
-/-- **The transformation from a rule for the steps.** The interaction is, up to a constant and a
-small operator, a stage with creators of the size `a`, and there is a rule for the steps with the
-constant `C_s`. The conclusions are those of `LGT.PatternGap.exists_transform_family`; `a₀` and `C`
-depend on `κ₀` and `C_s` only. -/
-theorem exists_transform_of_rule {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs : 1 ≤ Cs) :
-    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 ≤ C ∧ C * a₀ ≤ 1 / 4 ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
-      [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {n₀ : ℕ}
-      {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
-      {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
-        (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
-      {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {a : ℝ},
-      0 < J → 0 < n₀ → (∀ b x, h b x = 0 ∨ J ≤ h b x) → (∀ b, (I b).Nonempty) →
-      HasStepRule h I J 𝒞 n₀ Cs κ₀ 𝒯 → 0 ≤ a → a ≤ a₀ →
-      (∃ (e : ℝ) (R : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
-        (N K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (ν k : Finset 𝔼 → ℝ),
-        ∑ X, V X = (e : ℂ) • 1 + R + (∑ X, N X + ∑ X, (K X + star (K X))) ∧
-        ‖R‖ ≤ J * (Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) ∧
-        IsStage h I J 𝒞 (κ₀ - min κ₀ 1 / 4) (Cs * (16 / min κ₀ 1 * a)) a N K ν k ∧ 𝒯 N K) →
-      ∃ (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ),
-        IsTransform h I J 𝒞 V κ₀ (3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀))) (C * a) U E ∧
-        ∃ (W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
-          (V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (v' : Finset 𝔼 → ℝ),
-          IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E : ℂ) • 1 + W + ∑ X, V' X) ∧
-          ‖W‖ ≤ 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) ∧
-          (IsSelfAdjoint (∑ X, V X) → IsSelfAdjoint W) ∧
-          IsBoundedFamily h I J 𝒞 V' v' ∧ (∀ X, IsSelfAdjoint (V' X)) ∧
-          (∀ X, V' X * patternCut h I X = 0) ∧ HasWeight (κ₀ / 2) v' (C * a) := by
-  -- the constants
-  set m : ℝ := min κ₀ 1 with hm
-  have hm0 : 0 < m := lt_min hκ one_pos
-  have hm1 : m ≤ 1 := min_le_right _ _
-  have hmκ : m ≤ κ₀ := min_le_left _ _
-  set δ : ℝ := m / 24 with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hδ1 : δ ≤ 1 := by rw [hδ]; linarith
-  set C : ℝ := Cs * (16 / m) + 1048 / δ ^ 2 with hC
-  have hCs0 : 0 < Cs := by linarith
-  have hC0 : 0 < C := by positivity
-  refine ⟨min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)), C, lt_min (by positivity) (by positivity),
-    hC0.le, ?_, ?_⟩
-  · calc C * min (1 / (4 * C)) (δ ^ 2 / (153600 * Cs)) ≤ C * (1 / (4 * C)) :=
-          mul_le_mul_of_nonneg_left (min_le_left _ _) hC0.le
-      _ = 1 / 4 := by field_simp
-  rintro 𝔼 κ B _ _ _ h I J n₀ 𝒞 𝒯 V a hJ hn₀ hh hI hrule ha0 ha
-    ⟨e₁, R₁, N, K, ν, k, hVsum, hR₀, hstage, h𝒯⟩
-  have ha1 : C * a ≤ 1 / 4 := by
-    calc C * a ≤ C * (1 / (4 * C)) := mul_le_mul_of_nonneg_left (ha.trans (min_le_left _ _)) hC0.le
-      _ = 1 / 4 := by field_simp
-  have ha2' : Cs * a ≤ δ ^ 2 / 153600 := by
-    calc Cs * a ≤ Cs * (δ ^ 2 / (153600 * Cs)) :=
-          mul_le_mul_of_nonneg_left (ha.trans (min_le_right _ _)) hCs0.le
-      _ = _ := by field_simp
-  exact exists_transform_of_stage hκ hCs hm0 hm1 hmκ hδ hC hJ hh hI hrule ha0 ha1 ha2' hVsum hR₀
-    hstage h𝒯
 
 /-- **The transformation, with the transformed interaction.** The setting is that of
 `LGT.PatternGap.exists_gap`. There are a unitary operator `U` and a number `E` with the properties
@@ -964,12 +941,9 @@ theorem exists_transform_family {κ₀ : ℝ} (hκ : 0 < κ₀) :
     (mul_le_mul_of_nonneg_left (min_le_left _ _) hC).trans hCa, ?_⟩
   intro 𝔼 κ B _ _ _ h I J n₀ 𝒞 V v a hJ hn₀ hh hI h𝒞 hV hVs hw ha0 ha
   classical
-  suffices h : _ by
-    obtain ⟨U, E, ⟨hU, hF, hlow, hform, hQ, hN⟩, W, V', v', h1, h2, h3, h4⟩ :=
-      H (𝒯 := fun _ _ ↦ True) hJ hn₀ hh hI (h𝒞.hasStepRule hJ hh hI hn₀ κ₀) ha0
-        (ha.trans (min_le_left _ _)) h
-    exact ⟨U, E, hU, hF, hlow, hform, hQ, hN, W, V', v', h1, h2,
-      h3 (isSelfAdjoint_sum _ fun X _ ↦ hVs X), h4⟩
+  refine H (𝒯 := fun _ _ ↦ True) hJ hn₀ hh hI (h𝒞.hasStepRule hJ hh hI hn₀ κ₀)
+    (isSelfAdjoint_sum _ fun X _ ↦ hVs X) ha0
+    (ha.trans (min_le_left _ _)) ?_
   set m : ℝ := min κ₀ 1 with hm
   have hm0 : 0 < m := lt_min hκ one_pos
   have hm1 : m ≤ 1 := min_le_right _ _
@@ -1071,10 +1045,31 @@ theorem exists_transform {κ₀ : ℝ} (hκ : 0 < κ₀) :
   have h1 := (abs_le.1 (hform ψ φ hφ).2).1
   linarith
 
+/-- **The properties of the transformation** `U` of `LGT.PatternGap.exists_transform_two_sided`,
+with the energy `E`, the error `η` and the size `r`. -/
+structure IsTransform [Fintype 𝔼] (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : ℝ)
+    (𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ))
+    (V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (κ₀ η r : ℝ)
+    (U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) (E : ℝ) : Prop where
+  mem_unitary : U ∈ unitary (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)
+  /-- `U` preserves the closed spaces that all `𝒞_X` preserve. -/
+  map_mem : ∀ F : Submodule ℂ (ConfigL2 𝔼 κ), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
+    (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F
+  /-- The operator is `E` up to `η` on the functions that `U` maps to the patterns. -/
+  low : ∀ ψ, (∀ x, (∃ b, h b x ≠ 0) → U ψ x = 0) → ∃ φ : ConfigL2 𝔼 κ, ‖φ‖ ≤ η * ‖ψ‖ ∧
+    ∀ x, (∑ b, h b x : ℝ) * ψ x + (∑ X, V X) ψ x = E * ψ x + φ x
+  /-- The form of the operator. -/
+  form : ∀ ψ φ : ConfigL2 𝔼 κ, (∀ x, φ x = (∑ b, h b x : ℝ) * ψ x) →
+    Summable (fun x ↦ (∑ b, h b x) * ‖U ψ x‖ ^ 2) ∧
+    |(⟪ψ, φ + (∑ X, V X) ψ⟫_ℂ).re - E * ‖ψ‖ ^ 2 - ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2| ≤
+      r * ∑' x, (∑ b, h b x) * ‖U ψ x‖ ^ 2 + η * ‖ψ‖ ^ 2
+  isQuasiLocal : IsQuasiLocal h I J 𝒞 κ₀ (κ₀ / 2) r U
+  isNearlyLocal : IsNearlyLocal 𝒞 r U
+
 /-- **The ground states, the gap and the local observables from the transformation**: the lower
 bound of the operator, the gap above the functions on the patterns, and the bounds of the local
 observables that vanish on the patterns. -/
-theorem IsTransform.gap_observable
+theorem IsTransform.gap_observable [Fintype 𝔼]
     {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
     {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {κ₀ η r E : ℝ}
     {U : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} (hT : IsTransform h I J 𝒞 V κ₀ η r U E) (hκ : 0 < κ₀)
@@ -1132,8 +1127,8 @@ theorem IsTransform.gap_observable
     have hDY : D ≤ 4 / 3 * Y := by nlinarith
     set ε := Real.exp (κ₀ * X₀.card) with hε
     have hε1 : 1 ≤ ε := Real.one_le_exp (by positivity)
-    have h6 := hT.isQuasiLocal.abs_inner_le hJ hh hT.mem_unitary (by positivity) hCa0 hX₀ hA hAs hα
-      hAα hAP hD
+    have h6 := hT.isQuasiLocal.abs_inner_le hJ hh hT.mem_unitary (by positivity) hCa0 hX₀ hA
+      hAs hα hAα hAP hD
     have hY0 : 0 ≤ Y := by linarith
     have hJψ : 0 ≤ J * ‖ψ‖ ^ 2 := by positivity
     have h7 : D ≤ ε * D := le_mul_of_one_le_left hD0 hε1
