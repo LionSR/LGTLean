@@ -253,8 +253,8 @@ theorem iterate_conjFamily_fockSymmetry {m : ℕ} (hV : σV ^ m = 1) (hE : σE ^
 /-! ### The local operators -/
 
 omit hU in
-/-- An operator on `ℓ²` that multiplies the basis states by numbers. -/
-theorem idleOp_apply (c : E ⊕ V) (φ : ConfigL2 (E ⊕ V) (κ × Finset n))
+/-- The sign of an idle factor on a function. -/
+private theorem idleOp_apply_eq (c : E ⊕ V) (φ : ConfigL2 (E ⊕ V) (κ × Finset n))
     (x : E ⊕ V → κ × Finset n) : idleOp b o c φ x = idleValue o ∅ c x * φ x := by
   obtain ⟨h1, h2⟩ := isAdjoint_idleSign (b := b) (bm := FermionFock.basis n) (V := V) (E := E) o ∅ c
   exact extendL2_apply_of_eigen (isL2Bounded_of_mem_isometrySubmonoid
@@ -321,7 +321,7 @@ theorem exists_freeSymmetries_mul (h : MatterLattice.IsLatticeSymmetry Λ plaq �
       ContinuousLinearMap.ext fun φ ↦ lp.ext (funext fun x ↦ ?_)⟩
     change idleOp b o c (fockSymmetry b Λ r σV σE φ) x =
       fockSymmetry b Λ r σV σE (idleOp b o _ φ) x
-    rw [idleOp_apply, fockSymmetry_apply_eq r hU, fockSymmetry_apply_eq r hU, idleOp_apply]
+    rw [idleOp_apply_eq, fockSymmetry_apply_eq r hU, fockSymmetry_apply_eq r hU, idleOp_apply_eq]
     have h1 : idleValue o ∅ ((MatterLattice.siteEquiv σV σE).symm c)
         (x ∘ MatterLattice.siteEquiv σV σE) = idleValue o ∅ c x := by
       obtain ⟨c, rfl⟩ := (MatterLattice.siteEquiv σV σE).surjective c
