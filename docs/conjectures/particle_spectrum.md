@@ -1,6 +1,6 @@
 # The particle spectrum at strong coupling
 
-Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, and its Hamiltonian at a momentum in Lean** (sections 1–5); the limit of an infinite volume and the size of the hopping are open. No novelty is claimed for the levels (section 6).
+Status: **the levels, the band of glueballs, the band as a one-particle space with exponentially decaying hopping, its Hamiltonian at a momentum, and for `SU(2)` the leading hopping, in Lean** (sections 1–6); the limit of an infinite volume is open. No novelty is claimed for the levels (section 7), nor for the value of the hopping.
 
 ## 1. All levels at once
 
@@ -54,7 +54,7 @@ The theorem is a statement on eigenvalues in a finite volume. For the states see
 4. *The hopping matrix* (`LGT.exists_band_frame`). `H' (Q + X) = (Q + X) h̃`, `h̃ = ε₀ Q + Q W (Q + X)`. With `v = (1 + X*X)^{-1/2}`, from a fixed point equation, so that its conjugates are bounded, too, `Z = (Q + X) v` satisfies `Z* Z = Q` and `H' Z = Z h`, and the conjugates of `h - ε₀ Q` are of the order `θ`. A state `u_i` of flux around the plaquette `i` lives on configurations with one value of `F_i`, four. On the state `u_j` the value of `F_i` is larger than `dist(i,j)`. This gives the decay of `⟨u_i, h u_j⟩`, and `Φ_i = U* Z u_i`.
 5. *The whole band* (`LGT.eq_span_of_gap`). `H - E_0 - ε₀` is of the order `θ` on the span of the `Φ_i`. By section 3 the rest of the spectrum has a larger distance, so the span lies in the spectral subspace of the band, and the dimensions agree.
 
-The theorem gives upper bounds. It does not show that a hopping element is different from zero. The localization of the states `Φ_i` themselves is not part of the statement.
+The theorem gives upper bounds. For `SU(2)` the leading hopping is computed in section 6. The localization of the states `Φ_i` themselves is not part of the statement.
 
 ## 5. The Hamiltonian at a momentum
 
@@ -75,13 +75,44 @@ The plane waves are orthogonal (`LGT.inner_planeWave`), so the energies of the b
 
 **Not shown.**
 
-* That `ε(k)` converges for `L → ∞`, after subtraction of `E_0`. The bounds are uniform in `L`, so there are limits of subsequences, uniformly on compact subsets of the strip; that they agree needs a comparison of two volumes.
-* That `ε(k)` depends on `k`. The first coefficient of the hopping, of the second order in `θ/a`, has not been computed.
+* That `ε(k)` converges for `L → ∞`, after subtraction of `E_0`. The bounds are uniform in `L`, so there are limits of subsequences, uniformly on compact subsets of the strip; that they agree needs a comparison of two volumes. One way: the recursion of section 1 produces families `X ↦ W_X` from the terms of `H`, by sums, products and commutators of terms whose sets are connected. For a set `X` that fits into both tori without going around either, `W_X` should be the same operator for both, up to the translation that identifies the sets; the terms with other sets have at least `L/2` links and are small of the order `e^{-κL/2}`. This needs (a) this statement for every step of the recursion, with the same `n₀` and the same constants in both volumes, (b) the same for the constant `E`, which is extensive, so that only the difference `t - E_0` can be compared, (c) the stability of the graph and of the frame of section 4 under a change of `W` far away, in the weighted norms, and (d) the comparison of `tr U_p Ψ_0` in the two volumes, which enters in the choice of the basis. None of the four is in Lean.
+* That `ε(k)` depends on `k`, for general `N` and `D`. For `N = 2` and `D = 2` see section 6.
 * That `λ_v = 1`. This would follow from `⟨1, Ψ_0⟩ ≠ 0`.
 
 **Open**: quarks, with the lowest mesons and the sector with one more baryon; scattering. Continuum limit: nothing here applies, the coupling is strong and the lattice spacing fixed.
 
-## 6. What is known
+## 6. The glueball of `SU(2)` moves
+
+**Theorem** (`LGT.YangMills.exists_glueball_hopping`, `Examples/GlueballHopping.lean`). Let `N = 2`, `D` arbitrary, in the setting of section 5, `b_p = 2 Re β_p`. The basis `Φ_p` of the band, now one state for each plaquette, can be chosen as in section 5 and such that for `p ≠ q`
+
+`|t_pq - τ_pq| ≤ K (θ³/a²) e^{-dist(p,q)/4}`, `τ_pq = - b_p b_q / (21 a)` if `p` and `q` have a common link, `τ_pq = 0` otherwise.
+
+**Theorem** (`LGT.YangMills.exists_glueball_dispersion_square`, `Examples/GlueballSquareLattice.lean`). Let in addition `D = 2`, `b = 2 Re β`, `h = b² / (21 a)`. With the constant diagonal `m₀` of `t`, `|m₀ - (E_0 + 3 a)| ≤ K θ`,
+
+* `|ε(k) - (m₀ - 2 h (cos k_1 + cos k_2))| ≤ K' θ³/a²` on the strip `|Im k_1| + |Im k_2| ≤ 1/8`;
+* at the momenta of the torus `ε(k)` is one of the energies `E_1, …, E_m`;
+* `ε(k) - ε(0) ≥ 2 h (2 - cos k_1 - cos k_2) - 2 K' θ³/a²` for real `k`;
+* if `21 K' θ³ < 8 a (Re β)²`, the energies `E_1, …, E_m` are not all equal.
+
+The last condition is `θ/a < 8 (Re β/θ)² / (21 K')`. If `β` is imaginary, the magnetic energy of `SU(2)` vanishes, since `tr U_p` is real.
+
+*Proof.*
+
+1. *The second order with an error of the third* (`Reduction/SecondOrderStep.lean`, `SecondOrderIdentity.lean`, `SecondOrderTransform.lean`, `SecondOrderBand.lean`). The recursion of section 1 is followed with the terms of the first and second order kept. With `B` the magnetic energy, `1` the state without flux and `u_p = tr U_p 1`, `t_pq - (E_0 + 3a) δ_pq` is, if the first order vanishes,
+
+   `- ⟨B u_p, (H₀ - 3a)⁻¹ B u_q⟩ + ⟨B 1, H₀⁻¹ B 1⟩ δ_pq + O(θ³/a²) e^{-dist/4}`, both inverses without the states where they do not exist.
+
+   The passage to the covariant basis of section 5 changes `t - (E_0 + 3a)`, which is of the second order, by a relative error `θ/a`, so by the third order only.
+2. *Which terms contribute* (`Models/YangMills/PlaquettePairsSU2.lean`). `B = Σ_r b_r W_r`, `W_r = tr U_r`. The links of spin `1/2` in `W_r W_p 1` are those in exactly one of `r` and `p`. For `L ≥ 3` two plaquettes have at most one common link, and for `p ≠ q` the sets of `(r, p)` and `(s, q)` agree only if `(r, s) = (p, q)` or `(r, s) = (q, p)` (`LGT.eq_or_eq_of_symmDiff_links_eq`). The first order vanishes, since four links are not zero and not at least six.
+3. *The values.* `W_p² 1` and `W_q² 1` have only the state `1` in common, with the coefficient one, so the first pair gives `-1/(3a)`: the glueball at `q` disappears, then one appears at `p`. For the other pair `W_q W_p 1` is normalized. Without a common link it has the energy `6a`, which gives `1/(3a)`, and the sum is zero. With a common link the two spins `1/2` there combine to spin `0` with the weight `1/4` and to spin `1` with the weight `3/4`; the energies are `9a/2` and `13a/2`, which gives `(1/4)/(3a/2) + (3/4)/(7a/2) = 8/(21a)`. The sum is `8/(21a) - 7/(21a) = 1/(21a)`.
+4. *The sum over the torus* (`Reduction/BlochNearest.lean`, `LGT.norm_blochMatrix_sub_nearest_le`). In `D = 2` the plaquettes with a common link are the nearest neighbours. The energy at `k = 0` is compared with that at `k_1 = k_2 = 2π⌊L/2⌋/L`, where `cos ≤ 0` for `L ≥ 5`.
+
+**Not shown.**
+
+* That the minimum of `ε` lies exactly at `k = 0`. The third item says that a real `k` with `ε(k) ≤ ε(0)` has `2 - cos k_1 - cos k_2 ≤ K' θ³ / (h a²)`. If `ε(-k) = ε(k)`, then the minimum is at `0` for small `θ/a`: the error of the hopping matrix is then summed with `1 - cos(k·z) ≤ |z|_1² Σ_μ (1 - cos k_μ)`, which the decay allows. `ε(-k) = ε(k)` should follow from the complex conjugation of the wave functions, which commutes with `H` for `SU(2)`; the constructions of sections 4 and 5 have not been carried through with it.
+* The second order of the diagonal of `t`, that is the mass, and the value of `K'`.
+
+## 7. What is known
 
 Yarotsky, arXiv:math-ph/0411042v1, treats `H₀ = Σ_x h_x` with `h_x ≥ 0` on single sites, possibly unbounded and on infinite-dimensional spaces, with a gap of at least one, and a perturbation by bounded terms `φ_x` of finite range. Theorem 1 there: if `sup ‖φ_x‖` is small, then for every finite volume `Spec(H_Λ - E_Λ) ⊂ ⋃_a {z : |z - a| ≤ c₂ sup ‖φ_x‖ a}`, `a ∈ Spec(H_{Λ,0})`, with `c₂` independent of the volume. This is the relative bound of section 1 for the spectrum as a set, uniformly in the volume, and it seems to apply to the pure gauge theory with the links as sites. Theorems 4 and 5 there treat, in infinite volume, a one-particle subspace with a real analytic dispersion relation, for an isolated non-degenerate eigenvalue of `h_x`, and the scattering of the particles.
 
@@ -91,6 +122,6 @@ Bachmann, Dybalski and Naaijkens, *Lieb-Robinson bounds, Arveson spectrum and Ha
 
 **Glueballs at strong coupling are known as particles in the Euclidean formulation, for `SU(2)`.** The papers are R. S. Schor, Nucl. Phys. B 222 (1983) 71, Nucl. Phys. B 231 (1984) 321 and Commun. Math. Phys. 92 (1984) 369. They could not be opened; what follows is the account in Faria da Veiga and O'Carroll, arXiv:2509.03513v2. There (`JMP_Resubmission_January_13_2026_YM_Charge_Conjugation_Elitzur_4D.tex`, line 214 and lines 636–644) Schor finds, for `SU(2)` in three Euclidean dimensions, a fixed lattice spacing and small `β = 1/g²`, one isolated one-glueball state with a dispersion curve and the mass `-4 ln β + r(β)`, `r` analytic, from the decay of the correlation of two plaquettes. For `SU(N)`, `N ≠ 2`, the same paper proves that the Hilbert space splits into two sectors of the charge conjugation, and expects one glueball in each. This agrees with the two orientations of section 3.
 
-Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. What Schor has and section 3 does not is the dispersion curve. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
+Differences to section 3: the Hamiltonian with continuous time and unbounded `E²`, a finite volume with constants uniform in it, all `N ≥ 2`, and the count of all states of the band. Schor has the dispersion curve, for `SU(2)` in three Euclidean dimensions; sections 5 and 6 have it in a finite volume, with constants uniform in the volume and with the leading term for `SU(2)`. The strong-coupling expansion of the Hamiltonian theory is old, and the value `1/21` may well be in it; this has not been checked. Whether the statement of section 3 is in the literature for the Hamiltonian has not been settled.
 
 Also seen, abstracts only: Faria da Veiga and O'Carroll, *Dynamical Eightfold Way in Strongly Coupled Lattice QCD*, with isolated dispersion curves of the baryons, Euclidean; Dahmen, *Strong coupling expansion for scattering phases in hamiltonian lattice field theories II*, the scattering of the lightest glueballs of `SU(2)` in 2+1 dimensions to second order, not rigorous. A search of the arXiv listing for further papers of Schor on the lattice found none.

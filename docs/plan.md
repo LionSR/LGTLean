@@ -4429,7 +4429,10 @@ the orientations, in which the Hamiltonian is a hopping matrix with exponentiall
 `LGT.PatternGap.exists_local_band`). In a basis that the translations permute, the Hamiltonian at a momentum is an analytic
 matrix, bounded on a strip uniformly in the volume (`Examples/GlueballDispersion.lean`,
 `LGT.YangMills.exists_glueball_dispersion`; without gauge theory `Reduction/BandCovariance.lean`,
-`Reduction/BlochMatrix.lean`). Next: the leading hopping and the second-order mass for `SU(2)`; record in
+`Reduction/BlochMatrix.lean`). For `SU(2)` the hopping to the second order in `θ/a`, with an error of the third
+(`Examples/GlueballHopping.lean`, `LGT.YangMills.exists_glueball_hopping`; without gauge theory `Reduction/SecondOrderBand.lean`),
+and in two dimensions the dispersion relation, which is not constant (`Examples/GlueballSquareLattice.lean`,
+`LGT.YangMills.exists_glueball_dispersion_square`). Next: the second-order mass for `SU(2)`; record in
 [`conjectures/particle_spectrum.md`](conjectures/particle_spectrum.md).
 
 The defining representation of `SU(N)` is the only irreducible

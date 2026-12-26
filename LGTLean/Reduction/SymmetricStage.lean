@@ -218,7 +218,7 @@ theorem HasSplitting.hasStepRule {Cs c₀ : ℝ}
   obtain ⟨O, t, hOm, hOc, hPO, hOw, hOe, hOp, hOs⟩ :=
     hs.exists_solution h𝒞 hJ hh hI (by linarith) hA0 hA hu0
   have hOi := hW.conj_solution hJ hh hVi hKi hOs
-  obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw, hTb, hTs, hτw, hT₁, hT₂, hequiv, hinvar, hquasi,
+  obtain ⟨T₁, T₂, q, τ, hQb, hQs, hQP, hqw', hTb, hTs, hτw, hT₁, hT₂, hequiv, hinvar, hquasi,
     hnear⟩ := hs.exists_step h𝒞 hJ hh hI hδ hδ1 hc hA0 hA hu0 hu hOm hOc hPO hOw hOe hOp
   have hSi := hW.conj_stepGenerator hOi
   have hQi := hW.conj_stepFirst hVi hOi
@@ -238,13 +238,14 @@ theorem HasSplitting.hasStepRule {Cs c₀ : ℝ}
   obtain ⟨e, R, N, n, hTe, hRn, hNi, hNb, hNs, hNP, hNw⟩ :=
     hsp hTb hTs hTi (by linarith) (by linarith) hτw
   have hq0 := hQb.nonneg
+  have hqw := hqw'.mono hq0 le_rfl (first_size hA hu0 hδ)
   have hτ0 := hTb.nonneg
   have hn0 := hNb.nonneg
   set θ := 4800 * u ^ 2 / δ ^ 2 with hθ
   have hθ0 : 0 ≤ θ := by positivity
   refine ⟨exp (∑ X, stepGenerator O X), R, e, V + stepFirst h I V O + N,
     fun Z ↦ creatorPart h I Z (T₁ Z + T₂ Z), fun Z ↦ v Z + (q Z + n Z), τ, ⟨?_, ?_⟩, ?_, ?_, ?_,
-    hinvar, hquasi, hnear⟩
+    hinvar, hquasi, hnear, fun Z ↦ q Z + n Z, ?_, ?_⟩
   · rw [IsEnergySymmetry.conjFamily_add, IsEnergySymmetry.conjFamily_add, hVi, hQi, hNi]
   · exact hW.conj_creatorPart hTi
   · exact
@@ -293,6 +294,18 @@ theorem HasSplitting.hasStepRule {Cs c₀ : ℝ}
     rw [hTe]
     simp only [Pi.add_apply, Finset.sum_add_distrib]
     abel
+  · have h1 : (fun X ↦ (V + stepFirst h I V O + N) X - V X) = fun X ↦ stepFirst h I V O X + N X :=
+      funext fun X ↦ by
+        change V X + stepFirst h I V O X + N X - V X = _
+        abel
+    rw [h1]
+    exact ⟨fun Z ↦ Submodule.add_mem _ (hQb.mem Z) (hNb.mem Z),
+      fun Z ↦ add_nonneg (hq0 Z) (hn0 Z), fun Z ↦ (HasColumn.add (hQb.column Z) (hNb.column Z)
+        fun _ ↦ zero_le_one).mono fun l ↦ le_of_eq (by ring)⟩
+  · refine fun e' ↦ (((hqw'.mono hq0 (by linarith) le_rfl).add
+      (hNw.mono hn0 (by linarith) le_rfl)) e').trans (add_le_add le_rfl ?_)
+    have h1 : 0 ≤ Cs * θ := by positivity
+    linarith
 
 /-- **The transformation from a splitting.** Let `W` be a symmetry of the energies, let the
 self-adjoint interaction `V` with `W V_X W^* = V_{π X}` have the size `a ≤ a₀` with the rate `κ₀`,

@@ -247,7 +247,7 @@ theorem exists_glueball_dispersion {N : ℕ} (hN : 2 ≤ N)
   refine ⟨b, C, o, hb, hR, x₀, K, K * distanceSum D (1 / 4 / 2), g, hx₀, hK, hg0, ?_⟩
   intro L _ β a θ m hL ha hθ hθx hβ hm
   have : Fact (1 < L) := ⟨by omega⟩
-  obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ :=
+  obtain ⟨Ψ, E, Φ, t, lam, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, -⟩ :=
     H hL ha hθ hθx hβ (m := m) (by rw [hm]; congr 1; convert hcard.symm)
   have h10' : ∀ i j, ‖t i j -
       if i = j then ((E 0 + 4 * a * fundamentalCasimir (Fin N) : ℝ) : ℂ) else 0‖ ≤

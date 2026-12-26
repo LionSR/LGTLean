@@ -252,7 +252,9 @@ def HasStepRule (h : B → (𝔼 → κ) → ℝ) (I : B → Finset 𝔼) (J : �
         ((E : ℂ) • 1 + R + (∑ X, V' X + ∑ X, (K' X + star (K' X)))) ∧
       (∀ (F : Submodule ℂ (ConfigL2 𝔼 κ)), IsClosed (F : Set (ConfigL2 𝔼 κ)) →
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
-      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U
+      IsQuasiLocal h I J 𝒞 c (c - 3 * δ) (262 * u / δ) U ∧ IsNearlyLocal 𝒞 (8 * u) U ∧
+      ∃ y : Finset 𝔼 → ℝ, IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y ∧
+        HasWeight (c - 3 * δ) y (56 * (A * (u / δ)) + 2 * Cs * (4800 * u ^ 2 / δ ^ 2))
 
 /-- The rule without a symmetry. -/
 theorem IsPatternSpace.hasStepRule (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 0 < J)
@@ -260,9 +262,64 @@ theorem IsPatternSpace.hasStepRule (h𝒞 : IsPatternSpace h I 𝒞 n₀) (hJ : 
     HasStepRule h I J 𝒞 n₀ 1 c₀ fun _ _ ↦ True := fun hs _ hδ hδ1 hc _ hA0 hA hu0 hu ↦ by
   obtain ⟨U, R, E, V', K', v', k', H⟩ :=
     hs.exists_next h𝒞 hJ hh hI hn₀ hδ hδ1 hc hA0 hA hu0 (by linarith)
-  exact ⟨U, R, E, V', K', v', k', trivial, H⟩
+  exact ⟨U, R, E, V', K', v', k', trivial, by simpa only [mul_one] using H⟩
 
-/-- **Finitely many steps.** -/
+/-- The difference of two families over an intermediate one. -/
+theorem IsBoundedFamily.sub_add_sub
+    {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
+    {V V' V'' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {y y' : Finset 𝔼 → ℝ}
+    (hy : IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y)
+    (hy' : IsBoundedFamily h I J 𝒞 (fun X ↦ V'' X - V' X) y') :
+    IsBoundedFamily h I J 𝒞 (fun X ↦ V'' X - V X) fun X ↦ y X + y' X := by
+  have h1 : (fun X ↦ V'' X - V X) = fun X ↦ (V' X - V X) + (V'' X - V' X) :=
+    funext fun X ↦ by abel
+  rw [h1]
+  exact ⟨fun X ↦ Submodule.add_mem _ (hy.mem X) (hy'.mem X),
+    fun X ↦ add_nonneg (hy.nonneg X) (hy'.nonneg X),
+    fun X ↦ (HasColumn.add (hy.column X) (hy'.column X) fun _ ↦ zero_le_one).mono
+      fun l ↦ le_of_eq (by ring)⟩
+
+/-- The sum of the differences of the steps. -/
+private theorem difference_size {A u δ p Cs : ℝ} (hδ : 0 < δ) (hA0 : 0 ≤ A) (hu0 : 0 ≤ u)
+    (hCs : 0 ≤ Cs) (hp0 : 0 < p) (hp1 : p ≤ 1) :
+    (112 * ((A + 200 * u / δ ^ 2) * (u / δ)) + 19200 * Cs * (u ^ 2 / δ ^ 2)) * (1 - p) +
+      (56 * ((A + 200 * u / δ ^ 2 * (1 - p)) * (u * p ^ 5 / (δ * p))) +
+        2 * Cs * (4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2)) ≤
+      (112 * ((A + 200 * u / δ ^ 2) * (u / δ)) + 19200 * Cs * (u ^ 2 / δ ^ 2)) * (1 - p / 2) := by
+  have h1 : u * p ^ 5 / (δ * p) = u / δ * p ^ 4 := by field_simp
+  have h2 : 4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2 = 4800 * (u ^ 2 / δ ^ 2) * p ^ 8 := by field_simp
+  have h3 : p ^ 4 ≤ p := pow_le_of_le_one hp0.le hp1 (by norm_num)
+  have h4 : p ^ 8 ≤ p := pow_le_of_le_one hp0.le hp1 (by norm_num)
+  have h5 : (A + 200 * u / δ ^ 2 * (1 - p)) * (u / δ * p ^ 4) ≤
+      (A + 200 * u / δ ^ 2) * (u / δ * p) := by
+    refine mul_le_mul ?_ (mul_le_mul_of_nonneg_left h3 (by positivity)) (by positivity)
+      (by positivity)
+    have : 0 ≤ 200 * u / δ ^ 2 * p := by positivity
+    linarith
+  have h6 : 2 * Cs * (4800 * (u ^ 2 / δ ^ 2) * p ^ 8) ≤ 9600 * Cs * (u ^ 2 / δ ^ 2) * p := by
+    have h7 := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ 9600 * Cs * (u ^ 2 / δ ^ 2))
+    linarith
+  rw [h1, h2]
+  linarith
+
+private theorem difference_weight {A u δ p Cs c' : ℝ} (hδ : 0 < δ) (hA0 : 0 ≤ A)
+    (hu0 : 0 ≤ u) (hCs : 0 ≤ Cs) (hp0 : 0 < p) (hp1 : p ≤ 1) {y y₁ : Finset 𝔼 → ℝ}
+    (hy : ∀ X, 0 ≤ y X)
+    (hyw : HasWeight (c' + 6 * δ * p) y
+      ((112 * ((A + 200 * u / δ ^ 2) * (u / δ)) + 19200 * Cs * (u ^ 2 / δ ^ 2)) * (1 - p)))
+    (hyw₁ : HasWeight (c' + 6 * δ * (p / 2)) y₁
+      (56 * ((A + 200 * u / δ ^ 2 * (1 - p)) * (u * p ^ 5 / (δ * p))) +
+        2 * Cs * (4800 * (u * p ^ 5) ^ 2 / (δ * p) ^ 2))) :
+    HasWeight (c' + 6 * δ * (p / 2)) (fun X ↦ y X + y₁ X)
+      ((112 * ((A + 200 * u / δ ^ 2) * (u / δ)) + 19200 * Cs * (u ^ 2 / δ ^ 2)) * (1 - p / 2)) := by
+  have h1 : c' + 6 * δ * (p / 2) ≤ c' + 6 * δ * p := by
+    have : 0 < δ * p := mul_pos hδ hp0
+    linarith
+  exact fun e ↦ (((hyw.mono hy h1 le_rfl).add hyw₁) e).trans
+    (difference_size hδ hA0 hu0 hCs hp0 hp1)
+
+/-- **Finitely many steps.** The last statement bounds the difference of the last terms and the
+first ones. -/
 theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
     {Cs c₀ : ℝ} {𝒯 : (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) →
       (Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ) → Prop}
@@ -284,7 +341,11 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
         (∀ X, ∀ T ∈ 𝒞 X, ∀ ψ ∈ F, T ψ ∈ F) → ∀ ψ ∈ F, U ψ ∈ F) ∧
       IsQuasiLocal h I J 𝒞 (c' + 6 * δ) (c' + 6 * δ * (1 / 2) ^ n)
         (1048 * u / δ ^ 2 * (1 - (1 / 2) ^ n)) U ∧
-      IsNearlyLocal 𝒞 (16 * u * (1 - (1 / 2) ^ n)) U := by
+      IsNearlyLocal 𝒞 (16 * u * (1 - (1 / 2) ^ n)) U ∧
+      ∃ y : Finset 𝔼 → ℝ, IsBoundedFamily h I J 𝒞 (fun X ↦ V' X - V X) y ∧
+        HasWeight (c' + 6 * δ * (1 / 2) ^ n) y
+          ((112 * ((A + 200 * u / δ ^ 2) * (u / δ)) + 19200 * Cs * (u ^ 2 / δ ^ 2)) *
+            (1 - (1 / 2) ^ n)) := by
   have hu : u ≤ δ ^ 2 / 153600 := (le_mul_of_one_le_left hu0 hCs).trans hCu
   have hmonoStage : ∀ {c₁ c₂ A₁ A₂ u₁ u₂ : ℝ} {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
       {v k : Finset 𝔼 → ℝ}, IsStage h I J 𝒞 c₁ A₁ u₁ V K v k → c₂ ≤ c₁ → A₁ ≤ A₂ → u₁ ≤ u₂ →
@@ -295,10 +356,13 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
   induction n with
   | zero =>
     refine ⟨1, 0, 0, V, K, v, k, h𝒯, hmonoStage hs (by simpa using hc) (by simp) (by simp), by simp,
-      ?_, fun F _ _ ψ hψ ↦ hψ, isQuasiLocal_one hJ (by simp), fun X₀ A _ ↦ by simp⟩
-    simpa using IsEquivalent.refl
+      ?_, fun F _ _ ψ hψ ↦ hψ, isQuasiLocal_one hJ (by simp), fun X₀ A _ ↦ by simp,
+      fun _ ↦ 0, ?_, fun e ↦ by simp⟩
+    · simpa using IsEquivalent.refl
+    · simp only [sub_self]
+      exact ⟨fun X ↦ Submodule.zero_mem _, fun _ ↦ le_rfl, fun X ↦ HasColumn.zero fun l ↦ by simp⟩
   | succ n ih =>
-    obtain ⟨U, R, E, V', K', v', k', h𝒯', hs', hR, hU, hF, hQ, hN⟩ := ih
+    obtain ⟨U, R, E, V', K', v', k', h𝒯', hs', hR, hU, hF, hQ, hN, y, hy, hyw⟩ := ih
     set p : ℝ := (1 / 2) ^ n with hp
     have hp0 : 0 < p := by positivity
     have hp1 : p ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
@@ -313,7 +377,7 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       have : 0 ≤ 200 * u / δ ^ 2 := by positivity
       nlinarith
     have hsmall' := small_step hδ hδ1 (mul_nonneg (by linarith) hu0) hCu hp0 hp1
-    obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, h𝒯₁, hs₁, hR₁, hU₁, hF₁, hQ₁, hN₁⟩ :=
+    obtain ⟨U₁, R₁, E₁, V₁, K₁, v₁, k₁, h𝒯₁, hs₁, hR₁, hU₁, hF₁, hQ₁, hN₁, y₁, hy₁, hyw₁⟩ :=
       hrule hs' h𝒯' hδp (by nlinarith) (by nlinarith) (by nlinarith) (by
         have : 0 ≤ 200 * u / δ ^ 2 := by positivity
         have : 0 ≤ 1 - p := by linarith
@@ -357,7 +421,8 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
       calc ‖U₁ * T‖ * ‖U₁‖ ≤ ‖U₁ * T‖ := mul_le_of_le_one_right (norm_nonneg _) h1
         _ ≤ ‖U₁‖ * ‖T‖ := norm_mul_le _ _
         _ ≤ ‖T‖ := mul_le_of_le_one_left (norm_nonneg _) h1
-    refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, v₁, k₁, h𝒯₁, hstage, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨U₁ * U, U₁ * R * star U₁ + R₁, E + E₁, V₁, K₁, v₁, k₁, h𝒯₁, hstage, ?_, ?_, ?_, ?_, ?_,
+      fun X ↦ y X + y₁ X, ?_, ?_⟩
     · refine (norm_add_le _ _).trans ((add_le_add ((hU₁n R).trans hR) hR₁').trans (le_of_eq ?_))
       rw [hp2]; ring
     · have h1 := hU.trans (hU₁.add ((E : ℂ) • 1 + R))
@@ -387,6 +452,10 @@ theorem IsStage.exists_iterate (hs : IsStage h I J 𝒞 c A u V K v k)
           _ ≤ 1 * p := mul_le_mul_of_nonneg_right (pow_le_one₀ hp0.le hp1) hp0.le
           _ = p := one_mul p
       linarith [mul_le_mul_of_nonneg_left h1 hu0]
+    · exact hy.sub_add_sub hy₁
+    · rw [hc3] at hyw₁
+      rw [hp2]
+      exact difference_weight hδ hA0 hu0 (zero_le_one.trans hCs) hp0 hp1 hy.nonneg hyw hyw₁
 
 /-! ### The theorem -/
 
@@ -667,7 +736,7 @@ private theorem low_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → Confi
     rfl
 
 /-- The energy of the transformed state, if the transformed terms are small relative to it. -/
-private theorem form_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
+theorem form_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {U W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E₀ η r : ℝ}
     (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E₀ : ℂ) • 1 + W + ∑ X, V' X))
     (hWn : ‖W‖ ≤ η) (hpos : ∀ b x, 0 ≤ h b x)
@@ -730,7 +799,7 @@ private theorem form_of_isEquivalent [Fintype 𝔼] {V V' : Finset 𝔼 → Conf
   constructor <;> linarith
 
 /-- The rest is self-adjoint. -/
-private theorem isSelfAdjoint_rest [Fintype 𝔼]
+theorem isSelfAdjoint_rest [Fintype 𝔼]
     {V V' : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ}
     {U W : ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {E₀ : ℝ}
     (hU₁ : IsEquivalent (fun x ↦ ∑ b, h b x) U (∑ X, V X) ((E₀ : ℂ) • 1 + W + ∑ X, V' X))
@@ -742,7 +811,7 @@ private theorem isSelfAdjoint_rest [Fintype 𝔼]
     (isSelfAdjoint_sum _ fun X _ ↦ hVs' X)
 
 /-- The weight of the terms of the last stage, at a smaller rate. -/
-private theorem IsStage.hasWeight_half [Fintype 𝔼]
+theorem IsStage.hasWeight_half [Fintype 𝔼]
     {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
     {V K : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v k : Finset 𝔼 → ℝ} {c t A u r : ℝ}
     (hs : IsStage h I J 𝒞 (c + t) A u V K v k) (ht : 0 ≤ t) (hA : A ≤ r) : HasWeight c v r := by
@@ -831,7 +900,7 @@ theorem exists_transform_of_rule {κ₀ : ℝ} (hκ : 0 < κ₀) {Cs : ℝ} (hCs
     obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (Real.exp_pos (-(κ₀ / 2 * n₀)))
       (by norm_num : (1 / 32 : ℝ) < 1)
     exact ⟨n, hn.le⟩
-  obtain ⟨U, R', E, V', K', v', k', -, hs', hR', hU, hF, hQ, hN⟩ :=
+  obtain ⟨U, R', E, V', K', v', k', -, hs', hR', hU, hF, hQ, hN, -⟩ :=
     hstage.exists_iterate hrule h𝒯 hCs hJ hδ0 hδ1 (c' := κ₀ / 2) (by positivity) hc34
       (by rw [hδ]; linarith) (by positivity) ha0 (by
       refine le_trans (le_of_le_of_eq ?_ (show Cs * (16 / m * a) + 1048 * a / δ ^ 2 = C * a by

@@ -6,6 +6,7 @@ Authors: LGTLean contributors
 import LGTLean.Reduction.BandFrame
 import LGTLean.Reduction.CreatedStates
 import LGTLean.Reduction.EnergyLevels
+import LGTLean.Reduction.SecondOrderBand
 import LGTLean.Reduction.SinglePattern
 
 /-!
@@ -43,46 +44,6 @@ open scoped lp InnerProductSpace
 noncomputable section
 
 namespace LGT
-
-/-- **A matrix element with weights.** If `F` has the value `r` on the support of `φ` and `r'` on
-that of `ψ`, then `|⟨φ, A ψ⟩| ≤ e^{r - r'} ‖e^{-F} A e^F‖ ‖φ‖ ‖ψ‖`. -/
-theorem norm_inner_le_of_expConj {X : Type*} {F : X → ℝ} {M : ℝ} (hF : ∀ x, |F x| ≤ M)
-    (A : ℓ²(X, ℂ) →L[ℂ] ℓ²(X, ℂ)) {φ ψ : ℓ²(X, ℂ)} {r r' : ℝ} (hφ : ∀ x, φ x ≠ 0 → F x = r)
-    (hψ : ∀ x, ψ x ≠ 0 → F x = r') : ‖⟪φ, A ψ⟫_ℂ‖ ≤
-      Real.exp (r - r') * ‖expConj (fun x ↦ -F x) M (abs_neg_le hF) A‖ * ‖φ‖ * ‖ψ‖ := by
-  have h1 : weightOp (fun x ↦ -F x) M (abs_neg_le hF) φ = (Real.exp (-r) : ℂ) • φ :=
-    lp.ext (funext fun x ↦ by
-      change (Real.exp (-F x) : ℂ) * φ x = (Real.exp (-r) : ℂ) * φ x
-      by_cases h : φ x = 0
-      · rw [h, mul_zero, mul_zero]
-      · rw [hφ x h])
-  have h2 : weightOp (fun x ↦ - -F x) M (abs_neg_le (abs_neg_le hF)) ψ = (Real.exp r' : ℂ) • ψ :=
-    lp.ext (funext fun x ↦ by
-      change (Real.exp (- -F x) : ℂ) * ψ x = (Real.exp r' : ℂ) * ψ x
-      by_cases h : ψ x = 0
-      · rw [h, mul_zero, mul_zero]
-      · rw [neg_neg, hψ x h])
-  have h3 : ⟪φ, expConj (fun x ↦ -F x) M (abs_neg_le hF) A ψ⟫_ℂ =
-      (Real.exp (r' - r) : ℂ) * ⟪φ, A ψ⟫_ℂ := by
-    calc _ = ⟪weightOp (fun x ↦ -F x) M (abs_neg_le hF) φ,
-          A (weightOp (fun x ↦ - -F x) M (abs_neg_le (abs_neg_le hF)) ψ)⟫_ℂ :=
-          ((ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1
-            (isSelfAdjoint_mulOp _ _ _ : IsSelfAdjoint (weightOp (fun x ↦ -F x) M
-              (abs_neg_le hF)))) φ _).symm
-      _ = _ := by
-          rw [h1, h2, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc,
-            ← Complex.ofReal_mul, ← Real.exp_add]
-          congr 3
-          ring
-  have h4 : ⟪φ, A ψ⟫_ℂ = (Real.exp (r - r') : ℂ) *
-      ⟪φ, expConj (fun x ↦ -F x) M (abs_neg_le hF) A ψ⟫_ℂ := by
-    rw [h3, ← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, sub_add_sub_cancel, sub_self,
-      Real.exp_zero, Complex.ofReal_one, one_mul]
-  rw [h4, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-  calc _ ≤ Real.exp (r - r') * (‖φ‖ * (‖expConj (fun x ↦ -F x) M (abs_neg_le hF) A‖ * ‖ψ‖)) :=
-        mul_le_mul_of_nonneg_left ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left
-          (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _))) (Real.exp_pos _).le
-    _ = _ := by ring
 
 /-- The restrictions to the sets `{d ≤ n}` converge. -/
 theorem tendsto_cut_le {X : Type*} (d : X → ℝ) (ψ : ℓ²(X, ℂ)) :
@@ -334,15 +295,58 @@ theorem isClosed_preservingAlgebra {H : Type*} [NormedAddCommGroup H] [InnerProd
   exact h2.clm_apply continuous_const
 
 /-- The remainder is as small as one likes for large `n₀`. -/
-private theorem exists_remainder_le {κ₀ ε : ℝ} (hκ : 0 < κ₀) (c c' : ℝ) (hε : 0 < ε) :
-    ∃ n₀ : ℕ, 0 < n₀ ∧ c * (c' * Real.exp (-(κ₀ / 2 * n₀))) ≤ ε := by
+private theorem exists_remainder_le {κ₀ ε : ℝ} (hκ : 0 < κ₀) (c c' : ℝ) (hε : 0 < ε) (m : ℕ) :
+    ∃ n₀ : ℕ, m < n₀ ∧ c * (c' * Real.exp (-(κ₀ / 2 * n₀))) ≤ ε := by
   have h1 : Tendsto (fun n₀ : ℕ ↦ c * (c' * Real.exp (-(κ₀ / 2 * n₀)))) atTop
       (𝓝 (c * (c' * 0))) := by
     refine Tendsto.const_mul _ (Tendsto.const_mul _ (Real.tendsto_exp_neg_atTop_nhds_zero.comp ?_))
     exact tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity)
   rw [mul_zero, mul_zero] at h1
   obtain ⟨n₁, hn₁⟩ := eventually_atTop.1 (h1.eventually_le_const hε)
-  exact ⟨n₁ + 1, Nat.succ_pos _, hn₁ _ (Nat.le_succ _)⟩
+  exact ⟨n₁ + (m + 1), by omega, hn₁ _ (Nat.le_add_right _ _)⟩
+
+private theorem third_sizes {C a : ℝ} (hC : 0 ≤ C) (ha0 : 0 ≤ a) (ha : a ≤ 1 / 2) :
+    C * a ^ 2 + (C * a ^ 3 + a ^ 3) ≤ (C + 1) * a := by
+  have h1 : a ^ 2 ≤ a / 2 := by nlinarith
+  have h2 : a ^ 3 ≤ a / 4 := by nlinarith [mul_nonneg ha0 ha0]
+  nlinarith [mul_le_mul_of_nonneg_left h1 hC, mul_le_mul_of_nonneg_left h2 hC, mul_nonneg hC ha0]
+
+/-- The sizes in the statement on the second order. -/
+private theorem third_order_size {J C a ε₀ δ : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (ha0 : 0 ≤ a)
+    (ha : a ≤ 1 / 2) (hε : 0 ≤ ε₀) (hδ : 0 < δ) :
+    240 * ((ε₀ + J) * (((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) ^ 2 * ((C + 1) * a) ^ 3)) +
+        (ε₀ + J) * (C * a ^ 3 + a ^ 3 + 3 * ((1 + (ε₀ + J) / δ) * ((C + 1) * a *
+          (C * a ^ 2 + (C * a ^ 3 + a ^ 3))))) ≤
+      247 * (C + 1) ^ 3 * ((ε₀ + J) * (((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) ^ 2 * a ^ 3)) := by
+  set q := 1 + (ε₀ + J) / δ with hq
+  set Λ := (ε₀ + J) / J * q with hΛ
+  have hq1 : 1 ≤ q := le_add_of_nonneg_right (by positivity)
+  have h1 : 1 ≤ (ε₀ + J) / J := (one_le_div hJ).2 (by linarith)
+  have hqΛ : q ≤ Λ := le_mul_of_one_le_left (by linarith) h1
+  have hΛ1 : 1 ≤ Λ := hq1.trans hqΛ
+  have hΛ2 : Λ ≤ Λ ^ 2 := by nlinarith
+  have hD : 1 ≤ C + 1 := by linarith
+  have hD3 : C + 1 ≤ (C + 1) ^ 3 := le_self_pow₀ hD (by norm_num)
+  have hD2 : (C + 1) ^ 2 ≤ (C + 1) ^ 3 := pow_le_pow_right₀ hD (by norm_num)
+  have ha3 : 0 ≤ a ^ 3 := by positivity
+  have h2 : C * a ^ 3 + a ^ 3 ≤ (C + 1) ^ 3 * (Λ ^ 2 * a ^ 3) := by
+    have h3 : a ^ 3 ≤ Λ ^ 2 * a ^ 3 := le_mul_of_one_le_left ha3 (hΛ1.trans hΛ2)
+    calc C * a ^ 3 + a ^ 3 = (C + 1) * a ^ 3 := by ring
+      _ ≤ _ := mul_le_mul hD3 h3 ha3 (by positivity)
+  have h4 : C * a ^ 2 + (C * a ^ 3 + a ^ 3) ≤ 2 * ((C + 1) * a ^ 2) := by
+    have h5 : a ^ 3 ≤ a ^ 2 := pow_le_pow_of_le_one ha0 (by linarith) (by norm_num)
+    nlinarith [mul_le_mul_of_nonneg_left h5 hC, mul_nonneg hC (sq_nonneg a), sq_nonneg a]
+  have h6 : q * ((C + 1) * a * (C * a ^ 2 + (C * a ^ 3 + a ^ 3))) ≤
+      2 * ((C + 1) ^ 3 * (Λ ^ 2 * a ^ 3)) := by
+    calc _ ≤ Λ ^ 2 * ((C + 1) * a * (2 * ((C + 1) * a ^ 2))) :=
+          mul_le_mul (hqΛ.trans hΛ2) (mul_le_mul_of_nonneg_left h4 (by positivity))
+            (by positivity) (by positivity)
+      _ = 2 * ((C + 1) ^ 2 * (Λ ^ 2 * a ^ 3)) := by ring
+      _ ≤ _ := by gcongr
+  have hc : 0 ≤ ε₀ + J := by linarith
+  calc _ ≤ 240 * ((ε₀ + J) * (Λ ^ 2 * ((C + 1) * a) ^ 3)) + (ε₀ + J) *
+        ((C + 1) ^ 3 * (Λ ^ 2 * a ^ 3) + 3 * (2 * ((C + 1) ^ 3 * (Λ ^ 2 * a ^ 3)))) := by gcongr
+    _ = _ := by ring
 
 /-- The sizes in the statement on the created states. -/
 private theorem created_size {J C a η Λ m n ν M c₀ : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (ha0 : 0 < a)
@@ -549,11 +553,14 @@ functions of `H₀`, and let `16 Λ C a ≤ 1` with `Λ = ((ε₀ + J) / J) (1 +
 every `m ≥ 0` there are operators `Z`, `k` that preserve `F` and a number `E` with
 
 * `Z* Z = Q`, `Z Q = Z`, `Q k = k = k Q` and `H Z = Z k`;
-* `|E_0 - E| ≤ J a` for the lowest level `E_0` of `H` on `F`;
+* `|E_0 - E| ≤ J a³` for the lowest level `E_0` of `H` on `F`;
 * `‖k - (E + ε₀) Q‖ ≤ 4 (ε₀ + J) C a`;
 * `|⟨φ, (k - (E + ε₀) Q) ψ⟩| ≤ 4 (ε₀ + J) C a e^{-(κ₀ / 2) (N(A ∪ A') - N(A))} ‖φ‖ ‖ψ‖` for
   states `φ` and `ψ` supported on the configurations that differ from `p` at the sites in `A` and
   in `A'`, respectively, where `N` is `LGT.PatternGap.coverSize 𝒮`;
+* for states `φ` and `ψ` of the energy `ε₀` of this kind, `⟨φ, (k - (E + ε₀) Q) ψ⟩` is the second
+  order of perturbation theory `LGT.PatternGap.secondForm` up to an error
+  `C₂ (ε₀ + J) Λ² a³ e^{-(κ₀ / 2) (N(A ∪ A') - N(A))} ‖φ‖ ‖ψ‖`;
 * if the energies vanish together in `p` only, and `Ω` is a normalized eigenvector of `H` with the
   eigenvalue `E_0`, then there is a number `ζ`, `1/2 ≤ |ζ| ≤ 1`, with
   `|⟨Z φ, A Ω⟩ - ζ ⟨φ, A 1_p⟩| ≤ a e^{-κ₀ N(X₀ ∪ A') / 2} (11 Λ C e^{κ₀ |X₀|} α J + 1) ‖φ‖` for all
@@ -561,7 +568,7 @@ every `m ≥ 0` there are operators `Z`, `k` that preserve `F` and a number `E` 
   and for all states `φ = Q φ` supported on the configurations that differ from `p` at the sites in
   `A'`. -/
 theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
-    ∃ a₀ C : ℝ, 0 < a₀ ∧ 0 < C ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
+    ∃ a₀ C C₂ : ℝ, 0 < a₀ ∧ 0 < C ∧ 0 < C₂ ∧ ∀ {𝔼 κ B : Type*} [Fintype 𝔼] [DecidableEq 𝔼]
       [Fintype B] {h : B → (𝔼 → κ) → ℝ} {I : B → Finset 𝔼} {J : ℝ} {𝒮 : Set (Finset 𝔼)}
       {𝒞 : Finset 𝔼 → Submodule ℂ (ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ)}
       {V : Finset 𝔼 → ConfigL2 𝔼 κ →L[ℂ] ConfigL2 𝔼 κ} {v : Finset 𝔼 → ℝ} {a : ℝ},
@@ -584,7 +591,7 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
         bandCut (fun x ↦ ∑ b, h b x) ε₀ * k = k ∧ k * bandCut (fun x ↦ ∑ b, h b x) ε₀ = k ∧
         (∀ ψ ∈ F, Z ψ ∈ F) ∧ (∀ ψ ∈ F, k ψ ∈ F) ∧
         (∀ ψ x, ((∑ b, h b x : ℝ) : ℂ) * Z ψ x + (∑ X, V X) (Z ψ) x = Z (k ψ) x) ∧
-        |level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 - E| ≤ J * a ∧
+        |level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 - E| ≤ J * a ^ 3 ∧
         ‖k - ((E + ε₀ : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) ε₀‖ ≤
           4 * ((ε₀ + J) * (C * a)) ∧
         (∀ (A A' : Finset 𝔼) (φ ψ : ConfigL2 𝔼 κ), (∀ x, φ x ≠ 0 → excitedSites p x = A) →
@@ -592,6 +599,14 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
           ‖⟪φ, (k - ((E + ε₀ : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) ε₀) ψ⟫_ℂ‖ ≤
             4 * ((ε₀ + J) * (C * a)) * Real.exp (-(κ₀ / 2 *
               ((coverSize 𝒮 (A ∪ A') : ℝ) - coverSize 𝒮 A))) * ‖φ‖ * ‖ψ‖) ∧
+        (∀ (A A' : Finset 𝔼) (φ ψ : ConfigL2 𝔼 κ),
+          (∀ x, φ x ≠ 0 → ∑ b, h b x = ε₀ ∧ excitedSites p x = A) →
+          (∀ x, ψ x ≠ 0 → ∑ b, h b x = ε₀ ∧ excitedSites p x = A') →
+          ‖⟪φ, (k - ((E + ε₀ : ℝ) : ℂ) • bandCut (fun x ↦ ∑ b, h b x) ε₀) ψ⟫_ℂ -
+              secondForm (fun x ↦ ∑ b, h b x) ε₀ (∑ X, V X) p φ ψ‖ ≤
+            C₂ * ((ε₀ + J) * (((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) ^ 2 * a ^ 3)) *
+              Real.exp (-(κ₀ / 2 * ((coverSize 𝒮 (A ∪ A') : ℝ) - coverSize 𝒮 A))) *
+                ‖φ‖ * ‖ψ‖) ∧
         ((∀ x, (∀ b, h b x = 0) → x = p) → ∀ Ω : ConfigL2 𝔼 κ, ‖Ω‖ = 1 →
           (∀ x, ((∑ b, h b x : ℝ) : ℂ) * Ω x + (∑ X, V X) Ω x =
             level F (fun x ↦ ∑ b, h b x) (∑ X, V X) 0 * Ω x) →
@@ -603,11 +618,15 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
                 a * Real.exp (-(κ₀ / 2 * (coverSize 𝒮 (X₀ ∪ A') : ℝ))) *
                   (11 * ((ε₀ + J) / J * (1 + (ε₀ + J) / δ)) * C *
                     (Real.exp (κ₀ * X₀.card) * (α * J)) + 1) * ‖φ‖) := by
-  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_family hκ
-  refine ⟨a₀, C + 1, ha₀, by linarith, ?_⟩
-  intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a hJ hh hI hhI h𝒞 hloc h𝒮 h𝒞𝒮 hV hVs hw ha0 ha p F ε₀ δ hp hFc
-    hpF hF𝒞 hFd hε hδ hgap hsmall m hm
+  obtain ⟨a₀, C, ha₀, hC, hCa, H⟩ := exists_transform_second hκ
+  refine ⟨min a₀ (1 / 2), C + 1, 247 * (C + 1) ^ 3, lt_min ha₀ (by norm_num), by linarith,
+    by positivity, ?_⟩
+  intro 𝔼 κ B _ _ _ h I J 𝒮 𝒞 V v a hJ hh hI hhI h𝒞 hloc h𝒮 h𝒞𝒮 hV hVs hw ha0 ha' p F ε₀ δ hp
+    hFc hpF hF𝒞 hFd hε hδ hgap hsmall m hm
   classical
+  have ha : a ≤ a₀ := ha'.trans (min_le_left _ _)
+  have ha2 : a ≤ 1 / 2 := ha'.trans (min_le_right _ _)
+  have ha3 : a ^ 3 ≤ a := pow_le_of_le_one ha0.le (by linarith) (by norm_num)
   set d : (𝔼 → κ) → ℝ := fun x ↦ ∑ b, h b x with hd
   have hCa' : C * a ≤ 1 / 4 := (mul_le_mul_of_nonneg_left ha hC).trans hCa
   have hpos : ∀ x, 0 ≤ d x := fun x ↦ Finset.sum_nonneg fun b _ ↦ by
@@ -616,17 +635,21 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
   -- a remainder that is small in comparison with all weights
   set M : ℝ := κ₀ / 2 * Fintype.card 𝔼 with hM
   obtain ⟨n₀, hn₀, hη⟩ := exists_remainder_le hκ (Real.exp (2 * M)) (3 * J * Fintype.card 𝔼)
-    (by positivity : 0 < J * a / (1 + 4 * m))
+    (by positivity : 0 < J * a ^ 3 / (1 + 4 * m)) (Fintype.card 𝔼)
   have hM0 : 0 ≤ M := by positivity
   set η := 3 * J * Fintype.card 𝔼 * Real.exp (-(κ₀ / 2 * n₀)) with hηdef
   have hη0 : 0 ≤ η := by positivity
   have hm1 : 1 ≤ 1 + 4 * m := le_add_of_nonneg_right (by positivity)
-  have hη2 := (le_div_iff₀ (by linarith)).1 hη
-  replace hη : Real.exp (2 * M) * η ≤ J * a :=
-    (le_mul_of_one_le_right (by positivity) hm1).trans hη2
+  have hη3 := (le_div_iff₀ (by linarith)).1 hη
+  have hη4 : Real.exp (2 * M) * η ≤ J * a ^ 3 :=
+    (le_mul_of_one_le_right (by positivity) hm1).trans hη3
+  have hη2 := hη3.trans (mul_le_mul_of_nonneg_left ha3 hJ.le)
+  replace hη : Real.exp (2 * M) * η ≤ J * a := hη4.trans (mul_le_mul_of_nonneg_left ha3 hJ.le)
+  have hη1' : η ≤ J * a ^ 3 :=
+    (le_mul_of_one_le_left hη0 (Real.one_le_exp (by positivity))).trans hη4
   have hη1 : η ≤ J * a := (le_mul_of_one_le_left hη0 (Real.one_le_exp (by positivity))).trans hη
-  obtain ⟨U, E, hU, hUF, -, hform, hQL, -, W, V', v', hA, hWn, hWs, hV', hVs', hVP', hw'⟩ :=
-    H hJ hn₀ hh hI (h𝒞 n₀) hV hVs hw ha0.le ha
+  obtain ⟨U, E, hU, hUF, hform, hQL, W, V', Y, v', hA, hWn, hWs, hV', hVs', hVP', hw', hVN, hN₀,
+    hN₁, hY⟩ := H hJ hn₀ hh hI hp (h𝒞 n₀) hV hVs hw ha0.le ha
   have hUF' := star_apply_mem_of_forall (h𝒞 n₀).star_mem hUF hFc hF𝒞
   -- the lowest level
   have hrel : IsRelativeTransform F d (∑ X, V X) U E (C * a) η :=
@@ -650,9 +673,12 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
       exact_mod_cast coverSize_le_card _ _
     rw [abs_of_nonneg (by positivity)]
     exact mul_le_mul_of_nonneg_left h1 (by positivity)
+  have hNabs' : ∀ A X, ∀ T ∈ 𝒞 X, T ≠ 0 → ∀ x y, (∀ e ∉ X, x e = y e) → energyLabel h I X x ≠ 0 →
+      energyLabel h I X y ≠ 0 → |N A x - N A y| ≤ κ₀ / 2 * X.card := fun A X T hT hX x y hxy hx hy ↦
+    abs_coverSize_sub_le (by linarith) h𝒮 hhI hp A (h𝒞𝒮 X _ hT hX) hxy hx hy
   have hNabs : ∀ A X, V' X ≠ 0 → ∀ x y, (∀ e ∉ X, x e = y e) → energyLabel h I X x ≠ 0 →
-      energyLabel h I X y ≠ 0 → |N A x - N A y| ≤ κ₀ / 2 * X.card := fun A X hX x y hxy hx hy ↦
-    abs_coverSize_sub_le (by linarith) h𝒮 hhI hp A (h𝒞𝒮 X _ (hV'.mem X) hX) hxy hx hy
+      energyLabel h I X y ≠ 0 → |N A x - N A y| ≤ κ₀ / 2 * X.card := fun A X hX ↦
+    hNabs' A X _ (hV'.mem X) hX
   -- the smallness of the interaction
   set K := ∑ X, V' X + W with hK
   set R := rootOp d J hJ hpos with hR
@@ -700,8 +726,8 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
     rw [Complex.ofReal_add, add_smul]
     abel
   refine ⟨star U * Z, k + (E : ℂ) • Q, E, ?_, ?_, ?_, ?_, fun ψ hψ ↦ hUF' _ (hZm.1 ψ hψ),
-    fun ψ hψ ↦ F.add_mem (hkm.1 ψ hψ) (F.smul_mem _ (hQm.1 ψ hψ)), fun ψ x ↦ ?_, hE.trans hη1, ?_,
-    fun A A' φ ψ hφ hψ ↦ ?_, fun hpu Ω hΩ hΩe ↦ ?_⟩
+    fun ψ hψ ↦ F.add_mem (hkm.1 ψ hψ) (F.smul_mem _ (hQm.1 ψ hψ)), fun ψ x ↦ ?_, hE.trans hη1', ?_,
+    fun A A' φ ψ hφ hψ ↦ ?_, fun A A' φ ψ hφ hψ ↦ ?_, fun hpu Ω hΩ hΩe ↦ ?_⟩
   · calc _ = star Z * (U * star U) * Z := by rw [star_mul, star_star]; simp only [mul_assoc]
       _ = Q := by rw [hUU, mul_one, hZ1]
   · rw [mul_assoc, hZ2]
@@ -722,11 +748,11 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
     rfl
   · rw [hkE]
     have h1 := (hZb (fun _ ↦ 0) M (fun _ ↦ by rwa [abs_zero]) (by rwa [expConj_zero])
-      (by simp only [neg_zero]; rwa [expConj_zero])).2
+      (by simp only [neg_zero]; rwa [expConj_zero])).2.1
     rwa [expConj_zero] at h1
   · rw [hkE]
     have h1 := (hZb (fun x ↦ -N A x) M (abs_neg_le (hN A)) (hNK' A)
-      (by simp only [neg_neg]; exact hNK A)).2
+      (by simp only [neg_neg]; exact hNK A)).2.1
     refine (norm_inner_le_of_expConj (hN A) _ (r := κ₀ / 2 * coverSize 𝒮 A)
       (r' := κ₀ / 2 * coverSize 𝒮 (A ∪ A')) (fun x hx ↦ ?_) fun x hx ↦ ?_).trans ?_
     · change κ₀ / 2 * (coverSize 𝒮 (A ∪ excitedSites p x) : ℝ) = _
@@ -737,6 +763,32 @@ theorem exists_local_band {κ₀ : ℝ} (hκ : 0 < κ₀) :
           -(κ₀ / 2 * ((coverSize 𝒮 (A ∪ A') : ℝ) - coverSize 𝒮 A)) := by ring
       rw [h2, mul_comm (4 * _)]
       gcongr
+  · -- the second order
+    rw [hkE]
+    have h1 := (hZb (fun x ↦ -N A x) M (abs_neg_le (hN A)) (hNK' A)
+      (by simp only [neg_neg]; exact hNK A)).2.2
+    have hWr : Real.exp (2 * M) * ‖W‖ / J ≤ a ^ 3 := by
+      rw [div_le_iff₀ hJ, mul_comm (a ^ 3)]
+      exact (mul_le_mul_of_nonneg_left hWn (Real.exp_pos _).le).trans hη4
+    have h2 := norm_expConj_sub_second_le (s := (C + 1) * a) hJ hh hI hloc hN₀ hN₁ hY hVN
+      (by positivity) (by positivity) (by positivity) (abs_neg_le (hN A))
+      (fun X T hT hX x y hxy hx hy ↦ by
+        rw [neg_sub_neg, abs_sub_comm]
+        exact hNabs' A X T hT hX x y hxy hx hy) hpos hWr (by linarith) (third_sizes hC ha0.le ha2)
+      hε hδ hgap h1
+    have h3 := norm_inner_sub_secondForm_le (h𝒞 n₀) hJ hh hI hn₀ hp hV hVs hδ hgap (hN A) h2
+      (fun x hx ↦ (hφ x hx).1) (fun x hx ↦ (hψ x hx).1) (w := κ₀ / 2 * coverSize 𝒮 A)
+      (w' := κ₀ / 2 * coverSize 𝒮 (A ∪ A')) (fun x hx ↦ by
+        change κ₀ / 2 * (coverSize 𝒮 (A ∪ excitedSites p x) : ℝ) = _
+        rw [(hφ x hx).2, Finset.union_self]) fun x hx ↦ by
+        change κ₀ / 2 * (coverSize 𝒮 (A ∪ excitedSites p x) : ℝ) = _
+        rw [(hψ x hx).2]
+    refine h3.trans ?_
+    have h4 : κ₀ / 2 * (coverSize 𝒮 A : ℝ) - κ₀ / 2 * coverSize 𝒮 (A ∪ A') =
+        -(κ₀ / 2 * ((coverSize 𝒮 (A ∪ A') : ℝ) - coverSize 𝒮 A)) := by ring
+    rw [h4, mul_comm (Real.exp _)]
+    gcongr
+    exact third_order_size hJ hC ha0.le ha2 hε hδ
   · -- the created states
     set Λ := (ε₀ + J) / J * (1 + (ε₀ + J) / δ) with hΛ
     have hΛ1 : 1 ≤ Λ := one_le_mul_of_one_le_of_one_le ((one_le_div hJ).2 (by linarith))
