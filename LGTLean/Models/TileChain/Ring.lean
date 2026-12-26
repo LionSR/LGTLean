@@ -21,9 +21,10 @@ for the open chain only (`moveGraph_adj_iff`).
 **The proof.** A ring without tiles `T` is labelled by its number of tiles `A` minus that of `B`,
 which gives `ℓ + 1` fragments. If a tile `T` covers the bond between the last and the first site,
 the others form an open chain of length `ℓ - 2`, which gives `2^{ℓ-2}` fragments. Otherwise the ring
-is read from its first tile `T` on; the label consists of the position `p` of this tile and the normal
-form `u` of the open chain of length `ℓ - 2` that follows (`cutLabel`), where the part of `u` behind
-its last tile `T` has at least the length `p`. There are `3 · 2^{ℓ-2} - 2` such pairs (`sum_tail`).
+is read from its first tile `T` on; the label consists of the position `p` of this tile and the
+normal form `u` of the open chain of length `ℓ - 2` that follows (`cutLabel`), where the part of `u`
+behind its last tile `T` has at least the length `p`. There are `3 · 2^{ℓ-2} - 2` such pairs
+(`sum_tail`).
 -/
 
 open Finset
