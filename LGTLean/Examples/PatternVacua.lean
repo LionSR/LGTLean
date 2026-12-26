@@ -41,6 +41,23 @@ noncomputable section
 
 namespace LGT
 
+/-- A product of operators that multiply the basis vectors of a configuration by numbers. -/
+theorem LocalCutoff.IsSiteProduct.extendL2_ketL2_of_eigen {𝔼 κ M : Type*} [Fintype 𝔼]
+    [AddCommGroup M] [Module ℂ M] {B : Module.Basis κ ℂ M}
+    {X : Module.End ℂ ((𝔼 → κ) →₀ ℂ)} {A : 𝔼 → Module.End ℂ M} (h : IsSiteProduct B X A) {C : ℝ}
+    (hX : IsL2Bounded (configBasisL2 𝔼 κ) X C) {y : 𝔼 → κ} {z : 𝔼 → ℂ}
+    (hy : ∀ s, A s (B (y s)) = z s • B (y s)) :
+    extendL2 (configBasisL2 𝔼 κ) X (ketL2 y) = (∏ s, z s) • ketL2 y := by
+  classical
+  refine lp.ext (funext fun x ↦ ?_)
+  rw [extendL2_ketL2_apply hX, h, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ketL2_apply]
+  simp only [hy, map_smul, Finsupp.smul_apply, B.repr_self, smul_eq_mul, Finset.prod_mul_distrib]
+  congr 1
+  split_ifs with hx
+  · exact Finset.prod_eq_one fun s _ ↦ by rw [hx, Finsupp.single_eq_same]
+  · obtain ⟨s, hs⟩ := Function.ne_iff.1 hx
+    exact Finset.prod_eq_zero (Finset.mem_univ s) (Finsupp.single_eq_of_ne hs)
+
 namespace YangMills
 
 namespace MatterSites
@@ -107,6 +124,65 @@ theorem ketL2_pattern_mem_physicalSubspace
   · rw [FermionFock.secondQ_basis_univ, hdet, one_smul]
   · have h2 : FermionFock.basis n ∅ = 1 := FermionFock.basis_empty
     rw [h2, FermionFock.secondQ_apply_one]
+
+/-- **Without flux every vertex is empty or full in a gauge-invariant state**, if the group contains
+an element that acts as a primitive `N`-th root of unity. -/
+theorem card_eq_of_mem_physicalSubspace
+    (hl : ∀ g, IsAdjoint b (leftHom D g) (leftHom D g⁻¹))
+    (hr : ∀ g, IsAdjoint b (rightHom D g) (rightHom D g⁻¹))
+    (hU : ∀ g, D g ∈ Matrix.unitaryGroup n ℂ) (ho : ∃ r, b o = algebraMap ℂ (Space D) r)
+    {z : G} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (Fintype.card n)) (hz : D z = ζ • 1)
+    {ψ : ConfigL2 (E ⊕ V) (κ × Finset n)}
+    (hψ : ψ ∈ 𝐅)
+    {x : E ⊕ V → κ × Finset n} (hx : ψ x ≠ 0) (hflux : ∀ e, (x (.inl e)).1 = o) (v : V) :
+    (x (.inr v)).2.card = 0 ∨ (x (.inr v)).2.card = Fintype.card n := by
+  have hM := (MatterLattice.isFermionMatter_fock_lattice (V := V) hU).unitary
+  let g : V → G := Pi.mulSingle v z
+  have h1 : gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g (ketL2 x) =
+      (∏ s, Sum.elim (fun _ : E ↦ 1)
+        (fun w : V ↦ if w = v then ζ ^ (x (.inr v)).2.card else 1) s : ℂ) • ketL2 x := by
+    refine (isSiteProduct_gauge g).extendL2_ketL2_of_eigen (isL2Bounded_gauge hl hr hM g) fun s ↦ ?_
+    rcases s with e | w
+    · obtain ⟨c, hc⟩ := ho
+      rw [Module.Basis.tensorProduct_apply]
+      change (leftHom D (g (Λ.src e)) * rightHom D (g (Λ.dst e))) (b (x (.inl e)).1) ⊗ₜ[ℂ] _ =
+        (1 : ℂ) • _
+      rw [one_smul, hflux, hc]
+      congr 1
+    · rw [Module.Basis.tensorProduct_apply]
+      change b _ ⊗ₜ[ℂ] FermionFock.secondQ (D (g w)) (FermionFock.basis n (x (.inr w)).2) = _
+      change _ = (if w = v then ζ ^ (x (.inr v)).2.card else 1 : ℂ) • _
+      by_cases hw : w = v
+      · subst hw
+        rw [ite_eq_left rfl, show g w = z from Pi.mulSingle_eq_same _ _, hz,
+          FermionFock.secondQ_smul_one_basis, TensorProduct.tmul_smul]
+      · rw [ite_eq_right hw, one_smul, show g w = 1 from Pi.mulSingle_eq_of_ne hw _, map_one]
+        have h2 : FermionFock.secondQ (1 : Matrix n n ℂ) (FermionFock.basis n (x (.inr w)).2) =
+            FermionFock.basis n (x (.inr w)).2 := by
+          have h3 := FermionFock.secondQ_smul_one_basis (1 : ℂ) (x (.inr w)).2
+          rwa [one_smul, one_pow, one_smul] at h3
+        rw [h2]
+  rw [Fintype.prod_sum_type] at h1
+  simp only [Sum.elim_inl, Sum.elim_inr, Finset.prod_const_one, one_mul, Finset.prod_ite_eq',
+    Finset.mem_univ, ite_true] at h1
+  -- the matrix element with the state
+  have h2 : ψ x = starRingEnd ℂ (ζ ^ (x (.inr v)).2.card) * ψ x := by
+    have h3 : ⟪gaugeL2 b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) g (ketL2 x),
+        ψ⟫_ℂ = ψ x := by
+      have h4 := adjoint_gaugeL2 (Λ := Λ) hl hr hM g⁻¹
+      rw [inv_inv] at h4
+      rw [← h4, ContinuousLinearMap.adjoint_inner_left, hψ.1, inner_ketL2]
+    rw [h1, inner_smul_left, inner_ketL2] at h3
+    exact h3.symm
+  have h3 : ζ ^ (x (.inr v)).2.card = 1 := by
+    have h4 := mul_right_cancel₀ hx ((one_mul _).trans h2)
+    have h5 := congrArg (starRingEnd ℂ) h4
+    rwa [map_one, Complex.conj_conj, eq_comm] at h5
+  obtain ⟨m, hm⟩ := hζ.dvd_of_pow_eq_one _ h3
+  have h4 := (x (.inr v)).2.card_le_univ
+  rcases Nat.eq_zero_or_pos m with rfl | hm0
+  · exact .inl (by simpa using hm)
+  · exact .inr (le_antisymm h4 (hm ▸ Nat.le_mul_of_pos_right _ hm0))
 
 end Physical
 
@@ -268,8 +344,8 @@ the lattice be finite, connected and with two colours, and let
 * `W_X` be self-adjoint even local operators that commute with `Q`, with the gauge transformations
   and with the signs of the idle factors, with bounds `w_X` relative to the energy in units of
   `J/N`, and `∑_{X ∋ s} e^{κ₀ |X|} w_X ≤ a ≤ a₀` for every site `s`;
-* `Δ₀` be a lower bound of `H₀` on the configurations other than the two patterns, and
-  `2 η < (1 - C a) Δ₀` for `η = 3 (J/N) (|E| + |V|) e^{-κ₀ |V| / 2}`.
+* `Δ₀` be a lower bound of `H₀` on the configurations other than the two patterns that occur in
+  gauge-invariant states, and `2 η < (1 - C a) Δ₀` for `η = 3 (J/N) (|E| + |V|) e^{-κ₀ |V| / 2}`.
 
 Then `H = H₀ + ∑_X W_X` has on the gauge-invariant states two orthonormal low eigenvectors with
 energies in `[E₀, E₀ + 2 η]` and the gap `(1 - C a) Δ₀` above `E₀`. In every normalized state of
@@ -307,8 +383,9 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
             (vertexParity (E := E) (κ := κ) q ∅) vertexRel (linkSupports Λ)
             (energySymmetries b Λ o Q)) W w) →
       (∀ X, IsSelfAdjoint (W X)) → HasWeight κ₀ w a → 0 ≤ a → a ≤ a₀ → 0 ≤ Δ₀ →
-      (∀ x : E ⊕ V → κ × Finset n, (∃ b, patternEnergy Λ o u J Ji b x ≠ 0) →
-        Δ₀ ≤ ∑ b, patternEnergy Λ o u J Ji b x) →
+      (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+        ∀ x, ψ x ≠ 0 → (∃ b, patternEnergy Λ o u J Ji b x ≠ 0) →
+          Δ₀ ≤ ∑ b, patternEnergy Λ o u J Ji b x) →
       η = 3 * (J / Fintype.card n) * Fintype.card (E ⊕ V) *
         Real.exp (-(κ₀ / 2 * Fintype.card V)) →
       2 * η < (1 - C * a) * Δ₀ →
@@ -409,11 +486,13 @@ theorem IsLinkBasis.exists_vacua_of_isBoundedFamily {G : Type*} [Group G] {n : T
   have hgap : ∀ χ ∈ F, (∀ f : Bool, χ (pattern o fun v ↦ c v ^^ f) = 0) →
       Summable (fun x ↦ (∑ b, h b x) * ‖χ x‖ ^ 2) →
       Δ₀ * ‖χ‖ ^ 2 ≤ ∑' x, (∑ b, h b x) * ‖χ x‖ ^ 2 := by
-    intro χ _ hχ hsum
+    intro χ hχF hχ hsum
     rw [← tsum_norm_sq, ← tsum_mul_left]
     refine ((FluxTail.summable_norm_sq χ).mul_left Δ₀).tsum_le_tsum (fun x ↦ ?_) hsum
     by_cases hx : ∃ b, h b x ≠ 0
-    · exact mul_le_mul_of_nonneg_right (hΔ x hx) (sq_nonneg _)
+    · by_cases h0 : χ x = 0
+      · rw [h0, norm_zero, zero_pow two_ne_zero, mul_zero, mul_zero]
+      · exact mul_le_mul_of_nonneg_right (hΔ χ hχF x h0 hx) (sq_nonneg _)
     · push Not at hx
       obtain ⟨f, rfl⟩ := (hE.forall_eq_zero_iff hc hconn x).1 hx
       rw [hχ f]; simp

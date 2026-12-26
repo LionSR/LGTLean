@@ -2906,7 +2906,7 @@ Stage 16, started:
   `LGT.YangMills.MatterSites.exists_isQuarkModel_torus`)
 - [x] **two vacua and a gap for massless quarks at strong coupling, untruncated**: for `SU(N)`, `N ≥ 3`, on `(ℤ/L)^D`,
   `D ≥ 1`, `L` even and large, real hopping amplitudes `|t_e| = θ ≤ x₀ a`, `|β_p| ≤ K θ`: two low energies on the
-  gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D j`,
+  gauge-invariant states with a splitting of at most `6 (D + 1) L^D e^{-L^D/2} j`, the gap `(1 - ε) 2 D N j`,
   `j = θ²/(a C_F)`, a small electric energy of every link, and two values of the density at every vertex
   (`Examples/MasslessVacuaTorus.lean`, `LGT.YangMills.exists_hasTwoVacua_torus`; `Examples/MasslessVacua.lean`)
 - [ ] the area law for a selected vacuum of massless quarks in two dimensions, from this and the area law for a

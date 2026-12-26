@@ -5,6 +5,7 @@ Authors: LGTLean contributors
 -/
 import LGTLean.Examples.MasslessVacua
 import LGTLean.Examples.PatternTorus
+import LGTLean.Models.YangMills.WilsonLoopAreaLaw
 
 /-!
 # Two vacua and a gap for lattice gauge theory with massless quarks
@@ -17,11 +18,12 @@ hypercubic torus `(ℤ/L)^D`, without a truncation of the links:
 
 `LGT.YangMills.exists_hasTwoVacua_torus`: **for `N ≥ 3`, `D ≥ 1`, `K ≥ 1` and `0 < ε < 1` there are
 `x₀ > 0` and `L₀` such that for `θ ≤ x₀ a` and all even `L ≥ L₀` there are exactly two low energies
-on the gauge-invariant states.** With `j = θ²/(a C_F)`, `C_F = (N² - 1)/(2 N)`,
+on the gauge-invariant states.** With `j = θ²/(a C_F)`, `C_F = (N² - 1)/(2 N)`, and `J = N j`,
 
 * their distance is at most `6 (D + 1) L^D e^{-L^D/2} j`, and all other energies are at least
-  `(1 - ε) 2 D j` above the lower one: a gap of the order `t²/a` that does not depend on `L`,
-  although the mass is zero;
+  `(1 - ε) 2 D J` above the lower one: a gap of the order `t²/a` that does not depend on `L`,
+  although the mass is zero. `2 D J` is the energy of one vertex that is changed from empty to full
+  or back, in the second order of perturbation theory;
 * in all states of the span of the two eigenvectors the mean of `E_e²` is at most `ε` for every
   link;
 * for every vertex the span has an orthonormal basis in which the density of fermions is diagonal
@@ -226,9 +228,10 @@ For a compact group with a representation of determinant one and the moments of 
 `x₀ > 0` and `n₀` with the following property. Let the lattice be connected, with two colours, at
 least `n₀` vertices and `q` links and vertices for each vertex, where the supports of the terms have
 at most `k` sites and a site is in at most `d` of them. Let `|t_e| = θ ≤ x₀ a`, `|β_p| ≤ K θ`, let a
-charge conjugation commute with the terms, and let the energy of the walls be at least `Δ₀ j` off
-the two patterns, `j = θ²/(a c)`. Then `H` has two vacua (`LGT.YangMills.HasTwoVacua`) with a
-splitting of at most `6 (|E| + |V|) e^{-|V|/2} j` and the gap `(1 - ε) Δ₀ j`. -/
+charge conjugation commute with the terms, and let the energy of the walls be at least `Δ₀ j`,
+`j = θ²/(a c)`, on the configurations other than the two patterns that occur in gauge-invariant
+states. Then `H` has two vacua (`LGT.YangMills.HasTwoVacua`) with a splitting of at most
+`6 (|E| + |V|) e^{-|V|/2} j` and the gap `(1 - ε) Δ₀ j`. -/
 theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintype n]
     [LinearOrder n] [Nonempty n] {D : G →* Matrix n n ℂ} {κ ι : Type*} [Fintype ι] [DecidableEq ι]
     [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
@@ -258,7 +261,8 @@ theorem IsLinkBasis.exists_hasTwoVacua {G : Type*} [Group G] {n : Type*} [Fintyp
       0 < a → 0 < θ → θ ≤ x₀ * a → (∀ e, ‖t e‖ = θ) → (∀ p, ‖β p‖ ≤ K * θ) →
       (∀ i, (quarkSites Λ plaq i).card ≤ k) →
       (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
-      (Δ₀ * (θ ^ 2 / (a * c)) ≤ a * c / 4 → ∀ x : E ⊕ V → κ × Finset n,
+      (Δ₀ * (θ ^ 2 / (a * c)) ≤ a * c / 4 → ∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ
+        (fun _ : V ↦ FermionFock.matter D) o ∅, ∀ x, ψ x ≠ 0 →
         (∃ b, patternEnergy Λ o u (Fintype.card n * θ ^ 2 / (a * c)) (a * c / 4) b x ≠ 0) →
         Δ₀ * (θ ^ 2 / (a * c)) ≤
           ∑ b, patternEnergy Λ o u (Fintype.card n * θ ^ 2 / (a * c)) (a * c / 4) b x) →
@@ -335,7 +339,7 @@ property. Let `L ≥ L₀` be even, let the hopping amplitudes `t_e` on the toru
 `|t_e| = θ`, `0 < θ ≤ x₀ a`, and let the coefficients of the plaquettes be real with `|β_p| ≤ K θ`.
 Then the Kogut–Susskind Hamiltonian with one species of massless fermions and no truncation has two
 vacua (`LGT.YangMills.HasTwoVacua`) on the gauge-invariant states, with a splitting of at most
-`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D j`, `j = θ²/(a C_F)`.
+`6 (D + 1) L^D e^{-L^D/2} j` and the gap `(1 - ε) 2 D N j`, `j = θ²/(a C_F)`.
 
 `x₀` and `L₀` depend on `N`, `D`, `K` and `ε` only. -/
 theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
@@ -356,7 +360,7 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
         HasTwoVacua b ev o (hypercubicTorus L D) (hypercubicSquares L D) β t a r
           (6 * ((D + 1) * L ^ D) * Real.exp (-(L ^ D / 2)) *
             (θ ^ 2 / (a * fundamentalCasimir (Fin N))))
-          ((1 - ε) * (2 * D) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
+          ((1 - ε) * (2 * D * N) * (θ ^ 2 / (a * fundamentalCasimir (Fin N)))) ε := by
   have : NeZero N := ⟨by omega⟩
   have : Nontrivial (Fin N) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨κ, b, ev, o, u₀, hb, ⟨f, hUl⟩, hu, hdual, hQ, hmodel⟩ := exists_isQuarkModel_torus hN μ hT
@@ -365,8 +369,9 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
   set C := fundamentalCasimir (Fin N) with hCdef
   have hC : 0 < C := fundamentalCasimir_pos
   have hD0 : (1 : ℝ) ≤ D := by exact_mod_cast hD
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
   obtain ⟨x₀, n₀, hx₀, H⟩ := hb.exists_hasTwoVacua hT hC (fun g ↦ g.2.2) hUl hu (by nlinarith) hQ
-    (12 * D) (12 * D ^ 2) (D + 1) hK (Δ₀ := 2 * D) (by linarith) hε hε1
+    (12 * D) (12 * D ^ 2) (D + 1) hK (Δ₀ := 2 * D * N) (by nlinarith) hε hε1
   refine ⟨x₀, max n₀ 2, hx₀, ?_⟩
   intro L _ hLeven hL a θ t β r ha hθ hθa ht hteq hβ hβle
   have hL2 : 2 ≤ L := (le_max_right _ _).trans hL
@@ -398,16 +403,23 @@ theorem exists_hasTwoVacua_torus {N : ℕ} (hN : 3 ≤ N)
   have hj0 : 0 < θ ^ 2 / (a * C) := by positivity
   have hNj : ((Fintype.card (Fin N) * θ ^ 2 / (a * C)) / Fintype.card (Fin N) : ℝ) =
       θ ^ 2 / (a * C) := by field_simp
-  have hNj' : (2 * D * (Fintype.card (Fin N) * θ ^ 2 / (a * C)) / Fintype.card (Fin N) : ℝ) =
-      2 * D * (θ ^ 2 / (a * C)) := by rw [mul_div_assoc, hNj]
+  have hNj' : (2 * D * N * (θ ^ 2 / (a * C)) : ℝ) =
+      2 * D * (Fintype.card (Fin N) * θ ^ 2 / (a * C)) := by rw [Fintype.card_fin]; ring
+  have hDN : (1 : ℝ) ≤ 2 * D * N := by nlinarith
+  obtain ⟨z, ζ, hζ, hz⟩ := exists_isPrimitiveRoot_specialUnitaryGroup (Fin N)
+  have hl := fun g ↦ (hb.isAdjoint_translations g).1
+  have hr := fun g ↦ (hb.isAdjoint_translations g).2
   have h := H (β := β) (t := t) (s := s) (a := a) (θ := θ) r
     (by rw [hcardV]; exact ((le_max_left _ _).trans hL).trans (Nat.le_self_pow (by omega) L)) hcard
     hm (fun _ _ ↦ rfl) htr hs (MatterSites.hypercubicTorus_connected hL2)
     (fun p ↦ (hypercubicSquares_nodup p).2) hCj hCjF hCt ha hθ hθa hteq hβle
-    card_quarkSites_torus_le card_filter_quarkSites_torus_le fun hj z hz ↦
-      hNj'.symm.trans_le (two_mul_div_le_sum_patternEnergy hL2
+    card_quarkSites_torus_le card_filter_quarkSites_torus_le fun hj ψ hψ x hx hne ↦
+      hNj'.trans_le (two_mul_le_sum_patternEnergy hL2
         ⟨hm.vacuum, hm.le_electric, by positivity, hNj.trans_le (by nlinarith),
-          hNj.trans_le (by nlinarith)⟩ hs (hNj'.trans_le hj) (hNj'.trans_le hj) hz)
+          hNj.trans_le (by nlinarith)⟩ hs (hNj'.symm.trans_le hj) (hNj'.symm.trans_le hj)
+        (fun h0 v ↦ card_eq_of_mem_physicalSubspace hl hr
+          specialUnitaryHom_mem_unitaryGroup hb.vacuum
+          (IsPrimitiveRoot.coe_units_iff.2 hζ) hz hψ hx h0 v) hne)
   rw [hcard, hcardV] at h
   convert h using 3 <;> push_cast <;> ring
 

@@ -133,9 +133,9 @@ open MatterSites RepFunctions GaugeSystem
 and `B ≥ 0` with the following property. Let `H = a ∑_e E_e² + ∑_i t_i` be the Hamiltonian with one
 species of massless fermions on a finite connected lattice with two colours, `|t_e| = θ`,
 `|β_p| ≤ K θ`, and let `wallConstant · θ ≤ w a` with `w ≤ w₀`, `w ≤ 1`. Let `j = θ²/(a C)`, and let
-the energy of the patterns be at least `Δ₀ j` on the configurations other than the two patterns.
-With `y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`, `ρ = e^{3 κ₀} (B w + 3 y)` and `τ = termConstant · θ / a`,
-if `y < (1 - B w) Δ₀`, then
+the energy of the patterns be at least `Δ₀ j` on the configurations other than the two patterns
+that occur in gauge-invariant states. With `y = 6 (|E| + |V|) e^{-κ₀ |V|/2}`,
+`ρ = e^{3 κ₀} (B w + 3 y)` and `τ = termConstant · θ / a`, if `y < (1 - B w) Δ₀`, then
 
 * on the gauge-invariant states `H` has two orthonormal eigenvectors with energies in
   `[E₀, E₀ + y j]` and the gap `(1 - B w) Δ₀ j` above `E₀`;
@@ -173,8 +173,9 @@ theorem IsLinkBasis.exists_vacua_of_isQuarkModel {G : Type*} [Group G] {n : Type
       (∀ s, (Finset.univ.filter fun i ↦ s ∈ quarkSites Λ plaq i).card ≤ d) →
       wallConstant (Fintype.card n) M k d c C K κ₀ * θ ≤ w * a → w ≤ 1 → w ≤ w₀ →
       J = Fintype.card n * θ ^ 2 / (a * C) → j = θ ^ 2 / (a * C) → j ≤ a * c / 4 → 0 ≤ Δ₀ →
-      (∀ x : E ⊕ V → κ × Finset n, (∃ b, patternEnergy Λ o u J (a * c / 4) b x ≠ 0) →
-        Δ₀ * j ≤ ∑ b, patternEnergy Λ o u J (a * c / 4) b x) →
+      (∀ ψ ∈ physicalSubspace b (FermionFock.basis n) Λ (fun _ : V ↦ FermionFock.matter D) o ∅,
+        ∀ x, ψ x ≠ 0 → (∃ b, patternEnergy Λ o u J (a * c / 4) b x ≠ 0) →
+          Δ₀ * j ≤ ∑ b, patternEnergy Λ o u J (a * c / 4) b x) →
       y = 6 * Fintype.card (E ⊕ V) * Real.exp (-(κ₀ / 2 * Fintype.card V)) →
       y < (1 - B * w) * Δ₀ → ρ = Real.exp (κ₀ * 3) * (B * w + 3 * y) →
       τ = termConstant (Fintype.card n) M k d c K κ₀ * (θ / a) →
